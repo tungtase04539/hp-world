@@ -129,7 +129,8 @@ let haveAssets = false;
 try { execFileSync('git', ['-C', ROOT, 'cat-file', '-e', parseAssetsSha(assetsJs) + '^{commit}']); haveAssets = true; } catch (e) { }
 
 test('kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GLB IP_REMOVED, đủ cặp gốc/lite, version.json = HEAD', { skip: !haveAssets && 'thiếu ASSETS_SHA ở local (git fetch origin assets-storage)' }, () => {
-  const p = planBuild({ repo: ROOT, commit: 'HEAD', manifest: MANIFEST });
+  const commit = execFileSync('git', ['-C', ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+  const p = planBuild({ repo: ROOT, commit, manifest: MANIFEST });
   assert.deepEqual(p.errors, []);
   const audioManifest=JSON.parse(fs.readFileSync(path.join(ROOT,'content/audio/manifest.json'),'utf8'));
   const recordings=p.plan.filter(e=>e.kind==='audio');
@@ -246,7 +247,7 @@ test('kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GL
   for (const g of glbs.filter((x) => x.startsWith('assets/'))) assert.ok(paths.includes(g.replace(/^assets\//, 'assets_lite/')), `thiếu lite của ${g}`);
   for (const must of ['index.html', 'js/main.js', 'js/assets.js', 'lib/three.module.js', 'css/style.css', 'sw.js', 'version.json', '_headers', '404.html', 'robots.txt']) assert.ok(paths.includes(must), must);
   const v = JSON.parse(p.plan.find((e) => e.path === 'version.json').content);
-  assert.equal(v.sha, execFileSync('git', ['-C', ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim());
+  assert.equal(v.sha, commit);
   assert.match(v.date, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
 });
 

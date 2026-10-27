@@ -5,6 +5,7 @@ export ONLINE_VERIFY_OUT="${ONLINE_VERIFY_OUT:-C:/Users/Admin/hp-world-work/phas
 mkdir -p "$ONLINE_VERIFY_OUT"
 port_base="${ONLINE_VERIFY_FEATURE_PORT_BASE:-10923}"
 [[ "$port_base" =~ ^[0-9]+$ ]] && (( (port_base >= 10920 && port_base <= 10927) || (port_base >= 12520 && port_base <= 12527) )) || { echo 'Invalid feature port base' >&2; exit 1; }
+[[ -f "${ONLINE_VERIFY_DIST:-C:/Users/Admin/AppData/Local/Temp/hp-online-verify-phocang-ov5}/index.html" ]] || { echo 'Pages build must finish before browser verification' >&2; exit 1; }
 python tools/qa/ov5_http.py "$port_base" "${ONLINE_VERIFY_DIST:-C:/Users/Admin/AppData/Local/Temp/hp-online-verify-phocang-ov5}" > "$ONLINE_VERIFY_OUT/http.log" 2>&1 &
 hp_http_pid=$!
 trap 'kill "$hp_http_pid" 2>/dev/null || true; wait "$hp_http_pid" 2>/dev/null || true' EXIT INT TERM
