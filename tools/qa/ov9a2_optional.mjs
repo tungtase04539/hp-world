@@ -69,7 +69,14 @@ export async function verifyRealOptional({p,out,fixture}){
  // through its real control before movement and whenever it reappears.
  await p.addLocatorHandler(p.locator('#resident-coach [data-coach="resident.later"]:visible'), () => p.locator('#resident-coach [data-coach="resident.later"]:visible').first().tap());
  await p.addLocatorHandler(p.locator('.pc-save:not([hidden])'),()=>p.locator('.pc-save button').nth(1).tap());
+ async function dismissTouchOverlays(){
+  const rotate=p.locator('#rotateHint:visible');
+  if(await rotate.count())await p.locator('#rotateDismiss').tap();
+  const later=p.locator('#resident-coach [data-coach="resident.later"]:visible');
+  if(await later.count())await later.first().tap();
+ }
  async function touch(right,forward,ms){
+  await dismissTouchOverlays();
   const cdp=await p.context().newCDPSession(p),origin={x:95,y:754};
   try{
    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,...origin}]});
@@ -78,6 +85,7 @@ export async function verifyRealOptional({p,out,fixture}){
   }finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
  }
  async function touchProbe(){
+  await dismissTouchOverlays();
   const cdp=await p.context().newCDPSession(p),origin={x:95,y:754};
   await p.evaluate(() => { window.__ov9a2PointerProbe = []; if (!window.__ov9a2PointerProbeBound) { window.__ov9a2PointerProbeBound = true; document.addEventListener('pointerdown', e => window.__ov9a2PointerProbe.push({type:e.pointerType,id:e.pointerId,x:e.clientX,y:e.clientY,target:e.target?.id||e.target?.className||e.target?.tagName}), true); document.addEventListener('pointermove', e => window.__ov9a2PointerProbe.push({move:true,type:e.pointerType,id:e.pointerId,x:e.clientX,y:e.clientY}), true); } });
   try{
@@ -88,8 +96,7 @@ export async function verifyRealOptional({p,out,fixture}){
   }finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
  }
  async function walk(point,attempt=0){
-  const later=p.locator('#resident-coach [data-coach="resident.later"]:visible');
-  if(await later.count())await later.first().tap();
+  await dismissTouchOverlays();
   await close();
   if(!evidence.touchProbe){evidence.touchProbe=await touchProbe();save();}
   // NPC givers can publish the same point as a landmark. The point is
