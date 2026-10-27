@@ -51,6 +51,18 @@ try{
   const sfx=await stats();assert.ok(sfx.events.some(e=>e.type==='play'&&e.kind==='sfx'));
   result.scenarios.push({name:'walk/action-SFX',pass:true,fixture:'W key; exact gameplay cue adapter calls for horn/mount/photo/stamp/cook/fish',played:sfx.events.filter(e=>e.type==='play'&&e.kind==='sfx').map(e=>e.id)});
 
+  // Exercise the real camera and cooking UI as well as the cue adapters above.
+  await g.pg.evaluate(async()=>{const p=await import('/js/phone/registry.js');p.openPhone('photo');});
+  await g.pg.getByRole('button',{name:/^Mở máy ảnh$|^Open camera$/}).click();
+  await g.pg.locator('.d4-photo [data-coach="photo.camera"]').click();await wait(1000);
+  await g.pg.locator('.d4-photo [data-coach="photo.back"]').click();
+  await g.pg.evaluate(async()=>{const m=await import('/js/minigame.js');m.openMinigame(()=>{});});
+  for(let i=0;i<5;i++)await g.pg.locator('#mgGrid button').nth(i).click();
+  await g.pg.locator('#mgCook').click();await wait(2000);
+  const realActions=await stats();assert.ok(realActions.events.filter(e=>e.type==='play'&&e.id==='sfx-camera').length>=2);
+  assert.ok(realActions.events.some(e=>e.type==='play'&&e.id==='sfx-complete'));
+  result.realActions={photo:true,cooking:true};
+
   await g.pg.evaluate(()=>__hp.audio.say({ideaId:'traffic_near_miss'},null,'qa-voice',3));await wait(700);
   const voice=await stats();assert.ok(voice.events.some(e=>e.type==='speech'&&e.audible));assert.ok(voice.buses.music<voice.settings.music*.6);
   await g.pg.screenshot({path:out+'/voice.png'});
@@ -82,6 +94,14 @@ try{
   await g.pg.evaluate(()=>__hp.audio.setTask(false));
   await g.pg.waitForFunction(()=>__hp.audio.fileStats().music!=='music-quest',{},{timeout:12000});await wait(5500);
   result.scenarios.push({name:'task/weather-crossfade',pass:true,music:(await stats()).music});
+  if(quality==='full'&&!mobile){
+    await g.pg.evaluate(()=>__hp.weather.force('fog',true));
+    await g.pg.waitForFunction(()=>__hp.audio.fileStats().music==='music-mist',{},{timeout:95000});await wait(5500);
+    result.fog={pass:true,music:(await stats()).music};
+    await g.pg.evaluate(async()=>{__hp.weather.force('clear',true);const {LM}=await import('/js/mapdata.js');__hp.teleport(LM.station[0]+10,LM.station[1]+10);});
+    await g.pg.waitForFunction(()=>__hp.audio.fileStats().events.some(e=>e.type==='play'&&e.id==='ambience-station'),{},{timeout:35000});
+    result.region={pass:true,bed:'ambience-station'};
+  }
 
   // CDP visibility fixture exercises the actual visibility listener and budget cleanup.
   await g.pg.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});await wait(500);
