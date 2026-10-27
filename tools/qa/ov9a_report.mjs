@@ -8,6 +8,7 @@ const cert=read('certification.json'),snapshot=read('product-equivalence.json');
 const dir=path.relative(root,cert.journey).replaceAll('\\','/'),browser=read(dir+'/browser.json')[0],tour=read(dir+'/real-online-pc.json');
 const status=cert.status==='GO-ONLINE'?'STATUS: GO-ONLINE':'STATUS: NO-GO-ONLINE: '+cert.checks.filter(c=>c.status!=='PASS').map(c=>c.name).join('; ');
 const sha=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+const sceneTitles=new Map(JSON.parse(fs.readFileSync('content/dot3q/main.json','utf8')).quests.map(q=>[q.id,q.title.vi]));
 const text=`# OV9-A — PC online
 
 Cập nhật ${new Date().toISOString()}. Nhánh ov9a; HEAD ${sha}; mã sản phẩm Pages ${snapshot.build[0].sha}; image ${snapshot.imageId}. **Kết luận chỉ xét ba mục phần A theo luật chốt lượt9**. A2/B/C có báo cáo riêng; toàn bộ cổng tự động do phần C chịu trách nhiệm.
@@ -29,6 +30,10 @@ ${cert.checks.slice(0,3).map((c,i)=>`|${i+1}. ${c.name}|${c.status==='PASS'?'Đ�
 
 Chuyến cuối: ${tour.complete?'hoàn tất':'chưa hoàn tất'}, ${(tour.seconds/60).toFixed(3)}phút (${tour.seconds}giây), ${tour.chapters.length}cảnh, ${(tour.activities||[]).length}hoạt động intro/fact/stamp/postcard; [bưu thiếp tải thật](ov9a/${dir}/postcard.png), [giao diện](ov9a/${dir}/real-postcard.png). Tuyến Nhà hát → bánh đa → Quán Hoa → Lê Chân → Tam Bạc → Chợ Sắt → cảng → Nhà hát. [PG trước restart cuối](ov9a/${dir}/progress-before-final-restart.json), [PG sau](ov9a/${dir}/progress-db.json) đọc độc lập exact18claimed/exact7tem và so nguyên trạng qua restart.
 
+|Cảnh trong hành trình liên tục|Kết quả|Ảnh giao diện|
+|---|---|---|
+${tour.chapters.map(c=>`|${c.id} — ${sceneTitles.get(c.id)}|${cert.checks[0].status==='PASS'?'ĐẠT':'Xem certificate'}|[ảnh](ov9a/${dir}/tour-${c.id}.png)|`).join('\n')}
+
 Tải lại giữa chuyến ở story.3.1: [sổ tay](ov9a/${dir}/mid-tour-restart.png), [tem](ov9a/${dir}/mid-tour-stamps-reloaded.png); so toàn bộ bước/status/version và đúng ID tem trước/sau, cả tem hiển thị. Tải lại sau hoàn tất: [story.6.3](ov9a/${dir}/post-tour-reload.png), [sổ7tem](ov9a/${dir}/seven-stamps-reloaded.png). Browser đồng thời ghi drop/reconnect và reload online.
 
 Người mới: cùng account mới của chuyến, hoàn tất story.1.1/1.2/1.3, mở Linh nhắn → Xem chỗ Trải nghiệm → thẻ đầu tiên qua UI thật, rồi đi bộ bằng phím thật tới quán cà phê, tham gia có ACK200 và cafe-opera được đánh dấu đã thử. [thẻ](ov9a/${dir}/newcomer-first-experience.png), [hoạt động thật](ov9a/${dir}/newcomer-first-activity.png). Chi tiết thẻ: ${browser.newcomer?.first??'chưa có'}; không dùng fixture thay chương1/đi đường/tham gia.
@@ -37,9 +42,12 @@ Người mới: cùng account mới của chuyến, hoàn tất story.1.1/1.2/1.
 
 - Hồi quy tuyến/duration/runner/resume/acceptance/site21/21; guard verdict2/2; observer PG thực disposable1/1. Không skip; [targeted](ov9a/targeted-regression.log), [verdict](ov9a/acceptance-regression.log), [observer](ov9a/progress-regression.log). Phần C chạy full gates; A không lặp lại bộ ngoài phạm vi.
 - HTTP/launcher2/2 và bộ liên quan17/17 sau bổ sung tham gia hoạt động thật: [HTTP](ov9a/http-regression.log), [journey](ov9a/journey-regression.log). Static host thuộc cùng tiến trình điều phối, ghi mọi request đến cuối lượt: [lifetime](ov9a/${dir}/http-result.json).
-- Thay đổi phần A chỉ ở QA/docs: cổng riêng; đọc notebook/stamps trước/sau; người mới mở thẻ; chứng nhận đủ ba mục trên một chuyến; lấy GPU trước Compose và lưu exit diagnostic. Merge tonghop giữ bản tích hợp OV8-B và dải cổng các phần khác. Không sửa dist/không hạ chuẩn hay tắt tính năng.
+- Nhận FX-NOTE/FX-ROUTE và giữ bản tích hợp tonghop/OV8-B/A2. Phát hiện thêm lỗi sản phẩm: requestedId của FX-NOTE giữ yêu cầu cảnh cũ khi nút Next chỉ đổi selectedId. [Test đỏ trước sửa](ov9a/next-scene-before-fix.log) tái hiện story.1.1 thay vì story.1.2; commit0be182b9 cập nhật yêu cầu theo nút Next. Ba regression notebook và bộ liên quan **20/20 xanh**: [log](ov9a/final-regression.log). Không ghi tiến độ từ UI selection.
+- QA: cổng riêng; đọc notebook/stamps/tin nhắn trước/sau; người mới không reload trước TOUR, đi bộ thật tới hoạt động có ACK; chứng nhận đủ ba mục trên một chuyến; lấy GPU trước Compose và lưu exit diagnostic. Không sửa dist/không hạ chuẩn hay tắt tính năng.
 - Lượt attempt1-driver-terminated bị kết thúc trước browser, không tạo JSON/ảnh gameplay; mã thoát4294967295, chưa có bằng chứng chỉ rõ nguồn kết thúc. Compose đã tự dọn. Lượt này giữ riêng, không dùng để tính đạt. Launcher mới giữ GPU trước Compose và heartbeat qua CLI.
 - attempt2-observer-facade: lỗi QA đọc quest3 qua facade không có API; sửa sang API điện thoại hiện có. attempt3-http-lost: host Python mất listener giữa chuyến, asset ERR_CONNECTION_REFUSED rồi photo download timeout; thay bằng host Node thuộc tiến trình điều phối và bắt đồng thời click/download. Các lượt lỗi giữ riêng, không ghép vào chứng nhận.
+- attempt4-windows-launch-path: chờ GPU rồi launcher Windows không quote được đường dẫn Node có khoảng trắng; sửa sang node qua PATH, chưa tạo Compose/gameplay. attempt5-await-final-fixes: chủ động dừng driver/Chrome đúng cây tiến trình sở hữu để nhận mã FX và dựng lại; Compose đã tự dọn. Các bản dựng trước FX và trước sửa Next giữ riêng.
+- attempt6-disk-full: đã đi đủ18cảnh/7tem và tải bưu thiếp trong1219.875giây, nhưng ENOSPC khi ghi ảnh sổ tem sau reload. Không dùng lượt này để chứng nhận. Giữ nguyên bằng chứng lỗi; nén NTFS bản dựng thử thuộc OV9-A, giữ nguyên byte; launcher kiểm tối thiểu512MiB trống trước Compose và ghi dung lượng vào http-result. Kiểm HTTP sau thay đổi1/1, không skip; chạy lại toàn hành trình từ tài khoản mới với hơn4GB trống.
 
 ## Đối chiếu16quyết định
 
