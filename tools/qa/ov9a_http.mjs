@@ -16,6 +16,9 @@ export function artifactServer(directory,record=()=>{}){
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const out=process.env.ONLINE_VERIFY_OUT,port=Number(process.env.ONLINE_VERIFY_PORT_BASE),requests=[];
+ const space=fs.statfsSync(out),freeBytes=space.bavail*space.bsize;
+ if(freeBytes<512*1024*1024)throw Error('OV9-A evidence volume needs at least 512 MiB free before starting; available='+freeBytes);
+ console.log('OV9-A evidence volume free bytes',freeBytes);
  const server=artifactServer(process.env.ONLINE_VERIFY_DIST,row=>requests.push({at:new Date().toISOString(),...row}));
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});
  const started=new Date().toISOString();console.log('OV9-A artifact HTTP listening on loopback',port,'pid',process.pid);
@@ -25,7 +28,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   code=await new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',value=>resolve(value??1));});
  }finally{
   await new Promise(resolve=>server.close(resolve));
-  fs.writeFileSync(path.join(out,'http-result.json'),JSON.stringify({pid:process.pid,port,bind:'127.0.0.1',started,finished:new Date().toISOString(),closed:true,requests},null,2));
+  fs.writeFileSync(path.join(out,'http-result.json'),JSON.stringify({pid:process.pid,port,bind:'127.0.0.1',freeBytesAtStart:freeBytes,started,finished:new Date().toISOString(),closed:true,requests},null,2));
  }
  process.exitCode=code;
 }
