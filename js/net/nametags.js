@@ -245,11 +245,10 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
   }
   const owned = (r, i) => i >= 0 && cells[i].owner === r;
   // dọn bản ghi người đã khuất lâu (≥ 600 khung) — mỗi 300 khung, không phải vòng nóng
-  function sweep() {
-    for (const [id, r] of recs) {
-      if (r.seen < frameNo - 600) { releaseCells(r); recs.delete(id); r.name = ''; pool.push(r); }
-    }
+  function sweepRec(r, id) {
+    if (r.seen < frameNo - 600) { releaseCells(r); recs.delete(id); r.name = ''; pool.push(r); }
   }
+  function sweep() { recs.forEach(sweepRec); } // no Map entry tuples / iterator per sweep
 
   // ô cho (bản ghi, mức) — -1 nếu chưa sẵn sàng (vẽ ở khung sau / chờ tải lên)
   function cellFor(r, level) {
@@ -304,7 +303,7 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
   const R = new THREE.Vector3(), UP = new THREE.Vector3(), F = new THREE.Vector3(), C = new THREE.Vector3();
   let persp = true;
   // tanH, aspect, dt của khung: Float64Array (gán số thực vào biến closure `let` = 1 HeapNumber mới mỗi lần)
-  const K = new Float64Array([0.577, 1.78, 1 / 60]);
+  const K = new Float64Array([0.577, 1.78, 1 / 60, NaN, NaN]); // tanH, aspect, dt, cached fov/zoom
   // UV (u0, v0 dưới, u1, v1 trên) của ô i, phần nội dung rộng wpx ở giữa ô (CanvasTexture flipY) — ghi vào _uv, không cấp phát
   const _uv = new Float64Array(4);
   function cellUV(i, wpx, sq) {
@@ -500,17 +499,27 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
 
   return {
     mesh, texture: tex, material: mat, emote,
-    // bắt đầu khung: hướng camera (bảng tên quay mặt về màn hình); dtS = giây từ khung trước (mờ dần, trễ ẩn/hiện)
+    // Seconds or our argument block (dt in A[6]); numeric callers keep their
+    // existing defaults. The block avoids boxing dt at the per-frame call.
     begin(camera, dtS) {
       frameNo++; drawnThisFrame = 0; nq = 0; nRings = 0; nTags = 0; nAway = 0; nHidden = 0; nLifted = 0; nRes = 0; nAcc = 0; nFrame = 0;
-      K[2] = Number.isFinite(dtS) ? Math.min(Math.max(dtS, 0), 0.1) : 1 / 60;
+      if (dtS === A) {
+        const dt = A[6];
+        K[2] = dt < 0 ? 0 : dt > 0.1 ? 0.1 : dt;
+      } else K[2] = Number.isFinite(dtS) ? Math.min(Math.max(dtS, 0), 0.1) : 1 / 60;
       si = (si + 1) % NSET; P = sets[si].p.array; U = sets[si].u.array;
       R.set(1, 0, 0).applyQuaternion(camera.quaternion);
       UP.set(0, 1, 0).applyQuaternion(camera.quaternion);
       F.set(0, 0, -1).applyQuaternion(camera.quaternion);
       C.copy(camera.position);
       persp = !!camera.isPerspectiveCamera;
-      K[0] = persp ? Math.tan((camera.fov * Math.PI) / 360) / (camera.zoom || 1) : 1;
+      if (persp) {
+        const zoom = camera.zoom || 1;
+        if (K[3] !== camera.fov || K[4] !== zoom) {
+          K[3] = camera.fov; K[4] = zoom;
+          K[0] = Math.tan((camera.fov * Math.PI) / 360) / zoom;
+        }
+      } else { K[0] = 1; K[3] = NaN; }
       K[1] = camera.aspect || 1;
       if (frameNo % 300 === 0) sweep();
     },
