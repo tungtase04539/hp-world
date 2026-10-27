@@ -32,6 +32,16 @@ export function enabledKinds(catalog, approval) {
   return enabled;
 }
 
+export function enabledRoles(catalog, approval) {
+  if (!approvalComplete(catalog, approval) || catalog.production !== true) return new Set();
+  const approved = new Set(approval.approvedRoles || []);
+  const enabled = new Set(catalog.enabledRoles || [...approved]);
+  for (const role of enabled) {
+    if (!NPC_ROLES.includes(role) || !approved.has(role)) throw new Error(`Audio enabledRoles contains unapproved role: ${role}`);
+  }
+  return enabled;
+}
+
 export function assertProductionState(catalog, approval) {
   if (catalog.production === true && !approvalComplete(catalog, approval)) {
     throw new Error('Audio production=true requires complete owner approval in content/audio/production_approval.json');
@@ -40,6 +50,7 @@ export function assertProductionState(catalog, approval) {
     throw new Error('Owner approval is complete but manifest production is still false; enable both atomically');
   }
   if (catalog.production === true) enabledKinds(catalog, approval);
+  if (catalog.production === true) enabledRoles(catalog, approval);
   return true;
 }
 

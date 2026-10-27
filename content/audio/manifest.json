@@ -7200,5 +7200,11 @@
     "music",
     "sfx",
     "ambience"
+  ],
+  "enabledRoles": [
+    "V05",
+    "V06",
+    "V07",
+    "V08"
   ]
 }
