@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "storageSha": "8cd29f12f2503e390b149874124ce0b7206f2b94",
-  "production": false,
+  "production": true,
   "entries": [
     {
       "id": "music-dawn",

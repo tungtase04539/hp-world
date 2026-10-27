@@ -1,11 +1,13 @@
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { assertProductionState, readApproval } from './audio_production_gate.mjs';
 export function checkAudioAssets(root = new URL('../', import.meta.url)) {
   const file = new URL('content/audio/manifest.json', root);
   if (!fs.existsSync(file)) return { files: 0 };
   const catalog = JSON.parse(fs.readFileSync(file, 'utf8'));
-  if (!/^[0-9a-f]{40}$/.test(catalog.storageSha) || catalog.production !== false) throw Error('B3 audio must remain internal pilot');
+  if (!/^[0-9a-f]{40}$/.test(catalog.storageSha)) throw Error('Invalid B3 audio storage SHA');
+  assertProductionState(catalog, readApproval(root));
   let files = 0;
   for (const entry of catalog.entries) for (const variant of ['full','lite']) {
     const meta = entry[variant];

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "enabled": true,
+  "scope": "roles",
+  "approvedRoles": [
+    "V05",
+    "V06",
+    "V07",
+    "V08",
+    "V13",
+    "V14"
+  ],
+  "approvedIds": [],
+  "approver": "chu-du-an (26-27/10: 'Cứ bật full đi')",
+  "approvedAt": "2026-10-27",
+  "notes": "Owner must hear and approve every NPC role before production. Keep disabled while audition is pending."
+}
