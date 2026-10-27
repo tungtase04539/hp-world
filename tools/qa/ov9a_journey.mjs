@@ -1,8 +1,14 @@
 // Observers and player-facing UI only. No gameplay state, positions or clocks are written.
 import assert from 'node:assert/strict';
+import {capturePhoneNet} from './ov5_net.mjs';
 export async function observeNotebook(page){
+ if(!await page.evaluate(()=>!!window.ov5FeatureNet?.quest3)){
+  await capturePhoneNet(page);
+  await page.locator('.hud-objective-open').click();
+  await page.locator('#story3-panel:not([hidden])').waitFor();
+ }
  return page.evaluate(async()=>{
-  const q=await __hp.net.quest3.sync(),s=await __hp.net.tourStamps();
+  const q=await ov5FeatureNet.quest3.sync(),s=await ov5FeatureNet.tourStamps();
   if(!q.ok||!s.ok)throw Error('Cannot read authoritative notebook/stamps');
   return {progress:q.data.progress.filter(p=>p.questId.startsWith('story.')).map(({questId,status,stepId,version})=>({questId,status,stepId,version})).sort((a,b)=>a.questId.localeCompare(b.questId)),stamps:[...s.data.stamps].sort()};
  });
