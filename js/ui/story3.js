@@ -67,7 +67,11 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
   host.appendChild(shell);
   // Layout remains local; colors, type, spacing and controls belong to the kit.
   Object.assign(shell.style, { padding: 'var(--pc-space-4)', background: 'var(--pc-color-panel)', color: 'var(--pc-color-cream)', borderRadius: 'var(--pc-radius-medium)' });
-  let selectedId = null, busy = false, message = '', targetText, openingControl, introductoryControl, gates = [], currentTarget, sampleTargets = [];
+  // Keep an explicitly chosen scene across the short window where a reload
+  // mounts the existing panel before the authoritative catalog has arrived.
+  // The old fallback eagerly replaced it with the first available quest,
+  // making the notebook appear to reset after a slow reconnect.
+  let selectedId = null, requestedId = null, busy = false, message = '', targetText, openingControl, introductoryControl, gates = [], currentTarget, sampleTargets = [];
   const text = value => typeof value === 'string' ? value : value?.[lang()] ?? value?.vi ?? '';
   const tr = (vi, en) => lang() === 'en' ? en : vi;
   const targetLabel = target => target?.zoneId?.startsWith('story_v2_') ? text(catalog().find(q=>q.steps.some(s=>s.target?.zoneId===target.zoneId))?.title) : text(target?.npcId ? npcs.find(n => n.id === target.npcId)?.name : landmarks[target?.landmarkId]?.name);
@@ -177,7 +181,9 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     sampleTargets = storyTargets([...quests, ...ps.filter(p => p.status === 'active').map(p => p.choices?.definition)]);
     const available = quests.filter(q => ps.some(p => p.questId === q.id) || eligible(q, { age: 18, doneQuests: done() }, { gameHour: Math.floor(ctx.dayNight.hours), utcMs: now() }));
     const active = ps.find(p => p.status === 'active' && quests.some(q => q.id === p.questId));
-    if (!selectedId || !available.some(q => q.id === selectedId)) selectedId = active?.questId ?? available.find(q => !done().includes(q.id))?.id ?? available[0]?.id;
+    const requested = requestedId && available.some(q => q.id === requestedId) ? requestedId : null;
+    if (requested) selectedId = requested;
+    else if (!selectedId || !available.some(q => q.id === selectedId)) selectedId = active?.questId ?? available.find(q => !done().includes(q.id))?.id ?? available[0]?.id;
     if (!available.length) {
       document.dispatchEvent(new CustomEvent('hp:hud-objective',{detail:{title:tr('Dạo phố tự do','Free exploration'),task:tr('Mở sổ tay để khám phá thêm','Open notebook to explore more'),distance:''}}));
       const completed = ps.some(p => p.status === 'claimed' && p.choices?.definition?.kind === 'main');
@@ -188,7 +194,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     select.className = 'pc-input';
     Object.assign(select.style, { minHeight: '48px', width: '100%', maxWidth: '100%', font: 'inherit', color: 'inherit', background: 'var(--pc-color-deep)' });
     for (const q of available) { const o = document.createElement('option'); o.value = q.id; const order = /^story\.(\d+)\.(\d+)$/.exec(q.id); o.textContent = (order ? `${tr('Chương', 'Chapter')} ${order[1]} · ${tr('Cảnh', 'Scene')} ${order[2]} — ` : '') + text(q.title); select.appendChild(o); }
-    select.value = selectedId; select.onchange = () => { selectedId = select.value; message = ''; render(); }; shell.appendChild(select);
+    select.value = selectedId; select.onchange = () => { selectedId = select.value; requestedId = selectedId; message = ''; render(); }; shell.appendChild(select);
     const current = quests.find(q => q.id === selectedId), p = ps.find(p => p.questId === selectedId);
     const q = p?.choices?.definition ?? current;
     document.dispatchEvent(new CustomEvent('hp:hud-objective',{detail:{title:text(q.title),task:tr('Mở sổ tay để tiếp tục','Open notebook to continue'),...(['done','claimed'].includes(p?.status)?{distance:''}:{})}}));
@@ -347,5 +353,5 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
   ctx.unmountStory=()=>{shell.hidden=true;host.append(shell);};
   const mountFromEvent=()=>{host.append(shell);const screen=document.getElementById('phoneScreen');screen.replaceChildren();ctx.mountStory(screen);};
   document.addEventListener('hp:hud-story-open',mountFromEvent);document.addEventListener('hp:hud-story-close',ctx.unmountStory);
-  return { show(id,compact=false) { if (id) selectedId = id; presence.reset(); shell.hidden = compact; render(); if(!compact)openPhone('quests',{story:true}); const active=progress().find(p=>p.status==='active'&&/^story\./.test(p.questId));ctx.storyChapter=Math.max(progress().some(p=>p.questId==='story.1.3'&&p.status==='claimed')?2:1,Number((active?.questId??selectedId)?.split('.')[1])); }, render, tick, hide(options) { close(options); }, destroy() { close();dead=true;props?.destroy();actions.destroy();observations.destroy();unregisterMessage();document.removeEventListener('hp:hud-story-open',mountFromEvent);document.removeEventListener('hp:hud-story-close',ctx.unmountStory);delete ctx.mountStory;delete ctx.unmountStory;shell.remove(); presence.reset(); }, get element() { return shell; } };
+  return { show(id,compact=false) { if (id) { selectedId = id; requestedId = id; } presence.reset(); shell.hidden = compact; render(); if(!compact)openPhone('quests',{story:true}); const active=progress().find(p=>p.status==='active'&&/^story\./.test(p.questId));ctx.storyChapter=Math.max(progress().some(p=>p.questId==='story.1.3'&&p.status==='claimed')?2:1,Number((active?.questId??selectedId)?.split('.')[1])); }, render, tick, hide(options) { close(options); }, destroy() { close();dead=true;props?.destroy();actions.destroy();observations.destroy();unregisterMessage();document.removeEventListener('hp:hud-story-open',mountFromEvent);document.removeEventListener('hp:hud-story-close',ctx.unmountStory);delete ctx.mountStory;delete ctx.unmountStory;shell.remove(); presence.reset(); }, get element() { return shell; } };
 }
