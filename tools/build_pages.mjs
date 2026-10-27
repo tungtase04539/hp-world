@@ -626,7 +626,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
 
   // 5. tham chiếu tương đối phải có trong bản dựng
   const all = new Set(plan.map((e) => e.path));
-  const text = new Map(), provenance = [], provenanceHits = {}, signKnown = {}, signLiterals = {};
+  const text = new Map(), assetText = new Map(), provenance = [], provenanceHits = {}, signKnown = {}, signLiterals = {};
   for (const e of plan) {
     if (e.kind === 'glb' || e.kind === 'hlod') continue;
     if (e.kind === 'bin') {
@@ -662,6 +662,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
     if (e.path === 'index.html') src = rewriteSiteUrls(src, site);
     if (src !== e.content) { e.content = src; e.size = Buffer.byteLength(src); check = src; }
     if (/\.(js|html)$/.test(e.path)) text.set(e.path, src);
+    if (/\.(js|json|css|html)$/.test(e.path)) assetText.set(e.path, src);
     // 6. lưới nội dung trên MỌI tệp không phải GLB (mã, css, json, tệp sinh)
     const c = checkContent(e.path, check, rules, e.kind === 'code' ? orig : null);
     errors.push(...c.errors);
@@ -672,7 +673,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   // giới hạn + cấm trên TOÀN BỘ đầu ra (sau khi gỡ chú thích — cỡ tệp là cỡ phát hành)
   errors.push(...checkOutput(plan, rules));
   const refs = checkRefs(text, all);
-  const assetRefs = checkReleaseAssetRefs(text, all, { ipRemoved: ipRemoved || new Set(),
+  const assetRefs = checkReleaseAssetRefs(assetText, all, { ipRemoved: ipRemoved || new Set(),
     internalAudio: byPath.has('content/audio/manifest.json') && JSON.parse(show('content/audio/manifest.json')).production === false });
   errors.push(...assetRefs.missing);
   errors.push(...refs.missing);

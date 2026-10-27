@@ -315,6 +315,14 @@ test('buildPages (repo git tạm): tệp nhị phân trong dist TRÙNG TỪNG BY
     assert.ok(fs.readFileSync(path.join(out, 'assets/icons/i.png')).equals(png), 'PNG trong dist = blob git từng byte');
     const marker = JSON.parse(fs.readFileSync(out + '.build.json', 'utf8'));
     assert.deepEqual(marker.files.find(([f]) => f === 'assets/fonts/f.woff2'), ['assets/fonts/f.woff2', font.length]);
+    fs.mkdirSync(path.join(repo, 'css')); fs.mkdirSync(path.join(repo, 'content'));
+    fs.writeFileSync(path.join(repo, 'css/runtime.css'), 'body{background:url(assets/missing.png)}');
+    fs.writeFileSync(path.join(repo, 'content/runtime.json'), '{"image":"assets/missing.webp"}');
+    g('add', '-A'); g('commit', '-qm', 'missing runtime catalog assets');
+    const missing = planBuild({ repo, manifest: { include: [...base, { glob: 'css/runtime.css' }, { glob: 'content/runtime.json' }] } });
+    for (const file of ['css/runtime.css', 'content/runtime.json']) {
+      assert.ok(missing.errors.some(e => e.startsWith(file + ' → assets/missing.')), file + ': release gate must inspect non-ESM text');
+    }
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
