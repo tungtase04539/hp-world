@@ -97,6 +97,19 @@ try{
       assert.equal(sample.played,true);assert.equal(sample.event.audible,true);assert.ok(sample.peak>1e-7,'audible '+role);result.roles.push(sample);
     }
     await g.pg.evaluate(settings=>__hp.audio.audioSettings(settings),settings);
+    result.heldRoles=await g.pg.evaluate(async()=>{
+      const {productionEnabled}=await import('/js/audio_files.js');
+      const {catalog}=await import('/js/audio_catalog.js');
+      const rows=[];
+      for(const role of ['V13','V14']){
+        const entries=catalog.entries.filter(e=>e.kind==='voice'&&e.role===role);
+        const played=await __hp.audio.say({role},null,'held-'+role,10);
+        const requested=performance.getEntriesByType('resource').filter(r=>entries.some(e=>r.name.endsWith('/'+e.full.path)||r.name.endsWith('/'+e.lite.path))).length;
+        rows.push({role,enabled:productionEnabled('voice',role),played,requested,subtitles:entries.length>0&&entries.every(e=>e.subtitles.vi.length&&e.subtitles.en.length)});
+      }
+      return rows;
+    });
+    for(const held of result.heldRoles){assert.equal(held.enabled,false);assert.equal(held.played,false);assert.equal(held.requested,0);assert.equal(held.subtitles,true);}
   }
 
   await g.pg.evaluate(async()=>{
