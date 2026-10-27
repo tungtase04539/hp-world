@@ -51,7 +51,6 @@ export async function verifyRealOptional({p,out,fixture}){
   await p.evaluate(async()=>(await import('/js/phone/registry.js')).openPhone('quests',{story:true}));
   await panel.waitFor({state:'visible'});
  };
- await p.addLocatorHandler(p.locator('#rotateHint:visible'),()=>p.locator('#rotateDismiss').tap());
  // The demo feedback coach may reopen while a long touch walk is in flight.
  // Keep the QA-only overlay dismissed between locator actions as well as when
  // Playwright detects it; otherwise it can intercept the real quest controls.
@@ -67,13 +66,16 @@ export async function verifyRealOptional({p,out,fixture}){
  // A fresh optional-quest account can show the resident coach over the
  // joystick. It is a normal player-facing "Later" action, so dismiss it
  // through its real control before movement and whenever it reappears.
- await p.addLocatorHandler(p.locator('#resident-coach [data-coach="resident.later"]:visible'), () => p.locator('#resident-coach [data-coach="resident.later"]:visible').first().tap());
  await p.addLocatorHandler(p.locator('.pc-save:not([hidden])'),()=>p.locator('.pc-save button').nth(1).tap());
  async function dismissTouchOverlays(){
-  const rotate=p.locator('#rotateHint:visible');
-  if(await rotate.count())await p.locator('#rotateDismiss').tap();
-  const later=p.locator('#resident-coach [data-coach="resident.later"]:visible');
-  if(await later.count())await later.first().tap();
+  await p.evaluate(() => {
+   const visible=e=>!!e && !e.hidden && !!e.getClientRects().length;
+   const rotate=document.getElementById('rotateHint');
+   if(visible(rotate))document.getElementById('rotateDismiss')?.click();
+   const later=[...document.querySelectorAll('#resident-coach [data-coach="resident.later"]')].find(visible);
+   if(later)later.click();
+  });
+  await p.waitForTimeout(100);
  }
  async function touch(right,forward,ms){
   await dismissTouchOverlays();
