@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {spawn,execFileSync} from 'node:child_process';
+await import('./ov9c_fixtures.mjs');
 const out='C:/Users/Admin/hp-world-work/phaseD/qa/ov9c/gates';fs.mkdirSync(out,{recursive:true});
 const list=dir=>fs.readdirSync(dir,{recursive:true}).filter(f=>f.endsWith('.test.mjs')).map(f=>path.join(dir,f));
 const root=fs.readdirSync('tests').filter(f=>f.endsWith('.test.mjs')).map(f=>'tests/'+f);
