@@ -21,7 +21,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const started=new Date().toISOString();console.log('OV9-A artifact HTTP listening on loopback',port,'pid',process.pid);
  let code=1;
  try{
-  const child=spawn(process.execPath,['tools/qa/gpulock.mjs','run','--',process.execPath,'tools/qa/online_verify_compose.mjs'],{stdio:'inherit',env:process.env,windowsHide:true});
+  const child=spawn(process.execPath,['tools/qa/gpulock.mjs','run','--','node','tools/qa/online_verify_compose.mjs'],{stdio:'inherit',env:process.env,windowsHide:true});
   code=await new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',value=>resolve(value??1));});
  }finally{
   await new Promise(resolve=>server.close(resolve));
