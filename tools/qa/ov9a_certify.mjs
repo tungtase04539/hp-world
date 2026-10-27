@@ -36,6 +36,10 @@ check('Pages and production image match the final product source',()=>{
  const snapshot=read(root,'product-equivalence.json');assert.deepEqual(snapshot.mismatches,[]);assert.deepEqual(snapshot.changedProductFilesSincePagesBuild,[]);
  assert.equal(snapshot.build[0].sha,snapshot.build[1].sha);return {buildSha:snapshot.build[0].sha,image:snapshot.imageId};
 });
+check('artifact HTTP remains owned for the whole run and closes cleanly',()=>{
+ const host=read(journey,'http-result.json');assert.equal(host.closed,true);assert.equal(host.port,13720);assert.equal(host.bind,'127.0.0.1');assert.ok(host.requests.length>100);
+ assert.deepEqual(host.requests.filter(r=>r.status!==200),[]);return {requests:host.requests.length,started:host.started,finished:host.finished,closed:true};
+});
 result.status=result.checks.every(c=>c.status==='PASS')?'GO-ONLINE':'NO-GO-ONLINE';
 fs.writeFileSync(path.join(root,'certification.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2));
 if(result.status!=='GO-ONLINE')process.exitCode=1;
