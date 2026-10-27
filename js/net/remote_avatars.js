@@ -204,7 +204,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   const drawnList = [], cand = [], selSort = [];
   let nDrawnL = 0;
   const out = {};
-  const st = { count: 0, drawn: 0, drawCalls: 0, peds: 0, bikes: 0, bikesFar: 0, tags: 0, rings: 0, cap: CAP, ms: 0, tagMs: 0, snaps: 0, extrap: 0 };
+  const st = { count: 0, drawn: 0, drawCalls: 0, peds: 0, bikes: 0, bikesFar: 0, tags: 0, rings: 0, cap: CAP, ms: 0, tagMs: 0, snaps: 0, extrap: 0, n1: 0 };
   let frameNo = 0, rankFlip = 0;
 
   function makeAvatar(netId, appearance) {
@@ -490,7 +490,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
       shK = (shK + 1) % NSET;
       const sa = shSets[shK].ib.array;
       let ns = 0;
-      tags.begin(camera, dt);
+      TA[6] = dt; tags.begin(camera, TA);
       nDrawnL = 0;
       for (let i = 0; i < list.length; i++) {
         const a = list[i];

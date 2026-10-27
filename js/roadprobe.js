@@ -3,8 +3,8 @@
 // Nguồn DUY NHẤT cho bề rộng lòng/vỉa và cao độ mặt là js/xsection.js (ROAD_HW, SIDEWALK_W, ROAD_TOP, SIDEWALK_TOP).
 //
 // Cách làm (hợp đồng §2.11):
-//   • Dựng MỘT LẦN lưới đều cạnh `cell` m (mặc định 16): mỗi ô giữ chỉ số các ĐOẠN tim đường cắt qua ô đó.
-//   • probe.at(x, z): duyệt ô chứa điểm + 8 ô lân cận, lấy đoạn tim gần nhất → kind/top/cls/d.
+//   • Dựng MỘT LẦN lưới đều cạnh `cell` m (mặc định 16): mỗi ô giữ các đoạn trong vùng 3×3 quanh nó.
+//   • probe.at(x, z): một tra cứu ô, lấy đoạn tim gần nhất → kind/top/cls/d.
 //     "Đường trên cầu nâng" (ELEVATED_RI của terrain.js) không nằm trong lưới vì người gọi truyền chỉ số way
 //     qua opts.skip (terrain giữ ELEVATED_RI; roadprobe không import terrain).
 //   • Ổ gà: tâm băm từ ô 8 m × 8 m cố định, số nguyên + Math.imul → CÙNG kết quả trên mọi máy, không Math.random.
@@ -81,9 +81,11 @@ export function createRoadProbe(roads, opts = {}) {
     }
   }
 
-  // ---- Lưới đều: ô (cx, cz) → mảng chỉ số đoạn cắt ô ----
+  // Materialize the 3×3 neighbourhood once, instead of nine Map lookups plus
+  // per-query duplicate stamps. Each segment occurs once in a query bucket.
   const segCount = segX1.length;
   const grid = new Map();
+  const segCX1 = new Int32Array(segCount), segCZ1 = new Int32Array(segCount);
   let gx0 = 0, gz0 = 0, gw = 0, gh = 0;
   if (segCount > 0) {
     gx0 = Math.floor(minX / cell);
@@ -95,10 +97,11 @@ export function createRoadProbe(roads, opts = {}) {
       const cx2 = Math.floor(Math.max(segX1[si], segX2[si]) / cell) - gx0;
       const cz1 = Math.floor(Math.min(segZ1[si], segZ2[si]) / cell) - gz0;
       const cz2 = Math.floor(Math.max(segZ1[si], segZ2[si]) / cell) - gz0;
-      for (let cz = cz1; cz <= cz2; cz++) {
-        const row = cz * gw;
-        for (let cx = cx1; cx <= cx2; cx++) {
-          const key = row + cx;
+      segCX1[si] = cx1; segCZ1[si] = cz1;
+      for (let cz = cz1 - 1; cz <= cz2 + 1; cz++) {
+        const row = (cz + 1) * (gw + 2);
+        for (let cx = cx1 - 1; cx <= cx2 + 1; cx++) {
+          const key = row + cx + 1;
           const arr = grid.get(key);
           if (arr === undefined) grid.set(key, [si]);
           else arr.push(si);
@@ -107,9 +110,6 @@ export function createRoadProbe(roads, opts = {}) {
     }
   }
 
-  // Đoạn có thể nằm trong nhiều ô của vùng 3×3 → mỗi truy vấn chỉ đo mỗi đoạn một lần.
-  const seen = new Int32Array(segCount);
-  let stamp = 0;
   const near = { si: -1, d: 0 };   // kết quả tạm của nearest() — không cấp phát
 
   // Đoạn tim gần nhất trong ô chứa điểm + 8 ô lân cận. null = không có đoạn nào.
@@ -118,25 +118,19 @@ export function createRoadProbe(roads, opts = {}) {
     const qx = Math.floor(x / cell), qz = Math.floor(z / cell);
     const cx = qx - gx0, cz = qz - gz0;
     if (cx < -1 || cx > gw || cz < -1 || cz > gh) return null;   // ngoài vùng 3×3 quanh lưới
-    stamp++;
-    if (stamp > 0x7ffffffe) { seen.fill(0); stamp = 1; }
+    const arr = grid.get((cz + 1) * (gw + 2) + cx + 1);
+    if (arr === undefined) return null;
     let best2 = Infinity, bestSi = -1;
-    for (let dz = -1; dz <= 1; dz++) {
-      const bz = cz + dz;
-      if (bz < 0 || bz >= gh) continue;
-      const row = bz * gw;
-      for (let dx = -1; dx <= 1; dx++) {
-        const bx = cx + dx;
-        if (bx < 0 || bx >= gw) continue;
-        const arr = grid.get(row + bx);
-        if (arr === undefined) continue;
-        for (let k = 0; k < arr.length; k++) {
-          const si = arr[k];
-          if (seen[si] === stamp) continue;
-          seen[si] = stamp;
-          const d2 = d2seg(x, z, segX1[si], segZ1[si], segX2[si], segZ2[si]);
-          if (d2 < best2) { best2 = d2; bestSi = si; }
-        }
+    for (let k = 0; k < arr.length; k++) {
+      const si = arr[k];
+      const d2 = d2seg(x, z, segX1[si], segZ1[si], segX2[si], segZ2[si]);
+      if (d2 < best2) { best2 = d2; bestSi = si; }
+      else if (d2 === best2 && bestSi >= 0) {
+        // Preserve the old row-major 3×3 traversal at exact ties (junctions and
+        // shared vertices): first occupied grid cell, then original segment ID.
+        const first = Math.max(segCZ1[si], cz - 1) * gw + Math.max(segCX1[si], cx - 1);
+        const best = Math.max(segCZ1[bestSi], cz - 1) * gw + Math.max(segCX1[bestSi], cx - 1);
+        if (first < best) bestSi = si;
       }
     }
     if (bestSi < 0) return null;
@@ -156,51 +150,66 @@ export function createRoadProbe(roads, opts = {}) {
   }
 
   // ---- Ổ gà tất định ----
+  // Geometry is immutable for the life of a probe. Cache both holes and empty
+  // cells in a bounded, direct-mapped numeric table (no objects on cache misses).
+  // Full coordinates distinguish hash collisions, including beyond int32 range.
+  const holeSlots = 2048, holeMask = holeSlots - 1;
+  const holeState = new Uint8Array(holeSlots);   // 0 unknown, 1 empty, 2 hole
+  const holeCX = new Float64Array(holeSlots), holeCZ = new Float64Array(holeSlots);
+  const holes = new Float64Array(holeSlots * 4); // x, z, r, depth
   // Một ô PCELL × PCELL sinh TỐI ĐA một ổ (hoặc không). Ô chỉ sinh ổ khi TIM một phố nhỏ đi qua ô;
   // tâm = điểm tim gần tâm ô + lệch dọc/lệch ngang CÓ BĂM, nên ổ luôn NẰM TRÊN mặt đường và
   // không phụ thuộc việc điểm băm rơi vào đâu trong ô (phố hẹp vẫn có ổ đều).
   function potholeOfCell(cx, cz) {
-    if (hash01(cx, cz, 0x51ed2701) >= PHOLE_P) return null;
+    const hash = hash2(cx, cz, 0);
+    // Most cells fail the density hash; do not let those evict useful geometry.
+    if (((hash ^ 0x51ed2701) >>> 0) / 4294967296 >= PHOLE_P) return -1;
+    const slot = hash & holeMask;
+    if (holeState[slot] && holeCX[slot] === cx && holeCZ[slot] === cz) {
+      return holeState[slot] === 2 ? slot * 4 : -1;
+    }
+    holeCX[slot] = cx; holeCZ[slot] = cz; holeState[slot] = 1;
     const ccx = (cx + 0.5) * PCELL, ccz = (cz + 0.5) * PCELL;   // tâm ô
     const n = nearest(ccx, ccz);
-    if (n === null || !MINOR.has(segCls[n.si])) return null;
+    if (n === null || !MINOR.has(segCls[n.si])) return -1;
     const si = n.si, hw = segHW[si];
     const x1 = segX1[si], z1 = segZ1[si];
     const dx = segX2[si] - x1, dz = segZ2[si] - z1;
     const l2 = dx * dx + dz * dz;
-    if (!(l2 > 0)) return null;
+    if (!(l2 > 0)) return -1;
     const len = Math.sqrt(l2);
     let t = ((ccx - x1) * dx + (ccz - z1) * dz) / l2;
     t = clamp(t, 0, 1);
     // Điểm tim gần tâm ô phải nằm TRONG ô → ô này thật sự có tim phố đi qua (mỗi ô tối đa 1 ổ).
     const bx = cx * PCELL, bz = cz * PCELL;
     const qx = x1 + dx * t, qz = z1 + dz * t;
-    if (qx < bx || qx >= bx + PCELL || qz < bz || qz >= bz + PCELL) return null;
+    if (qx < bx || qx >= bx + PCELL || qz < bz || qz >= bz + PCELL) return -1;
     const along = (hash01(cx, cz, 0x2c1b3c6d) * 2 - 1) * PCELL * 0.4;   // lệch dọc ±3,2 m
     t = clamp(t + along / len, 0, 1);
     const nx = -dz / len, nz = dx / len;
     const lat = (hash01(cx, cz, 0x85ebca6b) * 2 - 1) * hw * 0.7;        // lệch ngang ≤ 70 % nửa lòng
-    return {
-      x: x1 + dx * t + nx * lat,
-      z: z1 + dz * t + nz * lat,
-      r: 0.25 + hash01(cx, cz, 0xc2b2ae35) * 0.25,
-      depth: 0.03 + hash01(cx, cz, 0x27d4eb2f) * 0.03,
-    };
+    const off = slot * 4;
+    holes[off] = x1 + dx * t + nx * lat;
+    holes[off + 1] = z1 + dz * t + nz * lat;
+    holes[off + 2] = 0.25 + hash01(cx, cz, 0xc2b2ae35) * 0.25;
+    holes[off + 3] = 0.03 + hash01(cx, cz, 0x27d4eb2f) * 0.03;
+    holeState[slot] = 2;
+    return off;
   }
 
   // Độ sâu ổ gà tại (x, z), mét. 0 khi không phải lòng phố nhỏ hoặc không có ổ.
   function pothole(x, z) {
-    const here = at(x, z);
-    if (here.kind !== 'road' || !MINOR.has(here.cls)) return 0;
+    const here = nearest(x, z);
+    if (here === null || here.d > segHW[here.si] || !MINOR.has(segCls[here.si])) return 0;
     const cx = Math.floor(x / PCELL), cz = Math.floor(z / PCELL);
     let depth = 0;
     // Tâm ổ có thể lệch sang ô bên (chiếu vào lòng phố) nên duyệt 3×3 ô như lưới đường.
     for (let dz = -1; dz <= 1; dz++) {
       for (let dx = -1; dx <= 1; dx++) {
         const ph = potholeOfCell(cx + dx, cz + dz);
-        if (ph === null || ph.depth <= depth) continue;
-        const ex = x - ph.x, ez = z - ph.z;
-        if (ex * ex + ez * ez <= ph.r * ph.r) depth = ph.depth;
+        if (ph < 0 || holes[ph + 3] <= depth) continue;
+        const ex = x - holes[ph], ez = z - holes[ph + 1], r = holes[ph + 2];
+        if (ex * ex + ez * ez <= r * r) depth = holes[ph + 3];
       }
     }
     return depth;
@@ -219,14 +228,15 @@ export function createRoadProbe(roads, opts = {}) {
     for (let dz = -span; dz <= span; dz++) {
       for (let dx = -span; dx <= span; dx++) {
         const ph = potholeOfCell(cx + dx, cz + dz);
-        if (ph === null) continue;
-        const ex = x - ph.x, ez = z - ph.z;
+        if (ph < 0) continue;
+        const px = holes[ph], pz = holes[ph + 1];
+        const ex = x - px, ez = z - pz;
         if (ex * ex + ez * ez > rr) continue;
         // Chỉ trả ổ mà TÂM thật sự nằm trên lòng phố nhỏ (khớp điều kiện của pothole(); tránh
         // vẽ một vệt mà pothole() tại đúng tâm lại trả 0 ở ngã ba với phố chính).
-        const here = at(ph.x, ph.z);
-        if (here.kind !== 'road' || !MINOR.has(here.cls)) continue;
-        dst.push({ x: ph.x, z: ph.z, r: ph.r, depth: ph.depth });
+        const here = nearest(px, pz);
+        if (here === null || here.d > segHW[here.si] || !MINOR.has(segCls[here.si])) continue;
+        dst.push({ x: px, z: pz, r: holes[ph + 2], depth: holes[ph + 3] });
         count++;
       }
     }
