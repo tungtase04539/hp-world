@@ -10,6 +10,7 @@ import { createRemoteAvatars, encodeAppearance } from '../../js/net/remote_avata
 import { createNameTags, DECLUTTER } from '../../js/net/nametags.js';
 import { MODE } from '../../js/shared/constants.js';
 import { packState } from '../../js/shared/quant.js';
+import { frameAllocations } from './helpers/steady_performance.mjs';
 
 const W = 1280, H = 720;
 const fakeRenderer = { copyTextureToTexture() {} };   // "vẽ" mesh: ô mới chép lên GPU ngay (onBeforeRender → flush)
@@ -235,37 +236,26 @@ test('ưu tiên: bạn bè thắng người lạ gần hơn khi tranh cùng ch�
   ra.dispose();
 });
 
-test('0 cấp phát mỗi khung ở vòng nóng (96 người đi trong đám đông dày) — nametags.js và remote_avatars.js', async () => {
+test('0 cấp phát mỗi khung ở vòng nóng (96 người đi trong đám đông dày) — nametags.js và remote_avatars.js', async (t) => {
   const { ra } = setup(3);
   const D = dense(ra);
-  D.step(15);   // làm nóng: JIT (TurboFan) + ô atlas + bản ghi người — CÙNG đường mã với lúc đo (đổi đường = khử tối ưu)
+  D.step(180);  // exercise >10,000 real frames: all tiers, atlas bands and per-record shapes; no wall-time sleep
   // bỏ: vẽ Ô MỚI vào canvas (chuỗi font — chỉ khi bảng đổi mức / hiện mới) và đường MẠNG (snapshot 10 Hz, không phải khung)
-  const SKIP = /^(drawTag|cellFor|pill|update|enter|pushRec|stampOf|namesFn)$/;
   const s = new Session(); s.connect();
   await s.post('HeapProfiler.enable');
-  // 4 cửa sổ 600 khung, lấy cửa sổ ÍT NHẤT = trạng thái ổn định (cửa sổ đầu có thể trùng lúc TurboFan đang biên dịch song
-  // song — khi đó mã chạy ở tầng thấp, mọi số thực đều đóng hộp; phụ thuộc tải máy, không phải mã)
+  // Synchronous compilation above makes warm-up a real compilation barrier.
+  // Keep the existing four 600-frame sampling windows and unchanged budgets.
   const FR = 600;
   let best = null;
   for (let w = 0; w < 4; w++) {
     await s.post('HeapProfiler.startSampling', { samplingInterval: 64, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true });
     D.step(FR / 60);
     const { profile } = await s.post('HeapProfiler.stopSampling');
-    const by = {};
-    const walk = (n) => {
-      const u = n.callFrame.url || '';
-      if (/js\/net\/(nametags|remote_avatars)\.js/.test(u) && n.selfSize && !SKIP.test(n.callFrame.functionName)) {
-        const k = u.replace(/.*js\/net\//, '') + ':' + (n.callFrame.functionName || '(anon)');
-        by[k] = (by[k] || 0) + n.selfSize;
-      }
-      for (const c of n.children || []) walk(c);
-    };
-    walk(profile.head);
-    const tot = Object.values(by).reduce((a, b) => a + b, 0) / FR;
-    const nt = Object.entries(by).filter(([k]) => k.startsWith('nametags')).reduce((a, [, b]) => a + b, 0) / FR;
-    if (!best || tot < best.tot) best = { tot, nt, perFrame: Object.fromEntries(Object.entries(by).map(([k, b]) => [k, +(b / FR).toFixed(1)])) };
+    const measured = frameAllocations(profile, FR);
+    if (!best || measured.tot < best.tot) best = measured;
   }
   s.disconnect();
+  t.diagnostic(JSON.stringify({ allocation: best }));
   assert.ok(ra.stats().tags >= 4, `tags ${ra.stats().tags}`);
   // bản cũ (dot3): ~6 KB/khung trong cùng phép đo. Còn lại hợp lệ: performance.now() đầu khung = 1 HeapNumber (16 B);
   // lấy mẫu 64 B → sai số vài chục B/khung

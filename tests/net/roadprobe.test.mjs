@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { createRoadProbe } from '../../js/roadprobe.js';
 import { ROAD_HW, ROAD_TOP, SIDEWALK_TOP } from '../../js/xsection.js';
 import { ROADS_DT } from '../../js/mapdata.js';
+import { measureCpu } from './helpers/steady_performance.mjs';
 
 const near = (a, b, eps, msg) => assert.ok(Math.abs(a - b) <= eps, `${msg ?? ''} ${a} ≉ ${b} (±${eps})`);
 const road = (c, pts, extra = {}) => ({ c, pts, ...extra });
@@ -158,10 +159,11 @@ test('ổ gà bám toạ độ âm và đường chéo, không phụ thuộc đi
   }
 });
 
-test('ROADS_DT thật: dựng lưới ≤ 150 ms, mọi đỉnh tim đường là road', () => {
-  const t0 = performance.now();
-  const probe = createRoadProbe(ROADS_DT);
-  const buildMs = performance.now() - t0;
+test('ROADS_DT thật: dựng lưới ≤ 150 ms, mọi đỉnh tim đường là road', (t) => {
+  const build = measureCpu(() => createRoadProbe(ROADS_DT));
+  const probe = build.value;
+  const buildMs = build.us / 1000;
+  t.diagnostic(JSON.stringify({ buildCpuMs: buildMs, buildWallMs: build.wallUs / 1000 }));
   assert.ok(buildMs <= 150, `dựng lưới ${buildMs.toFixed(1)} ms > 150 ms`);
 
   let checked = 0;
@@ -181,7 +183,7 @@ test('ROADS_DT thật: dựng lưới ≤ 150 ms, mọi đỉnh tim đường l�
   assert.ok(checked > 100, `chỉ kiểm ${checked} đỉnh`);
 });
 
-test('ROADS_DT thật: truy vấn ≤ 2 µs trung bình; ổ gà có trên phố nhỏ thật', () => {
+test('ROADS_DT thật: truy vấn ≤ 2 µs trung bình; ổ gà có trên phố nhỏ thật', (t) => {
   const probe = createRoadProbe(ROADS_DT);
   // Lấy mẫu đỉnh tim đường làm điểm truy vấn (đại diện mật độ thật).
   const pts = [];
@@ -191,9 +193,16 @@ test('ROADS_DT thật: truy vấn ≤ 2 µs trung bình; ổ gà có trên phố
   }
   let sink = 0;
   for (const [x, z] of pts) sink += probe.at(x, z).d;          // làm nóng JIT
-  const t0 = performance.now();
-  for (let i = 0; i < pts.length; i++) sink += probe.at(pts[i][0], pts[i][1]).d;
-  const us = ((performance.now() - t0) * 1000) / pts.length;
+  const queries = 1_000_000;
+  const queryBatch = () => {
+    let sum = 0;
+    for (let i = 0, p = 0; i < queries; i++, p = p + 1 === pts.length ? 0 : p + 1) sum += probe.at(pts[p][0], pts[p][1]).d;
+    return sum;
+  };
+  sink += queryBatch(); // warm the same loop/call shape, before charging CPU
+  const query = measureCpu(queryBatch, queries);
+  sink += query.value;
+  const us = query.us;
   assert.ok(Number.isFinite(sink));
   assert.ok(us <= 2, `truy vấn ${us.toFixed(3)} µs > 2 µs`);
 
@@ -206,9 +215,16 @@ test('ROADS_DT thật: truy vấn ≤ 2 µs trung bình; ổ gà có trên phố
   }
   let sink2 = 0;
   for (const [x, z] of minorPts) sink2 += probe.pothole(x, z);
-  const t1 = performance.now();
-  for (let i = 0; i < minorPts.length; i++) sink2 += probe.pothole(minorPts[i][0], minorPts[i][1]);
-  const usP = ((performance.now() - t1) * 1000) / minorPts.length;
+  const potholeBatch = () => {
+    let sum = 0;
+    for (let i = 0, p = 0; i < queries; i++, p = p + 1 === minorPts.length ? 0 : p + 1) sum += probe.pothole(minorPts[p][0], minorPts[p][1]);
+    return sum;
+  };
+  sink2 += potholeBatch();
+  const pothole = measureCpu(potholeBatch, queries);
+  sink2 += pothole.value;
+  const usP = pothole.us;
+  t.diagnostic(JSON.stringify({ queries, queryCpuUs: us, queryWallUs: query.wallUs, potholeCpuUs: usP, potholeWallUs: pothole.wallUs }));
   assert.ok(Number.isFinite(sink2));
   assert.ok(usP <= 2, `pothole ${usP.toFixed(3)} µs > 2 µs`);
 
