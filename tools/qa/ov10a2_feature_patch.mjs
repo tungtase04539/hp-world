@@ -17,6 +17,7 @@ export function patchFeatureBrowser(source,mode){
  }
  // Keep explicit initial data for isolated feature preconditions, never travel.
  source=source.replace(/method:'Production Compose PG17,[^']*'/,"method:'390x844 touch, genuine walking from spawn and rendered feature controls on production Compose. Signed local Auth and returning-resident funds/unlocks are test preconditions; no position fixture or fabricated command/reward.'");
+ source=source.replaceAll("result.status='PASS';","result.positionFixtureAbsent=!fs.existsSync(path.join(f.scratch,'positions.json'));assert.equal(result.positionFixtureAbsent,true);result.status='PASS';");
  assert.ok(!source.includes('__hp.teleport('));
  return source;
 }

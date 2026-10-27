@@ -13,6 +13,7 @@ test('real-mobile patch removes every relocation and protocol load shortcut whil
  assert.doesNotMatch(result,/(?<!\?)\.click\(/);
  assert.match(result,/getElementById\('startBtn'\)\?\.click\(\)/);
  assert.doesNotMatch(result,/getElementById\('startBtn'\)\?\.tap\(\)/);
+ assert.match(result,/assert.equal\(result.positionFixtureAbsent,true\)/);
  const checked=spawnSync(process.execPath,['--input-type=module','--check'],{input:result,encoding:'utf8',windowsHide:true});
  assert.equal(checked.status,0,checked.stderr);
 });
