@@ -31,6 +31,13 @@ test('walking routes avoid visible named NPC collision hulls as well as static w
  const path=planWalkingRoute([{x:10,z:0}],hp);
  verify(path,(x,z)=>Math.hypot(x-5,z)<1.4);
 });
+test('traffic route probes snapshot car hulls without invoking collision side effects',()=>{
+ const hp=world(()=>false);hp.pState.pos.y=2;
+ hp.traffic={agents:[{type:'car',x:5,z:0,y:2,h:0}],pushOut(){throw Error('must not emit collision audio');}};
+ const before=structuredClone(hp.traffic.agents),path=planWalkingRoute([{x:10,z:0}],hp);
+ verify(path,(x,z)=>[-1.5,0,1.5].some(o=>Math.hypot(x-5,z-o)<1.7));
+ assert.deepEqual(hp.traffic.agents,before);
+});
 test('mounted touch input drags throttle relative to touchdown while steering with another finger',()=>{
  const throttle={x:300,y:400,width:60,height:300};
  for(const forward of [-1,1]){

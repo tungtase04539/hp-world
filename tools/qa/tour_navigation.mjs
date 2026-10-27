@@ -14,7 +14,10 @@ export function planWalkingRoute(rough,hp){
  const origin={x:hp.pState.pos.x,z:hp.pState.pos.z};
   const radius=hp.pState.mounted?(hp.pState.mounted.r||(hp.pState.mounted.land?.8:1.6)):.65;
   const named=(hp.npc4?.actors||[]).map(a=>a.namedRef).filter(n=>n?.rig?.group?.visible);
-  const clear=(x,z)=>{if(Math.hypot(x-origin.x,z-origin.z)<.1)return true;if(hp.gh(x,z)<.4||hp.footprints.blocked(x,z)||named.some(n=>Math.hypot(x-n.data.x,z-n.data.z)<.7+radius+.1))return false;const v={x,z};hp.world.resolveCollisions(v,radius);return Math.hypot(v.x-x,v.z-z)<.1;};
+  // Snapshot public diagnostic poses only. Calling traffic.pushOut would also
+  // emit collision sounds while probing hypothetical points.
+  const traffic=(hp.traffic?.agents||[]).flatMap(b=>Math.abs((b.y??hp.pState.pos.y)-hp.pState.pos.y)>2.5?[]:(b.type==='car'?[-1.5,0,1.5]:[0]).map(o=>({x:b.x+Math.sin(b.h)*o,z:b.z+Math.cos(b.h)*o,r:(b.type==='car'?.95:.55)+radius+.1})));
+  const clear=(x,z)=>{if(Math.hypot(x-origin.x,z-origin.z)<.1)return true;if(hp.gh(x,z)<.4||hp.footprints.blocked(x,z)||named.some(n=>Math.hypot(x-n.data.x,z-n.data.z)<.7+radius+.1)||traffic.some(b=>Math.hypot(x-b.x,z-b.z)<b.r))return false;const v={x,z};hp.world.resolveCollisions(v,radius);return Math.hypot(v.x-x,v.z-z)<.1;};
   const line=(a,b)=>{const n=Math.ceil(Math.hypot(a.x-b.x,a.z-b.z)/.15);for(let k=1;k<=n;k++)if(!clear(a.x+(b.x-a.x)*k/n,a.z+(b.z-a.z)*k/n))return false;return true;};
   let from={x:hp.pState.pos.x,z:hp.pState.pos.z};const out=[];
   for(let goal of rough){if(!clear(goal.x,goal.z)){let approach=null;for(const radius of [1,2,3]){for(let k=0;k<16;k++){const a=k*Math.PI/8,p={x:goal.x+Math.cos(a)*radius,z:goal.z+Math.sin(a)*radius};if(clear(p.x,p.z)){approach=p;break;}}if(approach)break;}if(approach)goal=approach;}if(line(from,goal)){out.push(goal);from=goal;continue;}
