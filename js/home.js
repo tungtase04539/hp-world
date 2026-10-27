@@ -35,6 +35,9 @@ export function initHome(game) {
       const started=performance.now();
       if(online){const result=await call('/room',{action:'join',...target});if(token!==epoch)return;room=result;}
       else {solo=loadSolo();room={owner:'solo',layout:solo.layout,revision:solo.revision,people:[{account_id:'solo',display_name:tr("Bạn","You"),x:0,z:0,seat:null}],messages:[],guestLimit:0};}
+      // main already sees room during the awaited fade and supplies only the
+      // indoor position frame. Switch the mixer before yielding to that frame.
+      game.audio?.setInterior?.(true);
       const mount=()=>{if(token!==epoch)return;if(game.pState?.mounted)game.dismountNow?.();game.releaseKeys?.();closePhone();view=createHomeScene();view.update(room);game.interior?.adopt({render:r=>view?.render(r),leave});mountRoom();};if(game.interior)await game.interior.transition(mount);else mount();
       if(token!==epoch)return;
       api.enterMs=performance.now()-started;
