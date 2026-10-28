@@ -472,7 +472,7 @@ const RIDE = {
   bigscooter: { seat: [0.87, -0.22], seat2: [0.91, -0.66], grip: [0.32, 1.12, 0.437], foot: [0.13, 0.4, 0.16], foot2: [0.2, 0.44, -0.46], lean: 0.06, hb: [1.12, 0.44, 0.29, 1.36] },
 };
 // det: 2 = xe đỗ gần (props, đủ chi tiết), 1 = xe chạy có người (giao thông gần), 0 = rút gọn
-export function motorbikeGeometry(type = 'scooter', { rider = 'none', lo = false, det = rider === 'ride' ? 1 : 2, handlebars = true } = {}) {
+export function motorbikeGeometry(type = 'scooter', { rider = 'none', lo = false, det = rider === 'ride' ? 1 : 2, handlebars = true, helmets = true } = {}) {
   if (lo) det = 0;
   const K = new Kit();
   const paint = { ch: CH.PAINT, r: 0.28 };
@@ -544,11 +544,11 @@ export function motorbikeGeometry(type = 'scooter', { rider = 'none', lo = false
   // Mũ bảo hiểm treo gương (xe đỗ, cổng MIRRORHELM)
   if (rider === 'none') K.add(ell([R.grip[0] - 0.02, R.grip[1] - 0.12, R.grip[2] + 0.02], 0.125, 0.115, 0.145, 8, 4, 0, Math.PI * 0.6), { ch: CH.HELM, gate: OPT.MIRRORHELM + 1, r: 0.3 });
   if (rider === 'ride') {
-    person(K, riderJoints({ seat: R.seat, grip: R.grip, foot: R.foot, lean: R.lean }), { who: 'A', lo: true, rider: true, helmet: 'on', mask: OPT.MASK_A + 1, hair: OPT.HAIR_A + 1 });
+    person(K, riderJoints({ seat: R.seat, grip: R.grip, foot: R.foot, lean: R.lean }), { who: 'A', lo: true, rider: true, helmet: helmets ? 'on' : false, mask: OPT.MASK_A + 1, hair: OPT.HAIR_A + 1 });
     const JB = riderJoints({ seat: R.seat2, grip: R.grip, foot: R.foot2, lean: 0.02, handsOnLap: true });
     // người ngồi sau: mọi mảnh có cổng PILLION — dựng vào Kit tạm rồi gắn cổng
     const KB = new Kit();
-    person(KB, JB, { who: 'B', lo: true, rider: true, helmet: 'on', mask: 0, hair: OPT.HAIR_B + 1 });
+    person(KB, JB, { who: 'B', lo: true, rider: true, helmet: helmets ? 'on' : false, mask: 0, hair: OPT.HAIR_B + 1 });
     for (const g of KB.parts) { const a = g.attributes.aKit; for (let i = 0; i < a.count; i++) if (a.getY(i) === 0) a.setY(i, OPT.PILLION + 1); K.parts.push(g); }
     // hàng chở sau yên (cổng CARGO): thùng xốp/các-tông buộc dây
     K.add(box(0.56, 0.42, 0.5, 0, 1.1, -0.74), { ch: CH.CARGO, gate: OPT.CARGO + 1, r: 0.85 });
@@ -574,7 +574,7 @@ export function riderContacts(type = 'scooter', passenger = false, steer = 0) {
     foot: [foot[0], foot[1] + .08, foot[2] - .04], pivot: r.hb[1], steer, passenger };
 }
 // LOD XA xe máy (+người lái): bóng dáng ~150 tam giác
-export function motorbikeFarGeometry({ rider = true } = {}) {
+export function motorbikeFarGeometry({ rider = true, helmets = true } = {}) {
   const K = new Kit();
   for (const z of [0.63, -0.6]) for (const s of [-1, 1]) K.add(disc(s * 0.05, 0.28, z, 0.28, s, 7), { c: BK.tyre, r: 0.9 });
   K.add(slab([[0.85, 0.45], [0.6, 1.02], [0.45, 1.02], [0.35, 0.55], [-0.1, 0.42], [-0.95, 0.62], [-0.95, 0.78], [-0.2, 0.84], [0.1, 0.6], [0.4, 0.4]], 0.34, 0, 0), { ch: CH.PAINT, r: 0.4 });
@@ -585,9 +585,9 @@ export function motorbikeFarGeometry({ rider = true } = {}) {
   K.add(quad([0.08, 0.66, -0.965], [-0.08, 0.66, -0.965], [-0.08, 0.74, -0.965], [0.08, 0.74, -0.965]), { c: BK.red, ch: CH.TAIL, r: 0.2 });
   if (!rider) { K.add(box(0.28, 0.08, 0.7, 0, 0.84, -0.45), { c: BK.seat, r: 0.6 }); const g = K.build(); g.userData.shadow = [0.42, 1.12, 0.5]; return g; }
   K.add(tube([{ p: [0, 0.86, -0.22], rx: 0.15, rz: 0.1 }, { p: [0, 1.15, -0.12], rx: 0.17, rz: 0.11 }, { p: [0, 1.38, -0.05], rx: 0.16, rz: 0.09 }], 6), { ch: CH.TOP, r: 0.9 });
-  K.add(ell([0, 1.53, 0.0], 0.11, 0.13, 0.12, 5, 3), { ch: CH.HELM, r: 0.4 });
+  K.add(ell([0, 1.53, 0.0], 0.11, 0.13, 0.12, 5, 3), { ch: helmets ? CH.HELM : CH.HAIR, r: 0.4 });
   K.add(tube([{ p: [0, 0.88, -0.6], rx: 0.15, rz: 0.1 }, { p: [0, 1.15, -0.55], rx: 0.16, rz: 0.1 }, { p: [0, 1.36, -0.52], rx: 0.15, rz: 0.09 }], 6), { ch: CH.TOP2, gate: OPT.PILLION + 1, r: 0.9 });
-  K.add(ell([0, 1.5, -0.5], 0.11, 0.13, 0.12, 5, 3), { ch: CH.HELM2, gate: OPT.PILLION + 1, r: 0.4 });
+  K.add(ell([0, 1.5, -0.5], 0.11, 0.13, 0.12, 5, 3), { ch: helmets ? CH.HELM2 : CH.HAIR2, gate: OPT.PILLION + 1, r: 0.4 });
   for (const s of [-1, 1]) {
     K.add(beam([s * 0.17, 1.33, -0.1], [s * 0.3, 1.06, 0.38], 0.07, 0.07), { ch: CH.TOP, r: 0.9 });
     K.add(beam([s * 0.12, 0.85, -0.15], [s * 0.15, 0.62, 0.25], 0.1, 0.11), { ch: CH.BOT, r: 0.9 });
@@ -889,9 +889,9 @@ export function pedestrianFarGeometry() {
   }
   const g = K.build(); g.userData.shadow = [0.3, 0.26, 0.42]; return g;
 }
-export function pedestrianGeometry({ lo = false } = {}) {
+export function pedestrianGeometry({ lo = false, helmet = false } = {}) {
   const K = new Kit();
-  person(K, restJoints(), { who: 'A', lo, limbs: true, nonla: OPT.NONLA + 1, cap: OPT.CAP + 1, hair: OPT.HAIR_A + 1, mask: OPT.MASK_A + 1, bag: OPT.BAG + 1 });
+  person(K, restJoints(), { who: 'A', lo, limbs: true, helmet: helmet ? 'on' : false, nonla: helmet ? 0 : OPT.NONLA + 1, cap: helmet ? 0 : OPT.CAP + 1, hair: OPT.HAIR_A + 1, mask: OPT.MASK_A + 1, bag: OPT.BAG + 1 });
   const g = K.build(); g.userData.shadow = [0.3, 0.26, 0.42]; return g;
 }
 

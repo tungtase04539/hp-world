@@ -9,6 +9,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { n1AssetURL, n2AssetURL, loadN1Asset } from './n1_assets.js';
 import { applyClubUniform } from './club_cosmetics.js';
 import { riderContacts } from './models_kit.js';
+import { attachHelmet } from './helmet.js';
 
 const templates = new Map();
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -147,6 +148,11 @@ export function makeN1Player(scheme = {}) {
   const oldPlay = rig.playEmote.bind(rig), oldStop = rig.stopEmote.bind(rig);
   let costume = null;
   const oldOutfit = rig.setOutfit.bind(rig);
+  const fallbackHelmetState = rig.setHelmetState.bind(rig), fallbackHelmetStatus = rig.helmetStatus;
+  let trafficHelmet = null, helmetProfile = scheme.profile;
+  const helmetState = () => ({ mounted: riding, type: rideOptions.type || 'scooter', role: rideOptions.passenger ? 'passenger' : 'driver', indoors: rideOptions.indoors });
+  rig.setHelmetProfile = profile => { helmetProfile = profile; trafficHelmet?.set(helmetState(), profile); };
+  rig.helmetStatus = () => root && !compatibility() ? trafficHelmet?.status() ?? { on: false } : fallbackHelmetStatus();
   let gender = scheme.gender === 'female' ? 'female' : 'male', root = null, mixer = null, clips = [], action = null;
   let clip = 'Idle', speed = 0, seated = false, riding = false, phone = false, waveLeft = 0, elapsed = 0, dead = false;
   let token = 0, lite = TIER <= 1, activeLite = lite, requested = '', activeRequest = '', error = null, transition = null, shadow = true, lastShadow = null;
@@ -272,13 +278,14 @@ export function makeN1Player(scheme = {}) {
       m.morphTargetInfluences[m.userData.rideGripMorph] = rideOptions.passenger ? 0 : 1; });
   }
   let clubBadge=null,clubKey='',clubUndo=null,clubGeneration=0;
-  async function updateClub(){const generation=++clubGeneration;clubUndo?.();clubUndo=null;if(!clubBadge||!root)return;const target=root,undo=await applyClubUniform(target,clubBadge);if(dead||generation!==clubGeneration||root!==target)undo();else clubUndo=undo;}
+  async function updateClub(){const generation=++clubGeneration;clubUndo?.();clubUndo=null;if(!clubBadge||!root)return;const target=root,undo=await applyClubUniform(target,clubBadge);if(dead||generation!==clubGeneration||root!==target)undo();else{clubUndo=undo;trafficHelmet?.syncAttributes();}}
   rig.setClubUniform=badge=>{const key=JSON.stringify(badge);if(key===clubKey)return Promise.resolve();clubKey=key;clubBadge=badge;return updateClub().catch(()=>{});};
   // Existing wardrobe meshes and non-Meshy gestures retain their procedural representation.
   // Their bones/props must remain visible until those modes end; default gameplay uses N1.
   const compatibility = () => !!((rig.outfitId() && !costume) || rig.propId() || (rig.emoteId() && rig.emoteId() !== 1));
   function release() {
     clubGeneration++;clubUndo?.();clubUndo=null;
+    trafficHelmet?.dispose(); trafficHelmet = null;
     if (!root) return;
     mixer.stopAllAction(); mixer.uncacheRoot(root); riderArms = riderLegs = riderHips = null;
     root.traverse((o) => { if (o.isSkinnedMesh) o.skeleton.dispose(); });
@@ -328,6 +335,10 @@ export function makeN1Player(scheme = {}) {
       riderLegs = ['Left', 'Right'].map((s, i) => [root.getObjectByName(s + 'UpLeg'), root.getObjectByName(s + 'Leg'), root.getObjectByName(s + 'Foot'), i ? -1 : 1]);
       if (riderLegs.some(pair => pair.some(b => !b))) riderLegs = null;
       await updateClub();
+      if (dead || mine !== token || root !== nextRoot) return;
+      trafficHelmet = attachHelmet(rig.group, root.getObjectByName('Head'), { profile: helmetProfile, seed: scheme.helmetSeed });
+      trafficHelmet?.set(helmetState(), helmetProfile);
+      fallbackHelmetState({ ...helmetState(), mounted: riding && useProcedural }, helmetProfile);
       rig.tris = 0;
       root.traverse((o) => { if (o.isMesh) rig.tris += (o.geometry.index?.count || o.geometry.attributes.position.count) / 3; });
       change(riding ? 'Idle' : n1Clip({ speed, seated, phone, wave: waveLeft > 0 }));
@@ -367,7 +378,10 @@ export function makeN1Player(scheme = {}) {
     if (next !== seated) { transition = next ? (riding ? null : 'SitDown') : 'Stand'; elapsed = 0; }
     seated = next; oldSit(on);
   };
-  rig.ride = (on, options = {}) => { if (!on && !riding) return; riding = !!on; rideOptions = { ...riderContacts(options.type, options.passenger, options.steer), ...options }; if (riding) transition = null;
+  rig.ride = (on, options = {}) => { if (!on && !riding) return; riding = !!on; rideOptions = { ...riderContacts(options.type, options.passenger, options.steer), ...options };
+    trafficHelmet?.set(helmetState(), helmetProfile);
+    fallbackHelmetState({ ...helmetState(), mounted: riding && (!root || compatibility()) }, helmetProfile);
+    if (riding) transition = null;
     else { oldRide(false); root?.traverse(m => { if (m.morphTargetInfluences && m.userData.rideGripMorph !== undefined) m.morphTargetInfluences[m.userData.rideGripMorph] = 0; }); } poseRider(); };
   rig.setPhone = (on) => { phone = !!on; };
   rig.setN1Shadow = (on) => { shadow = !!on; };
@@ -378,11 +392,12 @@ export function makeN1Player(scheme = {}) {
     dt = Math.min(dt, 0.25); waveLeft = Math.max(0, waveLeft - dt);
     const wantLite = TIER <= 1 || distance > (lite ? 22 : 30);
     if (wantLite !== lite && !fallback) { lite = wantLite; rig.ready = request(); }
-    if (!root) return;
+    fallbackHelmetState({ ...helmetState(), mounted: riding && (!root || compatibility()) }, helmetProfile);
+    if (!root) { if (riding) oldRide(true, rideOptions); return; }
     const useProcedural = fallback || compatibility();
     rig.mesh.visible = useProcedural; root.visible = !useProcedural;
     const cast = shadow && TIER >= 2 && distance < 18;
-    if (cast !== lastShadow) { root.traverse((o) => { if (o.isMesh) o.castShadow = cast; }); lastShadow = cast; }
+    if (cast !== lastShadow) { root.traverse((o) => { if (o.isMesh && o.name !== 'traffic-helmet') o.castShadow = cast; }); lastShadow = cast; }
     elapsed += dt;
     if (elapsed < n1Interval(distance, TIER)) return;
     let next = riding ? 'Idle' : n1Clip({ speed, seated, phone, wave: waveLeft > 0, previous: clip });
@@ -401,7 +416,7 @@ export function makeN1Player(scheme = {}) {
     release();
     rig.mesh.visible = true;
   };
-  rig.disposeN1 = () => { dead = true; token++; release(); rig.group.removeFromParent(); rig.mesh.skeleton.dispose();
+  rig.disposeN1 = () => { dead = true; token++; release(); rig.disposeHelmet(); rig.group.removeFromParent(); rig.mesh.skeleton.dispose();
     rig.mesh.geometry.dispose(); rig.blob.geometry.dispose(); rig.blob.material.dispose(); };
   return rig;
 }
