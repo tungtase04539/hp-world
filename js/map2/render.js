@@ -35,7 +35,7 @@ const rail = RAIL.map((r) => ({ ...r, box: bounds(r.pts) }));
 let colors;
 export function refreshPalette(){
  const css=getComputedStyle(document.documentElement),value=n=>css.getPropertyValue('--'+n).trim();
- colors=Object.fromEntries(['bg','bg-deep','card','glass-solid','ink','ink-2','accent','on-accent','teal','teal-soft','green','green-soft','sun','sun-ink','fill-quiet','line'].map(n=>[n,value(n)]));colors={...colors,land:colors.bg,sea:colors['teal-soft'],park:colors['green-soft'],building:colors['bg-deep'],rail:colors['ink-2'],casing:colors.line,major:colors.card,minor:colors['glass-solid'],foot:colors['bg-deep']};cache.clear();
+ colors=Object.fromEntries(['bg','bg-deep','card','glass-solid','ink','ink-2','accent','on-accent','teal','teal-soft','green','green-soft','sun','sun-ink','fill-quiet','line'].map(n=>[n,value(n)]));colors={...colors,labelFont:`600 ${value('label-size')} ${value('font-ui')}`,labelHeight:parseFloat(value('label-line'))+8,land:colors.bg,sea:colors['teal-soft'],park:colors['green-soft'],building:colors['bg-deep'],rail:colors['ink-2'],casing:colors.line,major:colors.card,minor:colors['glass-solid'],foot:colors['bg-deep']};cache.clear();
 }
 const DISTRICTS = [
   { n: 'Khu Nhà hát', x: 170, z: 95 },
@@ -109,15 +109,16 @@ export function drawBase(o, w, h, cx, cz, metres, yaw, northUp, style, night) {
 }
 export function drawLabels(o, w, h, cx, cz, ppm, yaw, northUp, style, night, large, layers, discovered, labels, label) {
   const p = palette(style, night), plot = (x, z) => { const q = worldToScreen(x, z, cx, cz, ppm, yaw, northUp); return [q[0] + w / 2, q[1] + h / 2]; };
+  o.font=p.labelFont;
   const free=(text,x,y,size,key)=>labels.claim(text,x,y,size,key);
   o.textAlign = 'center'; o.textBaseline = 'middle';
   if (layers?.landmarks !== false) for (const lm of LANDMARKS) {
     if (Math.hypot(lm.x, lm.z) > 1600) continue;
     const [x, y] = plot(lm.x, lm.z); if (x < -30 || y < -30 || x > w + 30 || y > h + 30) continue;
     const found = discovered?.has(lm.id), name = lm.name[lang] || lm.name.vi;
-    o.fillStyle = found ? p.green : p.accent; o.beginPath(); o.arc(x, y, large ? 7 : 4, 0, Math.PI * 2); o.fill();
+    if(!large){o.fillStyle = found ? p.green : p.accent; o.beginPath(); o.arc(x, y, 4, 0, Math.PI * 2); o.fill();}
 
-    if (large && free(name,x,y-24,12,`lm:${lm.id}`)) label?.(name,x,y-24,'landmark');
+    if (large && labels.claim(name,x,y+12,12,`lm:${lm.id}`,{height:68})) label?.(name,x,y,'landmark',lm);
   }
   if (labels.showStreet) for (const st of STREETS) {
     const [sx, sy] = plot(st.x, st.z); if (sx < -45 || sy < -15 || sx > w + 45 || sy > h + 15) continue;

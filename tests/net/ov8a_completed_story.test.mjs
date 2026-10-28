@@ -56,5 +56,8 @@ test('Next scene replaces an explicit notebook selection without changing saved 
   const next=ui.element.children.find(e=>e.dataset?.storyAction==='next');assert.ok(next);next.onclick({stopPropagation(){}});
   for(let i=0;i<3;i++){ui.render();assert.equal(ui.element.dataset.questId,'story.1.2');}
   ctx.mountStory(document.body);assert.equal(ui.element.dataset.questId,'story.1.2');assert.equal(JSON.stringify(progress),before);
+  ctx.mountStory(document.body,{tab:'daily',questId:'story.1.1'});
+  assert.equal(ui.element.dataset.questId,'story.1.1','View quest selects the requested scene through the shared mount');
+  assert.equal(JSON.stringify(progress),before,'deep-link selection never mutates saved progress');
  }finally{ui.destroy();globalThis.window=priorWindow;}
 });

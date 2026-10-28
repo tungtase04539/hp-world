@@ -108,6 +108,8 @@ export function openPhone(appId,params){
   }
   unmount();
   home.hidden=!!appId;screen.hidden=!appId;appHeader.hidden=!appId;
+  // App canvases put Close beside Back/title; Home keeps it in the status row.
+  (appId?appHeader:host.querySelector('.phoneTop')).append(host.querySelector('#phoneClose'));
   host.classList.toggle('phoneAtHome',!appId);host.querySelector('#phoneDock').hidden=!!appId;
   if(resolved){
     active=resolved.app;activeRoute=route;pendingBadges.delete(active.id);notices.forEach(n=>{if(n.app===active.id)n.read=true;});
@@ -129,7 +131,7 @@ export function backPhone(){if(host?.hidden)return false;if(backHandler?.())retu
 export function notify({app,title:heading,body,action}={}){
   if(!host||!heading)return;
   if(app&&apps.has(app))pendingBadges.set(app,(pendingBadges.get(app)||0)+1);
-  const notice={app,title:heading,body,action,read:false};notices.unshift(notice);notices.splice(12);
+  const notice={app,title:heading,body,action,read:false,at:Date.now()};notices.unshift(notice);notices.splice(12);
   banner.replaceChildren();const button=document.createElement('button');button.type='button';button.append(icon('bell',{size:20}));
   const text=document.createElement('span');text.textContent=heading+(body?' · '+body:'');button.append(text);
   button.onclick=()=>{if(action)action();else if(app)openPhone(app);notice.read=true;banner.hidden=true;renderHome();};banner.append(button);banner.hidden=false;
@@ -137,16 +139,17 @@ export function notify({app,title:heading,body,action}={}){
 }
 export function initPhone({game:ctx,keys}={}){
   if(host)return;game=ctx;releaseKeys=keys||(()=>{});
+  if(!document.getElementById('u3-quests-css')){const css=document.createElement('link');css.id='u3-quests-css';css.rel='stylesheet';css.href=new URL('../../css/phone-quests.css',import.meta.url).href;document.head.append(css);}
   host=document.createElement('section');host.id='phone';host.hidden=true;host.className='phoneAtHome';host.setAttribute('role','dialog');host.setAttribute('aria-modal','true');host.setAttribute('aria-label',tr('Điện thoại Phố Cảng','Phố Cảng phone'));
   if(game?.tier<=1)host.classList.add('phoneStill');
-  host.innerHTML='<div class="phoneShell"><div class="phoneTop"><div class="phoneStatus" role="status"><span id="phoneClock"></span><span id="phoneWeather"></span><span id="phoneNetwork"></span></div><button id="phoneClose" type="button"></button></div><header class="phoneAppHeader" hidden><button id="phoneBack" type="button"></button><div class="phoneHeading"><h1 id="phoneTitle">Phố Cảng</h1><small id="phoneSubtitle" hidden></small></div><button id="phoneHeaderAction" type="button" hidden></button></header><nav id="phoneTabs" role="tablist" hidden></nav><div id="phoneBanner" role="status" hidden></div><main id="phoneScreen" hidden></main><div id="phoneHome"></div><nav id="phoneDock"></nav></div>';
+  host.innerHTML='<div class="phoneShell"><div class="phoneTop"><div class="phoneStatus" role="group" aria-live="off"><span id="phoneClock"></span><span id="phoneWeather"></span><span id="phoneNetwork"></span></div><button id="phoneClose" type="button"></button></div><header class="phoneAppHeader" hidden><button id="phoneBack" type="button"></button><div class="phoneHeading"><h1 id="phoneTitle">Phố Cảng</h1><small id="phoneSubtitle" hidden></small></div><button id="phoneHeaderAction" type="button" hidden></button></header><nav id="phoneTabs" role="tablist" hidden></nav><div id="phoneBanner" role="status" hidden></div><main id="phoneScreen" hidden></main><div id="phoneHome"></div><nav id="phoneDock"></nav></div>';
   document.body.append(host);screen=host.querySelector('#phoneScreen');home=host.querySelector('#phoneHome');title=host.querySelector('#phoneTitle');subtitle=host.querySelector('#phoneSubtitle');banner=host.querySelector('#phoneBanner');tabBar=host.querySelector('#phoneTabs');actionButton=host.querySelector('#phoneHeaderAction');appHeader=host.querySelector('.phoneAppHeader');
   const back=host.querySelector('#phoneBack'),close=host.querySelector('#phoneClose');back.append(icon('back',{size:22}));close.append(icon('chevron-down',{size:22}));back.onclick=backPhone;back.dataset.coach='phone.back';close.onclick=closePhone;
   for(const type of ['keydown','keyup'])host.addEventListener(type,e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName)||e.target?.isContentEditable)e.stopPropagation();});
   host.addEventListener('pointermove',e=>e.stopPropagation());
   host.addEventListener('keydown',e=>{
     if(e.key!=='Tab'||document.querySelector('dialog[open]'))return;
-    const controls=[...host.querySelectorAll('button,a[href],input,select,textarea,[tabindex="0"]')].filter(el=>!el.disabled&&el.getClientRects().length);
+    const controls=[...host.querySelectorAll('button,a[href],input,select,textarea,summary,[tabindex="0"]')].filter(el=>!el.disabled&&el.getClientRects().length);
     const first=controls[0],last=controls.at(-1);
     if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}
   });
