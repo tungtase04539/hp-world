@@ -22,7 +22,8 @@ const openWheel = (x, y) => wheel.openWheel(x, y, true);
 test('ngân sách: JS D1-16 ≤ 5 KB gzip (mục tiêu 1.6 KB — xem specGaps)', () => {
   const src = readFileSync(new URL('../../js/ui/wheel.js', import.meta.url), 'utf8');
   const gz = gzipSync(Buffer.from(src), { level: 9 }).length;
-  const cut = src.indexOf('// ---- giao diện');
+  const cut = src.indexOf('let G =');
+  assert.ok(cut > 0, 'pure exports precede controller state');
   const gzData = gzipSync(Buffer.from(src.slice(0, cut)), { level: 9 }).length;
   console.log('[D1-16] js/ui/wheel.js gzip -9 =', gz, 'bytes (raw', Buffer.byteLength(src), ') · dữ liệu + hàm THUẦN =', gzData);
   assert.ok(gz <= 5120, `vượt trần tạm 5 KB gzip: ${gz} bytes`);
@@ -278,4 +279,11 @@ test('cảm ứng: chạm nhanh 💬 (nhả trước 400 ms) KHÔNG mở bánh x
   fireDoc('pointerup', pev('pointerup', btn, 400, 300, 2));
   await wait(450);
   assert.equal(byId('wheel').classList.contains('hidden'), true, 'chạm nhanh không mở bánh xe');
+});
+
+test('closing during a pending hold never reopens the wheel after cancellation', async()=>{
+  resetH();const cancel=await import('../../js/ui/wheel.js?cancel=1');cancel.init(ctx);
+  fireDoc('pointerdown',pev('pointerdown',byId('btnChat'),400,300,8));
+  cancel.closeWheel();await wait(450);
+  assert.equal(byId('wheel').classList.contains('hidden'),true);
 });

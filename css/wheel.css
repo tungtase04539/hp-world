@@ -13,6 +13,12 @@
 #wheel .wheelQuickItem { background: transparent; border: 0; }
 #wheel .wheelBtn.on, #wheel .wheelBtn:active { background: var(--accent); color: var(--on-accent); }
 body:has(#wheel:not(.hidden)) :is(#hud, #touchControls, #resident-coach, #coach-overlay, #experience-near, #toast, #banner, #prompt, #phoneLauncher) { visibility: hidden; }
+/* Keep the approved bottom capsule as context; outside taps dismiss the modal. */
+body:has(#wheel:not(.hidden)) #touchControls { visibility: visible; z-index: calc(var(--z-phone) + 2); }
+body:has(#wheel:not(.hidden)) #touchControls > * { visibility: hidden; }
+body:has(#wheel:not(.hidden)) #touchControls .u3-touch-chat,
+body:has(#wheel:not(.hidden)) #touchControls .u3-touch-chat button { visibility: visible; pointer-events: none; }
+.u3-touch-chat #touchQuickT[aria-expanded="true"] { background: var(--accent); color: var(--on-accent); }
 .wheelRing { position: fixed; left: 0; top: 0; width: 0; height: 0; }
 .wheelRing::before {
   content: ''; position: absolute; left: -172px; top: -172px; width: 344px; height: 344px;
@@ -43,6 +49,7 @@ body:has(#wheel:not(.hidden)) :is(#hud, #touchControls, #resident-coach, #coach-
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1);
 }
 .wheelQuickItem { height: 76px; border: 0; background: transparent; }
+#wheel .wheelQuickItem { font: var(--label-weight) var(--body-s-size)/var(--keycap-line) var(--font-ui); }
 .wheelIcon { width: 36px; height: 36px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent-ink); }
 .wheelIcon .u3-icon { width: 20px; height: 20px; }
 .wheelBtn:nth-child(4n) .wheelIcon { background: var(--sun-soft); color: var(--sun-ink); }
@@ -54,10 +61,14 @@ body:has(#wheel:not(.hidden)) :is(#hud, #touchControls, #resident-coach, #coach-
 .wheelCentre {
   position: fixed; transform: translate(-50%, -50%); width: 116px; height: 116px; padding: var(--space-3);
   border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--card); color: var(--ink);
-  font-family: var(--font-display) !important; font-size: var(--data-m-size) !important; line-height: var(--body-s-line) !important;
+  font-family: var(--font-display) !important; font-size: var(--data-m-size) !important; font-weight: var(--title-weight) !important; line-height: var(--body-s-line) !important;
 }
+.wheelQuick .wheelCentre { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.wheelQuick .wheelCentre:focus-visible { box-shadow: var(--focus-ring); }
+.wheelQuick .wheelCentre::after { content: 'Thả để gửi'; color: var(--ink-2); font: var(--micro-weight) var(--micro-size)/var(--micro-line) var(--font-ui); }
+html[lang="en"] .wheelQuick .wheelCentre::after { content: 'Release to send'; }
 .wheelNote, .wheelClose { position: fixed; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--glass-solid); color: var(--ink); box-shadow: var(--shadow-1); }
-.wheelNote { max-width: calc(100vw - 24px); width: max-content; min-height: 36px; padding: var(--space-2) var(--space-3); text-align: center; }
+.wheelNote { max-width: calc(100vw - 24px); width: max-content; min-height: 36px; padding: var(--space-2) var(--space-3); text-align: center; font: var(--label-weight) var(--body-s-size)/var(--body-s-line) var(--font-ui); }
 .wheelClose { min-height: 48px; padding: 0 var(--space-5) 0 var(--space-3); }
 .wheelClose .wheelIcon { background: transparent; color: inherit; width: 24px; }
 .wheelGrid {
@@ -70,7 +81,7 @@ body:has(#wheel:not(.hidden)) :is(#hud, #touchControls, #resident-coach, #coach-
 /* Long legacy phrases stay readable; the direct eight actions retain the wheel. */
 #wheelRing:has(.wheelItem) {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2);
-  width: min(94vw, 560px); max-height: calc(100dvh - 160px); overflow: auto;
+  width: min(94vw, 560px); height: auto; max-height: calc(100dvh - 160px); overflow: auto;
   padding: var(--space-3); transform: translate(-50%, -50%); background: var(--glass-solid); border-radius: var(--radius-panel);
 }
 #wheelRing:has(.wheelItem)::before { display: none; }
@@ -92,3 +103,13 @@ body:has(#wheel:not(.hidden)) :is(#hud, #touchControls, #resident-coach, #coach-
 }
 @media (max-width: 359px) { .wheelRing::before { width: 300px; height: 300px; left: -150px; top: -150px; } .wheelBtn { width: 72px; } }
 @media (prefers-reduced-motion: reduce) { .wheelRoot * { transition: none !important; animation: none !important; } }
+
+/* Approved vignette and hold gesture hint; all colours derive from the DS. */
+.wheelRoot { --wheel-dim: var(--ink); background: radial-gradient(circle at 50% 51%, color-mix(in srgb, var(--wheel-dim) 40%, transparent) 0, color-mix(in srgb, var(--wheel-dim) 62%, transparent) 260px, color-mix(in srgb, var(--wheel-dim) 74%, transparent) 100%); }
+[data-theme="night"] .wheelRoot { --wheel-dim: var(--bg-deep); background: radial-gradient(circle at 50% 51%, color-mix(in srgb, var(--wheel-dim) 40%, transparent) 0, color-mix(in srgb, var(--wheel-dim) 62%, transparent) 260px, color-mix(in srgb, var(--wheel-dim) 74%, transparent) 100%); }
+#wheel .wheelQuickItem:is(.on, :hover) .wheelIcon { background: var(--card); color: var(--accent-ink); }
+#wheel .wheelQuickItem:is(.on, :hover) { font-weight: var(--title-weight); }
+.wheelClose::after { content: 'Mẹo: giữ nút mặt cười, trượt tới ô rồi thả tay để chọn nhanh.'; position: absolute; top: calc(100% + var(--space-3)); width: min(320px, 86vw); padding: var(--space-2); border-radius: var(--radius-card); background: var(--glass-solid); color: var(--ink); font: var(--body-s-weight) var(--body-s-size)/var(--body-s-line) var(--font-ui); text-align: center; pointer-events: none; }
+html[lang="en"] .wheelClose::after { content: 'Tip: hold the smile button, slide to an action and release to choose.'; }
+#wheel:has(.wheelItem) .wheelClose::after { display: none; }
+@media (max-height: 500px) { .wheelClose::after { display: none; } }

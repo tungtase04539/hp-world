@@ -8,7 +8,7 @@
 #touchControls#touchControls { z-index: var(--z-hud); }
 body.touch #hud :is(#clock, .hud-toggle, #hud-objective) { background: var(--glass-solid); color: var(--ink); border-color: var(--line); box-shadow: var(--shadow-1); font-family: var(--font-ui); }
 body.touch #hud .hud-objective-open small { color: var(--teal); }
-body.touch #phoneLauncher { background: var(--accent); color: var(--on-accent); border-color: var(--glass-solid); box-shadow: var(--glow-accent); }
+body.touch #phoneLauncher { width: 48px; height: 48px; min-width: 48px; border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); border: 3px solid var(--glass-solid); box-shadow: var(--glow-accent); }
 #touchControls #touchButtons { position: absolute; inset: 0; pointer-events: none; }
 #touchControls#touchControls .u3-touch-action {
   position: absolute; width: 48px !important; height: 48px !important; min-width: 48px; min-height: 48px;
@@ -22,7 +22,7 @@ body.touch #phoneLauncher { background: var(--accent); color: var(--on-accent); 
   content: attr(data-label); position: absolute; top: calc(100% + var(--space-1)); left: 50%; transform: translateX(-50%);
   max-width: 112px; padding: 0 var(--space-2); border-radius: var(--radius-pill);
   background: var(--glass-solid); color: var(--ink); box-shadow: var(--shadow-1);
-  font: var(--label-weight) var(--body-size)/var(--body-line) var(--font-ui); white-space: nowrap; pointer-events: none;
+  font: var(--label-weight) var(--label-size)/var(--body-s-line) var(--font-ui); white-space: nowrap; pointer-events: none;
 }
 #touchControls .u3-touch-action:active { transform: scale(.97); }
 #touchControls .u3-touch-action:focus-visible, #touchControls #throttle:focus-visible { outline: none; box-shadow: var(--focus-ring); }
@@ -81,6 +81,8 @@ body.touch #phoneLauncher { background: var(--accent); color: var(--on-accent); 
   [data-glass="blur"] #touchControls :is(#joystick, #throttle) { background: var(--glass) !important; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
   [data-theme="night"][data-glass="blur"] #touchControls#touchControls .u3-touch-action:not(#ctxBtn):not([aria-pressed="true"]),
   [data-theme="night"][data-glass="blur"] #touchControls :is(#joystick, #throttle) { backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); }
+  [data-glass="blur"] #touchControls #joystick { background: color-mix(in srgb, var(--glass-solid) 26%, transparent) !important; border-color: color-mix(in srgb, var(--glass-solid) 86%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  [data-theme="night"][data-glass="blur"] #touchControls #joystick { background: color-mix(in srgb, var(--glass-solid) 34%, transparent) !important; border-color: color-mix(in srgb, var(--ink) 34%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 }
 @media (max-width: 600px) and (orientation: portrait) {
   body.touch #phoneLauncher { left: max(var(--space-3), env(safe-area-inset-left)); right: auto; top: max(var(--space-3), env(safe-area-inset-top)); bottom: auto !important; width: 48px; height: 48px; min-width: 48px; border-radius: var(--radius-pill); }
@@ -112,3 +114,66 @@ body.touch #phoneLauncher { background: var(--accent); color: var(--on-accent); 
 }
 @media (prefers-reduced-motion: reduce) { #touchControls * { transition: none !important; animation: none !important; } }
 body:has(#phone:not([hidden])) #touchControls, body:has(dialog[open]) #touchControls { visibility: hidden; }
+
+/* Integrated H-PC markup uses the same live data in the mobile perimeter. */
+body.touch #hud :is(.u3-pc-location, .u3-pc-weather, .u3-pc-money) {
+  display: flex; align-items: center; gap: var(--space-2); box-sizing: border-box;
+  padding: 0 var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-pill);
+  background: var(--glass-solid); color: var(--ink); box-shadow: var(--shadow-1);
+  font: var(--label-weight) var(--body-size)/var(--body-s-line) var(--font-ui);
+}
+body.touch #hud .u3-pc-location { height: 32px; min-width: 0; }
+body.touch .u3-pc-location span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.touch .u3-pc-location svg { flex: none; color: var(--teal); }
+body.touch #hud-top .hud-body { display: flex; flex-direction: row; align-items: center; gap: var(--space-1); width: auto; }
+body.touch #hud .u3-pc-weather { order: -1; width: 28px; height: 32px; padding: 0 var(--space-1); margin-right: -8px; border-right: 0; border-radius: var(--radius-pill) 0 0 var(--radius-pill); box-shadow: none; }
+body.touch .u3-pc-weather span { display: none; }
+body.touch #hud #clock { height: 32px; min-height: 32px; padding: 0 var(--space-2) 0 0; border-left: 0; border-radius: 0 var(--radius-pill) var(--radius-pill) 0; box-shadow: none; font: var(--data-m-weight) var(--data-m-size)/var(--data-m-line) var(--font-data); }
+body.touch #hud .u3-pc-money { height: 44px; min-height: 44px; max-width: 132px; padding: 0 var(--space-2); font: var(--data-m-weight) var(--data-m-size)/var(--data-m-line) var(--font-data); }
+body.touch .u3-pc-money span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.touch .u3-pc-money svg { flex: none; color: var(--sun-ink); }
+body.touch #hud-objective { border-radius: var(--radius-pill); min-height: 52px; }
+body.touch #hud-objective .hud-objective-open { grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-2); padding: var(--space-2) var(--space-3); }
+body.touch .hud-objective-open strong { grid-column: 1 / -1; color: var(--accent-ink); }
+body.touch .hud-objective-open span { min-width: 0; }
+body.touch .hud-objective-open small { align-self: center; font-family: var(--font-data); }
+body.touch #hud-objective .hud-objective-open strong { font: var(--title-weight) var(--micro-size)/var(--micro-line) var(--font-ui); }
+body.touch #hud-objective .hud-objective-open span { font: var(--title-weight) var(--body-size)/var(--body-s-line) var(--font-ui); }
+body.touch #hud-objective .hud-objective-open { padding-block: 6px; }
+body.touch .u3-pc-steps { display: none; }
+body.touch :is(#toast, #banner, #prompt, #experienceHelp, #map2Turn, #resident-coach) { background: var(--glass-solid) !important; color: var(--ink) !important; border-color: var(--line); box-shadow: var(--shadow-1); backdrop-filter: none; }
+body.touch #hud-bottom > .hud-toggle, body.touch #hud-bottom-body > :is(#btnChat, #hud-emotes) { display: none; }
+body.touch #hud-bottom .hud-body { bottom: 56px; }
+.u3-touch-chat { position: absolute; left: 50%; bottom: max(var(--space-6), env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; height: 44px; overflow: hidden; pointer-events: auto; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--glass-solid); color: var(--ink); box-shadow: var(--shadow-1); }
+.u3-touch-chat button { display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-width: 48px; height: 44px; min-height: 44px; padding: 0 var(--space-3); border: 0; border-radius: 0; background: transparent; color: var(--ink); font: var(--label-weight) var(--body-size)/var(--body-line) var(--font-ui); white-space: nowrap; }
+.u3-touch-chat #touchQuickT { padding: 0; width: 48px; color: var(--teal); border-left: 1px solid var(--line); }
+.u3-touch-chat button:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+.u3-touch-chat small { min-width: 20px; height: 20px; padding-inline: var(--space-1); border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); font: var(--data-m-weight) var(--label-size)/var(--body-s-line) var(--font-data); text-align: center; }
+.u3-touch-chat small[hidden] { display: none; }
+@media (max-width: 600px) and (orientation: portrait) {
+  body.touch #hud-left { width: calc(100vw - 168px); }
+  body.touch #hud-top { top: max(44px, calc(env(safe-area-inset-top) + 32px)); }
+  body.touch #hud-objective { top: max(92px, calc(env(safe-area-inset-top) + 80px)); width: calc(100vw - 24px); }
+  body.touch #hud-right { top: max(152px, calc(env(safe-area-inset-top) + 140px)); right: max(var(--space-3), env(safe-area-inset-right)); }
+  body.touch #hud #minimap { border: 3px solid var(--glass-solid); box-shadow: var(--shadow-1); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  body.touch .hud-identity { display: none; }
+  body.touch #hud-left { left: max(100px, calc(env(safe-area-inset-left) + 56px)); top: max(var(--space-5), env(safe-area-inset-top)); width: min(270px, 35vw); }
+  body.touch #hud-objective { left: max(44px, env(safe-area-inset-left)); width: min(320px, 40vw); }
+  body.touch #hud-top { right: max(132px, calc(env(safe-area-inset-right) + 88px)); top: max(var(--space-3), env(safe-area-inset-top)); }
+  body.touch #hud #minimap { width: 80px !important; height: 80px !important; border: 3px solid var(--glass-solid); border-radius: var(--radius-pill); }
+}
+
+body.touch #phoneLauncher .phoneBadge { min-width: 22px; min-height: 22px; background: var(--sun); color: var(--on-sun); border-color: var(--card); font: var(--data-m-weight) var(--body-s-size)/var(--body-s-line) var(--font-data); }
+body.touch #phoneLauncher > .u3-icon { width: 22px; height: 22px; }
+[data-theme="night"] body.touch #phoneLauncher { background: var(--glass-solid); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); box-shadow: var(--shadow-1), var(--rim-hi); }
+[data-theme="night"] body.touch #phoneLauncher .phoneBadge { background: var(--alert); color: var(--on-alert); border-color: var(--bg-deep); }
+#touchControls #ctxBtn::after { background: var(--card); font-weight: var(--title-weight); }
+[data-theme="night"] #touchControls .u3-touch-action::after { box-shadow: var(--rim-hi); }
+[data-theme="night"] #touchControls #joyKnob { background: var(--ink); border-color: color-mix(in srgb, var(--accent) 45%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent), 0 0 18px color-mix(in srgb, var(--accent) 28%, transparent), inset 0 -3px 0 color-mix(in srgb, var(--glass-solid) 18%, transparent); }
+[data-theme="night"] #touchControls #ctxBtn::after { background: var(--glass-solid); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
+[data-theme="night"] body.touch #hud #minimap { border: 1px solid var(--line); box-shadow: 0 0 0 3px color-mix(in srgb, var(--glass-solid) 60%, transparent); }
+@media (max-height: 500px) and (orientation: landscape) {
+  body.touch :is(#prompt, #toast, #banner, #experienceHelp) { bottom: max(80px, calc(env(safe-area-inset-bottom) + 68px)) !important; max-height: 96px; overflow-y: auto; }
+}

@@ -1,4 +1,3 @@
-// UI3 wheel controller; presentation in wheel-view.js.
 import { on, emit } from "../gamehooks.js";
 import { EMOTES, emoteById, emoteAllowed } from "../shared/emotes.js";
 import { phraseText } from "../shared/quickchat.js";
@@ -36,24 +35,20 @@ export function itemFrom(c, lng = "vi", wp = !0) {
   const e = s[0] === "e" ? emoteById(id) : null;
   return e ? { kind: "e", id, label: lng === "en" ? e.en : e.vi, icon: e.icon } : null;
 }
-// ---- giao diện
 let G = null, rt = null, ri = null, gd = null, cX = 0, cY = 0, rad = 110, ss = [], bt = [], its = [], st = 0, hs = -1, hi = -1, ti = null, ht = 0, dt = 0, ds = -1, sw = !1, hd = !1, bd = !1, bb = !1, ph = null, pb = [], dn = !1;
 const hasDom = () => typeof document < "u" && !!document && typeof document.createElement == "function" && !!document.body, byId = (id) => {
   try {
-    return typeof document < "u" && typeof document.getElementById == "function" ? document.getElementById(id) : null;
+    return globalThis.document?.getElementById?.(id) || null;
   } catch {
     return null;
   }
 }, lab = (e) => lang === "en" ? e.en : e.vi, chatNow = () => {
   try {
-    return G && G.net && typeof G.net.chat == "function" ? G.net.chat() : null;
+    return G?.net?.chat?.() || null;
   } catch {
     return null;
   }
-}, hasChat = () => {
-  const c = chatNow();
-  return !!(c && typeof c.sendPhrase == "function");
-};
+}, hasChat = () => typeof chatNow()?.sendPhrase == "function";
 let centre, note, dismiss, backFocus, quickMode = !1;
 const quickAt = (x, y, n) => pickQuick(x, y, n, sectorAt);
 function curMode() {
@@ -82,15 +77,12 @@ function recentItems() {
   return o;
 }
 function sendPhrase(id) {
-  const c = chatNow();
-  if (!c || typeof c.sendPhrase != "function") return !1;
-  let ok = !1;
   try {
-    ok = !!c.sendPhrase(id);
+    const ok = !!chatNow()?.sendPhrase?.(id);
+    return ok && remember("p" + id), ok;
   } catch {
-    ok = !1;
+    return !1;
   }
-  return ok && remember("p" + id), ok;
 }
 function sendEmote(id) {
   if (!emoteAllowed(id, curMode())) return !1;
@@ -118,7 +110,7 @@ function stopEv(e) {
   e && e.preventDefault && e.preventDefault(), e && e.stopPropagation && e.stopPropagation();
 }
 function clearEl(el) {
-  if (el) for (; el.firstChild; ) el.removeChild(el.firstChild);
+  el?.replaceChildren();
 }
 function place(b, i, n, r) {
   const a = -Math.PI / 2 + i * Math.PI * 2 / n;
@@ -184,29 +176,33 @@ function showQuick() {
   st = 4, quickMode = !0, rt.classList.add("wheelQuick"), centre.hidden = !1, clearEl(ri), gd.classList.add("hidden"), bt = [], its = quick.map(([code, vi, en, glyph]) => {
     const it = itemFrom(code, lang, hasChat());
     return it && { ...it, label: txt(vi, en), glyph };
-  }).filter(Boolean), centre.textContent = txt("Câu nói nhanh · Tất cả", "Quick phrases · All"), bt = drawQuick(ri, its, rad, (it) => it.kind !== "e" || emoteAllowed(it.id, curMode()), (it) => {
+  }).filter(Boolean), centre.ariaLabel = txt("Tất cả câu và cử chỉ", "All phrases and gestures"), centre.textContent = txt("Câu nói nhanh", "Quick phrases"), bt = drawQuick(ri, its, rad, (it) => it.kind !== "e" || emoteAllowed(it.id, curMode()), (it) => {
     sendItem(it) && closeWheel();
   });
 }
 export function openWheel(x, y, categories = !1) {
   if (!ensureRoot()) return !1;
   prepare();
+  rt.onkeydown = (e) => e.stopPropagation();
+  document.dispatchEvent?.(new Event('hp3d:wheel-open'));
+  byId("touchQuickT")?.setAttribute("aria-expanded", !0);
   const w = typeof window < "u" ? window : null, vw = w && w.innerWidth || 640, vh = w && w.innerHeight || 480;
   return rad = Math.max(66, Math.min(118, Math.min(vw, vh) / 2 - 56)), cX = vw / 2, cY = vh / 2 + (vh > 600 ? 8 : 0), ri.style.left = Math.round(cX) + "px", ri.style.top = Math.round(cY) + "px", positionChrome({ centre, note, dismiss }, cX, cY, rad, vh, hasChat()), backFocus = document.activeElement, rt.classList.remove("hidden"), categories ? showSectors() : showQuick(), bt[0]?.focus(), !0;
 }
 export function closeWheel() {
-  stopDwell(), st = 0, its = [], bt = [], ss = [], hs = -1, hi = -1, ti = null, rt && rt.classList.add("hidden"), ri && (ri.style.display = "", clearEl(ri)), gd && (gd.classList.add("hidden"), clearEl(gd)), backFocus?.focus?.(), backFocus = null;
+  byId("touchQuickT")?.setAttribute("aria-expanded", !1);
+  ht && (clearTimeout(ht), ht = 0), stopDwell(), st = 0, its = [], bt = [], ss = [], hs = -1, hi = -1, ti = null, rt && rt.classList.add("hidden"), ri && (ri.style.display = "", clearEl(ri)), gd && (gd.classList.add("hidden"), clearEl(gd)), backFocus?.focus?.(), backFocus = null;
 }
 function btnOf(el) {
-  for (let n = el; n; n = n.parentNode) if (["btnChat", "chatPhraseBtn", "hud-emotes"].includes(n.id)) return n;
+  for (let n = el; n; n = n.parentNode) if (["btnChat", "chatPhraseBtn", "hud-emotes", "touchQuickT"].includes(n.id)) return n;
   return null;
 }
 function onDown(e) {
   if (sw = !1, dn = !!st, st && e && rt && !rt.contains(e.target) && closeWheel(), !e || !btnOf(e.target)) return;
   prepare();
-  const p = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  const p = e.pointerId;
   ht && clearTimeout(ht), ht = setTimeout(() => {
-    ht = 0, openWheel(p.x, p.y) && (ti = p.id, sw = !0);
+    ht = 0, openWheel() && (ti = p, sw = !0);
   }, HOLD);
 }
 function onMove(e) {
@@ -256,7 +252,7 @@ function onCancel(e) {
 }
 function onClickCapture(e) {
   if (!sw && e && !hasChat() && (btnOf(e.target) || {}).id === "btnChat") {
-    stopEv(e), dn || openWheel(undefined, undefined, true);
+    stopEv(e), dn || openWheel(0, 0, !0);
     return;
   }
   sw && (sw = !1, !(!e || !btnOf(e.target)) && (e.preventDefault && e.preventDefault(), e.stopImmediatePropagation && e.stopImmediatePropagation()));
@@ -345,6 +341,7 @@ function chatHintWatch() {
 }
 export function init(ctx) {
   G = ctx || {};
+  if (!bd) window.addEventListener('keydown', onKey, true);
   try {
     hd = typeof localStorage < "u" && localStorage.getItem("hp3d.wheelHint") === "1";
   } catch {
