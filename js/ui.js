@@ -9,7 +9,7 @@ import {icon} from './ui3/icon.js';
 export const hudText=value=>String(value??'').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,'').trim();
 
 const noticeQueues=new Map();
-function enqueueNotice(id,msg,ms,priority){
+function enqueueNotice(id,msg,ms,priority,presentation={}){
   let queue=noticeQueues.get(id);
   const el=document.getElementById(id);if(!el)return;
   if(!queue){
@@ -23,12 +23,17 @@ function enqueueNotice(id,msg,ms,priority){
     };
     const paint=()=>{
       const item=queue.items[0];if(!item){el.classList.add('hidden');return;}
-      el.setAttribute('role',item.priority===100?'alert':'status');el.replaceChildren(icon(item.priority===100?'warning':'check-circle',{size:20}),document.createTextNode(hudText(item.msg)));el.dataset.hudPriority=String(item.priority);el.classList.remove('hidden');resume();
+      const badge=document.createElement('span');badge.className='u3-notice-icon';badge.append(icon(item.priority===100?'warning':item.presentation.icon||'check-circle',{size:20}));
+      const copy=document.createElement('span');copy.className='u3-notice-copy';const title=document.createElement('strong');title.textContent=hudText(item.presentation.title||item.msg);copy.append(title);
+      if(item.presentation.detail){const detail=document.createElement('span');detail.textContent=' · '+hudText(item.presentation.detail);copy.append(detail);}
+      el.setAttribute('role',item.priority===100?'alert':'status');el.replaceChildren(badge,copy);
+      if(item.presentation.reward){const reward=document.createElement('span');reward.className='u3-notice-reward';reward.textContent=hudText(item.presentation.reward);el.append(reward);}
+      el.dataset.hudPriority=String(item.priority);el.classList.remove('hidden');resume();
     };
     queue.paint=paint;queue.resume=resume;
     new MutationObserver(resume).observe(el,{attributes:true,attributeFilter:['class']});
   }
-  const item={msg,remaining:ms,priority};
+  const item={msg,remaining:ms,priority,presentation};
   // Bounded FIFO within a priority; a safety notice preempts and preserves the
   // remaining display time of an ordinary notice.
   if(queue.items[0]?.priority<priority){
@@ -37,10 +42,10 @@ function enqueueNotice(id,msg,ms,priority){
   }else {if(queue.items.length>=8)queue.items.splice(1,1);queue.items.push(item);if(queue.items.length===1)queue.paint();}
 }
 
-export function toast(msg, ms = 2600, {priority} = {}) {
+export function toast(msg, ms = 2600, {priority,...presentation} = {}) {
   document.dispatchEvent(new Event('hp:hud-wake'));
   const safety=priority==='safety'||/⚠|🚧|khôi phục|ranh giới|interrupted|edge of the map|cập bến|reach a pier/i.test(msg);
-  enqueueNotice('toast',msg,ms,safety?100:20);
+  enqueueNotice('toast',msg,ms,safety?100:20,presentation);
 }
 
 export function banner(msg, ms = 3400) {
@@ -93,9 +98,12 @@ function showLine() {
   document.getElementById('dlgName').textContent = tx(dlg.npc.data.name);
   document.getElementById('dlgText').textContent = hudText(tx(dlg.lines[dlg.idx]));
   const count=document.getElementById('dlgProgress');if(count)count.textContent=`${dlg.idx+1}/${dlg.lines.length}`;
-  const next=document.getElementById('dlgContinueLabel');if(next)next.textContent=lang==='en'?'Continue':'Tiếp câu chuyện';
+  const caption=document.getElementById('dlgCaptionText');if(caption)caption.textContent=lang==='en'?'Subtitled dialogue · ':'Lời thoại có phụ đề · ';
+  const last=dlg.idx===dlg.lines.length-1;
+  const next=document.getElementById('dlgContinueLabel');if(next)next.textContent=lang==='en'?(last?'Finish conversation':'Continue'):(last?'Cảm ơn ạ':'Tiếp câu chuyện');
   const leave=document.getElementById('dlgLeaveLabel');if(leave)leave.textContent=lang==='en'?'See you later':'Hẹn gặp lại';
-  const hint=document.getElementById('dlgHint');if(hint)hint.textContent=lang==='en'?'Space · Continue   /   Esc · Leave':'Space · Tiếp   /   Esc · Bỏ qua';
+  const hint=document.getElementById('dlgHint');if(hint)hint.innerHTML=lang==='en'?'<span><kbd>1–2</kbd> Choose</span><span><kbd>Esc</kbd> Leave</span><span class="u3-dialogue-next"><kbd>Space</kbd> Continue</span>':'<span><kbd>1–2</kbd> Chọn</span><span><kbd>Esc</kbd> Bỏ qua</span><span class="u3-dialogue-next"><kbd>Space</kbd> Tiếp</span>';
+  if(count)count.setAttribute('aria-label',(lang==='en'?'Subtitled dialogue · ':'Lời thoại có phụ đề · ')+count.textContent);
   const line = dlg.lines[dlg.idx];
   if (line.clip) {
     const detail = { clip: line.clip, text: { vi: line.vi, en: line.en }, situation: 'dialogue', priority: 3, npcId: dlg.npc.data.id, ambient: false, line: dlg.idx - 1, position: { x: dlg.npc.data.x, y: dlg.npc.rig.group.position.y + 1.5, z: dlg.npc.data.z } };
@@ -114,11 +122,15 @@ export function advanceDialogue() {
 }
 
 // ---------- Bảng thông tin địa danh ----------
+let infoFocus;
+function closeInfo(){document.getElementById('infoPanel').classList.add('hidden');infoFocus?.focus?.();infoFocus=null;}
 export function showInfo(lm) {
+  infoFocus=document.activeElement;
   document.getElementById('infoTitle').textContent = tx(lm.name);
   document.getElementById('infoText').textContent = tx(lm.text);
   document.getElementById('infoFact').textContent = hudText(tx(lm.fact));
   document.getElementById('infoPanel').classList.remove('hidden');
+  document.getElementById('infoClose').focus({preventScroll:true});
   audio.sfx('click');
 }
 export function isInfoOpen() { return !document.getElementById('infoPanel').classList.contains('hidden'); }
@@ -143,7 +155,7 @@ export function isAnyModalOpen() {
 export function closeTopModal() {
   for (let i = _extra.length - 1; i >= 0; i--) { const m = _extra[i]; if (m.isOpen()) { m.close(); return true; } }
   if (isHelpOpen()) { document.getElementById('helpModal').classList.add('hidden'); return true; }
-  if (isInfoOpen()) { document.getElementById('infoPanel').classList.add('hidden'); return true; }
+  if (isInfoOpen()) { closeInfo(); return true; }
   if (!document.getElementById('minigame').classList.contains('hidden')) { document.getElementById('mgClose').click(); return true; }
   if (dlg.open) {   // Esc = bỏ qua phần còn lại của hội thoại (KHÔNG chạy onEnd — không tự mở trò nấu ăn)
     closeDialogue();
@@ -158,10 +170,13 @@ export function setClock(str) {
 
 // ---------- Khởi tạo nút bấm ----------
 export function initUI() {
+  const footer=document.querySelector('#dialogue footer');
+  if(footer){const caption=document.createElement('span');caption.className='u3-dialogue-caption';const label=document.createElement('span');label.id='dlgCaptionText';caption.append(icon('speaker',{size:16}),label,document.getElementById('dlgProgress'));footer.prepend(caption);}
+  const info=document.getElementById('infoPanel');info.setAttribute('role','dialog');info.setAttribute('aria-labelledby','infoTitle');
+  document.getElementById('dlgName').setAttribute('role','heading');document.getElementById('dlgName').setAttribute('aria-level','2');
   const infoClose=document.getElementById('infoClose');infoClose.replaceChildren(icon('close'));infoClose.ariaLabel=lang==='en'?'Close landmark information':'Đóng thông tin địa danh';
   document.getElementById('btnSound').setAttribute('aria-pressed',String(audio.isMuted()));
-  document.getElementById('infoClose').addEventListener('click', () =>
-    document.getElementById('infoPanel').classList.add('hidden'));
+  document.getElementById('infoClose').addEventListener('click', closeInfo);
   document.getElementById('helpClose').addEventListener('click', () =>
     document.getElementById('helpModal').classList.add('hidden'));
   document.getElementById('btnHelp').addEventListener('click', (e) => {
@@ -183,12 +198,14 @@ export function initUI() {
     e.currentTarget.replaceChildren(icon('theme-auto'));e.currentTarget.ariaLabel=next==='vi'?'Ngôn ngữ: Tiếng Việt':'Language: English';
     audio.sfx('click');
   });
-  // bấm vào hộp thoại để tiếp tục
-  document.getElementById('dialogue').addEventListener('click', advanceDialogue);
+  // Only the subtitle itself advances; footer and portrait never submit a choice.
+  document.getElementById('dlgText').addEventListener('click', advanceDialogue);
   document.getElementById('dlgContinue')?.addEventListener('click',e=>{e.stopPropagation();advanceDialogue();});
   document.getElementById('dlgLeave')?.addEventListener('click',e=>{e.stopPropagation();closeDialogue();});
   document.addEventListener('keydown',e=>{
     if(!dlg.open||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('input,textarea,select,[contenteditable=true]')||document.querySelector('dialog[open]'))return;
+    // Space on a focused choice retains the native button action (including Leave).
+    if((e.code==='Space'||e.code==='Enter')&&e.target.closest?.('#dialogue button')){e.stopPropagation();return;}
     if(['Space','Digit1','Digit2'].includes(e.code)){e.preventDefault();e.stopImmediatePropagation();if(e.code==='Digit2')closeDialogue();else advanceDialogue();}
   },true);
   // chọn ngôn ngữ ở màn hình chờ

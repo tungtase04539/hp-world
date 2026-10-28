@@ -47,23 +47,24 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
   const objective=document.createElement('section');objective.id='hud-objective';objective.dataset.hud='';
   const objectiveOpen=document.createElement('button');objectiveOpen.type='button';objectiveOpen.className='hud-objective-open';
   const objectiveTitle=document.createElement('strong'),objectiveTask=document.createElement('span'),objectiveDistance=document.createElement('small');
+  let lastObjectiveTitle='';
   objectiveOpen.append(objectiveTitle,objectiveTask,objectiveDistance);objectiveOpen.onclick=()=>openPhone('quests',{story:true});
   const objectiveFold=document.createElement('button');objectiveFold.type='button';objectiveFold.textContent='−';objectiveFold.className='hud-objective-fold';
   objectiveFold.onclick=()=>{const folded=objective.classList.toggle('is-compact');objectiveFold.setAttribute('aria-expanded',String(!folded));objectiveFold.textContent=folded?'+':'−';objectiveLabels();};
   objective.append(objectiveOpen,objectiveFold);hud.append(objective);
   function objectiveLabels(){objectiveFold.ariaLabel=text(objective.classList.contains('is-compact')?['Mở rộng mục tiêu','Expand objective']:['Thu gọn mục tiêu','Collapse objective']);objectiveFold.setAttribute('aria-expanded',String(!objective.classList.contains('is-compact')));if(!objectiveTitle.textContent){objectiveTitle.textContent=text(['Khám phá phố Cảng','Explore the port city']);objectiveTask.textContent=text(['Mở Nhiệm vụ & sổ tay','Open Quests & notebook']);}}
-  document.addEventListener('hp:hud-objective',e=>{const d=e.detail||{},changed=objectiveTitle.textContent!==d.title;objectiveTitle.textContent=d.title||'';objectiveTask.textContent=d.task===d.title?'':d.task||'';if(changed||d.distance!==undefined)objectiveDistance.textContent=d.distance||'';});
-  objectiveLabels();
-  const pcHUD=initPCHUD(hud,{wake:()=>wake(),openPhone,readWallet});
+  document.addEventListener('hp:hud-objective',e=>{const d=e.detail||{},changed=lastObjectiveTitle!==d.title;lastObjectiveTitle=d.title;objectiveTitle.textContent=d.title||'';objectiveTitle.prepend(icon('flag',{size:14}));objectiveTask.textContent=d.task===d.title?'':d.task||'';if(changed||d.distance!==undefined)objectiveDistance.textContent=d.distance||'';});
+  objectiveLabels();objectiveTitle.prepend(icon('flag',{size:14}));
+  const pcHUD=initPCHUD(hud,{wake:()=>wake(),openPhone,readWallet,isModalOpen});
   const identity=document.createElement('div'); identity.className='hud-identity';
   const avatar=document.createElement('span'); avatar.className='hud-avatar';
-  const portraitImage=document.createElement('img');portraitImage.alt='';portraitImage.width=portraitImage.height=32;avatar.append(portraitImage);
+  avatar.setAttribute('aria-hidden','true');
   const name=document.createElement('strong'); identity.append(avatar,name); bodies.left.prepend(identity);
-  const level=document.createElement('span'),xp=document.createElement('progress'),talentPoint=document.createElement('button');level.className='hud-level';xp.className='hud-xp';talentPoint.type='button';talentPoint.className='hud-talent-point';talentPoint.hidden=true;talentPoint.onclick=()=>openPhone('talents');identity.append(level,xp,talentPoint);
+  const level=document.createElement('span'),xp=document.createElement('progress'),talentPoint=document.createElement('button');level.className='hud-level';xp.className='hud-xp';talentPoint.type='button';talentPoint.className='hud-talent-point';talentPoint.hidden=true;talentPoint.onclick=()=>openPhone('talents');talentPoint.append(icon('spark',{size:16}),document.createElement('span'));identity.append(level,xp,talentPoint);
   let talentSnapshot=null;
   let nextTalentRead=0,talentReading=false;
   const readSoloTalent=()=>{try{talentSnapshot=validateSnapshot(JSON.parse(localStorage.getItem(SOLO_KEY)));}catch{talentSnapshot=null;}renderTalent();};
-  function renderTalent(){const v=talentSnapshot,floor=threshold(v?.level??0);level.textContent=text(['Cấp ','Level '])+(v?.level??0);xp.max=v?.nextXp==null?1:Math.max(1,v.nextXp-floor);xp.value=v?.nextXp===null?1:Math.max(0,(v?.xp??0)-floor);xp.ariaLabel=`XP ${v?.xp??0} / ${v?.nextXp??'—'}`;const points=Math.max(0,(v?.earnedPoints??0)-(v?.spentPoints??0));talentPoint.hidden=!points;talentPoint.textContent='◆ '+points;talentPoint.ariaLabel=text(['Điểm thiên phú còn: ','Talent points available: '])+points;}
+  function renderTalent(){const v=talentSnapshot,floor=threshold(v?.level??0);level.textContent=text(['Cấp ','Level '])+(v?.level??0);xp.max=v?.nextXp==null?1:Math.max(1,v.nextXp-floor);xp.value=v?.nextXp===null?1:Math.max(0,(v?.xp??0)-floor);xp.ariaLabel=`XP ${v?.xp??0} / ${v?.nextXp??'—'}`;const points=Math.max(0,(v?.earnedPoints??0)-(v?.spentPoints??0));talentPoint.hidden=!points;talentPoint.lastElementChild.textContent=String(points);talentPoint.ariaLabel=text(['Điểm thiên phú còn: ','Talent points available: '])+points;}
   window.addEventListener('hp3d:talent-state',e=>{talentSnapshot=e.detail?.snapshot??null;renderTalent();});
   renderTalent();
   readSoloTalent();
@@ -208,10 +209,9 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
     const use=toggles.top.querySelector('use');use.setAttribute('href',new URL('../../assets/ui3/icons.svg#u3-'+symbol,import.meta.url).href);
     heading(yaw);
     toggles.left.style.setProperty('--quest-progress',Math.max(0,Math.min(1,Number.isFinite(progress)?progress:0))*360+'deg');
-    const portraitURL=new URL('../../assets/uikit/avatars/'+(avatarGender==='female'?'female':'male')+'.svg',import.meta.url).href;
-    if(portraitImage.src!==portraitURL)portraitImage.src=portraitURL;
+    const initial=Array.from(name.textContent.trim())[0]||'P';if(avatar.textContent!==initial)avatar.textContent=initial;
     const avatarIcon=toggles.left.querySelector('svg');if(avatarIcon)avatarIcon.style.display='none';
-    let miniAvatar=toggles.left.querySelector('.hud-avatar');if(!miniAvatar){miniAvatar=avatar.cloneNode(true);toggles.left.append(miniAvatar);}const miniPortrait=miniAvatar.querySelector('img');if(miniPortrait.src!==portraitURL)miniPortrait.src=portraitURL;
+    let miniAvatar=toggles.left.querySelector('.hud-avatar');if(!miniAvatar){miniAvatar=avatar.cloneNode(true);toggles.left.append(miniAvatar);}if(miniAvatar.textContent!==initial)miniAvatar.textContent=initial;
     groups.map.classList.toggle('has-news',nearPin||notices.map>0);groups.right.classList.toggle('has-news',news||notices.right>0);if(typeof mic==='boolean')groups.bottom.classList.toggle('mic-live',mic);
     if(!folded(prefs,'bottom',strolling)){unread=0;groups.bottom.classList.remove('has-news');count.textContent='';}
     hud.classList.toggle('hud-moving',prefs.auto&&strolling);
