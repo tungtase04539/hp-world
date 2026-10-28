@@ -4,7 +4,7 @@ export function compoundBoxes(junctions) {
   const parent=junctions.map((_,i)=>i),find=i=>parent[i]===i?i:(parent[i]=find(parent[i]));
   for(let i=0;i<junctions.length;i++)for(let k=i+1;k<junctions.length;k++) {
     const a=junctions[i],b=junctions[k];
-    if(a.degenerate||b.degenerate||a.arms.length<3||b.arms.length<3||Math.abs((a.h??2)-(b.h??2))>1)continue;
+    if(!(a.signal||b.signal)||a.degenerate||b.degenerate||a.arms.length<3||b.arms.length<3||Math.abs((a.h??2)-(b.h??2))>1)continue;
     if(Math.hypot(a.x-b.x,a.z-b.z)<a.rad+b.rad)parent[find(k)]=find(i);
   }
   const groups=new Map();

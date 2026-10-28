@@ -807,7 +807,7 @@ export function createTraffic(scene, world, opts = {}) {
     // tốc độ mục tiêu: bám đuôi + giảm tốc vào cua
     const approach=junctionControl.controls.get(a.e*2+a.dir);
     if(approach && approach.stop-a.s<6 && !a.controlPassed)junctionControl.limit(a);
-    const lanePending=a.type!=='walk' && !junctionControl.isInternal(a) && a.next && (a.next.blocked || a.routeLane!=null && Math.abs(a.latCur-latFor(a,e))>.2);
+    const lanePending=a.type!=='walk' && a.next && (a.next.blocked || !junctionControl.isInternal(a) && a.routeLane!=null && Math.abs(a.latCur-latFor(a,e))>.2);
     const distance=Math.max(0,Math.min(a.stopAt??Infinity,a.curveStopAt??Infinity,lanePending?e.L-a.rb-3:Infinity)-a.s);
     let target = Math.min(a.lim,Math.sqrt(7*distance));
     if (a.type !== 'walk' && a.next && e.L - a.s < Math.max(18,a.rb+a.v*a.v/7)) {

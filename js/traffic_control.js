@@ -7,7 +7,7 @@ import { compoundBoxes } from './traffic_boxes.js';
 export function createJunctionControl(graph, roadNet = {}) {
   const controls = new Map(), walkControls = new Map(), junctions = compoundBoxes((roadNet.junctions || []).map(j=>({
     ...j, nSt:j.nSt ?? j.arms.filter(a=>['p','s','t','r'].includes(a.c)).length,
-    arms:j.arms.map(a=>a.d ? {...a,inbound:j.signal?a.inbound:true} : ({...a,inbound:j.signal?a.inbound:true,d:[a.dx,a.dz],O:[a.ox,a.oz],ang:Math.atan2(a.dz,a.dx),
+    arms:j.arms.map(a=>a.d ? {...a,inbound:j.plan||j.signal?a.inbound:true} : ({...a,inbound:j.plan||j.signal?a.inbound:true,d:[a.dx,a.dz],O:[a.ox,a.oz],ang:Math.atan2(a.dz,a.dx),
       spec:{trim:a.trim ?? a.setback,zebra:a.zebra,stop:a.stop}}))
   })));
   const p = {}, q = {}, exitArm = new Map();
@@ -64,7 +64,8 @@ export function createJunctionControl(graph, roadNet = {}) {
         if(a.inbound!==false&&d<score){score=d;best=candidate;}
       }
     }
-    if(best) controls.set(ei*2+dir,best);
+    edgePoint(e,dir,0,q);
+    if(best&&directionAllowed(e,dir)&&Math.hypot(q.x-best.j.x,q.z-best.j.z)>best.j.rad) controls.set(ei*2+dir,best);
     if(walkBest)walkControls.set(ei*2+dir,walkBest);
   }
   // A bridge/street ending inside the box can stop before the painted point.
@@ -104,6 +105,7 @@ export function createJunctionControl(graph, roadNet = {}) {
     const e=graph.edges[ei];edgePoint(e,dir,0,p);
     let best=Infinity;
     for(const j of state.keys()) {
+      if(e.ys&&Math.abs(e.ys[dir?e.ys.length-1:0]-(j.h??2)-.11)>1)continue;
       const d=Math.hypot(p.x-j.x,p.z-j.z);if(d>j.rad+2||d>=best)continue;
       starts.set(ei*2+dir,j);best=d;
       for(const a of j.arms)if(p.tx*a.d[0]+p.tz*a.d[1]>.85){exitArm.set(ei*2+dir,a);break;}
@@ -359,7 +361,7 @@ export function createJunctionControl(graph, roadNet = {}) {
 
   function ownersTowards(c,arm) {
     const s=state.get(c.j);
-    return [...s.owners].some(a=>{const m=s.movements.get(a);return m&&exitArm.get(m.next)===arm&&(a.e===m.e||a.s<(arm.spec?.trim??arm.trim??8)+5);});
+    for(const a of s.owners){const m=s.movements.get(a);if(m&&exitArm.get(m.next)===arm&&(a.e===m.e||a.s<(arm.spec?.trim??arm.trim??8)+5))return true;}return false;
   }
   function uncontrolledApproaches(){
     const bad=[];

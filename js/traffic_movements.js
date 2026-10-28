@@ -1,6 +1,6 @@
 import { edgePoint } from './roadgraph.js';
 import { laneTurnPoint } from './traffic_path.js';
-import { directionAllowed } from './traffic_rules.js';
+import { directionAllowed, turnAllowed } from './traffic_rules.js';
 
 // Static swept lane paths, cached by directed approach/exit, independent of vehicles.
 export function createMovementConflicts(graph,controls) {
@@ -15,7 +15,10 @@ export function createMovementConflicts(graph,controls) {
     const e=graph.edges[m.e],en=graph.edges[m.nextE],c=controls.get(m.approach),out=[];
     if(!en||!c){paths.set(key,out);return out;}
     const count=(e,d)=>Math.max(1,Math.min(6,(d?e.traffic?.backward:e.traffic?.forward)||(e.oneway?e.traffic?.lanes:Math.floor((e.traffic?.lanes||2)/2))||1));
+    edgePoint(e,m.dir,e.L,p);edgePoint(en,m.nextDir,0,q);
+    const cos=p.tx*q.tx+p.tz*q.tz,turn=p.tx*q.tz-p.tz*q.tx;
     for(let il=0;il<count(e,m.dir);il++)for(let ol=0;ol<count(en,m.nextDir);ol++){
+    if(!turnAllowed(e,m.dir,il,cos>.7?'through':turn>0?'right':'left')||count(e,m.dir)>1&&cos<.7&&(turn>0?il!==count(e,m.dir)-1:il!==0))continue;
     const r=Math.max(1.5,Math.min(6,e.L*.4,en.L*.4)),lat=lane(e,m.dir,il),latNext=lane(en,m.nextDir,ol);
     const stop=c.stop,start=Math.min(stop,e.L-r),finish=Math.min(en.L,c.j.rad+3);
     let last=null,position=start-stop;

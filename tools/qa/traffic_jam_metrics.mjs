@@ -185,6 +185,7 @@ function runCenter(CX, CZ) {
   // agent bookkeeping
   const ag = new Map();   // agent -> {key, waitStart, stillSince, stillFlags:{}, boxStill}
   const waits = [], waitsByJ = new Map(), stuck = [], boxEpisodes = [], kills = [];
+  const safetyMax={overlap:0,wrongWay:0},redEntrySamples=[];
   let crossTotal = 0, edgeTransitions = 0;
   const DT = 0.05, FR = Math.round(MINUTES * 60 / DT);
   const player = { x: CX, z: CZ, y: 100 };
@@ -193,6 +194,7 @@ function runCenter(CX, CZ) {
     now = frame * DT;
     const before = new Set(traffic.agents);
     traffic.update(DT, now, player, camera.position, camera);
+    if(frame%20===0){const check=traffic.check();safetyMax.overlap=Math.max(safetyMax.overlap,check.overlap);safetyMax.wrongWay=Math.max(safetyMax.wrongWay,check.wrongWay);}
     const nowSet = new Set(traffic.agents);
     const minute = Math.min(MINUTES - 1, Math.floor(now / 60));
     // removed agents
@@ -245,6 +247,7 @@ function runCenter(CX, CZ) {
       if (A && a.controlPassed === c && !st.crossedHere) {
         st.crossedHere = true;
         const col = signalPhase(c, now).vehicle; A.crossings[col]++; A.crossByMin[minute]++; crossTotal++; if (col === 2 || col === 1) A.curGreenCount++;
+        if(col===0&&redEntrySamples.length<30)redEntrySamples.push({id:a.audioId,t:now,edge:a.e,dir:a.dir,s:a.s,stop:c.stop,junction:[c.j.x,c.j.z],movement:a.movement&&{approach:a.movement.approach,next:a.movement.next,active:a.movement.active},prev:a.prev});
         if (st.waitStart != null) { const w = now - st.waitStart; waits.push(w); (waitsByJ.get(A.j) || waitsByJ.set(A.j, []).get(A.j)).push(w); st.waitStart = null; }
       }
       const before = A && a.controlPassed !== c && c.stop - a.s > -1;
@@ -334,6 +337,7 @@ function runCenter(CX, CZ) {
     center: [CX, CZ], minutes: MINUTES, wallS: r1(wall), tier: +(process.env.HP_TIER || 3),
     stationaryOver60AtEnd:traffic.agents.filter(a=>a.type!=='walk'&&a.stationary>60).length,
     fleet: traffic.stats(), check: traffic.check(), crossTotal, edgeTransitions, recoveredKills: traffic.stats().recovered, kills: kills.slice(0, 20),
+    safetyMax,redEntrySamples,
     waitAtLightAll: { n: waits.length, mean: r1(waits.reduce((s, v) => s + v, 0) / Math.max(1, waits.length)), p50: r1(q(waits, 0.5)), p90: r1(q(waits, 0.9)), p99: r1(q(waits, 0.99)), max: r1(Math.max(0, ...waits)) },
     stuck60: { total: stuck.length, atSignalApproach: signalStuck.length, over102AtSignal: signalStuck.filter((s) => s.dur > 102).length, over150: stuck.filter((s) => s.dur > 150).length,
       notAtSignal: stuck.length - signalStuck.length, worst: stuck.sort((a, b) => b.dur - a.dur).slice(0, 12) },
@@ -375,7 +379,9 @@ for(const r of results){
   if(r.boxEpisodes10)failures.push(`D3 ${id}: ${r.boxEpisodes10} box stops >=10s`);
   if(r.recoveredKills>Math.floor(MINUTES/10))failures.push(`D8 ${id}: ${r.recoveredKills} recoveries`);
   if(r.waitAtLightAll.mean>35||r.waitAtLightAll.p90>70||r.waitAtLightAll.max>120)failures.push(`D5 ${id}: wait bound exceeded`);
-  if(r.check.overlap||r.check.wrongWay)failures.push(`D9 ${id}: overlap/wrong-way`);
+  if(r.safetyMax.overlap||r.safetyMax.wrongWay)failures.push(`D9 ${id}: overlap/wrong-way`);
+  if(Object.keys(r.uncontrolledEntries).length)failures.push(`D9 ${id}: entry without control`);
+  if(r.junctions.some(j=>j.crossOnRed))failures.push(`D9 ${id}: entry on red`);
   for(const J of r.junctions){
     if(J.conflictingGreenS)failures.push(`S1 ${J.id}: conflicting green`);
     for(const A of J.approaches){
