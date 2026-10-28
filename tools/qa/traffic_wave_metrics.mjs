@@ -3,9 +3,10 @@ import {pathToFileURL} from 'node:url';
 import {buildRoadNet} from '../../js/roadnet.js';
 import {ROADS_DT} from '../../js/mapdata.js';
 import {OSM_SIGNALS,OSM_CROSSINGS,ROAD_MARK_EVIDENCE} from '../../js/roadmarks.js';
-import {corridorPass} from '../../js/signal_plan.js';
+import {corridorPass} from '../../js/signal_corridors.js';
 const net=buildRoadNet(ROADS_DT,{groundHeightNoDeck:()=>2,isWater:()=>false,R:1600,OSM_SIGNALS,OSM_CROSSINGS,MARKS:ROAD_MARK_EVIDENCE});
-const js=net.junctions.filter(j=>j.signal),arg=process.argv.indexOf('--baseline-root');
+const {compoundBoxes}=await import('../../js/traffic_boxes.js');
+const js=compoundBoxes(net.junctions).filter(j=>j.signal),arg=process.argv.indexOf('--baseline-root');
 const legacy=arg>=0?await import(pathToFileURL(process.argv[arg+1].replaceAll('\\','/')+'/js/traffic_rules.js')):null;
 const links=js.filter(j=>j.plan.coordination).map(j=>{
  const c=j.plan.coordination,p=js.find(x=>x.x===c.x&&x.z===c.z);

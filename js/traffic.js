@@ -684,7 +684,7 @@ export function createTraffic(scene, world, opts = {}) {
     s.rb=a.rb;
     s.prevRb=a.prevRb;
     s.prevLat=a.prevLat;
-    s.latCur=a.latCur;
+    s.latCur=a.latCur;s.lane=a.lane;s.lanes=a.lanes;s.routeLane=a.routeLane;s.laneCarry=a.laneCarry;s.exitSlot=a.exitSlot;
     s.pk=a.pk;
     s.avoid=a.avoid;
     s.h=a.h;
@@ -705,7 +705,7 @@ export function createTraffic(scene, world, opts = {}) {
     a.rb=s.rb;
     a.prevRb=s.prevRb;
     a.prevLat=s.prevLat;
-    a.latCur=s.latCur;
+    a.latCur=s.latCur;a.lane=s.lane;a.lanes=s.lanes;a.routeLane=s.routeLane;a.laneCarry=s.laneCarry;a.exitSlot=s.exitSlot;
     a.pk=s.pk;
     a.avoid=s.avoid;
     a.h=s.h;
@@ -804,6 +804,10 @@ export function createTraffic(scene, world, opts = {}) {
     // tốc độ mục tiêu: bám đuôi + giảm tốc vào cua
     const approach=junctionControl.controls.get(a.e*2+a.dir);
     if(approach && approach.stop-a.s<6 && !a.controlPassed)junctionControl.limit(a);
+    if(a.exitSlot&&a.next&&a.exitSlot.ref===a.next.e*2+a.next.dir){
+      a.next.lane=a.exitSlot.lane;
+      a.next.offset=a.exitSlot.lat-latFor(a,edges[a.next.e],0,a.next.dir,a.next.lane);
+    }
     const lanePending=a.type!=='walk' && a.next && (a.next.blocked || !junctionControl.internal(a.e*2+a.dir)&& a.routeLane!=null && Math.abs(a.latCur-latFor(a,e))>.2);
     const distance=Math.max(0,Math.min(a.stopAt??Infinity,a.curveStopAt??Infinity,lanePending?e.L-a.rb-3:Infinity)-a.s);
     let target = Math.min(a.lim,Math.sqrt(7*distance));
@@ -879,7 +883,7 @@ export function createTraffic(scene, world, opts = {}) {
     if (a.s >= e.L) {
       const nx = a.next || chooseNext(a);
       a.prev = { e: a.e, dir: a.dir }; a.prevRb = a.rb; a.prevLat = a.latCur + a.pk;
-      a.controlPassed = null; a.amberStop = null; a.stopDistance = Infinity; a.stopAt = Infinity; a.crossDone = false; a.s -= e.L; a.e = nx.e; a.dir = nx.dir; a.next = null;
+      a.controlPassed = null; a.exitSlot=null; a.amberStop = null; a.stopDistance = Infinity; a.stopAt = Infinity; a.crossDone = false; a.s -= e.L; a.e = nx.e; a.dir = nx.dir; a.next = null;
       if (nx.side) a.side = nx.side;
       a.routeLane=null;a.laneCarry=nx.offset||0;
       if(a.type!=='walk'&&nx.lane!=null)a.lane=nx.lane;
@@ -923,7 +927,7 @@ export function createTraffic(scene, world, opts = {}) {
       let hNew = Math.atan2(dx, dz);
       if(a.type!=='walk'&&a.v<=.3) {
         const bucket=Math.floor(a.s*20);
-        if(a.tangentEdge!==a.e||a.tangentBucket!==bucket){const at=a.s;a.s+=.05;place(a,_q);a.s=at;a.tangentH=Math.atan2(_q.x-_p.x,_q.z-_p.z);a.tangentEdge=a.e;a.tangentBucket=bucket;}
+        if(a.tangentEdge!==a.e||a.tangentDir!==a.dir||a.tangentBucket!==bucket){const at=a.s;a.s+=.05;place(a,_q);a.s=at;a.tangentH=Math.atan2(_q.x-_p.x,_q.z-_p.z);a.tangentEdge=a.e;a.tangentDir=a.dir;a.tangentBucket=bucket;}
         hNew=a.tangentH;
       }
       if (!a.hInit || d > 8) { a.h = hNew; a.hInit = true; }

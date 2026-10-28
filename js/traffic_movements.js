@@ -58,12 +58,24 @@ export function createMovementConflicts(graph,controls) {
       return {pA:graph.edges[a.e].L-controls.get(a.approach).stop+8,pB:graph.edges[b.e].L-controls.get(b.approach).stop+8};
     }
     const ka=key(a),kb=key(b),pair=pairs.get(ka)?.get(kb);
-    if(pair!==undefined)return pair;
-    let pA=-Infinity,pB=-Infinity;
-    for(const A of path(a))for(const B of path(b))for(const sa of A.segments)for(const sb of B.segments)if(close(sa,sb,2)){pA=Math.max(pA,sa[1].pos);pB=Math.max(pB,sb[1].pos);}
-    const hit=Number.isFinite(pA)?{pA,pB}:null;
+    const selected=pair=>{
+      if(!pair)return null;
+      if(a.entryLane==null||b.entryLane==null)return pair.hit;
+      return pair.slots.get((a.entryLane*8+a.exitLane)*64+b.entryLane*8+b.exitLane)??null;
+    };
+    if(pair!==undefined)return selected(pair);
+    let pA=-Infinity,pB=-Infinity;const slots=new Map(),reverse=new Map();
+    for(const A of path(a))for(const B of path(b)){
+      let pa=-Infinity,pb=-Infinity;
+      for(const sa of A.segments)for(const sb of B.segments)if(close(sa,sb,2)){pa=Math.max(pa,sa[1].pos);pb=Math.max(pb,sb[1].pos);}
+      if(Number.isFinite(pa)){
+        const hit={pA:pa,pB:pb};slots.set((A.entryLane*8+A.exitLane)*64+B.entryLane*8+B.exitLane,hit);
+        reverse.set((B.entryLane*8+B.exitLane)*64+A.entryLane*8+A.exitLane,{pA:pb,pB:pa});pA=Math.max(pA,pa);pB=Math.max(pB,pb);
+      }
+    }
+    const hit=Number.isFinite(pA)?{pA,pB}:null,record=hit?{hit,slots}:null;
     if(!pairs.has(ka))pairs.set(ka,new Map());if(!pairs.has(kb))pairs.set(kb,new Map());
-    pairs.get(ka).set(kb,hit);pairs.get(kb).set(ka,hit?{pA:pB,pB:pA}:null);return hit;
+    pairs.get(ka).set(kb,record);pairs.get(kb).set(ka,hit?{hit:{pA:pB,pB:pA},slots:reverse}:null);return selected(record);
   }
   const byBox=new Map();
   for(const [ref,c] of controls){

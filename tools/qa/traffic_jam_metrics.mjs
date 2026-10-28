@@ -333,6 +333,7 @@ function runCenter(CX, CZ) {
   const signalStuck = stuck.filter((s) => s.onSignalApproach && s.toLine != null && s.toLine < 60);
   const res = {
     center: [CX, CZ], minutes: MINUTES, wallS: r1(wall), tier: +(process.env.HP_TIER || 3),
+    stoppedDiagnostics: traffic.agents.filter(a=>a.type!=='walk'&&a.stationary>15).map(a=>({id:a.audioId,e:a.e,dir:a.dir,s:a.s,L:edges[a.e].L,v:a.v,lim:a.lim,stationary:a.stationary,lat:a.latCur,routeLane:a.routeLane,lane:a.lane,laneCarry:a.laneCarry,curveStopAt:a.curveStopAt,next:a.next,hold:a.holdReason,passed:!!a.controlPassed,frozen:a.frozenAt,leader:a.leader?.audioId,movement:a.movement&&{e:a.movement.e,next:a.movement.next,active:a.movement.active,j:[a.movement.junction?.x,a.movement.junction?.z]}})),
     stationaryOver60AtEnd:traffic.agents.filter(a=>a.type!=='walk'&&a.stationary>60).length,
     fleet: traffic.stats(), check: traffic.check(), crossTotal, edgeTransitions, recoveredKills: traffic.stats().recovered, kills: kills.slice(0, 20),
     waitAtLightAll: { n: waits.length, mean: r1(waits.reduce((s, v) => s + v, 0) / Math.max(1, waits.length)), p50: r1(q(waits, 0.5)), p90: r1(q(waits, 0.9)), p99: r1(q(waits, 0.99)), max: r1(Math.max(0, ...waits)) },

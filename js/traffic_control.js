@@ -176,9 +176,12 @@ export function createJunctionControl(graph, roadNet = {}) {
     if(m.approach!==approach||m.next!==next||!m.active){
       const ee=graph.edges[a.e],en=graph.edges[a.next?.e],entryLane=laneOf(a,ee,a.dir),exitLane=en?laneOf(a,en,a.next.dir):0;
       const width=en?(en.oneway?2*en.hw:en.hw)/lanes(en,a.next.dir):0;
+      const entryWidth=(ee.oneway?2*ee.hw:ee.hw)/lanes(ee,a.dir),entryCenter=(ee.oneway?-ee.hw:0)+(entryLane+.5)*entryWidth;
+      const left=en?(en.oneway?-en.hw:0)+exitLane*width:0,half=a.type==='car'?1.05:.5;
+      const exitLat=en?Math.max(left+half+.15,Math.min(left+width-half-.15,left+.5*width+((a.latCur??entryCenter)-entryCenter)*width/entryWidth)):0;
       Object.assign(m,{approach,next,e:a.e,dir:a.dir,nextE:a.next?.e,nextDir:a.next?.dir,
         straight:(a.next?.cos??0)>.7,rank:(a.next?.cos??0)>.7||(a.next?.turn??0)>0?1:2,
-        entryLane,exitLane,entryLat:a.latCur,exitLat:en?(en.oneway?-en.hw:0)+(exitLane+.5)*width:0});
+        entryLane,exitLane,entryLat:a.latCur,exitLat});
     }return m;
   }
   function release(a,j=a.movement?.junction){const s=state.get(j);if(s){s.owners.delete(a);const m=s.movements.get(a);if(m)m.active=false;s.movements.delete(a);}releasePending(a);}
@@ -304,7 +307,8 @@ export function createJunctionControl(graph, roadNet = {}) {
       s.owner=a;
       if(!s.owners.has(a)) {
         a.movement={...candidate,active:true,junction:c.j,progress:0,lastRef:a.e*2+a.dir};
-        a.exitSlot={lane:candidate.exitLane,lat:candidate.exitLat};
+        a.exitSlot={lane:candidate.exitLane,lat:candidate.exitLat,ref:candidate.next};
+        if(a.next)a.next.lane=candidate.exitLane;
         s.owners.add(a);s.movements.set(a,a.movement);
         const ee=graph.edges[a.next?.e];if(ee)reserve(a,{next:a.next.e*2+a.next.dir,lane:laneOf(a,ee,a.next.dir)});
       }

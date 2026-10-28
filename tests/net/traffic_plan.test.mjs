@@ -3,12 +3,39 @@ import assert from 'node:assert/strict';
 import { buildRoadNet } from '../../js/roadnet.js';
 import { ROADS_DT } from '../../js/mapdata.js';
 import { OSM_SIGNALS, OSM_CROSSINGS, ROAD_MARK_EVIDENCE } from '../../js/roadmarks.js';
-import { signalState, poleAspects } from '../../js/traffic_rules.js';
+import { signalState, poleAspects, nextSignalTick } from '../../js/traffic_rules.js';
+import {coordinateSignals, corridorPass} from '../../js/signal_corridors.js';
 import { createTraffic } from '../../js/traffic.js';
 import { Scene } from 'three';
 
 const deps = { groundHeightNoDeck: () => 2, isWater: () => false, R: 1600, OSM_SIGNALS, OSM_CROSSINGS, MARKS: ROAD_MARK_EVIDENCE };
 const net = buildRoadNet(ROADS_DT, deps);
+
+test('single-phase walk lasts twelve seconds and lamp ticks hit exact boundaries',()=>{
+  for(const j of net.junctions.filter(j=>j.signal&&j.plan.phases.length===1)){
+    assert.equal(j.plan.walk[0][1]-j.plan.walk[0][0],12);
+    assert.equal(j.plan.phases[0].g+5+12,j.plan.C);
+  }
+  const s={phase:0,plan:{C:60,off:0,amber:3,phases:[{g0:0,g:25},{g0:30,g:25}],walk:[]}};
+  for(const boundary of [25,28,30,55,58,60]){
+    assert.ok(Math.abs(nextSignalTick([s],boundary-.01)-boundary)<1e-8);
+  }
+  assert.equal(nextSignalTick([s],12),12.25);
+});
+
+test('corridors preserve natural cycles, optimise both directions and retain hash fallback',()=>{
+  function junction(x,C,g=25){
+    const arms=[{c:'s',d:[1,0],ri:0,ph:0,inbound:true,lanesIn:1},{c:'s',d:[-1,0],ri:0,ph:0,inbound:true,lanesIn:1}];
+    return {x,z:0,arms,plan:{C,off:4.3,phases:[{g0:0,g,arms},{g0:g+5,g,arms}],walk:[]}};
+  }
+  const roads=[{name:'Test corridor'}],a=junction(0,60),b=junction(240,72,31);
+  coordinateSignals([a,b],[],roads);assert.equal(a.plan.C,60);assert.equal(b.plan.C,72);assert.equal(b.plan.off,4.3);
+  const c=junction(240,60);coordinateSignals([a,c],[],roads);
+  assert.ok(corridorPass(a.plan,0,c.plan,0,240)>=.25);
+  assert.ok(corridorPass(c.plan,0,a.plan,0,240)>=.25);
+  const d=junction(0,60,12),e=junction(120,60,12);coordinateSignals([d,e],[],roads);
+  assert.equal(e.plan.corridor.fallback,true);assert.equal(e.plan.off,4.3);
+});
 
 test('published signal plans are deterministic, bounded, and conflict-free', () => {
   const signals = net.junctions.filter(j => j.signal);

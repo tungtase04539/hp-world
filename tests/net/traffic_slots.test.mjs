@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {setup} from './traffic_fixture.mjs';
+import {setup as simulation} from './traffic_sim_fixture.mjs';
+import {vehicleOverlap} from '../../js/traffic_rules.js';
 
 test('same-approach lateral order may be shared, but crossing slots serialize',()=>{
   const {jc,west,east,south}=setup();
@@ -16,4 +18,12 @@ test('admission owns a concrete exit lane slot',()=>{
   jc.prepare([a],0);assert.equal(jc.limit(a,0),Infinity);
   assert.ok(a.exitSlot);assert.equal(a.exitSlot.lane,a.movement.exitLane);
   assert.equal(jc.pending.get(a).lane,a.exitSlot.lane);
+});
+
+test('blocked lateral convergence waits while longitudinal motion remains possible',()=>{
+  const {a,step}=simulation('bike');
+  const b={...a,rollback:null,audioId:9999,latCur:1.5,z:73.5,v:0,lim:0,routeLane:null,next:{e:0,dir:0,cos:1,blocked:true}};
+  const before=a.s;
+  for(let i=0;i<20;i++){step(undefined,[b]);assert.equal(vehicleOverlap(a,b),false);}
+  assert.ok(a.s>=before);assert.equal(a.kill,false);
 });
