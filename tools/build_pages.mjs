@@ -693,11 +693,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
       src = "export { SOLO_COPY as COPY } from './solo_content.js'; export const POLICY_VERSION='solo-2026-10-25'; export const COMMUNITY={}; export const DEMO_REWARD={};";
     }
     if (publicSolo && e.path === 'js/site_mode.js') src = 'export const PUBLIC_SOLO_SITE = true;';
-<<<<<<< HEAD
-    if (publicSolo && /^(privacy|terms|download)\.html$/.test(e.path)) src = soloPage(e.path.split('.')[0], { branded: files.includes('assets/brand/mark-128.webp') });
-=======
     if (publicSolo && /^(privacy|terms|download)\.html$/.test(e.path)) src = soloPage(e.path.split('.')[0], { branded: files.includes('assets/brand/mark-128.webp'), ui3: files.includes('js/ui3/theme.js') });
->>>>>>> u3-papps2
     if (publicSolo && e.path === 'js/i18n.js') src = src.replace(/chủ dự án/gi, 'bộ phận hỗ trợ');
     if (e.path === 'index.html') src = rewriteSiteUrls(src, site);
     if (src !== e.content) { e.content = src; e.size = Buffer.byteLength(src); check = src; }
