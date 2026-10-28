@@ -10,6 +10,8 @@ import { callNearbyMoto } from './moto.js';
 import { loadTimeMode, saveTimeMode } from '../game_time.js';
 import {experienceSpots,experienceTried,experienceOptions,setExperienceOption} from '../discover.js';
 import {audioSettings,setDucking} from '../audio.js';
+import {registerFriends} from './friends.js';
+import {getCallHistory,rememberCall,configurePhoneCalls} from './call-history.js';
 
 const icon = id => `assets/uikit/icons/${id}.svg`;
 const add = (host, tag, text, cls) => { const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;host.append(e);return e; };
@@ -21,7 +23,7 @@ function mapDestination(params){
   else if(params?.destination)setDestination(params.destination);
 }
 const tr = (ctx,vi,en) => ctx.lang==='en' ? en : vi;
-let callHistory=[];
+
 let stopSettingsMic=()=>{};
 function settingsApp(host,ctx) {
   const mix=audioSettings();
@@ -89,7 +91,7 @@ function callScreen(host,ctx,who) {
   host.replaceChildren();add(host,'h2',who.label||tr(ctx,'Cuộc gọi','Call'));const status=add(host,'p',tr(ctx,'Đang đổ chuông…','Ringing…'),'phoneMuted');
   if(ctx.solo)button(host,tr(ctx,'‹ Danh bạ','‹ Contacts'),()=>contacts(host,ctx));
   const row=add(host,'div',null,'phoneRow');let ended=false;
-  const end=(reason)=>{if(ended)return;ended=true;status.textContent=reason;callHistory.unshift({who:who.label||tr(ctx,'Cuộc gọi','Call'),reason,at:new Date().toLocaleTimeString(ctx.lang==='en'?'en-GB':'vi-VN')});callHistory=callHistory.slice(0,25);};
+  const end=(reason)=>{if(ended)return;ended=true;status.textContent=reason;rememberCall(who,reason,new Date().toLocaleTimeString(ctx.lang==='en'?'en-GB':'vi-VN'));};
   if(who.busy){end(tr(ctx,'Máy bận','Busy'));return;}
   button(row,tr(ctx,'Từ chối','Decline'),()=>end(tr(ctx,'Đã từ chối','Declined')));
   button(row,tr(ctx,'Nghe','Answer'),()=>{if(who.kind==='npc'){status.textContent=tr(ctx,'Đã kết nối','Connected');button(row,tr(ctx,'Kết thúc','End call'),()=>end(tr(ctx,'Đã kết thúc','Call ended')));}else end(tr(ctx,'Máy chủ này chưa hỗ trợ gọi thoại.','This server does not yet support voice calls.'));});
@@ -150,6 +152,8 @@ export function installPhoneApps() {
       button(group,tr(ctx,'Chỉ đường','Directions'),()=>{const p=places.find(p=>p.id===select.value);if(p)setDestination({...p,label:p.label});});
     }
   },onParams:mapDestination,unmount(){closeMap();}});
+  configurePhoneCalls(callScreen);
+  registerFriends(registerPhoneApp,{entries,taskHint,callNearbyMoto,setDestination,callScreen});
   registerPhoneApp({id:'contacts',title:{vi:'Danh bạ',en:'Contacts'},icon:icon('phone'),order:2,solo:true,mount:contacts});
   registerPhoneApp({id:'community',title:{vi:'Chơi cùng bạn',en:'Play together'},icon:icon('chat'),order:3,solo:false,mount(host,ctx){
     host.replaceChildren();add(host,'h2',tr(ctx,'Chơi cùng bạn','Play together'));
@@ -157,8 +161,8 @@ export function installPhoneApps() {
       const target=document.querySelector(selector);if(target)button(host,tr(ctx,vi,en),()=>{ctx.close();target.click();});
     }
   }});
-  registerPhoneApp({id:'calls',title:{vi:'Gọi',en:'Calls'},icon:icon('phone'),order:3,solo:false,mount(host,ctx,params){if(params?.who){callScreen(host,ctx,params.who);return;}host.replaceChildren();add(host,'h2',tr(ctx,'Lịch sử cuộc gọi','Call history'));if(!callHistory.length)add(host,'p',tr(ctx,'Chưa có cuộc gọi.','No calls yet.'),'phoneMuted');for(const item of callHistory)add(host,'article',`${item.who} · ${item.reason} · ${item.at}`,'phoneCard');}});
-  registerPhoneApp({id:'quests',unified:true,title:{vi:'Nhiệm vụ & sổ tay',en:'Quests & notebook'},icon:icon('quest'),order:4,solo:true,mount:questsApp,onParams(params){if(questsHost)questsApp(questsHost,questsContext,params);},unmount(){disposeQuests();disposeQuests=()=>{};questsHost=questsContext=null;}});
+  registerPhoneApp({id:'calls',title:{vi:'Gọi',en:'Calls'},icon:icon('phone'),order:3,solo:false,mount(host,ctx,params){if(params?.who){callScreen(host,ctx,params.who);return;}host.replaceChildren();add(host,'h2',tr(ctx,'Lịch sử cuộc gọi','Call history'));if(!getCallHistory().length)add(host,'p',tr(ctx,'Chưa có cuộc gọi.','No calls yet.'),'phoneMuted');for(const item of getCallHistory())add(host,'article',`${item.who} · ${item.reason} · ${item.at}`,'phoneCard');}});
+  registerPhoneApp({id:'quests',unified:true,title:{vi:'Nhiệm vụ & sổ tay',en:'Quests & notebook'},icon:icon('quest'),order:4,solo:true,mount:questsApp,onParams(params){if(params?.story)document.dispatchEvent(new Event('hp:hud-story-open'));if(questsHost)questsApp(questsHost,questsContext,params);},unmount(){disposeQuests();disposeQuests=()=>{};questsHost=questsContext=null;document.getElementById('story3-panel')&&document.dispatchEvent(new Event('hp:hud-story-close'));}});
   registerPhoneApp({id:'settings',title:{vi:'Cài đặt',en:'Settings'},icon:icon('settings'),order:5,solo:true,mount:settingsApp,unmount(){stopSettingsMic();}});
-  for(const [id,vi,en,ico,order] of [['messages','Tin nhắn & thư quà','Messages & gifts','chat',6],['wallet','Ví & cửa hàng','Wallet & shop','bag',7],['club','Hội','Club','club',8]])registerPhoneApp({id,title:{vi,en},icon:icon(ico),order,solo:false,mount(host,ctx){host.replaceChildren();add(host,'h2',tr(ctx,'Sắp mở','Coming soon'));add(host,'p',tr(ctx,'Tính năng sẽ có sau khi kết nối.','Available after you connect.'),'phoneMuted');}});
+  for(const [id,vi,en,ico,order] of [['wallet','Ví & cửa hàng','Wallet & shop','bag',7],['club','Hội','Club','club',8]])registerPhoneApp({id,title:{vi,en},icon:icon(ico),order,solo:false,mount(host,ctx){host.replaceChildren();add(host,'h2',tr(ctx,'Sắp mở','Coming soon'));add(host,'p',tr(ctx,'Tính năng sẽ có sau khi kết nối.','Available after you connect.'),'phoneMuted');}});
 }

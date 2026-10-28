@@ -436,8 +436,9 @@ export function rewriteSiteUrls(src, site) {
 function ui3Head(prefix = '') { return `<script src="${prefix}js/ui3/theme.js"></script><link rel="stylesheet" href="${prefix}css/ui3/tokens.css"><link rel="stylesheet" href="${prefix}css/ui3/components.css">`; }
 export function soloPage(kind, options = {}) {
   const branded = typeof options === 'boolean' ? options : options.branded !== false;
+  const ui3 = typeof options === 'object' && options.ui3;
   // Historical commits and standalone fixtures can predate the F3 bundle.
-  if (!branded) return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Phố Cảng</title><link rel="icon" href="assets/brand/favicon.png"><link rel="stylesheet" href="css/demo.css"></head><body class="demo-page"><main></main><script type="module">import {renderDemoPage} from './js/demo.js';renderDemoPage('${kind}');</script></body></html>`;
+  if (!branded) return `<!doctype html><html lang="vi"><head><meta charset="utf-8">${ui3 ? ui3Head() : ''}<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Phố Cảng</title><link rel="icon" href="assets/brand/favicon.png"><link rel="stylesheet" href="css/demo.css"></head><body class="demo-page"><main></main><script type="module">import {renderDemoPage} from './js/demo.js';renderDemoPage('${kind}');</script></body></html>`;
   return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Phố Cảng</title>${brandHead()}${ui3Head()}<link rel="stylesheet" href="css/demo.css"><link rel="stylesheet" href="css/ui3/fonts.css"><link rel="stylesheet" href="css/ui3/brand.css"></head><body class="demo-page"><header><a class="u3-brand-lockup" href="./" aria-label="Phố Cảng — trang đầu"><img src="assets/brand/mark-128.webp" width="72" height="72" alt=""><span class="u3-brand-name">Phố <span>Cảng</span></span></a></header><main></main><script type="module">import {renderDemoPage} from './js/demo.js';renderDemoPage('${kind}');</script></body></html>`;
 }
 export function makeHeaders() {
@@ -692,7 +693,11 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
       src = "export { SOLO_COPY as COPY } from './solo_content.js'; export const POLICY_VERSION='solo-2026-10-25'; export const COMMUNITY={}; export const DEMO_REWARD={};";
     }
     if (publicSolo && e.path === 'js/site_mode.js') src = 'export const PUBLIC_SOLO_SITE = true;';
+<<<<<<< HEAD
     if (publicSolo && /^(privacy|terms|download)\.html$/.test(e.path)) src = soloPage(e.path.split('.')[0], { branded: files.includes('assets/brand/mark-128.webp') });
+=======
+    if (publicSolo && /^(privacy|terms|download)\.html$/.test(e.path)) src = soloPage(e.path.split('.')[0], { branded: files.includes('assets/brand/mark-128.webp'), ui3: files.includes('js/ui3/theme.js') });
+>>>>>>> u3-papps2
     if (publicSolo && e.path === 'js/i18n.js') src = src.replace(/chủ dự án/gi, 'bộ phận hỗ trợ');
     if (e.path === 'index.html') src = rewriteSiteUrls(src, site);
     if (src !== e.content) { e.content = src; e.size = Buffer.byteLength(src); check = src; }

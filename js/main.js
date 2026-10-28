@@ -880,7 +880,7 @@ registerPhoneApp({id:'groups',title:{vi:'Nhóm chuyến đi',en:'Journey groups'
   mountGroupView(host,{lang:ctx.lang,solo:ctx.solo,sendIntent:(kind,payload)=>ctx.net?.group?.send?.(kind,payload) ?? Promise.resolve({ok:false,code:'service_unavailable'})});
 }});
 initQuanWorld(gameCtx);
-registerMessages(registerPhoneApp);
+registerMessages(registerPhoneApp, gameCtx);
 registerClubPhone(registerPhoneApp);
 initLife2(gameCtx);
 initInteriors(gameCtx);

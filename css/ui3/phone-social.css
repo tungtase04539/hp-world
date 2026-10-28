@@ -1,0 +1,58 @@
+/* Phone-Messages-Day, Phone-Chat-Night, Phone-Friends-Day. Shared shell owns header/status. */
+#phone .u3-social{display:flex;flex:1;flex-direction:column;gap:var(--space-3);min-width:0;min-height:100%;background:var(--bg);color:var(--ink);font:var(--body-s-size)/var(--body-s-line) var(--font-ui);padding:var(--space-3) var(--space-4) var(--space-4)}
+#phone #phoneScreen:has(>.u3-social){padding:0;background:var(--bg)}
+#phone .u3-social .u3-button{color:var(--ink);font:700 14px/20px var(--font-ui)}
+#phone .u3-social .u3-button-primary{color:var(--on-accent)}
+#phone .u3-social .u3-button:disabled{color:var(--ink-2)}
+#phone .u3-social *{box-sizing:border-box}
+#phone .u3-social p,.u3-social h2{margin:0}
+#phone .u3-social .social-search,.u3-social input:not([type=checkbox]),.u3-social select{width:100%;min-width:0;min-height:48px;padding:var(--space-3) var(--space-4);border:1px solid var(--line);border-radius:var(--radius-pill);background:var(--glass-solid);color:var(--ink);font:inherit;font-size:var(--body-size)}
+#phone .u3-social input::placeholder{color:var(--ink-2);opacity:1}
+#phone .u3-social .social-tabs{display:flex;gap:var(--space-1);padding:var(--space-1);min-height:52px;border:1px solid var(--line);border-radius:var(--radius-pill);background:var(--glass-solid)}
+#phone .u3-social .social-tabs button{flex:1;min-width:0;padding:0 var(--space-2);border:0;box-shadow:none;background:transparent;color:var(--ink-2);white-space:nowrap;font-size:var(--body-s-size)}
+#phone .u3-social .social-tabs [aria-selected=true]{background:var(--accent);color:var(--on-accent);box-shadow:var(--glow-accent)}
+#phone .u3-social .social-label{font:700 18px/24px var(--font-display);margin:var(--space-1) var(--space-1) var(--space-2)}
+#phone .u3-social .social-list,.u3-social .social-card{border:1px solid var(--line);border-radius:var(--radius-card);background:var(--card);box-shadow:var(--shadow-1);overflow:hidden}
+#phone .u3-social .social-card{padding:var(--space-4);display:flex;flex-direction:column;gap:var(--space-3)}
+#phone .u3-social .social-group{background:var(--sun-soft)}
+#phone .u3-social .social-row{width:100%;min-height:72px;padding:var(--space-3);display:flex;align-items:center;gap:var(--space-3);text-align:left;border:0;border-bottom:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
+#phone .u3-social .social-row:last-child{border-bottom:0}
+#phone .u3-social .social-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+#phone .u3-social .social-copy strong{font-size:15px;line-height:20px;font-weight:700}
+#phone .u3-social .social-preview{font-size:14px;line-height:20px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#phone .u3-social .social-avatar{width:48px;height:48px;flex:none;position:relative;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--radius-pill);background:var(--teal);color:var(--on-accent);font:800 20px/24px var(--font-display)}
+#phone .u3-social .social-story .social-avatar{background:var(--green)}
+#phone .social-messages .social-label{font:600 var(--label-size)/var(--label-line) var(--font-ui)}
+#phone .u3-social .social-search-field{position:relative;display:block}
+#phone .u3-social .social-search-field .u3-icon{position:absolute;left:var(--space-4);top:14px;color:var(--ink-2)}
+#phone .u3-social .social-search-field input{padding-left:46px}
+#phone .u3-social .social-link{background:transparent;color:var(--accent-ink);border:0;box-shadow:none;padding:0 var(--space-2);font-weight:600}
+#phone .u3-social .social-compose{align-self:flex-end;margin-top:auto;width:56px;height:56px;background:var(--accent);color:var(--on-accent);box-shadow:var(--glow-accent)}
+#phone .u3-social .social-presence{position:absolute;right:0;bottom:0;width:14px;height:14px;border:3px solid var(--card);border-radius:var(--radius-pill);background:var(--green)}
+#phone .u3-social .social-friend{min-height:64px;display:flex;align-items:center;gap:var(--space-3);padding:var(--space-2) var(--space-3);border-bottom:1px solid var(--line)}
+#phone .u3-social .social-friend:last-child{border:0}
+#phone .u3-social .social-friend .social-avatar{width:44px;height:44px}
+#phone .u3-social .social-friend .u3-button{flex:none;box-shadow:none}
+#phone .u3-social .social-actions{display:flex;gap:var(--space-2);flex-wrap:wrap}
+#phone .u3-social .social-status{color:var(--ink-2);padding:var(--space-2);overflow-wrap:anywhere}
+#phone .u3-social .social-status:empty{display:none}
+#phone .u3-social .social-safety{display:flex;padding:var(--space-2) var(--space-3);border:1px dashed var(--line);border-radius:var(--radius-icon);color:var(--ink-2);font-size:var(--label-size);line-height:20px}
+#phone .u3-social .social-log{min-height:160px;display:flex;flex-direction:column;gap:var(--space-2)}
+#phone .social-thread{height:100%}
+#phone .social-thread .social-log{flex:1;overflow:auto}
+#phone .social-thread .social-quick{margin-top:auto}
+#phone .social-friends .social-row{min-height:64px}
+#phone .social-friends .social-avatar{width:44px;height:44px}
+#phone .u3-social .social-log img{width:100%;height:auto;border-radius:var(--radius-card)}
+#phone .u3-social .social-bubble{align-self:flex-start;max-width:78%;padding:10px 14px;border:1px solid var(--line);border-radius:var(--radius-card) var(--radius-card) var(--radius-card) 6px;background:var(--card);font-size:15px;line-height:22px;overflow-wrap:anywhere}
+#phone .u3-social .social-bubble.is-mine{align-self:flex-end;border-radius:var(--radius-card) var(--radius-card) 6px var(--radius-card);background:var(--accent-soft)}
+#phone .u3-social .social-quick summary{min-height:44px;cursor:pointer;padding:var(--space-3);font-weight:600;color:var(--accent-ink)}
+#phone .u3-social .social-quick .social-actions{max-height:220px;overflow:auto;padding:var(--space-1)}
+#phone .u3-social .social-composer{display:flex;gap:var(--space-2);align-items:center}
+#phone .u3-social .social-composer .u3-button{flex:none}
+#phone .u3-social .social-check{display:flex;min-height:44px;align-items:center;gap:var(--space-3)}
+#phone .u3-social .social-check input{width:24px;height:24px;accent-color:var(--accent)}
+#phone .u3-social button:focus-visible,.u3-social input:focus-visible,.u3-social select:focus-visible,.u3-social summary:focus-visible{outline:0;box-shadow:var(--focus-ring)}
+#phone .u3-social button{min-height:44px}
+@media not (prefers-reduced-transparency:reduce){[data-glass=blur] #phone .u3-social .social-search,[data-glass=blur] #phone .u3-social .social-tabs{background:var(--glass);backdrop-filter:blur(14px)}[data-theme=night][data-glass=blur] #phone .u3-social .social-search,[data-theme=night][data-glass=blur] #phone .u3-social .social-tabs{backdrop-filter:blur(16px) saturate(1.4)}}
+@media(prefers-reduced-motion:reduce){#phone .u3-social button{transition:none;transform:none}}
