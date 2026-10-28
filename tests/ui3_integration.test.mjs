@@ -41,3 +41,24 @@ test('phone shell preserves UI3 button variants in both themes', {skip:!fs.exist
     }
   }finally{await browser.close();}
 });
+
+test('touch coach buttons preserve contrast after the HUD card changes theme', {skip:!fs.existsSync(chrome)}, async()=>{
+  const {chromium}=await import(PW_URL);
+  const browser=await chromium.launch({executablePath:chrome,headless:true,args:['--disable-gpu','--disable-webgl']});
+  try{
+    const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+    const css=['ui3/tokens','game-ui','touch','coach'].map(name=>fs.readFileSync(new URL(`../css/${name}.css`,import.meta.url),'utf8')).join('\n');
+    await page.setContent(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style><body class="touch"><section id="resident-coach"><button>Later</button><button>Guide</button></section></body>`);
+    for(const theme of ['day','night']){
+      const ratios=await page.evaluate(theme=>{
+        document.documentElement.dataset.theme=theme;
+        const lum=value=>(value.match(/[\d.]+/g)||[]).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+        return [...document.querySelectorAll('#resident-coach button')].map(button=>{
+          const s=getComputedStyle(button),a=lum(s.color),b=lum(s.backgroundColor);
+          return {text:button.textContent,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+        });
+      },theme);
+      for(const row of ratios)assert.ok(row.ratio>=4.5,`${theme}: ${row.text} contrast ${row.ratio}`);
+    }
+  }finally{await browser.close();}
+});

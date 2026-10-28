@@ -117,10 +117,39 @@ test('old calls tab delegates actual call controller and history retains callabl
   rememberCall({id:'npc',label:'Lâm',kind:'npc'},'Ended','12:00');h.app.mount(h.host,h.ctx,{});h.button('LâmEnded · 12:00').click();assert.deepEqual(h.calls[0],['calls',{who:{id:'npc',label:'Lâm',kind:'npc'}}]);h.app.unmount();
 });
 test('friends keeps NPC work, ride, directions and home actions reachable',async()=>{
-  const h=harness('friends');h.app.mount(h.host,h.ctx,{tab:'contacts'});h.button('LâmCư dân trong phố · Xem liên hệ').click();
+  const h=harness('friends');h.app.mount(h.host,h.ctx,{tab:'contacts'});h.button('LâmCư dân trong phố').click();
   for(const text of ['Gọi','Nhắn','Chỉ đường','Hỏi việc','Gọi xe'])assert.ok(h.button(text),text);
   h.button('Chỉ đường').click();assert.equal(h.signals[0][0],'destination');assert.deepEqual(h.calls[0],['maps']);
   h.app.onParams({who:{id:9,label:'Thu',kind:'player',data:{dm:'free'}}});for(const text of ['Ghé nhà','Mời tới nhà','Huỷ kết bạn','Chặn'])assert.ok(h.button(text));h.app.unmount();
+});
+test('inline gifts share pending claim across detail navigation and update the active view only',async()=>{
+  const pending=deferred();let claims=0;
+  const h=harness('messages',{platform:async path=>path==='mail'?{ok:true,data:[{id:'inline/gift',subjectVi:'Quà',bodyVi:'Thư đầy đủ',attachments:[{kind:'money',amount:2000}]}]}:(claims++,pending.promise)});
+  h.app.mount(h.host,h.ctx,{tab:'mail'});await tick();
+  assert.match(h.host.querySelector('.social-mail-row').textContent,/2.000 đ/);
+  h.button('Nhận quà').click();h.button('Nhận quà').click();assert.equal(claims,1);
+  h.host.querySelector('.social-mail-row').querySelector('.social-row').click();
+  assert.equal(h.button('Nhận quà').disabled,true);pending.resolve({ok:true});await tick();
+  assert.equal(h.button('Đã nhận').disabled,true);assert.equal(claims,1);h.app.unmount();
+});
+test('friends party slots read server members, area IDs become place names, and NPC ride stays one tap away',async()=>{
+  const h=harness('friends',{platform:async()=>({ok:true,data:{members:[{display_name:'Lan'},{display_name:'Thu'}]}}),http:{friends:async()=>({ok:true,friends:[{fno:9,displayName:'Thu',online:true,area:'opera'}]})}});
+  h.app.mount(h.host,h.ctx,{});await tick();
+  assert.equal(h.host.querySelector('.social-party-count').textContent,'2/4');
+  assert.equal(h.host.querySelectorAll('.social-empty-slot').length,2);
+  assert.match(h.host.querySelector('.social-friend').textContent,/Quảng trường Nhà hát lớn/);assert.doesNotMatch(h.host.textContent,/opera/);
+  h.button('Gọi xe').click();assert.deepEqual(h.signals,[['moto']]);
+  h.host.querySelector('.social-empty-slot').click();assert.match(h.host.textContent,/Quản lý nhóm & lời mời/);h.app.unmount();
+});
+test('late party snapshots cannot populate another account or view',async()=>{
+  const pending=deferred(),h=harness('friends',{platform:()=>pending.promise});h.app.mount(h.host,h.ctx,{});await tick();h.setOwner('account-2');
+  pending.resolve({ok:true,data:{members:[{display_name:'Private old party'}]}});await tick();assert.doesNotMatch(h.host.textContent,/Private old party/);h.app.unmount();
+});
+test('inbox utilities stay behind the header action; Back closes them and restores keyboard focus',()=>{
+  const h=harness();let headerAction;h.ctx.shell.setHeader=v=>{if(v.action)headerAction=v.action;};h.app.mount(h.host,h.ctx,{});
+  const trigger=new El('button');document.body.append(trigger);trigger.focus();const tools=h.host.querySelector('.social-inbox-tools');assert.equal(tools.hidden,true);
+  headerAction.onClick();assert.equal(tools.hidden,false);assert.equal(document.activeElement,tools.querySelector('button'));
+  assert.equal(h.app.onBack(),true);assert.equal(tools.hidden,true);assert.equal(document.activeElement,trigger);h.app.unmount();
 });
 test('friend code cross-age consent is never automatic; confirm is explicit',async()=>{
   const redeemed=[];const h=harness('friends',{http:{redeem:async(...args)=>{redeemed.push(args);return args.length===1?{ok:false,error:'friend_confirm'}:{ok:true};},makeCode:async()=>({ok:true,code:'ABCD'})}});
@@ -133,7 +162,11 @@ test('cohort uses real authority; practice signals are only offered for server N
   h.app.mount(h.host,h.ctx,{tab:'classmates'});h.button('Tìm bạn đồng khoá').click();await tick();h.button('Tập kết bạn với Linh · NPC').click();assert.ok(h.signals.some(s=>s[0]==='social:friend'&&s[1].npc===true));h.app.unmount();
 });
 test('groups use existing mission authority and do not fabricate members or XP bonuses',()=>{
-  const h=harness('friends');h.app.mount(h.host,h.ctx,{tab:'groups'});assert.ok(h.host.querySelector('[data-talent-group]')||h.host.descendants().some(n=>n.dataset.talentGroup==='missions'));assert.doesNotMatch(h.host.textContent,/20%|XP/);h.app.unmount();
+  const h=harness('friends');h.app.mount(h.host,h.ctx,{tab:'groups'});
+  h.button('Mở nhiệm vụ nhóm').click();
+  assert.deepEqual(h.calls,[['talents',{tab:'group'}]]);
+  assert.ok(h.button('Quản lý nhóm & lời mời'));
+  assert.doesNotMatch(h.host.textContent,/20%|XP/);h.app.unmount();
 });
 
 test('call history keeps a selected, keyboard-reachable filter and undated story is labelled neutrally',async()=>{

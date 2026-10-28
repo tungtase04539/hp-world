@@ -159,7 +159,13 @@ export function mountTalentApp(container,deps={}) {
   }
   const cards=el('div',undefined,'talent-branches');cards.setAttribute('aria-label',t('tree'));
   for(const id of BRANCHES){const b=button('',()=>{branch=id;selected=null;focusRender();});b.dataset.coach='talent.branch.'+id;b.dataset.focus='branch-'+id;b.setAttribute('aria-pressed',String(branch===id));const top=el('span',undefined,'talent-branch-top'),well=el('span',undefined,'talent-branch-icon');well.append(icon(branchIcon[id],{size:20}));top.append(well);
-   const count=snapshot.nodes.filter(node=>node.startsWith(id+'.')).length;top.append(el('span',`${count}/5`,'talent-branch-count'));if(!snapshot.unlockedBranches.includes(id)){b.dataset.locked='true';const lock=icon('lock-talents',{size:14});lock.classList.add('talent-branch-lock');top.append(lock);}b.append(top,el('span',branchName(id),'talent-branch-name'));b.setAttribute('aria-label',`${branchName(id)} · ${count}/5`);cards.append(b);}root.append(cards);
+   const learned=preview?allocation:snapshot.nodes,count=learned.filter(node=>node.startsWith(id+'.')).length,unlocked=snapshot.unlockedBranches.includes(id);
+   const available=catalog.nodes.find(node=>node.branchId===id&&eligibility(node,snapshot,catalog.nodes,learned)==='available');
+   const dots=el('span',undefined,'talent-branch-dots');dots.setAttribute('aria-hidden','true');
+   for(let tier=1;tier<=5;tier++){const dot=el('i');dot.dataset.state=learned.includes(`${id}.t${tier}`)?'learned':available?.tier===tier?'available':'locked';dots.append(dot);}top.append(dots);
+   if(!unlocked){b.dataset.locked='true';const lock=icon('lock-talents',{size:14});lock.classList.add('talent-branch-lock');top.replaceChildren(well,lock);}
+   const description=!unlocked?(lang==='vi'?'Mở ở chương ':'Opens in chapter ')+branchChapter(id):available?(lang==='vi'?'Học được bậc ':'Tier available: ')+available.tier:count?`${count}/5 ${lang==='vi'?'bậc':'tiers'}`:lang==='vi'?'Chưa học':'Not learned';
+   const caption=el('span',description,'talent-branch-count');if(unlocked&&available)caption.classList.add('is-available');b.append(top,el('span',branchName(id),'talent-branch-name'),caption);b.setAttribute('aria-label',`${branchName(id)} · ${count}/5 · ${description}`);cards.append(b);}root.append(cards);
   if(!snapshot.unlockedBranches.includes(branch)&&!preview){
    const chapter=branchChapter(branch);
    const title=name(chapterTitles[chapter],lang);
@@ -169,11 +175,11 @@ export function mountTalentApp(container,deps={}) {
   const layout=el('div',undefined,'talent-layout'),list=el('ol',undefined,'talent-tree');list.setAttribute('aria-label',branchName(branch));
   const nodes=catalog.nodes.filter(n=>n.branchId===branch).sort((a,b)=>a.tier-b.tier);
   if(!selected||!nodes.some(node=>node.id===selected))selected=(nodes.find(node=>eligibility(node,snapshot,catalog.nodes,preview?allocation:snapshot.nodes)==='available')||nodes[0])?.id;
-  layout.append(el('h3',branchName(branch)));
+  const branchHeading=el('div',undefined,'talent-tree-heading');branchHeading.append(el('h3',branchName(branch)),el('span',`${(preview?allocation:snapshot.nodes).filter(id=>id.startsWith(branch+'.')).length}/5 ${lang==='vi'?'bậc':'tiers'}`,'talent-tree-count'));layout.append(branchHeading);
   for(const [index,node] of nodes.entries()){
    const state=eligibility(node,snapshot,catalog.nodes,preview?allocation:snapshot.nodes),li=el('li');const b=button('',()=>{selected=node.id;focusRender();});b.setAttribute('aria-label',`${node.tier}. ${name(node.name,lang)} · ${t(state)}`);b.dataset.state=state;b.append(icon(state==='learned'?'check':state==='available'?'plus':'lock-talents',{size:20}));b.dataset.coach='talent.node.'+node.id;b.dataset.focus=node.id;b.setAttribute('aria-pressed',String(selected===node.id));
    b.onkeydown=e=>{let next;if(e.key==='ArrowDown'||e.key==='ArrowRight')next=Math.min(4,index+1);if(e.key==='ArrowUp'||e.key==='ArrowLeft')next=Math.max(0,index-1);if(e.key==='Home')next=0;if(e.key==='End')next=4;if(next!==undefined){e.preventDefault();list.querySelectorAll('button')[next]?.focus();}};
-   li.append(b,el('span',name(node.name,lang),'talent-node-label'));list.append(li);
+   const nextState=nodes[index+1]&&eligibility(nodes[index+1],snapshot,catalog.nodes,preview?allocation:snapshot.nodes);li.dataset.link=state==='learned'&&nextState==='learned'?'learned':state==='learned'&&nextState==='available'?'available':'locked';li.append(b,el('span',name(node.name,lang),'talent-node-label'));list.append(li);
   }
   layout.append(list);
   const node=catalog.nodes.find(n=>n.id===selected);

@@ -61,3 +61,22 @@ test('UI3: quick wheel picks visual centres and cancels inside hub/outside ring'
   for(let i=0;i<8;i++){const a=-Math.PI/2+i*Math.PI/4;assert.equal(quickAt(118*Math.cos(a),118*Math.sin(a),8,sectorAt),i);}
   assert.equal(quickAt(0,0,8,sectorAt),-1);assert.equal(quickAt(0,300,8,sectorAt),-1);
 });
+
+test('UI3: changing mount or opening the wheel cancels the held touch pointer',()=>{
+  for(const reason of ['mount','wheel']) {
+    fire('pointerdown',{pointerType:'touch',pointerId:31,clientX:88,clientY:708,target:document.body});
+    fire('pointermove',{pointerId:31,clientX:88,clientY:648});assert.equal(input.forward,1);
+    if(reason==='mount')emit('mount',true);else fire('hp3d:wheel-open');
+    fire('pointermove',{pointerId:31,clientX:88,clientY:640});
+    assert.equal(input.forward,0);assert.equal(isAutoRun(),false);
+    fire('pointerup',{pointerId:31});emit('mount',false);
+  }
+});
+
+test('UI3: joystick describes touch input and chat pill delegates to the existing chat control',()=>{
+  assert.equal(joy.getAttribute('aria-hidden'),'false');assert.equal(joy.getAttribute('role'),'group');
+  assert.match(joy.getAttribute('aria-label'),/chạm nửa trái/);
+  const chat=add('btnChat');let clicks=0;chat.addEventListener('click',()=>clicks++);
+  byId('touchChatT').click();assert.equal(clicks,1);
+  for(const id of ['touchChatT','touchQuickT'])assert.ok(byId(id).getAttribute('aria-label'));
+});
