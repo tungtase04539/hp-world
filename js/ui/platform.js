@@ -192,7 +192,18 @@ async function refresh(){
   if(updates.status==='fulfilled'){newsRecords=updates.value;paintNewsBadge();}
 }
 export function init(game){if(mounted||!game?.net)return;mounted=true;ctx=game;shell();
-  const loadSettings=()=>call('settings').then(r=>{applySettings(r.value);return r.value;});
-  if(window.hp3dTheme?.connectAccount)window.hp3dTheme.connectAccount({load:loadSettings,save:value=>call('settings','POST',value).then(r=>r.value)});
-  else loadSettings().catch(()=>{});
+  const loadSettings=()=>call('settings').then(r=>r.value);
+  // worldReady can precede the authenticated live connection. Retry initial
+  // hydration there, rather than permanently losing the landing-page choice.
+  let hydrated=false,loading=false;
+  const hydrate=async()=>{
+    if(hydrated||loading||!ctx.net.online)return;
+    loading=true;
+    try {
+      applySettings(await loadSettings());
+      if(window.hp3dTheme?.connectAccount)window.hp3dTheme.connectAccount({load:loadSettings,save:value=>call('settings','POST',value).then(r=>r.value)});
+      hydrated=true;clearInterval(settingsRetry);
+    } catch {} finally {loading=false;}
+  };
+  const settingsRetry=setInterval(hydrate,1000);void hydrate();
   refresh();setInterval(refresh,30000);}

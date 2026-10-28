@@ -2,6 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { setFlagsFromString } from 'node:v8';
 
 const read = file => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 
@@ -23,6 +27,32 @@ test('online settings hydration keeps Phone-B text scale and reduce-motion choic
   assert.equal(root.style.values['--pc-size-text-scale'], '1.4');
   assert.equal(root.dataset.pcMotion, 'reduce');
   assert.equal(context.large, true);
+  context.localStorage.getItem = () => JSON.stringify({ textScale: 1.2, reduceMotion: false });
+  apply({ textScale: 1.5, reduceMotion: true });
+  assert.equal(cam.reduceMotion, false, 'an explicit local false wins over account true');
+  assert.equal(root.style.values['--pc-size-text-scale'], '1.2');
+  context.localStorage.getItem = () => '{invalid';
+  apply({ textScale: 1.3, reduceMotion: true });
+  assert.equal(root.style.values['--pc-size-text-scale'], '1.3');
+  assert.equal(cam.reduceMotion, true);
+});
+
+test('theme reloads read account settings without reapplying camera or input settings', async () => {
+  const source = read('js/ui/platform.js').slice(read('js/ui/platform.js').indexOf('export function init(game)'));
+  let applied = 0, adapter, retry;
+  const net = { online: false };
+  const init = vm.runInNewContext(`let mounted=false,ctx;${source.replace('export ', '')};init`, {
+    shell() {}, call: async () => ({ value: { uiTheme: 'auto' } }),
+    applySettings() { applied++; }, refresh() {}, setInterval(fn, ms) { if (ms === 1000) retry = fn; }, clearInterval() {},
+    window: { hp3dTheme: { connectAccount(value) { adapter = value; } } },
+  });
+  init({ net });
+  assert.equal(applied, 0, 'worldReady before live does not lose account hydration');
+  net.online = true;
+  await retry();
+  await adapter.load();
+  await adapter.load();
+  assert.equal(applied, 1, 'hydrate once, then theme persistence uses a read-only loader');
 });
 
 test('landing-page theme input wins first account hydration and is saved', async () => {
@@ -51,21 +81,82 @@ test('landing-page theme input wins first account hydration and is saved', async
   adapter.dispose();
 });
 
-test('minimap palette refresh invalidates tiles only when a CSS token changes', () => {
+test('minimap palette refresh preserves cached tiles for phase/source/tier and clears on changed tokens', () => {
   const source = read('js/map2/render.js');
-  assert.match(source, /let colors, paletteKey=''/);
-  assert.match(source, /if\(colors&&key===paletteKey\)return colors;/);
-  assert.equal((source.match(/cache\.clear\(\)/g) || []).length, 1);
-  assert.match(source, /const names=\['bg'[\s\S]*'label-line'\]/);
-  const keySource = source.match(/const names=\[[\s\S]*?'label-line'\]/)?.[0] || '';
-  assert.doesNotMatch(keySource, /phase|dusk|source|tier/);
+  const boundary = source.slice(source.indexOf('let colors, paletteKey='), source.indexOf('const DISTRICTS'));
+  const cache = new Map(), tokens = new Map();
+  const refresh = vm.runInNewContext(boundary.replace('export ', '') + ';refreshPalette', {
+    cache, document: { documentElement: {} },
+    getComputedStyle: () => ({ getPropertyValue: name => tokens.get(name) || '16px' }),
+  });
+  const initial = refresh();
+  cache.set('visible-tile', {});
+  assert.equal(refresh(), initial);
+  assert.equal(refresh(), initial);
+  assert.equal(cache.size, 1, 'no-op events keep the exact cached tile');
+  tokens.set('--map-water', 'changed-theme-token');
+  assert.notEqual(refresh(), initial);
+  assert.equal(cache.size, 0);
 });
 
 test('rollback removes forward uiTheme JSON before the previous image starts', () => {
   const source = read('phaseD/rel/prod_rollback.ps1');
+  const tunnel = source.indexOf("Invoke-ProdCompose @('stop','cloudflared')");
   const stop = source.indexOf("Invoke-ProdCompose @('stop','auth-worker','storage-worker','game')");
   const sql = source.indexOf("UPDATE game.settings SET value = value - 'uiTheme' WHERE value ? 'uiTheme'");
   const up = source.indexOf("Invoke-ProdCompose @('up','--detach','--no-build','--force-recreate'");
-  assert.ok(stop >= 0 && sql > stop && up > sql, 'admin cleanup is ordered between stop and old-image up');
-  assert.match(source, /DB_ADMIN_URL_FILE/);
+  assert.ok(tunnel >= 0 && sql > tunnel && stop > sql && up > stop, 'cleanup uses the still-running game, with ingress closed');
+  assert.match(source, /Invoke-ProdCompose @\('exec','-T','game','node','--input-type=module','-e',\$removeUiTheme\)/);
+  assert.match(source, /urlFile:process.env.DB_URL_FILE,caFile:process.env.DB_CA_FILE/);
+  assert.doesNotMatch(source, /DB_ADMIN_URL_FILE|Invoke-Checked node|Push-Location/);
+});
+
+test('rollback SQL on PostgreSQL preserves unrelated JSONB and permits app-role cleanup twice', async () => {
+  setFlagsFromString('--no-wasm-tier-up --no-wasm-async-compilation --wasm-num-compilation-tasks=1 --no-wasm-lazy-compilation --no-wasm-code-gc');
+  const { createDb } = await import('../server/src/db/db.js');
+  const db = await createDb({ driver: 'pglite' });
+  const sql = read('phaseD/rel/prod_rollback.ps1').match(/UPDATE game\.settings SET value = value - 'uiTheme' WHERE value \? 'uiTheme'/)[0];
+  try {
+    await db.exec('CREATE SCHEMA game; CREATE TABLE game.settings(account_id integer PRIMARY KEY, value jsonb NOT NULL); CREATE ROLE rollback_app; GRANT USAGE ON SCHEMA game TO rollback_app; GRANT SELECT, UPDATE ON game.settings TO rollback_app;');
+    const before = [{ uiTheme: 'night', textScale: 1.4, reduceMotion: true, keys: { forward: 'KeyW' } }, { textScale: 1.2, reduceMotion: false }, {}];
+    for (let i = 0; i < before.length; i++) await db.query('INSERT INTO game.settings VALUES($1,$2)', [i, JSON.stringify(before[i])]);
+    await db.exec('SET ROLE rollback_app');
+    assert.equal((await db.query(sql)).rowCount, 1);
+    assert.deepEqual((await db.query('SELECT value FROM game.settings ORDER BY account_id')).rows.map(r => r.value), before.map(({ uiTheme, ...rest }) => rest));
+    assert.equal((await db.query(sql)).rowCount, 0, 'cleanup is idempotent');
+  } finally { await db.close(); }
+});
+
+for (const cleanupFails of [false, true]) test(`rollback executes recovery in order when cleanup ${cleanupFails ? 'fails' : 'succeeds'} (all production calls stubbed)`, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-fixset-rollback-'));
+  try {
+    fs.writeFileSync(path.join(dir, 'prod_rollback.ps1'), read('phaseD/rel/prod_rollback.ps1'));
+    fs.writeFileSync(path.join(dir, 'release-state.json'), JSON.stringify({ image: 'test-only:new', releaseSha: 'new', previousImage: 'test-only:old', previousBuild: 'test-only' }));
+    fs.writeFileSync(path.join(dir, 'prod_common.ps1'), `
+$ErrorActionPreference='Stop'
+$script:ProdRoot=$PSScriptRoot
+function Open-ProdContext { param($Repo,$Execute) }
+function Close-ProdContext { Write-Output 'TRACE:close' }
+function Set-ReleaseImage { param($Image,$Build) }
+function Invoke-Checked { param($Program,$Arguments) }
+function Invoke-ProdCompose {
+ param([string[]]$ComposeArguments)
+ Write-Output ('TRACE:'+($ComposeArguments[0..([Math]::Min(3,$ComposeArguments.Length-1))] -join ','))
+ if ($ComposeArguments[0] -eq 'exec') {
+  if ($ComposeArguments[-1] -notmatch 'process.env.DB_URL_FILE') { throw 'Wrong container connection' }
+  ${cleanupFails ? "throw 'simulated SQL failure'" : ''}
+ }
+}
+function Wait-PrivateHealth { Write-Output 'TRACE:private-health' }
+function Wait-PublicHealth { param($Build) Write-Output 'TRACE:public-health' }
+function Stop-ProdService { param($Service) throw 'Unexpected emergency stop' }
+`);
+    const result = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-File', path.join(dir, 'prod_rollback.ps1'), '-ExecuteProduction'], { encoding: 'utf8', windowsHide: true, timeout: 20000 });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    const trace = result.stdout;
+    const steps = ['TRACE:stop,cloudflared', 'TRACE:exec,-T,game,node', 'TRACE:stop,auth-worker,storage-worker,game', 'TRACE:up,--detach,--no-build,--force-recreate', 'TRACE:private-health', 'TRACE:up,--detach,--no-build,cloudflared', 'TRACE:public-health', 'TRACE:close'];
+    let previous = -1;
+    for (const step of steps) { const at = trace.indexOf(step); assert.ok(at > previous, trace); previous = at; }
+    if (cleanupFails) assert.match(trace, /Could not remove uiTheme[\s\S]*Continuing rollback/);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
