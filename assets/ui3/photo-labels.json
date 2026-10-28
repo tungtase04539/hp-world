@@ -39,18 +39,18 @@
   "inputs": [
     {
       "file": "content/dot3q/collections.json",
-      "sha256": "8518fa1f32da75a6d3e734fd85b2ba5464d7161af42e1656f3d8034155c28cad",
-      "normalization": "LF"
+      "normalization": "LF",
+      "sha256": "8518fa1f32da75a6d3e734fd85b2ba5464d7161af42e1656f3d8034155c28cad"
     },
     {
       "file": "css/ui3/tokens.css",
-      "sha256": "ab0498464301ad2f8c1fc26e53adf4a17d19556748e742e779a27c884e5f8304",
-      "normalization": "LF"
+      "normalization": "LF",
+      "sha256": "32f99e2452c00efba8a74e34af0d679cc1d409e17e6a381095b18c5ba6dbde8d"
     },
     {
       "file": "css/ui3/fonts.css",
-      "sha256": "c966b171755ad82e94be97ea9376a0eb7795077a98e8a4cada4631132fda5039",
-      "normalization": "LF"
+      "normalization": "LF",
+      "sha256": "c966b171755ad82e94be97ea9376a0eb7795077a98e8a4cada4631132fda5039"
     }
   ],
   "outputs": [
