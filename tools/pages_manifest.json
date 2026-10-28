@@ -2,6 +2,22 @@
   "_doc": "Danh sách CHO PHÉP của bản dựng Cloudflare Pages (tools/build_pages.mjs). Chỉ tệp khớp 'include' mới được chép; mọi tệp ra cũng phải KHÔNG khớp 'deny' (cộng danh sách cấm cứng trong build_pages.mjs) — khớp là TỪ CHỐI dựng. Glob: ** = nhiều cấp thư mục, * = trong một tên, ? = một ký tự. Đo tập tệp thật: node tools/qa/pages_net.mjs (KNOWLEDGE §9).",
   "include": [
     {
+      "glob": "assets/ui3/photo-labels-day-vi.webp",
+      "why": "Original HTML-rendered Vietnamese/English photo signature and owned title labels; no canvas text shaping"
+    },
+    {
+      "glob": "assets/ui3/photo-labels-day-en.webp",
+      "why": "Original HTML-rendered photo labels; source and SHA256 in assets/ui3/photo-labels.json"
+    },
+    {
+      "glob": "assets/ui3/photo-labels-night-vi.webp",
+      "why": "Original HTML-rendered photo labels; source and SHA256 in assets/ui3/photo-labels.json"
+    },
+    {
+      "glob": "assets/ui3/photo-labels-night-en.webp",
+      "why": "Original HTML-rendered photo labels; source and SHA256 in assets/ui3/photo-labels.json"
+    },
+    {
       "glob": "assets/ui3/icons.svg",
       "why": "UI3 original design icon sprite shared by phone, HUD and entry screens"
     },

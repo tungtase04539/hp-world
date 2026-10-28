@@ -1,4 +1,6 @@
 import {placeById} from '../shared/interior.js';
+import {appBody,node} from './apps4-ui.js';
+import {icon as ui3Icon} from '../ui3/icon.js';
 import * as THREE from 'three';
 import {DISHES,dish,cookingPreview,cleanQuanName,inQuanZone,QUAN_ZONE,QUAN_DAILY_CAP,QUAN_VERSION,vnDay} from '../shared/quan.js';
 import {event as audioEvent} from '../audio.js';
@@ -74,8 +76,8 @@ function soloAction(game,b){
 export function createQuanApp(){
  let unmount=()=>{};
  return {id:'quan',title:{vi:'Quán',en:'Food stall'},icon:new URL('../../assets/uikit/icons/bag.svg',import.meta.url).href,order:45,solo:true,
- mount(host,ctx){
-  unmount();host.classList.add('pc-kit','quan-app');if(!document.querySelector('link[data-quan-css]')){const css=e('link',null,document.head);css.rel='stylesheet';css.href=new URL('../../css/quan.css',import.meta.url).href;css.dataset.quanCss='';}const visual=visualFor(ctx.game),en=ctx.lang==='en',tr=(vi,english)=>en?english:vi;
+ mount(target,ctx){
+  unmount();const host=appBody(target,'quan');host.classList.add('pc-kit');const visual=visualFor(ctx.game),en=ctx.lang==='en',tr=(vi,english)=>en?english:vi;
   let alive=true,state=null,pending=null,sending=false;
   const account=ctx.solo?null:ctx.net?.economyAccountId?.(),pendingKey=account?`hp3d.quan.pending.v1:${account}`:null;
   if(pendingKey)try{pending=JSON.parse(localStorage.getItem(pendingKey)||'null');}catch{pending=null;}
@@ -111,7 +113,7 @@ export function createQuanApp(){
   }
   const button=(parent,label,fn)=>{const b=e('button',label,parent,'pc-btn');b.type='button';b.onclick=fn;return b;};
   function render(){
-   host.replaceChildren();e('h2',tr('Quán của mình','My food stall'),host);e('p',tr('Mở xe đẩy cạnh chợ Sắt, nấu món đất Cảng và mời khách ghé chơi.','Set up near Chợ Sắt, cook local food and welcome guests.'),host);
+   host.replaceChildren();const summary=node(host,'section',null,'a4-card'),heading=node(summary,'div',null,'a4-quan-summary');heading.append(ui3Icon('quan'));const title=node(heading,'div');node(title,'h2',state.stall?.name||tr('Quán của mình','My food stall'));node(title,'p',tr('Xe đẩy · lối chợ Sắt','Food cart · Chợ Sắt entrance'));node(summary,'p',state.stall?.open?tr('Quán đang mở','Stall open'):tr('Quán chưa mở · dựng quán để đón khách','Stall closed · set up to welcome guests'));node(summary,'div',new Intl.NumberFormat(en?'en-US':'vi-VN').format(state.dailyEarned)+' đ','a4-money');node(summary,'small',tr('Thu nhập hôm nay','Earned today'));
    if(pending)button(host,tr('Gửi lại lượt chưa rõ kết quả','Retry pending request'),()=>submit(pending));
    const money=n=>new Intl.NumberFormat(en?'en-US':'vi-VN').format(n);
    e('p',`${tr('Thu nhập hôm nay','Earned today')}: ${money(state.dailyEarned)}/${money(state.cap)} · ${tr('Còn lại','Remaining')}: ${money(Math.max(0,state.cap-state.dailyEarned))}`,host);
@@ -144,14 +146,14 @@ export function createQuanApp(){
      }
      const stage=e('div',null,card,'quan-cook');e('p',tr('Nhẹ tay nhé: rửa rau → nêm nước → dọn bát.','Prepare: wash herbs → season broth → serve.'),stage);let i=0;const steps=[tr('Rửa rau','Wash herbs'),tr('Nêm nước','Season broth'),tr('Dọn bát','Serve')];const next=button(stage,steps[0],()=>{if(i===1)void audioEvent('job.tea.pour');i++;if(i<steps.length)next.textContent=steps[i];else{stage.remove();act('cook',{quantity:1});}});next.dataset.coach='quan.prepare';
     });cookButton.dataset.coach='quan.cook';cookButton.disabled=st.ingredients<1||st.stock>=40;
-    button(card,tr('Mời khách NPC','Serve NPC guest'),()=>act('npc'));
+    button(card,tr('Mời khách trong phố','Serve NPC guest'),()=>act('npc'));
     button(card,tr('Cất một phần vào túi','Pack one for later'),()=>act('take'));
     button(card,tr('Dọn quán','Close stall'),()=>act('close'));
    }
    if(!ctx.solo){const list=e('section',null,host);e('h3',tr('Quán gần đây','Nearby stalls'),list);for(const other of state.nearby||[]){const d=dish(other.dish_id),row=e('article',null,list,'pc-card');e('strong',other.name,row);if(other.mode&&other.mode!=='cart'){const base=placeById(other.facade);if(base)button(row,tr('Vào quán','Enter stall'),()=>ctx.game.interior?.enter({...base,id:'quan:'+other.account_id,kind:'quan',label:other.name,owner:other.account_id}));}e('p',`${en?d?.en||'':d?.vi||''} · ${money(d?.price||0)} đ · ${other.stock} ${tr('phần','servings')}`,row);button(row,tr('Mua một phần','Buy one'),()=>act('buy',{sellerId:other.account_id,quantity:1}));}}
-   const bag=e('section',null,host);e('h3',tr('Túi món ăn','Food bag'),bag);for(const f of state.food||[]){if(!f.quantity)continue;const d=dish(f.dish_id),row=e('article',`${en?d?.en:d?.vi} × ${f.quantity}`,bag,'pc-card');button(row,tr('Ăn một phần','Eat one'),()=>act('eat',{dishId:f.dish_id}));}
+   const bag=e('section',null,host,'a4-group');e('h3',tr('Túi món ăn','Food bag'),bag);if(!(state.food||[]).some(f=>f.quantity))e('p',tr('Chưa có món trong túi. Nấu rồi cất một phần nhé.','Your food bag is empty. Cook and pack a serving.'),bag);for(const f of state.food||[]){if(!f.quantity)continue;const d=dish(f.dish_id),row=e('article',`${en?d?.en:d?.vi} × ${f.quantity}`,bag,'pc-card');button(row,tr('Ăn một phần','Eat one'),()=>act('eat',{dishId:f.dish_id}));}
   }
-  refresh();const timer=setInterval(()=>{if(!pending)refresh();},10000);unmount=()=>{alive=false;clearInterval(timer);host.classList.remove('quan-app');};
+  refresh();const timer=setInterval(()=>{if(!pending)refresh();},10000);unmount=()=>{alive=false;clearInterval(timer);host.replaceChildren();};
  },unmount(){unmount();unmount=()=>{};},onBack(){return false;}
  };
 }

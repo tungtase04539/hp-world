@@ -6,9 +6,9 @@ import { LANDMARKS } from '../landmarks.js';
 import { quests } from '../quests.js';
 import { cdeImage } from '../ui/cde_art.js';
 import { callNearbyMoto } from './moto.js';
-import { loadTimeMode, saveTimeMode } from '../game_time.js';
-import {experienceSpots,experienceTried,experienceOptions,setExperienceOption} from '../discover.js';
-import {audioSettings,setDucking} from '../audio.js';
+import { mountSettings, unmountSettings, restoreDisplay } from './settings4.js';
+import { mountGuide, createCameraLauncher } from './system4.js';
+import {experienceSpots,experienceTried} from '../discover.js';
 
 const icon = id => `assets/uikit/icons/${id}.svg`;
 const add = (host, tag, text, cls) => { const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;host.append(e);return e; };
@@ -21,40 +21,6 @@ function mapDestination(params){
 }
 const tr = (ctx,vi,en) => ctx.lang==='en' ? en : vi;
 let callHistory=[];
-let stopSettingsMic=()=>{};
-function settingsApp(host,ctx) {
-  const mix=audioSettings();
-  host.replaceChildren();add(host,'h2',ctx.lang==='en'?'Phone settings':'Cài đặt điện thoại');
-  if(mix){
-    add(host,'h3',tr(ctx,'Âm thanh','Audio'));
-    for(const [key,vi,en] of [['master','Tổng','Master'],['music','Nhạc','Music'],['sfx','Hiệu ứng','Effects'],['voice','Giọng','Voice'],['ambience','Môi trường','Environment'],['muted','Tắt tiếng','Mute']]){
-      const row=add(host,'label',tr(ctx,vi,en),'pc-field'),input=add(row,'input');input.dataset.audio=key;
-      input.type=key==='muted'?'checkbox':'range';
-      if(key==='muted')input.checked=mix[key];else{input.min=0;input.max=1;input.step=.05;input.value=mix[key];}
-      input.oninput=()=>audioSettings({[key]:key==='muted'?input.checked:+input.value});
-    }
-  }
-  const timeLabel=add(host,'label',ctx.lang==='en'?'Time mode / Chế độ giờ':'Chế độ giờ / Time mode','pc-field');
-  const timeSelect=add(timeLabel,'select',null,'pc-input');
-  for(const [value,vi,en] of [['vietnam','Giờ Việt Nam','Vietnam time'],['fast','Giờ game tăng tốc','Fast game time']]){
-    const option=add(timeSelect,'option',ctx.lang==='en'?en:vi);option.value=value;
-  }
-  timeSelect.value=loadTimeMode();
-  timeSelect.onchange=()=>saveTimeMode(timeSelect.value);
-  add(host,'p',ctx.lang==='en'?'Online quest times always follow Vietnam time.':'Giờ nhiệm vụ trực tuyến luôn theo giờ Việt Nam.','phoneMuted');
-  button(host,ctx.lang==='en'?'Graphics settings':'Mở cài đặt đồ hoạ',()=>document.getElementById('settingsDialog')?.showModal());
-  const coachLabel=add(host,'label',ctx.lang==='en'?'Tutorial hints':'Chỉ dẫn nhập môn','pc-field');
-  const coachToggle=add(coachLabel,'input');coachToggle.type='checkbox';coachToggle.dataset.coach='settings.coach';coachToggle.checked=ctx.game?.coach?.enabled!==false;coachToggle.onchange=()=>ctx.game?.coach?.setEnabled(coachToggle.checked);
-  for(const [key,vi,en] of [['signs','Biển Trải nghiệm trong phố','Experience signs in the city'],['toasts','Gợi ý Trải nghiệm gần bạn','Nearby experience tips']]){const row=add(host,'label',tr(ctx,vi,en),'pc-field pc-switch');const input=add(row,'input');input.type='checkbox';input.checked=experienceOptions()[key];input.onchange=()=>setExperienceOption(key,input.checked);}
-  button(host,ctx.lang==='en'?'New resident guide · controls':'Cẩm nang cư dân mới · điều khiển',()=>ctx.openApp('guide',{section:'controls'}));
-  add(host,'p','P: Home · M: Map · Esc: Back','phoneMuted');
-  const mic=button(host,ctx.lang==='en'?'Hold to test mic':'Giữ để thử mic',()=>{});
-  const status=add(host,'p',ctx.lang==='en'?'Local mic test; audio is not sent.':'Chỉ thử tại máy; âm thanh không được gửi.','phoneMuted');
-  let held=false,stream;
-  stopSettingsMic=()=>{held=false;stream?.getTracks().forEach(t=>t.stop());stream=null;setDucking(false,'mic-test');mic.removeAttribute('aria-pressed');};
-  mic.onpointerdown=async e=>{e.preventDefault();held=true;try{mic.setPointerCapture(e.pointerId);stream=await navigator.mediaDevices.getUserMedia({audio:true});if(!held){stopSettingsMic();return;}setDucking(true,'mic-test');mic.setAttribute('aria-pressed','true');status.textContent=ctx.lang==='en'?'Mic active (local only)':'Mic đang mở (chỉ tại máy)';}catch{stopSettingsMic();status.textContent=ctx.lang==='en'?'Microphone unavailable':'Không mở được mic';}};
-  for(const event of ['pointerup','pointercancel','lostpointercapture'])mic.addEventListener(event,stopSettingsMic);
-}
 function knownNPCs(game) {
   let seen=[];try{seen=JSON.parse(localStorage.getItem('hp3d.phone.met.v1')||'[]');}catch{}
   return [...NPC_DATA,...(game?.questEntries||[])].filter(n=>seen.includes(n.id));
@@ -133,24 +99,10 @@ function questsApp(host,ctx,params){host.replaceChildren();
 export function installPhoneApps() {
   let postcardGame;
   installPostcard(() => postcardGame?.net?.status?.().account || '', () => postcardGame);
-  let photo=null,photoLoading=false;
-  registerPhoneApp({id:'photo',title:{vi:'Máy ảnh',en:'Camera'},icon:icon('camera'),order:10,solo:true,mount(host,ctx,params){
-    postcardGame=ctx.game;
-    button(host,ctx.lang==='en'?'Open camera':'Mở máy ảnh',async()=>{
-      if(photoLoading)return;photoLoading=true;
-      try{if(!photo){const {createPhotoMode}=await import('../ui/photo4.js');photo=createPhotoMode({ctx:ctx.game,entitlements:()=>[],lang:()=>ctx.lang});}ctx.close();photo.show(params??ctx.game.tourPhoto);}
-      catch{add(host,'p',ctx.lang==='en'?'Camera unavailable. Try again.':'Chưa mở được máy ảnh. Thử lại nhé.');}
-      finally{photoLoading=false;}
-    }).dataset.coach='photo.open';
-  }});
-  registerPhoneApp({id:'guide',title:{vi:'Cẩm nang',en:'Guide'},icon:icon('quest'),order:0,solo:true,mount(host,ctx,params){
-    host.replaceChildren();add(host,'h2',ctx.lang==='en'?'New resident guide':'Cẩm nang cư dân mới');
-    add(host,'p',ctx.lang==='en'?'Open the guide for controls, maps, activities and safety.':'Đọc về điều khiển, bản đồ, hoạt động và an toàn trong phố.','phoneMuted');
-    button(host,ctx.lang==='en'?'Practice with Linh':'Tập từng bước cùng Linh',()=>ctx.openApp('resident-guide',{step:params?.step})).dataset.coach='guide.practice';
-    const section=/^[a-z-]+$/.test(params?.section||'')?params.section:'welcome';
-    const link=add(host,'a',ctx.lang==='en'?'Read the guide ↗':'Đọc cẩm nang ↗','phoneAction');
-    link.href='cam-nang/'+(ctx.lang==='en'?'?lang=en':'')+'#'+section;link.target='_blank';link.rel='noopener';
-  }});
+  restoreDisplay();
+  const cameraLauncher=createCameraLauncher();
+  registerPhoneApp({id:'photo',title:{vi:'Máy ảnh',en:'Camera'},icon:icon('camera'),order:10,solo:true,mount(host,ctx,params){postcardGame=ctx.game;cameraLauncher(host,ctx,params);}});
+  registerPhoneApp({id:'guide',title:{vi:'Cẩm nang',en:'Guide'},icon:icon('quest'),order:0,solo:true,mount:mountGuide});
   registerPhoneApp({id:'maps',title:{vi:'Bản đồ',en:'Map'},icon:icon('map'),order:1,solo:true,mount(host,ctx,params){
     mountMap(host);
     mapDestination(params);
@@ -173,6 +125,6 @@ export function installPhoneApps() {
   }});
   registerPhoneApp({id:'calls',title:{vi:'Gọi',en:'Calls'},icon:icon('phone'),order:3,solo:false,mount(host,ctx,params){if(params?.who){callScreen(host,ctx,params.who);return;}host.replaceChildren();add(host,'h2',tr(ctx,'Lịch sử cuộc gọi','Call history'));if(!callHistory.length)add(host,'p',tr(ctx,'Chưa có cuộc gọi.','No calls yet.'),'phoneMuted');for(const item of callHistory)add(host,'article',`${item.who} · ${item.reason} · ${item.at}`,'phoneCard');}});
   registerPhoneApp({id:'quests',title:{vi:'Nhiệm vụ & sổ tay',en:'Quests & notebook'},icon:icon('quest'),order:4,solo:true,mount:questsApp,onParams(params){if(params?.story)document.dispatchEvent(new Event('hp:hud-story-open'));},unmount(){document.getElementById('story3-panel')&&document.dispatchEvent(new Event('hp:hud-story-close'));}});
-  registerPhoneApp({id:'settings',title:{vi:'Cài đặt',en:'Settings'},icon:icon('settings'),order:5,solo:true,mount:settingsApp,unmount(){stopSettingsMic();}});
+  registerPhoneApp({id:'settings',title:{vi:'Cài đặt',en:'Settings'},icon:icon('settings'),order:5,solo:true,mount:mountSettings,unmount:unmountSettings});
   for(const [id,vi,en,ico,order] of [['messages','Tin nhắn & thư quà','Messages & gifts','chat',6],['wallet','Ví & cửa hàng','Wallet & shop','bag',7],['club','Hội','Club','club',8]])registerPhoneApp({id,title:{vi,en},icon:icon(ico),order,solo:false,mount(host,ctx){host.replaceChildren();add(host,'h2',tr(ctx,'Sắp mở','Coming soon'));add(host,'p',tr(ctx,'Tính năng sẽ có sau khi kết nối.','Available after you connect.'),'phoneMuted');}});
 }

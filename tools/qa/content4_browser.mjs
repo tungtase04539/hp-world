@@ -99,7 +99,7 @@ async function run(fixture){
     }
     // Photo mode uses the same running world and downloads actual scene pixels.
     await g.pg.locator('#btnQuest3').click();await g.pg.getByRole('button',{name:'Chụp ảnh Phố Cảng',exact:true}).click();
-    const photo=g.pg.locator('.d4-photo');await photo.locator('input').first().focus();await g.pg.keyboard.press('ArrowRight');
+    const photo=g.pg.locator('.d4-photo');await photo.locator('[data-coach="photo.settings"]').click();await photo.locator('input').first().focus();await g.pg.keyboard.press('ArrowRight');
     const frames=await photo.locator('select').nth(1).locator('option').evaluateAll(rows=>rows.map(o=>o.value));
     const titles=await photo.locator('select').nth(2).locator('option').evaluateAll(rows=>rows.map(o=>({value:o.value,label:o.textContent})));
     report.photoOptions={frames,titles};
@@ -109,7 +109,7 @@ async function run(fixture){
     if(frames.includes('d4_frame_window'))await photo.locator('select').nth(1).selectOption('d4_frame_window');
     if(titles.some(t=>t.value==='d4_title_lamplighter'))await photo.locator('select').nth(2).selectOption('d4_title_lamplighter');
     await g.pg.screenshot({path:path.join(out,`${mode}-photo-ui.png`)});
-    const download=g.pg.waitForEvent('download');await photo.getByRole('button',{name:'Lưu ảnh có chữ ký Phố Cảng',exact:true}).click();await(await download).saveAs(path.join(out,`${mode}-photo-signed.png`));
+    const download=g.pg.waitForEvent('download');await photo.locator('[data-coach="photo.camera"]').click();await(await download).saveAs(path.join(out,`${mode}-photo-signed.png`));
     await g.pg.keyboard.press('Escape');report.photo={downloaded:true,restored:!await photo.isVisible()};
     report.status='passed';
   }catch(e){report.status='failed';report.error=e.stack;console.error(e.stack);if(g)await g.pg.screenshot({path:path.join(out,`${mode}-failure.png`)}).catch(()=>{});}

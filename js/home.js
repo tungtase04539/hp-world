@@ -1,4 +1,6 @@
 import { lang } from './i18n.js';
+import { appBody, node, action } from './phone/apps4-ui.js';
+import { icon as ui3Icon } from './ui3/icon.js';
 const tr=(vi,en)=>lang==='en'?en:vi;
 import { registerPhoneApp, closePhone } from './phone/registry.js';
 import { FURNITURE, HOME_ACCESS, validLayout } from './shared/home.js';
@@ -81,29 +83,42 @@ export function initHome(game) {
   }
   game.ui?.registerModal?.({blocking:true,isOpen:()=>!!room,close:leave});
   registerPhoneApp({id:'home',title:{vi:'Nhà',en:'Home'},icon:'assets/uikit/icons/home.svg',order:9,solo:true,
-    unmount:()=>{appMount++;},mount:async(host,ctx)=>{
+    unmount:()=>{appMount++;},mount:async(target,ctx)=>{
+      const host=appBody(target,'house');
       const mountId=++appMount;
       online=!ctx.solo;account=online?game.net.economyAccountId():null;solo=online?null:loadSolo();
       host.classList.add('homeApp');let state;
       const status=el('p',tr("Đang tải nhà…","Loading home…"));host.append(status);
       try{state=online?await call(''):solo;}catch(e){status.textContent=homeError(e.message);return;}
       if(!status.isConnected)return;
-      function render(){if(mountId!==appMount)return;host.replaceChildren();host.append(el('h2',tr("Nhà của tôi","My home")),el('p',tr("Một căn riêng luôn sẵn có. Không cần mua lô đất.","Your own home is always available. No land purchase needed.")));
-        button(host,tr("Vào nhà","Enter home"),()=>enter()).dataset.coach='home.enter';
-        if(doors.length)button(host,tr("Chỉ đường đến cửa căn hộ","Directions to apartment entrance"),async()=>{const p=game.pState.pos,door=doors.reduce((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)<Math.hypot(b.x-p.x,b.z-p.z)?a:b);(await import('./map2/index.js')).setDestination({...door,label:tr("Cửa căn hộ","Apartment entrance")});ctx.openApp('maps');});
-        if(online){button(host,tr("Mua đồ nội thất","Buy furniture"),()=>ctx.openApp('wallet',{page:'furniture'})).dataset.coach='home.furniture';for(const invite of state.invites||[])button(host,`${tr("Ghé nhà","Visit home")} ${invite.display_name}`,()=>enter({target:invite.owner_id}));}
-        else host.append(el('p',tr("Bản chơi một mình: lưu tại máy, nội thất thử tự do.","Solo: saved on this device, with furniture available to try.")));
-        if(online){const access=el('select',undefined,'pc-input');access.setAttribute('aria-label',tr("Quyền ghé nhà","Home access"));for(const [i,label] of [tr("Chỉ bạn bè","Friends only"),tr("Cả Hội","Guild members"),tr("Ai cũng vào","Everyone"),tr("Khoá","Locked")].entries()){const o=el('option',label);o.value=HOME_ACCESS[i];access.append(o);}access.value=state.access;
-          const limit=el('input',undefined,'pc-input');limit.type='number';limit.min=0;limit.max=8;limit.value=state.guest_limit;limit.setAttribute('aria-label',tr("Số khách tối đa","Guest limit"));host.append(access,limit);
-          button(host,tr("Lưu quyền","Save access"),async()=>{if(await mutate({action:'settings',access:access.value,guestLimit:Number(limit.value)})){state=await call('');render();}});
-          for(const id of state.blocks||[])button(host,tr("Bỏ chặn ","Unblock ")+id.slice(0,8),async()=>{if(await mutate({action:'unblock',target:id})){state=await call('');render();}});
-          host.append(el('p',tr("Mời bạn qua Danh bạ → Mời tới nhà. Bạn bấm “Ghé nhà” khi chủ nhà đang ở nhà.","Invite friends through Contacts → Invite home. Choose Visit home while the host is at home.")));
+      function render(){if(mountId!==appMount)return;host.replaceChildren();
+        const hero=node(host,'section',null,'a4-house-hero'),preview=node(hero,'div',null,'a4-house-preview');
+        preview.setAttribute('aria-label',tr('Sơ đồ đồ nội thất đã đặt','Placed furniture plan'));
+        const plan=node(preview,'div',null,'a4-house-room');plan.setAttribute('aria-hidden','true');
+        for(const placed of state.layout){const glyph=ui3Icon(placed.item==='home_plant'?'flower':'sofa');glyph.style.setProperty('--a4-x',(placed.x/12*80)+'%');glyph.style.setProperty('--a4-z',(placed.z/10*65)+'%');plan.append(glyph);}
+        node(preview,'span',tr('Lưới 12 × 10 · ','Grid 12 × 10 · ')+state.layout.length+tr(' món đã đặt',' items placed'),'a4-count');
+        const caption=node(hero,'div',null,'a4-house-caption'),description=node(caption,'div');node(description,'h2',tr('Nhà của tôi','My home'));node(description,'p',tr('Căn hộ riêng · luôn sẵn có','Your own home · always available'));
+        button(caption,tr("Về nhà","Enter home"),()=>enter()).dataset.coach='home.enter';
+        const quick=node(host,'div',null,'a4-house-quick');
+        if(doors.length)button(quick,tr("Chỉ đường","Directions"),async()=>{const p=game.pState.pos,door=doors.reduce((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)<Math.hypot(b.x-p.x,b.z-p.z)?a:b);(await import('./map2/index.js')).setDestination({...door,label:tr("Cửa căn hộ","Apartment entrance")});ctx.openApp('maps');});
+        button(quick,tr('Trang trí','Decorate'),()=>{editor.open=true;editor.querySelector('select')?.focus();});
+        if(online){button(quick,tr("Mua nội thất","Buy furniture"),()=>ctx.openApp('wallet',{page:'furniture'})).dataset.coach='home.furniture';button(quick,tr('Mời bạn tới nhà','Invite friends'),()=>ctx.openApp('contacts'));for(const invite of state.invites||[])button(host,`${tr("Ghé nhà","Visit home")} ${invite.display_name}`,()=>enter({target:invite.owner_id}));}
+        if(online){const permissions=node(host,'details',null,'a4-house-editor');node(permissions,'summary',tr('Ai được ghé nhà','Who can visit'));const permissionBody=node(permissions,'div',null,'a4-group');const access=el('select',undefined,'pc-input');access.setAttribute('aria-label',tr("Quyền ghé nhà","Home access"));for(const [i,label] of [tr("Chỉ bạn bè","Friends only"),tr("Cả Hội","Guild members"),tr("Ai cũng vào","Everyone"),tr("Khoá","Locked")].entries()){const o=el('option',label);o.value=HOME_ACCESS[i];access.append(o);}access.value=state.access;
+          const limit=el('input',undefined,'pc-input');limit.type='number';limit.min=0;limit.max=8;limit.value=state.guest_limit;limit.setAttribute('aria-label',tr("Số khách tối đa","Guest limit"));permissionBody.append(access,limit);
+          button(permissionBody,tr("Lưu quyền","Save access"),async()=>{if(await mutate({action:'settings',access:access.value,guestLimit:Number(limit.value)})){state=await call('');render();}});
+          for(const id of state.blocks||[])button(permissionBody,tr("Bỏ chặn ","Unblock ")+id.slice(0,8),async()=>{if(await mutate({action:'unblock',target:id})){state=await call('');render();}});
+          permissionBody.append(el('p',tr("Mời bạn qua Danh bạ → Mời tới nhà. Bạn bấm “Ghé nhà” khi chủ nhà đang ở nhà.","Invite friends through Contacts → Invite home. Choose Visit home while the host is at home.")));
         }
-        const select=el('select',undefined,'pc-input');select.dataset.coach='home.item';select.setAttribute('aria-label',tr("Chọn đồ nội thất","Choose furniture"));for(const item of FURNITURE.filter(i=>!online||state.items.includes(i.id))){const o=el('option',lang==='en'?item.en:item.vi);o.value=item.id;select.append(o);}if(![...select.options].some(o=>o.value===selected))selected=select.options[0]?.value||'';select.value=selected;select.onchange=()=>selected=select.value;host.append(select);
+        node(host,'h3',tr('Đồ nội thất','Furniture'));
+        const inventory=node(host,'div',null,'a4-furniture-list');
+        for(const item of FURNITURE.filter(i=>!online||state.items.includes(i.id))){const placed=state.layout.some(p=>p.item===item.id);const tile=action(inventory,'',()=>{selected=item.id;select.value=selected;for(const b of inventory.children)b.setAttribute('aria-pressed',String(b.dataset.item===selected));editor.open=true;},null);tile.className='a4-furniture';tile.dataset.item=item.id;tile.append(ui3Icon(item.id==='home_plant'?'flower':'sofa'));node(tile,'strong',lang==='en'?item.en:item.vi);node(tile,'small',placed?tr('Đã đặt','Placed'):tr('Trong kho','In storage'));}
+        const editor=node(host,'details',null,'a4-house-editor');node(editor,'summary',tr('Trang trí · đặt & di chuyển đồ','Decorate · place & move furniture'));
+        const editorBody=node(editor,'div',null,'a4-group');
+        const select=el('select',undefined,'pc-input');select.dataset.coach='home.item';select.setAttribute('aria-label',tr("Chọn đồ nội thất","Choose furniture"));for(const item of FURNITURE.filter(i=>!online||state.items.includes(i.id))){const o=el('option',lang==='en'?item.en:item.vi);o.value=item.id;select.append(o);}if(![...select.options].some(o=>o.value===selected))selected=select.options[0]?.value||'';select.value=selected;select.onchange=()=>{selected=select.value;for(const b of inventory.children)b.setAttribute('aria-pressed',String(b.dataset.item===selected));};editorBody.append(select);for(const b of inventory.children)b.setAttribute('aria-pressed',String(b.dataset.item===selected));
         if(!select.options.length)host.append(el('p',tr("Chưa có đồ nội thất. Mở Ví để mua món đầu tiên nhé.","No furniture yet. Open Wallet to buy your first item.")));
-        const fields=el('div'),x=el('input',undefined,'pc-input'),z=el('input',undefined,'pc-input');for(const [input,label,max] of [[x,tr("Ô ngang (0–11)","Column (0–11)"),11],[z,tr("Ô dọc (0–9)","Row (0–9)"),9]]){input.type='number';input.min=0;input.max=max;input.value=2;const l=el('label',label);l.append(input);fields.append(l);}host.append(fields);
-        const rot=button(host,tr("Xoay: ","Rotate: ")+rotation*90+'°',()=>{rotation=(rotation+1)%4;rot.textContent=tr("Xoay: ","Rotate: ")+rotation*90+'°';});
-        const place=button(host,tr("Đặt / di chuyển đồ","Place / move furniture"),async()=>{
+        const fields=el('div',undefined,'a4-house-fields'),x=el('input',undefined,'pc-input'),z=el('input',undefined,'pc-input');for(const [input,label,max] of [[x,tr("Ô ngang (0–11)","Column (0–11)"),11],[z,tr("Ô dọc (0–9)","Row (0–9)"),9]]){input.type='number';input.min=0;input.max=max;input.value=2;const l=el('label',label);l.append(input);fields.append(l);}editorBody.append(fields);
+        const rot=button(editorBody,tr("Xoay: ","Rotate: ")+rotation*90+'°',()=>{rotation=(rotation+1)%4;rot.textContent=tr("Xoay: ","Rotate: ")+rotation*90+'°';});
+        const place=button(editorBody,tr("Đặt / di chuyển đồ","Place / move furniture"),async()=>{
           if(!select.value){status.textContent=tr("Mua đồ nội thất trong Ví trước nhé.","Buy furniture in Wallet first.");return;}
           const item=select.value,layout=[...state.layout.filter(p=>p.item!==item),{item,x:Number(x.value),z:Number(z.value),rotation}];
           if(!online&&!solo.items.includes(item))solo.items.push(item);
@@ -113,7 +128,8 @@ export function initHome(game) {
         });
         place.dataset.coach='home.place';
         place.disabled=!select.options.length;
-        for(const p of state.layout){const row=el('p',`${FURNITURE.find(i=>i.id===p.item)?.[lang==='en'?'en':'vi']} · (${p.x}, ${p.z}) · ${p.rotation*90}°`);button(row,tr("Cất đồ","Put away"),async()=>{if(await mutate({action:'layout',layout:state.layout.filter(i=>i.item!==p.item),revision:state.revision})){state=online?await call(''):solo;render();}});host.append(row);}
+        for(const p of state.layout){const row=el('p',`${FURNITURE.find(i=>i.id===p.item)?.[lang==='en'?'en':'vi']} · (${p.x}, ${p.z}) · ${p.rotation*90}°`);button(row,tr("Cất đồ","Put away"),async()=>{if(await mutate({action:'layout',layout:state.layout.filter(i=>i.item!==p.item),revision:state.revision})){state=online?await call(''):solo;render();}});editorBody.append(row);}
+        if(!online)node(host,'p',tr('Bản chơi một mình: lưu tại máy, nội thất thử tự do.','Solo: saved on this device, with furniture available to try.'),'a4-note');
       }render();
     }});
   // Entrances use actual RB01 footprints, shared by any number of account apartments.

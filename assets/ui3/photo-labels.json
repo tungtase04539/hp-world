@@ -1,0 +1,78 @@
+{
+  "source": "Original Phố Cảng copy rendered as HTML; Be Vietnam Pro OFL self-hosted. No AI or external artwork.",
+  "width": 1024,
+  "rowHeight": 48,
+  "rows": [
+    "signature",
+    "d4_title_lamplighter",
+    "d4_title_1",
+    "d4_title_2",
+    "d4_title_3",
+    "d4_title_4",
+    "d4_title_5",
+    "d4_title_6",
+    "d4_title_7",
+    "d4_title_8",
+    "d4_title_9",
+    "d4_title_10",
+    "d4_title_11",
+    "d4_title_12",
+    "d4_title_13",
+    "d4_title_14",
+    "d4_title_15",
+    "d4_title_16",
+    "d4_title_17",
+    "d4_title_18",
+    "d4_title_19",
+    "d4_title_20",
+    "d4_title_21",
+    "d4_title_22",
+    "d4_title_23",
+    "d4_title_24",
+    "d4_title_25",
+    "d4_title_26",
+    "d4_title_27",
+    "d4_title_28",
+    "d4_title_29",
+    "d4_title_30"
+  ],
+  "inputs": [
+    {
+      "file": "content/dot3q/collections.json",
+      "sha256": "8518fa1f32da75a6d3e734fd85b2ba5464d7161af42e1656f3d8034155c28cad",
+      "normalization": "LF"
+    },
+    {
+      "file": "css/ui3/tokens.css",
+      "sha256": "ab0498464301ad2f8c1fc26e53adf4a17d19556748e742e779a27c884e5f8304",
+      "normalization": "LF"
+    },
+    {
+      "file": "css/ui3/fonts.css",
+      "sha256": "c966b171755ad82e94be97ea9376a0eb7795077a98e8a4cada4631132fda5039",
+      "normalization": "LF"
+    }
+  ],
+  "outputs": [
+    {
+      "file": "assets/ui3/photo-labels-day-vi.webp",
+      "sha256": "3b46cf00abc667ddb55ad61fa0e6283939deeede1019fe63db18624c69197ca7",
+      "bytes": 32220
+    },
+    {
+      "file": "assets/ui3/photo-labels-day-en.webp",
+      "sha256": "569c91e085f180bebfd5eb99c51aa60c009fb243536217708ad44f548d714aae",
+      "bytes": 28760
+    },
+    {
+      "file": "assets/ui3/photo-labels-night-vi.webp",
+      "sha256": "6c55ada150a21d9ed7f91dc3ed361c461f276a69be52a167271f31215ba29236",
+      "bytes": 32082
+    },
+    {
+      "file": "assets/ui3/photo-labels-night-en.webp",
+      "sha256": "7d7a42c0e5074d786f12ef2a90093f45103eb3eb02ef9a61c98d52ff0bf405b6",
+      "bytes": 28618
+    }
+  ]
+}
