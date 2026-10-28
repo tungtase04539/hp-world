@@ -29,8 +29,8 @@ export const PHONE_REDIRECTS = Object.freeze({
 
 export const PHONE_GROUPS = Object.freeze({
   quests:[['quests','tour','Chuyến làm quen','City tour'],['resident-guide','resident','Cư dân mới','New resident']],
-  messages:[['story-messages','story','Tin nhắn','Messages'],['messages','mail','Thư quà','Gift mail'],['calls','calls','Cuộc gọi','Calls']],
-  friends:[['contacts','contacts','Danh bạ','Contacts'],['community','together','Chơi cùng','Together'],['resident-social','classmates','Đồng khoá','Classmates'],['groups','groups','Nhóm','Groups']],
+  messages:[['story-messages','story','Tin nhắn','Messages'],['messages','mail','Thư quà','Gift mail',false],['calls','calls','Cuộc gọi','Calls',false]],
+  friends:[['contacts','contacts','Danh bạ','Contacts'],['community','together','Chơi cùng','Together',false],['resident-social','classmates','Đồng khoá','Classmates',false],['groups','groups','Nhóm','Groups',false]],
 });
 
 export function resolvePhoneRoute(id, params) {
@@ -42,13 +42,15 @@ export function phoneRouteController(route, controllers, isSolo) {
   const allowed=id=>controllers.has(id)&&(!isSolo||controllers.get(id).solo===true);
   const group=PHONE_GROUPS[route.id];
   if(!group)return allowed(route.id)?{app:controllers.get(route.id),tabs:[]}:null;
+  const requested=group.find(([id,tab])=>route.params.tab?tab===route.params.tab:id===route.sourceId&&route.sourceId!==route.id);
+  if(isSolo&&requested?.[4]===false)return null;
   // App owners can replace the compatibility tabs with their own complete view.
   // A legacy online-only surface must not become a solo entry through a merge.
   if(route.sourceId!==route.id&&group.some(([id])=>id===route.sourceId)&&controllers.has(route.sourceId)&&!allowed(route.sourceId))return null;
   if(controllers.get(route.id)?.unified===true&&allowed(route.id))return {app:controllers.get(route.id),tabs:[]};
   const tabs=group.filter(([id])=>allowed(id));
   const explicit=route.params.tab;
-  const selected=tabs.find(([,tab])=>tab===explicit)||(explicit?null:tabs[0]);
+  const selected=tabs.find(([,tab])=>tab===explicit)||(explicit?null:tabs.find(([id])=>id===route.sourceId)||tabs[0]);
   if(!selected)return null;
   return {app:controllers.get(selected[0]),tabs,tab:selected[1]};
 }

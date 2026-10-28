@@ -25,7 +25,7 @@ export function renderPhoneTabs(host,config,panel) {
     const button=document.createElement('button');button.type='button';
     button.id=`phone-tab-${index}`;button.setAttribute('role','tab');
     button.setAttribute('aria-controls',panel.id);
-    const selected=tab.id===config.active;
+    const selected=tab.id===(config.active??config.tabs[0].id);
     button.setAttribute('aria-selected',String(selected));button.tabIndex=selected?0:-1;
     button.textContent=tab.label;
     if(tab.count>0){const count=document.createElement('b');count.textContent=String(tab.count);button.append(count);}

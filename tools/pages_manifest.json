@@ -2,8 +2,12 @@
   "_doc": "Danh sách CHO PHÉP của bản dựng Cloudflare Pages (tools/build_pages.mjs). Chỉ tệp khớp 'include' mới được chép; mọi tệp ra cũng phải KHÔNG khớp 'deny' (cộng danh sách cấm cứng trong build_pages.mjs) — khớp là TỪ CHỐI dựng. Glob: ** = nhiều cấp thư mục, * = trong một tên, ? = một ký tự. Đo tập tệp thật: node tools/qa/pages_net.mjs (KNOWLEDGE §9).",
   "include": [
     {
-      "glob": "assets/ui3/wall-*.webp",
-      "why": "P-SHELL original owner-generated phone wallpaper, day and night"
+      "glob": "assets/ui3/wall-day.webp",
+      "why": "P-SHELL original owner-generated daytime phone wallpaper"
+    },
+    {
+      "glob": "assets/ui3/wall-night.webp",
+      "why": "P-SHELL original owner-generated nighttime phone wallpaper"
     },
     {
       "glob": "assets/ui3/icons.svg",

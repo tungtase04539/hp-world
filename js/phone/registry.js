@@ -2,10 +2,12 @@
 import {icon} from '../ui3/icon.js';
 import {PHONE_APPS,PHONE_GROUPS,resolvePhoneRoute,phoneRouteController} from './routes.js';
 import {createShellScope,renderPhoneTabs,renderHeaderAction} from './chrome.js';
-import {renderPhoneHome} from './home.js';
-const apps=new Map(),pendingBadges=new Map(),listeners=new Map(),notices=[];
+import {renderPhoneHome,phoneGameClock} from './home.js';
+import {readPhoneSummary} from './summary.js';
+const apps=new Map(),pendingBadges=new Map(),listeners=new Map(),notices=[],lastTabs=new Map();
 let host,screen,home,title,subtitle,banner,tabBar,actionButton,appHeader,active=null,activeRoute=null,scope=null,backHandler=null,game=null,returnFocus;
 let releaseKeys=()=>{},syncStatus=()=>{},objective={},talent=null,stampTotal=null,renderQueued=false;
+let summary={},summaryAt=0,summaryPending=false,summaryVersion=0;
 const solo=()=>!game?.net?.online;
 const lang=()=>document.documentElement.lang==='en'?'en':'vi';
 const tr=(vi,en)=>lang()==='en'?en:vi;
@@ -23,13 +25,16 @@ export function registerPhoneApp(app){
   return ()=>{if(apps.get(app.id)!==app)return;if(active===app)openPhone();apps.delete(app.id);renderHome();};
 }
 export function visiblePhoneApps(isSolo=solo()){
-  const merged=PHONE_APPS.filter(app=>phoneRouteController(resolvePhoneRoute(app.id),apps,isSolo));
+  const merged=PHONE_APPS.flatMap(app=>{
+    const resolved=phoneRouteController(resolvePhoneRoute(app.id),apps,isSolo);
+    return resolved?[{...resolved.app,...app}]:[];
+  });
   const known=new Set([...PHONE_APPS.map(a=>a.id),...Object.values(PHONE_GROUPS).flat().map(([id])=>id)]);
   return [...merged,...[...apps.values()].filter(a=>!known.has(a.id)&&(!isSolo||a.solo===true)).sort((a,b)=>(a.order||0)-(b.order||0))];
 }
 function badgeCount(id){
   const ids=PHONE_GROUPS[id]?.map(([key])=>key)||[id];
-  return ids.reduce((n,key)=>n+(pendingBadges.get(key)||0)+(Number(apps.get(key)?.badge?.())||0),0);
+  return ids.filter(key=>!solo()||apps.get(key)?.solo===true).reduce((n,key)=>n+(pendingBadges.get(key)||0)+(Number(apps.get(key)?.badge?.())||0),0);
 }
 function updateLauncher(){
   const launcher=document.getElementById('phoneLauncher');if(!launcher)return;
@@ -40,10 +45,16 @@ function updateLauncher(){
 }
 function renderHome(){
   if(!home)return;updateLauncher();if(host.hidden||active)return;
-  renderPhoneHome(home,{game,apps:visiblePhoneApps(),lang:lang(),objective,talent,stampTotal,notices,open:openPhone,badge:badgeCount});
+  renderPhoneHome(home,{game,apps:visiblePhoneApps(),lang:lang(),objective,talent,stampTotal,summary,notices,open:openPhone,badge:badgeCount});
   renderDock();
 }
 function scheduleHome(){if(renderQueued)return;renderQueued=true;queueMicrotask(()=>{renderQueued=false;renderHome();});}
+async function refreshSummary(){
+  if(solo()||summaryPending||Date.now()-summaryAt<15000)return;
+  const owner=game.net.hudIdentity?.().playerId,version=++summaryVersion;summaryPending=true;summaryAt=Date.now();
+  try{const next=await readPhoneSummary(game.net);if(version===summaryVersion&&!solo()&&game.net.hudIdentity?.().playerId===owner){summary={...summary,...next};scheduleHome();}}
+  finally{if(version===summaryVersion)summaryPending=false;}
+}
 function renderDock(){
   const dock=host.querySelector('#phoneDock');dock.replaceChildren();
   for(const id of ['maps','messages','photo','settings']){
@@ -70,12 +81,17 @@ function compatibilityTabs(resolved,route){
   if(!resolved.tabs.length)return;
   renderPhoneTabs(tabBar,{label:label(PHONE_APPS.find(a=>a.id===route.id)),active:resolved.tab,
     tabs:resolved.tabs.map(([,id,vi,en])=>({id,label:tr(vi,en)})),
-    onChange:tab=>{const entry=resolved.tabs.find(([,id])=>id===tab);if(entry)openPhone(entry[0],{...route.params,tab});},
+    onChange:tab=>{const entry=resolved.tabs.find(([,id])=>id===tab);if(entry){lastTabs.set(route.id,tab);openPhone(entry[0],{...route.params,tab});}},
   },screen);
 }
 export function openPhone(appId,params){
   if(!host)return false;
   const route=appId?resolvePhoneRoute(appId,params):null;
+  if(route&&!route.params.tab){
+    if(route.id==='quests'&&params?.story)route.params.tab='tour';
+    else if(route.id==='messages'&&params?.who)route.params.tab='mail';
+    else if(route.id===route.sourceId&&lastTabs.has(route.id))route.params.tab=lastTabs.get(route.id);
+  }
   const resolved=route?phoneRouteController(route,apps,solo()):null;
   if(appId&&!resolved)return false;
   if(host.hidden)returnFocus=document.activeElement;
@@ -96,7 +112,7 @@ export function openPhone(appId,params){
     active.mount(screen,context(),{...route.params,...(resolved.tab?{tab:resolved.tab}:{})});
     host.querySelector('#phoneBack').focus({preventScroll:true});
     emit('app',{id:appId,appId:route.id,tab:resolved.tab||route.params.tab});
-  }else{title.textContent='Phố Cảng';renderHome();host.querySelector('#phoneClose').focus({preventScroll:true});}
+  }else{title.textContent='Phố Cảng';renderHome();refreshSummary();host.querySelector('#phoneClose').focus({preventScroll:true});}
   updateLauncher();syncStatus();emit('open',{id:appId||null,appId:route?.id||null});return true;
 }
 export function closePhone(){
@@ -139,15 +155,17 @@ export function initPhone({game:ctx,keys}={}){
     bar.addEventListener('pointerup',e=>{if(start&&start.id===e.pointerId&&e.clientY-start.y>60&&Math.abs(e.clientX-start.x)<50)backPhone();start=null;});
   }
   const launcher=document.createElement('button');launcher.id='phoneLauncher';launcher.dataset.coach='hud.phone';launcher.type='button';launcher.append(icon('phone'));launcher.onclick=()=>host.hidden?openPhone():closePhone();document.body.append(launcher);
-  let lastSolo=solo(),lastHour;
+  let lastSolo=solo(),lastOwner=game?.net?.hudIdentity?.().playerId||'solo',lastHour;
   syncStatus=()=>{
     if(host.hidden)return;
-    const time=game?.dayNight?.clockString||'08:00';host.querySelector('#phoneClock').textContent=time;
+    const time=phoneGameClock(game);host.querySelector('#phoneClock').textContent=time;
     const weather=host.querySelector('#phoneWeather'),wet=(game?.weather?.current?.precipitation||0)>.05;
     const symbol=wet?'rain':document.documentElement.dataset.theme==='night'?'moon':'sun';
     if(weather.dataset.icon!==symbol){weather.dataset.icon=symbol;weather.replaceChildren(icon(symbol,{size:18}));weather.setAttribute('aria-label',wet?tr('Trời mưa','Rain'):symbol==='moon'?tr('Ban đêm','Night'):tr('Trời nắng','Sunny'));}
-    const isSolo=solo();host.querySelector('#phoneNetwork').textContent=isSolo?tr('Độc lập','Solo'):tr('Trực tuyến','Online');
-    if(lastSolo!==isSolo){lastSolo=isSolo;stampTotal=null;talent=null;notices.length=0;pendingBadges.clear();if(activeRoute&&!phoneRouteController(activeRoute,apps,isSolo))openPhone();else if(activeRoute){const previous=activeRoute;unmount();openPhone(previous.sourceId,previous.params);}else renderHome();}
+    const isSolo=solo(),network=host.querySelector('#phoneNetwork');network.textContent=isSolo?tr('Độc lập','Solo'):tr('Trực tuyến','Online');network.dataset.online=String(!isSolo);
+    const owner=game?.net?.hudIdentity?.().playerId||'solo';
+    if(lastSolo!==isSolo||lastOwner!==owner){lastSolo=isSolo;lastOwner=owner;stampTotal=null;talent=null;summary={};summaryAt=0;summaryVersion++;summaryPending=false;notices.length=0;pendingBadges.clear();lastTabs.clear();if(activeRoute&&!phoneRouteController(activeRoute,apps,isSolo))openPhone();else if(activeRoute){const previous=activeRoute;unmount();openPhone(previous.sourceId,previous.params);}else renderHome();}
+    if(!active)refreshSummary();
     if(time.split(':')[0]!==lastHour){lastHour=time.split(':')[0];scheduleHome();}
   };
   setInterval(syncStatus,1000);

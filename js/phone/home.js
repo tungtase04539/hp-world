@@ -2,26 +2,31 @@ import {icon} from '../ui3/icon.js';
 import {readSoloFunds} from '../interior/solo-shop.js';
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const stored=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
-export function renderPhoneHome(host,{game,apps,lang,objective={},talent,stampTotal,notices,open,badge}){
+export const phoneGameClock=game=>game?.dayNight?.clockString?.match(/\d{2}:\d{2}/)?.[0]||'08:00';
+export function renderPhoneHome(host,{game,apps,lang,objective={},talent,stampTotal,summary={},notices,open,badge}){
   const tr=(vi,en)=>lang==='en'?en:vi,available=id=>apps.some(a=>a.id===id),name=a=>a.title?.[lang]||a.title?.vi||a.id;
   const focused=host.contains(document.activeElement)?document.activeElement.dataset.focus:null,scroll=host.scrollTop;
   host.replaceChildren();
   const button=(text,cls,action)=>{const n=el('button',cls,text);n.type='button';n.onclick=action;return n;};
   const link=(id,cls)=>{const n=button(undefined,cls,()=>open(id));n.dataset.focus=cls+'-'+id;return n;};
   const well=(glyph,tint)=>{const n=el('span','phoneWell phoneTint-'+tint);n.append(icon(glyph,{size:18}));return n;};
-  const hour=Number((game?.dayNight?.clockString||'08:00').split(':')[0]);
+  const hour=Number(phoneGameClock(game).split(':')[0]);
   const greeting=hour<5||hour>=18?tr('Chào buổi tối','Good evening'):hour<11?tr('Chào buổi sáng','Good morning'):hour<14?tr('Chào buổi trưa','Good afternoon'):tr('Chào buổi chiều','Good afternoon');
   const identity=game?.net?.online?game.net.hudIdentity?.():null;
-  const player=identity?.displayName||identity?.name||document.querySelector('.hud-identity > strong')?.textContent;
+  const player=identity?.playerName;
   const hello=el('section','phoneGreeting phoneGlass');
-  const words=el('div');words.append(el('h1','',greeting+(player?'、 '+player:'')),el('p','',tr('Hải Phòng · Ghé phố, gom những dấu nhớ.','Hải Phòng · A little memory at every stop.')));
+  const words=el('div');words.append(el('h1','',greeting+(player?', '+player:'')),el('p','',tr('Hải Phòng · Ghé phố, gom những dấu nhớ.','Hải Phòng · A little memory at every stop.')));
   hello.append(words,icon('flower',{size:36}));host.append(hello);
   const bento=el('section','phoneBento');bento.setAttribute('aria-label',tr('Hôm nay của bạn','Your day'));
   const hero=el('article','phoneGoal');
+  const blossom=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  blossom.setAttribute('viewBox','0 0 150 150');blossom.setAttribute('aria-hidden','true');blossom.classList.add('phoneGoalArt');
+  blossom.innerHTML='<circle cx="75" cy="38" r="26"/><circle cx="111" cy="64" r="26"/><circle cx="97" cy="106" r="26"/><circle cx="53" cy="106" r="26"/><circle cx="39" cy="64" r="26"/>';
+  hero.append(blossom);
   const eyebrow=el('div','phoneGoalEyebrow');eyebrow.append(icon('flag',{size:16}),el('span','',tr('Chuyến làm quen','City tour')));
   const target=el('h2','',objective.title||tr('Khám phá phố Cảng','Explore the port city'));
   const detail=el('p','phoneGoalTask',objective.task||tr('Mở sổ tay để bắt đầu chuyến đi.','Open your notebook to begin.'));
-  const stamps=stampTotal??(game?.net?.online?null:stored('hp3d.tour.stamps.solo.v1',[]).length);
+  const stamps=stampTotal??(game?.net?.online?summary.stamps:stored('hp3d.tour.stamps.solo.v1',[]).length);
   const foot=el('div','phoneGoalFoot'),progress=el('div','phoneGoalProgress');
   const dots=el('div','phoneStampDots');dots.setAttribute('role','img');dots.setAttribute('aria-label',(stamps??'—')+'/7 '+tr('tem','stamps'));
   for(let i=0;i<7;i++){const dot=el('span',i<(stamps??0)?'done':i===(stamps??0)?'current':'');if(i<(stamps??0))dot.append(icon('check',{size:12}));dots.append(dot);}
@@ -35,12 +40,12 @@ export function renderPhoneHome(host,{game,apps,lang,objective={},talent,stampTo
   if(available('wallet')){
     const wallet=link('wallet','phoneStat phoneGlass'),top=el('span','phoneStatLabel');
     top.append(well('wallet','sun'),el('span','',tr('Ví','Wallet')));
-    const funds=game?.net?.online?null:readSoloFunds().balance;
+    const funds=game?.net?.online?summary.balance:readSoloFunds().balance;
     wallet.append(top,el('strong','phoneMoney',funds==null?tr('Mở ví','Open wallet'):new Intl.NumberFormat(lang==='en'?'en-US':'vi-VN').format(funds)+' đ'));bento.append(wallet);
   }
   if(available('friends')){
     const friends=link('friends','phoneStat phoneGlass'),top=el('span','phoneStatLabel');top.append(well('friends','green'),el('span','',tr('Bạn bè','Friends')));
-    friends.append(top,el('strong','phonePeople',game?.net?.online?tr('Ghé chơi cùng nhau','Come play together'):tr('Danh bạ trong phố','City contacts')));bento.append(friends);
+    friends.append(top,el('strong','phonePeople',game?.net?.online?(summary.friends==null?tr('Mở danh bạ','Open contacts'):summary.friends+' '+tr('người đang chơi','playing now')):tr('Danh bạ trong phố','City contacts')));bento.append(friends);
   }
   if(available('tour-stamps')){const book=link('tour-stamps','phoneCompact phoneGlass');book.append(well('stamp','accent'),el('strong','',tr('Sổ tem','Stamp book')),el('span','phoneCompactValue',(stamps??'—')+'/7'));bento.append(book);}
   if(available('talents')){

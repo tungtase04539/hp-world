@@ -29,3 +29,16 @@ test('a unified controller receives canonical routes and custom apps still mount
   assert.equal(phoneRouteController(resolvePhoneRoute('contacts'),controllers,true).app,unified);
   assert.equal(phoneRouteController(resolvePhoneRoute('plugin'),controllers,true).app,custom);
 });
+test('legacy mail remains the default online and payloads select their controller',()=>{
+  const story={id:'story-messages',solo:true},mail={id:'messages',solo:false};
+  const controllers=new Map([[story.id,story],[mail.id,mail]]);
+  assert.equal(phoneRouteController(resolvePhoneRoute('messages'),controllers,false).app,mail);
+  assert.equal(phoneRouteController(resolvePhoneRoute('messages'),controllers,true).app,story);
+  assert.equal(phoneRouteController(resolvePhoneRoute('story-messages'),controllers,false).app,story);
+});
+test('unified apps cannot turn legacy online-only tabs into solo routes',()=>{
+  const controllers=new Map([['friends',{id:'friends',solo:true,unified:true}],['messages',{id:'messages',solo:true,unified:true}]]);
+  for(const id of ['community','resident-social','groups','calls'])assert.equal(phoneRouteController(resolvePhoneRoute(id),controllers,true),null,id);
+  for(const tab of ['mail','calls'])assert.equal(phoneRouteController(resolvePhoneRoute('messages',{tab}),controllers,true),null,tab);
+  assert.ok(phoneRouteController(resolvePhoneRoute('contacts'),controllers,true));
+});
