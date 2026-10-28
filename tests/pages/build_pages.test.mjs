@@ -251,6 +251,15 @@ test('kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GL
     assert.ok(paths.includes(record.path), record.path);
     PHOTO_OK.add(record.path); BRAND_IMAGES.add(record.path);
   }
+  const outArt = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/brand/ui3-out-art.json'), 'utf8')).assets;
+  for (const record of outArt) {
+    assert.ok(rules.exact.has(record.file.toLowerCase()) && paths.includes(record.file), record.file);
+    const entry = p.plan.find(e => e.path === record.file);
+    const bytes = execFileSync('git', ['-C', ROOT, 'cat-file', 'blob', entry.oid], { maxBuffer: 1 << 26 });
+    assert.equal(bytes.length, fs.statSync(path.join(ROOT, record.file)).size, record.file);
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), record.sha256, record.file);
+    PHOTO_OK.add(record.file); BRAND_IMAGES.add(record.file);
+  }
   assert.ok(!paths.some((x) => !PHOTO_OK.has(x) && (/^(audit|server|docs|tools|tests)\//.test(x) || /\.(md|jpe?g|webp|gif|bmp|tiff?|heic|avif)$/i.test(x))));
   // PNG đã duyệt: bốn atlas/mask nhóm A đích danh, cùng biểu tượng PWA tự dựng.
   // Biểu tượng vẫn phải trùng TỪNG BYTE bản tools/gen_icons.mjs sinh ra.
