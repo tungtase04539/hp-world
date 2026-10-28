@@ -24,12 +24,12 @@ test('one Activities launcher routes world interactions and cleans up both activ
     assert.equal(nav().children[0].dataset.coach, 'activity.activities');
     assert.equal(nav().children[1].attributes['aria-selected'], 'true');
     assert.equal(nav().children[0].tabIndex, -1);
-    app.onParams({ activity: 'activities', point: 'chess-opera' });
+    app.onParams({ activity: 'activities' });
     nav().children[1].onclick();
     app.unmount();
     assert.deepEqual(calls, [
       ['mount', 'thu-vui', undefined, 'en'], ['unmount', 'thu-vui'],
-      ['mount', 'activities', 'chess-opera', 'en'], ['unmount', 'activities'],
+      ['mount', 'activities', undefined, 'en'], ['unmount', 'activities'],
       ['mount', 'thu-vui', undefined, 'en'], ['unmount', 'thu-vui'],
     ]);
   } finally { globalThis.document = original; }

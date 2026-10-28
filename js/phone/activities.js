@@ -1,18 +1,30 @@
 import { registerPhoneApp } from './registry.js';
 import { appBody } from './apps4-ui.js';
+import { showActivity } from '../ui3/activity-overlay.js';
 
 // LIFE1 and LIFE2 share one launcher while keeping their own state and cleanup.
 const sections = new Map();
-let selected = 'activities', mounted = null, target = null, context = null;
+const games = new Map();
+export function openActivity(id='activities',params={}) {
+  const section=sections.get(id);if(!section)return false;
+  return showActivity(section,params,games.get(id));
+}
+let selected = 'activities', mounted = null, target = null, context = null, revision=0;
 const app = {
   id: 'activities', title: { vi: 'Hoạt động', en: 'Activities' },
   icon: 'assets/uikit/icons/quest.svg', order: 35, solo: true,
   mount(host, ctx, params) { target = appBody(host, 'activities'); context = ctx; show(params); },
   onParams(params) { show(params); },
-  unmount() { mounted?.unmount?.(); mounted = null; target = context = null; },
+  unmount() { revision++;mounted?.unmount?.(); mounted = null; target = context = null; },
 };
 function show(params) {
   if (!target) return;
+  const ticket=++revision;
+  // Legacy deep links still resolve, but gameplay is never mounted in the phone.
+  if(params?.point||params?.leisure){
+    const id=params.activity||'activities';
+    queueMicrotask(()=>{if(ticket===revision&&target)openActivity(id,params);});return;
+  }
   mounted?.unmount?.();
   target.replaceChildren();
   if (sections.has(params?.activity)) selected = params.activity;
@@ -51,9 +63,10 @@ function show(params) {
   body.setAttribute('aria-labelledby', 'a4-activity-' + selected);
   target.append(nav, body);
   mounted = sections.get(selected) || sections.values().next().value;
-  mounted?.mount(body, context, params);
+  (mounted?.directory||mounted?.mount)?.(body, context, params);
 }
-export function registerActivityApp(section) {
+export function registerActivityApp(section,game) {
   sections.set(section.id, section);
+  games.set(section.id,game);
   registerPhoneApp(app);
 }

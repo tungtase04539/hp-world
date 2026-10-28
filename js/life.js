@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { icon as ui3Icon } from './ui3/icon.js';
 import { on,addInteraction,addPose } from './gamehooks.js';
-import { openPhone } from './phone/registry.js';
-import { registerActivityApp as registerPhoneApp } from './phone/activities.js';
+import { registerActivityApp as registerPhoneApp,openActivity } from './phone/activities.js';
+import { mountChess } from './ui3/chess.js';
 import { setDestination } from './map2/index.js';
 import { LIFE_POINTS,DRINKS,LAP_POINTS,near,morning,shuttleAt } from './shared/life.js';
-import { GLYPHS,PIECES,initialBoard,side,legalMove,inCheck } from './shared/xiangqi.js';
+import { GLYPHS,initialBoard,side } from './shared/xiangqi.js';
 import { BENCHES } from './shared/benches.js';
 import { seatCafe } from './life_transport.js';
 import { sitAt,standUp } from './ui/bench.js';
@@ -16,7 +16,6 @@ const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefine
 const errors={come_closer:['Đến gần điểm này đã nhá.','Come closer first.'],join_first:['Ngồi vào chỗ trước nhé.','Join first.'],full:['Đủ người rồi, đứng xem một lát nhé.','Full. You can watch.'],illegal_move:['Nước này chưa đúng luật.','Illegal move.'],waiting_opponent:['Đang chờ người cùng chơi.','Waiting for opponent.'],wait_turn:['Chờ đến lượt nhé.','Wait for your turn.'],missed:['Hụt rồi, thử nhịp sau nhé.','Missed. Try the next flight.'],morning_only:['Nhóm tập lúc 5–7 giờ sáng.','Exercise runs from 05:00 to 07:00.'],too_fast:['Chậm nhịp một chút nhé.','A little slower.'],insufficient_funds:['Ví chưa đủ tiền.','Insufficient balance.'],next_waypoint:['Đi tiếp theo điểm chỉ đường nhé.','Follow the next waypoint.'],walk_slowly:['Đi thong thả, đủ vòng mới tính nhé.','Walk the whole lap.'],start_exercise:['Bắt đầu bài tập trước nhé.','Start an exercise first.']};
 const awards={cafe_regular:['Khách quen vỉa hè','Sidewalk regular'],garden_chess:['Bạn cờ vườn hoa','Garden chess friend'],morning_rhythm:['Đều nhịp buổi sáng','Morning rhythm'],lake_lap:['Một vòng Tam Bạc','Tam Bạc lap'],shuttle_ten:['Chuyền cầu khéo','Shuttle rally']};
 Object.assign(errors,{sit_first:['Ngồi vào ghế trước nhé.','Sit down first.'],on_foot_only:['Xuống xe rồi đi bộ nhé.','Continue on foot.'],restart_lap:['Vòng này bị gián đoạn. Về điểm đầu để đếm lại nhé.','Lap interrupted. Return to the start.'],pending_request:['Có yêu cầu đang chờ. Bấm Thử lại để kiểm tra nhé.','Retry the pending request first.'],network:['Mạng chưa trả lời. Bấm Thử lại, giữ nguyên yêu cầu nhé.','No response. Retry the same request.'],account_changed:['Tài khoản đã đổi, mở lại hoạt động nhé.','Account changed. Reopen activities.'],not_eligible:['Hoạt động này chưa mở cho tài khoản hiện tại.','This account cannot use this activity yet.'],offline:['Chưa nối được máy chủ.','Server disconnected.'],game_over:['Ván đã kết thúc rồi.','The game has ended.']});
-const reasons={timeout:'hết giờ',checkmate:'chiếu bí',stalemate:'hết nước',perpetual_check:'chiếu dai',repetition:'lặp thế',quiet:'120 nước không ăn quân',resign:'xin thua',left:'rời bàn',abandoned:'người chơi đã rời'};
 export function initLife(ctx) {
   const solo=createSoloLife({storage:localStorage,hour:()=>ctx.dayNight.activityHour(activityNow()),position:()=>({x:ctx.pState.pos.x,z:ctx.pState.pos.z,mode:ctx.pState.mounted?4:0})});
   const states=new Map(),models=new Map();let active=null,joinedPoint=null,walking=false,options={npc:false,level:1,clock:0},pending=null,busy=false,seating=false,serverSkew=0,inFlight=null,activeAction=null,queuedUser=false;
@@ -53,7 +52,7 @@ export function initLife(ctx) {
     }catch{pending=action==='poll'?null:request;return {ok:false,error:'network'};}finally{busy=false;activeAction=null;inFlight=null;release();}
   }
   buildWorld();
-  const api={points:LIFE_POINTS,states,command,open:point=>{active=LIFE_POINTS.find(p=>p.id===point)||null;document.dispatchEvent(new CustomEvent('hp3d:experience-start',{detail:{source:point}}));openPhone('activities',{activity:'activities',point});},get active(){return active;}};
+  const api={points:LIFE_POINTS,states,command,open:point=>{active=LIFE_POINTS.find(p=>p.id===point)||null;document.dispatchEvent(new CustomEvent('hp3d:experience-start',{detail:{source:point}}));openActivity('activities',{point});},get active(){return active;}};
   ctx.life=api;
   addPose(()=>{
     if(!joinedPoint||!near(ctx.pState.pos,joinedPoint,8))return null;
@@ -62,7 +61,7 @@ export function initLife(ctx) {
     return {x:p.x,z,y,yaw:s.seat===0?Math.PI:0,sit:true};
   });
   const app={id:'activities',title:{vi:'Hoạt động',en:'Activities'},icon:'assets/uikit/icons/quest.svg',order:35,solo:true,mount};
-  registerPhoneApp(app);
+  registerPhoneApp(app,ctx);
   addInteraction(pos=>LIFE_POINTS.filter(p=>near(pos,p,3.5)).map(p=>({kind:'life',d:Math.hypot(pos.x-p.x,pos.z-p.z),label:`<b>E</b> — ${document.documentElement.lang==='en'?'Try this':'Thử việc này'}: ${document.documentElement.lang==='en'?p.en:p.vi}`,run:()=>api.open(p.id)})));
   let lastPoll=0,lastSound=0,lastN4=0,lastWalk=0;let audioContext=null;
   on('frame',(dt,time)=>{
@@ -87,13 +86,13 @@ export function initLife(ctx) {
     if(audioContext&&exercise&&morning(hour)&&near(ctx.pState.pos,active,12)&&t-lastSound>=1000){lastSound=t;const o=audioContext.createOscillator(),g=audioContext.createGain();o.frequency.value=[262,330,392,330,294,349,392,294][Math.floor((t-exercise.start)/1000)%8];g.gain.setValueAtTime(.015,audioContext.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.2);o.connect(g).connect(audioContext.destination);o.start();o.stop(audioContext.currentTime+.21);}
   });
   function mount(host,phone,params) {
-    let alive=true,selected=null,rendered=null;const en=phone.lang==='en',tr=(vi,enText)=>en?enText:vi;
-    if(params?.point)active=LIFE_POINTS.find(p=>p.id===params.point)||null;
-    const root=el('section',undefined,'pc-kit pc-life');host.append(root);
+    let alive=true,rendered=null,chess=null;const en=phone.lang==='en',tr=(vi,enText)=>en?enText:vi;
+    if(phone.activityOverlay&&params?.point)active=LIFE_POINTS.find(p=>p.id===params.point)||null;
+    const root=el('section',undefined,phone.activityOverlay?'pc-life':'pc-kit pc-life');host.append(root);
     for(const event of ['keydown','keyup','pointerdown','wheel'])root.addEventListener(event,e=>e.stopPropagation());
     const notice=el('p','', 'life-notice');notice.setAttribute('role','status');
-    const body=el('div');root.append(notice,body);
-    const button=(parent,text,fn)=>{const b=el('button',text,'pc-btn');b.type='button';b.onclick=fn;parent.append(b);return b;};
+    const body=el('div'),retry=el('button',tr('Thử lại yêu cầu đang chờ','Retry pending request'),'pc-btn');retry.type='button';retry.hidden=true;retry.onclick=()=>{if(pending){active=LIFE_POINTS.find(p=>p.id===pending.point);act(pending.action,pending.extra);}};root.append(notice,retry,body);
+    const button=(parent,text,fn)=>{const b=el('button',text,'pc-btn');b.type='button';b.onclick=fn;if(/^(Ngồi cùng|Vào nhóm|Đá cầu|Bấm theo|Sit at|Join exercise|Kick|Tap the)/.test(text))b.classList.add('act-primary');parent.append(b);return b;};
     async function act(action,extra={}){
       if(seating)return;
       const p=active;if(!p)return;const r=await command(p,action,extra);
@@ -105,32 +104,39 @@ export function initLife(ctx) {
           if(!seated){r.error='full';r.ok=false;}else ctx.resident?.signal('life:cafe-seated');
         }finally{seating=false;}
       }
-      if(!alive)return;
+      if(!alive)return r;
       if(r?.ok&&action==='drink')ctx.resident?.signal('life:drink');
       if(r?.ok&&['join','drink','exercise','beat','kick'].includes(action))document.dispatchEvent(new CustomEvent('hp3d:experience-complete',{detail:{source:p.id}}));
       if(!r){notice.textContent=tr('Đang xử lý…','Working…');return;}
-      notice.textContent=r.ok?tr('Xong rồi nhé.','Done.'):(errors[r.error]?.[en?1:0]||tr('Chưa xong: ','Incomplete: ')+r.error);
+      notice.textContent=r.ok?(p.kind==='chess'?'':tr('Xong rồi nhé.','Done.')):(errors[r.error]?.[en?1:0]||tr('Chưa xong: ','Incomplete: ')+r.error);
       if(r.ok&&action==='leave'&&p.kind==='cafe')standUp(ctx);
+      if(r.ok&&action==='leave'&&phone.activityOverlay&&p.kind!=='chess')phone.close();
       rendered=null;render();
+      if(r.ok&&action==='join'&&p.kind==='chess'){const dialog=root.closest('.act-overlay');if(dialog){dialog.scrollTop=0;dialog.querySelector('.act-shrink')?.focus({preventScroll:true});}}
+      return r;
     }
     function render(){
       if(!alive)return;const s=active&&states.get(active.id),signature=JSON.stringify([active?.id,s&&[s.players,s.you,s.seat,s.game,s.flight,s.hits,s.progress,s.achievements,s.balance],pending?.requestId,Math.floor(ctx.dayNight.activityHour(activityNow())),ctx.life2?.stamps]);
-      if(signature===rendered)return;rendered=signature;body.replaceChildren();
-      if(active)body.append(el('h2',tr('Hoạt động phố mình','Life around town')));
-      if(pending)button(body,tr('Thử lại yêu cầu đang chờ','Retry pending request'),()=>{active=LIFE_POINTS.find(p=>p.id===pending.point);act(pending.action,pending.extra);});
+      if(signature===rendered)return;rendered=signature;retry.hidden=!phone.activityOverlay||!pending;
+      if(phone.activityOverlay&&active?.kind==='chess'){
+        if(!chess)chess=mountChess(body,{phone,point:active,options,online,act,now:activityNow,audio:ctx.audio});
+        chess.update(s);return;
+      }
+      body.replaceChildren();
+      if(phone.activityOverlay&&active)phone.overlay?.setTitle(en?active.en:active.vi,tr('Hoạt động phố mình','Life around town'),({cafe:'tea',exercise:'activities',shuttle:'play'})[active.kind]);
       body.append(el('p',online()?tr('Chơi cùng mọi người · thành tích máy chủ','Online · server achievements'):tr('Chơi với NPC · ví và thành tích lưu trên máy','NPC play · wallet and achievements on this device')));
-      if(!active){
+      if(!phone.activityOverlay){
         const distance=p=>Math.hypot(p.x-ctx.pState.pos.x,p.z-ctx.pState.pos.z),points=[...LIFE_POINTS].sort((a,b)=>distance(a)-distance(b)),featured=points.find(p=>p.kind==='shuttle');
-        const visit=p=>{active=p;rendered=null;render();command(p,'poll');};
+        const visit=p=>openActivity('activities',{point:p.id});
         if(featured){const feature=el('article',undefined,'a4-life-feature'),art=el('div',undefined,'a4-life-art');const image=el('img');image.src='assets/brand/ui3-out/hero-day.webp';image.alt='';image.loading='lazy';art.append(image);art.append(el('span',tr('Gợi ý hôm nay','Today’s suggestion'),'u3-chip u3-chip-glass'));feature.append(art);const caption=el('div',undefined,'a4-life-feature-caption'),copy=el('div');copy.append(el('h3',en?featured.en:featured.vi),el('small',Math.round(distance(featured))+' m · '+tr('Cùng giữ cầu 10 lượt','Keep a ten-pass rally')));caption.append(copy);const tryNow=button(caption,'',()=>visit(featured));tryNow.append(ui3Icon('play',{size:18}),document.createTextNode(tr('Thử ngay','Try now')));tryNow.classList.add('a4-primary');feature.append(caption);body.append(feature);}
         const nearbyHeading=el('div',undefined,'a4-section-heading');nearbyHeading.append(el('h3',tr('Gần bạn','Nearby')));const allMap=button(nearbyHeading,tr('Xem trên bản đồ','View map'),()=>phone.openApp('maps'));allMap.classList.add('a4-inline-link');body.append(nearbyHeading);
         const list=el('div',undefined,'a4-life-list');body.append(list);
         const kinds=new Set(),nearby=points.filter(p=>{if(kinds.has(p.kind))return false;kinds.add(p.kind);return true;});
         const more=el('details',undefined,'a4-life-more');more.append(el('summary',tr('Tất cả địa điểm','All locations')+' · '+points.length));const moreList=el('div',undefined,'a4-life-list');more.append(moreList);
         for(const p of points){const row=el('article',undefined,'a4-life-row a4-life-'+p.kind);const glyph=ui3Icon(({cafe:'tea',chess:'token',exercise:'activities',shuttle:'play'})[p.kind]||'activities');row.append(glyph);const copy=el('div');const view=button(copy,en?p.en:p.vi,()=>visit(p));view.classList.add('a4-life-name');view.dataset.coach=p.kind==='cafe'?'life.cafe.view':'life.view.'+p.id;const metres=Math.round(distance(p));copy.append(el('small',new Intl.NumberFormat(en?'en-US':'vi-VN').format(metres)+' m · '+(p.kind==='exercise'?tr('05:00–07:00','05:00–07:00'):tr('Đang mở','Open'))));row.append(copy);const route=button(row,'',()=>{setDestination({...p,label:en?p.en:p.vi});phone.openApp('maps');});route.append(ui3Icon('navigate',{size:20}));route.classList.add('a4-life-route');route.setAttribute('aria-label',tr('Chỉ đường: ','Directions: ')+(en?p.en:p.vi));(nearby.includes(p)?list:moreList).append(row);}
-        const stamps=ctx.life2?.stamps||[],next=CHECKINS.find(p=>!stamps.includes(p.id)),checkin=button(body,'',()=>phone.openApp('activities',{activity:'thu-vui',leisure:'photo'}));checkin.classList.add('a4-checkin-card');checkin.append(ui3Icon('stamp',{size:28}));const text=el('span',undefined,'a4-checkin-copy');text.append(el('strong',tr('Dấu check-in','Check-in stamps')+' · '+stamps.length+'/'+CHECKINS.length));const bar=el('progress');bar.max=CHECKINS.length;bar.value=stamps.length;bar.setAttribute('aria-label',tr('Dấu check-in đã có','Check-in stamps collected'));text.append(bar);if(next)text.append(el('small',tr('Tiếp theo: ','Next: ')+(en?next.en:next.vi)+' · '+Math.round(distance(next))+' m'));checkin.append(text);body.append(more);return;
+        const stamps=ctx.life2?.stamps||[],next=CHECKINS.find(p=>!stamps.includes(p.id)),checkin=button(body,'',()=>phone.openApp('activities',{activity:'thu-vui',leisure:'photo'}));checkin.classList.add('a4-checkin-card');checkin.append(ui3Icon('stamp',{size:28}));const text=el('span',undefined,'a4-checkin-copy');text.append(el('strong',tr('Dấu check-in','Check-in stamps')+' · '+stamps.length+'/'+CHECKINS.length));const bar=el('progress');bar.max=CHECKINS.length;bar.value=stamps.length;bar.setAttribute('aria-label',tr('Dấu check-in đã có','Check-in stamps collected'));text.append(bar);if(next)text.append(el('small',tr('Tiếp theo: ','Next: ')+(en?next.en:next.vi)+' · '+Math.round(distance(next))+' m'));checkin.append(text);body.append(checkin,more);return;
       }
-      const p=active;button(body,tr('← Các điểm khác','← Other places'),()=>{active=null;rendered=null;render();});body.append(el('h3',en?p.en:p.vi));
+      const p=active;if(!p)return;button(body,tr('Các điểm khác','Other places'),()=>phone.openApp('activities'));body.append(el('h3',en?p.en:p.vi));
       button(body,tr('Chỉ đường tới đây','Directions here'),()=>{setDestination({...p,label:en?p.en:p.vi});phone.openApp('maps');});
       body.append(el('p',tr('Có mặt: ','Present: ')+(s?.players||0)+(online()?'':tr(' + hàng xóm NPC',' + NPC neighbours'))));
       if(p.kind==='cafe'){
@@ -139,25 +145,6 @@ export function initLife(ctx) {
         for(const d of DRINKS)button(body,`${en?d.en:d.vi} · ${d.price.toLocaleString(en?'en-US':'vi-VN')} đ`,()=>act('drink',{item:d.id})).dataset.coach=d.id==='tea'?'life.cafe.drink':'life.drink.'+d.id;
         if(s?.progress?.drink)body.append(el('p',tr('Ví sau lần gọi nước: ','Balance after last order: ')+s.progress.drink.balance.toLocaleString()+' đ'));
         body.append(el('p',tr('Ngồi cùng bàn để chọn kênh Ghế đá khi trò chuyện. Quyền chat của bạn vẫn như cũ.','Sit together to use table chat. Your usual chat permissions apply.')));
-      }else if(p.kind==='chess'){
-        body.append(el('p',tr('“Đánh thong thả thôi, tôi đợi được.” Không cược tiền.','“Take your time.” No betting.')));
-        const controls=el('details');controls.open=!s?.game;controls.append(el('summary',tr('Bạn cờ, mức chơi và đồng hồ','Opponent, level and clock')));body.append(controls);
-        const select=(label,values,key)=>{const l=el('label',label,'pc-field'),n=el('select',undefined,'pc-input');for(const [v,text]of values){const o=el('option',text);o.value=v;n.append(o);}n.value=options[key];n.onchange=()=>{options[key]=key==='npc'?n.value==='true':Number(n.value);};l.append(n);controls.append(l);};
-        if(online())select(tr('Bạn cờ','Opponent'),[['false',tr('Người chơi','Player')],['true',tr('Ông cụ NPC','NPC elder')]],'npc');
-        select(tr('Mức NPC','NPC level'),[[1,tr('Làm quen','Beginner')],[2,tr('Vừa sức','Intermediate')],[3,tr('Chắc tay','Advanced')]],'level');
-        select(tr('Đồng hồ mỗi bên','Clock per side'),[[0,tr('Không đồng hồ','Untimed')],[180000,tr('3 phút','3 minutes')],[300000,tr('5 phút','5 minutes')]],'clock');
-        button(body,tr('Ngồi chơi / ván mới','Play / new game'),()=>{selected=null;act('join');}).dataset.coach='life.chess.join';
-        const g=s?.game;if(g){const color=g.turn==='red'?tr('Đỏ','Red'):tr('Đen','Black');body.append(el('p',g.winner?tr('Kết thúc: ','Result: ')+(g.winner==='red'?tr('Đỏ thắng','Red wins'):g.winner==='black'?tr('Đen thắng','Black wins'):tr('Hoà','Draw'))+' · '+(en?g.reason:reasons[g.reason]||g.reason):tr('Lượt: ','Turn: ')+color+(inCheck(g.board,g.turn)?tr(' · Chiếu tướng',' · Check'):'')));
-          if(g.clock.some(Boolean)){const clock=el('p');clock.setAttribute('aria-label',tr('Đồng hồ Đỏ / Đen','Red / Black clock'));body.append(clock);root._clock=clock;}
-          const wrap=el('div',undefined,'life-board-wrap'),board=el('div',undefined,'life-board');board.setAttribute('role','group');board.setAttribute('aria-label',tr('Bàn cờ tướng 9 cột 10 hàng','Xiangqi board, 9 files, 10 ranks'));wrap.append(board);body.append(wrap);
-          g.board.forEach((piece,i)=>{const b=button(board,piece?GLYPHS[piece]:'·',()=>{
-            const mine=s.seat===0?'red':'black';if(s.you<0||s.seat<0||g.winner)return;
-            if(side(piece)===mine){selected=i;rendered=null;render();}
-            else if(selected!==null){const from=selected;selected=null;act('move',{from,to:i});}
-          });b.classList.add(side(piece)||'empty');b.setAttribute('aria-label',`${i%9+1},${Math.floor(i/9)+1}: ${piece?PIECES[piece.toLowerCase()]:tr('trống','empty')}`);b.setAttribute('aria-pressed',String(selected===i));if(selected!==null&&legalMove(g.board,selected,i,s.seat===0?'red':'black'))b.classList.add('legal');});
-          if(s.you>=0)button(body,tr('Xin thua','Resign'),()=>act('resign'));
-        }
-        body.append(el('p',tr('Đứng gần bàn để xem; chọn quân rồi chọn ô đến. Ba lần lặp thế hoặc 120 nước không ăn quân: hoà.','Watch near the table. Select a piece, then its destination. Threefold repetition or 120 quiet plies: draw.')));
       }else if(p.kind==='exercise'){
         body.append(el('p',tr('Nhóm tập 5–7 giờ sáng theo giờ Việt Nam.','Group exercise: 05:00–07:00 Vietnam time.')));
         button(body,tr('Vào nhóm tập','Join exercise'),()=>act('exercise')).dataset.coach='life.exercise.join';
@@ -172,15 +159,14 @@ export function initLife(ctx) {
         button(body,tr('Đá cầu','Kick'),()=>act('kick'));body.append(el('p',tr('Chuỗi chuyền: ','Rally: ')+(s?.hits||0)));const turn=el('p');root._turn=turn;body.append(turn);
       }
       if(s?.you>=0)button(body,tr('Rời hoạt động','Leave activity'),()=>act('leave'));
-      for(const a of s?.achievements||[])body.append(el('p','★ '+(awards[a.achievement]?.[en?1:0]||a.achievement)+' ×'+a.value,'pc-badge'));
+      for(const a of s?.achievements||[])body.append(el('p',(awards[a.achievement]?.[en?1:0]||a.achievement)+' ×'+a.value,'pc-badge'));
     }
     const timer=setInterval(()=>{
-      render();const s=active&&states.get(active.id),t=activityNow();
+      render();chess?.tick();const s=active&&states.get(active.id),t=activityNow();
       if(root._beat&&s?.progress?.exercise)root._beat.value=(t-s.progress.exercise.start)%1000;
       if(root._shuttle&&s?.flight){root._shuttle.value=Math.min(1600,t-s.flight.at);root._turn.textContent=s.flight.to===s.you?tr('Sắp đến lượt mình','Your turn next'):tr('Đang chuyền cho bạn cùng chơi','Passing to another player');}
-      if(root._clock&&s?.game){const g=s.game,ready=!online()||s.npc||s.players>=2;root._clock.textContent=g.clock.map((n,i)=>Math.max(0,Math.ceil((n-(!g.winner&&ready&&(i===0?'red':'black')===g.turn?Math.max(0,t-g.at):0))/1000))+' s').join(' / ');}
     },100);
-    app.unmount=()=>{alive=false;clearInterval(timer);root.remove();};render();
+    app.unmount=()=>{alive=false;clearInterval(timer);chess?.destroy();root.remove();};render();
     if(active)command(active,'poll');
   }
   function buildWorld(){

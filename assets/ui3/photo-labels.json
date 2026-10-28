@@ -45,12 +45,12 @@
     {
       "file": "css/ui3/tokens.css",
       "normalization": "LF",
-      "sha256": "32f99e2452c00efba8a74e34af0d679cc1d409e17e6a381095b18c5ba6dbde8d"
+      "sha256": "2820cc75a21534fb702f601a52ac8f83774e9e536d87ba38391cfea2e1d3fea3"
     },
     {
       "file": "css/ui3/fonts.css",
       "normalization": "LF",
-      "sha256": "c966b171755ad82e94be97ea9376a0eb7795077a98e8a4cada4631132fda5039"
+      "sha256": "8d3dfaaadf1726a53c81f5d64f027da1af1aed4295b09cad623732108339ecef"
     }
   ],
   "outputs": [

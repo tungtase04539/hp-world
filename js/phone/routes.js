@@ -23,7 +23,7 @@ export const PHONE_REDIRECTS = Object.freeze({
   contacts:['friends','contacts'], community:['friends','together'],
   'resident-social':['friends','classmates'], groups:['friends','groups'], friends:['friends'],
   wallet:['wallet'], 'tour-stamps':['tour-stamps'], talents:['talents'], club:['club'],
-  home:['home'], quan:['quan'], activities:['activities'], photo:['photo'],
+  home:['home'], quan:['quan'], activities:['activities'], 'thu-vui':['activities'], photo:['photo'],
   settings:['settings'], guide:['guide'],
 });
 
@@ -35,7 +35,7 @@ export const PHONE_GROUPS = Object.freeze({
 
 export function resolvePhoneRoute(id, params) {
   const [target,tab]=PHONE_REDIRECTS[id]||[id];
-  return {id:target, sourceId:id, params:{...params,...(tab?{tab:params?.tab||tab}:{})}};
+  return {id:target, sourceId:id, params:{...params,...(id==='thu-vui'?{activity:'thu-vui'}:{}),...(tab?{tab:params?.tab||tab}:{})}};
 }
 
 export function phoneRouteController(route, controllers, isSolo) {

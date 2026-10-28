@@ -175,11 +175,11 @@
     },
     {
       "glob": "assets/fonts/*.woff2",
-      "why": "UI3: Baloo 2, Be Vietnam Pro, Saira Condensed — same-origin WOFF2 subsets, css/ui3/fonts.css; immutable bytes require a new URL when changed"
+      "why": "UI3: Baloo 2, Be Vietnam Pro, Saira Condensed and fourteen Noto Serif TC chess glyphs — same-origin WOFF2 subsets, css/ui3/fonts.css; immutable bytes require a new URL when changed"
     },
     {
       "glob": "assets/fonts/LICENSES/*.txt",
-      "why": "SIL OFL 1.1 licenses for all three self-hosted UI3 font families"
+      "why": "SIL OFL 1.1 licenses for all self-hosted UI3 font families, including the chess subset"
     },
     {
       "glob": "assets/fonts/OFL.txt",

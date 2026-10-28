@@ -271,3 +271,13 @@
   src: url("../../assets/fonts/saira-condensed-latin-700-normal.woff2?v=2") format("woff2");
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
+
+/* Fourteen licensed chess glyphs; no other CJK codepoints are downloaded. */
+@font-face {
+  font-family: 'Noto Serif TC Chess';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('../../assets/fonts/noto-serif-tc-chess-900.woff2') format('woff2');
+  unicode-range: U+4ED5,U+4FE5,U+508C,U+5175,U+5352,U+58EB,U+5C07,U+5E25,U+70AE,U+76F8,U+7832,U+8C61,U+8ECA,U+99AC;
+}

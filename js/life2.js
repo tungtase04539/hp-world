@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import {on,addInteraction,addPose} from './gamehooks.js';
 import {openPhone,closePhone,notify} from './phone/registry.js';
-import {registerActivityApp as registerPhoneApp} from './phone/activities.js';
+import {registerActivityApp as registerPhoneApp,openActivity} from './phone/activities.js';
+import {closeActivity} from './ui3/activity-overlay.js';
 import {addPoint,setDestination} from './map2/index.js';
 import {FISH,GEAR,FISH_DAILY_CAP,FISHING_SPOTS,KITE_FIELDS,CHECKINS,MARKET,near,life2Now,castPhase,kiteWeatherOk} from './shared/life2.js';
 import {lang} from './i18n.js';
@@ -14,7 +15,7 @@ const local=()=>{try{return JSON.parse(localStorage.getItem(SAVE)||'null')||{coi
 const write=s=>{try{localStorage.setItem(SAVE,JSON.stringify(s));}catch{}};
 const vnDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now());
 const box=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
-const button=(host,label,fn)=>{const e=box('button',label,'pc-btn');e.type='button';e.onclick=fn;host.append(e);return e;};
+const button=(host,label,fn)=>{const e=box('button',label,'pc-btn');e.type='button';e.onclick=fn;if(/^(Thả mồi|Canh giật|Kéo dây|Thả diều|Lấy dấu|Cast$|Watch float|Reel in$|Fly kite|Collect stamp)/.test(label))e.classList.add('act-primary');host.append(e);return e;};
 export function initLife2(game){
  const style=document.createElement('link');style.rel='stylesheet';style.href='css/life2.css';document.head.append(style);
  for(const p of CHECKINS)addPoint({id:'life2_'+p.id,label:(lang==='en'?p.en:p.vi),icon:'camera',x:p.x,z:p.z,layer:'collectibles'});
@@ -105,7 +106,7 @@ export function initLife2(game){
  function hook(){if(!cast)return;const phase=castPhase(cast,now());if(phase==='unsynced')return issue(tr('Đợi đồng bộ giờ máy chủ một lát.','Waiting for the server clock to sync.'));if(phase==='waiting')return issue(tr('Phao còn yên, đợi chút nhá.','The float is still. Wait a moment.'));if(phase==='expired')return reel();if(!pull){pull=1;issue(tr('Giật trúng rồi! Kéo dây vào nhé.','Hooked! Reel it in.'));render();return;}reel();}
  async function startKite(field,id){if(!canFly())return issue(tr('Chờ chiều có gió, trời ráo hãy thả diều nhá.','Wait for a dry, breezy afternoon to fly a kite.'));if(!count(id))return issue(tr('Ghé chợ mua diều trước nhé.','Buy a kite at the market first.'));if(current()){const r=await game.net.life2({action:'kite',item:field.id,kiteId:id,line:5,requestId:crypto.randomUUID()});if(!r.ok)return issue(tr('Chưa thả được diều.','Could not fly the kite.'));}kiteId=id;kiteField=field.id;flyingLine=5;active='kite';render();paintKites();document.dispatchEvent(new CustomEvent('hp3d:experience-complete',{detail:{source:field.id}}));}
  function stopKite(){kiteId=null;kiteField=null;if(current())game.net.life2({action:'kite_stop',item:'',requestId:crypto.randomUUID()}).catch(()=>{});paintKites();render();}
- function nav(label,target){button(root,label,()=>{setDestination({...target,label:name(target)});openPhone('maps');});}
+ function nav(label,target){button(root,label,()=>{setDestination({...target,label:name(target)});closeActivity();openPhone('maps');});}
  function section(title){root.append(box('h3',title));}
  function render(){if(!root?.isConnected)return;root.replaceChildren();notice=box('p','','life2-notice');notice.setAttribute('role','status');root.append(box('h2',tr('Thú vui phố Cảng','Harbour City Leisure')),notice);
   if(current()&&pending?.accountId===game.net.economyAccountId?.())button(root,tr('Thử lại giao dịch đang chờ','Retry pending transaction'),()=>command(pending.body.action,pending.body.item));
@@ -127,12 +128,24 @@ export function initLife2(game){
    if(!nearest(KITE_FIELDS,85))nav(tr('Chỉ đường tới bãi thả','Directions to kite field'),KITE_FIELDS[0]);
   }else{
    section(tr(`Dấu check-in · ${stamps().length}/${CHECKINS.length}`,`Check-in stamps · ${stamps().length}/${CHECKINS.length}`));root.append(box('p',tr('Đứng đúng chỗ sẽ hiện gợi ý khung hình. Ảnh lưu trên máy của bạn, không tải lên đâu.','Stand at the spot for a framing tip. Photos stay on your device and are never uploaded.')));
-   for(const spot of CHECKINS){const row=box('article',null,'life2-card pc-card'),here=near(p(),spot,12),title=box('strong');title.append(ui3Icon(stamps().includes(spot.id)?'check-circle':'lock-stamps',{size:18}),document.createTextNode(name(spot)));row.append(title);if(here){row.append(box('small',lang==='en'?spot.frameEn:spot.frame));if(spot.night&&day()>=6&&day()<18)row.append(box('small',tr('Ghé lại khi lên đèn nhé.','Come back after the lights turn on.')));else button(row,tr('Lấy dấu','Collect stamp'),async()=>{if(await command('stamp',spot.id))issue(tr('Đã có dấu check-in rồi!','Check-in stamp collected!'));}).dataset.coach='life.checkin';button(row,tr('Mở chế độ ảnh','Open photo mode'),()=>{closePhone();game.openPhoto?.();});}else button(row,tr('Chỉ đường','Directions'),()=>{setDestination({...spot,label:name(spot)});openPhone('maps');}).dataset.coach='life.checkin.route';root.append(row);}
+   for(const spot of CHECKINS){const row=box('article',null,'life2-card pc-card'),here=near(p(),spot,12),title=box('strong');title.append(ui3Icon(stamps().includes(spot.id)?'check-circle':'lock-stamps',{size:18}),document.createTextNode(name(spot)));row.append(title);if(here){row.append(box('small',lang==='en'?spot.frameEn:spot.frame));if(spot.night&&day()>=6&&day()<18)row.append(box('small',tr('Ghé lại khi lên đèn nhé.','Come back after the lights turn on.')));else button(row,tr('Lấy dấu','Collect stamp'),async()=>{if(await command('stamp',spot.id))issue(tr('Đã có dấu check-in rồi!','Check-in stamp collected!'));}).dataset.coach='life.checkin';button(row,tr('Mở chế độ ảnh','Open photo mode'),()=>{closeActivity();closePhone();game.openPhoto?.();});}else button(row,tr('Chỉ đường','Directions'),()=>{setDestination({...spot,label:name(spot)});closeActivity();openPhone('maps');}).dataset.coach='life.checkin.route';root.append(row);}
   }
  }
- const app={id:'thu-vui',title:{vi:'Thú vui',en:'Leisure'},icon:'assets/uikit/icons/quest.svg',order:9,solo:true,mount(host,_context,params){root=host;if(['fish','kite','photo'].includes(params?.leisure))active=params.leisure;active||='fish';render();refresh();},unmount(){root=null;notice=null;}};
- registerPhoneApp(app);
- const offInteract=addInteraction(pos=>{const hits=[];for(const [list,kind,r] of [[FISHING_SPOTS,'fish',22],[KITE_FIELDS,'kite',85],[CHECKINS,'photo',12]])for(const spot of list){const d=Math.hypot(pos.x-spot.x,pos.z-spot.z);if(d<r)hits.push({kind:'life2',label:`<b>E</b> — ${tr('Thử việc này','Try this')}: ${name(spot)}`,d,run(){active=kind;document.dispatchEvent(new CustomEvent('hp3d:experience-start',{detail:{source:spot.id}}));openPhone('activities',{activity:'thu-vui'});}});}return hits;});
+ const app={id:'thu-vui',title:{vi:'Thú vui',en:'Leisure'},icon:'assets/uikit/icons/quest.svg',order:9,solo:true,mount(host,_context,params){_context.overlay?.setTitle(tr('Thú vui phố Cảng','Harbour City Leisure'),tr('Câu cá · Thả diều · Check-in','Fishing · Kites · Check-ins'),'activities');root=host;if(['fish','kite','photo'].includes(params?.leisure))active=params.leisure;active||='fish';render();refresh();},unmount(){root=null;notice=null;}};
+ registerPhoneApp(app,game);
+ app.directory=(host,context)=>{
+  const target=box('section',null,'a4-life-list');host.append(target);
+  for(const [id,title,list,glyph] of [['fish',tr('Câu cá','Fishing'),FISHING_SPOTS,'activities'],['kite',tr('Thả diều','Kites'),KITE_FIELDS,'kite'],['photo','Check-in',CHECKINS,'camera']]){
+   const sorted=[...list].sort((a,b)=>Math.hypot(p().x-a.x,p().z-a.z)-Math.hypot(p().x-b.x,p().z-b.z));
+   for(const [index,spot] of sorted.entries()){
+    const row=box('article',null,'a4-life-row');row.append(ui3Icon(glyph));const words=box('div');
+    const view=button(words,title+' · '+name(spot),()=>openActivity('thu-vui',{leisure:id}));view.classList.add('a4-life-name');view.dataset.coach=id==='photo'&&index===0?'life.checkin.tab':'life.view.'+spot.id;
+    words.append(box('small',Math.round(Math.hypot(p().x-spot.x,p().z-spot.z))+' m'));row.append(words);
+    const route=button(row,'',()=>{setDestination({...spot,label:name(spot)});context.openApp('maps');});route.classList.add('a4-life-route');route.append(ui3Icon('navigate',{size:20}));route.setAttribute('aria-label',tr('Chỉ đường: ','Directions: ')+name(spot));target.append(row);
+   }
+  }
+ };
+ const offInteract=addInteraction(pos=>{const hits=[];for(const [list,kind,r] of [[FISHING_SPOTS,'fish',22],[KITE_FIELDS,'kite',85],[CHECKINS,'photo',12]])for(const spot of list){const d=Math.hypot(pos.x-spot.x,pos.z-spot.z);if(d<r)hits.push({kind:'life2',label:`<b>E</b> — ${tr('Thử việc này','Try this')}: ${name(spot)}`,d,run(){active=kind;document.dispatchEvent(new CustomEvent('hp3d:experience-start',{detail:{source:spot.id}}));openActivity('thu-vui',{leisure:kind});}});}return hits;});
  const offPose=addPose(()=>{const spot=cast&&castPhase(cast,now())!=='expired'&&FISHING_SPOTS.find(s=>s.id===cast.spotId);return spot&&near(p(),spot,8)?{x:p().x,z:p().z,yaw:spot.waterDz<0?0:Math.PI,sit:true}:null;});
  const offFrame=on('frame',(dt)=>{if(cast){if(Number.isFinite(now())&&now()>Date.parse(cast.expiresAt)+8000){cast=null;clearGroup(fishGroup);}else if(Math.random()<.02)paintFishing();}if(kiteId){const field=KITE_FIELDS.find(s=>s.id===kiteField);if(!field||!near(p(),field,85)||!canFly()){stopKite();if(field&&near(p(),field,85))issue(tr('Gió hoặc thời tiết đã đổi, thu diều nhé.','The wind or weather changed; kite reeled in.'));}else{flyingLine+=(windLine-flyingLine)*Math.min(1,dt*.8)*Math.max(.2,wind());if(Math.random()<.02)paintKites();}}for(const actor of company){actor.rig.group.visible=Math.hypot(p().x-actor.x,actor.z-p().z)<110;if(actor.rig.group.visible)actor.rig.head.rotation.y=Math.sin(performance.now()*.0007+actor.x)*.12;}
   if(root?.isConnected){const key=[nearest([MARKET],60)?.id,nearest(FISHING_SPOTS,22)?.id,nearest(KITE_FIELDS,85)?.id,nearest(CHECKINS,12)?.id].join('|');if(key!==lastLocationKey){lastLocationKey=key;render();}}

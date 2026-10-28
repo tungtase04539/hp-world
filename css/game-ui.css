@@ -5,20 +5,20 @@ body { --ui-bg:var(--pc-color-deep); --ui-fg:var(--pc-color-cream); }
 }
 :is(.rpPanel,#shareDlg,#chanCard,.appearance-card) :is(button,input,select,textarea) {min-height:44px;font-size:1rem;border-color:var(--pc-color-line);}
 :is(.frStatus,#frPane h4,.rpNote) {color:var(--pc-color-muted);}
-:is(dialog,.dot3q-book,.dot3q-menu,.dot3q-panel,.acct-card,.friendsCard,.wardrobeCard,#map2,#dialogue,#infoPanel,#helpModal,#minigame,#chatMenu,#playersPanel,#supportLine,#audioMix) {
+:is(dialog:not(.act-overlay),.dot3q-book,.dot3q-menu,.dot3q-panel,.acct-card,.friendsCard,.wardrobeCard,#map2,#dialogue,#infoPanel,#helpModal,#minigame,#chatMenu,#playersPanel,#supportLine,#audioMix) {
   color:var(--pc-color-cream)!important;background:var(--pc-color-deep)!important;
   border:1px solid var(--pc-color-line)!important;border-radius:var(--pc-radius-medium);box-shadow:var(--pc-shadow-panel);
   font-family:"Be Vietnam Pro",sans-serif;font-size:var(--pc-font-body);overflow-wrap:anywhere;
 }
-:is(dialog,.dot3q-book,.dot3q-menu,.acct-card,#infoPanel,#helpModal,#minigame,#dialogue) {max-width:calc(100vw - 24px);max-height:85dvh;overflow-y:auto;overscroll-behavior:contain;}
-:is(dialog,.dot3q-book,.dot3q-menu,.acct-card,#map2,#infoPanel,#helpModal,#minigame,#chatBox,#playersPanel,#supportLine) :is(button,input,select,textarea) {
+:is(dialog:not(.act-overlay),.dot3q-book,.dot3q-menu,.acct-card,#infoPanel,#helpModal,#minigame,#dialogue) {max-width:calc(100vw - 24px);max-height:85dvh;overflow-y:auto;overscroll-behavior:contain;}
+:is(dialog:not(.act-overlay),.dot3q-book,.dot3q-menu,.acct-card,#map2,#infoPanel,#helpModal,#minigame,#chatBox,#playersPanel,#supportLine) :is(button,input,select,textarea) {
   min-height:44px;font:inherit;font-size:1rem;color:var(--pc-color-cream);background:var(--pc-color-panel);border:1px solid var(--pc-color-line);border-radius:8px;padding:8px 12px;max-width:100%;
 }
-:is(dialog,.dot3q-book,.dot3q-menu,.acct-card,#map2) :is(p,label,li) {line-height:1.6;}
-:is(dialog,.dot3q-book,.dot3q-menu,.acct-card,#map2) a {color:var(--pc-color-sun);}
+:is(dialog:not(.act-overlay),.dot3q-book,.dot3q-menu,.acct-card,#map2) :is(p,label,li) {line-height:1.6;}
+:is(dialog:not(.act-overlay),.dot3q-book,.dot3q-menu,.acct-card,#map2) a {color:var(--pc-color-sun);}
 :is(button,input,select,textarea,a):focus-visible {outline:3px solid var(--pc-color-focus);outline-offset:3px;}
-:is(dialog,.dot3q-book,.dot3q-menu,.acct-card,.rpPanel,#map2,#infoPanel,#helpModal,#minigame,#playersPanel,#supportLine) button {min-width:44px;}
-:is(dialog,#map2,#chatBox) :is(input,textarea)::placeholder {color:var(--pc-color-muted);opacity:1;}
+:is(dialog:not(.act-overlay),.dot3q-book,.dot3q-menu,.acct-card,.rpPanel,#map2,#infoPanel,#helpModal,#minigame,#playersPanel,#supportLine) button {min-width:44px;}
+:is(dialog:not(.act-overlay),#map2,#chatBox) :is(input,textarea)::placeholder {color:var(--pc-color-muted);opacity:1;}
 /* Legacy pixel text must also follow the accessibility scale. Decorative emoji keep their size. */
 :is(#dlgText,#helpBody,#infoPanel p,#minigame p,.acct-card p,.rpNote,.frStatus) {font-size:1rem;}
 #dlgName {font-size:1.125rem;}
@@ -28,7 +28,7 @@ body { --ui-bg:var(--pc-color-deep); --ui-fg:var(--pc-color-cream); }
 #chatLog .chatLine {font-size:1rem;}
 .map2Legend {font-size:.875rem!important;white-space:normal;}
 html[data-pc-text=large] {font-size:125%;}
-html[data-pc-text=large] :is(dialog,.dot3q-book,.dot3q-menu,.acct-card,#dialogue,#helpModal,#infoPanel,#chatBox) {font-size:1rem;}
+html[data-pc-text=large] :is(dialog:not(.act-overlay),.dot3q-book,.dot3q-menu,.acct-card,#dialogue,#helpModal,#infoPanel,#chatBox) {font-size:1rem;}
 .hud-settings {display:grid;gap:12px;margin-block:20px;padding-block:12px;border-top:1px solid var(--pc-color-line);}
 .hud-settings label {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
 .hud-settings input[type=checkbox] {width:24px;min-height:24px;accent-color:var(--pc-color-sun);}

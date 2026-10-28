@@ -7,7 +7,8 @@ import { seatCafe } from '../../js/life_transport.js';
 import { BENCHES,benchSeatWorld } from '../../js/shared/benches.js';
 import { ACTION,CAPS,EVENT,S2C,ACTION_RESULT } from '../../js/shared/protocol.js';
 test('LD-LIFE1 real HTTP + two WS clients: position, turns, award, D1 seating and idempotent purchase',async()=>{
-  const s=await bootTestServer({INVITE_REQUIRED:'false',QUEST3_ENABLED:'true'},{ports:{game:10053,admin:10054}}),timers=[];
+  const gamePort=Number(process.env.LIFE_GAME_PORT||10053);
+  const s=await bootTestServer({INVITE_REQUIRED:'false',QUEST3_ENABLED:'true'},{ports:{game:gamePort,admin:gamePort+1}}),timers=[];
   try{
     assert.equal((await post(s,'/v1/life',{})).status,401);
     async function player(nick,p){
@@ -20,7 +21,9 @@ test('LD-LIFE1 real HTTP + two WS clients: position, turns, award, D1 seating an
     const call=(who,action,point,extra={})=>post(s,'/v1/life',{action,point,requestId:crypto.randomUUID(),...extra},{authorization:'Bearer '+who.auth.accessToken});
     assert.equal((await call(a,'join',chess.id)).status,200);assert.equal((await call(b,'join',chess.id)).status,200);
     assert.equal((await call(b,'move',chess.id,{from:27,to:36})).body.error,'wait_turn');
-    assert.equal((await call(a,'move',chess.id,{from:54,to:45})).body.game.ply,1);assert.equal((await call(b,'poll',chess.id)).body.game.ply,1);
+    const moved=await call(a,'move',chess.id,{from:54,to:45});assert.equal(moved.body.game.ply,1);
+    assert.deepEqual(moved.body.game.last,{from:54,to:45});assert.equal(moved.body.game.moveLog[0].text,'Tốt 9 tiến 1');
+    const seen=await call(b,'poll',chess.id);assert.equal(seen.body.game.ply,1);assert.deepEqual(seen.body.game.last,moved.body.game.last);
     assert.equal((await call(b,'move',chess.id,{from:27,to:36})).body.game.ply,2);assert.equal((await call(b,'resign',chess.id)).body.game.winner,'red');
     assert.ok((await call(a,'poll',chess.id)).body.achievements.some(a=>a.achievement==='garden_chess'));
     const index=BENCHES.findIndex(p=>p.id==='opera-tea'),cafe=BENCHES[index],c=await player('BanTra',benchSeatWorld(index,0));

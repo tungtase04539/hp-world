@@ -12,7 +12,13 @@ const faces = [...css.matchAll(/@font-face\s*\{([^}]+)\}/g)].map(m => m[1]);
 const expected = { 'Baloo 2': [600, 700, 800], 'Be Vietnam Pro': [400, 500, 600, 700], 'Saira Condensed': [600, 700] };
 
 test('every UI3 family/weight has all three unicode subsets and swap WOFF2', () => {
-  assert.equal(faces.length, 27);
+  assert.equal(faces.length, 28);
+  const chess=faces.filter(s=>s.includes("font-family: 'Noto Serif TC Chess'"));
+  assert.equal(chess.length,1);
+  const subset=JSON.parse(read('docs/brand/ui3-chess-font.json'));
+  assert.deepEqual([...chess[0].matchAll(/U\+([0-9A-F]+)/g)].map(m=>parseInt(m[1],16)),subset.codepoints);
+  assert.match(chess[0],/font-weight: 900/);
+  assert.match(chess[0],/font-display: swap/);
   for (const [family, weights] of Object.entries(expected)) for (const weight of weights) {
     const group = faces.filter(s => s.includes(`font-family: '${family}'`) && s.includes(`font-weight: ${weight};`));
     assert.equal(group.length, 3, `${family}/${weight}`);
