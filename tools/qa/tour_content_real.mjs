@@ -74,7 +74,11 @@ async function walk(point,{run=fast,replans=0}={}){
    if(stuck>32){if(v.mounted&&recoveries++<2){console.log('Reverse around obstacle',recoveries);await control(['s'],2200);await control(['w',recoveries%2?'a':'d'],1200);stuck=0;continue;}if(replans<6){console.log('Replan around moving traffic',replans+1);return walk(point,{run,replans:replans+1});}throw Error('Walking collision at '+JSON.stringify({target,v}));}
    const f=-Math.sin(v.y)*v.dx-Math.cos(v.y)*v.dz,r=Math.cos(v.y)*v.dx-Math.sin(v.y)*v.dz;
    const keys=[];if(v.mounted){const err=Math.atan2(Math.sin(Math.atan2(v.dx,v.dz)-v.heading),Math.cos(Math.atan2(v.dx,v.dz)-v.heading));keys.push(v.speed>(Math.abs(err)>.4||distance<8?2:7)?'s':'w');if(Math.abs(err)>.1)keys.push(err>0?'a':'d');}else{if(Math.abs(f)>.03)keys.push(f>0?'w':'s');if(Math.abs(r)>.03)keys.push(r>0?'d':'a');if(run)keys.push('Shift');}
-   const magnitude=Math.max(Math.abs(f),Math.abs(r));await control(keys,distance<5?70:160,v.mounted?null:{forward:f/magnitude,right:r/magnitude});
+   // A straight, clear motorcycle leg holds the real throttle longer instead of
+   // repeatedly releasing it during browser/CDP overhead. Turns and approaches
+   // retain the short feedback interval; no clock, pose or progress is changed.
+   const duration=distance<5?70:fast&&v.mounted&&distance>25&&keys.length===1?600:160;
+   const magnitude=Math.max(Math.abs(f),Math.abs(r));await control(keys,duration,v.mounted?null:{forward:f/magnitude,right:r/magnitude});
    if(n===1199)throw Error('Route timeout');
   }
  }
@@ -148,11 +152,11 @@ try{
   else if(obs==='coach:motorbike'){await click('tour-motorbike');await p.waitForTimeout(1000);}
   else if(obs==='coach:red-light'){if(!await p.evaluate(()=>!!__hp.pState.mounted)){await app('contacts');await p.locator('[data-coach="contact.moto"]').click();await closePhone();}await walk({x:-1202,z:310});await walk(npcs.find(n=>n.id==='tour_thoa').publicPoint);}
   else if(obs==='vehicle:dismount')await click('tour-dismount');
-  else if(obs==='quan:open'){await walk({x:-1061,z:210});await click('tour-cart');await p.locator('[data-coach="quan.name"]').fill('Bát đầu tiên');await p.locator('.quan-app select').first().selectOption('banh_da_cua');await p.locator('[data-coach="quan.open"]').click();await p.waitForTimeout(800);await openStory();}
+  else if(obs==='quan:open'){await walk({x:-1061,z:210});await click('tour-cart');await p.locator('#phone select:has(option[value="banh_da_cua"])').selectOption('banh_da_cua');await p.locator('[data-coach="quan.name"]').fill('Bát đầu tiên');await p.locator('[data-coach="quan.open"]').click();await p.waitForTimeout(800);await openStory();}
   else if(e==='hp3d:quan:ingredients'){await click('tour-cart');await p.locator('[data-coach="quan.ingredients"]').click();await p.waitForTimeout(600);await openStory();}
   else if(obs==='quan:cooked'){await click('tour-cart');await p.locator('[data-coach="quan.cook"]').click();for(let i=0;i<3;i++)await p.locator('[data-coach="quan.prepare"]').click();await p.waitForTimeout(800);await openStory();}
-  else if(e==='hp3d:quan:sale'){await p.waitForTimeout(30500);await click('tour-cart');await p.getByRole('button',{name:'Mời khách NPC',exact:true}).click();await p.waitForTimeout(700);await openStory();}
-  else if(e==='hp3d:contact:ride'){await click('tour-contact');await p.getByRole('button',{name:'Gọi xe',exact:true}).click();await openStory();}
+  else if(e==='hp3d:quan:sale'){await p.waitForTimeout(30500);await click('tour-cart');await p.getByRole('button',{name:'Mời khách trong phố',exact:true}).click();await p.waitForTimeout(700);await openStory();}
+  else if(e==='hp3d:contact:ride'){await click('tour-contact');await p.locator('#phone .social-row').filter({hasText:'Chú Lâm'}).click();await p.getByRole('button',{name:'Gọi xe',exact:true}).click();await openStory();}
   else if(obs==='seat:sat'){await walk({x:17.6,z:68.57});await click('tour-tea-seat');await p.waitForTimeout(700);}
   else if(obs==='life:cafe-drink'){if(!await p.evaluate(()=>!!__hp.pState.sit)){await closePhone();if(mobile)await p.locator('#ctxBtn').tap();else await p.keyboard.press('e');await openStory();}await click('tour-tea');}
   else if(e==='hp3d:talent:chosen'){await click('tour-talent');await p.getByRole('button',{name:'Chọn nhánh đầu',exact:true}).click();await openStory();}
