@@ -34,6 +34,14 @@
       "why": "Original HTML-rendered photo labels; source and SHA256 in assets/ui3/photo-labels.json"
     },
     {
+      "glob": "assets/ui3/wall-day.webp",
+      "why": "P-SHELL original owner-generated daytime phone wallpaper"
+    },
+    {
+      "glob": "assets/ui3/wall-night.webp",
+      "why": "P-SHELL original owner-generated nighttime phone wallpaper"
+    },
+    {
       "glob": "assets/ui3/icons.svg",
       "why": "UI3 original design icon sprite shared by phone, HUD and entry screens"
     },

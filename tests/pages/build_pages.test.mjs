@@ -238,6 +238,19 @@ test('kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GL
     assert.equal(createHash('sha256').update(bytes).digest('hex'), record.sha256, record.file);
     PHOTO_OK.add(record.file);
   }
+  // UI3 wallpapers are the two owner-commissioned, hashed derivatives only.
+  const wallpapers = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/brand/ui3-phone-wallpapers.json'), 'utf8')).assets;
+  assert.deepEqual(wallpapers.map(r => r.path).sort(), ['assets/ui3/wall-day.webp', 'assets/ui3/wall-night.webp']);
+  for (const record of wallpapers) {
+    assert.ok(rules.exact.has(record.path.toLowerCase()), record.path);
+    assert.ok(record.bytes <= 500000 && record.prompt && record.model === 'gpt-image-2.5-sunburst', record.path);
+    const entry = p.plan.find(e => e.path === record.path);
+    const bytes = execFileSync('git', ['-C', ROOT, 'cat-file', 'blob', entry.oid], { maxBuffer: 1 << 26 });
+    assert.equal(bytes.length, record.bytes, record.path);
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), record.sha256, record.path);
+    assert.ok(paths.includes(record.path), record.path);
+    PHOTO_OK.add(record.path); BRAND_IMAGES.add(record.path);
+  }
   assert.ok(!paths.some((x) => !PHOTO_OK.has(x) && (/^(audit|server|docs|tools|tests)\//.test(x) || /\.(md|jpe?g|webp|gif|bmp|tiff?|heic|avif)$/i.test(x))));
   // PNG đã duyệt: bốn atlas/mask nhóm A đích danh, cùng biểu tượng PWA tự dựng.
   // Biểu tượng vẫn phải trùng TỪNG BYTE bản tools/gen_icons.mjs sinh ra.
