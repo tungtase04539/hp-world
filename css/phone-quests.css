@@ -1,0 +1,31 @@
+.u3-quests{padding:var(--space-4);color:var(--ink);font:var(--body-s-weight) var(--body-s-size)/var(--body-s-line) var(--font-ui);background:var(--bg);min-height:100%;box-sizing:border-box}
+#phone .u3-quests :is(h2,h3,h4){font-family:var(--font-display);color:var(--ink);margin:var(--space-2) 0;font-size:var(--title-size);line-height:var(--title-line)}
+.u3-quest-tabs{display:flex;gap:var(--space-1);padding:var(--space-1);border-radius:var(--radius-pill);background:var(--fill-quiet);margin-bottom:var(--space-3)}
+#phone .u3-quest-tabs button{flex:1;min-width:0;min-height:44px;border:0;border-radius:var(--radius-pill);padding:var(--space-2);font:600 var(--label-size)/var(--label-line) var(--font-ui);background:transparent;color:var(--ink-2)}
+#phone .u3-quest-tabs button[aria-selected=true]{background:var(--accent);color:var(--on-accent);box-shadow:var(--glow-accent)}
+.u3-quest-content{display:flex;flex-direction:column;gap:var(--space-3)}
+#phone .u3-quests .u3-button{min-height:44px;white-space:normal;font:600 var(--body-s-size)/var(--body-s-line) var(--font-ui);background:var(--accent-soft);color:var(--accent-ink);border:0;border-radius:var(--radius-pill);padding:var(--space-2) var(--space-3);margin:0;box-shadow:none}
+.u3-quest-row{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3);border:1px solid var(--line);background:var(--card);border-radius:var(--radius-card);box-shadow:var(--shadow-1)}
+.u3-quest-well{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-ink)}
+.u3-quest-row-text{flex:1;min-width:0}.u3-quest-row-text strong{font-size:15px;font-weight:600}.u3-quest-row-text small,.u3-tour-stop small{display:block;color:var(--ink-2);font-size:var(--label-size);line-height:18px;margin-top:var(--space-1)}
+.u3-quest-meta{color:var(--ink-2);margin:0}.u3-tour-progress{padding:var(--space-4);border-radius:var(--radius-card);background:var(--sun-soft);color:var(--ink)}
+.u3-tour-progress>span{float:right;font:700 var(--data-m-size)/var(--data-m-line) var(--font-data)}
+.u3-tour-next p{margin:var(--space-2) 0}.u3-tour-next small{display:block;margin-bottom:var(--space-3);color:var(--ink-2)}
+#phone .u3-tour-next .u3-button{background:var(--accent);color:var(--on-accent);min-height:48px}
+.u3-tour-itinerary{padding:var(--space-3);background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);box-shadow:var(--shadow-1)}
+#phone .u3-tour-stop{display:flex;align-items:center;gap:var(--space-3);width:100%;min-height:56px;border:0;border-radius:var(--radius-key);background:transparent;color:var(--ink);padding:var(--space-2);text-align:left;font:600 var(--body-s-size)/var(--body-s-line) var(--font-ui)}
+#phone .u3-tour-stop.is-current{background:var(--sun-soft)}.u3-tour-number{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--fill-quiet);font-family:var(--font-data)}
+.is-done .u3-tour-number{background:var(--green-soft);color:var(--ink)}.is-current .u3-tour-number{background:var(--sun);color:var(--on-sun)}
+.u3-quest-scenes,.u3-quest-guide{padding:var(--space-3);border-radius:var(--radius-card);background:var(--glass-solid);border:1px solid var(--line)}
+.u3-quests summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;gap:var(--space-2)}.u3-quests summary::before{content:'+';font-family:var(--font-data);font-size:24px}.u3-quests details[open]>summary::before{content:'−'}
+#phone .u3-quest-story #story3-panel{position:static!important;width:auto!important;max-height:none!important;padding:0!important;background:transparent!important;color:var(--ink)!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+#phone .u3-quest-story #story3-panel[hidden]{display:none!important}
+#phone .u3-quest-story .pc-btn{display:inline-flex;align-items:center;gap:var(--space-2);min-height:44px;border:1px solid var(--line);border-radius:var(--radius-pill);padding:var(--space-2) var(--space-3);background:var(--card);color:var(--ink);font:600 var(--body-s-size)/var(--body-s-line) var(--font-ui)}
+#phone .u3-quest-story .pc-btn:disabled{background:var(--fill-quiet);color:var(--ink-2);opacity:1;cursor:not-allowed}
+.u3-story-picker{padding:var(--space-2);border-radius:var(--radius-key);background:var(--fill-quiet)}.u3-story-picker nav{display:grid;gap:var(--space-2);max-height:240px;overflow:auto}
+#phone .u3-story-picker button{text-align:left;justify-content:flex-start;width:100%}#phone .u3-story-picker button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent-ink)}
+#phone .u3-quests :is(button,summary):focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.u3-quest-guide :is(p,small){color:var(--ink-2)}
+#phone .u3-quest-tabs button:first-child{flex:1.45}
+#phone .u3-tour-stop{min-height:44px;padding:var(--space-1) var(--space-2)}
+#phoneScreen:has(>.u3-quests){padding:0}

@@ -81,7 +81,7 @@ try {
     const began=Date.now(),row={chapter,walk:[],readSeconds:0,rideSeconds:0,nodes:[]};run.chapters.push(row);save();
     for(const q of catalog.filter(q=>q.id.startsWith(`story.${chapter}.`))){
      console.log(run.mode,q.id);save();
-     await p.selectOption('[data-story-select="quest"]',q.id);
+     await p.locator('.u3-story-picker').evaluate(e=>e.open=true);await p.locator(`[data-story-select="quest"][data-quest-id="${q.id}"]`).click();
      await closePhone(p);
      await p.evaluate(async()=>{const h=window.__hp;if(h.pState.sit)(await import('/js/ui/bench.js')).standUp(h);});
      const target=story2ScenePoint(q.id);

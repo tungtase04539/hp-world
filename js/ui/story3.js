@@ -3,7 +3,7 @@ import { cdeImage } from './cde_art.js';
 import { createStoryPresence, storyBranches, storyBranchOption, storyTargets, storyPlayable } from '../shared/story3.js';
 import { questNpcPublicPoints } from '../quest_mapbridge.js';
 import { eligible, dialogueNodeAllowed } from '../shared/quest3.js';
-import { icon } from './port-kit.js';
+import { icon } from '../ui3/icon.js';
 import { calendarEligible, hasStoryDeskNotes } from '../shared/content4.js';
 import { saveTimeMode } from '../game_time.js';
 import { notify, openPhone, closePhone, registerPhoneApp } from '../phone/registry.js';
@@ -111,7 +111,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
   function append(tag, value) { const e = document.createElement(tag); e.textContent = value; shell.appendChild(e); return e; }
   function button(label, run, action, optionId) {
     const b = append('button', label); b.type = 'button'; b.className = 'pc-btn'; b.style.margin = 'var(--pc-space-1)';
-    b.prepend(icon(action === 'claim' ? 'gift' : action ? 'quest' : 'close'));
+    b.prepend(icon(action === 'claim' ? 'gift' : action ? 'flag' : 'close'));
     if (action) b.dataset.storyAction = action;
     if (optionId) b.dataset.optionId = optionId;
     b.onclick = e => { e.stopPropagation(); run(); }; return b;
@@ -190,11 +190,10 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
       append('p', completed ? tr('Bạn đã hoàn thành các cảnh hiện có. Cảm ơn bạn đã cùng giữ những câu chuyện của phố!', 'You have completed the available scenes. Thank you for keeping the city’s stories alive!') : tr('Chưa có truyện mới. Bạn cứ đi dạo quanh phố nhé.', 'No new stories yet. Feel free to explore the city.'));
       return;
     }
-    const select = document.createElement('select'); select.dataset.storySelect = 'quest'; select.setAttribute('aria-label', tr('Chọn cảnh', 'Select scene'));
-    select.className = 'pc-input';
-    Object.assign(select.style, { minHeight: '48px', width: '100%', maxWidth: '100%', font: 'inherit', color: 'inherit', background: 'var(--pc-color-deep)' });
-    for (const q of available) { const o = document.createElement('option'); o.value = q.id; const order = /^story\.(\d+)\.(\d+)$/.exec(q.id); o.textContent = (order ? `${tr('Chương', 'Chapter')} ${order[1]} · ${tr('Cảnh', 'Scene')} ${order[2]} — ` : '') + text(q.title); select.appendChild(o); }
-    select.value = selectedId; select.onchange = () => { selectedId = select.value; requestedId = selectedId; message = ''; render(); }; shell.appendChild(select);
+    const picker=append('details','');picker.className='u3-story-picker';
+    const summary=document.createElement('summary');summary.textContent=text(available.find(q=>q.id===selectedId)?.title)||tr('Chọn cảnh','Choose a scene');picker.append(summary);
+    const choices=document.createElement('nav');choices.setAttribute('aria-label',tr('Chọn cảnh','Choose a scene'));picker.append(choices);
+    for(const q of available){const choice=document.createElement('button');choice.type='button';choice.className='pc-btn';choice.dataset.storySelect='quest';choice.dataset.questId=q.id;choice.textContent=text(q.title);choice.setAttribute('aria-pressed',String(q.id===selectedId));choice.onclick=()=>{selectedId=q.id;requestedId=q.id;message='';render();shell.querySelector('summary')?.focus();};choices.append(choice);}
     const current = quests.find(q => q.id === selectedId), p = ps.find(p => p.questId === selectedId);
     const q = p?.choices?.definition ?? current;
     document.dispatchEvent(new CustomEvent('hp:hud-objective',{detail:{title:text(q.title),task:tr('Mở sổ tay để tiếp tục','Open notebook to continue'),...(['done','claimed'].includes(p?.status)?{distance:''}:{})}}));
@@ -349,9 +348,9 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     if (targetText && target) targetText.textContent = `${tr('Điểm hẹn', 'Meeting point')}: ${targetLabel(currentTarget)} · ${direction(target)} · ${Math.hypot(pos.x - target.x, pos.z - target.z).toFixed(1)} m · ${tr('giờ game', 'game hour')} ${ctx.dayNight.clockString}${currentTarget?.npcId && !npcOpen(currentTarget.npcId) ? shell.dataset.deskFallback === 'true' ? tr(' · Có lời nhắn ngoài ca.', ' · Written note available.') : tr(' · Đang đóng cửa; chờ giờ mở.', ' · Closed; wait until opening.') : ''}`;
     for (const { b, target: t, schedule } of gates) b.disabled = b.dataset.awaitAck==='true' || busy || !presence.verify(pos, t) || schedule && !!t?.npcId && !npcOpen(t.npcId) && shell.dataset.deskFallback !== 'true';
   }
-  ctx.mountStory=(container)=>{container.append(shell);shell.hidden=false;render();};
+  ctx.mountStory=(container,options={})=>{container.append(shell);shell.hidden=false;render();};
   ctx.unmountStory=()=>{shell.hidden=true;host.append(shell);};
-  const mountFromEvent=()=>{host.append(shell);const screen=document.getElementById('phoneScreen');screen.replaceChildren();ctx.mountStory(screen);};
+  const mountFromEvent=()=>{host.append(shell);const screen=document.getElementById('phoneScreen'),body=screen?.querySelector('.u3-quest-story');if(body){body.parentElement.open=true;ctx.mountStory(body,{tab:'tour'});}else if(screen){ctx.mountStory(screen);}};
   document.addEventListener('hp:hud-story-open',mountFromEvent);document.addEventListener('hp:hud-story-close',ctx.unmountStory);
   return { show(id,compact=false) { if (id) { selectedId = id; requestedId = id; } presence.reset(); shell.hidden = compact; render(); if(!compact)openPhone('quests',{story:true}); const active=progress().find(p=>p.status==='active'&&/^story\./.test(p.questId));ctx.storyChapter=Math.max(progress().some(p=>p.questId==='story.1.3'&&p.status==='claimed')?2:1,Number((active?.questId??selectedId)?.split('.')[1])); }, render, tick, hide(options) { close(options); }, destroy() { close();dead=true;props?.destroy();actions.destroy();observations.destroy();unregisterMessage();document.removeEventListener('hp:hud-story-open',mountFromEvent);document.removeEventListener('hp:hud-story-close',ctx.unmountStory);delete ctx.mountStory;delete ctx.unmountStory;shell.remove(); presence.reset(); }, get element() { return shell; } };
 }

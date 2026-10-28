@@ -32,25 +32,18 @@ function realBuildings() {
   return (real={D,refs});
 }
 const rail = RAIL.map((r) => ({ ...r, box: bounds(r.pts) }));
-const PALETTE = {
-  clean: { land: '#edf3ed', sea: '#9ed1d9', park: '#b9d4b2', building: '#cbd6d0', rail: '#8b9293', casing: '#a1b2aa', major: '#fffaf0', minor: '#fff', foot: '#dbe5dd', ink: '#244052', accent: '#e45b3e' },
-  paper: { land: '#ead9b5', sea: '#a8c1bd', park: '#c6c99b', building: '#d3bb97', rail: '#716553', casing: '#796e55', major: '#f7ebce', minor: '#efe1c0', foot: '#d9cca9', ink: '#4b473d', accent: '#ad6346' },
-  'clean-night': { land: '#192a34', sea: '#16435a', park: '#25453e', building: '#324651', rail: '#65747a', casing: '#45606a', major: '#65727b', minor: '#3c5360', foot: '#2d4651', ink: '#e7f1e7', accent: '#ffac71' },
-  'paper-night': { land: '#282b2a', sea: '#2d4c52', park: '#34473c', building: '#514638', rail: '#776b58', casing: '#6b5948', major: '#a18a66', minor: '#76674f', foot: '#4f4c3e', ink: '#f2d7a9', accent: '#ffb878' },
-};
+let colors;
+export function refreshPalette(){
+ const css=getComputedStyle(document.documentElement),value=n=>css.getPropertyValue('--'+n).trim();
+ colors=Object.fromEntries(['bg','bg-deep','card','glass-solid','ink','ink-2','accent','on-accent','teal','teal-soft','green','green-soft','sun','sun-ink','fill-quiet','line'].map(n=>[n,value(n)]));colors={...colors,land:colors.bg,sea:colors['teal-soft'],park:colors['green-soft'],building:colors['bg-deep'],rail:colors['ink-2'],casing:colors.line,major:colors.card,minor:colors['glass-solid'],foot:colors['bg-deep']};cache.clear();
+}
 const DISTRICTS = [
   { n: 'Khu Nhà hát', x: 170, z: 95 },
   { n: 'Khu Tam Bạc', x: -900, z: 360 },
   { n: 'Khu Cầu Đất', x: -250, z: -540 },
   { n: 'Khu Bến Bính', x: 350, z: -1050 },
 ];
-export function palette(style, night) { return PALETTE[style + (night ? '-night' : '')] || PALETTE.clean; }
-const markerImages=new Map();
-function markerImage(id) {
-  const name={station:'map',port:'anchor',market:'shop',opera:'emote',lake:'location',bridge:'compass'}[id] || 'flag';
-  if(!markerImages.has(name)){const img=new Image();img.src=new URL(`../../assets/uikit/icons/${name}.svg`,import.meta.url).href;markerImages.set(name,img);}
-  const img=markerImages.get(name);return img.complete&&img.naturalWidth?img:null;
-}
+export function palette(style,night){if(!colors)refreshPalette();return colors;}
 function path(o, pts, close = false) { o.beginPath(); o.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) o.lineTo(pts[i][0], pts[i][1]); if (close) o.closePath(); }
 function paintTile(ix, iz, ppm, style, night) {
   const key = `${ix},${iz},${ppm.toFixed(4)},${style},${night}`;
@@ -63,7 +56,7 @@ function paintTile(ix, iz, ppm, style, night) {
     // Sợi giấy và nét mực tự sinh theo tọa độ ô; không dùng ảnh hoặc giao diện của ứng dụng bản đồ khác.
     let seed = (ix * 92837111 ^ iz * 689287499) >>> 0;
     const rand = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
-    o.strokeStyle = night ? 'rgba(244,213,165,.035)' : 'rgba(112,80,47,.065)'; o.lineWidth = .7;
+    o.strokeStyle = p.line; o.lineWidth = .7;
     for (let i = 0; i < 210; i++) { const x = rand() * TILE, y = rand() * TILE, len = 2 + rand() * 14; o.beginPath(); o.moveTo(x, y); o.lineTo(x + len, y + (rand() - .5) * 2); o.stroke(); }
   }
   o.setTransform(ppm, 0, 0, ppm, -x0 * ppm, -z0 * ppm);
@@ -90,7 +83,7 @@ function paintTile(ix, iz, ppm, style, night) {
     for (const w of roads) if (w.c === cls && inside(w.box, box)) { path(o, w.pts); o.stroke(); }
   }
   if (style === 'paper') {
-    o.strokeStyle = night ? 'rgba(255,217,165,.12)' : 'rgba(82,62,45,.20)'; o.lineWidth = .7 / ppm;
+    o.strokeStyle = p.line; o.lineWidth = .7 / ppm;
     if(rb.D){let n=0;o.beginPath();for(const r of rb.refs)if(inside(r.box,box)){o.moveTo(rb.D.x[r.s],rb.D.z[r.s]);for(let v=r.s+1;v<r.e;v++)o.lineTo(rb.D.x[v],rb.D.z[v]);o.closePath();if(++n%64===0){o.stroke();o.beginPath();}}o.stroke();}
     else for (const b of buildings) if (inside(b.box, box)) { path(o, b.p, true); o.stroke(); }
   }
@@ -114,7 +107,7 @@ export function drawBase(o, w, h, cx, cz, metres, yaw, northUp, style, night) {
   o.restore();
   return ppm;
 }
-export function drawLabels(o, w, h, cx, cz, ppm, yaw, northUp, style, night, large, layers, discovered, labels) {
+export function drawLabels(o, w, h, cx, cz, ppm, yaw, northUp, style, night, large, layers, discovered, labels, label) {
   const p = palette(style, night), plot = (x, z) => { const q = worldToScreen(x, z, cx, cz, ppm, yaw, northUp); return [q[0] + w / 2, q[1] + h / 2]; };
   const free=(text,x,y,size,key)=>labels.claim(text,x,y,size,key);
   o.textAlign = 'center'; o.textBaseline = 'middle';
@@ -122,18 +115,15 @@ export function drawLabels(o, w, h, cx, cz, ppm, yaw, northUp, style, night, lar
     if (Math.hypot(lm.x, lm.z) > 1600) continue;
     const [x, y] = plot(lm.x, lm.z); if (x < -30 || y < -30 || x > w + 30 || y > h + 30) continue;
     const found = discovered?.has(lm.id), name = lm.name[lang] || lm.name.vi;
-    o.fillStyle = found ? '#1e9d78' : p.accent; o.beginPath(); o.arc(x, y, large ? 7 : 4, 0, Math.PI * 2); o.fill();
-    if(large){const img=markerImage(lm.id);o.fillStyle='#fff3db';o.fillRect(x-10,y-10,20,20);o.strokeStyle=found?'#1e9d78':p.accent;o.lineWidth=2;o.strokeRect(x-11,y-11,22,22);if(img)o.drawImage(img,x-9,y-9,18,18);}
-    if ((large || ppm > .5) && free(name,x,y-14,large?12:9,`lm:${lm.id}`)) { o.font = `${large ? 600 : 500} ${large ? 12 : 9}px system-ui`; o.lineWidth = 3; o.strokeStyle = p.land; o.strokeText(name, x, y - 14); o.fillStyle = p.ink; o.fillText(name, x, y - 14); }
+    o.fillStyle = found ? p.green : p.accent; o.beginPath(); o.arc(x, y, large ? 7 : 4, 0, Math.PI * 2); o.fill();
+
+    if (large && free(name,x,y-24,12,`lm:${lm.id}`)) label?.(name,x,y-24,'landmark');
   }
   if (labels.showStreet) for (const st of STREETS) {
     const [sx, sy] = plot(st.x, st.z); if (sx < -45 || sy < -15 || sx > w + 45 || sy > h + 15) continue;
     const name = st.n.replace(/^(Đường|Phố) /, ''); if (!free(name,sx,sy,large?12:9,`street:${name}`)) continue;
-    o.save(); o.translate(sx, sy);
-    let a = Math.atan2(st.d[1], st.d[0]) + (northUp ? 0 : Math.PI - yaw);
-    if (a > Math.PI / 2) a -= Math.PI; if (a < -Math.PI / 2) a += Math.PI;
-    o.rotate(a); o.font = `${large ? 12 : 9}px system-ui`; o.lineWidth = 3; o.strokeStyle = p.land; o.strokeText(name, 0, 0); o.fillStyle = p.ink; o.fillText(name, 0, 0); o.restore();
+    if(large)label?.(name,sx,sy,'street');
   }
-  if (large) for (const g of GARDENS) { const [x, y] = plot(g.x, g.z); if (free(g.n,x,y,12,`garden:${g.n}`)) { o.font = 'italic 12px "Times New Roman","Noto Serif",serif'; o.fillStyle = p.ink; o.fillText(g.n, x, y); } }
-  if (large && ppm < 1) for (const d of DISTRICTS) { const [x,y]=plot(d.x,d.z);if(free(d.n,x,y,13,`district:${d.n}`)){o.font='600 13px "Times New Roman","Noto Serif",serif';o.fillStyle=p.ink;o.globalAlpha=.65;o.fillText(d.n,x,y);o.globalAlpha=1;} }
+  if (large) for (const g of GARDENS) { const [x,y]=plot(g.x,g.z);if(free(g.n,x,y,12,`garden:${g.n}`))label?.(g.n,x,y,'garden'); }
+  if (large && ppm < 1) for(const d of DISTRICTS){const [x,y]=plot(d.x,d.z);if(free(d.n,x,y,13,`district:${d.n}`))label?.(d.n,x,y,'district');}
 }

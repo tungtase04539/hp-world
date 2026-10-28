@@ -75,7 +75,7 @@ async function run(fixture){
       await reach(q.giver);
       // Refresh the catalog at the public point, and select the actual UI option.
       if(!await panel.isVisible()){await g.pg.locator('#btnQuest3').click();await g.pg.locator('[data-story-open]').click();}
-      await panel.locator('select[data-story-select]').selectOption(q.id);
+      await panel.locator('.u3-story-picker').evaluate(e=>e.open=true);await panel.locator(`[data-story-select="quest"][data-quest-id="${q.id}"]`).click();
       for(let guard=0;guard<100;guard++){
         const p=(await progress()).find(p=>p.questId===q.id);
         if(p?.status==='claimed'){scene.status='passed';break;}

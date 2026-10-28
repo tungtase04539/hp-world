@@ -145,9 +145,9 @@ try{
     // refreshes its authoritative catalog asynchronously. Retry the read-only
     // selection if that pending mount replaces it. Never write quest state.
     await p.waitForTimeout(1500);
-    await p.locator('#story3-panel [data-story-select="quest"]').selectOption('story.6.3');
+    await p.locator('.u3-story-picker').evaluate(e=>e.open=true);await p.locator('#story3-panel [data-story-select="quest"][data-quest-id="story.6.3"]').click();
     await p.waitForTimeout(1000);
-    const state=await p.locator('#story3-panel').evaluate(el=>({...el.dataset,selected:el.querySelector('select')?.value}));
+    const state=await p.locator('#story3-panel').evaluate(el=>({...el.dataset,selected:el.querySelector('[data-story-select][aria-pressed="true"]')?.dataset.questId}));
     row.postTourSelection.push(state);save();
     if(state.questId==='story.6.3'&&state.status==='claimed')break;
    }

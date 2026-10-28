@@ -42,7 +42,7 @@ export async function verifyOptionalContent({pages,fixture,db,out,relocate}) {
   for(const q of read(family).quests){
    console.log('optional UI',i+1,q.id);
    await arrive(q.giver);
-   await panel.locator('[data-story-select="quest"]').selectOption(q.id);
+   await panel.locator('.u3-story-picker').evaluate(e=>e.open=true);await panel.locator(`[data-story-select="quest"][data-quest-id="${q.id}"]`).click();
    await p.waitForFunction(id=>document.querySelector('#story3-panel')?.dataset.questId===id,q.id);
    await command('start');
    let carried=null,done=false;

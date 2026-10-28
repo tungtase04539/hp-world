@@ -144,7 +144,7 @@ export async function verifyRealOptional({p,out,fixture}){
  async function select(id){
   await open();
   for(let n=0;n<5;n++){
-   await panel.locator('[data-story-select="quest"]').selectOption(id);
+   await panel.locator('.u3-story-picker').evaluate(e=>e.open=true);await panel.locator(`[data-story-select="quest"][data-quest-id="${id}"]`).click();
    await p.waitForTimeout(700);
    if(await panel.getAttribute('data-quest-id')===id)return;
   }
