@@ -74,7 +74,7 @@ test('D9 review: solo static import graph never loads js/net; front door guards 
   await walk('js/brand.js');await walk('js/entry.js');
   const brand=await fs.readFile('js/brand.js','utf8');
   assert.ok(brand.indexOf('if (PUBLIC_SOLO)')<brand.indexOf("await import('./entry.js')"));
-  assert.match(brand,/if \(!PUBLIC_SOLO\) \$\('brandPlay'\)\.after/);
+  assert.match(brand,/if \(!PUBLIC_SOLO\) document\.querySelector\('\.brand-actions'\)\.append\(google\)/);
   assert.match(brand,/if\(!PUBLIC_SOLO &&/);
 });
 

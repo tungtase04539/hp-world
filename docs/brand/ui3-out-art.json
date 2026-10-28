@@ -1,0 +1,60 @@
+{
+  "assets": [
+    {
+      "file": "assets/brand/ui3-out/hero-day.webp",
+      "sha256": "f352e739ea77a0c5200f96df980d4103ebf5744a12ab598505dc7277cf434f2d",
+      "source": "design/v3/img/heroDay.jpg",
+      "sourceSha256": "8160148149442045c2375d58092b1439e89fa3b2ebd7ef6c0c1fdc5d517b2ec3",
+      "model": "gpt-image-2.5-sunburst",
+      "prompt": "Wide cinematic key art for a cozy city-life game, modern painterly illustration: a sunny Vietnamese French-era boulevard in early summer lined with flamboyant trees in full scarlet bloom, petals drifting, yellow colonial facades with green shutters, a grand cream-coloured neoclassical opera-style theatre with columns in the distance, scooters and pedestrians as small silhouettes, warm light, generous calm sky on the left third for a title, no text, no signs, no logos",
+      "generation": "Owner-approved original art generated through tools/ai/oa_image.mjs; no new generation. C-BRAND owns all logos and derivatives.",
+      "transform": {
+        "width": 1536,
+        "format": "webp",
+        "quality": 86
+      }
+    },
+    {
+      "file": "assets/brand/ui3-out/hero-night.webp",
+      "sha256": "f76074c8558ba25c5e5a85087ade826269c6f45bc0d321ed0de1ec260b4a40fc",
+      "source": "design/v3/img/heroNight.jpg",
+      "sourceSha256": "954b18d1be3dd2e0ac439a034f4923fd13cd65381161eb41efbb846de81ccb74",
+      "model": "gpt-image-2.5-sunburst",
+      "prompt": "Wide cinematic key art for a cozy city-life game, modern painterly illustration: blue-hour view of a river port city, tall gantry cranes lit with warm amber lights, an arched bridge, calm water reflections, a row of French-era shophouses with lit windows and a flamboyant tree in red bloom in the foreground, gentle haze, deep navy with amber and teal glows, generous calm sky on the left third for a title, no text, no signs, no logos",
+      "generation": "Owner-approved original art generated through tools/ai/oa_image.mjs; no new generation. C-BRAND owns all logos and derivatives.",
+      "transform": {
+        "width": 1536,
+        "format": "webp",
+        "quality": 86
+      }
+    },
+    {
+      "file": "assets/brand/ui3-out/wall-day.webp",
+      "sha256": "8c401bbd8e79f56648f64c563ad842b8785ac2c665aebab505fd1911536b31ba",
+      "source": "design/v3/img/wallA.jpg",
+      "sourceSha256": "c74fe4461f8284f9c9e1fb62ed19fccf2ceca7cd2f495685bcbed74951e98aef",
+      "model": "gpt-image-2.5-sunburst",
+      "prompt": "Portrait phone wallpaper illustration: a sunny Vietnamese colonial-era street in summer, rows of flamboyant trees in full red bloom, petals drifting, pastel yellow shophouses with green shutters, soft painterly modern illustration, warm light, lots of calm sky space at top, no text, no signs, no people faces",
+      "generation": "Owner-approved original art generated through tools/ai/oa_image.mjs; no new generation. C-BRAND owns all logos and derivatives.",
+      "transform": {
+        "width": 780,
+        "format": "webp",
+        "quality": 86
+      }
+    },
+    {
+      "file": "assets/brand/ui3-out/wall-night.webp",
+      "sha256": "8e6a84f5b3f91ff0f18ef80155e6e6c928b88c49f84e29f153bc5c00efdba5f5",
+      "source": "design/v3/img/wallB.jpg",
+      "sourceSha256": "b09ef68ec9bb4d472b55285dfa66e217e5ceec35c30a4ff1cf28bb8195e9bada",
+      "model": "gpt-image-2.5-sunburst",
+      "prompt": "Portrait phone wallpaper: a river port at blue hour, tall gantry cranes with warm amber lights reflected on calm dark water, an arched bridge in the distance, cinematic, minimal, deep navy tones with amber and teal glows, soft haze, no text, no logos",
+      "generation": "Owner-approved original art generated through tools/ai/oa_image.mjs; no new generation. C-BRAND owns all logos and derivatives.",
+      "transform": {
+        "width": 780,
+        "format": "webp",
+        "quality": 86
+      }
+    }
+  ]
+}

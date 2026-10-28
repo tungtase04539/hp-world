@@ -32,7 +32,9 @@ test('solo VI/EN has no internal promises and covers storage and hosting',()=>{
  assert.match(SOLO_COPY.vi.privacyBody.join(' '),/hp3d\.phone\.met\.v1/);
  assert.match(SOLO_COPY.en.privacyBody.join(' '),/hp3d\.phone\.met\.v1/);
  assert.match(read('js/demo.js'),/if \(PUBLIC_SOLO\) \{/);assert.match(read('js/main.js'),/if \(net\?\.online\) initDemoFeedback/);
- assert.match(read('css/demo.css'),/box-sizing:border-box; max-width:min\(650px,calc\(100vw - 24px\)\)/);
+ const dialogCss=read('css/demo.css');
+ assert.match(dialogCss,/\.demo-dialog\{box-sizing:border-box;width:calc\(100% - 32px\);max-width:650px/);
+ assert.match(dialogCss,/max-height:85dvh;overflow:auto/);
 });
 test('site rewrite retains email and supports future main domain',()=>{
  const src='<link rel="canonical" href="https://phocang.app/"><meta property="og:image" content="https://phocang.app/assets/brand/og.jpg">PHOCANG.APP phocang.app hotro@phocang.app';

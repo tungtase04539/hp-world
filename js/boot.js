@@ -69,14 +69,15 @@ export function createBoot() {
   let cur = null, curAt = 0, doneW = 0, lastPaint = performance.now();
   let ready = false, pendingStart = false, onStart = null, t0 = performance.now();
   // D2-12: dòng mẹo dưới thanh tiến trình. Đổi văn bản theo ngôn ngữ mà KHÔNG nhảy sang mẹo khác.
-  let tipEl = null, tipTimer = 0, tipN = 0;
+  let tipEl = document.getElementById('bootTip'), tipTimer = 0, tipN = 0;
   const paintTip = () => { if (tipEl) tipEl.textContent = tf('tip' + (tipN + 1)); };
   if (bar && bar.parentNode && typeof document !== 'undefined') {
-    tipEl = document.createElement('div');
+    const existingTip=!!tipEl;
+    tipEl ||= document.createElement('div');
     tipEl.id = 'bootTip';
     tipEl.className = 'boot-tip';
     tipEl.classList.add('pc-kit');
-    bar.insertAdjacentElement('afterend', tipEl);
+    if(!existingTip)bar.insertAdjacentElement('afterend', tipEl);
     paintTip();
     tipTimer = setInterval(() => { tipN = (tipN + 1) % TIP_COUNT; paintTip(); }, TIP_MS);
     onLangChange(paintTip);
@@ -86,12 +87,13 @@ export function createBoot() {
     const pct = Math.max(1, Math.min(99, Math.round(frac * 100)));
     if (fill) fill.style.width = pct + '%';
     if (bar) bar.setAttribute('aria-valuenow', String(pct));
+    const percent=document.getElementById('bootPercent');if(percent)percent.textContent=pct+'%';
     const label = tx(cur ? STEPS[cur] : { vi: 'Đang tải mã', en: 'Loading code' });
     if (txt) txt.textContent = `${label}… ${pct}%`;
     if (btn && !ready) {
       btn.textContent = pendingStart
-        ? tx({ vi: `⏳ Vào ngay khi xong… ${pct}%`, en: `⏳ Starting as soon as ready… ${pct}%` })
-        : tx({ vi: `⏳ Đang dựng thành phố… ${pct}%`, en: `⏳ Building the city… ${pct}%` });
+        ? tx({ vi: `Vào ngay khi xong… ${pct}%`, en: `Starting as soon as ready… ${pct}%` })
+        : tx({ vi: `Đang dựng thành phố… ${pct}%`, en: `Building the city… ${pct}%` });
     }
   }
   function close(now) {
@@ -121,6 +123,7 @@ export function createBoot() {
     console.info('[boot] sẵn sàng sau', ms, 'ms (từ lúc dựng UI) — từng bước:', JSON.stringify(durs));
     if (bar) { bar.classList.add('ready'); bar.setAttribute('aria-valuenow', '100'); }
     if (fill) fill.style.width = '100%';
+    const percent=document.getElementById('bootPercent');if(percent)percent.textContent='100%';
     if (txt) txt.textContent = tx({ vi: 'Thành phố đã sẵn sàng · 100%', en: 'City ready · 100%' });
     if (btn) {
       btn.classList.remove('loading');
@@ -152,8 +155,8 @@ export function createBoot() {
   // "Đang dựng…" quay mãi. Lỗi thoáng qua mà khởi động vẫn xong thì finish() ẩn thanh như thường.
   const onFail = () => {
     if (ready) return;
-    if (txt) txt.textContent = tx({ vi: '⚠️ Lỗi khi dựng thế giới — hãy tải lại trang', en: '⚠️ World build failed — please reload' });
-    if (fill) { fill.style.width = '100%'; fill.style.background = '#7a2b2b'; }
+    if (txt) txt.textContent = tx({ vi: 'Lỗi khi dựng thế giới — hãy tải lại trang', en: 'World build failed — please reload' });
+    if (fill) { fill.style.width = '100%'; fill.style.background = 'var(--alert)'; }
   };
   window.addEventListener('error', onFail);
   window.addEventListener('unhandledrejection', onFail);

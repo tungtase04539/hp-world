@@ -1,3 +1,4 @@
+import { STATUS_PAGE } from './status-page.js';
 import crypto from 'node:crypto';
 import { registerImage } from './feedback_image.js';
 import https from 'node:https';
@@ -115,7 +116,7 @@ export async function register(app) {
   app.http.get('/v1/status', publicStatus);
   // status.phocang.app lands here; only the public status page is reachable through this hostname.
   app.http.get('/', (req, res) => res.text('', 302, 'text/plain', { Location: '/status' }));
-  app.http.get('/status', (req, res) => res.text(`<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Phố Cảng — trạng thái</title><h1>Phố Cảng</h1><p id="state">Đang kiểm tra…</p><script>async function refresh(){try{const s=await(await fetch('/v1/status')).json();document.getElementById('state').textContent=(s.state==='maintenance'?'Bảo trì':'Đang chạy')+' · khoảng '+s.onlineApprox+' người · '+s.message+(s.maintenanceStart?' · Lịch: '+s.maintenanceStart+' → '+s.maintenanceEnd:'')}catch{document.getElementById('state').textContent='Không kết nối được máy chủ'}}refresh();setInterval(refresh,30000)</script></html>`, 200, 'text/html; charset=utf-8'));
+  app.http.get('/status', (req, res) => res.text(STATUS_PAGE, 200, 'text/html; charset=utf-8'));
   app.http.get('/robots.txt', (req, res) => res.text('User-agent: *\nDisallow: /\n'));
   let wasActive = active();
   app.bus.on('start', () => app.timers.every(10000, 'ops_maintenance', () => {
