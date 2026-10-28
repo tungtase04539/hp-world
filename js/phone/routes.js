@@ -1,0 +1,52 @@
+// The public launcher is stable; legacy controllers remain independently mountable.
+export const PHONE_APPS = Object.freeze([
+  ['maps','Bản đồ','Map','map','teal'],
+  ['quests','Nhiệm vụ','Quests','flag','accent'],
+  ['messages','Tin nhắn','Messages','chat','green'],
+  ['friends','Bạn bè','Friends','friends','sun'],
+  ['wallet','Ví & cửa hàng','Wallet & shop','bag','sun'],
+  ['tour-stamps','Sổ tem','Stamp book','stamp','accent'],
+  ['talents','Thiên phú','Talents','spark','teal'],
+  ['club','Hội','Club','club','green'],
+  ['home','Nhà','Home','home','accent'],
+  ['quan','Quán','Food stall','bowl','sun'],
+  ['activities','Hoạt động','Activities','calendar-check','green'],
+  ['photo','Máy ảnh','Camera','camera','teal'],
+  ['settings','Cài đặt','Settings','settings','teal'],
+  ['guide','Cẩm nang','Guide','book','accent'],
+].map(([id,vi,en,icon,tint],i)=>Object.freeze({id,title:{vi,en},icon,tint,system:i>=12})));
+
+export const PHONE_REDIRECTS = Object.freeze({
+  maps:['maps'], map:['maps'], quests:['quests'], story:['quests','tour'],
+  'resident-guide':['quests','resident'],
+  messages:['messages'], 'story-messages':['messages','story'], calls:['messages','calls'],
+  contacts:['friends','contacts'], community:['friends','together'],
+  'resident-social':['friends','classmates'], groups:['friends','groups'], friends:['friends'],
+  wallet:['wallet'], 'tour-stamps':['tour-stamps'], talents:['talents'], club:['club'],
+  home:['home'], quan:['quan'], activities:['activities'], photo:['photo'],
+  settings:['settings'], guide:['guide'],
+});
+
+export const PHONE_GROUPS = Object.freeze({
+  quests:[['quests','tour','Chuyến làm quen','City tour'],['resident-guide','resident','Cư dân mới','New resident']],
+  messages:[['story-messages','story','Tin nhắn','Messages'],['messages','mail','Thư quà','Gift mail'],['calls','calls','Cuộc gọi','Calls']],
+  friends:[['contacts','contacts','Danh bạ','Contacts'],['community','together','Chơi cùng','Together'],['resident-social','classmates','Đồng khoá','Classmates'],['groups','groups','Nhóm','Groups']],
+});
+
+export function resolvePhoneRoute(id, params) {
+  const [target,tab]=PHONE_REDIRECTS[id]||[id];
+  return {id:target, sourceId:id, params:{...params,...(tab?{tab:params?.tab||tab}:{})}};
+}
+
+export function phoneRouteController(route, controllers, isSolo) {
+  const allowed=id=>controllers.has(id)&&(!isSolo||controllers.get(id).solo===true);
+  const group=PHONE_GROUPS[route.id];
+  if(!group)return allowed(route.id)?{app:controllers.get(route.id),tabs:[]}:null;
+  // App owners can replace the compatibility tabs with their own complete view.
+  if(controllers.get(route.id)?.unified===true&&allowed(route.id))return {app:controllers.get(route.id),tabs:[]};
+  const tabs=group.filter(([id])=>allowed(id));
+  const explicit=route.params.tab;
+  const selected=tabs.find(([,tab])=>tab===explicit)||(explicit?null:tabs[0]);
+  if(!selected)return null;
+  return {app:controllers.get(selected[0]),tabs,tab:selected[1]};
+}
