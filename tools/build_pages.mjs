@@ -445,7 +445,7 @@ export function makeHeaders() {
     '  Referrer-Policy: strict-origin-when-cross-origin',
     '  X-Frame-Options: SAMEORIGIN',
     '  Cross-Origin-Opener-Policy: same-origin',
-    '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+    '  Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=(), usb=()',  // mic: thoại Hội/nhóm (quyết định demo 'mic bật')
     '  X-Robots-Tag: noindex, nofollow',
     '/assets/*',
     '  Cache-Control: public, max-age=0, must-revalidate',

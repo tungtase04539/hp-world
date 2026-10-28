@@ -2127,6 +2127,7 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
   Worker canonical 308 + HSTS được chuẩn bị và test; chưa deploy. Báo cáo `docs/ops/DOMAIN.md` và bản ngoài repo `phaseD/DOMAIN.md`.
 
 
+- **Header Pages — mic cho thoại (28/10/2026):** `tools/build_pages.mjs` từng ghi `Permissions-Policy: microphone=()` → trình duyệt chặn getUserMedia trên toàn site, thoại online (quyết định demo 'mic bật') hỏng dù QA cục bộ đạt (máy chủ QA không phát _headers). Nay `microphone=(self)`; tests/pages/build_pages.test.mjs khoá lại. Bài học: kiểm 5 phút lúc mở phải đọc header thật của site (`curl -I`).
 ### D3 — vận hành và bảo vệ máy nhà (24/10/2026)
 
 - `server/ops/reliable.mjs`: watchdog HTTP + WS PING/PONG, desired-state file, tự phục hồi local Docker; logon scheduler là script chủ máy tự chạy. `unless-stopped` trên compose; không publish ngoài 127.0.0.1, không tự sửa Windows/tunnel. Tổng CPU game+DB+portal+tunnel 6.75, RAM3.375GiB; restore nháp thêm0.5CPU/512MiB.

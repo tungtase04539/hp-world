@@ -118,6 +118,8 @@ test('_headers: assets revalidate, index/version.json không cache, không có C
   assert.match(h, /\/version\.json\n {2}Cache-Control: no-store/);
   assert.ok(!/Content-Security-Policy|Cross-Origin-Embedder-Policy/.test(h));
   assert.match(h, /X-Content-Type-Options: nosniff/);
+  // thoại online cần mic cùng origin; microphone=() chặn getUserMedia toàn site (lỗi lần mở 28/10)
+  assert.match(h, /Permissions-Policy: [^\n]*microphone=\(self\)/);
   // thử kín: không lập chỉ mục — X-Robots-Tag trong khối /* (mọi đường dẫn) + robots.txt chặn hết
   const all = h.split('\n/assets/*')[0];
   assert.ok(all.startsWith('/*\n') && all.includes('\n  X-Robots-Tag: noindex, nofollow'), all);
