@@ -26,6 +26,31 @@ export async function captcha(siteKey, mount) {
     else { const s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.onload = render; s.onerror = () => finish(true); document.head.append(s); }
   });
 }
+// Visible widget rendered as soon as the entry sheet opens (owner 28/10: players must SEE the check).
+// Verifies while the player types; token() hands out a fresh single-use token and re-arms the widget.
+let turnstileReady;
+function loadTurnstile() {
+  if (window.turnstile) return Promise.resolve();
+  return turnstileReady ||= new Promise((resolve, reject) => { const s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.onload = resolve; s.onerror = () => { turnstileReady = null; reject(new Error('captcha_failed')); }; document.head.append(s); });
+}
+export function captchaWidget(siteKey, mount) {
+  if (!siteKey) throw new Error('captcha_unavailable');
+  const box = document.createElement('div'); box.className = 'u3-captcha'; mount.append(box);
+  let widget = null, token = null, at = 0, failed = false, gone = false; const waiters = [];
+  const flush = () => { while (waiters.length) { const w = waiters.shift(); clearTimeout(w.timer); if (token) { const t = token; token = null; w.resolve(t); rearm(); } else w.reject(new Error('captcha_failed')); } };
+  const rearm = () => { if (!gone && widget != null) window.turnstile?.reset(widget); };
+  loadTurnstile().then(() => { if (gone) return; widget = window.turnstile.render(box, { sitekey: siteKey, appearance: 'always', callback: t => { token = t; at = Date.now(); failed = false; flush(); }, 'error-callback': () => { failed = true; flush(); }, 'expired-callback': () => { token = null; rearm(); }, 'before-interactive-callback': () => box.scrollIntoView?.({ block: 'center', behavior: 'smooth' }) }); }, () => { failed = true; flush(); });
+  return {
+    token(timeoutMs = 120000) {
+      if (token && Date.now() - at < 280000) { const t = token; token = null; rearm(); return Promise.resolve(t); }
+      if (failed) { failed = false; rearm(); }
+      box.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+      return new Promise((resolve, reject) => { const w = { resolve, reject, timer: setTimeout(() => { waiters.splice(waiters.indexOf(w), 1); reject(new Error('captcha_failed')); }, timeoutMs) }; waiters.push(w); });
+    },
+    reset() { token = null; rearm(); },
+    remove() { gone = true; if (widget != null) window.turnstile?.remove(widget); box.remove(); },
+  };
+}
 export function redirectUrl() { return location.origin + location.pathname; }
 export async function googleLink(client) {
   const { data } = await client.auth.getSession();

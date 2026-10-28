@@ -130,7 +130,8 @@ export async function enterIdentity(ctx, { login = false, lang = 'vi' } = {}) {
     d.querySelector('h2').id = 'pc-entry-title'; d.setAttribute('aria-labelledby','pc-entry-title');
     const form = d.querySelector('form'), alert = d.querySelector('[role=alert]'), submit = d.querySelector('[type=submit]');
     d.querySelector('[data-entry-close]').onclick = () => d.close();
-    d.addEventListener('close', () => { form.reset(); root.remove(); resolve(false); }, { once: true });
+    let captchaBox = null;
+    d.addEventListener('close', () => { captchaBox?.remove(); form.reset(); root.remove(); resolve(false); }, { once: true });
     const nameInput=form.elements.nickname, yearInput=form.elements.year;
     const nameError=d.querySelector('#out-name-error'),yearError=d.querySelector('#out-year-error');
     function showError(node,message){node.textContent=message;if(message)node.prepend(icon('warning'));}
@@ -157,8 +158,8 @@ export async function enterIdentity(ctx, { login = false, lang = 'vi' } = {}) {
       try {
         let session = (await ctx.client.auth.getSession()).data.session;
         if (!session) {
-          const r = await ctx.client.auth.signInAnonymously({ options: { captchaToken: await (await import('./net/supabase.js')).captcha(ctx.options.siteKey, d.querySelector('[data-entry-captcha]')) } });
-          if (r.error) throw r.error; session = r.data.session;
+          const r = await ctx.client.auth.signInAnonymously({ options: { captchaToken: await (captchaBox ||= (await import('./net/supabase.js')).captchaWidget(ctx.options.siteKey, d.querySelector('[data-entry-captcha]'))).token() } });
+          if (r.error) { captchaBox?.reset(); throw r.error; } session = r.data.session;
         }
         const r = await ctx.session.exchangeIdentity(session.access_token, { nickname, birthYear, gender: Number(f.get('gender')), acceptTerms: f.get('terms') === 'on', policyVersion: ctx.options.policyVersion });
         if (!r.ok) throw new Error(r.error);
@@ -173,5 +174,7 @@ export async function enterIdentity(ctx, { login = false, lang = 'vi' } = {}) {
       finally { submitting=false;submit.disabled=false;submit.removeAttribute('aria-busy');submit.querySelector('span').textContent=say('Chơi ngay','Play now'); }
     };
     document.body.append(root); openDialog(d);
+    // Show the verification box right away so players see it and it can finish while they type.
+    ctx.client.auth.getSession().then(({ data }) => { if (!data.session && ctx.options.siteKey && d.open) return import('./net/supabase.js').then(m => { if (d.open) captchaBox ||= m.captchaWidget(ctx.options.siteKey, d.querySelector('[data-entry-captcha]')); }); }).catch(() => {});
   });
 }

@@ -27,5 +27,31 @@ test('entry form places the captcha slot above the Play button and passes it to 
   const src = fs.readFileSync(new URL('../../js/entry.js', import.meta.url), 'utf8');
   const slot = src.indexOf('data-entry-captcha'), play = src.indexOf("type=\"submit\"><span>${say('Chơi ngay'");
   assert.ok(slot > 0 && play > slot, 'slot precedes the submit button');
-  assert.match(src, /captcha\(ctx\.options\.siteKey, d\.querySelector\('\[data-entry-captcha\]'\)\)/);
+  assert.match(src, /captchaWidget\(ctx\.options\.siteKey, d\.querySelector\('\[data-entry-captcha\]'\)\)/);
+});
+
+test('captchaWidget(): visible box from the start, single-use token, re-armed after use', async () => {
+  const slot = el('div');
+  let opts, resets = 0, removed = 0;
+  globalThis.document = { body: el('body'), createElement: el, querySelector: () => null, head: el('head') };
+  globalThis.window = { turnstile: { render: (box, o) => { opts = o; return 3; }, reset: () => { resets++; }, remove: () => { removed++; } } };
+  const { captchaWidget } = await import('../../js/net/supabase.js?widget=' + Date.now());
+  const w = captchaWidget('0xKEY', slot);
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(slot.children.length, 1, 'box mounted in the visible slot immediately');
+  assert.equal(opts.appearance, 'always', 'players always see the check');
+  opts.callback('t1');
+  assert.equal(await w.token(), 't1', 'pre-solved token is used on submit');
+  assert.equal(resets, 1, 'widget re-armed after the single-use token is handed out');
+  const pending = w.token(1000); opts.callback('t2');
+  assert.equal(await pending, 't2', 'waits for the next token when none is ready');
+  opts['error-callback'](); await assert.rejects(w.token(10), /captcha_failed/);
+  w.remove(); assert.equal(removed, 1); assert.equal(slot.children.length, 0);
+});
+
+test('entry sheet starts the visible widget on open and cleans it up on close', () => {
+  const src = fs.readFileSync(new URL('../../js/entry.js', import.meta.url), 'utf8');
+  assert.match(src, /captchaBox \|\|= m\.captchaWidget\(ctx\.options\.siteKey, d\.querySelector\('\[data-entry-captcha\]'\)\)/);
+  assert.match(src, /captchaBox\?\.remove\(\)/);
+  assert.match(src, /\.token\(\) \}/);
 });
