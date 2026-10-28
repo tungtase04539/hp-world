@@ -172,6 +172,7 @@ export function initPhone({game:ctx,keys}={}){
     const symbol=wet?'rain':document.documentElement.dataset.theme==='night'?'moon':'sun';
     if(weather.dataset.icon!==symbol){weather.dataset.icon=symbol;weather.replaceChildren(icon(symbol,{size:18}));weather.setAttribute('aria-label',wet?tr('Trời mưa','Rain'):symbol==='moon'?tr('Ban đêm','Night'):tr('Trời nắng','Sunny'));}
     const isSolo=solo(),network=host.querySelector('#phoneNetwork');network.textContent=isSolo?tr('Độc lập','Solo'):tr('Trực tuyến','Online');network.dataset.online=String(!isSolo);
+    const summaryLabel=`${tr('Giờ trong game','Game time')} ${time}, ${weather.getAttribute('aria-label')||tr('thời tiết chưa rõ','weather unavailable')}, ${network.textContent.toLowerCase()}`;host.querySelector('.phoneStatus').setAttribute('aria-label',summaryLabel);
     const owner=game?.net?.hudIdentity?.().playerId||'solo';
     if(lastSolo!==isSolo||lastOwner!==owner){lastSolo=isSolo;lastOwner=owner;stampTotal=null;talent=null;summary={};summaryAt=0;summaryVersion++;summaryPending=false;notices.length=0;pendingBadges.clear();lastTabs.clear();if(activeRoute&&!phoneRouteController(activeRoute,apps,isSolo))openPhone();else if(activeRoute){const previous=activeRoute;unmount();openPhone(previous.sourceId,previous.params);}else renderHome();}
     if(!active)refreshSummary();

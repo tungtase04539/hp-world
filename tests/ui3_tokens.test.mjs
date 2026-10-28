@@ -27,6 +27,28 @@ test('committed UI3 CSS exactly matches the approved design token source', () =>
   }
 });
 
+test('map palette tokens match the approved Phone Map day/night artboards', () => {
+  const expected = {
+    'map-land': ['#F4ECDA', '#111F2D'],
+    'map-water': ['#A8D6DB', '#0B3346'],
+    'map-water-edge': ['#8FC6CC', '#16506A'],
+    'map-park': ['#B4D6A4', '#1B4A40'],
+    'map-park-soft': ['#CFE5C2', '#143630'],
+    'map-building': ['#EADBC1', '#1A2D42'],
+    'map-building-alt': ['#E6D3B0', '#2B4560'],
+    'map-road-casing': ['#E3D2B2', '#0C1824'],
+    'map-road': ['#FFFFFF', '#28435E'],
+    'map-route': ['#1B7A80', '#FFB347'],
+    'map-label-water': ['#155A5F', '#7FC4D4'],
+  };
+  const tokens = new Map(ds.color.tokens.map(({ name, value }) => [name, value]));
+  for (const [name, [day, night]] of Object.entries(expected)) {
+    assert.deepEqual(tokens.get(name), { day, night }, name);
+    assert.match(css, new RegExp(`--${name}: ${day};`));
+    assert.match(css, new RegExp(`--${name}: ${night};`));
+  }
+});
+
 test('UI3 component colours come only from generated variables; animations are scoped', () => {
   const components = fs.readFileSync(new URL('../css/ui3/components.css', import.meta.url), 'utf8');
   assert.doesNotMatch(components, /#[\da-f]{3,8}\b|rgba?\(|hsla?\(/i);

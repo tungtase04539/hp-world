@@ -22,6 +22,7 @@
 #phoneClock{font:700 17px/20px var(--font-data);font-variant-numeric:tabular-nums}
 #phoneWeather{color:var(--sun-ink);display:flex}
 #phoneNetwork{font:600 var(--label-size)/var(--label-line) var(--font-ui);color:var(--ink);display:flex;align-items:center;gap:var(--space-2)}
+#phoneNetwork[data-online="true"]{color:var(--green)}
 #phoneNetwork::before{content:'';height:14px;width:1px;background:var(--line)}
 #phoneNetwork::before{order:-2}
 #phoneNetwork::after{content:'';order:-1;width:8px;height:8px;border-radius:50%;border:1px solid var(--ink-2);flex:none}
@@ -165,6 +166,9 @@ body:has(#phone.phoneExpanded:not([hidden])) #phoneLauncher{display:none}
 [data-theme=night] .phoneBrand{filter:drop-shadow(0 0 8px var(--accent-soft))}
 [data-theme=night] .phoneGoal{border-color:color-mix(in srgb,var(--accent) 34%,transparent);box-shadow:var(--rim-hi),var(--glow-accent);background:radial-gradient(130% 150% at 100% 0,var(--accent-soft),transparent 55%),var(--glass-solid)}
 [data-theme=night] .phoneGoalArt{display:block;fill:none;stroke:var(--accent);stroke-width:1.75;opacity:.16}
+[data-theme=night] .phoneShell::after{content:'';position:absolute;z-index:-1;left:-90px;bottom:-130px;width:440px;height:340px;background:radial-gradient(closest-side,var(--accent-soft),transparent);pointer-events:none}
+[data-theme=night] #phoneNetwork[data-online="true"]{color:var(--ink)}
+[data-theme=night] .phoneTile.is-active .phoneAppIcon{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 38%,transparent);color:var(--accent);box-shadow:var(--glow-accent)}
 [data-theme=night] .phoneTalentLabel .phoneNew{color:var(--sun)}
 [data-theme=night] #phoneNetwork[data-online=true]::after{background:var(--teal);box-shadow:0 0 8px var(--teal)}
 [data-theme=night] .phoneStampDots>span{opacity:.18}

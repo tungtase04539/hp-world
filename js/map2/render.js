@@ -35,7 +35,8 @@ const rail = RAIL.map((r) => ({ ...r, box: bounds(r.pts) }));
 let colors;
 export function refreshPalette(){
  const css=getComputedStyle(document.documentElement),value=n=>css.getPropertyValue('--'+n).trim();
- colors=Object.fromEntries(['bg','bg-deep','card','glass-solid','ink','ink-2','accent','on-accent','teal','teal-soft','green','green-soft','sun','sun-ink','fill-quiet','line'].map(n=>[n,value(n)]));colors={...colors,labelFont:`600 ${value('label-size')} ${value('font-ui')}`,labelHeight:parseFloat(value('label-line'))+8,land:colors.bg,sea:colors['teal-soft'],park:colors['green-soft'],building:colors['bg-deep'],rail:colors['ink-2'],casing:colors.line,major:colors.card,minor:colors['glass-solid'],foot:colors['bg-deep']};cache.clear();
+ colors=Object.fromEntries(['bg','bg-deep','card','glass-solid','ink','ink-2','accent','on-accent','teal','teal-soft','green','green-soft','sun','sun-ink','fill-quiet','line','map-land','map-water','map-water-edge','map-park','map-park-soft','map-building','map-building-alt','map-road-casing','map-road','map-route','map-label-water'].map(n=>[n,value(n)]));
+ colors={...colors,labelFont:`600 ${value('label-size')} ${value('font-ui')}`,labelHeight:parseFloat(value('label-line'))+8,land:colors['map-land'],sea:colors['map-water'],seaEdge:colors['map-water-edge'],park:colors['map-park'],parkSoft:colors['map-park-soft'],building:colors['map-building'],buildingAlt:colors['map-building-alt'],rail:colors['ink-2'],casing:colors['map-road-casing'],major:colors['map-road'],minor:colors['map-road'],foot:colors['map-building-alt'],route:colors['map-route'],waterLabel:colors['map-label-water']};cache.clear();
 }
 const DISTRICTS = [
   { n: 'Khu Nhà hát', x: 170, z: 95 },
@@ -62,6 +63,8 @@ function paintTile(ix, iz, ppm, style, night) {
   o.setTransform(ppm, 0, 0, ppm, -x0 * ppm, -z0 * ppm);
   o.fillStyle = p.sea;
   for (const w of water) if (inside(w.box, box)) { path(o, w.pts, true); o.fill(); }
+  o.strokeStyle = p.seaEdge; o.lineWidth = 1.5 / ppm;
+  for (const w of water) if (inside(w.box, box)) { path(o, w.pts, true); o.stroke(); }
   o.fillStyle = p.park;
   for (const w of parks) if (inside(w.box, box)) { path(o, w.pts, true); o.fill(); }
   o.fillStyle = p.building;
@@ -124,6 +127,10 @@ export function drawLabels(o, w, h, cx, cz, ppm, yaw, northUp, style, night, lar
     const [sx, sy] = plot(st.x, st.z); if (sx < -45 || sy < -15 || sx > w + 45 || sy > h + 15) continue;
     const name = st.n.replace(/^(Đường|Phố) /, ''); if (!free(name,sx,sy,large?12:9,`street:${name}`)) continue;
     if(large)label?.(name,sx,sy,'street');
+  }
+  if (large) for (const area of water) {
+    if(!area.n)continue;const center=area.pts.reduce((p,q)=>[p[0]+q[0]/area.pts.length,p[1]+q[1]/area.pts.length],[0,0]),[x,y]=plot(...center);
+    if(free(area.n,x,y,13,`water:${area.n}`))label?.(area.n,x,y,'water');
   }
   if (large) for (const g of GARDENS) { const [x,y]=plot(g.x,g.z);if(free(g.n,x,y,12,`garden:${g.n}`))label?.(g.n,x,y,'garden'); }
   if (large && ppm < 1) for(const d of DISTRICTS){const [x,y]=plot(d.x,d.z);if(free(d.n,x,y,13,`district:${d.n}`))label?.(d.n,x,y,'district');}

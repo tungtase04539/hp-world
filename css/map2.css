@@ -156,3 +156,37 @@
 #phone #map2 #map2Info{font:800 22px/26px var(--font-display)}
 #map2Scale{position:absolute;left:var(--space-4);top:122px;z-index:1;display:flex;align-items:center;gap:6px;padding:var(--space-1) var(--space-2);border-radius:var(--radius-pill);background:var(--glass-solid);color:var(--ink);font:700 14px/18px var(--font-data);pointer-events:none}
 #map2Scale>span{display:block;min-width:20px;height:6px;border:1px solid var(--ink-2);border-top:0}
+
+/* R2: use the geography palette and keep map actions above the actual sheet. */
+#phone #map2{background:var(--map-land)!important}
+#map2View::before{background:linear-gradient(180deg,color-mix(in srgb,var(--map-land) 85%,transparent),transparent)}
+#phone #map2 .map2LayerChip[aria-pressed=true]{font-weight:700;border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+#phone #map2 #map2Locate{position:absolute;z-index:2;right:var(--space-4);bottom:calc(var(--map2-sheet-height,300px) + 16px);width:48px;height:48px;padding:0;border-radius:50%;background:var(--glass-solid);color:var(--teal);box-shadow:var(--shadow-1)}
+#phone #map2 #map2Scale{top:auto;bottom:calc(var(--map2-sheet-height,300px) + 8px)}
+#phone #map2 #map2Status{bottom:calc(var(--map2-sheet-height,300px) + 44px)}
+#phone #map2 #map2RouteAction{flex:none;width:44px;height:44px;padding:0;border-radius:50%}
+#phone #map2 #map2Summary>div{flex:1;min-width:0}
+#phone #map2 #map2PlaceOrder{background:var(--sun);color:var(--on-sun);border-color:var(--ink-2)}
+#phone #map2SheetHandle span{background:color-mix(in srgb,var(--ink) 20%,transparent)}
+#phone #map2 .map2-poi::before{content:'';position:absolute;bottom:-5px;left:calc(50% - 5px);width:10px;height:10px;transform:rotate(45deg);background:var(--teal);border-radius:2px;z-index:-1}
+#phone #map2 .map2-poi{background:var(--card);color:var(--teal);border-color:var(--teal);box-shadow:var(--shadow-1)}
+#phone #map2 .map2-poi>b{border-color:color-mix(in srgb,var(--teal) 45%,transparent)}
+#phone #map2 .map2-poi.is-collected{background:var(--green);color:var(--card);border-color:var(--card)}
+#phone #map2 .map2-poi.is-selected{background:var(--sun);color:var(--on-sun);border-color:var(--card);box-shadow:0 0 0 3px var(--accent),var(--shadow-1)}
+#phone #map2 .map2-poi.is-selected>b{border-color:var(--ink-2)}
+#phone #map2 .map2-poi.is-selected::before{background:var(--accent)}
+.map2-label-water{color:var(--map-label-water);font-style:italic;background:transparent;box-shadow:none}
+.map2-label-district{font-weight:700;letter-spacing:.4px}
+[data-theme=night] #phone #map2 .map2-poi{background:var(--sun);color:var(--on-sun);border-color:var(--bg);box-shadow:var(--glow-accent)}
+[data-theme=night] #phone #map2 .map2-poi.is-collected{background:var(--green);color:var(--bg)}
+[data-theme=night] #phone #map2 .map2-poi.is-selected{background:var(--accent);box-shadow:0 0 0 2px var(--accent),var(--glow-accent)}
+[data-theme=night] #phone #map2Modes button[aria-checked=true]{box-shadow:0 0 14px var(--teal-soft)}
+#phone #map2 :is(.map2-poi-bowl,.map2-poi-friends){border-radius:50%}
+#phone #map2 .map2-poi-bowl{background:var(--card);color:var(--sun-ink);border-color:var(--sun)}
+#phone #map2 .map2-poi-bowl::before{background:var(--sun)}
+#phone #map2 .map2-poi-friends{background:var(--green);color:var(--card);border-color:var(--card)}
+#phone #map2 .map2-poi-friends::before{bottom:-2px;left:auto;right:0;width:10px;height:10px;border:2px solid var(--card);border-radius:50%;transform:none;background:var(--teal);z-index:1}
+[data-theme=night] #phone #map2 .map2-poi-bowl{background:var(--glass-solid);color:var(--sun);box-shadow:0 0 14px var(--sun-soft)}
+[data-theme=night] #phone #map2 .map2-poi-friends{color:var(--bg)}
+#map2ExtraControls{display:flex;gap:var(--space-2);margin-top:var(--space-3)}
+#phone #map2 #map2ExtraControls button{width:48px;height:48px;padding:0}

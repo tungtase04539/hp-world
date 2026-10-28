@@ -1,11 +1,11 @@
-// The external design file is the only editable token source.
+// The versioned design snapshot is the editable token source; sibling design files support older checkouts.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Support both nested phaseD worktrees and the primary hp-world checkout.
-const sources = [path.resolve(root, '../../design/v3/ds/tokens.json'), path.resolve(root, '../hp-world-work/design/v3/ds/tokens.json'), path.resolve(root, 'design/v3/ds/tokens.json')];
+const sources = [path.resolve(root, 'design/v3/ds/tokens.json'), path.resolve(root, '../../design/v3/ds/tokens.json'), path.resolve(root, '../hp-world-work/design/v3/ds/tokens.json')];
 export const DEFAULT_SOURCE = sources.find(source => fs.existsSync(source)) || sources[0];
 export const DEFAULT_OUTPUT = path.join(root, 'css/ui3/tokens.css');
 
