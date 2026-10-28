@@ -9,6 +9,8 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
 import {
   DESIGN,
   ICON_SPECS,
@@ -102,15 +104,20 @@ const isPetalRed = (p) => p[0] >= 235 && p[1] >= 55 && p[1] <= 180 && p[2] <= 14
 // vàng của cánh trên
 const isYellow = (p) => p[0] >= 230 && p[1] >= 180 && p[2] <= 200;
 
-test('D7 manifest and favicon reference exact original branded derivatives', () => {
+test('manifest and favicon reference exact approved F3 branded derivatives', async () => {
  const manifest=JSON.parse(fs.readFileSync(path.join(ROOT,'manifest.json'),'utf8'));
- const provenance=JSON.parse(fs.readFileSync(path.join(ROOT,'docs/brand/provenance.json'),'utf8'));
+ const provenance=JSON.parse(fs.readFileSync(path.join(ROOT,'docs/brand/ui3-f3-provenance.json'),'utf8'));
+ const sharp=createRequire(new URL('../../server/package.json',import.meta.url))('sharp');
  for(const icon of manifest.icons){
-  assert.ok(icon.src.startsWith('assets/brand/'));assert.ok(provenance.webDerivatives.some(r=>r.path===icon.src));
-  const size=Number(icon.sizes.split('x')[0]);const decoded=parsePng(fs.readFileSync(path.join(ROOT,icon.src)));
+  assert.ok(icon.src.startsWith('assets/brand/'));
+  const record=provenance.derivatives.find(r=>r.path===icon.src);assert.ok(record,icon.src);
+  const bytes=fs.readFileSync(path.join(ROOT,icon.src));
+  assert.equal(bytes.length,record.bytes,icon.src);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),record.sha256,icon.src);
+  const size=Number(icon.sizes.split('x')[0]);const decoded=await sharp(bytes).metadata();
   assert.equal(decoded.width,size);assert.equal(decoded.height,size);
  }
- const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');assert.match(html,/href="assets\/brand\/favicon.png"/);assert.match(html,/href="assets\/brand\/apple-touch.png"/);
+ const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');assert.match(html,/href="assets\/brand\/favicon-32.png"/);assert.match(html,/href="assets\/brand\/apple-touch.png"/);
 });
 
 test('PNG đúng cỡ, đục, nền đỏ #c62828 ở bốn góc', () => {
