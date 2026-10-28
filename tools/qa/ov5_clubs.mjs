@@ -27,7 +27,7 @@ export async function verifyClubPhotos({pages,fixture:f,db,out,relocate}){
  const club=(await command(0,'create',{name:'Anh Pho Cang',badge:{part:'wave',color:'#168b88'}})).created;
  for(let i=1;i<4;i++){await command(0,'invite',{target:f.tokens[i].account.id});await command(i,'accept',{clubId:club});}
  const event=(await command(0,'schedule',{activity:'contest',startsAt:new Date(Date.now()+3000).toISOString(),ranked:false})).eventId;await owner.waitForTimeout(3200);
- for(const p of pages){await p.evaluate(async()=>(await import('/js/phone/registry.js')).openPhone('club'));await p.locator('.club-app').getByRole('button',{name:'Đi chơi cùng',exact:true}).click();await p.getByRole('button',{name:'Tham gia ở Ga Hải Phòng',exact:true}).click();await p.waitForTimeout(400);}
+ for(const p of pages){await p.evaluate(async()=>(await import('/js/phone/registry.js')).openPhone('club'));await p.locator('.club-more summary').click();await p.locator('.club-app').getByRole('button',{name:'Đi chơi cùng',exact:true}).click();await p.getByRole('button',{name:'Tham gia ở Ga Hải Phòng',exact:true}).click();await p.waitForTimeout(400);}
  await owner.getByRole('button',{name:'Tải ảnh đã chụp',exact:true}).click();await owner.getByRole('combobox',{name:'Ảnh đã chụp trong game',exact:true}).selectOption(photo.id);
  await owner.getByRole('button',{name:'Nộp ảnh',exact:true}).click();await owner.waitForTimeout(500);
  const stored=await db.one("SELECT progress->>'photoId' photo,finished FROM game.club_entries WHERE event_id=$1 AND account_id=$2",[event,f.tokens[0].account.id]);assert.equal(stored.photo,photo.id);assert.equal(stored.finished,true);

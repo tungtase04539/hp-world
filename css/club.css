@@ -1,17 +1,30 @@
 @import url('./uikit.css');
+@import url('./ui3/apps3.css');
 #clubButton[hidden]{display:none!important}
-.club-app{padding:var(--pc-space-3);overflow:auto;max-height:100%;color:var(--pc-color-cream);overflow-wrap:anywhere}
-.club-app .pc-field{display:block;margin-block:var(--pc-space-2)}
-.club-app .pc-input{max-width:100%;width:100%;box-sizing:border-box}
-.club-app input[type=checkbox]{width:auto;min-height:24px;min-width:24px;vertical-align:middle}
-.club-app .club-actions{display:flex;flex-wrap:wrap;gap:var(--pc-space-2);margin-block:var(--pc-space-2)}
-.club-app .pc-card{margin-block:var(--pc-space-2);padding:var(--pc-space-3);overflow-wrap:anywhere}
+.club-app{display:flex;flex-direction:column;gap:var(--space-3)}
+.club-app .club-header{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap}
+.club-app .club-header>p{width:100%;color:var(--ink-2)}
+.club-app .club-identity{display:flex;align-items:center;gap:14px;padding:var(--space-3) 14px;min-height:84px;border:1px solid var(--line);border-radius:var(--radius-panel);background:var(--teal-soft);color:var(--ink);box-shadow:var(--shadow-1)}
+.club-identity img{flex:none;width:56px;height:64px;object-fit:contain}
+.club-identity p{font-size:var(--label-size);line-height:var(--body-s-line);color:var(--ink-2)}
+.club-app .club-actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0}
+.club-app .club-actions .pc-btn{flex:1}
+.club-app .pc-card{display:flex;flex-direction:column;gap:var(--space-2);margin:0;padding:14px var(--space-4)}
+.club-app .pc-field{margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-2)}
+.club-app .pc-input{width:100%}
+.club-app input[type=checkbox]{width:24px;min-height:24px;min-width:24px;vertical-align:middle;accent-color:var(--accent)}
 .club-app img{object-fit:contain;vertical-align:middle}
-.club-app progress{width:100%}
+.club-app .club-feature{background:var(--sun-soft)}
+.club-app .club-feature h3{display:flex;align-items:center;gap:var(--space-3)}
+.club-app .club-feature .primary{min-height:44px}
+.club-app .club-people{flex-direction:row;align-items:center;justify-content:space-between}
+.club-app .club-people h3{font-size:var(--body-s-size);line-height:var(--body-s-line)}
+.club-app .club-chat-preview p{color:var(--ink-2)}
+.club-management[open]{display:flex;flex-direction:column;gap:var(--space-3)}
+.club-app .club-management>.pc-card{box-shadow:none}
 .club-dialog{width:min(680px,calc(100vw - 32px));max-height:86dvh;padding:0}
-.club-app .club-header{display:flex;align-items:center;gap:var(--pc-space-2);flex-wrap:wrap}
-.club-app .club-bracket {min-width:0;overflow-wrap:anywhere;}
-.club-app .club-chess {display:grid;grid-template-columns:repeat(9,minmax(44px,1fr));gap:1px;min-width:404px;max-width:540px;}
-.club-app .club-chess .pc-btn {padding:0;min-width:0;min-height:44px;font-size:clamp(16px,4vw,26px);}
-.club-app .club-chess [aria-pressed=true] {outline:3px solid var(--pc-color-focus,#ffe5a3);outline-offset:-3px;}
-.club-app .club-match {overflow-x:auto;max-width:100%;}
+.club-app .club-bracket{min-width:0;overflow-wrap:anywhere}
+.club-app .club-chess{display:grid;grid-template-columns:repeat(9,minmax(44px,1fr));gap:1px;min-width:404px;max-width:540px}
+.club-app .club-chess .pc-btn{padding:0;min-width:0;min-height:44px;font-size:clamp(16px,4vw,26px)}
+.club-app .club-chess [aria-pressed=true]{outline:3px solid var(--accent);outline-offset:-3px}
+.club-app .club-match{overflow-x:auto;max-width:100%}

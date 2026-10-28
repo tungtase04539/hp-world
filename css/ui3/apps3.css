@@ -1,0 +1,49 @@
+/* Phone-Wallet-Day, Phone-Talents-Day, Phone-Club-Night + DS TabBar/Button.
+   App bodies only. The phone shell owns the wallpaper, header and safe areas. */
+.u3-apps3{box-sizing:border-box;min-width:0;max-height:100%;overflow:auto;overscroll-behavior:contain;padding:var(--space-4);background:var(--bg);color:var(--ink);font:var(--body-s-weight) var(--body-s-size)/var(--body-s-line) var(--font-ui);overflow-wrap:anywhere}
+.u3-apps3 *{box-sizing:border-box}
+.u3-apps3 :is(h2,h3,h4,p){margin:0}
+.u3-apps3 h2{font:800 24px/28px var(--font-display)}
+.u3-apps3 h3{font:700 var(--title-size)/var(--title-line) var(--font-display)}
+.u3-apps3 h4{font:700 var(--body-size)/var(--body-line) var(--font-display)}
+.u3-apps3 :is(button,input,select,textarea){font-family:var(--font-ui);max-width:100%}
+.u3-apps3 :is(.pc-btn,.talent-button){display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:44px;min-width:44px;height:auto;padding:var(--space-2) var(--space-4);border:1px solid var(--line);border-radius:var(--radius-pill);background:var(--glass-solid);color:var(--ink);font-size:var(--label-size);font-weight:600;line-height:var(--body-s-line);white-space:normal;text-align:center;cursor:pointer;box-shadow:none;transition:transform 120ms ease-out}
+.u3-apps3 :is(.pc-btn,.talent-button):active{transform:scale(.97)}
+.u3-apps3 :is(.pc-btn.primary,[data-coach="talent.confirm"]){background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700;box-shadow:var(--glow-accent)}
+.u3-apps3 .danger{background:var(--alert);color:var(--on-alert)}
+.u3-apps3 :is(button,input,select,summary,textarea):focus-visible{outline:2px solid var(--accent);outline-offset:2px;box-shadow:var(--focus-ring)}
+.u3-apps3 :is(button:disabled,[aria-disabled="true"]){background:var(--fill-quiet);color:var(--ink-2);box-shadow:none;opacity:1;cursor:default}
+.u3-apps3 :is(.pc-card,.pc-panel,.talent-detail,.talent-public){min-width:0;padding:var(--space-4);border:1px solid var(--line);border-radius:var(--radius-card);background:var(--card);color:var(--ink);box-shadow:var(--shadow-1)}
+.u3-apps3 :is(.pc-field,label){display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);color:var(--ink);min-height:44px}
+.u3-apps3 :is(.pc-input,select,input:not([type="checkbox"]):not([type="range"]),textarea){min-height:48px;min-width:0;width:100%;padding:var(--space-3);border:1px solid var(--line);border-radius:var(--radius-key);background:var(--glass-solid);color:var(--ink);font-size:var(--body-s-size)}
+.u3-apps3 input[type="range"]{min-height:44px;width:100%;accent-color:var(--accent)}
+.u3-apps3 progress{width:100%;height:8px;appearance:none;border:0;border-radius:var(--radius-pill);overflow:hidden;background:var(--fill-quiet);accent-color:var(--accent)}
+.u3-apps3 progress::-webkit-progress-bar{background:var(--fill-quiet)}
+.u3-apps3 progress::-webkit-progress-value{background:var(--accent);border-radius:var(--radius-pill)}
+.u3-apps3 progress::-moz-progress-bar{background:var(--accent);border-radius:var(--radius-pill)}
+.u3-apps3 [role="status"]:empty{display:none}
+.u3-apps3 [role="status"]{color:var(--ink);padding:var(--space-3);background:var(--sun-soft);border-radius:var(--radius-key)}
+.u3-app-tabs{display:flex;gap:var(--space-1);padding:var(--space-1);margin:0;border:1px solid var(--line);border-radius:var(--radius-pill);background:var(--glass-solid);min-height:54px}
+.u3-app-tabs :is(.pc-btn,.talent-button){flex:1;min-width:0;min-height:44px;padding:var(--space-2);border:0;background:transparent;color:var(--ink-2);font-size:var(--label-size);line-height:var(--label-line)}
+.u3-app-tabs [role="tab"][aria-selected="true"]{background:var(--accent);color:var(--on-accent);box-shadow:var(--glow-accent)}
+.u3-apps3 .u3-app-tools{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center}
+.u3-apps3 .u3-app-tools .pc-btn{flex:1}
+.u3-apps3 .u3-app-muted{color:var(--ink-2)}
+.u3-apps3 .u3-app-data{font-family:var(--font-data);font-variant-numeric:tabular-nums}
+.u3-apps3 details{border:1px solid var(--line);border-radius:var(--radius-card);padding:var(--space-3);background:var(--glass-solid)}
+.u3-apps3 summary{min-height:44px;cursor:pointer;font-weight:600;align-content:center}
+.u3-apps3 dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius-panel);padding:var(--space-5)}
+/* Legacy shell resets use an ID; keep body typography/contrast authoritative
+   while the independently owned shell migrates. Also valid in the new shell. */
+#phone .u3-apps3 h2{margin:0;font:800 24px/28px var(--font-display)}
+#phone .u3-apps3 button{font-family:var(--font-ui);font-size:var(--label-size);font-weight:600;line-height:var(--body-s-line);color:var(--ink)}
+#phone .u3-apps3 :is(button.primary,[data-coach="talent.confirm"],[role="tab"][aria-selected="true"],.talent-tree [data-state="learned"]){color:var(--on-accent)}
+#phone .u3-apps3 .talent-tree [data-state="available"]{color:var(--on-sun)}
+#phone .u3-apps3 .u3-app-tabs [aria-selected="false"]{color:var(--ink-2)}
+#phone .u3-apps3 :is(button:disabled,[aria-disabled="true"]){color:var(--ink-2)}
+#phone .u3-apps3 .danger{color:var(--on-alert)}
+#phoneScreen:has(>.u3-apps3){padding:0;background:var(--bg)}
+#phoneScreen.u3-apps3{padding:var(--space-4);background:var(--bg)}
+#phone .u3-apps3 .club-header{padding:0;border:0}
+@media(prefers-reduced-motion:reduce){.u3-apps3 *{animation:none!important;transition:none!important}}
+@media(forced-colors:active){.u3-apps3 [aria-selected="true"],.u3-apps3 [aria-pressed="true"]{outline:2px solid Highlight}}
