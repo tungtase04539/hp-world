@@ -21,6 +21,7 @@
 //   aSurf = (lớp texture, mã vạch kẻ, nửa lòng hw, d cách bó vỉa), aZeb = (u bắt đầu vùng zebra đầu, u đầu vùng zebra cuối).
 // Vạch kẻ vẽ TRONG shader (roadtex.js) theo (u, v) → 0 tam giác thêm, không z-fight.
 import { ROAD_TOP, SIDEWALK_TOP, roadHW, sidewalkW } from './xsection.js';
+import { buildSignalPlans } from './signal_plan.js';
 
 const STREET = { p: 1, s: 1, t: 1, r: 1 };
 const RANK = { p: 5, s: 4, t: 3, r: 2, w: 1, h: 0 };
@@ -600,6 +601,8 @@ export function buildRoadNet(ROADS_DT, deps) {
     // nút bị bỏ đèn (cụm < 45 m) chỉ còn zebra nếu có node OSM / bằng chứng chữ zebra
     for (const J of junctions) if (J.zebra && !J.signal) J.zebra = J.xPts.length > 0 || J.evZ;
   }
+  // Signal phases are derived once from the final signal set and shared by controls and poles.
+  buildSignalPlans(junctions, ways, ROADS_DT);
   // zebra theo NHÁNH: node OSM rơi trên nhánh (gần vị trí vạch: gốc + setback + 2,3 m) → nhánh đó; nút có đèn → mọi nhánh
   // phố (như ảnh thật: ngã tư đèn luôn kẻ đủ); node OSM ở tâm nút / bằng chứng chữ → các nhánh p/s/t
   for (const J of junctions) {
@@ -843,8 +846,7 @@ export function buildRoadNet(ROADS_DT, deps) {
       if (!a.inbound || !STREET[a.c] || a.runLen < 14 || !(a.sw > 0)) continue;
       const nA = nR(a.d), off = a.hw + Math.min(0.6, a.sw * 0.5), pts = [];
       for (let t = a.s + 1.2; t <= a.s + 8.01 && t < a.runLen - 2; t += 1) pts.push(lineAt(a.O, -nA[0], -nA[1], off, a.d, t));
-      const axis = Math.abs(a.d[0])>=Math.abs(a.d[1])?0:1;
-      sigCands.push({ pts, s: { dx: a.d[0], dz: a.d[1], nx: nA[0], nz: nA[1], hw: a.hw, phase: axis, jx: J.x, jz: J.z, ri: a.ri, dir: a.dir, inbound: a.inbound } });
+      sigCands.push({ pts, s: { dx: a.d[0], dz: a.d[1], nx: nA[0], nz: nA[1], hw: a.hw, phase: a.ph ?? 0, plan: J.plan, jx: J.x, jz: J.z, ri: a.ri, dir: a.dir, inbound: a.inbound } });
     }
   }
   const SG = (() => {
@@ -1475,7 +1477,7 @@ export function buildRoadNet(ROADS_DT, deps) {
   // tra cứu nút giao cho hệ khác (cây/prop/biển tránh miệng ngã tư) + mặt đi được. Dữ liệu tra cứu được ĐÓNG GÓI gọn
   // (typed array) rồi dựng hàm ở makeQueries() NGOÀI phạm vi này: closure trả về trong buildRoadNet giữ sống CẢ ngữ cảnh
   // (ways/nodes/arms/lưới… ~43 MB heap, đo node --expose-gc) — nay chỉ giữ ~1-2 MB.
-  const pub = junctions.map((J) => ({ x: J.x, z: J.z, h: J.h, rad: J.rad, signal: !!J.signal, zebra: !!J.zebra, arms: J.arms.map((a) => ({ c: a.c, dx: a.d[0], dz: a.d[1], ox: a.O[0], oz: a.O[1], setback: a.s ?? 0, trim: a.spec?.trim ?? a.s ?? 0, zebra: !!a.spec?.zebra, stop: !!a.spec?.stop, hw: a.hw, sw: a.sw })) }));
+  const pub = junctions.map((J) => ({ x: J.x, z: J.z, h: J.h, rad: J.rad, signal: !!J.signal, zebra: !!J.zebra, plan: J.plan, arms: J.arms.map((a) => ({ c: a.c, dx: a.d[0], dz: a.d[1], ox: a.O[0], oz: a.O[1], setback: a.s ?? 0, trim: a.spec?.trim ?? a.s ?? 0, zebra: !!a.spec?.zebra, stop: !!a.spec?.stop, hw: a.hw, sw: a.sw, inbound: !!a.inbound, ph: a.ph ?? 0 })) }));
   let nSeg = 0; for (const w of ways) nSeg += w.pts.length - 1;
   const segs = new Float32Array(nSeg * 7);
   { let k = 0;

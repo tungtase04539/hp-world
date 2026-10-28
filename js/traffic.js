@@ -1,6 +1,6 @@
 import { laneTurnPoint } from './traffic_path.js';
 import { createJunctionControl } from './traffic_control.js';
-import { followingSpeed, turnAllowed, signalPhase, yieldsTo, vehicleOverlap, vehicleHalfLength } from './traffic_rules.js';
+import { followingSpeed, turnAllowed, signalPhase, signalState, yieldsTo, vehicleOverlap, vehicleHalfLength } from './traffic_rules.js';
 import * as audio from './audio.js';
 import * as THREE from 'three';
 import { ROADS_DT } from './terrain.js';
@@ -413,6 +413,11 @@ export function createTraffic(scene, world, opts = {}) {
       if (a.type === 'walk' && e.elev) continue;                  // W3-F: không sinh người đi bộ trên cầu nâng
       a.e = ei; a.dir = rnd() < 0.5 ? 0 : 1; a.s = rnd() * e.L;
       if (!dirOK(a, e, a.dir)) a.dir ^= 1;
+      if (a.type !== 'walk') {
+        const sc = junctionControl.controls.get(ei * 2 + a.dir);
+        if (sc && a.s > sc.stop - 2 * vehicleHalfLength(a) - 4) continue;
+        if (sc && a.s > e.L - Math.max(8, a.rb || 6)) continue;
+      }
       if(a.type!=='walk' && (junctionControl.loads.get(ei*2+a.dir)||0)>Math.max(2,e.L/9))continue;
       a.crossDone = false; a.crossing = null; a.controlPassed = null; a.signalWaiting = false; a.prev = null; a.next = null; a.rb = 6; a.prevRb = 0; a.pk = 0; a.y = undefined; a.yx = 1e9;   // W3-F: chỗ mới → cao độ tính lại (writeInstances)
       a.lat01 = rnd(); a.drive01 = rnd();
@@ -701,10 +706,10 @@ export function createTraffic(scene, world, opts = {}) {
         if((_p.tx*_q.tz-_p.tz*_q.tx)*a.side>.5)margin=Math.max(margin,branch.hw+1,a.rb+1);
       }
       if(margin && a.s>=e.L-margin-.2) {
-        const phase=signalPhase(c),s=junctionControl.state.get(c.j);
-        const clear=c.j.signal ? phase.pedestrian && phase.t+2*margin/a.walkV<100 && !s.owners.size : junctionControl.safeToCross(c,agents);
+        const phase=signalState(c),s=junctionControl.state.get(c.j);
+        const clear=c.j.signal ? phase.walk && phase.walkRemaining>=2*margin/a.walkV+1 && !s.owners.size : junctionControl.safeToCross(c,agents);
         if(!clear){a.v=0;return true;}
-        a.mouthCross={e:a.e,c,margin};s.pedestrians.add(a);
+        a.mouthCross={e:a.e,c,margin};s.pedestrians.set(a,c.a);
         return false;
       }
     }
@@ -712,13 +717,13 @@ export function createTraffic(scene, world, opts = {}) {
     const at=c.stop+2.6;
     if(!a.crossing && (a.s<at-.1 || a.s>at+.1 || a.lat01<.55))return false;
     if(!a.crossing) {
-      const phase=signalPhase(c), duration=2*Math.abs(a.latCur)/a.walkV;
-      const clear=c.j.signal ? phase.pedestrian && phase.t+duration<100 && !junctionControl.state.get(c.j).owners.size : junctionControl.safeToCross(c,agents);
+      const phase=signalState(c), duration=2*Math.abs(a.latCur)/a.walkV;
+      const clear=c.j.signal ? phase.walk && phase.walkRemaining>=duration+1 && !junctionControl.state.get(c.j).owners.size : junctionControl.safeToCross(c,agents);
       if(!clear){a.v=0;return true;}
       offsetPoint(e,a.dir,at,-a.latCur,_q);
       if(fp?.blocked(_q.x,_q.z) || world.roadNet?.surfaceAt && world.roadNet.surfaceAt(_q.x,_q.z)<.2){a.crossDone=true;return false;}
       a.crossing={start:a.latCur,end:-a.latCur,t:0,duration};
-      junctionControl.state.get(c.j).pedestrians.add(a);
+      junctionControl.state.get(c.j).pedestrians.set(a,c.a);
     }
     const cr=a.crossing;cr.t=Math.min(1,cr.t+dt/cr.duration);
     a.latCur=cr.start+(cr.end-cr.start)*cr.t;a.s=at;a.v=a.walkV;
@@ -882,7 +887,7 @@ export function createTraffic(scene, world, opts = {}) {
           if(vehicleOverlap(a,b,a.x,a.z,saved.h) && newDistance>oldDistance+.00001)continue;
           collision=true;break;
         }
-        if(!collision || attempt || a.e!==saved.e || a.dir!==saved.dir || a.s<=saved.s || a.s>e.L-a.rb-2 || a.s<(a.prevRb||0)+2)break;
+        if(!collision || attempt || a.e!==saved.e || a.dir!==saved.dir || a.s<=saved.s)break;
         // A blocked lateral squeeze must not prevent a safe forward step in the current corridor.
         a.latCur=saved.latCur;a.pk=saved.pk;a.avoid=saved.avoid;a.h=saved.h;a.lean=saved.lean;
         place(a,_p);_p.x-=Math.cos(a.h)*a.avoid;_p.z+=Math.sin(a.h)*a.avoid;
@@ -992,8 +997,9 @@ export function createTraffic(scene, world, opts = {}) {
     shMesh.visible = enabled;
   }
   // camPos (tuỳ chọn, main.js: camera.position): tâm chọn LOD gần/xa; thiếu → dùng người chơi
-  function update(dt, time, playerPos, camPos, viewCamera) {
+  function update(dt, time, playerPos, camPos, viewCamera, rawDt = dt) {
     if (!enabled) return stats;
+    dt = Math.min(Math.max(dt, 0), Math.min(rawDt, .25));
     const now=performance.now();
     const px = playerPos.x, pz = playerPos.z;
     observer.x=camPos?.x??px;observer.y=camPos?.y??playerPos.y+2;observer.z=camPos?.z??pz;

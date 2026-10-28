@@ -2,13 +2,47 @@
 let clock = () => Date.now();
 export const setTrafficClock = fn => { clock = fn; };
 export const trafficNow = () => clock() / 1000;
-export const CYCLE = 102; // 35 green + 3 amber + 2 clearance per axis; 20 pedestrian + 2 clearance.
+const mod = (n, d) => ((n % d) + d) % d;
+const hashOffset = (x = 0, z = 0, C = 60) => mod(Math.sin(Math.round(x) * 12.9898 + Math.round(z) * 78.233) * 43758.5453, 1) * C;
+export const DEFAULT_PLAN = Object.freeze({ C: 60, off: 0, amber: 3, allRed: 2,
+  phases: Object.freeze([{ g0: 0, g: 25, arms: [0] }, { g0: 30, g: 25, arms: [1] }]),
+  walk: Object.freeze([]) });
+export const CYCLE = DEFAULT_PLAN.C;
+function planFor(s) {
+  const p = s?.plan || DEFAULT_PLAN;
+  if (!p.phases?.length) return DEFAULT_PLAN;
+  return p;
+}
+export function signalState(s, seconds = trafficNow()) {
+  const plan = planFor(s), C = plan.C || DEFAULT_PLAN.C;
+  const t = mod(seconds + (plan.off ?? hashOffset(s?.jx, s?.jz, C)), C);
+  const phase = plan.phases[s?.phase ?? 0] || plan.phases[0];
+  const g0 = mod(phase.g0 || 0, C), g = Math.max(0, phase.g || 0), u = mod(t - g0, C);
+  const amber = plan.amber ?? 3, allRed = plan.allRed ?? 2;
+  let vehicle = 0, remaining = C - u;
+  if (u < g) { vehicle = 2; remaining = g - u; }
+  else if (u < g + amber) { vehicle = 1; remaining = g + amber - u; }
+  else if (u < g + amber + allRed) { vehicle = 0; remaining = g + amber + allRed - u; }
+  else {
+    let next = C;
+    for (const q of plan.phases) { const d = mod((q.g0 || 0) - g0, C); if (d > u && d < next) next = d; }
+    remaining = next - u;
+  }
+  let walk = false, walkRemaining = 0;
+  const w = plan.walk?.[s?.phase ?? 0];
+  if (w) {
+    const start = mod(w[0], C), end = mod(w[1], C), inside = start <= end ? t >= start && t < end : t >= start || t < end;
+    walk = inside; walkRemaining = inside ? (start <= end ? end - t : (t >= start ? C - t + end : end - t)) : 0;
+  }
+  return { vehicle, remaining: Math.max(0, remaining), walk, pedestrian: walk, walkRemaining, t, plan };
+}
 export function signalPhase(s, seconds = trafficNow()) {
-  const offset = ((Math.sin(Math.round(s.jx/256)*256 * .0123 + Math.round(s.jz/256)*256 * .0371) * 43758.5453) % 1 + 1) % 1 * CYCLE;
-  const t = ((seconds + offset) % CYCLE + CYCLE) % CYCLE;
-  const u = t - s.phase * 40;
-  return { vehicle: u >= 0 && u < 35 ? 2 : u >= 35 && u < 38 ? 1 : 0,
-    pedestrian: t >= 80 && t < 100, t };
+  const st = signalState(s, seconds);
+  return { vehicle: st.vehicle, pedestrian: st.walk, t: st.t, remaining: st.remaining };
+}
+export function poleAspects(s, seconds = trafficNow()) {
+  const st = signalState(s, seconds), digits = Math.ceil(st.remaining);
+  return { hi: st.vehicle, lo: st.vehicle, cd: st.vehicle, digits, ...st };
 }
 export function osmTraffic(tags = {}) {
   const v = tags.oneway;
