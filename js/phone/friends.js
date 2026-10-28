@@ -1,4 +1,3 @@
-import { mountGroupView } from '../talent/group/view.js';
 import { tr, add, action, iconButton, avatar, body, tabs, heading, status, row, lifecycle } from './social-ui.js';
 
 // Game-specific contact actions are supplied by apps.js, their existing owner.
@@ -104,7 +103,7 @@ export function registerFriends(registerPhoneApp, contacts) {
   function groups(parent){
     heading(parent,tr(ctx,'Nhóm chuyến đi','Journey groups'));
     action(parent,tr(ctx,'Quản lý nhóm & lời mời','Manage party & invitations'),()=>{const target=document.querySelector('.pc-platform-launch');if(target){ctx.close();target.click();}else status(parent,tr(ctx,'Nhóm chưa sẵn sàng.','Party is unavailable.'));});
-    groupView=mountGroupView(parent,{lang:ctx.lang,solo:ctx.solo,sendIntent:(...args)=>ctx.net?.group?.send?.(...args)??Promise.resolve({ok:false,code:'service_unavailable'})});
+    action(parent,tr(ctx,'Mở nhiệm vụ nhóm','Open group missions'),()=>ctx.openApp('talents',{tab:'group'}),true);
   }
   function cohort(parent,token){
     add(parent,'p',tr(ctx,'Chỉ gợi ý người cùng giai đoạn đã chủ động tìm bạn. Không tự kết bạn hay vào nhóm. Gợi ý hết hạn sau hai phút.','Only opted-in newcomers at the same stage are suggested. Friends and groups require your choice. Suggestions expire in two minutes.'));

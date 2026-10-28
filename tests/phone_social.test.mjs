@@ -111,5 +111,9 @@ test('cohort uses real authority; practice signals are only offered for server N
   h.app.mount(h.host,h.ctx,{tab:'classmates'});h.button('Tìm bạn đồng khoá').click();await tick();h.button('Tập kết bạn với Linh · NPC').click();assert.ok(h.signals.some(s=>s[0]==='social:friend'&&s[1].npc===true));h.app.unmount();
 });
 test('groups use existing mission authority and do not fabricate members or XP bonuses',()=>{
-  const h=harness('friends');h.app.mount(h.host,h.ctx,{tab:'groups'});assert.ok(h.host.querySelector('[data-talent-group]')||h.host.descendants().some(n=>n.dataset.talentGroup==='missions'));assert.doesNotMatch(h.host.textContent,/20%|XP/);h.app.unmount();
+  const h=harness('friends');h.app.mount(h.host,h.ctx,{tab:'groups'});
+  h.button('Mở nhiệm vụ nhóm').click();
+  assert.deepEqual(h.calls,[['talents',{tab:'group'}]]);
+  assert.ok(h.button('Quản lý nhóm & lời mời'));
+  assert.doesNotMatch(h.host.textContent,/20%|XP/);h.app.unmount();
 });

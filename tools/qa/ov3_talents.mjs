@@ -46,7 +46,7 @@ export async function verifyTalents({pages,fixture,db,out}){
   assert.deepEqual(receipt.response.snapshot.nodes,['trade.t1']);
   assert.equal((await db.one("SELECT count(*)::int n FROM game.wallet_ledger WHERE account_id=$1 AND source='talent_respec'",[id])).n,1);
   assert.equal((await db.one('SELECT balance FROM game.wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1',[id])).balance,before.balance-30000);
-  await phone('quan');await p.getByRole('heading',{name:'Bếp thử',exact:true}).waitFor();assert.equal(await preview.count(),0);
+  await phone('quan');await p.locator('.a4-quan-summary').getByRole('heading',{name:'Bếp thử',exact:true}).waitFor();assert.equal(await preview.count(),0);
   await p.screenshot({path:path.join(out,`talent-respec-${i+1}.png`)});
   evidence.clients.push({client:i+1,mobile,input:mobile?'touch':'mouse',learned:'craft.t1',immediatePreview:true,respec:['trade.t1'],previewRemoved:true,fee:30000,charges:1});save();
  }
