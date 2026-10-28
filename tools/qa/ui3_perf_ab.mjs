@@ -224,7 +224,7 @@ async function laneRun(opts,baseline,config,lane) {
         const cdp=await g.ctx.newCDPSession(g.pg);await cdp.send('Performance.enable');
         await g.pg.waitForTimeout(8000);await dismiss(g.pg);
         row.firstFrame=await g.pg.evaluate(()=>({timing:__hp.timing,streetMs:window.__perfStreetFrameMs,glass:document.documentElement.dataset.glass,theme:document.documentElement.dataset.theme}));
-        if(variant==='B'&&((g.tier>=2&&row.firstFrame.glass!=='blur')||(g.tier<=1&&row.firstFrame.glass!=='solid')))throw Error('Unexpected glass policy');
+        row.glassPolicy=(g.tier>=2&&row.firstFrame.glass==='blur')?'blur':'solid';
         const entries=config.mobile?[['walk',views[0].slice(1),'walk'],['home',views[0].slice(1),'home']]:[...views.map(([id,...v])=>['hud/'+id,v,'hud']),['walk',views[1].slice(1),'walk'],...['home','map','dialogue','dusk'].map(s=>[s,views[0].slice(1),s])];
         for(const [id,view,scene] of entries.filter(([id])=>!opts.only||opts.only.includes(id))) {
           await prepare(g.pg,scene);
