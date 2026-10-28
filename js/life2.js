@@ -15,11 +15,11 @@ const local=()=>{try{return JSON.parse(localStorage.getItem(SAVE)||'null')||{coi
 const write=s=>{try{localStorage.setItem(SAVE,JSON.stringify(s));}catch{}};
 const vnDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now());
 const box=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
-const button=(host,label,fn)=>{const e=box('button',label,'pc-btn');e.type='button';e.onclick=fn;if(/^(Thả mồi|Canh giật|Kéo dây|Thả diều|Lấy dấu|Cast$|Watch float|Reel in$|Fly kite|Collect stamp)/.test(label))e.classList.add('act-primary');host.append(e);return e;};
+const button=(host,label,fn)=>{const e=box('button',label,'pc-btn');e.type='button';let suppress=0;e.onclick=event=>{if(performance.now()<suppress)return;fn(event);};e.onpointerdown=event=>{suppress=performance.now()+450;fn(event);};host.append(e);return e;};
 export function initLife2(game){
- const style=document.createElement('link');style.rel='stylesheet';style.href='css/life2.css';document.head.append(style);
+ const style=document.createElement('link');style.rel='stylesheet';style.href='css/ui3/act-hobby.css';document.head.append(style);
  for(const p of CHECKINS)addPoint({id:'life2_'+p.id,label:(lang==='en'?p.en:p.vi),icon:'camera',x:p.x,z:p.z,layer:'collectibles'});
- let state=local(),online=false,serverState=null,active=null,cast=null,pull=0,windLine=12,flyingLine=5,kiteId=null,kiteField=null,root=null,notice=null,remote=[],lastLocationKey='';
+ let state=local(),online=false,serverState=null,active=null,cast=null,pull=0,windLine=12,flyingLine=5,kiteId=null,kiteField=null,root=null,notice=null,remote=[],lastLocationKey='',overlayContext=null;
  const pendingKey='hp3d.life2.pending.v1';let pending=null;try{pending=JSON.parse(sessionStorage.getItem(pendingKey)||'null');}catch{}
  const remember=()=>{try{if(pending)sessionStorage.setItem(pendingKey,JSON.stringify(pending));else sessionStorage.removeItem(pendingKey);}catch{}};
  const p=()=>game.pState.pos,day=()=>game.dayNight?.hours??9,wind=()=>game.weather?.current?.wind??0;
@@ -108,30 +108,61 @@ export function initLife2(game){
  function stopKite(){kiteId=null;kiteField=null;if(current())game.net.life2({action:'kite_stop',item:'',requestId:crypto.randomUUID()}).catch(()=>{});paintKites();render();}
  function nav(label,target){button(root,label,()=>{setDestination({...target,label:name(target)});closeActivity();openPhone('maps');});}
  function section(title){root.append(box('h3',title));}
- function render(){if(!root?.isConnected)return;root.replaceChildren();notice=box('p','','life2-notice');notice.setAttribute('role','status');root.append(box('h2',tr('Thú vui phố Cảng','Harbour City Leisure')),notice);
-  if(current()&&pending?.accountId===game.net.economyAccountId?.())button(root,tr('Thử lại giao dịch đang chờ','Retry pending transaction'),()=>command(pending.body.action,pending.body.item));
-  const tabs=box('nav',null,'life2-tabs');tabs.setAttribute('aria-label',tr('Chọn thú vui','Choose leisure activity'));root.append(tabs);for(const [id,label] of [['fish',tr('Câu cá','Fishing')],['kite',tr('Thả diều','Kites')],['photo','Check-in']]){const tab=button(tabs,label,()=>{if(id!=='kite'&&kiteId)stopKite();active=id;render();});tab.dataset.coach=id==='photo'?'life.checkin.tab':'life.tab.'+id;tab.setAttribute('aria-pressed',String(id===active));}
-  root.append(box('p',current()?tr('Đồ và dấu được giữ trên máy chủ.','Gear and stamps are saved on the server.'):tr(`Túi solo · ${money(state.coins)}`,`Solo bag · ${money(state.coins)}`),'phoneMuted'));
-  if(active==='fish'){
-   section(tr('Câu ở bờ kè, bến sông','Fish at riverbanks and landings'));root.append(box('p',tr('Chỉ câu trên sông Cấm, Lạch Tray, Tam Bạc. Hồ cảnh quan trong phố để ngắm thôi nhé. Ngồi gần nhau thì có thể trò chuyện.','Fish only on the Cấm, Lạch Tray and Tam Bạc rivers. City ponds are for viewing. Chat nearby while fishing together.')));
-   root.append(box('p',tr(`Cần ${count(GEAR.rod.id)} · Mồi ${count(GEAR.bait.id)} · Trần bán ${money(FISH_DAILY_CAP)}/ngày`,`Rods ${count(GEAR.rod.id)} · Bait ${count(GEAR.bait.id)} · Sales limit ${money(FISH_DAILY_CAP)}/day`)));
-   if(nearest([MARKET],60)){if(!count(GEAR.rod.id))button(root,tr('Mua cần · 12.000 đ',`Buy rod · ${money(GEAR.rod.price)}`),()=>command('buy',GEAR.rod.id));button(root,tr('Mua 5 mồi · 500 đ',`Buy 5 bait · ${money(GEAR.bait.price)}`),()=>command('buy',GEAR.bait.id));}
-   const s=nearest(FISHING_SPOTS,22);if(s){root.append(box('p',tr(`Đang ở ${name(s)}.`,`At ${name(s)}.`)));button(root,cast?(pull?tr('Kéo dây','Reel in'):tr('Canh giật','Watch float')):tr('Thả mồi','Cast'),()=>cast?hook():startCast(s)).dataset.coach='life.fish.cast';}
-   if(cast){const phase=castPhase(cast,now());root.append(box('p',({unsynced:tr('Đang đồng bộ giờ máy chủ...','Syncing server clock...'),waiting:tr('Phao yên... đợi chút.','Float is still... wait.'),bite:tr('Phao nhấp nháy! Giật ngay!','Float is moving! Hook it now!'),expired:tr('Cá đi rồi, thu cần thôi.','The fish is gone. Reel in.')})[phase],'life2-bob'));}
-   if(!s)nav(tr('Chỉ đường tới bờ kè gần nhất','Directions to nearest riverbank'),FISHING_SPOTS.reduce((a,b)=>near(p(),a,Math.hypot(p().x-b.x,p().z-b.z))?a:b));
-   section(tr('Cá trong túi','Fish in bag'));for(const f of FISH){const row=box('article',null,'life2-card pc-card');row.append(box('strong',`${name(f)} · ${count(f.id)}`),box('small',lang==='en'?f.descriptionEn:f.description));if(count(f.id)&&nearest([MARKET],60))button(row,tr(`Bán ${money(f.price)}`,`Sell ${money(f.price)}`),()=>command('sell',f.id));root.append(row);}
-   if(!nearest([MARKET],60))nav(tr('Chỉ đường tới chợ Tam Bạc','Directions to Tam Bạc Market'),MARKET);
-  }else if(active==='kite'){
-   section(tr('Chiều có gió','Breezy afternoon'));root.append(box('p',tr(`Giờ ${game.dayNight?.clockString||''} · Gió ${Math.round(wind()*100)}% · Giữ dây để diều lên cao.`,`Time ${game.dayNight?.clockString||''} · Wind ${Math.round(wind()*100)}% · Hold the line to lift the kite.`)));
-   for(const k of GEAR.kites){const row=box('article',null,'life2-card pc-card');row.append(box('strong',name(k)),box('span',` · ${count(k.id)?tr('Đã có','Owned'):money(k.price)}`));if(!count(k.id)&&nearest([MARKET],60))button(row,tr('Mua ở chợ','Buy at market'),()=>command('buy',k.id));const field=nearest(KITE_FIELDS,85);if(count(k.id)&&field)button(row,tr('Thả diều','Fly kite'),()=>startKite(field,k.id)).dataset.coach='life.kite.fly';root.append(row);}
-   if(kiteId){const slider=box('input');slider.type='range';slider.min='5';slider.max='45';slider.value=String(windLine);slider.setAttribute('aria-label',tr('Độ dài dây diều','Kite line length'));slider.oninput=()=>{windLine=Number(slider.value);paintKites();};root.append(slider);button(root,tr('Thu diều','Reel in kite'),stopKite);}
-   if(!nearest(KITE_FIELDS,85))nav(tr('Chỉ đường tới bãi thả','Directions to kite field'),KITE_FIELDS[0]);
-  }else{
-   section(tr(`Dấu check-in · ${stamps().length}/${CHECKINS.length}`,`Check-in stamps · ${stamps().length}/${CHECKINS.length}`));root.append(box('p',tr('Đứng đúng chỗ sẽ hiện gợi ý khung hình. Ảnh lưu trên máy của bạn, không tải lên đâu.','Stand at the spot for a framing tip. Photos stay on your device and are never uploaded.')));
-   for(const spot of CHECKINS){const row=box('article',null,'life2-card pc-card'),here=near(p(),spot,12),title=box('strong');title.append(ui3Icon(stamps().includes(spot.id)?'check-circle':'lock-stamps',{size:18}),document.createTextNode(name(spot)));row.append(title);if(here){row.append(box('small',lang==='en'?spot.frameEn:spot.frame));if(spot.night&&day()>=6&&day()<18)row.append(box('small',tr('Ghé lại khi lên đèn nhé.','Come back after the lights turn on.')));else button(row,tr('Lấy dấu','Collect stamp'),async()=>{if(await command('stamp',spot.id))issue(tr('Đã có dấu check-in rồi!','Check-in stamp collected!'));}).dataset.coach='life.checkin';button(row,tr('Mở chế độ ảnh','Open photo mode'),()=>{closeActivity();closePhone();game.openPhoto?.();});}else button(row,tr('Chỉ đường','Directions'),()=>{setDestination({...spot,label:name(spot)});closeActivity();openPhone('maps');}).dataset.coach='life.checkin.route';root.append(row);}
+ function render(){
+  if(!root?.isConnected)return;
+  root.replaceChildren();
+  const overlayTitle=active==='fish'?tr('Câu cá','Fishing'):active==='kite'?tr('Thả diều','Kites'):'Dấu check-in';
+  const overlaySub=active==='fish'?tr('Bờ kè sông · đứng yên để câu','Riverbank · stay still to fish'):active==='kite'?tr('Bãi ven sông · chiều có gió','Riverside field · breezy afternoon'):tr('Đến đúng nơi để đóng dấu','Reach a place to collect its stamp');
+  overlayContext?.overlay?.setTitle(overlayTitle,overlaySub,active==='fish'?'fishing':active==='kite'?'kite':'stamp');
+  const shell=box('div',null,'hobby-shell');
+  notice=box('p','','hobby-notice');notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');shell.append(notice);
+  if(current()&&pending?.accountId===game.net.economyAccountId?.()){
+   const retry=button(shell,tr('Thử lại giao dịch đang chờ','Retry pending transaction'),()=>command(pending.body.action,pending.body.item));retry.classList.add('hobby-secondary');
   }
+  const tabs=box('nav',null,'hobby-tabs');tabs.setAttribute('aria-label',tr('Chọn thú vui','Choose leisure activity'));shell.append(tabs);
+  for(const [id,label,glyph] of [['fish',tr('Câu cá','Fishing'),'fishing'],['kite',tr('Thả diều','Kites'),'kite'],['photo','Check-in','stamp']]){
+   const tab=button(tabs,label,()=>{if(id!=='kite'&&kiteId)stopKite();active=id;render();});tab.prepend(ui3Icon(glyph,{size:18}));tab.dataset.coach=id==='photo'?'life.checkin.tab':'life.tab.'+id;tab.setAttribute('aria-pressed',String(id===active));
+  }
+  const location=active==='fish'?nearest(FISHING_SPOTS,22):active==='kite'?nearest(KITE_FIELDS,85):nearest(CHECKINS,12);
+  const meta=box('div',null,'hobby-meta');const place=box('span');place.textContent=location?name(location):tr('Chọn một điểm trong thành phố','Choose a place in the city');meta.append(place);
+  if(location){const distance=box('strong',`${Math.round(Math.hypot(p().x-location.x,p().z-location.z))} m`);meta.append(distance);}shell.append(meta);
+  if(active==='fish'){
+   const grid=box('div',null,'hobby-grid hobby-fish-grid');const main=box('div');main.className='hobby-main';
+   const surface=box('div',null,'hobby-playfield hobby-fishing-field');surface.setAttribute('aria-label',tr('Mặt nước câu cá','Fishing water'));
+   surface.append(box('div',null,'hobby-water'),box('div',null,'hobby-waves'));
+   if(cast){const lineEl=box('div',null,'hobby-line');lineEl.className+=' hobby-line';surface.append(lineEl);const bob=box('div',null,'hobby-bobber');bob.setAttribute('aria-hidden','true');bob.append(box('span'),box('span'));surface.append(bob);}
+   const phase=cast?castPhase(cast,now()):'idle';const phaseText={unsynced:tr('Đang đồng bộ giờ máy chủ…','Syncing server clock…'),waiting:tr('Phao yên · đợi chút.','Float is still · wait a moment.'),bite:tr('Phao nhấp nháy! Giật ngay!','Float is moving! Hook it now!'),expired:tr('Cá đi rồi, thu cần thôi.','The fish is gone. Reel in.'),idle:tr('Bấm “Thả mồi” để câu.','Cast your bait to start fishing.')};
+   const status=box('p',phaseText[phase]||phaseText.idle,'hobby-status');status.dataset.hot=String(phase==='bite');surface.append(status);main.append(surface);
+   if(cast&&pull){const reel=box('div',null,'hobby-reel');const fill=box('span');fill.style.width='45%';reel.append(fill);main.append(reel);}
+   const actionLabel=cast?(pull?tr('Kéo dây','Reel in'):tr('Canh giật','Watch float')):tr('Thả mồi','Cast');const primary=button(main,actionLabel,()=>cast?hook():startCast(nearest(FISHING_SPOTS,22)));primary.classList.add('hobby-primary');primary.dataset.coach='life.fish.cast';
+   if(!nearest(FISHING_SPOTS,22)){const target=FISHING_SPOTS.reduce((a,b)=>Math.hypot(p().x-a.x,p().z-a.z)<Math.hypot(p().x-b.x,p().z-b.z)?a:b);const route=button(main,tr('Chỉ đường tới bờ kè','Directions to riverbank'),()=>{setDestination({...target,label:name(target)});closeActivity();openPhone('maps');});route.classList.add('hobby-direction');route.prepend(ui3Icon('navigate',{size:18}));}
+   grid.append(main);
+   const side=box('aside',null,'hobby-sidebar');const gear=box('section',null,'hobby-card');gear.append(box('h3',tr('Đồ câu','Fishing gear')));
+   const rod=box('div',null,'hobby-card-row');rod.append(box('span',tr('Cần câu tre','Bamboo rod')),box('strong',count(GEAR.rod.id)?tr('Đã có','Owned'):tr('Thiếu','Missing')));gear.append(rod);
+   const bait=box('div',null,'hobby-card-row');bait.append(box('span',tr('Mồi','Bait')),box('strong',`${count(GEAR.bait.id)}/5`));gear.append(bait);
+   if(nearest([MARKET],60)&&(!count(GEAR.rod.id)||!count(GEAR.bait.id)){
+    if(!count(GEAR.rod.id))gear.append(button(gear,tr(`Mua cần · ${money(GEAR.rod.price)}`,`Buy rod · ${money(GEAR.rod.price)}`),()=>command('buy',GEAR.rod.id)));
+    gear.append(button(gear,tr(`Mua 5 mồi · ${money(GEAR.bait.price)}`,`Buy 5 bait · ${money(GEAR.bait.price)}`),()=>command('buy',GEAR.bait.id)));
+   }
+   if(!current()){const wallet=box('div',null,'hobby-card-row');wallet.append(box('span',tr('Ví','Wallet')),box('strong',money(state.coins)));gear.append(wallet);}
+   side.append(gear);
+   const bag=box('section',null,'hobby-card');const bagHead=box('div',null,'hobby-card-row');bagHead.append(box('h3',tr('Cá trong túi','Fish in bag')));if(!current())bagHead.append(box('small',`${money(state.daily.earned)} / ${money(FISH_DAILY_CAP)}`));bag.append(bagHead);
+   const list=box('ul',null,'hobby-list');for(const f of FISH){const qty=count(f.id);if(!qty)continue;const li=box('li');li.append(box('span',`${name(f)} · ${qty}`),box('span',money(f.price),'hobby-money'));if(nearest([MARKET],60)){const sell=button(li,tr('Bán','Sell'),()=>command('sell',f.id));sell.classList.add('hobby-secondary');}list.append(li);}if(!list.children.length)list.append(box('li',tr('Chưa có cá · thử thả mồi nhé.','No fish yet · cast a line to start.')));bag.append(list);if(!nearest([MARKET],60)){const route=button(bag,tr('Chỉ đường tới chợ','Directions to market'),()=>{setDestination({...MARKET,label:name(MARKET)});closeActivity();openPhone('maps');});route.classList.add('hobby-direction');route.prepend(ui3Icon('navigate',{size:18}));}side.append(bag);grid.append(side);shell.append(grid);
+  }else if(active==='kite'){
+   const grid=box('div',null,'hobby-grid hobby-kite-grid');const main=box('div');main.className='hobby-main';const field=box('div',null,'hobby-playfield hobby-kite-field');field.setAttribute('aria-label',tr('Bãi thả diều','Kite field'));field.append(box('span',tr(`Gió ${Math.round(wind()*100)}%`,'Wind '+Math.round(wind()*100)+'%'),'hobby-kite-wind'),box('div',null,'hobby-kite-shape'),box('div',null,'hobby-kite-tail'));main.append(field);
+   const lineCard=box('section',null,'hobby-card');lineCard.append(box('h3',tr('Độ dài dây diều','Kite line length')));const lineValue=box('strong',`${Math.round(flyingLine)} m`,'hobby-data');lineCard.append(lineValue);const range=document.createElement('input');range.type='range';range.min='5';range.max='45';range.value=String(windLine);range.setAttribute('aria-label',tr('Độ dài dây diều','Kite line length'));range.oninput=()=>{windLine=Number(range.value);lineValue.textContent=`${windLine} m`;paintKites();};lineCard.append(range);main.append(lineCard);if(kiteId){const stop=button(main,tr('Thu diều','Reel in kite'),stopKite);stop.classList.add('hobby-secondary');}grid.append(main);
+   const side=box('aside',null,'hobby-sidebar');const guide=box('section',null,'hobby-card');guide.append(box('h3',tr('Thả diều','Fly a kite')),box('p',canFly()?tr('Giữ nút Nhả dây để diều lên cao.','Hold Release line to lift the kite.'):tr('Chỉ thả từ 14:00–18:00 khi trời ráo và có gió.','Fly from 14:00–18:00 when it is dry and breezy.')));if(!field){const route=button(guide,tr('Chỉ đường tới bãi thả','Directions to kite field'),()=>{setDestination({...KITE_FIELDS[0],label:name(KITE_FIELDS[0])});closeActivity();openPhone('maps');});route.classList.add('hobby-direction');route.prepend(ui3Icon('navigate',{size:18}));}side.append(guide);
+   for(const k of GEAR.kites){const card=box('section',null,'hobby-card hobby-kite-card');card.append(box('span',name(k)));const owned=count(k.id);if(owned){card.append(box('span',tr('Đã có','Owned'),'hobby-chip'));if(field&&!kiteId){const fly=button(card,tr('Nhả dây','Release line'),()=>startKite(field,k.id));fly.classList.add('hobby-primary');fly.dataset.coach='life.kite.fly';}}else if(nearest([MARKET],60)){const buy=button(card,tr(`Mua · ${money(k.price)}`,`Buy · ${money(k.price)}`),()=>command('buy',k.id));buy.classList.add('hobby-secondary');}side.append(card);}
+   grid.append(side);shell.append(grid);
+  }else{
+   const heading=box('div',null,'hobby-meta');heading.append(box('span',tr('Dấu check-in đã lưu','Saved check-in stamps')));heading.append(box('strong',`${stamps().length}/${CHECKINS.length}`));shell.append(heading);
+   const grid=box('div',null,'hobby-stamps');grid.setAttribute('role','list');grid.setAttribute('aria-label',tr('Các dấu check-in','Check-in stamps'));
+   for(const spot of CHECKINS){const done=stamps().includes(spot.id),here=near(p(),spot,12),night=spot.night&&day()>=6&&day()<18;const card=box('article',null,'hobby-stamp');card.dataset.state=done?'done':here?'here':'todo';card.setAttribute('role','listitem');const badge=box('span',null,'hobby-stamp-badge');badge.append(ui3Icon(done?'check-circle':night?'moon':'pin',{size:24}));card.append(badge,box('span',name(spot),'hobby-stamp-name'));card.append(box('span',done?tr('Đã đóng dấu','Stamped'):here?tr('Bạn đang ở đây','You are here'):night?tr('Ghé khi lên đèn','Visit after dark'):tr('Chưa ghé','Not visited'),'hobby-stamp-state'));if(here)card.append(box('p',lang==='en'?spot.frameEn:spot.frame));if(here&&!done&&!night){const stamp=button(card,tr('Đóng dấu','Collect stamp'),async()=>{if(await command('stamp',spot.id))issue(tr('Đã có dấu check-in rồi!','Check-in stamp collected!'));});stamp.classList.add('hobby-primary');stamp.dataset.coach='life.checkin';}else if(!here){const route=button(card,tr('Chỉ đường','Directions'),()=>{setDestination({...spot,label:name(spot)});closeActivity();openPhone('maps');});route.classList.add('hobby-direction');route.prepend(ui3Icon('navigate',{size:16}));}if(here){const photo=button(card,tr('Mở chế độ ảnh','Open photo mode'),()=>{closeActivity();closePhone();game.openPhoto?.();});photo.classList.add('hobby-secondary');photo.prepend(ui3Icon('camera',{size:16}));}grid.append(card);}
+   shell.append(grid);
+  }
+  root.append(shell);
  }
- const app={id:'thu-vui',title:{vi:'Thú vui',en:'Leisure'},icon:'assets/uikit/icons/quest.svg',order:9,solo:true,mount(host,_context,params){_context.overlay?.setTitle(tr('Thú vui phố Cảng','Harbour City Leisure'),tr('Câu cá · Thả diều · Check-in','Fishing · Kites · Check-ins'),'activities');root=host;if(['fish','kite','photo'].includes(params?.leisure))active=params.leisure;active||='fish';render();refresh();},unmount(){root=null;notice=null;}};
+ const app={id:'thu-vui',title:{vi:'Thú vui',en:'Leisure'},icon:'assets/uikit/icons/quest.svg',order:9,solo:true,mount(host,_context,params){overlayContext=_context;root=host;if(['fish','kite','photo'].includes(params?.leisure))active=params.leisure;active||='fish';render();refresh();},unmount(){root=null;notice=null;overlayContext=null;}};
  registerPhoneApp(app,game);
  app.directory=(host,context)=>{
   const target=box('section',null,'a4-life-list');host.append(target);

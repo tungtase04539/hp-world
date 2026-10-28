@@ -4,25 +4,25 @@ import {openGame} from './launch.mjs';
 const out=process.env.HPW_LIFE2_OUT||'C:/Users/Admin/hp-world-work/phaseD/ld/life2-evidence';fs.mkdirSync(out,{recursive:true});
 const result={shots:[],errors:[],measurements:[]};
 for(const quality of (process.env.HPW_LIFE2_QUALITY?[process.env.HPW_LIFE2_QUALITY]:['full','lite'])){
- const g=await openGame({port:10060,quality,extra:'&time=16&timefreeze=1&weather=cold',viewport:{width:1366,height:768},software:process.env.HPW_LIFE2_SOFTWARE==='1'});
+ const g=await openGame({port:Number(process.env.HPW_LIFE2_PORT||16960),quality,extra:'&time=16&timefreeze=1&weather=cold',viewport:{width:1366,height:768},mobile:process.env.HPW_LIFE2_MOBILE==='1',software:process.env.HPW_LIFE2_SOFTWARE==='1'});
  try{
   if(!g.hpReadyMs)throw Error('Game did not boot: '+g.errors.join(' | '));
   const pg=g.pg;await pg.waitForTimeout(1200);if(await pg.locator('#dialogue').isVisible().catch(()=>false))await pg.keyboard.press('Escape');
   await pg.evaluate(()=>{const d=document.querySelector('#dialogue');if(d)d.style.display='none';});
   for(const [id,x,z] of [['fish',-450,-52],['kite',0,80],['photo',40,45]].filter(([id])=>!process.env.HPW_LIFE2_ACTIVITY||process.env.HPW_LIFE2_ACTIVITY===id)){
    if(id!=='photo')await pg.evaluate(()=>window.__hp.teleport(-1056,210,Math.PI,.2,10));
-   await pg.evaluate(id=>{const btn=document.querySelector('#phoneLauncher');if(document.getElementById('phone').hidden)btn?.click();document.querySelector(`#phoneHome button[aria-label="Thú vui"]`)?.click();document.querySelectorAll('.life2-tabs button')[{fish:0,kite:1,photo:2}[id]]?.click();},id);
-   if(id==='fish'){await pg.getByRole('button',{name:/Mua cần/}).click();await pg.getByRole('button',{name:/Mua 5 mồi/}).click();}
-   if(id==='kite')await pg.getByRole('button',{name:'Mua ở chợ'}).first().click();
-   await pg.evaluate(([x,z])=>window.__hp.teleport(x,z,Math.PI,.2,10),[x,z]);
+   await pg.evaluate(async id=>{const {openActivity}=await import('/js/phone/activities.js');openActivity('thu-vui',{leisure:id});},id);
+   await pg.locator('#activityOverlay').waitFor({state:'visible'});
+   if(id==='fish'){const buys=pg.locator('.hobby-card button');if(await buys.count())for(let j=0;j<Math.min(2,await buys.count());j++)await buys.nth(j).click();}
+   if(id==='kite'){const buy=pg.locator('.hobby-kite-card button').first();if(await buy.count())await buy.click();}
    await pg.waitForTimeout(950);
-   const sample=await pg.evaluate(async()=>{let n=0,start=performance.now();await new Promise(resolve=>{function tick(){n++;if(performance.now()-start>=2000)resolve();else requestAnimationFrame(tick);}requestAnimationFrame(tick);});return {tier:window.__hp.tier,gpu:window.__hp.gpu,fps:Math.round(n*1000/(performance.now()-start)),marketFree:window.__hp.world?.isFree?.(-1056,210,.5),fishFree:window.__hp.world?.isFree?.(-450,-52,.5),activity:document.querySelector('#phoneScreen h3')?.textContent,buttons:[...document.querySelectorAll('#phoneScreen button')].map(x=>x.textContent).slice(0,8)};});result.measurements.push({quality,id,...sample});
-   if(id==='fish'){await pg.getByRole('button',{name:'Thả mồi'}).click();await pg.waitForTimeout(300);}
+   const sample=await pg.evaluate(async()=>{let n=0,start=performance.now();await new Promise(resolve=>{function tick(){n++;if(performance.now()-start>=2000)resolve();else requestAnimationFrame(tick);}requestAnimationFrame(tick);});return {tier:window.__hp.tier,gpu:window.__hp.gpu,fps:Math.round(n*1000/(performance.now()-start)),marketFree:window.__hp.world?.isFree?.(-1056,210,.5),fishFree:window.__hp.world?.isFree?.(-450,-52,.5),activity:document.querySelector('#activityOverlay h1')?.textContent,buttons:[...document.querySelectorAll('#activityOverlay button')].map(x=>x.textContent).slice(0,8)};});result.measurements.push({quality,id,...sample});
+   if(id==='fish')await pg.locator('#activityOverlay .hobby-primary').click();
    if(id==='kite'){
-    await pg.locator('.life2-card').getByRole('button',{name:'Thả diều'}).first().click();
-    await pg.getByRole('button',{name:'Thu diều'}).waitFor();
+    await pg.locator('.hobby-kite-card .hobby-primary').first().click();
+    await pg.locator('#activityOverlay .hobby-secondary').first().waitFor();
    }
-   if(id==='photo')await pg.getByRole('button',{name:'Lấy dấu'}).first().click();
+   if(id==='photo')await pg.locator('.hobby-stamp .hobby-primary').first().click();
    await pg.waitForTimeout(300);
    if(id==='photo'&&await pg.evaluate(()=>window.__hp.scene.getObjectByName('life2_kites')?.children.length||0))throw Error('kite stayed visible after switching to check-in');
    if(id!=='photo'){
@@ -30,17 +30,17 @@ for(const quality of (process.env.HPW_LIFE2_QUALITY?[process.env.HPW_LIFE2_QUALI
     if(parts<2)throw Error(`${id} has no visible activity prop`);
    }
    if(id==='fish'){
-    await pg.evaluate(()=>document.querySelector('#phoneClose')?.click());
+    await pg.evaluate(async()=>{(await import('/js/ui3/activity-overlay.js')).closeActivity();});
     await pg.evaluate(()=>window.__hp.teleport(-450,-52,.28,.5,12));
     await pg.waitForTimeout(150);
     const sceneShot=path.join(out,`${quality}-${id}-scene.jpg`);await pg.screenshot({path:sceneShot,quality:83});result.shots.push(sceneShot);
-    await pg.evaluate(()=>{document.querySelector('#phoneLauncher')?.click();document.querySelector('#phoneHome button[aria-label="Thú vui"]')?.click();});
+    await pg.evaluate(async()=>{(await import('/js/phone/activities.js')).openActivity('thu-vui',{leisure:'fish'});});
     const shot=path.join(out,`${quality}-${id}.jpg`);await pg.screenshot({path:shot,quality:83});result.shots.push(shot);
     continue;
    }
    const shot=path.join(out,`${quality}-${id}.jpg`);await pg.screenshot({path:shot,quality:83});result.shots.push(shot);
-   if(id==='photo')await pg.getByRole('button',{name:'Mở chế độ ảnh'}).first().click();
-   else await pg.evaluate(()=>document.querySelector('#phoneClose')?.click());
+   if(id==='photo')await pg.locator('.hobby-stamp .hobby-secondary').first().click();
+    await pg.evaluate(async()=>{(await import('/js/ui3/activity-overlay.js')).closeActivity();});
    if(id==='kite')await pg.evaluate(()=>window.__hp.teleport(0,80,0,-.1,15));
    await pg.waitForTimeout(id==='photo'?650:250);
    const sceneShot=path.join(out,`${quality}-${id}-scene.jpg`);await pg.screenshot({path:sceneShot,quality:83});result.shots.push(sceneShot);

@@ -112,7 +112,7 @@ try{
  await pages[1].getByRole('button',{name:'Xin thua',exact:true}).click();await a.waitForFunction(()=>__hp.life.states.get('chess-opera')?.game?.winner==='red');
  const achievement=await db.one("SELECT achievement,value FROM game.life_achievements WHERE account_id=$1 AND achievement='garden_chess'",[id]);assert.equal(achievement.value,1);
  result.flows.push({kind:'chess',achievement,receipts:(await db.query('SELECT request_id,intent FROM game.life_receipts WHERE account_id=$1',[id])).rows});await shot(a,'chess-award');check('chess: two players make legal moves, resign, server grants achievement');
- await close(a);await relocate([0],{x:40,z:45});await phone(a,'activities',{activity:'thu-vui'});await a.getByRole('button',{name:'Check-in',exact:true}).click();await a.getByRole('button',{name:'Lấy dấu',exact:true}).first().click();
+ await close(a);await relocate([0],{x:40,z:45});await phone(a,'activities',{activity:'thu-vui'});await a.getByRole('button',{name:'Check-in',exact:true}).click();await a.locator('.hobby-stamp .hobby-primary').first().click();
  await a.waitForTimeout(800);const stamp=await db.one("SELECT stamp_id FROM game.life2_stamps WHERE account_id=$1 AND stamp_id='opera'",[id]);assert.equal(stamp.stamp_id,'opera');
  const receipt=await db.one("SELECT request_id,intent,result FROM game.life2_receipts WHERE account_id=$1 AND intent->>'action'='stamp'",[id]);assert.ok(receipt);
  result.flows.push({kind:'checkin',stamp,receipt});await shot(a,'checkin-award');check('check-in: UI collects persistent stamp and receipt');
@@ -125,7 +125,7 @@ try{
  await a.waitForFunction(()=>document.body.innerText.includes('Cần 1 · Mồi 5'));
  await close(a);await relocate([0],FISHING_SPOTS[0]);await phone(a,'activities',{activity:'thu-vui'});
  const cast=await transaction(a,a.getByRole('button',{name:'Thả mồi',exact:true}),'cast');
- await a.locator('.life2-bob').filter({hasText:'Phao nhấp nháy! Giật ngay!'}).waitFor();
+ await a.locator('#activityOverlay .hobby-status[data-hot="true"]').waitFor();
  await a.getByRole('button',{name:'Canh giật',exact:true}).click();
  const catchResult=await transaction(a,a.getByRole('button',{name:'Kéo dây',exact:true}),'reel');assert.equal(catchResult.caught,true);
  assert.equal((await db.one('SELECT quantity FROM game.life2_items WHERE account_id=$1 AND item_id=$2',[id,catchResult.fishId])).quantity,1);
