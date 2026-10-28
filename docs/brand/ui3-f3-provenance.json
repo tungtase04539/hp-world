@@ -1,0 +1,177 @@
+{
+  "task": "C-BRAND",
+  "decision": "Owner-approved F3, 2026-10-28; one unmodified mark in both themes",
+  "sources": [
+    {
+      "path": "design/img/2026-10-28T03-35-23-166Z-logoF3-0.png",
+      "sha256": "772d5903e371d4ef5be427e8f84be1929011a1a33c9b1de35453f077fe28b00e",
+      "tag": "logoF3",
+      "model": "gpt-image-2.5-sunburst",
+      "prompt": "Logo symbol, elegant monoline emblem: a single royal poinciana flamboyant-tree flower seen from the front: four spreading scarlet spoon-shaped petals with softly frilled edges and one upright fifth petal that is cream-white and yellow with fine red streaks, long gently curved red stamens with golden tips; the stamens' negative space subtly suggests a small ship anchor; a short teal wave stroke beneath the flower, drawn with one consistent rounded line weight in warm amber that glows softly, minimal and premium, suitable on dark navy, centered, transparent background, no text, no letters",
+      "generatedAt": "2026-10-28T03:35:23.167Z"
+    },
+    {
+      "path": "design/img/2026-10-28T03-36-31-071Z-heroDay-0.png",
+      "sha256": "24a3d43b8ed5b7293e98ef000540090800ee3c9e67fad6cea3d49c9429710d80",
+      "tag": "heroDay",
+      "model": "gpt-image-2.5-sunburst",
+      "prompt": "Wide cinematic key art for a cozy city-life game, modern painterly illustration: a sunny Vietnamese French-era boulevard in early summer lined with flamboyant trees in full scarlet bloom, petals drifting, yellow colonial facades with green shutters, a grand cream-coloured neoclassical opera-style theatre with columns in the distance, scooters and pedestrians as small silhouettes, warm light, generous calm sky on the left third for a title, no text, no signs, no logos",
+      "generatedAt": "2026-10-28T03:36:31.073Z"
+    }
+  ],
+  "tokenSource": {
+    "path": "design/v3/ds/tokens.json",
+    "sha256": "07f12ae1782dff76747ff8626e82fd84c45e8fcbfd3872c69400807adacb6920"
+  },
+  "transformations": {
+    "favicon": {
+      "crop": {
+        "left": 65,
+        "top": 62,
+        "width": 900,
+        "height": 780
+      },
+      "note": "Flower crop, removes bottom wave only"
+    },
+    "application": {
+      "background": "bg.night",
+      "anyScale": 0.8,
+      "anyCornerRatio": "26/96, Main.dc.html F3 tile",
+      "maskableScale": 0.56,
+      "safeCircleRadius": 0.4,
+      "note": "Maskable and Apple icons are full bleed opaque; platform supplies the outer mask"
+    }
+  },
+  "derivatives": [
+    {
+      "path": "assets/brand/mark-1024.png",
+      "bytes": 1948113,
+      "sha256": "d6fdc347b6b0924d9faf430823ae9914fc5e0aeea7cff9efd45f369da571195f"
+    },
+    {
+      "path": "assets/brand/mark-1024.webp",
+      "bytes": 608596,
+      "sha256": "37bebe616268e128d0327a8526000ac4179986868cf3227676cd300f26622f37"
+    },
+    {
+      "path": "assets/brand/mark-512.png",
+      "bytes": 278209,
+      "sha256": "8124c056489193b9006386aeeb3c87484c26e442af5f31ca5f450480ee773bae"
+    },
+    {
+      "path": "assets/brand/mark-512.webp",
+      "bytes": 192002,
+      "sha256": "e346263cb9480bab9bb3e3ef9aa90305a4ece0ae38c23f1b2be0d087e261b821"
+    },
+    {
+      "path": "assets/brand/mark-256.png",
+      "bytes": 80002,
+      "sha256": "f2f1d6374dd405aeff3a6b62cd224a7b25db15270603f63193f797948298a289"
+    },
+    {
+      "path": "assets/brand/mark-256.webp",
+      "bytes": 62398,
+      "sha256": "4f3fec05132d592c2bb8ecf0e9174942cd48a549a32d82bd91513b8f6689fa0e"
+    },
+    {
+      "path": "assets/brand/mark-128.png",
+      "bytes": 24317,
+      "sha256": "3a751a922b6d17d781acb473fa932a5c41adc2556eb663d6c295122dc34f0dcf"
+    },
+    {
+      "path": "assets/brand/mark-128.webp",
+      "bytes": 20362,
+      "sha256": "5d51e145738d4f53e2deb5536f094d2c23e74dfa3a8aee8bdca9df5336dc9847"
+    },
+    {
+      "path": "assets/brand/mark-64.png",
+      "bytes": 7569,
+      "sha256": "a12d8b45f42bdbd904409e46c958cbed46311030d21699072045329c23b38495"
+    },
+    {
+      "path": "assets/brand/mark-64.webp",
+      "bytes": 6348,
+      "sha256": "03eb399093753bb635aeff6710054fede103f72d5c7531e62a67317acdad5db8"
+    },
+    {
+      "path": "assets/brand/mark-32.png",
+      "bytes": 2433,
+      "sha256": "b20f06a724371b738e0d026d9a0f5559b2e4a541d6464fd37a0c9667b377b1e4"
+    },
+    {
+      "path": "assets/brand/mark-32.webp",
+      "bytes": 2144,
+      "sha256": "4bd6644645364bc8ff35c1b2c648f921d1de9fef541123f29791adc3d4809e78"
+    },
+    {
+      "path": "assets/brand/favicon-16.png",
+      "bytes": 892,
+      "sha256": "2d70dc1bdefbd0e057d87c49a2d45685a1a0c1aa144191a1ba84ec43b1e29284"
+    },
+    {
+      "path": "assets/brand/favicon-32.png",
+      "bytes": 2684,
+      "sha256": "c94441c76d1549426d5b66da4bf9a8b9cd374878a2734fb5d93da9875799031d"
+    },
+    {
+      "path": "assets/brand/favicon-48.png",
+      "bytes": 5317,
+      "sha256": "1f802c870a86a32ed238b113cef91a2fac3a008b486db8f1ad4ffb88e978267e"
+    },
+    {
+      "path": "assets/brand/favicon.png",
+      "bytes": 2684,
+      "sha256": "c94441c76d1549426d5b66da4bf9a8b9cd374878a2734fb5d93da9875799031d"
+    },
+    {
+      "path": "assets/brand/favicon.ico",
+      "bytes": 8947,
+      "sha256": "5cf9d0b0c2e237c258d009738dad997565643caa96653faa10c5237a3d0170a4"
+    },
+    {
+      "path": "assets/brand/icon-192.png",
+      "bytes": 32125,
+      "sha256": "506234fd15579fa658b47669ecbc7644c047b638d91bfa64be993641bf86c2c0"
+    },
+    {
+      "path": "assets/brand/icon-512.png",
+      "bytes": 184633,
+      "sha256": "f3558f1391f427ad6bc618eac5dadb747eb6cc740377ee1e4fd5dde2ae1a5022"
+    },
+    {
+      "path": "assets/brand/maskable-192.png",
+      "bytes": 17557,
+      "sha256": "1dbdb974f784803e8932e8f8031db6526adbcdc912a6ff58c7869b13b6ff1e2e"
+    },
+    {
+      "path": "assets/brand/maskable-512.png",
+      "bytes": 99677,
+      "sha256": "ebcf1c05a0a3177e2fae386da6905f65b7b7f6d59e1d9b08825253144b8b4adc"
+    },
+    {
+      "path": "assets/brand/apple-touch.png",
+      "bytes": 27736,
+      "sha256": "41bf8bc4da1f01d6114334fcf6ecddf5db6a5118e6c2ef6f5b7ca97a201a9624"
+    },
+    {
+      "path": "assets/brand/og.jpg",
+      "bytes": 258832,
+      "sha256": "c912695733ad98d2963cbeed5d84d9503214a91b5333f7f56356b3c23cb20e57",
+      "method": "Chrome screenshot of docs/brand/og.html, HTML text, self-hosted Baloo 2 and Be Vietnam Pro, heroDay + F3, 1200x630",
+      "inputs": [
+        {
+          "path": "docs/brand/og.html",
+          "sha256": "dbc04098ba1532caae08f659ad5e5a6fb8bccfc5d522ad31e96a84445b4e29c5"
+        },
+        {
+          "path": "design/v3/img/heroDay.jpg",
+          "sha256": "8160148149442045c2375d58092b1439e89fa3b2ebd7ef6c0c1fdc5d517b2ec3"
+        },
+        {
+          "path": "assets/brand/mark-256.webp",
+          "sha256": "4f3fec05132d592c2bb8ecf0e9174942cd48a549a32d82bd91513b8f6689fa0e"
+        }
+      ]
+    }
+  ]
+}

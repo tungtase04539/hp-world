@@ -1,0 +1,19 @@
+/* F3 lockup from Main.dc.html, option 3. Artwork is identical in both themes. */
+.u3-brand-lockup{display:inline-flex;align-items:center;gap:var(--space-4);color:var(--ink);text-decoration:none;max-width:100%;font-style:normal}
+.u3-brand-lockup>img{flex:none;width:72px;height:72px;object-fit:contain;border-radius:var(--radius-card);box-shadow:var(--shadow-1)}
+.u3-brand-name{color:var(--ink);font-family:var(--font-display);font-size:var(--display-xl-size);font-weight:var(--display-xl-weight);line-height:var(--display-xl-line);letter-spacing:-.5px;white-space:nowrap}
+.u3-brand-name>span{color:var(--accent)}
+.u3-brand-lockup:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--radius-key)}
+.brand-copy .u3-brand-lockup{width:auto;filter:none;margin:var(--space-4) 0 var(--space-2)}
+.brand-copy .u3-brand-lockup,.brand-nav .u3-brand-lockup,#titleScreen h1.u3-brand-lockup{background:var(--bg);padding:var(--space-4);border-radius:var(--radius-card)}
+.brand-nav .u3-brand-lockup{gap:var(--space-2)}
+.brand-nav .u3-brand-lockup>img,.top .u3-brand-lockup>img{width:44px;height:44px;border-radius:var(--radius-key)}
+.brand-nav .u3-brand-name,.top .u3-brand-name{font-size:var(--title-size);line-height:var(--title-line)}
+.top .logo:has(.u3-brand-lockup){display:inline-flex;align-items:center;min-height:44px}
+.top .u3-brand-lockup{display:inline-flex}
+.top .u3-brand-name,.top .u3-brand-name>span{display:inline}
+#titleScreen h1.u3-brand-lockup{display:flex;justify-content:center;background-image:none;background-color:var(--bg);width:auto;height:auto;font-size:inherit;text-shadow:none;margin:0 auto var(--space-4)}
+#titleScreen h1.u3-brand-lockup::after{content:none}
+.demo-page>header{padding:var(--space-6) var(--space-4) 0;max-width:860px;margin:auto}
+.demo-page>header .u3-brand-lockup{background:var(--bg);padding:var(--space-4);border-radius:var(--radius-card)}
+@media(max-width:600px){.u3-brand-lockup{gap:var(--space-3)}.u3-brand-lockup>img{width:64px;height:64px}.u3-brand-name{font-size:var(--display-l-size);line-height:var(--display-l-line)}}

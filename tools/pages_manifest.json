@@ -188,7 +188,7 @@
     },
     {
       "glob": "assets/brand/apple-touch.png",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
     },
     {
       "glob": "assets/brand/art-1-mobile.avif",
@@ -276,7 +276,7 @@
     },
     {
       "glob": "assets/brand/favicon.png",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
     },
     {
       "glob": "assets/brand/foliage.webp",
@@ -296,11 +296,11 @@
     },
     {
       "glob": "assets/brand/icon-192.png",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
     },
     {
       "glob": "assets/brand/icon-512.png",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
     },
     {
       "glob": "assets/brand/logo-1-dark-1520.png",
@@ -460,11 +460,11 @@
     },
     {
       "glob": "assets/brand/maskable-512.png",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
     },
     {
       "glob": "assets/brand/og.jpg",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
     },
     {
       "glob": "assets/brand/fullbleed-wide.webp",
@@ -1457,6 +1457,78 @@
     {
       "glob": "lib/supabase/LICENSE.txt",
       "why": "D9 pinned Supabase Auth SDK MIT notice"
+    },
+    {
+      "glob": "assets/brand/mark-1024.png",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/mark-1024.webp",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/mark-512.png",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/mark-512.webp",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/mark-256.png",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/mark-256.webp",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/mark-128.png",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/mark-128.webp",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/mark-64.png",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/mark-64.webp",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/mark-32.png",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/mark-32.webp",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/favicon-16.png",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/favicon-32.png",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/favicon-48.png",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/favicon.ico",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "assets/brand/maskable-192.png",
+      "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
+    },
+    {
+      "glob": "css/ui3/brand.css",
+      "why": "C-BRAND: F3 HTML lockup, shared UI3 tokens"
     }
   ],
   "exclude": [
