@@ -121,8 +121,9 @@ test('a later junction cannot overwrite the movement needed to release an earlie
   let green=0;while(signalPhase(control,green).vehicle!==2)green++;
   const owner={e:0,dir:0,s:86.1,v:2,lim:5,type:'car',x:0,z:-86.1,next:{e:1,dir:0,cos:1}};
   c.limit(owner,green);assert.ok(c.state.get(control.j).owners.has(owner));
-  owner.e=1;owner.s=20;owner.x=0;owner.z=-100;owner.controlPassed=null;
+  owner.e=1;owner.s=20;owner.x=0;owner.z=-120;owner.controlPassed=null;
   const newer={active:true,e:1,junction:{}};owner.movement=newer;
+  c.prepare([owner],green);
   c.limit({e:0,dir:0,s:80,v:2,lim:5,type:'car',x:0,z:-80},green);
   assert.ok(!c.state.get(control.j).owners.has(owner));
   assert.equal(newer.active,true);

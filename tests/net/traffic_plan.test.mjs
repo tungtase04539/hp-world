@@ -6,9 +6,20 @@ import { OSM_SIGNALS, OSM_CROSSINGS, ROAD_MARK_EVIDENCE } from '../../js/roadmar
 import { signalState, poleAspects } from '../../js/traffic_rules.js';
 import { createTraffic } from '../../js/traffic.js';
 import { Scene } from 'three';
+import {corridorPass,coordinateSignals} from '../../js/signal_corridors.js';
 
 const deps = { groundHeightNoDeck: () => 2, isWater: () => false, R: 1600, OSM_SIGNALS, OSM_CROSSINGS, MARKS: ROAD_MARK_EVIDENCE };
 const net = buildRoadNet(ROADS_DT, deps);
+
+test('one-phase walk is a full twelve seconds and coordinated cycles stay natural',()=>{
+  let single=0;
+  for(const j of net.junctions.filter(j=>j.signal)) {
+    if(j.plan.phases.length===1){single++;assert.equal(j.plan.walk[0][1]-j.plan.walk[0][0],12);assert.equal(j.plan.phases[0].g,j.plan.C-17);}
+    const c=j.plan.coordination;if(!c)continue;
+    const p=net.junctions.find(p=>p.x===c.x&&p.z===c.z);assert.equal(j.plan.C,p.plan.C);
+    if(c.optimized){assert.ok(corridorPass(p.plan,c.parentPhase,j.plan,c.phase,c.distance)>=.24);assert.ok(corridorPass(j.plan,c.phase,p.plan,c.parentPhase,c.distance)>=.24);}
+  }assert.ok(single>0);
+});
 
 test('published signal plans are deterministic, bounded, and conflict-free', () => {
   const signals = net.junctions.filter(j => j.signal);
