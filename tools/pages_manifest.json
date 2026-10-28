@@ -18,6 +18,22 @@
       "why": "UI3 owner-approved original design art; docs/brand/ui3-out-art.json provenance"
     },
     {
+      "glob": "assets/ui3/photo-labels-day-vi.webp",
+      "why": "Original HTML-rendered Vietnamese/English photo signature and owned title labels; no canvas text shaping"
+    },
+    {
+      "glob": "assets/ui3/photo-labels-day-en.webp",
+      "why": "Original HTML-rendered photo labels; source and SHA256 in assets/ui3/photo-labels.json"
+    },
+    {
+      "glob": "assets/ui3/photo-labels-night-vi.webp",
+      "why": "Original HTML-rendered photo labels; source and SHA256 in assets/ui3/photo-labels.json"
+    },
+    {
+      "glob": "assets/ui3/photo-labels-night-en.webp",
+      "why": "Original HTML-rendered photo labels; source and SHA256 in assets/ui3/photo-labels.json"
+    },
+    {
       "glob": "assets/ui3/icons.svg",
       "why": "UI3 original design icon sprite shared by phone, HUD and entry screens"
     },

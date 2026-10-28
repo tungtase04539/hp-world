@@ -12,6 +12,8 @@ import {experienceSpots,experienceTried,experienceOptions,setExperienceOption} f
 import {audioSettings,setDucking} from '../audio.js';
 import {registerFriends} from './friends.js';
 import {getCallHistory,rememberCall,configurePhoneCalls} from './call-history.js';
+import { mountSettings, unmountSettings, restoreDisplay } from './settings4.js';
+import { mountGuide, createCameraLauncher } from './system4.js';
 
 const icon = id => `assets/uikit/icons/${id}.svg`;
 const add = (host, tag, text, cls) => { const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;host.append(e);return e; };
@@ -121,24 +123,10 @@ function questsApp(host,ctx,params){disposeQuests();questsHost=host;questsContex
 export function installPhoneApps() {
   let postcardGame;
   installPostcard(() => postcardGame?.net?.status?.().account || '', () => postcardGame);
-  let photo=null,photoLoading=false;
-  registerPhoneApp({id:'photo',title:{vi:'Máy ảnh',en:'Camera'},icon:icon('camera'),order:10,solo:true,mount(host,ctx,params){
-    postcardGame=ctx.game;
-    button(host,ctx.lang==='en'?'Open camera':'Mở máy ảnh',async()=>{
-      if(photoLoading)return;photoLoading=true;
-      try{if(!photo){const {createPhotoMode}=await import('../ui/photo4.js');photo=createPhotoMode({ctx:ctx.game,entitlements:()=>[],lang:()=>ctx.lang});}ctx.close();photo.show(params??ctx.game.tourPhoto);}
-      catch{add(host,'p',ctx.lang==='en'?'Camera unavailable. Try again.':'Chưa mở được máy ảnh. Thử lại nhé.');}
-      finally{photoLoading=false;}
-    }).dataset.coach='photo.open';
-  }});
-  registerPhoneApp({id:'guide',title:{vi:'Cẩm nang',en:'Guide'},icon:icon('quest'),order:0,solo:true,mount(host,ctx,params){
-    host.replaceChildren();add(host,'h2',ctx.lang==='en'?'New resident guide':'Cẩm nang cư dân mới');
-    add(host,'p',ctx.lang==='en'?'Open the guide for controls, maps, activities and safety.':'Đọc về điều khiển, bản đồ, hoạt động và an toàn trong phố.','phoneMuted');
-    button(host,ctx.lang==='en'?'Practice with Linh':'Tập từng bước cùng Linh',()=>ctx.openApp('resident-guide',{step:params?.step})).dataset.coach='guide.practice';
-    const section=/^[a-z-]+$/.test(params?.section||'')?params.section:'welcome';
-    const link=add(host,'a',ctx.lang==='en'?'Read the guide ↗':'Đọc cẩm nang ↗','phoneAction');
-    link.href='cam-nang/'+(ctx.lang==='en'?'?lang=en':'')+'#'+section;link.target='_blank';link.rel='noopener';
-  }});
+  restoreDisplay();
+  const cameraLauncher=createCameraLauncher();
+  registerPhoneApp({id:'photo',title:{vi:'Máy ảnh',en:'Camera'},icon:icon('camera'),order:10,solo:true,mount(host,ctx,params){postcardGame=ctx.game;cameraLauncher(host,ctx,params);}});
+  registerPhoneApp({id:'guide',title:{vi:'Cẩm nang',en:'Guide'},icon:icon('quest'),order:0,solo:true,mount:mountGuide});
   registerPhoneApp({id:'maps',title:{vi:'Bản đồ',en:'Map'},icon:icon('map'),order:1,solo:true,mount(host,ctx,params){
     mountMap(host,ctx);
     mapDestination(params);
@@ -163,6 +151,6 @@ export function installPhoneApps() {
   }});
   registerPhoneApp({id:'calls',title:{vi:'Gọi',en:'Calls'},icon:icon('phone'),order:3,solo:false,mount(host,ctx,params){if(params?.who){callScreen(host,ctx,params.who);return;}host.replaceChildren();add(host,'h2',tr(ctx,'Lịch sử cuộc gọi','Call history'));if(!getCallHistory().length)add(host,'p',tr(ctx,'Chưa có cuộc gọi.','No calls yet.'),'phoneMuted');for(const item of getCallHistory())add(host,'article',`${item.who} · ${item.reason} · ${item.at}`,'phoneCard');}});
   registerPhoneApp({id:'quests',unified:true,title:{vi:'Nhiệm vụ & sổ tay',en:'Quests & notebook'},icon:icon('quest'),order:4,solo:true,mount:questsApp,onParams(params){if(params?.story)document.dispatchEvent(new Event('hp:hud-story-open'));if(questsHost)questsApp(questsHost,questsContext,params);},unmount(){disposeQuests();disposeQuests=()=>{};questsHost=questsContext=null;document.getElementById('story3-panel')&&document.dispatchEvent(new Event('hp:hud-story-close'));}});
-  registerPhoneApp({id:'settings',title:{vi:'Cài đặt',en:'Settings'},icon:icon('settings'),order:5,solo:true,mount:settingsApp,unmount(){stopSettingsMic();}});
+  registerPhoneApp({id:'settings',title:{vi:'Cài đặt',en:'Settings'},icon:icon('settings'),order:5,solo:true,mount:mountSettings,unmount:unmountSettings});
   for(const [id,vi,en,ico,order] of [['wallet','Ví & cửa hàng','Wallet & shop','bag',7],['club','Hội','Club','club',8]])registerPhoneApp({id,title:{vi,en},icon:icon(ico),order,solo:false,mount(host,ctx){host.replaceChildren();add(host,'h2',tr(ctx,'Sắp mở','Coming soon'));add(host,'p',tr(ctx,'Tính năng sẽ có sau khi kết nối.','Available after you connect.'),'phoneMuted');}});
 }
