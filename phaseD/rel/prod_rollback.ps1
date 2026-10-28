@@ -17,6 +17,19 @@ try {
     if (!$ExecuteProduction) { Write-Host 'DRY RUN: stop tunnel/workers, recreate previous image, verify existing forward schema, health, then reopen tunnel. No SQL reversal or DB restore.'; return }
     $touched=$true
     Invoke-ProdCompose @('stop','cloudflared')
+    # Use the running game's app role and container-local secrets, before stop.
+    # This compatibility cleanup must never interrupt recovery of the service.
+    $removeUiTheme = @'
+import {createDb} from './src/db/db.js';
+const db=await createDb({driver:'pg',urlFile:process.env.DB_URL_FILE,caFile:process.env.DB_CA_FILE,schema:'game',poolMax:1,backgroundOnly:true,statementTimeoutMs:15000});
+try { const r=await db.query("UPDATE game.settings SET value = value - 'uiTheme' WHERE value ? 'uiTheme'"); console.log(JSON.stringify({removed:r.rowCount})); }
+finally { await db.close(); }
+'@
+    try {
+        Invoke-ProdCompose @('exec','-T','game','node','--input-type=module','-e',$removeUiTheme)
+    } catch {
+        Write-Warning 'Could not remove uiTheme from game.settings. Continuing rollback; legacy settings saves may need manual uiTheme cleanup after service recovery.'
+    }
     Invoke-ProdCompose @('stop','auth-worker','storage-worker','game')
     # Old image must accept the forward schema; DB_MIGRATE=false and verifyMigrations fail closed.
     Invoke-ProdCompose @('up','--detach','--no-build','--force-recreate','--wait','--wait-timeout','180','game','auth-worker','storage-worker')

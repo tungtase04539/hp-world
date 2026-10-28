@@ -32,11 +32,17 @@ function realBuildings() {
   return (real={D,refs});
 }
 const rail = RAIL.map((r) => ({ ...r, box: bounds(r.pts) }));
-let colors;
+let colors, paletteKey='';
 export function refreshPalette(){
  const css=getComputedStyle(document.documentElement),value=n=>css.getPropertyValue('--'+n).trim();
- colors=Object.fromEntries(['bg','bg-deep','card','glass-solid','ink','ink-2','accent','on-accent','teal','teal-soft','green','green-soft','sun','sun-ink','fill-quiet','line','map-land','map-water','map-water-edge','map-park','map-park-soft','map-building','map-building-alt','map-road-casing','map-road','map-route','map-label-water'].map(n=>[n,value(n)]));
- colors={...colors,labelFont:`600 ${value('label-size')} ${value('font-ui')}`,labelHeight:parseFloat(value('label-line'))+8,land:colors['map-land'],sea:colors['map-water'],seaEdge:colors['map-water-edge'],park:colors['map-park'],parkSoft:colors['map-park-soft'],building:colors['map-building'],buildingAlt:colors['map-building-alt'],rail:colors['ink-2'],casing:colors['map-road-casing'],major:colors['map-road'],minor:colors['map-road'],foot:colors['map-building-alt'],route:colors['map-route'],waterLabel:colors['map-label-water']};cache.clear();
+ const names=['bg','bg-deep','card','glass-solid','ink','ink-2','accent','on-accent','teal','teal-soft','green','green-soft','sun','sun-ink','fill-quiet','line','map-land','map-water','map-water-edge','map-park','map-park-soft','map-building','map-building-alt','map-road-casing','map-road','map-route','map-label-water','label-size','font-ui','label-line'];
+ const next=Object.fromEntries(names.map(n=>[n,value(n)])),key=names.map(n=>next[n]).join('|');
+ // Theme phase/source/tier events can arrive without any palette change. Keep
+ // already-painted tiles in that case; only a real token change invalidates it.
+ if(colors&&key===paletteKey)return colors;
+ paletteKey=key;
+ colors={...next,labelFont:`600 ${next['label-size']} ${next['font-ui']}`,labelHeight:parseFloat(next['label-line'])+8,land:next['map-land'],sea:next['map-water'],seaEdge:next['map-water-edge'],park:next['map-park'],parkSoft:next['map-park-soft'],building:next['map-building'],buildingAlt:next['map-building-alt'],rail:next['ink-2'],casing:next['map-road-casing'],major:next['map-road'],minor:next['map-road'],foot:next['map-building-alt'],route:next['map-route'],waterLabel:next['map-label-water']};cache.clear();
+ return colors;
 }
 const DISTRICTS = [
   { n: 'Khu Nhà hát', x: 170, z: 95 },
