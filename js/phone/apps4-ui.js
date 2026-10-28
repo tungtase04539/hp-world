@@ -33,9 +33,11 @@ export function group(parent, title) {
   node(section, 'h2', title, 'a4-section-title');
   return node(section, 'div', null, 'a4-group');
 }
-export function toggle(parent, text, checked, change) {
+export function toggle(parent, text, checked, change, hint) {
   const label = node(parent, 'label', null, 'u3-toggle a4-toggle');
-  node(label, 'span', text, 'u3-toggle-text');
+  const words=node(label, 'span', null, 'u3-toggle-text');
+  node(words,'span',text,'u3-toggle-name');
+  if(hint)node(words,'span',hint,'u3-toggle-hint');
   const input = node(label, 'input');
   input.type = 'checkbox'; input.setAttribute('role', 'switch'); input.checked = checked;
   const state = node(label, 'span', null, 'u3-toggle-state');

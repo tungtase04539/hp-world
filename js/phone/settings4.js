@@ -22,7 +22,7 @@ export function mountSettings(target, ctx) {
   const appearance = group(host, tr('Giao diện', 'Appearance'));
   appearance.classList.remove('a4-group');
   const modes = choices(appearance, tr('Giao diện', 'Appearance'), [
-    ['auto', tr('Tự động theo giờ game', 'Game clock'), 'clock'],
+    ['auto', tr('Tự động theo giờ game', 'Game clock'), 'theme-auto'],
     ['day', tr('Ngày', 'Day'), 'sun-settings'], ['night', tr('Đêm', 'Night'), 'moon-settings'],
   ], theme?.getMode() || 'auto', mode => theme?.setMode(mode));
   const note = node(appearance, 'p', null, 'a4-note');
@@ -31,6 +31,8 @@ export function mountSettings(target, ctx) {
     note.textContent = tr('Tự đổi lúc 18:00 và 05:30 giờ game. Bây giờ đang là ', 'Changes at 18:00 and 05:30 game time. Currently ') + (theme?.getTheme() === 'night' ? tr('Đêm.', 'Night.') : tr('Ngày.', 'Day.'));
   };
   sync(); window.addEventListener('hp3d:theme-change', sync);
+  ctx.shell?.setHeader?.({action:{label:tr('Cẩm nang · điều khiển','Guide · controls'),icon:'guide',onClick:()=>ctx.openApp('guide',{section:'controls'})}});
+  const row=(parent,title,detail,run,glyph)=>{const button=action(parent,'',run,glyph);button.classList.add('a4-settings-row');const text=node(button,'span',null,'a4-settings-copy');node(text,'strong',title);if(detail)node(text,'small',detail);return button;};
 
   const mix = audioSettings();
   if (mix) {
@@ -41,13 +43,16 @@ export function mountSettings(target, ctx) {
       const output = node(label, 'output', Math.round(mix[key] * 100) + '%');
       input.oninput = () => { audioSettings({ [key]: +input.value }); output.textContent = Math.round(input.value * 100) + '%'; };
     }
-    toggle(audio, tr('Tắt tiếng', 'Mute'), mix.muted, value => audioSettings({ muted: value })).dataset.audio = 'muted';
+    const mute=group(host,tr('Âm thanh khác','More audio'));
+    toggle(mute, tr('Tắt tiếng', 'Mute'), mix.muted, value => audioSettings({ muted: value })).dataset.audio = 'muted';
   }
   const graphics = group(host, tr('Đồ hoạ', 'Graphics'));
-  action(graphics, tr('Chất lượng · mở cài đặt đồ hoạ', 'Quality · graphics settings'), () => document.getElementById('settingsDialog')?.showModal(), 'graphics');
+  let graphicsChoice = 'auto';
+  try { graphicsChoice = JSON.parse(localStorage.getItem('hp3d.graphics.v1') || '{}').quality || (localStorage.getItem('hp3d.quality') === 'lite' ? 'low' : 'auto'); } catch {}
+  const graphicsLabel = { auto: tr('Tự động','Automatic'), low: tr('Nhẹ','Lite'), medium: tr('Vừa','Balanced'), high: tr('Đầy đủ','Full') }[graphicsChoice] || tr('Tự động','Automatic');
+  row(graphics,tr('Chất lượng','Quality'),graphicsLabel+' · '+(ctx.game?.tier>=2?tr('Máy mạnh','High detail'):tr('Tiết kiệm tài nguyên','Resource saving')),() => document.getElementById('settingsDialog')?.showModal(),'graphics');
   const controls = group(host, tr('Điều khiển', 'Controls'));
-  action(controls, tr('Điều khiển · hướng dẫn phím', 'Controls · keyboard guide'), () => ctx.openApp('guide', { section: 'controls' }), 'keyboard');
-  node(controls, 'p', tr('P: Điện thoại · M: Bản đồ · Esc: Lùi', 'P: Phone · M: Map · Esc: Back'), 'a4-note');
+  const keys=row(controls,tr('Hướng dẫn phím','Keyboard guide'),null,() => ctx.openApp('guide', { section: 'controls' }),'keyboard');const caps=node(keys,'span',null,'a4-keycaps');for(const key of ['WASD','E','P'])node(caps,'kbd',key);
   toggle(controls, tr('Chỉ dẫn nhập môn', 'Tutorial hints'), ctx.game?.coach?.enabled !== false, value => ctx.game?.coach?.setEnabled(value)).dataset.coach = 'settings.coach';
   for (const [key, vi, english] of [['signs','Biển Trải nghiệm trong phố','Experience signs in the city'],['toasts','Gợi ý Trải nghiệm gần bạn','Nearby experience tips']]) toggle(controls, tr(vi, english), experienceOptions()[key], value => setExperienceOption(key, value));
   if (!ctx.solo && document.querySelector('[data-coach="social.settings"]')) action(controls, tr('Đổi phím & độ nhạy máy ảnh', 'Key bindings & camera sensitivity'), () => {
@@ -56,13 +61,13 @@ export function mountSettings(target, ctx) {
 
   const display = group(host, tr('Chữ & hiển thị', 'Text & display')), value = read();
   const size = node(display, 'label', null, 'a4-audio-row'); node(size, 'span', tr('Cỡ chữ', 'Text size'));
-  const scale = node(size, 'input'); scale.type = 'range'; scale.min = 1; scale.max = 1.5; scale.step = .1; scale.value = value.textScale || 1;
+  node(size,'span','A','a4-small-a');const scale = node(size, 'input'); scale.type = 'range'; scale.min = 1; scale.max = 1.5; scale.step = .1; scale.value = value.textScale || 1;node(size,'span','A','a4-large-a');
   const percentage = node(size, 'output', Math.round(scale.value * 100) + '%');
   scale.oninput = () => { save({ textScale: +scale.value }); document.documentElement.style.setProperty('--pc-size-text-scale', scale.value); percentage.textContent = Math.round(scale.value * 100) + '%'; };
   toggle(display, tr('Giảm hiệu ứng', 'Reduce motion'), !!value.reduceMotion || ctx.game?.cam?.reduceMotion === true, checked => {
     save({ reduceMotion: checked }); if (ctx.game?.cam) ctx.game.cam.reduceMotion = checked; document.documentElement.dataset.pcMotion = checked ? 'reduce' : 'normal';
-  });
-  toggle(display, tr('Nền đặc thay kính mờ', 'Solid panels instead of glass'), !!value.solid, checked => { save({ solid: checked }); theme?.setSolid(checked); });
+  },tr('Bớt chuyển động, rung và nháy sáng','Fewer movements, vibrations and flashes'));
+  toggle(display, tr('Nền đặc thay kính mờ', 'Solid panels instead of glass'), !!value.solid, checked => { save({ solid: checked }); theme?.setSolid(checked); },tr('Dễ đọc, nhẹ máy hơn','Easier to read and lighter to render'));
 
   const clock = group(host, tr('Giờ trong phố', 'City clock'));
   const timeLabel = node(clock, 'label', tr('Chế độ giờ', 'Clock mode'), 'pc-field'), time = node(timeLabel, 'select', null, 'pc-input');
@@ -75,7 +80,7 @@ export function mountSettings(target, ctx) {
   if (accountButton && !ctx.solo) action(account, tr('Mở tài khoản & liên kết', 'Account & linking'), () => accountButton.click(), 'identity');
   else node(account, 'p', ctx.solo ? tr('Đang chơi tại máy. Tiến trình được lưu trên thiết bị.', 'Playing locally. Progress is saved on this device.') : tr('Tài khoản được quản lý trong menu người chơi.', 'Manage your account in the player menu.'), 'a4-note');
   const language = group(host, tr('Ngôn ngữ', 'Language')); language.classList.remove('a4-group');
-  choices(language, tr('Ngôn ngữ', 'Language'), [['vi','Tiếng Việt'],['en','English']], ctx.lang, next => { setLang(next); mountSettings(target, { ...ctx, lang: next }); });
+  const languages=choices(language, tr('Ngôn ngữ', 'Language'), [['vi','Tiếng Việt'],['en','English']], ctx.lang, next => { setLang(next); ctx.shell?.setHeader?.({title:next==='en'?'Settings':'Cài đặt'}); mountSettings(target, { ...ctx, lang: next }); });for(const input of languages.querySelectorAll('input'))if(input.value==='en')input.parentElement?.setAttribute('lang','en');
 
   const micGroup = group(host, tr('Thử micro', 'Microphone test'));
   const mic = action(micGroup, tr('Giữ để thử mic', 'Hold to test mic'), () => {}, 'mic');
@@ -94,5 +99,6 @@ export function mountSettings(target, ctx) {
   for (const event of ['pointerup','pointercancel','lostpointercapture','blur']) mic.addEventListener(event, stop);
   mic.onkeydown = event => { if ([' ', 'Enter'].includes(event.key)) { event.preventDefault(); void start(); } };
   mic.onkeyup = event => { if ([' ', 'Enter'].includes(event.key)) { event.preventDefault(); stop(); } };
+  node(host,'p',tr('Phố Cảng · bản chơi thử · Cài đặt tự lưu','Phố Cảng · preview · Settings save automatically'),'a4-settings-footer');
   dispose = () => { stop(); window.removeEventListener('hp3d:theme-change', sync); };
 }
