@@ -11,7 +11,11 @@ const save=()=>fs.writeFileSync(path.join(out,'browser.json'),JSON.stringify({st
 // The production command always uses gpulock. A CPU-only smoke escape hatch is
 // retained for diagnosing the Compose/API path when another owner holds both
 // GPU slots; it is explicitly marked in browser.json and never used by run.sh.
-const gpu=process.env.GROUP_E2E_SKIP_GPU==='1'?()=>{}:await acquireGpu('GROUP production E2E: four real browser clients');
+// browser.html is an authenticated HTTP fixture, without a renderer or WebGL.
+// Its explicit CPU mode can run beside a real-game GPU capture; all production
+// commands, movement authority, role, timing and settlement checks stay intact.
+const staticCpu=process.env.GROUP_E2E_STATIC_CPU==='1';
+const gpu=staticCpu||process.env.GROUP_E2E_SKIP_GPU==='1'?()=>{}:await acquireGpu('GROUP production E2E: four real browser clients');
 let browser;
 function safeName(v){return String(v).replace(/[^a-z0-9_-]/gi,'_').slice(0,80);}
 async function api(page,token,method,route,body){
@@ -55,7 +59,7 @@ async function moveAll(targets){
 const stay=(x,z,mode=0)=>({x,z,mode});
 try{
   const {chromium}=await import(PW_URL);
-  browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--use-angle=d3d11',...(process.env.GROUP_E2E_SKIP_GPU==='1'?['--disable-gpu']:['--enable-gpu','--ignore-gpu-blocklist','--enable-unsafe-swiftshader=false',...gpuChromeArgs()]),'--disable-background-timer-throttling','--disable-renderer-backgrounding']});
+  browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:[...(staticCpu?['--disable-gpu','--disable-webgl']:['--use-angle=d3d11',...(process.env.GROUP_E2E_SKIP_GPU==='1'?['--disable-gpu']:['--enable-gpu','--ignore-gpu-blocklist','--enable-unsafe-swiftshader=false',...gpuChromeArgs()])]),'--disable-background-timer-throttling','--disable-renderer-backgrounding']});
   for(let i=0;i<4;i++){
     const mobile=i>=2,auth=fixture.tokens[i],ctx=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1366,height:768},hasTouch:mobile,isMobile:mobile,serviceWorkers:'block'});
     const page=await ctx.newPage(),row={client:i+1,accountId:auth.account.id,mobile,errors:[],screenshots:[]};pages.push({ctx,page,row});results.push(row);
@@ -138,7 +142,7 @@ try{
     for(const x of pages){await x.page.reload({waitUntil:'domcontentloaded'});await x.page.evaluate(data=>document.querySelector('#state').textContent=JSON.stringify(data,null,2),{client:x.row.client,group:fixture.checks.finishAttempt?.body,replayStatus:fixture.checks.finishReplay?.status});const shot=path.join(out,`client-${x.row.client}-reload.png`);await x.page.screenshot({path:shot});x.row.screenshots.push(shot);}
   }
   for(const x of pages){x.row.finalText=await x.page.locator('body').innerText();save();}
-  fixture.checks=fixture.checks||{};fixture.checks.jsErrors=results.map(x=>x.errors.length);fixture.checks.gpuLock=process.env.GROUP_E2E_SKIP_GPU!=='1';
+  fixture.checks=fixture.checks||{};fixture.checks.jsErrors=results.map(x=>x.errors.length);fixture.checks.gpuLock=!staticCpu&&process.env.GROUP_E2E_SKIP_GPU!=='1';fixture.checks.staticCpu=staticCpu;
   const statuses=Object.values(fixture.checks).flatMap(v=>Array.isArray(v)?v:[]).flatMap(v=>v?.response?[v.response.status]:[]);
   fixture.checks.acceptance={groupCreate200:fixture.checks.groupCreate?.status===200,allRecordedCommands200:statuses.length>0&&statuses.every(s=>s===200),restartRead4:fixture.checks.resumeRead?.status===200};
   fixture.status=fixture.checks.acceptance.groupCreate200&&fixture.checks.acceptance.allRecordedCommands200&&fixture.checks.finishAttempt?.body?.state==='completed'&&fixture.checks.finishReplay?.status===200&&results.every(r=>r.errors.length===0)?'PASS':'BLOCKED';
