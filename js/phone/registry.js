@@ -60,7 +60,10 @@ function renderDock(){
   for(const id of ['maps','messages','photo','settings']){
     const app=visiblePhoneApps().find(a=>a.id===id);if(!app)continue;
     const button=document.createElement('button');button.type='button';button.setAttribute('aria-label',label(app));button.dataset.app=id;
-    button.append(icon(app.icon));const text=document.createElement('span');text.textContent=label(app);button.append(text);button.onclick=()=>openPhone(id);dock.append(button);
+    const glyph=document.createElement('span');glyph.className='phoneDockIcon';glyph.append(icon(app.icon));
+    const count=badgeCount(id);
+    if(count>0){const badge=document.createElement('b');badge.className='phoneBadge';badge.textContent=String(Math.min(99,count));badge.setAttribute('aria-hidden','true');glyph.append(badge);button.setAttribute('aria-label',label(app)+' · '+count+' '+tr('thông báo','notifications'));}
+    button.append(glyph);const text=document.createElement('span');text.textContent=label(app);button.append(text);button.onclick=()=>openPhone(id);dock.append(button);
   }
 }
 function setHeader(value){

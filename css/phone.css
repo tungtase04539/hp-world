@@ -97,6 +97,7 @@
 #phone .phoneSystemLink{display:flex;align-items:center;gap:var(--space-1);min-height:44px;padding:0 var(--space-2);border:1px solid var(--line);border-radius:var(--radius-pill);background:var(--glass-solid);font-size:var(--label-size);color:var(--ink)}
 #phoneDock{display:flex;justify-content:space-around;gap:var(--space-2);flex:none;border-radius:var(--radius-panel);margin:0 var(--space-3) var(--space-3);padding:var(--space-2)}
 #phoneDock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-1);min-width:48px;min-height:56px;padding:0 var(--space-1);border:0;background:transparent;font-size:var(--micro-size);line-height:var(--micro-line);font-weight:600}
+.phoneDockIcon{position:relative;width:24px;height:24px;display:flex;align-items:center;justify-content:center}
 .phoneCard{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2);padding:var(--space-3);margin:var(--space-1) 0;border:1px solid var(--line);border-radius:var(--radius-icon);background:var(--glass-solid)}
 .phoneCard strong{flex:1}.phoneCard img{width:48px;height:48px;object-fit:cover;border-radius:var(--radius-key)}
 .phoneRow{display:flex;flex-wrap:wrap;gap:var(--space-2);width:100%}

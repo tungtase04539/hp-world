@@ -37,7 +37,8 @@ const server=http.createServer((req,res)=>{
 await new Promise(r=>server.listen(15100,'127.0.0.1',r));
 try{
   for(const [width,height,mobile] of [[1280,720,false],[390,844,true]].filter(([w])=>!process.env.PSHELL_ONLY_WIDTH||Number(process.env.PSHELL_ONLY_WIDTH)===w)){
-    const g=await openGame({port:15100,quality:tier===1?'lite':'full',viewport:{width,height},mobile,seed:1828,extra:'&qaTier='+tier+'&time=12&timefreeze=1&assetsrc=pages',captureNetwork:true,blockServiceWorkers:true});
+    const g=await openGame({port:15100,quality:tier===1?'lite':'full',viewport:{width,height},mobile,seed:1828,extra:'&qaTier='+tier+'&time=12&timefreeze=1&assetsrc=pages',captureNetwork:true,blockServiceWorkers:true,
+      beforeNavigate:async pg=>{const cdp=await pg.context().newCDPSession(pg);await cdp.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-transparency',value:'no-preference'},{name:'prefers-reduced-motion',value:'no-preference'}]});}});
     try{
       assert.ok(g.hpReadyMs&&g.startReadyMs,'real game starts');
       const pg=g.pg;
@@ -54,10 +55,11 @@ try{
           return {theme:document.documentElement.dataset.theme,tier:__hp.tier,gpu:__hp.gpu,glass:document.documentElement.dataset.glass,rect:{x:r.x,y:r.y,width:r.width,height:r.height},
             overflow:phone.scrollWidth>phone.clientWidth,grid:getComputedStyle(document.querySelector('.phoneGrid')).gridTemplateColumns,
             small:[...phone.querySelectorAll('button')].filter(b=>b.getClientRects().length).filter(b=>b.getBoundingClientRect().height<44||b.getBoundingClientRect().width<44).map(b=>b.getAttribute('aria-label')||b.textContent),
-            blur:getComputedStyle(document.querySelector('.phoneGreeting')).backdropFilter};
+            blur:getComputedStyle(document.querySelector('.phoneGreeting')).backdropFilter,reducedTransparency:matchMedia('(prefers-reduced-transparency: reduce)').matches};
         });
         assert.equal(state.theme,theme);assert.equal(state.overflow,false);assert.deepEqual(state.small,[]);
         assert.equal(state.blur==='none',state.glass==='solid');
+        if(tier===3)assert.equal(state.glass,'blur');
         const stem=theme+'-'+width;
         await pg.screenshot({path:path.join(out,'game-'+stem+'.png')});
         await pg.locator('#phone').screenshot({path:path.join(out,'phone-'+stem+'.png')});
@@ -80,6 +82,8 @@ try{
       });
       assert.deepEqual(api,{header:'Chi tiết',selected:'Hai',safe:true,calls:['action','back','b']});
       report.checks.push({width,api});
+      const dockBadge=await pg.evaluate(async()=>{const p=await import('./js/phone/registry.js');p.notify({app:'maps',title:'QA notification'});return !!document.querySelector('#phoneDock [data-app="maps"] .phoneBadge');});
+      assert.ok(dockBadge);report.checks.push({width,dockBadge});
       const cdp=await g.ctx.newCDPSession(pg);
       await cdp.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-transparency',value:'reduce'},{name:'prefers-reduced-motion',value:'reduce'}]});
       await pg.evaluate(async()=>{(await import('./js/phone/registry.js')).openPhone();});
