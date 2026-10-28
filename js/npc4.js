@@ -5,6 +5,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeHumanoid } from './character.js';
 import { riderContacts } from './models_kit.js';
+import { attachHelmet } from './helmet.js';
 import { waterSD, LM, ROADS_DT, RAIL } from './terrain.js';
 import { assetURL } from './assets.js';
 import { npc4Budget, chooseLOD, safeNpcPoint, npc4Phase, identityKey, shiftOpen, authoredShift, storyBase, makeCorridorGuard, activityLoop, activityPoint } from './npc4_policy.js';
@@ -299,10 +300,11 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     if (a.rig) return;
     const elderly = ['P4', 'P7'].includes(a.role.base), teen = ['P5', 'P8'].includes(a.role.base);
     const rig = makeHumanoid({ shirt: SHIRTS[Number(a.role.id) % 4], shorts: 0x43505b,
-      hair: elderly ? 0x85817a : 0x211d1a, hat: Number(a.role.id) % 5 === 0 ? 'cap' : null, backpack: teen ? 0x777058 : 0 });
+      hair: elderly ? 0x85817a : 0x211d1a, hat: a.role.loop !== 'ride' && Number(a.role.id) % 5 === 0 ? 'cap' : null, backpack: teen ? 0x777058 : 0,
+      helmetSeed: a.helmetSeed });
     rig.sit(a.sit || a.role.loop==='guitar');
     rig.group.scale.setScalar(a.scale * (teen ? .91 : 1)); rig.group.name = a.id; root.add(rig.group); a.rig = rig;
-    const prop = makeWorkProp(a.role.prop ?? a.role.propSet ?? '');
+    const prop = a.role.loop === 'ride' ? null : makeWorkProp(a.role.prop ?? a.role.propSet ?? '');
     if (prop) {
       const torsoProp = /guitar|backpack|satchel/i.test(String(a.role.prop));
       const headProp = /helmet|hat/i.test(String(a.role.prop));
@@ -405,7 +407,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       if (/leftleg$|leftshin|shin_l|calf_l/i.test(o.name)) a.modelBones.shinL ??= o;
       if (/rightleg$|rightshin|shin_r|calf_r/i.test(o.name)) a.modelBones.shinR ??= o;
     });
-    const prop = makeWorkProp(a.role.prop ?? '');
+    const prop = a.role.loop === 'ride' ? null : makeWorkProp(a.role.prop ?? '');
     if (prop) {
       let socket = null;
       const headProp = /helmet|hat/i.test(String(a.role.prop));
@@ -473,6 +475,10 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       a.mixer = new THREE.AnimationMixer(model);
       a.clips = source.animations;
       playWorkClip(a);
+    }
+    if (a.role.loop === 'ride') {
+      a.trafficHelmet = attachHelmet(group, a.modelBones.head, { tier, seed: a.helmetSeed });
+      a.trafficHelmet?.set({ mounted: true, type: 'motorbike', role: a.passenger ? 'passenger' : 'driver' });
     }
   }
   // Every visible N4 LOD uses a clone of the same Meshy source.  The lite GLB
@@ -552,7 +558,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     const bases=female?['P2','P6','P1']:['P3','P4'],base=bases[seed%bases.length];
     const role={id:String((seed%40)+1).padStart(2,'0'),base,loop:'ride',prop:'helmet',schedule:[[0,24]]};
     const a={id:`rider:${agent.audioId}${passenger?':p':''}`,role,preset:{look:0,face:seed%2,outfit:seed%4,hair:seed%3},
-      scale:1,lod:'near',state:'WORK',tick:1,rig:null,model:null,mixer:null,x:agent.x,y:agent.y,z:agent.z,yaw:agent.h};
+      scale:1,lod:'near',state:'WORK',tick:1,rig:null,model:null,mixer:null,x:agent.x,y:agent.y,z:agent.z,yaw:agent.h,helmetSeed:seed,passenger};
     (passenger?riderPassengers:riderActors).set(agent,a);return a;
   }
   function poseRider(a,agent,passenger=false){
@@ -845,6 +851,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
   return controller;
 }
 function releaseActor(a, root) {
+  a.trafficHelmet?.dispose(); a.trafficHelmet = null; a.rig?.disposeHelmet?.();
   a.ridePoseState=null;a.rideRest=null;
   a.modelSourceKey=null;a.meshFade=null;
   if (a.model) { a.mixer?.stopAllAction(); if(a.mixer)a.mixer.uncacheRoot(a.mixer.getRoot()); a.action=null; a.clips=null; a.modelBones=null; a.faceRest=null; a.model.traverse(o => o.skeleton?.dispose()); for(const g of a.ownedGeometries??[])g.dispose(); for(const m of a.ownedMaterials??[])m.dispose(); a.ownedGeometries=null; a.ownedMaterials=null; root.remove(a.model); a.model = null; a.modelLod = null; a.mixer = null; a.clip = null; }

@@ -4,6 +4,8 @@ import { TIER } from './device.js';
 import { EMOTE_ANIM } from './emote_anim.js';   // D1-17a: dữ liệu 24 cử chỉ (thuần) — xem playEmote/tickEmote
 import { outfitById, propById } from './shared/roleplay.js';
 import { makePropMesh, PROP_BONE, PROP_ANCHOR } from './rp_props.js';
+import { attachHelmet } from './helmet.js';
+import { wearsHelmet } from './shared/helmets.js';
 
 // NHÂN VẬT CHƠI / NPC (Đợt 3 wave 2, W2-C): người kit (js/models_kit.js — tỉ lệ 7,5 đầu, cao 1,70 m, chi là ống elip
 // bo tròn, mặt/tóc/nón lá thật) dựng thành MỘT SkinnedMesh 11 xương (hông, thân, đầu, vai/khuỷu, hông/gối) → 1 draw
@@ -93,7 +95,7 @@ export function makeHumanoid(scheme = {}) {
     armL: order.indexOf('armL'), armR: order.indexOf('armR'),
   };
   const baseScheme = { ...s };
-  let curOutfit = 0, curProp = 0, propMesh = null;
+  let curOutfit = 0, curProp = 0, propMesh = null, trafficHelmet = null, helmetOn = false, helmetState = {}, helmetProfile = scheme.profile;
   const HY = SK.headY, HZ = 0.012;
   const HAT_COLOR = { helmet: 0xb9bec2, hardhat: 0xf2c94c, chef: 0xf2efe6, bucket: 0x8d7c5a };
   const EXTRA_COLOR = { vest: 0x5b6470, raincoat: 0xc9b437, apron: 0xe6e0d0, lifevest: 0xb04a18 };
@@ -202,16 +204,19 @@ export function makeHumanoid(scheme = {}) {
       if (o.pants != null) { sc.shorts = o.pants; sc.shortsLong = true; }
       sc.hat = o.hat === 'nonla' || o.hat === 'cap' ? o.hat : null;
       if (o.hat === 'cap' && o.shirt != null) sc.cap = o.shirt;
-      for (const p of hatParts(o.hat)) { p.bone = BONE.head; parts.push(p); }
+      if (!helmetOn) for (const p of hatParts(o.hat)) { p.bone = BONE.head; parts.push(p); }
       for (const p of extraParts(o.extra, sc)) { if (p.bone === undefined) p.bone = BONE.torso; parts.push(p); }
     } else sc.hat = baseScheme.hat;
+    if (helmetOn) sc.hat = null;
     const base = humanoidGeometry(sc);
     const geo = parts.length ? mergeInto(base, parts) : base;
     for (const p of parts) p.g.dispose();
+    trafficHelmet?.dispose(); trafficHelmet = null;
     const old = mesh.geometry;
     mesh.geometry = geo;
     if (old !== geo) old.dispose();
     rig.tris = (geo.index ? geo.index.count : geo.attributes.position.count) / 3;
+    if (helmetOn) { trafficHelmet = attachHelmet(g, B.head, { profile: helmetProfile, seed: scheme.helmetSeed }); trafficHelmet?.set(helmetState, helmetProfile); }
   }
 
   // ---- D1-17a: cử chỉ (khoá trong js/emote_anim.js) chạy trên chính bộ xương này ----
@@ -227,7 +232,16 @@ export function makeHumanoid(scheme = {}) {
     shinL: B.shinL, shinR: B.shinR, foreL: B.foreL, foreR: B.foreR, hips: B.hips,
     tris: (geo.index ? geo.index.count : geo.attributes.position.count) / 3,
     walkT: 0,
+    setHelmetState(state, profile = helmetProfile) {
+      helmetState = state; helmetProfile = profile;
+      const next = wearsHelmet(state);
+      if (next !== helmetOn) { helmetOn = next; rebuildBody(); }
+      else trafficHelmet?.set(state, profile);
+    },
+    helmetStatus: () => trafficHelmet?.status() ?? { on: false },
+    disposeHelmet: () => { trafficHelmet?.dispose(); trafficHelmet = null; },
     ride(on, options = {}) {
+      this.setHelmetState({ mounted: !!on, type: options.type || 'scooter', role: options.passenger ? 'passenger' : 'driver', indoors: options.indoors });
       if (!on) {
         for (const k of order) { B[k].position.copy(v(W[k], parent[k] ? W[parent[k]] : null)); B[k].quaternion.identity(); }
         return;

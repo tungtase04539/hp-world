@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import * as THREE from '../lib/three.module.js';
 import './net/register.mjs';
 const {riderContacts}=await import('../js/models_kit.js');
+const {attachHelmet}=await import('../js/helmet.js');
 const policy=await import('../js/npc4_policy.js');
 
 const source=fs.readFileSync(new URL('../js/npc4.js',import.meta.url),'utf8');
@@ -24,7 +25,7 @@ test('local QA can exercise actual tier 0 without changing renderer detection or
 // THREE objects. Only network, DOM and work props are fake.
 function harness(tier) {
   const loaded=[],decoder={async loadAsync(url){const gltf=asset(url);loaded.push(gltf);return gltf;}};
-  const run=new Function('THREE','tier','decoder','riderContacts','policy',`
+  const run=new Function('THREE','tier','decoder','riderContacts','policy','attachHelmet',`
     const actors=[],riderActors=new Map(),riderPassengers=new Map(),trafficWalkers=new Map();
     const templates=new Map(),failures=new Set(),memoryDeferred=new Set(),root=new THREE.Group();
     const stats={modelLoads:0,modelFailures:0},catalog={assets:Object.fromEntries(Array.from({length:8},(_,i)=>['P'+(i+1),{lite:'P'+(i+1),full:'P'+(i+1)}]))};
@@ -50,7 +51,7 @@ function harness(tier) {
     return {actors,riderActors,riderPassengers,trafficWalkers,templates,stats,root,memoryDeferred,requestBase,setModel,renderMeshyActor,
       sourceInUse,resident,templateKey,releaseActor,prepareRiders,updateRiders,
       update,far,atlasAlpha,noFarRefresh(){riderFarAt=Infinity;},resetPrep(){riderPrepAt=0;},limits:memoryLimits,fallback:()=>sessionFallback};`);
-  return {...run(THREE,tier,decoder,riderContacts,policy),loaded,decoder};
+  return {...run(THREE,tier,decoder,riderContacts,policy,attachHelmet),loaded,decoder};
 }
 
 function asset(base) {

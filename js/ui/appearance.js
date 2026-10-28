@@ -6,9 +6,10 @@ const KEY = 'hp3d.appearance.v1';
 const valid = (v) => v === 'male' || v === 'female';
 
 export function initAppearance({ ui, releaseKeys }) {
-  let gender = 'male', chosen = false, ctx = null, pending = null, opener = null, explicitChoice = false;
+  let gender = 'male', chosen = false, ctx = null, pending = null, opener = null, explicitChoice = false, profile = {};
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
+    if (saved && typeof saved === 'object' && !Array.isArray(saved)) profile = saved;
     if (valid(saved?.gender)) { gender = saved.gender; chosen = true; }
   } catch (e) { /* private mode / an older malformed profile */ }
 
@@ -76,10 +77,12 @@ export function initAppearance({ ui, releaseKeys }) {
     if (!valid(value)) return;
     gender = value; chosen = true;
     if (send) explicitChoice = true;
-    try { localStorage.setItem(KEY, JSON.stringify({ gender })); } catch (e) { /* usable for this session */ }
+    profile = { ...profile, gender };
+    try { localStorage.setItem(KEY, JSON.stringify(profile)); } catch (e) { /* usable for this session */ }
     if (ctx) {
       ctx.pState.gender = gender;
       ctx.player.setGender(gender);
+      ctx.player.setHelmetProfile?.(profile);
       if (send) ctx.getNet()?.setGender?.(gender);
     }
     render();
@@ -90,7 +93,7 @@ export function initAppearance({ ui, releaseKeys }) {
   return {
     get gender() { return gender; },
     bind(c) {
-      ctx = c; ctx.pState.gender = gender; ctx.player.setGender(gender);
+      ctx = c; ctx.pState.gender = gender; ctx.player.setGender(gender); ctx.player.setHelmetProfile?.(profile);
       if (explicitChoice) ctx.getNet()?.setGender?.(gender);
     },
     ensureChosen(resume) {

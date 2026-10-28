@@ -149,6 +149,22 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   const gBike = makeGroup('bike', shared('ride_scooter', () => motorbikeGeometry('scooter', { rider: 'ride' })), CAP, vehMat, false);
   const gBikeFar = makeGroup('bike_far', shared('ride_far', motorbikeFarGeometry), CAP, vehMat, false);
   const groups = [gPed, gBike, gBikeFar];
+  let gHelmetPed = null;
+  function helmetPedGroup() {
+    if (!gHelmetPed) { gHelmetPed = makeGroup('ped_helmet', shared('ped_helmet', () => pedestrianGeometry({ helmet: true })), CAP, walkMat, true); gHelmetPed.arr = gHelmetPed.sets[0].ib.array; groups.push(gHelmetPed); }
+    return gHelmetPed;
+  }
+  // The legacy cyclo silhouette shares the bike body, but its occupants must
+  // not inherit motorcycle helmets. Allocate these batches only when needed.
+  let gCyclo = null, gCycloFar = null;
+  function cycloGroup(far) {
+    if (far) {
+      if (!gCycloFar) { gCycloFar = makeGroup('cyclo_far', shared('ride_cyclo_far', () => motorbikeFarGeometry({ helmets: false })), CAP, vehMat, false); gCycloFar.arr = gCycloFar.sets[0].ib.array; groups.push(gCycloFar); }
+      return gCycloFar;
+    }
+    if (!gCyclo) { gCyclo = makeGroup('cyclo', shared('ride_cyclo', () => motorbikeGeometry('scooter', { rider: 'ride', helmets: false })), CAP, vehMat, false); gCyclo.arr = gCyclo.sets[0].ib.array; groups.push(gCyclo); }
+    return gCyclo;
+  }
   // XE V2: ô tô (mô hình ô tô giao thông, vật liệu kit chung) + xe đạp — dựng LƯỜI khi lần đầu thấy một chiếc (0 lượt vẽ trước đó)
   let gCar = null, bikeIM = null, nBikeIM = 0;
   const CAP_VEH = 16;
@@ -354,7 +370,8 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
       rig.group.position.sub(_v1.set(0, .86, 0).applyQuaternion(rig.group.quaternion));
     }
     rig.sit(mode === MODE.SIT || mode === MODE.BOAT || mode === MODE.PILLION);
-    rig.ride(cycling, { type: 'bike' });
+    const pillion = mode === MODE.PILLION && a.seatTo?.kind === 'motorbike';
+    rig.ride(cycling || pillion, { type: cycling ? 'bike' : 'scooter', passenger: pillion }); // Existing state byte; no helmet field in the 8-byte appearance protocol.
     rig.setPhone(n1Phone(mode, a.flags));
     rig.setOutfit(a.app.outfit);
     rig.animate(dt, Math.min(1.4, a.v / 3), now * 0.001, a.v);
@@ -530,13 +547,13 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
         if (m === MODE.MOTO || m === MODE.CYCLO) {
           const lim = BIKE_NEAR - (a.far ? LOD_HYST : 0);
           a.far = a.d2 > lim * lim;
-          g = a.far ? gBikeFar : gBike;
+          g = m === MODE.CYCLO ? cycloGroup(a.far) : a.far ? gBikeFar : gBike;
           opt = a.optRide + (a.flags & SFLAG.CARGO ? 1 << OPT.CARGO : 0)
             + (m === MODE.CYCLO ? 1 << OPT.BASKET : 0);   // GĐ1: xích lô vẽ tạm bằng xe máy (+giỏ) — KNOWLEDGE §8c
           if (a.pillion) { opt += a.pillion.pillionMask; sh2 = a.pillion.shirt; }
           a.headY = py + 1.75;
         } else {
-          g = gPed; sx = a.app.scale;
+          g = a.vm === VMODE.BIKE || (m === MODE.PILLION && a.seatTo?.kind === 'motorbike') ? helmetPedGroup() : gPed; sx = a.app.scale;
           const sit = m === MODE.SIT || m === MODE.BOAT || m === MODE.PILLION;
           opt = sit ? a.optSit : a.optPed;
           if (m === MODE.AIR) py = Math.max(a.gy + ROAD_TOP, a.yRec);
@@ -552,7 +569,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
         // only the neutral ground marker until a near template is available;
         // distance alone must never opt them into the old procedural body.
         const nearLimit = tier >= 3 ? 45 : tier >= 2 ? 32 : 20;
-        const meshyAppearance = g === gPed && (!a.app.outfit || a.app.outfit >= 32) && !a.app.prop && !(a.pose && a.emoteId !== 1);
+        const meshyAppearance = g.walk && (!a.app.outfit || a.app.outfit >= 32) && !a.app.prop && !(a.pose && a.emoteId !== 1);
         const useN1 = meshyAppearance && a.d2 < (nearLimit + (a.n1Near ? 4 : 0)) ** 2;
         a.n1Near = useN1;
         if (useN1) {
@@ -578,7 +595,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
         arr[o + 4] = (-ch * sl - shh * sp * cl) * sx; arr[o + 5] = cp * cl * sx; arr[o + 6] = (shh * sl - ch * sp * cl) * sx; arr[o + 7] = 0;
         arr[o + 8] = shh * cp * sx; arr[o + 9] = sp * sx; arr[o + 10] = ch * cp * sx; arr[o + 11] = 0;
         arr[o + 12] = ax; arr[o + 13] = py + lh; arr[o + 14] = az; arr[o + 15] = 1;
-        const pc = g === gPed ? a.shirt : a.paint;
+        const pc = g.walk ? a.shirt : a.paint;
         arr[o + 16] = pc.r; arr[o + 17] = pc.g; arr[o + 18] = pc.b;
         arr[o + 19] = a.shirt.r; arr[o + 20] = a.shirt.g; arr[o + 21] = a.shirt.b;
         arr[o + 22] = sh2.r; arr[o + 23] = sh2.g; arr[o + 24] = sh2.b;
@@ -592,11 +609,11 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
         if (!meshyAppearance || a.rig?.n1Fallback) g.n++;
         // bóng tiếp đất (mặt nền, không theo độ cao nhảy/ghế thuyền)
         if (m !== MODE.BOAT && seatRoot !== seatRoot && ns < CAP) {
-          const shp = g === gPed ? gPed.sh : gBike.sh, ks = g === gPed ? sx : 1, rx = shp[0] * ks, rz = shp[1] * ks, q = ns * SH_STRIDE;
+          const shp = g.walk ? gPed.sh : gBike.sh, ks = g.walk ? sx : 1, rx = shp[0] * ks, rz = shp[1] * ks, q = ns * SH_STRIDE;
           sa[q] = ch * rx; sa[q + 1] = 0; sa[q + 2] = -shh * rx; sa[q + 3] = 0;
           sa[q + 4] = 0; sa[q + 5] = 1; sa[q + 6] = 0; sa[q + 7] = 0;
           sa[q + 8] = shh * rz; sa[q + 9] = 0; sa[q + 10] = ch * rz; sa[q + 11] = 0;
-          sa[q + 12] = a.x; sa[q + 13] = a.gy + (g === gPed ? RING_DY - 0.02 : ROAD_TOP); sa[q + 14] = a.z; sa[q + 15] = 1;
+          sa[q + 12] = a.x; sa[q + 13] = a.gy + (g.walk ? RING_DY - 0.02 : ROAD_TOP); sa[q + 14] = a.z; sa[q + 15] = 1;
           sa[q + 16] = shp[2] * (m === MODE.AIR ? 0.6 : 1);
           ns++;
         }
@@ -666,7 +683,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
       st.n1 = 0;
       for (const a of list) if (a.n1Near && a.rig?.n1Ready && a.rig.group.visible) { st.n1++; calls += visibleMeshes(a.rig.group); }
       st.drawCalls = calls;
-      st.peds = gPed.n; st.bikes = gBike.n; st.bikesFar = gBikeFar.n; st.rings = tags.ringCount();
+      st.peds = gPed.n + (gHelmetPed?.n || 0); st.bikes = gBike.n + (gCyclo?.n || 0); st.bikesFar = gBikeFar.n + (gCycloFar?.n || 0); st.rings = tags.ringCount();
     } catch (e) {
       st.errors = (st.errors || 0) + 1; st.lastError = String(e && e.message || e).slice(0, 200);
       if (!frame._warned) { frame._warned = true; console.warn('[remote_avatars] frame lỗi (bỏ qua):', e); }
