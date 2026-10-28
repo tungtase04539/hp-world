@@ -12,13 +12,16 @@ export async function identityClient(options) {
   if (!clients.has(options.url)) clients.set(options.url, createClient(options.url, options.anonKey, { auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'phocang.identity.v1' } }));
   return clients.get(options.url);
 }
-export async function captcha(siteKey) {
+// mount: visible slot inside the open form. Appending to the end of a tall sheet hid the
+// interaction-only checkbox below the fold on phones, so verification timed out (28/10 UI v3).
+export async function captcha(siteKey, mount) {
   if (!siteKey) throw new Error('captcha_unavailable');
   return new Promise((resolve, reject) => {
-    const box = document.createElement('div'); (document.querySelector('dialog[open]') || document.body).append(box); let widget, done = false;
+    const box = document.createElement('div'); box.className = 'u3-captcha'; (mount || document.querySelector('dialog[open]') || document.body).append(box); let widget, done = false;
+    const reveal = () => box.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
     const finish = (error, token) => { if (done) return; done = true; clearTimeout(timer); if (widget != null) window.turnstile?.remove(widget); box.remove(); error ? reject(new Error('captcha_failed')) : resolve(token); };
     const timer = setTimeout(() => finish(true), 120000);
-    const render = () => { if (done) return; widget = window.turnstile.render(box, { sitekey: siteKey, appearance: 'interaction-only', callback: token => finish(false, token), 'error-callback': () => finish(true), 'expired-callback': () => finish(true) }); };
+    const render = () => { if (done) return; widget = window.turnstile.render(box, { sitekey: siteKey, appearance: 'interaction-only', callback: token => finish(false, token), 'error-callback': () => finish(true), 'expired-callback': () => finish(true), 'before-interactive-callback': reveal }); };
     if (window.turnstile) render();
     else { const s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.onload = render; s.onerror = () => finish(true); document.head.append(s); }
   });

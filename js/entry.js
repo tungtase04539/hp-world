@@ -124,7 +124,7 @@ export async function enterIdentity(ctx, { login = false, lang = 'vi' } = {}) {
       </div><div class="out-field-group"><label class="pc-field">${say('Năm sinh · từ 16 tuổi','Birth year · ages 16+')}<input class="pc-input" name="year" type="number" required min="1900" max="${new Date().getFullYear()-17}" inputmode="numeric" aria-describedby="out-year-hint out-year-error"></label><p id="out-year-hint" class="out-field-hint">${say('Chỉ dùng để kiểm tra tuổi, không hiện cho người chơi khác.','Used only to check eligibility, never shown to other players.')}</p><p id="out-year-error" class="out-error" aria-live="polite"></p>
       </div><label class="pc-switch"><input name="terms" type="checkbox" required aria-describedby="out-entry-error"><span>${say('Tôi đồng ý','I agree to the')} <a href="terms.html?lang=${lang}" target="_blank" rel="noopener">${say('Điều khoản','Terms')}</a> ${say('và','and')} <a href="privacy.html?lang=${lang}" target="_blank" rel="noopener">${say('xử lý dữ liệu cần thiết','necessary data processing')}</a>.</span></label>
       <div class="out-guest-note"><span class="out-note-icon"></span><p>${say('Khách dùng câu nói nhanh, chưa có mic. Xoá dữ liệu trình duyệt hoặc đổi máy có thể mất nhân vật. Liên kết Google trong game để lưu.','Guests use quick phrases without a microphone. Clearing browser data or changing devices may lose your character. Link Google in game to save.')}</p></div>
-      <p id="out-entry-error" class="out-error" role="alert"></p><div class="out-entry-actions"><button class="u3-button u3-button-primary u3-button-hero" type="submit"><span>${say('Chơi ngay','Play now')}</span></button><button class="u3-button u3-button-quiet" type="button" data-entry-close>${say('Đóng','Close')}</button></div></form>`;
+      <div class="out-captcha" data-entry-captcha></div><p id="out-entry-error" class="out-error" role="alert"></p><div class="out-entry-actions"><button class="u3-button u3-button-primary u3-button-hero" type="submit"><span>${say('Chơi ngay','Play now')}</span></button><button class="u3-button u3-button-quiet" type="button" data-entry-close>${say('Đóng','Close')}</button></div></form>`;
     d.querySelectorAll('.out-character-check').forEach(node=>node.append(icon('check')));
     d.querySelector('header .out-well').append(icon('identity'));
     d.querySelector('.out-note-icon').append(icon('info'));
@@ -159,7 +159,7 @@ export async function enterIdentity(ctx, { login = false, lang = 'vi' } = {}) {
       try {
         let session = (await ctx.client.auth.getSession()).data.session;
         if (!session) {
-          const r = await ctx.client.auth.signInAnonymously({ options: { captchaToken: await (await import('./net/supabase.js')).captcha(ctx.options.siteKey) } });
+          const r = await ctx.client.auth.signInAnonymously({ options: { captchaToken: await (await import('./net/supabase.js')).captcha(ctx.options.siteKey, d.querySelector('[data-entry-captcha]')) } });
           if (r.error) throw r.error; session = r.data.session;
         }
         const r = await ctx.session.exchangeIdentity(session.access_token, { nickname, birthYear, gender: Number(f.get('gender')), acceptTerms: f.get('terms') === 'on', policyVersion: ctx.options.policyVersion });

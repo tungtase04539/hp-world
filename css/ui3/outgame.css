@@ -18,6 +18,8 @@
 .out-muted{color:var(--ink-2)}
 .out-error{color:var(--alert);font-size:13px;line-height:18px;font-weight:600}
 .out-error:empty{display:none}
+.out-captcha{display:flex;justify-content:center;min-height:0}
+.out-captcha:empty{display:none}
 .out-well{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;flex:none;border-radius:var(--radius-icon);background:var(--accent-soft);color:var(--accent-ink)}
 .out-chip{display:inline-flex;align-items:center;gap:var(--space-2);padding:6px 12px;border-radius:var(--radius-pill);background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:600;line-height:18px;color:var(--ink)}
 .out-dot{width:8px;height:8px;flex:none;border-radius:50%;background:var(--green)}
