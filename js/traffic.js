@@ -271,7 +271,7 @@ export function createTraffic(scene, world, opts = {}) {
     return r[0] + (r[1] - r[0]) * a.drive01;
   }
   // chọn cạnh tiếp theo tại nút cuối của (e,dir)
-  function chooseNext(a, alternateLane = false) {
+  function chooseNext(a, alternateLane = false, avoidRef = -1) {
     const e = edges[a.e];
     const nodeId = a.dir ? e.a : e.b;
     const n = nodes[nodeId];
@@ -281,6 +281,7 @@ export function createTraffic(scene, world, opts = {}) {
     const remaining=a.goalX==null?0:Math.hypot(n.x-a.goalX,n.z-a.goalZ);
     const cands = [];
     for (const ref of n.out) {
+      if (ref === avoidRef) continue;
       const ei = ref >> 1, d = ref & 1;
       if (ei === a.e && n.out.length > 1) continue;            // không quay đầu (trừ ngõ cụt)
       const e2 = edges[ei];
@@ -326,7 +327,8 @@ export function createTraffic(scene, world, opts = {}) {
       cands.push([ref, w, cos, turn, lane]); tot += w;
     }
     if (!cands.length) {
-      if(a.type!=='walk' && !alternateLane)return chooseNext(a,true);
+      if(a.type!=='walk' && !alternateLane)return chooseNext(a,true,avoidRef);
+      if(avoidRef>=0)return chooseNext(a,alternateLane,-1);
       // Ngõ cụt: quay đầu khi hợp lệ; nếu không còn lối thì chờ, chỉ thu hồi khi khuất camera.
       // người đi bộ quay đầu: đổi bên (side) để vẫn ở CÙNG vỉa hè vật lý, không băng sang vỉa đối diện
       if ((a.type === 'walk' || n.out.length === 1 && !e.traffic?.roundabout) && dirOK(a, e, a.dir ^ 1)) return { e: a.e, dir: a.dir ^ 1, cos: -1, side: a.type === 'walk' ? -a.side : 0 };
@@ -415,6 +417,16 @@ export function createTraffic(scene, world, opts = {}) {
         const sc = junctionControl.controls.get(ei * 2 + a.dir);
         if (sc && a.s > sc.stop - 2 * vehicleHalfLength(a) - 4) continue;
         if (sc && a.s > e.L - Math.max(8, a.rb || 6)) continue;
+        // Never seed a body inside a managed junction or on its short
+        // connector. Such a spawn has no upstream reservation and can hold
+        // every legal movement at the box from the first frame.
+        let atManagedEnd = false;
+        for (const j of junctionControl.state.keys()) {
+          edgePoint(e, 0, 0, _q); edgePoint(e, 0, e.L, _p);
+          if ((a.s < Math.max(8, a.rb || 6) && Math.hypot(_q.x-j.x,_q.z-j.z) <= j.rad + 2) ||
+              (e.L-a.s < Math.max(8, a.rb || 6) && Math.hypot(_p.x-j.x,_p.z-j.z) <= j.rad + 2)) { atManagedEnd = true; break; }
+        }
+        if (atManagedEnd) continue;
       }
       if(a.type!=='walk' && (junctionControl.loads.get(ei*2+a.dir)||0)>Math.max(2,e.L/9))continue;
       a.crossDone = false; a.crossing = null; a.controlPassed = null; a.signalWaiting = false; a.prev = null; a.next = null; a.rb = 6; a.prevRb = 0; a.pk = 0; a.y = undefined; a.yx = 1e9;   // W3-F: chỗ mới → cao độ tính lại (writeInstances)
@@ -747,10 +759,23 @@ export function createTraffic(scene, world, opts = {}) {
   function stepAgent(a, dt, px, pz) {
     const e = edges[a.e];
     if (a.type==='walk' && stepCrossing(a,dt)) return;
+    if (a.replanRequest && a.next && (a.s < e.L || !a.controlPassed)) {
+      const oldRef=a.next.e*2+a.next.dir, next = chooseNext(a,false,oldRef);
+      a.next = next;
+      a.replanRequest = false;
+      a.replanAt = (a.stationary || 0) + 15;
+      const en = edges[next.e];
+      a.rb = Math.max(1.5, Math.min(Math.max(6, Math.abs(a.latCur) + 4, Math.abs(latFor(a, en, 0, next.dir)) + 4), e.L * 0.4, en.L * 0.4));
+      for (const s of junctionControl.state.values()) {
+        const m = s.movements.get(a);
+        if (m) { m.next = next.e * 2 + next.dir; m.nextE = next.e; m.nextDir = next.dir; m.straight = (next.cos ?? 0) > .7; m.rank = m.straight || (next.turn ?? 0) > 0 ? 1 : 2; }
+      }
+    }
     if(a.progressAt==null){a.progressEdge=a.e;a.progressDir=a.dir;a.progressS=a.s;a.progressAt=logicMs;}
     a.stationary=(logicMs-a.progressAt)/1000;
     const filterDue=a.type==='bike' && a.v<.2 && a.stationary>8 && !a.controlPassed && !a.avT && !a.pk && (a.filterAt||0)<logicMs;
-    const replanDue=a.stationary>90 && a.next && !a.controlPassed && (a.replanAt||0)<a.stationary;
+    const replanLimit=(a.holdReason==='exitFull'||a.holdReason==='noExit')?20:90;
+    const replanDue=a.stationary>replanLimit && a.next && (a.s<e.L || !a.controlPassed) && (a.replanAt||0)<a.stationary;
     const active=replanDue || a.routeLane!=null && Math.abs(a.latCur-latFor(a,e))>.001 || a.v>=.05 || a.lim>=.05 || a.pk || a.avoid || a.avT || filterDue || !a.next && e.L-a.s<70;
     const guarded=a.type!=='walk' && active;
     const saved=guarded?(a.rollback||(a.rollback={})):null;
@@ -804,8 +829,8 @@ export function createTraffic(scene, world, opts = {}) {
           if(free){a.latCur+=Math.sign(goal-a.latCur)*Math.min(.16,Math.abs(goal-a.latCur));break;}
         }
       }
-      if(a.stationary>90 && a.next && !a.controlPassed && (a.replanAt||0)<a.stationary) {
-        a.next=chooseNext(a);a.replanAt=a.stationary+15;
+      if(a.stationary>replanLimit && a.next && (a.s<e.L || !a.controlPassed) && (a.replanAt||0)<a.stationary) {
+        a.next=chooseNext(a,false,a.next.e*2+a.next.dir);a.replanAt=a.stationary+15;
       }
       recoverStopped(a,px,pz);
       if(a.stationary<.1)a.replanAt=0;
@@ -885,7 +910,10 @@ export function createTraffic(scene, world, opts = {}) {
           if(vehicleOverlap(a,b,a.x,a.z,saved.h) && newDistance>oldDistance+.00001)continue;
           collision=true;break;
         }
-        if(!collision || attempt || a.e!==saved.e || a.dir!==saved.dir || a.s<=saved.s)break;
+        // Retry only within the same directed edge. This covers the turn
+        // curve while refusing to force a newly entered connector through a
+        // body that still occupies the junction mouth.
+        if(!collision || attempt || a.e!==saved.e || a.dir!==saved.dir)break;
         // A blocked lateral squeeze must not prevent a safe forward step in the current corridor.
         a.latCur=saved.latCur;a.pk=saved.pk;a.avoid=saved.avoid;a.h=saved.h;a.lean=saved.lean;
         place(a,_p);_p.x-=Math.cos(a.h)*a.avoid;_p.z+=Math.sin(a.h)*a.avoid;
@@ -893,7 +921,24 @@ export function createTraffic(scene, world, opts = {}) {
         const parked=parkedHit(a);a.x=oldX;a.z=oldZ;
         if(parked)break;
       }
-      if(collision){restorePose(a,saved);a.v=0;a.stationary=(logicMs-a.progressAt)/1000;recoverStopped(a,px,pz);return;}
+      if(collision){
+        if(!a.frozenAt)a.frozenAt=logicMs;
+        const frozen=(logicMs-a.frozenAt)/1000;
+        let freed=false;
+        if(frozen>5 && a.type!=='walk') {
+          const goal=latFor(a,edges[a.e]), step=goal>a.latCur ? .1 : -.1;
+          for(let k=1;k<=8 && !freed;k++) {
+            const lat=saved.latCur+step*k;
+            a.latCur=lat; a.pk=saved.pk; place(a,_p);
+            let clear=true;
+            for(let gx=-1;gx<=1 && clear;gx++)for(let gz=-1;gz<=1 && clear;gz++)for(const b of hmap.get(hk(_p.x+gx*HC,_p.z+gz*HC))||[]) {
+              if(b!==a && !b.kill && vehicleOverlap(a,b,_p.x,_p.z,a.h)) { clear=false; break; }
+            }
+            if(clear) { a.x=_p.x; a.z=_p.z; a.v=Math.max(a.v,.15); a.frozenAt=0; a.stationary=0; freed=true; }
+          }
+        }
+        if(!freed){restorePose(a,saved);a.v=0;a.stationary=(logicMs-a.progressAt)/1000;recoverStopped(a,px,pz);return;}
+      } else a.frozenAt=0;
     }
     a.x = _p.x; a.z = _p.z;
     if(a.type!=='walk') {

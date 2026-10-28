@@ -121,16 +121,24 @@ test('a later junction cannot overwrite the movement needed to release an earlie
   let green=0;while(signalPhase(control,green).vehicle!==2)green++;
   const owner={e:0,dir:0,s:86.1,v:2,lim:5,type:'car',x:0,z:-86.1,next:{e:1,dir:0,cos:1}};
   c.limit(owner,green);assert.ok(c.state.get(control.j).owners.has(owner));
-  owner.e=1;owner.s=20;owner.x=0;owner.z=-100;owner.controlPassed=null;
+  owner.e=1;owner.s=20;owner.x=0;owner.z=-130;owner.controlPassed=null;
   const newer={active:true,e:1,junction:{}};owner.movement=newer;
   c.limit({e:0,dir:0,s:80,v:2,lim:5,type:'car',x:0,z:-80},green);
   assert.ok(!c.state.get(control.j).owners.has(owner));
   assert.equal(newer.active,true);
 });
+test('crossing straight movements serialize while reciprocal through traffic shares',()=>{
+  const {c}=fixture();
+  const eastWest={approach:0,e:0,next:2,nextE:1,inX:1,inZ:0,straight:true};
+  const northSouth={approach:4,e:4,next:6,nextE:3,inX:0,inZ:1,straight:true};
+  const westEast={approach:1,e:1,next:0,nextE:0,inX:-1,inZ:0,straight:true};
+  assert.equal(c.movementConflict(eastWest,northSouth),true);
+  assert.equal(c.movementConflict(eastWest,westEast),false);
+});
 test('parallel lanes through a gentle road bend clear together, while a sharp turn waits',()=>{
   const {g,c}=fixture(),control=c.controls.get(0);g.edges.push({...g.edges[0]});
   let green=0;while(signalPhase(control,green).vehicle!==2)green++;
-  const owner={e:0,dir:0,s:86.1,v:2,lim:5,type:'car',x:0,z:-86.1,next:{e:1,dir:0,cos:.988}};
+  const owner={e:0,dir:0,s:86.1,v:2,lim:5,type:'car',x:0,z:-90,next:{e:1,dir:0,cos:.988}};
   c.limit(owner,green);
   const parallel={...owner,controlPassed:null,movement:null,x:3};
   assert.equal(c.limit(parallel,green),Infinity);

@@ -11,9 +11,24 @@ export function createJunctionControl(graph, roadNet = {}) {
   const p = {}, q = {}, exitArm = new Map();
   class Pedestrians extends Map { add(v) { this.set(v, null); return this; } }
   const state = new Map(), queues = new Map(), tails = new Map(), loads = new Map();
+  // Endpoints are indexed once so an outbound vehicle on an uncontrolled edge
+  // still owns the physical junction box while its body is in the box.
+  const endpointStart = new Map(), endpointEnd = new Map();
   for (const j of junctions) {
     if (j.degenerate || j.nSt < 3) continue;
     state.set(j, { owner: null, owners: new Set(), movements: new Map(), pedestrians: new Pedestrians(), approaching: [], progressAt: trafficNow(), deadlocks: 0 });
+  }
+  for (let ei = 0; ei < graph.edges.length; ei++) for (const dir of [0, 1]) {
+    const e = graph.edges[ei], start = {}, end = {};
+    edgePoint(e, dir, 0, start); edgePoint(e, dir, e.L, end);
+    let js = null, je = null, ds = Infinity, de = Infinity;
+    for (const j of state.keys()) {
+      const d0 = Math.hypot(start.x - j.x, start.z - j.z), d1 = Math.hypot(end.x - j.x, end.z - j.z);
+      if (d0 <= Math.max(8, j.rad + 2) && d0 < ds) { ds = d0; js = j; }
+      if (d1 <= Math.max(8, j.rad + 2) && d1 < de) { de = d1; je = j; }
+    }
+    if (js) endpointStart.set(ei * 2 + dir, js);
+    if (je) endpointEnd.set(ei * 2 + dir, je);
   }
   for (let ei = 0; ei < graph.edges.length; ei++) for (let dir = 0; dir < 2; dir++) {
     const e = graph.edges[ei];
@@ -44,14 +59,21 @@ export function createJunctionControl(graph, roadNet = {}) {
   }
   for (const [key,c] of controls) { const ei=Math.floor(key/2),dir=key&1; edgePoint(graph.edges[ei],dir,0,p); for (const a of c.j.arms) if (a.inbound!==false && -p.tx*a.d[0]-p.tz*a.d[1]>=.85) exitArm.set(key,a); }
   function movementOf(a, c) {
-    return { approach:a.e*2+a.dir, next:a.next ? a.next.e*2+a.next.dir : -1,
+    let inX = Math.sin(a.h ?? 0), inZ = Math.cos(a.h ?? 0);
+    if (!Number.isFinite(a.h)) { edgePoint(graph.edges[a.e], a.dir, graph.edges[a.e].L, p); inX = p.tx; inZ = p.tz; }
+    return { approach:a.e*2+a.dir, next:a.next ? a.next.e*2+a.next.dir : -1, inX, inZ,
       e:a.e, dir:a.dir, nextE:a.next?.e, nextDir:a.next?.dir,
       straight:(a.next?.cos ?? 0)>.7, rank:(a.next?.cos ?? 0)>.7 || (a.next?.turn ?? 0)>0 ? 1 : 2 };
   }
   function movementConflict(a,b) {
     if(!a || !b)return false;
     if(a.approach===b.approach)return a.next!==b.next || a.straight!==b.straight;
-    if(a.straight && b.straight && a.nextE===b.e && b.nextE===a.e)return false;
+    if(a.straight && b.straight) {
+      const dot = (a.inX ?? 0) * (b.inX ?? 0) + (a.inZ ?? 1) * (b.inZ ?? 1);
+      // Only opposite, reciprocal through movements can share a box. Two
+      // crossing straight roads must serialize even when both are "straight".
+      return !(a.nextE === b.e && b.nextE === a.e && dot < -.8);
+    }
     if(a.next>=0 && a.next===b.next)return true;
     return !(a.straight && b.straight);
   }
@@ -73,9 +95,12 @@ export function createJunctionControl(graph, roadNet = {}) {
       const motion=s.movements.get(owner);
       const approach=controls.get(owner.e*2+owner.dir);
       const uncommitted=approach?.j===c.j && owner.controlPassed!==approach;
-      const exited=motion && owner.e!==motion.e;
-      const farCommitted = approach && owner.controlPassed === approach && Math.hypot(owner.x-c.j.x, owner.z-c.j.z) > c.j.rad + 7;
-      if(owner.kill || exited || farCommitted || (uncommitted && owner.v<.1)){s.owners.delete(owner);s.movements.delete(owner);if(motion)motion.active=false;}
+      // Changing edge means the vehicle entered the next connector; it has
+      // not necessarily cleared this box. Release by physical distance below.
+      const exited = false;
+      const farCommitted = approach && owner.controlPassed === approach && Math.hypot(owner.x-c.j.x, owner.z-c.j.z) > c.j.rad;
+      const farPhysical = motion?.junction && Math.hypot(owner.x-motion.junction.x, owner.z-motion.junction.z) > motion.junction.rad;
+      if(owner.kill || exited || farCommitted || farPhysical || (uncommitted && owner.v<.1)){s.owners.delete(owner);s.movements.delete(owner);if(motion)motion.active=false;}
     }
     s.owner=s.owners.values().next().value || null;
     for(const owner of s.owners){ const om=s.movements.get(owner); if(om && movementConflict(candidate,om) && Math.hypot(owner.x-c.j.x,owner.z-c.j.z)<c.j.rad+8){blocked=true;a.holdReason='conflict';break;} }
@@ -95,7 +120,7 @@ export function createJunctionControl(graph, roadNet = {}) {
       yieldBlocked=first ? first!==a : s.approaching.some(b=>b!==a && (b.e!==a.e || b.dir!==a.dir) && !b.kill && yieldsTo(a,b,graph.edges[a.e],graph.edges[b.e]));
     }
     if (!c.j.signal) {
-      const oldest=s.approaching.filter(b=>(b.stationary||0)>=40).sort((x,y)=>(y.stationary-x.stationary)||(x.audioId-y.audioId))[0];
+      const oldest=s.approaching.filter(b=>(b.stationary||0)>=40 && (b.lim??0)>.1 && b.holdReason!=='exitFull' && b.holdReason!=='noExit' && !(b.frozenAt && seconds-b.frozenAt<2)).sort((x,y)=>(y.stationary-x.stationary)||(x.audioId-y.audioId))[0];
       if (oldest) yieldBlocked = oldest !== a;
     }
     // Signalized junctions never serialize both greens through the old 40 s starvation override.
@@ -130,10 +155,46 @@ export function createJunctionControl(graph, roadNet = {}) {
       if(!tail || a.s<tail.s)tails.set(key,a);
       const c=controls.get(a.e*2+a.dir);
       if(c && c.stop-a.s>0 && c.stop-a.s<20)state.get(c.j).approaching.push(a);
+      // A control can be missing on an outbound edge at a junction. Register
+      // its physical presence before any inbound limit() call for this tick so
+      // a committed movement cannot collide with a vehicle already clearing
+      // the box. The owner is released once it is physically past the box.
+      const pkey = a.e * 2 + a.dir, edge = graph.edges[a.e], span = Math.max(4.5, vehicleHalfLength(a) + 1.5);
+      const sj = endpointStart.get(pkey), ej = endpointEnd.get(pkey);
+      const physicalJ = sj && a.s <= span && sj !== c?.j ? sj : ej && edge.L - a.s <= span && ej !== c?.j ? ej : null;
+      if (physicalJ) {
+        const st = state.get(physicalJ);
+        if (st && !st.owners.has(a)) {
+          const movement = a.prev ? {
+            approach: a.prev.e * 2 + a.prev.dir, next: pkey,
+            e: a.prev.e, dir: a.prev.dir, nextE: a.e, nextDir: a.dir,
+            inX: edgePoint(graph.edges[a.prev.e], a.prev.dir, graph.edges[a.prev.e].L, p).tx,
+            inZ: p.tz, straight: false, rank: 2
+          } : movementOf(a, c || { j: physicalJ });
+          movement.junction = physicalJ; movement.active = true;
+          st.owners.add(a); st.movements.set(a, movement);
+          if (!a.movement || !a.movement.active) a.movement = movement;
+        }
+      }
     }
     for(const s of state.values()) {
-      if(s.approaching.some(a=>(a.stationary||0)<1 || a.v>.5))s.progressAt=seconds;
-      if(seconds-s.progressAt>15){s.deadlocks++;for(const a of s.approaching)if(a.holdReason==='exitFull'||a.holdReason==='noExit')a.replanRequest=true;s.progressAt=seconds;}
+      const ownerMoving=[...s.owners].some(a=>(a.stationary||0)<1 || a.v>.5);
+      if(s.owners.size ? ownerMoving : s.approaching.some(a=>(a.stationary||0)<1 || a.v>.5))s.progressAt=seconds;
+      if(seconds-s.progressAt>15){
+        s.deadlocks++;
+        for(const a of s.approaching)if(a.holdReason==='exitFull'||a.holdReason==='noExit')a.replanRequest=true;
+        // An admitted vehicle can fill its exit after the reservation. If it
+        // is still on the approach edge, let it choose a legal alternate
+        // before it becomes a stopped box owner.
+        for(const [owner,m] of s.movements) {
+          if(!owner.next || owner.e!==m.e || owner.dir!==m.dir) continue;
+          const tail=tails.get(owner.next.e*2+owner.next.dir), ee=graph.edges[owner.next.e];
+          const need=Math.min(10,(owner.rb||6)+(owner.type==='car'?3:2))+2*vehicleHalfLength(owner)+1.5;
+          const free=tail ? tail.s-vehicleHalfLength(tail) : (ee?.L||0);
+          if(free<need)owner.replanRequest=true;
+        }
+        s.progressAt=seconds;
+      }
     }
   }
   function uncontrolledApproaches(){
