@@ -3,6 +3,10 @@ import * as audio from './audio.js';
 import { emit } from './gamehooks.js';
 import { cdeImage } from './ui/cde_art.js';
 import { everydayTalk } from './npc_talk_runtime.js';
+import {icon} from './ui3/icon.js';
+
+// Legacy producers may still supply emoji. Chrome UI always uses the sprite.
+export const hudText=value=>String(value??'').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,'').trim();
 
 const noticeQueues=new Map();
 function enqueueNotice(id,msg,ms,priority){
@@ -19,7 +23,7 @@ function enqueueNotice(id,msg,ms,priority){
     };
     const paint=()=>{
       const item=queue.items[0];if(!item){el.classList.add('hidden');return;}
-      el.setAttribute('role',item.priority===100?'alert':'status');el.textContent=item.msg;el.dataset.hudPriority=String(item.priority);el.classList.remove('hidden');resume();
+      el.setAttribute('role',item.priority===100?'alert':'status');el.replaceChildren(icon(item.priority===100?'warning':'check-circle',{size:20}),document.createTextNode(hudText(item.msg)));el.dataset.hudPriority=String(item.priority);el.classList.remove('hidden');resume();
     };
     queue.paint=paint;queue.resume=resume;
     new MutationObserver(resume).observe(el,{attributes:true,attributeFilter:['class']});
@@ -47,7 +51,7 @@ export function banner(msg, ms = 3400) {
 export function setPrompt(html) {
   const el = document.getElementById('prompt');
   if (!html) { el.classList.add('hidden'); return; }
-  if(el.innerHTML!==html)el.innerHTML = html;
+  const clean=hudText(html);if(el.innerHTML!==clean)el.innerHTML = clean;
   el.classList.remove('hidden');
 }
 
@@ -61,26 +65,37 @@ export function isDialogueOpen() { return dlg.open; }
 export function closeDialogue(completed = false) {
   const npc = dlg.npc, end = dlg.onEnd;
   document.getElementById('dialogue').classList.add('hidden');
+  document.body.classList.remove('u3-dialogue-open');
   audio.setDucking(false, 'dialogue');
   audio.stopSpeech();
   dlg.npc = null; dlg.onEnd = null; dlg.lines = []; dlg.idx = 0;
+  dlg.focus?.focus?.();dlg.focus=null;
   if (completed && npc && end) end(npc);
 }
 
 export function startDialogue(npc, onEnd) {
+  dlg.focus=document.activeElement;
   audio.setDucking(true,'dialogue');
   dlg.npc = npc; dlg.idx = 0; dlg.onEnd = onEnd || null;
   dlg.lines = [everydayTalk(npc.data.talkRole ?? npc.data.id, npc.data.id, { sameCohort:npc.data.sameCohort === true }), ...npc.data.lines];
   showLine();
   document.getElementById('dialogue').classList.remove('hidden');
+  document.body.classList.add('u3-dialogue-open');
+  document.getElementById('dlgContinue')?.focus({preventScroll:true});
   audio.sfx('talk');
 }
 function showLine() {
   document.querySelector('#dialogue > .cde-art')?.remove();
+  document.querySelector('#dialogue > .u3-dialogue-avatar')?.remove();
   const portrait = cdeImage('portrait', dlg.npc.data.id);
   if (portrait) document.getElementById('dialogue').prepend(portrait);
+  else {const initial=document.createElement('span');initial.className='u3-dialogue-avatar';initial.setAttribute('aria-hidden','true');initial.textContent=tx(dlg.npc.data.name).trim().slice(0,1);document.getElementById('dialogue').prepend(initial);}
   document.getElementById('dlgName').textContent = tx(dlg.npc.data.name);
-  document.getElementById('dlgText').textContent = tx(dlg.lines[dlg.idx]);
+  document.getElementById('dlgText').textContent = hudText(tx(dlg.lines[dlg.idx]));
+  const count=document.getElementById('dlgProgress');if(count)count.textContent=`${dlg.idx+1}/${dlg.lines.length}`;
+  const next=document.getElementById('dlgContinueLabel');if(next)next.textContent=lang==='en'?'Continue':'Tiếp câu chuyện';
+  const leave=document.getElementById('dlgLeaveLabel');if(leave)leave.textContent=lang==='en'?'See you later':'Hẹn gặp lại';
+  const hint=document.getElementById('dlgHint');if(hint)hint.textContent=lang==='en'?'Space · Continue   /   Esc · Leave':'Space · Tiếp   /   Esc · Bỏ qua';
   const line = dlg.lines[dlg.idx];
   if (line.clip) {
     const detail = { clip: line.clip, text: { vi: line.vi, en: line.en }, situation: 'dialogue', priority: 3, npcId: dlg.npc.data.id, ambient: false, line: dlg.idx - 1, position: { x: dlg.npc.data.x, y: dlg.npc.rig.group.position.y + 1.5, z: dlg.npc.data.z } };
@@ -102,7 +117,7 @@ export function advanceDialogue() {
 export function showInfo(lm) {
   document.getElementById('infoTitle').textContent = tx(lm.name);
   document.getElementById('infoText').textContent = tx(lm.text);
-  document.getElementById('infoFact').textContent = tx(lm.fact);
+  document.getElementById('infoFact').textContent = hudText(tx(lm.fact));
   document.getElementById('infoPanel').classList.remove('hidden');
   audio.sfx('click');
 }
@@ -143,6 +158,7 @@ export function setClock(str) {
 
 // ---------- Khởi tạo nút bấm ----------
 export function initUI() {
+  const infoClose=document.getElementById('infoClose');infoClose.replaceChildren(icon('close'));infoClose.ariaLabel=lang==='en'?'Close landmark information':'Đóng thông tin địa danh';
   document.getElementById('btnSound').setAttribute('aria-pressed',String(audio.isMuted()));
   document.getElementById('infoClose').addEventListener('click', () =>
     document.getElementById('infoPanel').classList.add('hidden'));
@@ -158,22 +174,28 @@ export function initUI() {
   document.getElementById('btnSound').addEventListener('click', (e) => {
     const m = !audio.isMuted();
     audio.setMuted(m);
-    e.currentTarget.textContent = m ? '🔇' : '🔊';
+    e.currentTarget.replaceChildren(icon(m?'mic-off':'speaker'));
     e.currentTarget.setAttribute('aria-pressed',String(m));
   });
   document.getElementById('btnLang').addEventListener('click', (e) => {
     const next = lang === 'vi' ? 'en' : 'vi';
     setLang(next);
-    e.currentTarget.textContent = next === 'vi' ? '🌐 VI' : '🌐 EN';
+    e.currentTarget.replaceChildren(icon('theme-auto'));e.currentTarget.ariaLabel=next==='vi'?'Ngôn ngữ: Tiếng Việt':'Language: English';
     audio.sfx('click');
   });
   // bấm vào hộp thoại để tiếp tục
   document.getElementById('dialogue').addEventListener('click', advanceDialogue);
+  document.getElementById('dlgContinue')?.addEventListener('click',e=>{e.stopPropagation();advanceDialogue();});
+  document.getElementById('dlgLeave')?.addEventListener('click',e=>{e.stopPropagation();closeDialogue();});
+  document.addEventListener('keydown',e=>{
+    if(!dlg.open||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('input,textarea,select,[contenteditable=true]')||document.querySelector('dialog[open]'))return;
+    if(['Space','Digit1','Digit2'].includes(e.code)){e.preventDefault();e.stopImmediatePropagation();if(e.code==='Digit2')closeDialogue();else advanceDialogue();}
+  },true);
   // chọn ngôn ngữ ở màn hình chờ
   document.querySelectorAll('.langPick').forEach((b) => {
     b.addEventListener('click', () => {
       setLang(b.dataset.lang);
-      document.getElementById('btnLang').textContent = b.dataset.lang === 'vi' ? '🌐 VI' : '🌐 EN';
+      document.getElementById('btnLang').replaceChildren(icon('theme-auto'));
       document.querySelectorAll('.langPick').forEach((x) => x.classList.toggle('active', x === b));
     });
   });

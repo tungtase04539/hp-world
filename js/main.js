@@ -189,7 +189,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 // UI màn chờ gắn TRƯỚC khi dựng (trước: chỉ gắn sau 17-35 s → nút ngôn ngữ/chất lượng chết, không có tiến trình).
 initInput();
 ui.initUI();
-const gameHUD = initGameHUD({isModalOpen:ui.isAnyModalOpen,readTalent:()=>net?.online?net.talents?.state():null});
+const gameHUD = initGameHUD({isModalOpen:ui.isAnyModalOpen,readTalent:()=>net?.online?net.talents?.state():null,readWallet:()=>net?.online?net.economy?.():null});
 const appearance = initAppearance({ ui, releaseKeys });
 setLang(document.documentElement.dataset.brandLang === 'en' ? 'en' : 'vi');
 initMinigame(audio);
@@ -299,6 +299,7 @@ for (const o of _lateRoots) scene.add(o);
 _preFreeze.clear();
 await boot.step('actors');
 const dayNight = createDayNight(scene, world);   // bóng: cỡ map/hộp theo TIER ở device.js GFX (TIER 2 = 1024 / ±70 m)
+window.hp3dTheme?.setGameClock(dayNight.hours, TIER);
 window.addEventListener('hp-time-mode-change', e => dayNight.setMode(e.detail));
 const petals = createPetals(scene);
 // Biển địa danh: chỉ những biển trong vùng chơi được tương tác/khám phá (Đồ Sơn/Hòn Dấu/Cát Bà/cầu Bính nằm
@@ -1279,7 +1280,9 @@ function animate(ts) {
     clockUITimer += dt;
     if (clockUITimer > 0.5) {
       clockUITimer = 0; ui.setClock(dayNight.clockString);
+      window.hp3dTheme?.setGameClock(dayNight.hours, TIER);
       gameHUD.update({weather:weatherState.state,clock:dayNight.clockString,yaw:cam.yaw,
+        mounted:pState.mounted,place:tx(signs.reduce((best,s)=>Math.hypot(s.lm.x-pState.pos.x,s.lm.z-pState.pos.z)<Math.hypot(best.lm.x-pState.pos.x,best.lm.z-pState.pos.z)?s:best,signs[0])?.lm.name||{vi:'Hải Phòng',en:'Hải Phòng'}),
         moving:Math.hypot(input.forward || 0,input.right || 0)>0 || Math.abs(pState.mounted?.vel || 0)>.2,
         progress:quests.quests.discovered.size / quests.quests.LANDMARK_GOAL,avatarGender:pState.gender,
         ...net?.hudIdentity?.(),...hudMapStatus()});

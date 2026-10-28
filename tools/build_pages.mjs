@@ -433,7 +433,9 @@ export function rewriteSiteUrls(src, site) {
     .replaceAll('PHOCANG.APP', url.host.toUpperCase())
     .replace(/(?<!@)phocang\.app/g, url.host);
 }
-export function soloPage(kind, { branded = true } = {}) {
+function ui3Head(prefix = '') { return `<script src="${prefix}js/ui3/theme.js"></script><link rel="stylesheet" href="${prefix}css/ui3/tokens.css"><link rel="stylesheet" href="${prefix}css/ui3/components.css">`; }
+export function soloPage(kind, options = {}) {
+  const branded = typeof options === 'boolean' ? options : options.branded !== false;
   // Historical commits and standalone fixtures can predate the F3 bundle.
   if (!branded) return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Phố Cảng</title><link rel="icon" href="assets/brand/favicon.png"><link rel="stylesheet" href="css/demo.css"></head><body class="demo-page"><main></main><script type="module">import {renderDemoPage} from './js/demo.js';renderDemoPage('${kind}');</script></body></html>`;
   return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Phố Cảng</title>${brandHead()}<link rel="stylesheet" href="css/demo.css"><link rel="stylesheet" href="css/ui3/tokens.css"><link rel="stylesheet" href="css/ui3/fonts.css"><link rel="stylesheet" href="css/ui3/brand.css"></head><body class="demo-page"><header><a class="u3-brand-lockup" href="./" aria-label="Phố Cảng — trang đầu"><img src="assets/brand/mark-128.webp" width="72" height="72" alt=""><span class="u3-brand-name">Phố <span>Cảng</span></span></a></header><main></main><script type="module">import {renderDemoPage} from './js/demo.js';renderDemoPage('${kind}');</script></body></html>`;
@@ -649,7 +651,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   const generated = [
     { path: 'version.json', content: version },
     { path: '_headers', content: makeHeaders() },
-    { path: '404.html', content: files.includes('assets/brand/mark-128.webp') ? PAGE_404 : BASIC_404 },
+    { path: '404.html', content: files.includes('assets/brand/mark-128.webp') ? PAGE_404 : (files.includes('js/ui3/theme.js') ? BASIC_404.replace('</head>', ui3Head('/') + '</head>') : BASIC_404) },
     { path: 'robots.txt', content: ROBOTS_TXT },
   ];
   for (const g of generated) {

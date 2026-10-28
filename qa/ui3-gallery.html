@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thư viện thành phần Phố Cảng · QA</title>
+<script>addEventListener('storage',e=>{if(e.key==='hp3d.ui3.theme'||e.key===null)e.stopImmediatePropagation();},true);</script>
+<script src="../js/ui3/theme.js"></script>
+<link rel="stylesheet" href="../css/ui3/tokens.css">
+<link rel="stylesheet" href="../css/brand_fonts.css">
+<link rel="stylesheet" href="../css/ui3/components.css">
+<style>
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--body-s-weight) var(--body-s-size)/var(--body-s-line) var(--font-ui)}
+main{padding:var(--space-4);max-width:1000px;margin:auto}h1,h2{font-family:var(--font-display)}h2{font-size:var(--title-size);line-height:var(--title-line);margin:var(--space-6) 0 var(--space-3)}
+.samples{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}.column{display:grid;gap:var(--space-3);max-width:420px}.u3-tabs{max-width:420px}.u3-list{width:100%;max-width:420px}.u3-bento-tile-bento{max-width:100%;width:358px}.u3-sheet-header{max-width:420px}.u3-toast{max-width:100%}.u3-toast-rest{overflow-wrap:anywhere}.u3-toast-act{flex:none}.u3-field{max-width:420px}
+.comparison{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);padding:var(--space-4)}iframe{width:100%;height:2700px;border:1px solid var(--line);border-radius:var(--radius-card)}
+@media(max-width:600px){.comparison{grid-template-columns:1fr}.u3-toast{border-radius:var(--radius-card);flex-wrap:wrap}.u3-tab{padding:0 var(--space-2)}}
+</style>
+</head>
+<body><main id="samples">
+<h1 class="u3-display-l">Thành phần Phố Cảng</h1>
+<label class="u3-field">Giao diện <select id="theme" class="u3-input"><option value="auto">Tự động theo giờ game</option><option value="day">Ngày</option><option value="night">Đêm</option></select></label>
+<label class="u3-toggle"><span class="u3-toggle-name">Nền đặc</span><input id="solid" type="checkbox" role="switch"><span class="u3-toggle-state"><span class="u3-toggle-is-on">Bật</span><span class="u3-toggle-is-off">Tắt</span></span><span class="u3-toggle-track"><span class="u3-toggle-thumb"></span></span></label>
+<h2>Nút</h2><div class="samples">
+<button class="u3-button u3-button-primary u3-button-hero">Vào phố</button><button class="u3-button u3-button-secondary">Để sau</button><button class="u3-button u3-button-quiet u3-button-compact">Bỏ qua</button><button class="u3-button u3-button-primary" disabled>Chưa thể nhận</button><button class="u3-button u3-button-danger u3-button-compact">Xoá ảnh</button><button class="u3-button u3-button-secondary u3-button-icon" aria-label="Lùi">‹</button></div>
+<h2>Chip và huy hiệu</h2><div class="samples"><span class="u3-chip u3-chip-glass"><span class="u3-chip-dot u3-chip-teal"></span>Trực tuyến</span><span class="u3-chip u3-chip-sun">Cấp 3</span><span class="u3-chip u3-chip-soft-green">Đã xong</span><span class="u3-chip u3-chip-soft-teal">120 m</span><span class="u3-chip u3-chip-alert">Chưa đủ 30.000 đ</span><span class="u3-badge" aria-label="2 tin chưa đọc">2</span></div>
+<h2>Công tắc</h2><div class="u3-toggle-group"><label class="u3-toggle"><span class="u3-toggle-text"><span class="u3-toggle-name">Cho bạn bè thấy tôi</span><span class="u3-toggle-hint">Khi đang chơi trong phố</span></span><input type="checkbox" role="switch" checked><span class="u3-toggle-state"><span class="u3-toggle-is-on">Bật</span><span class="u3-toggle-is-off">Tắt</span></span><span class="u3-toggle-track"><span class="u3-toggle-thumb"></span></span></label><label class="u3-toggle"><span class="u3-toggle-name">Giảm hiệu ứng</span><input type="checkbox" role="switch"><span class="u3-toggle-state"><span class="u3-toggle-is-on">Bật</span><span class="u3-toggle-is-off">Tắt</span></span><span class="u3-toggle-track"><span class="u3-toggle-thumb"></span></span></label></div>
+<h2>Thẻ bento</h2><div class="u3-bento-tile-bento">
+<a href="#tabs" class="u3-bento-tile u3-bento-tile-hero"><span class="u3-bento-tile-eyebrow">Chuyến làm quen · 3/7</span><h3>Ghé Quán Hoa</h3><div class="u3-bento-tile-foot"><span>Cô bán hoa đang đợi bạn.</span><span class="u3-bento-tile-go">Chỉ đường</span></div></a>
+<a href="#input" class="u3-bento-tile u3-bento-tile-stat"><span class="u3-bento-tile-eyebrow">Ví</span><span class="u3-bento-tile-big">128.500 đ</span></a><a href="#list" class="u3-bento-tile u3-bento-tile-stat"><span class="u3-bento-tile-eyebrow">Bạn bè</span><span class="u3-bento-tile-big">3 đang chơi</span></a>
+<a href="#progress" class="u3-bento-tile u3-bento-tile-compact">Sổ tem · 2/7</a><a href="#progress" class="u3-bento-tile u3-bento-tile-compact">Thiên phú · 1 điểm mới</a></div>
+<h2>Thông báo</h2><div class="column"><div class="u3-toast" role="status"><span class="u3-toast-ic u3-toast-i-ok" aria-hidden="true">✓</span><strong>Đã lưu ảnh</strong><span class="u3-toast-rest">Trên máy của bạn</span></div><div class="u3-toast u3-toast-err" role="alert"><span class="u3-toast-ic u3-toast-i-err" aria-hidden="true">!</span><strong>Chưa lưu được tem.</strong><button class="u3-toast-act">Thử lại</button></div></div>
+<h2>Viên HUD và phím</h2><div class="samples"><span class="u3-hud-pill u3-hud-pill-glass"><span class="u3-data-m">12:00 · 31°</span></span><span class="u3-hud-pill u3-hud-pill-glass"><span class="u3-data-m">128.500 đ</span></span><kbd class="u3-keycap">E</kbd></div>
+<h2>Đầu trang app</h2><header class="u3-sheet-header"><button class="u3-sheet-header-ib" aria-label="Lùi">‹</button><h1>Nhiệm vụ</h1><button class="u3-sheet-header-ib" aria-label="Cất điện thoại">⌄</button></header>
+<h2 id="tabs">Thanh tab</h2><div class="u3-tabs" role="tablist" aria-label="Loại nhiệm vụ"><button class="u3-tab" role="tab" id="tour-tab" aria-controls="tour-panel" aria-selected="true">Làm quen</button><button class="u3-tab" role="tab" id="daily-tab" aria-controls="daily-panel" aria-selected="false" tabindex="-1">Hằng ngày</button><button class="u3-tab" role="tab" id="optional-tab" aria-controls="optional-panel" aria-selected="false" tabindex="-1">Tuỳ chọn</button></div>
+<p id="tour-panel" role="tabpanel" aria-labelledby="tour-tab">Ghé Quán Hoa, gom những dấu nhớ.</p><p id="daily-panel" role="tabpanel" aria-labelledby="daily-tab" hidden>Đi dạo một vòng phố hôm nay.</p><p id="optional-panel" role="tabpanel" aria-labelledby="optional-tab" hidden>Chọn một cuộc gặp mới.</p>
+<h2 id="list">Dòng danh sách</h2><ul class="u3-list"><li class="u3-list-row"><span class="u3-list-row-lead u3-list-row-a2">L</span><span class="u3-list-row-body"><span class="u3-list-row-title">Linh</span><span class="u3-list-row-sub">Trực tuyến · Quán Hoa</span></span><button class="u3-list-row-btn u3-list-row-primary">Nhắn</button></li><li class="u3-list-row"><span class="u3-list-row-lead u3-list-row-a3">M</span><span class="u3-list-row-body"><span class="u3-list-row-title">Minh</span><span class="u3-list-row-sub">Không trực tuyến</span></span></li></ul>
+<h2 id="progress">Tiến độ</h2><div class="u3-progress" role="progressbar" aria-label="Tem đã gom" aria-valuemin="0" aria-valuemax="7" aria-valuenow="2"><span style="width:28.571%"></span></div><p class="u3-body-s">Đã gom 2/7 tem</p>
+<h2 id="input">Ô nhập</h2><div class="column"><label class="u3-field"><span class="u3-field-label">Tên nhân vật</span><input class="u3-input" placeholder="Tên bạn trong phố" autocomplete="off"></label><label class="u3-field"><span class="u3-field-label">Lời nhắn</span><input class="u3-input" value="" aria-invalid="true" aria-describedby="message-error"><span id="message-error" class="u3-field-error">Hãy viết lời nhắn trước khi gửi nhé.</span></label><label class="u3-field">Chưa mở<input class="u3-input" value="Vào máy chủ để dùng" disabled></label></div>
+</main>
+<script>
+const params=new URLSearchParams(location.search),chosen=params.get('theme');
+if(chosen==='day'||chosen==='night') hp3dTheme.setMode(chosen);
+hp3dTheme.setGameClock(12,3);
+hp3dTheme.bindSettings(document.getElementById('theme'));
+document.getElementById('solid').onchange=e=>hp3dTheme.setSolid(e.target.checked);
+const tabs=[...document.querySelectorAll('[role="tab"]')];
+function activate(tab){for(const t of tabs){t.setAttribute('aria-selected',String(t===tab));t.tabIndex=t===tab?0:-1;document.getElementById(t.getAttribute('aria-controls')).hidden=t!==tab;}tab.focus();}
+for(const tab of tabs){tab.onclick=()=>activate(tab);tab.onkeydown=e=>{const n=tabs.indexOf(tab);const next={ArrowRight:(n+1)%tabs.length,ArrowLeft:(n+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1}[e.key];if(next!==undefined){e.preventDefault();activate(tabs[next]);}};}
+if(!chosen){document.getElementById('samples').hidden=true;const box=document.createElement('div');box.className='comparison';for(const theme of ['day','night']){const frame=document.createElement('iframe');frame.title=theme==='day'?'Ngày · Phượng Hạ':'Đêm · Cảng Đêm';frame.src='ui3-gallery.html?theme='+theme;box.append(frame);}document.body.append(box);}
+</script>
+</body></html>

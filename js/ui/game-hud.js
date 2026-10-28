@@ -1,4 +1,6 @@
-import {icon, setLargeText} from './port-kit.js';
+import {setLargeText} from './port-kit.js';
+import {icon, resolveIconName} from '../ui3/icon.js';
+import {initPCHUD} from './hud-pc.js';
 import {lang, onLangChange} from '../i18n.js';
 import {GROUPS, preferences, folded} from './hud-state.js';
 import {openPhone} from '../phone/registry.js';
@@ -12,7 +14,7 @@ const labels = {
 const glyphs = {left:'passport',right:'settings',top:'sun',map:'compass',bottom:'chat'};
 const text = pair => pair[lang === 'en' ? 1 : 0];
 let instance;
-export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null}={}) {
+export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWallet=()=>null}={}) {
   if (instance) return instance;
   const hud = document.getElementById('hud'); if (!hud) return;
   const portrait = matchMedia('(max-width:600px) and (orientation:portrait)').matches;
@@ -52,6 +54,7 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null}={}) {
   function objectiveLabels(){objectiveFold.ariaLabel=text(objective.classList.contains('is-compact')?['Mở rộng mục tiêu','Expand objective']:['Thu gọn mục tiêu','Collapse objective']);objectiveFold.setAttribute('aria-expanded',String(!objective.classList.contains('is-compact')));if(!objectiveTitle.textContent){objectiveTitle.textContent=text(['Khám phá phố Cảng','Explore the port city']);objectiveTask.textContent=text(['Mở Nhiệm vụ & sổ tay','Open Quests & notebook']);}}
   document.addEventListener('hp:hud-objective',e=>{const d=e.detail||{},changed=objectiveTitle.textContent!==d.title;objectiveTitle.textContent=d.title||'';objectiveTask.textContent=d.task===d.title?'':d.task||'';if(changed||d.distance!==undefined)objectiveDistance.textContent=d.distance||'';});
   objectiveLabels();
+  const pcHUD=initPCHUD(hud,{wake:()=>wake(),openPhone,readWallet});
   const identity=document.createElement('div'); identity.className='hud-identity';
   const avatar=document.createElement('span'); avatar.className='hud-avatar';
   const portraitImage=document.createElement('img');portraitImage.alt='';portraitImage.width=portraitImage.height=32;avatar.append(portraitImage);
@@ -81,23 +84,25 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null}={}) {
     saveReminder.onclick=()=>{saveReminder.hidden=true;e.detail.open();};
   });
   const coachOpen = {};
-  // Each producer retains its content and lifetime. Only the highest-priority
-  // active surface is exposed; clearing it reveals the next pending surface.
+  // Producers retain content/lifetime. Desktop has a top notice/navigation lane
+  // and a bottom interaction lane; touch keeps its existing single surface.
   const hintIds=['toast','resident-coach','coach-overlay','prompt','banner','experienceHelp','map2Turn'];
   const hintNodes=new Map();let hintPending=false;
   function selectHint(){
     hintPending=false;
     const blocked=document.getElementById('phone')?.hidden===false||document.querySelector('dialog[open],#story30-breakfast,#rotateHint:not(.hidden)')||!document.getElementById('dialogue')?.classList.contains('hidden');
-    let winner=null,best=-1;
+    const desktop=matchMedia('(min-width:901px) and (min-height:501px) and (pointer:fine)').matches;
+    const winners=new Map(),priorities=new Map();
     for(const [id,node] of hintNodes){
       const indoorCoach=document.body.classList.contains('interiorInside')&&['resident-coach','coach-overlay','map2Turn'].includes(id);
       const active=!indoorCoach&&!node.hidden&&!node.classList.contains('hidden')&&!!node.textContent.trim();
       const safety=id==='toast'&&(node.dataset.hudPriority==='100'||/⚠|🚧|khôi phục|ranh giới|interrupted|edge of the map|cập bến|reach a pier/i.test(node.textContent));
       const priority=safety?100:id==='resident-coach'||id==='coach-overlay'?80:id==='prompt'?60:id==='map2Turn'?50:id==='experienceHelp'?40:20;
-      if(active&&(!blocked||safety)&&priority>best){winner=node;best=priority;}
+      const lane=desktop&&['toast','banner','map2Turn'].includes(id)?'top':'context';
+      if(active&&(!blocked||safety)&&priority>(priorities.get(lane)??-1)){winners.set(lane,node);priorities.set(lane,priority);}
     }
     for(const node of hintNodes.values()){
-      const muted=node!==winner;if(node.classList.contains('hud-hint-muted')!==muted)node.classList.toggle('hud-hint-muted',muted);
+      const muted=![...winners.values()].includes(node);if(node.classList.contains('hud-hint-muted')!==muted)node.classList.toggle('hud-hint-muted',muted);
       if(node.id!=='coach-overlay')node.inert=muted;
     }
   }
@@ -118,7 +123,7 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null}={}) {
       groups[id].classList.toggle('is-folded',closed); bodies[id].inert=closed; bodies[id].setAttribute('aria-hidden',String(closed));
       const label=text(labels[id])+' · '+prefs.keys[id]; toggles[id].title=label; toggles[id].setAttribute('aria-label',label); toggles[id].setAttribute('aria-expanded',String(!closed));
       toggles[id].setAttribute('aria-keyshortcuts',prefs.keys[id]);
-      if(id==='right'){toggles[id].title=toggles[id].ariaLabel=text(['Cài đặt','Settings'])+' · '+prefs.keys.right;toggles[id].removeAttribute('aria-expanded');toggles[id].removeAttribute('aria-controls');}
+      if(id==='right'){toggles[id].title=toggles[id].ariaLabel=text(labels.right)+' · '+prefs.keys.right;toggles[id].removeAttribute('aria-expanded');toggles[id].removeAttribute('aria-controls');}
     }
     hud.classList.toggle('hud-away',hidden); hud.classList.toggle('hud-strolling',strolling);
     document.body.classList.toggle('pc-hud-hidden',hidden);
@@ -154,6 +159,7 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null}={}) {
     const controls={btnWardrobe:'wardrobe',btnShare:'share',btnMoto:'vehicle-enter',btnHelp:'info',btnQuest3:'quest',accountBtn:'passport',demoFeedbackButton:'feedback',btnSound:'speaker',btnLang:'flag',btnAppearance:'edit'};
     for(const [id,glyph] of Object.entries(controls)){
       const b=document.getElementById(id);if(!b || b.querySelector('use')?.getAttribute('href')?.endsWith('#pc-'+glyph))continue;
+      if(b.querySelector('use')?.getAttribute('href')?.endsWith('#u3-'+resolveIconName(glyph)))continue;
       b.dataset.pcGlyph=glyph;b.setAttribute('aria-label',b.getAttribute('aria-label')||b.title||text(['Mở','Open']));b.replaceChildren(icon(glyph));
     }
     document.querySelectorAll('#topRight .diagnostics-open').forEach(b=>{if(!b.querySelector('svg')){b.setAttribute('aria-label',b.title||text(['Cài đặt','Settings']));b.replaceChildren(icon('settings'));}});
@@ -174,7 +180,7 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null}={}) {
     if(!host || host.querySelector('.hud-settings')) return;
     const section=document.createElement('section');section.className='hud-settings';host.append(section);
     const heading=document.createElement('h3');heading.textContent=text(['Dễ dùng · Giao diện','Accessibility · HUD']);section.append(heading);
-    for(const [key,pair] of [['auto',['Thu gọn khi di chuyển / lái xe sau 5 giây','Fold while walking / driving after 5 seconds']],['large',['Chữ to (125%)','Large text (125%)']]]) {
+    for(const [key,pair] of [['auto',['Làm dịu HUD sau 6 giây','Dim HUD after 6 seconds']],['large',['Chữ to (125%)','Large text (125%)']]]) {
       const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.dataset.hudPref=key;input.checked=prefs[key];
       label.append(input,document.createTextNode(text(pair)));section.append(label);
       input.onchange=()=>{prefs[key]=input.checked;save();wake();render();};
@@ -189,16 +195,17 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null}={}) {
   document.addEventListener('hp:hud-settings',e=>settings(e.detail));
   settings(document.getElementById('settingsDialog'));
   onLangChange(()=>{document.querySelectorAll('.hud-settings').forEach(n=>{const host=n.parentNode;n.remove();settings(host);});render();});
-  function update({weather,clock,yaw=0,moving=false,playerId='solo',playerName,avatarGender='male',progress=0,mic,nearPin=false,news=false}={}) {
+  function update({weather,clock,yaw=0,moving=false,playerId='solo',playerName,avatarGender='male',progress=0,mic,nearPin=false,news=false,place,mounted}={}) {
+    pcHUD.update({weather,clock,place,mounted,playerId,idle:prefs.auto&&performance.now()-lastAction>=6000});
     if(!hud.classList.contains('hidden')) move('demoToolbar','right');
     const banner=document.getElementById('banner');groups.top.classList.toggle('has-news',folded(prefs,'top',strolling)&&(!banner.classList.contains('hidden')||notices.top>0));
     if(String(playerId)!==owner){owner=String(playerId);prefs=read();talentSnapshot=null;nextTalentRead=0;if(owner==='solo')readSoloTalent();else renderTalent();saveReminder.hidden=true;talentBonusPct=0;talentBonus.hidden=true;document.querySelectorAll('.hud-settings').forEach(n=>{const host=n.parentNode;n.remove();settings(host);});render();}
     if(owner!=='solo'&&!document.hidden&&!talentReading&&performance.now()>=nextTalentRead){nextTalentRead=performance.now()+15000;talentReading=true;Promise.resolve().then(readTalent).catch(()=>{}).finally(()=>{talentReading=false;});}
     if(!moving&&autoStrolling)wake();
-    if(prefs.auto && moving && performance.now()-lastAction>=5000 && !strolling && !isModalOpen() && document.getElementById('map2')?.hidden!==false && !Object.values(bodies).some(b=>b.contains(document.activeElement)) && !document.querySelector('dialog[open],#chatBox.open')){strolling=true;autoStrolling=true;render();}
+    if(prefs.auto && moving && performance.now()-lastAction>=6000 && !strolling && !isModalOpen() && document.getElementById('map2')?.hidden!==false && !Object.values(bodies).some(b=>b.contains(document.activeElement)) && !document.querySelector('dialog[open],#chatBox.open')){strolling=true;autoStrolling=true;render();}
     time.textContent=(clock || '').replace(/^[^0-9]*/, ''); name.textContent=playerName || text(['Người dạo phố','City explorer']);
     const symbol=weather==='thunderstorm'?'storm':weather==='fog'?'fog':['drizzle','showers'].includes(weather)?'rain':['cloudy','overcast','cold'].includes(weather)?'cloud':'sun';
-    const use=toggles.top.querySelector('use');use.setAttribute('href',new URL('../../assets/uikit/icons.svg#pc-'+symbol,import.meta.url).href);
+    const use=toggles.top.querySelector('use');use.setAttribute('href',new URL('../../assets/ui3/icons.svg#u3-'+symbol,import.meta.url).href);
     heading(yaw);
     toggles.left.style.setProperty('--quest-progress',Math.max(0,Math.min(1,Number.isFinite(progress)?progress:0))*360+'deg');
     const portraitURL=new URL('../../assets/uikit/avatars/'+(avatarGender==='female'?'female':'male')+'.svg',import.meta.url).href;
