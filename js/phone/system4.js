@@ -31,7 +31,7 @@ export function createCameraLauncher() {
       try {
         // Reuse the game's camera so owned frames/titles and tour/GROUP metadata
         // come from the same authority as every existing camera entry point.
-        if (ctx.game?.openPhoto) { ctx.close(); await ctx.game.openPhoto(params ?? ctx.game.tourPhoto); return; }
+        if (ctx.game?.openPhoto) { await ctx.game.openPhoto(params ?? ctx.game.tourPhoto); ctx.close(); document.querySelector('.u3-photo4:not([hidden]) button')?.focus(); return; }
         if (!photo) { const { createPhotoMode } = await import('../ui/photo4.js'); photo = createPhotoMode({ ctx: ctx.game, entitlements: () => [], lang: () => document.documentElement.lang }); }
         if (!host.isConnected) return;
         ctx.close(); photo.show(params ?? ctx.game.tourPhoto);
@@ -39,5 +39,6 @@ export function createCameraLauncher() {
       finally { loading = false; open.disabled = false; }
     }, 'camera', true); open.dataset.coach = 'photo.open';
     node(host, 'p', tr('Ảnh lưu trên máy của bạn, không tải lên đâu. Ảnh nhiệm vụ nhóm chỉ gửi khi có lượt chụp của nhóm.', 'Photos save on your device. Group task photos are shared only with a group capture ticket.'), 'a4-note');
+    queueMicrotask(()=>{if(host.isConnected)open.click();});
   };
 }

@@ -8,6 +8,7 @@ import {lang} from './i18n.js';
 import {makeHumanoid} from './character.js';
 import {waterLevelAt} from './terrain.js';
 import {event as audioEvent} from './audio.js';
+import {icon as ui3Icon} from './ui3/icon.js';
 const SAVE='hp3d.life2.solo.v1';
 const local=()=>{try{return JSON.parse(localStorage.getItem(SAVE)||'null')||{coins:40000,items:{},stamps:[],daily:{day:'',earned:0}};}catch{return {coins:40000,items:{},stamps:[],daily:{day:'',earned:0}};}};
 const write=s=>{try{localStorage.setItem(SAVE,JSON.stringify(s));}catch{}};
@@ -16,7 +17,7 @@ const box=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.t
 const button=(host,label,fn)=>{const e=box('button',label,'pc-btn');e.type='button';e.onclick=fn;host.append(e);return e;};
 export function initLife2(game){
  const style=document.createElement('link');style.rel='stylesheet';style.href='css/life2.css';document.head.append(style);
- for(const p of CHECKINS)addPoint({id:'life2_'+p.id,label:'📷 '+(lang==='en'?p.en:p.vi),x:p.x,z:p.z,layer:'collectibles'});
+ for(const p of CHECKINS)addPoint({id:'life2_'+p.id,label:(lang==='en'?p.en:p.vi),icon:'camera',x:p.x,z:p.z,layer:'collectibles'});
  let state=local(),online=false,serverState=null,active=null,cast=null,pull=0,windLine=12,flyingLine=5,kiteId=null,kiteField=null,root=null,notice=null,remote=[],lastLocationKey='';
  const pendingKey='hp3d.life2.pending.v1';let pending=null;try{pending=JSON.parse(sessionStorage.getItem(pendingKey)||'null');}catch{}
  const remember=()=>{try{if(pending)sessionStorage.setItem(pendingKey,JSON.stringify(pending));else sessionStorage.removeItem(pendingKey);}catch{}};
@@ -27,10 +28,11 @@ export function initLife2(game){
  const name=x=>lang==='en'&&x.en?x.en:x.vi;
  const money=n=>n.toLocaleString(lang==='en'?'en-US':'vi-VN')+tr(' đ',' ₫');
  const canFly=()=>kiteWeatherOk(day(),wind(),game.weather?.current?.precipitation??0);
- const languageObserver=new MutationObserver(()=>{for(const spot of CHECKINS)addPoint({id:'life2_'+spot.id,label:'📷 '+name(spot),x:spot.x,z:spot.z,layer:'collectibles'});render();});
+ const languageObserver=new MutationObserver(()=>{for(const spot of CHECKINS)addPoint({id:'life2_'+spot.id,label:name(spot),icon:'camera',x:spot.x,z:spot.z,layer:'collectibles'});render();});
  languageObserver.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  const count=id=>current()?Number(serverState?.items?.find(i=>i.item_id===id)?.quantity||0):Number(state.items[id]||0);
  const stamps=()=>current()?serverState?.stamps||[]:state.stamps;
+ game.life2={get stamps(){return [...stamps()];}};
  const issue=(message)=>{if(notice)notice.textContent=message;notify({app:'activities',title:message});};
  const nearest=(list,r)=>list.find(x=>near(p(),x,r));
  const saveLocal=()=>write(state);
@@ -125,10 +127,10 @@ export function initLife2(game){
    if(!nearest(KITE_FIELDS,85))nav(tr('Chỉ đường tới bãi thả','Directions to kite field'),KITE_FIELDS[0]);
   }else{
    section(tr(`Dấu check-in · ${stamps().length}/${CHECKINS.length}`,`Check-in stamps · ${stamps().length}/${CHECKINS.length}`));root.append(box('p',tr('Đứng đúng chỗ sẽ hiện gợi ý khung hình. Ảnh lưu trên máy của bạn, không tải lên đâu.','Stand at the spot for a framing tip. Photos stay on your device and are never uploaded.')));
-   for(const spot of CHECKINS){const row=box('article',null,'life2-card pc-card'),here=near(p(),spot,12);row.append(box('strong',`${stamps().includes(spot.id)?'✓ ':'◇ '}${name(spot)}`));if(here){row.append(box('small',lang==='en'?spot.frameEn:spot.frame));if(spot.night&&day()>=6&&day()<18)row.append(box('small',tr('Ghé lại khi lên đèn nhé.','Come back after the lights turn on.')));else button(row,tr('Lấy dấu','Collect stamp'),async()=>{if(await command('stamp',spot.id))issue(tr('Đã có dấu check-in rồi!','Check-in stamp collected!'));}).dataset.coach='life.checkin';button(row,tr('Mở chế độ ảnh','Open photo mode'),()=>{closePhone();game.openPhoto?.();});}else button(row,tr('Chỉ đường','Directions'),()=>{setDestination({...spot,label:name(spot)});openPhone('maps');}).dataset.coach='life.checkin.route';root.append(row);}
+   for(const spot of CHECKINS){const row=box('article',null,'life2-card pc-card'),here=near(p(),spot,12),title=box('strong');title.append(ui3Icon(stamps().includes(spot.id)?'check-circle':'lock-stamps',{size:18}),document.createTextNode(name(spot)));row.append(title);if(here){row.append(box('small',lang==='en'?spot.frameEn:spot.frame));if(spot.night&&day()>=6&&day()<18)row.append(box('small',tr('Ghé lại khi lên đèn nhé.','Come back after the lights turn on.')));else button(row,tr('Lấy dấu','Collect stamp'),async()=>{if(await command('stamp',spot.id))issue(tr('Đã có dấu check-in rồi!','Check-in stamp collected!'));}).dataset.coach='life.checkin';button(row,tr('Mở chế độ ảnh','Open photo mode'),()=>{closePhone();game.openPhoto?.();});}else button(row,tr('Chỉ đường','Directions'),()=>{setDestination({...spot,label:name(spot)});openPhone('maps');}).dataset.coach='life.checkin.route';root.append(row);}
   }
  }
- const app={id:'thu-vui',title:{vi:'Thú vui',en:'Leisure'},icon:'assets/uikit/icons/quest.svg',order:9,solo:true,mount(host){root=host;active||='fish';render();refresh();},unmount(){root=null;notice=null;}};
+ const app={id:'thu-vui',title:{vi:'Thú vui',en:'Leisure'},icon:'assets/uikit/icons/quest.svg',order:9,solo:true,mount(host,_context,params){root=host;if(['fish','kite','photo'].includes(params?.leisure))active=params.leisure;active||='fish';render();refresh();},unmount(){root=null;notice=null;}};
  registerPhoneApp(app);
  const offInteract=addInteraction(pos=>{const hits=[];for(const [list,kind,r] of [[FISHING_SPOTS,'fish',22],[KITE_FIELDS,'kite',85],[CHECKINS,'photo',12]])for(const spot of list){const d=Math.hypot(pos.x-spot.x,pos.z-spot.z);if(d<r)hits.push({kind:'life2',label:`<b>E</b> — ${tr('Thử việc này','Try this')}: ${name(spot)}`,d,run(){active=kind;document.dispatchEvent(new CustomEvent('hp3d:experience-start',{detail:{source:spot.id}}));openPhone('activities',{activity:'thu-vui'});}});}return hits;});
  const offPose=addPose(()=>{const spot=cast&&castPhase(cast,now())!=='expired'&&FISHING_SPOTS.find(s=>s.id===cast.spotId);return spot&&near(p(),spot,8)?{x:p().x,z:p().z,yaw:spot.waterDz<0?0:Math.PI,sit:true}:null;});
