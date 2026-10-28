@@ -299,6 +299,7 @@ for (const o of _lateRoots) scene.add(o);
 _preFreeze.clear();
 await boot.step('actors');
 const dayNight = createDayNight(scene, world);   // bóng: cỡ map/hộp theo TIER ở device.js GFX (TIER 2 = 1024 / ±70 m)
+window.hp3dTheme?.setGameClock(dayNight.hours, TIER);
 window.addEventListener('hp-time-mode-change', e => dayNight.setMode(e.detail));
 const petals = createPetals(scene);
 // Biển địa danh: chỉ những biển trong vùng chơi được tương tác/khám phá (Đồ Sơn/Hòn Dấu/Cát Bà/cầu Bính nằm
@@ -1279,6 +1280,7 @@ function animate(ts) {
     clockUITimer += dt;
     if (clockUITimer > 0.5) {
       clockUITimer = 0; ui.setClock(dayNight.clockString);
+      window.hp3dTheme?.setGameClock(dayNight.hours, TIER);
       gameHUD.update({weather:weatherState.state,clock:dayNight.clockString,yaw:cam.yaw,
         moving:Math.hypot(input.forward || 0,input.right || 0)>0 || Math.abs(pState.mounted?.vel || 0)>.2,
         progress:quests.quests.discovered.size / quests.quests.LANDMARK_GOAL,avatarGender:pState.gender,

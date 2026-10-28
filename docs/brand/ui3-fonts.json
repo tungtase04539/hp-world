@@ -1,0 +1,221 @@
+{
+  "task": "C-FONTS",
+  "packages": [
+    {
+      "package": "@fontsource/baloo-2",
+      "version": "5.3.0",
+      "source": "https://registry.npmjs.org/@fontsource/baloo-2/-/baloo-2-5.3.0.tgz",
+      "license": "assets/fonts/LICENSES/baloo-2-OFL.txt",
+      "licenseSha256": "273d4bb4d30d7f7011adfa11ee858b1d70a6b1f94cae89e6fa261ed8f1b8839a",
+      "files": [
+        {
+          "path": "assets/fonts/baloo-2-vietnamese-600-normal.woff2",
+          "bytes": 5392,
+          "sha256": "52b23f6b65d0fb8f756f954d5a5e735eb1b9971e1cf5bb6711f4b15a550def07",
+          "subset": "vietnamese",
+          "weight": 600
+        },
+        {
+          "path": "assets/fonts/baloo-2-latin-ext-600-normal.woff2",
+          "bytes": 15984,
+          "sha256": "1a4100568582c032adae7c27ca2096557a0d381277d1efad7874721ec22ad397",
+          "subset": "latin-ext",
+          "weight": 600
+        },
+        {
+          "path": "assets/fonts/baloo-2-latin-600-normal.woff2",
+          "bytes": 19496,
+          "sha256": "ffc22b431dcb01372be1986bc472bd400bbcb56b712a863c3abec7f8302e1bdd",
+          "subset": "latin",
+          "weight": 600
+        },
+        {
+          "path": "assets/fonts/baloo-2-vietnamese-700-normal.woff2",
+          "bytes": 5412,
+          "sha256": "57e2a479c5c3bdb0de042e7729cdeb87351a02e0869867f4ea64ca39786afc8c",
+          "subset": "vietnamese",
+          "weight": 700
+        },
+        {
+          "path": "assets/fonts/baloo-2-latin-ext-700-normal.woff2",
+          "bytes": 16036,
+          "sha256": "c813752d171f340f7cc37e836351b6fa8f1bcb1b163f514a4ea0b0542691ea4b",
+          "subset": "latin-ext",
+          "weight": 700
+        },
+        {
+          "path": "assets/fonts/baloo-2-latin-700-normal.woff2",
+          "bytes": 19436,
+          "sha256": "8e7ffc9b993aa8caa89bcab81e103c9eb2da4e3e042f37b7a5115d0ddbff12c0",
+          "subset": "latin",
+          "weight": 700
+        },
+        {
+          "path": "assets/fonts/baloo-2-vietnamese-800-normal.woff2",
+          "bytes": 4796,
+          "sha256": "0f2643dd6a34fcdcf98cc339757dd3e8c801129aef82da7d7513d59fbf35cf40",
+          "subset": "vietnamese",
+          "weight": 800
+        },
+        {
+          "path": "assets/fonts/baloo-2-latin-ext-800-normal.woff2",
+          "bytes": 15068,
+          "sha256": "d73eb61f07d8895ca21f6c334630fc2ba889ad84d61e0401ea24b5d8b1928d0d",
+          "subset": "latin-ext",
+          "weight": 800
+        },
+        {
+          "path": "assets/fonts/baloo-2-latin-800-normal.woff2",
+          "bytes": 18632,
+          "sha256": "3e36c57e37bda5b5f28cf10636d6d3aed4de5250df923f1b203b64ad857c79a7",
+          "subset": "latin",
+          "weight": 800
+        }
+      ]
+    },
+    {
+      "package": "@fontsource/be-vietnam-pro",
+      "version": "5.2.8",
+      "source": "https://registry.npmjs.org/@fontsource/be-vietnam-pro/-/be-vietnam-pro-5.2.8.tgz",
+      "license": "assets/fonts/LICENSES/be-vietnam-pro-OFL.txt",
+      "licenseSha256": "0bd4db1cda123af9d91794b0f98324b7d7d81aef0fcaf78c433160153f2c6f25",
+      "files": [
+        {
+          "path": "assets/fonts/be-vietnam-pro-vietnamese-400-normal.woff2",
+          "bytes": 11532,
+          "sha256": "dc085e2fba3414e5c5bf1e6172f921a9f81c5859946a4ed3d63c1e470d96a9e2",
+          "subset": "vietnamese",
+          "weight": 400
+        },
+        {
+          "path": "assets/fonts/be-vietnam-pro-latin-ext-400-normal.woff2",
+          "bytes": 13056,
+          "sha256": "f7a2811e471c2973a1179ce39da3ad6bb8082381aa8d1535ccfcbc3d6d78a052",
+          "subset": "latin-ext",
+          "weight": 400
+        },
+        {
+          "path": "assets/fonts/be-vietnam-pro-latin-400-normal.woff2",
+          "bytes": 21168,
+          "sha256": "03d1b589cff172e1a670b3573e731d3380bc326f80cf83b0d3504e3188e2e074",
+          "subset": "latin",
+          "weight": 400
+        },
+        {
+          "path": "assets/fonts/be-vietnam-pro-vietnamese-500-normal.woff2",
+          "bytes": 12172,
+          "sha256": "86341610cbe907eecf461c9159c168d5efb52bb1a33963813a08f520555d8e66",
+          "subset": "vietnamese",
+          "weight": 500
+        },
+        {
+          "path": "assets/fonts/be-vietnam-pro-latin-ext-500-normal.woff2",
+          "bytes": 13548,
+          "sha256": "947d592eb7676914507ff68fc11fcf2cfdecd6ebaf0fa2af6047f66a63ea7d0f",
+          "subset": "latin-ext",
+          "weight": 500
+        },
+        {
+          "path": "assets/fonts/be-vietnam-pro-latin-500-normal.woff2",
+          "bytes": 21892,
+          "sha256": "b621f77d35f777023aa11ca524462d511b4b28a813adbc0e9d15a10fc61dfe4e",
+          "subset": "latin",
+          "weight": 500
+        },
+        {
+          "path": "assets/fonts/be-vietnam-pro-vietnamese-600-normal.woff2",
+          "bytes": 12176,
+          "sha256": "97658c6f9a384f29a3005c3d96e2a0d1c810192cf68979071c290f5a377a9f99",
+          "subset": "vietnamese",
+          "weight": 600
+        },
+        {
+          "path": "assets/fonts/be-vietnam-pro-latin-ext-600-normal.woff2",
+          "bytes": 13608,
+          "sha256": "20cc75daeaaaa0fa8af2b616b2de2b2900f0ce14ae8e9faa47d272cedd93827f",
+          "subset": "latin-ext",
+          "weight": 600
+        },
+        {
+          "path": "assets/fonts/be-vietnam-pro-latin-600-normal.woff2",
+          "bytes": 22032,
+          "sha256": "9503dec2a7c532c8331e9600bcafea287a4fd208573b8668d85ab8d8de1863c7",
+          "subset": "latin",
+          "weight": 600
+        },
+        {
+          "path": "assets/fonts/be-vietnam-pro-vietnamese-700-normal.woff2",
+          "bytes": 12468,
+          "sha256": "4f58af2d1c3e28a9ba14c51c82db2751d78344b75bdcb34de24a1031ebe59da6",
+          "subset": "vietnamese",
+          "weight": 700
+        },
+        {
+          "path": "assets/fonts/be-vietnam-pro-latin-ext-700-normal.woff2",
+          "bytes": 13852,
+          "sha256": "33d57e5bd840b03921568e08d2be1082d453e55f1ba55f421e41a1aa54e12601",
+          "subset": "latin-ext",
+          "weight": 700
+        },
+        {
+          "path": "assets/fonts/be-vietnam-pro-latin-700-normal.woff2",
+          "bytes": 22152,
+          "sha256": "a193dd87699bd2e18ddf72dc271493ea82a23dad9f5c334d9f2a257b1e05fc30",
+          "subset": "latin",
+          "weight": 700
+        }
+      ]
+    },
+    {
+      "package": "@fontsource/saira-condensed",
+      "version": "5.3.0",
+      "source": "https://registry.npmjs.org/@fontsource/saira-condensed/-/saira-condensed-5.3.0.tgz",
+      "license": "assets/fonts/LICENSES/saira-condensed-OFL.txt",
+      "licenseSha256": "0defe4807af026ba4e576d25f0ec6a40a6890e4ed749e953ac53b8af479d666b",
+      "files": [
+        {
+          "path": "assets/fonts/saira-condensed-vietnamese-600-normal.woff2",
+          "bytes": 6996,
+          "sha256": "2931c3c60d0528eaac1fbfaf4f79d732cc9a6f11b98a986bb944624ecc7eaa0a",
+          "subset": "vietnamese",
+          "weight": 600
+        },
+        {
+          "path": "assets/fonts/saira-condensed-latin-ext-600-normal.woff2",
+          "bytes": 14736,
+          "sha256": "0bf20d8abc9843a3039af6c678237d795ac09fa3695cfeaa8e29be246bfed6c6",
+          "subset": "latin-ext",
+          "weight": 600
+        },
+        {
+          "path": "assets/fonts/saira-condensed-latin-600-normal.woff2",
+          "bytes": 17980,
+          "sha256": "d20f5b8d2d6a1a236cf776fa3ac0bec671503824cbed5dedf656b61930dc87ee",
+          "subset": "latin",
+          "weight": 600
+        },
+        {
+          "path": "assets/fonts/saira-condensed-vietnamese-700-normal.woff2",
+          "bytes": 6892,
+          "sha256": "6a2fca4aa8a71fed4254ab314eec335574ce011bb66d09db146ec676cb57190f",
+          "subset": "vietnamese",
+          "weight": 700
+        },
+        {
+          "path": "assets/fonts/saira-condensed-latin-ext-700-normal.woff2",
+          "bytes": 14716,
+          "sha256": "f15c9a22d2d8f00bebdf7f005f95b75e502813de13ad70879a5c8bba65d6f4ea",
+          "subset": "latin-ext",
+          "weight": 700
+        },
+        {
+          "path": "assets/fonts/saira-condensed-latin-700-normal.woff2",
+          "bytes": 17808,
+          "sha256": "eb1cf59a1f785a890ac30d69bb59fffef3989fef4e7a2ae2367c85e861077fda",
+          "subset": "latin",
+          "weight": 700
+        }
+      ]
+    }
+  ]
+}
