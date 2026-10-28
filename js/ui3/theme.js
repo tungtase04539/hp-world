@@ -82,7 +82,6 @@
   // writes and re-read the object so unrelated accessibility settings survive.
   // Local changes during loading win; a late response cannot undo a newer choice.
   function connectAccount({ load, save }) {
-    const initialRevision = preferenceRevision;
     let active = true, ready = false, applying = false, dirty = false, saving = false;
     let observed = mode;
     async function flush() {
@@ -109,7 +108,10 @@
     window.addEventListener('online', flush);
     const loaded = Promise.resolve().then(load).then(value => {
       if (!active) return;
-      if (preferenceRevision !== initialRevision) dirty = true;
+      // A landing-page choice happens before the online adapter is connected.
+      // The revision is page-scoped, so any non-zero value is explicit local
+      // input and must win the first account hydration.
+      if (preferenceRevision !== 0) dirty = true;
       if (!dirty && modes.includes(value?.uiTheme)) {
         applying = true;
         try { setMode(value.uiTheme); } finally { applying = false; }

@@ -18,6 +18,13 @@ try {
     $touched=$true
     Invoke-ProdCompose @('stop','cloudflared')
     Invoke-ProdCompose @('stop','auth-worker','storage-worker','game')
+    # The forward UI3 server stores uiTheme in game.settings.  Remove that
+    # forward-only JSON key with the admin connection before starting the old
+    # image; otherwise its strict settings validator rejects every save.
+    Push-Location (Join-Path $Repo 'server')
+    try {
+        Invoke-Checked node @('--input-type=module','-e',"import {createDb} from './src/db/db.js'; const db=await createDb({driver:'pg',urlFile:process.env.DB_ADMIN_URL_FILE,caFile:process.env.DB_CA_FILE,schema:'game',poolMax:1,backgroundOnly:true,statementTimeoutMs:0}); try { const r=await db.query(\"UPDATE game.settings SET value = value - 'uiTheme' WHERE value ? 'uiTheme'\"); console.log(JSON.stringify({removed:r.rowCount})); } finally { await db.close(); }")
+    } finally { Pop-Location }
     # Old image must accept the forward schema; DB_MIGRATE=false and verifyMigrations fail closed.
     Invoke-ProdCompose @('up','--detach','--no-build','--force-recreate','--wait','--wait-timeout','180','game','auth-worker','storage-worker')
     Wait-PrivateHealth

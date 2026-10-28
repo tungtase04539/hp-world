@@ -20,11 +20,18 @@ let launchBadge=()=>{};
 const call=async(path,method='GET',data)=>{const r=await ctx.net.platform(path,method,data);if(!r.ok)throw Error(r.error||'network');if(path==='party'&&r.data?.members?.length>=2)ctx.resident?.signal('social:group');if(method==='POST'&&path==='party/chat')ctx.resident?.signal('social:chat');return r.data;};
 const msg=(m,error=false)=>toast(root,error&&/^[a-z][a-z0-9_]*$/.test(String(m))?L('Chưa thực hiện được. Thử lại nhé.','Could not complete that. Please try again.'):m,{error});
 function applySettings(v){
-  settings=v;setBindings(v.keys||{});ctx.cam.sensitivity=v.cameraSensitivity||1;ctx.cam.invert=!!v.invertCamera;ctx.cam.reduceMotion=!!v.reduceMotion;
-  setLargeText(v.textScale>=1.2);document.documentElement.style.setProperty('--pc-size-text-scale',String(v.textScale||1));
+  // Phone-B owns the newer display preferences.  Keep the account payload for
+  // the legacy desk, but never let its older/default values overwrite a local
+  // choice while an account is hydrated (or while the theme adapter reloads).
+  let local={};
+  try { local=JSON.parse(localStorage.getItem('hp3d.ui3.display')||'{}')||{}; } catch {}
+  const textScale=Number.isFinite(Number(local.textScale))&&Number(local.textScale)>=1&&Number(local.textScale)<=1.5?Number(local.textScale):Number(v.textScale)||1;
+  const reduceMotion=Object.hasOwn(local,'reduceMotion')?!!local.reduceMotion:!!v.reduceMotion;
+  settings=v;setBindings(v.keys||{});ctx.cam.sensitivity=v.cameraSensitivity||1;ctx.cam.invert=!!v.invertCamera;ctx.cam.reduceMotion=reduceMotion;
+  setLargeText(textScale>=1.2);document.documentElement.style.setProperty('--pc-size-text-scale',String(textScale));
   document.documentElement.dataset.pcColor=v.colorVision||'normal';
   document.documentElement.dataset.pcSubtitle=v.largeSubtitles?'large':'normal';
-  document.documentElement.dataset.pcMotion=v.reduceMotion?'reduce':'normal';
+  document.documentElement.dataset.pcMotion=reduceMotion?'reduce':'normal';
 }
 const field=(host,label,type='text',value='')=>{const wrap=el('label','pc-platform-field',label),x=el(type==='textarea'?'textarea':'input','pc-input');if(type!=='textarea')x.type=type;x.value=value;wrap.append(x);host.append(wrap);return x;};
 async function inbox(){
