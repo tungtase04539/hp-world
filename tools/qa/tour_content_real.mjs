@@ -148,11 +148,11 @@ try{
   else if(obs==='coach:motorbike'){await click('tour-motorbike');await p.waitForTimeout(1000);}
   else if(obs==='coach:red-light'){if(!await p.evaluate(()=>!!__hp.pState.mounted)){await app('contacts');await p.locator('[data-coach="contact.moto"]').click();await closePhone();}await walk({x:-1202,z:310});await walk(npcs.find(n=>n.id==='tour_thoa').publicPoint);}
   else if(obs==='vehicle:dismount')await click('tour-dismount');
-  else if(obs==='quan:open'){await walk({x:-1061,z:210});await click('tour-cart');await p.locator('[data-coach="quan.name"]').fill('Bát đầu tiên');await p.locator('.quan-app select').first().selectOption('banh_da_cua');await p.locator('[data-coach="quan.open"]').click();await p.waitForTimeout(800);await openStory();}
+  else if(obs==='quan:open'){await walk({x:-1061,z:210});await click('tour-cart');await p.locator('[data-coach="quan.name"]').fill('Bát đầu tiên');await p.locator('#phone .u3-apps4-quan select').first().selectOption('banh_da_cua');await p.locator('[data-coach="quan.open"]').click();await p.waitForTimeout(800);await openStory();}
   else if(e==='hp3d:quan:ingredients'){await click('tour-cart');await p.locator('[data-coach="quan.ingredients"]').click();await p.waitForTimeout(600);await openStory();}
   else if(obs==='quan:cooked'){await click('tour-cart');await p.locator('[data-coach="quan.cook"]').click();for(let i=0;i<3;i++)await p.locator('[data-coach="quan.prepare"]').click();await p.waitForTimeout(800);await openStory();}
-  else if(e==='hp3d:quan:sale'){await p.waitForTimeout(30500);await click('tour-cart');await p.getByRole('button',{name:'Mời khách NPC',exact:true}).click();await p.waitForTimeout(700);await openStory();}
-  else if(e==='hp3d:contact:ride'){await click('tour-contact');await p.getByRole('button',{name:'Gọi xe',exact:true}).click();await openStory();}
+  else if(e==='hp3d:quan:sale'){await p.waitForTimeout(30500);await click('tour-cart');await p.getByRole('button',{name:'Mời khách trong phố',exact:true}).click();await p.waitForTimeout(700);await openStory();}
+  else if(e==='hp3d:contact:ride'){await click('tour-contact');const driver=npcs.find(n=>n.id==='tour_lam');await p.locator('#phone .social-row').filter({has:p.locator('strong',{hasText:driver.name.vi})}).click();await p.getByRole('button',{name:'Gọi xe',exact:true}).click();await openStory();}
   else if(obs==='seat:sat'){await walk({x:17.6,z:68.57});await click('tour-tea-seat');await p.waitForTimeout(700);}
   else if(obs==='life:cafe-drink'){if(!await p.evaluate(()=>!!__hp.pState.sit)){await closePhone();if(mobile)await p.locator('#ctxBtn').tap();else await p.keyboard.press('e');await openStory();}await click('tour-tea');}
   else if(e==='hp3d:talent:chosen'){await click('tour-talent');await p.getByRole('button',{name:'Chọn nhánh đầu',exact:true}).click();await openStory();}
