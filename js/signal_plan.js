@@ -1,5 +1,6 @@
 // Deterministic, geometry-derived signal plans. This module has no world or clock imports.
 import { coordinateSignals } from './signal_corridors.js';
+import { compoundBoxes } from './traffic_boxes.js';
 const CLASS_W = Object.freeze({ p: 5, s: 4, t: 3, r: 2 });
 const mod = (n, d) => ((n % d) + d) % d;
 const offset = (x, z, C) => mod(Math.sin(Math.round(x) * 12.9898 + Math.round(z) * 78.233) * 43758.5453, 1) * C;
@@ -11,7 +12,8 @@ function lanesIn(a, ways, roads) {
   return Math.max(1, Number(a.dir>0?tags.backward:tags.forward) || (a.dir>0?Math.floor((Number(tags.lanes)||2)/2):Math.ceil((Number(tags.lanes)||2)/2)));
 }
 export function buildSignalPlans(junctions, ways = [], roads = []) {
-  for (const J of junctions || []) {
+  const boxes=compoundBoxes(junctions||[]);
+  for (const J of boxes) {
     if (!J.signal || J.degenerate) continue;
     const arms = J.arms || [];
     for (const a of arms) {
@@ -56,20 +58,21 @@ export function buildSignalPlans(junctions, ways = [], roads = []) {
     const n = Math.max(1, active.length);
     const hasHigh = active.some(p => p.groups.some(g => g.members.some(a => a.c === 'p' || a.c === 's')));
     const hasLow = active.some(p => p.groups.some(g => g.members.some(a => a.c === 't' || a.c === 'r')));
-    const C = n === 3 ? 75 : n === 1 ? 60 : hasHigh && hasLow ? 72 : hasHigh ? 84 : 60;
+    const C = n === 3 ? 72 : n === 1 ? 60 : hasHigh && hasLow ? 72 : hasHigh ? 84 : 60;
     const I = 5, gmin = Math.max(12, C - 58), available = Math.max(0, C - n * I - n * gmin);
     const sum = active.reduce((s, p) => s + p.weight, 0) || n;
     const greens = active.map(p => gmin + Math.floor(available * p.weight / sum));
     let spare = C - active.reduce((s, p, i) => s + greens[i] + I, 0); if (spare > 0) greens[0] += spare;
-    if(n===1)greens[0]=43;
+    if(n===1)greens[0]=C-I-12;
     let cursor = 0;
     const planPhases = active.map((p, i) => { const out = { g0: cursor, g: greens[i], arms: [] }; cursor += greens[i] + I; return out; });
     active.forEach((p, i) => p.groups.forEach(g => g.members.forEach(a => { a.ph = i; planPhases[i].arms.push(a); })));
-    const walk = planPhases.map(p => n === 1 ? [48,60] : [mod(p.g0 + p.g + 5, C), mod(p.g0 + C - 5, C)]);
+    const walk = planPhases.map(p => n === 1 ? [C-12,C] : [mod(p.g0 + p.g + 5, C), mod(p.g0 + C - 5, C)]);
     J.plan = { C, off: +offset(J.x, J.z, C).toFixed(1), phases: planPhases, amber: 3, allRed: 2, walk };
     J.arms = arms;
     for (const a of arms) { if (a.ph == null) a.ph = 0; }
+    for(const member of J.members)member.plan=J.plan;
   }
-  coordinateSignals(junctions,ways,roads);
+  coordinateSignals(boxes,ways,roads);
   return junctions;
 }

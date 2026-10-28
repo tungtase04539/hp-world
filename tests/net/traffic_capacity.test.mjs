@@ -51,7 +51,7 @@ test('newly entered exit retains physical junction ownership until clear',()=>{
   jc.prepare([a],0);jc.limit(a,0);const c=jc.controls.get(west^1),s=jc.state.get(c.j);
   assert.ok(s.owners.has(a));a.e=east>>1;a.dir=east&1;a.s=1;a.prevRb=6;a.x=1;a.z=2;
   jc.limit(b,1);assert.ok(s.owners.has(a));assert.equal(b.holdReason,'conflict');
-  a.s=20;edgePoint(g.edges[a.e],a.dir,20,a);jc.limit(b,2);assert.equal(s.owners.has(a),false);
+  a.s=20;edgePoint(g.edges[a.e],a.dir,20,a);jc.prepare([a,b],2);jc.limit(b,2);assert.equal(s.owners.has(a),false);
 });
 
 test('spawn gating keeps both junction mouths and outstanding exit storage empty',()=>{

@@ -38,6 +38,15 @@ export function poleAspects(s, seconds = trafficNow()) {
   const st = signalState(s, seconds), digits = Math.ceil(st.remaining);
   return { hi: st.vehicle, lo: st.vehicle, cd: st.vehicle, digits, ...st };
 }
+// The renderer must tick at an aspect/walk boundary even between its 4 Hz ticks.
+export function nextSignalTick(signals, seconds) {
+  let next=seconds+.25;
+  for(const s of signals){const plan=planFor(s),C=plan.C,t=mod(seconds+(plan.off??hashOffset(s.jx,s.jz,C)),C);
+    const boundary=b=>{const d=mod(b-t,C);if(d>1e-7)next=Math.min(next,seconds+d);};
+    for(const p of plan.phases){boundary(p.g0);boundary(p.g0+p.g);boundary(p.g0+p.g+(plan.amber??3));}
+    for(const w of plan.walk||[])if(w){boundary(w[0]);boundary(w[1]);}
+  }return next;
+}
 export function osmTraffic(tags = {}) {
   const v = tags.oneway;
   const oneway = v === '-1' ? 2 : ['yes','1','true'].includes(v) ? 1 :

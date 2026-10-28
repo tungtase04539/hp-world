@@ -1,37 +1,44 @@
 import { edgePoint } from './roadgraph.js';
 import { laneTurnPoint } from './traffic_path.js';
 import { directionAllowed } from './traffic_rules.js';
+import { insideBox } from './traffic_boxes.js';
 
-// Static swept lane paths, cached by directed approach/exit, independent of vehicles.
 export function createMovementConflicts(graph,controls) {
-  const paths=new Map(),pairs=new Map(),p={},q={};
-  const lane=(e,dir)=>{
-    const t=e.traffic,n=Math.max(1,(dir?t?.backward:t?.forward)||(e.oneway?t?.lanes:Math.floor((t?.lanes||2)/2))||1);
-    const width=e.oneway?2*e.hw:e.hw;
-    return e.hw-width/(2*n);
-  };
+  const paths=new Map(),pairs=new Map(),p={};
+  const count=(e,dir)=>Math.max(1,Math.min(6,(dir?e.traffic?.backward:e.traffic?.forward)||(e.oneway?e.traffic?.lanes:Math.floor((e.traffic?.lanes||2)/2))||1));
+  const lat=(e,dir,lane)=>(e.oneway?-e.hw:0)+(lane+.5)*(e.oneway?2*e.hw:e.hw)/count(e,dir);
+  const key=m=>m.approach*4096+m.next;
   function path(m) {
-    const key=m.approach+':'+m.next;if(paths.has(key))return paths.get(key);
+    const k=key(m);if(paths.has(k))return paths.get(k);
     const e=graph.edges[m.e],en=graph.edges[m.nextE],c=controls.get(m.approach),out=[];
-    if(!en||!c){paths.set(key,out);return out;}
-    const r=Math.max(1.5,Math.min(6,e.L*.4,en.L*.4)),lat=lane(e,m.dir),latNext=lane(en,m.nextDir);
-    const stop=c.stop,start=Math.min(stop,e.L-r),finish=Math.min(en.L,c.j.rad+3);
-    let last=null,position=start-stop;
-    for(let s=start;s<e.L+finish+.4;s+=.75) {
-      const u=Math.min(s,e.L+finish)-e.L;
-      if(Math.abs(u)<=r)laneTurnPoint(e,m.dir,en,m.nextDir,u,r,lat,latNext,p);
-      else {const ee=u<0?e:en,dir=u<0?m.dir:m.nextDir;edgePoint(ee,dir,u<0?s:u,p);const l=u<0?lat:latNext;p.x-=p.tz*l;p.z+=p.tx*l;}
-      const point={x:p.x,z:p.z,pos:position};
-      if(last){position+=Math.hypot(point.x-last.x,point.z-last.z);point.pos=position;out.push([last,point]);}last=point;
+    if(!en||!c){paths.set(k,out);return out;}
+    // Sweep every legal lane rather than inflating the whole one-way carriageway.
+    for(let li=0;li<count(e,m.dir);li++)for(let lo=0;lo<count(en,m.nextDir);lo++){
+      const segments=[],r=Math.max(1.5,Math.min(6,e.L*.4,en.L*.4));
+      const start=Math.min(c.stop,e.L-r),finish=Math.min(en.L,c.j.rad+3);
+      let last=null;
+      for(let s=start;s<=e.L+finish+.74;s+=.75){
+        const at=Math.min(s,e.L+finish),u=at-e.L;
+        if(Math.abs(u)<=r)laneTurnPoint(e,m.dir,en,m.nextDir,u,r,lat(e,m.dir,li),lat(en,m.nextDir,lo),p);
+        else {const ee=u<0?e:en,d=u<0?m.dir:m.nextDir;edgePoint(ee,d,u<0?at:u,p);const l=u<0?lat(e,m.dir,li):lat(en,m.nextDir,lo);p.x-=p.tz*l;p.z+=p.tx*l;}
+        const pt={x:p.x,z:p.z,pos:at-c.stop};if(last)segments.push([last,pt]);last=pt;
+      }
+      // Conservatively include each legal continuation through internal connectors.
+      const extend=(ref,base,seen,depth)=>{
+        const ee=graph.edges[ref>>1],dir=ref&1,far=graph.nodes?.[dir?ee.a:ee.b];
+        if(!far||!insideBox(c.j,far.x,far.z)||depth>6)return;
+        for(const next of far.out){if(seen.has(next>>1)||!directionAllowed(graph.edges[next>>1],next&1))continue;
+          const ne=graph.edges[next>>1],nd=next&1;
+          for(let nl=0;nl<count(ne,nd);nl++){
+            let prev=null;for(let s=0;s<=Math.min(ne.L,c.j.rad+3);s+=.75){edgePoint(ne,nd,s,p);const l=lat(ne,nd,nl),pt={x:p.x-p.tz*l,z:p.z+p.tx*l,pos:base+s};if(prev)segments.push([prev,pt]);prev=pt;}
+          }
+          extend(next,base+ne.L,new Set([...seen,next>>1]),depth+1);
+        }
+      };
+      extend(m.next,e.L-c.stop+en.L,new Set([m.e,m.nextE]),0);
+      out.push({entryLane:li,exitLane:lo,segments});
     }
-    // A short connector inside a compound junction is not a physical exit.
-    const far=graph.nodes?.[m.nextDir?en.a:en.b];
-    if(far&&Math.hypot(far.x-c.j.x,far.z-c.j.z)<c.j.rad)for(const ref of far.out) {
-      if((ref>>1)===m.nextE||!directionAllowed(graph.edges[ref>>1],ref&1))continue;
-      const ee=graph.edges[ref>>1],dir=ref&1;let prev=last;
-      for(let s=0;s<=Math.min(ee.L,c.j.rad+3);s+=.75){edgePoint(ee,dir,s,q);const l=lane(ee,dir);const pt={x:q.x-q.tz*l,z:q.z+q.tx*l,pos:position+s};if(prev)out.push([prev,pt]);prev=pt;}
-    }
-    paths.set(key,out);return out;
+    paths.set(k,out);return out;
   }
   function close(A,B,margin=2) {
     const [a,b]=A,[c,d]=B,ux=b.x-a.x,uz=b.z-a.z,vx=d.x-c.x,vz=d.z-c.z,dx=c.x-a.x,dz=c.z-a.z;
@@ -41,19 +48,29 @@ export function createMovementConflicts(graph,controls) {
     return Math.min(ds(a.x,a.z,c,d),ds(b.x,b.z,c,d),ds(c.x,c.z,a,b),ds(d.x,d.z,a,b))<margin*margin;
   }
   function conflict(a,b) {
-    if(!a||!b||a.approach===b.approach)return null;
-    const ka=a.approach+':'+a.next,kb=b.approach+':'+b.next,key=ka+'|'+kb;
-    if(pairs.has(key))return pairs.get(key);
-    // One-way streets use their entire carriageway, including negative lateral
-    // offsets. A single outer-lane centreline cannot represent that envelope.
-    // Keep the two-way opposite-straight exemption geometric, while covering
-    // every legal one-way lane without any per-frame path construction.
-    const span=m=>Math.max(...[graph.edges[m.e],graph.edges[m.nextE]].map(e=>e?.oneway?e.hw:0));
-    const margin=2+span(a)+span(b);
+    if(!a||!b)return null;
+    if(a.next<0||b.next<0)return a.approach===b.approach?null:{pA:Infinity,pB:Infinity};
+    if(a.approach===b.approach){
+      if(a.entryLat==null||b.entryLat==null||a.exitLat==null||b.exitLat==null)return null;
+      const flips=(a.entryLat-b.entryLat)*(a.exitLat-b.exitLat)<-.01;
+      const collides=a.next===b.next&&a.exitLane===b.exitLane&&a.next!==a.approach&&a.next!==b.approach&&a.entryLane!==b.entryLane;
+      if(!flips&&!collides)return null;
+      return {pA:graph.edges[a.e].L-controls.get(a.approach).stop+8,pB:graph.edges[b.e].L-controls.get(b.approach).stop+8};
+    }
+    const ka=key(a),kb=key(b),pair=pairs.get(ka)?.get(kb);
+    if(pair!==undefined)return pair;
     let pA=-Infinity,pB=-Infinity;
-    for(const A of path(a))for(const B of path(b))if(close(A,B,margin)){pA=Math.max(pA,A[1].pos);pB=Math.max(pB,B[1].pos);}
+    for(const A of path(a))for(const B of path(b))for(const sa of A.segments)for(const sb of B.segments)if(close(sa,sb,2)){pA=Math.max(pA,sa[1].pos);pB=Math.max(pB,sb[1].pos);}
     const hit=Number.isFinite(pA)?{pA,pB}:null;
-    pairs.set(key,hit);pairs.set(kb+'|'+ka,hit?{pA:pB,pB:pA}:null);return hit;
+    if(!pairs.has(ka))pairs.set(ka,new Map());if(!pairs.has(kb))pairs.set(kb,new Map());
+    pairs.get(ka).set(kb,hit);pairs.get(kb).set(ka,hit?{pA:pB,pB:pA}:null);return hit;
   }
+  const byBox=new Map();
+  for(const [ref,c] of controls){
+    const e=graph.edges[ref>>1],node=graph.nodes?.[ref&1?e.a:e.b];if(!node)continue;
+    if(!byBox.has(c.j))byBox.set(c.j,[]);
+    for(const next of node.out)if((next>>1)!==(ref>>1)&&directionAllowed(graph.edges[next>>1],next&1))byBox.get(c.j).push({approach:ref,next,e:ref>>1,dir:ref&1,nextE:next>>1,nextDir:next&1});
+  }
+  for(const movements of byBox.values())for(let i=0;i<movements.length;i++)for(let k=i+1;k<movements.length;k++)conflict(movements[i],movements[k]);
   return {conflict,paths,pairs};
 }
