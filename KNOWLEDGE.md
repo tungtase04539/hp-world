@@ -7429,10 +7429,12 @@ Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn;
     phân làn + vạch mép (p), zebra 3 m + vạch dừng nửa PHẢI ở nút giao, vá đường, vệt bánh xe, rãnh biên — 0 tam giác thêm.
     (3) `js/roadmarks.js` SINH bởi `tools/gen_roadmarks.mjs` từ audit_enriched.json (111 pano: tim vàng/đôi/trắng, zebra,
     đèn tín hiệu) → kiểu tim cho đoạn ≤14 m quanh pano, bật zebra/đèn ở nút ≤45 m. Đèn tín hiệu = 2 InstancedMesh
-    (`traffic_signal_poles` cột + cần vươn 3,4 m + 2 đầu đèn + hộp đếm ngược, trụ openEnded 88 tam giác/cột;
-    `traffic_signal_lamps` noCull CHỈ 3 instance/cột = bóng đang sáng của 2 đầu đèn + ô đếm ngược — bóng tắt trùng màu hộp
-    nên không vẽ; đổi pha = dời ma trận bóng sang ô đỏ/vàng/xanh + đổi màu, 4 Hz; pha xanh 12 → vàng 3 → đỏ 15 s, trục
-    vuông góc lệch 15 s nên xanh/vàng trục này nằm gọn trong đỏ trục kia).
+    (`traffic_signal_poles` + `traffic_signal_lamps` giữ nguyên 2 InstancedMesh; mỗi cột có hai đầu xe cùng một trạng thái
+    đọc từ `signalPhase`, một hộp người đi bộ 2 ô quay vuông góc về vạch qua đường, và hộp số 7 đoạn 3 chữ số.
+    `js/traffic_signals.js` dùng atlas 0–9 dùng chung, hình người bằng hình học, cache đếm ngược theo nút giao tối đa
+    2 lần/giây; làm mịn chỉ cho phép số giảm. Nhánh một chiều chỉ-ra không sinh cột (arm.inbound=false). TIER thấp ẩn
+    hộp người đi bộ ngoài 120 m; đèn xe và số vẫn sáng ban đêm. Kiểm: `tests/net/traffic_heads.test.mjs`, 67 cột mạng thật,
+    200 thời điểm (13.400 lần so màu/hướng/số), không thêm chương trình shader).
     **BẪY/HỢP ĐỒNG MỚI:** (a) mặt vỉa hè nay = `SIDEWALK_TOP` 0,25 m (xsection: ROAD_TOP 0,11 + CURB_RISE 0,14), cũ 0,18 →
     vật đặt vỉa hè kiểu cũ `gh+0.18` lún 7 cm; vật mới dùng `SIDEWALK_TOP` hoặc `world.roadNet.surfaceAt(x,z)` (độ cao mặt
     nhựa/vỉa hè so với groundHeight; 0 ngoài đường và trên mặt cầu vòm; ~0,5 µs/lần đo node 200k điểm sau khi tách

@@ -305,7 +305,10 @@ export function buildRoadNet(ROADS_DT, deps) {
       for (const dir of [1, -1]) {
         const j = k + dir; if (j < 0 || j >= n) continue;
         const dx = w.pts[j][0] - w.pts[k][0], dz = w.pts[j][1] - w.pts[k][1], L = Math.hypot(dx, dz);
-        const arm = { wi, k, dir, c: w.c, hw, sw, swType, d: [dx / L, dz / L], ang: Math.atan2(dz, dx), len: L, node: w.node[k], spec: null };
+        // Arm points OUT of the junction; inbound travel has the opposite way direction.
+        const oneway = ROADS_DT[w.ri].traffic?.oneway || 0;
+        const inbound = !oneway || oneway === (dir > 0 ? 2 : 1);
+        const arm = { wi, k, dir, inbound, ri: w.ri, c: w.c, hw, sw, swType, d: [dx / L, dz / L], ang: Math.atan2(dz, dx), len: L, node: w.node[k], spec: null };
         if (dir > 0) w.armF[k] = arm; else w.armB[k] = arm;
         w.node[k].arms.push(arm);
       }
@@ -836,13 +839,12 @@ export function buildRoadNet(ROADS_DT, deps) {
   const sigCands = [];
   for (const J of junctions) {
     if (!J.signal || J.degenerate || !inRange(J.x, J.z)) continue;
-    const a0 = J.arms.find((a) => STREET[a.c]);
     for (const a of J.arms) {
-      if (!STREET[a.c] || a.runLen < 14 || !(a.sw > 0)) continue;
+      if (!a.inbound || !STREET[a.c] || a.runLen < 14 || !(a.sw > 0)) continue;
       const nA = nR(a.d), off = a.hw + Math.min(0.6, a.sw * 0.5), pts = [];
       for (let t = a.s + 1.2; t <= a.s + 8.01 && t < a.runLen - 2; t += 1) pts.push(lineAt(a.O, -nA[0], -nA[1], off, a.d, t));
       const axis = Math.abs(a.d[0])>=Math.abs(a.d[1])?0:1;
-      sigCands.push({ pts, s: { dx: a.d[0], dz: a.d[1], nx: nA[0], nz: nA[1], hw: a.hw, phase: axis, jx: J.x, jz: J.z } });
+      sigCands.push({ pts, s: { dx: a.d[0], dz: a.d[1], nx: nA[0], nz: nA[1], hw: a.hw, phase: axis, jx: J.x, jz: J.z, ri: a.ri, dir: a.dir, inbound: a.inbound } });
     }
   }
   const SG = (() => {
