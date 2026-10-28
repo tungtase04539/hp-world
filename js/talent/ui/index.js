@@ -1,3 +1,5 @@
+import {icon} from '../../ui3/icon.js';
+import {appTabs} from '../../ui3/apps3.js';
 import {mountGroupView,mountGroupSession} from '../group/view.js';
 import {describeEffect} from './effects.js';
 import {branchChapter,chapterTitles} from '../../shared/talent/core.js';
@@ -5,12 +7,13 @@ import {BRANCHES,validateCatalog,validateSnapshot,eligibility,spent,commandBody,
 import {text} from './strings.js';
 const cleanups=new Set();
 const asset=id=>new URL(`../../../assets/talent/${id}.svg`,import.meta.url).href;
+const branchIcon=Object.freeze({trade:'shop',social:'chat-pair',drive:'motorcycle',heritage:'home-talent',river:'fishing-boat',craft:'pot',sport:'target',arts:'spark'});
 const el=(tag,content,cls)=>{const e=document.createElement(tag);if(content!==undefined)e.textContent=String(content);if(cls)e.className=cls;return e;};
 const name=(value,lang)=>typeof value==='string'?value:value?.[lang]||value?.vi||'';
 export function renderRoleBadge(container,profile,{lang='vi'}={}) {
  container.replaceChildren();
  if(profile?.showRoleIcon!==true||!BRANCHES.includes(profile.primaryRole))return ()=>{};
- const image=el('img');image.src=asset(profile.primaryRole);image.alt=name(profile.roleTitle,lang)||text(lang,'role.'+profile.primaryRole);image.width=24;image.height=24;image.className='talent-role-badge';container.append(image);
+ const image=icon(branchIcon[profile.primaryRole],{size:24,label:name(profile.roleTitle,lang)||text(lang,'role.'+profile.primaryRole)});image.classList.add('talent-role-badge');container.append(image);
  return ()=>image.remove();
 }
 export function renderTalentProfile(container,profile,{lang='vi'}={}) {
@@ -44,13 +47,14 @@ export function mountTalentApp(container,deps={}) {
  let focusKey=null,accountChanged=false,groupPanels=[],groupSessions=[],groupAccount=null,groupPolling=false;
  const clearGroups=()=>{for(const panel of groupPanels)panel.destroy();groupPanels=[];};
  let adapter=deps.talents;
- const root=el('section',undefined,'talent-app pc-kit');root.lang=lang;root.dataset.coach='app.talents';container.replaceChildren(root);
+ const root=el('section',undefined,'talent-app pc-kit u3-apps3');root.lang=lang;root.dataset.coach='app.talents';container.replaceChildren(root);
  const button=(label,fn,disabled=false)=>{const b=el('button',label,'talent-button');b.dataset.focus=encodeURIComponent(label);b.type='button';b.disabled=disabled;b.onclick=fn;return b;};
  const say=key=>{message=t(key);render();};
  const focusRender=()=>render();
  function render(){
   if(root.contains(document.activeElement)&&document.activeElement.dataset.focus)focusKey=document.activeElement.dataset.focus;
   draw();
+  const tools=root.querySelector('.u3-app-tools');if(tools)root.append(tools);
   if(focusKey){let target=[...root.querySelectorAll('[data-focus]')].find(e=>e.dataset.focus===focusKey);if(target?.disabled)target=selected?[...root.querySelectorAll('[data-focus]')].find(e=>e.dataset.focus===selected):null;target?.focus({preventScroll:true});}
  }
 
@@ -97,10 +101,15 @@ export function mountTalentApp(container,deps={}) {
   if(accountChanged)return;
   if(!snapshot||!catalog){root.append(button(t('retry'),load,busy));return;}
   if(deps.solo&&snapshot!==publishedSnapshot){publishedSnapshot=snapshot;window.dispatchEvent(new CustomEvent('hp3d:talent-state',{detail:{apiVersion:1,revision:snapshot.revision,snapshot}}));}
-  root.append(el('p',`${t('level')} ${snapshot.level}${snapshot.level===20?' · '+t('mastery')+' '+(snapshot.mastery||0):''} · ${t('xp')} ${snapshot.xp} / ${snapshot.nextXp??'—'} · ${t('points')} ${snapshot.earnedPoints-snapshot.spentPoints}`));
+  const summary=el('section',undefined,'talent-summary');summary.setAttribute('aria-label',t('level')+' '+snapshot.level);
+  const level=el('span',snapshot.level,'talent-level');level.prepend(icon('star',{size:18}));
+  const info=el('div',undefined,'talent-xp');info.append(el('strong',`${t('level')} ${snapshot.level}${snapshot.level===20?' · '+t('mastery')+' '+(snapshot.mastery||0):''}`),el('span',`${t('xp')} ${snapshot.xp} / ${snapshot.nextXp??'—'}`,'u3-app-data'));
+  const progress=el('progress');progress.max=Math.max(1,snapshot.nextXp||snapshot.xp||1);progress.value=snapshot.xp;progress.setAttribute('aria-label',t('xp'));info.append(progress);
+  summary.append(level,info,el('span',`${snapshot.earnedPoints-snapshot.spentPoints} ${t('points')}`,'talent-points'));root.append(summary);
   if(snapshot.groupXpBonusPct>0)root.append(el('small',`${t('groupBonus')} +${snapshot.groupXpBonusPct}% XP`));
-  const nav=el('nav');nav.setAttribute('aria-label',t('title'));
-  for(const id of ['tree','respec','profile','group']){const b=button(id==='group'?(lang==='en'?'Group missions':'Nhiệm vụ nhóm'):t(id),()=>{tab=id;confirmed=false;focusRender();},busy||!!pending);b.dataset.focus='tab-'+id;b.setAttribute('aria-pressed',String(tab===id));nav.append(b);}root.append(nav,button(t('reload'),load,busy||!!pending));
+  const nav=el('nav');nav.dataset.appTabs='talents';nav.setAttribute('aria-label',t('title'));
+  for(const id of ['tree','group','profile']){const b=button(id==='group'?(lang==='en'?'Group missions':'Nhiệm vụ nhóm'):t(id),()=>{tab=id;confirmed=false;focusRender();},busy||!!pending);b.dataset.page=id;b.dataset.focus='tab-'+id;nav.append(b);}appTabs(nav,tab==='respec'?'tree':tab);root.append(nav);
+  const tools=el('div',undefined,'u3-app-tools');tools.append(button(t('respec'),()=>{tab='respec';confirmed=false;focusRender();},busy||!!pending),button(t('reload'),load,busy||!!pending));root.append(tools);
   if(deps.solo)root.append(button(t('practice'),async()=>{try{snapshot=await adapter.practice();message=t('local');}catch{message=t('storage');}if(alive)render();},busy||!!pending));
   if(tab==='group'){
    const box=el('div');box.inert=busy||!!pending;root.append(box);
@@ -147,7 +156,8 @@ export function mountTalentApp(container,deps={}) {
    if(!preview)return;
   }
   const cards=el('div',undefined,'talent-branches');cards.setAttribute('aria-label',t('tree'));
-  for(const id of BRANCHES){const b=button(branchName(id),()=>{branch=id;selected=null;focusRender();});b.dataset.coach='talent.branch.'+id;b.dataset.focus='branch-'+id;b.setAttribute('aria-pressed',String(branch===id));const image=el('img');image.src=asset(id);image.alt='';image.width=32;image.height=32;b.prepend(image);cards.append(b);}root.append(cards);
+  for(const id of BRANCHES){const b=button(branchName(id),()=>{branch=id;selected=null;focusRender();});b.dataset.coach='talent.branch.'+id;b.dataset.focus='branch-'+id;b.setAttribute('aria-pressed',String(branch===id));const well=el('span',undefined,'talent-branch-icon');well.append(icon(branchIcon[id],{size:20}));b.prepend(well);
+   const count=snapshot.nodes.filter(node=>node.startsWith(id+'.')).length;b.append(el('span',`${count}/5`,'talent-branch-count'));if(!snapshot.unlockedBranches.includes(id)){b.dataset.locked='true';const lock=icon('lock-talents',{size:14});lock.classList.add('talent-branch-lock');b.append(lock);}cards.append(b);}root.append(cards);
   if(!snapshot.unlockedBranches.includes(branch)&&!preview){
    const chapter=branchChapter(branch);
    const title=name(chapterTitles[chapter],lang);
@@ -156,10 +166,12 @@ export function mountTalentApp(container,deps={}) {
   if(!preview&&(snapshot.milestones.includes('story.6.3.claimed')||deps.game?.tourQuest==='story.6.3')&&!snapshot.milestones.includes('talent.trial.chosen'))root.append(button(t('choose'),()=>send('choose_branch',{branchId:branch}),busy||!!pending));
   const layout=el('div',undefined,'talent-layout'),list=el('ol',undefined,'talent-tree');list.setAttribute('aria-label',branchName(branch));
   const nodes=catalog.nodes.filter(n=>n.branchId===branch).sort((a,b)=>a.tier-b.tier);
+  if(!selected||!nodes.some(node=>node.id===selected))selected=(nodes.find(node=>eligibility(node,snapshot,catalog.nodes,preview?allocation:snapshot.nodes)==='available')||nodes[0])?.id;
+  layout.append(el('h3',branchName(branch)));
   for(const [index,node] of nodes.entries()){
-   const state=eligibility(node,snapshot,catalog.nodes,preview?allocation:snapshot.nodes),li=el('li');const b=button(`${node.tier}. ${name(node.name,lang)} · ${t(state)}`,()=>{selected=node.id;focusRender();});b.dataset.coach='talent.node.'+node.id;b.dataset.focus=node.id;b.setAttribute('aria-pressed',String(selected===node.id));
-   b.onkeydown=e=>{let next;if(e.key==='ArrowDown')next=Math.min(4,index+1);if(e.key==='ArrowUp')next=Math.max(0,index-1);if(e.key==='Home')next=0;if(e.key==='End')next=4;if(next!==undefined){e.preventDefault();list.querySelectorAll('button')[next]?.focus();}};
-   li.append(b);list.append(li);
+   const state=eligibility(node,snapshot,catalog.nodes,preview?allocation:snapshot.nodes),li=el('li');const b=button('',()=>{selected=node.id;focusRender();});b.setAttribute('aria-label',`${node.tier}. ${name(node.name,lang)} · ${t(state)}`);b.dataset.state=state;b.append(icon(state==='learned'?'check':state==='available'?'plus':'lock-talents',{size:20}));b.dataset.coach='talent.node.'+node.id;b.dataset.focus=node.id;b.setAttribute('aria-pressed',String(selected===node.id));
+   b.onkeydown=e=>{let next;if(e.key==='ArrowDown'||e.key==='ArrowRight')next=Math.min(4,index+1);if(e.key==='ArrowUp'||e.key==='ArrowLeft')next=Math.max(0,index-1);if(e.key==='Home')next=0;if(e.key==='End')next=4;if(next!==undefined){e.preventDefault();list.querySelectorAll('button')[next]?.focus();}};
+   li.append(b,el('span',name(node.name,lang),'talent-node-label'));list.append(li);
   }
   layout.append(list);
   const node=catalog.nodes.find(n=>n.id===selected);

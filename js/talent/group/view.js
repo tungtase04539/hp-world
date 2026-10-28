@@ -4,18 +4,17 @@ const errorText=(error,lang)=>(groupStrings[`talent.group.error.${error?.code??e
 // sendIntent(kind,payload) is CORE's transport, including UUID/revision/receipt retry.
 export function mountGroupView(container,{lang='vi',solo=false,sendIntent,onError=()=>{}}={}) {
   const language=lang==='en'?'en':'vi',root=document.createElement('section');
-  root.className='pc-kit pc-panel';root.dataset.talentGroup='missions';
-  root.style.cssText='overflow-wrap:anywhere;min-width:0;';
+  root.className='pc-kit pc-panel talent-group';root.dataset.talentGroup='missions';
   const listeners=[];let pending=false,destroyed=false;
   const status=document.createElement('p');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
   if(solo)status.textContent=groupStrings['talent.group.solo_preview'][language];
   root.append(status);
   for(const mission of missionDefinitions) {
     const article=document.createElement('article'),heading=document.createElement('h3'),steps=document.createElement('ol'),button=document.createElement('button');
-    article.className='pc-card';article.style.marginBlock='12px';heading.style.margin='0';steps.style.paddingInlineStart='24px';
+    article.className='pc-card';
     heading.textContent=mission.name[language];article.append(heading);
     for(const step of mission.steps){const item=document.createElement('li');item.textContent=step.text[language];steps.append(item);}
-    article.append(steps);button.type='button';button.className='pc-btn primary';button.style.minHeight='52px';button.style.fontSize='16px';
+    article.append(steps);button.type='button';button.className='pc-btn primary';
     button.textContent=groupStrings['talent.group.create'][language];button.disabled=solo;
     const click=async()=>{
       if(pending||destroyed)return;pending=true;button.disabled=true;
@@ -36,7 +35,7 @@ export function mountGroupView(container,{lang='vi',solo=false,sendIntent,onErro
 // CORE supplies the current authoritative session and its existing D4 photo picker.
 // A successful command triggers onResult; only CORE's refreshed state updates this view.
 export function mountGroupSession(container,{instance,accountId,lang='vi',solo=false,sendIntent,selectPhoto,onResult=()=>{},onError=()=>{}}={}) {
-  const language=lang==='en'?'en':'vi',root=document.createElement('section');root.className='pc-kit pc-panel';
+  const language=lang==='en'?'en':'vi',root=document.createElement('section');root.className='pc-kit pc-panel talent-group';
   root.dataset.talentGroup='session';
   const cleanups=[],buttons=[];let pending=false,destroyed=false,selectingPhoto=false;
   const text=key=>groupStrings[`talent.group.${key}`][language];
@@ -59,17 +58,17 @@ export function mountGroupSession(container,{instance,accountId,lang='vi',solo=f
     finally{pending=false;if(!destroyed)buttons.forEach(b=>b.disabled=solo||terminal);}
   }
   function button(parent,key,click) {
-    const b=document.createElement('button');b.type='button';b.className=['ready','perform','finish'].includes(key)?'pc-btn primary':'pc-btn';b.style.minHeight='52px';b.textContent=text(key);b.disabled=solo||terminal;
+    const b=document.createElement('button');b.type='button';b.className=['ready','perform','finish'].includes(key)?'pc-btn primary':'pc-btn';b.textContent=text(key);b.disabled=solo||terminal;
     b.addEventListener('click',click);cleanups.push(()=>b.removeEventListener('click',click));buttons.push(b);parent.append(b);return b;
   }
   function roles(parent,candidates=def.roles) {
-    const select=document.createElement('select');select.style.cssText='min-height:52px;max-width:100%;font-size:16px;background:var(--pc-color-panel);color:var(--pc-color-cream);padding:8px;border:1px solid var(--pc-color-line);border-radius:8px;';
+    const select=document.createElement('select');
     select.setAttribute('aria-label',text('assign'));select.disabled=solo||terminal;
     for(const role of candidates){const option=document.createElement('option');option.value=role;option.textContent=text(`role.${role}`);select.append(option);}
     parent.append(select);return select;
   }
   for(const [index,m] of members.entries()) {
-    const row=document.createElement('div');row.className='pc-card';row.style.marginBlock='12px';
+    const row=document.createElement('div');row.className='pc-card';
     const name=document.createElement('p');name.textContent=m.displayName??text('member').replace('{number}',String(index+1));row.append(name);
     if(owner&&instance.state==='forming') {
       const select=roles(row);if(m.roleId)select.value=m.roleId;
@@ -84,7 +83,7 @@ export function mountGroupSession(container,{instance,accountId,lang='vi',solo=f
   }else if(instance.state==='forming'&&me) {
     let variant;
     if(owner){
-      const label=document.createElement('label');label.textContent=text('variant');label.style.display='block';variant=document.createElement('select');variant.style.cssText='display:block;min-height:52px;max-width:100%;font-size:16px;background:var(--pc-color-panel);color:var(--pc-color-cream);padding:8px;';variant.disabled=solo;
+      const label=document.createElement('label');label.textContent=text('variant');variant=document.createElement('select');variant.disabled=solo;
       for(const id of ['full','small','trio','practice']){const option=document.createElement('option');option.value=id;option.textContent=text(id==='practice'?'practice':`variant.${id}`);variant.append(option);}
       variant.value=instance.variantChoice??'full';label.append(variant);root.append(label);
     }

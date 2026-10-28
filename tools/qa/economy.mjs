@@ -24,12 +24,12 @@ try{
   await page.getByText('Phượng Đỏ',{exact:true}).first().waitFor();
   await page.screenshot({path:path.join(out,'wallet-mobile.png'),fullPage:true});
   assert.equal(await page.locator('body').evaluate(n=>n.scrollWidth>innerWidth),false);
-  await page.getByRole('button',{name:'Vòng quay',exact:true}).click();
+  await page.locator('[data-coach="wallet.wheel"]').click();
   await page.getByText('Đếm bảo hiểm: 49/50 · Còn tối đa 1',{exact:true}).waitFor();
   assert.equal(await page.getByRole('button',{name:'Quay miễn phí',exact:true}).count(),4);
   await page.screenshot({path:path.join(out,'wallet-wheel.png'),fullPage:true});
-  await page.getByRole('button',{name:'Cửa hàng',exact:true}).click();
-  await page.getByRole('button',{name:'Mặc thử 360°',exact:true}).first().click();
+  await page.locator('[data-coach="wallet.shop"]').click();
+  await page.locator('[data-coach="wallet.try"]').first().click();
   await page.locator('canvas').waitFor();
   await page.waitForFunction(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('phuong_do_male.glb')&&r.responseEnd>0));
   await page.waitForTimeout(1500);

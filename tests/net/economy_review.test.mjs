@@ -6,10 +6,10 @@ import {parseOversize,collectGlbUrls,splitPlan} from '../../tools/asset_urls.mjs
 import {configureN1Assets,loadN1Asset,n2AssetURL} from '../../js/n1_assets.js';
 import {fetchGlbParts} from '../../js/glbparts.js';
 class Node {
-  constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.classList={add(){}};this.events={};}
+  constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.style={};this.attrs={};this.classList={add(){},toggle(){}};this.events={};}
   append(...n){this.children.push(...n);} prepend(n){this.children.unshift(n);}
-  replaceChildren(...n){this.children=n;} setAttribute(){} addEventListener(k,fn){this.events[k]=fn;}
-  remove(){this.removed=true;} querySelectorAll(tag){return this.children.flatMap(n=>typeof n==='object'?[...(n.tag===tag?[n]:[]),...n.querySelectorAll(tag)]:[]);}
+  replaceChildren(...n){this.children=n;} setAttribute(k,v){this.attrs[k]=v;} removeAttribute(k){delete this.attrs[k];} addEventListener(k,fn){this.events[k]=fn;}
+  remove(){this.removed=true;} querySelectorAll(tag){return this.children.flatMap(n=>typeof n==='object'?[...(n.tag===tag||tag==='button[data-page]'&&n.tag==='button'&&n.dataset.page?[n]:[]),...n.querySelectorAll(tag)]:[]);}
   close(){this.open=false;this.events.close?.();}
 }
 globalThis.document={createElement:t=>new Node(t),createElementNS:(_,t)=>new Node(t),createTextNode:t=>t,querySelector:()=>true,getElementById:()=>null,head:new Node('head'),body:new Node('body')};
@@ -30,6 +30,23 @@ test('pending A stays isolated from B and survives remount, stale mounted callba
 test('account change during await discards stale response and preserves pending',async()=>{
  let account='A',resolve;const net={economyAccountId:()=>account,economy:async method=>method==='POST'?new Promise(r=>resolve=r):{ok:true,data:state}};
  const app=createWalletApp(),root=new Node('div');app.mount(root,{lang:'en',net});await flush();const old=root.children.at(-1);const request=button(root,'Buy').events.click();account='B';resolve({ok:true,data:{}});await request;assert.equal(old.removed,true);assert.ok(store.has('hp3d.economy.pending.A'));app.unmount();
+});
+
+test('wallet deep links, reordered categories and repeated opens select the actual page without posting',async()=>{
+ const posts=[],net={economyAccountId:()=> 'selection',economy:async(method,body)=>{if(method==='POST')posts.push(body);return {ok:true,data:state};}};
+ const app=createWalletApp(),root=new Node('div');
+ try{
+  app.mount(root,{lang:'en',net},{page:'garage'});await flush();
+  let active=root.children.at(-1);
+  assert.equal(active.querySelectorAll('button').find(b=>b.dataset.page==='garage').attrs['aria-pressed'],'true');
+  const wardrobe=active.querySelectorAll('button').find(b=>b.dataset.page==='owned');
+  wardrobe.events.click();
+  assert.equal(wardrobe.attrs['aria-pressed'],'true');
+  assert.equal(active.querySelectorAll('button').find(b=>b.dataset.page==='wheel').attrs['aria-pressed'],'false');
+  app.onParams({page:'furniture'});await flush();active=root.children.at(-1);
+  assert.equal(active.querySelectorAll('button').find(b=>b.dataset.page==='furniture').attrs['aria-pressed'],'true');
+  assert.deepEqual(posts,[]);
+ }finally{app.unmount();}
 });
 test('solo fallback hides, online transition enables; purchase cancels rental expiry even queued callback',()=>{
  const interval=globalThis.setInterval,timeout=globalThis.setTimeout,clear=globalThis.clearTimeout;let update,expire;const cancelled=[];
