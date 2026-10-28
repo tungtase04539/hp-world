@@ -45,5 +45,6 @@
 #phoneScreen:has(>.u3-apps3){padding:0;background:var(--bg)}
 #phoneScreen.u3-apps3{padding:var(--space-4);background:var(--bg)}
 #phone .u3-apps3 .club-header{padding:0;border:0}
+#phone .u3-apps3 .club-header:empty{display:none}
 @media(prefers-reduced-motion:reduce){.u3-apps3 *{animation:none!important;transition:none!important}}
 @media(forced-colors:active){.u3-apps3 [aria-selected="true"],.u3-apps3 [aria-pressed="true"]{outline:2px solid Highlight}}

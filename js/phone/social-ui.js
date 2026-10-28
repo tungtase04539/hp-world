@@ -16,6 +16,7 @@ export function iconButton(parent, glyph, label, run) {
 }
 export function avatar(parent, name, online = false) {
   const a = add(parent, 'span', String(name || '?').trim().charAt(0).toUpperCase(), 'social-avatar');
+  a.dataset.tint=String([...String(name||'')].reduce((hash,c)=>(hash*31+c.codePointAt(0))>>>0,0)%4);
   a.setAttribute('aria-hidden', 'true');
   if (online) add(a, 'i', '', 'social-presence'); return a;
 }
@@ -33,9 +34,11 @@ export function body(host) {
 export function tabs(parent, items, active, change) {
   const bar = add(parent, 'div', null, 'social-tabs'); bar.setAttribute('role', 'tablist');
   bar.setAttribute('aria-label', document.documentElement.lang === 'en' ? 'Views' : 'Chế độ xem');
+  const selected=items.some(([id])=>id===active)?active:items[0]?.[0];
   const buttons = items.map(([id, label]) => {
     const b = action(bar, label, () => change(id)); b.setAttribute('role', 'tab');
-    b.setAttribute('aria-selected', String(id === active)); b.tabIndex = id === active ? 0 : -1;
+    b.dataset.tab=id;b.dataset.tabLabel=label;
+    b.setAttribute('aria-selected', String(id === selected)); b.tabIndex = id === selected ? 0 : -1;
     b.addEventListener('keydown', e => {
       const index = buttons.indexOf(b); let next;
       if (e.key === 'ArrowRight') next = (index + 1) % buttons.length;
@@ -45,6 +48,11 @@ export function tabs(parent, items, active, change) {
       if (next !== undefined) { e.preventDefault();e.stopPropagation();const appHost=parent.parentNode;change(items[next][0]);appHost?.querySelectorAll('[role=tab]')[next]?.focus(); }
     }); return b;
   }); return bar;
+}
+export function tabCount(bar,id,count) {
+  const button=[...bar.querySelectorAll('button')].find(b=>b.dataset.tab===id);if(!button)return;
+  button.textContent=button.dataset.tabLabel;
+  if(count>0)add(button,'span',String(count),'social-tab-count');
 }
 export function heading(parent, text) { return add(parent, 'h2', text, 'social-label'); }
 export function status(parent, text = '') { const p = add(parent, 'p', text, 'social-status'); p.setAttribute('role', 'status'); return p; }
