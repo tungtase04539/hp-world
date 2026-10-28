@@ -14,6 +14,7 @@ import {
   setJoystick, setThrottle, setAutoRun, isAutoRun, pressJump, pressInteract, showTouchUI,
 } from '../input.js';
 import { TOUCH, zoneOf, joyVector, autoRunStep, contextKey, throttleFromSlider } from './touchmath.js';
+import { icon } from '../ui3/icon.js';
 
 // Đúng danh sách §D1-14: chạm vào các phần tử này KHÔNG BAO GIỜ thành joystick.
 const SKIP = 'button, input, textarea, select, a, [data-hud], #chatBox, #chatForm, .menu, .card';
@@ -72,6 +73,23 @@ function ensureEls() {
   const badge = byId('autoRunBadge'), runText = byId('autoRunText');
   if (!joy || !knob || !ctx || !jump || !horn || !thr || !thrKnob || !badge || !runText) return false;
   els = { joy, knob, ctx, jump, horn, thr, thrKnob, badge, runText };
+  const buttons = byId('touchButtons');
+  for (const [key, id] of [['run', 'btnRunT'], ['ride', 'btnRideT']]) {
+    const b = document.createElement('button'); b.type = 'button'; b.id = id;
+    buttons.appendChild(b); els[key] = b;
+  }
+  for (const [key, name] of [['ctx', 'interact'], ['jump', 'jump'], ['horn', 'speaker'], ['run', 'run'], ['ride', 'scooter']]) {
+    els[key].textContent = ''; els[key].appendChild(icon(name));
+    els[key].classList.add('u3-touch-action');
+  }
+  byId('joyRun').textContent = ''; byId('joyRun').appendChild(icon('run'));
+  badge.firstElementChild.textContent = ''; badge.firstElementChild.appendChild(icon('run'));
+  thr.tabIndex = 0; thr.setAttribute('aria-orientation', 'vertical');
+  joy.classList.remove('hidden'); joy.classList.add('idle');
+  for (let direction = 0; direction < 4; direction++) {
+    const arrow = document.createElement('span'); arrow.className = 'u3-joy-direction';
+    arrow.dataset.direction = String(direction); arrow.appendChild(icon('chevron-right', { size: 16 })); joy.appendChild(arrow);
+  }
   bindUi();
   applyLabels();
   setMounted(mounted);
@@ -94,18 +112,38 @@ function bindUi() {
   for (const ev of ['gesturestart', 'gesturechange']) {
     document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
   }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) cancelAutoRun(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cancelGestures(); });
+  window.addEventListener('blur', cancelGestures);
+  window.addEventListener('resize', cancelGestures);
+  document.addEventListener('hp3d:phone-open', cancelGestures);
 
-  els.ctx.addEventListener('pointerdown', (e) => { e.preventDefault(); pressInteract(); }, { passive: false });
-  els.jump.addEventListener('pointerdown', (e) => { e.preventDefault(); pressJump(); }, { passive: false });
-  els.horn.addEventListener('pointerdown', (e) => { e.preventDefault(); pressJump(); }, { passive: false });
+  // Click includes touch, mouse and native Enter/Space activation exactly once.
+  els.ctx.addEventListener('click', () => { if (!els.ctx.disabled) pressInteract(); });
+  els.jump.addEventListener('click', pressJump);
+  els.horn.addEventListener('click', pressJump);
+  els.run.addEventListener('click', () => { setAutoRun(!isAutoRun()); setBadge(isAutoRun()); });
+  els.ride.addEventListener('click', () => byId('btnMoto')?.click());
   els.thr.addEventListener('pointerdown', onThrottleDown, { passive: false });
+  els.thr.addEventListener('keydown', (e) => {
+    if (!['ArrowUp', 'ArrowDown', 'Home', 'End', ' '].includes(e.key)) return;
+    e.preventDefault(); e.stopPropagation();
+    const f = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0;
+    thrH = els.thr.getBoundingClientRect().height || (window.innerHeight || 600) * .4;
+    setThrottle(f); setThrKnob(f);
+  });
+  for (const ev of ['keyup', 'blur']) els.thr.addEventListener(ev, () => { setThrottle(0); setThrKnob(0); });
+}
+
+function cancelGestures() {
+  joyId = thrId = null; joyFwd = 0;
+  setJoystick(0, 0); setThrottle(0); cancelAutoRun();
+  if (els) { setKnob(0, 0); setThrKnob(0); hideJoystick(); }
 }
 
 // ---------- Joystick ----------
 function showJoystick(x, y) {
   clearTimeout(hideTimer);
-  els.joy.classList.remove('hidden', 'fade');
+  els.joy.classList.remove('hidden', 'fade', 'idle');
   els.joy.style.left = x + 'px';
   els.joy.style.top = y + 'px';
   setKnob(0, 0);
@@ -117,7 +155,8 @@ function hideJoystick() {
   clearTimeout(hideTimer);
   els.joy.classList.add('fade');
   hideTimer = setTimeout(() => {
-    els.joy.classList.add('hidden');
+    els.joy.classList.add('idle');
+    els.joy.style.left = ''; els.joy.style.top = '';
     els.joy.classList.remove('fade', 'locked');
   }, 150);
 }
@@ -151,6 +190,7 @@ function cancelAutoRun() {
 function setBadge(onNow) {
   if (!els) return;
   els.badge.classList.toggle('hidden', !onNow);
+  els.run.setAttribute('aria-pressed', String(onNow));
   if (onNow) els.runText.textContent = t('autoRunOn');
 }
 
@@ -219,6 +259,7 @@ function setThrKnob(f) {
   // f > 0 = ga: núm lên; f < 0 = phanh: núm xuống.
   const max = Math.max(1, thrH / 2 - 26);
   els.thrKnob.style.transform = `translate(calc(-50% + 0px), calc(-50% - ${f * max}px))`;
+  els.thr.setAttribute('aria-valuenow', String(f));
 }
 function applyThrottle(py) {
   const f = throttleFromSlider(py - thrY0, thrH);
@@ -232,7 +273,10 @@ function endThrottle(e) {
   if (els) setThrKnob(0);
 }
 
-function onPointerEnd(e) { endJoy(e); endThrottle(e); }
+function onPointerEnd(e) {
+  if (e.type === 'pointercancel' && (e.pointerId === joyId || e.pointerId === thrId)) { cancelGestures(); return; }
+  endJoy(e); endThrottle(e);
+}
 
 // ---------- Trạng thái lên/xuống xe ----------
 function setMounted(v) {
@@ -240,6 +284,9 @@ function setMounted(v) {
   if (mounted) { cancelAutoRun(); setJoystick(0, 0); setThrottle(0); }
   else setThrottle(0);
   if (!els) return;
+  byId('touchControls').classList.toggle('u3-mounted', mounted);
+  els.run.classList.toggle('hidden', mounted);
+  els.ride.classList.toggle('hidden', mounted);
   els.jump.classList.toggle('hidden', mounted);
   els.horn.classList.toggle('hidden', !mounted);
   els.thr.classList.toggle('hidden', !mounted);
@@ -248,32 +295,30 @@ function setMounted(v) {
 
 // ---------- Nút ngữ cảnh + nhãn i18n ----------
 function onPrompt(act) {
-  lastKey = contextKey(act);
-  if (!lastKey) {
-    if (els) { els.ctx.classList.add('hidden'); els.ctx.textContent = ''; els.ctx.removeAttribute('aria-label'); }
-    return;
-  }
-  if (els) {
-    els.ctx.textContent = t(lastKey);
-    els.ctx.setAttribute('aria-label', t(lastKey));
-    els.ctx.classList.remove('hidden');
-  }
+  const key = contextKey(act);
+  if (key === lastKey) return;
+  lastKey = key;
+  applyLabels();
 }
 
 function applyLabels() {
   if (!els) return;
+  const label = (el, value) => { el.title = value; el.setAttribute('aria-label', value); el.dataset.label = value; };
+  label(els.run, langText('Chạy', 'Run'));
+  label(els.ride, langText('Gọi xe', 'Call vehicle'));
+  label(els.jump, t('touchJump')); label(els.horn, t('touchHorn'));
   els.jump.title = t('touchJump');
   els.jump.setAttribute('aria-label', t('touchJump'));
   els.horn.title = t('touchHorn');
   els.horn.setAttribute('aria-label', t('touchHorn'));
   els.thr.title = t('touchThrottle');
   els.thr.setAttribute('aria-label', t('touchThrottle'));
-  if (lastKey) {
-    els.ctx.textContent = t(lastKey);
-    els.ctx.setAttribute('aria-label', t(lastKey));
-  }
+  els.ctx.classList.remove('hidden'); els.ctx.disabled = !lastKey;
+  label(els.ctx, lastKey ? t(lastKey) : langText('Tương tác', 'Interact'));
   if (!els.badge.classList.contains('hidden')) els.runText.textContent = t('autoRunOn');
 }
+
+function langText(vi, en) { return document.documentElement.lang === 'en' ? en : vi; }
 
 function syncBadge() {
   tickAutoRun();

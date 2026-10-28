@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import * as wheel from '../../js/ui/wheel.js';
-import { WHEEL_SECTORS, sectorAt, pushRecent, itemFrom, RECENT_KEY, RECENT_MAX, openWheel, closeWheel } from '../../js/ui/wheel.js';
+import { WHEEL_SECTORS, sectorAt, pushRecent, itemFrom, RECENT_KEY, RECENT_MAX, closeWheel } from '../../js/ui/wheel.js';
 import { t } from '../../js/i18n.js';
 import { EN } from '../../js/i18n_dot1.js';
 import { phraseText } from '../../js/shared/quickchat.js';
@@ -14,6 +14,8 @@ import { on } from '../../js/gamehooks.js';
 import { makeDocument, makeStorage } from './dom_stub.mjs';
 
 const KEYS = ['greet', 'along', 'food', 'feel', 'outing', 'help', 'emotes', 'recent'];
+// The centre's All action retains the legacy eight categories.
+const openWheel = (x, y) => wheel.openWheel(x, y, true);
 
 // Mục tiêu 1.6 KB gzip của WP KHÔNG đạt được: riêng WHEEL_SECTORS + 3 hàm THUẦN bắt buộc đã ~1.15 KB
 // (xem specGaps). Test này chỉ chặn phình thêm và ghi số đo cho Opus.
@@ -137,7 +139,7 @@ test('giao diện: bảng 💬 có MỘT mục #wheelEmotes với đủ 24 nút 
   const grid = wrap.children[1];
   assert.equal(grid.children.length, EMOTES.length, '24 ô cử chỉ');
   assert.deepEqual(grid.children.map((b) => b.dataset.emote), EMOTES.map((e) => String(e.id)));
-  assert.match(grid.children[0].textContent, /👋/);
+  assert.equal(grid.children[0].querySelector('svg').namespaceURI, 'http://www.w3.org/2000/svg');
   assert.match(grid.children[0].textContent, /Vẫy tay/);
   openWheel(300, 300);
   assert.equal(countId('wheelEmotes'), 1, 'mở lại không nhân đôi');
@@ -237,6 +239,7 @@ test('bàn phím: V mở giữa màn, 1–8 chọn khu, 1–9/0 chọn mục, Es
   document.activeElement = null;
   fireDoc('keydown', keyev('v'));
   assert.equal(byId('wheel').classList.contains('hidden'), false, 'V mở bánh xe');
+  byId('wheelAll').click();
   fireDoc('keydown', keyev('4'));                          // Cảm xúc: 10 câu (21–30)
   assert.equal(ringKids().length, 10);
   fireDoc('keydown', keyev('0'));                          // phím 0 = mục thứ 10 → câu 30
@@ -247,7 +250,7 @@ test('bàn phím: V mở giữa màn, 1–8 chọn khu, 1–9/0 chọn mục, Es
   assert.equal(byId('wheel').classList.contains('hidden'), true, 'Esc đóng');
 });
 
-test('cảm ứng: giữ 💬 400 ms → bánh xe tại ngón; trượt lên khu 1, dừng 150 ms → 8 câu; thả → gửi', async () => {
+test('cảm ứng: giữ 400 ms → vòng nhanh giữa màn; trượt lên Chào, thả → gửi đúng câu', async () => {
   resetH();
   const tp = await import('../../js/ui/wheel.js?tp=1');
   tp.init(ctx);
@@ -256,6 +259,7 @@ test('cảm ứng: giữ 💬 400 ms → bánh xe tại ngón; trượt lên khu
   fireDoc('pointerdown', pev('pointerdown', btn, 400, 300));
   await wait(450);
   assert.equal(byId('wheel').classList.contains('hidden'), false, 'giữ 400 ms mở bánh xe');
+  assert.equal(ringKids()[0].textContent, 'Chào');
   fireDoc('pointermove', pev('pointermove', btn, 400, 200));   // hướng lên = khu 0
   await wait(210);
   assert.equal(ringKids().length, 8, 'dừng 150 ms trên khu mở vòng con');

@@ -1,110 +1,114 @@
-/* css/touch.css — D1-14: điều khiển chạm thế hệ 2.
-   Joystick hiện NGAY CHỖ CHẠM (không lớp phủ nửa trái), nút ngữ cảnh 72 px, nhảy/còi 56 px, thanh ga/phanh
-   dọc 40 % màn khi lái xe. Mọi vùng chạm ≥ 48 px CSS; né tai thỏ bằng env(safe-area-inset-*). */
-
-/* Chống cử chỉ hệ thống trên mọi phần tử điều khiển mới (Safari iOS bỏ qua user-scalable=no). */
-#touchControls button,
-#touchControls #joystick,
-#touchControls #throttle {
-  touch-action: none;
-  -webkit-user-select: none; user-select: none;
-  -webkit-touch-callout: none;
-  -webkit-tap-highlight-color: transparent;
+/* UI3 H-TOUCH — HUD-Mobile-Portrait/ Landscape geometry, DS colours only.
+   Shared HUD ids belong to H-PC; overrides apply only to body.touch. */
+#touchControls { --touch-right: max(var(--space-8), env(safe-area-inset-right)); --touch-bottom: max(96px, calc(env(safe-area-inset-bottom) + 84px)); }
+#touchControls button, #touchControls #joystick, #touchControls #throttle {
+  touch-action: none; -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
 }
-
-/* ---------- Joystick tại chỗ chạm ---------- */
-/* Đường kính 2 × JOY_R = 120 px. left/top do touch.js đặt theo clientX/clientY; translate(-50%,-50%) để
-   TÂM joystick đúng chỗ ngón chạm. pointer-events:none — mọi pointer do listener document bắt. */
+#touchControls#touchControls { z-index: var(--z-hud); }
+body.touch #hud :is(#clock, .hud-toggle, #hud-objective) { background: var(--glass-solid); color: var(--ink); border-color: var(--line); box-shadow: var(--shadow-1); font-family: var(--font-ui); }
+body.touch #hud .hud-objective-open small { color: var(--teal); }
+body.touch #phoneLauncher { background: var(--accent); color: var(--on-accent); border-color: var(--glass-solid); box-shadow: var(--glow-accent); }
+#touchControls #touchButtons { position: absolute; inset: 0; pointer-events: none; }
+#touchControls#touchControls .u3-touch-action {
+  position: absolute; width: 48px !important; height: 48px !important; min-width: 48px; min-height: 48px;
+  display: flex; justify-content: center; align-items: center; padding: 0;
+  border: 1px solid var(--line); border-radius: var(--radius-pill);
+  background: var(--glass-solid) !important; color: var(--ink); box-shadow: var(--shadow-1), var(--rim-hi);
+  font: var(--label-weight) var(--body-size)/var(--body-line) var(--font-ui);
+  pointer-events: auto; transition: transform 100ms; overflow: visible;
+}
+#touchControls .u3-touch-action::after {
+  content: attr(data-label); position: absolute; top: calc(100% + var(--space-1)); left: 50%; transform: translateX(-50%);
+  max-width: 112px; padding: 0 var(--space-2); border-radius: var(--radius-pill);
+  background: var(--glass-solid); color: var(--ink); box-shadow: var(--shadow-1);
+  font: var(--label-weight) var(--body-size)/var(--body-line) var(--font-ui); white-space: nowrap; pointer-events: none;
+}
+#touchControls .u3-touch-action:active { transform: scale(.97); }
+#touchControls .u3-touch-action:focus-visible, #touchControls #throttle:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+#touchControls#touchControls #ctxBtn {
+  right: var(--touch-right); bottom: var(--touch-bottom); width: 56px !important; height: 56px !important; min-width: 56px; min-height: 56px;
+  border: 3px solid var(--glass-solid); background: var(--accent) !important; color: var(--on-accent); box-shadow: var(--glow-accent);
+}
+#touchControls #ctxBtn::after { color: var(--accent-ink); }
+#touchControls #ctxBtn:disabled { background: var(--glass-solid) !important; color: var(--ink-2); box-shadow: var(--shadow-1); }
+#touchControls #btnRunT { right: calc(var(--touch-right) + 96px); bottom: calc(var(--touch-bottom) + var(--space-1)); }
+#touchControls #btnRunT[aria-pressed="true"] { background: var(--accent) !important; color: var(--on-accent); box-shadow: var(--glow-accent); }
+#touchControls #btnJumpT, #touchControls #btnHorn { right: calc(var(--touch-right) + 69px); bottom: calc(var(--touch-bottom) + 69px); }
+#touchControls #btnJumpT::after, #touchControls #btnHorn::after { left: auto; right: calc(100% + var(--space-2)); top: var(--space-3); transform: none; }
+#touchControls #btnRideT { right: calc(var(--touch-right) + var(--space-1)); bottom: calc(var(--touch-bottom) + 96px); }
+#touchControls #btnRideT::after { top: auto; bottom: calc(100% + var(--space-1)); }
 #touchControls #joystick {
-  position: fixed; left: 0; top: 0; right: auto; bottom: auto;
-  width: 120px; height: 120px; margin: 0;
-  border-radius: 50%;
-  background: rgba(255,255,255,.10);
-  border: 2px solid rgba(255,255,255,.32);
-  box-shadow: 0 4px 18px rgba(0,0,0,.28);
-  transform: translate(-50%, -50%);
-  opacity: .95; transition: opacity .15s ease;
-  pointer-events: none;
-  z-index: 21;
+  position: fixed; left: 0; top: 0; right: auto; bottom: auto; width: 120px; height: 120px; margin: 0;
+  border-radius: var(--radius-pill); background: var(--glass-solid); color: var(--ink-2);
+  border: 2px solid var(--line); box-shadow: var(--shadow-1), var(--rim-hi);
+  transform: translate(-50%, -50%); transition: opacity 150ms; pointer-events: none;
 }
+#touchControls #joystick.idle { left: max(88px, calc(env(safe-area-inset-left) + 76px)); top: calc(100% - max(136px, calc(env(safe-area-inset-bottom) + 124px))); }
 #touchControls #joystick.fade { opacity: 0; }
+.u3-joy-direction { position: absolute; display: flex; width: 16px; height: 16px; color: var(--ink-2); }
+.u3-joy-direction[data-direction="0"] { left: calc(50% - 8px); top: var(--space-1); transform: rotate(-90deg); }
+.u3-joy-direction[data-direction="1"] { right: var(--space-1); top: calc(50% - 8px); }
+.u3-joy-direction[data-direction="2"] { left: calc(50% - 8px); bottom: var(--space-1); transform: rotate(90deg); }
+.u3-joy-direction[data-direction="3"] { left: var(--space-1); top: calc(50% - 8px); transform: rotate(180deg); }
 #touchControls #joyKnob {
-  position: absolute; left: 50%; top: 50%;
-  width: 54px; height: 54px; border-radius: 50%;
-  background: rgba(255,255,255,.52);
-  border: 1px solid rgba(0,0,0,.16);
-  transform: translate(-50%, -50%);
-  pointer-events: none;
+  position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; border-radius: var(--radius-pill);
+  background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-1);
+  transform: translate(-50%, -50%); pointer-events: none;
 }
-#touchControls #joystick.locked { border-color: rgba(255,210,77,.85); }
-#joyRun {
-  position: absolute; left: 50%; top: -28px; transform: translateX(-50%);
-  display: none; color: #ffd24d; font-size: 20px; font-weight: 700;
-  text-shadow: 0 2px 6px rgba(0,0,0,.65);
-}
+#touchControls #joystick.locked { border-color: var(--accent); }
+#joyRun { position: absolute; left: 50%; top: -32px; transform: translateX(-50%); display: none; color: var(--accent-ink); background: var(--glass-solid); border-radius: var(--radius-pill); }
 #touchControls #joystick.locked #joyRun { display: block; }
-
-/* Huy hiệu "đang tự chạy" — chỉ để đọc, không nhận chạm (chạm nửa trái để dừng). */
 #autoRunBadge {
-  position: fixed;
-  left: max(16px, env(safe-area-inset-left));
-  bottom: max(158px, calc(env(safe-area-inset-bottom) + 148px));
-  display: flex; gap: 8px; align-items: center;
-  max-width: min(320px, 64vw);
-  padding: 8px 12px; border-radius: 12px;
-  background: rgba(10,26,40,.84); color: #ffe6b0;
-  border: 1px solid rgba(255,210,77,.45);
-  font-size: 12.5px; line-height: 1.35;
-  pointer-events: none; z-index: 21;
+  position: fixed; left: max(var(--space-3), env(safe-area-inset-left)); bottom: max(220px, calc(env(safe-area-inset-bottom) + 208px));
+  display: flex; gap: var(--space-2); align-items: center; max-width: min(320px, 64vw);
+  padding: var(--space-2) var(--space-3); border-radius: var(--radius-pill);
+  background: var(--glass-solid); color: var(--ink); border: 1px solid var(--line);
+  font: var(--label-weight) var(--body-size)/var(--body-line) var(--font-ui); pointer-events: none;
 }
 #autoRunBadge.hidden { display: none !important; }
-
-/* ---------- Cụm nút phải: ngữ cảnh 72 px + nhảy/còi 56 px ---------- */
-#touchControls #touchButtons {
-  position: absolute;
-  right: max(18px, env(safe-area-inset-right));
-  bottom: max(24px, calc(env(safe-area-inset-bottom) + 12px));
-  display: flex; gap: 14px; align-items: flex-end; pointer-events: none;
-}
-#touchControls #touchButtons button { pointer-events: auto; }
-#touchControls #ctxBtn {
-  width: auto; min-width: 72px; height: 72px; min-height: 72px;
-  padding: 0 16px; border-radius: 36px;
-  border: 2px solid rgba(255,255,255,.55);
-  background: rgba(22,120,92,.78); color: #fff;
-  font-size: 14px; font-weight: 700; white-space: nowrap;
-  box-shadow: 0 4px 16px rgba(0,0,0,.3);
-}
-#touchControls #ctxBtn:active { filter: brightness(1.22); }
-#touchControls #btnJumpT,
-#touchControls #btnHorn {
-  width: 56px !important; height: 56px !important;
-  min-width: 56px; min-height: 56px;
-  border-radius: 50%; font-size: 24px; line-height: 1;
-  border: 2px solid rgba(255,255,255,.4);
-  color: #fff; box-shadow: 0 4px 16px rgba(0,0,0,.3);
-}
-#touchControls #btnJumpT { background: rgba(70,140,220,.62) !important; }
-#touchControls #btnHorn { background: rgba(226,150,42,.72) !important; }
-#touchControls #btnJumpT:active,
-#touchControls #btnHorn:active { filter: brightness(1.2); }
-
-/* ---------- Thanh ga/phanh (chỉ khi lái xe) ---------- */
 #touchControls #throttle {
-  position: fixed;
-  right: max(16px, env(safe-area-inset-right));
-  top: 26%; height: 40vh; width: 56px;
-  border-radius: 28px;
-  background: rgba(255,255,255,.10);
-  border: 2px solid rgba(255,255,255,.32);
-  box-shadow: 0 4px 18px rgba(0,0,0,.28);
-  pointer-events: auto; z-index: 21;
+  position: fixed; right: var(--touch-right); top: 26%; height: 40vh; width: 56px;
+  border-radius: var(--radius-pill); background: var(--glass-solid); border: 1px solid var(--line);
+  box-shadow: var(--shadow-1), var(--rim-hi); pointer-events: auto;
 }
 #touchControls #throttleKnob {
-  position: absolute; left: 50%; top: 50%;
-  width: 44px; height: 44px; border-radius: 50%;
-  background: rgba(255,255,255,.55);
-  border: 1px solid rgba(0,0,0,.16);
-  transform: translate(-50%, -50%);
-  pointer-events: none;
+  position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; border-radius: var(--radius-pill);
+  background: var(--card); border: 1px solid var(--line); transform: translate(-50%, -50%); pointer-events: none;
 }
+@media not (prefers-reduced-transparency: reduce) {
+  [data-glass="blur"] #touchControls#touchControls .u3-touch-action:not(#ctxBtn):not([aria-pressed="true"]),
+  [data-glass="blur"] #touchControls :is(#joystick, #throttle) { background: var(--glass) !important; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  [data-theme="night"][data-glass="blur"] #touchControls#touchControls .u3-touch-action:not(#ctxBtn):not([aria-pressed="true"]),
+  [data-theme="night"][data-glass="blur"] #touchControls :is(#joystick, #throttle) { backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  body.touch #phoneLauncher { left: max(var(--space-3), env(safe-area-inset-left)); right: auto; top: max(var(--space-3), env(safe-area-inset-top)); bottom: auto !important; width: 48px; height: 48px; min-width: 48px; border-radius: var(--radius-pill); }
+  body.touch #hud-left { left: 68px; top: max(var(--space-3), env(safe-area-inset-top)); width: calc(100vw - 168px); }
+  body.touch .hud-identity { display: none; }
+  body.touch #hud-top { left: 68px; right: auto; top: max(52px, calc(env(safe-area-inset-top) + 40px)); }
+  body.touch #hud #clock { font: var(--data-m-weight) var(--data-m-size)/var(--data-m-line) var(--font-data); }
+  body.touch #hud #clock { padding: 0 var(--space-2); min-height: 32px; border-radius: var(--radius-pill); }
+  body.touch #hud-map { top: max(var(--space-3), env(safe-area-inset-top)); right: max(var(--space-3), env(safe-area-inset-right)); }
+  body.touch #hud #minimap { width: 80px !important; height: 80px !important; border-radius: var(--radius-pill); }
+  body.touch #hud-objective { left: max(var(--space-3), env(safe-area-inset-left)); top: max(104px, calc(env(safe-area-inset-top) + 92px)); width: calc(100vw - 112px); }
+  body.touch #hud-right { top: max(104px, calc(env(safe-area-inset-top) + 92px)); }
+  body.touch #hud-bottom { left: 50%; bottom: max(var(--space-6), env(safe-area-inset-bottom)); transform: translateX(-50%); }
+  body.touch #hud-bottom .hud-body { left: 50%; transform: translateX(-50%); }
+  body.touch #hud #chatBox { max-height: 45dvh; overflow-y: auto; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #touchControls { --touch-right: max(36px, env(safe-area-inset-right)); --touch-bottom: max(54px, calc(env(safe-area-inset-bottom) + 42px)); }
+  #touchControls #joystick.idle { left: max(124px, calc(env(safe-area-inset-left) + 80px)); top: calc(100% - max(100px, calc(env(safe-area-inset-bottom) + 88px))); }
+  #touchControls #throttle { top: 28%; height: 34vh; }
+  #autoRunBadge { bottom: 168px; }
+  body.touch #hud-left { left: max(44px, env(safe-area-inset-left)); }
+  body.touch #hud-objective { left: max(100px, calc(env(safe-area-inset-left) + 56px)); top: max(68px, calc(env(safe-area-inset-top) + 56px)); width: 240px; }
+  body.touch #hud-bottom { left: 50%; bottom: max(var(--space-6), env(safe-area-inset-bottom)); transform: translateX(-50%); }
+  body.touch #hud-bottom .hud-body { position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%); }
+  body.touch #phoneLauncher { left: max(44px, env(safe-area-inset-left)); right: auto; top: max(var(--space-3), env(safe-area-inset-top)); bottom: auto !important; }
+  body.touch #hud-top { right: max(156px, calc(env(safe-area-inset-right) + 112px)); }
+  body.touch #hud-map { right: max(44px, env(safe-area-inset-right)); }
+}
+@media (prefers-reduced-motion: reduce) { #touchControls * { transition: none !important; animation: none !important; } }
+body:has(#phone:not([hidden])) #touchControls, body:has(dialog[open]) #touchControls { visibility: hidden; }
