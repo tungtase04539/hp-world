@@ -16,4 +16,3 @@
 #titleScreen h1.u3-brand-lockup::after{content:none}
 .demo-page>header{padding:var(--space-6) var(--space-4) 0;max-width:860px;margin:auto}
 .demo-page>header .u3-brand-lockup{background:var(--bg);padding:var(--space-4);border-radius:var(--radius-card)}
-@media(max-width:600px){.u3-brand-lockup{gap:var(--space-3)}.u3-brand-lockup>img{width:64px;height:64px}.u3-brand-name{font-size:var(--display-l-size);line-height:var(--display-l-line)}}
