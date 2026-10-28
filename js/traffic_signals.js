@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { signalPhase, trafficNow } from './traffic_rules.js';
+import { signalPhase, signalState, trafficNow } from './traffic_rules.js';
 
 // Presentation only. Never duplicate phase durations or grant right of way here.
 const ARM = 3.4, H = 5.7;
@@ -90,7 +90,7 @@ const WALKING = [[.014,.085,.028,.028],[0,.018,.024,.05],[-.035,.035,.032,.012,-
   [.038,.005,.035,.012,-.65],[-.028,-.059,.012,.047,-.5],[.034,-.055,.012,.047,.6],
   [-.059,.013,.025,.012,.6],[.058,.031,.025,.012,.6],[0,-.025,.024,.014]];
 
-export function createTrafficSignals(input, { readPhase = signalPhase, lite = false } = {}) {
+export function createTrafficSignals(input, { readPhase = signalState, lite = false } = {}) {
   const signals=input.filter(s=>s.inbound!==false).map(s=>({...s,on:-1,pedestrian:null,seconds:null,blink:false}));
   if(!signals.length)return null;
   const parts=[];
@@ -135,7 +135,7 @@ export function createTrafficSignals(input, { readPhase = signalPhase, lite = fa
   function paint(slot,color){lamps.setColorAt(slot,color);colorDirty=true;}
   const glyphMasks=atlas.masks;
   function digits(i,seconds,on) {
-    const text=seconds===null?'':String(Math.min(150,seconds));
+    const text=seconds===null || seconds>99?'':String(Math.min(99,seconds));
     for(let digit=0;digit<3;digit++) {
       const ch=text[digit-(3-text.length)],mask=ch===undefined?0:glyphMasks[+ch];
       SEGMENTS.forEach(([x,y,w,h],k)=> {
@@ -157,8 +157,9 @@ export function createTrafficSignals(input, { readPhase = signalPhase, lite = fa
       if(s.on!==on) {
         // A single state read drives BOTH vehicle heads, in one synchronous update.
         [[ARM-.15,H-.62],[.26,2.75]].forEach(([x,y],head)=> {
-          place(base+head,bases[i],x,y+.3-on*.3,-.125,.105,.105);
-          paint(base+head,COL[on]);
+          for(let k=0;k<3;k++) { const slot=base+head*3+k; place(slot,bases[i],x,y+.3-k*.3,-.125,.105,.105,k===on); paint(slot,COL[on]); }
+          // Legacy aliases keep the old slot probes valid while the canonical low head is 3+aspect.
+          place(base+head,bases[i],x,y+.3-on*.3,-.125,.105,.105); paint(base+head,COL[on]);
         });
       }
       let seconds=remaining.seconds;

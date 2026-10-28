@@ -1110,7 +1110,8 @@ function animate(ts) {
   if (_ctxLost) return;                       // GPU đang mất ngữ cảnh: vẽ lúc này chỉ gây lỗi tràn console
   if (!frameDue(_frameState, ts ?? performance.now(), FRAME_CAP, REFRESH_HZ)) return;
   pumpAssetUploads(started ? 0 : 32);         // hiện model GLB đã tải: 1 texture/khung (chưa Bắt đầu: ngân sách 32 ms/khung — W2-F)
-  const dt = Math.min(clock.getDelta(), 0.05);
+  const rawDt = Math.min(clock.getDelta(), 0.25);
+  const dt = Math.min(rawDt, 0.05);
   if (gameCtx.interior?.active || gameCtx.home?.active) {
     net?.preFrame(dt);
     net?.frame(dt, camera.position);
@@ -1208,7 +1209,7 @@ function animate(ts) {
       try { npc4.prepareRiders(traffic.agents, trafficView); }
       catch (error) { console.warn('[npc4] rider preparation failed; retaining the active NPC4 session', error); npc4.reportFault?.(error); }
     }
-    const tStat = traffic.update(sceneDt, time, pState.pos, trafficView.position, trafficView);   // LOD/recovery follow the camera actually rendered.
+    const tStat = traffic.update(sceneDt, time, pState.pos, trafficView.position, trafficView, rawDt);   // LOD/recovery follow the camera actually rendered.
     if (npc4?.isEnabled()) {
       try { npc4.updateTrafficWalkers(traffic.agents, trafficView, sceneDt, time, pState.pos); }
       catch (error) { console.warn('[npc4] walker rendering failed; retaining the active NPC4 session', error); npc4.reportFault?.(error); }
