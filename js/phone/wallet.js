@@ -21,7 +21,9 @@ export function createWalletApp() {
       const tabs=el('nav','pc-wallet-spending');tabs.setAttribute('aria-label',tr('Chọn màn','Choose screen'));
       const content=el('div','pc-wallet-content'), previewBox=el('div','pc-wallet-preview');previewBox.hidden=true;
       const tools=el('nav','u3-app-tools');tools.setAttribute('aria-label',tr('Đồ của bạn','Your belongings'));
-      root.append(heading,balance,el('h3','',tr('4 cách tiêu tiền','4 ways to spend')),tabs,tools,notice,previewBox,content);
+      if(!ctx.shell)root.append(heading);
+      const shopHeader=el('div','pc-wallet-shop-header'), shopTitle=el('h3','',tr('Cửa hàng đồ · tuần này','Shop · this week'));
+      root.append(balance,el('h3','',tr('4 cách tiêu tiền','4 ways to spend')),tabs,notice,previewBox,shopHeader,content,tools);
       const net=ctx.solo?createSoloShop():ctx.net ?? ctx.game?.net;
       const accountId=net?.economyAccountId?.() ?? null;
       const pendingKey='hp3d.economy.pending.'+accountId;
@@ -33,10 +35,12 @@ export function createWalletApp() {
       if(pending?.accountId!==accountId)pending=null;
       function remember(){if(accountPending){if(pending)accountPending.set(accountId,pending);else accountPending.delete(accountId);}try{if(pending)sessionStorage.setItem(pendingKey,JSON.stringify(pending));else sessionStorage.removeItem(pendingKey);}catch{}}
       function button(parent,label,fn,name='shop') {const b=el('button','pc-btn',label);b.type='button';b.prepend(icon(name));b.addEventListener('click',fn);parent.append(b);return b;}
+      const all=button(shopHeader,tr('Xem tất cả','See all'),()=>{expandedShop=!expandedShop;render();},'chevron-right');all.dataset.coach='wallet.all';shopHeader.prepend(shopTitle);
+      ctx.shell?.setHeader({action:{label:ctx.solo?tr('Tủ đồ','Wardrobe'):tr('Nhật ký quay','Spin history'),icon:ctx.solo?'wardrobe':'receipt',onClick:()=>{page=ctx.solo?'owned':'log';render();}}});
       const pages=[['shop',tr('Cửa hàng đồ','Shop'),'shop'],['wheel',tr('Vòng quay chủ đề','Theme wheel'),'wheel'],['furniture',tr('Trang trí nhà','Decorate'),'sofa'],['food',tr('Ăn uống','Food & drink'),'bowl']];
       for(const [id,label,glyph] of pages){const b=button(tabs,label,()=>{if(id==='food'){ctx.openApp?.('quan');return;}page=id;render();ctx.game?.resident?.signal('wallet:'+id);},glyph);b.dataset.page=id;b.dataset.coach='wallet.'+id;if(ctx.solo&&id==='wheel'){b.disabled=true;b.title=tr('Vào máy chủ để quay chủ đề','Join a server to use the theme wheel');}}
       for(const [id,label,glyph] of [['owned',tr('Tủ đồ','Wardrobe'),'wardrobe'],...(!ctx.solo?[['garage',tr('Gara','Garage'),'motorcycle'],['log',tr('Nhật ký','History'),'receipt']]:[])]){const b=button(tools,label,()=>{page=id;render();ctx.game?.resident?.signal('wallet:'+id);},glyph);b.dataset.page=id;b.dataset.coach='wallet.'+id;}
-      if(ctx.solo)root.insertBefore(el('p','u3-app-muted',tr('Vòng quay chủ đề mở khi vào máy chủ.','Theme wheels are available on a server.')),tools);
+      if(ctx.solo){const hint=el('p','u3-app-muted',tr('Vòng quay chủ đề mở khi vào máy chủ.','Theme wheels are available on a server.'));hint.id='wallet-wheel-hint';root.insertBefore(hint,tools);tabs.querySelectorAll('button')[1]?.setAttribute('aria-describedby',hint.id);}
       async function sync() {
         if(!current())return;
         if(!net?.economy) {notice.textContent=tr('Cần kết nối máy chủ để dùng ví.','Connect to the server to use your wallet.');return;}
@@ -62,17 +66,17 @@ export function createWalletApp() {
         try {const {createFittingRoom}=await import('../ui/economy-preview.js');if(!current()||selected!==item)return;fitting=createFittingRoom(canvas,ctx.game?.pState?.gender);fitting.show(item.look);fitting.rotate(180);ctx.game?.resident?.signal('wallet:preview');range.oninput=()=>fitting?.rotate(Number(range.value));button(previewBox,tr('Vẫy tay','Wave'),()=>fitting?.wave());button(previewBox,tr('Đi / đứng','Walk / stand'),()=>fitting?.walk());}
         catch{canvas.textContent=tr('Không tải được phòng thử 3D.','3D fitting room unavailable.');}
       }
-      function card(item,art) {const row=el('article','pc-card');const fitting=art==='club-shirt',well=el(fitting?'button':'div','pc-wallet-art');well.append(icon(art==='coin-stack'?'motorcycle':page==='furniture'?'sofa':'wardrobe',{size:32}));if(fitting){well.type='button';well.setAttribute('aria-label',tr('Mặc thử 360°','Try on 360°')+' · '+item[en?'en':'vi']);well.dataset.coach='wallet.try';well.onclick=()=>preview(item);}row.append(well);row.append(el('strong','',item[en?'en':'vi']));content.append(row);return row;}
+      function card(item,art) {const row=el('article','pc-card');const fitting=art==='club-shirt',well=el(fitting?'button':'div','pc-wallet-art');well.append(icon(art==='coin-stack'?'motorcycle':page==='furniture'?'sofa':'wardrobe',{size:44}));if(fitting){well.type='button';well.setAttribute('aria-label',tr('Mặc thử 360°','Try on 360°')+' · '+item[en?'en':'vi']);well.dataset.coach='wallet.try';well.onclick=()=>preview(item);}row.append(well);row.append(el('strong','',item[en?'en':'vi']));content.append(row);return row;}
       function action(parent,label,type,id,disabled=false){const b=button(parent,label,()=>transact(type,id));b.disabled=busy||disabled;if(id){const item=[...CLOTHES,...FURNITURE,...VEHICLES].find(i=>i.id===id);if(item)b.setAttribute('aria-label',label+' · '+item[en?'en':'vi']);}b.classList.toggle('primary',['buy','spin'].includes(type));b.dataset.coach=type==='spin'&&state?.free?'wallet.free-spin':'wallet.action.'+type+'.'+id;return b;}
       function render(){
         if(!current())return;content.replaceChildren();
+        shopHeader.hidden=page!=='shop';all.textContent=expandedShop?tr('Thu gọn','Show fewer'):tr('Xem tất cả','See all');all.setAttribute('aria-expanded',String(expandedShop));
         previewBox.hidden=!selected || !['shop','owned'].includes(page);
         for(const b of root.querySelectorAll('button[data-page]')){b.setAttribute('aria-pressed',String(b.dataset.page===page));if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
         content.dataset.page=page;
         if(!state)return;
         if(pending){const retry=button(content,tr('Thử lại giao dịch đang chờ','Retry pending transaction'),()=>transact(pending.action,pending.item));retry.disabled=busy;}
-        balance.replaceChildren();const label=el('span','pc-wallet-balance-label',tr('Tiền trong game','In-game money'));label.prepend(icon('wallet',{size:18}));balance.append(label,el('strong','pc-wallet-amount',money(state.balance)),el('span','pc-wallet-balance-note',tr('Không đổi ra tiền thật','No real-money exchange')));
-        if(state.titles.includes('demo_pioneer'))content.append(el('p','pc-badge',tr('Người khai phá Phố Cảng · vĩnh viễn','Port City Pioneer · permanent')));
+        balance.replaceChildren();const label=el('span','pc-wallet-balance-label',tr('Tiền trong game','In-game money'));label.prepend(icon('wallet',{size:18}));const amount=el('strong','pc-wallet-amount',new Intl.NumberFormat(en?'en-US':'vi-VN').format(state.balance)+' ');amount.append(el('span','pc-wallet-unit','đ'));balance.append(label,amount,el('span','pc-wallet-balance-note',tr('Không đổi ra tiền thật','No real-money exchange')));
         if(page==='shop'||page==='owned') {
           if(page==='owned')action(content,tr('Tháo trang phục','Remove outfit'),'equip','none');
           for(const item of CLOTHES.filter(i=>page==='shop'||state.items.includes(i.id)).filter((_,index)=>page!=='shop'||expandedShop||index<4)) {
@@ -80,7 +84,6 @@ export function createWalletApp() {
             if(state.items.includes(item.id))action(row,state.equipped===item.look?tr('Đang mặc','Wearing'):tr('Mặc','Wear'),'equip',item.id,state.equipped===item.look);
             else action(row,tr('Mua','Buy'),'buy',item.id,state.balance<item.price);
           }
-          if(page==='shop'&&CLOTHES.length>4)button(content,expandedShop?tr('Thu gọn cửa hàng','Show fewer items'):tr('Xem tất cả trang phục','See all outfits'),()=>{expandedShop=!expandedShop;render();},'chevron-right').dataset.coach='wallet.all';
         } else if(page==='furniture') {
           for(const item of FURNITURE){const row=card(item);row.append(el('p','pc-wallet-price',money(item.price)));action(row,state.items.includes(item.id)?tr('Đã sở hữu','Owned'):tr('Mua','Buy'),'buy',item.id,state.items.includes(item.id)||state.balance<item.price);}
         } else if(page==='garage') {
@@ -99,6 +102,7 @@ export function createWalletApp() {
             action(row,state.free?tr('Quay miễn phí','Free spin'):tr('Quay ','Spin ')+money(SPIN_PRICE),'spin',theme.id,!state.free&&state.balance<SPIN_PRICE);content.append(row);
           }
         } else {const list=el('ol','pc-wallet-history');if(!state.history.length)content.append(el('p','u3-app-muted',tr('Chưa có lượt quay nào. Nhật ký lượt quay sẽ hiện ở đây.','No spins yet. Your spin history will appear here.')));for(const h of state.history)list.append(el('li','',`${new Date(h.created_at).toLocaleString(en?'en-US':'vi-VN')} · ${CLOTHES.find(i=>i.id===h.item_id)?.[en?'en':'vi']} · ${h.free?tr('Miễn phí','Free'):money(SPIN_PRICE)}${h.duplicate?' · +'+money(h.refund):''}${h.guaranteed?' · '+tr('Bảo hiểm','Pity'):''}`));content.append(list);}
+        if(state.titles.includes('demo_pioneer'))content.append(el('p','pc-badge',tr('Người khai phá Phố Cảng · vĩnh viễn','Port City Pioneer · permanent')));
       }
       const accountWatch=setInterval(()=>current(),500);
       dispose=()=>{clearInterval(accountWatch);alive=false;selected=null;fitting?.dispose();root.remove();};sync();

@@ -1,4 +1,4 @@
-import { tr, add, action, iconButton, avatar, body, tabs, heading, status, row, lifecycle } from './social-ui.js';
+import { tr, add, action, iconButton, avatar, body, tabs, tabCount, heading, status, row, lifecycle } from './social-ui.js';
 
 // Game-specific contact actions are supplied by apps.js, their existing owner.
 export function registerFriends(registerPhoneApp, contacts) {
@@ -13,20 +13,21 @@ export function registerFriends(registerPhoneApp, contacts) {
   };
   registerPhoneApp(app);
   function header(title=tr(ctx,'Bạn bè','Friends')) {
-    ctx.shell?.setTabs(null);ctx.shell?.setHeader({title,subtitle:'',onBack:back,action:{label:tr(ctx,'Thêm bạn','Add friend'),icon:'friend-add',onClick:()=>{selected={};current='add';render();}}});
+    ctx.shell?.setTabs(null);ctx.shell?.setHeader({title,subtitle:'',onBack:back,action:ctx.solo||selected?null:{label:tr(ctx,'Thêm bạn','Add friend'),icon:'friend-add',onClick:()=>{selected={};current='add';render();}}});
   }
   function render(){
     if(!host)return;
     groupView?.destroy();groupView=null;clearTimeout(timer);
     const token=life.next();root=body(host);root.classList.add('social-friends');header();
-    if(ctx.solo&&['groups','together','suggestions','add'].includes(current)){status(root,tr(ctx,'Kết nối trực tuyến để dùng mục này.','Connect online to use this view.'));return;}
+    if(ctx.solo&&['groups','together','add'].includes(current)){status(root,tr(ctx,'Kết nối trực tuyến để dùng mục này.','Connect online to use this view.'));return;}
     if(current==='add'){invite(root,token);return;}
     if(current==='groups'){groups(root);return;}
     if(current==='together'){together(root);return;}
-    tabs(root,[['friends',tr(ctx,'Bạn bè','Friends')],['met',tr(ctx,'Người đã gặp','People met')],['suggestions',tr(ctx,'Gợi ý','Suggestions')]],current,id=>{current=id;render();});
-    if(current==='suggestions'){cohort(root,token);return;}
+    const navigation=tabs(root,[['friends',tr(ctx,'Bạn bè','Friends')],['met',tr(ctx,'Người đã gặp','People met')],['suggestions',tr(ctx,'Gợi ý','Suggestions')]],current,id=>{current=id;render();});
+    if(current==='suggestions'){if(ctx.solo)status(root,tr(ctx,'Kết nối trực tuyến để dùng mục này.','Connect online to use this view.'));else cohort(root,token);return;}
     if(current==='met'){met(root);return;}
     const title=heading(root,tr(ctx,'Đang chơi','Playing now')),list=add(root,'div',null,'social-list'),note=status(root);
+    const offline=add(root,'details',null,'social-offline');offline.hidden=true;const offlineTitle=add(offline,'summary'),offlineList=add(offline,'div',null,'social-list');
     if(ctx.solo)status(list,tr(ctx,'Kết nối trực tuyến để xem bạn bè.','Connect online to see friends.'));
     else load();
     met(root);
@@ -34,18 +35,22 @@ export function registerFriends(registerPhoneApp, contacts) {
     const card=add(root,'section',null,'social-card social-group');heading(card,tr(ctx,'Nhóm chuyến đi','Journey group'));
     add(card,'p',tr(ctx,'Rủ bạn đi cùng, cùng khám phá phố Cảng.','Invite friends to explore the port city together.'));
     action(card,tr(ctx,'Mở nhóm chuyến đi','Open journey groups'),()=>{current='groups';render();},true);
-    action(root,tr(ctx,'Chơi cùng bạn','Play together'),()=>{current='together';render();});
-    action(root,tr(ctx,'Thêm bạn & quyền riêng tư','Add friends & privacy'),()=>{selected={};current='add';render();});
+    action(card,tr(ctx,'Chơi cùng bạn','Play together'),()=>{current='together';render();});
+    const privacy=add(root,'footer',null,'social-privacy'),privacyCopy=add(privacy,'span',tr(ctx,'Quản lý thông tin bạn bè nhìn thấy.','Manage what friends can see.'));
+    const privacyButton=action(privacy,tr(ctx,'Riêng tư','Privacy'),()=>{selected={};current='add';render();});privacyButton.setAttribute('aria-label',tr(ctx,'Thêm bạn & quyền riêng tư','Add friends & privacy'));
     async function load(){
       try{
         const r=await ctx.net?.social?.http?.friends?.();if(!life.valid(token))return;
         if(!r?.ok)throw Error(tr(ctx,'Chưa tải được bạn bè.','Could not load friends.'));
         people=r.friends||[];prefs=r.prefs||{};list.replaceChildren();
+        privacyCopy.textContent=prefs.showArea===true?tr(ctx,'Bạn bè thấy khu bạn đang ở.','Friends can see your area.'):tr(ctx,'Khu bạn đang ở được ẩn với bạn bè.','Your area is hidden from friends.');
+        tabCount(navigation,'friends',people.length);offlineList.replaceChildren();const absent=people.filter(f=>!f.online).length;offline.hidden=!absent;offlineTitle.textContent=`${absent} ${tr(ctx,'bạn ngoại tuyến','friends offline')}`;
         title.textContent=tr(ctx,'Đang chơi','Playing now')+' · '+people.filter(f=>f.online).length;
         if(!people.length)status(list,tr(ctx,'Chưa có bạn bè. Dùng mã kết bạn để gặp nhau nhé.','No friends yet. Exchange friend codes to meet up.'));
+        else if(people.every(f=>!f.online))status(list,tr(ctx,'Bạn bè đang ngoại tuyến.','Your friends are offline.'));
         for(const f of [...people].sort((a,b)=>Number(!!b.online)-Number(!!a.online))){
           const person={id:Number(f.fno),label:f.displayName||`#${f.fno}`,kind:'player',data:f};
-          const item=add(list,'article',null,'social-friend');avatar(item,person.label,f.online);
+          const item=add(f.online?list:offlineList,'article',null,'social-friend');avatar(item,person.label,f.online);
           const copy=add(item,'div',null,'social-copy');add(copy,'strong',person.label);add(copy,'span',(f.online?tr(ctx,'Đang trực tuyến','Online'):tr(ctx,'Ngoại tuyến','Offline'))+(f.area?' · '+f.area:''),'social-preview');
           iconButton(item,'chat-pair',tr(ctx,'Nhắn cho ','Message ')+person.label,()=>ctx.openApp('messages',{who:{...person,...f}}));
           iconButton(item,'more',tr(ctx,'Tuỳ chọn cho ','Options for ')+person.label,()=>detail(person));

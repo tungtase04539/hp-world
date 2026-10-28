@@ -44,10 +44,11 @@ export function mountTalentApp(container,deps={}) {
  if(BRANCHES.includes(deps.params?.branchId))branch=deps.params.branchId;
  if(typeof deps.params?.nodeId==='string'&&new RegExp('^'+branch+'\\.t[1-5]$').test(deps.params.nodeId))selected=deps.params.nodeId;
  if(['tree','profile','respec','group'].includes(deps.params?.tab))tab=deps.params.tab;
- let focusKey=null,accountChanged=false,groupPanels=[],groupSessions=[],groupAccount=null,groupPolling=false;
+ let focusKey=null,accountChanged=false,groupPanels=[],groupSessions=[],groupAccount=null,groupPolling=false,showXpHelp=false;
  const clearGroups=()=>{for(const panel of groupPanels)panel.destroy();groupPanels=[];};
  let adapter=deps.talents;
  const root=el('section',undefined,'talent-app pc-kit u3-apps3');root.lang=lang;root.dataset.coach='app.talents';container.replaceChildren(root);
+ deps.shell?.setHeader({action:{label:lang==='vi'?'Về XP':'About XP',icon:'info-talents',onClick:()=>{if(alive){showXpHelp=!showXpHelp;render();}}}});
  const button=(label,fn,disabled=false)=>{const b=el('button',label,'talent-button');b.dataset.focus=encodeURIComponent(label);b.type='button';b.disabled=disabled;b.onclick=fn;return b;};
  const say=key=>{message=t(key);render();};
  const focusRender=()=>render();
@@ -94,8 +95,9 @@ export function mountTalentApp(container,deps={}) {
  }
  let publishedSnapshot=null;
  function draw(){
-  if(!alive)return;clearGroups();root.replaceChildren();root.setAttribute('aria-busy',String(busy));root.append(el('h2',t('title')));
+  if(!alive)return;clearGroups();root.replaceChildren();root.setAttribute('aria-busy',String(busy));if(!deps.shell)root.append(el('h2',t('title')));
   if(deps.solo)root.append(el('p',t('solo'),'talent-local'),el('p',t('local')));
+  if(showXpHelp)root.append(el('p',lang==='vi'?'Hoàn thành nghề, nhiệm vụ và hoạt động để nhận XP. Tiến độ trực tuyến do máy chủ xác nhận; điểm thiên phú dùng để học các bậc đã mở.':'Complete jobs, missions and activities to earn XP. The server confirms online progress; spend talent points on unlocked tiers.','talent-xp-help'));
   const status=el('p',message,'talent-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');root.append(status);
   if(uncertain){const retry=button(t('retry'),()=>send(),busy);retry.dataset.focus='retry';root.append(retry);}
   if(accountChanged)return;
@@ -103,9 +105,9 @@ export function mountTalentApp(container,deps={}) {
   if(deps.solo&&snapshot!==publishedSnapshot){publishedSnapshot=snapshot;window.dispatchEvent(new CustomEvent('hp3d:talent-state',{detail:{apiVersion:1,revision:snapshot.revision,snapshot}}));}
   const summary=el('section',undefined,'talent-summary');summary.setAttribute('aria-label',t('level')+' '+snapshot.level);
   const level=el('span',snapshot.level,'talent-level');level.prepend(icon('star',{size:18}));
-  const info=el('div',undefined,'talent-xp');info.append(el('strong',`${t('level')} ${snapshot.level}${snapshot.level===20?' · '+t('mastery')+' '+(snapshot.mastery||0):''}`),el('span',`${t('xp')} ${snapshot.xp} / ${snapshot.nextXp??'—'}`,'u3-app-data'));
+  const number=new Intl.NumberFormat(lang==='vi'?'vi-VN':'en-US'),info=el('div',undefined,'talent-xp');info.append(el('strong',`${t('level')} ${snapshot.level}${snapshot.level===20?' · '+t('mastery')+' '+(snapshot.mastery||0):''}`),el('span',`${number.format(snapshot.xp)}/${snapshot.nextXp==null?'—':number.format(snapshot.nextXp)} XP`,'u3-app-data'));
   const progress=el('progress');progress.max=Math.max(1,snapshot.nextXp||snapshot.xp||1);progress.value=snapshot.xp;progress.setAttribute('aria-label',t('xp'));info.append(progress);
-  summary.append(level,info,el('span',`${snapshot.earnedPoints-snapshot.spentPoints} ${t('points')}`,'talent-points'));root.append(summary);
+  summary.append(level,info,el('span',`${snapshot.earnedPoints-snapshot.spentPoints} ${lang==='vi'?'điểm chưa dùng':'unspent points'}`,'talent-points'));root.append(summary);
   if(snapshot.groupXpBonusPct>0)root.append(el('small',`${t('groupBonus')} +${snapshot.groupXpBonusPct}% XP`));
   const nav=el('nav');nav.dataset.appTabs='talents';nav.setAttribute('aria-label',t('title'));
   for(const id of ['tree','group','profile']){const b=button(id==='group'?(lang==='en'?'Group missions':'Nhiệm vụ nhóm'):t(id),()=>{tab=id;confirmed=false;focusRender();},busy||!!pending);b.dataset.page=id;b.dataset.focus='tab-'+id;nav.append(b);}appTabs(nav,tab==='respec'?'tree':tab);root.append(nav);
@@ -156,8 +158,8 @@ export function mountTalentApp(container,deps={}) {
    if(!preview)return;
   }
   const cards=el('div',undefined,'talent-branches');cards.setAttribute('aria-label',t('tree'));
-  for(const id of BRANCHES){const b=button(branchName(id),()=>{branch=id;selected=null;focusRender();});b.dataset.coach='talent.branch.'+id;b.dataset.focus='branch-'+id;b.setAttribute('aria-pressed',String(branch===id));const well=el('span',undefined,'talent-branch-icon');well.append(icon(branchIcon[id],{size:20}));b.prepend(well);
-   const count=snapshot.nodes.filter(node=>node.startsWith(id+'.')).length;b.append(el('span',`${count}/5`,'talent-branch-count'));if(!snapshot.unlockedBranches.includes(id)){b.dataset.locked='true';const lock=icon('lock-talents',{size:14});lock.classList.add('talent-branch-lock');b.append(lock);}cards.append(b);}root.append(cards);
+  for(const id of BRANCHES){const b=button('',()=>{branch=id;selected=null;focusRender();});b.dataset.coach='talent.branch.'+id;b.dataset.focus='branch-'+id;b.setAttribute('aria-pressed',String(branch===id));const top=el('span',undefined,'talent-branch-top'),well=el('span',undefined,'talent-branch-icon');well.append(icon(branchIcon[id],{size:20}));top.append(well);
+   const count=snapshot.nodes.filter(node=>node.startsWith(id+'.')).length;top.append(el('span',`${count}/5`,'talent-branch-count'));if(!snapshot.unlockedBranches.includes(id)){b.dataset.locked='true';const lock=icon('lock-talents',{size:14});lock.classList.add('talent-branch-lock');top.append(lock);}b.append(top,el('span',branchName(id),'talent-branch-name'));b.setAttribute('aria-label',`${branchName(id)} · ${count}/5`);cards.append(b);}root.append(cards);
   if(!snapshot.unlockedBranches.includes(branch)&&!preview){
    const chapter=branchChapter(branch);
    const title=name(chapterTitles[chapter],lang);
@@ -175,9 +177,9 @@ export function mountTalentApp(container,deps={}) {
   }
   layout.append(list);
   const node=catalog.nodes.find(n=>n.id===selected);
-  if(node){const panel=el('section',undefined,'talent-detail');panel.setAttribute('aria-label',name(node.name,lang));panel.append(el('h3',name(node.name,lang)),el('p',name(node.description,lang)),el('p',`${t('cost')}: ${node.cost}`),el('p',`${t('gate')}: ${node.minLevel} / ${node.tier===1?t('branchGate'):t('chapter')+' '+({2:2,3:3,4:4,5:6}[node.tier])}`),el('h4',t('effects')));
+  if(node){const panel=el('section',undefined,'talent-detail');panel.setAttribute('aria-label',name(node.name,lang));const title=el('div',undefined,'talent-detail-title');title.append(el('h3',name(node.name,lang)),el('span',`${lang==='vi'?'Bậc':'Tier'} ${node.tier}`,'talent-tier'));panel.append(title,el('p',name(node.description,lang)),el('p',`${t('gate')}: ${node.minLevel} / ${node.tier===1?t('branchGate'):t('chapter')+' '+({2:2,3:3,4:4,5:6}[node.tier])}`));
    for(const effect of node.effects){const description=deps.describeEffect?.(effect,{lang,node,snapshot});panel.append(el('p',description||describeEffect(effect,lang)));}
-   const action=button(t(preview?'preview':'learn'),()=>{if(preview){allocation.push(node.id);focusRender();}else send('learn',{nodeId:node.id});},busy||!!pending||eligibility(node,snapshot,catalog.nodes,preview?allocation:snapshot.nodes)!=='available');action.dataset.coach='talent.confirm';action.dataset.focus='confirm';panel.append(action);layout.append(panel);
+   const action=button(`${t(preview?'preview':'learn')} (${node.cost} ${lang==='vi'?'điểm':'points'})`,()=>{if(preview){allocation.push(node.id);focusRender();}else send('learn',{nodeId:node.id});},busy||!!pending||eligibility(node,snapshot,catalog.nodes,preview?allocation:snapshot.nodes)!=='available');action.dataset.coach='talent.confirm';action.dataset.focus='confirm';panel.append(action);layout.append(panel);
   }
   root.append(layout);
  }

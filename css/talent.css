@@ -6,12 +6,26 @@
 .talent-xp strong{font:800 var(--title-size)/var(--title-line) var(--font-display)}
 .talent-xp .u3-app-data{color:var(--ink-2)}
 .talent-points{flex:none;background:var(--sun-soft);color:var(--ink);border-radius:var(--radius-pill);padding:var(--space-2);font-size:var(--label-size);font-weight:700}
+.talent-summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-2);padding:14px var(--space-4)}
+.talent-summary .talent-level{display:none}
+.talent-summary .talent-xp{display:contents}
+.talent-summary .talent-xp strong{grid-column:1;grid-row:1;font:800 var(--display-l-size)/var(--display-l-line) var(--font-display)}
+.talent-summary .talent-points{grid-column:2;grid-row:1;align-self:center}
+.talent-summary progress{grid-column:1/-1;grid-row:2;height:10px;accent-color:var(--green)}
+.talent-summary progress::-webkit-progress-value{background:var(--green)}
+.talent-summary progress::-moz-progress-bar{background:var(--green)}
+.talent-summary .u3-app-data{grid-column:1/-1;grid-row:3;font-size:var(--label-size);line-height:var(--label-line)}
 .talent-app .talent-branches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2)}
 .talent-app .talent-branches button{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:var(--space-1);min-height:84px;padding:var(--space-2);border-radius:var(--radius-card);background:var(--card);color:var(--ink);font-size:var(--label-size);line-height:var(--label-line);text-align:left;box-shadow:var(--shadow-1)}
 .talent-app .talent-branches [aria-pressed=true]{border:2px solid var(--accent);padding:calc(var(--space-2) - 1px);background:var(--accent-soft)}
 .talent-branch-icon{display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:var(--sun-soft);color:var(--sun-ink);border-radius:var(--radius-pill)}
 .talent-branch-count{font:600 var(--micro-size)/var(--micro-line) var(--font-ui);color:var(--ink-2)}
 .talent-branch-lock{position:absolute;right:var(--space-2);top:var(--space-3);color:var(--ink-2)}
+.talent-branch-top{display:flex;align-items:center;gap:var(--space-1);width:100%}
+.talent-branch-top .talent-branch-count{margin-left:auto}
+.talent-branch-top .talent-branch-lock{position:static;flex:none}
+.talent-branch-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:var(--label-size);line-height:var(--label-line);min-height:32px}
+.talent-app .talent-branches button{height:84px;min-height:84px;gap:var(--space-1);padding:var(--space-2)}
 .talent-app .talent-branches [data-locked=true]{border-style:dashed;background:var(--bg-deep)}
 .talent-layout{padding:var(--space-4);border:1px solid var(--line);border-radius:var(--radius-tile);background:var(--card);box-shadow:var(--shadow-1)}
 .talent-tree{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--space-2);list-style:none;padding:0;margin:var(--space-3) 0}
@@ -23,6 +37,22 @@
 .talent-app .talent-tree [aria-pressed=true]{outline:2px solid var(--accent);outline-offset:2px}
 .talent-node-label{font-size:var(--micro-size);line-height:var(--micro-line);text-align:center}
 .talent-app .talent-detail{border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:var(--space-3) 0 0;display:flex;flex-direction:column;gap:var(--space-2)}
+.talent-app .talent-detail{border:1px solid var(--line);border-radius:var(--radius-card);background:var(--sun-soft);padding:var(--space-3)}
+.talent-detail-title{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
+.talent-tier{flex:none;border:1px solid var(--line);border-radius:var(--radius-pill);background:var(--card);padding:var(--space-1) var(--space-2);font-size:var(--micro-size);font-weight:700;color:var(--sun-ink)}
+.talent-points{background:var(--sun);color:var(--on-sun);min-height:32px;align-content:center}
+.talent-summary progress::-webkit-progress-value{background:var(--green)}
+.talent-summary progress::-moz-progress-bar{background:var(--green)}
+.talent-summary .u3-app-data{color:var(--green)}
+#phone .talent-summary .u3-app-data{font:700 var(--body-size)/18px var(--font-data);color:var(--green)}
+#phone .talent-app .u3-app-tabs .talent-button{white-space:nowrap;padding-inline:var(--space-1);flex:1.15}
+#phone .talent-app .u3-app-tabs .talent-button:last-child{flex:.7}
+#phone .talent-app .talent-detail{background:var(--sun-soft);border:1px solid var(--line);border-radius:var(--radius-card);padding:var(--space-3);box-shadow:none}
+.talent-branches button:nth-child(3n+2) .talent-branch-icon{background:var(--teal-soft);color:var(--teal)}
+.talent-branches button:nth-child(3n) .talent-branch-icon{background:var(--green-soft);color:var(--green)}
+.talent-branches [aria-pressed=true] .talent-branch-icon{background:var(--accent);color:var(--on-accent)}
+#phone .talent-summary progress::-webkit-progress-value{background:var(--green)}
+#phone .talent-summary progress::-moz-progress-bar{background:var(--green)}
 .talent-app [data-coach="talent.confirm"]{width:100%;min-height:48px}
 .talent-app input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
 .talent-app .talent-group{display:flex;flex-direction:column;gap:var(--space-3);padding:0;border:0;box-shadow:none;background:transparent}

@@ -7,6 +7,7 @@ import { configurePhoneCalls, rememberCall } from '../js/phone/call-history.js';
 
 Object.defineProperty(El.prototype,'childNodes',{get(){return this.children;}});
 Object.defineProperty(El.prototype,'isConnected',{get(){return this===document.body||this===document.head||!!this.parentNode?.isConnected;}});
+El.prototype.focus=function(){document.activeElement=this;};
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 const deferred=()=>{let resolve;const promise=new Promise(r=>{resolve=r;});return {promise,resolve};};
 function harness(kind='messages',overrides={}){
@@ -26,6 +27,27 @@ function harness(kind='messages',overrides={}){
   const event=(el,type,extra={})=>{for(const fn of el._listeners.get(type)||[])fn({preventDefault(){},...extra});};
   return {app,host,ctx,social,listeners,sent,opens,reports,calls,signals,button,event,setOwner:v=>{owner=v;},setFree:v=>{free=v;}};
 }
+
+test('solo suggestions retain keyboard tabs and hide unavailable add-friend header action',()=>{
+  const h=harness('friends');h.ctx.solo=true;let header;
+  h.ctx.shell.setHeader=value=>{header=value;};
+  h.app.mount(h.host,h.ctx,{tab:'suggestions'});
+  assert.equal(header.action,null);
+  const navigation=h.host.querySelectorAll('button').filter(b=>b.getAttribute('role')==='tab');
+  assert.equal(navigation.length,3);assert.equal(navigation.filter(b=>b.tabIndex===0).length,1);
+  assert.match(h.host.textContent,/Kết nối trực tuyến/);
+  h.button('Bạn bè').click();assert.match(h.host.textContent,/Đang chơi/);
+  h.app.unmount();
+});
+
+test('friend detail clears add action and privacy footer reflects authoritative preference',async()=>{
+  const h=harness('friends',{http:{friends:async()=>({ok:true,friends:[],prefs:{showArea:false}})}});let header;
+  h.ctx.shell.setHeader=value=>{header=value;};h.app.mount(h.host,h.ctx,{});await tick();
+  assert.match(h.host.textContent,/Khu bạn đang ở được ẩn/);
+  h.app.onParams({who:{id:9,label:'Thu',kind:'player'}});
+  assert.equal(header.action,null);assert.ok(h.button('Mời tới nhà'));
+  h.app.unmount();
+});
 test('mail shows complete contents; claim is deduplicated, authoritative and ignores unmount',async()=>{
   const pending=deferred();let claims=0;
   const h=harness('messages',{platform:async(path)=>{
@@ -70,7 +92,7 @@ test('free typing requires both trust and friend permission; IME cannot send mid
 test('DM reports use received message reference and reason, never friend number as netId',async()=>{
   const h=harness();h.app.mount(h.host,h.ctx,{who:{id:9,kind:'player',label:'Thu',dm:'free'}});await tick();
   h.listeners.get('dm')({fno:9,mine:false,text:'Tin nhận',msgRef:73});h.button('Tuỳ chọn cuộc trò chuyện').click();
-  h.host.querySelector('select').value='3';h.button('Báo cáo tin nhắn gần nhất').click();assert.deepEqual(h.reports,[[0,3,73]]);h.app.unmount();
+  h.button('Báo cáo Thu').click();h.host.querySelector('select').value='3';h.button('Báo cáo tin nhắn gần nhất').click();assert.deepEqual(h.reports,[[0,3,73]]);h.app.unmount();
 });
 test('thread block requires explicit confirmation and cancel sends no request',async()=>{
   const blocked=[];const h=harness('messages',{http:{block:async id=>{blocked.push(id);return {ok:true};}}});h.app.mount(h.host,h.ctx,{who:{id:9,kind:'player',label:'Thu',dm:'free'}});await tick();h.button('Tuỳ chọn cuộc trò chuyện').click();h.button('Chặn người này').click();assert.deepEqual(blocked,[]);h.button('Huỷ').click();assert.deepEqual(blocked,[]);h.button('Chặn người này').click();h.button('Đồng ý chặn').click();await tick();assert.deepEqual(blocked,[9]);h.app.unmount();
@@ -116,4 +138,36 @@ test('groups use existing mission authority and do not fabricate members or XP b
   assert.deepEqual(h.calls,[['talents',{tab:'group'}]]);
   assert.ok(h.button('Quản lý nhóm & lời mời'));
   assert.doesNotMatch(h.host.textContent,/20%|XP/);h.app.unmount();
+});
+
+test('call history keeps a selected, keyboard-reachable filter and undated story is labelled neutrally',async()=>{
+ const h=harness();h.app.mount(h.host,h.ctx,{tab:'calls'});await tick();
+ const tabs=h.host.querySelector('.social-tabs').querySelectorAll('button');
+ assert.equal(tabs.filter(b=>b.getAttribute('aria-selected')==='true').length,1);
+ assert.equal(tabs.filter(b=>b.tabIndex===0).length,1);
+ h.app.onParams({});await tick();
+ assert.ok(h.host.querySelectorAll('.social-label').some(n=>n.textContent==='Dẫn chuyện'));
+ assert.equal(h.host.querySelectorAll('.social-label').some(n=>n.textContent==='Hôm nay'),false);
+ h.app.unmount();
+});
+
+test('conversation menu overlays the existing log and Back closes one level, restoring the DM',async()=>{
+ const h=harness();h.app.mount(h.host,h.ctx,{who:{id:9,kind:'player',label:'Thu',dm:'free'}});await tick();
+ h.listeners.get('dm')({fno:9,mine:false,text:'Tin nhận',msgRef:73});
+ h.button('Tuỳ chọn cuộc trò chuyện').click();assert.ok(h.host.querySelector('.social-menu'));
+ assert.equal(h.host.querySelectorAll('.social-bubble').length,1,'opening menu preserves the conversation');
+ assert.equal(h.app.onBack(),true);await tick();assert.equal(h.host.querySelector('.social-menu'),null);
+ assert.equal(document.activeElement,h.button('Tuỳ chọn cuộc trò chuyện'),'closing menu restores keyboard focus');
+ assert.equal(h.host.querySelectorAll('.social-bubble').length,1);assert.equal(h.button('Xin chào!').disabled,false);h.app.unmount();
+});
+
+test('friends keeps offline people outside the playing list while preserving message and detail actions',async()=>{
+ const h=harness('friends',{http:{friends:async()=>({ok:true,friends:[{fno:9,displayName:'Thu',online:true,dm:'free'},{fno:10,displayName:'Minh',online:false,dm:'preset'}]})}});
+ h.app.mount(h.host,h.ctx,{});await tick();
+ const list=h.host.querySelector('.social-list'),offline=h.host.querySelector('.social-offline');
+ assert.ok(list.textContent.includes('Thu'));assert.equal(list.textContent.includes('Minh'),false);
+ assert.ok(offline.textContent.includes('1 bạn ngoại tuyến'));assert.ok(offline.textContent.includes('Minh'));
+ assert.ok(h.button('Nhắn cho Minh'));assert.ok(h.button('Tuỳ chọn cho Minh'));
+ assert.ok(h.host.querySelector('.social-tabs').textContent.includes('2'));
+ h.app.unmount();
 });

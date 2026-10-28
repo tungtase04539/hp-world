@@ -60,14 +60,15 @@ Object.assign(errors,{confirmation_wait:['Chờ đủ 10 giây rồi xác nhận
 const reminders=new Set();let clubBadgeCount=0;
 function remind(state,ctx,root,en){for(const event of state.events||[]){if(event.club_id!==state.member?.club_id&&event.opponent!==state.member?.club_id)continue;const delta=Date.parse(event.starts_at)-state.serverAt;if(delta<0||delta>120000||reminders.has(event.id))continue;reminders.add(event.id);if(reminders.size>200)reminders.delete(reminders.values().next().value);const a=CLUB_ACTIVITIES.find(a=>a.id===event.kind),body=en?`${a?.en}: starting within the next two minutes.`:`${a?.vi}: sắp đến giờ hẹn rồi nhé.`;clubBadgeCount++;if(ctx.notify)ctx.notify({app:'club',title:en?'Club':'Hội',body,action:()=>ctx.openApp?.('club')});else if(root)toast(root,body);}}
 function stylesheet(){if(document.querySelector('link[data-club-css]'))return;const l=document.createElement('link');l.rel='stylesheet';l.href=new URL('../css/club.css',import.meta.url);l.dataset.clubCss='';document.head.append(l);}
-export function mountClub(container,ctx={}) {
+export function mountClub(container,ctx={},params={}) {
  stylesheet();const addedClasses=['pc-kit','club-app','u3-apps3'].filter(c=>!container.classList.contains(c));container.classList.add(...addedClasses);
  const en=ctx.lang==='en',tr=(vi,eng)=>en?eng:vi;
  const placeName=id=>({station:'Ga Hải Phòng',opera:tr('Nhà hát','Nhà hát lớn'),quanhoa:tr('Quán Hoa','Quán hoa'),market:tr('Chợ Sắt','Chợ Sắt market')}[id]||id);
- let disposed=false,state,tab='home',pending=null,timer,confirmTimer,generation=0,receivedAt=0,expandedManagement=false,expandedMore=false;
+ let disposed=false,state,tab=['home','members','tournaments','headquarters','shop','events','ranking','chat'].includes(params.tab)?params.tab:'home',pending=null,timer,confirmTimer,generation=0,receivedAt=0,expandedManagement=false,expandedMore=false,formDirty=false;
  const make=(tag,text,parent=container)=>{const e=document.createElement(tag);if(text)e.textContent=text;parent.append(e);return e;};
  const request=async body=>{try{return await ctx.net?.club?.(body)??{ok:false,error:'offline'};}catch{return {ok:false,error:'network'};}};
  const stop=e=>{if(e.key==='Escape')return;if(e.target.matches?.('input,textarea,select')||e.target.isContentEditable||e.key==='Enter'||e.key===' ')e.stopPropagation();};container.addEventListener('keydown',stop);
+ const keepDraft=e=>{if(e.target.matches?.('input,textarea,select'))formDirty=true;};container.addEventListener('input',keepDraft);container.addEventListener('change',keepDraft);
  function field(parent,label,type='text',value='') {const l=make('label',label,parent);l.className='pc-field';const i=make('input','',l);i.className='pc-input';i.type=type;i.value=value;return i;}
  function select(parent,label,options){const l=make('label',label,parent);l.className='pc-field';const s=make('select','',l);s.className='pc-input';s.setAttribute('aria-label',label);for(const [value,title]of options){const o=make('option',title,s);o.value=value;}return s;}
  function btn(parent,label,fn,disabled=false){const b=make('button',label,parent);b.type='button';b.className='pc-btn';b.disabled=disabled;b.onclick=fn;return b;}
@@ -95,7 +96,7 @@ export function mountClub(container,ctx={}) {
   if(['apply','invite','approve','reject','profile','notice','weekly','schedule','report','chat'].includes(body.kind))status(tr('Đã lưu.','Saved.'));
  }
  function status(msg){if(disposed)return;let s=container.querySelector('[role=status]');if(!s){s=make('p');s.role='status';}s.textContent=msg;}
- async function refresh(){const mine=generation,r=await request();if(disposed||mine!==generation)return;if(!r.ok){if(state)status(errors.network[en?1:0]);else renderOffline();return;}state=r;receivedAt=performance.now();try{pending=clubPending(r.accountId);}catch{status(errors.pending_storage[en?1:0]);return;}const uniform=r.loadout?.find(x=>x.slot==='uniform');ctx.game?.player?.setClubUniform?.(uniform?.badge??null);ctx.player?.setClubUniform?.(uniform?.badge??null);(ctx.game?.clubDecorations||ctx.clubDecorations)?.set(r.loadout);render();remind(r,ctx,container,en);ctx.onClubState?.(r);const game=ctx.game||ctx;game.interior?.setClubPlaces?.((r.leasedClubs??r.clubs??[]).filter(c=>c.headquarters&&Date.parse(c.lease_until)>r.serverAt).map(c=>clubInteriorPlace(c,r.headquarters.find(h=>h.id===c.headquarters))).filter(Boolean));}
+ async function refresh(passive=false){const mine=generation,r=await request();if(disposed||mine!==generation)return;if(!r.ok){if(state)status(errors.network[en?1:0]);else renderOffline();return;}state=r;receivedAt=performance.now();try{pending=clubPending(r.accountId);}catch{status(errors.pending_storage[en?1:0]);return;}const uniform=r.loadout?.find(x=>x.slot==='uniform');ctx.game?.player?.setClubUniform?.(uniform?.badge??null);ctx.player?.setClubUniform?.(uniform?.badge??null);(ctx.game?.clubDecorations||ctx.clubDecorations)?.set(r.loadout);if(!passive||!formDirty)render();remind(r,ctx,container,en);ctx.onClubState?.(r);const game=ctx.game||ctx;game.interior?.setClubPlaces?.((r.leasedClubs??r.clubs??[]).filter(c=>c.headquarters&&Date.parse(c.lease_until)>r.serverAt).map(c=>clubInteriorPlace(c,r.headquarters.find(h=>h.id===c.headquarters))).filter(Boolean));}
  function headquarters(c){
    if(c.headquarters){const h=state.headquarters.find(h=>h.id===c.headquarters),r=card(tr('Trụ sở hội','Club headquarters'));make('p',`${placeName(h?.point)||c.headquarters} · ${tr('Hạn thuê','Lease expires')}: ${new Date(c.lease_until).toLocaleString(en?'en':'vi')}`,r);make('p',`${tr('Nội thất mở theo cấp Hội','Interior unlocks with club level')}: ${c.level}/10 · ${c.furnished?tr('đã có ghế tụ họp','gathering benches placed'):tr('phòng cơ bản','basic room')}`,r);make('p',c.notice||tr('Bảng tin đang chờ thông báo mới.','The bulletin is waiting for a new notice.'),r);if(h&&ctx.openApp)btn(r,tr('Chỉ đường tới trụ sở','Directions to headquarters'),()=>ctx.openApp('maps',{destination:{x:h.x,z:h.z,label:c.name}}));if(h&&(ctx.game||ctx).interior)btn(r,tr('Vào trụ sở','Enter headquarters'),()=>(ctx.game||ctx).interior.enter(clubInteriorPlace(c,h)));}
    else make('p',tr('Hội chưa thuê trụ sở. Hội trưởng hoặc Hội phó có thể chọn mặt tiền trong Tổng quan → Quản lý Hội.','No headquarters yet. A leader or deputy can choose a frontage in Overview → Manage club.'));
@@ -113,20 +114,20 @@ export function mountClub(container,ctx={}) {
    btn(chat,tr('Mở chuyện hội','Open club chat'),()=>{tab='chat';render();});
    if(c.headquarters)headquarters(c);else btn(container,tr('Xem trụ sở Hội','View headquarters'),()=>{tab='headquarters';render();});
  }
- function renderOffline(){container.replaceChildren();make('h2',tr('Hội phố mình','Our street clubs'));make('p',tr('Vào máy chủ để gặp hội nhé. Tiến độ hội được giữ trên tài khoản.','Join a server to meet your club. Progress stays with your account.'));btn(container,tr('Thử lại','Retry'),refresh);}
+ function renderOffline(){container.replaceChildren();make(ctx.shell?'p':'h2',tr('Hội phố mình','Our street clubs'));make('p',tr('Vào máy chủ để gặp hội nhé. Tiến độ hội được giữ trên tài khoản.','Join a server to meet your club. Progress stays with your account.'));btn(container,tr('Thử lại','Retry'),refresh);}
  function render(){
   // A live match owns its board and polling until closed or the tab changes.
   const board=tab==='tournaments'&&container.querySelector('.club-match');
   if(board&&state.member&&state.tournaments?.some(t=>t.id===board.dataset.tournament&&t.state==='active'&&t.entries.some(e=>e.account_id===state.accountId&&e.club_id===state.member.club_id)))return;
   const focus=container.contains(document.activeElement);if(focus&&document.activeElement.matches('input,select,textarea'))return;
-  clearInterval(confirmTimer);management=null;container.replaceChildren();const h=make('header');h.className='club-header';h.append(icon('club'));make('h2',tr('Hội phố mình','Our street clubs'),h);
+  clearInterval(confirmTimer);management=null;formDirty=false;container.replaceChildren();const h=make('header');h.className='club-header';if(!ctx.shell){h.append(icon('club'));make('h2',tr('Hội phố mình','Our street clubs'),h);}
   if(pending){make('p',tr('Chưa biết lượt vừa rồi đã xong chưa. Bấm Gửi lại lượt này trước khi làm việc khác nhé.','We don’t know whether that action finished. Tap Retry this request before doing anything else.'));btn(container,tr('Gửi lại lượt này','Retry this request'),transmit);}
   const title=state.loadout?.find(x=>x.slot==='title');if(title)make('p',clubItemLabel(title.item_id,en),h);
   const c=state.clubs.find(c=>c.id===state.member?.club_id), m=state.member;
-  if(c){const hero=make('section');hero.className='club-identity';emblem(c.badge,hero);const info=make('div','',hero);make('h3',c.name,info);make('p',`${tr('Cấp','Level')} ${c.level} · ${state.members.length}/${capacity(c.level)} ${tr('thành viên','members')}`,info);make('p',`${tr('Công trạng','Merit')}: ${state.merit} · ${tr('Quỹ','Fund')}: ${new Intl.NumberFormat(en?'en-US':'vi-VN').format(c.fund)}`,info);}
+  if(c){const hero=make('section');hero.className='club-identity';const badge=make('span','',hero);badge.className='club-identity-badge';emblem(c.badge,badge);make('span',String(c.level),badge).className='club-level-badge';const info=make('div','',hero);make('h3',c.name,info);make('p',`${tr('Cấp','Level')} ${c.level} · ${state.members.length}/${capacity(c.level)} ${tr('thành viên','members')}`,info);const roles={leader:tr('Hội trưởng','Leader'),deputy:tr('Hội phó','Deputy'),officer:tr('Cán sự','Officer'),member:tr('Hội viên','Member')};make('span',roles[m.role],info).className='club-role';}
   const nav=make('nav');nav.dataset.appTabs='club';nav.setAttribute('aria-label',tr('Mục của Hội','Club sections'));
   for(const [id,vi,eng]of [['home','Tổng quan','Overview'],['members','Thành viên','Members'],['tournaments','Giải đấu','Tournaments'],['headquarters','Trụ sở','Headquarters']]){const b=btn(nav,tr(vi,eng),()=>{tab=id;render();});b.dataset.page=id;b.setAttribute('aria-current',tab===id?'page':'false');}appTabs(nav,tab);
-  const more=make('details');more.className='club-more';more.open=expandedMore;more.addEventListener('toggle',event=>{if(event.currentTarget.isConnected)expandedMore=event.currentTarget.open;});make('summary',tr('Đồ hội · Đi chơi cùng · Mùa giải · Chuyện hội','Shop · Activities · Season · Club chat'),more);const extra=make('nav','',more);extra.className='club-actions';extra.setAttribute('aria-label',tr('Thêm mục của Hội','More club sections'));
+  const more=make('details');more.className='club-more';more.open=expandedMore;more.addEventListener('toggle',event=>{if(event.currentTarget.isConnected)expandedMore=event.currentTarget.open;});make('summary',tr('Thêm mục','More sections'),more);const extra=make('nav','',more);extra.className='club-actions';extra.setAttribute('aria-label',tr('Thêm mục của Hội','More club sections'));
   for(const [id,vi,eng]of [['shop','Đồ hội','Club shop'],['events','Đi chơi cùng','Activities'],['ranking','Mùa giải','Season'],['chat','Chuyện hội','Club chat']]){const b=btn(extra,tr(vi,eng),()=>{tab=id;render();});b.dataset.page=id;b.setAttribute('aria-current',tab===id?'page':'false');if(tab===id)more.open=true;}
   if(!c){nav.remove();more.remove();}
   for(const worn of state.loadout||[]){const item=CLUB_ITEMS.find(i=>i.id===worn.item_id);btn(container,`${tr('Cất','Unequip')} ${item?.[en?'en':'vi']||tr('danh hiệu mùa','season title')}`,()=>act('unequip',{slot:worn.slot}));}
@@ -146,7 +147,7 @@ export function mountClub(container,ctx={}) {
   }
   if(tab==='home') {
    management=document.createElement('details');management.className='club-management';management.open=expandedManagement;management.addEventListener('toggle',event=>{if(event.currentTarget.isConnected)expandedManagement=event.currentTarget.open;});make('summary',tr('Quản lý Hội & nhật ký','Manage club & history'),management);
-   make('p',c.notice||tr('Có việc gì, nhắn anh em nhé.','Drop your club a message.'));
+   make('p',`${tr('Công trạng','Merit')}: ${new Intl.NumberFormat(en?'en-US':'vi-VN').format(state.merit)} · ${tr('Quỹ','Fund')}: ${new Intl.NumberFormat(en?'en-US':'vi-VN').format(c.fund)}`,management);
    if(m.role==='leader'){
     const r=card(tr('Giới thiệu hội','Club profile'),true),name=field(r,tr('Tên hội','Club name'),'text',c.name),description=field(r,tr('Giới thiệu ngắn','Short description'),'text',c.description);
     name.maxLength=16;description.maxLength=240;
@@ -154,8 +155,9 @@ export function mountClub(container,ctx={}) {
     const color=select(r,tr('Màu mở theo cấp hội','Colour unlocks with club level'),BADGE_COLORS.map((v,i)=>[v,`${tr('Màu','Colour')} ${i+1} · ${tr('cấp','level')} ${i+1}`]));color.value=c.badge.color;[...color.options].forEach((o,i)=>o.disabled=i>=c.level);
     btn(r,tr('Lưu giới thiệu','Save profile'),()=>act('profile',{name:name.value,description:description.value,badge:{part:part.value,color:color.value}}));
    }
-   const w=card(tr('Việc tuần: cùng làm 20 chuyến nghề','Weekly work: finish 20 jobs together'));
-   const p=make('progress','',w);p.className='pc-progress';p.max=20;p.value=state.weekly.progress;p.setAttribute('aria-label',tr('Tiến độ việc tuần','Weekly work progress'));make('p',`${state.weekly.progress}/20`,w);btn(w,tr('Ghi công việc đã làm','Count completed work'),()=>act('weekly'));
+   const w=card(tr('Việc tuần','Weekly work'));w.classList.add('club-weekly');
+   make('p',`${state.weekly.progress}/20` ,w).className='club-weekly-count';
+   const p=make('progress','',w);p.className='pc-progress';p.max=20;p.value=state.weekly.progress;p.setAttribute('aria-label',tr('Tiến độ việc tuần','Weekly work progress'));make('p',tr('Cùng làm 20 chuyến nghề','Finish 20 jobs together'),w);btn(management,tr('Ghi công việc đã làm','Count completed work'),()=>act('weekly'));
    const fund=card(tr('Góp quỹ hội','Contribute to the club'),true);const amount=field(fund,tr('Tiền trong game','Game money'),'number','1000');amount.min=100;amount.max=100000;
    btn(fund,tr('Góp quỹ','Contribute'),()=>act('donate',{amount:Number(amount.value)}));make('p',tr('Chỉ góp tiền đã kiếm từ nghề và nhiệm vụ. Quỹ dùng nâng cấp và thuê mặt tiền; công trạng không chuyển cho người khác.','Only earned job and quest money can be contributed. The fund pays for upgrades and rent. Merit cannot be transferred.'),fund);
    if(['leader','deputy'].includes(m.role)){make('p',c.level===10?tr('Hội đã đạt cấp tối đa 10.','Your club has reached the maximum level 10.'):`${tr('Lên cấp cần','Next level requires')}: ${c.level*100} ${tr('điểm','points')} · ${c.level*10000} ${tr('quỹ','fund')} (${c.points} ${tr('điểm hiện có','current points')})`,fund);btn(fund,tr('Nâng cấp hội','Upgrade club'),()=>act('upgrade'),c.level>=10||c.points<c.level*100||c.fund<c.level*10000);for(const h of state.headquarters)btn(fund,`${tr('Thuê mặt tiền','Rent frontage')} ${placeName(h.point)} · ${h.price}/7 ${tr('ngày','days')}`,()=>act('rent',{front:h.id}),c.fund<h.price);}
@@ -164,7 +166,7 @@ export function mountClub(container,ctx={}) {
    const labels={create:['Lập hội','Club created'],invite:['Mời bạn','Invitation'],accept:['Bạn vào hội','Member joined'],weekly:['Ghi công việc tuần','Weekly work'],buy:['Đổi đồ hội','Shop redemption'],equip:['Dùng đồ hội','Cosmetic equipped'],schedule:['Hẹn lịch','Event scheduled'],enter:['Vào hoạt động','Event joined'],settle:['Chốt kết quả','Results settled'],donate:['Góp quỹ','Donation'],upgrade:['Nâng cấp','Upgrade'],rent:['Thuê mặt tiền','Frontage rented'],transfer:['Trao quyền','Leadership transfer'],succession:['Tiếp quản hội','Leadership succession'],role:['Đổi chức vụ','Role changed'],kick:['Mời ra hội','Member removed'],leave:['Rời hội','Member left'],notice:['Đăng bảng tin','Notice posted'],profile:['Sửa giới thiệu','Profile updated'],season_trophy:['Nhận cúp mùa','Season trophy']};
    Object.assign(labels,{disband_prepare:['Bắt đầu xác nhận giải tán','Dissolution confirmation started'],disband_cancel:['Hủy giải tán','Dissolution cancelled'],disband:['Giải tán Hội','Club dissolved'],event_cancelled:['Hủy hoạt động vì giải tán Hội','Event cancelled due to dissolution']});
    for(const l of state.log.slice(0,30)){const who=id=>state.members.find(m=>m.account_id===id)?.display_name||id;make('p',`${new Date(l.created_at).toLocaleString(en?'en':'vi')} · ${(labels[l.action]||['Việc hội','Club activity'])[en?1:0]}${l.actor?' · '+who(l.actor):''}${l.detail?.target?' → '+who(l.detail.target):''}`,management);}
-   container.append(management);
+   container.append(more,management);
   } else if(tab==='headquarters') {
    headquarters(c);
   } else if(tab==='members') {
@@ -242,12 +244,12 @@ export function mountClub(container,ctx={}) {
    const message=field(container,tr('Nhắn anh em','Message your club'));message.maxLength=240;btn(container,tr('Gửi','Send'),()=>act('chat',{text:message.value}));btn(container,tr('Vào mic hội','Join club voice'),()=>act('mic'));
   }
  }
- refresh();timer=setInterval(()=>{if(!pending)refresh();},15000);
- return ()=>{disposed=true;clearInterval(timer);clearInterval(confirmTimer);container.removeEventListener('keydown',stop);container.replaceChildren();container.classList.remove(...addedClasses);};
+ refresh();timer=setInterval(()=>{if(!pending)refresh(true);},15000);
+ return ()=>{disposed=true;clearInterval(timer);clearInterval(confirmTimer);container.removeEventListener('keydown',stop);container.removeEventListener('input',keepDraft);container.removeEventListener('change',keepDraft);container.replaceChildren();container.classList.remove(...addedClasses);};
 }
 let phoneDispose;
 export const clubPhoneApp={id:'club',title:{vi:'Hội',en:'Club'},icon:new URL('../assets/uikit/icons/club.svg',import.meta.url).href,order:60,solo:false,badge:()=>clubBadgeCount||null,
- mount(container,ctx){clubBadgeCount=0;phoneDispose?.();phoneDispose=mountClub(container,ctx);},unmount(){phoneDispose?.();phoneDispose=null;}};
+ mount(container,ctx,params){clubBadgeCount=0;phoneDispose?.();phoneDispose=mountClub(container,ctx,params);},unmount(){phoneDispose?.();phoneDispose=null;}};
 export function registerClubPhone(registerPhoneApp){registerPhoneApp(clubPhoneApp);}
 export function initClubs(ctx){
  if(!ctx.net)return ()=>{};

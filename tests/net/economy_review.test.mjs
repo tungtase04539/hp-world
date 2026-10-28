@@ -48,6 +48,26 @@ test('wallet deep links, reordered categories and repeated opens select the actu
   assert.deepEqual(posts,[]);
  }finally{app.unmount();}
 });
+test('wallet shell header keeps history reachable and expanding the catalog never sends a transaction',async()=>{
+ const posts=[],headers=[];
+ const net={economyAccountId:()=> 'shell-history',economy:async(method,body)=>{if(method==='POST')posts.push(body);return {ok:true,data:state};}};
+ const app=createWalletApp(),root=new Node('div');
+ try{
+  app.mount(root,{lang:'en',net,shell:{setHeader:header=>headers.push(header)}});await flush();
+  const active=root.children.at(-1),content=active.children.find(n=>n.className==='pc-wallet-content');
+  assert.equal(active.children.some(n=>n.tag==='h2'),false,'shell owns the app title');
+  assert.equal(content.children.filter(n=>n.tag==='article').length,4);
+  const all=active.querySelectorAll('button').find(n=>n.dataset.coach==='wallet.all');
+  all.events.click();assert.ok(content.children.filter(n=>n.tag==='article').length>4);
+  assert.equal(all.attrs['aria-expanded'],'true');
+  all.events.click();assert.equal(content.children.filter(n=>n.tag==='article').length,4);
+  headers.at(-1).action.onClick();assert.equal(content.dataset.page,'log');
+  assert.ok(active.querySelectorAll('button').some(n=>n.dataset.page==='owned'));
+  assert.ok(active.querySelectorAll('button').some(n=>n.dataset.page==='garage'));
+  assert.deepEqual(posts,[],'navigation cannot debit the wallet');
+ }finally{app.unmount();}
+});
+
 test('solo fallback hides, online transition enables; purchase cancels rental expiry even queued callback',()=>{
  const interval=globalThis.setInterval,timeout=globalThis.setTimeout,clear=globalThis.clearTimeout;let update,expire;const cancelled=[];
  globalThis.setInterval=fn=>{update=fn;return 1;};globalThis.setTimeout=fn=>{expire=fn;return 42;};globalThis.clearTimeout=id=>cancelled.push(id);
