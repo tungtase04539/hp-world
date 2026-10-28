@@ -179,7 +179,7 @@ export function mountTalentApp(container,deps={}) {
   for(const [index,node] of nodes.entries()){
    const state=eligibility(node,snapshot,catalog.nodes,preview?allocation:snapshot.nodes),li=el('li');const b=button('',()=>{selected=node.id;focusRender();});b.setAttribute('aria-label',`${node.tier}. ${name(node.name,lang)} · ${t(state)}`);b.dataset.state=state;b.append(icon(state==='learned'?'check':state==='available'?'plus':'lock-talents',{size:20}));b.dataset.coach='talent.node.'+node.id;b.dataset.focus=node.id;b.setAttribute('aria-pressed',String(selected===node.id));
    b.onkeydown=e=>{let next;if(e.key==='ArrowDown'||e.key==='ArrowRight')next=Math.min(4,index+1);if(e.key==='ArrowUp'||e.key==='ArrowLeft')next=Math.max(0,index-1);if(e.key==='Home')next=0;if(e.key==='End')next=4;if(next!==undefined){e.preventDefault();list.querySelectorAll('button')[next]?.focus();}};
-   li.dataset.state=state;const nextState=nodes[index+1]&&eligibility(nodes[index+1],snapshot,catalog.nodes,preview?allocation:snapshot.nodes);li.dataset.link=state==='learned'&&nextState==='learned'?'learned':state==='learned'&&nextState==='available'?'available':'locked';li.append(b,el('span',name(node.name,lang),'talent-node-label'));list.append(li);
+   const nextState=nodes[index+1]&&eligibility(nodes[index+1],snapshot,catalog.nodes,preview?allocation:snapshot.nodes);li.dataset.link=state==='learned'&&nextState==='learned'?'learned':state==='learned'&&nextState==='available'?'available':'locked';li.append(b,el('span',name(node.name,lang),'talent-node-label'));list.append(li);
   }
   layout.append(list);
   const node=catalog.nodes.find(n=>n.id===selected);

@@ -142,6 +142,8 @@ body.touch #hud-objective .hud-objective-open span { font: var(--title-weight) v
 body.touch #hud-objective .hud-objective-open { padding-block: 6px; }
 body.touch .u3-pc-steps { display: none; }
 body.touch :is(#toast, #banner, #prompt, #experienceHelp, #map2Turn, #resident-coach) { background: var(--glass-solid) !important; color: var(--ink) !important; border-color: var(--line); box-shadow: var(--shadow-1); backdrop-filter: none; }
+body.touch #resident-coach button { background: var(--card); color: var(--ink); border-color: var(--line); }
+body.touch #resident-coach button:last-child { background: var(--accent); color: var(--on-accent); }
 body.touch #hud-bottom > .hud-toggle, body.touch #hud-bottom-body > :is(#btnChat, #hud-emotes) { display: none; }
 body.touch #hud-bottom .hud-body { bottom: 56px; }
 .u3-touch-chat { position: absolute; left: 50%; bottom: max(var(--space-6), env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; height: 44px; overflow: hidden; pointer-events: auto; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--glass-solid); color: var(--ink); box-shadow: var(--shadow-1); }
