@@ -1,3 +1,4 @@
+import { mountQuests } from './quests.js';
 import { registerPhoneApp } from './registry.js';
 import { installPostcard } from '../ui/tour-postcard.js';
 import { mountMap, closeMap, setDestination } from '../map2/index.js';
@@ -113,23 +114,8 @@ function contacts(host,ctx,onlineFriends=null) {
     if(key==='npcs')button(host,tr(ctx,'Gọi xe máy gần đây','Call a nearby motorbike'),()=>callNearbyMoto(ctx)).dataset.coach='contact.moto';
   }
 }
-function questsApp(host,ctx,params){host.replaceChildren();
-  if(params?.story&&!ctx.game?.mountStory){const loading=add(host,'p',tr(ctx,'Đang mở truyện…','Opening the story…'));const wait=()=>{if(!loading.isConnected)return;if(ctx.game?.mountStory){host.replaceChildren();ctx.game.mountStory(host);}else setTimeout(wait,150);};setTimeout(wait,150);return;}
-  if(params?.story&&ctx.game?.mountStory){host.replaceChildren();ctx.game.mountStory(host);return;}
-  if(ctx.game?.mountStory)button(host,ctx.lang==='en'?'Continue the city story':'Tiếp tục truyện thành phố',()=>{host.replaceChildren();ctx.game.mountStory(host);});add(host,'h2',tr(ctx,'Nhiệm vụ đang làm','Active quests'));
-  button(host,ctx.lang==='en'?'Guide to quests':'Xem cẩm nang nhiệm vụ',()=>ctx.openApp('guide',{section:'quests'}));
-  const p=ctx.game?.pState?.pos||{x:0,z:0},nearest=points=>points.filter(x=>Number.isFinite(x?.x)&&Number.isFinite(x?.z)).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];
-  const flower=nearest((ctx.game?.world?.flowerPickups||[]).filter(x=>x.visible!==false).map(x=>x.position));
-  const landmark=nearest(LANDMARKS.filter(x=>!quests.discovered.has(x.id)));
-  const food=nearest(NPC_DATA.filter(n=>/quán|bánh|ăn|phở|cà phê/i.test(n.name?.vi||'')));
-  const tasks=[{label:`${tr(ctx,'Nhặt hoa phượng','Collect flamboyant flowers')} · ${quests.flowers}/${quests.FLOWER_GOAL}`,done:quests.flowers>=quests.FLOWER_GOAL,target:flower},{label:tr(ctx,'Khám phá địa danh','Discover landmarks'),done:quests.discovered.size>=quests.LANDMARK_GOAL,target:landmark},{label:tr(ctx,'Thưởng thức món ăn địa phương','Try local food'),done:quests.food,target:food}];
-  const showTask=(label,target)=>{const card=add(host,'article',null,'phoneCard');add(card,'strong',label);if(target)button(card,tr(ctx,'Chỉ đường','Directions'),()=>{setDestination({...target,label});ctx.openApp('maps');});};
-  for(const t of tasks)if(!t.done)showTask(t.label,t.target);
-  const q3=ctx.game?.questPhoneData?.();if(q3){for(const q of q3.catalog||[]){const progress=(q3.progress||[]).find(x=>x.questId===q.id);if(progress?.status==='active'){const step=q.steps?.find(s=>s.id===progress.stepId)||q.steps?.[0];const lm=ctx.game?.signs?.find(s=>s.lm.id===step?.target?.landmarkId)?.lm||LANDMARKS.find(l=>l.id===step?.target?.landmarkId);showTask(name(q.title,ctx.lang)||q.id,lm);}}}
-  add(host,'h2',tr(ctx,'Hộ chiếu','Passport'));for(const lm of LANDMARKS.filter(l=>quests.discovered.has(l.id))){const card=add(host,'article',null,'phoneCard');const portrait=cdeImage('stamp',lm.id);if(portrait)card.append(portrait);add(card,'strong',name(lm.name,ctx.lang));button(card,tr(ctx,'Chỉ đường','Directions'),()=>{setDestination({...lm,label:name(lm.name,ctx.lang)});ctx.openApp('maps');});}
-  if(!quests.discovered.size)add(host,'p',tr(ctx,'Địa danh đã khám phá sẽ hiện ở đây.','Landmarks you discover will appear here.'),'phoneMuted');
-  const spots=experienceSpots(),tried=experienceTried();add(host,'h2',`${tr(ctx,'Đã thử','Tried')} · ${tried.size}/${spots.length}`);add(host,'p',tr(ctx,'Danh sách này để bạn tự khám phá, không phải nhiệm vụ bắt buộc.','Explore at your own pace; this list is optional.'),'phoneMuted');for(const s of spots){const row=add(host,'article',null,'phoneCard');add(row,'strong',`${tried.has(s.id)?'✓':'◇'} ${name(s.name,ctx.lang)}`);button(row,tr(ctx,'Chỉ đường','Directions'),()=>{setDestination({...s,label:name(s.name,ctx.lang)});ctx.openApp('maps');});}
-}
+let disposeQuests=()=>{},questsHost,questsContext;
+function questsApp(host,ctx,params){disposeQuests();questsHost=host;questsContext=ctx;disposeQuests=mountQuests(host,ctx,params);}
 export function installPhoneApps() {
   let postcardGame;
   installPostcard(() => postcardGame?.net?.status?.().account || '', () => postcardGame);
@@ -152,7 +138,7 @@ export function installPhoneApps() {
     link.href='cam-nang/'+(ctx.lang==='en'?'?lang=en':'')+'#'+section;link.target='_blank';link.rel='noopener';
   }});
   registerPhoneApp({id:'maps',title:{vi:'Bản đồ',en:'Map'},icon:icon('map'),order:1,solo:true,mount(host,ctx,params){
-    mountMap(host);
+    mountMap(host,ctx);
     mapDestination(params);
     host.querySelector('.phoneMapPlaces')?.remove();
     const places=ctx.game?.interior?.places||[],options=host.querySelector('#map2Options');
@@ -172,7 +158,7 @@ export function installPhoneApps() {
     }
   }});
   registerPhoneApp({id:'calls',title:{vi:'Gọi',en:'Calls'},icon:icon('phone'),order:3,solo:false,mount(host,ctx,params){if(params?.who){callScreen(host,ctx,params.who);return;}host.replaceChildren();add(host,'h2',tr(ctx,'Lịch sử cuộc gọi','Call history'));if(!callHistory.length)add(host,'p',tr(ctx,'Chưa có cuộc gọi.','No calls yet.'),'phoneMuted');for(const item of callHistory)add(host,'article',`${item.who} · ${item.reason} · ${item.at}`,'phoneCard');}});
-  registerPhoneApp({id:'quests',title:{vi:'Nhiệm vụ & sổ tay',en:'Quests & notebook'},icon:icon('quest'),order:4,solo:true,mount:questsApp,onParams(params){if(params?.story)document.dispatchEvent(new Event('hp:hud-story-open'));},unmount(){document.getElementById('story3-panel')&&document.dispatchEvent(new Event('hp:hud-story-close'));}});
+  registerPhoneApp({id:'quests',unified:true,title:{vi:'Nhiệm vụ & sổ tay',en:'Quests & notebook'},icon:icon('quest'),order:4,solo:true,mount:questsApp,onParams(params){if(questsHost)questsApp(questsHost,questsContext,params);},unmount(){disposeQuests();disposeQuests=()=>{};questsHost=questsContext=null;}});
   registerPhoneApp({id:'settings',title:{vi:'Cài đặt',en:'Settings'},icon:icon('settings'),order:5,solo:true,mount:settingsApp,unmount(){stopSettingsMic();}});
   for(const [id,vi,en,ico,order] of [['messages','Tin nhắn & thư quà','Messages & gifts','chat',6],['wallet','Ví & cửa hàng','Wallet & shop','bag',7],['club','Hội','Club','club',8]])registerPhoneApp({id,title:{vi,en},icon:icon(ico),order,solo:false,mount(host,ctx){host.replaceChildren();add(host,'h2',tr(ctx,'Sắp mở','Coming soon'));add(host,'p',tr(ctx,'Tính năng sẽ có sau khi kết nối.','Available after you connect.'),'phoneMuted');}});
 }

@@ -14,8 +14,8 @@ test('reloaded notebook can select a claimed TOUR scene and retain it across aut
  const ui=createStoryUI({ctx,host:document.body,qnet:{},catalog:()=>[side],progress:()=>progress,receive(){assert.fail('read-only selection must not mutate progress');},refresh(){},lang:()=> 'vi'});
  try{
   ui.show();assert.equal(ui.element.dataset.questId,side.id);
-  const select=ui.element.children.find(e=>e.dataset?.storySelect==='quest');
-  select.value='story.6.3';select.onchange();
+  const choice=ui.element.descendants().find(e=>e.dataset?.storySelect==='quest'&&e.dataset.questId==='story.6.3');
+  assert.ok(choice,'completed TOUR remains an available scene button');choice.onclick();
   for(let i=0;i<3;i++){ui.render();assert.equal(ui.element.dataset.questId,'story.6.3');assert.equal(ui.element.dataset.status,'claimed');}
   ctx.mountStory(document.body);assert.equal(ui.element.dataset.questId,'story.6.3');
   const next=ui.element.children.find(e=>e.dataset?.storyAction==='next');
