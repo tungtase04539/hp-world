@@ -298,6 +298,11 @@
 [data-theme="night"][data-glass="blur"] :is(.u3-glass,.u3-button-secondary,.u3-bento-tile,.u3-chip-glass,.u3-hud-pill-glass,.u3-list,.u3-sheet-header-ib,.u3-tabs,.u3-toast,.u3-toggle-group),
 [data-glass="blur"] [data-theme="night"] :is(.u3-glass,.u3-button-secondary,.u3-bento-tile,.u3-chip-glass,.u3-hud-pill-glass,.u3-list,.u3-sheet-header-ib,.u3-tabs,.u3-toast,.u3-toggle-group) { -webkit-backdrop-filter:blur(16px) saturate(140%); backdrop-filter:blur(16px) saturate(140%); }
 [data-glass="solid"] .u3-glass { background:var(--glass-solid); -webkit-backdrop-filter:none; backdrop-filter:none; }
+/* These HUD surfaces keep their existing opaque fills; no visible backdrop to blur.
+ * Match the owning ID rules so the day/night glass variants cannot re-enable it. */
+body.touch #hud :is(.u3-pc-location,.u3-pc-weather,.u3-pc-money),
+#hud .u3-pc-vehicle-card:not([hidden]),
+#hud-pc-menu button { -webkit-backdrop-filter:none; backdrop-filter:none; }
 .u3-button:disabled { background:var(--fill-quiet); color:var(--ink-2); box-shadow:none; border:0; }
 .u3-badge { display:inline-block; min-width:20px; height:20px; padding:0 6px; border-radius:var(--radius-pill); background:var(--alert); color:var(--on-alert); font:700 13px/20px var(--font-data); font-variant-numeric:tabular-nums; text-align:center; }
 .u3-card { padding:var(--space-4); border:1px solid var(--line); border-radius:var(--radius-card); background:var(--card); color:var(--ink); box-shadow:var(--shadow-1); }

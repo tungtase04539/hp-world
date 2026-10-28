@@ -1,5 +1,6 @@
 // Lightweight front door. Do not import game modules or probe WebGL before the play gesture.
 import { PUBLIC_SOLO } from './solo.js';
+import {DEFAULT_SERVER,parseServer} from './server-config.js';
 import {BRAND_LINKS} from './brand_config.js';
 import { loadGraphicsSettings, mountGraphicsSettings } from './graphics_settings.js';
 import {icon} from './ui3/icon.js';
@@ -13,6 +14,7 @@ const strings = {
  en: { tagline:'Take a walk through Hải Phòng', intro:'Explore the port city, meet friends and hear local stories about their work. Play free in your browser.', play:'Enter the city', note:'Ages 16+ · Desktop and mobile', status:'Closed test · Welcome to the city', statusPage:'Server status', guide:'Guide', guideFull:'New resident guide', community:'Community', communityChat:'Community chat', download:'Install', privacy:'Privacy', terms:'Terms', features:'A day in the port city', tour:'Welcome tour', tourTime:'30 minutes', tourText:'Follow Linh and bác Toàn through seven places and collect stamps along the way. About 30 minutes.', life:'Life in the city', lifeText:'Take a job, open a noodle stall and furnish your home. Earn money through your character’s work.', friends:'Play with friends', friendsText:'Explore together, join a club and chat by text or microphone after linking your account.', stamps:'7 stamps', landmarks:'Real landmarks', socialTitle:'Groups · Clubs', socialDetail:'Play together', firstPlace:'First stop', themeClock:'Theme follows the game clock', daynight:'Summer blossoms, harbour nights', daynightText:'By day the city wears the red of flamboyant flowers. From 18:30 the streets light up and the interface follows.', day:'Day', night:'Night', auto:'Automatic', faq:'Before you enter', faq1:'Which devices can I use?', answer1:'Desktop and mobile browsers with WebGL 2 support. No app required; the city loads after you enter.', faq2:'How is my guest character saved?', answer2:'Guests stay on this device. Link your account in game to keep your character across devices. Solo data does not transfer online automatically.', faq3:'How old do I need to be?', answer3:'Phố Cảng is for ages 16+. Your birth year checks eligibility and is not shown to other players.', ageTitle:'See you in the city', ageLabel:'Your birth year', ageNote:'Ages 16+. Eligibility uses the youngest possible age for your birth year.', ageGo:'Enter the city', ageBlocked:'You must be at least 16 to play Phố Cảng.', failure:'The city could not load. Choose Enter the city to retry.', loading:'Getting your neighbourhood ready…', loadingTagline:'Take a walk through Hải Phòng', loadingHello:'Welcome, the city is almost ready', loadingTitle:'Building the city…', loadingNote:'The first visit takes a little longer. Next time the city opens faster.', loadingOptions:'Language & options', factTitle:'Did you know?', serverPending:'Preparing the city' }
 };
 if (PUBLIC_SOLO) {
+ document.querySelector('[data-brand="statusPage"]').hidden=true;
  Object.assign(strings.vi,{serverPending:'Độc lập',intro:'Đi dọc phố Hải Phòng, ghé bờ sông và nghe người trong phố kể chuyện. Bản này dành cho một người chơi.',play:'Vào dạo phố',status:'Độc lập · Dạo phố theo nhịp của bạn',lifeText:'Dạo bộ, thử xe máy, xe đạp và những chiếc ô tô đỗ trong phố.',friends:'Dạo phố một mình',friendsText:'Khám phá theo nhịp của bạn. Chơi cùng bạn bè cần bản online.',socialTitle:'Tự do',socialDetail:'Dạo phố độc lập',answer2:'Bản này lưu dữ liệu chơi một mình trên thiết bị của bạn. Dữ liệu solo không tự chuyển sang tài khoản trực tuyến.'});
  Object.assign(strings.en,{serverPending:'Solo',intro:'Walk through Hải Phòng, stop by the river and hear local stories. This version is for one player.',play:'Explore the city',status:'Solo · Explore at your own pace',lifeText:'Walk, try motorbikes, bicycles and parked cars around the city.',friends:'Explore on your own',friendsText:'Take your time here. Playing with friends requires the online version.',socialTitle:'Explore',socialDetail:'Solo city walk',answer2:'This version stores solo progress on your device. Solo data does not transfer to an online account automatically.'});
 }
@@ -49,13 +51,15 @@ function translate(){
  for(const value of ['vi','en'])$(value==='vi'?'brandLangVi':'brandLangEn').onclick=()=>{lang=value;translate();refreshBrandStatus();};
 $('brandMenu').onclick=()=>{const open=$('brandMenu').getAttribute('aria-expanded')!=='true';$('brandMenu').setAttribute('aria-expanded',String(open));$('brandNavLinks').classList.toggle('is-open',open);};
 $('brandNavLinks').addEventListener('keydown',e=>{if(e.key==='Escape'){$('brandNavLinks').classList.remove('is-open');$('brandMenu').setAttribute('aria-expanded','false');$('brandMenu').focus();}});
-function paintTheme(){const night=window.hp3dTheme.getTheme()==='night';document.querySelectorAll('[data-out-hero]').forEach(img=>{img.src=`assets/brand/ui3-out/hero-${night?'night':'day'}.webp`;});document.querySelectorAll('[data-out-theme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.outTheme===window.hp3dTheme.getMode())));}
+function paintTheme(){const night=window.hp3dTheme.getTheme()==='night';document.querySelectorAll('[data-out-hero]').forEach(img=>{if(img.closest('[hidden],.hidden,[inert]'))return;const src=`assets/brand/ui3-out/hero-${night?'night':'day'}.webp`;if(img.getAttribute('src')!==src)img.src=src;});document.querySelectorAll('[data-out-theme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.outTheme===window.hp3dTheme.getMode())));}
 window.addEventListener('hp3d:theme-change',paintTheme);paintTheme();
 document.querySelectorAll('[data-out-theme]').forEach(b=>b.onclick=()=>window.hp3dTheme.setMode(b.dataset.outTheme));
 async function refreshBrandStatus(){
- if(PUBLIC_SOLO)return;
+ // Landing has not shown the server trust prompt: only contact the build's default.
+ const base=parseServer(DEFAULT_SERVER)?.http;
+ if(PUBLIC_SOLO||!base)return;
  try{
-  const response=await fetch('/v1/status',{headers:{accept:'application/json'},cache:'no-store'});
+  const response=await fetch(new URL('/v1/status',base),{headers:{accept:'application/json'},cache:'no-store'});
   if(!response.ok)throw new Error('status');
   const data=await response.json();
   const count=Number(data.onlineApprox);
@@ -74,12 +78,12 @@ async function launch(identity=false){
   if(loading)return;loading=true;
   try{
     await loadGameStyles();
-    $('welcome').hidden=true;$('brandAge').close();$('titleScreen').inert=false;document.documentElement.dataset.brandLang=lang;document.body.classList.add('brand-loading');
+    $('welcome').hidden=true;$('brandAge').close();$('titleScreen').inert=false;document.documentElement.dataset.brandLang=lang;document.body.classList.add('brand-loading');paintTheme();
     const autoStart=()=>{ if(loading) $('startBtn').click(); };
     window.addEventListener('hp3d:boot-ready', autoStart, { once:true });
     document.dispatchEvent(new CustomEvent('phocang:entered',{detail:{identity}}));
     await import('./bootguard.js');
-  }catch{loading=false;$('brandAge').close();$('welcome').hidden=false;document.body.classList.remove('brand-loading');$('titleScreen').inert=true;$('brandEntryStatus').textContent=strings[lang].failure;$('brandPlay').onclick=()=>location.reload();}
+  }catch{loading=false;$('brandAge').close();$('welcome').hidden=false;document.body.classList.remove('brand-loading');$('titleScreen').inert=true;paintTheme();$('brandEntryStatus').textContent=strings[lang].failure;$('brandPlay').onclick=()=>location.reload();}
 }
 let entering=false;
 async function identityEntry(login=false){
@@ -100,7 +104,7 @@ if(!PUBLIC_SOLO && (new URLSearchParams(location.search).has('code')||new URLSea
 $('brandAgeClose').onclick=()=>$('brandAge').close();
 $('brandAgeForm').onsubmit=e=>{e.preventDefault();const year=Number($('brandYear').value),now=new Date().getFullYear();if(!Number.isInteger(year)||year<1900||year>now-17){$('brandAgeError').textContent=strings[lang].ageBlocked;return;}try{sessionStorage.setItem('phocang.age16','1');}catch{}launch();};
 // Existing automation explicitly opts in to game boot; public visits stay lightweight.
-if(['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&new URLSearchParams(location.search).get('qa')==='1'){ $('welcome').hidden=true;$('titleScreen').inert=false;document.body.classList.add('brand-loading');loadGameStyles().then(()=>import('./bootguard.js')); }
+if(['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&new URLSearchParams(location.search).get('qa')==='1'){ $('welcome').hidden=true;$('titleScreen').inert=false;document.body.classList.add('brand-loading');paintTheme();loadGameStyles().then(()=>import('./bootguard.js')); }
 translate();
 const statusText=document.querySelector('.brand-status [data-brand="status"]');if(statusText)statusText.setAttribute('data-brand-status','');
 refreshBrandStatus();
