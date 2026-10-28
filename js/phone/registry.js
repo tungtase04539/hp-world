@@ -90,7 +90,10 @@ export function openPhone(appId,params){
   if(route&&!route.params.tab){
     if(route.id==='quests'&&params?.story)route.params.tab='tour';
     else if(route.id==='messages'&&params?.who)route.params.tab='mail';
-    else if(route.id===route.sourceId&&lastTabs.has(route.id))route.params.tab=lastTabs.get(route.id);
+    else if(route.id===route.sourceId&&lastTabs.has(route.id)){
+      const remembered={...route,params:{...route.params,tab:lastTabs.get(route.id)}};
+      if(phoneRouteController(remembered,apps,solo()))route.params.tab=remembered.params.tab;
+    }
   }
   const resolved=route?phoneRouteController(route,apps,solo()):null;
   if(appId&&!resolved)return false;
