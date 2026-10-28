@@ -10,7 +10,8 @@ import { STATUS_PAGE } from '../../server/src/api/status-page.js';
 const [artifact,out]=process.argv.slice(2);if(!artifact||!out)throw Error('Pass artifact and evidence');
 fs.mkdirSync(out,{recursive:true});
 const root=path.resolve('.'),design='C:/Users/Admin/hp-world-work/design/v3';
-const source=process.argv.includes('--source'),origin='http://127.0.0.1:15440';
+const port=Number(process.env.UI3_OUT_PORT||15440),serverPort=Number(process.env.UI3_OUT_SERVER_PORT||15442);
+const source=process.argv.includes('--source'),origin=`http://127.0.0.1:${port}`;
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.woff2':'font/woff2','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.glb':'model/gltf-binary','.gz':'application/octet-stream'};
 const blob={'12842e44b8060882cd97b4720fda89b5':'heroDay.jpg','ddffca2619aa3209da32a9d4d0125b64':'heroNight.jpg','171743c52d0161ca24e857f9787992e9':'wallA.jpg','9c804c54595eb9dea64b834a3f4fbc8e':'wallB.jpg','48399c4df96a2e251572f5d36397e344':'logoF2.webp','dc4d7e49603545320eaa1db05d16eae6':'logoF3.webp'};
 const report={artifact:path.resolve(artifact),sourceOverlay:source,fixtureScope:'Local identity/linking/OAuth responses, queue metadata and status endpoint. Game boot uses real modules and assets.',runs:[],errors:[],httpErrors:[]};
@@ -38,7 +39,7 @@ const host=http.createServer((req,res)=>{
   const bytes=fs.readFileSync(file);res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(bytes);
  }catch(error){console.log('HTTP 404',new URL(req.url,origin).pathname,error.code||error.message);res.writeHead(404);res.end();}
 });
-await new Promise((r,j)=>{host.once('error',j);host.listen(15440,'127.0.0.1',r);});
+await new Promise((r,j)=>{host.once('error',j);host.listen(port,'127.0.0.1',r);});
 const release=await acquireGpu('UI3 O-ALL rendering');let browser;
 async function audit(page,selector){
  const result=await page.locator(selector).evaluate(root=>{
@@ -81,16 +82,21 @@ try{
    const ctx=await browser.newContext({viewport,hasTouch:mobile,isMobile:mobile,serviceWorkers:'block'});
    await ctx.addInitScript(theme=>{localStorage.setItem('hp3d.ui3.theme',theme);},theme);
    const page=await ctx.newPage();page.on('pageerror',e=>report.errors.push(`${device}/${theme}: ${e.message}`));page.on('response',r=>{if(r.status()>=400)report.httpErrors.push({status:r.status(),path:new URL(r.url()).pathname});});
-   await page.goto(origin+'/?lang=vi&server=ws://127.0.0.1:15442');await page.waitForFunction(()=>document.querySelector('#brandPlayLabel')?.textContent.includes('phố'));
+   await page.goto(origin+`/?lang=vi&server=ws://127.0.0.1:${serverPort}`);await page.waitForFunction(()=>document.querySelector('#brandPlayLabel')?.textContent.includes('phố'));
    await page.evaluate(theme=>window.hp3dTheme.setMode(theme),theme);
    await page.waitForTimeout(300);
    const layout=await page.evaluate(()=>({width:document.querySelector('#welcome').scrollWidth,viewport:innerWidth,theme:document.documentElement.dataset.theme,glass:document.documentElement.dataset.glass,webgl:!!window.__hp}));
    assert.equal(layout.width,viewport.width,'landing must not overflow');assert.equal(layout.theme,theme);assert.equal(layout.webgl,false,'landing must stay lightweight');assert.equal(layout.glass,'solid');
    await save(page,`${device}-${theme}-landing`,device==='pc'?'Out-Landing-PC':'Out-Landing-Phone',viewport);
    await audit(page,'#welcome');
+   if(device==='pc'){
+    await page.setViewportSize({width:1280,height:1700});
+    await save(page,`${device}-${theme}-landing-full`,'Out-Landing-PC',{width:1280,height:1700});
+    await page.setViewportSize(viewport);
+   }
    if(mobile){await page.setViewportSize({width:360,height:844});assert.equal(await page.locator('#welcome').evaluate(el=>el.scrollWidth),360);await page.setViewportSize(viewport);}
    if(device==='phone'){await page.locator('#brandMenu').click();assert.equal(await page.locator('#brandMenu').getAttribute('aria-expanded'),'true');await page.locator('#brandMenu').click();}
-   await page.locator('#brandLang').click();assert.equal(await page.locator('html').getAttribute('lang'),'en');await page.reload();assert.equal(await page.locator('html').getAttribute('lang'),'vi','explicit URL beats saved language');
+   await page.locator(mobile?'#brandLang':'#brandLangEn').click();assert.equal(await page.locator('html').getAttribute('lang'),'en');await page.reload();assert.equal(await page.locator('html').getAttribute('lang'),'vi','explicit URL beats saved language');
    if(!process.argv.includes('--public-only')){
    // Mount the actual guest entry controller with a deterministic refusal.
    await page.evaluate(async()=>{
@@ -140,9 +146,23 @@ try{
    // Readable standalone pages, with their actual legal text and controls.
    for(const pathname of ['/terms.html','/privacy.html','/download.html','/cam-nang/','/404.html','/status']){
     await page.goto(origin+pathname+'?lang=vi');await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:`${out}/${device}-${theme}-${pathname.split('/').filter(Boolean)[0].replace('.html','')}.png`});
+    if(pathname.endsWith('.html')&&pathname!=='/404.html')await audit(page,'body');
    }
    await ctx.close();
   }
+ }
+ // Deliberately fail only main.js: the actual boot guard must provide a retry path.
+ report.bootFailureFixtures=[];
+ for(const language of ['vi','en']){
+  const ctx=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+  const page=await ctx.newPage();await page.route('**/js/main.js',route=>route.abort('failed'));
+  await page.goto(origin+`/?qa=1&server=off&quality=full&lang=${language}`);
+  await page.locator('#bootLoopDialog').waitFor();
+  assert.equal(await page.locator('#bootLoopRetry').evaluate(el=>el===document.activeElement),true);
+  await page.locator('#bootLoopRetry').focus();await page.keyboard.press('Shift+Tab');assert.equal(await page.locator('#bootLoopLite').evaluate(el=>el===document.activeElement),true);
+  await page.screenshot({path:`${out}/boot-failure-${language}-fixture.png`});await audit(page,'#bootLoopDialog');
+  report.bootFailureFixtures.push({language,title:await page.locator('#boot-loop-title').innerText(),expectedAbort:'/js/main.js'});
+  await ctx.close();
  }
  const reduced=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
  const reducedPage=await reduced.newPage();const cdp=await reduced.newCDPSession(reducedPage);await cdp.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'},{name:'prefers-reduced-transparency',value:'reduce'}]});

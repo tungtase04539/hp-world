@@ -7,6 +7,13 @@ import { entryName } from './shared/entry-name.js';
 import { ageBandFromYear } from './demo.js';
 import { POLICY_VERSION } from './demo_content.js';
 
+// Original silhouettes from Out-Entry-Day; all visible text stays in HTML.
+function entryPortrait(gender) {
+  const male = '<path d="M46 14c-9 0-15 6.5-15 15.5 0 9.5 6.5 17 15 17s15-7.5 15-17C61 20.5 55 14 46 14z" class="out-portrait-face"/><path d="M31.5 27c1-8 7-12.5 14.5-12.5S59.5 19 60.5 27c-4-3.5-9.5-4.5-14.5-4.5S35.5 23.5 31.5 27z" class="out-portrait-hair"/>';
+  const female = '<path d="M27 52c-3-20 5-38 19-38s22 18 19 38c-3-2-5-6-6-10H33c-1 4-3 8-6 10z" class="out-portrait-hair"/><path d="M46 18c-8.5 0-14 6.5-14 15 0 9 6 16 14 16s14-7 14-16c0-8.5-5.5-15-14-15z" class="out-portrait-face"/><path d="M32 30c2-8 7.5-12 14-12s12 4 14 12c-5-2-9-5-11-8-3 4-9 7-17 8z" class="out-portrait-hair"/>';
+  return `<svg class="out-portrait" aria-hidden="true" focusable="false" width="92" height="104" viewBox="0 0 92 104"><circle cx="46" cy="64" r="44" class="out-portrait-ground"/>${gender===0?male:female}<path d="M18 104c0-21 12-34 28-34s28 13 28 34z" class="out-portrait-shirt"/><path d="${gender===0?'M40 70h12l-6 9z':'M38 70c2 5 5 7 8 7s6-2 8-7z'}" class="out-portrait-collar"/></svg>`;
+}
+
 const redirectUrl = () => location.origin + location.pathname;
 export async function googleLink(client) {
   if (PUBLIC_SOLO) throw new Error('solo');
@@ -111,13 +118,14 @@ export async function enterIdentity(ctx, { login = false, lang = 'vi' } = {}) {
     const d = document.createElement('dialog'); d.className = 'pc-dialog pc-entry';d.id='outEntry'; root.append(d);
     d.classList.add('u3-out');
     d.innerHTML = `<header><span class="out-well"></span><div><h2>${say('Hẹn gặp bạn trong phố','See you in the city')}</h2><p>${say('Chọn dáng, đặt tên rồi vào phố, chưa tới một phút.','Pick a character and a name, then enter the city.')}</p></div></header><form novalidate>
-      <fieldset><legend>${say('Nhân vật','Character')}</legend><div class="out-characters">${[[0,'Nam','Male','male'],[1,'Nữ','Female','female']].map(([value,vi,en,asset])=>`<label class="out-character"><input type="radio" name="gender" value="${value}" ${value===0?'checked':''}><strong>${say(vi,en)}</strong><img src="assets/uikit/avatars/${asset}.svg" alt="" width="92" height="104"></label>`).join('')}</div></fieldset>
+      <fieldset><legend>${say('Nhân vật','Character')}</legend><div class="out-characters">${[[0,'Nam','Male','male'],[1,'Nữ','Female','female']].map(([value,vi,en,asset])=>`<label class="out-character out-character-${asset}"><input type="radio" name="gender" value="${value}" ${value===0?'checked':''}><span class="out-character-copy"><strong>${say(vi,en)}</strong><small>${value===0?say('Áo sơ mi phố','City shirt'):say('Áo dài phượng','Blossom tunic')}</small></span>${entryPortrait(value)}<span class="out-character-check" aria-hidden="true"></span></label>`).join('')}</div></fieldset>
       <div class="out-field-group"><label class="pc-field"><span class="out-field-head"><span>${say('Tên nhân vật (3–16 ký tự)','Character name (3–16 characters)')}</span><span class="out-name-count" aria-hidden="true">0/16</span></span><input class="pc-input" name="nickname" required minlength="3" maxlength="16" autocomplete="nickname" aria-describedby="out-name-error"></label><p id="out-name-error" class="out-error" aria-live="polite"></p>
       <div class="out-suggestions"><span class="out-field-hint">${say('Gợi ý:','Try:')}</span>${['An Cảng','An Phượng','An Hải'].map(n=>`<button type="button" data-name="${n}">${n}</button>`).join('')}</div>
       </div><div class="out-field-group"><label class="pc-field">${say('Năm sinh · từ 16 tuổi','Birth year · ages 16+')}<input class="pc-input" name="year" type="number" required min="1900" max="${new Date().getFullYear()-17}" inputmode="numeric" aria-describedby="out-year-hint out-year-error"></label><p id="out-year-hint" class="out-field-hint">${say('Chỉ dùng để kiểm tra tuổi, không hiện cho người chơi khác.','Used only to check eligibility, never shown to other players.')}</p><p id="out-year-error" class="out-error" aria-live="polite"></p>
       </div><label class="pc-switch"><input name="terms" type="checkbox" required aria-describedby="out-entry-error"><span>${say('Tôi đồng ý','I agree to the')} <a href="terms.html?lang=${lang}" target="_blank" rel="noopener">${say('Điều khoản','Terms')}</a> ${say('và','and')} <a href="privacy.html?lang=${lang}" target="_blank" rel="noopener">${say('xử lý dữ liệu cần thiết','necessary data processing')}</a>.</span></label>
       <div class="out-guest-note"><span class="out-note-icon"></span><p>${say('Khách dùng câu nói nhanh, chưa có mic. Xoá dữ liệu trình duyệt hoặc đổi máy có thể mất nhân vật. Liên kết Google trong game để lưu.','Guests use quick phrases without a microphone. Clearing browser data or changing devices may lose your character. Link Google in game to save.')}</p></div>
       <p id="out-entry-error" class="out-error" role="alert"></p><div class="out-entry-actions"><button class="u3-button u3-button-primary u3-button-hero" type="submit"><span>${say('Chơi ngay','Play now')}</span></button><button class="u3-button u3-button-quiet" type="button" data-entry-close>${say('Đóng','Close')}</button></div></form>`;
+    d.querySelectorAll('.out-character-check').forEach(node=>node.append(icon('check')));
     d.querySelector('header .out-well').append(icon('identity'));
     d.querySelector('.out-note-icon').append(icon('info'));
     d.querySelector('[type=submit]').prepend(icon('play-entry'));
@@ -127,12 +135,13 @@ export async function enterIdentity(ctx, { login = false, lang = 'vi' } = {}) {
     d.addEventListener('close', () => { form.reset(); root.remove(); resolve(false); }, { once: true });
     const nameInput=form.elements.nickname, yearInput=form.elements.year;
     const nameError=d.querySelector('#out-name-error'),yearError=d.querySelector('#out-year-error');
+    function showError(node,message){node.textContent=message;if(message)node.prepend(icon('warning'));}
     function validateName(force=false){
       const value=nameInput.value.normalize('NFC').trim();
       d.querySelector('.out-name-count').textContent=`${[...nameInput.value].length}/16`;
       const valid=entryName(value).ok;
       nameInput.setAttribute('aria-invalid',String(!valid&&(force||value.length>0)));
-      nameError.textContent=!valid&&(force||value.length>0)?entryError('nickname_invalid',lang):'';
+      showError(nameError,!valid&&(force||value.length>0)?entryError('nickname_invalid',lang):'');
       return valid;
     }
     nameInput.addEventListener('input',()=>{validateName();alert.textContent='';});
@@ -142,9 +151,9 @@ export async function enterIdentity(ctx, { login = false, lang = 'vi' } = {}) {
     form.onsubmit = async e => {
       e.preventDefault(); if(submitting)return; const f = new FormData(form), birthYear = Number(f.get('year')), nickname = String(f.get('nickname')).normalize('NFC').trim();
       const nameValid=validateName(true), ageValid=!!ageBandFromYear(birthYear);
-      yearInput.setAttribute('aria-invalid',String(!ageValid));yearError.textContent=ageValid?'':entryError('age_blocked',lang);
+      yearInput.setAttribute('aria-invalid',String(!ageValid));showError(yearError,ageValid?'':entryError('age_blocked',lang));
       if(!nameValid){nameInput.focus();return;}if(!ageValid){yearInput.focus();return;}
-      if(f.get('terms')!=='on'){alert.textContent=entryError('terms_required',lang);form.elements.terms.focus();return;}
+      if(f.get('terms')!=='on'){showError(alert,entryError('terms_required',lang));form.elements.terms.focus();return;}
       submitting=true;submit.disabled=true;submit.setAttribute('aria-busy','true');alert.textContent='';
       submit.querySelector('span').textContent=say('Đang vào phố…','Entering…');
       try {
@@ -159,8 +168,8 @@ export async function enterIdentity(ctx, { login = false, lang = 'vi' } = {}) {
         rememberEntry(r.account?.gender ?? Number(f.get('gender'))); resolve(true); d.close();
       } catch (e) {
         const code = e.code || e.message;
-        alert.textContent = entryError(code,lang);
-        if(code==='nick_taken'){nameInput.setAttribute('aria-invalid','true');nameError.textContent=alert.textContent;alert.textContent='';nameInput.focus();}
+        showError(alert,entryError(code,lang));
+        if(code==='nick_taken'){nameInput.setAttribute('aria-invalid','true');showError(nameError,entryError(code,lang));alert.textContent='';nameInput.focus();}
 
       }
       finally { submitting=false;submit.disabled=false;submit.removeAttribute('aria-busy');submit.querySelector('span').textContent=say('Chơi ngay','Play now'); }

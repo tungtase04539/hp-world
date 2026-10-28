@@ -35,7 +35,7 @@ test('queue uses real position and ETA, including unknown/invalid values',()=>{
 });
 test('outgame release text passes existing copyright guard and new surfaces use only token colours',()=>{
   const rules=compileRules(JSON.parse(fs.readFileSync('tools/pages_manifest.json','utf8')));
-  for(const file of ['js/entry.js','js/brand.js','js/ui3/queue.js','js/ui3/outgame.js','css/ui3/landing.css','css/ui3/outgame.css']){
+  for(const file of ['js/entry.js','js/brand.js','js/bootguard.js','js/ui3/queue.js','js/ui3/outgame.js','css/brand.css','css/ui3/landing.css','css/ui3/outgame.css']){
     const src=fs.readFileSync(file,'utf8');
     assert.deepEqual(checkContent(file,releaseText(file,src).check,rules,src).errors,[],file);
     if(file.endsWith('.css'))assert.doesNotMatch(src,/#[0-9a-f]{3,8}\b|rgba?\(/i,file);

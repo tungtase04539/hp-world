@@ -15,14 +15,28 @@ if (PUBLIC_SOLO) {
  Object.assign(strings.vi,{serverPending:'Độc lập',intro:'Đi dọc phố Hải Phòng, ghé bờ sông và nghe người trong phố kể chuyện. Bản này dành cho một người chơi.',play:'Vào dạo phố',status:'Độc lập · Dạo phố theo nhịp của bạn',lifeText:'Dạo bộ, thử xe máy, xe đạp và những chiếc ô tô đỗ trong phố.',friends:'Dạo phố một mình',friendsText:'Khám phá theo nhịp của bạn. Chơi cùng bạn bè cần bản online.',socialTitle:'Tự do',socialDetail:'Dạo phố độc lập',answer2:'Bản này lưu dữ liệu chơi một mình trên thiết bị của bạn. Dữ liệu solo không tự chuyển sang tài khoản trực tuyến.'});
  Object.assign(strings.en,{serverPending:'Solo',intro:'Walk through Hải Phòng, stop by the river and hear local stories. This version is for one player.',play:'Explore the city',status:'Solo · Explore at your own pace',lifeText:'Walk, try motorbikes, bicycles and parked cars around the city.',friends:'Explore on your own',friendsText:'Take your time here. Playing with friends requires the online version.',socialTitle:'Explore',socialDetail:'Solo city walk',answer2:'This version stores solo progress on your device. Solo data does not transfer to an online account automatically.'});
 }
+Object.assign(strings.vi,{stopsTitle:'7 điểm của chuyến làm quen',stopsIntro:'Ghé phố, gom những dấu nhớ vào Sổ tem.',stopsReward:'Đóng đủ 7 tem để nhận bưu thiếp',faq:'Hỏi đáp nhanh',faqFree:'Chơi có mất tiền không?',answerFree:'Không. Phố Cảng chơi miễn phí ngay trên trình duyệt, không cần cài đặt. Tiền trong phố kiếm bằng việc làm và nhiệm vụ.'});
+Object.assign(strings.en,{stopsTitle:'Seven stops on the Welcome tour',stopsIntro:'Explore the city and collect memories in your stamp book.',stopsReward:'Collect seven stamps to receive a postcard',faq:'Quick questions',faqFree:'Does it cost anything to play?',answerFree:'No. Play Phố Cảng free in your browser without installing an app. Earn city money through jobs and quests.'});
+const stops=[
+ ['opera','Nhà hát lớn','Opera House','Chỗ hẹn đầu tiên của phố.','The city’s first meeting place.'],
+ ['quan','Quán bánh đa','Noodle stall','Bát bánh đa đầu tiên ở phố Cảng.','Your first bowl in the port city.'],
+ ['temple','Quán Hoa','Quán Hoa','Dãy mái ngói giữa phố.','A row of tiled roofs in the city.'],
+ ['statue','Nữ tướng Lê Chân','General Lê Chân','Đứng lùi ra mới thấy hết.','Take a step back to see it all.'],
+ ['waves','Hồ Tam Bạc','Tam Bạc Lake','Hồ là hồ, sông là sông.','A lake and a river, each with its own story.'],
+ ['market','Chợ Sắt','Chợ Sắt','Bát hàng đầu tiên tự bán.','Your first bowl sold at the market.'],
+ ['port','Ngoài cảng','Outside the port','Đứng ngoài cổng mà xem.','Watch from outside the gates.'],
+];
+if(PUBLIC_SOLO){document.querySelector('.brand-stops').hidden=true;strings.vi.answerFree='Không. Bạn có thể dạo phố miễn phí trên trình duyệt, không cần cài đặt.';strings.en.answerFree='No. Explore the city free in your browser without installing an app.';}
 let lang=pageLanguage(),loading=false;
 function translate(){
  document.querySelectorAll('[data-brand]').forEach(el=>{el.textContent=strings[lang][el.dataset.brand]||'';});
  document.querySelectorAll('[data-out-copy]').forEach(el=>{el.textContent=strings[lang][el.dataset.outCopy]||'';});
  const title=$('brandTitle');
  if(lang==='vi'){title.textContent='Ghé Hải Phòng, dạo một vòng ';const em=document.createElement('em');em.textContent='phố';title.append(em);}
- $('brandLang').textContent=lang==='vi'?'EN':'VI';document.documentElement.lang=lang;document.documentElement.dataset.brandLang=lang;
+ $('brandLangVi').setAttribute('aria-pressed',String(lang==='vi'));$('brandLangEn').setAttribute('aria-pressed',String(lang==='en'));$('brandLang').textContent=lang==='vi'?'EN':'VI';document.documentElement.lang=lang;document.documentElement.dataset.brandLang=lang;
  rememberLanguage(lang);
+ document.querySelectorAll('.brand-grid article').forEach((card,index)=>{let chips=card.querySelector('.brand-feature-tags');if(!chips){chips=document.createElement('p');chips.className='brand-feature-tags';card.append(chips);}const labels=(lang==='vi'?[['30 phút','7 điểm đóng tem'],['Việc làm','Quán','Nhà'],['Nhóm','Hội','Trò chuyện']]:[['30 minutes','7 stamp stops'],['Jobs','Noodle stall','Home'],['Groups','Clubs','Chat']])[index];chips.hidden=PUBLIC_SOLO;chips.replaceChildren(...labels.map(text=>{const chip=document.createElement('span');chip.textContent=text;return chip;}));});
+ $('brandStopList').replaceChildren(...stops.map(([glyph,vi,en,description,english],index)=>{const item=document.createElement('li'),well=document.createElement('span'),number=document.createElement('span'),title=document.createElement('strong'),caption=document.createElement('span');well.className='brand-stop-icon';well.setAttribute('aria-hidden','true');well.append(icon(glyph));number.textContent=String(index+1);well.append(number);title.textContent=lang==='en'?en:vi;caption.textContent=lang==='en'?english:description;item.append(well,title,caption);return item;}));
  for(const id of ['brandGuide','brandGuideFooter'])$(id).href='cam-nang/'+(lang==='en'?'?lang=en':'');
  document.querySelectorAll('#welcome a[href]').forEach(a=>{const u=new URL(a.getAttribute('href'),location.href);if(u.origin===location.origin&&!u.hash&&u.pathname!==location.pathname){u.searchParams.set('lang',lang);a.href=u.pathname+u.search;}});
  if($('brandGoogleLabel'))$('brandGoogleLabel').textContent=lang==='vi'?'Đăng nhập bằng Google':'Sign in with Google';
@@ -31,6 +45,7 @@ function translate(){
  document.querySelectorAll('[data-out-theme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.outTheme===window.hp3dTheme.getMode())));
 }
 $('brandLang').onclick=()=>{lang=lang==='vi'?'en':'vi';translate();};
+for(const value of ['vi','en'])$(value==='vi'?'brandLangVi':'brandLangEn').onclick=()=>{lang=value;translate();};
 $('brandMenu').onclick=()=>{const open=$('brandMenu').getAttribute('aria-expanded')!=='true';$('brandMenu').setAttribute('aria-expanded',String(open));$('brandNavLinks').classList.toggle('is-open',open);};
 $('brandNavLinks').addEventListener('keydown',e=>{if(e.key==='Escape'){$('brandNavLinks').classList.remove('is-open');$('brandMenu').setAttribute('aria-expanded','false');$('brandMenu').focus();}});
 function paintTheme(){const night=window.hp3dTheme.getTheme()==='night';document.querySelectorAll('[data-out-hero]').forEach(img=>{img.src=`assets/brand/ui3-out/hero-${night?'night':'day'}.webp`;});document.querySelectorAll('[data-out-theme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.outTheme===window.hp3dTheme.getMode())));}
