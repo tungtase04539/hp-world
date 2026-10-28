@@ -150,9 +150,9 @@ test('index.html + css/touch.css + js/ui/touch.js: đủ khối điều khiển 
     '-webkit-touch-callout: none', '-webkit-tap-highlight-color: transparent']) {
     assert.ok(css.includes(s), `css/touch.css thiếu "${s}"`);
   }
-  assert.match(css, /#ctxBtn\s*\{[^}]*min-width:\s*72px/);
-  assert.match(css, /#ctxBtn\s*\{[^}]*height:\s*72px/);
-  assert.match(css, /#btnJumpT[\s\S]*?width:\s*56px/);
+  assert.match(css, /#ctxBtn\s*\{[^}]*min-width:\s*56px/);
+  assert.match(css, /#ctxBtn\s*\{[^}]*height:\s*56px/);
+  assert.match(css, /\.u3-touch-action\s*\{[^}]*width:\s*48px/);
   assert.match(css, /#throttle\s*\{[^}]*height:\s*40vh/);
   const js = read('../../js/ui/touch.js');
   assert.match(js, /pointerType !== 'touch'/);

@@ -1,32 +1,94 @@
-/* css/wheel.css — D1-16: bánh xe câu + lưới cử chỉ. Giữ 💬 không bật hộp chọn chữ / menu hệ thống. */
+/* H-TOUCH: approved HUD-Mobile-Wheel geometry, original UI3 sprite and DS themes. */
 #btnChat, #chatPhraseBtn { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: none; }
-
-.wheelRoot { position: fixed; inset: 0; z-index: 46; pointer-events: none; touch-action: none;
-  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-.wheelRoot button { pointer-events: auto; }
-.wheelRing { position: fixed; left: 0; top: 0; width: 0; height: 0; }
-/* nền tròn mờ sau vòng: tách bánh xe khỏi các nút HUD phía sau */
-.wheelRing::before { content: ''; position: absolute; left: -160px; top: -160px; width: 320px; height: 320px; border-radius: 50%;
-  background: radial-gradient(rgba(6, 14, 24, .55), rgba(6, 14, 24, .35) 70%, rgba(6, 14, 24, 0)); pointer-events: none; }
-
-.wheelBtn { position: absolute; transform: translate(-50%, -50%); box-sizing: border-box;
-  min-width: 48px; min-height: 48px; max-width: 116px; padding: 7px 9px;
-  border: 1px solid rgba(255, 255, 255, .34); border-radius: 14px;
-  background: rgba(8, 22, 36, .92); color: #f2f7fc; font: inherit; font-size: 12px; line-height: 1.25;
-  text-align: center; width: max-content; overflow-wrap: break-word; }
-.wheelBtn.on { border-color: rgba(255, 210, 77, .95); background: rgba(255, 210, 77, .3); }
-.wheelBtn.off { opacity: .38; }
-
-.wheelGrid { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
-  width: min(94vw, 560px); max-height: 78vh; overflow: auto; padding: 10px;
-  border: 1px solid rgba(255, 255, 255, .22); border-radius: 16px;
-  background: rgba(6, 18, 30, .95); pointer-events: auto; }
-.wheelCell { position: static; transform: none; max-width: none; width: auto; }
-
-.wheelEmoteBtn { min-height: 48px; }
-
-@media (max-width: 520px) {
-  .wheelGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .wheelBtn { max-width: 96px; font-size: 11px; }
+.wheelRoot {
+  position: fixed; inset: 0; z-index: calc(var(--z-phone) + 1); pointer-events: auto; touch-action: none;
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+  background: color-mix(in srgb, var(--ink) 74%, transparent); color: var(--ink);
+  font: var(--label-weight) var(--body-size)/var(--body-s-line) var(--font-ui);
 }
+.wheelRoot button { pointer-events: auto; cursor: pointer; font: inherit; }
+[data-theme="night"] .wheelRoot { background: color-mix(in srgb, var(--bg-deep) 74%, transparent); }
+/* Legacy HUD uses :is() with id specificity. Keep the new wheel above that skin. */
+#wheel .wheelBtn, #wheel .wheelGrid { background: var(--glass-solid); color: var(--ink); border-color: var(--line); font-family: var(--font-ui); }
+#wheel .wheelQuickItem { background: transparent; border: 0; }
+#wheel .wheelBtn.on, #wheel .wheelBtn:active { background: var(--accent); color: var(--on-accent); }
+body:has(#wheel:not(.hidden)) :is(#hud, #touchControls, #resident-coach, #coach-overlay, #experience-near, #toast, #banner, #prompt, #phoneLauncher) { visibility: hidden; }
+.wheelRing { position: fixed; left: 0; top: 0; width: 0; height: 0; }
+.wheelRing::before {
+  content: ''; position: absolute; left: -172px; top: -172px; width: 344px; height: 344px;
+  border-radius: var(--radius-pill); box-shadow: var(--shadow-2);
+  background: var(--glass-solid); pointer-events: none;
+}
+.wheelQuick .wheelRing::before {
+  background: repeating-conic-gradient(from calc(1deg - var(--wheel-sector, 45deg)/2), var(--glass-solid) 0deg calc(var(--wheel-sector, 45deg) - 2deg), transparent calc(var(--wheel-sector, 45deg) - 2deg) var(--wheel-sector, 45deg));
+  mask-image: radial-gradient(circle, transparent 66px, var(--ink) 67px);
+}
+.wheelQuick .wheelRing:has(.wheelQuickItem:is(.on, :hover))::before {
+  background: conic-gradient(from calc(1deg + var(--wheel-active, 0deg) - var(--wheel-sector, 45deg)/2), var(--accent) 0deg calc(var(--wheel-sector, 45deg) - 2deg), transparent 0deg), repeating-conic-gradient(from calc(1deg - var(--wheel-sector, 45deg)/2), var(--glass-solid) 0deg calc(var(--wheel-sector, 45deg) - 2deg), transparent calc(var(--wheel-sector, 45deg) - 2deg) var(--wheel-sector, 45deg));
+}
+.wheelRing:has(>.wheelQuickItem:nth-child(1):is(.on, :hover)) { --wheel-active: 0deg; }
+.wheelRing:has(>.wheelQuickItem:nth-child(2):is(.on, :hover)) { --wheel-active: var(--wheel-sector, 45deg); }
+.wheelRing:has(>.wheelQuickItem:nth-child(3):is(.on, :hover)) { --wheel-active: calc(var(--wheel-sector, 45deg)*2); }
+.wheelRing:has(>.wheelQuickItem:nth-child(4):is(.on, :hover)) { --wheel-active: calc(var(--wheel-sector, 45deg)*3); }
+.wheelRing:has(>.wheelQuickItem:nth-child(5):is(.on, :hover)) { --wheel-active: calc(var(--wheel-sector, 45deg)*4); }
+.wheelRing:has(>.wheelQuickItem:nth-child(6):is(.on, :hover)) { --wheel-active: calc(var(--wheel-sector, 45deg)*5); }
+.wheelRing:has(>.wheelQuickItem:nth-child(7):is(.on, :hover)) { --wheel-active: calc(var(--wheel-sector, 45deg)*6); }
+.wheelRing:has(>.wheelQuickItem:nth-child(8):is(.on, :hover)) { --wheel-active: calc(var(--wheel-sector, 45deg)*7); }
+#wheel .wheelQuickItem:is(.on, :hover) { background: transparent; color: var(--on-accent); }
+.wheelBtn {
+  position: absolute; transform: translate(-50%, -50%); box-sizing: border-box;
+  min-width: 48px; min-height: 48px; width: 84px; max-width: 116px; padding: var(--space-1);
+  border: 1px solid var(--line); border-radius: var(--radius-card);
+  background: var(--glass-solid); color: var(--ink); text-align: center; overflow-wrap: break-word;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1);
+}
+.wheelQuickItem { height: 76px; border: 0; background: transparent; }
+.wheelIcon { width: 36px; height: 36px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent-ink); }
+.wheelIcon .u3-icon { width: 20px; height: 20px; }
+.wheelBtn:nth-child(4n) .wheelIcon { background: var(--sun-soft); color: var(--sun-ink); }
+.wheelBtn:nth-child(5n) .wheelIcon { background: var(--green-soft); color: var(--green); }
+.wheelBtn:nth-child(6n) .wheelIcon, .wheelBtn:nth-child(7n) .wheelIcon { background: var(--teal-soft); color: var(--teal); }
+.wheelBtn.on, .wheelBtn:active { background: var(--accent); color: var(--on-accent); box-shadow: var(--glow-accent); }
+.wheelBtn:disabled { background: var(--glass-solid); color: var(--ink-2); cursor: default; }
+.wheelRoot button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.wheelCentre {
+  position: fixed; transform: translate(-50%, -50%); width: 116px; height: 116px; padding: var(--space-3);
+  border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  font-family: var(--font-display) !important; font-size: var(--data-m-size) !important; line-height: var(--body-s-line) !important;
+}
+.wheelNote, .wheelClose { position: fixed; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--glass-solid); color: var(--ink); box-shadow: var(--shadow-1); }
+.wheelNote { max-width: calc(100vw - 24px); width: max-content; min-height: 36px; padding: var(--space-2) var(--space-3); text-align: center; }
+.wheelClose { min-height: 48px; padding: 0 var(--space-5) 0 var(--space-3); }
+.wheelClose .wheelIcon { background: transparent; color: inherit; width: 24px; }
+.wheelGrid {
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2);
+  width: min(94vw, 560px); max-height: calc(100dvh - 160px); overflow: auto; padding: var(--space-3);
+  border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--glass-solid); pointer-events: auto;
+}
+.wheelCell { position: static; transform: none; max-width: none; width: auto; }
+/* Long legacy phrases stay readable; the direct eight actions retain the wheel. */
+#wheelRing:has(.wheelItem) {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2);
+  width: min(94vw, 560px); max-height: calc(100dvh - 160px); overflow: auto;
+  padding: var(--space-3); transform: translate(-50%, -50%); background: var(--glass-solid); border-radius: var(--radius-panel);
+}
+#wheelRing:has(.wheelItem)::before { display: none; }
+#wheel .wheelItem { position: static; transform: none; width: auto; max-width: none; flex-direction: row; justify-content: flex-start; text-align: left; padding: var(--space-2); }
+#wheel:has(.wheelItem) .wheelCentre { top: 12px !important; transform: translateX(-50%); height: 48px; width: min(280px, 80vw); border-radius: var(--radius-pill); padding: var(--space-2); }
+#wheel:has(.wheelItem) .wheelNote { display: none; }
+#wheel:has(.wheelItem) .wheelClose { top: auto !important; bottom: max(var(--space-3), env(safe-area-inset-bottom)); }
+.wheelEmoteBtn { min-height: 48px; display: inline-flex; gap: var(--space-2); align-items: center; }
+.wheelEmoteBtn .wheelIcon { width: 24px; height: 24px; }
+[data-theme="night"] .wheelIcon { background: var(--fill-quiet); color: var(--ink); }
+@media not (prefers-reduced-transparency: reduce) {
+  [data-glass="blur"] .wheelRoot { backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+}
+@media (max-width: 520px) { .wheelGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-height: 500px) and (orientation: landscape) {
+  .wheelNote { top: 12px !important; left: 44px !important; transform: none; max-width: 180px; }
+  .wheelClose { top: calc(50% - 24px) !important; left: auto !important; right: max(44px, env(safe-area-inset-right)); transform: none; }
+  .wheelGrid { max-height: calc(100dvh - 48px); width: min(55vw, 560px); }
+}
+@media (max-width: 359px) { .wheelRing::before { width: 300px; height: 300px; left: -150px; top: -150px; } .wheelBtn { width: 72px; } }
+@media (prefers-reduced-motion: reduce) { .wheelRoot * { transition: none !important; animation: none !important; } }
