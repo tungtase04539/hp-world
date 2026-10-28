@@ -11,6 +11,7 @@ import { seatCafe } from './life_transport.js';
 import { sitAt,standUp } from './ui/bench.js';
 import { makeHumanoid } from './character.js';
 import { createSoloLife } from './life_solo.js';
+import {CHECKINS} from './shared/life2.js';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const errors={come_closer:['Đến gần điểm này đã nhá.','Come closer first.'],join_first:['Ngồi vào chỗ trước nhé.','Join first.'],full:['Đủ người rồi, đứng xem một lát nhé.','Full. You can watch.'],illegal_move:['Nước này chưa đúng luật.','Illegal move.'],waiting_opponent:['Đang chờ người cùng chơi.','Waiting for opponent.'],wait_turn:['Chờ đến lượt nhé.','Wait for your turn.'],missed:['Hụt rồi, thử nhịp sau nhé.','Missed. Try the next flight.'],morning_only:['Nhóm tập lúc 5–7 giờ sáng.','Exercise runs from 05:00 to 07:00.'],too_fast:['Chậm nhịp một chút nhé.','A little slower.'],insufficient_funds:['Ví chưa đủ tiền.','Insufficient balance.'],next_waypoint:['Đi tiếp theo điểm chỉ đường nhé.','Follow the next waypoint.'],walk_slowly:['Đi thong thả, đủ vòng mới tính nhé.','Walk the whole lap.'],start_exercise:['Bắt đầu bài tập trước nhé.','Start an exercise first.']};
 const awards={cafe_regular:['Khách quen vỉa hè','Sidewalk regular'],garden_chess:['Bạn cờ vườn hoa','Garden chess friend'],morning_rhythm:['Đều nhịp buổi sáng','Morning rhythm'],lake_lap:['Một vòng Tam Bạc','Tam Bạc lap'],shuttle_ten:['Chuyền cầu khéo','Shuttle rally']};
@@ -86,14 +87,12 @@ export function initLife(ctx) {
     if(audioContext&&exercise&&morning(hour)&&near(ctx.pState.pos,active,12)&&t-lastSound>=1000){lastSound=t;const o=audioContext.createOscillator(),g=audioContext.createGain();o.frequency.value=[262,330,392,330,294,349,392,294][Math.floor((t-exercise.start)/1000)%8];g.gain.setValueAtTime(.015,audioContext.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.2);o.connect(g).connect(audioContext.destination);o.start();o.stop(audioContext.currentTime+.21);}
   });
   function mount(host,phone,params) {
-    let alive=true,selected=null,rendered=null,heroImage=null;const en=phone.lang==='en',tr=(vi,enText)=>en?enText:vi;
+    let alive=true,selected=null,rendered=null;const en=phone.lang==='en',tr=(vi,enText)=>en?enText:vi;
     if(params?.point)active=LIFE_POINTS.find(p=>p.id===params.point)||null;
     const root=el('section',undefined,'pc-kit pc-life');host.append(root);
     for(const event of ['keydown','keyup','pointerdown','wheel'])root.addEventListener(event,e=>e.stopPropagation());
     const notice=el('p','', 'life-notice');notice.setAttribute('role','status');
     const body=el('div');root.append(notice,body);
-    // One real-world thumbnail per opening; no fixture art and no per-frame readback.
-    const offPreview=on('rendered',()=>{offPreview();if(!alive)return;try{heroImage=ctx.renderer?.domElement?.toDataURL('image/webp',.6)||null;rendered=null;render();}catch{}});
     const button=(parent,text,fn)=>{const b=el('button',text,'pc-btn');b.type='button';b.onclick=fn;parent.append(b);return b;};
     async function act(action,extra={}){
       if(seating)return;
@@ -115,7 +114,7 @@ export function initLife(ctx) {
       rendered=null;render();
     }
     function render(){
-      if(!alive)return;const s=active&&states.get(active.id),signature=JSON.stringify([active?.id,s&&[s.players,s.you,s.seat,s.game,s.flight,s.hits,s.progress,s.achievements,s.balance],pending?.requestId,Math.floor(ctx.dayNight.activityHour(activityNow()))]);
+      if(!alive)return;const s=active&&states.get(active.id),signature=JSON.stringify([active?.id,s&&[s.players,s.you,s.seat,s.game,s.flight,s.hits,s.progress,s.achievements,s.balance],pending?.requestId,Math.floor(ctx.dayNight.activityHour(activityNow())),ctx.life2?.stamps]);
       if(signature===rendered)return;rendered=signature;body.replaceChildren();
       if(active)body.append(el('h2',tr('Hoạt động phố mình','Life around town')));
       if(pending)button(body,tr('Thử lại yêu cầu đang chờ','Retry pending request'),()=>{active=LIFE_POINTS.find(p=>p.id===pending.point);act(pending.action,pending.extra);});
@@ -123,12 +122,13 @@ export function initLife(ctx) {
       if(!active){
         const distance=p=>Math.hypot(p.x-ctx.pState.pos.x,p.z-ctx.pState.pos.z),points=[...LIFE_POINTS].sort((a,b)=>distance(a)-distance(b)),featured=points.find(p=>p.kind==='shuttle');
         const visit=p=>{active=p;rendered=null;render();command(p,'poll');};
-        if(featured){const feature=el('article',undefined,'a4-life-feature'),art=el('div',undefined,'a4-life-art');if(heroImage){const image=el('img');image.src=heroImage;image.alt='';art.append(image);}else art.append(ui3Icon('opera'));art.append(el('span',tr('Gợi ý hôm nay','Today’s suggestion'),'u3-chip u3-chip-glass'));feature.append(art);const caption=el('div',undefined,'a4-life-feature-caption'),copy=el('div');copy.append(el('h3',en?featured.en:featured.vi),el('small',Math.round(distance(featured))+' m · '+tr('Cùng giữ cầu 10 lượt','Keep a ten-pass rally')));caption.append(copy);button(caption,tr('Thử ngay','Try now'),()=>visit(featured)).classList.add('a4-primary');feature.append(caption);body.append(feature);}
-        body.append(el('h3',tr('Gần bạn','Nearby')));
+        if(featured){const feature=el('article',undefined,'a4-life-feature'),art=el('div',undefined,'a4-life-art');const image=el('img');image.src='assets/brand/ui3-out/hero-day.webp';image.alt='';image.loading='lazy';art.append(image);art.append(el('span',tr('Gợi ý hôm nay','Today’s suggestion'),'u3-chip u3-chip-glass'));feature.append(art);const caption=el('div',undefined,'a4-life-feature-caption'),copy=el('div');copy.append(el('h3',en?featured.en:featured.vi),el('small',Math.round(distance(featured))+' m · '+tr('Cùng giữ cầu 10 lượt','Keep a ten-pass rally')));caption.append(copy);const tryNow=button(caption,'',()=>visit(featured));tryNow.append(ui3Icon('play',{size:18}),document.createTextNode(tr('Thử ngay','Try now')));tryNow.classList.add('a4-primary');feature.append(caption);body.append(feature);}
+        const nearbyHeading=el('div',undefined,'a4-section-heading');nearbyHeading.append(el('h3',tr('Gần bạn','Nearby')));const allMap=button(nearbyHeading,tr('Xem trên bản đồ','View map'),()=>phone.openApp('maps'));allMap.classList.add('a4-inline-link');body.append(nearbyHeading);
         const list=el('div',undefined,'a4-life-list');body.append(list);
         const kinds=new Set(),nearby=points.filter(p=>{if(kinds.has(p.kind))return false;kinds.add(p.kind);return true;});
         const more=el('details',undefined,'a4-life-more');more.append(el('summary',tr('Tất cả địa điểm','All locations')+' · '+points.length));const moreList=el('div',undefined,'a4-life-list');more.append(moreList);
-        for(const p of points){const row=el('article',undefined,'a4-life-row');const glyph=ui3Icon(({cafe:'tea',chess:'token',exercise:'activities',shuttle:'play'})[p.kind]||'activities');row.append(glyph);const copy=el('div');copy.append(el('strong',en?p.en:p.vi));const metres=Math.round(distance(p));copy.append(el('small',new Intl.NumberFormat(en?'en-US':'vi-VN').format(metres)+' m'));row.append(copy);const view=button(row,tr('Xem','View'),()=>visit(p));view.dataset.coach=p.kind==='cafe'?'life.cafe.view':'life.view.'+p.id;view.setAttribute('aria-label',tr('Xem hoạt động: ','View activity: ')+(en?p.en:p.vi));(nearby.includes(p)?list:moreList).append(row);}body.append(more);return;
+        for(const p of points){const row=el('article',undefined,'a4-life-row a4-life-'+p.kind);const glyph=ui3Icon(({cafe:'tea',chess:'token',exercise:'activities',shuttle:'play'})[p.kind]||'activities');row.append(glyph);const copy=el('div');const view=button(copy,en?p.en:p.vi,()=>visit(p));view.classList.add('a4-life-name');view.dataset.coach=p.kind==='cafe'?'life.cafe.view':'life.view.'+p.id;const metres=Math.round(distance(p));copy.append(el('small',new Intl.NumberFormat(en?'en-US':'vi-VN').format(metres)+' m · '+(p.kind==='exercise'?tr('05:00–07:00','05:00–07:00'):tr('Đang mở','Open'))));row.append(copy);const route=button(row,'',()=>{setDestination({...p,label:en?p.en:p.vi});phone.openApp('maps');});route.append(ui3Icon('navigate',{size:20}));route.classList.add('a4-life-route');route.setAttribute('aria-label',tr('Chỉ đường: ','Directions: ')+(en?p.en:p.vi));(nearby.includes(p)?list:moreList).append(row);}
+        const stamps=ctx.life2?.stamps||[],next=CHECKINS.find(p=>!stamps.includes(p.id)),checkin=button(body,'',()=>phone.openApp('activities',{activity:'thu-vui',leisure:'photo'}));checkin.classList.add('a4-checkin-card');checkin.append(ui3Icon('stamp',{size:28}));const text=el('span',undefined,'a4-checkin-copy');text.append(el('strong',tr('Dấu check-in','Check-in stamps')+' · '+stamps.length+'/'+CHECKINS.length));const bar=el('progress');bar.max=CHECKINS.length;bar.value=stamps.length;bar.setAttribute('aria-label',tr('Dấu check-in đã có','Check-in stamps collected'));text.append(bar);if(next)text.append(el('small',tr('Tiếp theo: ','Next: ')+(en?next.en:next.vi)+' · '+Math.round(distance(next))+' m'));checkin.append(text);body.append(more);return;
       }
       const p=active;button(body,tr('← Các điểm khác','← Other places'),()=>{active=null;rendered=null;render();});body.append(el('h3',en?p.en:p.vi));
       button(body,tr('Chỉ đường tới đây','Directions here'),()=>{setDestination({...p,label:en?p.en:p.vi});phone.openApp('maps');});
@@ -180,7 +180,7 @@ export function initLife(ctx) {
       if(root._shuttle&&s?.flight){root._shuttle.value=Math.min(1600,t-s.flight.at);root._turn.textContent=s.flight.to===s.you?tr('Sắp đến lượt mình','Your turn next'):tr('Đang chuyền cho bạn cùng chơi','Passing to another player');}
       if(root._clock&&s?.game){const g=s.game,ready=!online()||s.npc||s.players>=2;root._clock.textContent=g.clock.map((n,i)=>Math.max(0,Math.ceil((n-(!g.winner&&ready&&(i===0?'red':'black')===g.turn?Math.max(0,t-g.at):0))/1000))+' s').join(' / ');}
     },100);
-    app.unmount=()=>{alive=false;offPreview();clearInterval(timer);root.remove();};render();
+    app.unmount=()=>{alive=false;clearInterval(timer);root.remove();};render();
     if(active)command(active,'poll');
   }
   function buildWorld(){
