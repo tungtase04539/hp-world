@@ -28,3 +28,15 @@
 .club-app .club-chess .pc-btn{padding:0;min-width:0;min-height:44px;font-size:clamp(16px,4vw,26px)}
 .club-app .club-chess [aria-pressed=true]{outline:3px solid var(--accent);outline-offset:-3px}
 .club-app .club-match{overflow-x:auto;max-width:100%}
+.club-app .club-weekly h3{font:600 var(--label-size)/var(--label-line) var(--font-ui);color:var(--ink-2)}
+.club-app .club-weekly-count{font:700 30px/32px var(--font-data);color:var(--accent)}
+.club-app .club-weekly>p:last-child{font-size:var(--label-size);line-height:18px;color:var(--ink-2)}
+.club-app .u3-app-tabs .pc-btn{white-space:nowrap;padding-inline:var(--space-1)}
+.club-app .club-identity h3{font:800 24px/28px var(--font-display)}
+.club-identity>div{min-width:0}
+.club-identity-badge{position:relative;flex:none;display:block;width:56px;height:64px}
+.club-level-badge{position:absolute;right:-4px;bottom:-2px;display:grid;place-items:center;width:24px;height:24px;border-radius:var(--radius-pill);background:var(--accent);color:var(--on-accent);font:700 15px/15px var(--font-data);box-shadow:0 0 0 2px var(--glass-solid)}
+.club-role{display:inline-block;font-size:var(--micro-size);font-weight:600;line-height:18px;padding:0 var(--space-2);border-radius:var(--radius-pill);background:var(--accent-soft);color:var(--accent-ink)}
+#phone .club-app.u3-apps3 .u3-app-tabs [role=tab][aria-selected=true]{background:var(--teal-soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--teal)}
+#phone .club-app .club-feature{background:radial-gradient(120% 140% at 100% 0%,var(--sun-soft),transparent 55%),var(--glass-solid)}
+#phone .club-app .club-identity{background:radial-gradient(120% 140% at 0% 0%,var(--teal-soft),transparent 70%),var(--glass-solid)}

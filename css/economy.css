@@ -4,6 +4,7 @@
 .pc-wallet .pc-wallet-balance{display:flex;flex-direction:column;gap:var(--space-1);min-height:124px;padding:14px var(--space-4);border-radius:var(--radius-tile);background:var(--accent);color:var(--on-accent);box-shadow:var(--glow-accent)}
 .pc-wallet-balance-label{display:flex;align-items:center;gap:var(--space-2);font-size:var(--label-size);font-weight:700}
 .pc-wallet-amount{font:700 44px/44px var(--font-data);font-variant-numeric:tabular-nums}
+.pc-wallet-unit{font-size:28px}
 .pc-wallet-balance-note{margin-top:auto;font-size:var(--micro-size);font-weight:600}
 .pc-wallet-spending{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-2)}
 .pc-wallet .pc-wallet-spending button{display:flex;flex-direction:column;gap:var(--space-1);min-height:84px;padding:var(--space-2) var(--space-1);border-radius:var(--radius-card);background:var(--card);font-size:var(--label-size);line-height:var(--label-line)}
@@ -34,3 +35,17 @@
 .pc-wallet-content:is([data-page=shop],[data-page=owned],[data-page=furniture]) .pc-card>.pc-btn{width:auto;min-width:44px;padding-inline:var(--space-3)}
 .pc-wallet-content>.pc-btn{grid-column:1/-1}
 .pc-wallet>h3{font:700 18px/20px var(--font-display)}
+.pc-wallet .pc-wallet-shop-header{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);min-height:20px}
+.pc-wallet .pc-wallet-shop-header[hidden]{display:none}
+.pc-wallet .pc-wallet-shop-header h3{font:700 18px/20px var(--font-display)}
+.pc-wallet .pc-wallet-shop-header .pc-btn{padding:0 var(--space-2);border:0;background:transparent;box-shadow:none;color:var(--teal);white-space:nowrap}
+.pc-wallet>.u3-app-tools{margin-top:var(--space-1)}
+#phone .pc-wallet .pc-wallet-shop-header .pc-btn{color:var(--teal)}
+.pc-wallet-content:is([data-page=shop],[data-page=owned],[data-page=furniture]) .pc-card{gap:var(--space-1)}
+.pc-wallet-spending svg{width:32px;height:32px;padding:7px;border-radius:var(--radius-pill);background:var(--accent-soft);color:var(--accent-ink)}
+.pc-wallet-spending [aria-pressed=true] svg{background:var(--accent);color:var(--on-accent)}
+.pc-wallet-spending button:nth-child(2) svg{background:var(--sun-soft);color:var(--sun-ink)}
+.pc-wallet-spending button:nth-child(3) svg{background:var(--teal-soft);color:var(--teal)}
+.pc-wallet-spending button:nth-child(4) svg{background:var(--green-soft);color:var(--green)}
+.pc-wallet .pc-wallet-art{position:relative}
+.pc-wallet button.pc-wallet-art::after{content:'360°';position:absolute;right:var(--space-2);bottom:var(--space-1);font:600 var(--micro-size)/var(--micro-line) var(--font-data);color:var(--ink)}
