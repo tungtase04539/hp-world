@@ -24,16 +24,29 @@
 .talent-branch-top{display:flex;align-items:center;gap:var(--space-1);width:100%}
 .talent-branch-top .talent-branch-count{margin-left:auto}
 .talent-branch-top .talent-branch-lock{position:static;flex:none}
-.talent-branch-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:var(--label-size);line-height:var(--label-line);min-height:32px}
-.talent-app .talent-branches button{height:84px;min-height:84px;gap:var(--space-1);padding:var(--space-2)}
+.talent-branch-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:var(--label-size);line-height:var(--label-line);font-weight:700}
+.talent-app .talent-branches button{min-height:84px;gap:var(--space-1);padding:var(--space-2)}
+.talent-branch-dots{display:flex;gap:2px;margin-left:auto}
+.talent-branch-dots i{width:5px;height:5px;border-radius:var(--radius-pill);background:var(--fill-quiet)}
+.talent-branch-dots [data-state=learned]{background:var(--accent)}
+.talent-branch-dots [data-state=available]{background:var(--sun);box-shadow:0 0 0 2px var(--sun-soft)}
+.talent-branch-count.is-available{color:var(--accent-ink);font-weight:700}
 .talent-app .talent-branches [data-locked=true]{border-style:dashed;background:var(--bg-deep)}
 .talent-layout{padding:var(--space-4);border:1px solid var(--line);border-radius:var(--radius-tile);background:var(--card);box-shadow:var(--shadow-1)}
+.talent-tree-heading{display:flex;align-items:center;gap:var(--space-2)}
+.talent-tree-heading h3{flex:1}
+.talent-tree-count{color:var(--ink-2);font:600 16px/20px var(--font-data)}
 .talent-tree{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--space-2);list-style:none;padding:0;margin:var(--space-3) 0}
-.talent-tree::before{content:'';position:absolute;left:10%;right:10%;top:23px;border-top:2px dashed var(--line)}
-.talent-tree li{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);min-width:0;z-index:1}
+.talent-tree li{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--space-2);min-width:0;z-index:1}
+.talent-tree li:not(:last-child)::after{content:'';position:absolute;left:50%;width:calc(100% + var(--space-2));top:23px;border-top:2px dashed var(--line);z-index:-1}
+.talent-tree li[data-link=learned]:not(:last-child)::after{border-top:3px solid var(--accent)}
+.talent-tree li[data-link=available]:not(:last-child)::after{height:3px;border:0;background:linear-gradient(90deg,var(--accent),var(--sun))}
+.talent-tree button{position:relative}
 .talent-app .talent-tree button{width:48px;height:48px;padding:0;border-radius:var(--radius-pill);border:2px dashed var(--line);background:var(--bg-deep);color:var(--ink-2)}
 .talent-app .talent-tree [data-state=learned]{background:var(--accent);color:var(--on-accent);border-style:solid}
 .talent-app .talent-tree [data-state=available]{background:var(--sun);color:var(--on-sun);border-style:solid}
+.talent-app .talent-tree [data-state=learned]{border:3px solid var(--card);box-shadow:0 0 0 1px var(--accent),var(--glow-accent)}
+.talent-app .talent-tree [data-state=available]{border:3px solid var(--card);box-shadow:0 0 0 2px var(--sun-ink),var(--glow-accent)}
 .talent-app .talent-tree [aria-pressed=true]{outline:2px solid var(--accent);outline-offset:2px}
 .talent-node-label{font-size:var(--micro-size);line-height:var(--micro-line);text-align:center}
 .talent-app .talent-detail{border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:var(--space-3) 0 0;display:flex;flex-direction:column;gap:var(--space-2)}

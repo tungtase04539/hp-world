@@ -20,14 +20,14 @@ export function storyMessages(progress, lang = 'vi') {
   return messages;
 }
 export function registerMessages(registerPhoneApp, game = null) {
-  let host, ctx, selected, current = 'all', off = [], ready = false, composing = false, root, logNode, dismissMenu;
-  const life = lifecycle(), threads = new Map(), muted = new Set(); let account, dmQueue=Promise.resolve();
+  let host, ctx, selected, current = 'all', off = [], ready = false, composing = false, root, logNode, dismissMenu, inboxTrigger;
+  const life = lifecycle(), threads = new Map(), muted = new Set(), claiming = new Map(); let account, dmQueue=Promise.resolve();
   let historySource, historyOff;
   const phraseLabel = phrase => (ctx.lang==='en'?phrase.en:phrase.vi).replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u,'');
   const label = p => p?.label || p?.displayName || 'Linh';
   const fno = p => Number(p?.fno ?? p?.id);
   const progress = () => ctx.game?.questPhoneData?.().progress || [];
-  const back = () => {if(root?.querySelector('.social-menu')&&selected){dismissMenu?.();return true;} if (selected || current !== 'all') { selected = null; current = 'all'; render(); return true; } return false; };
+  const back = () => {const tools=root?.querySelector('.social-inbox-tools');if(tools&&!tools.hidden){tools.hidden=true;inboxTrigger?.focus();return true;}if(root?.querySelector('.social-menu')&&selected){dismissMenu?.();return true;} if (selected || current !== 'all') { selected = null; current = 'all'; render(); return true; } return false; };
   function collectHistory(net){
     if(!net?.social || historySource===net.social)return;
     historyOff?.();historySource=net.social;threads.clear();muted.clear();account=net.hudIdentity?.().playerId;
@@ -57,7 +57,7 @@ export function registerMessages(registerPhoneApp, game = null) {
       render(); return true;
     },
     onBack:back,
-    unmount(){life.dispose();off.forEach(fn=>fn?.());off=[];host=null;ctx=null;selected=null;ready=false;logNode=null;dismissMenu=null;},
+    unmount(){life.dispose();off.forEach(fn=>fn?.());off=[];host=null;ctx=null;selected=null;ready=false;logNode=null;dismissMenu=null;inboxTrigger=null;},
   };
   registerPhoneApp(app);
   function header(title, subtitle='') {
@@ -76,7 +76,13 @@ export function registerMessages(registerPhoneApp, game = null) {
         const visible=records.filter(r=>r.group===group&&(current==='all'||current===group)&&(r.name+' '+r.preview).toLocaleLowerCase().includes(search.value.trim().toLocaleLowerCase()));
         if(!visible.length)continue;
         heading(content,({story:tr(ctx,'Dẫn chuyện','Story messages'),friends:tr(ctx,'Bạn bè','Friends'),club:tr(ctx,'Hội','Club'),mail:tr(ctx,'Thư quà','Gift mail'),calls:tr(ctx,'Cuộc gọi gần đây','Recent calls')})[group]);
-        const list=add(content,'div',null,'social-list');visible.forEach(r=>{const item=row(list,r.name,r.preview,r.run,r.online);if(group==='story')item.classList.add('social-story');});
+        const list=add(content,'div',null,'social-list');visible.forEach(r=>{
+          const wrap=r.mail?add(list,'article',null,'social-mail-row'):list;
+          const item=row(wrap,r.name,r.preview,r.run,r.online);if(group==='story')item.classList.add('social-story');
+          if(group==='club'||group==='mail'){const lead=item.querySelector('.social-avatar');lead.replaceChildren(icon(group==='club'?'flag':'gift',{size:24}));lead.classList.add(group==='club'?'social-club-icon':'social-gift-icon');}
+          if(r.mail){const amount=(r.mail.attachments||[]).filter(a=>a.kind==='money').reduce((sum,a)=>sum+a.amount,0);if(amount)add(item.querySelector('.social-copy'),'span',new Intl.NumberFormat(ctx.lang==='en'?'en-US':'vi-VN').format(amount)+' đ','social-mail-amount');
+            claimButton(wrap,r.mail,token,note,()=>{tabCount(navigation,'mail',records.filter(r=>r.mail&&claimable(r.mail)).length);paint();});}
+        });
       }
       if(!content.childNodes.length)status(content,ctx.solo&&['friends','club','mail'].includes(current)?tr(ctx,'Kết nối trực tuyến để xem mục này.','Connect online to view this section.'):tr(ctx,'Chưa có mục nào.','Nothing here yet.'));
     };
@@ -86,7 +92,8 @@ export function registerMessages(registerPhoneApp, game = null) {
     if(current==='calls'&&!getCallHistory().length)note.textContent=tr(ctx,'Chưa có cuộc gọi.','No calls yet.');
     if(current==='story'){showStory();return;}
     search.addEventListener('input',paint);paint();
-    const utilities=add(root,'div',null,'social-actions');
+    const utilities=add(root,'div',null,'social-actions social-inbox-tools');utilities.hidden=!!ctx.shell;
+    ctx.shell?.setHeader({action:{label:tr(ctx,'Tuỳ chọn hộp thư','Inbox options'),icon:'more',onClick:()=>{inboxTrigger=document.activeElement;utilities.hidden=!utilities.hidden;if(!utilities.hidden)utilities.querySelector('button')?.focus();}}});
     if(!ctx.solo) {action(utilities,tr(ctx,'Tải lại','Refresh'),render).classList.add('social-link');load();}
     action(utilities,tr(ctx,'Lịch sử cuộc gọi','Call history'),()=>{current='calls';render();}).classList.add('social-link');
     action(utilities,tr(ctx,'Mở trò chuyện trong game','Open game chat'),()=>{ctx.close();document.getElementById('btnChat')?.click();}).classList.add('social-link');
@@ -98,7 +105,7 @@ export function registerMessages(registerPhoneApp, game = null) {
         const response=results[i].status==='fulfilled'?results[i].value:null;
         if(!response?.ok){note.textContent=tr(ctx,'Một số mục chưa tải được. Bấm Tải lại để thử lại.','Some items could not load. Refresh to retry.');continue;}
         if(i===0)for(const f of response.friends||[])records.push({group:'friends',name:f.displayName||`#${f.fno}`,preview:threads.get(Number(f.fno))?.at(-1)?.text||(f.online?tr(ctx,'Đang trực tuyến','Online'):tr(ctx,'Ngoại tuyến','Offline')),online:f.online,run:()=>openThread({...f,id:f.fno,kind:'player'})});
-        else for(const mail of response.data||[])records.push({group:'mail',name:ctx.lang==='en'?mail.subjectEn:mail.subjectVi,preview:ctx.lang==='en'?mail.bodyEn:mail.bodyVi,run:()=>showMail(mail)});
+        else for(const mail of response.data||[])records.push({group:'mail',name:ctx.lang==='en'?mail.subjectEn:mail.subjectVi,preview:ctx.lang==='en'?mail.bodyEn:mail.bodyVi,mail,run:()=>showMail(mail)});
       }
       const club=results[2].status==='fulfilled'?results[2].value:null;if(club?.ok&&club.member){const c=club.clubs?.find(c=>c.id===club.member.club_id);if(c)records.push({group:'club',name:c.name,preview:club.messages?.at(-1)?.text||c.notice||tr(ctx,'Chuyện hội','Club chat'),run:()=>ctx.openApp('club',{tab:'chat'})});}
       const mail=results[1].status==='fulfilled'?results[1].value:null;if(mail?.ok)tabCount(navigation,'mail',(mail.data||[]).filter(m=>!m.claimedAt&&(!m.expiresAt||new Date(m.expiresAt).getTime()>Date.now())).length);
@@ -118,16 +125,21 @@ export function registerMessages(registerPhoneApp, game = null) {
     const token=life.next();selected={kind:'mail'};root=body(host);header(tr(ctx,'Thư quà','Gift mail'));
     const card=add(root,'article',null,'social-card');heading(card,ctx.lang==='en'?mail.subjectEn:mail.subjectVi);
     add(card,'p',ctx.lang==='en'?mail.bodyEn:mail.bodyVi);add(card,'p',(mail.attachments||[]).map(a=>a.kind==='money'?`${a.amount} đ`:a.itemId).join(' · '));
-    const note=status(card);let pending=false;const expired=mail.expiresAt&&new Date(mail.expiresAt).getTime()<=Date.now();
-    const claim=action(card,mail.claimedAt?tr(ctx,'Đã nhận','Claimed'):expired?tr(ctx,'Đã hết hạn','Expired'):tr(ctx,'Nhận quà','Claim gift'),async()=>{
-      if(pending||claim.disabled)return;pending=true;claim.disabled=true;
-      try{
-        const result=await ctx.net.platform('mail/'+encodeURIComponent(mail.id)+'/claim','POST',{});
-        if(!life.valid(token))return;
-        if(!result?.ok)throw Error(result?.error||tr(ctx,'Chưa nhận được quà.','Could not claim the gift.'));
-        mail.claimedAt=new Date().toISOString();claim.textContent=tr(ctx,'Đã nhận','Claimed');
-      }catch(e){if(life.valid(token)){note.textContent=e.message;claim.disabled=false;}}finally{pending=false;}
-    },true);claim.disabled=!!mail.claimedAt||!!expired;
+    claimButton(card,mail,token,status(card));
+  }
+  function claimable(mail){return !mail.claimedAt&&(!mail.expiresAt||new Date(mail.expiresAt).getTime()>Date.now());}
+  function claimButton(parent,mail,token,note,done){
+    const key=String(ctx.net?.hudIdentity?.().playerId)+'/'+mail.id;
+    const observe=async request=>{try{const result=await request;if(!life.valid(token))return;
+      if(!result?.ok)throw Error(result?.error||tr(ctx,'Chưa nhận được quà.','Could not claim the gift.'));
+      mail.claimedAt=new Date().toISOString();claim.textContent=tr(ctx,'Đã nhận','Claimed');done?.();
+    }catch(e){if(life.valid(token)){note.textContent=e.message;claim.disabled=false;}}};
+    const claim=action(parent,mail.claimedAt?tr(ctx,'Đã nhận','Claimed'):!claimable(mail)?tr(ctx,'Đã hết hạn','Expired'):tr(ctx,'Nhận quà','Claim gift'),()=>{
+      if(claiming.has(key)||claim.disabled||!claimable(mail))return;claim.disabled=true;
+      let sent;try{sent=ctx.net.platform('mail/'+encodeURIComponent(mail.id)+'/claim','POST',{});}catch(e){sent=Promise.reject(e);}
+      const request=Promise.resolve(sent).finally(()=>claiming.delete(key));
+      claiming.set(key,request);observe(request);
+    },true);claim.disabled=!claimable(mail)||claiming.has(key);claim.classList.add('social-claim');if(claimable(mail))claim.insertBefore(icon('download-message',{size:18}),claim.firstChild);if(claiming.has(key))observe(claiming.get(key));return claim;
   }
   function paintLog(){
     if(!logNode?.isConnected || !selected)return;logNode.replaceChildren();

@@ -1,3 +1,5 @@
+import { SPAWNS } from '../shared/spawns.js';
+import { icon } from '../ui3/icon.js';
 import { tr, add, action, iconButton, avatar, body, tabs, tabCount, heading, status, row, lifecycle } from './social-ui.js';
 
 // Game-specific contact actions are supplied by apps.js, their existing owner.
@@ -32,11 +34,8 @@ export function registerFriends(registerPhoneApp, contacts) {
     else load();
     met(root);
     if(ctx.solo)return;
-    const card=add(root,'section',null,'social-card social-group');heading(card,tr(ctx,'Nhóm chuyến đi','Journey group'));
-    add(card,'p',tr(ctx,'Rủ bạn đi cùng, cùng khám phá phố Cảng.','Invite friends to explore the port city together.'));
-    action(card,tr(ctx,'Mở nhóm chuyến đi','Open journey groups'),()=>{current='groups';render();},true);
-    action(card,tr(ctx,'Chơi cùng bạn','Play together'),()=>{current='together';render();});
-    const privacy=add(root,'footer',null,'social-privacy'),privacyCopy=add(privacy,'span',tr(ctx,'Quản lý thông tin bạn bè nhìn thấy.','Manage what friends can see.'));
+    partyCard(root,token);
+    const privacy=add(root,'footer',null,'social-privacy');privacy.append(icon('eye',{size:16}));const privacyCopy=add(privacy,'span',tr(ctx,'Quản lý thông tin bạn bè nhìn thấy.','Manage what friends can see.'));
     const privacyButton=action(privacy,tr(ctx,'Riêng tư','Privacy'),()=>{selected={};current='add';render();});privacyButton.setAttribute('aria-label',tr(ctx,'Thêm bạn & quyền riêng tư','Add friends & privacy'));
     async function load(){
       try{
@@ -51,7 +50,8 @@ export function registerFriends(registerPhoneApp, contacts) {
         for(const f of [...people].sort((a,b)=>Number(!!b.online)-Number(!!a.online))){
           const person={id:Number(f.fno),label:f.displayName||`#${f.fno}`,kind:'player',data:f};
           const item=add(f.online?list:offlineList,'article',null,'social-friend');avatar(item,person.label,f.online);
-          const copy=add(item,'div',null,'social-copy');add(copy,'strong',person.label);add(copy,'span',(f.online?tr(ctx,'Đang trực tuyến','Online'):tr(ctx,'Ngoại tuyến','Offline'))+(f.area?' · '+f.area:''),'social-preview');
+          const copy=add(item,'div',null,'social-copy');add(copy,'strong',person.label);const presence=f.online?tr(ctx,'Đang trực tuyến','Online'):tr(ctx,'Ngoại tuyến','Offline'),place=f.area&&(SPAWNS.find(s=>s.id===f.area)?.name||tr(ctx,'Trong phố','In town'));
+          const preview=add(copy,'span',place?tr(ctx,'Ở ','At ')+place:presence,'social-preview');preview.setAttribute('aria-label',presence+(place?' · '+place:''));
           iconButton(item,'chat-pair',tr(ctx,'Nhắn cho ','Message ')+person.label,()=>ctx.openApp('messages',{who:{...person,...f}}));
           iconButton(item,'more',tr(ctx,'Tuỳ chọn cho ','Options for ')+person.label,()=>detail(person));
         }
@@ -59,12 +59,30 @@ export function registerFriends(registerPhoneApp, contacts) {
     }
   }
   function met(parent){
-    const entries=contacts.entries(ctx.game,ctx.solo,[],ctx.lang);heading(parent,tr(ctx,'Người đã gặp','People met'));
+    const entries=contacts.entries(ctx.game,ctx.solo,[],ctx.lang),top=add(parent,'div',null,'social-section-head');heading(top,tr(ctx,'Người đã gặp','People met'));
     const list=add(parent,'div',null,'social-list');
     if(!entries.npcs.length)status(list,tr(ctx,'Trò chuyện với ai trong phố, người ấy sẽ có tên ở đây.','People you talk to around town will appear here.'));
-    for(const person of entries.npcs)row(list,person.label,tr(ctx,'Cư dân trong phố · Xem liên hệ','City resident · View contact'),()=>detail(person));
+    const showAll=current==='met';if(!showAll&&entries.npcs.length>2)action(top,tr(ctx,'Xem cả ','See all ')+entries.npcs.length+tr(ctx,' người',' people'),()=>{current='met';render();}).classList.add('social-link');
+    for(const person of showAll?entries.npcs:entries.npcs.slice(0,2)){
+      const item=add(list,'article',null,'social-npc-row'),parts=person.label.split(/\s+[—–·]\s+/),label=parts[0],preview=parts.slice(1).join(' · ')||tr(ctx,'Cư dân trong phố','City resident');
+      const contact=row(item,label,preview,()=>detail(person));contact.classList.add('social-npc');
+      const ride=person.id==='tour_lam'||/xe ôm/i.test(person.data?.name?.vi||'');
+      const cta=action(item,ride?tr(ctx,'Gọi xe','Call a ride'):tr(ctx,'Hỏi việc','Ask about tasks'),()=>ride?callRide(person):ctx.notify({app:'quests',title:contacts.taskHint(ctx.game,ctx.lang)}));cta.insertBefore(icon(ride?'bike':'briefcase',{size:18}),cta.firstChild);cta.dataset.coach=ride?'contact.moto':'contact.'+person.id+'.work';
+    }
     for(const person of entries.club)row(list,person.label,tr(ctx,'Thành viên Hội','Club member'),()=>detail(person));
-    action(parent,tr(ctx,'Gọi xe máy gần đây','Call a nearby motorbike'),()=>contacts.callNearbyMoto(ctx)).dataset.coach='contact.moto';
+    if(!entries.npcs.some(person=>person.id==='tour_lam'||/xe ôm/i.test(person.data?.name?.vi||'')))action(parent,tr(ctx,'Gọi xe máy gần đây','Call a nearby motorbike'),()=>contacts.callNearbyMoto(ctx)).dataset.coach='contact.moto';
+  }
+  function callRide(person){if(person.id==='tour_lam'&&ctx.game?.tourQuest==='story.5.3'){window.dispatchEvent(new CustomEvent('hp3d:contact:ride',{detail:{npcId:'tour_lam'}}));ctx.close();}else contacts.callNearbyMoto(ctx);}
+  function partyCard(parent,token){
+    const card=add(parent,'section',null,'social-card social-group'),top=add(card,'div',null,'social-section-head');top.append(icon('friends',{size:24}));heading(top,tr(ctx,'Nhóm chuyến đi','Journey group'));const count=add(top,'span','','social-party-count');
+    const note=status(card,tr(ctx,'Đang tải nhóm…','Loading party…')),slots=add(card,'div',null,'social-party-slots');
+    const open=()=>{current='groups';render();},buttons=add(card,'div',null,'social-actions');const manage=action(buttons,tr(ctx,'Quản lý nhóm','Manage group'),open,true);manage.insertBefore(icon('flag',{size:18}),manage.firstChild);action(buttons,tr(ctx,'Chơi cùng bạn','Play together'),()=>{current='together';render();});
+    const paint=party=>{const members=party?.members||[];count.textContent=`${members.length}/4`;slots.replaceChildren();slots.setAttribute('aria-label',tr(ctx,'Thành viên nhóm','Party members'));
+      for(const m of members.slice(0,4)){const a=avatar(slots,m.display_name);a.setAttribute('aria-hidden','false');a.setAttribute('role','img');a.setAttribute('aria-label',m.display_name);}
+      for(let i=members.length;i<4;i++)iconButton(slots,'plus',tr(ctx,'Mời bạn vào nhóm','Invite a friend to the party'),open).classList.add('social-empty-slot');
+      note.textContent=members.length?tr(ctx,'Còn ','')+(4-members.length)+tr(ctx,' chỗ · Mời bạn đi cùng.',' slots free · Invite a friend.'):tr(ctx,'Chưa lập nhóm · Mời bạn đi cùng.','No party yet · Invite a friend.');
+    };
+    Promise.resolve(ctx.net?.platform?.('party')).then(r=>{if(!life.valid(token))return;if(r?.ok)paint(r.data);else note.textContent=tr(ctx,'Chưa tải được nhóm. Mở nhóm để thử lại.','Could not load party. Open groups to retry.');}).catch(()=>{if(life.valid(token))note.textContent=tr(ctx,'Chưa tải được nhóm. Mở nhóm để thử lại.','Could not load party. Open groups to retry.');});
   }
   function detail(person){
     selected=person;const token=life.next();root=body(host);header(person.label);
