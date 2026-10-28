@@ -123,7 +123,11 @@
     },
     {
       "glob": "assets/fonts/*.woff2",
-      "why": "Đợt 0 (D0-11): phông Be Vietnam Pro (SIL OFL 1.1, tự lưu — không tải Google Fonts) — css/style.css + privacy.html @font-face; tên tệp cố định, /assets/* cache bất biến 1 năm ⇒ đổi phông = đổi tên tệp"
+      "why": "UI3: Baloo 2, Be Vietnam Pro, Saira Condensed — same-origin WOFF2 subsets, css/ui3/fonts.css; immutable bytes require a new URL when changed"
+    },
+    {
+      "glob": "assets/fonts/LICENSES/*.txt",
+      "why": "SIL OFL 1.1 licenses for all three self-hosted UI3 font families"
     },
     {
       "glob": "assets/fonts/OFL.txt",

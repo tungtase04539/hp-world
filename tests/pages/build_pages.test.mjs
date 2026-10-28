@@ -267,9 +267,14 @@ test('kế hoạch dựng từ HEAD: phông woff2 + biểu tượng PNG là kind
   }
 });
 
-test('URL phông có ?v=<n> ≥ 2 (woff2 hỏng đã bị cache immutable 1 năm trước 22/10/2026), cùng v ở style.css và privacy.html, tệp có thật', () => {
+test('URL phông tập trung có ?v=<n> ≥ 2 (cache immutable cũ), cùng stylesheet ở game và privacy, tệp có thật', () => {
+  for (const p of ['index.html', 'privacy.html']) {
+    const html = fs.readFileSync(path.join(ROOT, p), 'utf8');
+    assert.match(html, /href="css\/ui3\/fonts\.css"/);
+    assert.doesNotMatch(html, /@font-face/);
+  }
   const vs = new Set();
-  for (const [f, base] of [['css/style.css', 'css'], ['privacy.html', '.']]) {
+  for (const [f, base] of [['css/ui3/fonts.css', 'css/ui3']]) {
     const urls = [...fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/url\("([^"]+\.woff2[^"]*)"\)/g)].map((m) => m[1]);
     assert.ok(urls.length >= 6, f);
     for (const u of urls) {
