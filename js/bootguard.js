@@ -14,6 +14,8 @@ const FALLBACK = {
   reloadLoopBody: 'Trang bị tải lại nhiều lần, có thể máy đang thiếu bộ nhớ. Hãy đóng bớt tab và ứng dụng khác rồi thử lại.',
   reloadLoopRetry: 'Thử lại',
   reloadLoopLite: 'Dùng chất lượng Nhẹ',
+  loadFailureTitle: 'Chưa tải được phố',
+  loadFailureBody: 'Một phần thành phố chưa tải xong. Kiểm tra mạng rồi thử lại nhé. Nếu máy thiếu bộ nhớ, bạn có thể dùng chất lượng Nhẹ.',
 };
 
 function readStarts() {
@@ -77,6 +79,15 @@ function qualityNow() {
   return 'auto';
 }
 
+const ENGLISH = {
+  reloadLoopTitle: 'Repeated reloads',
+  reloadLoopBody: 'This page has reloaded several times. Your device may be low on memory. Close other tabs and apps, then try again.',
+  reloadLoopRetry: 'Try again',
+  reloadLoopLite: 'Use Lite quality',
+  loadFailureTitle: 'The city could not load',
+  loadFailureBody: 'Part of the city did not finish loading. Check your connection and retry. If memory is low, try Lite quality.',
+};
+
 let loading = false;
 
 function loadGame() {
@@ -85,7 +96,7 @@ function loadGame() {
   // main.js có top-level await (dựng thế giới 17–35 s) nên hẹn giờ NGAY LÚC BẮT ĐẦU import, không phải sau khi
   // import xong. Hết STABLE_MS mà tab vẫn sống = không phải vòng lặp → xoá bộ đếm.
   setTimeout(clearKey, RELOAD_LOOP.STABLE_MS);
-  import('./main.js').catch((e) => console.error('[bootguard] Không nạp được main.js:', e));
+  import('./main.js').catch(() => showLoopDialog('failure'));
 }
 
 function pickLiteQuality() {
@@ -101,7 +112,11 @@ function pickLiteQuality() {
 }
 
 // Hộp thoại tự dựng bằng DOM + style nội tuyến (trang chưa nạp css của game ở nhánh lỗi này cũng đủ đẹp).
-function showLoopDialog() {
+function showLoopDialog(reason = 'loop') {
+  if (document.getElementById('bootLoopDialog')) return;
+  const fallback = document.documentElement.lang === 'en' ? ENGLISH : FALLBACK;
+  const titleKey = reason === 'failure' ? 'loadFailureTitle' : 'reloadLoopTitle';
+  const bodyKey = reason === 'failure' ? 'loadFailureBody' : 'reloadLoopBody';
   const box = document.createElement('div');
   box.id = 'bootLoopDialog';
   box.setAttribute('role', 'alertdialog');
@@ -115,26 +130,27 @@ function showLoopDialog() {
   const title = document.createElement('h2');
 
   title.id='boot-loop-title';
-  title.textContent = FALLBACK.reloadLoopTitle;
+  title.textContent = fallback[titleKey];
 
   const body = document.createElement('p');
 
-  body.textContent = FALLBACK.reloadLoopBody;
+  body.textContent = fallback[bodyKey];
 
   const retry = document.createElement('button');
   retry.id = 'bootLoopRetry';
   retry.type = 'button';retry.className='u3-button u3-button-primary';
 
-  retry.textContent = FALLBACK.reloadLoopRetry;
+  retry.textContent = fallback.reloadLoopRetry;
 
   const lite = document.createElement('button');
   lite.id = 'bootLoopLite';
   lite.type = 'button';lite.className='u3-button u3-button-secondary';
 
-  lite.textContent = FALLBACK.reloadLoopLite;
+  lite.textContent = fallback.reloadLoopLite;
 
-  retry.addEventListener('click', () => { clearKey(); box.remove(); loadGame(); });
-  lite.addEventListener('click', () => { pickLiteQuality(); clearKey(); box.remove(); loadGame(); });
+  const retryBoot = () => { clearKey(); if (reason === 'failure') location.reload(); else { box.remove(); loadGame(); } };
+  retry.addEventListener('click', retryBoot);
+  lite.addEventListener('click', () => { pickLiteQuality(); retryBoot(); });
 
   card.appendChild(title);
   card.appendChild(body);
@@ -143,12 +159,13 @@ function showLoopDialog() {
   box.appendChild(card);
   (document.body || document.documentElement).appendChild(box);
   retry.focus();
+  box.addEventListener('keydown', e => e.stopPropagation());
   box.addEventListener('keydown',e=>{if(e.key==='Tab'){const controls=[retry,...(lite.isConnected?[lite]:[])];const first=controls[0],last=controls[controls.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 
   // Chỉ nhánh lỗi mới nạp js/i18n.js; hỏng thì giữ chữ tiếng Việt ở trên (game luôn khởi động bằng tiếng Việt).
   import('./i18n.js').then((I) => {
-    if (!box.isConnected) return;
-    const tr = (k) => { try { const s = I.t(k); return s && s !== k ? s : FALLBACK[k]; } catch (e) { return FALLBACK[k]; } };
+    if (!box.isConnected || reason === 'failure' || I.lang !== document.documentElement.lang) return;
+    const tr = (k) => { try { const s = I.t(k); return s && s !== k ? s : fallback[k]; } catch (e) { return fallback[k]; } };
     title.textContent = tr('reloadLoopTitle');
     body.textContent = tr('reloadLoopBody');
     retry.textContent = tr('reloadLoopRetry');
