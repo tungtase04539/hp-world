@@ -1,4 +1,5 @@
 import { createTrafficSignals } from './traffic_signals.js';
+import { trafficNow } from './traffic_rules.js';
 import { plantStory2Tree } from './lm/story2.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -21871,7 +21872,8 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       const heads = createTrafficSignals(SIG, { lite: LITE });
       if (heads) {
         scene.add(heads.poles, heads.lamps);
-        updaters.push(() => heads.update(undefined, signalViewer));
+        let signalTick=-Infinity;
+        updaters.push(() => {const now=trafficNow();if(now-signalTick>=.25||now<signalTick){signalTick=now;heads.update(now,signalViewer);}});
       }
     }
 

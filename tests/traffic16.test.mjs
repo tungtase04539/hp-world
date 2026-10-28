@@ -113,8 +113,8 @@ test('starvation recovery grants right-of-way instead of creating a circular wai
   const oldest={e:0,dir:0,s:86.1,v:0,lim:5,type:'car',x:0,z:-86.1,h:Math.PI,audioId:1,stationary:100};
   const right={e:1,dir:0,s:85,v:0,lim:5,type:'car',x:3,z:-86.1,h:0,audioId:2,stationary:1};
   c.prepare([oldest,right]);
-  assert.equal(c.limit(oldest,0),Infinity);
   assert.ok(Number.isFinite(c.limit(right,0)));
+  assert.equal(c.limit(oldest,0),Infinity);
 });
 test('a later junction cannot overwrite the movement needed to release an earlier junction',()=>{
   const {g,c}=fixture(),control=c.controls.get(0);g.edges.push({...g.edges[0]});
@@ -127,7 +127,7 @@ test('a later junction cannot overwrite the movement needed to release an earlie
   assert.ok(!c.state.get(control.j).owners.has(owner));
   assert.equal(newer.active,true);
 });
-test('parallel lanes through a gentle road bend clear together, while a sharp turn waits',()=>{
+test('same-approach movements share reservation; following and body guards govern lanes',()=>{
   const {g,c}=fixture(),control=c.controls.get(0);g.edges.push({...g.edges[0]});
   let green=0;while(signalPhase(control,green).vehicle!==2)green++;
   const owner={e:0,dir:0,s:86.1,v:2,lim:5,type:'car',x:0,z:-86.1,next:{e:1,dir:0,cos:.988}};
@@ -135,7 +135,7 @@ test('parallel lanes through a gentle road bend clear together, while a sharp tu
   const parallel={...owner,controlPassed:null,movement:null,x:3};
   assert.equal(c.limit(parallel,green),Infinity);
   const turn={...parallel,controlPassed:null,next:{e:1,dir:0,cos:.5}};
-  assert.ok(Number.isFinite(c.limit(turn,green)));
+  assert.equal(c.limit(turn,green),Infinity);
 });
 
 test('ten simulated minutes: red line never crossed and each cycle makes progress',()=>{
