@@ -58,7 +58,7 @@ test('ordinary SVG artwork never contains notification dot',()=>{
 test('new HUD release content stays inside the explicit Pages policy',()=>{
   const rules=compileRules(JSON.parse(fs.readFileSync('tools/pages_manifest.json','utf8')));
   rules.signBaseline=parseSignBaseline(JSON.parse(fs.readFileSync('tools/pages_sign_baseline.json','utf8')));
-  for(const file of ['index.html','js/main.js','js/ui.js','js/minigame.js','js/net/net.js','js/ui/account.js','js/ui/chat.js','js/dot3q.js','js/demo.js','js/map2/index.js','js/map2/render.js','js/ui/game-hud.js','js/ui/hud-state.js','css/game-ui.css','assets/uikit/avatars/male.svg','assets/uikit/avatars/female.svg']){
+  for(const file of ['index.html','js/main.js','js/ui.js','js/minigame.js','js/net/net.js','js/ui/account.js','js/ui/chat.js','js/dot3q.js','js/demo.js','js/map2/index.js','js/map2/render.js','js/ui/game-hud.js','js/ui/hud-pc.js','js/ui/hud-state.js','css/game-ui.css','assets/uikit/avatars/male.svg','assets/uikit/avatars/female.svg']){
     const src=fs.readFileSync(file,'utf8'),release=releaseText(file,src);
     assert.deepEqual(checkContent(file,release.check,rules,src).errors,[],file);
   }

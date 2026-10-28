@@ -146,15 +146,15 @@
     <div id="questList"></div>
   </div>
   <div id="topRight">
-    <div id="clock">🕘 09:00</div>
+    <div id="clock">09:00</div>
     <!-- Đợt 1 (D1-2): ô HUD đặt sẵn, ẩn mặc định — D1-17b (👕) / D1-20 (📍) chỉ gắn sự kiện + bỏ .hidden. -->
-    <button id="btnWardrobe" type="button" class="hidden">👕</button>
-    <button id="btnShare" type="button" class="hidden">📍</button>
-    <button id="btnMoto" title="Gọi xe máy">🏍️</button>
-    <button id="btnLang" title="Language">🌐 VI</button>
-    <button id="btnSound" title="Sound">🔊</button>
-    <button type="button" class="diagnostics-open" title="Cài đặt / Settings">⚙️</button>
-    <button id="btnHelp" title="Help">❓</button>
+    <button id="btnWardrobe" type="button" class="hidden" aria-label="Tủ đồ nhập vai">Tủ đồ</button>
+    <button id="btnShare" type="button" class="hidden" aria-label="Rủ bạn tới gặp">Rủ bạn</button>
+    <button id="btnMoto" title="Gọi xe máy">Xe</button>
+    <button id="btnLang" title="Ngôn ngữ">VI</button>
+    <button id="btnSound" title="Âm thanh">Âm thanh</button>
+    <button type="button" class="diagnostics-open" title="Cài đặt">Cài đặt</button>
+    <button id="btnHelp" title="Cẩm nang">Cẩm nang</button>
   </div>
   <canvas id="minimap"></canvas>
 </div>
@@ -164,10 +164,14 @@
 <div id="banner" class="hidden"></div>
 
 <!-- Dialogue -->
-<div id="dialogue" class="hidden">
+<div id="dialogue" class="hidden" role="dialog" aria-modal="false" aria-labelledby="dlgName">
   <div id="dlgName"></div>
   <div id="dlgText"></div>
-  <div id="dlgHint" data-i18n="dlgNext">E / Chạm để tiếp tục ▸</div>
+  <ol class="u3-dialogue-choices" aria-label="Chọn câu trả lời">
+    <li><button type="button" id="dlgContinue" aria-keyshortcuts="1 Space"><kbd>1</kbd><span id="dlgContinueLabel">Tiếp câu chuyện</span></button></li>
+    <li><button type="button" id="dlgLeave" aria-keyshortcuts="2 Escape"><kbd>2</kbd><span id="dlgLeaveLabel">Hẹn gặp lại</span></button></li>
+  </ol>
+  <footer><span id="dlgProgress"></span><span id="dlgHint">Space · Tiếp / Esc · Bỏ qua</span></footer>
 </div>
 
 <!-- Landmark info -->
