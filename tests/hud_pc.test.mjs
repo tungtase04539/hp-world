@@ -110,6 +110,13 @@ test('late wallet reply cannot leak through an A to B to A account switch',async
   p.state.reads[0]({ok:true,data:{balance:900000}});await tick();assert.equal(p.find('u3-pc-money').lastElementChild.textContent,'Ví & cửa hàng');
   p.update({playerId:'a'});await tick();p.state.reads[1]({ok:true,data:{balance:43210}});await tick();assert.equal(p.find('u3-pc-money').lastElementChild.textContent,'43.210 đ');
 });
+test('online HUD polls at the 60-second boundary, never at the former 15-second cadence',async()=>{
+  const p=perimeter();p.update({playerId:'a'});await tick();
+  assert.equal(p.state.reads.length,1);p.state.reads[0]({ok:true,data:{balance:123}});await tick();
+  for(const now of [14999,15000,30000,45000,59999]){p.state.now=now;p.update({playerId:'a'});await tick();assert.equal(p.state.reads.length,1,`no poll at ${now}ms`);}
+  p.state.now=60000;p.update({playerId:'a'});await tick();assert.equal(p.state.reads.length,2);
+  p.state.now=120000;p.update({playerId:'a'});await tick();assert.equal(p.state.reads.length,2,'an unresolved request cannot overlap');
+});
 test('online stamp tracker hydrates from the existing world book and rejects stale account reads',async()=>{
   const p=perimeter(),reads=[];let owner='a';p.update({playerId:owner});
   p.ready({net:{online:true,hudIdentity:()=>({playerId:owner})},readTourStamps:()=>new Promise(resolve=>reads.push(resolve))});await tick();

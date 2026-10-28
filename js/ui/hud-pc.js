@@ -3,7 +3,8 @@ import {icon} from '../ui3/icon.js';
 import {lang,onLangChange} from '../i18n.js';
 import {readSoloFunds} from '../interior/solo-shop.js';
 import {cleanStamps,SOLO_KEY} from '../tour/progress.js';
-import {pressJump,pressInteract} from '../input.js';
+import {pressJump,pressInteract,releaseKeys} from '../input.js';
+import {registerModal} from '../ui.js';
 import {on} from '../gamehooks.js';
 const tr=(vi,en)=>lang==='en'?en:vi;
 const node=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text)n.textContent=text;return n;};
@@ -36,7 +37,13 @@ export function initPCHUD(hud,{wake,openPhone,readWallet,isModalOpen=()=>false})
   ];
   const actionButtons=[];
   for(const [glyph,vi,en,action] of actions){const b=node('button','u3-button u3-button-secondary');b.type='button';b.append(icon(glyph),node('span','',tr(vi,en)));menu.append(b);actionButtons.push({b,vi,en,action});b.onclick=()=>{menu.close();if(typeof action==='function')action();else document.getElementById(action)?.click();};}
-  function showMenu(){for(const {b,action} of actionButtons){const target=typeof action==='string'?document.getElementById(action):null;b.hidden=typeof action==='string'&&(!target||target.hidden||target.classList.contains('hidden'));}menu.showModal();close.focus();}
+  function showMenu(){
+    for(const {b,action} of actionButtons){const target=typeof action==='string'?document.getElementById(action):null;b.hidden=typeof action==='string'&&(!target||target.hidden||target.classList.contains('hidden'));}
+    if(typeof releaseKeys==='function')releaseKeys();
+    menu.showModal();close.focus();
+  }
+  menu.addEventListener('keydown',e=>{if(e.key!=='Escape'&&e.key!=='Tab')e.stopPropagation();});
+  if(typeof registerModal==='function')registerModal({blocking:true,isOpen:()=>menu.open,close:()=>menu.close()});
   close.onclick=()=>menu.close();menu.addEventListener('click',e=>{if(e.target===menu){const r=menu.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)menu.close();}});
   const quick=[];
   for(const [key,vi,en,action] of [['M','Bản đồ','Map',()=>openPhone('maps')],['P','Điện thoại','Phone',()=>openPhone()],['','Tủ đồ','Wardrobe',()=>document.getElementById('btnWardrobe')?.click()],['Esc','Menu','Menu',showMenu]]){
@@ -52,7 +59,7 @@ export function initPCHUD(hud,{wake,openPhone,readWallet,isModalOpen=()=>false})
   document.addEventListener('keydown',e=>{if(e.code!=='Escape'||e.repeat||e.ctrlKey||e.altKey||e.metaKey||hud.classList.contains('hidden')||document.body.classList.contains('touch')||e.target.closest?.('input,textarea,select,[contenteditable=true]'))return;
     // These consumers own Escape. Leave the event intact for their controller.
     if(menu.open||isModalOpen()||window.__cine?.active||document.body.matches('.interiorInside,.homeInside,.d4-photograph'))return;
-    if(document.querySelector('dialog[open],#phone:not([hidden]),#map2:not([hidden]),#dialogue:not(.hidden),#infoPanel:not(.hidden),#helpModal:not(.hidden),#minigame:not(.hidden),#wheel:not(.hidden),#shareDlg:not(.hidden),#rpPanel:not(.hidden),.dot3q-book:not(.hidden),.appearance-modal:not(.hidden)'))return;
+    if(document.querySelector('dialog[open],#phone:not([hidden]),#map2:not([hidden]),#dialogue:not(.hidden),#infoPanel:not(.hidden),#helpModal:not(.hidden),#minigame:not(.hidden),#wheel:not(.hidden),#shareDlg:not(.hidden),#rpPanel:not(.hidden),.dot3q-book:not([hidden]),.dot3q-menu:not([hidden]),#chatBox.open,#supportLine:not(.hidden),.appearance-modal:not(.hidden)'))return;
     e.preventDefault();e.stopPropagation();showMenu();
   },true);
   // Native dialog handles Esc; restore the perimeter's last focus target.
@@ -93,7 +100,7 @@ export function initPCHUD(hud,{wake,openPhone,readWallet,isModalOpen=()=>false})
     if(stampOwner!==playerId){stampOwner=playerId;paintStamps(null);restoreStamps();}
     if(walletOwner!==playerId){walletOwner=playerId;walletRevision++;walletAt=0;money.lastElementChild.textContent=tr('Ví & cửa hàng','Wallet & shop');money.ariaLabel=money.lastElementChild.textContent;}
     if(playerId==='solo'&&performance.now()>=walletAt){walletAt=performance.now()+1000;const balance=readSoloFunds().balance;if(Number.isSafeInteger(balance)&&balance>=0){money.lastElementChild.textContent=new Intl.NumberFormat('vi-VN').format(balance)+' đ';money.ariaLabel=tr('Ví: ','Wallet: ')+money.lastElementChild.textContent;}}
-    if(playerId!=='solo'&&!walletReading&&performance.now()>=walletAt&&!document.hidden){const expected=playerId,revision=walletRevision;walletAt=performance.now()+15000;walletReading=true;Promise.resolve().then(readWallet).then(r=>{if(walletOwner===expected&&revision===walletRevision&&r?.ok&&Number.isSafeInteger(r.data?.balance)){money.lastElementChild.textContent=new Intl.NumberFormat('vi-VN').format(r.data.balance)+' đ';money.ariaLabel=tr('Ví: ','Wallet: ')+money.lastElementChild.textContent;}}).catch(()=>{}).finally(()=>walletReading=false);}
+    if(playerId!=='solo'&&!walletReading&&performance.now()>=walletAt&&!document.hidden){const expected=playerId,revision=walletRevision;walletAt=performance.now()+60000;walletReading=true;Promise.resolve().then(readWallet).then(r=>{if(walletOwner===expected&&revision===walletRevision&&r?.ok&&Number.isSafeInteger(r.data?.balance)){money.lastElementChild.textContent=new Intl.NumberFormat('vi-VN').format(r.data.balance)+' đ';money.ariaLabel=tr('Ví: ','Wallet: ')+money.lastElementChild.textContent;}}).catch(()=>{}).finally(()=>walletReading=false);}
     const label=place||tr('Hải Phòng','Hải Phòng'),mountedNow=!!mounted;
     if(label!==previousPlace||mountedNow!==previousMounted){wake();idle=false;previousPlace=label;previousMounted=mountedNow;}
     placeLabel.textContent=label;

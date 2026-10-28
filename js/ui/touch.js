@@ -133,12 +133,29 @@ function bindUi() {
     if (['Enter', ' '].includes(e.key) && e.target.closest?.('button')) e.stopPropagation();
   });
 
-  // Click includes touch, mouse and native Enter/Space activation exactly once.
-  els.ctx.addEventListener('click', () => { if (!els.ctx.disabled) pressInteract(); });
-  els.jump.addEventListener('click', pressJump);
-  els.horn.addEventListener('click', pressJump);
-  els.run.addEventListener('click', () => { setAutoRun(!isAutoRun()); setBadge(isAutoRun()); });
-  els.ride.addEventListener('click', () => byId('btnMoto')?.click());
+  // Buttons must activate on pointerdown so a second finger can keep steering/throttling.
+  // Keep click for keyboard/programmatic activation, suppressing the synthetic click
+  // that follows a pointer press so each action fires exactly once.
+  const suppressed = new WeakSet();
+  const press = (el, act, enabled = () => true) => {
+    el.addEventListener('pointerdown', e => {
+      if (!enabled()) return;
+      e.preventDefault(); suppressed.add(el); act();
+    }, { passive: false });
+    el.addEventListener('pointercancel', () => { suppressed.delete(el); });
+    el.addEventListener('click', e => {
+      if (suppressed.has(el)) {
+        suppressed.delete(el);
+        if (e.detail !== 0) return;
+      }
+      if (enabled()) act();
+    });
+  };
+  press(els.ctx, pressInteract, () => !els.ctx.disabled);
+  press(els.jump, pressJump);
+  press(els.horn, pressJump);
+  press(els.run, () => { setAutoRun(!isAutoRun()); setBadge(isAutoRun()); });
+  press(els.ride, () => byId('btnMoto')?.click());
   els.chat.addEventListener('click', () => {
     cancelGestures();
     document.dispatchEvent(new CustomEvent('hp:hud-open', { detail: 'bottom' }));
