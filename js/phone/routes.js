@@ -2,18 +2,18 @@
 export const PHONE_APPS = Object.freeze([
   ['maps','Bản đồ','Map','map','teal'],
   ['quests','Nhiệm vụ','Quests','flag','accent'],
-  ['messages','Tin nhắn','Messages','chat','green'],
+  ['messages','Tin nhắn','Messages','messages','green'],
   ['friends','Bạn bè','Friends','friends','sun'],
-  ['wallet','Ví & cửa hàng','Wallet & shop','bag','sun'],
+  ['wallet','Ví & cửa hàng','Wallet & shop','shop','sun'],
   ['tour-stamps','Sổ tem','Stamp book','stamp','accent'],
-  ['talents','Thiên phú','Talents','spark','teal'],
+  ['talents','Thiên phú','Talents','talent','teal'],
   ['club','Hội','Club','club','green'],
   ['home','Nhà','Home','home','accent'],
-  ['quan','Quán','Food stall','bowl','sun'],
-  ['activities','Hoạt động','Activities','calendar-check','green'],
+  ['quan','Quán','Food stall','quan','sun'],
+  ['activities','Hoạt động','Activities','activities','green'],
   ['photo','Máy ảnh','Camera','camera','teal'],
   ['settings','Cài đặt','Settings','settings','teal'],
-  ['guide','Cẩm nang','Guide','book','accent'],
+  ['guide','Cẩm nang','Guide','guide','accent'],
 ].map(([id,vi,en,icon,tint],i)=>Object.freeze({id,title:{vi,en},icon,tint,system:i>=12})));
 
 export const PHONE_REDIRECTS = Object.freeze({
@@ -43,6 +43,8 @@ export function phoneRouteController(route, controllers, isSolo) {
   const group=PHONE_GROUPS[route.id];
   if(!group)return allowed(route.id)?{app:controllers.get(route.id),tabs:[]}:null;
   // App owners can replace the compatibility tabs with their own complete view.
+  // A legacy online-only surface must not become a solo entry through a merge.
+  if(route.sourceId!==route.id&&group.some(([id])=>id===route.sourceId)&&controllers.has(route.sourceId)&&!allowed(route.sourceId))return null;
   if(controllers.get(route.id)?.unified===true&&allowed(route.id))return {app:controllers.get(route.id),tabs:[]};
   const tabs=group.filter(([id])=>allowed(id));
   const explicit=route.params.tab;

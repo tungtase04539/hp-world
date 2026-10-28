@@ -1,0 +1,37 @@
+{
+  "task": "P-SHELL",
+  "assets": [
+    {
+      "path": "assets/ui3/wall-day.webp",
+      "sha256": "1421bee84c97a89a647a5a4554899538176acdc3539cefd375e662a0fd6595ca",
+      "bytes": 191802,
+      "dimensions": [
+        780,
+        1170
+      ],
+      "source": "C:\\Users\\Admin\\hp-world-work\\design\\img\\2026-10-28T03-14-42-744Z-wallA-0.png",
+      "sourceSha256": "38880f1f993afff990aa3a343eb78e97cf6b85b031d48e2626c67223e9109779",
+      "model": "gpt-image-2.5-sunburst",
+      "prompt": "Portrait phone wallpaper illustration: a sunny Vietnamese colonial-era street in summer, rows of flamboyant trees in full red bloom, petals drifting, pastel yellow shophouses with green shutters, soft painterly modern illustration, warm light, lots of calm sky space at top, no text, no signs, no people faces",
+      "generatedAt": "2026-10-28T03:14:42.747Z",
+      "transform": "Pillow 11.3.0 RGB, thumbnail 780x1170, WebP quality 78 method 6",
+      "rights": "Original owner-commissioned GPT image. No external game or brand reference."
+    },
+    {
+      "path": "assets/ui3/wall-night.webp",
+      "sha256": "ae9cc1565de8a224e268c72ca2723c96006317f03e290fbc1ee2f183e93d51fb",
+      "bytes": 65596,
+      "dimensions": [
+        780,
+        1170
+      ],
+      "source": "C:\\Users\\Admin\\hp-world-work\\design\\img\\2026-10-28T03-14-38-582Z-wallB-0.png",
+      "sourceSha256": "bf0da281f71612af01ae9115c896b27c2a687fcc8cae188930a3661cd2784d81",
+      "model": "gpt-image-2.5-sunburst",
+      "prompt": "Portrait phone wallpaper: a river port at blue hour, tall gantry cranes with warm amber lights reflected on calm dark water, an arched bridge in the distance, cinematic, minimal, deep navy tones with amber and teal glows, soft haze, no text, no logos",
+      "generatedAt": "2026-10-28T03:14:38.583Z",
+      "transform": "Pillow 11.3.0 RGB, thumbnail 780x1170, WebP quality 78 method 6",
+      "rights": "Original owner-commissioned GPT image. No external game or brand reference."
+    }
+  ]
+}
