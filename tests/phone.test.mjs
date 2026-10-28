@@ -26,6 +26,16 @@ test('all map labels share collision and duplicate budget at each zoom',()=>{
   assert.equal(createLabelPlacer(390,500,.2).showMinor,false);
 });
 
+test('HTML map labels reserve measured font, padding and line height at the drawn centre',()=>{
+  let calls=0;const labels=createLabelPlacer(390,500,.8,()=>{calls++;return {width:160,height:24};});
+  assert.equal(labels.claim('Quán Hoa',160,170,11,'destination'),true);
+  assert.equal(labels.claim('Nhà hát lớn',160,190,11,'landmark'),false,'24px HTML pills cannot overlap vertically');
+  assert.equal(labels.claim('Quán ăn',310,170,11,'food'),false,'text plus pill padding reserves the full horizontal extent');
+  assert.equal(labels.claim('Cầu',310,220,11,'bridge'),false,'a measured label cannot clip beyond the viewport');
+  assert.equal(labels.claim('Bãi xe',160,202,11,'parking'),true);
+  assert.equal(calls,5);
+});
+
 test('phone map fills app and keeps one title/close path with floating controls',()=>{
   const map=read('js/map2/index.js'),css=read('css/map2.css');
   assert.doesNotMatch(map,/id="map2Close"|id="map2Mode"|<header><strong>HẢI PHÒNG/);
@@ -77,4 +87,12 @@ test('10 Hz walking samples accumulate motion instead of appearing stationary', 
   const policy=createReroutePolicy(),points=[[0,0],[300,0]];let count=0;
   for(let i=0;i<36;i++)if(policy.update({position:{x:i*.35,z:i===0?0:30},points,now:1000+i*100}))count++;
   assert.equal(count,1);
+});
+
+test('interactive map pins reserve their complete icon and caption hit area',()=>{
+  const placer=createLabelPlacer(390,844,1,()=>({width:80,height:24}));
+  assert.equal(placer.claim('Quán Hoa',190,300,12,'pin',{width:100,height:76}),true);
+  assert.equal(placer.claim('Nearby street',190,333,12,'street'),false);
+  assert.equal(placer.claim('Next street',190,360,12,'street2'),true);
+  assert.equal(placer.claim('Edge pin',190,20,12,'edge',{width:100,height:76}),false);
 });

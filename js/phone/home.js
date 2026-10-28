@@ -1,5 +1,6 @@
 import {icon} from '../ui3/icon.js';
 import {readSoloFunds} from '../interior/solo-shop.js';
+import {resolvePhoneRoute} from './routes.js';
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const stored=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
 export const phoneGameClock=game=>game?.dayNight?.clockString?.match(/\d{2}:\d{2}/)?.[0]||'08:00';
@@ -16,7 +17,8 @@ export function renderPhoneHome(host,{game,apps,lang,objective={},talent,stampTo
   const player=identity?.playerName;
   const hello=el('section','phoneGreeting phoneGlass');
   const words=el('div');words.append(el('h1','',greeting+(player?', '+player:'')),el('p','',tr('Hải Phòng · Ghé phố, gom những dấu nhớ.','Hải Phòng · A little memory at every stop.')));
-  hello.append(words,icon('flower',{size:36}));host.append(hello);
+  const mark=el('img','phoneBrand');mark.src='assets/brand/mark-64.webp';mark.alt='';mark.width=46;mark.height=46;
+  hello.append(words,mark);host.append(hello);
   const bento=el('section','phoneBento');bento.setAttribute('aria-label',tr('Hôm nay của bạn','Your day'));
   const hero=el('article','phoneGoal');
   const blossom=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -25,7 +27,7 @@ export function renderPhoneHome(host,{game,apps,lang,objective={},talent,stampTo
   hero.append(blossom);
   const eyebrow=el('div','phoneGoalEyebrow');eyebrow.append(icon('flag',{size:16}),el('span','',tr('Chuyến làm quen','City tour')));
   const target=el('h2','',objective.title||tr('Khám phá phố Cảng','Explore the port city'));
-  const detail=el('p','phoneGoalTask',objective.task||tr('Mở sổ tay để bắt đầu chuyến đi.','Open your notebook to begin.'));
+  if(objective.task)target.title=objective.task;
   const stamps=stampTotal??(game?.net?.online?summary.stamps:stored('hp3d.tour.stamps.solo.v1',[]).length);
   const foot=el('div','phoneGoalFoot'),progress=el('div','phoneGoalProgress');
   const dots=el('div','phoneStampDots');dots.setAttribute('role','img');dots.setAttribute('aria-label',(stamps??'—')+'/7 '+tr('tem','stamps'));
@@ -36,12 +38,12 @@ export function renderPhoneHome(host,{game,apps,lang,objective={},talent,stampTo
     // remains the authority when no read-only destination has been published.
     if(objective.destination)open('maps',{destination:objective.destination});else open('quests',{story:true});
   });go.append(icon('navigate',{size:18}),el('span','',tr('Chỉ đường','Directions')));
-  foot.append(progress,go);hero.append(eyebrow,target,detail,foot);bento.append(hero);
+  foot.append(progress,go);hero.append(eyebrow,target,foot);bento.append(hero);
   if(available('wallet')){
     const wallet=link('wallet','phoneStat phoneGlass'),top=el('span','phoneStatLabel');
     top.append(well('wallet','sun'),el('span','',tr('Ví','Wallet')));
     const funds=game?.net?.online?summary.balance:readSoloFunds().balance;
-    wallet.append(top,el('strong','phoneMoney',funds==null?tr('Mở ví','Open wallet'):new Intl.NumberFormat(lang==='en'?'en-US':'vi-VN').format(funds)+' đ'));bento.append(wallet);
+    const money=el('strong',funds==null?'phonePeople':'phoneMoney',funds==null?tr('Mở ví','Open wallet'):new Intl.NumberFormat(lang==='en'?'en-US':'vi-VN').format(funds));if(funds!=null)money.append(el('span','phoneCurrency',' đ'));wallet.append(top,money);bento.append(wallet);
   }
   if(available('friends')){
     const friends=link('friends','phoneStat phoneGlass'),top=el('span','phoneStatLabel');top.append(well('friends','green'),el('span','',tr('Bạn bè','Friends')));
@@ -51,27 +53,28 @@ export function renderPhoneHome(host,{game,apps,lang,objective={},talent,stampTo
   if(available('talents')){
     talent??=game?.net?.online?null:stored('hp3d.talents.solo.v1',null);
     const points=Math.max(0,(talent?.earnedPoints??0)-(talent?.spentPoints??0));
-    const tile=link('talents','phoneCompact phoneGlass'),text=el('span','phoneTalentLabel');text.append(el('strong','',tr('Thiên phú','Talents')),el('small',points?'phoneNew':'',points?points+' '+tr('điểm mới','new points'):tr('Chọn lối riêng','Find your path')));tile.append(well('talent','teal'),text);bento.append(tile);
+    const tile=link('talents','phoneCompact phoneGlass'),text=el('span','phoneTalentLabel');text.append(el('strong','',tr('Thiên phú','Talents')),el('small',points?'phoneNew':'',points?points+' '+tr('điểm mới','new points'):tr('Chọn lối riêng','Find your path')));tile.append(well('talent','teal'),text);if(points)tile.append(el('span','phoneNewDot'));bento.append(tile);
   }
   host.append(bento);
   const stack=el('section','phoneNotices');stack.setAttribute('aria-label',tr('Thông báo','Notifications'));
-  const unread=notices.filter(n=>!n.read&&(!n.app||available(n.app)||apps.some(a=>a.id===({contacts:'friends',community:'friends','resident-social':'friends',groups:'friends','story-messages':'messages',calls:'messages','resident-guide':'quests'}[n.app])))).slice(0,3);
+  const unread=notices.filter(n=>!n.read&&(!n.app||available(resolvePhoneRoute(n.app).id))).slice(0,3);
   if(!unread.length){const empty=el('div','phoneNotice phoneGlass');empty.append(well('bell','teal'),el('span','',tr('Chưa có tin mới, cứ đi dạo đã nhé.','No news yet. Enjoy your walk.')));stack.append(empty);}
   for(const notice of unread){
     const item=button(undefined,'phoneNotice phoneGlass',()=>{notice.read=true;if(notice.action)notice.action();else if(notice.app)open(notice.app);});
-    const text=el('span','phoneNoticeText');text.append(el('strong','',notice.title));if(notice.body)text.append(el('span','',notice.body));item.append(well('bell','sun'),text,icon('chevron-right',{size:18}));stack.append(item);
+    const app=apps.find(a=>a.id===resolvePhoneRoute(notice.app).id),text=el('span','phoneNoticeText'),meta=el('span','phoneNoticeMeta');meta.append(el('span','',app?name(app):tr('Thông báo','Notification')));if(notice.at)meta.append(el('time','',Math.max(0,Math.floor((Date.now()-notice.at)/60000))+' '+tr('phút','min')));text.append(meta,el('strong','',notice.title+(notice.body?' · '+notice.body:'')));item.append(well(app?.icon||'bell',app?.tint||'sun'),text);stack.append(item);
   }
   host.append(stack);
   const grid=el('nav','phoneGrid');grid.setAttribute('aria-label',tr('Ứng dụng','Apps'));
   for(const app of apps.filter(a=>!a.system)){
     const tile=link(app.id,'phoneTile');tile.dataset.coach='app.'+app.id;tile.setAttribute('aria-label',name(app));
     const art=el('span','phoneAppIcon phoneTint-'+(app.tint||'teal'));art.append(icon(app.icon?.includes('/')?'guide':app.icon));
+    if(app.id==='quests'&&objective.title){tile.classList.add('is-active');tile.setAttribute('aria-label',name(app)+' · '+tr('đang có chuyến làm quen','active city tour'));}
     const count=badge(app.id);if(count>0){art.append(el('b','phoneBadge',String(Math.min(99,count))));tile.setAttribute('aria-label',name(app)+' · '+count+' '+tr('thông báo','notifications'));}
     tile.append(art,el('span','',name(app)));grid.append(tile);
   }
   host.append(grid);
   const system=el('nav','phoneSystem');system.setAttribute('aria-label',tr('Hệ thống','System'));
-  for(const app of apps.filter(a=>a.system)){const item=link(app.id,'phoneSystemLink');item.append(icon(app.icon,{size:18}),el('span','',name(app)));system.append(item);}
+  for(const app of apps.filter(a=>a.system&&!['maps','messages','photo','settings'].includes(a.id))){const item=link(app.id,'phoneSystemLink');item.append(icon(app.icon,{size:18}),el('span','',name(app)));system.append(item);}
   for(const [id,vi,en,glyph] of [['btnChat','Trò chuyện','Chat','messages'],['demoFeedbackButton','Góp ý','Feedback','guide']]){
     if(!document.getElementById(id))continue;
     const item=button(undefined,'phoneSystemLink',()=>{document.getElementById('phoneClose').click();document.getElementById(id)?.click();});item.dataset.coach='phone.dock.'+id;item.append(icon(glyph,{size:18}),el('span','',tr(vi,en)));system.append(item);

@@ -4,7 +4,7 @@
 #phone{position:fixed;z-index:var(--z-phone);right:var(--space-5);top:50%;transform:translateY(-50%);width:390px;height:min(844px,calc(100dvh - 32px));color:var(--ink);font:400 var(--body-s-size)/var(--body-s-line) var(--font-ui);pointer-events:none}
 #phone *,#phone *::before,#phone *::after{box-sizing:border-box}
 .phoneShell{height:100%;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:var(--radius-device);background:var(--bg);box-shadow:var(--shadow-2);pointer-events:auto;isolation:isolate;position:relative;animation:phoneIn 240ms cubic-bezier(.2,.8,.2,1)}
-.phoneShell::before{content:'';position:absolute;z-index:-1;inset:0 0 auto;height:312px;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 4%,transparent),color-mix(in srgb,var(--bg) 40%,transparent) 42%,color-mix(in srgb,var(--bg) 90%,transparent) 78%,var(--bg)),url('../assets/ui3/wall-day.webp') center 32%/cover no-repeat;pointer-events:none}
+.phoneShell::before{content:'';position:absolute;z-index:-1;inset:0 0 auto;height:312px;background:linear-gradient(180deg,transparent,var(--bg) 78%),url('../assets/ui3/wall-day.webp') center 32%/cover no-repeat;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 4%,transparent),color-mix(in srgb,var(--bg) 40%,transparent) 42%,color-mix(in srgb,var(--bg) 90%,transparent) 78%,var(--bg)),url('../assets/ui3/wall-day.webp') center 32%/cover no-repeat;pointer-events:none}
 [data-theme="night"] .phoneShell::before{background-image:linear-gradient(180deg,color-mix(in srgb,var(--bg) 4%,transparent),color-mix(in srgb,var(--bg) 40%,transparent) 42%,color-mix(in srgb,var(--bg) 90%,transparent) 78%,var(--bg)),url('../assets/ui3/wall-night.webp')}
 #phone:not(.phoneAtHome) .phoneShell::before{display:none}
 /* Shell defaults must yield to the shared component and app button variants. */
@@ -47,7 +47,7 @@
 .phoneGreeting>div{min-width:0}
 .phoneGreeting h1{margin:0;font:800 24px/28px var(--font-display);letter-spacing:-.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .phoneGreeting p{margin:2px 0 0;color:var(--ink-2);font-size:var(--label-size);line-height:18px}
-.phoneGreeting>svg{color:var(--accent)}
+.phoneBrand{width:46px;height:46px;object-fit:contain;flex:none}
 .phoneBento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2)}
 .phoneGoal{grid-column:1/-1;position:relative;overflow:hidden;height:140px;padding:var(--space-4);border-radius:var(--radius-tile);background:var(--accent);color:var(--on-accent);box-shadow:var(--shadow-1);display:flex;flex-direction:column}
 .phoneGoalArt{position:absolute;right:-34px;top:-40px;width:150px;height:150px;fill:currentColor;opacity:.1;pointer-events:none}
@@ -87,7 +87,7 @@
 .phoneNoticeText{display:flex;flex-direction:column;flex:1;min-width:0}
 .phoneNoticeText strong,.phoneNoticeText>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .phoneGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:2px}
-#phone .phoneTile{position:relative;min-height:72px;border:0;background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;gap:var(--space-1);text-align:center;font:600 var(--micro-size)/var(--micro-line) var(--font-ui)}
+#phone .phoneTile{position:relative;min-height:66px;border:0;background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;gap:var(--space-1);text-align:center;font:600 var(--micro-size)/var(--micro-line) var(--font-ui)}
 .phoneAppIcon{position:relative;width:48px;height:48px;border-radius:var(--radius-icon);display:flex;align-items:center;justify-content:center;box-shadow:var(--rim-hi),var(--shadow-1)}
 .phoneTile>span:last-child{white-space:nowrap}
 .phoneTint-teal{background:var(--teal-soft);color:var(--teal)}
@@ -108,6 +108,21 @@
 .phoneMuted{color:var(--ink-2)}
 #phoneBanner{padding:var(--space-2) var(--space-4)}
 .phoneAtHome #phoneBanner{display:none}
+/* App status/header from Phone-Map/Quests/Stamps: one 44px action row. */
+#phone:not(.phoneAtHome) .phoneTop{position:relative;min-height:40px;padding-top:var(--space-3)}
+#phone:not(.phoneAtHome) .phoneTop::before{content:'';position:absolute;top:var(--space-2);left:calc(50% - 18px);width:36px;height:4px;border-radius:var(--radius-pill);background:var(--ink-2)}
+#phone:not(.phoneAtHome) .phoneStatus{width:100%;height:24px;padding:0 var(--space-1);background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+#phone:not(.phoneAtHome) #phoneNetwork{margin-left:auto}
+#phone:not(.phoneAtHome) #phoneNetwork::before{display:none}
+#phone:not(.phoneAtHome) .phoneAppHeader{padding-top:var(--space-1);padding-bottom:0;min-height:48px}
+#phone:not(.phoneAtHome) .phoneAppHeader:has(#phoneHeaderAction:not([hidden])){grid-template-columns:44px minmax(0,1fr) auto 44px}
+/* The map canvas uses the compact Back/status/Close row from Phone-Map. */
+#phone:has(#map2:not([hidden])) .phoneTop{position:absolute;top:var(--space-2);left:76px;right:76px;min-height:36px;padding:0;z-index:1}
+#phone:has(#map2:not([hidden])) .phoneTop::before{display:none}
+#phone:has(#map2:not([hidden])) .phoneStatus{height:36px;justify-content:center;padding:0 var(--space-2);border:1px solid var(--line);border-radius:var(--radius-pill);background:var(--glass-solid);box-shadow:var(--rim-hi)}
+#phone:has(#map2:not([hidden])) .phoneAppHeader{min-height:52px;padding-top:var(--space-2)}
+#phone:has(#map2:not([hidden])) .phoneHeading{width:1px;height:1px;position:absolute;clip-path:inset(50%);overflow:hidden}
+#phone:has(#map2:not([hidden])) #phoneClose{grid-column:3}
 #phoneBanner button{display:flex;align-items:center;gap:var(--space-2);min-height:48px;width:100%;padding:var(--space-2) var(--space-3);border:1px solid var(--line);border-radius:var(--radius-card);background:var(--glass-solid);text-align:left}
 #phoneLauncher{position:fixed;z-index:var(--z-hud);right:var(--space-3);bottom:var(--space-3);width:52px;height:52px;border:1px solid var(--line);border-radius:var(--radius-icon);background:var(--glass-solid);color:var(--ink);box-shadow:var(--shadow-1);cursor:pointer}
 #phoneLauncher:focus-visible{outline:none;box-shadow:var(--focus-ring)}
@@ -121,13 +136,45 @@
 body:has(#phone:not([hidden])) #minimap{visibility:hidden}
 body:has(#phone:not([hidden])) #phoneLauncher{right:calc(390px + 35px)}
 body:has(#phone.phoneExpanded:not([hidden])) #phoneLauncher{display:none}
-@media(max-width:600px){
+@media(max-width:600px),(pointer:coarse) and (orientation:landscape){
   #phone,#phone.phoneExpanded{inset:0;width:100%;height:100dvh;transform:none}
   #phone .phoneShell{border:0;border-radius:0;box-shadow:none;padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
   #phoneLauncher{bottom:calc(90px + env(safe-area-inset-bottom))}
   body:has(#phone:not([hidden])) #phoneLauncher{display:none}
   #phone #map2Expand{display:none}
+  #phone:has(#map2:not([hidden])) .phoneTop{top:calc(var(--space-2) + env(safe-area-inset-top))}
 }
+/* Phone artwork geometry; opaque surfaces are retained at low tiers. */
+.phoneGoal>*{flex-shrink:0}
+.phoneGoal{box-shadow:var(--glow-accent)}
+#phone .phoneDirections{padding:0 18px 0 14px;color:var(--accent)}
+.phoneCurrency{font-size:20px;color:var(--accent-ink)}
+.phoneNoticeMeta{display:flex;justify-content:space-between;color:var(--ink-2);font:700 var(--micro-size)/var(--micro-line) var(--font-ui)}
+.phoneNoticeMeta time{font-weight:500}
+.phoneNotice .phoneWell{width:38px;height:38px;border-radius:var(--radius-key)}
+.phoneNoticeText strong{font-size:var(--body-s-size);line-height:var(--body-s-line);font-weight:600}
+.phoneNewDot{margin-left:auto;width:8px;height:8px;flex:none;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+#phone .phoneTile{line-height:14px}
+.phoneTile.is-active .phoneAppIcon{box-shadow:inset 0 0 0 1px var(--accent),var(--glow-accent)}
+.phoneBadge{font-size:13px}
+#phoneDock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-1);margin:0 var(--space-4) 10px;padding:0 var(--space-2);min-height:68px}
+#phoneDock .phoneBadge{min-width:10px;min-height:10px;width:10px;height:10px;padding:0;font-size:0;top:-3px;right:-4px}
+#phoneTabs button{font-size:var(--body-s-size)}
+#phoneTabs button[aria-selected=true]{font-weight:700}
+[data-theme=night] .phoneShell::before{height:330px;background:linear-gradient(180deg,var(--bg-deep),var(--bg)),url('../assets/ui3/wall-night.webp') center 40%/cover no-repeat;background:linear-gradient(180deg,color-mix(in srgb,var(--bg-deep) 30%,transparent),color-mix(in srgb,var(--bg-deep) 55%,transparent) 40%,color-mix(in srgb,var(--bg) 90%,transparent) 78%,var(--bg)),url('../assets/ui3/wall-night.webp') center 40%/cover no-repeat}
+[data-theme=night] .phoneBrand{filter:drop-shadow(0 0 8px var(--accent-soft))}
+[data-theme=night] .phoneGoal{border-color:color-mix(in srgb,var(--accent) 34%,transparent);box-shadow:var(--rim-hi),var(--glow-accent);background:radial-gradient(130% 150% at 100% 0,var(--accent-soft),transparent 55%),var(--glass-solid)}
+[data-theme=night] .phoneGoalArt{display:block;fill:none;stroke:var(--accent);stroke-width:1.75;opacity:.16}
+[data-theme=night] .phoneTalentLabel .phoneNew{color:var(--sun)}
+[data-theme=night] #phoneNetwork[data-online=true]::after{background:var(--teal);box-shadow:0 0 8px var(--teal)}
+[data-theme=night] .phoneStampDots>span{opacity:.18}
+[data-theme=night] .phoneStampDots>span.done,[data-theme=night] .phoneStampDots>span.current{opacity:1;box-shadow:var(--glow-accent)}
+[data-theme=night] .phoneStampDots>span.current{border-color:var(--sun)}
+[data-theme=night] .phoneGoalProgress{color:var(--ink-2)}
+[data-theme=night] .phoneWell.phoneTint-green{background:var(--teal-soft);color:var(--teal)}
+[data-theme=night] .phoneWell.phoneTint-sun{background:var(--accent-soft);color:var(--accent)}
+[data-theme=night] .phoneTile.is-active .phoneAppIcon{background:var(--accent-soft);color:var(--accent)}
+[data-theme=night] .phoneGlass,[data-theme=night] .phoneStatus,[data-theme=night] #phoneClose,[data-theme=night] #phoneBack,[data-theme=night] #phoneDock,[data-theme=night] #phoneTabs{box-shadow:var(--rim-hi)}
 @media(prefers-reduced-transparency:reduce){
   html[data-glass] #phone .phoneGlass,html[data-glass] #phone .phoneStatus,html[data-glass] #phoneClose,html[data-glass] #phoneBack,html[data-glass] #phoneDock,html[data-glass] #phoneTabs{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}
 }

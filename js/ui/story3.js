@@ -348,7 +348,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     if (targetText && target) targetText.textContent = `${tr('Điểm hẹn', 'Meeting point')}: ${targetLabel(currentTarget)} · ${direction(target)} · ${Math.hypot(pos.x - target.x, pos.z - target.z).toFixed(1)} m · ${tr('giờ game', 'game hour')} ${ctx.dayNight.clockString}${currentTarget?.npcId && !npcOpen(currentTarget.npcId) ? shell.dataset.deskFallback === 'true' ? tr(' · Có lời nhắn ngoài ca.', ' · Written note available.') : tr(' · Đang đóng cửa; chờ giờ mở.', ' · Closed; wait until opening.') : ''}`;
     for (const { b, target: t, schedule } of gates) b.disabled = b.dataset.awaitAck==='true' || busy || !presence.verify(pos, t) || schedule && !!t?.npcId && !npcOpen(t.npcId) && shell.dataset.deskFallback !== 'true';
   }
-  ctx.mountStory=(container,options={})=>{container.append(shell);shell.hidden=false;render();};
+  ctx.mountStory=(container,options={})=>{if(options.questId){selectedId=options.questId;requestedId=options.questId;}container.append(shell);shell.hidden=false;render();};
   ctx.unmountStory=()=>{shell.hidden=true;host.append(shell);};
   const mountFromEvent=()=>{host.append(shell);const screen=document.getElementById('phoneScreen'),body=screen?.querySelector('.u3-quest-story');if(body){body.parentElement.open=true;ctx.mountStory(body,{tab:'tour'});}else if(screen){ctx.mountStory(screen);}};
   document.addEventListener('hp:hud-story-open',mountFromEvent);document.addEventListener('hp:hud-story-close',ctx.unmountStory);
