@@ -1,66 +1,73 @@
-# C2-P: final performance handoff
+# C2-P4: final performance and readiness handoff
 
-The owner-facing report is outside this checkout:
+**NOT READY.** Owner report, decision table, prerequisites and the 115-minute
+PC/physical-phone playtest:
 `C:/Users/Admin/hp-world-work/phaseC/DEMO_READY.md`.
-Raw evidence, reproducible scripts and failed attempts are in
-`C:/Users/Admin/hp-world-work/phaseC/c2p2/`.
+Raw measurements, scripts and retained failed attempts:
+`C:/Users/Admin/hp-world-work/phaseC/c2p4/` (`summary.json`, `validation.json`,
+`EVIDENCE_INDEX.json`, `cleanup.json`). This supersedes the older P2 handoff.
 
-Measured runtime: `d00bf2f4`, equivalent to `f2660759` for runtime files
-(the latter changes only KNOWLEDGE.md). Evidence records source hashes and
-both revisions. No product settings, visual quality or populations were reduced.
+Product measured: `06c48c80ec6ffc0d396bac80c18b0bfe6265c6f2`; runtime hashes
+unchanged. All 180 baseline files match archive `92332dc5` and current dot3 code.
+The certified Pages artifact at `3da70bec` has equivalent product source:
+3,078 files / 1,381,000,865 bytes. Observed GLB audit 29/29 matches pinned Git
+blobs; reconstructed Le Chan chunks are byte identical. Whole-site inventory
+does not represent initial download.
 
-CPU lite uses three serial OFF/ON/OFF/ON quartets per GPU, five views and
-600 samples per view. Host prechecks require three consecutive samples <=10%
-and reject external tests/Chrome. The rAF-to-macrotask method includes scheduling
-delay and is not pure CPU busy time. Hierarchical bootstrap CI95 (2,000 replicates,
-seed314159) gives mean ON-minus-OFF p95:
+Actual side.opera engine: 270 durable progressions after 15 warmup accounts,
+PGlite memory, p50=0.991 ms/p95=1.225 ms, exit 0. Passes engine p95<2 ms;
+this is not Supabase/HTTP latency or the old F5 story-adapter workload.
 
-| GPU / TIER | Delta ms | CI95 ms | Proxy gate |
+CPU lite: 24 serial runs, three OFF/ON/OFF/ON quartets per GPU, five views,
+600 samples/view/run; actual quest initialization and module presence checked.
+QA response-only OFF restores the dormant QUEST3_ON guard; ON bytes unchanged.
+
+| Actual GPU / TIER | Mean ON-minus-OFF p95 | Hierarchical CI95 | Gate |
 |---|---:|---:|---|
-| Radeon 890M / 1 | +0.193 | [-1.383, +1.527] | Not certified |
-| RTX 4060 Laptop / 1 | -0.743 | [-2.637, +1.160] | Not certified |
+| Radeon 890M / 1 | +0.610 ms | [0.450,0.760]ms | Not certified |
+| RTX 4060 Laptop / 1 | +0.770 ms | [0.573,0.997]ms | Not certified |
 
-All 24 CPU runs completed without JS errors or external-after blockers.
-Intervals are too wide to certify the +0.5ms gate; they do not establish a
-quest regression. Sorted samples and only three independent quartets limit
-confidence. Do not optimize or reduce quality based on an inferred regression.
+Upper bounds exceed the inherited +0.5 ms proxy gate. There are also 363
+ERR_ABORTED records and one mismatched quartet/view per GPU. Intervals describe
+observations, not an isolated causal quest regression. rAF-to-macrotask includes
+scheduling delay. Bootstrap uses 2,000 replicates; only three independent
+quartets and sorted frames limit inference.
 
-GPU comparison uses one Chrome per GPU, iGPU and dGPU concurrently, lite/full,
-five views, seed314159, clear weather and A/B/A/B dot3/tonghop order. Render
-uses server=off and cannot certify online CCU. All eight lite runs were clean.
-New external workloads appeared at15:17:56 UTC during full measurements;
-affected runs must be retained and excluded. Consult the final report and
-summary.json for full retake availability and validity, rather than accepting
-an exit0 alone. FPS capped near60 does not establish spare GPU capacity.
+GPU: one Chrome per GPU concurrently, A/B/A/B dot3/tonghop, five views,
+lite/TIER 1 and full/TIER 3, fixed seed/time/clear weather. All 16 final runs exit 0
+with zero JS/HTTP errors; eight tonghop runs retain ERR_ABORTED. Strict-network
+validity is 8/16; no whole quartet is accepted without qualification. All 20
+view comparisons remain descriptive: tonghop 56.75-60.15 FPS, frame p95
+18.65-24.90 ms. Near 60 FPS does not establish spare GPU capacity; these shared-host
+GPU runs cannot certify CPU costs. QA host failures and corrections are retained.
+No product optimization or visual/population reduction was made; ON-only
+profiles do not establish a causal hotspot.
 
-Actual side.opera quest engine observations: 270 durable progressions after
-15 warmup accounts, PGlite memory, p50=1.319ms, p95=3.273ms. This is a different
-workload from the old F5 story-event runner and is not Supabase/HTTP latency.
+Other evidence: 54 tour PNGs (zero JS/HTTP errors), 24 extra captures, VP8
+1280x720 video 11.949s; contact sheets reviewed. Some automatic views have
+foreground/tree obstruction, so no clean whole-map visual certification.
+All four extras record the real keyboard walking lesson and three outdoor/two
+indoor observations, but retain request cancellations. Disconnected moto-ride/
+keys and catalog 58/planned 60 minutes do not certify a continuous course.
+Independent lite/full diagnostics and cold landing exit 0. Landing body
+1,057,857 bytes, 32 JS modules/120,269 bytes local gzip; no world/TIER yet.
+Loopback figures do not certify phone/4G loading.
 
-The real Supabase runtime preflight still rejects missing196_erasure_audit.sql.
-No cloud migration, Auth-user batch or1200-bot OFF/ON load was performed;
-there is no accepted Supabase CCU. D14b requires real staging Auth credentials
-and loadTest=true, while production must reject load bots. Pool default12 and
-maximum24 are configuration bounds, not measured production sizing.
+Read-only Supabase preflight 2026-10-28T00:58:35Z:13 pending migrations 196-204,
+206-209; runtime rejects 196_erasure_audit.sql. Anonymous/Google enabled,
+manual linking unconfirmed. No cloud migration, Auth batch or 1,200-bot workload:
+usersCreated=0, botRuns=0, no accepted CCU. D14b requires genuine staging Auth
+tokens, loadTest=true and nonproduction mode; production must reject load bots.
+Role 26/PostgreSQL 60 are connection limits, not measured capacity. Check managed
+Supavisor sizing before raising the pool.
 
-DEMO_READY includes the C2-C decision table updated with later C2/GATE/OV3/G3
-evidence, known blockers, owner prerequisites and a90–120minute PC/phone playtest.
-Production GROUP503, live SFU, TOUR duration/matrix, full onboarding,
-Auth/operations and legal/source rights remain distinct acceptance gates.
-No push, release or deployment is authorized by this report.
+DEMO_READY incorporates C2-A/B/C and later FINAL-REG1/OV10-A2/OV9-C results,
+including completed local gates/GROUP/journeys. It distinguishes those from
+missing performance/opening evidence and includes owner actions for Auth,
+pool/S3/voice/operations, legal/asset rights, chapters 4-6 and V13/V14 audition.
 
-Final outcome: **NOT READY**. Full retake, new horizon/interior/intro captures,
-video and final diagnostics were not completed. External suites overlapped
-full from15:17:56 UTC; after nearly58minutes only a live interactive user
-Chrome remained. Its parent was alive and it was neither headless nor an
-automation/temporary Playwright session. C2-P did not close that user session.
-No contaminated full average is accepted. `resume.sh` can finish the missing
-work on unchanged source when the owner provides an exclusive window.
+Owned browsers/workers/servers closed; both GPU locks released;
+ports 10260-10279 clear; previous slot override 1 preserved. No push, release,
+deployment or secrets in this commit. Final raw/script/image hashes are indexed.
 
-Final Supabase recheck16:15:44 UTC still requires196. Source verification checks
-180baseline files, matching archive92332dc5 and current dot3b1857c5c runtime.
-All measured JS hashes remain unchanged. Own workers/Chrome/servers are closed,
-GPU reservation released, ports10260-10279 clear; the pre-existing slot override1
-and the outside user browser were preserved. See cleanup.json and the evidence
-SHA256 manifest. This handoff reports missing evidence explicitly and does not
-claim that the complete measurement request was achieved.
+STATUS: not-ready (Supabase load blocked; CPU/GPU not certified; onboarding, rights/legal and live operations remain open)
