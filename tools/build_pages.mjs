@@ -432,8 +432,9 @@ export function rewriteSiteUrls(src, site) {
     .replaceAll('PHOCANG.APP', url.host.toUpperCase())
     .replace(/(?<!@)phocang\.app/g, url.host);
 }
-export function soloPage(kind) {
-  return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Phố Cảng</title><link rel="icon" href="assets/brand/favicon.png"><link rel="stylesheet" href="css/demo.css"></head><body class="demo-page"><main></main><script type="module">import {renderDemoPage} from './js/demo.js';renderDemoPage('${kind}');</script></body></html>`;
+function ui3Head(prefix = '') { return `<script src="${prefix}js/ui3/theme.js"></script><link rel="stylesheet" href="${prefix}css/ui3/tokens.css"><link rel="stylesheet" href="${prefix}css/ui3/components.css">`; }
+export function soloPage(kind, ui3 = false) {
+  return `<!doctype html><html lang="vi"><head><meta charset="utf-8">${ui3 ? ui3Head() : ''}<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Phố Cảng</title><link rel="icon" href="assets/brand/favicon.png"><link rel="stylesheet" href="css/demo.css"></head><body class="demo-page"><main></main><script type="module">import {renderDemoPage} from './js/demo.js';renderDemoPage('${kind}');</script></body></html>`;
 }
 export function makeHeaders() {
   // Không đặt CSP script/connect: game tạo Worker từ Blob (assets.js, landuse.js, roadtex.js), importmap nội tuyến, và nối
@@ -641,7 +642,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   const generated = [
     { path: 'version.json', content: version },
     { path: '_headers', content: makeHeaders() },
-    { path: '404.html', content: PAGE_404 },
+    { path: '404.html', content: files.includes('js/ui3/theme.js') ? PAGE_404.replace('</head>', ui3Head('/') + '</head>') : PAGE_404 },
     { path: 'robots.txt', content: ROBOTS_TXT },
   ];
   for (const g of generated) {
@@ -682,7 +683,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
       src = "export { SOLO_COPY as COPY } from './solo_content.js'; export const POLICY_VERSION='solo-2026-10-25'; export const COMMUNITY={}; export const DEMO_REWARD={};";
     }
     if (publicSolo && e.path === 'js/site_mode.js') src = 'export const PUBLIC_SOLO_SITE = true;';
-    if (publicSolo && /^(privacy|terms|download)\.html$/.test(e.path)) src = soloPage(e.path.split('.')[0]);
+    if (publicSolo && /^(privacy|terms|download)\.html$/.test(e.path)) src = soloPage(e.path.split('.')[0], files.includes('js/ui3/theme.js'));
     if (publicSolo && e.path === 'js/i18n.js') src = src.replace(/chủ dự án/gi, 'bộ phận hỗ trợ');
     if (e.path === 'index.html') src = rewriteSiteUrls(src, site);
     if (src !== e.content) { e.content = src; e.size = Buffer.byteLength(src); check = src; }

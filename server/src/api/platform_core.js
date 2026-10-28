@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { httpError } from '../http/router.js';
 
 export const DEFAULT_CONFIG = Object.freeze({ prices: {}, rates: {}, flags: {}, event: null });
-export const SETTINGS = Object.freeze({ keys: {}, cameraSensitivity: 1, invertCamera: false, textScale: 1, largeSubtitles: false, subtitleBackdrop: true, colorVision: 'normal', reduceMotion: false });
+export const SETTINGS = Object.freeze({ keys: {}, cameraSensitivity: 1, invertCamera: false, textScale: 1, largeSubtitles: false, subtitleBackdrop: true, colorVision: 'normal', reduceMotion: false, uiTheme: 'auto' });
 const keyNames = new Set(['forward','back','left','right','jump','interact','emotes']);
 const colors = new Set(['normal','red-green','blue-yellow']);
 const DEFAULT_KEYS = Object.freeze({forward:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',jump:'Space',interact:'KeyE'});
@@ -13,6 +13,7 @@ export function validateSettings(v) {
   const chosen=Object.values({...DEFAULT_KEYS,...keys});
   if(chosen.some(k=>!/^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Space|Enter)$/.test(k))||new Set(chosen).size!==chosen.length)throw httpError(400,'bad_settings');
   const out = { ...SETTINGS, ...v, keys };
+  if (!['auto','day','night'].includes(out.uiTheme)) throw httpError(400, 'bad_settings');
   if (Object.keys(out).some(k => !Object.hasOwn(SETTINGS,k)) || !Number.isFinite(out.cameraSensitivity) || out.cameraSensitivity < .2 || out.cameraSensitivity > 3 || !Number.isFinite(out.textScale) || out.textScale < 1 || out.textScale > 1.5 || !colors.has(out.colorVision) || ['invertCamera','largeSubtitles','subtitleBackdrop','reduceMotion'].some(k => typeof out[k] !== 'boolean')) throw httpError(400, 'bad_settings');
   return out;
 }

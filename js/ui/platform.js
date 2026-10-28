@@ -154,7 +154,7 @@ async function options(){
   const check=(label,checked)=>{const wrap=el('label','pc-switch'),x=el('input');x.type='checkbox';x.checked=checked;wrap.append(x,document.createTextNode(label));body.append(wrap);return x;};
   const invert=check(L('Đảo trục camera','Invert camera'),v.invertCamera),subtitle=check(L('Phụ đề to, nền tối','Large subtitles with dark background'),v.largeSubtitles),motion=check(L('Giảm chuyển động','Reduce motion'),v.reduceMotion);
   const keyInputs={};for(const [k,label] of [['forward',L('Đi tới','Forward')],['back',L('Đi lùi','Back')],['left',L('Sang trái','Left')],['right',L('Sang phải','Right')],['jump',L('Nhảy','Jump')],['interact',L('Tương tác','Interact')]]){const x=field(body,label,'text',v.keys?.[k]||({forward:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',jump:'Space',interact:'KeyE'})[k]);x.readOnly=true;x.addEventListener('keydown',e=>{e.preventDefault();e.stopPropagation();x.value=e.code;});keyInputs[k]=x;}
-  row(body,btn(L('Lưu thiết lập','Save settings'),async()=>{try{const keys=Object.fromEntries(Object.entries(keyInputs).map(([k,x])=>[k,x.value]));const next={...v,keys,cameraSensitivity:Number(sensitivity.value),textScale:Number(textScale.value),colorVision:color.value,invertCamera:invert.checked,largeSubtitles:subtitle.checked,subtitleBackdrop:true,reduceMotion:motion.checked};const r=await call('settings','POST',next);applySettings(r.value);msg(L('Đã lưu thiết lập','Settings saved'));}catch(e){msg(e.message,true);}},true));
+  row(body,btn(L('Lưu thiết lập','Save settings'),async()=>{try{const keys=Object.fromEntries(Object.entries(keyInputs).map(([k,x])=>[k,x.value]));const next={...v,uiTheme:window.hp3dTheme?.getMode()||v.uiTheme||'auto',keys,cameraSensitivity:Number(sensitivity.value),textScale:Number(textScale.value),colorVision:color.value,invertCamera:invert.checked,largeSubtitles:subtitle.checked,subtitleBackdrop:true,reduceMotion:motion.checked};const r=await call('settings','POST',next);applySettings(r.value);msg(L('Đã lưu thiết lập','Settings saved'));}catch(e){msg(e.message,true);}},true));
 }
 const screens={mail:inbox,party,emotes,news,profile,referral,push,settings:options};
 async function show(screen){const generation=++screenGeneration;currentScreen=screen;body.replaceChildren();dialog.scrollTop=0;try{await screens[screen]();}catch(e){if(generation===screenGeneration&&dialog.open)body.append(el('p','pc-error',e.message));}}
@@ -184,4 +184,8 @@ async function refresh(){
   if(p.status==='fulfilled'){const party=p.value;partyBox.replaceChildren(el('b','',L('Nhóm bạn','Party')),...(party?.members||[]).map(m=>el('p','',m.display_name)));partyBox.hidden=!party;}else partyBox.hidden=true;
   if(updates.status==='fulfilled'){newsRecords=updates.value;paintNewsBadge();}
 }
-export function init(game){if(mounted||!game?.net)return;mounted=true;ctx=game;shell();call('settings').then(r=>applySettings(r.value)).catch(()=>{});refresh();setInterval(refresh,30000);}
+export function init(game){if(mounted||!game?.net)return;mounted=true;ctx=game;shell();
+  const loadSettings=()=>call('settings').then(r=>{applySettings(r.value);return r.value;});
+  if(window.hp3dTheme?.connectAccount)window.hp3dTheme.connectAccount({load:loadSettings,save:value=>call('settings','POST',value).then(r=>r.value)});
+  else loadSettings().catch(()=>{});
+  refresh();setInterval(refresh,30000);}
