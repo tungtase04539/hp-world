@@ -25,7 +25,7 @@ x-worker: &worker
     - ${HP_SUPABASE_CONFIG_FILE:?}:/run/secrets/supabase.json:ro
     - ${HP_STORAGE_KEY_FILE:?}:/run/secrets/storage_key:ro
     - ${HP_PROD_TOOLS_DIR:?}/prod-worker.mjs:/app/server/ops/prod-worker.mjs:ro
-  tmpfs: [/tmp:uid=1000,gid=1000,mode=0700,size=16m]
+  tmpfs: ["/tmp:uid=1000,gid=1000,mode=0700,size=16m"]
   depends_on:
     game: {condition: service_healthy}
   mem_limit: 256m
@@ -78,7 +78,7 @@ services:
       - ${HP_VOICE_KEY_FILE:?}:/run/secrets/hp_voice_realtime.json:ro
       - ${HP_OPS_ALERT_DIR:?}:/ops-alerts:ro
       - gamedata:/data
-    tmpfs: [/tmp:mode=1777,size=64m]
+    tmpfs: ["/tmp:mode=1777,size=64m"]
     mem_limit: 2g
     pids_limit: 256
   auth-worker:

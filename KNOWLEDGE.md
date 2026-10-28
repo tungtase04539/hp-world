@@ -2093,6 +2093,7 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
   Worker canonical 308 + HSTS được chuẩn bị và test; chưa deploy. Báo cáo `docs/ops/DOMAIN.md` và bản ngoài repo `phaseD/DOMAIN.md`.
 
 
+- **Compose production — tmpfs phải để trong chuỗi có nháy (28/10/2026):** `tmpfs: [/tmp:mode=1777,size=64m]` là YAML flow sequence nên dấu phẩy tách thành HAI mục (`/tmp:mode=1777` và `size=64m`); `compose config --quiet` vẫn qua nhưng daemon từ chối lúc tạo container ("invalid mount path: 'size=64m'"). Viết `tmpfs: ["/tmp:mode=1777,size=64m"]`. Lần mở đầu phocang 28/10 vấp lỗi này sau khi đã áp migration (tunnel vẫn tắt nên an toàn).
 ### D3 — vận hành và bảo vệ máy nhà (24/10/2026)
 
 - `server/ops/reliable.mjs`: watchdog HTTP + WS PING/PONG, desired-state file, tự phục hồi local Docker; logon scheduler là script chủ máy tự chạy. `unless-stopped` trên compose; không publish ngoài 127.0.0.1, không tự sửa Windows/tunnel. Tổng CPU game+DB+portal+tunnel 6.75, RAM3.375GiB; restore nháp thêm0.5CPU/512MiB.
