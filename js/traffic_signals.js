@@ -4,7 +4,7 @@ import { signalPhase, signalState, trafficNow } from './traffic_rules.js';
 
 // Presentation only. Never duplicate phase durations or grant right of way here.
 const ARM = 3.4, H = 5.7;
-export const SIGNAL_SLOTS = Object.freeze({ high: 0, low: 1, digits: 2, pedestrian: 23, count: 41 });
+export const SIGNAL_SLOTS = Object.freeze({ high: 0, low: 3, digits: 6, pedestrian: 20, count: 38 });
 const DIGITS = [0x3f, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7d, 0x07, 0x7f, 0x6f];
 // a,b,c,d,e,f,g; normalized positions, widths and heights.
 const SEGMENTS = [[0,.43,.60,.13],[.34,.22,.13,.34],[.34,-.22,.13,.34],
@@ -105,7 +105,7 @@ export function createTrafficSignals(input, { readPhase = signalState, lite = fa
   const brace=new THREE.CylinderGeometry(.025,.025,1.6,4,1,true);brace.rotateZ(Math.PI/2-.42);brace.translate(.72,H-.33,0);colored(brace,0x7a7f84);
   function box(w,h,d,x,y,z=0){const g=new THREE.BoxGeometry(w,h,d);g.translate(x,y,z);colored(g,0x1b1d20);}
   box(.34,1,.24,ARM-.15,H-.62);box(.34,1,.24,.26,2.75);
-  box(.91,.52,.16,ARM-.88,H-.32); // up to 150 seconds, three digits
+  box(.70,.52,.16,ARM-.88,H-.32); // two digits, blank above 99 seconds
   box(.18,.62,.34,.12,1.85); // two pedestrian cells; front is local +X, across the zebra
   const nonIndexed=parts.map(g=>g.toNonIndexed());
   const poleGeo=mergeGeometries(nonIndexed);parts.forEach(g=>g.dispose());nonIndexed.forEach(g=>g.dispose());
@@ -125,7 +125,9 @@ export function createTrafficSignals(input, { readPhase = signalState, lite = fa
     const ped=new THREE.Matrix4().makeRotationY(-Math.PI/2);ped.setPosition(.215,1.85,0);ped.premultiply(M);pedBases.push(ped);
   });
   const COL=[new THREE.Color(1,.12,.06),new THREE.Color(1,.62,0),new THREE.Color(.1,1,.45)];
-  const DIM=new THREE.Color(.008,.008,.008),atlas=signalDigitAtlas(),countdown=createSignalCountdown(signals,readPhase);
+  const DIM=new THREE.Color(.008,.008,.008),atlas=signalDigitAtlas();
+  // Production uses one exact authority state per pole. Forecast only custom legacy readers.
+  const countdown=readPhase===signalState?null:createSignalCountdown(signals,readPhase);
   lamps.userData.digitAtlas = atlas.texture;
   let matrixDirty=false,colorDirty=false;
   function place(slot,base,x,y,z,sx,sy,angle=0,visible=true) {
@@ -136,11 +138,11 @@ export function createTrafficSignals(input, { readPhase = signalState, lite = fa
   const glyphMasks=atlas.masks;
   function digits(i,seconds,on) {
     const text=seconds===null || seconds>99?'':String(Math.min(99,seconds));
-    for(let digit=0;digit<3;digit++) {
-      const ch=text[digit-(3-text.length)],mask=ch===undefined?0:glyphMasks[+ch];
+    for(let digit=0;digit<2;digit++) {
+      const ch=text[digit-(2-text.length)],mask=ch===undefined?0:glyphMasks[+ch];
       SEGMENTS.forEach(([x,y,w,h],k)=> {
         const slot=i*SIGNAL_SLOTS.count+SIGNAL_SLOTS.digits+digit*7+k;
-        place(slot,bases[i],ARM-.88+(digit-1)*.265+x*.25,H-.32+y*.40,-.086,w*.125,h*.20,0,!!(mask&(1<<k)));
+        place(slot,bases[i],ARM-.88+(digit-.5)*.265+x*.25,H-.32+y*.40,-.086,w*.125,h*.20,0,!!(mask&(1<<k)));
         paint(slot,COL[on]);
       });
     }
@@ -150,16 +152,14 @@ export function createTrafficSignals(input, { readPhase = signalState, lite = fa
     matrixDirty=false;colorDirty=false;
     // freezeStatic enables shadow casting later; luminous faces never cast shadows.
     lamps.castShadow=false;
-    countdown.update(now);
+    countdown?.update(now);
     signals.forEach((s,i)=> {
-      const state=readPhase(s,now),on=state.vehicle,remaining=countdown.get(s,now,on);
+      const state=readPhase(s,now),on=state.vehicle,remaining=countdown?countdown.get(s,now,on):{seconds:Math.ceil(state.remaining),pedestrianUntil:now+state.walkRemaining};
       const base=i*SIGNAL_SLOTS.count;
       if(s.on!==on) {
         // A single state read drives BOTH vehicle heads, in one synchronous update.
         [[ARM-.15,H-.62],[.26,2.75]].forEach(([x,y],head)=> {
-          for(let k=0;k<3;k++) { const slot=base+head*3+k; place(slot,bases[i],x,y+.3-k*.3,-.125,.105,.105,k===on); paint(slot,COL[on]); }
-          // Legacy aliases keep the old slot probes valid while the canonical low head is 3+aspect.
-          place(base+head,bases[i],x,y+.3-on*.3,-.125,.105,.105); paint(base+head,COL[on]);
+          for(let k=0;k<3;k++) { const slot=base+head*3+k; place(slot,bases[i],x,y+.3-k*.3,-.125,.105,.105,0,k===on); paint(slot,COL[on]); }
         });
       }
       let seconds=remaining.seconds;

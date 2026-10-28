@@ -80,10 +80,14 @@ export function createTraffic(scene, world, opts = {}) {
   // W3-F r4 (phản biện): đồ thị theo TẦNG — way cầu nâng = tim mặt cầu + cao độ mặt nhựa (world.trafficRoads: BRIDGE_WAYS),
   // roadgraph KHÔNG nối 2 tuyến lệch tầng > 1 m (bản cũ: 22 nút nối mặt cầu 6-16 m với phố mặt đất → 88-102 xe/mẫu chạy
   // "đường cầu" dưới đất ở nút HVT, 5-9 xe lặn dưới sông Cấm y −2,9). Phố cụt dưới gầm thấp đã cắt (world ROADS_NET).
-  const G = buildRoadGraph(world.trafficRoads ? world.trafficRoads() : ROADS_DT, { radius: PLAY_R, margin: 60, groundLevel: 2 + ROAD_TOP });
+  const G = buildRoadGraph(world.trafficRoads ? world.trafficRoads() : ROADS_DT, { radius: PLAY_R, margin: 60, groundLevel: 2 + ROAD_TOP, junctions:world.roadNet?.junctions });
   const { nodes, edges } = G;
   const junctionControl = createJunctionControl(G, world.roadNet);
   const nodeIn = nodes.map((n) => Math.hypot(n.x, n.z) <= PLAY_R + 30);
+  const noExit=edges.map((e,ei)=>[0,1].map(dir=>{
+    const n=nodes[dir?e.a:e.b];
+    return !n.out.some(ref=>(ref>>1)!==ei&&(!edges[ref>>1].oneway||edges[ref>>1].oneway===((ref&1)?2:1)));
+  }));
   // Cao độ tác tử theo CẠNH: cạnh way cầu (e.ys) → edgeY mỗi khung (mặt nhựa thật, không +ROAD_TOP lần 2 — bản cũ xe nổi
   // 0,11 m; không bậc thang mỗi 4 m trên dốc); phố mặt đất → groundHeight (KHÔNG tra mặt cầu theo vị trí — xe dưới gầm
   // vòng xoắn từng "bước lên" dốc thấp 1,2 m).
@@ -248,7 +252,7 @@ export function createTraffic(scene, world, opts = {}) {
   // cua trong place): truyền side/dir của a.next — không ghi đè a.side (trước: tính vỉa ngoài của cạnh mới bằng a.dir
   // của cạnh cũ rồi ghi vào a.side).
   const outerSide = (dir, e) => (dir === 0 ? 1 : -1) * -e.partner;
-  function latFor(a, e, side = 0, dir = -1) {
+  function latFor(a, e, side = 0, dir = -1, laneOverride = null) {
     const hw = e.hw;
     if (a.type === 'walk') {
       let sd = side || a.side;
@@ -259,7 +263,7 @@ export function createTraffic(scene, world, opts = {}) {
     const t=e.traffic;
     const count=Math.max(1, Math.min(6, (dir < 0 ? a.dir : dir) ? (t?.backward || (e.oneway ? t?.lanes : Math.floor((t?.lanes || 2)/2))) : (t?.forward || (e.oneway ? t?.lanes : Math.ceil((t?.lanes || 2)/2)))) || 1);
     const width=e.oneway?2*hw:hw, left=e.oneway?-hw:0;
-    const lane=Math.min(count-1,(dir<0 ? a.routeLane : null) ?? (a.type==='bike'?count-1:Math.floor(a.lat01*count)));
+    const lane=Math.min(count-1,laneOverride ?? (dir<0 ? a.routeLane : a.lane) ?? (a.type==='bike'?count-1:Math.floor(a.lat01*count)));
     if(dir<0){a.lane=lane;a.lanes=count;}
     const center=left+(lane+.5)*width/count;
     const half=a.type==='car'?1.05:.5;
@@ -292,6 +296,7 @@ export function createTraffic(scene, world, opts = {}) {
       // Xe chạy ra xa bị loại bởi cull khoảng cách (RB+40) như mọi xe khác.
       if (!nodeIn[far] && a.type !== 'walk' && !e2.elev) continue;
       if (!dirOK(a, e2, d)) continue;                          // không đi ngược chiều đường đôi
+      if(a.type!=='walk'&&noExit[ei][d]&&n.out.some(r=>(r>>1)!==a.e&&!noExit[r>>1][r&1]&&dirOK(a,edges[r>>1],r&1)))continue;
       if (a.type === 'walk' && e2.elev) continue;                 // W3-F: người đi bộ không lên cầu nâng
       const y2 = edgeY(e2, d, 0);
       if ((yHere ?? 2.11) - (y2 ?? 2.11) > 1.2 || (y2 ?? 2.11) - (yHere ?? 2.11) > 1.2) continue;
@@ -317,6 +322,7 @@ export function createTraffic(scene, world, opts = {}) {
         if (turn * a.side < -0.5) continue;
       }
       if(a.type!=='walk') {
+        if(a.capacityReplan&&!junctionControl.exitRoom(a,{e:ei,dir:d}).ok)continue;
         const load=junctionControl.loads.get(ref)||0;
         w/=1+load*2;
         if(a.goalX!=null) {
@@ -331,7 +337,7 @@ export function createTraffic(scene, world, opts = {}) {
       if(a.type!=='walk' && !alternateLane)return chooseNext(a,true);
       // Ngõ cụt: quay đầu khi hợp lệ; nếu không còn lối thì chờ, chỉ thu hồi khi khuất camera.
       // người đi bộ quay đầu: đổi bên (side) để vẫn ở CÙNG vỉa hè vật lý, không băng sang vỉa đối diện
-      if ((a.type === 'walk' || n.out.length === 1 && !e.traffic?.roundabout) && dirOK(a, e, a.dir ^ 1)) return { e: a.e, dir: a.dir ^ 1, cos: -1, side: a.type === 'walk' ? -a.side : 0 };
+      if ((a.type === 'walk' || !e.traffic?.roundabout) && dirOK(a, e, a.dir ^ 1) && (!a.capacityReplan||junctionControl.exitRoom(a,{e:a.e,dir:a.dir^1}).ok)) return { e: a.e, dir: a.dir ^ 1, cos: -1, side: a.type === 'walk' ? -a.side : 0 };
       return { e: a.e, dir: a.dir, cos: 1, blocked:true };
     }
     let r = rnd() * tot;
@@ -354,7 +360,7 @@ export function createTraffic(scene, world, opts = {}) {
     if (a.next && a.s > e.L - Rb) {
       const u = a.s - e.L;   // âm trước nút
       const en = edges[a.next.e];
-      laneTurnPoint(e,a.dir,en,a.next.dir,u,Rb,lat,latFor(a,en,a.next.side,a.next.dir)+a.pk,out);
+      laneTurnPoint(e,a.dir,en,a.next.dir,u,Rb,lat,latFor(a,en,a.next.side,a.next.dir,a.next.lane)+(a.next.offset||0)+a.pk,out);
       return out;
     }
     if (a.prev && a.s < a.prevRb) {
@@ -418,11 +424,12 @@ export function createTraffic(scene, world, opts = {}) {
         if (sc && a.s > sc.stop - 2 * vehicleHalfLength(a) - 4) continue;
         if (sc && a.s > e.L - Math.max(8, a.rb || 6)) continue;
       }
-      if(a.type!=='walk' && (junctionControl.loads.get(ei*2+a.dir)||0)>Math.max(2,e.L/9))continue;
       a.crossDone = false; a.crossing = null; a.controlPassed = null; a.signalWaiting = false; a.prev = null; a.next = null; a.rb = 6; a.prevRb = 0; a.pk = 0; a.y = undefined; a.yx = 1e9;   // W3-F: chỗ mới → cao độ tính lại (writeInstances)
       a.lat01 = rnd(); a.drive01 = rnd();
       if (a.type === 'walk') { a.side = rnd() < 0.5 ? 1 : -1; a.lat01 = 0.35 + rnd() * 0.4; a.walkV = 1.1 + rnd() * 0.5; }
       a.latCur = latFor(a, e);
+      if(a.type!=='walk'&&!junctionControl.spawnAllowed(a))continue;
+      if(a.type==='walk'&&!junctionControl.walkerSpawnAllowed(a))continue;
       place(a, _p);
       const d = Math.hypot(_p.x - px, _p.z - pz);
       if (d < minD || d > maxD) continue;
@@ -437,6 +444,7 @@ export function createTraffic(scene, world, opts = {}) {
       // body already intersecting a parked car instead of drawing it inside one.
       if (a.type !== 'walk' && !e.ys && parkedHit(a)) continue;
       a.blockedT = 0; a.checkAt = 0; a.ghostT = 0; a.waitT = 0; a.avoid = 0; a.avT = 0; a.pk = 0;
+      if(a.type!=='walk')junctionControl.noteSpawn(a);
       return true;
     }
     return false;
@@ -531,11 +539,30 @@ export function createTraffic(scene, world, opts = {}) {
     const look = Math.min(23, 7 + a.v * 1.5), halfW = a.type === 'car' ? 1.5 : 0.75;
     let lim = a.vmax;
     a.leader=null;
+    a.curveStopAt=Infinity;
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
       const l = hmap.get(hk(a.x + i * HC, a.z + j * HC)); if (!l) continue;
       for (const b of l) {
         if (b === a || b.kill) continue;
-        if (b.e===a.e && b.dir===a.dir && b.s<=a.s)continue;
+        // The vehicle already rounding the corner precedes its follower on the
+        // incoming edge, even after its heading rotates across that follower.
+        if(a.prev&&a.prev.e===b.e&&a.prev.dir===b.dir&&a.s<(a.prevRb||6)+vehicleHalfLength(a)+2)continue;
+        // A diverging follower waits before the curve, rather than driving
+        // alongside the leader until their two turn paths physically cross.
+        const changed=b.prev&&b.prev.e===a.e&&b.prev.dir===a.dir;
+        const diverging=a.next&&(changed?b.e!==a.next.e||b.dir!==a.next.dir:
+          b.e===a.e&&b.dir===a.dir&&b.next&&(b.next.e!==a.next.e||b.next.dir!==a.next.dir));
+        if(diverging&&((changed&&b.s<(b.prevRb||6)+vehicleHalfLength(b)+2)||
+          (!changed&&(b.s>a.s||b.s===a.s&&b.audioId<a.audioId)&&b.s>edges[a.e].L-2*(a.rb||6)-4))) {
+          a.curveStopAt=Math.min(a.curveStopAt,edges[a.e].L-(a.rb||6)-vehicleHalfLength(a)-2);
+        }
+        if(b.e===a.e&&b.dir===a.dir) {
+          const turnZone=a.s>edges[a.e].L-(a.rb||6)-8||a.s<(a.prevRb||0)+8;
+          const merging=a.next&&b.next&&a.next.e===b.next.e&&a.next.dir===b.next.dir&&Math.abs(latFor(a,edges[a.next.e],0,a.next.dir)-latFor(b,edges[b.next.e],0,b.next.dir))<(a.type==='car'?1:.48)+(b.type==='car'?1:.48)+.3;
+          const zipper=turnZone&&Math.abs(b.s-a.s)<vehicleHalfLength(a)+vehicleHalfLength(b)+1.5&&(merging||Math.abs(a.latCur-b.latCur)<(a.type==='car'?1:.48)+(b.type==='car'?1:.48)+.3);
+          if(zipper&&(a.s<b.s||a.s===b.s&&a.audioId>b.audioId)){lim=0;a.leader=b;}
+          if(b.s<=a.s)continue;
+        }
         if (a.y != null && b.y != null && Math.abs(b.y - a.y) > 2.5) continue;   // W3-F: xe trên/dưới mặt cầu nâng
         const dx = b.x - a.x, dz = b.z - a.z;
         const ahead = dx * fx + dz * fz; if (ahead <= 0.3 || ahead > look) continue;
@@ -695,21 +722,22 @@ export function createTraffic(scene, world, opts = {}) {
       if(a.e!==cr.e && a.s>=cr.margin) {junctionControl.state.get(cr.c.j).pedestrians.delete(a);a.mouthCross=null;}
       else return false;
     }
-    const c=junctionControl.controls.get(a.e*2+a.dir), e=edges[a.e];
-    if(c && a.next?.cos>.7) {
+    const c=junctionControl.walkControls.get(a.e*2+a.dir)||junctionControl.controls.get(a.e*2+a.dir), e=edges[a.e];
+    if(!a.crossing && c && a.next?.cos>.7) {
       edgePoint(e,a.dir,e.L,_p);
       const node=nodes[a.dir?e.a:e.b];
       let margin=0;
+      let crossArm=null;
       for(const ref of node.out) {
         const branch=edges[ref>>1];if(branch===e || (ref>>1)===a.next.e)continue;
         edgePoint(branch,ref&1,0,_q);
-        if((_p.tx*_q.tz-_p.tz*_q.tx)*a.side>.5)margin=Math.max(margin,branch.hw+1,a.rb+1);
+        if((_p.tx*_q.tz-_p.tz*_q.tx)*a.side>.5){margin=Math.max(margin,branch.hw+1,a.rb+1);crossArm=junctionControl.exitArm.get(ref);}
       }
       if(margin && a.s>=e.L-margin-.2) {
-        const phase=signalState(c),s=junctionControl.state.get(c.j);
-        const clear=c.j.signal ? phase.walk && phase.walkRemaining>=2*margin/a.walkV+1 && !s.owners.size : junctionControl.safeToCross(c,agents);
+        const arm=crossArm||c.a,phase=signalState({...c,phase:arm.ph??c.phase}),s=junctionControl.state.get(c.j);
+        const clear=c.j.signal ? phase.walk && phase.walkRemaining>=2*margin/a.walkV+1 && !junctionControl.ownersTowards(c,arm) : junctionControl.safeToCross(c,agents);
         if(!clear){a.v=0;return true;}
-        a.mouthCross={e:a.e,c,margin};s.pedestrians.set(a,c.a);
+        a.mouthCross={e:a.e,c,margin};s.pedestrians.set(a,arm);
         return false;
       }
     }
@@ -718,7 +746,7 @@ export function createTraffic(scene, world, opts = {}) {
     if(!a.crossing && (a.s<at-.1 || a.s>at+.1 || a.lat01<.55))return false;
     if(!a.crossing) {
       const phase=signalState(c), duration=2*Math.abs(a.latCur)/a.walkV;
-      const clear=c.j.signal ? phase.walk && phase.walkRemaining>=duration+1 && !junctionControl.state.get(c.j).owners.size : junctionControl.safeToCross(c,agents);
+      const clear=c.j.signal ? phase.walk && phase.walkRemaining>=duration+1 && !junctionControl.ownersTowards(c,c.a) : junctionControl.safeToCross(c,agents);
       if(!clear){a.v=0;return true;}
       offsetPoint(e,a.dir,at,-a.latCur,_q);
       if(fp?.blocked(_q.x,_q.z) || world.roadNet?.surfaceAt && world.roadNet.surfaceAt(_q.x,_q.z)<.2){a.crossDone=true;return false;}
@@ -752,16 +780,31 @@ export function createTraffic(scene, world, opts = {}) {
     if(a.progressAt==null){a.progressEdge=a.e;a.progressDir=a.dir;a.progressS=a.s;a.progressAt=logicMs;}
     a.stationary=(logicMs-a.progressAt)/1000;
     const filterDue=a.type==='bike' && a.v<.2 && a.stationary>8 && !a.controlPassed && !a.avT && !a.pk && (a.filterAt||0)<logicMs;
-    const replanDue=a.stationary>90 && a.next && !a.controlPassed && (a.replanAt||0)<a.stationary;
-    const active=replanDue || a.routeLane!=null && Math.abs(a.latCur-latFor(a,e))>.001 || a.v>=.05 || a.lim>=.05 || a.pk || a.avoid || a.avT || filterDue || !a.next && e.L-a.s<70;
+    const replanDue=(a.replanRequest||a.stationary>(a.holdReason==='exitFull'||a.holdReason==='noExit'?20:90)) && a.next && !a.controlPassed && (a.replanAt||0)<logicMs;
+    if(replanDue&&a.s<e.L-(a.rb||6)-1) {
+      a.capacityReplan=true;const next=chooseNext(a);a.capacityReplan=false;
+      if(!next.blocked) {
+        junctionControl.pending.delete(a);
+        for(const s of junctionControl.state.values())if(s.owners.delete(a)){const m=s.movements.get(a);if(m)m.active=false;s.movements.delete(a);}
+        a.next=next;
+        const en=edges[next.e];a.rb=Math.max(1.5,Math.min(Math.max(6,Math.abs(a.latCur)+4,Math.abs(latFor(a,en,0,next.dir))+4),e.L*.4,en.L*.4));
+      }
+      a.replanRequest=false;a.replanAt=logicMs+1000;
+    }
+    const frozenDue=a.frozenAt!=null&&logicMs-a.frozenAt>5000;
+    const active=frozenDue || replanDue || a.routeLane!=null && Math.abs(a.latCur-latFor(a,e))>.001 || a.v>=.05 || a.lim>=.05 || a.pk || a.avoid || a.avT || filterDue || !a.next && e.L-a.s<70;
     const guarded=a.type!=='walk' && active;
     const saved=guarded?(a.rollback||(a.rollback={})):null;
     if(saved)savePose(a,saved);
+    if(frozenDue) {
+      const goal=latFor(a,e),shift=Math.max(-.1,Math.min(.1,goal-a.latCur));
+      if(shift)a.latCur+=shift; // The normal swept-body/parked guard below checks this retry.
+    }
     // tốc độ mục tiêu: bám đuôi + giảm tốc vào cua
     const approach=junctionControl.controls.get(a.e*2+a.dir);
     if(approach && approach.stop-a.s<6 && !a.controlPassed)junctionControl.limit(a);
     const lanePending=a.type!=='walk' && a.next && (a.next.blocked || a.routeLane!=null && Math.abs(a.latCur-latFor(a,e))>.2);
-    const distance=Math.max(0,Math.min(a.stopAt??Infinity,lanePending?e.L-a.rb-3:Infinity)-a.s);
+    const distance=Math.max(0,Math.min(a.stopAt??Infinity,a.curveStopAt??Infinity,lanePending?e.L-a.rb-3:Infinity)-a.s);
     let target = Math.min(a.lim,Math.sqrt(7*distance));
     if (a.type !== 'walk' && a.next && e.L - a.s < Math.max(18,a.rb+a.v*a.v/7)) {
       const sharp = (1 - a.next.cos) * 0.5;                // 0 thẳng … 1 quay đầu
@@ -806,9 +849,6 @@ export function createTraffic(scene, world, opts = {}) {
           if(free){a.latCur+=Math.sign(goal-a.latCur)*Math.min(.16,Math.abs(goal-a.latCur));break;}
         }
       }
-      if(a.stationary>90 && a.next && !a.controlPassed && (a.replanAt||0)<a.stationary) {
-        a.next=chooseNext(a);a.replanAt=a.stationary+15;
-      }
       recoverStopped(a,px,pz);
       if(a.stationary<.1)a.replanAt=0;
     }
@@ -821,14 +861,24 @@ export function createTraffic(scene, world, opts = {}) {
       const goal=latFor(a,e),shift=Math.max(-dt*.8,Math.min(dt*.8,goal-a.latCur));
       a.latCur+=shift;
     }
+    if(a.type!=='walk'&&a.next&&a.s>e.L-a.rb-1&&a.next.offset==null) {
+      const width=(e.oneway?2*e.hw:e.hw)/(a.lanes||1),left=e.oneway?-e.hw:0;
+      const actual=Math.max(0,Math.min((a.lanes||1)-1,Math.floor((a.latCur-left)/width)));
+      const en=edges[a.next.e],t=en.traffic,d=a.next.dir;
+      const n=Math.max(1,(d?t?.backward:t?.forward)||(en.oneway?t?.lanes:(d?Math.floor((t?.lanes||2)/2):Math.ceil((t?.lanes||2)/2)))||1);
+      a.next.lane=Math.min(n-1,actual);
+      const nw=(en.oneway?2*en.hw:en.hw)/n,nl=(en.oneway?-en.hw:0)+a.next.lane*nw,half=a.type==='car'?1.05:.5;
+      const nominal=latFor(a,en,0,d,a.next.lane),offset=(a.latCur-latFor(a,e,0,a.dir,actual))*nw/width;
+      a.next.offset=Math.max(nl+half+.15-nominal,Math.min(nl+nw-half-.15-nominal,offset));
+    }
     if (a.s >= e.L) {
       const nx = a.next || chooseNext(a);
       a.prev = { e: a.e, dir: a.dir }; a.prevRb = a.rb; a.prevLat = a.latCur + a.pk;
       a.controlPassed = null; a.amberStop = null; a.stopDistance = Infinity; a.stopAt = Infinity; a.crossDone = false; a.s -= e.L; a.e = nx.e; a.dir = nx.dir; a.next = null;
       if (nx.side) a.side = nx.side;
-      a.routeLane=null;
+      a.routeLane=a.type==='walk'?null:(nx.lane??a.lane);
       const en = edges[a.e];
-      a.latCur = latFor(a, en);
+      a.latCur = latFor(a, en)+(nx.offset||0);
       if (a.type !== 'walk') a.vmax = vmaxFor(a, en);
       a.rb = Math.max(1.5, Math.min(a.type === 'walk' ? 3.5 : 6, en.L * 0.4));
       if (a.prevRb > en.L * 0.45) a.prevRb = Math.max(1, en.L * 0.45);
@@ -863,8 +913,12 @@ export function createTraffic(scene, world, opts = {}) {
       _p.x += -Math.cos(a.h) * a.avoid; _p.z += Math.sin(a.h) * a.avoid;
     }
     const dx = _p.x - a.x, dz = _p.z - a.z, d = Math.hypot(dx, dz);
-    if (d > 1e-3 && (a.type==='walk' || a.v>.3)) {
-      const hNew = Math.atan2(dx, dz);
+    if (d > 1e-3) {
+      let hNew = Math.atan2(dx, dz);
+      if(a.type!=='walk'&&a.v<=.3) {
+        const s=a.s;a.s+=.05;place(a,_q);a.s=s;
+        hNew=Math.atan2(_q.x-_p.x,_q.z-_p.z);
+      }
       if (!a.hInit || d > 8) { a.h = hNew; a.hInit = true; }
       else {
         let dh = hNew - a.h; while (dh > Math.PI) dh -= 6.2832; while (dh < -Math.PI) dh += 6.2832;
@@ -895,9 +949,10 @@ export function createTraffic(scene, world, opts = {}) {
         const parked=parkedHit(a);a.x=oldX;a.z=oldZ;
         if(parked)break;
       }
-      if(collision){restorePose(a,saved);a.v=0;a.stationary=(logicMs-a.progressAt)/1000;recoverStopped(a,px,pz);return;}
+      if(collision){restorePose(a,saved);a.v=0;a.frozenAt??=logicMs;a.stationary=(logicMs-a.progressAt)/1000;recoverStopped(a,px,pz);return;}
     }
     a.x = _p.x; a.z = _p.z;
+    if(d>.01)a.frozenAt=null;
     if(a.type!=='walk') {
       const cell=hk(a.x,a.z);
       if(cell!==a.hashKey) {
@@ -999,17 +1054,20 @@ export function createTraffic(scene, world, opts = {}) {
   // camPos (tuỳ chọn, main.js: camera.position): tâm chọn LOD gần/xa; thiếu → dùng người chơi
   function update(dt, time, playerPos, camPos, viewCamera, rawDt = dt) {
     if (!enabled) return stats;
-    dt = Math.min(Math.max(dt, 0), Math.min(rawDt, .25));
+    const elapsed=dt>0?Math.min(Math.max(rawDt,0),.25):0;
+    const substeps=Math.max(1,Math.min(TIER>=2?3:2,Math.ceil(elapsed/.05)));
+    dt=elapsed/substeps;
     const now=performance.now();
     const px = playerPos.x, pz = playerPos.z;
     observer.x=camPos?.x??px;observer.y=camPos?.y??playerPos.y+2;observer.z=camPos?.z??pz;
     hasRecoveryView=!!viewCamera?.isCamera;
     if(hasRecoveryView){viewCamera.updateMatrixWorld();recoveryMatrix.multiplyMatrices(viewCamera.projectionMatrix,viewCamera.matrixWorldInverse);recoveryFrustum.setFromProjectionMatrix(recoveryMatrix);}
-    frameNo++;
-    logicMs += dt * 1000;
     KIT_U.uKitTime.value = time;
     // Measurement keeps the seeded population and only updates camera LOD.
     if (!opts.frozen) {
+    for(let substep=0;substep<substeps;substep++) {
+    frameNo++;
+    logicMs += dt * 1000;
     if (logicMs - bubAt > 1000 || Math.hypot(px - bubX, pz - bubZ) > 60) {
       // dịch chuyển xa (teleport) → rải lại toàn bộ trong bóng mới (từ 12 m — ảnh pano QA từng có ô tô đè lên camera)
       const jump = Math.hypot(px - bubX, pz - bubZ) > RB;
@@ -1047,7 +1105,8 @@ export function createTraffic(scene, world, opts = {}) {
       if(a.kill){removeAgent(a);i--;}
     }
     }
-    writeInstances(px, pz, camPos ? camPos.x : px, camPos ? camPos.z : pz, dt);
+    }
+    writeInstances(px, pz, camPos ? camPos.x : px, camPos ? camPos.z : pz, elapsed);
     // thống kê cho âm thanh: mức xe gần (0..1) + số còi phát sinh
     let near = 0;
     let nb = 0, nc = 0, nw = 0;

@@ -15,8 +15,8 @@ function matrix(heads,pole,slot){heads.lamps.getMatrixAt(pole*SIGNAL_SLOTS.count
 function scaleAt(heads,pole,slot){return new Vector3().setFromMatrixColumn(matrix(heads,pole,slot),0).length();}
 function displayedNumber(heads,pole){
   let text='';
-  for(let digit=0;digit<3;digit++) {
-    let mask=0;for(let k=0;k<7;k++)if(scaleAt(heads,pole,2+digit*7+k)>1e-6)mask|=1<<k;
+  for(let digit=0;digit<2;digit++) {
+    let mask=0;for(let k=0;k<7;k++)if(scaleAt(heads,pole,SIGNAL_SLOTS.digits+digit*7+k)>1e-6)mask|=1<<k;
     if(!mask){assert.equal(text,'','no blank after first digit');continue;}
     assert.ok(masks.includes(mask),`invalid seven-segment glyph ${mask}`);text+=masks.indexOf(mask);
   }
@@ -38,27 +38,29 @@ test('every real-network pole at 200 seeded random times: repeaters, transverse 
     heads.update(t);
     for(let i=0;i<heads.signals.length;i++) {
       const s=heads.signals[i],expected=signalPhase(s,t);seen.add(expected.vehicle);
-      heads.lamps.getColorAt(i*41,a);heads.lamps.getColorAt(i*41+1,b);
+      const high=SIGNAL_SLOTS.high+expected.vehicle,low=SIGNAL_SLOTS.low+expected.vehicle;
+      heads.lamps.getColorAt(i*SIGNAL_SLOTS.count+high,a);heads.lamps.getColorAt(i*SIGNAL_SLOTS.count+low,b);
       assert.ok(a.equals(b),`head colors diverge at pole ${i}, ${t}s`);
       const colors=[[1,.12,.06],[1,.62,0],[.1,1,.45]];
       const expectedColor=new Color(...colors[expected.vehicle]);
       assert.ok(['r','g','b'].every(c=>Math.abs(a[c]-expectedColor[c])<1e-6));
-      const vehicleNormal=new Vector3(0,0,-1).transformDirection(matrix(heads,i,0));
-      const pedNormal=new Vector3(0,0,-1).transformDirection(matrix(heads,i,23));
+      for(let k=0;k<3;k++)for(const start of [SIGNAL_SLOTS.high,SIGNAL_SLOTS.low])assert.equal(scaleAt(heads,i,start+k)>0,k===expected.vehicle,'exactly one visible aspect per head');
+      const vehicleNormal=new Vector3(0,0,-1).transformDirection(matrix(heads,i,high));
+      const pedNormal=new Vector3(0,0,-1).transformDirection(matrix(heads,i,SIGNAL_SLOTS.pedestrian));
       assert.ok(Math.abs(vehicleNormal.dot(pedNormal))<=Math.sin(20*Math.PI/180));
       assert.ok(pedNormal.dot(new Vector3(s.nx,0,s.nz))>.99,'pedestrian front faces across road');
       assert.ok(vehicleNormal.dot(new Vector3(s.dx,0,s.dz))>.99,'vehicle front faces arriving drivers');
-      const high=matrix(heads,i,0).elements[13]-s.y,low=matrix(heads,i,1).elements[13]-s.y;
-      assert.ok(Math.abs((high-low)-(5.7-.62-2.75))<1e-5,'both lamps move to the same aspect slot');
+      const highY=matrix(heads,i,high).elements[13]-s.y,lowY=matrix(heads,i,low).elements[13]-s.y;
+      assert.ok(Math.abs((highY-lowY)-(5.7-.62-2.75))<1e-5,'both lamps move to the same aspect slot');
       const seconds=displayedNumber(heads,i),real=bruteUntil(s,t);
       if(real===null)assert.equal(seconds,null);else assert.ok(Math.abs(seconds-real)<=1.1,`${seconds} vs ${real} at ${t}`);
-      for(let digit=0;digit<21;digit++) {
-        heads.lamps.getColorAt(i*41+2+digit,b);assert.ok(a.equals(b),'countdown uses active vehicle color including amber');
+      for(let digit=0;digit<14;digit++) {
+        heads.lamps.getColorAt(i*SIGNAL_SLOTS.count+SIGNAL_SLOTS.digits+digit,b);assert.ok(a.equals(b),'countdown uses active vehicle color including amber');
       }
-      const onPed=expected.pedestrian?32:23,offPed=expected.pedestrian?23:32;
-      heads.lamps.getColorAt(i*41+onPed,b);
+      const onPed=SIGNAL_SLOTS.pedestrian+(expected.pedestrian?9:0),offPed=SIGNAL_SLOTS.pedestrian+(expected.pedestrian?0:9);
+      heads.lamps.getColorAt(i*SIGNAL_SLOTS.count+onPed,b);
       if(!s.blink)assert.ok(expected.pedestrian?b.g>.9:b.r>.9);
-      heads.lamps.getColorAt(i*41+offPed,b);assert.ok(b.r<.02&&b.g<.02);
+      heads.lamps.getColorAt(i*SIGNAL_SLOTS.count+offPed,b);assert.ok(b.r<.02&&b.g<.02);
       checks++;
     }
   }
@@ -112,8 +114,8 @@ test('forecast follows arbitrary phase lengths, blank for steady state, LITE hid
     heads.update(t);let delta=.01;while(delta<=150&&read(signals[0],t+delta).vehicle===read(signals[0],t).vehicle)delta+=.01;
     assert.ok(Math.abs(displayedNumber(heads,0)-delta)<=1.1);
   }
-  heads.update(51,{x:1000,z:1000});assert.equal(scaleAt(heads,0,23),0);assert.ok(scaleAt(heads,0,0)>0);
-  heads.update(52,{x:0,z:0});assert.ok(scaleAt(heads,0,23)>0);
+  heads.update(51,{x:1000,z:1000});assert.equal(scaleAt(heads,0,SIGNAL_SLOTS.pedestrian),0);assert.ok(scaleAt(heads,0,read(signals[0],51).vehicle)>0);
+  heads.update(52,{x:0,z:0});assert.ok(scaleAt(heads,0,SIGNAL_SLOTS.pedestrian)>0);
   for(const mesh of [heads.poles,heads.lamps]) {
     assert.ok(mesh.isInstancedMesh);assert.equal(mesh.material.onBeforeCompile,Material.prototype.onBeforeCompile);
     assert.equal(mesh.material.map,null);
