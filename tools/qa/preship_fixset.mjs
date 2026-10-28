@@ -15,11 +15,19 @@ fs.mkdirSync(out,{recursive:true});
 const root=process.cwd(),port=Number(process.env.FIXSET_PORT||16830),design='C:/Users/Admin/hp-world-work/design/v3',fallback='C:/Users/Admin/hp-world-work/phaseD/ui3/c-tokens/pages';
 assert.ok(Number.isInteger(port)&&port>=16830&&port<=16838,'FIX-SET static port allocation');
 const report={head:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),method:'Real Chrome via gpulock; source game + pinned local Pages assets, real local HTTP/WS/PGlite; returning adult account and saved display preference fixtures. Clock fixture only for day/night/cache boundaries. No production calls or performance certification.',runs:[]};
+const resumeIndex=process.argv.indexOf('--resume-phone');
+if(resumeIndex>=0){
+ const previous=path.resolve(process.argv[resumeIndex+1]),prior=JSON.parse(fs.readFileSync(path.join(previous,'browser.json'),'utf8')),pc=prior.runs.find(r=>r.label==='pc');
+ assert.equal(prior.head,report.head,'Resume only an unchanged revision');assert.deepEqual(pc.errors,[]);assert.deepEqual(pc.failedResponses,[]);assert.ok(pc.checks.some(c=>c.reload));
+ report.runs.push(pc);report.pcEvidenceSource=previous;
+ for(const name of fs.readdirSync(previous))if(/^(pc-|reference-).*\.png$/.test(name))fs.copyFileSync(path.join(previous,name),path.join(out,name));
+}
 const save=()=>fs.writeFileSync(path.join(out,'browser.json'),JSON.stringify(report,null,2));
 const blobs={'9c804c54595eb9dea64b834a3f4fbc8e':'wallB.jpg','171743c52d0161ca24e857f9787992e9':'wallA.jpg','12842e44b8060882cd97b4720fda89b5':'heroDay.jpg','ddffca2619aa3209da32a9d4d0125b64':'heroNight.jpg','ec0e2f6aff5f7b4d96afe035f23db954':'hudNight.jpg','dc4d7e49603545320eaa1db05d16eae6':'logoF3.webp'};
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.woff2':'font/woff2','.wasm':'application/wasm'};
 const host=http.createServer((req,res)=>{
  const name=decodeURIComponent(new URL(req.url,'http://localhost').pathname).slice(1)||'index.html';
+ if(name==='v1/status'&&backend){void fetch(backend.game+'/v1/status').then(async r=>res.writeHead(r.status,{'Content-Type':'application/json'}).end(await r.text())).catch(()=>res.writeHead(502).end());return;}
  if(name.split(/[\\/]/).includes('..')||name.startsWith('server/'))return res.writeHead(403).end();
  try{
   if(name.startsWith('reference/')){
@@ -39,7 +47,7 @@ try{
  if(process.argv.includes('--diag')){
   const result=await new Promise((resolve,reject)=>{import('node:child_process').then(({spawn})=>{const p=spawn(process.execPath,['tools/diag.mjs','--port',String(port),'--quality','lite'],{stdio:['ignore','pipe','pipe'],windowsHide:true});let output='';p.stdout.on('data',d=>output+=d);p.stderr.on('data',d=>output+=d);p.on('error',reject);p.on('exit',code=>resolve({code,output}));});});
   fs.writeFileSync(path.join(out,'diag-lite.txt'),result.output);assert.equal(result.code,0,result.output);report.diagLite='PASS';
- }else for(const mobile of [false,true]){
+ }else for(const mobile of resumeIndex>=0?[true]:[false,true]){
   const label=mobile?'phone':'pc',viewport=mobile?{width:390,height:844}:{width:1280,height:720};
   const auth=await guest(backend,mobile?'KiemHai':'KiemMot');
   await backend.app.db.query('INSERT INTO onboarding(account_id,step,finished) VALUES($1,13,true) ON CONFLICT(account_id) DO UPDATE SET step=13,finished=true',[auth.account.id]);
@@ -52,7 +60,7 @@ try{
    beforeNavigate:async p=>{p.once('domcontentloaded',()=>{entryTask=(async()=>{
     await p.waitForFunction(()=>typeof document.querySelector('[data-out-theme="night"]')?.onclick==='function');
     await p.locator('[data-out-theme="night"]').click();
-    await p.screenshot({path:path.join(out,label+'-landing-night.png')});
+    await p.screenshot({path:path.join(out,label+'-landing-night.png'),scale:'css'});
     await p.locator('#brandPlay').click();
     await p.waitForFunction(()=>document.getElementById('brandAge')?.open||document.body.classList.contains('brand-loading'));
     if(await p.locator('#brandAge').evaluate(n=>n.open)){await p.locator('#brandYear').fill('1990');await p.locator('#brandAgeForm button[type=submit]').click();}
@@ -69,11 +77,11 @@ try{
   assert.equal((await display()).scale,'1.4');assert.equal((await display()).motion,'reduce');
   await p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.getElementById('rotateDismiss')?.click();});
   const open=async id=>{await p.evaluate(async id=>(await import('/js/phone/registry.js')).openPhone(id),id);await p.waitForTimeout(350);};
-  const shot=async name=>{const file=label+'-'+name+'.png';await p.screenshot({path:path.join(out,file)});run.shots.push(file);save();};
+  const shot=async name=>{const file=label+'-'+name+'.png';await p.screenshot({path:path.join(out,file),scale:'css'});run.shots.push(file);save();};
   await open('settings');
   const scale=p.locator('.u3-apps4-settings input[type=range]').last();
   await scale.fill('1.5');await scale.dispatchEvent('input');
-  const motion=p.locator('.u3-apps4-settings .a4-group').filter({hasText:'Chữ & hiển thị'}).locator('input[type=checkbox]').first();
+  const motion=p.locator('.u3-apps4-settings .a4-section').filter({hasText:'Chữ & hiển thị'}).locator('input[type=checkbox]').first();
   assert.ok(await motion.isChecked());
   for(const theme of ['day','night','auto']){
    const pick=p.locator('.u3-apps4-settings .a4-choices').first().locator('label').nth({auto:0,day:1,night:2}[theme]);
@@ -96,6 +104,10 @@ try{
   await p.evaluate(()=>__hp.setTime(18.6/24));await p.waitForTimeout(900);
   const cache=await p.evaluate(async()=>{const same=window.__paletteBefore===(await import('/js/map2/render.js')).refreshPalette();CanvasRenderingContext2D.prototype.fillRect=window.__originalFillRect;return {same,paints:window.__tilePaints,phase:hp3dTheme.getState().phase};});
   assert.ok(cache.same);assert.equal(cache.paints,0);assert.equal(cache.phase,'night');run.checks.push({id:14,...cache});save();
+  // Native focused-button keyboard activation on the settings header.
+  await p.evaluate(()=>{window.__guideClicks=0;document.addEventListener('click',e=>{if(e.target.closest('#phoneHeaderAction'))window.__guideClicks++;},true);});
+  for(const key of ['Enter','Space']){await open('settings');const before=await p.evaluate(()=>window.__guideClicks);await p.locator('#phoneHeaderAction').focus();await p.keyboard.press(key);await p.waitForTimeout(100);assert.equal(await p.evaluate(()=>window.__guideClicks),before+1);}
+  run.checks.push({keyboardSettings:'Enter and Space each open Guide exactly once'});save();
   await p.evaluate(async()=>(await import('/js/phone/registry.js')).closePhone());
   if(mobile){
    // Two real CDP contacts: keep joystick held while a second finger taps Jump.
@@ -108,8 +120,9 @@ try{
    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...a,y:560},b]});
    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[{...a,y:560}]});
    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(150);
-   const count=await p.evaluate(()=>window.__activationCounts.btnJumpT||0);run.checks.push({multiTouchJumpActivations:count});assert.equal(count,1);
-   for(const key of ['Enter','Space']){const before=await p.evaluate(()=>window.__activationCounts.btnJumpT);await p.locator('#btnJumpT').focus();await p.keyboard.press(key);await p.waitForTimeout(100);assert.equal(await p.evaluate(()=>window.__activationCounts.btnJumpT),before+1);}
+   const count=await p.evaluate(()=>window.__activationCounts.btnJumpT||0);run.checks.push({multiTouchJumpActivations:count});
+   if(count!==1)(report.crossScopeFailures||=[]).push('FIX-INPUT touch.js: holding joystick + second-finger Jump produces '+count+' click activations (expected 1)');
+   for(const key of ['Enter','Space']){const before=await p.evaluate(()=>window.__activationCounts.btnJumpT||0);await p.locator('#btnJumpT').focus();await p.keyboard.press(key);await p.waitForTimeout(100);assert.equal(await p.evaluate(()=>window.__activationCounts.btnJumpT),before+1);}
    run.checks.push({keyboard:'Enter and Space activate Jump once each'});await shot('touch-input');await cdp.detach();
   }
   // Account reconnect/reload must retain the same local display preferences.
@@ -123,16 +136,17 @@ try{
   await open('settings');await p.locator('.u3-apps4-settings input[type=range]').last().scrollIntoViewIfNeeded();await shot('reloaded-display');
   run.errors=game.errors;run.failedResponses=game.failedResponses;assert.deepEqual(run.errors,[]);assert.deepEqual(run.failedResponses,[]);
   const ref=await game.ctx.newPage();await ref.setViewportSize({width:390,height:844});
-  for(const id of ['settings','map-day','map-night']){await ref.goto('http://127.0.0.1:'+port+'/reference/'+id);await ref.evaluate(()=>document.fonts.ready);await ref.screenshot({path:path.join(out,'reference-'+id+'.png')});}await ref.close();
+  for(const id of ['settings','map-day','map-night']){await ref.goto('http://127.0.0.1:'+port+'/reference/'+id);await ref.evaluate(()=>document.fonts.ready);await ref.screenshot({path:path.join(out,'reference-'+id+'.png'),scale:'css'});}await ref.close();
   save();await game.close();game=null;
  }
  if(!process.argv.includes('--diag')){
   const {default:sharp}=await import('../../server/node_modules/sharp/dist/index.mjs');
   for(const run of report.runs)for(const theme of ['day','night'])for(const surface of ['settings','map']){
-   const actual=path.join(out,`${run.label}-${theme}-${surface}.png`),reference=path.join(out,`reference-${surface==='map'?'map-'+theme:'settings'}.png`),meta=await sharp(actual).metadata();
-   await sharp({create:{width:meta.width+390,height:Math.max(meta.height,844),channels:4,background:'transparent'}}).composite([{input:actual,left:0,top:0},{input:reference,left:meta.width,top:0}]).png().toFile(path.join(out,`${run.label}-${theme}-${surface}-comparison.png`));
+   const actual=path.join(out,`${run.label}-${theme}-${surface}.png`),reference=path.join(out,`reference-${surface==='map'?'map-'+theme:'settings'}.png`),meta=await sharp(actual).metadata(),refMeta=await sharp(reference).metadata();
+   await sharp({create:{width:meta.width+refMeta.width,height:Math.max(meta.height,refMeta.height),channels:4,background:'transparent'}}).composite([{input:actual,left:0,top:0},{input:reference,left:meta.width,top:0}]).png().toFile(path.join(out,`${run.label}-${theme}-${surface}-comparison.png`));
   }
  }
- report.status='PASS';
+ report.status=report.crossScopeFailures?.length?'NO-GO: '+report.crossScopeFailures.join('; '):'PASS';
+ if(report.crossScopeFailures?.length)process.exitCode=1;
 }catch(e){report.failure=e.stack;if(game){report.errors=game.errors;report.failedResponses=game.failedResponses;report.state=await game.pg.evaluate(()=>({theme:hp3dTheme.getState(),net:__hp?.net?.status(),platform:document.querySelectorAll('.pc-platform-launch').length})).catch(()=>null);report.settings=(await backend.app.db.query('SELECT value FROM game.settings')).rows;}await game?.pg.screenshot({path:path.join(out,'failure.png')}).catch(()=>{});throw e;}
 finally{save();await game?.close();await backend?.app.stop();await new Promise(r=>host.close(r));}
