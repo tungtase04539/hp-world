@@ -24,7 +24,10 @@ export function icon(name, { size = 24, label } = {}) {
   if (label !== undefined && typeof label !== 'string') {
     throw new TypeError('UI3 icon label must be text');
   }
-  const svg = document.createElementNS(namespace, 'svg');
+  const createSvg = typeof document.createElementNS === 'function'
+    ? (tag) => document.createElementNS(namespace, tag)
+    : (tag) => document.createElement(tag);
+  const svg = createSvg('svg');
   svg.classList.add('u3-icon');
   for (const [key, value] of Object.entries({
     viewBox: '0 0 24 24', width: size, height: size, fill: 'none',
@@ -40,8 +43,9 @@ export function icon(name, { size = 24, label } = {}) {
   } else {
     svg.setAttribute('aria-hidden', 'true');
   }
-  const use = document.createElementNS(namespace, 'use');
+  const use = createSvg('use');
   use.setAttribute('href', `${sprite}#u3-${resolved}`);
-  svg.append(use);
+  if (typeof svg.append === 'function') svg.append(use);
+  else svg.appendChild(use);
   return svg;
 }
