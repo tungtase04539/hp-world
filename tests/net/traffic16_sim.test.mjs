@@ -7,17 +7,18 @@ import { ROADS_DT } from '../../js/mapdata.js';
 import { OSM_SIGNALS, OSM_CROSSINGS, ROAD_MARK_EVIDENCE } from '../../js/roadmarks.js';
 import { setTrafficClock, directionAllowed, signalPhase, vehicleOverlap } from '../../js/traffic_rules.js';
 
-test('actual central road network, ten minutes at 20 Hz: no wrong-way or ghost recovery',()=>{
+for(const inView of [false,true])test(`actual central road network, ten minutes at 20 Hz: no stalls or recovery (${inView?'junction visible':'original camera'})`,()=>{
   const net=buildRoadNet(ROADS_DT,{groundHeightNoDeck:()=>2,isWater:()=>false,R:1600,
     OSM_SIGNALS,OSM_CROSSINGS,MARKS:ROAD_MARK_EVIDENCE});
   const scene=new Scene(),traffic=createTraffic(scene,{groundHeight:()=>2,footSurfaceY:()=>2,roadNet:net});
-  const camera=new PerspectiveCamera(55,16/9,.1,2000);camera.position.set(-5,8.5,84);camera.lookAt(-5,4,72);
+  const camera=new PerspectiveCamera(55,16/9,.1,2000);camera.position.set(-5,8.5,84);camera.lookAt(inView?-35:-5,4,inView?79:72);
   let now=0;setTrafficClock(()=>now*1000);
   assert.ok(traffic.junctionControl.controls.size>20);
   let moved=0,redStops=0; const progress=new Map(),flow=Array(10).fill(0);
-  const last=new Map();
+  const last=new Map(),longStopsByMinute=[];
   for(let frame=0;frame<12000;frame++){
     now=frame*.05;traffic.update(.05,now,{x:-5,z:72,y:100},camera.position,camera);
+    if(frame>0&&frame%1200===0)longStopsByMinute.push(traffic.agents.filter(a=>a.type!=='walk'&&a.stationary>60).length);
     if(frame%20)continue;
     for(const a of traffic.agents){
       if(a.type==='walk')continue;
@@ -44,6 +45,10 @@ test('actual central road network, ten minutes at 20 Hz: no wrong-way or ghost r
   })));
   console.log('D16 full simulation',JSON.stringify({moved,redStops,stats:traffic.stats(),check:traffic.check()}));
   assert.ok(redStops>10);assert.ok(moved>1000);assert.ok(flow.every(n=>n>100),JSON.stringify(flow));
+  console.log('D17 strict',JSON.stringify({longStopsByMinute,recovered:traffic.stats().recovered,inView}));
+  assert.ok(traffic.stats().recovered<=2,'recovery masks a failed traffic flow');
+  assert.ok(longStopsByMinute.every(n=>n===0),'a vehicle stood >60 seconds: '+JSON.stringify(longStopsByMinute));
+  assert.ok(flow.slice(-5).reduce((s,n)=>s+n,0)/5 >= .8*flow.slice(1,5).reduce((s,n)=>s+n,0)/4,'last five minutes retain at least 80% of flow');
   assert.equal(stalledOver150,0,'a vehicle made no cumulative 1 m progress for over 150 seconds');
   assert.equal(traffic.check().overlap,0);
   setTrafficClock(()=>Date.now());

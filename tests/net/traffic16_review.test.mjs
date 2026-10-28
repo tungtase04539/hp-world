@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Scene, PerspectiveCamera } from 'three';
 import { createTraffic } from '../../js/traffic.js';
-import { setTrafficClock, signalPhase, vehicleOverlap } from '../../js/traffic_rules.js';
+import { setTrafficClock, signalPhase, signalState, DEFAULT_PLAN, vehicleOverlap } from '../../js/traffic_rules.js';
 
 function setup(type, fourWay=false) {
   const roads=[{c:'s',pts:[[-100,72],[0,72]],traffic:{lanes:4}},
@@ -26,8 +26,8 @@ function setup(type, fourWay=false) {
 for(const fourWay of [false,true])for(const lat01 of [.4,.7])test(`straight sidewalk mouth obeys red then clears on green (${fourWay?'X':'T'}, ${lat01})`,()=>{
   const {traffic,a,step}=setup('walk',fourWay);
   const j={signal:true,rad:12,x:0,z:72};
-  const c={j,stop:89.1,jx:0,jz:72,phase:0,a:{spec:{zebra:true}}};
-  const state={owners:new Set(),pedestrians:new Set(),movements:new Map(),approaching:[]};
+  const c={j,stop:89.1,jx:0,jz:72,phase:0,plan:{...DEFAULT_PLAN,walk:[[30,55],[0,25]]},a:{spec:{zebra:true}}};
+  const state={owners:new Set(),pedestrians:new Map(),movements:new Map(),approaching:[]};
   traffic.junctionControl.controls.set(0,c);traffic.junctionControl.state.set(j,state);
   Object.assign(a,{s:95,x:-5,z:65,side:-1,latCur:-7,lat01,walkV:1.4,v:1.4,lim:1.4,rb:3.5,next:{e:1,dir:0,cos:1}});
   let now=0;while(signalPhase(c,now).pedestrian)now++;
@@ -35,7 +35,8 @@ for(const fourWay of [false,true])for(const lat01 of [.4,.7])test(`straight side
   try {
     for(let i=0;i<110;i++)step();
     assert.equal(a.e,0);assert.equal(a.s,95);assert.equal(state.pedestrians.size,0);
-    while(signalPhase(c,now).t<80 || signalPhase(c,now).t>81)now+=.05;
+    for(let i=0;i<1200&&!signalState(c,now).walk;i++)now+=.05;
+    assert.ok(signalState(c,now).walk);
     step();assert.ok(state.pedestrians.has(a));
     for(let i=0;i<240;i++)step();
     assert.equal(a.e,1);assert.ok(a.s>8);assert.equal(state.pedestrians.size,0);
@@ -66,10 +67,11 @@ test('lane change waits for an occupied target corridor without overlapping',()=
   assert.ok(traffic.agents.includes(a));
 });
 
-test('no legal outgoing direction waits instead of deleting a visible agent',()=>{
+test('no legal outgoing direction chooses a legal U-turn and remains visible',()=>{
   const {traffic,a,step}=setup('bike');
   traffic.graph.edges[1].oneway=2;
-  step();assert.equal(a.next.blocked,true);assert.equal(a.kill,false);
+  for(let i=0;i<5&&!a.next;i++)step();
+  assert.ok(a.next);assert.equal(a.next.dir,1);assert.equal(a.next.e,0);assert.equal(a.kill,false);
   for(let i=0;i<200;i++)step();
   assert.ok(traffic.agents.includes(a));assert.equal(a.e,0);
 });

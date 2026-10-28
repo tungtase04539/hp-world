@@ -1,4 +1,5 @@
 import { edgePoint } from './roadgraph.js';
+import { laneTurnPoint } from './traffic_path.js';
 import { signalPhase, signalState, mustStop, trafficNow, yieldsTo, vehicleHalfLength, directionAllowed } from './traffic_rules.js';
 
 // Index once at boot. Runtime is O(1) per approach, independent of the city size.
@@ -42,85 +43,135 @@ export function createJunctionControl(graph, roadNet = {}) {
     }
     if(best) controls.set(ei*2+dir,best);
   }
-  for (const [key,c] of controls) { const ei=Math.floor(key/2),dir=key&1; edgePoint(graph.edges[ei],dir,0,p); for (const a of c.j.arms) if (a.inbound!==false && -p.tx*a.d[0]-p.tz*a.d[1]>=.85) exitArm.set(key,a); }
-  function movementOf(a, c) {
-    return { approach:a.e*2+a.dir, next:a.next ? a.next.e*2+a.next.dir : -1,
-      e:a.e, dir:a.dir, nextE:a.next?.e, nextDir:a.next?.dir,
-      straight:(a.next?.cos ?? 0)>.7, rank:(a.next?.cos ?? 0)>.7 || (a.next?.turn ?? 0)>0 ? 1 : 2 };
+  // Exit arm is measured at the START of each directed edge, including exit-only arms.
+  for(let ei=0;ei<graph.edges.length;ei++)for(let dir=0;dir<2;dir++) {
+    const e=graph.edges[ei];edgePoint(e,dir,0,p);
+    let best=null,dist=Infinity;
+    for(const j of state.keys()) {
+      const d=Math.hypot(p.x-j.x,p.z-j.z);if(d>j.rad+6||d>=dist)continue;
+      const a=j.arms.find(a=>p.tx*a.d[0]+p.tz*a.d[1]>.85);
+      if(a){best=a;dist=d;}
+    }
+    if(best)exitArm.set(ei*2+dir,best);
   }
-  function movementConflict(a,b) {
-    if(!a || !b)return false;
-    if(a.approach===b.approach)return a.next!==b.next || a.straight!==b.straight;
-    if(a.straight && b.straight && a.nextE===b.e && b.nextE===a.e)return false;
-    if(a.next>=0 && a.next===b.next)return true;
-    return !(a.straight && b.straight);
+  function movementOf(a,c) {
+    return {approach:a.e*2+a.dir,next:a.next?a.next.e*2+a.next.dir:-1,e:a.e,dir:a.dir,
+      nextE:a.next?.e,nextDir:a.next?.dir,straight:(a.next?.cos??0)>.7,
+      rank:(a.next?.cos??0)>.7||(a.next?.turn??0)>0?1:2,stop:c.stop};
   }
-  function conflictTable(j) { return j._conflicts || (j._conflicts={has:movementConflict}); }
-  function limit(a, seconds = trafficNow()) {
-    if(a.type==='walk') return Infinity;
-    const c=controls.get(a.e*2+a.dir); if(!c) {a.stopAt=Infinity;return Infinity;}
-    const front=vehicleHalfLength(a)+.2, distance=c.stop-front-.5-a.s;
-    // A vehicle committed past the line clears the junction even if the phase changes.
-    if(a.controlPassed===c) {a.stopAt=Infinity;return Infinity;}
-    if(distance < -.5) {a.controlPassed=c;a.stopAt=Infinity;return Infinity;}
-    const phase=signalPhase(c,seconds);
-    if(phase.vehicle!==1) a.amberStop=null;
-    if(phase.vehicle===1 && a.amberStop==null) a.amberStop=mustStop(1,a.v,distance);
-    let blocked=c.j.signal && (phase.vehicle===0 || phase.vehicle===1 && a.amberStop);
-    const s=state.get(c.j);
-    const candidate=movementOf(a,c);
+  const paths=new Map(),pairs=new Map();
+  function path(m) {
+    const key=`${m.approach}:${m.next}`;if(paths.has(key))return paths.get(key);
+    const e=graph.edges[m.e],next=graph.edges[m.nextE],out=[],v={};
+    if(!e||!next)return out;
+    const lat=e.oneway?0:e.hw/2,lat2=next.oneway?0:next.hw/2;
+    const rb=Math.max(1.5,Math.min(Math.max(6,lat+4,lat2+4),e.L*.4,next.L*.4));
+    const end=Math.min(next.L,(controls.get(m.approach)?.j.rad||12)+3);
+    for(let u=m.stop-e.L;u<=end+.01;u+=.75) {
+      if(u>=-rb&&u<=rb)laneTurnPoint(e,m.dir,next,m.nextDir,u,rb,lat,lat2,v);
+      else {const edge=u<0?e:next;edgePoint(edge,u<0?m.dir:m.nextDir,u<0?e.L+u:u,v);const l=u<0?lat:lat2;v.x-=v.tz*l;v.z+=v.tx*l;}
+      out.push({x:v.x,z:v.z,s:u+e.L-m.stop});
+    }
+    paths.set(key,out);return out;
+  }
+  function conflictPoints(a,b) {
+    if(!a||!b||a.approach===b.approach)return null;
+    const key=`${a.approach}:${a.next}/${b.approach}:${b.next}`;
+    if(pairs.has(key))return pairs.get(key);
+    let result=null;
+    for(const p of path(a))for(const q of path(b))if((p.x-q.x)**2+(p.z-q.z)**2<2**2) {
+      if(!result)result={pA:p.s,pB:q.s};else {result.pA=Math.max(result.pA,p.s);result.pB=Math.max(result.pB,q.s);}
+    }
+    // Merge conflicts remain explicit even if a short connector had no samples.
+    if(!result&&a.next>=0&&a.next===b.next)result={pA:graph.edges[a.e].L-a.stop,pB:graph.edges[b.e].L-b.stop};
+    pairs.set(key,result);pairs.set(`${b.approach}:${b.next}/${a.approach}:${a.next}`,result&&{pA:result.pB,pB:result.pA});return result;
+  }
+  const movementConflict=(a,b)=>!!conflictPoints(a,b);
+  function conflictTable(j){return j._conflicts||(j._conflicts={has:movementConflict,points:conflictPoints});}
+  const releaseDistance=(a,ee)=>Math.min(10,(a.rb||6)+(a.type==='car'?3:2),.8*ee.L);
+  function exitRoom(a,c) {
+    if(!a.next||a.next.blocked)return !a.next;
+    const ee=graph.edges[a.next.e];if(!ee)return false;
+    const key=a.next.e*2+a.next.dir,tail=tails.get(key),s=state.get(c.j);
+    let free=tail&&tail!==a?tail.s-vehicleHalfLength(tail):ee.L;
     for(const owner of s.owners) {
-      const motion=s.movements.get(owner);
-      const approach=controls.get(owner.e*2+owner.dir);
-      const uncommitted=approach?.j===c.j && owner.controlPassed!==approach;
-      const exited=motion && owner.e!==motion.e;
-      const farCommitted = approach && owner.controlPassed === approach && Math.hypot(owner.x-c.j.x, owner.z-c.j.z) > c.j.rad + 7;
-      if(owner.kill || exited || farCommitted || (uncommitted && owner.v<.1)){s.owners.delete(owner);s.movements.delete(owner);if(motion)motion.active=false;}
+      const m=s.movements.get(owner);
+      if(owner!==a&&m?.next===key&&owner.e===m.e&&(m.dir==null||owner.dir===m.dir))free-=2*vehicleHalfLength(owner)+1.5;
     }
-    s.owner=s.owners.values().next().value || null;
-    for(const owner of s.owners){ const om=s.movements.get(owner); if(om && movementConflict(candidate,om) && Math.hypot(owner.x-c.j.x,owner.z-c.j.z)<c.j.rad+8){blocked=true;a.holdReason='conflict';break;} }
-    if(s.pedestrians.size) { blocked=true; a.holdReason='ped'; }
-    if(a.next?.blocked) { blocked=true; a.holdReason='noExit'; }
-    // Keep the box clear: do not reserve a movement whose exit lane is full.
-    if(a.next && !s.owners.has(a)) {
-      const exit=tails.get(a.next.e*2+a.next.dir), ee=graph.edges[a.next.e];
-      const need=Math.min(10,(a.rb||6)+(a.type==='car'?3:2))+2*vehicleHalfLength(a)+1.5;
-      const free=exit ? exit.s-vehicleHalfLength(exit) : (ee?.L||0);
-      if(free<need && !(exit && exit.v>3 && free+2*exit.v>=need)){blocked=true;a.holdReason='exitFull';}
+    const far=graph.nodes[a.next.dir?ee.a:ee.b];
+    const internal=far&&Math.hypot(far.x-c.jx,far.z-c.jz)<c.j.rad;
+    const need=releaseDistance(a,ee)+2*vehicleHalfLength(a)+1.5;
+    if(internal&&ee.L<need)return free>=ee.L-1&&(!tail||tail.stationary<1);
+    return free>=need || !!(tail&&tail.v>3&&free+2*tail.v>=need);
+  }
+  function releaseOwners(c) {
+    const s=state.get(c.j);
+    for(const owner of s.owners) {
+      const m=s.movements.get(owner);if(!m)continue;
+      const ee=graph.edges[m.nextE],far=ee&&graph.nodes[m.nextDir?ee.a:ee.b];
+      const internal=far&&Math.hypot(far.x-c.jx,far.z-c.jz)<c.j.rad;
+      const exited=(owner.e!==m.e||owner.dir!==m.dir)&&(internal?Math.hypot(owner.x-c.jx,owner.z-c.jz)>c.j.rad:owner.e!==m.nextE||owner.s>releaseDistance(owner,ee));
+      const uncommitted=owner.e===m.e&&owner.dir===m.dir&&owner.controlPassed!==controls.get(m.approach)&&owner.v<.1;
+      if(owner.kill||exited||uncommitted){s.owners.delete(owner);s.movements.delete(owner);m.active=false;}
     }
-    let yieldBlocked=false;
-    if(!c.j.signal && !s.owner) {
-      const stalled=s.approaching.length && s.approaching.every(b=>b.v<.3 && b.stationary>8);
-      const first=stalled ? s.approaching.reduce((a,b)=>(a.stationary>b.stationary || a.stationary===b.stationary&&a.audioId<b.audioId)?a:b) : null;
-      yieldBlocked=first ? first!==a : s.approaching.some(b=>b!==a && (b.e!==a.e || b.dir!==a.dir) && !b.kill && yieldsTo(a,b,graph.edges[a.e],graph.edges[b.e]));
+    s.owner=s.owners.values().next().value||null;
+  }
+  function reserve(a,c,m) {
+    const s=state.get(c.j);
+    if(!s.owners.has(a)){a.movement={...m,active:true,junction:c.j};s.owners.add(a);s.movements.set(a,a.movement);}
+    s.owner=a;if(s.forced===a)s.forced=null;
+  }
+  function limit(a,seconds=trafficNow()) {
+    if(a.type==='walk')return Infinity;
+    const c=controls.get(a.e*2+a.dir);a.holdReason=null;
+    if(!c){a.stopAt=Infinity;return Infinity;}
+    const front=vehicleHalfLength(a)+.2,distance=c.stop-front-.5-a.s,s=state.get(c.j),candidate=movementOf(a,c);
+    releaseOwners(c);
+    if(a.controlPassed===c){a.stopAt=Infinity;return Infinity;}
+    if(distance<-.5&&!a.next?.blocked){reserve(a,c,candidate);a.controlPassed=c;a.stopAt=Infinity;return Infinity;}
+    const phase=signalState(c,seconds);
+    if(phase.vehicle!==1)a.amberStop=null;
+    if(phase.vehicle===1&&a.amberStop==null)a.amberStop=mustStop(1,a.v,distance);
+    let reason=c.j.signal&&(phase.vehicle===0?'red':phase.vehicle===1&&a.amberStop?'amber':null);
+    if(a.next?.blocked)reason='noExit';
+    else if(!exitRoom(a,c))reason='exitFull';
+    const ea=a.next&&exitArm.get(a.next.e*2+a.next.dir);
+    if([...s.pedestrians.values()].some(arm=>!arm||arm===c.a||arm===ea))reason='ped';
+    if(!reason)for(const owner of s.owners) {
+      if(owner===a)continue;const m=s.movements.get(owner),points=conflictPoints(m,candidate);
+      const pos=owner.e===m.e&&owner.dir===m.dir?owner.s-m.stop:graph.edges[m.e].L-m.stop+owner.s;
+      if(points&&pos<points.pA+vehicleHalfLength(owner)+1){reason='conflict';break;}
     }
-    if (!c.j.signal) {
-      const oldest=s.approaching.filter(b=>(b.stationary||0)>=40).sort((x,y)=>(y.stationary-x.stationary)||(x.audioId-y.audioId))[0];
-      if (oldest) yieldBlocked = oldest !== a;
-    }
-    // Signalized junctions never serialize both greens through the old 40 s starvation override.
-    if(yieldBlocked)blocked=true;
-    if(distance<2 && !blocked && (a.lim ?? Infinity)>.1) {
-      // One conflicting movement at a time, released by position, never by a ghost timer.
-      s.owner=a;
-      if(!s.owners.has(a)) {
-        a.movement={...candidate,active:true,junction:c.j};
-        s.owners.add(a);s.movements.set(a,a.movement);
+    if(s.forced&&(s.forced.kill||signalState(controls.get(s.forced.e*2+s.forced.dir),seconds).vehicle!==2))s.forced=null;
+    if(!reason&&s.forced&&s.forced!==a&&movementConflict(candidate,movementOf(s.forced,controls.get(s.forced.e*2+s.forced.dir))))reason='forcedGap';
+    if(!reason&&c.j.signal&&candidate.rank===2&&s.forced!==a) {
+      for(const b of s.approaching) {
+        if(b===a||b.kill||b.e*2+b.dir===candidate.approach)continue;
+        const bc=controls.get(b.e*2+b.dir);
+        if(bc&&signalState(bc,seconds).vehicle===2&&b.controlPassed!==bc&&bc.stop-b.s<Math.max(8,b.v*4)&&
+          (b.v>.5||bc.stop-b.s<vehicleHalfLength(b)+2&&!b.signalWaiting)&&movementConflict(candidate,movementOf(b,bc))){reason='yield';break;}
       }
-      if(distance<=.15) a.controlPassed=c;
     }
-    a.signalWaiting=blocked;
-    if(!blocked)a.holdReason=null;
-    a.stopDistance=blocked ? Math.max(0,distance) : Infinity;
-    a.stopAt=blocked ? c.stop-front-.5 : Infinity;
-    return blocked ? Math.sqrt(2*3.5*Math.max(0,distance)) : Infinity;
+    const elapsed=a.permAt==null?0:Math.max(0,Math.min(.2,seconds-a.permAt));a.permAt=seconds;
+    if(reason==='yield') {a.permWait=(a.permWait||0)+elapsed;if(a.permWait>=12){s.forced=a;reason=null;}}
+    else if(phase.vehicle!==2)a.permWait=0;
+    if(!reason&&!c.j.signal) {
+      const fronts=s.approaching.filter(b=>queues.get(b.e*2+b.dir)===b&&!b.kill&&exitRoom(b,c)&&!b.next?.blocked);
+      const oldest=fronts.filter(b=>b.stationary>=8&&(b.lim??Infinity)>.1).sort((a,b)=>b.stationary-a.stationary||a.audioId-b.audioId)[0];
+      const yieldBlocked=oldest?oldest!==a&&oldest.e*2+oldest.dir!==candidate.approach:fronts.some(b=>b!==a&&b.e*2+b.dir!==candidate.approach&&yieldsTo(a,b,graph.edges[a.e],graph.edges[b.e]));
+      if(yieldBlocked)reason='unsigYield';
+    }
+    if(distance<2&&!reason&&(a.lim??Infinity)>.1){reserve(a,c,candidate);if(distance<=.15)a.controlPassed=c;}
+    a.signalWaiting=!!reason;a.holdReason=reason||null;
+    a.stopDistance=reason?Math.max(0,distance):Infinity;a.stopAt=reason?c.stop-front-.5:Infinity;
+    return reason?Math.sqrt(7*Math.max(0,distance)):Infinity;
   }
   function safeToCross(c,agents) {
     return !agents.some(a=>a.type!=='walk' && Math.hypot(a.x-c.j.x,a.z-c.j.z)<c.j.rad+8+a.v*4);
   }
   function prepare(agents, seconds = trafficNow()) {
     queues.clear();tails.clear();loads.clear();
-    for(const s of state.values()){s.approaching.length=0;if(!s.progressAt)s.progressAt=seconds;}
+    for(const s of state.values()){s.approaching.length=0;if(s.progressAt==null)s.progressAt=seconds;}
     for(const a of agents) {
       if(a.type==='walk')continue;
       const key=a.e*2+a.dir, front=queues.get(key), tail=tails.get(key);loads.set(key,(loads.get(key)||0)+1);
@@ -132,17 +183,18 @@ export function createJunctionControl(graph, roadNet = {}) {
       if(c && c.stop-a.s>0 && c.stop-a.s<20)state.get(c.j).approaching.push(a);
     }
     for(const s of state.values()) {
+      if(seconds<s.progressAt || !Number.isFinite(s.progressAt))s.progressAt=seconds;
       if(s.approaching.some(a=>(a.stationary||0)<1 || a.v>.5))s.progressAt=seconds;
-      if(seconds-s.progressAt>15){s.deadlocks++;for(const a of s.approaching)if(a.holdReason==='exitFull'||a.holdReason==='noExit')a.replanRequest=true;s.progressAt=seconds;}
+      if(seconds-s.progressAt>15&&s.approaching.length){s.deadlocks++;for(const a of s.approaching)if((a.holdReason==='exitFull'||a.holdReason==='noExit')&&a.stationary>20)a.replanRequest=true;s.progressAt=seconds;}
     }
   }
   function uncontrolledApproaches(){
     const bad=[];
     for(let ei=0;ei<graph.edges.length;ei++)for(const dir of [0,1]){
       const e=graph.edges[ei];if(!directionAllowed(e,e.oneway?dir:dir)){continue;} edgePoint(e,dir,e.L,p);
-      const endX=e.xs[dir?0:e.xs.length-1],endZ=e.zs[dir?0:e.zs.length-1];
-      for(const j of state.keys())if(Math.hypot(p.x-j.x,p.z-j.z)<=j.rad+2 && Math.hypot(endX-j.x,endZ-j.z)>j.rad && !controls.has(ei*2+dir))bad.push({ei,dir,j});
+      const endX=e.xs[dir?e.xs.length-1:0],endZ=e.zs[dir?e.zs.length-1:0];
+      for(const j of state.keys())if(j.signal && !(e.ys && Math.abs((dir?e.ys[0]:e.ys[e.ys.length-1])-(j.h??2)-.11)>1) && Math.hypot(p.x-j.x,p.z-j.z)<=j.rad+2 && Math.hypot(endX-j.x,endZ-j.z)>j.rad && !controls.has(ei*2+dir))bad.push({ei,dir,j});
     } return bad;
   }
-  return { controls, limit, state, safeToCross, prepare, loads, queues, tails, exitArm, uncontrolledApproaches, conflictTable, movementConflict };
+  return { controls, limit, state, safeToCross, prepare, loads, queues, tails, exitArm, uncontrolledApproaches, conflictTable, movementConflict, exitRoom };
 }

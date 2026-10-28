@@ -4,7 +4,7 @@ import { signalPhase, signalState, trafficNow } from './traffic_rules.js';
 
 // Presentation only. Never duplicate phase durations or grant right of way here.
 const ARM = 3.4, H = 5.7;
-export const SIGNAL_SLOTS = Object.freeze({ high: 0, low: 1, digits: 2, pedestrian: 23, count: 41 });
+export const SIGNAL_SLOTS = Object.freeze({ high: 0, low: 3, digits: 6, pedestrian: 27, count: 45 });
 const DIGITS = [0x3f, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7d, 0x07, 0x7f, 0x6f];
 // a,b,c,d,e,f,g; normalized positions, widths and heights.
 const SEGMENTS = [[0,.43,.60,.13],[.34,.22,.13,.34],[.34,-.22,.13,.34],
@@ -140,7 +140,7 @@ export function createTrafficSignals(input, { readPhase = signalState, lite = fa
       const ch=text[digit-(3-text.length)],mask=ch===undefined?0:glyphMasks[+ch];
       SEGMENTS.forEach(([x,y,w,h],k)=> {
         const slot=i*SIGNAL_SLOTS.count+SIGNAL_SLOTS.digits+digit*7+k;
-        place(slot,bases[i],ARM-.88+(digit-1)*.265+x*.25,H-.32+y*.40,-.086,w*.125,h*.20,0,!!(mask&(1<<k)));
+        place(slot,bases[i],ARM-.88-((digit-1)*.265+x*.25),H-.32+y*.40,-.086,w*.125,h*.20,0,!!(mask&(1<<k)));
         paint(slot,COL[on]);
       });
     }
@@ -150,16 +150,17 @@ export function createTrafficSignals(input, { readPhase = signalState, lite = fa
     matrixDirty=false;colorDirty=false;
     // freezeStatic enables shadow casting later; luminous faces never cast shadows.
     lamps.castShadow=false;
-    countdown.update(now);
+    if(readPhase!==signalState)countdown.update(now);
     signals.forEach((s,i)=> {
-      const state=readPhase(s,now),on=state.vehicle,remaining=countdown.get(s,now,on);
+      const state=readPhase(s,now),on=state.vehicle,remaining=readPhase===signalState
+        ? {seconds:Math.ceil(state.remaining),pedestrianUntil:now+state.walkRemaining}
+        : countdown.get(s,now,on);
       const base=i*SIGNAL_SLOTS.count;
       if(s.on!==on) {
         // A single state read drives BOTH vehicle heads, in one synchronous update.
         [[ARM-.15,H-.62],[.26,2.75]].forEach(([x,y],head)=> {
-          for(let k=0;k<3;k++) { const slot=base+head*3+k; place(slot,bases[i],x,y+.3-k*.3,-.125,.105,.105,k===on); paint(slot,COL[on]); }
-          // Legacy aliases keep the old slot probes valid while the canonical low head is 3+aspect.
-          place(base+head,bases[i],x,y+.3-on*.3,-.125,.105,.105); paint(base+head,COL[on]);
+          for(let k=0;k<3;k++) { const slot=base+(head?SIGNAL_SLOTS.low:SIGNAL_SLOTS.high)+k; place(slot,bases[i],x,y+.3-k*.3,-.125,.105,.105,0,k===on); paint(slot,COL[on]); }
+
         });
       }
       let seconds=remaining.seconds;

@@ -1,31 +1,22 @@
-// traffic_measure.mjs — headless measurement of the REAL traffic sim (js/traffic.js + traffic_control.js + traffic_rules.js)
-// on the REAL road network (ROADS_DT + buildRoadNet R=1600, same construction as tests/net/traffic16_sim.test.mjs).
-// Read-only w.r.t. the repo: it imports the live modules and only wraps junctionControl.limit/prepare (call original,
-// then re-derive WHY the vehicle is held, read-only, with the same conditions as js/traffic_control.js:44-113).
-//
-// Run (pure CPU, no browser):
-//   node --import file:///C:/Users/Admin/hp-world-work/phaseC/wt/tests/net/register.mjs \
-//        C:/Users/Admin/AppData/Local/Temp/claude/traffic-diag/traffic_measure.mjs [--minutes 10] [--centers auto|x,z;x,z] [--out file.json] [--assert]
-//   HP_TIER=1|2|3 (default 3) selects the CAP/bubble of js/device.js through tests/net/stubs/device.js.
-//   ROOT env overrides the checkout (default C:/Users/Admin/hp-world-work/phaseC/wt).
-//
-// The sim is a bubble around the player (RB 340 m at TIER 3), so the whole city cannot run at once: --centers auto runs
-// one 10-minute bubble per cluster of signalised junctions (every signalised junction ends up <= 200 m from a centre).
-// The player is put at y=100 (as the sim test does) so vehicles never yield to the player.
-//
-// --assert (acceptance): exit code 1 unless ALL hold, per centre:
-//   A1 no vehicle continuously stopped (v<0.1) > 102 s (one full signal cycle) within 60 m upstream of a signal stop line
-//   A2 no vehicle stopped inside a signalised junction box (past the stop line / in the turn curve) > 10 s
-//   A3 at every signal approach, front vehicle held at the line while ITS light is green <= 15 % of green time
-//   A4 both heads on every signal pole show the same vehicle colour 100 % of the cycle
-import { pathToFileURL } from 'node:url';
+// Pure-CPU acceptance on the real road network. Dependencies: npm ci --prefix server / tools/qa.
+// node --import ./tests/net/register.mjs tools/qa/traffic_jam_metrics.mjs
+//   --minutes 15 --centers "-5,72;150,-455;260,450" --instr --assert --out <external.json>
+// HP_TIER=1|2|3; ROOT optionally points to a detached baseline checkout.
+// stdout is JSON. --assert enforces measured FIX_SPEC gates; short runs cannot certify long-run flow.
+import { pathToFileURL, fileURLToPath } from 'node:url';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+// Reserve stdout for the machine-readable result.
+console.log=console.info=(...args)=>console.error(...args);
 const ROOT = (process.env.ROOT || process.cwd()).replace(/\\/g, '/').replace(/\/$/, '') + '/';
 const U = (p) => pathToFileURL(ROOT + p).href;
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i < 0 ? d : (args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : true); };
 const MINUTES = +opt('minutes', 10), ASSERT = !!opt('assert', false);
-const OUT = opt('out', `C:/Users/Admin/AppData/Local/Temp/claude/traffic-diag/result_tier${process.env.HP_TIER || 3}.json`);
+const OUT=opt('out',path.join(os.tmpdir(),`traffic-r2c-tier${process.env.HP_TIER||3}.json`));
 
 const { Scene, PerspectiveCamera } = await import('three');
 // --instr: import a scratch copy of the LIVE js/traffic.js whose only change is a hook call where the body-overlap
@@ -37,7 +28,8 @@ let trafficUrl = U('js/traffic.js');
 if (INSTR) {
   const src = fs.readFileSync(ROOT + 'js/traffic.js', 'utf8').replace(/from '\.\/([^']+)'/g, (m, f) => `from '${U('js/' + f)}'`);
   if (!src.includes('collision=true;break;')) throw new Error('rollback site not found in js/traffic.js');
-  const out = new URL('./traffic_instr.js', import.meta.url);
+  const out=pathToFileURL(path.join(fs.mkdtempSync(path.join(os.tmpdir(),'traffic-metrics-')),'traffic_instr.mjs'));
+  process.on('exit',()=>{fs.rmSync(out,{force:true});fs.rmdirSync(path.dirname(fileURLToPath(out)));});
   fs.writeFileSync(out, src.replace('collision=true;break;', 'if(globalThis.__tdCollide)globalThis.__tdCollide(a,b);collision=true;break;'));
   trafficUrl = out.href;
 }
@@ -56,7 +48,7 @@ function poleHeads() {
   let total = 0, disagree = 0, upperGreenLowerRed = 0, upperRedLowerGreen = 0, upperAmberLowerRed = 0;
   const step = 0.05;
   for (const s of net.signals) for (let t = 0; t < 102; t += step) {
-    const ph = poleAspects(s, t);
+    const ph = poleAspects ? poleAspects(s,t) : {hi:signalPhase(s,t).vehicle,lo:signalPhase(s,t).pedestrian?2:0};
     const hi = ph.hi;
     const lo = ph.lo;
     total += step;
@@ -166,48 +158,9 @@ function runCenter(CX, CZ) {
     const sec = seconds ?? now;
     const c = controls.get(a.e * 2 + a.dir);
     if (!c || !a.signalWaiting) { why.delete(a); return r; }
-    const s = state.get(c.j), flags = [], info = {}; let stoppedOwner = null;
-    const ph = signalPhase(c, sec);
-    if (c.j.signal && ph.vehicle === 0) flags.push('red');
-    if (c.j.signal && ph.vehicle === 1 && a.amberStop) flags.push('amber');
-    for (const owner of s.owners) {
-      if (owner === a) continue;
-      const m = s.movements.get(owner);
-      let ok = false;
-      if (m) {
-        if (m.e === a.e && m.dir === a.dir && m.next === a.next?.e && m.nextDir === a.next?.dir && m.straight && a.next?.cos > 0.95) ok = true;
-        const dot = m.tx * (-c.a.d[0]) + m.tz * (-c.a.d[1]);
-        if (dot < -0.995 && m.axial && a.next?.cos > 0.995) ok = true;
-        if (!ok) {
-          const rel = m.e === a.e && m.dir === a.dir ? 'sameApproach' : dot < -0.9 ? 'opposite' : 'crossing';
-          flags.push('box:' + rel + (owner.v < 0.1 ? ':ownerStopped' : ''));
-          if (owner.v < 0.1) stoppedOwner = owner;
-          if (rel === 'opposite') info.oppDot = +dot.toFixed(4), info.oppAxialOwner = !!m.axial, info.myCos = +(a.next?.cos ?? 0).toFixed(4);
-        }
-      } else { flags.push('box:noMovement'); }
-      if (!ok) break;
-    }
-    if (s.pedestrians.size) flags.push('ped');
-    if (a.next && !s.owners.has(a)) {
-      const exit = myQueues.get(a.next.e * 2 + a.next.dir), ee = edges[a.next.e];
-      if (exit && exit !== a && ee && exit.s > ee.L - (a.rb || 6) - (a.type === 'car' ? 6 : 4) && (exit.stationary || 0) < 40) {
-        flags.push('exit');
-        // is there actually room at the junction end of the exit edge? rear = smallest s on the exit edge
-        let rear = Infinity, n = 0;
-        for (const b of traffic.agents) if (b.type !== 'walk' && b.e === a.next.e && b.dir === a.next.dir) { n++; rear = Math.min(rear, b.s); }
-        info.exitL = r1(ee.L); info.exitFrontS = r1(exit.s); info.exitRearS = r1(rear); info.exitN = n; info.exitFrontV = r1(exit.v);
-      }
-    }
-    let oldest = null;
-    for (const b of s.approaching) {
-      if ((b.stationary || 0) < 40) continue;
-      const bc = controls.get(b.e * 2 + b.dir);
-      if (c.j.signal && signalPhase(bc, sec).vehicle !== 2) continue;
-      if (!oldest || b.stationary > oldest.stationary || b.stationary === oldest.stationary && b.audioId < oldest.audioId) oldest = b;
-    }
-    if (oldest && !s.owners.has(a) && (oldest.e !== a.e || oldest.dir !== a.dir)) flags.push('oldest');
-    if (!c.j.signal && !s.owner) flags.push('yield?');
-    why.set(a, { t: sec, flags, info, stoppedOwner });
+    const flags=[a.holdReason||'legacy'],info={},stoppedOwner=null;
+    if(a.next){const tail=jc.tails?.get(a.next.e*2+a.next.dir);info.exitRearS=tail?.s??edges[a.next.e].L;}
+    why.set(a,{t:sec,flags,info,stoppedOwner});
     return r;
   };
 
@@ -338,7 +291,7 @@ function runCenter(CX, CZ) {
           A.greenFrontAtLine += W;
           if (f.v > 0.5) { A.greenFrontMoving += W; continue; }
           const w = why.get(f);
-          if (f.signalWaiting && w) { A.greenHeld += W; const k = w.flags.join('+') || 'none'; A.greenHeldFlags[k] = (A.greenHeldFlags[k] || 0) + W; if (w.flags.includes('exit')) { A.exitHeld = (A.exitHeld || 0) + W; if (w.info.exitRearS > (f.type === 'car' ? 9 : 5)) A.exitHeldWithRoom = (A.exitHeldWithRoom || 0) + W; A.exitInfo = A.exitInfo || []; if (A.exitInfo.length < 5) A.exitInfo.push(w.info); } if (w.flags.some((x) => x.startsWith('box:opposite'))) { A.oppInfo = A.oppInfo || w.info; } }
+          if (w) { A.greenHeld += W; const k = w.flags.join('+') || 'none'; A.greenHeldFlags[k] = (A.greenHeldFlags[k] || 0) + W; if (w.flags.includes('exit')) { A.exitHeld = (A.exitHeld || 0) + W; if (w.info.exitRearS > (f.type === 'car' ? 9 : 5)) A.exitHeldWithRoom = (A.exitHeldWithRoom || 0) + W; A.exitInfo = A.exitInfo || []; if (A.exitInfo.length < 5) A.exitInfo.push(w.info); } if (w.flags.some((x) => x.startsWith('box:opposite'))) { A.oppInfo = A.oppInfo || w.info; } }
           else A.greenStillNotHeld += W;
         }
       }
@@ -352,7 +305,7 @@ function runCenter(CX, CZ) {
   const apprOut = (A) => ({
     ang: A.ang, phase: A.phase,
     observed: { green: [...new Set(A.runs[2])], amber: [...new Set(A.runs[1])], red: [...new Set(A.runs[0])] },
-    crossings: A.crossings, crossedPerGreen: { mean: r1(A.perGreen.reduce((s, v) => s + v, 0) / Math.max(1, A.perGreen.length)), max: Math.max(0, ...A.perGreen), n: A.perGreen.length },
+    crossings: A.crossings, crossingsByMinute:A.crossByMin, crossedPerGreen: { mean: r1(A.perGreen.reduce((s, v) => s + v, 0) / Math.max(1, A.perGreen.length)), max: Math.max(0, ...A.perGreen), n: A.perGreen.length },
     queue: { mean: r1(A.queueSum / Math.max(1, A.queueSamples)), max: A.queueMax, maxByMin: A.queueMaxByMin }, spillbackS: r1(A.spill),
     green: { T: r1(A.greenT), empty: r1(A.greenEmpty), frontAtLine: r1(A.greenFrontAtLine), frontMoving: r1(A.greenFrontMoving), heldWhileGreen: r1(A.greenHeld), stillNotHeld: r1(A.greenStillNotHeld),
       heldFrac: +(A.greenHeld / Math.max(1e-9, A.greenT)).toFixed(3), heldFlags: Object.fromEntries(Object.entries(A.greenHeldFlags).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, r1(v)])), exitHeld: r1(A.exitHeld || 0), exitHeldWithRoom: r1(A.exitHeldWithRoom || 0), exitInfo: A.exitInfo, oppInfo: A.oppInfo },
@@ -374,6 +327,7 @@ function runCenter(CX, CZ) {
   const signalStuck = stuck.filter((s) => s.onSignalApproach && s.toLine != null && s.toLine < 60);
   const res = {
     center: [CX, CZ], minutes: MINUTES, wallS: r1(wall), tier: +(process.env.HP_TIER || 3),
+    stationaryOver60AtEnd:traffic.agents.filter(a=>a.type!=='walk'&&a.stationary>60).length,
     fleet: traffic.stats(), check: traffic.check(), crossTotal, edgeTransitions, recoveredKills: traffic.stats().recovered, kills: kills.slice(0, 20),
     waitAtLightAll: { n: waits.length, mean: r1(waits.reduce((s, v) => s + v, 0) / Math.max(1, waits.length)), p50: r1(q(waits, 0.5)), p90: r1(q(waits, 0.9)), p99: r1(q(waits, 0.99)), max: r1(Math.max(0, ...waits)) },
     stuck60: { total: stuck.length, atSignalApproach: signalStuck.length, over102AtSignal: signalStuck.filter((s) => s.dur > 102).length, over150: stuck.filter((s) => s.dur > 150).length,
@@ -407,17 +361,26 @@ const score = (J) => J.queueMeanSum * 2 + J.waitAtLight.p90 / 10 + J.boxStopVehS
 const worst = all.slice().sort((a, b) => score(b) - score(a)).slice(0, 5);
 const summary = { heads, centres: CENTERS, perCentre: results.map((r) => ({ center: r.center, fleet: { bikes: r.fleet.bikes, cars: r.fleet.cars }, crossTotal: r.crossTotal, edgeTransitions: r.edgeTransitions, waitAtLightAll: r.waitAtLightAll, stuck60: { ...r.stuck60, worst: undefined }, stuckBlockerKinds: r.stuckBlockerKinds, boxEpisodes10: r.boxEpisodes10, boxBlockerKinds: r.boxBlockerKinds, boxChainHeads: r.boxChainHeads, stuckChainHeads: r.stuckChainHeads, uncontrolledEntries: r.uncontrolledEntries, recoveredKills: r.recoveredKills, check: { overlap: r.check.overlap, wrongWay: r.check.wrongWay } })),
   worst5: worst.map((J) => ({ id: J.id, center: J.center, queueMeanSum: J.queueMeanSum, queueMax: J.queueMax, waitAtLight: J.waitAtLight, greenHeldFrac: J.greenHeldFrac, boxStopVehS: J.boxStopVehS, boxStopMaxS: J.boxStopMaxS, throughput: J.throughput, phasesUsed: J.phasesUsed, conflictingGreenS: J.conflictingGreenS })) };
-fs.writeFileSync(OUT, JSON.stringify({ summary, results }, null, 1));
-console.log('SUMMARY', JSON.stringify(summary, null, 1));
-console.log('wrote', OUT);
-if (ASSERT) {
-  const fails = [];
-  if (heads.disagreeFrac > 0) fails.push(`A4 pole heads disagree ${heads.disagreeFrac * 100}% of cycle`);
-  for (const r of results) {
-    if (r.stuck60.over102AtSignal) fails.push(`A1 centre ${r.center}: ${r.stuck60.over102AtSignal} vehicles stopped >102 s at a signal`);
-    if (r.boxEpisodes10) fails.push(`A2 centre ${r.center}: ${r.boxEpisodes10} vehicles stopped >=10 s inside a signal box`);
-    for (const J of r.junctions) for (const A of J.approaches) if (A.green.T > 60 && A.green.heldFrac > 0.15) fails.push(`A3 ${J.id} approach ${A.ang}°: front held ${Math.round(A.green.heldFrac * 100)}% of green`);
+const failures=[];
+if(heads.disagreeFrac)failures.push('S4 heads disagree');
+for(const r of results){
+  const id=r.center.join(',');
+  if(r.uncontrolledApproaches.length)failures.push(`S2 ${id}: ${r.uncontrolledApproaches.length} uncontrolled signal inbound edges`);
+  if(r.stuck60.total)failures.push(`D2 ${id}: ${r.stuck60.total} stopped episodes >60s`);
+  if(r.boxEpisodes10)failures.push(`D3 ${id}: ${r.boxEpisodes10} box stops >=10s`);
+  if(r.recoveredKills>Math.floor(MINUTES/10))failures.push(`D8 ${id}: ${r.recoveredKills} recoveries`);
+  if(r.waitAtLightAll.mean>35||r.waitAtLightAll.p90>70||r.waitAtLightAll.max>120)failures.push(`D5 ${id}: wait bound exceeded`);
+  if(r.check.overlap||r.check.wrongWay)failures.push(`D9 ${id}: overlap/wrong-way`);
+  for(const J of r.junctions){
+    if(J.conflictingGreenS)failures.push(`S1 ${J.id}: conflicting green`);
+    for(const A of J.approaches){
+      if(Math.max(0,...A.observed.red)>55.05)failures.push(`D1 ${J.id}: red >55s`);
+      if(A.green.T>60&&(A.green.heldWhileGreen+A.green.stillNotHeld)/A.green.T>.4)failures.push(`D4 ${J.id}/${A.ang}: held >40%`);
+    }
   }
-  console.log(fails.length ? 'ACCEPTANCE FAIL\n' + [...new Set(fails)].slice(0, 60).join('\n') : 'ACCEPTANCE PASS');
-  process.exitCode = fails.length ? 1 : 0;
 }
+const sourceHashes=Object.fromEntries(['traffic.js','traffic_control.js','traffic_rules.js','signal_plan.js','traffic_path.js','roadgraph.js','roadnet.js'].filter(f=>fs.existsSync(ROOT+'js/'+f)).map(f=>[f,createHash('sha256').update(fs.readFileSync(ROOT+'js/'+f)).digest('hex')]));
+const report={root:ROOT,revision:execFileSync('git',['rev-parse','HEAD'],{cwd:ROOT,encoding:'utf8'}).trim(),sourceHashes,summary,results,acceptance:{pass:!failures.length,failures}};
+fs.mkdirSync(path.dirname(OUT),{recursive:true});fs.writeFileSync(OUT,JSON.stringify(report,null,1));
+process.stdout.write(JSON.stringify(report)+'\n');
+if(ASSERT&&failures.length)process.exitCode=1;

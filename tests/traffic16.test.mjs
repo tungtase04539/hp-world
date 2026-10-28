@@ -4,6 +4,7 @@ import { buildRoadGraph, edgePoint } from '../js/roadgraph.js';
 import { osmTraffic, directionAllowed, signalPhase, mustStop, followingSpeed, yieldsTo, turnAllowed, vehicleOverlap, CYCLE } from '../js/traffic_rules.js';
 import { createJunctionControl } from '../js/traffic_control.js';
 import { laneTurnPoint } from '../js/traffic_path.js';
+import { buildSignalPlans } from '../js/signal_plan.js';
 
 test('OSM yes, -1, no and implicit roundabout survive graph construction',()=>{
   for(const [tags,expected] of [[{oneway:'yes'},1],[{oneway:'-1'},2],[{oneway:'no'},0],[{junction:'roundabout'},1]]) {
@@ -32,11 +33,15 @@ test('all phases agree for two clients; no conflicting greens or pedestrian gree
     if(a.pedestrian)assert.ok(a.vehicle===0&&b.vehicle===0);
   }
 });
-test('nearby signal nodes use a tier-independent coordinated clock',()=>{
-  for(let t=-100;t<500;t+=.5) {
-    assert.deepEqual(signalPhase({jx:-35,jz:79,phase:0},t),signalPhase({jx:41,jz:59,phase:0},t));
+test('two independent geometry builds give clients identical plans and clock states',()=>{
+  const make=()=>[0,150].map(x=>({x,z:0,signal:true,arms:[[1,0],[-1,0],[0,1],[0,-1]].map((d,i)=>({d,c:i<2?'s':'r',ri:i<2?0:1,dir:i%2?-1:1}))}));
+  const one=make(),two=make(),roads=[{name:'Corridor',traffic:{lanes:2}},{name:'Side',traffic:{lanes:2}}];
+  buildSignalPlans(one,[],roads);buildSignalPlans(two,[],roads);assert.deepEqual(one,two);
+  for(let t=-100;t<500;t+=.5)for(let j=0;j<one.length;j++)for(const phase of [0,1]) {
+    assert.deepEqual(signalPhase({plan:one[j].plan,phase},t),signalPhase({plan:two[j].plan,phase},t));
   }
 });
+
 test('amber stops when safe, commits within braking distance; red always stops',()=>{
   assert.equal(mustStop(1,10,25),true);assert.equal(mustStop(1,10,5),false);
   assert.equal(mustStop(0,10,5),true);assert.equal(mustStop(2,10,25),false);
@@ -121,13 +126,13 @@ test('a later junction cannot overwrite the movement needed to release an earlie
   let green=0;while(signalPhase(control,green).vehicle!==2)green++;
   const owner={e:0,dir:0,s:86.1,v:2,lim:5,type:'car',x:0,z:-86.1,next:{e:1,dir:0,cos:1}};
   c.limit(owner,green);assert.ok(c.state.get(control.j).owners.has(owner));
-  owner.e=1;owner.s=20;owner.x=0;owner.z=-100;owner.controlPassed=null;
+  owner.e=1;owner.s=20;owner.x=0;owner.z=-130;owner.controlPassed=null;
   const newer={active:true,e:1,junction:{}};owner.movement=newer;
   c.limit({e:0,dir:0,s:80,v:2,lim:5,type:'car',x:0,z:-80},green);
   assert.ok(!c.state.get(control.j).owners.has(owner));
   assert.equal(newer.active,true);
 });
-test('parallel lanes through a gentle road bend clear together, while a sharp turn waits',()=>{
+test('same approach shares its reservation across through and turning paths',()=>{
   const {g,c}=fixture(),control=c.controls.get(0);g.edges.push({...g.edges[0]});
   let green=0;while(signalPhase(control,green).vehicle!==2)green++;
   const owner={e:0,dir:0,s:86.1,v:2,lim:5,type:'car',x:0,z:-86.1,next:{e:1,dir:0,cos:.988}};
@@ -135,7 +140,7 @@ test('parallel lanes through a gentle road bend clear together, while a sharp tu
   const parallel={...owner,controlPassed:null,movement:null,x:3};
   assert.equal(c.limit(parallel,green),Infinity);
   const turn={...parallel,controlPassed:null,next:{e:1,dir:0,cos:.5}};
-  assert.ok(Number.isFinite(c.limit(turn,green)));
+  assert.equal(c.limit(turn,green),Infinity);
 });
 
 test('ten simulated minutes: red line never crossed and each cycle makes progress',()=>{
