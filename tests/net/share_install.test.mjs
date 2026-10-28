@@ -139,7 +139,7 @@ test('install.early: beforeinstallprompt → nút Cài; iOS → thẻ hướng d
   handlers.beforeinstallprompt({ preventDefault() { }, prompt() { prompted++; return Promise.resolve(); } });
   const b = doc.getElementById('installBtn');
   assert.ok(b, 'có beforeinstallprompt → hiện nút cài');
-  assert.equal(b.textContent, t('installBtn'));
+  assert.equal(b.textContent, 'Cài Phố Cảng');
   b.click();
   assert.equal(prompted, 1);
   assert.equal(b.classList.contains('hidden'), true, 'bấm cài xong thì ẩn nút');

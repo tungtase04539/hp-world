@@ -2,6 +2,22 @@
   "_doc": "Danh sách CHO PHÉP của bản dựng Cloudflare Pages (tools/build_pages.mjs). Chỉ tệp khớp 'include' mới được chép; mọi tệp ra cũng phải KHÔNG khớp 'deny' (cộng danh sách cấm cứng trong build_pages.mjs) — khớp là TỪ CHỐI dựng. Glob: ** = nhiều cấp thư mục, * = trong một tên, ? = một ký tự. Đo tập tệp thật: node tools/qa/pages_net.mjs (KNOWLEDGE §9).",
   "include": [
     {
+      "glob": "assets/brand/ui3-out/hero-day.webp",
+      "why": "UI3 owner-approved original design art; docs/brand/ui3-out-art.json provenance"
+    },
+    {
+      "glob": "assets/brand/ui3-out/hero-night.webp",
+      "why": "UI3 owner-approved original design art; docs/brand/ui3-out-art.json provenance"
+    },
+    {
+      "glob": "assets/brand/ui3-out/wall-day.webp",
+      "why": "UI3 owner-approved original design art; docs/brand/ui3-out-art.json provenance"
+    },
+    {
+      "glob": "assets/brand/ui3-out/wall-night.webp",
+      "why": "UI3 owner-approved original design art; docs/brand/ui3-out-art.json provenance"
+    },
+    {
       "glob": "assets/ui3/icons.svg",
       "why": "UI3 original design icon sprite shared by phone, HUD and entry screens"
     },
@@ -1993,9 +2009,85 @@
         {
           "text": "(\"brandPlay\").after(google);if(!PUBLIC_SOLO",
           "maxHits": 1
+        },
+        {
+          "text": "pathname+u.search}});if($(\"brandGoogleLabel\"))$(\"brandGoogleLabel\").te",
+          "maxHits": 1
+        },
+        {
+          "text": "f($(\"brandGoogleLabel\"))$(\"brandGoogleLabel\").textContent=lang===\"vi\"?",
+          "maxHits": 1
+        },
+        {
+          "text": "ent=lang===\"vi\"?\"Đăng nhập bằng Google\":\"Sign in with Google\";$(\"brand",
+          "maxHits": 1
+        },
+        {
+          "text": "nhập bằng Google\":\"Sign in with Google\";$(\"brandMenu\").setAttribute(\"a",
+          "maxHits": 1
+        },
+        {
+          "text": "rySelectorAll(\"#brandPlay,#brandGoogle,[data-enter]\").forEach(b=>{b.di",
+          "maxHits": 2
+        },
+        {
+          "text": "!ctx){if(login)throw new Error(\"Google chưa sẵn sàng / Google unavaila",
+          "maxHits": 1
+        },
+        {
+          "text": "w Error(\"Google chưa sẵn sàng / Google unavailable\");$(\"brandAge\").sho",
+          "maxHits": 1
+        },
+        {
+          "text": "lick=()=>identityEntry());const google=document.createElement(\"button\"",
+          "maxHits": 1
+        },
+        {
+          "text": "ocument.createElement(\"button\");google.id=\"brandGoogle\";google.type=\"b",
+          "maxHits": 1
+        },
+        {
+          "text": "ement(\"button\");google.id=\"brandGoogle\";google.type=\"button\";google.cl",
+          "maxHits": 1
+        },
+        {
+          "text": "utton\");google.id=\"brandGoogle\";google.type=\"button\";google.className=",
+          "maxHits": 1
+        },
+        {
+          "text": "andGoogle\";google.type=\"button\";google.className=\"u3-button u3-button-",
+          "maxHits": 1
+        },
+        {
+          "text": "-secondary brand-account\";const googleLabel=document.createElement(\"sp",
+          "maxHits": 1
+        },
+        {
+          "text": "=document.createElement(\"span\");googleLabel.id=\"brandGoogleLabel\";goog",
+          "maxHits": 1
+        },
+        {
+          "text": "nt(\"span\");googleLabel.id=\"brandGoogleLabel\";google.append(icon(\"user-",
+          "maxHits": 1
+        },
+        {
+          "text": "ogleLabel.id=\"brandGoogleLabel\";google.append(icon(\"user-landing\"),goo",
+          "maxHits": 1
+        },
+        {
+          "text": "gle.append(icon(\"user-landing\"),googleLabel);google.onclick=()=>identi",
+          "maxHits": 1
+        },
+        {
+          "text": "on(\"user-landing\"),googleLabel);google.onclick=()=>identityEntry(true)",
+          "maxHits": 1
+        },
+        {
+          "text": "lector(\".brand-actions\").append(google);if(!PUBLIC_SOLO&&(new URLSearc",
+          "maxHits": 1
         }
       ],
-      "why": "D9 owner-authorized Supabase/Google identity flow: exact bounded authentication phrases; no image provenance exemption."
+      "why": "Owner-authorized OAuth entry. UI3-OUT refreshes exact bounded contexts after DOM refactor; no provenance/image exemption."
     },
     {
       "path": "js/entry.js",

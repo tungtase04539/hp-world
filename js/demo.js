@@ -1,3 +1,4 @@
+import {pageLanguage,rememberLanguage} from './ui3/outgame.js';
 import { PUBLIC_SOLO } from './solo.js';
 import { COPY, POLICY_VERSION, COMMUNITY } from './demo_content.js';
 import { lang, setLang, onLangChange } from './i18n.js';
@@ -134,7 +135,7 @@ export function initDemo() {
       const b = document.getElementById(id); if (b) { b.title = c[key]; b.setAttribute('aria-label', c[key]); }
     }
     toolbar.setAttribute('aria-label', c.settings);
-    document.title = c.brand + ' — ' + c.about;
+    document.title = c.brand + ' — ' + (lang==='vi'?'Ghé Hải Phòng, dạo một vòng phố':'Take a walk through Hải Phòng');
   };
   render(); onLangChange(render);
   const firstAbout = () => { try { if (localStorage.getItem('hp3d.demoSeen.v1') !== POLICY_VERSION) showAbout(); } catch { showAbout(); } };
@@ -146,7 +147,7 @@ export function renderDemoPage(kind) {
   const root = document.querySelector('main');
   const retention = root.querySelector('details')?.cloneNode(true);
   const render = () => {
-    const c = copy(); root.replaceChildren(); document.title = `${c[kind]} — ${c.brand}`;
+    rememberLanguage(lang); const c = copy(); root.replaceChildren(); document.title = `${c[kind]} — ${c.brand}`;
     button(lang === 'vi' ? 'English' : 'Tiếng Việt', root, () => setLang(lang === 'vi' ? 'en' : 'vi'));
     el('h1', c[kind], root); el('p', c.brand, root);
     if (kind === 'terms' || kind === 'privacy') { if (!PUBLIC_SOLO) el('p', c.draft, root); paragraphs(c[kind + 'Body'], root); }
@@ -154,8 +155,8 @@ export function renderDemoPage(kind) {
     for (const k of ['terms', 'privacy', 'download']) { const a = el('a', c[k], root); a.href = `${k}.html?lang=${lang}`; }
     if (!PUBLIC_SOLO && retention && kind === 'privacy') root.append(retention);
     const contact = el('a', 'hotro@phocang.app', root); contact.href = 'mailto:hotro@phocang.app';
-    const a = el('a', c.play, root); a.href = 'index.html';
+    const a = el('a', c.play, root); a.href = `index.html?lang=${lang}`;
     a.addEventListener('click', () => { try { sessionStorage.setItem('hp3d.navIntent', String(Date.now())); } catch {} });
   };
-  onLangChange(render); setLang(new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'vi');
+  onLangChange(render); setLang(pageLanguage());
 }

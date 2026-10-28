@@ -61,6 +61,7 @@ class El {
     return el;
   }
   remove() { if (this.parentNode) this.parentNode.removeChild(this); }
+  append(...nodes) { for (const node of nodes) this.appendChild(typeof node === 'string' ? Object.assign(new El('span'), { textContent: node }) : node); }
   get firstChild() { return this.children[0] || null; }
   matches(sel) {
     if (!sel) return false;
@@ -84,7 +85,9 @@ function makeDocument() {
   const body = new El('body');
   const doc = {
     body, documentElement: new El('html'),
-    createElement: (tag) => new El(tag), createTextNode: (text) => ({ nodeType: 3, textContent: String(text ?? '') }),
+    createElement: (tag) => new El(tag),
+    createElementNS: (namespaceURI, tag) => Object.assign(new El(tag), { namespaceURI }),
+    createTextNode: (text) => ({ nodeType: 3, textContent: String(text ?? '') }),
     getElementById: (id) => idMap.get(id) || null,
     querySelector: () => null, querySelectorAll: () => [],
     addEventListener() { }, removeEventListener() { },

@@ -1,3 +1,4 @@
+import { queueView } from '../ui3/queue.js';
 import { lang } from '../i18n.js';
 import { createQuestIntentQueue } from './quest_intents.js';
 import { genderOf, validGender } from '../shared/n1.js';
@@ -402,7 +403,8 @@ function build(deps) {
     // chơi một mình: nút 💬 vẫn hiện sau khi vào game — mở bánh xe CỬ CHỈ (js/ui/wheel.js; không chat, không câu)
     admissionBox.classList.toggle('hidden', mode !== 'online' || !admissionText);
     admissionStatus.textContent = admissionText;
-    leaveQueue.textContent = L('Dừng chờ · khám phá cục bộ', 'Stop waiting · explore locally');
+    queueUI.render({queued:conn==='queue',info:queueInfo,en:L('vi','en')==='en',started});
+    const serverState=document.getElementById('outServerState');if(serverState)serverState.textContent=mode==='solo'?L('Độc lập','Solo'):conn==='live'?L('Trực tuyến','Online'):conn==='queue'?L('Đang xếp hàng','In queue'):L('Đang nối máy chủ','Connecting to server');
     if (mode !== 'online') { pill.classList.add('hidden'); btnChat.classList.toggle('hidden', !(mode === 'solo' && started)); return; }
     pill.classList.remove('hidden');
     btnChat.classList.toggle('hidden', !started);
@@ -447,7 +449,7 @@ function build(deps) {
     <div id="mpErr" role="alert"></div>`;
   const admissionBox = document.createElement('aside');
   admissionBox.id = 'mpAdmission'; admissionBox.className = 'pc-kit pc-panel hidden';
-  Object.assign(admissionBox.style, { position: 'fixed', bottom: '80px', left: '12px', zIndex: '60', maxWidth: 'min(440px, calc(100vw - 24px))', padding: 'var(--pc-space-3, 12px)' });
+
   const admissionStatus = document.createElement('p');
   admissionStatus.setAttribute('role', 'status'); admissionStatus.setAttribute('aria-live', 'polite');
   const leaveQueue = document.createElement('button');
@@ -456,7 +458,8 @@ function build(deps) {
     if (playtimeOverUntil() > Date.now() || ageGateActive()) return;
     goSolo(); if (!started) proceedStart();
   });
-  admissionBox.appendChild(admissionStatus); admissionBox.appendChild(leaveQueue); document.body.appendChild(admissionBox);
+  const queueUI=queueView(admissionBox,admissionStatus,leaveQueue,{canExplore:()=>playtimeOverUntil()<=Date.now()&&!ageGateActive(),explore:()=>{if(!started)proceedStart();}});
+  document.body.appendChild(admissionBox);
   const soloBtn = document.createElement('button');
   soloBtn.id = 'mpSolo'; soloBtn.type = 'button';
   const srvLabel = document.createElement('div');

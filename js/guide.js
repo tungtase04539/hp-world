@@ -1,6 +1,8 @@
+import {pageLanguage,rememberLanguage} from './ui3/outgame.js';
 // Cẩm nang tonghop sau M-BATCH1 (25/10/2026); phát hành công khai vẫn do C2 quyết định.
 const $ = id => document.getElementById(id);
-const en = new URLSearchParams(location.search).get('lang') === 'en';
+const en = pageLanguage() === 'en';
+rememberLanguage(en?'en':'vi');
 const lang = en ? 'en' : 'vi';
 const t = (vi,english) => en ? english : vi;
 const online = t('Mở khi chơi trực tuyến','Available when playing online');

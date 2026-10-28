@@ -106,35 +106,31 @@ function showLoopDialog() {
   box.id = 'bootLoopDialog';
   box.setAttribute('role', 'alertdialog');
   box.setAttribute('aria-modal', 'true');
-  box.style.cssText = 'position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;'
-    + 'padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) '
-    + 'max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:rgba(6,18,30,.84);'
-    + 'font-family:"Be Vietnam Pro","Segoe UI",system-ui,-apple-system,sans-serif';
+  box.className = 'u3-out';
+  box.setAttribute('aria-labelledby','boot-loop-title');
 
   const card = document.createElement('div');
-  card.style.cssText = 'max-width:420px;width:100%;background:#10304e;color:#fff;border:1px solid rgba(255,255,255,.18);'
-    + 'border-radius:16px;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.45);line-height:1.6';
+
 
   const title = document.createElement('h2');
-  title.style.cssText = 'margin:0 0 10px;font-size:20px;color:#ffd9a0';
+
+  title.id='boot-loop-title';
   title.textContent = FALLBACK.reloadLoopTitle;
 
   const body = document.createElement('p');
-  body.style.cssText = 'margin:0 0 18px;font-size:16px';
+
   body.textContent = FALLBACK.reloadLoopBody;
 
   const retry = document.createElement('button');
   retry.id = 'bootLoopRetry';
-  retry.type = 'button';
-  retry.style.cssText = 'display:block;width:100%;min-height:44px;margin:8px 0 0;border:none;border-radius:22px;'
-    + 'background:#ff4d3d;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer';
+  retry.type = 'button';retry.className='u3-button u3-button-primary';
+
   retry.textContent = FALLBACK.reloadLoopRetry;
 
   const lite = document.createElement('button');
   lite.id = 'bootLoopLite';
-  lite.type = 'button';
-  lite.style.cssText = 'display:block;width:100%;min-height:44px;margin:8px 0 0;border:1px solid rgba(255,255,255,.35);'
-    + 'border-radius:22px;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:15px;cursor:pointer';
+  lite.type = 'button';lite.className='u3-button u3-button-secondary';
+
   lite.textContent = FALLBACK.reloadLoopLite;
 
   retry.addEventListener('click', () => { clearKey(); box.remove(); loadGame(); });
@@ -146,6 +142,8 @@ function showLoopDialog() {
   if (qualityNow() !== 'lite') card.appendChild(lite);   // đang Nhẹ rồi thì không mời chọn lại
   box.appendChild(card);
   (document.body || document.documentElement).appendChild(box);
+  retry.focus();
+  box.addEventListener('keydown',e=>{if(e.key==='Tab'){const controls=[retry,...(lite.isConnected?[lite]:[])];const first=controls[0],last=controls[controls.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 
   // Chỉ nhánh lỗi mới nạp js/i18n.js; hỏng thì giữ chữ tiếng Việt ở trên (game luôn khởi động bằng tiếng Việt).
   import('./i18n.js').then((I) => {

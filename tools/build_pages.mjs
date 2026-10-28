@@ -433,10 +433,11 @@ export function rewriteSiteUrls(src, site) {
     .replaceAll('PHOCANG.APP', url.host.toUpperCase())
     .replace(/(?<!@)phocang\.app/g, url.host);
 }
+function ui3Head(prefix = '') { return `<script src="${prefix}js/ui3/theme.js"></script><link rel="stylesheet" href="${prefix}css/ui3/components.css">`; }
 export function soloPage(kind, { branded = true } = {}) {
   // Historical commits and standalone fixtures can predate the F3 bundle.
   if (!branded) return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Phố Cảng</title><link rel="icon" href="assets/brand/favicon.png"><link rel="stylesheet" href="css/demo.css"></head><body class="demo-page"><main></main><script type="module">import {renderDemoPage} from './js/demo.js';renderDemoPage('${kind}');</script></body></html>`;
-  return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Phố Cảng</title>${brandHead()}<link rel="stylesheet" href="css/demo.css"><link rel="stylesheet" href="css/ui3/tokens.css"><link rel="stylesheet" href="css/ui3/fonts.css"><link rel="stylesheet" href="css/ui3/brand.css"></head><body class="demo-page"><header><a class="u3-brand-lockup" href="./" aria-label="Phố Cảng — trang đầu"><img src="assets/brand/mark-128.webp" width="72" height="72" alt=""><span class="u3-brand-name">Phố <span>Cảng</span></span></a></header><main></main><script type="module">import {renderDemoPage} from './js/demo.js';renderDemoPage('${kind}');</script></body></html>`;
+  return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Phố Cảng</title>${brandHead()}${ui3Head()}<link rel="stylesheet" href="css/demo.css"><link rel="stylesheet" href="css/ui3/tokens.css"><link rel="stylesheet" href="css/ui3/fonts.css"><link rel="stylesheet" href="css/ui3/brand.css"></head><body class="demo-page"><header><a class="u3-brand-lockup" href="./" aria-label="Phố Cảng — trang đầu"><img src="assets/brand/mark-128.webp" width="72" height="72" alt=""><span class="u3-brand-name">Phố <span>Cảng</span></span></a></header><main></main><script type="module">import {renderDemoPage} from './js/demo.js';renderDemoPage('${kind}');</script></body></html>`;
 }
 export function makeHeaders() {
   // Không đặt CSP script/connect: game tạo Worker từ Blob (assets.js, landuse.js, roadtex.js), importmap nội tuyến, và nối
@@ -470,7 +471,7 @@ export function makeHeaders() {
 // Thử kín (chủ dự án 21/10/2026): không cho máy tìm kiếm lập chỉ mục — robots.txt + X-Robots-Tag mọi đường dẫn (_headers).
 export const ROBOTS_TXT = 'User-agent: *\nDisallow: /\n';
 const PAGE_404 = '<!DOCTYPE html>\n<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-  + '<title>Không tìm thấy — Phố Cảng</title>' + brandHead('/')
+  + '<title>Không tìm thấy — Phố Cảng</title>' + brandHead('/') + ui3Head('/')
   + '<link rel="stylesheet" href="/css/demo.css"><link rel="stylesheet" href="/css/ui3/tokens.css"><link rel="stylesheet" href="/css/ui3/fonts.css"><link rel="stylesheet" href="/css/ui3/brand.css"></head><body class="demo-page">'
   + '<header><a class="u3-brand-lockup" href="/" aria-label="Phố Cảng — trang đầu"><img src="/assets/brand/mark-128.webp" width="72" height="72" alt=""><span class="u3-brand-name">Phố <span>Cảng</span></span></a></header>'
   + '<main><h1>Không tìm thấy trang này.</h1><p><a href="/">Vào Phố Cảng</a></p></main></body></html>\n';
