@@ -180,12 +180,29 @@ test('kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GL
   // D7: owner-authorized original/generated web derivatives, individually allowlisted and hashed.
   // Keep arbitrary photos/raw originals forbidden; this is an explicit provenance ledger, not a directory exemption.
   const provenance = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/brand/provenance.json'), 'utf8'));
+  // F3 deliberately replaces existing PWA/favicon/OG URLs. Preserve the original
+  // D7 ledger and its limits; verify the replacement against its current ledger.
+  const f3 = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/brand/ui3-f3-provenance.json'), 'utf8'));
+  const replacements = new Map(f3.derivatives.map(record => [record.path, record]));
   const BRAND_IMAGES = new Set();
   assert.ok(provenance.conservativeEstimateUsd <= provenance.budgetUsd && provenance.budgetUsd === 10);
-  for (const record of provenance.webDerivatives) {
+  for (const original of provenance.webDerivatives) {
+    const record = replacements.get(original.path) || original;
     if (!/\.(png|jpe?g|avif|webp)$/.test(record.path)) continue;
     assert.match(record.path, /^assets\/brand\/[^/]+$/);
     assert.ok(record.bytes <= 500000 && rules.exact.has(record.path.toLowerCase()), record.path);
+    const bytes = execFileSync('git', ['-C', ROOT, 'show', `HEAD:${record.path}`], { maxBuffer: 1 << 26 });
+    assert.equal(bytes.length, record.bytes, record.path);
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), record.sha256, record.path);
+    assert.ok(paths.includes(record.path), record.path);
+    BRAND_IMAGES.add(record.path); PHOTO_OK.add(record.path);
+  }
+  // The explicitly requested 1024px transparent mark is larger than the old
+  // social/icon derivatives. Require exact recorded bytes and release limits,
+  // plus the dimensions/transparency/safe-circle checks in ui3_brand.test.mjs.
+  for (const record of f3.derivatives.filter(record => !BRAND_IMAGES.has(record.path))) {
+    assert.match(record.path, /^assets\/brand\/(?:mark-(?:1024|512|256|128|64|32)\.(?:png|webp)|favicon-(?:16|32|48)\.png|favicon\.ico|maskable-192\.png)$/);
+    assert.ok(rules.exact.has(record.path.toLowerCase()), record.path);
     const bytes = execFileSync('git', ['-C', ROOT, 'show', `HEAD:${record.path}`], { maxBuffer: 1 << 26 });
     assert.equal(bytes.length, record.bytes, record.path);
     assert.equal(createHash('sha256').update(bytes).digest('hex'), record.sha256, record.path);
