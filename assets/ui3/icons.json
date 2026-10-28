@@ -1,0 +1,1334 @@
+{
+  "version": 1,
+  "appNames": [
+    "map",
+    "flag",
+    "messages",
+    "friends",
+    "shop",
+    "stamp",
+    "talent",
+    "club",
+    "home",
+    "quan",
+    "activities",
+    "camera",
+    "settings",
+    "guide"
+  ],
+  "icons": [
+    {
+      "name": "clock-brand",
+      "source": "design/v3/canvas/Brand-System.dc.html",
+      "line": 36,
+      "sha256": "9369ed9f5e0b23e6cfa17f1419ba7e18665319fb9bccfb261aa10ab2a3d5848f"
+    },
+    {
+      "name": "sun-brand",
+      "source": "design/v3/canvas/Brand-System.dc.html",
+      "line": 56,
+      "sha256": "d5331d8d6824c5a9e6883cf8b580a3f0ca72546879eba4237a867ba763a748cc"
+    },
+    {
+      "name": "arrow-right",
+      "source": "design/v3/canvas/Brand-System.dc.html",
+      "line": 165,
+      "sha256": "4d09060b3422e97a65be2c7ec5ea58b889d92df24964a9a70ea16b9d76ddcdce"
+    },
+    {
+      "name": "stamp-brand",
+      "source": "design/v3/canvas/Brand-System.dc.html",
+      "line": 193,
+      "sha256": "920620f40fbe0bd7a77fd5555c43c3adb85a135389cafa0976118ac657d64038"
+    },
+    {
+      "name": "wallet-brand",
+      "source": "design/v3/canvas/Brand-System.dc.html",
+      "line": 200,
+      "sha256": "3d4e774d09af0288b8de67cc107309c843e34ecd95a7f40d8e2754e794e1aa8e"
+    },
+    {
+      "name": "arrow-up-brand",
+      "source": "design/v3/canvas/Brand-System.dc.html",
+      "line": 205,
+      "sha256": "06400bde594832bb61f52b9dd0b62bf91978620dfd8e31f531b95f626ea50c6d"
+    },
+    {
+      "name": "moon-brand",
+      "source": "design/v3/canvas/Brand-System.dc.html",
+      "line": 221,
+      "sha256": "bd169e58a879516c6f0bdb381688857bc8ffa18d6559776ec96a7654d7d57344"
+    },
+    {
+      "name": "phone",
+      "source": "design/v3/canvas/HUD-Mobile-Landscape-Day.dc.html",
+      "line": 28,
+      "sha256": "a0b541e4b66ddcfe4fe94b035c95bf164a084f0f87fde32ab8414220c6852bad"
+    },
+    {
+      "name": "pin",
+      "source": "design/v3/canvas/HUD-Mobile-Landscape-Day.dc.html",
+      "line": 33,
+      "sha256": "c7ffc8f244c08318ebe164999f4180bb5ca8723bfb235858a47088a115c551c0"
+    },
+    {
+      "name": "flag",
+      "source": "design/v3/canvas/Phone-Home-Day.dc.html",
+      "line": 52,
+      "sha256": "7fb1d4d124cbdef93a8314b78813f28d362f25f5379763ebc96503da94193116"
+    },
+    {
+      "name": "arrow-up",
+      "source": "design/v3/canvas/HUD-Mobile-Landscape-Day.dc.html",
+      "line": 43,
+      "sha256": "c1560049ff7c50d9397037e11cb7aa6ca288d071d79432e896e3356ee06907a6"
+    },
+    {
+      "name": "sun",
+      "source": "design/v3/canvas/HUD-Mobile-Landscape-Day.dc.html",
+      "line": 49,
+      "sha256": "c24c6395c56b915e57c94f21c7caf4c9cbc083674a2370fe205d042dd1828f37"
+    },
+    {
+      "name": "coin",
+      "source": "design/v3/canvas/HUD-Mobile-Landscape-Day.dc.html",
+      "line": 53,
+      "sha256": "fc4cc2c041ff5f1d91008fc3acee1bb73f0ed1aea4527f9f0bcdd052100748d2"
+    },
+    {
+      "name": "scooter",
+      "source": "design/v3/canvas/HUD-Mobile-Landscape-Day.dc.html",
+      "line": 88,
+      "sha256": "b6ab0a23b3d0534103dcab1a1de76c8447b31e3232658d620a763690b66dd244"
+    },
+    {
+      "name": "jump",
+      "source": "design/v3/canvas/HUD-Mobile-Landscape-Day.dc.html",
+      "line": 92,
+      "sha256": "d41814f5857213b94bd556447f8b02ccea12efd8cb595854939b9540294e64ab"
+    },
+    {
+      "name": "run",
+      "source": "design/v3/canvas/HUD-Mobile-Landscape-Day.dc.html",
+      "line": 95,
+      "sha256": "dadb9eddefcf94135826a14e0c71bd319a36a85129431ef88ea76d1ff54ab001"
+    },
+    {
+      "name": "interact",
+      "source": "design/v3/canvas/HUD-Mobile-Landscape-Day.dc.html",
+      "line": 99,
+      "sha256": "35cd3ae581d9db4d98c58f8b8431e10bf79eaaaa30fd104519335bc0cd2384c6"
+    },
+    {
+      "name": "messages",
+      "source": "design/v3/canvas/Phone-Home-Day.dc.html",
+      "line": 136,
+      "sha256": "65162b93b7356f20bd24cc04bc55f2f9436bc516ac07c56f36baf11da362d498"
+    },
+    {
+      "name": "smile",
+      "source": "design/v3/canvas/HUD-Mobile-Landscape-Day.dc.html",
+      "line": 112,
+      "sha256": "0eaeaea86d1e6f6d353aabc05c694dca3aea6a6f35c3502588473a54b0f09cff"
+    },
+    {
+      "name": "pin-night",
+      "source": "design/v3/canvas/HUD-Mobile-Portrait-Night.dc.html",
+      "line": 36,
+      "sha256": "5264c1f448b2b251fae6f2b97b1900cae92d9725633fababb1e3b299a2d16d59"
+    },
+    {
+      "name": "moon-hud",
+      "source": "design/v3/canvas/HUD-Mobile-Portrait-Night.dc.html",
+      "line": 41,
+      "sha256": "65643d4a2a5005dfef2f79e31e632e6fc00386754159d3d334181bddb97c45fb"
+    },
+    {
+      "name": "coins",
+      "source": "design/v3/canvas/HUD-Mobile-Portrait-Night.dc.html",
+      "line": 45,
+      "sha256": "e23069c7cbe578538a41cfde9ea85c67369a08cdac193acf0b553a24516faee0"
+    },
+    {
+      "name": "messages-rounded",
+      "source": "design/v3/canvas/HUD-Mobile-Portrait-Night.dc.html",
+      "line": 110,
+      "sha256": "a9d5262b1e9ca35aecb2fba710a59e78a234880f64e7734c54e20f198a099d5e"
+    },
+    {
+      "name": "friends-wheel",
+      "source": "design/v3/canvas/HUD-Mobile-Wheel-Day.dc.html",
+      "line": 27,
+      "sha256": "9b26cd2c54bf8e4541461a35bb15346621075200379a2a7c06261b4b9ff8a82b"
+    },
+    {
+      "name": "chat-smile",
+      "source": "design/v3/canvas/HUD-Mobile-Wheel-Day.dc.html",
+      "line": 48,
+      "sha256": "e6a03d90505dde69ba0415465d86c7f661eb89e585c0a3ba40b89ea3e37ec5f2"
+    },
+    {
+      "name": "heart",
+      "source": "design/v3/canvas/HUD-Mobile-Wheel-Day.dc.html",
+      "line": 53,
+      "sha256": "699f62c619fad7c4811d624b7a49356808be5b28e114b93b295a6421ba2607aa"
+    },
+    {
+      "name": "wave",
+      "source": "design/v3/canvas/HUD-Mobile-Wheel-Day.dc.html",
+      "line": 58,
+      "sha256": "3434f4fe39bf74be72ea910f2d613d08d2222cd2ed18a62b9793c38c6401eecb"
+    },
+    {
+      "name": "laugh",
+      "source": "design/v3/canvas/HUD-Mobile-Wheel-Day.dc.html",
+      "line": 63,
+      "sha256": "9562ae17fceaf95a8717266013c5244282dddb6e24935fd8e561344ef1330b8d"
+    },
+    {
+      "name": "follow",
+      "source": "design/v3/canvas/HUD-Mobile-Wheel-Day.dc.html",
+      "line": 68,
+      "sha256": "56b6612996d0461dd5db5d3693fa85586828180c56941fff153007de6f962876"
+    },
+    {
+      "name": "hourglass",
+      "source": "design/v3/canvas/HUD-Mobile-Wheel-Day.dc.html",
+      "line": 73,
+      "sha256": "164d19204768bda6703e9af03a209ff3829d756ead4249f9d244cd6b20c3871b"
+    },
+    {
+      "name": "camera",
+      "source": "design/v3/canvas/Phone-Home-Day.dc.html",
+      "line": 176,
+      "sha256": "dfa342200d37c495a0281edabb72a7e37a774fac35fec55f27a2ff6a2dc7f299"
+    },
+    {
+      "name": "logout-wheel",
+      "source": "design/v3/canvas/HUD-Mobile-Wheel-Day.dc.html",
+      "line": 83,
+      "sha256": "a84deb056a5f362431c6ddbd368e3bb9e287143c4728f38fba22b0759f82875f"
+    },
+    {
+      "name": "close",
+      "source": "design/v3/canvas/HUD-Mobile-Wheel-Day.dc.html",
+      "line": 96,
+      "sha256": "beeec08ce59fb8b506ec8f0892c0121151bf9aedf278a97fe953549744983586"
+    },
+    {
+      "name": "stamp",
+      "source": "design/v3/canvas/Phone-Home-Day.dc.html",
+      "line": 103,
+      "sha256": "cc974622022c36b8b68f9c083d44460c5df54f96f85d90691e07da32177b45be"
+    },
+    {
+      "name": "mic-off",
+      "source": "design/v3/canvas/HUD-PC-Day.dc.html",
+      "line": 122,
+      "sha256": "0acac7508d174fad59bc96dde136b57266ee52353bd51b0c13547c75410eaa76"
+    },
+    {
+      "name": "chevron-right",
+      "source": "design/v3/canvas/HUD-PC-Dialogue-Day.dc.html",
+      "line": 101,
+      "sha256": "5b2ff54c9afa8f4b2462b170e3190c3465a72e7d72d382265f980caace5091b4"
+    },
+    {
+      "name": "lightbulb",
+      "source": "design/v3/canvas/HUD-PC-Dialogue-Day.dc.html",
+      "line": 108,
+      "sha256": "742f2cc1c550ad1a9db69e67e77dea870178c36ee14ca02f343a0174e60c21be"
+    },
+    {
+      "name": "speaker",
+      "source": "design/v3/canvas/HUD-PC-Dialogue-Day.dc.html",
+      "line": 121,
+      "sha256": "d068e93282a47f77f120d192fadf6bc238ba1feaed8db3a84aa3cccf371fc2a4"
+    },
+    {
+      "name": "turn-right",
+      "source": "design/v3/canvas/HUD-PC-Driving-Night.dc.html",
+      "line": 60,
+      "sha256": "797e4a1a201dd0b1acdd9b3e3458becad53ac5e6b73dc4f96708ee81c1762535"
+    },
+    {
+      "name": "straight",
+      "source": "design/v3/canvas/HUD-PC-Driving-Night.dc.html",
+      "line": 73,
+      "sha256": "0af701ba79b16b0b59c16f970a0e9fc515c19de4a3f3bd121233247ebff05ff6"
+    },
+    {
+      "name": "moon-driving",
+      "source": "design/v3/canvas/HUD-PC-Driving-Night.dc.html",
+      "line": 86,
+      "sha256": "0b550a6585fdee53e0f23424abc37d73988c54ce56e1ee75271764c18660edbd"
+    },
+    {
+      "name": "helmet",
+      "source": "design/v3/canvas/HUD-PC-Driving-Night.dc.html",
+      "line": 155,
+      "sha256": "66e1e057b17d82d69ee759c4c07a43c9c7bd38a499a67ac48a2061e4df03bee4"
+    },
+    {
+      "name": "fuel",
+      "source": "design/v3/canvas/HUD-PC-Driving-Night.dc.html",
+      "line": 160,
+      "sha256": "b351b0502e8853ad865fa048b484e21ea3c4762f91c1f5446676fe37bf2eb46d"
+    },
+    {
+      "name": "repair",
+      "source": "design/v3/canvas/HUD-PC-Driving-Night.dc.html",
+      "line": 166,
+      "sha256": "c66894eada59e2ac9d11527b61572589ca994115484590ecd4e973495e0cf104"
+    },
+    {
+      "name": "close-brand",
+      "source": "design/v3/canvas/Main.dc.html",
+      "line": 74,
+      "sha256": "2094396b2e622de2e2c44921728bcda9fff41f12687b8924a6696a3a9cf424bc"
+    },
+    {
+      "name": "check-brand",
+      "source": "design/v3/canvas/Main.dc.html",
+      "line": 203,
+      "sha256": "850be84f74489afef7aea2c3677a854b4ae6c2110ccbfc83233dd0486ef5139e"
+    },
+    {
+      "name": "identity",
+      "source": "design/v3/canvas/Out-Entry-Day.dc.html",
+      "line": 32,
+      "sha256": "2d8038436660e3aa026d86b6c8550a4f57ac7a70f59842d23f66003db8a40451"
+    },
+    {
+      "name": "check",
+      "source": "design/v3/canvas/Out-Entry-Day.dc.html",
+      "line": 61,
+      "sha256": "da385765f57c79c7f830531e5bdab87c39aa18bce4ed5f66e3021510869f5611"
+    },
+    {
+      "name": "error",
+      "source": "design/v3/canvas/Out-Entry-Day.dc.html",
+      "line": 74,
+      "sha256": "3ec10cbb49cfb90e0771dfea810c8b16036b3a1cc079f77bb0bfd41b980a66b8"
+    },
+    {
+      "name": "warning",
+      "source": "design/v3/canvas/Out-Entry-Day.dc.html",
+      "line": 77,
+      "sha256": "be28e9b89d85f59904b15aba7c2be270b9c060dc9e806a4a8b4af2e210b555bc"
+    },
+    {
+      "name": "check-circle",
+      "source": "design/v3/canvas/Out-Entry-Day.dc.html",
+      "line": 93,
+      "sha256": "cda5bad527e78035a8605126be5e129338bad5e789071c52206008aa76fbfab2"
+    },
+    {
+      "name": "info",
+      "source": "design/v3/canvas/Out-Entry-Day.dc.html",
+      "line": 106,
+      "sha256": "93d1c6da8d65a422abcbf5ad7e4d11d7a8b6ff49f704dfbaa82ef7e6ac7c2942"
+    },
+    {
+      "name": "play-entry",
+      "source": "design/v3/canvas/Out-Entry-Day.dc.html",
+      "line": 113,
+      "sha256": "20407d74316d5e53800b0d29f1c68bb8d2be0653c82bcfa51758100b57db77c3"
+    },
+    {
+      "name": "user-landing",
+      "source": "design/v3/canvas/Out-Landing-PC.dc.html",
+      "line": 65,
+      "sha256": "b7107a53d66b3b4062057e73fd290843de6da5fe3f7787d9f0cb65d64818ec2b"
+    },
+    {
+      "name": "devices",
+      "source": "design/v3/canvas/Out-Landing-PC.dc.html",
+      "line": 70,
+      "sha256": "0f31cc4fcf4c7cad2a7b312188966692f8ea2c1303a1cf13ac0871ab722de203"
+    },
+    {
+      "name": "pin-landing",
+      "source": "design/v3/canvas/Out-Landing-PC.dc.html",
+      "line": 80,
+      "sha256": "6195e965b465ca1ca40844f67c332ccf057768f75fddb89bb209b13894629694"
+    },
+    {
+      "name": "home",
+      "source": "design/v3/canvas/Phone-Home-Day.dc.html",
+      "line": 164,
+      "sha256": "a4e865fd73054c564197c17a2fbfa595cabdf2dc77f4c9776224e01de3cbe674"
+    },
+    {
+      "name": "friends",
+      "source": "design/v3/canvas/Phone-Home-Day.dc.html",
+      "line": 87,
+      "sha256": "c4dbed9f4229e2ddcb4c606d76ca1c91cfe85df009b97069ca00fd09e4f55aa8"
+    },
+    {
+      "name": "clock-landing",
+      "source": "design/v3/canvas/Out-Landing-PC.dc.html",
+      "line": 134,
+      "sha256": "59ea8d28032bb30e2b10551b144636772e2e8e7edff5bb4b4da28601f35499d1"
+    },
+    {
+      "name": "opera",
+      "source": "design/v3/canvas/Out-Landing-PC.dc.html",
+      "line": 173,
+      "sha256": "9c16a09ab1d84dcabfe11914cee013f1806878a2b7d0f785d84bb9d4a12bb0fa"
+    },
+    {
+      "name": "quan",
+      "source": "design/v3/canvas/Phone-Home-Day.dc.html",
+      "line": 119,
+      "sha256": "7fb5848e70b43b96de8e0ba9ba537e462918d0b56c2eac70a5c08d6003ba3d52"
+    },
+    {
+      "name": "temple",
+      "source": "design/v3/canvas/Out-Landing-PC.dc.html",
+      "line": 189,
+      "sha256": "bff13a19c0e91e39b2678c491163d8c550901cb34f0b459b93d36662e894e2ff"
+    },
+    {
+      "name": "statue",
+      "source": "design/v3/canvas/Out-Landing-PC.dc.html",
+      "line": 197,
+      "sha256": "8421073906462214c4e403c75355ee156341c95c481a325a957fb2709fa61669"
+    },
+    {
+      "name": "waves",
+      "source": "design/v3/canvas/Out-Landing-PC.dc.html",
+      "line": 205,
+      "sha256": "5c6c1beb44a35e7e958d8c76245e2eb6c4822c5925820445c3a3a64cbf6f3475"
+    },
+    {
+      "name": "market",
+      "source": "design/v3/canvas/Out-Landing-PC.dc.html",
+      "line": 213,
+      "sha256": "e58f49b1f7e511fbaa48535e589ab51580663cd7940088facfb88e7870d1909b"
+    },
+    {
+      "name": "port",
+      "source": "design/v3/canvas/Out-Landing-PC.dc.html",
+      "line": 221,
+      "sha256": "005b90d1325131d4e2ef2a45025d3823506fe9985c7437b253b200d2049831d8"
+    },
+    {
+      "name": "chevron-down",
+      "source": "design/v3/canvas/Out-Landing-PC.dc.html",
+      "line": 240,
+      "sha256": "84dd22285f92e44faa62a6f3e39319b0cc49448dd8e82b4814305d1c24bf60ef"
+    },
+    {
+      "name": "menu",
+      "source": "design/v3/canvas/Out-Landing-Phone.dc.html",
+      "line": 37,
+      "sha256": "126da2e42c93a4882bfb0a6f1fd186fa994d3af0d8c04da1aaaa55b9d62c7d75"
+    },
+    {
+      "name": "shield",
+      "source": "design/v3/canvas/Out-Landing-Phone.dc.html",
+      "line": 79,
+      "sha256": "86abbcdd8039dd4e1d69c158920fc01bef2391f3562028ec7e94db2f5a61b08d"
+    },
+    {
+      "name": "settings-loading",
+      "source": "design/v3/canvas/Out-Loading-Night.dc.html",
+      "line": 43,
+      "sha256": "cf667c12c91cf69a15834d100cc21474eab288757de7a08f5dc5f148a402b230"
+    },
+    {
+      "name": "clock",
+      "source": "design/v3/canvas/Out-Queue-Day.dc.html",
+      "line": 36,
+      "sha256": "3c6d2d4fa2022dad9c6b4069ae5a03ebd3145a0e1a858a5b2074d065f16dc6e6"
+    },
+    {
+      "name": "chevron-queue",
+      "source": "design/v3/canvas/Out-Queue-Day.dc.html",
+      "line": 90,
+      "sha256": "cdcf8c0087fcf6ce2e2eaa3b2d73610968ec8ec3c51bf9e4ed4591de179c6948"
+    },
+    {
+      "name": "walk-queue",
+      "source": "design/v3/canvas/Out-Queue-Day.dc.html",
+      "line": 97,
+      "sha256": "16e30b34c13d49c251f207cac0750ff7309839e048398c770e9ae00a2cfc6c2a"
+    },
+    {
+      "name": "back",
+      "source": "design/v3/canvas/Phone-Activities-Day.dc.html",
+      "line": 42,
+      "sha256": "72fa4b89c5d2689b2753c0f4cc1a12cf53e96e2941dcaf45643a8069ec567187"
+    },
+    {
+      "name": "flame",
+      "source": "design/v3/canvas/Phone-Activities-Day.dc.html",
+      "line": 46,
+      "sha256": "b802a316c8855cbbb29d50efbd16758f03cc2f9581946bc934f213224984c475"
+    },
+    {
+      "name": "spark-small",
+      "source": "design/v3/canvas/Phone-Activities-Day.dc.html",
+      "line": 65,
+      "sha256": "8ae0098f134d7708cb360e0e4226eb02b12735e17cb49ec5a4ec84b4089bd0cc"
+    },
+    {
+      "name": "play",
+      "source": "design/v3/canvas/Phone-Activities-Day.dc.html",
+      "line": 76,
+      "sha256": "4b8d19b312ba89e9cdce18dadf0cfb8ae928197a88448146f6ac0e710c5c9338"
+    },
+    {
+      "name": "tea",
+      "source": "design/v3/canvas/Phone-Activities-Day.dc.html",
+      "line": 88,
+      "sha256": "5422b60ccae2e005aa0b2401d0c48c0fc0088638042ddc9eb13fe9de1c48a3bb"
+    },
+    {
+      "name": "navigate",
+      "source": "design/v3/canvas/Phone-Activities-Day.dc.html",
+      "line": 96,
+      "sha256": "e4d69709b67bb3ea96771dfc8d5b80a9c26b156c9b4dc40380df5dd6f6c9fcfe"
+    },
+    {
+      "name": "token",
+      "source": "design/v3/canvas/Phone-Activities-Day.dc.html",
+      "line": 99,
+      "sha256": "40476036ed0fc5b4d0c035ea3e8751601f0e7032ed9e8af89718aa9389158101"
+    },
+    {
+      "name": "kite",
+      "source": "design/v3/canvas/Phone-Activities-Day.dc.html",
+      "line": 110,
+      "sha256": "5d0e622da4412170582dc0c636c193f7c93b5862fd18ea2134c40cf4b961c688"
+    },
+    {
+      "name": "fishing",
+      "source": "design/v3/canvas/Phone-Activities-Day.dc.html",
+      "line": 121,
+      "sha256": "12d2f45d7c35ead0be5d26564e26a6442b473606198ae9d8fe02f4eb5158e990"
+    },
+    {
+      "name": "flash-off",
+      "source": "design/v3/canvas/Phone-Camera-Night.dc.html",
+      "line": 58,
+      "sha256": "e9cd0629ad09df525b10a409c18bf61228d08b5c32b0cb32997675ae48c8ea28"
+    },
+    {
+      "name": "grid",
+      "source": "design/v3/canvas/Phone-Camera-Night.dc.html",
+      "line": 61,
+      "sha256": "6fe18e571fdf343757f198261b751367be7ab5783ed010058b5f25fc6cc9d861"
+    },
+    {
+      "name": "activities",
+      "source": "design/v3/canvas/Phone-Home-Day.dc.html",
+      "line": 172,
+      "sha256": "3cbbe4bb1fa2208e588777d58aac0b46227bff089c14dea6577c11110488fb57"
+    },
+    {
+      "name": "pose",
+      "source": "design/v3/canvas/Phone-Camera-Night.dc.html",
+      "line": 121,
+      "sha256": "b08402e98dd6202c707b2cbb86842cc47f669bc3d3844af420427745cb70ca28"
+    },
+    {
+      "name": "back-chat",
+      "source": "design/v3/canvas/Phone-Chat-Night.dc.html",
+      "line": 44,
+      "sha256": "728730b553e183a9ced28d1fb5cd9314b8c5cf12de1c6a7447bb771b861909b6"
+    },
+    {
+      "name": "call",
+      "source": "design/v3/canvas/Phone-Chat-Night.dc.html",
+      "line": 57,
+      "sha256": "87d5127d973495280944fcdddc8656f656841fa37c46454ffd214d61d55d17a6"
+    },
+    {
+      "name": "more",
+      "source": "design/v3/canvas/Phone-Chat-Night.dc.html",
+      "line": 60,
+      "sha256": "fe98672f5e2a53b49ef754254a847b0b7a6141f4e423c6135cf77041432c35cc"
+    },
+    {
+      "name": "pin-filled",
+      "source": "design/v3/canvas/Phone-Chat-Night.dc.html",
+      "line": 94,
+      "sha256": "22c5b79031958600923f5f1d3627584231e41ef5fa7ea7d9c09b10f0f42e39c9",
+      "normalization": [
+        "The filled pin centre inherits currentColor instead of a night-only literal."
+      ]
+    },
+    {
+      "name": "send-chat",
+      "source": "design/v3/canvas/Phone-Chat-Night.dc.html",
+      "line": 103,
+      "sha256": "44780d701d9836651c1039c3621ad1cc9f298b46638cfa0a15e993ffe7a80711"
+    },
+    {
+      "name": "read-receipt",
+      "source": "design/v3/canvas/Phone-Chat-Night.dc.html",
+      "line": 114,
+      "sha256": "0e26feb00d6b3818a3e823a8e4272b03947e77f1d4527e5b8e2f31e1447f06c4"
+    },
+    {
+      "name": "lifebuoy",
+      "source": "design/v3/canvas/Phone-Chat-Night.dc.html",
+      "line": 122,
+      "sha256": "738c105ed0690a44c787c91cd61036c6e9c5181cb4a9b2ecf3177967a7503e9f"
+    },
+    {
+      "name": "send",
+      "source": "design/v3/canvas/Phone-Chat-Night.dc.html",
+      "line": 134,
+      "sha256": "ab4784de5ecde8b746170411eedc6fa2cd242ee53e2e2f779af5eb623866620c"
+    },
+    {
+      "name": "user",
+      "source": "design/v3/canvas/Phone-Chat-Night.dc.html",
+      "line": 141,
+      "sha256": "e65c8e1ebdb8e062011cd514b50f9eef1afa064fff81f46754c5e167d48cd8c6"
+    },
+    {
+      "name": "bell-off",
+      "source": "design/v3/canvas/Phone-Chat-Night.dc.html",
+      "line": 145,
+      "sha256": "78e893f441780f351a05e0453362dcdca09650436d0203666ef5aa46af3f15af"
+    },
+    {
+      "name": "report",
+      "source": "design/v3/canvas/Phone-Chat-Night.dc.html",
+      "line": 150,
+      "sha256": "91d95849f3affce62061ef40433c62dc4b865d2349a46986ecd84ff83ba2ba97"
+    },
+    {
+      "name": "block",
+      "source": "design/v3/canvas/Phone-Chat-Night.dc.html",
+      "line": 154,
+      "sha256": "cdd4204d111d37d537f5f35e2283f4182320db1eb517146cd87c20c7349868b1"
+    },
+    {
+      "name": "star",
+      "source": "design/v3/canvas/Phone-Club-Night.dc.html",
+      "line": 83,
+      "sha256": "7a0c79fc799c93f32cada24bda557dc702b4f225f791a5c9744d751048b5be45"
+    },
+    {
+      "name": "sailboat",
+      "source": "design/v3/canvas/Phone-Club-Night.dc.html",
+      "line": 102,
+      "sha256": "54eba42cc384964eb7ee394b1b070a95d0f23426e1f511f8eb41d70dd53364cb"
+    },
+    {
+      "name": "calendar",
+      "source": "design/v3/canvas/Phone-Club-Night.dc.html",
+      "line": 107,
+      "sha256": "3ecbdbfba650250118a6adcdd2c0bdb95f5622df8a2c2ea7bfc4d198a56ad720"
+    },
+    {
+      "name": "chevron-club",
+      "source": "design/v3/canvas/Phone-Club-Night.dc.html",
+      "line": 134,
+      "sha256": "1a80591fd6fc0f4059c94de1a5c21a8b7ba15b147689ee7e71c84ea825d682c4"
+    },
+    {
+      "name": "chat-club",
+      "source": "design/v3/canvas/Phone-Club-Night.dc.html",
+      "line": 139,
+      "sha256": "b21ff5744ae0117c2bade718ff58e0d653160781493fd7b60b00dd3a7003d6e2"
+    },
+    {
+      "name": "door",
+      "source": "design/v3/canvas/Phone-Club-Night.dc.html",
+      "line": 154,
+      "sha256": "be3b736a27189a76a3dc291c5b12bea881dc8e4921c722840dd62af93da8f7c9"
+    },
+    {
+      "name": "back-friends",
+      "source": "design/v3/canvas/Phone-Friends-Day.dc.html",
+      "line": 38,
+      "sha256": "4915aa2d14e135d52dd5c5e8f9fea86a2deceddb933ddda6752e524d0594f81d"
+    },
+    {
+      "name": "user-add",
+      "source": "design/v3/canvas/Phone-Friends-Day.dc.html",
+      "line": 42,
+      "sha256": "beaad24a5358a58a474514e4949c5b8d12b4dc0c121bc03268d7dcf21d897983"
+    },
+    {
+      "name": "bike",
+      "source": "design/v3/canvas/Phone-Friends-Day.dc.html",
+      "line": 88,
+      "sha256": "a394d15b07e2738b5a738c08720e8b7173d4115864c0459b531a3e3e40824428"
+    },
+    {
+      "name": "friend-add",
+      "source": "design/v3/canvas/Phone-Friends-Day.dc.html",
+      "line": 97,
+      "sha256": "f6da28a5b7d5c57c6eb231f465a577c0f155de13c988468b8ecdb982c8959ce9"
+    },
+    {
+      "name": "briefcase",
+      "source": "design/v3/canvas/Phone-Friends-Day.dc.html",
+      "line": 145,
+      "sha256": "a79a615373934e10042544f766c2a17e6df0158c3ac3d894a11eede541390c01"
+    },
+    {
+      "name": "plus",
+      "source": "design/v3/canvas/Phone-Friends-Day.dc.html",
+      "line": 181,
+      "sha256": "690679d8e786e4aa2d0a55dda39cefa37a7c02998d53f9ac7e8cb1f766c46eb9"
+    },
+    {
+      "name": "eye",
+      "source": "design/v3/canvas/Phone-Friends-Day.dc.html",
+      "line": 196,
+      "sha256": "182b860efc4831390a4a2c545618c778798486b476f1c9b793847b788a102440"
+    },
+    {
+      "name": "wallet",
+      "source": "design/v3/canvas/Phone-Home-Day.dc.html",
+      "line": 78,
+      "sha256": "460db85b2b983437c5e231d7dcf4da70ae683245f52f4cbff4ca458af675f7f1"
+    },
+    {
+      "name": "talent",
+      "source": "design/v3/canvas/Phone-Home-Day.dc.html",
+      "line": 109,
+      "sha256": "764b4e79aafdcec919b8b19a8d7179955b9ab02f552efb4fe7864b37329c608d"
+    },
+    {
+      "name": "map",
+      "source": "design/v3/canvas/Phone-Home-Day.dc.html",
+      "line": 128,
+      "sha256": "8eed2a42ebbaef0495a8ed21027213d215176aa8d4acd40fa2cf06e78dfdafbc"
+    },
+    {
+      "name": "shop",
+      "source": "design/v3/canvas/Phone-Home-Day.dc.html",
+      "line": 147,
+      "sha256": "fce6beb5ca84b461412f67d47d64e38fcd903cf5658eb92f4f46d386c003c983"
+    },
+    {
+      "name": "club",
+      "source": "design/v3/canvas/Phone-Home-Day.dc.html",
+      "line": 159,
+      "sha256": "31e0487ab2449d5003ce08aa17b63cd6a178dcb64098e84105807334e3d41e47"
+    },
+    {
+      "name": "settings",
+      "source": "design/v3/canvas/Phone-Home-Day.dc.html",
+      "line": 196,
+      "sha256": "9c4a6b682f5304400980879bbaae121f5a950aa9100743513fed1f6c51ff3a0f"
+    },
+    {
+      "name": "moon",
+      "source": "design/v3/canvas/Phone-Home-Night.dc.html",
+      "line": 30,
+      "sha256": "adf636fcf7a9438e7a947dcca364a264236a62debdc3d34e62070d79c0602719"
+    },
+    {
+      "name": "lock",
+      "source": "design/v3/canvas/Phone-House-Day.dc.html",
+      "line": 45,
+      "sha256": "5fc4ec01e3dc9dfc6ddd1beb2d2cee8ea07a944d42082b2816f7969bfb110f22"
+    },
+    {
+      "name": "friends-house",
+      "source": "design/v3/canvas/Phone-House-Day.dc.html",
+      "line": 77,
+      "sha256": "9128ab003d6ead6e7bf7de1e0ff7c4ea1078233c6827403e513852a41ef32984"
+    },
+    {
+      "name": "friend-invite",
+      "source": "design/v3/canvas/Phone-House-Day.dc.html",
+      "line": 96,
+      "sha256": "4414d363caccb51e97e84c541f8aeaabf824f6ee782587dc0d69756ae8ff1ef8"
+    },
+    {
+      "name": "edit",
+      "source": "design/v3/canvas/Phone-House-Day.dc.html",
+      "line": 100,
+      "sha256": "8864e154e8a1ce3818467663a5caed236e844b6e1603ea90272f1346ad14ed08"
+    },
+    {
+      "name": "box",
+      "source": "design/v3/canvas/Phone-House-Day.dc.html",
+      "line": 136,
+      "sha256": "1f908b374aeabfe841c7d7699b6f33d87b33976bb439855544853b1839a2e2dd"
+    },
+    {
+      "name": "search",
+      "source": "design/v3/canvas/Phone-Map-Day.dc.html",
+      "line": 178,
+      "sha256": "96814e96ba27c58399432664744042e0da4d67b493846606ccf9f8c580d2ce62"
+    },
+    {
+      "name": "museum",
+      "source": "design/v3/canvas/Phone-Map-Day.dc.html",
+      "line": 184,
+      "sha256": "cf5c97979b7e566b2b549cbce00680d8d84360cddbd47cb65283ed9f8d988242"
+    },
+    {
+      "name": "sun-rays",
+      "source": "design/v3/canvas/Phone-Map-Day.dc.html",
+      "line": 192,
+      "sha256": "0afc3c4c95ce73791802d3c14a097943ed6ef4ed0d6e0ea1ef5183d233da9e25"
+    },
+    {
+      "name": "work",
+      "source": "design/v3/canvas/Phone-Map-Day.dc.html",
+      "line": 200,
+      "sha256": "55e6a6d9e96f2a68f98ade4a11424e22e162f63891a67f534168bcac9e007b22"
+    },
+    {
+      "name": "layers",
+      "source": "design/v3/canvas/Phone-Map-Day.dc.html",
+      "line": 206,
+      "sha256": "03e52428f88dd583de7532e2b25c267deea16e265156564baaf0e458f48cf570"
+    },
+    {
+      "name": "locate",
+      "source": "design/v3/canvas/Phone-Map-Day.dc.html",
+      "line": 210,
+      "sha256": "1d6337b104cbcc9eb76ae90368ead549e7d0c97f8b6042924af21ae1d6d54f9f"
+    },
+    {
+      "name": "close-map",
+      "source": "design/v3/canvas/Phone-Map-Day.dc.html",
+      "line": 232,
+      "sha256": "c38f982845edf64b75c337307df80c3931d694a1dda234e6b684a7af603f3c8d"
+    },
+    {
+      "name": "walk",
+      "source": "design/v3/canvas/Phone-Map-Day.dc.html",
+      "line": 237,
+      "sha256": "de92990abbe24ece3e6478933c5b807f0c70709b9ecfdb2c97c770d530a60f00"
+    },
+    {
+      "name": "motorcycle",
+      "source": "design/v3/canvas/Phone-Map-Day.dc.html",
+      "line": 247,
+      "sha256": "62a40c91c9be6b58a03077e2856430bd2ecae1b8b927db4730f90d283d1b9aca"
+    },
+    {
+      "name": "boat",
+      "source": "design/v3/canvas/Phone-Map-Day.dc.html",
+      "line": 251,
+      "sha256": "c754838dbbf6419819df168bd3aaad3315083be7be0f1d603e113aea6cd0b33c"
+    },
+    {
+      "name": "search-messages",
+      "source": "design/v3/canvas/Phone-Messages-Day.dc.html",
+      "line": 51,
+      "sha256": "34be3e96707849f1ff8390b41c03430c32ae4888535925ecb6caaf722fa50149"
+    },
+    {
+      "name": "gift",
+      "source": "design/v3/canvas/Phone-Messages-Day.dc.html",
+      "line": 126,
+      "sha256": "fdc441fb35ed176505f3c8377e2eafc3d1dfd86bc7929b613f1ae3750e32d9d8"
+    },
+    {
+      "name": "download-message",
+      "source": "design/v3/canvas/Phone-Messages-Day.dc.html",
+      "line": 137,
+      "sha256": "75943856301d58d10a4d31e86baf4d1085cec59f5871605f86d6f038b25d430a"
+    },
+    {
+      "name": "ride",
+      "source": "design/v3/canvas/Phone-Messages-Day.dc.html",
+      "line": 145,
+      "sha256": "a60cc5aa57ee5e75b81f4d3584319a79db53b4b3bfefa779018c8331eef984ce"
+    },
+    {
+      "name": "call-missed",
+      "source": "design/v3/canvas/Phone-Messages-Day.dc.html",
+      "line": 152,
+      "sha256": "2afd4adb9660d3f01819b97956c4fa3adcb16a943dc71c11ae957e0a3699a325"
+    },
+    {
+      "name": "compose",
+      "source": "design/v3/canvas/Phone-Messages-Day.dc.html",
+      "line": 187,
+      "sha256": "5bfa9fcd193481b6d7a4fc7e7da2c3749fae36f93c9a17aab9b533e929124fba"
+    },
+    {
+      "name": "pause",
+      "source": "design/v3/canvas/Phone-Quan-Day.dc.html",
+      "line": 57,
+      "sha256": "04b73db1c1f0d5f73a281aefd05f84d9c3c3c3d58ef5ec7f2a9eec07fadd414b"
+    },
+    {
+      "name": "order",
+      "source": "design/v3/canvas/Phone-Quan-Day.dc.html",
+      "line": 61,
+      "sha256": "d3ea0b8a3247ba7944b618fa20478986859a7ee4d8ef9fff884374094aaf29d0"
+    },
+    {
+      "name": "bowl",
+      "source": "design/v3/canvas/Phone-Quan-Day.dc.html",
+      "line": 93,
+      "sha256": "4d41ccc9069b6e51437891057642255817678f2d14b535e12d92ef279c4386d5"
+    },
+    {
+      "name": "bun",
+      "source": "design/v3/canvas/Phone-Quan-Day.dc.html",
+      "line": 105,
+      "sha256": "4bf49e8746792f5eb0dffb04eb2d9cdb98830ba016066cd48bff0e9f105d6e25"
+    },
+    {
+      "name": "bread",
+      "source": "design/v3/canvas/Phone-Quan-Day.dc.html",
+      "line": 117,
+      "sha256": "cecf2492184037fdc127a469d01abdc54a9d7d36bdddab7a851e0dc2278508bf"
+    },
+    {
+      "name": "warning-quan",
+      "source": "design/v3/canvas/Phone-Quan-Day.dc.html",
+      "line": 121,
+      "sha256": "42589f580e0aef17644d1abb512b1031e7dc76b156e0ed983f95ddbcffe4e5f2"
+    },
+    {
+      "name": "pot",
+      "source": "design/v3/canvas/Phone-Quan-Day.dc.html",
+      "line": 158,
+      "sha256": "4c9bc7b7bbcf34831d2f7444bdcacf0b73ba64120568a2c68d6672165dd625c6"
+    },
+    {
+      "name": "history",
+      "source": "design/v3/canvas/Phone-Quests-Day.dc.html",
+      "line": 56,
+      "sha256": "e6b5ea3032d4f1c83bedc1c4c6923b0e5fb0eca3c055c2c9d3cd98f25bb0646c"
+    },
+    {
+      "name": "flower",
+      "source": "design/v3/canvas/Phone-Quests-Day.dc.html",
+      "line": 67,
+      "sha256": "472e58e827dd6119f0aaa89ebeb10315d61db521f54343c6cf4015eaef9be231"
+    },
+    {
+      "name": "spark",
+      "source": "design/v3/canvas/Phone-Quests-Day.dc.html",
+      "line": 75,
+      "sha256": "73a7a0bbdd4db0578237bc8750e9f286c0865a21398db2654f71b00e06e26de5"
+    },
+    {
+      "name": "target",
+      "source": "design/v3/canvas/Phone-Quests-Day.dc.html",
+      "line": 96,
+      "sha256": "da569095e97c579d74caddd021e6b2c61c3eba6946e7c405bf0259b59fd6b2c5"
+    },
+    {
+      "name": "guide",
+      "source": "design/v3/canvas/Phone-Quests-Day.dc.html",
+      "line": 174,
+      "sha256": "733c7c2efec21dfb3d486ffd7a19469d02be9a45a1f9352837ab80d632b1d0ba"
+    },
+    {
+      "name": "moon-settings",
+      "source": "design/v3/canvas/Phone-Settings-Night.dc.html",
+      "line": 29,
+      "sha256": "c07ff476e19a9a64a2eba9105a9ffdab7d7dd8b05257dbb7d2d811d4e69f260a"
+    },
+    {
+      "name": "chevron-settings",
+      "source": "design/v3/canvas/Phone-Settings-Night.dc.html",
+      "line": 35,
+      "sha256": "cbf765e7110d9fa1090838b669a2679bea3dbaff96be88d0323fa316ad0fb035"
+    },
+    {
+      "name": "theme-auto",
+      "source": "design/v3/canvas/Phone-Settings-Night.dc.html",
+      "line": 45,
+      "sha256": "7d876090e4e3208976fe6aa1a49fe4793af4aa70f20b1afc3cbf60f6824dd02b"
+    },
+    {
+      "name": "sun-settings",
+      "source": "design/v3/canvas/Phone-Settings-Night.dc.html",
+      "line": 61,
+      "sha256": "e21e2c0c8a4ace57720c683e6dd784e2ae831d52d3beaaf69b891d1170083df2"
+    },
+    {
+      "name": "info-settings",
+      "source": "design/v3/canvas/Phone-Settings-Night.dc.html",
+      "line": 71,
+      "sha256": "00758533fb53c5339302c8cd10fcdbe14651a47db67b4d2237405d497d6bed02"
+    },
+    {
+      "name": "graphics",
+      "source": "design/v3/canvas/Phone-Settings-Night.dc.html",
+      "line": 110,
+      "sha256": "b127630f1eb2244cdf7d357d0f161fb77dc0ad6a253ea6acb98db8cf0175d934"
+    },
+    {
+      "name": "keyboard",
+      "source": "design/v3/canvas/Phone-Settings-Night.dc.html",
+      "line": 123,
+      "sha256": "9901e78d0da6ad8543c76dcaad44e8f6cc7955154437efc0064b3f811def692d"
+    },
+    {
+      "name": "switch-controls",
+      "source": "design/v3/canvas/Phone-Settings-Night.dc.html",
+      "line": 133,
+      "sha256": "19570e5de1b857c11ba05538fc0ef9c85b7d3a04f9abe8554ebaaa603a08fac0"
+    },
+    {
+      "name": "link",
+      "source": "design/v3/canvas/Phone-Settings-Night.dc.html",
+      "line": 177,
+      "sha256": "2829a81995890007940ad9c845b369d5055e162743aa64f242e15cc10a5ebbcc"
+    },
+    {
+      "name": "logout",
+      "source": "design/v3/canvas/Phone-Settings-Night.dc.html",
+      "line": 182,
+      "sha256": "726c7e25f44f97d715f4ae0d1aa55fbe8192c4e57b4124c6f6c2533eb282b3f1"
+    },
+    {
+      "name": "cloud-check",
+      "source": "design/v3/canvas/Phone-Stamps-Day.dc.html",
+      "line": 55,
+      "sha256": "5b72f4ffb34826d86bc339555af3afba3a5eb9807b8d6da6deab346dcf99f095"
+    },
+    {
+      "name": "lightbulb-stamps",
+      "source": "design/v3/canvas/Phone-Stamps-Day.dc.html",
+      "line": 165,
+      "sha256": "b5a6aef82e964174d6b866b29ef2d4217039431e63b91b10dc161f68508c6ce1"
+    },
+    {
+      "name": "lock-stamps",
+      "source": "design/v3/canvas/Phone-Stamps-Day.dc.html",
+      "line": 194,
+      "sha256": "3c512c99b3cafba16bd70bbc0a55ec81bc99ef4a989642d8ea13950985935ca8"
+    },
+    {
+      "name": "info-talents",
+      "source": "design/v3/canvas/Phone-Talents-Day.dc.html",
+      "line": 44,
+      "sha256": "0c0855da4c3e92b9f51503595619c7de85f251141418e3bf0361d45e8207b9a7"
+    },
+    {
+      "name": "chat-pair",
+      "source": "design/v3/canvas/Phone-Talents-Day.dc.html",
+      "line": 84,
+      "sha256": "9e2ed6dd038ecb90ea4e2d752e28d9fa50090c548846548567e3606b7165b2b7"
+    },
+    {
+      "name": "compass",
+      "source": "design/v3/canvas/Phone-Talents-Day.dc.html",
+      "line": 93,
+      "sha256": "cb62abef2390ae3abf7f28527f492f394327b74b1696916bd37511ce16072a80"
+    },
+    {
+      "name": "home-talent",
+      "source": "design/v3/canvas/Phone-Talents-Day.dc.html",
+      "line": 102,
+      "sha256": "564d869060c5c02205796d867ac026d7d38e9dcb42ddd7d855729c43d428f7b8"
+    },
+    {
+      "name": "fishing-boat",
+      "source": "design/v3/canvas/Phone-Talents-Day.dc.html",
+      "line": 111,
+      "sha256": "73aa3cf9490803ef1e704082aa9f53d1df966731d6dbee30fbd1e859c8283b3c"
+    },
+    {
+      "name": "lock-talents",
+      "source": "design/v3/canvas/Phone-Talents-Day.dc.html",
+      "line": 112,
+      "sha256": "c26746dca7c6f2a47ef0198629169d523ad922f6723ddd52d77c0f4873bc4302"
+    },
+    {
+      "name": "refresh",
+      "source": "design/v3/canvas/Phone-Talents-Day.dc.html",
+      "line": 193,
+      "sha256": "445daa0bc86d7c108390ccd75663efc34a37774b074ed0f907cfa52fa7ade538"
+    },
+    {
+      "name": "receipt",
+      "source": "design/v3/canvas/Phone-Wallet-Day.dc.html",
+      "line": 45,
+      "sha256": "60a9005459cdf683e8260b23a1358a636e5d5c45ea2068649700acaf366ce47f"
+    },
+    {
+      "name": "wardrobe",
+      "source": "design/v3/canvas/Phone-Wallet-Day.dc.html",
+      "line": 68,
+      "sha256": "1749e6965447c1593ee4977490315cb454bb71441dd6eb2e2f89e72b3d5841d7"
+    },
+    {
+      "name": "wheel",
+      "source": "design/v3/canvas/Phone-Wallet-Day.dc.html",
+      "line": 72,
+      "sha256": "e8d11c6e531953e09d226665b1986919c0253799ab036077c9720b1a63764f10"
+    },
+    {
+      "name": "sofa",
+      "source": "design/v3/canvas/Phone-Wallet-Day.dc.html",
+      "line": 76,
+      "sha256": "8f26a20ca5c410716b7f1221c1f159a9f0758d6b2671e718239c4f9b2667f621"
+    },
+    {
+      "name": "download",
+      "source": "design/v3/canvas/Phone-Wallet-Day.dc.html",
+      "line": 143,
+      "sha256": "4066b12ae0238595515882de151bbd5c56422c89f4e5cd5cde788f2dcd38e1ac"
+    },
+    {
+      "name": "upload",
+      "source": "design/v3/canvas/Phone-Wallet-Day.dc.html",
+      "line": 151,
+      "sha256": "b20eb21fcb2087d681d1df437e83205e418c5c3e4b3738717a79e9aa64e26fd5"
+    },
+    {
+      "name": "mic",
+      "source": "assets/uikit/icons/mic.svg",
+      "sha256": "4fdd669bfda2a8b1a6a0ed7b48313a079d145ac40c1822af76a55df93ea3d174",
+      "normalization": [
+        "Existing project glyph absent from the 32 design screens; keep geometry, remove two-tone paint, use UI3 stroke."
+      ]
+    },
+    {
+      "name": "bell",
+      "source": "assets/uikit/icons/bell.svg",
+      "sha256": "fb8be901c259623555b1325ed9c350bc8fc25a8159d95fb25e8c8e8ed8a0c9a9",
+      "normalization": [
+        "Existing project glyph absent from the 32 design screens; keep geometry, remove two-tone paint, use UI3 stroke."
+      ]
+    },
+    {
+      "name": "cloud",
+      "source": "assets/uikit/icons/cloud.svg",
+      "sha256": "aceb207cec89f7b7f1a8916bdfcc4a94502f2563c4663c224007cf68f043aa2a",
+      "normalization": [
+        "Existing project glyph absent from the 32 design screens; keep geometry, remove two-tone paint, use UI3 stroke."
+      ]
+    },
+    {
+      "name": "rain",
+      "source": "assets/uikit/icons/rain.svg",
+      "sha256": "de2fedeb15fa576528aa9e1fef0871734191ed37162a6b31f22fd786f7ac9b69",
+      "normalization": [
+        "Existing project glyph absent from the 32 design screens; keep geometry, remove two-tone paint, use UI3 stroke."
+      ]
+    },
+    {
+      "name": "fog",
+      "source": "assets/uikit/icons/fog.svg",
+      "sha256": "02203149f623325470637f5f628ff57d8704cfe555e8dac0ffdfbc8b96b2152f",
+      "normalization": [
+        "Existing project glyph absent from the 32 design screens; keep geometry, remove two-tone paint, use UI3 stroke."
+      ]
+    },
+    {
+      "name": "storm",
+      "source": "assets/uikit/icons/storm.svg",
+      "sha256": "6f23adb0cabee0ea25b4c579c8cbea0d6171efa23f5e46be0c1b45d12b327a64",
+      "normalization": [
+        "Existing project glyph absent from the 32 design screens; keep geometry, remove two-tone paint, use UI3 stroke."
+      ]
+    },
+    {
+      "name": "minus",
+      "source": "assets/uikit/icons/minus.svg",
+      "sha256": "0ba809f096405f5126f5c4e7fc1248ac28bf343eae7e422e69b4ee1830da4137",
+      "normalization": [
+        "Existing project glyph absent from the 32 design screens; keep geometry, remove two-tone paint, use UI3 stroke."
+      ]
+    },
+    {
+      "name": "trophy",
+      "source": "assets/uikit/icons/trophy.svg",
+      "sha256": "e4c2f13fe8351868da23efeded5393fd05d86eda25423fa3a69770d0d8ca6c2a",
+      "normalization": [
+        "Existing project glyph absent from the 32 design screens; keep geometry, remove two-tone paint, use UI3 stroke."
+      ]
+    },
+    {
+      "name": "anchor",
+      "source": "assets/uikit/icons/anchor.svg",
+      "sha256": "9faea5dc8339c83d15a553ebb16eaf65bc6b81dafeafad6c2cc76742cafd05a2",
+      "normalization": [
+        "Existing project glyph absent from the 32 design screens; keep geometry, remove two-tone paint, use UI3 stroke."
+      ]
+    },
+    {
+      "name": "eye-off",
+      "source": "assets/uikit/icons/eye-off.svg",
+      "sha256": "30b73e2f0064251f275f44ba0254c69327d375584e38fe38ab27ee15196e788e",
+      "normalization": [
+        "Existing project glyph absent from the 32 design screens; keep geometry, remove two-tone paint, use UI3 stroke."
+      ]
+    },
+    {
+      "name": "fullscreen",
+      "source": "assets/uikit/icons/fullscreen.svg",
+      "sha256": "9ab73320dfd89e1f1460bd01b98621846910cd70b554c1855354a0b8e8784527",
+      "normalization": [
+        "Existing project glyph absent from the 32 design screens; keep geometry, remove two-tone paint, use UI3 stroke."
+      ]
+    },
+    {
+      "name": "crown",
+      "source": "design/v3/canvas/Phone-Friends-Day.dc.html",
+      "line": 178,
+      "sha256": "e3c34311776b5c05935273dd86ec1d4c1cf08ae805f40cf7d29c91587cc494a0",
+      "normalization": [
+        "Centre the 24x20 glyph in the standard 24x24 symbol without changing its paths."
+      ]
+    }
+  ],
+  "legacyAliases": {
+    "settings": "settings",
+    "close": "close",
+    "back": "back",
+    "map": "map",
+    "chat": "messages",
+    "mic": "mic",
+    "mic-off": "mic-off",
+    "speaker": "speaker",
+    "bag": "shop",
+    "wardrobe": "wardrobe",
+    "shop": "shop",
+    "quest": "flag",
+    "passport": "stamp",
+    "club": "club",
+    "friends": "friends",
+    "group": "friends",
+    "mail": "messages",
+    "gift": "gift",
+    "bell": "bell",
+    "feedback": "messages",
+    "camera": "camera",
+    "phone": "phone",
+    "coin": "coin",
+    "car": "scooter",
+    "location": "pin",
+    "compass": "compass",
+    "sun": "sun",
+    "cloud": "cloud",
+    "rain": "rain",
+    "fog": "fog",
+    "storm": "storm",
+    "clock": "clock",
+    "lock": "lock",
+    "save": "download",
+    "share": "upload",
+    "plus": "plus",
+    "minus": "minus",
+    "star": "star",
+    "trophy": "trophy",
+    "check": "check",
+    "info": "info",
+    "warning": "warning",
+    "search": "search",
+    "menu": "menu",
+    "more": "more",
+    "chevron": "chevron-right",
+    "jump": "jump",
+    "interact": "interact",
+    "vehicle-enter": "scooter",
+    "vehicle-exit": "logout",
+    "emote": "smile",
+    "wave": "wave",
+    "seat": "sofa",
+    "tea": "tea",
+    "applause": "wave",
+    "merit": "star",
+    "ticket": "receipt",
+    "flag": "flag",
+    "anchor": "anchor",
+    "eye-off": "eye-off",
+    "fullscreen": "fullscreen",
+    "heart": "heart",
+    "edit": "edit",
+    "logout": "logout",
+    "shield": "shield"
+  },
+  "aliases": {
+    "back": "back",
+    "bag": "shop",
+    "quest": "flag",
+    "passport": "stamp",
+    "group": "friends",
+    "mail": "messages",
+    "feedback": "messages",
+    "location": "pin",
+    "compass": "compass",
+    "save": "download",
+    "share": "upload",
+    "chevron": "chevron-right",
+    "vehicle-enter": "scooter",
+    "vehicle-exit": "logout",
+    "emote": "smile",
+    "seat": "sofa",
+    "applause": "wave",
+    "merit": "star",
+    "ticket": "receipt",
+    "eye-off": "eye-off",
+    "car": "scooter",
+    "trophy": "trophy",
+    "settings": "settings",
+    "close": "close",
+    "map": "map",
+    "chat": "messages",
+    "mic": "mic",
+    "mic-off": "mic-off",
+    "speaker": "speaker",
+    "wardrobe": "wardrobe",
+    "shop": "shop",
+    "club": "club",
+    "friends": "friends",
+    "gift": "gift",
+    "bell": "bell",
+    "camera": "camera",
+    "phone": "phone",
+    "coin": "coin",
+    "sun": "sun",
+    "cloud": "cloud",
+    "rain": "rain",
+    "fog": "fog",
+    "storm": "storm",
+    "clock": "clock",
+    "lock": "lock",
+    "plus": "plus",
+    "minus": "minus",
+    "star": "star",
+    "check": "check",
+    "info": "info",
+    "warning": "warning",
+    "search": "search",
+    "menu": "menu",
+    "more": "more",
+    "jump": "jump",
+    "interact": "interact",
+    "wave": "wave",
+    "tea": "tea",
+    "flag": "flag",
+    "anchor": "anchor",
+    "fullscreen": "fullscreen",
+    "heart": "heart",
+    "edit": "edit",
+    "logout": "logout",
+    "shield": "shield",
+    "quests": "flag",
+    "stamps": "stamp",
+    "talents": "talent",
+    "house": "home",
+    "wallet-shop": "shop",
+    "book": "guide",
+    "sliders": "settings",
+    "navigation": "navigate",
+    "arrow-left": "back",
+    "arrow-down": "chevron-down",
+    "checkmark": "check",
+    "person": "user",
+    "people": "friends",
+    "sunny": "sun",
+    "moon": "moon",
+    "network": "link",
+    "motorbike": "scooter"
+  }
+}
