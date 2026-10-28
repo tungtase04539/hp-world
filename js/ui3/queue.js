@@ -14,6 +14,10 @@ export function queuePresentation(info, en = false) {
   };
 }
 export function queueView(box, status, leave, { explore, canExplore }) {
+  const append = (node, ...children) => {
+    if (typeof node.append === 'function') node.append(...children);
+    else children.forEach(child => node.appendChild(child));
+  };
   box.className = 'u3-out hidden';
   const content = document.createElement('div');content.className='out-queue-content';
   const view=document.createElement('div');view.className='out-queue-view';
@@ -21,12 +25,12 @@ export function queueView(box, status, leave, { explore, canExplore }) {
   status.className='out-queue-status';
   const detail=document.createElement('div');detail.className='out-queue-view';
   detail.innerHTML='<div class="out-card"><span class="out-queue-ahead"></span></div><p class="out-queue-note"></p><section class="out-queue-tip"><div><b></b><p class="out-queue-tip-text"></p></div></section>';
-  const next=document.createElement('button');next.type='button';next.className='u3-button u3-button-secondary u3-button-icon';next.append(icon('chevron-queue'));detail.querySelector('section').append(next);
+  const next=document.createElement('button');next.type='button';next.className='u3-button u3-button-secondary u3-button-icon';append(next,icon('chevron-queue'));append(detail.querySelector('section'),next);
   const actions=document.createElement('div');actions.className='out-queue-actions';
-  const walk=document.createElement('button');walk.type='button';walk.className='u3-button u3-button-secondary';const walkLabel=document.createElement('span');walk.append(icon('walk-queue'),walkLabel);
+  const walk=document.createElement('button');walk.type='button';walk.className='u3-button u3-button-secondary';const walkLabel=document.createElement('span');append(walk,icon('walk-queue'),walkLabel);
   walk.onclick=()=>{if(!canExplore())return;minimized=true;explore();box.classList.remove('out-queue-full');};
-  leave.className='u3-button u3-button-quiet';actions.append(walk,leave);
-  content.append(view,status,detail,actions);box.append(content);
+  leave.className='u3-button u3-button-quiet';append(actions,walk,leave);
+  append(content,view,status,detail,actions);append(box,content);
   let minimized=false,tip=0,lastQueue=false,english=false;
   let fullScreen=false,previousFocus=null;
   box.addEventListener('keydown',event=>{

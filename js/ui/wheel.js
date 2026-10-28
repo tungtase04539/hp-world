@@ -256,7 +256,7 @@ function onCancel(e) {
 }
 function onClickCapture(e) {
   if (!sw && e && !hasChat() && (btnOf(e.target) || {}).id === "btnChat") {
-    stopEv(e), dn || openWheel();
+    stopEv(e), dn || openWheel(undefined, undefined, true);
     return;
   }
   sw && (sw = !1, !(!e || !btnOf(e.target)) && (e.preventDefault && e.preventDefault(), e.stopImmediatePropagation && e.stopImmediatePropagation()));
