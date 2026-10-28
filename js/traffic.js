@@ -44,6 +44,8 @@ const SPAWN_MIN = 130;                                         // tái sinh ngo�
 const SPAWN_NEAR = 12;                                         // rải lại sau teleport: không mọc ĐÈ lên người chơi/camera
 const CAP = TIER >= 3 ? { bike: 520, car: 90, walk: 260 } : TIER === 2 ? { bike: 380, car: 70, walk: 200 } : { bike: 140, car: 26, walk: 70 };
 // mật độ trên mỗi km phố (cả 2 chiều) — pano: 196/551 ảnh tả xe máy "dày/kín", ô tô thưa hơn nhiều
+// xe AI (xe máy + ô tô) chỉ bằng nửa mật độ pano — chủ dự án 29/10 "giảm số lượng xe AI"; người đi bộ giữ nguyên
+const VEH_DENSITY = 0.5;
 const DENS = {
   bike: { p: 85, s: 65, t: 42, r: 20 },
   car: { p: 13, s: 9, t: 5, r: 1.5 },
@@ -390,8 +392,8 @@ export function createTraffic(scene, world, opts = {}) {
       km.car += Lb * (DENS.car[e.c] || 0);
       km.walk += Lw * (DENS.walk[e.c] || 0);
     }
-    want.bike = Math.min(CAP.bike, Math.round(km.bike));
-    want.car = Math.min(CAP.car, Math.round(km.car));
+    want.bike = Math.min(CAP.bike, Math.round(km.bike * VEH_DENSITY));
+    want.car = Math.min(CAP.car, Math.round(km.car * VEH_DENSITY));
     want.walk = Math.min(walkCap, Math.round(km.walk * walkDensity));
   }
 
