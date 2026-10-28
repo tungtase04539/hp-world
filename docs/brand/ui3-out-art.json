@@ -58,7 +58,7 @@
     },
     {
       "file": "assets/brand/ui3-out/entry-male.webp",
-      "sha256": "edc3bdb84822441d353a4faf8f77789fbb167b9488cc7e47080513dcaf13e0db",
+      "sha256": "3c0da99de04f254da08334879c59aa5844231d6af4d9dd7953c0ba0083881efe",
       "source": "char/concept/2026-10-23T18-04-25-748Z-concept_v1_gpt-image-2.5-sunburst-0.png",
       "sourceSha256": "9dc951c3ebb616cc7179ffb195317b5618dd63991a4720db2325a86e64063cdf",
       "model": "gpt-image-2.5-sunburst",
@@ -71,19 +71,17 @@
           172,
           968
         ],
-        "padToSquare": [
-          168,
-          167,
-          168
-        ],
+        "upscale": 3,
+        "backgroundRemoval": "OpenCV GrabCut + colour-distance alpha, edge colour decontaminated (owner 28/10: \"Xóa phông đi\")",
+        "padToSquare": "transparent",
         "width": 192,
         "format": "webp",
-        "quality": 88
+        "quality": 90
       }
     },
     {
       "file": "assets/brand/ui3-out/entry-female.webp",
-      "sha256": "0cf013a371e8a6beb59ad718fe2bb5dbdbd44c23ea7a4c4511ce097cabf28199",
+      "sha256": "88d55f76dd8648b9deb38838f47a2691ba1d8d77e7c0c79dc5fbc040cfb51007",
       "source": "char/concept/2026-10-23T18-04-25-748Z-concept_v1_gpt-image-2.5-sunburst-0.png",
       "sourceSha256": "9dc951c3ebb616cc7179ffb195317b5618dd63991a4720db2325a86e64063cdf",
       "model": "gpt-image-2.5-sunburst",
@@ -96,14 +94,12 @@
           943,
           968
         ],
-        "padToSquare": [
-          146,
-          144,
-          144
-        ],
+        "upscale": 3,
+        "backgroundRemoval": "OpenCV GrabCut + colour-distance alpha, edge colour decontaminated (owner 28/10: \"Xóa phông đi\")",
+        "padToSquare": "transparent",
         "width": 192,
         "format": "webp",
-        "quality": 88
+        "quality": 90
       }
     }
   ]
