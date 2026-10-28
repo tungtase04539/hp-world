@@ -18,16 +18,10 @@ export function signalState(s, seconds = trafficNow()) {
   const t = mod(seconds + (plan.off ?? hashOffset(s?.jx, s?.jz, C)), C);
   const phase = plan.phases[s?.phase ?? 0] || plan.phases[0];
   const g0 = mod(phase.g0 || 0, C), g = Math.max(0, phase.g || 0), u = mod(t - g0, C);
-  const amber = plan.amber ?? 3, allRed = plan.allRed ?? 2;
+  const amber = plan.amber ?? 3;
   let vehicle = 0, remaining = C - u;
   if (u < g) { vehicle = 2; remaining = g - u; }
   else if (u < g + amber) { vehicle = 1; remaining = g + amber - u; }
-  else if (u < g + amber + allRed) { vehicle = 0; remaining = g + amber + allRed - u; }
-  else {
-    let next = C;
-    for (const q of plan.phases) { const d = mod((q.g0 || 0) - g0, C); if (d > u && d < next) next = d; }
-    remaining = next - u;
-  }
   let walk = false, walkRemaining = 0;
   const w = plan.walk?.[s?.phase ?? 0];
   if (w) {
