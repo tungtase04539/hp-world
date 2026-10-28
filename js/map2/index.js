@@ -1,4 +1,5 @@
 import { icon } from '../ui3/icon.js';
+import { text as domText, attribute as domAttribute, hidden as domHidden, style as domStyle, createMapGeometry } from './dom.js';
 import { callNearbyMoto } from '../phone/moto.js';
 // Bản đồ V2: API Đợt 3 + UI. Toàn bộ lớp này là Canvas2D, không thêm draw call WebGL.
 import { ROADS_DT, STREETS } from '../mapdata.js';
@@ -97,6 +98,7 @@ export function previewRoute(destination) {
 }
 function fitCanvas(canvas, w, h) { const dpr = Math.min(TIER<=1?1:2, window.devicePixelRatio || 1); if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); } const o = canvas.getContext('2d'); o.setTransform(dpr, 0, 0, dpr, 0, 0); return o; }
 let labelPool=[],labelCount=0,largeLabels=false;
+let mapGeometry;
 const labelMetrics=new Map();
 function measureLabel(o,text){
  const p=palette(),key=p.labelFont+':'+text;
@@ -114,10 +116,10 @@ function mapLabel(text,x,y,kind='point',place){
    const caption=document.createElement('span');caption.textContent=text;n.append(caption);n.dataset.place=String(place.id);n.dataset.label=text;n.dataset.appearance=appearance;n.type='button';n.onclick=()=>showPlace({...n.mapPlace,name:n.dataset.label});
   }
   n.mapPlace=place;
-  n.setAttribute('aria-label',text+(order?` · ${local('Điểm','stop')} ${order}`:'')+' · '+(selected?local('đang chọn','selected'):owned?local('Đã đóng tem','Stamped'):local('Xem địa điểm','View place')));
-  n.className='map2-poi map2-poi-'+(place.glyph||'stamp')+(selected?' is-selected':'')+(owned?' is-collected':'');n.setAttribute('aria-pressed',String(selected));
+  domAttribute(n,'aria-label',text+(order?` · ${local('Điểm','stop')} ${order}`:'')+' · '+(selected?local('đang chọn','selected'):owned?local('Đã đóng tem','Stamped'):local('Xem địa điểm','View place')));
+  domAttribute(n,'class','map2-poi map2-poi-'+(place.glyph||'stamp')+(selected?' is-selected':'')+(owned?' is-collected':''));domAttribute(n,'aria-pressed',selected);
  }
- else{if(n.textContent!==text)n.textContent=text;n.className='map2-label map2-label-'+kind;}n.hidden=false;n.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-50%)`;
+ else{domText(n,text);domAttribute(n,'class','map2-label map2-label-'+kind);}domHidden(n,false);domStyle(n,'transform',`translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-50%)`);
 }
 function point(o,x,y,color,text,radius=6,labels=null,forceLabel=false){o.fillStyle=color;o.beginPath();o.arc(x,y,radius,0,Math.PI*2);o.fill();o.lineWidth=1.5;o.strokeStyle=palette().card;o.stroke();if(text&&(forceLabel||labels?.claim(text,x,y-20,13,`${text}:${Math.round(x/12)}:${Math.round(y/12)}`)))mapLabel(text,x,y-20);}
 function drawFog(o, w, h, cx, cz, ppm, yaw, northUp) {
@@ -170,35 +172,34 @@ function drawDynamic(o, w, h, cx, cz, metres, yaw, northUp, large) {
   const p=pos(), [px,py]=plot(p.x,p.z); o.save(); o.translate(px,py); o.rotate(northUp?Math.PI-p.yaw:0); o.fillStyle=palette().teal; o.strokeStyle=palette().card; o.lineWidth=2; o.beginPath(); o.moveTo(0,-10); o.lineTo(7,8); o.lineTo(0,4); o.lineTo(-7,8); o.closePath(); o.fill(); o.stroke(); o.restore();
 }
 function drawCanvas(canvas, center, metres, yaw, northUp, large) {
-  // CSS owns layout; backing-store pixels must never feed back into CSS size.
-  // client dimensions exclude borders, unlike getBoundingClientRect().
-  const w=canvas.clientWidth,h=canvas.clientHeight; if(!w||!h)return;
-  largeLabels=large;labelCount=0;const o=fitCanvas(canvas,w,h); o.clearRect(0,0,w,h); drawBase(o,w,h,center.x,center.z,metres,yaw,northUp,state.style,state.night); drawDynamic(o,w,h,center.x,center.z,metres,yaw,northUp,large);if(large)for(let i=labelCount;i<labelPool.length;i++)labelPool[i].hidden=true;largeLabels=false;
+  // CSS owns layout; ResizeObserver caches its content box outside the draw loop.
+  const {width:w,height:h}=mapGeometry.get(canvas); if(!w||!h)return;
+  largeLabels=large;labelCount=0;const o=fitCanvas(canvas,w,h); o.clearRect(0,0,w,h); drawBase(o,w,h,center.x,center.z,metres,yaw,northUp,state.style,state.night); drawDynamic(o,w,h,center.x,center.z,metres,yaw,northUp,large);if(large)for(let i=labelCount;i<labelPool.length;i++)domHidden(labelPool[i],true);largeLabels=false;
 }
 function drawLarge(){
  if(!state.open)return;drawCanvas($('map2Canvas'),state.center,state.metres,Math.PI,true,true);
  const p=pos(),near=state.route?distanceToPolyline(p,state.route.points):null,speed=routeSpeed(p);
- $('map2Info').textContent=state.destination?.label||local('Khám phá Hải Phòng','Explore Hải Phòng');
- const stamp=state.stampCatalog?.find(s=>s.landmarkId===state.destination?.id);const order=$('map2PlaceOrder');order.hidden=!stamp;if(stamp)order.textContent=String(stamp.displayOrder);
- const kind=$('map2PlaceKind');kind.hidden=!state.destination;kind.textContent=stamp?`${local('Điểm','Stop')} ${stamp.displayOrder} ${local('của chuyến làm quen','of the city tour')}`:state.destination?.kind||local('Điểm đến','Destination');
- const cv=$('map2Canvas'),raw=70*state.metres/cv.clientWidth,mag=10**Math.floor(Math.log10(raw)),units=(raw/mag>=5?5:raw/mag>=2?2:1)*mag,scale=$('map2Scale');if(scale&&Number.isFinite(units)){scale.lastChild.textContent=units+' m';scale.firstChild.style.width=units*cv.clientWidth/state.metres+'px';}
- $('map2Distance').textContent=state.route?`${Math.round(near.remaining)} m · ${local('khoảng','about')} ${Math.ceil(near.remaining/speed/60)} ${local('phút','min')}`:state.destination?local('Không tìm được tuyến phù hợp','No suitable route found'):local('Chạm bản đồ để đặt điểm đến','Tap the map to set a destination');
- $('map2RouteAction').hidden=!state.destination;refreshModes();
+ domText($('map2Info'),state.destination?.label||local('Khám phá Hải Phòng','Explore Hải Phòng'));
+ const stamp=state.stampCatalog?.find(s=>s.landmarkId===state.destination?.id);const order=$('map2PlaceOrder');domHidden(order,!stamp);if(stamp)domText(order,stamp.displayOrder);
+ const kind=$('map2PlaceKind');domHidden(kind,!state.destination);domText(kind,stamp?`${local('Điểm','Stop')} ${stamp.displayOrder} ${local('của chuyến làm quen','of the city tour')}`:state.destination?.kind||local('Điểm đến','Destination'));
+ const width=mapGeometry.get($('map2Canvas')).width,raw=70*state.metres/width,mag=10**Math.floor(Math.log10(raw)),units=(raw/mag>=5?5:raw/mag>=2?2:1)*mag,scale=$('map2Scale');if(scale&&Number.isFinite(units)){domText(scale.lastChild,units+' m');domStyle(scale.firstChild,'width',units*width/state.metres+'px');}
+ domText($('map2Distance'),state.route?`${Math.round(near.remaining)} m · ${local('khoảng','about')} ${Math.ceil(near.remaining/speed/60)} ${local('phút','min')}`:state.destination?local('Không tìm được tuyến phù hợp','No suitable route found'):local('Chạm bản đồ để đặt điểm đến','Tap the map to set a destination'));
+ domHidden($('map2RouteAction'),!state.destination);refreshModes();
 }
 function refreshModes() {
   const box=$('map2Modes');if(!box)return;const p=pos();
   const etaKey=state.destination?`${state.destination.x}:${state.destination.z}:${Math.round(p.x/25)}:${Math.round(p.z/25)}:${state.mode}`:'none';
   const updateEta=state._etaKey!==etaKey;state._etaKey=etaKey;
   for(const button of box.querySelectorAll('button')){
-    const mode=button.dataset.mode,selected=(state.preferredMode||modeOf(p))===mode;button.setAttribute('aria-checked',String(selected));button.setAttribute('aria-pressed',String(selected));button.tabIndex=selected?0:-1;
-    const unavailable=mode==='boat'&&!!state.destination&&(waterSD(p.x,p.z)>-.5||waterSD(state.destination.x,state.destination.z)>-.5);button.setAttribute('aria-disabled',String(unavailable));button.classList.toggle('is-unavailable',unavailable);
+    const mode=button.dataset.mode,selected=(state.preferredMode||modeOf(p))===mode;domAttribute(button,'aria-checked',selected);domAttribute(button,'aria-pressed',selected);domAttribute(button,'tabindex',selected?0:-1);
+    const unavailable=mode==='boat'&&!!state.destination&&(waterSD(p.x,p.z)>-.5||waterSD(state.destination.x,state.destination.z)>-.5);domAttribute(button,'aria-disabled',unavailable);if(button.classList.contains('is-unavailable')!==unavailable)button.classList.toggle('is-unavailable',unavailable);
     const estimate=button.querySelector('small');if(!estimate)continue;
     if(!updateEta)continue;
-    if(!state.destination){estimate.textContent='';continue;}
-     if(mode==='boat'&&(waterSD(p.x,p.z)>-.5||waterSD(state.destination.x,state.destination.z)>-.5)){estimate.textContent=local('Không có tuyến','No route');continue;}
+    if(!state.destination){domText(estimate,'');continue;}
+     if(mode==='boat'&&(waterSD(p.x,p.z)>-.5||waterSD(state.destination.x,state.destination.z)>-.5)){domText(estimate,local('Không có tuyến','No route'));continue;}
     const graph=mode==='boat'?waterGraph():(roadGraph ||= buildRoadGraph(state.world?.trafficRoads?.() || ROADS_DT,{radius:LIMIT,margin:50,includeFootways:true}));
     const result=mode===state.mode?state.route:route(graph,p,state.destination,mode);
-     estimate.textContent=result?`${Math.ceil(result.metres/(state.speeds[mode==='drive'?'motorbike':mode]||SPEED.walk)/60)} ${local('phút','min')}`:local('Không có tuyến','No route');
+     domText(estimate,result?`${Math.ceil(result.metres/(state.speeds[mode==='drive'?'motorbike':mode]||SPEED.walk)/60)} ${local('phút','min')}`:local('Không có tuyến','No route'));
   }
 }
 function refreshPins() {
@@ -223,7 +224,7 @@ function refreshControls(){
  const glyphs={landmarks:'pin',quests:'flag',jobs:'work',friends:'friends',parking:'motorcycle',food:'quan',collectibles:'stamp',experience:'spark'};
  for(const [box,ids] of [[$('map2Layers'),Object.keys(layers)],[$('map2Filters'),['landmarks','food','experience','friends','jobs']]]){if(!box)continue;box.replaceChildren();for(const id of ids){const chip=document.createElement('button');chip.type='button';chip.className='map2LayerChip';chip.textContent=lang==='en'?(id==='experience'?'Experiences':LAYER_EN[id]||layers[id]):layers[id];chip.prepend(icon(glyphs[id]||'layers',{size:18}));chip.setAttribute('aria-pressed',String(state.layers[id]!==false));chip.onclick=()=>{state.layers[id]=state.layers[id]===false;refreshControls();refreshExperienceList();drawLarge();};box.append(chip);}}
 }
-function refreshExperienceList(){const box=$('map2Experience');if(!box)return;box.replaceChildren();if(!state.layers.experience)return;const title=document.createElement('strong');title.textContent=local('Gần bạn · Trải nghiệm','Near you · Experiences');box.append(title);const filters=document.createElement('div');filters.className='map2ExperienceFilters';box.append(filters);for(const kind of ['all',...new Set(state.experience.map(s=>s.kind))]){const b=document.createElement('button');b.type='button';b.textContent=kind==='all'?local('Tất cả','All'):EXPERIENCE_KINDS[kind]?.[lang==='en'?1:0]||kind;b.setAttribute('aria-pressed',String(kind===state.experienceKind));b.onclick=()=>{state.experienceKind=kind;refreshExperienceList();drawLarge();};filters.append(b);}if(!state.experience.length)return;const p=pos();for(const s of state.experience.filter(s=>state.experienceKind==='all'||s.kind===state.experienceKind).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z)).slice(0,12)){const b=document.createElement('button');b.type='button';b.className='map2ExperienceRow';b.textContent=`${lang==='en'?s.name.en:s.name.vi} · ${Math.round(Math.hypot(s.x-p.x,s.z-p.z))} m`;b.onclick=()=>showExperience(s);box.append(b);}}
+function refreshExperienceList(){const box=$('map2Experience');if(!box)return;const p=state.experience.length?pos():{x:0,z:0},rows=state.experience.filter(s=>state.experienceKind==='all'||s.kind===state.experienceKind).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z)).slice(0,12);const key=JSON.stringify([lang,state.layers.experience,state.experienceKind,state.experience,rows.map(s=>[s.id,Math.round(Math.hypot(s.x-p.x,s.z-p.z))])]);if(box.mapExperienceKey===key)return;box.mapExperienceKey=key;box.replaceChildren();if(!state.layers.experience)return;const title=document.createElement('strong');title.textContent=local('Gần bạn · Trải nghiệm','Near you · Experiences');box.append(title);const filters=document.createElement('div');filters.className='map2ExperienceFilters';box.append(filters);for(const kind of ['all',...new Set(state.experience.map(s=>s.kind))]){const b=document.createElement('button');b.type='button';b.textContent=kind==='all'?local('Tất cả','All'):EXPERIENCE_KINDS[kind]?.[lang==='en'?1:0]||kind;b.setAttribute('aria-pressed',String(kind===state.experienceKind));b.onclick=()=>{state.experienceKind=kind;refreshExperienceList();drawLarge();};filters.append(b);}if(!state.experience.length)return;for(const s of rows){const b=document.createElement('button');b.type='button';b.className='map2ExperienceRow';b.textContent=`${lang==='en'?s.name.en:s.name.vi} · ${Math.round(Math.hypot(s.x-p.x,s.z-p.z))} m`;b.onclick=()=>showExperience(s);box.append(b);}}
 function showExperience(s){const box=$('map2Place');box.replaceChildren();box.hidden=false;$('map2Sheet').classList.add('expanded');const h=document.createElement('strong');h.textContent=lang==='en'?s.name.en:s.name.vi;box.append(h);for(const line of [s.host,lang==='en'?s.description.en:s.description.vi,`${s.minutes} ${local('phút','min')} · ${lang==='en'?s.receives.en:s.receives.vi}`,s.online?local('Cần chơi trực tuyến','Online play required'):null])if(line){const p=document.createElement('p');p.textContent=line;box.append(p);}const talent=window.hpTalentAPI;if(talent){const p=document.createElement('p');p.textContent=`${local('Nhánh','Talent')}: ${s.talent}`;box.append(p);}const go=document.createElement('button');go.type='button';go.textContent=local('Chỉ đường','Directions');go.onclick=()=>setDestination({...s,label:h.textContent});box.append(go);state.center={x:s.x,z:s.z};drawLarge();}
 function placeCenter(item){const canvas=$('map2Canvas'),sheet=$('map2Sheet'),top=132,bottom=Math.max(top,canvas.clientHeight-sheet.clientHeight),focusY=(top+bottom)/2;return {x:item.x,z:item.z+(canvas.clientHeight/2-focusY)*state.metres/Math.max(1,canvas.clientWidth)};}
 function showPlace(item) { const box=$('map2Place');box.replaceChildren();box.hidden=false;$('map2Sheet').classList.add('expanded');$('map2SheetHandle').setAttribute('aria-expanded','true');const img=item.id?cdeImage(item.imageKind||'stamp',item.id):null;if(img)box.append(img);const text=document.createElement('span');text.textContent=`${item.name} · ${Math.round(Math.hypot(pos().x-item.x,pos().z-item.z))} m`;box.append(text);const go=document.createElement('button');go.type='button';go.dataset.coach='map.route';go.textContent=local('Chỉ đường','Directions');go.onclick=()=>{setDestination({...item,label:item.name});$('map2Sheet').classList.remove('expanded');$('map2SheetHandle').setAttribute('aria-expanded','false');state.center=placeCenter(item);drawLarge();};box.append(go);const pin=document.createElement('button');pin.type='button';pin.textContent=local('Ghim','Pin');pin.onclick=()=>addPin(item);box.append(pin);state.center=placeCenter(item);drawLarge();}
@@ -265,7 +266,7 @@ function buildUI() {
   $('map2Sheet').append($('map2Attribution'));
   $('map2View').append($('map2Locate'));
   const extraControls=document.createElement('div');extraControls.id='map2ExtraControls';extraControls.append($('map2Zoom'),$('map2Expand'));$('map2LayerPanel').append(extraControls);
-  new ResizeObserver(entries=>{const height=Math.ceil(entries[0].borderBoxSize?.[0]?.blockSize||entries[0].target.offsetHeight);root.style.setProperty('--map2-sheet-height',height+'px');}).observe($('map2Sheet'));
+  new ResizeObserver(entries=>{const e=entries[0],height=Math.ceil(e.borderBoxSize?.[0]?.blockSize??e.borderBoxSize?.blockSize??e.target.offsetHeight);domStyle(root,'--map2-sheet-height',height+'px');}).observe($('map2Sheet'));
   $('map2RouteAction').replaceChildren(icon('close-map',{size:20}));$('map2RouteAction').setAttribute('aria-label',local('Đóng thẻ địa điểm','Close place card'));
  const experience=document.createElement('div');experience.id='map2Experience';root.querySelector('#map2Details').prepend(experience);refreshControls();refreshExperienceList();refreshPins();
   const sheet=$('map2Sheet'),handle=$('map2SheetHandle');const expandSheet=expanded=>{sheet.classList.toggle('expanded',expanded);handle.setAttribute('aria-expanded',String(expanded));};
@@ -299,7 +300,7 @@ function buildUI() {
   root.addEventListener('click',relabelMap);relabelMap();
 }
 function addPin(p) { const note=prompt(local('Ghi chú ghim (tối đa 80 ký tự, để trống nếu không cần):','Pin note (up to 80 characters, optional):'),'');if(note===null)return;if(state.pins.length>=12)state.pins.shift();state.pins.push({id:Date.now().toString(36),x:Math.round(p.x),z:Math.round(p.z),color:palette().accent,note:String(note).slice(0,80)});save();refreshPins();drawLarge(); }
-export function initMinimap({ world, provider, social }={}) { state.world=world;state.provider=provider;state.social=social;state.mini=$('minimap');load();buildUI(); }
+export function initMinimap({ world, provider, social }={}) { state.world=world;state.provider=provider;state.social=social;state.mini=$('minimap');mapGeometry=createMapGeometry(drawLarge);load();buildUI();mapGeometry.observe(state.mini);mapGeometry.observe($('map2Canvas')); }
 export function drawMinimap(px,pz,yaw,markers=[]) {
   if(!state.mini)return;state.markers=markers||[];const p=pos(),v=Math.abs(Number(p.speed)||0),metres=v>7?540:v>3?440:360;
   drawCanvas(state.mini,{x:px,z:pz},metres,yaw,state.northUp,false);
