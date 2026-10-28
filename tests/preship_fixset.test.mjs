@@ -39,16 +39,19 @@ test('online settings hydration keeps Phone-B text scale and reduce-motion choic
 
 test('theme reloads read account settings without reapplying camera or input settings', async () => {
   const source = read('js/ui/platform.js').slice(read('js/ui/platform.js').indexOf('export function init(game)'));
-  let applied = 0, adapter, retry;
+  let applied = 0, adapter, retry, calls = 0;
   const net = { online: false };
   const init = vm.runInNewContext(`let mounted=false,ctx;${source.replace('export ', '')};init`, {
-    shell() {}, call: async () => ({ value: { uiTheme: 'auto' } }),
+    shell() {}, call: async () => { if (++calls === 1) throw Error('temporary connection failure'); return { value: { uiTheme: 'auto' } }; },
     applySettings() { applied++; }, refresh() {}, setInterval(fn, ms) { if (ms === 1000) retry = fn; }, clearInterval() {},
     window: { hp3dTheme: { connectAccount(value) { adapter = value; } } },
   });
   init({ net });
   assert.equal(applied, 0, 'worldReady before live does not lose account hydration');
   net.online = true;
+  await retry();
+  assert.equal(applied, 0, 'a failed first read remains eligible for retry');
+  await retry();
   await retry();
   await adapter.load();
   await adapter.load();
