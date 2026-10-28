@@ -116,7 +116,8 @@ dialog#outEntry.pc-entry::backdrop,:is(#outAccountChoice,#outBrowserHelp).out-ch
 .out-character:has(:focus-visible){box-shadow:var(--focus-ring)}
 .out-character input{position:absolute;top:var(--space-3);left:var(--space-3);width:22px;height:22px;margin:0;accent-color:var(--accent)}
 .out-character strong{font:700 20px/24px var(--font-display);position:relative;z-index:1}
-.out-character img{position:absolute;right:-2px;bottom:0;width:92px;height:104px;object-fit:contain}
+.out-character img{position:absolute;right:6px;bottom:8px;width:96px;height:96px;object-fit:cover;object-position:50% 18%;border-radius:50%;background:var(--bg-deep);box-shadow:0 0 0 2px var(--line)}
+.out-character:has(:checked) img{box-shadow:0 0 0 2px var(--accent)}
 #outEntry.pc-entry .pc-field{display:flex;flex-direction:column;gap:6px;margin:0;color:var(--ink)}
 #outEntry.pc-entry .pc-input,#brandYear{width:100%;height:52px;border-radius:var(--radius-icon);padding:0 var(--space-4);font:600 16px/24px var(--font-ui);color:var(--ink);background:var(--card);border:1px solid var(--line)}
 #outEntry.pc-entry .pc-input[aria-invalid=true]{border:2px solid var(--alert)}
@@ -187,7 +188,7 @@ dialog#outEntry.pc-entry::backdrop,:is(#outAccountChoice,#outBrowserHelp).out-ch
  #outEntry.pc-entry::before{margin-bottom:8px}
  #outEntry.pc-entry form{gap:6px;margin-top:8px}
  #outEntry.pc-entry .out-character{height:88px}
- #outEntry.pc-entry .out-character img{height:84px;width:76px}
+ #outEntry.pc-entry .out-character img{height:72px;width:72px}
  #outEntry.pc-entry .pc-input{height:44px}
  #outEntry.pc-entry legend{margin-bottom:4px}
  #outEntry.pc-entry .out-guest-note{font-size:12px;line-height:16px}

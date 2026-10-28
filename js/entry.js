@@ -7,11 +7,9 @@ import { entryName } from './shared/entry-name.js';
 import { ageBandFromYear } from './demo.js';
 import { POLICY_VERSION } from './demo_content.js';
 
-// Original silhouettes from Out-Entry-Day; all visible text stays in HTML.
+// Default N1 characters, face crops from their original GPT concept sheet (docs/brand/ui3-out-art.json); decorative, the card label names the choice.
 function entryPortrait(gender) {
-  const male = '<path d="M46 14c-9 0-15 6.5-15 15.5 0 9.5 6.5 17 15 17s15-7.5 15-17C61 20.5 55 14 46 14z" class="out-portrait-face"/><path d="M31.5 27c1-8 7-12.5 14.5-12.5S59.5 19 60.5 27c-4-3.5-9.5-4.5-14.5-4.5S35.5 23.5 31.5 27z" class="out-portrait-hair"/>';
-  const female = '<path d="M27 52c-3-20 5-38 19-38s22 18 19 38c-3-2-5-6-6-10H33c-1 4-3 8-6 10z" class="out-portrait-hair"/><path d="M46 18c-8.5 0-14 6.5-14 15 0 9 6 16 14 16s14-7 14-16c0-8.5-5.5-15-14-15z" class="out-portrait-face"/><path d="M32 30c2-8 7.5-12 14-12s12 4 14 12c-5-2-9-5-11-8-3 4-9 7-17 8z" class="out-portrait-hair"/>';
-  return `<svg class="out-portrait" aria-hidden="true" focusable="false" width="92" height="104" viewBox="0 0 92 104"><circle cx="46" cy="64" r="44" class="out-portrait-ground"/>${gender===0?male:female}<path d="M18 104c0-21 12-34 28-34s28 13 28 34z" class="out-portrait-shirt"/><path d="${gender===0?'M40 70h12l-6 9z':'M38 70c2 5 5 7 8 7s6-2 8-7z'}" class="out-portrait-collar"/></svg>`;
+  return `<img class="out-portrait" src="assets/brand/ui3-out/entry-${gender===0?'male':'female'}.webp" width="96" height="96" alt="" aria-hidden="true" decoding="async">`;
 }
 
 const redirectUrl = () => location.origin + location.pathname;

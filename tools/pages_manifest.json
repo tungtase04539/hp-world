@@ -18,6 +18,14 @@
       "why": "UI3 owner-approved original design art; docs/brand/ui3-out-art.json provenance"
     },
     {
+      "glob": "assets/brand/ui3-out/entry-female.webp",
+      "why": "UI3 entry portrait of the default N1 character, cropped from the original GPT concept sheet; docs/brand/ui3-out-art.json provenance"
+    },
+    {
+      "glob": "assets/brand/ui3-out/entry-male.webp",
+      "why": "UI3 entry portrait of the default N1 character, cropped from the original GPT concept sheet; docs/brand/ui3-out-art.json provenance"
+    },
+    {
       "glob": "assets/ui3/photo-labels-day-vi.webp",
       "why": "Original HTML-rendered Vietnamese/English photo signature and owned title labels; no canvas text shaping"
     },

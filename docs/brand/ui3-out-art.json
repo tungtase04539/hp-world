@@ -55,6 +55,56 @@
         "format": "webp",
         "quality": 86
       }
+    },
+    {
+      "file": "assets/brand/ui3-out/entry-male.webp",
+      "sha256": "edc3bdb84822441d353a4faf8f77789fbb167b9488cc7e47080513dcaf13e0db",
+      "source": "char/concept/2026-10-23T18-04-25-748Z-concept_v1_gpt-image-2.5-sunburst-0.png",
+      "sourceSha256": "9dc951c3ebb616cc7179ffb195317b5618dd63991a4720db2325a86e64063cdf",
+      "model": "gpt-image-2.5-sunburst",
+      "prompt": "Character design sheet for an original stylized semi-realistic 3D game set in a modern Vietnamese port city. Two characters side by side: a young Vietnamese man (about 1.75 m, friendly face, short neat black hair) and a young Vietnamese woman (about 1.63 m, long black hair in a loose low ponytail, gentle smile). Each shown in front view, three-quarter view, side view and back view, standing in a relaxed A-pose. Outfit: original modern casual streetwear in red, cream and navy colors inspired by red flame-tree flowers and the sea: a light jacket with a subtle wave pattern, plain t-shirt, slim trousers, clean sneakers without any logo. Realistic human proportions (about 7.5 heads tall), attractive but natural faces, clean high-quality game art rendering, soft studio lighting, plain light grey background, no text, no logos.",
+      "generation": "Owner request 28/10/2026 (\"Lấy ngay hình mặc định 2 nhân vật nam nữ trong game\", \"Tìm 2 hình gốc gpt\"): front face close-up cropped from the original GPT concept sheet of the default N1 characters (the sheet Meshy used to build N1_Nam/N1_Nu); crop padded to square with the sheet background colour. Original fictional characters; prompt logged in hp-world-work/openai/spend.jsonl.",
+      "transform": {
+        "crop": [
+          16,
+          722,
+          172,
+          968
+        ],
+        "padToSquare": [
+          168,
+          167,
+          168
+        ],
+        "width": 192,
+        "format": "webp",
+        "quality": 88
+      }
+    },
+    {
+      "file": "assets/brand/ui3-out/entry-female.webp",
+      "sha256": "0cf013a371e8a6beb59ad718fe2bb5dbdbd44c23ea7a4c4511ce097cabf28199",
+      "source": "char/concept/2026-10-23T18-04-25-748Z-concept_v1_gpt-image-2.5-sunburst-0.png",
+      "sourceSha256": "9dc951c3ebb616cc7179ffb195317b5618dd63991a4720db2325a86e64063cdf",
+      "model": "gpt-image-2.5-sunburst",
+      "prompt": "Character design sheet for an original stylized semi-realistic 3D game set in a modern Vietnamese port city. Two characters side by side: a young Vietnamese man (about 1.75 m, friendly face, short neat black hair) and a young Vietnamese woman (about 1.63 m, long black hair in a loose low ponytail, gentle smile). Each shown in front view, three-quarter view, side view and back view, standing in a relaxed A-pose. Outfit: original modern casual streetwear in red, cream and navy colors inspired by red flame-tree flowers and the sea: a light jacket with a subtle wave pattern, plain t-shirt, slim trousers, clean sneakers without any logo. Realistic human proportions (about 7.5 heads tall), attractive but natural faces, clean high-quality game art rendering, soft studio lighting, plain light grey background, no text, no logos.",
+      "generation": "Owner request 28/10/2026 (\"Lấy ngay hình mặc định 2 nhân vật nam nữ trong game\", \"Tìm 2 hình gốc gpt\"): front face close-up cropped from the original GPT concept sheet of the default N1 characters (the sheet Meshy used to build N1_Nam/N1_Nu); crop padded to square with the sheet background colour. Original fictional characters; prompt logged in hp-world-work/openai/spend.jsonl.",
+      "transform": {
+        "crop": [
+          800,
+          722,
+          943,
+          968
+        ],
+        "padToSquare": [
+          146,
+          144,
+          144
+        ],
+        "width": 192,
+        "format": "webp",
+        "quality": 88
+      }
     }
   ]
 }
