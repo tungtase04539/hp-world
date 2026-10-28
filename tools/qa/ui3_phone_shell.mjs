@@ -8,6 +8,7 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {openGame} from './launch.mjs';
+import {PW_URL} from './pw.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
 const out=process.argv[2]||'C:/Users/Admin/hp-world-work/phaseD/ui3/p-shell';
 const fallback=process.env.PSHELL_PAGES||'C:/Users/Admin/hp-world-work/phaseD/ui3/c-tokens/pages';
@@ -22,7 +23,7 @@ const server=http.createServer((req,res)=>{
   try{
     if(name.startsWith('reference/')){
       let html=fs.readFileSync(path.join(design,'canvas',path.basename(name)),'utf8');
-      html=html.replace(/<script src=".\/support.js"><\/script>/,'').replace(/<link[^>]+fonts.googleapis.com[^>]+>/,'<link rel="stylesheet" href="/css/ui3/fonts.css">');
+      html=html.replace(/<script src=".\/support.js"><\/script>/,'<meta name="viewport" content="width=device-width,initial-scale=1">').replace(/<link[^>]+fonts.googleapis.com[^>]+>/,'<link rel="stylesheet" href="/css/ui3/fonts.css">');
       res.writeHead(200,{'Content-Type':types['.html']}).end(html);return;
     }
     let file;
@@ -36,6 +37,18 @@ const server=http.createServer((req,res)=>{
 });
 await new Promise(r=>server.listen(15100,'127.0.0.1',r));
 try{
+  if(process.env.PSHELL_REFERENCES_ONLY==='1'){
+    // Static approved HTML only; no WebGL or hardware GPU is opened.
+    const {chromium}=await import(PW_URL);
+    const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--disable-gpu','--disable-webgl']});
+    try{
+      const page=await browser.newPage({viewport:{width:390,height:844}});
+      for(const theme of ['Day','Night']){
+        await page.goto('http://127.0.0.1:15100/reference/Phone-Home-'+theme+'.dc.html');await page.evaluate(()=>document.fonts.ready);
+        await page.screenshot({path:path.join(out,'reference-'+theme.toLowerCase()+'.png')});
+      }
+    }finally{await browser.close();}
+  }else{
   for(const [width,height,mobile] of [[1280,720,false],[390,844,true]].filter(([w])=>!process.env.PSHELL_ONLY_WIDTH||Number(process.env.PSHELL_ONLY_WIDTH)===w)){
     const g=await openGame({port:15100,quality:tier===1?'lite':'full',viewport:{width,height},mobile,seed:1828,extra:'&qaTier='+tier+'&time=12&timefreeze=1&assetsrc=pages',captureNetwork:true,blockServiceWorkers:true,
       beforeNavigate:async pg=>{const cdp=await pg.context().newCDPSession(pg);await cdp.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-transparency',value:'no-preference'},{name:'prefers-reduced-motion',value:'no-preference'}]});}});
@@ -112,5 +125,6 @@ try{
     }finally{await g.close();}
   }
   assert.deepEqual(report.errors,[]);
-}finally{server.closeAllConnections();await new Promise(r=>server.close(r));fs.writeFileSync(path.join(out,'results.json'),JSON.stringify(report,null,2));}
+  }
+}finally{server.closeAllConnections();await new Promise(r=>server.close(r));if(process.env.PSHELL_REFERENCES_ONLY!=='1')fs.writeFileSync(path.join(out,'results.json'),JSON.stringify(report,null,2));}
 console.log(JSON.stringify(report));
