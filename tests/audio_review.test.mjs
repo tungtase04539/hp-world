@@ -35,8 +35,8 @@ globalThis.CustomEvent=class extends Event { constructor(t,init={}) { super(t);t
 globalThis.window=globalThis;globalThis.AudioContext=Context;
 globalThis.fetch=async()=>({ok:false,status:404});
 const elements=new Map();
-const element=()=>({textContent:'',classList:{hidden:true,add(){this.hidden=true;},remove(){this.hidden=false;},contains(){return this.hidden;}},prepend(){},setAttribute(){}});
-globalThis.document={hidden:false,addEventListener(){},removeEventListener(){},getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id);},querySelector:()=>null,querySelectorAll:()=>[],documentElement:{lang:'vi'}};
+const element=()=>({textContent:'',classList:{hidden:true,add(){this.hidden=true;},remove(){this.hidden=false;},contains(){return this.hidden;}},prepend(){},setAttribute(){},focus(){}});
+globalThis.document={body:element(),createElement:element,hidden:false,addEventListener(){},removeEventListener(){},getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id);},querySelector:()=>null,querySelectorAll:()=>[],documentElement:{lang:'vi'}};
 const values=new Map();globalThis.localStorage={getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v)};
 const environment={hour:12,seaFactor:1,night:0,traffic:1,honk:0,engine:1};
 const fresh=async name=>{values.clear();const audio=await import('../js/audio.js?'+name);audio.initAudio();return {audio,ctx:Context.instances.at(-1)};};

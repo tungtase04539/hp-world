@@ -24,7 +24,12 @@ test('player-facing copy uses accented place names', () => {
 
 test('phone contact, call and quest labels have EN paths', () => {
   const source = fs.readFileSync('js/phone/apps.js', 'utf8');
-  for (const text of ['Contacts', 'Call history', 'Active quests', 'Directions', 'Passport', 'Missed call']) {
+  for (const text of ['Contacts', 'Call history', 'Directions', 'Missed call']) {
     assert.ok(source.includes(`'${text}'`), `${text} missing`);
+  }
+  const quests = fs.readFileSync('js/phone/quests.js', 'utf8');
+  assert.match(source, /mountQuests/);
+  for (const text of ['Active tasks · your progress', 'Passport · discovered landmarks']) {
+    assert.ok(quests.includes(`'${text}'`), `${text} missing in unified quest app`);
   }
 });

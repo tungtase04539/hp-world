@@ -7,11 +7,14 @@
 .phoneShell::before{content:'';position:absolute;z-index:-1;inset:0 0 auto;height:312px;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 4%,transparent),color-mix(in srgb,var(--bg) 40%,transparent) 42%,color-mix(in srgb,var(--bg) 90%,transparent) 78%,var(--bg)),url('../assets/ui3/wall-day.webp') center 32%/cover no-repeat;pointer-events:none}
 [data-theme="night"] .phoneShell::before{background-image:linear-gradient(180deg,color-mix(in srgb,var(--bg) 4%,transparent),color-mix(in srgb,var(--bg) 40%,transparent) 42%,color-mix(in srgb,var(--bg) 90%,transparent) 78%,var(--bg)),url('../assets/ui3/wall-night.webp')}
 #phone:not(.phoneAtHome) .phoneShell::before{display:none}
-#phone button{cursor:pointer;font:inherit;color:inherit}
+/* Shell defaults must yield to the shared component and app button variants. */
+:where(#phone) button{cursor:pointer;font:inherit;color:inherit}
 #phone button:focus-visible,#phone a:focus-visible,#phone input:focus-visible,#phone select:focus-visible{outline:none;box-shadow:var(--focus-ring)}
 #phone button:active{transform:scale(.97)}
 #phone button{transition:transform 120ms ease-out}
 .phoneGlass,.phoneStatus,#phoneClose,#phoneBack,#phoneDock,#phoneTabs{background:var(--glass-solid);border:1px solid var(--line);box-shadow:var(--rim-hi),var(--shadow-1)}
+/* Embedded legacy panels share the shell's low-tier/transparency policy. */
+[data-glass="solid"] #phone .pc-glass{background:var(--glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none}
 [data-glass="blur"] #phone .phoneGlass,[data-glass="blur"] #phone .phoneStatus,[data-glass="blur"] #phoneClose,[data-glass="blur"] #phoneBack,[data-glass="blur"] #phoneDock,[data-glass="blur"] #phoneTabs{background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 [data-glass="blur"][data-theme="night"] #phone .phoneGlass,[data-glass="blur"][data-theme="night"] #phone .phoneStatus,[data-glass="blur"][data-theme="night"] #phoneClose,[data-glass="blur"][data-theme="night"] #phoneBack,[data-glass="blur"][data-theme="night"] #phoneDock,[data-glass="blur"][data-theme="night"] #phoneTabs{backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%)}
 .phoneTop{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);padding:var(--space-2) var(--space-4) 0;min-height:52px;flex:none;touch-action:pan-x}

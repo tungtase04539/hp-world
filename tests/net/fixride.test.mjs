@@ -10,7 +10,7 @@ import {makeHumanoid} from '../../js/character.js';
 import {SK} from '../../js/models_kit.js';
 
 test('real N1 full/lite male/female: palms within 3 cm; hip heading within 5 degrees, including steering and lean',
- {skip: !fs.existsSync('C:/Users/Admin/hp-world-work/rel/dist-solo/assets/N1_Nam.glb')}, async () => {
+ {skip: !fs.existsSync('assets/N1_Nam.glb')&&!fs.existsSync('C:/Users/Admin/hp-world-work/rel/dist-solo/assets/N1_Nam.glb')}, async () => {
   installAssetFixture();
   let maxHand = 0, maxHip = 0;
   for (const gender of ['male','female']) for (const lite of [false,true]) {

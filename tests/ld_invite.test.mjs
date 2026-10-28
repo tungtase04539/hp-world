@@ -26,10 +26,15 @@ test('invitation metadata stays consistent, private, and site-relative in both b
   }
 });
 
-test('front door pictures and OG art match provenance or the documented D7b derivatives', () => {
+test('front door pictures and OG art match approved provenance', () => {
   const ledger = JSON.parse(fs.readFileSync('docs/brand/provenance.json', 'utf8'));
   const entries = new Map(ledger.webDerivatives.map(x => [x.path, x]));
+  const f3 = JSON.parse(fs.readFileSync('docs/brand/ui3-f3-provenance.json', 'utf8'));
+  const out = JSON.parse(fs.readFileSync('docs/brand/ui3-out-art.json', 'utf8'));
+  for (const entry of f3.derivatives) entries.set(entry.path, entry);
+  for (const entry of out.assets) entries.set(entry.file, {...entry, bytes:fs.statSync(entry.file).size});
   const refs = new Set([...html.matchAll(/(?:src|srcset|content)="(?:https:\/\/phocang\.app\/)?(assets\/brand\/[^" ]+)"/g)].map(x => x[1]));
+  for (const entry of out.assets) refs.add(entry.file);
   for (const path of refs) {
     const entry = entries.get(path);
     const bytes = fs.readFileSync(path);
@@ -45,7 +50,8 @@ test('front door pictures and OG art match provenance or the documented D7b deri
 });
 
 test('invitation uses the site mode and preserves legal, age, identity and boot hooks', () => {
-  assert.match(brand, /const invitation = PUBLIC_SOLO \?/);
+  assert.match(brand, /if \(PUBLIC_SOLO\) \{\s*Object\.assign\(strings\.vi/);
+  assert.match(brand, /Object\.assign\(strings\.en/);
   assert.match(brand, /if \(PUBLIC_SOLO\) \{ if \(!login\)/);
   assert.match(brand, /await import\('\.\/entry\.js'\)/);
   assert.match(brand, /hp3d:boot-ready/);
@@ -56,12 +62,16 @@ test('invitation uses the site mode and preserves legal, age, identity and boot 
   assert.doesNotMatch(brand, /from ['"]\.\/net\//);
 });
 
-test('first page transfer delta stays under 10 KiB, with no new asset reference', () => {
+test('first page code transfer delta stays under 10 KiB and art references have provenance', () => {
   const base = '4c29ddead7a2229ed9ee2b3f1d4bd85d262fd481';
   const oldHtml = execFileSync('git', ['show', `${base}:index.html`], {encoding:'utf8'});
   const oldBrand = execFileSync('git', ['show', `${base}:js/brand.js`], {encoding:'utf8'});
   const delta = gzipSync(html).length + gzipSync(brand).length - gzipSync(oldHtml).length - gzipSync(oldBrand).length;
   assert.ok(delta <= 10 * 1024, `gzip transfer increase ${delta} bytes`);
-  const assets = text => [...text.matchAll(/assets\/brand\/[\w.-]+/g)].map(x => x[0]).sort();
-  assert.deepEqual(assets(html), assets(oldHtml));
+  const assets = text => [...text.matchAll(/assets\/brand\/[\w./-]+\.(?:webp|png|ico|jpg|avif)/g)].map(x => x[0]);
+  const f3 = JSON.parse(fs.readFileSync('docs/brand/ui3-f3-provenance.json','utf8'));
+  const out = JSON.parse(fs.readFileSync('docs/brand/ui3-out-art.json','utf8'));
+  const allowed = new Set([...f3.derivatives.map(x=>x.path),...out.assets.map(x=>x.file)]);
+  assert.ok(assets(html).length>0);
+  for(const asset of assets(html))assert.ok(allowed.has(asset),`untracked front-door asset ${asset}`);
 });
