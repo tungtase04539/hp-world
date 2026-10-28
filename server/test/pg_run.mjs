@@ -24,12 +24,14 @@ try {
   console.log(`[test:pg] starting postgres:17 on 127.0.0.1:${port} (compose project ${project})`);
   if (docker(['up', '-d', '--wait']) !== 0) throw new Error('docker compose up failed');
   const url = `postgres://hp:${password}@127.0.0.1:${port}/hp_test`;
+  if(process.env.PG_TEST_PREVIEW==='1'&&docker(['exec','-T','pg','psql','-U','hp','-d','postgres','-v','ON_ERROR_STOP=1','-c','CREATE DATABASE hp_prod_prep_test'])!==0)throw new Error('preview test database creation failed');
   code = await new Promise((resolve) => {
     // every suite that honours TEST_DB_URL (integration 15/10/2026: + S2 core, S3 safety, cross-module integ)
     const suites = ['db.test.js', 'pg_boot.test.js', 'g5_inv.test.js', 'core_auth.test.js', 'core_session.test.js', 'integ.test.js', 'safety_chat.test.js', 'safety_admin.test.js', 'fix1_regress.test.js'];
     if (process.env.PG_TEST_D14 === '1') suites.push('supabase_db.test.js');
+    if (process.env.PG_TEST_PREVIEW === '1') suites.push('prod_migration_plan.test.js');
     const p = spawn(process.execPath, ['--test', '--test-concurrency=1', ...suites.map((f) => path.join(here, f))],
-      { env: { ...process.env, TEST_DB_URL: url, ...(process.env.PG_TEST_D14 === '1' ? { D14_TEST_DB_URL: url } : {}) }, stdio: 'inherit' });
+      { env: { ...process.env, TEST_DB_URL: url, ...(process.env.PG_TEST_D14 === '1' ? { D14_TEST_DB_URL: url } : {}), ...(process.env.PG_TEST_PREVIEW==='1'?{PROD_PREVIEW_TEST_DB_URL:`postgres://hp:${password}@127.0.0.1:${port}/hp_prod_prep_test`}:{}) }, stdio: 'inherit' });
     p.on('exit', (c) => resolve(c ?? 1));
   });
 } catch (e) {
