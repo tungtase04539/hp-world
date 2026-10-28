@@ -23,7 +23,7 @@ Validation commands:
 - `node tools/qa/ui3_phone_shell.mjs <external-output>` (15100; openGame holds gpulock)
 - `node tools/qa/ui3_phone_perf.mjs <external-output>` (15101; exact tonghop baseline and unchanged tools/perf sampler)
 
-Two performance attempts were rejected by the existing 10% host CPU gate
-(78–100% CPU on the shared machine). This handoff does not certify performance;
+Three performance attempts were rejected by the existing 10% host CPU gate
+(17–100% CPU on the shared machine). This handoff does not certify performance;
 repeat the A/B on an idle machine before accepting “no slower than tonghop”.
 No tests, thresholds, production authority, push or deployment were bypassed.
