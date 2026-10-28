@@ -333,7 +333,7 @@ export function drawGuidance(camera,p) {
   if(!state.route){turn.hidden=true;if(state.guidancePainted){const o=cv.getContext('2d');o.clearRect(0,0,cv.width,cv.height);state.guidancePainted=false;}return;}
   const w=window.innerWidth,h=window.innerHeight,o=fitCanvas(cv,w,h);o.clearRect(0,0,w,h);state.guidancePainted=true;
   const near=distanceToPolyline(p,state.route.points);if(near.metres>45){turn.hidden=true;return;}
-  turn.hidden=false;turn.textContent=`${nextTurn(p,near)} · ${Math.ceil(near.remaining/routeSpeed(p)/60)} ${local('phút','min')}`;
+  turn.hidden=false;const label=`${nextTurn(p,near)} · ${Math.ceil(near.remaining/routeSpeed(p)/60)} ${local('phút','min')}`;if(turn.textContent!==label)turn.textContent=label;
   if(!state.arrows||state.mode==='boat')return;
   const project=(pt)=>{v3.set(pt[0],groundHeightNoDeck(pt[0],pt[1])+.28,pt[1]).project(camera);return v3.z<1&&v3.z>-1?[w*(v3.x+1)/2,h*(1-v3.y)/2]:null;};
   for(let d=near.along+12;d<Math.min(near.along+100,state.route.metres);d+=14){
