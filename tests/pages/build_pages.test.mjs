@@ -222,6 +222,22 @@ test('kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GL
       PHOTO_OK.add(record.path);BRAND_IMAGES.add(record.path);
     }
   }
+  // P-APPS4 renders Vietnamese photo labels as HTML typography, then ships four
+  // exact lossless atlases. Verify the committed bytes against their ledger;
+  // this does not allow arbitrary UI3 images or raw artwork.
+  const labels = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/ui3/photo-labels.json'), 'utf8'));
+  const expectedLabels = ['day-en', 'day-vi', 'night-en', 'night-vi'].map(v => `assets/ui3/photo-labels-${v}.webp`);
+  assert.deepEqual(labels.outputs.map(record => record.file).sort(), expectedLabels);
+  for (const record of labels.outputs) {
+    assert.ok(rules.exact.has(record.file.toLowerCase()) && paths.includes(record.file), record.file);
+    assert.ok(record.bytes > 0 && record.bytes <= 65536, record.file);
+    const entry = p.plan.find(e => e.path === record.file);
+    const bytes = execFileSync('git', ['-C', ROOT, 'cat-file', 'blob', entry.oid], { maxBuffer: 65536 });
+    assert.equal(bytes.length, record.bytes, record.file);
+    assert.equal(bytes.toString('ascii', 8, 12), 'WEBP', record.file);
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), record.sha256, record.file);
+    PHOTO_OK.add(record.file);
+  }
   assert.ok(!paths.some((x) => !PHOTO_OK.has(x) && (/^(audit|server|docs|tools|tests)\//.test(x) || /\.(md|jpe?g|webp|gif|bmp|tiff?|heic|avif)$/i.test(x))));
   // PNG đã duyệt: bốn atlas/mask nhóm A đích danh, cùng biểu tượng PWA tự dựng.
   // Biểu tượng vẫn phải trùng TỪNG BYTE bản tools/gen_icons.mjs sinh ra.
