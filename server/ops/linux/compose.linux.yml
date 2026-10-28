@@ -1,0 +1,16 @@
+# Merge with server/docker-compose.prod.yml; never publish a host port.
+services:
+  game:
+    cpus: 1.5
+    mem_limit: 2g
+  auth-worker:
+    cpus: 0.5
+    mem_limit: 256m
+  storage-worker:
+    cpus: 0.5
+    mem_limit: 256m
+  cloudflared:
+    # Same unprivileged UID as deploy/game so a mode-0600 token stays readable.
+    user: '1000:1000'
+    cpus: 0.5
+    mem_limit: 256m

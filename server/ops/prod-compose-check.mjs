@@ -1,6 +1,7 @@
 import {execFileSync} from 'node:child_process';
+import {prodComposeArgs} from './prod-paths.mjs';
 try {
-  const c=JSON.parse(execFileSync('docker',['compose','--project-name','phocang-prod','--env-file','C:/Users/Admin/.hp-prod/compose.env','--file','C:/Users/Admin/.hp-prod/compose.prod.yml','--profile','tunnel','config','--format','json'],{encoding:'utf8',windowsHide:true,stdio:['ignore','pipe','pipe']}));
+  const c=JSON.parse(execFileSync('docker',[...prodComposeArgs,'config','--format','json'],{encoding:'utf8',windowsHide:true,stdio:['ignore','pipe','pipe']}));
   const assert=(ok,label)=>{if(!ok)throw new Error(label);};
   const names=Object.keys(c.services).sort();
   assert(names.join(',')==='auth-worker,cloudflared,game,storage-worker','Unexpected services');
