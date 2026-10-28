@@ -13,6 +13,7 @@ import { installCoachKeys } from './keys.js';
 import {stopTargets,legalStop} from './traffic.js';
 import {trafficNow} from '../traffic_rules.js';
 import { savedLessonEvent } from './observations.js';
+import {icon} from '../ui3/icon.js';
 
 export function initResident(ctx,{legacy,storyMode=false}={}) {
   const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('../../css/coach.css',import.meta.url).href;document.head.append(style);
@@ -47,14 +48,20 @@ export function initResident(ctx,{legacy,storyMode=false}={}) {
   function practice(id){const step=BY_ID.get(id);if(!step||!usable(step))return false;replay=id;progress.act({type:'pause',value:false});render();return true;}
   function guide(host){
     guideHost=host;host.replaceChildren();const h=document.createElement('h2');h.textContent=tr('Cẩm nang · Cư dân mới','Guide · New resident');host.append(h);
-    const p=document.createElement('p');p.textContent=tr('Linh dẫn từng việc thôi. Cứ đi chơi tự do, thích thì quay lại nhé. ✓ Đã học · ↷ Đã bỏ qua · ◷ Mở khi trực tuyến · ⧖ Chờ nối tính năng','One lesson at a time. Explore freely and return whenever you like. ✓ Learned · ↷ Skipped · ◷ Online later · ⧖ Awaiting integration');host.append(p);
+    const p=document.createElement('p');p.textContent=tr('Linh dẫn từng việc thôi. Cứ đi chơi tự do, thích thì quay lại nhé.','One lesson at a time. Explore freely and return whenever you like.');host.append(p);
     const consentLabel=document.createElement('label'),consent=document.createElement('input');consent.type='checkbox';consent.checked=analyticsConsent;consent.disabled=!online();consent.dataset.coach='resident.analytics';consent.onchange=async()=>{const desired=consent.checked;consent.disabled=true;const r=await ctx.net.quest3.resident(progress.state,desired,owner);if(r?.ok){analyticsConsent=r.data.analyticsConsent;ctx.ui.toast(desired?tr('Đã bật số liệu bước học.','Lesson analytics enabled.'):tr('Đã tắt và xoá số liệu bước học.','Lesson analytics disabled and deleted.'));}else ctx.ui.toast(tr('Chưa lưu được lựa chọn số liệu. Thử lại nhé.','Could not save your choice. Try again.'));guide(host);};consentLabel.append(consent,document.createTextNode(tr(' Đồng ý số liệu bước học (tắt mặc định; không ghi đường đi/chat/mic; tắt sẽ xoá)',' Allow lesson analytics (off by default; no routes/chat/voice; disabling deletes records)')));host.append(consentLabel);
     button(host,progress.state.paused?tr('Tiếp tục nhập môn','Resume'):tr('Làm sau','Later'),()=>action({type:'pause',value:!progress.state.paused}),'resident.resume');
     for(let chapter=0;chapter<CHAPTERS.length;chapter++){
       const list=(storyMode?storyLessons:STEPS).filter(s=>s.chapter===chapter);if(!list.length)continue;
       const details=document.createElement('details'),summary=document.createElement('summary');const count=list.filter(s=>progress.state.done[s.id]).length;summary.textContent=`${chapters()[chapter]} · ${count}/${list.length}`;details.append(summary);host.append(details);
       button(details,tr('Bỏ qua chương','Skip chapter'),()=>action({type:'skipChapter',chapter}));
-      for(const s of list){const status=progress.state.done[s.id];const b=button(details,`${status==='practiced'?'NPC':status==='done'||status==='migrated'?'✓':status==='skipped'?'↷':s.online&&!online()?'◷':!s.connected?'⧖':'○'} ${text(s)}`,()=>{if(!usable(s))return;replay=s.id;progress.act({type:'pause',value:false});render();},'resident.step.'+s.id);b.className='resident-step';b.disabled=!usable(s);if(s.online&&!online()&&!status)button(details,tr('Mở khi chơi trực tuyến','Open when online'),()=>action({type:'onlineLater',id:s.id}));}
+      for(const s of list){
+        const status=progress.state.done[s.id];
+        const [glyph,label]=status==='practiced'?['friends',tr('Đã tập với NPC','Practised with NPC')]:status==='done'||status==='migrated'?['check',tr('Đã học','Learned')]:status==='skipped'?['arrow-right',tr('Đã bỏ qua','Skipped')]:s.online&&!online()?['cloud',tr('Mở khi trực tuyến','Online later')]:!s.connected?['hourglass',tr('Chờ nối tính năng','Awaiting integration')]:['play',tr('Chưa học','To learn')];
+        const b=button(details,text(s),()=>{if(!usable(s))return;replay=s.id;progress.act({type:'pause',value:false});render();},'resident.step.'+s.id);
+        b.className='resident-step';b.disabled=!usable(s);b.prepend(icon(glyph,{size:18}));const state=document.createElement('small');state.textContent=label;b.append(state);
+        if(s.online&&!online()&&!status)button(details,tr('Mở khi chơi trực tuyến','Open when online'),()=>action({type:'onlineLater',id:s.id}));
+      }
     }
   }
   function render(){
