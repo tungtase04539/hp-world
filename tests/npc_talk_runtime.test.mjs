@@ -20,8 +20,9 @@ test('runtime reads context only on speech events and wardrobe signal becomes a 
 
 test('dialogue adds a social line, keeps original story lines, language and completion action', async () => {
   const elements=new Map();
-  const element=()=>({textContent:'',classList:{hidden:true,add(){this.hidden=true;},remove(){this.hidden=false;},contains(){return this.hidden;}},prepend(){}});
+  const element=()=>({textContent:'',classList:{hidden:true,add(){this.hidden=true;},remove(){this.hidden=false;},contains(){return this.hidden;}},prepend(){},setAttribute(){},focus(){}});
   globalThis.document={
+    body:element(),createElement:element,
     getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id);},
     querySelector:()=>null,querySelectorAll:()=>[],documentElement:{lang:'vi'},
   };

@@ -31,6 +31,9 @@ test('D14 game schema RLS, least privileges, future tables and runtime migration
       IF NOT EXISTS(SELECT FROM pg_roles WHERE rolname='authenticated') THEN CREATE ROLE authenticated; END IF;
       IF NOT EXISTS(SELECT FROM pg_roles WHERE rolname='hp_game') THEN CREATE ROLE hp_game LOGIN PASSWORD 'test-only-runtime'; END IF;
       END $$;`);
+    // Roles belong to the cluster, even when the preview fixture uses another
+    // database. Reset this disposable runtime credential for independent order.
+    await admin.exec("ALTER ROLE hp_game WITH LOGIN PASSWORD 'test-only-runtime'");
     await migrate(admin);
     await verifyMigrations(admin);
     const dir=fs.mkdtempSync(path.join(os.tmpdir(),'d14-migration-'));

@@ -17,12 +17,15 @@ const design='C:/Users/Admin/hp-world-work/design/v3';
 const report={method:'Local real game, PGlite real HTTP/WS. Returning adult accounts, earned opening funds and chapter/XP fixture only. No command results/positions/reward fixture.',runs:[],checks:[]};
 const save=()=>fs.writeFileSync(path.join(out,'browser.json'),JSON.stringify(report,null,2));
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.woff2':'font/woff2','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.gz':'application/octet-stream'};
-const overlay=['css/club.css','css/economy.css','css/talent.css','css/ui3/apps3.css','js/ui3/apps3.js','js/phone/wallet.js','js/talent/ui/index.js','js/talent/group/view.js','js/club_app.js'];
+const port=Number(process.env.UI3_APPS3_PORT||15160);
+assert.ok(Number.isInteger(port)&&port>=1024&&port<=65533,'UI3_APPS3_PORT must leave room for HTTP/game/admin');
+const overlay=process.argv.includes('--artifact-only')?[]:['css/club.css','css/economy.css','css/talent.css','css/ui3/apps3.css','js/ui3/apps3.js','js/phone/wallet.js','js/talent/ui/index.js','js/talent/group/view.js','js/club_app.js'];
+report.sourceOverlay=overlay.length>0;
 const host=http.createServer((req,res)=>{
  let name=decodeURIComponent(new URL(req.url,'http://localhost').pathname).slice(1)||'index.html';
  if(name.startsWith('reference/')){
   let html=fs.readFileSync(path.join(design,'canvas',path.basename(name)),'utf8');
-  html=html.replace(/<script src="\.\/support.js"><\/script>/,'').replace(/<link[^>]*fonts.googleapis.com[^>]*>/,'<link rel="stylesheet" href="/css/ui3/fonts.css">');
+  html=html.replace(/<script src="\.\/support.js"><\/script>/,'<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/assets/brand/favicon-32.png">').replace(/<link[^>]*fonts.googleapis.com[^>]*>/,'<link rel="stylesheet" href="/css/ui3/fonts.css">');
   html=html.replaceAll('/_blob/171743c52d0161ca24e857f9787992e9','/design-img/wallA.jpg').replaceAll('/_blob/9c804c54595eb9dea64b834a3f4fbc8e','/design-img/wallB.jpg');
   res.writeHead(200,{'Content-Type':mime['.html']});res.end(html);return;
  }
@@ -30,13 +33,13 @@ const host=http.createServer((req,res)=>{
  if(name.startsWith('design-img/'))name=path.basename(name);
  const file=path.resolve(root,name);
  if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return;}
- try{res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(fs.readFileSync(file));}
+ try{const bytes=fs.readFileSync(file);res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(bytes);}
  catch{res.writeHead(404).end();}
 });
 let backend;
 try{
- await new Promise(resolve=>host.listen(15160,'127.0.0.1',resolve));
- backend=await bootTestServer({INVITE_REQUIRED:'false',QUEST3_ENABLED:'true',LIFE_ENABLED:'true',REGISTER_PER_IP_DAY:'1000'},{ports:{game:15161,admin:15162}});
+ await new Promise(resolve=>host.listen(port,'127.0.0.1',resolve));
+ backend=await bootTestServer({INVITE_REQUIRED:'false',QUEST3_ENABLED:'true',LIFE_ENABLED:'true',REGISTER_PER_IP_DAY:'1000'},{ports:{game:port+1,admin:port+2}});
  for(const [label,viewport,mobile] of [['pc',{width:1280,height:720},false],['phone',{width:390,height:844},true]]){
   const auth=await guest(backend,'BanPho'+(mobile?'Hai':'Mot'));
   const id=auth.account.id;
@@ -48,19 +51,20 @@ try{
   await db.query('UPDATE game.talent_accounts SET xp=100,level=1 WHERE account_id=$1',[id]);
   for(let chapter=1;chapter<=6;chapter++)await db.query('INSERT INTO game.talent_unlocks VALUES($1,$2,$3,0) ON CONFLICT DO NOTHING',[id,`story.${chapter}.3.claimed`,`testOnly:ui3:chapter${chapter}`]);
   const storage={'hp3d.mp.v1':JSON.stringify({[backend.game]:{refreshToken:auth.refreshToken,account:auth.account}}),'hp3d.coach.enabled':'false'};
-  const g=await openGame({port:15160,quality:'lite',viewport,mobile,software:process.env.PAPPS3_SOFTWARE==='1',extra:'&assetsrc=pages&time=12&timefreeze=1&server='+encodeURIComponent(backend.game),initialStorage:storage,blockServiceWorkers:true,captureNetwork:true});
+  const g=await openGame({port,quality:'lite',viewport,mobile,software:process.env.PAPPS3_SOFTWARE==='1',extra:'&assetsrc=pages&time=12&timefreeze=1&server='+encodeURIComponent(backend.game),initialStorage:storage,blockServiceWorkers:true,captureNetwork:true});
   try{
    assert.ok(g.hpReadyMs&&g.startReadyMs,'game starts');
    await g.pg.waitForFunction(()=>__hp.net?.status().conn==='live',null,{timeout:45000});
+   const press=locator=>mobile?locator.tap():locator.click();
+   // The consent dialog can appear after readiness and cover rotateHint. Handle
+   // it before other interactions; never explicitly click the handler target.
    await g.pg.addLocatorHandler(g.pg.getByRole('button',{name:'Không đồng ý / Tắt',exact:true}),async()=>{
     const deny=g.pg.getByRole('button',{name:'Không đồng ý / Tắt',exact:true});
     if(await deny.isVisible())await deny.click({force:true});
     const close=g.pg.locator('dialog[open]').getByRole('button',{name:'Đóng',exact:true});
     if(await close.isVisible())await close.click();
    });
-   const press=locator=>mobile?locator.tap():locator.click();
-   for(const text of ['Vẫn chơi màn hình dọc','Nhắc lại sau','Không đồng ý / Tắt']){const b=g.pg.getByRole('button',{name:text,exact:true});if(await b.isVisible())await press(b);}
-   await g.pg.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();});
+   for(const text of ['Vẫn chơi màn hình dọc','Nhắc lại sau']){const b=g.pg.getByRole('button',{name:text,exact:true});if(await b.isVisible())await press(b);}
    const phone=async app=>{await g.pg.evaluate(async app=>(await import('/js/phone/registry.js')).openPhone(app),app);await g.pg.waitForTimeout(500);};
    await phone('club');
    await g.pg.getByRole('textbox',{name:'Tên hội',exact:true}).fill('Cang Xanh '+(mobile?'Hai':'Mot'));
@@ -122,7 +126,7 @@ try{
      assert.ok(geometry.scrollWidth<=geometry.width+1,'app has no horizontal overflow');
      assert.deepEqual(geometry.shortTargets,[],'all visible controls meet 44px');
      const ref=await g.ctx.newPage();await ref.setViewportSize({width:390,height:844});
-     await ref.goto(`http://127.0.0.1:15160/reference/${reference}.dc.html`);await ref.evaluate(()=>document.fonts.ready);
+     await ref.goto(`http://127.0.0.1:${port}/reference/${reference}.dc.html`);await ref.evaluate(()=>document.fonts.ready);
      await ref.screenshot({path:path.join(out,stem+'-reference.png')});
      const game=fs.readFileSync(path.join(out,stem+'-game.png')).toString('base64'),referenceImage=fs.readFileSync(path.join(out,stem+'-reference.png')).toString('base64');
      await ref.setViewportSize({width:viewport.width+390,height:880});
