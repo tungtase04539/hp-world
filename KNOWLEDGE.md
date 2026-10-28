@@ -26,6 +26,8 @@
 - **2026-10-28 M-FXMALL keyboard QA:** A late D2 consent dialog can open after the second mall client's ready check and hold all keyboard input at default spawn. Playwright locator handlers only run before locator actionability checks, not keyboard.down. The mall walker explicitly closes the visible feedback dialog through its real Close/Skip button before planning and keyboard steps, recording the action; never change consent, player position or authority to bypass it. Preserve the failed attempt separately and rerun the complete two-client lifecycle. Functional integration ports are 14310-14319 with gpulock and an external .sh wrapper; no performance measurement or deployment.
 # SỔ TAY KỸ THUẬT — Hải Phòng 3D
 
+- **2026-10-28 M-UI3B3:** Merge the seven Q HUD/online/OUT/phone R1 branches in order with no-ff. Keep Friends routing group missions through Talents, the online furniture purchase shortcut, and the new Home access panel together. Touch coach cards use UI3 ink, so their child buttons must also use card/ink and accent/on-accent pairs; legacy dark button backgrounds otherwise reduce the Later label to 1.93:1. Regression uses the real browser CSS cascade in both themes (`tests/ui3_integration.test.mjs`). Functional evidence stays outside Git in `phaseD/merge-ui3b3-evidence`, gpulock plus `.sh`, ports15930–15939; omit embedded CPU/heap benchmarks. No performance measurement or deployment.
+
 ### 2026-10-28 — Q-PHONE-A-R1: integrated phone review
 
 - App Close lives beside Back/title/action; Home keeps it in the status row. Map uses the compact Back/status/Close arrangement. Keep the same `#phoneClose` node and handler when moving it; header action and scoped callbacks remain independent. Focus trapping includes native `summary` controls.
