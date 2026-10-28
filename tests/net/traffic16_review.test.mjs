@@ -17,6 +17,10 @@ function setup(type, fourWay=false) {
     x:-60,z:77,h:Math.PI/2,kill:false,v:3,lim:8,pk:0,avoid:0,avT:0,
     routeLane:null,progressAt:0,progressS:40,progressEdge:0,progressDir:0,stopAt:Infinity});
   const step=(camera,extra=[])=>{
+    // Agents dropped from the list must be retired like removeAgent() does (kill=true): the spatial hash is only
+    // rebuilt every 100 ms, so a dropped-but-live spawn near the fixture would otherwise block it as a ghost collider.
+    const keep=new Set([a,...extra]);
+    for(const other of traffic.agents)if(!keep.has(other))other.kill=true;
     traffic.agents.splice(0,traffic.agents.length,a,...extra);
     traffic.update(.05,0,player,camera?.position,camera);
   };
