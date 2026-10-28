@@ -5,7 +5,7 @@
 .hobby-tabs .pc-btn{margin:0;min-height:48px}
 .hobby-tabs [aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:var(--glow-accent)}
 .hobby-notice{min-height:var(--body-s-line);margin:0;padding:var(--space-2) var(--space-3);border-radius:var(--radius-key);color:var(--accent-ink);background:var(--accent-soft)}
-.hobby-notice:empty{visibility:hidden}
+.hobby-notice:empty{display:none}
 .hobby-meta{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);color:var(--ink-2);font-size:var(--body-s-size);line-height:var(--body-s-line)}
 .hobby-meta strong{font-family:var(--font-data);font-size:var(--data-m-size);line-height:var(--data-m-line);color:var(--ink);font-variant-numeric:tabular-nums}
 .hobby-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(240px,.8fr);gap:var(--space-4);align-items:start}
@@ -78,3 +78,63 @@
 @media(prefers-reduced-motion:reduce){.hobby-bobber{animation:none}.hobby-reel span{transition:none}.act-body *{scroll-behavior:auto}}
 [data-pc-motion=reduce] .hobby-bobber{animation:none}
 @media(prefers-reduced-transparency:reduce){.hobby-status{background:var(--glass-solid)}}
+
+/* Scoped to LIFE2: the shared overlay and chess geometry keep their owner. */
+.act-overlay.act-hobby{width:min(1016px,calc(100vw - 32px))}
+.act-hobby .hobby-shell{width:100%;align-items:stretch;gap:var(--space-4)}
+.hobby-main,.hobby-sidebar{display:flex;flex-direction:column;gap:var(--space-3);min-width:0}
+.hobby-main{width:100%}
+.act-overlay .hobby-primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:var(--glow-accent);margin:0}
+.act-overlay .hobby-primary[data-hot=true]{background:var(--alert);border-color:var(--alert);color:var(--on-alert)}
+.act-overlay .hobby-primary:is(:hover,:focus){background:var(--accent);color:var(--on-accent)}
+.act-overlay .hobby-primary[data-hot=true]:is(:hover,:focus){background:var(--alert);color:var(--on-alert)}
+.act-overlay .hobby-direction{background:var(--teal-soft);color:var(--ink)}
+.hobby-direction svg{color:var(--teal)}
+.hobby-kite-wind{color:var(--ink)}
+.hobby-shell[data-reduced-motion=true] .hobby-bobber{animation:none}
+.hobby-shop{display:flex;flex-direction:column;gap:var(--space-3);border:1px solid var(--line);border-radius:var(--radius-card);padding:var(--space-3);background:var(--card)}
+.hobby-shop summary{cursor:pointer;display:flex;align-items:center;color:var(--ink);font-weight:var(--label-weight)}
+.hobby-shop .hobby-card{margin-top:var(--space-3)}
+.hobby-kite-field[data-flying=false] :is(.hobby-kite-shape,.hobby-kite-tail){opacity:.3}
+.hobby-kite-field::before{background:none}
+.hobby-fishing-field::before{display:none}
+.hobby-playfield[data-phase=bite] .hobby-bobber{animation-duration:.22s}
+.hobby-kite-card{flex-direction:row;flex-wrap:wrap}
+.hobby-kite-card>span:first-child{flex:1;min-width:100px}
+.hobby-kite-card .hobby-primary{width:100%}
+.hobby-line-card{display:grid;grid-template-columns:1fr auto;align-items:center}
+.hobby-line-card input{grid-column:1/-1}
+.hobby-gear summary{cursor:pointer;display:flex;align-items:center;font:var(--title-weight) var(--title-size)/var(--title-line) var(--font-display);min-height:44px}
+.hobby-gear:not([open])>*:not(summary){display:none}
+.hobby-gear[open]>*:not(summary){margin-top:var(--space-3)}
+.act-hobby .hobby-tabs .pc-btn{margin:0;white-space:nowrap;font-size:var(--label-size)}
+.hobby-caught{min-width:180px;max-width:90%}
+.hobby-checkin-grid{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(0,1.5fr);gap:var(--space-6);align-items:start}
+.hobby-checkin-grid .hobby-stamps{grid-template-columns:repeat(4,minmax(0,1fr))}
+.act-overlay button.hobby-stamp{width:100%;height:100%;display:flex;flex-direction:column;justify-content:flex-start;gap:var(--space-2);min-height:128px;padding:var(--space-3) var(--space-2);border:1px dashed var(--line);border-radius:var(--radius-card);background:var(--fill-quiet);color:var(--ink)}
+.act-overlay button.hobby-stamp:hover{background:var(--teal-soft)}
+.act-overlay button.hobby-stamp[data-state=done]{border-style:solid;border-color:var(--green);background:var(--green-soft)}
+.hobby-stamps>div{min-width:0}
+.hobby-current>.hobby-stamp{gap:var(--space-4);padding:var(--space-5);align-items:stretch;text-align:left}
+.hobby-current .hobby-stamp-badge{width:100%;height:144px;border-radius:var(--radius-card);background:var(--fill-quiet);color:var(--accent-ink)}
+.hobby-current .hobby-stamp-badge svg{width:64px;height:64px}
+.hobby-current .hobby-stamp-name{font:var(--display-l-weight) var(--display-l-size)/var(--display-l-line) var(--font-display)}
+.hobby-current p{font-size:var(--body-s-size);line-height:var(--body-s-line)}
+.hobby-no-current{grid-template-columns:1fr}
+.hobby-no-current .hobby-stamps{grid-template-columns:repeat(4,minmax(0,1fr))}
+.hobby-stamp[data-state=done] .hobby-stamp-badge{color:var(--card)}
+[data-theme=night] .hobby-stamp[data-state=done] .hobby-stamp-badge{color:var(--bg-deep)}
+.hobby-stamp[data-state=done] .hobby-stamp-state{color:var(--ink)}
+@media(max-width:700px){
+ .act-overlay.act-hobby{width:100%;max-height:100dvh}
+ .act-hobby .hobby-shell{gap:var(--space-3)}
+ .hobby-playfield{min-height:260px}
+ .hobby-tabs .pc-btn{padding-inline:var(--space-2)}
+ .hobby-card-row{flex-wrap:wrap}
+ .hobby-meta{flex-direction:row;align-items:center;gap:var(--space-3)}
+ .hobby-kite-field{min-height:220px}
+ .hobby-checkin-grid{display:flex;flex-direction:column;gap:var(--space-4)}
+ .hobby-current,.hobby-checkin-grid .hobby-stamps{width:100%}
+ .hobby-checkin-grid .hobby-stamps{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hobby-current .hobby-stamp-badge{height:96px}
+}
