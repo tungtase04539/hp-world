@@ -57,7 +57,10 @@ test('two online clients share legal moves, spectator read, wrong side rejected,
   await call(a,'join',p.id);await call(b,'join',p.id);
   await assert.rejects(call(b,'move',p.id,{from:27,to:36}),/wait_turn/);
   const r=await call(a,'move',p.id,{from:54,to:45});assert.equal(r.game.ply,1);
+  assert.deepEqual(r.game.last,{from:54,to:45});assert.equal(r.game.moveLog[0].text,'Tốt 9 tiến 1');
   const before=(await call(c,'poll',p.id)).game;
+  assert.deepEqual(before.last,r.game.last,'late spectator receives the authoritative last move');
+  assert.deepEqual(before.moveLog,r.game.moveLog,'late spectator receives the same notation history');
   assert.equal((await call(c,'leave',p.id)).game.winner,null);
   assert.deepEqual((await call(c,'poll',p.id)).game,before);
   assert.equal(before.ply,1);await assert.rejects(call(c,'move',p.id,{from:27,to:36}),/join_first/);

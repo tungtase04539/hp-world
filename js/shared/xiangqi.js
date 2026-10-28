@@ -35,7 +35,15 @@ export function legalMove(b,from,to,s) {
 export function moves(b,s) {
   const result=[];for(let f=0;f<90;f++)if(side(b[f])===s)for(let t=0;t<90;t++)if(legalMove(b,f,t,s))result.push([f,t]);return result;
 }
-export function newGame(clock=0,now=0) {return {board:initialBoard(),turn:'red',winner:null,reason:null,ply:0,quiet:0,history:[],checks:[],clock:[clock,clock],at:now};}
+export function newGame(clock=0,now=0) {return {board:initialBoard(),turn:'red',winner:null,reason:null,ply:0,quiet:0,history:[],checks:[],last:null,moveLog:[],clock:[clock,clock],at:now};}
+// Same Vietnamese notation as the approved Board.dc.html. No presentation state
+// is trusted by the authority; these fields describe an already validated move.
+export function notation(piece,s,from,to) {
+  const t=piece.toLowerCase(),num=f=>s==='red'?9-f:f+1;
+  const ff=from%9,fr=Math.floor(from/9),tf=to%9,tr=Math.floor(to/9);
+  const direction=(s==='red'?tr<fr:tr>fr)?'tiến ':'thoái ';
+  return PIECES[t]+' '+num(ff)+' '+(fr===tr?'bình '+num(tf):direction+('aeh'.includes(t)||ff!==tf?num(tf):Math.abs(tr-fr)));
+}
 export function expire(g,now) {
   if(g.winner||!g.clock.some(Boolean))return g;
   const i=g.turn==='red'?0:1, remaining=g.clock[i]-(now-g.at);
@@ -55,7 +63,8 @@ export function play(g,from,to,now=0) {
     const first=history.findIndex(k=>k===key),cycle=checks.slice(first+1),perpetual=['red','black'].filter(s=>{const own=cycle.filter(c=>c.side===s);return own.length>=2&&own.every(c=>c.check);});
     winner=perpetual.length===1?other(perpetual[0]):'draw';reason=perpetual.length===1?'perpetual_check':'repetition';
   }else if(quiet>=120){winner='draw';reason='quiet';}
-  return {...g,board,turn,winner,reason,clock,at:now,ply:g.ply+1,quiet,history,checks};
+  const move={ply:g.ply+1,from,to,piece:g.board[from],capture: capture||null,side:g.turn,text:notation(g.board[from],g.turn,from,to)};
+  return {...g,board,turn,winner,reason,clock,at:now,ply:g.ply+1,quiet,history,checks,last:{from,to},moveLog:[...(g.moveLog||[]),move].slice(-240)};
 }
 const value={k:100000,r:900,c:450,h:400,e:200,a:200,p:100};
 export function chooseMove(g,level=1) {
