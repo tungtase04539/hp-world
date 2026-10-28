@@ -37,6 +37,7 @@ import { collectGlbUrls, parseAssetsSha, parseIpRemoved, parseOversize, parseGlb
 import { isAllowedSignText } from './pano_loop/sign_generic.mjs';
 import { assertProductionState } from './audio_production_gate.mjs';
 import { checkReleaseAssetRefs } from './release_asset_refs.mjs';
+import { brandHead } from './ui3_brand_head.mjs';
 
 export const DEFAULT_OUT = 'C:/Users/Admin/hp-world-work/pages/dist';
 export function siteNetworkSource(file, src, site) {
@@ -432,8 +433,10 @@ export function rewriteSiteUrls(src, site) {
     .replaceAll('PHOCANG.APP', url.host.toUpperCase())
     .replace(/(?<!@)phocang\.app/g, url.host);
 }
-export function soloPage(kind) {
-  return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Phố Cảng</title><link rel="icon" href="assets/brand/favicon.png"><link rel="stylesheet" href="css/demo.css"></head><body class="demo-page"><main></main><script type="module">import {renderDemoPage} from './js/demo.js';renderDemoPage('${kind}');</script></body></html>`;
+export function soloPage(kind, { branded = true } = {}) {
+  // Historical commits and standalone fixtures can predate the F3 bundle.
+  if (!branded) return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Phố Cảng</title><link rel="icon" href="assets/brand/favicon.png"><link rel="stylesheet" href="css/demo.css"></head><body class="demo-page"><main></main><script type="module">import {renderDemoPage} from './js/demo.js';renderDemoPage('${kind}');</script></body></html>`;
+  return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Phố Cảng</title>${brandHead()}<link rel="stylesheet" href="css/demo.css"><link rel="stylesheet" href="css/ui3/tokens.css"><link rel="stylesheet" href="css/ui3/fonts.css"><link rel="stylesheet" href="css/ui3/brand.css"></head><body class="demo-page"><header><a class="u3-brand-lockup" href="./" aria-label="Phố Cảng — trang đầu"><img src="assets/brand/mark-128.webp" width="72" height="72" alt=""><span class="u3-brand-name">Phố <span>Cảng</span></span></a></header><main></main><script type="module">import {renderDemoPage} from './js/demo.js';renderDemoPage('${kind}');</script></body></html>`;
 }
 export function makeHeaders() {
   // Không đặt CSP script/connect: game tạo Worker từ Blob (assets.js, landuse.js, roadtex.js), importmap nội tuyến, và nối
@@ -467,8 +470,13 @@ export function makeHeaders() {
 // Thử kín (chủ dự án 21/10/2026): không cho máy tìm kiếm lập chỉ mục — robots.txt + X-Robots-Tag mọi đường dẫn (_headers).
 export const ROBOTS_TXT = 'User-agent: *\nDisallow: /\n';
 const PAGE_404 = '<!DOCTYPE html>\n<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-  + '<title>Không tìm thấy — Hải Phòng 3D</title></head><body style="font-family:sans-serif;background:#1a1a1f;color:#eee;padding:2em">'
-  + '<p>Không tìm thấy trang này.</p><p><a style="color:#ff8a80" href="./">Vào game Hải Phòng 3D</a></p></body></html>\n';
+  + '<title>Không tìm thấy — Phố Cảng</title>' + brandHead('/')
+  + '<link rel="stylesheet" href="/css/demo.css"><link rel="stylesheet" href="/css/ui3/tokens.css"><link rel="stylesheet" href="/css/ui3/fonts.css"><link rel="stylesheet" href="/css/ui3/brand.css"></head><body class="demo-page">'
+  + '<header><a class="u3-brand-lockup" href="/" aria-label="Phố Cảng — trang đầu"><img src="/assets/brand/mark-128.webp" width="72" height="72" alt=""><span class="u3-brand-name">Phố <span>Cảng</span></span></a></header>'
+  + '<main><h1>Không tìm thấy trang này.</h1><p><a href="/">Vào Phố Cảng</a></p></main></body></html>\n';
+// buildPages also supports small standalone repositories without the game brand bundle.
+// The game always selects PAGE_404 because its release allowlist includes the F3 mark.
+const BASIC_404 = '<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Không tìm thấy — Phố Cảng</title></head><body><h1>Không tìm thấy trang này.</h1><a href="/">Vào Phố Cảng</a></body></html>\n';
 
 // ---------- Git ----------
 const gitRun = (repo, args, opts = {}) => execFileSync('git', ['-C', repo, ...args], { maxBuffer: 256 * MiB, ...opts });
@@ -641,7 +649,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   const generated = [
     { path: 'version.json', content: version },
     { path: '_headers', content: makeHeaders() },
-    { path: '404.html', content: PAGE_404 },
+    { path: '404.html', content: files.includes('assets/brand/mark-128.webp') ? PAGE_404 : BASIC_404 },
     { path: 'robots.txt', content: ROBOTS_TXT },
   ];
   for (const g of generated) {
@@ -682,7 +690,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
       src = "export { SOLO_COPY as COPY } from './solo_content.js'; export const POLICY_VERSION='solo-2026-10-25'; export const COMMUNITY={}; export const DEMO_REWARD={};";
     }
     if (publicSolo && e.path === 'js/site_mode.js') src = 'export const PUBLIC_SOLO_SITE = true;';
-    if (publicSolo && /^(privacy|terms|download)\.html$/.test(e.path)) src = soloPage(e.path.split('.')[0]);
+    if (publicSolo && /^(privacy|terms|download)\.html$/.test(e.path)) src = soloPage(e.path.split('.')[0], { branded: files.includes('assets/brand/mark-128.webp') });
     if (publicSolo && e.path === 'js/i18n.js') src = src.replace(/chủ dự án/gi, 'bộ phận hỗ trợ');
     if (e.path === 'index.html') src = rewriteSiteUrls(src, site);
     if (src !== e.content) { e.content = src; e.size = Buffer.byteLength(src); check = src; }
