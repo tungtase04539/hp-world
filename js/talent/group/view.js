@@ -115,7 +115,7 @@ export function mountGroupSession(container,{instance,accountId,lang='vi',solo=f
           if(target?.id)payload.targetId=target.id;
           const nextOption=progress.nextOptionId;
           if(nextOption)payload.optionId=nextOption;
-          else if(step.kind==='checkpoint'&&plan.route?.[0]?.id)payload.targetId=plan.route[0].id;
+          else if(step.kind==='inventory')payload.optionId=plan.options?.[0];
           else if(step.kind!=='checkpoint')payload.optionId='begin';
           if(step.kind==='photo'){
             selectingPhoto=true;

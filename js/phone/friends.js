@@ -1,4 +1,3 @@
-import { mountGroupView } from '../talent/group/view.js';
 import { SPAWNS } from '../shared/spawns.js';
 import { icon } from '../ui3/icon.js';
 import { tr, add, action, iconButton, avatar, body, tabs, tabCount, heading, status, row, lifecycle } from './social-ui.js';
@@ -36,7 +35,7 @@ export function registerFriends(registerPhoneApp, contacts) {
     met(root);
     if(ctx.solo)return;
     partyCard(root,token);
-    const privacy=add(root,'footer',null,'social-privacy'),privacyCopy=add(privacy,'span',tr(ctx,'Quản lý thông tin bạn bè nhìn thấy.','Manage what friends can see.'));
+    const privacy=add(root,'footer',null,'social-privacy');privacy.append(icon('eye',{size:16}));const privacyCopy=add(privacy,'span',tr(ctx,'Quản lý thông tin bạn bè nhìn thấy.','Manage what friends can see.'));
     const privacyButton=action(privacy,tr(ctx,'Riêng tư','Privacy'),()=>{selected={};current='add';render();});privacyButton.setAttribute('aria-label',tr(ctx,'Thêm bạn & quyền riêng tư','Add friends & privacy'));
     async function load(){
       try{
@@ -51,7 +50,8 @@ export function registerFriends(registerPhoneApp, contacts) {
         for(const f of [...people].sort((a,b)=>Number(!!b.online)-Number(!!a.online))){
           const person={id:Number(f.fno),label:f.displayName||`#${f.fno}`,kind:'player',data:f};
           const item=add(f.online?list:offlineList,'article',null,'social-friend');avatar(item,person.label,f.online);
-          const copy=add(item,'div',null,'social-copy');add(copy,'strong',person.label);add(copy,'span',(f.online?tr(ctx,'Đang trực tuyến','Online'):tr(ctx,'Ngoại tuyến','Offline'))+(f.area?' · '+(SPAWNS.find(s=>s.id===f.area)?.name||tr(ctx,'Trong phố','In town')):''),'social-preview');
+          const copy=add(item,'div',null,'social-copy');add(copy,'strong',person.label);const presence=f.online?tr(ctx,'Đang trực tuyến','Online'):tr(ctx,'Ngoại tuyến','Offline'),place=f.area&&(SPAWNS.find(s=>s.id===f.area)?.name||tr(ctx,'Trong phố','In town'));
+          const preview=add(copy,'span',place?tr(ctx,'Ở ','At ')+place:presence,'social-preview');preview.setAttribute('aria-label',presence+(place?' · '+place:''));
           iconButton(item,'chat-pair',tr(ctx,'Nhắn cho ','Message ')+person.label,()=>ctx.openApp('messages',{who:{...person,...f}}));
           iconButton(item,'more',tr(ctx,'Tuỳ chọn cho ','Options for ')+person.label,()=>detail(person));
         }
@@ -76,7 +76,7 @@ export function registerFriends(registerPhoneApp, contacts) {
   function partyCard(parent,token){
     const card=add(parent,'section',null,'social-card social-group'),top=add(card,'div',null,'social-section-head');top.append(icon('friends',{size:24}));heading(top,tr(ctx,'Nhóm chuyến đi','Journey group'));const count=add(top,'span','','social-party-count');
     const note=status(card,tr(ctx,'Đang tải nhóm…','Loading party…')),slots=add(card,'div',null,'social-party-slots');
-    const open=()=>{current='groups';render();},buttons=add(card,'div',null,'social-actions');action(buttons,tr(ctx,'Mở nhóm chuyến đi','Open journey groups'),open,true);action(buttons,tr(ctx,'Chơi cùng bạn','Play together'),()=>{current='together';render();});
+    const open=()=>{current='groups';render();},buttons=add(card,'div',null,'social-actions');const manage=action(buttons,tr(ctx,'Quản lý nhóm','Manage group'),open,true);manage.insertBefore(icon('flag',{size:18}),manage.firstChild);action(buttons,tr(ctx,'Chơi cùng bạn','Play together'),()=>{current='together';render();});
     const paint=party=>{const members=party?.members||[];count.textContent=`${members.length}/4`;slots.replaceChildren();slots.setAttribute('aria-label',tr(ctx,'Thành viên nhóm','Party members'));
       for(const m of members.slice(0,4)){const a=avatar(slots,m.display_name);a.setAttribute('aria-hidden','false');a.setAttribute('role','img');a.setAttribute('aria-label',m.display_name);}
       for(let i=members.length;i<4;i++)iconButton(slots,'plus',tr(ctx,'Mời bạn vào nhóm','Invite a friend to the party'),open).classList.add('social-empty-slot');
@@ -126,7 +126,7 @@ export function registerFriends(registerPhoneApp, contacts) {
   function groups(parent){
     heading(parent,tr(ctx,'Nhóm chuyến đi','Journey groups'));
     action(parent,tr(ctx,'Quản lý nhóm & lời mời','Manage party & invitations'),()=>{const target=document.querySelector('.pc-platform-launch');if(target){ctx.close();target.click();}else status(parent,tr(ctx,'Nhóm chưa sẵn sàng.','Party is unavailable.'));});
-    groupView=mountGroupView(parent,{lang:ctx.lang,solo:ctx.solo,sendIntent:(...args)=>ctx.net?.group?.send?.(...args)??Promise.resolve({ok:false,code:'service_unavailable'})});
+    action(parent,tr(ctx,'Mở nhiệm vụ nhóm','Open group missions'),()=>ctx.openApp('talents',{tab:'group'}),true);
   }
   function cohort(parent,token){
     add(parent,'p',tr(ctx,'Chỉ gợi ý người cùng giai đoạn đã chủ động tìm bạn. Không tự kết bạn hay vào nhóm. Gợi ý hết hạn sau hai phút.','Only opted-in newcomers at the same stage are suggested. Friends and groups require your choice. Suggestions expire in two minutes.'));

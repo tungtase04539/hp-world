@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {capturePhoneNet} from './ov5_net.mjs';
+import {itemById,TIERS,SPIN_PRICE} from '../../js/shared/economy.js';
 // Full game/phone, genuine HTTP receipts, independent fixture-funded account.
 export async function verifyWorldWallet({pages,fixture,db,out,relocate}){
  const actor=Number(process.env.ONLINE_VERIFY_WALLET_CLIENT||1);
@@ -32,12 +33,20 @@ export async function verifyWorldWallet({pages,fixture,db,out,relocate}){
  await a.evaluate(async()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();(await import('/js/phone/registry.js')).openPhone('wallet');});
  const root=a.locator('.pc-wallet');await root.locator('article').first().waitFor();
  const click=async(selector,action,item)=>{
+  const before=await db.one('SELECT balance FROM game.wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1',[account]);
   const [response]=await Promise.all([a.waitForResponse(r=>r.url().endsWith('/v1/economy')&&r.request().method()==='POST'&&r.request().postDataJSON()?.action===action&&r.request().postDataJSON()?.item===item),press(root.locator(selector))]);
   const result=await response.json();assert.equal(response.status(),200,JSON.stringify(result));
   const request=response.request().postDataJSON();
   await a.waitForTimeout(700);
   assert.equal(Number((await db.one('SELECT count(*) n FROM game.economy_receipts WHERE account_id=$1 AND request_id=$2',[account,request.requestId])).n),1);
-  evidence.transactions.push({request,result});
+  const expectedDelta=action==='spin'?-(result.free?0:SPIN_PRICE)+result.refund:action==='equip'?0:-(action==='rent'?itemById(item).rent:action==='upgrade'?TIERS[result.tier].price:itemById(item).price);
+  const after=await db.one('SELECT balance FROM game.wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1',[account]);
+  assert.equal(Number(after.balance)-Number(before.balance),expectedDelta,'exact catalogue debit/refund');
+  assert.equal(Number(after.balance),result.balance);
+  const ledger=(await db.query("SELECT id,amount,idempotency_key FROM game.wallet_ledger WHERE account_id=$1 AND (idempotency_key=$2 OR idempotency_key=$2||':debit' OR idempotency_key=$2||':refund') ORDER BY id",[account,`econ:${account}:${request.requestId}`])).rows;
+  assert.equal(ledger.reduce((n,r)=>n+Number(r.amount),0),expectedDelta);
+  assert.equal(ledger.filter(r=>Number(r.amount)<0).length,action==='equip'||action==='spin'&&result.free?0:1);
+  evidence.transactions.push({request,result,before:Number(before.balance),after:Number(after.balance),expectedDelta,ledger});
   save();
  };
  await click('[data-coach="wallet.action.buy.n2_phuong_do"]','buy','n2_phuong_do');
@@ -64,7 +73,9 @@ export async function verifyWorldWallet({pages,fixture,db,out,relocate}){
  await click('[data-coach="wallet.action.spin.bien"]','spin','bien');
  await a.screenshot({path:path.join(out,'world-wallet-wheel.png')});
  for(const row of evidence.transactions){
+  const before=await db.one('SELECT id,balance,balance_version FROM game.wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1',[account]);
   const response=await a.evaluate(request=>ov5FeatureNet.economy('POST',request),row.request);assert.equal(response.ok,true,JSON.stringify(response));assert.deepEqual(response.data,row.result);
+  assert.deepEqual(await db.one('SELECT id,balance,balance_version FROM game.wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1',[account]),before,'receipt replay cannot debit/refund twice');
  }
  evidence.replayedExactlyOnce=true;evidence.status='PASS';
  fs.writeFileSync(path.join(out,'world-wallet.json'),JSON.stringify(evidence,null,2));

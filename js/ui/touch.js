@@ -70,10 +70,9 @@ function ensureEls() {
   if (!domReady()) return false;
   const joy = byId('joystick'), knob = byId('joyKnob'), ctx = byId('ctxBtn');
   const jump = byId('btnJumpT'), horn = byId('btnHorn'), thr = byId('throttle'), thrKnob = byId('throttleKnob');
-  const badge = byId('autoRunBadge'), runText = byId('autoRunText');
-  if (!joy || !knob || !ctx || !jump || !horn || !thr || !thrKnob || !badge || !runText) return false;
+  const badge = byId('autoRunBadge'), runText = byId('autoRunText'), buttons = byId('touchButtons');
+  if (!joy || !knob || !ctx || !jump || !horn || !thr || !thrKnob || !badge || !runText || !buttons) return false;
   els = { joy, knob, ctx, jump, horn, thr, thrKnob, badge, runText };
-  const buttons = byId('touchButtons');
   for (const [key, id] of [['run', 'btnRunT'], ['ride', 'btnRideT']]) {
     const b = document.createElement('button'); b.type = 'button'; b.id = id;
     buttons.appendChild(b); els[key] = b;
@@ -86,10 +85,23 @@ function ensureEls() {
   badge.firstElementChild.textContent = ''; badge.firstElementChild.appendChild(icon('run'));
   thr.tabIndex = 0; thr.setAttribute('aria-orientation', 'vertical');
   joy.classList.remove('hidden'); joy.classList.add('idle');
+  joy.setAttribute('role', 'group');
+  joy.setAttribute('aria-hidden', 'false');
+  joy.setAttribute('aria-label', langText('Cần di chuyển: chạm nửa trái màn hình rồi kéo để đi, đẩy hết cỡ để chạy', 'Move: touch the left half and drag to walk; push fully to run'));
+  byId('joyRun')?.setAttribute('aria-hidden', 'true');
   for (let direction = 0; direction < 4; direction++) {
     const arrow = document.createElement('span'); arrow.className = 'u3-joy-direction';
-    arrow.dataset.direction = String(direction); arrow.appendChild(icon('chevron-right', { size: 16 })); joy.appendChild(arrow);
+    arrow.dataset.direction = String(direction); arrow.setAttribute('aria-hidden', 'true'); arrow.appendChild(icon('chevron-right', { size: 16 })); joy.appendChild(arrow);
   }
+  const chatBar = document.createElement('nav'); chatBar.className = 'u3-touch-chat';
+  for (const [key, id, glyph] of [['chat', 'touchChatT', 'messages'], ['quick', 'touchQuickT', 'smile']]) {
+    const button = document.createElement('button'); button.type = 'button'; button.id = id;
+    button.appendChild(icon(glyph, { size: 20 })); chatBar.appendChild(button); els[key] = button;
+  }
+  els.chatText = document.createElement('span'); els.chat.appendChild(els.chatText);
+  els.chatCount = document.createElement('small'); els.chatCount.hidden = true; els.chatCount.setAttribute('aria-hidden', 'true'); els.chat.appendChild(els.chatCount);
+  els.quick.setAttribute('aria-haspopup', 'dialog'); els.quick.setAttribute('aria-controls', 'wheel'); els.quick.setAttribute('aria-expanded', 'false');
+  byId('touchControls').appendChild(chatBar);
   bindUi();
   applyLabels();
   setMounted(mounted);
@@ -116,6 +128,10 @@ function bindUi() {
   window.addEventListener('blur', cancelGestures);
   window.addEventListener('resize', cancelGestures);
   document.addEventListener('hp3d:phone-open', cancelGestures);
+  document.addEventListener('hp3d:wheel-open', cancelGestures);
+  byId('touchControls').addEventListener('keydown', e => {
+    if (['Enter', ' '].includes(e.key) && e.target.closest?.('button')) e.stopPropagation();
+  });
 
   // Click includes touch, mouse and native Enter/Space activation exactly once.
   els.ctx.addEventListener('click', () => { if (!els.ctx.disabled) pressInteract(); });
@@ -123,6 +139,12 @@ function bindUi() {
   els.horn.addEventListener('click', pressJump);
   els.run.addEventListener('click', () => { setAutoRun(!isAutoRun()); setBadge(isAutoRun()); });
   els.ride.addEventListener('click', () => byId('btnMoto')?.click());
+  els.chat.addEventListener('click', () => {
+    cancelGestures();
+    document.dispatchEvent(new CustomEvent('hp:hud-open', { detail: 'bottom' }));
+    byId('btnChat')?.click();
+  });
+  els.quick.addEventListener('click', async () => { cancelGestures(); (await import('./wheel.js')).openWheel(); });
   els.thr.addEventListener('pointerdown', onThrottleDown, { passive: false });
   els.thr.addEventListener('keydown', (e) => {
     if (!['ArrowUp', 'ArrowDown', 'Home', 'End', ' '].includes(e.key)) return;
@@ -280,6 +302,7 @@ function onPointerEnd(e) {
 
 // ---------- Trạng thái lên/xuống xe ----------
 function setMounted(v) {
+  if (mounted !== !!v) cancelGestures();
   mounted = !!v;
   if (mounted) { cancelAutoRun(); setJoystick(0, 0); setThrottle(0); }
   else setThrottle(0);
@@ -305,6 +328,9 @@ function applyLabels() {
   if (!els) return;
   const label = (el, value) => { el.title = value; el.setAttribute('aria-label', value); el.dataset.label = value; };
   label(els.run, langText('Chạy', 'Run'));
+  label(els.chat, langText('Trò chuyện', 'Chat'));
+  label(els.quick, langText('Câu nói nhanh và động tác', 'Quick phrases and gestures'));
+  els.chatText.textContent = langText('Trò chuyện', 'Chat');
   label(els.ride, langText('Gọi xe', 'Call vehicle'));
   label(els.jump, t('touchJump')); label(els.horn, t('touchHorn'));
   els.jump.title = t('touchJump');
@@ -315,6 +341,7 @@ function applyLabels() {
   els.thr.setAttribute('aria-label', t('touchThrottle'));
   els.ctx.classList.remove('hidden'); els.ctx.disabled = !lastKey;
   label(els.ctx, lastKey ? t(lastKey) : langText('Tương tác', 'Interact'));
+  els.joy.setAttribute('aria-label', langText('Cần di chuyển: chạm nửa trái màn hình rồi kéo để đi, đẩy hết cỡ để chạy', 'Move: touch the left half and drag to walk; push fully to run'));
   if (!els.badge.classList.contains('hidden')) els.runText.textContent = t('autoRunOn');
 }
 
@@ -322,6 +349,14 @@ function langText(vi, en) { return document.documentElement.lang === 'en' ? en :
 
 function syncBadge() {
   tickAutoRun();
+  if (els && !els.unread && typeof MutationObserver !== 'undefined') {
+    const source = document.querySelector('#hud-bottom > .hud-toggle > small');
+    if (source) {
+      els.unread = source;
+      const sync = () => { const value = source.textContent.trim(); if (els.chatCount.textContent !== value) els.chatCount.textContent = value; if (els.chatCount.hidden !== !value) els.chatCount.hidden = !value; };
+      new MutationObserver(sync).observe(source, { childList: true, characterData: true, subtree: true }); sync();
+    }
+  }
   // releaseKeys (mở chat / đóng bảng) tắt cờ tự chạy bên input.js → ẩn huy hiệu theo.
   if (els && isAutoRun() === false && !els.badge.classList.contains('hidden')) setBadge(false);
 }
