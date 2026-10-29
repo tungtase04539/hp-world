@@ -186,7 +186,7 @@ function runCenter(CX, CZ) {
   // agent bookkeeping
   const ag = new Map();   // agent -> {key, waitStart, stillSince, stillFlags:{}, boxStill}
   const waits = [], waitsByJ = new Map(), stuck = [], boxEpisodes = [], kills = [];
-  let crossTotal = 0, edgeTransitions = 0, redEntries=0,overlapMax=0,wrongWayMax=0,safetySamples=0,boxStopVehSAll=0,boxConflictVehS=0;
+  let crossTotal = 0, edgeTransitions = 0, redEntries=0,overlapMax=0,wrongWayMax=0,safetySamples=0,boxStopVehSAll=0,boxConflictVehS=0,boxConflictVehSProxy=0;
   const crossingMinutes=Array(MINUTES).fill(0),stoppedByMinute=Array(MINUTES).fill(0);
   const DT = 0.05, FR = Math.round(MINUTES * 60 / DT);
   const player = { x: CX, z: CZ, y: 100 };
@@ -197,7 +197,9 @@ function runCenter(CX, CZ) {
     traffic.update(DT, now, player, camera.position, camera);
     const nowSet = new Set(traffic.agents);
     const minute = Math.min(MINUTES - 1, Math.floor(now / 60));
-    if(frame%20===0){const c=traffic.check();overlapMax=Math.max(overlapMax,c.overlap);wrongWayMax=Math.max(wrongWayMax,c.wrongWay);safetySamples++;stoppedByMinute[minute]=traffic.agents.filter(a=>a.type!=='walk'&&a.stationary>60).length;}
+    // Safety is sampled on every simulation step so a one-frame U-turn
+    // overlap cannot disappear between 1 Hz probes.
+    {const c=traffic.check();overlapMax=Math.max(overlapMax,c.overlap);wrongWayMax=Math.max(wrongWayMax,c.wrongWay);safetySamples++;if(frame%20===0)stoppedByMinute[minute]=traffic.agents.filter(a=>a.type!=='walk'&&a.stationary>60).length;}
     // removed agents
     for (const a of before) if (!nowSet.has(a) && a.type !== 'walk') {
       const st = ag.get(a);
@@ -280,7 +282,11 @@ function runCenter(CX, CZ) {
         if (st.boxSince == null) st.boxSince = now;
         const d = now - st.boxSince;
         const origin=controls.get(a.movement?.approach) || c || (a.prev&&controls.get(a.prev.e*2+a.prev.dir));
-        if(d>2&&J&&origin&&J.approaches.some(k=>{const other=appr.get(k);return Math.abs(origin.a.d[0]*other.c.a.d[0]+origin.a.d[1]*other.c.a.d[1])<.6&&signalPhase(other.c,now).vehicle===2;}))boxConflictVehS+=DT;
+        if(d>2&&J&&origin&&J.approaches.some(k=>{const other=appr.get(k);return Math.abs(origin.a.d[0]*other.c.a.d[0]+origin.a.d[1]*other.c.a.d[1])<.6&&signalPhase(other.c,now).vehicle===2;}))boxConflictVehSProxy+=DT;
+        // Exact FIX_SPEC D3: count only when the stopped vehicle's committed
+        // movement conflicts with a movement whose approach is green.
+        const own=a.movement, js=state.get(boxJ);
+        if(d>2&&J&&own&&js&&[...js.movements].some(([b,bm])=>b!==a&&bm&&signalPhase(controls.get(bm.approach),now).vehicle===2&&traffic.junctionControl.movementConflict(own,bm)))boxConflictVehS+=DT;
         if (J && d > J.boxStopMax) J.boxStopMax = d;
         if (d >= 10 && !st.boxLogged) { st.boxLogged = true; if (J) J.boxEpisodes10++; boxEpisodes.push({ id: a.audioId, type: a.type, j: [r1(boxJ.x), r1(boxJ.z)], t: r1(now), x: r1(a.x), z: r1(a.z), lim: r1(a.lim ?? 0), owner: [...state.get(boxJ).owners].includes(a), blocker: blocker(a), chain: chainHead(a) }); }
       } else { st.boxSince = null; st.boxLogged = false; }
@@ -337,7 +343,7 @@ function runCenter(CX, CZ) {
   });
   const signalStuck = stuck.filter((s) => s.onSignalApproach && s.toLine != null && s.toLine < 60);
   const res = {
-    globalMetrics:{conflictingGreenS:r1([...jStat.values()].reduce((s,j)=>s+j.conflictGreenT,0)),boxStopVehSAll:r1(boxStopVehSAll),boxConflictVehS:r1(boxConflictVehS),crossingMinutes,stoppedByMinute,redEntries,overlapMax,wrongWayMax,safetySamples,
+    globalMetrics:{conflictingGreenS:r1([...jStat.values()].reduce((s,j)=>s+j.conflictGreenT,0)),boxStopVehSAll:r1(boxStopVehSAll),boxConflictVehS:r1(boxConflictVehS),boxConflictVehSProxy:r1(boxConflictVehSProxy),crossingMinutes,stoppedByMinute,redEntries,overlapMax,wrongWayMax,safetySamples,
       greenT:r1([...appr.values()].reduce((s,a)=>s+a.greenT,0)),greenHeldT:r1([...appr.values()].reduce((s,a)=>s+a.greenHeld+a.greenStillNotHeld,0))},
     center: [CX, CZ], minutes: MINUTES, wallS: r1(wall), tier: +(process.env.HP_TIER || 3),
     stoppedDiagnostics: traffic.agents.filter(a=>a.type!=='walk'&&a.stationary>15).map(a=>({id:a.audioId,e:a.e,dir:a.dir,s:a.s,L:edges[a.e].L,v:a.v,lim:a.lim,stationary:a.stationary,lat:a.latCur,routeLane:a.routeLane,lane:a.lane,laneCarry:a.laneCarry,curveStopAt:a.curveStopAt,next:a.next,hold:a.holdReason,passed:!!a.controlPassed,frozen:a.frozenAt,leader:a.leader?.audioId,movement:a.movement&&{e:a.movement.e,next:a.movement.next,active:a.movement.active,j:[a.movement.junction?.x,a.movement.junction?.z]}})),
