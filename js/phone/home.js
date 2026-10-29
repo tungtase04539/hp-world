@@ -17,6 +17,13 @@ export function renderPhoneHome(host,{game,apps,lang,objective={},talent,stampTo
   const player=identity?.playerName;
   const hello=el('section','phoneGreeting phoneGlass');
   const words=el('div');words.append(el('h1','',greeting+(player?', '+player:'')),el('p','',tr('Hải Phòng · Ghé phố, gom những dấu nhớ.','Hải Phòng · A little memory at every stop.')));
+  const climate = game?.weather?.current;
+  if (climate?.state) {
+    const names = {clear:['Trời quang','Clear'],cloudy:['Nhiều mây','Cloudy'],overcast:['Âm u','Overcast'],drizzle:['Mưa phùn','Drizzle'],showers:['Mưa rào','Showers'],thunderstorm:['Dông','Thunderstorm'],fog:['Sương','Fog'],cold:['Gió mùa lạnh','Cold monsoon'],humid:['Nóng oi','Humid heat']};
+    const bands = {cold:['Lạnh','Cold'],hot:['Nóng','Hot'],mild:['Ôn hòa','Mild']};
+    const weather = names[climate.state], band = bands[climate.temperatureBand];
+    if (weather) words.append(el('p','phoneClimate',tr(...weather)+(band?' · '+tr(...band):'')));
+  }
   const mark=el('img','phoneBrand');mark.src='assets/brand/mark-64.webp';mark.alt='';mark.width=46;mark.height=46;
   hello.append(words,mark);host.append(hello);
   const bento=el('section','phoneBento');bento.setAttribute('aria-label',tr('Hôm nay của bạn','Your day'));

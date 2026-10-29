@@ -1,6 +1,7 @@
 import {setLargeText} from './port-kit.js';
 import {icon, resolveIconName} from '../ui3/icon.js';
 import {initPCHUD} from './hud-pc.js';
+import {initLeanHUD} from './lean-hud.js';
 import {lang, onLangChange} from '../i18n.js';
 import {GROUPS, preferences, folded} from './hud-state.js';
 import {openPhone} from '../phone/registry.js';
@@ -203,7 +204,7 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
     if(String(playerId)!==owner){owner=String(playerId);prefs=read();talentSnapshot=null;nextTalentRead=0;if(owner==='solo')readSoloTalent();else renderTalent();saveReminder.hidden=true;talentBonusPct=0;talentBonus.hidden=true;document.querySelectorAll('.hud-settings').forEach(n=>{const host=n.parentNode;n.remove();settings(host);});render();}
     if(owner!=='solo'&&!document.hidden&&!talentReading&&performance.now()>=nextTalentRead){nextTalentRead=performance.now()+15000;talentReading=true;Promise.resolve().then(readTalent).catch(()=>{}).finally(()=>{talentReading=false;});}
     if(!moving&&autoStrolling)wake();
-    if(prefs.auto && moving && performance.now()-lastAction>=6000 && !strolling && !isModalOpen() && document.getElementById('map2')?.hidden!==false && !Object.values(bodies).some(b=>b.contains(document.activeElement)) && !document.querySelector('dialog[open],#chatBox.open')){strolling=true;autoStrolling=true;render();}
+    if(!document.body.classList.contains('touch') && prefs.auto && moving && performance.now()-lastAction>=6000 && !strolling && !isModalOpen() && document.getElementById('map2')?.hidden!==false && !Object.values(bodies).some(b=>b.contains(document.activeElement)) && !document.querySelector('dialog[open],#chatBox.open')){strolling=true;autoStrolling=true;render();}
     time.textContent=(clock || '').replace(/^[^0-9]*/, ''); name.textContent=playerName || text(['Người dạo phố','City explorer']);
     const symbol=weather==='thunderstorm'?'storm':weather==='fog'?'fog':['drizzle','showers'].includes(weather)?'rain':['cloudy','overcast','cold'].includes(weather)?'cloud':'sun';
     const use=toggles.top.querySelector('use');use.setAttribute('href',new URL('../../assets/ui3/icons.svg#u3-'+symbol,import.meta.url).href);
@@ -217,5 +218,5 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
     hud.classList.toggle('hud-moving',prefs.auto&&strolling);
     const next=document.getElementById('chatLog');if(next!==log){log=next;logObserver.disconnect();if(log)logObserver.observe(log,{childList:true});}
   }
-  render(); instance={update,wake,settings,heading};return instance;
+  render(); initLeanHUD({hud,groups,toggles,objective}); instance={update,wake,settings,heading};return instance;
 }

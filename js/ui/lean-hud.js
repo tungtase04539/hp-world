@@ -1,0 +1,115 @@
+import {icon} from '../ui3/icon.js';
+import {lang, onLangChange} from '../i18n.js';
+import {readLeanPreferences, saveLeanPreferences, leanState, IDLE_MS} from './lean-hud-state.js';
+
+const tr = (vi, en) => lang === 'en' ? en : vi;
+const setText = (el, value) => { if (el.textContent !== value) el.textContent = value; };
+
+// Mounted only when the input controller selects body.touch. Desktop markup,
+// handlers and styles remain owned by the existing HUD.
+export function initLeanHUD({hud, groups, toggles, objective}) {
+  let active = false, prefs, timer, titleTimer, idle = false, showTitle = false;
+  let guide, copy, distance, ring, objectiveData = null, turn = null, stampCount = null;
+  let nearTurn = false, queued = false;
+  const sourceTitle = objective.querySelector('strong');
+  const sourceDistance = objective.querySelector('small');
+  const button = objective.querySelector('.hud-objective-open');
+  document.addEventListener('hp:hud-objective', e => { if (!active) objectiveData = {...objectiveData, ...e.detail}; });
+  const save = () => { prefs.seen = readLeanPreferences().seen; saveLeanPreferences(prefs); };
+  function render() {
+    if (!active) return;
+    const state = leanState(prefs, {idle, nearTurn});
+    hud.classList.toggle('lean-idle', idle);
+    hud.classList.toggle('lean-no-fade', prefs.noFade);
+    groups.top.classList.toggle('lean-collapsed', state.statusCollapsed);
+    groups.map.classList.toggle('lean-collapsed', prefs.mapCollapsed);
+    groups.map.classList.toggle('lean-near-turn', nearTurn);
+    objective.classList.toggle('lean-collapsed', state.guidanceCollapsed);
+    objective.classList.toggle('lean-near-turn', nearTurn);
+    groups.top.querySelector('.hud-body').inert = state.statusCollapsed;
+    toggles.map.setAttribute('aria-expanded', String(!prefs.mapCollapsed));
+    toggles.map.setAttribute('aria-label', prefs.mapCollapsed ? tr('Hiện lại bản đồ nhỏ', 'Restore minimap') : tr('Thu gọn bản đồ thành la bàn', 'Collapse minimap to compass'));
+    button.setAttribute('aria-expanded', String(!state.guidanceCollapsed));
+  }
+  function wake() {
+    if (!active) return;
+    clearTimeout(timer);
+    if (idle) { idle = false; render(); }
+    timer = setTimeout(() => { idle = true; render(); }, IDLE_MS);
+  }
+  function guidance() {
+    queued = false;
+    if (!active) return;
+    const route = turn && !turn.hidden ? turn.textContent.trim() : '';
+    // The route producer publishes the actual instruction and remaining ETA.
+    // Never infer an instruction, distance or progress from the mock-up.
+    const match = /(?:Rẽ|Turn).*?(\d+)\s*m\b/i.exec(route);
+    const wasNear = nearTurn; nearTurn = !!match && Number(match[1]) <= 150;
+    const title = objectiveData?.title || '';
+    const task = objectiveData?.task || '';
+    const text = route || (showTitle ? title : task || title);
+    setText(copy, text);
+    setText(distance, route ? '' : objectiveData?.distance || sourceDistance?.textContent || '');
+    const stamps = sourceTitle?.querySelector('.u3-pc-stamp-count');
+    const counts = /(\d+)\s*\/\s*(\d+)/.exec(stamps?.textContent || '');
+    const progress = counts ? Math.max(0, Math.min(1, Number(counts[1]) / Number(counts[2]))) : null;
+    const angle = progress === null ? '0deg' : progress * 360 + 'deg';
+    if (ring.style.getPropertyValue('--lean-progress') !== angle) ring.style.setProperty('--lean-progress', angle);
+    const aria = [title, text !== title ? text : '', distance.textContent, counts ? counts[0] : ''].filter(Boolean).join(' · ');
+    button.setAttribute('aria-label', aria + ' · ' + tr('Chạm để thu gọn hoặc mở rộng', 'Tap to collapse or expand'));
+    const has = !!text;
+    if (objective.hidden !== !has) objective.hidden = !has;
+    if (wasNear !== nearTurn) render();
+  }
+  function queueGuidance() { if (!queued) { queued = true; queueMicrotask(guidance); } }
+  function discover() {
+    const launcher = document.getElementById('phoneLauncher');
+    if (launcher && launcher.parentNode !== groups.top) groups.top.insertBefore(launcher, groups.top.firstChild);
+    const next = document.getElementById('map2Turn');
+    if (next && next !== turn) {
+      turn = next;
+      new MutationObserver(queueGuidance).observe(turn, {childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['hidden']});
+      queueGuidance();
+    }
+    const stamps = sourceTitle?.querySelector('.u3-pc-stamp-count');
+    if (stamps && stamps !== stampCount) { stampCount = stamps; new MutationObserver(queueGuidance).observe(stamps, {childList:true, characterData:true, subtree:true}); queueGuidance(); }
+  }
+  function activate() {
+    if (active || !document.body.classList.contains('touch')) return;
+    active = true; prefs = readLeanPreferences(); hud.classList.add('lean-touch');
+    guide = document.createElement('span'); guide.className = 'lean-guide';
+    ring = document.createElement('span'); ring.className = 'lean-guide-ring'; ring.setAttribute('aria-hidden', 'true'); ring.append(icon('flag', {size:18}));
+    copy = document.createElement('span'); copy.className = 'lean-guide-copy';
+    distance = document.createElement('small'); distance.className = 'lean-guide-distance';
+    guide.append(ring, copy, distance); button.append(guide);
+    button.onclick = () => { prefs.guidanceCollapsed = !objective.classList.contains('lean-collapsed'); save(); render(); wake(); };
+    toggles.left.onclick = button.onclick;
+    toggles.map.onclick = () => {
+      prefs.mapCollapsed = !prefs.mapCollapsed; save(); render(); wake();
+      document.dispatchEvent(new CustomEvent('hp:coach-event', {detail:{event:'hud:map'}}));
+    };
+    // Status chips shrink with one tap; the launcher retains its direct phone action.
+    groups.top.querySelector('.hud-body').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); prefs.statusCollapsed = true; save(); render(); }, true);
+    new MutationObserver(discover).observe(document.body, {childList:true});
+    new MutationObserver(() => { discover(); queueGuidance(); }).observe(sourceTitle, {childList:true});
+    document.addEventListener('hp:hud-objective', e => {
+      const changed = objectiveData?.title !== e.detail?.title || objectiveData?.task !== e.detail?.task;
+      objectiveData = {...objectiveData, ...e.detail};
+      if (changed) {
+        showTitle = true; clearTimeout(titleTimer);
+        titleTimer = setTimeout(() => { showTitle = false; guidance(); }, 2000);
+        wake();
+      }
+      guidance();
+    });
+    document.addEventListener('pointerdown', wake, {capture:true, passive:true});
+    document.addEventListener('pointermove', e => { if (e.buttons) wake(); }, {capture:true, passive:true});
+    document.addEventListener('hp:hud-wake', wake);
+    document.addEventListener('hp:hud-lean-preference', () => { prefs = readLeanPreferences(); render(); wake(); });
+    window.addEventListener('storage', () => { prefs = readLeanPreferences(); render(); });
+    onLangChange(() => { render(); guidance(); });
+    discover(); guidance(); render(); wake();
+  }
+  new MutationObserver(activate).observe(document.body, {attributes:true, attributeFilter:['class']});
+  activate();
+}
