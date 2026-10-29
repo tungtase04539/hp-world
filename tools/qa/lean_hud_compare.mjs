@@ -30,6 +30,17 @@ async function layout(p){return p.evaluate(()=>{
   const selectors=['#hud-left','#hud-top','#hud-map','#hud-right','#hud-bottom','#hud-objective','.hud-identity','.u3-pc-location','#clock','.u3-pc-weather','.u3-pc-money','.u3-pc-quickbar','#phoneLauncher','#minimap'];
   const result={};for(const selector of selectors){const n=document.querySelector(selector);if(!n)continue;const r=n.getBoundingClientRect(),s=getComputedStyle(n);result[selector]={x:r.x,y:r.y,w:r.width,h:r.height,display:s.display,position:s.position,padding:s.padding,gap:s.gap,font:s.font,bg:s.backgroundColor,color:s.color,border:s.border,borderRadius:s.borderRadius,opacity:s.opacity,transform:s.transform};}return result;
 });}
+async function themeSettled(p,theme){
+  await p.evaluate(theme=>{__hp.setTime(theme==='day'?.5:22/24);hp3dTheme.setMode('auto');document.dispatchEvent(new Event('hp:hud-wake'));},theme);
+  await p.waitForFunction(theme=>document.documentElement.dataset.theme===theme,theme);
+  await p.evaluate(async()=>{
+    // The game clock updates on a frame; a wall-clock delay can finish while
+    // its 600ms surface transition is still running on a busy QA machine.
+    getComputedStyle(document.querySelector('.u3-pc-location')).backgroundColor;
+    await Promise.all(document.getAnimations().filter(a=>a.effect?.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{})));
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  });
+}
 async function count(p){return p.evaluate(()=>{
   const nodes=[...new Set(document.querySelectorAll('#hud button,#hud canvas,#touchControls button,#phoneLauncher'))].filter(n=>n.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})&&!n.closest('[hidden],.hidden,[inert]')).filter(n=>n.id!=='minimap'||!document.querySelector('#hud-map > button')?.checkVisibility());
   return {count:nodes.length,ids:nodes.map(n=>n.id||n.className)};
@@ -41,7 +52,7 @@ try{
    for(const variant of ['before','after']){
     g=await open(variant,false,viewport);pair[variant]={};
     for(const theme of ['day','night']){
-      await g.pg.evaluate(theme=>{__hp.setTime(theme==='day'?.5:22/24);hp3dTheme.setMode('auto');document.dispatchEvent(new Event('hp:hud-wake'));},theme);await g.pg.waitForTimeout(1200);
+      await themeSettled(g.pg,theme);
       pair[variant][theme]=await layout(g.pg);await g.pg.screenshot({path:path.join(out,`pc-${viewport.width}-${variant}-${theme}.png`)});
     }
     pair[variant].errors=g.errors;assert.deepEqual(g.errors,[]);await g.close();g=null;save();
@@ -52,7 +63,7 @@ try{
     g=await open(variant,true,{width:390,height:844},false,true);const row={variant,states:[]};report.counts.push(row);
     row.states.push({label:'tutorial',mounted:false,idle:false,...await count(g.pg)});
     for(const theme of ['day','night']){
-      await g.pg.evaluate(theme=>{__hp.setTime(theme==='day'?.5:22/24);hp3dTheme.setMode('auto');document.dispatchEvent(new Event('hp:hud-wake'));},theme);await g.pg.waitForTimeout(1200);
+      await themeSettled(g.pg,theme);
       await g.pg.screenshot({path:path.join(out,`touch-${variant}-tutorial-${theme}.png`)});
       if(variant==='after'){
         const hints=await g.pg.locator('#coach-overlay .coach-tip:visible,#resident-coach:visible').evaluateAll(ns=>ns.map(n=>({x:n.getBoundingClientRect().x,y:n.getBoundingClientRect().y,right:n.getBoundingClientRect().right,height:n.getBoundingClientRect().height})));
