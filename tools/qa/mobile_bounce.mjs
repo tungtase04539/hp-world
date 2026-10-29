@@ -14,7 +14,7 @@ import {POLICY_VERSION} from '../../js/demo_content.js';
 const arg=(name,fallback)=>{const i=process.argv.indexOf('--'+name);return i<0?fallback:process.argv[i+1];};
 const suite=arg('suite','entries'),out=path.resolve(arg('out','C:/Users/Admin/hp-world-work/mobile-bounce-out'));
 const port=Number(arg('port','17800')),origin=`http://127.0.0.1:${port}`,root=process.cwd();
-assert.ok(port>=17800&&port<=17837);fs.mkdirSync(out,{recursive:true});
+assert.ok(Number.isInteger(port)&&((port>=17800&&port<=17837)||(port>=17920&&port<=17957)));fs.mkdirSync(out,{recursive:true});
 const git=(...a)=>execFileSync('git',a,{cwd:root,maxBuffer:300*1024*1024,stdio:['ignore','pipe','pipe']});
 const report={suite,started:new Date().toISOString(),head:git('rev-parse','HEAD').toString().trim(),method:'Local real game/HTTP/WS/PGlite. Android UA/touch/DPR3, CPU/network CDP. No production calls. GPU bytes are WebGL allocations estimated before first getContext; decoded cache is an upper bound, not eviction telemetry.',runs:[]};
 const reportFile=path.join(out,`mobile-${suite}.json`),save=()=>fs.writeFileSync(reportFile,JSON.stringify(report,null,2),'utf8');

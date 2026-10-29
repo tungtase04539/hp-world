@@ -8,7 +8,8 @@ import {leanServer} from './lean_hud_server.mjs';
 
 const out=path.resolve(process.env.LEAN_OUT||'C:/Users/Admin/hp-world-work/lean-hud-out');
 const base=path.join(out,'baseline-a4824d3a');
-const servers=[await leanServer(base,17850),await leanServer(process.cwd(),17851)];
+const port=Number(process.env.LEAN_COMPARE_PORT||17850);
+const servers=[await leanServer(base,port),await leanServer(process.cwd(),port+1)];
 const perfOnly=process.argv.includes('--perf-only');
 const report=perfOnly&&fs.existsSync(path.join(out,'compare.json'))?JSON.parse(fs.readFileSync(path.join(out,'compare.json'),'utf8')):{baseline:'a4824d3ae53180a0688bb73e2857a1d890eeda48',pc:[],counts:[],perf:[]};
 if(perfOnly){report.perf=[];delete report.status;delete report.failure;}
@@ -16,7 +17,7 @@ const save=()=>fs.writeFileSync(path.join(out,'compare.json'),JSON.stringify(rep
 let g;
 const cpu=()=>os.cpus().reduce((s,c)=>({idle:s.idle+c.times.idle,total:s.total+Object.values(c.times).reduce((a,b)=>a+b,0)}),{idle:0,total:0});
 const open=async(variant,mobile,viewport,perf=false,keepCoach=false)=>{
-  const game=await openGame({port:variant==='before'?17850:17851,mobile,viewport,deviceScaleFactor:3,quality:perf?null:'lite',seed:314159,extra:'&time=12&timefreeze=1&weather=clear',blockServiceWorkers:true,
+  const game=await openGame({port:variant==='before'?port:port+1,mobile,viewport,deviceScaleFactor:3,quality:perf?null:'lite',seed:314159,extra:'&time=12&timefreeze=1&weather=clear',blockServiceWorkers:true,
     chromeArgs:perf?['--disable-gpu-vsync','--disable-frame-rate-limit']:[],beforeNavigate:async p=>{
       if(mobile){const cdp=await p.context().newCDPSession(p);await cdp.send('Emulation.setDeviceMetricsOverride',{...viewport,deviceScaleFactor:3,mobile:true});}
     }});

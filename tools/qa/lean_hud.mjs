@@ -8,7 +8,7 @@ import {leanServer} from './lean_hud_server.mjs';
 const out = path.resolve(process.env.LEAN_OUT || 'C:/Users/Admin/hp-world-work/lean-hud-out');
 fs.mkdirSync(out, {recursive:true});
 const port = Number(process.env.LEAN_PORT || 17840);
-assert.ok(port >= 17840 && port <= 17877);
+assert.ok(Number.isInteger(port) && ((port >= 17840 && port <= 17877) || (port >= 17920 && port <= 17959)));
 const smoke = process.argv.includes('--smoke');
 const server = await leanServer(process.cwd(), port);
 const report = {head:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),runs:[]};

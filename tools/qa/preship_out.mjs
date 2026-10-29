@@ -100,19 +100,23 @@ try{
     run.hiddenHeroWrites=await p.evaluate(()=>{const before=window.heroWrites.length;window.hp3dTheme.setMode(window.hp3dTheme.getTheme()==='day'?'night':'day');return new Promise(r=>queueMicrotask(()=>r(window.heroWrites.length-before)));});assert.equal(run.hiddenHeroWrites,0);
     await p.evaluate(theme=>window.hp3dTheme.setMode(theme),theme);
     if(mobile){
-      await p.locator('#btnRunT').waitFor({state:'visible'});
-      const cdp=await ctx.newCDPSession(p),button=await p.locator('#btnRunT').boundingBox();assert.ok(button);
-      const finger={x:88,y:688,id:1},second={x:button.x+button.width/2,y:button.y+button.height/2,id:2};
+      await p.locator('#btnJumpT').waitFor({state:'visible'});
+      assert.equal(await p.locator('#btnRunT').isVisible(),false,'lean HUD uses full-stick Run');
+      const cdp=await ctx.newCDPSession(p),button=await p.locator('#btnJumpT').boundingBox();assert.ok(button);
+      await p.evaluate(async()=>{const input=await import('/js/input.js');input.setAutoRun(false);input.consumeJump();window.__outJump=[];document.getElementById('btnJumpT').addEventListener('pointerdown',()=>window.__outJump.push({jump:input.consumeJump(),forward:__hp.input.forward,run:__hp.input.run,auto:input.isAutoRun()}));});
+      const finger={x:88,y:648,id:1},second={x:button.x+button.width/2,y:button.y+button.height/2,id:2};
       await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...finger,y:708}]});
       await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[finger]});
-      await p.waitForTimeout(100);
-      run.touch={before:await p.evaluate(()=>({forward:__hp.input.forward,run:__hp.input.run}))};
+      await p.waitForTimeout(1100);
+      run.touch={action:'full-stick Run + second-finger Jump',before:await p.evaluate(()=>({forward:__hp.input.forward,run:__hp.input.run}))};
       await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[finger,second]});
       await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[finger]});await p.waitForTimeout(80);
-      run.touch.after=await p.evaluate(()=>({forward:__hp.input.forward,run:__hp.input.run}));
+      run.touch.after=await p.evaluate(()=>({forward:__hp.input.forward,run:__hp.input.run,events:window.__outJump}));
       await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-      assert.ok(run.touch.before.forward>0);assert.equal(run.touch.before.run,false);
-      if(run.touch.after.run!==true)report.inputFailures.push(`${device}/${theme}: second finger did not activate Run while joystick remained held (FIX-INPUT scope)`);
+      assert.ok(run.touch.before.forward>0);assert.equal(run.touch.before.run,true);
+      assert.equal(run.touch.after.events.length,1);assert.equal(run.touch.after.events[0].jump,true);
+      assert.ok(run.touch.after.events[0].forward>0);assert.equal(run.touch.after.events[0].auto,true);
+      if(run.touch.after.run!==true||run.touch.after.forward<=0)report.inputFailures.push(`${device}/${theme}: second-finger Jump interrupted held full-stick Run (FIX-INPUT scope)`);
       await screenshot(p,`${device}-${theme}-two-finger`);await cdp.detach();
     }
     await p.emulateMedia({reducedMotion:'reduce'});assert.equal(await p.locator('#bootBar .bootShimmer').evaluate(el=>getComputedStyle(el).animationName),'none');
