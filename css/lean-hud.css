@@ -181,12 +181,13 @@ body.hud-pc #hud .u3-pc-money svg { width: 20px; height: 20px; }
 body.hud-pc #hud #hud-map { position: fixed; top: 24px; right: 24px; width: 144px; height: 144px; opacity: 1; }
 body.hud-pc #hud #hud-map .hud-body,
 body.hud-pc #hud #minimap { width: 144px !important; height: 144px !important; border-radius: 50%; border: 3px solid var(--card); box-shadow: var(--shadow-1); }
-body.hud-pc #hud #hud-map > .hud-toggle { position: absolute; inset: 0; display: flex; width: 144px; height: 144px; padding: 0; border: 0; background: transparent; box-shadow: none; }
-body.hud-pc #hud #hud-map:not(.lean-collapsed) > .hud-toggle svg { visibility: hidden; }
+body.hud-pc #hud #hud-map > .hud-toggle { position: absolute; inset: 148px auto auto 56px; display: flex; width: 32px; height: 32px; min-width: 32px; min-height: 32px; padding: 0; border: 0; background: var(--glass-solid); box-shadow: var(--shadow-1); }
+body.hud-pc #hud #hud-map > .hud-toggle svg { visibility: visible; width: 20px; height: 20px; }
 body.hud-pc #hud #hud-map.lean-collapsed,
 body.hud-pc #hud #hud-map.lean-collapsed > .hud-toggle { width: 44px; height: 44px; }
 body.hud-pc #hud #hud-map.lean-collapsed .hud-body { display: none; }
-body.hud-pc #hud #hud-map.lean-collapsed > .hud-toggle { background: var(--glass-solid); border: 1px solid var(--line); }
+body.hud-pc #hud #hud-map.lean-collapsed > .hud-toggle { inset: 0; background: var(--glass-solid); border: 1px solid var(--line); }
+body.hud-pc #hud.lean-idle #hud-map:not(.lean-collapsed) > .hud-toggle { visibility: hidden; }
 body.hud-pc #hud-objective {
   position: fixed; left: 24px; top: 76px; width: min(400px, calc(100vw - 420px)); height: 44px; min-height: 44px;
   overflow: hidden; border: 1px solid var(--line); border-radius: 24px; background: var(--glass-solid); box-shadow: var(--shadow-1);

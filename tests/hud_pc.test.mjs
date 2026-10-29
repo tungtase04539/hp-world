@@ -55,9 +55,9 @@ function hints({desktop=true,blocked=false,safety=false}={}){
   vm.createContext(c);vm.runInContext('let hintPending=false;'+source.slice(source.indexOf('  function selectHint(){'),source.indexOf('  function queueHint()'))+';selectHint();',c);
   return [...nodes.values()].filter(n=>!n.inert).map(n=>n.id).sort();
 }
-test('PC guidance and contextual coach coexist; safety preempts navigation without erasing context',()=>{
-  assert.deepEqual(hints(),['map2Turn','resident-coach']);
-  assert.deepEqual(hints({safety:true}),['resident-coach','toast']);
+test('PC route, coach hint and interaction coexist; safety preempts navigation without erasing context',()=>{
+  assert.deepEqual(hints(),['map2Turn','prompt','resident-coach']);
+  assert.deepEqual(hints({safety:true}),['prompt','resident-coach','toast']);
   assert.deepEqual(hints({blocked:true,safety:true}),['toast']);
   assert.deepEqual(hints({blocked:true}),[]);
 });
