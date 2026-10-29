@@ -11,10 +11,11 @@ export function createChessPrediction() {
   return {
     get game(){return shown;},get pending(){return !!pending;},
     sync(game){authoritative=game;if(!pending)shown=game;return shown;},
-    begin(from,to,mine){
+    begin(from,to,mine,now=shown?.at??0){
       if(pending||!shown||shown.winner||shown.turn!==mine||!legalMove(shown.board,from,to,mine))return null;
       const base=shown,board=base.board.slice();board[to]=board[from];board[from]=null;
-      pending={base,from,to};shown={...base,board,turn:other(base.turn),ply:base.ply+1,last:{from,to}};
+      const clock=base.clock.slice();if(clock.some(Boolean))clock[base.turn==='red'?0:1]-=Math.max(0,now-base.at);
+      pending={base,from,to};shown={...base,board,clock,at:now,turn:other(base.turn),ply:base.ply+1,last:{from,to}};
       return shown;
     },
     settle(result){

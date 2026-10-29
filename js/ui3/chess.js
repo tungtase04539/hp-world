@@ -169,7 +169,7 @@ export function mountChess(host,{phone,point,options,online,act,now,audio}) {
     const game=prediction.game,mine=state?.seat===1?'black':'red';if(!game||state?.you<0||state?.seat<0||game.winner||prediction.pending)return;
     if(side(game.board[pos])===mine){if(game.turn!==mine){status.textContent=tr('Chờ đến lượt nhé.','Wait for your turn.');return;}selected=selected===pos?null:pos;paint(game);return;}
     if(selected===null)return;
-    const from=selected,next=prediction.begin(from,pos,mine);if(!next){wiggle();status.textContent=tr('Nước này chưa đúng luật.','Illegal move.');return;}
+    const from=selected,next=prediction.begin(from,pos,mine,now());if(!next){wiggle();status.textContent=tr('Nước này chưa đúng luật.','Illegal move.');return;}
     selected=null;movePiece(from,pos);displayPly=next.ply;paint(next);status.textContent=tr('Đang gửi nước đi…','Sending move…');
     const started=performance.now(),response=await act('move',{from,to:pos});
     if(dead)return;
