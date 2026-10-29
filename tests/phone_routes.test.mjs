@@ -8,7 +8,7 @@ test('launcher has thirteen apps including Wardrobe and two system apps, without
   assert.equal(new Set(PHONE_APPS.map(x=>x.id)).size,15);
   assert.equal(PHONE_APPS.filter(x=>x.id==='wardrobe').length,1);
 });
-const expected={maps:['maps'],quests:['quests'],messages:['messages'],contacts:['friends','contacts'],community:['friends','together'],calls:['messages','calls'],'resident-guide':['quests','resident'],'resident-social':['friends','classmates'],groups:['friends','groups'],'story-messages':['messages','story'],wallet:['wallet'],'tour-stamps':['tour-stamps'],talents:['talents'],club:['club'],home:['home'],quan:['quan'],activities:['activities'],photo:['photo'],settings:['settings'],guide:['guide']};
+const expected={maps:['maps'],quests:['quests'],messages:['messages'],contacts:['friends','contacts'],community:['friends','together'],calls:['messages','calls'],'resident-guide':['quests','resident'],'resident-social':['friends','classmates'],groups:['friends','groups'],'story-messages':['messages','story'],wallet:['wallet'],'tour-stamps':['tour-stamps'],talents:['talents'],club:['club'],home:['home'],quan:['quan'],activities:['activities'],photo:['photo'],settings:['settings'],guide:['guide'],wardrobe:['wardrobe']};
 for(const [legacy,[id,tab]] of Object.entries(expected))test(`legacy deep link ${legacy} retains destination and payload`,()=>{
   const destination={x:12,z:30},route=resolvePhoneRoute(legacy,{destination,who:{id:'friend'}});
   assert.equal(route.id,id);assert.equal(route.params.tab,tab);
