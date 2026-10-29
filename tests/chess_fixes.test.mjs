@@ -5,7 +5,7 @@ import {newGame,play} from '../js/shared/xiangqi.js';
 
 class Element {
   constructor(tag){this.tagName=tag;this.children=[];this.dataset={};this.attrs={};this.style={setProperty(){}};this.hidden=false;this.className='';this.classList={add(){},toggle(){}};}
-  append(...items){this.children.push(...items);}
+  append(...items){for(const item of items){if(item.parent)item.parent.children=item.parent.children.filter(child=>child!==item);item.parent=this;this.children.push(item);}}
   setAttribute(k,v){this.attrs[k]=String(v);}
   closest(){return null;}
   remove(){}
@@ -74,6 +74,6 @@ test('legacy and truncated logs disclose missing history rather than claim no ca
     assert.match(ui.find('xq-log-card').children.map(e=>e.textContent||'').join(' '),/since the update/i);
   }
   ui.update(newGame());assert.equal(ui.find('xq-captures').hidden,false);
-  assert.equal(ui.button('Close board').textContent,'Close board');ui.button('Close board').onclick();assert.deepEqual(ui.calls,['close']);
-  ui.button('End game and leave').onclick();assert.deepEqual(ui.calls,['close','leave']);
+  assert.equal(ui.button('Close board'),undefined);
+  ui.button('End game, leave').onclick();assert.deepEqual(ui.calls,['leave']);
 });
