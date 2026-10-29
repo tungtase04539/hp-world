@@ -9,9 +9,11 @@ const out=path.resolve(process.env.LEAN_OUT||'C:/Users/Admin/hp-world-work/lean-
 fs.mkdirSync(out,{recursive:true});
 const base=path.resolve(process.env.LEAN_BASE||'C:/Users/Admin/hp-world-work/lean-hud-out/baseline-a4824d3a');
 const servers=[await leanServer(base,17850),await leanServer(process.cwd(),17851)];
-const perfOnly=process.argv.includes('--perf-only'),keysOnly=process.argv.includes('--keys-only'),afterOnly=process.argv.includes('--after-only'),laptopOnly=process.argv.includes('--laptop-only'),file=path.join(out,'compare.json');
+const retryInvalid=process.argv.includes('--perf-retry-invalid'),perfOnly=process.argv.includes('--perf-only')||retryInvalid,keysOnly=process.argv.includes('--keys-only'),afterOnly=process.argv.includes('--after-only'),laptopOnly=process.argv.includes('--laptop-only'),file=path.join(out,'compare.json');
 const report=(perfOnly||keysOnly||afterOnly||laptopOnly)&&fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{baseline:'a4824d3ae53180a0688bb73e2857a1d890eeda48',pc:[],perf:[]};
-if(perfOnly)report.perf=[];if(perfOnly||keysOnly||afterOnly||laptopOnly){delete report.status;delete report.failure;}
+const perfPairs=retryInvalid?[1,2].filter(pair=>report.perf.filter(row=>row.pair===pair&&row.valid).length!==2):[1,2];
+if(retryInvalid){(report.perfAttempts??=[]).push({reason:'CPU gate retry; keep complete valid pairs regardless of FPS',at:new Date().toISOString(),rows:report.perf.filter(row=>perfPairs.includes(row.pair))});report.perf=report.perf.filter(row=>!perfPairs.includes(row.pair));}
+else if(perfOnly)report.perf=[];if(perfOnly||keysOnly||afterOnly||laptopOnly){delete report.status;delete report.failure;}
 const save=()=>fs.writeFileSync(file,JSON.stringify(report,null,2));
 const cpu=()=>os.cpus().reduce((s,c)=>({idle:s.idle+c.times.idle,total:s.total+Object.values(c.times).reduce((a,b)=>a+b,0)}),{idle:0,total:0});
 async function quiet(row){
@@ -122,12 +124,13 @@ try{
   await p.screenshot({path:path.join(out,'pc-touch-laptop.png')});report.touchLaptop.errors=g.errors;assert.deepEqual(g.errors,[]);await cdp.detach();await g.close();g=null;save();
  }
  if(!process.argv.includes('--pc-only')&&!keysOnly&&!laptopOnly){
-  for(let pair=1;pair<=2;pair++)for(const variant of ['before','after']){
+  for(const pair of perfPairs)for(const variant of ['before','after']){
     const row={pair,variant};report.perf.push(row);save();g=await open(variant,{width:1280,height:720},true,row);row.tier=g.tier;row.gpu=g.gpu;assert.equal(row.tier,2);
-    await g.pg.waitForTimeout(5000);row.sample=await g.pg.evaluate(async()=>{
+    await g.pg.waitForTimeout(5000);const cpuBefore=cpu();row.sample=await g.pg.evaluate(async()=>{
       const {on}=await import('/js/gamehooks.js');return new Promise((resolve,reject)=>{const frames=[];let last=null;const timeout=setTimeout(()=>{off();reject(Error('180 game frames timed out'));},30000);const off=on('frame',()=>{const now=performance.now();if(last!==null)frames.push(now-last);last=now;if(frames.length<180)return;off();clearTimeout(timeout);const sorted=[...frames].sort((a,b)=>a-b),mean=frames.reduce((a,b)=>a+b,0)/frames.length;resolve({method:'180 actual game frames after scheduler',frames:frames.length,fps:1000/mean,p95:sorted[Math.ceil(sorted.length*.95)-1],meanMs:mean});});});
-    });row.errors=g.errors;row.valid=row.cpuGate.passed&&g.errors.length===0;assert.deepEqual(g.errors,[]);await g.close();g=null;save();console.log(JSON.stringify(row));
+    });const cpuAfter=cpu();row.hostCpuDuringSample=100*(1-(cpuAfter.idle-cpuBefore.idle)/(cpuAfter.total-cpuBefore.total));row.errors=g.errors;row.valid=row.cpuGate.passed&&g.errors.length===0;assert.deepEqual(g.errors,[]);await g.close();g=null;save();console.log(JSON.stringify(row));
   }
+  report.perf.sort((a,b)=>a.pair-b.pair||(['before','after'].indexOf(a.variant)-['before','after'].indexOf(b.variant)));
   report.performanceStatus=report.perf.length===4&&report.perf.every(row=>row.valid)?'passed':'exploratory-busy-host';
  }
  report.status='passed';
