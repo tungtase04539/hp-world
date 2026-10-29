@@ -507,6 +507,7 @@ export function register(app) {
       conn.close(CLOSE.GOING_AWAY, 'db');
       return;
     }
+    if (conn.closed) return;
     // A lower age band may have committed after the preceding fresh read. It
     // needs its own budget decision; repeat the locked final read until the
     // band is stable (age declarations are monotonic and bounded).
@@ -541,6 +542,7 @@ export function register(app) {
         conn.close(CLOSE.GOING_AWAY, 'db');
         return;
       }
+      if (conn.closed) return;
     }
     // Resolve terminal account states before comparing age bands. Erasure clears
     // age_band as part of tombstoning, so a deleted account must receive the
