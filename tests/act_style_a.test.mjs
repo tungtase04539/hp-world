@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const inputSource=fs.readFileSync(new URL('../js/ui3/activity-overlay.js',import.meta.url),'utf8');
-const bindActivityInput=new Function(inputSource.slice(inputSource.indexOf('export function bindActivityInput'),inputSource.indexOf('let current=null;')).replace('export function','function')+';return bindActivityInput;')();
+const bindActivityInput=new Function(inputSource.slice(inputSource.indexOf('export function bindActivityInput'),inputSource.indexOf('let current=null')).replace('export function','function')+';return bindActivityInput;')();
 import {createSoloLife} from '../js/life_solo.js';
 import {LIFE_POINTS,DRINKS,LAP_POINTS,morning} from '../js/shared/life.js';
+import {CHECKINS} from '../js/shared/life2.js';
 import {BENCHES} from '../js/shared/benches.js';
 
 // Execute the production mount closure and real solo reducer without WebGL.
@@ -30,22 +31,23 @@ class Element{
 }
 const source=fs.readFileSync(new URL('../js/life.js',import.meta.url),'utf8');
 const mountSource=source.slice(source.indexOf('  function mount('),source.indexOf('  function buildWorld('));
-function fixture(id,{missing=false,online=false}={}){
- let now=100000,renderTimer,cleared=false,closed=0,hasBench=false,chatOpened=false,channel=null;const states=new Map(),calls=[];
+function fixture(id,{missing=false,online=false,directory=false}={}){
+ let now=100000,renderTimer,cleared=false,closed=0,hasBench=false,chatOpened=false,channel=null;const states=new Map(),calls=[],chessUpdates=[];
  const point=LIFE_POINTS.find(p=>p.id===id),doc={documentElement:{dataset:{}},createElement:tag=>{const e=new Element(tag);e.doc=doc;return e;},createElementNS:(_ns,tag)=>doc.createElement(tag),dispatchEvent(){}};
  const el=(tag,text,cls)=>{const n=doc.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
+ doc.createTextNode=text=>el('span',text);
  const dialog=el('dialog',undefined,'act-overlay'),header=el('header',undefined,'act-header'),shrink=el('button',undefined,'act-shrink'),host=el('div');header.append(shrink);dialog.append(header,host);
  const solo=createSoloLife({storage:{getItem:()=>null,setItem(){}},now:()=>now,hour:()=>6,position:()=>point});
  const command=async(p,action,extra={})=>{calls.push({action,...extra});if(missing)return {ok:true};const r=await solo.command({action,requestId:crypto.randomUUID(),...extra},p);if(r.ok)states.set(p.id,r);return r;};
- const phone={activityOverlay:true,lang:'vi',close:()=>closed++,openApp(){},overlay:{setTitle(){}}},app={};
- const deps={bindActivityInput,document:doc,el,ctx:{pState:{pos:point},dayNight:{activityHour:()=>6},net:{chat:()=>({channels:()=>hasBench?[{id:'bench'}]:[],setChannel:c=>channel=c,open:()=>chatOpened=true})}},LIFE_POINTS,DRINKS,LAP_POINTS,BENCHES,morning,states,command,activityNow:()=>now,online:()=>online,ui3Icon:()=>el('svg'),setDestination(){},seatCafe:async(_n,sit)=>sit(),sitAt:async()=>true,standUp(){},sound(){},errors:{missed:['Hụt rồi','Missed']},awards:{cafe_regular:['Khách quen vỉa hè','Regular']},CustomEvent:class{},matchMedia:()=>({matches:false}),setInterval:fn=>{renderTimer=fn;return 1;},clearInterval:()=>cleared=true,app,mountChess:()=>{throw Error('Unexpected chess');}};
- const make=new Function('deps',`const {${Object.keys(deps).join(',')}}=deps;let active=null,pending=null,seating=false,options={},rhythmMusic=false,walking=false;${mountSource};return mount;`);
+ const phone={activityOverlay:!directory,lang:'vi',close:()=>closed++,openApp(){},overlay:{setTitle(){}}},app={};
+ const deps={bindActivityInput,document:doc,el,initialActive:directory?point:null,ctx:{life2:{stamps:[]},pState:{pos:{...point}},dayNight:{activityHour:()=>6},net:{chat:()=>({channels:()=>hasBench?[{id:'bench'}]:[],setChannel:c=>channel=c,open:()=>chatOpened=true})}},CHECKINS,LIFE_POINTS,DRINKS,LAP_POINTS,BENCHES,morning,states,command,activityNow:()=>now,online:()=>online,ui3Icon:()=>el('svg'),setDestination(){},seatCafe:async(_n,sit)=>sit(),sitAt:async()=>true,standUp(){},sound(){},errors:{missed:['Hụt rồi','Missed']},awards:{cafe_regular:['Khách quen vỉa hè','Regular']},CustomEvent:class{},matchMedia:()=>({matches:false}),setInterval:fn=>{renderTimer=fn;return 1;},clearInterval:()=>cleared=true,app,mountChess:()=>({update:s=>chessUpdates.push(s),tick(){},destroy(){}})};
+ const make=new Function('deps',`const {${Object.keys(deps).join(',')}}=deps;let active=initialActive,pending=null,seating=false,options={},rhythmMusic=false,walking=false;${mountSource};return mount;`);
  make(deps)(host,phone,{point:id});
  const flush=async()=>{await new Promise(r=>setImmediate(r));renderTimer();};
  const action=name=>host.querySelector(`[data-action="${name}"]`);
  const press=async name=>{const b=action(name);assert.ok(b,name);b.onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});await flush();};
  const space=async(target=shrink,repeat=false)=>{const e={target,key:' ',code:'Space',repeat,preventDefault(){},stopPropagation(){}};for(const fn of dialog.events.keydown||[])fn(e);await flush();};
- return{host,dialog,action,press,flush,space,calls,states,poll:()=>command(point,'poll'),advance:n=>now+=n,setBench:v=>hasBench=v,app,get cleared(){return cleared;},get closed(){return closed;},get chat(){return{opened:chatOpened,channel};},el};
+ return{host,dialog,action,press,flush,space,calls,states,chessUpdates,ctx:deps.ctx,poll:()=>command(point,'poll'),advance:n=>now+=n,setBench:v=>hasBench=v,app,get cleared(){return cleared;},get closed(){return closed;},get chat(){return{opened:chatOpened,channel};},el};
 }
 
 test('cafe renders actual prices; pointerdown seats/orders exactly once; absent data stays absent',async()=>{
@@ -114,3 +116,16 @@ test('touch scrolling across a cafe drink never spends, while a stationary relea
 });
 
 
+test('chess timer retains state by identity and never serializes large history; new responses still update',async()=>{
+ const f=fixture('chess-opera');const history={toJSON(){throw Error('history must not serialize');}};
+ const state={game:{ply:240,moveLog:history,history},players:2,you:0,seat:0};f.states.set('chess-opera',state);await f.flush();
+ const updates=f.chessUpdates.length;for(let i=0;i<20;i++)await f.flush();assert.equal(f.chessUpdates.length,updates);
+ f.states.set('chess-opera',{...state,serverAt:1001});await f.flush();assert.equal(f.chessUpdates.length,updates+1);
+});
+
+test('directory ignores stale active state and minutes, preserves open details across real distance/stamp changes',async()=>{
+ const f=fixture('opera-tea',{directory:true});await f.flush();const details=f.host.querySelector('.a4-life-more');details.open=true;
+ f.advance(60000);await f.poll();await f.flush();assert.equal(f.host.querySelector('.a4-life-more'),details);assert.equal(details.open,true);
+ f.ctx.pState.pos.x+=50;await f.flush();const moved=f.host.querySelector('.a4-life-more');assert.notEqual(moved,details);assert.equal(moved.open,true);
+ f.ctx.life2.stamps.push(CHECKINS[0].id);await f.flush();assert.equal(f.host.querySelector('.a4-life-more').open,true);assert.match(f.host.querySelector('.a4-checkin-card').textContent,/1\/10/);
+});
