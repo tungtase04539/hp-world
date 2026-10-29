@@ -8,7 +8,8 @@ export function createCoach({ document:doc = document, window:win = window, worl
   root.setAttribute('popover','manual');
   Object.assign(root.style,{margin:'0',padding:'0',border:'0',background:'transparent',overflow:'visible'});
   doc.body.append(root);
-  const raise=()=>{if(!root.hidden&&root.showPopover){root.hidePopover();root.showPopover();}};
+  let activity=null;
+  const raise=()=>{activity=doc.getElementById('activityOverlay');if(!root.hidden&&root.showPopover){root.hidePopover();root.showPopover();}};
   doc.addEventListener('hp3d:activity-open',raise);
   const ring=root.querySelector('.coach-ring'),tip=root.querySelector('.coach-tip'),copy=root.querySelector('.coach-copy'),edge=root.querySelector('.coach-edge');
   let current=null,frame=0,enabled=true,marked=null,lastText='',lastPaint=0;
@@ -72,13 +73,14 @@ export function createCoach({ document:doc = document, window:win = window, worl
     // A street lesson stays pending while the phone is in use. Only phone
     // targets (or the active rotate/dialogue prompt) may cover its controls.
     if(visible(doc.getElementById('phone'))&&!el?.closest?.('#phone')&&!visible(rotate)&&!visible(dialogue)){rect=null;el=null;edge.hidden=true;}
+    if(activity?.open&&!el?.closest?.('#activityOverlay')){rect=null;el=null;edge.hidden=true;}
     if(marked!==el){unmark();marked=el;marked?.classList.add('coach-target');}
     root.hidden=!rect;
     if(root.showPopover){if(rect&&!root.matches(':popover-open'))root.showPopover();else if(!rect)root.hidePopover();}
     if(rect){
       const opts=current.options,rotating=el?.id==='rotateDismiss',talking=el?.id==='dialogue',key=rotating?null:talking?'E':el?.getAttribute('aria-keyshortcuts')||opts.key, text=String(rotating?(doc.documentElement?.lang==='en'?'Keep playing in portrait, or rotate to landscape.':'Chơi màn hình dọc, hoặc xoay ngang nhé.'):talking?(doc.documentElement?.lang==='en'?'Continue the conversation.':'Bấm để nghe tiếp nhé.'):opts.text||(doc.documentElement?.lang==='en'?'Tap here.':'Nhấn vào đây nhé.')).slice(0,200)+(key?` · ${isTouch()?(doc.documentElement?.lang==='en'?'Tap':'Chạm'):key}`:'');
       if(text!==lastText){copy.textContent=text;lastText=text;}
-      root.classList.toggle('coach-pulse',opts.pulse!==false);root.classList.toggle('coach-dim',opts.dim===true&&!opts.world);
+      root.classList.toggle('coach-pulse',opts.pulse!==false);root.classList.toggle('coach-dim',opts.dim===true&&!opts.world&&!activity?.open);
       Object.assign(ring.style,{left:rect.left-5+'px',top:rect.top-5+'px',width:rect.width+10+'px',height:rect.height+10+'px'});
       const q=placeHint(rect,width,height,Math.min(280,width-24),tip.offsetHeight||88);
       Object.assign(tip.style,{left:q.x+'px',top:q.y+'px',width:q.width+'px'});

@@ -403,3 +403,12 @@ html[lang="en"] body.touch #dialogue footer::after {content:'Tap a reply to cont
 }
 @keyframes u3-dialogue-up {from{opacity:0;transform:translate(-50%,12px);}to{opacity:1;transform:translate(-50%,0);}}
 @media (prefers-reduced-motion:reduce) {#dialogue {animation:none!important;}}
+
+/* ACT-COMPACT owner 29/10: every outside DOM HUD disappears. No HUD state changes. */
+body>:not(#scene,#activityOverlay,#coach-overlay,#mpOver,#mpGone,script,style,link){transition:opacity 120ms ease,visibility 0s}
+body:has(>#activityOverlay[open])>:not(#scene,#activityOverlay,#coach-overlay,#mpOver,#mpGone,script,style,link),body:has(>#activityOverlay[open])>:not(#scene,#activityOverlay,#coach-overlay,#mpOver,#mpGone,script,style,link) *{visibility:hidden!important;opacity:0!important;pointer-events:none!important;transition:opacity 120ms ease,visibility 0s 120ms}
+body:has(>#activityOverlay[open]) #coach-overlay.coach-dim .coach-ring{box-shadow:none}
+body:has(>#activityOverlay[open]) #coach-overlay .coach-tip{top:auto!important;bottom:max(12px,calc(env(safe-area-inset-bottom) + 8px))!important}
+body:has(>#activityOverlay[open]) #coach-overlay .coach-tip.coach-above{top:max(12px,calc(env(safe-area-inset-top) + 8px))!important;bottom:auto!important}
+@media(prefers-reduced-motion:reduce){body>:not(#scene,#activityOverlay,#coach-overlay,#mpOver,#mpGone,script,style,link),body:has(>#activityOverlay[open])>:not(#scene,#activityOverlay,#coach-overlay,#mpOver,#mpGone,script,style,link),body:has(>#activityOverlay[open])>:not(#scene,#activityOverlay,#coach-overlay,#mpOver,#mpGone,script,style,link) *{transition:none!important}}
+[data-motion=reduced] body>:not(#scene,#activityOverlay,#coach-overlay,#mpOver,#mpGone,script,style,link),[data-pc-motion=reduce] body>:not(#scene,#activityOverlay,#coach-overlay,#mpOver,#mpGone,script,style,link){transition:none!important}

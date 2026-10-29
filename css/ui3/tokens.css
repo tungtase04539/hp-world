@@ -88,7 +88,7 @@
   --map-road: #FFFFFF;
   --map-route: #1B7A80;
   --map-label-water: #155A5F;
-  --activity-scrim: rgba(8,18,29,0.64);
+  --activity-scrim: rgba(8,18,29,0);
   --chess-surface: #F3DFB8;
   --chess-line: rgba(110,66,34,0.82);
   --chess-piece-fill: radial-gradient(circle at 34% 28%, #FFFAF0 0%, #F3E6CC 46%, #E2CFA9 100%);
@@ -96,6 +96,7 @@
   --chess-piece-core: #F3E6CC;
   --chess-black: #1F2A33;
   --chess-wood: #E8D6B2;
+  --activity-edge: rgba(42,27,23,0.22);
   --shadow-1: 0 8px 24px rgba(42,27,23,0.12);
   --shadow-2: 0 14px 40px rgba(42,27,23,0.16);
   --rim-hi: inset 0 1px 0 rgba(255,255,255,0.7);
@@ -103,6 +104,7 @@
   --focus-ring: 0 0 0 2px #FFF6E6, 0 0 0 4px #CF2B1B;
   --chess-board-shadow: 0 5px 0 #B98F55, 0 10px 16px rgba(42,27,23,0.28);
   --chess-piece-shadow: 0 3px 0 #C9B48E, 0 5px 8px rgba(0,0,0,0.35);
+  --activity-shadow: 0 2px 6px rgba(42,27,23,0.18), 0 18px 48px rgba(42,27,23,0.32);
 }
 [data-theme="night"] {
   --bg: #0E1B2A;
@@ -139,7 +141,7 @@
   --map-road: #28435E;
   --map-route: #FFB347;
   --map-label-water: #7FC4D4;
-  --activity-scrim: rgba(8,18,29,0.64);
+  --activity-scrim: rgba(8,18,29,0);
   --chess-surface: #10243A;
   --chess-line: rgba(255,179,71,0.62);
   --chess-piece-fill: radial-gradient(circle at 34% 28%, #FFFAF0 0%, #F3E6CC 46%, #E2CFA9 100%);
@@ -147,6 +149,7 @@
   --chess-piece-core: #F3E6CC;
   --chess-black: #1F2A33;
   --chess-wood: #E8D6B2;
+  --activity-edge: rgba(255,255,255,0.22);
   --shadow-1: inset 0 1px 0 rgba(255,255,255,0.18), 0 0 0 1px rgba(255,255,255,0.14);
   --shadow-2: inset 0 1px 0 rgba(255,255,255,0.18), 0 0 0 1px rgba(255,255,255,0.14), 0 12px 32px rgba(4,10,18,0.35);
   --rim-hi: inset 0 1px 0 rgba(255,255,255,0.18);
@@ -154,6 +157,7 @@
   --focus-ring: 0 0 0 2px #0E1B2A, 0 0 0 4px #FFB347;
   --chess-board-shadow: 0 6px 0 #061019, 0 10px 18px rgba(0,0,0,0.45);
   --chess-piece-shadow: 0 3px 0 #C9B48E, 0 5px 8px rgba(0,0,0,0.35);
+  --activity-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 18px 48px rgba(0,0,0,0.55);
 }
 
 .u3-display-xl { font-family: var(--font-display); font-size: var(--display-xl-size); line-height: var(--display-xl-line); font-weight: var(--display-xl-weight); }

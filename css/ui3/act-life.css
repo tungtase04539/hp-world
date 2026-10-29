@@ -1,8 +1,4 @@
 /* LIFE1 activity surfaces. Values come from the UI3 token sheet. */
-.act-overlay.act-life-cafe-overlay{width:min(760px,calc(100vw - 32px))}
-.act-overlay.act-life-shuttle-overlay{width:min(920px,calc(100vw - 32px))}
-.act-overlay.act-life-exercise-overlay{width:min(920px,calc(100vw - 32px))}
-.act-overlay.act-life-overlay{display:flex;flex-direction:column;overflow:hidden}
 .act-life-overlay .act-header{flex:none}
 .act-life-overlay .act-body{display:flex;min-height:0;overflow:hidden}
 .act-life-overlay .act-body>.act-life-shell{min-height:0;width:100%;overflow:hidden;padding:0}
@@ -113,7 +109,6 @@
   .act-life-exercise-overlay .act-life-presence{padding:0;border:0;min-height:32px}
 }
 @media(max-width:700px){
-  .act-overlay.act-life-overlay{width:100vw;height:100dvh;max-height:100dvh;max-width:100vw;margin:0;border:0;border-radius:0}
   .act-life-overlay .act-header{padding:var(--space-4);gap:var(--space-2)}
   .act-life-overlay .act-well{width:44px;height:44px}
   .act-life-overlay .act-heading h1{font-size:var(--title-size);line-height:var(--title-line)}

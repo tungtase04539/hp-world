@@ -80,7 +80,6 @@
 @media(prefers-reduced-transparency:reduce){.hobby-status{background:var(--glass-solid)}}
 
 /* Scoped to LIFE2: the shared overlay and chess geometry keep their owner. */
-.act-overlay.act-hobby{width:min(1016px,calc(100vw - 32px))}
 .act-hobby .hobby-shell{width:100%;align-items:stretch;gap:var(--space-4)}
 .hobby-main,.hobby-sidebar{display:flex;flex-direction:column;gap:var(--space-3);min-width:0}
 .hobby-main{width:100%}
@@ -126,7 +125,6 @@
 [data-theme=night] .hobby-stamp[data-state=done] .hobby-stamp-badge{color:var(--bg-deep)}
 .hobby-stamp[data-state=done] .hobby-stamp-state{color:var(--ink)}
 @media(max-width:700px){
- .act-overlay.act-hobby{width:100%;max-height:100dvh}
  .act-hobby .hobby-shell{gap:var(--space-3)}
  .hobby-playfield{min-height:260px}
  .hobby-tabs .pc-btn{padding-inline:var(--space-2)}

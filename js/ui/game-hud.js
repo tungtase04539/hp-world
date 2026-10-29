@@ -91,7 +91,8 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
   const hintNodes=new Map();let hintPending=false;
   function selectHint(){
     hintPending=false;
-    const blocked=document.getElementById('phone')?.hidden===false||document.querySelector('dialog[open],#story30-breakfast,#rotateHint:not(.hidden)')||!document.getElementById('dialogue')?.classList.contains('hidden');
+    const activityOpen=!!document.querySelector('#activityOverlay[open]');
+    const blocked=document.getElementById('phone')?.hidden===false||document.querySelector('dialog[open]:not(#activityOverlay),#story30-breakfast,#rotateHint:not(.hidden)')||!document.getElementById('dialogue')?.classList.contains('hidden');
     const desktop=matchMedia('(min-width:901px) and (min-height:501px) and (pointer:fine)').matches;
     const winners=new Map(),priorities=new Map();
     for(const [id,node] of hintNodes){
@@ -100,7 +101,8 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
       const safety=id==='toast'&&(node.dataset.hudPriority==='100'||/⚠|🚧|khôi phục|ranh giới|interrupted|edge of the map|cập bến|reach a pier/i.test(node.textContent));
       const priority=safety?100:id==='resident-coach'||id==='coach-overlay'?80:id==='prompt'?60:id==='map2Turn'?50:id==='experienceHelp'?40:20;
       const lane=desktop&&['toast','banner','map2Turn'].includes(id)?'top':'context';
-      if(active&&(!blocked||safety)&&priority>(priorities.get(lane)??-1)){winners.set(lane,node);priorities.set(lane,priority);}
+      const held=blocked||activityOpen&&id!=='coach-overlay';
+      if(active&&(!held||safety)&&priority>(priorities.get(lane)??-1)){winners.set(lane,node);priorities.set(lane,priority);}
     }
     for(const node of hintNodes.values()){
       const muted=![...winners.values()].includes(node);if(node.classList.contains('hud-hint-muted')!==muted)node.classList.toggle('hud-hint-muted',muted);
@@ -113,7 +115,7 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
   function findHints(){for(const id of hintIds){const node=document.getElementById(id);if(node&&!hintNodes.has(id)){hintNodes.set(id,node);hintObserver.observe(node,{attributes:true,attributeFilter:['hidden','class'],childList:true,subtree:true,characterData:true});}}for(const id of ['rotateHint','dialogue']){const node=document.getElementById(id);if(node&&!hintAuxNodes.has(node)){hintAuxNodes.add(node);hintObserver.observe(node,{attributes:true,attributeFilter:['hidden','class']});}}queueHint();}
   const hintDiscovery=new MutationObserver(records=>{if(records.some(r=>r.addedNodes.length))findHints();else queueHint();});
   hintDiscovery.observe(document.body,{childList:true,attributes:true,attributeFilter:['class']});findHints();
-  for(const event of ['hp3d:phone-open','hp3d:phone-close'])document.addEventListener(event,queueHint);
+  for(const event of ['hp3d:phone-open','hp3d:phone-close','hp3d:activity-open','hp3d:activity-close'])document.addEventListener(event,queueHint);
   function render() {
     objectiveLabels();renderTalent();
     talentBonus.textContent=text(['Chơi chung','Playing together'])+` +${talentBonusPct}% XP`;
