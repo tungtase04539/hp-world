@@ -116,7 +116,7 @@ try{
  const rodPurchase=await transaction(a,a.getByRole('button',{name:/^Mua cần ·/}),'buy');assert.equal(rodPurchase.item,'life2_rod');
  await a.getByRole('button',{name:/^Mua cần ·/}).waitFor({state:'detached'});
  const baitPurchase=await transaction(a,a.getByRole('button',{name:/^Mua 5 mồi ·/}),'buy');assert.equal(baitPurchase.item,'life2_bait');
- await a.locator('.hobby-gear').getByText('Đã có',{exact:true}).waitFor();await a.locator('.hobby-gear').getByText('5/5',{exact:true}).waitFor();
+ await a.locator('.hobby-gear').getByText('Đã có',{exact:true}).waitFor();await a.locator('.hobby-gear').getByText('5',{exact:true}).waitFor();
  await close(a);await relocate([0],FISHING_SPOTS[0]);await phone(a,'activities',{activity:'thu-vui'});await a.locator('[data-coach="life.view.tam_bac_ke_1"]').click();
  const cast=await transaction(a,a.locator('[data-coach="life.fish.cast"]'),'cast');
  await a.locator('#activityOverlay .hobby-status[data-hot="true"]').waitFor();

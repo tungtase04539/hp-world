@@ -58,6 +58,10 @@ for(const mobile of [true,false]){
   }
   await cdp.detach();
  }else{
+  // Startup opens the story asynchronously; wait until it has mounted before
+  // testing quest-menu Escape ownership, otherwise that open can hide our menu.
+  await p.waitForSelector('#story3-panel',{state:'attached',timeout:60000});
+  await p.waitForSelector('#dot3q-host:not([hidden])',{state:'attached'});
   await p.evaluate(()=>document.getElementById('btnQuest3').click());await p.waitForSelector('.dot3q-menu:not([hidden])');await p.keyboard.press('Escape');assert.equal(await p.locator('.dot3q-menu:not([hidden])').count(),0);assert.equal(await p.locator('#hud-pc-menu').evaluate(n=>n.open),false);
   await p.evaluate(()=>document.getElementById('btnQuest3').click());await p.locator('.dot3q-menu button').filter({hasText:/Sổ nhiệm vụ|Quest book/}).click();await p.waitForSelector('.dot3q-book:not([hidden])');await p.keyboard.press('Escape');assert.equal(await p.locator('.dot3q-book:not([hidden])').count(),0);
   await p.keyboard.down('w');await p.keyboard.press('Escape');await p.waitForSelector('#hud-pc-menu[open]');assert.equal(await p.evaluate(()=>__hp.input.forward),0);await p.keyboard.up('w');await p.screenshot({path:out+'/pc-menu.png'});
