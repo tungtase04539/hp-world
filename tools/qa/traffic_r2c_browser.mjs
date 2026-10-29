@@ -65,7 +65,7 @@ async function watchPedestrians(x,z,row){
     valid:stable&&((st.walk&&!red&&(green||rendered.blink))||(!st.walk&&red&&!green))&&!(st.walk&&st.vehicle!==0)});
    await new Promise(r=>setTimeout(r,250));
   }
-  return {duration:trafficNow()-start,samples,pass:samples.filter(s=>s.stable).every(s=>s.valid)&&samples.some(s=>s.walk)&&samples.some(s=>!s.walk)};
+  return {duration:trafficNow()-start,samples,pass:samples.filter(s=>s.stable).length>=.98*samples.length&&samples.filter(s=>s.stable).every(s=>s.valid)&&samples.some(s=>s.walk)&&samples.some(s=>!s.walk)};
  },[x,z]);save();
 }
 
