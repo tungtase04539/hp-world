@@ -10,7 +10,7 @@ import {openGame} from './launch.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
 const out=path.resolve(process.env.PHONE_TRAY_OUT||'C:/Users/Admin/hp-world-work/phone-tray-out');
 const BASE='a4824d3a',port=Number(process.env.PHONE_TRAY_PORT||17880),argv=process.argv.slice(2);
-assert.ok(port>=17880&&port<=17918);fs.mkdirSync(out,{recursive:true});
+assert.ok(Number.isInteger(port)&&((port>=17880&&port<=17918)||(port>=17920&&port<=17958)));fs.mkdirSync(out,{recursive:true});
 const git=(...args)=>execFileSync('git',args,{cwd:root,maxBuffer:256*1024*1024,windowsHide:true});
 const baseline=path.join(out,'baseline-'+BASE);
 if(!fs.existsSync(path.join(baseline,'.complete'))){

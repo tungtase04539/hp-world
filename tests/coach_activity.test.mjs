@@ -22,7 +22,7 @@ test('coach uses a transparent manual top-layer popover, raises after activity o
 
 test('a coach created after activity-open suppresses world targets and keeps in-panel targets',()=>{
  const activity={open:true},nodes=new Map(),target={dataset:{coach:'life.cafe.drink'},closest:s=>s==='#activityOverlay'?activity:null,getBoundingClientRect:()=>({left:20,top:120,bottom:164,width:100,height:44}),getAttribute(){},classList:{add(){},remove(){}}};
- const node=()=>({style:{},hidden:true,classList:{add(){},remove(){},toggle(){}},setAttribute(){},remove(){}});
+ const node=()=>({style:{},hidden:true,append(){},classList:{add(){},remove(){},toggle(){}},setAttribute(){},remove(){}});
  const root=node();let popover=false;
  root.querySelector=s=>{if(!nodes.has(s))nodes.set(s,node());return nodes.get(s);};root.matches=()=>popover;root.showPopover=()=>popover=true;root.hidePopover=()=>popover=false;
  const doc={documentElement:{lang:'vi'},body:{append(){}},createElement:()=>root,getElementById:id=>id==='activityOverlay'?activity:null,querySelectorAll:()=>[target],addEventListener(){},removeEventListener(){}};

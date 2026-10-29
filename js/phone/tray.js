@@ -13,6 +13,7 @@ export function createPhoneTray(host,game,{close,change,layoutChanged}={}) {
   const stops=document.createElement('nav');stops.id='phoneDetents';footer.append(stops);shell.append(footer);
   let layout='desktop',detent='closed',routeId=null,drag=null,savedView=null,ownsView=false,viewport,suppressClick=false;
   const native=()=>nativePhoneLayout(layout);
+  const deviceLayout=()=>phoneLayout({touch:game?.isTouch?.()||document.body.classList.contains('touch')||matchMedia('(pointer:coarse)').matches,fine:matchMedia('(pointer:fine)').matches&&!matchMedia('(pointer:coarse)').matches,width:innerWidth,height:innerHeight});
   const tr=(vi,en)=>document.documentElement.lang==='en'?en:vi;
   const names=()=>layout==='landscape'?{half:tr('Hẹp','Narrow'),full:tr('Rộng','Wide')}:{peek:tr('Liếc','Peek'),half:tr('Nửa','Half'),full:tr('Đầy','Full')};
   function camera(size) {
@@ -55,7 +56,7 @@ export function createPhoneTray(host,game,{close,change,layoutChanged}={}) {
     if(notify&&previous!==next)change?.({layout,detent,blocked:phoneInputBlocked(layout,detent)});
   }
   function reflow() {
-    const next=phoneLayout({touch:game?.isTouch?.()||document.body.classList.contains('touch')||matchMedia('(pointer:coarse)').matches,width:innerWidth,height:innerHeight});
+    const next=deviceLayout();
     const changed=next!==layout;layout=next;
     const view=window.visualViewport,height=Math.min(innerHeight,view?.height||innerHeight),keyboard=Math.max(0,innerHeight-height-(view?.offsetTop||0));
     host.style.setProperty('--phone-viewport-height',height+'px');host.style.setProperty('--phone-keyboard-bottom',keyboard+'px');
@@ -94,7 +95,7 @@ export function createPhoneTray(host,game,{close,change,layoutChanged}={}) {
     if(native()&&e.target.matches('.social-composer input,.social-composer textarea,[contenteditable="true"]'))set('full');
   });
   window.addEventListener('resize',reflow);window.visualViewport?.addEventListener('resize',reflow);window.visualViewport?.addEventListener('scroll',reflow);
-  new MutationObserver(()=>{const next=phoneLayout({touch:game?.isTouch?.()||document.body.classList.contains('touch')||matchMedia('(pointer:coarse)').matches,width:innerWidth,height:innerHeight});if(next!==layout)reflow();}).observe(document.body,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(()=>{const next=deviceLayout();if(next!==layout)reflow();}).observe(document.body,{attributes:true,attributeFilter:['class']});
   new MutationObserver(chrome).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   reflow();
   return {

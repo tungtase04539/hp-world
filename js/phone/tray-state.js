@@ -2,8 +2,8 @@
 export const PORTRAIT_DETENTS = Object.freeze(['closed','peek','half','full']);
 export const LANDSCAPE_DETENTS = Object.freeze(['closed','half','full']);
 export const MOVING_PHONE_APPS = Object.freeze(['maps','quests','messages','friends','activities','moto','chat']);
-export function phoneLayout({touch=false,width=0,height=0}={}) {
-  if(!touch)return 'desktop';
+export function phoneLayout({touch=false,fine=false,width=0,height=0}={}) {
+  if(!touch||fine&&Math.min(width,height)>=600)return 'desktop';
   if(Math.min(width,height)>=600)return 'tablet';
   return width>height?'landscape':'portrait';
 }

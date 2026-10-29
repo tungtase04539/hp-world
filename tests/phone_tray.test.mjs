@@ -8,6 +8,12 @@ import {phoneKeyAction} from '../js/phone/registry.js';
 import {El,makeDocument,makeStorage} from './net/dom_stub.mjs';
 
 Object.defineProperty(El.prototype,'lastElementChild',{get(){return this.children.at(-1);}});
+
+test('touch laptops keep the PC phone panel while coarse tablets use the tablet panel',()=>{
+  assert.equal(phoneLayout({touch:true,fine:true,width:1366,height:768}),'desktop');
+  assert.equal(phoneLayout({touch:true,width:1180,height:820}),'tablet');
+  assert.equal(phoneLayout({touch:true,width:932,height:430}),'landscape');
+});
 El.prototype.after=function(el){this.parentNode.insertBefore(el,this.parentNode.children[this.parentNode.children.indexOf(this)+1]);};
 El.prototype.prepend=function(el){this.insertBefore(el,this.firstChild);};
 El.prototype.replaceWith=function(el){const p=this.parentNode;p.insertBefore(el,this);this.remove();};
