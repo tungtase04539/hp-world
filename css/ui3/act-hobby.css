@@ -136,3 +136,37 @@
  .hobby-checkin-grid .hobby-stamps{grid-template-columns:repeat(2,minmax(0,1fr))}
  .hobby-current .hobby-stamp-badge{height:96px}
 }
+
+/* Compact v21 hobby shell. Disclosures retain real inventory counts. */
+.act-hobby .act-body{display:flex;flex-direction:column}
+.act-hobby .hobby-shell{display:flex;flex:1;flex-direction:column;gap:var(--space-3);min-height:0;width:100%;padding:0}
+.hobby-tabs{gap:var(--space-2);flex:none}
+.act-hobby .hobby-tabs .pc-btn{min-height:44px;padding:var(--space-2);font:var(--label-weight) var(--label-size)/var(--label-line) var(--font-ui)}
+.hobby-grid{display:grid;grid-template-columns:minmax(0,1fr) 232px;gap:var(--space-3);align-items:start;min-height:0}
+.hobby-fish-grid{display:flex;flex-direction:column;gap:var(--space-3);flex:1;overflow:auto;overscroll-behavior:contain}
+.hobby-fish-grid>.hobby-main{width:100%;flex:none}
+.hobby-fish-grid>.hobby-sidebar{width:100%;flex:none;display:flex;flex-direction:row;gap:var(--space-3);align-items:start}
+.hobby-fish-grid .hobby-sidebar>details{flex:1;min-width:0}
+.hobby-fish-grid .hobby-playfield{min-height:216px}
+.hobby-shell>.hobby-primary{flex:none}
+.act-hobby .hobby-primary{min-height:48px!important;font:700 var(--body-size)/var(--body-line) var(--font-display)!important}
+.hobby-card{gap:var(--space-2);padding:var(--space-3);border-radius:var(--radius-icon);box-shadow:none}
+.hobby-card summary,.hobby-shop summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font:var(--label-weight) var(--label-size)/var(--label-line) var(--font-ui)}
+.hobby-card:not([open]):is(details)>*:not(summary){display:none}
+.hobby-card-row{font:var(--body-s-weight) var(--body-s-size)/var(--body-s-line) var(--font-ui)}
+.hobby-card-row strong{font:var(--data-m-weight) var(--data-m-size)/var(--data-m-line) var(--font-data)}
+.hobby-status{top:var(--space-3);bottom:auto;right:auto;left:var(--space-3);max-width:calc(100% - 24px);min-height:36px;font:var(--label-weight) var(--label-size)/var(--label-line) var(--font-ui)}
+.hobby-reel{position:absolute;left:var(--space-3);right:var(--space-3);bottom:var(--space-3);z-index:2;background:var(--card)}
+.hobby-list li{padding:var(--space-2);flex-wrap:wrap;gap:var(--space-2);font:var(--micro-weight) var(--micro-size)/var(--micro-line) var(--font-ui)}
+@media(max-width:700px) and (min-height:501px){
+ .act-hobby .hobby-tabs{position:sticky;top:0;background:var(--glass-solid)}
+ .hobby-fish-grid .hobby-playfield{min-height:170px}
+ .hobby-fish-grid>.hobby-sidebar{flex-direction:column}
+ .hobby-fish-grid>.hobby-sidebar>details{width:100%;flex:none}
+}
+@media(max-height:500px){
+ .hobby-fish-grid .hobby-playfield{min-height:136px}
+ .hobby-grid{display:grid;grid-template-columns:minmax(0,1fr) 232px}
+ .hobby-fish-grid{display:flex;flex-direction:column}
+ .hobby-fish-grid>.hobby-sidebar{flex-direction:row}
+}
