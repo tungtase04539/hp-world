@@ -7,7 +7,8 @@ const setText = (el, value) => { if (el.textContent !== value) el.textContent = 
 
 // Mounted only when the input controller selects body.touch. Desktop markup,
 // handlers and styles remain owned by the existing HUD.
-export function initLeanHUD({hud, groups, toggles, objective}) {
+export function initLeanHUD({hud, groups, toggles, objective, layout = null}) {
+  let activeLayout = layout || (document.body.classList.contains('touch') ? {kind:'phone'} : {kind:'pc'});
   let active = false, prefs, timer, titleTimer, idle = false, showTitle = false;
   let guide, copy, distance, ring, objectiveData = null, turn = null, stampCount = null;
   let nearTurn = false, queued = false;
@@ -64,7 +65,13 @@ export function initLeanHUD({hud, groups, toggles, objective}) {
   function queueGuidance() { if (!queued) { queued = true; queueMicrotask(guidance); } }
   function discover() {
     const launcher = document.getElementById('phoneLauncher');
-    if (launcher && launcher.parentNode !== groups.top) groups.top.insertBefore(launcher, groups.top.firstChild);
+    if (launcher) {
+      // Keep the launcher beside (rather than inside) the status body. The
+      // status body is inert/hidden when its text collapses; the phone button
+      // must remain the live hit target in that state.
+      const host = groups.top;
+      if (host && launcher.parentNode !== host) host.insertBefore(launcher, host.firstChild);
+    }
     const next = document.getElementById('map2Turn');
     if (next && next !== turn) {
       turn = next;
@@ -75,8 +82,13 @@ export function initLeanHUD({hud, groups, toggles, objective}) {
     if (stamps && stamps !== stampCount) { stampCount = stamps; new MutationObserver(queueGuidance).observe(stamps, {childList:true, characterData:true, subtree:true}); queueGuidance(); }
   }
   function activate() {
-    if (active || !document.body.classList.contains('touch')) return;
+    // PC uses the same state machine (4 s fade, collapse persistence and
+    // no-fade preference) while keeping its own geometry. Touch layouts still
+    // wait for the real `body.touch` signal from input.js.
+    const touchLayout = activeLayout.kind === 'phone' || activeLayout.kind === 'tablet';
+    if (active || (touchLayout && !document.body.classList.contains('touch'))) return;
     active = true; prefs = readLeanPreferences(); hud.classList.add('lean-touch');
+    hud.classList.add('lean-' + activeLayout.kind);
     guide = document.createElement('span'); guide.className = 'lean-guide';
     ring = document.createElement('span'); ring.className = 'lean-guide-ring'; ring.setAttribute('aria-hidden', 'true'); ring.append(icon('flag', {size:18}));
     copy = document.createElement('span'); copy.className = 'lean-guide-copy';
@@ -110,6 +122,15 @@ export function initLeanHUD({hud, groups, toggles, objective}) {
     onLangChange(() => { render(); guidance(); });
     discover(); guidance(); render(); wake();
   }
+  document.addEventListener('hp:hud-layout', e => {
+    const next = e.detail;
+    if (!next?.kind) return;
+    activeLayout = next;
+    for (const kind of ['phone', 'tablet', 'pc']) hud.classList.toggle('lean-' + kind, kind === next.kind);
+    discover();
+    activate();
+    if (active) { render(); guidance(); }
+  });
   new MutationObserver(activate).observe(document.body, {attributes:true, attributeFilter:['class']});
   activate();
 }

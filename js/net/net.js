@@ -383,6 +383,7 @@ function build(deps) {
   const pill = document.createElement('button');
   pill.id = 'netStatus'; pill.type = 'button'; pill.className = 'hidden';
   const btnChat = document.createElement('button');
+  btnChat.setAttribute('aria-keyshortcuts', 'T');
   btnChat.id = 'btnChat'; btnChat.type = 'button'; btnChat.textContent = '💬'; btnChat.className = 'hidden';
   if (topRight) { topRight.insertBefore(pill, topRight.firstChild); topRight.insertBefore(btnChat, document.getElementById('btnMoto')); }
   pill.addEventListener('click', (e) => {

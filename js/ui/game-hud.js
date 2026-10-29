@@ -7,6 +7,7 @@ import {GROUPS, preferences, folded} from './hud-state.js';
 import {openPhone} from '../phone/registry.js';
 import {threshold} from '../shared/talent/core.js';
 import {validateSnapshot, SOLO_KEY} from '../talent/ui/model.js';
+import {hudLayout, applyHUDLayout} from './hud-layout.js';
 
 const labels = {
   left:['Nhân vật và nhiệm vụ','Character and quests'],right:['Menu','Menu'],top:['Giờ và thời tiết','Time and weather'],
@@ -18,13 +19,22 @@ let instance;
 export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWallet=()=>null}={}) {
   if (instance) return instance;
   const hud = document.getElementById('hud'); if (!hud) return;
-  const portrait = matchMedia('(max-width:600px) and (orientation:portrait)').matches;
+  let layout = applyHUDLayout(hudLayout());
+  const portrait = layout.phone && layout.height >= layout.width;
   let owner = 'solo', prefs, strolling = false, autoStrolling = false, hidden = false, lastAction = performance.now(), unread = 0;
   const groups = {}, toggles = {}, bodies = {}, notices=Object.fromEntries(GROUPS.map(id=>[id,0]));
   const read = () => { try { return preferences(JSON.parse(localStorage.getItem('hp3d.hud.v1.'+owner) || '{}'),portrait); } catch { return preferences({},portrait); } };
   prefs = read();
   const save = () => { try { localStorage.setItem('hp3d.hud.v1.'+owner,JSON.stringify(prefs)); } catch {} };
   hud.classList.add('pc-game-hud');
+  hud.dataset.hudLayout = layout.kind;
+  window.addEventListener('resize', () => {
+    const next = applyHUDLayout(hudLayout());
+    layout = next;
+    hud.dataset.hudLayout = next.kind;
+    identity && (identity.hidden = next.kind !== 'phone');
+    document.dispatchEvent(new CustomEvent('hp:hud-layout', {detail: next}));
+  }, {passive:true});
   for (const id of GROUPS) {
     const group = document.createElement('section'); group.id = 'hud-'+id; group.className = 'hud-group';
     const toggle = document.createElement('button'); toggle.type = 'button'; toggle.className = 'hud-toggle'; toggle.dataset.coach = 'hud.'+id; toggle.append(icon(glyphs[id]));
@@ -61,6 +71,10 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
   const avatar=document.createElement('span'); avatar.className='hud-avatar';
   avatar.setAttribute('aria-hidden','true');
   const name=document.createElement('strong'); identity.append(avatar,name); bodies.left.prepend(identity);
+  // Avatar/level/XP live on the phone Home header. Keep the node for stable
+  // HUD hooks, but remove the player card from desktop and tablet geometry.
+  identity.hidden = layout.kind !== 'phone';
+  identity.dataset.hudRemoved = layout.kind !== 'phone' ? 'player-card' : '';
   const level=document.createElement('span'),xp=document.createElement('progress'),talentPoint=document.createElement('button');level.className='hud-level';xp.className='hud-xp';talentPoint.type='button';talentPoint.className='hud-talent-point';talentPoint.hidden=true;talentPoint.onclick=()=>openPhone('talents');talentPoint.append(icon('spark',{size:16}),document.createElement('span'));identity.append(level,xp,talentPoint);
   let talentSnapshot=null;
   let nextTalentRead=0,talentReading=false;
@@ -124,14 +138,14 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
       coachOpen[id]=!closed;
       groups[id].classList.toggle('is-folded',closed); bodies[id].inert=closed; bodies[id].setAttribute('aria-hidden',String(closed));
       const label=text(labels[id])+' · '+prefs.keys[id]; toggles[id].title=label; toggles[id].setAttribute('aria-label',label); toggles[id].setAttribute('aria-expanded',String(!closed));
-      toggles[id].setAttribute('aria-keyshortcuts',prefs.keys[id]);
+      toggles[id].setAttribute('aria-keyshortcuts',layout.kind === 'pc' && id === 'map' ? 'M' : prefs.keys[id]);
       if(id==='right'){toggles[id].title=toggles[id].ariaLabel=text(labels.right)+' · '+prefs.keys.right;toggles[id].removeAttribute('aria-expanded');toggles[id].removeAttribute('aria-controls');}
     }
     hud.classList.toggle('hud-away',hidden); hud.classList.toggle('hud-strolling',strolling);
     document.body.classList.toggle('pc-hud-hidden',hidden);
     restore.hidden=!hidden; restore.title=text(labels.all)+' · '+prefs.keys.all; restore.setAttribute('aria-label',restore.title);
     setLargeText(prefs.large); count.textContent=unread ? String(Math.min(unread,99)) : '';
-    emotes.title=emotes.ariaLabel=text(['Động tác · V','Emotes · V']);
+    emotes.title=emotes.ariaLabel=text(['Động tác · G','Emotes · G']);
     document.querySelectorAll('.hud-settings [data-hud-pref]').forEach(input=>{input.checked=prefs[input.dataset.hudPref];});
     document.querySelectorAll('.hud-settings [data-hud-binding]').forEach(select=>{select.value=prefs.keys[select.dataset.hudBinding];});
   }
@@ -158,6 +172,8 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
   // Attach late multiplayer controls once, observing only child additions (not style/text mutations).
   function attach() {
     for(const id of ['chatBox','btnChat','btnWheel','voiceHud','micHud']) move(id,'bottom');
+    const chatButton=document.getElementById('btnChat');
+    if(chatButton) chatButton.setAttribute('aria-keyshortcuts','T');
     const controls={btnWardrobe:'wardrobe',btnShare:'share',btnMoto:'vehicle-enter',btnHelp:'info',btnQuest3:'quest',accountBtn:'passport',demoFeedbackButton:'feedback',btnSound:'speaker',btnLang:'flag',btnAppearance:'edit'};
     for(const [id,glyph] of Object.entries(controls)){
       const b=document.getElementById(id);if(!b || b.querySelector('use')?.getAttribute('href')?.endsWith('#pc-'+glyph))continue;
@@ -218,5 +234,5 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
     hud.classList.toggle('hud-moving',prefs.auto&&strolling);
     const next=document.getElementById('chatLog');if(next!==log){log=next;logObserver.disconnect();if(log)logObserver.observe(log,{childList:true});}
   }
-  render(); initLeanHUD({hud,groups,toggles,objective}); instance={update,wake,settings,heading};return instance;
+  render(); initLeanHUD({hud,groups,toggles,objective,layout}); instance={update,wake,settings,heading};return instance;
 }

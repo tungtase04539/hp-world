@@ -18,7 +18,8 @@ export function saveLeanPreferences(value, storage) {
 export function vehicleSlot(mounted, action) {
   return mounted ? 'leave' : action?.kind === 'mount' ? 'enter' : 'call';
 }
-export function leanState(prefs, { idle = false, nearTurn = false, guidance = false, mounted = false, action = null } = {}) {
+export function leanState(prefs, { idle = false, nearTurn = false, guidance = false, mounted = false, action = null, layout = 'touch' } = {}) {
+  const permanent = layout === 'pc' ? (mounted ? 5 : 4) : (mounted ? 6 : 7);
   return { iconOpacity: idle && !prefs.noFade ? .4 : 1,
     mapOpacity: idle && !prefs.noFade && !nearTurn ? .6 : 1,
     heroOpacity: idle && !prefs.noFade ? .6 : 1,
@@ -26,6 +27,8 @@ export function leanState(prefs, { idle = false, nearTurn = false, guidance = fa
     guidanceCollapsed: !nearTurn && (idle || prefs.guidanceCollapsed),
     vehicle: vehicleSlot(mounted, action),
     hero: mounted ? 'horn' : action && !['mount', 'dismount'].includes(action.kind) ? 'interact' : null,
-    // Phone, map, chat, vehicle, optional guidance/jump/hero. The stick is transient.
-    permanentCount: 4 + Number(guidance) + Number(!mounted) + Number(!!mounted || !!action && !['mount', 'dismount'].includes(action.kind)) };
+    // PC keeps phone/status, one guidance line, map and chat while walking;
+    // driving adds the persistent speed dial. Touch keeps its phone/tablet
+    // vehicle and contextual slots. The stick is transient on both.
+    permanentCount: permanent };
 }
