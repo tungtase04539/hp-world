@@ -99,24 +99,21 @@ export function initLife(ctx) {
     if(rhythmMusic&&exercise&&exercise.point===active.id&&t-exercise.start<=180000&&morning(hour)&&near(ctx.pState.pos,active,12)&&t-lastSound>=1000){lastSound=t;sound('beat',true);}
   });
   function mount(host,phone,params) {
-    let alive=true,rendered=null,chess=null,renderedChess=null,renderedChessPending=null,feedback=null,feedbackUntil=0,views={},best=0,pressUntil=0;
+    let alive=true,rendered=null,chess=null,renderedChess=null,renderedChessPending=null,feedback=null,feedbackUntil=0,views={},best=0,pressUntil=0,selectedDrink=null,ordering=false,detailsOpen=false;
     const noStamps=[];
     const en=phone.lang==='en',tr=(vi,english)=>en?english:vi;
     if(phone.activityOverlay&&params?.point)active=LIFE_POINTS.find(p=>p.id===params.point)||null;
     const root=el('section',undefined,phone.activityOverlay?(active?.kind!=='chess'?'pc-life act-life-shell':'pc-life'):'pc-kit pc-life');
     const body=el('div',undefined,'act-life-content'),bottom=el('div',undefined,'act-life-bottom'),notice=el('p','','life-notice');
     notice.setAttribute('role','status');
-    const retry=el('button',tr('Thử lại yêu cầu đang chờ','Retry pending request'),'pc-btn');
+    const retry=el('button',tr('Thử lại','Retry'),'pc-btn');retry.setAttribute('aria-label',tr('Thử lại yêu cầu đang chờ','Retry pending request'));
     retry.type='button';retry.hidden=true;
     retry.onclick=()=>{if(pending){active=LIFE_POINTS.find(p=>p.id===pending.point);act(pending.action,pending.extra);}};
     root.append(notice,retry,body);if(phone.activityOverlay&&active?.kind!=='chess')root.append(bottom);host.append(root);
     const dialog=root.closest('.act-overlay');
     if(dialog&&active?.kind!=='chess'){
       dialog.classList.add('act-life-overlay','act-life-'+active.kind+'-overlay');
-      const close=el('button',undefined,'act-life-close');close.type='button';close.setAttribute('aria-label',tr('Rời và đóng hoạt động','Leave and close activity'));close.append(ui3Icon('close',{size:22}));close.onclick=()=>states.get(active?.id)?.you>=0?act('leave'):phone.close();
-      dialog.querySelector('.act-header')?.append(close);
-      dialog.querySelector('.act-shrink')?.setAttribute('aria-label',tr('Thu nhỏ','Minimize'));
-      dialog.querySelector('.act-shrink')?.replaceChildren(ui3Icon('minus',{size:22}));
+      phone.overlay?.setExit?.(()=>states.get(active?.id)?.you>=0?act('leave'):phone.close());
     }
     for(const name of ['keydown','keyup','pointerdown','wheel'])root.addEventListener(name,event=>event.stopPropagation());
     const reduced=()=>ctx.cam?.reduceMotion===true||document.documentElement.dataset.pcMotion==='reduce'||matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -149,7 +146,7 @@ export function initLife(ctx) {
       }
       if(r?.ok&&action==='leave'&&p.kind==='cafe')standUp(ctx);
       if(!alive)return r;
-      if(r?.ok&&action==='drink')ctx.resident?.signal('life:drink');
+      if(r?.ok&&action==='drink'){selectedDrink=null;ctx.resident?.signal('life:drink');}
       if(r?.ok&&['join','drink','exercise','beat','kick'].includes(action))document.dispatchEvent(new CustomEvent('hp3d:experience-complete',{detail:{source:p.id}}));
       if(!r){notice.textContent=tr('Đang xử lý…','Working…');return;}
       if(action==='kick'){
@@ -176,43 +173,59 @@ export function initLife(ctx) {
       stack.setAttribute('aria-hidden','true');
       for(let i=0;i<Math.min(6,s.players);i++)stack.append(el('span',undefined,'act-life-avatar'+(i===s.you?' is-you':'')));
       line.append(stack,el('span',tr('Có mặt ','Present ')+s.players));
-      if(p.kind==='cafe'&&s.you>=0)line.append(el('span',tr('Đang ngồi cùng bàn','Sitting at the table'),'act-life-chip'));
+      if(p.kind==='cafe'&&s.you>=0)line.append(el('span',tr('Đang ngồi','Seated'),'act-life-chip'));
       body.append(line);return line;
     }
     const exerciseLive=(p,s,t=activityNow())=>p.kind==='exercise'&&s?.you>=0&&s?.progress?.exercise?.point===p.id&&t-s.progress.exercise.start<=180000&&morning(ctx.dayNight.activityHour(t));
     function footer(p,s){
+      const details=el('details',undefined,'act-life-details');details.open=detailsOpen;details.append(el('summary',tr('Chi tiết','Details')));details.ontoggle=()=>{detailsOpen=details.open;};
       const actions=el('footer',undefined,'act-life-actions');
-      const route=button(actions,tr('Chỉ đường','Directions'),()=>{setDestination({...p,label:en?p.en:p.vi});phone.openApp('maps');},'directions');route.prepend(ui3Icon('navigate',{size:18}));
-      button(actions,tr('Các điểm khác','Other places'),()=>phone.openApp('activities'),'directory');
-      if(exerciseLive(p,s)){const restart=button(actions,tr('Bài tập mới','New exercise'),()=>act('exercise'),'exercise');restart.dataset.coach='life.exercise.join';}
-      if(s?.you>=0)button(actions,p.kind==='cafe'?tr('Đứng dậy','Stand up'):p.kind==='shuttle'?tr('Rời vòng','Leave circle'):tr('Rời nhóm tập','Leave exercise'),()=>act('leave'),'leave').setAttribute('aria-label',tr('Rời hoạt động','Leave activity'));
+      for(const cls of ['act-life-presence','act-life-awards']){const node=body.querySelector('.'+cls);if(node)details.append(node);}
+      const route=button(details,tr('Chỉ đường','Directions'),()=>{setDestination({...p,label:en?p.en:p.vi});phone.openApp('maps');},'directions');route.prepend(ui3Icon('navigate',{size:18}));
+      const directory=button(details,tr('Điểm khác','Other spots'),()=>phone.openApp('activities'),'directory');directory.prepend(ui3Icon('activities',{size:18}));
+      if(exerciseLive(p,s)){const restart=button(details,tr('Bài tập mới','New exercise'),()=>act('exercise'),'exercise');restart.dataset.coach='life.exercise.join';}
+      if(s?.you>=0){const label=p.kind==='cafe'?tr('Đứng dậy','Stand up'):p.kind==='shuttle'?tr('Rời vòng','Leave circle'):tr('Rời nhóm tập','Leave exercise');button(details,label,()=>act('leave'),'leave').setAttribute('aria-label',label+tr(', rời hoạt động',', leave activity'));}
+      body.append(details);
+      if(views.cafe){
+        const selected=DRINKS.find(d=>d.id===selectedDrink),balance=views.cafe.balance;
+        const order=button(actions,selected?tr('Gọi món · ','Order · ')+money(selected.price):tr('Chọn một món','Choose a drink'),async()=>{
+          if(!selected||ordering||!views.cafe?.joined)return;
+          ordering=true;rendered=null;render();
+          try{await act('drink',{item:selected.id});}finally{ordering=false;if(alive){rendered=null;render();}}
+        },'order');order.classList.add('act-primary');order.disabled=!views.cafe.joined||!selected||ordering||!!pending||Number.isFinite(balance)&&balance<selected.price;
+        if(views.cafe.chat){const chat=views.cafe.chat;const b=button(actions,tr('Chat bàn','Table chat'),()=>{phone.close();chat.setChannel('bench');chat.open();},'chat');b.prepend(ui3Icon('messages',{size:18}));}
+      }
+      if(views.primary)actions.append(views.primary);
       bottom.append(actions);
     }
     function cafe(p,s){
+      phone.overlay?.setHelp?.([tr('Chọn món rồi bấm Gọi món','Choose a drink, then Order.'),tr('Ghé thường để thành khách quen','Visit often to become a regular.'),tr('Chat bàn: nói với người cùng bàn','Table chat: talk at your table.')]);
       const hostCard=el('div',undefined,'act-life-host'),mark=el('span',undefined,'act-life-host-mark');mark.append(ui3Icon('user',{size:22}));
       const copy=el('div');copy.append(el('span',tr('Chủ quán','Cafe host'),'act-life-eyebrow'),el('p',tr('“Ngồi nghỉ đã, uống gì tôi lấy?”','“Take a seat. What would you like?”')));hostCard.append(mark,copy);body.append(hostCard);
       presence(s,p);
       const joined=s?.you>=0;
-      if(!joined){const join=button(body,tr('Ngồi cùng bàn','Sit at this table'),()=>act('join'),'join');join.dataset.coach='life.cafe.join';join.classList.add('act-primary');}
+      if(!joined){const join=button(body,tr('Ngồi cùng bàn','Sit down'),()=>act('join'),'join');join.dataset.coach='life.cafe.join';join.classList.add('act-primary');}
+      const balance=Number.isFinite(s?.balance)?s.balance:s?.progress?.drink?.balance;
       const menu=el('div',undefined,'act-life-menu');menu.setAttribute('role','group');menu.setAttribute('aria-label',tr('Thực đơn','Menu'));
       for(const d of DRINKS){
-        const drink=button(menu,'',()=>act('drink',{item:d.id}),'drink-'+d.id);drink.className='act-life-drink';
-        drink.dataset.coach=d.id==='tea'?'life.cafe.drink':'life.drink.'+d.id;drink.disabled=!joined;
+        const drink=button(menu,'',()=>{selectedDrink=d.id;rendered=null;render();},'drink-'+d.id);drink.className='act-life-drink';
+        const last=s?.progress?.drink?.item===d.id,selected=selectedDrink===d.id;
+        drink.dataset.coach=d.id==='tea'?'life.cafe.drink':'life.drink.'+d.id;drink.disabled=!joined||ordering||last||Number.isFinite(balance)&&balance<d.price;
         drink.setAttribute('aria-label',(en?d.en:d.vi)+' · '+money(d.price));
-        const last=s?.progress?.drink?.item===d.id;drink.classList.toggle('is-last',last);
+        drink.setAttribute('aria-pressed',String(selected));drink.classList.toggle('is-last',last);drink.classList.toggle('is-selected',selected);
         const glyph=el('span',undefined,'act-life-drink-icon');glyph.append(ui3Icon('tea',{size:30}));
-        drink.append(glyph,el('span',en?d.en:d.vi,'act-life-drink-name'),el('span',money(d.price),'act-life-price'),el('span',last?tr('Vừa gọi','Last ordered'):tr('Gọi','Order'),'act-life-drink-state'));
+        const state=el('span',last?tr('Vừa gọi','Last ordered'):selected?tr('Đã chọn','Selected'):tr('Chọn','Choose'),'act-life-drink-state');
+        drink.append(glyph,el('span',en?d.en:d.vi,'act-life-drink-name'),el('span',money(d.price),'act-life-price'),state);
       }
       body.append(menu);
       // Online only returns the balance after an accepted drink. Label that snapshot accurately.
-      const balance=Number.isFinite(s?.balance)?s.balance:s?.progress?.drink?.balance;
       if(Number.isFinite(balance)){
-        const wallet=el('div',undefined,'act-life-wallet'),amount=el('div');amount.append(el('span',Number.isFinite(s?.balance)?tr('Ví của bạn','Your wallet'):tr('Ví sau lần gọi nước','Balance after last order'),'act-life-eyebrow'),el('strong',money(balance),'act-life-wallet-value'));wallet.append(amount);
-        const last=DRINKS.find(d=>d.id===s?.progress?.drink?.item);if(last)wallet.append(el('span',tr('Vừa gọi: ','Last order: ')+(en?last.en:last.vi)+' · '+money(last.price),'act-life-wallet-note'));body.append(wallet);
+        const wallet=el('div',undefined,'act-life-wallet'),amount=el('div');amount.append(el('span',Number.isFinite(s?.balance)?tr('Ví','Wallet'):tr('Ví sau lần gọi','After last order'),'act-life-eyebrow'),el('strong',money(balance),'act-life-wallet-value'));wallet.append(amount);body.append(wallet);
       }
+      views.cafe={joined,balance};
       if(joined&&online()){
         const chat=ctx.net?.chat?.(),available=chat?.channels?.().some(c=>c.id==='bench');
-        if(available)button(body,tr('Chat bàn · Ghế đá','Table chat · Bench'),()=>{phone.close();chat.setChannel('bench');chat.open();},'chat').classList.add('act-primary');
+        if(available)views.cafe.chat=chat;
       }
     }
     function exercise(p,s){
@@ -290,10 +303,11 @@ export function initLife(ctx) {
         const visible=s?{players:s.players,you:s.you,progress:s.progress,balance:s.balance,achievements:s.achievements,flight:s.flight,hits:s.hits}:s;
         const metres=active?Math.round(Math.hypot(active.x-ctx.pState.pos.x,active.z-ctx.pState.pos.z)):0;
         const benchChat=active?.kind==='cafe'&&online()&&ctx.net?.chat?.()?.channels?.().some(c=>c.id==='bench');
-        signature=JSON.stringify([active?.id,visible,metres,pending?.requestId,rhythmMusic,active&&exerciseLive(active,s,now),benchChat,Math.floor(now/60000)]);
+        signature=JSON.stringify([active?.id,visible,metres,pending?.requestId,rhythmMusic,active&&exerciseLive(active,s,now),benchChat,Math.floor(now/60000),selectedDrink,ordering]);
       }
       if(signature===rendered)return;rendered=signature;retry.hidden=!phone.activityOverlay||!pending;
       const moreWasOpen=body.querySelector('.a4-life-more')?.open;
+      detailsOpen=body.querySelector('.act-life-details')?.open??detailsOpen;
       const focused=root.contains(document.activeElement)?document.activeElement.dataset.action:null;
       body.replaceChildren();bottom.replaceChildren();views={};
       if(!phone.activityOverlay){

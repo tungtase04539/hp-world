@@ -86,7 +86,7 @@
 @media(prefers-reduced-motion:reduce){.act-overlay *{animation:none!important;transition:opacity 150ms!important}}
 
 /* ACT-COMPACT: the frame has one owner. :where keeps every view at (0,1,0). */
-.act-overlay{box-sizing:border-box;position:fixed;inset:0;margin:auto;flex-direction:column;width:min(760px,calc(100vw * 760 / 1440),calc(100vw - 2*max(32px,10vw)));max-width:none;height:min(480px,76dvh,calc(100dvh - 160px),760px);max-height:min(76dvh,calc(100dvh - 160px),760px);padding:0;overflow:hidden;border:1px solid var(--activity-edge);border-radius:var(--radius-tile);background:var(--glass-solid);color:var(--ink);box-shadow:var(--activity-shadow),var(--rim-hi);isolation:isolate;will-change:transform}
+.act-overlay{box-sizing:border-box;position:fixed;inset:0;margin:auto;flex-direction:column;width:min(760px,calc(100vw * 760 / 1440),calc(100vw - 2*max(32px,10vw)));max-width:none;height:min(540px,76dvh,calc(100dvh - 160px),760px);max-height:min(76dvh,calc(100dvh - 160px),760px);padding:0;overflow:hidden;border:1px solid var(--activity-edge);border-radius:var(--radius-tile);background:var(--glass-solid);color:var(--ink);box-shadow:var(--activity-shadow),var(--rim-hi);isolation:isolate;will-change:transform}
 .act-overlay[open]{display:flex}
 .act-overlay:where(.act-life-exercise-overlay,.act-life-shuttle-overlay){height:min(540px,76dvh,calc(100dvh - 160px),760px)}
 .act-overlay:where(.act-hobby){height:min(580px,76dvh,calc(100dvh - 160px),760px)}

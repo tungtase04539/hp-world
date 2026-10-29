@@ -50,11 +50,12 @@ function fixture(id,{missing=false,online=false,directory=false}={}){
  return{host,dialog,action,press,flush,space,calls,states,chessUpdates,ctx:deps.ctx,poll:()=>command(point,'poll'),advance:n=>now+=n,setBench:v=>hasBench=v,app,get cleared(){return cleared;},get closed(){return closed;},get chat(){return{opened:chatOpened,channel};},el};
 }
 
-test('cafe renders actual prices; pointerdown seats/orders exactly once; absent data stays absent',async()=>{
+test('cafe renders actual prices; selecting never charges and only Order pays once; absent data stays absent',async()=>{
  const f=fixture('opera-tea');await f.flush();assert.equal(f.host.querySelectorAll('.act-life-drink').length,4);
  for(const d of DRINKS){assert.equal(f.action('drink-'+d.id).disabled,true);assert.ok(f.action('drink-'+d.id).textContent.includes(d.price.toLocaleString('vi-VN')));}
  await f.press('join');assert.equal(f.action('drink-tea').disabled,false);
  const before=f.states.get('opera-tea').balance,b=f.action('drink-tea');b.onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});b.onclick({detail:1});await f.flush();
+ assert.equal(f.states.get('opera-tea').balance,before,'selection is free');assert.equal(f.calls.filter(c=>c.action==='drink').length,0);assert.equal(f.action('drink-tea').attrs['aria-pressed'],'true');await f.press('order');
  assert.equal(f.states.get('opera-tea').balance,before-3000);assert.equal(f.calls.filter(c=>c.action==='drink').length,1);assert.match(f.host.textContent,/Vừa gọi/);await f.press('leave');assert.equal(f.closed,1);
  const absent=fixture('opera-tea',{missing:true});await absent.flush();for(const cls of ['wallet','presence','awards'])assert.equal(absent.host.querySelector('.act-life-'+cls),null);
 });
@@ -70,7 +71,7 @@ test('shuttle primary join/kick, flight feedback, Space typing/repeat guard and 
 
 test('cafe chat appears when the real Bench channel becomes available and routes through it',async()=>{
  const f=fixture('opera-tea',{online:true});await f.flush();await f.press('join');assert.equal(f.action('chat'),null);
- f.setBench(true);await f.flush();assert.ok(f.action('chat'));assert.ok(f.action('chat').className.includes('act-primary'));
+ f.setBench(true);await f.flush();assert.ok(f.action('chat'));assert.ok(f.action('order').className.includes('act-primary'));
  await f.press('chat');assert.equal(f.closed,1);assert.deepEqual(f.chat,{opened:true,channel:'bench'});
 });
 
@@ -107,12 +108,14 @@ test('synthesized activity audio obeys mute and master/category gain',()=>{
  settings.muted=true;sound('kick');assert.equal(gains.length,2);settings.muted=false;settings.master=0;sound('beat',true);assert.equal(gains.length,2);
 });
 
-test('touch scrolling across a cafe drink never spends, while a stationary release does',async()=>{
+test('touch scrolling never selects or spends; a stationary release selects, then Order pays',async()=>{
  const f=fixture('opera-tea');await f.flush();await f.press('join');const before=f.states.get('opera-tea').balance;
  const event={button:0,pointerType:'touch',pointerId:4,clientX:10,clientY:10,preventDefault(){}};
  let b=f.action('drink-tea');b.onpointerdown(event);await f.flush();assert.equal(f.states.get('opera-tea').balance,before);
- b.onpointermove({...event,clientY:40});b.onpointerup({...event,clientY:40});b.onclick({detail:1});await f.flush();assert.equal(f.states.get('opera-tea').balance,before);
- b.onpointerdown(event);b.onpointerup(event);b.onclick({detail:1});await f.flush();assert.equal(f.states.get('opera-tea').balance,before-3000);
+ b.onpointermove({...event,clientY:40});b.onpointerup({...event,clientY:40});b.onclick({detail:1});await f.flush();assert.equal(f.states.get('opera-tea').balance,before);assert.equal(f.action('order').disabled,true);
+ b.onpointerdown(event);b.onpointerup(event);b.onclick({detail:1});await f.flush();assert.equal(f.states.get('opera-tea').balance,before);assert.equal(f.action('order').disabled,false);
+ const order=f.action('order');order.onpointerdown(event);order.onpointermove({...event,clientY:40});order.onpointerup({...event,clientY:40});order.onclick({detail:1});await f.flush();assert.equal(f.states.get('opera-tea').balance,before,'scroll across Order is also free');
+ order.onpointerdown(event);order.onpointerup(event);order.onclick({detail:1});await f.flush();assert.equal(f.states.get('opera-tea').balance,before-3000);assert.equal(f.calls.filter(c=>c.action==='drink').length,1);
 });
 
 
