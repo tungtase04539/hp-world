@@ -81,7 +81,7 @@ try{
   await open('settings');
   const scale=p.locator('.u3-apps4-settings input[type=range]').last();
   await scale.fill('1.5');await scale.dispatchEvent('input');
-  const motion=p.locator('.u3-apps4-settings .a4-section').filter({hasText:'Chữ & hiển thị'}).locator('input[type=checkbox]').first();
+  const motion=p.getByRole('checkbox',{name:/^Giảm hiệu ứng/});
   assert.ok(await motion.isChecked());
   for(const theme of ['day','night','auto']){
    const pick=p.locator('.u3-apps4-settings .a4-choices').first().locator('label').nth({auto:0,day:1,night:2}[theme]);
@@ -126,6 +126,7 @@ try{
    run.checks.push({keyboard:'Enter and Space activate Jump once each'});await shot('touch-input');await cdp.detach();
   }
   // Account reconnect/reload must retain the same local display preferences.
+  await p.evaluate(async()=>(await import('/js/boot_session.js')).markBootNavigation());
   await p.reload({waitUntil:'domcontentloaded'});
   await p.waitForFunction(()=>typeof document.querySelector('[data-out-theme="night"]')?.onclick==='function');
   await p.locator('#brandPlay').click();

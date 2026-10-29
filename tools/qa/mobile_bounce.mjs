@@ -47,7 +47,7 @@ const ANDROID='Mozilla/5.0 (Linux; Android 15; SM-S928B) AppleWebKit/537.36 (KHT
 const IPHONE='Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
 const networks={fast3g:{offline:false,latency:150,downloadThroughput:1.6*1024*1024/8,uploadThroughput:750*1024/8,connectionType:'cellular3g'},'4g':{offline:false,latency:40,downloadThroughput:10*1024*1024/8,uploadThroughput:5*1024*1024/8,connectionType:'cellular4g'}};
 
-async function contextFor(row,{instrument=true,existingContext=null}={}){
+async function contextFor(row,{instrument=!process.argv.includes('--functional'),existingContext=null}={}){
   const viewport=row.orientation==='landscape'?{width:844,height:390}:{width:390,height:844};
   const ctx=existingContext||await browser.newContext({viewport,hasTouch:true,isMobile:true,deviceScaleFactor:3,userAgent:row.ios?IPHONE:ANDROID,serviceWorkers:'block'});
   if(!existingContext){
