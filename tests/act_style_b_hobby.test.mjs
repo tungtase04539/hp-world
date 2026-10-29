@@ -127,3 +127,27 @@ test('kite frame reuses line elements, writes only changed values, and stays rel
   for(let i=0;i<10;i++)f.frame(.1);assert.equal(slider.value,target,'release target must not continue toward 45m');assert.ok(writes>0);
  }finally{f.cleanup();}
 });
+
+test('a 60Hz kite hold writes its rounded target at most eight times per second',async()=>{
+ const f=await fixture({items:{life2_kite_phuong:1},pos:contract.KITE_FIELDS[0]});try{
+  await f.mount('kite');await f.buttons().find(e=>e.dataset.coach==='life.kite.fly').onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});f.frame(0);
+  const slider=all(f.root).find(e=>e.tagName==='input');let value=slider.value,writes=0;
+  Object.defineProperty(slider,'value',{get:()=>value,set:v=>{writes++;value=v;},configurable:true});
+  const hold=f.buttons().find(e=>e.textContent==='Giữ để nhả dây');hold.onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});
+  for(let i=0;i<60;i++)f.frame(1/60);
+  assert.equal(Number(value),20);assert.ok(writes>=7&&writes<=8,String(writes));
+  hold.onpointerup({});const released=writes;for(let i=0;i<60;i++)f.frame(1/60);assert.equal(writes,released);
+ }finally{f.cleanup();}
+});
+
+test('the real reel updates its accessible meter in bounded steps before the catch receipt',async()=>{
+ const f=await fixture({items:{life2_rod:1,life2_bait:5}}),originalNow=Date.now;let clock=100000;Date.now=()=>clock;
+ try{
+  await f.mount('fish');f.find('hobby-primary').onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});await new Promise(r=>setImmediate(r));
+  clock+=3300;f.frame(0);f.find('hobby-primary').onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});
+  const meter=f.find('hobby-reel'),fill=meter.firstElementChild;let value=fill.style.width,writes=0;
+  Object.defineProperty(fill.style,'width',{get:()=>value,set:v=>{writes++;value=v;},configurable:true});
+  f.find('hobby-primary').onkeydown({key:' ',preventDefault(){}});for(let i=0;i<60;i++)f.frame(1/60);await new Promise(r=>setImmediate(r));
+  assert.equal(value,'100%');assert.equal(meter.attrs['aria-valuenow'],'100');assert.ok(writes>=9&&writes<=12,String(writes));assert.ok(f.find('hobby-caught'));
+ }finally{Date.now=originalNow;f.cleanup();}
+});
