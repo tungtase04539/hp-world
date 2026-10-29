@@ -162,8 +162,11 @@ async function measure(g,scenario,{profile,out,id,duration}) {
     await g.pg.screenshot({path:path.join(out,id+'.png')});
   }
   result.state=await g.pg.evaluate(async()=>({tier:__hp.tier,gpu:__hp.gpu,mounted:!!__hp.pState.mounted,route:!!(await import('/js/map2/index.js')).getMapInfo().route,layout:document.body.dataset.hudLayout,
+    sourceDistance:document.querySelector('.hud-objective-open > small')?.textContent??null,guideDistance:document.querySelector('.lean-guide-distance')?.textContent??null,
     position:{x:__hp.pState.pos.x,z:__hp.pState.pos.z},viewport:{width:innerWidth,height:innerHeight},touch:matchMedia('(pointer:coarse)').matches}));
   assert.ok(result.frames>60);assert.equal(result.state.mounted,scenario==='pc-ride');assert.equal(result.state.route,scenario==='pc-route');
+  assert.ok(result.movingFrames>result.frames*.1,'sample must contain real movement');
+  if(result.state.guideDistance!==null&&!result.state.route&&result.state.sourceDistance)assert.equal(result.state.guideDistance,result.state.sourceDistance,'live quest distance must match its producer');
   await cdp.detach();await browser.detach();return result;
 }
 async function main() {
@@ -187,7 +190,7 @@ async function main() {
         const before=cpu();await wait(1000);row.cpuBefore=cpuPct(before,cpu());
         g=await openGame({port:sources[variant].port,quality:null,seed:314159,viewport:device==='tablet'?{width:1180,height:820}:{width:1280,height:720},mobile:device==='tablet',deviceScaleFactor:device==='tablet'?2:1,
           extra:'&qaTier=2&time=12&timefreeze=1&weather=clear',blockServiceWorkers:true,chromeArgs:['--disable-gpu-vsync','--disable-frame-rate-limit']});
-        assert.ok(g.hpReadyMs,g.errors.join('\n'));assert.equal(g.tier,2);assert.match(g.gpu,/NVIDIA.*RTX 4060/);row.tier=g.tier;row.gpu=g.gpu;
+        assert.ok(g.hpReadyMs,g.errors.join('\n'));assert.equal(g.tier,2);assert.match(g.gpu,/NVIDIA.*RTX 4060/);row.tier=g.tier;row.gpu=g.gpu;row.chrome=g.br.version();
         for(const scenario of (device==='tablet'?['tablet-walk']:profile?['pc-walk','pc-ride']:['pc-walk','pc-ride','pc-route'])){
           await prepare(g,scenario);const id=stage+'-'+variant+'-'+scenario;
           row.cells[scenario]=await measure(g,scenario,{profile,out,id,duration});save();

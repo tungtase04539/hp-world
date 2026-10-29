@@ -1,3 +1,5 @@
+- **2026-10-30 LEAN-HUD sampler integrity:** The final perf sampler records Chrome version and source/displayed quest distances, asserts a real moving fraction above10%, and checks that lean distance equals its producer when no route is active. These checks do not change the5s/12s warmup/sample, AB/BA order or sign-test gate.
+
 - **2026-10-30 LEAN-HUD distance dependency:** Quest distance is produced independently of the objective title. Observe the source small node directly (childList/characterData/subtree); never rely on redundant map2Turn.hidden writes to poll it. Regression changes405m to382m with no title/route event and verifies the visible lean copy updates. The first8e2554ab performance set is retained separately; final corrected revision must get its own profiles/pairs and preship evidence.
 
 - **2026-10-30 LEAN-HUD wheel regression:** The approved PC map is G for quick phrases and V only for hold-to-talk. The full wheel keyboard regression now exercises G while typing, verifies V leaves the wheel closed, and retains numbered selection/Escape checks. Expanded HUD/map/coach/discovery/touch/wheel/voice suite:127/127, no skips.
