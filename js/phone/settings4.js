@@ -53,10 +53,19 @@ export function mountSettings(target, ctx) {
   const graphicsLabel = { auto: tr('Tự động','Automatic'), low: tr('Nhẹ','Lite'), medium: tr('Vừa','Balanced'), high: tr('Đầy đủ','Full') }[graphicsChoice] || tr('Tự động','Automatic');
   row(graphics,tr('Chất lượng','Quality'),graphicsLabel+' · '+(ctx.game?.tier>=2?tr('Máy mạnh','High detail'):tr('Tiết kiệm tài nguyên','Resource saving')),() => document.getElementById('settingsDialog')?.showModal(),'graphics');
   const controls = group(host, tr('Điều khiển', 'Controls'));
-  const keys=row(controls,tr('Hướng dẫn phím','Keyboard guide'),null,() => ctx.openApp('guide', { section: 'controls' }),'keyboard');const caps=node(keys,'span',null,'a4-keycaps');for(const key of ['WASD','E','P'])node(caps,'kbd',key);
+  const touch=ctx.game?.isTouch?.()===true;
+  if(touch){
+    row(controls,tr('Hướng dẫn cảm ứng','Touch guide'),tr('Kéo cần để đi, vuốt nửa phải để nhìn quanh','Drag the stick to walk; swipe on the right to look around'),()=>ctx.openApp('guide',{section:'controls'}),'guide');
+    const sensitivity=node(controls,'label',null,'a4-audio-row');node(sensitivity,'span',tr('Độ nhạy vuốt máy ảnh','Camera swipe sensitivity'));
+    const slider=node(sensitivity,'input');slider.type='range';slider.min=.25;slider.max=2;slider.step=.05;slider.value=ctx.game.cam?.sensitivity||1;
+    const output=node(sensitivity,'output',Math.round(slider.value*100)+'%');
+    slider.oninput=()=>{if(ctx.game.cam)ctx.game.cam.sensitivity=Number(slider.value);output.textContent=Math.round(slider.value*100)+'%';};
+  }else{
+    const keys=row(controls,tr('Hướng dẫn phím','Keyboard guide'),null,() => ctx.openApp('guide', { section: 'controls' }),'keyboard');const caps=node(keys,'span',null,'a4-keycaps');for(const key of ['WASD','E','P'])node(caps,'kbd',key);
+  }
   toggle(controls, tr('Chỉ dẫn nhập môn', 'Tutorial hints'), ctx.game?.coach?.enabled !== false, value => ctx.game?.coach?.setEnabled(value)).dataset.coach = 'settings.coach';
   for (const [key, vi, english] of [['signs','Biển Trải nghiệm trong phố','Experience signs in the city'],['toasts','Gợi ý Trải nghiệm gần bạn','Nearby experience tips']]) toggle(controls, tr(vi, english), experienceOptions()[key], value => setExperienceOption(key, value));
-  if (!ctx.solo && document.querySelector('[data-coach="social.settings"]')) action(controls, tr('Đổi phím & độ nhạy máy ảnh', 'Key bindings & camera sensitivity'), () => {
+  if (!touch && !ctx.solo && document.querySelector('[data-coach="social.settings"]')) action(controls, tr('Đổi phím & độ nhạy máy ảnh', 'Key bindings & camera sensitivity'), () => {
     document.querySelector('.pc-platform-launch')?.click(); document.querySelector('[data-coach="social.settings"]')?.click();
   }, 'settings');
 

@@ -4,8 +4,9 @@ import {PHONE_APPS,PHONE_GROUPS,resolvePhoneRoute,phoneRouteController} from './
 import {createShellScope,renderPhoneTabs,renderHeaderAction} from './chrome.js';
 import {renderPhoneHome,phoneGameClock} from './home.js';
 import {readPhoneSummary} from './summary.js';
+import {createPhoneTray} from './tray.js';
 const apps=new Map(),pendingBadges=new Map(),listeners=new Map(),notices=[],lastTabs=new Map();
-let host,screen,home,title,subtitle,banner,tabBar,actionButton,appHeader,active=null,activeRoute=null,scope=null,backHandler=null,game=null,returnFocus;
+let host,screen,home,title,subtitle,banner,tabBar,actionButton,appHeader,tray,active=null,activeRoute=null,scope=null,backHandler=null,game=null,returnFocus;
 let releaseKeys=()=>{},syncStatus=()=>{},objective={},talent=null,stampTotal=null,renderQueued=false;
 let summary={},summaryAt=0,summaryPending=false,summaryVersion=0;
 const solo=()=>!game?.net?.online;
@@ -16,7 +17,7 @@ const emit=(event,detail={})=>{document.dispatchEvent(new CustomEvent('hp3d:phon
 export function phoneKeyAction(e,visible){
   if(e.key==='Escape')return visible?'back':null;
   if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName)||e.target?.isContentEditable)return null;
-  const key=e.key?.toLowerCase();return key==='p'?'home':key==='m'?'map':null;
+  const key=e.key?.toLowerCase();return key==='p'?'home':key==='m'?'map':key==='b'?'wardrobe':null;
 }
 export const onPhone=(event,fn)=>{if(!listeners.has(event))listeners.set(event,new Set());listeners.get(event).add(fn);return ()=>listeners.get(event)?.delete(fn);};
 export function registerPhoneApp(app){
@@ -45,7 +46,7 @@ function updateLauncher(){
 }
 function renderHome(){
   if(!home)return;updateLauncher();if(host.hidden||active)return;
-  renderPhoneHome(home,{game,apps:visiblePhoneApps(),lang:lang(),objective,talent,stampTotal,summary,notices,open:openPhone,badge:badgeCount});
+  renderPhoneHome(home,{game,apps:visiblePhoneApps(),lang:lang(),objective,talent,stampTotal,summary,notices,open:openPhone,badge:badgeCount,native:tray?.native});
   renderDock();
 }
 function scheduleHome(){if(renderQueued)return;renderQueued=true;queueMicrotask(()=>{renderQueued=false;renderHome();});}
@@ -57,6 +58,7 @@ async function refreshSummary(){
 }
 function renderDock(){
   const dock=host.querySelector('#phoneDock');dock.replaceChildren();
+  if(tray?.native){dock.hidden=true;return;}
   for(const id of ['maps','messages','photo','settings']){
     const app=visiblePhoneApps().find(a=>a.id===id);if(!app)continue;
     const button=document.createElement('button');button.type='button';button.setAttribute('aria-label',label(app));button.dataset.app=id;
@@ -66,6 +68,13 @@ function renderDock(){
     button.append(glyph);const text=document.createElement('span');text.textContent=label(app);button.append(text);button.onclick=()=>openPhone(id);dock.append(button);
   }
 }
+function arrangeChrome(){
+  if(!tray)return;
+  const inApp=home.hidden,back=host.querySelector('#phoneBack'),close=host.querySelector('#phoneClose');
+  (tray.native?tray.footer:appHeader).prepend(back);back.hidden=tray.native&&!inApp;
+  (inApp?appHeader:tray.native?tray.heading:host.querySelector('.phoneTop')).append(close);
+  host.querySelector('#phoneDock').hidden=inApp||tray.native;
+}
 function setHeader(value){
   if(value.title!==undefined)title.textContent=value.title;
   if(value.subtitle!==undefined){subtitle.textContent=value.subtitle;subtitle.hidden=!value.subtitle;}
@@ -74,7 +83,7 @@ function setHeader(value){
 }
 export const setPhoneHeader=value=>scope?.api.setHeader(value);
 export const setPhoneTabs=value=>scope?.api.setTabs(value);
-function context(){return {lang:lang(),solo:solo(),net:solo()?null:game?.net,game,openApp:openPhone,close:closePhone,notify,t:key=>key,shell:scope.api};}
+function context(){return {lang:lang(),solo:solo(),net:solo()?null:game?.net,game,native:tray.native,openApp:openPhone,close:closePhone,notify,t:key=>key,shell:scope.api};}
 function unmount(){
   const previous=active;scope?.dispose();scope=null;active=null;activeRoute=null;backHandler=null;
   previous?.unmount?.();screen.replaceChildren();screen.className='';screen.removeAttribute('style');host.classList.remove('phoneExpanded');
@@ -101,7 +110,7 @@ export function openPhone(appId,params){
   const resolved=route?phoneRouteController(route,apps,solo()):null;
   if(appId&&!resolved)return false;
   if(host.hidden)returnFocus=document.activeElement;
-  host.hidden=false;game?.pState&&(game.pState.phoneOpen=true);releaseKeys();
+  host.hidden=false;game?.pState&&(game.pState.phoneOpen=true);releaseKeys();tray.open(route?.id||null);
   if(resolved&&active===resolved.app&&active.onParams){
     activeRoute=route;active.onParams({...route.params,...(resolved.tab?{tab:resolved.tab}:{})});
     compatibilityTabs(resolved,route);syncStatus();emit('app',{id:appId,appId:route.id,tab:resolved.tab||route.params.tab});emit('open',{id:appId,appId:route.id});return true;
@@ -109,8 +118,8 @@ export function openPhone(appId,params){
   unmount();
   home.hidden=!!appId;screen.hidden=!appId;appHeader.hidden=!appId;
   // App canvases put Close beside Back/title; Home keeps it in the status row.
-  (appId?appHeader:host.querySelector('.phoneTop')).append(host.querySelector('#phoneClose'));
   host.classList.toggle('phoneAtHome',!appId);host.querySelector('#phoneDock').hidden=!!appId;
+  arrangeChrome();
   if(resolved){
     active=resolved.app;activeRoute=route;pendingBadges.delete(active.id);notices.forEach(n=>{if(n.app===active.id)n.read=true;});
     title.textContent=label(PHONE_APPS.find(a=>a.id===route.id)||active);
@@ -124,7 +133,7 @@ export function openPhone(appId,params){
   updateLauncher();syncStatus();emit('open',{id:appId||null,appId:route?.id||null});return true;
 }
 export function closePhone(){
-  if(!host||host.hidden)return;unmount();host.hidden=true;game?.pState&&(game.pState.phoneOpen=false);updateLauncher();
+  if(!host||host.hidden)return;unmount();host.hidden=true;game?.pState&&(game.pState.phoneOpen=false);tray.close();updateLauncher();
   if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});emit('close');
 }
 export function backPhone(){if(host?.hidden)return false;if(backHandler?.())return true;if(active?.onBack?.())return true;if(active)openPhone();else closePhone();return true;}
@@ -145,21 +154,24 @@ export function initPhone({game:ctx,keys}={}){
   host.innerHTML='<div class="phoneShell"><div class="phoneTop"><div class="phoneStatus" role="group" aria-live="off"><span id="phoneClock"></span><span id="phoneWeather"></span><span id="phoneNetwork"></span></div><button id="phoneClose" type="button"></button></div><header class="phoneAppHeader" hidden><button id="phoneBack" type="button"></button><div class="phoneHeading"><h1 id="phoneTitle">Phố Cảng</h1><small id="phoneSubtitle" hidden></small></div><button id="phoneHeaderAction" type="button" hidden></button></header><nav id="phoneTabs" role="tablist" hidden></nav><div id="phoneBanner" role="status" hidden></div><main id="phoneScreen" hidden></main><div id="phoneHome"></div><nav id="phoneDock"></nav></div>';
   document.body.append(host);screen=host.querySelector('#phoneScreen');home=host.querySelector('#phoneHome');title=host.querySelector('#phoneTitle');subtitle=host.querySelector('#phoneSubtitle');banner=host.querySelector('#phoneBanner');tabBar=host.querySelector('#phoneTabs');actionButton=host.querySelector('#phoneHeaderAction');appHeader=host.querySelector('.phoneAppHeader');
   const back=host.querySelector('#phoneBack'),close=host.querySelector('#phoneClose');back.append(icon('back',{size:22}));close.append(icon('chevron-down',{size:22}));back.onclick=backPhone;back.dataset.coach='phone.back';close.onclick=closePhone;
+  tray=createPhoneTray(host,game,{close:closePhone,change:detail=>{releaseKeys();emit('detent',detail);if(!host.hidden)emit('open',{id:activeRoute?.sourceId||null,appId:activeRoute?.id||null,...detail});},layoutChanged:()=>{arrangeChrome();renderHome();}});
+  arrangeChrome();
+  game?.ui?.registerModal?.({get blocking(){return tray.blocked;},isOpen:()=>tray.blocked,close:closePhone});
   for(const type of ['keydown','keyup'])host.addEventListener(type,e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName)||e.target?.isContentEditable)e.stopPropagation();});
   host.addEventListener('pointermove',e=>e.stopPropagation());
   host.addEventListener('keydown',e=>{
-    if(e.key!=='Tab'||document.querySelector('dialog[open]'))return;
+    if(e.key!=='Tab'||document.querySelector('dialog[open]')||(tray.native&&!tray.blocked))return;
     const controls=[...host.querySelectorAll('button,a[href],input,select,textarea,summary,[tabindex="0"]')].filter(el=>!el.disabled&&el.getClientRects().length);
     const first=controls[0],last=controls.at(-1);
     if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}
   });
   document.addEventListener('keydown',e=>{
     if(document.querySelector('dialog[open]'))return;const action=phoneKeyAction(e,!host.hidden);if(!action)return;
-    e.preventDefault();e.stopImmediatePropagation();if(action==='back')backPhone();else if(action==='home')openPhone();else openPhone('maps');
+    e.preventDefault();e.stopImmediatePropagation();if(action==='back')backPhone();else if(action==='home')openPhone();else openPhone(action==='wardrobe'?'wardrobe':'maps');
   },true);
   // Only fixed chrome starts a swipe: scrolling an app never navigates.
   for(const bar of [host.querySelector('.phoneTop'),appHeader]){let start;
-    bar.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!e.target.closest('button'))start={x:e.clientX,y:e.clientY,id:e.pointerId};});
+    bar.addEventListener('pointerdown',e=>{if(!tray.native&&e.pointerType==='touch'&&!e.target.closest('button'))start={x:e.clientX,y:e.clientY,id:e.pointerId};});
     bar.addEventListener('pointercancel',()=>{start=null;});
     bar.addEventListener('pointerup',e=>{if(start&&start.id===e.pointerId&&e.clientY-start.y>60&&Math.abs(e.clientX-start.x)<50)backPhone();start=null;});
   }
@@ -184,5 +196,6 @@ export function initPhone({game:ctx,keys}={}){
   document.addEventListener('hp:hud-objective',e=>{objective={...objective,...e.detail};scheduleHome();});
   window.addEventListener('hp3d:talent-state',e=>{talent=e.detail?.snapshot;scheduleHome();});
   window.addEventListener('hp3d:stamp-added',e=>{stampTotal=e.detail?.total;scheduleHome();});
+  window.addEventListener('weatherchange',scheduleHome);
   translate();
 }

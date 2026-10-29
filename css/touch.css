@@ -113,7 +113,8 @@ body.touch #phoneLauncher { width: 48px; height: 48px; min-width: 48px; border-r
   body.touch #hud-map { right: max(44px, env(safe-area-inset-right)); }
 }
 @media (prefers-reduced-motion: reduce) { #touchControls * { transition: none !important; animation: none !important; } }
-body:has(#phone:not([hidden])) #touchControls, body:has(dialog[open]) #touchControls { visibility: hidden; }
+/* PHONE-TRAY: Liếc/Nửa (Hẹp) keep the joystick live; Đầy/Rộng and dialogs block it. */
+body:has(#phone:not(.phoneNative):not([hidden])) #touchControls, body:has(#phone.phoneNative[data-detent="full"]:not([hidden])) #touchControls, body:has(dialog[open]) #touchControls { visibility: hidden; }
 
 /* Integrated H-PC markup uses the same live data in the mobile perimeter. */
 body.touch #hud :is(.u3-pc-location, .u3-pc-weather, .u3-pc-money) {
