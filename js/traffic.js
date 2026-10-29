@@ -559,7 +559,7 @@ export function createTraffic(scene, world, opts = {}) {
     const fx = Math.sin(a.h), fz = Math.cos(a.h);
     const look = Math.min(23, 7 + a.v * 1.5), halfW = a.type === 'car' ? 1.5 : 0.75;
     let lim = a.vmax;
-    a.leader=null;a.kinematicBlocker=null;a.slotBlocker=null;
+    a.leader=null;a.kinematicBlocker=null;a.slotBlocker=null;a.playerBlocker=null;
     a.curveStopAt=Infinity;
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
       const l = hmap.get(hk(a.x + i * HC, a.z + j * HC)); if (!l) continue;
@@ -1207,7 +1207,7 @@ export function createTraffic(scene, world, opts = {}) {
 
   // parkHit (check): thân xe đang chạy (hình chữ nhật xấp xỉ) chồng lên ô tô đỗ (props.parkedCars) — sau W2-F phải ≈ 0
   function parkedHit(a) {
-    const list = world.props && world.props.parkedCars; if (!list || !list.length) return false;
+    a.parkedBlocker=null;const list = world.props && world.props.parkedCars; if (!list || !list.length) return false;
     if (!_pkGrid) { _pkGrid = new Map(); for (const c of list) { const k = hk(c.x, c.z); let l = _pkGrid.get(k); if (!l) _pkGrid.set(k, (l = [])); l.push(c); } }
     const hw = PARK_HALF[a.type] - 0.1, hl = a.type === 'car' ? 2.0 : 0.8;
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
@@ -1215,7 +1215,7 @@ export function createTraffic(scene, world, opts = {}) {
       for (const c of l) {
         const dx = a.x - c.x, dz = a.z - c.z, sh = Math.sin(c.heading || 0), ch = Math.cos(c.heading || 0);
         const along = dx * sh + dz * ch, across = dx * ch - dz * sh;
-        if (Math.abs(across) < (c.hw || 0.85) + hw && Math.abs(along) < (c.len || 4.4) / 2 + hl) return true;   // W3-E: xe khách hw 1,3 · phủ bạt 0,95
+        if (Math.abs(across) < (c.hw || 0.85) + hw && Math.abs(along) < (c.len || 4.4) / 2 + hl) {a.parkedBlocker=c;return true;}   // W3-E: xe khách hw 1,3 · phủ bạt 0,95
       }
     }
     return false;

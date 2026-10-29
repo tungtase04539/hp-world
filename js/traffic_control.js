@@ -272,7 +272,7 @@ export function createJunctionControl(graph, roadNet = {}) {
     for(const s of state.values())for(const a of s.owners)if(!a.kill&&(a.stationary||0)>15)fronts.add(a);
     const waits=waitGraph;waits.clear();
     for(const a of fronts){const bs=new Set();
-      for(const blocker of [a.leader,a.kinematicBlocker,a.slotBlocker,a.rollbackBlocker])if(blocker&&!blocker.kill)bs.add(blocker);
+      for(const blocker of [a.leader,a.kinematicBlocker,a.slotBlocker,a.rollbackBlocker,a.parkedBlocker,a.playerBlocker])if(blocker&&!blocker.kill)bs.add(blocker);
       const c=controls.get(a.e*2+a.dir),s=c&&state.get(c.j),m=c&&movementOf(a,c);
       if(s)for(const b of s.owners){if(a===b||!fronts.has(b))continue;const bm=s.movements.get(b),hit=conflicts.conflict(bm,m);if(hit&&movementPosition(b,bm)<hit.pA+vehicleHalfLength(b)+1)bs.add(b);}
       if(a.next){const room=exitRoom(a);if(!room.ok&&room.tail)bs.add(room.tail);
@@ -298,7 +298,7 @@ export function createJunctionControl(graph, roadNet = {}) {
       if(!changed){const pre=cycle.filter(a=>!a.controlPassed&&graph.edges[a.e].L-a.s>(a.rb||6)+2&&state.get(a.movement?.junction)?.owners.has(a)).sort((a,b)=>(b.movement?.grantAt??-Infinity)-(a.movement?.grantAt??-Infinity)||b.audioId-a.audioId);
         if(pre.length){release(pre[0]);pre[0].ringActionAt=seconds;changed=true;}
       }
-      if(changed){actions++;for(const a of cycle){a.ringActionAt=seconds;a.ringNoActionAt=null;}}
+      if(changed){actions++;for(const a of cycle){a.ringNoActionAt=null;}}
       else for(const a of cycle)a.ringNoActionAt??=seconds;
     }
     return {cycles:cycles.length,actions:actions+escalations};
