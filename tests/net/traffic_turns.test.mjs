@@ -39,11 +39,3 @@ test('D3 conflict-table observer distinguishes opposite straight from crossing g
   const cross=createBoxConflictObserver(g,jc.controls,control=>({vehicle:control===jc.controls.get(north^1)?2:0}));
   assert.equal(cross.conflictsWithGreen(a,c,0),true);
 });
-
-
-test('a same-route right-angle follower also leaves room for the leader to turn',()=>{
-  const a={type:'bike',audioId:2,e:0,dir:0,s:80,rb:8,latCur:2,next:{e:1,dir:0,cos:0}};
-  const b={...a,audioId:1,s:94};
-  assert.equal(turnFollowerStop(a,b,[{L:100}]),88.95);
-  a.next={...a.next,cos:1};assert.equal(turnFollowerStop(a,b,[{L:100}]),Infinity);
-});

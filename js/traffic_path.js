@@ -1,10 +1,10 @@
 import { edgePoint } from './roadgraph.js';
 import { vehicleHalfLength } from './traffic_rules.js';
 
-// A sharp corner can sweep toward its own follower while its edge-coordinate
+// A U-turn can sweep toward its own follower while its edge-coordinate
 // still increases. Keep the follower's whole body outside that sweep.
 export function turnFollowerStop(a,b,edges) {
-  if(!a.next||a.next.cos>.9)return Infinity;
+  if(!a.next||a.next.cos>-.8)return Infinity;
   const changed=b.prev?.e===a.e&&b.prev.dir===a.dir;
   const ahead=changed||b.e===a.e&&b.dir===a.dir&&(b.s>a.s||b.s===a.s&&b.audioId<a.audioId);
   if(!ahead)return Infinity;
