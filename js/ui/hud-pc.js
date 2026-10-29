@@ -6,6 +6,7 @@ import {cleanStamps,SOLO_KEY} from '../tour/progress.js';
 import {pressJump,pressInteract,releaseKeys} from '../input.js';
 import {registerModal,toast} from '../ui.js';
 import {on} from '../gamehooks.js';
+import {setText,setAttr,setProp,setClass,setStyle} from './hud-dom.js';
 const tr=(vi,en)=>lang==='en'?en:vi;
 const node=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text)n.textContent=text;return n;};
 export function initPCHUD(hud,{wake,openPhone,readWallet,isModalOpen=()=>false}) {
@@ -106,7 +107,7 @@ export function initPCHUD(hud,{wake,openPhone,readWallet,isModalOpen=()=>false})
   const steps=node('div','u3-pc-steps');steps.setAttribute('role','img');for(let i=0;i<7;i++)steps.append(node('span',''));document.querySelector('.hud-objective-open').append(steps);
   let stampOwner=null,stampIds=null,stampGame=null,stampRevision=0,stampTotal=null;
   const stampCount=node('span','u3-pc-stamp-count');
-  const paintStampCount=()=>{const title=document.querySelector('.hud-objective-open strong');if(title&&stampCount.parentNode!==title)title.append(stampCount);stampCount.hidden=stampTotal===null;stampCount.textContent=stampTotal===null?'':` · ${stampTotal}/7`;};
+  const paintStampCount=()=>{const title=document.querySelector('.hud-objective-open strong');if(title&&stampCount.parentNode!==title)title.append(stampCount);setProp(stampCount,'hidden',stampTotal===null);setText(stampCount,stampTotal===null?'':` · ${stampTotal}/7`);};
   const paintStamps=total=>{stampTotal=total;paintStampCount();steps.hidden=total===null;steps.setAttribute('aria-label',total===null?'':`${total}/7 ${tr('tem đã đóng','stamps collected')}`);for(let i=0;i<7;i++){steps.children[i].classList.toggle('is-done',i<(total??0));steps.children[i].classList.toggle('is-current',i===total);}};
   const restoreStamps=()=>{
     const expected=stampOwner,revision=++stampRevision;
@@ -126,11 +127,11 @@ export function initPCHUD(hud,{wake,openPhone,readWallet,isModalOpen=()=>false})
   const refresh=()=>{heading.textContent=tr('À, bạn muốn làm gì?','What would you like to do?');close.textContent=tr('Đóng menu','Close menu');for(const {b,vi,en} of actionButtons)b.lastElementChild.textContent=tr(vi,en);for(const {label,vi,en} of quick)label.textContent=tr(vi,en);horn.lastElementChild.textContent=tr('Còi','Horn');leaveRide.lastElementChild.textContent=tr('Xuống xe','Dismount');};refresh();onLangChange(refresh);
   let previousPlace='',previousMounted=false,walletOwner=null,walletAt=0,walletRevision=0,walletReading=false,turnObserved=false,previousLimit=null,wasSpeeding=false,limitTimer=0;
   const clearLimitTimer=()=>{if(limitTimer){globalThis.clearTimeout?.(limitTimer);limitTimer=0;}};
-  const hideLimit=()=>{limitBadge.hidden=true;limitTimer=0;};
+  const hideLimit=()=>{setProp(limitBadge,'hidden',true);limitTimer=0;};
   return {update({weather:kind,clock,place,mounted,playerId,idle}){
     const turn=document.getElementById('map2Turn');
     if(turn&&!turnObserved){turnObserved=true;const decorate=()=>{if(turn.querySelector('.u3-icon'))return;const text=turn.textContent,glyph=icon(/Rẽ|Turn/.test(text)?'turn-right':'straight',{size:32});if(/Rẽ trái|Turn left/.test(text))glyph.style.transform='scaleX(-1)';turn.prepend(glyph);};new MutationObserver(decorate).observe(turn,{childList:true});decorate();}
-    const launcher=document.getElementById('phoneLauncher'),oldIcon=launcher?.querySelector('svg');if(oldIcon&&!oldIcon.classList.contains('u3-icon'))oldIcon.replaceWith(icon('phone',{size:26}));const statusHost=document.getElementById('hud-top');if(launcher&&statusHost&&launcher.parentNode!==statusHost)statusHost.insertBefore(launcher,statusHost.firstChild);if(launcher)launcher.setAttribute('aria-keyshortcuts','P');
+    const launcher=document.getElementById('phoneLauncher'),oldIcon=launcher?.querySelector('svg');if(oldIcon&&!oldIcon.classList.contains('u3-icon'))oldIcon.replaceWith(icon('phone',{size:26}));const statusHost=document.getElementById('hud-top');if(launcher&&statusHost&&launcher.parentNode!==statusHost)statusHost.insertBefore(launcher,statusHost.firstChild);if(launcher)setAttr(launcher,'aria-keyshortcuts','P');
     teach(launcher,'P');teach(document.querySelector('#hud-map > .hud-toggle'),'M');teach(document.querySelector('#hud-bottom > .hud-toggle'),'T');
     if(document.body.dataset.hudLayout==='tablet')teach(document.getElementById('touchChatT'),'T');
     if(stampOwner!==playerId){stampOwner=playerId;paintStamps(null);restoreStamps();}
@@ -139,33 +140,33 @@ export function initPCHUD(hud,{wake,openPhone,readWallet,isModalOpen=()=>false})
     if(playerId!=='solo'&&!walletReading&&performance.now()>=walletAt&&!document.hidden){const expected=playerId,revision=walletRevision;walletAt=performance.now()+60000;walletReading=true;Promise.resolve().then(readWallet).then(r=>{if(walletOwner===expected&&revision===walletRevision&&r?.ok&&Number.isSafeInteger(r.data?.balance))paintBalance(r.data.balance);}).catch(()=>{}).finally(()=>walletReading=false);}
     const label=place||tr('Hải Phòng','Hải Phòng'),mountedNow=!!mounted;
     if(label!==previousPlace||mountedNow!==previousMounted){if(previousPlace&&label!==previousPlace&&typeof toast==='function')toast(label,3000,{icon:'pin'});wake();idle=false;previousPlace=label;previousMounted=mountedNow;}
-    ridingNow=mountedNow;rideHint.hidden=!mountedNow||keyState.rideHintDone===true;
-    const map=document.getElementById('hud-map');if(map){map.title=label+' · M '+tr('Bản đồ','Map');map.setAttribute('aria-label',map.title);}
-    placeLabel.textContent=label;
-    hud.classList.toggle('u3-pc-idle',idle);hud.classList.toggle('u3-pc-mounted',mountedNow);
+    ridingNow=mountedNow;setProp(rideHint,'hidden',!mountedNow||keyState.rideHintDone===true);
+    const map=document.getElementById('hud-map');if(map){setProp(map,'title',label+' · M '+tr('Bản đồ','Map'));setAttr(map,'aria-label',map.title);}
+    setText(placeLabel,label);
+    setClass(hud,'u3-pc-idle',idle);setClass(hud,'u3-pc-mounted',mountedNow);
     const names={thunderstorm:['Giông','Storm'],fog:['Sương','Fog'],drizzle:['Mưa nhẹ','Drizzle'],showers:['Mưa','Rain'],cloudy:['Có mây','Cloudy'],overcast:['Âm u','Overcast'],cold:['Trời lạnh','Cool']};
     const pair=names[kind]|| (document.documentElement.dataset.theme==='night'?['Trời quang','Clear']:['Nắng','Sunny']);
     const glyph=kind==='thunderstorm'?'storm':kind==='fog'?'fog':['drizzle','showers'].includes(kind)?'rain':['cloudy','overcast','cold'].includes(kind)?'cloud':document.documentElement.dataset.theme==='night'?'moon-hud':'sun';
     const period=document.documentElement.dataset.theme==='night'?'moon-hud':'sun';if(daynight.dataset.glyph!==period){daynight.replaceChildren(icon(period,{size:18}));daynight.dataset.glyph=period;}
-    if(weather.dataset.glyph!==glyph){weather.replaceChildren(icon(glyph,{size:18}),node('span',''));weather.dataset.glyph=glyph;}weather.lastElementChild.textContent=tr(...pair);
-    const time=document.getElementById('clock');if(time)time.textContent=(clock||'').replace(/^[^0-9]*/,'');
-    driving.hidden=rideBar.hidden=vehicleCard.hidden=!mountedNow;bar.hidden=mountedNow;
-    horn.hidden=mountedNow&&!mounted.land;
+    if(weather.dataset.glyph!==glyph){weather.replaceChildren(icon(glyph,{size:18}),node('span',''));weather.dataset.glyph=glyph;}setText(weather.lastElementChild,tr(...pair));
+    const time=document.getElementById('clock');if(time)setText(time,(clock||'').replace(/^[^0-9]*/,''));
+    for(const element of [driving,rideBar,vehicleCard])setProp(element,'hidden',!mountedNow);setProp(bar,'hidden',mountedNow);
+    setProp(horn,'hidden',mountedNow&&!mounted.land);
     if(mountedNow){
       const kmh=Math.round(Math.abs(mounted.vel||0)*3.6),limit=Math.round((mounted.speed||0)*3.6);
-      speed.textContent=String(kmh);driving.style.setProperty('--u3-speed',String(Math.max(0,Math.min(100,100*Math.abs(mounted.vel||0)/(mounted.speed||1)))));
+      setText(speed,String(kmh));setStyle(driving,'--u3-speed',String(Math.round(Math.max(0,Math.min(100,100*Math.abs(mounted.vel||0)/(mounted.speed||1)))*10)/10));
       const fuel=Number.isFinite(mounted.fuel)?Math.max(0,Math.min(100,mounted.fuel*100)):null;
       const durability=Number.isFinite(mounted.durability)?Math.max(0,Math.min(100,mounted.durability*100)):Number.isFinite(mounted.condition)?Math.max(0,Math.min(100,mounted.condition*100)):null;
-      driving.style.setProperty('--u3-fuel',String(fuel??0));driving.style.setProperty('--u3-durability',String(durability??0));
-      driving.title=tr('Xăng: ','Fuel: ')+(fuel===null?'—':Math.round(fuel)+'%')+' · '+tr('Độ bền: ','Durability: ')+(durability===null?'—':Math.round(durability)+'%');
-      const names={motorbike:['Xe \u00e1y','Motorbike'],cyclo:['X\u00edch l\u00f4','Cyclo'],boat:['Thuy\u1ec1n','Boat'],bike:['Xe \u0111\u1ea1p','Bicycle'],car:['\u00d4 t\u00f4','Car']};vehicle.textContent=tr(...(names[mounted.type]||['\u0050h\u01b0\u01a1ng ti\u1ec7n','Vehicle']));if(vehicleCard.dataset.type!==mounted.type){vehicleCard.dataset.type=mounted.type;vehicleCard.replaceChildren(icon(mounted.type==='boat'?'boat':mounted.type==='bike'?'bike':'scooter',{size:24}),vehicle);}cap.textContent=tr('\u0054\u1ed1i \u0111a ','Maximum ')+limit+' km/h';driving.ariaLabel=tr('\u0054\u1ed1c \u0111\u1ed9 ','Speed ')+speed.textContent+' km/h';
+      setStyle(driving,'--u3-fuel',String(fuel??0));setStyle(driving,'--u3-durability',String(durability??0));
+      setProp(driving,'title',tr('Xăng: ','Fuel: ')+(fuel===null?'—':Math.round(fuel)+'%')+' · '+tr('Độ bền: ','Durability: ')+(durability===null?'—':Math.round(durability)+'%'));
+      const names={motorbike:['Xe \u00e1y','Motorbike'],cyclo:['X\u00edch l\u00f4','Cyclo'],boat:['Thuy\u1ec1n','Boat'],bike:['Xe \u0111\u1ea1p','Bicycle'],car:['\u00d4 t\u00f4','Car']};setText(vehicle,tr(...(names[mounted.type]||['\u0050h\u01b0\u01a1ng ti\u1ec7n','Vehicle'])));if(vehicleCard.dataset.type!==mounted.type){vehicleCard.dataset.type=mounted.type;vehicleCard.replaceChildren(icon(mounted.type==='boat'?'boat':mounted.type==='bike'?'bike':'scooter',{size:24}),vehicle);}setText(cap,tr('\u0054\u1ed1i \u0111a ','Maximum ')+limit+' km/h');setProp(driving,'ariaLabel',tr('\u0054\u1ed1c \u0111\u1ed9 ','Speed ')+speed.textContent+' km/h');
       const speeding=kmh>limit;
-      driving.classList.toggle('is-speeding',speeding);
+      setClass(driving,'is-speeding',speeding);
       if(previousLimit!==limit){
         limitBadge.textContent=String(limit);limitBadge.hidden=false;clearLimitTimer();
         if(!speeding){const schedule=globalThis.setTimeout;if(typeof schedule==='function')limitTimer=schedule(hideLimit,3000);}
       } else if(speeding){
-        limitBadge.hidden=false;clearLimitTimer();
+        setProp(limitBadge,'hidden',false);clearLimitTimer();
       } else if(wasSpeeding){
         clearLimitTimer();hideLimit();
       }

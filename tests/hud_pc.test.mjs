@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {cleanStamps,SOLO_KEY} from '../js/tour/progress.js';
+import {setText,setAttr,setProp,setClass,setStyle} from '../js/ui/hud-dom.js';
 
 // Run the actual dialogue controller with deterministic audio/DOM adapters.
 function controller() {
@@ -70,9 +71,9 @@ test('touch retains one contextual surface and safety priority',()=>{
 function perimeter({saved='[]',timers={}}={}){
   const all=[],events=new Map(),windowEvents=new Map(),hooks=new Map();
   class Element {
-    constructor(tag){this.tagName=tag;this.children=[];this.dataset={};this.style={setProperty(k,v){this[k]=v;}};this.textContent='';this.classes=new Set();this.classList={contains:x=>this.classes.has(x),add:x=>this.classes.add(x),remove:x=>this.classes.delete(x),toggle:(x,on)=>{if(on)this.classes.add(x);else this.classes.delete(x);}};all.push(this);}
+    constructor(tag){this.tagName=tag;this.children=[];this.dataset={};this.style={getPropertyValue(k){return this[k]||'';},setProperty(k,v){this[k]=v;}};this.textContent='';this.classes=new Set();this.classList={contains:x=>this.classes.has(x),add:x=>this.classes.add(x),remove:x=>this.classes.delete(x),toggle:(x,on)=>{if(on)this.classes.add(x);else this.classes.delete(x);}};all.push(this);}
     append(...items){this.children.push(...items);} prepend(...items){this.children.unshift(...items);} replaceChildren(...items){this.children=items;}
-    get lastElementChild(){return this.children.at(-1);}setAttribute(k,v){this[k]=v;}focus(){}addEventListener(){}
+    get lastElementChild(){return this.children.at(-1);}getAttribute(k){return this[k]??null;}setAttribute(k,v){this[k]=v;}focus(){}addEventListener(){}
     querySelector(){return this.children.find(x=>x.tagName==='button');}
     matches(){return ['interiorInside','homeInside','d4-photograph'].some(x=>this.classes.has(x));}
     showModal(){this.open=true;}close(){this.open=false;}
@@ -80,7 +81,7 @@ function perimeter({saved='[]',timers={}}={}){
   const nodes=new Map(['hud','hud-left-body','hud-top-body','hud-right','objective','clock','btnMoto','prompt'].map(id=>[id,new Element('div')]));nodes.get('hud-right').append(new Element('button'));nodes.get('prompt').tagName='DIV';nodes.get('prompt').replaceWith=n=>nodes.set('prompt',n);
   const state={blocked:false,modal:false,funds:150000,horns:0,wakes:0,dismounts:0,interactions:0,reads:[],now:0};nodes.get('btnMoto').click=()=>state.dismounts++;
   const body=new Element('body'),document={body,hidden:false,documentElement:new Element('html'),createElement:t=>new Element(t),createElementNS:(_,t)=>new Element(t),getElementById:id=>nodes.get(id),querySelector:s=>s==='.hud-objective-open'?nodes.get('objective'):state.blocked?{}:null,addEventListener:(type,fn)=>events.set(type,fn)};document.documentElement.dataset.theme='day';
-  const context={...timers,document,on:(name,fn)=>hooks.set(name,fn),window:{addEventListener:(type,fn)=>windowEvents.set(type,fn)},lang:'vi',onLangChange(){},icon:()=>new Element('svg'),readSoloFunds:()=>({balance:state.funds}),cleanStamps,SOLO_KEY,localStorage:{getItem:()=>saved},fetch:async()=>({ok:true,json:async()=>({stamps:[{id:'a'},{id:'b'}]})}),URL,performance:{now:()=>state.now},Intl,matchMedia:()=>({matches:true}),pressJump:()=>state.horns++,pressInteract:()=>state.interactions++,console};
+  const context={...timers,setText,setAttr,setProp,setClass,setStyle,document,on:(name,fn)=>hooks.set(name,fn),window:{addEventListener:(type,fn)=>windowEvents.set(type,fn)},lang:'vi',onLangChange(){},icon:()=>new Element('svg'),readSoloFunds:()=>({balance:state.funds}),cleanStamps,SOLO_KEY,localStorage:{getItem:()=>saved},fetch:async()=>({ok:true,json:async()=>({stamps:[{id:'a'},{id:'b'}]})}),URL,performance:{now:()=>state.now},Intl,matchMedia:()=>({matches:true}),pressJump:()=>state.horns++,pressInteract:()=>state.interactions++,console};
   const source=fs.readFileSync('js/ui/hud-pc.js','utf8').replace(/^import .*;\r?\n/gm,'').replace(/export /g,'').replaceAll('import.meta.url',"'http://localhost/js/ui/hud-pc.js'");
   vm.createContext(context);vm.runInContext(source+';globalThis.init=initPCHUD;',context);
   const hud=context.init(nodes.get('hud'),{wake(){state.wakes++;},openPhone(){},isModalOpen:()=>state.modal,readWallet:()=>new Promise(resolve=>state.reads.push(resolve))});

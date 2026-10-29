@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {on,addInteraction} from './gamehooks.js';
 import {setExperienceSpots,openExperienceLayer,getMapInfo} from './map2/index.js';
 import {openPhone,notify} from './phone/registry.js';
+import {setProp,setAttr,setStyle} from './ui/hud-dom.js';
 
 const KEY='hp3d.experience.tried.v1',SETTINGS='hp3d.experience.settings.v1',NEAR='hp3d.experience.near.v1';
 let spots=[];
@@ -43,8 +44,13 @@ export async function initDiscover(game){
  const projected=new THREE.Vector3();let last=0;const nearState=read(NEAR,{});let lastToast=Number(nearState.at)||0;const greeted=new Set(Array.isArray(nearState.ids)?nearState.ids:[]);
  const positionLabel=(b,target)=>{
   projected.set(target.x,game.surfaceY(target.x,target.z)+4,target.z).project(game.camera);
-  b.hidden=projected.z<0||projected.z>1||Math.abs(projected.x)>1||Math.abs(projected.y)>1;
-  if(!b.hidden){b.style.left=((projected.x+1)*50)+'%';b.style.top=((1-projected.y)*50)+'%';}
+  setProp(b,'hidden',projected.z<0||projected.z>1||Math.abs(projected.x)>1||Math.abs(projected.y)>1);
+  // Keep the existing bottom-centre anchor; move the projected point without
+  // invalidating layout. This producer already runs at 4 Hz.
+  if(!b.hidden){
+   setStyle(b,'left','0px');setStyle(b,'top','0px');
+   setStyle(b,'transform',`translate(${((projected.x+1)*innerWidth/2).toFixed(2)}px, ${((1-projected.y)*innerHeight/2).toFixed(2)}px) translate(-50%, -100%)`);
+  }
   return !b.hidden;
  };
  on('frame',()=>{
@@ -52,20 +58,21 @@ export async function initDiscover(game){
   const p=game.pState.pos;if(!p)return;
   const target=worldWaypoint(getMapInfo().destination,game.hudObjectiveTarget);
   const blocked=document.getElementById('phone')?.hidden===false||game.interior?.active||game.home?.active;
-  let shown=0;waypoint.hidden=true;
+  let shown=0;
   if(target){
-   waypoint.dataset.targetX=String(target.x);waypoint.dataset.targetZ=String(target.z);
+   setAttr(waypoint,'data-target-x',String(target.x));setAttr(waypoint,'data-target-z',String(target.z));
    const label='↑ '+target.label;if(waypoint.textContent!==label)waypoint.textContent=label;
-   if(!blocked&&positionLabel(waypoint,target)){
+   if(blocked)setProp(waypoint,'hidden',true);
+   else if(positionLabel(waypoint,target)){
     const distance=Math.hypot(p.x-target.x,p.z-target.z);
     dummy.position.set(target.x,game.surfaceY(target.x,target.z)+4,target.z);dummy.quaternion.copy(game.camera.quaternion);dummy.scale.setScalar(Math.min(1.2,.35+distance*.008));dummy.updateMatrix();icons.setMatrixAt(0,dummy.matrix);fade.setScalar(1);icons.setColorAt(0,fade);shown=1;
    }
-  }else{delete waypoint.dataset.targetX;delete waypoint.dataset.targetZ;}
+  }else{setProp(waypoint,'hidden',true);if(waypoint.hasAttribute('data-target-x'))waypoint.removeAttribute('data-target-x');if(waypoint.hasAttribute('data-target-z'))waypoint.removeAttribute('data-target-z');}
   sortX=p.x;sortZ=p.z;nearestLabels.sort(byDistance);let localShown=0;
   for(const {s,b} of nearestLabels){
    const distance=Math.hypot(p.x-s.x,p.z-s.z);
    greetNearby({s,distance,greeted,enabled:options.toasts,now:Date.now(),lastToast,send:()=>notify({app:'maps',title:document.documentElement.lang==='en'?`Nearby: ${s.name.en}`:`Gần đây có ${s.name.vi}`,action:openExperienceLayer}),save:stamp=>{lastToast=stamp;try{localStorage.setItem(NEAR,JSON.stringify({ids:[...greeted],at:lastToast}));}catch{}}});
-   if(!shouldShowExperienceSign({enabled:options.signs,hasDestination:!!target,distance,shown:localShown,phoneOpen:blocked})){b.hidden=true;continue;}
+   if(!shouldShowExperienceSign({enabled:options.signs,hasDestination:!!target,distance,shown:localShown,phoneOpen:blocked})){setProp(b,'hidden',true);continue;}
    if(positionLabel(b,s))localShown++;
   }
   icons.count=shown;icons.visible=shown>0;if(shown){icons.instanceMatrix.needsUpdate=true;if(icons.instanceColor)icons.instanceColor.needsUpdate=true;}

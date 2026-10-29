@@ -8,6 +8,7 @@ import {openPhone} from '../phone/registry.js';
 import {threshold} from '../shared/talent/core.js';
 import {validateSnapshot, SOLO_KEY} from '../talent/ui/model.js';
 import {hudLayout, applyHUDLayout} from './hud-layout.js';
+import {setText,setAttr,setProp,setClass,setStyle} from './hud-dom.js';
 
 const labels = {
   left:['Nhân vật và nhiệm vụ','Character and quests'],right:['Menu','Menu'],top:['Giờ và thời tiết','Time and weather'],
@@ -67,14 +68,15 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
   const objective=document.createElement('section');objective.id='hud-objective';objective.dataset.hud='';
   const objectiveOpen=document.createElement('button');objectiveOpen.type='button';objectiveOpen.className='hud-objective-open';
   const objectiveTitle=document.createElement('strong'),objectiveTask=document.createElement('span'),objectiveDistance=document.createElement('small');
+  const objectiveTitleCopy=document.createTextNode('');objectiveTitle.append(icon('flag',{size:14}),objectiveTitleCopy);
   let lastObjectiveTitle='';
   objectiveOpen.append(objectiveTitle,objectiveTask,objectiveDistance);objectiveOpen.onclick=()=>openPhone('quests',{story:true});
   const objectiveFold=document.createElement('button');objectiveFold.type='button';objectiveFold.textContent='−';objectiveFold.className='hud-objective-fold';
   objectiveFold.onclick=()=>{const folded=objective.classList.toggle('is-compact');objectiveFold.setAttribute('aria-expanded',String(!folded));objectiveFold.textContent=folded?'+':'−';objectiveLabels();};
   objective.append(objectiveOpen,objectiveFold);hud.append(objective);
-  function objectiveLabels(){objectiveFold.ariaLabel=text(objective.classList.contains('is-compact')?['Mở rộng mục tiêu','Expand objective']:['Thu gọn mục tiêu','Collapse objective']);objectiveFold.setAttribute('aria-expanded',String(!objective.classList.contains('is-compact')));if(!objectiveTitle.textContent){objectiveTitle.textContent=text(['Khám phá phố Cảng','Explore the port city']);objectiveTask.textContent=text(['Mở Nhiệm vụ & sổ tay','Open Quests & notebook']);}}
-  document.addEventListener('hp:hud-objective',e=>{const d=e.detail||{},changed=lastObjectiveTitle!==d.title;lastObjectiveTitle=d.title;objectiveTitle.textContent=d.title||'';objectiveTitle.prepend(icon('flag',{size:14}));objectiveTask.textContent=d.task===d.title?'':d.task||'';if(changed||d.distance!==undefined)objectiveDistance.textContent=d.distance||'';});
-  objectiveLabels();objectiveTitle.prepend(icon('flag',{size:14}));
+  function objectiveLabels(){objectiveFold.ariaLabel=text(objective.classList.contains('is-compact')?['Mở rộng mục tiêu','Expand objective']:['Thu gọn mục tiêu','Collapse objective']);setAttr(objectiveFold,'aria-expanded',String(!objective.classList.contains('is-compact')));if(!objectiveTitleCopy.textContent){setText(objectiveTitleCopy,text(['Khám phá phố Cảng','Explore the port city']));setText(objectiveTask,text(['Mở Nhiệm vụ & sổ tay','Open Quests & notebook']));}}
+  document.addEventListener('hp:hud-objective',e=>{const d=e.detail||{},changed=lastObjectiveTitle!==d.title;lastObjectiveTitle=d.title;setText(objectiveTitleCopy,d.title||'');setText(objectiveTask,d.task===d.title?'':d.task||'');if(changed||d.distance!==undefined)setText(objectiveDistance,d.distance||'');});
+  objectiveLabels();
   const pcHUD=initPCHUD(hud,{wake:()=>{wake();document.dispatchEvent(new Event('hp:hud-wake'));},openPhone,readWallet,isModalOpen});
   const identity=document.createElement('div'); identity.className='hud-identity';
   const avatar=document.createElement('span'); avatar.className='hud-avatar';
@@ -128,7 +130,7 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
     }
     for(const node of hintNodes.values()){
       const muted=![...winners.values()].includes(node);if(node.classList.contains('hud-hint-muted')!==muted)node.classList.toggle('hud-hint-muted',muted);
-      if(node.id!=='coach-overlay')node.inert=muted;
+      if(node.id!=='coach-overlay'&&node.inert!==muted)node.inert=muted;
     }
   }
   function queueHint(){if(!hintPending){hintPending=true;queueMicrotask(selectHint);}}
@@ -191,7 +193,9 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
     }
     document.querySelectorAll('#topRight .diagnostics-open').forEach(b=>{if(!b.querySelector('svg')){b.setAttribute('aria-label',b.title||text(['Cài đặt','Settings']));b.replaceChildren(icon('settings'));}});
   }
-  const observer=new MutationObserver(attach); observer.observe(hud,{childList:true,subtree:true}); attach();
+  // Text replacement also emits childList records. Only new controls need a
+  // discovery scan; normal clock, speed and route updates do not.
+  const observer=new MutationObserver(records=>{if(records.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1)))attach();}); observer.observe(hud,{childList:true,subtree:true}); attach();
   const logObserver=new MutationObserver(records=>{
     const added=records.reduce((sum,r)=>sum+[...r.addedNodes].filter(n=>n.nodeType===1).length,0);
     if(added && folded(prefs,'bottom',strolling)) {
@@ -202,7 +206,8 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
     }
   });
   let log;
-  const heading=yaw=>{toggles.map.querySelector('svg').style.transform=`rotate(${-yaw}rad)`;};
+  const compass=toggles.map.querySelector('svg');
+  const heading=yaw=>{setStyle(compass,'transform',`rotate(${-yaw}rad)`);};
   function settings(host) {
     if(!host || host.querySelector('.hud-settings')) return;
     const section=document.createElement('section');section.className='hud-settings';host.append(section);
@@ -224,16 +229,23 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
   onLangChange(()=>{document.querySelectorAll('.hud-settings').forEach(n=>{const host=n.parentNode;n.remove();settings(host);});render();});
   let previousMotion;
   const occluders=[];
+  const occlusionNodes=['#hud-top','#hud-objective','#hud-map','#hud-bottom > .hud-toggle','.u3-pc-driving','#prompt'].map(s=>document.querySelector(s)).filter(Boolean);
   function updateOccluders(){
     occluders.length=0;
-    for(const selector of ['#hud-top','#hud-objective','#hud-map','#hud-bottom > .hud-toggle','.u3-pc-driving','#prompt']){
-      const element=document.querySelector(selector);
+    for(const element of occlusionNodes){
       if(element?.checkVisibility({checkVisibilityCSS:true})&&!element.closest('[hidden],.hidden'))occluders.push(element.getBoundingClientRect());
     }
   }
+  // Geometry is refreshed after layout, on changes to these fixed surfaces,
+  // rather than forcing style/layout from the renderer's HUD update.
+  let occlusionPending=false;
+  const queueOccluders=()=>{if(!occlusionPending){occlusionPending=true;requestAnimationFrame(()=>{occlusionPending=false;updateOccluders();});}};
+  const occlusionObserver=new MutationObserver(queueOccluders);
+  for(const node of [...occlusionNodes,hud,document.body,document.getElementById('dialogue')].filter(Boolean))occlusionObserver.observe(node,{attributes:true,attributeFilter:['class','hidden']});
+  const occlusionResize=new ResizeObserver(updateOccluders);for(const node of occlusionNodes)occlusionResize.observe(node);
+  window.addEventListener('resize',queueOccluders,{passive:true});queueOccluders();
   function update({weather,clock,yaw=0,moving=false,playerId='solo',playerName,avatarGender='male',progress=0,mic,nearPin=false,news=false,place,mounted}={}) {
     if(previousMotion!==moving){previousMotion=moving;document.dispatchEvent(new CustomEvent('hp:hud-motion',{detail:moving}));}
-    updateOccluders();
     pcHUD.update({weather,clock,place,mounted,playerId,idle:prefs.auto&&performance.now()-lastAction>=6000});
     if(!hud.classList.contains('hidden')) move('demoToolbar','right');
     const banner=document.getElementById('banner');groups.top.classList.toggle('has-news',folded(prefs,'top',strolling)&&(!banner.classList.contains('hidden')||notices.top>0));
@@ -241,16 +253,16 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
     if(owner!=='solo'&&!document.hidden&&!talentReading&&performance.now()>=nextTalentRead){nextTalentRead=performance.now()+15000;talentReading=true;Promise.resolve().then(readTalent).catch(()=>{}).finally(()=>{talentReading=false;});}
     if(!moving&&autoStrolling)wake();
     if(!document.body.classList.contains('touch') && prefs.auto && moving && performance.now()-lastAction>=6000 && !strolling && !isModalOpen() && document.getElementById('map2')?.hidden!==false && !Object.values(bodies).some(b=>b.contains(document.activeElement)) && !document.querySelector('dialog[open],#chatBox.open')){strolling=true;autoStrolling=true;render();}
-    time.textContent=(clock || '').replace(/^[^0-9]*/, ''); name.textContent=playerName || text(['Người dạo phố','City explorer']);
+    setText(time,(clock || '').replace(/^[^0-9]*/, ''));setText(name,playerName || text(['Người dạo phố','City explorer']));
     const symbol=weather==='thunderstorm'?'storm':weather==='fog'?'fog':['drizzle','showers'].includes(weather)?'rain':['cloudy','overcast','cold'].includes(weather)?'cloud':'sun';
-    const use=toggles.top.querySelector('use');use.setAttribute('href',new URL('../../assets/ui3/icons.svg#u3-'+symbol,import.meta.url).href);
+    const use=toggles.top.querySelector('use');setAttr(use,'href',new URL('../../assets/ui3/icons.svg#u3-'+symbol,import.meta.url).href);
     heading(yaw);
-    toggles.left.style.setProperty('--quest-progress',Math.max(0,Math.min(1,Number.isFinite(progress)?progress:0))*360+'deg');
+    setStyle(toggles.left,'--quest-progress',Math.max(0,Math.min(1,Number.isFinite(progress)?progress:0))*360+'deg');
     const initial=Array.from(name.textContent.trim())[0]||'P';if(avatar.textContent!==initial)avatar.textContent=initial;
     const avatarIcon=toggles.left.querySelector('svg');if(avatarIcon)avatarIcon.style.display='none';
     let miniAvatar=toggles.left.querySelector('.hud-avatar');if(!miniAvatar){miniAvatar=avatar.cloneNode(true);toggles.left.append(miniAvatar);}if(miniAvatar.textContent!==initial)miniAvatar.textContent=initial;
     groups.map.classList.toggle('has-news',nearPin||notices.map>0);groups.right.classList.toggle('has-news',news||notices.right>0);if(typeof mic==='boolean')groups.bottom.classList.toggle('mic-live',mic);
-    if(!folded(prefs,'bottom',strolling)){unread=0;groups.bottom.classList.remove('has-news');count.textContent='';}
+    if(!folded(prefs,'bottom',strolling)){unread=0;setClass(groups.bottom,'has-news',false);setText(count,'');}
     hud.classList.toggle('hud-moving',prefs.auto&&strolling);
     const next=document.getElementById('chatLog');if(next!==log){log=next;logObserver.disconnect();if(log)logObserver.observe(log,{childList:true});}
   }

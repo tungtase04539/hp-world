@@ -166,7 +166,9 @@ export function closeTopModal() {
 }
 
 export function setClock(str) {
-  document.getElementById('clock').textContent = str;
+  const clock=document.getElementById('clock');
+  const value=document.body.dataset.hudLayout ? str.replace(/^[^0-9]*/, '') : str;
+  if(clock.textContent!==value)clock.textContent=value;
 }
 
 // ---------- Khởi tạo nút bấm ----------

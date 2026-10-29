@@ -1,9 +1,9 @@
 import {icon} from '../ui3/icon.js';
 import {lang, onLangChange} from '../i18n.js';
 import {readLeanPreferences, saveLeanPreferences, leanLayoutPreferences, leanState, IDLE_MS} from './lean-hud-state.js';
+import {setText,setAttr,setProp,setClass} from './hud-dom.js';
 
 const tr = (vi, en) => lang === 'en' ? en : vi;
-const setText = (el, value) => { if (el.textContent !== value) el.textContent = value; };
 
 // Shared collapse/fade controller; geometry is selected by the HUD layout.
 export function initLeanHUD({hud, groups, toggles, objective, layout = null}) {
@@ -25,17 +25,17 @@ export function initLeanHUD({hud, groups, toggles, objective, layout = null}) {
   function render() {
     if (!active) return;
     const state = leanState(prefs, {idle, nearTurn});
-    hud.classList.toggle('lean-idle', idle);
-    hud.classList.toggle('lean-no-fade', prefs.noFade);
-    groups.top.classList.toggle('lean-collapsed', state.statusCollapsed);
-    groups.map.classList.toggle('lean-collapsed', prefs.mapCollapsed);
-    groups.map.classList.toggle('lean-near-turn', nearTurn);
-    objective.classList.toggle('lean-collapsed', state.guidanceCollapsed);
-    objective.classList.toggle('lean-near-turn', nearTurn);
-    groups.top.querySelector('.hud-body').inert = state.statusCollapsed;
-    toggles.map.setAttribute('aria-expanded', String(!prefs.mapCollapsed));
-    toggles.map.setAttribute('aria-label', prefs.mapCollapsed ? tr('Hiện lại bản đồ nhỏ', 'Restore minimap') : tr('Thu gọn bản đồ thành la bàn', 'Collapse minimap to compass'));
-    button.setAttribute('aria-expanded', String(!state.guidanceCollapsed));
+    setClass(hud,'lean-idle', idle);
+    setClass(hud,'lean-no-fade', prefs.noFade);
+    setClass(groups.top,'lean-collapsed', state.statusCollapsed);
+    setClass(groups.map,'lean-collapsed', prefs.mapCollapsed);
+    setClass(groups.map,'lean-near-turn', nearTurn);
+    setClass(objective,'lean-collapsed', state.guidanceCollapsed);
+    setClass(objective,'lean-near-turn', nearTurn);
+    setProp(groups.top.querySelector('.hud-body'),'inert',state.statusCollapsed);
+    setAttr(toggles.map,'aria-expanded', String(!prefs.mapCollapsed));
+    setAttr(toggles.map,'aria-label', prefs.mapCollapsed ? tr('Hiện lại bản đồ nhỏ', 'Restore minimap') : tr('Thu gọn bản đồ thành la bàn', 'Collapse minimap to compass'));
+    setAttr(button,'aria-expanded', String(!state.guidanceCollapsed));
   }
   function wake() {
     if (!active) return;
@@ -63,8 +63,8 @@ export function initLeanHUD({hud, groups, toggles, objective, layout = null}) {
     const angle = progress === null ? '0deg' : progress * 360 + 'deg';
     if (ring.style.getPropertyValue('--lean-progress') !== angle) ring.style.setProperty('--lean-progress', angle);
     const aria = [title, text !== title ? text : '', distance.textContent, counts ? counts[0] : ''].filter(Boolean).join(' · ');
-    button.setAttribute('aria-label', aria + ' · ' + tr('Chạm để thu gọn hoặc mở rộng', 'Tap to collapse or expand'));
-    button.title=aria;
+    setAttr(button,'aria-label', aria + ' · ' + tr('Chạm để thu gọn hoặc mở rộng', 'Tap to collapse or expand'));
+    setProp(button,'title',aria);
     const has = !!text;
     if (objective.hidden !== !has) objective.hidden = !has;
     if (wasNear !== nearTurn) render();

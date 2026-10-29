@@ -3,14 +3,16 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as THREE from '../lib/three.module.js';
 import {worldWaypoint,shouldShowExperienceSign} from '../js/discover_actions.js';
+import {setProp,setAttr,setStyle} from '../js/ui/hud-dom.js';
 
 test('actual discovery renderer follows the quest, then the map route, without a competing POI arrow',async()=>{
  const nodes=new Map();
- const element=tag=>({tagName:tag,hidden:false,dataset:{},style:{},children:[],classList:{toggle(){}},append(...items){this.children.push(...items);for(const item of items)if(item.id)nodes.set(item.id,item);},getContext:()=>new Proxy({}, {get:()=>()=>{}})});
+ const dataKey=k=>k.slice(5).replace(/-([a-z])/g,(_,letter)=>letter.toUpperCase());
+ const element=tag=>({tagName:tag,hidden:false,dataset:{},style:{getPropertyValue(k){return this[k]||'';},setProperty(k,v){this[k]=v;}},children:[],classList:{toggle(){}},getAttribute(k){return this.dataset[dataKey(k)]??null;},setAttribute(k,v){this.dataset[dataKey(k)]=v;},hasAttribute(k){return this.getAttribute(k)!==null;},removeAttribute(k){delete this.dataset[dataKey(k)];},append(...items){this.children.push(...items);for(const item of items)if(item.id)nodes.set(item.id,item);},getContext:()=>new Proxy({}, {get:()=>()=>{}})});
  const body=element('body'),document={body,documentElement:{lang:'vi'},createElement:element,addEventListener(){},getElementById:id=>id==='phone'?{hidden:true}:nodes.get(id)};
  let frame,now=300,destination=null;
  const source=readFileSync(new URL('../js/discover.js',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'').replace(/\bexport /g,'');
- const dependencies={document,window:{addEventListener(){}},localStorage:{getItem:()=>null},THREE,performance:{now:()=>now},fetch:async()=>({ok:true,json:async()=>JSON.parse(readFileSync(new URL('../content/discover/spots.json',import.meta.url),'utf8'))}),on:(_name,fn)=>{frame=fn;},addInteraction(){},setExperienceSpots(){},openExperienceLayer(){},getMapInfo:()=>({destination}),openPhone(){},notify(){},greetNearby(){},openJobExperience(){},worldWaypoint,shouldShowExperienceSign};
+ const dependencies={setProp,setAttr,setStyle,innerWidth:1000,innerHeight:1000,document,window:{addEventListener(){}},localStorage:{getItem:()=>null},THREE,performance:{now:()=>now},fetch:async()=>({ok:true,json:async()=>JSON.parse(readFileSync(new URL('../content/discover/spots.json',import.meta.url),'utf8'))}),on:(_name,fn)=>{frame=fn;},addInteraction(){},setExperienceSpots(){},openExperienceLayer(){},getMapInfo:()=>({destination}),openPhone(){},notify(){},greetNearby(){},openJobExperience(){},worldWaypoint,shouldShowExperienceSign};
  const init=new Function('deps',`const {${Object.keys(dependencies).join(',')}}=deps;\n${source}\nreturn initDiscover;`)(dependencies);
  const camera=new THREE.PerspectiveCamera(60,1,.1,1000);camera.position.set(0,8,40);camera.lookAt(0,4,0);camera.updateMatrixWorld();
  const quest={x:0,z:0,label:'Linh · điểm hẹn'},game={scene:new THREE.Scene(),pState:{pos:{x:0,z:20}},surfaceY:()=>0,camera,hudObjectiveTarget:quest};
