@@ -171,3 +171,27 @@
  .act-life-host>div{display:flex;gap:var(--space-2);align-items:baseline;flex-wrap:wrap}
  .act-life-actions{display:flex}
 }
+
+/* Shuttle: the court owns the space; one pinned kick action. */
+.act-life-shuttle-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,.85fr);gap:var(--space-4);align-items:center}
+.act-life-shuttle-stage{width:100%;max-width:300px;min-height:0;aspect-ratio:1;justify-self:center;flex:none}
+.act-life-shuttle-side{gap:var(--space-3)}
+.act-life-stat{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:var(--space-3);padding:var(--space-3);box-shadow:none}
+.act-life-stat .act-life-eyebrow{grid-column:2;grid-row:1;font:var(--label-weight) var(--label-size)/var(--label-line) var(--font-ui)}
+.act-life-stat .act-life-stat-value{grid-column:1;grid-row:1/3;font:var(--display-xl-weight) var(--display-xl-size)/var(--display-xl-line) var(--font-data);font-variant-numeric:tabular-nums}
+.act-life-rally .act-life-stat-value{color:var(--sun-ink)}
+.act-life-stat>.act-life-muted{grid-column:2;margin:0;font:var(--micro-weight) var(--micro-size)/var(--micro-line) var(--font-ui)}
+.act-life-stat progress{grid-column:1/-1}
+.act-life-turn{min-height:44px;margin:0;font:var(--label-weight) var(--label-size)/var(--label-line) var(--font-ui)}
+.act-life-seat-label{font:var(--micro-weight) var(--micro-size)/var(--micro-line) var(--font-ui)}
+.act-life-seat-wrap{width:44px;height:44px}
+.act-life-seat{width:36px;height:36px}.act-life-seat.is-you{width:44px;height:44px}
+@media(max-width:700px) and (min-height:501px){
+ .act-life-shuttle-grid{display:flex;flex-direction:column;gap:var(--space-3)}
+ .act-life-shuttle-stage{width:min(100%,240px);align-self:center}
+ .act-life-shuttle-side{width:100%}
+}
+@media(max-height:500px){
+ .act-life-shuttle-grid{display:grid;grid-template-columns:200px minmax(0,1fr);gap:var(--space-3)}
+ .act-life-shuttle-stage{width:200px}
+}

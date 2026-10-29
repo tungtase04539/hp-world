@@ -253,6 +253,7 @@ export function initLife(ctx) {
       grid.append(side);body.append(grid);views.exercise={pulse,fb,time,running,ex};
     }
     function shuttle(p,s){
+      phone.overlay?.setHelp?.([tr('Vòng vàng co lại quanh chân bạn','The ring closes around you.'),tr('Vòng chạm viền thì đá: Chuẩn!','Kick at the rim: Perfect!'),tr('Sớm hay muộn quá, chuỗi về 0','Too early or late resets rally.')]);
       presence(s,p);
       const joined=s?.you>=0,grid=el('div',undefined,'act-life-shuttle-grid');
       const stage=el('div',undefined,'act-life-stage act-life-shuttle-stage');stage.setAttribute('role','group');stage.setAttribute('aria-label',tr('Sân đá cầu','Shuttle court'));
@@ -260,7 +261,7 @@ export function initLife(ctx) {
       const trail=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS('http://www.w3.org/2000/svg','path');trail.setAttribute('viewBox','0 0 100 100');trail.setAttribute('aria-hidden','true');trail.classList.add('act-life-trail');trail.append(path);stage.append(trail);
       const count=Number.isInteger(s?.players)&&s.players>0?Math.max(2,s.players):0,seats=[];
       for(let i=0;i<count;i++){
-        const you=i===s.you,npc=i>=s.players,seat=el('div',undefined,'act-life-seat-wrap'),dot=el('span',undefined,'act-life-seat'+(you?' is-you':'')),label=el('span',you?tr('Bạn','You'):npc?tr('Hàng xóm NPC','NPC neighbour'):tr('Người chơi ','Player ')+(i+1),'act-life-seat-label');
+        const you=i===s.you,npc=i>=s.players,seat=el('div',undefined,'act-life-seat-wrap'),dot=el('span',undefined,'act-life-seat'+(you?' is-you':'')),label=el('span',you?tr('Bạn','You'):npc?tr('Hàng xóm','Neighbour'):tr('Người chơi ','Player ')+(i+1),'act-life-seat-label');
         seat.append(dot,label);stage.append(seat);seats.push(seat);
       }
       const ring=el('div',undefined,'act-life-ring'),ball=el('div',undefined,'act-life-shuttle');
@@ -273,14 +274,16 @@ export function initLife(ctx) {
       if(Number.isFinite(s?.hits)){
         best=Math.max(best,s.hits);
         const rally=stat(side,tr('Chuỗi chuyền','Rally'),s.hits,'act-life-rally');
-        rally.append(el('span',tr('Kỷ lục đã thấy trong buổi: ','Best observed this session: ')+best+' · '+tr('Đủ 10 · Chuyền cầu khéo','Ten passes · Shuttle rally'),'act-life-muted'));
+        rally.append(el('span',tr('Kỷ lục buổi: ','Session best: ')+best+' · '+tr('mốc 10','goal 10'),'act-life-muted'));
       }
       const turn=el('p','','act-life-turn');side.append(turn);
       const primary=button(side,joined?tr('Đá cầu','Kick'):tr('Vào vòng đá cầu','Join the circle'),()=>act(joined?'kick':'join'),joined?'kick':'join');primary.classList.add('act-primary');primary.setAttribute('aria-label',joined?tr('Đá cầu','Kick'):tr('Vào vòng đá cầu','Join the circle'));
       if(!joined)primary.dataset.coach='life.shuttle.join';
       if(joined)primary.append(el('span','Space','act-life-key'));
-      side.append(el('p',tr('Vòng vàng thu nhỏ quanh chân bạn. Đá khi vòng chạm viền để giữ chuỗi chuyền.','The gold ring closes around your feet. Kick at the rim to keep the rally going.'),'act-life-muted'));grid.append(side);body.append(grid);
-      views.shuttle={ring,ball,turn,fb,seats,path,s};
+      views.primary=primary;
+      grid.append(side);body.append(grid);
+      const positions=seats.map((seat,i)=>{const a=Math.PI/2+((i-(s.you>=0?s.you:0)+count)%count)*2*Math.PI/count;const pos={x:50+Math.cos(a)*34.8,y:50+Math.sin(a)*34.8};seat.style.left=pos.x+'%';seat.style.top=pos.y+'%';return pos;});
+      views.shuttle={ring,ball,turn,fb,seats,path,s,positions,lastTarget:null};
     }
     function render(){
       if(!alive)return;
@@ -344,21 +347,20 @@ export function initLife(ctx) {
         const h=ctx.dayNight.activityHour(t),mins=morning(h)?Math.ceil((7-h)*60):0,timeText=mins?tr('Còn ','')+mins+tr(' phút',' min left'):tr('05:00–07:00 · giờ Việt Nam','05:00–07:00 Vietnam time');if(time.textContent!==timeText)time.textContent=timeText;
       }
       if(views.shuttle){
-        const {ball,ring,turn,fb,seats,path,s}=views.shuttle,f=s?.flight,n=seats.length;
-        const xy=i=>{const a=Math.PI/2+((i-(s.you>=0?s.you:0)+n)%n)*2*Math.PI/n;return{x:50+Math.cos(a)*34.8,y:50+Math.sin(a)*34.8};};
-        for(let i=0;i<n;i++){const a=xy(i);seats[i].style.left=a.x+'%';seats[i].style.top=a.y+'%';seats[i].classList.toggle('is-target',f?.to===i);}
+        const {ball,ring,turn,fb,seats,path,s,positions}=views.shuttle,f=s?.flight,n=seats.length;
+        if(views.shuttle.lastTarget!==f?.to){views.shuttle.lastTarget=f?.to;for(let i=0;i<n;i++)seats[i].classList.toggle('is-target',f?.to===i);}
         if(f&&n){
-          const phase=Math.max(0,Math.min(1,(t-f.at)/1600)),a=xy(f.from%n),b=xy(f.to%n),k=reduce?1:phase;
+          const phase=Math.max(0,Math.min(1,(t-f.at)/1600)),a=positions[f.from%n],b=positions[f.to%n],k=reduce?1:phase;
           const arc='M'+a.x+' '+a.y+' Q'+((a.x+b.x)/2)+' '+(Math.min(a.y,b.y)-18)+' '+b.x+' '+b.y;if(path.getAttribute('d')!==arc)path.setAttribute('d',arc);
           ball.style.left=(a.x+(b.x-a.x)*k)+'%';ball.style.top=(a.y+(b.y-a.y)*k-(reduce?0:Math.sin(phase*Math.PI)*18))+'%';
-          const own=xy(s.you>=0?s.you:0);ring.style.left=own.x+'%';ring.style.top=own.y+'%';
-          ring.style.setProperty('--ring-scale',String(reduce?1:1+(1-phase)*1.96));ring.hidden=f.to!==s.you||s.you<0;
+          const own=positions[s.you>=0?s.you:0],left=own.x+'%',top=own.y+'%';if(ring.style.left!==left)ring.style.left=left;if(ring.style.top!==top)ring.style.top=top;
+          ring.style.setProperty('--ring-scale',String(reduce?1:1+(1-phase)*1.96));const hidden=f.to!==s.you||s.you<0;if(ring.hidden!==hidden)ring.hidden=hidden;
           ring.style.setProperty('--ring-opacity',String(reduce&&Math.abs(t-f.at-1600)>180?.35:1));
-          const text=f.to===s.you?tr('Cầu đang tới chân bạn','The shuttle is coming to you'):f.to>=s.players?tr('Hàng xóm NPC đang đỡ cầu','NPC neighbour is returning the shuttle'):tr('Đang chuyền cho người chơi ','Passing to player ')+(f.to+1);
+          const text=f.to===s.you?tr('Cầu tới chân bạn','Shuttle coming to you'):f.to>=s.players?tr('Hàng xóm đang đỡ cầu','Neighbour returning'):tr('Chuyền cho người chơi ','Passing to player ')+(f.to+1);
           if(turn.textContent!==text)turn.textContent=text;turn.classList.toggle('is-you',f.to===s.you);
-        }else{ring.hidden=true;turn.textContent=tr('Vào vòng để bắt đầu','Join the circle to begin');}
-        fb.hidden=!feedbackNow;
-        if(feedbackNow){fb.textContent=feedbackNow.text;fb.className='act-life-stage-feedback is-'+feedbackNow.kind;}
+        }else{if(!ring.hidden)ring.hidden=true;const text=tr('Vào vòng để bắt đầu','Join the circle to begin');if(turn.textContent!==text)turn.textContent=text;}
+        if(fb.hidden!==!feedbackNow)fb.hidden=!feedbackNow;
+        if(feedbackNow){if(fb.textContent!==feedbackNow.text)fb.textContent=feedbackNow.text;const cls='act-life-stage-feedback is-'+feedbackNow.kind;if(fb.className!==cls)fb.className=cls;}
       }
     }
     const timer=setInterval(()=>{render();chess?.tick();tick();},50);

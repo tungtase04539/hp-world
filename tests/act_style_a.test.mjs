@@ -62,7 +62,7 @@ test('cafe renders actual prices; selecting never charges and only Order pays on
 
 test('shuttle primary join/kick, flight feedback, Space typing/repeat guard and cleanup',async()=>{
  const f=fixture('shuttle-opera');await f.flush();assert.ok(f.action('join'));assert.equal(f.action('kick'),null);await f.press('join');assert.ok(f.action('kick'));assert.equal(f.action('join'),null);
- assert.equal(f.host.querySelectorAll('.act-life-seat-wrap').length,2);assert.match(f.host.textContent,/Hàng xóm NPC/);
+ assert.equal(f.host.querySelectorAll('.act-life-seat-wrap').length,2);assert.match(f.host.textContent,/Hàng xóm/);
  f.advance(1600);await f.space();assert.equal(f.states.get('shuttle-opera').hits,1);assert.match(f.host.textContent,/Chuẩn!/);
  const kicks=f.calls.filter(c=>c.action==='kick').length;await f.space(f.el('input'));await f.space(undefined,true);assert.equal(f.calls.filter(c=>c.action==='kick').length,kicks);
  f.advance(100);await f.press('kick');assert.match(f.host.textContent,/Hụt rồi/);f.app.unmount();assert.equal(f.cleared,true);assert.equal(f.dialog.events.keydown.length,0);
