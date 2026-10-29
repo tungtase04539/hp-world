@@ -21,6 +21,11 @@ test('layout classifier separates phone, tablet, PC, and touch laptops', () => {
   assert.equal(env({ width: 390, height: 844, touch: true, coarse: true, fine: false }).kind, 'phone');
   assert.equal(env({ width: 1180, height: 820, touch: true, coarse: true, fine: false }).kind, 'tablet');
   assert.equal(env({ width: 820, height: 1180, touch: true, coarse: true, fine: false }).kind, 'tablet');
+  assert.equal(env({ width: 599, height: 1000, touch: true, coarse: true, fine: false }).kind, 'phone');
+  assert.equal(env({ width: 600, height: 1000, touch: true, coarse: true, fine: false }).kind, 'tablet');
+  assert.equal(env({ width: 1000, height: 600, touch: true, coarse: true, fine: false }).kind, 'tablet');
+  assert.equal(env({ width: 600, height: 1000, touch: true, coarse: false, fine: true }).kind, 'pc');
+  assert.equal(env({ width: 600, height: 1000, touch: false, coarse: true, fine: false }).kind, 'pc');
   const laptop = env({ width: 1366, height: 768, touch: true, coarse: false, fine: true });
   assert.equal(laptop.kind, 'pc');
   assert.equal(laptop.tablet, false);

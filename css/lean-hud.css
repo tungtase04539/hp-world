@@ -237,7 +237,9 @@ body.hud-pc #hud :is(#hud-map.lean-near-turn,#hud-objective.lean-near-turn),
 body.hud-pc #hud.lean-no-fade :is(#hud-map,#hud-objective,#phoneLauncher,#hud-bottom > .hud-toggle) { opacity: 1 !important; }
 body.hud-pc #hud.lean-idle:not(.lean-no-fade) :is(#phoneLauncher .phoneBadge,#hud-bottom > .hud-toggle small) { font-size: 0; line-height: 0; min-width: 8px; width: 8px; min-height: 8px; height: 8px; padding: 0; }
 body.hud-pc #hud .mic-live > .hud-toggle { opacity: 1 !important; box-shadow: 0 0 0 3px var(--teal); }
-body.hud-pc:has(#dialogue:not(.hidden)) :is(#hud,#touchControls,#phoneLauncher,#prompt,#toast,#banner,#resident-coach,#coach-overlay) { visibility: hidden !important; pointer-events: none !important; }
+/* A descendant can opt back into visibility (the touch map/status bodies do).
+   Remove the outer surfaces from layout so no child can leak into dialogue. */
+body:is(.hud-pc,.hud-tablet):has(#dialogue:not(.hidden)) :is(#hud,#touchControls,#phoneLauncher,#prompt,#toast,#banner,#resident-coach,#coach-overlay,#experienceSigns,#experienceHelp,#infoPanel,.tour-fact) { display: none !important; visibility: hidden !important; pointer-events: none !important; }
 body.hud-pc:has(#dialogue:not(.hidden)) #dialogue { visibility: visible !important; pointer-events: auto !important; }
 body.hud-pc :is(#resident-coach,#coach-overlay .coach-tip) { position: fixed !important; left: 24px !important; top: 128px !important; bottom: auto !important; transform: none; width: min(480px, calc(100vw - 48px)) !important; max-width: none !important; height: 44px; box-sizing: border-box; padding: 0 0 0 12px; display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 24px; background: var(--glass-solid); color: var(--ink); box-shadow: var(--shadow-1); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 body.hud-pc #coach-overlay .coach-hand { display: none; }
@@ -265,8 +267,6 @@ body.hud-tablet #dialogue kbd { display: none; }
 body.hud-tablet[data-hud-input="keyboard"] #dialogue kbd { display: inline-grid; }
 body.hud-tablet .lean-keycap { display: none; }
 body.hud-tablet[data-hud-input="keyboard"] .lean-keycap { display: grid; position: absolute; right: -3px; bottom: -4px; padding: 0 3px; border-radius: 5px; background: var(--card); color: var(--ink); font: 700 12px/18px var(--font-data); }
-body:is(.hud-pc,.hud-tablet):has(#dialogue:not(.hidden)) :is(#experienceSigns,#experienceHelp,#infoPanel,.tour-fact) { visibility: hidden !important; pointer-events: none !important; }
-body.hud-tablet:has(#dialogue:not(.hidden)) :is(#hud,#touchControls,#phoneLauncher,#prompt,#toast,#banner,#resident-coach,#coach-overlay) { visibility: hidden !important; pointer-events: none !important; }
 body.hud-pc #dialogue { width: 720px; bottom: 24px; }
 body.hud-tablet #dialogue { width: min(720px,calc(100vw - 48px)); bottom: 32px; }
 body.hud-tablet #dialogue button { min-height: 56px; }

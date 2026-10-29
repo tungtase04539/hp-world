@@ -59,14 +59,25 @@ async function closeEntry(p) {
   await p.waitForTimeout(1500);
 }
 try {
-  for(const viewport of (smoke||process.argv.includes('--390-only')?[{width:390,height:844}]:[{width:390,height:844},{width:430,height:932},{width:844,height:390},{width:1024,height:768}])) {
+  const tabletOnly=process.argv.includes('--tablet-only');
+  const viewports=tabletOnly?[{width:1180,height:820},{width:820,height:1180}]:smoke||process.argv.includes('--390-only')?[{width:390,height:844}]:[{width:390,height:844},{width:430,height:932},{width:844,height:390},{width:1180,height:820},{width:820,height:1180}];
+  for(const viewport of viewports) {
     game=await openGame({port,mobile:true,quality:'lite',viewport,deviceScaleFactor:3,seed:314159,extra:'&qaTier=1&time=12&timefreeze=1',blockServiceWorkers:true,beforeNavigate:async p=>{
       const cdp=await p.context().newCDPSession(p);
       await cdp.send('Emulation.setDeviceMetricsOverride',{width:viewport.width,height:viewport.height,deviceScaleFactor:3,mobile:true});
     }});
     const p=game.pg,row={viewport,tier:game.tier,gpu:game.gpu,shots:[],states:[]};report.runs.push(row);save();assert.ok(game.hpReadyMs,game.errors.join('\n'));
     await closeEntry(p);
-    const shot=async label=>{const name=`${viewport.width}x${viewport.height}-${label}.png`;await p.screenshot({path:path.join(out,name)});row.shots.push(name);const state=await hudAudit(p);state.contrast=await contrastAudit(p);row.states.push({label,...state});save();console.log(viewport.width,label,'count='+state.count,'overlaps='+state.overlaps.length);assert.ok(state.contrast.every(s=>s.ratio>=4.5),JSON.stringify(state.contrast.filter(s=>s.ratio<4.5)));assert.deepEqual(state.overlaps,[]);for(const h of state.hints){assert.ok(h.x>=0&&h.right<=viewport.width&&h.y>=60&&h.height<=44,h.id+' one-line hint bounds');}return state;};
+    if(Math.min(viewport.width,viewport.height)>=600){
+      const geometry=await p.evaluate(()=>Object.fromEntries(['phoneLauncher','hud-map','hud-objective','btnJumpT','btnRideT'].map(id=>[id,document.getElementById(id).getBoundingClientRect().toJSON()])));
+      assert.deepEqual([geometry.phoneLauncher.x,geometry.phoneLauncher.y,geometry.phoneLauncher.width,geometry.phoneLauncher.height],[24,32,48,48]);
+      assert.deepEqual([geometry['hud-map'].width,geometry['hud-map'].height,geometry['hud-map'].y],[96,96,32]);
+      assert.equal(geometry['hud-map'].right,viewport.width-24);
+      assert.deepEqual([geometry['hud-objective'].x,geometry['hud-objective'].y,geometry['hud-objective'].height],[24,88,48]);
+      assert.equal(geometry.btnJumpT.width,56);assert.equal(geometry.btnRideT.width,56);row.geometry=geometry;save();
+    }
+    const tabletViewport=Math.min(viewport.width,viewport.height)>=600,topSafe=tabletViewport?32:60,bottomSafe=tabletViewport?32:20;
+    const shot=async label=>{const name=`${viewport.width}x${viewport.height}-${label}.png`;await p.screenshot({path:path.join(out,name)});row.shots.push(name);const state=await hudAudit(p);state.contrast=await contrastAudit(p);row.states.push({label,...state});save();console.log(viewport.width,label,'count='+state.count,'overlaps='+state.overlaps.length);assert.ok(state.contrast.every(s=>s.ratio>=4.5),JSON.stringify(state.contrast.filter(s=>s.ratio<4.5)));assert.deepEqual(state.overlaps,[]);for(const h of state.hints){assert.ok(h.x>=0&&h.right<=viewport.width&&h.y>=topSafe&&h.height<=44,h.id+' one-line hint bounds');}return state;};
     await shot('tutorial-day');
     if(!smoke){await p.evaluate(()=>{__hp.setTime(22/24);hp3dTheme.setMode('auto');});await p.waitForTimeout(1200);await shot('tutorial-night');}
     await p.evaluate(()=>{document.querySelector('[data-coach="resident.later"]')?.click();});
@@ -75,9 +86,10 @@ try {
       await p.waitForTimeout(1200);await shot(theme+'-awake');
       await p.waitForTimeout(4400);const idle=await shot(theme+'-idle');
       assert.ok(idle.count<=7,JSON.stringify(idle));assert.deepEqual(idle.overlaps,[]);assert.equal(idle.dpr,3);
-      for(const e of idle.elements){assert.ok(e.w>=44&&e.h>=44,e.id);assert.ok(e.y>=60,e.id+' top');assert.ok(e.y+e.h<=viewport.height-20,e.id+' bottom');}
+      for(const e of idle.elements){assert.ok(e.w>=44&&e.h>=44,e.id);assert.ok(e.y>=topSafe,e.id+' top');assert.ok(e.y+e.h<=viewport.height-bottomSafe,e.id+' bottom');}
       assert.equal(await p.locator('#btnRunT').count(),0);
       const badge=p.locator('#phoneLauncher .phoneBadge');if(await badge.count())assert.equal(await badge.evaluate(n=>getComputedStyle(n).fontSize),'0px','idle unread count becomes a dot instead of faded text');
+      if(tabletViewport)for(const e of idle.elements)if(['ctxBtn','btnHorn'].includes(e.id))assert.equal(e.w,72);
       if(smoke)break;
       await p.evaluate(async()=>{const m=await import('/js/map2/index.js'),{LM}=await import('/js/mapdata.js');m.setDestination({x:LM.market[0],z:LM.market[1],label:'Chợ Sắt'});});
       await p.waitForTimeout(500);await shot(theme+'-quest-route');await p.waitForTimeout(4400);await shot(theme+'-quest-route-idle');
@@ -100,6 +112,22 @@ try {
       const toggle=p.locator('[data-lean-hud="noFade"]');await toggle.check();await p.locator('#phoneClose').tap();await p.waitForTimeout(4400);
       const accessible=await shot(theme+'-no-fade');assert.ok(accessible.elements.every(e=>e.opacity===1));
       await p.locator('#phoneLauncher').tap();await p.locator('#phoneDock [data-app="settings"]').tap();await toggle.uncheck();await p.locator('#phoneClose').tap();
+    }
+    if(tabletViewport&&!smoke){
+      await p.evaluate(async()=>{const ui=await import('/js/ui.js'),{NPC_DATA}=await import('/js/npcs.js');ui.startDialogue({data:NPC_DATA[0],rig:{group:{position:{y:0}}}});});
+      await p.waitForSelector('#dialogue:not(.hidden)');await p.waitForTimeout(250);const outside=await shot('dialogue');assert.equal(outside.count,0,'no interactive HUD survives outside dialogue');
+      assert.equal(await p.locator('#hud').evaluate(n=>n.checkVisibility({checkVisibilityCSS:true})),false);
+      const exposed=await p.locator('#hud *,#touchControls *,#phoneLauncher,#prompt,#toast,#banner,#resident-coach,#coach-overlay,#experienceSigns,#experienceHelp,#infoPanel,.tour-fact').evaluateAll(ns=>ns.filter(n=>n.checkVisibility({checkVisibilityCSS:true,checkOpacity:true})).map(n=>n.id||n.className));
+      assert.deepEqual(exposed,[],'text/map descendants cannot restore visibility under a hidden HUD');row.dialogue={panels:1,outsideHud:outside.count,exposed};save();
+      for(const box of await p.locator('#dialogue button').evaluateAll(ns=>ns.filter(n=>n.checkVisibility()).map(n=>n.getBoundingClientRect().toJSON())))assert.ok(box.height>=56);
+      await p.locator('#dlgLeave').tap();
+      const b=await p.locator('#touchChatT').boundingBox(),cdp=await game.ctx.newCDPSession(p);
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,x:b.x+b.width/2,y:b.y+b.height/2}]});await p.waitForTimeout(650);
+      await p.waitForSelector('#wheel:not(.hidden)');await p.screenshot({path:path.join(out,`${viewport.width}x${viewport.height}-hold-chat.png`)});
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.keyboard.press('Escape');await cdp.detach();row.holdChat='wheel';
+      await p.evaluate(()=>document.dispatchEvent(new CustomEvent('hp:hud-mic',{detail:true})));await p.waitForTimeout(4400);
+      const micOpacity=await p.locator('#touchChatT').evaluate(n=>{let opacity=1;for(let e=n;e;e=e.parentElement)opacity*=Number(getComputedStyle(e).opacity);return opacity;});assert.equal(micOpacity,1);row.micLiveOpacity=micOpacity;
+      await p.evaluate(()=>document.dispatchEvent(new CustomEvent('hp:hud-mic',{detail:false})));
     }
     if(!smoke && viewport.width===390){
       await p.locator('#hud-map > button').tap();

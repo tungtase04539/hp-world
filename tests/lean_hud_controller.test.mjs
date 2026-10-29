@@ -70,6 +70,11 @@ test('PC fades during movement, stays awake when stopped, and loads separate dev
   t.mock.timers.tick(1);assert.equal(hud.classList.contains('lean-idle'),false);
   toggles.map.onclick();assert.equal(groups.map.classList.contains('lean-collapsed'),true);
   assert.equal(JSON.parse(localStorage.getItem('hp3d.hud.lean.v1')).mapCollapsed,true,'saving PC preferences preserves the legacy phone choice');
+  toggles.map.onclick();
+  const independent=JSON.parse(localStorage.getItem('hp3d.hud.lean.v1'));
+  assert.equal(independent.layouts.pc.mapCollapsed,false);
+  assert.equal(independent.mapCollapsed,true,'expanding the PC map cannot overwrite the collapsed legacy phone map');
+  toggles.map.onclick();
   document.dispatchEvent(new CustomEvent('hp:hud-layout',{detail:{kind:'tablet'}}));
   assert.equal(groups.map.classList.contains('lean-collapsed'),false,'PC compass does not collapse the tablet map');
   document.dispatchEvent(new CustomEvent('hp:hud-layout',{detail:{kind:'pc'}}));
