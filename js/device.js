@@ -13,6 +13,10 @@ import { loadGraphicsSettings, saveGraphicsSettings } from './graphics_settings.
 export const HAS_TOUCH = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
 export const IS_MOBILE = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));   // iPad iOS13+ giả dạng macOS
+// iPhone/iPad (mọi trình duyệt trên iOS đều là WebKit). Không phải "máy yếu": WebKit giới hạn cứng bộ nhớ
+// WebGL/GPU mỗi tab — vượt là iOS giết tab, Safari tải lại trang về màn chào (29/10 iPhone 15 Pro Max ở TIER 2).
+export const IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent)
+  || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
 
 // Chuỗi GPU đọc từ một canvas TẠM. KHÔNG bao giờ gọi getContext trên canvas game để "kiểm tra":
 // canvas chỉ có 1 context, tạo sớm là WebGLRenderer tạo sau nhận lại context cũ và MẤT HẾT attribute
@@ -81,6 +85,8 @@ export const TIER = (() => {
   if (QUALITY_PREF === 'full') return 3;
   if (QUALITY_PREF === 'lite') return 1;
   if (RE_SOFT.test(GPU_NAME)) return 0;
+  // iOS: mặc định LITE như bản workers.dev chạy mượt; chọn Vừa/Cao trong cài đặt đồ hoạ vẫn được tôn trọng ở trên.
+  if (IS_IOS) return 1;
   if (RE_WEAK.test(GPU_NAME)) return 1;
   if (RE_DGPU.test(GPU_NAME)) return 3;
   if (RE_MODERN_MOBILE.test(GPU_NAME)) return 2;
