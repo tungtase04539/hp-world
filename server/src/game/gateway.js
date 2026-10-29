@@ -285,6 +285,7 @@ export function register(app) {
     if (flags & HELLO_FLAG.RESUME) {
       const s = R.take(rt);
       if (s && s.state !== 'closed') {
+        const resumeToken = s.resumeToken;
         // RESUME counts against the same per-account HELLO budget as a ticket HELLO (reconnect loops, NET-1)
         if (!app.get('ratelimit').http.helloAccount.take(s.accountId)) {
           send(conn, encodeSystem(w, SYS.BACKOFF, R.backoffMs(1)));
@@ -302,6 +303,12 @@ export function register(app) {
           return;
         }
         if (conn.closed) return;
+        // The budget read can yield to a kick, limbo expiry or a newer attach.
+        // A consumed token authorizes only this still-managed session generation.
+        if (S.get(s.accountId) !== s || !S.canResume(s) || s.resumeToken !== resumeToken) {
+          authFail(conn, AUTH_REASON.BAD_RESUME);
+          return;
+        }
         if (pt.blocked) {
           mHello.inc(1, { r: 'playtime' });
           send(conn, encodeSystem(w, SYS.KICK, KICK_REASON.PLAYTIME));
@@ -448,7 +455,7 @@ export function register(app) {
       return;
     }
     // The FRESH band is the one the session runs with (a lowering between loadPlayer and here applies at once).
-    const freshBand = fresh.age_band ?? null;
+    let freshBand = fresh.age_band ?? null;
     if (!canPlay(freshBand) || (config.demo?.public && !['16-17', '18+'].includes(freshBand))) {
       mHello.inc(1, { r: 'age' });
       send(conn, encodeSystem(w, SYS.KICK, KICK_REASON.ADMIN));
@@ -473,6 +480,99 @@ export function register(app) {
         conn.close(CLOSE.KICKED, 'playtime');
         return;
       }
+    }
+    // The fresh-band budget check above can itself yield. Take one final row
+    // lock and read the sanction state together immediately before creating or
+    // attaching the session. Erase, age lowering, or a ban that commits during
+    // that await must never be followed by WELCOME from the earlier snapshot.
+    let finalFresh, finalBanLeft, finalSanctionMs = 0;
+    const readFinalAccount = () => app.db.tx(async q => {
+      const row = await q.one('SELECT status, age_band FROM accounts WHERE id = $1 FOR UPDATE', [v.accountId]);
+      const sanction = await q.one(`SELECT max(until) FILTER (WHERE kind = 'ban') AS ban_until,
+          bool_or(kind = 'ban' AND until IS NULL) AS permanent_ban,
+          max(starts_at) AS starts_at FROM sanctions
+        WHERE account_id = $1 AND revoked_at IS NULL AND kind IN ('mute','shadow','ban')`, [v.accountId]);
+      const until = sanction?.ban_until ? new Date(sanction.ban_until).getTime() : 0;
+      const startsAt = sanction?.starts_at ? new Date(sanction.starts_at).getTime() : 0;
+      const clockNow = now();
+      return { row, sanctionMs: Number.isFinite(startsAt) ? startsAt : 0,
+        ban: sanction?.permanent_ban ? GW.BAN_FOREVER
+          : Number.isFinite(until) && until > clockNow ? Math.max(1, Math.min(GW.BAN_FOREVER, Math.ceil((until - clockNow) / 1000))) : 0 };
+    });
+    try {
+      ({ row: finalFresh, ban: finalBanLeft, sanctionMs: finalSanctionMs } = await readFinalAccount());
+    } catch (e) {
+      log.error('hello: final account check failed', { err: e });
+      send(conn, encodeSystem(w, SYS.BACKOFF, R.backoffMs(1)));
+      conn.close(CLOSE.GOING_AWAY, 'db');
+      return;
+    }
+    if (conn.closed) return;
+    // A lower age band may have committed after the preceding fresh read. It
+    // needs its own budget decision; repeat the locked final read until the
+    // band is stable (age declarations are monotonic and bounded).
+    for (let attempt = 0; finalFresh && finalFresh.status === 'active' &&
+         (finalFresh.age_band ?? null) !== freshBand && attempt < 4; attempt++) {
+      freshBand = finalFresh.age_band ?? null;
+      if (!canPlay(freshBand)) {
+        mHello.inc(1, { r: 'age' });
+        send(conn, encodeSystem(w, SYS.KICK, KICK_REASON.ADMIN));
+        conn.data.kicked = true; conn.close(CLOSE.KICKED, 'kicked');
+        return;
+      }
+      let finalPt;
+      try { finalPt = await app.get('playtime').blocked(v.accountId, freshBand); } catch (e) {
+        log.error('hello: final play-time check failed', { err: e });
+        send(conn, encodeSystem(w, SYS.BACKOFF, R.backoffMs(1)));
+        conn.close(CLOSE.GOING_AWAY, 'db');
+        return;
+      }
+      if (conn.closed) return;
+      if (finalPt.blocked) {
+        mHello.inc(1, { r: 'playtime' });
+        send(conn, encodeSystem(w, SYS.KICK, KICK_REASON.PLAYTIME));
+        conn.data.kicked = true; conn.close(CLOSE.KICKED, 'playtime');
+        return;
+      }
+      try {
+        ({ row: finalFresh, ban: finalBanLeft, sanctionMs: finalSanctionMs } = await readFinalAccount());
+      } catch (e) {
+        log.error('hello: final account check failed', { err: e });
+        send(conn, encodeSystem(w, SYS.BACKOFF, R.backoffMs(1)));
+        conn.close(CLOSE.GOING_AWAY, 'db');
+        return;
+      }
+      if (conn.closed) return;
+    }
+    // Resolve terminal account states before comparing age bands. Erasure clears
+    // age_band as part of tombstoning, so a deleted account must receive the
+    // deletion kick rather than the generic age-change backoff.
+    if (!finalFresh || finalFresh.status === 'deleted') {
+      mHello.inc(1, { r: 'deleted' });
+      send(conn, encodeSystem(w, SYS.KICK, KICK_REASON.ACCOUNT_DELETED));
+      conn.data.kicked = true; conn.close(CLOSE.KICKED, 'deleted');
+      return;
+    }
+    if (finalFresh.status !== 'active' || finalBanLeft) {
+      mHello.inc(1, { r: 'banned' });
+      send(conn, encodeSystem(w, SYS.BANNED, finalBanLeft || GW.BAN_FOREVER));
+      conn.close(CLOSE.BANNED, 'banned');
+      return;
+    }
+    if ((finalFresh.age_band ?? null) !== freshBand) {
+      // More changes than the finite age ladder can safely reconcile: fail
+      // closed instead of attaching with an unverified policy band.
+      send(conn, encodeSystem(w, SYS.BACKOFF, R.backoffMs(1)));
+      conn.close(CLOSE.GOING_AWAY, 'age changed');
+      return;
+    }
+    freshBand = finalFresh.age_band ?? null;
+    lastSanctionMs = finalSanctionMs;
+    if (!canPlay(finalFresh.age_band ?? null)) {
+      mHello.inc(1, { r: 'age' });
+      send(conn, encodeSystem(w, SYS.KICK, KICK_REASON.ADMIN));
+      conn.data.kicked = true; conn.close(CLOSE.KICKED, 'kicked');
+      return;
     }
     // NaN (an unparseable created_at) is left as is on purpose: chatModeFor treats it as "created just now" → preset.
     const accountCreatedMs = p.account.created_at != null ? new Date(p.account.created_at).getTime() : NaN;
@@ -1056,7 +1156,12 @@ export function register(app) {
           return;
         }
         case C2S.STATE: onState(conn, s, m); return;
-        case C2S.ACTION: onAction(conn, s, m); return;
+        case C2S.ACTION:
+          // decodeC2S(pool) reuses one object per opcode. ACTION handlers may retain the
+          // message across awaits (quest/social routes), so hand them a snapshot before
+          // the next websocket frame can overwrite the pooled object.
+          onAction(conn, s, { ...m });
+          return;
         case C2S.CHAT: onChat(conn, s, m).catch((e) => log.error('chat failed', { err: e })); return;
         case C2S.REPORT: onReport(conn, s, m).catch((e) => log.error('report failed', { err: e })); return;
         default: bad(conn);
