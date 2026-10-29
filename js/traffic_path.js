@@ -1,7 +1,39 @@
 import { edgePoint } from './roadgraph.js';
 
 const a={},b={},p={},q={};
-const offset=(e,dir,s,lat,out)=>{edgePoint(e,dir,s,out);out.x-=out.tz*lat;out.z+=out.tx*lat;};
+
+// Offset the polyline's shared vertices, not each segment's normal separately.
+// A normal jump at an interior bend otherwise moves the vehicle backwards and
+// compresses adjacent lanes into a permanent body-rollback lock.
+export function lanePoint(e,dir,s,lat,out){
+  edgePoint(e,dir,s,out);
+  const n=e.xs.length,u=dir?e.L-s:s;
+  if(n<3||u<=0||u>=e.L){out.x-=out.tz*lat;out.z+=out.tx*lat;return out;}
+  let offsets=e.laneOffsets;
+  if(!offsets){
+    offsets=e.laneOffsets=new Float64Array(n*2);
+    let px=0,pz=0;
+    for(let i=0;i<n-1;i++){
+      const length=e.cum[i+1]-e.cum[i],tx=(e.xs[i+1]-e.xs[i])/length,tz=(e.zs[i+1]-e.zs[i])/length;
+      if(!i){offsets[0]=-tz;offsets[1]=tx;}
+      else{
+        const denominator=Math.max(.01,1+px*tx+pz*tz);
+        let mx=-(pz+tz)/denominator,mz=(px+tx)/denominator;
+        const scale=Math.min(1,2/Math.hypot(mx,mz));mx*=scale;mz*=scale;
+        offsets[i*2]=mx;offsets[i*2+1]=mz;
+      }
+      if(i===n-2){offsets[(n-1)*2]=-tz;offsets[(n-1)*2+1]=tx;}
+      px=tx;pz=tz;
+    }
+  }
+  let lo=0,hi=n-1;
+  while(hi-lo>1){const m=(lo+hi)>>1;if(e.cum[m]<=u)lo=m;else hi=m;}
+  const t=(u-e.cum[lo])/(e.cum[hi]-e.cum[lo]),l=dir?-lat:lat;
+  out.x+=l*(offsets[lo*2]*(1-t)+offsets[hi*2]*t);
+  out.z+=l*(offsets[lo*2+1]*(1-t)+offsets[hi*2+1]*t);
+  return out;
+}
+const offset=lanePoint;
 
 // Join actual lane paths with tangent continuity. Blending two offset rays compresses
 // side-by-side lanes at a corner and makes filtering bikes converge into each other.

@@ -22,3 +22,13 @@ export function conflictingGreenSeconds({duration,dt,movement,phaseMovements,con
   for(const [control,movements] of phaseMovements)if(green(control))for(const other of movements)if(conflict(movement,other))return dt;
   return 0;
 }
+
+// Released grants describe a previous junction. For a vehicle still in a turn
+// use that turn's incoming ref, rather than reviving an inactive reservation.
+export function metricMovement(a,origin){
+  const motion=a.movement?.active?a.movement:null;
+  if(motion?.approach!=null)return motion;
+  const current=a.e*2+a.dir,ref=motion?motion.e*2+motion.dir:origin;
+  const next=motion?motion.next*2+(motion.nextDir||0):ref!==current?current:a.next?a.next.e*2+a.next.dir:-1;
+  return next<0?null:{approach:ref,e:ref>>1,dir:ref&1,next,nextE:next>>1,nextDir:next&1};
+}

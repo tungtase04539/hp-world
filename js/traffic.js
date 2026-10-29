@@ -1,4 +1,4 @@
-import { laneTurnPoint } from './traffic_path.js';
+import { laneTurnPoint, lanePoint } from './traffic_path.js';
 import { createJunctionControl } from './traffic_control.js';
 import { followingSpeed, turnAllowed, signalPhase, signalState, yieldsTo, vehicleOverlap, vehicleHalfLength, trafficNow } from './traffic_rules.js';
 import * as audio from './audio.js';
@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { ROADS_DT } from './terrain.js';
 import { TIER } from './device.js';
 import { SIDEWALK_W, ROAD_TOP, SIDEWALK_TOP, CURB_RISE } from './xsection.js';
+import {separateCarriageways,vehicleLeft,vehicleWidth} from './traffic_lanes.js';
 import { buildRoadGraph, edgePoint, edgeY } from './roadgraph.js';
 import { motorbikeGeometry, motorbikeFarGeometry, carGeometry, carFarGeometry, CAR_FAR_SCALE, pedestrianGeometry, kitMaterial, kitShadowMaterial, shared,
   contactShadowGeometry, KIT_U, OPT, optWord, BIKE_PAINT, CAR_PAINT, TAXI_PAINT, SHIRT, JACKET } from './models_kit.js';
@@ -82,6 +83,7 @@ export function createTraffic(scene, world, opts = {}) {
   // "đường cầu" dưới đất ở nút HVT, 5-9 xe lặn dưới sông Cấm y −2,9). Phố cụt dưới gầm thấp đã cắt (world ROADS_NET).
   const G = buildRoadGraph(world.trafficRoads ? world.trafficRoads() : ROADS_DT, { radius: PLAY_R, margin: 60, groundLevel: 2 + ROAD_TOP, junctions:world.roadNet?.junctions });
   const { nodes, edges } = G;
+  separateCarriageways(G,world.roadNet?.junctions||[]);
   const junctionControl = createJunctionControl(G, world.roadNet);
   const nodeIn = nodes.map((n) => Math.hypot(n.x, n.z) <= PLAY_R + 30);
   const noExit=edges.map((e,ei)=>[0,1].map(dir=>{
@@ -262,7 +264,7 @@ export function createTraffic(scene, world, opts = {}) {
     }
     const t=e.traffic;
     const count=Math.max(1, Math.min(6, (dir < 0 ? a.dir : dir) ? (t?.backward || (e.oneway ? t?.lanes : Math.floor((t?.lanes || 2)/2))) : (t?.forward || (e.oneway ? t?.lanes : Math.ceil((t?.lanes || 2)/2)))) || 1);
-    const width=e.oneway?2*hw:hw, left=e.oneway?-hw:0;
+    const width=vehicleWidth(e), left=vehicleLeft(e);
     const lane=Math.min(count-1,laneOverride ?? (dir<0 ? a.routeLane ?? a.lane : a.lane) ?? (a.type==='bike'?count-1:Math.floor(a.lat01*count)));
     if(dir<0){a.lane=lane;a.lanes=count;}
     const center=left+(lane+.5)*width/count;
@@ -350,9 +352,7 @@ export function createTraffic(scene, world, opts = {}) {
   // vị trí thế giới của tác tử (có bo cua quanh nút)
   const _A = { x: 0, z: 0, tx: 0, tz: 1 }, _B = { x: 0, z: 0, tx: 0, tz: 1 };
   function offsetPoint(e, dir, s, lat, out) {
-    edgePoint(e, dir, s, out);
-    out.x += -out.tz * lat; out.z += out.tx * lat;
-    return out;
+    return lanePoint(e,dir,s,lat,out);
   }
   function place(a, out) {
     const e = edges[a.e];
@@ -454,7 +454,27 @@ export function createTraffic(scene, world, opts = {}) {
   function newAgent(type) {
     const grp = groupFor(type);
     if (grp.list.length >= grp.cap) return null;
-    const a = { type, grp, kind: grp.key.slice(grp.key.indexOf('_') + 1), pk: 0 };   // pk: độ lệch ngang lách xe đỗ (W2-F, place() cộng vào latCur)
+    // Declare the complete state together: adding fields gradually puts hot
+    // property reads into a V8 dictionary after junction admission.
+    const a = { type, grp, kind: grp.key.slice(grp.key.indexOf('_') + 1), pk: 0,
+      _bodyAngle: undefined, _bodyL: undefined, _bodyR: undefined, _bodyW: undefined, _bodyX: undefined, _bodyZ: undefined,
+      acc: undefined, amberStop: undefined, arrivedAt: undefined, audioId: undefined, audioRole: undefined, avT: undefined,
+      avoid: undefined, blockedT: undefined, capacityReplan: undefined, checkAt: undefined, controlMovement: undefined, controlPassed: undefined,
+      crossDone: undefined, crossing: undefined, curveStopAt: undefined, dir: undefined, drive01: undefined, e: undefined,
+      exitSlot: undefined, far: undefined, filterAt: undefined, forced: undefined, frozenAt: undefined, frozenRetryAt: undefined,
+      ghostT: undefined, goalX: undefined, goalZ: undefined, h: undefined, hInit: undefined, hashKey: undefined,
+      holdReason: undefined, kill: undefined, kinematicBlocker: undefined, lane: undefined, laneCarry: undefined, lanes: undefined,
+      lat01: undefined, latCur: undefined, leader: undefined, lean: undefined, lim: undefined, mouthCross: undefined,
+      movement: undefined, next: undefined, npc4Skinned: undefined, opt: undefined, paint: undefined, parkedBlocker: undefined,
+      permAt: undefined, permWait: undefined, phase: undefined, playerBlocker: undefined, prev: undefined, prevLat: undefined,
+      prevRb: undefined, progressAt: undefined, progressDir: undefined, progressEdge: undefined, progressS: undefined, rb: undefined,
+      recoveryAt: undefined, replanAt: undefined, replanRequest: undefined, ringActionAt: undefined, ringFailedAt: undefined, ringNoActionAt: undefined,
+      rollback: undefined, rollbackBlocker: undefined, routeLane: undefined, s: undefined, sc: undefined, shirt: undefined,
+      shirt2: undefined, side: undefined, signalWaiting: undefined, slotBlocker: undefined, stationary: undefined, stopAt: undefined,
+      stopDistance: undefined, tangentBucket: undefined, tangentDir: undefined, tangentEdge: undefined, tangentH: undefined, v: undefined,
+      vmax: undefined, waitT: undefined, walkV: undefined, wamp: undefined, wph: undefined, x: undefined,
+      y: undefined, yx: undefined, yz: undefined, z: undefined,
+    };   // pk: độ lệch ngang lách xe đỗ (W2-F, place() cộng vào latCur)
     // phụ kiện + màu theo tỉ lệ pano HP: ~30% xe chở 2, ~10% chở hàng, khẩu trang ~35%, nữ (tóc dài) ~45% — nữ
     // đi xe thường mặc áo chống nắng dài tay; người ngồi sau CHỈ có bit B khi có PILLION (cổng B không lồng nhau)
     const bits = [];
@@ -755,6 +775,7 @@ export function createTraffic(scene, world, opts = {}) {
         edgePoint(branch,ref&1,0,_q);
         if((_p.tx*_q.tz-_p.tz*_q.tx)*a.side>.5){margin=Math.max(margin,branch.hw+1,a.rb+1);crossArm=junctionControl.exitArm.get(ref);}
       }
+      if(margin&&c.j.members?.length>1)margin=Math.max(margin,e.L-c.stop);
       if(margin && a.s>=e.L-margin-.2) {
         const arm=crossArm||c.a,phase=signalState({...c,phase:arm.ph??c.phase}),s=junctionControl.state.get(c.j);
         const clear=c.j.signal ? phase.walk && phase.walkRemaining>=2*margin/a.walkV+1 && !junctionControl.ownersTowards(c,arm) : junctionControl.safeToCross(c,agents);
@@ -864,7 +885,7 @@ export function createTraffic(scene, world, opts = {}) {
       if(a.type==='bike' && a.v<.2 && a.stationary>8 && !a.controlPassed && !a.avT && !a.pk && (a.filterAt||0)<logicMs) {
         a.filterAt=logicMs+250;
         // Filtering is confined to this marked lane; test the entire lateral sweep.
-        const width=(e.oneway?2*e.hw:e.hw)/(a.lanes||1),left=(e.oneway?-e.hw:0)+(a.lane||0)*width;
+        const width=vehicleWidth(e)/(a.lanes||1),left=vehicleLeft(e)+(a.lane||0)*width;
         for(const sign of [-1,1]) {
           const goal=Math.max(left+.65,Math.min(left+width-.65,a.latCur+sign*1.5));
           if(Math.abs(goal-a.latCur)<.05)continue;
@@ -896,12 +917,12 @@ export function createTraffic(scene, world, opts = {}) {
       }
     }
     if(a.type!=='walk'&&a.next&&a.s>e.L-a.rb-1&&a.next.offset==null) {
-      const width=(e.oneway?2*e.hw:e.hw)/(a.lanes||1),left=e.oneway?-e.hw:0;
+      const width=vehicleWidth(e)/(a.lanes||1),left=vehicleLeft(e);
       const actual=Math.max(0,Math.min((a.lanes||1)-1,Math.floor((a.latCur-left)/width)));
       const en=edges[a.next.e],t=en.traffic,d=a.next.dir;
       const n=Math.max(1,(d?t?.backward:t?.forward)||(en.oneway?t?.lanes:(d?Math.floor((t?.lanes||2)/2):Math.ceil((t?.lanes||2)/2)))||1);
       a.next.lane=Math.min(n-1,actual);
-      const nw=(en.oneway?2*en.hw:en.hw)/n,nl=(en.oneway?-en.hw:0)+a.next.lane*nw,half=a.type==='car'?1.05:.5;
+      const nw=vehicleWidth(en)/n,nl=vehicleLeft(en)+a.next.lane*nw,half=a.type==='car'?1.05:.5;
       const nominal=latFor(a,en,0,d,a.next.lane),offset=(a.latCur-latFor(a,e,0,a.dir,actual))*nw/width;
       a.next.offset=Math.max(nl+half+.15-nominal,Math.min(nl+nw-half-.15-nominal,offset));
     }

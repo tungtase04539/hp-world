@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {safetyStep,conflictingGreenSeconds} from '../../tools/qa/traffic_safety_metrics.mjs';
+import {safetyStep,conflictingGreenSeconds,metricMovement} from '../../tools/qa/traffic_safety_metrics.mjs';
 import {vehicleOverlap,directionAllowed,setTrafficClock} from '../../js/traffic_rules.js';
 import {setup} from './traffic_sim_fixture.mjs';
 import {laneTurnPoint} from '../../js/traffic_path.js';
@@ -23,6 +23,16 @@ test('D3 uses trajectory conflicts, the two-second boundary and the current gree
   assert.equal(conflictingGreenSeconds({...base,duration:2}),0);
   assert.equal(conflictingGreenSeconds({...base,conflict:()=>false}),0);
   assert.equal(conflictingGreenSeconds({...base,green:()=>false}),0);
+});
+
+test('D3 observes the current turn after a previous grant is released',()=>{
+  const a={e:10,dir:1,next:{e:11,dir:0},movement:{active:false,approach:2,next:4,e:1,dir:0}};
+  assert.deepEqual(metricMovement(a,21),{approach:21,e:10,dir:1,next:22,nextE:11,nextDir:0});
+  assert.deepEqual(metricMovement(a,18),{approach:18,e:9,dir:0,next:21,nextE:10,nextDir:1});
+  a.movement.active=true;
+  assert.equal(metricMovement(a,21),a.movement);
+  a.movement={active:true,e:10,dir:1,next:11,nextDir:0};
+  assert.deepEqual(metricMovement(a,18),{approach:21,e:10,dir:1,next:22,nextE:11,nextDir:0});
 });
 
 test('two bikes following into the same U-turn keep swept-body clearance at every step',()=>{

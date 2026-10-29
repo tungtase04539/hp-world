@@ -5,10 +5,10 @@ export function compoundBoxes(junctions) {
   const parent=js.map((_,i)=>i),find=i=>parent[i]===i?i:(parent[i]=find(parent[i]));
   for(let i=0;i<js.length;i++)for(let k=i+1;k<js.length;k++){
     const a=js[i],b=js[k];
-    if((a.signal||b.signal)&&Math.abs((a.h??2)-(b.h??2))<1&&Math.hypot(a.x-b.x,a.z-b.z)<a.rad+b.rad)parent[find(k)]=find(i);
+    if(Math.abs((a.h??2)-(b.h??2))<1&&Math.hypot(a.x-b.x,a.z-b.z)<a.rad+b.rad)parent[find(k)]=find(i);
   }
   const groups=new Map();js.forEach((j,i)=>{const k=find(i);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(j);});
-  return [...groups.values()].map(members=>{
+  return [...groups.values()].flatMap(members=>members.some(j=>j.signal)?[members]:members.map(j=>[j])).map(members=>{
     if(members.length===1)return {...members[0],members};
     const x=members.reduce((s,j)=>s+j.x,0)/members.length,z=members.reduce((s,j)=>s+j.z,0)/members.length;
     return {...members.find(j=>j.signal),x,z,members,signal:members.some(j=>j.signal),

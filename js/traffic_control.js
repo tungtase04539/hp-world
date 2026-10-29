@@ -1,3 +1,4 @@
+import {vehicleLeft,vehicleWidth} from './traffic_lanes.js';
 import { edgePoint } from './roadgraph.js';
 import { signalPhase, signalState, mustStop, trafficNow, yieldsTo, vehicleHalfLength, directionAllowed, turnAllowed } from './traffic_rules.js';
 import { createMovementConflicts } from './traffic_movements.js';
@@ -25,8 +26,8 @@ export function createJunctionControl(graph, roadNet = {}) {
   const lanes = (e,dir) => Math.max(1,Math.min(6,(dir ? e.traffic?.backward : e.traffic?.forward) ||
     (e.oneway ? e.traffic?.lanes : (dir ? Math.floor((e.traffic?.lanes||2)/2) : Math.ceil((e.traffic?.lanes||2)/2))) || 1));
   const laneOf = (a,e,dir) => {
-    const current=graph.edges[a.e],count=lanes(current,a.dir),width=(current.oneway?2*current.hw:current.hw)/count;
-    const physical=a.latCur==null?(a.lane??(a.type==='bike'?count-1:Math.floor((a.lat01??.5)*count))):Math.max(0,Math.min(count-1,Math.floor((a.latCur-(current.oneway?-current.hw:0))/width)));
+    const current=graph.edges[a.e],count=lanes(current,a.dir),width=vehicleWidth(current)/count;
+    const physical=a.latCur==null?(a.lane??(a.type==='bike'?count-1:Math.floor((a.lat01??.5)*count))):Math.max(0,Math.min(count-1,Math.floor((a.latCur-vehicleLeft(current))/width)));
     return Math.min(lanes(e,dir)-1,e===graph.edges[a.next?.e]&&a.next?.dir===dir&&a.next.lane!=null?a.next.lane:physical);
   };
   const laneKey = (ref,lane) => ref*8+lane;
@@ -95,8 +96,25 @@ export function createJunctionControl(graph, roadNet = {}) {
         if(a.inbound!==false&&(!nearest||j===nearest)&&d<score){score=d;best=candidate;}
       }
     }
-    if(best&&directionAllowed(e,dir)) controls.set(ei*2+dir,best);
+    if(best&&directionAllowed(e,dir)) {
+      // Painted stop lines already follow the local trimmed mouth. Only arms
+      // absorbed from an unpainted member need a new compound boundary.
+      const vehicle=best.j.members?.length>1&&!best.a.spec.stop?{...best,stop:fallbackStop(e,dir,best.j)}:best;
+      controls.set(ei*2+dir,vehicle);
+      // An internal connector has no vehicle line. Keep its authored pedestrian
+      // crossing: clipping a vehicle line to s=.5 must not move that crossing to
+      // the upstream node or demand a walk window longer than the whole cycle.
+      if(walkBest===best&&!internal(ei*2+dir))walkBest=vehicle;
+    }
     if(walkBest)walkControls.set(ei*2+dir,walkBest);
+  }
+  // A compound enclosing radius is not the upstream boundary of each member.
+  // Walk the actual incoming path to the first local boundary, then place its line.
+  function fallbackStop(e,dir,j){
+    if((j.members?.length||0)<2){edgePoint(e,dir,e.L,p);return Math.max(.5,e.L-Math.max(8,j.rad+2-boxDistance(j,p.x,p.z)));}
+    let s=e.L;
+    for(;s>0;s-=.5){edgePoint(e,dir,s,p);if(!insideBox(j,p.x,p.z))break;}
+    return Math.max(.5,Math.min(e.L-8,s-4.9));
   }
   // Real approaches use their nearest box; internal connectors have no second line.
   function fillCoverage(){
@@ -107,7 +125,7 @@ export function createJunctionControl(graph, roadNet = {}) {
       const current=controls.get(key);if(current?.j===j)continue;
       edgePoint(e,dir,e.L,p);const d=boxDistance(j,p.x,p.z);
       let a=null,cos=Infinity;for(const arm of j.arms)if(arm.inbound!==false){const v=p.tx*arm.d[0]+p.tz*arm.d[1];if(v<cos){a=arm;cos=v;}}
-      if(a)controls.set(key,{j,stop:Math.max(.5,e.L-Math.max(8,j.rad+2-d)),phase:a.ph??0,plan:j.plan,jx:j.members?.find(m=>m.signal)?.x??a.source?.x??j.x,jz:j.members?.find(m=>m.signal)?.z??a.source?.z??j.z,a});
+      if(a)controls.set(key,{j,stop:fallbackStop(e,dir,j),phase:a.ph??0,plan:j.plan,jx:j.members?.find(m=>m.signal)?.x??a.source?.x??j.x,jz:j.members?.find(m=>m.signal)?.z??a.source?.z??j.z,a});
     }
   }
   fillCoverage();
@@ -142,7 +160,7 @@ export function createJunctionControl(graph, roadNet = {}) {
     for(let depth=0;depth<12;depth++){
       const e=graph.edges[ref>>1],dir=ref&1;chain.push({ref,lane});seen.add(ref>>1);
       const node=graph.nodes?.[dir?e.a:e.b];
-      if(!node||(!j||!insideBox(j,node.x,node.z))&&e.L>=2*body(a))break;
+      if(!node||(!j||!insideBox(j,node.x,node.z,(j.members?.length||0)>1?2:0))&&e.L>=2*body(a))break;
       edgePoint(e,dir,e.L,p);const tx=p.tx,tz=p.tz;
       let best=null,score=-Infinity;
       for(const nr of node.out){const ne=graph.edges[nr>>1],nd=nr&1;
@@ -211,9 +229,9 @@ export function createJunctionControl(graph, roadNet = {}) {
     const approach=a.e*2+a.dir,next=a.next?a.next.e*2+a.next.dir:-1;
     if(m.approach!==approach||m.next!==next||m.entryLat!==a.latCur||m.assignedLane!==a.next?.lane){
       const ee=graph.edges[a.e],en=graph.edges[a.next?.e],entryLane=laneOf(a,ee,a.dir),exitLane=en?laneOf(a,en,a.next.dir):0;
-      const width=en?(en.oneway?2*en.hw:en.hw)/lanes(en,a.next.dir):0;
-      const entryWidth=(ee.oneway?2*ee.hw:ee.hw)/lanes(ee,a.dir),entryCenter=(ee.oneway?-ee.hw:0)+(entryLane+.5)*entryWidth;
-      const left=en?(en.oneway?-en.hw:0)+exitLane*width:0,half=a.type==='car'?1.05:.5;
+      const width=en?vehicleWidth(en)/lanes(en,a.next.dir):0;
+      const entryWidth=vehicleWidth(ee)/lanes(ee,a.dir),entryCenter=vehicleLeft(ee)+(entryLane+.5)*entryWidth;
+      const left=en?vehicleLeft(en)+exitLane*width:0,half=a.type==='car'?1.05:.5;
       const exitLat=en?Math.max(left+half+.15,Math.min(left+width-half-.15,left+.5*width+((a.latCur??entryCenter)-entryCenter)*width/entryWidth)):0;
       Object.assign(m,{assignedLane:a.next?.lane,approach,next,e:a.e,dir:a.dir,nextE:a.next?.e,nextDir:a.next?.dir,
         straight:(a.next?.cos??0)>.7,rank:(a.next?.cos??0)>.7||(a.next?.turn??0)>0?1:2,
@@ -230,9 +248,15 @@ export function createJunctionControl(graph, roadNet = {}) {
   }
   function movementPosition(a,m){
     if(!m)return 0;const ref=a.e*2+a.dir,c=controls.get(m.approach);
-    if(m.pathOffset==null)m.pathOffset=-(c?.stop||0);
-    const last=m.lastRef??m.approach;if(last!==ref){m.pathOffset+=graph.edges[last>>1]?.L||0;m.lastRef=ref;}
-    return m.pathOffset+a.s;
+    if(ref===m.approach)return a.s-(c?.stop||0);
+    let offset=(graph.edges[m.approach>>1]?.L||0)-(c?.stop||0);
+    for(const link of m.chain||[{ref:m.next}]){
+      if(link.ref===ref)return offset+a.s;
+      offset+=graph.edges[link.ref>>1]?.L||0;
+    }
+    // An unexpected route remains conservative until releaseOwners observes it
+    // outside the box. Position never depends on how often a conflict is queried.
+    return 0;
   }
   function elect(j,s,seconds){
     if(j.signal)return;

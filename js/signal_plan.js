@@ -1,6 +1,6 @@
 // Deterministic, geometry-derived signal plans. This module has no world or clock imports.
 import { coordinateSignals } from './signal_corridors.js';
-import { compoundBoxes } from './traffic_boxes.js';
+import { compoundBoxes, insideBox } from './traffic_boxes.js';
 const CLASS_W = Object.freeze({ p: 5, s: 4, t: 3, r: 2 });
 const mod = (n, d) => ((n % d) + d) % d;
 const offset = (x, z, C) => mod(Math.sin(Math.round(x) * 12.9898 + Math.round(z) * 78.233) * 43758.5453, 1) * C;
@@ -20,9 +20,22 @@ export function buildSignalPlans(junctions, ways = [], roads = []) {
       const road = roads?.[a.ri] || roads?.[ways?.[a.wi]?.ri];
       const one = road?.traffic?.oneway ?? ways?.[a.wi]?.traffic?.oneway ?? 0;
       a.inbound = !one || one === (a.dir > 0 ? 2 : 1);
+      a.compoundInternal = false;
       a.lanesIn = lanesIn(a, ways, roads);
     }
-    const inbound = arms.filter(a => ['p', 's', 't', 'r'].includes(a.c));
+    if(J.members.length>1)for(const a of arms){
+      const way=ways[a.wi];if(!way||!Number.isInteger(a.k))continue;
+      const internal=arms.some(b=>{
+        if(b===a||b.wi!==a.wi||b.dir!==-a.dir||(b.k-a.k)*a.dir<=0)return false;
+        for(let k=a.k;k!==b.k;k+=a.dir){
+          const p=way.pts[k],q=way.pts[k+a.dir];
+          if(!insideBox(J,p[0],p[1],2)||!insideBox(J,(p[0]+q[0])/2,(p[1]+q[1])/2,2))return false;
+        }
+        return insideBox(J,way.pts[b.k][0],way.pts[b.k][1],2);
+      });
+      if(internal){a.compoundInternal=true;a.inbound=false;}
+    }
+    const inbound = arms.filter(a => !a.compoundInternal&&['p', 's', 't', 'r'].includes(a.c));
     const groups = [], used = new Set();
     for (let i = 0; i < inbound.length; i++) {
       if (used.has(i)) continue;
@@ -58,7 +71,7 @@ export function buildSignalPlans(junctions, ways = [], roads = []) {
     const n = Math.max(1, active.length);
     const hasHigh = active.some(p => p.groups.some(g => g.members.some(a => a.c === 'p' || a.c === 's')));
     const hasLow = active.some(p => p.groups.some(g => g.members.some(a => a.c === 't' || a.c === 'r')));
-    const C = n === 3 ? 72 : n === 1 ? 60 : hasHigh && hasLow ? 72 : hasHigh ? 84 : 60;
+    const C = arms.some(a=>a.compoundInternal)&&n===2 ? 60 : n === 3 ? 72 : n === 1 ? 60 : hasHigh && hasLow ? 72 : hasHigh ? 84 : 60;
     const I = 5, gmin = Math.max(12, C - 58), available = Math.max(0, C - n * I - n * gmin);
     const sum = active.reduce((s, p) => s + p.weight, 0) || n;
     const greens = active.map(p => gmin + Math.floor(available * p.weight / sum));

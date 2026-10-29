@@ -1,12 +1,14 @@
+import {vehicleLeft,vehicleWidth} from './traffic_lanes.js';
 import { edgePoint } from './roadgraph.js';
-import { laneTurnPoint } from './traffic_path.js';
+import { laneTurnPoint as defaultTurnPoint, lanePoint as defaultLanePoint } from './traffic_path.js';
 import { directionAllowed } from './traffic_rules.js';
 import { insideBox } from './traffic_boxes.js';
 
-export function createMovementConflicts(graph,controls) {
+export function createMovementConflicts(graph,controls,geometry={}) {
+  const laneTurnPoint=geometry.laneTurnPoint||defaultTurnPoint,lanePoint=geometry.lanePoint||defaultLanePoint;
   const paths=new Map(),pairs=new Map(),p={};
   const count=(e,dir)=>Math.max(1,Math.min(6,(dir?e.traffic?.backward:e.traffic?.forward)||(e.oneway?e.traffic?.lanes:Math.floor((e.traffic?.lanes||2)/2))||1));
-  const lat=(e,dir,lane)=>(e.oneway?-e.hw:0)+(lane+.5)*(e.oneway?2*e.hw:e.hw)/count(e,dir);
+  const lat=(e,dir,lane)=>vehicleLeft(e)+(lane+.5)*vehicleWidth(e)/count(e,dir);
   const key=m=>m.approach+':'+(m.chain?.map(v=>v.ref).join(',')||m.next);
   function path(m) {
     const k=key(m);if(paths.has(k))return paths.get(k);
@@ -20,7 +22,7 @@ export function createMovementConflicts(graph,controls) {
       for(let s=start;s<=e.L+finish+.74;s+=.75){
         const at=Math.min(s,e.L+finish),u=at-e.L;
         if(Math.abs(u)<=r)laneTurnPoint(e,m.dir,en,m.nextDir,u,r,lat(e,m.dir,li),lat(en,m.nextDir,lo),p);
-        else {const ee=u<0?e:en,d=u<0?m.dir:m.nextDir;edgePoint(ee,d,u<0?at:u,p);const l=u<0?lat(e,m.dir,li):lat(en,m.nextDir,lo);p.x-=p.tz*l;p.z+=p.tx*l;}
+        else {const ee=u<0?e:en,d=u<0?m.dir:m.nextDir;lanePoint(ee,d,u<0?at:u,u<0?lat(e,m.dir,li):lat(en,m.nextDir,lo),p);}
         const pt={x:p.x,z:p.z,pos:at-c.stop};if(last)segments.push([last,pt]);last=pt;
       }
       // Continue only along the route committed at admission. Lane-count changes
@@ -33,7 +35,7 @@ export function createMovementConflicts(graph,controls) {
         for(let u=-r;u<=Math.min(ne.L,c.j.rad+3)+.74;u+=.75){
           const at=Math.min(u,Math.min(ne.L,c.j.rad+3));
           if(at<=r)laneTurnPoint(pe,prev.ref&1,ne,nd,at,r,lat(pe,prev.ref&1,pl),lat(ne,nd,nl),p);
-          else {edgePoint(ne,nd,at,p);const l=lat(ne,nd,nl);p.x-=p.tz*l;p.z+=p.tx*l;}
+          else lanePoint(ne,nd,at,lat(ne,nd,nl),p);
           const pt={x:p.x,z:p.z,pos:base+at};if(last)segments.push([last,pt]);last=pt;
         }
         base+=ne.L;
@@ -58,6 +60,16 @@ export function createMovementConflicts(graph,controls) {
     if(!a||!b)return null;
     if(a.next<0||b.next<0)return a.approach===b.approach?null:{pA:Infinity,pB:Infinity};
     if(a.approach===b.approach){
+      // A lane reduction later in the committed chain is also a slot conflict.
+      // Comparing only the first exit lets parallel entrants merge inside the
+      // compound box, after both have already acquired right of way.
+      if(a.entryLane!=null&&b.entryLane!=null&&a.entryLane!==b.entryLane&&a.chain&&b.chain){
+        let pa=graph.edges[a.e].L-controls.get(a.approach).stop;
+        for(let i=0;i<a.chain.length;i++){const ac=a.chain[i];let pb=graph.edges[b.e].L-controls.get(b.approach).stop;
+          for(let k=0;k<b.chain.length;k++){const bc=b.chain[k];if(i>0&&k>0&&ac.ref===bc.ref&&ac.lane===bc.lane&&a.chain[i-1].lane!==b.chain[k-1].lane)return {pA:pa+Math.min(8,graph.edges[ac.ref>>1].L),pB:pb+Math.min(8,graph.edges[bc.ref>>1].L)};pb+=graph.edges[bc.ref>>1].L;}
+          pa+=graph.edges[ac.ref>>1].L;
+        }
+      }
       if(a.entryLat==null||b.entryLat==null||a.exitLat==null||b.exitLat==null)return null;
       const flips=(a.entryLat-b.entryLat)*(a.exitLat-b.exitLat)<-.01;
       const clearance=(a.halfWidth??.48)+(b.halfWidth??.48)+.3;

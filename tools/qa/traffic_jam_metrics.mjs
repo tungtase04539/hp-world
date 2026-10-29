@@ -1,6 +1,7 @@
 import {insideBox} from '../../js/traffic_boxes.js';
-import {safetyStep,conflictingGreenSeconds} from './traffic_safety_metrics.mjs';
+import {safetyStep,conflictingGreenSeconds,metricMovement} from './traffic_safety_metrics.mjs';
 import {createMovementConflicts} from '../../js/traffic_movements.js';
+import {junctionMetrics} from './traffic_junction_metrics.mjs';
 // Pure-CPU acceptance on the real road network. Dependencies: npm ci --prefix server / tools/qa.
 // node --import ./tests/net/register.mjs tools/qa/traffic_jam_metrics.mjs
 //   --minutes 15 --centers "-5,72;150,-455;260,450" --instr --assert --out <external.json>
@@ -47,6 +48,8 @@ const rules = await import(U('js/traffic_rules.js'));
 const { setTrafficClock, signalPhase, poleAspects, yieldsTo, vehicleHalfLength, followingSpeed, directionAllowed } = rules;
 const signalState = rules.signalState || ((s,t) => { const p=signalPhase(s,t); return {...p, walk:p.pedestrian}; });
 const { edgePoint } = await import(U('js/roadgraph.js'));
+const pathGeometry=await import(U('js/traffic_path.js'));
+const lanePoint=pathGeometry.lanePoint||((e,dir,s,lat,out)=>{edgePoint(e,dir,s,out);out.x-=out.tz*lat;out.z+=out.tx*lat;return out;});
 
 const net = buildRoadNet(ROADS_DT, { groundHeightNoDeck: () => 2, isWater: () => false, R: 1600, OSM_SIGNALS, OSM_CROSSINGS, MARKS: ROAD_MARK_EVIDENCE });
 const SIGJ = net.junctions.filter((j) => j.signal);
@@ -93,9 +96,10 @@ function runCenter(CX, CZ) {
   const traffic = createTraffic(scene, { groundHeight: () => 2, footSurfaceY: () => 2, roadNet: net });
   const camera = new PerspectiveCamera(55, 16 / 9, 0.1, 2000); camera.position.set(CX, 8.5, CZ + 12); camera.lookAt(CX, 4, CZ);
   const jc = traffic.junctionControl, edges = traffic.graph.edges, controls = jc.controls, state = jc.state;
+  const detail=opt('junctions',false)?junctionMetrics({graph:traffic.graph,net,control:jc,center:[CX,CZ]}):null;
   // The same geometric conflict definition is used for live and R4, independently
   // of either tree's admission policy. Include every legal trajectory of a green phase.
-  const metricConflicts=createMovementConflicts(traffic.graph,controls),phaseMovements=new Map();
+  const metricConflicts=createMovementConflicts(traffic.graph,controls,{lanePoint,laneTurnPoint:pathGeometry.laneTurnPoint}),phaseMovements=new Map();
   for(const [ref,c] of controls){if(!c.j.signal)continue;const e=edges[ref>>1],node=traffic.graph.nodes[ref&1?e.a:e.b],moves=[];
     for(const next of node.out)if((next>>1)!==(ref>>1)&&directionAllowed(edges[next>>1],next&1)){
       const m={approach:ref,e:ref>>1,dir:ref&1,next,nextE:next>>1,nextDir:next&1};
@@ -108,12 +112,6 @@ function runCenter(CX, CZ) {
       extend([{ref:next,lane:0}],new Set([ref>>1,next>>1]));
     }
     if(!phaseMovements.has(c.j))phaseMovements.set(c.j,[]);phaseMovements.get(c.j).push([c,moves]);
-  }
-  function metricMovement(a,origin){
-    if(a.movement?.approach!=null)return a.movement;
-    const ref=a.movement?a.movement.e*2+a.movement.dir:origin;
-    const next=a.movement?a.movement.next*2+(a.movement.nextDir||0):a.next?a.next.e*2+a.next.dir:-1;
-    return next<0?null:{approach:ref,e:ref>>1,dir:ref&1,next,nextE:next>>1,nextDir:next&1};
   }
   // replicate followLimit (js/traffic.js:522-553) read-only: which agent caps this vehicle's speed, and how
   const blockerRaw = (a) => {
@@ -221,6 +219,7 @@ function runCenter(CX, CZ) {
     now = frame * DT;
     const before = new Set(traffic.agents);
     traffic.update(DT, now, player, camera.position, camera);
+    detail?.step(traffic.agents,now,DT);
     const safety=safetyStep(safetyMemory,traffic.agents,edges,rules);
     overlapMax=Math.max(overlapMax,safety.overlap);wrongWayMax=Math.max(wrongWayMax,safety.wrongWay);safetySamples++;
     overlapContinuous+=safety.events;wrongWayContinuous+=safety.wrongEvents;
@@ -233,7 +232,7 @@ function runCenter(CX, CZ) {
     for (const a of before) if (!nowSet.has(a) && a.type !== 'walk') {
       const st = ag.get(a);
       if (st && st.stillSince != null && now - st.stillSince > 60) stuck.push({ ...st.ep, dur: r1(now - st.stillSince), end: 'removed', killed: !!a.kill && a.stationary > 145 });
-      if (a.kill && (a.stationary || 0) > 145) kills.push({ x: r1(a.x), z: r1(a.z), stationary: r1(a.stationary), why: why.get(a)?.flags });
+      if (a.kill && (a.stationary || 0) > 145) {const c=controls.get(a.e*2+a.dir);kills.push({ x: r1(a.x), z: r1(a.z), stationary: r1(a.stationary), why: why.get(a)?.flags,controlJ:c&&[c.j.x,c.j.z] });}
       ag.delete(a); why.delete(a);
     }
     // phase runs per approach
@@ -291,7 +290,7 @@ function runCenter(CX, CZ) {
           let nj = null, nd = Infinity; for (const j of SIGJ) { const d = Math.hypot(j.x - a.x, j.z - a.z); if (d < nd) { nd = d; nj = j; } }
           const cc = controls.get(key);
           st.ep = { id: a.audioId, type: a.type, start: r1(now), x: r1(a.x), z: r1(a.z), nearSignal: [r1(nj.x), r1(nj.z)], dSignal: r1(nd),
-            onSignalApproach: !!A, toLine: cc ? r1(cc.stop - a.s) : null, junctionSignal: cc ? !!cc.j.signal : null };
+            onSignalApproach: !!A, toLine: cc ? r1(cc.stop - a.s) : null, junctionSignal: cc ? !!cc.j.signal : null,ref:key,controlJ:cc&&[cc.j.x,cc.j.z] };
         }
         if (!st.ep.blocker && now - st.stillSince >= 5) { st.ep.blocker = blocker(a); }
         if (!st.ep.chain && now - st.stillSince >= 60) st.ep.chain = chainHead(a);
@@ -313,7 +312,10 @@ function runCenter(CX, CZ) {
         const d = now - st.boxSince;
         const origin=controls.get(a.movement?.approach) || c || (a.prev&&controls.get(a.prev.e*2+a.prev.dir));
         if(d>2&&J&&origin&&J.approaches.some(k=>{const other=appr.get(k);return Math.abs(origin.a.d[0]*other.c.a.d[0]+origin.a.d[1]*other.c.a.d[1])<.6&&signalPhase(other.c,now).vehicle===2;}))boxConflictVehSProxy+=DT;
-        boxConflictVehS+=conflictingGreenSeconds({duration:d,dt:DT,movement:metricMovement(a,key),phaseMovements:phaseMovements.get(boxJ)||[],conflict:(a,b)=>metricConflicts.conflict(a,b),green:c=>signalPhase(c,now).vehicle===2});
+        const movementOrigin=A&&a.controlPassed===c?key:a.prev?a.prev.e*2+a.prev.dir:key;
+        const exact=conflictingGreenSeconds({duration:d,dt:DT,movement:metricMovement(a,movementOrigin),phaseMovements:phaseMovements.get(boxJ)||[],conflict:(a,b)=>metricConflicts.conflict(a,b),green:c=>signalPhase(c,now).vehicle===2});
+        boxConflictVehS+=exact;
+        detail?.addBox(boxJ,{dt:DT,exact,proxy:d>2&&J&&origin&&J.approaches.some(k=>{const other=appr.get(k);return Math.abs(origin.a.d[0]*other.c.a.d[0]+origin.a.d[1]*other.c.a.d[1])<.6&&signalPhase(other.c,now).vehicle===2;})?DT:0,episode:d>=10&&!st.boxLogged});
         if (J && d > J.boxStopMax) J.boxStopMax = d;
         if (d >= 10 && !st.boxLogged) { st.boxLogged = true; if (J) J.boxEpisodes10++; boxEpisodes.push({ id: a.audioId, type: a.type, j: [r1(boxJ.x), r1(boxJ.z)], t: r1(now), x: r1(a.x), z: r1(a.z), lim: r1(a.lim ?? 0), owner: [...state.get(boxJ).owners].includes(a), blocker: blocker(a), chain: chainHead(a) }); }
       } else { st.boxSince = null; st.boxLogged = false; }
@@ -386,6 +388,7 @@ function runCenter(CX, CZ) {
     stuckChainHeads: stuck.filter((e) => e.chain).reduce((m, e) => { const k = e.chain.head + (e.chain.uncontrolledInChain ? ' [uncontrolled approach in chain]' : ''); m[k] = (m[k] || 0) + 1; return m; }, {}),
     uncontrolledApproaches: [...UNC.entries()].map(([k, J]) => ({ key: k, edge: k >> 1, dir: k & 1, J: `J(${r1(J.x)},${r1(J.z)})` })), uncontrolledEntries: Object.fromEntries(uncEntries),
     junctions,
+    junctionDetail:detail?.finish({junctions:new Map([...jStat].map(([j,J])=>[j,{...J,approaches:J.approaches.map(k=>appr.get(k))}])),waitsByJ,stuck,kills}),
   };
   jc.limit = origLimit; jc.prepare = origPrepare;
   return res;
@@ -426,8 +429,10 @@ for(const r of results){
     }
   }
 }
-const sourceHashes=Object.fromEntries(['traffic.js','traffic_control.js','traffic_rules.js','signal_plan.js','traffic_path.js','roadgraph.js','roadnet.js','traffic_movements.js','traffic_boxes.js','signal_corridors.js'].filter(f=>fs.existsSync(ROOT+'js/'+f)).map(f=>[f,createHash('sha256').update(fs.readFileSync(ROOT+'js/'+f)).digest('hex')]));
-const report={measurementVersion:4,seed:SEED,root:ROOT,revision:execFileSync('git',['rev-parse','HEAD'],{cwd:ROOT,encoding:'utf8'}).trim(),harnessHashes:Object.fromEntries(['tools/qa/traffic_jam_metrics.mjs','tools/qa/traffic_safety_metrics.mjs','js/traffic_movements.js','js/traffic_path.js'].map(f=>[f,createHash('sha256').update(fs.readFileSync(f)).digest('hex')])),sourceHashes,summary,results,acceptance:{pass:!failures.length,failures}};
+const sourceHashes=Object.fromEntries(['traffic.js','traffic_control.js','traffic_rules.js','signal_plan.js','traffic_path.js','roadgraph.js','roadnet.js','traffic_movements.js','traffic_boxes.js','traffic_lanes.js','signal_corridors.js','xsection.js','mapdata.js','roadmarks.js'].filter(f=>fs.existsSync(ROOT+'js/'+f)).map(f=>[f,createHash('sha256').update(fs.readFileSync(ROOT+'js/'+f)).digest('hex')]));
+const observerRoot=fileURLToPath(new URL('../../',import.meta.url));
+const harnessHashes=Object.fromEntries(['tools/qa/traffic_jam_metrics.mjs','tools/qa/traffic_safety_metrics.mjs','tools/qa/traffic_junction_metrics.mjs','js/traffic_movements.js','js/traffic_path.js','js/traffic_boxes.js','js/traffic_lanes.js','js/traffic_rules.js','js/roadgraph.js','js/xsection.js'].map(f=>[f,createHash('sha256').update(fs.readFileSync(path.join(observerRoot,f))).digest('hex')]));
+const report={measurementVersion:5,seed:SEED,root:ROOT,revision:execFileSync('git',['rev-parse','HEAD'],{cwd:ROOT,encoding:'utf8'}).trim(),harnessHashes,sourceHashes,summary,results,acceptance:{pass:!failures.length,failures}};
 fs.mkdirSync(path.dirname(OUT),{recursive:true});fs.writeFileSync(OUT,JSON.stringify(report,null,1));
 process.stdout.write(JSON.stringify(report)+'\n');
 if(ASSERT&&failures.length)process.exitCode=1;
