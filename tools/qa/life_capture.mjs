@@ -43,7 +43,7 @@ try{
       let hit=false;
       for(let attempt=0;attempt<4&&!hit;attempt++){
         const remaining=await g.pg.evaluate(id=>1000-((Date.now()-__hp.life.states.get(id).progress.exercise.start)%1000),id);
-        await g.pg.waitForTimeout(Math.max(10,remaining-80));await g.pg.getByRole('button',{name:/^Bấm theo nhịp/}).click();await g.pg.waitForTimeout(100);
+        await g.pg.waitForTimeout(Math.max(10,remaining-80));await g.pg.getByRole('button',{name:/^Bấm nhịp/}).click();await g.pg.waitForTimeout(100);
         hit=await g.pg.evaluate(id=>(__hp.life.states.get(id)?.progress.exercise.hits||0)>=1,id);
       }
       if(!hit)throw Error('overlay exercise taps missed all four windows');
@@ -68,8 +68,8 @@ try{
     results.activities.push({kind,...result,perf});
     await g.pg.evaluate(id=>__hp.life.open(id),id);
     if(kind==='chess'){
-      await g.pg.locator('.xq-settings summary').click();await g.pg.getByRole('button',{name:'Kết thúc ván và rời',exact:true}).click();
-    }else await g.pg.getByRole('button',{name:'Rời hoạt động',exact:true}).click();
+      await g.pg.getByRole('button',{name:'Tuỳ chọn',exact:true}).click();await g.pg.getByRole('button',{name:'Bỏ ván, rời bàn',exact:true}).click();
+    }else await g.pg.getByRole('button',{name:/, rời hoạt động$/}).click();
     await g.pg.waitForFunction(()=>!__hp.pState.sit,null,{timeout:5000});
     await g.pg.evaluate(async()=>{(await import('./js/ui3/activity-overlay.js')).closeActivity();});
   }

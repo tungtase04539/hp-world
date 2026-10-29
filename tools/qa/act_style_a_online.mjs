@@ -11,26 +11,28 @@ const NativeDate=Date,offset=NativeDate.parse('2026-10-25T06:00:00+07:00')-Nativ
 globalThis.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:[NativeDate.now()+offset]));}static now(){return NativeDate.now()+offset;}};
 const {bootTestServer}=await import('../../server/test/helpers/client.mjs');
 const {guest,connectPlayer,post,clk}=await import('../../server/test/core_util.mjs');
-const out='C:/Users/Admin/hp-world-work/phaseD/ui3/act-style-a';
+const port=Number(process.env.ACT_A_ONLINE_PORT||16942);
+const out=process.env.ACT_A_ONLINE_OUT||'C:/Users/Admin/hp-world-work/phaseD/ui3/act-style-a';
+fs.mkdirSync(out,{recursive:true});
 const report={method:'Real local HTTP/WS/PGlite authority and rendered WebGL controls. Starting positions, onboarding, initial wallet and VN morning wall clock are QA fixtures; no activity responses fabricated.',checks:[],runs:[]};
 const save=()=>fs.writeFileSync(out+'/online.json',JSON.stringify(report,null,2));
-const host=await serveActivities({port:16942});let backend,g;const peers=[],timers=[];
+const host=await serveActivities({port});let backend,g;const peers=[],timers=[];
 try{
- backend=await bootTestServer({INVITE_REQUIRED:'false',REGISTER_PER_IP_DAY:'1000'},{ports:{game:16943,admin:16944}});
+ backend=await bootTestServer({INVITE_REQUIRED:'false',REGISTER_PER_IP_DAY:'1000'},{ports:{game:port+1,admin:port+2}});
  const account=async(name,point)=>{const a=await guest(backend,name);await backend.app.db.query('UPDATE characters SET pos_x=$1,pos_z=$2,yaw=0 WHERE account_id=$3',[point.x,point.z,a.account.id]);await backend.app.db.query('INSERT INTO onboarding(account_id,step,finished) VALUES($1,13,true) ON CONFLICT(account_id) DO UPDATE SET step=13,finished=true',[a.account.id]);return a;};
  const call=(auth,id,action,extra={})=>post(backend,'/v1/life',{point:id,action,requestId:crypto.randomUUID(),...extra},{authorization:'Bearer '+auth.accessToken});
  for(const [kind,id]of [['cafe','opera-tea'],['exercise','exercise-lake'],['shuttle','shuttle-opera']]){
   console.log('Online',kind);const point=LIFE_POINTS.find(p=>p.id===id),a=await account('Ban'+kind,point);
   if(kind==='cafe')await backend.app.db.query("INSERT INTO wallet_ledger(account_id,idempotency_key,source,amount,balance,balance_version) VALUES($1,$2,'fixture',100000,100000,1)",[a.account.id,crypto.randomUUID()]);
-  g=await openGame({port:16942,quality:'lite',qa:false,publicEntry:true,viewport:{width:1280,height:720},blockServiceWorkers:true,extra:'&assetsrc=pages&qaTier=2&time=12&timefreeze=1&server='+encodeURIComponent(backend.game),initialStorage:{'hp3d.mp.v1':JSON.stringify({[backend.game]:{refreshToken:a.refreshToken,account:a.account}}),'hp3d.coach.enabled':'false'}});
+  g=await openGame({port,quality:'lite',qa:false,publicEntry:true,viewport:{width:1280,height:720},blockServiceWorkers:true,extra:'&assetsrc=pages&qaTier=2&time=12&timefreeze=1&server='+encodeURIComponent(backend.game),initialStorage:{'hp3d.mp.v1':JSON.stringify({[backend.game]:{refreshToken:a.refreshToken,account:a.account}}),'hp3d.coach.enabled':'false'}});
   assert.ok(g.hpReadyMs,JSON.stringify(g.errors));const p=g.pg;
   await p.waitForFunction(()=>__hp.net.status().conn==='live',null,{timeout:45000});await g.cleanUI();
   await p.evaluate(id=>{document.querySelector('[data-coach="resident.later"]')?.click();__hp.life.open(id);},id);await p.locator('#activityOverlay[open]').waitFor();
   if(kind==='cafe'){
    assert.equal(await p.locator('.act-life-wallet').count(),0,'unknown balance stays absent');
    await p.locator('[data-action=join]').click();await p.waitForFunction(()=>__hp.pState.sit===true);
-   await p.locator('[data-action=chat]').waitFor({state:'visible'});assert.match(await p.locator('[data-action=chat]').getAttribute('class'),/act-primary/);
-   await p.locator('[data-action=drink-tea]').click();await p.waitForFunction(()=>__hp.life.states.get('opera-tea')?.progress?.drink?.balance===97000);
+   await p.locator('[data-action=chat]').waitFor({state:'visible'});assert.match(await p.locator('[data-action=order]').getAttribute('class'),/act-primary/);
+   await p.locator('[data-action=drink-tea]').click();await p.locator('[data-action=order]').click();await p.waitForFunction(()=>__hp.life.states.get('opera-tea')?.progress?.drink?.balance===97000);
    assert.match(await p.locator('.act-life-wallet').innerText(),/97.000/);assert.ok((await call(a,id,'poll')).body.progress.drink.balance===97000);
    report.checks.push('Cafe: actual D1 seat, drink receipt and 3000 debit; wallet hidden before authority returns balance.');
   }else if(kind==='exercise'){

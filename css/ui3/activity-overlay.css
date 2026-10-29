@@ -93,7 +93,7 @@
 .act-overlay:where(.act-chess){width:min(800px,calc(100vw - 2*max(32px,10vw)));height:min(700px,76dvh,calc(100dvh - 160px),760px)}
 .act-header{flex:none;display:flex;align-items:center;gap:var(--space-2);min-height:76px;padding:var(--space-3) var(--space-5)}
 .act-well{width:40px;height:40px;border-radius:var(--radius-key)}
-.act-header h1{margin:0;font:var(--title-weight) var(--title-size)/var(--title-line) var(--font-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act-header h1{margin:0;padding-block:2px;font:var(--title-weight) var(--title-size)/var(--title-line) var(--font-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .act-subtitle{margin:0;color:var(--ink-2);font:var(--micro-weight) var(--micro-size)/var(--micro-line) var(--font-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .act-subtitle:empty{display:none}
 .act-header :is(.act-shrink,.act-exit,.act-help){width:44px;height:44px;min-width:44px;padding:0;flex:none}
@@ -123,6 +123,7 @@
  .act-header{min-height:48px;padding:0 var(--space-3)}
  .act-heading{display:flex;align-items:baseline;gap:var(--space-2);overflow:hidden}
  .act-chess .act-heading{display:block}
+ .act-subtitle{display:none}
  .act-body{padding:0 var(--space-3) var(--space-2)}
  .act-help-panel{top:46px}
 }
@@ -180,6 +181,7 @@
 .xq-confirm p{margin:var(--space-2) 0}
 .xq-board[data-empty=true] .xq-grid{opacity:.5}
 .xq-opponent,.xq-self{width:100%;flex:none}
+.xq-side .xq-captures{display:none}
 .xq-opponent{order:0}.xq-self{order:7}
 @media(min-width:701px) and (min-height:501px) and (max-height:799px) and (orientation:landscape){
  .act-chess .act-header{position:absolute;top:var(--space-4);right:var(--space-4);z-index:3;width:264px;min-height:48px;padding:0;gap:var(--space-1)}

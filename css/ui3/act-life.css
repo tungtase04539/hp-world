@@ -146,6 +146,7 @@
 .act-life-overlay .act-life-drink.is-selected{border:2px solid var(--accent)!important;background:var(--accent-soft)!important;box-shadow:var(--glow-accent)}
 .act-life-overlay .act-life-drink.is-last{background:var(--teal-soft)!important;border-color:var(--teal)!important;opacity:1;cursor:default}
 .act-life-overlay .act-life-drink.is-last .act-life-drink-state{background:var(--teal);color:var(--bg)}
+.act-life-overlay .act-life-drink:is(.is-selected,.is-last) .act-life-price{color:var(--ink)}
 .act-life-overlay .act-life-drink-icon{width:32px;height:32px;border-radius:var(--radius-key)}
 .act-life-drink-icon svg{width:22px;height:22px}
 .act-life-drink-name{font:700 var(--body-size)/var(--body-s-line) var(--font-display)}

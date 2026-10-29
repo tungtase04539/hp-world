@@ -96,7 +96,7 @@ try{
  for(const [i,p]of pages.slice(0,2).entries()){
   await p.evaluate(()=>__hp.life.open('chess-opera'));
   if(i===1)await p.waitForFunction(()=>!!__hp.life.states.get('chess-opera')?.game);
-  const join=p.getByRole('button',{name:'Ngồi chơi / ván mới',exact:true});assert.equal(await join.isVisible(),true,'opponent must be able to join without expanding settings');await join.click();
+  const join=p.getByRole('button',{name:'Ngồi chơi',exact:true});assert.equal(await join.isVisible(),true,'opponent must be able to join without expanding settings');await join.click();
   await p.waitForFunction(()=>__hp.life.states.get('chess-opera')?.you>=0);
  }
  const move=chessMove;

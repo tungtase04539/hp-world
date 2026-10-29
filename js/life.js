@@ -14,9 +14,9 @@ import { makeHumanoid } from './character.js';
 import { createSoloLife } from './life_solo.js';
 import {CHECKINS} from './shared/life2.js';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
-const errors={come_closer:['Đến gần điểm này đã nhá.','Come closer first.'],join_first:['Ngồi vào chỗ trước nhé.','Join first.'],full:['Đủ người rồi, đứng xem một lát nhé.','Full. You can watch.'],illegal_move:['Nước này chưa đúng luật.','Illegal move.'],waiting_opponent:['Đang chờ người cùng chơi.','Waiting for opponent.'],wait_turn:['Chờ đến lượt nhé.','Wait for your turn.'],missed:['Hụt rồi, thử nhịp sau nhé.','Missed. Try the next flight.'],morning_only:['Nhóm tập lúc 5–7 giờ sáng.','Exercise runs from 05:00 to 07:00.'],too_fast:['Chậm nhịp một chút nhé.','A little slower.'],insufficient_funds:['Ví chưa đủ tiền.','Insufficient balance.'],next_waypoint:['Đi tiếp theo điểm chỉ đường nhé.','Follow the next waypoint.'],walk_slowly:['Đi thong thả, đủ vòng mới tính nhé.','Walk the whole lap.'],start_exercise:['Bắt đầu bài tập trước nhé.','Start an exercise first.']};
+const errors={come_closer:['Đến gần điểm này đã nhá.','Come closer first.'],join_first:['Ngồi vào chỗ trước nhé.','Join first.'],full:['Đủ người rồi, đứng xem nhé.','Full. You can watch.'],illegal_move:['Nước này chưa đúng luật.','Illegal move.'],waiting_opponent:['Đang chờ người cùng chơi.','Waiting for opponent.'],wait_turn:['Chờ đến lượt nhé.','Wait for your turn.'],missed:['Hụt rồi, thử nhịp sau nhé.','Missed. Try the next flight.'],morning_only:['Nhóm tập lúc 5–7 giờ sáng.','Exercise is 05:00–07:00.'],too_fast:['Chậm nhịp một chút nhé.','A little slower.'],insufficient_funds:['Ví chưa đủ tiền.','Insufficient balance.'],next_waypoint:['Đi tới điểm kế tiếp nhé.','Go to the next point.'],walk_slowly:['Đi đủ vòng mới tính nhé.','Walk the whole lap.'],start_exercise:['Bắt đầu bài tập trước nhé.','Start an exercise first.']};
 const awards={cafe_regular:['Khách quen vỉa hè','Sidewalk regular'],garden_chess:['Bạn cờ vườn hoa','Garden chess friend'],morning_rhythm:['Đều nhịp buổi sáng','Morning rhythm'],lake_lap:['Một vòng Tam Bạc','Tam Bạc lap'],shuttle_ten:['Chuyền cầu khéo','Shuttle rally']};
-Object.assign(errors,{sit_first:['Ngồi vào ghế trước nhé.','Sit down first.'],on_foot_only:['Xuống xe rồi đi bộ nhé.','Continue on foot.'],restart_lap:['Vòng này bị gián đoạn. Về điểm đầu để đếm lại nhé.','Lap interrupted. Return to the start.'],pending_request:['Có yêu cầu đang chờ. Bấm Thử lại để kiểm tra nhé.','Retry the pending request first.'],network:['Mạng chưa trả lời. Bấm Thử lại, giữ nguyên yêu cầu nhé.','No response. Retry the same request.'],account_changed:['Tài khoản đã đổi, mở lại hoạt động nhé.','Account changed. Reopen activities.'],not_eligible:['Hoạt động này chưa mở cho tài khoản hiện tại.','This account cannot use this activity yet.'],offline:['Chưa nối được máy chủ.','Server disconnected.'],game_over:['Ván đã kết thúc rồi.','The game has ended.']});
+Object.assign(errors,{sit_first:['Ngồi vào ghế trước nhé.','Sit down first.'],on_foot_only:['Xuống xe rồi đi bộ nhé.','Continue on foot.'],restart_lap:['Vòng bị ngắt, về điểm đầu.','Lap broken. Back to start.'],pending_request:['Còn yêu cầu chờ, bấm Thử lại.','Pending request. Tap Retry.'],network:['Mạng chậm, bấm Thử lại nhé.','No reply. Tap Retry.'],account_changed:['Đổi tài khoản, mở lại nhé.','Account changed. Reopen.'],not_eligible:['Chưa mở cho tài khoản này.','Not open for this account.'],offline:['Chưa nối được máy chủ.','Server disconnected.'],game_over:['Ván đã kết thúc rồi.','The game has ended.']});
 export function initLife(ctx) {
   const solo=createSoloLife({storage:localStorage,hour:()=>ctx.dayNight.activityHour(activityNow()),position:()=>({x:ctx.pState.pos.x,z:ctx.pState.pos.z,mode:ctx.pState.mounted?4:0})});
   const states=new Map(),models=new Map();let active=null,joinedPoint=null,walking=false,options={npc:false,level:1,clock:0},pending=null,busy=false,seating=false,serverSkew=0,inFlight=null,activeAction=null,queuedUser=false;
@@ -199,7 +199,7 @@ export function initLife(ctx) {
       bottom.append(actions);
     }
     function cafe(p,s){
-      phone.overlay?.setHelp?.([tr('Chọn món rồi bấm Gọi món','Choose a drink, then Order.'),tr('Ghé thường để thành khách quen','Visit often to become a regular.'),tr('Chat bàn: nói với người cùng bàn','Table chat: talk at your table.')]);
+      phone.overlay?.setHelp?.([tr('Chọn món rồi bấm Gọi món','Choose a drink, then Order.'),tr('Ghé thường để thành khách quen','Visit often to become a regular.'),tr('Nói với người cùng bàn.','Table chat: talk at your table.')]);
       const hostCard=el('div',undefined,'act-life-host'),mark=el('span',undefined,'act-life-host-mark');mark.append(ui3Icon('user',{size:22}));
       const copy=el('div');copy.append(el('span',tr('Chủ quán','Cafe host'),'act-life-eyebrow'),el('p',tr('“Ngồi nghỉ đã, uống gì tôi lấy?”','“Take a seat. What would you like?”')));hostCard.append(mark,copy);body.append(hostCard);
       presence(s,p);
@@ -229,7 +229,7 @@ export function initLife(ctx) {
       }
     }
     function exercise(p,s){
-      phone.overlay?.setHelp?.([tr('Vòng co lại mỗi giây','The ring closes each second.'),tr('Bấm khi vòng chạm viền đậm','Tap when the ring meets the rim.'),tr('Đi bộ tới điểm, đi xe không tính','Walk each point, no vehicles.')]);
+      phone.overlay?.setHelp?.([tr('Vòng co lại mỗi giây','The ring closes each second.'),tr('Bấm khi vòng chạm viền đậm','Tap when the ring meets the rim.'),tr('Đi bộ từng điểm, không đi xe.','Walk each point, no vehicles.')]);
       presence(s,p);
       const tools=el('div',undefined,'act-life-exercise-tools');body.append(tools);
       const progress=s?.progress?.exercise,ex=progress?.point===p.id?progress:null;
@@ -258,7 +258,7 @@ export function initLife(ctx) {
       grid.append(side);body.append(grid);views.exercise={pulse,fb,time,running,ex};
     }
     function shuttle(p,s){
-      phone.overlay?.setHelp?.([tr('Vòng vàng co lại quanh chân bạn','The ring closes around you.'),tr('Vòng chạm viền thì đá: Chuẩn!','Kick at the rim: Perfect!'),tr('Sớm hay muộn quá, chuỗi về 0','Too early or late resets rally.')]);
+      phone.overlay?.setHelp?.([tr('Vòng co lại quanh chân bạn.','The ring closes around you.'),tr('Vòng chạm viền thì đá: Chuẩn!','Kick at the rim: Perfect!'),tr('Sớm hay muộn quá, chuỗi về 0','Too early or late resets rally.')]);
       presence(s,p);
       const joined=s?.you>=0,grid=el('div',undefined,'act-life-shuttle-grid');
       const stage=el('div',undefined,'act-life-stage act-life-shuttle-stage');stage.setAttribute('role','group');stage.setAttribute('aria-label',tr('Sân đá cầu','Shuttle court'));

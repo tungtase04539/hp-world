@@ -51,7 +51,7 @@ for(const {quality,viewport,mobile} of [{quality:'lite',viewport:{width:1366,hei
   await p.waitForFunction(()=>window.__hp.life.states.get('opera-tea')?.you<0,null,{timeout:10000});
   const soloTrials=[];
   if(!mobile){
-   for(const trial of [{id:'chess-opera',source:'chess-opera',x:-23.49,z:107.5,button:'Ngồi chơi / ván mới'},{id:'shuttle-opera',source:'shuttle-opera',x:-9,z:102,button:'Vào vòng đá cầu'}]){
+   for(const trial of [{id:'chess-opera',source:'chess-opera',x:-23.49,z:107.5,button:'Ngồi chơi'},{id:'shuttle-opera',source:'shuttle-opera',x:-9,z:102,button:'Vào vòng đá cầu'}]){
     console.log('Trial start',trial.id);
     await p.evaluate(t=>{document.getElementById('phoneClose')?.click();window.__hp.teleport(t.x,t.z);window.__hp.life.open(t.source);},trial);
     let completed=false;

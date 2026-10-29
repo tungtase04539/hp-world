@@ -15,7 +15,7 @@ export function mountChess(host,{phone,point,options,online,act,now,audio}) {
   const en=phone.lang==='en',tr=(vi,eng)=>en?eng:vi;
   const root=node('section','xq-layout');host.append(root);host.closest('.act-overlay')?.classList.add('act-chess');
   phone.overlay?.setTitle(tr('Cờ tướng','Xiangqi'),(en?point.en:point.vi).split(' · ').slice(1).join(' · ')+' · '+tr('Không cược tiền','No betting'),'token');
-  phone.overlay?.setHelp?.([tr('Chạm quân, rồi chạm chấm để đi.','Tap a piece, then a dot.'),tr('Vòng nét đứt: nước vừa đi.','Dashed ring: last move.'),tr('Vòng đậm quanh quân: ăn được.','Solid ring: can capture.')]);
+  phone.overlay?.setHelp?.([tr('Chạm quân rồi chạm chấm để đi.','Tap a piece, then a dot.'),tr('Vòng nét đứt: nước vừa đi.','Dashed ring: last move.'),tr('Vòng đậm quanh quân: ăn được.','Solid ring: can capture.')]);
   const prediction=createChessPrediction();let state=null,selected=null,labels=readLabels(),pieces=[],nextId=0,displayBoard=null,displayPly=-1,dead=false,signature='',audioContext=null,hadGame=false;
   let resultKey='',reviewDismissed=false;
   const timers=new Set(),animations=new Set();
