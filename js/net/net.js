@@ -1,4 +1,5 @@
 import { queueView } from '../ui3/queue.js';
+import { markBootNavigation } from '../boot_session.js';
 import { lang } from '../i18n.js';
 import { createQuestIntentQueue } from './quest_intents.js';
 import { genderOf, validGender } from '../shared/n1.js';
@@ -1132,7 +1133,7 @@ function build(deps) {
     b.innerHTML = '<p></p><button type="button"></button>';
     b.querySelector('p').textContent = t('mpNewVersion');
     const btn = b.querySelector('button'); btn.textContent = t('mpReload');
-    btn.addEventListener('click', () => location.reload());
+    btn.addEventListener('click', () => { markBootNavigation(); location.reload(); });
     document.body.appendChild(b);
   }
   // PROTO_VERSION của MÁY CHỦ: SYS.RELOAD arg (shared/protocol.js:55) hoặc body.serverProto của 409 /v1/join
@@ -1485,7 +1486,7 @@ function build(deps) {
     ov.innerHTML = '<div class="mpCodeCard mpOverCard"><p class="mpCodeBody mpOverBody"></p><div class="mpCodeBtns"><button type="button" class="mpOk"></button></div></div>';
     ov.querySelector('.mpOverBody').textContent = t('ptOver');
     const ok = ov.querySelector('.mpOk'); ok.textContent = t('ptOk');
-    ok.addEventListener('click', () => { try { location.reload(); } catch (e) { } });
+    ok.addEventListener('click', () => { try { markBootNavigation(); location.reload(); } catch (e) { } });
     document.body.appendChild(ov);
   }
 

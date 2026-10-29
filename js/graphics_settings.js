@@ -1,5 +1,6 @@
 // Shared graphics preferences. Keep this module independent of WebGL and game startup.
 import { loadTimeMode, saveTimeMode } from './game_time.js';
+import { markBootNavigation } from './boot_session.js';
 const KEY = 'hp3d.graphics.v1';
 const DEFAULTS = Object.freeze({ quality: 'auto', view: 'auto', shadows: true, npc: 'normal', weather: true, fps: 'auto', battery: false, data: false });
 const OPTIONS = { quality: ['auto', 'low', 'medium', 'high'], view: ['auto', 'near', 'normal', 'far'], npc: ['low', 'normal', 'high'], fps: ['auto', '30', '60'] };
@@ -38,6 +39,7 @@ export function mountGraphicsSettings(root = document.getElementById('graphicsSe
       if (key === 'quality' || key === 'data') {
         const url = new URL(location.href);
         url.searchParams.delete('quality');
+        markBootNavigation();
         location.href = url.href; // tier-dependent world geometry is built only at startup
       }
     });
