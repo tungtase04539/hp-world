@@ -279,7 +279,7 @@ function runCenter(CX, CZ) {
         st.stillSince = null;
       }
       // inside a signalised junction box: passed the stop line on this approach, or in the turn curve just after the node
-      if(A&&a.controlPassed===c)st.boxOrigin=c;
+      if(A&&a.controlPassed===c){st.boxOrigin=c;st.boxOriginRef=a.e;}
       if(st.boxOrigin&&!insideBox(st.boxOrigin.j,a.x,a.z,2)&&a.e!==st.boxOriginRef)st.boxOrigin=null;
       if(st.boxOrigin)st.boxOriginRef=st.boxOriginRef??a.e;
       let boxJ = st.boxOrigin&&insideBox(st.boxOrigin.j,a.x,a.z,2)?st.boxOrigin.j:null;

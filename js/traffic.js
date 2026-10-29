@@ -797,6 +797,12 @@ export function createTraffic(scene, world, opts = {}) {
     }
     const frozenSeconds=trafficNow();
     const frozenDue=a.frozenAt!=null&&frozenSeconds-a.frozenAt>5&&(a.frozenRetryAt??-Infinity)<=frozenSeconds;
+    // The 10 Hz control/follow pass already refreshed stopAt and lim. A fully
+    // stopped body with no lateral work has no pose to save or geometry to sweep.
+    if(a.type!=='walk'&&a.v===0&&a.next&&!frozenDue&&!replanDue&&!filterDue&&a.routeLane==null&&!a.pk&&!a.avoid&&!a.avT&&
+      (a.lim<=0||a.stopAt<=a.s||a.curveStopAt<=a.s)){
+      recoverStopped(a,px,pz);return;
+    }
     const active=frozenDue || replanDue || a.routeLane!=null && Math.abs(a.latCur-latFor(a,e))>.001 || a.v>=.05 || a.lim>=.05 || a.pk || a.avoid || a.avT || filterDue || !a.next && e.L-a.s<70;
     const guarded=a.type!=='walk' && active;
     const saved=guarded?(a.rollback||(a.rollback={})):null;
