@@ -111,10 +111,10 @@ try {
       await p.locator('#hud-map > button').tap();assert.equal(await p.locator('#hud-map').evaluate(n=>n.classList.contains('lean-collapsed')),true);
       await p.locator('#hud-map > button').tap();
       await p.locator('#phoneLauncher').tap();await p.waitForSelector('#phone:not([hidden]).phoneAtHome');
-      await p.locator('#phoneDock [data-app="settings"]').click();
+      await p.locator('#phone.phoneNative [data-app="settings"]:visible, #phone:not(.phoneNative) #phoneDock [data-app="settings"]').click();
       const toggle=p.locator('[data-lean-hud="noFade"]');await toggle.check();await p.locator('#phoneClose').tap();await p.waitForTimeout(4400);
       const accessible=await shot(theme+'-no-fade');assert.ok(accessible.elements.every(e=>e.opacity===1));
-      await p.locator('#phoneLauncher').tap();await p.locator('#phoneDock [data-app="settings"]').tap();await toggle.uncheck();await p.locator('#phoneClose').tap();
+      await p.locator('#phoneLauncher').tap();await p.locator('#phone.phoneNative [data-app="settings"]:visible, #phone:not(.phoneNative) #phoneDock [data-app="settings"]').tap();await toggle.uncheck();await p.locator('#phoneClose').tap();
     }
     if(tabletViewport&&!smoke){
       await p.evaluate(async()=>{const ui=await import('/js/ui.js'),{NPC_DATA}=await import('/js/npcs.js');ui.startDialogue({data:NPC_DATA[0],rig:{group:{position:{y:0}}}});});
