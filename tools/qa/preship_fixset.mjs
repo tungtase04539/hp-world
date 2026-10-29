@@ -81,7 +81,7 @@ try{
   await open('settings');
   const scale=p.locator('.u3-apps4-settings input[type=range]').last();
   await scale.fill('1.5');await scale.dispatchEvent('input');
-  const motion=p.getByRole('checkbox',{name:/^Giảm hiệu ứng/});
+  const motion=p.getByRole('switch',{name:/^Giảm hiệu ứng/});
   assert.ok(await motion.isChecked());
   for(const theme of ['day','night','auto']){
    const pick=p.locator('.u3-apps4-settings .a4-choices').first().locator('label').nth({auto:0,day:1,night:2}[theme]);
