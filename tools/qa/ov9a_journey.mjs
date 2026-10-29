@@ -48,8 +48,8 @@ export async function verifyNewcomer(page,out,controls){
  const [joined]=await Promise.all([response,page.locator('[data-coach="life.cafe.join"]').click()]);
  const activity=await joined.json();assert.equal(joined.status(),200);assert.equal(activity.ok,true);
  await page.waitForFunction(()=>[...(window.__hp.experience?.tried??[])].includes('cafe-opera'),null,{timeout:20000});
- await page.getByRole('button',{name:/, rời hoạt động$/}).waitFor();
  await page.screenshot({path:out+'/newcomer-first-activity.png'});
+ await page.locator('.act-life-details summary').click();
  await page.getByRole('button',{name:/, rời hoạt động$/}).click();
  await page.waitForFunction(()=>!__hp.pState.sit,null,{timeout:15000});
  await page.locator('#phoneClose').click();await page.locator('.hud-objective-open').click();

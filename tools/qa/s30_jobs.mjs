@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {openGame} from './launch.mjs';
 
-const out=path.resolve('phaseD/story30/jobs_review');fs.mkdirSync(out,{recursive:true});
+const out=path.resolve(process.env.HPW_JOBS_OUT||'phaseD/story30/jobs_review');fs.mkdirSync(out,{recursive:true});
 const results=[];
 const fast=process.env.HPW_JOBS_FAST==='1'||process.env.HPW_FUNCTIONAL_ONLY==='1';
 for(const {quality,viewport,mobile} of [{quality:'lite',viewport:{width:1366,height:768},mobile:false},{quality:'full',viewport:{width:390,height:844},mobile:true}].filter(s=>!process.env.HPW_JOBS_ONLY||s.quality===process.env.HPW_JOBS_ONLY)){
@@ -47,7 +47,7 @@ for(const {quality,viewport,mobile} of [{quality:'lite',viewport:{width:1366,hei
   await p.evaluate(()=>window.__hp.life?.open('opera-tea'));
   await p.locator('[data-coach="life.cafe.join"]').click();
   await p.waitForTimeout(800);
-  await p.locator('.pc-life button').filter({hasText:'Rời hoạt động'}).first().evaluate(el=>el.click());
+  await p.locator('.act-life-details summary').click();await p.locator('[data-action=leave]').click();
   await p.waitForFunction(()=>window.__hp.life.states.get('opera-tea')?.you<0,null,{timeout:10000});
   const soloTrials=[];
   if(!mobile){
@@ -63,7 +63,8 @@ for(const {quality,viewport,mobile} of [{quality:'lite',viewport:{width:1366,hei
     }
     if(!completed)throw Error('Could not complete '+trial.id);
     soloTrials.push(trial.id);
-    await p.locator('.pc-life button').filter({hasText:'Rời hoạt động'}).first().evaluate(el=>el.click());
+    if(trial.id==='chess-opera'){await p.getByRole('button',{name:'Tuỳ chọn',exact:true}).click();await p.getByRole('button',{name:'Bỏ ván, rời bàn',exact:true}).click();}
+    else{await p.locator('.act-life-details summary').click();await p.locator('[data-action=leave]').click();}
     await p.waitForFunction(id=>window.__hp.life.states.get(id)?.you<0,trial.source,{timeout:10000});
    }
    await p.evaluate(async()=>{document.getElementById('phoneClose')?.click();window.__hp.teleport(40,45);const {openPhone}=await import('/js/phone/registry.js');openPhone('activities',{activity:'thu-vui'});});
