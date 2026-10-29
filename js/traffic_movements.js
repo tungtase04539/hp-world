@@ -1,47 +1,42 @@
 import { edgePoint } from './roadgraph.js';
 import { laneTurnPoint } from './traffic_path.js';
 import { directionAllowed } from './traffic_rules.js';
-import { insideBox } from './traffic_boxes.js';
+import { createBoxRoutes, laneCount, laneCenter } from './traffic_routes.js';
 
 export function createMovementConflicts(graph,controls) {
   const paths=new Map(),pairs=new Map(),p={};
-  const count=(e,dir)=>Math.max(1,Math.min(6,(dir?e.traffic?.backward:e.traffic?.forward)||(e.oneway?e.traffic?.lanes:Math.floor((e.traffic?.lanes||2)/2))||1));
-  const lat=(e,dir,lane)=>(e.oneway?-e.hw:0)+(lane+.5)*(e.oneway?2*e.hw:e.hw)/count(e,dir);
+  const count=laneCount,lat=laneCenter,routes=createBoxRoutes(graph,controls);
   const key=m=>m.approach*4096+m.next;
   function path(m) {
     const k=key(m);if(paths.has(k))return paths.get(k);
     const e=graph.edges[m.e],en=graph.edges[m.nextE],c=controls.get(m.approach),out=[];
     if(!en||!c){paths.set(k,out);return out;}
-    // Sweep every legal lane rather than inflating the whole one-way carriageway.
     for(let li=0;li<count(e,m.dir);li++)for(let lo=0;lo<count(en,m.nextDir);lo++){
-      const segments=[],r=Math.max(1.5,Math.min(6,e.L*.4,en.L*.4));
-      const start=Math.min(c.stop,e.L-r),finish=Math.min(en.L,c.j.rad+3);
-      let last=null;
-      for(let s=start;s<=e.L+finish+.74;s+=.75){
-        const at=Math.min(s,e.L+finish),u=at-e.L;
-        if(Math.abs(u)<=r)laneTurnPoint(e,m.dir,en,m.nextDir,u,r,lat(e,m.dir,li),lat(en,m.nextDir,lo),p);
-        else {const ee=u<0?e:en,d=u<0?m.dir:m.nextDir;edgePoint(ee,d,u<0?at:u,p);const l=u<0?lat(e,m.dir,li):lat(en,m.nextDir,lo);p.x-=p.tz*l;p.z+=p.tx*l;}
-        const pt={x:p.x,z:p.z,pos:at-c.stop};if(last)segments.push([last,pt]);last=pt;
-      }
-      // Conservatively include each legal continuation through internal connectors.
-      const extend=(ref,base,seen,depth)=>{
-        const ee=graph.edges[ref>>1],dir=ref&1,far=graph.nodes?.[dir?ee.a:ee.b];
-        if(!far||!insideBox(c.j,far.x,far.z)||depth>6)return;
-        for(const next of far.out){if(seen.has(next>>1)||!directionAllowed(graph.edges[next>>1],next&1))continue;
-          const ne=graph.edges[next>>1],nd=next&1;
-          for(let nl=0;nl<count(ne,nd);nl++){
-            let prev=null;for(let s=0;s<=Math.min(ne.L,c.j.rad+3);s+=.75){edgePoint(ne,nd,s,p);const l=lat(ne,nd,nl),pt={x:p.x-p.tz*l,z:p.z+p.tx*l,pos:base+s};if(prev)segments.push([prev,pt]);prev=pt;}
-          }
-          extend(next,base+ne.L,new Set([...seen,next>>1]),depth+1);
+      const chain=[{e:m.e,dir:m.dir,lane:li},...routes.route(m.approach,m.next,lo).steps];
+      const radii=chain.slice(1).map((step,i)=>Math.max(1.5,Math.min(6,graph.edges[chain[i].e].L*.4,graph.edges[step.e].L*.4)));
+      const segments=[];let base=-c.stop,last=null;
+      for(let i=0;i<chain.length;i++){
+        const step=chain[i],ee=graph.edges[step.e],prev=chain[i-1],next=chain[i+1];
+        const begin=i===0?Math.min(c.stop,ee.L-radii[0]):0;
+        const end=next?ee.L:Math.min(ee.L,Math.max(c.j.rad+3,radii[i-1]||0));
+        for(let s=begin;s<end+.75;s+=.75){
+          const at=Math.min(s,end),l=lat(ee,step.dir,step.lane);
+          if(next&&at>ee.L-radii[i])laneTurnPoint(ee,step.dir,graph.edges[next.e],next.dir,at-ee.L,radii[i],l,lat(graph.edges[next.e],next.dir,next.lane),p);
+          else if(prev&&at<radii[i-1])laneTurnPoint(graph.edges[prev.e],prev.dir,ee,step.dir,at,radii[i-1],lat(graph.edges[prev.e],prev.dir,prev.lane),l,p);
+          else {edgePoint(ee,step.dir,at,p);p.x-=p.tz*l;p.z+=p.tx*l;}
+          const pt={x:p.x,z:p.z,pos:base+at};if(last)segments.push([last,pt]);last=pt;
         }
-      };
-      extend(m.next,e.L-c.stop+en.L,new Set([m.e,m.nextE]),0);
+        base+=ee.L;
+      }
       out.push({entryLane:li,exitLane:lo,segments});
     }
     paths.set(k,out);return out;
   }
   function close(A,B,margin=2) {
-    const [a,b]=A,[c,d]=B,ux=b.x-a.x,uz=b.z-a.z,vx=d.x-c.x,vz=d.z-c.z,dx=c.x-a.x,dz=c.z-a.z;
+    const [a,b]=A,[c,d]=B;
+    if(Math.max(a.x,b.x)+margin<Math.min(c.x,d.x)||Math.max(c.x,d.x)+margin<Math.min(a.x,b.x)||
+      Math.max(a.z,b.z)+margin<Math.min(c.z,d.z)||Math.max(c.z,d.z)+margin<Math.min(a.z,b.z))return false;
+    const ux=b.x-a.x,uz=b.z-a.z,vx=d.x-c.x,vz=d.z-c.z,dx=c.x-a.x,dz=c.z-a.z;
     const det=ux*vz-uz*vx;
     if(Math.abs(det)>1e-8){const t=(dx*vz-dz*vx)/det,u=(dx*uz-dz*ux)/det;if(t>=0&&t<=1&&u>=0&&u<=1)return true;}
     const ds=(x,z,p,q)=>{const vx=q.x-p.x,vz=q.z-p.z,t=Math.max(0,Math.min(1,((x-p.x)*vx+(z-p.z)*vz)/(vx*vx+vz*vz||1)));return (x-p.x-t*vx)**2+(z-p.z-t*vz)**2;};

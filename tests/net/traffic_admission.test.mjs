@@ -39,6 +39,10 @@ test('an owner on an internal connector still consumes downstream exit storage',
   const incoming=find(-100,0),connector=find(0,8),outgoing=find(8,100),c=jc.controls.get(incoming*2);
   const a={type:'car',e:incoming,dir:0,s:c.stop-2.95,x:-15,z:2,v:2,lim:8,rb:6,latCur:2,audioId:1,next:{e:connector,dir:0,cos:1}};
   jc.prepare([a],0);jc.limit(a,0);assert.ok(jc.pending.has(a));
+  assert.equal(jc.pending.get(a).next,outgoing*2,'reserve the actual final exit before entering the connector');
+  assert.deepEqual(a.routeCommit.steps.map(s=>s.ref),[connector*2,outgoing*2]);
+  a.e=connector;
+  assert.equal(jc.committedNext(a).e,outgoing,'the next choice must execute the reserved continuation');
   a.e=connector;a.s=2;a.next={e:outgoing,dir:0,cos:1};
   const tail={type:'car',e:outgoing,dir:0,s:20,v:0,lane:0};
   jc.prepare([a,tail],1);

@@ -278,6 +278,7 @@ export function createTraffic(scene, world, opts = {}) {
   }
   // chọn cạnh tiếp theo tại nút cuối của (e,dir)
   function chooseNext(a, alternateLane = false, avoidRef = -1) {
+    const committed=a.type!=='walk'&&junctionControl.committedNext(a);if(committed)return committed;
     const e = edges[a.e];
     const nodeId = a.dir ? e.a : e.b;
     const n = nodes[nodeId];
@@ -426,7 +427,7 @@ export function createTraffic(scene, world, opts = {}) {
         if (sc && a.s > e.L - Math.max(8, a.rb || 6)) continue;
       }
       a.crossDone = false; a.crossing = null; a.controlPassed = null; a.signalWaiting = false; a.prev = null; a.next = null; a.rb = 6; a.prevRb = 0; a.pk = 0; a.y = undefined; a.yx = 1e9;   // W3-F: chỗ mới → cao độ tính lại (writeInstances)
-      a.replanRequest=false;a.replanAt=0;a.frozenAt=null;a.frozenRetryAt=-Infinity;a.forced=null;a.laneCarry=0;a.routeLane=null;a.lane=null;a.exitSlot=null;a.controlMovement=null;a.ringActionAt=null;a.ringNoActionAt=null;a.arrivedAt=null;
+      a.routeCommit=null;a.replanRequest=false;a.replanAt=0;a.frozenAt=null;a.frozenRetryAt=-Infinity;a.forced=null;a.laneCarry=0;a.routeLane=null;a.lane=null;a.exitSlot=null;a.controlMovement=null;a.ringActionAt=null;a.ringNoActionAt=null;a.arrivedAt=null;
       a.lat01 = rnd(); a.drive01 = rnd();
       if (a.type === 'walk') { a.side = rnd() < 0.5 ? 1 : -1; a.lat01 = 0.35 + rnd() * 0.4; a.walkV = 1.1 + rnd() * 0.5; }
       a.latCur = latFor(a, e);
@@ -684,7 +685,7 @@ export function createTraffic(scene, world, opts = {}) {
     s.rb=a.rb;
     s.prevRb=a.prevRb;
     s.prevLat=a.prevLat;
-    s.latCur=a.latCur;s.lane=a.lane;s.lanes=a.lanes;s.routeLane=a.routeLane;s.laneCarry=a.laneCarry;s.exitSlot=a.exitSlot;
+    s.latCur=a.latCur;s.lane=a.lane;s.lanes=a.lanes;s.routeLane=a.routeLane;s.laneCarry=a.laneCarry;s.exitSlot=a.exitSlot;s.routeCommit=a.routeCommit;
     s.pk=a.pk;
     s.avoid=a.avoid;
     s.h=a.h;
@@ -705,7 +706,7 @@ export function createTraffic(scene, world, opts = {}) {
     a.rb=s.rb;
     a.prevRb=s.prevRb;
     a.prevLat=s.prevLat;
-    a.latCur=s.latCur;a.lane=s.lane;a.lanes=s.lanes;a.routeLane=s.routeLane;a.laneCarry=s.laneCarry;a.exitSlot=s.exitSlot;
+    a.latCur=s.latCur;a.lane=s.lane;a.lanes=s.lanes;a.routeLane=s.routeLane;a.laneCarry=s.laneCarry;a.exitSlot=s.exitSlot;a.routeCommit=s.routeCommit;
     a.pk=s.pk;
     a.avoid=s.avoid;
     a.h=s.h;
