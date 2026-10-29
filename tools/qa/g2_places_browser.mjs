@@ -7,6 +7,7 @@ import {createDb} from '../../server/src/db/db.js';
 import {connectPlayer,post,sleep} from '../../server/test/core_util.mjs';
 import {interiorPlaces,ROOM_CAPACITY} from '../../js/shared/interior.js';
 import {MARKET,FISHING_SPOTS} from '../../js/shared/life2.js';
+import {transaction,holdTransaction,chessMove,closeViews} from './g2_places_controls.mjs';
 const f=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
 const out='C:/Users/Admin/hp-world-work/phaseD/c2/g2-places';
 const result={method:'Production Compose PG17, fixture signed identity and continuously held source positions only; real HTTP/WS, UI clicks, unmodified authority/RNG/receipts. Functional coverage, not public Auth, travel, mobile hardware or performance acceptance.',checks:[],flows:[],clients:[],errors:[]};
@@ -18,7 +19,7 @@ const mall=interiorPlaces().find(p=>p.kind==='mall'),shop=interiorPlaces().find(
 const put=()=>fs.writeFileSync(path.join(f.scratch,'positions.json'),JSON.stringify(positions));
 async function relocate(indices,point){for(const i of indices)positions[f.tokens[i].account.id]={x:point.x,z:point.z};put();for(const i of indices)if(pages[i])await pages[i].evaluate(p=>__hp.teleport(p.x,p.z,0),point);await sleep(2000);}
 async function phone(p,id,args){await p.evaluate(async({id,args})=>(await import('/js/phone/registry.js')).openPhone(id,args),{id,args});await sleep(300);}
-async function close(p){await p.evaluate(async()=>(await import('/js/phone/registry.js')).closePhone());}
+const close=closeViews;
 async function dismiss(p){
  const decline=p.getByRole('button',{name:'Không đồng ý / Tắt',exact:true});
  if(await decline.isVisible()){await decline.click();await p.keyboard.press('Escape');}
@@ -27,13 +28,6 @@ async function dismiss(p){
 }
 async function enter(p,place){await dismiss(p);await close(p);await p.evaluate(p=>__hp.interior.enter(p),place);await p.waitForFunction(()=>__hp.interior.active);}
 async function shot(p,name){await p.screenshot({path:path.join(out,name+'.png')});}
-async function transaction(p,locator,action){
- const [response]=await Promise.all([
-  p.waitForResponse(r=>{if(!r.url().endsWith('/v1/life2')||r.request().method()!=='POST')return false;return r.request().postDataJSON()?.action===action;}),
-  locator.click(),
- ]);
- const body=await response.json();assert.equal(response.status(),200,JSON.stringify(body));return body;
-}
 try{
  for(const auth of f.tokens){await db.query('INSERT INTO game.onboarding(account_id,step,finished) VALUES($1,13,true) ON CONFLICT(account_id) DO UPDATE SET step=13,finished=true',[auth.account.id]);await db.query("INSERT INTO game.wallet_ledger(account_id,idempotency_key,source,amount,balance,balance_version) VALUES($1,$2,'fixture',100000,100000,1)",[auth.account.id,'g2-funds:'+auth.account.id]);}
  await relocate([0,1,2,3],mall);
@@ -105,35 +99,38 @@ try{
   const join=p.getByRole('button',{name:'Ngồi chơi / ván mới',exact:true});assert.equal(await join.isVisible(),true,'opponent must be able to join without expanding settings');await join.click();
   await p.waitForFunction(()=>__hp.life.states.get('chess-opera')?.you>=0);
  }
- await a.locator('.life-board button').nth(54).click();await a.locator('.life-board button').nth(45).click();
+ const move=chessMove;
+ await move(a,54,45);
  await pages[1].waitForFunction(()=>__hp.life.states.get('chess-opera')?.game?.ply===1);
- await pages[1].locator('.life-board button').nth(27).click();await pages[1].locator('.life-board button').nth(36).click();
+ await move(pages[1],27,36);
  await a.waitForFunction(()=>__hp.life.states.get('chess-opera')?.game?.ply===2);
  await pages[1].getByRole('button',{name:'Xin thua',exact:true}).click();await a.waitForFunction(()=>__hp.life.states.get('chess-opera')?.game?.winner==='red');
  const achievement=await db.one("SELECT achievement,value FROM game.life_achievements WHERE account_id=$1 AND achievement='garden_chess'",[id]);assert.equal(achievement.value,1);
  result.flows.push({kind:'chess',achievement,receipts:(await db.query('SELECT request_id,intent FROM game.life_receipts WHERE account_id=$1',[id])).rows});await shot(a,'chess-award');check('chess: two players make legal moves, resign, server grants achievement');
- await close(a);await relocate([0],{x:40,z:45});await phone(a,'activities',{activity:'thu-vui'});await a.getByRole('button',{name:'Check-in',exact:true}).click();await a.locator('.hobby-stamp .hobby-primary').first().click();
- await a.waitForTimeout(800);const stamp=await db.one("SELECT stamp_id FROM game.life2_stamps WHERE account_id=$1 AND stamp_id='opera'",[id]);assert.equal(stamp.stamp_id,'opera');
+ await close(a);await relocate([0],{x:40,z:45});await phone(a,'activities',{activity:'thu-vui'});await a.locator('.a4-life-list [data-coach="life.checkin.tab"]').click();await a.locator('#activityOverlay[open]').waitFor();await transaction(a,a.locator('[data-coach="life.checkin"]'),'stamp');
+ const stamp=await db.one("SELECT stamp_id FROM game.life2_stamps WHERE account_id=$1 AND stamp_id='opera'",[id]);assert.equal(stamp.stamp_id,'opera');
  const receipt=await db.one("SELECT request_id,intent,result FROM game.life2_receipts WHERE account_id=$1 AND intent->>'action'='stamp'",[id]);assert.ok(receipt);
  result.flows.push({kind:'checkin',stamp,receipt});await shot(a,'checkin-award');check('check-in: UI collects persistent stamp and receipt');
  // A full fishing loop: buy gear, wait for the real bite, hook/reel and sell.
- await close(a);await relocate([0],MARKET);await phone(a,'activities',{activity:'thu-vui'});
- await a.getByRole('button',{name:'Câu cá',exact:true}).click();
- await transaction(a,a.getByRole('button',{name:/Mua cần ·/}),'buy');
- await a.getByRole('button',{name:/Mua cần ·/}).waitFor({state:'detached'});
- await transaction(a,a.getByRole('button',{name:/Mua 5 mồi ·/}),'buy');
- await a.waitForFunction(()=>document.body.innerText.includes('Cần 1 · Mồi 5'));
- await close(a);await relocate([0],FISHING_SPOTS[0]);await phone(a,'activities',{activity:'thu-vui'});
- const cast=await transaction(a,a.getByRole('button',{name:'Thả mồi',exact:true}),'cast');
+ await close(a);await relocate([0],MARKET);await phone(a,'activities',{activity:'thu-vui'});await a.locator('[data-coach="life.view.tam_bac_ke_3"]').click();
+ const rodPurchase=await transaction(a,a.getByRole('button',{name:/^Mua cần ·/}),'buy');assert.equal(rodPurchase.item,'life2_rod');
+ await a.getByRole('button',{name:/^Mua cần ·/}).waitFor({state:'detached'});
+ const baitPurchase=await transaction(a,a.getByRole('button',{name:/^Mua 5 mồi ·/}),'buy');assert.equal(baitPurchase.item,'life2_bait');
+ await a.locator('.hobby-gear').getByText('Đã có',{exact:true}).waitFor();await a.locator('.hobby-gear').getByText('5/5',{exact:true}).waitFor();
+ await close(a);await relocate([0],FISHING_SPOTS[0]);await phone(a,'activities',{activity:'thu-vui'});await a.locator('[data-coach="life.view.tam_bac_ke_1"]').click();
+ const cast=await transaction(a,a.locator('[data-coach="life.fish.cast"]'),'cast');
  await a.locator('#activityOverlay .hobby-status[data-hot="true"]').waitFor();
- await a.getByRole('button',{name:'Canh giật',exact:true}).click();
- const catchResult=await transaction(a,a.getByRole('button',{name:'Kéo dây',exact:true}),'reel');assert.equal(catchResult.caught,true);
+ await a.getByRole('button',{name:'Giật ngay!',exact:true}).click();
+ const catchResult=await holdTransaction(a,a.locator('[data-coach="life.fish.cast"]'),'reel');assert.equal(catchResult.caught,true);
  assert.equal((await db.one('SELECT quantity FROM game.life2_items WHERE account_id=$1 AND item_id=$2',[id,catchResult.fishId])).quantity,1);
- await close(a);await relocate([0],MARKET);await phone(a,'activities',{activity:'thu-vui'});
- const sold=await transaction(a,a.getByRole('button',{name:/^Bán /}),'sell');assert.ok(sold.earned>0);
+ await close(a);await relocate([0],MARKET);await phone(a,'activities',{activity:'thu-vui'});await a.locator('[data-coach="life.view.tam_bac_ke_3"]').click();
+ const sold=await transaction(a,a.getByRole('button',{name:'Bán',exact:true}),'sell');assert.ok(sold.earned>0);
  assert.equal((await db.one('SELECT quantity FROM game.life2_items WHERE account_id=$1 AND item_id=$2',[id,catchResult.fishId])).quantity,0);
- const fishReceipts=(await db.query('SELECT request_id,intent,result FROM game.life2_receipts WHERE account_id=$1 AND intent->>\'action\' IN (\'cast\',\'reel\',\'sell\')',[id])).rows;
- assert.equal(fishReceipts.length,3);result.flows.push({kind:'fish',catchResult,sold,receipts:fishReceipts});await shot(a,'fish-sale');check('fishing: buy, timed hook/reel, inventory fish and paid sale receipts');
+ const fishReceipts=(await db.query('SELECT request_id,intent,result FROM game.life2_receipts WHERE account_id=$1 AND intent->>\'action\' IN (\'buy\',\'cast\',\'reel\',\'sell\') ORDER BY created_at',[id])).rows;
+ assert.equal(fishReceipts.length,5);assert.equal(fishReceipts.filter(r=>r.intent.action==='buy').length,2);assert.ok(fishReceipts.some(r=>r.intent.action==='reel'&&r.result.caught===true));
+ const walletMoves=(await db.query("SELECT amount,source FROM game.wallet_ledger WHERE account_id=$1 AND source IN ('life2_buy','life2_sell') ORDER BY id",[id])).rows;
+ assert.deepEqual(walletMoves.map(r=>Number(r.amount)),[-12000,-500,sold.earned]);
+ result.flows.push({kind:'fish',rodPurchase,baitPurchase,catchResult,sold,receipts:fishReceipts,walletMoves});await shot(a,'fish-sale');check('fishing: real buy debits, timed hook/reel receipt, inventory fish and paid sale receipt');
  // Retry committed receipts through real API; neither reward nor debit can repeat.
  for(const r of [...mallReceipts,food]){const before=await db.one('SELECT balance FROM game.wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1',[id]);const response=await post(s,'/v1/interiors',{action:r.intent.action,...(r.intent.game?{game:r.intent.game}:{item:r.intent.item}),requestId:r.request_id},{authorization:'Bearer '+f.tokens[0].accessToken});assert.equal(response.status,200,JSON.stringify(response.body));assert.deepEqual(response.body,r.result);assert.deepEqual(await db.one('SELECT balance FROM game.wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1',[id]),before);}
  check('receipt replay after leaving room never duplicates charges/rewards');
