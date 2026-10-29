@@ -346,7 +346,7 @@ function runCenter(CX, CZ) {
     globalMetrics:{conflictingGreenS:r1([...jStat.values()].reduce((s,j)=>s+j.conflictGreenT,0)),boxStopVehSAll:r1(boxStopVehSAll),boxConflictVehS:r1(boxConflictVehS),boxConflictVehSProxy:r1(boxConflictVehSProxy),crossingMinutes,stoppedByMinute,redEntries,overlapMax,wrongWayMax,safetySamples,
       greenT:r1([...appr.values()].reduce((s,a)=>s+a.greenT,0)),greenHeldT:r1([...appr.values()].reduce((s,a)=>s+a.greenHeld+a.greenStillNotHeld,0))},
     center: [CX, CZ], minutes: MINUTES, wallS: r1(wall), tier: +(process.env.HP_TIER || 3),
-    stoppedDiagnostics: traffic.agents.filter(a=>a.type!=='walk'&&a.stationary>15).map(a=>({id:a.audioId,e:a.e,dir:a.dir,s:a.s,L:edges[a.e].L,v:a.v,lim:a.lim,stationary:a.stationary,lat:a.latCur,routeLane:a.routeLane,lane:a.lane,laneCarry:a.laneCarry,curveStopAt:a.curveStopAt,next:a.next,hold:a.holdReason,passed:!!a.controlPassed,frozen:a.frozenAt,leader:a.leader?.audioId,movement:a.movement&&{e:a.movement.e,next:a.movement.next,active:a.movement.active,j:[a.movement.junction?.x,a.movement.junction?.z]}})),
+    stoppedDiagnostics: traffic.agents.filter(a=>a.type!=='walk'&&a.stationary>15).map(a=>{const cc=controls.get(a.e*2+a.dir),rr=a.next?traffic.junctionControl.exitRoom(a):null,tt=rr?.tail;return {id:a.audioId,e:a.e,dir:a.dir,s:a.s,L:edges[a.e].L,v:a.v,lim:a.lim,stationary:a.stationary,lat:a.latCur,routeLane:a.routeLane,lane:a.lane,laneCarry:a.laneCarry,curveStopAt:a.curveStopAt,next:a.next,hold:a.holdReason,passed:!!a.controlPassed,frozen:a.frozenAt,leader:a.leader?.audioId,controlJ:cc&&[cc.j.x,cc.j.z],room:rr&&{ok:rr.ok,free:rr.free,need:rr.need,tail:tt?.audioId,tailState:tt&&{e:tt.e,dir:tt.dir,s:tt.s,v:tt.v,stationary:tt.stationary,hold:tt.holdReason,next:tt.next}},movement:a.movement&&{e:a.movement.e,next:a.movement.next,active:a.movement.active,j:[a.movement.junction?.x,a.movement.junction?.z]}}}),
     stationaryOver60AtEnd:traffic.agents.filter(a=>a.type!=='walk'&&a.stationary>60).length,
     fleet: traffic.stats(), check: traffic.check(), crossTotal, edgeTransitions, recoveredKills: traffic.stats().recovered, kills: kills.slice(0, 20),
     waitAtLightAll: { n: waits.length, mean: r1(waits.reduce((s, v) => s + v, 0) / Math.max(1, waits.length)), p50: r1(q(waits, 0.5)), p90: r1(q(waits, 0.9)), p99: r1(q(waits, 0.99)), max: r1(Math.max(0, ...waits)) },
@@ -399,7 +399,7 @@ for(const r of results){
     }
   }
 }
-const sourceHashes=Object.fromEntries(['traffic.js','traffic_control.js','traffic_rules.js','signal_plan.js','traffic_path.js','roadgraph.js','roadnet.js','traffic_movements.js','traffic_boxes.js','signal_corridors.js'].filter(f=>fs.existsSync(ROOT+'js/'+f)).map(f=>[f,createHash('sha256').update(fs.readFileSync(ROOT+'js/'+f)).digest('hex')]));
+const sourceHashes=Object.fromEntries(['traffic.js','traffic_control.js','traffic_rules.js','signal_plan.js','traffic_path.js','roadgraph.js','roadnet.js','traffic_movements.js','traffic_routes.js','traffic_boxes.js','signal_corridors.js'].filter(f=>fs.existsSync(ROOT+'js/'+f)).map(f=>[f,createHash('sha256').update(fs.readFileSync(ROOT+'js/'+f)).digest('hex')]));
 const report={measurementVersion:3,seed:SEED,root:ROOT,revision:execFileSync('git',['rev-parse','HEAD'],{cwd:ROOT,encoding:'utf8'}).trim(),sourceHashes,summary,results,acceptance:{pass:!failures.length,failures}};
 fs.mkdirSync(path.dirname(OUT),{recursive:true});fs.writeFileSync(OUT,JSON.stringify(report,null,1));
 process.stdout.write(JSON.stringify(report)+'\n');

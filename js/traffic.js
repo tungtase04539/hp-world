@@ -264,7 +264,7 @@ export function createTraffic(scene, world, opts = {}) {
     const count=Math.max(1, Math.min(6, (dir < 0 ? a.dir : dir) ? (t?.backward || (e.oneway ? t?.lanes : Math.floor((t?.lanes || 2)/2))) : (t?.forward || (e.oneway ? t?.lanes : Math.ceil((t?.lanes || 2)/2)))) || 1);
     const width=e.oneway?2*hw:hw, left=e.oneway?-hw:0;
     const lane=Math.min(count-1,laneOverride ?? (dir<0 ? a.routeLane ?? a.lane : a.lane) ?? (a.type==='bike'?count-1:Math.floor(a.lat01*count)));
-    if(dir<0){a.lane=lane;a.lanes=count;}
+    if(dir<0){if(a.routeLane==null)a.lane=lane;a.lanes=count;}
     const center=left+(lane+.5)*width/count;
     const half=a.type==='car'?1.05:.5;
     return Math.max(left+half+.15,Math.min(hw-half-.15,center+(a.type==='bike'?Math.max(0,width/count*.2)+(a.lat01-.5)*Math.min(.8,width/count*.3):0)));
@@ -305,7 +305,8 @@ export function createTraffic(scene, world, opts = {}) {
       const cos = _p.tx * _q.tx + _p.tz * _q.tz;
       const turn = _p.tx * _q.tz - _p.tz * _q.tx;
       const laneOK=lane=>turnAllowed(e,a.dir,lane,cos>.7?'through':turn>0?'right':'left') && (!(a.lanes>1 && cos<.7) || (turn>0?lane===a.lanes-1:lane===0));
-      let lane=a.lane||0;
+      const laneWidth=(e.oneway?2*e.hw:e.hw)/(a.lanes||1);
+      let lane=Math.max(0,Math.min((a.lanes||1)-1,Math.floor((a.latCur-(e.oneway?-e.hw:0))/laneWidth)));
       if(a.type!=='walk') {
         if(cos<-.8)continue;
         if(!laneOK(lane)) {
@@ -556,7 +557,11 @@ export function createTraffic(scene, world, opts = {}) {
           b.e===a.e&&b.dir===a.dir&&b.next&&(b.next.e!==a.next.e||b.next.dir!==a.next.dir));
         if(diverging&&Math.abs(a.latCur-(changed?(b.prevLat??b.latCur):b.latCur))<(a.type==='car'?1:.48)+(b.type==='car'?1:.48)+.3&&((changed&&b.s<(b.prevRb||6)+vehicleHalfLength(b)+2)||
           (!changed&&(b.s>a.s||b.s===a.s&&b.audioId<a.audioId)&&b.s>edges[a.e].L-2*(a.rb||6)-4))) {
-          a.curveStopAt=Math.min(a.curveStopAt,edges[a.e].L-(a.rb||6)-vehicleHalfLength(a)-2);
+          const stop=edges[a.e].L-(a.rb||6)-vehicleHalfLength(a)-2;
+          // Once a front is inside the curve it must clear under the body
+          // guard. A stop point behind it otherwise freezes both this front
+          // and the diverging vehicle trying to leave its side.
+          if(a.s<=stop+.05)a.curveStopAt=Math.min(a.curveStopAt,stop);
         }
         if(b.e===a.e&&b.dir===a.dir) {
           const turnZone=a.s>edges[a.e].L-(a.rb||6)-8||a.s<(a.prevRb||0)+8;
@@ -779,10 +784,18 @@ export function createTraffic(scene, world, opts = {}) {
   function stepAgent(a, dt, px, pz) {
     const e = edges[a.e];
     if (a.type==='walk' && stepCrossing(a,dt)) return;
+    if(a.type!=='walk'&&a.routeLane!=null){
+      const count=a.lanes||1,width=(e.oneway?2*e.hw:e.hw)/count;
+      const left=(e.oneway?-e.hw:0)+a.routeLane*width,half=a.type==='car'?1.05:.5;
+      // A lane change is complete once the body fits the legal target lane.
+      // Requiring its random nominal offset can strand an admitted bike beside
+      // a queued car, despite a clear forward path in the correct lane.
+      if(a.latCur>=left+half+.15&&a.latCur<=left+width-half-.15){a.lane=a.routeLane;a.routeLane=null;}
+    }
     if(a.progressAt==null){a.progressEdge=a.e;a.progressDir=a.dir;a.progressS=a.s;a.progressAt=logicMs;}
     a.stationary=(logicMs-a.progressAt)/1000;
     const filterDue=a.type==='bike' && a.v<.2 && a.stationary>8 && !a.controlPassed && !a.avT && !a.pk && (a.filterAt||0)<logicMs;
-    const replanDue=(a.replanRequest||a.stationary>(a.holdReason==='exitFull'||a.holdReason==='noExit'?20:90)) && a.next && !a.controlPassed && (a.replanAt||0)<logicMs;
+    const replanDue=(a.replanRequest||a.stationary>(a.holdReason==='exitFull'||a.holdReason==='noExit'||a.holdReason==='lateral'?20:90)) && a.next && !a.controlPassed && (a.replanAt||0)<logicMs;
     if(replanDue&&a.s<e.L-(a.rb||6)-1) {
       const previousLane=a.routeLane,previousNext=a.next&&`${a.next.e}:${a.next.dir}`;
       a.capacityReplan=true;const next=chooseNext(a,false,a.next.e*2+a.next.dir);a.capacityReplan=false;
@@ -792,9 +805,7 @@ export function createTraffic(scene, world, opts = {}) {
         junctionControl.release(a);a.next=next;a.rb=newRb;junctionControl.limit(a);
         admitted=!next.blocked&&`${next.e}:${next.dir}`!==previousNext;
       }else a.routeLane=previousLane;
-      // A breaker request is complete only after a different route was
-      // admitted. Keep it pending so the next breaker pass can escalate.
-      a.replanRequest=!admitted;a.replanAt=logicMs+1000;
+      a.replanRequest=false;a.replanAt=logicMs+1000;
     }
     const frozenSeconds=trafficNow();
     const frozenDue=a.frozenAt!=null&&frozenSeconds-a.frozenAt>5&&(a.frozenRetryAt??-Infinity)<=frozenSeconds;
@@ -897,7 +908,7 @@ export function createTraffic(scene, world, opts = {}) {
     if (a.s >= e.L) {
       const nx = a.next || chooseNext(a);
       a.prev = { e: a.e, dir: a.dir }; a.prevRb = a.rb; a.prevLat = a.latCur + a.pk;
-      a.controlPassed = null; a.exitSlot=null; a.amberStop = null; a.stopDistance = Infinity; a.stopAt = Infinity; a.crossDone = false; a.s -= e.L; a.e = nx.e; a.dir = nx.dir; a.next = null;
+      a.controlPassed = null; a.exitSlot=null; a.amberStop = null; a.stopDistance = Infinity; a.stopAt = Infinity; a.crossDone = false; a.s -= e.L; a.e = nx.e; a.dir = nx.dir; a.next = nx.after||null;
       if (nx.side) a.side = nx.side;
       a.routeLane=null;a.laneCarry=nx.offset||0;
       if(a.type!=='walk'&&nx.lane!=null)a.lane=nx.lane;
@@ -905,6 +916,7 @@ export function createTraffic(scene, world, opts = {}) {
       a.latCur = latFor(a, en)+(nx.offset||0);
       if (a.type !== 'walk') a.vmax = vmaxFor(a, en);
       a.rb = Math.max(1.5, Math.min(a.type === 'walk' ? 3.5 : 6, en.L * 0.4));
+      if(a.type!=='walk'&&a.next){const after=edges[a.next.e];a.rb=Math.max(1.5,Math.min(Math.max(6,Math.abs(a.latCur)+4,Math.abs(latFor(a,after,0,a.next.dir))+4),en.L*.4,after.L*.4));}
       if (a.prevRb > en.L * 0.45) a.prevRb = Math.max(1, en.L * 0.45);
     }
     // người đi bộ: không đi vào nhà thật — nép ra mép vỉa, vẫn kẹt thì quay đầu
