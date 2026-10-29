@@ -1,0 +1,115 @@
+/* HUD-Lean boards, 29/10. Every override is restricted to the touch HUD.
+   Keep the perimeter containers intact for activity-overlay hide selectors. */
+body.touch {
+  --lean-top: max(60px, calc(env(safe-area-inset-top) + 6px));
+  --lean-left: max(12px, calc(env(safe-area-inset-left) + 12px));
+  --lean-right: max(12px, calc(env(safe-area-inset-right) + 12px));
+  --lean-bottom: max(64px, calc(env(safe-area-inset-bottom) + 24px));
+  --lean-icon-opacity: 1; --lean-map-opacity: 1; --lean-hero-opacity: 1;
+}
+body.touch:has(#hud.lean-idle:not(.lean-no-fade)) { --lean-icon-opacity: .4; --lean-map-opacity: .6; --lean-hero-opacity: .6; }
+body.touch #hud :is(#hud-left, #hud-right, #hud-save, #hud-top > .hud-toggle, .u3-pc-quickbar, .u3-pc-ridebar, .u3-pc-driving, .u3-pc-vehicle-card) { display: none !important; }
+body.touch #hud #hud-top {
+  position: fixed; top: var(--lean-top); left: var(--lean-left); right: auto;
+  display: flex; align-items: center; gap: 0; height: 44px; width: auto; max-width: calc(100vw - var(--lean-left) - var(--lean-right) - 72px);
+  border-radius: var(--radius-pill); background: var(--glass-solid); box-shadow: var(--shadow-1); opacity: 1;
+}
+body.touch #hud #phoneLauncher {
+  position: relative; inset: auto !important; display: flex; align-items: center; justify-content: center;
+  flex: none; box-sizing: border-box; width: 44px; height: 44px; min-width: 44px; min-height: 44px;
+  margin: 0; padding: 0; border: 2px solid var(--card); border-radius: 50%; background: var(--accent); color: var(--on-accent);
+  box-shadow: var(--shadow-1); opacity: 1; transition: opacity 300ms ease;
+}
+body.touch #hud #phoneLauncher svg { width: 20px; height: 20px; }
+body.touch #hud #phoneLauncher .phoneBadge { min-width: 20px; min-height: 20px; height: 20px; font-size: 13px; line-height: 20px; top: -6px; right: -6px; }
+body.touch #hud #hud-top-body { position: static; display: flex; align-items: center; gap: 8px; width: auto; max-width: 100%; height: 44px; opacity: 1; transform: none; visibility: visible; overflow: hidden; padding-right: 12px; transition: none; }
+body.touch #hud #hud-top-body :is(.u3-pc-weather, #banner) { display: none !important; }
+body.touch #hud #clock { flex: none; height: auto; min-height: 0; padding: 0 0 0 6px; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--ink); font: 600 17px/20px var(--font-data); }
+body.touch #hud #hud-top .u3-pc-money { flex: 0 1 auto; height: 44px; min-height: 44px; min-width: 44px; padding: 0 0 0 8px; border: 0; border-left: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--ink); box-shadow: none; font: 600 17px/20px var(--font-data); transition: none; }
+body.touch #hud #hud-top .u3-pc-money svg { width: 20px; height: 20px; color: var(--sun-ink); }
+body.touch #hud #hud-top.lean-collapsed { background: transparent; box-shadow: none; }
+body.touch #hud #hud-top.lean-collapsed #hud-top-body { display: none; }
+body.touch #hud #hud-top.lean-collapsed #phoneLauncher { opacity: var(--lean-icon-opacity); }
+/* Unread numbers also collapse to a dot, so no visible text inherits idle fade. */
+body.touch:has(#hud.lean-idle:not(.lean-no-fade)) :is(#phoneLauncher .phoneBadge, .u3-touch-chat small) { font-size: 0; line-height: 0; min-width: 8px; width: 8px; min-height: 8px; height: 8px; padding: 0; }
+
+body.touch #hud #hud-map { position: fixed; inset: var(--lean-top) var(--lean-right) auto auto; display: block; width: 56px; height: 56px; opacity: var(--lean-map-opacity); transition: opacity 300ms ease; }
+body.touch #hud #hud-map .hud-body { display: block; width: 56px; height: 56px; opacity: 1; transform: none; visibility: visible; pointer-events: none; }
+body.touch #hud #minimap { display: block; box-sizing: border-box; width: 56px !important; height: 56px !important; border: 2px solid var(--card); border-radius: 50%; box-shadow: var(--shadow-1); pointer-events: none; }
+body.touch #hud #hud-map > .hud-toggle { position: absolute; inset: 0; display: flex; width: 56px; height: 56px; min-width: 44px; min-height: 44px; border: 0; padding: 0; background: transparent; box-shadow: none; }
+body.touch #hud #hud-map > .hud-toggle svg { visibility: hidden; }
+body.touch #hud #hud-map.lean-collapsed { width: 44px; height: 44px; opacity: var(--lean-icon-opacity); }
+body.touch #hud #hud-map.lean-collapsed .hud-body { display: none; }
+body.touch #hud #hud-map.lean-collapsed > .hud-toggle { width: 44px; height: 44px; background: var(--glass-solid); color: var(--ink); border: 1px solid var(--line); box-shadow: var(--shadow-1); }
+body.touch #hud #hud-map.lean-collapsed > .hud-toggle svg { visibility: visible; }
+body.touch #hud #hud-map.lean-near-turn { opacity: 1; }
+body.touch #hud #hud-objective { position: fixed; left: var(--lean-left); top: calc(var(--lean-top) + 52px); width: auto; max-width: calc(100vw - var(--lean-left) - var(--lean-right) - 64px); min-width: 44px; height: 44px; min-height: 44px; border: 0; border-radius: 24px; opacity: 1; background: var(--glass-solid); overflow: hidden; }
+body.touch #hud #hud-objective[hidden] { display: none !important; }
+body.touch #hud #hud-objective .hud-objective-open { display: flex; align-items: center; flex: none; padding: 0 10px 0 4px; min-height: 44px; height: 44px; max-width: 100%; }
+body.touch #hud #hud-objective .hud-objective-open > :not(.lean-guide), body.touch #hud #hud-objective .hud-objective-fold { display: none !important; }
+body.touch #hud #hud-objective .lean-guide { display: flex; align-items: center; gap: 8px; max-width: 100%; font: 700 15px/20px var(--font-ui); }
+body.touch #hud #hud-objective .lean-guide-ring { position: relative; display: flex; align-items: center; justify-content: center; flex: none; width: 36px; height: 36px; border-radius: 50%; color: var(--accent-ink); background: conic-gradient(var(--accent) var(--lean-progress, 0deg), var(--line) 0); }
+body.touch .lean-guide-ring::before { position: absolute; content: ''; inset: 3px; border-radius: 50%; background: var(--card); }
+body.touch .lean-guide-ring svg { position: relative; }
+body.touch #hud #hud-objective .lean-guide-copy { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: inherit; }
+body.touch #hud #hud-objective .lean-guide-distance { display: block; flex: none; color: var(--teal); font: 600 17px/20px var(--font-data); }
+body.touch #hud #hud-objective .lean-guide-distance:empty { display: none; }
+body.touch #hud #hud-objective.lean-collapsed { width: 44px; opacity: var(--lean-icon-opacity); }
+body.touch #hud #hud-objective.lean-collapsed .hud-objective-open { padding: 0 4px; }
+body.touch #hud #hud-objective.lean-collapsed :is(.lean-guide-copy, .lean-guide-distance) { display: none; }
+body.touch #hud #hud-objective.lean-near-turn { opacity: 1; }
+body.touch #map2Turn, body.touch #prompt { display: none !important; }
+
+body.touch #hud #hud-bottom { left: var(--lean-left); bottom: calc(var(--lean-bottom) + 180px); transform: none; }
+body.touch #hud #hud-bottom-body { left: 0; bottom: 56px; transform: none; width: auto; }
+body.touch #hud #hud-bottom:not(:has(#chatBox.open)) #hud-bottom-body, body.touch #hud .hud-chat-bubble { display: none; }
+body.touch .u3-touch-chat { position: fixed; left: var(--lean-left); top: auto; bottom: calc(var(--lean-bottom) + 176px); width: 48px; height: 48px; transform: none; border-radius: 50%; overflow: visible; opacity: var(--lean-icon-opacity); transition: opacity 300ms ease; }
+body.touch .u3-touch-chat #touchChatT { position: relative; box-sizing: border-box; width: 48px; height: 48px; min-width: 48px; min-height: 48px; padding: 0; border-radius: 50%; }
+body.touch .u3-touch-chat #touchChatT > span, body.touch .u3-touch-chat #touchQuickT { display: none; }
+body.touch .u3-touch-chat small { position: absolute; right: -4px; top: -4px; }
+body.touch #touchControls { --touch-right: calc(var(--lean-right) + 16px); --touch-bottom: var(--lean-bottom); }
+body.touch #touchControls#touchControls :is(#ctxBtn, #btnHorn) { right: var(--touch-right); bottom: var(--lean-bottom); width: 64px !important; height: 64px !important; min-width: 64px; min-height: 64px; border: 3px solid var(--card); background: var(--accent) !important; color: var(--on-accent); box-shadow: var(--glow-accent); opacity: var(--lean-hero-opacity); }
+body.touch #touchControls :is(#ctxBtn, #btnHorn) svg { width: 30px; height: 30px; }
+body.touch #touchControls #btnJumpT { right: calc(var(--touch-right) + 94px); bottom: calc(var(--lean-bottom) + 8px); }
+body.touch #touchControls #btnRideT { right: calc(var(--touch-right) + 8px); bottom: calc(var(--lean-bottom) + 98px); }
+body.touch #touchControls#touchControls #btnRideT[data-vehicle-state="enter"] { background: var(--accent) !important; color: var(--on-accent); border: 2px solid var(--card); box-shadow: var(--glow-accent); }
+body.touch #touchControls#touchControls .u3-touch-action { opacity: var(--lean-icon-opacity); transition: opacity 300ms ease, transform 100ms ease; }
+body.touch #touchControls#touchControls :is(#ctxBtn, #btnHorn) { opacity: var(--lean-hero-opacity); }
+body.touch #touchControls .u3-touch-action::after { content: none; }
+body.touch #touchControls .u3-touch-action.lean-first-label::after { content: attr(data-first-label); left: auto; right: calc(100% + 8px); top: 14px; bottom: auto; transform: none; background: var(--ink); color: var(--card); }
+body.touch #touchControls :is(#ctxBtn, #btnHorn).lean-first-label::after { top: auto; bottom: calc(100% + 8px); right: 0; }
+body.touch #touchControls #joystick { width: 112px; height: 112px; background: color-mix(in srgb, var(--glass-solid) 26%, transparent) !important; border: 2px solid color-mix(in srgb, var(--card) 70%, transparent); box-shadow: 0 0 0 1px var(--line); }
+body.touch #touchControls #joystick.idle { left: max(100px, calc(env(safe-area-inset-left) + 88px)); top: calc(100% - var(--lean-bottom) - 68px); border: 1.5px solid color-mix(in srgb, var(--card) 62%, transparent); background: transparent !important; box-shadow: 0 0 0 1px var(--line); }
+body.touch #touchControls #joystick.idle :is(#joyKnob, .u3-joy-direction, #joyRun), body.touch #touchControls .u3-joy-direction { display: none; }
+body.touch #touchControls.lean-moving #joystick.idle { visibility: hidden; }
+body.touch #touchControls #joyKnob { width: 44px; height: 44px; background: var(--card); }
+body.touch #touchControls #throttle, body.touch #autoRunBadge { display: none !important; }
+body.touch #touchSpeed { position: absolute; top: -38px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: var(--radius-pill); white-space: nowrap; color: var(--ink); background: var(--glass-solid); box-shadow: 0 0 0 1px var(--line); font: 700 20px/22px var(--font-data); }
+body.touch #touchSpeed small { color: var(--ink-2); font: 600 12px/16px var(--font-ui); }
+body.touch #touchSpeed[hidden], body.touch #joystick.idle #touchSpeed { display: none; }
+
+/* A single-line hint; coach ring/popover still owns the highest layer. */
+body.touch #coach-overlay .coach-tip { position: fixed !important; left: var(--lean-left) !important; top: calc(var(--lean-top) + 104px) !important; bottom: auto !important; transform: none; width: min(366px, calc(100vw - var(--lean-left) - var(--lean-right))) !important; height: 44px; padding: 0 0 0 12px; display: flex; align-items: center; gap: 6px; background: var(--glass-solid); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-pill); box-shadow: var(--shadow-1); font: 600 12px/18px var(--font-ui); pointer-events: auto; }
+body.touch #coach-overlay .coach-hand { display: none; }
+body.touch #coach-overlay .coach-copy { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.touch .lean-coach-close { flex: none; box-sizing: border-box; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink); font: 24px/44px var(--font-ui); cursor: pointer; }
+body.touch #resident-coach { left: var(--lean-left); top: calc(var(--lean-top) + 104px); bottom: auto !important; transform: none; box-sizing: border-box; width: min(366px, calc(100vw - var(--lean-left) - var(--lean-right))); max-width: none !important; min-width: 0; max-height: none; overflow: hidden; height: 44px; padding: 0 0 0 12px; display: flex; align-items: center; gap: 6px; border-radius: var(--radius-pill); font: 600 12px/18px var(--font-ui); }
+body.touch #resident-coach[hidden], body.touch:has(#coach-overlay:not([hidden]):not(.hud-hint-muted)) #resident-coach { display: none; }
+body.touch #resident-coach > :is(strong, progress), body.touch #resident-coach > button:not([data-coach="resident.later"]) { display: none; }
+body.touch #resident-coach p { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0; }
+body.touch #resident-coach [data-coach="resident.later"] { position: relative; flex: none; margin: 0; padding: 0; width: 44px; height: 44px; min-width: 44px; min-height: 44px; font-size: 0; background: transparent; color: var(--ink); border: 0; }
+body.touch #resident-coach [data-coach="resident.later"]::after { content: '×'; font: 24px/44px var(--font-ui); }
+[data-theme="night"] body.touch #hud #phoneLauncher { background: var(--glass-solid); color: var(--accent); border: 1px solid var(--accent); box-shadow: var(--shadow-1), var(--rim-hi); }
+body.touch :is(#phoneLauncher, #hud-objective button, #hud-map button, .u3-touch-chat button):focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+@media (orientation: landscape) and (max-height: 600px) {
+  body.touch { --lean-left: max(60px, calc(env(safe-area-inset-left) + 12px)); --lean-right: max(60px, calc(env(safe-area-inset-right) + 12px)); --lean-bottom: max(24px, calc(env(safe-area-inset-bottom) + 6px)); }
+  body.touch #hud #hud-objective { max-width: min(420px, calc(100vw - 220px)); }
+  body.touch #touchControls { --touch-right: calc(var(--lean-right) + 8px); }
+  body.touch #touchControls #btnRideT { bottom: calc(var(--lean-bottom) + 88px); }
+  body.touch #touchControls #btnJumpT { right: calc(var(--touch-right) + 92px); }
+  body.touch .u3-touch-chat { top: calc(var(--lean-top) + 112px); bottom: auto; }
+  body.touch #touchControls #joystick.idle { left: max(152px, calc(env(safe-area-inset-left) + 104px)); top: calc(100% - var(--lean-bottom) - 56px); }
+  body.touch #coach-overlay .coach-tip { left: calc(var(--lean-left) + 60px) !important; width: min(366px, calc(100vw - 280px)) !important; }
+  body.touch #resident-coach { left: calc(var(--lean-left) + 60px); width: min(366px, calc(100vw - 280px)); }
+}
+@media (prefers-reduced-motion: reduce) { body.touch #hud *, body.touch #touchControls * { transition: none !important; } }

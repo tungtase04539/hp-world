@@ -1,6 +1,7 @@
 import {setLargeText} from './port-kit.js';
 import {icon, resolveIconName} from '../ui3/icon.js';
 import {initPCHUD} from './hud-pc.js';
+import {initLeanHUD} from './lean-hud.js';
 import {lang, onLangChange} from '../i18n.js';
 import {GROUPS, preferences, folded} from './hud-state.js';
 import {openPhone} from '../phone/registry.js';
@@ -99,7 +100,7 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
       const indoorCoach=document.body.classList.contains('interiorInside')&&['resident-coach','coach-overlay','map2Turn'].includes(id);
       const active=!indoorCoach&&!node.hidden&&!node.classList.contains('hidden')&&!!node.textContent.trim();
       const safety=id==='toast'&&(node.dataset.hudPriority==='100'||/⚠|🚧|khôi phục|ranh giới|interrupted|edge of the map|cập bến|reach a pier/i.test(node.textContent));
-      const priority=safety?100:id==='resident-coach'||id==='coach-overlay'?80:id==='prompt'?60:id==='map2Turn'?50:id==='experienceHelp'?40:20;
+      const priority=safety?100:id==='coach-overlay'&&document.body.classList.contains('touch')?81:id==='resident-coach'||id==='coach-overlay'?80:id==='prompt'?60:id==='map2Turn'?50:id==='experienceHelp'?40:20;
       const lane=desktop&&['toast','banner','map2Turn'].includes(id)?'top':'context';
       const held=blocked||activityOpen&&id!=='coach-overlay';
       if(active&&(!held||safety)&&priority>(priorities.get(lane)??-1)){winners.set(lane,node);priorities.set(lane,priority);}
@@ -205,7 +206,7 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
     if(String(playerId)!==owner){owner=String(playerId);prefs=read();talentSnapshot=null;nextTalentRead=0;if(owner==='solo')readSoloTalent();else renderTalent();saveReminder.hidden=true;talentBonusPct=0;talentBonus.hidden=true;document.querySelectorAll('.hud-settings').forEach(n=>{const host=n.parentNode;n.remove();settings(host);});render();}
     if(owner!=='solo'&&!document.hidden&&!talentReading&&performance.now()>=nextTalentRead){nextTalentRead=performance.now()+15000;talentReading=true;Promise.resolve().then(readTalent).catch(()=>{}).finally(()=>{talentReading=false;});}
     if(!moving&&autoStrolling)wake();
-    if(prefs.auto && moving && performance.now()-lastAction>=6000 && !strolling && !isModalOpen() && document.getElementById('map2')?.hidden!==false && !Object.values(bodies).some(b=>b.contains(document.activeElement)) && !document.querySelector('dialog[open],#chatBox.open')){strolling=true;autoStrolling=true;render();}
+    if(!document.body.classList.contains('touch') && prefs.auto && moving && performance.now()-lastAction>=6000 && !strolling && !isModalOpen() && document.getElementById('map2')?.hidden!==false && !Object.values(bodies).some(b=>b.contains(document.activeElement)) && !document.querySelector('dialog[open],#chatBox.open')){strolling=true;autoStrolling=true;render();}
     time.textContent=(clock || '').replace(/^[^0-9]*/, ''); name.textContent=playerName || text(['Người dạo phố','City explorer']);
     const symbol=weather==='thunderstorm'?'storm':weather==='fog'?'fog':['drizzle','showers'].includes(weather)?'rain':['cloudy','overcast','cold'].includes(weather)?'cloud':'sun';
     const use=toggles.top.querySelector('use');use.setAttribute('href',new URL('../../assets/ui3/icons.svg#u3-'+symbol,import.meta.url).href);
@@ -219,5 +220,5 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
     hud.classList.toggle('hud-moving',prefs.auto&&strolling);
     const next=document.getElementById('chatLog');if(next!==log){log=next;logObserver.disconnect();if(log)logObserver.observe(log,{childList:true});}
   }
-  render(); instance={update,wake,settings,heading};return instance;
+  render(); initLeanHUD({hud,groups,toggles,objective}); instance={update,wake,settings,heading};return instance;
 }

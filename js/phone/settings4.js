@@ -3,6 +3,7 @@ import { audioSettings, setDucking } from '../audio.js';
 import { loadTimeMode, saveTimeMode } from '../game_time.js';
 import { experienceOptions, setExperienceOption } from '../discover.js';
 import { setLang } from '../i18n.js';
+import { readLeanPreferences, saveLeanPreferences } from '../ui/lean-hud-state.js';
 
 const KEY = 'hp3d.ui3.display';
 let dispose = () => {};
@@ -60,6 +61,10 @@ export function mountSettings(target, ctx) {
   }, 'settings');
 
   const display = group(host, tr('Chữ & hiển thị', 'Text & display')), value = read();
+  toggle(display, tr('Không làm mờ HUD', 'Keep HUD fully visible'), readLeanPreferences().noFade, checked => {
+    const prefs = readLeanPreferences(); prefs.noFade = checked; saveLeanPreferences(prefs);
+    document.dispatchEvent(new Event('hp:hud-lean-preference'));
+  }, tr('Giữ biểu tượng rõ khi chơi bằng cảm ứng', 'Keep touch icons at full opacity')).dataset.leanHud = 'noFade';
   const size = node(display, 'label', null, 'a4-audio-row'); node(size, 'span', tr('Cỡ chữ', 'Text size'));
   node(size,'span','A','a4-small-a');const scale = node(size, 'input'); scale.type = 'range'; scale.min = 1; scale.max = 1.5; scale.step = .1; scale.value = value.textScale || 1;node(size,'span','A','a4-large-a');
   const percentage = node(size, 'output', Math.round(scale.value * 100) + '%');

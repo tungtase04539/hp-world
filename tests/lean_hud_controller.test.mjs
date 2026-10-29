@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {makeDocument, makeStorage} from './net/dom_stub.mjs';
+import {initLeanHUD} from '../js/ui/lean-hud.js';
+
+test('production touch controller folds after four seconds, wakes, remembers map and honors the Settings switch', t => {
+  t.mock.timers.enable({apis:['setTimeout']});
+  globalThis.document = makeDocument();
+  globalThis.localStorage = makeStorage();
+  globalThis.window = new EventTarget();
+  const watches = [];
+  globalThis.MutationObserver = class {
+    constructor(fn) { this.fn = fn; }
+    observe(node) { watches.push({node,fn:this.fn}); }
+  };
+  const create = document.createElement;
+  document.createElement = tag => { const n=create(tag);n.style={getPropertyValue(k){return this[k]||'';},setProperty(k,v){this[k]=v;}};return n; };
+  document.body.classList.add('touch');
+  const hud=document.getElementById('hud'),groups={},toggles={};
+  for(const key of ['top','left','map']){
+    const group=create('section'),toggle=create('button'),body=create('div');body.className='hud-body';
+    group.id='hud-'+key;group.append(toggle,body);hud.append(group);groups[key]=group;toggles[key]=toggle;
+  }
+  const objective=create('section'),button=create('button'),title=create('strong'),task=create('span'),distance=create('small');
+  button.className='hud-objective-open';title.textContent='Generic startup copy';button.append(title,task,distance);objective.append(button);hud.append(objective);
+  initLeanHUD({hud,groups,toggles,objective});
+  assert.equal(objective.hidden,true,'unpublished quest data never becomes a fake active quest');
+  document.dispatchEvent(new CustomEvent('hp:hud-objective',{detail:{title:'A real quest',task:'A real step'}}));
+  assert.equal(objective.hidden,false);
+  assert.equal(objective.querySelector('.lean-guide-copy').textContent,'A real quest');
+  assert.equal(hud.classList.contains('lean-idle'),false);
+  t.mock.timers.tick(2000);
+  assert.equal(objective.querySelector('.lean-guide-copy').textContent,'A real step');
+  t.mock.timers.tick(1999);assert.equal(hud.classList.contains('lean-idle'),false);
+  t.mock.timers.tick(1);assert.equal(hud.classList.contains('lean-idle'),true);
+  assert.equal(groups.top.classList.contains('lean-collapsed'),true);
+  assert.equal(objective.classList.contains('lean-collapsed'),true);
+  document.dispatchEvent(new Event('pointerdown'));
+  assert.equal(hud.classList.contains('lean-idle'),false);
+  assert.equal(groups.top.classList.contains('lean-collapsed'),false);
+  toggles.map.onclick();
+  assert.equal(groups.map.classList.contains('lean-collapsed'),true);
+  let saved=JSON.parse(localStorage.getItem('hp3d.hud.lean.v1'));
+  assert.equal(saved.mapCollapsed,true);
+  // A first-use label writes independently; a later collapse must retain it.
+  saved.seen=['btnJumpT'];localStorage.setItem('hp3d.hud.lean.v1',JSON.stringify(saved));
+  toggles.map.onclick();saved=JSON.parse(localStorage.getItem('hp3d.hud.lean.v1'));
+  assert.deepEqual(saved.seen,['btnJumpT']);
+  saved.noFade=true;localStorage.setItem('hp3d.hud.lean.v1',JSON.stringify(saved));
+  document.dispatchEvent(new Event('hp:hud-lean-preference'));t.mock.timers.tick(4000);
+  assert.equal(hud.classList.contains('lean-no-fade'),true);
+  assert.equal(groups.top.classList.contains('lean-collapsed'),true,'accessible mode still replaces text with an icon');
+});

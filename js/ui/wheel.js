@@ -194,7 +194,7 @@ export function closeWheel() {
   ht && (clearTimeout(ht), ht = 0), stopDwell(), st = 0, its = [], bt = [], ss = [], hs = -1, hi = -1, ti = null, rt && rt.classList.add("hidden"), ri && (ri.style.display = "", clearEl(ri)), gd && (gd.classList.add("hidden"), clearEl(gd)), backFocus?.focus?.(), backFocus = null;
 }
 function btnOf(el) {
-  for (let n = el; n; n = n.parentNode) if (["btnChat", "chatPhraseBtn", "hud-emotes", "touchQuickT"].includes(n.id)) return n;
+    for (let n = el; n; n = n.parentNode) if (["btnChat", "chatPhraseBtn", "hud-emotes", "touchQuickT", "touchChatT"].includes(n.id)) return n;
   return null;
 }
 function onDown(e) {
