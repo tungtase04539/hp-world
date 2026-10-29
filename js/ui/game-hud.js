@@ -99,7 +99,7 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
       const indoorCoach=document.body.classList.contains('interiorInside')&&['resident-coach','coach-overlay','map2Turn'].includes(id);
       const active=!indoorCoach&&!node.hidden&&!node.classList.contains('hidden')&&!!node.textContent.trim();
       const safety=id==='toast'&&(node.dataset.hudPriority==='100'||/⚠|🚧|khôi phục|ranh giới|interrupted|edge of the map|cập bến|reach a pier/i.test(node.textContent));
-      const priority=safety?100:id==='resident-coach'||id==='coach-overlay'?80:id==='prompt'?60:id==='map2Turn'?50:id==='experienceHelp'?40:20;
+      const priority=safety?100:id==='coach-overlay'&&document.body.classList.contains('touch')?81:id==='resident-coach'||id==='coach-overlay'?80:id==='prompt'?60:id==='map2Turn'?50:id==='experienceHelp'?40:20;
       const lane=desktop&&['toast','banner','map2Turn'].includes(id)?'top':'context';
       if(active&&(!blocked||safety)&&priority>(priorities.get(lane)??-1)){winners.set(lane,node);priorities.set(lane,priority);}
     }

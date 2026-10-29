@@ -3,8 +3,8 @@
 //   `document`: chạm rơi vào HUD (nút/ô nhập/tên người/menu/thẻ) → bỏ qua để HUD tự xử lý; chạm nửa trái →
 //   joystick HIỆN NGAY CHỖ CHẠM (bán kính 60 px); chạm nửa phải → để đường pointer* sẵn có của main.js
 //   xoay camera / chụm 2 ngón zoom.
-// - Nút ngữ cảnh 72 px đổi nhãn theo `on('prompt')`; nút nhảy 56 px; trên xe: thanh ga/phanh dọc 40 % màn
-//   (kéo lên ga, kéo xuống phanh, nhả về 0) + nút còi 56 px.
+// - Lean HUD: ngữ cảnh/còi 64 px, nhảy/xe 48 px. Trên xe, cần lái dùng trục ngang để rẽ,
+//   trục dọc để ga/phanh; nhả về 0. Không có nút Chạy riêng.
 // - Chống cử chỉ hệ thống: touch-action:none + preventDefault (css/touch.css) + chặn gesturestart/gesturechange
 //   của Safari iOS (user-scalable=no bị bỏ qua → chụm 2 ngón trên HTML sẽ phóng cả trang).
 // Khởi động ở `early` (đăng ký worldReady): chỉ cần DOM + input, không đợi ctx đầy đủ của thế giới.
@@ -28,13 +28,15 @@ const HUD_IDS = ['topRight', 'questPanel', 'minimap', 'chatBox', 'dialogue', 'in
 let els = null;              // các phần tử DOM (null = chưa dựng xong / không có DOM)
 let bound = false;
 let mounted = false;
+let game = null;
+let nearbyVehicle = null;
 let lastAction = null;
 let slot = 'call';
 let labelTimer = 0, runTimer = 0;
 let lastKey = null;          // khoá i18n đang hiện trên nút ngữ cảnh
 let joyId = null, joyOx = 0, joyOy = 0;
 let joySt = { since: 0, locked: false };
-let joyFwd = 0;              // trục dọc cuối của ngón đang giữ (tự chạy kiểm MỖI KHUNG — ngón giữ yên không phát pointermove)
+let joyFwd = 0;              // trục dọc cuối; timer tự chạy vẫn nhận ngón giữ yên không phát pointermove
 let thrId = null, thrY0 = 0, thrH = 0;
 let hideTimer = 0;
 
@@ -107,7 +109,9 @@ function ensureEls() {
   els.quick.setAttribute('aria-haspopup', 'dialog'); els.quick.setAttribute('aria-controls', 'wheel'); els.quick.setAttribute('aria-expanded', 'false');
   byId('touchControls').appendChild(chatBar);
   const speed = document.createElement('span'); speed.id = 'touchSpeed'; speed.hidden = true;
-  speed.setAttribute('aria-live', 'off'); joy.appendChild(speed); els.speed = speed;
+  speed.setAttribute('aria-live', 'off');
+  els.speedValue = document.createElement('strong'); const speedUnit = document.createElement('small'); speedUnit.textContent = 'km/h'; speed.append(els.speedValue, speedUnit);
+  joy.appendChild(speed); els.speed = speed;
   bindUi();
   applyLabels();
   setMounted(mounted);
@@ -160,7 +164,7 @@ function bindUi() {
   press(els.ctx, pressInteract, () => !els.ctx.disabled);
   press(els.jump, pressJump);
   press(els.horn, pressJump);
-  press(els.ride, () => { if (slot === 'call') byId('btnMoto')?.click(); else pressInteract(); });
+  press(els.ride, () => { if (slot === 'call') byId('btnMoto')?.click(); else pressInteract(true); });
   els.chat.addEventListener('click', () => {
     cancelGestures();
     document.dispatchEvent(new CustomEvent('hp:hud-open', { detail: 'bottom' }));
@@ -220,10 +224,13 @@ function applyJoy(px, py) {
   joyFwd = v.y;
   tickAutoRun();
 }
-// Opus (sóng B): gọi cả ở mỗi khung + lúc thả — trước đây chỉ gọi khi pointermove nên giữ yên ngón 1 s không bao giờ khoá.
+// Kiểm ngay khi kéo rồi hẹn đúng hạn 1 s; không đăng ký vào vòng render.
 function tickAutoRun() {
   if (joyId === null || mounted || !els) return;
   autoRunStep(joySt, joyFwd, performance.now());
+  // The hold has engaged autorun already, even while this finger keeps steering.
+  // Pulling back clears both the latch and the input flag immediately.
+  if (isAutoRun() !== joySt.locked) setAutoRun(joySt.locked);
   if (els.joy.classList.contains('locked') !== joySt.locked) els.joy.classList.toggle('locked', joySt.locked);
   clearTimeout(runTimer);
   if (joyFwd >= TOUCH.AUTORUN_FWD && !joySt.locked) runTimer = setTimeout(tickAutoRun, Math.max(1, TOUCH.AUTORUN_MS - (performance.now() - joySt.since)));
@@ -342,7 +349,7 @@ function setMounted(v) {
   // controller available for keyboard access, without a second touch surface.
   els.thr.classList.add('hidden');
   els.speed.hidden = !mounted;
-  slot = vehicleSlot(mounted, lastAction);
+  slot = vehicleSlot(mounted, nearbyVehicle || lastAction);
   applyLabels();
   if (mounted) { els.thrKnob.style.transform = 'translate(-50%, -50%)'; }
 }
@@ -350,7 +357,7 @@ function setMounted(v) {
 // ---------- Nút ngữ cảnh + nhãn i18n ----------
 function onPrompt(act) {
   const key = contextKey(act);
-  const nextSlot = vehicleSlot(mounted, act);
+  const nextSlot = vehicleSlot(mounted, nearbyVehicle || act);
   lastAction = act;
   if (key === lastKey && nextSlot === slot) return;
   slot = nextSlot;
@@ -377,7 +384,7 @@ function applyLabels() {
   const showContext = !!lastKey && !mounted && !['mount', 'dismount'].includes(lastAction?.kind);
   els.ctx.classList.toggle('hidden', !showContext); els.ctx.disabled = !showContext;
   label(els.ctx, lastKey ? t(lastKey) : langText('Tương tác', 'Interact'));
-  els.joy.setAttribute('aria-label', langText('Cần di chuyển: chạm nửa trái màn hình rồi kéo để đi, đẩy hết cỡ để chạy', 'Move: touch the left half and drag to walk; push fully to run'));
+  els.joy.setAttribute('aria-label', mounted ? langText('Cần lái: chạm nửa trái, đẩy lên để ga, kéo xuống để phanh, kéo ngang để rẽ', 'Steer: touch the left half; push up to accelerate, down to brake, sideways to turn') : langText('Cần di chuyển: chạm nửa trái màn hình rồi kéo để đi, đẩy hết cỡ để chạy', 'Move: touch the left half and drag to walk; push fully to run'));
   if (!els.badge.classList.contains('hidden')) els.runText.textContent = t('autoRunOn');
 }
 
@@ -386,6 +393,7 @@ function firstLabel(button) {
   if (prefs.seen.includes(key)) return;
   prefs.seen.push(key); saveLeanPreferences(prefs);
   for (const el of [els.ctx, els.jump, els.horn, els.ride]) el.classList.remove('lean-first-label');
+  button.dataset.firstLabel = button.dataset.label;
   button.classList.add('lean-first-label');
   clearTimeout(labelTimer); labelTimer = setTimeout(() => button.classList.remove('lean-first-label'), 2400);
 }
@@ -405,7 +413,8 @@ function syncBadge() {
   if (els && isAutoRun() === false && !els.badge.classList.contains('hidden')) setBadge(false);
 }
 
-function setup() {
+function setup(ctx) {
+  if (ctx?.pState) game = ctx;
   if (!ensureEls()) return;
   setMounted(mounted);
   syncBadge();
@@ -422,9 +431,15 @@ export function early() {
   const timer = setInterval(() => {
     if (!els || !document.body.classList.contains('touch') || document.hidden) return;
     syncBadge();
-    const v = window.__hp?.pState?.mounted, speed = String(Math.round(Math.abs(v?.vel || 0) * 3.6)) + ' km/h';
-    if (v && els.speed.textContent !== speed) els.speed.textContent = speed;
-    const moving = Math.abs(v?.vel || 0) > .2 || Math.hypot(window.__hp?.input?.forward || 0, window.__hp?.input?.right || 0) > 0;
+    const v = game?.pState?.mounted, speed = String(Math.round(Math.abs(v?.vel || 0) * 3.6));
+    if (v && els.speedValue.textContent !== speed) els.speedValue.textContent = speed;
+    const nextVehicle = !mounted && game?.touchVehicleAction?.() || null;
+    if (nearbyVehicle?.v !== nextVehicle?.v) {
+      nearbyVehicle = nextVehicle;
+      const nextSlot = vehicleSlot(mounted, nearbyVehicle || lastAction);
+      if (slot !== nextSlot) { slot = nextSlot; applyLabels(); }
+    }
+    const moving = Math.abs(v?.vel || 0) > .2 || Math.hypot(game?.input?.forward || 0, game?.input?.right || 0) > 0;
     const controls = byId('touchControls');
     if (controls.classList.contains('lean-moving') !== moving) controls.classList.toggle('lean-moving', moving);
   }, 250);

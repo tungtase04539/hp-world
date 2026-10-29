@@ -46,12 +46,12 @@ export function createCoach({ document:doc = document, window:win = window, worl
     if(target.startsWith('app.'))return lookup(doc.getElementById('phone')?.hidden===false?'phone.back':'hud.phone');
     if(target.startsWith('home.'))return lookup('home.decorate')||lookup('app.home')||lookup(doc.getElementById('phone')?.hidden===false?'phone.back':'hud.phone');
     if(target.startsWith('quan.'))return lookup('quan.prepare')||lookup('quan.ingredients')||lookup('app.quan')||lookup(doc.getElementById('phone')?.hidden===false?'phone.back':'hud.phone');
-    if(target==='quest.photo')return lookup('photo.camera')||lookup('photo.save')||lookup('quest.menu')||lookup('hud.right');
+    if(target==='quest.photo')return lookup('photo.camera')||lookup('photo.save')||lookup('quest.menu')||lookup('hud.right')||(doc.body?.classList?.contains('touch')?lookup('hud.phone'):null);
     if(target.startsWith('wallet.')){const app=lookup('app.wallet');if(app)return app;const tab=lookup('wallet.shop');if(tab)return tab;return lookup(doc.getElementById('phone')?.hidden===false?'phone.back':'hud.phone');}
     if(target==='map.route')return lookup('map.result')||lookup('map.search');
     if(target==='life.checkin')return lookup('life.checkin.route')||lookup('life.checkin.tab')||lookup('activity.thu-vui')||lookup('app.activities')||lookup(doc.getElementById('phone')?.hidden===false?'phone.back':'hud.phone');
     if(target.startsWith('life.cafe.'))return lookup('life.cafe.view')||lookup('activity.activities')||lookup('app.activities')||lookup(doc.getElementById('phone')?.hidden===false?'phone.back':'hud.phone');
-    if(target.startsWith('quest.job.'))return lookup('quest.menu')||lookup('hud.right');
+    if(target.startsWith('quest.job.'))return lookup('quest.menu')||lookup('hud.right')||(doc.body?.classList?.contains('touch')?lookup('hud.phone'):null);
     if(target==='contact.moto'||target.startsWith('contact.'))return lookup('app.contacts')||lookup(doc.getElementById('phone')?.hidden===false?'phone.back':'hud.phone');
     if(hidden?.closest('#phone'))return lookup('hud.phone');
     return lookup('hud.restore');

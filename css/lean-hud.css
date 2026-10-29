@@ -25,14 +25,14 @@ body.touch #hud #phoneLauncher .phoneBadge { min-width: 20px; min-height: 20px; 
 body.touch #hud #hud-top-body { position: static; display: flex; align-items: center; gap: 8px; width: auto; max-width: 100%; height: 44px; opacity: 1; transform: none; visibility: visible; overflow: hidden; padding-right: 12px; transition: none; }
 body.touch #hud #hud-top-body :is(.u3-pc-weather, #banner) { display: none !important; }
 body.touch #hud #clock { flex: none; height: auto; min-height: 0; padding: 0 0 0 6px; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--ink); font: 600 17px/20px var(--font-data); }
-body.touch #hud #hud-top .u3-pc-money { flex: 0 1 auto; height: 32px; min-height: 0; min-width: 0; padding: 0 0 0 8px; border: 0; border-left: 1px solid var(--line); border-radius: 0; background: transparent; box-shadow: none; font: 600 17px/20px var(--font-data); }
+body.touch #hud #hud-top .u3-pc-money { flex: 0 1 auto; height: 44px; min-height: 44px; min-width: 44px; padding: 0 0 0 8px; border: 0; border-left: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--ink); box-shadow: none; font: 600 17px/20px var(--font-data); transition: none; }
 body.touch #hud #hud-top .u3-pc-money svg { width: 20px; height: 20px; color: var(--sun-ink); }
 body.touch #hud #hud-top.lean-collapsed { background: transparent; box-shadow: none; }
 body.touch #hud #hud-top.lean-collapsed #hud-top-body { display: none; }
 body.touch #hud #hud-top.lean-collapsed #phoneLauncher { opacity: var(--lean-icon-opacity); }
 
 body.touch #hud #hud-map { position: fixed; inset: var(--lean-top) var(--lean-right) auto auto; display: block; width: 56px; height: 56px; opacity: var(--lean-map-opacity); transition: opacity 300ms ease; }
-body.touch #hud #hud-map .hud-body { display: block; width: 56px; height: 56px; opacity: 1; transform: none; visibility: visible; }
+body.touch #hud #hud-map .hud-body { display: block; width: 56px; height: 56px; opacity: 1; transform: none; visibility: visible; pointer-events: none; }
 body.touch #hud #minimap { display: block; box-sizing: border-box; width: 56px !important; height: 56px !important; border: 2px solid var(--card); border-radius: 50%; box-shadow: var(--shadow-1); pointer-events: none; }
 body.touch #hud #hud-map > .hud-toggle { position: absolute; inset: 0; display: flex; width: 56px; height: 56px; min-width: 44px; min-height: 44px; border: 0; padding: 0; background: transparent; box-shadow: none; }
 body.touch #hud #hud-map > .hud-toggle svg { visibility: hidden; }
@@ -60,6 +60,7 @@ body.touch #map2Turn, body.touch #prompt { display: none !important; }
 
 body.touch #hud #hud-bottom { left: var(--lean-left); bottom: calc(var(--lean-bottom) + 180px); transform: none; }
 body.touch #hud #hud-bottom-body { left: 0; bottom: 56px; transform: none; width: auto; }
+body.touch #hud #hud-bottom:not(:has(#chatBox.open)) #hud-bottom-body, body.touch #hud .hud-chat-bubble { display: none; }
 body.touch .u3-touch-chat { position: fixed; left: var(--lean-left); top: auto; bottom: calc(var(--lean-bottom) + 176px); width: 48px; height: 48px; transform: none; border-radius: 50%; overflow: visible; opacity: var(--lean-icon-opacity); transition: opacity 300ms ease; }
 body.touch .u3-touch-chat #touchChatT { position: relative; box-sizing: border-box; width: 48px; height: 48px; min-width: 48px; min-height: 48px; padding: 0; border-radius: 50%; }
 body.touch .u3-touch-chat #touchChatT > span, body.touch .u3-touch-chat #touchQuickT { display: none; }
@@ -73,23 +74,25 @@ body.touch #touchControls#touchControls #btnRideT[data-vehicle-state="enter"] { 
 body.touch #touchControls#touchControls .u3-touch-action { opacity: var(--lean-icon-opacity); transition: opacity 300ms ease, transform 100ms ease; }
 body.touch #touchControls#touchControls :is(#ctxBtn, #btnHorn) { opacity: var(--lean-hero-opacity); }
 body.touch #touchControls .u3-touch-action::after { content: none; }
-body.touch #touchControls .u3-touch-action.lean-first-label::after { content: attr(data-label); left: auto; right: calc(100% + 8px); top: 14px; bottom: auto; transform: none; background: var(--ink); color: var(--card); }
+body.touch #touchControls .u3-touch-action.lean-first-label::after { content: attr(data-first-label); left: auto; right: calc(100% + 8px); top: 14px; bottom: auto; transform: none; background: var(--ink); color: var(--card); }
+body.touch #touchControls :is(#ctxBtn, #btnHorn).lean-first-label::after { top: auto; bottom: calc(100% + 8px); right: 0; }
 body.touch #touchControls #joystick { width: 112px; height: 112px; background: color-mix(in srgb, var(--glass-solid) 26%, transparent) !important; border: 2px solid color-mix(in srgb, var(--card) 70%, transparent); box-shadow: 0 0 0 1px var(--line); }
 body.touch #touchControls #joystick.idle { left: max(100px, calc(env(safe-area-inset-left) + 88px)); top: calc(100% - var(--lean-bottom) - 68px); border: 1.5px solid color-mix(in srgb, var(--card) 62%, transparent); background: transparent !important; box-shadow: 0 0 0 1px var(--line); }
 body.touch #touchControls #joystick.idle :is(#joyKnob, .u3-joy-direction, #joyRun), body.touch #touchControls .u3-joy-direction { display: none; }
 body.touch #touchControls.lean-moving #joystick.idle { visibility: hidden; }
 body.touch #touchControls #joyKnob { width: 44px; height: 44px; background: var(--card); }
 body.touch #touchControls #throttle, body.touch #autoRunBadge { display: none !important; }
-body.touch #touchSpeed { position: absolute; top: -38px; left: 50%; transform: translateX(-50%); padding: 4px 10px; border-radius: var(--radius-pill); white-space: nowrap; color: var(--ink); background: var(--glass-solid); box-shadow: 0 0 0 1px var(--line); font: 700 18px/22px var(--font-data); }
+body.touch #touchSpeed { position: absolute; top: -38px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: var(--radius-pill); white-space: nowrap; color: var(--ink); background: var(--glass-solid); box-shadow: 0 0 0 1px var(--line); font: 700 20px/22px var(--font-data); }
+body.touch #touchSpeed small { color: var(--ink-2); font: 600 12px/16px var(--font-ui); }
 body.touch #touchSpeed[hidden], body.touch #joystick.idle #touchSpeed { display: none; }
 
 /* A single-line hint; coach ring/popover still owns the highest layer. */
-body.touch #coach-overlay .coach-tip { position: fixed !important; left: var(--lean-left) !important; top: calc(var(--lean-top) + 104px) !important; width: min(366px, calc(100vw - var(--lean-left) - var(--lean-right))) !important; height: 44px; padding: 0 0 0 12px; display: flex; align-items: center; gap: 6px; background: var(--glass-solid); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-pill); box-shadow: var(--shadow-1); font: 600 12px/18px var(--font-ui); pointer-events: auto; }
+body.touch #coach-overlay .coach-tip { position: fixed !important; left: var(--lean-left) !important; top: calc(var(--lean-top) + 104px) !important; bottom: auto !important; transform: none; width: min(366px, calc(100vw - var(--lean-left) - var(--lean-right))) !important; height: 44px; padding: 0 0 0 12px; display: flex; align-items: center; gap: 6px; background: var(--glass-solid); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-pill); box-shadow: var(--shadow-1); font: 600 12px/18px var(--font-ui); pointer-events: auto; }
 body.touch #coach-overlay .coach-hand { display: none; }
 body.touch #coach-overlay .coach-copy { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 body.touch .lean-coach-close { flex: none; box-sizing: border-box; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink); font: 24px/44px var(--font-ui); cursor: pointer; }
-body.touch #resident-coach { left: var(--lean-left); top: calc(var(--lean-top) + 104px); bottom: auto; transform: none; box-sizing: border-box; width: min(366px, calc(100vw - var(--lean-left) - var(--lean-right))); max-width: none; height: 44px; padding: 0 0 0 12px; display: flex; align-items: center; gap: 6px; border-radius: var(--radius-pill); font: 600 12px/18px var(--font-ui); }
-body.touch #resident-coach[hidden], body.touch:has(#coach-overlay:not([hidden])) #resident-coach { display: none; }
+body.touch #resident-coach { left: var(--lean-left); top: calc(var(--lean-top) + 104px); bottom: auto !important; transform: none; box-sizing: border-box; width: min(366px, calc(100vw - var(--lean-left) - var(--lean-right))); max-width: none !important; min-width: 0; max-height: none; overflow: hidden; height: 44px; padding: 0 0 0 12px; display: flex; align-items: center; gap: 6px; border-radius: var(--radius-pill); font: 600 12px/18px var(--font-ui); }
+body.touch #resident-coach[hidden], body.touch:has(#coach-overlay:not([hidden]):not(.hud-hint-muted)) #resident-coach { display: none; }
 body.touch #resident-coach > :is(strong, progress), body.touch #resident-coach > button:not([data-coach="resident.later"]) { display: none; }
 body.touch #resident-coach p { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0; }
 body.touch #resident-coach [data-coach="resident.later"] { position: relative; flex: none; margin: 0; padding: 0; width: 44px; height: 44px; min-width: 44px; min-height: 44px; font-size: 0; background: transparent; color: var(--ink); border: 0; }

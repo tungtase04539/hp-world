@@ -27,8 +27,11 @@ test('production touch controller folds after four seconds, wakes, remembers map
   assert.equal(objective.hidden,true,'unpublished quest data never becomes a fake active quest');
   document.dispatchEvent(new CustomEvent('hp:hud-objective',{detail:{title:'A real quest',task:'A real step'}}));
   assert.equal(objective.hidden,false);
+  assert.equal(objective.querySelector('.lean-guide-copy').textContent,'A real quest');
   assert.equal(hud.classList.contains('lean-idle'),false);
-  t.mock.timers.tick(3999);assert.equal(hud.classList.contains('lean-idle'),false);
+  t.mock.timers.tick(2000);
+  assert.equal(objective.querySelector('.lean-guide-copy').textContent,'A real step');
+  t.mock.timers.tick(1999);assert.equal(hud.classList.contains('lean-idle'),false);
   t.mock.timers.tick(1);assert.equal(hud.classList.contains('lean-idle'),true);
   assert.equal(groups.top.classList.contains('lean-collapsed'),true);
   assert.equal(objective.classList.contains('lean-collapsed'),true);

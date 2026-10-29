@@ -44,6 +44,42 @@ test('one vehicle slot follows approach / board / dismount / leave range transit
   const states = [[false,null], [false,{kind:'npc'}], [false,{kind:'mount'}], [true,{kind:'dismount'}], [false,{kind:'mount'}], [false,null]];
   assert.deepEqual(states.map(([m,a])=>vehicleSlot(m,a)), ['call','call','enter','leave','enter','call']);
 });
+test('actual nearest-interaction selector offers touch boarding within 12m and preserves the desktop 5m boundary', () => {
+  const source=fs.readFileSync('js/main.js','utf8');
+  const body=source.slice(source.indexOf('function nearestInteraction()'),source.indexOf('function cap(s)'));
+  const select=new Function('input','pState','npcs','signs','vehicles','gameCtx','gamehooks','t','cap',body+';return nearestInteraction();');
+  const player={pos:{x:0,z:0},mounted:null};
+  const run=(touch,d,npcs=[])=>select({isTouch:touch},player,npcs,[],[{type:'bike',pos:{x:d,z:0}}],null,null,v=>v,v=>v);
+  assert.equal(run(true,11.999)?.kind,'mount');assert.equal(run(true,12),null);
+  assert.equal(run(false,5),null);assert.equal(run(false,4.999)?.kind,'mount');
+  const npc={rig:{group:{visible:true}},data:{x:2,z:0,name:'Real nearby actor'}};
+  const withNpc=new Function('tx','input','pState','npcs','signs','vehicles','gameCtx','gamehooks','t','cap',body+';return nearestInteraction();');
+  assert.equal(withNpc(v=>v,{isTouch:true},player,[npc],[],[{type:'bike',pos:{x:8,z:0}}],null,null,v=>v,v=>v).kind,'npc','a closer real interaction still wins');
+});
+test('calling from the touch slot parks a real vehicle before boarding; PC and phone calls keep their existing flow', () => {
+  const source=fs.readFileSync('js/main.js','utf8');
+  const body=source.slice(source.indexOf('function callMoto('),source.indexOf("document.getElementById('btnMoto').addEventListener"));
+  const call=new Function('touch','fromPhone',`
+    const input={isTouch:touch},pState={mounted:null,pos:{x:0,y:1,z:0},yaw:0};
+    const ui={toast(){}},tx=v=>v.vi,spotY=()=>1,freeSpot=()=>true,clearPath=()=>true;
+    const spotsAround=()=>[[2.4,0,2.4]],spawnVehicle=()=>({type:'motorbike'});
+    let personalMoto=null,_vehRefOverride=null,mounts=0;
+    const mount=()=>mounts++;
+    ${body}
+    const result=callMoto(fromPhone);return {result,mounts,spawned:!!personalMoto};
+  `);
+  assert.deepEqual(call(true,false),{result:{ok:true},mounts:0,spawned:true});
+  assert.deepEqual(call(false,false),{result:{ok:true},mounts:1,spawned:true});
+  assert.deepEqual(call(true,true),{result:{ok:true},mounts:1,spawned:true});
+});
+test('actual vehicle-slot target chooses the nearest real vehicle and dismounts, independent of the hero candidate',()=>{
+  const source=fs.readFileSync('js/main.js','utf8');
+  const body=source.slice(source.indexOf('function touchVehicleAction()'),source.indexOf('function handleInteract('));
+  const choose=new Function('pState','vehicles',body+';return touchVehicleAction();');
+  const player={pos:{x:0,z:0},mounted:null},far={pos:{x:11,z:0}},near={pos:{x:4,z:0}};
+  assert.equal(choose(player,[far,near]).v,near);assert.equal(choose(player,[{pos:{x:12,z:0}}]),null);
+  player.mounted=near;assert.equal(choose(player,[]).kind,'dismount');
+});
 test('touch code has no Run control or renderer frame subscription; existing coach hooks remain', () => {
   const source = fs.readFileSync('js/ui/touch.js', 'utf8');
   assert.doesNotMatch(source, /btnRunT|press\(els\.run|on\('frame'/);

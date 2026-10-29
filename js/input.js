@@ -22,14 +22,17 @@ export function setBindings(next = {}) {
 let joyX = 0, joyY = 0;      // trục joystick (x phải +, y lên +)
 let throttle = 0;            // thanh ga/phanh khi lái xe (lên +, xuống −)
 let autoRun = false;         // tự chạy: thả tay vẫn tiến đều
+let vehicleInteract = false; // touch vehicle slot shares the interaction edge, with its own target
 let _jumpAt = -1e9;
 // Cú nhảy chỉ "sống" 250 ms: trước đây Space bấm lúc đang lái xe/mở bảng được GIỮ tới khi xuống xe/đóng bảng
 // → nhân vật tự nhảy bất ngờ (kiểm toán 2026-10-04 §3.3). main.js còn chủ động xả cờ khi đang lái/mở modal.
 const JUMP_TTL = 250;
 const clamp1 = (v) => Math.max(-1, Math.min(1, Number.isFinite(v) ? v : 0));
 
-export function consumeInteract() {
-  const v = input.interact; input.interact = false; return v;
+export function consumeInteract(withTarget = false) {
+  const v = input.interact, target = vehicleInteract ? 'vehicle' : 'context';
+  input.interact = false; vehicleInteract = false;
+  return withTarget ? (v ? target : null) : v;
 }
 export function consumeJump() {
   const v = input.jump && performance.now() - _jumpAt < JUMP_TTL; input.jump = false; return v;
@@ -44,7 +47,7 @@ export function setThrottle(v) { throttle = clamp1(v); recompute(); }
 export function setAutoRun(on) { autoRun = !!on; recompute(); }
 export function isAutoRun() { return autoRun; }
 export function pressJump() { input.jump = true; _jumpAt = performance.now(); }
-export function pressInteract() { input.interact = true; }
+export function pressInteract(vehicle = false) { input.interact = true; vehicleInteract = vehicle === true; }
 
 // Hiện điều khiển cảm ứng (body.touch đẩy khung chat ra khỏi vùng joystick trên tablet — css/style.css).
 export function showTouchUI() {
@@ -79,7 +82,7 @@ export function releaseKeys() {
   for (const k in keys) keys[k] = false;
   joyX = 0; joyY = 0; throttle = 0; autoRun = false;
   recompute();
-  input.jump = false; input.interact = false;
+  input.jump = false; input.interact = false; vehicleInteract = false;
 }
 
 export function initInput() {

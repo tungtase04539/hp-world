@@ -709,8 +709,10 @@ function callMoto(fromPhone=false) {
     personalMoto.mesh.rotation.set(0, pState.yaw, 0);
   }
   if (personalMoto) {
-    mount(personalMoto);
-    ui.toast(tx({ vi: '🏍️ Lên xe! WASD để chạy, Space bấm còi, bấm lại để xuống.', en: '🏍️ Hop on! WASD to ride, Space to honk, tap again to get off.' }));
+    if (fromPhone || !input.isTouch) {
+      mount(personalMoto);
+      ui.toast(tx({ vi: '🏍️ Lên xe! WASD để chạy, Space bấm còi, bấm lại để xuống.', en: '🏍️ Hop on! WASD to ride, Space to honk, tap again to get off.' }));
+    } else ui.toast(tx({vi:'Xe đã tới. Chạm Lên xe để đi.',en:'Your vehicle is here. Tap Mount to ride.'}));
     return {ok:true};
   }
   return {ok:false,reason:'Không tạo được xe máy ở vị trí này.'};
@@ -803,7 +805,7 @@ function nearestInteraction() {
     }
     for (const v of vehicles) {
       const d = Math.hypot(pState.pos.x - v.pos.x, pState.pos.z - v.pos.z);
-      if (d < 5 && (!best || d < best.d)) best = { kind: 'mount', v, d, label: `<b>E</b> — ${t('mount')} ${t('v' + cap(v.type))}` };
+      if (d < (input.isTouch ? 12 : 5) && (!best || d < best.d)) best = { kind: 'mount', v, d, label: `<b>E</b> — ${t('mount')} ${t('v' + cap(v.type))}` };
     }
   }
   // D1-2/§2.9: gộp mục từ provider Đợt 1 (ghế đá, …). d nhỏ nhất thắng; HOÀ thì mục sẵn có của main thắng
@@ -817,12 +819,23 @@ function nearestInteraction() {
 }
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
-function handleInteract() {
+// Separate touch slot: a closer NPC keeps the hero while this selects the nearest
+// actual vehicle. Desktop continues using nearestInteraction's original priority.
+function touchVehicleAction() {
+  if (pState.mounted) return {kind:'dismount'};
+  let best = null, distance = 12;
+  for (const v of vehicles) {
+    const d = Math.hypot(pState.pos.x-v.pos.x,pState.pos.z-v.pos.z);
+    if (d < distance) { distance = d; best = v; }
+  }
+  return best ? {kind:'mount',v:best} : null;
+}
+function handleInteract(vehicleOnly = false) {
   if (gameCtx.interior?.active || gameCtx.home?.active) return;
   if (isMinigameOpen()) return;
   if (ui.isDialogueOpen()) { ui.advanceDialogue(); return; }
   if (ui.isInfoOpen() || ui.isHelpOpen()) { ui.closeTopModal(); return; }   // E cũng đóng bảng Hướng dẫn
-  const act = nearestInteraction();
+  const act = vehicleOnly && input.isTouch ? touchVehicleAction() : nearestInteraction();
   if (!act) return;
   // D1-2/§2.9: mục đến từ provider Đợt 1 thì chạy run(ctx); lỗi của nó không làm hỏng vòng lặp chính.
   if (typeof act.run === 'function') {
@@ -866,7 +879,7 @@ const gameCtx = {
     },
   },
   signs, npcs, questEntries, returning: _hadProgress, quest3Content, releaseKeys, story30: true,
-  place: placePlayer, audio, tier: TIER, isTouch: () => input.isTouch, callMoto: () => callMoto(true),
+  place: placePlayer, audio, tier: TIER, isTouch: () => input.isTouch, callMoto: () => callMoto(true), touchVehicleAction,
 };
 initPhone({ game: gameCtx, keys: releaseKeys });
 initTourCamera({ cine, camera, renderer, scene, tier: TIER, releaseKeys, account: () => net?.hudIdentity().playerId || 'device' });
@@ -1126,7 +1139,8 @@ function animate(ts) {
     const modal = ui.isAnyModalOpen() || !!gameCtx.photoMode;
 
     if (consumeEscape()) { if (!ui.closeTopModal() && cine.active) cine.stop(); }   // Esc: đóng bảng trên cùng
-    if (consumeInteract() && !cine.active && !gameCtx.photoMode) handleInteract();   // free-cam đạo diễn dùng E để bay lên — không tương tác
+    const interact = consumeInteract(true);
+    if (interact && !cine.active && !gameCtx.photoMode) handleInteract(interact === 'vehicle');   // free-cam đạo diễn dùng E để bay lên — không tương tác
     if (modal || cine.active) consumeJump();   // Space bấm lúc mở bảng/đạo diễn không được "để dành" thành cú nhảy
 
     if (cine.active) {

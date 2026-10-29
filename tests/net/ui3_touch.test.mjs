@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {makeDocument} from './dom_stub.mjs';
 import {emit} from '../../js/gamehooks.js';
-import {input, consumeInteract, consumeJump, isAutoRun} from '../../js/input.js';
+import {input, consumeInteract, consumeJump, isAutoRun, pressInteract, releaseKeys} from '../../js/input.js';
 import {early} from '../../js/ui/touch.js';
 import {quickAt} from '../../js/ui/wheel-view.js';
 import {sectorAt} from '../../js/ui/wheel.js';
@@ -51,6 +51,19 @@ test('lean touch: pushing the stick fully runs without a separate Run button; bl
     fire(reason);assert.equal(isAutoRun(),false);assert.equal(input.forward,0);assert.equal(input.run,false);
   }
 });
+test('lean touch: a stationary full-stick hold engages autorun before a second action; pullback and cancel clear it',t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  let now=100;t.mock.method(performance,'now',()=>now);
+  fire('pointerdown',{pointerType:'touch',pointerId:79,clientX:88,clientY:708,target:document.body});
+  fire('pointermove',{pointerId:79,clientX:88,clientY:648});
+  assert.equal(input.run,true);assert.equal(isAutoRun(),false);
+  now=1100;t.mock.timers.tick(1000);
+  assert.equal(isAutoRun(),true);assert.equal(input.forward,1);
+  byId('btnJumpT').click();assert.equal(consumeJump(),true);assert.equal(input.forward,1);assert.equal(isAutoRun(),true);
+  fire('pointermove',{pointerId:79,clientX:88,clientY:738});
+  assert.equal(isAutoRun(),false);assert.ok(input.forward<0);
+  fire('pointercancel',{pointerId:79});assert.equal(input.forward,0);assert.equal(input.run,false);
+});
 test('UI3: canceled joystick never locks autorun, slider exposes actual keyboard value and resets',()=>{
   fire('pointerdown',{pointerType:'touch',pointerId:12,clientX:88,clientY:708,target:document.body});
   fire('pointermove',{pointerId:12,clientX:88,clientY:648});assert.equal(input.forward,1);
@@ -81,4 +94,18 @@ test('UI3: joystick describes touch input and chat pill delegates to the existin
   const chat=add('btnChat');let clicks=0;chat.addEventListener('click',()=>clicks++);
   byId('touchChatT').click();assert.equal(clicks,1);
   for(const id of ['touchChatT','touchQuickT'])assert.ok(byId(id).getAttribute('aria-label'));
+});
+test('lean touch: production game context supplies speed and an independent vehicle slot beside a closer NPC',t=>{
+  let tick;t.mock.method(globalThis,'setInterval',fn=>{tick=fn;return {unref(){}};});early();
+  const vehicle={vel:10},ctx={pState:{mounted:vehicle},input,touchVehicleAction:()=>({kind:'mount',v:vehicle})};
+  emit('worldReady',ctx);emit('mount',true);tick();
+  assert.equal(joy.querySelector('strong').textContent,'36','real speed works without window.__hp');
+  assert.match(joy.getAttribute('aria-label'),/ga/);
+  ctx.pState.mounted=null;emit('mount',false);emit('prompt',{kind:'npc'});tick();
+  assert.equal(byId('ctxBtn').disabled,false,'nearby NPC keeps its hero action');
+  assert.equal(byId('btnRideT').dataset.vehicleState,'enter');
+  byId('btnRideT').click();assert.equal(consumeInteract(true),'vehicle');assert.equal(consumeInteract(),false);
+  byId('ctxBtn').click();assert.equal(consumeInteract(true),'context');
+  pressInteract(true);releaseKeys();assert.equal(consumeInteract(true),null,'modal input cancellation clears its target too');
+  ctx.touchVehicleAction=()=>null;tick();assert.equal(byId('btnRideT').dataset.vehicleState,'call');
 });
