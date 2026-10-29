@@ -10,7 +10,7 @@ test('check-in coach resolves an unfinished route tile before its tab, then reso
 });
 test('coach uses a transparent manual top-layer popover, raises after activity open and cleans up',()=>{
  const nodes=new Map(),events=new Map();let shown=0,hidden=0,open=false;
- const node=()=>({style:{},classList:{add(){},remove(){},toggle(){}},setAttribute(k,v){this[k]=v;},getAttribute(){},closest:()=>null,getBoundingClientRect:()=>({left:10,top:100,bottom:144,width:120,height:44}),remove(){}});
+ const node=()=>({style:{},append(){},classList:{add(){},remove(){},toggle(){}},setAttribute(k,v){this[k]=v;},getAttribute(){},closest:()=>null,getBoundingClientRect:()=>({left:10,top:100,bottom:144,width:120,height:44}),remove(){}});
  const root=node();root.querySelector=sel=>{if(!nodes.has(sel))nodes.set(sel,node());return nodes.get(sel);};root.matches=()=>open;root.showPopover=()=>{open=true;shown++;};root.hidePopover=()=>{open=false;hidden++;};
  const target=node();target.dataset={coach:'life.cafe.drink'};
  const doc={documentElement:{lang:'vi'},body:{append(){}},createElement:()=>root,getElementById:()=>null,querySelectorAll:()=>[target],addEventListener:(key,fn)=>events.set(key,fn),removeEventListener:key=>events.delete(key)};

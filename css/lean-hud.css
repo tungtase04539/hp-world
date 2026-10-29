@@ -173,6 +173,9 @@ body.hud-pc #hud #phoneLauncher {
 }
 body.hud-pc #hud #phoneLauncher svg { width: 20px; height: 20px; }
 body.hud-pc #hud #clock { height: 44px; min-height: 44px; padding: 0 4px; border: 0; background: transparent; box-shadow: none; font: 600 17px/20px var(--font-data); }
+.lean-daynight { display: none; }
+body:is(.hud-pc,.hud-tablet) .lean-daynight { display: flex; align-items: center; margin-left: 6px; color: var(--sun-ink); }
+body.hud-pc #hud #hud-objective { opacity: 1; }
 body.hud-pc #hud .u3-pc-money { height: 44px; min-height: 44px; padding: 0 12px 0 8px; border: 0; border-left: 1px solid var(--line); border-radius: 0 24px 24px 0; background: transparent; box-shadow: none; font: 600 17px/20px var(--font-data); }
 body.hud-pc #hud .u3-pc-money svg { width: 20px; height: 20px; }
 body.hud-pc #hud #hud-map { position: fixed; top: 24px; right: 24px; width: 144px; height: 144px; opacity: 1; }

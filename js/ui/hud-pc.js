@@ -33,6 +33,7 @@ export function initPCHUD(hud,{wake,openPhone,readWallet,isModalOpen=()=>false})
   location.dataset.hudRemoved='place-pill';location.hidden=true;
   location.append(icon('pin',{size:16}),placeLabel);document.getElementById('hud-left-body').append(location);
   const weather=node('span','u3-pc-weather');weather.hidden=true;weather.dataset.hudRemoved='weather-chip';document.getElementById('hud-top-body').append(weather);
+  const daynight=node('span','lean-daynight');daynight.setAttribute('aria-hidden','true');document.getElementById('hud-top-body').prepend(daynight);
   const money=node('button','u3-pc-money u3-glass');money.type='button';money.append(icon('coin',{size:20}),node('span','',tr('Ví & cửa hàng','Wallet & shop')));money.onclick=()=>openPhone('wallet');document.getElementById('hud-top-body').append(money);
   const bar=node('nav','u3-pc-quickbar u3-glass');bar.dataset.hud='';bar.ariaLabel=tr('Phím tắt','Quick actions');
   const menu=document.createElement('dialog');menu.id='hud-pc-menu';menu.className='u3-pc-menu';menu.ariaLabel=tr('Menu phố','City menu');
@@ -143,6 +144,7 @@ export function initPCHUD(hud,{wake,openPhone,readWallet,isModalOpen=()=>false})
     const names={thunderstorm:['Giông','Storm'],fog:['Sương','Fog'],drizzle:['Mưa nhẹ','Drizzle'],showers:['Mưa','Rain'],cloudy:['Có mây','Cloudy'],overcast:['Âm u','Overcast'],cold:['Trời lạnh','Cool']};
     const pair=names[kind]|| (document.documentElement.dataset.theme==='night'?['Trời quang','Clear']:['Nắng','Sunny']);
     const glyph=kind==='thunderstorm'?'storm':kind==='fog'?'fog':['drizzle','showers'].includes(kind)?'rain':['cloudy','overcast','cold'].includes(kind)?'cloud':document.documentElement.dataset.theme==='night'?'moon-hud':'sun';
+    const period=document.documentElement.dataset.theme==='night'?'moon-hud':'sun';if(daynight.dataset.glyph!==period){daynight.replaceChildren(icon(period,{size:18}));daynight.dataset.glyph=period;}
     if(weather.dataset.glyph!==glyph){weather.replaceChildren(icon(glyph,{size:18}),node('span',''));weather.dataset.glyph=glyph;}weather.lastElementChild.textContent=tr(...pair);
     const time=document.getElementById('clock');if(time)time.textContent=(clock||'').replace(/^[^0-9]*/,'');
     driving.hidden=rideBar.hidden=vehicleCard.hidden=!mountedNow;bar.hidden=mountedNow;

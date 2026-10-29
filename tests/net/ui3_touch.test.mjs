@@ -96,6 +96,7 @@ test('UI3: joystick describes touch input and chat pill delegates to the existin
   for(const id of ['touchChatT','touchQuickT'])assert.ok(byId(id).getAttribute('aria-label'));
 });
 test('lean touch: production game context supplies speed and an independent vehicle slot beside a closer NPC',t=>{
+  document.body.classList.add('touch');
   let tick;t.mock.method(globalThis,'setInterval',fn=>{tick=fn;return {unref(){}};});early();
   const vehicle={vel:10},ctx={pState:{mounted:vehicle},input,touchVehicleAction:()=>({kind:'mount',v:vehicle})};
   emit('worldReady',ctx);emit('mount',true);tick();
