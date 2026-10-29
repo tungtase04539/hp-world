@@ -42,6 +42,7 @@ test('an owner on an internal connector still consumes downstream exit storage',
   assert.equal(jc.pending.get(a).next,outgoing*2,'reserve the actual final exit before entering the connector');
   assert.deepEqual(a.routeCommit.steps.map(s=>s.ref),[connector*2,outgoing*2]);
   a.e=connector;
+  assert.equal(jc.beforeLine(a),false,'an internal owner cannot release its committed route by replan');
   assert.equal(jc.committedNext(a).e,outgoing,'the next choice must execute the reserved continuation');
   a.e=connector;a.s=2;a.next={e:outgoing,dir:0,cos:1};
   const tail={type:'car',e:outgoing,dir:0,s:20,v:0,lane:0};

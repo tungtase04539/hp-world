@@ -193,11 +193,17 @@ export function createJunctionControl(graph, roadNet = {}) {
         halfWidth:a.type==='car'?1:.48,entryLane,exitLane,entryLat:a.latCur,exitLat});
     }return m;
   }
+  function beforeLine(a) {
+    if(a.controlPassed)return false;
+    const m=a.movement;
+    return !m?.active||a.e*2+a.dir===m.approach;
+  }
   function release(a,j=a.movement?.junction){const s=state.get(j);if(s){s.owners.delete(a);const m=s.movements.get(a);if(m)m.active=false;s.movements.delete(a);}releasePending(a);}
   function releaseOwners(j,s){
     for(const owner of s.owners){const m=s.movements.get(owner),ee=graph.edges[owner.e];
       const approach=controls.get(owner.e*2+owner.dir),uncommitted=approach?.j===j&&owner.controlPassed!==approach;
-      const exited=m&&owner.e!==m.e&&!internal(owner.e*2+owner.dir)&&owner.s>Math.min(10,(owner.prevRb||6)+3,.8*(ee?.L||0));
+      const exitRef=m?.route?.steps.at(-1)?.ref;
+      const exited=m&&(exitRef!=null?owner.e*2+owner.dir===exitRef:owner.e!==m.e&&!internal(owner.e*2+owner.dir))&&owner.s>Math.min(10,(owner.prevRb||6)+3,.8*(ee?.L||0));
       if(owner.kill||exited||(uncommitted&&owner.v<.1))release(owner,j);
     }s.owner=s.owners.values().next().value||null;
   }
@@ -238,7 +244,7 @@ export function createJunctionControl(graph, roadNet = {}) {
       }
       if(seconds-attempt.at<10)continue;
       a.ringReplanFailures=(a.ringReplanFailures||0)+1;
-      if(!a.controlPassed){release(a);a.routeCommit=null;}
+      if(beforeLine(a)){release(a);a.routeCommit=null;}
       a.replanRequest=false;a.ringNoActionAt??=seconds;breakerPending.delete(a);
     }
     waitReasons.clear();
@@ -267,13 +273,13 @@ export function createJunctionControl(graph, roadNet = {}) {
     for(const a of fronts)if(!mark.has(a))visit(a);
     let actions=0;
     for(const cycle of cycles){let changed=false;
-      for(const a of cycle){const e=graph.edges[a.e];if(breakerPending.has(a)||(a.ringReplanFailures||0)>0||a.controlPassed||e.L-a.s<=(a.rb||6)+2)continue;
+      for(const a of cycle){const e=graph.edges[a.e];if(breakerPending.has(a)||(a.ringReplanFailures||0)>0||!beforeLine(a)||e.L-a.s<=(a.rb||6)+2)continue;
         const node=graph.nodes?.[a.dir?e.a:e.b];
         if(node?.out.some(r=>(r>>1)!==a.e&&r!==((a.next?.e??-1)*2+(a.next?.dir||0))&&legalAlternate(a,r)&&exitRoom(a,{e:r>>1,dir:r&1}).ok)){
           a.replanRequest=true;a.ringActionAt=seconds;breakerPending.set(a,{at:seconds,x:a.x,z:a.z});changed=true;break;
         }
       }
-      if(!changed){const pre=cycle.filter(a=>!a.controlPassed&&graph.edges[a.e].L-a.s>(a.rb||6)+2&&state.get(a.movement?.junction)?.owners.has(a)).sort((a,b)=>(b.movement?.grantAt??-Infinity)-(a.movement?.grantAt??-Infinity)||b.audioId-a.audioId);
+      if(!changed){const pre=cycle.filter(a=>beforeLine(a)&&graph.edges[a.e].L-a.s>(a.rb||6)+2&&state.get(a.movement?.junction)?.owners.has(a)).sort((a,b)=>(b.movement?.grantAt??-Infinity)-(a.movement?.grantAt??-Infinity)||b.audioId-a.audioId);
         if(pre.length){release(pre[0]);pre[0].routeCommit=null;pre[0].ringActionAt=seconds;changed=true;}
       }
       if(changed){actions++;for(const a of cycle){a.ringActionAt=seconds;a.ringNoActionAt=null;}}
@@ -397,5 +403,5 @@ export function createJunctionControl(graph, roadNet = {}) {
     }return bad;
   }
 
-  return { controls, walkControls, limit, state, safeToCross, prepare, loads, queues, tails, exitArm, uncontrolledApproaches, conflictTable, movementConflict, exitRoom, spawnAllowed, walkerSpawnAllowed, noteSpawn, pending, reserved, pendingByLane, release, internal, nearestBox, breakRings, ownersTowards, committedNext, routes, breakerPending, waitReasons };
+  return { controls, walkControls, limit, state, safeToCross, prepare, loads, queues, tails, exitArm, uncontrolledApproaches, conflictTable, movementConflict, exitRoom, spawnAllowed, walkerSpawnAllowed, noteSpawn, pending, reserved, pendingByLane, release, internal, nearestBox, breakRings, ownersTowards, committedNext, beforeLine, routes, breakerPending, waitReasons };
 }
