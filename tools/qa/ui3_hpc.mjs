@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import {openGame} from './launch.mjs';
 import {leanServer} from './lean_hud_server.mjs';
 const lean=process.env.LEAN_PC_PRESHIP==='1',port=Number(process.env.HPC_PORT||15400);
-if(lean)assert.ok(port>=17840&&port<=17879);
+if(lean)assert.ok(Number.isInteger(port)&&((port>=17840&&port<=17879)||(port>=17920&&port<=17959)));
 const out=path.resolve(process.argv[2]||'C:/Users/Admin/hp-world-work/phaseD/ui3/h-pc');fs.mkdirSync(out,{recursive:true});
 const root=process.cwd(),design='C:/Users/Admin/hp-world-work/design';
 const fallback='C:/Users/Admin/hp-world-work/phaseD/ui3/c-tokens/pages';
