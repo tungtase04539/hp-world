@@ -17,8 +17,10 @@ export function compoundBoxes(junctions) {
   });
 }
 export function boxDistance(j,x,z) {
-  let d=Infinity;for(const m of j.members||[j])d=Math.min(d,Math.hypot(x-m.x,z-m.z));return d;
+  if(!j.members)return Math.hypot(x-j.x,z-j.z);
+  let d=Infinity;for(const m of j.members){const dx=x-m.x,dz=z-m.z;d=Math.min(d,dx*dx+dz*dz);}return Math.sqrt(d);
 }
 export function insideBox(j,x,z,margin=0) {
-  return (j.members||[j]).some(m=>Math.hypot(x-m.x,z-m.z)<=m.rad+margin);
+  if(!j.members){const dx=x-j.x,dz=z-j.z;return dx*dx+dz*dz<=(j.rad+margin)**2;}
+  for(const m of j.members){const dx=x-m.x,dz=z-m.z;if(dx*dx+dz*dz<=(m.rad+margin)**2)return true;}return false;
 }

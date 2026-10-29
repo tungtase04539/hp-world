@@ -537,7 +537,7 @@ export function createTraffic(scene, world, opts = {}) {
   }
   const probe={},probeP={},probeQ={};
   function pathThreat(a,b,look){
-    Object.assign(probe,a);let previous=0;
+    Object.assign(probe,a);
     for(let distance=.5;distance<=look;distance+=.75){
       probe.s=a.s+distance;
       const e=edges[a.e];
@@ -549,7 +549,6 @@ export function createTraffic(scene, world, opts = {}) {
       place(probe,probeP);probe.s+=.05;place(probe,probeQ);probe.s-=.05;
       const h=Math.atan2(probeQ.x-probeP.x,probeQ.z-probeP.z);
       if(vehicleOverlap(a,b,probeP.x,probeP.z,h))return distance;
-      previous=distance;
       probe.e=a.e;probe.dir=a.dir;probe.prev=a.prev;probe.next=a.next;probe.latCur=a.latCur;
     }
     return Infinity;
@@ -815,7 +814,10 @@ export function createTraffic(scene, world, opts = {}) {
     }
     const frozenSeconds=trafficNow();
     const frozenDue=a.frozenAt!=null&&frozenSeconds-a.frozenAt>5&&(a.frozenRetryAt??-Infinity)<=frozenSeconds;
-    const active=frozenDue || replanDue || a.routeLane!=null && Math.abs(a.latCur-latFor(a,e))>.001 || a.v>=.05 || a.lim>=.05 || a.pk || a.avoid || a.avT || filterDue || !a.next && e.L-a.s<70;
+    const retryReady=a.frozenAt==null||frozenSeconds>=(a.frozenRetryAt??-Infinity);
+    const canAdvance=retryReady&&a.lim>=.05&&a.s+1e-4<Math.min(a.stopAt??Infinity,a.curveStopAt??Infinity);
+    const active=frozenDue || replanDue || retryReady && a.routeLane!=null && Math.abs(a.latCur-latFor(a,e))>.001 || a.v>=.05 || canAdvance || a.pk || a.avoid || a.avT || filterDue || !a.next && e.L-a.s<70;
+    if(a.type!=='walk'&&!active){a.v=0;recoverStopped(a,px,pz);return;}
     const guarded=a.type!=='walk' && active;
     const saved=guarded?(a.rollback||(a.rollback={})):null;
     if(saved)savePose(a,saved);
@@ -983,7 +985,7 @@ export function createTraffic(scene, world, opts = {}) {
         const parked=parkedHit(a);a.x=oldX;a.z=oldZ;
         if(parked)break;
       }
-      if(collision){restorePose(a,saved);a.v=0;a.frozenAt??=trafficNow();a.stationary=(logicMs-a.progressAt)/1000;recoverStopped(a,px,pz);return;}
+      if(collision){restorePose(a,saved);a.v=0;a.frozenAt??=trafficNow();a.frozenRetryAt=trafficNow()+.1;a.stationary=(logicMs-a.progressAt)/1000;recoverStopped(a,px,pz);return;}
     }
     a.x = _p.x; a.z = _p.z;
     if(d>.01){a.frozenAt=null;a.rollbackBlocker=null;}
