@@ -17,8 +17,18 @@ test('one-phase walk is a full twelve seconds and coordinated cycles stay natura
     if(j.plan.phases.length===1){single++;assert.equal(j.plan.walk[0][1]-j.plan.walk[0][0],12);assert.equal(j.plan.phases[0].g,j.plan.C-17);}
     const c=j.plan.coordination;if(!c)continue;
     const p=net.junctions.find(p=>p.x===c.x&&p.z===c.z);assert.equal(j.plan.C,p.plan.C);
-    if(c.optimized){assert.ok(corridorPass(p.plan,c.parentPhase,j.plan,c.phase,c.distance)>=.24);assert.ok(corridorPass(j.plan,c.phase,p.plan,c.parentPhase,c.distance)>=.24);}
+    if(c.optimized){assert.ok(corridorPass(p.plan,c.parentPhase,j.plan,c.phase,c.distance)>=.25);assert.ok(corridorPass(j.plan,c.phase,p.plan,c.parentPhase,c.distance)>=.25);}
   }assert.ok(single>0);
+});
+
+test('corridors retain unequal natural cycles and keep hash offsets when the floor is infeasible',()=>{
+  const pair=(C=84)=>[0,168].map((x,i)=>({x,z:0,arms:[{c:'p',ri:0,d:[i?-1:1,0],ph:0,inbound:true,lanesIn:1}],
+    plan:{C:i?C:84,off:i?29:13,phases:[{g0:0,g:12},{g0:17,g:62}],walk:[]}}));
+  const unequal=pair(60);coordinateSignals(unequal,[],[{name:'Synthetic corridor'}]);
+  assert.deepEqual(unequal.map(j=>[j.plan.C,j.plan.off]),[[84,13],[60,29]]);
+  assert.ok(unequal.every(j=>!j.plan.coordination));
+  const infeasible=pair();coordinateSignals(infeasible,[],[{name:'Synthetic corridor'}]);
+  assert.equal(infeasible[1].plan.off,29);assert.equal(infeasible[1].plan.coordination.optimized,false);
 });
 
 test('published signal plans are deterministic, bounded, and conflict-free', () => {
