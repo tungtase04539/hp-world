@@ -124,3 +124,16 @@ test('forecast follows arbitrary phase lengths, blank for steady state, LITE hid
   const steady=createTrafficSignals(signals,{readPhase:()=>({vehicle:2,pedestrian:false})});
   steady.update(0);assert.equal(displayedNumber(steady,0),null);
 });
+
+
+test('countdown reads left-to-right, with glyph right strokes on the driver right',()=>{
+  const signals=[{x:0,y:2,z:0,dx:0,dz:1,nx:-1,nz:0,jx:0,jz:0,phase:0}];
+  const heads=createTrafficSignals(signals,{readPhase:()=>({vehicle:2,remaining:23,walkRemaining:0,pedestrian:false,walk:false})});
+  heads.update(0);
+  const right=new Vector3(1,0,0),pos=slot=>new Vector3().setFromMatrixPosition(matrix(heads,0,slot)).dot(right);
+  // Camera is south of the pole looking north; screen-right is world +X.
+  const digit0=pos(SIGNAL_SLOTS.digits),digit1=pos(SIGNAL_SLOTS.digits+7);
+  assert.ok(digit0<digit1,'tens must appear on the driver left of units');
+  assert.ok(pos(SIGNAL_SLOTS.digits+1)>digit0,'upper-right segment must be on the driver right of the glyph center');
+  assert.ok(pos(SIGNAL_SLOTS.digits+5)<digit0,'upper-left segment must be on the driver left of the glyph center');
+});

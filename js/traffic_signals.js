@@ -136,13 +136,15 @@ export function createTrafficSignals(input, { readPhase = signalState, lite = fa
   }
   function paint(slot,color){lamps.setColorAt(slot,color);colorDirty=true;}
   const glyphMasks=atlas.masks;
+  // Drivers view the -Z face: their screen-right is local -X. Mirror the
+  // layout in pole coordinates so the visible number and each glyph read normally.
   function digits(i,seconds,on) {
     const text=seconds===null || seconds>99?'':String(Math.min(99,seconds));
     for(let digit=0;digit<2;digit++) {
       const ch=text[digit-(2-text.length)],mask=ch===undefined?0:glyphMasks[+ch];
       SEGMENTS.forEach(([x,y,w,h],k)=> {
         const slot=i*SIGNAL_SLOTS.count+SIGNAL_SLOTS.digits+digit*7+k;
-        place(slot,bases[i],ARM-.88+(digit-.5)*.265+x*.25,H-.32+y*.40,-.086,w*.125,h*.20,0,!!(mask&(1<<k)));
+        place(slot,bases[i],ARM-.88-(digit-.5)*.265-x*.25,H-.32+y*.40,-.086,w*.125,h*.20,0,!!(mask&(1<<k)));
         paint(slot,COL[on]);
       });
     }
