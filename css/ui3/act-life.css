@@ -195,3 +195,31 @@
  .act-life-shuttle-grid{display:grid;grid-template-columns:200px minmax(0,1fr);gap:var(--space-3)}
  .act-life-shuttle-stage{width:200px}
 }
+
+/* Exercise: original compositor pulse, actual16-hit award and15-point lake lap. */
+.act-life-exercise-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-4);align-items:start}
+.act-life-exercise-tools{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);flex-wrap:wrap;min-height:44px}
+.act-life-exercise-tools [data-action=music][aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+.act-life-exercise-stage{min-height:0;padding:var(--space-3);gap:var(--space-2);box-shadow:none}
+.act-life-exercise-overlay .act-life-pulse{width:200px;--pulse-min:.62}
+.act-life-exercise-overlay .act-life-beat{width:112px!important;height:112px!important;background:transparent!important;border:4px solid var(--green)!important;box-shadow:none}
+.act-life-fb-row{display:flex;align-items:center;gap:var(--space-2);min-height:40px}
+.act-life-feedback{min-height:32px;margin:0;padding:var(--space-2) var(--space-3);font:var(--label-weight) var(--label-size)/var(--label-line) var(--font-ui)}
+.act-life-exercise-overlay progress{height:8px;margin:var(--space-2) 0 0}
+.act-life-walk{padding:var(--space-3);box-shadow:none}
+.act-life-walk-head{align-items:center;flex-wrap:wrap;font:var(--label-weight) var(--label-size)/var(--label-line) var(--font-ui)}
+.act-life-walk-head [data-action=walk-route]{padding-inline:var(--space-2)}
+.act-life-walk .act-life-muted{margin:0;font:var(--micro-weight) var(--micro-size)/var(--micro-line) var(--font-ui)}
+.act-life-key{min-width:0;height:26px;font:var(--keycap-weight) var(--keycap-size)/var(--keycap-line) var(--font-data)}
+.act-life-actions kbd{display:none}
+@media(pointer:fine){.act-life-actions kbd{display:inline-flex}}
+@media(max-width:700px) and (min-height:501px){
+ .act-life-exercise-grid{display:flex;flex-direction:column;gap:var(--space-3)}
+ .act-life-exercise-grid>.act-life-side{width:100%}
+ .act-life-exercise-stage{width:100%}
+}
+@media(max-height:500px){
+ .act-life-exercise-grid{display:grid;grid-template-columns:200px minmax(0,1fr);gap:var(--space-3)}
+ .act-life-exercise-overlay .act-life-pulse{width:160px;--pulse-min:.625}
+ .act-life-exercise-overlay .act-life-beat{width:88px!important;height:88px!important}
+}

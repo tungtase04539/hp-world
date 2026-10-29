@@ -13,7 +13,7 @@ class Element{
  constructor(tag){this.tagName=tag;this.children=[];this.dataset={};this.attrs={};this.events={};this.className='';this.style={setProperty:(k,v)=>this.style[k]=v};this._text='';this.classList={add:(...names)=>{this.className=[...new Set([...this.className.split(' '),...names])].join(' ');},toggle:(name,on)=>{const has=this.className.split(' ').includes(name);on??=!has;this.className=this.className.split(' ').filter(n=>n!==name).concat(on?[name]:[]).join(' ');}};}
  set textContent(v){this._text=String(v);this.children=[];}
  get textContent(){return this._text+this.children.map(n=>n.textContent).join('');}
- append(...items){for(const n of items){n.parent=this;this.children.push(n);}}
+ append(...items){for(const n of items){if(n.parent)n.parent.children=n.parent.children.filter(child=>child!==n);n.parent=this;this.children.push(n);}}
  prepend(...items){for(const n of items)n.parent=this;this.children.unshift(...items);}
  replaceChildren(...items){this.children=[];this._text='';this.append(...items);}
  setAttribute(k,v){this.attrs[k]=String(v);}

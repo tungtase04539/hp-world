@@ -120,7 +120,7 @@ export function initLife(ctx) {
     const button=(parent,text,fn,action)=>{
       const b=el('button',text,'pc-btn');b.type='button';
       if(action)b.dataset.action=action;
-      bindActivityInput(b,()=>{pressUntil=activityNow()+120;root.dataset.pressed='true';return fn();},{immediate:action==='kick'||action==='beat'});
+      bindActivityInput(b,()=>{pressUntil=activityNow()+120;root.dataset.pressed='true';return fn();},{immediate:action==='kick'||action==='beat'||action==='beat-main'});
       parent.append(b);return b;
     };
     const space=event=>{
@@ -229,27 +229,32 @@ export function initLife(ctx) {
       }
     }
     function exercise(p,s){
-      const present=presence(s,p);
+      phone.overlay?.setHelp?.([tr('Vòng co lại mỗi giây','The ring closes each second.'),tr('Bấm khi vòng chạm viền đậm','Tap when the ring meets the rim.'),tr('Đi bộ tới điểm, đi xe không tính','Walk each point, no vehicles.')]);
+      presence(s,p);
+      const tools=el('div',undefined,'act-life-exercise-tools');body.append(tools);
       const progress=s?.progress?.exercise,ex=progress?.point===p.id?progress:null;
       const running=exerciseLive(p,s);
       const grid=el('div',undefined,'act-life-exercise-grid'),stage=el('div',undefined,'act-life-card act-life-exercise-stage');
-      const pulse=el('div',undefined,'act-life-pulse'),beat=button(pulse,tr('Bấm theo nhịp','Tap the beat'),()=>act('beat'),'beat');
+      const pulse=el('div',undefined,'act-life-pulse'),beat=button(pulse,'',()=>act('beat'),'beat');
       pulse.style.setProperty('--pulse-delay',String(ex?-((activityNow()-ex.start)%1000):0)+'ms');
-      beat.className='act-life-beat';beat.disabled=!running;beat.setAttribute('aria-label',tr('Bấm theo nhịp','Tap the beat'));
-      const fb=el('p',tr('Sẵn sàng','Ready'),'act-life-feedback');fb.setAttribute('role','status');stage.append(pulse,fb,el('p',tr('Vòng xanh co lại mỗi giây. Bấm khi vòng chạm viền. Space cũng được.','The green ring closes every second. Tap at the rim, or press Space.'),'act-life-muted'));
-      grid.append(stage);const side=el('div',undefined,'act-life-side'),time=el('span','','act-life-chip');(present||side).append(time);
+      beat.className='act-life-beat';beat.disabled=!running;beat.setAttribute('aria-label',tr('Bấm nhịp','Tap'));
+      const fb=el('p',tr('Sẵn sàng','Ready'),'act-life-feedback');fb.setAttribute('role','status');const fbRow=el('div',undefined,'act-life-fb-row');fbRow.append(fb);stage.append(pulse,fbRow);
+      grid.append(stage);const side=el('div',undefined,'act-life-side'),time=el('span','','act-life-chip');tools.append(time);
       if(!running){const join=button(side,tr('Vào nhóm tập','Join exercise'),()=>act('exercise'),'exercise');join.dataset.coach='life.exercise.join';join.classList.add('act-primary');}
-      if(ex&&Number.isFinite(ex.hits)){const card=stat(side,tr('Nhịp đúng trong bài','On-beat taps this exercise'),ex.hits);const bar=el('progress');bar.max=16;bar.value=ex.hits%16;bar.setAttribute('aria-label',tr('Tiến tới danh hiệu nhịp tập','Progress to rhythm award'));card.append(bar,el('span',tr('Mỗi 16 nhịp đúng · Đều nhịp buổi sáng','Every 16 on-beat taps · Morning rhythm'),'act-life-muted'));}
+      if(ex&&Number.isFinite(ex.hits)){const card=stat(side,tr('Nhịp đúng','On beat'),ex.hits);const bar=el('progress');bar.max=16;bar.value=ex.hits%16;bar.setAttribute('aria-label',tr('Tiến tới danh hiệu nhịp tập','Progress to rhythm award'));card.append(bar,el('span',(ex.hits%16)+tr('/16 tới danh hiệu','/16 to award'),'act-life-muted'));}
       if(p.id==='exercise-lake'){
         const next=s?.progress?.walk?.next;
         const walk=el('div',undefined,'act-life-card act-life-walk'),head=el('div',undefined,'act-life-walk-head');head.append(el('strong',tr('Đi bộ vòng hồ','Lake walk')));
         if(Number.isInteger(next))head.append(el('span',next+'/'+LAP_POINTS.length,'act-life-walk-count'));
-        walk.append(head,el('p',tr('Tự ghi nhận từng điểm khi bạn đi bộ tới. Không tính đi xe.','Waypoints count automatically as you walk. Stay on foot.'),'act-life-muted'));
+        walk.append(head,el('p',tr('Đi bộ từng điểm, không đi xe.','Walk each point, no vehicles.'),'act-life-muted'));
         const waypoint=Number.isInteger(next)?next:0,target=LAP_POINTS[waypoint];
-        button(walk,tr('Chỉ đường điểm kế','Directions to next point'),()=>{walking=true;setDestination({...target,label:tr('Vòng hồ · điểm ','Lake lap · checkpoint ')+(waypoint+1)});phone.openApp('maps');},'walk-route').prepend(ui3Icon('navigate',{size:18}));
-        const manual=el('details',undefined,'act-life-manual');manual.append(el('summary',tr('Ghi nhận thủ công','Manual waypoint check')));button(manual,tr('Ghi nhận điểm đi bộ','Check in at waypoint'),()=>act('walk'),'walk');walk.append(manual);side.append(walk);
+        const route=button(head,tr('Điểm kế','Next point'),()=>{walking=true;setDestination({...target,label:tr('Vòng hồ · điểm ','Lake lap · checkpoint ')+(waypoint+1)});phone.openApp('maps');},'walk-route');route.prepend(ui3Icon('navigate',{size:18}));route.setAttribute('aria-label',tr('Chỉ đường tới điểm kế','Directions to next point'));
+        const manual=el('details',undefined,'act-life-manual');manual.append(el('summary',tr('Ghi thủ công','Manual check')));button(manual,tr('Ghi điểm này','Check this point'),()=>act('walk'),'walk');walk.append(manual);side.append(walk);
       }
-      const music=button(side,tr('Nhạc nhịp nhẹ','Soft rhythm'),()=>{rhythmMusic=!rhythmMusic;if(rhythmMusic)sound('beat',true);rendered=null;render();},'music');music.setAttribute('aria-pressed',String(rhythmMusic));music.append(el('span',rhythmMusic?tr('Bật','On'):tr('Tắt','Off'),'act-life-key'));
+      const music=button(tools,tr('Nhạc','Music'),()=>{rhythmMusic=!rhythmMusic;if(rhythmMusic)sound('beat',true);rendered=null;render();},'music');music.setAttribute('aria-pressed',String(rhythmMusic));music.title=tr('Nhạc nhịp','Rhythm music');music.prepend(ui3Icon('speaker',{size:18}));const musicState=el('span',rhythmMusic?tr('Bật','On'):tr('Tắt','Off'),'act-life-key');musicState.setAttribute('aria-hidden','true');music.append(musicState);
+      const primary=button(side,running?tr('Bấm nhịp','Tap'):tr('Vào nhóm tập','Join exercise'),()=>act(running?'beat':'exercise'),running?'beat-main':'exercise');primary.classList.add('act-primary');primary.setAttribute('aria-keyshortcuts','Space');if(running){const key=el('kbd','Space','act-life-key');key.setAttribute('aria-hidden','true');primary.append(key);}else primary.dataset.coach='life.exercise.join';views.primary=primary;
+      // The stage is also an immediate beat target. The footer is the sole primary.
+      if(!running)side.querySelector('[data-action="exercise"]')?.remove();
       grid.append(side);body.append(grid);views.exercise={pulse,fb,time,running,ex};
     }
     function shuttle(p,s){
@@ -341,10 +346,10 @@ export function initLife(ctx) {
       const feedbackNow=feedback&&t<feedbackUntil?feedback:null;
       if(views.exercise){
         const {pulse,fb,time,ex,running}=views.exercise,phase=ex?(((t-ex.start)%1000)+1000)%1000/1000:0;
-        if(reduce)pulse.style.setProperty('--pulse-opacity',String(phase>.18&&phase<.82?.35:1));
+        if(reduce){const opacity=String(phase>.18&&phase<.82?.35:1);if(views.exercise.opacity!==opacity){views.exercise.opacity=opacity;pulse.style.setProperty('--pulse-opacity',opacity);}}
         const text=feedbackNow?.text||(!running?tr('Vào nhóm để bắt đầu','Join to begin'):tr('Bấm khi vòng chạm viền','Tap at the rim'));
         if(fb.textContent!==text){fb.textContent=text;fb.className='act-life-feedback'+(feedbackNow?' is-'+feedbackNow.kind:'');}
-        const h=ctx.dayNight.activityHour(t),mins=morning(h)?Math.ceil((7-h)*60):0,timeText=mins?tr('Còn ','')+mins+tr(' phút',' min left'):tr('05:00–07:00 · giờ Việt Nam','05:00–07:00 Vietnam time');if(time.textContent!==timeText)time.textContent=timeText;
+        const h=ctx.dayNight.activityHour(t),mins=morning(h)?Math.ceil((7-h)*60):0,timeText=mins?tr('Còn ','')+mins+tr(' phút',' min left'):tr('Tập 05:00–07:00 giờ VN','05:00–07:00 VN time');if(time.textContent!==timeText)time.textContent=timeText;
       }
       if(views.shuttle){
         const {ball,ring,turn,fb,seats,path,s,positions}=views.shuttle,f=s?.flight,n=seats.length;
