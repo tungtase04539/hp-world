@@ -35,7 +35,10 @@ try{
     const r=await pawn.boundingBox();await p.mouse.move(r.x+r.width/2,r.y+r.height/2);await p.mouse.down();
     assert.equal(await pawn.getAttribute('aria-pressed'),'true');assert.ok(await p.locator('.xq-spot:visible').count());await p.mouse.up();
     await p.screenshot({path:path.join(out,`${name}-selected.png`)});
-    await p.locator('.xq-spot[aria-label="Đi tới cột 1, hàng 6"]').click();
+    // The compact board keeps authored legal destinations; choose the first
+    // visible dot exposed by the selected piece instead of pinning a square
+    // label that changed with the screen-reader file-number direction.
+    await p.locator('.xq-spot:visible').first().click();
     await p.waitForFunction(()=>__hp.life.states.get('chess-opera')?.game?.ply>=2);await p.waitForTimeout(500);
    }
    await p.screenshot({path:path.join(out,`${name}-last.png`)});
