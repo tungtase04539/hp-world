@@ -13,7 +13,7 @@ const {guest}=await import('../../server/test/core_util.mjs');
 const out=path.resolve(process.argv[2]||'C:/Users/Admin/hp-world-work/phaseD/ui3/fix-set/r2');
 fs.mkdirSync(out,{recursive:true});
 const root=process.cwd(),port=Number(process.env.FIXSET_PORT||16830),design='C:/Users/Admin/hp-world-work/design/v3',fallback='C:/Users/Admin/hp-world-work/phaseD/ui3/c-tokens/pages';
-assert.ok(Number.isInteger(port)&&((port>=16830&&port<=16838)||(port>=17640&&port<=17677)),'FIX-SET static port allocation');
+assert.ok(Number.isInteger(port)&&((port>=16830&&port<=16838)||(port>=17640&&port<=17677)||(port>=17880&&port<=17910)),'FIX-SET static port allocation');
 const report={head:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),method:'Real Chrome via gpulock; source game + pinned local Pages assets, real local HTTP/WS/PGlite; returning adult account and saved display preference fixtures. Clock fixture only for day/night/cache boundaries. No production calls or performance certification.',runs:[]};
 const resumeIndex=process.argv.indexOf('--resume-phone');
 if(resumeIndex>=0){

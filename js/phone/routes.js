@@ -14,7 +14,8 @@ export const PHONE_APPS = Object.freeze([
   ['photo','Máy ảnh','Camera','camera','teal'],
   ['settings','Cài đặt','Settings','settings','teal'],
   ['guide','Cẩm nang','Guide','guide','accent'],
-].map(([id,vi,en,icon,tint],i)=>Object.freeze({id,title:{vi,en},icon,tint,system:i>=12})));
+  ['wardrobe','Tủ đồ','Wardrobe','wardrobe','teal'],
+].map(([id,vi,en,icon,tint])=>Object.freeze({id,title:{vi,en},icon,tint,system:id==='settings'||id==='guide'})));
 
 export const PHONE_REDIRECTS = Object.freeze({
   maps:['maps'], map:['maps'], quests:['quests'], story:['quests','tour'],
@@ -24,7 +25,7 @@ export const PHONE_REDIRECTS = Object.freeze({
   'resident-social':['friends','classmates'], groups:['friends','groups'], friends:['friends'],
   wallet:['wallet'], 'tour-stamps':['tour-stamps'], talents:['talents'], club:['club'],
   home:['home'], quan:['quan'], activities:['activities'], 'thu-vui':['activities'], photo:['photo'],
-  settings:['settings'], guide:['guide'],
+  settings:['settings'], guide:['guide'], wardrobe:['wardrobe'],
 });
 
 export const PHONE_GROUPS = Object.freeze({

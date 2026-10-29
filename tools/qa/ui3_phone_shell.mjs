@@ -16,6 +16,7 @@ const design='C:/Users/Admin/hp-world-work/design/v3';
 fs.mkdirSync(out,{recursive:true});
 const report={revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),sourceHashes:Object.fromEntries(['css/phone.css',...['registry','home','chrome','routes','summary'].map(n=>'js/phone/'+n+'.js')].map(name=>[name,createHash('sha256').update(fs.readFileSync(path.join(root,name))).digest('hex')])),screens:[],checks:[],errors:[]};
 const tier=Number(process.env.PSHELL_TIER||1);
+const port=Number(process.env.PSHELL_PORT||15100);
 const types={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.woff2':'font/woff2','.glb':'model/gltf-binary'};
 const blobs={'171743c52d0161ca24e857f9787992e9':'wallA.jpg','9c804c54595eb9dea64b834a3f4fbc8e':'wallB.jpg','48399c4df96a2e251572f5d36397e344':'logoF2.webp','dc4d7e49603545320eaa1db05d16eae6':'logoF3.webp'};
 const server=http.createServer((req,res)=>{
@@ -35,7 +36,7 @@ const server=http.createServer((req,res)=>{
     res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'}).end(bytes);
   }catch{res.writeHead(404).end();}
 });
-await new Promise(r=>server.listen(15100,'127.0.0.1',r));
+await new Promise(r=>server.listen(port,'127.0.0.1',r));
 try{
   if(process.env.PSHELL_REFERENCES_ONLY==='1'){
     // Static approved HTML only; no WebGL or hardware GPU is opened.
@@ -44,13 +45,13 @@ try{
     try{
       const page=await browser.newPage({viewport:{width:390,height:844}});
       for(const theme of ['Day','Night']){
-        await page.goto('http://127.0.0.1:15100/reference/Phone-Home-'+theme+'.dc.html');await page.evaluate(()=>document.fonts.ready);
+        await page.goto('http://127.0.0.1:'+port+'/reference/Phone-Home-'+theme+'.dc.html');await page.evaluate(()=>document.fonts.ready);
         await page.screenshot({path:path.join(out,'reference-'+theme.toLowerCase()+'.png')});
       }
     }finally{await browser.close();}
   }else{
   for(const [width,height,mobile] of [[1280,720,false],[390,844,true]].filter(([w])=>!process.env.PSHELL_ONLY_WIDTH||Number(process.env.PSHELL_ONLY_WIDTH)===w)){
-    const g=await openGame({port:15100,quality:tier===1?'lite':'full',viewport:{width,height},mobile,seed:1828,extra:'&qaTier='+tier+'&time=12&timefreeze=1&assetsrc=pages',captureNetwork:true,blockServiceWorkers:true,
+    const g=await openGame({port,quality:tier===1?'lite':'full',viewport:{width,height},mobile,seed:1828,extra:'&qaTier='+tier+'&time=12&timefreeze=1&assetsrc=pages',captureNetwork:true,blockServiceWorkers:true,
       beforeNavigate:async pg=>{const cdp=await pg.context().newCDPSession(pg);await cdp.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-transparency',value:'no-preference'},{name:'prefers-reduced-motion',value:'no-preference'}]});}});
     try{
       assert.ok(g.hpReadyMs&&g.startReadyMs,'real game starts');
@@ -95,7 +96,7 @@ try{
       });
       assert.deepEqual(api,{header:'Chi tiết',selected:'Hai',safe:true,calls:['action','back','b']});
       report.checks.push({width,api});
-      const dockBadge=await pg.evaluate(async()=>{const p=await import('./js/phone/registry.js');p.notify({app:'maps',title:'QA notification'});return !!document.querySelector('#phoneDock [data-app="maps"] .phoneBadge');});
+      const dockBadge=await pg.evaluate(async()=>{const p=await import('./js/phone/registry.js');p.notify({app:'maps',title:'QA notification'});return !!document.querySelector('#phone.phoneNative .phoneGrid [data-app="maps"] .phoneBadge,#phone:not(.phoneNative) #phoneDock [data-app="maps"] .phoneBadge');});
       assert.ok(dockBadge);report.checks.push({width,dockBadge});
       const cdp=await g.ctx.newCDPSession(pg);
       await cdp.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-transparency',value:'reduce'},{name:'prefers-reduced-motion',value:'reduce'}]});
@@ -117,7 +118,7 @@ try{
       report.checks.push({width,realMounts:ids,escape:'pass'});
       const reference=await g.ctx.newPage();await reference.setViewportSize({width:390,height:844});
       for(const theme of ['Day','Night']){
-        await reference.goto('http://127.0.0.1:15100/reference/Phone-Home-'+theme+'.dc.html');
+        await reference.goto('http://127.0.0.1:'+port+'/reference/Phone-Home-'+theme+'.dc.html');
         await reference.evaluate(()=>document.fonts.ready);await reference.screenshot({path:path.join(out,'reference-'+theme.toLowerCase()+'.png')});
       }
       await reference.close();report.errors.push(...g.errors);
