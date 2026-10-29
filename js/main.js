@@ -1309,7 +1309,7 @@ function animate(ts) {
       gameHUD.heading(cam.yaw);
       drawMinimap(pState.pos.x, pState.pos.z, pState.mounted ? pState.mounted.heading : pState.yaw, net ? net.markers() : undefined);
       drawGuidance(camera, pState.pos);
-      updateLandmarkLabels(signs, camera, pState.pos, innerHeight);
+      updateLandmarkLabels(signs, camera, pState.pos, innerHeight, gameHUD.occluders);
     }
 
     // shadow map: mặt trời trôi rất chậm — render bóng 8Hz thay vì mỗi khung

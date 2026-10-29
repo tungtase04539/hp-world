@@ -104,3 +104,12 @@ test('collapse choices are isolated by device; legacy phone preferences and shar
   assert.equal(leanLayoutPreferences(saved,'tablet').noFade,true);
   assert.deepEqual(leanLayoutPreferences(saved,'tablet').seen,['btnJumpT']);
 });
+
+test('landmark labels yield to cached HUD rectangles without reading DOM during projection',async()=>{
+  const THREE=await import('../lib/three.module.js'),{updateLandmarkLabels}=await import('../js/landmarks.js');
+  const camera=new THREE.PerspectiveCamera(60,1280/720,.1,1000);camera.position.set(0,0,10);camera.lookAt(0,0,0);camera.updateMatrixWorld();
+  const sprite=new THREE.Sprite(new THREE.SpriteMaterial());sprite.position.set(0,0,0);
+  updateLandmarkLabels([{sprite}],camera,{x:100,z:100},720);assert.equal(sprite.visible,true);
+  updateLandmarkLabels([{sprite}],camera,{x:100,z:100},720,[{left:620,right:660,top:330,bottom:390}]);assert.equal(sprite.visible,false);
+  updateLandmarkLabels([{sprite}],camera,{x:100,z:100},720,[{left:0,right:100,top:0,bottom:100}]);assert.equal(sprite.visible,true);
+});

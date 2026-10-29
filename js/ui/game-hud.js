@@ -223,8 +223,17 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
   settings(document.getElementById('settingsDialog'));
   onLangChange(()=>{document.querySelectorAll('.hud-settings').forEach(n=>{const host=n.parentNode;n.remove();settings(host);});render();});
   let previousMotion;
+  const occluders=[];
+  function updateOccluders(){
+    occluders.length=0;
+    for(const selector of ['#hud-top','#hud-objective','#hud-map','#hud-bottom > .hud-toggle','.u3-pc-driving','#prompt']){
+      const element=document.querySelector(selector);
+      if(element?.checkVisibility({checkVisibilityCSS:true})&&!element.closest('[hidden],.hidden'))occluders.push(element.getBoundingClientRect());
+    }
+  }
   function update({weather,clock,yaw=0,moving=false,playerId='solo',playerName,avatarGender='male',progress=0,mic,nearPin=false,news=false,place,mounted}={}) {
     if(previousMotion!==moving){previousMotion=moving;document.dispatchEvent(new CustomEvent('hp:hud-motion',{detail:moving}));}
+    updateOccluders();
     pcHUD.update({weather,clock,place,mounted,playerId,idle:prefs.auto&&performance.now()-lastAction>=6000});
     if(!hud.classList.contains('hidden')) move('demoToolbar','right');
     const banner=document.getElementById('banner');groups.top.classList.toggle('has-news',folded(prefs,'top',strolling)&&(!banner.classList.contains('hidden')||notices.top>0));
@@ -245,5 +254,5 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
     hud.classList.toggle('hud-moving',prefs.auto&&strolling);
     const next=document.getElementById('chatLog');if(next!==log){log=next;logObserver.disconnect();if(log)logObserver.observe(log,{childList:true});}
   }
-  render(); initLeanHUD({hud,groups,toggles,objective,layout}); instance={update,wake,settings,heading};return instance;
+  render(); initLeanHUD({hud,groups,toggles,objective,layout}); instance={update,wake,settings,heading,occluders};return instance;
 }
