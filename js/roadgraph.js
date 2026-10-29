@@ -126,6 +126,20 @@ export function buildRoadGraph(roads, { radius = 1600, margin = 80, groundLevel 
     l.pts = out;
   }
   // --- 4. nút (khoá = ô lượng tử 1,5 m + CỤM CAO ĐỘ: 2 tuyến khác tầng có đỉnh trùng ô → 2 nút riêng) ---
+  // Quantisation alone splits points on opposite sides of a cell boundary,
+  // even when a T endpoint is less than one metre from its inserted vertex.
+  // Canonicalise neighbouring cells before counting shared vertices so these
+  // almost-coincident road ends have one real junction and one legal exit.
+  const snaps=new Map();
+  for(const l of lines)for(const p of l.pts){
+    const ix=Math.floor(p[0]/Q),iz=Math.floor(p[1]/Q),y=lvOf(p);let best=null,dist=Q*Q;
+    for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)for(const q of snaps.get(`${ix+dx},${iz+dz}`)||[]){
+      const d=(q[0]-p[0])**2+(q[1]-p[1])**2;
+      if(d<dist&&Math.abs(lvOf(q)-y)<=LV_TOL){best=q;dist=d;}
+    }
+    if(best){p[0]=best[0];p[1]=best[1];}
+    else{const k=`${ix},${iz}`;let a=snaps.get(k);if(!a)snaps.set(k,a=[]);a.push(p);}
+  }
   const qk = (x, z) => `${Math.round(x / Q)},${Math.round(z / Q)}`;
   // A painted signal may lie at an existing interior vertex touched by just one
   // polyline. T insertion skips bridge-trimmed ends, so useAt alone never splits

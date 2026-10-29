@@ -9583,6 +9583,7 @@ The exercise ring uses a compositor transform animation with a negative delay fr
 
 ## 2026-10-29 TRAFFIC-R4
 
+- R4C continuation: canonicalise same-level road vertices in neighbouring 1.5 m cells before splitting edges. A T endpoint and its inserted vertex must not become separate dead ends simply because they straddle a quantisation boundary. Regression `tests/net/traffic_graph.test.mjs` also keeps elevated crossings disconnected. This closes a topology defect; the unchanged cumulative-progress stall tests remain the acceptance gate.
 - R4C keeps the R3A deterministic signal and lane reservation model while recording a `grantAt` timestamp on every admitted movement; ring release sorts by the latest grant and includes leader, conflict, exit-tail, pedestrian, lateral/slot, yield and parked-car waits in its dependency graph.
 - U-turn followers guard the leader's swept body across the edge transition. The jam harness samples overlap and wrong-way on every 20 Hz simulation step and reports exact movement-conflict vehicle-seconds beside the legacy directional proxy.
 - A breaker replan remains pending until a different route is actually admitted; failed replans are eligible for the next bounded breaker action. R4C evidence and the final ship decision live outside Git under `phaseD/traffic-r4c-out`.
