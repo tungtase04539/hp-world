@@ -50,6 +50,25 @@ async function captureHeads(name,period,x,z,row){
  await game.pg.evaluate(()=>{__hp._aerialCam=null;});save();
 }
 
+async function watchPedestrians(x,z,row){
+ row.pedestrianCycle=await game.pg.evaluate(async([x,z])=>{
+  const hp=__hp,{signalState,trafficNow}=await import('./js/traffic_rules.js'),{SIGNAL_SLOTS}=await import('./js/traffic_signals.js');
+  const lamps=hp.scene.getObjectByName('traffic_signal_lamps'),poles=lamps.userData.signals;
+  const index=poles.findIndex(s=>Math.hypot(s.jx-x,s.jz-z)<3);if(index<0)throw Error('pedestrian pole missing');
+  const pole=poles[index],start=trafficNow(),duration=(pole.plan?.C||pole.plan?.cycle||84)+1,samples=[],colour=new hp.THREE.Color();
+  while(trafficNow()-start<duration){
+   const now=trafficNow(),st=signalState(pole,now),base=index*SIGNAL_SLOTS.count+SIGNAL_SLOTS.pedestrian;
+   lamps.getColorAt(base,colour);const red=colour.r>.5&&colour.r>colour.g*2;
+   lamps.getColorAt(base+9,colour);const green=colour.g>.5&&colour.g>colour.r*2;
+   const rendered=poles[index],stable=Math.abs(rendered.pedestrian-st.walk)===0;
+   samples.push({time:now,vehicle:st.vehicle,walk:st.walk,remaining:st.walkRemaining,red,green,stable,
+    valid:stable&&((st.walk&&!red&&(green||rendered.blink))||(!st.walk&&red&&!green))&&!(st.walk&&st.vehicle!==0)});
+   await new Promise(r=>setTimeout(r,250));
+  }
+  return {duration:trafficNow()-start,samples,pass:samples.filter(s=>s.stable).every(s=>s.valid)&&samples.some(s=>s.walk)&&samples.some(s=>!s.walk)};
+ },[x,z]);save();
+}
+
 try{
  await serve(current,PORT);if(baseline)await serve(current,PORT+1,baseline);
  // Sequential fresh browsers, both revisions in the same process/adapter/quality/viewport.
@@ -68,6 +87,7 @@ try{
    if(revision==='current'&&pair===revisions.lastIndexOf('current')){
     await captureWide(name,'day',x,z);
     await captureHeads(name,'day',x,z,row.views.at(-1));
+    await watchPedestrians(x,z,row.views.at(-1));
    }
   }
   await game.close();game=null;
@@ -78,11 +98,12 @@ try{
  if(!game.hpReadyMs)throw Error('night world not ready');
  for(const[name,x,z]of [['central',-35,79],['dbp',53,-459],['caudat',326.2171920320431,606.5328376374802]]){
   await game.pg.evaluate(([x,z])=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();__hp.camOcclusion(false);__hp.teleport(x,z,1,.3,35);},[x,z]);await game.pg.waitForTimeout(4500);await captureWide(name,'night',x,z);
-  const observation=await game.pg.evaluate(()=>({tier:__hp.tier,gpu:__hp.gpu,stats:__hp.traffic.stats(),check:__hp.traffic.check(),diag:__hp.diag()}));night.views.push({name,...observation});await captureHeads(name,'night',x,z,night.views.at(-1));save();
+  const observation=await game.pg.evaluate(()=>({tier:__hp.tier,gpu:__hp.gpu,stats:__hp.traffic.stats(),check:__hp.traffic.check(),diag:__hp.diag()}));night.views.push({name,...observation});await captureHeads(name,'night',x,z,night.views.at(-1));await watchPedestrians(x,z,night.views.at(-1));save();
  }
  await game.close();game=null;
  try{const result=await promisify(execFile)(process.execPath,['tools/diag.mjs','--port',String(PORT),'--quality','lite'],{cwd:current,timeout:180000,maxBuffer:8*1024*1024});fs.writeFileSync(path.join(evidence,'diag-lite.log'),result.stdout+'\n'+result.stderr);report.diagExit=0;}catch(error){fs.writeFileSync(path.join(evidence,'diag-lite.log'),(error.stdout||'')+'\n'+(error.stderr||''));report.diagExit=error.code||1;}
   report.meshChecks=report.runs.flatMap(r=>r.views).flatMap(v=>v.heads||[]).every(h=>h.phase.rendered.headsAgree&&h.phase.rendered.digitsCorrect);
-  if(!report.meshChecks)process.exitCode=1;
+  report.pedestrianChecks=report.runs.flatMap(r=>r.views).filter(v=>v.pedestrianCycle).length===6&&report.runs.flatMap(r=>r.views).filter(v=>v.pedestrianCycle).every(v=>v.pedestrianCycle.pass);
+  if(!report.meshChecks||!report.pedestrianChecks)process.exitCode=1;
 } catch(error){report.failure=String(error.stack||error);process.exitCode=1;save();}
 finally{if(game)await game.close();for(const server of servers)await new Promise(resolve=>server.close(resolve));save();}
