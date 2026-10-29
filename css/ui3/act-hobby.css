@@ -170,3 +170,21 @@
  .hobby-fish-grid{display:flex;flex-direction:column}
  .hobby-fish-grid>.hobby-sidebar{flex-direction:row}
 }
+
+/* Kite: field plus real released line;45m input bound comes from gameplay. */
+.hobby-kite-grid{flex:1;overflow:auto;overscroll-behavior:contain}
+.hobby-kite-field{min-height:260px}
+.hobby-line-card{gap:var(--space-2)}
+.hobby-line-card h3{font:var(--label-weight) var(--label-size)/var(--label-line) var(--font-ui)}
+.hobby-data{font:var(--data-l-weight) var(--data-l-size)/var(--data-l-line) var(--font-data);font-variant-numeric:tabular-nums}
+.hobby-kite-card{padding:var(--space-2) var(--space-3);min-height:48px}
+.hobby-kite-card .hobby-primary{min-height:44px!important}
+.hobby-shop{padding:0 var(--space-3);border-radius:var(--radius-icon)}
+@media(max-width:700px) and (min-height:501px){
+ .hobby-kite-grid{display:flex;flex-direction:column}
+ .hobby-kite-field{min-height:150px}
+}
+@media(max-height:500px){
+ .hobby-kite-grid{display:grid;grid-template-columns:minmax(0,1fr) 232px}
+ .hobby-kite-field{min-height:160px}
+}
