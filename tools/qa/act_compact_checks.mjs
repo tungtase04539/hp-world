@@ -43,6 +43,9 @@ try{
    }
    row.outsidePixels={compared,different};assert.equal(different,0,'no HUD pixels outside the panel');
    await p.locator('.act-shrink').click();await p.waitForTimeout(160);row.afterMinimize=await p.evaluate(hud);assert.deepEqual(row.afterMinimize,row.before);assert.equal(await p.locator('#activityMinimized').isVisible(),true);
+   await p.evaluate(async()=>(await import('/js/phone/registry.js')).openPhone('activities'));await p.locator('#phone:not([hidden])').waitFor();
+   row.pillHiddenForPhone=await p.locator('#activityMinimized').evaluate(e=>{e.focus();return getComputedStyle(e).visibility==='hidden'&&document.activeElement!==e;});assert.ok(row.pillHiddenForPhone,'minimised pill cannot cover or take focus from the phone');
+   await p.evaluate(async()=>(await import('/js/phone/registry.js')).closePhone());assert.equal(await p.locator('#activityMinimized').isVisible(),true);
    await p.locator('#activityMinimized').click();await p.waitForTimeout(160);assert.ok(await p.locator('#activityOverlay').isVisible());
    await p.locator('.act-exit').click();await p.waitForTimeout(160);row.afterClose=await p.evaluate(hud);assert.deepEqual(row.afterClose,row.before);assert.equal(await p.locator('#activityMinimized').count(),0);
    await p.emulateMedia({reducedMotion:'reduce'});

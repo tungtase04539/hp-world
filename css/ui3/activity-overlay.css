@@ -104,6 +104,7 @@
 .act-help-panel li+li{margin-top:var(--space-1)}
 .act-sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 .act-minimized{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:1200;display:flex;align-items:center;gap:var(--space-2);min-height:48px;max-width:calc(100vw - 24px);padding:var(--space-2) var(--space-4);border:1px solid var(--activity-edge);border-radius:var(--radius-pill);background:var(--glass-solid);color:var(--ink);box-shadow:var(--activity-shadow);font:var(--label-weight) var(--label-size)/var(--label-line) var(--font-ui);cursor:pointer;touch-action:manipulation}
+body:has(#phone:not([hidden])) .act-minimized{visibility:hidden;pointer-events:none}
 @media(min-width:701px) and (min-height:501px) and (orientation:portrait){
  .act-overlay{width:min(760px,calc(100vw - 2*max(32px,10vw)))}
  .act-overlay:where(.act-chess){width:min(640px,calc(100vw - 2*max(32px,10vw)));height:min(76dvh,calc(100dvh - 160px),760px)}
