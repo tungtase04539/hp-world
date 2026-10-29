@@ -217,7 +217,6 @@ body:has(#phone.phoneNative[data-phone-layout=portrait]:is([data-detent=half],[d
 #phone.phoneNative .phoneBrand{width:36px;height:36px}
 .phoneHomeWeather{display:flex;align-items:center;gap:var(--space-1);flex-wrap:wrap}
 #phone.phoneNative .phoneGrid{gap:var(--space-3) var(--space-1);margin:var(--space-2) 0}
-#phone.phoneNative .phoneSystem{display:none}
 #phone.phoneNative .phoneTile{min-width:0;min-height:76px;font-size:calc(var(--micro-size) * var(--pc-size-text-scale,1));line-height:calc(var(--label-line) * var(--pc-size-text-scale,1));gap:var(--space-1);overflow-wrap:anywhere}
 #phone.phoneNative .phoneTile>span:last-child{white-space:normal}
 #phone.phoneNative .phoneTileDetail{display:block;max-width:100%;color:var(--ink-2);font:600 var(--micro-size)/var(--micro-line) var(--font-data)}

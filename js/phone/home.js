@@ -92,6 +92,7 @@ export function renderPhoneHome(host,{game,apps,lang,objective={},talent,stampTo
   const system=el('nav','phoneSystem');system.setAttribute('aria-label',tr('Hệ thống','System'));
   for(const app of apps.filter(a=>!native&&a.system&&!['maps','messages','photo','settings'].includes(a.id))){const item=link(app.id,'phoneSystemLink');item.append(icon(app.icon,{size:18}),el('span','',name(app)));system.append(item);}
   for(const [id,vi,en,glyph] of [['btnChat','Trò chuyện','Chat','messages'],['demoFeedbackButton','Góp ý','Feedback','guide']]){
+    if(native&&id==='btnChat')continue;
     if(!document.getElementById(id))continue;
     const item=button(undefined,'phoneSystemLink',()=>{document.getElementById('phoneClose').click();document.getElementById(id)?.click();});item.dataset.coach='phone.dock.'+id;item.append(icon(glyph,{size:18}),el('span','',tr(vi,en)));system.append(item);
   }
