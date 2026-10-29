@@ -337,7 +337,7 @@ export function drawGuidance(camera,p) {
   turn.hidden=false;const label=`${nextTurn(p,near)} · ${Math.ceil(near.remaining/routeSpeed(p)/60)} ${local('phút','min')}`;if(turn.textContent!==label)turn.textContent=label;
   if(!state.arrows||state.mode==='boat')return;
   const project=(pt)=>{v3.set(pt[0],groundHeightNoDeck(pt[0],pt[1])+.28,pt[1]).project(camera);return v3.z<1&&v3.z>-1?[w*(v3.x+1)/2,h*(1-v3.y)/2]:null;};
-  for(let d=near.along+12;d<Math.min(near.along+100,state.route.metres);d+=14){
+  for(let d=near.along+12;d<Math.min(near.along+30,state.route.metres);d+=14){
     const a=project(atDistance(state.route.points,d)),b=project(atDistance(state.route.points,d+4));if(!a||!b)continue;
     const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(len<1||len>100)continue;
     o.save();o.translate(a[0],a[1]);o.rotate(Math.atan2(dy,dx)+Math.PI/2);o.globalAlpha=Math.max(.24,.60-(d-near.along)/380);o.fillStyle='#ffe2a1';o.shadowColor='#ffe1a0';o.shadowBlur=8;o.beginPath();o.moveTo(0,-11);o.lineTo(8,9);o.lineTo(0,4);o.lineTo(-8,9);o.closePath();o.fill();o.restore();

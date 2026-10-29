@@ -165,7 +165,11 @@ function bindUi() {
   press(els.jump, pressJump);
   press(els.horn, pressJump);
   press(els.ride, () => { if (slot === 'call') byId('btnMoto')?.click(); else pressInteract(true); });
+  let chatHold,chatHeld=false;
+  els.chat.addEventListener('pointerdown',()=>{chatHeld=false;chatHold=setTimeout(async()=>{chatHeld=true;cancelGestures();(await import('./wheel.js')).openWheel();},500);});
+  for(const event of ['pointerup','pointercancel','pointerleave'])els.chat.addEventListener(event,()=>clearTimeout(chatHold));
   els.chat.addEventListener('click', () => {
+    if(chatHeld){chatHeld=false;return;}
     cancelGestures();
     document.dispatchEvent(new CustomEvent('hp:hud-open', { detail: 'bottom' }));
     byId('btnChat')?.click();

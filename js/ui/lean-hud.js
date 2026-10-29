@@ -1,22 +1,26 @@
 import {icon} from '../ui3/icon.js';
 import {lang, onLangChange} from '../i18n.js';
-import {readLeanPreferences, saveLeanPreferences, leanState, IDLE_MS} from './lean-hud-state.js';
+import {readLeanPreferences, saveLeanPreferences, leanLayoutPreferences, leanState, IDLE_MS} from './lean-hud-state.js';
 
 const tr = (vi, en) => lang === 'en' ? en : vi;
 const setText = (el, value) => { if (el.textContent !== value) el.textContent = value; };
 
-// Mounted only when the input controller selects body.touch. Desktop markup,
-// handlers and styles remain owned by the existing HUD.
+// Shared collapse/fade controller; geometry is selected by the HUD layout.
 export function initLeanHUD({hud, groups, toggles, objective, layout = null}) {
   let activeLayout = layout || (document.body.classList.contains('touch') ? {kind:'phone'} : {kind:'pc'});
-  let active = false, prefs, timer, titleTimer, idle = false, showTitle = false;
+  let active = false, prefs, timer, titleTimer, stopTimer, moving=null, idle = false, showTitle = false;
   let guide, copy, distance, ring, objectiveData = null, turn = null, stampCount = null;
   let nearTurn = false, queued = false;
   const sourceTitle = objective.querySelector('strong');
   const sourceDistance = objective.querySelector('small');
   const button = objective.querySelector('.hud-objective-open');
   document.addEventListener('hp:hud-objective', e => { if (!active) objectiveData = {...objectiveData, ...e.detail}; });
-  const save = () => { prefs.seen = readLeanPreferences().seen; saveLeanPreferences(prefs); };
+  const read=()=>leanLayoutPreferences(readLeanPreferences(),activeLayout.kind);
+  const save = () => {
+    const shared=readLeanPreferences();prefs.seen=shared.seen;prefs.layouts=shared.layouts;
+    prefs.layouts[activeLayout.kind]=Object.fromEntries(['mapCollapsed','statusCollapsed','guidanceCollapsed'].map(key=>[key,prefs[key]]));
+    saveLeanPreferences(prefs);
+  };
   function render() {
     if (!active) return;
     const state = leanState(prefs, {idle, nearTurn});
@@ -36,6 +40,7 @@ export function initLeanHUD({hud, groups, toggles, objective, layout = null}) {
     if (!active) return;
     clearTimeout(timer);
     if (idle) { idle = false; render(); }
+    if(activeLayout.kind==='pc'&&moving===false)return;
     timer = setTimeout(() => { idle = true; render(); }, IDLE_MS);
   }
   function guidance() {
@@ -58,6 +63,7 @@ export function initLeanHUD({hud, groups, toggles, objective, layout = null}) {
     if (ring.style.getPropertyValue('--lean-progress') !== angle) ring.style.setProperty('--lean-progress', angle);
     const aria = [title, text !== title ? text : '', distance.textContent, counts ? counts[0] : ''].filter(Boolean).join(' · ');
     button.setAttribute('aria-label', aria + ' · ' + tr('Chạm để thu gọn hoặc mở rộng', 'Tap to collapse or expand'));
+    button.title=aria;
     const has = !!text;
     if (objective.hidden !== !has) objective.hidden = !has;
     if (wasNear !== nearTurn) render();
@@ -87,7 +93,7 @@ export function initLeanHUD({hud, groups, toggles, objective, layout = null}) {
     // wait for the real `body.touch` signal from input.js.
     const touchLayout = activeLayout.kind === 'phone' || activeLayout.kind === 'tablet';
     if (active || (touchLayout && !document.body.classList.contains('touch'))) return;
-    active = true; prefs = readLeanPreferences(); hud.classList.add('lean-touch');
+    active = true; prefs = read(); hud.classList.add('lean-touch');
     hud.classList.add('lean-' + activeLayout.kind);
     guide = document.createElement('span'); guide.className = 'lean-guide';
     ring = document.createElement('span'); ring.className = 'lean-guide-ring'; ring.setAttribute('aria-hidden', 'true'); ring.append(icon('flag', {size:18}));
@@ -115,10 +121,18 @@ export function initLeanHUD({hud, groups, toggles, objective, layout = null}) {
       guidance();
     });
     document.addEventListener('pointerdown', wake, {capture:true, passive:true});
-    document.addEventListener('pointermove', e => { if (e.buttons) wake(); }, {capture:true, passive:true});
+    document.addEventListener('pointermove', e => { if (e.buttons||activeLayout.kind==='pc'&&e.target.closest?.('#hud-top,#hud-map,#hud-objective,#hud-bottom')) wake(); }, {capture:true, passive:true});
     document.addEventListener('hp:hud-wake', wake);
-    document.addEventListener('hp:hud-lean-preference', () => { prefs = readLeanPreferences(); render(); wake(); });
-    window.addEventListener('storage', () => { prefs = readLeanPreferences(); render(); });
+    document.addEventListener('hp:hud-motion',e=>{
+      if(activeLayout.kind!=='pc'||moving===e.detail)return;
+      moving=e.detail;clearTimeout(stopTimer);clearTimeout(timer);
+      if(moving)timer=setTimeout(()=>{idle=true;render();},IDLE_MS);
+      else stopTimer=setTimeout(wake,1000);
+    });
+    document.addEventListener('hp:hud-news',wake);
+    window.addEventListener('hp3d:stamp-added',wake);
+    document.addEventListener('hp:hud-lean-preference', () => { prefs = read(); render(); wake(); });
+    window.addEventListener('storage', () => { prefs = read(); render(); });
     onLangChange(() => { render(); guidance(); });
     discover(); guidance(); render(); wake();
   }
@@ -129,7 +143,7 @@ export function initLeanHUD({hud, groups, toggles, objective, layout = null}) {
     for (const kind of ['phone', 'tablet', 'pc']) hud.classList.toggle('lean-' + kind, kind === next.kind);
     discover();
     activate();
-    if (active) { render(); guidance(); }
+    if (active) { prefs=read();render(); guidance(); }
   });
   new MutationObserver(activate).observe(document.body, {attributes:true, attributeFilter:['class']});
   activate();

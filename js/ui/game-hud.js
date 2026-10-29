@@ -28,6 +28,10 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
   const save = () => { try { localStorage.setItem('hp3d.hud.v1.'+owner,JSON.stringify(prefs)); } catch {} };
   hud.classList.add('pc-game-hud');
   hud.dataset.hudLayout = layout.kind;
+  const lastInput=kind=>{if(document.body.dataset.hudInput!==kind)document.body.dataset.hudInput=kind;};
+  document.addEventListener('keydown',()=>lastInput('keyboard'),true);
+  document.addEventListener('pointerdown',e=>lastInput(e.pointerType==='touch'?'touch':'mouse'),{capture:true,passive:true});
+  document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')lastInput('mouse');},{passive:true});
   window.addEventListener('resize', () => {
     const next = applyHUDLayout(hudLayout());
     layout = next;
@@ -44,6 +48,11 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
     toggle.onclick = () => { if(id==='right'){openPhone('settings');return;} if(id==='map'){openPhone('maps');document.dispatchEvent(new CustomEvent('hp:coach-event',{detail:{event:'hud:map'}}));return;} const open = folded(prefs,id,strolling); prefs.collapsed[id] = !open; prefs.manual[id] = open; if(open){notices[id]=0;groups[id].classList.remove('has-news');} if(id==='bottom') unread=0; save(); wake(); render(); if(!open)toggle.focus(); };
   }
   const move = (id,group) => {const node=document.getElementById(id); if(node && node.parentNode !== bodies[group]) bodies[group].append(node);};
+  // One social control: tap opens chat, hold opens the existing phrase wheel.
+  let chatHold,chatHeld=false;
+  toggles.bottom.onclick=()=>{if(chatHeld){chatHeld=false;return;}document.getElementById('btnChat')?.click();toggles.bottom.blur();};
+  toggles.bottom.addEventListener('pointerdown',e=>{if(e.button!==0)return;chatHeld=false;chatHold=setTimeout(()=>{chatHeld=true;import('./wheel.js').then(m=>m.openWheel());},500);});
+  for(const event of ['pointerup','pointercancel','pointerleave'])toggles.bottom.addEventListener(event,()=>clearTimeout(chatHold));
   const talentBonus=document.createElement('small');talentBonus.className='talent-xp-bonus';talentBonus.hidden=true;bodies.left.append(talentBonus);
   let talentBonusPct=0,talentBonusTimer;
   window.addEventListener('hp3d:talent-state',event=>{
@@ -66,7 +75,7 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
   function objectiveLabels(){objectiveFold.ariaLabel=text(objective.classList.contains('is-compact')?['Mở rộng mục tiêu','Expand objective']:['Thu gọn mục tiêu','Collapse objective']);objectiveFold.setAttribute('aria-expanded',String(!objective.classList.contains('is-compact')));if(!objectiveTitle.textContent){objectiveTitle.textContent=text(['Khám phá phố Cảng','Explore the port city']);objectiveTask.textContent=text(['Mở Nhiệm vụ & sổ tay','Open Quests & notebook']);}}
   document.addEventListener('hp:hud-objective',e=>{const d=e.detail||{},changed=lastObjectiveTitle!==d.title;lastObjectiveTitle=d.title;objectiveTitle.textContent=d.title||'';objectiveTitle.prepend(icon('flag',{size:14}));objectiveTask.textContent=d.task===d.title?'':d.task||'';if(changed||d.distance!==undefined)objectiveDistance.textContent=d.distance||'';});
   objectiveLabels();objectiveTitle.prepend(icon('flag',{size:14}));
-  const pcHUD=initPCHUD(hud,{wake:()=>wake(),openPhone,readWallet,isModalOpen});
+  const pcHUD=initPCHUD(hud,{wake:()=>{wake();document.dispatchEvent(new Event('hp:hud-wake'));},openPhone,readWallet,isModalOpen});
   const identity=document.createElement('div'); identity.className='hud-identity';
   const avatar=document.createElement('span'); avatar.className='hud-avatar';
   avatar.setAttribute('aria-hidden','true');
@@ -91,7 +100,7 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
   document.addEventListener('hp:hud-wake',wake);
   document.addEventListener('hp:hud-open',e=>{const id=e.detail;if(GROUPS.includes(id)){prefs.collapsed[id]=false;prefs.manual[id]=true;hidden=false;notices[id]=0;save();wake();render();}});
   document.addEventListener('hp:hud-news',e=>{const {group,count}=e.detail||{};if(GROUPS.includes(group)){notices[group]=Math.max(0,Number(count)||0);groups[group].classList.toggle('has-news',notices[group]>0);wake();}});
-  document.addEventListener('hp:voice-speaking',e=>groups.bottom.classList.toggle('mic-live',e.detail===true));
+  document.addEventListener('hp:hud-mic',e=>{groups.bottom.classList.toggle('mic-live',e.detail===true);document.getElementById('touchChatT')?.classList.toggle('mic-live',e.detail===true);});
   const restore=document.createElement('button'); restore.type='button'; restore.id='hud-restore'; restore.append(icon('eye-off')); hud.append(restore);
   restore.onclick=()=>{hidden=false;wake();render();toggles.right.focus();};
   const saveReminder=document.createElement('button');saveReminder.type='button';saveReminder.id='hud-save';saveReminder.className='hud-toggle';saveReminder.append(icon('save'));saveReminder.hidden=true;hud.append(saveReminder);
@@ -138,7 +147,7 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
       coachOpen[id]=!closed;
       groups[id].classList.toggle('is-folded',closed); bodies[id].inert=closed; bodies[id].setAttribute('aria-hidden',String(closed));
       const label=text(labels[id])+' · '+prefs.keys[id]; toggles[id].title=label; toggles[id].setAttribute('aria-label',label); toggles[id].setAttribute('aria-expanded',String(!closed));
-      toggles[id].setAttribute('aria-keyshortcuts',layout.kind === 'pc' && id === 'map' ? 'M' : prefs.keys[id]);
+      toggles[id].setAttribute('aria-keyshortcuts',layout.kind === 'pc' && id === 'map' ? 'M' : id==='bottom'?'T':prefs.keys[id]);
       if(id==='right'){toggles[id].title=toggles[id].ariaLabel=text(labels.right)+' · '+prefs.keys.right;toggles[id].removeAttribute('aria-expanded');toggles[id].removeAttribute('aria-controls');}
     }
     hud.classList.toggle('hud-away',hidden); hud.classList.toggle('hud-strolling',strolling);
@@ -213,7 +222,9 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
   document.addEventListener('hp:hud-settings',e=>settings(e.detail));
   settings(document.getElementById('settingsDialog'));
   onLangChange(()=>{document.querySelectorAll('.hud-settings').forEach(n=>{const host=n.parentNode;n.remove();settings(host);});render();});
+  let previousMotion;
   function update({weather,clock,yaw=0,moving=false,playerId='solo',playerName,avatarGender='male',progress=0,mic,nearPin=false,news=false,place,mounted}={}) {
+    if(previousMotion!==moving){previousMotion=moving;document.dispatchEvent(new CustomEvent('hp:hud-motion',{detail:moving}));}
     pcHUD.update({weather,clock,place,mounted,playerId,idle:prefs.auto&&performance.now()-lastAction>=6000});
     if(!hud.classList.contains('hidden')) move('demoToolbar','right');
     const banner=document.getElementById('banner');groups.top.classList.toggle('has-news',folded(prefs,'top',strolling)&&(!banner.classList.contains('hidden')||notices.top>0));

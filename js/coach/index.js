@@ -11,7 +11,7 @@ export function createCoach({ document:doc = document, window:win = window, worl
   const raise=()=>{if(!root.hidden&&root.showPopover){root.hidePopover();root.showPopover();}};
   doc.addEventListener('hp3d:activity-open',raise);
   const ring=root.querySelector('.coach-ring'),tip=root.querySelector('.coach-tip'),copy=root.querySelector('.coach-copy'),edge=root.querySelector('.coach-edge');
-  if(doc.body?.classList?.contains('touch')){
+  {
     const dismiss=doc.createElement('button');dismiss.type='button';dismiss.className='lean-coach-close';dismiss.textContent='×';dismiss.setAttribute('aria-label',doc.documentElement?.lang==='en'?'Dismiss hint':'Đóng gợi ý');
     dismiss.onclick=()=>{doc.querySelector('[data-coach="resident.later"]')?.click();clear();};tip.append(dismiss);
   }

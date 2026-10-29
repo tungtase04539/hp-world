@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { hudLayout } from '../js/ui/hud-layout.js';
-import { leanPreferences, leanState } from '../js/ui/lean-hud-state.js';
+import { leanPreferences, leanLayoutPreferences, leanState } from '../js/ui/lean-hud-state.js';
 import { shouldShowExperienceSign, worldWaypoint } from '../js/discover_actions.js';
 
 function env({ width, height, touch = false, coarse = false, fine = true }) {
@@ -93,4 +93,14 @@ test('touch laptop controls can be hidden without changing its PC layout', () =>
   assert.match(input, /hudLayout\(\)\.kind !== 'pc'/);
   assert.match(input, /classList\.remove\('touch'\)/);
   assert.match(input, /pointerdown', hideTouchUIOnPCInput/);
+});
+
+test('collapse choices are isolated by device; legacy phone preferences and shared accessibility survive',()=>{
+  const saved=leanPreferences({mapCollapsed:true,noFade:true,seen:['btnJumpT'],layouts:{pc:{guidanceCollapsed:true},tablet:{statusCollapsed:true}}});
+  assert.equal(leanLayoutPreferences(saved,'phone').mapCollapsed,true);
+  assert.equal(leanLayoutPreferences(saved,'pc').mapCollapsed,false);
+  assert.equal(leanLayoutPreferences(saved,'pc').guidanceCollapsed,true);
+  assert.equal(leanLayoutPreferences(saved,'tablet').statusCollapsed,true);
+  assert.equal(leanLayoutPreferences(saved,'tablet').noFade,true);
+  assert.deepEqual(leanLayoutPreferences(saved,'tablet').seen,['btnJumpT']);
 });

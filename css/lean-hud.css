@@ -1,4 +1,4 @@
-/* HUD-Lean boards, 29/10. Every override is restricted to the touch HUD.
+/* HUD-Lean boards, 29/10. Device classes select phone, tablet and PC geometry.
    Keep the perimeter containers intact for activity-overlay hide selectors. */
 body.touch:not(.touch-pc) {
   --lean-top: max(60px, calc(env(safe-area-inset-top) + 6px));
@@ -116,37 +116,38 @@ body.touch:not(.touch-pc) :is(#phoneLauncher, #hud-objective button, #hud-map bu
 
 /* Tablet touch layout: the phone rules above stay compact, while the larger
    short side gets a 96 px map and thumb-zone controls. */
-body.touch-tablet {
+body.touch.touch-tablet:not(.touch-pc) {
   --lean-top: 32px; --lean-left: 24px; --lean-right: 24px; --lean-bottom: 32px;
 }
-body.touch-tablet #hud #hud-top { top: var(--lean-top); left: var(--lean-left); height: 48px; }
-body.touch-tablet #hud #phoneLauncher { width: 48px; height: 48px; min-width: 48px; min-height: 48px; }
-body.touch-tablet #hud #hud-top-body { height: 48px; }
-body.touch-tablet #hud #hud-map { top: var(--lean-top); right: var(--lean-right); width: 96px; height: 96px; }
-body.touch-tablet #hud #hud-map .hud-body,
-body.touch-tablet #hud #minimap { width: 96px !important; height: 96px !important; }
-body.touch-tablet #hud #hud-map > .hud-toggle { width: 96px; height: 96px; }
-body.touch-tablet #hud #hud-map.lean-collapsed,
-body.touch-tablet #hud #hud-map.lean-collapsed > .hud-toggle { width: 52px; height: 52px; }
-body.touch-tablet #hud #hud-objective { top: 88px; max-width: min(440px, calc(100vw - 120px)); height: 48px; min-height: 48px; }
-body.touch-tablet #hud #hud-objective .hud-objective-open,
-body.touch-tablet #hud #hud-objective .lean-guide { height: 48px; min-height: 48px; }
-body.touch-tablet .u3-touch-chat { width: 52px; height: 52px; }
-body.touch-tablet .u3-touch-chat #touchChatT { width: 52px; height: 52px; min-width: 52px; min-height: 52px; }
-body.touch-tablet #touchControls { --touch-right: 48px; --touch-bottom: 32px; }
-body.touch-tablet #touchControls #joystick { width: 132px; height: 132px; }
-body.touch-tablet #touchControls #joystick.idle { left: 24px; top: calc(100% - 262px); width: 132px; height: 132px; }
-body.touch-tablet #touchControls #joyKnob { width: 52px; height: 52px; }
-body.touch-tablet #touchControls :is(#ctxBtn, #btnHorn) { width: 72px !important; height: 72px !important; min-width: 72px; min-height: 72px; right: 48px; bottom: 32px; }
-body.touch-tablet #touchControls #btnJumpT { width: 56px !important; height: 56px !important; min-width: 56px; min-height: 56px; right: 168px; bottom: 52px; }
-body.touch-tablet #touchControls #btnRideT { width: 56px !important; height: 56px !important; min-width: 56px; min-height: 56px; right: 40px; bottom: 184px; }
+body.touch.touch-tablet:not(.touch-pc) #hud #hud-top { top: var(--lean-top); left: var(--lean-left); height: 48px; }
+body.touch.touch-tablet:not(.touch-pc) #hud #phoneLauncher { width: 48px; height: 48px; min-width: 48px; min-height: 48px; }
+body.touch.touch-tablet:not(.touch-pc) #hud #hud-top-body { height: 48px; }
+body.touch.touch-tablet:not(.touch-pc) #hud #hud-map { top: var(--lean-top); right: var(--lean-right); width: 96px; height: 96px; }
+body.touch.touch-tablet:not(.touch-pc) #hud #hud-map .hud-body,
+body.touch.touch-tablet:not(.touch-pc) #hud #minimap { width: 96px !important; height: 96px !important; }
+body.touch.touch-tablet:not(.touch-pc) #hud #hud-map > .hud-toggle { width: 96px; height: 96px; }
+body.touch.touch-tablet:not(.touch-pc) #hud #hud-map.lean-collapsed,
+body.touch.touch-tablet:not(.touch-pc) #hud #hud-map.lean-collapsed > .hud-toggle { width: 52px; height: 52px; }
+body.touch.touch-tablet:not(.touch-pc) #hud #hud-objective { top: 88px; max-width: min(440px, calc(100vw - 120px)); height: 48px; min-height: 48px; }
+body.touch.touch-tablet:not(.touch-pc) #hud #hud-objective .hud-objective-open,
+body.touch.touch-tablet:not(.touch-pc) #hud #hud-objective .lean-guide { height: 48px; min-height: 48px; }
+body.touch.touch-tablet:not(.touch-pc) .u3-touch-chat { width: 52px; height: 52px; }
+body.touch.touch-tablet:not(.touch-pc) .u3-touch-chat #touchChatT { width: 52px; height: 52px; min-width: 52px; min-height: 52px; }
+body.touch.touch-tablet:not(.touch-pc) #touchControls { --touch-right: 48px; --touch-bottom: 32px; }
+body.touch.touch-tablet:not(.touch-pc) #touchControls #joystick { width: 132px; height: 132px; }
+body.touch.touch-tablet:not(.touch-pc) #touchControls #joystick.idle { left: 158px; top: calc(100% - 130px); width: 132px; height: 132px; }
+body.touch.touch-tablet:not(.touch-pc) #touchControls #joyKnob { width: 52px; height: 52px; }
+body.touch.touch-tablet:not(.touch-pc) #touchControls#touchControls :is(#ctxBtn, #btnHorn) { width: 72px !important; height: 72px !important; min-width: 72px; min-height: 72px; right: 48px; bottom: 64px; }
+body.touch.touch-tablet:not(.touch-pc) #touchControls #btnJumpT { width: 56px !important; height: 56px !important; min-width: 56px; min-height: 56px; right: 168px; bottom: 52px; }
+body.touch.touch-tablet:not(.touch-pc) #touchControls #btnRideT { width: 56px !important; height: 56px !important; min-width: 56px; min-height: 56px; right: 40px; bottom: 184px; }
 @media (orientation: landscape) {
-  body.touch-tablet .u3-touch-chat { left: 24px; top: 372px; bottom: auto; }
+  body.touch.touch-tablet:not(.touch-pc) .u3-touch-chat { left: 24px; top: 372px; bottom: auto; }
 }
 @media (orientation: portrait) {
-  body.touch-tablet .u3-touch-chat { left: 24px; top: calc(100% - 368px); bottom: auto; }
-  body.touch-tablet #touchControls #joystick.idle { left: 18px; }
+  body.touch.touch-tablet:not(.touch-pc) .u3-touch-chat { left: 24px; top: calc(100% - 368px); bottom: auto; }
+  body.touch.touch-tablet:not(.touch-pc) #touchControls #joystick.idle { left: 150px; }
 }
+body.touch.touch-tablet:not(.touch-pc) :is(#resident-coach,#coach-overlay .coach-tip) { top: 144px !important; width: min(520px, calc(100vw - 48px)) !important; }
 
 /* Lean PC perimeter. All legacy groups stay in the DOM for act-compact, but
    the player card, place pill, weather chip and permanent key bars are gone. */
@@ -177,7 +178,8 @@ body.hud-pc #hud .u3-pc-money svg { width: 20px; height: 20px; }
 body.hud-pc #hud #hud-map { position: fixed; top: 24px; right: 24px; width: 144px; height: 144px; opacity: 1; }
 body.hud-pc #hud #hud-map .hud-body,
 body.hud-pc #hud #minimap { width: 144px !important; height: 144px !important; border-radius: 50%; border: 3px solid var(--card); box-shadow: var(--shadow-1); }
-body.hud-pc #hud #hud-map > .hud-toggle { position: absolute; inset: 0; width: 144px; height: 144px; border: 0; background: transparent; }
+body.hud-pc #hud #hud-map > .hud-toggle { position: absolute; inset: 0; display: flex; width: 144px; height: 144px; padding: 0; border: 0; background: transparent; box-shadow: none; }
+body.hud-pc #hud #hud-map:not(.lean-collapsed) > .hud-toggle svg { visibility: hidden; }
 body.hud-pc #hud #hud-map.lean-collapsed,
 body.hud-pc #hud #hud-map.lean-collapsed > .hud-toggle { width: 44px; height: 44px; }
 body.hud-pc #hud #hud-map.lean-collapsed .hud-body { display: none; }
@@ -200,6 +202,7 @@ body.hud-pc #hud-objective.lean-collapsed :is(.lean-guide-copy, .lean-guide-dist
 body.hud-pc #hud-bottom { position: fixed; left: 24px; bottom: 24px; }
 body.hud-pc #hud-bottom > .hud-toggle { width: 48px; height: 48px; opacity: var(--lean-icon-opacity, 1); }
 body.hud-pc #hud-bottom-body { position: absolute; left: 0; bottom: 56px; }
+body.hud-pc #hud-bottom:not(:has(#chatBox.open)) #hud-bottom-body { display: none; }
 body.hud-pc #hud-bottom #hud-emotes { display: none !important; }
 body.hud-pc #hud-bottom #btnChat { width: 48px; height: 48px; min-width: 48px; min-height: 48px; border-radius: 50%; }
 body.hud-pc #hud-bottom .hud-chat-bubble { display: none; }
@@ -221,12 +224,46 @@ body.hud-pc #hud .u3-pc-speed-limit[hidden] { display: none !important; }
 /* Route text is consumed into the single objective line. Keep the producer
    and its coach hooks alive, but never paint a second permanent card. */
 body.hud-pc #map2Turn { display: none !important; }
-body.hud-pc #hud.lean-idle:not(.lean-no-fade) #hud-map { opacity: .6; }
+body.hud-pc #hud.lean-idle:not(.lean-no-fade) #hud-map:not(.lean-near-turn) { opacity: .6; }
 body.hud-pc #hud.lean-idle:not(.lean-no-fade) #hud-bottom > .hud-toggle,
 body.hud-pc #hud.lean-idle:not(.lean-no-fade) #phoneLauncher { opacity: .4; }
 body.hud-pc #hud.lean-idle:not(.lean-no-fade) #hud-objective:not(.lean-near-turn) { opacity: .4; }
+body.hud-pc #hud :is(#hud-map.lean-near-turn,#hud-objective.lean-near-turn),
+body.hud-pc #hud.lean-no-fade :is(#hud-map,#hud-objective,#phoneLauncher,#hud-bottom > .hud-toggle) { opacity: 1 !important; }
+body.hud-pc #hud.lean-idle:not(.lean-no-fade) :is(#phoneLauncher .phoneBadge,#hud-bottom > .hud-toggle small) { font-size: 0; line-height: 0; min-width: 8px; width: 8px; min-height: 8px; height: 8px; padding: 0; }
 body.hud-pc #hud .mic-live > .hud-toggle { opacity: 1 !important; box-shadow: 0 0 0 3px var(--teal); }
 body.hud-pc:has(#dialogue:not(.hidden)) :is(#hud,#touchControls,#phoneLauncher,#prompt,#toast,#banner,#resident-coach,#coach-overlay) { visibility: hidden !important; pointer-events: none !important; }
 body.hud-pc:has(#dialogue:not(.hidden)) #dialogue { visibility: visible !important; pointer-events: auto !important; }
-body.hud-pc :is(#resident-coach,#coach-overlay .coach-tip) { position: fixed; left: 24px; top: 128px; width: min(480px, calc(100vw - 48px)); height: 44px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; border: 1px solid var(--line); border-radius: 24px; background: var(--glass-solid); color: var(--ink); box-shadow: var(--shadow-1); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+body.hud-pc :is(#resident-coach,#coach-overlay .coach-tip) { position: fixed !important; left: 24px !important; top: 128px !important; bottom: auto !important; transform: none; width: min(480px, calc(100vw - 48px)) !important; max-width: none !important; height: 44px; box-sizing: border-box; padding: 0 0 0 12px; display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 24px; background: var(--glass-solid); color: var(--ink); box-shadow: var(--shadow-1); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 body.hud-pc #coach-overlay .coach-hand { display: none; }
+body.hud-pc #resident-coach[hidden],body.hud-pc:has(#coach-overlay:not([hidden]):not(.hud-hint-muted)) #resident-coach { display: none; }
+body.hud-pc #resident-coach > :is(strong,progress),body.hud-pc #resident-coach > button:not([data-coach="resident.later"]) { display: none; }
+body.hud-pc :is(#resident-coach p,#coach-overlay .coach-copy) { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0; }
+body.hud-pc :is(.lean-coach-close,#resident-coach [data-coach="resident.later"]) { flex: none; width: 44px; height: 44px; min-width: 44px; margin: 0; padding: 0; border: 0; background: transparent; color: var(--ink); font-size: 0; cursor: pointer; }
+body.hud-pc :is(.lean-coach-close,#resident-coach [data-coach="resident.later"])::after { content: '×'; font: 24px/44px var(--font-ui); }
+[data-theme="night"] body.hud-pc #hud #phoneLauncher { background: var(--glass-solid); color: var(--accent); border-color: var(--accent); box-shadow: var(--shadow-1); }
+body.hud-pc .lean-keycap { position: absolute; right: -3px; bottom: -4px; display: none; place-items: center; min-width: 18px; height: 18px; padding: 0 3px; border: 1px solid var(--line); border-radius: 5px; background: var(--card); color: var(--ink); font: 700 12px/18px var(--font-data); pointer-events: none; }
+body.hud-pc #hud:not(.lean-idle) [data-key-first="true"] > .lean-keycap,
+body.hud-pc #hud button:is(:hover,:focus-visible) > .lean-keycap { display: grid; }
+body.hud-pc #hud button:hover > .lean-keycap { transition-delay: 400ms; }
+body.hud-pc .lean-ride-hint { position: fixed; left: 24px; top: 128px; display: flex; align-items: center; width: min(480px,calc(100vw - 48px)); height: 44px; border-radius: 24px; background: var(--glass-solid); color: var(--ink); box-shadow: var(--shadow-1); }
+body.hud-pc .lean-ride-hint[hidden] { display: none; }
+body.hud-pc:has(.lean-ride-hint:not([hidden])) :is(#resident-coach,#coach-overlay .coach-tip) { visibility: hidden; }
+body.hud-pc .lean-ride-hint button { height: 44px; border: 0; background: transparent; color: inherit; }
+body.hud-pc .lean-ride-hint button:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 12px; text-align: left; font: 600 13px/20px var(--font-ui); }
+body.hud-pc .lean-ride-hint button:last-child { width: 44px; font-size: 24px; }
+body:not(.hud-pc) .lean-ride-hint { display: none; }
+body.touch:not(.touch-pc) #touchChatT.mic-live { opacity: 1 !important; box-shadow: 0 0 0 3px var(--teal); }
+body.hud-tablet #dialogue kbd { display: none; }
+body.hud-tablet[data-hud-input="keyboard"] #dialogue kbd { display: inline-grid; }
+body.hud-tablet .lean-keycap { display: none; }
+body.hud-tablet[data-hud-input="keyboard"] .lean-keycap { display: grid; position: absolute; right: -3px; bottom: -4px; padding: 0 3px; border-radius: 5px; background: var(--card); color: var(--ink); font: 700 12px/18px var(--font-data); }
+body:is(.hud-pc,.hud-tablet):has(#dialogue:not(.hidden)) :is(#experienceSigns,#experienceHelp,#infoPanel,.tour-fact) { visibility: hidden !important; pointer-events: none !important; }
+body.hud-tablet:has(#dialogue:not(.hidden)) :is(#hud,#touchControls,#phoneLauncher,#prompt,#toast,#banner,#resident-coach,#coach-overlay) { visibility: hidden !important; pointer-events: none !important; }
+body.hud-pc #dialogue { width: 720px; bottom: 24px; }
+body.hud-tablet #dialogue { width: min(720px,calc(100vw - 48px)); bottom: 32px; }
+body.hud-tablet #dialogue button { min-height: 56px; }
+body:is(.hud-pc,.hud-tablet) #dlgCaptionText,
+body:is(.hud-pc,.hud-tablet) .u3-dialogue-caption > svg,
+body:is(.hud-pc,.hud-tablet) #dlgHint > span:first-child { display: none; }
+@media (orientation: portrait) { body.hud-tablet #dialogue { width: calc(100vw - 48px); } }

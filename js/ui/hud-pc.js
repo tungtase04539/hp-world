@@ -4,12 +4,27 @@ import {lang,onLangChange} from '../i18n.js';
 import {readSoloFunds} from '../interior/solo-shop.js';
 import {cleanStamps,SOLO_KEY} from '../tour/progress.js';
 import {pressJump,pressInteract,releaseKeys} from '../input.js';
-import {registerModal} from '../ui.js';
+import {registerModal,toast} from '../ui.js';
 import {on} from '../gamehooks.js';
 const tr=(vi,en)=>lang==='en'?en:vi;
 const node=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text)n.textContent=text;return n;};
 export function initPCHUD(hud,{wake,openPhone,readWallet,isModalOpen=()=>false}) {
+  let ridingNow=false;
+  const keyStorage='hp3d.hud.keys.v1';let keyState={sessions:0,uses:{}};
+  try{const saved=JSON.parse(localStorage.getItem(keyStorage)||'null');if(saved&&typeof saved==='object')keyState={sessions:Math.max(0,Number(saved.sessions)||0),uses:saved.uses||{},rideHintDone:saved.rideHintDone===true};}catch{}
+  keyState.sessions++;
+  const saveKeys=()=>{try{localStorage.setItem(keyStorage,JSON.stringify(keyState));}catch{}};saveKeys();
+  const taught=new Map();
+  const teach=(button,key)=>{if(!button||taught.has(button))return;const badge=node('kbd','lean-keycap',key);badge.setAttribute('aria-hidden','true');button.append(badge);button.dataset.keyFirst=String(keyState.sessions<=3&&(keyState.uses[key]||0)<2);button.setAttribute('aria-keyshortcuts',key);taught.set(button,key);};
+  document.addEventListener('keydown',e=>{const key={KeyP:'P',KeyM:'M',KeyT:'T'}[e.code];if(!key||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('input,textarea,select,[contenteditable=true]'))return;keyState.uses[key]=Math.min(2,(keyState.uses[key]||0)+1);saveKeys();for(const [button,taughtKey] of taught)if(key===taughtKey)button.dataset.keyFirst=String(keyState.sessions<=3&&keyState.uses[key]<2);},true);
   const legacyPrompt=document.getElementById('prompt');
+  const rideHint=node('aside','lean-ride-hint');rideHint.hidden=true;
+  const rideCopy=node('button','',tr('W ga · S phanh · A/D lái · H còi · E xuống xe','W accelerate · S brake · A/D steer · H horn · E dismount'));
+  rideCopy.type='button';rideCopy.onclick=()=>document.getElementById('btnHelp')?.click();
+  const rideClose=node('button','','×');rideClose.type='button';rideClose.setAttribute('aria-label',tr('Đóng gợi ý','Dismiss hint'));
+  const finishRideHint=()=>{rideHint.hidden=true;keyState.rideHintDone=true;saveKeys();};rideClose.onclick=finishRideHint;
+  rideHint.append(rideCopy,rideClose);hud.append(rideHint);
+  document.addEventListener('keydown',e=>{if(!rideHint.hidden&&!e.target.closest?.('input,textarea,select,[contenteditable=true]')&&['KeyW','KeyS','KeyA','KeyD','KeyH','KeyE','Enter'].includes(e.code))finishRideHint();},true);
   if(legacyPrompt?.tagName==='DIV'){
     const prompt=node('button',legacyPrompt.className);prompt.id='prompt';prompt.type='button';prompt.setAttribute('aria-keyshortcuts','E');prompt.onclick=pressInteract;
     prompt.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter')e.stopPropagation();});legacyPrompt.replaceWith(prompt);
@@ -23,6 +38,7 @@ export function initPCHUD(hud,{wake,openPhone,readWallet,isModalOpen=()=>false})
   const menu=document.createElement('dialog');menu.id='hud-pc-menu';menu.className='u3-pc-menu';menu.ariaLabel=tr('Menu phố','City menu');
   const heading=node('h2','u3-title'),close=node('button','u3-button u3-button-quiet');close.type='button';
   menu.append(heading,close);document.body.append(menu);
+  const keys=node('p','lean-shortcut-list',tr('P Điện thoại · M Bản đồ · B Tủ đồ · T Chat · G Câu nói nhanh · giữ V để nói · E / Enter Tương tác','P Phone · M Map · B Wardrobe · T Chat · G Quick phrases · hold V to talk · E / Enter Interact'));menu.append(keys);
   const actions=[
     ['user','Ngoại hình','Appearance','btnAppearance'],
     ['friend-invite','Rủ bạn tới gặp','Invite a friend','btnShare'],
@@ -62,7 +78,8 @@ export function initPCHUD(hud,{wake,openPhone,readWallet,isModalOpen=()=>false})
   document.addEventListener('keydown',e=>{
     if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('input,textarea,select,[contenteditable=true]'))return;
     if(document.body.dataset.hudLayout!=='pc'||hud.classList.contains('hidden'))return;
-    if(e.code==='KeyB'){e.preventDefault();e.stopImmediatePropagation();openPhone('wardrobe');}
+    if(e.code==='KeyH'&&ridingNow&&!isModalOpen()){e.preventDefault();e.stopImmediatePropagation();pressJump();}
+    else if(e.code==='KeyB'){e.preventDefault();e.stopImmediatePropagation();openPhone('wardrobe');}
     else if(e.code==='KeyP'){e.preventDefault();e.stopImmediatePropagation();openPhone();}
     else if(e.code==='KeyM'){e.preventDefault();e.stopImmediatePropagation();openPhone('maps');}
     else if(e.code==='KeyG'){e.preventDefault();e.stopImmediatePropagation();import('./wheel.js').then(m=>m.openWheel()).catch(()=>{});}
@@ -74,7 +91,7 @@ export function initPCHUD(hud,{wake,openPhone,readWallet,isModalOpen=()=>false})
     e.preventDefault();e.stopPropagation();showMenu();
   },true);
   // Native dialog handles Esc; restore the perimeter's last focus target.
-  menu.addEventListener('close',()=>{if(!document.querySelector('#phone:not([hidden]),dialog[open]'))bar.lastElementChild.focus();wake();});
+  menu.addEventListener('close',()=>{if(!document.querySelector('#phone:not([hidden]),dialog[open]'))document.activeElement?.blur?.();wake();});
   const driving=node('section','u3-pc-driving u3-glass');driving.dataset.hud='';driving.hidden=true;
   const vehicle=node('div','u3-pc-vehicle'),speed=node('strong',''),unit=node('span','','km/h'),cap=node('small','u3-pc-speed-cap');driving.append(speed,unit,cap);hud.append(driving);
   const vehicleCard=node('section','u3-pc-vehicle-card u3-glass');vehicleCard.dataset.hud='';vehicleCard.hidden=true;vehicleCard.append(icon('scooter',{size:24}),vehicle);hud.append(vehicleCard);
@@ -112,12 +129,15 @@ export function initPCHUD(hud,{wake,openPhone,readWallet,isModalOpen=()=>false})
     const turn=document.getElementById('map2Turn');
     if(turn&&!turnObserved){turnObserved=true;const decorate=()=>{if(turn.querySelector('.u3-icon'))return;const text=turn.textContent,glyph=icon(/Rẽ|Turn/.test(text)?'turn-right':'straight',{size:32});if(/Rẽ trái|Turn left/.test(text))glyph.style.transform='scaleX(-1)';turn.prepend(glyph);};new MutationObserver(decorate).observe(turn,{childList:true});decorate();}
     const launcher=document.getElementById('phoneLauncher'),oldIcon=launcher?.querySelector('svg');if(oldIcon&&!oldIcon.classList.contains('u3-icon'))oldIcon.replaceWith(icon('phone',{size:26}));const statusHost=document.getElementById('hud-top');if(launcher&&statusHost&&launcher.parentNode!==statusHost)statusHost.insertBefore(launcher,statusHost.firstChild);if(launcher)launcher.setAttribute('aria-keyshortcuts','P');
+    teach(launcher,'P');teach(document.querySelector('#hud-map > .hud-toggle'),'M');teach(document.querySelector('#hud-bottom > .hud-toggle'),'T');
     if(stampOwner!==playerId){stampOwner=playerId;paintStamps(null);restoreStamps();}
     if(walletOwner!==playerId){walletOwner=playerId;walletRevision++;walletAt=0;money.lastElementChild.textContent=tr('Ví & cửa hàng','Wallet & shop');money.ariaLabel=money.lastElementChild.textContent;}
     if(playerId==='solo'&&performance.now()>=walletAt){walletAt=performance.now()+1000;const balance=readSoloFunds().balance;if(Number.isSafeInteger(balance)&&balance>=0){money.lastElementChild.textContent=new Intl.NumberFormat('vi-VN').format(balance)+' đ';money.ariaLabel=tr('Ví: ','Wallet: ')+money.lastElementChild.textContent;}}
     if(playerId!=='solo'&&!walletReading&&performance.now()>=walletAt&&!document.hidden){const expected=playerId,revision=walletRevision;walletAt=performance.now()+60000;walletReading=true;Promise.resolve().then(readWallet).then(r=>{if(walletOwner===expected&&revision===walletRevision&&r?.ok&&Number.isSafeInteger(r.data?.balance)){money.lastElementChild.textContent=new Intl.NumberFormat('vi-VN').format(r.data.balance)+' đ';money.ariaLabel=tr('Ví: ','Wallet: ')+money.lastElementChild.textContent;}}).catch(()=>{}).finally(()=>walletReading=false);}
     const label=place||tr('Hải Phòng','Hải Phòng'),mountedNow=!!mounted;
-    if(label!==previousPlace||mountedNow!==previousMounted){wake();idle=false;previousPlace=label;previousMounted=mountedNow;}
+    if(label!==previousPlace||mountedNow!==previousMounted){if(previousPlace&&label!==previousPlace&&typeof toast==='function')toast(label,3000,{icon:'pin'});wake();idle=false;previousPlace=label;previousMounted=mountedNow;}
+    ridingNow=mountedNow;rideHint.hidden=!mountedNow||keyState.rideHintDone===true;
+    const map=document.getElementById('hud-map');if(map){map.title=label+' · M '+tr('Bản đồ','Map');map.setAttribute('aria-label',map.title);}
     placeLabel.textContent=label;
     hud.classList.toggle('u3-pc-idle',idle);hud.classList.toggle('u3-pc-mounted',mountedNow);
     const names={thunderstorm:['Giông','Storm'],fog:['Sương','Fog'],drizzle:['Mưa nhẹ','Drizzle'],showers:['Mưa','Rain'],cloudy:['Có mây','Cloudy'],overcast:['Âm u','Overcast'],cold:['Trời lạnh','Cool']};
@@ -130,8 +150,10 @@ export function initPCHUD(hud,{wake,openPhone,readWallet,isModalOpen=()=>false})
     if(mountedNow){
       const kmh=Math.round(Math.abs(mounted.vel||0)*3.6),limit=Math.round((mounted.speed||0)*3.6);
       speed.textContent=String(kmh);driving.style.setProperty('--u3-speed',String(Math.max(0,Math.min(100,100*Math.abs(mounted.vel||0)/(mounted.speed||1)))));
-      driving.style.setProperty('--u3-fuel',String(Math.max(0,Math.min(100,Number.isFinite(mounted.fuel)?mounted.fuel*100:100))));
-      driving.style.setProperty('--u3-durability',String(Math.max(0,Math.min(100,Number.isFinite(mounted.durability)?mounted.durability*100:Number.isFinite(mounted.condition)?mounted.condition*100:100))));
+      const fuel=Number.isFinite(mounted.fuel)?Math.max(0,Math.min(100,mounted.fuel*100)):null;
+      const durability=Number.isFinite(mounted.durability)?Math.max(0,Math.min(100,mounted.durability*100)):Number.isFinite(mounted.condition)?Math.max(0,Math.min(100,mounted.condition*100)):null;
+      driving.style.setProperty('--u3-fuel',String(fuel??0));driving.style.setProperty('--u3-durability',String(durability??0));
+      driving.title=tr('Xăng: ','Fuel: ')+(fuel===null?'—':Math.round(fuel)+'%')+' · '+tr('Độ bền: ','Durability: ')+(durability===null?'—':Math.round(durability)+'%');
       const names={motorbike:['Xe \u00e1y','Motorbike'],cyclo:['X\u00edch l\u00f4','Cyclo'],boat:['Thuy\u1ec1n','Boat'],bike:['Xe \u0111\u1ea1p','Bicycle'],car:['\u00d4 t\u00f4','Car']};vehicle.textContent=tr(...(names[mounted.type]||['\u0050h\u01b0\u01a1ng ti\u1ec7n','Vehicle']));if(vehicleCard.dataset.type!==mounted.type){vehicleCard.dataset.type=mounted.type;vehicleCard.replaceChildren(icon(mounted.type==='boat'?'boat':mounted.type==='bike'?'bike':'scooter',{size:24}),vehicle);}cap.textContent=tr('\u0054\u1ed1i \u0111a ','Maximum ')+limit+' km/h';driving.ariaLabel=tr('\u0054\u1ed1c \u0111\u1ed9 ','Speed ')+speed.textContent+' km/h';
       const speeding=kmh>limit;
       if(previousLimit!==limit){
