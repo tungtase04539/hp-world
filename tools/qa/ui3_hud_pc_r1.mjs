@@ -10,7 +10,7 @@ import {leanServer} from './lean_hud_server.mjs';
 const lean=process.env.LEAN_PC_PRESHIP==='1';
 const out=path.resolve(process.argv[2]||'C:/Users/Admin/hp-world-work/phaseD/ui3/q-hud-pc-r1/final');fs.mkdirSync(out,{recursive:true});
 const port=Number(process.env.Q_HUD_PORT||16320),root=process.cwd(),design='C:/Users/Admin/hp-world-work/design',fallback='C:/Users/Admin/hp-world-work/phaseD/ui3/c-tokens/pages';
-assert.ok(lean?port>=17840&&port<=17879:port>=16320&&port<=16339,'Q-HUD allocated port range');
+assert.ok(lean?(port>=17840&&port<=17879)||(port>=17920&&port<=17959):port>=16320&&port<=16339,'Q-HUD allocated port range');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.woff2':'font/woff2'};
 const blobs={e268b8ebb2c5a4d71e621709130e0a44:'hudDay.jpg',ec0e2f6aff5f7b4d96afe035f23db954:'hudNight.jpg',c2ac607396db0668d8d78b35994998a6:'hudPhone.jpg'};
 const server=lean?await leanServer(root,port):http.createServer((req,res)=>{const name=decodeURIComponent(new URL(req.url,'http://localhost').pathname).slice(1)||'index.html';if(name.includes('..'))return res.writeHead(403).end();
