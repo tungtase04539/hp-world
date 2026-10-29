@@ -69,6 +69,7 @@ function hideTouchUIOnPCInput(event) {
   if (!input.isTouch || hudLayout().kind !== 'pc' || event?.pointerType === 'touch') return;
   document.getElementById('touchControls')?.classList.add('hidden');
   document.body.classList.remove('touch');
+  input.isTouch = false;
 }
 
 function recompute() {
@@ -100,6 +101,8 @@ export function releaseKeys() {
 }
 
 export function initInput() {
+  window.addEventListener('keydown',hideTouchUIOnPCInput,{capture:true});
+  window.addEventListener('pointermove',hideTouchUIOnPCInput,{capture:true,passive:true});
   window.addEventListener('keydown', (e) => {
     if (e.repeat || typing(e)) return;
     hideTouchUIOnPCInput(e);
@@ -124,5 +127,5 @@ export function initInput() {
   // dùng chuột: chỉ hiện khi có touchstart THẬT (joystick từng che góc màn laptop + prompt E thành ✦).
   const coarsePrimary = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches);
   if (IS_MOBILE || coarsePrimary) showTouchUI();
-  else if (HAS_TOUCH) window.addEventListener('touchstart', showTouchUI, { once: true, passive: true });
+  else if (HAS_TOUCH) window.addEventListener('touchstart', showTouchUI, { passive: true });
 }
