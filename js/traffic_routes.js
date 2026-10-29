@@ -14,13 +14,15 @@ export function createBoxRoutes(graph,controls) {
     const key=`${approach}/${next}/${lane}`;
     if(cache.has(key))return cache.get(key);
     const c=controls.get(approach),steps=[],seen=new Set([approach>>1]);
+    const incoming=graph.edges[approach>>1],node=incoming&&graph.nodes?.[approach&1?incoming.a:incoming.b];
+    const connected=!node||node.out.includes(next);
     let ref=next,ln=lane,complete=false;
     for(let depth=0;depth<16;depth++) {
       const e=graph.edges[ref>>1],dir=ref&1;if(!e)break;
       ln=Math.min(ln,laneCount(e,dir)-1);
       steps.push({ref,e:ref>>1,dir,lane:ln});seen.add(ref>>1);
       const far=graph.nodes?.[dir?e.a:e.b];
-      if(!far||(!c||!insideBox(c.j,far.x,far.z,2))&&e.L>=16){complete=true;break;}
+      if(!connected||!far||(!c||!insideBox(c.j,far.x,far.z,2))&&e.L>=16){complete=true;break;}
       edgePoint(e,dir,e.L,p);let best=-1,score=-Infinity;
       for(const r of far.out) {
         const ne=graph.edges[r>>1],nd=r&1;

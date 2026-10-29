@@ -19,7 +19,7 @@ export function createJunctionControl(graph, roadNet = {}) {
     (e.oneway ? e.traffic?.lanes : (dir ? Math.floor((e.traffic?.lanes||2)/2) : Math.ceil((e.traffic?.lanes||2)/2))) || 1));
   const laneGeometry=graph.edges.map(e=>[0,1].map(dir=>{const count=lanes(e,dir);return {count,width:(e.oneway?2*e.hw:e.hw)/count};}));
   const laneOf = (a,e,dir) => {
-    const current=graph.edges[a.e],{count,width}=laneGeometry[a.e][a.dir];
+    const current=graph.edges[a.e],geometry=laneGeometry[a.e]?.[a.dir],count=geometry?.count??lanes(current,a.dir),width=geometry?.width??(current.oneway?2*current.hw:current.hw)/count;
     const physical=a.latCur==null?(a.lane??(a.type==='bike'?count-1:Math.floor((a.lat01??.5)*count))):Math.max(0,Math.min(count-1,Math.floor((a.latCur-(current.oneway?-current.hw:0))/width)));
     return Math.min(lanes(e,dir)-1,e===graph.edges[a.next?.e]&&a.next?.dir===dir&&a.next.lane!=null?a.next.lane:physical);
   };
