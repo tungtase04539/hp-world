@@ -90,12 +90,12 @@ try{
       await p.waitForSelector('#btnRideT[data-vehicle-state="enter"]');await p.locator('#btnRideT').tap();
       await p.waitForFunction(()=>!!__hp.pState.mounted);
       assert.equal(await p.locator('#hud .u3-pc-vehicle-card').isVisible(),false,'lean touch uses the unified vehicle slot');
-    }else await p.waitForSelector('#hud .u3-pc-vehicle-card:not([hidden])',{state:'visible'});
+    }else await p.locator('#hud .u3-pc-driving:visible,#hud .u3-pc-vehicle-card:visible').waitFor({state:'visible'});
     // The CSS audit explicitly forces glass availability, independent of the
     // automatically selected hardware TIER captured above.
     run.opaque=await p.evaluate(()=>{
       window.hp3dTheme.setGameClock(12,2);
-      const rows=[];for(const el of document.querySelectorAll('body.touch #hud :is(.u3-pc-location,.u3-pc-weather,.u3-pc-money),#hud .u3-pc-vehicle-card:not([hidden]),#hud-pc-menu button')){const s=getComputedStyle(el);rows.push({name:el.className,blur:s.backdropFilter,webkit:s.webkitBackdropFilter,background:s.backgroundColor});}return rows;
+      const rows=[];for(const el of document.querySelectorAll('body.touch #hud :is(.u3-pc-location,.u3-pc-weather,.u3-pc-money),#hud .u3-pc-vehicle-card:not([hidden]),#hud .u3-pc-driving:not([hidden]),#hud-pc-menu button')){const s=getComputedStyle(el);rows.push({name:el.className,blur:s.backdropFilter,webkit:s.webkitBackdropFilter,background:s.backgroundColor});}return rows;
     });
     assert.ok(run.opaque.length>=12);for(const row of run.opaque){assert.equal(row.blur,'none');if(row.webkit)assert.equal(row.webkit,'none');}
     await screenshot(p,`${device}-${theme}-vehicle`);
