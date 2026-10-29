@@ -426,7 +426,7 @@ export function createTraffic(scene, world, opts = {}) {
         if (sc && a.s > e.L - Math.max(8, a.rb || 6)) continue;
       }
       a.crossDone = false; a.crossing = null; a.controlPassed = null; a.signalWaiting = false; a.prev = null; a.next = null; a.rb = 6; a.prevRb = 0; a.pk = 0; a.y = undefined; a.yx = 1e9;   // W3-F: chỗ mới → cao độ tính lại (writeInstances)
-      a.replanRequest=false;a.replanAt=0;a.frozenAt=null;a.forced=null;a.laneCarry=0;a.routeLane=null;a.lane=null;a.exitSlot=null;a.controlMovement=null;a.ringActionAt=null;a.ringNoActionAt=null;a.arrivedAt=null;
+      a.replanRequest=false;a.replanAt=0;a.frozenAt=null;a.frozenRetryAt=-Infinity;a.forced=null;a.laneCarry=0;a.routeLane=null;a.lane=null;a.exitSlot=null;a.controlMovement=null;a.ringActionAt=null;a.ringNoActionAt=null;a.arrivedAt=null;
       a.lat01 = rnd(); a.drive01 = rnd();
       if (a.type === 'walk') { a.side = rnd() < 0.5 ? 1 : -1; a.lat01 = 0.35 + rnd() * 0.4; a.walkV = 1.1 + rnd() * 0.5; }
       a.latCur = latFor(a, e);
@@ -792,12 +792,14 @@ export function createTraffic(scene, world, opts = {}) {
       }else a.routeLane=previousLane;
       a.replanRequest=false;a.replanAt=logicMs+1000;
     }
-    const frozenDue=a.frozenAt!=null&&trafficNow()-a.frozenAt>5;
+    const frozenSeconds=trafficNow();
+    const frozenDue=a.frozenAt!=null&&frozenSeconds-a.frozenAt>5&&(a.frozenRetryAt??-Infinity)<=frozenSeconds;
     const active=frozenDue || replanDue || a.routeLane!=null && Math.abs(a.latCur-latFor(a,e))>.001 || a.v>=.05 || a.lim>=.05 || a.pk || a.avoid || a.avT || filterDue || !a.next && e.L-a.s<70;
     const guarded=a.type!=='walk' && active;
     const saved=guarded?(a.rollback||(a.rollback={})):null;
     if(saved)savePose(a,saved);
     if(frozenDue) {
+      a.frozenRetryAt=frozenSeconds+.25;
       const goal=latFor(a,e),shift=Math.max(-.1,Math.min(.1,goal-a.latCur));
       if(shift)a.latCur+=shift; // The normal swept-body/parked guard below checks this retry.
     }
@@ -808,7 +810,7 @@ export function createTraffic(scene, world, opts = {}) {
       a.next.lane=a.exitSlot.lane;
       a.next.offset=a.exitSlot.lat-latFor(a,edges[a.next.e],0,a.next.dir,a.next.lane);
     }
-    const lanePending=a.type!=='walk' && a.next && (a.next.blocked || !junctionControl.internal(a.e*2+a.dir)&& a.routeLane!=null && Math.abs(a.latCur-latFor(a,e))>.2);
+    const lanePending=a.type!=='walk' && a.next && (a.next.blocked || a.routeLane!=null && !junctionControl.internal(a.e*2+a.dir) && Math.abs(a.latCur-latFor(a,e))>.2);
     const distance=Math.max(0,Math.min(a.stopAt??Infinity,a.curveStopAt??Infinity,lanePending?e.L-a.rb-3:Infinity)-a.s);
     let target = Math.min(a.lim,Math.sqrt(7*distance));
     if (a.type !== 'walk' && a.next && e.L - a.s < Math.max(18,a.rb+a.v*a.v/7)) {

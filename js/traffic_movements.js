@@ -47,6 +47,11 @@ export function createMovementConflicts(graph,controls) {
     const ds=(x,z,p,q)=>{const vx=q.x-p.x,vz=q.z-p.z,t=Math.max(0,Math.min(1,((x-p.x)*vx+(z-p.z)*vz)/(vx*vx+vz*vz||1)));return (x-p.x-t*vx)**2+(z-p.z-t*vz)**2;};
     return Math.min(ds(a.x,a.z,c,d),ds(b.x,b.z,c,d),ds(c.x,c.z,a,b),ds(d.x,d.z,a,b))<margin*margin;
   }
+  function selected(pair,a,b){
+    if(!pair)return null;
+    if(a.entryLane==null||b.entryLane==null)return pair.hit;
+    return pair.slots.get((a.entryLane*8+a.exitLane)*64+b.entryLane*8+b.exitLane)??null;
+  }
   function conflict(a,b) {
     if(!a||!b)return null;
     if(a.next<0||b.next<0)return a.approach===b.approach?null:{pA:Infinity,pB:Infinity};
@@ -59,12 +64,7 @@ export function createMovementConflicts(graph,controls) {
       return {pA:graph.edges[a.e].L-controls.get(a.approach).stop+8,pB:graph.edges[b.e].L-controls.get(b.approach).stop+8};
     }
     const ka=key(a),kb=key(b),pair=pairs.get(ka)?.get(kb);
-    const selected=pair=>{
-      if(!pair)return null;
-      if(a.entryLane==null||b.entryLane==null)return pair.hit;
-      return pair.slots.get((a.entryLane*8+a.exitLane)*64+b.entryLane*8+b.exitLane)??null;
-    };
-    if(pair!==undefined)return selected(pair);
+    if(pair!==undefined)return selected(pair,a,b);
     let pA=-Infinity,pB=-Infinity;const slots=new Map(),reverse=new Map();
     for(const A of path(a))for(const B of path(b)){
       let pa=-Infinity,pb=-Infinity;
@@ -76,7 +76,7 @@ export function createMovementConflicts(graph,controls) {
     }
     const hit=Number.isFinite(pA)?{pA,pB}:null,record=hit?{hit,slots}:null;
     if(!pairs.has(ka))pairs.set(ka,new Map());if(!pairs.has(kb))pairs.set(kb,new Map());
-    pairs.get(ka).set(kb,record);pairs.get(kb).set(ka,hit?{hit:{pA:pB,pB:pA},slots:reverse}:null);return selected(record);
+    pairs.get(ka).set(kb,record);pairs.get(kb).set(ka,hit?{hit:{pA:pB,pB:pA},slots:reverse}:null);return selected(record,a,b);
   }
   const byBox=new Map();
   for(const [ref,c] of controls){

@@ -173,13 +173,13 @@ export function createJunctionControl(graph, roadNet = {}) {
   function movementOf(a,c){
     const m=a.controlMovement||(a.controlMovement={});
     const approach=a.e*2+a.dir,next=a.next?a.next.e*2+a.next.dir:-1;
-    if(m.approach!==approach||m.next!==next||!m.active){
+    if(m.approach!==approach||m.next!==next||m.entryLat!==a.latCur||m.assignedLane!==a.next?.lane){
       const ee=graph.edges[a.e],en=graph.edges[a.next?.e],entryLane=laneOf(a,ee,a.dir),exitLane=en?laneOf(a,en,a.next.dir):0;
       const width=en?(en.oneway?2*en.hw:en.hw)/lanes(en,a.next.dir):0;
       const entryWidth=(ee.oneway?2*ee.hw:ee.hw)/lanes(ee,a.dir),entryCenter=(ee.oneway?-ee.hw:0)+(entryLane+.5)*entryWidth;
       const left=en?(en.oneway?-en.hw:0)+exitLane*width:0,half=a.type==='car'?1.05:.5;
       const exitLat=en?Math.max(left+half+.15,Math.min(left+width-half-.15,left+.5*width+((a.latCur??entryCenter)-entryCenter)*width/entryWidth)):0;
-      Object.assign(m,{approach,next,e:a.e,dir:a.dir,nextE:a.next?.e,nextDir:a.next?.dir,
+      Object.assign(m,{assignedLane:a.next?.lane,approach,next,e:a.e,dir:a.dir,nextE:a.next?.e,nextDir:a.next?.dir,
         straight:(a.next?.cos??0)>.7,rank:(a.next?.cos??0)>.7||(a.next?.turn??0)>0?1:2,
         halfWidth:a.type==='car'?1:.48,entryLane,exitLane,entryLat:a.latCur,exitLat});
     }return m;
@@ -200,7 +200,8 @@ export function createJunctionControl(graph, roadNet = {}) {
   }
   function elect(j,s,seconds){
     if(j.signal)return;
-    const ready=[];s.elected??=new Set();s.elected.clear();
+    s.elected??=new Set();s.elected.clear();if(!s.approaching.length)return;
+    const ready=[];
     for(const a of s.approaching){
       if(a.kill||a.controlPassed||s.owners.has(a)||a.next?.blocked||(a.lim??0)<=.1||a.frozenAt!=null&&seconds-a.frozenAt<2)continue;
       if(laneFronts.get(laneKey(a.e*2+a.dir,laneOf(a,graph.edges[a.e],a.dir)))!==a||a.next&&!exitRoom(a).ok)continue;
