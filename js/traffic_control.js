@@ -35,11 +35,11 @@ export function createJunctionControl(graph, roadNet = {}) {
   const body=a=>2*vehicleHalfLength(a)+1.5;
   function reserve(a,m){
     const old=pending.get(a);if(old){const k=laneKey(old.next,old.lane);reserved.set(k,Math.max(0,(reserved.get(k)||0)-body(a)));pendingByLane.get(k)?.delete(a);}
-    pending.set(a,m);const k=laneKey(m.next,m.lane);
+    m.junction=a.movement?.junction;pending.set(a,m);const k=laneKey(m.next,m.lane);
     if(!pendingByLane.has(k))pendingByLane.set(k,new Set());pendingByLane.get(k).add(a);
     reserved.set(k,(reserved.get(k)||0)+body(a));
   }
-  function releasePending(a){const m=pending.get(a);if(!m)return;const k=laneKey(m.next,m.lane);
+  function releasePending(a,j){const m=pending.get(a);if(!m||j&&m.junction!==j)return;const k=laneKey(m.next,m.lane);
     reserved.set(k,Math.max(0,(reserved.get(k)||0)-body(a)));pendingByLane.get(k)?.delete(a);pending.delete(a);
   }
   function nearestBox(e,dir){
@@ -238,7 +238,7 @@ export function createJunctionControl(graph, roadNet = {}) {
         chain:routeFor(a),halfWidth:a.type==='car'?1:.48,entryLane,exitLane,entryLat:a.latCur,exitLat});
     }return m;
   }
-  function release(a,j=a.movement?.junction){const s=state.get(j);if(s){s.owners.delete(a);const m=s.movements.get(a);if(m)m.active=false;s.movements.delete(a);}releasePending(a);}
+  function release(a,j=a.movement?.junction){const s=state.get(j);if(s){s.owners.delete(a);const m=s.movements.get(a);if(m)m.active=false;s.movements.delete(a);}releasePending(a,j);}
   function releaseOwners(j,s){
     for(const owner of s.owners){const m=s.movements.get(owner),ee=graph.edges[owner.e];
       const approach=controls.get(owner.e*2+owner.dir),uncommitted=approach?.j===j&&owner.controlPassed!==approach;
