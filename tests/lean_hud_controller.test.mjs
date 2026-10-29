@@ -60,6 +60,7 @@ function fixture(layout="phone"){
 test('PC fades during movement, stays awake when stopped, and loads separate device collapse choices',t=>{
   t.mock.timers.enable({apis:['setTimeout']});
   const {hud,groups,toggles}=fixture('pc');
+  localStorage.setItem('hp3d.hud.lean.v1',JSON.stringify({mapCollapsed:true}));
   const motion=moving=>document.dispatchEvent(new CustomEvent('hp:hud-motion',{detail:moving}));
   motion(false);t.mock.timers.tick(6000);assert.equal(hud.classList.contains('lean-idle'),false);
   motion(true);t.mock.timers.tick(3999);assert.equal(hud.classList.contains('lean-idle'),false);
@@ -68,6 +69,7 @@ test('PC fades during movement, stays awake when stopped, and loads separate dev
   motion(false);t.mock.timers.tick(999);assert.equal(hud.classList.contains('lean-idle'),true);
   t.mock.timers.tick(1);assert.equal(hud.classList.contains('lean-idle'),false);
   toggles.map.onclick();assert.equal(groups.map.classList.contains('lean-collapsed'),true);
+  assert.equal(JSON.parse(localStorage.getItem('hp3d.hud.lean.v1')).mapCollapsed,true,'saving PC preferences preserves the legacy phone choice');
   document.dispatchEvent(new CustomEvent('hp:hud-layout',{detail:{kind:'tablet'}}));
   assert.equal(groups.map.classList.contains('lean-collapsed'),false,'PC compass does not collapse the tablet map');
   document.dispatchEvent(new CustomEvent('hp:hud-layout',{detail:{kind:'pc'}}));

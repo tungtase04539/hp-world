@@ -35,6 +35,7 @@ export function initPCHUD(hud,{wake,openPhone,readWallet,isModalOpen=()=>false})
   const weather=node('span','u3-pc-weather');weather.hidden=true;weather.dataset.hudRemoved='weather-chip';document.getElementById('hud-top-body').append(weather);
   const daynight=node('span','lean-daynight');daynight.setAttribute('aria-hidden','true');document.getElementById('hud-top-body').prepend(daynight);
   const money=node('button','u3-pc-money u3-glass');money.type='button';money.append(icon('coin',{size:20}),node('span','',tr('Ví & cửa hàng','Wallet & shop')));money.onclick=()=>openPhone('wallet');document.getElementById('hud-top-body').append(money);
+  const paintBalance=balance=>{const value=new Intl.NumberFormat('vi-VN').format(balance)+' đ';if(money.lastElementChild.textContent!==value){money.lastElementChild.textContent=value;money.ariaLabel=tr('Ví: ','Wallet: ')+value;wake();}};
   const bar=node('nav','u3-pc-quickbar u3-glass');bar.dataset.hud='';bar.ariaLabel=tr('Phím tắt','Quick actions');
   const menu=document.createElement('dialog');menu.id='hud-pc-menu';menu.className='u3-pc-menu';menu.ariaLabel=tr('Menu phố','City menu');
   const heading=node('h2','u3-title'),close=node('button','u3-button u3-button-quiet');close.type='button';
@@ -134,8 +135,8 @@ export function initPCHUD(hud,{wake,openPhone,readWallet,isModalOpen=()=>false})
     if(document.body.dataset.hudLayout==='tablet')teach(document.getElementById('touchChatT'),'T');
     if(stampOwner!==playerId){stampOwner=playerId;paintStamps(null);restoreStamps();}
     if(walletOwner!==playerId){walletOwner=playerId;walletRevision++;walletAt=0;money.lastElementChild.textContent=tr('Ví & cửa hàng','Wallet & shop');money.ariaLabel=money.lastElementChild.textContent;}
-    if(playerId==='solo'&&performance.now()>=walletAt){walletAt=performance.now()+1000;const balance=readSoloFunds().balance;if(Number.isSafeInteger(balance)&&balance>=0){money.lastElementChild.textContent=new Intl.NumberFormat('vi-VN').format(balance)+' đ';money.ariaLabel=tr('Ví: ','Wallet: ')+money.lastElementChild.textContent;}}
-    if(playerId!=='solo'&&!walletReading&&performance.now()>=walletAt&&!document.hidden){const expected=playerId,revision=walletRevision;walletAt=performance.now()+60000;walletReading=true;Promise.resolve().then(readWallet).then(r=>{if(walletOwner===expected&&revision===walletRevision&&r?.ok&&Number.isSafeInteger(r.data?.balance)){money.lastElementChild.textContent=new Intl.NumberFormat('vi-VN').format(r.data.balance)+' đ';money.ariaLabel=tr('Ví: ','Wallet: ')+money.lastElementChild.textContent;}}).catch(()=>{}).finally(()=>walletReading=false);}
+    if(playerId==='solo'&&performance.now()>=walletAt){walletAt=performance.now()+1000;const balance=readSoloFunds().balance;if(Number.isSafeInteger(balance)&&balance>=0)paintBalance(balance);}
+    if(playerId!=='solo'&&!walletReading&&performance.now()>=walletAt&&!document.hidden){const expected=playerId,revision=walletRevision;walletAt=performance.now()+60000;walletReading=true;Promise.resolve().then(readWallet).then(r=>{if(walletOwner===expected&&revision===walletRevision&&r?.ok&&Number.isSafeInteger(r.data?.balance))paintBalance(r.data.balance);}).catch(()=>{}).finally(()=>walletReading=false);}
     const label=place||tr('Hải Phòng','Hải Phòng'),mountedNow=!!mounted;
     if(label!==previousPlace||mountedNow!==previousMounted){if(previousPlace&&label!==previousPlace&&typeof toast==='function')toast(label,3000,{icon:'pin'});wake();idle=false;previousPlace=label;previousMounted=mountedNow;}
     ridingNow=mountedNow;rideHint.hidden=!mountedNow||keyState.rideHintDone===true;

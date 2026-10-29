@@ -78,12 +78,12 @@ function perimeter({saved='[]',timers={}}={}){
     showModal(){this.open=true;}close(){this.open=false;}
   }
   const nodes=new Map(['hud','hud-left-body','hud-top-body','hud-right','objective','clock','btnMoto','prompt'].map(id=>[id,new Element('div')]));nodes.get('hud-right').append(new Element('button'));nodes.get('prompt').tagName='DIV';nodes.get('prompt').replaceWith=n=>nodes.set('prompt',n);
-  const state={blocked:false,modal:false,funds:150000,horns:0,dismounts:0,interactions:0,reads:[],now:0};nodes.get('btnMoto').click=()=>state.dismounts++;
+  const state={blocked:false,modal:false,funds:150000,horns:0,wakes:0,dismounts:0,interactions:0,reads:[],now:0};nodes.get('btnMoto').click=()=>state.dismounts++;
   const body=new Element('body'),document={body,hidden:false,documentElement:new Element('html'),createElement:t=>new Element(t),createElementNS:(_,t)=>new Element(t),getElementById:id=>nodes.get(id),querySelector:s=>s==='.hud-objective-open'?nodes.get('objective'):state.blocked?{}:null,addEventListener:(type,fn)=>events.set(type,fn)};document.documentElement.dataset.theme='day';
   const context={...timers,document,on:(name,fn)=>hooks.set(name,fn),window:{addEventListener:(type,fn)=>windowEvents.set(type,fn)},lang:'vi',onLangChange(){},icon:()=>new Element('svg'),readSoloFunds:()=>({balance:state.funds}),cleanStamps,SOLO_KEY,localStorage:{getItem:()=>saved},fetch:async()=>({ok:true,json:async()=>({stamps:[{id:'a'},{id:'b'}]})}),URL,performance:{now:()=>state.now},Intl,matchMedia:()=>({matches:true}),pressJump:()=>state.horns++,pressInteract:()=>state.interactions++,console};
   const source=fs.readFileSync('js/ui/hud-pc.js','utf8').replace(/^import .*;\r?\n/gm,'').replace(/export /g,'').replaceAll('import.meta.url',"'http://localhost/js/ui/hud-pc.js'");
   vm.createContext(context);vm.runInContext(source+';globalThis.init=initPCHUD;',context);
-  const hud=context.init(nodes.get('hud'),{wake(){},openPhone(){},isModalOpen:()=>state.modal,readWallet:()=>new Promise(resolve=>state.reads.push(resolve))});
+  const hud=context.init(nodes.get('hud'),{wake(){state.wakes++;},openPhone(){},isModalOpen:()=>state.modal,readWallet:()=>new Promise(resolve=>state.reads.push(resolve))});
   return {state,body,ready:hooks.get('worldReady'),window:context.window,node:id=>nodes.get(id),update:(value={})=>hud.update({playerId:'solo',clock:'12:00',weather:'clear',...value}),key:events.get('keydown'),stamp:windowEvents.get('hp3d:stamp-added'),find:cls=>all.find(x=>x.className?.split(' ').includes(cls))};
 }
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
@@ -154,4 +154,10 @@ test('speed cap badge is transient, persists above the cap, and absent telemetry
   assert.equal(dial.style['--u3-fuel'],'50');assert.equal(dial.style['--u3-durability'],'80');
   t.mock.timers.tick(6000);assert.equal(badge.hidden,false);
   p.update({mounted:vehicle});assert.equal(badge.hidden,true);assert.equal(dial.classes.has('is-speeding'),false);
+});
+
+test('real wallet changes wake the HUD once; unchanged polls do not postpone fading',async()=>{
+  const p=perimeter();p.update();await tick();const initial=p.state.wakes;
+  p.state.now=1001;p.update();assert.equal(p.state.wakes,initial);
+  p.state.funds=123456;p.state.now=2002;p.update();assert.equal(p.state.wakes,initial+1);
 });

@@ -18,8 +18,9 @@ export function initLeanHUD({hud, groups, toggles, objective, layout = null}) {
   const read=()=>leanLayoutPreferences(readLeanPreferences(),activeLayout.kind);
   const save = () => {
     const shared=readLeanPreferences();prefs.seen=shared.seen;prefs.layouts=shared.layouts;
-    prefs.layouts[activeLayout.kind]=Object.fromEntries(['mapCollapsed','statusCollapsed','guidanceCollapsed'].map(key=>[key,prefs[key]]));
-    saveLeanPreferences(prefs);
+    const fields=Object.fromEntries(['mapCollapsed','statusCollapsed','guidanceCollapsed'].map(key=>[key,prefs[key]]));
+    prefs.layouts[activeLayout.kind]=fields;
+    saveLeanPreferences({...shared,...(activeLayout.kind==='phone'?fields:{}),noFade:prefs.noFade,layouts:prefs.layouts});
   };
   function render() {
     if (!active) return;
@@ -69,9 +70,11 @@ export function initLeanHUD({hud, groups, toggles, objective, layout = null}) {
     if (wasNear !== nearTurn) render();
   }
   function queueGuidance() { if (!queued) { queued = true; queueMicrotask(guidance); } }
+  let watchedLauncher,previousBadge='';
   function discover() {
     const launcher = document.getElementById('phoneLauncher');
     if (launcher) {
+      if(launcher!==watchedLauncher){watchedLauncher=launcher;previousBadge=launcher.querySelector('.phoneBadge')?.textContent||'';new MutationObserver(()=>{const badge=launcher.querySelector('.phoneBadge')?.textContent||'';if(badge!==previousBadge){previousBadge=badge;wake();}}).observe(launcher,{childList:true,characterData:true,subtree:true});}
       // Keep the launcher beside (rather than inside) the status body. The
       // status body is inert/hidden when its text collapses; the phone button
       // must remain the live hit target in that state.
