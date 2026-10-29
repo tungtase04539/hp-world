@@ -21,3 +21,11 @@ test('when no alternate has room the youngest pre-line owner releases its grant'
   assert.equal(result.actions,1);assert.ok(!s.owners.has(b));assert.ok(s.owners.has(a));
   assert.ok(!a.kill&&!b.kill);
 });
+
+test('admission records grantAt and release clears the timestamp',()=>{
+  const {jc,west,east,vehicle}=setup(),a=vehicle(west^1,east,7);
+  jc.prepare([a],12);jc.limit(a,12);
+  assert.equal(a.grantAt,12);
+  jc.release(a);
+  assert.equal(a.grantAt,null);
+});
