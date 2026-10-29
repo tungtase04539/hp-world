@@ -95,7 +95,8 @@ export function makeHumanoid(scheme = {}) {
     armL: order.indexOf('armL'), armR: order.indexOf('armR'),
   };
   const baseScheme = { ...s };
-  let curOutfit = 0, curProp = 0, propMesh = null, trafficHelmet = null, helmetOn = false, helmetState = {}, helmetProfile = scheme.profile;
+  let curOutfit = 0, curProp = 0, propMesh = null, trafficHelmet = null, helmetOn = false, helmetProfile = scheme.profile;
+  const helmetState = { mounted: false, type: 'scooter', role: 'driver', indoors: false };
   const HY = SK.headY, HZ = 0.012;
   const HAT_COLOR = { helmet: 0xb9bec2, hardhat: 0xf2c94c, chef: 0xf2efe6, bucket: 0x8d7c5a };
   const EXTRA_COLOR = { vest: 0x5b6470, raincoat: 0xc9b437, apron: 0xe6e0d0, lifevest: 0xb04a18 };
@@ -233,7 +234,8 @@ export function makeHumanoid(scheme = {}) {
     tris: (geo.index ? geo.index.count : geo.attributes.position.count) / 3,
     walkT: 0,
     setHelmetState(state, profile = helmetProfile) {
-      helmetState = state; helmetProfile = profile;
+      helmetState.mounted = !!state.mounted; helmetState.type = state.type;
+      helmetState.role = state.role; helmetState.indoors = !!state.indoors; helmetProfile = profile;
       const next = wearsHelmet(state);
       if (next !== helmetOn) { helmetOn = next; rebuildBody(); }
       else trafficHelmet?.set(state, profile);
@@ -241,7 +243,11 @@ export function makeHumanoid(scheme = {}) {
     helmetStatus: () => trafficHelmet?.status() ?? { on: false },
     disposeHelmet: () => { trafficHelmet?.dispose(); trafficHelmet = null; },
     ride(on, options = {}) {
-      this.setHelmetState({ mounted: !!on, type: options.type || 'scooter', role: options.passenger ? 'passenger' : 'driver', indoors: options.indoors });
+      const mounted = !!on, type = options.type || 'scooter', role = options.passenger ? 'passenger' : 'driver', indoors = !!options.indoors;
+      if (helmetState.mounted !== mounted || helmetState.type !== type || helmetState.role !== role || helmetState.indoors !== indoors) {
+        helmetState.mounted = mounted; helmetState.type = type; helmetState.role = role; helmetState.indoors = indoors;
+        this.setHelmetState(helmetState);
+      }
       if (!on) {
         for (const k of order) { B[k].position.copy(v(W[k], parent[k] ? W[parent[k]] : null)); B[k].quaternion.identity(); }
         return;
