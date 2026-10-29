@@ -42,13 +42,17 @@ for(const mobile of [true,false]){
    await p.waitForTimeout(150);
    const events=await p.evaluate(()=>probe);assert.equal(events.filter(e=>e.type==='pointerdown').length,1,id);row.checks.push({id,theme:touchTheme,immediate,events});save();return immediate;
   }
+  // Check the actual hero interaction in both themes before the vehicle/run
+  // probes move the player away and replace it with the nearby vehicle slot.
+  for(touchTheme of ['day','night']){
+   await p.evaluate(theme=>{__hp.setTime(theme==='day'?.5:22/24);hp3dTheme.setMode('auto');document.dispatchEvent(new Event('hp:hud-wake'));},touchTheme);
+   await p.waitForTimeout(800);
+   const context=await twoFinger('ctxBtn');assert.equal(context.events[0].interact,true);assert.ok(context.forward>0,'joystick remains held while the hero interaction is pressed');
+  }
   for(touchTheme of ['day','night']){
   await p.evaluate(theme=>{__hp.setTime(theme==='day'?.5:22/24);hp3dTheme.setMode('auto');document.dispatchEvent(new Event('hp:hud-wake'));},touchTheme);
   await p.waitForTimeout(800);
   if(await p.evaluate(async()=>(await import('/js/input.js')).isAutoRun()))await p.evaluate(async()=>(await import('/js/input.js')).setAutoRun(false));
-  if(touchTheme==='day'){
-    const context=await twoFinger('ctxBtn');assert.equal(context.events[0].interact,true);assert.ok(context.forward>0,'joystick remains held while the hero interaction is pressed');
-  }
   const jump=await twoFinger('btnJumpT');assert.equal(jump.events[0].jump,true);assert.ok(jump.forward>0,'joystick remains held while jump pressed');
   const run=await twoFinger('btnJumpT',false,true);assert.equal(run.auto,true,'full stick replaces the removed Run button');assert.equal(run.events[0].jump,true);assert.ok(run.forward>0);
   // End the completed Run probe before preparing the next real vehicle action.
