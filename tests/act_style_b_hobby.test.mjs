@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+const inputSource=fs.readFileSync(new URL('../js/ui3/activity-overlay.js',import.meta.url),'utf8');
+const bindActivityInput=new Function(inputSource.slice(inputSource.indexOf('export function bindActivityInput'),inputSource.indexOf('let current=null;')).replace('export function','function')+';return bindActivityInput;')();
 import * as contract from '../js/shared/life2.js';
 
 const life2=fs.readFileSync(new URL('../js/life2.js',import.meta.url),'utf8');
@@ -48,7 +50,7 @@ async function fixture({online=false,items={},pos={x:-450,z:-52},hour=16}={}){
  globalThis.localStorage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)};globalThis.sessionStorage={getItem:()=>null,setItem(){},removeItem(){}};
  globalThis.setInterval=()=>1;globalThis.clearInterval=()=>{};
  const game={pState:{pos},dayNight:{hours:hour},weather:{current:{wind:.65,precipitation:0}},surfaceY:()=>0,scene:new Obj(),net:online?{online:true,economyAccountId:()=> 'account',life2:async body=>{if(body)requests.push(body);return {ok:true,data:{items:serverItems,stamps:[]}};}}:null};
- const dependencies={...contract,THREE:{Group:Obj,Vector3:Vec,Mesh:Obj,Line:Obj,Shape,CylinderGeometry:Geometry,BufferGeometry:Geometry,SphereGeometry:Geometry,ShapeGeometry:Geometry,MeshLambertMaterial:Geometry,MeshBasicMaterial:Geometry,LineBasicMaterial:Geometry},on:(name,cb)=>{frame=cb;return()=>{};},addInteraction:()=>()=>{},addPose:()=>()=>{},openPhone(){},closePhone(){},notify(){},registerPhoneApp:app=>{section=app;},openActivity(){},closeActivity(){},addPoint(){},setDestination(){},lang:'vi',makeHumanoid:()=>({group:new Obj(),armL:new Obj(),armR:new Obj(),foreL:new Obj(),foreR:new Obj(),head:new Obj(),mesh:new Obj()}),waterLevelAt:()=>0,audioEvent(){},ui3Icon:()=>new Element('svg'),createHobbySound:()=>({play(){},destroy(){}})};
+ const dependencies={bindActivityInput,...contract,THREE:{Group:Obj,Vector3:Vec,Mesh:Obj,Line:Obj,Shape,CylinderGeometry:Geometry,BufferGeometry:Geometry,SphereGeometry:Geometry,ShapeGeometry:Geometry,MeshLambertMaterial:Geometry,MeshBasicMaterial:Geometry,LineBasicMaterial:Geometry},on:(name,cb)=>{frame=cb;return()=>{};},addInteraction:()=>()=>{},addPose:()=>()=>{},openPhone(){},closePhone(){},notify(){},registerPhoneApp:app=>{section=app;},openActivity(){},closeActivity(){},addPoint(){},setDestination(){},lang:'vi',makeHumanoid:()=>({group:new Obj(),armL:new Obj(),armR:new Obj(),foreL:new Obj(),foreR:new Obj(),head:new Obj(),mesh:new Obj()}),waterLevelAt:()=>0,audioEvent(){},ui3Icon:()=>new Element('svg'),createHobbySound:()=>({play(){},destroy(){}})};
  const init=new Function(...Object.keys(dependencies),executable+';return initLife2;')(...Object.values(dependencies));
  const controller=init(game),root=new Element('main');
  return {root,game,requests,frame,mount:async leisure=>{section.mount(root,{}, {leisure});await new Promise(resolve=>setImmediate(resolve));},find:cls=>all(root).find(e=>e.className.split(' ').includes(cls)),buttons:()=>all(root).filter(e=>e.tagName==='button'),cleanup(){section.unmount();controller.destroy();for(const[k,v]of Object.entries(originals))globalThis[k]=v;}};
@@ -60,18 +62,18 @@ test('fishing executes the missing-gear render and disables casting without inve
 
 test('kite fly sends the authored field ID, respects weather, and keeps the buy path',async()=>{
  const f=await fixture({online:true,items:{life2_kite_phuong:1},pos:{x:60,z:80}});
- try{await f.mount('kite');let fly=f.buttons().find(e=>e.dataset.coach==='life.kite.fly');assert.equal(fly.disabled,false);await fly.onpointerdown({});assert.equal(f.requests[0].item,'square');assert.equal(f.requests[0].action,'kite');assert.ok(f.buttons().some(e=>e.textContent==='Giữ để nhả dây'));f.buttons().find(e=>e.textContent==='Thu diều').onpointerdown({});f.game.dayNight.hours=22;await f.mount('kite');fly=f.buttons().find(e=>e.dataset.coach==='life.kite.fly');assert.equal(fly.disabled,true);assert.ok(f.find('hobby-shop'));}finally{f.cleanup();}
+ try{await f.mount('kite');let fly=f.buttons().find(e=>e.dataset.coach==='life.kite.fly');assert.equal(fly.disabled,false);await fly.onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});assert.equal(f.requests[0].item,'square');assert.equal(f.requests[0].action,'kite');assert.ok(f.buttons().some(e=>e.textContent==='Giữ để nhả dây'));f.buttons().find(e=>e.textContent==='Thu diều').onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});f.game.dayNight.hours=22;await f.mount('kite');fly=f.buttons().find(e=>e.dataset.coach==='life.kite.fly');assert.equal(fly.disabled,true);assert.ok(f.find('hobby-shop'));}finally{f.cleanup();}
 });
 
 test('check-in renders the real ten stamps, a current place and executes its original stamp command',async()=>{
- const f=await fixture({pos:{x:40,z:45}});try{await f.mount('photo');assert.match(text(f.root),/0\/10/);assert.equal(all(f.find('hobby-stamps')).filter(e=>e.attrs.role==='listitem').length,10);assert.ok(f.buttons().every(e=>all(e).slice(1).every(child=>child.tagName!=='button')),'route tiles must not contain nested buttons');const stamp=f.buttons().find(e=>e.dataset.coach==='life.checkin');await stamp.onpointerdown({});assert.match(text(f.root),/1\/10/);assert.match(text(f.root),/Đã đóng dấu/);assert.doesNotMatch(text(f.root),/\?\?/);assert.ok(f.buttons().some(e=>e.textContent==='Mở chế độ ảnh'));}finally{f.cleanup();}
+ const f=await fixture({pos:{x:40,z:45}});try{await f.mount('photo');assert.match(text(f.root),/0\/10/);assert.equal(all(f.find('hobby-stamps')).filter(e=>e.attrs.role==='listitem').length,10);assert.ok(f.buttons().every(e=>all(e).slice(1).every(child=>child.tagName!=='button')),'route tiles must not contain nested buttons');const stamp=f.buttons().find(e=>e.dataset.coach==='life.checkin');await stamp.onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});assert.match(text(f.root),/1\/10/);assert.match(text(f.root),/Đã đóng dấu/);assert.doesNotMatch(text(f.root),/\?\?/);assert.ok(f.buttons().some(e=>e.textContent==='Mở chế độ ảnh'));}finally{f.cleanup();}
 });
 
 test('fishing follows cast time, shows the bite action, reels with focused Space and shows only an actual caught fish',async()=>{
  const f=await fixture({items:{life2_rod:1,life2_bait:5}}),originalNow=Date.now;let clock=100000;Date.now=()=>clock;
  try{
-  await f.mount('fish');f.find('hobby-primary').onpointerdown({});await new Promise(resolve=>setImmediate(resolve));assert.equal(f.find('hobby-fishing-field').dataset.phase,'waiting');
-  clock+=3300;f.frame(.016);assert.equal(f.find('hobby-primary').textContent,'Giật ngay!');f.find('hobby-primary').onpointerdown({});assert.ok(f.find('hobby-reel'));
+  await f.mount('fish');f.find('hobby-primary').onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});await new Promise(resolve=>setImmediate(resolve));assert.equal(f.find('hobby-fishing-field').dataset.phase,'waiting');
+  clock+=3300;f.frame(.016);assert.equal(f.find('hobby-primary').textContent,'Giật ngay!');f.find('hobby-primary').onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});assert.ok(f.find('hobby-reel'));
   let prevented=false;f.find('hobby-primary').onkeydown({key:' ',preventDefault(){prevented=true;}});assert.equal(prevented,true);f.frame(.6);await new Promise(resolve=>setImmediate(resolve));
   assert.match(text(f.find('hobby-caught')),/Cá/);assert.match(text(f.root),/Đã cất vào túi/);assert.equal(f.find('hobby-fishing-field').dataset.phase,'idle');
  }finally{Date.now=originalNow;f.cleanup();}
@@ -87,7 +89,7 @@ test('procedural hobby cues obey mute/master/SFX settings and release their Audi
 
 test('fishing, kite and check-in retain authoritative state and immediate controls',()=>{
   for(const marker of ["command('cast'","command('reel'","command('buy'","command('sell'","command('stamp'","action:'kite_stop'",'castPhase','kiteWeatherOk'])assert.match(life2,new RegExp(marker.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
-  assert.match(life2,/e\.onpointerdown=/);
+  assert.match(life2,/bindActivityInput/);
   assert.match(life2,/life\.fish\.cast/);
   assert.match(life2,/life\.kite\.fly/);
   assert.match(life2,/life\.checkin/);

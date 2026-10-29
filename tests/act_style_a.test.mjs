@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+const inputSource=fs.readFileSync(new URL('../js/ui3/activity-overlay.js',import.meta.url),'utf8');
+const bindActivityInput=new Function(inputSource.slice(inputSource.indexOf('export function bindActivityInput'),inputSource.indexOf('let current=null;')).replace('export function','function')+';return bindActivityInput;')();
 import {createSoloLife} from '../js/life_solo.js';
 import {LIFE_POINTS,DRINKS,LAP_POINTS,morning} from '../js/shared/life.js';
 import {BENCHES} from '../js/shared/benches.js';
@@ -36,12 +38,12 @@ function fixture(id,{missing=false,online=false}={}){
  const solo=createSoloLife({storage:{getItem:()=>null,setItem(){}},now:()=>now,hour:()=>6,position:()=>point});
  const command=async(p,action,extra={})=>{calls.push({action,...extra});if(missing)return {ok:true};const r=await solo.command({action,requestId:crypto.randomUUID(),...extra},p);if(r.ok)states.set(p.id,r);return r;};
  const phone={activityOverlay:true,lang:'vi',close:()=>closed++,openApp(){},overlay:{setTitle(){}}},app={};
- const deps={document:doc,el,ctx:{pState:{pos:point},dayNight:{activityHour:()=>6},net:{chat:()=>({channels:()=>hasBench?[{id:'bench'}]:[],setChannel:c=>channel=c,open:()=>chatOpened=true})}},LIFE_POINTS,DRINKS,LAP_POINTS,BENCHES,morning,states,command,activityNow:()=>now,online:()=>online,ui3Icon:()=>el('svg'),setDestination(){},seatCafe:async(_n,sit)=>sit(),sitAt:async()=>true,standUp(){},sound(){},errors:{missed:['Hụt rồi','Missed']},awards:{cafe_regular:['Khách quen vỉa hè','Regular']},CustomEvent:class{},matchMedia:()=>({matches:false}),setInterval:fn=>{renderTimer=fn;return 1;},clearInterval:()=>cleared=true,app,mountChess:()=>{throw Error('Unexpected chess');}};
+ const deps={bindActivityInput,document:doc,el,ctx:{pState:{pos:point},dayNight:{activityHour:()=>6},net:{chat:()=>({channels:()=>hasBench?[{id:'bench'}]:[],setChannel:c=>channel=c,open:()=>chatOpened=true})}},LIFE_POINTS,DRINKS,LAP_POINTS,BENCHES,morning,states,command,activityNow:()=>now,online:()=>online,ui3Icon:()=>el('svg'),setDestination(){},seatCafe:async(_n,sit)=>sit(),sitAt:async()=>true,standUp(){},sound(){},errors:{missed:['Hụt rồi','Missed']},awards:{cafe_regular:['Khách quen vỉa hè','Regular']},CustomEvent:class{},matchMedia:()=>({matches:false}),setInterval:fn=>{renderTimer=fn;return 1;},clearInterval:()=>cleared=true,app,mountChess:()=>{throw Error('Unexpected chess');}};
  const make=new Function('deps',`const {${Object.keys(deps).join(',')}}=deps;let active=null,pending=null,seating=false,options={},rhythmMusic=false,walking=false;${mountSource};return mount;`);
  make(deps)(host,phone,{point:id});
  const flush=async()=>{await new Promise(r=>setImmediate(r));renderTimer();};
  const action=name=>host.querySelector(`[data-action="${name}"]`);
- const press=async name=>{const b=action(name);assert.ok(b,name);b.onpointerdown({button:0,preventDefault(){}});await flush();};
+ const press=async name=>{const b=action(name);assert.ok(b,name);b.onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});await flush();};
  const space=async(target=shrink,repeat=false)=>{const e={target,key:' ',code:'Space',repeat,preventDefault(){},stopPropagation(){}};for(const fn of dialog.events.keydown||[])fn(e);await flush();};
  return{host,dialog,action,press,flush,space,calls,states,poll:()=>command(point,'poll'),advance:n=>now+=n,setBench:v=>hasBench=v,app,get cleared(){return cleared;},get closed(){return closed;},get chat(){return{opened:chatOpened,channel};},el};
 }
@@ -50,7 +52,7 @@ test('cafe renders actual prices; pointerdown seats/orders exactly once; absent 
  const f=fixture('opera-tea');await f.flush();assert.equal(f.host.querySelectorAll('.act-life-drink').length,4);
  for(const d of DRINKS){assert.equal(f.action('drink-'+d.id).disabled,true);assert.ok(f.action('drink-'+d.id).textContent.includes(d.price.toLocaleString('vi-VN')));}
  await f.press('join');assert.equal(f.action('drink-tea').disabled,false);
- const before=f.states.get('opera-tea').balance,b=f.action('drink-tea');b.onpointerdown({button:0,preventDefault(){}});b.onclick({detail:1});await f.flush();
+ const before=f.states.get('opera-tea').balance,b=f.action('drink-tea');b.onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});b.onclick({detail:1});await f.flush();
  assert.equal(f.states.get('opera-tea').balance,before-3000);assert.equal(f.calls.filter(c=>c.action==='drink').length,1);assert.match(f.host.textContent,/Vừa gọi/);await f.press('leave');assert.equal(f.closed,1);
  const absent=fixture('opera-tea',{missing:true});await absent.flush();for(const cls of ['wallet','presence','awards'])assert.equal(absent.host.querySelector('.act-life-'+cls),null);
 });
@@ -102,3 +104,13 @@ test('synthesized activity audio obeys mute and master/category gain',()=>{
  sound('kick');assert.equal(gains[0],.025*.5*.4);sound('beat',true);assert.equal(gains[1],.025*.5*.2);
  settings.muted=true;sound('kick');assert.equal(gains.length,2);settings.muted=false;settings.master=0;sound('beat',true);assert.equal(gains.length,2);
 });
+
+test('touch scrolling across a cafe drink never spends, while a stationary release does',async()=>{
+ const f=fixture('opera-tea');await f.flush();await f.press('join');const before=f.states.get('opera-tea').balance;
+ const event={button:0,pointerType:'touch',pointerId:4,clientX:10,clientY:10,preventDefault(){}};
+ let b=f.action('drink-tea');b.onpointerdown(event);await f.flush();assert.equal(f.states.get('opera-tea').balance,before);
+ b.onpointermove({...event,clientY:40});b.onpointerup({...event,clientY:40});b.onclick({detail:1});await f.flush();assert.equal(f.states.get('opera-tea').balance,before);
+ b.onpointerdown(event);b.onpointerup(event);b.onclick({detail:1});await f.flush();assert.equal(f.states.get('opera-tea').balance,before-3000);
+});
+
+

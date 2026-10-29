@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { icon as ui3Icon } from './ui3/icon.js';
 import { on,addInteraction,addPose } from './gamehooks.js';
 import { registerActivityApp as registerPhoneApp,openActivity } from './phone/activities.js';
+import { bindActivityInput } from './ui3/activity-overlay.js';
 import { mountChess } from './ui3/chess.js';
 import { setDestination } from './map2/index.js';
 import { LIFE_POINTS,DRINKS,LAP_POINTS,near,morning,shuttleAt } from './shared/life.js';
@@ -121,9 +122,7 @@ export function initLife(ctx) {
     const button=(parent,text,fn,action)=>{
       const b=el('button',text,'pc-btn');b.type='button';
       if(action)b.dataset.action=action;
-      // Prevent the compatibility click after a pointer action, while keeping keyboard/AT clicks.
-      b.onpointerdown=event=>{if(event.button!==0||b.disabled)return;event.preventDefault();b.focus({preventScroll:true});pressUntil=activityNow()+120;root.dataset.pressed='true';fn();};
-      b.onclick=event=>{if(event.detail===0&&!b.disabled)fn();};
+      bindActivityInput(b,()=>{pressUntil=activityNow()+120;root.dataset.pressed='true';return fn();},{immediate:action==='kick'||action==='beat'});
       parent.append(b);return b;
     };
     const space=event=>{
