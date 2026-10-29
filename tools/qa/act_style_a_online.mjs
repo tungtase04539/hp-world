@@ -37,6 +37,7 @@ try{
    report.checks.push('Cafe: actual D1 seat, drink receipt and 3000 debit; wallet hidden before authority returns balance.');
   }else if(kind==='exercise'){
    await p.locator('[data-action=exercise]').click();await p.waitForFunction(()=>__hp.life.states.get('exercise-lake')?.progress?.exercise);
+   await p.waitForFunction(()=>document.activeElement?.dataset.action==='beat-main');
    let hit=false;
    for(let n=0;n<4&&!hit;n++){
     const s=(await call(a,id,'poll')).body,delay=1000-((Date.now()-s.progress.exercise.start)%1000);await p.waitForTimeout(Math.max(0,delay-50));

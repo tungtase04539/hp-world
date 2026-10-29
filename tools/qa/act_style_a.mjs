@@ -41,7 +41,7 @@ try{
      await p.locator(`[data-action="${choice}"]`).click();assert.equal(await p.evaluate(()=>__hp.life.states.get('opera-tea').balance),old);await p.locator('[data-action=order]').click();await p.waitForFunction(({old,price})=>__hp.life.states.get('opera-tea').balance===old-price,{old,price});
      run.checks.push(theme+': actual seat/order debits '+price);
     }else if(kind==='exercise'){
-     await p.locator('[data-action=exercise]').click();
+     if(await p.locator('[data-action=exercise]').isVisible())await p.locator('[data-action=exercise]').click();
      await p.waitForFunction(()=>__hp.life.states.get('exercise-lake')?.progress?.exercise?.point==='exercise-lake');
      await p.evaluate(()=>new Promise(resolve=>{
       const ex=__hp.life.states.get('exercise-lake').progress.exercise,delay=1000-((Date.now()-ex.start)%1000);

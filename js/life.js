@@ -316,6 +316,7 @@ export function initLife(ctx) {
       const moreWasOpen=body.querySelector('.a4-life-more')?.open;
       detailsOpen=root.querySelector('.act-life-details')?.open??detailsOpen;
       const focused=root.contains(document.activeElement)?document.activeElement.dataset.action:null;
+      const primaryFocused=document.activeElement===views.primary;
       body.replaceChildren();bottom.replaceChildren();views={};
       if(!phone.activityOverlay){
         const distance=p=>Math.hypot(p.x-ctx.pState.pos.x,p.z-ctx.pState.pos.z),points=[...LIFE_POINTS].sort((a,b)=>distance(a)-distance(b)),featured=points.find(p=>p.kind==='shuttle');
@@ -337,7 +338,7 @@ export function initLife(ctx) {
       for(const a of s?.achievements||[])if(relevant.includes(a.achievement)&&awards[a.achievement]&&Number.isFinite(a.value))awardsRow.append(el('span',awards[a.achievement][en?1:0]+' ×'+a.value,'act-life-chip'));
       if(awardsRow.childElementCount)body.append(awardsRow);
       footer(p,s);
-      if(focused)root.querySelector('[data-action="'+focused+'"]')?.focus({preventScroll:true});
+      if(focused)(primaryFocused?views.primary:root.querySelector('[data-action="'+focused+'"]')||views.primary)?.focus({preventScroll:true});
     }
     function tick(){
       const t=activityNow(),reduce=reduced();if(root.dataset.reduced!==String(reduce))root.dataset.reduced=String(reduce);

@@ -75,6 +75,16 @@ test('cafe chat appears when the real Bench channel becomes available and routes
  await f.press('chat');assert.equal(f.closed,1);assert.deepEqual(f.chat,{opened:true,channel:'bench'});
 });
 
+test('replaced start controls transfer keyboard focus to the next primary action',async()=>{
+ for(const [id,start,next]of [['exercise-lake','exercise','beat-main'],['shuttle-opera','join','kick']]){
+  const f=fixture(id);await f.flush();await f.press(start);
+  assert.ok(f.action(next).doc.activeElement===f.action(next),'the new primary receives focus after the clicked start is removed');
+  const focused=f.action(next);await f.poll();await f.flush();
+  assert.ok(f.action(next)===focused,'timestamp-only polls retain the control');
+  assert.ok(focused.doc.activeElement===focused);
+ }
+});
+
 test('exercise starts before beat; accepted offbeat never claims success; walk count needs progress',async()=>{
  const f=fixture('exercise-lake');await f.flush();assert.equal(f.action('beat').disabled,true);assert.equal(f.host.querySelector('.act-life-walk-count'),null);await f.press('exercise');assert.equal(f.action('beat').disabled,false);
  const sameBeat=f.action('beat');f.advance(10);await f.poll();await f.flush();assert.equal(f.action('beat'),sameBeat,'timestamp-only poll retains the focused control and running animation');

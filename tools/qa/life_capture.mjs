@@ -47,7 +47,7 @@ try{
       let hit=false;
       for(let attempt=0;attempt<4&&!hit;attempt++){
         const remaining=await g.pg.evaluate(id=>1000-((Date.now()-__hp.life.states.get(id).progress.exercise.start)%1000),id);
-        await g.pg.waitForTimeout(Math.max(10,remaining-80));await g.pg.getByRole('button',{name:/^Bấm nhịp/}).click();await g.pg.waitForTimeout(100);
+        await g.pg.waitForTimeout(Math.max(10,remaining-80));await g.pg.locator('[data-action=beat-main]').click();await g.pg.waitForTimeout(100);
         hit=await g.pg.evaluate(id=>(__hp.life.states.get(id)?.progress.exercise.hits||0)>=1,id);
       }
       if(!hit)throw Error('overlay exercise taps missed all four windows');
