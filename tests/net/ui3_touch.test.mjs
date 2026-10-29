@@ -27,7 +27,7 @@ test('UI3: keyboard/native clicks reach interaction and jump once; icons and lab
   emit('prompt',{kind:'npc'});
   byId('ctxBtn').click();assert.equal(consumeInteract(),true);assert.equal(consumeInteract(),false);
   byId('btnJumpT').click();assert.equal(consumeJump(),true);assert.equal(consumeJump(),false);
-  for(const id of ['ctxBtn','btnJumpT','btnHorn','btnRunT','btnRideT']){
+  for(const id of ['ctxBtn','btnJumpT','btnHorn','btnRideT']){
     assert.ok(byId(id).getAttribute('aria-label'));assert.ok(byId(id).querySelector('svg'));
   }
   emit('prompt',null);byId('ctxBtn').click();assert.equal(consumeInteract(),false);
@@ -36,18 +36,20 @@ test('UI3: call-vehicle proxy preserves original handler; mount retains horn/thr
   let calls=0;byId('btnMoto').addEventListener('click',()=>calls++);
   byId('btnRideT').click();assert.equal(calls,1);
   emit('mount',true);
-  assert.equal(byId('btnRunT').classList.contains('hidden'),true);
+  assert.equal(byId('btnRunT'),null);
   assert.equal(byId('btnJumpT').classList.contains('hidden'),true);
   assert.equal(byId('btnHorn').classList.contains('hidden'),false);
-  assert.equal(throttle.classList.contains('hidden'),false);
+  assert.equal(throttle.classList.contains('hidden'),true);
   byId('btnHorn').click();assert.equal(consumeJump(),true);
   emit('mount',false);
 });
-test('UI3: Run toggles existing autorun; focus/resize cancels movement and reflects state',()=>{
-  byId('btnRunT').click();assert.equal(isAutoRun(),true);
-  assert.equal(byId('btnRunT').getAttribute('aria-pressed'),'true');
-  fire('blur');assert.equal(isAutoRun(),false);assert.equal(input.forward,0);
-  byId('btnRunT').click();fire('resize');assert.equal(isAutoRun(),false);
+test('lean touch: pushing the stick fully runs without a separate Run button; blur/resize cancels',()=>{
+  for(const reason of ['blur','resize']){
+    fire('pointerdown',{pointerType:'touch',pointerId:77,clientX:88,clientY:708,target:document.body});
+    fire('pointermove',{pointerId:77,clientX:88,clientY:648});
+    assert.equal(input.forward,1);assert.equal(input.run,true);assert.equal(byId('btnRunT'),null);
+    fire(reason);assert.equal(isAutoRun(),false);assert.equal(input.forward,0);assert.equal(input.run,false);
+  }
 });
 test('UI3: canceled joystick never locks autorun, slider exposes actual keyboard value and resets',()=>{
   fire('pointerdown',{pointerType:'touch',pointerId:12,clientX:88,clientY:708,target:document.body});
