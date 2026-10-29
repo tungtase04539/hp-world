@@ -174,7 +174,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     staging.restore();
     actions.clear();
     shell.replaceChildren();
-    gates = []; currentTarget = null; openingControl = null; introductoryControl = null; targetText = null;fallbackControl=null;
+    gates = []; currentTarget = null; ctx.hudObjectiveTarget=null; openingControl = null; introductoryControl = null; targetText = null;fallbackControl=null;
     button(tr('Đóng', 'Close'), () => { close(); refresh(); });
     shell.setAttribute('aria-label', tr('Hội thoại truyện', 'Story conversation'));
     const quests = rows(), ps = states();
@@ -241,6 +241,8 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     const step = q.steps.find(s => s.id === p?.stepId);
     const dialogue = p?.choices?.dialogue;
     currentTarget = !p ? q.giver : dialogue?.stepId === step?.id && dialogue.nodeId ? dialogue.target : step?.target ?? q.giver;
+    const waypoint=point(currentTarget);
+    ctx.hudObjectiveTarget=waypoint?{x:waypoint.x,z:waypoint.z,label:targetLabel(currentTarget)||text(q.title)}:null;
     const portrait = cdeImage('portrait', currentTarget?.npcId); if (portrait) shell.appendChild(portrait);
     const task=step ? text(step.text) : text(q.steps[0]?.text);if(task!==text(q.title))append('p',task);
     document.dispatchEvent(new CustomEvent('hp:hud-objective',{detail:{title:text(q.title),task:task===text(q.title)?tr('Đến chỗ hẹn · mở sổ tay để tiếp tục','Reach the meeting · open notebook to continue'):task}}));

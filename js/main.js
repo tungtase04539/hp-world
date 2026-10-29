@@ -1185,7 +1185,8 @@ function animate(ts) {
         gamehooks.emit('prompt', act);   // D1-2/§2.9: nút ngữ cảnh cảm ứng (D1-14) đổi nhãn theo mục này
         // Mục của provider phải có label; thiếu (provider lỗi) thì hiện chuỗi rỗng — không làm hỏng khung hình.
         const label = act && typeof act.label === 'string' ? act.label : '';
-        ui.setPrompt(act ? (input.isTouch ? label.replace('<b>E</b>', '✦') : label) : null);
+        const showPrompt=act&&(act.kind!=='dismount'||Math.abs(pState.mounted?.vel||0)*3.6<3);
+        ui.setPrompt(showPrompt ? (input.isTouch ? label.replace('<b>E</b>', '✦') : label) : null);
       }
     } else {
       gamehooks.emit('prompt', null);   // D1-2/§2.9: không có mục nào (bảng mở / đạo diễn)
@@ -1312,7 +1313,7 @@ function animate(ts) {
       gameHUD.heading(cam.yaw);
       drawMinimap(pState.pos.x, pState.pos.z, pState.mounted ? pState.mounted.heading : pState.yaw, net ? net.markers() : undefined);
       drawGuidance(camera, pState.pos);
-      updateLandmarkLabels(signs, camera, pState.pos, innerHeight);
+      updateLandmarkLabels(signs, camera, pState.pos, innerHeight, gameHUD.occluders);
     }
 
     // shadow map: mặt trời trôi rất chậm — render bóng 8Hz thay vì mỗi khung

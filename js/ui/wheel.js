@@ -265,7 +265,7 @@ function typing(el) {
 function onKey(e) {
   if (!e || e.ctrlKey || e.altKey || e.metaKey) return;
   if (!st) {
-    (e.key === "v" || e.key === "V" || e.code === "KeyV") && !typing(document.activeElement) && openWheel() && stopEv(e);
+    (e.key === "g" || e.key === "G" || e.code === "KeyG") && !typing(document.activeElement) && openWheel() && stopEv(e);
     return;
   }
   if (e.key === "Escape" || e.key === "Esc") {

@@ -228,25 +228,27 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 // Mỗi bản module mới tự đăng ký listener vào H; xoá H trước khi init để chỉ bản đang thử nhận sự kiện.
 const resetH = () => { for (const k of Object.keys(H)) H[k].length = 0; };
 
-test('bàn phím: V mở giữa màn, 1–8 chọn khu, 1–9/0 chọn mục, Esc đóng; không mở khi đang gõ', async () => {
+test('bàn phím: G mở giữa màn, V chỉ dành cho mic, 1–8 chọn khu, 1–9/0 chọn mục, Esc đóng; không mở khi đang gõ', async () => {
   resetH();
   const kb = await import('../../js/ui/wheel.js?kb=1');
   kb.init(ctx);
   sent.length = 0;
   byId('wheel').classList.add('hidden');
   document.activeElement = { tagName: 'INPUT' };
-  fireDoc('keydown', keyev('v'));
+  fireDoc('keydown', keyev('g'));
   assert.equal(byId('wheel').classList.contains('hidden'), true, 'ô chat đang focus → không mở');
   document.activeElement = null;
   fireDoc('keydown', keyev('v'));
-  assert.equal(byId('wheel').classList.contains('hidden'), false, 'V mở bánh xe');
+  assert.equal(byId('wheel').classList.contains('hidden'), true, 'V giữ riêng cho push-to-talk');
+  fireDoc('keydown', keyev('g'));
+  assert.equal(byId('wheel').classList.contains('hidden'), false, 'G mở bánh xe');
   byId('wheelAll').click();
   fireDoc('keydown', keyev('4'));                          // Cảm xúc: 10 câu (21–30)
   assert.equal(ringKids().length, 10);
   fireDoc('keydown', keyev('0'));                          // phím 0 = mục thứ 10 → câu 30
   assert.deepEqual(sent, [30], '1–9,0 chọn mục 1–10');
   assert.equal(byId('wheel').classList.contains('hidden'), true);
-  fireDoc('keydown', keyev('v'));
+  fireDoc('keydown', keyev('g'));
   fireDoc('keydown', keyev('Escape'));
   assert.equal(byId('wheel').classList.contains('hidden'), true, 'Esc đóng');
 });

@@ -57,8 +57,18 @@ for(const mobile of [true,false]){
   await p.waitForSelector('#btnRideT[data-vehicle-state="enter"]');
   await twoFinger('btnRideT');
   // The enter edge is consumed by the probe, just like the dismount below.
-  if(!await p.evaluate(()=>!!__hp.pState.mounted)){await p.evaluate(()=>{probeEnabled=false;});await p.locator('#btnRideT').tap();await p.evaluate(()=>{probeEnabled=true;});}
+  // Held movement can cross the 12m vehicle range during the screenshot. A
+  // Call tap then parks a vehicle; follow its real Enter state before mounting.
+  if(!await p.evaluate(()=>!!__hp.pState.mounted)){
+   await p.evaluate(()=>{probeEnabled=false;});
+   if(await p.locator('#btnRideT').getAttribute('data-vehicle-state')==='call'){
+    await p.locator('#btnRideT').tap();
+    await p.waitForFunction(()=>document.getElementById('btnRideT').dataset.vehicleState==='enter');
+   }
+   await p.locator('#btnRideT').tap();
+  }
   await p.waitForFunction(()=>!!__hp.pState.mounted);
+  await p.evaluate(()=>{probeEnabled=true;});
   const horn=await twoFinger('btnHorn',true);assert.equal(horn.events[0].jump,true);assert.ok(horn.forward>0,'throttle remains held while horn pressed');
   assert.equal((await twoFinger('btnRideT',true)).events[0].interact,true);
   // Probe consumes interaction; dispatch it through the real context action again.
@@ -97,6 +107,7 @@ const auth=await guest(fixture,'InputReview'),economy=[];
 game=await openGame({port,quality:'lite',viewport:{width:1280,height:720},initialStorage:{'hp3d.mp.v1':JSON.stringify({[fixture.game]:{refreshToken:auth.refreshToken,account:auth.account}})},extra:'&qaTier=1&time=12&timefreeze=1&server='+encodeURIComponent(fixture.game),blockServiceWorkers:true,beforeNavigate:async p=>{p.on('request',r=>{if(new URL(r.url()).pathname==='/v1/economy')economy.push(Date.now());});await p.route('**/v1/status',async r=>r.fulfill({response:await r.fetch({url:fixture.game+'/v1/status'})}));}});
 const p=game.pg;await p.waitForFunction(()=>__hp.net?.status().mode==='online');await p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.querySelector('[data-coach="resident.skip"]')?.click();document.querySelector('[data-coach="resident.later"]')?.click();});
 await p.waitForTimeout(1000);await p.evaluate(()=>document.getElementById('btnChat').click());await p.waitForFunction(()=>!!document.querySelector('#chatBox.open'));await p.keyboard.press('Escape');await p.waitForTimeout(150);assert.equal(await p.locator('#hud-pc-menu').evaluate(n=>n.open),false);await p.keyboard.press('Escape');await p.waitForFunction(()=>!document.querySelector('#chatBox.open'));assert.equal(await p.locator('#hud-pc-menu').evaluate(n=>n.open),false);
+await p.keyboard.press('t');await p.waitForSelector('#chatBox.open');await p.keyboard.press('Escape');await p.keyboard.press('Escape');
 while(economy.length<2&&Date.now()-(economy[0]||game.t0)<67000)await p.waitForTimeout(500);
 assert.equal(economy.length,2);assert.ok(economy[1]-economy[0]>=59000);
 report.runs.push({online:true,tier:game.tier,gpu:game.gpu,checks:[{id:3,guestChatEscape:'passed'},{id:5,economyElapsedMs:economy.map(t=>t-economy[0])}],errors:game.errors,failedResponses:game.failedResponses});save();assert.deepEqual(game.errors,[]);assert.deepEqual(game.failedResponses,[]);await game.close();game=null;await fixture.app.stop();fixture=null;

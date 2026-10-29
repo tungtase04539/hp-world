@@ -9,7 +9,7 @@ export function createVoiceUI(voice, { friends, nameOf, blockPeer = () => {}, re
   const prox = check('voiceProximity'), auto = check('voiceAuto'), dnd = check('voiceDnd');
   const friendList = document.createElement('div'), peerList = document.createElement('div');
   panel.append(heading,note,status,mic,prox.label,auto.label,dnd.label,ptt,accept,end,friendList,peerList);
-  let snapshot = voice.snapshot(), friendRows = [], lastPeers = '';
+  let snapshot = voice.snapshot(), friendRows = [], lastPeers = '', lastSpeaking=null;
   const run = fn => () => Promise.resolve(fn()).catch(() => {});
   toggle.onclick = run(async () => { panel.hidden = !panel.hidden; if (!panel.hidden) { const r = await friends(); friendRows = r?.ok ? r.friends || [] : []; renderFriends(); } });
   toggle.dataset.coach='social.voice';mic.dataset.coach='social.mic';
@@ -25,6 +25,7 @@ export function createVoiceUI(voice, { friends, nameOf, blockPeer = () => {}, re
   function renderFriends() { friendList.replaceChildren(); for (const f of friendRows.filter(f => f.online)) { const row = document.createElement('div'), button = document.createElement('button'); row.append(document.createTextNode(String(f.displayName || '#' + f.fno))); button.textContent = t('voiceDial'); button.disabled = !snapshot.policy.calls; button.onclick = run(() => voice.call(f.fno)); row.append(button); friendList.append(row); } }
   function relabel() { heading.textContent=t('voiceTitle'); note.textContent=t('voiceNotice'); mic.textContent=t('voiceEnable'); ptt.textContent=t('voicePtt'); accept.textContent=t('voiceAccept'); end.textContent=t('voiceEnd'); for (const x of [prox,auto,dnd]) x.text.textContent=t(x.key); renderFriends(); lastPeers=''; update(snapshot); }
   function update(s) {
+    if(lastSpeaking!==s.speaking){lastSpeaking=s.speaking;document.dispatchEvent(new CustomEvent('hp:hud-mic',{detail:s.speaking===true}));}
     snapshot=s; root.dataset.speaking=String(s.speaking); toggle.textContent=s.speaking?'🎙':'☎';
     if (s.call?.action === 'incoming') panel.hidden=false;
     status.textContent = s.policy.available === false ? t('voiceComingSoon') : s.call ? `${t('voiceState_'+s.call.action)} · ${nameOf(s.call.peer) || '#'+s.call.peer}` : s.error ? t('voiceError')+' '+s.error : s.policy.enabled ? t('voiceReady') : t('voiceRestricted');

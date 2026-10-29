@@ -7,3 +7,13 @@ export function openJobExperience(doc,unavailable) {
  const button=doc.getElementById('btnQuest3');
  if(button)button.click();else unavailable();
 }
+
+// The map route takes precedence over the current quest, matching the HUD line.
+export function worldWaypoint(destination,objective){
+ const point=destination||objective;
+ return point&&Number.isFinite(point.x)&&Number.isFinite(point.z)?point:null;
+}
+// Untracked POIs are local labels, never directional waypoints.
+export function shouldShowExperienceSign({enabled=true,hasDestination=false,distance=Infinity,shown=0,phoneOpen=false,inInterior=false,inHome=false}={}){
+ return enabled&&!hasDestination&&distance<=20&&shown<1&&!phoneOpen&&!inInterior&&!inHome;
+}
