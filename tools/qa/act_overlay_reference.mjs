@@ -1,6 +1,6 @@
 import fs from 'node:fs';
-const design='C:/Users/Admin/hp-world-work/design/v3/chess';
-const sources=Object.fromEntries(['Main','PcDay','PhoneNight','PhoneDay','Board','States'].map(n=>[n,fs.readFileSync(`${design}/${n}.dc.html`,'utf8')]));
+const design='C:/Users/Admin/hp-world-work/design/act-compact-canvas';
+const sources=Object.fromEntries(['Main','PhoneNight','Board','States'].map(n=>[n,fs.readFileSync(`${design}/${n}.dc.html`,'utf8')]));
 
 // QA only: evaluate the original design's ordinary JS and bind its static DOM.
 // This renderer never ships in, or modifies, the game.
@@ -38,7 +38,7 @@ export async function reference(page,{name,base,out,width,height}){
       }
       for(const child of [...template.content.childNodes])bind(child,values);return template.content;
     }
-    document.body.append(component(name));
+    document.body.append(component(name==='PcDay'?'Main':name==='PhoneDay'?'PhoneNight':name,{theme:name.endsWith('Day')?'day':'night'}));
   },{sources,name});
   await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:out,scale:'css'});
 }

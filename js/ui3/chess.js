@@ -9,11 +9,13 @@ const node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.classNa
 const at=(element,pos)=>{element.dataset.square=String(pos);element.style.setProperty('--x',X(pos%9));element.style.setProperty('--y',Y(Math.floor(pos/9)));};
 const svg=(tag,attrs={})=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;};
 const reasons={timeout:'Hết giờ',checkmate:'Chiếu bí',stalemate:'Hết nước',perpetual_check:'Chiếu dai',repetition:'Lặp thế',quiet:'120 nước không ăn quân',resign:'Xin thua',left:'Rời bàn',abandoned:'Người chơi đã rời'};
+const reasonsEn={timeout:'Time out',checkmate:'Checkmate',stalemate:'No legal moves',perpetual_check:'Perpetual check',repetition:'Repetition',quiet:'120 moves, no capture',resign:'Resigned',left:'Left the table',abandoned:'Player left'};
 
 export function mountChess(host,{phone,point,options,online,act,now,audio}) {
   const en=phone.lang==='en',tr=(vi,eng)=>en?eng:vi;
   const root=node('section','xq-layout');host.append(root);host.closest('.act-overlay')?.classList.add('act-chess');
-  phone.overlay?.setTitle(tr('Cờ tướng','Xiangqi'),(en?point.en:point.vi)+' · '+tr('Không cược tiền','No betting'),'token');
+  phone.overlay?.setTitle(tr('Cờ tướng','Xiangqi'),(en?point.en:point.vi).split(' · ').slice(1).join(' · ')+' · '+tr('Không cược tiền','No betting'),'token');
+  phone.overlay?.setHelp?.([tr('Chạm quân rồi chạm chấm để đi.','Tap a piece, then a dot.'),tr('Vòng nét đứt: nước vừa đi.','Dashed ring: last move.'),tr('Vòng đậm quanh quân: ăn được.','Solid ring: can capture.')]);
   const prediction=createChessPrediction();let state=null,selected=null,labels=readLabels(),pieces=[],nextId=0,displayBoard=null,displayPly=-1,dead=false,signature='',audioContext=null,hadGame=false;
   let resultKey='',reviewDismissed=false;
   const timers=new Set(),animations=new Set();
@@ -24,36 +26,41 @@ export function mountChess(host,{phone,point,options,online,act,now,audio}) {
     const a=element.animate(frames,opts);animations.add(a);a.finished.catch(()=>{}).finally(()=>animations.delete(a));return a;
   };
   const button=(parent,text,fn,primary=false)=>{const b=node('button',primary?'xq-primary':'',text);b.type='button';b.onclick=fn;parent.append(b);return b;};
-  const left=node('aside','xq-opponent'),center=node('div','xq-center'),right=node('aside','xq-self');root.append(left,center,right);
+  const left=node('div','xq-opponent'),center=node('div','xq-center'),right=node('div','xq-self'),sidePanel=node('aside','xq-side');root.append(left,center,right,sidePanel);
   function player(parent,name,colour) {
-    const card=node('section','xq-card xq-player'),avatar=node('span','xq-avatar');avatar.append(icon('user',{size:24}));
+    const card=node('section','xq-card xq-player'),avatar=node('span','xq-avatar');avatar.setAttribute('aria-hidden','true');
     const words=node('div','xq-player-words'),title=node('strong','xq-name',name),meta=node('small','xq-meta',colour),chip=node('span','xq-turn');
-    words.append(title,meta);const line=node('div','xq-player-line');line.append(avatar,words,chip);
-    const time=node('span','xq-clock'),clock=node('div','xq-clock-line');clock.append(node('span','xq-meta',tr('Đồng hồ','Clock')),time);
-    const captures=node('p','xq-captures');card.append(line,clock,captures);parent.append(card);return {card,title,meta,chip,time,captures};
+    words.append(title);const line=node('div','xq-player-line');line.append(avatar,words,chip);
+    const time=node('span','xq-clock'),clock=node('div','xq-clock-line');clock.append(node('span','act-sr',tr('Đồng hồ ','Clock ')),time);
+    const captures=node('span','xq-captures'),detail=node('div','xq-player-detail');detail.append(meta,captures);words.append(detail);card.append(line,clock);parent.append(card);return {card,title,meta,chip,time,captures,avatar};
   }
   const opponent=player(left,tr('Bạn cờ','Opponent'),tr('Đen','Black')),self=player(right,tr('Bạn','You'),tr('Đỏ','Red'));
-  const hints=node('section','xq-card xq-hints');hints.append(node('h2','',tr('Cách đi','How to play')));
-  for(const [cls,text] of [['pick',tr('Chạm quân để nhấc lên, chạm chấm để đi.','Touch a piece, then a dot to move.')],['last',tr('Vòng xanh nét đứt và mũi tên chỉ nước vừa đi.','The dashed ring and arrow show the last move.')],['capture',tr('Vòng cam quanh quân đối phương: ăn được.','An orange ring marks a possible capture.')]]){
-    const p=node('p'),key=node('i','xq-key xq-key-'+cls);key.setAttribute('aria-hidden','true');p.append(key,document.createTextNode(text));hints.append(p);
-  }left.append(hints);
-  const settings=node('details','xq-card xq-settings');settings.open=true;settings.append(node('summary','',tr('Bạn cờ, mức chơi và đồng hồ','Opponent, level and clock')));left.append(settings);
+  const panels=node('div','xq-panels');panels.id='xq-options';panels.hidden=true;sidePanel.append(panels);
+  const settings=node('section','xq-card xq-settings');settings.append(node('h2','act-sr',tr('Tuỳ chọn','Options')));panels.append(settings);
   const select=(label,values,key)=>{const field=node('label','',label),input=node('select');for(const [value,text] of values){const o=node('option','',text);o.value=value;input.append(o);}input.value=String(options[key]);input.onchange=()=>{options[key]=key==='npc'?input.value==='true':Number(input.value);};field.append(input);settings.append(field);};
   if(online())select(tr('Bạn cờ','Opponent'),[['false',tr('Người chơi','Player')],['true',tr('Ông cụ NPC','NPC elder')]],'npc');
   select(tr('Mức NPC','NPC level'),[[1,tr('Làm quen','Beginner')],[2,tr('Vừa sức','Intermediate')],[3,tr('Chắc tay','Advanced')]],'level');
-  select(tr('Đồng hồ mỗi bên','Clock per side'),[[0,tr('Không đồng hồ','Untimed')],[180000,tr('3 phút','3 minutes')],[300000,tr('5 phút','5 minutes')]],'clock');
-  const join=button(settings,tr('Ngồi chơi / ván mới','Play / new game'),()=>act('join'),true);join.dataset.coach='life.chess.join';
-  const leave=button(settings,tr('Kết thúc ván và rời','End game and leave'),async()=>{const r=await act('leave');if(r?.ok)phone.close();});
-  const logCard=node('section','xq-card xq-log-card');logCard.append(node('h2','',tr('Nước đi','Moves')));const logNotice=node('p','xq-meta',tr('Chỉ có nước đi từ lúc cập nhật; lịch sử trước đó không rõ.','Moves only since the update; earlier history is unknown.'));logNotice.hidden=true;const log=node('ol','xq-log');logCard.append(logNotice,log);right.append(logCard);
-  const actions=node('div','xq-actions');right.append(actions);
+  select(tr('Đồng hồ','Clock'),[[0,tr('Không đồng hồ','Untimed')],[180000,tr('3 phút','3 minutes')],[300000,tr('5 phút','5 minutes')]],'clock');
+  const leave=button(settings,tr('Bỏ ván, rời bàn','End game, leave'),async()=>{const r=await act('leave');if(r?.ok)phone.close();});
+  const logCard=node('section','xq-card xq-log-card');
+  const logToggle=button(logCard,tr('Nước đi','Moves'),()=>{const expanded=logCard.dataset.expanded!=='true';logCard.dataset.expanded=String(expanded);logToggle.setAttribute('aria-expanded',String(expanded));});logToggle.className='xq-log-toggle';logToggle.setAttribute('aria-expanded','false');logToggle.setAttribute('aria-controls','xq-moves');
+  const logNotice=node('p','xq-meta',tr('Chỉ hiện nước từ lúc cập nhật.','Moves since the update only.'));logNotice.hidden=true;const log=node('ol','xq-log');log.id='xq-moves';logCard.append(logNotice,log);sidePanel.append(logCard);
+  const actions=node('div','xq-actions');sidePanel.append(actions);
+  const join=button(actions,tr('Ngồi chơi','Play'),()=>act('join'),true);join.dataset.coach='life.chess.join';
   const resign=button(actions,tr('Xin thua','Resign'),()=>act('resign'));
-  const leaveTable=button(actions,tr('Đóng bàn cờ','Close board'),phone.close);leaveTable.className='xq-mobile-leave';
-  if(phone.overlay?.header){const b=button(phone.overlay.header,tr('Đóng bàn cờ','Close board'),phone.close);b.className='xq-desktop-leave';}
-  const showResult=button(actions,tr('Xem kết quả','Show result'),()=>{reviewDismissed=false;result.hidden=false;showResult.hidden=true;result.scrollIntoView({block:'nearest'});});showResult.hidden=true;
+  const showResult=button(logCard,tr('Xem kết quả','Show result'),()=>{reviewDismissed=false;toggleOptions(false);result.hidden=false;showResult.hidden=true;result.scrollIntoView({block:'nearest'});});showResult.hidden=true;
+  const optionsToggle=button(actions,tr('Tuỳ chọn','Options'),()=>toggleOptions(panels.hidden));optionsToggle.setAttribute('aria-controls','xq-options');optionsToggle.setAttribute('aria-expanded','false');
   const labelGroup=node('div','xq-labels');labelGroup.setAttribute('role','group');labelGroup.setAttribute('aria-label',tr('Kiểu chữ trên quân','Piece labels'));actions.append(labelGroup);
-  const han=button(labelGroup,tr('Chữ Hán','Chinese'),()=>setLabels('han')),viet=button(labelGroup,tr('Chữ Việt','Vietnamese'),()=>setLabels('viet'));
-  const compact=matchMedia('(max-width:700px)');
-  const placeLabels=()=>{(compact.matches?actions:phone.overlay?.header||actions).append(labelGroup);};placeLabels();compact.addEventListener('change',placeLabels);
+  const han=button(labelGroup,tr('Hán','Hanzi'),()=>setLabels('han')),viet=button(labelGroup,tr('Việt','Viet'),()=>setLabels('viet'));
+  const compact=matchMedia('(max-width:700px),(max-height:500px),(orientation:portrait)');
+  const labelsRow=node('div','xq-row'),labelsName=node('span','',tr('Chữ trên quân','Piece labels'));labelsRow.append(labelsName,labelGroup);settings.append(labelsRow);
+  function toggleOptions(open){panels.hidden=!open;optionsToggle.setAttribute('aria-expanded',String(open));}
+  const shortPc=matchMedia('(min-width:701px) and (max-height:799px) and (min-height:501px),(max-height:500px)');
+  const mediaChange=()=>{toggleOptions(false);placeStrips();};compact.addEventListener('change',mediaChange);shortPc.addEventListener('change',mediaChange);
+  root.addEventListener?.('keydown',event=>{if(event.key==='Escape'&&!panels.hidden){event.preventDefault();event.stopPropagation();toggleOptions(false);optionsToggle.focus({preventScroll:true});}});
+  const confirmation=node('section','xq-confirm');confirmation.hidden=true;confirmation.setAttribute('aria-label',tr('Rời ván?','Leave game?'));confirmation.append(node('strong','',tr('Rời ván?','Leave game?')),node('p','',tr('Ván dở tính là thua.','Leaving counts as a loss.')));button(confirmation,tr('Ở lại','Stay'),()=>{confirmation.hidden=true;});button(confirmation,tr('Rời ván','Leave game'),()=>leave.onclick());sidePanel.append(confirmation);
+  phone.overlay?.setExit?.(()=>{if(state?.you>=0&&prediction.game&&!prediction.game.winner)confirmation.hidden=!confirmation.hidden;else if(state?.you>=0)void leave.onclick();else phone.close();});
+  root.addEventListener?.('keydown',event=>{if(event.key==='Escape'&&!confirmation.hidden){event.preventDefault();event.stopPropagation();confirmation.hidden=true;}});
   function setLabels(value){labels=saveLabels(undefined,value);han.setAttribute('aria-pressed',String(labels==='han'));viet.setAttribute('aria-pressed',String(labels==='viet'));for(const p of pieces){p.disc.dataset.labels=labels;p.glyph.textContent=labels==='han'?GLYPHS[p.type]:PIECES[p.type.toLowerCase()];}}
   const board=node('div','xq-board');board.setAttribute('role','group');board.setAttribute('aria-label',tr('Bàn cờ tướng 9 cột 10 hàng','Xiangqi board, 9 files, 10 ranks'));center.append(board);
   const grid=svg('svg',{viewBox:`0 0 ${W} ${H}`,'aria-hidden':'true',class:'xq-grid'});board.append(grid);
@@ -76,10 +83,18 @@ export function mountChess(host,{phone,point,options,online,act,now,audio}) {
     wire(spot,()=>pick(pos));board.append(spot);spots.push(spot);
   }
   const check=node('span','xq-check-label',tr('Chiếu tướng','Check'));check.hidden=true;board.append(check);
-  const result=node('section','xq-result');result.hidden=true;result.setAttribute('role','status');const resultText=node('h2'),resultActions=node('div');result.append(resultText,node('p','',tr('Không cược tiền','No betting')),resultActions);
-  button(resultActions,tr('Ván mới','New game'),()=>act('join'),true);button(resultActions,tr('Xem lại nước đi','View moves'),()=>{reviewDismissed=true;result.hidden=true;showResult.hidden=false;logCard.scrollIntoView({block:'nearest'});});button(resultActions,tr('Đóng bàn cờ','Close board'),phone.close);board.append(result);
-  const footer=node('p','xq-last-text');footer.setAttribute('role','status');center.append(footer);
-  const status=node('p','xq-status');status.setAttribute('role','status');center.append(status);
+  const result=node('section','xq-result');result.hidden=true;result.setAttribute('role','status');const resultText=node('h2'),resultActions=node('div');result.append(resultText,resultActions);
+  button(resultActions,tr('Ván mới','New game'),()=>act('join'),true);button(resultActions,tr('Xem nước đi','View moves'),()=>{reviewDismissed=true;result.hidden=true;showResult.hidden=false;logCard.dataset.expanded='true';logToggle.setAttribute('aria-expanded','true');toggleOptions(compact.matches);});board.append(result);
+  const footer=node('p','xq-last-text');footer.setAttribute('role','status');sidePanel.append(footer);
+  const status=node('p','xq-status');status.setAttribute('role','status');sidePanel.append(status);
+  const rotate=node('p','xq-rotate',tr('Xoay dọc máy để bàn cờ to hơn.','Go portrait for a bigger board.'));sidePanel.append(rotate);
+  const notice=host.parentElement?.querySelector(':scope>.life-notice');if(notice){const retry=notice.nextElementSibling;sidePanel.append(notice);if(retry?.tagName==='BUTTON')sidePanel.append(retry);}
+  function placeStrips(){
+    if(shortPc.matches){sidePanel.append(left,right);}
+    else center.append(left,board,right);
+    if(compact.matches)panels.append(logCard);else sidePanel.append(logCard);
+  }
+  placeStrips();
   function wire(element,fn){
     let touchId=null,startX=0,startY=0,moved=false;
     const activate=event=>{event.preventDefault();element.focus({preventScroll:true});fn();};
@@ -173,14 +188,18 @@ export function mountChess(host,{phone,point,options,online,act,now,audio}) {
     const mine=state?.seat===1?'black':'red',playing=state?.you>=0&&state?.seat>=0,history=prediction.pending&&state?.game?state.game:game,partialLog=(history.moveLog?.length||0)<history.ply;
     logNotice.hidden=!partialLog;
     for(const [card,s] of [[self,mine],[opponent,mine==='red'?'black':'red']]){
-      const active=game.turn===s&&!game.winner;card.card.classList.toggle('is-active',active);card.chip.textContent=active?(card===self&&playing?tr('Lượt bạn','Your turn'):tr('Đang đi','To move')):(s==='red'?tr('Đỏ','Red'):tr('Đen','Black'));
-      card.meta.textContent=(s==='red'?tr('Đỏ','Red'):tr('Đen','Black'))+' · '+(card===self?(playing?tr('Bạn','You'):tr('Đang xem','Spectator')):state?.npc||!online()?tr('Ông cụ NPC','NPC elder'):tr('Người chơi','Player'));
-      card.captures.hidden=partialLog;const taken=(game.moveLog||[]).filter(m=>m.side===s&&m.capture).map(m=>PIECES[m.capture.toLowerCase()]);card.captures.textContent=taken.length?tr('Đã ăn: ','Captured: ')+taken.join(' · '):tr('Chưa ăn quân nào','No captures yet');
+      const active=game.turn===s&&!game.winner;card.card.classList.toggle('is-active',active);if(card.chip.hidden!==!active)card.chip.hidden=!active;
+      const turnText=card===self&&playing?tr('Lượt bạn','Your turn'):tr('Đang đi','To move');if(card.chip.textContent!==turnText)card.chip.textContent=turnText;
+      const colour=s==='red'?tr('Đỏ','Red'):tr('Đen','Black');if(card.meta.textContent!==colour)card.meta.textContent=colour;card.avatar.dataset.side=s;
+      card.captures.hidden=partialLog;const taken=(game.moveLog||[]).filter(m=>m.side===s&&m.capture).map(m=>PIECES[m.capture.toLowerCase()]);
+      const captureText=taken.length?tr('Ăn ','Captured ')+taken.length+tr(' quân',''):tr('Chưa ăn quân','No captures');
+      const captureKey=captureText+'|'+taken.join(', ');if(card.captureKey!==captureKey){card.captureKey=captureKey;card.captures.textContent=captureText;card.captures.append(node('span','act-sr',taken.length?': '+taken.join(', '):''));}
     }
     opponent.title.textContent=state?.npc||!online()?tr('Ông cụ NPC','NPC elder'):tr('Bạn cờ','Opponent');self.title.textContent=playing?tr('Bạn','You'):tr('Người xem','Spectator');
-    resign.disabled=!playing||!!game.winner;leave.disabled=!playing;
+    resign.disabled=!playing||!!game.winner;resign.hidden=!playing||!!game.winner;leave.disabled=!playing;join.hidden=playing&&!game.winner;join.textContent=game.winner?tr('Ván mới','New game'):tr('Ngồi chơi','Play');
     const nextResultKey=game.winner?game.winner+':'+game.ply:'';if(nextResultKey!==resultKey){resultKey=nextResultKey;reviewDismissed=false;}
-    result.hidden=!game.winner||reviewDismissed;showResult.hidden=!game.winner||!reviewDismissed;if(game.winner)resultText.textContent=(game.winner==='draw'?tr('Hoà','Draw'):game.winner==='red'?tr('Đỏ thắng','Red wins'):tr('Đen thắng','Black wins'))+' · '+(en?game.reason:reasons[game.reason]||game.reason);
+    result.hidden=!game.winner||reviewDismissed;showResult.hidden=!game.winner||!reviewDismissed;if(game.winner)resultText.textContent=(game.winner==='draw'?tr('Hoà','Draw'):game.winner==='red'?tr('Đỏ thắng','Red wins'):tr('Đen thắng','Black wins'))+' · '+((en?reasonsEn:reasons)[game.reason]||game.reason);
+    const movesTitle=tr('Nước đi','Moves')+' ('+(game.moveLog?.length||0)+')';if(logToggle.textContent!==movesTitle)logToggle.textContent=movesTitle;
     const key=JSON.stringify([game.ply,game.moveLog]);if(signature!==key){signature=key;log.replaceChildren();for(const m of game.moveLog||[]){const li=node('li',m.side==='red'?'xq-log-red':'xq-log-black');li.append(node('span','xq-log-no',String(m.ply)),node('span','',tr(m.side==='red'?'Đỏ':'Đen',m.side==='red'?'Red':'Black')+' · '+m.text+(m.capture?tr(' · ăn ',' · takes ')+PIECES[m.capture.toLowerCase()]:'')));log.append(li);}if(!log.children.length)log.append(node('li','xq-meta',tr('Chưa có nước đi','No moves yet')));}
   }
   function wiggle(){const p=pieces.find(p=>p.alive&&p.pos===selected);if(!p)return;animate(p.disc,reduced()?[{opacity:.5},{opacity:1}]:[{transform:'translateY(-4px) scale(1.06) rotate(0)'},{transform:'translateY(-4px) scale(1.06) rotate(-7deg)'},{transform:'translateY(-4px) scale(1.06) rotate(7deg)'},{transform:'translateY(-4px) scale(1.06) rotate(0)'}],{duration:reduced()?150:260});}
@@ -192,14 +211,14 @@ export function mountChess(host,{phone,point,options,online,act,now,audio}) {
     selected=null;movePiece(from,pos);displayPly=next.ply;paint(next);status.textContent=tr('Đang gửi nước đi…','Sending move…');
     const started=performance.now(),response=await act('move',{from,to:pos});
     if(dead)return;
-    const finish=()=>{const accepted=prediction.settle(response);reconcile(accepted,!!response?.ok);paint(accepted);if(!response?.ok){selected=from;paint(accepted);wiggle();status.textContent=tr('Máy chủ chưa nhận nước đi. Quân đã trở về; kiểm tra thông báo để thử lại nhé.','Move was not accepted. The piece has returned; check the notice before retrying.');}else status.textContent='';};
+    const finish=()=>{const accepted=prediction.settle(response);reconcile(accepted,!!response?.ok);paint(accepted);if(!response?.ok){selected=from;paint(accepted);wiggle();status.textContent=tr('Chưa nhận nước đi, quân đã về.','Move rejected; piece returned.');}else status.textContent='';};
     if(response?.ok&&performance.now()-started<230)later(finish,230-(performance.now()-started));else finish();
   }
   setLabels(labels);
   return {
-    update(next){if(dead)return;state=next;const game=next?.game;if(!game){board.hidden=true;footer.textContent=tr('Ngồi vào bàn để bắt đầu.','Join the table to begin.');return;}board.hidden=false;if(!hadGame){settings.open=false;hadGame=true;}
+    update(next){if(dead)return;state=next;const game=next?.game;if(!game){board.dataset.empty='true';resign.hidden=true;leave.disabled=true;join.hidden=false;footer.textContent=tr('Ngồi vào bàn để bắt đầu.','Join the table to begin.');if(!hadGame){toggleOptions(!compact.matches);hadGame=true;}return;}delete board.dataset.empty;if(hadGame&&!displayBoard)toggleOptions(false);hadGame=true;
       const shown=prediction.sync(game);if(!prediction.pending){reconcile(shown);paint(shown);}this.tick();},
     tick(){const game=prediction.game;if(!game)return;const ready=!online()||state?.npc||state?.players>=2;for(const [card,s] of [[self,state?.seat===1?'black':'red'],[opponent,state?.seat===1?'red':'black']]){const i=s==='red'?0:1,n=game.clock?.[i]||0;const seconds=Math.max(0,Math.ceil((n-(!game.winner&&ready&&game.turn===s?Math.max(0,now()-game.at):0))/1000));const text=game.clock?.some(Boolean)?String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0'):'—';if(card.time.textContent!==text)card.time.textContent=text;}},
-    destroy(){dead=true;compact.removeEventListener('change',placeLabels);for(const t of timers)clearTimeout(t);for(const a of animations)a.cancel();void audioContext?.close();root.remove();},
+    destroy(){dead=true;compact.removeEventListener('change',mediaChange);shortPc.removeEventListener('change',mediaChange);for(const t of timers)clearTimeout(t);for(const a of animations)a.cancel();void audioContext?.close();root.remove();},
   };
 }

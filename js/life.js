@@ -14,9 +14,9 @@ import { makeHumanoid } from './character.js';
 import { createSoloLife } from './life_solo.js';
 import {CHECKINS} from './shared/life2.js';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
-const errors={come_closer:['Đến gần điểm này đã nhá.','Come closer first.'],join_first:['Ngồi vào chỗ trước nhé.','Join first.'],full:['Đủ người rồi, đứng xem một lát nhé.','Full. You can watch.'],illegal_move:['Nước này chưa đúng luật.','Illegal move.'],waiting_opponent:['Đang chờ người cùng chơi.','Waiting for opponent.'],wait_turn:['Chờ đến lượt nhé.','Wait for your turn.'],missed:['Hụt rồi, thử nhịp sau nhé.','Missed. Try the next flight.'],morning_only:['Nhóm tập lúc 5–7 giờ sáng.','Exercise runs from 05:00 to 07:00.'],too_fast:['Chậm nhịp một chút nhé.','A little slower.'],insufficient_funds:['Ví chưa đủ tiền.','Insufficient balance.'],next_waypoint:['Đi tiếp theo điểm chỉ đường nhé.','Follow the next waypoint.'],walk_slowly:['Đi thong thả, đủ vòng mới tính nhé.','Walk the whole lap.'],start_exercise:['Bắt đầu bài tập trước nhé.','Start an exercise first.']};
+const errors={come_closer:['Đến gần điểm này đã nhá.','Come closer first.'],join_first:['Ngồi vào chỗ trước nhé.','Join first.'],full:['Đủ người rồi, đứng xem nhé.','Full. You can watch.'],illegal_move:['Nước này chưa đúng luật.','Illegal move.'],waiting_opponent:['Đang chờ người cùng chơi.','Waiting for opponent.'],wait_turn:['Chờ đến lượt nhé.','Wait for your turn.'],missed:['Hụt rồi, thử nhịp sau nhé.','Missed. Try the next flight.'],morning_only:['Nhóm tập lúc 5–7 giờ sáng.','Exercise is 05:00–07:00.'],too_fast:['Chậm nhịp một chút nhé.','A little slower.'],insufficient_funds:['Ví chưa đủ tiền.','Insufficient balance.'],next_waypoint:['Đi tới điểm kế tiếp nhé.','Go to the next point.'],walk_slowly:['Đi đủ vòng mới tính nhé.','Walk the whole lap.'],start_exercise:['Bắt đầu bài tập trước nhé.','Start an exercise first.']};
 const awards={cafe_regular:['Khách quen vỉa hè','Sidewalk regular'],garden_chess:['Bạn cờ vườn hoa','Garden chess friend'],morning_rhythm:['Đều nhịp buổi sáng','Morning rhythm'],lake_lap:['Một vòng Tam Bạc','Tam Bạc lap'],shuttle_ten:['Chuyền cầu khéo','Shuttle rally']};
-Object.assign(errors,{sit_first:['Ngồi vào ghế trước nhé.','Sit down first.'],on_foot_only:['Xuống xe rồi đi bộ nhé.','Continue on foot.'],restart_lap:['Vòng này bị gián đoạn. Về điểm đầu để đếm lại nhé.','Lap interrupted. Return to the start.'],pending_request:['Có yêu cầu đang chờ. Bấm Thử lại để kiểm tra nhé.','Retry the pending request first.'],network:['Mạng chưa trả lời. Bấm Thử lại, giữ nguyên yêu cầu nhé.','No response. Retry the same request.'],account_changed:['Tài khoản đã đổi, mở lại hoạt động nhé.','Account changed. Reopen activities.'],not_eligible:['Hoạt động này chưa mở cho tài khoản hiện tại.','This account cannot use this activity yet.'],offline:['Chưa nối được máy chủ.','Server disconnected.'],game_over:['Ván đã kết thúc rồi.','The game has ended.']});
+Object.assign(errors,{sit_first:['Ngồi vào ghế trước nhé.','Sit down first.'],on_foot_only:['Xuống xe rồi đi bộ nhé.','Continue on foot.'],restart_lap:['Vòng bị ngắt, về điểm đầu.','Lap broken. Back to start.'],pending_request:['Còn yêu cầu chờ, bấm Thử lại.','Pending request. Tap Retry.'],network:['Mạng chậm, bấm Thử lại nhé.','No reply. Tap Retry.'],account_changed:['Đổi tài khoản, mở lại nhé.','Account changed. Reopen.'],not_eligible:['Chưa mở cho tài khoản này.','Not open for this account.'],offline:['Chưa nối được máy chủ.','Server disconnected.'],game_over:['Ván đã kết thúc rồi.','The game has ended.']});
 export function initLife(ctx) {
   const solo=createSoloLife({storage:localStorage,hour:()=>ctx.dayNight.activityHour(activityNow()),position:()=>({x:ctx.pState.pos.x,z:ctx.pState.pos.z,mode:ctx.pState.mounted?4:0})});
   const states=new Map(),models=new Map();let active=null,joinedPoint=null,walking=false,options={npc:false,level:1,clock:0},pending=null,busy=false,seating=false,serverSkew=0,inFlight=null,activeAction=null,queuedUser=false;
@@ -99,31 +99,28 @@ export function initLife(ctx) {
     if(rhythmMusic&&exercise&&exercise.point===active.id&&t-exercise.start<=180000&&morning(hour)&&near(ctx.pState.pos,active,12)&&t-lastSound>=1000){lastSound=t;sound('beat',true);}
   });
   function mount(host,phone,params) {
-    let alive=true,rendered=null,chess=null,renderedChess=null,renderedChessPending=null,feedback=null,feedbackUntil=0,views={},best=0,pressUntil=0;
+    let alive=true,rendered=null,chess=null,renderedChess=null,renderedChessPending=null,feedback=null,feedbackUntil=0,views={},best=0,pressUntil=0,selectedDrink=null,ordering=false,detailsOpen=false;
     const noStamps=[];
     const en=phone.lang==='en',tr=(vi,english)=>en?english:vi;
     if(phone.activityOverlay&&params?.point)active=LIFE_POINTS.find(p=>p.id===params.point)||null;
     const root=el('section',undefined,phone.activityOverlay?(active?.kind!=='chess'?'pc-life act-life-shell':'pc-life'):'pc-kit pc-life');
     const body=el('div',undefined,'act-life-content'),bottom=el('div',undefined,'act-life-bottom'),notice=el('p','','life-notice');
     notice.setAttribute('role','status');
-    const retry=el('button',tr('Thử lại yêu cầu đang chờ','Retry pending request'),'pc-btn');
+    const retry=el('button',tr('Thử lại','Retry'),'pc-btn');retry.setAttribute('aria-label',tr('Thử lại yêu cầu đang chờ','Retry pending request'));
     retry.type='button';retry.hidden=true;
     retry.onclick=()=>{if(pending){active=LIFE_POINTS.find(p=>p.id===pending.point);act(pending.action,pending.extra);}};
     root.append(notice,retry,body);if(phone.activityOverlay&&active?.kind!=='chess')root.append(bottom);host.append(root);
     const dialog=root.closest('.act-overlay');
     if(dialog&&active?.kind!=='chess'){
       dialog.classList.add('act-life-overlay','act-life-'+active.kind+'-overlay');
-      const close=el('button',undefined,'act-life-close');close.type='button';close.setAttribute('aria-label',tr('Rời và đóng hoạt động','Leave and close activity'));close.append(ui3Icon('close',{size:22}));close.onclick=()=>states.get(active?.id)?.you>=0?act('leave'):phone.close();
-      dialog.querySelector('.act-header')?.append(close);
-      dialog.querySelector('.act-shrink')?.setAttribute('aria-label',tr('Thu nhỏ','Minimize'));
-      dialog.querySelector('.act-shrink')?.replaceChildren(ui3Icon('minus',{size:22}));
+      phone.overlay?.setExit?.(()=>states.get(active?.id)?.you>=0?act('leave'):phone.close());
     }
     for(const name of ['keydown','keyup','pointerdown','wheel'])root.addEventListener(name,event=>event.stopPropagation());
     const reduced=()=>ctx.cam?.reduceMotion===true||document.documentElement.dataset.pcMotion==='reduce'||matchMedia('(prefers-reduced-motion: reduce)').matches;
     const button=(parent,text,fn,action)=>{
       const b=el('button',text,'pc-btn');b.type='button';
       if(action)b.dataset.action=action;
-      bindActivityInput(b,()=>{pressUntil=activityNow()+120;root.dataset.pressed='true';return fn();},{immediate:action==='kick'||action==='beat'});
+      bindActivityInput(b,()=>{pressUntil=activityNow()+120;root.dataset.pressed='true';return fn();},{immediate:action==='kick'||action==='beat'||action==='beat-main'});
       parent.append(b);return b;
     };
     const space=event=>{
@@ -149,7 +146,7 @@ export function initLife(ctx) {
       }
       if(r?.ok&&action==='leave'&&p.kind==='cafe')standUp(ctx);
       if(!alive)return r;
-      if(r?.ok&&action==='drink')ctx.resident?.signal('life:drink');
+      if(r?.ok&&action==='drink'){selectedDrink=null;ctx.resident?.signal('life:drink');}
       if(r?.ok&&['join','drink','exercise','beat','kick'].includes(action))document.dispatchEvent(new CustomEvent('hp3d:experience-complete',{detail:{source:p.id}}));
       if(!r){notice.textContent=tr('Đang xử lý…','Working…');return;}
       if(action==='kick'){
@@ -176,70 +173,91 @@ export function initLife(ctx) {
       stack.setAttribute('aria-hidden','true');
       for(let i=0;i<Math.min(6,s.players);i++)stack.append(el('span',undefined,'act-life-avatar'+(i===s.you?' is-you':'')));
       line.append(stack,el('span',tr('Có mặt ','Present ')+s.players));
-      if(p.kind==='cafe'&&s.you>=0)line.append(el('span',tr('Đang ngồi cùng bàn','Sitting at the table'),'act-life-chip'));
+      if(p.kind==='cafe'&&s.you>=0)line.append(el('span',tr('Đang ngồi','Seated'),'act-life-chip'));
       body.append(line);return line;
     }
     const exerciseLive=(p,s,t=activityNow())=>p.kind==='exercise'&&s?.you>=0&&s?.progress?.exercise?.point===p.id&&t-s.progress.exercise.start<=180000&&morning(ctx.dayNight.activityHour(t));
     function footer(p,s){
-      const actions=el('footer',undefined,'act-life-actions');
-      const route=button(actions,tr('Chỉ đường','Directions'),()=>{setDestination({...p,label:en?p.en:p.vi});phone.openApp('maps');},'directions');route.prepend(ui3Icon('navigate',{size:18}));
-      button(actions,tr('Các điểm khác','Other places'),()=>phone.openApp('activities'),'directory');
-      if(exerciseLive(p,s)){const restart=button(actions,tr('Bài tập mới','New exercise'),()=>act('exercise'),'exercise');restart.dataset.coach='life.exercise.join';}
-      if(s?.you>=0)button(actions,p.kind==='cafe'?tr('Đứng dậy','Stand up'):p.kind==='shuttle'?tr('Rời vòng','Leave circle'):tr('Rời nhóm tập','Leave exercise'),()=>act('leave'),'leave').setAttribute('aria-label',tr('Rời hoạt động','Leave activity'));
-      bottom.append(actions);
+      const details=el('details',undefined,'act-life-details');details.open=detailsOpen;details.append(el('summary',tr('Chi tiết','Details')));details.ontoggle=()=>{detailsOpen=details.open;};
+      const actions=el('footer',undefined,'act-life-actions'),detailContent=el('div',undefined,'act-life-detail-content');details.append(detailContent);
+      for(const cls of ['act-life-presence','act-life-awards']){const node=body.querySelector('.'+cls);if(node)detailContent.append(node);}
+      const route=button(detailContent,tr('Chỉ đường','Directions'),()=>{setDestination({...p,label:en?p.en:p.vi});phone.openApp('maps');},'directions');route.prepend(ui3Icon('navigate',{size:18}));
+      const directory=button(detailContent,tr('Điểm khác','Other spots'),()=>phone.openApp('activities'),'directory');directory.prepend(ui3Icon('activities',{size:18}));
+      if(exerciseLive(p,s)){const restart=button(detailContent,tr('Bài tập mới','New exercise'),()=>act('exercise'),'exercise');restart.dataset.coach='life.exercise.join';}
+      if(s?.you>=0){const label=p.kind==='cafe'?tr('Đứng dậy','Stand up'):p.kind==='shuttle'?tr('Rời vòng','Leave circle'):tr('Rời nhóm tập','Leave exercise');button(detailContent,label,()=>act('leave'),'leave').setAttribute('aria-label',label+tr(', rời hoạt động',', leave activity'));}
+      if(views.cafe){
+        const selected=DRINKS.find(d=>d.id===selectedDrink),balance=views.cafe.balance;
+        const order=button(actions,selected?tr('Gọi món · ','Order · ')+money(selected.price):tr('Chọn một món','Choose a drink'),async()=>{
+          if(!selected||ordering||!views.cafe?.joined)return;
+          ordering=true;rendered=null;render();
+          try{await act('drink',{item:selected.id});}finally{ordering=false;if(alive){rendered=null;render();}}
+        },'order');order.classList.add('act-primary');order.disabled=!views.cafe.joined||!selected||ordering||!!pending||Number.isFinite(balance)&&balance<selected.price;
+        if(views.cafe.chat){const chat=views.cafe.chat;const b=button(actions,tr('Chat bàn','Table chat'),()=>{phone.close();chat.setChannel('bench');chat.open();},'chat');b.prepend(ui3Icon('messages',{size:18}));}
+      }
+      if(views.primary)actions.append(views.primary);
+      bottom.append(details,actions);
     }
     function cafe(p,s){
+      phone.overlay?.setHelp?.([tr('Chọn món rồi bấm Gọi món','Choose a drink, then Order.'),tr('Ghé thường để thành khách quen','Visit often to become a regular.'),tr('Nói với người cùng bàn.','Table chat: talk at your table.')]);
       const hostCard=el('div',undefined,'act-life-host'),mark=el('span',undefined,'act-life-host-mark');mark.append(ui3Icon('user',{size:22}));
       const copy=el('div');copy.append(el('span',tr('Chủ quán','Cafe host'),'act-life-eyebrow'),el('p',tr('“Ngồi nghỉ đã, uống gì tôi lấy?”','“Take a seat. What would you like?”')));hostCard.append(mark,copy);body.append(hostCard);
       presence(s,p);
       const joined=s?.you>=0;
-      if(!joined){const join=button(body,tr('Ngồi cùng bàn','Sit at this table'),()=>act('join'),'join');join.dataset.coach='life.cafe.join';join.classList.add('act-primary');}
+      if(!joined){const join=button(body,tr('Ngồi cùng bàn','Sit down'),()=>act('join'),'join');join.dataset.coach='life.cafe.join';join.classList.add('act-primary');}
+      const balance=Number.isFinite(s?.balance)?s.balance:s?.progress?.drink?.balance;
       const menu=el('div',undefined,'act-life-menu');menu.setAttribute('role','group');menu.setAttribute('aria-label',tr('Thực đơn','Menu'));
       for(const d of DRINKS){
-        const drink=button(menu,'',()=>act('drink',{item:d.id}),'drink-'+d.id);drink.className='act-life-drink';
-        drink.dataset.coach=d.id==='tea'?'life.cafe.drink':'life.drink.'+d.id;drink.disabled=!joined;
+        const drink=button(menu,'',()=>{selectedDrink=d.id;rendered=null;render();},'drink-'+d.id);drink.className='act-life-drink';
+        const last=s?.progress?.drink?.item===d.id,selected=selectedDrink===d.id;
+        drink.dataset.coach=d.id==='tea'?'life.cafe.drink':'life.drink.'+d.id;drink.disabled=!joined||ordering||last||Number.isFinite(balance)&&balance<d.price;
         drink.setAttribute('aria-label',(en?d.en:d.vi)+' · '+money(d.price));
-        const last=s?.progress?.drink?.item===d.id;drink.classList.toggle('is-last',last);
+        drink.setAttribute('aria-pressed',String(selected));drink.classList.toggle('is-last',last);drink.classList.toggle('is-selected',selected);
         const glyph=el('span',undefined,'act-life-drink-icon');glyph.append(ui3Icon('tea',{size:30}));
-        drink.append(glyph,el('span',en?d.en:d.vi,'act-life-drink-name'),el('span',money(d.price),'act-life-price'),el('span',last?tr('Vừa gọi','Last ordered'):tr('Gọi','Order'),'act-life-drink-state'));
+        const state=el('span',last?tr('Vừa gọi','Last ordered'):selected?tr('Đã chọn','Selected'):tr('Chọn','Choose'),'act-life-drink-state');
+        drink.append(glyph,el('span',en?d.en:d.vi,'act-life-drink-name'),el('span',money(d.price),'act-life-price'),state);
       }
       body.append(menu);
       // Online only returns the balance after an accepted drink. Label that snapshot accurately.
-      const balance=Number.isFinite(s?.balance)?s.balance:s?.progress?.drink?.balance;
       if(Number.isFinite(balance)){
-        const wallet=el('div',undefined,'act-life-wallet'),amount=el('div');amount.append(el('span',Number.isFinite(s?.balance)?tr('Ví của bạn','Your wallet'):tr('Ví sau lần gọi nước','Balance after last order'),'act-life-eyebrow'),el('strong',money(balance),'act-life-wallet-value'));wallet.append(amount);
-        const last=DRINKS.find(d=>d.id===s?.progress?.drink?.item);if(last)wallet.append(el('span',tr('Vừa gọi: ','Last order: ')+(en?last.en:last.vi)+' · '+money(last.price),'act-life-wallet-note'));body.append(wallet);
+        const wallet=el('div',undefined,'act-life-wallet'),amount=el('div');amount.append(el('span',Number.isFinite(s?.balance)?tr('Ví','Wallet'):tr('Ví sau lần gọi','After last order'),'act-life-eyebrow'),el('strong',money(balance),'act-life-wallet-value'));wallet.append(amount);body.append(wallet);
       }
+      views.cafe={joined,balance};
       if(joined&&online()){
         const chat=ctx.net?.chat?.(),available=chat?.channels?.().some(c=>c.id==='bench');
-        if(available)button(body,tr('Chat bàn · Ghế đá','Table chat · Bench'),()=>{phone.close();chat.setChannel('bench');chat.open();},'chat').classList.add('act-primary');
+        if(available)views.cafe.chat=chat;
       }
     }
     function exercise(p,s){
-      const present=presence(s,p);
+      phone.overlay?.setHelp?.([tr('Vòng co lại mỗi giây','The ring closes each second.'),tr('Bấm khi vòng chạm viền đậm','Tap when the ring meets the rim.'),tr('Đi bộ từng điểm, không đi xe.','Walk each point, no vehicles.')]);
+      presence(s,p);
+      const tools=el('div',undefined,'act-life-exercise-tools');body.append(tools);
       const progress=s?.progress?.exercise,ex=progress?.point===p.id?progress:null;
       const running=exerciseLive(p,s);
       const grid=el('div',undefined,'act-life-exercise-grid'),stage=el('div',undefined,'act-life-card act-life-exercise-stage');
-      const pulse=el('div',undefined,'act-life-pulse'),beat=button(pulse,tr('Bấm theo nhịp','Tap the beat'),()=>act('beat'),'beat');
+      const pulse=el('div',undefined,'act-life-pulse'),beat=button(pulse,'',()=>act('beat'),'beat');
       pulse.style.setProperty('--pulse-delay',String(ex?-((activityNow()-ex.start)%1000):0)+'ms');
-      beat.className='act-life-beat';beat.disabled=!running;beat.setAttribute('aria-label',tr('Bấm theo nhịp','Tap the beat'));
-      const fb=el('p',tr('Sẵn sàng','Ready'),'act-life-feedback');fb.setAttribute('role','status');stage.append(pulse,fb,el('p',tr('Vòng xanh co lại mỗi giây. Bấm khi vòng chạm viền. Space cũng được.','The green ring closes every second. Tap at the rim, or press Space.'),'act-life-muted'));
-      grid.append(stage);const side=el('div',undefined,'act-life-side'),time=el('span','','act-life-chip');(present||side).append(time);
+      beat.className='act-life-beat';beat.disabled=!running;beat.setAttribute('aria-label',tr('Bấm nhịp','Tap'));
+      const fb=el('p',tr('Sẵn sàng','Ready'),'act-life-feedback');fb.setAttribute('role','status');const fbRow=el('div',undefined,'act-life-fb-row');fbRow.append(fb);stage.append(pulse,fbRow);
+      grid.append(stage);const side=el('div',undefined,'act-life-side'),time=el('span','','act-life-chip');tools.append(time);
       if(!running){const join=button(side,tr('Vào nhóm tập','Join exercise'),()=>act('exercise'),'exercise');join.dataset.coach='life.exercise.join';join.classList.add('act-primary');}
-      if(ex&&Number.isFinite(ex.hits)){const card=stat(side,tr('Nhịp đúng trong bài','On-beat taps this exercise'),ex.hits);const bar=el('progress');bar.max=16;bar.value=ex.hits%16;bar.setAttribute('aria-label',tr('Tiến tới danh hiệu nhịp tập','Progress to rhythm award'));card.append(bar,el('span',tr('Mỗi 16 nhịp đúng · Đều nhịp buổi sáng','Every 16 on-beat taps · Morning rhythm'),'act-life-muted'));}
+      if(ex&&Number.isFinite(ex.hits)){const card=stat(side,tr('Nhịp đúng','On beat'),ex.hits);const bar=el('progress');bar.max=16;bar.value=ex.hits%16;bar.setAttribute('aria-label',tr('Tiến tới danh hiệu nhịp tập','Progress to rhythm award'));card.append(bar,el('span',(ex.hits%16)+tr('/16 tới danh hiệu','/16 to award'),'act-life-muted'));}
       if(p.id==='exercise-lake'){
         const next=s?.progress?.walk?.next;
         const walk=el('div',undefined,'act-life-card act-life-walk'),head=el('div',undefined,'act-life-walk-head');head.append(el('strong',tr('Đi bộ vòng hồ','Lake walk')));
         if(Number.isInteger(next))head.append(el('span',next+'/'+LAP_POINTS.length,'act-life-walk-count'));
-        walk.append(head,el('p',tr('Tự ghi nhận từng điểm khi bạn đi bộ tới. Không tính đi xe.','Waypoints count automatically as you walk. Stay on foot.'),'act-life-muted'));
+        walk.append(head,el('p',tr('Đi bộ từng điểm, không đi xe.','Walk each point, no vehicles.'),'act-life-muted'));
         const waypoint=Number.isInteger(next)?next:0,target=LAP_POINTS[waypoint];
-        button(walk,tr('Chỉ đường điểm kế','Directions to next point'),()=>{walking=true;setDestination({...target,label:tr('Vòng hồ · điểm ','Lake lap · checkpoint ')+(waypoint+1)});phone.openApp('maps');},'walk-route').prepend(ui3Icon('navigate',{size:18}));
-        const manual=el('details',undefined,'act-life-manual');manual.append(el('summary',tr('Ghi nhận thủ công','Manual waypoint check')));button(manual,tr('Ghi nhận điểm đi bộ','Check in at waypoint'),()=>act('walk'),'walk');walk.append(manual);side.append(walk);
+        const route=button(head,tr('Điểm kế','Next point'),()=>{walking=true;setDestination({...target,label:tr('Vòng hồ · điểm ','Lake lap · checkpoint ')+(waypoint+1)});phone.openApp('maps');},'walk-route');route.prepend(ui3Icon('navigate',{size:18}));route.setAttribute('aria-label',tr('Chỉ đường tới điểm kế','Directions to next point'));
+        const manual=el('details',undefined,'act-life-manual');manual.append(el('summary',tr('Ghi thủ công','Manual check')));button(manual,tr('Ghi điểm này','Check this point'),()=>act('walk'),'walk');walk.append(manual);side.append(walk);
       }
-      const music=button(side,tr('Nhạc nhịp nhẹ','Soft rhythm'),()=>{rhythmMusic=!rhythmMusic;if(rhythmMusic)sound('beat',true);rendered=null;render();},'music');music.setAttribute('aria-pressed',String(rhythmMusic));music.append(el('span',rhythmMusic?tr('Bật','On'):tr('Tắt','Off'),'act-life-key'));
+      const music=button(tools,tr('Nhạc','Music'),()=>{rhythmMusic=!rhythmMusic;if(rhythmMusic)sound('beat',true);rendered=null;render();},'music');music.setAttribute('aria-pressed',String(rhythmMusic));music.title=tr('Nhạc nhịp','Rhythm music');music.prepend(ui3Icon('speaker',{size:18}));const musicState=el('span',rhythmMusic?tr('Bật','On'):tr('Tắt','Off'),'act-life-key');musicState.setAttribute('aria-hidden','true');music.append(musicState);
+      const primary=button(side,running?tr('Bấm nhịp','Tap'):tr('Vào nhóm tập','Join exercise'),()=>act(running?'beat':'exercise'),running?'beat-main':'exercise');primary.classList.add('act-primary');primary.setAttribute('aria-keyshortcuts','Space');if(running){const key=el('kbd','Space','act-life-key');key.setAttribute('aria-hidden','true');primary.append(key);}else primary.dataset.coach='life.exercise.join';views.primary=primary;
+      // The stage is also an immediate beat target. The footer is the sole primary.
+      if(!running)side.querySelector('[data-action="exercise"]')?.remove();
       grid.append(side);body.append(grid);views.exercise={pulse,fb,time,running,ex};
     }
     function shuttle(p,s){
+      phone.overlay?.setHelp?.([tr('Vòng co lại quanh chân bạn.','The ring closes around you.'),tr('Vòng chạm viền thì đá: Chuẩn!','Kick at the rim: Perfect!'),tr('Sớm hay muộn quá, chuỗi về 0','Too early or late resets rally.')]);
       presence(s,p);
       const joined=s?.you>=0,grid=el('div',undefined,'act-life-shuttle-grid');
       const stage=el('div',undefined,'act-life-stage act-life-shuttle-stage');stage.setAttribute('role','group');stage.setAttribute('aria-label',tr('Sân đá cầu','Shuttle court'));
@@ -247,7 +265,7 @@ export function initLife(ctx) {
       const trail=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS('http://www.w3.org/2000/svg','path');trail.setAttribute('viewBox','0 0 100 100');trail.setAttribute('aria-hidden','true');trail.classList.add('act-life-trail');trail.append(path);stage.append(trail);
       const count=Number.isInteger(s?.players)&&s.players>0?Math.max(2,s.players):0,seats=[];
       for(let i=0;i<count;i++){
-        const you=i===s.you,npc=i>=s.players,seat=el('div',undefined,'act-life-seat-wrap'),dot=el('span',undefined,'act-life-seat'+(you?' is-you':'')),label=el('span',you?tr('Bạn','You'):npc?tr('Hàng xóm NPC','NPC neighbour'):tr('Người chơi ','Player ')+(i+1),'act-life-seat-label');
+        const you=i===s.you,npc=i>=s.players,seat=el('div',undefined,'act-life-seat-wrap'),dot=el('span',undefined,'act-life-seat'+(you?' is-you':'')),label=el('span',you?tr('Bạn','You'):npc?tr('Hàng xóm','Neighbour'):tr('Người chơi ','Player ')+(i+1),'act-life-seat-label');
         seat.append(dot,label);stage.append(seat);seats.push(seat);
       }
       const ring=el('div',undefined,'act-life-ring'),ball=el('div',undefined,'act-life-shuttle');
@@ -260,14 +278,16 @@ export function initLife(ctx) {
       if(Number.isFinite(s?.hits)){
         best=Math.max(best,s.hits);
         const rally=stat(side,tr('Chuỗi chuyền','Rally'),s.hits,'act-life-rally');
-        rally.append(el('span',tr('Kỷ lục đã thấy trong buổi: ','Best observed this session: ')+best+' · '+tr('Đủ 10 · Chuyền cầu khéo','Ten passes · Shuttle rally'),'act-life-muted'));
+        rally.append(el('span',tr('Kỷ lục buổi: ','Session best: ')+best+' · '+tr('mốc 10','goal 10'),'act-life-muted'));
       }
       const turn=el('p','','act-life-turn');side.append(turn);
       const primary=button(side,joined?tr('Đá cầu','Kick'):tr('Vào vòng đá cầu','Join the circle'),()=>act(joined?'kick':'join'),joined?'kick':'join');primary.classList.add('act-primary');primary.setAttribute('aria-label',joined?tr('Đá cầu','Kick'):tr('Vào vòng đá cầu','Join the circle'));
       if(!joined)primary.dataset.coach='life.shuttle.join';
       if(joined)primary.append(el('span','Space','act-life-key'));
-      side.append(el('p',tr('Vòng vàng thu nhỏ quanh chân bạn. Đá khi vòng chạm viền để giữ chuỗi chuyền.','The gold ring closes around your feet. Kick at the rim to keep the rally going.'),'act-life-muted'));grid.append(side);body.append(grid);
-      views.shuttle={ring,ball,turn,fb,seats,path,s};
+      views.primary=primary;
+      grid.append(side);body.append(grid);
+      const positions=seats.map((seat,i)=>{const a=Math.PI/2+((i-(s.you>=0?s.you:0)+count)%count)*2*Math.PI/count;const pos={x:50+Math.cos(a)*34.8,y:50+Math.sin(a)*34.8};seat.style.left=pos.x+'%';seat.style.top=pos.y+'%';return pos;});
+      views.shuttle={ring,ball,turn,fb,seats,path,s,positions,lastTarget:null};
     }
     function render(){
       if(!alive)return;
@@ -290,11 +310,13 @@ export function initLife(ctx) {
         const visible=s?{players:s.players,you:s.you,progress:s.progress,balance:s.balance,achievements:s.achievements,flight:s.flight,hits:s.hits}:s;
         const metres=active?Math.round(Math.hypot(active.x-ctx.pState.pos.x,active.z-ctx.pState.pos.z)):0;
         const benchChat=active?.kind==='cafe'&&online()&&ctx.net?.chat?.()?.channels?.().some(c=>c.id==='bench');
-        signature=JSON.stringify([active?.id,visible,metres,pending?.requestId,rhythmMusic,active&&exerciseLive(active,s,now),benchChat,Math.floor(now/60000)]);
+        signature=JSON.stringify([active?.id,visible,metres,pending?.requestId,rhythmMusic,active&&exerciseLive(active,s,now),benchChat,Math.floor(now/60000),selectedDrink,ordering]);
       }
       if(signature===rendered)return;rendered=signature;retry.hidden=!phone.activityOverlay||!pending;
       const moreWasOpen=body.querySelector('.a4-life-more')?.open;
+      detailsOpen=root.querySelector('.act-life-details')?.open??detailsOpen;
       const focused=root.contains(document.activeElement)?document.activeElement.dataset.action:null;
+      const primaryFocused=document.activeElement===views.primary;
       body.replaceChildren();bottom.replaceChildren();views={};
       if(!phone.activityOverlay){
         const distance=p=>Math.hypot(p.x-ctx.pState.pos.x,p.z-ctx.pState.pos.z),points=[...LIFE_POINTS].sort((a,b)=>distance(a)-distance(b)),featured=points.find(p=>p.kind==='shuttle');
@@ -316,7 +338,7 @@ export function initLife(ctx) {
       for(const a of s?.achievements||[])if(relevant.includes(a.achievement)&&awards[a.achievement]&&Number.isFinite(a.value))awardsRow.append(el('span',awards[a.achievement][en?1:0]+' ×'+a.value,'act-life-chip'));
       if(awardsRow.childElementCount)body.append(awardsRow);
       footer(p,s);
-      if(focused)root.querySelector('[data-action="'+focused+'"]')?.focus({preventScroll:true});
+      if(focused)(primaryFocused?views.primary:root.querySelector('[data-action="'+focused+'"]')||views.primary)?.focus({preventScroll:true});
     }
     function tick(){
       const t=activityNow(),reduce=reduced();if(root.dataset.reduced!==String(reduce))root.dataset.reduced=String(reduce);
@@ -324,27 +346,26 @@ export function initLife(ctx) {
       const feedbackNow=feedback&&t<feedbackUntil?feedback:null;
       if(views.exercise){
         const {pulse,fb,time,ex,running}=views.exercise,phase=ex?(((t-ex.start)%1000)+1000)%1000/1000:0;
-        if(reduce)pulse.style.setProperty('--pulse-opacity',String(phase>.18&&phase<.82?.35:1));
+        if(reduce){const opacity=String(phase>.18&&phase<.82?.35:1);if(views.exercise.opacity!==opacity){views.exercise.opacity=opacity;pulse.style.setProperty('--pulse-opacity',opacity);}}
         const text=feedbackNow?.text||(!running?tr('Vào nhóm để bắt đầu','Join to begin'):tr('Bấm khi vòng chạm viền','Tap at the rim'));
         if(fb.textContent!==text){fb.textContent=text;fb.className='act-life-feedback'+(feedbackNow?' is-'+feedbackNow.kind:'');}
-        const h=ctx.dayNight.activityHour(t),mins=morning(h)?Math.ceil((7-h)*60):0,timeText=mins?tr('Còn ','')+mins+tr(' phút',' min left'):tr('05:00–07:00 · giờ Việt Nam','05:00–07:00 Vietnam time');if(time.textContent!==timeText)time.textContent=timeText;
+        const h=ctx.dayNight.activityHour(t),mins=morning(h)?Math.ceil((7-h)*60):0,timeText=mins?tr('Còn ','')+mins+tr(' phút',' min left'):tr('Tập 05:00–07:00 giờ VN','05:00–07:00 VN time');if(time.textContent!==timeText)time.textContent=timeText;
       }
       if(views.shuttle){
-        const {ball,ring,turn,fb,seats,path,s}=views.shuttle,f=s?.flight,n=seats.length;
-        const xy=i=>{const a=Math.PI/2+((i-(s.you>=0?s.you:0)+n)%n)*2*Math.PI/n;return{x:50+Math.cos(a)*34.8,y:50+Math.sin(a)*34.8};};
-        for(let i=0;i<n;i++){const a=xy(i);seats[i].style.left=a.x+'%';seats[i].style.top=a.y+'%';seats[i].classList.toggle('is-target',f?.to===i);}
+        const {ball,ring,turn,fb,seats,path,s,positions}=views.shuttle,f=s?.flight,n=seats.length;
+        if(views.shuttle.lastTarget!==f?.to){views.shuttle.lastTarget=f?.to;for(let i=0;i<n;i++)seats[i].classList.toggle('is-target',f?.to===i);}
         if(f&&n){
-          const phase=Math.max(0,Math.min(1,(t-f.at)/1600)),a=xy(f.from%n),b=xy(f.to%n),k=reduce?1:phase;
+          const phase=Math.max(0,Math.min(1,(t-f.at)/1600)),a=positions[f.from%n],b=positions[f.to%n],k=reduce?1:phase;
           const arc='M'+a.x+' '+a.y+' Q'+((a.x+b.x)/2)+' '+(Math.min(a.y,b.y)-18)+' '+b.x+' '+b.y;if(path.getAttribute('d')!==arc)path.setAttribute('d',arc);
           ball.style.left=(a.x+(b.x-a.x)*k)+'%';ball.style.top=(a.y+(b.y-a.y)*k-(reduce?0:Math.sin(phase*Math.PI)*18))+'%';
-          const own=xy(s.you>=0?s.you:0);ring.style.left=own.x+'%';ring.style.top=own.y+'%';
-          ring.style.setProperty('--ring-scale',String(reduce?1:1+(1-phase)*1.96));ring.hidden=f.to!==s.you||s.you<0;
+          const own=positions[s.you>=0?s.you:0],left=own.x+'%',top=own.y+'%';if(ring.style.left!==left)ring.style.left=left;if(ring.style.top!==top)ring.style.top=top;
+          ring.style.setProperty('--ring-scale',String(reduce?1:1+(1-phase)*1.96));const hidden=f.to!==s.you||s.you<0;if(ring.hidden!==hidden)ring.hidden=hidden;
           ring.style.setProperty('--ring-opacity',String(reduce&&Math.abs(t-f.at-1600)>180?.35:1));
-          const text=f.to===s.you?tr('Cầu đang tới chân bạn','The shuttle is coming to you'):f.to>=s.players?tr('Hàng xóm NPC đang đỡ cầu','NPC neighbour is returning the shuttle'):tr('Đang chuyền cho người chơi ','Passing to player ')+(f.to+1);
+          const text=f.to===s.you?tr('Cầu tới chân bạn','Shuttle coming to you'):f.to>=s.players?tr('Hàng xóm đang đỡ cầu','Neighbour returning'):tr('Chuyền cho người chơi ','Passing to player ')+(f.to+1);
           if(turn.textContent!==text)turn.textContent=text;turn.classList.toggle('is-you',f.to===s.you);
-        }else{ring.hidden=true;turn.textContent=tr('Vào vòng để bắt đầu','Join the circle to begin');}
-        fb.hidden=!feedbackNow;
-        if(feedbackNow){fb.textContent=feedbackNow.text;fb.className='act-life-stage-feedback is-'+feedbackNow.kind;}
+        }else{if(!ring.hidden)ring.hidden=true;const text=tr('Vào vòng để bắt đầu','Join the circle to begin');if(turn.textContent!==text)turn.textContent=text;}
+        if(fb.hidden!==!feedbackNow)fb.hidden=!feedbackNow;
+        if(feedbackNow){if(fb.textContent!==feedbackNow.text)fb.textContent=feedbackNow.text;const cls='act-life-stage-feedback is-'+feedbackNow.kind;if(fb.className!==cls)fb.className=cls;}
       }
     }
     const timer=setInterval(()=>{render();chess?.tick();tick();},50);

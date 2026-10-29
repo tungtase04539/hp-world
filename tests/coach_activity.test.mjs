@@ -19,3 +19,16 @@ test('coach uses a transparent manual top-layer popover, raises after activity o
  assert.equal(root.hidden,false);assert.equal(root.popover,'manual');assert.equal(root.style.background,'transparent');assert.equal(shown,1);
  events.get('hp3d:activity-open')();assert.equal(shown,2);assert.equal(open,true);coach.clear();assert.equal(open,false);assert.ok(hidden>=2);coach.destroy();assert.equal(events.size,0);
 });
+
+test('a coach created after activity-open suppresses world targets and keeps in-panel targets',()=>{
+ const activity={open:true},nodes=new Map(),target={dataset:{coach:'life.cafe.drink'},closest:s=>s==='#activityOverlay'?activity:null,getBoundingClientRect:()=>({left:20,top:120,bottom:164,width:100,height:44}),getAttribute(){},classList:{add(){},remove(){}}};
+ const node=()=>({style:{},hidden:true,classList:{add(){},remove(){},toggle(){}},setAttribute(){},remove(){}});
+ const root=node();let popover=false;
+ root.querySelector=s=>{if(!nodes.has(s))nodes.set(s,node());return nodes.get(s);};root.matches=()=>popover;root.showPopover=()=>popover=true;root.hidePopover=()=>popover=false;
+ const doc={documentElement:{lang:'vi'},body:{append(){}},createElement:()=>root,getElementById:id=>id==='activityOverlay'?activity:null,querySelectorAll:()=>[target],addEventListener(){},removeEventListener(){}};
+ let time=1000;const win={performance:{now:()=>time},localStorage:{getItem:()=>null},requestAnimationFrame:()=>1,cancelAnimationFrame(){},innerWidth:390,innerHeight:844,getComputedStyle:()=>({visibility:'visible'})};
+ const coach=createCoach({document:doc,window:win,world:{project:()=>({x:0,y:0,z:0})},isTouch:()=>true});
+ coach.point({x:0,z:0},{world:true});assert.equal(root.hidden,true);assert.equal(popover,false);
+ time+=120;coach.point('life.cafe.drink');assert.equal(root.hidden,false);assert.equal(popover,true);
+ activity.open=false;time+=120;coach.point({x:0,z:0},{world:true});assert.equal(root.hidden,false,'world hints resume after closing');coach.destroy();
+});

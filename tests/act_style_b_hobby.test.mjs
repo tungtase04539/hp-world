@@ -65,8 +65,13 @@ test('kite fly sends the authored field ID, respects weather, and keeps the buy 
  try{await f.mount('kite');let fly=f.buttons().find(e=>e.dataset.coach==='life.kite.fly');assert.equal(fly.disabled,false);await fly.onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});assert.equal(f.requests[0].item,'square');assert.equal(f.requests[0].action,'kite');assert.ok(f.buttons().some(e=>e.textContent==='Giữ để nhả dây'));f.buttons().find(e=>e.textContent==='Thu diều').onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});f.game.dayNight.hours=22;await f.mount('kite');fly=f.buttons().find(e=>e.dataset.coach==='life.kite.fly');assert.equal(fly.disabled,true);assert.ok(f.find('hobby-shop'));}finally{f.cleanup();}
 });
 
+test('opening check-in clears a kite left by a previous leisure view',async()=>{
+ const f=await fixture({items:{life2_kite_phuong:1},pos:{x:60,z:80}});
+ try{await f.mount('kite');await f.buttons().find(e=>e.dataset.coach==='life.kite.fly').onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});const flying=()=>f.game.scene.children.reduce((n,g)=>n+(g.children?.length||0),0);assert.ok(flying()>0);await f.mount('photo');assert.equal(flying(),0);}finally{f.cleanup();}
+});
+
 test('check-in renders the real ten stamps, a current place and executes its original stamp command',async()=>{
- const f=await fixture({pos:{x:40,z:45}});try{await f.mount('photo');assert.match(text(f.root),/0\/10/);assert.equal(all(f.find('hobby-stamps')).filter(e=>e.attrs.role==='listitem').length,10);assert.ok(f.buttons().every(e=>all(e).slice(1).every(child=>child.tagName!=='button')),'route tiles must not contain nested buttons');const stamp=f.buttons().find(e=>e.dataset.coach==='life.checkin');await stamp.onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});assert.match(text(f.root),/1\/10/);assert.match(text(f.root),/Đã đóng dấu/);assert.doesNotMatch(text(f.root),/\?\?/);assert.ok(f.buttons().some(e=>e.textContent==='Mở chế độ ảnh'));}finally{f.cleanup();}
+ const f=await fixture({pos:{x:40,z:45}});try{await f.mount('photo');assert.match(text(f.root),/0\/10/);assert.equal(all(f.find('hobby-stamps')).filter(e=>e.attrs.role==='listitem').length,10);assert.ok(f.buttons().every(e=>all(e).slice(1).every(child=>child.tagName!=='button')),'route tiles must not contain nested buttons');const stamp=f.buttons().find(e=>e.dataset.coach==='life.checkin');await stamp.onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});assert.match(text(f.root),/1\/10/);assert.match(text(f.root),/Đã đóng dấu/);assert.doesNotMatch(text(f.root),/\?\?/);assert.ok(f.buttons().some(e=>e.textContent==='Chụp ảnh'));}finally{f.cleanup();}
 });
 
 test('fishing follows cast time, shows the bite action, reels with focused Space and shows only an actual caught fish',async()=>{
@@ -126,4 +131,28 @@ test('kite frame reuses line elements, writes only changed values, and stays rel
   const hold=f.buttons().find(e=>e.textContent==='Giữ để nhả dây');hold.onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});f.frame(1);hold.onpointerup({});f.listeners.get('pointerup')();hold.onclick({detail:1});const target=slider.value;
   for(let i=0;i<10;i++)f.frame(.1);assert.equal(slider.value,target,'release target must not continue toward 45m');assert.ok(writes>0);
  }finally{f.cleanup();}
+});
+
+test('a 60Hz kite hold writes its rounded target at most eight times per second',async()=>{
+ const f=await fixture({items:{life2_kite_phuong:1},pos:contract.KITE_FIELDS[0]});try{
+  await f.mount('kite');await f.buttons().find(e=>e.dataset.coach==='life.kite.fly').onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});f.frame(0);
+  const slider=all(f.root).find(e=>e.tagName==='input');let value=slider.value,writes=0;
+  Object.defineProperty(slider,'value',{get:()=>value,set:v=>{writes++;value=v;},configurable:true});
+  const hold=f.buttons().find(e=>e.textContent==='Giữ để nhả dây');hold.onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});
+  for(let i=0;i<60;i++)f.frame(1/60);
+  assert.equal(Number(value),20);assert.ok(writes>=7&&writes<=8,String(writes));
+  hold.onpointerup({});const released=writes;for(let i=0;i<60;i++)f.frame(1/60);assert.equal(writes,released);
+ }finally{f.cleanup();}
+});
+
+test('the real reel updates its accessible meter in bounded steps before the catch receipt',async()=>{
+ const f=await fixture({items:{life2_rod:1,life2_bait:5}}),originalNow=Date.now;let clock=100000;Date.now=()=>clock;
+ try{
+  await f.mount('fish');f.find('hobby-primary').onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});await new Promise(r=>setImmediate(r));
+  clock+=3300;f.frame(0);f.find('hobby-primary').onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});
+  const meter=f.find('hobby-reel'),fill=meter.firstElementChild;let value=fill.style.width,writes=0;
+  Object.defineProperty(fill.style,'width',{get:()=>value,set:v=>{writes++;value=v;},configurable:true});
+  f.find('hobby-primary').onkeydown({key:' ',preventDefault(){}});for(let i=0;i<60;i++)f.frame(1/60);await new Promise(r=>setImmediate(r));
+  assert.equal(value,'100%');assert.equal(meter.attrs['aria-valuenow'],'100');assert.ok(writes>=9&&writes<=12,String(writes));assert.ok(f.find('hobby-caught'));
+ }finally{Date.now=originalNow;f.cleanup();}
 });

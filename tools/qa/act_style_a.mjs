@@ -5,15 +5,16 @@ import {openGame} from './launch.mjs';
 import {serveActivities} from './act_overlay_host.mjs';
 import {reference} from './act_style_a_reference.mjs';
 
-const out='C:/Users/Admin/hp-world-work/phaseD/ui3/act-style-a';
+const port=Number(process.env.ACT_A_PORT||16941);
+const out=process.env.ACT_A_OUT||'C:/Users/Admin/hp-world-work/phaseD/ui3/act-style-a';
 fs.mkdirSync(out,{recursive:true});
 const report={method:'Real WebGL game and production activity DOM; only position and VN morning wall clock are QA fixtures. No activity results injected.',runs:[]};
-const host=await serveActivities({port:16941});let g;
+const host=await serveActivities({port});let g;
 const save=()=>fs.writeFileSync(path.join(out,'browser-final.json'),JSON.stringify(report,null,2));
 try{
  for(const mobile of process.argv.includes('--pc-only')?[false]:[false,true]){
   console.log('Starting',mobile?'phone':'pc');
-  g=await openGame({port:16941,quality:'lite',mobile,viewport:mobile?{width:390,height:844}:{width:1280,height:720},seed:314159,blockServiceWorkers:true,extra:'&assetsrc=pages&qaTier=2&time=12&timefreeze=1',initialStorage:{'hp3d.coach.enabled':'false'},beforeNavigate:async page=>{
+  g=await openGame({port,quality:'lite',mobile,viewport:mobile?{width:390,height:844}:{width:1280,height:720},seed:314159,blockServiceWorkers:true,extra:'&assetsrc=pages&qaTier=2&time=12&timefreeze=1',initialStorage:{'hp3d.coach.enabled':'false'},beforeNavigate:async page=>{
    page.on('pageerror',e=>console.error(e.message));
    // Install before createSoloLife captures Date.now; RAF/performance stay native.
    await page.addInitScript(()=>{const NativeDate=Date,offset=NativeDate.parse('2026-10-25T06:00:00+07:00')-NativeDate.now();globalThis.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:[NativeDate.now()+offset]));}static now(){return NativeDate.now()+offset;}};});
@@ -35,10 +36,12 @@ try{
      if(await p.locator('[data-action=join]').count())await p.locator('[data-action=join]').click();
      await p.waitForFunction(()=>__hp.life.states.get('opera-tea')?.you>=0);
      const old=await p.evaluate(()=>__hp.life.states.get('opera-tea').balance);
-     await p.locator('[data-action=drink-tea]').click();await p.waitForFunction(old=>__hp.life.states.get('opera-tea').balance===old-3000,old);
-     run.checks.push(theme+': actual seat/order debits 3000');
+     const choice=await p.locator('.act-life-drink:not(:disabled)').first().getAttribute('data-action');
+     const price=await p.evaluate(async action=>(await import('/js/shared/life.js')).DRINKS.find(d=>'drink-'+d.id===action).price,choice);
+     await p.locator(`[data-action="${choice}"]`).click();assert.equal(await p.evaluate(()=>__hp.life.states.get('opera-tea').balance),old);await p.locator('[data-action=order]').click();await p.waitForFunction(({old,price})=>__hp.life.states.get('opera-tea').balance===old-price,{old,price});
+     run.checks.push(theme+': actual seat/order debits '+price);
     }else if(kind==='exercise'){
-     await p.locator('[data-action=exercise]').click();
+     if(await p.locator('[data-action=exercise]').isVisible())await p.locator('[data-action=exercise]').click();
      await p.waitForFunction(()=>__hp.life.states.get('exercise-lake')?.progress?.exercise?.point==='exercise-lake');
      await p.evaluate(()=>new Promise(resolve=>{
       const ex=__hp.life.states.get('exercise-lake').progress.exercise,delay=1000-((Date.now()-ex.start)%1000);
@@ -67,10 +70,10 @@ try{
     if(mobile){await p.locator('.act-life-content').evaluate(e=>e.scrollTop=e.scrollHeight);await p.screenshot({path:path.join(out,prefix+'-details.png'),scale:'css'});await p.locator('.act-life-content').evaluate(e=>e.scrollTop=0);}
     const bounds=await p.locator('#activityOverlay').evaluate(e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height,scroll:e.scrollWidth,client:e.clientWidth};});
     assert.ok(bounds.x>=0&&bounds.w<=(mobile?390:1280)&&bounds.scroll<=bounds.client+1,JSON.stringify(bounds));
-    if(mobile)assert.equal(bounds.w,390);
+    if(mobile)assert.equal(bounds.w,366);
     const targets=await p.locator('.act-life-content button:visible').evaluateAll(list=>list.map(e=>({action:e.dataset.action,w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height})));
     assert.ok(targets.every(r=>r.w>=44&&r.h>=44),JSON.stringify(targets));run.checks.push({prefix,bounds,targets});save();
-    if(kind==='cafe'){await p.locator('[data-action=leave]').click();await p.waitForFunction(()=>__hp.life.states.get('opera-tea')?.you<0);console.log('Cafe left');}
+    if(kind==='cafe'){await p.locator('.act-life-details summary').click();await p.locator('[data-action=leave]').click();await p.waitForFunction(()=>__hp.life.states.get('opera-tea')?.you<0);console.log('Cafe left');}
    }
   }
   await p.emulateMedia({reducedMotion:'reduce'});
@@ -78,7 +81,7 @@ try{
   assert.equal(await p.locator('.act-life-pulse').evaluate(e=>getComputedStyle(e,'::before').animationName),'none');
   assert.deepEqual(g.errors,[]);assert.deepEqual(g.failedResponses,[]);
   const ref=await g.ctx.newPage();
-  for(const name of mobile?['PhoneCafe']:['Cafe','Shuttle','Exercise'])await reference(ref,{name,base:'http://127.0.0.1:16941',out:path.join(out,name+'-reference.png'),width:mobile?390:1440,height:mobile?844:900});
+  for(const name of mobile?['PhoneCafe']:['Cafe','Shuttle','Exercise'])await reference(ref,{name,base:`http://127.0.0.1:${port}`,out:path.join(out,name+'-reference.png'),width:mobile?390:1440,height:mobile?844:900});
   await ref.close();
   await g.close();g=null;save();
  }
