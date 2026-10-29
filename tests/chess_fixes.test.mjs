@@ -13,10 +13,10 @@ class Element {
   scrollIntoView(){}
   replaceChildren(...items){this.children=items;}
 }
-function setup(t,game=newGame()) {
+function setup(t,game=newGame(),compact=false) {
   const old={document:globalThis.document,matchMedia:globalThis.matchMedia};
   globalThis.document={createElement:tag=>new Element(tag),createElementNS:(ns,tag)=>new Element(tag),createTextNode:text=>({textContent:text}),documentElement:{dataset:{}}};
-  globalThis.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){}});
+  globalThis.matchMedia=query=>({matches:compact&&query.startsWith('(max-width:700px)'),addEventListener(){},removeEventListener(){}});
   const host=new Element('main'),calls=[];
   const view=mountChess(host,{phone:{lang:'en',close:()=>calls.push('close')},point:{en:'Table'},options:{npc:true,clock:0,level:1},online:()=>false,act:async action=>{calls.push(action);return {ok:false};},now:()=>10000});
   const update=g=>view.update({game:g,you:0,seat:0,npc:true});update(game);
@@ -38,6 +38,17 @@ test('review dismissal survives timestamp-only polling and results can be reopen
   ui.button('View moves').onclick();ui.update(newGame());assert.equal(reopen.hidden,true);
   ui.update(g);assert.equal(ui.find('xq-result').hidden,false,'another game resets dismissal');
   ui.button('View moves').onclick();ui.update({...g,ply:2,winner:'red'});assert.equal(ui.find('xq-result').hidden,false,'a new result resets dismissal');
+});
+
+test('reopening a compact result dismisses the options sheet so its review controls remain reachable',t=>{
+  const game={...play(newGame(),54,45),winner:'black',reason:'resign'},ui=setup(t,game,true);
+  ui.button('View moves').onclick();assert.equal(ui.find('xq-panels').hidden,false);
+  ui.button('Show result').onclick();
+  assert.equal(ui.find('xq-panels').hidden,true,'the sheet must not cover the board result');
+  assert.equal(ui.find('xq-result').hidden,false);
+  ui.button('View moves').onclick();
+  for(let i=0;i<4;i++)ui.update({...game,serverAt:900*i});
+  assert.equal(ui.find('xq-result').hidden,true);
 });
 
 test('all pieces and destinations share the bottom viewer file numbers and rank numbers',t=>{

@@ -198,7 +198,7 @@ body:has(#phone:not([hidden])) .act-minimized{visibility:hidden;pointer-events:n
  .act-chess .xq-layout{display:flex;flex-direction:column;gap:var(--space-2)}
  .act-chess .xq-center{gap:var(--space-2);flex:none}
  .xq-side{display:contents}
- .act-chess .xq-board{width:min(100%,calc((min(76dvh,100dvh - 160px,760px) - 266px)*944/1044))}
+ .act-chess .xq-board{width:min(100%,calc((min(76dvh,100dvh - 160px,760px) - 292px)*944/1044))}
  .xq-player .xq-captures{display:none}
  .xq-actions{width:100%;margin:0;order:8}
  .xq-actions button{padding-inline:var(--space-3)}
@@ -213,7 +213,8 @@ body:has(#phone:not([hidden])) .act-minimized{visibility:hidden;pointer-events:n
 @media(max-height:500px){
  .act-chess .act-header{position:absolute;top:var(--space-2);right:var(--space-2);z-index:3;width:220px;min-height:44px;padding:0;gap:var(--space-1)}
  .act-overlay:where(.act-chess){width:fit-content;max-width:calc(100vw - 96px)}
- .act-chess .act-help{position:absolute;right:calc(220px + var(--space-3));top:0;background:var(--glass-solid)}
+ .act-chess .act-header-actions:empty{display:none}
+ .act-chess .act-header h1{font-size:var(--body-size);line-height:var(--body-line)}
  .act-chess .act-body{padding:var(--space-2)}
  .act-chess .xq-layout{grid-template-columns:auto 220px;column-gap:var(--space-3)}
  .act-chess .xq-board{width:min(calc((100dvh - 34px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*944/1044),calc(100vw - 346px))}

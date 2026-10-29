@@ -50,10 +50,11 @@ function measure(){
  const visibleHUD=hud.flatMap(e=>[e,...e.querySelectorAll('*')]).filter(visible).map(e=>({id:e.id,cls:e.className}));
  const focusableHUD=hud.flatMap(e=>[...e.querySelectorAll('button,a,input,select,[tabindex]')]).filter(e=>{e.focus({preventScroll:true});return document.activeElement===e;}).map(e=>e.id||e.className);
  const clipped=[...dialog.querySelectorAll('.hobby-stamp-name,.xq-last-text,.act-header h1')].filter(visible).filter(e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1).map(e=>({cls:e.className,text:e.textContent,w:e.clientWidth,sw:e.scrollWidth,h:e.clientHeight,sh:e.scrollHeight}));
- for(const e of dialog.querySelectorAll('.act-life-details summary')){
+ for(const e of [...dialog.querySelectorAll('.act-life-details summary,.act-header button,.xq-actions>button,.hobby-shell>.hobby-primary')].filter(visible)){
   const target=e.getBoundingClientRect();
-  for(let parent=e.parentElement;parent&&parent!==dialog;parent=parent.parentElement){const css=getComputedStyle(parent),box=parent.getBoundingClientRect();if(/auto|scroll|hidden|clip/.test(css.overflowY)&&(target.top<box.top-.5||target.bottom>box.bottom+.5)){clipped.push({cls:e.className,text:e.textContent,reason:'summary clipped by '+parent.className});break;}}
+  for(let parent=e.parentElement;parent;parent=parent.parentElement){const css=getComputedStyle(parent),box=parent.getBoundingClientRect();if(/auto|scroll|hidden|clip/.test(css.overflowY)&&(target.top<box.top-.5||target.bottom>box.bottom+.5)||/auto|scroll|hidden|clip/.test(css.overflowX)&&(target.left<box.left-.5||target.right>box.right+.5)){clipped.push({cls:e.className,text:e.textContent,reason:'pinned control clipped by '+parent.className});break;}if(parent===dialog)break;}
  }
+ const occludedPieces=[...dialog.querySelectorAll('.xq-piece:not([data-dying])')].filter(visible).filter(e=>{const r=e.getBoundingClientRect();return !e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}).map(e=>e.dataset.square);
  const targets=[...dialog.querySelectorAll('button,summary,select')].filter(visible).filter(e=>!e.matches('.xq-piece,.xq-spot')).map(e=>{const r=e.getBoundingClientRect();return {text:e.textContent,cls:e.className,w:r.width,h:r.height};});
  const colour=s=>{const n=s.match(/[\d.]+/g)?.map(Number)||[0,0,0,0];return [n[0]/255,n[1]/255,n[2]/255,n[3]??1];};
  const over=(fg,bg)=>[fg[0]*fg[3]+bg[0]*(1-fg[3]),fg[1]*fg[3]+bg[1]*(1-fg[3]),fg[2]*fg[3]+bg[2]*(1-fg[3]),1];
@@ -68,7 +69,7 @@ function measure(){
   contrast.push({text:e.textContent.slice(0,90),cls:e.className,ratio,required:large?3:4.5});
  }
  const b=dialog.querySelector('.xq-board')?.getBoundingClientRect();
- return {viewport:{w:vw,h:vh},rect:{x:r.x,y:r.y,w:r.width,h:r.height},coverage:100*r.width*r.height/(vw*vh),widthPercent:100*r.width/vw,bands:{left:r.left,right:vw-r.right,top:r.top,bottom:vh-r.bottom},dialogScroll:{client:dialog.clientHeight,scroll:dialog.scrollHeight},background:cs.backgroundColor,backdrop:getComputedStyle(dialog,'::backdrop').backgroundColor,blurs,visibleHUD,focusableHUD,clipped,targets,contrast,board:b?{w:b.width,h:b.height}:null};
+ return {viewport:{w:vw,h:vh},rect:{x:r.x,y:r.y,w:r.width,h:r.height},coverage:100*r.width*r.height/(vw*vh),widthPercent:100*r.width/vw,bands:{left:r.left,right:vw-r.right,top:r.top,bottom:vh-r.bottom},dialogScroll:{client:dialog.clientHeight,scroll:dialog.scrollHeight},background:cs.backgroundColor,backdrop:getComputedStyle(dialog,'::backdrop').backgroundColor,blurs,visibleHUD,focusableHUD,clipped,occludedPieces,targets,contrast,board:b?{w:b.width,h:b.height}:null};
 }
 function expectedFrame(w,h,view){
  const chess=view==='chess',hobby=['fish','kite','photo'].includes(view),cap=Math.min(.76*h,h-160,760);
@@ -92,6 +93,7 @@ try{
    console.log(`${width}x${height} ${theme} ${view}`);
    await p.evaluate(theme=>{__hp.setTime(theme==='day'?.5:22/24);hp3dTheme.setMode(theme);},theme);
    await open(p,view);
+   await p.evaluate(()=>document.fonts.ready);
    const name=`${view}-${width}x${height}-${theme}`,data=await p.evaluate(measure);
    const row={view,theme,tier:g.tier,gpu:g.gpu,screenshot:name+'.jpg',...data};report.runs.push(row);
    if(probe)row.layout=await p.locator('.act-body,.pc-life,.hobby-shell,.hobby-checkin-grid,.hobby-current,.hobby-stamps').evaluateAll(list=>list.map(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return {cls:e.className,parent:e.parentElement.className,w:r.width,h:r.height,client:e.clientHeight,scroll:e.scrollHeight,display:s.display,flex:s.flex,minHeight:s.minHeight,overflow:s.overflow};}));
@@ -104,6 +106,7 @@ try{
    check(data.blurs.length===0,'no backdrop filter');check(!/rgba\(/.test(data.background),'opaque surface');
    check(data.dialogScroll.scroll<=data.dialogScroll.client+1,'dialog never scrolls');
    check(data.clipped.length===0,'no clipped essential text');
+   check(data.occludedPieces.length===0,'every chess piece centre receives pointer input');
    check(data.targets.every(t=>t.w>=43.9&&t.h>=43.9),'44px targets');
    check(data.contrast.every(t=>t.ratio+.01>=t.required),'text AA');
    if(view==='cafe'){

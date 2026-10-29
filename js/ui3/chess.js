@@ -48,7 +48,7 @@ export function mountChess(host,{phone,point,options,online,act,now,audio}) {
   const actions=node('div','xq-actions');sidePanel.append(actions);
   const join=button(actions,tr('Ngồi chơi','Play'),()=>act('join'),true);join.dataset.coach='life.chess.join';
   const resign=button(actions,tr('Xin thua','Resign'),()=>act('resign'));
-  const showResult=button(logCard,tr('Xem kết quả','Show result'),()=>{reviewDismissed=false;result.hidden=false;showResult.hidden=true;result.scrollIntoView({block:'nearest'});});showResult.hidden=true;
+  const showResult=button(logCard,tr('Xem kết quả','Show result'),()=>{reviewDismissed=false;toggleOptions(false);result.hidden=false;showResult.hidden=true;result.scrollIntoView({block:'nearest'});});showResult.hidden=true;
   const optionsToggle=button(actions,tr('Tuỳ chọn','Options'),()=>toggleOptions(panels.hidden));optionsToggle.setAttribute('aria-controls','xq-options');optionsToggle.setAttribute('aria-expanded','false');
   const labelGroup=node('div','xq-labels');labelGroup.setAttribute('role','group');labelGroup.setAttribute('aria-label',tr('Kiểu chữ trên quân','Piece labels'));actions.append(labelGroup);
   const han=button(labelGroup,tr('Hán','Hanzi'),()=>setLabels('han')),viet=button(labelGroup,tr('Việt','Viet'),()=>setLabels('viet'));
