@@ -426,7 +426,7 @@ export function createTraffic(scene, world, opts = {}) {
         if (sc && a.s > e.L - Math.max(8, a.rb || 6)) continue;
       }
       a.crossDone = false; a.crossing = null; a.controlPassed = null; a.signalWaiting = false; a.prev = null; a.next = null; a.rb = 6; a.prevRb = 0; a.pk = 0; a.y = undefined; a.yx = 1e9;   // W3-F: chỗ mới → cao độ tính lại (writeInstances)
-      a.replanRequest=false;a.replanAt=0;a.frozenAt=null;a.frozenRetryAt=-Infinity;a.forced=null;a.laneCarry=0;a.routeLane=null;a.lane=null;a.exitSlot=null;a.controlMovement=null;a.ringActionAt=null;a.ringNoActionAt=null;a.arrivedAt=null;
+      a.replanRequest=false;a.replanAt=0;a.frozenAt=null;a.frozenRetryAt=-Infinity;a.forced=null;a.laneCarry=0;a.routeLane=null;a.lane=null;a.exitSlot=null;a.controlMovement=null;a.grantAt=null;a.ringActionAt=null;a.ringNoActionAt=null;a.arrivedAt=null;
       a.lat01 = rnd(); a.drive01 = rnd();
       if (a.type === 'walk') { a.side = rnd() < 0.5 ? 1 : -1; a.lat01 = 0.35 + rnd() * 0.4; a.walkV = 1.1 + rnd() * 0.5; }
       a.latCur = latFor(a, e);
@@ -784,13 +784,17 @@ export function createTraffic(scene, world, opts = {}) {
     const filterDue=a.type==='bike' && a.v<.2 && a.stationary>8 && !a.controlPassed && !a.avT && !a.pk && (a.filterAt||0)<logicMs;
     const replanDue=(a.replanRequest||a.stationary>(a.holdReason==='exitFull'||a.holdReason==='noExit'?20:90)) && a.next && !a.controlPassed && (a.replanAt||0)<logicMs;
     if(replanDue&&a.s<e.L-(a.rb||6)-1) {
-      const previousLane=a.routeLane;
+      const previousLane=a.routeLane,previousNext=a.next&&`${a.next.e}:${a.next.dir}`;
       a.capacityReplan=true;const next=chooseNext(a,false,a.next.e*2+a.next.dir);a.capacityReplan=false;
       const en=edges[next.e],newRb=Math.max(1.5,Math.min(Math.max(6,Math.abs(a.latCur)+4,Math.abs(latFor(a,en,0,next.dir))+4),e.L*.4,en.L*.4));
+      let admitted=false;
       if(!next.blocked&&!a.controlPassed&&a.s<e.L-newRb-.5) {
         junctionControl.release(a);a.next=next;a.rb=newRb;junctionControl.limit(a);
+        admitted=!next.blocked&&`${next.e}:${next.dir}`!==previousNext;
       }else a.routeLane=previousLane;
-      a.replanRequest=false;a.replanAt=logicMs+1000;
+      // A breaker request is complete only after a different route was
+      // admitted. Keep it pending so the next breaker pass can escalate.
+      a.replanRequest=!admitted;a.replanAt=logicMs+1000;
     }
     const frozenSeconds=trafficNow();
     const frozenDue=a.frozenAt!=null&&frozenSeconds-a.frozenAt>5&&(a.frozenRetryAt??-Infinity)<=frozenSeconds;
@@ -831,6 +835,14 @@ export function createTraffic(scene, world, opts = {}) {
       const length=vehicleHalfLength(a)+vehicleHalfLength(a.leader);
       advance=Math.min(advance,Math.max(0,a.leader.s-a.s-length-1.5));
       a.v=Math.min(a.v,advance/dt);
+    }
+    // A U-turn reuses the same edge in the opposite direction. Once the
+    // leader has crossed the vertex, the usual same-edge following guard no
+    // longer sees it; reserve the swept turn body until the leader clears it.
+    if(a.leader&&!a.leader.kill&&a.next&&a.leader.e===a.next.e&&a.leader.dir===a.next.dir&&
+      a.leader.prev?.e===a.e&&a.leader.prev?.dir===a.dir){
+      const swept=(e.L-a.s)+a.leader.s,need=vehicleHalfLength(a)+vehicleHalfLength(a.leader)+1.5;
+      if(swept<need){advance=0;a.v=0;}
     }
     a.s += advance;
     if(a.type!=='walk') {

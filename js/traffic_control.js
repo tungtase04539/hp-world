@@ -184,7 +184,7 @@ export function createJunctionControl(graph, roadNet = {}) {
         halfWidth:a.type==='car'?1:.48,entryLane,exitLane,entryLat:a.latCur,exitLat});
     }return m;
   }
-  function release(a,j=a.movement?.junction){const s=state.get(j);if(s){s.owners.delete(a);const m=s.movements.get(a);if(m)m.active=false;s.movements.delete(a);}releasePending(a);}
+  function release(a,j=a.movement?.junction){const s=state.get(j);if(s){s.owners.delete(a);const m=s.movements.get(a);if(m)m.active=false;s.movements.delete(a);}releasePending(a);a.grantAt=null;}
   function releaseOwners(j,s){
     for(const owner of s.owners){const m=s.movements.get(owner),ee=graph.edges[owner.e];
       const approach=controls.get(owner.e*2+owner.dir),uncommitted=approach?.j===j&&owner.controlPassed!==approach;
@@ -229,6 +229,12 @@ export function createJunctionControl(graph, roadNet = {}) {
       const c=controls.get(a.e*2+a.dir),s=c&&state.get(c.j),m=c&&movementOf(a,c);
       if(s)for(const b of s.owners){if(a===b||!fronts.has(b))continue;const bm=s.movements.get(b),hit=conflicts.conflict(bm,m);if(hit&&movementPosition(b,bm)<hit.pA+vehicleHalfLength(b)+1)bs.add(b);}
       if(a.next){const room=exitRoom(a);if(!room.ok&&fronts.has(room.tail))bs.add(room.tail);}
+      if(a.holdReason==='leader'&&fronts.has(a.leader))bs.add(a.leader);
+      if(a.holdReason==='ped'||a.holdReason==='lateral'||a.holdReason==='slot'||a.holdReason==='yield'){
+        const c=controls.get(a.e*2+a.dir),j2=c&&state.get(c.j);
+        for(const b of j2?.approaching||[])if(b!==a&&fronts.has(b))bs.add(b);
+      }
+      if(a.holdReason==='parked'&&fronts.has(a.parkedBy))bs.add(a.parkedBy);
       waits.set(a,bs);
     }
     const mark=new Map(),stack=[],cycles=[];let budget=4096;
@@ -245,7 +251,7 @@ export function createJunctionControl(graph, roadNet = {}) {
           a.replanRequest=true;a.ringActionAt=seconds;changed=true;break;
         }
       }
-      if(!changed){const pre=cycle.filter(a=>!a.controlPassed&&graph.edges[a.e].L-a.s>(a.rb||6)+2&&state.get(a.movement?.junction)?.owners.has(a)).sort((a,b)=>(a.stationary||0)-(b.stationary||0)||b.audioId-a.audioId);
+      if(!changed){const pre=cycle.filter(a=>!a.controlPassed&&graph.edges[a.e].L-a.s>(a.rb||6)+2&&state.get(a.movement?.junction)?.owners.has(a)).sort((a,b)=>(b.grantAt??-Infinity)-(a.grantAt??-Infinity)||(a.stationary||0)-(b.stationary||0)||b.audioId-a.audioId);
         if(pre.length){release(pre[0]);pre[0].ringActionAt=seconds;changed=true;}
       }
       if(changed){actions++;for(const a of cycle){a.ringActionAt=seconds;a.ringNoActionAt=null;}}
@@ -315,6 +321,7 @@ export function createJunctionControl(graph, roadNet = {}) {
       if(!s.owners.has(a)) {
         a.movement={...candidate,active:true,junction:c.j,progress:0,lastRef:a.e*2+a.dir};
         a.exitSlot={lane:candidate.exitLane,lat:candidate.exitLat,ref:candidate.next};
+        a.grantAt=seconds;
         if(a.next)a.next.lane=candidate.exitLane;
         s.owners.add(a);s.movements.set(a,a.movement);
         const ee=graph.edges[a.next?.e];if(ee)reserve(a,{next:a.next.e*2+a.next.dir,lane:laneOf(a,ee,a.next.dir)});
