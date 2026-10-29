@@ -116,6 +116,9 @@ try{for(const lane of lanes){
    assert.equal(row.drawProbe.layoutReads,0);assert.equal(row.drawProbe.mutations,0);
    await g.pg.locator('#map2Search').fill('Quán Hoa');await g.pg.locator('#map2Results button').first().click();
    await g.pg.locator('#map2Place button').filter({hasText:'Chỉ đường'}).click();
+   // A moving native tray folds the secondary sheet after Directions. Open
+   // its actual handle before focusing the now-collapsed transport radios.
+   if(mobile&&!await g.pg.locator('#map2Sheet').evaluate(e=>e.classList.contains('expanded')))await g.pg.locator('#map2SheetHandle').click();
    await g.pg.locator('#map2Modes [data-mode=walk]').focus();await g.pg.keyboard.press('ArrowRight');
    assert.equal(await g.pg.locator('#map2Modes [data-mode=drive]').getAttribute('aria-checked'),'true');await g.pg.keyboard.press('ArrowLeft');
    row.route=await g.pg.evaluate(async()=>{const m=await import('/js/map2/index.js'),r=m.getMapInfo().route;return r&&{metres:r.metres,points:r.points.length};});
