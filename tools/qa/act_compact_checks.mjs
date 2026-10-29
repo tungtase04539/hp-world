@@ -10,10 +10,10 @@ fs.mkdirSync(out,{recursive:true});
 const host=await serveActivities({port}),report={method:'Real game with HUD enabled, mixed saved collapsed/expanded preferences, no cleanUI. Native modal focus, CSS restoration and frozen-frame pixel comparisons. QA temporarily queues main-world RAF callbacks while two screenshots export the same city frame, then resumes the queued callbacks. Product source/render loop and wall clock stay unchanged.',runs:[]};let g;
 const save=()=>fs.writeFileSync(path.join(out,'checks.json'),JSON.stringify(report,null,2));
 const outside='body>:not(#scene,#activityOverlay,#coach-overlay,#mpOver,#mpGone,script,style,link)';
-function hud(){return {prefs:localStorage.getItem('hp3d.hud.v1.solo'),groups:[...document.querySelectorAll('.hud-group')].map(e=>({id:e.id,collapsed:e.classList.contains('is-folded'),hidden:e.hidden,expanded:e.querySelector('button')?.getAttribute('aria-expanded'),visibility:getComputedStyle(e).visibility,display:getComputedStyle(e).display}))};}
+function hud(){return {prefs:localStorage.getItem('hp3d.hud.v1.solo'),objectiveCompact:document.getElementById('hud-objective')?.classList.contains('is-compact'),groups:[...document.querySelectorAll('.hud-group')].map(e=>({id:e.id,collapsed:e.classList.contains('is-folded'),hidden:e.hidden,bodyInert:document.getElementById(e.id+'-body')?.inert,bodyAriaHidden:document.getElementById(e.id+'-body')?.getAttribute('aria-hidden'),expanded:e.querySelector('button')?.getAttribute('aria-expanded'),visibility:getComputedStyle(e).visibility,display:getComputedStyle(e).display}))};}
 try{
  for(const viewport of [{width:1280,height:720},{width:390,height:844}]){
-  g=await openGame({port,quality:'lite',viewport,mobile:viewport.width<701,blockServiceWorkers:true,extra:'&assetsrc=pages&time=12&timefreeze=1',initialStorage:{'hp3d.coach.enabled':'off','hp3d.hud.v1.solo':JSON.stringify({auto:false,collapsed:{left:true,map:true,top:false,bottom:false},manual:{left:true,map:true,top:true,bottom:true}})}});
+  g=await openGame({port,quality:'lite',viewport,mobile:viewport.width<701,blockServiceWorkers:true,extra:'&assetsrc=pages&time=12&timefreeze=1',initialStorage:{'hp3d.coach.enabled':'off','hp3d.hud.v1.solo':JSON.stringify({auto:false,collapsed:{left:true,map:true,top:false,bottom:true},manual:{left:true,map:true,top:true,bottom:true}})}});
   assert.ok(g.hpReadyMs,JSON.stringify(g.errors));const p=g.pg;
   await p.waitForTimeout(1500);
   await p.evaluate(async()=>{document.getElementById('rotateDismiss')?.click();document.querySelector('[data-coach="resident.later"]')?.click();(await import('/js/ui.js')).closeDialogue();__hp.coach?.clear();});
@@ -21,6 +21,7 @@ try{
    await p.evaluate(theme=>{__hp.setTime(theme==='day'?.5:22/24);hp3dTheme.setMode(theme);},theme);
    const row={viewport,theme,tier:g.tier,gpu:g.gpu};report.runs.push(row);
    row.before=await p.evaluate(hud);assert.ok(row.before.groups.some(e=>e.display!=='none'&&e.visibility==='visible'),'HUD must be enabled before opening');
+   assert.ok(row.before.groups.some(e=>e.collapsed)&&row.before.groups.some(e=>!e.collapsed),'fixture must contain actual collapsed and expanded groups');
    await p.screenshot({path:path.join(out,`${viewport.width}-${theme}-hud-before.png`),scale:'css'});
    await p.evaluate(async()=>{const point=__hp.life.points.find(p=>p.id==='opera-tea');__hp.teleport(point.x-1.5,point.z+2,.2,0,6);await new Promise(r=>setTimeout(r,220));__hp.life.open(point.id);});
    await p.locator('#activityOverlay[open]').waitFor();await p.waitForTimeout(180);
