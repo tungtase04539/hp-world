@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+const inputSource=fs.readFileSync(new URL('../js/ui3/activity-overlay.js',import.meta.url),'utf8');
+const bindActivityInput=new Function(inputSource.slice(inputSource.indexOf('export function bindActivityInput'),inputSource.indexOf('let current=null')).replace('export function','function')+';return bindActivityInput;')();
 import * as contract from '../js/shared/life2.js';
 
 const life2=fs.readFileSync(new URL('../js/life2.js',import.meta.url),'utf8');
@@ -37,21 +39,21 @@ class Shape{moveTo(){}lineTo(){}quadraticCurveTo(){}closePath(){}}
 class Obj{constructor(){this.children=[];this.position=new Vec();this.rotation={};this.quaternion={setFromUnitVectors(){}};this.geometry={dispose(){}};this.material={dispose(){}};}add(...items){this.children.push(...items);}remove(item){this.children=this.children.filter(x=>x!==item);}}
 class Geometry{dispose(){}setFromPoints(){return this;}}
 
-async function fixture({online=false,items={},pos={x:-450,z:-52},hour=16}={}){
+async function fixture({online=false,items={},pos={x:-450,z:-52},hour=16,language='vi'}={}){
  const originals=Object.fromEntries(['document','window','MutationObserver','localStorage','sessionStorage','matchMedia','CustomEvent','setInterval','clearInterval'].map(k=>[k,globalThis[k]]));
- let section,frame;const requests=[],store=new Map(),serverItems=Object.entries(items).map(([item_id,quantity])=>({item_id,quantity}));
+ let section,frame;const listeners=new Map(),titles=[];const requests=[],store=new Map(),serverItems=Object.entries(items).map(([item_id,quantity])=>({item_id,quantity}));
  store.set('hp3d.life2.solo.v1',JSON.stringify({coins:40000,items,stamps:[],daily:{day:'',earned:0}}));
  globalThis.document={head:new Element('head'),documentElement:{},createElement:tag=>new Element(tag),dispatchEvent(){}};
- globalThis.window={addEventListener(){},removeEventListener(){}};
+ globalThis.window={addEventListener:(type,fn)=>listeners.set(type,fn),removeEventListener:type=>listeners.delete(type)};
  globalThis.MutationObserver=class{observe(){}disconnect(){}};
  globalThis.matchMedia=()=>({matches:false});globalThis.CustomEvent=class{};
  globalThis.localStorage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)};globalThis.sessionStorage={getItem:()=>null,setItem(){},removeItem(){}};
  globalThis.setInterval=()=>1;globalThis.clearInterval=()=>{};
  const game={pState:{pos},dayNight:{hours:hour},weather:{current:{wind:.65,precipitation:0}},surfaceY:()=>0,scene:new Obj(),net:online?{online:true,economyAccountId:()=> 'account',life2:async body=>{if(body)requests.push(body);return {ok:true,data:{items:serverItems,stamps:[]}};}}:null};
- const dependencies={...contract,THREE:{Group:Obj,Vector3:Vec,Mesh:Obj,Line:Obj,Shape,CylinderGeometry:Geometry,BufferGeometry:Geometry,SphereGeometry:Geometry,ShapeGeometry:Geometry,MeshLambertMaterial:Geometry,MeshBasicMaterial:Geometry,LineBasicMaterial:Geometry},on:(name,cb)=>{frame=cb;return()=>{};},addInteraction:()=>()=>{},addPose:()=>()=>{},openPhone(){},closePhone(){},notify(){},registerPhoneApp:app=>{section=app;},openActivity(){},closeActivity(){},addPoint(){},setDestination(){},lang:'vi',makeHumanoid:()=>({group:new Obj(),armL:new Obj(),armR:new Obj(),foreL:new Obj(),foreR:new Obj(),head:new Obj(),mesh:new Obj()}),waterLevelAt:()=>0,audioEvent(){},ui3Icon:()=>new Element('svg'),createHobbySound:()=>({play(){},destroy(){}})};
+ const dependencies={bindActivityInput,...contract,THREE:{Group:Obj,Vector3:Vec,Mesh:Obj,Line:Obj,Shape,CylinderGeometry:Geometry,BufferGeometry:Geometry,SphereGeometry:Geometry,ShapeGeometry:Geometry,MeshLambertMaterial:Geometry,MeshBasicMaterial:Geometry,LineBasicMaterial:Geometry},on:(name,cb)=>{frame=cb;return()=>{};},addInteraction:()=>()=>{},addPose:()=>()=>{},openPhone(){},closePhone(){},notify(){},registerPhoneApp:app=>{section=app;},openActivity(){},closeActivity(){},addPoint(){},setDestination(){},lang:language,makeHumanoid:()=>({group:new Obj(),armL:new Obj(),armR:new Obj(),foreL:new Obj(),foreR:new Obj(),head:new Obj(),mesh:new Obj()}),waterLevelAt:()=>0,audioEvent(){},ui3Icon:()=>new Element('svg'),createHobbySound:()=>({play(){},destroy(){}})};
  const init=new Function(...Object.keys(dependencies),executable+';return initLife2;')(...Object.values(dependencies));
  const controller=init(game),root=new Element('main');
- return {root,game,requests,frame,mount:async leisure=>{section.mount(root,{}, {leisure});await new Promise(resolve=>setImmediate(resolve));},find:cls=>all(root).find(e=>e.className.split(' ').includes(cls)),buttons:()=>all(root).filter(e=>e.tagName==='button'),cleanup(){section.unmount();controller.destroy();for(const[k,v]of Object.entries(originals))globalThis[k]=v;}};
+ return {root,game,requests,frame,store,listeners,titles,directory:()=>section.directory(root,{openApp(){}}),mount:async leisure=>{section.mount(root,{overlay:{setTitle:title=>titles.push(title)}}, {leisure});await new Promise(resolve=>setImmediate(resolve));},find:cls=>all(root).find(e=>e.className.split(' ').includes(cls)),buttons:()=>all(root).filter(e=>e.tagName==='button'),cleanup(){section.unmount();controller.destroy();for(const[k,v]of Object.entries(originals))globalThis[k]=v;}};
 }
 
 test('fishing executes the missing-gear render and disables casting without invented online money',async()=>{
@@ -60,18 +62,18 @@ test('fishing executes the missing-gear render and disables casting without inve
 
 test('kite fly sends the authored field ID, respects weather, and keeps the buy path',async()=>{
  const f=await fixture({online:true,items:{life2_kite_phuong:1},pos:{x:60,z:80}});
- try{await f.mount('kite');let fly=f.buttons().find(e=>e.dataset.coach==='life.kite.fly');assert.equal(fly.disabled,false);await fly.onpointerdown({});assert.equal(f.requests[0].item,'square');assert.equal(f.requests[0].action,'kite');assert.ok(f.buttons().some(e=>e.textContent==='Giữ để nhả dây'));f.buttons().find(e=>e.textContent==='Thu diều').onpointerdown({});f.game.dayNight.hours=22;await f.mount('kite');fly=f.buttons().find(e=>e.dataset.coach==='life.kite.fly');assert.equal(fly.disabled,true);assert.ok(f.find('hobby-shop'));}finally{f.cleanup();}
+ try{await f.mount('kite');let fly=f.buttons().find(e=>e.dataset.coach==='life.kite.fly');assert.equal(fly.disabled,false);await fly.onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});assert.equal(f.requests[0].item,'square');assert.equal(f.requests[0].action,'kite');assert.ok(f.buttons().some(e=>e.textContent==='Giữ để nhả dây'));f.buttons().find(e=>e.textContent==='Thu diều').onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});f.game.dayNight.hours=22;await f.mount('kite');fly=f.buttons().find(e=>e.dataset.coach==='life.kite.fly');assert.equal(fly.disabled,true);assert.ok(f.find('hobby-shop'));}finally{f.cleanup();}
 });
 
 test('check-in renders the real ten stamps, a current place and executes its original stamp command',async()=>{
- const f=await fixture({pos:{x:40,z:45}});try{await f.mount('photo');assert.match(text(f.root),/0\/10/);assert.equal(all(f.find('hobby-stamps')).filter(e=>e.attrs.role==='listitem').length,10);assert.ok(f.buttons().every(e=>all(e).slice(1).every(child=>child.tagName!=='button')),'route tiles must not contain nested buttons');const stamp=f.buttons().find(e=>e.dataset.coach==='life.checkin');await stamp.onpointerdown({});assert.match(text(f.root),/1\/10/);assert.match(text(f.root),/Đã đóng dấu/);assert.doesNotMatch(text(f.root),/\?\?/);assert.ok(f.buttons().some(e=>e.textContent==='Mở chế độ ảnh'));}finally{f.cleanup();}
+ const f=await fixture({pos:{x:40,z:45}});try{await f.mount('photo');assert.match(text(f.root),/0\/10/);assert.equal(all(f.find('hobby-stamps')).filter(e=>e.attrs.role==='listitem').length,10);assert.ok(f.buttons().every(e=>all(e).slice(1).every(child=>child.tagName!=='button')),'route tiles must not contain nested buttons');const stamp=f.buttons().find(e=>e.dataset.coach==='life.checkin');await stamp.onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});assert.match(text(f.root),/1\/10/);assert.match(text(f.root),/Đã đóng dấu/);assert.doesNotMatch(text(f.root),/\?\?/);assert.ok(f.buttons().some(e=>e.textContent==='Mở chế độ ảnh'));}finally{f.cleanup();}
 });
 
 test('fishing follows cast time, shows the bite action, reels with focused Space and shows only an actual caught fish',async()=>{
  const f=await fixture({items:{life2_rod:1,life2_bait:5}}),originalNow=Date.now;let clock=100000;Date.now=()=>clock;
  try{
-  await f.mount('fish');f.find('hobby-primary').onpointerdown({});await new Promise(resolve=>setImmediate(resolve));assert.equal(f.find('hobby-fishing-field').dataset.phase,'waiting');
-  clock+=3300;f.frame(.016);assert.equal(f.find('hobby-primary').textContent,'Giật ngay!');f.find('hobby-primary').onpointerdown({});assert.ok(f.find('hobby-reel'));
+  await f.mount('fish');f.find('hobby-primary').onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});await new Promise(resolve=>setImmediate(resolve));assert.equal(f.find('hobby-fishing-field').dataset.phase,'waiting');
+  clock+=3300;f.frame(.016);assert.equal(f.find('hobby-primary').textContent,'Giật ngay!');f.find('hobby-primary').onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});assert.ok(f.find('hobby-reel'));
   let prevented=false;f.find('hobby-primary').onkeydown({key:' ',preventDefault(){prevented=true;}});assert.equal(prevented,true);f.frame(.6);await new Promise(resolve=>setImmediate(resolve));
   assert.match(text(f.find('hobby-caught')),/Cá/);assert.match(text(f.root),/Đã cất vào túi/);assert.equal(f.find('hobby-fishing-field').dataset.phase,'idle');
  }finally{Date.now=originalNow;f.cleanup();}
@@ -87,9 +89,41 @@ test('procedural hobby cues obey mute/master/SFX settings and release their Audi
 
 test('fishing, kite and check-in retain authoritative state and immediate controls',()=>{
   for(const marker of ["command('cast'","command('reel'","command('buy'","command('sell'","command('stamp'","action:'kite_stop'",'castPhase','kiteWeatherOk'])assert.match(life2,new RegExp(marker.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
-  assert.match(life2,/e\.onpointerdown=/);
+  assert.match(life2,/bindActivityInput/);
   assert.match(life2,/life\.fish\.cast/);
   assert.match(life2,/life\.kite\.fly/);
   assert.match(life2,/life\.checkin/);
   assert.doesNotMatch(life2,/4\/12|Bán hôm nay 2\/10|Cá trắm · 1,8 kg/,'sample-only design values must not be invented in the live view');
+});
+
+
+test('hobby commerce rejects right/middle/disabled presses and touch swipes; bait has no invented cap',async()=>{
+ const f=await fixture({pos:contract.MARKET,items:{life2_bait:17,fish_ca_doi:1}});try{
+  await f.mount('fish');assert.match(text(f.root),/17/);assert.doesNotMatch(text(f.root),/17\/5/);
+  const buy=f.buttons().find(e=>/Mua cần/.test(e.textContent)),sell=f.buttons().find(e=>e.textContent==='Bán');
+  const event={button:0,pointerType:'touch',pointerId:9,clientX:10,clientY:10,preventDefault(){}};
+  for(const b of [buy,sell]){
+   for(const button of [1,2])b.onpointerdown({...event,button,pointerType:'mouse'});
+   b.onpointerdown(event);b.onpointermove({...event,clientY:40});b.onpointerup({...event,clientY:40});b.onclick({detail:1});
+   b.disabled=true;b.onpointerdown({...event,pointerType:'mouse'});b.disabled=false;
+  }
+  assert.equal(JSON.parse(f.store.get('hp3d.life2.solo.v1')).coins,40000);
+  buy.onpointerdown(event);await buy.onpointerup(event);assert.equal(JSON.parse(f.store.get('hp3d.life2.solo.v1')).items.life2_rod,1);
+ }finally{f.cleanup();}
+});
+
+test('check-in route tiles retain coach targeting and localize the overlay title',async()=>{
+ const f=await fixture({pos:{x:5000,z:5000},language:'en'});try{await f.mount('photo');assert.equal(f.titles.at(-1),'Check-in stamps');assert.equal(f.buttons().filter(e=>e.dataset.coach==='life.checkin.route').length,contract.CHECKINS.length);}finally{f.cleanup();}
+});
+
+test('kite frame reuses line elements, writes only changed values, and stays released after a long-click sequence',async()=>{
+ const f=await fixture({items:{life2_kite_phuong:1},pos:contract.KITE_FIELDS[0]});try{
+  await f.mount('kite');await f.buttons().find(e=>e.dataset.coach==='life.kite.fly').onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});f.frame(0);
+  const readout=f.find('hobby-data'),slider=all(f.root).find(e=>e.tagName==='input');let writes=0,queries=0;
+  for(const [e,k]of [[readout,'textContent'],[slider,'value']]){let value=e[k];Object.defineProperty(e,k,{get:()=>value,set:v=>{writes++;value=v;},configurable:true});}
+  const query=f.root.querySelector.bind(f.root);f.root.querySelector=selector=>{queries++;return query(selector);};
+  for(let i=0;i<30;i++)f.frame(0);assert.equal(writes,0);assert.equal(queries,0);
+  const hold=f.buttons().find(e=>e.textContent==='Giữ để nhả dây');hold.onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});f.frame(1);hold.onpointerup({});f.listeners.get('pointerup')();hold.onclick({detail:1});const target=slider.value;
+  for(let i=0;i<10;i++)f.frame(.1);assert.equal(slider.value,target,'release target must not continue toward 45m');assert.ok(writes>0);
+ }finally{f.cleanup();}
 });

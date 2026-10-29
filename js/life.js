@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { icon as ui3Icon } from './ui3/icon.js';
 import { on,addInteraction,addPose } from './gamehooks.js';
 import { registerActivityApp as registerPhoneApp,openActivity } from './phone/activities.js';
+import { bindActivityInput } from './ui3/activity-overlay.js';
 import { mountChess } from './ui3/chess.js';
 import { setDestination } from './map2/index.js';
 import { LIFE_POINTS,DRINKS,LAP_POINTS,near,morning,shuttleAt } from './shared/life.js';
@@ -98,7 +99,8 @@ export function initLife(ctx) {
     if(rhythmMusic&&exercise&&exercise.point===active.id&&t-exercise.start<=180000&&morning(hour)&&near(ctx.pState.pos,active,12)&&t-lastSound>=1000){lastSound=t;sound('beat',true);}
   });
   function mount(host,phone,params) {
-    let alive=true,rendered=null,chess=null,feedback=null,feedbackUntil=0,views={},best=0,pressUntil=0;
+    let alive=true,rendered=null,chess=null,renderedChess=null,renderedChessPending=null,feedback=null,feedbackUntil=0,views={},best=0,pressUntil=0;
+    const noStamps=[];
     const en=phone.lang==='en',tr=(vi,english)=>en?english:vi;
     if(phone.activityOverlay&&params?.point)active=LIFE_POINTS.find(p=>p.id===params.point)||null;
     const root=el('section',undefined,phone.activityOverlay?(active?.kind!=='chess'?'pc-life act-life-shell':'pc-life'):'pc-kit pc-life');
@@ -121,9 +123,7 @@ export function initLife(ctx) {
     const button=(parent,text,fn,action)=>{
       const b=el('button',text,'pc-btn');b.type='button';
       if(action)b.dataset.action=action;
-      // Prevent the compatibility click after a pointer action, while keeping keyboard/AT clicks.
-      b.onpointerdown=event=>{if(event.button!==0||b.disabled)return;event.preventDefault();b.focus({preventScroll:true});pressUntil=activityNow()+120;root.dataset.pressed='true';fn();};
-      b.onclick=event=>{if(event.detail===0&&!b.disabled)fn();};
+      bindActivityInput(b,()=>{pressUntil=activityNow()+120;root.dataset.pressed='true';return fn();},{immediate:action==='kick'||action==='beat'});
       parent.append(b);return b;
     };
     const space=event=>{
@@ -272,17 +272,28 @@ export function initLife(ctx) {
     function render(){
       if(!alive)return;
       const s=active&&states.get(active.id),now=activityNow();
-      // Poll timestamps are not visible state. Retain controls and compositor
-      // animations until actual membership, progress or flight data changes.
-      const visible=phone.activityOverlay&&active?.kind!=='chess'&&s?{players:s.players,you:s.you,progress:s.progress,balance:s.balance,achievements:s.achievements,flight:s.flight,hits:s.hits}:s;
-      const metres=active?Math.round(Math.hypot(active.x-ctx.pState.pos.x,active.z-ctx.pState.pos.z)):0;
-      const benchChat=active?.kind==='cafe'&&online()&&ctx.net?.chat?.()?.channels?.().some(c=>c.id==='bench');
-      const signature=JSON.stringify([active?.id,visible,metres,pending?.requestId,rhythmMusic,active&&exerciseLive(active,s,now),benchChat,Math.floor(now/60000)]);
-      if(signature===rendered)return;rendered=signature;retry.hidden=!phone.activityOverlay||!pending;
       if(phone.activityOverlay&&active?.kind==='chess'){
+        retry.hidden=!pending;
         if(!chess)chess=mountChess(body,{phone,point:active,options,online,act,now:activityNow,audio:ctx.audio});
-        chess.update(s);return;
+        // Responses replace the state object. Never serialize board history at 20Hz.
+        if(s!==renderedChess||pending?.requestId!==renderedChessPending){renderedChess=s;renderedChessPending=pending?.requestId;chess.update(s);}
+        return;
       }
+      let signature;
+      if(!phone.activityOverlay){
+        signature='directory';
+        for(const point of LIFE_POINTS)signature+='|'+Math.round(Math.hypot(point.x-ctx.pState.pos.x,point.z-ctx.pState.pos.z));
+        const stamps=ctx.life2?.stamps||noStamps,next=CHECKINS.find(point=>!stamps.includes(point.id));
+        signature+='|'+stamps.join(',')+'|'+(next?Math.round(Math.hypot(next.x-ctx.pState.pos.x,next.z-ctx.pState.pos.z)):'');
+      }else{
+        // Poll timestamps are not visible state. Retain controls and animations.
+        const visible=s?{players:s.players,you:s.you,progress:s.progress,balance:s.balance,achievements:s.achievements,flight:s.flight,hits:s.hits}:s;
+        const metres=active?Math.round(Math.hypot(active.x-ctx.pState.pos.x,active.z-ctx.pState.pos.z)):0;
+        const benchChat=active?.kind==='cafe'&&online()&&ctx.net?.chat?.()?.channels?.().some(c=>c.id==='bench');
+        signature=JSON.stringify([active?.id,visible,metres,pending?.requestId,rhythmMusic,active&&exerciseLive(active,s,now),benchChat,Math.floor(now/60000)]);
+      }
+      if(signature===rendered)return;rendered=signature;retry.hidden=!phone.activityOverlay||!pending;
+      const moreWasOpen=body.querySelector('.a4-life-more')?.open;
       const focused=root.contains(document.activeElement)?document.activeElement.dataset.action:null;
       body.replaceChildren();bottom.replaceChildren();views={};
       if(!phone.activityOverlay){
@@ -292,7 +303,7 @@ export function initLife(ctx) {
         const nearbyHeading=el('div',undefined,'a4-section-heading');nearbyHeading.append(el('h3',tr('Gần bạn','Nearby')));const allMap=button(nearbyHeading,tr('Xem trên bản đồ','View map'),()=>phone.openApp('maps'));allMap.classList.add('a4-inline-link');body.append(nearbyHeading);
         const list=el('div',undefined,'a4-life-list');body.append(list);
         const kinds=new Set(),nearby=points.filter(p=>{if(kinds.has(p.kind))return false;kinds.add(p.kind);return true;});
-        const more=el('details',undefined,'a4-life-more');more.append(el('summary',tr('Tất cả địa điểm','All locations')+' · '+points.length));const moreList=el('div',undefined,'a4-life-list');more.append(moreList);
+        const more=el('details',undefined,'a4-life-more');more.open=!!moreWasOpen;more.append(el('summary',tr('Tất cả địa điểm','All locations')+' · '+points.length));const moreList=el('div',undefined,'a4-life-list');more.append(moreList);
         for(const p of points){const row=el('article',undefined,'a4-life-row a4-life-'+p.kind);const glyph=ui3Icon(({cafe:'tea',chess:'token',exercise:'activities',shuttle:'play'})[p.kind]||'activities');row.append(glyph);const copy=el('div');const view=button(copy,en?p.en:p.vi,()=>visit(p));view.classList.add('a4-life-name');view.dataset.coach=p.kind==='cafe'?'life.cafe.view':'life.view.'+p.id;const metres=Math.round(distance(p));copy.append(el('small',new Intl.NumberFormat(en?'en-US':'vi-VN').format(metres)+' m · '+(p.kind==='exercise'?tr('05:00–07:00','05:00–07:00'):tr('Đang mở','Open'))));row.append(copy);const route=button(row,'',()=>{setDestination({...p,label:en?p.en:p.vi});phone.openApp('maps');});route.append(ui3Icon('navigate',{size:20}));route.classList.add('a4-life-route');route.setAttribute('aria-label',tr('Chỉ đường: ','Directions: ')+(en?p.en:p.vi));(nearby.includes(p)?list:moreList).append(row);}
         const stamps=ctx.life2?.stamps||[],next=CHECKINS.find(p=>!stamps.includes(p.id)),checkin=button(body,'',()=>phone.openApp('activities',{activity:'thu-vui',leisure:'photo'}));checkin.classList.add('a4-checkin-card');checkin.append(ui3Icon('stamp',{size:28}));const text=el('span',undefined,'a4-checkin-copy');text.append(el('strong',tr('Dấu check-in','Check-in stamps')+' · '+stamps.length+'/'+CHECKINS.length));const bar=el('progress');bar.max=CHECKINS.length;bar.value=stamps.length;bar.setAttribute('aria-label',tr('Dấu check-in đã có','Check-in stamps collected'));text.append(bar);if(next)text.append(el('small',tr('Tiếp theo: ','Next: ')+(en?next.en:next.vi)+' · '+Math.round(distance(next))+' m'));checkin.append(text);body.append(checkin,more);return;
       }

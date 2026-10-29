@@ -1,7 +1,55 @@
 import { closePhone, openPhone } from '../phone/registry.js';
 import { icon } from './icon.js';
 
-let current=null;
+// Ordinary touch/pen buttons activate only on a stationary release. Real-time
+// controls opt in explicitly; hold controls never consume synthesized clicks.
+export function bindActivityInput(button,activate,{immediate=false,release=null}={}) {
+  let pointer=null,startX=0,startY=0,moved=false,started=false;
+  const hold=!!release;
+  const finish=()=>{pointer=null;if(started){started=false;release?.();}};
+  const move=event=>{if(event.pointerId===pointer&&Math.hypot(event.clientX-startX,event.clientY-startY)>=8)moved=true;};
+  button.onpointerdown=event=>{
+    if(event.button!==0||button.disabled||pointer!==null)return;
+    if(hold||immediate||event.pointerType==='mouse'){
+      event.preventDefault();button.focus?.({preventScroll:true});started=hold;
+      return activate(event);
+    }
+    pointer=event.pointerId;startX=event.clientX;startY=event.clientY;moved=false;
+    button.setPointerCapture?.(pointer);
+  };
+  button.onpointermove=move;
+  button.onpointerup=event=>{
+    if(hold){finish();return;}
+    if(event.pointerId!==pointer)return;
+    move(event);const tap=!moved;pointer=null;
+    if(tap&&!button.disabled)return activate(event);
+  };
+  button.onpointercancel=finish;
+  button.onlostpointercapture=finish;
+  button.onclick=event=>{if(!hold&&event.detail===0&&!button.disabled)return activate(event);};
+  if(hold){
+    button.style.touchAction='none';
+    button.onkeydown=event=>{if(![' ','Enter'].includes(event.key))return;event.preventDefault();if(!event.repeat&&!button.disabled){started=true;return activate(event);}};
+    button.onkeyup=event=>{if([' ','Enter'].includes(event.key)){event.preventDefault();finish();}};
+    button.onblur=finish;
+  }
+  return button;
+}
+
+let current=null,blocked=false,gateObserver=null;
+function activityBlocked(){
+  if(document.getElementById('mpOver')||document.getElementById('mpGone'))blocked=true;
+  return blocked;
+}
+function watchActivityGate(){
+  if(gateObserver)return;
+  gateObserver=new MutationObserver(()=>{
+    if(!activityBlocked())return;
+    closeActivity();gateObserver.disconnect();
+    (document.getElementById('mpOver')||document.getElementById('mpGone'))?.querySelector('.mpOk')?.focus();
+  });
+  gateObserver.observe(document.body,{childList:true});
+}
 export const activityIsOpen=()=>!!current;
 export function closeActivity() {
   if(!current)return;
@@ -12,6 +60,8 @@ export function closeActivity() {
   document.dispatchEvent(new CustomEvent('hp3d:activity-close'));
 }
 export function showActivity(section,params={},game) {
+  if(activityBlocked())return false;
+  watchActivityGate();
   closeActivity();
   const focus=document.activeElement;
   closePhone();game?.releaseKeys?.();
