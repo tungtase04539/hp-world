@@ -53,8 +53,18 @@ for(const mobile of [true,false]){
   const run=await twoFinger('btnJumpT',false,true);assert.equal(run.auto,true,'full stick replaces the removed Run button');assert.equal(run.events[0].jump,true);assert.ok(run.forward>0);
   await twoFinger('btnRideT');
   // The enter edge is consumed by the probe, just like the dismount below.
-  if(!await p.evaluate(()=>!!__hp.pState.mounted)){await p.evaluate(()=>{probeEnabled=false;});await p.locator('#btnRideT').tap();await p.evaluate(()=>{probeEnabled=true;});}
+  // Held movement can cross the 12m vehicle range during the screenshot. A
+  // Call tap then parks a vehicle; follow its real Enter state before mounting.
+  if(!await p.evaluate(()=>!!__hp.pState.mounted)){
+   await p.evaluate(()=>{probeEnabled=false;});
+   if(await p.locator('#btnRideT').getAttribute('data-vehicle-state')==='call'){
+    await p.locator('#btnRideT').tap();
+    await p.waitForFunction(()=>document.getElementById('btnRideT').dataset.vehicleState==='enter');
+   }
+   await p.locator('#btnRideT').tap();
+  }
   await p.waitForFunction(()=>!!__hp.pState.mounted);
+  await p.evaluate(()=>{probeEnabled=true;});
   const horn=await twoFinger('btnHorn',true);assert.equal(horn.events[0].jump,true);assert.ok(horn.forward>0,'throttle remains held while horn pressed');
   assert.equal((await twoFinger('btnRideT',true)).events[0].interact,true);
   // Probe consumes interaction; dispatch it through the real context action again.
