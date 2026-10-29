@@ -35,7 +35,7 @@ export function createCityxHandoff(){
     update(dt){for(const [key,fade]of fades)if(fade<1){const f=Math.min(1,fade+dt/.45);fades.set(key,f);set(key,f);}},
     dispose(){texture.dispose();fades.clear();},stats:()=>({cells:fades.size,transitioning:[...fades.values()].filter(f=>f<1).length})};
 }
-export function patchCityxDetail(mat,handoff,tile,{ground=false,minRadius=0,maxRadius=0}={}){
+export function patchCityxDetail(mat,handoff,tile,{ground=false,minRadius=0,maxRadius=0,anchorCell=false}={}){
   const original=mat.onBeforeCompile,key=mat.customProgramCacheKey();
   mat.onBeforeCompile=(s,r)=>{
     original.call(mat,s,r);s.uniforms.uCityxMask=handoff.uniform;
@@ -50,11 +50,11 @@ export function patchCityxDetail(mat,handoff,tile,{ground=false,minRadius=0,maxR
     s.fragmentShader='varying vec2 vCityxXZ; uniform vec2 uCityxCell;\n'+CITYX_GLSL+s.fragmentShader;
     s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>',`#include <alphatest_fragment>
       vec2 cell=floor(vCityxXZ/${CITYX_TILE}.0);
-      if(any(notEqual(cell,uCityxCell)))discard;
+      ${anchorCell?'':'if(any(notEqual(cell,uCityxCell)))discard;'}
       ${ground?'if(length(vCityxXZ)<1600.)discard;':''}
       ${minRadius?`if(length(vCityxXZ)<=${minRadius}.0)discard;`:''}
       ${maxRadius?`if(length(vCityxXZ)>${maxRadius}.0)discard;`:''}
-      if(cityxNoise()>=cityxFade(vCityxXZ))discard;`);
+      if(cityxNoise()>=cityxFade(${anchorCell?`(uCityxCell+.5)*${CITYX_TILE}.0`:'vCityxXZ'}))discard;`);
   };
-  mat.customProgramCacheKey=()=>`${key}-cityx-${ground?1:0}-${minRadius}-${maxRadius}`;
+  mat.customProgramCacheKey=()=>`${key}-cityx-${ground?1:0}-${minRadius}-${maxRadius}-${anchorCell?1:0}`;
 }

@@ -37,3 +37,8 @@ test('detail shader shares the HLOD mask, clips crossing footprints by cell and 
   assert.match(s.fragmentShader,/length\(vCityxXZ\)<=1849/);
   m.dispose();h.dispose();
 });
+test('instanced props use one cell fade without dropping a neighbouring instance',()=>{
+  const h=createCityxHandoff(),m=new THREE.MeshLambertMaterial();patchCityxDetail(m,h,{x:2,z:4},{anchorCell:true});
+  const s={uniforms:{},vertexShader:'#include <worldpos_vertex>',fragmentShader:'#include <alphatest_fragment>'};m.onBeforeCompile(s,{});
+  assert.doesNotMatch(s.fragmentShader,/notEqual\(cell,uCityxCell\)/);assert.match(s.fragmentShader,/cityxFade\(\(uCityxCell\+\.5\)\*450\.0/);m.dispose();h.dispose();
+});

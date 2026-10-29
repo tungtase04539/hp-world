@@ -5,6 +5,7 @@ import {createCityxHandoff,patchCityxDetail,cloneCityxMaterial as clone} from '.
 import {fabricMaterial} from './citygen.js';
 import {pointInRing} from './cityx_collision.js';
 import {withBuildRandom} from './spatial_cull.js';
+import {cityxDisposer} from './cityx_resources.js';
 
 export async function createCityx({scene,world,horizon,tier,renderer,camera,renderTarget}){
   if(!cityxEnabled(globalThis.location?.search))return null;
@@ -65,7 +66,7 @@ export async function createCityx({scene,world,horizon,tier,renderer,camera,rend
           const material=materialFor(kind,tile);warmMaterials.push(material);const mesh=new THREE.Mesh(geometry,material);mesh.receiveShadow=true;meshes.push(mesh);
         }
         for(let k=0;k<5;k++){
-          const material=clone(propMaterials[k]);patchCityxDetail(material,handoff,tile);warmMaterials.push(material);
+          const material=clone(propMaterials[k]);patchCityxDetail(material,handoff,tile,{anchorCell:true});warmMaterials.push(material);
           meshes.push(new THREE.InstancedMesh([treeGeo,leafGeo,lampGeo,glowGeo,signGeo][k],material,1));
         }
         return meshes.map(compileMesh);
@@ -76,7 +77,7 @@ export async function createCityx({scene,world,horizon,tier,renderer,camera,rend
   function* build(tile,data){
     const group=new THREE.Group();group.name=`cityx_${tile.key}`;const ownedGeo=[],ownedMat=[],facades=[];
     let complete=false;
-    const value={group,data,dispose(){for(const g of ownedGeo)g.dispose();for(const m of ownedMat)m.dispose();group.clear();}};
+    const value={group,data,dispose:cityxDisposer(group,ownedGeo,ownedMat)};
     try{
       for(const [kind,attrs]of Object.entries(data.meshes)){
         const geo=new THREE.BufferGeometry();ownedGeo.push(geo);
@@ -90,7 +91,7 @@ export async function createCityx({scene,world,horizon,tier,renderer,camera,rend
       const trees=data.props.filter(p=>p[2]===0),lamps=data.props.filter(p=>p[2]===1);
       for(let k=0;k<5;k++){
         const records=k<2?trees:lamps;if(!records.length)continue;
-        const mat=clone(propMaterials[k]);ownedMat.push(mat);patchCityxDetail(mat,handoff,tile);
+        const mat=clone(propMaterials[k]);ownedMat.push(mat);patchCityxDetail(mat,handoff,tile,{anchorCell:true});
         const g=[treeGeo,leafGeo,lampGeo,glowGeo,signGeo][k],mesh=new THREE.InstancedMesh(g,mat,records.length),dummy=new THREE.Object3D();
         for(let i=0;i<records.length;i++){
           const [x,z]=records[i];dummy.position.set(x,2+[1.5,4.8,3,6.1,2.6][k],z);dummy.rotation.y=records[i][3];

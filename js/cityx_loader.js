@@ -41,7 +41,7 @@ export function createCityxLoader({tier,tiles,load,build,publish,remove,now=()=>
   }
   function pump() {
     if(!building||building.waiting||disposed)return;
-    const begin=now();
+    const begin=now(),activeKey=building.tile.key;
     try {
       do {
         const r=building.iterator.next();
@@ -56,14 +56,15 @@ export function createCityxLoader({tier,tiles,load,build,publish,remove,now=()=>
         if(r.done){
           const {tile}=building;building=null;
           const {value,cost}=r.value,used=totals();
-          if(resident.size>=budget.cells||['triangles','calls','bytes'].some(k=>!Number.isFinite(cost[k])||used[k]+cost[k]>budget[k])){
+          if(resident.size>=budget.cells||['triangles','calls','bytes'].some(k=>!Number.isFinite(cost[k])||cost[k]<0||used[k]+cost[k]>budget[k])){
             value.dispose();failures.set(tile.key,now()+30000);break;
           }
-          publish(tile.key,value);resident.set(tile.key,{value,cost});stats.loaded++;break;
+          try{publish(tile.key,value);}catch(e){remove(tile.key,value);throw e;}
+          resident.set(tile.key,{value,cost});stats.loaded++;break;
         }
       }while(now()-begin<budget.sliceMs);
     }catch(e){
-      const key=building?.tile.key;building?.iterator.return?.();building=null;
+      const key=activeKey;building?.iterator.return?.();building=null;
       failures.set(key,now()+5000);if(stats.errors.length<20)stats.errors.push(`${key}: ${e.message}`);
     }
     stats.buildMaxMs=Math.max(stats.buildMaxMs,now()-begin);
