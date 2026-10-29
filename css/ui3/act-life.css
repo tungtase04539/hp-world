@@ -126,11 +126,14 @@
 
 /* Compact v21 shell: scroll only the content; keep the primary action pinned. */
 .act-life-overlay .act-body>.act-life-shell>.act-life-content{gap:var(--space-3);padding:0}
-.act-life-overlay .act-body>.act-life-shell>.act-life-bottom{padding-top:var(--space-3)}
+.act-life-overlay .act-body>.act-life-shell>.act-life-bottom{position:relative;display:flex;align-items:center;gap:var(--space-2);padding-top:var(--space-3)}
+.act-life-bottom .act-life-actions{flex:1;min-width:0}
 .act-life-overlay .act-life-shell .act-primary{min-height:48px;font:700 var(--body-size)/var(--body-line) var(--font-display)}
 .act-life-shell .life-notice{flex:none;padding:var(--space-2) var(--space-3);font:var(--body-s-weight) var(--body-s-size)/var(--body-s-line) var(--font-ui)}
-.act-life-details{flex:none;border:1px solid var(--line);border-radius:var(--radius-icon);padding:0 var(--space-3);font:var(--body-s-weight) var(--body-s-size)/var(--body-s-line) var(--font-ui)}
-.act-life-details summary{min-height:44px;cursor:pointer;line-height:44px;color:var(--ink)}
+.act-life-details{flex:none;min-width:100px;border:1px solid var(--line);border-radius:var(--radius-pill);padding:0 var(--space-3);font:var(--body-s-weight) var(--body-s-size)/var(--body-s-line) var(--font-ui)}
+.act-life-details summary{min-height:44px;cursor:pointer;line-height:44px;white-space:nowrap;padding-block:0;color:var(--ink)}
+.act-life-details>.act-life-detail-content{position:absolute;left:0;right:0;bottom:calc(100% + var(--space-2));z-index:10;max-height:min(280px,60dvh);overflow:auto;overscroll-behavior:contain;padding:var(--space-3);border:1px solid var(--line);border-radius:var(--radius-icon);background:var(--glass-solid);box-shadow:var(--shadow-2)}
+.act-life-detail-content>button{margin:var(--space-2)!important}
 .act-life-details>button{margin:var(--space-2)!important}
 .act-life-details:not([open])>*:not(summary){display:none}
 .act-life-details .act-life-presence{padding:var(--space-2) 0;border:0;background:none;min-height:36px}

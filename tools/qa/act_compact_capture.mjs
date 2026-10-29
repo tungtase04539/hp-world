@@ -50,6 +50,10 @@ function measure(){
  const visibleHUD=hud.flatMap(e=>[e,...e.querySelectorAll('*')]).filter(visible).map(e=>({id:e.id,cls:e.className}));
  const focusableHUD=hud.flatMap(e=>[...e.querySelectorAll('button,a,input,select,[tabindex]')]).filter(e=>{e.focus({preventScroll:true});return document.activeElement===e;}).map(e=>e.id||e.className);
  const clipped=[...dialog.querySelectorAll('.hobby-stamp-name,.xq-last-text,.act-header h1')].filter(visible).filter(e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1).map(e=>({cls:e.className,text:e.textContent,w:e.clientWidth,sw:e.scrollWidth,h:e.clientHeight,sh:e.scrollHeight}));
+ for(const e of dialog.querySelectorAll('.act-life-details summary')){
+  const target=e.getBoundingClientRect();
+  for(let parent=e.parentElement;parent&&parent!==dialog;parent=parent.parentElement){const css=getComputedStyle(parent),box=parent.getBoundingClientRect();if(/auto|scroll|hidden|clip/.test(css.overflowY)&&(target.top<box.top-.5||target.bottom>box.bottom+.5)){clipped.push({cls:e.className,text:e.textContent,reason:'summary clipped by '+parent.className});break;}}
+ }
  const targets=[...dialog.querySelectorAll('button,summary,select')].filter(visible).filter(e=>!e.matches('.xq-piece,.xq-spot')).map(e=>{const r=e.getBoundingClientRect();return {text:e.textContent,cls:e.className,w:r.width,h:r.height};});
  const colour=s=>{const n=s.match(/[\d.]+/g)?.map(Number)||[0,0,0,0];return [n[0]/255,n[1]/255,n[2]/255,n[3]??1];};
  const over=(fg,bg)=>[fg[0]*fg[3]+bg[0]*(1-fg[3]),fg[1]*fg[3]+bg[1]*(1-fg[3]),fg[2]*fg[3]+bg[2]*(1-fg[3]),1];

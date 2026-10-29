@@ -179,13 +179,12 @@ export function initLife(ctx) {
     const exerciseLive=(p,s,t=activityNow())=>p.kind==='exercise'&&s?.you>=0&&s?.progress?.exercise?.point===p.id&&t-s.progress.exercise.start<=180000&&morning(ctx.dayNight.activityHour(t));
     function footer(p,s){
       const details=el('details',undefined,'act-life-details');details.open=detailsOpen;details.append(el('summary',tr('Chi tiết','Details')));details.ontoggle=()=>{detailsOpen=details.open;};
-      const actions=el('footer',undefined,'act-life-actions');
-      for(const cls of ['act-life-presence','act-life-awards']){const node=body.querySelector('.'+cls);if(node)details.append(node);}
-      const route=button(details,tr('Chỉ đường','Directions'),()=>{setDestination({...p,label:en?p.en:p.vi});phone.openApp('maps');},'directions');route.prepend(ui3Icon('navigate',{size:18}));
-      const directory=button(details,tr('Điểm khác','Other spots'),()=>phone.openApp('activities'),'directory');directory.prepend(ui3Icon('activities',{size:18}));
-      if(exerciseLive(p,s)){const restart=button(details,tr('Bài tập mới','New exercise'),()=>act('exercise'),'exercise');restart.dataset.coach='life.exercise.join';}
-      if(s?.you>=0){const label=p.kind==='cafe'?tr('Đứng dậy','Stand up'):p.kind==='shuttle'?tr('Rời vòng','Leave circle'):tr('Rời nhóm tập','Leave exercise');button(details,label,()=>act('leave'),'leave').setAttribute('aria-label',label+tr(', rời hoạt động',', leave activity'));}
-      body.append(details);
+      const actions=el('footer',undefined,'act-life-actions'),detailContent=el('div',undefined,'act-life-detail-content');details.append(detailContent);
+      for(const cls of ['act-life-presence','act-life-awards']){const node=body.querySelector('.'+cls);if(node)detailContent.append(node);}
+      const route=button(detailContent,tr('Chỉ đường','Directions'),()=>{setDestination({...p,label:en?p.en:p.vi});phone.openApp('maps');},'directions');route.prepend(ui3Icon('navigate',{size:18}));
+      const directory=button(detailContent,tr('Điểm khác','Other spots'),()=>phone.openApp('activities'),'directory');directory.prepend(ui3Icon('activities',{size:18}));
+      if(exerciseLive(p,s)){const restart=button(detailContent,tr('Bài tập mới','New exercise'),()=>act('exercise'),'exercise');restart.dataset.coach='life.exercise.join';}
+      if(s?.you>=0){const label=p.kind==='cafe'?tr('Đứng dậy','Stand up'):p.kind==='shuttle'?tr('Rời vòng','Leave circle'):tr('Rời nhóm tập','Leave exercise');button(detailContent,label,()=>act('leave'),'leave').setAttribute('aria-label',label+tr(', rời hoạt động',', leave activity'));}
       if(views.cafe){
         const selected=DRINKS.find(d=>d.id===selectedDrink),balance=views.cafe.balance;
         const order=button(actions,selected?tr('Gọi món · ','Order · ')+money(selected.price):tr('Chọn một món','Choose a drink'),async()=>{
@@ -196,7 +195,7 @@ export function initLife(ctx) {
         if(views.cafe.chat){const chat=views.cafe.chat;const b=button(actions,tr('Chat bàn','Table chat'),()=>{phone.close();chat.setChannel('bench');chat.open();},'chat');b.prepend(ui3Icon('messages',{size:18}));}
       }
       if(views.primary)actions.append(views.primary);
-      bottom.append(actions);
+      bottom.append(details,actions);
     }
     function cafe(p,s){
       phone.overlay?.setHelp?.([tr('Chọn món rồi bấm Gọi món','Choose a drink, then Order.'),tr('Ghé thường để thành khách quen','Visit often to become a regular.'),tr('Nói với người cùng bàn.','Table chat: talk at your table.')]);
@@ -315,7 +314,7 @@ export function initLife(ctx) {
       }
       if(signature===rendered)return;rendered=signature;retry.hidden=!phone.activityOverlay||!pending;
       const moreWasOpen=body.querySelector('.a4-life-more')?.open;
-      detailsOpen=body.querySelector('.act-life-details')?.open??detailsOpen;
+      detailsOpen=root.querySelector('.act-life-details')?.open??detailsOpen;
       const focused=root.contains(document.activeElement)?document.activeElement.dataset.action:null;
       body.replaceChildren();bottom.replaceChildren();views={};
       if(!phone.activityOverlay){
