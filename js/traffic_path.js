@@ -1,4 +1,19 @@
 import { edgePoint } from './roadgraph.js';
+import { vehicleHalfLength } from './traffic_rules.js';
+
+// A hairpin can sweep back toward its own follower while its edge-coordinate
+// still increases. Keep the follower's whole body outside that sweep.
+export function turnFollowerStop(a,b,edges) {
+  if(!a.next||a.next.cos>-.8)return Infinity;
+  const changed=b.prev?.e===a.e&&b.prev.dir===a.dir;
+  const ahead=changed||b.e===a.e&&b.dir===a.dir&&(b.s>a.s||b.s===a.s&&b.audioId<a.audioId);
+  if(!ahead)return Infinity;
+  const lat=changed?b.prevLat:b.latCur;
+  if(Math.abs(a.latCur-lat)>(a.type==='car'?1:.48)+(b.type==='car'?1:.48)+.3)return Infinity;
+  if(changed&&b.s>(b.prevRb||6)+vehicleHalfLength(b)+2)return Infinity;
+  if(!changed&&(!b.next||b.next.e!==a.next.e||b.next.dir!==a.next.dir))return Infinity;
+  return edges[a.e].L-(a.rb||6)-vehicleHalfLength(a)-2;
+}
 
 const a={},b={},p={},q={};
 const offset=(e,dir,s,lat,out)=>{edgePoint(e,dir,s,out);out.x-=out.tz*lat;out.z+=out.tx*lat;};

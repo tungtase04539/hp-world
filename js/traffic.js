@@ -1,4 +1,4 @@
-import { laneTurnPoint } from './traffic_path.js';
+import { laneTurnPoint, turnFollowerStop } from './traffic_path.js';
 import { createJunctionControl } from './traffic_control.js';
 import { followingSpeed, turnAllowed, signalPhase, signalState, yieldsTo, vehicleOverlap, vehicleHalfLength, trafficNow } from './traffic_rules.js';
 import * as audio from './audio.js';
@@ -547,6 +547,8 @@ export function createTraffic(scene, world, opts = {}) {
       const l = hmap.get(hk(a.x + i * HC, a.z + j * HC)); if (!l) continue;
       for (const b of l) {
         if (b === a || b.kill) continue;
+        const turnStop=turnFollowerStop(a,b,edges);
+        if(turnStop<a.curveStopAt){a.curveStopAt=turnStop;a.kinematicBlocker=b;}
         // The vehicle already rounding the corner precedes its follower on the
         // incoming edge, even after its heading rotates across that follower.
         if(a.prev&&a.prev.e===b.e&&a.prev.dir===b.dir&&a.s<(a.prevRb||6)+vehicleHalfLength(a)+2)continue;
