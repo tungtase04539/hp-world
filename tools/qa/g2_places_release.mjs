@@ -15,7 +15,7 @@ const {bootTestServer}=await import('../../server/test/helpers/client.mjs');
 const {guest,connectPlayer,post}=await import('../../server/test/core_util.mjs');
 const out=path.resolve(process.env.G2_PLACES_OUT||'C:/Users/Admin/hp-world-work/fix-build-out/online');
 const port=Number(process.env.G2_PLACES_PORT||17484);
-assert.ok(port>=17480&&port<=17517,'use assigned fix-build ports');fs.mkdirSync(out,{recursive:true});
+assert.ok((port>=17480&&port<=17517)||(port>=17640&&port<=17677),'use assigned fix-build/merge ports');fs.mkdirSync(out,{recursive:true});
 const report={method:'Real Chrome through gpulock; disposable PGlite HTTP/WS authority. Initial funds/onboarding and accepted source positions are fixtures. No receipt, RNG, cast clock or reward override. One rendered player and one protocol chess peer; functional evidence only.',checks:[]};
 let host,backend,g,peer,timer;const positions=new Map();
 const save=()=>fs.writeFileSync(path.join(out,'result.json'),JSON.stringify(report,null,2),'utf8');

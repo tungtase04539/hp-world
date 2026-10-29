@@ -13,7 +13,7 @@ const {guest}=await import('../../server/test/core_util.mjs');
 const out=path.resolve(process.argv[2]||'C:/Users/Admin/hp-world-work/phaseD/ui3/fix-set/r2');
 fs.mkdirSync(out,{recursive:true});
 const root=process.cwd(),port=Number(process.env.FIXSET_PORT||16830),design='C:/Users/Admin/hp-world-work/design/v3',fallback='C:/Users/Admin/hp-world-work/phaseD/ui3/c-tokens/pages';
-assert.ok(Number.isInteger(port)&&port>=16830&&port<=16838,'FIX-SET static port allocation');
+assert.ok(Number.isInteger(port)&&((port>=16830&&port<=16838)||(port>=17640&&port<=17677)),'FIX-SET static port allocation');
 const report={head:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),method:'Real Chrome via gpulock; source game + pinned local Pages assets, real local HTTP/WS/PGlite; returning adult account and saved display preference fixtures. Clock fixture only for day/night/cache boundaries. No production calls or performance certification.',runs:[]};
 const resumeIndex=process.argv.indexOf('--resume-phone');
 if(resumeIndex>=0){
@@ -43,7 +43,7 @@ const host=http.createServer((req,res)=>{
 let backend,game;
 try{
  await new Promise(r=>host.listen(port,'127.0.0.1',r));
- if(!process.argv.includes('--diag'))backend=await bootTestServer({INVITE_REQUIRED:'false',REGISTER_PER_IP_DAY:'1000'},{ports:{game:16831,admin:16832}});
+ if(!process.argv.includes('--diag'))backend=await bootTestServer({INVITE_REQUIRED:'false',REGISTER_PER_IP_DAY:'1000'},{ports:{game:port+1,admin:port+2}});
  if(process.argv.includes('--diag')){
   const result=await new Promise((resolve,reject)=>{import('node:child_process').then(({spawn})=>{const p=spawn(process.execPath,['tools/diag.mjs','--port',String(port),'--quality','lite'],{stdio:['ignore','pipe','pipe'],windowsHide:true});let output='';p.stdout.on('data',d=>output+=d);p.stderr.on('data',d=>output+=d);p.on('error',reject);p.on('exit',code=>resolve({code,output}));});});
   fs.writeFileSync(path.join(out,'diag-lite.txt'),result.output);assert.equal(result.code,0,result.output);report.diagLite='PASS';
@@ -112,17 +112,17 @@ try{
   if(mobile){
    // Two real CDP contacts: keep joystick held while a second finger taps Jump.
    await p.waitForSelector('#btnJumpT:visible');
-   await p.evaluate(()=>{window.__activationCounts={};for(const id of ['btnJumpT','btnHorn','btnRideT'])document.getElementById(id)?.addEventListener('click',()=>window.__activationCounts[id]=(window.__activationCounts[id]||0)+1);});
+   await p.evaluate(async()=>{const input=await import('/js/input.js');input.consumeJump();window.__jumpActivations=[];for(const type of ['pointerdown','click'])document.getElementById('btnJumpT').addEventListener(type,()=>window.__jumpActivations.push({type,jump:input.consumeJump(),forward:__hp.input.forward}));});
    const cdp=await game.ctx.newCDPSession(p),jump=await p.locator('#btnJumpT').boundingBox();
-   const a={x:80,y:590,id:1,radiusX:4,radiusY:4},b={x:jump.x+jump.width/2,y:jump.y+jump.height/2,id:2,radiusX:4,radiusY:4};
+   const a={x:88,y:708,id:1,radiusX:4,radiusY:4},b={x:jump.x+jump.width/2,y:jump.y+jump.height/2,id:2,radiusX:4,radiusY:4};
    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[a]});
-   await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...a,y:560}]});
-   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...a,y:560},b]});
-   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[{...a,y:560}]});
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...a,y:678}]});
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...a,y:678},b]});
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[{...a,y:678}]});
    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(150);
-   const count=await p.evaluate(()=>window.__activationCounts.btnJumpT||0);run.checks.push({multiTouchJumpActivations:count});
-   if(count!==1)(report.crossScopeFailures||=[]).push('FIX-INPUT touch.js: holding joystick + second-finger Jump produces '+count+' click activations (expected 1)');
-   for(const key of ['Enter','Space']){const before=await p.evaluate(()=>window.__activationCounts.btnJumpT||0);await p.locator('#btnJumpT').focus();await p.keyboard.press(key);await p.waitForTimeout(100);assert.equal(await p.evaluate(()=>window.__activationCounts.btnJumpT),before+1);}
+   const events=await p.evaluate(()=>window.__jumpActivations),count=events.filter(e=>e.jump).length;run.checks.push({multiTouchJumpActivations:count,events});
+   assert.equal(count,1,'second-finger Jump sets the input edge exactly once');assert.equal(events[0].type,'pointerdown');assert.ok(events[0].forward>0,'joystick remains held');
+   for(const key of ['Enter','Space']){const before=await p.evaluate(()=>window.__jumpActivations.filter(e=>e.jump).length);await p.locator('#btnJumpT').focus();await p.keyboard.press(key);await p.waitForTimeout(100);assert.equal(await p.evaluate(()=>window.__jumpActivations.filter(e=>e.jump).length),before+1);}
    run.checks.push({keyboard:'Enter and Space activate Jump once each'});await shot('touch-input');await cdp.detach();
   }
   // Account reconnect/reload must retain the same local display preferences.

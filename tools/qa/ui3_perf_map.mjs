@@ -9,7 +9,8 @@ import assert from 'node:assert/strict';
 import {openGame} from './launch.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
-const out='C:/Users/Admin/hp-world-work/phaseD/ui3/ui3-perf-map';
+const out=path.resolve(process.env.UI3_PERF_MAP_OUT||'C:/Users/Admin/hp-world-work/phaseD/ui3/ui3-perf-map');
+const functional=process.argv.includes('--functional');
 const variant=process.argv[2]||'after',port=Number(process.env.UI3_PERF_MAP_PORT||15976);
 const lanes=(process.argv[3]||'igpu-t1,igpu-t2,dgpu-t3,touch-auto').split(',');
 const design='C:/Users/Admin/hp-world-work/design/v3';
@@ -58,13 +59,14 @@ try{for(const lane of lanes){
    (await import('/js/phone/registry.js')).openPhone('maps');__hp.setTime(.5);
   });
   await g.pg.waitForTimeout(2500);
+  const row={lane,tier:g.tier,gpu:g.gpu,revision:git('rev-parse','HEAD').toString().trim(),mapSourceSHA256:createHash('sha256').update(fs.readFileSync(variant==='before'?before:path.join(root,'js/map2/index.js'))).digest('hex'),functionalOnly:functional,windows:[]};
+  if(!functional){
   const cdp=await g.ctx.newCDPSession(g.pg);await cdp.send('Performance.enable');
-  const row={lane,tier:g.tier,gpu:g.gpu,revision:git('rev-parse','HEAD').toString().trim(),mapSourceSHA256:createHash('sha256').update(fs.readFileSync(variant==='before'?before:path.join(root,'js/map2/index.js'))).digest('hex'),windows:[]};
   for(let i=0;i<2;i++){
    const a=await metrics(cdp);await g.pg.waitForTimeout(10000);const b=await metrics(cdp),seconds=b.Timestamp-a.Timestamp;
    row.windows.push({seconds,layoutCountPerSecond:(b.LayoutCount-a.LayoutCount)/seconds,recalcCountPerSecond:(b.RecalcStyleCount-a.RecalcStyleCount)/seconds,layoutMsPerSecond:1000*(b.LayoutDuration-a.LayoutDuration)/seconds,recalcMsPerSecond:1000*(b.RecalcStyleDuration-a.RecalcStyleDuration)/seconds});
   }
-  console.log('metrics',lane,JSON.stringify(row.windows));report.rows.push(row);save();
+  console.log('metrics',lane,JSON.stringify(row.windows));
   // Trace + profile are separate from the metric windows to avoid their overhead.
   const events=[];cdp.on('Tracing.dataCollected',e=>events.push(...e.value));
   await cdp.send('Profiler.enable');await cdp.send('Profiler.start');
@@ -81,6 +83,9 @@ try{for(const lane of lanes){
    observer.observe(map,{subtree:true,attributes:true,childList:true,characterData:true});
    await new Promise(r=>setTimeout(r,2000));observer.disconnect();return {counts,byTarget};
   });
+  await cdp.detach();
+  }
+  report.rows.push(row);save();
   for(const [theme,hour] of [['day',12],['night',22]]){
    await g.pg.evaluate(hour=>__hp.setTime(hour/24),hour);await g.pg.waitForTimeout(1200);
    await g.pg.screenshot({path:path.join(out,`${variant}-${lane}-${theme}.png`)});
@@ -122,7 +127,7 @@ try{for(const lane of lanes){
    const original=mobile?{width:390,height:844}:{width:1280,height:720};
    await g.pg.setViewportSize(mobile?{width:844,height:390}:{width:1000,height:800});await g.pg.waitForTimeout(600);
    row.resize=await g.pg.locator('#map2Canvas').evaluate(c=>({css:[c.clientWidth,c.clientHeight],backing:[c.width,c.height],dpr:devicePixelRatio}));
-   const dpr=Math.min(tier<=1?1:2,row.resize.dpr);assert.deepEqual(row.resize.backing,row.resize.css.map(n=>Math.round(n*dpr)));
+   const dpr=Math.min(g.tier<=1?1:2,row.resize.dpr);assert.deepEqual(row.resize.backing,row.resize.css.map(n=>Math.round(n*dpr)));
    await g.pg.setViewportSize(original);
   }
   row.errors=g.errors;row.failedResponses=g.failedResponses;assert.deepEqual(g.errors,[]);assert.deepEqual(g.failedResponses,[]);save();
