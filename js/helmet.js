@@ -36,7 +36,7 @@ export function helmetGeometry(tier = TIER) {
 const covered = new WeakMap();
 // Measure head-weighted vertices in the actor's neutral coordinate system,
 // including baked hair. N1 bone units are centimetres; NPC/kit differ.
-export function attachHelmet(actor, head, { tier = TIER, profile, seed } = {}) {
+export function attachHelmet(actor, head, { tier = TIER, profile, seed, ownedGeometry = false } = {}) {
   if (!head) return null;
   actor.updateMatrixWorld(true);
   const actorInverse = actor.matrixWorld.clone().invert(), rows = [], bounds = new THREE.Box3(), p = new THREE.Vector3();
@@ -67,13 +67,22 @@ export function attachHelmet(actor, head, { tier = TIER, profile, seed } = {}) {
   const mesh = new THREE.InstancedMesh(helmetGeometry(tier), kitMaterial({ name: 'veh', shirts: true, std: tier >= 2 }), 1);
   mesh.name = 'traffic-helmet'; mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.setMatrixAt(0, new THREE.Matrix4());
   mesh.setColorAt(0, new THREE.Color(helmetColor(profile, seed))); socket.add(mesh); socket.visible = false;
-  // Reversible geometry swap, cached across N1 clones. No per-frame vertex work,
-  // shared source positions/morphs/UVs remain untouched. NPC owned clones release it.
+  // Share immutable attributes; only the compressed position needs another array.
+  // NPC4 already owns its geometry, so swap positions on that same object.
   const swaps = rows.map(({ mesh: body, into, indices }) => {
     const original = body.geometry;
-    let entry = covered.get(original);
+    let entry = ownedGeometry ? null : covered.get(original);
     if (!entry) {
-      const g = original.clone(), a = g.attributes.position, out = into.clone().invert();
+      const g = ownedGeometry ? original : new THREE.BufferGeometry();
+      if (!ownedGeometry) {
+        g.index = original.index; g.attributes = { ...original.attributes };
+        g.morphAttributes = original.morphAttributes; g.morphTargetsRelative = original.morphTargetsRelative;
+        g.groups = original.groups.map(group => ({ ...group }));
+        g.drawRange = { ...original.drawRange }; g.userData = { ...original.userData };
+        g.boundingBox = original.boundingBox?.clone() ?? null;
+        g.boundingSphere = original.boundingSphere?.clone() ?? null;
+      }
+      const a = original.attributes.position.clone(), out = into.clone().invert();
       let compressed = 0;
       for (const i of indices) {
         p.fromBufferAttribute(a, i).applyMatrix4(into);
@@ -88,11 +97,29 @@ export function attachHelmet(actor, head, { tier = TIER, profile, seed } = {}) {
         p.set(center.x + x / length * radius.x * inset, center.y + y / length * radius.y * inset, center.z + z / length * radius.z * inset).applyMatrix4(out);
         a.setXYZ(i, p.x, p.y, p.z); compressed++;
       }
-      g.computeVertexNormals(); g.computeBoundingSphere(); g.userData.helmetCompressed = compressed;
-      entry = { geometry: g, refs: 0 }; covered.set(original, entry);
+      // Keep authored split normals exactly. A baked tangent belongs to the old
+      // positions; without it Three derives the normal-map basis from position/UV.
+      if (!ownedGeometry) { g.setAttribute('position', a); g.deleteAttribute('tangent'); }
+      g.userData.helmetCompressed = compressed;
+      entry = { geometry: g, position: a, refs: 0 };
+      if (!ownedGeometry) covered.set(original, entry);
     }
-    entry.refs++; return { body, original, entry };
+    // Club masks can be added to the shared source after another rig cached it.
+    for (const [name, attr] of Object.entries(original.attributes)) {
+      if (name !== 'tangent' && !entry.geometry.hasAttribute(name)) entry.geometry.setAttribute(name, attr);
+    }
+    entry.refs++; return { body, original, entry, position: original.attributes.position, tangent: original.attributes.tangent };
   });
+  function swap(s, show) {
+    if (!ownedGeometry) { s.body.geometry = show ? s.entry.geometry : s.original; return; }
+    const g = s.original, position = show ? s.entry.position : s.position;
+    if (g.attributes.position === position) return;
+    // Release the outgoing GPU buffers before replacing an owned attribute;
+    // otherwise the compressed position survives actor disposal in WebGLAttributes.
+    g.dispose(); g.setAttribute('position', position);
+    if (!show && s.tangent) g.setAttribute('tangent', s.tangent);
+    else g.deleteAttribute('tangent');
+  }
   let on = false, started = 0, disposed = false, currentColor = helmetColor(profile, seed);
   const paint = new THREE.Color();
   // A subtle 6% settle within 120ms; never shrinks inside the covered hair.
@@ -111,10 +138,10 @@ export function attachHelmet(actor, head, { tier = TIER, profile, seed } = {}) {
       if (next === on) return;
       on = next; socket.visible = on;
       if (on) {
-        const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        const reduced = globalThis.document?.documentElement?.dataset?.pcMotion === 'reduce' || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
         started = performance.now() - (reduced ? 120 : 0); mesh.scale.setScalar(reduced ? 1 : 1.06);
       }
-      for (const s of swaps) s.body.geometry = on ? s.entry.geometry : s.original;
+      for (const s of swaps) swap(s, on);
     },
     status: () => ({ on, id: equippedHelmet(profile).id, lod: helmetLOD(tier), compressed: swaps.reduce((n, s) => n + s.entry.geometry.userData.helmetCompressed, 0) }),
     syncAttributes() {
@@ -122,13 +149,13 @@ export function attachHelmet(actor, head, { tier = TIER, profile, seed } = {}) {
       // Both reversible position variants must retain that same classification.
       for (const { body, original, entry } of swaps) for (const [name, attr] of Object.entries(body.geometry.attributes)) {
         if (!original.hasAttribute(name)) original.setAttribute(name, attr);
-        if (!entry.geometry.hasAttribute(name)) entry.geometry.setAttribute(name, attr);
+        if ((name !== 'tangent' || ownedGeometry) && !entry.geometry.hasAttribute(name)) entry.geometry.setAttribute(name, attr);
       }
     },
     dispose() {
       if (disposed) return; disposed = true; socket.removeFromParent(); mesh.dispose();
-      for (const s of swaps) { if (s.body.geometry === s.entry.geometry) s.body.geometry = s.original;
-        if (--s.entry.refs === 0) { s.entry.geometry.dispose(); covered.delete(s.original); } }
+      for (const s of swaps) { swap(s, false);
+        if (--s.entry.refs === 0 && !ownedGeometry) { s.entry.geometry.dispose(); covered.delete(s.original); } }
     },
   };
 }

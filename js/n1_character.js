@@ -150,8 +150,23 @@ export function makeN1Player(scheme = {}) {
   const oldOutfit = rig.setOutfit.bind(rig);
   const fallbackHelmetState = rig.setHelmetState.bind(rig), fallbackHelmetStatus = rig.helmetStatus;
   let trafficHelmet = null, helmetProfile = scheme.profile;
-  const helmetState = () => ({ mounted: riding, type: rideOptions.type || 'scooter', role: rideOptions.passenger ? 'passenger' : 'driver', indoors: rideOptions.indoors });
-  rig.setHelmetProfile = profile => { helmetProfile = profile; trafficHelmet?.set(helmetState(), profile); };
+  const helmetState = { mounted: false, type: 'scooter', role: 'driver', indoors: false };
+  let lastHelmet = null, lastProfile, lastFallbackMounted;
+  function syncHelmet(force = false) {
+    const type = rideOptions.type || 'scooter', role = rideOptions.passenger ? 'passenger' : 'driver', indoors = !!rideOptions.indoors;
+    const changed = helmetState.mounted !== riding || helmetState.type !== type || helmetState.role !== role || helmetState.indoors !== indoors;
+    helmetState.mounted = riding; helmetState.type = type; helmetState.role = role; helmetState.indoors = indoors;
+    const profileChanged = lastProfile !== helmetProfile;
+    if (force || changed || profileChanged || lastHelmet !== trafficHelmet) trafficHelmet?.set(helmetState, helmetProfile);
+    const fallbackMounted = riding && (!root || compatibility());
+    if (force || changed || profileChanged || fallbackMounted !== lastFallbackMounted) {
+      helmetState.mounted = fallbackMounted;
+      fallbackHelmetState(helmetState, helmetProfile);
+      helmetState.mounted = riding;
+    }
+    lastHelmet = trafficHelmet; lastProfile = helmetProfile; lastFallbackMounted = fallbackMounted;
+  }
+  rig.setHelmetProfile = profile => { helmetProfile = profile; syncHelmet(true); };
   rig.helmetStatus = () => root && !compatibility() ? trafficHelmet?.status() ?? { on: false } : fallbackHelmetStatus();
   let gender = scheme.gender === 'female' ? 'female' : 'male', root = null, mixer = null, clips = [], action = null;
   let clip = 'Idle', speed = 0, seated = false, riding = false, phone = false, waveLeft = 0, elapsed = 0, dead = false;
@@ -337,8 +352,7 @@ export function makeN1Player(scheme = {}) {
       await updateClub();
       if (dead || mine !== token || root !== nextRoot) return;
       trafficHelmet = attachHelmet(rig.group, root.getObjectByName('Head'), { profile: helmetProfile, seed: scheme.helmetSeed });
-      trafficHelmet?.set(helmetState(), helmetProfile);
-      fallbackHelmetState({ ...helmetState(), mounted: riding && useProcedural }, helmetProfile);
+      syncHelmet();
       rig.tris = 0;
       root.traverse((o) => { if (o.isMesh) rig.tris += (o.geometry.index?.count || o.geometry.attributes.position.count) / 3; });
       change(riding ? 'Idle' : n1Clip({ speed, seated, phone, wave: waveLeft > 0 }));
@@ -379,8 +393,7 @@ export function makeN1Player(scheme = {}) {
     seated = next; oldSit(on);
   };
   rig.ride = (on, options = {}) => { if (!on && !riding) return; riding = !!on; rideOptions = { ...riderContacts(options.type, options.passenger, options.steer), ...options };
-    trafficHelmet?.set(helmetState(), helmetProfile);
-    fallbackHelmetState({ ...helmetState(), mounted: riding && (!root || compatibility()) }, helmetProfile);
+    syncHelmet();
     if (riding) transition = null;
     else { oldRide(false); root?.traverse(m => { if (m.morphTargetInfluences && m.userData.rideGripMorph !== undefined) m.morphTargetInfluences[m.userData.rideGripMorph] = 0; }); } poseRider(); };
   rig.setPhone = (on) => { phone = !!on; };
@@ -392,7 +405,7 @@ export function makeN1Player(scheme = {}) {
     dt = Math.min(dt, 0.25); waveLeft = Math.max(0, waveLeft - dt);
     const wantLite = TIER <= 1 || distance > (lite ? 22 : 30);
     if (wantLite !== lite && !fallback) { lite = wantLite; rig.ready = request(); }
-    fallbackHelmetState({ ...helmetState(), mounted: riding && (!root || compatibility()) }, helmetProfile);
+    syncHelmet();
     if (!root) { if (riding) oldRide(true, rideOptions); return; }
     const useProcedural = fallback || compatibility();
     rig.mesh.visible = useProcedural; root.visible = !useProcedural;
