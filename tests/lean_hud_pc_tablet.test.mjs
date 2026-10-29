@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { hudLayout } from '../js/ui/hud-layout.js';
 import { leanPreferences, leanState } from '../js/ui/lean-hud-state.js';
+import { shouldShowExperienceSign, worldWaypoint } from '../js/discover_actions.js';
 
 function env({ width, height, touch = false, coarse = false, fine = true }) {
   const win = {
@@ -71,6 +72,20 @@ test('the world marker implementation resolves the tracked destination before it
   const world = fs.readFileSync('js/coach/world.js', 'utf8');
   assert.match(world, /getMapInfo\?\.\(\)\.destination/);
   assert.match(world, /tracked=info\?\.destination/);
+});
+
+test('the visible experience-sign producer yields to a tracked quest destination', () => {
+  assert.equal(shouldShowExperienceSign({ distance: 12, shown: 0 }), true);
+  assert.equal(shouldShowExperienceSign({ distance: 21 }), false);
+  assert.equal(shouldShowExperienceSign({ distance: 12, hasDestination: true }), false);
+  assert.equal(shouldShowExperienceSign({ distance: 12, phoneOpen: true }), false);
+  const quest={x:10,z:12,label:'Quest'},route={x:90,z:33,label:'Route'};
+  assert.equal(worldWaypoint(null,quest),quest);
+  assert.equal(worldWaypoint(route,quest),route);
+  assert.equal(worldWaypoint(null,null),null);
+  const discover = fs.readFileSync('js/discover.js', 'utf8');
+  assert.match(discover, /worldWaypoint\(getMapInfo\(\)\.destination,game\.hudObjectiveTarget\)/);
+  assert.match(discover, /shouldShowExperienceSign\(\{enabled:options\.signs,hasDestination:!!target/);
 });
 
 test('touch laptop controls can be hidden without changing its PC layout', () => {
