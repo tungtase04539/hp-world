@@ -168,6 +168,29 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
     }
     playDay = day;
   }
+  // Settle the actual attached interval, including its fractional tail at a
+  // disconnect/takeover. Sampling only the current active list at 1 Hz lets a
+  // reconnect miss every sample. Explicit dtS remains a synthetic-clock hook.
+  function settlePlay(s, t, dtS) {
+    if (s._playAt == null) return;
+    const seconds = dtS == null ? Math.min(5, Math.max(0, t - s._playAt) / 1000) : Math.max(0, dtS);
+    s._playAt = Math.max(s._playAt, t);
+    if (!(seconds > 0)) return;
+    s.playAcc += seconds; s.playSeconds += seconds;
+    deps.playtime?.accrue(s.accountId, playDay, seconds);
+    if (t - s.lastActiveMs > idleS * 1000) {
+      s.idleAcc += seconds; s.idleSeconds = (s.idleSeconds || 0) + seconds;
+    }
+  }
+  function checkPlayDay(t) {
+    const day = vnDay(t);
+    if (day === playDay) return;
+    // Credit the old day's tail BEFORE moving its persistence rows. The same
+    // timestamp then begins the new day's interval, so it cannot be billed twice.
+    const midnight = Date.parse(`${day}T00:00:00+07:00`);
+    for (const s of active) settlePlay(s, midnight);
+    rollPlayDay(day);
+  }
   const div = Math.max(1, Math.round(tickHz / snapHz));   // snapshot phases (sim.js uses the same formula)
 
   const mCcu = metrics.gauge('ccu', 'sessions receiving snapshots', () => active.length);
@@ -188,6 +211,12 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
     load: () => byAccount.size,
     count: () => active.length,
     get: (accountId) => byAccount.get(accountId) || null,
+    // Resume expiry must use the same clock that stamped limboUntil. Gateway
+    // tests and adapters may replace app.nowMs after service registration; a
+    // second clock there could reject a valid token or revive an expired one.
+    canResume(s) {
+      return !!s && s.state !== 'closed' && (s.state !== 'limbo' || s.limboUntil > now());
+    },
     recordActivity(s, at = now()) {
       if (!s || !Number.isSafeInteger(at)) return;
       const list = s.groupActivity || (s.groupActivity = []);
@@ -231,6 +260,8 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
     },
     setActive(s) {
       if (s._ai !== undefined && s._ai >= 0) return;
+      checkPlayDay(now());
+      s._playAt = now();
       s._ai = active.length;
       active.push(s);
       s.snapPhase = phaseRR++ % div;
@@ -238,6 +269,10 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
     unsetActive(s) {
       const i = s._ai;
       if (i === undefined || i < 0) return;
+      const t = now();
+      checkPlayDay(t);
+      settlePlay(s, t);
+      s._playAt = null;
       const last = active.pop();
       if (last !== s) { active[i] = last; last._ai = i; }
       s._ai = -1;
@@ -326,24 +361,27 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
     // per-second housekeeping: play time, limbo expiry
     sweep(dtS) {
       const t = now();
-      // R-2: attribute the seconds already accumulated to the day they were earned in, then count this tick.
-      rollPlayDay(vnDay(t));
-      const idleMs = idleS * 1000;
-      for (const s of active) {
-        s.playAcc += dtS; s.playSeconds += dtS;
-        // §0.1 anti-farming: an active second with no accepted move (> 0.5 m) / ACTION / CHAT within TRUST_IDLE_S
-        // counts as idle. play_seconds keeps its Đợt 0 meaning; the ladder uses play_seconds − idle_seconds.
-        if (t - s.lastActiveMs > idleMs) { s.idleAcc += dtS; s.idleSeconds = (s.idleSeconds || 0) + dtS; }
-      }
+      checkPlayDay(t);
+      for (const s of active) settlePlay(s, t, dtS);
       for (const s of [...byAccount.values()]) {
         if (s.state === 'limbo' && t >= s.limboUntil) mgr.end(s, 'limbo_expired');
         else if (s.conn && s.conn.closed && s.state !== 'closed') mgr.toLimbo(s);   // safety net
       }
     },
+    // The playtime budget uses these SAME intervals as durable persistence.
+    // HTTP budget checks need only settle their account, not scan all players.
+    accountPlayTime(accountId) {
+      const t = now();
+      checkPlayDay(t);
+      if (accountId != null) {
+        const s = byAccount.get(accountId);
+        if (s) settlePlay(s, t);
+      } else for (const s of active) settlePlay(s, t);
+    },
     _row(s, final) {
       // R-2: if 00:00 VN has passed since the last sweep (a kick/quit can land between the midnight flush and the
       // next tick), move the whole pre-midnight seconds first so they are stamped with the day they were earned in.
-      rollPlayDay(vnDay(now()));
+      checkPlayDay(now());
       const e = s.entity;
       const play = Math.floor(s.playAcc);
       s.playAcc -= play;
@@ -364,7 +402,7 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
       if (mgr.stopped) return flushing;     // shutdown: the final flush already ran, the DB is closing
       // R-2: a flush can run between 00:00 and the next sweep; roll the day here too so the last pre-midnight chunk
       // is queued for yesterday before _row() takes today's stamp.
-      rollPlayDay(vnDay(now()));
+      mgr.accountPlayTime();
       const rows = ended.splice(0);
       const list = only || byAccount.values();
       for (const s of list) {
@@ -407,7 +445,7 @@ export function register(app) {
   const sessions = createSessions({
     log: app.log.child({ mod: 'sessions' }), metrics: app.metrics, bus: app.bus, db: app.db, now: app.nowMs,
     tickHz: app.config.tickHz, snapHz: app.config.snapHz, idleS: app.config.trust?.idleS ?? 120,
-    deps: { get resume() { return has('resume'); }, get vehicles() { return has('validate')?.vehicles; }, get queue() { return has('queue'); } },
+    deps: { get resume() { return has('resume'); }, get vehicles() { return has('validate')?.vehicles; }, get queue() { return has('queue'); }, get playtime() { return has('playtime'); } },
   });
   app.provide('sessions', sessions);
 }

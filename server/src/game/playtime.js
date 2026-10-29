@@ -93,6 +93,29 @@ export function createPlaytime({ log = null, db, safety, config = null, now, get
     s.conn.send(encodeEvent(w, EVENT.PLAYTIME, [kind, Math.floor(used / 60), limitMin, resetMin]));
   }
 
+  // HELLO preloads the daily row before a session can become active. Session
+  // lifecycle accounting then adds intervals synchronously, before any flush.
+  // A reconnect therefore retains both fractional seconds and the RAM budget.
+  function accrue(accountId, day, seconds) {
+    let rec = records.get(accountId);
+    if (!rec) return;
+    if (rec.day !== day) {
+      if (day !== vnDayKey(clock())) return; // an old day's final persistence tail
+      rec = {day, used:0, remindK:0, warned:false, over:false};
+      records.set(accountId, rec);
+    }
+    rec.used += seconds;
+  }
+
+  async function currentRecord(accountId) {
+    for (;;) {
+      const day = vnDayKey(clock());
+      const rec = await ensure(accountId, day);
+      sessionsNow()?.accountPlayTime?.(accountId);
+      if (day === vnDayKey(clock())) return records.get(accountId) || rec;
+    }
+  }
+
   // The grace timer: the player may have reconnected or taken over in between, so look the session up by ACCOUNT.
   // Kick only if it is still the same Vietnam day, enforcement is still on and the account is still over.
   function scheduleKick(accountId, overDay) {
@@ -144,6 +167,8 @@ export function createPlaytime({ log = null, db, safety, config = null, now, get
     if (!(dt > 0)) return;
     if (dt > MAX_DT_S) dt = MAX_DT_S;
     if (!sessions || !Array.isArray(sessions.active)) return;
+    const managed = typeof sessions.accountPlayTime === 'function';
+    if (managed) sessions.accountPlayTime();
     const resetMin = Math.ceil(msUntilVnMidnight(t) / 60000);
     for (const s of [...sessions.active]) {
       // only a live, attached session counts (not 'welcomed' world-building, not limbo)
@@ -151,7 +176,7 @@ export function createPlaytime({ log = null, db, safety, config = null, now, get
       let rec;
       try { rec = await ensure(s.accountId, day); } catch (e) { dbError(e); continue; }
       if (!rec || rec.day !== day) continue;
-      rec.used += dt;
+      if (!managed) rec.used += dt; // standalone service/test session providers
       // the band is read from the SESSION every tick: lowering it through POST /v1/account/age applies immediately
       const band = s.ageBand ?? null;                 // null = legacy account, treated as a minor
       const enforced = isMinor(band) && enforce;
@@ -177,14 +202,16 @@ export function createPlaytime({ log = null, db, safety, config = null, now, get
   }
 
   async function usedTodayS(accountId) {
-    const rec = await ensure(accountId, vnDayKey(clock()));
+    const rec = await currentRecord(accountId);
     return Math.floor(rec.used);
   }
 
   async function blocked(accountId, band) {
+    // Preload for adults/enforcement-off too: their active intervals must be
+    // counted immediately if the account later declares a minor age band.
+    const rec = await currentRecord(accountId);
     if (!enforce || !isMinor(band)) return { blocked: false, retryAfterS: 0 };
     const t = clock();
-    const rec = await ensure(accountId, vnDayKey(t));
     if (rec.used >= dailyLimitS(band, minorDailyS)) {
       return { blocked: true, retryAfterS: Math.ceil(msUntilVnMidnight(t) / 1000) };
     }
@@ -206,7 +233,7 @@ export function createPlaytime({ log = null, db, safety, config = null, now, get
     timers.every(PURGE_EVERY_MS, 'playtime_purge', () => purge().catch((e) => dbError(e)));
   }
 
-  return { usedTodayS, blocked, purge, tick, start };
+  return { usedTodayS, blocked, purge, tick, start, accrue };
 }
 
 export function register(app) {
