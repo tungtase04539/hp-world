@@ -433,7 +433,7 @@ export function rewriteSiteUrls(src, site) {
     .replaceAll('PHOCANG.APP', url.host.toUpperCase())
     // Keep approved service subdomains (for example status.phocang.app) intact;
     // only rewrite the bare site host when producing the active Pages origin.
-    .replace(/(?<![.\w-])phocang\.app/g, url.host);
+    .replace(/(?<![.\w@-])phocang\.app/g, url.host);
 }
 function ui3Head(prefix = '') { return `<script src="${prefix}js/ui3/theme.js"></script><link rel="stylesheet" href="${prefix}css/ui3/tokens.css"><link rel="stylesheet" href="${prefix}css/ui3/components.css">`; }
 export function soloPage(kind, options = {}) {

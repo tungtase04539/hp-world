@@ -36,9 +36,9 @@ test('solo VI/EN has no internal promises and covers storage and hosting',()=>{
  assert.match(dialogCss,/\.demo-dialog\{box-sizing:border-box;width:calc\(100% - 32px\);max-width:650px/);
  assert.match(dialogCss,/max-height:85dvh;overflow:auto/);
 });
-test('site rewrite retains email and supports future main domain',()=>{
- const src='<link rel="canonical" href="https://phocang.app/"><meta property="og:image" content="https://phocang.app/assets/brand/og.jpg">PHOCANG.APP phocang.app hotro@phocang.app';
- const out=rewriteSiteUrls(src,{url:'https://example.workers.dev/'}); assert.match(out,/example.workers.dev\/assets/);assert.match(out,/EXAMPLE.WORKERS.DEV/);assert.match(out,/hotro@phocang.app/);
+test('site rewrite retains email and service subdomains for future main domain',()=>{
+ const src='<link rel="canonical" href="https://phocang.app/"><meta property="og:image" content="https://phocang.app/assets/brand/og.jpg">PHOCANG.APP phocang.app hotro@phocang.app https://status.phocang.app/status';
+ const out=rewriteSiteUrls(src,{url:'https://example.workers.dev/'}); assert.match(out,/example.workers.dev\/assets/);assert.match(out,/EXAMPLE.WORKERS.DEV/);assert.match(out,/hotro@phocang.app/);assert.match(out,/status\.phocang\.app\/status/);
  assert.equal(rewriteSiteUrls(src,{url:'https://phocang.app/'}),src);assert.match(soloPage('terms'),/renderDemoPage\('terms'\)/);assert.match(read('js/brand_config.js'),/terms: 'terms.html'/);
 });
 test('public content overrides require QA; netprobe is not published',()=>{
