@@ -30,6 +30,8 @@ body.touch #hud #hud-top .u3-pc-money svg { width: 20px; height: 20px; color: va
 body.touch #hud #hud-top.lean-collapsed { background: transparent; box-shadow: none; }
 body.touch #hud #hud-top.lean-collapsed #hud-top-body { display: none; }
 body.touch #hud #hud-top.lean-collapsed #phoneLauncher { opacity: var(--lean-icon-opacity); }
+/* Unread numbers also collapse to a dot, so no visible text inherits idle fade. */
+body.touch:has(#hud.lean-idle:not(.lean-no-fade)) :is(#phoneLauncher .phoneBadge, .u3-touch-chat small) { font-size: 0; line-height: 0; min-width: 8px; width: 8px; min-height: 8px; height: 8px; padding: 0; }
 
 body.touch #hud #hud-map { position: fixed; inset: var(--lean-top) var(--lean-right) auto auto; display: block; width: 56px; height: 56px; opacity: var(--lean-map-opacity); transition: opacity 300ms ease; }
 body.touch #hud #hud-map .hud-body { display: block; width: 56px; height: 56px; opacity: 1; transform: none; visibility: visible; pointer-events: none; }

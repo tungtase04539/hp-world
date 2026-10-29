@@ -6,19 +6,21 @@ import {gunzipSync} from 'node:zlib';
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {openGame} from './launch.mjs';
+import {leanServer} from './lean_hud_server.mjs';
+const lean=process.env.LEAN_PC_PRESHIP==='1';
 const out=path.resolve(process.argv[2]||'C:/Users/Admin/hp-world-work/phaseD/ui3/q-hud-pc-r1/final');fs.mkdirSync(out,{recursive:true});
 const port=Number(process.env.Q_HUD_PORT||16320),root=process.cwd(),design='C:/Users/Admin/hp-world-work/design',fallback='C:/Users/Admin/hp-world-work/phaseD/ui3/c-tokens/pages';
-assert.ok(port>=16320&&port<=16339,'Q-HUD allocated port range');
+assert.ok(lean?port>=17840&&port<=17879:port>=16320&&port<=16339,'Q-HUD allocated port range');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.woff2':'font/woff2'};
 const blobs={e268b8ebb2c5a4d71e621709130e0a44:'hudDay.jpg',ec0e2f6aff5f7b4d96afe035f23db954:'hudNight.jpg',c2ac607396db0668d8d78b35994998a6:'hudPhone.jpg'};
-const server=http.createServer((req,res)=>{const name=decodeURIComponent(new URL(req.url,'http://localhost').pathname).slice(1)||'index.html';if(name.includes('..'))return res.writeHead(403).end();
+const server=lean?await leanServer(root,port):http.createServer((req,res)=>{const name=decodeURIComponent(new URL(req.url,'http://localhost').pathname).slice(1)||'index.html';if(name.includes('..'))return res.writeHead(403).end();
  try{if(name.endsWith('support.js'))return res.writeHead(200,{'Content-Type':'text/javascript'}).end('');
   const file=name.startsWith('_blob/')?path.join(design,'v3/img',blobs[name.slice(6)]||'missing'):name.startsWith('__design/')?path.join(design,name.slice(9)):path.join(root,name),backup=path.join(fallback,name);
   const data=fs.existsSync(file)?fs.readFileSync(file):fs.existsSync(backup)?fs.readFileSync(backup):gunzipSync(fs.readFileSync(backup+'.gz'));
   res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'}).end(data);
  }catch{res.writeHead(404).end();}});
-await new Promise(r=>server.listen(port,'127.0.0.1',r));
-const report={head:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),sourceOverlay:true,assetFallback:fallback,performance:'Not measured per Q-HUD-PC-R1 assignment',runs:[]};
+if(!lean)await new Promise(r=>server.listen(port,'127.0.0.1',r));
+const report={head:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),sourceOverlay:true,assetFallback:lean?'exact pinned asset/audio storage revisions':fallback,performance:'Not measured per Q-HUD-PC-R1 assignment',runs:[]};
 const save=()=>fs.writeFileSync(path.join(out,'results.json'),JSON.stringify(report,null,2));
 let game;
 try{
@@ -26,7 +28,7 @@ try{
   process.env.TOUR_QA_OUT=out;process.env.TOUR_HTTP_PORT=String(port);process.env.TOUR_GAME_PORT='16322';process.env.TOUR_ADMIN_PORT='16323';process.env.HPW_FUNCTIONAL_ONLY='1';process.env.TOUR_CAPTURE_ACTIVITIES='1';
   await (await import('./tour_content_real.mjs')).runRealTour();
  }else{
-  for(const mobile of [false,true]){
+  for(const mobile of lean?[false]:[false,true]){
    game=await openGame({port,quality:'lite',mobile,viewport:mobile?{width:390,height:844}:{width:1280,height:720},seed:1828,extra:'&qaTier=1&time=12&timefreeze=1&assetsrc=pages&perfstatic=1&weather=clear',captureNetwork:true,blockServiceWorkers:true});
    const p=game.pg,run={mobile,tier:game.tier,gpu:game.gpu,checks:[],shots:[]};report.runs.push(run);save();assert.ok(game.hpReadyMs);
    await p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.getElementById('rotateDismiss')?.click();});
@@ -66,7 +68,7 @@ try{
    }
    await p.emulateMedia({reducedMotion:'reduce'});run.reducedMotion=await p.locator('#hud-map').evaluate(n=>getComputedStyle(n).transitionDuration);assert.equal(run.reducedMotion,'0s');
    run.errors=game.errors;run.failedResponses=game.failedResponses;assert.deepEqual(run.errors,[]);assert.deepEqual(run.failedResponses,[]);save();
-   if(!mobile){const ref=await game.ctx.newPage();await ref.route('https://fonts.googleapis.com/**',r=>r.fulfill({body:'',contentType:'text/css'}));for(const name of ['HUD-PC-Day','HUD-PC-Night','HUD-PC-Dialogue-Day','HUD-PC-Driving-Night','HUD-Mobile-Portrait-Day','HUD-Mobile-Portrait-Night']){await ref.setViewportSize(name.includes('Mobile')?{width:390,height:844}:{width:1280,height:720});await ref.goto(`http://127.0.0.1:${port}/__design/v3/canvas/${name}.dc.html`);await ref.addStyleTag({url:`http://127.0.0.1:${port}/css/ui3/fonts.css`});await ref.evaluate(()=>document.fonts.ready);await ref.screenshot({path:path.join(out,'reference-'+name+'.png')});}await ref.close();}
+   if(!mobile&&!lean){const ref=await game.ctx.newPage();await ref.route('https://fonts.googleapis.com/**',r=>r.fulfill({body:'',contentType:'text/css'}));for(const name of ['HUD-PC-Day','HUD-PC-Night','HUD-PC-Dialogue-Day','HUD-PC-Driving-Night','HUD-Mobile-Portrait-Day','HUD-Mobile-Portrait-Night']){await ref.setViewportSize(name.includes('Mobile')?{width:390,height:844}:{width:1280,height:720});await ref.goto(`http://127.0.0.1:${port}/__design/v3/canvas/${name}.dc.html`);await ref.addStyleTag({url:`http://127.0.0.1:${port}/css/ui3/fonts.css`});await ref.evaluate(()=>document.fonts.ready);await ref.screenshot({path:path.join(out,'reference-'+name+'.png')});}await ref.close();}
    await game.close();game=null;
   }
  }

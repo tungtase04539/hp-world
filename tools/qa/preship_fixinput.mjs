@@ -21,16 +21,18 @@ for(const mobile of [true,false]){
  await p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.getElementById('rotateDismiss')?.click();document.querySelector('[data-coach="resident.skip"]')?.click();document.querySelector('[data-coach="resident.later"]')?.click();});
  await p.waitForTimeout(1200);
  if(mobile){
-  await p.evaluate(async()=>{const i=await import('/js/input.js');window.probe=[];window.probeEnabled=true;for(const id of ['btnJumpT','btnHorn','ctxBtn','btnRunT','btnRideT'])for(const type of ['pointerdown','click'])document.getElementById(id).addEventListener(type,e=>{if(probeEnabled)probe.push({id,type,detail:e.detail,jump:i.consumeJump(),interact:i.consumeInteract(),auto:i.isAutoRun()});});});
+  await p.evaluate(async()=>{const i=await import('/js/input.js');window.probe=[];window.probeEnabled=true;for(const id of ['btnJumpT','btnHorn','ctxBtn','btnRideT'])for(const type of ['pointerdown','click'])document.getElementById(id).addEventListener(type,e=>{if(probeEnabled)probe.push({id,type,detail:e.detail,jump:i.consumeJump(),interact:i.consumeInteract(),auto:i.isAutoRun()});});});
   const cdp=await game.ctx.newCDPSession(p);
   let touchTheme;
-  async function twoFinger(id,throttle=false){
+  async function twoFinger(id,throttle=false,fullRun=false){
    const b=await p.locator('#'+id).boundingBox();assert.ok(b,id);
    let first={id:1,x:88,y:708};
-   if(throttle){const t=await p.locator('#throttle').boundingBox();first={id:1,x:t.x+t.width/2,y:t.y+t.height/2};}
+   // Riding throttle and steering now share the joystick. Keep the same held
+   // movement and immediate edge assertions for the second finger.
    await p.evaluate(()=>{probe.length=0;});
    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[first]});
-   first={...first,y:first.y-(throttle?45:30)};await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[first]});
+   first={...first,y:first.y-(fullRun?60:throttle?45:30)};await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[first]});
+   if(fullRun)await p.waitForTimeout(1100);
    const second={id:2,x:b.x+b.width/2,y:b.y+b.height/2};
    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[first,second]});
    const immediate=await p.evaluate(()=>({events:[...probe],forward:__hp.input.forward,auto:probe.at(-1)?.auto}));
@@ -43,17 +45,26 @@ for(const mobile of [true,false]){
   for(touchTheme of ['day','night']){
   await p.evaluate(theme=>{__hp.setTime(theme==='day'?.5:22/24);hp3dTheme.setMode('auto');document.dispatchEvent(new Event('hp:hud-wake'));},touchTheme);
   await p.waitForTimeout(800);
-  if(await p.evaluate(async()=>(await import('/js/input.js')).isAutoRun()))await p.locator('#btnRunT').tap();
+  if(await p.evaluate(async()=>(await import('/js/input.js')).isAutoRun()))await p.evaluate(async()=>(await import('/js/input.js')).setAutoRun(false));
+  if(touchTheme==='day'){
+    const context=await twoFinger('ctxBtn');assert.equal(context.events[0].interact,true);assert.ok(context.forward>0,'joystick remains held while the hero interaction is pressed');
+  }
   const jump=await twoFinger('btnJumpT');assert.equal(jump.events[0].jump,true);assert.ok(jump.forward>0,'joystick remains held while jump pressed');
-  assert.equal((await twoFinger('btnRunT')).auto,true);
-  await twoFinger('btnRideT');await p.waitForFunction(()=>!!__hp.pState.mounted);
+  const run=await twoFinger('btnJumpT',false,true);assert.equal(run.auto,true,'full stick replaces the removed Run button');assert.equal(run.events[0].jump,true);assert.ok(run.forward>0);
+  await twoFinger('btnRideT');
+  // The enter edge is consumed by the probe, just like the dismount below.
+  if(!await p.evaluate(()=>!!__hp.pState.mounted)){await p.evaluate(()=>{probeEnabled=false;});await p.locator('#btnRideT').tap();await p.evaluate(()=>{probeEnabled=true;});}
+  await p.waitForFunction(()=>!!__hp.pState.mounted);
   const horn=await twoFinger('btnHorn',true);assert.equal(horn.events[0].jump,true);assert.ok(horn.forward>0,'throttle remains held while horn pressed');
-  assert.equal((await twoFinger('ctxBtn',true)).events[0].interact,true);
+  assert.equal((await twoFinger('btnRideT',true)).events[0].interact,true);
   // Probe consumes interaction; dispatch it through the real context action again.
-  await p.evaluate(()=>{probeEnabled=false;});await p.locator('#ctxBtn').tap();await p.waitForFunction(()=>!__hp.pState.mounted);await p.evaluate(()=>{probeEnabled=true;});
+  await p.evaluate(()=>{probeEnabled=false;});await p.locator('#btnRideT').tap();await p.waitForFunction(()=>!__hp.pState.mounted);await p.evaluate(()=>{probeEnabled=true;});
+  // Near the parked vehicle the same slot uses the original interaction edge.
+  assert.equal((await twoFinger('btnRideT')).events[0].interact,true);
+  await p.evaluate(()=>{probeEnabled=false;});await p.locator('#btnRideT').tap();await p.waitForFunction(()=>!!__hp.pState.mounted);await p.locator('#btnRideT').tap();await p.waitForFunction(()=>!__hp.pState.mounted);await p.evaluate(()=>{probeEnabled=true;});
   }
   for(const key of ['Enter','Space']){
-   await p.evaluate(()=>{probe.length=0;});await p.locator('#btnRunT').focus();await p.keyboard.press(key);
+   await p.evaluate(()=>{probe.length=0;});await p.locator('#btnJumpT').focus();await p.keyboard.press(key);
    const events=await p.evaluate(()=>probe);assert.equal(events.length,1);assert.equal(events[0].type,'click');row.checks.push({keyboard:key,events});
   }
   await cdp.detach();
