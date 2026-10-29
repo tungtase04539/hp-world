@@ -30,12 +30,20 @@ export function createMovementConflicts(graph,controls) {
       if(last){position+=Math.hypot(point.x-last.x,point.z-last.z);point.pos=position;out.push([last,point]);}last=point;
     }
     // A short connector inside a compound junction is not a physical exit.
-    const far=graph.nodes?.[m.nextDir?en.a:en.b];
-    if(far&&Math.hypot(far.x-c.j.x,far.z-c.j.z)<c.j.rad)for(const ref of far.out) {
-      if((ref>>1)===m.nextE||!directionAllowed(graph.edges[ref>>1],ref&1))continue;
-      const ee=graph.edges[ref>>1],dir=ref&1;let prev=last;
-      for(let s=0;s<=Math.min(ee.L,c.j.rad+3);s+=.75){edgePoint(ee,dir,s,q);const l=lane(ee,dir);const pt={x:q.x-q.tz*l,z:q.z+q.tx*l,pos:position+s};if(prev)out.push([prev,pt]);prev=pt;}
+    function extend(edge,dir,previous,position,visited,depth) {
+      const far=graph.nodes?.[dir?edge.a:edge.b];
+      if(!far||depth>=6||Math.hypot(far.x-c.j.x,far.z-c.j.z)>=c.j.rad)return;
+      for(const ref of far.out) {
+        if((ref>>1)===graph.edges.indexOf(edge)||visited.has(ref)||!directionAllowed(graph.edges[ref>>1],ref&1))continue;
+        const ee=graph.edges[ref>>1],d=ref&1;
+        for(let laneIndex=0;laneIndex<count(ee,d);laneIndex++){
+          let prev=previous,pos=position;const end=Math.min(ee.L,c.j.rad+3);
+          for(let s=0;s<end+.75;s+=.75){edgePoint(ee,d,Math.min(s,end),q);const lat=lane(ee,d,laneIndex),pt={x:q.x-q.tz*lat,z:q.z+q.tx*lat,pos};if(prev){pos+=Math.hypot(pt.x-prev.x,pt.z-prev.z);pt.pos=pos;out.push([prev,pt]);}prev=pt;}
+          if(end===ee.L){const nextVisited=new Set(visited);nextVisited.add(ref);extend(ee,d,prev,pos,nextVisited,depth+1);}
+        }
+      }
     }
+    extend(en,m.nextDir,last,position,new Set([m.approach,m.next]),0);
     }
     paths.set(key,out);return out;
   }

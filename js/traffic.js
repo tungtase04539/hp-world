@@ -283,6 +283,11 @@ export function createTraffic(scene, world, opts = {}) {
     const n = nodes[nodeId];
     const yHere = edgeY(e, a.dir, e.L);   // lưới an toàn khác tầng (đồ thị đã tách tầng — không kỳ vọng chặn gì)
     edgePoint(e, a.dir, e.L, _p);
+    const routeIndex=a.boxRoute?.indexOf(a.e*2+a.dir)??-1,routeRef=routeIndex>=0?a.boxRoute[routeIndex+1]:null;
+    if(routeRef!=null&&n.out.includes(routeRef)&&dirOK(a,edges[routeRef>>1],routeRef&1)) {
+      const en=edges[routeRef>>1],dir=routeRef&1;edgePoint(en,dir,0,_q);
+      return {e:routeRef>>1,dir,cos:_p.tx*_q.tx+_p.tz*_q.tz,turn:_p.tx*_q.tz-_p.tz*_q.tx,side:0};
+    }
     let best = null, tot = 0;
     const remaining=a.goalX==null?0:Math.hypot(n.x-a.goalX,n.z-a.goalZ);
     const cands = [];
@@ -426,7 +431,7 @@ export function createTraffic(scene, world, opts = {}) {
         if (sc && a.s > e.L - Math.max(8, a.rb || 6)) continue;
       }
       a.crossDone = false; a.crossing = null; a.controlPassed = null; a.signalWaiting = false; a.prev = null; a.next = null; a.rb = 6; a.prevRb = 0; a.pk = 0; a.y = undefined; a.yx = 1e9;   // W3-F: chỗ mới → cao độ tính lại (writeInstances)
-      a.replanRequest=false;a.replanAt=0;a.frozenAt=null;a.forced=false;a.laneCarry=0;a.routeLane=null;a.controlMovement=null;a.movement=null;a.arrivalAt=null;a.ringActionAt=null;
+      a.replanRequest=false;a.replanAt=0;a.frozenAt=null;a.forced=false;a.laneCarry=0;a.routeLane=null;a.controlMovement=null;a.movement=null;a.arrivalAt=null;a.ringActionAt=null;a.boxRoute=null;
       a.lat01 = rnd(); a.drive01 = rnd();
       if (a.type === 'walk') { a.side = rnd() < 0.5 ? 1 : -1; a.lat01 = 0.35 + rnd() * 0.4; a.walkV = 1.1 + rnd() * 0.5; }
       a.latCur = latFor(a, e);

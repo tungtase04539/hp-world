@@ -1,5 +1,5 @@
 import { edgePoint } from './roadgraph.js';
-import { signalPhase, signalState, mustStop, trafficNow, yieldsTo, vehicleHalfLength, directionAllowed } from './traffic_rules.js';
+import { signalPhase, signalState, mustStop, trafficNow, yieldsTo, vehicleHalfLength, directionAllowed, turnAllowed } from './traffic_rules.js';
 import { createMovementConflicts } from './traffic_movements.js';
 import { compoundBoxes } from './traffic_boxes.js';
 
@@ -121,6 +121,7 @@ export function createJunctionControl(graph, roadNet = {}) {
     if(m&&(!j||m.junction===j))pending.delete(a);
     const st=state.get(j),motion=st?.movements.get(a);
     if(st){st.owners.delete(a);st.movements.delete(a);if(st.owner===a)st.owner=null;}
+    if(motion&&a.movement===motion)a.boxRoute=null;
     if(motion)motion.active=false;
   }
   function exitRoom(a,next=a.next,depth=0,seen=null) {
@@ -143,6 +144,9 @@ export function createJunctionControl(graph, roadNet = {}) {
       const visited=seen||new Set();visited.add(ref);let best=null;
       for(const r of far.out) {
         if((r>>1)===next.e||visited.has(r)||!directionAllowed(graph.edges[r>>1],r&1))continue;
+        const ee=graph.edges[r>>1];edgePoint(e,next.dir,e.L,p);edgePoint(ee,r&1,0,q);
+        const cos=p.tx*q.tx+p.tz*q.tz,turn=p.tx*q.tz-p.tz*q.tx;
+        if(cos<-.8||!turnAllowed(e,next.dir,lane,cos>.7?'through':turn>0?'right':'left'))continue;
         const room=exitRoom(a,{e:r>>1,dir:r&1,lane:Math.min(lane,lanes(graph.edges[r>>1],r&1)-1)},depth+1,new Set(visited));
         if(room.ok&&(!best||room.free>best.free))best=room;
       }
@@ -154,6 +158,7 @@ export function createJunctionControl(graph, roadNet = {}) {
     if(pending.has(a))return;
     const body=2*vehicleHalfLength(a)+1.5;
     pending.set(a,{junction:a.movement?.junction,next:a.next.e*2+a.next.dir,lane:room.lane,slots:room.slots,body});
+    a.boxRoute=room.slots.map(s=>s.ref);
     for(const slot of room.slots){const key=laneKey(slot.ref,slot.lane);reserved.set(key,(reserved.get(key)||0)+body);}
   }
   function spawnAllowed(a) {
