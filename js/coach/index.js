@@ -3,7 +3,13 @@ import { placeHint, edgePoint } from './layout.js';
 export function createCoach({ document:doc = document, window:win = window, world = null, isTouch = () => matchMedia('(pointer:coarse)').matches } = {}) {
   const root=doc.createElement('div');root.id='coach-overlay';root.hidden=true;
   root.innerHTML='<div class="coach-ring"></div><div class="coach-tip" role="status"><span class="coach-hand" aria-hidden="true">☞</span><span class="coach-copy"></span></div><span class="coach-edge" aria-hidden="true">➤</span>';
+  // A manual popover paints above native activity dialogs without changing
+  // viewport coordinates or moving the hint into the dialog's scroll container.
+  root.setAttribute('popover','manual');
+  Object.assign(root.style,{margin:'0',padding:'0',border:'0',background:'transparent',overflow:'visible'});
   doc.body.append(root);
+  const raise=()=>{if(!root.hidden&&root.showPopover){root.hidePopover();root.showPopover();}};
+  doc.addEventListener('hp3d:activity-open',raise);
   const ring=root.querySelector('.coach-ring'),tip=root.querySelector('.coach-tip'),copy=root.querySelector('.coach-copy'),edge=root.querySelector('.coach-edge');
   let current=null,frame=0,enabled=true,marked=null,lastText='',lastPaint=0;
   try { enabled=win.localStorage.getItem('hp3d.coach.enabled')!=='off'; } catch {}
@@ -68,6 +74,7 @@ export function createCoach({ document:doc = document, window:win = window, worl
     if(visible(doc.getElementById('phone'))&&!el?.closest?.('#phone')&&!visible(rotate)&&!visible(dialogue)){rect=null;el=null;edge.hidden=true;}
     if(marked!==el){unmark();marked=el;marked?.classList.add('coach-target');}
     root.hidden=!rect;
+    if(root.showPopover){if(rect&&!root.matches(':popover-open'))root.showPopover();else if(!rect)root.hidePopover();}
     if(rect){
       const opts=current.options,rotating=el?.id==='rotateDismiss',talking=el?.id==='dialogue',key=rotating?null:talking?'E':el?.getAttribute('aria-keyshortcuts')||opts.key, text=String(rotating?(doc.documentElement?.lang==='en'?'Keep playing in portrait, or rotate to landscape.':'Chơi màn hình dọc, hoặc xoay ngang nhé.'):talking?(doc.documentElement?.lang==='en'?'Continue the conversation.':'Bấm để nghe tiếp nhé.'):opts.text||(doc.documentElement?.lang==='en'?'Tap here.':'Nhấn vào đây nhé.')).slice(0,200)+(key?` · ${isTouch()?(doc.documentElement?.lang==='en'?'Tap':'Chạm'):key}`:'');
       if(text!==lastText){copy.textContent=text;lastText=text;}
@@ -78,13 +85,13 @@ export function createCoach({ document:doc = document, window:win = window, worl
       tip.classList.toggle('coach-above',!q.below);
     }
   }
-  function clear(){win.cancelAnimationFrame(frame);frame=0;current=null;root.hidden=true;unmark();world?.clear?.();}
+  function clear(){win.cancelAnimationFrame(frame);frame=0;current=null;root.hidden=true;root.hidePopover?.();unmark();world?.clear?.();}
   return {
     point(target,options={}){clear();current={target,options};if(options.world&&enabled)world?.point?.(target);if(enabled)tick();},
     clear,
-    setEnabled(value){if(enabled===(value===true))return;enabled=value===true;try{win.localStorage.setItem('hp3d.coach.enabled',enabled?'on':'off');}catch{}if(!enabled){win.cancelAnimationFrame(frame);root.hidden=true;unmark();world?.clear?.();}else if(current){if(current.options.world)world?.point?.(current.target);tick();}},
+    setEnabled(value){if(enabled===(value===true))return;enabled=value===true;try{win.localStorage.setItem('hp3d.coach.enabled',enabled?'on':'off');}catch{}if(!enabled){win.cancelAnimationFrame(frame);root.hidden=true;root.hidePopover?.();unmark();world?.clear?.();}else if(current){if(current.options.world)world?.point?.(current.target);tick();}},
     get enabled(){return enabled;},
     get target(){return current?.target??null;},
-    destroy(){clear();root.remove();},
+    destroy(){clear();doc.removeEventListener('hp3d:activity-open',raise);root.remove();},
   };
 }

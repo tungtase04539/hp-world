@@ -36,7 +36,20 @@ export function bindActivityInput(button,activate,{immediate=false,release=null}
   return button;
 }
 
-let current=null;
+let current=null,blocked=false,gateObserver=null;
+function activityBlocked(){
+  if(document.getElementById('mpOver')||document.getElementById('mpGone'))blocked=true;
+  return blocked;
+}
+function watchActivityGate(){
+  if(gateObserver)return;
+  gateObserver=new MutationObserver(()=>{
+    if(!activityBlocked())return;
+    closeActivity();gateObserver.disconnect();
+    (document.getElementById('mpOver')||document.getElementById('mpGone'))?.querySelector('.mpOk')?.focus();
+  });
+  gateObserver.observe(document.body,{childList:true});
+}
 export const activityIsOpen=()=>!!current;
 export function closeActivity() {
   if(!current)return;
@@ -47,6 +60,8 @@ export function closeActivity() {
   document.dispatchEvent(new CustomEvent('hp3d:activity-close'));
 }
 export function showActivity(section,params={},game) {
+  if(activityBlocked())return false;
+  watchActivityGate();
   closeActivity();
   const focus=document.activeElement;
   closePhone();game?.releaseKeys?.();
