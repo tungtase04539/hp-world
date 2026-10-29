@@ -4,7 +4,7 @@ import {phoneLayout,nativePhoneLayout,appDetent,normalizeDetent,stepDetent,settl
 // App bodies and their mount lifetimes are independent of a tray's detent.
 export function createPhoneTray(host,game,{close,change,layoutChanged}={}) {
   const shell=host.querySelector('.phoneShell');
-  const handle=document.createElement('button');handle.type='button';handle.id='phoneTrayHandle';handle.className='phoneTrayChrome';
+  const handle=document.createElement('button');handle.type='button';handle.id='phoneTrayHandle';handle.className='phoneTrayChrome';handle.dataset.coach='phone.tray';
   handle.innerHTML='<span class="phoneTrayGrip" aria-hidden="true"></span><span class="phoneTrayHint"></span>';
   shell.prepend(handle);
   const heading=document.createElement('header');heading.className='phoneTrayHomeHeader phoneTrayChrome';
@@ -41,7 +41,7 @@ export function createPhoneTray(host,game,{close,change,layoutChanged}={}) {
     handle.querySelector('.phoneTrayHint').textContent=labels[detent]||'';
     stops.setAttribute('aria-label',tr('Nấc khay','Tray size'));stops.replaceChildren();
     for(const [id,text] of Object.entries(labels)){
-      const b=document.createElement('button');b.type='button';b.textContent=text;b.dataset.detent=id;b.setAttribute('aria-pressed',String(detent===id));b.onclick=()=>set(id);stops.append(b);
+      const b=document.createElement('button');b.type='button';b.textContent=text;b.dataset.detent=id;b.dataset.coach='phone.tray.'+id;b.setAttribute('aria-pressed',String(detent===id));b.onclick=()=>set(id);stops.append(b);
     }
     host.dataset.phoneLayout=layout;host.dataset.detent=detent;host.classList.toggle('phoneNative',native());
     if(native())host.setAttribute('data-hud','');else host.removeAttribute('data-hud');

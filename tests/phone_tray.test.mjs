@@ -4,6 +4,7 @@ import {phoneLayout,appDetent,normalizeDetent,stepDetent,settleDetent,phoneInput
 import {renderPhoneHome,phoneWeather} from '../js/phone/home.js';
 import {PHONE_APPS} from '../js/phone/routes.js';
 import {createPhoneTray} from '../js/phone/tray.js';
+import {phoneKeyAction} from '../js/phone/registry.js';
 import {El,makeDocument,makeStorage} from './net/dom_stub.mjs';
 
 Object.defineProperty(El.prototype,'lastElementChild',{get(){return this.children.at(-1);}});
@@ -76,4 +77,10 @@ test('the live tray controller applies safe geometry, modal/busy state and camer
   tray.set('half');assert.equal(app.parentNode,shell);assert.equal(app.textContent,'Existing mounted body');
   tray.set('closed');assert.equal(host.hidden,true);assert.equal(cameraCalls.at(-1),'clear');assert.equal(game.pState.phoneOpen,false);
   innerWidth=1180;innerHeight=820;window.dispatchEvent(new Event('resize'));host.hidden=false;tray.open('settings');assert.equal(tray.layout,'tablet');assert.equal(tray.native,false);assert.equal(tray.blocked,false);assert.equal(game.pState.phoneOpen,true);
+});
+test('PC wardrobe shortcut is a phone route and never steals typing focus',()=>{
+  const e=(key,target={tagName:'BODY'})=>({key,target});
+  assert.equal(phoneKeyAction(e('b'),false),'wardrobe');
+  assert.equal(phoneKeyAction(e('B'),true),'wardrobe');
+  assert.equal(phoneKeyAction(e('b',{tagName:'INPUT'}),false),null);
 });
