@@ -181,6 +181,9 @@ export function buildRoadNet(ROADS_DT, deps) {
   const t0 = (typeof performance !== 'undefined' ? performance : Date).now();
   const { groundHeightNoDeck: ghN, isWater } = deps;
   const LAND_H = deps.LAND_H ?? 2, R = deps.R ?? 1600, T = deps.T ?? 450;
+  // CITYX offline emission only. Keep R (junction/signalling decisions) fixed to
+  // preserve every existing core primitive and the traffic comparison baseline.
+  const emitR = deps.emitRadius ?? R;
   const MEDIANS = deps.MEDIANS || [], MARKS = deps.MARKS || [];
   // W3-D: bằng chứng vạch kẻ — nhãn nhìn ảnh pano (tim Y/D/W/N), node OSM đèn tín hiệu / vạch qua đường (js/roadmarks.js)
   const LABELS = deps.LABELS || [], OSM_SIG = deps.OSM_SIGNALS || [], OSM_X = deps.OSM_CROSSINGS || [], PAVE = deps.PAVE || [];
@@ -825,7 +828,7 @@ export function buildRoadNet(ROADS_DT, deps) {
   // bộ đệm typed array tự giãn (tránh mảng JS + GC khi phát ~200k đỉnh)
   function newBuf() { return { p: new Float32Array(3072), n: new Float32Array(3072), uv: new Float32Array(2048), s: new Float32Array(4096), z: new Float32Array(2048), idx: new Uint32Array(3072), vc: 0, ic: 0 }; }
   const grow = (a, need) => { if (need <= a.length) return a; let L = a.length * 2; while (L < need) L *= 2; const b = new a.constructor(L); b.set(a); return b; };
-  const inRange = (x, z) => x * x + z * z < (R + T * 0.5) ** 2;
+  const inRange = (x, z) => x * x + z * z < (emitR + T * 0.5) ** 2;
   // ---- CỘT ĐÈN TÍN HIỆU: cột PHẢI đứng trên vỉa hè ĐÃ PHÁT THẬT. Vị trí hình học (góc phải nhánh, mép bó vỉa +0,6 m)
   // KHÔNG đảm bảo: vỉa hè có thể bị cắt (foreign/swForeign: đường đôi, phố song song sát), nằm trong lòng phố khác, trong
   // đa giác nút giao hay khe giữa 2 làn đường đôi (phản biện WP6: 32/426 cột đứng trên nhựa/đất, vd. (-187,-577), Hồ Sen
@@ -1127,7 +1130,7 @@ export function buildRoadNet(ROADS_DT, deps) {
     for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
     const L = cum[cum.length - 1];
     let anyIn = false;
-    for (let i = 0; i < P.length - 1 && !anyIn; i++) if (segDist(0, 0, P[i][0], P[i][1], P[i + 1][0], P[i + 1][1]) < R + T * 0.5) anyIn = true;
+    for (let i = 0; i < P.length - 1 && !anyIn; i++) if (segDist(0, 0, P[i][0], P[i][1], P[i + 1][0], P[i + 1][1]) < emitR + T * 0.5) anyIn = true;
     if (!anyIn) return;
     stats.runs++;
     // đoạn qua sông DƯỚI mặt cầu vòm có mô hình riêng (HVT/Bính: groundHeight − NoDeck > 1 m) → cắt dải; sông/kênh

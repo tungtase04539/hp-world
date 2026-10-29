@@ -59,6 +59,7 @@ export function footprintIndex(world = {}) {
     if (b >= 0 && b !== skipB) return LAND_H + heightOf(D.floors[b] || 1) + PARAPET_H;
     const l = lmAt(x, z);
     if (l && l !== skipL) return l.top;
+    if (world.cityx) return world.cityx.topAt(x,z);
     return -1;
   }
   const idx = {
@@ -68,7 +69,7 @@ export function footprintIndex(world = {}) {
     landmarkAt: lmAt,
     topAt,
     // Điểm (x,z) có nằm trong nhà thật/địa danh không (cho chỗ xuống xe, người đi bộ).
-    blocked(x, z) { return bAt(x, z) >= 0 || !!lmAt(x, z); },
+    blocked(x, z) { return bAt(x, z) >= 0 || !!lmAt(x, z) || !!(world.cityx && world.cityx.topAt(x,z)>=0); },
     // CẦN BOOM CAMERA: tia từ tâm nhìn T theo hướng đơn vị (dx,dy,dz) dài maxD — trả độ dài cho phép (≥ minD).
     // Raymarch 2D bước 0,45 m trên lưới footprint (đo: ~80 mẫu × vài nhà/ô ≈ 20-40 µs/khung).
     boom(tx, ty, tz, dx, dy, dz, maxD, minD = 1.2) {

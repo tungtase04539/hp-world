@@ -40,11 +40,19 @@ export function createCityxLoader({tier,tiles,load,build,publish,remove,now=()=>
     }
   }
   function pump() {
-    if(!building||disposed)return;
+    if(!building||building.waiting||disposed)return;
     const begin=now();
     try {
       do {
         const r=building.iterator.next();
+        if(!r.done&&r.value?.then){
+          const task=building;task.waiting=true;
+          r.value.then(()=>{if(building===task)task.waiting=false;},error=>{
+            if(building!==task)return;
+            task.iterator.return?.();building=null;failures.set(task.tile.key,now()+5000);
+            if(stats.errors.length<20)stats.errors.push(`${task.tile.key}: ${error.message}`);
+          });break;
+        }
         if(r.done){
           const {tile}=building;building=null;
           const {value,cost}=r.value,used=totals();

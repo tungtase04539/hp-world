@@ -716,6 +716,7 @@ export async function buildWorld(scene, prog = () => {}) {
       }
     }
     if (_fabCollide) _fabCollide(p, pr);
+    if (world.cityx) world.cityx.collide(p, pr);
   };
   // Ô trống cho vật bán kính r? (không dính collider tròn lẫn nhà thật). Dùng cho mọi code ĐẶT VẬT sau khi dựng phố.
   world.isFree = (x, z, r = 0.45) => {

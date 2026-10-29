@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {cityxEnabled,cityxBudget,cityxSelect,cityxOwnsDetail} from '../js/cityx_policy.js';
 import {createCityxLoader} from '../js/cityx_loader.js';
+import fs from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 const tiles=Array.from({length:30},(_,i)=>({x:i,z:4,key:`${i},4`,triangles:20000,calls:8,bytes:2e6}));
 const p={x:1400,z:1900},c={...p,y:8};
 test('release is opt in; only the explicit flag enables CITYX',()=>{
@@ -49,4 +52,18 @@ test('actual geometry exceeding estimate is disposed without hiding HLOD',async(
   const loader=createCityxLoader({tier:0,tiles,load:async()=>({}),build:function*(){return {value:{dispose(){disposed++;}},cost:{triangles:1e9,calls:1,bytes:1}};},
     publish(){assert.fail('over budget publication');},remove(){}});
   loader.update(p,c);await flush();loader.pump();assert.equal(disposed,1);assert.equal(loader.stats().resident,0);loader.dispose();
+});
+test('pending shader compilation yields frames and cancellation disposes staging',async()=>{
+  let finish,disposed=0,published=0;
+  const loader=createCityxLoader({tier:2,tiles,load:async()=>({}),build:function*(){try{yield new Promise(r=>finish=r);return {value:{dispose(){}},cost:{triangles:1,calls:1,bytes:1}};}finally{disposed++;}},
+    publish(){published++;},remove(){}});
+  loader.update(p,c);await flush();loader.pump();for(let i=0;i<20;i++)loader.pump();assert.equal(published,0);
+  loader.update(p,{...c,y:2000});assert.equal(disposed,1);finish();await flush();loader.pump();assert.equal(published,0);loader.dispose();
+});
+test('every original mapdata export remains byte identical to pinned tonghop',()=>{
+  const old=execFileSync('git',['show','5c0b443a:js/mapdata.js'],{maxBuffer:16*1024*1024}).toString('utf8');
+  const current=fs.readFileSync(new URL('../js/mapdata.js',import.meta.url),'utf8');
+  const hash=s=>createHash('sha256').update(s.replace(/\r\n/g,'\n')).digest('hex');
+  assert.equal(hash(current.replace(/\n\/\/ CITYX additive OSM roads[\s\S]*$/,'')),hash(old),'all original exports, allowing Windows checkout line endings');
+  assert.equal(/export const BUILD_RADIUS = 1600/.test(fs.readFileSync(new URL('../js/world.js',import.meta.url),'utf8')),true);
 });
