@@ -11,6 +11,14 @@ export function createJunctionControl(graph, roadNet = {}) {
       spec:{trim:a.trim ?? a.setback,zebra:a.zebra,stop:a.stop}}))
   }));
   const p = {}, q = {}, exitArm = new Map();
+  const boxGrid=new Map(),gridSize=64;
+  function indexBoxes(){boxGrid.clear();for(const j of state.keys()){
+    const r=j.rad+8;
+    for(let x=Math.floor((j.x-r)/gridSize);x<=Math.floor((j.x+r)/gridSize);x++)for(let z=Math.floor((j.z-r)/gridSize);z<=Math.floor((j.z+r)/gridSize);z++){
+      const k=x+','+z;let list=boxGrid.get(k);if(!list)boxGrid.set(k,list=[]);list.push(j);
+    }
+  }}
+  const nearby=(x,z)=>boxGrid.get(Math.floor(x/gridSize)+','+Math.floor(z/gridSize))||[];
   class Pedestrians extends Map { add(v) { this.set(v, null); return this; } }
   const state = new Map(), queues = new Map(), tails = new Map(), loads = new Map();
   const laneTails = new Map(), laneFronts = new Map(), occupancy = new Map(), pending = new Map(), starts = new Map();
@@ -35,7 +43,7 @@ export function createJunctionControl(graph, roadNet = {}) {
   }
   function nearestBox(e,dir){
     edgePoint(e,dir,e.L,p);edgePoint(e,dir,0,q);let best=null,score=Infinity;
-    for(const j of state.keys()){
+    for(const j of nearby(p.x,p.z)){
       if(e.ys&&Math.abs(e.ys[dir?0:e.ys.length-1]-(j.h??2)-.11)>1)continue;
       const d=boxDistance(j,p.x,p.z);
       if(!insideBox(j,p.x,p.z,2)||boxDistance(j,q.x,q.z)<=d||insideBox(j,q.x,q.z))continue;
@@ -43,7 +51,7 @@ export function createJunctionControl(graph, roadNet = {}) {
     }return best;
   }
   function internal(ref){if(internalRefs.has(ref))return internalRefs.get(ref);const e=graph.edges[ref>>1];edgePoint(e,ref&1,0,p);edgePoint(e,ref&1,e.L,q);
-    for(const j of state.keys())if(insideBox(j,p.x,p.z,2)&&insideBox(j,q.x,q.z,2)){internalRefs.set(ref,j);return j;}internalRefs.set(ref,null);return null;
+    for(const j of nearby(p.x,p.z))if(insideBox(j,p.x,p.z,2)&&insideBox(j,q.x,q.z,2)){internalRefs.set(ref,j);return j;}internalRefs.set(ref,null);return null;
   }
   for (const j of junctions) {
     if (j.degenerate || j.nSt < 3) continue;
@@ -59,13 +67,14 @@ export function createJunctionControl(graph, roadNet = {}) {
     j.members.push({x:n.x,z:n.z,rad:2,h:j.h,signal:false,plan:j.plan,arms:[]});
     j.rad=Math.max(j.rad,Math.hypot(n.x-j.x,n.z-j.z)+2);
   }
+  indexBoxes();
   for (let ei = 0; ei < graph.edges.length; ei++) for (let dir = 0; dir < 2; dir++) {
     const e = graph.edges[ei];
     const endY=e.ys?(dir?e.ys[0]:e.ys[e.ys.length-1]):null;
     edgePoint(e, dir, e.L, p);
     const nearest=nearestBox(e,dir);edgePoint(e,dir,e.L,p);
     let best = null, score = Infinity,walkBest=null,walkScore=Infinity;
-    for (const j of state.keys()) {
+    for (const j of nearby(p.x,p.z)) {
       if(endY!=null && Math.abs(endY-(j.h??2)-.11)>1)continue;
       if (Math.hypot(j.x-p.x,j.z-p.z) > Math.max(16,j.rad+6)) continue;
       for (const a of j.arms) {
@@ -113,38 +122,65 @@ export function createJunctionControl(graph, roadNet = {}) {
     state.set(j,{owner:null,owners:new Set(),movements:new Map(),pedestrians:new Pedestrians(),approaching:[],progressAt:null,deadlocks:0});
     for(const a of arms){const key=a.ref^1,e=graph.edges[key>>1];if(!controls.has(key)&&directionAllowed(e,key&1)&&e.L>15)controls.set(key,{j,stop:Math.max(1,e.L-j.rad-2),phase:0,jx:j.x,jz:j.z,a});}
   }
-  internalRefs.clear();fillCoverage();
+  indexBoxes();internalRefs.clear();fillCoverage();
   for(let ei=0;ei<graph.edges.length;ei++)for(const dir of [0,1]) {
     const e=graph.edges[ei];edgePoint(e,dir,0,p);
     let best=Infinity;
-    for(const j of state.keys()) {
+    for(const j of nearby(p.x,p.z)) {
       const d=boxDistance(j,p.x,p.z);if(!insideBox(j,p.x,p.z,2)||d>=best)continue;
       starts.set(ei*2+dir,j);best=d;
       for(const a of j.arms)if(p.tx*a.d[0]+p.tz*a.d[1]>.85){exitArm.set(ei*2+dir,a);break;}
     }
   }
-  // Metered storage, including cars still crossing upstream. Reservations persist
-  // until the body is actually on the exit, independently of whole-box ownership.
-  function exitRoom(a,next=a.next) {
-    if(!next || next.blocked)return {ok:false,free:0,need:Infinity};
-    const e=graph.edges[next.e],ref=next.e*2+next.dir;
-    if(!e)return {ok:false,free:0,need:Infinity};
-    const lane=laneOf(a,e,next.dir),tail=laneTails.get(laneKey(ref,lane));
-    const release=Math.min(10,(a.rb||6)+(a.type==='car'?3:2),.8*e.L);
-    const need=release+2*vehicleHalfLength(a)+1.5;
-    let free=tail&&tail!==a ? tail.s-vehicleHalfLength(tail) : e.L;
-    const own=pending.get(a);
-    free-=(reserved.get(laneKey(ref,lane))||0)-(own?.next===ref&&own.lane===lane?body(a):0);
-    // Internal connectors are transit, never storage. Require a free continuation.
-    const j=starts.get(ref),far=graph.nodes?.[next.dir?e.a:e.b];
-    const internal=j&&far&&insideBox(j,far.x,far.z);
-    if(e.L<2*body(a)) {
-      if(tail&&tail!==a&&(tail.stationary||0)>1)return {ok:false,free,need,tail};
-      const outs=(far?.out||[]).filter(r=>(r>>1)!==next.e&&directionAllowed(graph.edges[r>>1],r&1));
-      const downstream=outs.some(r=>{const ee=graph.edges[r>>1],ln=Math.min(lane,lanes(ee,r&1)-1),tt=laneTails.get(laneKey(r,ln));return ee.L>=need&&(tt?tt.s-vehicleHalfLength(tt):ee.L)-(reserved.get(laneKey(r,ln))||0)>=need;});
-      return {ok:free>=e.L-1&&downstream,free,need:e.L-1,tail};
+  const routeCache=new Map();
+  function routeFor(a,next=a.next){
+    if(!next||next.blocked)return null;
+    const first=next.e*2+next.dir,j=starts.get(first),entryLane=laneOf(a,graph.edges[next.e],next.dir);
+    const key=a.e+':'+first+':'+entryLane+':'+(a.type==='car'?1:0);
+    if(routeCache.has(key))return routeCache.get(key);
+    const seen=new Set([a.e]),chain=[];let ref=first,lane=entryLane;
+    for(let depth=0;depth<12;depth++){
+      const e=graph.edges[ref>>1],dir=ref&1;chain.push({ref,lane});seen.add(ref>>1);
+      const node=graph.nodes?.[dir?e.a:e.b];
+      if(!node||(!j||!insideBox(j,node.x,node.z))&&e.L>=2*body(a))break;
+      edgePoint(e,dir,e.L,p);const tx=p.tx,tz=p.tz;
+      let best=null,score=-Infinity;
+      for(const nr of node.out){const ne=graph.edges[nr>>1],nd=nr&1;
+        if(seen.has(nr>>1)||!directionAllowed(ne,nd))continue;
+        edgePoint(ne,nd,0,q);const cos=tx*q.tx+tz*q.tz,turn=tx*q.tz-tz*q.tx;
+        if(cos<-.8||!turnAllowed(e,dir,lane,cos>.7?'through':turn>0?'right':'left')||lanes(e,dir)>1&&cos<.7&&(turn>0?lane!==lanes(e,dir)-1:lane!==0))continue;
+        const sc=cos+Math.min(ne.L,50)*.001;
+        if(sc>score){score=sc;best=nr;}
+      }
+      if(best==null){routeCache.set(key,null);return null;}
+      ref=best;lane=Math.min(lane,lanes(graph.edges[ref>>1],ref&1)-1);
     }
-    return {ok:free>=need,free,need,tail};
+    const result=Object.freeze(chain.map(Object.freeze));routeCache.set(key,result);return result;
+  }
+  function commitRoute(a){
+    const chain=routeFor(a);if(!chain)return null;
+    let current=a.next;
+    for(let i=0;i<chain.length;i++){
+      current.lane=chain[i].lane;
+      if(i+1<chain.length){const prev=chain[i],n=chain[i+1],e=graph.edges[prev.ref>>1],ne=graph.edges[n.ref>>1];
+        edgePoint(e,prev.ref&1,e.L,p);edgePoint(ne,n.ref&1,0,q);
+        current.follow={e:n.ref>>1,dir:n.ref&1,lane:n.lane,cos:p.tx*q.tx+p.tz*q.tz,turn:p.tx*q.tz-p.tz*q.tx,side:0};current=current.follow;
+      }
+    }
+    a.next.chain=chain;return chain;
+  }
+  // Reserve the actual final storage lane, never an unrelated free continuation.
+  function exitRoom(a,next=a.next) {
+    const chain=routeFor(a,next);if(!chain)return {ok:false,free:0,need:Infinity};
+    let result;
+    for(let i=0;i<chain.length;i++){
+      const {ref,lane}=chain[i],e=graph.edges[ref>>1],tail=laneTails.get(laneKey(ref,lane));
+      const release=Math.min(10,(a.rb||6)+(a.type==='car'?3:2),.8*e.L),need=i===chain.length-1?release+body(a):Math.min(e.L-1,body(a));
+      const own=pending.get(a);let free=tail&&tail!==a?tail.s-vehicleHalfLength(tail):e.L;
+      free-=(reserved.get(laneKey(ref,lane))||0)-(own?.next===ref&&own.lane===lane?body(a):0);
+      result={ok:free>=need,free,need,tail,ref,lane};if(!result.ok)return result;
+    }
+    return result;
   }
   function spawnAllowed(a) {
     const e=graph.edges[a.e],ref=a.e*2+a.dir,start=starts.get(ref),c=controls.get(ref),half=vehicleHalfLength(a);
@@ -181,7 +217,7 @@ export function createJunctionControl(graph, roadNet = {}) {
       const exitLat=en?Math.max(left+half+.15,Math.min(left+width-half-.15,left+.5*width+((a.latCur??entryCenter)-entryCenter)*width/entryWidth)):0;
       Object.assign(m,{assignedLane:a.next?.lane,approach,next,e:a.e,dir:a.dir,nextE:a.next?.e,nextDir:a.next?.dir,
         straight:(a.next?.cos??0)>.7,rank:(a.next?.cos??0)>.7||(a.next?.turn??0)>0?1:2,
-        halfWidth:a.type==='car'?1:.48,entryLane,exitLane,entryLat:a.latCur,exitLat});
+        chain:routeFor(a),halfWidth:a.type==='car'?1:.48,entryLane,exitLane,entryLat:a.latCur,exitLat});
     }return m;
   }
   function release(a,j=a.movement?.junction){const s=state.get(j);if(s){s.owners.delete(a);const m=s.movements.get(a);if(m)m.active=false;s.movements.delete(a);}releasePending(a);}
@@ -221,14 +257,27 @@ export function createJunctionControl(graph, roadNet = {}) {
     edgePoint(e,a.dir,e.L,p);edgePoint(en,ref&1,0,q);const cos=p.tx*q.tx+p.tz*q.tz,turn=p.tx*q.tz-p.tz*q.tx,lane=laneOf(a,e,a.dir),n=lanes(e,a.dir);
     return cos>=-.8&&turnAllowed(e,a.dir,lane,cos>.7?'through':turn>0?'right':'left')&&(!(n>1&&cos<.7)||(turn>0?lane===n-1:lane===0));
   }
+  const ringChecks=new Map(),waitGraph=new Map();
   function breakRings(agents,seconds=trafficNow()){
+    let escalations=0;
+    for(const [a,check] of ringChecks){
+      const admitted=a.movement?.active&&a.movement.grantAt>=check.at&&a.movement.next!==check.next;
+      if(a.kill||admitted||Math.hypot(a.x-check.x,a.z-check.z)>=1){ringChecks.delete(a);a.ringNoActionAt=null;continue;}
+      if(seconds-check.at<10)continue;
+      // An unsuccessful replan cannot indefinitely reset the recovery clock.
+      ringChecks.delete(a);a.ringNoActionAt??=seconds;a.ringFailedAt=seconds;
+      if(!a.controlPassed){release(a);a.replanRequest=true;escalations++;}
+    }
     const fronts=new Set();for(const a of laneFronts.values())if(!a.kill&&(a.stationary||0)>15)fronts.add(a);
     for(const s of state.values())for(const a of s.owners)if(!a.kill&&(a.stationary||0)>15)fronts.add(a);
-    const waits=new Map();
-    for(const a of fronts){const bs=new Set();if(fronts.has(a.leader))bs.add(a.leader);
+    const waits=waitGraph;waits.clear();
+    for(const a of fronts){const bs=new Set();
+      for(const blocker of [a.leader,a.kinematicBlocker,a.slotBlocker,a.rollbackBlocker])if(blocker&&!blocker.kill)bs.add(blocker);
       const c=controls.get(a.e*2+a.dir),s=c&&state.get(c.j),m=c&&movementOf(a,c);
       if(s)for(const b of s.owners){if(a===b||!fronts.has(b))continue;const bm=s.movements.get(b),hit=conflicts.conflict(bm,m);if(hit&&movementPosition(b,bm)<hit.pA+vehicleHalfLength(b)+1)bs.add(b);}
-      if(a.next){const room=exitRoom(a);if(!room.ok&&fronts.has(room.tail))bs.add(room.tail);}
+      if(a.next){const room=exitRoom(a);if(!room.ok&&room.tail)bs.add(room.tail);
+        if(!room.ok)for(const b of pendingByLane.get(laneKey(room.ref,room.lane))||[])if(b!==a)bs.add(b);}
+      if(s&&a.holdReason==='ped')for(const ped of s.pedestrians.keys())bs.add(ped);
       waits.set(a,bs);
     }
     const mark=new Map(),stack=[],cycles=[];let budget=4096;
@@ -239,19 +288,20 @@ export function createJunctionControl(graph, roadNet = {}) {
     for(const a of fronts)if(!mark.has(a))visit(a);
     let actions=0;
     for(const cycle of cycles){let changed=false;
-      for(const a of cycle){const e=graph.edges[a.e];if(a.controlPassed||e.L-a.s<=(a.rb||6)+2)continue;
+      for(const a of cycle){const e=graph.edges[a.e];if(a.controlPassed||ringChecks.has(a)||a.ringFailedAt!=null&&seconds-a.ringFailedAt<10||e.L-a.s<=(a.rb||6)+2)continue;
         const node=graph.nodes?.[a.dir?e.a:e.b];
         if(node?.out.some(r=>(r>>1)!==a.e&&r!==((a.next?.e??-1)*2+(a.next?.dir||0))&&legalAlternate(a,r)&&exitRoom(a,{e:r>>1,dir:r&1}).ok)){
-          a.replanRequest=true;a.ringActionAt=seconds;changed=true;break;
+          a.replanRequest=true;a.ringActionAt=seconds;
+          ringChecks.set(a,{at:seconds,x:a.x,z:a.z,next:a.next?.e*2+(a.next?.dir||0)});changed=true;break;
         }
       }
-      if(!changed){const pre=cycle.filter(a=>!a.controlPassed&&graph.edges[a.e].L-a.s>(a.rb||6)+2&&state.get(a.movement?.junction)?.owners.has(a)).sort((a,b)=>(a.stationary||0)-(b.stationary||0)||b.audioId-a.audioId);
+      if(!changed){const pre=cycle.filter(a=>!a.controlPassed&&graph.edges[a.e].L-a.s>(a.rb||6)+2&&state.get(a.movement?.junction)?.owners.has(a)).sort((a,b)=>(b.movement?.grantAt??-Infinity)-(a.movement?.grantAt??-Infinity)||b.audioId-a.audioId);
         if(pre.length){release(pre[0]);pre[0].ringActionAt=seconds;changed=true;}
       }
       if(changed){actions++;for(const a of cycle){a.ringActionAt=seconds;a.ringNoActionAt=null;}}
       else for(const a of cycle)a.ringNoActionAt??=seconds;
     }
-    return {cycles:cycles.length,actions};
+    return {cycles:cycles.length,actions:actions+escalations};
   }
   const conflicts=createMovementConflicts(graph,controls);
   function movementConflict(a,b) {
@@ -266,7 +316,7 @@ export function createJunctionControl(graph, roadNet = {}) {
     if(a.controlPassed===c) {a.stopAt=Infinity;return Infinity;}
     if(distance < -.5) {
       const s=state.get(c.j),m=movementOf(a,c);a.controlPassed=c;a.stopAt=Infinity;
-      if(!s.owners.has(a)){a.movement={...m,active:true,junction:c.j};s.owners.add(a);s.movements.set(a,a.movement);}
+      if(!s.owners.has(a)){a.movement={...m,grantAt:seconds,active:true,junction:c.j};s.owners.add(a);s.movements.set(a,a.movement);}
       return Infinity;
     }
     const phase=signalPhase(c,seconds);
@@ -313,11 +363,12 @@ export function createJunctionControl(graph, roadNet = {}) {
       // One conflicting movement at a time, released by position, never by a ghost timer.
       s.owner=a;if(c.j.merge)s.lastMergeApproach=candidate.approach;
       if(!s.owners.has(a)) {
-        a.movement={...candidate,active:true,junction:c.j,progress:0,lastRef:a.e*2+a.dir};
+        commitRoute(a);
+        a.movement={...candidate,grantAt:seconds,active:true,junction:c.j,progress:0,lastRef:a.e*2+a.dir};
         a.exitSlot={lane:candidate.exitLane,lat:candidate.exitLat,ref:candidate.next};
         if(a.next)a.next.lane=candidate.exitLane;
         s.owners.add(a);s.movements.set(a,a.movement);
-        const ee=graph.edges[a.next?.e];if(ee)reserve(a,{next:a.next.e*2+a.next.dir,lane:laneOf(a,ee,a.next.dir)});
+        const storage=exitRoom(a);if(storage.ok)reserve(a,{next:storage.ref,lane:storage.lane});
       }
       if(s.forced===a)s.forced=null;a.permWait=0;
       if(distance<=.15) a.controlPassed=c;
@@ -335,7 +386,7 @@ export function createJunctionControl(graph, roadNet = {}) {
   function prepare(agents, seconds = trafficNow()) {
     prepared=true;
     queues.clear();tails.clear();loads.clear();laneTails.clear();laneFronts.clear();occupancy.clear();
-    for(const [a,m] of pending){if(a.kill||a.e*2+a.dir===m.next&&!internal(m.next)||a.next?.blocked)releasePending(a);else if(a.e*2+a.dir===m.next&&a.next)reserve(a,{next:a.next.e*2+a.next.dir,lane:laneOf(a,graph.edges[a.next.e],a.next.dir)});}
+    for(const [a,m] of pending){if(a.kill||a.e*2+a.dir===m.next&&!internal(m.next)||a.next?.blocked)releasePending(a);}
     for(const s of state.values()){s.approaching.length=0;if(s.progressAt==null||seconds<s.progressAt)s.progressAt=seconds;}
     for(const a of agents) {
       if(a.type==='walk')continue;
@@ -366,5 +417,5 @@ export function createJunctionControl(graph, roadNet = {}) {
     }return bad;
   }
 
-  return { controls, walkControls, limit, state, safeToCross, prepare, loads, queues, tails, exitArm, uncontrolledApproaches, conflictTable, movementConflict, exitRoom, spawnAllowed, walkerSpawnAllowed, noteSpawn, pending, reserved, pendingByLane, release, internal, nearestBox, breakRings, ownersTowards };
+  return { controls, walkControls, limit, state, safeToCross, prepare, loads, queues, tails, exitArm, uncontrolledApproaches, conflictTable, movementConflict, exitRoom, spawnAllowed, walkerSpawnAllowed, noteSpawn, pending, reserved, pendingByLane, release, internal, nearestBox, breakRings, ownersTowards, routeFor, commitRoute, movementOf, movementPosition, conflicts, waitGraph, ringChecks };
 }

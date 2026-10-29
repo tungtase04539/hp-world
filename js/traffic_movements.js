@@ -7,7 +7,7 @@ export function createMovementConflicts(graph,controls) {
   const paths=new Map(),pairs=new Map(),p={};
   const count=(e,dir)=>Math.max(1,Math.min(6,(dir?e.traffic?.backward:e.traffic?.forward)||(e.oneway?e.traffic?.lanes:Math.floor((e.traffic?.lanes||2)/2))||1));
   const lat=(e,dir,lane)=>(e.oneway?-e.hw:0)+(lane+.5)*(e.oneway?2*e.hw:e.hw)/count(e,dir);
-  const key=m=>m.approach*4096+m.next;
+  const key=m=>m.approach+':'+(m.chain?.map(v=>v.ref).join(',')||m.next);
   function path(m) {
     const k=key(m);if(paths.has(k))return paths.get(k);
     const e=graph.edges[m.e],en=graph.edges[m.nextE],c=controls.get(m.approach),out=[];
@@ -23,19 +23,21 @@ export function createMovementConflicts(graph,controls) {
         else {const ee=u<0?e:en,d=u<0?m.dir:m.nextDir;edgePoint(ee,d,u<0?at:u,p);const l=u<0?lat(e,m.dir,li):lat(en,m.nextDir,lo);p.x-=p.tz*l;p.z+=p.tx*l;}
         const pt={x:p.x,z:p.z,pos:at-c.stop};if(last)segments.push([last,pt]);last=pt;
       }
-      // Conservatively include each legal continuation through internal connectors.
-      const extend=(ref,base,seen,depth)=>{
-        const ee=graph.edges[ref>>1],dir=ref&1,far=graph.nodes?.[dir?ee.a:ee.b];
-        if(!far||!insideBox(c.j,far.x,far.z)||depth>6)return;
-        for(const next of far.out){if(seen.has(next>>1)||!directionAllowed(graph.edges[next>>1],next&1))continue;
-          const ne=graph.edges[next>>1],nd=next&1;
-          for(let nl=0;nl<count(ne,nd);nl++){
-            let prev=null;for(let s=0;s<=Math.min(ne.L,c.j.rad+3);s+=.75){edgePoint(ne,nd,s,p);const l=lat(ne,nd,nl),pt={x:p.x-p.tz*l,z:p.z+p.tx*l,pos:base+s};if(prev)segments.push([prev,pt]);prev=pt;}
-          }
-          extend(next,base+ne.L,new Set([...seen,next>>1]),depth+1);
+      // Continue only along the route committed at admission. Lane-count changes
+      // retain the chosen slot; other possible exits do not occupy this path.
+      let base=e.L-c.stop+en.L;
+      for(let i=1;i<(m.chain?.length||0);i++){
+        const prev=m.chain[i-1],cur=m.chain[i],pe=graph.edges[prev.ref>>1],ne=graph.edges[cur.ref>>1],nd=cur.ref&1;
+        const pl=Math.min(lo,count(pe,prev.ref&1)-1),nl=Math.min(lo,count(ne,nd)-1),r=Math.max(1.5,Math.min(6,pe.L*.4,ne.L*.4));
+        let last=null;
+        for(let u=-r;u<=Math.min(ne.L,c.j.rad+3)+.74;u+=.75){
+          const at=Math.min(u,Math.min(ne.L,c.j.rad+3));
+          if(at<=r)laneTurnPoint(pe,prev.ref&1,ne,nd,at,r,lat(pe,prev.ref&1,pl),lat(ne,nd,nl),p);
+          else {edgePoint(ne,nd,at,p);const l=lat(ne,nd,nl);p.x-=p.tz*l;p.z+=p.tx*l;}
+          const pt={x:p.x,z:p.z,pos:base+at};if(last)segments.push([last,pt]);last=pt;
         }
-      };
-      extend(m.next,e.L-c.stop+en.L,new Set([m.e,m.nextE]),0);
+        base+=ne.L;
+      }
       out.push({entryLane:li,exitLane:lo,segments});
     }
     paths.set(k,out);return out;
@@ -60,7 +62,8 @@ export function createMovementConflicts(graph,controls) {
       const flips=(a.entryLat-b.entryLat)*(a.exitLat-b.exitLat)<-.01;
       const clearance=(a.halfWidth??.48)+(b.halfWidth??.48)+.3;
       const collides=a.next===b.next&&Math.abs(a.exitLat-b.exitLat)<clearance&&Math.abs(a.entryLat-b.entryLat)>=clearance;
-      if(!flips&&!collides)return null;
+      const diverges=a.next!==b.next&&Math.abs(a.entryLat-b.entryLat)<clearance;
+      if(!flips&&!collides&&!diverges)return null;
       return {pA:graph.edges[a.e].L-controls.get(a.approach).stop+8,pB:graph.edges[b.e].L-controls.get(b.approach).stop+8};
     }
     const ka=key(a),kb=key(b),pair=pairs.get(ka)?.get(kb);

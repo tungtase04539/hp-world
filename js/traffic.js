@@ -535,12 +535,31 @@ export function createTraffic(scene, world, opts = {}) {
     }
     return true;
   }
+  const probe={},probeP={},probeQ={};
+  function pathThreat(a,b,look){
+    Object.assign(probe,a);let previous=0;
+    for(let distance=.5;distance<=look;distance+=.75){
+      probe.s=a.s+distance;
+      const e=edges[a.e];
+      if(probe.s>=e.L&&a.next&&!a.next.blocked){
+        probe.prev={e:a.e,dir:a.dir};probe.prevRb=a.rb;probe.prevLat=a.latCur;
+        probe.s-=e.L;probe.e=a.next.e;probe.dir=a.next.dir;probe.next=a.next.follow||null;
+        probe.latCur=latFor(a,edges[probe.e],0,probe.dir,a.next.lane)+(a.next.offset||0);
+      }
+      place(probe,probeP);probe.s+=.05;place(probe,probeQ);probe.s-=.05;
+      const h=Math.atan2(probeQ.x-probeP.x,probeQ.z-probeP.z);
+      if(vehicleOverlap(a,b,probeP.x,probeP.z,h))return distance;
+      previous=distance;
+      probe.e=a.e;probe.dir=a.dir;probe.prev=a.prev;probe.next=a.next;probe.latCur=a.latCur;
+    }
+    return Infinity;
+  }
   let honk = 0;
   function followLimit(a, px, pz) {
     const fx = Math.sin(a.h), fz = Math.cos(a.h);
     const look = Math.min(23, 7 + a.v * 1.5), halfW = a.type === 'car' ? 1.5 : 0.75;
     let lim = a.vmax;
-    a.leader=null;
+    a.leader=null;a.kinematicBlocker=null;a.slotBlocker=null;
     a.curveStopAt=Infinity;
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
       const l = hmap.get(hk(a.x + i * HC, a.z + j * HC)); if (!l) continue;
@@ -554,9 +573,10 @@ export function createTraffic(scene, world, opts = {}) {
         const changed=b.prev&&b.prev.e===a.e&&b.prev.dir===a.dir;
         const diverging=a.next&&(changed?b.e!==a.next.e||b.dir!==a.next.dir:
           b.e===a.e&&b.dir===a.dir&&b.next&&(b.next.e!==a.next.e||b.next.dir!==a.next.dir));
-        if(diverging&&Math.abs(a.latCur-(changed?(b.prevLat??b.latCur):b.latCur))<(a.type==='car'?1:.48)+(b.type==='car'?1:.48)+.3&&((changed&&b.s<(b.prevRb||6)+vehicleHalfLength(b)+2)||
+        const uturn=a.next?.cos<-.8&&(changed||b.e===a.e&&b.dir===a.dir&&b.next?.cos<-.8);
+        if((diverging||uturn)&&Math.abs(a.latCur-(changed?(b.prevLat??b.latCur):b.latCur))<(a.type==='car'?1:.48)+(b.type==='car'?1:.48)+.3&&((changed&&b.s<(b.prevRb||6)+vehicleHalfLength(b)+2)||
           (!changed&&(b.s>a.s||b.s===a.s&&b.audioId<a.audioId)&&b.s>edges[a.e].L-2*(a.rb||6)-4))) {
-          a.curveStopAt=Math.min(a.curveStopAt,edges[a.e].L-(a.rb||6)-vehicleHalfLength(a)-2);
+          a.curveStopAt=Math.min(a.curveStopAt,edges[a.e].L-(uturn?2:1)*(a.rb||6)-vehicleHalfLength(a)-2);a.slotBlocker=b;
         }
         if(b.e===a.e&&b.dir===a.dir) {
           const turnZone=a.s>edges[a.e].L-(a.rb||6)-8||a.s<(a.prevRb||0)+8;
@@ -578,7 +598,8 @@ export function createTraffic(scene, world, opts = {}) {
           if(b.e===a.e && b.dir===a.dir && b.s>a.s && (!a.leader || b.s<a.leader.s))a.leader=b;
           lim = Math.min(lim, gap <= 0 ? 0 : followingSpeed(a.v, a.vmax, b.v, gap));
         } else if (ahead < len + 1.5 || ahead < 16 && !a.movement?.active && yieldsTo(a,b,edges[a.e],edges[b.e])) {                     // cắt ngang/ngược chiều sát mũi → nhường
-          lim = Math.min(lim, Math.max(0, (ahead-len-1)*.7));
+          const threat=pathThreat(a,b,Math.min(look,Math.max(len+2,a.v*a.v/7+2)));
+          if(Number.isFinite(threat)){const cap=Math.max(0,(threat-1)*.7);if(cap<lim){lim=cap;a.kinematicBlocker=b;}}
         }
       }
     }
@@ -605,7 +626,7 @@ export function createTraffic(scene, world, opts = {}) {
         const s0 = bx * fz - bz * fx, s1 = ex * fz - ez * fx;   // lệch ngang bây giờ / 1,2 s nữa
         const w = wHalf + 0.45;
         if ((s0 > w && s1 > w) || (s0 < -w && s1 < -w)) continue;   // cả 2 thời điểm cùng ở ngoài một bên
-        lim = Math.min(lim, Math.max(0, (ahead - wStop) * 0.8));
+        const cap=Math.max(0,(ahead-wStop)*.8);if(cap<lim){lim=cap;a.kinematicBlocker=b;}
       }
     }
     return lim;
@@ -885,14 +906,14 @@ export function createTraffic(scene, world, opts = {}) {
     if (a.s >= e.L) {
       const nx = a.next || chooseNext(a);
       a.prev = { e: a.e, dir: a.dir }; a.prevRb = a.rb; a.prevLat = a.latCur + a.pk;
-      a.controlPassed = null; a.exitSlot=null; a.amberStop = null; a.stopDistance = Infinity; a.stopAt = Infinity; a.crossDone = false; a.s -= e.L; a.e = nx.e; a.dir = nx.dir; a.next = null;
+      a.controlPassed = null; a.exitSlot=null; a.amberStop = null; a.stopDistance = Infinity; a.stopAt = Infinity; a.crossDone = false; a.s -= e.L; a.e = nx.e; a.dir = nx.dir; a.next = nx.follow || null;
       if (nx.side) a.side = nx.side;
       a.routeLane=null;a.laneCarry=nx.offset||0;
       if(a.type!=='walk'&&nx.lane!=null)a.lane=nx.lane;
       const en = edges[a.e];
       a.latCur = latFor(a, en)+(nx.offset||0);
       if (a.type !== 'walk') a.vmax = vmaxFor(a, en);
-      a.rb = Math.max(1.5, Math.min(a.type === 'walk' ? 3.5 : 6, en.L * 0.4));
+      a.rb = a.next ? Math.max(1.5,Math.min(Math.max(6,Math.abs(a.latCur)+4,Math.abs(latFor(a,edges[a.next.e],0,a.next.dir,a.next.lane))+4),en.L*.4,edges[a.next.e].L*.4)) : Math.max(1.5, Math.min(a.type === 'walk' ? 3.5 : 6, en.L * 0.4));
       if (a.prevRb > en.L * 0.45) a.prevRb = Math.max(1, en.L * 0.45);
     }
     // người đi bộ: không đi vào nhà thật — nép ra mép vỉa, vẫn kẹt thì quay đầu
@@ -952,7 +973,7 @@ export function createTraffic(scene, world, opts = {}) {
           if(!vehicleOverlap(a,b,_p.x,_p.z,a.h))continue;
           const oldDistance=(b.x-a.x)**2+(b.z-a.z)**2,newDistance=(b.x-_p.x)**2+(b.z-_p.z)**2;
           if(vehicleOverlap(a,b,a.x,a.z,saved.h) && newDistance>oldDistance+.00001)continue;
-          collision=true;break;
+          a.rollbackBlocker=b;collision=true;break;
         }
         if(!collision || attempt || a.e!==saved.e || a.dir!==saved.dir || a.s<=saved.s)break;
         // A blocked lateral squeeze must not prevent a safe forward step in the current corridor.
@@ -965,7 +986,7 @@ export function createTraffic(scene, world, opts = {}) {
       if(collision){restorePose(a,saved);a.v=0;a.frozenAt??=trafficNow();a.stationary=(logicMs-a.progressAt)/1000;recoverStopped(a,px,pz);return;}
     }
     a.x = _p.x; a.z = _p.z;
-    if(d>.01)a.frozenAt=null;
+    if(d>.01){a.frozenAt=null;a.rollbackBlocker=null;}
     if(a.type!=='walk') {
       const cell=hk(a.x,a.z);
       if(cell!==a.hashKey) {
