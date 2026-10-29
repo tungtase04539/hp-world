@@ -73,6 +73,7 @@ import { initDot2Early, initDot2 } from './dot2.js';
 import { questNpcPublicPoints } from './quest_mapbridge.js';
 import { qaAllowed } from './qagate.js';
 import { PUBLIC_SOLO_SITE } from './site_mode.js';
+import { bootSession } from './boot_session.js';
 
 // QA measurement only: opt in from startup; public hosts cannot freeze gameplay.
 const params = new URLSearchParams(location.search);
@@ -88,7 +89,8 @@ const canvas = document.getElementById('scene');
 // người chơi chỉ thấy MÀN ĐEN không lời giải thích. Kiểm trên canvas TẠM: gọi getContext trên canvas game
 // là WebGLRenderer nhận lại context cũ và MẤT HẾT attribute (powerPreference/antialias — đo được).
 const _probe = document.createElement('canvas');
-if (!_probe.getContext('webgl2') && !_probe.getContext('webgl')) {
+const _probeGL = _probe.getContext('webgl2') || _probe.getContext('webgl');
+if (!_probeGL) {
   document.body.innerHTML = '<div style="font:16px/1.6 system-ui;padding:32px;max-width:640px;margin:auto;color:#eee;background:#1a1a1f;height:100vh">'
     + '<h2>😕 Trình duyệt chưa bật WebGL</h2>'
     + '<p>Phố Cảng cần WebGL để dựng hình. Thử: cập nhật trình duyệt, bật “tăng tốc phần cứng” '
@@ -96,6 +98,7 @@ if (!_probe.getContext('webgl2') && !_probe.getContext('webgl')) {
     + '<p style="opacity:.7">Browser does not support WebGL. Please update your browser or enable hardware acceleration.</p></div>';
   throw new Error('WebGL không khả dụng');
 }
+_probeGL.getExtension('WEBGL_lose_context')?.loseContext();
 // Đợt 3 WP5: hậu kỳ (TIER ≥ 2) có MSAA RIÊNG ở RT cảnh (SceneAOPass) → canvas KHÔNG antialias (trước: MSAA canvas
 // + 2 RT composer ×4 = phí 3 lần, kiểm toán §3 #39). TIER ≤ 1 vẫn không MSAA như cũ.
 const usePost = GFX.post;
@@ -1327,7 +1330,7 @@ function animate(ts) {
   // Trước Start: chưa vẽ cho tới khi compileAsync xong (driver biên dịch song song, khung đầu không khựng giây) —
   // title screen che kín cảnh. Sau Start luôn vẽ. Ảnh vệ tinh giờ CŨNG qua composer (cùng tone/grade/AO).
   if (!_warm && !started) return;
-  if (gameCtx.home?.active) { gameCtx.home.render(renderer); return; }
+  if (gameCtx.home?.active) { gameCtx.home.render(renderer); if(started)bootSession().frame(!document.hidden); return; }
   const rcam = gameCtx.photoMode?.camera || (window.__hp && window.__hp._aerialCam) || camera;
   horizonCity.update(rcam, dayNight.night, dt);
   updateHorizon(rcam, scene, groundHeightNoDeck, WORLD_BOUNDS, D13_HORIZON || horizonCity.ready, dayNight.clearAirFogDensity);
@@ -1335,6 +1338,7 @@ function animate(ts) {
   if (composer) { scenePass.camera = rcam; composer.render(); }
   else renderer.render(scene, rcam);
   gamehooks.emit('rendered');
+  if (started) bootSession().frame(!document.hidden);
   if (!_firstFrameAt) { _firstFrameAt = performance.now(); _T.firstRenderMs = Math.round(_firstFrameAt - _f0); }
 }
 let _warm = false, _firstFrameAt = 0;
@@ -1563,7 +1567,10 @@ async function startGame() {
   audio.initAudio();
   const titleScreen = document.getElementById('titleScreen');
   const fade = titleScreen.animate([{ opacity: 1 }, { opacity: 0 }], { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420 });
-  fade.finished.then(() => titleScreen.classList.add('hidden'));
+  fade.finished.then(() => {
+    titleScreen.classList.add('hidden');
+    window.dispatchEvent(new Event('hp3d:world-started'));
+  });
   document.getElementById('hud').classList.remove('hidden');
   started = true;
   horizonCity.start();
