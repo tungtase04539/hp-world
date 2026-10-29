@@ -62,3 +62,23 @@ test('touch coach buttons preserve contrast after the HUD card changes theme', {
     }
   }finally{await browser.close();}
 });
+
+test('wardrobe text stays readable after the live panel is embedded in the phone', {skip:!fs.existsSync(chrome)}, async()=>{
+  const {chromium}=await import(PW_URL);
+  const browser=await chromium.launch({executablePath:chrome,headless:true,args:['--disable-gpu','--disable-webgl']});
+  try{
+    const page=await browser.newPage();
+    const css=['ui3/tokens','phone','wardrobe'].map(name=>fs.readFileSync(new URL(`../css/${name}.css`,import.meta.url),'utf8')).join('\n');
+    await page.setContent(`<!doctype html><style>${css}</style><section id="phone"><div id="rpPanel"><p class="rpNote">Trang phục chỉ để vui</p><p class="rpRole">Vai nhập</p><h2 class="rpSecTitle">Trang phục</h2></div></section>`);
+    for(const theme of ['day','night']){
+      const ratios=await page.evaluate(theme=>{
+        document.documentElement.dataset.theme=theme;
+        const panel=document.getElementById('rpPanel');panel.style.background='var(--glass-solid)';
+        const lum=value=>(value.match(/[\d.]+/g)||[]).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
+        const b=lum(getComputedStyle(panel).backgroundColor);
+        return [...panel.children].map(n=>{const a=lum(getComputedStyle(n).color);return {text:n.textContent,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};});
+      },theme);
+      for(const row of ratios)assert.ok(row.ratio>=4.5,`${theme}: ${row.text} contrast ${row.ratio}`);
+    }
+  }finally{await browser.close();}
+});
