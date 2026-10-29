@@ -87,8 +87,12 @@ try{
    if(revision==='current'&&pair===revisions.lastIndexOf('current')){
     await captureWide(name,'day',x,z);
     await captureHeads(name,'day',x,z,row.views.at(-1));
-    await watchPedestrians(x,z,row.views.at(-1));
    }
+  }
+  // Finish all FPS views before the longer pedestrian observation changes run age.
+  if(revision==='current'&&pair===revisions.lastIndexOf('current'))for(const[name,x,z]of [['central',-35,79],['dbp',53,-459],['caudat',326.2171920320431,606.5328376374802]]){
+   await game.pg.evaluate(([x,z])=>{__hp.teleport(x,z,1,.3,35);},[x,z]);await game.pg.waitForTimeout(4500);
+   await watchPedestrians(x,z,row.views.find(v=>v.name===name));
   }
   await game.close();game=null;
  }
