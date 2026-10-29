@@ -65,6 +65,11 @@ test('kite fly sends the authored field ID, respects weather, and keeps the buy 
  try{await f.mount('kite');let fly=f.buttons().find(e=>e.dataset.coach==='life.kite.fly');assert.equal(fly.disabled,false);await fly.onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});assert.equal(f.requests[0].item,'square');assert.equal(f.requests[0].action,'kite');assert.ok(f.buttons().some(e=>e.textContent==='Giữ để nhả dây'));f.buttons().find(e=>e.textContent==='Thu diều').onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});f.game.dayNight.hours=22;await f.mount('kite');fly=f.buttons().find(e=>e.dataset.coach==='life.kite.fly');assert.equal(fly.disabled,true);assert.ok(f.find('hobby-shop'));}finally{f.cleanup();}
 });
 
+test('opening check-in clears a kite left by a previous leisure view',async()=>{
+ const f=await fixture({items:{life2_kite_phuong:1},pos:{x:60,z:80}});
+ try{await f.mount('kite');await f.buttons().find(e=>e.dataset.coach==='life.kite.fly').onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});const flying=()=>f.game.scene.children.reduce((n,g)=>n+(g.children?.length||0),0);assert.ok(flying()>0);await f.mount('photo');assert.equal(flying(),0);}finally{f.cleanup();}
+});
+
 test('check-in renders the real ten stamps, a current place and executes its original stamp command',async()=>{
  const f=await fixture({pos:{x:40,z:45}});try{await f.mount('photo');assert.match(text(f.root),/0\/10/);assert.equal(all(f.find('hobby-stamps')).filter(e=>e.attrs.role==='listitem').length,10);assert.ok(f.buttons().every(e=>all(e).slice(1).every(child=>child.tagName!=='button')),'route tiles must not contain nested buttons');const stamp=f.buttons().find(e=>e.dataset.coach==='life.checkin');await stamp.onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});assert.match(text(f.root),/1\/10/);assert.match(text(f.root),/Đã đóng dấu/);assert.doesNotMatch(text(f.root),/\?\?/);assert.ok(f.buttons().some(e=>e.textContent==='Chụp ảnh'));}finally{f.cleanup();}
 });
