@@ -113,6 +113,9 @@ export function initLeanHUD({hud, groups, toggles, objective, layout = null}) {
     groups.top.querySelector('.hud-body').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); prefs.statusCollapsed = true; save(); render(); }, true);
     new MutationObserver(discover).observe(document.body, {childList:true});
     new MutationObserver(() => { discover(); queueGuidance(); }).observe(sourceTitle, {childList:true});
+    // Quest distance changes independently of its title. Observe its producer
+    // directly; unchanged route visibility must never act as a polling clock.
+    if(sourceDistance)new MutationObserver(queueGuidance).observe(sourceDistance,{childList:true,characterData:true,subtree:true});
     document.addEventListener('hp:hud-objective', e => {
       const changed = objectiveData?.title !== e.detail?.title || objectiveData?.task !== e.detail?.task;
       objectiveData = {...objectiveData, ...e.detail};

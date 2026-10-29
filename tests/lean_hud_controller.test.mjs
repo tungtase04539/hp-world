@@ -54,8 +54,19 @@ function fixture(layout="phone"){
   const objective=create('section'),button=create('button'),title=create('strong'),task=create('span'),distance=create('small');
   button.className='hud-objective-open';title.textContent='Generic startup copy';button.append(title,task,distance);objective.append(button);hud.append(objective);
   initLeanHUD({hud,groups,toggles,objective,layout:{kind:layout}});
-  return {hud,groups,toggles,objective};
+  return {hud,groups,toggles,objective,distance,watches};
 }
+
+test('quest distance refreshes from its real producer without route or title churn',async()=>{
+  const {objective,distance,watches}=fixture('pc');
+  document.dispatchEvent(new CustomEvent('hp:hud-objective',{detail:{title:'Real quest',task:'Real step'}}));
+  const watch=watches.find(w=>w.node===distance);
+  assert.ok(watch,'distance source has its own observer');
+  distance.textContent='North · 405 m';watch.fn();await Promise.resolve();
+  assert.equal(objective.querySelector('.lean-guide-distance').textContent,'North · 405 m');
+  distance.textContent='North · 382 m';watch.fn();await Promise.resolve();
+  assert.equal(objective.querySelector('.lean-guide-distance').textContent,'North · 382 m');
+});
 
 test('PC fades during movement, stays awake when stopped, and loads separate device collapse choices',t=>{
   t.mock.timers.enable({apis:['setTimeout']});
