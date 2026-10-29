@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import {setFlagsFromString} from 'node:v8';
 import {openGame} from './launch.mjs';
 import {serveActivities} from './act_overlay_host.mjs';
-import {MARKET,FISHING_SPOTS} from '../../js/shared/life2.js';
+import {FISHING_SPOTS} from '../../js/shared/life2.js';
 setFlagsFromString('--no-wasm-tier-up --no-wasm-async-compilation --wasm-num-compilation-tasks=1 --no-wasm-lazy-compilation --no-wasm-code-gc');
 const {bootTestServer,getJson}=await import('../../server/test/helpers/client.mjs');
 const {guest}=await import('../../server/test/core_util.mjs');
 const port=Number(process.env.ACT_B_ONLINE_PORT||16964);
 const out=process.env.ACT_B_ONLINE_OUT||'C:/Users/Admin/hp-world-work/phaseD/ui3/act-style-b';
 fs.mkdirSync(out,{recursive:true});
-const host=await serveActivities({port});let backend,g,positionTimer;
+const host=await serveActivities({port});let backend,g;
 const report={method:'Real test PGlite/HTTP/WS and rendered browser. Initial wallet/onboarding and explicit accepted-position fixtures only. No cast/result/clock/RNG override.',receipts:[]};
 try{
  backend=await bootTestServer({INVITE_REQUIRED:'false',REGISTER_PER_IP_DAY:'1000'},{ports:{game:port+1,admin:port+2}});
@@ -28,9 +28,8 @@ try{
  const sess=backend.app.get('sessions').byAccount.get(auth.account.id);assert.ok(sess);
  await p.evaluate(async()=>{(await import('/js/ui3/activity-overlay.js')).closeActivity();});
  const point=FISHING_SPOTS[0];
- // Match the release harness's labelled accepted-position fixture. The bank
- // collider resolves the 1.5m approach; CORRECT/ACK still moves the real client.
- positionTimer=setInterval(()=>{if(sess.entity){Object.assign(sess.entity,{x:point.x,z:point.z,mode:0});sess.lastAcceptT=backend.app.nowMs();}},100);
+ // platformTeleport visits beside a target (+1.5m X). Compensate exactly as
+ // the release harness does; CORRECT/ACK still moves the real client.
  backend.app.get('platformTeleport').move(sess,{entity:{x:point.x-1.5,z:point.z}});
  await p.waitForFunction(point=>Math.hypot(__hp.pState.pos.x-point.x,__hp.pState.pos.z-point.z)<1,point);await open();
  await p.locator('[data-coach="life.fish.cast"]').click();await p.locator('.hobby-fishing-field[data-phase="waiting"]').waitFor();await p.screenshot({path:out+'/online-fish-waiting.png',scale:'css'});
@@ -38,4 +37,4 @@ try{
  const r=await p.locator('[data-coach="life.fish.cast"]').boundingBox();await p.mouse.move(r.x+r.width/2,r.y+r.height/2);await p.mouse.down();await p.locator('.hobby-caught').waitFor();await p.mouse.up();await p.screenshot({path:out+'/online-fish-caught.png',scale:'css'});
  state=await getJson(backend.game+'/v1/life2',{headers});report.inventory=state.body.items;assert.equal(state.body.items.filter(i=>i.item_id.startsWith('fish_')).reduce((n,i)=>n+i.quantity,0),1);assert.equal(state.body.cast,null);
  report.tier=g.tier;report.gpu=g.gpu;report.errors=g.errors;report.failedResponses=g.failedResponses;assert.deepEqual(g.errors,[]);assert.deepEqual(g.failedResponses,[]);report.ok=true;console.log(JSON.stringify(report,null,2));
-}catch(e){report.error=e.stack;if(g)report.failure=await g.pg.evaluate(()=>({position:{x:__hp.pState.pos.x,z:__hp.pState.pos.z},focused:document.activeElement?.outerHTML,activity:document.getElementById('activityOverlay')?.textContent})).catch(()=>null);throw e;}finally{clearInterval(positionTimer);fs.writeFileSync(out+'/online.json',JSON.stringify(report,null,2));await g?.close();await backend?.app.stop();await new Promise(r=>host.close(r));}
+}catch(e){report.error=e.stack;if(g)report.failure=await g.pg.evaluate(()=>({position:{x:__hp.pState.pos.x,z:__hp.pState.pos.z},focused:document.activeElement?.outerHTML,activity:document.getElementById('activityOverlay')?.textContent})).catch(()=>null);throw e;}finally{fs.writeFileSync(out+'/online.json',JSON.stringify(report,null,2));await g?.close();await backend?.app.stop();await new Promise(r=>host.close(r));}
