@@ -8,7 +8,7 @@ export function createCoach({ document:doc = document, window:win = window, worl
   root.setAttribute('popover','manual');
   Object.assign(root.style,{margin:'0',padding:'0',border:'0',background:'transparent',overflow:'visible'});
   doc.body.append(root);
-  let activity=null;
+  let activity=doc.getElementById('activityOverlay');
   const raise=()=>{activity=doc.getElementById('activityOverlay');if(!root.hidden&&root.showPopover){root.hidePopover();root.showPopover();}};
   doc.addEventListener('hp3d:activity-open',raise);
   const ring=root.querySelector('.coach-ring'),tip=root.querySelector('.coach-tip'),copy=root.querySelector('.coach-copy'),edge=root.querySelector('.coach-edge');
