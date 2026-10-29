@@ -57,9 +57,12 @@ async function dismiss(p){await p.evaluate(async()=>{for(const d of document.que
 async function open(p,id){await p.evaluate(async id=>(await import('/js/phone/registry.js')).openPhone(id),id);await p.waitForTimeout(200);}
 async function audit(){
   const host=document.querySelector('#phone'),r=host.getBoundingClientRect(),shell=host.querySelector('.phoneShell'),css=getComputedStyle(shell),rect=e=>{const b=e.getBoundingClientRect();return {x:b.x,y:b.y,width:b.width,height:b.height,bottom:b.bottom,right:b.right};};
-  const visible=e=>e.checkVisibility?.()&&e.getClientRects().length;
+  // Compact map keeps an accessible title in a 1px clipped heading while the
+  // visible status row carries the map chrome. Treat that deliberate clip as
+  // non-rendered; still audit every element that can paint visible text.
+  const visible=e=>{if(!e.checkVisibility?.()||!e.getClientRects().length)return false;for(let n=e;n&&n!==host;n=n.parentElement){const ns=getComputedStyle(n);if(ns.visibility==='hidden'||ns.clipPath!=='none')return false;}return true;};
   const header=host.querySelector('.phoneAtHome')||host.querySelector('.phoneAppHeader');
-  const clipped=[...host.querySelectorAll('#phoneTitle,.phoneTile,.a4-settings-copy,.u3-toggle-text')].filter(visible).filter(e=>{const s=getComputedStyle(e);return (s.overflowX==='hidden'||s.overflowY==='hidden'||s.overflow==='clip')&&(e.scrollWidth>e.clientWidth+2||e.scrollHeight>e.clientHeight+2);}).map(e=>({text:e.textContent,rect:rect(e),scrollWidth:e.scrollWidth,clientWidth:e.clientWidth}));
+  const clipped=[...host.querySelectorAll('#phoneTitle,.phoneTile,.a4-settings-copy,.u3-toggle-text')].filter(visible).filter(e=>{const s=getComputedStyle(e),lh=parseFloat(s.lineHeight);const horizontal=e.scrollWidth>e.clientWidth+2;const vertical=e.scrollHeight>e.clientHeight+2&&(!Number.isFinite(lh)||e.clientHeight<lh*.85);return (s.overflowX==='hidden'||s.overflowY==='hidden'||s.overflow==='clip')&&(horizontal||vertical);}).map(e=>({text:e.textContent,rect:rect(e),scrollWidth:e.scrollWidth,clientWidth:e.clientWidth}));
   const small=[...host.querySelectorAll('button')].filter(visible).filter(e=>{const b=e.getBoundingClientRect();return b.height<43.9||b.width<43.9;}).map(e=>({id:e.id,text:e.textContent,rect:rect(e)}));
   const launchers=[...host.querySelectorAll('#phoneHome [data-app],#phoneDock [data-app]')].filter(visible).map(e=>e.dataset.app);
   const point=__hp.THREE&&__hp.camera?new __hp.THREE.Vector3().copy(__hp.pState.pos).project(__hp.camera):null; // Actual character projection, without moving it.

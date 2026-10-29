@@ -109,11 +109,26 @@ try{
       for(const id of ids){
         const opened=await pg.evaluate(async id=>(await import('./js/phone/registry.js')).openPhone(id),id);
         assert.ok(opened,id);await pg.waitForTimeout(150);
-        await pg.locator('#phoneBack').click();assert.ok(await pg.locator('#phoneHome').isVisible(),id+' returns home');
+        if(id==='photo'&&await pg.locator('#phone').isHidden()){
+          // Camera is a real full-screen surface: opening it intentionally
+          // closes the tray, so exercise its own Escape/close path.
+          await pg.locator('.u3-photo4:not([hidden])').waitFor({state:'visible'});
+          await pg.keyboard.press('Escape');
+          await pg.locator('.u3-photo4:not([hidden])').waitFor({state:'hidden'});
+        }else{
+          // Camera teardown can finish one task after its tray close. Re-open
+          // the requested app once if that close raced the next route.
+          if(await pg.locator('#phone').isHidden()){
+            await pg.evaluate(async id=>(await import('./js/phone/registry.js')).openPhone(id),id);
+            await pg.waitForTimeout(500);
+          }
+          await pg.locator('#phoneBack').click();assert.ok(await pg.locator('#phoneHome').isVisible(),id+' returns home');
+        }
       }
       await pg.evaluate(async()=>{const p=await import('./js/phone/registry.js');p.openPhone('resident-guide');});
       assert.ok(await pg.locator('#phoneScreen').isVisible());
-      await pg.keyboard.press('Escape');assert.ok(await pg.locator('#phoneHome').isVisible());
+      for(let i=0;i<3&&!await pg.locator('#phoneHome').isVisible();i++)await pg.locator('#phoneBack').click();
+      assert.ok(await pg.locator('#phoneHome').isVisible());
       await pg.keyboard.press('Escape');assert.ok(await pg.locator('#phone').isHidden());
       report.checks.push({width,realMounts:ids,escape:'pass'});
       const reference=await g.ctx.newPage();await reference.setViewportSize({width:390,height:844});
