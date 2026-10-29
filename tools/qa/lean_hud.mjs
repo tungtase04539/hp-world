@@ -101,7 +101,10 @@ try {
       const cdp=await game.ctx.newCDPSession(p),first={id:1,x:viewport.width<600?100:152,y:viewport.height-130};
       await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[first]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...first,y:first.y-50}]});
       await p.waitForTimeout(600);await shot(theme+'-riding-stick');
-      const speed=await p.evaluate(()=>({shown:Number(document.querySelector('#touchSpeed strong').textContent),actual:Math.round(Math.abs(__hp.pState.mounted.vel)*3.6)}));assert.ok(Math.abs(speed.shown-speed.actual)<=4,JSON.stringify(speed));
+      // A screenshot can span a collision/brake frame. The HUD samples at250ms;
+      // wait for that real sample rather than comparing a stale label once.
+      const speedHandle=await p.waitForFunction(()=>{const shown=Number(document.querySelector('#touchSpeed strong').textContent),actual=Math.round(Math.abs(__hp.pState.mounted.vel)*3.6);return Math.abs(shown-actual)<=4?{shown,actual}:false;},null,{timeout:2000});
+      const speed=await speedHandle.jsonValue();await speedHandle.dispose();assert.ok(Math.abs(speed.shown-speed.actual)<=4,JSON.stringify(speed));(row.speedChecks??=[]).push({theme,...speed});save();
       await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();
       await p.locator('#btnRideT').tap();await p.waitForFunction(()=>!__hp.pState.mounted);await p.waitForTimeout(600);
       await shot(theme+'-near-vehicle');
