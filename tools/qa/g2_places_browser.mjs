@@ -126,9 +126,9 @@ try{
  result.flows.push({kind:'checkin',stamp,receipt});await shot(a,'checkin-award');check('check-in: UI collects persistent stamp and receipt');
  // A full fishing loop: buy gear, wait for the real bite, hook/reel and sell.
  await close(a);await relocate([0],MARKET);await phone(a,'activities',{activity:'thu-vui'});await a.locator('[data-coach="life.view.tam_bac_ke_3"]').click();
- await transaction(a,a.getByRole('button',{name:/^Mua cần ·/}),'buy');
+ const rodPurchase=await transaction(a,a.getByRole('button',{name:/^Mua cần ·/}),'buy');assert.equal(rodPurchase.item,'life2_rod');
  await a.getByRole('button',{name:/^Mua cần ·/}).waitFor({state:'detached'});
- await transaction(a,a.getByRole('button',{name:/^Mua 5 mồi ·/}),'buy');
+ const baitPurchase=await transaction(a,a.getByRole('button',{name:/^Mua 5 mồi ·/}),'buy');assert.equal(baitPurchase.item,'life2_bait');
  await a.locator('.hobby-gear').getByText('Đã có',{exact:true}).waitFor();await a.locator('.hobby-gear').getByText('5/5',{exact:true}).waitFor();
  await close(a);await relocate([0],FISHING_SPOTS[0]);await phone(a,'activities',{activity:'thu-vui'});await a.locator('[data-coach="life.view.tam_bac_ke_1"]').click();
  const cast=await transaction(a,a.locator('[data-coach="life.fish.cast"]'),'cast');
@@ -139,8 +139,11 @@ try{
  await close(a);await relocate([0],MARKET);await phone(a,'activities',{activity:'thu-vui'});await a.locator('[data-coach="life.view.tam_bac_ke_3"]').click();
  const sold=await transaction(a,a.getByRole('button',{name:'Bán',exact:true}),'sell');assert.ok(sold.earned>0);
  assert.equal((await db.one('SELECT quantity FROM game.life2_items WHERE account_id=$1 AND item_id=$2',[id,catchResult.fishId])).quantity,0);
- const fishReceipts=(await db.query('SELECT request_id,intent,result FROM game.life2_receipts WHERE account_id=$1 AND intent->>\'action\' IN (\'cast\',\'reel\',\'sell\')',[id])).rows;
- assert.equal(fishReceipts.length,3);result.flows.push({kind:'fish',catchResult,sold,receipts:fishReceipts});await shot(a,'fish-sale');check('fishing: buy, timed hook/reel, inventory fish and paid sale receipts');
+ const fishReceipts=(await db.query('SELECT request_id,intent,result FROM game.life2_receipts WHERE account_id=$1 AND intent->>\'action\' IN (\'buy\',\'cast\',\'reel\',\'sell\') ORDER BY created_at',[id])).rows;
+ assert.equal(fishReceipts.length,5);assert.equal(fishReceipts.filter(r=>r.intent.action==='buy').length,2);assert.ok(fishReceipts.some(r=>r.intent.action==='reel'&&r.result.caught===true));
+ const walletMoves=(await db.query("SELECT amount,source FROM game.wallet_ledger WHERE account_id=$1 AND source IN ('life2_buy','life2_sell') ORDER BY id",[id])).rows;
+ assert.deepEqual(walletMoves.map(r=>Number(r.amount)),[-12000,-500,sold.earned]);
+ result.flows.push({kind:'fish',rodPurchase,baitPurchase,catchResult,sold,receipts:fishReceipts,walletMoves});await shot(a,'fish-sale');check('fishing: real buy debits, timed hook/reel receipt, inventory fish and paid sale receipt');
  // Retry committed receipts through real API; neither reward nor debit can repeat.
  for(const r of [...mallReceipts,food]){const before=await db.one('SELECT balance FROM game.wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1',[id]);const response=await post(s,'/v1/interiors',{action:r.intent.action,...(r.intent.game?{game:r.intent.game}:{item:r.intent.item}),requestId:r.request_id},{authorization:'Bearer '+f.tokens[0].accessToken});assert.equal(response.status,200,JSON.stringify(response.body));assert.deepEqual(response.body,r.result);assert.deepEqual(await db.one('SELECT balance FROM game.wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1',[id]),before);}
  check('receipt replay after leaving room never duplicates charges/rewards');
