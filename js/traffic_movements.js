@@ -53,7 +53,8 @@ export function createMovementConflicts(graph,controls) {
     if(a.approach===b.approach){
       if(a.entryLat==null||b.entryLat==null||a.exitLat==null||b.exitLat==null)return null;
       const flips=(a.entryLat-b.entryLat)*(a.exitLat-b.exitLat)<-.01;
-      const collides=a.next===b.next&&a.exitLane===b.exitLane&&a.next!==a.approach&&a.next!==b.approach&&a.entryLane!==b.entryLane;
+      const clearance=(a.halfWidth??.48)+(b.halfWidth??.48)+.3;
+      const collides=a.next===b.next&&Math.abs(a.exitLat-b.exitLat)<clearance&&Math.abs(a.entryLat-b.entryLat)>=clearance;
       if(!flips&&!collides)return null;
       return {pA:graph.edges[a.e].L-controls.get(a.approach).stop+8,pB:graph.edges[b.e].L-controls.get(b.approach).stop+8};
     }

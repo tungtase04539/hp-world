@@ -1,5 +1,5 @@
 import { edgePoint } from './roadgraph.js';
-import { signalPhase, signalState, mustStop, trafficNow, yieldsTo, vehicleHalfLength, directionAllowed } from './traffic_rules.js';
+import { signalPhase, signalState, mustStop, trafficNow, yieldsTo, vehicleHalfLength, directionAllowed, turnAllowed } from './traffic_rules.js';
 import { createMovementConflicts } from './traffic_movements.js';
 import { compoundBoxes, insideBox, boxDistance } from './traffic_boxes.js';
 
@@ -181,7 +181,7 @@ export function createJunctionControl(graph, roadNet = {}) {
       const exitLat=en?Math.max(left+half+.15,Math.min(left+width-half-.15,left+.5*width+((a.latCur??entryCenter)-entryCenter)*width/entryWidth)):0;
       Object.assign(m,{approach,next,e:a.e,dir:a.dir,nextE:a.next?.e,nextDir:a.next?.dir,
         straight:(a.next?.cos??0)>.7,rank:(a.next?.cos??0)>.7||(a.next?.turn??0)>0?1:2,
-        entryLane,exitLane,entryLat:a.latCur,exitLat});
+        halfWidth:a.type==='car'?1:.48,entryLane,exitLane,entryLat:a.latCur,exitLat});
     }return m;
   }
   function release(a,j=a.movement?.junction){const s=state.get(j);if(s){s.owners.delete(a);const m=s.movements.get(a);if(m)m.active=false;s.movements.delete(a);}releasePending(a);}
@@ -202,17 +202,23 @@ export function createJunctionControl(graph, roadNet = {}) {
     if(j.signal)return;
     const ready=[];s.elected??=new Set();s.elected.clear();
     for(const a of s.approaching){
-      if(a.kill||a.controlPassed||s.owners.has(a)||a.next?.blocked||(a.lim??0)<=.1||a.frozenAt!=null)continue;
+      if(a.kill||a.controlPassed||s.owners.has(a)||a.next?.blocked||(a.lim??0)<=.1||a.frozenAt!=null&&seconds-a.frozenAt<2)continue;
       if(laneFronts.get(laneKey(a.e*2+a.dir,laneOf(a,graph.edges[a.e],a.dir)))!==a||a.next&&!exitRoom(a).ok)continue;
       const c=controls.get(a.e*2+a.dir),m=movementOf(a,c);let held=false;
       for(const b of s.owners){if(b===a)continue;const bm=s.movements.get(b),hit=conflicts.conflict(bm,m);if(hit&&movementPosition(b,bm)<hit.pA+vehicleHalfLength(b)+1){held=true;break;}}
       if(!held)ready.push(a);
     }
     ready.sort((a,b)=>(b.stationary||0)-(a.stationary||0)||(a.arrivedAt??seconds)-(b.arrivedAt??seconds)||a.audioId-b.audioId);
+    if(j.merge)ready.sort((a,b)=>Number(a.e*2+a.dir===s.lastMergeApproach)-Number(b.e*2+b.dir===s.lastMergeApproach)||(a.arrivedAt??seconds)-(b.arrivedAt??seconds)||a.audioId-b.audioId);
     for(const a of ready){const m=movementOf(a,controls.get(a.e*2+a.dir));let held=false;
       for(const b of s.elected)if(movementConflict(m,movementOf(b,controls.get(b.e*2+b.dir)))){held=true;break;}
       if(!held)s.elected.add(a);
     }
+  }
+  function legalAlternate(a,ref){
+    const e=graph.edges[a.e],en=graph.edges[ref>>1];if(!directionAllowed(en,ref&1))return false;
+    edgePoint(e,a.dir,e.L,p);edgePoint(en,ref&1,0,q);const cos=p.tx*q.tx+p.tz*q.tz,turn=p.tx*q.tz-p.tz*q.tx,lane=laneOf(a,e,a.dir),n=lanes(e,a.dir);
+    return cos>=-.8&&turnAllowed(e,a.dir,lane,cos>.7?'through':turn>0?'right':'left')&&(!(n>1&&cos<.7)||(turn>0?lane===n-1:lane===0));
   }
   function breakRings(agents,seconds=trafficNow()){
     const fronts=new Set();for(const a of laneFronts.values())if(!a.kill&&(a.stationary||0)>15)fronts.add(a);
@@ -234,7 +240,7 @@ export function createJunctionControl(graph, roadNet = {}) {
     for(const cycle of cycles){let changed=false;
       for(const a of cycle){const e=graph.edges[a.e];if(a.controlPassed||e.L-a.s<=(a.rb||6)+2)continue;
         const node=graph.nodes?.[a.dir?e.a:e.b];
-        if(node?.out.some(r=>(r>>1)!==a.e&&r!==((a.next?.e??-1)*2+(a.next?.dir||0))&&directionAllowed(graph.edges[r>>1],r&1)&&exitRoom(a,{e:r>>1,dir:r&1}).ok)){
+        if(node?.out.some(r=>(r>>1)!==a.e&&r!==((a.next?.e??-1)*2+(a.next?.dir||0))&&legalAlternate(a,r)&&exitRoom(a,{e:r>>1,dir:r&1}).ok)){
           a.replanRequest=true;a.ringActionAt=seconds;changed=true;break;
         }
       }
@@ -304,7 +310,7 @@ export function createJunctionControl(graph, roadNet = {}) {
     if(yieldBlocked){blocked=true;if(!a.holdReason)a.holdReason='unsigYield';}
     if(distance<2 && !blocked && (a.lim ?? Infinity)>.1) {
       // One conflicting movement at a time, released by position, never by a ghost timer.
-      s.owner=a;
+      s.owner=a;if(c.j.merge)s.lastMergeApproach=candidate.approach;
       if(!s.owners.has(a)) {
         a.movement={...candidate,active:true,junction:c.j,progress:0,lastRef:a.e*2+a.dir};
         a.exitSlot={lane:candidate.exitLane,lat:candidate.exitLat,ref:candidate.next};

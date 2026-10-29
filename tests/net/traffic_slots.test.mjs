@@ -11,6 +11,7 @@ test('same-approach lateral order may be shared, but crossing slots serialize',(
   assert.equal(jc.movementConflict(left,right),false);
   assert.equal(jc.movementConflict({...left,exitLat:4},{...right,exitLat:1}),true);
   assert.equal(jc.movementConflict(left,{...right,next:east,exitLane:0,exitLat:1}),true);
+  assert.equal(jc.movementConflict(left,{...right,entryLane:0,entryLat:2.5,next:east,exitLane:0,exitLat:1.2}),true);
 });
 
 test('admission owns a concrete exit lane slot',()=>{

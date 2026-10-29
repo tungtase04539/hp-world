@@ -80,7 +80,7 @@ test('an older follower cannot make its own lane front yield forever',()=>{
 test('a rollback frozen oldest yields admission to a ready lane front',()=>{
   const {jc,west,east,north,south,vehicle}=setup();
   const frozen=vehicle(west^1,east,1),ready=vehicle(north^1,south,2);
-  frozen.stationary=100;frozen.frozenAt=0;ready.stationary=10;
+  frozen.stationary=100;frozen.frozenAt=9;ready.stationary=10;
   jc.prepare([frozen,ready],10);assert.equal(jc.limit(ready,10),Infinity);
 });
 

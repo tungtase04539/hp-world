@@ -186,7 +186,8 @@ function runCenter(CX, CZ) {
   // agent bookkeeping
   const ag = new Map();   // agent -> {key, waitStart, stillSince, stillFlags:{}, boxStill}
   const waits = [], waitsByJ = new Map(), stuck = [], boxEpisodes = [], kills = [];
-  let crossTotal = 0, edgeTransitions = 0;
+  let crossTotal = 0, edgeTransitions = 0, redEntries=0,overlapMax=0,wrongWayMax=0,safetySamples=0,boxStopVehSAll=0,boxConflictVehS=0;
+  const crossingMinutes=Array(MINUTES).fill(0),stoppedByMinute=Array(MINUTES).fill(0);
   const DT = 0.05, FR = Math.round(MINUTES * 60 / DT);
   const player = { x: CX, z: CZ, y: 100 };
   const t0 = Date.now();
@@ -196,6 +197,7 @@ function runCenter(CX, CZ) {
     traffic.update(DT, now, player, camera.position, camera);
     const nowSet = new Set(traffic.agents);
     const minute = Math.min(MINUTES - 1, Math.floor(now / 60));
+    if(frame%20===0){const c=traffic.check();overlapMax=Math.max(overlapMax,c.overlap);wrongWayMax=Math.max(wrongWayMax,c.wrongWay);safetySamples++;stoppedByMinute[minute]=traffic.agents.filter(a=>a.type!=='walk'&&a.stationary>60).length;}
     // removed agents
     for (const a of before) if (!nowSet.has(a) && a.type !== 'walk') {
       const st = ag.get(a);
@@ -237,7 +239,7 @@ function runCenter(CX, CZ) {
         const UJ = UNC.get(st.key); if (UJ) { const k = `J(${r1(UJ.x)},${r1(UJ.z)})`; uncEntries.set(k, (uncEntries.get(k) || 0) + 1); }
         const P = appr.get(st.key);
         if (P && !st.crossedHere) { // left the approach without us seeing controlPassed (fast)
-          const col = signalPhase(P.c, now).vehicle; P.crossings[col]++; P.crossByMin[minute]++; crossTotal++; if (col === 2 || col === 1) P.curGreenCount++;
+          const col = signalPhase(P.c, now).vehicle; P.crossings[col]++; P.crossByMin[minute]++; crossTotal++; crossingMinutes[minute]++;if(col===0&&a.amberStop!==false)redEntries++; if (col === 2 || col === 1) P.curGreenCount++;
           if (st.waitStart != null) { const w = now - st.waitStart; waits.push(w); (waitsByJ.get(P.j) || waitsByJ.set(P.j, []).get(P.j)).push(w); }
         }
         st.key = key; st.waitStart = null; st.crossedHere = false;
@@ -245,7 +247,7 @@ function runCenter(CX, CZ) {
       // crossing the stop line
       if (A && a.controlPassed === c && !st.crossedHere) {
         st.crossedHere = true;
-        const col = signalPhase(c, now).vehicle; A.crossings[col]++; A.crossByMin[minute]++; crossTotal++; if (col === 2 || col === 1) A.curGreenCount++;
+        const col = signalPhase(c, now).vehicle; A.crossings[col]++; A.crossByMin[minute]++; crossTotal++; crossingMinutes[minute]++;if(col===0&&a.amberStop!==false)redEntries++; if (col === 2 || col === 1) A.curGreenCount++;
         if (st.waitStart != null) { const w = now - st.waitStart; waits.push(w); (waitsByJ.get(A.j) || waitsByJ.set(A.j, []).get(A.j)).push(w); st.waitStart = null; }
       }
       const before = A && a.controlPassed !== c && c.stop - a.s > -1;
@@ -274,9 +276,12 @@ function runCenter(CX, CZ) {
       if (A && a.controlPassed === c) boxJ = c.j;
       else if (a.prev && a.s < (a.prevRb || 0)) { const pc = controls.get(a.prev.e * 2 + a.prev.dir); if (pc?.j.signal) boxJ = pc.j; }
       if (boxJ && a.v < 0.1) {
-        const J = jStat.get(boxJ); if (J) J.boxStopT += DT;
+        const J = jStat.get(boxJ); if (J) J.boxStopT += DT;boxStopVehSAll+=DT;
         if (st.boxSince == null) st.boxSince = now;
-        const d = now - st.boxSince; if (J && d > J.boxStopMax) J.boxStopMax = d;
+        const d = now - st.boxSince;
+        const origin=controls.get(a.movement?.approach) || c || (a.prev&&controls.get(a.prev.e*2+a.prev.dir));
+        if(d>2&&J&&origin&&J.approaches.some(k=>{const other=appr.get(k);return Math.abs(origin.a.d[0]*other.c.a.d[0]+origin.a.d[1]*other.c.a.d[1])<.6&&signalPhase(other.c,now).vehicle===2;}))boxConflictVehS+=DT;
+        if (J && d > J.boxStopMax) J.boxStopMax = d;
         if (d >= 10 && !st.boxLogged) { st.boxLogged = true; if (J) J.boxEpisodes10++; boxEpisodes.push({ id: a.audioId, type: a.type, j: [r1(boxJ.x), r1(boxJ.z)], t: r1(now), x: r1(a.x), z: r1(a.z), lim: r1(a.lim ?? 0), owner: [...state.get(boxJ).owners].includes(a), blocker: blocker(a), chain: chainHead(a) }); }
       } else { st.boxSince = null; st.boxLogged = false; }
     }
@@ -332,6 +337,8 @@ function runCenter(CX, CZ) {
   });
   const signalStuck = stuck.filter((s) => s.onSignalApproach && s.toLine != null && s.toLine < 60);
   const res = {
+    globalMetrics:{boxStopVehSAll:r1(boxStopVehSAll),boxConflictVehS:r1(boxConflictVehS),crossingMinutes,stoppedByMinute,redEntries,overlapMax,wrongWayMax,safetySamples,
+      greenT:r1([...appr.values()].reduce((s,a)=>s+a.greenT,0)),greenHeldT:r1([...appr.values()].reduce((s,a)=>s+a.greenHeld+a.greenStillNotHeld,0))},
     center: [CX, CZ], minutes: MINUTES, wallS: r1(wall), tier: +(process.env.HP_TIER || 3),
     stoppedDiagnostics: traffic.agents.filter(a=>a.type!=='walk'&&a.stationary>15).map(a=>({id:a.audioId,e:a.e,dir:a.dir,s:a.s,L:edges[a.e].L,v:a.v,lim:a.lim,stationary:a.stationary,lat:a.latCur,routeLane:a.routeLane,lane:a.lane,laneCarry:a.laneCarry,curveStopAt:a.curveStopAt,next:a.next,hold:a.holdReason,passed:!!a.controlPassed,frozen:a.frozenAt,leader:a.leader?.audioId,movement:a.movement&&{e:a.movement.e,next:a.movement.next,active:a.movement.active,j:[a.movement.junction?.x,a.movement.junction?.z]}})),
     stationaryOver60AtEnd:traffic.agents.filter(a=>a.type!=='walk'&&a.stationary>60).length,
@@ -377,7 +384,7 @@ for(const r of results){
   if(r.boxEpisodes10)failures.push(`D3 ${id}: ${r.boxEpisodes10} box stops >=10s`);
   if(r.recoveredKills>Math.floor(MINUTES/10))failures.push(`D8 ${id}: ${r.recoveredKills} recoveries`);
   if(r.waitAtLightAll.mean>35||r.waitAtLightAll.p90>70||r.waitAtLightAll.max>120)failures.push(`D5 ${id}: wait bound exceeded`);
-  if(r.check.overlap||r.check.wrongWay)failures.push(`D9 ${id}: overlap/wrong-way`);
+  if(r.check.overlap||r.check.wrongWay||r.globalMetrics.overlapMax||r.globalMetrics.wrongWayMax||r.globalMetrics.redEntries||Object.values(r.uncontrolledEntries).some(Boolean))failures.push(`D9 ${id}: overlap/wrong-way`);
   for(const J of r.junctions){
     if(J.conflictingGreenS)failures.push(`S1 ${J.id}: conflicting green`);
     for(const A of J.approaches){
@@ -386,7 +393,7 @@ for(const r of results){
     }
   }
 }
-const sourceHashes=Object.fromEntries(['traffic.js','traffic_control.js','traffic_rules.js','signal_plan.js','traffic_path.js','roadgraph.js','roadnet.js'].filter(f=>fs.existsSync(ROOT+'js/'+f)).map(f=>[f,createHash('sha256').update(fs.readFileSync(ROOT+'js/'+f)).digest('hex')]));
+const sourceHashes=Object.fromEntries(['traffic.js','traffic_control.js','traffic_rules.js','signal_plan.js','traffic_path.js','roadgraph.js','roadnet.js','traffic_movements.js','traffic_boxes.js','signal_corridors.js'].filter(f=>fs.existsSync(ROOT+'js/'+f)).map(f=>[f,createHash('sha256').update(fs.readFileSync(ROOT+'js/'+f)).digest('hex')]));
 const report={seed:SEED,root:ROOT,revision:execFileSync('git',['rev-parse','HEAD'],{cwd:ROOT,encoding:'utf8'}).trim(),sourceHashes,summary,results,acceptance:{pass:!failures.length,failures}};
 fs.mkdirSync(path.dirname(OUT),{recursive:true});fs.writeFileSync(OUT,JSON.stringify(report,null,1));
 process.stdout.write(JSON.stringify(report)+'\n');
