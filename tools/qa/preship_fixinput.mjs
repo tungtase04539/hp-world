@@ -51,6 +51,10 @@ for(const mobile of [true,false]){
   }
   const jump=await twoFinger('btnJumpT');assert.equal(jump.events[0].jump,true);assert.ok(jump.forward>0,'joystick remains held while jump pressed');
   const run=await twoFinger('btnJumpT',false,true);assert.equal(run.auto,true,'full stick replaces the removed Run button');assert.equal(run.events[0].jump,true);assert.ok(run.forward>0);
+  // End the completed Run probe before preparing the next real vehicle action.
+  // Otherwise auto-run continues during screenshots and can leave a parked bike behind.
+  await p.evaluate(async()=>{(await import('/js/input.js')).setAutoRun(false);document.getElementById('btnMoto').click();});
+  await p.waitForSelector('#btnRideT[data-vehicle-state="enter"]');
   await twoFinger('btnRideT');
   // The enter edge is consumed by the probe, just like the dismount below.
   if(!await p.evaluate(()=>!!__hp.pState.mounted)){await p.evaluate(()=>{probeEnabled=false;});await p.locator('#btnRideT').tap();await p.evaluate(()=>{probeEnabled=true;});}

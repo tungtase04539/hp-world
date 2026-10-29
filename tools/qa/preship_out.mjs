@@ -86,7 +86,11 @@ try{
     run.gameClock=await p.evaluate(()=>window.hp3dTheme.getState());
     await screenshot(p,`${device}-${theme}-game`,mobile?`HUD-Mobile-Portrait-${theme==='day'?'Day':'Night'}`:theme==='day'?'HUD-PC-Day':'HUD-PC-Night',viewport);
     await p.evaluate(()=>document.getElementById('btnMoto').click());
-    await p.waitForSelector('#hud .u3-pc-vehicle-card:not([hidden])',{state:mobile?'attached':'visible'});
+    if(mobile){
+      await p.waitForSelector('#btnRideT[data-vehicle-state="enter"]');await p.locator('#btnRideT').tap();
+      await p.waitForFunction(()=>!!__hp.pState.mounted);
+      assert.equal(await p.locator('#hud .u3-pc-vehicle-card').isVisible(),false,'lean touch uses the unified vehicle slot');
+    }else await p.waitForSelector('#hud .u3-pc-vehicle-card:not([hidden])',{state:'visible'});
     // The CSS audit explicitly forces glass availability, independent of the
     // automatically selected hardware TIER captured above.
     run.opaque=await p.evaluate(()=>{
@@ -96,6 +100,7 @@ try{
     assert.ok(run.opaque.length>=12);for(const row of run.opaque){assert.equal(row.blur,'none');if(row.webkit)assert.equal(row.webkit,'none');}
     await screenshot(p,`${device}-${theme}-vehicle`);
     await p.evaluate(()=>document.getElementById('btnMoto').click());
+    await p.waitForFunction(()=>!__hp.pState.mounted);
     if(!mobile){await p.keyboard.press('Escape');await p.locator('#hud-pc-menu').waitFor({state:'visible'});await screenshot(p,`${device}-${theme}-menu`);await p.keyboard.press('Escape');}
     run.hiddenHeroWrites=await p.evaluate(()=>{const before=window.heroWrites.length;window.hp3dTheme.setMode(window.hp3dTheme.getTheme()==='day'?'night':'day');return new Promise(r=>queueMicrotask(()=>r(window.heroWrites.length-before)));});assert.equal(run.hiddenHeroWrites,0);
     await p.evaluate(theme=>window.hp3dTheme.setMode(theme),theme);
