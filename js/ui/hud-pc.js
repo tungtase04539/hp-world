@@ -158,6 +158,7 @@ export function initPCHUD(hud,{wake,openPhone,readWallet,isModalOpen=()=>false})
       driving.title=tr('Xăng: ','Fuel: ')+(fuel===null?'—':Math.round(fuel)+'%')+' · '+tr('Độ bền: ','Durability: ')+(durability===null?'—':Math.round(durability)+'%');
       const names={motorbike:['Xe \u00e1y','Motorbike'],cyclo:['X\u00edch l\u00f4','Cyclo'],boat:['Thuy\u1ec1n','Boat'],bike:['Xe \u0111\u1ea1p','Bicycle'],car:['\u00d4 t\u00f4','Car']};vehicle.textContent=tr(...(names[mounted.type]||['\u0050h\u01b0\u01a1ng ti\u1ec7n','Vehicle']));if(vehicleCard.dataset.type!==mounted.type){vehicleCard.dataset.type=mounted.type;vehicleCard.replaceChildren(icon(mounted.type==='boat'?'boat':mounted.type==='bike'?'bike':'scooter',{size:24}),vehicle);}cap.textContent=tr('\u0054\u1ed1i \u0111a ','Maximum ')+limit+' km/h';driving.ariaLabel=tr('\u0054\u1ed1c \u0111\u1ed9 ','Speed ')+speed.textContent+' km/h';
       const speeding=kmh>limit;
+      driving.classList.toggle('is-speeding',speeding);
       if(previousLimit!==limit){
         limitBadge.textContent=String(limit);limitBadge.hidden=false;clearLimitTimer();
         if(!speeding){const schedule=globalThis.setTimeout;if(typeof schedule==='function')limitTimer=schedule(hideLimit,3000);}

@@ -7,8 +7,8 @@ import {cleanStamps,SOLO_KEY} from '../js/tour/progress.js';
 // Run the actual dialogue controller with deterministic audio/DOM adapters.
 function controller() {
   const nodes=new Map(),handlers=new Map(),audioCalls=[],bodyClasses=new Set();
-  const element=id=>{if(!nodes.has(id)){const classes=new Set(id==='dialogue'?['hidden']:[]);nodes.set(id,{textContent:'',classList:{add:x=>classes.add(x),remove:x=>classes.delete(x),contains:x=>classes.has(x)},addEventListener:(name,fn)=>handlers.set(id+':'+name,fn),focus(){},setAttribute(){},prepend(){},replaceChildren(){}});}return nodes.get(id);};
-  const document={createElement:()=>({setAttribute(){}}),getElementById:element,querySelector:selector=>selector.includes('langPick')?element('langPick'):null,querySelectorAll:()=>[],activeElement:{focus(){}},body:{classList:{add:x=>bodyClasses.add(x),remove:x=>bodyClasses.delete(x)}},addEventListener:(name,fn)=>handlers.set(name,fn)};
+  const element=id=>{if(!nodes.has(id)){const classes=new Set(id==='dialogue'?['hidden']:[]);nodes.set(id,{textContent:'',classList:{add:x=>classes.add(x),remove:x=>classes.delete(x),contains:x=>classes.has(x)},addEventListener:(name,fn)=>handlers.set(id+':'+name,fn),focus(){},setAttribute(){},prepend(){},replaceChildren(){},append(){}});}return nodes.get(id);};
+  const document={createElement:()=>({setAttribute(){},append(){}}),getElementById:element,querySelector:selector=>selector.includes('langPick')?element('langPick'):null,querySelectorAll:()=>[],activeElement:{focus(){}},body:{classList:{add:x=>bodyClasses.add(x),remove:x=>bodyClasses.delete(x)}},addEventListener:(name,fn)=>handlers.set(name,fn)};
   element('dialogue');
   const source=fs.readFileSync('js/ui.js','utf8').replace(/^import .*;\r?\n/gm,'').replace(/export /g,'');
   const context={document,window:{addEventListener(){},dispatchEvent(){}},navigator:{maxTouchPoints:0},lang:'vi',t:()=>'',tx:x=>typeof x==='string'?x:x.vi,setLang(){},emit(){},cdeImage:()=>null,everydayTalk:()=>({vi:'Lời chào',en:'Hello'}),icon:()=>({}),CustomEvent:class{},audio:{setDucking:(...args)=>audioCalls.push(args),stopSpeech:()=>audioCalls.push(['stop']),sfx(){},isMuted:()=>false},performance,console};
@@ -67,10 +67,10 @@ test('touch retains one contextual surface and safety priority',()=>{
 });
 
 // Execute the perimeter controller, with only DOM/network/storage boundaries adapted.
-function perimeter({saved='[]'}={}){
+function perimeter({saved='[]',timers={}}={}){
   const all=[],events=new Map(),windowEvents=new Map(),hooks=new Map();
   class Element {
-    constructor(tag){this.tagName=tag;this.children=[];this.dataset={};this.style={setProperty(){}};this.textContent='';this.classes=new Set();this.classList={contains:x=>this.classes.has(x),add:x=>this.classes.add(x),remove:x=>this.classes.delete(x),toggle:(x,on)=>{if(on)this.classes.add(x);else this.classes.delete(x);}};all.push(this);}
+    constructor(tag){this.tagName=tag;this.children=[];this.dataset={};this.style={setProperty(k,v){this[k]=v;}};this.textContent='';this.classes=new Set();this.classList={contains:x=>this.classes.has(x),add:x=>this.classes.add(x),remove:x=>this.classes.delete(x),toggle:(x,on)=>{if(on)this.classes.add(x);else this.classes.delete(x);}};all.push(this);}
     append(...items){this.children.push(...items);} prepend(...items){this.children.unshift(...items);} replaceChildren(...items){this.children=items;}
     get lastElementChild(){return this.children.at(-1);}setAttribute(k,v){this[k]=v;}focus(){}addEventListener(){}
     querySelector(){return this.children.find(x=>x.tagName==='button');}
@@ -80,7 +80,7 @@ function perimeter({saved='[]'}={}){
   const nodes=new Map(['hud','hud-left-body','hud-top-body','hud-right','objective','clock','btnMoto','prompt'].map(id=>[id,new Element('div')]));nodes.get('hud-right').append(new Element('button'));nodes.get('prompt').tagName='DIV';nodes.get('prompt').replaceWith=n=>nodes.set('prompt',n);
   const state={blocked:false,modal:false,funds:150000,horns:0,dismounts:0,interactions:0,reads:[],now:0};nodes.get('btnMoto').click=()=>state.dismounts++;
   const body=new Element('body'),document={body,hidden:false,documentElement:new Element('html'),createElement:t=>new Element(t),createElementNS:(_,t)=>new Element(t),getElementById:id=>nodes.get(id),querySelector:s=>s==='.hud-objective-open'?nodes.get('objective'):state.blocked?{}:null,addEventListener:(type,fn)=>events.set(type,fn)};document.documentElement.dataset.theme='day';
-  const context={document,on:(name,fn)=>hooks.set(name,fn),window:{addEventListener:(type,fn)=>windowEvents.set(type,fn)},lang:'vi',onLangChange(){},icon:()=>new Element('svg'),readSoloFunds:()=>({balance:state.funds}),cleanStamps,SOLO_KEY,localStorage:{getItem:()=>saved},fetch:async()=>({ok:true,json:async()=>({stamps:[{id:'a'},{id:'b'}]})}),URL,performance:{now:()=>state.now},Intl,matchMedia:()=>({matches:true}),pressJump:()=>state.horns++,pressInteract:()=>state.interactions++,console};
+  const context={...timers,document,on:(name,fn)=>hooks.set(name,fn),window:{addEventListener:(type,fn)=>windowEvents.set(type,fn)},lang:'vi',onLangChange(){},icon:()=>new Element('svg'),readSoloFunds:()=>({balance:state.funds}),cleanStamps,SOLO_KEY,localStorage:{getItem:()=>saved},fetch:async()=>({ok:true,json:async()=>({stamps:[{id:'a'},{id:'b'}]})}),URL,performance:{now:()=>state.now},Intl,matchMedia:()=>({matches:true}),pressJump:()=>state.horns++,pressInteract:()=>state.interactions++,console};
   const source=fs.readFileSync('js/ui/hud-pc.js','utf8').replace(/^import .*;\r?\n/gm,'').replace(/export /g,'').replaceAll('import.meta.url',"'http://localhost/js/ui/hud-pc.js'");
   vm.createContext(context);vm.runInContext(source+';globalThis.init=initPCHUD;',context);
   const hud=context.init(nodes.get('hud'),{wake(){},openPhone(){},isModalOpen:()=>state.modal,readWallet:()=>new Promise(resolve=>state.reads.push(resolve))});
@@ -142,4 +142,16 @@ test('structured toast keeps text safe and safety preemption preserves the ordin
   now=110;context.notice('Safety',500,{priority:'safety'});assert.equal(toast.role,'alert');assert.equal(toast.children[0].children[0].name,'warning');
   const safety=[...timers.values()][0];assert.equal(safety.ms,500);timers.clear();now+=500;safety.fn();assert.equal(toast.role,'status');assert.equal(toast.children[1].children[0].textContent,'<script>untrusted title</script>');
   const resumed=[...timers.values()][0];assert.equal(resumed.ms,900);resumed.fn();assert.equal(classes.has('hidden'),true);
+});
+
+test('speed cap badge is transient, persists above the cap, and absent telemetry never invents full fuel',t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  const p=perimeter({timers:{setTimeout,clearTimeout}}),vehicle={type:'motorbike',land:true,speed:40/3.6,vel:0};
+  p.update({mounted:vehicle});const dial=p.find('u3-pc-driving'),badge=p.find('u3-pc-speed-limit');
+  assert.equal(badge.hidden,false);assert.equal(dial.style['--u3-fuel'],'0');assert.match(dial.title,/—/);
+  t.mock.timers.tick(3000);assert.equal(badge.hidden,true);
+  p.update({mounted:{...vehicle,vel:50/3.6,fuel:.5,durability:.8}});assert.equal(badge.hidden,false);assert.equal(dial.classes.has('is-speeding'),true);
+  assert.equal(dial.style['--u3-fuel'],'50');assert.equal(dial.style['--u3-durability'],'80');
+  t.mock.timers.tick(6000);assert.equal(badge.hidden,false);
+  p.update({mounted:vehicle});assert.equal(badge.hidden,true);assert.equal(dial.classes.has('is-speeding'),false);
 });

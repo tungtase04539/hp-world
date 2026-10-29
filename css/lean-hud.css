@@ -222,7 +222,8 @@ body.hud-pc #hud .u3-pc-speed-arc .rail { stroke: var(--line); }
 body.hud-pc #hud .u3-pc-speed-arc .value { stroke: var(--accent); stroke-dasharray: var(--u3-speed, 0) 100; }
 body.hud-pc #hud .u3-pc-speed-arc .fuel { stroke: var(--sun); stroke-dasharray: var(--u3-fuel, 100) 100; stroke-width: 3; }
 body.hud-pc #hud .u3-pc-speed-arc .durability { stroke: var(--teal); stroke-dasharray: var(--u3-durability, 100) 100; stroke-width: 3; }
-body.hud-pc #hud .u3-pc-speed-limit { position: absolute; right: -8px; top: -8px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--alert); color: var(--on-alert); font: 700 16px/18px var(--font-data); }
+body.hud-pc #hud .u3-pc-speed-limit { position: absolute; left: -12px; top: -12px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--alert); color: var(--on-alert); font: 700 16px/18px var(--font-data); }
+body.hud-pc #hud .u3-pc-driving.is-speeding .u3-pc-speed-arc .value { stroke: var(--alert); }
 body.hud-pc #hud .u3-pc-speed-limit[hidden] { display: none !important; }
 /* Route text is consumed into the single objective line. Keep the producer
    and its coach hooks alive, but never paint a second permanent card. */
@@ -270,3 +271,8 @@ body:is(.hud-pc,.hud-tablet) #dlgCaptionText,
 body:is(.hud-pc,.hud-tablet) .u3-dialogue-caption > svg,
 body:is(.hud-pc,.hud-tablet) #dlgHint > span:first-child { display: none; }
 @media (orientation: portrait) { body.hud-tablet #dialogue { width: calc(100vw - 48px); } }
+body:is(.hud-pc,.hud-tablet) #dlgProgress { font-size: 0; }
+body:is(.hud-pc,.hud-tablet) .dlg-progress-dots { display: inline-flex; gap: 6px; }
+body:is(.hud-pc,.hud-tablet) .dlg-progress-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+body:is(.hud-pc,.hud-tablet) .dlg-progress-dots i.is-current { background: var(--teal); }
+body:is(.hud-pc,.hud-tablet) .dlg-progress-dots i.is-done { background: var(--ink-2); }
