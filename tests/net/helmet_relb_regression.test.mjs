@@ -16,7 +16,8 @@ test('shipped N1 normals stay bit-identical; cover owns only position, with no s
     t.diagnostic(JSON.stringify({vertices:g.attributes.position.count,changedNormalComponents:changed,normalsOver20Degrees:over20}));
     const arrays=new Set(Object.values(g.attributes).map(a=>a.array));if(g.index)arrays.add(g.index.array);
     const sourceBytes=[...arrays].reduce((n,a)=>n+a.byteLength,0);
-    const extraBytes=Object.values(m.geometry.attributes).reduce((n,a)=>n+(arrays.has(a.array)?0:a.array.byteLength),0);
+    const coverBuffers=[...Object.values(m.geometry.attributes),m.geometry.index].filter(Boolean);
+    const extraBytes=coverBuffers.reduce((n,a)=>n+(arrays.has(a.array)?0:a.array.byteLength),0);
     t.diagnostic(JSON.stringify({sourceBytes,extraCoverBytes:extraBytes,positionBytes:g.attributes.position.array.byteLength}));
     assert.equal(extraBytes,g.attributes.position.array.byteLength,'one extra position buffer, no duplicate body attributes');
     assert.equal(changed,0,'authored face/cloth/arm normals');

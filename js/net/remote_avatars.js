@@ -361,7 +361,11 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
     rig.group.visible = enabled;
     rig.blob.visible = false;
     const cycling = a.vm === VMODE.BIKE;
-    rig.group.position.set(ax, cycling && Number.isFinite(seatRoot) ? seatRoot : py, az);
+    const pillion = mode === MODE.PILLION && a.seatTo?.kind === 'motorbike';
+    // Both N1 and oldRide place the hip at .86 above the ride root. The
+    // procedural seated batch uses .37 and must keep its own py offset.
+    const rideY = Number.isFinite(seatRoot) ? seatRoot : a.yRec;
+    rig.group.position.set(ax, cycling || pillion ? rideY : py, az);
     rig.group.rotation.set(cycling ? -(a.pitch || 0) : 0, ayaw, cycling ? a.lean || 0 : 0, 'YXZ');
     rig.group.scale.setScalar(cycling ? 1 : sx);
     if (cycling) {
@@ -370,7 +374,6 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
       rig.group.position.sub(_v1.set(0, .86, 0).applyQuaternion(rig.group.quaternion));
     }
     rig.sit(mode === MODE.SIT || mode === MODE.BOAT || mode === MODE.PILLION);
-    const pillion = mode === MODE.PILLION && a.seatTo?.kind === 'motorbike';
     rig.ride(cycling || pillion, { type: cycling ? 'bike' : 'scooter', passenger: pillion }); // Existing state byte; no helmet field in the 8-byte appearance protocol.
     rig.setPhone(n1Phone(mode, a.flags));
     rig.setOutfit(a.app.outfit);
