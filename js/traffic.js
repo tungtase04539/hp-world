@@ -1,6 +1,6 @@
 import { laneTurnPoint, lanePoint } from './traffic_path.js';
 import { createJunctionControl } from './traffic_control.js';
-import { followingSpeed, turnAllowed, signalPhase, signalState, yieldsTo, vehicleOverlap, vehicleHalfLength, trafficNow } from './traffic_rules.js';
+import { followingSpeed, turnAllowed, directionAllowed, signalPhase, signalState, yieldsTo, vehicleOverlap, vehicleHalfLength, trafficNow } from './traffic_rules.js';
 import * as audio from './audio.js';
 import * as THREE from 'three';
 import { ROADS_DT } from './terrain.js';
@@ -90,6 +90,18 @@ export function createTraffic(scene, world, opts = {}) {
     const n=nodes[dir?e.a:e.b];
     return !n.out.some(ref=>(ref>>1)!==ei&&(!edges[ref>>1].oneway||edges[ref>>1].oneway===((ref&1)?2:1)));
   }));
+  // One-way OSM stubs with no legal return are terminal sinks, rather than
+  // U-turn bulbs. Do not create or route road vehicles into a permanent stop.
+  const terminal=edges.map((e,ei)=>[0,1].map(dir=>noExit[ei][dir]&&!directionAllowed(e,dir^1)&&e.kind!=='span'&&e.kind!=='ramp'));
+  for(let pass=0;pass<edges.length*2;pass++){
+    let changed=false;
+    for(let ei=0;ei<edges.length;ei++)for(let dir=0;dir<2;dir++){
+      const e=edges[ei],n=nodes[dir?e.a:e.b];
+      if(terminal[ei][dir]||!directionAllowed(e,dir)||e.kind==='span'||e.kind==='ramp'||n.out.length===1&&directionAllowed(e,dir^1))continue;
+      if(!n.out.some(ref=>(ref>>1)!==ei&&directionAllowed(edges[ref>>1],ref&1)&&!terminal[ref>>1][ref&1])){terminal[ei][dir]=true;changed=true;}
+    }
+    if(!changed)break;
+  }
   // Cao độ tác tử theo CẠNH: cạnh way cầu (e.ys) → edgeY mỗi khung (mặt nhựa thật, không +ROAD_TOP lần 2 — bản cũ xe nổi
   // 0,11 m; không bậc thang mỗi 4 m trên dốc); phố mặt đất → groundHeight (KHÔNG tra mặt cầu theo vị trí — xe dưới gầm
   // vòng xoắn từng "bước lên" dốc thấp 1,2 m).
@@ -293,6 +305,7 @@ export function createTraffic(scene, world, opts = {}) {
       const ei = ref >> 1, d = ref & 1;
       if (ei === a.e && n.out.length > 1) continue;            // không quay đầu (trừ ngõ cụt)
       const e2 = edges[ei];
+      if(a.type!=='walk'&&terminal[ei][d])continue;
       const far = d ? e2.a : e2.b;
       // không chạy ra ngoài vùng chơi — TRỪ cạnh cầu nâng (W3-F r5): span HVT một chiều có nút xa ở bờ bắc (−46,−1650) ngoài
       // PLAY_R+30 là lối ra DUY NHẤT ở đỉnh vòng xoắn đông → bản cũ xe hướng bắc bị kill ngay tại (75,−898), span không có xe.
@@ -420,6 +433,7 @@ export function createTraffic(scene, world, opts = {}) {
       if (a.type === 'walk' && e.elev) continue;                  // W3-F: không sinh người đi bộ trên cầu nâng
       a.e = ei; a.dir = rnd() < 0.5 ? 0 : 1; a.s = rnd() * e.L;
       if (!dirOK(a, e, a.dir)) a.dir ^= 1;
+      if(a.type!=='walk'&&terminal[ei][a.dir])continue;
       if (a.type !== 'walk') {
         const sc = junctionControl.controls.get(ei * 2 + a.dir);
         if (sc && a.s > sc.stop - 2 * vehicleHalfLength(a) - 4) continue;
@@ -584,7 +598,7 @@ export function createTraffic(scene, world, opts = {}) {
       const l = hmap.get(hk(a.x + i * HC, a.z + j * HC)); if (!l) continue;
       for (const b of l) {
         if (b === a || b.kill) continue;
-        if(junctionControl.precedes(a,b)||a.mergeOrders?.some(order=>order.leader===b))continue;
+        if(junctionControl.precedes(a,b))continue;
         // The vehicle already rounding the corner precedes its follower on the
         // incoming edge, even after its heading rotates across that follower.
         if(a.prev&&a.prev.e===b.e&&a.prev.dir===b.dir&&a.s<(a.prevRb||6)+vehicleHalfLength(a)+2)continue;
@@ -594,9 +608,13 @@ export function createTraffic(scene, world, opts = {}) {
         const diverging=a.next&&(changed?b.e!==a.next.e||b.dir!==a.next.dir:
           b.e===a.e&&b.dir===a.dir&&b.next&&(b.next.e!==a.next.e||b.next.dir!==a.next.dir));
         const uturn=a.next?.cos<-.8&&(changed||b.e===a.e&&b.dir===a.dir&&b.next?.cos<-.8);
-        if((diverging||uturn)&&Math.abs(a.latCur-(changed?(b.prevLat??b.latCur):b.latCur))<(a.type==='car'?1:.48)+(b.type==='car'?1:.48)+.3&&((changed&&b.s<(b.prevRb||6)+vehicleHalfLength(b)+2)||
-          (!changed&&(b.s>a.s||b.s===a.s&&b.audioId<a.audioId)&&b.s>edges[a.e].L-2*(a.rb||6)-4))) {
-          a.curveStopAt=Math.min(a.curveStopAt,edges[a.e].L-(uturn?2:1)*(a.rb||6)-vehicleHalfLength(a)-2);a.slotBlocker=b;
+        const turnRadius=Math.max(a.rb||6,changed?b.prevRb||6:b.rb||6);
+        if((diverging||uturn)&&(uturn||Math.abs(a.latCur-(changed?(b.prevLat??b.latCur):b.latCur))<(a.type==='car'?1:.48)+(b.type==='car'?1:.48)+.3)&&((changed&&b.s<(b.prevRb||6)+vehicleHalfLength(b)+2)||
+          (!changed&&(b.s>a.s||b.s===a.s&&b.audioId<a.audioId)&&b.s>edges[a.e].L-2*turnRadius-4-(uturn?b.v*2:0)))) {
+          // A U-turn sweeps across the incoming carriageway, including bikes
+          // that arrived in a different lateral slot. Reserve the whole bulb
+          // before the head starts rotating, with braking distance for its tail.
+          a.curveStopAt=Math.min(a.curveStopAt,edges[a.e].L-(uturn?2:1)*turnRadius-vehicleHalfLength(a)-2);a.slotBlocker=b;
         }
         if(b.e===a.e&&b.dir===a.dir) {
           const turnZone=a.s>edges[a.e].L-(a.rb||6)-8||a.s<(a.prevRb||0)+8;
@@ -856,9 +874,10 @@ export function createTraffic(scene, world, opts = {}) {
       a.next.lane=a.exitSlot.lane;
       a.next.offset=a.exitSlot.lat-latFor(a,edges[a.next.e],0,a.next.dir,a.next.lane);
     }
-    const lanePending=a.type!=='walk' && a.next && (a.next.blocked || a.routeLane!=null && !junctionControl.internal(a.e*2+a.dir) && Math.abs(a.latCur-latFor(a,e))>.2);
+    const lanePending=a.type!=='walk' && a.next && (a.next.blocked || !a.movement?.active && a.routeLane!=null && !junctionControl.internal(a.e*2+a.dir) && Math.abs(a.latCur-latFor(a,e))>.2);
     const distance=Math.max(0,Math.min(a.stopAt??Infinity,a.curveStopAt??Infinity,lanePending?e.L-a.rb-3:Infinity)-a.s);
-    let target = Math.min(a.lim,Math.sqrt(7*distance));
+    const mergeDistance=Math.max(0,junctionControl.mergeBound(a)-a.s);
+    let target = Math.min(a.lim,Math.sqrt(7*distance),Math.sqrt(7*mergeDistance));
     if (a.type !== 'walk' && a.next && e.L - a.s < Math.max(18,a.rb+a.v*a.v/7)) {
       const sharp = (1 - a.next.cos) * 0.5;                // 0 thẳng … 1 quay đầu
       target = Math.min(target, a.vmax * (1 - 0.6 * sharp) + 1);
@@ -873,11 +892,12 @@ export function createTraffic(scene, world, opts = {}) {
     if(a.type!=='walk' && a.v<=.05 && target<=.05)a.v=0;
     a.v=Math.min(a.v,Math.sqrt(7*distance));
     let advance=Math.min(a.v*dt,distance,Math.max(0,junctionControl.mergeBound(a)-a.s));
-    a.v=Math.min(a.v,advance/dt);
+    // A zero-delta update is used by visibility/LOD probes. Avoid 0/0.
+    if(dt>1e-9)a.v=Math.min(a.v,advance/dt);else a.v=0;
     if(a.leader && !a.leader.kill && a.leader.e===a.e && a.leader.dir===a.dir) {
       const length=vehicleHalfLength(a)+vehicleHalfLength(a.leader);
       advance=Math.min(advance,Math.max(0,a.leader.s-a.s-length-1.5));
-      a.v=Math.min(a.v,advance/dt);
+      if(dt>1e-9)a.v=Math.min(a.v,advance/dt);else a.v=0;
     }
     a.s += advance;
     if(a.type!=='walk') {
@@ -911,7 +931,10 @@ export function createTraffic(scene, world, opts = {}) {
       const en = edges[a.next.e];
       a.rb = Math.max(1.5, Math.min(Math.max(6,Math.abs(a.latCur)+4,Math.abs(latFor(a,en,0,a.next.dir))+4), e.L * 0.4, en.L * 0.4));
     }
-    if(a.type!=='walk' && a.routeLane!=null) {
+    // A granted movement owns the lateral path used by its swept reservation.
+    // Do not start a fresh lane change on the committed curve; doing so makes
+    // the real body drift away from the exact admission sweep.
+    if(a.type!=='walk' && a.routeLane!=null && !a.movement?.active) {
       const goal=latFor(a,e),shift=Math.max(-dt*.8,Math.min(dt*.8,goal-a.latCur));
       if(shift){const old=a.latCur;a.latCur+=shift;place(a,_q);const x=a.x,z=a.z;
         a.x=_q.x-Math.cos(a.h)*(a.avoid||0);a.z=_q.z+Math.sin(a.h)*(a.avoid||0);
@@ -976,8 +999,13 @@ export function createTraffic(scene, world, opts = {}) {
       let hNew = Math.atan2(dx, dz);
       if(a.type!=='walk') {
         const bucket=Math.floor(a.s*20);
-        if(a.tangentEdge!==a.e||a.tangentDir!==a.dir||a.tangentBucket!==bucket){const at=a.s;a.s+=.05;place(a,_q);a.s=at;a.tangentH=Math.atan2(_q.x-_p.x,_q.z-_p.z);a.tangentEdge=a.e;a.tangentDir=a.dir;a.tangentBucket=bucket;}
-        hNew=a.tangentH;
+        if(a.tangentEdge!==a.e||a.tangentDir!==a.dir||a.tangentBucket!==bucket){const at=a.s;a.s+=.05;place(a,_q);a.s=at;_q.x-=Math.cos(a.h)*(a.avoid||0);_q.z+=Math.sin(a.h)*(a.avoid||0);a.tangentH=Math.atan2(_q.x-_p.x,_q.z-_p.z);a.tangentEdge=a.e;a.tangentDir=a.dir;a.tangentBucket=bucket;}
+        let slip=hNew-a.tangentH;while(slip>Math.PI)slip-=Math.PI*2;while(slip< -Math.PI)slip+=Math.PI*2;
+        // Steer into a player-avoidance lane change while travelling. A bike
+        // filtering at a standstill must not rotate its long body sideways
+        // across the neighbouring queue for a few centimetres of lateral travel.
+        const dodging=saved&&a.v>.5&&Math.abs(a.avoid-saved.avoid)>.0001;
+        hNew=a.tangentH+(dodging?Math.max(-.3,Math.min(.3,slip)):0);
       }
       if (!a.hInit || d > 8) { a.h = hNew; a.hInit = true; }
       else {
@@ -996,14 +1024,9 @@ export function createTraffic(scene, world, opts = {}) {
         collision=false;
         for(let gx=-1;gx<=1 && !collision;gx++)for(let gz=-1;gz<=1 && !collision;gz++)for(const b of hmap.get(hk(_p.x+gx*HC,_p.z+gz*HC))||[]) {
           if(b===a || b.kill || a.y!=null && b.y!=null && Math.abs(a.y-b.y)>2.5)continue;
-          // Same directed edge has a deterministic longitudinal order. If a
-          // lateral filter reaches the leader body, restore the follower's
-          // prior pose and follow it; never turn the pair into reciprocal
-          // rollback blockers.
-          if(a.e===b.e&&a.dir===b.dir&& (b.s>a.s || b.s===a.s&&b.audioId<a.audioId)) {
-            if(vehicleOverlap(a,b,_p.x,_p.z,a.h)){ restorePose(a,saved); a.v=0; a.leader=b; a.rollbackBlocker=null; a.frozenAt=null; recoverStopped(a,px,pz); return; }
-            continue;
-          }
+          // Keep the same-edge body test on the normal swept retry path.
+          // A lateral squeeze can restore its offset and still make a safe
+          // forward step; an early leader return here stranded U-turns.
           if(!vehicleOverlap(a,b,_p.x,_p.z,a.h))continue;
           const oldDistance=(b.x-a.x)**2+(b.z-a.z)**2,newDistance=(b.x-_p.x)**2+(b.z-_p.z)**2;
           if(vehicleOverlap(a,b,a.x,a.z,saved.h) && newDistance>oldDistance+.00001)continue;
@@ -1127,6 +1150,7 @@ export function createTraffic(scene, world, opts = {}) {
     dt=elapsed/substeps;
     const now=performance.now();
     const px = playerPos.x, pz = playerPos.z;
+    junctionControl.conflicts.beginFrame(px,pz);
     observer.x=camPos?.x??px;observer.y=camPos?.y??playerPos.y+2;observer.z=camPos?.z??pz;
     hasRecoveryView=!!viewCamera?.isCamera;
     if(hasRecoveryView){viewCamera.updateMatrixWorld();recoveryMatrix.multiplyMatrices(viewCamera.projectionMatrix,viewCamera.matrixWorldInverse);recoveryFrustum.setFromProjectionMatrix(recoveryMatrix);}
@@ -1139,6 +1163,7 @@ export function createTraffic(scene, world, opts = {}) {
       // dịch chuyển xa (teleport) → rải lại toàn bộ trong bóng mới (từ 12 m — ảnh pano QA từng có ô tô đè lên camera)
       const jump = Math.hypot(px - bubX, pz - bubZ) > RB;
       bubAt = logicMs; refreshBubble(px, pz);
+      if(jump)junctionControl.conflicts?.clearCaches?.();
       if (jump) for (const a of agents.slice()) removeAgent(a);
       if (jump) { rebuildHash(); fill(px, pz, SPAWN_NEAR); }
     }

@@ -3,6 +3,7 @@ import { edgePoint } from './roadgraph.js';
 import { laneTurnPoint as defaultTurnPoint, laneTurnMode, lanePoint as defaultLanePoint } from './traffic_path.js';
 import { directionAllowed } from './traffic_rules.js';
 import { insideBox } from './traffic_boxes.js';
+import { NumericLRU, numericKey, sameSignature } from './traffic_cache.js';
 
 export function createMovementConflicts(graph,controls,geometry={}) {
   const laneTurnPoint=geometry.laneTurnPoint||defaultTurnPoint,lanePoint=geometry.lanePoint||defaultLanePoint;
@@ -56,12 +57,20 @@ export function createMovementConflicts(graph,controls,geometry={}) {
     if(a.entryLane==null||b.entryLane==null)return pair.hit;
     return pair.slots.get((a.entryLane*8+a.exitLane)*64+b.entryLane*8+b.exitLane)??null;
   }
-  const swept=new Map(),sweepCache=new WeakMap();
+  const swept=new NumericLRU(512,4*1048576),bodyPairs=new NumericLRU(2048,3*1048576);
+  let sweepCache=new WeakMap(),sweepId=0,workLeft=Infinity,frame=0;
+  const jobs=new Map(),PAIR_WORK=16000;
+  const memo={swept,bodyPairs,sweepN:0,bodyN:0,sweepMs:0,bodyMs:0,frameBodyMs:0,
+    get queued(){return jobs.size;},get bytes(){return swept.bytes+bodyPairs.bytes;}};
+  const modeId=mode=>mode==='uturn'?1:mode==='quadratic'?2:mode==='cubic'?3:0;
   function sweep(m,exact=false){
     const cached=!exact&&m.profile&&sweepCache.get(m);
     if(cached&&cached.profile===m.profile&&cached.entryLat===m.entryLat&&cached.approach===m.approach&&cached.next===m.next)return cached.sweep;
     const remember=result=>{if(!exact&&m.profile)sweepCache.set(m,{profile:m.profile,entryLat:m.entryLat,approach:m.approach,next:m.next,sweep:result});return result;};
-    const bin=v=>Math.round(v*4)/4,entry=exact?m.entryLat:bin(m.entryLat);
+    // Admission uses the actual committed lateral offset. Binning the
+    // control point moves shallow curves by metres and leaves the body guard
+    // to repair geometry that should have been exact.
+    const entry=m.entryLat;
     const e=graph.edges[m.approach>>1],en=graph.edges[m.next>>1],c=controls.get(m.approach);
     let fallback=m.profile;
     if(!fallback&&m.chain?.length){
@@ -74,7 +83,7 @@ export function createMovementConflicts(graph,controls,geometry={}) {
         fallback.push({ref:link.ref,lat:nextLat,radius});pe=ne;pd=nd;pl=link.lane;lat=nextLat;
       }
     }
-    const profile=(fallback||[{ref:m.next,lat:m.exitLat,radius:m.radius??Math.max(1.5,Math.min(6,e.L*.4,en.L*.4))}]).map(v=>({...v,lat:exact?v.lat:bin(v.lat),radius:exact?v.radius:Math.round(v.radius*2)/2}));
+    const profile=(fallback||[{ref:m.next,lat:m.exitLat,radius:m.radius??Math.max(1.5,Math.min(6,e.L*.4,en.L*.4))}]).map(v=>({...v}));
     let prev=e,prevDir=m.approach&1,prevLat=m.entryLat;
     const raw=fallback||[{ref:m.next,lat:m.exitLat,radius:m.radius??Math.max(1.5,Math.min(6,e.L*.4,en.L*.4))}];
     for(let i=0;i<profile.length;i++){
@@ -82,11 +91,14 @@ export function createMovementConflicts(graph,controls,geometry={}) {
       profile[i].mode=laneTurnMode(prev,prevDir,ne,v.ref&1,v.radius,prevLat,v.lat);
       prev=ne;prevDir=v.ref&1;prevLat=v.lat;
     }
-    const k=m.approach+':'+entry+':'+profile.map(v=>v.ref+','+v.lat+','+v.radius+','+v.mode).join(';');
-    if(swept.has(k))return remember(swept.get(k));
-    const legs=[{ref:m.approach,lat:entry},...profile],points=[];
+    const signature=new Float64Array(3+profile.length*4);signature.set([m.approach,c.stop,entry]);
+    for(let i=0;i<profile.length;i++){const v=profile[i];signature.set([v.ref,v.lat,v.radius,modeId(v.mode)],3+i*4);}
+    const k=numericKey(signature),cachedSweep=swept.get(k);
+    if(cachedSweep&&sameSignature(cachedSweep.signature,signature))return remember(cachedSweep);
+    const started=performance.now();
+    const legs=[{ref:m.approach,lat:entry},...profile],rows=[];
     const start=Math.min(c.stop-8,e.L-profile[0].radius),finish=Math.min(graph.edges[profile.at(-1).ref>>1].L,profile.at(-1).radius+8);
-    let base=-c.stop,distance=0,last;
+    let base=-c.stop,distance=0,lastX,lastZ;
     for(let i=0;i<legs.length;i++){
       const leg=legs[i],ee=graph.edges[leg.ref>>1],dir=leg.ref&1,prev=legs[i-1],next=legs[i+1];
       const stop=i===legs.length-1?finish:ee.L;
@@ -95,39 +107,102 @@ export function createMovementConflicts(graph,controls,geometry={}) {
         if(next&&at>ee.L-next.radius)laneTurnPoint(ee,dir,graph.edges[next.ref>>1],next.ref&1,at-ee.L,next.radius,leg.lat,next.lat,p,next.mode);
         else if(prev&&at<leg.radius)laneTurnPoint(graph.edges[prev.ref>>1],prev.ref&1,ee,dir,at,leg.radius,prev.lat,leg.lat,p,leg.mode);
         else lanePoint(ee,dir,at,leg.lat,p);
-        if(last)distance+=Math.hypot(p.x-last.x,p.z-last.z);
-        const point={x:p.x,z:p.z,pos:base+at,distance};points.push(point);last=point;
+        if(lastX!==undefined)distance+=Math.hypot(p.x-lastX,p.z-lastZ);
+        rows.push(p.x,p.z,base+at,distance);lastX=p.x;lastZ=p.z;
       }
       base+=ee.L;
     }
-    const result={key:k,points,distance,end:finish};swept.set(k,result);return remember(result);
+    const n=rows.length/4,data=new Float64Array(n*6);for(let i=0;i<n;i++){
+      data[i*6]=rows[i*4];data[i*6+1]=rows[i*4+1];data[i*6+2]=rows[i*4+2];data[i*6+3]=rows[i*4+3];
+      const a=Math.max(0,i-1)*4,b=Math.min(n-1,i+1)*4,dx=rows[b]-rows[a],dz=rows[b+1]-rows[a+1],len=Math.hypot(dx,dz)||1;
+      data[i*6+4]=dx/len;data[i*6+5]=dz/len;
+    }
+    let minX=Infinity,minZ=Infinity,maxX=-Infinity,maxZ=-Infinity;
+    for(let i=0;i<n;i++){minX=Math.min(minX,data[i*6]);minZ=Math.min(minZ,data[i*6+1]);maxX=Math.max(maxX,data[i*6]);maxZ=Math.max(maxZ,data[i*6+1]);}
+    const cell=Math.max(4,Math.sqrt((maxX-minX+4)*(maxZ-minZ+4)/4096)),cols=Math.floor((maxX-minX)/cell)+1,rowsN=Math.floor((maxZ-minZ)/cell)+1;
+    const heads=new Int32Array(cols*rowsN),links=new Int32Array(n);heads.fill(-1);
+    for(let i=0;i<n;i++){const bin=Math.floor((data[i*6]-minX)/cell)+cols*Math.floor((data[i*6+1]-minZ)/cell);links[i]=heads[bin];heads[bin]=i;}
+    const grid={minX,minZ,maxX,maxZ,cell,cols,rows:rowsN,heads,links};
+    const result={key:k,id:++sweepId,signature,data,grid,n,distance,end:finish,junction:c.j,bytes:data.byteLength+signature.byteLength+heads.byteLength+links.byteLength,
+      // Compatibility view for geometry probes. Runtime uses only typed data.
+      get points(){const points=[];for(let i=0;i<n;i++)points.push({x:data[i*6],z:data[i*6+1],pos:data[i*6+2],distance:data[i*6+3]});return points;}};
+    swept.set(k,result);const elapsed=performance.now()-started;memo.sweepN++;memo.sweepMs+=elapsed;memo.frameBodyMs+=elapsed;return remember(result);
   }
-  const bodyPairs=new Map();
   function bodyHit(a,b,A,B){
     const al=(a.halfLength??(a.type==='car'?2.9:1.05))+.25,bl=(b.halfLength??(b.type==='car'?2.9:1.05))+.25;
     const aw=(a.halfWidth??(a.type==='car'?1:.48))+.2,bw=(b.halfWidth??(b.type==='car'?1:.48))+.2;
-    const key=A.key+'|'+B.key+'|'+al+':'+bl+':'+aw+':'+bw;
-    let result=bodyPairs.get(key);if(result)return result;
-    const direction=(points,i)=>{const a=points[Math.max(0,i-1)],b=points[Math.min(points.length-1,i+1)],d=Math.hypot(b.x-a.x,b.z-a.z)||1;return [(b.x-a.x)/d,(b.z-a.z)/d];};
-    const ad=A.directions||(A.directions=A.points.map((_,i)=>direction(A.points,i))),bd=B.directions||(B.directions=B.points.map((_,i)=>direction(B.points,i)));
-    // Each suffix records the earliest follower point occupied by any future
-    // leader body. The follower cannot pass that frontier along the curve.
-    const front=new Uint32Array(A.points.length);front.fill(0xffffffff);let pA=-Infinity,pB=-Infinity;
-    for(let i=0;i<A.points.length;i++)for(let j=0;j<B.points.length;j++){
-      const a=A.points[i],b=B.points[j],dx=b.x-a.x,dz=b.z-a.z;
-      if(Math.abs(dx)>al+bl+aw+bw||Math.abs(dz)>al+bl+aw+bw)continue;
-      const [ax,az]=ad[i],[bx,bz]=bd[j],parallel=Math.abs(ax*bx+az*bz),cross=Math.abs(ax*bz-az*bx);
-      if(Math.abs(dx*ax+dz*az)>=al+bl*parallel+bw*cross||Math.abs(-dx*az+dz*ax)>=aw+bl*cross+bw*parallel||Math.abs(dx*bx+dz*bz)>=bl+al*parallel+aw*cross||Math.abs(-dx*bz+dz*bx)>=bw+al*cross+aw*parallel)continue;
-      pA=Math.max(pA,a.pos);pB=Math.max(pB,b.pos);front[i]=Math.min(front[i],j);
+    const signature=new Float64Array([A.id,B.id,al,bl,aw,bw]),key=numericKey(signature);
+    let result=bodyPairs.get(key);if(result&&sameSignature(result.signature,signature))return result;
+    let job=jobs.get(key);if(job&&!sameSignature(job.signature,signature)){jobs.delete(key);job=null;}
+    if(!job){
+      const front=new Uint32Array(A.n);front.fill(0xffffffff);
+      job={key,signature,A,B,al,bl,aw,bw,front,i:0,j:0,candidates:new Uint32Array(B.n),count:-1,pA:-Infinity,pB:-Infinity,
+        pending:{hit:{pA:Infinity,pB:Infinity,reason:'geometry pending'},pending:true,front}};
+      jobs.set(key,job);memo.bodyN++;
+      // Queue retention is bounded independently of completed cache entries.
+      while(jobs.size>256)jobs.delete(jobs.keys().next().value);
     }
-    for(let i=front.length-2;i>=0;i--)front[i]=Math.min(front[i],front[i+1]);
-    result={hit:Number.isFinite(pA)?{pA,pB,reason:'swept bodies'}:null,front};bodyPairs.set(key,result);return result;
+    runJob(job);
+    return bodyPairs.get(key)||job.pending;
+  }
+  function runJob(job){
+    if(workLeft<=0)return;const started=performance.now(),{A,B,al,bl,aw,bw,front}=job,ad=A.data,bd=B.data,broad=al+bl+aw+bw;
+    while(job.i<A.n&&workLeft>0){
+      const i=job.i,ia=i*6;
+      if(job.count<0){
+        const g=B.grid,x=ad[ia],z=ad[ia+1],x0=Math.max(0,Math.floor((x-broad-g.minX)/g.cell)),x1=Math.min(g.cols-1,Math.floor((x+broad-g.minX)/g.cell));
+        const z0=Math.max(0,Math.floor((z-broad-g.minZ)/g.cell)),z1=Math.min(g.rows-1,Math.floor((z+broad-g.minZ)/g.cell));
+        job.count=0;job.j=0;
+        for(let bz=z0;bz<=z1;bz++)for(let bx=x0;bx<=x1;bx++)for(let k=g.heads[bx+bz*g.cols];k>=0;k=g.links[k])job.candidates[job.count++]=k;
+        if(!job.count){job.i++;job.count=-1;workLeft--;continue;}
+      }
+      const j=job.candidates[job.j],jb=j*6,dx=bd[jb]-ad[ia],dz=bd[jb+1]-ad[ia+1];
+      workLeft--;
+      if(Math.abs(dx)<=broad&&Math.abs(dz)<=broad){
+        const ax=ad[ia+4],az=ad[ia+5],bx=bd[jb+4],bz=bd[jb+5],parallel=Math.abs(ax*bx+az*bz),cross=Math.abs(ax*bz-az*bx);
+        if(Math.abs(dx*ax+dz*az)<al+bl*parallel+bw*cross&&Math.abs(-dx*az+dz*ax)<aw+bl*cross+bw*parallel&&Math.abs(dx*bx+dz*bz)<bl+al*parallel+aw*cross&&Math.abs(-dx*bz+dz*bx)<bw+al*cross+aw*parallel){
+          job.pA=Math.max(job.pA,ad[ia+2]);job.pB=Math.max(job.pB,bd[jb+2]);front[i]=Math.min(front[i],j);
+        }
+      }
+      if(++job.j>=job.count){job.count=-1;job.i++;}
+    }
+    if(job.i===A.n){
+      for(let i=front.length-2;i>=0;i--)front[i]=Math.min(front[i],front[i+1]);
+      bodyPairs.set(job.key,{signature:job.signature,hit:Number.isFinite(job.pA)?{pA:job.pA,pB:job.pB,body:true,reason:'swept bodies'}:null,front,
+        aJ:A.junction,bJ:B.junction,bytes:front.byteLength+job.signature.byteLength});jobs.delete(job.key);
+    }
+    const elapsed=performance.now()-started;memo.bodyMs+=elapsed;memo.frameBodyMs+=elapsed;
+  }
+  function clearCaches(){swept.clear();bodyPairs.clear();jobs.clear();sweepCache=new WeakMap();}
+  function beginFrame(px,pz){
+    workLeft=PAIR_WORK;memo.frameBodyMs=0;frame++;
+    if(frame%20===1){
+      const far=j=>j&&((j.x-px)**2+(j.z-pz)**2)>500**2;
+      for(const [key,value] of swept)if(far(value.junction))swept.delete(key);
+      for(const [key,value] of bodyPairs)if(far(value.aJ)||far(value.bJ))bodyPairs.delete(key);
+      for(const [key,value] of jobs)if(far(value.A.junction)||far(value.B.junction))jobs.delete(key);
+    }
+    for(const job of jobs.values()){if(workLeft<=0)break;runJob(job);}
   }
   function physical(a,b){return bodyHit(a,b,sweep(a),sweep(b)).hit;}
+  function blockedPath(m,position,b){
+    if(m.next<0||!graph.edges[m.next>>1])return false;
+    const A=sweep(m),d=A.data,al=(m.halfLength??1.05)+.2,aw=(m.halfWidth??.48)+.15;
+    const bl=(b.type==='car'?2.9:1.05)+.2,bw=(b.type==='car'?1:.48)+.15,bx=Math.sin(b.h),bz=Math.cos(b.h),broad=al+bl+aw+bw;
+    for(let i=0;i<A.n;i++){
+      const k=i*6;if(d[k+2]<position)continue;
+      const dx=b.x-d[k],dz=b.z-d[k+1];if(Math.abs(dx)>broad||Math.abs(dz)>broad)continue;
+      const ax=d[k+4],az=d[k+5],parallel=Math.abs(ax*bx+az*bz),cross=Math.abs(ax*bz-az*bx);
+      if(Math.abs(dx*ax+dz*az)<al+bl*parallel+bw*cross&&Math.abs(-dx*az+dz*ax)<aw+bl*cross+bw*parallel&&Math.abs(dx*bx+dz*bz)<bl+al*parallel+aw*cross&&Math.abs(-dx*bz+dz*bx)<bw+al*cross+aw*parallel)return true;
+    }
+    return false;
+  }
   function followBound(a,b,position){
-    const A=sweep(a),B=sweep(b),table=bodyHit(a,b,A,B).front;
-    let lo=0,hi=A.points.length-1;while(hi-lo>1){const mid=(lo+hi)>>1;if(A.points[mid].pos<=position)lo=mid;else hi=mid;}const index=lo;
-    return position>A.points.at(-1).pos||table[index]===0xffffffff?Infinity:B.points[table[index]].pos-.5;
+    const A=sweep(a),B=sweep(b),pair=bodyHit(a,b,A,B),table=pair.front;
+    if(position>A.data[(A.n-1)*6+2])return Infinity;
+    if(pair.pending)return -Infinity;
+    let lo=0,hi=A.n-1;while(hi-lo>1){const mid=(lo+hi)>>1;if(A.data[mid*6+2]<=position)lo=mid;else hi=mid;}const index=lo;
+    return position>A.data[(A.n-1)*6+2]||table[index]===0xffffffff?Infinity:B.data[table[index]*6+2]-.5;
   }
   function baseConflict(a,b) {
     if(!a||!b)return null;
@@ -154,11 +229,17 @@ export function createMovementConflicts(graph,controls,geometry={}) {
     pairs.get(ka).set(kb,record);pairs.get(kb).set(ka,hit?{hit:{pA:pB,pB:pA},slots:reverse}:null);return selected(record,a,b);
   }
   function conflict(a,b){
-    const hit=baseConflict(a,b);
-    if(!a||!b||a.approach===b.approach||a.next<0||b.next<0||a.entryLat==null||b.entryLat==null||a.exitLat==null||b.exitLat==null)return hit;
-    const clearance=(a.halfWidth??.48)+(b.halfWidth??.48)+.3;
-    if(a.next===b.next&&a.exitLane===b.exitLane&&Math.abs(a.exitLat-b.exitLat)<Math.max(clearance,a.type!==b.type?2.6:clearance))return {pA:2.5,pB:2.5,following:true,reason:'cross-approach slot'};
-    const actual=physical(a,b);return actual?{...actual,reason:'cross-approach slot'}:null;
+    if(!a||!b||a.approach===b.approach||a.next<0||b.next<0||a.entryLat==null||b.entryLat==null||a.exitLat==null||b.exitLat==null)return baseConflict(a,b);
+    const actual=physical(a,b);
+    if(!actual)return null;
+    // A shared exit lane does not itself imply that separated physical slots
+    // collide. Follow a preceding grant only where the exact bodies overlap.
+    // The ordered frontier is valid at a crossing as well as a merge: a
+    // candidate may use the clear part of its approach while the earlier
+    // owner clears a remote crossing inside a compound box. Holding at the
+    // line until the owner's last conflict point can starve a whole phase.
+    const following=true;
+    return {...actual,following,reason:'cross-approach slot'};
   }
   const byBox=new Map();
   for(const [ref,c] of controls){
@@ -167,18 +248,7 @@ export function createMovementConflicts(graph,controls,geometry={}) {
     for(const next of node.out)if((next>>1)!==(ref>>1)&&directionAllowed(graph.edges[next>>1],next&1))byBox.get(c.j).push({approach:ref,next,e:ref>>1,dir:ref&1,nextE:next>>1,nextDir:next&1});
   }
   for(const movements of byBox.values())for(let i=0;i<movements.length;i++)for(let k=i+1;k<movements.length;k++)conflict(movements[i],movements[k]);
-  // Prime common lane geometries at creation. Committed chains and their
-  // body-pair frontiers are memoized when first used; repeated frame queries
-  // reuse the profile geometry and a compact point-index frontier.
-  for(const movements of byBox.values())for(const m of movements){
-    const e=graph.edges[m.e],en=graph.edges[m.nextE],width=vehicleWidth(e)/count(e,m.dir);
-    for(let lane=0;lane<count(e,m.dir);lane++)for(const type of ['bike','car'])for(let offset=.125;offset<width;offset+=.25){
-      const lo=Math.min(lane,count(en,m.nextDir)-1),entryLat=vehicleLeft(e)+lane*width+offset;
-      const nw=vehicleWidth(en)/count(en,m.nextDir),left=vehicleLeft(en)+lo*nw,half=type==='car'?1.05:.5;
-      const exitLat=Math.max(left+half+.15,Math.min(left+nw-half-.15,left+.5*nw+(offset-width*.5)*nw/width));
-      const proto={...m,entryLane:lane,exitLane:lo,entryLat,type,halfWidth:type==='car'?1:.48,exitLat,radius:Math.max(1.5,Math.min(6,e.L*.4,en.L*.4))};
-      sweep(proto);
-    }
-  }
-  return {conflict,paths,pairs,sweep,followBound};
+  // Static movement pairs are indexed above; physical sweeps are generated
+  // lazily for the committed route that actually reaches the box.
+  return {conflict,paths,pairs,sweep,followBound,blockedPath,clearCaches,beginFrame,memo};
 }
