@@ -86,7 +86,7 @@ export function yieldsTo(a, b, ea, eb) {
 export const vehicleHalfLength = a => a._bodyL ?? (a.type==='car'?((a.kind==='van'||a.kind==='truck')?2.9:2.25):1.05);
 
 // Oriented vehicle bodies, including long van/truck variants; no allocations in the spatial-grid hot path.
-export function vehicleOverlap(a,b,x=a.x,z=a.z,h=a.h) {
+export function vehicleOverlap(a,b,x=a.x,z=a.z,h=a.h,clearance=0) {
   const dx=b.x-x,dz=b.z-z;if(Math.abs(dx)>8 || Math.abs(dz)>8)return false;
   if(a._bodyL==null){a._bodyL=vehicleHalfLength(a);a._bodyW=a.type==='car'?1:.48;a._bodyR=Math.hypot(a._bodyL,a._bodyW);}
   if(b._bodyL==null){b._bodyL=vehicleHalfLength(b);b._bodyW=b.type==='car'?1:.48;b._bodyR=Math.hypot(b._bodyL,b._bodyW);}
@@ -95,7 +95,7 @@ export function vehicleOverlap(a,b,x=a.x,z=a.z,h=a.h) {
   if(b._bodyAngle!==b.h){b._bodyAngle=b.h;b._bodyX=Math.sin(b.h);b._bodyZ=Math.cos(b.h);}
   const al=a._bodyL,bl=b._bodyL,aw=a._bodyW,bw=b._bodyW;
   const ax=a._bodyX,az=a._bodyZ,bx=b._bodyX,bz=b._bodyZ;
-  const parallel=Math.abs(ax*bx+az*bz),cross=Math.abs(ax*bz-az*bx),margin=.05;
+  const parallel=Math.abs(ax*bx+az*bz),cross=Math.abs(ax*bz-az*bx),margin=.05-clearance;
   return Math.abs(dx*ax+dz*az)<al+bl*parallel+bw*cross-margin &&
     Math.abs(-dx*az+dz*ax)<aw+bl*cross+bw*parallel-margin &&
     Math.abs(dx*bx+dz*bz)<bl+al*parallel+aw*cross-margin &&

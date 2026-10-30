@@ -41,10 +41,14 @@ test('clearing an upstream junction preserves downstream reserved exit storage',
  const tail={type:'car',e:exit>>1,dir:exit&1,s:20,v:0,stationary:100,lane:0};
  a.s=10;position();jc.prepare([a,b,tail],2);
  assert.equal(jc.exitRoom(b).ok,false,'another entrant cannot reuse the downstream reserved capacity');
- assert.equal(jc.state.get(upstream.j).owners.has(a),false);
+ assert.ok(jc.state.get(upstream.j).owners.has(a),'the upstream reservation remains at the physical-clearance boundary');
  assert.ok(jc.state.get(downstream.j).owners.has(a));
  assert.equal(jc.pending.get(a),reservation,'new exit reservation remains until that exit is entered');
  assert.ok(jc.reserved.get(exit*8)>0,'another entrant still sees the committed body reservation');
+ a.s=12;position();jc.prepare([a,b,tail],2.5);
+ assert.equal(jc.state.get(upstream.j).owners.has(a),false,'the upstream body has physically cleared');
+ assert.ok(jc.state.get(downstream.j).owners.has(a));
+ assert.equal(jc.pending.get(a),reservation,'clearing an older box preserves the newer reservation');
  // Once the reserved exit is actually occupied, its body is counted there instead.
  a.e=exit>>1;a.dir=exit&1;a.s=1;a.prevRb=6;a.controlPassed=null;a.next=null;
  position();jc.prepare([a,b,tail],3);

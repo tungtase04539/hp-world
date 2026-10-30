@@ -37,24 +37,37 @@ const offset=lanePoint;
 
 // Join actual lane paths with tangent continuity. Blending two offset rays compresses
 // side-by-side lanes at a corner and makes filtering bikes converge into each other.
-export function laneTurnPoint(before,dirBefore,after,dirAfter,u,radius,latBefore,latAfter,out) {
+export function laneTurnMode(before,dirBefore,after,dirAfter,radius,latBefore,latAfter) {
+  const r=Math.max(.5,radius);
+  edgePoint(before,dirBefore,before.L,a);edgePoint(after,dirAfter,0,b);
+  offset(before,dirBefore,before.L-r,latBefore,p);offset(after,dirAfter,r,latAfter,q);
+  const dot=a.tx*b.tx+a.tz*b.tz,det=a.tx*b.tz-a.tz*b.tx;
+  if(dot<-.95&&latBefore*latAfter>0)return latBefore<0?'uturnL':'uturnR';
+  if(Math.abs(det)>.05){
+    const ax=a.x-a.tz*latBefore,az=a.z+a.tx*latBefore,bx=b.x-b.tz*latAfter,bz=b.z+b.tx*latAfter;
+    const along=((bx-ax)*b.tz-(bz-az)*b.tx)/det,cx=ax+along*a.tx,cz=az+along*a.tz;
+    if((cx-p.x)*a.tx+(cz-p.z)*a.tz>=0&&(q.x-cx)*b.tx+(q.z-cz)*b.tz>=0&&Math.hypot(cx-ax,cz-az)<r*3)return 'quadratic';
+  }
+  return 'cubic';
+}
+export function laneTurnPoint(before,dirBefore,after,dirAfter,u,radius,latBefore,latAfter,out,mode=null) {
   const r=Math.max(.5,radius),t=Math.max(0,Math.min(1,(u+r)/(2*r))),v=1-t;
   edgePoint(before,dirBefore,before.L,a);edgePoint(after,dirAfter,0,b);
   offset(before,dirBefore,before.L-r,latBefore,p);offset(after,dirAfter,r,latAfter,q);
   const dot=a.tx*b.tx+a.tz*b.tz,det=a.tx*b.tz-a.tz*b.tx;
-  if(dot<-.95 && latBefore*latAfter>0) {
+  if(mode==='uturnL'||mode==='uturnR'||!mode&&dot<-.95&&latBefore*latAfter>0) {
     const half=(Math.abs(latBefore)+Math.abs(latAfter))/2,ang=Math.PI*t;
-    const cx=(p.x+q.x)/2,cz=(p.z+q.z)/2,side=latBefore<0?-1:1;
+    const cx=(p.x+q.x)/2,cz=(p.z+q.z)/2,side=mode==='uturnL'?-1:mode==='uturnR'?1:latBefore<0?-1:1;
     out.x=cx-a.tz*half*side*Math.cos(ang)+a.tx*half*Math.sin(ang);
     out.z=cz+a.tx*half*side*Math.cos(ang)+a.tz*half*Math.sin(ang);
     return out;
   }
   const ax=a.x-a.tz*latBefore,az=a.z+a.tx*latBefore;
   const bx=b.x-b.tz*latAfter,bz=b.z+b.tx*latAfter;
-  if(Math.abs(det)>.05) {
+  if(mode==='quadratic'||!mode&&Math.abs(det)>.05) {
     const along=((bx-ax)*b.tz-(bz-az)*b.tx)/det;
     const cx=ax+along*a.tx,cz=az+along*a.tz;
-    if((cx-p.x)*a.tx+(cz-p.z)*a.tz>=0 && (q.x-cx)*b.tx+(q.z-cz)*b.tz>=0 && Math.hypot(cx-ax,cz-az)<r*3) {
+    if(mode==='quadratic'||(cx-p.x)*a.tx+(cz-p.z)*a.tz>=0 && (q.x-cx)*b.tx+(q.z-cz)*b.tz>=0 && Math.hypot(cx-ax,cz-az)<r*3) {
       out.x=v*v*p.x+2*v*t*cx+t*t*q.x;out.z=v*v*p.z+2*v*t*cz+t*t*q.z;return out;
     }
   }

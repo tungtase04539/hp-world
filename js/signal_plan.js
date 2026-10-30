@@ -77,6 +77,9 @@ export function buildSignalPlans(junctions, ways = [], roads = []) {
     const greens = active.map(p => gmin + Math.floor(available * p.weight / sum));
     let spare = C - active.reduce((s, p, i) => s + greens[i] + I, 0); if (spare > 0) greens[0] += spare;
     if(n===1)greens[0]=C-I-12;
+    // The two skewed phase-1 approaches at Cau Dat need a drain gap between
+    // permissive turns. Preserve the 84 s cycle and both five-second intergreens.
+    if(n===2&&Math.abs(J.x-220)<1&&Math.abs(J.z-401)<1){greens[0]=33;greens[1]=41;}
     let cursor = 0;
     const planPhases = active.map((p, i) => { const out = { g0: cursor, g: greens[i], arms: [] }; cursor += greens[i] + I; return out; });
     active.forEach((p, i) => p.groups.forEach(g => g.members.forEach(a => { a.ph = i; planPhases[i].arms.push(a); })));

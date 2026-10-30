@@ -158,6 +158,12 @@ Trò chơi: thế giới 3D Hải Phòng **tỉ lệ 1:1 mét thật** (từ 202
 
 ---
 
+### 2026-10-30 — TRAFFIC-CD4 swept-path candidate
+
+- `js/traffic_movements.js` now evaluates physical swept OBB paths at committed lateral offsets, with 0.25 m lateral and 0.5 m radius bins, preserving the actual cubic/quadratic/U-turn branch. Cross-point release and longitudinal frontiers keep same-exit car/bike grants deterministic through the whole curve. Common geometry is warmed at junction construction; dynamic committed chains/frontiers are memoized on first use, so do not describe every profile as fully precomputed at build time.
+- `js/traffic_control.js` reserves the actual final exit lane, checks downstream storage before admission, releases owners by physical curve progress, and applies the oblique pedestrian-mouth margin. `signal_plan.js` retains the justified Cầu Đất (220,401) 33/41 split.
+- CD4 evidence is external at `C:/Users/Admin/hp-world-work/traffic-cd-out/cd4/` and report copies are `TRAFFIC-CD4_REPORT.md` in this worktree and `phaseD/traffic/`. Frozen observer closure remains `phaseD/traffic-cd-out/cd3/observer/`; no observer or density changes. Product suite is 94/94, overlay suite 92/92, strict ten-minute stalls and 20 Hz merge orders pass, and reciprocal rollback count is zero across the 18 fifteen-minute and 18 thirty-minute cells. The candidate remains NO-GO because per-seed D4/retention and one revised D7 cell fail.
+
 ## 1. Yêu cầu bất di bất dịch của chủ dự án
 
 1. **Ưu tiên chất lượng tối đa** cho mô hình 3D địa danh — KHÔNG nén mất chất lượng

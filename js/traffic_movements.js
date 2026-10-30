@@ -1,6 +1,6 @@
 import {vehicleLeft,vehicleWidth} from './traffic_lanes.js';
 import { edgePoint } from './roadgraph.js';
-import { laneTurnPoint as defaultTurnPoint, lanePoint as defaultLanePoint } from './traffic_path.js';
+import { laneTurnPoint as defaultTurnPoint, laneTurnMode, lanePoint as defaultLanePoint } from './traffic_path.js';
 import { directionAllowed } from './traffic_rules.js';
 import { insideBox } from './traffic_boxes.js';
 
@@ -51,73 +51,92 @@ export function createMovementConflicts(graph,controls,geometry={}) {
     const ds=(x,z,p,q)=>{const vx=q.x-p.x,vz=q.z-p.z,t=Math.max(0,Math.min(1,((x-p.x)*vx+(z-p.z)*vz)/(vx*vx+vz*vz||1)));return (x-p.x-t*vx)**2+(z-p.z-t*vz)**2;};
     return Math.min(ds(a.x,a.z,c,d),ds(b.x,b.z,c,d),ds(c.x,c.z,a,b),ds(d.x,d.z,a,b))<margin*margin;
   }
-  // Signed heading change of a movement at its node (right positive), cached per
-  // approach and exit. Lateral coordinates of two different exit roads lie on
-  // different axes; the order of the turns decides whether same-approach paths cross.
-  const turns=new Map(),pq={};
-  function turn(m){
-    const k=m.approach*65536+m.next;let v=turns.get(k);if(v!=null)return v;
-    const e=graph.edges[m.approach>>1],en=graph.edges[m.next>>1];
-    edgePoint(e,m.approach&1,e.L,p);edgePoint(en,m.next&1,0,pq);
-    v=Math.atan2(p.tx*pq.tz-p.tz*pq.tx,p.tx*pq.tx+p.tz*pq.tz);turns.set(k,v);return v;
-  }
   function selected(pair,a,b){
     if(!pair)return null;
     if(a.entryLane==null||b.entryLane==null)return pair.hit;
     return pair.slots.get((a.entryLane*8+a.exitLane)*64+b.entryLane*8+b.exitLane)??null;
   }
-  function conflict(a,b) {
+  const swept=new Map(),sweepCache=new WeakMap();
+  function sweep(m,exact=false){
+    const cached=!exact&&m.profile&&sweepCache.get(m);
+    if(cached&&cached.profile===m.profile&&cached.entryLat===m.entryLat&&cached.approach===m.approach&&cached.next===m.next)return cached.sweep;
+    const remember=result=>{if(!exact&&m.profile)sweepCache.set(m,{profile:m.profile,entryLat:m.entryLat,approach:m.approach,next:m.next,sweep:result});return result;};
+    const bin=v=>Math.round(v*4)/4,entry=exact?m.entryLat:bin(m.entryLat);
+    const e=graph.edges[m.approach>>1],en=graph.edges[m.next>>1],c=controls.get(m.approach);
+    let fallback=m.profile;
+    if(!fallback&&m.chain?.length){
+      fallback=[];let pe=e,pd=m.approach&1,pl=m.entryLane??0,lat=m.entryLat;
+      const half=m.type==='car'?1.05:.5;
+      for(let i=0;i<m.chain.length;i++){
+        const link=m.chain[i],ne=graph.edges[link.ref>>1],nd=link.ref&1,pw=vehicleWidth(pe)/count(pe,pd),nw=vehicleWidth(ne)/count(ne,nd),left=vehicleLeft(ne)+link.lane*nw;
+        const nextLat=i===0?m.exitLat:Math.max(left+half+.15,Math.min(left+nw-half-.15,left+.5*nw+(lat-vehicleLeft(pe)-(pl+.5)*pw)*nw/pw));
+        const radius=i===0?m.radius??Math.max(1.5,Math.min(6,pe.L*.4,ne.L*.4)):Math.max(1.5,Math.min(Math.max(6,Math.abs(lat)+4,Math.abs(nextLat)+4),pe.L*.4,ne.L*.4));
+        fallback.push({ref:link.ref,lat:nextLat,radius});pe=ne;pd=nd;pl=link.lane;lat=nextLat;
+      }
+    }
+    const profile=(fallback||[{ref:m.next,lat:m.exitLat,radius:m.radius??Math.max(1.5,Math.min(6,e.L*.4,en.L*.4))}]).map(v=>({...v,lat:exact?v.lat:bin(v.lat),radius:exact?v.radius:Math.round(v.radius*2)/2}));
+    let prev=e,prevDir=m.approach&1,prevLat=m.entryLat;
+    const raw=fallback||[{ref:m.next,lat:m.exitLat,radius:m.radius??Math.max(1.5,Math.min(6,e.L*.4,en.L*.4))}];
+    for(let i=0;i<profile.length;i++){
+      const v=raw[i],ne=graph.edges[v.ref>>1];
+      profile[i].mode=laneTurnMode(prev,prevDir,ne,v.ref&1,v.radius,prevLat,v.lat);
+      prev=ne;prevDir=v.ref&1;prevLat=v.lat;
+    }
+    const k=m.approach+':'+entry+':'+profile.map(v=>v.ref+','+v.lat+','+v.radius+','+v.mode).join(';');
+    if(swept.has(k))return remember(swept.get(k));
+    const legs=[{ref:m.approach,lat:entry},...profile],points=[];
+    const start=Math.min(c.stop-8,e.L-profile[0].radius),finish=Math.min(graph.edges[profile.at(-1).ref>>1].L,profile.at(-1).radius+8);
+    let base=-c.stop,distance=0,last;
+    for(let i=0;i<legs.length;i++){
+      const leg=legs[i],ee=graph.edges[leg.ref>>1],dir=leg.ref&1,prev=legs[i-1],next=legs[i+1];
+      const stop=i===legs.length-1?finish:ee.L;
+      for(let s=i===0?start:0;s<stop+.49;s+=.5){
+        const at=Math.min(s,stop);
+        if(next&&at>ee.L-next.radius)laneTurnPoint(ee,dir,graph.edges[next.ref>>1],next.ref&1,at-ee.L,next.radius,leg.lat,next.lat,p,next.mode);
+        else if(prev&&at<leg.radius)laneTurnPoint(graph.edges[prev.ref>>1],prev.ref&1,ee,dir,at,leg.radius,prev.lat,leg.lat,p,leg.mode);
+        else lanePoint(ee,dir,at,leg.lat,p);
+        if(last)distance+=Math.hypot(p.x-last.x,p.z-last.z);
+        const point={x:p.x,z:p.z,pos:base+at,distance};points.push(point);last=point;
+      }
+      base+=ee.L;
+    }
+    const result={key:k,points,distance,end:finish};swept.set(k,result);return remember(result);
+  }
+  const bodyPairs=new Map();
+  function bodyHit(a,b,A,B){
+    const al=(a.halfLength??(a.type==='car'?2.9:1.05))+.25,bl=(b.halfLength??(b.type==='car'?2.9:1.05))+.25;
+    const aw=(a.halfWidth??(a.type==='car'?1:.48))+.2,bw=(b.halfWidth??(b.type==='car'?1:.48))+.2;
+    const key=A.key+'|'+B.key+'|'+al+':'+bl+':'+aw+':'+bw;
+    let result=bodyPairs.get(key);if(result)return result;
+    const direction=(points,i)=>{const a=points[Math.max(0,i-1)],b=points[Math.min(points.length-1,i+1)],d=Math.hypot(b.x-a.x,b.z-a.z)||1;return [(b.x-a.x)/d,(b.z-a.z)/d];};
+    const ad=A.directions||(A.directions=A.points.map((_,i)=>direction(A.points,i))),bd=B.directions||(B.directions=B.points.map((_,i)=>direction(B.points,i)));
+    // Each suffix records the earliest follower point occupied by any future
+    // leader body. The follower cannot pass that frontier along the curve.
+    const front=new Uint32Array(A.points.length);front.fill(0xffffffff);let pA=-Infinity,pB=-Infinity;
+    for(let i=0;i<A.points.length;i++)for(let j=0;j<B.points.length;j++){
+      const a=A.points[i],b=B.points[j],dx=b.x-a.x,dz=b.z-a.z;
+      if(Math.abs(dx)>al+bl+aw+bw||Math.abs(dz)>al+bl+aw+bw)continue;
+      const [ax,az]=ad[i],[bx,bz]=bd[j],parallel=Math.abs(ax*bx+az*bz),cross=Math.abs(ax*bz-az*bx);
+      if(Math.abs(dx*ax+dz*az)>=al+bl*parallel+bw*cross||Math.abs(-dx*az+dz*ax)>=aw+bl*cross+bw*parallel||Math.abs(dx*bx+dz*bz)>=bl+al*parallel+aw*cross||Math.abs(-dx*bz+dz*bx)>=bw+al*cross+aw*parallel)continue;
+      pA=Math.max(pA,a.pos);pB=Math.max(pB,b.pos);front[i]=Math.min(front[i],j);
+    }
+    for(let i=front.length-2;i>=0;i--)front[i]=Math.min(front[i],front[i+1]);
+    result={hit:Number.isFinite(pA)?{pA,pB,reason:'swept bodies'}:null,front};bodyPairs.set(key,result);return result;
+  }
+  function physical(a,b){return bodyHit(a,b,sweep(a),sweep(b)).hit;}
+  function followBound(a,b,position){
+    const A=sweep(a),B=sweep(b),table=bodyHit(a,b,A,B).front;
+    let lo=0,hi=A.points.length-1;while(hi-lo>1){const mid=(lo+hi)>>1;if(A.points[mid].pos<=position)lo=mid;else hi=mid;}const index=lo;
+    return position>A.points.at(-1).pos||table[index]===0xffffffff?Infinity:B.points[table[index]].pos-.5;
+  }
+  function baseConflict(a,b) {
     if(!a||!b)return null;
     if(a.next<0||b.next<0)return a.approach===b.approach?null:{pA:Infinity,pB:Infinity};
     if(a.approach===b.approach){
-      // A lane reduction later in the committed chain is also a slot conflict.
-      // Comparing only the first exit lets parallel entrants merge inside the
-      // compound box, after both have already acquired right of way.
-      if(a.entryLane!=null&&b.entryLane!=null&&a.entryLane!==b.entryLane&&a.chain&&b.chain){
-        let pa=graph.edges[a.e].L-controls.get(a.approach).stop;
-        for(let i=0;i<a.chain.length;i++){const ac=a.chain[i];let pb=graph.edges[b.e].L-controls.get(b.approach).stop;
-          for(let k=0;k<b.chain.length;k++){const bc=b.chain[k];if(i>0&&k>0&&ac.ref===bc.ref&&ac.lane===bc.lane&&a.chain[i-1].lane!==b.chain[k-1].lane)return {pA:pa+Math.min(8,graph.edges[ac.ref>>1].L),pB:pb+Math.min(8,graph.edges[bc.ref>>1].L)};pb+=graph.edges[bc.ref>>1].L;}
-          pa+=graph.edges[ac.ref>>1].L;
-        }
-      }
       if(a.entryLat==null||b.entryLat==null||a.exitLat==null||b.exitLat==null)return null;
-      // One exit road: both lateral coordinates share its axis, a reversed order crosses.
-      // Two exit roads: their lateral coordinates lie on different axes, so the
-      // movement turning further right must also enter further right; otherwise
-      // the paths cross. U-turns (|turn| >= 2.5 rad) have no such order and keep
-      // only the shared-slot rule.
-      const flips=a.next===b.next&&(a.entryLat-b.entryLat)*(a.exitLat-b.exitLat)<-.01;
-      const ta=a.next!==b.next?turn(a):0,tb=a.next!==b.next?turn(b):0;
-      const ordinaryCross=a.next!==b.next&&Math.abs(ta)<2.5&&Math.abs(tb)<2.5&&(a.entryLat-b.entryLat)*(tb-ta)>0;
-      // A right-lane U-turn sweeps across the left-lane straight path.  Its
-      // heading change is intentionally excluded from the ordinary turn-order
-      // comparison above, but the physical lane order still has to serialize
-      // this pair.  Keep the predicate symmetric because conflict() is called
-      // in both argument orders.
-      const uTurnA=Math.abs(ta)>=2.5,uTurnB=Math.abs(tb)>=2.5;
-      const uTurnCross=a.next!==b.next&&(
-        uTurnA&&!uTurnB&&a.entryLat>b.entryLat ||
-        !uTurnA&&uTurnB&&b.entryLat>a.entryLat
-      );
-      const crosses=ordinaryCross||uTurnCross;
-      const clearance=(a.halfWidth??.48)+(b.halfWidth??.48)+.3;
-      // A lane-spread merge into one physical exit is not a side-by-side
-      // following opportunity: both bodies enter that exit in one order.
-      const mixedTypes=(a.type==='car'&&b.type==='bike')||(a.type==='bike'&&b.type==='car');
-      // Treat a mixed car/bike pair as one physical merge only when the two
-      // exit centres are within the same 2.6 m merge envelope.  A wider
-      // lateral separation is a distinct lane-space claim and must not turn
-      // into a false following hold upstream.
-      const sameExitMerge=mixedTypes&&a.next===b.next&&a.entryLane!=null&&b.entryLane!=null&&
-        a.exitLane===b.exitLane&&Math.abs(a.entryLat-b.entryLat)>=clearance&&Math.abs(a.exitLat-b.exitLat)<2.6;
-      const collides=a.next===b.next&&Math.abs(a.exitLat-b.exitLat)<clearance&&Math.abs(a.entryLat-b.entryLat)>=clearance;
-      const diverges=a.next!==b.next&&(Math.abs(a.entryLat-b.entryLat)<clearance||crosses);
-      if(!flips&&!sameExitMerge&&!collides&&!diverges)return null;
-      // Converging into one exit slot from the same approach is a following
-      // relation: the second may start once the first is a body length ahead.
-      if(sameExitMerge&&!flips&&!diverges)return {pA:8,pB:8};
-      if(collides&&!flips&&!diverges)return {pA:2.5,pB:2.5};
-      return {pA:graph.edges[a.e].L-controls.get(a.approach).stop+8,pB:graph.edges[b.e].L-controls.get(b.approach).stop+8};
+      const sweptHit=physical(a,b);
+      if(!sweptHit)return null;
+      return {...sweptHit,following:true,reason:a.next===b.next?'collides':Math.abs(a.entryLat-b.entryLat)<(a.halfWidth??.48)+(b.halfWidth??.48)+.3?'diverges-same-lane':'crosses'};
     }
     const ka=key(a),kb=key(b),pair=pairs.get(ka)?.get(kb);
     if(pair!==undefined)return selected(pair,a,b);
@@ -134,6 +153,13 @@ export function createMovementConflicts(graph,controls,geometry={}) {
     if(!pairs.has(ka))pairs.set(ka,new Map());if(!pairs.has(kb))pairs.set(kb,new Map());
     pairs.get(ka).set(kb,record);pairs.get(kb).set(ka,hit?{hit:{pA:pB,pB:pA},slots:reverse}:null);return selected(record,a,b);
   }
+  function conflict(a,b){
+    const hit=baseConflict(a,b);
+    if(!a||!b||a.approach===b.approach||a.next<0||b.next<0||a.entryLat==null||b.entryLat==null||a.exitLat==null||b.exitLat==null)return hit;
+    const clearance=(a.halfWidth??.48)+(b.halfWidth??.48)+.3;
+    if(a.next===b.next&&a.exitLane===b.exitLane&&Math.abs(a.exitLat-b.exitLat)<Math.max(clearance,a.type!==b.type?2.6:clearance))return {pA:2.5,pB:2.5,following:true,reason:'cross-approach slot'};
+    const actual=physical(a,b);return actual?{...actual,reason:'cross-approach slot'}:null;
+  }
   const byBox=new Map();
   for(const [ref,c] of controls){
     const e=graph.edges[ref>>1],node=graph.nodes?.[ref&1?e.a:e.b];if(!node)continue;
@@ -141,5 +167,18 @@ export function createMovementConflicts(graph,controls,geometry={}) {
     for(const next of node.out)if((next>>1)!==(ref>>1)&&directionAllowed(graph.edges[next>>1],next&1))byBox.get(c.j).push({approach:ref,next,e:ref>>1,dir:ref&1,nextE:next>>1,nextDir:next&1});
   }
   for(const movements of byBox.values())for(let i=0;i<movements.length;i++)for(let k=i+1;k<movements.length;k++)conflict(movements[i],movements[k]);
-  return {conflict,paths,pairs};
+  // Prime common lane geometries at creation. Committed chains and their
+  // body-pair frontiers are memoized when first used; repeated frame queries
+  // reuse the profile geometry and a compact point-index frontier.
+  for(const movements of byBox.values())for(const m of movements){
+    const e=graph.edges[m.e],en=graph.edges[m.nextE],width=vehicleWidth(e)/count(e,m.dir);
+    for(let lane=0;lane<count(e,m.dir);lane++)for(const type of ['bike','car'])for(let offset=.125;offset<width;offset+=.25){
+      const lo=Math.min(lane,count(en,m.nextDir)-1),entryLat=vehicleLeft(e)+lane*width+offset;
+      const nw=vehicleWidth(en)/count(en,m.nextDir),left=vehicleLeft(en)+lo*nw,half=type==='car'?1.05:.5;
+      const exitLat=Math.max(left+half+.15,Math.min(left+nw-half-.15,left+.5*nw+(offset-width*.5)*nw/width));
+      const proto={...m,entryLane:lane,exitLane:lo,entryLat,type,halfWidth:type==='car'?1:.48,exitLat,radius:Math.max(1.5,Math.min(6,e.L*.4,en.L*.4))};
+      sweep(proto);
+    }
+  }
+  return {conflict,paths,pairs,sweep,followBound};
 }

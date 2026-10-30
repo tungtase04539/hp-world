@@ -21,7 +21,7 @@ export function compoundBoxes(junctions, links=null) {
     // A two-disc overlap has a usable stop line on each side; the exceptional
     // case is a compact three-way cluster whose short connectors otherwise
     // leave a vehicle between two boxes.
-    if(members.length!==3||diameter>26)return members.map(j=>[j]);
+    if(members.length!==3||diameter>60)return members.map(j=>[j]);
     const up=members.map((_,i)=>i),f=i=>up[i]===i?i:(up[i]=f(up[i]));
     if(links)for(const link of links){
       const [x0,z0,x1,z1]=link, length=Number.isFinite(link[4])?link[4]:Math.hypot(x1-x0,z1-z0);
@@ -30,11 +30,11 @@ export function compoundBoxes(junctions, links=null) {
       const all=[...new Set([...S,...E])];
       // A longer connector has room for two independent approaches and must
       // retain separate stop lines.
-      if(!B.length||all.length<2||length>=Math.min(...B.map(i=>members[i].rad+3)))continue;
+      if(!B.length||all.length<2||length>=Math.min(...B.map(i=>members[i].rad+(members.every(j=>j.virtual)?6:3))))continue;
       for(const i of [...all,...B])up[f(i)]=f(all[0]);
     }
     const out=new Map();members.forEach((j,i)=>{const r=f(i);if(!out.has(r))out.set(r,[]);out.get(r).push(j);});
-    return [...out.values()];
+    return [...out.values()].flatMap(group=>group.length===3?[group]:group.map(j=>[j]));
   };
   return [...groups.values()].flatMap(split).map(members=>{
     if(members.length===1)return {...members[0],members};
