@@ -143,13 +143,20 @@ export async function generate(csvFile,outDir){
   // Deterministic tree/lamp sites, checked against road junctions and footprints.
   for(const {a,b,r,start}of segments){if(!'pstr'.includes(r.c))continue;const L=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;
     const hw=r.w>0?r.w/2:({p:6.5,s:5,t:4,r:2.75}[r.c]),sw=r.sw??({p:3.64,s:3.5,t:3,r:2}[r.c]);if(sw<1.4)continue;
-    for(let s=((12-start)%16+16)%16;s<L;s+=16)for(const side of [-1,1]){
-      const x=round(a[0]+(b[0]-a[0])*s/L+nx*side*(hw+.75)),z=round(a[1]+(b[1]-a[1])*s/L+nz*side*(hw+.75));
+    // Match the core's 9/9.4/11 m nominal tree rhythm. Lights have their own
+    // 32 m rhythm; alternating roles at 16 m left trees twice too sparse.
+    for(const kind of [0,1,2]){
+    const step=kind===0?(r.c==='r'?11:r.c==='t'?9.4:9):kind===1?32:80,phase=kind===0?3:kind===1?12:24;
+    for(let s=((phase-start)%step+step)%step;s<L;s+=step)for(const side of [-1,1]){
+      const off=hw+(kind===2?sw-.8:.75),x=round(a[0]+(b[0]-a[0])*s/L+nx*side*off),z=round(a[1]+(b[1]-a[1])*s/L+nz*side*off);
       if(Math.hypot(x,z)<1840||!cityxInBounds(x,z)||isWater(x,z)||full.nearJunction(x,z,8))continue;
-      const t=tile(Math.floor(x/T),Math.floor(z/T));if(t.buildings.some(b=>pointInPoly(b[0],x,z)))continue;
-      const site=Math.round((start+s)/16);
-      t.props.push([x,z,site%2,round(Math.atan2(nx*side,nz*side))]);
-      if(site%6===1){const fx=round(x+nx*side*.9),fz=round(z+nz*side*.9);if(!detail.blocked(fx,fz,.7))t.props.push([fx,fz,2,round(Math.atan2(nx*side,nz*side))]);}
+      if(detail.blocked(x,z,kind===0?.8:kind===2?.9:.3))continue;
+      // Keep the mall entrance and its glass frontage readable. Trees remain
+      // on the adjoining streets, while a 32 m clear apron prevents a crown
+      // from filling the entrance camera and leaves the canopy visible.
+      if(kind===0&&buildings.some(b=>b[2]===7&&b[0].some((p,i)=>segDist(x,z,...p,...b[0][(i+1)%b[0].length])<32)))continue;
+      const t=tile(Math.floor(x/T),Math.floor(z/T));t.props.push([x,z,kind,round(Math.atan2(nx*side,nz*side))]);
+    }
     }
   }
   fs.mkdirSync(outDir,{recursive:true});const manifest={version:2,tileSize:T,bounds:CITYX_BOUNDS,coreRadius:1600,

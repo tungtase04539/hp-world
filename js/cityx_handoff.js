@@ -12,6 +12,14 @@ export function cloneCityxMaterial(base){
   mat.onBeforeCompile=base.onBeforeCompile;mat.customProgramCacheKey=base.customProgramCacheKey;
   return mat;
 }
+// Shadow casters share the exact same cell ownership as their visible surface.
+// The cutout texture is borrowed; only the depth material belongs to the cell.
+export function cityxDepthMaterial(source,handoff,tile,options={}){
+  const alphaTest=source.alphaTest||0;
+  const mat=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,
+    map:alphaTest?source.map:null,alphaTest,side:source.side===THREE.DoubleSide?THREE.DoubleSide:THREE.BackSide});
+  patchCityxDetail(mat,handoff,tile,options);return mat;
+}
 export const CITYX_GLSL = `
 uniform sampler2D uCityxMask;
 float cityxFade(vec2 p){

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {register} from 'node:module';
 register('../tools/cityx_node_loader.mjs',import.meta.url);
 const THREE=await import('three');
-const {createCityxHandoff,patchCityxDetail,cloneCityxMaterial,CITYX_MASK}=await import('../js/cityx_handoff.js');
+const {createCityxHandoff,patchCityxDetail,cloneCityxMaterial,cityxDepthMaterial,CITYX_MASK}=await import('../js/cityx_handoff.js');
 test('cell materials reuse textures without serializing diagnostic pixel buffers',()=>{
   const base=new THREE.MeshPhongMaterial(),tex=new THREE.Texture();let copies=0;
   tex.toJSON=()=>{copies++;throw Error('large texture must remain shared');};
@@ -42,4 +42,14 @@ test('instanced props use one cell fade without dropping a neighbouring instance
   const h=createCityxHandoff(),m=new THREE.MeshLambertMaterial();patchCityxDetail(m,h,{x:2,z:4},{anchorCell:true});
   const s={uniforms:{},vertexShader:'#include <worldpos_vertex>',fragmentShader:'#include <alphatest_fragment>'};m.onBeforeCompile(s,{});
   assert.doesNotMatch(s.fragmentShader,/notEqual\(cell,uCityxCell\)/);assert.match(s.fragmentShader,/cityxFade\(\(uCityxCell\+\.5\)\*450\.0/);m.dispose();h.dispose();
+});
+
+test('leaf shadow depth shares cutout and ownership, then disposes without freeing the shared texture',()=>{
+  const h=createCityxHandoff(),texture=new THREE.Texture(),source=new THREE.MeshLambertMaterial({map:texture,alphaTest:.42,side:THREE.DoubleSide});
+  const m=cityxDepthMaterial(source,h,{x:-1,z:6},{anchorCell:true});let freed=0;texture.addEventListener('dispose',()=>freed++);
+  assert.equal(m.map,texture);assert.equal(m.alphaTest,.42);assert.equal(m.side,THREE.DoubleSide);
+  assert.equal(m.depthPacking,THREE.RGBADepthPacking);
+  const s={uniforms:{},vertexShader:'#include <worldpos_vertex>',fragmentShader:'#include <alphatest_fragment>'};m.onBeforeCompile(s,{});
+  assert.equal(s.uniforms.uCityxMask,h.uniform);assert.match(s.fragmentShader,/cityxFade\(\(uCityxCell\+\.5\)\*450\.0/);
+  m.dispose();assert.equal(freed,0);source.dispose();texture.dispose();h.dispose();assert.equal(freed,1);
 });

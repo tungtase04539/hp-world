@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {CITYX_TILE,cityxEnabled,cityxInBounds} from './cityx_policy.js';
 import {createCityxLoader} from './cityx_loader.js';
-import {createCityxHandoff,patchCityxDetail,cloneCityxMaterial as clone} from './cityx_handoff.js';
+import {createCityxHandoff,patchCityxDetail,cloneCityxMaterial as clone,cityxDepthMaterial} from './cityx_handoff.js';
 import {fabricMaterial} from './citygen.js';
 import {pointInRing} from './cityx_collision.js';
 import {withBuildRandom} from './spatial_cull.js';
@@ -46,10 +46,19 @@ export async function createCityx({scene,world,horizon,tier,renderer,camera,rend
         const tile={key:'0,0',x:0,z:0},meshes=[];
         for(const kind of ['buildings','mall','ground','roads','roadsBand']){
           const material=materialFor(kind,tile);warmMaterials.push(material);const mesh=new THREE.Mesh(geometry,material);mesh.receiveShadow=true;meshes.push(mesh);
+          if(kind==='buildings'||kind==='mall'){
+            const depth=cityxDepthMaterial(material,handoff,tile);warmMaterials.push(depth);
+            meshes.push(new THREE.Mesh(geometry,depth));
+          }
         }
         for(let k=0;k<props.geometries.length;k++){
           const material=clone(k===1?props.leafMaterial:k===4?props.poolMaterial:props.material);patchCityxDetail(material,handoff,tile,{anchorCell:true});warmMaterials.push(material);
           const mesh=new THREE.InstancedMesh(props.geometries[k],material,1);warmInstances.push(mesh);meshes.push(mesh);
+          mesh.receiveShadow=k!==4;
+          if(k!==4){
+            const depth=cityxDepthMaterial(material,handoff,tile,{anchorCell:true});warmMaterials.push(depth);
+            const shadow=new THREE.InstancedMesh(props.geometries[k],depth,1);warmInstances.push(shadow);meshes.push(shadow);
+          }
         }
         return meshes.map(compileMesh);
       });
@@ -68,6 +77,9 @@ export async function createCityx({scene,world,horizon,tier,renderer,camera,rend
         const mat=materialFor(kind,tile);ownedMat.push(mat);
         if(kind==='buildings'||kind==='mall')facades.push(mat);
         const mesh=new THREE.Mesh(geo,mat);mesh.name=`cityx_${kind}`;mesh.receiveShadow=true;group.add(mesh);
+        if(kind==='buildings'||kind==='mall'){
+          mesh.castShadow=true;mesh.customDepthMaterial=cityxDepthMaterial(mat,handoff,tile);ownedMat.push(mesh.customDepthMaterial);
+        }
         yield compileMesh(mesh);
       }
       const trees=data.props.filter(p=>p[2]===0),lamps=data.props.filter(p=>p[2]===1),furniture=data.props.filter(p=>p[2]===2);
@@ -80,6 +92,9 @@ export async function createCityx({scene,world,horizon,tier,renderer,camera,rend
           dummy.scale.setScalar(k<2?.9+((i*7)%9)/30:1);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
         }
         mesh.instanceMatrix.needsUpdate=true;mesh.name=`cityx_props_${k}`;mesh.userData.noCull=true;mesh.computeBoundingSphere();group.add(mesh);
+        if(k!==4){
+          mesh.castShadow=true;mesh.receiveShadow=true;mesh.customDepthMaterial=cityxDepthMaterial(mat,handoff,tile,{anchorCell:true});ownedMat.push(mesh.customDepthMaterial);
+        }
         if(k===4){value.pool=mesh;mesh.renderOrder=3;mesh.receiveShadow=false;}
         yield compileMesh(mesh);
       }

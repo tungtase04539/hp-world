@@ -111,8 +111,8 @@ export function createCityxPropAssets(){
   }
   const leafTexture=new THREE.DataTexture(lp,leafSize,leafSize,THREE.RGBAFormat);leafTexture.colorSpace=THREE.SRGBColorSpace;leafTexture.minFilter=THREE.LinearMipmapLinearFilter;leafTexture.magFilter=THREE.LinearFilter;leafTexture.generateMipmaps=true;leafTexture.needsUpdate=true;
   const cards=[];
-  for(let i=0;i<32;i++){
-    const a=i*2.399,r=2.65*Math.sqrt((i+.5)/32),y=5.3+Math.sin(i*1.7)*1.2+(1-r/3)*1.4;
+  for(let i=0;i<64;i++){
+    const a=i*2.399,r=2.65*Math.sqrt((i+.5)/64),y=5.3+Math.sin(i*1.7)*1.2+(1-r/3)*1.4;
     cards.push(part(new THREE.PlaneGeometry(2.2,1.9).rotateX(Math.sin(i*2.1)*.85).rotateY(a),i%3===0?0xe0e5cc:0xffffff,Math.cos(a)*r,y,Math.sin(a)*r));
   }
   const leaf=merge(cards),leafMaterial=new THREE.MeshLambertMaterial({map:leafTexture,vertexColors:true,alphaTest:.42,side:THREE.DoubleSide});
