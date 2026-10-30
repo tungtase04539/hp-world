@@ -2,7 +2,7 @@
 // Surface categories address one shared procedural atlas; no per-cell textures.
 import {Grid,bbox,centroid,segDist,pointInPoly,absArea} from './bgeom.mjs';
 export const SURFACE={concrete:0,brick:1,grass:2,soil:3,asphalt:4,pavers:5,curb:6,paint:7};
-export function detailContext({roads,alleys,areas=[],buildings,height,isWater,nearJunction}){
+export function detailContext({roads,alleys,areas=[],buildings,height,isWater,nearJunction,triangulate}){
   const segments=[],grid=new Grid(60),bg=new Grid(40);
   buildings.forEach((b,i)=>bg.insert(i,bbox(b[0])));
   for(const [list,isAlley]of [[roads,false],[alleys,true]])for(const r of list){let start=0;
@@ -32,7 +32,14 @@ export function detailContext({roads,alleys,areas=[],buildings,height,isWater,ne
   function blocked(x,z,pad=0){let hit=false;bg.query([x-pad,z-pad,x+pad,z+pad],i=>{
     const P=buildings[i][0];if(pointInPoly(P,x,z)||pad>0&&P.some((a,j)=>segDist(x,z,...a,...P[(j+1)%P.length])<pad))hit=true;
   });return hit;}
-  return {segments,query,width,front,blocked,bg,buildings,areas,height,isWater,nearJunction};
+  const blends=new Map();
+  function groundBlend(x,z){
+    const key=x+','+z;if(blends.has(key))return blends.get(key);
+    let wall=45;bg.query([x-45,z-45,x+45,z+45],i=>{const P=buildings[i][0];if(pointInPoly(P,x,z))wall=0;else for(let j=0;j<P.length;j++)wall=Math.min(wall,segDist(x,z,...P[j],...P[(j+1)%P.length]));});
+    let street=45;for(const s of query([x,z,x,z],45))street=Math.min(street,segDist(x,z,...s.a,...s.b)-width(s.r)-(s.alley?1:3));
+    const d=Math.min(wall,street),t=Math.max(0,Math.min(1,(d-5)/26)),blend=Math.round(t*t*(3-2*t)*255);blends.set(key,blend);return blend;
+  }
+  return {segments,query,width,front,blocked,bg,buildings,areas,height,isWater,nearJunction,triangulate,groundBlend};
 }
 export function detailBuffer(){return {position:[],normal:[],uv:[],color:[],aFac:[],aFp:[],index:[]};}
 function quad(g,P,kind,color=[255,255,255],uv=null){
@@ -55,12 +62,16 @@ export function tileSurfaces(t,ctx,T=450){
   const g=detailBuffer(),{height,isWater,width}=ctx,x0=t.x*T,z0=t.z*T,bb=[x0,z0,x0+T,z0+T];
   const local=ctx.query(bb,32),areas=ctx.areas.filter(a=>{const b=bbox(a.pts);return b[0]<bb[2]&&b[2]>bb[0]&&b[1]<bb[3]&&b[3]>bb[1];}),at=(s,d,off=0)=>[s.a[0]+s.dx*d-s.dz*off,s.a[1]+s.dz*d+s.dx*off];
   for(let x=x0;x<x0+T;x+=15)for(let z=z0;z<z0+T;z+=15){
-    const cx=x+7.5,cz=z+7.5,ids=[];ctx.bg.query([cx-35,cz-35,cx+35,cz+35],i=>ids.push(i));
-    const nearBuilding=ids.some(i=>{const b=bbox(ctx.buildings[i][0]);return cx>b[0]-8&&cx<b[2]+8&&cz>b[1]-8&&cz<b[3]+8;});
-    const rd=local.reduce((d,s)=>Math.min(d,segDist(cx,cz,...s.a,...s.b)-width(s.r)),1000);
-    const area=areas.find(a=>pointInPoly(a.pts,cx,cz));
-    const kind=height(cx,cz)<1?SURFACE.soil:area?area.kind:nearBuilding||rd<8?SURFACE.concrete:ids.length>10?SURFACE.soil:SURFACE.grass;
-    quad(g,[[x,z],[x,z+15],[x+15,z+15],[x+15,z]].map(([px,pz])=>[px,height(px,pz)+.015,pz]),kind);
+    const P=[[x,z],[x,z+15],[x+15,z+15],[x+15,z]],kind=height(x+7.5,z+7.5)<1?SURFACE.soil:SURFACE.concrete,fac=g.aFac.length;
+    quad(g,P.map(([px,pz])=>[px,height(px,pz)+.015,pz]),kind);
+    if(kind===SURFACE.concrete)P.forEach(([px,pz],i)=>g.aFac[fac+i*4]=ctx.groundBlend(px,pz));
+  }
+  for(const area of areas)for(const indices of ctx.triangulate?.(area.pts)||[]){
+    const P=indices.map(i=>area.pts[i]);if(P.some(p=>Math.hypot(...p)<1760))continue;
+    const start=g.position.length/3;
+    for(const [x,z]of P){g.position.push(x,height(x,z)+.038,z);g.normal.push(0,1,0);g.uv.push(x/4,z/4);g.color.push(255,255,255);g.aFac.push(0,0,area.kind,0);g.aFp.push(0,0,0,0);}
+    const cross=(P[1][0]-P[0][0])*(P[2][1]-P[0][1])-(P[1][1]-P[0][1])*(P[2][0]-P[0][0]);
+    g.index.push(start,start+(cross<0?1:2),start+(cross<0?2:1));
   }
   t.alleys=[];t.nav=[];
   for(const s of local){

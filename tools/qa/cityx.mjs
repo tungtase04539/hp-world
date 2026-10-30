@@ -25,7 +25,7 @@ try{
     {id:'hlod_seam',x:800,z:1440,yaw:.6,pitch:.65,dist:730},
     {id:'far_city',x:900,z:1800,yaw:.8,pitch:.65,dist:6500},
     {id:'core_street',x:-24,z:1201,yaw:Math.PI,pitch:.13,dist:17},
-    {id:'core_alley',x:-518,z:901,yaw:.4,pitch:.12,dist:16},
+    {id:'core_alley',x:104,z:690.5,yaw:Math.atan2(-12,-71),pitch:.12,dist:12},
     {id:'core_public',x:0,z:0,yaw:.7,pitch:.45,dist:100},
   ].flatMap(v=>[{...v,id:v.id+'_day'},{...v,id:v.id+'_night',night:true}]);
   const views=A.has('details')?detailViews:A.has('smoke')?[{id:'mall_day',x:4,z:2800,yaw:.7,pitch:.55,dist:330}]:[

@@ -56,6 +56,11 @@ test('surface/ASCII-sign textures are shared, shader composition stays valid, an
 test('all shared prop classes are instancing-ready, stay within cell estimates and release resources',()=>{
   const a=createCityxPropAssets(),events=[];
   a.geometries.forEach((g,k)=>{assert.ok(g.attributes.aCityxGlow);g.addEventListener('dispose',()=>events.push(k));});
+  assert.ok(a.leafMaterial.alphaTest>0);assert.equal(a.leafMaterial.side,THREE.DoubleSide);
+  const pixels=a.leafMaterial.map.image.data;let empty=0,opaque=0;
+  for(let i=3;i<pixels.length;i+=4){if(pixels[i]===0)empty++;else opaque++;}
+  assert.ok(empty>0&&opaque>0,'leaf cutout has both open sky and foliage');
+  for(const [name,obj]of [['material',a.material],['leaves',a.leafMaterial],['cutout',a.leafMaterial.map]])obj.addEventListener('dispose',()=>events.push(name));
   const c=cityxPropCost([[0,0,0,0],[1,0,1,0],[2,0,2,0]],a.geometries);
-  assert.equal(c.calls,4);assert.ok(c.triangles<400);assert.ok(c.bytes<65536);a.dispose();assert.deepEqual(events,[0,1,2,3]);
+  assert.equal(c.calls,4);assert.ok(c.triangles<400);assert.ok(c.bytes<65536);a.dispose();assert.deepEqual(events,[0,1,2,3,'material','leaves','cutout']);
 });

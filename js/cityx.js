@@ -48,7 +48,7 @@ export async function createCityx({scene,world,horizon,tier,renderer,camera,rend
           const material=materialFor(kind,tile);warmMaterials.push(material);const mesh=new THREE.Mesh(geometry,material);mesh.receiveShadow=true;meshes.push(mesh);
         }
         for(let k=0;k<4;k++){
-          const material=clone(props.material);patchCityxDetail(material,handoff,tile,{anchorCell:true});warmMaterials.push(material);
+          const material=clone(k===1?props.leafMaterial:props.material);patchCityxDetail(material,handoff,tile,{anchorCell:true});warmMaterials.push(material);
           const mesh=new THREE.InstancedMesh(props.geometries[k],material,1);warmInstances.push(mesh);meshes.push(mesh);
         }
         return meshes.map(compileMesh);
@@ -73,7 +73,7 @@ export async function createCityx({scene,world,horizon,tier,renderer,camera,rend
       const trees=data.props.filter(p=>p[2]===0),lamps=data.props.filter(p=>p[2]===1),furniture=data.props.filter(p=>p[2]===2);
       for(let k=0;k<4;k++){
         const records=k<2?trees:k===2?lamps:furniture;if(!records.length)continue;
-        const mat=clone(props.material);ownedMat.push(mat);patchCityxDetail(mat,handoff,tile,{anchorCell:true});
+        const mat=clone(k===1?props.leafMaterial:props.material);ownedMat.push(mat);patchCityxDetail(mat,handoff,tile,{anchorCell:true});
         const g=props.geometries[k],mesh=new THREE.InstancedMesh(g,mat,records.length),dummy=new THREE.Object3D();
         for(let i=0;i<records.length;i++){
           const [x,z]=records[i];dummy.position.set(x,2,z);dummy.rotation.y=records[i][3]+(k===2?Math.PI:0);

@@ -21,13 +21,20 @@ export function createCityxMaterials(fabric){
   surfaceTexture.colorSpace=THREE.SRGBColorSpace;surfaceTexture.minFilter=THREE.LinearMipmapLinearFilter;surfaceTexture.magFilter=THREE.LinearFilter;surfaceTexture.generateMipmaps=true;surfaceTexture.needsUpdate=true;
   const surface=new THREE.MeshLambertMaterial({map:surfaceTexture,vertexColors:true});
   surface.onBeforeCompile=s=>{
-    s.vertexShader='attribute vec4 aFac; varying float vCityxSurface; varying vec2 vCityxSurfaceUV;\n'+s.vertexShader;
-    s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCityxSurface=aFac.z;vCityxSurfaceUV=uv;');
-    s.fragmentShader='varying float vCityxSurface; varying vec2 vCityxSurfaceUV;\n'+s.fragmentShader;
+    s.vertexShader='attribute vec4 aFac; varying float vCityxSurface; varying float vCityxBlend; varying vec2 vCityxSurfaceUV;\n'+s.vertexShader;
+    s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCityxSurface=aFac.z;vCityxBlend=aFac.x/255.;vCityxSurfaceUV=uv;');
+    s.fragmentShader='varying float vCityxSurface; varying float vCityxBlend; varying vec2 vCityxSurfaceUV;\n'+s.fragmentShader;
     s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`float sk=floor(vCityxSurface+.5);
       vec2 surfaceCell=vec2(mod(sk,4.),floor(sk/4.));
       vec2 st=(surfaceCell+.125+.75*fract(vCityxSurfaceUV))/4.;
-      diffuseColor *= textureGrad(map,st,dFdx(vCityxSurfaceUV)*.1875,dFdy(vCityxSurfaceUV)*.1875);`);
+      vec4 pavement=textureGrad(map,st,dFdx(vCityxSurfaceUV)*.1875,dFdy(vCityxSurfaceUV)*.1875);
+      if(sk<.5&&vCityxBlend>.01){
+        vec2 grassUV=(vec2(2.,0.)+.125+.75*fract(vCityxSurfaceUV))/4.;
+        vec4 grass=textureGrad(map,grassUV,dFdx(vCityxSurfaceUV)*.1875,dFdy(vCityxSurfaceUV)*.1875);
+        float patch=.68+.18*sin(vCityxSurfaceUV.x*.33)*sin(vCityxSurfaceUV.y*.27);
+        pavement=mix(pavement,grass,vCityxBlend*patch);
+      }
+      diffuseColor *= pavement;`);
   };
   surface.customProgramCacheKey=()=> 'cityx-surfaces-v2';
   // ASCII-only text is the sole new canvas lettering. The original core atlas
@@ -84,8 +91,24 @@ export function createCityxPropAssets(){
   const part=(geo,color,x,y,z,glow=0)=>colored(geo.translate(x,y,z),color,glow);
   const box=(w,h,d,color,x,y,z,glow=0)=>part(new THREE.BoxGeometry(w,h,d),color,x,y,z,glow);
   const merge=parts=>{const g=mergeGeometries(parts);parts.forEach(p=>p.dispose());return g;};
-  const trunk=part(new THREE.CylinderGeometry(.14,.27,3.8,5),0x665644,0,1.9,0);
-  const leaf=merge([part(new THREE.IcosahedronGeometry(1.9,1),0x527144,0,4.9,0),part(new THREE.IcosahedronGeometry(1.5,0),0x60804d,.8,4.1,.3)]);
+  const trunk=merge([part(new THREE.CylinderGeometry(.12,.28,4.6,5),0x716555,0,2.3,0),part(new THREE.CylinderGeometry(.045,.12,2.8,3).rotateZ(.65),0x716555,-.7,4.5,0),part(new THREE.CylinderGeometry(.045,.12,2.6,3).rotateX(.6),0x716555,0,4.5,.65)]);
+  // Leaf cards match the porous crowns of the core without spherical foliage.
+  // One original procedural cutout is shared by all cells and all trees.
+  const lp=new Uint8Array(128*128*4);
+  for(let i=0;i<18;i++){
+    const cx=16+(i*37)%96,cy=12+(i*53)%104,angle=i*2.399,co=Math.cos(angle),si=Math.sin(angle);
+    for(let y=0;y<128;y++)for(let x=0;x<128;x++){
+      const u=(x-cx)*co+(y-cy)*si,v=-(x-cx)*si+(y-cy)*co;if(u*u/225+v*v/42>1)continue;
+      const p=(y*128+x)*4,light=1-Math.abs(v)/35;lp[p]=104*light;lp[p+1]=128*light;lp[p+2]=75*light;lp[p+3]=255;
+    }
+  }
+  const leafTexture=new THREE.DataTexture(lp,128,128,THREE.RGBAFormat);leafTexture.colorSpace=THREE.SRGBColorSpace;leafTexture.minFilter=THREE.LinearMipmapLinearFilter;leafTexture.magFilter=THREE.LinearFilter;leafTexture.generateMipmaps=true;leafTexture.needsUpdate=true;
+  const cards=[];
+  for(let i=0;i<32;i++){
+    const a=i*2.399,r=2.65*Math.sqrt((i+.5)/32),y=5.3+Math.sin(i*1.7)*1.2+(1-r/3)*1.4;
+    cards.push(part(new THREE.PlaneGeometry(2.2,1.9).rotateX(Math.sin(i*2.1)*.85).rotateY(a),i%3===0?0xe0e5cc:0xffffff,Math.cos(a)*r,y,Math.sin(a)*r));
+  }
+  const leaf=merge(cards),leafMaterial=new THREE.MeshLambertMaterial({map:leafTexture,vertexColors:true,alphaTest:.42,side:THREE.DoubleSide});
   const lamp=merge([part(new THREE.CylinderGeometry(.065,.13,6.8,6),0x697477,0,3.4,0),box(.1,.1,1.4,0x7b8382,0,6.75,.6),box(.42,.12,.72,0x89938f,0,6.7,1.1,.3),box(.32,.035,.59,0xffdfa0,0,6.62,1.1,1),box(.8,.07,.36,0x315e70,0,2.7,.1)]);
   const furniture=merge([
     part(new THREE.CylinderGeometry(.11,.17,6,5),0x98938a,0,3,0),box(.7,.12,.12,0x575b58,0,5.3,0),box(.45,.55,.2,0x777d78,0,1.9,.12),
@@ -101,7 +124,7 @@ export function createCityxPropAssets(){
   };
   material.customProgramCacheKey=()=> 'cityx-props-v2';
   const geometries=[trunk,leaf,lamp,furniture];
-  return {geometries,material,night,dispose(){geometries.forEach(g=>g.dispose());material.dispose();}};
+  return {geometries,material,leafMaterial,night,dispose(){geometries.forEach(g=>g.dispose());material.dispose();leafMaterial.dispose();leafTexture.dispose();}};
 }
 export function cityxPropCost(records,geometries){
   const n=[records.filter(p=>p[2]===0).length,records.filter(p=>p[2]===1).length,records.filter(p=>p[2]===2).length];
