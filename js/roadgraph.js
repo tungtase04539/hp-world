@@ -69,7 +69,13 @@ export function buildRoadGraph(roads, { radius = 1600, margin = 80, groundLevel 
   };
   // điểm chèn: inserts[li][k] = [{t, x, z}]
   const inserts = lines.map((l) => l.pts.map(() => []));
-  const addIns = (li, k, t, x, z, y) => { if (t > 0.02 && t < 0.98) inserts[li][k].push({ t, x, z, y: lines[li].lvl ? y : undefined }); };
+  const nearEndInserts=[];
+  const addIns = (li, k, t, x, z, y) => {
+    if(t<=1e-9||t>=1-1e-9)return;
+    const point={t,x,z,y:lines[li].lvl?y:undefined};
+    if(t>0.02&&t<0.98)inserts[li][k].push(point);
+    else nearEndInserts.push({li,...point});
+  };
   let lvSkip = 0;
   // --- 2. ngã ba chữ T ---
   lines.forEach((l, li) => {
@@ -203,6 +209,35 @@ export function buildRoadGraph(roads, { radius = 1600, margin = 80, groundLevel 
       edges.push({ a, b, xs, zs, cum, L, c: l.c, hw: l.hw || roadHW(l) || 2.75, sw: sidewalkW(l), mx, mz, ri: l.ri, kind: l.kind, ys, lv, traffic: l.traffic, osmId: l.osmId, name: l.name });
       nodes[a].out.push(ei * 2);       // cạnh ei theo chiều a→b
       nodes[b].out.push(ei * 2 + 1);   // chiều b→a
+    }
+  }
+  // A percentage cutoff used to snap a feeder onto a long segment without
+  // splitting its host. Repair those projections after the ordinary graph is
+  // built, appending the second half so existing directed-edge IDs stay stable.
+  const rebuildEdge=(e,points)=>{
+    const n=points.length;e.xs=Float32Array.from(points,p=>p[0]);e.zs=Float32Array.from(points,p=>p[1]);
+    e.cum=new Float32Array(n);if(e.ys)e.ys=Float32Array.from(points,p=>p[2]);
+    for(let k=1;k<n;k++)e.cum[k]=e.cum[k-1]+Math.hypot(e.xs[k]-e.xs[k-1],e.zs[k]-e.zs[k-1]);
+    e.L=e.cum[n-1];e.mx=(e.xs[0]+e.xs[n-1])/2;e.mz=(e.zs[0]+e.zs[n-1])/2;
+  };
+  for(const ins of nearEndInserts){
+    const id=nodeOf.get(qk(ins.x,ins.z))?.find(i=>Math.abs(nodes[i].y-(ins.y??G0))<=LV_TOL);
+    if(id==null||!nodes[id].out.length)continue;
+    const node=nodes[id],ri=lines[ins.li].ri;
+    for(let ei=0;ei<edges.length;ei++){
+      const e=edges[ei];if(e.ri!==ri||e.a===id||e.b===id)continue;
+      let split=-1;
+      for(let k=0;k<e.xs.length-1;k++){
+        const dx=e.xs[k+1]-e.xs[k],dz=e.zs[k+1]-e.zs[k],l2=dx*dx+dz*dz;
+        const t=((node.x-e.xs[k])*dx+(node.z-e.zs[k])*dz)/l2;
+        if(t>0&&t<1&&Math.hypot(node.x-e.xs[k]-t*dx,node.z-e.zs[k]-t*dz)<.01){split=k;break;}
+      }
+      if(split<0)continue;
+      const points=Array.from(e.xs,(x,k)=>[x,e.zs[k],e.ys?.[k]]),at=[node.x,node.z,node.y];
+      const before=[...points.slice(0,split+1),at],after=[at,...points.slice(split+1)],oldB=e.b,newId=edges.length;
+      const tail={...e,a:id,b:oldB};e.b=id;rebuildEdge(e,before);rebuildEdge(tail,after);edges.push(tail);
+      const outgoing=nodes[oldB].out,index=outgoing.indexOf(ei*2+1);if(index>=0)outgoing[index]=newId*2+1;
+      node.out.push(ei*2+1,newId*2);break;
     }
   }
   markDualCarriageways(edges);

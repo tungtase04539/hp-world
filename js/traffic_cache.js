@@ -9,17 +9,21 @@ export function numericKey(values){
   }
   return (h&0x1fffff)*4294967296+(g>>>0);
 }
-export const sameSignature=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+export function sameSignature(a,b){
+  if(a.length!==b.length)return false;
+  for(let i=0;i<a.length;i++)if(a[i]!==b[i])return false;
+  return true;
+}
 export class NumericLRU {
-  constructor(limit,bytes=Infinity){this.limit=limit;this.maxBytes=bytes;this.bytes=0;this.map=new Map();this.evicted=0;}
-  get(key){const value=this.map.get(key);if(value){this.map.delete(key);this.map.set(key,value);}return value;}
+  constructor(limit,bytes=Infinity){this.limit=limit;this.maxBytes=bytes;this.bytes=0;this.map=new Map();this.evicted=0;this.newest=undefined;}
+  get(key){const value=this.map.get(key);if(value&&key!==this.newest){this.map.delete(key);this.map.set(key,value);this.newest=key;}return value;}
   set(key,value){
-    this.delete(key);this.map.set(key,value);this.bytes+=value.bytes||0;
+    this.delete(key);this.map.set(key,value);this.newest=key;this.bytes+=value.bytes||0;
     while(this.map.size>this.limit||this.bytes>this.maxBytes){const oldest=this.map.keys().next().value;this.delete(oldest);this.evicted++;}
     return value;
   }
-  delete(key){const value=this.map.get(key);if(!value)return false;this.bytes-=value.bytes||0;return this.map.delete(key);}
-  clear(){this.map.clear();this.bytes=0;}
+  delete(key){const value=this.map.get(key);if(!value)return false;this.bytes-=value.bytes||0;if(key===this.newest)this.newest=undefined;return this.map.delete(key);}
+  clear(){this.map.clear();this.bytes=0;this.newest=undefined;}
   get size(){return this.map.size;}
   [Symbol.iterator](){return this.map[Symbol.iterator]();}
 }

@@ -531,7 +531,7 @@ export function createTraffic(scene, world, opts = {}) {
   }
   function removeAgent(a) {
     a.kill=true;
-    for(const s of junctionControl.state.values()) { if(s.owner===a)s.owner=null; s.owners.delete(a); s.movements.delete(a); s.pedestrians.delete(a); }
+    for(const [j,s] of junctionControl.state) { junctionControl.release(a,j);if(s.owner===a)s.owner=null;s.pedestrians.delete(a); }
     const L = a.grp.list; const i = L.indexOf(a); if (i >= 0) { L[i] = L[L.length - 1]; L.pop(); }
     const j = agents.indexOf(a); if (j >= 0) { agents[j] = agents[agents.length - 1]; agents.pop(); }
   }
@@ -571,7 +571,11 @@ export function createTraffic(scene, world, opts = {}) {
   }
   const probe={},probeP={},probeQ={};
   function pathThreat(a,b,look){
-    Object.assign(probe,a);
+    // place() only reads these path fields. Copying the entire agent turns
+    // this hot probe into a dictionary and copies render/audio/control state.
+    probe.e=a.e;probe.dir=a.dir;probe.s=a.s;probe.prev=a.prev;probe.next=a.next;
+    probe.rb=a.rb;probe.prevRb=a.prevRb;probe.prevLat=a.prevLat;probe.latCur=a.latCur;probe.pk=a.pk;
+    probe.type=a.type;probe.lat01=a.lat01;probe.lane=a.lane;probe.lanes=a.lanes;probe.routeLane=a.routeLane;probe.laneCarry=a.laneCarry;
     for(let distance=.5;distance<=look;distance+=.75){
       probe.s=a.s+distance;
       const e=edges[a.e];
@@ -583,7 +587,7 @@ export function createTraffic(scene, world, opts = {}) {
       place(probe,probeP);probe.s+=.05;place(probe,probeQ);probe.s-=.05;
       const h=Math.atan2(probeQ.x-probeP.x,probeQ.z-probeP.z);
       if(vehicleOverlap(a,b,probeP.x,probeP.z,h))return distance;
-      probe.e=a.e;probe.dir=a.dir;probe.prev=a.prev;probe.next=a.next;probe.latCur=a.latCur;
+      probe.e=a.e;probe.dir=a.dir;probe.prev=a.prev;probe.next=a.next;probe.latCur=a.latCur;probe.rb=a.rb;probe.prevRb=a.prevRb;probe.prevLat=a.prevLat;
     }
     return Infinity;
   }
@@ -874,6 +878,12 @@ export function createTraffic(scene, world, opts = {}) {
       a.next.lane=a.exitSlot.lane;
       a.next.offset=a.exitSlot.lat-latFor(a,edges[a.next.e],0,a.next.dir,a.next.lane);
     }
+    // A curve already entered keeps its physical slot. A late lane request
+    // cannot be completed by sliding a stopped body across its neighbour.
+    if(a.routeLane!=null&&a.s>=e.L-a.rb){
+      a.lane=Math.max(0,Math.min((a.lanes||1)-1,Math.floor((a.latCur-vehicleLeft(e))/(vehicleWidth(e)/(a.lanes||1)))));
+      a.routeLane=null;
+    }
     const lanePending=a.type!=='walk' && a.next && (a.next.blocked || !a.movement?.active && a.routeLane!=null && !junctionControl.internal(a.e*2+a.dir) && Math.abs(a.latCur-latFor(a,e))>.2);
     const distance=Math.max(0,Math.min(a.stopAt??Infinity,a.curveStopAt??Infinity,lanePending?e.L-a.rb-3:Infinity)-a.s);
     const mergeDistance=Math.max(0,junctionControl.mergeBound(a)-a.s);
@@ -992,26 +1002,25 @@ export function createTraffic(scene, world, opts = {}) {
       const k = (a.type === 'car' ? 1.2 : a.type === 'bike' ? 1.8 : 0.9) * dt;
       a.avoid += Math.max(-k, Math.min(k, (a.avT || 0) - a.avoid));
       if (Math.abs(a.avoid) < 1e-3 && !a.avT) a.avoid = 0;
-      _p.x += -Math.cos(a.h) * a.avoid; _p.z += Math.sin(a.h) * a.avoid;
+      // Use the path tangent as the lateral reference. Feeding the smoothed
+      // body heading back into the offset rotates the offset itself, producing
+      // sideways/backward short steps during an otherwise smooth avoidance.
+      const at=a.s;a.s=at+.05;place(a,_q);a.s=at;
+      a.tangentH=Math.atan2(_q.x-_p.x,_q.z-_p.z);
+      _p.x -= Math.cos(a.tangentH)*a.avoid;_p.z += Math.sin(a.tangentH)*a.avoid;
     }
     const dx = _p.x - a.x, dz = _p.z - a.z, d = Math.hypot(dx, dz);
     if (d > 1e-3) {
       let hNew = Math.atan2(dx, dz);
-      if(a.type!=='walk') {
-        const bucket=Math.floor(a.s*20);
-        if(a.tangentEdge!==a.e||a.tangentDir!==a.dir||a.tangentBucket!==bucket){const at=a.s;a.s+=.05;place(a,_q);a.s=at;_q.x-=Math.cos(a.h)*(a.avoid||0);_q.z+=Math.sin(a.h)*(a.avoid||0);a.tangentH=Math.atan2(_q.x-_p.x,_q.z-_p.z);a.tangentEdge=a.e;a.tangentDir=a.dir;a.tangentBucket=bucket;}
-        let slip=hNew-a.tangentH;while(slip>Math.PI)slip-=Math.PI*2;while(slip< -Math.PI)slip+=Math.PI*2;
-        // Steer into a player-avoidance lane change while travelling. A bike
-        // filtering at a standstill must not rotate its long body sideways
-        // across the neighbouring queue for a few centimetres of lateral travel.
-        const dodging=saved&&a.v>.5&&Math.abs(a.avoid-saved.avoid)>.0001;
-        hNew=a.tangentH+(dodging?Math.max(-.3,Math.min(.3,slip)):0);
-      }
       if (!a.hInit || d > 8) { a.h = hNew; a.hInit = true; }
       else {
         let dh = hNew - a.h; while (dh > Math.PI) dh -= 6.2832; while (dh < -Math.PI) dh += 6.2832;
         const yawRate = dh / Math.max(dt, 1e-3);
-        a.h += dh * Math.min(1, dt * 14);
+        const fraction=Math.min(1,dt*14),slipLimit=3*Math.PI/180;
+        // Smooth ordinary steering, while keeping every accepted moving step
+        // within three degrees of its actual displacement. The swept body
+        // guard below still rejects a rotation that has no physical room.
+        a.h += a.type==='walk'?dh*fraction:dh-Math.max(-slipLimit,Math.min(slipLimit,dh*(1-fraction)));
         if (a.type === 'bike') {                                   // nghiêng xe khi vào cua (atan(v·ω/g))
           const lt = -Math.max(-0.35, Math.min(0.35, Math.atan((a.v * yawRate) / 9.8)));
           a.lean += (lt - a.lean) * Math.min(1, dt * 5);
@@ -1035,7 +1044,8 @@ export function createTraffic(scene, world, opts = {}) {
         if(!collision || attempt || a.e!==saved.e || a.dir!==saved.dir || a.s<=saved.s)break;
         // A blocked lateral squeeze must not prevent a safe forward step in the current corridor.
         a.latCur=saved.latCur;a.pk=saved.pk;a.avoid=saved.avoid;a.h=saved.h;a.lean=saved.lean;
-        place(a,_p);_p.x-=Math.cos(a.h)*a.avoid;_p.z+=Math.sin(a.h)*a.avoid;
+        place(a,_p);
+        if(a.avoid){const at=a.s;a.s=at+.05;place(a,_q);a.s=at;const h=Math.atan2(_q.x-_p.x,_q.z-_p.z);_p.x-=Math.cos(h)*a.avoid;_p.z+=Math.sin(h)*a.avoid;}
         const oldX=a.x,oldZ=a.z;a.x=_p.x;a.z=_p.z;
         const parked=parkedHit(a);a.x=oldX;a.z=oldZ;
         if(parked)break;
