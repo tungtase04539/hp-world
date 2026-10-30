@@ -1,5 +1,5 @@
 // Paired real-Chrome measurements. One browser at a time, always openGame/gpulock.
-// Hosts: cityx_host.mjs (CITYX-1 @86f3fe12 17520, current source 17521).
+// Hosts: cityx_host.mjs (CITYX-2 @38babb22 17520, current source 17521).
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -11,9 +11,9 @@ fs.mkdirSync(out,{recursive:true});
 const tiers=A.get('tiers','2,3').split(',').map(Number),pairs=+A.get('pairs','4'),file=path.join(out,mode+'.json');
 const revision=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 const runtimeFiles=['main','world','footprints','roadnet','horizon_city','cityx','cityx_policy','cityx_loader','cityx_handoff','cityx_worker','cityx_collision','cityx_materials','cityx_resources'];
-const sourceHash=createHash('sha256').update(runtimeFiles.map(f=>fs.readFileSync(`js/${f}.js`,'utf8').replace(/\r\n/g,'\n')).join('\n')).update(fs.readFileSync('content/cityx/manifest.json')).digest('hex');
+const sourceHash=createHash('sha256').update(runtimeFiles.map(f=>fs.readFileSync(`js/${f}.js`,'utf8').replace(/\r\n/g,'\n')).join('\n')).update(fs.readFileSync(path.join(process.env.CITYX_DATA_DIR||'content/cityx','manifest.json'))).digest('hex');
 const report=fs.existsSync(file)&&A.has('resume')?JSON.parse(fs.readFileSync(file,'utf8')):{mode,revision,sourceHash,at:new Date().toISOString(),runs:[],method:'Fresh browsers, seed 314159, clear/noon, HUD visible. Completed main-scene render intervals (60fps cap), not compositor passes or raw RAF. Host CPU before launch is background; during samples includes this browser. WDDM is process allocation, not exact mesh VRAM. Route has one explicitly labelled initial bike/position fixture, then real keyboard only.'};
-report.baseline='86f3fe12';report.logicalCpus=os.cpus().length;report.pairOrder='AB, BA, AB; no quiet-host gate and no load exclusions';
+report.baseline='38babb22';report.logicalCpus=os.cpus().length;report.pairOrder='AB, BA, AB; no quiet-host gate and no load exclusions';
 if(report.sourceHash!==sourceHash)throw Error('Resume requires identical runtime sources');
 const save=()=>fs.writeFileSync(file,JSON.stringify(report,null,2)+'\n');
 const times=()=>os.cpus().reduce((a,c)=>({idle:a.idle+c.times.idle,total:a.total+Object.values(c.times).reduce((x,y)=>x+y,0)}),{idle:0,total:0});

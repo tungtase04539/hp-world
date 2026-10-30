@@ -1,14 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {pathToFileURL} from 'node:url';
 import {gunzipSync} from 'node:zlib';
-import * as THREE from 'three';
-import {CITYX_ALLEYS,CITYX_AREAS} from '../js/mapdata.js';
+import {register} from 'node:module';
+register('../tools/cityx_node_loader.mjs',import.meta.url);
+const THREE=await import('three');
+import {CITYX_ALLEYS,CITYX_AREAS} from '../tools/data/cityx_osm.mjs';
 import {detailContext,tileSurfaces} from '../tools/cityx_detail.mjs';
 import {pointInPoly} from '../tools/bgeom.mjs';
-import {buildFacadeAtlas} from '../js/facade_atlas.js';
-import {createCityxMaterials,createCityxPropAssets,cityxPropCost,CITYX_SHOP_WORDS,cityxSurfacePixels} from '../js/cityx_materials.js';
-const dir=new URL('../content/cityx/',import.meta.url),manifest=JSON.parse(fs.readFileSync(new URL('manifest.json',dir)));
+const {buildFacadeAtlas}=await import('../js/facade_atlas.js');
+const {createCityxMaterials,createCityxPropAssets,cityxPropCost,cityxSurfacePixels}=await import('../js/cityx_materials.js');
+const dir=process.env.CITYX_DATA_DIR?pathToFileURL(process.env.CITYX_DATA_DIR.replace(/[\\/]$/,'')+'/'):new URL('../content/cityx/',import.meta.url),manifest=JSON.parse(fs.readFileSync(new URL('manifest.json',dir)));
 
 test('a narrow tube chooses the alley-facing edge rather than its shared side wall',()=>{
   const P=[[0,0],[0,15],[4,15],[4,0]],b=[P,14,0,0xffffff,0x999999,7];
@@ -40,18 +43,32 @@ test('generated alley/nav/frontage database covers the southern extension and ne
   assert.deepEqual([...types].sort(),[0,1,2,3,4,5,6,7]);
 });
 
-test('surface/ASCII-sign textures are shared, shader composition stays valid, and resources dispose once',()=>{
+test('surface/core SIGN atlas composition stays valid, and resources dispose once',()=>{
   buildFacadeAtlas(64,{layoutOnly:true});
-  assert.ok(CITYX_SHOP_WORDS.every(w=>/^[A-Z ]+$/.test(w)));assert.deepEqual(cityxSurfacePixels(128),cityxSurfacePixels(128));
+  assert.deepEqual(cityxSurfacePixels(128),cityxSurfacePixels(128));
   const base=new THREE.MeshLambertMaterial(),m=createCityxMaterials(base);const freed=[];
   for(const [name,obj]of [['surface',m.surface],['facade',m.facade],['mall',m.mall],['atlas',m.surface.map]])obj.addEventListener('dispose',()=>freed.push(name));
   const shader={vertexShader:'#include <begin_vertex>',fragmentShader:'#include <map_fragment>\n#include <color_fragment>\n#include <emissivemap_fragment>',uniforms:{}};
   m.surface.onBeforeCompile(shader);assert.match(shader.fragmentShader,/textureGrad\(map/);assert.match(shader.fragmentShader,/surfaceCell/);
   const mall={...shader,uniforms:{}};m.mall.onBeforeCompile(mall);assert.match(mall.fragmentShader,/:vec3\(0\.\)/);
-  const facade={vertexShader:'',fragmentShader:'vec4 tx = fabSample(m);float a2 = t2.a;float ss = sW + tW;',uniforms:{}};
-  m.facade.onBeforeCompile(facade);assert.ok(!facade.fragmentShader.includes('undefined'));assert.match(facade.fragmentShader,/cityxGlyph/);
-  assert.match(facade.fragmentShader,/cityxWord=mod\(floor\(vFac\.x\+\.5\),8\.\)/,'round interpolated seed before selecting a word row');
+  const facade={vertexShader:'',fragmentShader:'vec2 gx = dFdx(q) * dq, gy = dFdy(q) * dq;vec4 tx = fabSample(m);',uniforms:{}};
+  m.facade.onBeforeCompile(facade);assert.ok(!facade.fragmentShader.includes('undefined'));
+  assert.doesNotMatch(facade.fragmentShader,/uCityxSigns|cityxGlyph|cityxWord/,'CITYX must reuse the core SIGN atlas rather than drawing ASCII text');
   m.dispose();base.dispose();assert.deepEqual(freed.sort(),['atlas','facade','mall','surface']);
+});
+
+test('CITYX S walls use the glass membership map at sampling and class reconstruction',async()=>{
+  const {fabricMaterial}=await import('../js/citygen.js');
+  // Only defer the atlas worker: real core shader, no raster canvas in Node.
+  const previous=globalThis.Worker;globalThis.Worker=class {postMessage(){}};
+  let core;try{core=fabricMaterial();}finally{if(previous)globalThis.Worker=previous;else delete globalThis.Worker;}
+  const assets=createCityxMaterials(core);
+  const shader={vertexShader:THREE.ShaderLib.lambert.vertexShader,fragmentShader:THREE.ShaderLib.lambert.fragmentShader,uniforms:{}};
+  assets.facade.onBeforeCompile(shader,{capabilities:{isWebGL2:true}});
+  const {MOD}=await import('../js/facade_atlas.js');
+  const side=`abs(m - ${MOD.S_EXP1}.0) < 0.5`;
+  assert.equal(shader.fragmentShader.split(side).length-1,2,'sample and decode must agree');
+  assert.match(shader.fragmentShader,/gW = clamp\(fabGlass/);assets.dispose();
 });
 
 test('all shared prop classes are instancing-ready, stay within cell estimates and release resources',()=>{

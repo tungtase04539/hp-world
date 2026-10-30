@@ -53,3 +53,13 @@ test('leaf shadow depth shares cutout and ownership, then disposes without freei
   assert.equal(s.uniforms.uCityxMask,h.uniform);assert.match(s.fragmentShader,/cityxFade\(\(uCityxCell\+\.5\)\*450\.0/);
   m.dispose();assert.equal(freed,0);source.dispose();texture.dispose();h.dispose();assert.equal(freed,1);
 });
+test('depth shader writes vCityxXZ after project_vertex',()=>{
+  const h=createCityxHandoff(),source=new THREE.MeshDepthMaterial();
+  const m=cityxDepthMaterial(source,h,{x:0,z:0});
+  const shader={uniforms:{},vertexShader:THREE.ShaderLib.depth.vertexShader,fragmentShader:THREE.ShaderLib.depth.fragmentShader};
+  m.onBeforeCompile(shader,{});
+  const project=shader.vertexShader.indexOf('#include <project_vertex>'),assign=shader.vertexShader.indexOf('vCityxXZ=(modelMatrix*cityxPosition).xz');
+  assert.ok(project>=0);assert.ok(assign>project,'shadow varying must be assigned after project_vertex');
+  assert.match(shader.vertexShader,/cityxPosition=instanceMatrix\*cityxPosition/);
+  m.dispose();source.dispose();h.dispose();
+});

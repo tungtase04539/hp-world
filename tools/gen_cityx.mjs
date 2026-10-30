@@ -6,8 +6,9 @@ import {register} from 'node:module';
 import {createHash} from 'node:crypto';
 import {gzipSync} from 'node:zlib';
 import {fileURLToPath} from 'node:url';
-import {CITYX_TILE as T,CITYX_CORE,CITYX_BOUNDS,cityxInBounds} from '../js/cityx_policy.js';
-import {ROADS_DT,MEDIANS,PARKS,BRIDGE_WAYS,CITYX_ROADS,CITYX_ALLEYS,CITYX_AREAS} from '../js/mapdata.js';
+import {CITYX_TILE as T,CITYX_CORE,CITYX_BOUNDS,cityxInBounds,cityxLodRecords} from '../js/cityx_policy.js';
+import {ROADS_DT,MEDIANS,PARKS,BRIDGE_WAYS,WORLD,MASK,RIVERS,ROADS_REGION,WATER,EXTRAS} from '../js/mapdata.js';
+import {CITYX_ROADS,CITYX_ALLEYS,CITYX_AREAS} from './data/cityx_osm.mjs';
 import {groundHeightNoDeck,groundHeight,isWater,ELEVATED_RI,BRIDGES,waterSD} from '../js/terrain.js';
 import {buildRoadNet} from '../js/roadnet.js';
 import {trimRoadEnds} from '../js/roadgraph.js';
@@ -25,6 +26,13 @@ buildFacadeAtlas(64,{layoutOnly:true});
 const {makeDeckIndex}=await import('../js/bridges.js');
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const round=v=>Math.round(v*100)/100;
+// These values (plus the separately hashed CSV/RB payload) are the actual
+// data dependencies, not unrelated runtime buildings/trees/landmark exports.
+export const cityxInputsHash=()=>sha(JSON.stringify({ROADS_DT,MEDIANS,PARKS,BRIDGE_WAYS,
+  WORLD,MASK,RIVERS,ROADS_REGION,WATER,bridges:EXTRAS.bridges,SIDEWALK_BY_ROAD,SIDEWALK_DEFAULT,
+  MARKS:marks.ROAD_MARK_EVIDENCE,LABELS:marks.ROAD_MARK_LABELS,OSM_SIGNALS:marks.OSM_SIGNALS,
+  OSM_CROSSINGS:marks.OSM_CROSSINGS,PAVE:marks.ROAD_PAVE_EVIDENCE,MARK_DEFAULT:marks.ROAD_MARK_DEFAULT,
+  WALL_PALETTE,ROOF_PALETTE,CITYX_ROADS,CITYX_ALLEYS,CITYX_AREAS}));
 function query(grid,bb,pad=0){const ids=[];grid.query([bb[0]-pad,bb[1]-pad,bb[2]+pad,bb[3]+pad],id=>ids.push(id));return ids;}
 export function csvLine(s){const out=[];let value='',quoted=false;for(let i=0;i<s.length;i++){const c=s[i];if(c==='"'){if(quoted&&s[i+1]==='"'){value+='"';i++;}else quoted=!quoted;}else if(c===','&&!quoted){out.push(value);value='';}else value+=c;}out.push(value);return out;}
 function buffer(){return {position:[],normal:[],uv:[],color:[],aFac:[],aFp:[],index:[]};}
@@ -66,7 +74,9 @@ export function roadDeps(extended=false){
     MARKS:marks.ROAD_MARK_EVIDENCE,LABELS:marks.ROAD_MARK_LABELS,OSM_SIGNALS:marks.OSM_SIGNALS,OSM_CROSSINGS:marks.OSM_CROSSINGS,PAVE:marks.ROAD_PAVE_EVIDENCE,MARK_DEFAULT:marks.ROAD_MARK_DEFAULT,PARKS}};
 }
 export async function generate(csvFile,outDir){
-  const started=performance.now(),tiles=new Map(),buildings=[],coreHash=sha(fs.readFileSync(new URL('../js/mapdata.js',import.meta.url),'utf8').replace(/\r\n/g,'\n'));
+  const started=performance.now(),tiles=new Map(),buildings=[];
+  // Hash only inputs that affect CITYX output; do not hash the runtime mapdata blob.
+  const inputHash=cityxInputsHash();
   const tile=(x,z)=>{const key=`${x},${z}`;if(!tiles.has(key))tiles.set(key,{key,x,z,buildings:[],props:[],junctions:[],meshes:{}});return tiles.get(key);};
   const {roads,deps}=roadDeps();console.log('CITYX roadnet core/extension...');
   const core=buildRoadNet(roads,deps),baseFull=buildRoadNet(roads,{...deps,emitRadius:5100}),full=buildRoadNet(roadDeps(true).roads,{...deps,emitRadius:5100});
@@ -90,7 +100,14 @@ export async function generate(csvFile,outDir){
         if(network.band?Math.min(...radii)>roadSeam:Math.max(...radii)<=roadSeam)continue;
         extra++;for(let j=0;j<3;j++){const i=g.index[k+j];if(!remap.has(i)){remap.set(i,B.position.length/3);for(const a of ['position','normal','uv','aSurf','aZeb']){const n=types[a][1];B[a].push(...g[a].subarray(i*n,(i+1)*n));}}B.index.push(remap.get(i));}
       }
-      if(network.band)missing+=remaining.size;if(B.index.length)tile(x,z).meshes[kind+(network.band?'Band':'')]=B;
+      if(network.band){
+        missing+=remaining.size;
+        // Keep the finite CITYX/core handoff out of the sub-millimetre z-fight
+        // zone. The small lift is confined to the CITYX band mesh; core
+        // geometry and its hash remain untouched.
+        for(let i=1;i<B.position.length;i+=3)B.position[i]+=0.03;
+      }
+      if(B.index.length)tile(x,z).meshes[kind+(network.band?'Band':'')]=B;
     }
   }
   if(missing)throw Error(`CITYX would change ${missing} core road triangles`);
@@ -139,7 +156,18 @@ export async function generate(csvFile,outDir){
   }
   for(const b of buildings){const bb=bbox(b[0]);for(let x=Math.floor(bb[0]/T);x<=Math.floor(bb[2]/T);x++)for(let z=Math.floor(bb[1]/T);z<=Math.floor(bb[3]/T);z++)if(cityxInBounds((x+.5)*T,(z+.5)*T))tile(x,z).buildings.push(b);}
   for(const j of full.junctions)if(Math.hypot(j.x,j.z)>1600&&cityxInBounds(j.x,j.z))tile(Math.floor(j.x/T),Math.floor(j.z/T)).junctions.push(j);
-  const detail=detailContext({roads:roadDeps(true).roads,alleys:CITYX_ALLEYS,areas:CITYX_AREAS,buildings,height:groundHeightNoDeck,isWater,nearJunction:full.nearJunction,triangulate:P=>THREE.ShapeUtils.triangulateShape(P.map(p=>new THREE.Vector2(...p)),[])});
+  // Keep a compact index of the actual roadnet carriageway tops. It is used
+  // only while authoring CITYX detail; runtime still receives the normal
+  // roadnet meshes and never imports OSM arrays.
+  const roadTriangles=[];
+  for(const t of full.tiles.values()){
+    const g=t.roads;if(!g)continue;
+    for(let k=0;k<g.index.length;k+=3){const P=[0,1,2].map(j=>{const i=g.index[k+j]*3;return [g.position[i],g.position[i+1],g.position[i+2]];});
+      const u=P[1].map((v,i)=>v-P[0][i]),v=P[2].map((q,i)=>q-P[0][i]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n);
+      if(l&&Math.abs(n[1]/l)>.95)roadTriangles.push(P);
+    }
+  }
+  const detail=detailContext({roads:roadDeps(true).roads,alleys:CITYX_ALLEYS,areas:CITYX_AREAS,buildings,height:groundHeightNoDeck,isWater,nearJunction:full.nearJunction,roadTriangles,triangulate:P=>THREE.ShapeUtils.triangulateShape(P.map(p=>new THREE.Vector2(...p)),[])});
   // Deterministic tree/lamp sites, checked against road junctions and footprints.
   for(const {a,b,r,start}of segments){if(!'pstr'.includes(r.c))continue;const L=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;
     const hw=r.w>0?r.w/2:({p:6.5,s:5,t:4,r:2.75}[r.c]),sw=r.sw??({p:3.64,s:3.5,t:3,r:2}[r.c]);if(sw<1.4)continue;
@@ -150,7 +178,7 @@ export async function generate(csvFile,outDir){
     for(let s=((phase-start)%step+step)%step;s<L;s+=step)for(const side of [-1,1]){
       const off=hw+(kind===2?sw-.8:.75),x=round(a[0]+(b[0]-a[0])*s/L+nx*side*off),z=round(a[1]+(b[1]-a[1])*s/L+nz*side*off);
       if(Math.hypot(x,z)<1840||!cityxInBounds(x,z)||isWater(x,z)||full.nearJunction(x,z,8))continue;
-      if(detail.blocked(x,z,kind===0?.8:kind===2?.9:.3))continue;
+      if(detail.blocked(x,z,kind===0?.35:kind===2?.9:.3))continue;
       // Keep the mall entrance and its glass frontage readable. Trees remain
       // on the adjoining streets, while a 32 m clear apron prevents a crown
       // from filling the entrance camera and leaves the canopy visible.
@@ -160,7 +188,7 @@ export async function generate(csvFile,outDir){
     }
   }
   fs.mkdirSync(outDir,{recursive:true});const manifest={version:2,tileSize:T,bounds:CITYX_BOUNDS,coreRadius:1600,
-    sources:{csvSha256:sha(raw),mapdataSha256:coreHash,rbSha256:sha(RB_B64),osmCityxSha256:sha(JSON.stringify([CITYX_ROADS,CITYX_ALLEYS,CITYX_AREAS]))},roadAudit:{coreTrianglesRetained:coreTotal,coreTrianglesCompared:compared,coreOutsideExtension:coreTotal-compared,extraTriangles:extra,missingCoreTriangles:missing,coreRadius:1600,signallingRadius:1600,outerOSMPieces:CITYX_ROADS.length,roadSeam},
+    sources:{csvSha256:sha(raw),inputsSha256:inputHash,rbSha256:sha(RB_B64),osmCityxSha256:sha(JSON.stringify([CITYX_ROADS,CITYX_ALLEYS,CITYX_AREAS]))},roadAudit:{coreTrianglesRetained:coreTotal,coreTrianglesCompared:compared,coreOutsideExtension:coreTotal-compared,extraTriangles:extra,missingCoreTriangles:missing,coreRadius:1600,signallingRadius:1600,outerOSMPieces:CITYX_ROADS.length,roadSeam},
     buildings:{bandAndExtension:buildings.length,rawAccepted:sourceCount,clipped},alleys:{pieces:CITYX_ALLEYS.length,segments:0,navSegments:0,fronts:0},mall,tiles:[]};
   const propAssets=createCityxPropAssets();
   for(const t of [...tiles.values()].sort((a,b)=>a.x-b.x||a.z-b.z)){
@@ -168,16 +196,19 @@ export async function generate(csvFile,outDir){
     t.fronts=[];
     if(t.buildings.length){for(const b of t.buildings){const name=b[2]===7?'mall':'buildings';t.meshes[name]||=buffer();const front=detail.front(b[0]);t.fronts.push([front.edge,front.source,front.rc,Number.isFinite(front.distance)?round(front.distance):-1]);if(front.alley)manifest.alleys.fronts++;extrude(t.meshes[name],b,front);}}
     tileSurfaces(t,detail,T);manifest.alleys.segments+=t.alleys.length;manifest.alleys.navSegments+=t.nav.length;
-    let triangles=0,bytes=0,calls=0;for(const [k,g]of Object.entries(t.meshes)){const c=cost(g);triangles+=c.triangles;bytes+=c.bytes;calls++;t.meshes[k]=pack(g);}
+    let meshTriangles=0,meshBytes=0,meshCalls=0;for(const [k,g]of Object.entries(t.meshes)){const c=cost(g);meshTriangles+=c.triangles;meshBytes+=c.bytes;meshCalls++;t.meshes[k]=pack(g);}
     // Instance geometries/matrices included conservatively, shared geometry counted per cell.
-    const propCost=cityxPropCost(t.props,propAssets.geometries);triangles+=propCost.triangles;bytes+=propCost.bytes;calls+=propCost.calls;
+    const propCost=cityxPropCost(t.props,propAssets.geometries);const triangles=meshTriangles+propCost.triangles,bytes=meshBytes+propCost.bytes,calls=meshCalls+propCost.calls;
+    const tierCosts=[0,1,2,3].map(tier=>{const pc=cityxPropCost(cityxLodRecords(t.props,tier),propAssets.geometries);return {triangles:meshTriangles+pc.triangles,bytes:meshBytes+pc.bytes,calls:meshCalls+pc.calls};});
     const content=gzipSync(JSON.stringify(t),{level:9}),file=`${t.x}_${t.z}.json.gz`;fs.writeFileSync(path.join(outDir,file),content);
-    manifest.tiles.push({key:t.key,x:t.x,z:t.z,file,triangles,bytes,calls,downloadBytes:content.length,sha256:sha(content),buildings:t.buildings.length,props:t.props.length});
+    manifest.tiles.push({key:t.key,x:t.x,z:t.z,file,triangles,bytes,calls,tierCosts,downloadBytes:content.length,sha256:sha(content),buildings:t.buildings.length,props:t.props.length});
   }
   propAssets.dispose();fs.writeFileSync(path.join(outDir,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
   console.log(JSON.stringify({tiles:manifest.tiles.length,buildings:manifest.buildings,mall,roads:manifest.roadAudit,downloadMiB:manifest.tiles.reduce((s,t)=>s+t.downloadBytes,0)/1048576,ms:Math.round(performance.now()-started)},null,2));return manifest;
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const i=process.argv.indexOf('--csv');if(i<0)throw Error('Pass --csv with the existing licensed Overture CSV');
-  await generate(process.argv[i+1],fileURLToPath(new URL('../content/cityx/',import.meta.url)));
+  const o=process.argv.indexOf('--out');
+  if(o<0||!process.argv[o+1])throw Error('Pass --out <external draft directory>; copy validated cells only for the final commit');
+  await generate(process.argv[i+1],path.resolve(process.argv[o+1]));
 }

@@ -3,7 +3,6 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {cloneCityxMaterial} from './cityx_handoff.js';
 import {MOD} from './facade_atlas.js';
-export const CITYX_SHOP_WORDS=Object.freeze(['CA PHE','TAP HOA','SUA XE','NHA THUOC','BANH MI','DIEN NUOC','QUAN AN','THOI TRANG']);
 export function cityxSurfacePixels(size=512){
   const data=new Uint8Array(size*size*4),cell=size/4;
   const palette=[[148,145,135],[166,133,115],[94,116,73],[138,120,93],[87,91,90],[157,151,138],[179,176,161],[224,218,190]];
@@ -37,27 +36,19 @@ export function createCityxMaterials(fabric){
       diffuseColor *= pavement;`);
   };
   surface.customProgramCacheKey=()=> 'cityx-surfaces-v2';
-  // ASCII-only text is the sole new canvas lettering. The original core atlas
-  // stays shared; its sign glyphs are replaced only in CITYX's cloned shader.
-  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=256;
-  const ctx=canvas.getContext('2d');ctx.fillStyle='#000';ctx.fillRect(0,0,512,256);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 27px sans-serif';
-  CITYX_SHOP_WORDS.forEach((word,i)=>ctx.fillText(word,256,i*32+16,480));
-  const signs=new THREE.CanvasTexture(canvas);signs.colorSpace=THREE.NoColorSpace;
-  const facade=cloneCityxMaterial(fabric),original=facade.onBeforeCompile;
+  // CITYX facades use the exact core SIGN atlas and shader. Keeping the
+  // material clone unmodified preserves the Vietnamese glyphs, 4:1 layout,
+  // sizing and placement already validated for the release city.
+  const facade=cloneCityxMaterial(fabric),facadeCompile=facade.onBeforeCompile;
   facade.onBeforeCompile=(s,r)=>{
-    original.call(facade,s,r);s.uniforms.uCityxSigns={value:signs};s.fragmentShader='uniform sampler2D uCityxSigns;\n'+s.fragmentShader;
-    // Reuse the wall/roof atlas while omitting its painted Vietnamese wall ads
-    // and large text panels. CITYX signs use only the ASCII texture below.
-    s.fragmentShader=s.fragmentShader.replace('vec4 tx = fabSample(m',`if(abs(m-${MOD.S_ADS}.0)<.5||abs(m-${MOD.S_EXP2}.0)<.5)m=${MOD.S_PLAIN1}.0;
-      if(pnl>.5){m=${MOD.U_SLIDE0}.0;f=vec2(fu,fract((hh-3.9)/3.3));dq.y*=2.;pnl=0.;}
-      vec4 tx = fabSample(m`);
-    const marker='float a2 = t2.a;';
-    s.fragmentShader=s.fragmentShader.replace(marker,marker+`\nfloat cityxWord=mod(floor(vFac.x+.5),8.);
-      float cityxGlyph=texture2D(uCityxSigns,vec2(su,1.-(cityxWord+1.-fvS)/8.)).r;`);
-    const target='float ss = sW + tW;';
-    s.fragmentShader=s.fragmentShader.replace(target,'sc=mix(signCol*.82,textCol,cityxGlyph);\n'+target);
+    facadeCompile.call(facade,s,r);
+    // S_* uses the same WALL/GLASS/KEEP classes as U_*. Extend the clone's
+    // authoritative glass-map path to these cells at BOTH sampling and mask
+    // reconstruction. Filtering WALL+KEEP must never synthesize glass.
+    const sideMask=Object.entries(MOD).filter(([name])=>name.startsWith('S_')).map(([,id])=>`abs(m - ${id}.0) < 0.5`).join(' || ');
+    s.fragmentShader=s.fragmentShader.replace(/if \(([^\n]+)\) \{(?=\s*(?:fabGlass =|\/\/ Upper-floor masks))/g,(_,upper)=>`if (${upper} || ${sideMask}) {`);
   };
-  facade.customProgramCacheKey=()=>fabric.customProgramCacheKey()+'-cityx-ascii-v3';
+  facade.customProgramCacheKey=()=>fabric.customProgramCacheKey()+'-cityx-safe-sides-v2';
   const mall=new THREE.MeshLambertMaterial({vertexColors:true,emissive:0xffffff,emissiveIntensity:0});
   mall.onBeforeCompile=s=>{
     s.vertexShader='attribute vec4 aFac; varying float vMallKind; varying vec2 vMallUV;\n'+s.vertexShader;
@@ -65,22 +56,24 @@ export function createCityxMaterials(fabric){
     s.fragmentShader='varying float vMallKind; varying vec2 vMallUV;\n'+s.fragmentShader;
     s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       float mh=mod(vMallUV.y,6.);
-      float glass=step(.7,mh)*step(mh,4.9)*step(.045,fract(vMallUV.x));
-      float frame=step(.94,fract(vMallUV.x));
+      float bay=floor(vMallUV.x+.5),bayU=fract(vMallUV.x+.5);
+      float glass=step(.7,mh)*step(mh,4.9)*step(.045,bayU);
+      float frame=step(.94,bayU)+step(.92,mh/6.);
       if(vMallKind<3.5){
         vec3 glazing=mix(vec3(.12,.22,.25),vec3(.25,.38,.42),smoothstep(0.,18.,vMallUV.y));
         diffuseColor.rgb=mix(vec3(.73,.72,.66),glazing,glass);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.39,.43,.42),frame*.5);
-        diffuseColor.rgb*=.92+.08*sin(vMallUV.x*.43);
+        diffuseColor.rgb*=.96+.04*sin(bay*.43);
       }else if(vMallKind<4.5){
         float seam=step(.975,fract(vMallUV.x*.25));diffuseColor.rgb*=.83+.08*sin(vMallUV.x*.14)*sin(vMallUV.y*.1)-seam*.1;
       }`);
     s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-      float unit=fract(sin(dot(floor(vMallUV*vec2(1.,.167)),vec2(12.98,78.23)))*43758.54);
-      totalEmissiveRadiance*=vMallKind<3.5?glass*mix(vec3(.08,.12,.13),vec3(.30,.23,.13),step(.45,unit)):vec3(0.);`);
+      float floorLevel=floor(vMallUV.y/6.);
+      vec3 floorTone=mix(vec3(.22,.18,.12),vec3(.31,.26,.18),.5+.5*sin(floorLevel*2.1));
+      totalEmissiveRadiance*=vMallKind<3.5?glass*floorTone:vec3(0.);`);
   };
-  mall.customProgramCacheKey=()=> 'cityx-retail-v2';
-  return {surface,facade,mall,dispose(){surface.dispose();facade.dispose();mall.dispose();surfaceTexture.dispose();signs.dispose();}};
+  mall.customProgramCacheKey=()=> 'cityx-retail-v3';
+  return {surface,facade,mall,dispose(){surface.dispose();facade.dispose();mall.dispose();surfaceTexture.dispose();}};
 }
 function colored(g,color,glow=0){
   const n=g.attributes.position.count,c=new THREE.Color(color),rgb=new Float32Array(n*3),mask=new Float32Array(n);

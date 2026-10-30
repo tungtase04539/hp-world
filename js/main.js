@@ -1136,6 +1136,7 @@ function animate(ts) {
   pumpAssetUploads(started ? 0 : 32);         // hiện model GLB đã tải: 1 texture/khung (chưa Bắt đầu: ngân sách 32 ms/khung — W2-F)
   const dt = Math.min(clock.getDelta(), 0.05);
   if (gameCtx.interior?.active || gameCtx.home?.active) {
+    cityx?.hideLabel?.();
     net?.preFrame(dt);
     net?.frame(dt, camera.position);
     audio.updateAudio(dt, { position:pState.pos });
@@ -1356,7 +1357,7 @@ function animate(ts) {
   if (gameCtx.home?.active) { gameCtx.home.render(renderer); if(started)bootSession().frame(!document.hidden); return; }
   const rcam = gameCtx.photoMode?.camera || (window.__hp && window.__hp._aerialCam) || camera;
   horizonCity.update(rcam, dayNight.night, dt);
-  cityx?.update(pState.pos, rcam, dayNight.night, dt);
+  cityx?.update(pState.pos, rcam, dayNight.night, dt, gameHUD.occluders);
   updateHorizon(rcam, scene, groundHeightNoDeck, WORLD_BOUNDS, D13_HORIZON || horizonCity.ready, dayNight.clearAirFogDensity);
   const _f0 = _firstFrameAt ? 0 : performance.now();
   if (composer) { scenePass.camera = rcam; composer.render(); }
@@ -1623,7 +1624,7 @@ if (CITYX_ON) {
     const {createCityx}=await import('./cityx.js');
     cityx=await createCityx({scene,world,horizon:horizonCity,tier:TIER,renderer,camera,renderTarget:scenePass?.sceneRT});
     window.__hp.cityx=cityx;world.cityx=cityx;
-    await cityx.warmup(scenePass?.sceneRT);
+    await cityx?.warmup(scenePass?.sceneRT);
   }catch(error){cityx?.dispose();cityx=null;delete world.cityx;window.__hp.cityx=null;window.__hp.cityxError=error.message;console.error('[cityx]',error);}
 }
 // ẤM MÁY sau màn chờ: compile TOÀN BỘ shader của scene (song song, KHR_parallel_shader_compile)

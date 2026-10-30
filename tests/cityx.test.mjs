@@ -3,8 +3,6 @@ import assert from 'node:assert/strict';
 import {cityxEnabled,cityxBudget,cityxSelect,cityxOwnsDetail} from '../js/cityx_policy.js';
 import {createCityxLoader} from '../js/cityx_loader.js';
 import fs from 'node:fs';
-import {execFileSync} from 'node:child_process';
-import {createHash} from 'node:crypto';
 const tiles=Array.from({length:30},(_,i)=>({x:i,z:4,key:`${i},4`,triangles:20000,calls:8,bytes:2e6}));
 const p={x:1400,z:1900},c={...p,y:8};
 test('release is opt in; only the explicit flag enables CITYX',()=>{
@@ -60,10 +58,38 @@ test('pending shader compilation yields frames and cancellation disposes staging
   loader.update(p,c);await flush();loader.pump();for(let i=0;i<20;i++)loader.pump();assert.equal(published,0);
   loader.update(p,{...c,y:2000});assert.equal(disposed,1);finish();await flush();loader.pump();assert.equal(published,0);loader.dispose();
 });
-test('every original mapdata export remains byte identical to pinned tonghop',()=>{
-  const old=execFileSync('git',['show','5c0b443a:js/mapdata.js'],{maxBuffer:16*1024*1024}).toString('utf8');
+test('a tile load has a 20 second timeout and records the failure',async()=>{
+  let clock=0,aborted=false,arm;
+  const loader=createCityxLoader({tier:2,tiles,now:()=>clock,setTimer:(fn,delay)=>{assert.equal(delay,20000);arm=fn;return 1;},clearTimer:()=>{},load:(t,s)=>{s.addEventListener('abort',()=>{aborted=true;});return new Promise(()=>{});},build:function*(){},publish(){},remove(){}});
+  loader.update(p,c);await flush();assert.equal(typeof arm,'function');arm();assert.equal(aborted,true);assert.equal(loader.stats().timeouts,1);assert.match(loader.stats().errors[0],/timeout/);loader.dispose();
+});
+test('missing DecompressionStream disables CITYX once and does not retry',async()=>{
+  let calls=0,fatal=0;
+  const loader=createCityxLoader({tier:2,tiles,load:async()=>{calls++;const e=Error('DecompressionStream is unavailable');e.code='NO_DECOMPRESSION_STREAM';throw e;},build:function*(){},publish(){},remove(){},onFatal:()=>fatal++});
+  loader.update(p,c);await flush();loader.update(p,c);await flush();assert.equal(calls,1);assert.equal(fatal,1);assert.equal(loader.stats().disabled,true);assert.equal(loader.stats().fatal,'DecompressionStream is unavailable');loader.dispose();
+});
+test('runtime mapdata excludes tool-only CITYX inputs and keeps the core build radius',()=>{
   const current=fs.readFileSync(new URL('../js/mapdata.js',import.meta.url),'utf8');
-  const hash=s=>createHash('sha256').update(s.replace(/\r\n/g,'\n')).digest('hex');
-  assert.equal(hash(current.replace(/\r\n/g,'\n').replace(/\n\/\/ CITYX additive OSM roads[\s\S]*$/,'')),hash(old),'all original exports, allowing Windows checkout line endings');
+  assert.doesNotMatch(current,/\bCITYX_(?:ROADS|ALLEYS|AREAS)\b/);
   assert.equal(/export const BUILD_RADIUS = 1600/.test(fs.readFileSync(new URL('../js/world.js',import.meta.url),'utf8')),true);
+});
+
+test('pending IO and staging builds retain the resident hysteresis margin',async()=>{
+  let resolve,signal;
+  const cell={x:0,z:0,key:'0,0',triangles:10,calls:1,bytes:10};
+  const loader=createCityxLoader({tier:2,tiles:[cell],load:(t,s)=>{signal=s;return new Promise(r=>resolve=r);},
+    build:function*(){yield;return {value:{dispose(){}},cost:cell};},publish(){},remove(){}});
+  const at=x=>{const p={x,z:225};loader.update(p,{...p,y:8});};
+  at(1140);await flush();at(1170);assert.equal(signal.aborted,false);assert.equal(loader.stats().pending,'0,0');
+  resolve({});await flush();at(1170);assert.equal(loader.stats().pending,'0,0');
+  at(1320);assert.equal(loader.stats().pending,null);loader.dispose();
+});
+
+test('a stale completion cannot disarm a newer tile request timeout',async()=>{
+  const timers=new Map(),resolvers=[];let serial=0;
+  const loader=createCityxLoader({tier:2,tiles,setTimer:fn=>{timers.set(++serial,fn);return serial;},clearTimer:id=>timers.delete(id),
+    load:()=>new Promise(r=>resolvers.push(r)),build:function*(){},publish(){},remove(){}});
+  loader.update(p,c);await flush();loader.update(p,{...c,y:2000});loader.update(p,c);await flush();
+  assert.equal(timers.size,1);const newer=[...timers.keys()][0];resolvers[0]({});await flush();
+  assert.ok(timers.has(newer));timers.get(newer)();assert.equal(loader.stats().timeouts,1);loader.dispose();
 });

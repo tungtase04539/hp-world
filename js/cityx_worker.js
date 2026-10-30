@@ -6,7 +6,11 @@ self.onmessage=async({data:m})=>{
   try{
     const r=await fetch(m.url,{signal:controller.signal});if(!r.ok)throw Error(`CITYX ${r.status}`);
     const packed=await r.arrayBuffer(),magic=new Uint8Array(packed,0,Math.min(2,packed.byteLength));
-    const unpacked=magic[0]===31&&magic[1]===139?await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).text():new TextDecoder().decode(packed);
+    let unpacked;
+    if(magic[0]===31&&magic[1]===139){
+      if(typeof DecompressionStream!=='function'){const e=Error('DecompressionStream is unavailable');e.code='NO_DECOMPRESSION_STREAM';throw e;}
+      unpacked=await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    }else unpacked=new TextDecoder().decode(packed);
     if(controller.signal.aborted)return;
     const tile=JSON.parse(unpacked),transfer=[];tile.collision={};
     for(let i=0;i<tile.buildings.length;i++){
@@ -27,6 +31,6 @@ self.onmessage=async({data:m})=>{
       tile.bounds[name]={center:min.map((v,k)=>(v+max[k])/2),radius:Math.hypot(...min.map((v,k)=>(max[k]-v)/2))};
     }
     if(!controller.signal.aborted)self.postMessage({id:m.id,tile},transfer);
-  }catch(e){if(e.name!=='AbortError')self.postMessage({id:m.id,error:e.message});}
+  }catch(e){if(e.name!=='AbortError')self.postMessage({id:m.id,error:e.message,code:e.code||null});}
   finally{jobs.delete(m.id);}
 };

@@ -2,7 +2,7 @@
 // Surface categories address one shared procedural atlas; no per-cell textures.
 import {Grid,bbox,centroid,segDist,pointInPoly,absArea} from './bgeom.mjs';
 export const SURFACE={concrete:0,brick:1,grass:2,soil:3,asphalt:4,pavers:5,curb:6,paint:7};
-export function detailContext({roads,alleys,areas=[],buildings,height,isWater,nearJunction,triangulate}){
+export function detailContext({roads,alleys,areas=[],buildings,height,isWater,nearJunction,triangulate,roadTriangles=[]}){
   const segments=[],grid=new Grid(60),bg=new Grid(40);
   buildings.forEach((b,i)=>bg.insert(i,bbox(b[0])));
   for(const [list,isAlley]of [[roads,false],[alleys,true]])for(const r of list){let start=0;
@@ -13,6 +13,37 @@ export function detailContext({roads,alleys,areas=[],buildings,height,isWater,ne
     }
   }
   const query=(bb,pad=0)=>{const ids=[];grid.query([bb[0]-pad,bb[1]-pad,bb[2]+pad,bb[3]+pad],i=>ids.push(i));return ids.map(i=>segments[i]);};
+  // Roadnet widens/joins carriageways beyond the source OSM centre lines. Use
+  // its actual horizontal top triangles for prop and detail ownership so a
+  // parallel/foreign road, junction flare, or widened continuation cannot
+  // receive a tree, lamp, furniture, or kerb from a neighbouring segment.
+  const roadGrid=new Grid(16),roadTop=[];
+  for(const v of roadTriangles){
+    if(!Array.isArray(v)||v.length!==3)continue;
+    const [a,b,c]=v,ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],wx=c[0]-a[0],wy=c[1]-a[1],wz=c[2]-a[2];
+    const ny=uz*wx-ux*wz,len=Math.hypot(uy*wz-uz*wy,ny,ux*wy-uy*wx);if(!len||Math.abs(ny)/len<.95)continue;
+    const id=roadTop.length;roadTop.push(v);roadGrid.insert(id,bbox(v.map(p=>[p[0],p[2]])));
+  }
+  const triInside=(v,x,z,pad=0)=>{
+    const [a,b,c]=v,d=(b[2]-c[2])*(a[0]-c[0])+(c[0]-b[0])*(a[2]-c[2]);if(Math.abs(d)<1e-9)return false;
+    const l1=((b[2]-c[2])*(x-c[0])+(c[0]-b[0])*(z-c[2]))/d,l2=((c[2]-a[2])*(x-c[0])+(a[0]-c[0])*(z-c[2]))/d;
+    if(l1>=0&&l2>=0&&l1+l2<=1)return true;if(pad<=0)return false;
+    return segDist(x,z,a[0],a[2],b[0],b[2])<=pad||segDist(x,z,b[0],b[2],c[0],c[2])<=pad||segDist(x,z,c[0],c[2],a[0],a[2])<=pad;
+  };
+  function onCarriageway(x,z,pad=0){if(!roadTop.length)return false;let hit=false;roadGrid.query([x-pad,z-pad,x+pad,z+pad],i=>{if(!hit&&triInside(roadTop[i],x,z,pad))hit=true;});return hit;}
+  function carriagewayCrosses(a,b,pad=0){
+    let hit=false;
+    const orient=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+    roadGrid.query([Math.min(a[0],b[0])-pad,Math.min(a[1],b[1])-pad,Math.max(a[0],b[0])+pad,Math.max(a[1],b[1])+pad],i=>{
+      if(hit)return;const v=roadTop[i];
+      if(triInside(v,...a,pad)||triInside(v,...b,pad)){hit=true;return;}
+      const P=v.map(p=>[p[0],p[2]]);
+      for(let j=0;j<3;j++){
+        const c=P[j],d=P[(j+1)%3];
+        if(segDist(...c,...a,...b)<=pad||orient(a,b,c)*orient(a,b,d)<0&&orient(c,d,a)*orient(c,d,b)<0){hit=true;break;}
+      }
+    });return hit;
+  }
   const width=r=>r.w>0?r.w/2:({p:6.5,s:5,t:4,r:2.75,w:1.75,h:1.5}[r.c]||2.75);
   function front(P){
     let best={edge:0,distance:Infinity,score:Infinity,rc:1,source:0,alley:false};
@@ -29,7 +60,7 @@ export function detailContext({roads,alleys,areas=[],buildings,height,isWater,ne
       if(score<best.score)best={edge:i,distance:dist,score,rc:s.alley?2:'ps'.includes(s.r.c)?0:1,source:s.r.id||0,alley:s.alley};
     }return best;
   }
-  function blocked(x,z,pad=0){let hit=false;bg.query([x-pad,z-pad,x+pad,z+pad],i=>{
+  function blocked(x,z,pad=0){let hit=onCarriageway(x,z,pad);bg.query([x-pad,z-pad,x+pad,z+pad],i=>{
     const P=buildings[i][0];if(pointInPoly(P,x,z)||pad>0&&P.some((a,j)=>segDist(x,z,...a,...P[(j+1)%P.length])<pad))hit=true;
   });return hit;}
   const blends=new Map();
@@ -39,7 +70,7 @@ export function detailContext({roads,alleys,areas=[],buildings,height,isWater,ne
     let street=45;for(const s of query([x,z,x,z],45))street=Math.min(street,segDist(x,z,...s.a,...s.b)-width(s.r)-(s.alley?1:3));
     const d=Math.min(wall,street),t=Math.max(0,Math.min(1,(d-4)/13)),blend=Math.round(t*t*(3-2*t)*255);blends.set(key,blend);return blend;
   }
-  return {segments,query,width,front,blocked,bg,buildings,areas,height,isWater,nearJunction,triangulate,groundBlend};
+  return {segments,query,width,front,blocked,onCarriageway,carriagewayCrosses,bg,buildings,areas,height,isWater,nearJunction,triangulate,groundBlend};
 }
 export function detailBuffer(){return {position:[],normal:[],uv:[],color:[],aFac:[],aFp:[],index:[]};}
 function quad(g,P,kind,color=[255,255,255],uv=null){
@@ -87,34 +118,23 @@ export function tileSurfaces(t,ctx,T=450){
     for(let d=0;d<s.length;d+=6){
       const end=Math.min(d+6,s.length),m=at(s,(d+end)/2);if(ctx.nearJunction(...m,10))continue;
       for(const side of [-1,1])if(sw>=1.2){
-        const a=at(s,d,side*(hw+.12)),b=at(s,end,side*(hw+.12));
-        surfaceStrip(g,a,b,.13,SURFACE.curb,height,.21);
+        // Keep the horizontal kerb cap outside the carriageway footprint.
+        // roadnet owns the asphalt; CITYX only adds the raised outer edge.
+        const curbOff=hw+.48,ca=at(s,d,side*curbOff),cb=at(s,end,side*curbOff);
+        if(ctx.carriagewayCrosses(ca,cb,.14))continue;
+        surfaceStrip(g,ca,cb,.13,SURFACE.curb,height,.21);
         // Vertical kerb face, shared with the same atlas and draw call.
-        const A=[a[0],height(...a)+.04,a[1]],B=[b[0],height(...b)+.04,b[1]];
+        const A=[ca[0],height(...ca)+.04,ca[1]],B=[cb[0],height(...cb)+.04,cb[1]];
         quad(g,[A,B,[B[0],B[1]+.17,B[2]],[A[0],A[1]+.17,A[2]]],SURFACE.curb);
         const n=at(s,(d+end)/2,side*(hw+sw-.4));
         if(Math.round((s.start+d)/6)%5===0&&!ctx.blocked(...n,.8))rect(g,...n,.8,3,SURFACE.grass,height,.09,Math.atan2(s.dz,s.dx)-Math.PI/2);
         if(Math.round((s.start+d)/6)%5===1){const m=at(s,(d+end)/2,side*(hw+sw/2));if(!ctx.blocked(...m,.4))t.nav.push([...at(s,d,side*(hw+sw/2)),...at(s,end,side*(hw+sw/2)),sw-.5,0]);}
       }
     }
-    // Centre/lane paint is CITYX data, independent from the core road network.
-    for(let d=((2-s.start)%9+9)%9;d<s.length;d+=9){
-      const end=Math.min(d+3,s.length),p=at(s,(d+end)/2);if(ctx.nearJunction(...p,17))continue;
-      surfaceStrip(g,at(s,d),at(s,end),.075,SURFACE.paint,height,.092);
-      if(hw>6)for(const side of [-1,1])surfaceStrip(g,at(s,d,side*hw*.5),at(s,end,side*hw*.5),.065,SURFACE.paint,height,.093);
-    }
-    // Approach crossings use actual roadnet junctions, not every OSM subdivision.
-    for(const end of [0,s.length]){
-      const ep=at(s,end);if(!ctx.nearJunction(...ep,2))continue;
-      const dir=end===0?1:-1,cross=at(s,end+dir*10),stop=at(s,end+dir*14);
-      if(Math.hypot(...cross)<1860)continue;
-      const count=Math.floor((hw*2-1.3)/.85);
-      for(let j=0;j<count;j++){
-        const off=-hw+1+j*.85,a=[cross[0]-s.dz*off-s.dx*1.5,cross[1]+s.dx*off-s.dz*1.5],b=[a[0]+s.dx*3,a[1]+s.dz*3];
-        surfaceStrip(g,a,b,.22,SURFACE.paint,height,.095);
-      }
-      surfaceStrip(g,[stop[0]-s.dz*.3,stop[1]+s.dx*.3],[stop[0]-s.dz*(hw-.3),stop[1]+s.dx*(hw-.3)],.18,SURFACE.paint,height,.096);
-    }
+    // Roadnet already owns the centre/lane/crossing/stop geometry in this
+    // extension. Emitting another coplanar paint layer caused z-fighting and
+    // left roughly 110k triangles hidden below the road surface, so CITYX
+    // deliberately emits no duplicate road paint.
   }
   for(let i=0;i<t.buildings.length;i++){
     const b=t.buildings[i],front=t.fronts[i];if(b[2]>1||front[3]<0||front[3]>12)continue;
@@ -167,7 +187,33 @@ export function facadeDetails(g,b,front,vertex,linear,MOD){
       face([F(t-.25,7.5,2),F(t+.25,7.5,2),F(t+.25,7.5,6.4),F(t-.25,7.5,6.4)],MOD.D_PLAIN,0xd7d5cb);
       face([F(t-.25,7,2),F(t-.25,7.5,2),F(t-.25,7.5,6.4),F(t-.25,7,6.4)],MOD.D_PLAIN,0xb8b8ad);
       face([F(t+.25,7.5,2),F(t+.25,7,2),F(t+.25,7,6.4),F(t+.25,7.5,6.4)],MOD.D_PLAIN,0xb8b8ad);
-    }return;
+    }
+    // Three glazed entrance bays, with mullions/transoms and two steps on
+    // the OUTSIDE of the footprint. No sign lettering is drawn here.
+    const du=(L-Math.min(13,w*.65))/2,dv=L-du;
+    face([F(du,.8,2.12),F(dv,.8,2.12),F(dv,1.8,2.12),F(du,1.8,2.12)],MOD.R_CONC,0x858a88);
+    face([F(du,1.8,2),F(dv,1.8,2),F(dv,1.8,2.12),F(du,1.8,2.12)],MOD.D_PLAIN,0x6d7472);
+    face([F(du,.08,2.24),F(dv,.08,2.24),F(dv,.8,2.24),F(du,.8,2.24)],MOD.R_CONC,0x9b9e98);
+    face([F(du,.8,2.12),F(dv,.8,2.12),F(dv,.8,2.24),F(du,.8,2.24)],MOD.D_PLAIN,0x6d7472);
+    face([F(du,.06,2.24),F(dv,.06,2.24),F(dv,.06,5.45),F(du,.06,5.45)],MOD.D_PLAIN,0x20363c);
+    for(let j=0;j<=6;j++){
+      const t=du+(dv-du)*j/6;
+      face([F(t-.045,.09,2.24),F(t+.045,.09,2.24),F(t+.045,.09,5.45),F(t-.045,.09,5.45)],MOD.D_PLAIN,0x7b8584);
+    }
+    face([F(du,.10,5.25),F(dv,.10,5.25),F(dv,.10,5.45),F(du,.10,5.45)],MOD.D_PLAIN,0x7b8584);
+    // A small, quiet rooftop equipment cluster (two plant housings and a
+    // service rail) gives the large roof a believable maintenance zone.
+    const roofBox=(a,b,o0,o1,y0,y1,col)=>{
+      face([F(a,o0,y0),F(b,o0,y0),F(b,o0,y1),F(a,o0,y1)],MOD.D_PLAIN,col);
+      face([F(b,o0,y0),F(b,o1,y0),F(b,o1,y1),F(b,o0,y1)],MOD.D_PLAIN,col);
+      face([F(a,o1,y0),F(b,o1,y0),F(b,o1,y1),F(a,o1,y1)],MOD.D_PLAIN,col);
+      face([F(a,o0,y0),F(a,o1,y0),F(a,o1,y1),F(a,o0,y1)],MOD.D_PLAIN,col);
+      face([F(a,o0,y1),F(a,o1,y1),F(b,o1,y1),F(b,o0,y1)],MOD.R_TON,col);
+    };
+    roofBox(Math.max(1,u),Math.min(L-1,u+3),-3,-1,top,top+1.2,0x707a7b);
+    roofBox(Math.max(1,v-3),Math.min(L-1,v),-3,-1,top,top+1.2,0x7b8584);
+    face([F(u-1,-3,top+.1),F(v+1,-3,top+.1),F(v+1,-3,top+1.05),F(u-1,-3,top+1.05)],MOD.D_RAIL,0x596263);
+    return;
   }
   if(L<2.5||L>15||h>23||seed%3===0)return;
   const u=.22,v=L-.22,depth=front.alley?.48:.85;

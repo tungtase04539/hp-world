@@ -51,12 +51,27 @@ export function patchCityxDetail(mat,handoff,tile,{ground=false,minRadius=0,maxR
     original.call(mat,s,r);s.uniforms.uCityxMask=handoff.uniform;
     s.uniforms.uCityxCell={value:new THREE.Vector2(tile.x,tile.z)};
     s.vertexShader='varying vec2 vCityxXZ;\n'+s.vertexShader;
-    s.vertexShader=s.vertexShader.replace('#include <worldpos_vertex>',`#include <worldpos_vertex>
+    // Depth materials do not reliably include worldpos_vertex. Capture the
+    // same object/instance position and assign the varying after the canonical
+    // project_vertex chunk so shadow discard tests see the correct cell.
+    s.vertexShader=s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
       vec4 cityxPosition=vec4(transformed,1.);
       #ifdef USE_INSTANCING
       cityxPosition=instanceMatrix*cityxPosition;
-      #endif
+      #endif`);
+    s.vertexShader=s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
       vCityxXZ=(modelMatrix*cityxPosition).xz;`);
+    // Small test/fallback shaders may omit the standard chunks; retain a
+    // conservative world-position path for those materials.
+    if(!s.vertexShader.includes('vCityxXZ=')){
+      if(s.vertexShader.includes('vec4 cityxPosition=vec4(transformed,1.)'))s.vertexShader=s.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n      vCityxXZ=(modelMatrix*cityxPosition).xz;');
+      else s.vertexShader=s.vertexShader.replace('#include <worldpos_vertex>',`#include <worldpos_vertex>
+        vec4 cityxPosition=vec4(transformed,1.);
+        #ifdef USE_INSTANCING
+        cityxPosition=instanceMatrix*cityxPosition;
+        #endif
+        vCityxXZ=(modelMatrix*cityxPosition).xz;`);
+    }
     s.fragmentShader='varying vec2 vCityxXZ; uniform vec2 uCityxCell;\n'+CITYX_GLSL+s.fragmentShader;
     s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>',`#include <alphatest_fragment>
       vec2 cell=floor(vCityxXZ/${CITYX_TILE}.0);

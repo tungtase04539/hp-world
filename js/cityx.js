@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {CITYX_TILE,cityxEnabled,cityxInBounds} from './cityx_policy.js';
+import {CITYX_TILE,cityxEnabled,cityxInBounds,cityxLodRecords} from './cityx_policy.js';
 import {createCityxLoader} from './cityx_loader.js';
 import {createCityxHandoff,patchCityxDetail,cloneCityxMaterial as clone,cityxDepthMaterial} from './cityx_handoff.js';
 import {fabricMaterial} from './citygen.js';
@@ -7,19 +7,26 @@ import {pointInRing} from './cityx_collision.js';
 import {withBuildRandom} from './spatial_cull.js';
 import {cityxDisposer} from './cityx_resources.js';
 import {createCityxMaterials,createCityxPropAssets} from './cityx_materials.js';
+import {t,onLangChange} from './i18n.js';
+import {updateLandmarkLabels} from './landmarks.js';
 
 export async function createCityx({scene,world,horizon,tier,renderer,camera,renderTarget}){
   if(!cityxEnabled(globalThis.location?.search))return null;
-  const response=await fetch('content/cityx/manifest.json');if(!response.ok)throw Error(`CITYX manifest ${response.status}`);
+  const response=await fetch('content/cityx/manifest.json');
+  // A release build intentionally has no CITYX manifest. Treat that opt-in
+  // miss as a clean no-op so ?cityx=1 cannot turn into an uncaught runtime
+  // error on the normal Pages artifact.
+  if(response.status===404)return null;
+  if(!response.ok)throw Error(`CITYX manifest ${response.status}`);
   const manifest=await response.json();
   return withBuildRandom(()=>{
   const handoff=createCityxHandoff();
   horizon.setCityxHandoff(handoff);
   const worker=new Worker(new URL('./cityx_worker.js',import.meta.url),{type:'module'}),requests=new Map(),groups=new Map();
   const materials=createCityxMaterials(fabricMaterial()),props=createCityxPropAssets();
-  let serial=0,lastSelect=-1,labelTick=0,disposed=false;
+  let serial=0,lastSelect=-1,disposed=false;
   const state={ready:true,error:null,workerFailures:0,warmupMs:0};const warmMaterials=[];
-  worker.onmessage=({data:m})=>{const r=requests.get(m.id);if(!r)return;requests.delete(m.id);r.cleanup();m.error?r.reject(Error(m.error)):r.resolve(m.tile);};
+  worker.onmessage=({data:m})=>{const r=requests.get(m.id);if(!r)return;requests.delete(m.id);r.cleanup();if(m.error){const e=Error(m.error);e.code=m.code||null;r.reject(e);}else r.resolve(m.tile);};
   worker.onerror=e=>{state.workerFailures++;for(const r of requests.values()){r.cleanup();r.reject(Error(e.message));}requests.clear();};
   function load(tile,signal){return new Promise((resolve,reject)=>{
     const id=++serial,abort=()=>{worker.postMessage({id,cancel:true});requests.delete(id);reject(new DOMException('cancelled','AbortError'));};
@@ -82,7 +89,8 @@ export async function createCityx({scene,world,horizon,tier,renderer,camera,rend
         }
         yield compileMesh(mesh);
       }
-      const trees=data.props.filter(p=>p[2]===0),lamps=data.props.filter(p=>p[2]===1),furniture=data.props.filter(p=>p[2]===2);
+      const lodProps=cityxLodRecords(data.props,tier);
+      const trees=lodProps.filter(p=>p[2]===0),lamps=lodProps.filter(p=>p[2]===1),furniture=lodProps.filter(p=>p[2]===2);
       for(let k=0;k<props.geometries.length;k++){
         const records=k<2?trees:k===3?furniture:lamps;if(!records.length)continue;
         const mat=clone(k===1?props.leafMaterial:k===4?props.poolMaterial:props.material);ownedMat.push(mat);patchCityxDetail(mat,handoff,tile,{anchorCell:true});
@@ -108,22 +116,32 @@ export async function createCityx({scene,world,horizon,tier,renderer,camera,rend
     const iterator=build(tile,data);return {next:()=>withBuildRandom(()=>iterator.next()),return:()=>withBuildRandom(()=>iterator.return())};
   },
     publish(key,value){groups.set(key,value);scene.add(value.group);handoff.add(key);},
-    remove(key,value){handoff.remove(key);scene.remove(value.group);groups.delete(key);value.dispose();}});
-  const label=document.createElement('div');label.className='cityx-label';label.textContent='Trung tâm thương mại';label.setAttribute('aria-hidden','true');
-  Object.assign(label.style,{display:'none',position:'fixed',padding:'5px 10px',borderRadius:'6px',background:'#f2ecdd',color:'#243d49',font:'600 14px sans-serif',pointerEvents:'none',zIndex:'5',transform:'translate(-50%,-100%)'});document.body.append(label);
-  const projected=new THREE.Vector3();
-  function update(player,camera,night,dt){
+    remove(key,value){handoff.remove(key);scene.remove(value.group);groups.delete(key);value.dispose();},
+    onFatal(error){state.error=error.message;state.ready=false;}
+  });
+  // The mall name uses the same world sprite/update path as core landmarks:
+  // depth-tested, distance/near-player limits, and HUD occluders all apply.
+  const mallLabel={lm:{x:0,z:0,name:{vi:t('cityxMallLabel'),en:t('cityxMallLabel')}},sprite:null};
+  const makeMallSprite=()=>{
+    const text=t('cityxMallLabel'),ctx=document.createElement('canvas').getContext('2d');
+    ctx.font="bold 44px 'Segoe UI', sans-serif";const size=Math.min(44,44*488/Math.max(1,ctx.measureText(text).width));
+    const sprite=world.makeTextSprite(text,{color:'#ffe9b8',size});sprite.name='cityx_mall_label';return sprite;
+  };
+  mallLabel.sprite=makeMallSprite();mallLabel.sprite.visible=false;scene.add(mallLabel.sprite);
+  onLangChange(()=>{if(disposed)return;const old=mallLabel.sprite,ns=makeMallSprite();ns.position.copy(old.position);ns.visible=old.visible;scene.remove(old);old.material.map.dispose();old.material.dispose();mallLabel.sprite=ns;scene.add(ns);});
+  function update(player,camera,night,dt,occluders=[]){
     if(disposed)return;
     if(performance.now()-lastSelect>250){loader.update(player,camera.position);lastSelect=performance.now();}
     loader.pump();handoff.update(dt);
     for(const value of groups.values())for(const m of value.facades)m.emissiveIntensity=fabricMaterial().emissiveIntensity;
     for(const value of groups.values())if(value.pool){value.pool.visible=night>.03;value.pool.material.opacity=Math.min(1,night)*.2;}
     props.night.value=night;
-    labelTick+=dt;if(labelTick>.2){labelTick=0;const mall=manifest.mall[0];let visible=false;
-      if(mall&&groups.has(`${Math.floor(mall.x/CITYX_TILE)},${Math.floor(mall.z/CITYX_TILE)}`)&&Math.hypot(camera.position.x-mall.x,camera.position.z-mall.z)<650){
-        projected.set(mall.x,23,mall.z).project(camera);visible=projected.z>-1&&projected.z<1&&Math.abs(projected.x)<1&&Math.abs(projected.y)<1;
-        if(visible){label.style.left=`${(projected.x*.5+.5)*innerWidth}px`;label.style.top=`${(-projected.y*.5+.5)*innerHeight}px`;}
-      }label.style.display=visible?'block':'none';}
+    {const mall=manifest.mall[0];
+      if(mall&&groups.has(`${Math.floor(mall.x/CITYX_TILE)},${Math.floor(mall.z/CITYX_TILE)}`)){
+        mallLabel.lm.x=mall.x;mallLabel.lm.z=mall.z;mallLabel.sprite.position.set(mall.x,23,mall.z);
+        updateLandmarkLabels([mallLabel],camera,player,innerHeight,occluders);
+      } else mallLabel.sprite.visible=false;
+    }
   }
   function topAt(x,z){
     if(Math.hypot(x,z)<1590)return -1;
@@ -148,7 +166,8 @@ export async function createCityx({scene,world,horizon,tier,renderer,camera,rend
       }
     }
   }
-  function dispose(){if(disposed)return;disposed=true;loader.dispose();worker.terminate();for(const r of requests.values()){r.cleanup();r.reject(Error('CITYX disposed'));}requests.clear();handoff.dispose();horizon.setCityxHandoff(null);label.remove();materials.dispose();props.dispose();for(const m of warmMaterials)m.dispose();}
-  return {update,warmup,collide,topAt,dispose,stats:()=>({...state,...loader.stats(),handoff:handoff.stats(),night:props.night.value,sourceBuildings:manifest.buildings,mall:manifest.mall,roadAudit:manifest.roadAudit,alleys:manifest.alleys})};
+  function hideLabel(){mallLabel.sprite.visible=false;}
+  function dispose(){if(disposed)return;disposed=true;loader.dispose();worker.terminate();for(const r of requests.values()){r.cleanup();r.reject(Error('CITYX disposed'));}requests.clear();handoff.dispose();horizon.setCityxHandoff(null);scene.remove(mallLabel.sprite);mallLabel.sprite.material.map.dispose();mallLabel.sprite.material.dispose();materials.dispose();props.dispose();for(const m of warmMaterials)m.dispose();}
+  return {update,hideLabel,warmup,collide,topAt,dispose,stats:()=>({...state,...loader.stats(),handoff:handoff.stats(),night:props.night.value,sourceBuildings:manifest.buildings,mall:manifest.mall,roadAudit:manifest.roadAudit,alleys:manifest.alleys})};
   });
 }
