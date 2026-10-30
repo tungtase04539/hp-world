@@ -6,7 +6,7 @@ import { compoundBoxes, insideBox, boxDistance } from './traffic_boxes.js';
 
 // Index once at boot. Runtime is O(1) per approach, independent of the city size.
 export function createJunctionControl(graph, roadNet = {}) {
-  const controls = new Map(), walkControls = new Map(), junctions = compoundBoxes(roadNet.junctions || [],(graph.edges||[]).map(e=>{const n=e.xs.length-1;return [e.xs[0],e.zs[0],e.xs[n],e.zs[n]];})).map(j=>({
+  const controls = new Map(), walkControls = new Map(), junctions = compoundBoxes(roadNet.junctions || [],(graph.edges||[]).map(e=>{const n=e.xs.length-1;return [e.xs[0],e.zs[0],e.xs[n],e.zs[n],e.L];})).map(j=>({
     ...j, nSt:j.nSt ?? j.arms.filter(a=>['p','s','t','r'].includes(a.c)).length,
     arms:j.arms.map(a=>a.d ? a : ({...a,source:j.members.find(m=>m.arms.includes(a)),d:[a.dx,a.dz],O:[a.ox,a.oz],ang:Math.atan2(a.dz,a.dx),
       spec:{trim:a.trim ?? a.setback,zebra:a.zebra,stop:a.stop}}))
@@ -238,7 +238,7 @@ export function createJunctionControl(graph, roadNet = {}) {
       const exitLat=en?Math.max(left+half+.15,Math.min(left+width-half-.15,left+.5*width+((a.latCur??entryCenter)-entryCenter)*width/entryWidth)):0;
       Object.assign(m,{assignedLane:a.next?.lane,approach,next,e:a.e,dir:a.dir,nextE:a.next?.e,nextDir:a.next?.dir,
         straight:(a.next?.cos??0)>.7,rank:(a.next?.cos??0)>.7||(a.next?.turn??0)>0?1:2,
-        chain:routeFor(a),halfWidth:a.type==='car'?1:.48,entryLane,exitLane,entryLat:a.latCur,exitLat});
+        chain:routeFor(a),halfWidth:a.type==='car'?1:.48,type:a.type,audioId:a.audioId,radius:a.rb,entryLane,exitLane,entryLat:a.latCur,exitLat});
     }return m;
   }
   // A reservation is the path from the lateral position the body occupies at admission

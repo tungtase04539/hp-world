@@ -16,6 +16,23 @@ test('same-approach lateral order may be shared, but crossing slots serialize',(
   assert.equal(jc.movementConflict(m(1,4,1,4,east),m(0,1,0,1,south)),true);
   assert.equal(jc.movementConflict(left,{...right,next:east,exitLane:0,exitLat:1}),true);
   assert.equal(jc.movementConflict(left,{...right,entryLane:0,entryLat:2.5,next:east,exitLane:0,exitLat:1.2}),true);
+  // A car and a bike can be more than one body width apart on the exit while
+  // still converging into that single physical lane; they must serialize.
+  assert.equal(jc.movementConflict({...left,type:'car',next:east,exitLane:0,exitLat:1},{...right,type:'bike',next:east,exitLane:0,exitLat:2.4}),true);
+  // Squeezed side-by-side bodies can share the logical entry lane; physical
+  // lateral separation still makes a same-exit merge a serialized movement.
+  assert.equal(jc.movementConflict({...left,type:'car',entryLane:0,entryLat:-3.5,exitLane:0,exitLat:-2.5,next:east},{...right,type:'bike',entryLane:0,entryLat:-5.43,exitLane:0,exitLat:-3.88,next:east}),true);
+});
+
+test('a right-lane U-turn crosses a left-lane straight movement', () => {
+  const {jc,west,east}=setup();
+  const m=(entryLane,entryLat,next)=>({
+    approach:west^1,next,e:(west^1)>>1,dir:(west^1)&1,nextE:next>>1,nextDir:next&1,
+    entryLane,entryLat,exitLane:entryLane,exitLat:entryLat,
+  });
+  const uturn=m(1,4,west), straight=m(0,1,east);
+  assert.equal(jc.movementConflict(uturn,straight),true);
+  assert.equal(jc.movementConflict(straight,uturn),true);
 });
 
 test('admission owns a concrete exit lane slot',()=>{

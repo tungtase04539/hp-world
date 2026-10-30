@@ -15,12 +15,22 @@ export function compoundBoxes(junctions, links=null) {
   const inside=(j,x,z,m)=>(x-j.x)**2+(z-j.z)**2<=(j.rad+m)**2;
   const split=members=>{
     if(members.some(j=>j.signal))return [members];
+    // Keep a large overlapping disc group split. A city-wide transitive
+    // overlap is not evidence that all of its junctions share one stop line.
+    const diameter=Math.max(...members.flatMap(a=>members.map(b=>Math.hypot(a.x-b.x,a.z-b.z))));
+    // A two-disc overlap has a usable stop line on each side; the exceptional
+    // case is a compact three-way cluster whose short connectors otherwise
+    // leave a vehicle between two boxes.
+    if(members.length!==3||diameter>26)return members.map(j=>[j]);
     const up=members.map((_,i)=>i),f=i=>up[i]===i?i:(up[i]=f(up[i]));
-    if(links)for(const [x0,z0,x1,z1] of links){
+    if(links)for(const link of links){
+      const [x0,z0,x1,z1]=link, length=Number.isFinite(link[4])?link[4]:Math.hypot(x1-x0,z1-z0);
       const S=[],E=[],B=[];
       members.forEach((j,i)=>{if(inside(j,x0,z0,0))S.push(i);if(inside(j,x1,z1,0))E.push(i);if(inside(j,x0,z0,2)&&inside(j,x1,z1,2))B.push(i);});
       const all=[...new Set([...S,...E])];
-      if(!B.length||all.length<2)continue;
+      // A longer connector has room for two independent approaches and must
+      // retain separate stop lines.
+      if(!B.length||all.length<2||length>=Math.min(...B.map(i=>members[i].rad+3)))continue;
       for(const i of [...all,...B])up[f(i)]=f(all[0]);
     }
     const out=new Map();members.forEach((j,i)=>{const r=f(i);if(!out.has(r))out.set(r,[]);out.get(r).push(j);});

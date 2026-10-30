@@ -88,13 +88,34 @@ export function createMovementConflicts(graph,controls,geometry={}) {
       // only the shared-slot rule.
       const flips=a.next===b.next&&(a.entryLat-b.entryLat)*(a.exitLat-b.exitLat)<-.01;
       const ta=a.next!==b.next?turn(a):0,tb=a.next!==b.next?turn(b):0;
-      const crosses=a.next!==b.next&&Math.abs(ta)<2.5&&Math.abs(tb)<2.5&&(a.entryLat-b.entryLat)*(tb-ta)>0;
+      const ordinaryCross=a.next!==b.next&&Math.abs(ta)<2.5&&Math.abs(tb)<2.5&&(a.entryLat-b.entryLat)*(tb-ta)>0;
+      // A right-lane U-turn sweeps across the left-lane straight path.  Its
+      // heading change is intentionally excluded from the ordinary turn-order
+      // comparison above, but the physical lane order still has to serialize
+      // this pair.  Keep the predicate symmetric because conflict() is called
+      // in both argument orders.
+      const uTurnA=Math.abs(ta)>=2.5,uTurnB=Math.abs(tb)>=2.5;
+      const uTurnCross=a.next!==b.next&&(
+        uTurnA&&!uTurnB&&a.entryLat>b.entryLat ||
+        !uTurnA&&uTurnB&&b.entryLat>a.entryLat
+      );
+      const crosses=ordinaryCross||uTurnCross;
       const clearance=(a.halfWidth??.48)+(b.halfWidth??.48)+.3;
+      // A lane-spread merge into one physical exit is not a side-by-side
+      // following opportunity: both bodies enter that exit in one order.
+      const mixedTypes=(a.type==='car'&&b.type==='bike')||(a.type==='bike'&&b.type==='car');
+      // Treat a mixed car/bike pair as one physical merge only when the two
+      // exit centres are within the same 2.6 m merge envelope.  A wider
+      // lateral separation is a distinct lane-space claim and must not turn
+      // into a false following hold upstream.
+      const sameExitMerge=mixedTypes&&a.next===b.next&&a.entryLane!=null&&b.entryLane!=null&&
+        a.exitLane===b.exitLane&&Math.abs(a.entryLat-b.entryLat)>=clearance&&Math.abs(a.exitLat-b.exitLat)<2.6;
       const collides=a.next===b.next&&Math.abs(a.exitLat-b.exitLat)<clearance&&Math.abs(a.entryLat-b.entryLat)>=clearance;
       const diverges=a.next!==b.next&&(Math.abs(a.entryLat-b.entryLat)<clearance||crosses);
-      if(!flips&&!collides&&!diverges)return null;
+      if(!flips&&!sameExitMerge&&!collides&&!diverges)return null;
       // Converging into one exit slot from the same approach is a following
       // relation: the second may start once the first is a body length ahead.
+      if(sameExitMerge&&!flips&&!diverges)return {pA:8,pB:8};
       if(collides&&!flips&&!diverges)return {pA:2.5,pB:2.5};
       return {pA:graph.edges[a.e].L-controls.get(a.approach).stop+8,pB:graph.edges[b.e].L-controls.get(b.approach).stop+8};
     }
