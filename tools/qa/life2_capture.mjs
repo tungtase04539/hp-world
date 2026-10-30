@@ -13,13 +13,18 @@ for(const quality of (process.env.HPW_LIFE2_QUALITY?[process.env.HPW_LIFE2_QUALI
    if(id!=='photo')await pg.evaluate(()=>window.__hp.teleport(-1056,210,Math.PI,.2,10));
    await pg.evaluate(async id=>{const {openActivity}=await import('/js/phone/activities.js');openActivity('thu-vui',{leisure:id});},id);
    await pg.locator('#activityOverlay').waitFor({state:'visible'});
-   if(id==='fish'){const buys=pg.locator('.hobby-card button');if(await buys.count())for(let j=0;j<Math.min(2,await buys.count());j++)await buys.nth(j).click();}
-   if(id==='kite'){const buy=pg.locator('.hobby-kite-card button').first();if(await buy.count())await buy.click();}
+   if(id==='fish'){
+    if(!await pg.locator('.hobby-gear').evaluate(e=>e.open))await pg.locator('.hobby-gear summary').click();
+    await pg.getByRole('button',{name:/Mua cần/}).click();await pg.getByRole('button',{name:/Mua 5 mồi/}).click();
+   }
+   if(id==='kite'){await pg.locator('.hobby-shop summary').click();await pg.locator('.hobby-kite-card button').first().click();}
+   await pg.evaluate(async({id,x,z})=>{(await import('/js/ui3/activity-overlay.js')).closeActivity();__hp.teleport(x,z,.28,.5,12);await new Promise(r=>setTimeout(r,200));(await import('/js/phone/activities.js')).openActivity('thu-vui',{leisure:id});},{id,x,z});
+   await pg.locator('#activityOverlay[open]').waitFor();
    await pg.waitForTimeout(950);
    const sample=await pg.evaluate(async()=>{let n=0,start=performance.now();await new Promise(resolve=>{function tick(){n++;if(performance.now()-start>=2000)resolve();else requestAnimationFrame(tick);}requestAnimationFrame(tick);});return {tier:window.__hp.tier,gpu:window.__hp.gpu,fps:Math.round(n*1000/(performance.now()-start)),marketFree:window.__hp.world?.isFree?.(-1056,210,.5),fishFree:window.__hp.world?.isFree?.(-450,-52,.5),activity:document.querySelector('#activityOverlay h1')?.textContent,buttons:[...document.querySelectorAll('#activityOverlay button')].map(x=>x.textContent).slice(0,8)};});result.measurements.push({quality,id,...sample});
-   if(id==='fish')await pg.locator('#activityOverlay .hobby-primary').click();
+   if(id==='fish')await pg.locator('[data-coach="life.fish.cast"]').click();
    if(id==='kite'){
-    await pg.locator('.hobby-kite-card .hobby-primary').first().click();
+    await pg.locator('[data-coach="life.kite.fly"]').first().click();
     await pg.locator('#activityOverlay .hobby-secondary').first().waitFor();
    }
    if(id==='photo')await pg.locator('.hobby-stamp .hobby-primary').first().click();

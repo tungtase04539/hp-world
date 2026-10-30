@@ -8,12 +8,14 @@ import {S2C} from '../../js/shared/protocol.js';
 setFlagsFromString('--no-wasm-tier-up --no-wasm-async-compilation --wasm-num-compilation-tasks=1 --no-wasm-lazy-compilation --no-wasm-code-gc');
 const {bootTestServer}=await import('../../server/test/helpers/client.mjs');
 const {guest,connectPlayer,post,clk}=await import('../../server/test/core_util.mjs');
-const out='C:/Users/Admin/hp-world-work/phaseD/ui3/act-overlay';
+const port=Number(process.env.ACT_ONLINE_PORT||16901);
+const out=process.env.ACT_ONLINE_OUT||'C:/Users/Admin/hp-world-work/phaseD/ui3/act-overlay';
+fs.mkdirSync(out,{recursive:true});
 const report={method:'Real rendered WebGL client + real HTTP/WS/PGlite peer and late spectator. Only starting character position/onboarding fixtures; no invented board, receipt or move result. Rejection uses an actual stale poll followed by a real concurrent move, with 300ms request latency.',checks:[]};
 const save=()=>fs.writeFileSync(out+'/online.json',JSON.stringify(report,null,2));
-const host=await serveActivities({port:16901});let backend,g;const timers=[],peers=[];
+const host=await serveActivities({port});let backend,g;const timers=[],peers=[];
 try{
- backend=await bootTestServer({INVITE_REQUIRED:'false',REGISTER_PER_IP_DAY:'1000'},{ports:{game:16902,admin:16903}});
+ backend=await bootTestServer({INVITE_REQUIRED:'false',REGISTER_PER_IP_DAY:'1000'},{ports:{game:port+1,admin:port+2}});
  const point=LIFE_POINTS.find(p=>p.id==='chess-opera');
  const account=async name=>{const a=await guest(backend,name);await backend.app.db.query('UPDATE characters SET pos_x=$1,pos_z=$2,yaw=0 WHERE account_id=$3',[point.x,point.z,a.account.id]);await backend.app.db.query('INSERT INTO onboarding(account_id,step,finished) VALUES($1,13,true) ON CONFLICT(account_id) DO UPDATE SET step=13,finished=true',[a.account.id]);return a;};
  const a=await account('BanCoMot'),b=await account('BanCoHai'),c=await account('NguoiXem');
@@ -22,7 +24,7 @@ try{
  const call=(auth,action,extra={})=>post(backend,'/v1/life',{point:point.id,action,requestId:crypto.randomUUID(),...extra},{authorization:'Bearer '+auth.accessToken});
  const launch=async auth=>{
   console.log('Opening online rendered player');
-  g=await openGame({port:16901,quality:'lite',qa:false,publicEntry:true,viewport:{width:1280,height:720},blockServiceWorkers:true,extra:'&assetsrc=pages&qaTier=2&time=12&timefreeze=1&server='+encodeURIComponent(backend.game),initialStorage:{'hp3d.mp.v1':JSON.stringify({[backend.game]:{refreshToken:auth.refreshToken,account:auth.account}}),'hp3d.coach.enabled':'false'},beforeNavigate:async page=>page.on('pageerror',error=>console.error(error.message))});
+  g=await openGame({port,quality:'lite',qa:false,publicEntry:true,viewport:{width:1280,height:720},blockServiceWorkers:true,extra:'&assetsrc=pages&qaTier=2&time=12&timefreeze=1&server='+encodeURIComponent(backend.game),initialStorage:{'hp3d.mp.v1':JSON.stringify({[backend.game]:{refreshToken:auth.refreshToken,account:auth.account}}),'hp3d.coach.enabled':'false'},beforeNavigate:async page=>page.on('pageerror',error=>console.error(error.message))});
   assert.ok(g.hpReadyMs,JSON.stringify(g.errors));await g.pg.waitForFunction(()=>__hp.net.status().conn==='live',null,{timeout:45000});
   await g.cleanUI();await g.pg.evaluate(()=>{document.querySelector('[data-coach="resident.later"]')?.click();__hp.life.open('chess-opera');});await g.pg.locator('#activityOverlay[open]').waitFor();
   report.tier=g.tier;report.gpu=g.gpu;
@@ -78,15 +80,15 @@ try{
  report.spectatorErrors=g.errors;assert.deepEqual(g.errors,[]);
  assert.equal((await call(a,'resign')).status,200);
  assert.equal((await call(a,'leave')).status,200);assert.equal((await call(b,'leave')).status,200);
- const settings=g.pg.locator('.xq-settings');await settings.locator('summary').click();
- await settings.locator('select').first().selectOption('true');await settings.locator('[data-coach="life.chess.join"]').click();
+ const settings=g.pg.locator('.xq-settings');await g.pg.getByRole('button',{name:'Tuỳ chọn',exact:true}).click();
+ await settings.locator('select').first().selectOption('true');await g.pg.getByRole('button',{name:'Tuỳ chọn',exact:true}).click();await g.pg.locator('[data-coach="life.chess.join"]').click();
  await g.pg.waitForFunction(()=>__hp.life.states.get('chess-opera')?.npc===true);
  await g.pg.locator('.xq-piece[data-square="54"]').click();await g.pg.locator('.xq-spot[data-square="45"]').click();
  await g.pg.waitForFunction(()=>__hp.life.states.get('chess-opera')?.game?.ply===2);
  await g.pg.screenshot({path:out+'/online-npc.png'});
  report.checks.push('Rendered NPC opponent selection and real online server NPC response');
  // Keyboard, browser reduced motion and explicit in-game reduction setting.
- await g.pg.getByRole('button',{name:'Chữ Việt',exact:true}).focus();await g.pg.keyboard.press('Enter');
+ await g.pg.getByRole('button',{name:'Tuỳ chọn',exact:true}).click();await g.pg.getByRole('button',{name:'Việt',exact:true}).focus();await g.pg.keyboard.press('Enter');
  assert.equal(await g.pg.evaluate(()=>localStorage.getItem('hp3d.chess.labels.v1')),'viet');
  await g.pg.emulateMedia({reducedMotion:'reduce'});
  const duration=await g.pg.locator('.xq-piece').first().evaluate(e=>getComputedStyle(e).transitionDuration);

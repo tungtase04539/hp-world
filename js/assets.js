@@ -432,7 +432,9 @@ function onLoaded(d, gltf) {
     d.place(gltf.scene);
     const roots = before ? _scene.children.filter((o) => !before.has(o)) : [];
     applyGlbEnv([gltf.scene, ...roots]);          // SAU place (xem applyGlbEnv) — bản gốc = bản lite = GLB_ENV_INTENSITY
-    if (toastFn && d.name) toastFn(`✓ ${d.name} sẵn sàng`);
+    // Asset readiness is diagnostic only. Player-facing HUD toasts are reserved
+    // for gameplay events, so keep this out of the visible toast pipeline.
+    if (d.name) console.info('[assets] ready', d.name);
     if (_renderer && before) {
       // Mọi object mới đặt vào scene (kể cả bản clone — Quán hoa ×5) → giấu ở layer ẩn cho tới khi
       // shader đã biên dịch (compileAsync = KHR_parallel_shader_compile, không chặn) và texture đã upload.

@@ -82,6 +82,7 @@ body:has(#titleScreen.u3-out:not(.hidden)) #toast{display:none!important}
 #bootLoopDialog>div{max-width:420px;width:100%;padding:var(--space-5);border-radius:var(--radius-panel);background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-2)}
 #bootLoopDialog h2{font:800 28px/32px var(--font-display)}
 #bootLoopDialog button{width:100%;margin-top:var(--space-2)}
+#bootRecoveryNotice{position:fixed;z-index:var(--z-toast);top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:12px 16px;border-radius:var(--radius-panel);background:var(--card);color:var(--ink);border:1px solid var(--line);font:500 14px/20px var(--font-ui);box-shadow:var(--shadow-2)}
 /* Existing account/age/playtime overlays keep their original actions and guards. */
 :is(#mpOver,#mpAge,#mpTrust,#mpReload,#mpServerOld,#mpGone,#mpDel,#mpCode) .mpCodeCard{font-family:var(--font-ui);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius-panel);box-shadow:var(--shadow-2);padding:var(--space-5);max-height:calc(100dvh - 32px);overflow:auto}
 :is(#mpOver,#mpAge,#mpTrust,#mpReload,#mpServerOld,#mpGone,#mpDel,#mpCode) :is(h2,h3){font:800 24px/28px var(--font-display);color:var(--ink)}

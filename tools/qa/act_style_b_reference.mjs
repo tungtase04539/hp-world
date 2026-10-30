@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-const design='C:/Users/Admin/hp-world-work/design/v3/activities';
+const design='C:/Users/Admin/hp-world-work/design/act-compact-canvas/act';
 const sources=Object.fromEntries(['Fishing','PhoneFishing','Kite','Checkin'].map(n=>[n,fs.readFileSync(`${design}/${n}.dc.html`,'utf8')]));
 
 // QA only: evaluate the original design's ordinary JS and bind its static DOM.

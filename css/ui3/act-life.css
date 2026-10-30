@@ -1,24 +1,14 @@
 /* LIFE1 activity surfaces. Values come from the UI3 token sheet. */
-.act-overlay.act-life-cafe-overlay{width:min(760px,calc(100vw - 32px))}
-.act-overlay.act-life-shuttle-overlay{width:min(920px,calc(100vw - 32px))}
-.act-overlay.act-life-exercise-overlay{width:min(920px,calc(100vw - 32px))}
-.act-overlay.act-life-overlay{display:flex;flex-direction:column;overflow:hidden}
-.act-life-overlay .act-header{flex:none}
 .act-life-overlay .act-body{display:flex;min-height:0;overflow:hidden}
 .act-life-overlay .act-body>.act-life-shell{min-height:0;width:100%;overflow:hidden;padding:0}
 .act-life-overlay .act-body>.act-life-shell>.act-life-content{min-height:0;overflow:auto;overscroll-behavior:contain;flex:1;padding:var(--space-1)}
 .act-life-overlay .act-body>.act-life-shell>.act-life-bottom{display:block;flex:none;width:100%;padding-top:var(--space-3)}
 .act-life-overlay .act-life-bottom .act-life-actions{margin:0}
-.act-life-overlay .act-header :is(.act-shrink,.act-life-close){width:48px;height:48px;min-width:48px;padding:0!important;flex:none;border-radius:var(--radius-pill)}
-.act-life-overlay .act-header .act-shrink{font-size:0!important}
-.act-life-overlay .act-header{padding:var(--space-4) var(--space-6);gap:var(--space-3)}
-.act-life-overlay .act-body{padding:0 var(--space-6) var(--space-4)}
 .act-life-overlay .act-life-shell{gap:0}
 .act-life-overlay .act-body>.act-life-shell>.act-life-content{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:var(--space-4);width:100%;font-weight:var(--body-weight)}
 .act-life-overlay .act-life-content>*{flex-basis:auto!important;margin:0!important;min-width:0}
 .act-life-overlay .act-life-shell .pc-btn{margin:0;background:var(--fill-quiet);color:var(--ink);border:1px solid var(--line)}
 .act-life-overlay .act-life-shell .act-primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent);min-height:56px;font:var(--title-weight) var(--title-size)/var(--title-line) var(--font-display)}
-.act-life-overlay .act-heading h1{font-size:var(--display-l-size);line-height:var(--display-l-line)}
 .act-life-shell{display:flex;flex-direction:column;gap:var(--space-4);padding:0 0 var(--space-4);font:var(--body-size)/var(--body-line) var(--font-ui)}
 .act-life-shell button{font-family:var(--font-ui)}
 .act-life-wallet>div{display:flex;flex-direction:column;gap:var(--space-1)}
@@ -113,11 +103,7 @@
   .act-life-exercise-overlay .act-life-presence{padding:0;border:0;min-height:32px}
 }
 @media(max-width:700px){
-  .act-overlay.act-life-overlay{width:100vw;height:100dvh;max-height:100dvh;max-width:100vw;margin:0;border:0;border-radius:0}
-  .act-life-overlay .act-header{padding:var(--space-4);gap:var(--space-2)}
   .act-life-overlay .act-well{width:44px;height:44px}
-  .act-life-overlay .act-heading h1{font-size:var(--title-size);line-height:var(--title-line)}
-  .act-life-overlay .act-body{padding:0 var(--space-4) var(--space-4)}
   .act-life-presence{flex-wrap:wrap;justify-content:flex-start}
   .act-life-avatar-stack{min-width:0}
   .act-life-shell{gap:var(--space-3);padding-bottom:max(var(--space-4),env(safe-area-inset-bottom))}
@@ -137,3 +123,107 @@
   .act-life-pulse{width:min(100%,260px);--pulse-min:.577}
 }
 @media(prefers-reduced-motion:reduce){.act-life-shell *{animation:none!important;transition:opacity 150ms!important}.act-life-shell .act-life-pulse::before{animation:none!important;transform:scale(var(--pulse-min));will-change:auto}.act-life-shuttle,.act-life-ring{transition:none!important}}
+
+/* Compact v21 shell: scroll only the content; keep the primary action pinned. */
+.act-life-overlay .act-body>.act-life-shell>.act-life-content{gap:var(--space-3);padding:0}
+.act-life-overlay .act-body>.act-life-shell>.act-life-bottom{position:relative;display:flex;align-items:center;gap:var(--space-2);padding-top:var(--space-3)}
+.act-life-bottom .act-life-actions{flex:1;min-width:0}
+.act-life-overlay .act-life-shell .act-primary{min-height:48px;font:700 var(--body-size)/var(--body-line) var(--font-display)}
+.act-life-shell .life-notice{flex:none;padding:var(--space-2) var(--space-3);font:var(--body-s-weight) var(--body-s-size)/var(--body-s-line) var(--font-ui)}
+.act-life-details{flex:none;min-width:100px;border:1px solid var(--line);border-radius:var(--radius-pill);padding:0 var(--space-3);font:var(--body-s-weight) var(--body-s-size)/var(--body-s-line) var(--font-ui)}
+.act-life-details summary{min-height:44px;cursor:pointer;line-height:44px;white-space:nowrap;padding-block:0;color:var(--ink)}
+.act-life-details>.act-life-detail-content{position:absolute;left:0;right:0;bottom:calc(100% + var(--space-2));z-index:10;max-height:min(280px,60dvh);overflow:auto;overscroll-behavior:contain;padding:var(--space-3);border:1px solid var(--line);border-radius:var(--radius-icon);background:var(--glass-solid);box-shadow:var(--shadow-2)}
+.act-life-detail-content>button{margin:var(--space-2)!important}
+.act-life-details>button{margin:var(--space-2)!important}
+.act-life-details:not([open])>*:not(summary){display:none}
+.act-life-details .act-life-presence{padding:var(--space-2) 0;border:0;background:none;min-height:36px}
+.act-life-presence{font:var(--micro-weight) var(--micro-size)/var(--micro-line) var(--font-ui)}
+.act-life-avatar{width:24px;height:24px;box-shadow:none}.act-life-avatar-stack{min-width:0}
+.act-life-chip{min-height:28px;font:var(--micro-weight) var(--micro-size)/var(--micro-line) var(--font-ui)}
+.act-life-host{align-items:center;padding:var(--space-2) var(--space-3);gap:var(--space-2);margin:0;box-shadow:none}
+.act-life-host-mark{width:32px;height:32px}
+.act-life-host p{margin:0;font:var(--body-s-weight) var(--body-s-size)/var(--body-s-line) var(--font-ui)}
+.act-life-host .act-life-eyebrow{font:var(--micro-weight) var(--micro-size)/var(--micro-line) var(--font-ui)}
+.act-life-overlay .act-life-menu{gap:var(--space-3)}
+.act-life-overlay .act-life-drink{min-height:136px!important;padding:var(--space-3)!important;gap:var(--space-2)!important;border:1px solid var(--line)!important;box-shadow:none}
+.act-life-overlay .act-life-drink.is-selected{border:2px solid var(--accent)!important;background:var(--accent-soft)!important;box-shadow:var(--glow-accent)}
+.act-life-overlay .act-life-drink.is-last{background:var(--teal-soft)!important;border-color:var(--teal)!important;opacity:1;cursor:default}
+.act-life-overlay .act-life-drink.is-last .act-life-drink-state{background:var(--teal);color:var(--bg)}
+.act-life-overlay .act-life-drink:is(.is-selected,.is-last) .act-life-price{color:var(--ink)}
+.act-life-overlay .act-life-drink-icon{width:32px;height:32px;border-radius:var(--radius-key)}
+.act-life-drink-icon svg{width:22px;height:22px}
+.act-life-drink-name{font:700 var(--body-size)/var(--body-s-line) var(--font-display)}
+.act-life-drink-state{padding-inline:var(--space-2);font:var(--micro-weight) var(--micro-size)/var(--micro-line) var(--font-ui)}
+.act-life-wallet{min-height:48px;margin:0;padding:var(--space-2) var(--space-3);border-radius:var(--radius-icon);flex-direction:row;align-items:center}
+.act-life-wallet>div{flex-direction:row;align-items:baseline;gap:var(--space-3)}
+.act-life-wallet-value{font-size:var(--data-l-size);line-height:var(--data-l-line)}
+.act-life-actions{display:flex;flex-wrap:nowrap;gap:var(--space-2);margin:0;align-items:center}
+.act-life-actions>button{width:auto;flex:1;margin:0}
+.act-life-actions .act-primary{min-height:48px}
+@media(max-width:700px) and (min-height:501px){
+ .act-life-shell{padding:0;font:var(--body-s-weight) var(--body-s-size)/var(--body-s-line) var(--font-ui)}
+ .act-life-overlay .act-life-menu{gap:var(--space-2)}
+ .act-life-overlay .act-life-drink{min-height:100px!important;padding:var(--space-3)!important;gap:var(--space-1)!important}
+ .act-life-overlay .act-life-drink-icon{display:none}
+ .act-life-drink-name{font-size:var(--body-size);line-height:var(--body-s-line)}
+ .act-life-wallet-value{font-size:var(--data-m-size);line-height:var(--data-m-line)}
+}
+@media(max-height:500px){
+ .act-life-menu{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .act-life-overlay .act-life-drink{min-height:100px!important;padding:var(--space-2)!important}
+ .act-life-overlay .act-life-drink-icon{display:none}
+ .act-life-host>div{display:flex;gap:var(--space-2);align-items:baseline;flex-wrap:wrap}
+ .act-life-actions{display:flex}
+}
+
+/* Shuttle: the court owns the space; one pinned kick action. */
+.act-life-shuttle-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,.85fr);gap:var(--space-4);align-items:center}
+.act-life-shuttle-stage{width:100%;max-width:300px;min-height:0;aspect-ratio:1;justify-self:center;flex:none}
+.act-life-shuttle-side{gap:var(--space-3)}
+.act-life-stat{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:var(--space-3);padding:var(--space-3);box-shadow:none}
+.act-life-stat .act-life-eyebrow{grid-column:2;grid-row:1;font:var(--label-weight) var(--label-size)/var(--label-line) var(--font-ui)}
+.act-life-stat .act-life-stat-value{grid-column:1;grid-row:1/3;font:var(--display-xl-weight) var(--display-xl-size)/var(--display-xl-line) var(--font-data);font-variant-numeric:tabular-nums}
+.act-life-rally .act-life-stat-value{color:var(--sun-ink)}
+.act-life-stat>.act-life-muted{grid-column:2;margin:0;font:var(--micro-weight) var(--micro-size)/var(--micro-line) var(--font-ui)}
+.act-life-stat progress{grid-column:1/-1}
+.act-life-turn{min-height:44px;margin:0;font:var(--label-weight) var(--label-size)/var(--label-line) var(--font-ui)}
+.act-life-seat-label{font:var(--micro-weight) var(--micro-size)/var(--micro-line) var(--font-ui)}
+.act-life-seat-wrap{width:44px;height:44px}
+.act-life-seat{width:36px;height:36px}.act-life-seat.is-you{width:44px;height:44px}
+@media(max-width:700px) and (min-height:501px){
+ .act-life-shuttle-grid{display:flex;flex-direction:column;gap:var(--space-3)}
+ .act-life-shuttle-stage{width:min(100%,240px);align-self:center}
+ .act-life-shuttle-side{width:100%}
+}
+@media(max-height:500px){
+ .act-life-shuttle-grid{display:grid;grid-template-columns:200px minmax(0,1fr);gap:var(--space-3)}
+ .act-life-shuttle-stage{width:200px}
+}
+
+/* Exercise: original compositor pulse, actual16-hit award and15-point lake lap. */
+.act-life-exercise-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-4);align-items:start}
+.act-life-exercise-tools{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);flex-wrap:wrap;min-height:44px}
+.act-life-exercise-tools [data-action=music][aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+.act-life-exercise-stage{min-height:0;padding:var(--space-3);gap:var(--space-2);box-shadow:none}
+.act-life-exercise-overlay .act-life-pulse{width:200px;--pulse-min:.62}
+.act-life-exercise-overlay .act-life-beat{width:112px!important;height:112px!important;background:transparent!important;border:4px solid var(--green)!important;box-shadow:none}
+.act-life-fb-row{display:flex;align-items:center;gap:var(--space-2);min-height:40px}
+.act-life-feedback{min-height:32px;margin:0;padding:var(--space-2) var(--space-3);font:var(--label-weight) var(--label-size)/var(--label-line) var(--font-ui)}
+.act-life-exercise-overlay progress{height:8px;margin:var(--space-2) 0 0}
+.act-life-walk{padding:var(--space-3);box-shadow:none}
+.act-life-walk-head{align-items:center;flex-wrap:wrap;font:var(--label-weight) var(--label-size)/var(--label-line) var(--font-ui)}
+.act-life-walk-head [data-action=walk-route]{padding-inline:var(--space-2)}
+.act-life-walk .act-life-muted{margin:0;font:var(--micro-weight) var(--micro-size)/var(--micro-line) var(--font-ui)}
+.act-life-key{min-width:0;height:26px;font:var(--keycap-weight) var(--keycap-size)/var(--keycap-line) var(--font-data)}
+.act-life-actions kbd{display:none}
+@media(pointer:fine){.act-life-actions kbd{display:inline-flex}}
+@media(max-width:700px) and (min-height:501px){
+ .act-life-exercise-grid{display:flex;flex-direction:column;gap:var(--space-3)}
+ .act-life-exercise-grid>.act-life-side{width:100%}
+ .act-life-exercise-stage{width:100%}
+}
+@media(max-height:500px){
+ .act-life-exercise-grid{display:grid;grid-template-columns:200px minmax(0,1fr);gap:var(--space-3)}
+ .act-life-exercise-overlay .act-life-pulse{width:160px;--pulse-min:.625}
+ .act-life-exercise-overlay .act-life-beat{width:88px!important;height:88px!important}
+}

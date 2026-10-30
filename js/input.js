@@ -2,6 +2,7 @@
 // D1-14: phần JOYSTICK/NÚT cảm ứng đã giao cho js/ui/touch.js (joystick hiện tại chỗ chạm, nút ngữ cảnh,
 // thanh ga/phanh). Tệp này giữ nguyên bàn phím + cờ input dùng chung, và mở các hàm đặt trục cho touch.js.
 import { IS_MOBILE, HAS_TOUCH } from './device.js';
+import { hudLayout, applyHUDLayout } from './ui/hud-layout.js';
 export const input = {
   forward: 0, right: 0,      // -1..1 (đã gộp bàn phím + joystick)
   run: false,
@@ -22,14 +23,17 @@ export function setBindings(next = {}) {
 let joyX = 0, joyY = 0;      // trục joystick (x phải +, y lên +)
 let throttle = 0;            // thanh ga/phanh khi lái xe (lên +, xuống −)
 let autoRun = false;         // tự chạy: thả tay vẫn tiến đều
+let vehicleInteract = false; // touch vehicle slot shares the interaction edge, with its own target
 let _jumpAt = -1e9;
 // Cú nhảy chỉ "sống" 250 ms: trước đây Space bấm lúc đang lái xe/mở bảng được GIỮ tới khi xuống xe/đóng bảng
 // → nhân vật tự nhảy bất ngờ (kiểm toán 2026-10-04 §3.3). main.js còn chủ động xả cờ khi đang lái/mở modal.
 const JUMP_TTL = 250;
 const clamp1 = (v) => Math.max(-1, Math.min(1, Number.isFinite(v) ? v : 0));
 
-export function consumeInteract() {
-  const v = input.interact; input.interact = false; return v;
+export function consumeInteract(withTarget = false) {
+  const v = input.interact, target = vehicleInteract ? 'vehicle' : 'context';
+  input.interact = false; vehicleInteract = false;
+  return withTarget ? (v ? target : null) : v;
 }
 export function consumeJump() {
   const v = input.jump && performance.now() - _jumpAt < JUMP_TTL; input.jump = false; return v;
@@ -44,14 +48,28 @@ export function setThrottle(v) { throttle = clamp1(v); recompute(); }
 export function setAutoRun(on) { autoRun = !!on; recompute(); }
 export function isAutoRun() { return autoRun; }
 export function pressJump() { input.jump = true; _jumpAt = performance.now(); }
-export function pressInteract() { input.interact = true; }
+export function pressInteract(vehicle = false) { input.interact = true; vehicleInteract = vehicle === true; }
 
 // Hiện điều khiển cảm ứng (body.touch đẩy khung chat ra khỏi vùng joystick trên tablet — css/style.css).
 export function showTouchUI() {
   input.isTouch = true;
-  document.body.classList.add('touch');
+  const layout = applyHUDLayout(hudLayout());
+  // `body.touch` means the lean touch HUD. A touch laptop gets controls after
+  // a real touch, but keeps the PC HUD geometry (`touch-pc`) and never enters
+  // the phone/tablet layout.
+  document.body.classList.toggle('touch', layout.kind !== 'pc');
   const tc = document.getElementById('touchControls');
   if (tc) tc.classList.remove('hidden');
+}
+
+// A touch laptop shares the PC geometry. Reveal the touch controls only while
+// the user is actually using a finger, and hand the canvas back to the mouse
+// or keyboard as soon as either becomes the last input modality.
+function hideTouchUIOnPCInput(event) {
+  if (!input.isTouch || hudLayout().kind !== 'pc' || event?.pointerType === 'touch') return;
+  document.getElementById('touchControls')?.classList.add('hidden');
+  document.body.classList.remove('touch');
+  input.isTouch = false;
 }
 
 function recompute() {
@@ -79,12 +97,15 @@ export function releaseKeys() {
   for (const k in keys) keys[k] = false;
   joyX = 0; joyY = 0; throttle = 0; autoRun = false;
   recompute();
-  input.jump = false; input.interact = false;
+  input.jump = false; input.interact = false; vehicleInteract = false;
 }
 
 export function initInput() {
+  window.addEventListener('keydown',hideTouchUIOnPCInput,{capture:true});
+  window.addEventListener('pointermove',hideTouchUIOnPCInput,{capture:true,passive:true});
   window.addEventListener('keydown', (e) => {
     if (e.repeat || typing(e)) return;
+    hideTouchUIOnPCInput(e);
     if (_chatKeyCb && (e.code === 'KeyT' || e.code === 'Slash') && !e.ctrlKey && !e.altKey && !e.metaKey) {
       let used = false;
       try { used = _chatKeyCb(e); } catch (err) { used = false; }
@@ -98,6 +119,7 @@ export function initInput() {
     recompute();
   });
   window.addEventListener('keyup', (e) => { keys[e.code] = false; recompute(); });
+  window.addEventListener('pointerdown', hideTouchUIOnPCInput, {capture:true, passive:true});
   window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; recompute(); });
 
   // D1-14: joystick/nút cảm ứng do js/ui/touch.js dựng và điều khiển. Ở đây chỉ bật UI cảm ứng.
@@ -105,5 +127,5 @@ export function initInput() {
   // dùng chuột: chỉ hiện khi có touchstart THẬT (joystick từng che góc màn laptop + prompt E thành ✦).
   const coarsePrimary = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches);
   if (IS_MOBILE || coarsePrimary) showTouchUI();
-  else if (HAS_TOUCH) window.addEventListener('touchstart', showTouchUI, { once: true, passive: true });
+  else if (HAS_TOUCH) window.addEventListener('touchstart', showTouchUI, { passive: true });
 }

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { RELOAD_LOOP, recordBoot, NAV_INTENT_KEY, intentFresh } from '../js/reloadloop.js';
+import {createBootSession} from '../js/boot_session.js';
 
 function boot({language='vi',search='?quality=full',failure=true,starts=[]}={}) {
   const elements=new Map(),store=new Map([[RELOAD_LOOP.KEY,JSON.stringify(starts)]]),local=new Map(),timers=[];
@@ -15,11 +16,19 @@ function boot({language='vi',search='?quality=full',failure=true,starts=[]}={}) 
   const body=node('body'),html=node('html');html.lang=language;
   const document={body,documentElement:html,createElement:node,getElementById:id=>elements.get(id),addEventListener(){},get activeElement(){return active;}};
   const location={href:'https://example.test/'+search,search,reload(){reloads++;}};
-  const context={document,location,history:{replaceState(_s,_t,url){location.href=url;}},URL,URLSearchParams,Date,JSON,RELOAD_LOOP,recordBoot,NAV_INTENT_KEY,intentFresh,
+  const state=createBootSession({storage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)}});
+  // Interrupted boots, not successful page visits, populate the guard now.
+  if(starts.length){store.set('hp3d.booting.v1',JSON.stringify({at:Date.now()-10}));}
+  const context={document,location,history:{replaceState(_s,_t,url){location.href=url;location.search=new URL(url).search;}},URL,URLSearchParams,Date,JSON,RELOAD_LOOP,recordBoot,NAV_INTENT_KEY,intentFresh,
+    bootSession:()=>state,beginBoot:()=>state.begin(),
     sessionStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},
     localStorage:{getItem:k=>local.get(k)||null,setItem:(k,v)=>local.set(k,v)},
     setTimeout(fn,ms){timers.push({fn,ms});},loadMain(){imports++;return failure?Promise.reject(Error('private source error token=hidden')):Promise.resolve();},
     loadTranslations:()=>Promise.reject(Error('offline'))};
+  let dialog=fs.readFileSync(new URL('../js/boot_dialog.js',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'').replace('export function','function');
+  dialog=dialog.replace("import('./i18n.js')",'loadTranslations()');
+  const pick=fs.readFileSync(new URL('../js/boot_session.js',import.meta.url),'utf8').split('export function pickBootLite()')[1];
+  vm.runInNewContext('function pickBootLite()'+pick+'\n'+dialog,context);
   let source=fs.readFileSync(new URL('../js/bootguard.js',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'');
   source=source.replace("import('./main.js')",'loadMain()').replace("import('./i18n.js')",'loadTranslations()');
   vm.runInNewContext(source,context);

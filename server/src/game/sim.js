@@ -240,9 +240,8 @@ export function register(app) {
       if (Number.isFinite(lateMs)) s.ladder.observeLate(lateMs);
       // 1 Hz housekeeping first (synchronous, counted into this tick's duration)
       if (t0 - lastSec >= 1000) {
-        const dtS = (t0 - lastSec) / 1000;
         lastSec = t0;
-        sessions.sweep(dtS);
+        sessions.sweep();
         s.evaluate();
       }
       const pre = performance.now() - t0;

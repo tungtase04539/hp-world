@@ -5,6 +5,11 @@ import {BRAND_LINKS} from './brand_config.js';
 import { loadGraphicsSettings, mountGraphicsSettings } from './graphics_settings.js';
 import {icon} from './ui3/icon.js';
 import {pageLanguage,rememberLanguage,entryError} from './ui3/outgame.js';
+import {bootSession,beginBoot,pickBootLite} from './boot_session.js';
+import {showLoopDialog} from './boot_dialog.js';
+import {releaseEntryArt} from './entry_art.js';
+const bootRecovery = bootSession().recover();
+if (bootRecovery.lite) pickBootLite();
 const $=id=>document.getElementById(id);
 for(const key of ['zalo','discord']){const el=document.querySelector(`[data-community="${key}"]`);const url=BRAND_LINKS[key];if(el&&/^https:\/\//.test(url)){el.href=url;el.target='_blank';el.rel='noopener noreferrer';el.removeAttribute('aria-disabled');el.removeAttribute('title');}else if(el){el.hidden=true;}}
 for(const el of document.querySelectorAll('[data-brand="community"]'))if(!BRAND_LINKS.zalo&&!BRAND_LINKS.discord)el.hidden=true;
@@ -76,14 +81,16 @@ motion();reduced.addEventListener('change',motion);
 function loadGameStyles(){return Promise.all([...document.querySelectorAll('link[data-game-css]')].map(el=>new Promise((resolve,reject)=>{if(!el.disabled){resolve();return;}el.addEventListener('load',resolve,{once:true});el.addEventListener('error',reject,{once:true});el.disabled=false;})));}
 async function launch(identity=false){
   if(loading)return;loading=true;
+  if(!bootRecovery.loop)beginBoot(identity);
   try{
     await loadGameStyles();
     $('welcome').hidden=true;$('brandAge').close();$('titleScreen').inert=false;document.documentElement.dataset.brandLang=lang;document.body.classList.add('brand-loading');paintTheme();
+    releaseEntryArt($('welcome'));
     const autoStart=()=>{ if(loading) $('startBtn').click(); };
     window.addEventListener('hp3d:boot-ready', autoStart, { once:true });
     document.dispatchEvent(new CustomEvent('phocang:entered',{detail:{identity}}));
     await import('./bootguard.js');
-  }catch{loading=false;$('brandAge').close();$('welcome').hidden=false;document.body.classList.remove('brand-loading');$('titleScreen').inert=true;paintTheme();$('brandEntryStatus').textContent=strings[lang].failure;$('brandPlay').onclick=()=>location.reload();}
+  }catch{$('brandAge').close();$('welcome').hidden=true;showLoopDialog('failure');}
 }
 let entering=false;
 async function identityEntry(login=false){
@@ -104,7 +111,8 @@ if(!PUBLIC_SOLO && (new URLSearchParams(location.search).has('code')||new URLSea
 $('brandAgeClose').onclick=()=>$('brandAge').close();
 $('brandAgeForm').onsubmit=e=>{e.preventDefault();const year=Number($('brandYear').value),now=new Date().getFullYear();if(!Number.isInteger(year)||year<1900||year>now-17){$('brandAgeError').textContent=strings[lang].ageBlocked;return;}try{sessionStorage.setItem('phocang.age16','1');}catch{}launch();};
 // Existing automation explicitly opts in to game boot; public visits stay lightweight.
-if(['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&new URLSearchParams(location.search).get('qa')==='1'){ $('welcome').hidden=true;$('titleScreen').inert=false;document.body.classList.add('brand-loading');paintTheme();loadGameStyles().then(()=>import('./bootguard.js')); }
+const qaBoot=['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&new URLSearchParams(location.search).get('qa')==='1';
+if(qaBoot&&!bootRecovery.killed){ beginBoot();$('welcome').hidden=true;$('titleScreen').inert=false;document.body.classList.add('brand-loading');releaseEntryArt($('welcome'));paintTheme();loadGameStyles().then(()=>import('./bootguard.js')).catch(()=>showLoopDialog('failure')); }
 translate();
 const statusText=document.querySelector('.brand-status [data-brand="status"]');if(statusText)statusText.setAttribute('data-brand-status','');
 refreshBrandStatus();
@@ -116,3 +124,16 @@ document.getElementById('settingsClose').onclick=()=>settings.close();
 if (PUBLIC_SOLO) document.querySelectorAll('[data-community]').forEach(el => { if (!BRAND_LINKS[el.dataset.community]) el.hidden=true; });
 mountGraphicsSettings();
 window.addEventListener('hp-graphics-change',motion);
+
+window.addEventListener('hp3d:world-started',()=>{
+ releaseEntryArt($('titleScreen'));
+ window.removeEventListener('hp3d:theme-change',paintTheme);
+},{once:true});
+if(bootRecovery.killed){
+ const notice=document.createElement('p');notice.id='bootRecoveryNotice';notice.className='u3-out';notice.setAttribute('role','status');
+ notice.textContent=bootRecovery.lite?(lang==='en'?'Memory ran low while loading. Switched to Lite.':'Máy hết bộ nhớ lúc tải, đã chuyển sang Nhẹ.'):(lang==='en'?'Loading was interrupted. Trying again.':'Lần tải trước bị gián đoạn. Đang thử lại.');
+ document.body.append(notice);
+ setTimeout(()=>notice.remove(),15000);
+ // Resume only the already-approved boot. Net retains its age/identity/terms gates.
+ launch(bootRecovery.identity);
+}

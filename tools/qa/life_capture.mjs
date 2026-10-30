@@ -17,7 +17,6 @@ try{
       await new Promise(r=>setTimeout(r,300));
       const r=kind==='cafe'?{ok:true}:await h.life.command(point,'join');if(!r?.ok)throw Error('join '+JSON.stringify(r));
       if(kind==='chess'){const move=await h.life.command(point,'move',{from:54,to:45});if(!move.ok||move.game.ply!==2)throw Error('NPC chess '+JSON.stringify(move));}
-      if(kind==='exercise')await h.life.command(point,'exercise');
       h.life.open(id);return {point,joined:r.ok};
     },{id,kind});
     await g.pg.waitForTimeout(500);
@@ -25,8 +24,13 @@ try{
       await g.pg.getByRole('button',{name:'Ngồi cùng bàn',exact:true}).click();
       await g.pg.waitForFunction(()=>__hp.pState.sit===true,null,{timeout:5000});
       await g.pg.evaluate(async id=>{const point=__hp.life.points.find(p=>p.id===id),drink=await __hp.life.command(point,'drink',{item:'tea'});if(!drink.ok)throw Error(JSON.stringify(drink));},id);
-      await g.pg.getByRole('button',{name:/^Trà đá ·/}).click();
-      await g.pg.waitForFunction(id=>__hp.life.states.get(id)?.balance===94000,id,{timeout:5000});
+      const before=await g.pg.evaluate(id=>__hp.life.states.get(id).balance,id);
+      const choice=g.pg.locator('.act-life-drink:not(:disabled)').first(),action=await choice.getAttribute('data-action');
+      const price=await g.pg.evaluate(async action=>(await import('/js/shared/life.js')).DRINKS.find(d=>'drink-'+d.id===action).price,action);
+      await choice.click();
+      if(await g.pg.evaluate(id=>__hp.life.states.get(id).balance,id)!==before)throw Error('drink selection spent money');
+      await g.pg.locator('[data-action=order]').click();
+      await g.pg.waitForFunction(({id,before,price})=>__hp.life.states.get(id)?.balance===before-price,{id,before,price},{timeout:5000});
       result.ui='seated and ordered through activity overlay';
     }else if(kind==='chess'){
       await g.pg.locator('.xq-piece[data-square="56"]').click();await g.pg.locator('.xq-spot[data-square="47"]').click();
@@ -43,7 +47,7 @@ try{
       let hit=false;
       for(let attempt=0;attempt<4&&!hit;attempt++){
         const remaining=await g.pg.evaluate(id=>1000-((Date.now()-__hp.life.states.get(id).progress.exercise.start)%1000),id);
-        await g.pg.waitForTimeout(Math.max(10,remaining-80));await g.pg.getByRole('button',{name:/^Bấm theo nhịp/}).click();await g.pg.waitForTimeout(100);
+        await g.pg.waitForTimeout(Math.max(10,remaining-80));await g.pg.locator('[data-action=beat-main]').click();await g.pg.waitForTimeout(100);
         hit=await g.pg.evaluate(id=>(__hp.life.states.get(id)?.progress.exercise.hits||0)>=1,id);
       }
       if(!hit)throw Error('overlay exercise taps missed all four windows');
@@ -68,8 +72,8 @@ try{
     results.activities.push({kind,...result,perf});
     await g.pg.evaluate(id=>__hp.life.open(id),id);
     if(kind==='chess'){
-      await g.pg.locator('.xq-settings summary').click();await g.pg.getByRole('button',{name:'Kết thúc ván và rời',exact:true}).click();
-    }else await g.pg.getByRole('button',{name:'Rời hoạt động',exact:true}).click();
+      await g.pg.getByRole('button',{name:'Tuỳ chọn',exact:true}).click();await g.pg.getByRole('button',{name:'Bỏ ván, rời bàn',exact:true}).click();
+    }else{await g.pg.locator('.act-life-details summary').click();await g.pg.getByRole('button',{name:/, rời hoạt động$/}).click();}
     await g.pg.waitForFunction(()=>!__hp.pState.sit,null,{timeout:5000});
     await g.pg.evaluate(async()=>{(await import('./js/ui3/activity-overlay.js')).closeActivity();});
   }

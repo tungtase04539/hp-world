@@ -50,9 +50,9 @@ test('R-2a: play across 00:00 VN — yesterday keeps its ≈20 s, today ≤ 1 s;
     // the playtime timer fires at 00:00:00 and calls sessions.flush() (before the session sweep of the new day)
     fakeNow = midnight;
     await p.tick(1);
-    // the per-second session sweep then counts the first second of the new day
-    mgr.sweep(1);
-    fakeNow += 1000;                                            // 00:00:01
+    // Lifecycle accounting has already settled the last second before midnight.
+    // A second housekeeping call at that same instant must not count it again.
+    mgr.sweep();
     await mgr.flush();
 
     const y = await dayRow(db, g.account.id, yesterday);

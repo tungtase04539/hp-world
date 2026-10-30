@@ -22,7 +22,7 @@ export const defaultOut = (name) => path.join(os.tmpdir(), 'hp-qa', name);
 export async function openGame({ port = 8177, host = '127.0.0.1', quality = 'full', viewport = { width: 1280, height: 720 },
   mobile = false, start = true, extra = '', pin = true, chromeArgs = [], qa = true, publicEntry = false,
   seed = null, initialStorage = null, captureNetwork = false, software = false, beforeLaunch = null, beforeNavigate = null,
-  blockServiceWorkers = false } = {}) {
+  blockServiceWorkers = false, deviceScaleFactor = mobile ? 2 : 1 } = {}) {
   const { chromium } = await import(PW);
   // KHOÁ GPU TOÀN MÁY (tools/qa/gpulock.mjs — SPEC Đợt 3 §2.0: nhiều Chrome GPU song song từng làm máy BSOD 0x133).
   // Giữ tới g.close() (hoặc tới khi tiến trình thoát). Chạy dưới `gpulock.mjs run --` thì tái nhập, không chờ.
@@ -41,8 +41,8 @@ export async function openGame({ port = 8177, host = '127.0.0.1', quality = 'ful
       ...chromeArgs],   // vd. ['--disable-gpu-vsync', '--disable-frame-rate-limit'] → fps không kẹp 60 (đo A/B MP-2)
   });
   const ctx = await br.newContext(mobile
-    ? { viewport, hasTouch: true, isMobile: true, deviceScaleFactor: 2, ...(blockServiceWorkers?{serviceWorkers:'block'}:{}) }
-    : { viewport, ...(blockServiceWorkers?{serviceWorkers:'block'}:{}) });
+    ? { viewport, hasTouch: true, isMobile: true, deviceScaleFactor, ...(blockServiceWorkers?{serviceWorkers:'block'}:{}) }
+    : { viewport, deviceScaleFactor, ...(blockServiceWorkers?{serviceWorkers:'block'}:{}) });
   // Optional repeatable QA randomness, before any world/client modules execute.
   if (Number.isInteger(seed)) await ctx.addInitScript(value => {
     let state = value >>> 0;

@@ -103,7 +103,7 @@ export function createInteriors({db,position,now=Date.now,roll=()=>randomInt(100
      const intent={action:b.action,location:p.location,cell:p.cell,...(b.item?{item:b.item}:{game:b.game})};
      const prior=await q.one('SELECT intent,result FROM game.interior_receipts WHERE account_id=$1 AND request_id=$2',[id,b.requestId]);
      if(prior){if(JSON.stringify(prior.intent)!==JSON.stringify(intent)&&JSON.stringify(Object.entries(prior.intent).sort())!==JSON.stringify(Object.entries(intent).sort()))fail('idempotency_conflict');return prior.result;}
-     const good=GOODS.find(g=>g.id===b.item),arcade=ARCADE[b.game];
+     const good=GOODS.find(g=>g.id===b.item),arcade=typeof b.game==='string'&&Object.hasOwn(ARCADE,b.game)?ARCADE[b.game]:null;
      if(b.action==='play'&&(!arcade||place.kind!=='mall'||p.cell!==3))fail('wrong_zone',400);
      if(b.action==='buy'&&(!good||(good.id.startsWith('phone_')?!(place.type==='ĐIỆN THOẠI'||place.kind==='mall'&&p.cell===5):(good.id.startsWith('meal_')||good.id.startsWith('food_'))?!(place.kind==='mall'&&p.cell===2||place.kind==='shop'&&['CƠM','PHỞ','BÚN','BÁNH ĐA CUA','CÀ PHÊ','TRÀ CHANH'].includes(place.type)):!(place.type==='TẠP HOÁ'||place.type==='NHÀ THUỐC'&&good.id==='medicine'||place.kind==='mall'&&p.cell===1))))fail('wrong_zone',400);
      const item=good?.id||'arcade_plush',owned=Number((await q.one('SELECT quantity FROM game.interior_items WHERE account_id=$1 AND item=$2',[id,item]))?.quantity||0);if(owned>=999)fail('bag_full');

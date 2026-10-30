@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
+import {readLeanPreferences,saveLeanPreferences} from '../js/ui/lean-hud-state.js';
 import { appBody, node, group, action, toggle, choices } from '../js/phone/apps4-ui.js';
 
 class Element {
@@ -22,9 +23,9 @@ test('Settings connects theme choices, persists display, releases listeners and 
   const window = { hp3dTheme:{getMode:()=>mode,getTheme:()=>theme,setMode:v=>{mode=v;theme=v==='auto'?'night':v;for(const fn of events.values())fn();},setSolid:v=>solid=v}, addEventListener:(e,fn)=>events.set(e,fn), removeEventListener:e=>events.delete(e) };
   const globals={document,window,localStorage:{getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)},navigator:{mediaDevices:{getUserMedia:()=>new Promise(resolve=>captures.push(resolve))}}};
   for (const [key,value] of Object.entries(globals)) Object.defineProperty(globalThis,key,{value,configurable:true});
-  globalThis.__apps4Test={appBody,node,group,action,toggle,choices,audioSettings:()=>null,setDucking:(value)=>duck.push(value),loadTimeMode:()=> 'vietnam',saveTimeMode(){},experienceOptions:()=>({signs:true,toasts:true}),setExperienceOption(){},setLang(){}};
+  globalThis.__apps4Test={readLeanPreferences,saveLeanPreferences,appBody,node,group,action,toggle,choices,audioSettings:()=>null,setDucking:(value)=>duck.push(value),loadTimeMode:()=> 'vietnam',saveTimeMode(){},experienceOptions:()=>({signs:true,toasts:true}),setExperienceOption(){},setLang(){}};
   const source=fs.readFileSync(new URL('../js/phone/settings4.js',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'');
-  const deps='const {appBody,node,group,action,toggle,choices,audioSettings,setDucking,loadTimeMode,saveTimeMode,experienceOptions,setExperienceOption,setLang}=globalThis.__apps4Test;\n';
+  const deps='const {appBody,node,group,action,toggle,choices,audioSettings,setDucking,loadTimeMode,saveTimeMode,experienceOptions,setExperienceOption,setLang,readLeanPreferences,saveLeanPreferences}=globalThis.__apps4Test;\n';
   try {
     const {mountSettings,unmountSettings,restoreDisplay}=await import('data:text/javascript;base64,'+Buffer.from(deps+source).toString('base64'));
     const host=new Element('main'); mountSettings(host,{lang:'vi',solo:true,game:{cam:{}}});

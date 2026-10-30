@@ -43,7 +43,10 @@ try{for(const [device,viewport,mobile] of [['pc',{width:1280,height:720},false],
    await g.pg.evaluate(async app=>(await import('./js/phone/registry.js')).openPhone(app),app);await g.pg.waitForTimeout(1000);await g.pg.evaluate(()=>document.fonts.ready);
    if(app==='maps'){
     await g.pg.locator('#map2Search').fill('Quán Hoa');await g.pg.locator('#map2Results button').first().click();await g.pg.locator('#map2Place button').filter({hasText:'Chỉ đường'}).click();
-    assert.equal(await g.pg.locator('#map2Modes button').count(),3);const labels=await g.pg.locator('#map2Labels').innerText();assert.ok(labels.length>0,'HTML map labels');
+     // Native moving map starts with the detail sheet collapsed; expand it
+     // before exercising the existing transport keyboard contract.
+     if(!await g.pg.locator('#map2Sheet').evaluate(e=>e.classList.contains('expanded')))await g.pg.locator('#map2SheetHandle').click();
+     assert.equal(await g.pg.locator('#map2Modes button').count(),3);const labels=await g.pg.locator('#map2Labels').innerText();assert.ok(labels.length>0,'HTML map labels');
     assert.equal(await g.pg.locator('#map2Modes [data-mode=boat]').getAttribute('aria-disabled'),'true');
     await g.pg.locator('#map2Modes [data-mode=walk]').focus();await g.pg.keyboard.press('ArrowRight');assert.equal(await g.pg.locator('#map2Modes [data-mode=drive]').getAttribute('aria-checked'),'true');await g.pg.keyboard.press('ArrowLeft');
     if(!await g.pg.locator('#map2Sheet').evaluate(e=>e.classList.contains('expanded')))await g.pg.locator('#map2SheetHandle').click();await g.pg.locator('#map2Options').evaluate(e=>e.open=true);await g.pg.locator('#map2Night').click();assert.equal(await g.pg.evaluate(()=>hp3dTheme.getMode()),'auto','Map appearance link preserves automatic mode');await g.pg.evaluate(async()=>(await import('./js/phone/registry.js')).openPhone('maps'));await g.pg.locator('#map2Options').evaluate(e=>e.open=false);if(await g.pg.locator('#map2Sheet').evaluate(e=>e.classList.contains('expanded')))await g.pg.locator('#map2SheetHandle').click();
@@ -94,7 +97,7 @@ try{for(const [device,viewport,mobile] of [['pc',{width:1280,height:720},false],
   if(a.right>c.left)throw Error('header action overlaps Close');p.openPhone();handle();return result;
  });
  report.navigation??=[];report.navigation.push({device,apps:navigation});
- if(mobile){await g.pg.setViewportSize({width:844,height:390});await g.pg.waitForTimeout(300);const r=await g.pg.locator('#phone').boundingBox();assert.equal(r.width,844,'landscape touch phone is full screen');assert.equal(r.height,390);await g.pg.screenshot({path:`${out}/phone-landscape-home-game.png`});report.landscape=r;}
+ if(mobile){await g.pg.setViewportSize({width:844,height:390});await g.pg.waitForTimeout(300);const r=await g.pg.locator('#phone').boundingBox();assert.equal(r.height,390,'landscape sheet spans the viewport height');assert.equal(r.x+r.width,844,'landscape sheet is anchored to the right edge');assert.ok(r.width>0&&r.width<=480,'landscape sheet uses the narrow/wide side-sheet range');await g.pg.screenshot({path:`${out}/phone-landscape-home-game.png`});report.landscape=r;}
  report.errors=g.errors;report.failedResponses=g.failedResponses;assert.deepEqual(g.errors,[],'no JS errors');assert.deepEqual(g.failedResponses,[],'no failed HTTP responses');
 }finally{await g.close();}}
 }finally{await new Promise(r=>host.close(r));fs.writeFileSync(`${out}/browser.json`,JSON.stringify(report,null,2));}

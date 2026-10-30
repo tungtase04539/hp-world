@@ -160,6 +160,10 @@ export function aoiStep(world, self, st, p, out) {
   //    marked with this step's token first, so the gather needs no Map lookup per candidate.
   const tok = ++MARK;
   for (let s = 0; s < st.hi; s++) { const e = st.slotEnt[s]; if (e) { e._aoiTok = tok; e._aoiSlot = s; } }
+  // Keep the previous count so a shrinking crowd also clears the unused tail
+  // of the module scratch array. Clearing only the current count would retain
+  // entities from the preceding, larger crowd until the array is overwritten.
+  const oldNC = nC;
   nC = 0;
   const nb = NB;
   const nn = cellsInRange(self.x, self.z, rKeep, nb);   // isotropic (NET-5), not the 3×3 of the hysteretic cell
@@ -273,6 +277,9 @@ export function aoiStep(world, self, st, p, out) {
   } else {
     for (let i = 0; i < nU; i++) pushUpd(out, st, uSlot[i]);
   }
+  // Scratch is shared across observers. A shrinking/empty crowd must not keep
+  // the departed entities (and their sessions) alive in its unused tail.
+  cE.fill(null, 0, Math.max(oldNC, nC));
   return out;
 }
 

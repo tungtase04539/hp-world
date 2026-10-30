@@ -16,7 +16,9 @@ export async function serveActivities({port=16900,root=path.resolve('.'),revisio
     if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return;}
     try{
       let bytes;
-      if(revision){try{if(!cache.has('source:'+name))cache.set('source:'+name,gitFile(name));bytes=cache.get('source:'+name);}catch{}}
+      const referenceBg={'46addd125f0a05118650afc333ad0570':'game-pc-night.png','79a4281d8402fb8f0b834e06f1407366':'game-pc-day.png','04df214922ea28586ef110c91d899f82':'game-phone-night.png','bf7e939f352dfb969389ba78dd6d334f':'game-phone-day.png'}[name.replace(/^_blob\//,'')];
+      if(name.startsWith('_blob/')&&referenceBg)bytes=fs.readFileSync('C:/Users/Admin/hp-world-work/design/act-compact-canvas/bg-screenshots/'+referenceBg);
+      else if(revision){try{if(!cache.has('source:'+name))cache.set('source:'+name,gitFile(name));bytes=cache.get('source:'+name);}catch{}}
       else if(fs.existsSync(file))bytes=fs.readFileSync(file);
       if(!bytes&&/^(assets|assets_lite)\//.test(name)){
         const part=name.match(/^(.*\.glb)\.part(\d+)$/),original=part?part[1]:name;

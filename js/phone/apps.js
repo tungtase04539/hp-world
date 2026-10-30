@@ -14,6 +14,7 @@ import {registerFriends} from './friends.js';
 import {getCallHistory,rememberCall,configurePhoneCalls} from './call-history.js';
 import { mountSettings, unmountSettings, restoreDisplay } from './settings4.js';
 import { mountGuide, createCameraLauncher } from './system4.js';
+import { registerPhoneWardrobe } from './wardrobe.js';
 
 const icon = id => `assets/uikit/icons/${id}.svg`;
 const add = (host, tag, text, cls) => { const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;host.append(e);return e; };
@@ -124,11 +125,19 @@ export function installPhoneApps() {
   let postcardGame;
   installPostcard(() => postcardGame?.net?.status?.().account || '', () => postcardGame);
   restoreDisplay();
+  registerPhoneWardrobe(registerPhoneApp);
   const cameraLauncher=createCameraLauncher();
   registerPhoneApp({id:'photo',title:{vi:'Máy ảnh',en:'Camera'},icon:icon('camera'),order:10,solo:true,mount(host,ctx,params){postcardGame=ctx.game;cameraLauncher(host,ctx,params);}});
   registerPhoneApp({id:'guide',title:{vi:'Cẩm nang',en:'Guide'},icon:icon('quest'),order:0,solo:true,mount:mountGuide});
   registerPhoneApp({id:'maps',title:{vi:'Bản đồ',en:'Map'},icon:icon('map'),order:1,solo:true,mount(host,ctx,params){
     mountMap(host,ctx);
+    // C1 opens moving map at Nửa/Hẹp. Keep the existing map body and controls,
+    // but start its secondary place sheet collapsed so the city remains legible.
+    if(['half','peek'].includes(host.closest('#phone')?.dataset.detent)){
+      const sheet=host.querySelector('#map2Sheet'),handle=host.querySelector('#map2SheetHandle');
+      sheet?.classList.remove('expanded');handle?.setAttribute('aria-expanded','false');
+    }
+    for(const [id,vi,en] of [['map2Go','Chỉ đường','Directions'],['map2Ride','Gọi xe ôm','Call a motorbike']])host.querySelector('#'+id)?.setAttribute('aria-label',tr(ctx,vi,en));
     mapDestination(params);
     host.querySelector('.phoneMapPlaces')?.remove();
     const places=ctx.game?.interior?.places||[],options=host.querySelector('#map2Options');

@@ -98,6 +98,7 @@ function showLine() {
   document.getElementById('dlgName').textContent = tx(dlg.npc.data.name);
   document.getElementById('dlgText').textContent = hudText(tx(dlg.lines[dlg.idx]));
   const count=document.getElementById('dlgProgress');if(count)count.textContent=`${dlg.idx+1}/${dlg.lines.length}`;
+  if(count){const dots=document.createElement('span');dots.className='dlg-progress-dots';dots.setAttribute('aria-hidden','true');for(let i=0;i<dlg.lines.length;i++){const dot=document.createElement('i');dot.className=i===dlg.idx?'is-current':i<dlg.idx?'is-done':'';dots.append(dot);}count.append(dots);}
   const caption=document.getElementById('dlgCaptionText');if(caption)caption.textContent=lang==='en'?'Subtitled dialogue · ':'Lời thoại có phụ đề · ';
   const last=dlg.idx===dlg.lines.length-1;
   const next=document.getElementById('dlgContinueLabel');if(next)next.textContent=lang==='en'?(last?'Finish conversation':'Continue'):(last?'Cảm ơn ạ':'Tiếp câu chuyện');
@@ -165,7 +166,9 @@ export function closeTopModal() {
 }
 
 export function setClock(str) {
-  document.getElementById('clock').textContent = str;
+  const clock=document.getElementById('clock');
+  const value=document.body.dataset.hudLayout ? str.replace(/^[^0-9]*/, '') : str;
+  if(clock.textContent!==value)clock.textContent=value;
 }
 
 // ---------- Khởi tạo nút bấm ----------

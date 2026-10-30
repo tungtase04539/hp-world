@@ -477,7 +477,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       playWorkClip(a);
     }
     if (a.role.loop === 'ride') {
-      a.trafficHelmet = attachHelmet(group, a.modelBones.head, { tier, seed: a.helmetSeed });
+      a.trafficHelmet = attachHelmet(group, a.modelBones.head, { tier, seed: a.helmetSeed, ownedGeometry: true });
       a.trafficHelmet?.set({ mounted: true, type: 'motorbike', role: a.passenger ? 'passenger' : 'driver' });
     }
   }

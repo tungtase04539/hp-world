@@ -110,22 +110,13 @@ test('C-3: intentFresh — mốc ≤ 15 giây là điều hướng có ý địn
   assert.equal(intentFresh(String(NOW), NaN), false, 'nowMs không hợp lệ');
 });
 
-test('C-3: bootguard đọc + XOÁ dấu điều hướng TRƯỚC recordBoot và chỉ nạp game khi dấu còn hạn', () => {
+test('C-3: navigation capture remains installed; boot_session consumes intent before counting', () => {
   const src = readFileSync(new URL('../../js/bootguard.js', import.meta.url), 'utf8');
-  assert.match(src, /import\s*\{[^}]*intentFresh[^}]*\}\s*from\s*'\.\/reloadloop\.js'/, 'phải dùng intentFresh của reloadloop');
-  assert.match(src, /addEventListener\('click'/, 'phải bắt cú bấm điều hướng');
-  assert.match(src, /\},\s*true\)/, 'listener phải ở pha capture');
-  assert.match(src, /\.qualityPick/, 'phải nhận .qualityPick');
-  assert.match(src, /#privacyLink/, 'phải nhận #privacyLink');
-  assert.match(src, /a\[href\]/, 'phải nhận liên kết cùng gốc');
-  const takeAt = src.indexOf('takeNavIntent()');
-  const recordAt = src.indexOf('recordBoot(readStarts()');
-  assert.ok(takeAt >= 0 && recordAt >= 0, 'phải có takeNavIntent + recordBoot');
-  assert.ok(takeAt < recordAt, 'phải đọc/xoá dấu TRƯỚC khi ghi nhận lần khởi động');
-  assert.match(src, /if\s*\(intentFresh\(nav, Date\.now\(\)\)\)/, 'dấu còn hạn → không recordBoot');
-  // Mô phỏng đúng quyết định: 2 mốc cũ + một lượt nạp do điều hướng → các mốc GIỮ NGUYÊN, không thành vòng lặp.
-  const starts = [NOW - 50_000, NOW - 100_000];
-  const nav = String(NOW - 1000);
-  const after = intentFresh(nav, NOW) ? starts : recordBoot(starts, NOW).starts;
-  assert.deepEqual(after, starts, 'lượt nạp do điều hướng không được thêm mốc');
+  const session = readFileSync(new URL('../../js/boot_session.js', import.meta.url), 'utf8');
+  assert.match(src, /addEventListener\('click'/);
+  assert.match(src, /\},\s*true\)/);
+  assert.match(src, /\.qualityPick/);
+  assert.match(src, /a\[href\]/);
+  assert.ok(session.indexOf('remove(NAV_INTENT_KEY)') < session.indexOf('recordBoot(prior'));
+  assert.match(session, /!intentFresh\(nav, at\)/);
 });

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { rewriteSiteUrls, makeHeaders, soloPage } from '../tools/build_pages.mjs';
+import { rewriteSiteUrls, makeHeaders, soloPage, checkContent, compileRules } from '../tools/build_pages.mjs';
 import { resolveServer } from '../js/net/config.js';
 import { ageBandFromYear } from '../js/demo.js';
 import { SOLO_COPY } from '../js/solo_content.js';
@@ -36,10 +36,36 @@ test('solo VI/EN has no internal promises and covers storage and hosting',()=>{
  assert.match(dialogCss,/\.demo-dialog\{box-sizing:border-box;width:calc\(100% - 32px\);max-width:650px/);
  assert.match(dialogCss,/max-height:85dvh;overflow:auto/);
 });
-test('site rewrite retains email and supports future main domain',()=>{
- const src='<link rel="canonical" href="https://phocang.app/"><meta property="og:image" content="https://phocang.app/assets/brand/og.jpg">PHOCANG.APP phocang.app hotro@phocang.app';
- const out=rewriteSiteUrls(src,{url:'https://example.workers.dev/'}); assert.match(out,/example.workers.dev\/assets/);assert.match(out,/EXAMPLE.WORKERS.DEV/);assert.match(out,/hotro@phocang.app/);
+test('site rewrite retains email and service subdomains for future main domain',()=>{
+ const src='<link rel="canonical" href="https://phocang.app/"><meta property="og:image" content="https://phocang.app/assets/brand/og.jpg">PHOCANG.APP phocang.app hotro@phocang.app https://status.phocang.app/status';
+ const out=rewriteSiteUrls(src,{url:'https://example.workers.dev/'}); assert.match(out,/example.workers.dev\/assets/);assert.match(out,/EXAMPLE.WORKERS.DEV/);assert.match(out,/hotro@phocang.app/);assert.match(out,/status\.phocang\.app\/status/);
  assert.equal(rewriteSiteUrls(src,{url:'https://phocang.app/'}),src);assert.match(soloPage('terms'),/renderDemoPage\('terms'\)/);assert.match(read('js/brand_config.js'),/terms: 'terms.html'/);
+});
+
+test('bundled OFL copyright exception stays limited to one file and one hit',()=>{
+ const file='assets/fonts/LICENSES/noto-serif-tc-OFL.txt';
+ const rules=compileRules(JSON.parse(read('tools/pages_manifest.json'))),license=read(file);
+ assert.deepEqual(rules.provenanceAck.get(file),[{text:'Google',maxHits:1}]);
+ assert.match(license,/Copyright 2012 Google Inc\. All Rights Reserved\./);
+ assert.deepEqual(checkContent(file,license,rules).errors,[]);
+ assert.ok(checkContent('assets/fonts/LICENSES/other-OFL.txt',license,rules).errors.length);
+ assert.match(checkContent(file,license+license,rules).errors.join('\n'),/maxHits 1/);
+ const note=read('KNOWLEDGE.md').split('## ACT-STYLE-B round 2')[1].split('\n## ')[0];
+ assert.match(note,/one-file, one-hit.*intentional because OFL requires/);
+ assert.doesNotMatch(note,/guard.*rejects|guard.*từ chối/i);
+});
+
+test('release notebook preserves UTF-8 activity names and recent numeric ranges',()=>{
+ const notebook=new TextDecoder('utf-8',{fatal:true}).decode(fs.readFileSync(new URL('../KNOWLEDGE.md',import.meta.url))).replace(/\r\n/g,'\n');
+ assert.doesNotMatch(notebook,/\uFFFD/);
+ const section=notebook.split('## ACT-STYLE-B — 2026-10-29\n')[1];
+ assert.ok(section,'activity heading must preserve the authored dash');
+ assert.match(section.split('\n## ')[0],/Phượng Hạ and Cảng Đêm/);
+ let recent=false;
+ for(const line of notebook.split('\n')){
+  if(/2026-10-\d\d|\d\d\/10\/2026/.test(line))recent=/2026-10-(28|29)|(28|29)\/10\/2026/.test(line);
+  if(recent)assert.doesNotMatch(line.replace(/`[^`]*`|https?:\/\/\S+/g,''),/\?{2,}|\p{L}\?\p{L}|\d\?\d/u);
+ }
 });
 test('public content overrides require QA; netprobe is not published',()=>{
  assert.match(read('js/main.js'),/QUEST3_ON = !!net \|\| \(qaAllowed\(\) &&/);assert.match(read('js/lm/registry.js'),/return qaAllowed\(\) \?/);

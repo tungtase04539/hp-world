@@ -10,6 +10,7 @@ const [artifact,evidence]=process.argv.slice(2);
 assert.ok(artifact&&evidence,'Pass Pages artifact and evidence directory');
 assert.ok(fs.existsSync('C:/Users/Admin/hp-world-work/phaseD/ui3/PERF_QUIET_DONE'),'GPU quiet period has not ended');
 const out=path.resolve(evidence),base=path.resolve(artifact),design='C:/Users/Admin/hp-world-work/design/v3';
+const publicSolo=/\bPUBLIC_SOLO_SITE\s*=\s*true\b/.test(fs.readFileSync(path.join(base,'js/site_mode.js'),'utf8'));
 fs.mkdirSync(out,{recursive:true});
 const port=Number(process.env.PRESHIP_OUT_PORT||16850),origin=`http://127.0.0.1:${port}`;
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.woff2':'font/woff2','.gz':'application/octet-stream'};
@@ -57,13 +58,14 @@ try{
     p.on('response',r=>{if(r.status()>=400){report.httpErrors.push({status:r.status(),path:new URL(r.url()).pathname});save();}});
     await p.route('https://play.phocang.app/v1/status',async route=>{run.statusRequests.push(route.request().url());await route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({onlineApprox:17})});});
     await p.goto(origin+'/?lang=vi&server=wss://untrusted.example.test');
-    await p.waitForFunction(()=>document.querySelector('[data-brand-status]')?.textContent.includes('17'));
+    await p.waitForFunction(solo=>solo?document.querySelector('[data-brand-status]')?.textContent.startsWith('Độc lập'):document.querySelector('[data-brand-status]')?.textContent.includes('17'),publicSolo);
     run.heroWrites=await p.evaluate(()=>window.heroWrites);assert.equal(run.heroWrites.length,2);assert.ok(run.heroWrites.every(r=>r.old===null&&r.src.endsWith(`hero-${theme}.webp`)));
-    assert.deepEqual(run.statusRequests,['https://play.phocang.app/v1/status']);assert.equal(await p.locator('[data-brand="statusPage"]').getAttribute('href'),'https://status.phocang.app/status');
+    assert.deepEqual(run.statusRequests,publicSolo?[]:['https://play.phocang.app/v1/status']);assert.equal(await p.locator('[data-brand="statusPage"]').getAttribute('href'),'https://status.phocang.app/status');
+    assert.equal(await p.locator('[data-brand="statusPage"]').evaluate(el=>el.hidden),publicSolo);run.publicSolo=publicSolo;
     assert.equal(await p.evaluate(()=>!!window.__hp),false,'landing stays lightweight');
     await screenshot(p,`${device}-${theme}-landing`,mobile?'Out-Landing-Phone':'Out-Landing-PC',viewport);
-    await p.locator(mobile?'#brandLang':'#brandLangEn').click();await p.waitForFunction(()=>document.querySelector('[data-brand-status]')?.textContent==='Closed test · 17 people in the city');
-    assert.equal(run.statusRequests.length,2);
+    await p.locator(mobile?'#brandLang':'#brandLangEn').click();await p.waitForFunction(solo=>document.querySelector('[data-brand-status]')?.textContent===(solo?'Solo · Explore at your own pace':'Closed test · 17 people in the city'),publicSolo);
+    assert.equal(run.statusRequests.length,publicSolo?0:2);
     let releaseMain;const mainGate=new Promise(resolve=>{releaseMain=resolve;});
     const mainRequested=p.waitForRequest(request=>new URL(request.url()).pathname==='/js/main.js',{timeout:120000});
     await p.route('**/js/main.js',async route=>{await mainGate;await route.continue();});
@@ -84,33 +86,42 @@ try{
     run.gameClock=await p.evaluate(()=>window.hp3dTheme.getState());
     await screenshot(p,`${device}-${theme}-game`,mobile?`HUD-Mobile-Portrait-${theme==='day'?'Day':'Night'}`:theme==='day'?'HUD-PC-Day':'HUD-PC-Night',viewport);
     await p.evaluate(()=>document.getElementById('btnMoto').click());
-    await p.waitForSelector('#hud .u3-pc-vehicle-card:not([hidden])',{state:mobile?'attached':'visible'});
+    if(mobile){
+      await p.waitForSelector('#btnRideT[data-vehicle-state="enter"]');await p.locator('#btnRideT').tap();
+      await p.waitForFunction(()=>!!__hp.pState.mounted);
+      assert.equal(await p.locator('#hud .u3-pc-vehicle-card').isVisible(),false,'lean touch uses the unified vehicle slot');
+    }else await p.locator('#hud .u3-pc-driving:visible,#hud .u3-pc-vehicle-card:visible').waitFor({state:'visible'});
     // The CSS audit explicitly forces glass availability, independent of the
     // automatically selected hardware TIER captured above.
     run.opaque=await p.evaluate(()=>{
       window.hp3dTheme.setGameClock(12,2);
-      const rows=[];for(const el of document.querySelectorAll('body.touch #hud :is(.u3-pc-location,.u3-pc-weather,.u3-pc-money),#hud .u3-pc-vehicle-card:not([hidden]),#hud-pc-menu button')){const s=getComputedStyle(el);rows.push({name:el.className,blur:s.backdropFilter,webkit:s.webkitBackdropFilter,background:s.backgroundColor});}return rows;
+      const rows=[];for(const el of document.querySelectorAll('body.touch #hud :is(.u3-pc-location,.u3-pc-weather,.u3-pc-money),#hud .u3-pc-vehicle-card:not([hidden]),#hud .u3-pc-driving:not([hidden]),#hud-pc-menu button')){const s=getComputedStyle(el);rows.push({name:el.className,blur:s.backdropFilter,webkit:s.webkitBackdropFilter,background:s.backgroundColor});}return rows;
     });
     assert.ok(run.opaque.length>=12);for(const row of run.opaque){assert.equal(row.blur,'none');if(row.webkit)assert.equal(row.webkit,'none');}
     await screenshot(p,`${device}-${theme}-vehicle`);
     await p.evaluate(()=>document.getElementById('btnMoto').click());
+    await p.waitForFunction(()=>!__hp.pState.mounted);
     if(!mobile){await p.keyboard.press('Escape');await p.locator('#hud-pc-menu').waitFor({state:'visible'});await screenshot(p,`${device}-${theme}-menu`);await p.keyboard.press('Escape');}
     run.hiddenHeroWrites=await p.evaluate(()=>{const before=window.heroWrites.length;window.hp3dTheme.setMode(window.hp3dTheme.getTheme()==='day'?'night':'day');return new Promise(r=>queueMicrotask(()=>r(window.heroWrites.length-before)));});assert.equal(run.hiddenHeroWrites,0);
     await p.evaluate(theme=>window.hp3dTheme.setMode(theme),theme);
     if(mobile){
-      await p.locator('#btnRunT').waitFor({state:'visible'});
-      const cdp=await ctx.newCDPSession(p),button=await p.locator('#btnRunT').boundingBox();assert.ok(button);
-      const finger={x:88,y:688,id:1},second={x:button.x+button.width/2,y:button.y+button.height/2,id:2};
+      await p.locator('#btnJumpT').waitFor({state:'visible'});
+      assert.equal(await p.locator('#btnRunT').isVisible(),false,'lean HUD uses full-stick Run');
+      const cdp=await ctx.newCDPSession(p),button=await p.locator('#btnJumpT').boundingBox();assert.ok(button);
+      await p.evaluate(async()=>{const input=await import('/js/input.js');input.setAutoRun(false);input.consumeJump();window.__outJump=[];document.getElementById('btnJumpT').addEventListener('pointerdown',()=>window.__outJump.push({jump:input.consumeJump(),forward:__hp.input.forward,run:__hp.input.run,auto:input.isAutoRun()}));});
+      const finger={x:88,y:648,id:1},second={x:button.x+button.width/2,y:button.y+button.height/2,id:2};
       await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...finger,y:708}]});
       await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[finger]});
-      await p.waitForTimeout(100);
-      run.touch={before:await p.evaluate(()=>({forward:__hp.input.forward,run:__hp.input.run}))};
+      await p.waitForTimeout(1100);
+      run.touch={action:'full-stick Run + second-finger Jump',before:await p.evaluate(()=>({forward:__hp.input.forward,run:__hp.input.run}))};
       await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[finger,second]});
       await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[finger]});await p.waitForTimeout(80);
-      run.touch.after=await p.evaluate(()=>({forward:__hp.input.forward,run:__hp.input.run}));
+      run.touch.after=await p.evaluate(()=>({forward:__hp.input.forward,run:__hp.input.run,events:window.__outJump}));
       await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-      assert.ok(run.touch.before.forward>0);assert.equal(run.touch.before.run,false);
-      if(run.touch.after.run!==true)report.inputFailures.push(`${device}/${theme}: second finger did not activate Run while joystick remained held (FIX-INPUT scope)`);
+      assert.ok(run.touch.before.forward>0);assert.equal(run.touch.before.run,true);
+      assert.equal(run.touch.after.events.length,1);assert.equal(run.touch.after.events[0].jump,true);
+      assert.ok(run.touch.after.events[0].forward>0);assert.equal(run.touch.after.events[0].auto,true);
+      if(run.touch.after.run!==true||run.touch.after.forward<=0)report.inputFailures.push(`${device}/${theme}: second-finger Jump interrupted held full-stick Run (FIX-INPUT scope)`);
       await screenshot(p,`${device}-${theme}-two-finger`);await cdp.detach();
     }
     await p.emulateMedia({reducedMotion:'reduce'});assert.equal(await p.locator('#bootBar .bootShimmer').evaluate(el=>getComputedStyle(el).animationName),'none');

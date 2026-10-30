@@ -15,9 +15,10 @@ class Element {
 }
 
 test('street overlay puts phone away, blocks world, Escape/minimize never leave the server game, and routes out safely',async()=>{
-  const previous={document:globalThis.document,CustomEvent:globalThis.CustomEvent,deps:globalThis.__actDeps};
+  const previous={document:globalThis.document,CustomEvent:globalThis.CustomEvent,MutationObserver:globalThis.MutationObserver,deps:globalThis.__actDeps};
   const calls=[],focus=new Element('button'),body=new Element('body'),head=new Element('head');
   globalThis.document={activeElement:focus,documentElement:{lang:'vi'},head,body,createElement:tag=>new Element(tag),createTextNode:text=>({textContent:text}),getElementById:()=>null,dispatchEvent:event=>calls.push(event.type)};
+  globalThis.MutationObserver=class{observe(){}disconnect(){}};
   globalThis.CustomEvent=class{constructor(type,options){this.type=type;this.detail=options?.detail;}};
   globalThis.__actDeps={closePhone:()=>calls.push('phone-close'),openPhone:(...args)=>calls.push(['phone',...args]),icon:()=>new Element('svg')};
   const source=fs.readFileSync(new URL('../js/ui3/activity-overlay.js',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'').replace("new URL('../../css/ui3/activity-overlay.css',import.meta.url).href","'css/ui3/activity-overlay.css'");
@@ -35,7 +36,7 @@ test('street overlay puts phone away, blocks world, Escape/minimize never leave 
     module.showActivity(section,{},game);const second=body.children.at(-1);second.children[0].children.at(-1).onclick();assert.equal(disposed,2);
     module.showActivity(section,{},game);context.openApp('maps',{layer:'experience'});assert.equal(disposed,3);assert.deepEqual(calls.at(-1),['phone','maps',{layer:'experience'}]);
     module.closeActivity();assert.equal(disposed,3,'idempotent cleanup');
-  }finally{globalThis.document=previous.document;globalThis.CustomEvent=previous.CustomEvent;globalThis.__actDeps=previous.deps;}
+  }finally{globalThis.document=previous.document;globalThis.CustomEvent=previous.CustomEvent;globalThis.__actDeps=previous.deps;globalThis.MutationObserver=previous.MutationObserver;}
 });
 
 test('legacy phone point/leisure links defer gameplay to the overlay and cancelled navigation cannot reopen it',async()=>{
@@ -53,4 +54,23 @@ test('legacy phone point/leisure links defer gameplay to the overlay and cancell
     app.onParams({activity:'thu-vui',leisure:'kite'});await Promise.resolve();assert.equal(opened[1].id,'thu-vui');
     app.onParams({point:'chess-opera'});app.unmount();await Promise.resolve();assert.equal(opened.length,2);
   }finally{globalThis.document=oldDoc;globalThis.__activityDeps=oldDeps;}
+});
+
+test('playtime/account deletion gates close modal gameplay and latch against reopening even after dismissal',async()=>{
+ const saved=Object.fromEntries(['document','CustomEvent','MutationObserver','__actDeps'].map(k=>[k,globalThis[k]]));
+ try{
+  for(const id of ['mpOver','mpGone']){
+   const ids=new Map();let changed,disposed=0,mounted=0;
+   const body=new Element('body'),head=new Element('head');
+   globalThis.document={activeElement:null,documentElement:{lang:'vi'},head,body,createElement:tag=>new Element(tag),createTextNode:text=>({textContent:text}),getElementById:id=>ids.get(id),dispatchEvent(){}};
+   globalThis.CustomEvent=class{};globalThis.MutationObserver=class{constructor(fn){changed=fn;}observe(){}disconnect(){}};
+   globalThis.__actDeps={closePhone(){},openPhone(){},icon:()=>new Element('svg')};
+   const source=fs.readFileSync(new URL('../js/ui3/activity-overlay.js',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'').replace("new URL('../../css/ui3/activity-overlay.css',import.meta.url).href","'css/ui3/activity-overlay.css'");
+   const module=await import('data:text/javascript;base64,'+Buffer.from('const {closePhone,openPhone,icon}=globalThis.__actDeps;\n'+source+'\n// gate '+id).toString('base64'));
+   const section={id:'thu-vui',title:{vi:'Thú vui',en:'Leisure'},mount(){mounted++;},unmount(){disposed++;}};
+   assert.equal(module.showActivity(section),true);const ok=new Element('button');ids.set(id,{querySelector:()=>ok});changed();
+   assert.equal(module.activityIsOpen(),false);assert.equal(disposed,1);assert.equal(ok.focused,true);
+   assert.equal(module.showActivity(section),false);ids.delete(id);assert.equal(module.showActivity(section),false);assert.equal(mounted,1);
+  }
+ }finally{for(const[k,v]of Object.entries(saved))globalThis[k]=v;}
 });

@@ -76,6 +76,7 @@ import { initDot2Early, initDot2 } from './dot2.js';
 import { questNpcPublicPoints } from './quest_mapbridge.js';
 import { qaAllowed } from './qagate.js';
 import { PUBLIC_SOLO_SITE } from './site_mode.js';
+import { bootSession } from './boot_session.js';
 
 // QA measurement only: opt in from startup; public hosts cannot freeze gameplay.
 const params = new URLSearchParams(location.search);
@@ -91,7 +92,8 @@ const canvas = document.getElementById('scene');
 // người chơi chỉ thấy MÀN ĐEN không lời giải thích. Kiểm trên canvas TẠM: gọi getContext trên canvas game
 // là WebGLRenderer nhận lại context cũ và MẤT HẾT attribute (powerPreference/antialias — đo được).
 const _probe = document.createElement('canvas');
-if (!_probe.getContext('webgl2') && !_probe.getContext('webgl')) {
+const _probeGL = _probe.getContext('webgl2') || _probe.getContext('webgl');
+if (!_probeGL) {
   document.body.innerHTML = '<div style="font:16px/1.6 system-ui;padding:32px;max-width:640px;margin:auto;color:#eee;background:#1a1a1f;height:100vh">'
     + '<h2>😕 Trình duyệt chưa bật WebGL</h2>'
     + '<p>Phố Cảng cần WebGL để dựng hình. Thử: cập nhật trình duyệt, bật “tăng tốc phần cứng” '
@@ -99,6 +101,7 @@ if (!_probe.getContext('webgl2') && !_probe.getContext('webgl')) {
     + '<p style="opacity:.7">Browser does not support WebGL. Please update your browser or enable hardware acceleration.</p></div>';
   throw new Error('WebGL không khả dụng');
 }
+_probeGL.getExtension('WEBGL_lose_context')?.loseContext();
 // Đợt 3 WP5: hậu kỳ (TIER ≥ 2) có MSAA RIÊNG ở RT cảnh (SceneAOPass) → canvas KHÔNG antialias (trước: MSAA canvas
 // + 2 RT composer ×4 = phí 3 lần, kiểm toán §3 #39). TIER ≤ 1 vẫn không MSAA như cũ.
 const usePost = GFX.post;
@@ -712,8 +715,10 @@ function callMoto(fromPhone=false) {
     personalMoto.mesh.rotation.set(0, pState.yaw, 0);
   }
   if (personalMoto) {
-    mount(personalMoto);
-    ui.toast(tx({ vi: '🏍️ Lên xe! WASD để chạy, Space bấm còi, bấm lại để xuống.', en: '🏍️ Hop on! WASD to ride, Space to honk, tap again to get off.' }));
+    if (fromPhone || !input.isTouch) {
+      mount(personalMoto);
+      ui.toast(tx({ vi: '🏍️ Lên xe! WASD để chạy, Space bấm còi, bấm lại để xuống.', en: '🏍️ Hop on! WASD to ride, Space to honk, tap again to get off.' }));
+    } else ui.toast(tx({vi:'Xe đã tới. Chạm Lên xe để đi.',en:'Your vehicle is here. Tap Mount to ride.'}));
     return {ok:true};
   }
   return {ok:false,reason:'Không tạo được xe máy ở vị trí này.'};
@@ -806,7 +811,7 @@ function nearestInteraction() {
     }
     for (const v of vehicles) {
       const d = Math.hypot(pState.pos.x - v.pos.x, pState.pos.z - v.pos.z);
-      if (d < 5 && (!best || d < best.d)) best = { kind: 'mount', v, d, label: `<b>E</b> — ${t('mount')} ${t('v' + cap(v.type))}` };
+      if (d < (input.isTouch ? 12 : 5) && (!best || d < best.d)) best = { kind: 'mount', v, d, label: `<b>E</b> — ${t('mount')} ${t('v' + cap(v.type))}` };
     }
   }
   // D1-2/§2.9: gộp mục từ provider Đợt 1 (ghế đá, …). d nhỏ nhất thắng; HOÀ thì mục sẵn có của main thắng
@@ -820,12 +825,23 @@ function nearestInteraction() {
 }
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
-function handleInteract() {
+// Separate touch slot: a closer NPC keeps the hero while this selects the nearest
+// actual vehicle. Desktop continues using nearestInteraction's original priority.
+function touchVehicleAction() {
+  if (pState.mounted) return {kind:'dismount'};
+  let best = null, distance = 12;
+  for (const v of vehicles) {
+    const d = Math.hypot(pState.pos.x-v.pos.x,pState.pos.z-v.pos.z);
+    if (d < distance) { distance = d; best = v; }
+  }
+  return best ? {kind:'mount',v:best} : null;
+}
+function handleInteract(vehicleOnly = false) {
   if (gameCtx.interior?.active || gameCtx.home?.active) return;
   if (isMinigameOpen()) return;
   if (ui.isDialogueOpen()) { ui.advanceDialogue(); return; }
   if (ui.isInfoOpen() || ui.isHelpOpen()) { ui.closeTopModal(); return; }   // E cũng đóng bảng Hướng dẫn
-  const act = nearestInteraction();
+  const act = vehicleOnly && input.isTouch ? touchVehicleAction() : nearestInteraction();
   if (!act) return;
   // D1-2/§2.9: mục đến từ provider Đợt 1 thì chạy run(ctx); lỗi của nó không làm hỏng vòng lặp chính.
   if (typeof act.run === 'function') {
@@ -869,7 +885,7 @@ const gameCtx = {
     },
   },
   signs, npcs, questEntries, returning: _hadProgress, quest3Content, releaseKeys, story30: true,
-  place: placePlayer, audio, tier: TIER, isTouch: () => input.isTouch, callMoto: () => callMoto(true),
+  place: placePlayer, audio, tier: TIER, isTouch: () => input.isTouch, callMoto: () => callMoto(true), touchVehicleAction,
 };
 initPhone({ game: gameCtx, keys: releaseKeys });
 initTourCamera({ cine, camera, renderer, scene, tier: TIER, releaseKeys, account: () => net?.hudIdentity().playerId || 'device' });
@@ -1134,7 +1150,8 @@ function animate(ts) {
     const modal = ui.isAnyModalOpen() || !!gameCtx.photoMode;
 
     if (consumeEscape()) { if (!ui.closeTopModal() && cine.active) cine.stop(); }   // Esc: đóng bảng trên cùng
-    if (consumeInteract() && !cine.active && !gameCtx.photoMode) handleInteract();   // free-cam đạo diễn dùng E để bay lên — không tương tác
+    const interact = consumeInteract(true);
+    if (interact && !cine.active && !gameCtx.photoMode) handleInteract(interact === 'vehicle');   // free-cam đạo diễn dùng E để bay lên — không tương tác
     if (modal || cine.active) consumeJump();   // Space bấm lúc mở bảng/đạo diễn không được "để dành" thành cú nhảy
 
     if (cine.active) {
@@ -1176,7 +1193,8 @@ function animate(ts) {
         gamehooks.emit('prompt', act);   // D1-2/§2.9: nút ngữ cảnh cảm ứng (D1-14) đổi nhãn theo mục này
         // Mục của provider phải có label; thiếu (provider lỗi) thì hiện chuỗi rỗng — không làm hỏng khung hình.
         const label = act && typeof act.label === 'string' ? act.label : '';
-        ui.setPrompt(act ? (input.isTouch ? label.replace('<b>E</b>', '✦') : label) : null);
+        const showPrompt=act&&(act.kind!=='dismount'||Math.abs(pState.mounted?.vel||0)*3.6<3);
+        ui.setPrompt(showPrompt ? (input.isTouch ? label.replace('<b>E</b>', '✦') : label) : null);
       }
     } else {
       gamehooks.emit('prompt', null);   // D1-2/§2.9: không có mục nào (bảng mở / đạo diễn)
@@ -1303,7 +1321,7 @@ function animate(ts) {
       gameHUD.heading(cam.yaw);
       drawMinimap(pState.pos.x, pState.pos.z, pState.mounted ? pState.mounted.heading : pState.yaw, net ? net.markers() : undefined);
       drawGuidance(camera, pState.pos);
-      updateLandmarkLabels(signs, camera, pState.pos, innerHeight);
+      updateLandmarkLabels(signs, camera, pState.pos, innerHeight, gameHUD.occluders);
     }
 
     // shadow map: mặt trời trôi rất chậm — render bóng 8Hz thay vì mỗi khung
@@ -1335,7 +1353,7 @@ function animate(ts) {
   // Trước Start: chưa vẽ cho tới khi compileAsync xong (driver biên dịch song song, khung đầu không khựng giây) —
   // title screen che kín cảnh. Sau Start luôn vẽ. Ảnh vệ tinh giờ CŨNG qua composer (cùng tone/grade/AO).
   if (!_warm && !started) return;
-  if (gameCtx.home?.active) { gameCtx.home.render(renderer); return; }
+  if (gameCtx.home?.active) { gameCtx.home.render(renderer); if(started)bootSession().frame(!document.hidden); return; }
   const rcam = gameCtx.photoMode?.camera || (window.__hp && window.__hp._aerialCam) || camera;
   horizonCity.update(rcam, dayNight.night, dt);
   cityx?.update(pState.pos, rcam, dayNight.night, dt);
@@ -1344,6 +1362,7 @@ function animate(ts) {
   if (composer) { scenePass.camera = rcam; composer.render(); }
   else renderer.render(scene, rcam);
   gamehooks.emit('rendered');
+  if (started) bootSession().frame(!document.hidden);
   if (!_firstFrameAt) { _firstFrameAt = performance.now(); _T.firstRenderMs = Math.round(_firstFrameAt - _f0); }
 }
 let _warm = false, _firstFrameAt = 0;
@@ -1572,7 +1591,10 @@ async function startGame() {
   audio.initAudio();
   const titleScreen = document.getElementById('titleScreen');
   const fade = titleScreen.animate([{ opacity: 1 }, { opacity: 0 }], { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420 });
-  fade.finished.then(() => titleScreen.classList.add('hidden'));
+  fade.finished.then(() => {
+    titleScreen.classList.add('hidden');
+    window.dispatchEvent(new Event('hp3d:world-started'));
+  });
   document.getElementById('hud').classList.remove('hidden');
   started = true;
   horizonCity.start();
