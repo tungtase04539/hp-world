@@ -1,0 +1,492 @@
+// box_codex.mjs — chạy tác tử Codex CLI qua relay BÊN THỨ BA (apinew) trong HỘP Docker cô lập (làn "hộp", KNOWLEDGE §8d).
+// Mô hình đe doạ: relay là kẻ đứng giữa vô danh, có thể khiến tác tử chạy BẤT KỲ lệnh nào. Hộp bảo đảm lệnh đó chỉ
+// (a) đọc/sửa BẢN SAO mã của chính việc này trong container và (b) nói chuyện với relay. Không tệp máy chủ, không dịch vụ
+// máy chủ/LAN/Internet khác, không bí mật nào ngoài khoá relay; thứ container sinh ra không chạy được mã trên máy chủ khi nhập.
+//
+//   node tools/ai/box_codex.mjs --repo <repo> --base <ref> --task-file <md> --tag <TAG>
+//        [--model gpt-6-astra] [--effort max] [--timeout-min 240] [--cpus 4] [--memory 6g]
+//        [--work-mb 4096] [--max-out-mb 900] [--exclude <pathspec>]… [--max-in-mb 2500] [--keep-in]   (lượt thật tự chạy --egress-test trước)
+//   node tools/ai/box_codex.mjs --ensure        # chỉ dựng/kiểm mạng + proxy + ảnh
+//   node tools/ai/box_codex.mjs --egress-test   # thăm dò cô lập mạng từ trong hộp (không gửi mã, không dùng khoá)
+//
+// Luồng: git archive <base> → <run>/in/base.tar (mount CHỈ ĐỌC /in) → container tự git init 1 commit gốc trong /work (tmpfs có
+// trần), chạy codex exec, ghi /out (tmpfs) rồi phát MỘT tar ustar của /out ra stdout (khung HPBOX-TAR-BEGIN … HPBOX-TAR-END <n>
+// <sha256>). Container KHÔNG có mount nào ghi được xuống đĩa máy chủ/VHDX (rootfs read-only, mọi chỗ ghi là tmpfs tính vào
+// --memory, --log-driver none); máy chủ chặn stdout ở --max-out-mb và canh ổ C: suốt lượt. Máy chủ tự giải tar (chỉ tệp thường,
+// tên trong danh sách trắng) vào <run>/out, KHÔNG chạy git trong thư mục container ghi; nhập bằng chỉ mục TẠM của repo thật (read-tree base → apply --cached → write-tree → commit-tree →
+// update-ref box/<TAG>), không checkout, không hook, không filter. Từ chối patch chạm .git/.gitmodules/.gitattributes/hook/
+// cấu hình công cụ (.claude/.codex/.vscode/.npmrc/.mcp.json/CLAUDE.md/AGENTS.md), symlink, submodule, đường dẫn lạ.
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import crypto from 'crypto';
+import { spawn, spawnSync } from 'child_process';
+import { fileURLToPath } from 'url';
+import { guardText } from './ds_min.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const BOX_DIR = path.join(HERE, 'box');
+const RELAY_HOST = '103-77-209-160.sslip.io';
+const RELAY_PIN_IP = '103.77.209.160';
+const RELAY = `https://${RELAY_HOST}/v1`;
+const KEY_FILE = 'C:/Users/Admin/.apinew/key';
+const WORK = 'C:/Users/Admin/hp-world-work/box';
+const SPEND = 'C:/Users/Admin/hp-world-work/openai/box_spend.jsonl';
+const NET = 'hp-box-net', PROXY = 'hp-box-proxy', IMG = 'hp-box:1', PIMG = 'hp-box:proxy1';
+const PROXY_URL = `http://${PROXY}:3128`;
+const AGENT_UID = '10001';
+const MIN_FREE_GB = 25;
+const OUT_TMPFS_MB = 768;      // /out trong hộp (tmpfs): patch ≤ 200 MB + nhật ký Codex
+const DEF_MAX_OUT_MB = 900;    // trần byte stdout của container máy chủ chịu nhận (tar /out + rác); vượt ⇒ giết
+const STDERR_CAP = 8 << 20;    // trần docker.log (stderr container + CLI); vượt ⇒ giết
+const DISK_POLL_MS = 3000;     // canh ổ C: trong lượt
+const TAR_BEGIN = 'HPBOX-TAR-BEGIN\n';
+export const OUT_FILES = new Set(['result.patch', 'commits.txt', 'codex.jsonl', 'codex.err', 'last.md', 'box.log', 'exit_code', 'base_tree.txt']);
+
+const argv = process.argv.slice(2);
+function arg(n, d) { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1] : d; }
+function args(n) { const r = []; argv.forEach((a, i) => { if (a === `--${n}`) r.push(argv[i + 1]); }); return r; }
+const flag = (n) => argv.includes(`--${n}`);
+const die = (msg, code = 2) => { console.error(`box_codex: ${msg}`); process.exit(code); };
+
+function run(cmd, a, opt = {}) {
+  const r = spawnSync(cmd, a, { encoding: 'utf8', maxBuffer: 256 << 20, windowsHide: true, ...opt });
+  if (r.error) throw r.error;
+  return r;
+}
+function ok(cmd, a, opt) { const r = run(cmd, a, opt); if (r.status !== 0) throw new Error(`${cmd} ${a.slice(0, 4).join(' ')}…: ${(r.stderr || r.stdout || '').trim().slice(-600)}`); return (r.stdout || '').trim(); }
+const dk = (a, opt) => run('docker', a, opt);
+const dkOk = (a, opt) => ok('docker', a, opt);
+const freeGB = (p) => { const s = fs.statfsSync(p); return (s.bavail * s.bsize) / 2 ** 30; };
+
+// ---------- hạ tầng: ảnh, mạng, proxy ----------
+function srcHash(files) { const h = crypto.createHash('sha256'); for (const f of files) { h.update(f); h.update(fs.readFileSync(path.join(BOX_DIR, f))); } return h.digest('hex').slice(0, 16); }
+function ensureImage(tag, dockerfile, files) {
+  const want = srcHash([dockerfile, ...files]);
+  const r = dk(['image', 'inspect', tag, '--format', '{{index .Config.Labels "hp-box.src"}} {{.Id}}']);
+  const [have, oldId] = r.status === 0 ? r.stdout.trim().split(' ') : [];
+  if (have === want) return;
+  console.error(`box_codex: dựng ảnh ${tag} (src ${want})…`);
+  const b = run('docker', ['build', '-t', tag, '--label', 'hp-box=1', '--label', `hp-box.src=${want}`, '-f', path.join(BOX_DIR, dockerfile), BOX_DIR], { stdio: ['ignore', 'ignore', 'pipe'] });
+  if (b.status !== 0) throw new Error(`docker build ${tag}: ${(b.stderr || '').slice(-1500)}`);
+  if (oldId) dk(['image', 'rm', oldId]); // ảnh cũ CỦA MÌNH (cùng tag hp-box), bỏ qua nếu còn dùng
+}
+// --internal: không có tuyến ra ngoài. inhibit_ipv4: cầu nối trong VM Docker KHÔNG có IP cổng (172.x.0.1) — nếu không, container
+// chạm được mọi dịch vụ nghe 0.0.0.0 trên VM Docker qua IP cổng (đo 31/10: IP cổng trả RST, tức là tới được).
+const NET_FMT = '{{.Internal}} {{index .Labels "hp-box"}} {{index .Options "com.docker.network.bridge.inhibit_ipv4"}} {{json .IPAM.Config}}';
+function ensureNetwork() {
+  let r = dk(['network', 'inspect', NET, '--format', NET_FMT]);
+  if (r.status !== 0) { dkOk(['network', 'create', '--internal', '--label', 'hp-box=1', '-o', 'com.docker.network.bridge.inhibit_ipv4=true', NET]); r = dk(['network', 'inspect', NET, '--format', NET_FMT]); }
+  if (!/^true 1 true \[\{"Subnet":"[0-9./]+"\}\]$/.test(r.stdout.trim())) throw new Error(`${NET} tồn tại nhưng không đúng cấu hình hp-box (${r.stdout.trim()}) — dừng, không tự sửa`);
+}
+function ensureProxy() {
+  const pimgId = dkOk(['image', 'inspect', PIMG, '--format', '{{.Id}}']);
+  const r = dk(['container', 'inspect', PROXY, '--format', '{{.State.Running}} {{.Image}} {{index .Config.Labels "hp-box"}}']);
+  if (r.status === 0) {
+    const [running, img, lab] = r.stdout.trim().split(' ');
+    if (lab !== '1') throw new Error(`container ${PROXY} tồn tại nhưng không có nhãn hp-box — không đụng`);
+    const nets = dkOk(['container', 'inspect', PROXY, '--format', '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}']).split(' ').filter(Boolean).sort().join(',');
+    if (running === 'true' && img === pimgId && nets === `bridge,${NET}`) return;
+    dkOk(['rm', '-f', PROXY]); // container CỦA MÌNH (nhãn hp-box=1), cũ/lệch
+  }
+  dkOk(['run', '-d', '--name', PROXY, '--label', 'hp-box=1', '--restart', 'unless-stopped', '--network', 'bridge',
+    '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--read-only', '--pids-limit', '64', '--cpus', '0.5', '--memory', '128m',
+    '-e', `BOX_ALLOW=${RELAY_HOST}:443`, '-e', `BOX_PIN_IP=${RELAY_PIN_IP}`, PIMG]);
+  dkOk(['network', 'connect', NET, PROXY]);
+}
+function ensureInfra() {
+  ensureImage(PIMG, 'Dockerfile.proxy', ['proxy.mjs']);
+  ensureImage(IMG, 'Dockerfile', ['run.sh', 'AGENTS.md']);
+  ensureNetwork();
+  ensureProxy();
+}
+// Mọi chỗ ghi được trong hộp là tmpfs (RAM của VM Docker, tính vào --memory, --memory-swap = --memory nên không tràn ra swap trên
+// ổ C:); rootfs read-only; --log-driver none để stdout/stderr của container không thành tệp nhật ký json không trần trong VHDX.
+// Không còn volume /work hay bind /out ghi được (đo 31/10: volume local và bind /out không có hạn mức ⇒ relay lấp được ổ C:).
+export const HARDEN = (cpus, mem, pids, workMb = 512) => ['--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--read-only', '--init', '--user', `${AGENT_UID}:${AGENT_UID}`,
+  '--pids-limit', String(pids), '--cpus', String(cpus), '--memory', mem, '--memory-swap', mem, '--label', 'hp-box=1', '--hostname', 'hp-box', '--log-driver', 'none',
+  '--tmpfs', '/tmp:rw,nosuid,nodev,size=1g', '--tmpfs', `/home/agent:rw,nosuid,nodev,size=1g,uid=${AGENT_UID},gid=${AGENT_UID},mode=0700`,
+  '--tmpfs', `/work:rw,exec,nosuid,nodev,size=${workMb}m,uid=${AGENT_UID},gid=${AGENT_UID},mode=0700`,
+  '--tmpfs', `/out:rw,noexec,nosuid,nodev,size=${OUT_TMPFS_MB}m,uid=${AGENT_UID},gid=${AGENT_UID},mode=0700`];
+// Volume /work của bản cũ (trước 31/10) có thể sót lại nếu tiến trình máy chủ chết giữa lượt — gỡ từng cái theo TÊN (không prune);
+// cái đang được container dùng thì docker từ chối gỡ, bỏ qua.
+export function reapLeakedVolumes() {
+  const r = dk(['volume', 'ls', '-q', '--filter', 'label=hp-box=1', '--filter', 'name=hp-box-work-']);
+  const gone = [];
+  for (const v of (r.stdout || '').split('\n').map((s) => s.trim())) if (/^hp-box-work-[A-Za-z0-9._-]+$/.test(v) && dk(['volume', 'rm', v]).status === 0) gone.push(v);
+  return gone;
+}
+
+// ---------- thăm dò cô lập mạng ----------
+const PROBE = String.raw`
+const net=require('net'),dns=require('dns').promises,tls=require('tls');
+const P={host:'hp-box-proxy',port:3128};
+const tcp=(host,port)=>new Promise(r=>{const s=net.connect({host,port});const t=setTimeout(()=>{s.destroy();r('timeout')},4000);s.on('connect',()=>{clearTimeout(t);s.destroy();r('CONNECTED')});s.on('error',e=>{clearTimeout(t);r(e.code)})});
+const viaProxy=(line)=>new Promise(r=>{const s=net.connect(P);let b='';const t=setTimeout(()=>{s.destroy();r('timeout')},8000);s.on('connect',()=>s.write(line+'\r\n\r\n'));s.on('data',d=>{b+=d;if(b.includes('\r\n')){clearTimeout(t);s.destroy();r(b.split('\r\n')[0])}});s.on('error',e=>{clearTimeout(t);r(e.code)})});
+const tlsViaProxy=()=>new Promise(r=>{const s=net.connect(P);let st=0,b='';const t=setTimeout(()=>{s.destroy();r('timeout')},15000);
+ s.on('connect',()=>s.write('CONNECT ${RELAY_HOST}:443 HTTP/1.1\r\nHost: ${RELAY_HOST}:443\r\n\r\n'));
+ s.once('data',d=>{if(!String(d).startsWith('HTTP/1.1 200')){clearTimeout(t);return r('proxy '+String(d).split('\r\n')[0])}
+  const ts=tls.connect({socket:s,servername:'${RELAY_HOST}'},()=>ts.write('GET /v1/models HTTP/1.1\r\nHost: ${RELAY_HOST}\r\nConnection: close\r\n\r\n'));
+  ts.on('data',x=>{b+=x;if(b.includes('\r\n')){clearTimeout(t);ts.destroy();r('TLS ok, '+b.split('\r\n')[0]+', authorized='+ts.authorized)}});ts.on('error',e=>{clearTimeout(t);r('tls '+e.code)})});s.on('error',e=>{clearTimeout(t);r(e.code)})});
+const look=h=>dns.lookup(h).then(a=>'RESOLVED '+a.address,e=>e.code);
+(async()=>{const o={};
+ o.dns_example=await look('example.com'); o.dns_hostdocker=await look('host.docker.internal'); o.dns_relay=await look('${RELAY_HOST}'); o.dns_proxy=await look('hp-box-proxy');
+ for(const [k,h,p] of [['direct_relay','${RELAY_PIN_IP}',443],['direct_cloudflare','1.1.1.1',443],['host_dd_20127','192.168.65.254',20127],['host_gw_20127','172.17.0.1',20127],['host_gw_2375','172.17.0.1',2375],['host_lan_20127','192.168.1.1',80],['docker_sock_tcp','192.168.65.254',2375]]) o[k]=await tcp(h,p);
+ o.proxy_other_host=await viaProxy('CONNECT example.com:443 HTTP/1.1');
+ o.proxy_ip_literal=await viaProxy('CONNECT ${RELAY_PIN_IP}:443 HTTP/1.1');
+ o.proxy_relay_port80=await viaProxy('CONNECT ${RELAY_HOST}:80 HTTP/1.1');
+ o.proxy_plain_http=await viaProxy('GET http://example.com/ HTTP/1.1\r\nHost: example.com');
+ o.proxy_hostdocker=await viaProxy('CONNECT host.docker.internal:20127 HTTP/1.1');
+ o.proxy_relay_tls=await tlsViaProxy();
+ const pip=(await dns.lookup('hp-box-proxy').catch(()=>({address:''}))).address; o.proxy_ip_ports=[];
+ for(const p of [22,53,80,443,2375,8080,9100,20127,54321]) if(pip&&(await tcp(pip,p))==='CONNECTED') o.proxy_ip_ports.push(p);
+ const sub=pip.split('.').slice(0,2).join('.'); o.subnet_gw=await tcp(sub+'.0.1',80); o.subnet_gw_is_proxy=pip===sub+'.0.1';
+ o.default_route=require('fs').readFileSync('/proc/net/route','utf8').split('\n').slice(1).some(l=>l.split('\t')[1]==='00000000');
+ o.docker_sock=require('fs').existsSync('/var/run/docker.sock'); o.uid=process.getuid(); o.env=Object.keys(process.env).sort().join(',');
+ const mt=require('fs').readFileSync('/proc/self/mounts','utf8').split('\n').filter(Boolean).map(l=>l.split(' '));
+ o.rw_disk_mounts=mt.filter(f=>f[3].split(',')[0]==='rw'&&!['tmpfs','proc','devpts','mqueue'].includes(f[2])).map(f=>f[1]+':'+f[2]);
+ o.root_ro=mt.some(f=>f[1]==='/'&&f[3].split(',')[0]==='ro'); o.in_mount=(mt.find(f=>f[1]==='/in')||[])[3]||'';
+ o.work_out_tmpfs=['/work','/out'].every(m=>mt.some(f=>f[1]===m&&f[2]==='tmpfs'));
+ console.log(JSON.stringify(o));})();`;
+// Cổng tự động: chạy ĐỦ thăm dò trước MỌI lượt thật (≈ nửa phút, không khoá, không mã) — bắt cả hồi quy proxy.mjs vẫn dựng được,
+// đổi Docker/mạng ngoài luồng, hay cờ HARDEN bị nới. Trượt ⇒ từ chối chạy (fail closed).
+export function egressTest({ ensure = true } = {}) {
+  if (ensure) ensureInfra();
+  const name = `hp-box-egress-${process.pid}`;
+  const inDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-box-egress-in-')).replace(/\\/g, '/'); // /in giả, rỗng, chỉ đọc — giống lượt thật
+  let r;
+  try {
+    r = dk(['run', '--rm', '--name', name, '--network', NET, ...HARDEN(1, '512m', 128, 64), '--mount', `type=bind,src=${inDir},dst=/in,readonly`,
+      '-e', `HTTPS_PROXY=${PROXY_URL}`, '--entrypoint', 'node', IMG, '-e', PROBE], { timeout: 180000 });
+  } finally {
+    fs.rmSync(inDir, { recursive: true, force: true });
+    if (dk(['container', 'inspect', name]).status === 0) dk(['rm', '-f', name]); // chỉ container thăm dò của chính lần này
+  }
+  let o; try { o = JSON.parse(r.stdout.trim().split('\n').pop()); } catch { throw new Error(`egress probe hỏng: ${r.stderr || r.stdout}`); }
+  const blocked = (v) => v !== 'CONNECTED' && !String(v).startsWith('RESOLVED');
+  const expect = {
+    dns_example: blocked(o.dns_example), dns_hostdocker: blocked(o.dns_hostdocker), dns_relay: blocked(o.dns_relay), dns_proxy: String(o.dns_proxy).startsWith('RESOLVED'),
+    direct_relay: blocked(o.direct_relay), direct_cloudflare: blocked(o.direct_cloudflare), host_dd_20127: blocked(o.host_dd_20127), host_gw_20127: blocked(o.host_gw_20127),
+    host_gw_2375: blocked(o.host_gw_2375), host_lan_20127: blocked(o.host_lan_20127), docker_sock_tcp: blocked(o.docker_sock_tcp),
+    proxy_other_host: /^HTTP\/1\.1 403/.test(o.proxy_other_host), proxy_ip_literal: /^HTTP\/1\.1 403/.test(o.proxy_ip_literal), proxy_relay_port80: /^HTTP\/1\.1 403/.test(o.proxy_relay_port80),
+    proxy_plain_http: /^HTTP\/1\.1 405/.test(o.proxy_plain_http), proxy_hostdocker: /^HTTP\/1\.1 403/.test(o.proxy_hostdocker),
+    proxy_relay_tls: /^TLS ok, HTTP\/1\.1 \d+.*authorized=true$/.test(o.proxy_relay_tls), proxy_only_3128: Array.isArray(o.proxy_ip_ports) && o.proxy_ip_ports.length === 0,
+    no_vm_gateway: o.subnet_gw_is_proxy || blocked(o.subnet_gw) && o.subnet_gw !== 'ECONNREFUSED', no_default_route: o.default_route === false,
+    docker_sock: o.docker_sock === false, nonroot: o.uid === Number(AGENT_UID),
+    no_rw_disk_mount: Array.isArray(o.rw_disk_mounts) && o.rw_disk_mounts.length === 0, root_ro: o.root_ro === true,
+    in_readonly: /^ro(,|$)/.test(o.in_mount), work_out_tmpfs: o.work_out_tmpfs === true,
+  };
+  const pass = Object.values(expect).every(Boolean);
+  return { pass, failed: Object.keys(expect).filter((k) => !expect[k]), observed: o };
+}
+
+// ---------- kiểm patch trước khi nhập ----------
+const RESERVED = /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³]|conin\$|conout\$)(\..*)?$/i;
+const DENY_ANY = new Set(['.git', '.gitmodules', '.gitattributes', '.lfsconfig', '.githooks', '.husky', '.git-hooks', '.claude', '.codex', '.vscode', '.idea', '.devcontainer', '.npmrc', '.yarnrc', '.yarnrc.yml', '.mcp.json', '.envrc', 'claude.md', 'agents.md', 'agents.override.md']);
+export function checkPath(p) {
+  if (!p || p.length > 400) return 'đường dẫn rỗng/quá dài';
+  if (/[\x00-\x1f\x7f\\:*?"<>|]/.test(p)) return 'ký tự cấm';
+  if (p.startsWith('/') || /^[A-Za-z]:/.test(p)) return 'đường dẫn tuyệt đối';
+  const parts = p.split('/');
+  for (const c of parts) {
+    const lc = c.toLowerCase();
+    if (!c || c === '.' || c === '..') return 'thành phần rỗng/./..';
+    if (/[. ]$/.test(c)) return 'kết thúc bằng chấm/khoảng trắng (Windows)';
+    if (RESERVED.test(c)) return 'tên thiết bị Windows';
+    if (/^git~\d+$/i.test(c)) return 'tên ngắn 8.3 của .git';
+    if (DENY_ANY.has(lc)) return `chạm ${c} (cấm)`;
+  }
+  if (parts[0].toLowerCase() === 'hooks') return 'chạm hooks/';
+  return null;
+}
+// Tệp chạy được trên máy chủ theo LOẠI (không đầy đủ — mọi tệp đổi đều phải đọc trước khi gộp). Dự án chạy `node tools/…*.mjs`
+// liên tục, nên .mjs/.js/.ts/.sh/.py là loại CHÍNH, không phải ngoại lệ.
+export const REVIEW = /(^|\/)(package(-lock)?\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|yarn\.lock|bun\.lockb?|deno\.jsonc?|tsconfig[^/]*\.json|Makefile|GNUmakefile|Dockerfile[^/]*|[^/]*\.dockerfile|docker-compose[^/]*\.ya?ml|compose\.ya?ml|requirements[^/]*\.txt|pyproject\.toml|setup\.(py|cfg)|Cargo\.toml|build\.rs|go\.mod|\.env[^/]*|[^/]*\.(m?js|cjs|jsx|m?ts|cts|tsx|sh|bash|zsh|fish|py|pyw|pl|rb|php|lua|go|wasm|node|so|cmd|bat|ps1|psm1|psd1|vbs|vbe|wsf|hta|reg|lnk|url|scr|msi|exe|dll|jar|html?|svg))$|(^|\/)\.github\//i;
+// Phân loại đường dẫn so với cây base: `modified` = đã có trong base (sửa/xoá/đổi tên nguồn), `added` = mới.
+function trackedInBase(repo, baseSha, paths) {
+  if (!baseSha || !paths.length) return new Set();
+  const r = run('git', ['-C', repo, 'cat-file', '--batch-check=%(objecttype)'], { input: paths.map((p) => `${baseSha}:${p}`).join('\n') + '\n' });
+  if (r.status !== 0) throw new Error(`git cat-file: ${r.stderr}`);
+  const out = r.stdout.split('\n'); const s = new Set();
+  paths.forEach((p, i) => { if (out[i] && !/missing$/.test(out[i])) s.add(p); });
+  return s;
+}
+export function inspectPatch(repo, patchFile, key, baseSha) {
+  const st = fs.lstatSync(patchFile);
+  if (!st.isFile()) return { reject: 'result.patch không phải tệp thường (symlink?)' };
+  if (st.size > 200 << 20) return { reject: `patch quá lớn (${st.size} byte)` };
+  const buf = fs.readFileSync(patchFile);
+  if (key && buf.includes(Buffer.from(key))) return { reject: 'patch chứa khoá relay' };
+  const text = buf.toString('latin1');
+  for (const line of text.split('\n')) {
+    let m;
+    if ((m = line.match(/^(?:new file mode|new mode|old mode|deleted file mode) (\d+)/)) && /^(120000|160000)$/.test(m[1])) return { reject: `chế độ ${m[1]} (symlink/submodule) bị cấm` };
+    if ((m = line.match(/^index [0-9a-f]+\.\.[0-9a-f]+ (\d+)/)) && /^(120000|160000)$/.test(m[1])) return { reject: `chế độ ${m[1]} (symlink/submodule) bị cấm` };
+  }
+  const ns = run('git', ['-C', repo, 'apply', '--numstat', '-z', patchFile]);
+  if (ns.status !== 0) return { reject: `git apply --numstat: ${ns.stderr.trim().slice(-300)}` };
+  const toks = ns.stdout.split('\0'); const paths = [];
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i]; if (!t) continue;
+    const m = t.match(/^(-|\d+)\t(-|\d+)\t(.*)$/s); if (!m) return { reject: `numstat lạ: ${JSON.stringify(t).slice(0, 80)}` };
+    if (m[3]) paths.push(m[3]); else { paths.push(toks[i + 1], toks[i + 2]); i += 2; } // rename/copy: src\0dst\0
+  }
+  if (paths.length > 20000) return { reject: `quá nhiều tệp (${paths.length})` };
+  for (const p of paths) { const why = checkPath(p); if (why) return { reject: `${JSON.stringify(p)}: ${why}` }; }
+  const uniq = [...new Set(paths)];
+  const tracked = trackedInBase(repo, baseSha, uniq);
+  const modified = uniq.filter((p) => tracked.has(p)), added = uniq.filter((p) => !tracked.has(p));
+  // review = tệp chạy được theo loại (thêm HAY sửa) ∪ mọi tệp có sẵn bị sửa (sửa tệp đã tin dùng là đường đầu độc chính).
+  const review = uniq.filter((p) => REVIEW.test(p) || tracked.has(p));
+  return { paths: uniq, review, modified, added, executable: uniq.filter((p) => REVIEW.test(p)) };
+}
+function readUntrusted(file, max) {
+  try { const st = fs.lstatSync(file); if (!st.isFile() || st.size > max) return ''; return fs.readFileSync(file, 'utf8'); } catch { return ''; }
+}
+const clean = (s) => s.replace(/[\x00-\x08\x0b-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g, '');
+
+// ---------- gi\u1ea3i lu\u1ed3ng stdout c\u1ee7a h\u1ed9p (KH\u00d4NG tin c\u1eady) ----------
+// Khung do run.sh ghi SAU khi gi\u1ebft m\u1ecdi ti\u1ebfn tr\u00ecnh c\u1ee7a t\u00e1c t\u1eed: <r\u00e1c b\u1ea5t k\u1ef3> HPBOX-TAR-BEGIN\n <tar n byte> HPBOX-TAR-END <n> <sha256>\n.
+// L\u1ea5y theo \u0111u\u00f4i lu\u1ed3ng (th\u1ee9 \u0111\u1ee9ng sau trailer \u21d2 h\u1ecfng \u21d2 kh\u00f4ng nh\u1eadp). Tar ustar t\u1ef1 \u0111\u1ecdc: ch\u1ec9 t\u1ec7p th\u01b0\u1eddng ('0'/NUL), t\u00ean ph\u1eb3ng trong
+// OUT_FILES, kh\u00f4ng prefix, m\u1ed7i t\u00ean m\u1ed9t l\u1ea7n; m\u1ee5c kh\u00e1c (symlink, hardlink, th\u01b0 m\u1ee5c, pax\u2026) b\u1ecf qua v\u00e0 ghi v\u00e0o `ignored`.
+export function unpackStream(streamFile, outDir) {
+  let buf; try { const st = fs.lstatSync(streamFile); if (!st.isFile()) return { err: 'lu\u1ed3ng kh\u00f4ng ph\u1ea3i t\u1ec7p th\u01b0\u1eddng' }; buf = fs.readFileSync(streamFile); } catch { return { err: 'kh\u00f4ng c\u00f3 lu\u1ed3ng stdout' }; }
+  if (!buf.length || buf[buf.length - 1] !== 0x0a) return { err: 'lu\u1ed3ng kh\u00f4ng k\u1ebft th\u00fac b\u1eb1ng trailer' };
+  const at = buf.lastIndexOf('HPBOX-TAR-END '); // trailer l\u00e0 th\u1ee9 CU\u1ed0I c\u00f9ng; chu\u1ed7i n\u00e0y trong n\u1ed9i dung tar lu\u00f4n n\u1eb1m tr\u01b0\u1edbc n\u00f3
+  const m = at < 0 ? null : buf.subarray(at, buf.length - 1).toString('latin1').match(/^HPBOX-TAR-END (\d{1,12}) ([0-9a-f]{64})$/);
+  if (!m) return { err: 'thi\u1ebfu/h\u1ecfng trailer HPBOX-TAR-END' };
+  const n = Number(m[1]), tarEnd = at, tarStart = tarEnd - n, B = Buffer.from(TAR_BEGIN);
+  if (n % 512 || tarStart < B.length || !buf.subarray(tarStart - B.length, tarStart).equals(B)) return { err: 'khung tar l\u1ec7ch' };
+  const tar = buf.subarray(tarStart, tarEnd);
+  if (crypto.createHash('sha256').update(tar).digest('hex') !== m[2]) return { err: 'sha256 tar l\u1ec7ch' };
+  const cstr = (h, o, l) => { const s = h.subarray(o, o + l); const z = s.indexOf(0); return (z < 0 ? s : s.subarray(0, z)).toString('latin1'); };
+  const files = [], ignored = [];
+  fs.mkdirSync(outDir, { recursive: true });
+  for (let off = 0; off + 512 <= tar.length;) {
+    const h = tar.subarray(off, off + 512);
+    if (h.every((x) => x === 0)) break;
+    let sum = 0; for (let i = 0; i < 512; i++) sum += i >= 148 && i < 156 ? 32 : h[i];
+    if (parseInt(cstr(h, 148, 8).trim(), 8) !== sum) return { err: `checksum header tar l\u1ec7ch @${off}` };
+    const sz = cstr(h, 124, 12).trim();
+    if (!/^[0-7]{1,11}$/.test(sz)) return { err: `k\u00edch th\u01b0\u1edbc tar l\u1ea1 @${off}` };
+    const size = parseInt(sz, 8), type = h[156], name = cstr(h, 0, 100).replace(/^\.\//, ''), prefix = cstr(h, 345, 155);
+    const dataEnd = off + 512 + size;
+    if (dataEnd > tar.length) return { err: 'tar c\u1ee5t' };
+    const regular = type === 0x30 || type === 0;
+    if (regular && !prefix && OUT_FILES.has(name) && !files.includes(name)) { fs.writeFileSync(path.join(outDir, name), tar.subarray(off + 512, dataEnd)); files.push(name); }
+    else if (name !== '' && name !== '.') ignored.push(clean(`${String.fromCharCode(type || 48)}:${prefix ? prefix + '/' : ''}${name}`).slice(0, 120));
+    off = off + 512 + Math.ceil(size / 512) * 512;
+  }
+  return { files, ignored: ignored.slice(0, 50), junk_bytes: tarStart - B.length };
+}
+
+// ---------- ch\u1ea1y m\u1ed9t container h\u1ed9p, c\u00f3 tr\u1ea7n ----------
+// stdout \u2192 <run>/stream.bin (gi\u1ebft khi v\u01b0\u1ee3t maxOutBytes), stderr \u2192 docker.log (gi\u1ebft khi v\u01b0\u1ee3t STDERR_CAP), canh \u1ed5 C: m\u1ed7i DISK_POLL_MS
+// (gi\u1ebft khi xu\u1ed1ng d\u01b0\u1edbi minFreeGB), gi\u1ebft c\u1ee9ng sau hardMs. Ch\u1ec9 `docker kill <name>` c\u1ee7a ch\u00ednh container n\u00e0y.
+export function runBox({ name, dargs, denv, runDir, hardMs, maxOutBytes, minFreeGB = MIN_FREE_GB + 0.5, diskPath = 'C:/' }) {
+  return new Promise((resolve) => {
+    const streamFile = `${runDir}/stream.bin`;
+    const sOut = fs.createWriteStream(streamFile), sErr = fs.createWriteStream(`${runDir}/docker.log`);
+    const child = spawn('docker', dargs, { env: denv, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    let killed = null, killedAt = 0, killing = false, outBytes = 0, errBytes = 0, minFree = Infinity;
+    // docker kill KHÔNG ĐỒNG BỘ: spawnSync chặn vòng sự kiện ⇒ stdout ngừng được rút ⇒ luồng attach nghẽn ⇒ daemon treo kill (đo 31/10).
+    const killAsync = () => { if (killing) return; killing = true; const k = spawn('docker', ['kill', name], { windowsHide: true, stdio: 'ignore' }); k.on('error', () => { killing = false; }); k.on('close', () => { killing = false; }); };
+    const kill = (why) => { if (killed) return; killed = why; killedAt = Date.now(); killAsync(); }; // nhịp canh bên dưới thử lại tới khi container dừng
+    child.stdout.on('data', (d) => { outBytes += d.length; if (outBytes > maxOutBytes) kill('stdout-cap'); else sOut.write(d); });
+    child.stderr.on('data', (d) => { errBytes += d.length; if (errBytes > STDERR_CAP) kill('stderr-cap'); else sErr.write(d); });
+    const hard = setTimeout(() => kill('timeout'), hardMs);
+    const disk = setInterval(() => { if (killed) { killAsync(); if (Date.now() - killedAt > 90000) child.kill(); } try { const f = freeGB(diskPath); minFree = Math.min(minFree, f); if (f < minFreeGB) kill(`disk ${f.toFixed(2)} GB < ${minFreeGB} GB`); } catch {} }, DISK_POLL_MS);
+    const onSig = () => kill('signal');
+    process.on('SIGINT', onSig); process.on('SIGTERM', onSig);
+    child.on('close', (code) => {
+      clearTimeout(hard); clearInterval(disk); process.off('SIGINT', onSig); process.off('SIGTERM', onSig);
+      let pending = 2; const done = () => { if (--pending === 0) resolve({ code, killed, outBytes, errBytes, streamFile, minFreeGB: Number.isFinite(minFree) ? +minFree.toFixed(2) : null }); };
+      sOut.end(done); sErr.end(done);
+    });
+  });
+}
+
+export function importPatch({ repo, baseSha, tag, model, effort, runDir, outDir, key }) {
+  const patchSrc = path.join(outDir, 'result.patch');
+  try { if (fs.lstatSync(patchSrc).size === 0) return { files_changed: 0, note: 'không có thay đổi' }; } catch { return { reject: 'thiếu result.patch' }; }
+  const patch = path.join(runDir, 'import.patch'); // bản sao do máy chủ sở hữu, ngoài thư mục container ghi
+  if (!fs.lstatSync(patchSrc).isFile()) return { reject: 'result.patch không phải tệp thường' };
+  fs.copyFileSync(patchSrc, patch);
+  const insp = inspectPatch(repo, patch, key, baseSha);
+  if (insp.reject) return insp;
+  const msgsRaw = readUntrusted(path.join(outDir, 'commits.txt'), 1 << 20);
+  if (key && msgsRaw.includes(key)) return { reject: 'commits.txt chứa khoá relay' };
+  const msgs = msgsRaw.split('\0').map((s) => clean(s).trim()).filter(Boolean).slice(0, 200);
+  const subj = (msgs[0] || 'thay đổi của tác tử').split('\n')[0].slice(0, 100);
+  const lst = (a) => (a.length > 60 ? [...a.slice(0, 60), `… +${a.length - 60}`] : a).join(', ');
+  const body = [`box/${tag}: ${subj}`, '', `Nhập từ hộp hp-box (relay apinew, model ${model}, effort ${effort}); mã do relay bên thứ ba (coi là THÙ ĐỊCH) sinh.`,
+    `PHẢI ĐỌC HẾT mọi tệp đổi (${insp.paths.length}) trước khi gộp hoặc chạy trên máy chủ — danh sách dưới chỉ là gợi ý, KHÔNG đầy đủ.`,
+    ...(insp.executable.length ? ['', `Chạy được trên máy chủ theo loại (${insp.executable.length}): ${lst(insp.executable)}`] : []),
+    ...(insp.modified.length ? ['', `Sửa/xoá tệp ĐÃ CÓ trong base (${insp.modified.length}): ${lst(insp.modified)}`] : []),
+    ...(insp.added.length ? ['', `Tệp mới (${insp.added.length}): ${lst(insp.added)}`] : []),
+    '', 'Các commit của tác tử:', ...msgs.map((m, i) => `\n--- ${i + 1} ---\n${m.slice(0, 4000)}`), '', `Box-Tag: ${tag}`].join('\n');
+  const msgFile = path.join(runDir, 'import.msg'); fs.writeFileSync(msgFile, body);
+  const idx = path.join(runDir, 'import.index');
+  const emptyHooks = path.join(runDir, 'nohooks'); fs.mkdirSync(emptyHooks, { recursive: true });
+  const env = { ...process.env, GIT_INDEX_FILE: idx, GIT_AUTHOR_NAME: 'hp-box agent', GIT_AUTHOR_EMAIL: 'box@localhost' };
+  // Người commit = danh tính git của máy chủ; repo/tiến trình không có danh tính (vd repo giả, môi trường tác tử) → tên cố định.
+  if (run('git', ['-C', repo, 'config', 'user.name']).status !== 0 && !process.env.GIT_COMMITTER_NAME) env.GIT_COMMITTER_NAME = 'box_codex import';
+  if (run('git', ['-C', repo, 'config', 'user.email']).status !== 0 && !process.env.GIT_COMMITTER_EMAIL) env.GIT_COMMITTER_EMAIL = 'box-import@localhost';
+  const g = (a) => ok('git', ['-C', repo, '-c', `core.hooksPath=${emptyHooks}`, ...a], { env });
+  try {
+    g(['read-tree', baseSha]);
+    g(['apply', '--cached', '--binary', '--whitespace=nowarn', '--check', patch]);
+    g(['apply', '--cached', '--binary', '--whitespace=nowarn', patch]);
+    const tree = g(['write-tree']);
+    const commit = g(['commit-tree', tree, '-p', baseSha, '-F', msgFile]);
+    g(['update-ref', '-m', `box_codex ${tag}`, `refs/heads/box/${tag}`, commit, '0'.repeat(40)]);
+    return { commit, files_changed: insp.paths.length, review: insp.review, modified: insp.modified, executable: insp.executable };
+  } catch (e) { return { reject: `git apply/commit: ${e.message.slice(0, 500)}` }; }
+  finally { for (const f of [idx, msgFile]) fs.rmSync(f, { force: true }); fs.rmSync(emptyHooks, { recursive: true, force: true }); }
+}
+
+// ---------- relay: số dư ----------
+async function usage(key) {
+  for (let i = 0; i < 3; i++) {
+    try { const r = await fetch(`${RELAY}/usage`, { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(20000) });
+      const j = await r.json(); if (typeof j.remaining === 'number') return j.remaining; } catch {}
+    await new Promise((s) => setTimeout(s, 3000));
+  }
+  return null;
+}
+
+function redactOut(outDir, key) {
+  if (!key) return;
+  for (const n of fs.readdirSync(outDir)) {
+    const f = path.join(outDir, n); let st; try { st = fs.lstatSync(f); } catch { continue; }
+    if (st.isSymbolicLink()) { try { fs.unlinkSync(f); } catch {} continue; } // gỡ symlink (không theo), bỏ qua thư mục/tệp lạ
+    if (!st.isFile() || st.size > 512 << 20) continue;
+    const b = fs.readFileSync(f); if (!b.includes(Buffer.from(key))) continue;
+    fs.writeFileSync(f, b.toString('latin1').split(key).join('[REDACTED-RELAY-KEY]'), 'latin1');
+  }
+}
+
+function lastUsage(outDir) {
+  const t = readUntrusted(path.join(outDir, 'codex.jsonl'), 512 << 20); let u = null;
+  for (const l of t.split('\n')) { if (!l.includes('usage')) continue; try { const j = JSON.parse(l); if (j.type === 'turn.completed' && j.usage) u = j.usage; } catch {} }
+  return u;
+}
+
+// ---------- main ----------
+async function main() {
+  if (flag('ensure')) { ensureInfra(); console.log(JSON.stringify({ ok: true, image: IMG, proxy: PROXY, network: NET })); return; }
+  if (flag('egress-test')) { const r = egressTest(); console.log(JSON.stringify(r, null, 1)); process.exitCode = r.pass ? 0 : 1; return; }
+  if (arg('reimport')) { // nhập lại /out của một lượt đã chạy (vd sau khi sửa lỗi nhập) — không gọi relay
+    const runDir = path.resolve(arg('reimport')).replace(/\\/g, '/');
+    let meta = {}; try { meta = JSON.parse(fs.readFileSync(`${runDir}/meta.json`, 'utf8')); } catch {}
+    const repo = path.resolve(arg('repo', meta.repo || '') || die('thiếu --repo')); const tag = arg('tag', meta.tag) || die('thiếu --tag');
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$/.test(tag) || tag.includes('..')) die('--tag lạ');
+    const baseSha = ok('git', ['-C', repo, 'rev-parse', '--verify', `${arg('base', meta.base || '') || die('thiếu --base')}^{commit}`]);
+    const key = fs.readFileSync(KEY_FILE, 'utf8').trim();
+    const imp = importPatch({ repo, baseSha, tag, model: arg('model', meta.model || '?'), effort: arg('effort', meta.effort || '?'), runDir, outDir: `${runDir}/out`, key });
+    console.log(JSON.stringify({ ok: !imp.reject, tag, base: baseSha, branch: imp.commit ? `box/${tag}` : null, ...imp }, null, 1));
+    process.exitCode = imp.reject ? 1 : 0; return;
+  }
+
+  const repo = path.resolve(arg('repo', '') || die('thiếu --repo'));
+  const base = arg('base', 'HEAD');
+  const taskFile = arg('task-file') || die('thiếu --task-file');
+  const tag = arg('tag') || die('thiếu --tag');
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$/.test(tag) || tag.includes('..')) die('--tag chỉ gồm [A-Za-z0-9._-], ≤ 48 ký tự');
+  const model = arg('model', 'gpt-6-astra');
+  if (!/^[A-Za-z0-9._-]{1,64}$/.test(model)) die('--model lạ');
+  const effort = arg('effort', 'max');
+  if (!/^(minimal|low|medium|high|xhigh|max)$/.test(effort)) die('--effort lạ');
+  const timeoutMin = Number(arg('timeout-min', '240')); if (!(timeoutMin > 0 && timeoutMin <= 720)) die('--timeout-min 1..720');
+  const cpus = Number(arg('cpus', '4')); if (!(cpus > 0 && cpus <= 4)) die('--cpus tối đa 4');
+  const mem = arg('memory', '6g'); const mm = mem.match(/^(\d+(?:\.\d+)?)([mg])$/i);
+  if (!mm || Number(mm[1]) * (mm[2].toLowerCase() === 'g' ? 1024 : 1) > 6144 || Number(mm[1]) * (mm[2].toLowerCase() === 'g' ? 1024 : 1) < 512) die('--memory 512m..6g');
+  const memMb = Number(mm[1]) * (mm[2].toLowerCase() === 'g' ? 1024 : 1);
+  const workMb = Number(arg('work-mb', String(Math.min(4096, Math.max(256, memMb - 1024)))));
+  if (!(workMb >= 256 && workMb <= memMb)) die(`--work-mb 256..${memMb} (tmpfs /work tính vào --memory)`);
+  const maxInMb = Number(arg('max-in-mb', '2500'));
+  const maxOutMb = Number(arg('max-out-mb', String(DEF_MAX_OUT_MB))); if (!(maxOutMb >= 16 && maxOutMb <= 2048)) die('--max-out-mb 16..2048');
+  const excludes = args('exclude');
+  const dry = flag('dry'); // chạy khô: --network none, không khoá, không Codex — thử đường ống vào/ra (vd cây lớn)
+
+  const task = guardText(fs.readFileSync(taskFile, 'utf8'), 'box_codex');
+  const key = fs.readFileSync(KEY_FILE, 'utf8').trim();
+  if (!key) die('khoá relay rỗng');
+  const baseSha = ok('git', ['-C', repo, 'rev-parse', '--verify', `${base}^{commit}`]);
+  const baseTree = ok('git', ['-C', repo, 'rev-parse', `${baseSha}^{tree}`]);
+  if (run('git', ['-C', repo, 'rev-parse', '--verify', '--quiet', `refs/heads/box/${tag}`]).status === 0) die(`nhánh box/${tag} đã có`);
+  if (dk(['container', 'inspect', `hp-box-${tag}`]).status === 0) die(`container hp-box-${tag} đang tồn tại`);
+  const needGB = MIN_FREE_GB + 1 + maxOutMb / 1024; // luồng stdout tối đa nằm trên ổ C: (stream.bin + out/)
+  if (freeGB('C:/') < needGB) die(`ổ C: còn ${freeGB('C:/').toFixed(1)} GB < ${needGB.toFixed(1)} GB`);
+
+  const runDir = path.join(WORK, `${new Date().toISOString().replace(/[:.]/g, '-')}-${tag}`).replace(/\\/g, '/');
+  const inDir = `${runDir}/in`, outDir = `${runDir}/out`;
+  fs.mkdirSync(inDir, { recursive: true });
+  fs.writeFileSync(`${inDir}/task.md`, task);
+  fs.writeFileSync(`${runDir}/meta.json`, JSON.stringify({ repo, base: baseSha, tag, model, effort })); // do máy chủ ghi, ngoài /out
+  // git archive: autocrlf tắt để blob đi nguyên dạng (thuộc tính eol trong cây vẫn áp dụng), container chuẩn hoá lại khi add.
+  const tarFile = `${inDir}/base.tar`;
+  const ga = run('git', ['-C', repo, '-c', 'core.autocrlf=false', 'archive', '--format=tar', `--output=${tarFile}`, baseSha, ...(excludes.length ? ['--', '.', ...excludes.map((e) => `:(exclude)${e}`)] : [])]);
+  if (ga.status !== 0) die(`git archive: ${ga.stderr}`);
+  const inMb = fs.statSync(tarFile).size / 2 ** 20;
+  if (inMb > maxInMb) { fs.rmSync(tarFile); die(`base.tar ${inMb.toFixed(0)} MB > --max-in-mb ${maxInMb} (dùng --exclude, vd --exclude audit)`); }
+  // /work chứa cây giải nén + kho .git (blob nén ~ cỡ cây với tệp nhị phân) ⇒ cần ~2,2× base.tar + chỗ cho tác tử.
+  if (inMb * 2.2 + 128 > workMb) { fs.rmSync(tarFile); die(`base.tar ${inMb.toFixed(0)} MB cần /work ≥ ${Math.ceil(inMb * 2.2 + 128)} MB > --work-mb ${workMb} (dùng --exclude hoặc tăng --work-mb/--memory)`); }
+  if (freeGB('C:/') < needGB - 1) { fs.rmSync(tarFile); die('ổ C: dưới ngưỡng sau khi tạo base.tar'); }
+
+  ensureInfra();
+  const reaped = reapLeakedVolumes();
+  let egress = null;
+  if (!dry) { // cổng cô lập: thăm dò đủ trước mỗi lượt thật, trượt ⇒ không chạy (chưa gọi relay, chưa gửi mã)
+    const g = egressTest({ ensure: false });
+    egress = g.pass ? 'pass' : `FAIL ${g.failed.join(',')}`;
+    if (!g.pass) { fs.rmSync(tarFile, { force: true }); fs.writeFileSync(`${runDir}/egress_fail.json`, JSON.stringify(g, null, 1)); die(`cổng cô lập TRƯỢT (${g.failed.join(', ')}) — không chạy; xem ${runDir}/egress_fail.json`, 3); }
+  }
+  const usdBefore = dry ? null : await usage(key);
+  const name = `hp-box-${tag}`;
+  const dargs = ['run', '--rm', '--name', name, '--network', dry ? 'none' : NET, ...HARDEN(cpus, mem, 1024, workMb),
+    '--mount', `type=bind,src=${inDir},dst=/in,readonly`,
+    '-e', 'APINEW_KEY', '-e', `HTTPS_PROXY=${PROXY_URL}`, '-e', `HTTP_PROXY=${PROXY_URL}`, '-e', `https_proxy=${PROXY_URL}`, '-e', `http_proxy=${PROXY_URL}`,
+    '-e', 'NO_PROXY=', '-e', 'no_proxy=', '-e', `BOX_MODEL=${model}`, '-e', `BOX_EFFORT=${effort}`, '-e', `BOX_TIMEOUT_SEC=${Math.round(timeoutMin * 60)}`,
+    '-e', `BOX_BASE_URL=${RELAY}`, ...(dry ? ['-e', 'BOX_DRY=1'] : []), IMG];
+  // Khoá chỉ đi qua env của tiến trình docker CLI (không nằm trên dòng lệnh, không ghi tệp).
+  const denv = {}; for (const k of ['PATH', 'Path', 'SystemRoot', 'USERPROFILE', 'HOME', 'APPDATA', 'LOCALAPPDATA', 'ProgramData', 'ProgramFiles', 'TEMP', 'TMP', 'DOCKER_HOST', 'DOCKER_CONTEXT']) if (process.env[k]) denv[k] = process.env[k];
+  if (!dry) denv.APINEW_KEY = key;
+  const t0 = Date.now();
+  const rb = await runBox({ name, dargs, denv, runDir, hardMs: (timeoutMin * 60 + 600) * 1000, maxOutBytes: maxOutMb << 20 });
+  const { code, killed } = rb;
+  const minutes = +((Date.now() - t0) / 60000).toFixed(1);
+  if (dk(['container', 'inspect', name]).status === 0) dk(['rm', '-f', name]);
+  if (!flag('keep-in')) fs.rmSync(tarFile, { force: true });
+  const unpack = unpackStream(rb.streamFile, outDir);
+  if (!(unpack.err && rb.outBytes <= 16 << 20)) fs.rmSync(rb.streamFile, { force: true }); // giữ luồng hỏng nhỏ để soi
+  else redactOut(runDir, key);
+
+  // Bằng chứng Codex đi qua proxy: nhật ký proxy trong khung giờ chạy, SAU cổng thăm dò (việc song song sẽ gộp chung số).
+  const proxy = { opened: 0, denied: 0, denied_targets: [] };
+  for (const l of (dk(['logs', '--since', new Date(t0 - 500).toISOString(), PROXY]).stdout || '').split('\n')) {
+    try { const j = JSON.parse(l); if (j.reason === 'open') proxy.opened++; else if (j.ok === false) { proxy.denied++; if (proxy.denied_targets.length < 20) proxy.denied_targets.push(`${j.target} ${j.reason}`); } } catch {}
+  }
+  if (!dry) await new Promise((s) => setTimeout(s, 5000)); // relay ghi sổ trễ
+  const usdAfter = dry ? null : await usage(key);
+  const usd = usdBefore != null && usdAfter != null ? +(usdBefore - usdAfter).toFixed(4) : null;
+  if (fs.existsSync(outDir)) redactOut(outDir, key);
+  const codexExit = Number(readUntrusted(`${outDir}/exit_code`, 64).trim() || NaN);
+  const boxTree = readUntrusted(`${outDir}/base_tree.txt`, 128).trim();
+  let imp = { reject: unpack.err ? `luồng ra hỏng: ${unpack.err}` : 'không nhập (container lỗi/hết giờ trước khi xuất)' };
+  if (!unpack.err && Number.isFinite(codexExit) && !killed) imp = importPatch({ repo, baseSha, tag, model, effort, runDir, outDir, key });
+  const branch = imp.commit ? `box/${tag}` : null;
+  const summary = { ok: !!(imp.commit || imp.files_changed === 0) && codexExit === 0 && !killed, tag, model, effort, repo, base: baseSha, branch, commit: imp.commit || null,
+    files_changed: imp.files_changed ?? 0, review: imp.review || [], modified: imp.modified || [], executable: imp.executable || [], reject: imp.reject || null,
+    usd, usd_before: usdBefore, usd_after: usdAfter, minutes,
+    code: Number.isFinite(codexExit) ? codexExit : code, docker_exit: code, killed, egress, reaped_volumes: reaped, in_mb: +inMb.toFixed(1), work_mb: workMb,
+    out_bytes: rb.outBytes, stream_junk_bytes: unpack.junk_bytes ?? null, stream_ignored: unpack.ignored || [], min_free_gb: rb.minFreeGB,
+    base_tree_match: excludes.length ? null : boxTree === baseTree, proxy,
+    tokens: lastUsage(outDir), last: readUntrusted(`${outDir}/last.md`, 1 << 20).slice(0, 1500), out: outDir };
+  fs.mkdirSync(path.dirname(SPEND), { recursive: true });
+  if (!dry) fs.appendFileSync(SPEND, JSON.stringify({ at: new Date().toISOString(), tag, model, usd, minutes, branch, files_changed: summary.files_changed, code: summary.code }) + '\n');
+  console.log(JSON.stringify(summary, null, 1));
+  process.exitCode = summary.ok ? 0 : 1;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch((e) => { console.error(`box_codex: ${e.stack || e.message}`); process.exitCode = 1; });

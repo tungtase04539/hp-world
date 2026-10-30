@@ -1332,6 +1332,71 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
     nhân vật/đồ, texture, ảnh giao diện vòng quay. Model `gpt-image-2.5-sunburst` (đẹp, ~34 s) / `-flare` (~19 s), ~1.560 token/ảnh 1536×1024.
     Lá chắn BANNED chặn tên game/thương hiệu/"in the style of"; sổ `hp-world-work/openai/spend.jsonl` lưu câu lệnh = hồ sơ nguồn gốc; trần 60 ảnh/ngày.
     KHÔNG tạo được 3D/xương/chuyển động — khối 3D vẫn từ MakeHuman CC0 (MPFB 2.0.18) + script Blender.
+  - **Làn HỘP `box_codex.mjs` (31/10/2026) — relay bên thứ ba "apinew" trong Docker cô lập.** Relay
+    `https://103-77-209-160.sslip.io/v1` (Responses, gpt-6-astra / gpt-6.1-sol, effort tới max, số dư `GET /v1/usage` = `remaining` USD;
+    khoá `C:/Users/Admin/.apinew/key`, ngoài repo) là kẻ đứng giữa VÔ DANH (thấy hết, chèn system prompt ẩn ~21k ký tự, có thể giả
+    tool call) ⇒ coi tác tử là THÙ ĐỊCH, chỉ chạy trong hộp. `node tools/ai/box_codex.mjs --repo <repo> --base <ref> --task-file <md>
+    --tag <TAG> [--model gpt-6-astra] [--effort max] [--timeout-min 240] [--cpus 4] [--memory 6g] [--work-mb 4096] [--max-out-mb 900]
+    [--exclude <pathspec>]…`; `--ensure` dựng hạ tầng, `--egress-test` thăm dò cô lập (lượt thật TỰ chạy nó trước khi gọi relay, trượt ⇒ thoát mã 3), `--dry` chạy khô
+    (`--network none`, không khoá, không Codex — thử đường ống vào/ra), `--reimport <thư mục lượt>` nhập lại /out không gọi relay. Test nhập offline:
+    `node --test tests/ai/box_codex.test.mjs`. Sổ chi `hp-world-work/openai/box_spend.jsonl`; mỗi lượt ở `hp-world-work/box/<giờ>-<TAG>/`.
+    - Hạ tầng (mọi thứ tên `hp-box*`, nhãn `hp-box=1`, mã ở `tools/ai/box/`): ảnh `hp-box:1` (node:24-bookworm-slim ghim digest + git +
+      python3 + `@openai/codex@0.162.1`, user `agent` uid 10001, tự dựng lại khi nguồn đổi — nhãn `hp-box.src`); mạng `hp-box-net`
+      `--internal` + `-o com.docker.network.bridge.inhibit_ipv4=true` (THIẾU cờ này thì IP cổng 172.x.0.1 = VM Docker vẫn trả lời ⇒
+      container chạm được dịch vụ nghe 0.0.0.0 trong VM); proxy `hp-box-proxy` (`hp-box:proxy1`, `proxy.mjs` không phụ thuộc) nối
+      hp-box-net + bridge, CHỈ nhận `CONNECT 103-77-209-160.sslip.io:443`, tự phân giải tên, ghim IP 103.77.209.160, cấm IP riêng/
+      literal/HTTP thường, ghi JSON từng kết nối (`docker logs hp-box-proxy`). Codex 0.162 (reqwest) TÔN TRỌNG `HTTPS_PROXY` — tóm tắt
+      mỗi lượt có `proxy.opened/denied` làm bằng chứng
+      (lượt thử: 13 kết nối relay; Codex còn tự gọi github.com, api.github.com, chatgpt.com, ab.chatgpt.com — đều bị proxy chặn, vô hại). DNS trong mạng internal chỉ giải tên container (Docker 29 không chuyển tiếp ra ngoài).
+    - Container: `--rm --cap-drop ALL --security-opt no-new-privileges --read-only --init --log-driver none`, non-root, MỌI chỗ ghi là
+      tmpfs tính vào `--memory` (`--memory-swap` = `--memory`): `/work` (`--work-mb`, mặc định min(4096, memory−1024), exec), `/out` 768 MB
+      (noexec), `/tmp` + `/home/agent` 1 GB; `--pids-limit 1024`, cpus ≤ 4, memory ≤ 6g. KHÔNG volume, KHÔNG bind ghi được. Env DUY NHẤT: `APINEW_KEY` (truyền qua env của tiến trình docker CLI, không lên dòng lệnh), biến proxy, `BOX_*`.
+      Không socket Docker, không host.docker.internal, không mount nào từ máy chủ ngoài `/in` (chỉ đọc). Codex trong hộp:
+      `shell_environment_policy` loại `*KEY*/*TOKEN*/*SECRET*/*PROXY*` khỏi lệnh của tác tử; AGENTS.md riêng (`tools/ai/box/AGENTS.md`).
+    - Mã vào/ra là DỮ LIỆU: `git -c core.autocrlf=false archive <base>` → `/in/base.tar`; container `git init` + 1 commit gốc
+      (`add -A -f`), chạy `codex exec --dangerously-bypass-approvals-and-sandbox` (hộp chính là sandbox), cuối lượt commit phần còn lại,
+      xuất `/out/result.patch` (`git diff --binary --full-index --no-renames base HEAD`), `commits.txt`, `codex.jsonl`, `last.md`.
+      Kết quả rời hộp DUY NHẤT qua stdout: run.sh dồn mọi đầu ra của nó vào box.log, giữ stdout thật ở fd 3 (đóng cho codex), cuối lượt
+      `kill -9 -1` (giết mọi tiến trình sót của tác tử), rồi ghi `HPBOX-TAR-BEGIN\n` + tar ustar các tệp /out + `HPBOX-TAR-END <n> <sha256>\n`.
+      Máy chủ (`runBox`): stdout → `stream.bin` chặn ở `--max-out-mb` (vượt ⇒ giết), stderr → `docker.log` chặn 8 MB, canh ổ C: mỗi 3 s
+      (dưới 25,5 GB ⇒ giết), giết cứng ở timeout + 10 phút. `unpackStream` lấy khung theo ĐUÔI luồng (rác trước BEGIN bỏ qua, có gì sau
+      trailer ⇒ hỏng ⇒ không nhập), kiểm sha256 + checksum header, chỉ nhận tệp thường tên trong danh sách trắng, bỏ symlink/hardlink/thư
+      mục/prefix. BẪY: `docker kill` bằng spawnSync trong lúc stdout đang phun làm TREO cả daemon kill (vòng sự kiện bị chặn ⇒ pipe
+      attach đầy) — phải kill KHÔNG đồng bộ và tiếp tục rút stdout. Máy chủ KHÔNG chạy git trong thư mục container ghi, xoá khoá relay nếu lọt.
+    - NHẬP (cải tiến so với "worktree tạm + apply --index"): chỉ mục TẠM của repo thật — `read-tree base` → `apply --cached --binary`
+      → `write-tree` → `commit-tree` → `update-ref refs/heads/box/<TAG> <commit> 0…0` (không ghi đè nhánh có sẵn). Không checkout ⇒
+      không hook post-checkout, không smudge/clean filter, không tạo tệp lạ trên đĩa Windows, nhanh với cây 2 GB; `core.hooksPath` = thư
+      mục rỗng. TỪ CHỐI cả patch nếu: chạm `.git`/`GIT~n`/`.gitmodules`/`.gitattributes`/`.lfsconfig`/`hooks/`/`.githooks`/`.husky`/
+      `.claude`/`.codex`/`.vscode`/`.idea`/`.devcontainer`/`.npmrc`/`.yarnrc*`/`.mcp.json`/`.envrc`/`CLAUDE.md`/`AGENTS.md`; symlink
+      (120000)/submodule (160000); đường dẫn tuyệt đối/`..`/`\`/`:`/ký tự điều khiển/tên thiết bị Windows/kết thúc bằng chấm-cách; chứa
+      khoá relay; > 200 MB. Danh sách đường dẫn lấy từ chính `git apply --numstat -z` (không tự đoán). Không chặn nhưng ghi vào
+      `review` + thông điệp commit: `executable` = chạy được trên máy chủ theo loại (.mjs/.cjs/.js/.ts/.sh/.py/… — loại CHÍNH của dự án,
+      vì ta chạy `node tools/…` liên tục — cùng package*.json, lockfile, Makefile, Dockerfile, .ps1/.cmd/…, .github/) và `modified` = MỌI tệp
+      đã có trong base bị sửa/xoá (`git cat-file --batch-check base:path`; đầu độc tệp đang tin dùng là đường chính). Thông điệp commit
+      ghi rõ danh sách KHÔNG đầy đủ, phải đọc hết mọi tệp đổi trước khi gộp.
+      Nhánh box/<TAG> là mã do relay viết: CHẠY nó (test, hidden grader) cũng nên trong container `--network none` như bộ chấm thử.
+    - Cây lớn: `git archive tonghop` = 1,94 GiB (16.010 tệp; `audit/` chiếm 1,79 GB) ⇒ mặc định `--max-in-mb 2500`. Chạy khô cả cây
+      7c8aa637: archive + giải nén + commit gốc + diff + nhập = 1,4 phút trong hộp, `base_tree_match: true`. Nên `--exclude audit` (~140 MB)
+      khi việc không đụng audit/. base.tar xoá sau lượt (`--keep-in` để giữ). /work giờ là tmpfs ⇒ cây cả audit/ (~4 GB cây + .git) không
+      vừa; box_codex từ chối sớm nếu base.tar × 2,2 + 128 MB > `--work-mb` (dùng `--exclude audit`).
+      `base_tree_match` trong tóm tắt = cây gốc dựng lại trong hộp trùng hash cây của `<base>` (lệch thường do CRLF/eol hoặc export-ignore).
+    - Vá phản biện 31/10 (tái hiện lại sau vá, `--network none`): (1) ĐĨA — trước: volume /work local + bind /out không hạn mức (dd 400 MiB
+      vào /work tức thì, /out ghi thẳng xuống C:). Sau: dd 1 GiB vào /work dừng đúng 512 MiB (tmpfs), /out là tmpfs 768 MB, không tệp nào
+      xuống máy chủ; /tmp 2 GiB với --memory 1g ⇒ bị OOM giết; tổng /work+/tmp với --memory 768m dừng ở ~765 MB; rootfs/var/tmp read-only;
+      phun stdout 2 GiB ⇒ giết ở trần sau 3,9 s (stream.bin đúng 64 MiB), stderr ⇒ giết; ngưỡng đĩa giả lập ⇒ giết sau 3,7 s; tiến trình
+      nền sống sót phun rác stdout + ghi /out ⇒ run.sh giết, khung vẫn đúng; volume `hp-box-work-*` sót của bản cũ được `reapLeakedVolumes`
+      gỡ theo tên trước mỗi lượt (không prune). (2) REVIEW — thêm loại .mjs/.js/.ts/.sh/.py… và `modified`. (3) CỔNG — lượt thật luôn chạy
+      đủ thăm dò (~10 s); thử gỡ kiểm allowlist + ghim IP trong proxy.mjs ⇒ ảnh proxy tự dựng lại, cổng trượt `proxy_other_host,
+      proxy_relay_port80`, thoát mã 3 TRƯỚC khi gọi relay; trả lại ⇒ pass. Thăm dò có thêm: không mount đĩa nào ghi được (`rw_disk_mounts`
+      rỗng), rootfs ro, /in ro, /work + /out là tmpfs.
+    - Rủi ro còn lại (biết và chấp nhận): relay thấy toàn bộ mã gửi đi + khoá + mọi lệnh; các hộp chạy SONG SONG chung hp-box-net nên
+      nhìn thấy nhau (không mở cổng nào); tác tử đọc được khoá relay trong hộp (relay vốn đã có khoá).
+    - Thử 31/10 (repo giả astra-cmp, gpt-6.1-sol, effort max, 2 lượt): mỗi lượt 3,0 phút, 0,068 / 0,071 USD (~250–335k token vào,
+      ~90 % cache), nhánh box/selftest1, box/selftest2, chấm ẩn TRONG container `--network none`: evaluate 195/195, countPal 122/122 cả hai;
+      test thấy được 2/2. Lượt 1 nhập hỏng vì repo không có danh tính committer (đã sửa: tên cố định `box_codex import`), nhập lại bằng `--reimport`.
+      Lưu ý Node 24: `node --test tests/` (thư mục) hỏng — tác tử tự chuyển sang `tests/*.test.mjs`.
+      Lượt 3 sau vá (box/selftest3, đường ra stdout-tar, /work tmpfs 4096 MB, cổng thăm dò pass): 2,9 phút, 0,0695 USD, 255k token vào
+      (223k cache), 5,2k ra, 24k suy luận, 11 kết nối relay; chấm ẩn 195/195 + 122/122, thấy được 2/2; out_bytes 61 KB, rác luồng 0.
   - Nền chung: `ds_lib.mjs` (`runDsCc` luôn chạy `--model flash`), `ds_cc.mjs` (Claude Code + DeepSeek, hồ sơ read/research/test/edit, `--deny`, `--no-lessons`; hồ sơ test cho phép cả `node --import ./tests/net/register.mjs --test …` — thiếu nó thì cả 6 ứng viên sóng A Đợt 1 không tự chạy được tests/net), `ds_min.mjs` (API trực tiếp + lá chắn).
 - **Số cốt lõi** (bộ đo 27 lần chạy thật trên MP-1/MP-2/MP-2b, `C:/Users/Admin/hp-world-work/collab/`):
   - Sửa lỗi một mình (F1): 5/6, $0,01–0,06 mỗi lỗi.

@@ -1,0 +1,5 @@
+# hp-box:proxy1 — proxy HTTPS CONNECT danh sách trắng (chỉ relay:443). Không phụ thuộc gói ngoài.
+FROM node:24-bookworm-slim@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20
+COPY proxy.mjs /opt/proxy/proxy.mjs
+USER node
+ENTRYPOINT ["node", "/opt/proxy/proxy.mjs"]
