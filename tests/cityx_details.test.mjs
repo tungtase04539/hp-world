@@ -60,7 +60,8 @@ test('all shared prop classes are instancing-ready, stay within cell estimates a
   const pixels=a.leafMaterial.map.image.data;let empty=0,opaque=0;
   for(let i=3;i<pixels.length;i+=4){if(pixels[i]===0)empty++;else opaque++;}
   assert.ok(empty>0&&opaque>0,'leaf cutout has both open sky and foliage');
-  for(const [name,obj]of [['material',a.material],['leaves',a.leafMaterial],['cutout',a.leafMaterial.map]])obj.addEventListener('dispose',()=>events.push(name));
+  assert.equal(a.poolMaterial.blending,THREE.AdditiveBlending);assert.equal(a.poolMaterial.depthWrite,false);
+  for(const [name,obj]of [['material',a.material],['leaves',a.leafMaterial],['cutout',a.leafMaterial.map],['poolMaterial',a.poolMaterial],['poolTexture',a.poolMaterial.map]])obj.addEventListener('dispose',()=>events.push(name));
   const c=cityxPropCost([[0,0,0,0],[1,0,1,0],[2,0,2,0]],a.geometries);
-  assert.equal(c.calls,4);assert.ok(c.triangles<400);assert.ok(c.bytes<65536);a.dispose();assert.deepEqual(events,[0,1,2,3,'material','leaves','cutout']);
+  assert.equal(c.calls,5);assert.ok(c.triangles<400);assert.ok(c.bytes<65536);a.dispose();assert.deepEqual(events,[0,1,2,3,4,'material','leaves','cutout','poolMaterial','poolTexture']);
 });

@@ -158,10 +158,15 @@ export function facadeDetails(g,b,front,vertex,linear,MOD){
     }
     // Entrance canopy, fascia and columns follow the selected footprint edge.
     const w=Math.min(32,L*.7),u=(L-w)/2,v=u+w;
-    face([F(u,0,6.5),F(v,0,6.5),F(v,8,6.5),F(u,8,6.5)],MOD.R_TON,0x9ba6a8);
+    face([F(u,0,6.5),F(u,8,6.5),F(v,8,6.5),F(v,0,6.5)],MOD.R_TON,0x9ba6a8);
+    face([F(u,0,6),F(v,0,6),F(v,8,6),F(u,8,6)],MOD.D_PLAIN,0xb6b8ad);
     face([F(u,8,6),F(v,8,6),F(v,8,6.5),F(u,8,6.5)],MOD.D_PLAIN,0xc7c3b6);
+    face([F(u,0,6),F(u,8,6),F(u,8,6.5),F(u,0,6.5)],MOD.D_PLAIN,0xc7c3b6);
+    face([F(v,8,6),F(v,0,6),F(v,0,6.5),F(v,8,6.5)],MOD.D_PLAIN,0xc7c3b6);
     for(const t of [u+1,v-1]){
       face([F(t-.25,7.5,2),F(t+.25,7.5,2),F(t+.25,7.5,6.4),F(t-.25,7.5,6.4)],MOD.D_PLAIN,0xd7d5cb);
+      face([F(t-.25,7,2),F(t-.25,7.5,2),F(t-.25,7.5,6.4),F(t-.25,7,6.4)],MOD.D_PLAIN,0xb8b8ad);
+      face([F(t+.25,7.5,2),F(t+.25,7,2),F(t+.25,7,6.4),F(t+.25,7.5,6.4)],MOD.D_PLAIN,0xb8b8ad);
     }return;
   }
   if(L<2.5||L>15||h>23||seed%3===0)return;

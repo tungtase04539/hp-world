@@ -6,7 +6,9 @@ export const CITYX_MASK = Object.freeze({x:-5,z:-3,width:15,height:11});
 // large texture there: cloning that diagnostic field can block for >300 ms.
 // Three's normal copy still shares maps/uniform textures; no pixel copy is needed.
 export function cloneCityxMaterial(base){
-  const mat=new base.constructor().copy({...base,userData:{}});
+  // Preserve prototype accessors such as alphaTest while shadowing diagnostic
+  // userData; object spread loses those accessors and makes leaf cards opaque.
+  const mat=new base.constructor().copy(Object.assign(Object.create(base),{userData:{}}));
   mat.onBeforeCompile=base.onBeforeCompile;mat.customProgramCacheKey=base.customProgramCacheKey;
   return mat;
 }

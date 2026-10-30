@@ -7,10 +7,11 @@ const {createCityxHandoff,patchCityxDetail,cloneCityxMaterial,CITYX_MASK}=await 
 test('cell materials reuse textures without serializing diagnostic pixel buffers',()=>{
   const base=new THREE.MeshPhongMaterial(),tex=new THREE.Texture();let copies=0;
   tex.toJSON=()=>{copies++;throw Error('large texture must remain shared');};
-  base.map=tex;base.userData.tex=tex;const callback=base.onBeforeCompile;
+  base.map=tex;base.userData.tex=tex;base.alphaTest=.42;const callback=base.onBeforeCompile;
   const m=cloneCityxMaterial(base);
   assert.equal(copies,0);assert.equal(m.map,tex);assert.equal(base.userData.tex,tex);
   assert.equal(m.onBeforeCompile,callback);assert.deepEqual(m.userData,{});
+  assert.equal(m.alphaTest,.42,'prototype material accessors survive the safe copy');
   m.dispose();base.dispose();tex.dispose();
 });
 test('actual GPU mask fades in a complete cell and restores HLOD before disposal',()=>{

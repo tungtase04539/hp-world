@@ -47,8 +47,8 @@ export async function createCityx({scene,world,horizon,tier,renderer,camera,rend
         for(const kind of ['buildings','mall','ground','roads','roadsBand']){
           const material=materialFor(kind,tile);warmMaterials.push(material);const mesh=new THREE.Mesh(geometry,material);mesh.receiveShadow=true;meshes.push(mesh);
         }
-        for(let k=0;k<4;k++){
-          const material=clone(k===1?props.leafMaterial:props.material);patchCityxDetail(material,handoff,tile,{anchorCell:true});warmMaterials.push(material);
+        for(let k=0;k<props.geometries.length;k++){
+          const material=clone(k===1?props.leafMaterial:k===4?props.poolMaterial:props.material);patchCityxDetail(material,handoff,tile,{anchorCell:true});warmMaterials.push(material);
           const mesh=new THREE.InstancedMesh(props.geometries[k],material,1);warmInstances.push(mesh);meshes.push(mesh);
         }
         return meshes.map(compileMesh);
@@ -71,15 +71,16 @@ export async function createCityx({scene,world,horizon,tier,renderer,camera,rend
         yield compileMesh(mesh);
       }
       const trees=data.props.filter(p=>p[2]===0),lamps=data.props.filter(p=>p[2]===1),furniture=data.props.filter(p=>p[2]===2);
-      for(let k=0;k<4;k++){
-        const records=k<2?trees:k===2?lamps:furniture;if(!records.length)continue;
-        const mat=clone(k===1?props.leafMaterial:props.material);ownedMat.push(mat);patchCityxDetail(mat,handoff,tile,{anchorCell:true});
+      for(let k=0;k<props.geometries.length;k++){
+        const records=k<2?trees:k===3?furniture:lamps;if(!records.length)continue;
+        const mat=clone(k===1?props.leafMaterial:k===4?props.poolMaterial:props.material);ownedMat.push(mat);patchCityxDetail(mat,handoff,tile,{anchorCell:true});
         const g=props.geometries[k],mesh=new THREE.InstancedMesh(g,mat,records.length),dummy=new THREE.Object3D();
         for(let i=0;i<records.length;i++){
-          const [x,z]=records[i];dummy.position.set(x,2,z);dummy.rotation.y=records[i][3]+(k===2?Math.PI:0);
+          const [x,z]=records[i];dummy.position.set(x,2,z);dummy.rotation.y=records[i][3]+(k===2||k===4?Math.PI:0);
           dummy.scale.setScalar(k<2?.9+((i*7)%9)/30:1);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
         }
         mesh.instanceMatrix.needsUpdate=true;mesh.name=`cityx_props_${k}`;mesh.userData.noCull=true;mesh.computeBoundingSphere();group.add(mesh);
+        if(k===4){value.pool=mesh;mesh.renderOrder=3;mesh.receiveShadow=false;}
         yield compileMesh(mesh);
       }
       group.updateMatrixWorld(true);
@@ -101,6 +102,7 @@ export async function createCityx({scene,world,horizon,tier,renderer,camera,rend
     if(performance.now()-lastSelect>250){loader.update(player,camera.position);lastSelect=performance.now();}
     loader.pump();handoff.update(dt);
     for(const value of groups.values())for(const m of value.facades)m.emissiveIntensity=fabricMaterial().emissiveIntensity;
+    for(const value of groups.values())if(value.pool){value.pool.visible=night>.03;value.pool.material.opacity=Math.min(1,night)*.2;}
     props.night.value=night;
     labelTick+=dt;if(labelTick>.2){labelTick=0;const mall=manifest.mall[0];let visible=false;
       if(mall&&groups.has(`${Math.floor(mall.x/CITYX_TILE)},${Math.floor(mall.z/CITYX_TILE)}`)&&Math.hypot(camera.position.x-mall.x,camera.position.z-mall.z)<650){

@@ -31,8 +31,8 @@ export function createCityxMaterials(fabric){
       if(sk<.5&&vCityxBlend>.01){
         vec2 grassUV=(vec2(2.,0.)+.125+.75*fract(vCityxSurfaceUV))/4.;
         vec4 grass=textureGrad(map,grassUV,dFdx(vCityxSurfaceUV)*.1875,dFdy(vCityxSurfaceUV)*.1875);
-        float patch=.68+.18*sin(vCityxSurfaceUV.x*.33)*sin(vCityxSurfaceUV.y*.27);
-        pavement=mix(pavement,grass,vCityxBlend*patch);
+        float coverNoise=.68+.18*sin(vCityxSurfaceUV.x*.33)*sin(vCityxSurfaceUV.y*.27);
+        pavement=mix(pavement,grass,vCityxBlend*coverNoise);
       }
       diffuseColor *= pavement;`);
   };
@@ -109,6 +109,14 @@ export function createCityxPropAssets(){
     cards.push(part(new THREE.PlaneGeometry(2.2,1.9).rotateX(Math.sin(i*2.1)*.85).rotateY(a),i%3===0?0xe0e5cc:0xffffff,Math.cos(a)*r,y,Math.sin(a)*r));
   }
   const leaf=merge(cards),leafMaterial=new THREE.MeshLambertMaterial({map:leafTexture,vertexColors:true,alphaTest:.42,side:THREE.DoubleSide});
+  const poolPixels=new Uint8Array(64*64*4);
+  for(let y=0;y<64;y++)for(let x=0;x<64;x++){
+    const r=Math.min(1,Math.hypot(x-31.5,y-31.5)/32),i=(y*64+x)*4;
+    poolPixels.set([255,255,255,Math.round(255*Math.pow(1+(r/.55)**2,-1.5)*(1-r**4))],i);
+  }
+  const poolTexture=new THREE.DataTexture(poolPixels,64,64,THREE.RGBAFormat);poolTexture.magFilter=poolTexture.minFilter=THREE.LinearFilter;poolTexture.needsUpdate=true;
+  const poolMaterial=new THREE.MeshBasicMaterial({map:poolTexture,color:0xffc78a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,fog:true});
+  const pool=part(new THREE.PlaneGeometry(12,10).rotateX(-Math.PI/2),0xffffff,0,.14,1.1);
   const lamp=merge([part(new THREE.CylinderGeometry(.065,.13,6.8,6),0x697477,0,3.4,0),box(.1,.1,1.4,0x7b8382,0,6.75,.6),box(.42,.12,.72,0x89938f,0,6.7,1.1,.3),box(.32,.035,.59,0xffdfa0,0,6.62,1.1,1),box(.8,.07,.36,0x315e70,0,2.7,.1)]);
   const furniture=merge([
     part(new THREE.CylinderGeometry(.11,.17,6,5),0x98938a,0,3,0),box(.7,.12,.12,0x575b58,0,5.3,0),box(.45,.55,.2,0x777d78,0,1.9,.12),
@@ -120,15 +128,15 @@ export function createCityxPropAssets(){
     s.uniforms.uCityxNight=night;s.vertexShader='attribute float aCityxGlow; varying float vCityxGlow;\n'+s.vertexShader;
     s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCityxGlow=aCityxGlow;');
     s.fragmentShader='uniform float uCityxNight; varying float vCityxGlow;\n'+s.fragmentShader;
-    s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance=vec3(1.,.76,.42)*vCityxGlow*uCityxNight*.8;');
+    s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance=vec3(1.,.76,.42)*vCityxGlow*uCityxNight*1.9;');
   };
   material.customProgramCacheKey=()=> 'cityx-props-v2';
-  const geometries=[trunk,leaf,lamp,furniture];
-  return {geometries,material,leafMaterial,night,dispose(){geometries.forEach(g=>g.dispose());material.dispose();leafMaterial.dispose();leafTexture.dispose();}};
+  const geometries=[trunk,leaf,lamp,furniture,pool];
+  return {geometries,material,leafMaterial,poolMaterial,night,dispose(){geometries.forEach(g=>g.dispose());material.dispose();leafMaterial.dispose();leafTexture.dispose();poolMaterial.dispose();poolTexture.dispose();}};
 }
 export function cityxPropCost(records,geometries){
   const n=[records.filter(p=>p[2]===0).length,records.filter(p=>p[2]===1).length,records.filter(p=>p[2]===2).length];
   const cost={triangles:0,bytes:0,calls:0};
-  geometries.forEach((g,k)=>{const count=n[k<2?0:k-1];if(!count)return;cost.calls++;cost.triangles+=(g.index?.count||g.attributes.position.count)/3*count;cost.bytes+=count*64+(g.index?.array.byteLength||0);for(const a of Object.values(g.attributes))cost.bytes+=a.array.byteLength;});
+  geometries.forEach((g,k)=>{const count=n[k<2?0:k===4?1:k-1];if(!count)return;cost.calls++;cost.triangles+=(g.index?.count||g.attributes.position.count)/3*count;cost.bytes+=count*64+(g.index?.array.byteLength||0);for(const a of Object.values(g.attributes))cost.bytes+=a.array.byteLength;});
   return cost;
 }

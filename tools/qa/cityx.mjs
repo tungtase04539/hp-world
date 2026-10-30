@@ -18,28 +18,30 @@ try{
   await g.cleanUI();
   if(A.has('details'))await g.pg.addStyleTag({content:'body > :not(#scene):not(.cityx-label){visibility:hidden !important}'});
   const detailViews=[
-    {id:'main_street',x:124,z:2470,yaw:Math.PI,pitch:.13,dist:17},
-    {id:'alley',x:-37.9,z:2362.4,yaw:2.86,pitch:.12,dist:12},
+    {id:'main_street',x:112,z:2350,yaw:Math.PI,pitch:.13,dist:17},
+    {id:'alley',x:-182.1,z:2075.6,yaw:-.463647609,pitch:.12,dist:7},
     {id:'mall_entrance',x:-188.4,z:2767.5,yaw:-Math.PI/2,pitch:.20,dist:24},
     {id:'mall',x:4,z:2800,yaw:.7,pitch:.55,dist:330},
     {id:'hlod_seam',x:800,z:1440,yaw:.6,pitch:.65,dist:730},
     {id:'far_city',x:900,z:1800,yaw:.8,pitch:.65,dist:6500},
     {id:'core_street',x:-24,z:1201,yaw:Math.PI,pitch:.13,dist:17},
-    {id:'core_alley',x:104,z:690.5,yaw:Math.atan2(-12,-71),pitch:.12,dist:12},
+    {id:'core_alley',x:104,z:690.5,yaw:Math.atan2(-12,-71),pitch:-.02,dist:.1},
     {id:'core_public',x:0,z:0,yaw:.7,pitch:.45,dist:100},
   ].flatMap(v=>[{...v,id:v.id+'_day'},{...v,id:v.id+'_night',night:true}]);
-  const views=A.has('details')?detailViews:A.has('smoke')?[{id:'mall_day',x:4,z:2800,yaw:.7,pitch:.55,dist:330}]:[
+  let views=A.has('details')?detailViews:A.has('smoke')?[{id:'mall_day',x:4,z:2800,yaw:.7,pitch:.55,dist:330}]:[
     {id:'mall_day',x:4,z:2800,yaw:.7,pitch:.55,dist:330},
     {id:'mall_night',x:4,z:2800,yaw:.7,pitch:.55,dist:330,night:true},
     {id:'new_street',x:720,z:2000,yaw:-.5,pitch:.32,dist:95},
     {id:'hlod_seam',x:800,z:1440,yaw:.6,pitch:.65,dist:730},
     {id:'far_city',x:900,z:1800,yaw:.8,pitch:.65,dist:6500},
   ];
+  if(A.has('views')){const selected=new Set(A.get('views').split(','));views=views.filter(v=>selected.has(v.id));if(!views.length)throw Error('No requested camera views matched');}
   for(const view of views){
     await g.pg.evaluate(v=>{const h=window.__hp;h.aerialOff();h.setTime(v.night?.9:.55);h.camOcclusion(false);h.teleport(v.x,v.z,v.yaw,v.pitch,v.dist);},view);
     await g.pg.waitForTimeout(A.has('smoke')?8000:14000);
     const row=await g.pg.evaluate(()=>{const h=window.__hp;return {cityx:h.cityx?.stats(),error:h.cityxError,hlod:h.horizonCity.stats(),render:{...h.renderer.info.render},memory:{...h.renderer.info.memory,heap:performance.memory?.usedJSHeapSize},camera:h.camera.position.toArray(),tier:h.tier,gpu:h.gpu};});
     result.views.push({view,...row});await g.pg.screenshot({path:path.join(out,view.id+'.png')});console.log(view.id,JSON.stringify(row.cityx));
+    if(g.errors.length)throw Error('Browser errors: '+g.errors.join('\n'));
   }
   result.errors=g.errors;result.failedResponses=g.failedResponses;
   result.networkFailures=g.networkFailures.map(e=>({path:new URL(e.url).pathname,error:e.error}));

@@ -162,7 +162,7 @@ export async function generate(csvFile,outDir){
     if(t.buildings.length){for(const b of t.buildings){const name=b[2]===7?'mall':'buildings';t.meshes[name]||=buffer();const front=detail.front(b[0]);t.fronts.push([front.edge,front.source,front.rc,Number.isFinite(front.distance)?round(front.distance):-1]);if(front.alley)manifest.alleys.fronts++;extrude(t.meshes[name],b,front);}}
     tileSurfaces(t,detail,T);manifest.alleys.segments+=t.alleys.length;manifest.alleys.navSegments+=t.nav.length;
     let triangles=0,bytes=0,calls=0;for(const [k,g]of Object.entries(t.meshes)){const c=cost(g);triangles+=c.triangles;bytes+=c.bytes;calls++;t.meshes[k]=pack(g);}
-    // Instance geometries/matrices included conservatively (four meshes, shared geometry counted per cell).
+    // Instance geometries/matrices included conservatively, shared geometry counted per cell.
     const propCost=cityxPropCost(t.props,propAssets.geometries);triangles+=propCost.triangles;bytes+=propCost.bytes;calls+=propCost.calls;
     const content=gzipSync(JSON.stringify(t),{level:9}),file=`${t.x}_${t.z}.json.gz`;fs.writeFileSync(path.join(outDir,file),content);
     manifest.tiles.push({key:t.key,x:t.x,z:t.z,file,triangles,bytes,calls,downloadBytes:content.length,sha256:sha(content),buildings:t.buildings.length,props:t.props.length});
