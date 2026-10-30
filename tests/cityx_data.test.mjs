@@ -18,7 +18,7 @@ test('generated tiles match SHA, budgets, public schema and preserve the entire 
   for(const t of manifest.tiles){
     const bytes=fs.readFileSync(new URL(t.file,dir));assert.equal(sha(bytes),t.sha256);assert.equal(bytes.length,t.downloadBytes);
     const data=JSON.parse(gunzipSync(bytes));assert.equal(data.key,t.key);assert.equal(data.x,t.x);assert.equal(data.z,t.z);
-    assert.deepEqual(Object.keys(data).sort(),['buildings','junctions','key','meshes','props','x','z']);
+    assert.deepEqual(Object.keys(data).sort(),['alleys','buildings','fronts','junctions','key','meshes','nav','props','x','z']);
     let triangles=0,gpuBytes=0,calls=0;
     for(const [kind,encoded]of Object.entries(data.meshes)){
       const g=unpack(encoded);triangles+=g.index.length/3;calls++;

@@ -6,6 +6,7 @@ import {fabricMaterial} from './citygen.js';
 import {pointInRing} from './cityx_collision.js';
 import {withBuildRandom} from './spatial_cull.js';
 import {cityxDisposer} from './cityx_resources.js';
+import {createCityxMaterials,createCityxPropAssets} from './cityx_materials.js';
 
 export async function createCityx({scene,world,horizon,tier,renderer,camera,renderTarget}){
   if(!cityxEnabled(globalThis.location?.search))return null;
@@ -15,26 +16,7 @@ export async function createCityx({scene,world,horizon,tier,renderer,camera,rend
   const handoff=createCityxHandoff();
   horizon.setCityxHandoff(handoff);
   const worker=new Worker(new URL('./cityx_worker.js',import.meta.url),{type:'module'}),requests=new Map(),groups=new Map();
-  const groundMaterial=new THREE.MeshLambertMaterial({vertexColors:true});
-  const mallMaterial=new THREE.MeshLambertMaterial({vertexColors:true,emissive:0xffffff,emissiveIntensity:0});
-  mallMaterial.onBeforeCompile=s=>{
-    s.vertexShader='attribute vec4 aFac; varying float vMallKind; varying vec2 vMallUV;\n'+s.vertexShader;
-    s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvMallKind=mod(aFac.y,8.);vMallUV=uv;');
-    s.fragmentShader='varying float vMallKind; varying vec2 vMallUV;\n'+s.fragmentShader;
-    s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-      float mallBand=mod(vMallUV.y,6.);
-      float mallGlass=step(1.2,mallBand)*step(mallBand,4.8)*step(.10,fract(vMallUV.x));
-      if(vMallKind<3.5)diffuseColor.rgb=mix(vec3(.76,.77,.73),vec3(.16,.26,.29),mallGlass);
-      else diffuseColor.rgb*=.94+.06*sin(vMallUV.x*1.2)*sin(vMallUV.y*.8);`);
-    s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=vMallKind<3.5?mallGlass*.16:0.;');
-  };
-  mallMaterial.customProgramCacheKey=()=> 'cityx-retail-v1';
-  const treeGeo=new THREE.CylinderGeometry(.18,.30,3,5),leafGeo=new THREE.IcosahedronGeometry(2.2,1),lampGeo=new THREE.CylinderGeometry(.09,.14,6,5),glowGeo=new THREE.BoxGeometry(.65,.18,.4);
-  const signGeo=new THREE.PlaneGeometry(1.1,.6),signCanvas=document.createElement('canvas');signCanvas.width=128;signCanvas.height=64;
-  const signCtx=signCanvas.getContext('2d');signCtx.fillStyle='#28617a';signCtx.fillRect(0,0,128,64);signCtx.strokeStyle='#f0eee3';signCtx.lineWidth=7;
-  signCtx.beginPath();signCtx.moveTo(22,32);signCtx.lineTo(103,32);signCtx.moveTo(82,14);signCtx.lineTo(103,32);signCtx.lineTo(82,50);signCtx.stroke();
-  const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;
-  const propMaterials=[new THREE.MeshLambertMaterial({color:0x675344}),new THREE.MeshLambertMaterial({color:0x46724b}),new THREE.MeshLambertMaterial({color:0x65717a}),new THREE.MeshBasicMaterial({color:0xffe2a8}),new THREE.MeshLambertMaterial({map:signTexture,side:THREE.DoubleSide})];
+  const materials=createCityxMaterials(fabricMaterial()),props=createCityxPropAssets();
   let serial=0,lastSelect=-1,labelTick=0,disposed=false;
   const state={ready:true,error:null,workerFailures:0,warmupMs:0};const warmMaterials=[];
   worker.onmessage=({data:m})=>{const r=requests.get(m.id);if(!r)return;requests.delete(m.id);r.cleanup();m.error?r.reject(Error(m.error)):r.resolve(m.tile);};
@@ -49,13 +31,13 @@ export async function createCityx({scene,world,horizon,tier,renderer,camera,rend
     try{return renderer.compileAsync(mesh,camera,scene);}finally{renderer.setRenderTarget(previous);}
   }
   function materialFor(kind,tile){
-    const mat=clone(kind==='buildings'?fabricMaterial():kind==='mall'?mallMaterial:kind==='ground'?groundMaterial:world.roadNet.material);
+    const mat=clone(kind==='buildings'?materials.facade:kind==='mall'?materials.mall:kind==='ground'?materials.surface:world.roadNet.material);
     patchCityxDetail(mat,handoff,tile,{ground:kind==='ground',
       minRadius:/^(roads|sidewalk)$/.test(kind)?manifest.roadAudit.roadSeam:0,
       maxRadius:/Band$/.test(kind)?manifest.roadAudit.roadSeam:0});return mat;
   }
   async function warmup(target){
-    const begin=performance.now(),previous=renderer.getRenderTarget(),warmGeometry=[];
+    const begin=performance.now(),previous=renderer.getRenderTarget(),warmGeometry=[],warmInstances=[];
     if(target)renderer.setRenderTarget(target);
     try{
       const promises=withBuildRandom(()=>{
@@ -65,14 +47,14 @@ export async function createCityx({scene,world,horizon,tier,renderer,camera,rend
         for(const kind of ['buildings','mall','ground','roads','roadsBand']){
           const material=materialFor(kind,tile);warmMaterials.push(material);const mesh=new THREE.Mesh(geometry,material);mesh.receiveShadow=true;meshes.push(mesh);
         }
-        for(let k=0;k<5;k++){
-          const material=clone(propMaterials[k]);patchCityxDetail(material,handoff,tile,{anchorCell:true});warmMaterials.push(material);
-          meshes.push(new THREE.InstancedMesh([treeGeo,leafGeo,lampGeo,glowGeo,signGeo][k],material,1));
+        for(let k=0;k<4;k++){
+          const material=clone(props.material);patchCityxDetail(material,handoff,tile,{anchorCell:true});warmMaterials.push(material);
+          const mesh=new THREE.InstancedMesh(props.geometries[k],material,1);warmInstances.push(mesh);meshes.push(mesh);
         }
         return meshes.map(compileMesh);
       });
       await Promise.all(promises);
-    }finally{for(const g of warmGeometry)g.dispose();renderer.setRenderTarget(previous);state.warmupMs=performance.now()-begin;}
+    }finally{for(const mesh of warmInstances)mesh.dispose();for(const g of warmGeometry)g.dispose();renderer.setRenderTarget(previous);state.warmupMs=performance.now()-begin;}
   }
   function* build(tile,data){
     const group=new THREE.Group();group.name=`cityx_${tile.key}`;const ownedGeo=[],ownedMat=[],facades=[];
@@ -88,13 +70,13 @@ export async function createCityx({scene,world,horizon,tier,renderer,camera,rend
         const mesh=new THREE.Mesh(geo,mat);mesh.name=`cityx_${kind}`;mesh.receiveShadow=true;group.add(mesh);
         yield compileMesh(mesh);
       }
-      const trees=data.props.filter(p=>p[2]===0),lamps=data.props.filter(p=>p[2]===1);
-      for(let k=0;k<5;k++){
-        const records=k<2?trees:lamps;if(!records.length)continue;
-        const mat=clone(propMaterials[k]);ownedMat.push(mat);patchCityxDetail(mat,handoff,tile,{anchorCell:true});
-        const g=[treeGeo,leafGeo,lampGeo,glowGeo,signGeo][k],mesh=new THREE.InstancedMesh(g,mat,records.length),dummy=new THREE.Object3D();
+      const trees=data.props.filter(p=>p[2]===0),lamps=data.props.filter(p=>p[2]===1),furniture=data.props.filter(p=>p[2]===2);
+      for(let k=0;k<4;k++){
+        const records=k<2?trees:k===2?lamps:furniture;if(!records.length)continue;
+        const mat=clone(props.material);ownedMat.push(mat);patchCityxDetail(mat,handoff,tile,{anchorCell:true});
+        const g=props.geometries[k],mesh=new THREE.InstancedMesh(g,mat,records.length),dummy=new THREE.Object3D();
         for(let i=0;i<records.length;i++){
-          const [x,z]=records[i];dummy.position.set(x,2+[1.5,4.8,3,6.1,2.6][k],z);dummy.rotation.y=records[i][3];
+          const [x,z]=records[i];dummy.position.set(x,2,z);dummy.rotation.y=records[i][3]+(k===2?Math.PI:0);
           dummy.scale.setScalar(k<2?.9+((i*7)%9)/30:1);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
         }
         mesh.instanceMatrix.needsUpdate=true;mesh.name=`cityx_props_${k}`;mesh.userData.noCull=true;mesh.computeBoundingSphere();group.add(mesh);
@@ -111,7 +93,7 @@ export async function createCityx({scene,world,horizon,tier,renderer,camera,rend
   },
     publish(key,value){groups.set(key,value);scene.add(value.group);handoff.add(key);},
     remove(key,value){handoff.remove(key);scene.remove(value.group);groups.delete(key);value.dispose();}});
-  const label=document.createElement('div');label.textContent='Trung tâm thương mại';label.setAttribute('aria-hidden','true');
+  const label=document.createElement('div');label.className='cityx-label';label.textContent='Trung tâm thương mại';label.setAttribute('aria-hidden','true');
   Object.assign(label.style,{display:'none',position:'fixed',padding:'5px 10px',borderRadius:'6px',background:'#f2ecdd',color:'#243d49',font:'600 14px sans-serif',pointerEvents:'none',zIndex:'5',transform:'translate(-50%,-100%)'});document.body.append(label);
   const projected=new THREE.Vector3();
   function update(player,camera,night,dt){
@@ -119,7 +101,7 @@ export async function createCityx({scene,world,horizon,tier,renderer,camera,rend
     if(performance.now()-lastSelect>250){loader.update(player,camera.position);lastSelect=performance.now();}
     loader.pump();handoff.update(dt);
     for(const value of groups.values())for(const m of value.facades)m.emissiveIntensity=fabricMaterial().emissiveIntensity;
-    propMaterials[3].color.setHex(night>.1?0xffe2a8:0xbec7c3);
+    props.night.value=night;
     labelTick+=dt;if(labelTick>.2){labelTick=0;const mall=manifest.mall[0];let visible=false;
       if(mall&&groups.has(`${Math.floor(mall.x/CITYX_TILE)},${Math.floor(mall.z/CITYX_TILE)}`)&&Math.hypot(camera.position.x-mall.x,camera.position.z-mall.z)<650){
         projected.set(mall.x,23,mall.z).project(camera);visible=projected.z>-1&&projected.z<1&&Math.abs(projected.x)<1&&Math.abs(projected.y)<1;
@@ -149,7 +131,7 @@ export async function createCityx({scene,world,horizon,tier,renderer,camera,rend
       }
     }
   }
-  function dispose(){if(disposed)return;disposed=true;loader.dispose();worker.terminate();for(const r of requests.values()){r.cleanup();r.reject(Error('CITYX disposed'));}requests.clear();handoff.dispose();horizon.setCityxHandoff(null);label.remove();groundMaterial.dispose();mallMaterial.dispose();for(const g of [treeGeo,leafGeo,lampGeo,glowGeo,signGeo])g.dispose();for(const m of [...propMaterials,...warmMaterials])m.dispose();signTexture.dispose();}
-  return {update,warmup,collide,topAt,dispose,stats:()=>({...state,...loader.stats(),handoff:handoff.stats(),sourceBuildings:manifest.buildings,mall:manifest.mall,roadAudit:manifest.roadAudit})};
+  function dispose(){if(disposed)return;disposed=true;loader.dispose();worker.terminate();for(const r of requests.values()){r.cleanup();r.reject(Error('CITYX disposed'));}requests.clear();handoff.dispose();horizon.setCityxHandoff(null);label.remove();materials.dispose();props.dispose();for(const m of warmMaterials)m.dispose();}
+  return {update,warmup,collide,topAt,dispose,stats:()=>({...state,...loader.stats(),handoff:handoff.stats(),night:props.night.value,sourceBuildings:manifest.buildings,mall:manifest.mall,roadAudit:manifest.roadAudit,alleys:manifest.alleys})};
   });
 }

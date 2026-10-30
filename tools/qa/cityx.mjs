@@ -16,7 +16,19 @@ try{
   if(A.get('flag','1')==='1')await g.pg.waitForFunction(()=>window.__hp.cityx||window.__hp.cityxError,null,{timeout:30000});
   await g.pg.evaluate(()=>{[...document.querySelectorAll('#resident-coach button')].find(b=>/Làm sau|Later/.test(b.textContent))?.click();document.querySelector('[data-coach="resident.later"]')?.click();});
   await g.cleanUI();
-  const views=A.has('smoke')?[{id:'mall_day',x:4,z:2800,yaw:.7,pitch:.55,dist:330}]:[
+  if(A.has('details'))await g.pg.addStyleTag({content:'body > :not(#scene):not(.cityx-label){visibility:hidden !important}'});
+  const detailViews=[
+    {id:'main_street',x:124,z:2470,yaw:Math.PI,pitch:.13,dist:17},
+    {id:'alley',x:-37.9,z:2362.4,yaw:2.86,pitch:.12,dist:12},
+    {id:'mall_entrance',x:-188.4,z:2767.5,yaw:-Math.PI/2,pitch:.20,dist:24},
+    {id:'mall',x:4,z:2800,yaw:.7,pitch:.55,dist:330},
+    {id:'hlod_seam',x:800,z:1440,yaw:.6,pitch:.65,dist:730},
+    {id:'far_city',x:900,z:1800,yaw:.8,pitch:.65,dist:6500},
+    {id:'core_street',x:-24,z:1201,yaw:Math.PI,pitch:.13,dist:17},
+    {id:'core_alley',x:-518,z:901,yaw:.4,pitch:.12,dist:16},
+    {id:'core_public',x:0,z:0,yaw:.7,pitch:.45,dist:100},
+  ].flatMap(v=>[{...v,id:v.id+'_day'},{...v,id:v.id+'_night',night:true}]);
+  const views=A.has('details')?detailViews:A.has('smoke')?[{id:'mall_day',x:4,z:2800,yaw:.7,pitch:.55,dist:330}]:[
     {id:'mall_day',x:4,z:2800,yaw:.7,pitch:.55,dist:330},
     {id:'mall_night',x:4,z:2800,yaw:.7,pitch:.55,dist:330,night:true},
     {id:'new_street',x:720,z:2000,yaw:-.5,pitch:.32,dist:95},

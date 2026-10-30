@@ -1,5 +1,5 @@
 // Paired real-Chrome measurements. One browser at a time, always openGame/gpulock.
-// Hosts: cityx_host.mjs (pinned tonghop 17520, current source 17521).
+// Hosts: cityx_host.mjs (CITYX-1 @86f3fe12 17520, current source 17521).
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -10,9 +10,10 @@ const A=args(),mode=A.get('mode','core'),out=path.resolve(A.get('out','C:/Users/
 fs.mkdirSync(out,{recursive:true});
 const tiers=A.get('tiers','2,3').split(',').map(Number),pairs=+A.get('pairs','4'),file=path.join(out,mode+'.json');
 const revision=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
-const runtimeFiles=['main','world','footprints','roadnet','horizon_city','cityx','cityx_policy','cityx_loader','cityx_handoff','cityx_worker','cityx_collision'];
-const sourceHash=createHash('sha256').update(runtimeFiles.map(f=>fs.readFileSync(`js/${f}.js`,'utf8').replace(/\r\n/g,'\n')).join('\n')).digest('hex');
+const runtimeFiles=['main','world','footprints','roadnet','horizon_city','cityx','cityx_policy','cityx_loader','cityx_handoff','cityx_worker','cityx_collision','cityx_materials','cityx_resources'];
+const sourceHash=createHash('sha256').update(runtimeFiles.map(f=>fs.readFileSync(`js/${f}.js`,'utf8').replace(/\r\n/g,'\n')).join('\n')).update(fs.readFileSync('content/cityx/manifest.json')).digest('hex');
 const report=fs.existsSync(file)&&A.has('resume')?JSON.parse(fs.readFileSync(file,'utf8')):{mode,revision,sourceHash,at:new Date().toISOString(),runs:[],method:'Fresh browsers, seed 314159, clear/noon, HUD visible. Completed main-scene render intervals (60fps cap), not compositor passes or raw RAF. Host CPU before launch is background; during samples includes this browser. WDDM is process allocation, not exact mesh VRAM. Route has one explicitly labelled initial bike/position fixture, then real keyboard only.'};
+report.baseline='86f3fe12';report.logicalCpus=os.cpus().length;report.pairOrder='AB, BA, AB; no quiet-host gate and no load exclusions';
 if(report.sourceHash!==sourceHash)throw Error('Resume requires identical runtime sources');
 const save=()=>fs.writeFileSync(file,JSON.stringify(report,null,2)+'\n');
 const times=()=>os.cpus().reduce((a,c)=>({idle:a.idle+c.times.idle,total:a.total+Object.values(c.times).reduce((x,y)=>x+y,0)}),{idle:0,total:0});
@@ -83,13 +84,13 @@ async function drive(g,row){
   row.after=await snapshot(p);row.wddmAfter=await wddm(g);await p.screenshot({path:path.join(out,`${row.id}-end.png`)});
 }
 const queue=[];
-for(const tier of tiers)for(let pair=0;pair<pairs;pair++)for(const variant of mode==='identity'?(pair%2?['off','baseline']:['baseline','off']):mode==='route'?['on']:(pair%2?['on','off']:['off','on']))queue.push({tier,pair,variant,id:`t${tier}-p${pair}-${variant}`});
+for(const tier of tiers)for(let pair=0;pair<pairs;pair++)for(const variant of mode==='identity'?(pair%2?['off','baseline']:['baseline','off']):mode==='route'?(pair%2?['on','baseline']:['baseline','on']):(pair%2?['on','off']:['off','on']))queue.push({tier,pair,variant,id:`t${tier}-p${pair}-${variant}`});
 let game;
 try{
  for(const item of queue){
   if(report.runs.some(r=>r.id===item.id&&r.done))continue;
   const row={...item,at:new Date().toISOString(),backgroundCpu:[],hostCpu:[]};report.runs.push(row);save();console.log('start',mode,row.id);
-  game=await openGame({port:row.variant==='baseline'?17520:17521,quality:'auto',seed:314159,extra:`&qaTier=${row.tier}&cityx=${row.variant==='on'?1:0}&assetsrc=pages&weather=clear&time=12&timefreeze=1&server=`,blockServiceWorkers:true,captureNetwork:true,beforeLaunch:async()=>{for(let i=0;i<3;i++)row.backgroundCpu.push(await cpuSample());},beforeNavigate:async p=>{
+  game=await openGame({port:row.variant==='baseline'?17520:17521,quality:'auto',seed:314159,extra:`&qaTier=${row.tier}&cityx=${mode==='route'||row.variant==='on'?1:0}&assetsrc=pages&weather=clear&time=12&timefreeze=1&server=`,blockServiceWorkers:true,captureNetwork:true,beforeLaunch:async()=>{for(let i=0;i<3;i++)row.backgroundCpu.push(await cpuSample());},beforeNavigate:async p=>{
     if(mode!=='identity')return;
     // Read the real fabric buffers immediately before its existing CPU release.
     // Preserve release and upload behavior in both variants; the hashes outlive
@@ -111,6 +112,7 @@ try{
   row.errors=game.errors;row.failedResponses=game.failedResponses;row.networkFailures=game.networkFailures.map(e=>({path:new URL(e.url).pathname,error:e.error}));
   row.cityxRequests=game.networkRequests.map(u=>new URL(u).pathname).filter(u=>/\/cityx[/.]|\/cityx_/.test(u));
   row.done=true;save();console.log('done',row.id,JSON.stringify({fps:row.measure.fps,p95:row.measure.p95,stalls50:row.measure.stalls50,errors:row.errors.length,route:row.route?.completed}));await game.close();game=null;
+  if(row.errors.length||row.route&&!row.route.completed||row.after.cityxError||row.after.cityx?.errors?.length)process.exitCode=1;
  }
 }catch(e){report.failure=e.stack;save();throw e;}
 finally{await game?.close();save();}

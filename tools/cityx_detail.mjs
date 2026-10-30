@@ -1,0 +1,172 @@
+// CITYX-only offline geometry. OSM and Overture coordinates remain in metres.
+// Surface categories address one shared procedural atlas; no per-cell textures.
+import {Grid,bbox,centroid,segDist,pointInPoly,absArea} from './bgeom.mjs';
+export const SURFACE={concrete:0,brick:1,grass:2,soil:3,asphalt:4,pavers:5,curb:6,paint:7};
+export function detailContext({roads,alleys,areas=[],buildings,height,isWater,nearJunction}){
+  const segments=[],grid=new Grid(60),bg=new Grid(40);
+  buildings.forEach((b,i)=>bg.insert(i,bbox(b[0])));
+  for(const [list,isAlley]of [[roads,false],[alleys,true]])for(const r of list){let start=0;
+    for(let i=1;i<r.pts.length;i++){
+      const a=r.pts[i-1],b=r.pts[i],length=Math.hypot(b[0]-a[0],b[1]-a[1]);if(length<.05)continue;
+      const s={a,b,r,alley:isAlley,start,length,dx:(b[0]-a[0])/length,dz:(b[1]-a[1])/length};start+=length;
+      const id=segments.length;segments.push(s);grid.insert(id,bbox([a,b]));
+    }
+  }
+  const query=(bb,pad=0)=>{const ids=[];grid.query([bb[0]-pad,bb[1]-pad,bb[2]+pad,bb[3]+pad],i=>ids.push(i));return ids.map(i=>segments[i]);};
+  const width=r=>r.w>0?r.w/2:({p:6.5,s:5,t:4,r:2.75,w:1.75,h:1.5}[r.c]||2.75);
+  function front(P){
+    let best={edge:0,distance:Infinity,score:Infinity,rc:1,source:0,alley:false};
+    const [cx,cz]=centroid(P);
+    for(const s of query(bbox(P),45))for(let i=0;i<P.length;i++){
+      if(absArea(P)>20000&&s.alley)continue;
+      const a=P[i],b=P[(i+1)%P.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<1)continue;
+      const x=(a[0]+b[0])/2,z=(a[1]+b[1])/2,nx=-(b[1]-a[1])/l,nz=(b[0]-a[0])/l;
+      const t=Math.max(0,Math.min(1,((x-s.a[0])*s.dx+(z-s.a[1])*s.dz)/s.length));
+      const qx=s.a[0]+t*s.length*s.dx,qz=s.a[1]+t*s.length*s.dz,dist=Math.hypot(qx-x,qz-z);
+      // A front faces its street; a shared party wall must not become the shop.
+      if((qx-x)*nx+(qz-z)*nz<dist*.45||(qx-cx)*(x-cx)+(qz-cz)*(z-cz)<0)continue;
+      const score=dist+(s.alley?0:1.5)-(absArea(P)>20000?Math.min(l,35)*.12:0);
+      if(score<best.score)best={edge:i,distance:dist,score,rc:s.alley?2:'ps'.includes(s.r.c)?0:1,source:s.r.id||0,alley:s.alley};
+    }return best;
+  }
+  function blocked(x,z,pad=0){let hit=false;bg.query([x-pad,z-pad,x+pad,z+pad],i=>{
+    const P=buildings[i][0];if(pointInPoly(P,x,z)||pad>0&&P.some((a,j)=>segDist(x,z,...a,...P[(j+1)%P.length])<pad))hit=true;
+  });return hit;}
+  return {segments,query,width,front,blocked,bg,buildings,areas,height,isWater,nearJunction};
+}
+export function detailBuffer(){return {position:[],normal:[],uv:[],color:[],aFac:[],aFp:[],index:[]};}
+function quad(g,P,kind,color=[255,255,255],uv=null){
+  const a=P[0],b=P[1],c=P[2],u=b.map((v,i)=>v-a[i]),v=c.map((q,i)=>q-a[i]);
+  let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n);n=n.map(q=>q/(l||1));
+  const start=g.position.length/3;
+  for(let i=0;i<4;i++){g.position.push(...P[i]);g.normal.push(...n);g.uv.push(...(uv?.[i]||[P[i][0]/4,P[i][2]/4]));g.color.push(...color);g.aFac.push(0,0,kind,0);g.aFp.push(0,0,0,0);}
+  g.index.push(start,start+1,start+2,start,start+2,start+3);
+}
+export function surfaceStrip(g,a,b,half,kind,height,lift=.045){
+  const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.05)return;
+  const nx=-dz/l*half,nz=dx/l*half;
+  quad(g,[[a[0]+nx,a[1]+nz],[b[0]+nx,b[1]+nz],[b[0]-nx,b[1]-nz],[a[0]-nx,a[1]-nz]].map(([x,z])=>[x,height(x,z)+lift,z]),kind);
+}
+function rect(g,cx,cz,w,d,kind,height,lift=.045,angle=0){
+  const co=Math.cos(angle),si=Math.sin(angle);
+  quad(g,[[-w/2,-d/2],[-w/2,d/2],[w/2,d/2],[w/2,-d/2]].map(([x,z])=>{const X=cx+x*co-z*si,Z=cz+x*si+z*co;return [X,height(X,Z)+lift,Z];}),kind);
+}
+export function tileSurfaces(t,ctx,T=450){
+  const g=detailBuffer(),{height,isWater,width}=ctx,x0=t.x*T,z0=t.z*T,bb=[x0,z0,x0+T,z0+T];
+  const local=ctx.query(bb,32),areas=ctx.areas.filter(a=>{const b=bbox(a.pts);return b[0]<bb[2]&&b[2]>bb[0]&&b[1]<bb[3]&&b[3]>bb[1];}),at=(s,d,off=0)=>[s.a[0]+s.dx*d-s.dz*off,s.a[1]+s.dz*d+s.dx*off];
+  for(let x=x0;x<x0+T;x+=15)for(let z=z0;z<z0+T;z+=15){
+    const cx=x+7.5,cz=z+7.5,ids=[];ctx.bg.query([cx-35,cz-35,cx+35,cz+35],i=>ids.push(i));
+    const nearBuilding=ids.some(i=>{const b=bbox(ctx.buildings[i][0]);return cx>b[0]-8&&cx<b[2]+8&&cz>b[1]-8&&cz<b[3]+8;});
+    const rd=local.reduce((d,s)=>Math.min(d,segDist(cx,cz,...s.a,...s.b)-width(s.r)),1000);
+    const area=areas.find(a=>pointInPoly(a.pts,cx,cz));
+    const kind=height(cx,cz)<1?SURFACE.soil:area?area.kind:nearBuilding||rd<8?SURFACE.concrete:ids.length>10?SURFACE.soil:SURFACE.grass;
+    quad(g,[[x,z],[x,z+15],[x+15,z+15],[x+15,z]].map(([px,pz])=>[px,height(px,pz)+.015,pz]),kind);
+  }
+  t.alleys=[];t.nav=[];
+  for(const s of local){
+    const mid=at(s,s.length/2);if(Math.hypot(...mid)<1849||isWater(...mid))continue;
+    if(s.alley){
+      if(ctx.blocked(...mid,.1))continue;
+      surfaceStrip(g,s.a,s.b,s.r.w/2,SURFACE.concrete,height,.065);
+      if(mid[0]>=x0&&mid[0]<x0+T&&mid[1]>=z0&&mid[1]<z0+T){t.alleys.push({id:s.r.id,kind:s.r.kind,w:s.r.w,a:s.a,b:s.b});t.nav.push([...s.a,...s.b,s.r.w,1]);}
+      continue;
+    }
+    const hw=width(s.r),sw=s.r.sw??({p:3.64,s:3.5,t:3,r:2,w:0}[s.r.c]||0);
+    if(!'pstr'.includes(s.r.c))continue;
+    for(let d=0;d<s.length;d+=6){
+      const end=Math.min(d+6,s.length),m=at(s,(d+end)/2);if(ctx.nearJunction(...m,10))continue;
+      for(const side of [-1,1])if(sw>=1.2){
+        const a=at(s,d,side*(hw+.12)),b=at(s,end,side*(hw+.12));
+        surfaceStrip(g,a,b,.13,SURFACE.curb,height,.21);
+        // Vertical kerb face, shared with the same atlas and draw call.
+        const A=[a[0],height(...a)+.04,a[1]],B=[b[0],height(...b)+.04,b[1]];
+        quad(g,[A,B,[B[0],B[1]+.17,B[2]],[A[0],A[1]+.17,A[2]]],SURFACE.curb);
+        const n=at(s,(d+end)/2,side*(hw+sw-.4));
+        if(Math.round((s.start+d)/6)%5===0&&!ctx.blocked(...n,.8))rect(g,...n,.8,3,SURFACE.grass,height,.09,Math.atan2(s.dz,s.dx)-Math.PI/2);
+        if(Math.round((s.start+d)/6)%5===1){const m=at(s,(d+end)/2,side*(hw+sw/2));if(!ctx.blocked(...m,.4))t.nav.push([...at(s,d,side*(hw+sw/2)),...at(s,end,side*(hw+sw/2)),sw-.5,0]);}
+      }
+    }
+    // Centre/lane paint is CITYX data, independent from the core road network.
+    for(let d=((2-s.start)%9+9)%9;d<s.length;d+=9){
+      const end=Math.min(d+3,s.length),p=at(s,(d+end)/2);if(ctx.nearJunction(...p,17))continue;
+      surfaceStrip(g,at(s,d),at(s,end),.075,SURFACE.paint,height,.092);
+      if(hw>6)for(const side of [-1,1])surfaceStrip(g,at(s,d,side*hw*.5),at(s,end,side*hw*.5),.065,SURFACE.paint,height,.093);
+    }
+    // Approach crossings use actual roadnet junctions, not every OSM subdivision.
+    for(const end of [0,s.length]){
+      const ep=at(s,end);if(!ctx.nearJunction(...ep,2))continue;
+      const dir=end===0?1:-1,cross=at(s,end+dir*10),stop=at(s,end+dir*14);
+      if(Math.hypot(...cross)<1860)continue;
+      const count=Math.floor((hw*2-1.3)/.85);
+      for(let j=0;j<count;j++){
+        const off=-hw+1+j*.85,a=[cross[0]-s.dz*off-s.dx*1.5,cross[1]+s.dx*off-s.dz*1.5],b=[a[0]+s.dx*3,a[1]+s.dz*3];
+        surfaceStrip(g,a,b,.22,SURFACE.paint,height,.095);
+      }
+      surfaceStrip(g,[stop[0]-s.dz*.3,stop[1]+s.dx*.3],[stop[0]-s.dz*(hw-.3),stop[1]+s.dx*(hw-.3)],.18,SURFACE.paint,height,.096);
+    }
+  }
+  for(let i=0;i<t.buildings.length;i++){
+    const b=t.buildings[i],front=t.fronts[i];if(b[2]>1||front[3]<0||front[3]>12)continue;
+    const a=b[0][front[0]],q=b[0][(front[0]+1)%b[0].length],l=Math.hypot(q[0]-a[0],q[1]-a[1]);if(l<1||l>16)continue;
+    const nx=-(q[1]-a[1])/l,nz=(q[0]-a[0])/l;
+    quad(g,[[a[0],a[1]],[a[0]+nx*1.2,a[1]+nz*1.2],[q[0]+nx*1.2,q[1]+nz*1.2],[q[0],q[1]]].map(([x,z])=>[x,height(x,z)+.075,z]),b[5]%2?SURFACE.brick:SURFACE.pavers);
+  }
+  // Forecourts and parking sit outside the real retail footprint. No raster imagery.
+  const malls=ctx.buildings.filter(b=>b[2]===7&&bbox(b[0])[0]<bb[2]+80&&bbox(b[0])[2]>bb[0]-80&&bbox(b[0])[1]<bb[3]+80&&bbox(b[0])[3]>bb[1]-80);
+  for(const b of malls){
+    const P=b[0],box=bbox(P);
+    for(let x=Math.max(x0,Math.floor((box[0]-28)/6)*6);x<Math.min(x0+T,box[2]+34);x+=6)for(let z=Math.max(z0,Math.floor((box[1]-30)/6)*6);z<Math.min(z0+T,box[3]+40);z+=6){
+      if(ctx.blocked(x+3,z+3,2.5)||isWater(x+3,z+3))continue;
+      if(local.some(s=>!s.alley&&segDist(x+3,z+3,...s.a,...s.b)<width(s.r)+1))continue;
+      const east=x>box[2]-1,kind=east||z>box[3]-1?SURFACE.asphalt:SURFACE.pavers;
+      rect(g,x+3,z+3,6,6,kind,height,.055);
+      if(kind===SURFACE.asphalt&&((Math.round(x/6)+Math.round(z/6))%7!==0)){
+        rect(g,x+3,z+.4,5.3,.12,SURFACE.paint,height,.10);rect(g,x+.4,z+3,.12,5.3,SURFACE.paint,height,.10);
+      }
+    }
+  }
+  t.meshes.ground=g;return g;
+}
+
+// Front-facing additions share the facade mesh, atlas and disposal ownership.
+export function facadeDetails(g,b,front,vertex,linear,MOD){
+  const [P,h,style,wall,,seed]=b;if((front.distance>22&&style!==7)||style===5)return;
+  const a=P[front.edge],q=P[(front.edge+1)%P.length],L=Math.hypot(q[0]-a[0],q[1]-a[1]);
+  const dx=(q[0]-a[0])/L,dz=(q[1]-a[1])/L,nx=-dz,nz=dx,top=2+h;
+  const F=(u,out,y)=>[a[0]+dx*u+nx*out,y,a[1]+dz*u+nz*out];
+  const face=(points,mod,color)=>{
+    const start=g.position.length/3,u=points[1].map((v,i)=>v-points[0][i]),v=points[2].map((q,i)=>q-points[0][i]);let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n);n=n.map(v=>v/(l||1));
+    points.forEach((p,i)=>vertex(g,p,n,[[0,0],[1,0],[1,1],[0,1]][i],linear(color),[seed&255,5,mod,seed&255]));g.index.push(start,start+1,start+2,start,start+2,start+3);
+  };
+  if(style===7){
+    for(let i=0;i<P.length;i++){
+      const a=P[i],b=P[(i+1)%P.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.1)continue;
+      const nx=-(b[1]-a[1])/l*.55,nz=(b[0]-a[0])/l*.55;
+      face([[a[0]+nx,top-.9,a[1]+nz],[b[0]+nx,top-.9,b[1]+nz],[b[0]+nx,top+.25,b[1]+nz],[a[0]+nx,top+.25,a[1]+nz]],MOD.D_PLAIN,0xc9c7ba);
+      face([[a[0],top+.25,a[1]],[a[0]+nx,top+.25,a[1]+nz],[b[0]+nx,top+.25,b[1]+nz],[b[0],top+.25,b[1]]],MOD.R_TON,0xb3bcbb);
+    }
+    // Entrance canopy, fascia and columns follow the selected footprint edge.
+    const w=Math.min(32,L*.7),u=(L-w)/2,v=u+w;
+    face([F(u,0,6.5),F(v,0,6.5),F(v,8,6.5),F(u,8,6.5)],MOD.R_TON,0x9ba6a8);
+    face([F(u,8,6),F(v,8,6),F(v,8,6.5),F(u,8,6.5)],MOD.D_PLAIN,0xc7c3b6);
+    for(const t of [u+1,v-1]){
+      face([F(t-.25,7.5,2),F(t+.25,7.5,2),F(t+.25,7.5,6.4),F(t-.25,7.5,6.4)],MOD.D_PLAIN,0xd7d5cb);
+    }return;
+  }
+  if(L<2.5||L>15||h>23||seed%3===0)return;
+  const u=.22,v=L-.22,depth=front.alley?.48:.85;
+  for(let level=1;level<=Math.min(3,Math.floor((h-2)/3.3));level++){
+    const y=2+3.9+(level-1)*3.3;
+    face([F(u,0,y),F(u,depth,y),F(v,depth,y),F(v,0,y)],MOD.R_CONC,wall);
+    face([F(u,depth,y),F(v,depth,y),F(v,depth,y+.8),F(u,depth,y+.8)],seed%2?MOD.D_RAIL:MOD.D_BALW,wall);
+    face([F(u,0,y),F(u,0,y+.8),F(u,depth,y+.8),F(u,depth,y)],MOD.D_BALW,wall);
+    face([F(v,depth,y),F(v,depth,y+.8),F(v,0,y+.8),F(v,0,y)],MOD.D_BALW,wall);
+  }
+  // A small rooftop stair room or a sloping sheet-metal awning, deterministically.
+  if(seed%2){
+    face([F(u,-1,top+.06),F(v,-1,top+.06),F(v,-3,top+.7),F(u,-3,top+.7)],MOD.R_TON,0x7c9194);
+  }else{
+    face([F(u,-1,top),F(v*.65,-1,top),F(v*.65,-1,top+1.8),F(u,-1,top+1.8)],MOD.D_DOOR,wall);
+    face([F(u,-1,top+1.8),F(v*.65,-1,top+1.8),F(v*.65,-3,top+1.8),F(u,-3,top+1.8)],MOD.R_TERR,0xb17e67);
+  }
+}

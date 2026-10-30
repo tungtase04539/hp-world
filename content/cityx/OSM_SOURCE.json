@@ -1,0 +1,10 @@
+{
+  "at": "2026-10-30T04:29:34.826Z",
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "bbox": [20.8285, 106.6598, 20.866, 106.721],
+  "sha256": "6d46ac9b66c2a06b37a2f01f4ca80fa0ad00f69e916fd6733b843128058dac0a",
+  "elements": 5711,
+  "license": "ODbL 1.0",
+  "attribution": "OpenStreetMap contributors; https://www.openstreetmap.org/copyright",
+  "reproduce": "node tools/fetch_cityx.mjs <external response.json>; node tools/process_osm.mjs --cityx --region <external response.json>"
+}

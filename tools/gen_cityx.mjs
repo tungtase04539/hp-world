@@ -7,7 +7,7 @@ import {createHash} from 'node:crypto';
 import {gzipSync} from 'node:zlib';
 import {fileURLToPath} from 'node:url';
 import {CITYX_TILE as T,CITYX_CORE,CITYX_BOUNDS,cityxInBounds} from '../js/cityx_policy.js';
-import {ROADS_DT,MEDIANS,PARKS,BRIDGE_WAYS,CITYX_ROADS} from '../js/mapdata.js';
+import {ROADS_DT,MEDIANS,PARKS,BRIDGE_WAYS,CITYX_ROADS,CITYX_ALLEYS,CITYX_AREAS} from '../js/mapdata.js';
 import {groundHeightNoDeck,groundHeight,isWater,ELEVATED_RI,BRIDGES,waterSD} from '../js/terrain.js';
 import {buildRoadNet} from '../js/roadnet.js';
 import {trimRoadEnds} from '../js/roadgraph.js';
@@ -17,8 +17,10 @@ import {decodeRB,heightOf,WALL_PALETTE,ROOF_PALETTE,FLAG} from '../js/buildings_
 import {RB_B64} from '../js/buildings_real.js';
 import {buildFacadeAtlas,MOD} from '../js/facade_atlas.js';
 import {centroid,absArea,outward,Grid,overlapArea,bbox,clipHalf,segDist,pointInPoly} from './bgeom.mjs';
+import {detailContext,tileSurfaces,facadeDetails} from './cityx_detail.mjs';
 register('./cityx_node_loader.mjs',import.meta.url);
 const THREE=await import('three');
+const {createCityxPropAssets,cityxPropCost}=await import('../js/cityx_materials.js');
 buildFacadeAtlas(64,{layoutOnly:true});
 const {makeDeckIndex}=await import('../js/bridges.js');
 const sha=b=>createHash('sha256').update(b).digest('hex');
@@ -26,24 +28,27 @@ const round=v=>Math.round(v*100)/100;
 function query(grid,bb,pad=0){const ids=[];grid.query([bb[0]-pad,bb[1]-pad,bb[2]+pad,bb[3]+pad],id=>ids.push(id));return ids;}
 export function csvLine(s){const out=[];let value='',quoted=false;for(let i=0;i<s.length;i++){const c=s[i];if(c==='"'){if(quoted&&s[i+1]==='"'){value+='"';i++;}else quoted=!quoted;}else if(c===','&&!quoted){out.push(value);value='';}else value+=c;}out.push(value);return out;}
 function buffer(){return {position:[],normal:[],uv:[],color:[],aFac:[],aFp:[],index:[]};}
-function vertex(g,p,n,uv,color,fac){const i=g.position.length/3;g.position.push(...p);g.normal.push(...n);g.uv.push(...uv);g.color.push(...color);g.aFac.push(...fac);g.aFp.push(255,255,255,255);return i;}
+function vertex(g,p,n,uv,color,fac){const i=g.position.length/3;g.position.push(...p);g.normal.push(...n);g.uv.push(...uv);g.color.push(...color);g.aFac.push(...fac);g.aFp.push(0,0,0,0);return i;}
 const linear=hex=>new THREE.Color(hex).toArray().map(x=>Math.round(x*255));
-function extrude(g,b){
+function extrude(g,b,front){
   const [P,h,style,wall,roof,seed]=b,base=2,top=base+h,fl=Math.max(1,Math.round((h-3.9)/3.3+1));
-  const wc=linear(wall),rc=linear(roof),f=[seed&255,9,style,fl];
+  const wc=linear(wall),rc=linear(roof),big=style===2||style===3||style===4||style===6||style===7;
   for(let i=0;i<P.length;i++){
     const a=P[i],b=P[(i+1)%P.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.05)continue;
     const n=[-dz/L,0,dx/L],q=g.position.length/3;
+    const kind=i===front.edge?1:0,f=[seed&255,kind+(big?8:0)+front.rc*64,style+((seed>>>3)%3)*16,fl];
     vertex(g,[a[0],base,a[1]],n,[0,0],wc,f);vertex(g,[b[0],base,b[1]],n,[L/4,0],wc,f);
     vertex(g,[b[0],top,b[1]],n,[L/4,h],wc,f);vertex(g,[a[0],top,a[1]],n,[0,h],wc,f);
     g.index.push(q,q+1,q+2,q,q+2,q+3);
   }
   const q=g.position.length/3;
-  for(const p of P)vertex(g,[p[0],top,p[1]],[0,1,0],[p[0]/4,p[1]/4],rc,[seed&255,4,style===5?MOD.R_TON:MOD.R_CONC,fl]);
+  const roofMod=style===5||style===0&&seed%3===0?MOD.R_TON:seed%3===1?MOD.R_TERR:MOD.R_CONC;
+  for(const p of P)vertex(g,[p[0],top,p[1]],[0,1,0],[p[0]/4,p[1]/4],rc,[seed&255,4,roofMod,fl]);
   for(const tri of THREE.ShapeUtils.triangulateShape(P.map(p=>new THREE.Vector2(...p)),[])){
     // Three's 2D triangulation is CCW in XY; XZ needs the reverse winding.
     g.index.push(q+tri[0],q+tri[2],q+tri[1]);
   }
+  facadeDetails(g,b,front,vertex,linear,MOD);
 }
 const types={position:['Float32Array',3],normal:['Int8Array',3],uv:['Float32Array',2],color:['Uint8Array',3],aFac:['Uint8Array',4],aFp:['Uint8Array',4],aSurf:['Float32Array',4],aZeb:['Float32Array',2],index:['Uint32Array',1]};
 function pack(g){const out={};for(const [k,a]of Object.entries(g)){if(!a.length)continue;const [type,size]=types[k];const A=new globalThis[type](k==='normal'?Array.from(a,x=>round(x*127)):a);out[k]={type,size,data:Buffer.from(A.buffer).toString('base64')};}return out;}
@@ -90,7 +95,7 @@ export async function generate(csvFile,outDir){
   }
   if(missing)throw Error(`CITYX would change ${missing} core road triangles`);
   const segGrid=new Grid(60),segments=[];
-  roadDeps(true).roads.forEach(r=>{let start=0;r.pts.slice(1).forEach((b,i)=>{const a=r.pts[i];const id=segments.length;segments.push({a,b,r,start});start+=Math.hypot(b[0]-a[0],b[1]-a[1]);segGrid.insert(id,[Math.min(a[0],b[0])-20,Math.min(a[1],b[1])-20,Math.max(a[0],b[0])+20,Math.max(a[1],b[1])+20]);});});
+  [...roadDeps(true).roads,...CITYX_ALLEYS.map(r=>({...r,c:'h',sw:0}))].forEach(r=>{let start=0;r.pts.slice(1).forEach((b,i)=>{const a=r.pts[i];const id=segments.length;segments.push({a,b,r,start});start+=Math.hypot(b[0]-a[0],b[1]-a[1]);segGrid.insert(id,[Math.min(a[0],b[0])-20,Math.min(a[1],b[1])-20,Math.max(a[0],b[0])+20,Math.max(a[1],b[1])+20]);});});
   const D=decodeRB(RB_B64); // exact existing band; never touch the shared runtime D.dead.
   for(let b=0;b<D.nB;b++){
     const P=[];for(let v=D.vStart[b];v<D.vStart[b+1];v++)P.push([round(D.x[v]),round(D.z[v])]);
@@ -108,7 +113,8 @@ export async function generate(csvFile,outDir){
     if(!line)continue;const F=csvLine(line),wkt=F[ix('wkt')],m=wkt.match(/\(\(([^()]*)\)/);if(!m)continue;
     let P=m[1].split(',').map(s=>s.trim().split(/\s+/).map(Number)).map(([lo,la])=>[round((lo-106.68182)*ux),round(-(la-20.85750)*110574)]);P.pop();
     if(P.length<3)continue;let [x,z]=centroid(P);if(Math.hypot(x,z)<=1750||!cityxInBounds(x,z)||waterSD(x,z)<5||groundHeightNoDeck(x,z)<1)continue;
-    const BB=bbox(P),near=query(segGrid,BB,20);let changed=false;
+    const isRetail=F[ix('id')]===retailId;
+    const BB=bbox(P),near=isRetail?[]:query(segGrid,BB,20);let changed=false;
     for(const i of near){const {a,b,r}=segments[i];if(segDist(x,z,...a,...b)>100)continue;const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<1)continue;
       const nx=-dz/L,nz=dx/L,side=(x-a[0])*nx+(z-a[1])*nz>=0?1:-1;
       // Clip only segments whose projection overlaps the footprint, never the infinite continuation of a remote street.
@@ -122,46 +128,46 @@ export async function generate(csvFile,outDir){
     if(P.length<3||absArea(P)<6)continue;[x,z]=centroid(P);const bounds=bbox(P);
     if(query(occupancy,bounds).some(i=>overlapArea(P,polys[i])>absArea(P)*.5))continue;
     const index=polys.length;polys.push(P);occupancy.insert(index,bounds);sourceCount++;if(changed)clipped++;
-    const isRetail=F[ix('id')]===retailId;
     const cls=(F[ix('class')]+' '+F[ix('subtype')]+(isRetail?' retail':'')).toLowerCase(),area=absArea(P),seed=parseInt(sha(F[ix('id')]).slice(0,8),16)>>>0;
     let style=/industrial|warehouse|manufactur|shed/.test(cls)?5:/commercial|office|retail/.test(cls)?3:/education|medical|civic|hospital/.test(cls)?6:/apartments/.test(cls)?2:area>350?4:0;
-    const floors=Math.max(1,Math.min(30,Number(F[ix('num_floors')])||(/industrial/.test(cls)?1:2+seed%3)));
+    const floors=Math.max(1,Math.min(30,Number(F[ix('num_floors')])||(/industrial/.test(cls)?1:3+seed%3)));
     const height=Math.min(120,Math.max(3.9,Number(F[ix('height')])||(isRetail?18:heightOf(floors))));
-    if(isRetail)style=7;
+    if(isRetail)style=7;else if(style===4&&area>800)style=2;
     const wall=isRetail?0xe5e1d7:WALL_PALETTE[seed%WALL_PALETTE.length],roof=isRetail?0x89969b:ROOF_PALETTE[(seed>>>8)%ROOF_PALETTE.length];
     const b=[outward(P.map(p=>p.map(round))),round(height),style,wall,roof,seed&65535];buildings.push(b);
     if(area>12000&&/retail|commercial/.test(cls))mall.push({x:round(x),z:round(z),area:round(area),label:'Trung tâm thương mại'});
   }
   for(const b of buildings){const bb=bbox(b[0]);for(let x=Math.floor(bb[0]/T);x<=Math.floor(bb[2]/T);x++)for(let z=Math.floor(bb[1]/T);z<=Math.floor(bb[3]/T);z++)if(cityxInBounds((x+.5)*T,(z+.5)*T))tile(x,z).buildings.push(b);}
   for(const j of full.junctions)if(Math.hypot(j.x,j.z)>1600&&cityxInBounds(j.x,j.z))tile(Math.floor(j.x/T),Math.floor(j.z/T)).junctions.push(j);
-  // Deterministic paired tree/lamp sites, checked against road junctions and footprints.
+  const detail=detailContext({roads:roadDeps(true).roads,alleys:CITYX_ALLEYS,areas:CITYX_AREAS,buildings,height:groundHeightNoDeck,isWater,nearJunction:full.nearJunction});
+  // Deterministic tree/lamp sites, checked against road junctions and footprints.
   for(const {a,b,r,start}of segments){if(!'pstr'.includes(r.c))continue;const L=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;
     const hw=r.w>0?r.w/2:({p:6.5,s:5,t:4,r:2.75}[r.c]),sw=r.sw??({p:3.64,s:3.5,t:3,r:2}[r.c]);if(sw<1.4)continue;
-    for(let s=((16-start)%28+28)%28;s<L;s+=28)for(const side of [-1,1]){
+    for(let s=((12-start)%16+16)%16;s<L;s+=16)for(const side of [-1,1]){
       const x=round(a[0]+(b[0]-a[0])*s/L+nx*side*(hw+.75)),z=round(a[1]+(b[1]-a[1])*s/L+nz*side*(hw+.75));
       if(Math.hypot(x,z)<1840||!cityxInBounds(x,z)||isWater(x,z)||full.nearJunction(x,z,8))continue;
       const t=tile(Math.floor(x/T),Math.floor(z/T));if(t.buildings.some(b=>pointInPoly(b[0],x,z)))continue;
-      t.props.push([x,z,(Math.round((start+s)/28)&1),round(Math.atan2(nx*side,nz*side))]);
+      const site=Math.round((start+s)/16);
+      t.props.push([x,z,site%2,round(Math.atan2(nx*side,nz*side))]);
+      if(site%6===1){const fx=round(x+nx*side*.9),fz=round(z+nz*side*.9);if(!detail.blocked(fx,fz,.7))t.props.push([fx,fz,2,round(Math.atan2(nx*side,nz*side))]);}
     }
   }
-  fs.mkdirSync(outDir,{recursive:true});const manifest={version:1,tileSize:T,bounds:CITYX_BOUNDS,coreRadius:1600,
-    sources:{csvSha256:sha(raw),mapdataSha256:coreHash,rbSha256:sha(RB_B64)},roadAudit:{coreTrianglesRetained:coreTotal,coreTrianglesCompared:compared,coreOutsideExtension:coreTotal-compared,extraTriangles:extra,missingCoreTriangles:missing,coreRadius:1600,signallingRadius:1600,outerOSMPieces:CITYX_ROADS.length,roadSeam},
-    buildings:{bandAndExtension:buildings.length,rawAccepted:sourceCount,clipped},mall,tiles:[]};
+  fs.mkdirSync(outDir,{recursive:true});const manifest={version:2,tileSize:T,bounds:CITYX_BOUNDS,coreRadius:1600,
+    sources:{csvSha256:sha(raw),mapdataSha256:coreHash,rbSha256:sha(RB_B64),osmCityxSha256:sha(JSON.stringify([CITYX_ROADS,CITYX_ALLEYS,CITYX_AREAS]))},roadAudit:{coreTrianglesRetained:coreTotal,coreTrianglesCompared:compared,coreOutsideExtension:coreTotal-compared,extraTriangles:extra,missingCoreTriangles:missing,coreRadius:1600,signallingRadius:1600,outerOSMPieces:CITYX_ROADS.length,roadSeam},
+    buildings:{bandAndExtension:buildings.length,rawAccepted:sourceCount,clipped},alleys:{pieces:CITYX_ALLEYS.length,segments:0,navSegments:0,fronts:0},mall,tiles:[]};
+  const propAssets=createCityxPropAssets();
   for(const t of [...tiles.values()].sort((a,b)=>a.x-b.x||a.z-b.z)){
     if(Math.hypot((t.x+.5)*T,(t.z+.5)*T)+T*.71<1600)continue;
-    if(t.buildings.length){for(const b of t.buildings){const name=b[2]===7?'mall':'buildings';t.meshes[name]||=buffer();extrude(t.meshes[name],b);}}
-    const ground=buffer();for(let x=t.x*T;x<(t.x+1)*T;x+=15)for(let z=t.z*T;z<(t.z+1)*T;z+=15){
-      const P=[[x,z],[x,z+15],[x+15,z+15],[x+15,z]],q=ground.position.length/3;
-      for(const [px,pz]of P){const h=groundHeightNoDeck(px,pz),c=h<1?[83,102,90]:[102,108,96];vertex(ground,[px,h+.015,pz],[0,1,0],[px/15,pz/15],c,[0,0,0,0]);}
-      ground.index.push(q,q+1,q+2,q,q+2,q+3);
-    }t.meshes.ground=ground;
+    t.fronts=[];
+    if(t.buildings.length){for(const b of t.buildings){const name=b[2]===7?'mall':'buildings';t.meshes[name]||=buffer();const front=detail.front(b[0]);t.fronts.push([front.edge,front.source,front.rc,Number.isFinite(front.distance)?round(front.distance):-1]);if(front.alley)manifest.alleys.fronts++;extrude(t.meshes[name],b,front);}}
+    tileSurfaces(t,detail,T);manifest.alleys.segments+=t.alleys.length;manifest.alleys.navSegments+=t.nav.length;
     let triangles=0,bytes=0,calls=0;for(const [k,g]of Object.entries(t.meshes)){const c=cost(g);triangles+=c.triangles;bytes+=c.bytes;calls++;t.meshes[k]=pack(g);}
     // Instance geometries/matrices included conservatively (four meshes, shared geometry counted per cell).
-    const propTriangles=t.props.length*120;triangles+=propTriangles;bytes+=t.props.length*5*64+16384;calls+=t.props.length?5:0;
+    const propCost=cityxPropCost(t.props,propAssets.geometries);triangles+=propCost.triangles;bytes+=propCost.bytes;calls+=propCost.calls;
     const content=gzipSync(JSON.stringify(t),{level:9}),file=`${t.x}_${t.z}.json.gz`;fs.writeFileSync(path.join(outDir,file),content);
     manifest.tiles.push({key:t.key,x:t.x,z:t.z,file,triangles,bytes,calls,downloadBytes:content.length,sha256:sha(content),buildings:t.buildings.length,props:t.props.length});
   }
-  fs.writeFileSync(path.join(outDir,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
+  propAssets.dispose();fs.writeFileSync(path.join(outDir,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
   console.log(JSON.stringify({tiles:manifest.tiles.length,buildings:manifest.buildings,mall,roads:manifest.roadAudit,downloadMiB:manifest.tiles.reduce((s,t)=>s+t.downloadBytes,0)/1048576,ms:Math.round(performance.now()-started)},null,2));return manifest;
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
