@@ -37,7 +37,7 @@ import {
 } from './buildings_data.js';
 import { claimAt, claimOverlapFrac } from './claims.js';
 import * as RBM from './buildings_real.js';   // RB_PARK_KEEP (namespace: thiếu export → undefined)
-import { buildFacadeAtlas, MOD, ATLAS_N, ATLAS_ROWS, SIGN_CELLS, SIGN_EXT, SIGN_Y, PANEL_CELLS, BLADE_CELLS, BILL_CELLS } from './facade_atlas.js';
+import { buildFacadeAtlas, MOD, ATLAS_N, ATLAS_ROWS, SIGN_CELLS, SIGN_EXT, SIGN_Y, SHUTTER_FOOT_GAP, PANEL_CELLS, BLADE_CELLS, BILL_CELLS } from './facade_atlas.js';
 import { overlayFacadeImages, glassMembership } from './facade_image.js';
 import { FEF, FEZ, FE_OBS, FE_PANO } from './facade_evidence.js';
 import { TIER } from './device.js';
@@ -614,7 +614,7 @@ vec4 fabSample(float m, vec2 f, vec2 gx, vec2 gy){
   vec2 auv = (cell + clamp(f, vec2(ins), vec2(1.0 - ins))) / N2;
   vec2 gxa = gxp / vec2(${size}.0, ${HGT}.0), gya = gyp / vec2(${size}.0, ${HGT}.0);
   fabGlass = 0.0;
-  if (${UPPER_GLSL} || ${DETAIL_GLASS_GLSL}) {
+  if (${UPPER_GLSL} || ((${DETAIL_GLASS_GLSL}) && emissive.r > 0.0)) {
 ${gl1 ? `#ifdef GL_EXT_shader_texture_lod
     fabGlass = texture2DGradEXT(uGlassMap, auv, gxa, gya).r;
 #else
@@ -854,7 +854,7 @@ ${B5 ? '    ' + MOD_WORD_GLSL : ''}
   // ánh đèn nhân với chính texture (rèm/nội thất/hàng hoá vẫn đọc được, không thành ô trắng loá)
   float lit = step(litP, h21(vec2(seed * 31.7 + cellKey, 4.1)));
   // Closed metal stays dark; preserve the sign band and the open foot gap.
-  lit *= (isG < 0.5 ? 1.0 : abs(m - ${MOD.G_WARE}.0) < 0.5 ? 0.0 : abs(m - ${MOD.G_SHUT0}.0) < 0.5 ? step(2.95 / 3.9, f.y) : abs(m - ${MOD.G_SHUT1}.0) < 0.5 ? 1.0 - step(0.6 / 3.9, f.y) + step(2.95 / 3.9, f.y) : 1.0);
+  lit *= (isG < 0.5 ? 1.0 : abs(m - ${MOD.G_WARE}.0) < 0.5 ? 0.0 : abs(m - ${MOD.G_SHUT0}.0) < 0.5 ? step(${SIGN_Y[0].toFixed(2)} / ${GROUND_H.toFixed(2)}, f.y) : abs(m - ${MOD.G_SHUT1}.0) < 0.5 ? 1.0 - step(${SHUTTER_FOOT_GAP.toFixed(2)} / ${GROUND_H.toFixed(2)}, f.y) + step(${SIGN_Y[0].toFixed(2)} / ${GROUND_H.toFixed(2)}, f.y) : 1.0);
   // Detail WALL/KEEP edges can interpolate to GLASS. Use the same filtered
   // membership as upper windows for emission only; day colour/reflection stay exact.
   float nightGlass = (${DETAIL_GLASS_GLSL}) ? clamp(fabGlass, 0.0, 1.0) : (gW / sum);
@@ -885,7 +885,7 @@ ${B5 ? '    ' + MOD_WORD_GLSL : ''}
 #endif`)
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= fabAO; reflectedLight.directDiffuse *= mix(1.0, fabAO, 0.35);');
   };
-  m.customProgramCacheKey = () => (FABV6 ? 'fabric_v5fy_' : 'fabric_v7b_') + size + '_nightfix1' + (W7R ? '_r' + W7R + '_' + Object.values(B3P).join('_') : '');   // WP7-B rest: + mặt nạ gói   // WP7-B: bộ màu COL_V7 (?fabv=6 = khoá cũ)   // 2026-10-15 FG5 bỏ G_HOME1 (trước 'fabric_v5fx_'); sửa hồi quy W5 (phong hoá + sáng cửa mở) — trước 'fabric_v5ab_'; tích hợp W5: A (fabric_v5a_) + B (fabric_v5b2_) cùng đổi shader → khoá MỚI
+  m.customProgramCacheKey = () => (FABV6 ? 'fabric_v5fy_' : 'fabric_v7b_') + size + '_nightfix2' + (W7R ? '_r' + W7R + '_' + Object.values(B3P).join('_') : '');   // WP7-B rest: + mặt nạ gói   // WP7-B: bộ màu COL_V7 (?fabv=6 = khoá cũ)   // 2026-10-15 FG5 bỏ G_HOME1 (trước 'fabric_v5fx_'); sửa hồi quy W5 (phong hoá + sáng cửa mở) — trước 'fabric_v5ab_'; tích hợp W5: A (fabric_v5a_) + B (fabric_v5b2_) cùng đổi shader → khoá MỚI
   _mat = m;
   return m;
 }

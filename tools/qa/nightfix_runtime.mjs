@@ -40,7 +40,6 @@ for(const tile of manifest.tiles){
   const levels=Array.from(r.value.levels);
   rows.push({key:tile.key,lamps:points.length,matched:r.value.matched,yields,
     oldBelowWalking:levels.filter(y=>oldBase+before.poolOffset<y).length,
-    newAboveWalking:levels.filter(y=>y+after.poolOffset>y).length,
     minSurface:levels.length?Math.min(...levels):null,maxSurface:levels.length?Math.max(...levels):null});
   timeouts.push({key:tile.key,downloadBytes:tile.downloadBytes,beforeMs:oldTimeout,afterMs:cityxLoadTimeout(tile)});
 }

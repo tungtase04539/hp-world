@@ -23,6 +23,17 @@ test('surface work yields in bounded batches and releases cleanly on cancellatio
   assert.equal(iterator.return().done,true);assert.equal(iterator.next().done,true);
 });
 
+test('walking sampler treats non-indexed vertices as sequential triangles',()=>{
+  const ground={position:{array:new Float32Array([0,1,0, 10,1,0, 0,1,10, 10,1,0, 10,1,10, 0,1,10])}};
+  const sidewalk={index:null,position:{array:new Float32Array([
+    0,2.25,0, 10,2.35,0, 0,2.25,5, 10,2.35,0, 10,2.35,5, 0,2.25,5,
+    0,4,0, 0,4,5, 0,2,0, // vertical face must not contribute a walking level
+  ])}};
+  const {levels,matched}=drain(cityxWalkingLevels({ground,sidewalk},[[5,2],[5,8],[12,12],[9,4],[0,2]],-2));
+  assert.equal(matched,4);
+  for(const [i,expected] of [2.3,1,-2,2.34,2.25].entries())assert.ok(Math.abs(levels[i]-expected)<1e-6,`point ${i}`);
+});
+
 test('runtime lamp matches core height and reach with the same geometry allocation and a walking-surface glow offset',()=>{
   const source=fs.readFileSync(new URL('../js/props.js',import.meta.url),'utf8');
   const [,height,reach]=source.match(/const LAMP_H = ([\d.]+), LAMP_REACH = ([\d.]+);/);

@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import {cityxEnabled,cityxBudget,cityxSelect,cityxOwnsDetail} from '../js/cityx_policy.js';
 import {createCityxLoader} from '../js/cityx_loader.js';
 import fs from 'node:fs';
-import {simulateStreaming} from '../tools/qa/nightfix_streaming.mjs';
-import {measureCityxBudget} from '../tools/qa/nightfix_budget.mjs';
+import {register} from 'node:module';
+register('../tools/cityx_node_loader.mjs', import.meta.url);
+import {simulateStreaming} from './helpers/cityx_streaming.mjs';
+import {measureCityxBudget} from './helpers/cityx_budget.mjs';
 const tiles=Array.from({length:30},(_,i)=>({x:i,z:4,key:`${i},4`,triangles:20000,calls:8,bytes:2e6}));
 const p={x:1400,z:1900},c={...p,y:8};
 test('release is opt in; only the explicit flag enables CITYX',()=>{
@@ -117,8 +119,8 @@ test('the player own tile beats a resident neighbour even when both distances ar
   assert.deepEqual(selected.map(t=>t.key),['1,0']);
 });
 
-test('heavy low-tier cells and every neighbour fit without raising memory or triangle limits',()=>{
-  const {pairs,rows,budget}=measureCityxBudget();
+test('heavy low-tier cells and every neighbour fit without raising memory or triangle limits',async()=>{
+  const {pairs,rows,budget}=measureCityxBudget(await import('../js/cityx_materials.js'));
   assert.equal(rows.length,2);assert.equal(pairs.length,16);
   assert.equal(budget.triangles,80000);assert.equal(budget.bytes,16*1048576);
   assert.ok(pairs.some(p=>p.before.triangles>budget.triangles),'the input must reproduce the heavy-pair defect');

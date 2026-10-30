@@ -4,15 +4,15 @@ import fs from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import './net/register.mjs';
 import * as THREE from '../lib/three.module.js';
-import {cityxLodRecords} from '../js/cityx_policy.js';
+import {cityxLodRecords, cityxTileCost} from '../js/cityx_policy.js';
 import {cityxWalkingLevels} from '../js/cityx_surface.js';
-import {flushMicrotasks} from './helpers/cityx_clock.mjs';
+import {manualClock, flushMicrotasks} from './helpers/cityx_clock.mjs';
 const {createCityx}=await import('../js/cityx.js');
 const {CITYX_LAMP}=await import('../js/cityx_materials.js');
 
-test('real CITYX controller labels the western mall, places lamp instances on decoded floors, and retires/reselects safely',async()=>{
+function fixture(key){
   const dir=new URL('../content/cityx/',import.meta.url),manifest=JSON.parse(fs.readFileSync(new URL('manifest.json',dir)));
-  const tile=manifest.tiles.find(t=>t.key==='-1,6'),data=JSON.parse(gunzipSync(fs.readFileSync(new URL(tile.file,dir))));
+  const tile=manifest.tiles.find(t=>t.key===key),data=JSON.parse(gunzipSync(fs.readFileSync(new URL(tile.file,dir))));
   data.bounds={};data.collision={};
   for(const [kind,mesh] of Object.entries(data.meshes)){
     for(const [key,a] of Object.entries(mesh)){
@@ -22,6 +22,11 @@ test('real CITYX controller labels the western mall, places lamp instances on de
     const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(mesh.position.array,3));geometry.computeBoundingSphere();
     data.bounds[kind]={center:geometry.boundingSphere.center.toArray(),radius:geometry.boundingSphere.radius};geometry.dispose();
   }
+  return {manifest,tile,data};
+}
+
+test('real CITYX controller labels the western mall, places lamp instances on decoded floors, and retires/reselects safely',async()=>{
+  const {manifest,tile,data}=fixture('-1,6');
   const globals=Object.fromEntries(['Worker','fetch','performance','location','innerHeight'].map(k=>[k,globalThis[k]]));
   const baseURI=document.baseURI;document.baseURI='http://localhost/';
   let time=0,terminated=0,handoff,controller;
@@ -77,5 +82,55 @@ test('real CITYX controller labels the western mall, places lamp instances on de
     controller?.dispose();roadMaterial.dispose();
     if(baseURI===undefined)delete document.baseURI;else document.baseURI=baseURI;
     for(const [key,value] of Object.entries(globals)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}
+  }
+});
+
+for(const key of ['4,2','5,5'])test(`real TIER 0 build of ${key} equals the TIER0_THIN triangle/call/byte override`,async()=>{
+  const {manifest,tile,data}=fixture(key),expected=cityxTileCost(tile,0),clock=manualClock();
+  assert.notDeepEqual(expected,tile.tierCosts[0],'this payload must use the guarded override');
+  const saved=Object.fromEntries(['Worker','fetch','performance','location','innerHeight'].map(k=>[k,globalThis[k]]));
+  const baseURI=document.baseURI;document.baseURI='http://localhost/';
+  const scene=new THREE.Scene(),roadMaterial=new THREE.MeshLambertMaterial();
+  const player={x:(tile.x+.5)*450,z:(tile.z+.5)*450};
+  const camera=new THREE.PerspectiveCamera(60,16/9,.1,5000);camera.position.set(player.x,8,player.z);camera.updateMatrixWorld();
+  const world={roadNet:{material:roadMaterial},makeTextSprite:()=>new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.Texture()}))};
+  const renderer={getRenderTarget:()=>null,setRenderTarget(){},compileAsync:async()=>{}};
+  let controller,progressMessages=0;
+  globalThis.performance={now:clock.now};globalThis.location={search:'?cityx=1'};globalThis.innerHeight=720;
+  globalThis.fetch=async()=>({ok:true,status:200,json:async()=>({...manifest,tiles:[tile]})});
+  globalThis.Worker=class{
+    constructor(url){this.atlas=String(url).includes('facade_atlas');}
+    postMessage(message){
+      if(this.atlas||message.cancel)return;
+      queueMicrotask(()=>{
+        // Exercise the real bridge: progress must neither resolve nor remove
+        // its request before the decoded payload arrives.
+        for(const progress of [0,tile.downloadBytes]){this.onmessage({data:{id:message.id,progress}});progressMessages++;}
+        this.onmessage({data:{id:message.id,tile:data}});
+      });
+    }
+    terminate(){}
+  };
+  try{
+    controller=await createCityx({scene,world,horizon:{setCityxHandoff(){}},tier:0,renderer,camera});
+    for(let i=0;i<180&&!controller.stats().loaded;i++){
+      clock.work(1000/60);controller.update(player,camera,0,1/60);await flushMicrotasks();
+    }
+    const stats=controller.stats();assert.deepEqual(stats.errors,[]);assert.equal(stats.loaded,1);assert.equal(progressMessages,2);
+    const group=scene.getObjectByName(`cityx_${key}`);assert.ok(group,'published by the real build generator');
+    const built={triangles:0,calls:0,bytes:0};
+    group.traverse(mesh=>{
+      if(!mesh.isMesh)return;
+      built.calls++;
+      built.triangles+=(mesh.geometry.index?.count??mesh.geometry.attributes.position.count)/3*(mesh.isInstancedMesh?mesh.count:1);
+      const buffers=[...Object.values(mesh.geometry.attributes),mesh.geometry.index,mesh.instanceMatrix].filter(Boolean);
+      built.bytes+=buffers.reduce((sum,attribute)=>sum+attribute.array.byteLength,0);
+    });
+    assert.deepEqual(built,expected,'published geometry and instance buffers match all override costs');
+    assert.deepEqual(Object.fromEntries(Object.keys(built).map(k=>[k,stats[k]])),expected,'loader accounts for those same built buffers');
+  }finally{
+    controller?.dispose();roadMaterial.dispose();
+    if(baseURI===undefined)delete document.baseURI;else document.baseURI=baseURI;
+    for(const [name,value] of Object.entries(saved)){if(value===undefined)delete globalThis[name];else globalThis[name]=value;}
   }
 });

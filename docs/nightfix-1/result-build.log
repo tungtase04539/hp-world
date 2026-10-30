@@ -1,2 +1,0 @@
-fatal: Needed a single revision
-Thiếu esbuild (gỡ chú thích bản phát hành): cd tools/qa && npm ci

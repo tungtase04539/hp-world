@@ -31,11 +31,16 @@ export async function createCityx({scene,world,horizon,tier,renderer,camera,rend
   const materials=createCityxMaterials(fabricMaterial()),props=createCityxPropAssets();
   let serial=0,lastSelect=-1,disposed=false;
   const state={ready:true,error:null,workerFailures:0,warmupMs:0};const warmMaterials=[];
-  worker.onmessage=({data:m})=>{const r=requests.get(m.id);if(!r)return;requests.delete(m.id);r.cleanup();if(m.error){const e=Error(m.error);e.code=m.code||null;r.reject(e);}else r.resolve(m.tile);};
+  worker.onmessage=({data:m})=>{
+    const r=requests.get(m.id);if(!r)return;
+    if(m.progress!=null){r.onProgress(m.progress);return;}
+    requests.delete(m.id);r.cleanup();if(m.error){const e=Error(m.error);e.code=m.code||null;r.reject(e);}else r.resolve(m.tile);
+  };
   worker.onerror=e=>{state.workerFailures++;for(const r of requests.values()){r.cleanup();r.reject(Error(e.message));}requests.clear();};
-  function load(tile,signal){return new Promise((resolve,reject)=>{
+  function load(tile,signal,onProgress){return new Promise((resolve,reject)=>{
     const id=++serial,abort=()=>{worker.postMessage({id,cancel:true});requests.delete(id);reject(new DOMException('cancelled','AbortError'));};
-    requests.set(id,{resolve,reject,cleanup:()=>signal.removeEventListener('abort',abort)});signal.addEventListener('abort',abort,{once:true});
+    requests.set(id,{resolve,reject,onProgress,cleanup:()=>signal.removeEventListener('abort',abort)});signal.addEventListener('abort',abort,{once:true});
+    onProgress(0);
     worker.postMessage({id,url:new URL(`content/cityx/${tile.file}`,document.baseURI).href});
   });}
   function compileMesh(mesh){

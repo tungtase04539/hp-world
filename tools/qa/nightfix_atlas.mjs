@@ -22,12 +22,12 @@ for (const cityx of [false, true]) {
   const detail = ['D_RAIL', 'D_DOOR'].map(k => `abs(m - ${after.MOD[k]}.0) < 0.5`).join(' || ');
   // Remove exactly the night-only edits, plus the extra membership fetch whose
   // result has no daytime consumer for D_* cells. Everything else must match.
-  const day = after.shader.replace(` || ${detail}`, '').replace(/^  lit \*= [^;]+;\n/m, '')
+  const day = after.shader.replace(` || ((${detail}) && emissive.r > 0.0)`, '').replace(` || ${detail}`, '').replace(/^  lit \*= [^;]+;\n/m, '')
     .replace(/^  float nightGlass = [^;]+;\n/m, '').replace('fabGlow += nightGlass * lit', 'fabGlow += (gW / sum) * lit');
   assert.equal(normalize(day), normalize(before.shader), 'only the declared night terms and their membership fetch may change');
   const label = cityx ? 'cityx' : 'core';
   shaderProof.push({variant: label, beforeHash: hash(normalize(before.shader)), normalizedAfterHash: hash(normalize(day)), identical: true});
-  variants.push({label, before: classificationPort(before.shader), after: classificationPort(after.shader)});
+  variants.push({label, before: classificationPort(before.shader, before), after: classificationPort(after.shader, after)});
 }
 const oldAtlas = await import(pathToFileURL(path.join(base, 'js/facade_atlas.js')).href);
 const newAtlas = await import(pathToFileURL(path.join(root, 'js/facade_atlas.js')).href);

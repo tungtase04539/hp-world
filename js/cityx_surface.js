@@ -11,10 +11,10 @@ export function* cityxWalkingLevels(meshes,points,fallback=2){
   let triangles=0;
   for(const kind of ['ground','roads','roadsBand','sidewalk','sidewalkBand']){
     const mesh=meshes[kind];if(!mesh)continue;
-    const p=mesh.position.array,index=mesh.index.array;
-    for(let i=0;i<index.length;i+=3){
+    const p=mesh.position.array,index=mesh.index?.array,count=index?index.length:p.length/3;
+    for(let i=0;i+2<count;i+=3){
       if(++triangles%512===0)yield;
-      const a=index[i]*3,b=index[i+1]*3,c=index[i+2]*3;
+      const a=(index?index[i]:i)*3,b=(index?index[i+1]:i+1)*3,c=(index?index[i+2]:i+2)*3;
       const ax=p[a],az=p[a+2],bx=p[b],bz=p[b+2],cx=p[c],cz=p[c+2];
       const det=(bz-cz)*(ax-cx)+(cx-bx)*(az-cz);
       if(Math.abs(det)<1e-8)continue; // vertical kerb faces have no walkable area

@@ -28,8 +28,8 @@ test('timeouts back off exponentially to a cap, success resets retries, and disp
     loader.update(player, camera); await flushMicrotasks(); assert.equal(requests.length, attempt);
     clock.advance(clock.now() + cityxLoadTimeout(tile));
     assert.equal(requests.at(-1).signal.aborted, true); assert.equal(loader.stats().timeouts, attempt);
-    const retry = cityxRetryDelay(attempt);
-    assert.equal(retry, Math.min(CITYX_IO.retryCapMs, CITYX_IO.retryMs * 2 ** (attempt - 1)));
+    const retry = cityxRetryDelay(attempt, true);
+    assert.equal(retry, Math.min(CITYX_IO.ownRetryCapMs, CITYX_IO.retryMs * 2 ** (attempt - 1)));
     clock.advance(clock.now() + retry - 1); loader.update(player, camera); await flushMicrotasks();
     assert.equal(requests.length, attempt, 'no early retry'); clock.advance(clock.now() + 1);
   }

@@ -6,7 +6,15 @@ import {spawn,execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {compileRules,selectFiles} from '../build_pages.mjs';
 const opt=(name,fallback)=>{const i=process.argv.indexOf(name);return i<0?fallback:process.argv[i+1];};
-const root=path.resolve(opt('--root','.')),out=path.resolve(opt('--out','docs/nightfix-1'));
+const required=name=>{
+  const value=opt(name);
+  if(!value||value.startsWith('--')){
+    console.error(`Usage: node tools/qa/nightfix_verify.mjs --root <checkout> --out <directory> [--label <name>] [--suites <list>]\nMissing required argument: ${name}`);
+    process.exit(2);
+  }
+  return value;
+};
+const root=path.resolve(required('--root')),out=path.resolve(required('--out'));
 const label=opt('--label','result'),suites=opt('--suites','full,dom,net,cityx,atlas,server,tools,build').split(',');
 fs.mkdirSync(out,{recursive:true});
 const git=(...args)=>execFileSync('git',args,{cwd:root,maxBuffer:32*1024*1024});
