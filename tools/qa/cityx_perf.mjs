@@ -62,22 +62,24 @@ function routeTarget(pos){
   return {target,progress,lateral:best};
 }
 async function drive(g,row){
-  const p=g.pg,heading=Math.atan2(34,311);row.route={path:route,total,initialFixture:'Place and mount the existing motorbike at the southbound Ho Sen carriageway inside the old core; no pose/velocity/clock writes after this setup.',samples:[]};
+  const p=g.pg,heading=Math.atan2(34,311);row.route={path:route,total,initialFixture:'Place and mount the existing motorbike at the southbound Ho Sen carriageway inside the old core; no pose/velocity/clock writes after this setup.',controller:'Real W/A/D keys. After 6 seconds without 1 m progress, aim 4 m left of the route for 9 seconds to pass a stopped vehicle; allow 60 seconds of traffic waiting and 300 seconds overall. Same controller in both variants.',samples:[]};
   await p.evaluate(({heading,point})=>{const h=__hp,v=h.vehicles.find(v=>v.type==='motorbike');h.teleport(...point,heading+Math.PI,.13,7);v.pos.set(point[0],h.gh(...point),point[1]);v.mesh.position.copy(v.pos);v.heading=heading;v.vel=0;h.mount(v);},{heading,point:route[0]});
   await p.waitForTimeout(6000);row.before=await snapshot(p);row.wddmBefore=await wddm(g);await p.screenshot({path:path.join(out,`${row.id}-start.png`)});
   const held=new Set();async function keys(wanted){for(const k of held)if(!wanted.includes(k)){await p.keyboard.up(k);held.delete(k);}for(const k of wanted)if(!held.has(k)){await p.keyboard.down(k);held.add(k);}}
-  await begin(p);const t0=Date.now();let savedBoundary=false,lastSaved=0,lastProgress=0,stuckAt=0;
+  await begin(p);const t0=Date.now();let savedBoundary=false,lastSaved=0,lastProgress=0,stuckAt=0,avoidUntil=0;
   try{
     for(;;){
       const state=await p.evaluate(()=>({position:__hp.pState.pos.toArray(),heading:__hp.pState.mounted?.heading,speed:__hp.pState.mounted?.vel,cityx:__hp.cityx?.stats()}));
       const plan=routeTarget(state.position),elapsed=Date.now()-t0;
-      if(elapsed-lastSaved>1000){lastSaved=elapsed;row.route.samples.push({elapsed,...state,progress:plan.progress,lateral:plan.lateral});save();}
+      if(elapsed-lastSaved>1000){lastSaved=elapsed;row.route.samples.push({elapsed,...state,progress:plan.progress,lateral:plan.lateral,passing:elapsed<avoidUntil});save();}
       if(plan.progress>=total-12){row.route.completed=true;break;}
-      if(elapsed>220000){row.route.failure='220-second route timeout';break;}
+      if(elapsed>300000){row.route.failure='300-second route timeout';break;}
       if(Math.abs(plan.progress-lastProgress)>1){lastProgress=plan.progress;stuckAt=elapsed;}
-      if(elapsed-stuckAt>12000){row.route.failure='No forward progress for 12 seconds';break;}
+      if(elapsed-stuckAt>60000){row.route.failure='No forward progress for 60 seconds';break;}
+      if(elapsed-stuckAt>6000&&elapsed>=avoidUntil)avoidUntil=elapsed+9000;
       if(!savedBoundary&&Math.hypot(state.position[0],state.position[2])>1650){savedBoundary=true;await p.screenshot({path:path.join(out,`${row.id}-boundary.png`)});}
-      const desired=Math.atan2(plan.target[0]-state.position[0],plan.target[1]-state.position[2]),error=Math.atan2(Math.sin(desired-state.heading),Math.cos(desired-state.heading));
+      const dx=plan.target[0]-state.position[0],dz=plan.target[1]-state.position[2],len=Math.hypot(dx,dz)||1,offset=elapsed<avoidUntil?4:0;
+      const desired=Math.atan2(dx-dz/len*offset,dz+dx/len*offset),error=Math.atan2(Math.sin(desired-state.heading),Math.cos(desired-state.heading));
       await keys(Math.abs(error)<.025?['w']:['w',error>0?'a':'d']);await p.waitForTimeout(100);
     }
   }finally{await keys([]);row.measure=await end(p);}
