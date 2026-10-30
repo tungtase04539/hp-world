@@ -1,7 +1,7 @@
 // tools/deploy_pages.mjs — DỰNG + ĐƯA GAME LÊN Cloudflare (Worker chỉ có tài sản tĩnh, địa chỉ *.workers.dev). Chủ dự án chạy;
 // xem docs/multiplayer/VAN_HANH.md mục 17.
 //
-//   node tools/deploy_pages.mjs [--project haiphong3d] [--commit HEAD] [--out <thư mục>] [--dry-run]
+//   node tools/deploy_pages.mjs [--project haiphong3d] [--commit HEAD] [--out <thư mục>] [--dry-run] [--with-cityx]
 //     --project  tên Worker (mặc định: "project" của site Cloudflare trong tools/pages_manifest.json)
 //     --dry-run  chỉ dựng + kiểm đăng nhập + ghi cấu hình wrangler, in lệnh deploy, KHÔNG đưa lên
 //
@@ -102,7 +102,7 @@ if (!loggedIn) {
 
 // 2. dựng
 let r;
-try { r = buildPages({ repo: repoRoot(), commit: get('commit', 'HEAD'), out: get('out', DEFAULT_OUT), targetProject: project }); }
+try { r = buildPages({ repo: repoRoot(), commit: get('commit', 'HEAD'), out: get('out', DEFAULT_OUT), targetProject: project, withCityx: argv.includes('--with-cityx') }); }
 catch (e) { console.error(e.message); process.exit(1); }
 console.log(`Đã dựng ${r.out}: ${r.summary.files} tệp, ${r.summary.totalMB} MB (lớn nhất ${r.summary.largest.path} ${r.summary.largest.MB} MB), commit ${r.sha.slice(0, 7)}`);
 

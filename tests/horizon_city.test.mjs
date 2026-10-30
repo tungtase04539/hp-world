@@ -33,6 +33,14 @@ test('startup recovers manifest, texture and terrain failures with bounded backo
     const worker=workers.at(-1),terrain=worker.sent[0];assert.equal(terrain.step,400);assert.match(terrain.url,/assets_lite/);assert.match(urls.at(-1),/assets_lite/);assert.equal(city.stats().limit,24);
     worker.onmessage({data:{kind:'terrain',pos:new Float32Array([0,0,0,1,0,0,0,0,1]),uv:new Float32Array(6),index:new Uint32Array([0,1,2])}});
     assert.equal(city.ready,true,failure);
+    const mat=scene.getObjectByName('horizon_ground').material;
+    const shader=()=>({uniforms:{},vertexShader:'#include <worldpos_vertex>',fragmentShader:'#include <alphatest_fragment>\n#include <emissivemap_fragment>'});
+    const off=shader();mat.onBeforeCompile(off);assert.equal(off.uniforms.uCityxMask,undefined);assert.equal(mat.customProgramCacheKey(),'horizon-terrain-v1');
+    const handoff={uniform:{value:{}},glsl:'float cityxNoise(){return 0.;} float cityxFade(vec2 p){return 0.;}\n'};
+    city.setCityxHandoff(handoff);const on=shader();mat.onBeforeCompile(on);
+    assert.equal(on.uniforms.uCityxMask,handoff.uniform,'HLOD and detail use the exact same texture uniform');
+    assert.match(on.fragmentShader,/if\(cityxNoise\(\)<cityxFade\(vHorizonXZ\)\)discard/);
+    city.setCityxHandoff(null);const restored=shader();mat.onBeforeCompile(restored);assert.equal(restored.fragmentShader,off.fragmentShader);assert.equal(mat.customProgramCacheKey(),'horizon-terrain-v1');
     if(failure==='fatal')camera.position.y=1300;
     city.update(camera,0,1);assert.equal(worker.sent.length,2);
     assert.equal(worker.sent[1].key,failure==='fatal'?'core':'2_0');

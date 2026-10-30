@@ -11,6 +11,7 @@ export function createHorizonCity(scene,world) {
   const stats={enabled,state:'idle',resident:0,pending:0,bytes:0,errors:[],limit:budget.limit};
   let manifest,worker,ground,texture,coreMesh,started=false,tick=0,serial=0,inflight=null,wantsCore=false,coreOverview=false;
   const nightU={value:0},fadeU={value:1},overviewU={value:0};
+  let cityxHandoff=null;
   const meshes=new Map(),wanted=new Set(),jobs=[],failures=new Map();
   const overviewHidden=[],coreHidden=[];let overview=false;
   // At multi-kilometre QA/orbit distances, street furniture and tiny facade
@@ -29,6 +30,11 @@ export function createHorizonCity(scene,world) {
       s.vertexShader='varying vec2 vHorizonXZ;\n'+s.vertexShader;
       s.vertexShader=s.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvHorizonXZ=(modelMatrix*vec4(transformed,1.)).xz;');
       s.fragmentShader='varying vec2 vHorizonXZ; uniform float uHorizonNight; uniform float uHorizonFade; uniform float uHorizonOverview;\n'+s.fragmentShader;
+      if(cityxHandoff){
+        s.uniforms.uCityxMask=cityxHandoff.uniform;
+        s.fragmentShader=cityxHandoff.glsl+s.fragmentShader;
+        s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>','#include <alphatest_fragment>\nif(cityxNoise()<cityxFade(vHorizonXZ))discard;');
+      }
       s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>',`#include <alphatest_fragment>
         float hf=${core?'1.':`smoothstep(${terrain?'1598.,1680.':'1598.,1620.'},length(vHorizonXZ))`};
         ${terrain?'hf=mix(hf,1.,uHorizonOverview);':''}
@@ -46,7 +52,7 @@ export function createHorizonCity(scene,world) {
           totalEmissiveRadiance+=vec3(.7,.38,.12)*point*max(grayRoof,redRoof)*uHorizonNight;
         }`);
     };
-    mat.customProgramCacheKey=()=>core?'horizon-core-v1':terrain?'horizon-terrain-v1':'horizon-buildings-v1';
+    mat.customProgramCacheKey=()=>(core?'horizon-core-v1':terrain?'horizon-terrain-v1':'horizon-buildings-v1')+(cityxHandoff?'-cityx':'');
   };
   fadeMaterial(material);
   function pump() {if(inflight||!jobs.length||!worker)return;inflight=jobs.shift();worker.postMessage({...inflight,id:++serial});stats.pending=jobs.length+1;}
@@ -164,7 +170,11 @@ export function createHorizonCity(scene,world) {
     }
     stats.resident=meshes.size;stats.pending=jobs.length+(inflight?1:0);pump();
   }
-  return {start,update,stats:()=>({...stats,
+  function setCityxHandoff(value){
+    cityxHandoff=value;
+    for(const mat of [material,ground?.material,coreMesh?.material,...[...meshes.values()].map(m=>m.material)])if(mat)mat.needsUpdate=true;
+  }
+  return {start,update,setCityxHandoff,stats:()=>({...stats,
     geometryBytes:[...meshes.values(),...(coreMesh?[coreMesh]:[])].reduce((s,m)=>s+m.geometry.attributes.position.count*18,0),
     terrainGeometryBytes:ground?[...Object.values(ground.geometry.attributes),ground.geometry.index].reduce((s,a)=>s+a.array.byteLength,0):0,
     textureBytesEstimate:texture?.image?.width?texture.image.width*texture.image.height*4*4/3:0,

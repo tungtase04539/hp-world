@@ -53,6 +53,9 @@ import { installSpatialCells } from './spatial_cull.js';
 import { installOcclusionProbe } from './occlusion_cull.js';
 import { D13_HORIZON, updateHorizon } from './horizon.js';
 import { createHorizonCity } from './horizon_city.js';
+import { cityxEnabled, cityxInBounds, CITYX_BOUNDS } from './cityx_policy.js';
+const CITYX_ON = cityxEnabled(location.search);
+let cityx = null;
 // Đợt 1 (D1-2/§2.9): móc trò chơi dùng chung + bộ nạp module UI + cổng QA. main.js là tệp DUY NHẤT được sửa
 // trong main.js của Đợt 1 (các WP sau gắn qua gamehooks/dot1).
 import * as gamehooks from './gamehooks.js';
@@ -579,7 +582,7 @@ function updatePlayerOnFoot(dt, time) {
 function spotY(x, z, ref) { return surfaceY(x, z, ref); }
 function sameLevel(x, z, ref) { const h = spotY(x, z, ref); return h > 0.32 && Math.abs(h - ref) <= 1.2; }
 function freeSpot(x, z, r = 0.45, ref = pState.pos.y) {
-  if (!sameLevel(x, z, ref) || !inPlayArea(x, z)) return false;
+  if (!sameLevel(x, z, ref) || !(inPlayArea(x, z) || (cityx && cityxInBounds(x,z)))) return false;
   if (fp && fp.blocked(x, z)) return false;
   if (world.isFree && !world.isFree(x, z, r)) return false;   // WP2: va chạm đa giác fabric (nếu có)
   const p = { x, z, y: spotY(x, z, ref) };
@@ -630,7 +633,7 @@ function dismount() {
   }
   if (!spot) {
     for (const [nx, nz] of spotsAround(v.pos.x, v.pos.z, v.heading, [1.3, 1.9, 2.6], SIDE, maxR)) {
-      if (sameLevel(nx, nz, ref) && inPlayArea(nx, nz)) { spot = [nx, nz]; break; }
+      if (sameLevel(nx, nz, ref) && (inPlayArea(nx, nz) || (cityx && cityxInBounds(nx,nz)))) { spot = [nx, nz]; break; }
     }
   }
   if (!spot && v.land && spotY(v.pos.x, v.pos.z, ref) > 0.32) spot = [v.pos.x, v.pos.z];
@@ -1086,6 +1089,11 @@ let _edgeToastAt = -9;
 function clampToPlayArea(pos) {
   const r = Math.hypot(pos.x, pos.z);
   if (r <= PLAY_RADIUS) return false;
+  if (cityx && cityxInBounds(pos.x,pos.z)) return false;
+  if (cityx) {
+    const b=CITYX_BOUNDS,x=Math.max(b.minX+2,Math.min(b.maxX-2,pos.x)),z=Math.max(b.minZ+2,Math.min(b.maxZ-2,pos.z));
+    if(Math.hypot(x-pos.x,z-pos.z)<r-PLAY_RADIUS){pos.x=x;pos.z=z;return true;}
+  }
   const s = PLAY_RADIUS / r;
   pos.x *= s; pos.z *= s;
   if (time - _edgeToastAt > 5) {
@@ -1130,6 +1138,7 @@ function animate(ts) {
   if (gameCtx.interior?.active || gameCtx.home?.active) {
     net?.preFrame(dt);
     net?.frame(dt, camera.position);
+    cityx?.hideLabel?.();
     audio.updateAudio(dt, { position:pState.pos });
     if (consumeEscape()) gameCtx.interior?.active ? gameCtx.interior.leave() : gameCtx.home.leave();
     gameCtx.interior?.active ? gameCtx.interior.render(renderer) : gameCtx.home.render(renderer);
@@ -1348,6 +1357,7 @@ function animate(ts) {
   if (gameCtx.home?.active) { gameCtx.home.render(renderer); if(started)bootSession().frame(!document.hidden); return; }
   const rcam = gameCtx.photoMode?.camera || (window.__hp && window.__hp._aerialCam) || camera;
   horizonCity.update(rcam, dayNight.night, dt);
+  cityx?.update(pState.pos, rcam, dayNight.night, dt, gameHUD.occluders);
   updateHorizon(rcam, scene, groundHeightNoDeck, WORLD_BOUNDS, D13_HORIZON || horizonCity.ready, dayNight.clearAirFogDensity);
   const _f0 = _firstFrameAt ? 0 : performance.now();
   if (composer) { scenePass.camera = rcam; composer.render(); }
@@ -1609,6 +1619,14 @@ async function startGame() {
 // bước 'shaders' của thanh khởi động bắt đầu TỪ ĐÂY (phần đồng bộ của compileAsync bên dưới tốn vài giây — trước
 // bị tính nhầm vào bước 'actors' sau khi WP5 dời biên dịch lên trước khung đầu)
 boot.step('shaders');
+if (CITYX_ON) {
+  try {
+    const {createCityx}=await import('./cityx.js');
+    cityx=await createCityx({scene,world,horizon:horizonCity,tier:TIER,renderer,camera,renderTarget:scenePass?.sceneRT});
+    window.__hp.cityx=cityx;world.cityx=cityx;
+    await cityx?.warmup(scenePass?.sceneRT);
+  }catch(error){cityx?.dispose();cityx=null;delete world.cityx;window.__hp.cityx=null;window.__hp.cityxError=error.message;console.error('[cityx]',error);}
+}
 // ẤM MÁY sau màn chờ: compile TOÀN BỘ shader của scene (song song, KHR_parallel_shader_compile)
 // + render bóng 1 lần. Trước đây Three chỉ compile vật thể LỌT KHUNG NHÌN ở frame đầu → bấm
 // "Bắt đầu" camera quét ra toàn cảnh = bão compile shader → khựng vài giây.

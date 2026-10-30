@@ -22,6 +22,7 @@ const dict = {
   vi: {
     settingsTitle: 'Cài đặt', diagnosticsTitle: 'Chẩn đoán',
     title: 'Phố Cảng',
+    cityxMallLabel: 'Trung tâm thương mại',
     subtitle: 'Thành phố Hoa Phượng Đỏ',
     intro: 'Dạo bộ, chạy xe máy giữa trung tâm Hải Phòng dựng 1:1 từ bản đồ thật: Nhà hát lớn, Quán hoa, chợ Sắt, nhà thờ lớn, ga, bưu điện, bờ sông Cấm và cầu Hoàng Văn Thụ.',
     start: 'CHƠI NGAY',
@@ -254,6 +255,7 @@ const dict = {
   en: {
     settingsTitle: 'Settings', diagnosticsTitle: 'Diagnostics',
     title: 'Phố Cảng',
+    cityxMallLabel: 'Shopping centre',
     subtitle: 'City of Red Flamboyant Flowers',
     intro: 'Explore central Hải Phòng at 1:1 scale: Nhà hát lớn (Opera House), Quán hoa (flower kiosks), Chợ Sắt (Iron Market), sông Cấm (Cấm River) and cầu Hoàng Văn Thụ (bridge).',
     start: 'PLAY NOW',

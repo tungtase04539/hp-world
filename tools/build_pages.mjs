@@ -1,10 +1,11 @@
 // tools/build_pages.mjs — DỰNG BẢN PHÁT HÀNH cho Cloudflare (Worker tài sản tĩnh *.workers.dev; repo chuyển riêng tư 21/10/2026:
 // GitHub Pages, jsDelivr, raw.githubusercontent không còn đọc được → game + GLB phải ở CÙNG một origin).
 //
-//   node tools/build_pages.mjs [--commit <rev>] [--out <thư mục>] [--json]
+//   node tools/build_pages.mjs [--commit <rev>] [--out <thư mục>] [--json] [--with-cityx]
 //     --commit   commit nguồn (mặc định HEAD). Đọc bằng object git (`git ls-tree` / `git cat-file`) — KHÔNG BAO GIỜ đọc
 //                cây làm việc (tệp chưa commit, ảnh audit/ chưa theo dõi… không thể lọt vào bản dựng).
 //     --out      mặc định C:/Users/Admin/hp-world-work/pages/dist (thư mục bền, không ở %TEMP%)
+//     --with-cityx  thêm ô CITYX cho bản dựng QA cục bộ; mặc định không phát hành vùng này
 //
 // Làm gì:
 //  1. Chép CHỈ các tệp khớp tools/pages_manifest.json "include" (đọc manifest từ CHÍNH commit đó). Mã .js/.css/.html được GỠ
@@ -524,12 +525,18 @@ export function nextSignBaseline(old, signLiterals) {
 }
 
 // Lập kế hoạch (không ghi đĩa): mọi kiểm tra chạy ở đây.
-export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null, targetProject = null, signBaseline = null, date = new Date() } = {}) {
+export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null, targetProject = null, signBaseline = null, date = new Date(), withCityx = false } = {}) {
   const sha = gitText(repo, ['rev-parse', '--verify', commit + '^{commit}']);
   const tree = lsTree(repo, sha);
   const byPath = new Map(tree.map((e) => [e.path, e]));
   const show = (p) => { const e = byPath.get(p); if (!e) throw new Error(`${p} không có trong commit ${sha.slice(0, 7)}`); return gitRun(repo, ['cat-file', 'blob', e.oid]).toString('utf8'); };
   if (!manifest) manifest = JSON.parse(show('tools/pages_manifest.json'));
+  // CITYX is deliberately absent from the release allowlist. QA may opt in
+  // locally, but the default release plan can never copy its cells.
+  if (withCityx) manifest = { ...manifest, include: [...(manifest.include || []), {
+    glob: 'content/cityx/*.{json,gz,txt}',
+    why: 'QA-only CITYX licensed footprint and road cells; never enabled for release'
+  }] };
   const site = manifest.sites?.find(s => s.project === (targetProject || manifest.targetProject || 'haiphong3d'));
   const publicSolo = site?.publicSolo === true;
   const rules = compileRules(manifest);
@@ -713,8 +720,12 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   const refs = checkRefs(text, all);
   const assetRefs = checkReleaseAssetRefs(assetText, all, { ipRemoved: ipRemoved || new Set(),
     internalAudio: byPath.has('content/audio/manifest.json') && JSON.parse(show('content/audio/manifest.json')).production === false });
-  errors.push(...assetRefs.missing);
-  errors.push(...refs.missing);
+  errors.push(...assetRefs.missing.filter((e) => !( !withCityx && /content\/cityx\//.test(e) )));
+  // CITYX is a deliberate QA-only payload. The runtime probes its manifest
+  // only after ?cityx=1; a normal release must be allowed to omit that
+  // manifest and let the opt-in path resolve a clean 404.
+  const missingRefs = refs.missing.filter((e) => !( !withCityx && /content\/cityx\//.test(e) ));
+  errors.push(...missingRefs);
   // tệp mã không ai tham chiếu (thông tin — có thể là mã chết hoặc nạp theo cách bộ quét không thấy, vd. register('./sw.js'))
   const unreferenced = plan.filter((e) => e.kind === 'code' && /\.js$/.test(e.path) && !refs.reached.has(e.path)).map((e) => e.path);
 
@@ -747,8 +758,8 @@ export function summarize(plan) {
 }
 
 // Ghi bản dựng. Trả về { ...plan, summary }; ném lỗi (không ghi gì) nếu kế hoạch có lỗi.
-export function buildPages({ repo = repoRoot(), commit = 'HEAD', out = DEFAULT_OUT, manifest = null, targetProject = null } = {}) {
-  const p = planBuild({ repo, commit, manifest, targetProject });
+export function buildPages({ repo = repoRoot(), commit = 'HEAD', out = DEFAULT_OUT, manifest = null, targetProject = null, withCityx = false } = {}) {
+  const p = planBuild({ repo, commit, manifest, targetProject, withCityx });
   if (p.errors.length) { const e = new Error('TỪ CHỐI DỰNG:\n  - ' + p.errors.join('\n  - ')); e.errors = p.errors; throw e; }
   out = path.resolve(out);
   const marker = out + '.build.json';
@@ -818,7 +829,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       console.log(`${SIGN_BASELINE_PATH}: ${old ? n(old.files) : 0} → ${n(files)} băm${old ? ' (chỉ thu nhỏ)' : ' (khởi tạo)'}`);
       process.exit(0);
     }
-    const r = buildPages({ commit: get('commit', 'HEAD'), out: get('out', DEFAULT_OUT), targetProject: get('project', null) });
+    const r = buildPages({ commit: get('commit', 'HEAD'), out: get('out', DEFAULT_OUT), targetProject: get('project', null), withCityx: argv.includes('--with-cityx') });
     const s = r.summary;
     if (argv.includes('--json')) console.log(JSON.stringify({ sha: r.sha, out: r.out, ...s, skippedIp: r.skippedIp, partBytes: r.partBytes, split: r.split, provenance: r.provenance, provenanceHits: r.provenanceHits, signKnown: r.signKnown }, null, 1));
     else {
