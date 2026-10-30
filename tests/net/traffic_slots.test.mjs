@@ -9,7 +9,11 @@ test('same-approach lateral order may be shared, but crossing slots serialize',(
   const m=(entryLane,entryLat,exitLane,exitLat,next)=>({approach:west^1,next,e:(west^1)>>1,dir:(west^1)&1,nextE:next>>1,nextDir:next&1,entryLane,entryLat,exitLane,exitLat});
   const left=m(0,1,0,1,east),right=m(1,4,1,4,south);
   assert.equal(jc.movementConflict(left,right),false);
-  assert.equal(jc.movementConflict({...left,exitLat:4},{...right,exitLat:1}),true);
+  // Two exit roads have different lateral axes: the turn order, not the product
+  // of their lateral coordinates, decides. Left lane turning right crosses the
+  // right lane going straight.
+  assert.equal(jc.movementConflict(m(0,1,0,1,south),m(1,4,1,4,east)),true);
+  assert.equal(jc.movementConflict(m(1,4,1,4,east),m(0,1,0,1,south)),true);
   assert.equal(jc.movementConflict(left,{...right,next:east,exitLane:0,exitLat:1}),true);
   assert.equal(jc.movementConflict(left,{...right,entryLane:0,entryLat:2.5,next:east,exitLane:0,exitLat:1.2}),true);
 });

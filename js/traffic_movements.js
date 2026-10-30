@@ -51,6 +51,16 @@ export function createMovementConflicts(graph,controls,geometry={}) {
     const ds=(x,z,p,q)=>{const vx=q.x-p.x,vz=q.z-p.z,t=Math.max(0,Math.min(1,((x-p.x)*vx+(z-p.z)*vz)/(vx*vx+vz*vz||1)));return (x-p.x-t*vx)**2+(z-p.z-t*vz)**2;};
     return Math.min(ds(a.x,a.z,c,d),ds(b.x,b.z,c,d),ds(c.x,c.z,a,b),ds(d.x,d.z,a,b))<margin*margin;
   }
+  // Signed heading change of a movement at its node (right positive), cached per
+  // approach and exit. Lateral coordinates of two different exit roads lie on
+  // different axes; the order of the turns decides whether same-approach paths cross.
+  const turns=new Map(),pq={};
+  function turn(m){
+    const k=m.approach*65536+m.next;let v=turns.get(k);if(v!=null)return v;
+    const e=graph.edges[m.approach>>1],en=graph.edges[m.next>>1];
+    edgePoint(e,m.approach&1,e.L,p);edgePoint(en,m.next&1,0,pq);
+    v=Math.atan2(p.tx*pq.tz-p.tz*pq.tx,p.tx*pq.tx+p.tz*pq.tz);turns.set(k,v);return v;
+  }
   function selected(pair,a,b){
     if(!pair)return null;
     if(a.entryLane==null||b.entryLane==null)return pair.hit;
@@ -71,11 +81,21 @@ export function createMovementConflicts(graph,controls,geometry={}) {
         }
       }
       if(a.entryLat==null||b.entryLat==null||a.exitLat==null||b.exitLat==null)return null;
-      const flips=(a.entryLat-b.entryLat)*(a.exitLat-b.exitLat)<-.01;
+      // One exit road: both lateral coordinates share its axis, a reversed order crosses.
+      // Two exit roads: their lateral coordinates lie on different axes, so the
+      // movement turning further right must also enter further right; otherwise
+      // the paths cross. U-turns (|turn| >= 2.5 rad) have no such order and keep
+      // only the shared-slot rule.
+      const flips=a.next===b.next&&(a.entryLat-b.entryLat)*(a.exitLat-b.exitLat)<-.01;
+      const ta=a.next!==b.next?turn(a):0,tb=a.next!==b.next?turn(b):0;
+      const crosses=a.next!==b.next&&Math.abs(ta)<2.5&&Math.abs(tb)<2.5&&(a.entryLat-b.entryLat)*(tb-ta)>0;
       const clearance=(a.halfWidth??.48)+(b.halfWidth??.48)+.3;
       const collides=a.next===b.next&&Math.abs(a.exitLat-b.exitLat)<clearance&&Math.abs(a.entryLat-b.entryLat)>=clearance;
-      const diverges=a.next!==b.next&&Math.abs(a.entryLat-b.entryLat)<clearance;
+      const diverges=a.next!==b.next&&(Math.abs(a.entryLat-b.entryLat)<clearance||crosses);
       if(!flips&&!collides&&!diverges)return null;
+      // Converging into one exit slot from the same approach is a following
+      // relation: the second may start once the first is a body length ahead.
+      if(collides&&!flips&&!diverges)return {pA:2.5,pB:2.5};
       return {pA:graph.edges[a.e].L-controls.get(a.approach).stop+8,pB:graph.edges[b.e].L-controls.get(b.approach).stop+8};
     }
     const ka=key(a),kb=key(b),pair=pairs.get(ka)?.get(kb);

@@ -152,6 +152,10 @@ export function buildRoadGraph(roads, { radius = 1600, margin = 80, groundLevel 
     return n;
   };
   const edges = [];
+  // A sub-metre piece between two nodes is no drivable edge, but its two nodes
+  // are one physical junction: contract them instead of disconnecting a road.
+  const pieces = [], parent = [];
+  const find = (n) => { while (parent[n] != null && parent[n] !== n) n = parent[n]; return n; };
   for (const l of lines) {
     let start = 0;
     for (let k = 1; k < l.pts.length; k++) {
@@ -166,6 +170,23 @@ export function buildRoadGraph(roads, { radius = 1600, margin = 80, groundLevel 
       if (P.length < 2) continue;
       const a = nodeAt(P[0][0], P[0][1], lvOf(P[0])), b = nodeAt(P[P.length - 1][0], P[P.length - 1][1], lvOf(P[P.length - 1]));
       if (a === b) continue;
+      let len = 0; for (let i = 1; i < P.length; i++) len += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+      pieces.push({ l, P, a, b, short: len < 1 });
+    }
+  }
+  const degree = new Map();
+  for (const q of pieces) if (!q.short) for (const n of [q.a, q.b]) degree.set(n, (degree.get(n) || 0) + 1);
+  for (const q of pieces) if (q.short) {
+    const ra = find(q.a), rb = find(q.b); if (ra === rb) continue;
+    if ((degree.get(rb) || 0) > (degree.get(ra) || 0)) parent[ra] = rb; else parent[rb] = ra;
+  }
+  for (const { l, P, a: a0, b: b0, short } of pieces) {
+    {
+      if (short) continue;
+      const a = find(a0), b = find(b0);
+      if (a === b) continue;
+      if (a !== a0) P[0] = [nodes[a].x, nodes[a].z, P[0][2]];
+      if (b !== b0) P[P.length - 1] = [nodes[b].x, nodes[b].z, P[P.length - 1][2]];
       const xs = new Float32Array(P.length), zs = new Float32Array(P.length), cum = new Float32Array(P.length);
       const ys = l.lvl ? new Float32Array(P.length) : null;
       for (let i = 0; i < P.length; i++) {
