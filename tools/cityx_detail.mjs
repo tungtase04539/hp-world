@@ -37,7 +37,7 @@ export function detailContext({roads,alleys,areas=[],buildings,height,isWater,ne
     const key=x+','+z;if(blends.has(key))return blends.get(key);
     let wall=45;bg.query([x-45,z-45,x+45,z+45],i=>{const P=buildings[i][0];if(pointInPoly(P,x,z))wall=0;else for(let j=0;j<P.length;j++)wall=Math.min(wall,segDist(x,z,...P[j],...P[(j+1)%P.length]));});
     let street=45;for(const s of query([x,z,x,z],45))street=Math.min(street,segDist(x,z,...s.a,...s.b)-width(s.r)-(s.alley?1:3));
-    const d=Math.min(wall,street),t=Math.max(0,Math.min(1,(d-5)/26)),blend=Math.round(t*t*(3-2*t)*255);blends.set(key,blend);return blend;
+    const d=Math.min(wall,street),t=Math.max(0,Math.min(1,(d-4)/13)),blend=Math.round(t*t*(3-2*t)*255);blends.set(key,blend);return blend;
   }
   return {segments,query,width,front,blocked,bg,buildings,areas,height,isWater,nearJunction,triangulate,groundBlend};
 }

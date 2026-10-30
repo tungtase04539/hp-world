@@ -31,7 +31,7 @@ export function createCityxMaterials(fabric){
       if(sk<.5&&vCityxBlend>.01){
         vec2 grassUV=(vec2(2.,0.)+.125+.75*fract(vCityxSurfaceUV))/4.;
         vec4 grass=textureGrad(map,grassUV,dFdx(vCityxSurfaceUV)*.1875,dFdy(vCityxSurfaceUV)*.1875);
-        float coverNoise=.68+.18*sin(vCityxSurfaceUV.x*.33)*sin(vCityxSurfaceUV.y*.27);
+        float coverNoise=.86+.12*sin(vCityxSurfaceUV.x*.33)*sin(vCityxSurfaceUV.y*.27);
         pavement=mix(pavement,grass,vCityxBlend*coverNoise);
       }
       diffuseColor *= pavement;`);
@@ -53,11 +53,11 @@ export function createCityxMaterials(fabric){
       vec4 tx = fabSample(m`);
     const marker='float a2 = t2.a;';
     s.fragmentShader=s.fragmentShader.replace(marker,marker+`\nfloat cityxWord=mod(floor(vFac.x+.5),8.);
-      float cityxGlyph=texture2D(uCityxSigns,vec2(su,1.-(cityxWord+fvS)/8.)).r;`);
+      float cityxGlyph=texture2D(uCityxSigns,vec2(su,1.-(cityxWord+1.-fvS)/8.)).r;`);
     const target='float ss = sW + tW;';
     s.fragmentShader=s.fragmentShader.replace(target,'sc=mix(signCol*.82,textCol,cityxGlyph);\n'+target);
   };
-  facade.customProgramCacheKey=()=>fabric.customProgramCacheKey()+'-cityx-ascii-v2';
+  facade.customProgramCacheKey=()=>fabric.customProgramCacheKey()+'-cityx-ascii-v3';
   const mall=new THREE.MeshLambertMaterial({vertexColors:true,emissive:0xffffff,emissiveIntensity:0});
   mall.onBeforeCompile=s=>{
     s.vertexShader='attribute vec4 aFac; varying float vMallKind; varying vec2 vMallUV;\n'+s.vertexShader;
@@ -94,15 +94,22 @@ export function createCityxPropAssets(){
   const trunk=merge([part(new THREE.CylinderGeometry(.12,.28,4.6,5),0x716555,0,2.3,0),part(new THREE.CylinderGeometry(.045,.12,2.8,3).rotateZ(.65),0x716555,-.7,4.5,0),part(new THREE.CylinderGeometry(.045,.12,2.6,3).rotateX(.6),0x716555,0,4.5,.65)]);
   // Leaf cards match the porous crowns of the core without spherical foliage.
   // One original procedural cutout is shared by all cells and all trees.
-  const lp=new Uint8Array(128*128*4);
-  for(let i=0;i<18;i++){
-    const cx=16+(i*37)%96,cy=12+(i*53)%104,angle=i*2.399,co=Math.cos(angle),si=Math.sin(angle);
-    for(let y=0;y<128;y++)for(let x=0;x<128;x++){
-      const u=(x-cx)*co+(y-cy)*si,v=-(x-cx)*si+(y-cy)*co;if(u*u/225+v*v/42>1)continue;
-      const p=(y*128+x)*4,light=1-Math.abs(v)/35;lp[p]=104*light;lp[p+1]=128*light;lp[p+2]=75*light;lp[p+3]=255;
+  const leafSize=256,lp=new Uint8Array(leafSize*leafSize*4);
+  // Many small leaflets form a lobed cluster, rather than a few oversized leaves.
+  // Keep the RGB under transparent texels green too, avoiding black mip fringes.
+  for(let p=0;p<lp.length;p+=4)lp.set([104,128,75,0],p);
+  const hash=i=>{let h=Math.imul(i+71,374761393);h=Math.imul(h^(h>>>13),1274126177);return(h>>>0)/4294967296;};
+  for(let i=0;i<720;i++){
+    const a=hash(i*7)*Math.PI*2,r=Math.sqrt(hash(i*7+1))*(86+12*Math.sin(a*3+.4)+8*Math.sin(a*5));
+    const cx=128+Math.cos(a)*r,cy=128+Math.sin(a)*r,angle=hash(i*7+2)*Math.PI*2,co=Math.cos(angle),si=Math.sin(angle);
+    const long=4+hash(i*7+3)*3,short=1.5+hash(i*7+4)*1.4,extent=Math.ceil(long+1),shade=.85+hash(i*7+5)*.35;
+    for(let y=Math.floor(cy)-extent;y<=cy+extent;y++)for(let x=Math.floor(cx)-extent;x<=cx+extent;x++){
+      const u=(x-cx)*co+(y-cy)*si,v=-(x-cx)*si+(y-cy)*co;if(u*u/(long*long)+v*v/(short*short)>1)continue;
+      const p=(y*leafSize+x)*4,light=shade*(.82+.22*(1-v/short));
+      lp[p]=104*light;lp[p+1]=128*light;lp[p+2]=75*light;lp[p+3]=255;
     }
   }
-  const leafTexture=new THREE.DataTexture(lp,128,128,THREE.RGBAFormat);leafTexture.colorSpace=THREE.SRGBColorSpace;leafTexture.minFilter=THREE.LinearMipmapLinearFilter;leafTexture.magFilter=THREE.LinearFilter;leafTexture.generateMipmaps=true;leafTexture.needsUpdate=true;
+  const leafTexture=new THREE.DataTexture(lp,leafSize,leafSize,THREE.RGBAFormat);leafTexture.colorSpace=THREE.SRGBColorSpace;leafTexture.minFilter=THREE.LinearMipmapLinearFilter;leafTexture.magFilter=THREE.LinearFilter;leafTexture.generateMipmaps=true;leafTexture.needsUpdate=true;
   const cards=[];
   for(let i=0;i<32;i++){
     const a=i*2.399,r=2.65*Math.sqrt((i+.5)/32),y=5.3+Math.sin(i*1.7)*1.2+(1-r/3)*1.4;
