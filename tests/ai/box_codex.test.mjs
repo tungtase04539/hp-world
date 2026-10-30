@@ -1,0 +1,138 @@
+// Test offline cho bước NHẬP của tools/ai/box_codex.mjs (patch do container — coi là thù địch — sinh ra).
+// node --test tests/ai/box_codex.test.mjs   (không cần Docker, không mạng)
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import { execFileSync } from 'child_process';
+import { checkPath, importPatch } from '../../tools/ai/box_codex.mjs';
+
+const TMP = [];
+test.after(() => { for (const d of TMP) fs.rmSync(d, { recursive: true, force: true }); });
+const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8' }).trim();
+function mkRepo() {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'boxtest-')); TMP.push(d);
+  git(d, 'init', '-q', '-b', 'main'); git(d, 'config', 'user.name', 't'); git(d, 'config', 'user.email', 't@t'); git(d, 'config', 'core.autocrlf', 'false');
+  fs.writeFileSync(path.join(d, 'a.txt'), 'one\ntwo\n'); git(d, 'add', '-A'); git(d, 'commit', '-q', '-m', 'base');
+  return { d, base: git(d, 'rev-parse', 'HEAD') };
+}
+function tryImport(patchText, { tag = 't', commits = 'msg one\0', key = 'sk-test-KEY-123' } = {}) {
+  const { d, base } = mkRepo();
+  const runDir = fs.mkdtempSync(path.join(os.tmpdir(), 'boxrun-')); TMP.push(runDir); const outDir = path.join(runDir, 'out'); fs.mkdirSync(outDir);
+  fs.writeFileSync(path.join(outDir, 'result.patch'), patchText); fs.writeFileSync(path.join(outDir, 'commits.txt'), commits);
+  const r = importPatch({ repo: d, baseSha: base, tag, model: 'm', effort: 'max', runDir, outDir, key });
+  return { r, d, base };
+}
+const add = (p, body = 'x\n') => `diff --git a/${p} b/${p}\nnew file mode 100644\nindex 0000000..587be6b\n--- /dev/null\n+++ b/${p}\n@@ -0,0 +1 @@\n+${body}`;
+
+test('checkPath', () => {
+  for (const ok of ['a.txt', 'js/lm/x.js', 'tools/ai/box/run.sh', 'docs/hooks.md', 'x/hooks/y.js']) assert.equal(checkPath(ok), null, ok);
+  for (const bad of ['.git/config', 'x/.GIT/hooks/a', '.gitmodules', 'sub/.gitattributes', '.claude/settings.json', 'CLAUDE.md', 'x/AGENTS.md', '.vscode/tasks.json',
+    '.npmrc', '.mcp.json', 'hooks/pre-commit', '.githooks/x', '.husky/pre-commit', '../x', 'a/../../x', '/etc/passwd', 'C:/x', 'a\\b', 'a.txt:ads', 'nul', 'con.txt',
+    'GIT~1/config', 'dir./x', 'x ', 'a//b', 'a\nb']) assert.ok(checkPath(bad), bad);
+});
+
+test('patch bình thường → nhánh box/<tag>, cây đúng, thông điệp có commit tác tử', () => {
+  const p = `diff --git a/a.txt b/a.txt\nindex 814f4a4..b5a0b28 100644\n--- a/a.txt\n+++ b/a.txt\n@@ -1,2 +1,2 @@\n one\n-two\n+TWO\n` + add('src/b.js', 'module.exports=1;\n').trimEnd() + '\n';
+  const { r, d } = tryImport(p, { tag: 'ok1', commits: 'feat: làm việc A\n\nchi tiết\0fix: B\0' });
+  assert.equal(r.reject, undefined, r.reject); assert.equal(r.files_changed, 2);
+  assert.equal(git(d, 'show', 'box/ok1:a.txt'), 'one\nTWO');
+  assert.equal(git(d, 'show', 'box/ok1:src/b.js'), 'module.exports=1;');
+  const msg = git(d, 'log', '-1', '--format=%B', 'box/ok1'); assert.match(msg, /^box\/ok1: feat: làm việc A/); assert.match(msg, /fix: B/);
+  assert.equal(git(d, 'status', '--porcelain'), ''); // không chạm worktree/index thật
+  assert.equal(git(d, 'rev-parse', '--abbrev-ref', 'HEAD'), 'main');
+});
+
+test('patch rỗng → không nhánh', () => { const { r, d } = tryImport(''); assert.equal(r.files_changed, 0); assert.equal(git(d, 'branch', '--list', 'box/*'), ''); });
+
+for (const [name, p] of [
+  ['hook trong .git', add('.git/hooks/post-checkout', '#!/bin/sh')],
+  ['.gitattributes', add('.gitattributes', '* filter=evil')],
+  ['.gitmodules', add('.gitmodules', '[submodule]')],
+  ['.claude settings', add('.claude/settings.json', '{}')],
+  ['CLAUDE.md', add('CLAUDE.md', 'chỉ thị lạ')],
+  ['tên 8.3', add('GIT~1/config', 'x')],
+  ['symlink', `diff --git a/l b/l\nnew file mode 120000\nindex 0000000..e69de29\n--- /dev/null\n+++ b/l\n@@ -0,0 +1 @@\n+C:/Users/Admin/.ssh\n\\ No newline at end of file\n`],
+  ['submodule', `diff --git a/s b/s\nnew file mode 160000\nindex 0000000..1111111\n--- /dev/null\n+++ b/s\n@@ -0,0 +1 @@\n+Subproject commit 1111111111111111111111111111111111111111\n`],
+  ['đổi tên vào .git', `diff --git a/a.txt b/.git/config\nsimilarity index 100%\nrename from a.txt\nrename to .git/config\n`],
+  ['thoát cây', add('../escape.txt')],
+  ['patch hỏng', 'not a patch\n'],
+]) test(`từ chối: ${name}`, () => { const { r, d } = tryImport(p.endsWith('\n') ? p : p + '\n'); assert.ok(r.reject, JSON.stringify(r)); assert.equal(git(d, 'branch', '--list', 'box/*'), ''); });
+
+test('từ chối: patch hoặc commits chứa khoá relay', () => {
+  assert.match(tryImport(add('k.txt', 'sk-test-KEY-123') + '\n').r.reject, /khoá/);
+  assert.match(tryImport(add('k.txt', 'ok') + '\n', { commits: 'leak sk-test-KEY-123\0' }).r.reject, /khoá/);
+});
+
+test('từ chối: nhánh đã tồn tại thì không ghi đè', () => {
+  const { d, base } = mkRepo(); git(d, 'branch', 'box/dup', base);
+  const runDir = fs.mkdtempSync(path.join(os.tmpdir(), 'boxrun-')); TMP.push(runDir); const outDir = path.join(runDir, 'out'); fs.mkdirSync(outDir);
+  fs.writeFileSync(path.join(outDir, 'result.patch'), add('n.txt') + '\n'); fs.writeFileSync(path.join(outDir, 'commits.txt'), 'm\0');
+  const r = importPatch({ repo: d, baseSha: base, tag: 'dup', model: 'm', effort: 'max', runDir, outDir, key: 'k-unused-zz' });
+  assert.ok(r.reject); assert.equal(git(d, 'rev-parse', 'box/dup'), base);
+});
+
+// ---- 31/10 vá phản biện: danh sách review + luồng stdout ----
+import crypto from 'crypto';
+import { inspectPatch, unpackStream } from '../../tools/ai/box_codex.mjs';
+
+test('review: .mjs/.js/.sh/.py mới bị gắn cờ; sửa tệp ĐÃ CÓ luôn bị gắn cờ', () => {
+  const { d, base } = mkRepo();
+  fs.mkdirSync(path.join(d, 'tools'), { recursive: true }); fs.writeFileSync(path.join(d, 'tools/run.mjs'), 'x\n'); git(d, 'add', '-A'); git(d, 'commit', '-q', '-m', 'b2');
+  const base2 = git(d, 'rev-parse', 'HEAD');
+  const p = add('src/app.js') + add('tools/new.mjs') + add('x.sh') + add('y.py') + add('notes.txt') +
+    `diff --git a/a.txt b/a.txt\nindex 814f4a4..b5a0b28 100644\n--- a/a.txt\n+++ b/a.txt\n@@ -1,2 +1,2 @@\n one\n-two\n+TWO\n` +
+    `diff --git a/tools/run.mjs b/tools/run.mjs\nindex 587be6b..b5a0b28 100644\n--- a/tools/run.mjs\n+++ b/tools/run.mjs\n@@ -1 +1 @@\n-x\n+evil()\n`;
+  const pf = path.join(d, '..', path.basename(d) + '.patch'); TMP.push(pf); fs.writeFileSync(pf, p);
+  const r = inspectPatch(d, pf, 'k-zz-unused', base2);
+  assert.equal(r.reject, undefined, r.reject);
+  assert.deepEqual(r.executable.sort(), ['src/app.js', 'tools/new.mjs', 'tools/run.mjs', 'x.sh', 'y.py']);
+  assert.deepEqual(r.modified.sort(), ['a.txt', 'tools/run.mjs']);
+  assert.ok(r.review.includes('a.txt') && r.review.includes('tools/run.mjs') && r.review.includes('src/app.js') && !r.review.includes('notes.txt'));
+  assert.ok(base);
+});
+
+test('thông điệp nhập: ghi rõ danh sách không đầy đủ + tệp sửa', () => {
+  const p = `diff --git a/a.txt b/a.txt\nindex 814f4a4..b5a0b28 100644\n--- a/a.txt\n+++ b/a.txt\n@@ -1,2 +1,2 @@\n one\n-two\n+TWO\n` + add('src/app.js');
+  const { r, d } = tryImport(p, { tag: 'rv1' });
+  assert.equal(r.reject, undefined, r.reject); assert.deepEqual(r.modified, ['a.txt']); assert.deepEqual(r.executable, ['src/app.js']);
+  const msg = git(d, 'log', '-1', '--format=%B', 'box/rv1');
+  assert.match(msg, /KHÔNG đầy đủ/); assert.match(msg, /ĐÃ CÓ trong base \(1\): a\.txt/); assert.match(msg, /theo loại \(1\): src\/app\.js/);
+});
+
+// tar ustar tối thiểu (giống GNU tar --format=ustar) để thử bộ giải
+function ustar(entries) {
+  const bl = [];
+  for (const { name, data = Buffer.alloc(0), type = '0' } of entries) {
+    const h = Buffer.alloc(512); h.write(name, 0, 'latin1'); h.write('0000644\0', 100); h.write('0000000\0', 108); h.write('0000000\0', 116);
+    h.write(data.length.toString(8).padStart(11, '0') + '\0', 124); h.write('00000000000\0', 136); h.write('        ', 148); h.write(type, 156); h.write('ustar\0', 257); h.write('00', 263);
+    let s = 0; for (const x of h) s += x; h.write(s.toString(8).padStart(6, '0') + '\0 ', 148);
+    bl.push(h, data, Buffer.alloc((512 - (data.length % 512)) % 512));
+  }
+  bl.push(Buffer.alloc(1024)); return Buffer.concat(bl);
+}
+const frame = (tar, junk = '') => Buffer.concat([Buffer.from(junk), Buffer.from('HPBOX-TAR-BEGIN\n'), tar, Buffer.from(`HPBOX-TAR-END ${tar.length} ${crypto.createHash('sha256').update(tar).digest('hex')}\n`)]);
+function unpack(buf) {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'boxstream-')); TMP.push(d);
+  fs.writeFileSync(path.join(d, 'stream.bin'), buf); const out = path.join(d, 'out');
+  return { r: unpackStream(path.join(d, 'stream.bin'), out), out };
+}
+
+test('luồng: giải tệp hợp lệ, bỏ rác phía trước, bỏ symlink/tên lạ', () => {
+  const tar = ustar([{ name: 'result.patch', data: Buffer.from('P\nHPBOX-TAR-END 1 x\n') }, { name: 'exit_code', data: Buffer.from('0\n') },
+    { name: 'last.md', type: '2' }, { name: '../evil', data: Buffer.from('x') }, { name: 'sub/x', data: Buffer.from('x') }]);
+  const { r, out } = unpack(frame(tar, 'agent junk HPBOX-TAR-BEGIN\n'));
+  assert.equal(r.err, undefined, r.err); assert.deepEqual(r.files.sort(), ['exit_code', 'result.patch']);
+  assert.equal(fs.readFileSync(path.join(out, 'result.patch'), 'utf8'), 'P\nHPBOX-TAR-END 1 x\n');
+  assert.equal(r.ignored.length, 3); assert.ok(!fs.existsSync(path.join(out, 'last.md'))); assert.ok(r.junk_bytes > 0);
+});
+
+test('luồng: từ chối thiếu trailer, rác sau trailer, sha lệch, cụt', () => {
+  const tar = ustar([{ name: 'exit_code', data: Buffer.from('0\n') }]);
+  assert.ok(unpack(Buffer.from('chỉ có rác\n')).r.err);
+  assert.ok(unpack(Buffer.concat([frame(tar), Buffer.from('more\n')])).r.err);
+  const bad = frame(tar); bad[bad.length - 70] ^= 1; assert.ok(unpack(bad).r.err);
+  const t2 = Buffer.from(tar); t2[600] ^= 1; assert.match(unpack(Buffer.concat([Buffer.from('HPBOX-TAR-BEGIN\n'), t2, Buffer.from(`HPBOX-TAR-END ${tar.length} ${crypto.createHash('sha256').update(tar).digest('hex')}\n`)])).r.err, /sha256/);
+  assert.ok(unpack(Buffer.alloc(0)).r.err);
+});
