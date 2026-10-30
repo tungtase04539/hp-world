@@ -52,7 +52,7 @@ export function createCityxMaterials(fabric){
       if(pnl>.5){m=${MOD.U_SLIDE0}.0;f=vec2(fu,fract((hh-3.9)/3.3));dq.y*=2.;pnl=0.;}
       vec4 tx = fabSample(m`);
     const marker='float a2 = t2.a;';
-    s.fragmentShader=s.fragmentShader.replace(marker,marker+`\nfloat cityxWord=floor(mod(vFac.x,8.));
+    s.fragmentShader=s.fragmentShader.replace(marker,marker+`\nfloat cityxWord=mod(floor(vFac.x+.5),8.);
       float cityxGlyph=texture2D(uCityxSigns,vec2(su,1.-(cityxWord+fvS)/8.)).r;`);
     const target='float ss = sW + tW;';
     s.fragmentShader=s.fragmentShader.replace(target,'sc=mix(signCol*.82,textCol,cityxGlyph);\n'+target);

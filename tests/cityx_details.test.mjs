@@ -50,6 +50,7 @@ test('surface/ASCII-sign textures are shared, shader composition stays valid, an
   const mall={...shader,uniforms:{}};m.mall.onBeforeCompile(mall);assert.match(mall.fragmentShader,/:vec3\(0\.\)/);
   const facade={vertexShader:'',fragmentShader:'vec4 tx = fabSample(m);float a2 = t2.a;float ss = sW + tW;',uniforms:{}};
   m.facade.onBeforeCompile(facade);assert.ok(!facade.fragmentShader.includes('undefined'));assert.match(facade.fragmentShader,/cityxGlyph/);
+  assert.match(facade.fragmentShader,/cityxWord=mod\(floor\(vFac\.x\+\.5\),8\.\)/,'round interpolated seed before selecting a word row');
   m.dispose();base.dispose();assert.deepEqual(freed.sort(),['atlas','facade','mall','surface']);
 });
 
