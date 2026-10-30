@@ -1397,6 +1397,12 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
       Lưu ý Node 24: `node --test tests/` (thư mục) hỏng — tác tử tự chuyển sang `tests/*.test.mjs`.
       Lượt 3 sau vá (box/selftest3, đường ra stdout-tar, /work tmpfs 4096 MB, cổng thăm dò pass): 2,9 phút, 0,0695 USD, 255k token vào
       (223k cache), 5,2k ra, 24k suy luận, 11 kết nối relay; chấm ẩn 195/195 + 122/122, thấy được 2/2; out_bytes 61 KB, rác luồng 0.
+    - 31/10 `--attach <thư mục>` (lặp được): đưa dữ liệu/công cụ đo NGOÀI repo vào hộp (tar ustar bằng bsdtar Windows — GNU tar của Git
+      Bash hiểu `C:/…` là máy từ xa), giải ra `/work/attach/<tên>` ngoài cây repo nên không vào result.patch. Mọi thứ đính kèm ĐI QUA RELAY:
+      chỉ đính kèm công cụ/bằng chứng của dự án, từ chối symlink và tên tệp kiểu bí mật (key/token/secret/.env/auth.json/.pem), và từ chối
+      nếu tar chứa khoá relay. Trần nới cho mô phỏng nặng: `--cpus` ≤ 16, `--memory` ≤ 10g (VM Docker 24 CPU / 16,3 GB, còn chạy máy chủ game).
+      Lượt thật đầu tiên NIGHTFIX-1 (gpt-6-astra, max): 33 phút, 4,95 USD, 6,16M token vào (5,96M cache), 38k ra, 230k suy luận; proxy chặn
+      37 lần Codex gọi chatgpt.com/github.com. Mã do relay viết KHÔNG tin cậy: test/script của nhánh box/* chạy trong container `--network none`.
   - Nền chung: `ds_lib.mjs` (`runDsCc` luôn chạy `--model flash`), `ds_cc.mjs` (Claude Code + DeepSeek, hồ sơ read/research/test/edit, `--deny`, `--no-lessons`; hồ sơ test cho phép cả `node --import ./tests/net/register.mjs --test …` — thiếu nó thì cả 6 ứng viên sóng A Đợt 1 không tự chạy được tests/net), `ds_min.mjs` (API trực tiếp + lá chắn).
 - **Số cốt lõi** (bộ đo 27 lần chạy thật trên MP-1/MP-2/MP-2b, `C:/Users/Admin/hp-world-work/collab/`):
   - Sửa lỗi một mình (F1): 5/6, $0,01–0,06 mỗi lỗi.

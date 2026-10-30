@@ -34,6 +34,12 @@ log "start model=${BOX_MODEL:-?} effort=${BOX_EFFORT:-?} timeout=${BOX_TIMEOUT_S
 mkdir -p "$W" "$CODEX_HOME" || fail 10 "mkdir failed"
 cd "$W" || fail 10 "cd failed"
 tar -xf /in/base.tar -C "$W" || fail 10 "extract failed"
+# Đính kèm ngoài repo (box_codex --attach): /work/attach/<tên>, nằm NGOÀI cây repo nên không vào result.patch.
+for t in /in/attach-*.tar; do
+  [ -f "$t" ] || continue
+  mkdir -p /work/attach && tar --no-same-owner -xf "$t" -C /work/attach || fail 10 "attach extract failed"
+  log "attach $t"
+done
 git init -q -b main
 git config user.name "hp-box agent"
 git config user.email "box@localhost"

@@ -6,6 +6,8 @@
 //   node tools/ai/box_codex.mjs --repo <repo> --base <ref> --task-file <md> --tag <TAG>
 //        [--model gpt-6-astra] [--effort max] [--timeout-min 240] [--cpus 4] [--memory 6g]
 //        [--work-mb 4096] [--max-out-mb 900] [--exclude <pathspec>]… [--max-in-mb 2500] [--keep-in]   (lượt thật tự chạy --egress-test trước)
+//        [--attach <thư mục>]…   (31/10: dữ liệu/công cụ đo NGOÀI repo — tar vào /in, giải ra /work/attach/<tên>, CHỈ đọc phía máy chủ;
+//                                 SẼ ĐI QUA RELAY như mã — tuyệt đối không đính kèm thứ có khoá/bí mật; tên tệp đáng ngờ bị từ chối)
 //   node tools/ai/box_codex.mjs --ensure        # chỉ dựng/kiểm mạng + proxy + ảnh
 //   node tools/ai/box_codex.mjs --egress-test   # thăm dò cô lập mạng từ trong hộp (không gửi mã, không dùng khoá)
 //
@@ -398,9 +400,10 @@ async function main() {
   const effort = arg('effort', 'max');
   if (!/^(minimal|low|medium|high|xhigh|max)$/.test(effort)) die('--effort lạ');
   const timeoutMin = Number(arg('timeout-min', '240')); if (!(timeoutMin > 0 && timeoutMin <= 720)) die('--timeout-min 1..720');
-  const cpus = Number(arg('cpus', '4')); if (!(cpus > 0 && cpus <= 4)) die('--cpus tối đa 4');
+  // Trần 16 CPU / 10g (31/10, việc mô phỏng giao thông nặng): VM Docker có 24 CPU / 16,3 GB và còn chạy máy chủ game thật.
+  const cpus = Number(arg('cpus', '4')); if (!(cpus > 0 && cpus <= 16)) die('--cpus tối đa 16');
   const mem = arg('memory', '6g'); const mm = mem.match(/^(\d+(?:\.\d+)?)([mg])$/i);
-  if (!mm || Number(mm[1]) * (mm[2].toLowerCase() === 'g' ? 1024 : 1) > 6144 || Number(mm[1]) * (mm[2].toLowerCase() === 'g' ? 1024 : 1) < 512) die('--memory 512m..6g');
+  if (!mm || Number(mm[1]) * (mm[2].toLowerCase() === 'g' ? 1024 : 1) > 10240 || Number(mm[1]) * (mm[2].toLowerCase() === 'g' ? 1024 : 1) < 512) die('--memory 512m..10g');
   const memMb = Number(mm[1]) * (mm[2].toLowerCase() === 'g' ? 1024 : 1);
   const workMb = Number(arg('work-mb', String(Math.min(4096, Math.max(256, memMb - 1024)))));
   if (!(workMb >= 256 && workMb <= memMb)) die(`--work-mb 256..${memMb} (tmpfs /work tính vào --memory)`);
@@ -431,7 +434,25 @@ async function main() {
   const inMb = fs.statSync(tarFile).size / 2 ** 20;
   if (inMb > maxInMb) { fs.rmSync(tarFile); die(`base.tar ${inMb.toFixed(0)} MB > --max-in-mb ${maxInMb} (dùng --exclude, vd --exclude audit)`); }
   // /work chứa cây giải nén + kho .git (blob nén ~ cỡ cây với tệp nhị phân) ⇒ cần ~2,2× base.tar + chỗ cho tác tử.
-  if (inMb * 2.2 + 128 > workMb) { fs.rmSync(tarFile); die(`base.tar ${inMb.toFixed(0)} MB cần /work ≥ ${Math.ceil(inMb * 2.2 + 128)} MB > --work-mb ${workMb} (dùng --exclude hoặc tăng --work-mb/--memory)`); }
+  // Đính kèm (--attach): mỗi thư mục → in/attach-<i>.tar, giải trong hộp ra /work/attach/<tên>. Từ chối tên tệp kiểu bí mật.
+  let attachMb = 0; const attachTars = [];
+  args('attach').forEach((d, i) => {
+    const dir = path.resolve(d).replace(/\\/g, '/');
+    if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) { fs.rmSync(tarFile); die(`--attach ${d}: không phải thư mục`); }
+    const bad = []; const walk = (p) => { for (const e of fs.readdirSync(p, { withFileTypes: true })) { const f = `${p}/${e.name}`;
+      if (e.isSymbolicLink()) bad.push(f); else if (e.isDirectory()) walk(f);
+      else if (/(^|[._-])(key|keys|token|secret|secrets|credential|credentials|passwd|password)([._-]|$)|^\.env|auth\.json$|\.pem$|id_rsa|id_ed25519/i.test(e.name)) bad.push(f); } };
+    walk(dir);
+    if (bad.length) { fs.rmSync(tarFile); die(`--attach ${d}: từ chối ${bad.length} tệp/symlink đáng ngờ, vd ${bad[0]}`); }
+    const at = `${inDir}/attach-${i}.tar`;
+    // bsdtar của Windows: GNU tar (Git Bash) hiểu "C:/…" là máy từ xa.
+    const t = run(fs.existsSync('C:/Windows/System32/tar.exe') ? 'C:/Windows/System32/tar.exe' : 'tar', ['--format', 'ustar', '-C', path.dirname(dir), '-cf', at, path.basename(dir)]);
+    if (t.status !== 0) { fs.rmSync(tarFile); die(`tar --attach ${d}: ${t.stderr}`); }
+    if (fs.readFileSync(at).includes(key)) { fs.rmSync(at); fs.rmSync(tarFile); die(`--attach ${d}: chứa khoá relay`); }
+    attachMb += fs.statSync(at).size / 2 ** 20; attachTars.push(at);
+  });
+  if (inMb + attachMb > maxInMb) { fs.rmSync(tarFile); attachTars.forEach((a) => fs.rmSync(a, { force: true })); die(`base.tar + attach ${(inMb + attachMb).toFixed(0)} MB > --max-in-mb ${maxInMb}`); }
+  if (inMb * 2.2 + attachMb + 128 > workMb) { fs.rmSync(tarFile); attachTars.forEach((a) => fs.rmSync(a, { force: true })); die(`base.tar ${inMb.toFixed(0)} MB + attach ${attachMb.toFixed(0)} MB cần /work ≥ ${Math.ceil(inMb * 2.2 + attachMb + 128)} MB > --work-mb ${workMb} (dùng --exclude hoặc tăng --work-mb/--memory)`); }
   if (freeGB('C:/') < needGB - 1) { fs.rmSync(tarFile); die('ổ C: dưới ngưỡng sau khi tạo base.tar'); }
 
   ensureInfra();
@@ -457,7 +478,7 @@ async function main() {
   const { code, killed } = rb;
   const minutes = +((Date.now() - t0) / 60000).toFixed(1);
   if (dk(['container', 'inspect', name]).status === 0) dk(['rm', '-f', name]);
-  if (!flag('keep-in')) fs.rmSync(tarFile, { force: true });
+  if (!flag('keep-in')) { fs.rmSync(tarFile, { force: true }); attachTars.forEach((a) => fs.rmSync(a, { force: true })); }
   const unpack = unpackStream(rb.streamFile, outDir);
   if (!(unpack.err && rb.outBytes <= 16 << 20)) fs.rmSync(rb.streamFile, { force: true }); // giữ luồng hỏng nhỏ để soi
   else redactOut(runDir, key);
