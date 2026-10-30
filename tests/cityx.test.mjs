@@ -64,6 +64,6 @@ test('every original mapdata export remains byte identical to pinned tonghop',()
   const old=execFileSync('git',['show','5c0b443a:js/mapdata.js'],{maxBuffer:16*1024*1024}).toString('utf8');
   const current=fs.readFileSync(new URL('../js/mapdata.js',import.meta.url),'utf8');
   const hash=s=>createHash('sha256').update(s.replace(/\r\n/g,'\n')).digest('hex');
-  assert.equal(hash(current.replace(/\n\/\/ CITYX additive OSM roads[\s\S]*$/,'')),hash(old),'all original exports, allowing Windows checkout line endings');
+  assert.equal(hash(current.replace(/\r\n/g,'\n').replace(/\n\/\/ CITYX additive OSM roads[\s\S]*$/,'')),hash(old),'all original exports, allowing Windows checkout line endings');
   assert.equal(/export const BUILD_RADIUS = 1600/.test(fs.readFileSync(new URL('../js/world.js',import.meta.url),'utf8')),true);
 });
