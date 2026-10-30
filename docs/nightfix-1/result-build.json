@@ -1,0 +1,17 @@
+{
+  "command": [
+    "node",
+    "tools/build_pages.mjs",
+    "--commit",
+    "c68116331e6ca53820e136c902d1941b51ab535d",
+    "--out",
+    "/tmp/nightfix-1/evidence/result-release",
+    "--json"
+  ],
+  "root": "/work/repo",
+  "sha": "c68116331e6ca53820e136c902d1941b51ab535d",
+  "start": "2026-10-30T20:18:34.714Z",
+  "exit": 1,
+  "signal": null,
+  "elapsedSeconds": 1.7618474759999954
+}

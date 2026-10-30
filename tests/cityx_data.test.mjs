@@ -6,7 +6,7 @@ import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {buildRoadNet} from '../js/roadnet.js';
 import {roadDeps,triangleKey,cityxInputsHash} from '../tools/gen_cityx.mjs';
-import {CITYX_BOUNDS,cityxBudget,cityxSelect} from '../js/cityx_policy.js';
+import {CITYX_BOUNDS,cityxBudget,cityxSelect,cityxTileCost} from '../js/cityx_policy.js';
 const dir=process.env.CITYX_DATA_DIR?pathToFileURL(process.env.CITYX_DATA_DIR.replace(/[\\/]$/,'')+'/'):new URL('../content/cityx/',import.meta.url),manifest=JSON.parse(fs.readFileSync(new URL('manifest.json',dir)));
 const sha=b=>createHash('sha256').update(b).digest('hex');
 function unpack(g){return Object.fromEntries(Object.entries(g).map(([k,a])=>{const b=Uint8Array.from(Buffer.from(a.data,'base64'));return [k,new globalThis[a.type](b.buffer)];}));}
@@ -39,7 +39,7 @@ test('generated tiles match SHA, budgets, public schema and preserve the entire 
 test('real data remains within every tier budget along the whole extension',()=>{
   for(let tier=0;tier<4;tier++)for(let x=CITYX_BOUNDS.minX;x<CITYX_BOUNDS.maxX;x+=350)for(let z=0;z<CITYX_BOUNDS.maxZ;z+=350){
     const p={x,z},c={x:x+140,z:z-100,y:50},selected=cityxSelect(manifest.tiles,p,c,tier),b=cityxBudget(tier);
-    assert.ok(selected.length<=b.cells);for(const k of ['triangles','calls','bytes'])assert.ok(selected.reduce((s,t)=>s+(t.tierCosts?.[tier]?.[k]??t[k]),0)<=b[k]);
+    assert.ok(selected.length<=b.cells);for(const k of ['triangles','calls','bytes'])assert.ok(selected.reduce((s,t)=>s+cityxTileCost(t,tier)[k],0)<=b[k]);
   }
 });
 test('standing at the centre of every shipped tile selects that tile at every tier',()=>{

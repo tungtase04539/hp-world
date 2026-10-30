@@ -20,9 +20,21 @@ test('actual GPU mask fades in a complete cell and restores HLOD before disposal
   h.add('0,4');assert.equal(data[index(0,4)],0);
   h.update(.225);assert.equal(data[index(0,4)],128);assert.equal(h.stats().transitioning,1);
   h.update(.225);assert.equal(data[index(0,4)],255);assert.equal(h.stats().transitioning,0);
-  h.remove('0,4');assert.equal(data[index(0,4)],0);assert.equal(h.stats().cells,0);
+  let removed=0;h.remove('0,4',()=>removed++);assert.equal(data[index(0,4)],255);
+  h.update(.225);assert.equal(data[index(0,4)],128);assert.equal(removed,0);
+  h.update(.225);assert.equal(data[index(0,4)],0);assert.equal(h.stats().cells,0);assert.equal(removed,1);
+  h.update(1);assert.equal(removed,1);
   h.add('10,-3');h.update(1);assert.equal(data.some(x=>x!==0),false,'out of bounds x cannot wrap into next row');
   h.dispose();
+});
+
+test('reselecting a fading cell reverses from its current mask and cancels the old completion',()=>{
+  const h=createCityxHandoff(),data=h.uniform.value.image.data;
+  const i=((4-CITYX_MASK.z)*CITYX_MASK.width-CITYX_MASK.x)*4;let removed=0;
+  h.add('0,4');h.update(.45);h.remove('0,4',()=>removed++);h.update(.225);
+  const halfway=data[i];h.add('0,4');assert.equal(data[i],halfway);
+  h.update(.225);assert.equal(data[i],255);assert.equal(removed,0);
+  h.remove('0,4',()=>removed++);h.update(.45);assert.equal(removed,1);assert.equal(data[i],0);h.dispose();
 });
 test('detail shader shares the HLOD mask, clips crossing footprints by cell and handles instances',()=>{
   const h=createCityxHandoff(),m=new THREE.MeshLambertMaterial();let inherited=0;

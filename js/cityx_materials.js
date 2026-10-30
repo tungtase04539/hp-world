@@ -48,7 +48,7 @@ export function createCityxMaterials(fabric){
     const sideMask=Object.entries(MOD).filter(([name])=>name.startsWith('S_')).map(([,id])=>`abs(m - ${id}.0) < 0.5`).join(' || ');
     s.fragmentShader=s.fragmentShader.replace(/if \(([^\n]+)\) \{(?=\s*(?:fabGlass =|\/\/ Upper-floor masks))/g,(_,upper)=>`if (${upper} || ${sideMask}) {`);
   };
-  facade.customProgramCacheKey=()=>fabric.customProgramCacheKey()+'-cityx-safe-sides-v2';
+  facade.customProgramCacheKey=()=>fabric.customProgramCacheKey()+'-cityx-safe-sides-v3';
   const mall=new THREE.MeshLambertMaterial({vertexColors:true,emissive:0xffffff,emissiveIntensity:0});
   mall.onBeforeCompile=s=>{
     s.vertexShader='attribute vec4 aFac; varying float vMallKind; varying vec2 vMallUV;\n'+s.vertexShader;
@@ -80,6 +80,8 @@ function colored(g,color,glow=0){
   for(let i=0;i<n;i++){rgb.set([c.r,c.g,c.b],i*3);mask[i]=glow;}
   g.setAttribute('color',new THREE.BufferAttribute(rgb,3));g.setAttribute('aCityxGlow',new THREE.BufferAttribute(mask,1));return g;
 }
+// Same pole height/reach as the core street lamp, in CITYX's local +Z frame.
+export const CITYX_LAMP=Object.freeze({height:9.2,reach:2.05,headOffset:.12,groundGap:.02});
 export function createCityxPropAssets(){
   const part=(geo,color,x,y,z,glow=0)=>colored(geo.translate(x,y,z),color,glow);
   const box=(w,h,d,color,x,y,z,glow=0)=>part(new THREE.BoxGeometry(w,h,d),color,x,y,z,glow);
@@ -116,8 +118,11 @@ export function createCityxPropAssets(){
   }
   const poolTexture=new THREE.DataTexture(poolPixels,64,64,THREE.RGBAFormat);poolTexture.magFilter=poolTexture.minFilter=THREE.LinearFilter;poolTexture.needsUpdate=true;
   const poolMaterial=new THREE.MeshBasicMaterial({map:poolTexture,color:0xffc78a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,fog:true});
-  const pool=part(new THREE.PlaneGeometry(12,10).rotateX(-Math.PI/2),0xffffff,0,.14,1.1);
-  const lamp=merge([part(new THREE.CylinderGeometry(.065,.13,6.8,6),0x697477,0,3.4,0),box(.1,.1,1.4,0x7b8382,0,6.75,.6),box(.42,.12,.72,0x89938f,0,6.7,1.1,.3),box(.32,.035,.59,0xffdfa0,0,6.62,1.1,1),box(.8,.07,.36,0x315e70,0,2.7,.1)]);
+  const {height:H,reach,headOffset,groundGap}=CITYX_LAMP,head=reach+headOffset;
+  const pool=part(new THREE.PlaneGeometry(12,10).rotateX(-Math.PI/2),0xffffff,0,groundGap,head);
+  const arm=part(new THREE.BoxGeometry(.1,.1,Math.hypot(reach,.5)).rotateX(-Math.atan2(.5,reach)),0x7b8382,0,H-.05,reach/2);
+  const lamp=merge([part(new THREE.CylinderGeometry(.065,.13,H,6),0x697477,0,H/2,0),arm,
+    box(.28,.13,.66,0x89938f,0,H+.2,head,.3),box(.24,.07,.54,0xffdfa0,0,H+.1,head,1),box(.8,.07,.36,0x315e70,0,2.7,.1)]);
   const furniture=merge([
     part(new THREE.CylinderGeometry(.11,.17,6,5),0x98938a,0,3,0),box(.7,.12,.12,0x575b58,0,5.3,0),box(.45,.55,.2,0x777d78,0,1.9,.12),
     box(1.65,.12,.45,0x8e6d48,1.3,.5,0),box(1.65,.65,.1,0x8e6d48,1.3,.82,-.2),box(.12,.5,.38,0x454e4b,.7,.25,0),box(.12,.5,.38,0x454e4b,1.9,.25,0),
