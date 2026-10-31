@@ -8528,25 +8528,8 @@ const bsHipRoof = (W, D, hexa = 0x8a4a34, x = 0, y = 0, z = 0) => {
     // clamp chân tường ≥ mặt nước (R3 canal nắn lại có thể ngập chân — tường rêu đứng mép nước, không chìm)
     mw.position.set((x1 + x2) / 2, Math.max(groundHeightNoDeck((x1 + x2) / 2, (z1 + z2) / 2), 0.15) + 1.0, (z1 + z2) / 2);
     mw.name = 'bs_tuongreu_309'; scene.add(mw);
-    const [nx, nz] = P4(12, 13, NW4);
-    if (bsOK(nx, nz)) {
-      const h1 = new THREE.Mesh(new THREE.BoxGeometry(12, 3.0, 6), mat(0xd8cba8));
-      h1.position.set(nx, groundHeightNoDeck(nx, nz) + 1.5, nz); h1.rotation.y = ry4; h1.castShadow = true; scene.add(h1);
-      const r1 = bsHipRoof(13, 7, 0x8a4a34, nx, groundHeightNoDeck(nx, nz) + 3.8, nz);
-      r1.rotation.y += ry4; scene.add(r1);
-      addCollider(nx, nz, 6.5); FEATURED_CLEAR.push([nx, nz, 12]);
-    }
-    const [tx2, tz2] = P4(-14, 16, NW4);                   // bồn nước 4 chân (H309≈256✓h270)
-    if (bsOK(tx2, tz2)) {
-      const gy = groundHeightNoDeck(tx2, tz2);
-      for (const [lx, lz] of [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]]) {
-        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 6, 5), mat(0x6e7477));
-        leg.position.set(tx2 + lx, gy + 3, tz2 + lz); leg.castShadow = true; scene.add(leg);
-      }
-      const tank = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 2.6, 10), mat(0x9aa0a4));
-      tank.position.set(tx2, gy + 7.3, tz2); tank.castShadow = true; tank.name = 'bs_bonnuoc'; scene.add(tank);
-      addCollider(tx2, tz2, 1.8);
-    }
+    // J4: tường rêu đã được cell sink gỡ trên base. Bỏ riêng nhà cũ còn collider
+    // vô hình tại (-500,-612) và bồn bốn chân còn hiện tại (-516,-632), xa bờ thật.
   }
   {                                                        // XƯỞNG SƠN SÀI GÒN + biệt thự trắng sau (310 h90)
     const [bx, bz] = P4(88, 11, NE4);                      // ≈(-439.1,-560.1)

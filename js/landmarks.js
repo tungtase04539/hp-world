@@ -404,7 +404,19 @@ export function buildLandmarkSigns(scene, world) {
     if (mv) { lm.x = mv[0]; lm.z = mv[1]; }
     const inBld = (x, z) => (world.fabric && world.fabric.hit(x, z, 1.3)) || (world.landmarkHit && world.landmarkHit(x, z, 1.3));
     if (world.findFree && inBld(lm.x, lm.z)) { const q = world.findFree(lm.x, lm.z, 1.3, 30); lm.x = q[0]; lm.z = q[1]; }
-    const y = world.groundHeight(lm.x, lm.z);
+    const baseY = world.groundHeight(lm.x, lm.z);
+    // Đồ Sơn nằm ngoài lưới mịn: gh tại chân khác mặt tam giác 200/400 m đang vẽ.
+    // Chỉ neo vào ground khi nó hiện; HLOD có thể ẩn tấm này và cắt vị trí bãi
+    // thành nước bằng alpha. Không lấy tấm đã ẩn làm nền rồi treo biển trên biển.
+    const terrain = lm.id === 'doson' ? scene.getObjectByName('ground') : null;
+    const ray = terrain ? new THREE.Raycaster(new THREE.Vector3(lm.x, 1000, lm.z), new THREE.Vector3(0, -1, 0)) : null;
+    const signY = () => {
+      if (!terrain || !terrain.visible) return baseY;
+      terrain.updateWorldMatrix(true, false);
+      const hit = ray.intersectObject(terrain, false)[0];
+      return hit ? Math.max(baseY, hit.point.y + 0.02) : baseY;
+    };
+    const y = signY();
     const post = new THREE.Mesh(
       new THREE.CylinderGeometry(0.12, 0.15, 2.2, 6),
       new THREE.MeshLambertMaterial({ color: 0x7a5230 })
@@ -432,7 +444,19 @@ export function buildLandmarkSigns(scene, world) {
     let sprite = world.makeTextSprite(tx(lm.name), { color: '#ffe9b8', size: labelSize(tx(lm.name)) });
     sprite.position.set(lx, ly, lz);
     scene.add(sprite);
-    signs.push({ lm, sprite, y });
+    const sign = { lm, sprite, y };
+    signs.push(sign);
+    if (terrain && world.updaters) {
+      let wasVisible = terrain.visible;
+      world.updaters.push(() => {
+        if (terrain.visible === wasVisible) return;
+        wasVisible = terrain.visible;
+        const nextY = signY(), dy = nextY - sign.y;
+        for (const m of [post, board, icon]) m.position.y += dy;
+        if (!L) sign.sprite.position.y += dy;
+        sign.y = nextY;
+      });
+    }
   }
   onLangChange(() => {
     for (const s of signs) {
