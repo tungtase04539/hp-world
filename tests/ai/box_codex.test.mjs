@@ -462,3 +462,182 @@ test('#7/#8 game-shot: chặn service worker; GLB mà lần tải cuối trong _
   assert.match(src, /!\(S\.assetFetch && \(S\.assetFetch\.error \|\| S\.assetFetch\.failedCount > 0\)\)/);
   assert.match(fs.readFileSync(path.join(ROOT, 'tools/ai/box/AGENTS.md'), 'utf8'), /serviceWorkers: 'block'/);
 });
+
+// ---- 31/10 KHO NHIỀU KHOÁ (tools/ai/box_keys.mjs): đọc kho, chọn khoá, đổi nóng, quét rò rỉ mọi khoá ----
+import { loadPool, keyId, readHolders, writeHolder, chooseKey, queryUsage, queryAll, createKeyWatcher, settle, fakeUsageServer, pidAlive, keysTable, redactKeys } from '../../tools/ai/box_keys.mjs';
+import { redactOut } from '../../tools/ai/box_codex.mjs';
+
+const KA = 'sk-test-AAAA-0000000000000000000001', KB = 'sk-test-BBBB-0000000000000000000002', KC = 'sk-test-CCCC-0000000000000000000003';
+const tdir = (p) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), p)); TMP.push(d); return d; };
+
+test('kho khoá: mọi tệp thường trong keys/ + tệp cũ; bỏ rỗng/> 4 KB/thư mục con/symlink/nhiều dòng; khử trùng theo id', () => {
+  const root = tdir('boxkeys-'), dir = path.join(root, 'keys'); fs.mkdirSync(dir);
+  fs.writeFileSync(path.join(root, 'key'), `${KB}\n`);
+  fs.writeFileSync(path.join(dir, 'a.txt'), `﻿  ${KA}\r\n`);
+  fs.writeFileSync(path.join(dir, 'b-dup.txt'), KA);                 // trùng A ⇒ bỏ
+  fs.writeFileSync(path.join(dir, 'c-legacy-dup'), KB);              // trùng tệp cũ ⇒ bỏ
+  fs.writeFileSync(path.join(dir, 'd-empty'), '  \n');
+  fs.writeFileSync(path.join(dir, 'e-big'), 'x'.repeat(5000));
+  fs.writeFileSync(path.join(dir, 'f-two'), `${KA}\n${KC}\n`);       // hai khoá một tệp ⇒ bỏ
+  fs.writeFileSync(path.join(dir, 'g.key'), KC);
+  fs.mkdirSync(path.join(dir, 'sub')); fs.writeFileSync(path.join(dir, 'sub', 'x'), 'sk-test-in-subdir-000000000000');
+  let link = true; try { fs.symlinkSync(path.join(dir, 'g.key'), path.join(dir, 'h-link')); } catch { link = false; }
+  const { pool, skipped } = loadPool({ dir, legacy: path.join(root, 'key') });
+  assert.deepEqual(pool.map((k) => k.id), [keyId(KB), keyId(KA), keyId(KC)]);
+  assert.deepEqual(pool.map((k) => k.src), ['key', 'keys/a.txt', 'keys/g.key']);
+  assert.equal(pool[1].key, KA); // đã trim + bỏ BOM
+  const why = Object.fromEntries(skipped.map((s) => [s.file, s.why]));
+  assert.match(why['keys/b-dup.txt'], /trùng/); assert.match(why['keys/c-legacy-dup'], /trùng/); assert.match(why['keys/d-empty'], /rỗng/);
+  assert.match(why['keys/e-big'], /4096/); assert.match(why['keys/f-two'], /MỘT khoá/); assert.match(why['keys/sub'], /không phải tệp thường/);
+  if (link) assert.match(why['keys/h-link'], /symlink/);
+  assert.ok(!JSON.stringify(skipped).includes('sk-test')); // lý do bỏ không chứa khoá
+  // kho chỉ có tệp cũ (như trước 31/10) vẫn chạy y nguyên; không có gì ⇒ rỗng
+  assert.deepEqual(loadPool({ dir: path.join(root, 'none'), legacy: path.join(root, 'key') }).pool.map((k) => k.key), [KB]);
+  assert.deepEqual(loadPool({ dir: path.join(root, 'none'), legacy: path.join(root, 'nokey') }).pool, []);
+  assert.equal(keyId(KA), crypto.createHash('sha256').update(KA).digest('hex').slice(0, 8));
+});
+
+test('chọn khoá: remaining − est của hộp KHÁC đang giữ; bỏ pid chết, khoá chết, khoá dưới --min-usd', () => {
+  const pool = [{ id: keyId(KA), key: KA }, { id: keyId(KB), key: KB }, { id: keyId(KC), key: KC }];
+  const st = new Map([[keyId(KA), { remaining: 30 }], [keyId(KB), { remaining: 25 }], [keyId(KC), { remaining: 99, dead: true }]]);
+  const dir = tdir('boxinuse-');
+  writeHolder(dir, keyId(KA), { pid: 111, tag: 'live1', est: 15 });   // hộp sống giữ A
+  writeHolder(dir, keyId(KB), { pid: 222, tag: 'dead1', est: 50 });   // pid chết giữ B ⇒ bỏ qua (và dọn tệp)
+  fs.writeFileSync(path.join(dir, 'rác.json'), '{}');
+  const hs = readHolders(dir, { alive: (pid) => pid === 111 });
+  assert.deepEqual(hs.map((h) => [h.id, h.pid, h.tag, h.est]), [[keyId(KA), 111, 'live1', 15]]);
+  assert.ok(!fs.existsSync(path.join(dir, `${keyId(KB)}.222.json`)));
+  let p = chooseKey(pool, st, hs, { minUsd: 2, selfPid: 999 });
+  assert.equal(p.id, keyId(KB)); assert.equal(p.avail, 25); // A: 30 − 15 = 15 < B 25; C chết
+  p = chooseKey(pool, st, [], { minUsd: 2 }); assert.equal(p.id, keyId(KA));
+  p = chooseKey(pool, st, hs, { minUsd: 2, selfPid: 111 }); assert.equal(p.id, keyId(KA)); // giữ chỗ của CHÍNH mình không tính
+  p = chooseKey(pool, st, [], { minUsd: 2, exclude: new Set([keyId(KA)]) }); assert.equal(p.id, keyId(KB));
+  // từ chối khi không khoá nào còn ≥ min-usd — thông báo rõ, chỉ id
+  const low = new Map([[keyId(KA), { remaining: 1.2 }], [keyId(KB), { remaining: null }], [keyId(KC), { remaining: 0, dead: true }]]);
+  const r = chooseKey(pool, low, [], { minUsd: 2 });
+  assert.match(r.reject, /không khoá nào còn ≥ 2 USD/); assert.match(r.reject, new RegExp(`${keyId(KA)}: còn 1.20 USD`)); assert.match(r.reject, /không đo được/); assert.match(r.reject, /chết/);
+  assert.ok(!r.reject.includes('sk-test'));
+  assert.match(chooseKey([], new Map(), [], {}).reject, /kho rỗng/);
+  assert.equal(pidAlive(process.pid), true); assert.equal(pidAlive(2 ** 22 + 12345), false);
+});
+
+test('/usage: khoá sống/chết/hết hạn qua máy chủ giả; bảng --keys không có văn bản khoá', async () => {
+  const srv = await fakeUsageServer(new Map([[KA, 12.5], [KB, 'dead']]));
+  try {
+    const s = await queryAll([{ id: keyId(KA), key: KA }, { id: keyId(KB), key: KB }, { id: keyId(KC), key: KC }], srv.base, { timeoutMs: 3000 });
+    assert.equal(s.get(keyId(KA)).remaining, 12.5); assert.equal(s.get(keyId(KA)).monthly, 100); assert.equal(s.get(keyId(KA)).dead, false);
+    assert.equal(s.get(keyId(KB)).dead, true); assert.equal(s.get(keyId(KB)).code, 'INVALID_API_KEY'); assert.equal(s.get(keyId(KC)).dead, true);
+    const t = keysTable([{ id: keyId(KA), key: KA, src: 'keys/a' }, { id: keyId(KB), key: KB, src: 'key' }], s, [{ id: keyId(KA), pid: 5, tag: 'CD9', est: 15 }]);
+    assert.match(t.text, new RegExp(`${keyId(KA)}\\s+live\\s+12\\.50\\s+100\\.00\\s+2099`)); assert.match(t.text, /1 \(CD9\)/); assert.match(t.text, /dead \(401 INVALID_API_KEY\)/);
+    assert.ok(!t.text.includes('sk-test'));
+    const exp = await queryUsage(KA, srv.base, { now: Date.parse('2100-01-01') }); assert.equal(exp.dead, true); assert.equal(exp.expired, true);
+  } finally { await srv.close(); }
+  const off = await queryUsage(KA, 'http://127.0.0.1:9/v1', { timeoutMs: 1500 }); assert.equal(off.remaining, null); assert.equal(off.dead, false);
+});
+
+test('phân loại lỗi run.sh: hết khoá/xác thực (Sub2API + Codex) ⇒ quota, xét trước 429/5xx tạm thời', () => {
+  const sh = fs.readFileSync(new URL('../../tools/ai/box/run.sh', import.meta.url), 'utf8');
+  const re = (n) => new RegExp(sh.match(new RegExp(`^${n}='(.*)'$`, 'm'))[1]);
+  const Q = re('QUOTA'), T = re('TRANSIENT');
+  const cls = (s) => (Q.test(s) ? 'quota' : T.test(s) ? 'transient' : 'other');
+  for (const s of ['Quota exceeded. Check your plan and billing details.',
+    'unexpected status 403 Forbidden: {"code":"INSUFFICIENT_BALANCE","message":"Insufficient account balance"}',
+    'unexpected status 401 Unauthorized: {"code":"INVALID_API_KEY","message":"Invalid API key"}',
+    'unexpected status 401 Unauthorized: {"code":"API_KEY_DISABLED","message":"API key is disabled"}',
+    'unexpected status 403 Forbidden: {"code":"API_KEY_EXPIRED","message":"API key 已过期"}',
+    '{"error":{"message":"API key 额度已用完","type":"insufficient_quota","code":"insufficient_quota"}}',
+    'unexpected status 403 Forbidden: {"error":{"type":"billing_error","message":"insufficient balance"}}',
+    'unexpected status 403 Forbidden: {"code":"SUBSCRIPTION_NOT_FOUND","message":"No active subscription found for this group"}',
+    '{"code":"USAGE_LIMIT_EXCEEDED","message":"monthly usage limit exceeded"}',
+    'response.failed: subscription is invalid or expired',
+    'unexpected status 402 Payment Required: {}']) assert.equal(cls(s), 'quota', s);
+  for (const s of ['exceeded retry limit, last status: 429 Too Many Requests', 'stream disconnected before completion: error sending request',
+    'unexpected status 503 Service Unavailable: {"code":"BILLING_SERVICE_ERROR"}', 'unexpected status 502 Bad Gateway']) assert.equal(cls(s), 'transient', s);
+  for (const s of ['unexpected status 400 Bad Request: {"error":{"code":"invalid_encrypted_content"}}', 'dry: cannot resume the previous session under a new key']) assert.equal(cls(s), 'other', s);
+  // run.sh lấy khoá từ /run/boxkey/key trước MỖI lần (khởi) chạy, và ghi dòng mà máy chủ đếm
+  assert.match(sh, /load_key\(\) \{ if \[ -s "\$KEYF" \]; then APINEW_KEY=\$\(cat "\$KEYF"\); export APINEW_KEY; fi/);
+  assert.match(sh, /while :; do\n\s+load_key\n/); assert.match(sh, /log "api failure class=\$CLS key \$CUR_KID/);
+  assert.ok(sh.indexOf('grep -Eq "$QUOTA"') < sh.indexOf('grep -Eq "$TRANSIENT"'));
+});
+
+test('quét rò rỉ: patch, commits.txt, evidence, bản ra — MỌI khoá của kho, báo bằng id', async () => {
+  const keys = [KA, KB, KC];
+  const r1 = tryImport(add('k.txt', `x ${KC} y`) + '\n', { key: keys }).r; assert.match(r1.reject, new RegExp(`khoá relay ${keyId(KC)}`));
+  const r2 = tryImport(add('k.txt', 'ok') + '\n', { key: keys, commits: `msg ${KB}\0` }).r; assert.match(r2.reject, new RegExp(`commits.txt chứa khoá relay ${keyId(KB)}`));
+  assert.equal(tryImport(add('k.txt', 'ok') + '\n', { key: keys }).r.reject, undefined);
+  const d = tdir('boxleak-');
+  fs.writeFileSync(path.join(d, 'evidence.tar.gz'), zlib.gzipSync(Buffer.concat([Buffer.alloc(70000, 'a'), Buffer.from(KB), Buffer.alloc(10, 'b')])));
+  assert.equal(await gzContains(path.join(d, 'evidence.tar.gz'), [KA, KC]), false);
+  assert.equal(await gzContains(path.join(d, 'evidence.tar.gz'), keys), true);
+  assert.match((await checkEvidence(d, keys)).reject, /khoá relay/);
+  fs.writeFileSync(path.join(d, 'box.log'), `a ${KA} b ${KC}\n`); fs.writeFileSync(path.join(d, 'last.md'), 'sạch\n');
+  const hits = redactOut(d, keys);
+  assert.deepEqual(hits.map((h) => `${h.file}:${h.id}`).sort(), [`box.log:${keyId(KA)}`, `box.log:${keyId(KC)}`]);
+  const txt = fs.readFileSync(path.join(d, 'box.log'), 'utf8'); assert.ok(!keys.some((k) => txt.includes(k))); assert.match(txt, new RegExp(`REDACTED-RELAY-KEY ${keyId(KA)}`));
+  assert.equal(redactKeys(`lỗi ${KB}`, keys), `lỗi [KEY ${keyId(KB)}]`);
+  // --open-evidence quét MỌI khoá (nội dung vắt qua khối gunzip và tên mục)
+  const big = Buffer.concat([Buffer.alloc(70000, 'a'), Buffer.from(KC), Buffer.alloc(10, 'b')]);
+  assert.match((await openEv([{ name: 'evidence/k.txt', data: big }], { key: keys })).r.err, /khoá relay/);
+  assert.match((await openEv([{ name: `evidence/${KB}.txt`, data: Buffer.from('x') }], { key: keys })).r.err, /khoá relay/);
+  assert.equal((await openEv([{ name: 'evidence/ok.txt', data: big }], { key: [KA, KB] })).r.err, undefined);
+});
+
+test('đổi khoá nóng (không Docker): hộp báo quota ⇒ A → B; /usage dưới --swap-usd ⇒ đổi; hết khoá ⇒ chờ; nhật ký/sổ chỉ có id', async () => {
+  const bal = new Map([[KA, 30], [KB, 25], [KC, 'dead']]);
+  const srv = await fakeUsageServer(bal); const dir = tdir('boxswap-'); const boxkey = path.join(dir, 'boxkey');
+  const pool = [{ id: keyId(KA), key: KA }, { id: keyId(KB), key: KB }, { id: keyId(KC), key: KC }];
+  const logs = []; let fails = { quota: 0, transient: 0 };
+  const mk = (active, extra = {}) => createKeyWatcher({ active, startStat: { remaining: bal.get(active.key) }, pool: () => pool, tag: 'T1', est: 15,
+    usage: (k) => queryUsage(k, srv.base, { timeoutMs: 3000 }), deliver: async (k) => { fs.writeFileSync(boxkey, k); return { code: 0 }; },
+    failures: async () => fails, holdersDir: path.join(dir, 'inuse'), pollMs: 3600000, failPollMs: 3600000, log: (m) => logs.push(m), ...extra });
+  try {
+    const w = mk({ id: keyId(KA), key: KA });
+    assert.ok(fs.existsSync(path.join(dir, 'inuse', `${keyId(KA)}.${process.pid}.json`)));
+    await w.tick(); assert.equal(w.swaps.length, 0); // chưa lỗi, chưa tới kỳ hỏi /usage
+    fails = { quota: 1, transient: 0 }; await w.tick();
+    assert.deepEqual(w.swaps.map((s) => [s.from, s.to, s.reason]), [[keyId(KA), keyId(KB), 'box: quota/auth failure']]);
+    assert.equal(fs.readFileSync(boxkey, 'utf8'), KB); assert.equal(w.active.id, keyId(KB));
+    assert.deepEqual(fs.readdirSync(path.join(dir, 'inuse')), [`${keyId(KB)}.${process.pid}.json`]);
+    // B tụt dưới --swap-usd sau một lỗi tạm thời ⇒ không còn khoá (A đã cạn trong lượt này, C chết) ⇒ ghi "no live key", không đổi
+    bal.set(KB, 1.0); fails = { quota: 1, transient: 1 }; await w.tick();
+    assert.equal(w.swaps.length, 1); assert.match(logs.at(-1), /no live key/);
+    // chủ dự án thêm khoá mới giữa lượt (pool() đọc lại) ⇒ lần thử lại theo nhịp pollMs tìm thấy
+    w.stop(); w.release();
+    const KD = 'sk-test-DDDD-0000000000000000000004'; bal.set(KD, 100); pool.push({ id: keyId(KD), key: KD });
+    fails = { quota: 0, transient: 0 }; // hộp mới: bộ đếm từ 0
+    const w2 = mk({ id: keyId(KB), key: KB }, { pollMs: 1, startStat: { remaining: 5 } });
+    await new Promise((r) => setTimeout(r, 5)); await w2.tick();
+    assert.deepEqual(w2.swaps.map((s) => [s.from, s.to]), [[keyId(KB), keyId(KD)]]); assert.match(w2.swaps[0].reason, /^usage: remaining 1\.00 < 1\.5/);
+    bal.set(KD, 93.25); bal.set(KB, 0.9);
+    const { usd } = await settle(w2.acct, pool, (k) => queryUsage(k, srv.base));
+    assert.equal(w2.acct[keyId(KB)].start, 5); assert.equal(w2.acct[keyId(KB)].end, 0.9); assert.equal(w2.acct[keyId(KD)].start, 100); assert.equal(w2.acct[keyId(KD)].end, 93.25);
+    assert.equal(usd, +(5 - 0.9 + 100 - 93.25).toFixed(4));
+    w2.stop(); w2.release(); assert.deepEqual(fs.readdirSync(path.join(dir, 'inuse')), []);
+    const all = JSON.stringify([logs, w.swaps, w.acct, w2.swaps, w2.acct]);
+    assert.ok(![KA, KB, KC, KD].some((k) => all.includes(k)), 'không văn bản khoá trong nhật ký/sổ');
+    assert.ok(logs.some((l) => l === `key swap ${keyId(KA)} -> ${keyId(KB)} (box: quota/auth failure)`));
+  } finally { await srv.close(); }
+});
+
+test('tham số kho khoá: --dry-keyswap loại trừ --dry*, --min-usd/--swap-usd/--est-usd sai ⇒ thoát 2 trước khi đọc khoá', () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const cli = (...a) => spawnSync(process.execPath, ['tools/ai/box_codex.mjs', '--repo', '.', '--task-file', 'nope.md', '--tag', 'argk', ...a], { encoding: 'utf8', cwd: root });
+  for (const [a, re] of [[['--dry-keyswap', '--dry'], /chỉ một/], [['--dry-keyswap', '--dry-resume'], /chỉ một/], [['--min-usd', '-1'], /--min-usd/],
+    [['--swap-usd', 'x'], /--swap-usd/], [['--est-usd', '500'], /--est-usd/], [['--keys-poll-sec', '0'], /--keys-poll-sec/]]) {
+    const r = cli(...a); assert.equal(r.status, 2, `${a.join(' ')}: ${r.stderr}`); assert.match(r.stderr, re);
+  }
+});
+
+// Chạy khô đổi khoá thật trong Docker (≈ 1–2 phút): chỉ khi BOX_DOCKER_TESTS=1 (máy chủ rảnh, không hộp nào khác đang chạy).
+test('--dry-keyswap (Docker): hộp trượt quota với A, máy chủ đổi B, phiên mới commit; không văn bản khoá nào lọt ra', { skip: process.env.BOX_DOCKER_TESTS !== '1' && 'đặt BOX_DOCKER_TESTS=1' }, () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const { d } = mkRepo(); const task = path.join(d, '..', `task-${process.pid}.md`); fs.writeFileSync(task, 'dry'); TMP.push(task);
+  const tag = `ks${Date.now().toString(36)}`;
+  const r = spawnSync(process.execPath, ['tools/ai/box_codex.mjs', '--repo', d, '--base', 'HEAD', '--task-file', task, '--tag', tag, '--dry-keyswap', '--cpus', '2', '--memory', '1g'], { encoding: 'utf8', cwd: root, timeout: 900000 });
+  const s = JSON.parse(r.stdout); assert.equal(s.ok, true, r.stderr.slice(-2000));
+  assert.deepEqual(Object.values(s.dry_keyswap).filter((v) => v === false), []);
+  assert.equal(s.files_changed, 2); assert.equal(s.key_leaks.length, 0);
+  const meta = JSON.parse(fs.readFileSync(path.join(path.dirname(s.out), 'meta.json'), 'utf8'));
+  assert.deepEqual(meta.key_swaps.map((x) => [x.from, x.to]), [[s.dry_keyswap.a, s.dry_keyswap.b]]);
+  assert.match(fs.readFileSync(path.join(s.out, 'box.log'), 'utf8'), new RegExp(`codex start key ${s.dry_keyswap.b}`));
+});

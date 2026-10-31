@@ -18,6 +18,9 @@
   (Phía máy chủ: evidence.tar.gz chỉ được mở bằng `node tools/ai/box_codex.mjs --open-evidence <thư mục lượt>`, KHÔNG BAO GIỜ `tar -x`.)
 - Nếu lượt bị cắt vì lỗi API tạm thời (429/5xx), hộp sẽ chờ rồi nối lại đúng phiên này. Tiến trình nền của bạn vẫn chạy trong lúc chờ.
   Khi được nối lại, kiểm lại trạng thái rồi làm tiếp, đừng làm lại từ đầu.
+- Nếu khoá API hết tiền, hộp đổi sang khoá khác rồi nối lại. Nếu không nối được phiên cũ, bạn sẽ được mở trong một PHIÊN MỚI trên cùng repo
+  (thay đổi chưa commit đã được lưu vào commit "box: lưu tạm trước phiên mới (đổi khoá)"): đọc `git log`, `git status`, ghi chú/báo cáo và
+  `/work/evidence/` rồi làm tiếp. Vì vậy hãy commit thường xuyên và ghi tiến độ vào tệp ghi chú của việc.
 - CHẠY GAME TRONG HỘP (ảnh hp-box:2): Chromium 156 (Debian bookworm, `/usr/bin/chromium`) render bằng CPU (SwiftShader),
   `playwright-core` 1.48.2 (`/usr/local/lib/node_modules/playwright-core/index.mjs`) và `esbuild` 0.28.2 cài toàn cục (`/usr/local/lib/node_modules`).
   Lệnh của bạn được các biến `PW_PATH=/usr/local/lib/node_modules/playwright-core/index.mjs`, `CHROME_PATH=/usr/bin/chromium`,

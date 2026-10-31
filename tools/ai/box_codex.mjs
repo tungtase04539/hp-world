@@ -15,6 +15,10 @@
 //        [--dry-chrome]           (chạy khô Chrome: không khoá, không Codex — env-probe + game-shot ngày + đêm ở điểm giữa, ảnh trong
 //                                 evidence.tar.gz; mặc định --assets lite; có asset thì --memory ≥ /work + 2 GiB + Chrome 2/4 GiB)
 //        [--gate-only]            (chỉ chạy các cổng phía máy chủ rồi dọn — không Docker, không relay)
+//        [--est-usd 15] [--min-usd 2] [--swap-usd 1.5]   (31/10 KHO KHOÁ, box_keys.mjs: chọn khoá sống có remaining − est của hộp khác
+//                                 lớn nhất; dưới --swap-usd hoặc hộp báo lỗi hạn mức/xác thực ⇒ đổi khoá nóng qua /run/boxkey)
+//        [--dry-keyswap]          (chạy khô đổi khoá: 2 khoá GIẢ + /usage giả trên máy chủ, --network none; khoá A hết hạn mức ⇒ đổi B ⇒ commit)
+//   node tools/ai/box_codex.mjs --keys          # bảng kho khoá: id, remaining, hạn mức tháng, hết hạn, hộp đang dùng (không in khoá)
 //   node tools/ai/box_codex.mjs --ensure        # chỉ dựng/kiểm mạng + proxy + ảnh
 //        [--allow-chromium-change]   (cho phép dựng lại hp-box:2 với Chromium BẢN LỚN khác — chỉ sau khi --dry-chrome đạt)
 //   node tools/ai/box_codex.mjs --egress-test   # thăm dò cô lập mạng từ trong hộp (không gửi mã, không dùng khoá)
@@ -36,13 +40,15 @@ import zlib from 'zlib';
 import { spawn, spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { guardText } from './ds_min.mjs';
+import { loadPool, keyId, keyTexts, queryUsage, queryAll, readHolders, chooseKey, keysTable, createKeyWatcher, settle, deliverKey, probeFailures,
+  fakeUsageServer, dropHolder, redactKeys, INUSE_DIR, KEYS_DIR } from './box_keys.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BOX_DIR = path.join(HERE, 'box');
 const RELAY_HOST = '103-77-209-160.sslip.io';
 const RELAY_PIN_IP = '103.77.209.160';
 const RELAY = `https://${RELAY_HOST}/v1`;
-const KEY_FILE = 'C:/Users/Admin/.apinew/key';
+const KEY_FILE = 'C:/Users/Admin/.apinew/key'; // khoá cũ (vẫn là một phần của kho); kho: KEYS_DIR, mỗi khoá một tệp
 const WORK = 'C:/Users/Admin/hp-world-work/box';
 const SPEND = 'C:/Users/Admin/hp-world-work/openai/box_spend.jsonl';
 // hp-box:2 (31/10) = hp-box:1 + Chromium bookworm (SwiftShader) + playwright-core/esbuild + /opt/box/game-shot.mjs. hp-box:1 (Dockerfile)
@@ -147,7 +153,9 @@ export const HARDEN = (cpus, mem, pids, workMb = 512) => ['--cap-drop', 'ALL', '
   '--pids-limit', String(pids), '--cpus', String(cpus), '--memory', mem, '--memory-swap', mem, '--label', 'hp-box=1', '--hostname', 'hp-box', '--log-driver', 'none',
   '--tmpfs', '/tmp:rw,nosuid,nodev,size=1g', '--tmpfs', `/home/agent:rw,nosuid,nodev,size=1g,uid=${AGENT_UID},gid=${AGENT_UID},mode=0700`,
   '--tmpfs', `/work:rw,exec,nosuid,nodev,size=${workMb}m,uid=${AGENT_UID},gid=${AGENT_UID},mode=0700`,
-  '--tmpfs', `/out:rw,noexec,nosuid,nodev,size=${OUT_TMPFS_MB}m,uid=${AGENT_UID},gid=${AGENT_UID},mode=0700`];
+  '--tmpfs', `/out:rw,noexec,nosuid,nodev,size=${OUT_TMPFS_MB}m,uid=${AGENT_UID},gid=${AGENT_UID},mode=0700`,
+  // Khoá relay mới khi đổi nóng (box_keys.mjs deliverKey, docker exec -u 0 qua stdin): tmpfs nhỏ CỦA ROOT — tác tử đọc được, không sửa được.
+  '--tmpfs', '/run/boxkey:rw,noexec,nosuid,nodev,size=64k,mode=0755'];
 // Volume /work của bản cũ (trước 31/10) có thể sót lại nếu tiến trình máy chủ chết giữa lượt — gỡ từng cái theo TÊN (không prune);
 // cái đang được container dùng thì docker từ chối gỡ, bỏ qua.
 export function reapLeakedVolumes() {
@@ -275,7 +283,7 @@ export function inspectPatch(repo, patchFile, key, baseSha, denyPathsIn = null, 
   if (!st.isFile()) return { reject: 'result.patch không phải tệp thường (symlink?)' };
   if (st.size > 200 << 20) return { reject: `patch quá lớn (${st.size} byte)` };
   const buf = fs.readFileSync(patchFile);
-  if (key && buf.includes(Buffer.from(key))) return { reject: 'patch chứa khoá relay' };
+  for (const k of keyTexts(key)) if (buf.includes(Buffer.from(k))) return { reject: `patch chứa khoá relay ${keyId(k)}` };
   const text = buf.toString('latin1');
   for (const line of text.split('\n')) {
     let m;
@@ -459,7 +467,7 @@ export function importPatch({ repo, baseSha, tag, model, effort, runDir, outDir,
   const insp = inspectPatch(repo, patch, key, baseSha, denyPaths, denyOids);
   if (insp.reject) return insp;
   const msgsRaw = readUntrusted(path.join(outDir, 'commits.txt'), 1 << 20);
-  if (key && msgsRaw.includes(key)) return { reject: 'commits.txt chứa khoá relay' };
+  for (const k of keyTexts(key)) if (msgsRaw.includes(k)) return { reject: `commits.txt chứa khoá relay ${keyId(k)}` };
   const msgs = msgsRaw.split('\0').map((s) => clean(s).trim()).filter(Boolean).slice(0, 200);
   const subj = (msgs[0] || 'thay đổi của tác tử').split('\n')[0].slice(0, 100);
   const lst = (a) => (a.length > 60 ? [...a.slice(0, 60), `… +${a.length - 60}`] : a).join(', ');
@@ -498,34 +506,37 @@ export function importPatch({ repo, baseSha, tag, model, effort, runDir, outDir,
 }
 
 // ---------- relay: số dư ----------
-async function usage(key) {
-  for (let i = 0; i < 3; i++) {
-    try { const r = await fetch(`${RELAY}/usage`, { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(20000) });
-      const j = await r.json(); if (typeof j.remaining === 'number') return j.remaining; } catch {}
-    await new Promise((s) => setTimeout(s, 3000));
-  }
-  return null;
+// Số dư một khoá, thử lại 3 lần khi không đo được (mạng); khoá chết trả ngay. base = RELAY (hoặc /usage giả của --dry-keyswap).
+async function usageRetry(key, base = RELAY) {
+  let s = null;
+  for (let i = 0; i < 3; i++) { s = await queryUsage(key, base, { timeoutMs: 20000 }); if (s.dead || typeof s.remaining === 'number') return s; await new Promise((r) => setTimeout(r, 3000)); }
+  return s;
 }
 
-function redactOut(outDir, key) {
-  if (!key) return;
+// Che mọi khoá của kho trong các tệp ra; trả danh sách {file, id} đã thấy khoá (ghi vào tóm tắt là key_leaks — chỉ id).
+export function redactOut(outDir, key) {
+  const ks = keyTexts(key), hits = [];
+  if (!ks.length) return hits;
   for (const n of fs.readdirSync(outDir)) {
     const f = path.join(outDir, n); let st; try { st = fs.lstatSync(f); } catch { continue; }
     if (st.isSymbolicLink()) { try { fs.unlinkSync(f); } catch {} continue; } // gỡ symlink (không theo), bỏ qua thư mục/tệp lạ
     if (!st.isFile() || st.size > 512 << 20) continue;
-    const b = fs.readFileSync(f); if (!b.includes(Buffer.from(key))) continue;
-    fs.writeFileSync(f, b.toString('latin1').split(key).join('[REDACTED-RELAY-KEY]'), 'latin1');
+    const b = fs.readFileSync(f); const found = ks.filter((k) => b.includes(Buffer.from(k))); if (!found.length) continue;
+    let t = b.toString('latin1'); for (const k of found) { t = t.split(k).join(`[REDACTED-RELAY-KEY ${keyId(k)}]`); hits.push({ file: n, id: keyId(k) }); }
+    fs.writeFileSync(f, t, 'latin1');
   }
+  return hits;
 }
 
 // evidence.tar.gz (bằng chứng ngoài repo của tác tử) chỉ được LƯU, không giải trên máy chủ. Quét khoá relay qua một lớp gunzip theo luồng
 // (giữ phần đuôi needle.length−1 byte giữa hai khối); nén lồng nhiều lớp thì không quét được — tệp này không bao giờ được commit/đẩy đi.
 export function gzContains(file, needle, maxOut = 6 * 2 ** 30) { // trần byte giải nén: bom gzip ⇒ 'too-large' (bị xoá như hỏng)
-  return new Promise((resolve) => {
-    const n = Buffer.from(needle); let tail = Buffer.alloc(0), hit = false, done = false, total = 0;
+  return new Promise((resolve) => { // needle: chuỗi hoặc mảng chuỗi (mọi khoá của kho) — true nếu thấy BẤT KỲ cái nào
+    const ns = (Array.isArray(needle) ? needle : [needle]).filter(Boolean).map((x) => Buffer.from(x)); if (!ns.length) { resolve(false); return; }
+    const keep = Math.max(...ns.map((x) => x.length)) - 1; let tail = Buffer.alloc(0), hit = false, done = false, total = 0;
     const finish = (v) => { if (!done) { done = true; resolve(v); } };
     const src = fs.createReadStream(file), gz = zlib.createGunzip();
-    gz.on('data', (d) => { if (hit || done) return; total += d.length; if (total > maxOut) { src.destroy(); gz.destroy(); finish('too-large'); return; } const b = Buffer.concat([tail, d]); if (b.includes(n)) { hit = true; src.destroy(); gz.destroy(); finish(true); return; } tail = b.subarray(Math.max(0, b.length - n.length + 1)); });
+    gz.on('data', (d) => { if (hit || done) return; total += d.length; if (total > maxOut) { src.destroy(); gz.destroy(); finish('too-large'); return; } const b = Buffer.concat([tail, d]); if (ns.some((n) => b.includes(n))) { hit = true; src.destroy(); gz.destroy(); finish(true); return; } tail = b.subarray(Math.max(0, b.length - keep)); });
     gz.on('end', () => finish(hit)); gz.on('error', () => finish(hit ? true : 'bad-gzip')); src.on('error', () => finish('read-error'));
     src.pipe(gz);
   });
@@ -544,7 +555,9 @@ export async function openEvidence(gzFile, outDir, { key = null, maxFileMb = OPE
   try { const o = fs.lstatSync(outDir); if (!o.isDirectory() || o.isSymbolicLink()) return { err: `${outDir} tồn tại và không phải thư mục` }; if (fs.readdirSync(outDir).length) return { err: `${outDir} đã có nội dung — cần thư mục ra MỚI` }; }
   catch (e) { if (e.code !== 'ENOENT') return { err: String(e.message) }; }
   fs.mkdirSync(outDir, { recursive: true });
-  const maxFile = maxFileMb * 2 ** 20, maxTotal = maxTotalMb * 2 ** 20, K = key ? Buffer.from(key) : null;
+  // key: chuỗi hoặc mảng (mọi khoá của kho) — thấy BẤT KỲ khoá nào ⇒ từ chối
+  const maxFile = maxFileMb * 2 ** 20, maxTotal = maxTotalMb * 2 ** 20, KS = (Array.isArray(key) ? key : [key]).filter(Boolean).map((x) => Buffer.from(x));
+  const K = KS.length ? KS : null, KL = K ? Math.max(...K.map((x) => x.length)) : 0, hasK = (b) => K.some((x) => b.includes(x));
   const files = [], dirs = [], skipped = []; let total = 0, entries = 0;
   const src = fs.createReadStream(gzFile), gz = zlib.createGunzip(); src.on('error', (e) => gz.destroy(e)); src.pipe(gz);
   const it = gz[Symbol.asyncIterator]();
@@ -569,7 +582,7 @@ export async function openEvidence(gzFile, outDir, { key = null, maxFileMb = OPE
       if (type === 0x35 && size) return fail('thư mục có dữ liệu');
       if (!/^ustar ?$/.test(cstr(h, 257, 6))) return fail('không phải ustar'); // 'ustar' + NUL (POSIX) hoặc 'ustar ' (GNU, bản cũ trước vá)
       const name = (prefix ? `${prefix}/${raw}` : raw).replace(/^\.\//, '').replace(/\/+$/, '');
-      if (K && Buffer.from(name).includes(K)) return fail('tên mục chứa khoá relay');
+      if (K && hasK(Buffer.from(name))) return fail('tên mục chứa khoá relay');
       if (!name || name.startsWith('/') || /^[A-Za-z]:/.test(name) || name.includes('\\') || name.split('/').some((c) => c === '..') || !(name === 'evidence' || name.startsWith('evidence/')))
         return fail(`tên mục lạ ${JSON.stringify(clean(name)).slice(0, 120)} (phải nằm dưới evidence/)`);
       if (size > maxFile) return fail(`${clean(name).slice(0, 120)}: ${size} byte > trần ${maxFileMb} MB/tệp`);
@@ -586,7 +599,7 @@ export async function openEvidence(gzFile, outDir, { key = null, maxFileMb = OPE
           while (left > 0) {
             if (!(await fill(1))) { bad = 'tar cụt giữa dữ liệu'; break; }
             const d = take(Math.min(left, buf.length)); left -= d.length; fs.writeSync(fd, d);
-            if (K) { const b = Buffer.concat([tail, d]); if (b.includes(K)) { bad = 'chứa khoá relay'; break; } tail = b.subarray(Math.max(0, b.length - K.length + 1)); }
+            if (K) { const b = Buffer.concat([tail, d]); if (hasK(b)) { bad = 'chứa khoá relay'; break; } tail = b.subarray(Math.max(0, b.length - KL + 1)); }
           }
         } finally { fs.closeSync(fd); }
         if (bad) return fail(bad); // đóng fd TRƯỚC khi xoá thư mục ra (Windows không xoá được tệp đang mở)
@@ -604,7 +617,8 @@ export async function openEvidence(gzFile, outDir, { key = null, maxFileMb = OPE
 export async function checkEvidence(outDir, key) {
   const f = path.join(outDir, 'evidence.tar.gz'); let st; try { st = fs.lstatSync(f); } catch { return null; }
   if (!st.isFile()) { fs.rmSync(f, { force: true }); return { reject: 'không phải tệp thường' }; }
-  const c = key ? await gzContains(f, key) : false;
+  const ks = (Array.isArray(key) ? key : [key]).map((x) => (x && typeof x === 'object' ? x.key : x)).filter(Boolean); // mọi khoá của kho
+  const c = ks.length ? await gzContains(f, ks) : false;
   if (c !== false) { fs.rmSync(f, { force: true }); return { reject: c === true ? 'chứa khoá relay — đã xoá' : `gzip hỏng (${c}) — đã xoá` }; }
   return { bytes: st.size, sha256: crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex') };
 }
@@ -624,12 +638,21 @@ async function main() {
     const gzFile = /\.tar\.gz$/i.test(src) ? src : `${src}/out/evidence.tar.gz`;
     const runDir = /\.tar\.gz$/i.test(src) ? path.dirname(path.dirname(src)).replace(/\\/g, '/') : src;
     const out = path.resolve(arg('out', `${runDir}/evidence_open`)).replace(/\\/g, '/');
-    let key = null; try { key = fs.readFileSync(KEY_FILE, 'utf8').trim() || null; } catch {}
+    const key = loadPool().pool.map((k) => k.key); // quét MỌI khoá của kho
     const r = await openEvidence(gzFile, out, { key, maxFileMb: Number(arg('max-file-mb', OPEN_EV_DEF.maxFileMb)), maxTotalMb: Number(arg('max-total-mb', OPEN_EV_DEF.maxTotalMb)) });
     const pngs = r.files ? r.files.filter((f) => /\.png$/i.test(f)) : [];
     console.log(JSON.stringify(r.err ? { ok: false, src: gzFile, err: r.err } : { ok: true, src: gzFile, out: r.out, files: r.files.length, dirs: r.dirs, bytes: r.bytes,
-      skipped: r.skipped, key_scan: !!key, png: pngs.slice(0, 50), json: r.files.filter((f) => /\.json$/i.test(f)).slice(0, 50) }, null, 1));
+      skipped: r.skipped, key_scan: key.length, png: pngs.slice(0, 50), json: r.files.filter((f) => /\.json$/i.test(f)).slice(0, 50) }, null, 1));
     process.exitCode = r.err ? 1 : 0; return;
+  }
+  if (flag('keys')) { // bảng kho khoá — chỉ id, không bao giờ in khoá
+    const { pool, skipped } = loadPool();
+    const stats = await queryAll(pool, RELAY, { timeoutMs: 10000 });
+    const t = keysTable(pool, stats, readHolders(INUSE_DIR));
+    console.log(t.text);
+    for (const s of skipped) console.log(`bỏ qua ${s.file}: ${s.why}`);
+    if (!pool.length) console.log(`Kho rỗng: mỗi khoá một tệp trong ${KEYS_DIR}/ (hoặc ${KEY_FILE}).`);
+    process.exitCode = t.rows.some((r) => r.state === 'live') ? 0 : 1; return;
   }
   if (arg('reimport')) { // nhập lại /out của một lượt đã chạy (vd sau khi sửa lỗi nhập) — không gọi relay
     const runDir = path.resolve(arg('reimport')).replace(/\\/g, '/');
@@ -637,7 +660,7 @@ async function main() {
     const repo = path.resolve(arg('repo', meta.repo || '') || die('thiếu --repo')); const tag = arg('tag', meta.tag) || die('thiếu --tag');
     if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$/.test(tag) || tag.includes('..')) die('--tag lạ');
     const baseSha = ok('git', ['-C', repo, 'rev-parse', '--verify', `${arg('base', meta.base || '') || die('thiếu --base')}^{commit}`]);
-    const key = fs.readFileSync(KEY_FILE, 'utf8').trim();
+    const key = loadPool().pool.map((k) => k.key); // quét MỌI khoá của kho
     // assets_list.json: mảng đường dẫn (bản trước 31/10 tối) hoặc { files, oids }
     let denyPaths = null, denyOids = null; try { const j = JSON.parse(fs.readFileSync(`${runDir}/assets_list.json`, 'utf8')); denyPaths = new Set(Array.isArray(j) ? j : j.files || []); if (!Array.isArray(j)) denyOids = new Set(j.oids || []); } catch {}
     const imp = importPatch({ repo, baseSha, tag, model: arg('model', meta.model || '?'), effort: arg('effort', meta.effort || '?'), runDir, outDir: `${runDir}/out`, key, denyPaths, denyOids });
@@ -667,8 +690,13 @@ async function main() {
   const excludes = args('exclude');
   const dryResume = flag('dry-resume'); // chạy khô vòng nối lại: lần đầu giả 429, chờ 1 s, nối lại rồi commit
   const dryChrome = flag('dry-chrome'); // chạy khô Chrome: game-shot ngày + đêm trong hộp, ảnh ra evidence.tar.gz
-  if ([flag('dry'), dryResume, dryChrome].filter(Boolean).length > 1) die('chỉ một trong --dry | --dry-resume | --dry-chrome');
-  const dry = flag('dry') || dryResume || dryChrome; // chạy khô: --network none, không khoá, không Codex — thử đường ống vào/ra (vd cây lớn)
+  const dryKeyswap = flag('dry-keyswap'); // chạy khô đổi khoá: 2 khoá GIẢ + /usage giả trên máy chủ; codex giả trượt hạn mức với khoá A
+  if ([flag('dry'), dryResume, dryChrome, dryKeyswap].filter(Boolean).length > 1) die('chỉ một trong --dry | --dry-resume | --dry-chrome | --dry-keyswap');
+  const dry = flag('dry') || dryResume || dryChrome || dryKeyswap; // chạy khô: --network none, không khoá thật, không Codex — thử đường ống vào/ra (vd cây lớn)
+  const estUsd = Number(arg('est-usd', '15')); if (!(estUsd >= 0 && estUsd <= 200)) die('--est-usd 0..200');
+  const minUsd = Number(arg('min-usd', '2')); if (!(minUsd >= 0 && minUsd <= 200)) die('--min-usd 0..200');
+  const swapUsd = Number(arg('swap-usd', '1.5')); if (!(swapUsd >= 0 && swapUsd <= 100)) die('--swap-usd 0..100');
+  const keysPollSec = Number(arg('keys-poll-sec', dryKeyswap ? '2' : '180')); if (!(keysPollSec >= 1 && keysPollSec <= 3600)) die('--keys-poll-sec 1..3600');
   // /work/evidence → /out/evidence.tar.gz: /out là tmpfs OUT_TMPFS_MB và chung trần stdout với patch (≤ 200 MB).
   const evidenceMb = Number(arg('evidence-mb', '300')); if (!(evidenceMb >= 1 && evidenceMb <= 500)) die('--evidence-mb 1..500');
   const resumeWaitMin = Number(arg('resume-wait-min', '60')); if (!(resumeWaitMin >= 0 && resumeWaitMin <= 240)) die('--resume-wait-min 0..240');
@@ -681,8 +709,22 @@ async function main() {
   const assetsSha = arg('assets-sha', null); if (assetsSha != null && !/^[0-9a-f]{7,40}$/.test(assetsSha)) die('--assets-sha <sha hex 7..40> (phải nằm trong lịch sử assets-storage)');
 
   const task = guardText(fs.readFileSync(taskFile, 'utf8'), 'box_codex');
-  const key = fs.readFileSync(KEY_FILE, 'utf8').trim();
-  if (!key) die('khoá relay rỗng');
+  // KHO KHOÁ: lượt thật chọn khoá sống có (remaining − est của hộp khác đang giữ) lớn nhất; --dry-keyswap dùng 2 khoá giả + /usage giả.
+  let pool, usageBase = RELAY, fake = null, active = null, startStats = null;
+  if (dryKeyswap) {
+    const A = `sk-dryA-${crypto.randomBytes(18).toString('hex')}`, B = `sk-dryB-${crypto.randomBytes(18).toString('hex')}`;
+    pool = [{ id: keyId(A), key: A, src: 'fake-A' }, { id: keyId(B), key: B, src: 'fake-B' }];
+    fake = await fakeUsageServer(new Map([[A, 30], [B, 25]])); usageBase = fake.base;
+  } else pool = loadPool().pool;
+  if ((!dry || dryKeyswap) && !flag('gate-only')) { // --gate-only: không gọi relay (kho vẫn đọc để quét --attach)
+    if (!pool.length) die(`kho khoá rỗng — mỗi khoá một tệp trong ${KEYS_DIR}/ (hoặc ${KEY_FILE})`);
+    startStats = await queryAll(pool, usageBase, { timeoutMs: 15000 });
+    const pick = chooseKey(pool, startStats, dryKeyswap ? [] : readHolders(INUSE_DIR), { minUsd });
+    if (pick.reject) { if (fake) await fake.close(); die(`không chạy: ${pick.reject} (--min-usd ${minUsd}; xem node tools/ai/box_codex.mjs --keys)`); }
+    active = { id: pick.id, key: pick.key };
+    console.error(`box_codex: khoá ${active.id} (còn ${pick.remaining.toFixed(2)} USD, giữ chỗ ${pick.reserved} USD cho hộp khác; kho ${pool.length} khoá)`);
+  }
+  const secrets = pool.map((k) => k.key); // quét rò rỉ: MỌI khoá của kho
   const baseSha = ok('git', ['-C', repo, 'rev-parse', '--verify', `${base}^{commit}`]);
   const baseTree = ok('git', ['-C', repo, 'rev-parse', `${baseSha}^{tree}`]);
   if (run('git', ['-C', repo, 'rev-parse', '--verify', '--quiet', `refs/heads/box/${tag}`]).status === 0) die(`nhánh box/${tag} đã có`);
@@ -694,7 +736,9 @@ async function main() {
   const inDir = `${runDir}/in`, outDir = `${runDir}/out`;
   fs.mkdirSync(inDir, { recursive: true });
   fs.writeFileSync(`${inDir}/task.md`, task);
-  fs.writeFileSync(`${runDir}/meta.json`, JSON.stringify({ repo, base: baseSha, tag, model, effort })); // do máy chủ ghi, ngoài /out
+  const meta = { repo, base: baseSha, tag, model, effort, key: active ? active.id : null, pool: pool.map((k) => k.id) };
+  const writeMeta = (extra = {}) => fs.writeFileSync(`${runDir}/meta.json`, JSON.stringify({ ...meta, ...extra })); // do máy chủ ghi, ngoài /out — chỉ id khoá
+  writeMeta();
   // git archive: autocrlf tắt để blob đi nguyên dạng (thuộc tính eol trong cây vẫn áp dụng), container chuẩn hoá lại khi add.
   const tarFile = `${inDir}/base.tar`;
   const ga = run('git', ['-C', repo, '-c', 'core.autocrlf=false', 'archive', '--format=tar', `--output=${tarFile}`, baseSha, ...(excludes.length ? ['--', '.', ...excludes.map((e) => `:(exclude)${e}`)] : [])]);
@@ -717,7 +761,8 @@ async function main() {
     // bsdtar của Windows: GNU tar (Git Bash) hiểu "C:/…" là máy từ xa.
     const t = run(fs.existsSync('C:/Windows/System32/tar.exe') ? 'C:/Windows/System32/tar.exe' : 'tar', ['--format', 'ustar', '-C', path.dirname(dir), '-cf', at, path.basename(dir)]);
     if (t.status !== 0) { fs.rmSync(tarFile); die(`tar --attach ${d}: ${t.stderr}`); }
-    if (fs.readFileSync(at).includes(key)) { fs.rmSync(at); fs.rmSync(tarFile); die(`--attach ${d}: chứa khoá relay`); }
+    const atBuf = fs.readFileSync(at); const leak = secrets.find((k) => atBuf.includes(k));
+    if (leak) { fs.rmSync(at); fs.rmSync(tarFile); die(`--attach ${d}: chứa khoá relay ${keyId(leak)}`); }
     attachMb += fs.statSync(at).size / 2 ** 20; attachTars.push(at);
   });
   if (inMb + attachMb > maxInMb) { fs.rmSync(tarFile); attachTars.forEach((a) => fs.rmSync(a, { force: true })); die(`base.tar + attach ${(inMb + attachMb).toFixed(0)} MB > --max-in-mb ${maxInMb}`); }
@@ -751,26 +796,36 @@ async function main() {
     egress = g.pass ? 'pass' : `FAIL ${g.failed.join(',')}`;
     if (!g.pass) { dropIn(); fs.writeFileSync(`${runDir}/egress_fail.json`, JSON.stringify(g, null, 1)); die(`cổng cô lập TRƯỢT (${g.failed.join(', ')}) — không chạy; xem ${runDir}/egress_fail.json`, 3); }
   }
-  const usdBefore = dry ? null : await usage(key);
   const name = `hp-box-${tag}`;
   const dargs = ['run', '--rm', '--name', name, '--network', dry ? 'none' : NET, ...HARDEN(cpus, mem, 1024, workMb),
     '--mount', `type=bind,src=${inDir},dst=/in,readonly`,
     '-e', 'APINEW_KEY', '-e', `HTTPS_PROXY=${PROXY_URL}`, '-e', `HTTP_PROXY=${PROXY_URL}`, '-e', `https_proxy=${PROXY_URL}`, '-e', `http_proxy=${PROXY_URL}`,
     '-e', 'NO_PROXY=', '-e', 'no_proxy=', '-e', `BOX_MODEL=${model}`, '-e', `BOX_EFFORT=${effort}`, '-e', `BOX_TIMEOUT_SEC=${Math.round(timeoutMin * 60)}`,
     '-e', `BOX_BASE_URL=${RELAY}`, '-e', `BOX_EVIDENCE_MB=${evidenceMb}`, '-e', `BOX_RESUME_WAIT_SEC=${Math.round(resumeWaitMin * 60)}`,
-    ...(dryResume ? ['-e', 'BOX_DRY=resume', '-e', 'BOX_RESUME_BASE_SEC=1'] : dryChrome ? ['-e', 'BOX_DRY=chrome', '-e', `BOX_DRY_QUALITY=${assetsMode === 'full' ? 'full' : 'lite'}`] : dry ? ['-e', 'BOX_DRY=1'] : []), IMG];
+    ...(dryKeyswap ? ['-e', 'BOX_DRY=keyswap', '-e', `BOX_DRY_KEYA=${active.id}`, '-e', 'BOX_RESUME_BASE_SEC=1', '-e', 'BOX_KEY_POLL_SEC=1'] : dryResume ? ['-e', 'BOX_DRY=resume', '-e', 'BOX_RESUME_BASE_SEC=1'] : dryChrome ? ['-e', 'BOX_DRY=chrome', '-e', `BOX_DRY_QUALITY=${assetsMode === 'full' ? 'full' : 'lite'}`] : dry ? ['-e', 'BOX_DRY=1'] : []), IMG];
   // Khoá chỉ đi qua env của tiến trình docker CLI (không nằm trên dòng lệnh, không ghi tệp).
   const denv = {}; for (const k of ['PATH', 'Path', 'SystemRoot', 'USERPROFILE', 'HOME', 'APPDATA', 'LOCALAPPDATA', 'ProgramData', 'ProgramFiles', 'TEMP', 'TMP', 'DOCKER_HOST', 'DOCKER_CONTEXT']) if (process.env[k]) denv[k] = process.env[k];
-  if (!dry) denv.APINEW_KEY = key;
+  if (active) denv.APINEW_KEY = active.key;
+  // Canh khoá phía máy chủ: /usage của khoá đang dùng mỗi --keys-poll-sec (3 phút) + số lỗi API hộp báo trong box.log (20 s); hết ⇒ đổi nóng.
+  const keyEvents = [];
+  const inuseDir = dryKeyswap ? `${runDir}/keys-inuse` : INUSE_DIR;
+  const watcher = active ? createKeyWatcher({ active, startStat: startStats.get(active.id), tag, est: estUsd, minUsd, swapUsd, holdersDir: inuseDir,
+    pollMs: keysPollSec * 1000, failPollMs: dryKeyswap ? 1000 : 20000, pool: () => (dryKeyswap ? pool : loadPool().pool),
+    usage: (k) => queryUsage(k, usageBase, { timeoutMs: 15000 }), deliver: (k) => deliverKey(name, k), failures: () => probeFailures(name, AGENT_UID),
+    log: (m) => { const s = redactKeys(m, secrets); keyEvents.push(`${new Date().toISOString()} ${s}`); console.error(`box_codex: ${s}`); } }) : null;
+  const releaseHolder = () => { if (watcher) watcher.release(); };
+  process.on('exit', releaseHolder);
   const t0 = Date.now();
-  const rb = await runBox({ name, dargs, denv, runDir, hardMs: (timeoutMin * 60 + 600) * 1000, maxOutBytes: maxOutMb << 20 });
+  let rb;
+  try { rb = await runBox({ name, dargs, denv, runDir, hardMs: (timeoutMin * 60 + 600) * 1000, maxOutBytes: maxOutMb << 20 }); }
+  finally { if (watcher) watcher.stop(); }
   const { code, killed } = rb;
   const minutes = +((Date.now() - t0) / 60000).toFixed(1);
   if (dk(['container', 'inspect', name]).status === 0) dk(['rm', '-f', name]);
   if (!flag('keep-in')) dropIn();
   const unpack = unpackStream(rb.streamFile, outDir);
   if (!(unpack.err && rb.outBytes <= 16 << 20)) fs.rmSync(rb.streamFile, { force: true }); // giữ luồng hỏng nhỏ để soi
-  else redactOut(runDir, key);
+  else redactOut(runDir, secrets);
 
   // Bằng chứng Codex đi qua proxy: nhật ký proxy trong khung giờ chạy, SAU cổng thăm dò (việc song song sẽ gộp chung số).
   const proxy = { opened: 0, denied: 0, denied_targets: [] };
@@ -778,15 +833,22 @@ async function main() {
     try { const j = JSON.parse(l); if (j.reason === 'open') proxy.opened++; else if (j.ok === false) { proxy.denied++; if (proxy.denied_targets.length < 20) proxy.denied_targets.push(`${j.target} ${j.reason}`); } } catch {}
   }
   if (!dry) await new Promise((s) => setTimeout(s, 5000)); // relay ghi sổ trễ
-  const usdAfter = dry ? null : await usage(key);
-  const usd = usdBefore != null && usdAfter != null ? +(usdBefore - usdAfter).toFixed(4) : null;
-  if (fs.existsSync(outDir)) redactOut(outDir, key);
-  const evidence = fs.existsSync(outDir) ? await checkEvidence(outDir, dry ? null : key) : null;
-  const resumes = (readUntrusted(`${outDir}/box.log`, 8 << 20).match(/\] transient failure, resume \d+ after/g) || []).length;
+  // Kết sổ theo TỪNG khoá: remaining lúc bắt đầu dùng và lúc kết thúc ⇒ chi phí đúng kể cả khi hộp khác chạy trên khoá khác.
+  let usd = null, usdBefore = null, usdAfter = null;
+  if (watcher) {
+    ({ usd } = await settle(watcher.acct, pool, (k) => usageRetry(k, usageBase)));
+    const vals = Object.values(watcher.acct);
+    if (vals.every((a) => typeof a.start === 'number' && typeof a.end === 'number')) { usdBefore = +vals.reduce((s, a) => s + a.start, 0).toFixed(4); usdAfter = +vals.reduce((s, a) => s + a.end, 0).toFixed(4); }
+    releaseHolder();
+  }
+  if (fake) await fake.close();
+  const keyLeaks = fs.existsSync(outDir) ? redactOut(outDir, secrets) : [];
+  const evidence = fs.existsSync(outDir) ? await checkEvidence(outDir, secrets) : null;
+  const resumes = (readUntrusted(`${outDir}/box.log`, 8 << 20).match(/\] codex start key [0-9a-f]{8} \(attempt [1-9]/g) || []).length; // mọi lần (khởi) chạy lại Codex
   const codexExit = Number(readUntrusted(`${outDir}/exit_code`, 64).trim() || NaN);
   const boxTree = readUntrusted(`${outDir}/base_tree.txt`, 128).trim();
   let imp = { reject: unpack.err ? `luồng ra hỏng: ${unpack.err}` : 'không nhập (container lỗi/hết giờ trước khi xuất)' };
-  if (!unpack.err && Number.isFinite(codexExit) && !killed) imp = importPatch({ repo, baseSha, tag, model, effort, runDir, outDir, key, denyPaths: assets ? new Set(assets.files) : null, denyOids: assets ? new Set(assets.oids) : null });
+  if (!unpack.err && Number.isFinite(codexExit) && !killed) imp = importPatch({ repo, baseSha, tag, model, effort, runDir, outDir, key: secrets, denyPaths: assets ? new Set(assets.files) : null, denyOids: assets ? new Set(assets.oids) : null });
   const branch = imp.commit ? `box/${tag}` : null;
   // --dry-chrome: kết quả game-shot đọc từ box.log (dữ liệu hộp — chỉ lấy số); ảnh + summary.json nằm trong evidence.tar.gz.
   let chrome = null;
@@ -802,14 +864,26 @@ async function main() {
   const chromeOk = !dryChrome || (chrome.day?.exit === 0 && chrome.night?.exit === 0 && chrome.env_probe?.exit === 0);
   const summary = { ok: !!(imp.commit || imp.files_changed === 0) && codexExit === 0 && !killed && chromeOk, tag, dry_chrome: chrome, model, effort, repo, base: baseSha, branch, commit: imp.commit || null,
     files_changed: imp.files_changed ?? 0, review: imp.review || [], modified: imp.modified || [], executable: imp.executable || [], reject: imp.reject || null,
-    usd, usd_before: usdBefore, usd_after: usdAfter, minutes,
+    usd, usd_before: usdBefore, usd_after: usdAfter, keys: watcher ? watcher.acct : null, key_swaps: watcher ? watcher.swaps : [], key_leaks: keyLeaks, dry_keyswap: null, minutes,
     code: Number.isFinite(codexExit) ? codexExit : code, docker_exit: code, killed, egress, reaped_volumes: reaped, in_mb: +inMb.toFixed(1), work_mb: workMb, image: IMG,
     assets: assets ? { mode: assetsMode, sha: assets.sha, store: assets.store, files: assets.files.length, mb: +assetsMb.toFixed(1) } : null,
     out_bytes: rb.outBytes, stream_junk_bytes: unpack.junk_bytes ?? null, stream_ignored: unpack.ignored || [], min_free_gb: rb.minFreeGB,
     base_tree_match: excludes.length ? null : boxTree === baseTree, resumes, evidence, proxy,
     tokens: lastUsage(outDir), last: readUntrusted(`${outDir}/last.md`, 1 << 20).slice(0, 1500), out: outDir };
   fs.mkdirSync(path.dirname(SPEND), { recursive: true });
-  if (!dry) fs.appendFileSync(SPEND, JSON.stringify({ at: new Date().toISOString(), tag, model, usd, minutes, branch, files_changed: summary.files_changed, code: summary.code }) + '\n');
+  if (dryKeyswap) { // máy chủ kiểm, CHỈ bằng id: hộp đã chạy với khoá B, đã commit, không văn bản khoá nào trong nhật ký/meta/tóm tắt
+    const blog = readUntrusted(`${outDir}/box.log`, 8 << 20); const [A, B] = pool;
+    writeMeta({ keys: watcher.acct, key_swaps: watcher.swaps, key_events: keyEvents });
+    const scan = []; const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (e.isFile() && fs.statSync(f).size < 64 << 20) scan.push(f); } };
+    walk(runDir);
+    const texts = scan.map((f) => fs.readFileSync(f, 'latin1')).concat([JSON.stringify(summary), keyEvents.join('\n')]);
+    summary.dry_keyswap = { a: A.id, b: B.id, swapped: watcher.swaps.some((s) => s.from === A.id && s.to === B.id),
+      quota_seen: blog.includes(`api failure class=quota key ${A.id}`), started_b: blog.includes(`codex start key ${B.id}`),
+      committed_b: blog.includes(`dry keyswap commit key ${B.id}`), kept_work: !!imp.commit && run('git', ['-C', repo, 'show', '--name-only', '--format=', imp.commit]).stdout.split('\n').includes('BOX_DRY_A.txt'), fresh_fallback: /\] resume under new key failed .*fresh session/.test(blog),
+      no_key_text: !texts.some((t) => secrets.some((k) => t.includes(k))) && keyLeaks.length === 0, files_scanned: scan.length };
+    summary.ok = summary.ok && ['swapped', 'quota_seen', 'started_b', 'committed_b', 'kept_work', 'fresh_fallback', 'no_key_text'].every((k) => summary.dry_keyswap[k] === true);
+  } else writeMeta({ keys: watcher ? watcher.acct : null, key_swaps: watcher ? watcher.swaps : [], key_events: keyEvents });
+  if (!dry) fs.appendFileSync(SPEND, JSON.stringify({ at: new Date().toISOString(), tag, model, usd, keys: watcher ? Object.fromEntries(Object.entries(watcher.acct).map(([id, a]) => [id, a.usd ?? null])) : null, key_swaps: watcher ? watcher.swaps.length : 0, minutes, branch, files_changed: summary.files_changed, code: summary.code }) + '\n');
   console.log(JSON.stringify(summary, null, 1));
   process.exitCode = summary.ok ? 0 : 1;
 }

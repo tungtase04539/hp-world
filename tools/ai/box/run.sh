@@ -104,7 +104,25 @@ START=$(date +%s)
 RESUME_WAIT=${BOX_RESUME_WAIT_SEC:-3600}   # tổng chờ tối đa giữa các lần nối
 RESUME_BASE=${BOX_RESUME_BASE_SEC:-120}    # lần chờ đầu; nhân đôi, trần 900 s
 TRANSIENT='429|Too Many Requests|status:? ?5[0-9][0-9]|5[0-9][0-9] (Service|Bad|Gateway|Internal)|[Tt]emporarily unavailable|[Oo]verloaded|stream disconnected|[Ss]tream (error|closed)|error sending request|connection (reset|closed|refused)|[Tt]imed? ?out'
+# Khoá hết tiền / bị từ chối (xét TRƯỚC TRANSIENT). Nguồn: Sub2API (github.com/Wei-Shaw/sub2api, KNOWLEDGE §8d "Kho khoá"):
+#  middleware api_key_auth.go: 429 insufficient_quota "API key 额度已用完" (Codex ⇒ "Quota exceeded. Check your plan and billing details."),
+#  403 API_KEY_EXPIRED, 403 INSUFFICIENT_BALANCE "Insufficient account balance", 429 USAGE_LIMIT_EXCEEDED "(daily|weekly|monthly) usage
+#  limit exceeded", 403 SUBSCRIPTION_NOT_FOUND, 401 INVALID_API_KEY/API_KEY_DISABLED/USER_INACTIVE; gateway billingErrorDetails: 403
+#  billing_error "insufficient balance" / "subscription is invalid or expired". Codex in lỗi khác 429 là "unexpected status 4xx …: <body>".
+#  429 USAGE_LIMIT_EXCEEDED (thân không có error.type) bị Codex in thành "exceeded retry limit, last status: 429" = như 429 thường ⇒ vẫn là
+#  transient ở đây; máy chủ hỏi /usage khi hộp báo lỗi và đổi khoá nếu khoá đã cạn — vòng chờ bên dưới thấy khoá đổi là nối lại ngay.
+QUOTA='[Qq]uota exceeded|insufficient_quota|INSUFFICIENT_BALANCE|[Ii]nsufficient (account )?balance|API_KEY_QUOTA_EXHAUSTED|API_KEY_EXPIRED|API_KEY_DISABLED|INVALID_API_KEY|USER_INACTIVE|USAGE_LIMIT_EXCEEDED|(DAILY|WEEKLY|MONTHLY)_LIMIT_EXCEEDED|(daily|weekly|monthly) usage limit exceeded|SUBSCRIPTION_(INVALID|NOT_FOUND|EXPIRED|SUSPENDED)|subscription is invalid or expired|billing_error|额度已用完|已过期|unexpected status 40[123]|status:? ?40[123]|40[123] (Unauthorized|Payment Required|Forbidden)'
 left() { echo $(( T - ($(date +%s) - START) )); }
+# Đổi khoá nóng (box_codex/box_keys.mjs): máy chủ ghi khoá mới vào /run/boxkey/key (tmpfs của root, qua stdin docker exec). Trước MỖI lần
+# (khởi) chạy Codex: lấy APINEW_KEY từ tệp đó nếu có, không thì giữ env. Chỉ ghi id = 8 hex đầu sha256(khoá), không bao giờ ghi khoá.
+KEYF=/run/boxkey/key
+KP=${BOX_KEY_POLL_SEC:-5}
+kid() { printf '%s' "$1" | sha256sum | cut -c1-8; }
+load_key() { if [ -s "$KEYF" ]; then APINEW_KEY=$(cat "$KEYF"); export APINEW_KEY; fi; CUR_KID=$(kid "${APINEW_KEY:-}"); }
+file_kid() { if [ -s "$KEYF" ]; then kid "$(cat "$KEYF")"; else echo "$CUR_KID"; fi; }
+wait_key() { E=$(( $(date +%s) + $1 )); while [ "$(date +%s)" -lt "$E" ]; do [ "$(file_kid)" != "$CUR_KID" ] && return 0; sleep "$KP"; done; return 1; }
+# Lưu mọi thay đổi chưa commit trước khi mở phiên Codex MỚI (đổi khoá mà không nối được phiên cũ) — phiên mới đọc git log để làm tiếp.
+checkpoint() { ( cd "$W" && git -c core.hooksPath=/dev/null add -A && git -c core.hooksPath=/dev/null commit -q --no-verify -m "box: lưu tạm trước phiên mới (đổi khoá)" ) >/dev/null 2>&1 || true; }
 # Chạy khô kiểu nối lại (box_codex --dry-resume): lần đầu giả 429, lần nối lại commit một tệp — thử vòng nối mà không gọi relay.
 fake_codex() {
   if [ "$1" = 0 ]; then
@@ -116,18 +134,39 @@ fake_codex() {
   echo "resumed" > "$OUT/last.md"; printf '%s\n' '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}' >> "$OUT/codex.jsonl"
   return 0
 }
-run_codex() { # $1 = 0: lượt đầu (đề /in/task.md); khác 0: nối lại phiên gần nhất
+# Chạy khô đổi khoá (box_codex --dry-keyswap, --network none): với khoá A (id BOX_DRY_KEYA) commit một phần việc rồi trượt "403
+# INSUFFICIENT_BALANCE"; nối lại dưới khoá mới thì giả "không nối được phiên" ⇒ run.sh mở phiên mới ⇒ commit với khoá B.
+fake_codex_keyswap() {
+  K=$(kid "${APINEW_KEY:-}")
+  if [ "$K" = "${BOX_DRY_KEYA:-x}" ]; then
+    printf 'work done under key A\n' > BOX_DRY_A.txt && git add BOX_DRY_A.txt && git commit -q --no-verify -m "box dry: việc trước khi hết khoá"
+    printf '%s\n' '{"type":"turn.started"}' '{"type":"error","message":"unexpected status 403 Forbidden: {\"code\":\"INSUFFICIENT_BALANCE\",\"message\":\"Insufficient account balance\"}"}' \
+      '{"type":"turn.failed","error":{"message":"unexpected status 403 Forbidden: INSUFFICIENT_BALANCE"}}' >> "$OUT/codex.jsonl"
+    return 1
+  fi
+  if [ "$1" = 1 ]; then printf '%s\n' '{"type":"error","message":"dry: cannot resume the previous session under a new key"}' >> "$OUT/codex.jsonl"; return 1; fi
+  [ -f BOX_DRY_A.txt ] || { log "dry keyswap: work from key A missing"; return 1; }
+  printf 'box dry keyswap\n' > BOX_DRY.txt && git add BOX_DRY.txt && git commit -q --no-verify -m "box dry: đổi khoá" && log "dry keyswap commit key $K"
+  echo "keyswap" > "$OUT/last.md"; printf '%s\n' '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}' >> "$OUT/codex.jsonl"
+  return 0
+}
+run_codex() { # $1 = 0: lượt đầu (đề /in/task.md); 1: nối lại phiên gần nhất; 2: phiên MỚI tiếp tục từ trạng thái repo (đổi khoá, không nối được)
   MODE=$1; REM=$(left)
   [ "$REM" -gt 60 ] || return 124
   if [ "${BOX_DRY:-0}" = resume ]; then fake_codex "$MODE"; return $?; fi
+  if [ "${BOX_DRY:-0}" = keyswap ]; then fake_codex_keyswap "$MODE"; return $?; fi
   set -- -c model_provider=apinew \
     -c "model_providers.apinew={name=\"apinew\",base_url=\"$BOX_BASE_URL\",wire_api=\"responses\",env_key=\"APINEW_KEY\",request_max_retries=12,stream_max_retries=12}" \
     -c "model_reasoning_effort=${BOX_EFFORT:-max}" -m "$BOX_MODEL" exec
   if [ "$MODE" = 0 ]; then
     timeout -k 30 "$REM" codex "$@" --json -o "$OUT/last.md" -C "$W" --skip-git-repo-check --dangerously-bypass-approvals-and-sandbox - \
       < /in/task.md >> "$OUT/codex.jsonl" 2>> "$OUT/codex.err" 3>&-
+  elif [ "$MODE" = 2 ]; then
+    { printf '%s\n\n' "NOTE FROM THE BOX: this is a NEW session that continues a task an earlier session already started. The earlier session stopped because its model-API key ran out and could not be resumed under the new key. Do NOT start over. The repository already holds the earlier session's commits (its uncommitted changes were saved in a commit named 'box: lưu tạm trước phiên mới (đổi khoá)'). First inspect: git log --oneline --stat $BASE..HEAD, git status, the task's notes/report files and /work/evidence/; then continue the task below from where it stopped. About $((REM / 60)) minutes of wall time remain; keep the task's time budget, checkpoint and report rules."; cat /in/task.md; } > /tmp/box-fresh.md
+    timeout -k 30 "$REM" codex "$@" --json -o "$OUT/last.md" -C "$W" --skip-git-repo-check --dangerously-bypass-approvals-and-sandbox - \
+      < /tmp/box-fresh.md >> "$OUT/codex.jsonl" 2>> "$OUT/codex.err" 3>&-
   else
-    P="The previous turn was cut off by a transient model-API error (HTTP 429/5xx). Your background processes kept running. Continue the SAME task from where you stopped: first re-check the repository state, running processes and their outputs, then carry on. About $((REM / 60)) minutes of wall time remain; keep the task's time budget, checkpoint and report rules."
+    P="The previous turn was cut off by a model-API error (HTTP 429/5xx, or the API key ran out and the box switched to another key). Your background processes kept running. Continue the SAME task from where you stopped: first re-check the repository state, running processes and their outputs, then carry on. About $((REM / 60)) minutes of wall time remain; keep the task's time budget, checkpoint and report rules."
     timeout -k 30 "$REM" codex "$@" resume --last --json -o "$OUT/last.md" --skip-git-repo-check --dangerously-bypass-approvals-and-sandbox "$P" \
       < /dev/null >> "$OUT/codex.jsonl" 2>> "$OUT/codex.err" 3>&-
   fi
@@ -157,18 +196,40 @@ elif [ "${BOX_DRY:-0}" = 1 ]; then
   CODE=0
 else
   log "codex exec"
-  ATT=0; WAITED=0
+  ATT=0; WAITED=0; MODE=0; FRESH=0; SWAPPED=0
   while :; do
-    N0=$(wc -l < "$OUT/codex.jsonl")
-    run_codex "$ATT"; CODE=$?
+    load_key
+    log "codex start key $CUR_KID (attempt $ATT, mode $MODE)"
+    N0=$(wc -l < "$OUT/codex.jsonl"); E0=$(wc -c < "$OUT/codex.err")
+    run_codex "$MODE"; CODE=$?
     log "codex exit $CODE (attempt $ATT)"
     [ "$CODE" = 0 ] || [ "$CODE" = 124 ] || [ "$CODE" = 137 ] && break
-    ERR=$( { tail -n +$((N0 + 1)) "$OUT/codex.jsonl" | grep -E '"type":"(error|turn\.failed)"' | tail -2; tail -c 2000 "$OUT/codex.err"; } 2>/dev/null)
-    printf '%s' "$ERR" | grep -Eq "$TRANSIENT" || { log "non-transient failure, not resuming"; break; }
-    D=$((RESUME_BASE << (ATT < 3 ? ATT : 3))); [ "$D" -gt 900 ] && D=900
-    if [ $((WAITED + D)) -gt "$RESUME_WAIT" ] || [ $(( $(left) - D )) -lt 600 ] || [ "$ATT" -ge 10 ]; then log "transient failure, no budget left to resume (waited ${WAITED}s, left $(left)s)"; break; fi
-    log "transient failure, resume $((ATT + 1)) after ${D}s"
-    sleep "$D"; WAITED=$((WAITED + D)); ATT=$((ATT + 1))
+    ERR=$( { tail -n +$((N0 + 1)) "$OUT/codex.jsonl" | grep -E '"type":"(error|turn\.failed)"' | tail -2; tail -c +$((E0 + 1)) "$OUT/codex.err" | tail -c 2000; } 2>/dev/null)   # chỉ phần lỗi của lần chạy NÀY
+    if printf '%s' "$ERR" | grep -Eq "$QUOTA"; then CLS=quota
+    elif printf '%s' "$ERR" | grep -Eq "$TRANSIENT"; then CLS=transient
+    elif [ "$SWAPPED" = 1 ] && [ "$FRESH" = 0 ]; then
+      # Nối lại phiên dưới khoá MỚI trượt vì lỗi không tạm thời ⇒ một phiên mới trong CÙNG repo (việc đã commit giữ nguyên).
+      log "resume under new key failed (non-transient), fresh session in the same repo"
+      checkpoint; FRESH=1; SWAPPED=0; MODE=2; ATT=$((ATT + 1)); continue
+    else log "non-transient failure, not resuming"; break; fi
+    log "api failure class=$CLS key $CUR_KID (attempt $ATT)"   # máy chủ đếm dòng này (box_keys.mjs FAIL_PROBE_SH)
+    if [ "$ATT" -ge 10 ]; then log "$CLS failure, no attempts left"; break; fi
+    if [ "$(file_kid)" != "$CUR_KID" ]; then :   # máy chủ đã đổi khoá trước đó ⇒ nối lại ngay
+    elif [ "$CLS" = quota ]; then
+      B=$((RESUME_WAIT - WAITED)); L=$(( $(left) - 600 )); [ "$L" -lt "$B" ] && B=$L
+      if [ "$B" -le 0 ]; then log "quota failure, no budget left to wait for a new key (waited ${WAITED}s, left $(left)s)"; break; fi
+      log "quota failure, waiting up to ${B}s for a new key"
+      S0=$(date +%s); wait_key "$B"; WAITED=$((WAITED + $(date +%s) - S0))
+      if [ "$(file_kid)" = "$CUR_KID" ]; then log "quota failure, no new key within ${B}s"; break; fi
+    else
+      D=$((RESUME_BASE << (ATT < 3 ? ATT : 3))); [ "$D" -gt 900 ] && D=900
+      if [ $((WAITED + D)) -gt "$RESUME_WAIT" ] || [ $(( $(left) - D )) -lt 600 ]; then log "transient failure, no budget left to resume (waited ${WAITED}s, left $(left)s)"; break; fi
+      log "transient failure, resume $((ATT + 1)) after ${D}s"
+      S0=$(date +%s); wait_key "$D"; WAITED=$((WAITED + $(date +%s) - S0))   # khoá đổi trong lúc chờ ⇒ nối lại sớm
+    fi
+    NK=$(file_kid)
+    if [ "$NK" != "$CUR_KID" ]; then log "key changed $CUR_KID -> $NK"; SWAPPED=1; else SWAPPED=0; fi
+    MODE=1; ATT=$((ATT + 1))
   done
 fi
 log "codex final exit $CODE"
