@@ -1635,6 +1635,11 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
         - Test mới: #1 (5 khoá khoẻ + hộp báo quota mỗi nhịp ⇒ 1 lần đổi, 5 lần từ chối), #6 (dòng quota của khoá cũ bị bỏ), #3 (relay vọng
           khoá + ESC), #4/#9 (giữ chỗ + .lock), #8 (kết sổ khoá chết), probe box.log (chạy FAIL_PROBE_SH thật bằng Git Bash), #5 (chạy vòng
           lặp THẬT của run.sh bằng Git Bash với codex giả: A→B→C, 2 phiên mới, CODE=0).
+        - Kiểm sau vá (commit bf87b5c6): test 62 bài, 61 đạt + 1 bỏ qua (Docker); hp-box:2 dựng lại từ checkout chính (nguồn cd347496cc001b98,
+          ảnh 68aee5dfda0e, Chromium 156.0.8078.73 giữ nguyên, WebGL2 lúc dựng đạt); `--egress-test` pass (0 trượt); `--dry-keyswap` (repo giả
+          1 tệp, 2 CPU / 1 GB, ~7 s): 67484f05 → 241d2c22 → dedb4138, cả hai lần "box: quota/auth failure, remaining 0.50 < 1.5" (đã xác nhận
+          /usage), mỗi lần đổi: nối lại trượt ⇒ phiên mới (2 lần) ⇒ commit dưới khoá C; nhập 3 tệp, `dry_keyswap` 8/8 true, quét 12 tệp: 0
+          văn bản khoá; sổ: A 29,5 + B 24,5 + C 0 = 54 USD (giả). `--keys` thật: vẫn 1 khoá 3dcbf844 (1.396,80 USD), expires_at thật khớp mẫu ISO.
   - Nền chung: `ds_lib.mjs` (`runDsCc` luôn chạy `--model flash`), `ds_cc.mjs` (Claude Code + DeepSeek, hồ sơ read/research/test/edit, `--deny`, `--no-lessons`; hồ sơ test cho phép cả `node --import ./tests/net/register.mjs --test …` — thiếu nó thì cả 6 ứng viên sóng A Đợt 1 không tự chạy được tests/net), `ds_min.mjs` (API trực tiếp + lá chắn).
 - **Số cốt lõi** (bộ đo 27 lần chạy thật trên MP-1/MP-2/MP-2b, `C:/Users/Admin/hp-world-work/collab/`):
   - Sửa lỗi một mình (F1): 5/6, $0,01–0,06 mỗi lỗi.
