@@ -12,7 +12,9 @@
 //        [--assets none|lite|full] [--assets-max-mb 2048] [--assets-sha <sha trong assets-storage>]   (31/10, ảnh hp-box:2: asset nặng của game (GLB/âm thanh/horizon) lấy từ kho git
 //                                 CỦA repo ở commit ASSETS_SHA mà js/assets.js của <base> ghim; lite = assets_lite/, full = assets/ + assets_lite/;
 //                                 đặt vào repo trong hộp SAU commit gốc để game chạy offline trong Chromium — /opt/box/game-shot.mjs)
-//        [--dry-chrome]           (chạy khô Chrome: không khoá, không Codex — game-shot ngày + đêm ở điểm giữa, ảnh trong evidence.tar.gz)
+//        [--dry-chrome]           (chạy khô Chrome: không khoá, không Codex — env-probe + game-shot ngày + đêm ở điểm giữa, ảnh trong
+//                                 evidence.tar.gz; mặc định --assets lite; có asset thì --memory ≥ /work + 2 GiB + Chrome 2/4 GiB)
+//        [--gate-only]            (chỉ chạy các cổng phía máy chủ rồi dọn — không Docker, không relay)
 //   node tools/ai/box_codex.mjs --ensure        # chỉ dựng/kiểm mạng + proxy + ảnh
 //        [--allow-chromium-change]   (cho phép dựng lại hp-box:2 với Chromium BẢN LỚN khác — chỉ sau khi --dry-chrome đạt)
 //   node tools/ai/box_codex.mjs --egress-test   # thăm dò cô lập mạng từ trong hộp (không gửi mã, không dùng khoá)
@@ -363,6 +365,16 @@ export function packAssets({ repo, baseSha, mode, outFile, maxMb = 2048, assetsS
 }
 // /work (tmpfs) phải chứa: cây giải nén + kho .git (~2,2 × base.tar) + đính kèm + asset giải nén + 128 MB cho tác tử.
 export const workNeedMb = ({ inMb, attachMb = 0, assetsMb = 0 }) => Math.ceil(inMb * 2.2 + attachMb + assetsMb + 128);
+// Mọi tmpfs (/work, /tmp, /home/agent, /out) + Chromium + Codex chung MỘT cgroup (--memory-swap = --memory). Có asset (⇒ có Chrome chạy
+// game) thì --memory phải đủ: /work cần dùng + 2 GiB (/tmp + /home) + dự trữ Chrome (lite 2 GiB, full 4 GiB — SwiftShader giữ texture
+// trên CPU ở tier ≥ 2). Trước vá #7: --assets full --memory 4g qua cổng với /work ~1,9 GB.
+export const TMP_HOME_MB = 2048;
+export const CHROME_RESERVE_MB = { none: 0, lite: 2048, full: 4096 };
+export function memGate({ memMb, need, assetsMode }) {
+  if (!assetsMode || assetsMode === 'none') return null;
+  const want = need + TMP_HOME_MB + CHROME_RESERVE_MB[assetsMode];
+  return memMb >= want ? null : `--assets ${assetsMode}: --memory ${memMb} MB < ${want} MB cần (/work ${need} + /tmp,/home ${TMP_HOME_MB} + Chromium ${CHROME_RESERVE_MB[assetsMode]}) — tăng --memory (vd --memory ${Math.min(10, Math.ceil(want / 1024))}g, trần 10g) hoặc --exclude bớt`;
+}
 // --attach KHÔNG nhận thư mục lượt hộp (hp-world-work/box/…: dữ liệu do relay sinh, có thể là bản sao tệp máy chủ nếu từng bị giải sai)
 // và không nhận thư mục CHA của nó (vd cả hp-world-work). So theo đường dẫn thật (junction/symlink đã giải), không phân biệt hoa/thường.
 export function attachDenied(dir, work = WORK) {
@@ -660,8 +672,11 @@ async function main() {
   // /work/evidence → /out/evidence.tar.gz: /out là tmpfs OUT_TMPFS_MB và chung trần stdout với patch (≤ 200 MB).
   const evidenceMb = Number(arg('evidence-mb', '300')); if (!(evidenceMb >= 1 && evidenceMb <= 500)) die('--evidence-mb 1..500');
   const resumeWaitMin = Number(arg('resume-wait-min', '60')); if (!(resumeWaitMin >= 0 && resumeWaitMin <= 240)) die('--resume-wait-min 0..240');
-  const assetsMode = arg('assets', 'none');
+  // --dry-chrome mặc định --assets lite (không asset thì mọi GLB 404 ⇒ game-shot luôn trượt sau ~5 phút hộp — vá #10)
+  const assetsMode = arg('assets', dryChrome ? 'lite' : 'none');
   if (!Object.hasOwn(ASSET_DIRS, assetsMode)) die('--assets none|lite|full');
+  if (dryChrome && assetsMode === 'none') die('--dry-chrome cần --assets lite|full (mặc định lite)');
+  { const mg = memGate({ memMb, need: 128, assetsMode }); if (mg) die(mg); } // chặn sớm (trước khi đọc khoá), cận dưới của /work
   const assetsMaxMb = Number(arg('assets-max-mb', '2048')); if (!(assetsMaxMb >= 1 && assetsMaxMb <= 4096)) die('--assets-max-mb 1..4096');
   const assetsSha = arg('assets-sha', null); if (assetsSha != null && !/^[0-9a-f]{7,40}$/.test(assetsSha)) die('--assets-sha <sha hex 7..40> (phải nằm trong lịch sử assets-storage)');
 
@@ -717,8 +732,16 @@ async function main() {
     fs.writeFileSync(`${runDir}/assets_list.json`, JSON.stringify({ files: assets.files, oids: assets.oids })); // máy chủ ghi: --reimport cũng từ chối các đường dẫn này
   }
   const need = workNeedMb({ inMb, attachMb, assetsMb });
+  { const mg = memGate({ memMb, need, assetsMode }); if (mg) { dropIn(); die(mg); } }
   if (need > workMb) { dropIn(); die(`base.tar ${inMb.toFixed(0)} MB + attach ${attachMb.toFixed(0)} MB + asset ${assetsMb.toFixed(0)} MB cần /work ≥ ${need} MB > --work-mb ${workMb} (dùng --exclude hoặc tăng --work-mb/--memory)`); }
   if (freeGB('C:/') < needGB - 1) { dropIn(); die('ổ C: dưới ngưỡng sau khi tạo base.tar'); }
+  if (flag('gate-only')) { // chỉ chạy mọi cổng phía máy chủ (tham số, archive, đính kèm, asset, trần /work + RAM) — không Docker, không relay
+    dropIn(); fs.rmSync(runDir, { recursive: true, force: true });
+    console.log(JSON.stringify({ ok: true, gate: 'pass', tag, base: baseSha, in_mb: +inMb.toFixed(1), attach_mb: +attachMb.toFixed(1),
+      assets: assets ? { mode: assetsMode, sha: assets.sha, store: assets.store, files: assets.files.length, mb: +assetsMb.toFixed(1), tar_mb: +(assets.tarBytes / 2 ** 20).toFixed(1) } : null,
+      work_need_mb: need, work_mb: workMb, mem_mb: memMb, mem_need_mb: assetsMode === 'none' ? null : need + TMP_HOME_MB + CHROME_RESERVE_MB[assetsMode], cpus, dry_chrome: dryChrome }, null, 1));
+    return;
+  }
 
   ensureInfra();
   const reaped = reapLeakedVolumes();

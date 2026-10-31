@@ -1455,7 +1455,7 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
         trùng cây, chặn nhập *.glb + danh sách asset, trần /work, tham số sai thoát 2 trước khi đọc khoá). `--egress-test` pass với hp-box:2;
         `--dry` không asset và `--dry --assets lite` (dot3) đều chỉ nhập BOX_DRY.txt (asset không lọt vào patch, `git status` 0 dòng sau khi giải).
       - Chạy khô Chrome (KHÔNG gọi relay): `node tools/ai/box_codex.mjs --repo C:/Users/Admin/hp-world-work/phaseC/wt --base tonghop
-        --exclude audit --task-file <md> --tag <T> --dry-chrome --assets lite --cpus 4 --memory 4g` ⇒ run.sh chạy game-shot ngày (10:00) + đêm
+        --exclude audit --task-file <md> --tag <T> --dry-chrome --assets lite --cpus 4 --memory 6g` (từ vá #7 cần ≥ 5g; lượt đo dưới chạy 4g trước vá) ⇒ run.sh chạy game-shot ngày (10:00) + đêm
         (21:00) ở điểm giữa, 640×360, `?quality=lite`, 2 ảnh mỗi cảnh + font-check; tóm tắt có `dry_chrome {day, night: {exit, s}}`.
         Kết quả (tonghop 3df64070, 4 CPU / 4 GB, lượt chromesmoke4): base.tar 145,9 MB, asset 330,5 MB; `window.__hp` sau 40,0 s / 39,2 s,
         thế giới xong 46,3 s / 44,6 s, VÀO GAME 63,5 s / 63,8 s; khung ~2,2 s / ~2,0 s (trung bình, xen khung nặng ~3,2 s và nhẹ 0,02–0,15 s;
@@ -1514,6 +1514,22 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
         webgl2 ≠ null, không thì build hỏng). `ensureImage` dựng vào `<tag>-cand`, đọc `/opt/box/chromium.version` của ảnh mới và cũ,
         đổi BẢN LỚN ⇒ từ chối (gỡ cand, giữ ảnh cũ, lỗi to) trừ khi `--allow-chromium-change`; chỉ gắn tag thật sau khi mọi kiểm đạt ⇒ việc
         trong hàng đợi không chạy trên ảnh dựng hỏng. Lớp apt dựng lại ~2 phút (dựng thử `hp-box:2-test`).
+      - (7, vừa) RAM: mọi tmpfs + Chromium + Codex chung một cgroup (`--memory-swap` = `--memory`), sw.js của game cache mọi GLB trong
+        RAM trình duyệt (context Playwright không lưu đĩa). game-shot (và snippet AGENTS.md) `newContext({ serviceWorkers: 'block' })`;
+        box_codex: có `--assets` thì `--memory` ≥ /work cần + 2048 (/tmp + /home) + dự trữ Chrome (lite 2048, full 4096), không thì thoát 2
+        với gợi ý `--memory` (chặn sớm trước khi đọc khoá với cận dưới /work 128 MB, rồi chặn đủ sau khi đo base/attach/asset).
+        ⇒ `--dry-chrome --assets lite` giờ cần ≥ ~5g (dùng 6g); `--assets full` trên tonghop cần ~8g.
+      - (8, thấp) game-shot đọc `window.__hp.assetFetchLog()` (nếu base có): nhóm theo URL, URL mà lần ghi CUỐI có `error` (vd
+        fetchWithIdleTimeout tự huỷ sau 60 s im lặng — cũng hiện là ERR_ABORTED nên trước bị bỏ qua) ⇒ trượt, liệt kê trong
+        `summary.json.assetFetch.failed`; huỷ rồi tải lại xong vẫn đạt.
+      - (9, thấp) `--time` < 01:00 từng gửi `time=0.500` (game hiểu < 1 là phần của ngày ⇒ 12:00); giờ luôn `time=H:MM`.
+      - (10, thấp) `--dry-chrome` mặc định `--assets lite`; `--dry-chrome --assets none` thoát 2 (không asset ⇒ mọi GLB 404 ⇒ luôn trượt).
+      - MỚI `--gate-only`: chạy mọi cổng phía máy chủ (tham số, archive, đính kèm, asset, trần /work + RAM) rồi dọn `in/` và thư mục lượt,
+        in JSON — không Docker, không relay. Lệnh TRAFFIC-CD9 đang chờ (`--repo …/phaseD/relg --base 86a1055e --memory 8g --work-mb 4096
+        --cpus 12 --assets lite --exclude audit --attach …/box-attach/CD9`): cổng RAM/asset ĐẠT (base.tar 146,7 MB, attach 67,9 MB, asset
+        lite 330,5 MB ⇒ /work cần 850 MB, RAM cần 4.946 / 8.192 MB) NHƯNG bộ lọc tên kiểu bí mật CÓ TỪ TRƯỚC của `--attach` từ chối
+        `cd8/src-{cd5,live,own}/js/coach/keys.js` (mã game, không phải khoá) ⇒ CD9 thoát 2 trước khi chạy; cần bỏ 3 tệp đó khỏi thư mục
+        đính kèm (hoặc đổi tên) — không nới bộ lọc.
   - Nền chung: `ds_lib.mjs` (`runDsCc` luôn chạy `--model flash`), `ds_cc.mjs` (Claude Code + DeepSeek, hồ sơ read/research/test/edit, `--deny`, `--no-lessons`; hồ sơ test cho phép cả `node --import ./tests/net/register.mjs --test …` — thiếu nó thì cả 6 ứng viên sóng A Đợt 1 không tự chạy được tests/net), `ds_min.mjs` (API trực tiếp + lá chắn).
 - **Số cốt lõi** (bộ đo 27 lần chạy thật trên MP-1/MP-2/MP-2b, `C:/Users/Admin/hp-world-work/collab/`):
   - Sửa lỗi một mình (F1): 5/6, $0,01–0,06 mỗi lỗi.

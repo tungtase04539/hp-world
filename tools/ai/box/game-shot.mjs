@@ -13,7 +13,7 @@
 // Vị trí tuỳ ý: --teleport x,z[,yaw,pitch,dist] gọi __hp.teleport sau khi vào game (toạ độ mét thế giới, như tools/qa/shoot.mjs).
 // Vào game: chờ thế giới dựng xong (#startBtn hết loading), chọn nhân vật (--gender, UI v3 bắt buộc), bấm "Chơi một mình" (#mpSolo, nếu có —
 // hộp không có máy chủ game) hoặc #startBtn; đã vào = #titleScreen có class hidden (main.js startGame).
-// Mã thoát: 0 = đạt (đã vào game, 0 pageerror, 0 request JS/GLB cùng origin hỏng, mọi ảnh không trống), 1 = trượt, 2 = tham số sai, 3 = quá giờ.
+// Mã thoát: 0 = đạt (đã vào game, 0 pageerror, 0 request JS/GLB cùng origin hỏng, 0 GLB mà lần tải cuối trong __hp.assetFetchLog() lỗi, mọi ảnh không trống), 1 = trượt, 2 = tham số sai, 3 = quá giờ.
 import http from 'http';
 import fs from 'fs';
 import path from 'path';
@@ -44,6 +44,8 @@ if (TIME != null) {
   else bad('--time: giờ (21, 21:30) hoặc phần của ngày (<1)');
   TIME_FRAC = ((TIME_FRAC % 1) + 1) % 1;
 }
+// time=H:MM luôn rõ nghĩa: game hiểu số < 1 là PHẦN của ngày (0:30 ⇒ '0.500' = 12:00 — vá #9).
+function timeParam(frac) { let mins = Math.round((((frac % 1) + 1) % 1) * 1440) % 1440; return `${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, '0')}`; }
 const TP = arg('teleport', null) ? arg('teleport').split(',').map(Number) : null;
 if (TP && (TP.length < 2 || TP.some((x) => !Number.isFinite(x)))) bad('--teleport x,z[,yaw,pitch,dist]');
 const GENDER = arg('gender', 'male');
@@ -84,7 +86,7 @@ const T0 = Date.now();
 const S = { name: NAME, root: ROOT, url: null, viewport: { w: W, h: H }, time: TIME, teleport: TP, chromium: null, startedAt: new Date().toISOString(),
   hpReadyMs: 0, worldReadyMs: 0, entry: null, startReadyMs: 0, secPerFrame: null, frameMs: [], tier: null, gpu: null, webgl2: null, shots: [], title: null, fontCheck: null,
   pageerrors: [], consoleErrors: [], consoleWarnings: 0, failedRequests: [], httpErrors: [], sameOriginFailed: { js: [], glb: [], other: [] },
-  served, phase: 'start', fatal: null, pass: false, wallS: 0,
+  assetFetch: null, served, phase: 'start', fatal: null, pass: false, wallS: 0,
   note: 'SwiftShader = WebGL trên CPU: thời gian/khung KHÔNG phải số đo hiệu năng; FPS thật chỉ đo trên máy chủ (GPU thật).' };
 const save = () => { S.wallS = +((Date.now() - T0) / 1000).toFixed(1); fs.writeFileSync(path.join(OUT, 'summary.json'), JSON.stringify(S, null, 1)); };
 let browser = null, server = null;
@@ -93,7 +95,7 @@ const finish = async (code) => {
   await Promise.race([browser ? browser.close().catch(() => {}) : null, new Promise((r) => setTimeout(r, 15000))]);
   if (server) server.close();
   console.log(JSON.stringify({ name: NAME, pass: S.pass, fatal: S.fatal, hpReadyMs: S.hpReadyMs, worldReadyMs: S.worldReadyMs, entry: S.entry, startReadyMs: S.startReadyMs, secPerFrame: S.secPerFrame,
-    pageerrors: S.pageerrors.length, consoleErrors: S.consoleErrors.length, sameOriginFailed: Object.fromEntries(Object.entries(S.sameOriginFailed).map(([k, v]) => [k, v.length])),
+    pageerrors: S.pageerrors.length, consoleErrors: S.consoleErrors.length, assetFetch: S.assetFetch && { urls: S.assetFetch.urls, failed: S.assetFetch.failedCount, error: S.assetFetch.error }, sameOriginFailed: Object.fromEntries(Object.entries(S.sameOriginFailed).map(([k, v]) => [k, v.length])),
     shots: S.shots.map((s) => [s.file, s.stats && s.stats.std]), out: OUT, wallS: S.wallS }));
   process.exit(code);
 };
@@ -121,7 +123,7 @@ try {
   const qs = new URLSearchParams(PATHQ.includes('?') ? PATHQ.slice(PATHQ.indexOf('?') + 1).split('#')[0] : '');
   const extra = [];
   if (on('qa', 'on') && !qs.has('qa')) extra.push('qa=1');
-  if (TIME_FRAC != null && !qs.has('time')) extra.push(`time=${(TIME_FRAC * 24).toFixed(3)}`, 'timefreeze=1');
+  if (TIME_FRAC != null && !qs.has('time')) extra.push(`time=${timeParam(TIME_FRAC)}`, 'timefreeze=1');
   if (extra.length) { const [pq, hash] = PATHQ.split('#'); PATHQ = pq + (pq.includes('?') ? (pq.endsWith('?') ? '' : '&') : '?') + extra.join('&') + (hash != null ? '#' + hash : ''); }
   S.url = `http://127.0.0.1:${port}${PATHQ}`;
   const origin = `http://127.0.0.1:${port}`;
@@ -134,7 +136,9 @@ try {
       '--disable-component-update', '--no-first-run', '--disable-sync', '--disable-features=Translate,MediaRouter,OptimizationHints', '--mute-audio',
       '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', ...args('chrome-arg')] });
   S.chromium = browser.version();
-  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+  // serviceWorkers 'block': game đăng ký sw.js (127.0.0.1 là origin an toàn) và nó cache MỌI GLB; context Playwright không lưu đĩa nên
+  // Cache Storage nằm trong RAM của trình duyệt ⇒ mỗi GLB 3 bản (tmpfs + SW + bộ đệm render) trong hộp có trần RAM (vá #7).
+  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, serviceWorkers: 'block' });
   const pg = await ctx.newPage();
   const sameOrigin = (u) => u.startsWith(origin + '/');
   const kind = (u) => { const p = u.split(/[?#]/)[0].toLowerCase(); return /\.(m?js)$/.test(p) ? 'js' : p.endsWith('.glb') ? 'glb' : 'other'; };
@@ -249,8 +253,15 @@ try {
     S.fontCheck = { file: f, text: txt, webfont: !!fontFile };
   }
   S.served = served;
+  // GLB do game tự bỏ cuộc (fetchWithIdleTimeout huỷ sau 60 s im lặng ⇒ cũng là ERR_ABORTED, bị bỏ qua ở trên): đọc nhật ký tải của game,
+  // URL nào mà lần ghi CUỐI có error ⇒ trượt (huỷ rồi tải lại xong thì vẫn đạt). Base không có __hp.assetFetchLog ⇒ bỏ qua (null).
+  S.assetFetch = await pg.evaluate(() => { const hp = window.__hp; if (!hp || typeof hp.assetFetchLog !== 'function') return null;
+    const last = new Map(); for (const e of hp.assetFetchLog() || []) if (e && e.url) last.set(String(e.url), e);
+    const failed = [...last.entries()].filter(([, e]) => e.error).map(([u, e]) => `${u.slice(0, 160)} ${String(e.error).slice(0, 80)}`);
+    return { entries: (hp.assetFetchLog() || []).length, urls: last.size, failed: failed.slice(0, 100), failedCount: failed.length }; }).catch((e) => ({ error: String(e.message).slice(0, 200) }));
   const okShots = S.shots.length === SHOTS && S.shots.every((s) => s.stats && !s.stats.error && !isBlank(s.stats));
-  S.pass = !S.fatal && !!S.hpReadyMs && S.pageerrors.length === 0 && S.sameOriginFailed.js.length === 0 && S.sameOriginFailed.glb.length === 0 && okShots;
+  S.pass = !S.fatal && !!S.hpReadyMs && S.pageerrors.length === 0 && S.sameOriginFailed.js.length === 0 && S.sameOriginFailed.glb.length === 0 && okShots &&
+    !(S.assetFetch && (S.assetFetch.error || S.assetFetch.failedCount > 0));
   S.phase = 'done';
   clearTimeout(watchdog);
   await finish(S.pass ? 0 : 1);

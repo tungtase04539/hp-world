@@ -422,3 +422,43 @@ test('Dockerfile.2: Chromium ghim bản + kiểm WebGL2 lúc dựng; env-probe n
   assert.match(src, /const IMG_SRC = \['Dockerfile\.2', 'run\.sh', 'AGENTS\.md', 'game-shot\.mjs', 'env-probe\.mjs'\]/);
   assert.equal(chromiumMajor('156.0.8078.73-1~deb12u1'), '156'); assert.equal(chromiumMajor('1:157.0.1.2-1'), '157'); assert.equal(chromiumMajor(''), null);
 });
+
+// ---- 31/10 vá phản biện hp-box:2 #7 (trần RAM khi có Chrome), #8 (GLB bỏ cuộc), #9 (--time < 01:00), #10 (--dry-chrome mặc định lite) ----
+import { memGate, CHROME_RESERVE_MB, TMP_HOME_MB } from '../../tools/ai/box_codex.mjs';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const cliRun = (...a) => spawnSync(process.execPath, ['tools/ai/box_codex.mjs', '--repo', '.', '--task-file', 'nope.md', '--tag', 'argt', ...a], { encoding: 'utf8', cwd: ROOT });
+
+test('#7 memGate: có asset thì --memory ≥ /work cần + 2 GiB + dự trữ Chrome; lệnh CD9 đang chờ qua cổng', () => {
+  assert.equal(TMP_HOME_MB, 2048); assert.deepEqual(CHROME_RESERVE_MB, { none: 0, lite: 2048, full: 4096 });
+  // TRAFFIC-CD9: --memory 8g --assets lite, relg 86a1055e --exclude audit + attach CD9 ⇒ /work cần 850 MB (đo bằng --gate-only)
+  assert.equal(memGate({ memMb: 8192, need: 850, assetsMode: 'lite' }), null);
+  assert.equal(memGate({ memMb: 4096, need: 5000, assetsMode: 'none' }), null); // không asset ⇒ không Chrome ⇒ chỉ trần /work cũ
+  assert.match(memGate({ memMb: 4096, need: 779, assetsMode: 'lite' }), /--memory 4096 MB < 4875 MB.*--memory 5g/); // smoke cũ 4g nay phải ≥ 5g
+  assert.match(memGate({ memMb: 6144, need: 1900, assetsMode: 'full' }), /--assets full.*< 8044 MB.*--memory 8g/);
+  assert.equal(memGate({ memMb: 10240, need: 1900, assetsMode: 'full' }), null);
+});
+
+test('#7/#10 CLI: --dry-chrome mặc định --assets lite (cổng RAM tính Chrome), --assets none bị từ chối; cổng RAM sớm trước khi đọc khoá', () => {
+  for (const [a, re] of [[['--dry-chrome', '--memory', '3g'], /--assets lite: --memory 3072 MB/], [['--dry-chrome', '--assets', 'none'], /--dry-chrome cần --assets lite\|full/],
+    [['--assets', 'full', '--memory', '6g'], /--assets full: --memory 6144 MB < 6272 MB/], [['--assets', 'lite', '--memory', '4g'], /--memory 4096 MB < 4224 MB/]]) {
+    const r = cliRun(...a); assert.equal(r.status, 2, `${a.join(' ')}: ${r.stderr}`); assert.match(r.stderr, re);
+  }
+});
+
+test('#9 game-shot: --time luôn ra time=H:MM (0:30 không thành 0.500 = trưa)', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'tools/ai/box/game-shot.mjs'), 'utf8');
+  const fn = src.match(/^function timeParam\(frac\) \{.*\}$/m); assert.ok(fn, 'có timeParam');
+  const timeParam = new Function(`${fn[0]}; return timeParam;`)();
+  assert.equal(timeParam(0.5 / 24), '0:30'); assert.equal(timeParam(10 / 24), '10:00'); assert.equal(timeParam(21.5 / 24), '21:30');
+  assert.equal(timeParam(0), '0:00'); assert.equal(timeParam((23 + 59.9 / 60) / 24), '0:00'); assert.equal(timeParam(0.85), '20:24');
+  assert.match(src, /extra\.push\(`time=\$\{timeParam\(TIME_FRAC\)\}`/);
+  assert.doesNotMatch(src, /toFixed\(3\)\}`, 'timefreeze/);
+});
+
+test('#7/#8 game-shot: chặn service worker; GLB mà lần tải cuối trong __hp.assetFetchLog() lỗi ⇒ trượt', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'tools/ai/box/game-shot.mjs'), 'utf8');
+  assert.match(src, /browser\.newContext\(\{ viewport: \{ width: W, height: H \}, deviceScaleFactor: 1, serviceWorkers: 'block' \}\)/);
+  assert.match(src, /hp\.assetFetchLog\(\)/); assert.match(src, /last\.set\(String\(e\.url\), e\)/);
+  assert.match(src, /!\(S\.assetFetch && \(S\.assetFetch\.error \|\| S\.assetFetch\.failedCount > 0\)\)/);
+  assert.match(fs.readFileSync(path.join(ROOT, 'tools/ai/box/AGENTS.md'), 'utf8'), /serviceWorkers: 'block'/);
+});
