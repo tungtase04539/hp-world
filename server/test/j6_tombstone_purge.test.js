@@ -4,20 +4,25 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createDb } from '../src/db/db.js';
-import { migrate, MIGRATIONS_DIR } from '../src/db/migrate.js';
+import { migrate, verifyMigrations, MIGRATIONS_DIR } from '../src/db/migrate.js';
 import { createServices } from '../src/app.js';
 import { testConfig } from './helpers/client.mjs';
 import { register, purgeTombstones } from '../src/admin/purge.js';
 import { flushRows } from '../src/game/persist.js';
 
 const quote = s => `"${s.replaceAll('"', '""')}"`;
-async function fixture(t, days = '30') {
+async function fixture(t, days = '30', schema = 'public') {
   const db = await createDb({ driver: 'pglite', pgliteDir: 'memory' });
   t.after(() => db.close());
+  if (schema === 'game') {
+    await db.exec(`CREATE SCHEMA game; CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE hp_game;
+      SET search_path=game,pg_catalog,pg_temp;`);
+    db.schema = 'game';
+  }
   await migrate(db);
   const logs = [], events = new Map(), timers = [];
   const app = { ...createServices(), db,
-    config: testConfig({ TOMBSTONE_PURGE_DAYS: days, HP_VOICE_ENABLED: 'false' }),
+    config: testConfig({ TOMBSTONE_PURGE_DAYS: days, HP_VOICE_ENABLED: 'false', DB_SCHEMA: schema }),
     log: Object.fromEntries(['info', 'warn', 'error'].map(level => [level, (message, counts) => logs.push({ level, message, counts })])),
     bus: { on: (name, fn) => events.set(name, fn) },
     timers: { every: (ms, name, fn) => { timers.push({ ms, name, fn }); return () => {}; } },
@@ -25,6 +30,39 @@ async function fixture(t, days = '30') {
   register(app);
   return { app, db, logs, events, timers, run: () => app.get('tombstonePurge').run() };
 }
+
+for (const schema of ['public', 'game']) test(`${schema}: 30-day purge detaches erasure history and filed reports, preserving the living player`, async t => {
+  const f = await fixture(t, '30', schema), { db } = f;
+  if (schema === 'game') await db.exec('SET ROLE hp_game');
+  const old = await account(db, 'j6-detach-old', { age: 31 });
+  const recent = await account(db, 'j6-detach-recent', { age: 29 });
+  const peer = await account(db, 'j6-detach-peer', { status: 'active' });
+  const about = await report(db, old, { days: 31, reporter: peer });
+  const filed = await report(db, peer, { days: 31, reporter: old });
+  await db.query("UPDATE reports SET reporter_name='fixture old name',reporter_ip='192.0.2.1' WHERE id=$1", [filed]);
+  const sanction = await db.one(`INSERT INTO sanctions(account_id,kind,until,report_id,reason)
+    VALUES($1,'ban',now()-interval '1 day',$2,'fixture expired history') RETURNING id`, [old, about]);
+  const erasure = await db.one(`INSERT INTO deletion_requests(account_id,status,done_at,done_by)
+    VALUES($1,'done',now()-interval '31 days','fixture') RETURNING id`, [old]);
+  const peerBefore = await db.one('SELECT * FROM characters WHERE account_id=$1', [peer]);
+  const peerSanction = await db.one("INSERT INTO sanctions(account_id,kind) VALUES($1,'warn') RETURNING *", [peer]);
+  const result = await f.run();
+  assert.deepEqual(result, { candidates: 1, purged: 1, reportsDeleted: 1, reportsDetached: 1,
+    sanctionsDetached: 1, deletionRequestsDetached: 1, skippedHolds: 0 });
+  assert.equal(await db.one('SELECT 1 FROM accounts WHERE id=$1', [old]), null);
+  assert.ok(await db.one('SELECT 1 FROM accounts WHERE id=$1', [recent]), '29 days is still retained');
+  assert.deepEqual(await db.one('SELECT account_id,kind,report_id,reason FROM sanctions WHERE id=$1', [sanction.id]),
+    { account_id: null, kind: 'ban', report_id: null, reason: 'fixture expired history' });
+  assert.deepEqual(await db.one('SELECT account_id,status,done_by FROM deletion_requests WHERE id=$1', [erasure.id]),
+    { account_id: null, status: 'done', done_by: 'fixture' });
+  assert.equal(await db.one('SELECT 1 FROM reports WHERE id=$1', [about]), null, 'closed report about the tombstone is removed');
+  assert.deepEqual(await db.one('SELECT target_id,reporter_id,reporter_name,reporter_ip FROM reports WHERE id=$1', [filed]),
+    { target_id: peer, reporter_id: null, reporter_name: null, reporter_ip: null });
+  assert.deepEqual(await db.one('SELECT * FROM characters WHERE account_id=$1', [peer]), peerBefore);
+  assert.deepEqual(await db.one('SELECT * FROM sanctions WHERE id=$1', [peerSanction.id]), peerSanction);
+  assert.equal((await db.one('SELECT seconds FROM playtime_daily WHERE account_id=$1', [peer])).seconds, 3);
+  assert.equal((await f.run()).purged, 0);
+});
 
 async function account(db, name, { age = 40, status = 'deleted' } = {}) {
   const { id } = await db.one(`INSERT INTO accounts(kind,status,deleted_at)
@@ -58,8 +96,9 @@ async function fkRows(db, id) {
     `SELECT count(*) AS n FROM ${quote(r.table_schema)}.${quote(r.table_name)} WHERE ${quote(r.column_name)}=$1`, [id])).n) })));
 }
 
-test('unset/zero tombstone retention never queries or schedules a deletion', async () => {
-  for (const overrides of [{}, { TOMBSTONE_PURGE_DAYS: '0' }]) {
+test('owner-approved retention defaults to 30 days; explicit zero never queries or schedules a deletion', async () => {
+  assert.equal(testConfig({}).retention.tombstoneDays, 30);
+  for (const overrides of [{ TOMBSTONE_PURGE_DAYS: '0' }]) {
     const config = testConfig(overrides);
     assert.equal(config.retention.tombstoneDays, 0);
     let start;
@@ -96,9 +135,10 @@ test('purge removes expired tombstones and all FK references, preserving SET NUL
   assert.ok(before.some(r => r.table_name === 'reports' && r.n === 1));
   const first = await f.run();
   assert.equal(first.purged, 1);
-  assert.equal(first.reports, 1);
-  assert.equal(first.sanctions, 2);
-  assert.equal(first.deletionRequests, 1);
+  assert.equal(first.reportsDeleted, 1);
+  assert.equal(first.reportsDetached, 0);
+  assert.equal(first.sanctionsDetached, 2);
+  assert.equal(first.deletionRequestsDetached, 1);
   assert.equal(await db.one('SELECT 1 FROM accounts WHERE id=$1', [old]), null);
   for (const row of await fkRows(db, old)) assert.equal(row.n, 0, `${row.table_schema}.${row.table_name}.${row.column_name}`);
   assert.equal((await db.one('SELECT count(*) AS n FROM j6_child')).n, 0);
@@ -179,21 +219,29 @@ test('invalid retention supplied by an adapter cannot enable purge', async () =>
   }
 });
 
-test('migration 212 upgrades the complete imported chain without changing migration 211', async t => {
+for (const schema of ['public', 'game']) test(`migration 211 upgrades the <=209 chain once in ${schema}`, async t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-j6-migration-'));
   const db = await createDb({ driver: 'pglite', pgliteDir: 'memory' });
   t.after(async () => { await db.close(); fs.rmSync(root, { recursive: true, force: true }); });
-  for (const name of fs.readdirSync(MIGRATIONS_DIR)) if (Number(name.slice(0, 3)) <= 211)
+  if (schema === 'game') {
+    await db.exec(`CREATE SCHEMA game; CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE hp_game;
+      SET search_path=game,pg_catalog,pg_temp;`);
+    db.schema = 'game';
+  }
+  for (const name of fs.readdirSync(MIGRATIONS_DIR)) if (Number(name.slice(0, 3)) <= 209)
     fs.copyFileSync(path.join(MIGRATIONS_DIR, name), path.join(root, name));
   await migrate(db, { dir: root });
-  const receipt = await db.one('SELECT checksum FROM schema_migrations WHERE version=211');
+  const receipts = (await db.query('SELECT version,checksum FROM schema_migrations ORDER BY version')).rows;
+  assert.equal(receipts.at(-1).version, 209);
   assert.equal((await db.one(`SELECT count(*) AS n FROM pg_constraint
-    WHERE contype='f' AND confrelid='accounts'::regclass AND confdeltype NOT IN ('c','n')`)).n, 3);
-  assert.deepEqual((await migrate(db)).applied, ['212_tombstone_fks.sql']);
+    WHERE contype='f' AND confrelid='accounts'::regclass AND confdeltype NOT IN ('c','n')`)).n, schema === 'public' ? 3 : 0);
+  assert.deepEqual((await migrate(db)).applied, ['211_robustness.sql']);
   assert.equal((await migrate(db)).applied.length, 0);
-  assert.deepEqual(await db.one('SELECT checksum FROM schema_migrations WHERE version=211'), receipt);
+  assert.deepEqual((await db.query('SELECT version,checksum FROM schema_migrations WHERE version<=209 ORDER BY version')).rows, receipts);
+  assert.deepEqual(await verifyMigrations(db), { applied: [], current: 211 });
   assert.equal((await db.one(`SELECT count(*) AS n FROM pg_constraint
     WHERE contype='f' AND confrelid='accounts'::regclass AND confdeltype NOT IN ('c','n')`)).n, 0);
+  assert.ok(await db.one("SELECT 1 FROM information_schema.tables WHERE table_schema=$1 AND table_name='persist_writers'", [schema]));
 });
 
 test('fresh game schema migrations support persistence receipts and purge under the restricted runtime role', async t => {
@@ -202,7 +250,10 @@ test('fresh game schema migrations support persistence receipts and purge under 
   await db.exec(`CREATE SCHEMA game; CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE hp_game;
     SET search_path=game,pg_catalog,pg_temp;`);
   db.schema = 'game';
-  await migrate(db);
+  const migration = await migrate(db);
+  assert.equal(migration.current, 211);
+  assert.deepEqual((await migrate(db)).applied, []);
+  assert.deepEqual(await verifyMigrations(db), { applied: [], current: 211 });
   await db.exec('SET ROLE hp_game');
   const id = await account(db, 'j6-role', { status: 'active' });
   const rows = [{ accountId: id, day: '2026-10-31', play: 5, idle: 2 }];

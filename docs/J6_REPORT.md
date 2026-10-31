@@ -1,5 +1,7 @@
 # J6 — độ bền máy chủ khi tắt, purge bia mộ, bot vào lại
 
+Phần trước mục **J6F** là biên bản bàn giao J6 cũ. Mục J6F cập nhật bản sửa, quyết định30 ngày của chủ dự án, migration211 duy nhất và kết quả nghiệm thu hiện tại.
+
 Đã hoàn thiện phần mã J6 trong phạm vi cho phép. Kiểm thử J6 **34/34 đạt**, client takeover/rejoin **4/4 đạt**. Suite máy chủ có **944 ca: 926 đạt, 3 trượt, 15 bỏ qua**. Cả ba lỗi còn lại tái hiện trên mã WIP đầu vào; chi tiết và cách xử lý bên dưới. Chưa đủ điều kiện GO vì suite chưa xanh và không có commit gốc để chứng minh trước/sau chính xác.
 
 Bằng chứng ở `/work/evidence/J6/`; log được gzip, số đếm tập trung trong `results.json`. Không push/deploy, không cài dependency, không tạo tác tử con, không dùng Chrome; chỉ dùng fixture/PGlite.
@@ -60,7 +62,7 @@ Ba lỗi của full suite được giữ nguyên trong số liệu:
 
 **Giới hạn:** spool chỉ chứa vị trí/giây chơi/idle/ngày VN và receipt; tiền/XP dùng các giao dịch khác. Spool/quarantine là 0600 nơi OS hỗ trợ. Đĩa phải ghi được; deadline DB không giới hạn fsync của OS và không bảo đảm SIGKILL trước khi kịp ghi spool. Lỗi đĩa được báo ra, queue không bị đánh dấu đã lưu. Không dùng số đo trong hộp để kết luận hiệu năng.
 
-## Host checks for Claude
+## Host checks J6 tại thời điểm bàn giao (cập nhật trong J6F)
 
 - Chạy bộ J6 và các ca lỗi trên object **3df64070** thật; đối chiếu WIP **28932882** nếu cần. Hộp không có hai object này nên chưa hoàn thành bằng chứng trước/sau bắt buộc.
 - Đối chiếu số migration **212** với mọi nhánh/lịch sử host; không sửa migration 211 đã có.
@@ -68,4 +70,48 @@ Ba lỗi của full suite được giữ nguyên trong số liệu:
 - Chạy `node server/test/pg_run.mjs` / `npm run test:pg` trên PostgreSQL thật; kiểm race reopen report/extend sanction, pool timeout và shutdown với DB outage. PGlite đã kiểm SQL/transaction/schema/role, không thay thế kiểm đồng thời trên PostgreSQL.
 - Chốt thời hạn trước khi bật purge. Optional 10-bot live restart check chưa chạy; đã kiểm codec/Validator thật và các ca reconnect của full suite.
 
-STATUS: NO-GO: full suite còn 3 lỗi đã tái hiện trên WIP; thiếu object 3df64070 để chứng minh trước/sau chính xác.
+Kết luận lượt J6 cũ: NO-GO vì ba lỗi và thiếu object gốc; phần J6F bên dưới cập nhật kết quả.
+
+## J6F — vòng sửa duy nhất (31/10/2026)
+
+Đã sửa F1–F5. J6 + riders **57/57 đạt, không skip**; client takeover/rejoin **4/4 đạt**. Full server suite có **960 ca: 944 đạt, 1 trượt, 15 skip**. Ca trượt duy nhất là lỗi nền `/probe answers PING` đã được đề bài xác nhận; đã tái hiện cùng lỗi trên runtime đầu vào. Không push/deploy, không cài dependency, không dùng tác tử con.
+
+Git trong hộp chỉ có `e80cf11 base`, chứa mã J6; các object `f13415fc`, `28932882`, `3df64070` không có. `environment.json` ghi kết quả kiểm object; `baseline-proof.json` xác nhận tám tệp nguồn lưu để đối chiếu khớp nguyên byte với đầu vào. Không nhận các lượt kiểm trong hộp là chạy trên object `3df64070` thật. Bằng chứng ở `/work/evidence/J6F/`, log nén gzip; `results.json` tổng hợp số ca và `scope-audit.json` ghi đường sửa, hash và commit.
+
+| Finding | Nguyên nhân và thay đổi | Kiểm thử trước / sau |
+|---|---|---|
+| F1 | pg-pool bỏ listener lỗi khi client được checkout. `runTx` bắt lỗi suốt checkout, log một lần chỉ số đếm, race với query/callback treo để reject; `release(error)` huỷ connection hỏng hoặc rollback lỗi, rồi gỡ listener. Giữ handler của pool. | `F1-before.log.gz`: 4 ca trượt; Node con không có uncaught handler thoát 1 vì unhandled error. `F1-after.log.gz`: 20/20 đạt, gồm query treo/reject, lỗi giữa query, rollback lỗi, spool shutdown 0600 và replay hai lần không cộng giây lại. |
+| F2 | Queue tích mọi capture. pg/PGlite báo COMMIT đã gửi/đã nhận trả lời; chỉ gộp lô chắc chắn chưa áp, giữ nguyên lô bất định/in-flight. Kết nối tiếp đọc watermark trước khi gộp. Thêm gauge, warn chỉ số đếm và spool lúc đang chạy khi chạm ngưỡng cứng. | `F2-before.log.gz`: queue J6 chỉ được thêm hai gauge quan sát, trượt ở flush 5 với 5.000 hàng >4.000. Sau sửa, 2.000 flush lỗi ×1.000 phiên giữ tối đa 4.000 hàng; khôi phục đúng 4.000 giây chơi/2.000 giây idle mỗi tài khoản và pose mới nhất. Lost ACK +500 lần lỗi, COMMIT không land, capture khi transaction treo và overflow/restart đều đạt. `F2-final.log.gz`: 37/37 gồm các retry cũ; bản cuối đạt lại trong `acceptance-j6-final.log.gz` và full suite. |
+| F3 | DELETE thủ công xoá lịch sử mà migration 143/196 giữ. Nay chỉ xoá báo cáo đóng về tài khoản; giữ báo cáo tài khoản đã gửi, NULL id/tên/IP người gửi. FK SET NULL giữ sanctions và deletion_requests. Giữ các hold, locks/recheck, SKIP LOCKED; log phân biệt delete/detach. | `F3-before.log.gz`: cả public/game mất hàng sanction; default 0 trái quyết định mới của chủ dự án. `F3-after.log.gz`: 10/10; `F3-counters.log.gz`: 2/2 kiểm bộ đếm. Ca 29 ngày giữ, 31 ngày purge; lịch sử ẩn danh và dữ liệu người sống còn nguyên. Tám nhóm cũ được giữ, OFF nay kiểm bằng cấu hình explicit 0. |
+| F4 | Kỳ vọng giữ bot lệch 11 m trái ngưỡng 0,5 m. Import/tiêu đề dùng `REJOIN_KEEP_M`, near=0,25 m, thêm drift 5 m phải snap và reset corrEpoch/v. Giữ far/RESUME và các assertion khác. | `F4-before.log.gz`: 6/7, trượt kỳ vọng 11 m. `F4-after.log.gz`: 7/7. Không sửa bot/client/constants. |
+| F5 | Có hai migration thay vì một. Gộp nguyên 211 + 212, giữ guard chỉ đổi FK chưa CASCADE/SET NULL; xoá 212. | `F5-before.log.gz`: cả public/game áp thêm 212 nên trượt. `F5-fold.json`: ghép nguyên byte với một dòng trống, không bỏ câu SQL nào. Fresh public/game, nâng cấp ≤209→211, runtime hp_game, verifyMigrations và rerun áp 0 đều đạt; checksum chain ≤209 giữ nguyên. |
+
+Rà soát cuối F2 bổ sung trường hợp client phát FATAL hoặc error-event có SQLSTATE trong COMMIT. Đây không phải ACK; lô vẫn bất định cho tới khi đọc watermark. `F2-fatal-before.log.gz` bắt được phân loại sai; bản cuối đã xanh trong cả lượt 57 ca và full suite. API callback PGlite được giữ như J6 (query/one/exec), chỉ thêm tín hiệu quanh COMMIT ngầm. Năm commit theo finding là `e116bdf`, `f99f955`, `96ed657`, `8a948e9`, `63dc85d`; sửa F2 cuối và báo cáo được lưu trong một commit bổ sung riêng, không viết lại lịch sử.
+
+**Bound F2:** `PENDING_COMPACT_ROWS=4000`, `PENDING_COMPACT_BATCHES=8`. Vượt một ngưỡng thì gộp mọi lô chắc chắn chưa áp thành một lô với sequence mới; cộng play/idle theo tài khoản + ngày VN, lấy pose mới nhất. Với 1.000 phiên cùng ngày, pending ≤4.000 hàng sau mỗi capture/flush lỗi trước COMMIT; lúc gộp có tối đa 5.000 hàng nguồn +1.000 hàng kết quả tạm. Giữ riêng một tiền tố in-flight/bất định (thông thường thêm tối đa 4.000 hàng). Số hàng không tăng theo số lần retry.
+
+`PENDING_HARD_ROWS=10000`, `PENDING_HARD_BATCHES=32` kích hoạt spool 0600, fsync/rename khi máy chủ còn chạy; cập nhật mỗi capture/thay đổi queue tới lúc backlog hết. Cặp tài khoản/ngày khác nhau không thể bỏ để ép RAM: trường hợp này có thể vượt ngưỡng nhưng backlog phải có bản bền trên đĩa. Không nhận đây là giới hạn tuyệt đối cho số cặp không giới hạn, hoặc bảo đảm SIGKILL trước spool/lỗi đĩa. Format, thứ tự replay trước admission và watermark receipts giữ nguyên. Gauge: `persist_pending_rows`, `persist_pending_batches`, `persist_pending_ambiguous_batches`; một warn chỉ số đếm mỗi đợt vượt ngưỡng.
+
+**Migration dùng hiện tại: chỉ `211_robustness.sql`.** F3 vẫn cần ba FK party/party_invite để xoá dữ liệu sở hữu và index reporter để kiểm hold, nên không bỏ phần nào của 212. Cả 211/212 chưa được triển khai theo xác nhận trong đề bài; không sửa migration nào ≤209.
+
+**Quyết định chủ dự án:** **30 ngày, chủ dự án duyệt 31/10/2026**. Câu hỏi cũ về thời hạn/default OFF đã được trả lời: purge mặc định bật 30 ngày, `TOMBSTONE_PURGE_DAYS=0` để tắt. Dùng cùng thời hạn sau xoá tài khoản và sau đóng báo cáo; các hold cho báo cáo mở/gần đây/thiếu mốc và ban/mute/shadow còn hiệu lực vẫn giữ. Purge không xoá sanctions, deletion_requests hay báo cáo đã gửi về người khác; các hàng này được tách/ẩn danh.
+
+| Lệnh nghiệm thu | Kết quả | Bằng chứng |
+|---|---|---|
+| `TMPDIR=/work/evidence/J6F/tmp-exec npm test` trong `server/` | 960 ca: **944 đạt / 1 lỗi nền / 15 skip**, exit 1 | `npm-test.log.gz`, `npm-test.exit` |
+| `node --test --test-concurrency=1 server/test/j6_*.test.js server/test/riders_regress.test.js` | **57/57, 0 skip**, exit 0 | `acceptance-j6-final.log.gz` |
+| `HPW_SERVER_DEPS=/work/repo/server node --import ./tests/net/register.mjs --test tests/net/takeover_rejoin_snap.test.mjs` | **4/4**, exit 0 | `client-rejoin.log.gz` |
+| Runtime đầu vào + riêng `/probe answers PING` | cùng lỗi **1 !== 0**, dòng 62, exit 1 | `ops-netprobe-base.log.gz`, `base-runtime.mjs` |
+
+Lỗi full suite duy nhất là `server/test/ops_netprobe.test.js:42`, assertion dòng 62 kiểm số socket ngay sau close phía client. `ops-netprobe-base.log.gz` tái hiện đúng `1 !== 0` với toàn bộ runtime/migration J6 đầu vào được nạp lại bằng loader, không sửa checkout. Test và đường mã netprobe không đổi. Đề bài đã xác nhận lỗi này có từ `3df64070`; hộp thiếu object đó nên bằng chứng chạy lại ở đây chỉ chứng minh trên `e80cf11`, không thay chứng nhận host trước đó.
+
+`pre_c2b_ops` đạt với TMPDIR có quyền thực thi (`test-environment.json`), không sửa test. 15 skip là các kiểm phụ thuộc uWebSockets.js, PostgreSQL/Docker thật, Windows PowerShell/ACL hoặc Siteverify HTTPS; không có skip trong J6. Chạy PGlite tuần tự để giữ trong trần RAM. Không có OOM/OOM-kill trong lượt hộp này. Lượt npm đầu được chủ động dừng để bổ sung hồi quy FATAL (`npm-test-interrupted.log.gz`), không được tính là suite hoàn chỉnh; `F2-after.log.gz` giữ lỗi fixture SUM numeric/number của lượt trung gian, đã sửa assertion ép kiểu.
+
+### Host checks for Claude
+
+- PostgreSQL 17: plain Node crash probe, refuse connections + `pg_terminate_backend` trong `app.stop()`; phải ghi spool và không thoát 1 do unhandled client error. Kiểm cả FATAL trong khi COMMIT đang chờ ACK.
+- F2: lost ACK + outage dài trên PostgreSQL thật, kiểm watermark, tổng play/idle, pose mới nhất, pending bound và overflow/replay đúng một lần.
+- F5: áp migration 211 trên PostgreSQL mới và chain ≤209; chạy lại áp 0; kiểm checksum/runtime role. Chạy các suite `node server/test/pg_run.mjs` / `npm run test:pg`, gồm D14.
+- Đối chiếu chứng nhận lỗi netprobe trên object `3df64070` ở host nếu cần; hộp không có object này. Các kiểm PostgreSQL/Docker/Windows/HTTPS bị skip vẫn thuộc môi trường tương ứng, không được chứng nhận bởi PGlite.
+
+STATUS: GO

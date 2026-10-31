@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createDb } from '../src/db/db.js';
-import { migrate, MIGRATIONS_DIR } from '../src/db/migrate.js';
+import { migrate, verifyMigrations, MIGRATIONS_DIR } from '../src/db/migrate.js';
 import { startServer } from '../src/main.js';
 import { testConfig } from './helpers/client.mjs';
 import { createBus, createTimers, createServices } from '../src/app.js';
@@ -16,6 +16,8 @@ import * as persist from '../src/game/persist.js';
 import { MODE } from '../../js/shared/constants.js';
 import { decodeS2C } from '../../js/shared/codec.js';
 import { SYS } from '../../js/shared/protocol.js';
+import { EventEmitter } from 'node:events';
+import { runTx } from '../src/db/db.js';
 
 function temporary(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-j6-shutdown-'));
@@ -25,6 +27,7 @@ async function fixture(t) {
   const dataDir = temporary(t);
   const db = await createDb({ driver: 'pglite', pgliteDir: 'memory' });
   await migrate(db);
+  assert.deepEqual(await verifyMigrations(db), { applied: [], current: 211 });
   const metrics = createMetrics({ processMetrics: false });
   const bus = createBus(nullLogger), timers = createTimers(nullLogger, metrics), hooks = [];
   let time = Date.parse('2026-10-30T16:59:50Z');
@@ -63,6 +66,31 @@ test('shutdown retries a throwing flush and writes N dirty sessions exactly once
   assert.deepEqual(await totals(f.app.db, ids), [[2, 1], [3, 1], [4, 1]]);
   assert.equal(fs.existsSync(f.file), false);
   assert.equal(sessions.stopped, true);
+});
+test('checked-out client error during shutdown reaches the 0600 spool and replays exactly once', async t => {
+  const f = await fixture(t), ids = await seed(f.app, 2), db = f.app.db, tx = db.tx;
+  const broken = new Error('Connection terminated unexpectedly'), clients = [];
+  db.tx = fn => runTx({ async connect() {
+    const client = new EventEmitter();
+    client.query = async sql => {
+      if (sql === 'BEGIN') return { rows: [] };
+      setImmediate(() => client.emit('error', broken));
+      return new Promise(() => {});
+    };
+    client.release = error => { assert.equal(error, broken); };
+    clients.push(client);
+    return client;
+  } }, fn, { log: nullLogger });
+  await f.stop();
+  assert.ok(clients.length > 1 && clients.length <= 8);
+  assert.ok(clients.every(client => client.listenerCount('error') === 0));
+  if (process.platform !== 'win32') assert.equal(fs.statSync(f.file).mode & 0o777, 0o600);
+  const saved = fs.readFileSync(f.file);
+  db.tx = tx;
+  await persist.replayPersistSpool(db, f.file);
+  fs.writeFileSync(f.file, saved, { mode: 0o600 });
+  await persist.replayPersistSpool(db, f.file);
+  assert.deepEqual(await totals(db, ids), [[2, 1], [3, 1]]);
 });
 test('shutdown retries DB failures across VN midnight without merging different days', async t => {
   const f = await fixture(t), ids = await seed(f.app, 1), db = f.app.db;
@@ -163,16 +191,22 @@ test('failed replay blocks session registration and retains the spool for the ne
   await session.register(startup);
   assert.deepEqual(await totals(f.app.db, ids), [[2, 1]]);
 });
-test('migration 211 applies on top of the existing chain and on fresh fixture databases', async t => {
+test('migration 211 applies on top of the <=209 chain and on fresh fixture databases', async t => {
   const root = temporary(t), db = await createDb({ driver: 'pglite', pgliteDir: 'memory' });
   t.after(async () => { await db.close(); fs.rmSync(root, { recursive: true, force: true }); });
-  for (const name of fs.readdirSync(MIGRATIONS_DIR)) if (Number(name.slice(0, 3)) < 211) fs.copyFileSync(path.join(MIGRATIONS_DIR, name), path.join(root, name));
+  for (const name of fs.readdirSync(MIGRATIONS_DIR)) if (Number(name.slice(0, 3)) <= 209) fs.copyFileSync(path.join(MIGRATIONS_DIR, name), path.join(root, name));
   await migrate(db, { dir: root });
   fs.copyFileSync(path.join(MIGRATIONS_DIR, '211_robustness.sql'), path.join(root, '211_robustness.sql'));
   const applied = await migrate(db, { dir: root });
   assert.deepEqual(applied.applied, ['211_robustness.sql']);
   assert.equal((await migrate(db, { dir: root })).applied.length, 0);
   assert.ok(await db.one("SELECT 1 FROM information_schema.tables WHERE table_name='persist_writers'"));
+});
+
+test('fresh public migrations stop at 211 and a second run applies nothing', async t => {
+  const f = await fixture(t);
+  assert.deepEqual((await migrate(f.app.db)).applied, []);
+  assert.deepEqual(await verifyMigrations(f.app.db), { applied: [], current: 211 });
 });
 
 test('failed spool publication leaves the previous file intact and removes temporary game rows', t => {

@@ -33,6 +33,11 @@ export const SESSION = Object.freeze({
   RATE_DROP_WINDOW_MS: 10000,
 });
 
+export const PENDING_COMPACT_ROWS = 4000;
+export const PENDING_COMPACT_BATCHES = 8;
+export const PENDING_HARD_ROWS = 10000;
+export const PENDING_HARD_BATCHES = 32;
+
 let SID = 0;
 
 export class Session {
@@ -98,7 +103,7 @@ export class Session {
 
 // deps: object whose (possibly lazy getter) properties resume / vehicles / queue are the other services (optional)
 // idleS: seconds without a move/ACTION/CHAT before an active second counts as "standing still" (TRUST_IDLE_S, §0.1).
-export function createSessions({ log, metrics, bus, db, now = () => performance.timeOrigin + performance.now(), deps = {}, tickHz = TICK_HZ, snapHz = SNAP_HZ, idleS = 120 }) {
+export function createSessions({ log, metrics, bus, db, now = () => performance.timeOrigin + performance.now(), deps = {}, tickHz = TICK_HZ, snapHz = SNAP_HZ, idleS = 120, spoolFile = persistSpoolPath() }) {
   const world = new World();
   const byAccount = new Map();
   const active = [];             // sessions receiving snapshots (swap-remove via s._ai)
@@ -107,6 +112,8 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
   // Keep immutable batches until COMMIT is acknowledged, including batches currently in flight.
   // Their sequence numbers survive retries/spooling; a lost COMMIT response cannot bill the same seconds twice.
   const pending = [];
+  const ambiguous = new Set(), inFlight = new Set();
+  let thresholdWarned = false, spooling = false;
   const writerId = randomUUID();
   let sequence = 0, closing = false, shutdown = null;
   // R-2: rows are keyed by ACCOUNT + VIETNAM DAY. Two days of one account are two rows (their seconds are never
@@ -141,6 +148,38 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
     old.play += r.play;
     old.idle = (old.idle || 0) + (r.idle || 0);
     if (r.x !== undefined) { old.x = r.x; old.z = r.z; old.y = r.y; old.yaw = r.yaw; old.cell = r.cell; }
+  }
+  const pendingRows = () => pending.reduce((n, b) => n + b.rows.length, 0);
+  const forget = batches => {
+    const removed = new Set(batches);
+    for (let i = pending.length - 1; i >= 0; i--) if (removed.has(pending[i])) {
+      ambiguous.delete(pending[i]);
+      pending.splice(i, 1);
+    }
+  };
+  function boundPending() {
+    const rows = pendingRows(), batches = pending.length;
+    if (rows > PENDING_COMPACT_ROWS || batches > PENDING_COMPACT_BATCHES) {
+      if (!thresholdWarned) {
+        log.warn('persist pending threshold', { rows, batches });
+        thresholdWarned = true;
+      }
+      // Never renumber an uncertain or in-flight transaction: its old receipt may already be committed.
+      const compactable = pending.filter(b => !ambiguous.has(b) && !inFlight.has(b));
+      if (compactable.length > 1) {
+        const merged = new Map();
+        for (const b of compactable) for (const row of b.rows) mergeRow(merged, row);
+        forget(compactable);
+        pending.push({ version: 1, writerId, sequence: ++sequence, rows: [...merged.values()] });
+      }
+    }
+    // Distinct account/day rows cannot be discarded to meet a RAM target. Protect that irreducible queue (or
+    // a protected in-flight prefix) on disk now, and refresh it on every capture until the queue drains.
+    if (spooling || pendingRows() >= PENDING_HARD_ROWS || pending.length >= PENDING_HARD_BATCHES) {
+      writePersistSpool(spoolFile, pending);
+      spooling = pending.length > 0;
+    }
+    if (!pending.length) thresholdWarned = false;
   }
   // 00:00 VN while sessions are playing: the whole seconds accumulated in playAcc were EARNED before midnight, so
   // they are queued as a row stamped with the OLD day (exactly like an `ended` row) before the new day's seconds are
@@ -187,6 +226,9 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
   const mLeave = metrics.counter('session_end_total', 'sessions ended');
   const mFlush = metrics.histogram('persist_flush_ms', 'character + play-time flush duration (ms)');
   const mFlushRows = metrics.counter('persist_rows_total', 'character rows written');
+  metrics.gauge('persist_pending_rows', 'persistence rows awaiting an acknowledged commit', pendingRows);
+  metrics.gauge('persist_pending_batches', 'persistence batches awaiting an acknowledged commit', () => pending.length);
+  metrics.gauge('persist_pending_ambiguous_batches', 'persistence batches with an unknown COMMIT outcome', () => ambiguous.size);
   void mCcu; void mLimbo;
 
   const send = (s, bytes) => (s.conn ? s.conn.send(bytes) : 2);
@@ -398,34 +440,62 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
       const batch = new Map();
       for (const r of rows) if (r.x !== undefined || r.play >= 1 || r.idle >= 1) mergeRow(batch, r);
       if (batch.size) pending.push({ version: 1, writerId, sequence: ++sequence, rows: [...batch.values()] });
+      boundPending();
     },
     // write dirty characters + play time. only: list of sessions (disconnect) or undefined = all dirty
     flush(only) {
       if (mgr.stopped) return flushing;
       if (!closing) mgr._capture(only);
       if (!pending.length) return flushing;
-      const through = sequence;
-      flushing = flushing.then(async () => {
+      flushing = flushing.catch(() => 0).then(async () => {
         if (mgr.stopped) return 0;
-        const batches = pending.filter(b => b.sequence <= through);
+        let batches = pending.slice();
         if (!batches.length) return 0;
-        const batch = new Map();
-        for (const b of batches) for (const r of b.rows) mergeRow(batch, r);
-        const out = [...batch.values()];
+        for (const b of batches) inFlight.add(b);
+        const outcome = { commitSent: false, commitReplied: false };
+        let out = [];
+        const mergedRows = () => {
+          const batch = new Map();
+          for (const b of batches) for (const r of b.rows) mergeRow(batch, r);
+          return [...batch.values()];
+        };
         const t0 = performance.now();
         try {
           // Real DB adapters have a driver; capture-only adapters can still exercise the legacy SQL contract.
-          await flushRows(db, out, now(), db?.driver ? { batches } : {});
-          pending.splice(0, batches.length);
+          if (db?.driver) {
+            await flushRows(db, [], now(), { outcome, prepare: async q => {
+              if (ambiguous.size) {
+                const receipt = await q.one('SELECT sequence FROM persist_writers WHERE writer_id=$1', [writerId]);
+                const watermark = Number(receipt?.sequence || 0);
+                forget([...ambiguous].filter(b => b.sequence <= watermark));
+                ambiguous.clear(); // Every remaining uncertain batch is now known to be unapplied.
+              }
+              for (const b of batches) inFlight.delete(b);
+              boundPending();
+              batches = pending.slice();
+              for (const b of batches) inFlight.add(b);
+              out = mergedRows();
+              return batches;
+            } });
+          } else {
+            out = mergedRows();
+            await flushRows(db, out, now(), { outcome });
+          }
+          forget(batches);
           mFlushRows.inc(out.length);
           if (failing) log.info('persist flush recovered', { rows: out.length });
           failing = false;
           return out.length;
         } catch (e) {
-          if (!failing) log.error('persist flush failed', { rows: out.length });
+          if (outcome.commitSent && !outcome.commitReplied) for (const b of batches) ambiguous.add(b);
+          if (!failing) log.error('persist flush failed', { rows: pendingRows() });
           failing = true;
           return 0;
-        } finally { mFlush.observe(performance.now() - t0); }
+        } finally {
+          for (const b of batches) inFlight.delete(b);
+          boundPending();
+          mFlush.observe(performance.now() - t0);
+        }
       });
       return flushing;
     },
@@ -439,6 +509,7 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
     },
     shutdown({ file, deadlineMs = 1500 } = {}) {
       if (shutdown) return shutdown;
+      if (file) spoolFile = file;
       mgr.prepareShutdown();
       shutdown = (async () => {
         const deadline = performance.now() + deadlineMs;
@@ -481,6 +552,7 @@ export async function register(app) {
   const sessions = createSessions({
     log: app.log.child({ mod: 'sessions' }), metrics: app.metrics, bus: app.bus, db: app.db, now: app.nowMs,
     tickHz: app.config.tickHz, snapHz: app.config.snapHz, idleS: app.config.trust?.idleS ?? 120,
+    spoolFile: persistSpoolPath(app.config),
     deps: { get resume() { return has('resume'); }, get vehicles() { return has('validate')?.vehicles; }, get queue() { return has('queue'); }, get playtime() { return has('playtime'); } },
   });
   // Replay before the transport is listening, so no HELLO can observe a half-restored account.

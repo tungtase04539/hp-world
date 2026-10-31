@@ -1,5 +1,6 @@
-// Hard-delete tombstones only after the owner enables retention. All timestamps use the DB clock.
-const emptyCounts = () => ({ candidates: 0, purged: 0, reports: 0, sanctions: 0, deletionRequests: 0, skippedHolds: 0 });
+// Owner-approved retention: 30 days by default, 0 disables. All timestamps use the DB clock.
+const emptyCounts = () => ({ candidates: 0, purged: 0, reportsDeleted: 0, reportsDetached: 0,
+  sanctionsDetached: 0, deletionRequestsDetached: 0, skippedHolds: 0 });
 const BATCH_SIZE = 100;
 
 // The same conservative period applies after deletion AND after each report closes. An undated closed report
@@ -36,13 +37,18 @@ export async function purgeTombstones(app) {
           counts.skippedHolds++;
           continue;
         }
-        for (const [table, where, key] of [
-          ['reports', 'target_id=$1 OR reporter_id=$1', 'reports'],
-          ['sanctions', 'account_id=$1', 'sanctions'],
-          ['deletion_requests', 'account_id=$1', 'deletionRequests'],
-        ]) {
-          counts[key] += (await q.query(`DELETE FROM ${schema}.${table} WHERE ${where}`, [id])).rowCount;
-        }
+        // Match migration 143: remove closed reports ABOUT this account, preserve reports it FILED.
+        counts.reportsDeleted += (await q.query(`DELETE FROM ${schema}.reports WHERE target_id=$1 AND status<>'open'`, [id])).rowCount;
+        // reporter_id has SET NULL in both schemas. Clear identifying fields too (public has no 143 trigger).
+        counts.reportsDetached += (await q.query(`UPDATE ${schema}.reports
+          SET reporter_id=NULL,reporter_name=NULL,reporter_ip=NULL WHERE reporter_id=$1`, [id])).rowCount;
+        // Migration 196 deliberately keeps these anonymous audit rows. Count the detachments, then let the
+        // account's FK SET NULL actions preserve both history and the erasure completion stamps.
+        const detached = await q.one(`SELECT
+          (SELECT count(*) FROM ${schema}.sanctions WHERE account_id=$1) AS sanctions,
+          (SELECT count(*) FROM ${schema}.deletion_requests WHERE account_id=$1) AS requests`, [id]);
+        counts.sanctionsDetached += Number(detached.sanctions);
+        counts.deletionRequestsDetached += Number(detached.requests);
         // The schema owns the rest: CASCADE clears owned rows (including indirect/cross-schema children), while
         // SET NULL preserves another player's data. Never turn every account FK into a blanket DELETE.
         counts.purged += (await q.query(`DELETE FROM ${schema}.accounts WHERE id=$1`, [id])).rowCount;

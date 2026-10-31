@@ -174,8 +174,10 @@ export async function saveRoleplay(db, accountId, outfit, prop, expectedRevision
 // landing just after can no longer bill yesterday's seconds to today. A row without `day` (older callers/tests)
 // falls back to the write-time Vietnam day.
 export async function flushRows(db, rows, now = Date.now(), options = {}) {
-  if (!rows.length) return 0;
+  if (!rows.length && !options.prepare && !options.batches?.length) return 0;
   await db.tx(async (q) => {
+    // Resolve an uncertain COMMIT on this connection before assigning fresh sequence numbers to its rows.
+    if (options.prepare) options.batches = await options.prepare(q);
     if (options.batches) {
       rows = [];
       for (const b of options.batches) {
@@ -235,6 +237,6 @@ export async function flushRows(db, rows, now = Date.now(), options = {}) {
                 last_seen = now(), last_play_at = now()
            FROM jsonb_to_recordset($1::jsonb) AS v(id uuid, s integer, i integer) WHERE a.id = v.id AND a.status <> 'deleted'`, [acc]);
     }
-  });
+  }, options.outcome);
   return rows.length;
 }

@@ -2,14 +2,14 @@
 //   1. bot STATE stamp = the time its POSITION belongs to (MP-2 e2e: 28 riding bots corrected in the same millisecond after
 //      an event-loop pause inside the shared bot tick loop)                                   → server/bots/lib/bot.mjs
 //   2. a bot that gets a FRESH session (server restarted) behaves like the real client: corrEpoch 0, moves to the server's
-//      spawn when it is farther than REJOIN_SNAP_M                                             → bot.mjs _rejoin
+//      spawn when it is farther than REJOIN_KEEP_M                                             → bot.mjs _rejoin
 //   3. mount / dismount spam: the client sends a STATE right after every mount and dismount   → js/net/net.js
-//   4. REJOIN_SNAP_M (client keeps its own spot on a fresh session) stays inside the first-sample tolerance
+//   4. REJOIN_SNAP_M (client notification threshold) stays inside the fresh-spawn first-sample tolerance
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Validator } from '../src/game/validate.js';
 import { MOVE, MCF } from '../../js/shared/move.js';
-import { MODE, SPEED, REJOIN_SNAP_M } from '../../js/shared/constants.js';
+import { MODE, SPEED, REJOIN_KEEP_M, REJOIN_SNAP_M } from '../../js/shared/constants.js';
 import { S2C } from '../../js/shared/protocol.js';
 import { SPAWNS } from '../../js/shared/spawns.js';
 import { Bot } from '../bots/lib/bot.mjs';
@@ -64,7 +64,7 @@ test('bots: STATE stamped with the position time — pauses inside the shared ti
   assert.ok(old.corr > 0, `old stamping should be corrected: ${JSON.stringify(old)}`);
 });
 
-test('bots: fresh session after a server restart → corrEpoch 0, moved to the server spawn when > REJOIN_SNAP_M', () => {
+test('bots: fresh session after a server restart → corrEpoch 0, moved to the server spawn when > REJOIN_KEEP_M', () => {
   const ctx = { W: W(), graph: buildRoadGraph(), pool: {}, rand: rng(5) };
   const sp = SPAWNS[0];
   const mk = () => {
@@ -81,12 +81,19 @@ test('bots: fresh session after a server restart → corrEpoch 0, moved to the s
   assert.equal(far.corrEpoch, 0);
   assert.ok(Math.hypot(far.x - (SPAWNS[2].x + 40), far.z - SPAWNS[2].z) < 1e-6, 'moved to the spawn');
   assert.equal(far.v, 0);
-  // near: keep riding where it is (the server's first-sample tolerance covers it)
+  // near: keep an offset within the same half-metre threshold as the real client
   const near = mk();
   const x0 = near.x, z0 = near.z;
-  near._onLive(welcome(x0 + REJOIN_SNAP_M - 1, z0));
+  near._onLive(welcome(x0 + REJOIN_KEEP_M / 2, z0));
   assert.equal(near.corrEpoch, 0);
   assert.equal(near.x, x0); assert.equal(near.z, z0);
+  // drift: a fresh session five metres away must adopt the server's anchor and reset movement/epoch
+  const drift = mk();
+  const targetX = drift.x + 5, targetZ = drift.z;
+  drift._onLive(welcome(targetX, targetZ));
+  assert.equal(drift.x, targetX); assert.equal(drift.z, targetZ);
+  assert.equal(drift.corrEpoch, 0);
+  assert.equal(drift.v, 0);
   // RESUME (same session): nothing changes
   const res = mk();
   res.resuming = true; res.r.netId = 7;
