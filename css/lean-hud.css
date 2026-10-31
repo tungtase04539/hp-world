@@ -261,6 +261,12 @@ body.hud-pc .lean-ride-hint button { height: 44px; border: 0; background: transp
 body.hud-pc .lean-ride-hint button:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 12px; text-align: left; font: 600 13px/20px var(--font-ui); }
 body.hud-pc .lean-ride-hint button:last-child { width: 44px; font-size: 24px; }
 body:not(.hud-pc) .lean-ride-hint { display: none; }
+/* Notices and the per-action prompt: style.css/game-ui.css give them dark or cream text and only
+   repaint them inside the large-PC media query, so pair glass and ink here at every PC size.
+   The keycap mirrors game-ui.css (card/ink by day, ink/bg at night) so large PC is unchanged. */
+body.hud-pc :is(#prompt, #toast, #banner, #experienceHelp) { background: var(--glass-solid); color: var(--ink); }
+body.hud-pc #prompt b { border: 1px solid var(--line); border-radius: var(--radius-key); background: var(--card); color: var(--ink); }
+html[data-theme="night"] body.hud-pc #prompt b { background: var(--ink); color: var(--bg); }
 .lean-keycap { display: none; }
 body.touch:not(.touch-pc) .u3-touch-chat:has(#touchChatT.mic-live) { opacity: 1 !important; }
 body.touch:not(.touch-pc) #touchChatT.mic-live { opacity: 1 !important; box-shadow: 0 0 0 3px var(--teal); }

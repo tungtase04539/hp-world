@@ -103,3 +103,30 @@ for (const theme of ['day', 'night']) {
     }
   });
 }
+
+// Review fix (J1): the per-action prompt and notices kept cream text on the
+// cream glass pill in small PC windows by day; the E keycap was yellow on it.
+const noticeSelector = 'body.hud-pc :is(#prompt, #toast, #banner, #experienceHelp)';
+function contrast(fg, bg, tokens) {
+  const a = luminance(resolve(fg, tokens)), b = luminance(resolve(bg, tokens));
+  return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+}
+test('PC prompt, toast, banner and help pair glass and ink without media restrictions', () => {
+  const rule = hud.find(rule => rule.selector === noticeSelector && !rule.parents.length);
+  assert.ok(rule, `${noticeSelector} needs an unconditional rule`);
+  assert.equal(rule.declarations.background, 'var(--glass-solid)');
+  assert.ok(surfaces.includes(rule), 'notice pills must be part of the PC surface audit');
+  for (const theme of ['day', 'night']) checkColour(rule, theme);
+});
+test('PC prompt keycap stays readable on its own keycap in both themes', () => {
+  const day = hud.find(rule => rule.selector === 'body.hud-pc #prompt b' && !rule.parents.length);
+  const night = hud.find(rule => rule.selector === 'html[data-theme="night"] body.hud-pc #prompt b' && !rule.parents.length);
+  assert.ok(day && night, 'keycap needs unconditional day and night rules');
+  const dayRatio = contrast(day.declarations.color, day.declarations.background, themeTokens('day'));
+  const nightTokens = themeTokens('night');
+  const nightRatio = contrast(night.declarations.color, night.declarations.background, nightTokens);
+  assert.ok(dayRatio >= 4.5, `day keycap ${dayRatio.toFixed(3)}:1 is below 4.5:1`);
+  assert.ok(nightRatio >= 4.5, `night keycap ${nightRatio.toFixed(3)}:1 is below 4.5:1`);
+  // The night keycap inherits nothing from the day colour: only background/colour are swapped.
+  assert.deepEqual(Object.keys(night.declarations).sort(), ['background', 'color']);
+});
