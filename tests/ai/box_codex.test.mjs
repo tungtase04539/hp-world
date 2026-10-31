@@ -464,7 +464,9 @@ test('#7/#8 game-shot: chặn service worker; GLB mà lần tải cuối trong _
 });
 
 // ---- 31/10 KHO NHIỀU KHOÁ (tools/ai/box_keys.mjs): đọc kho, chọn khoá, đổi nóng, quét rò rỉ mọi khoá ----
-import { loadPool, keyId, readHolders, writeHolder, chooseKey, queryUsage, queryAll, createKeyWatcher, settle, fakeUsageServer, pidAlive, keysTable, redactKeys } from '../../tools/ai/box_keys.mjs';
+import { loadPool, keyId, readHolders, writeHolder, chooseKey, queryUsage, queryAll, createKeyWatcher, settle, fakeUsageServer, pidAlive, keysTable, redactKeys,
+  reserveKey, withInuseLock, parseProbe, FAIL_PROBE_SH } from '../../tools/ai/box_keys.mjs';
+import http from 'http';
 import { redactOut } from '../../tools/ai/box_codex.mjs';
 
 const KA = 'sk-test-AAAA-0000000000000000000001', KB = 'sk-test-BBBB-0000000000000000000002', KC = 'sk-test-CCCC-0000000000000000000003';
@@ -594,12 +596,12 @@ test('đổi khoá nóng (không Docker): hộp báo quota ⇒ A → B; /usage d
     const w = mk({ id: keyId(KA), key: KA });
     assert.ok(fs.existsSync(path.join(dir, 'inuse', `${keyId(KA)}.${process.pid}.json`)));
     await w.tick(); assert.equal(w.swaps.length, 0); // chưa lỗi, chưa tới kỳ hỏi /usage
-    fails = { quota: 1, transient: 0 }; await w.tick();
-    assert.deepEqual(w.swaps.map((s) => [s.from, s.to, s.reason]), [[keyId(KA), keyId(KB), 'box: quota/auth failure']]);
+    bal.set(KA, 1.0); fails = { quota: 1, transient: 0, qkid: keyId(KA) }; await w.tick(); // hộp báo quota VÀ /usage xác nhận A cạn
+    assert.deepEqual(w.swaps.map((s) => [s.from, s.to, s.reason, s.confirmed]), [[keyId(KA), keyId(KB), 'box: quota/auth failure, remaining 1.00 < 1.5', true]]);
     assert.equal(fs.readFileSync(boxkey, 'utf8'), KB); assert.equal(w.active.id, keyId(KB));
     assert.deepEqual(fs.readdirSync(path.join(dir, 'inuse')), [`${keyId(KB)}.${process.pid}.json`]);
     // B tụt dưới --swap-usd sau một lỗi tạm thời ⇒ không còn khoá (A đã cạn trong lượt này, C chết) ⇒ ghi "no live key", không đổi
-    bal.set(KB, 1.0); fails = { quota: 1, transient: 1 }; await w.tick();
+    bal.set(KB, 1.0); fails = { quota: 1, transient: 1, qkid: keyId(KA) }; await w.tick();
     assert.equal(w.swaps.length, 1); assert.match(logs.at(-1), /no live key/);
     // chủ dự án thêm khoá mới giữa lượt (pool() đọc lại) ⇒ lần thử lại theo nhịp pollMs tìm thấy
     w.stop(); w.release();
@@ -615,7 +617,8 @@ test('đổi khoá nóng (không Docker): hộp báo quota ⇒ A → B; /usage d
     w2.stop(); w2.release(); assert.deepEqual(fs.readdirSync(path.join(dir, 'inuse')), []);
     const all = JSON.stringify([logs, w.swaps, w.acct, w2.swaps, w2.acct]);
     assert.ok(![KA, KB, KC, KD].some((k) => all.includes(k)), 'không văn bản khoá trong nhật ký/sổ');
-    assert.ok(logs.some((l) => l === `key swap ${keyId(KA)} -> ${keyId(KB)} (box: quota/auth failure)`));
+    assert.ok(logs.some((l) => l === `key swap ${keyId(KA)} -> ${keyId(KB)} (box: quota/auth failure, remaining 1.00 < 1.5)`));
+    assert.deepEqual(w2.delivered.map((k) => k.id), [keyId(KD)]); // khoá thêm giữa lượt nằm trong danh sách đã gửi (box_codex quét nó)
   } finally { await srv.close(); }
 });
 
@@ -629,15 +632,141 @@ test('tham số kho khoá: --dry-keyswap loại trừ --dry*, --min-usd/--swap-u
 });
 
 // Chạy khô đổi khoá thật trong Docker (≈ 1–2 phút): chỉ khi BOX_DOCKER_TESTS=1 (máy chủ rảnh, không hộp nào khác đang chạy).
-test('--dry-keyswap (Docker): hộp trượt quota với A, máy chủ đổi B, phiên mới commit; không văn bản khoá nào lọt ra', { skip: process.env.BOX_DOCKER_TESTS !== '1' && 'đặt BOX_DOCKER_TESTS=1' }, () => {
+test('--dry-keyswap (Docker): A cạn ⇒ B, B cạn ⇒ C (2 lần đổi, /usage xác nhận), phiên mới mỗi lần đổi, commit; không văn bản khoá nào lọt ra', { skip: process.env.BOX_DOCKER_TESTS !== '1' && 'đặt BOX_DOCKER_TESTS=1' }, () => {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
   const { d } = mkRepo(); const task = path.join(d, '..', `task-${process.pid}.md`); fs.writeFileSync(task, 'dry'); TMP.push(task);
   const tag = `ks${Date.now().toString(36)}`;
   const r = spawnSync(process.execPath, ['tools/ai/box_codex.mjs', '--repo', d, '--base', 'HEAD', '--task-file', task, '--tag', tag, '--dry-keyswap', '--cpus', '2', '--memory', '1g'], { encoding: 'utf8', cwd: root, timeout: 900000 });
   const s = JSON.parse(r.stdout); assert.equal(s.ok, true, r.stderr.slice(-2000));
   assert.deepEqual(Object.values(s.dry_keyswap).filter((v) => v === false), []);
-  assert.equal(s.files_changed, 2); assert.equal(s.key_leaks.length, 0);
+  assert.equal(s.files_changed, 3); assert.equal(s.key_leaks.length, 0);
   const meta = JSON.parse(fs.readFileSync(path.join(path.dirname(s.out), 'meta.json'), 'utf8'));
-  assert.deepEqual(meta.key_swaps.map((x) => [x.from, x.to]), [[s.dry_keyswap.a, s.dry_keyswap.b]]);
-  assert.match(fs.readFileSync(path.join(s.out, 'box.log'), 'utf8'), new RegExp(`codex start key ${s.dry_keyswap.b}`));
+  assert.deepEqual(meta.key_swaps.map((x) => [x.from, x.to]), [[s.dry_keyswap.a, s.dry_keyswap.b], [s.dry_keyswap.b, s.dry_keyswap.c]]);
+  assert.match(fs.readFileSync(path.join(s.out, 'box.log'), 'utf8'), new RegExp(`codex start key ${s.dry_keyswap.c}`));
+});
+
+// ---- 31/10 tối: vá phản biện kho khoá (một lượt soi + một lượt sửa) ----
+const KEYS5 = ['E', 'F', 'G', 'H', 'I'].map((c) => `sk-test-${c.repeat(4)}-000000000000000000000${c.charCodeAt(0)}`);
+const mkW = (srvBase, pool, dir, extra = {}) => createKeyWatcher({ active: pool[0], startStat: { remaining: 50 }, pool: () => pool, tag: 'T', est: 15,
+  usage: (k) => queryUsage(k, srvBase, { timeoutMs: 3000 }), deliver: async () => ({ code: 0 }), holdersDir: path.join(dir, 'inuse'),
+  pollMs: 3600000, failPollMs: 3600000, ...extra });
+
+test('#1 tín hiệu quota từ box.log (hộp ghi được) KHÔNG đủ để giao khoá: /usage không xác nhận ⇒ tối đa 1 lần đổi/lượt, còn lại từ chối có ghi id', async () => {
+  const bal = new Map(KEYS5.map((k) => [k, 50])); const srv = await fakeUsageServer(bal); const dir = tdir('boxv1-');
+  const pool = KEYS5.map((k) => ({ id: keyId(k), key: k })); const logs = []; let q = 0; const sent = [];
+  try {
+    const w = mkW(srv.base, pool, dir, { log: (m) => logs.push(m), deliver: async (k) => { sent.push(keyId(k)); return { code: 0 }; },
+      failures: async () => ({ quota: ++q, transient: 0, qkid: null }) }); // hộp "báo quota" mỗi nhịp, không nêu id
+    for (let i = 0; i < 6; i++) await w.tick();
+    assert.equal(w.swaps.length, 1); assert.equal(w.swaps[0].confirmed, false); assert.equal(new Set(sent).size, 1);
+    assert.match(w.swaps[0].reason, /unconfirmed \(remaining 50\.00\)/);
+    assert.equal(w.exhausted.size, 0); // khoá cũ KHÔNG bị loại vì tín hiệu không xác nhận
+    const refused = logs.filter((l) => /^key swap refused for [0-9a-f]{8}: box: quota\/auth failure, unconfirmed/.test(l));
+    assert.equal(refused.length, 5); assert.ok(refused.every((l) => l.includes(w.active.id)));
+    // /usage xác nhận (khoá đang dùng cạn) ⇒ đổi bình thường, không bị trần "1 lần không xác nhận" chặn
+    bal.set(w.active.key, 0.4); await w.tick();
+    assert.equal(w.swaps.length, 2); assert.equal(w.swaps[1].confirmed, true); assert.match(w.swaps[1].reason, /remaining 0\.40 < 1\.5/);
+    w.stop(); w.release();
+    assert.ok(!JSON.stringify([logs, w.swaps, w.acct]).includes('sk-test'));
+  } finally { await srv.close(); }
+});
+
+test('#6 dòng quota nêu id khoá CŨ (sau khi /usage đã đổi trước) ⇒ bỏ qua, không loại khoá mới đang khoẻ', async () => {
+  const bal = new Map([[KA, 1.0], [KB, 90], [KC, 80]]); const srv = await fakeUsageServer(bal); const dir = tdir('boxv6-');
+  const pool = [{ id: keyId(KA), key: KA }, { id: keyId(KB), key: KB }, { id: keyId(KC), key: KC }]; const logs = []; let f = { quota: 0, transient: 0, qkid: null };
+  try {
+    const w = mkW(srv.base, pool, dir, { pollMs: 1, failures: async () => f, log: (m) => logs.push(m) });
+    await new Promise((r) => setTimeout(r, 5)); await w.tick();
+    assert.deepEqual(w.swaps.map((s) => [s.from, s.to]), [[keyId(KA), keyId(KB)]]); // đổi sớm theo /usage
+    f = { quota: 1, transient: 0, qkid: keyId(KA) }; await w.tick(); // Codex vẫn chạy trên A tới khi A cạn hẳn ⇒ dòng quota của A
+    assert.equal(w.swaps.length, 1); assert.equal(w.active.id, keyId(KB)); assert.ok(!w.exhausted.has(keyId(KB)));
+    assert.ok(logs.some((l) => l.includes(`box quota signal names ${keyId(KA)}, not current key ${keyId(KB)}: ignored`)));
+    w.stop(); w.release();
+  } finally { await srv.close(); }
+});
+
+test('#3 --keys: relay trả expires_at/code chứa khoá + ESC ⇒ bỏ (null), bảng không có khoá/ký tự điều khiển', async () => {
+  const srv = http.createServer((req, res) => {
+    const k = String(req.headers.authorization || '').replace(/^Bearer /, '');
+    if (k === KB) { res.writeHead(401); res.end(JSON.stringify({ code: `${k}\x1b[2J` })); return; }
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ isValid: true, remaining: 7, subscription: { monthly_limit_usd: 100, expires_at: `${k} \x1b[2J` }, usage: { today: { actual_cost: `${k}` } } }));
+  });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const base = `http://127.0.0.1:${srv.address().port}/v1`;
+  try {
+    const pool = [{ id: keyId(KA), key: KA, src: 'keys/a' }, { id: keyId(KB), key: KB, src: `keys/b\x1b[31m` }];
+    const s = await queryAll(pool, base, { timeoutMs: 3000 });
+    assert.equal(s.get(keyId(KA)).expires, null); assert.equal(s.get(keyId(KA)).today, null); assert.equal(s.get(keyId(KB)).code, '');
+    const t = keysTable(pool, s, [{ id: keyId(KA), pid: 5, tag: `x${KA}`, est: 1 }]);
+    assert.ok(!t.text.includes('sk-test')); assert.ok(!/[\x00-\x09\x0b-\x1f\x7f]/.test(t.text));
+    assert.ok((await queryUsage(KA, base)).remaining === 7);
+  } finally { await new Promise((r) => srv.close(r)); }
+  assert.equal(/^\d{4}-\d\d-\d\dT[\d:.]{1,18}(Z|[+-]\d\d:\d\d)?$/.test('2026-11-07T23:59:59+08:00'), true);
+});
+
+test('#4/#9 giữ chỗ ghi NGAY lúc chọn (trong khoá loại trừ); .lock của pid chết bị gỡ; hộp khác thấy giữ chỗ', () => {
+  const dir = tdir('boxv4-'); const pool = [{ id: keyId(KA), key: KA }, { id: keyId(KB), key: KB }];
+  const st = new Map([[keyId(KA), { remaining: 30 }], [keyId(KB), { remaining: 25 }]]);
+  fs.writeFileSync(path.join(dir, '.lock'), String(2 ** 22 + 12345)); // khoá của tiến trình đã chết
+  const p = reserveKey(dir, pool, st, { minUsd: 2, tag: 'CD9', est: 15 });
+  assert.equal(p.id, keyId(KA)); assert.ok(fs.existsSync(path.join(dir, `${keyId(KA)}.${process.pid}.json`))); assert.ok(!fs.existsSync(path.join(dir, '.lock')));
+  // hộp thứ hai (pid khác) chọn ngay sau: thấy est 15 của A ⇒ A 15 < B 25 ⇒ B
+  const hs = readHolders(dir, { alive: () => true });
+  assert.equal(chooseKey(pool, st, hs, { minUsd: 2, selfPid: 424242 }).id, keyId(KB));
+  // .lock của tiến trình sống: chờ tối đa waitMs rồi gỡ (không treo vĩnh viễn)
+  fs.writeFileSync(path.join(dir, '.lock'), String(process.pid)); const t0 = Date.now();
+  assert.equal(withInuseLock(dir, () => 'ok', { waitMs: 150 }), 'ok'); assert.ok(Date.now() - t0 >= 140);
+});
+
+test('#8 kết sổ: khoá bị relay từ chối lúc cuối ⇒ end = lần đo cuối (không phải 0); không có lần đo ⇒ null', async () => {
+  const srv = await fakeUsageServer(new Map([[KA, 'dead'], [KB, 'dead']]));
+  try {
+    const acct = { [keyId(KA)]: { start: 95.5, last: 90 }, [keyId(KB)]: { start: 40 } };
+    const { usd } = await settle(acct, [{ id: keyId(KA), key: KA }, { id: keyId(KB), key: KB }], (k) => queryUsage(k, srv.base));
+    assert.equal(acct[keyId(KA)].end, 90); assert.equal(acct[keyId(KA)].usd, 5.5); assert.equal(acct[keyId(KA)].end_dead, true);
+    assert.equal(acct[keyId(KB)].end, null); assert.equal(acct[keyId(KB)].usd, null); assert.equal(usd, null);
+  } finally { await srv.close(); }
+});
+
+const GITBASH = ['C:/Program Files/Git/bin/bash.exe', '/bin/bash'].find((p) => fs.existsSync(p));
+test('probe box.log: hai số + id dòng quota MỚI nhất; dữ liệu lạ ⇒ null', { skip: !GITBASH && 'không có bash' }, () => {
+  assert.deepEqual(parseProbe('3 1 abcdef12\n'), { quota: 3, transient: 1, qkid: 'abcdef12' });
+  assert.deepEqual(parseProbe('0 0 -'), { quota: 0, transient: 0, qkid: null });
+  for (const bad of ['3 1', '3 1 ABCDEF12', '3 1 abcdef12 x', 'x']) assert.equal(parseProbe(bad), null, bad);
+  const d = tdir('boxprobe-'); const log = path.join(d, 'box.log').replace(/\\/g, '/');
+  fs.writeFileSync(log, '[box 1] api failure class=quota key 11111111 (attempt 0)\n[box 2] api failure class=transient key 22222222 (attempt 1)\n[box 3] api failure class=quota key 33333333 (attempt 2)\n');
+  const r = spawnSync(GITBASH, ['-c', FAIL_PROBE_SH.split('/out/box.log').join(log)], { encoding: 'utf8' });
+  assert.deepEqual(parseProbe(r.stdout), { quota: 2, transient: 1, qkid: '33333333' });
+});
+
+test('#5 run.sh: phiên mới khi nối lại trượt được cho MỖI lần đổi khoá (A→B→C), không chỉ lần đầu', { skip: !GITBASH && 'không có bash' }, () => {
+  const sh = fs.readFileSync(new URL('../../tools/ai/box/run.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const a = sh.indexOf('\nTRANSIENT='), b = sh.indexOf('\ncheckpoint()'), c = sh.indexOf('  ATT=0; WAITED=0'), e = sh.indexOf('\n  done\n', c);
+  assert.ok(a > 0 && b > a && c > b && e > c);
+  const d = tdir('boxloop-').replace(/\\/g, '/');
+  const harness = `set -u
+OUT=${d}/out; W=${d}/w; mkdir -p "$OUT" "$W"; : > "$OUT/codex.jsonl"; : > "$OUT/codex.err"
+log() { echo "[box] $*" >> "$OUT/box.log"; }
+T=600; START=$(date +%s); BOX_RESUME_WAIT_SEC=30; BOX_RESUME_BASE_SEC=1; BOX_KEY_POLL_SEC=1
+RESUME_WAIT=30; RESUME_BASE=1
+${sh.slice(a + 1, b)}
+KEYF=${d}/key; APINEW_KEY=keyA
+checkpoint() { :; }
+N=0
+run_codex() { N=$((N + 1))
+  Q='{"type":"error","message":"unexpected status 403 Forbidden: INSUFFICIENT_BALANCE"}'
+  R='{"type":"error","message":"dry: cannot resume the previous session under a new key"}'
+  if [ "$1" = 1 ]; then echo "$R" >> "$OUT/codex.jsonl"; return 1; fi
+  case "$APINEW_KEY" in keyA) printf keyB > "$KEYF"; echo "$Q" >> "$OUT/codex.jsonl"; return 1;;
+    keyB) printf keyC > "$KEYF"; echo "$Q" >> "$OUT/codex.jsonl"; return 1;; esac
+  return 0; }
+${sh.slice(c, e + 7)}
+echo "CODE=$CODE N=$N"
+`;
+  fs.writeFileSync(`${d}/h.sh`, harness);
+  const r = spawnSync(GITBASH, [`${d}/h.sh`], { encoding: 'utf8', timeout: 60000 });
+  const blog = fs.readFileSync(`${d}/out/box.log`, 'utf8');
+  assert.match(r.stdout, /CODE=0 N=5/, `${r.stdout}\n${r.stderr}\n${blog}`);
+  assert.equal((blog.match(/resume under new key failed .*fresh session/g) || []).length, 2, blog);
+  assert.ok(!blog.includes('non-transient failure, not resuming'), blog);
 });

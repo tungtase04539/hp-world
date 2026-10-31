@@ -16,8 +16,8 @@
 //                                 evidence.tar.gz; mặc định --assets lite; có asset thì --memory ≥ /work + 2 GiB + Chrome 2/4 GiB)
 //        [--gate-only]            (chỉ chạy các cổng phía máy chủ rồi dọn — không Docker, không relay)
 //        [--est-usd 15] [--min-usd 2] [--swap-usd 1.5]   (31/10 KHO KHOÁ, box_keys.mjs: chọn khoá sống có remaining − est của hộp khác
-//                                 lớn nhất; dưới --swap-usd hoặc hộp báo lỗi hạn mức/xác thực ⇒ đổi khoá nóng qua /run/boxkey)
-//        [--dry-keyswap]          (chạy khô đổi khoá: 2 khoá GIẢ + /usage giả trên máy chủ, --network none; khoá A hết hạn mức ⇒ đổi B ⇒ commit)
+//                                 lớn nhất; /usage xác nhận khoá chết hoặc dưới --swap-usd ⇒ đổi khoá nóng qua /run/boxkey)
+//        [--dry-keyswap]          (chạy khô đổi khoá: 3 khoá GIẢ + /usage giả trên máy chủ, --network none; A cạn ⇒ B, B cạn ⇒ C ⇒ commit)
 //   node tools/ai/box_codex.mjs --keys          # bảng kho khoá: id, remaining, hạn mức tháng, hết hạn, hộp đang dùng (không in khoá)
 //   node tools/ai/box_codex.mjs --ensure        # chỉ dựng/kiểm mạng + proxy + ảnh
 //        [--allow-chromium-change]   (cho phép dựng lại hp-box:2 với Chromium BẢN LỚN khác — chỉ sau khi --dry-chrome đạt)
@@ -40,7 +40,7 @@ import zlib from 'zlib';
 import { spawn, spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { guardText } from './ds_min.mjs';
-import { loadPool, keyId, keyTexts, queryUsage, queryAll, readHolders, chooseKey, keysTable, createKeyWatcher, settle, deliverKey, probeFailures,
+import { loadPool, keyId, keyTexts, queryUsage, queryAll, readHolders, chooseKey, reserveKey, keysTable, createKeyWatcher, settle, deliverKey, probeFailures,
   fakeUsageServer, dropHolder, redactKeys, INUSE_DIR, KEYS_DIR } from './box_keys.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -690,7 +690,7 @@ async function main() {
   const excludes = args('exclude');
   const dryResume = flag('dry-resume'); // chạy khô vòng nối lại: lần đầu giả 429, chờ 1 s, nối lại rồi commit
   const dryChrome = flag('dry-chrome'); // chạy khô Chrome: game-shot ngày + đêm trong hộp, ảnh ra evidence.tar.gz
-  const dryKeyswap = flag('dry-keyswap'); // chạy khô đổi khoá: 2 khoá GIẢ + /usage giả trên máy chủ; codex giả trượt hạn mức với khoá A
+  const dryKeyswap = flag('dry-keyswap'); // chạy khô đổi khoá: 3 khoá GIẢ + /usage giả trên máy chủ; codex giả trượt hạn mức với A rồi B
   if ([flag('dry'), dryResume, dryChrome, dryKeyswap].filter(Boolean).length > 1) die('chỉ một trong --dry | --dry-resume | --dry-chrome | --dry-keyswap');
   const dry = flag('dry') || dryResume || dryChrome || dryKeyswap; // chạy khô: --network none, không khoá thật, không Codex — thử đường ống vào/ra (vd cây lớn)
   const estUsd = Number(arg('est-usd', '15')); if (!(estUsd >= 0 && estUsd <= 200)) die('--est-usd 0..200');
@@ -709,18 +709,25 @@ async function main() {
   const assetsSha = arg('assets-sha', null); if (assetsSha != null && !/^[0-9a-f]{7,40}$/.test(assetsSha)) die('--assets-sha <sha hex 7..40> (phải nằm trong lịch sử assets-storage)');
 
   const task = guardText(fs.readFileSync(taskFile, 'utf8'), 'box_codex');
-  // KHO KHOÁ: lượt thật chọn khoá sống có (remaining − est của hộp khác đang giữ) lớn nhất; --dry-keyswap dùng 2 khoá giả + /usage giả.
-  let pool, usageBase = RELAY, fake = null, active = null, startStats = null;
+  // KHO KHOÁ: lượt thật chọn khoá sống có (remaining − est của hộp khác đang giữ) lớn nhất; --dry-keyswap dùng 3 khoá giả + /usage giả.
+  let pool, usageBase = RELAY, fake = null, fakeBal = null, active = null, startStats = null, heldId = null;
   if (dryKeyswap) {
-    const A = `sk-dryA-${crypto.randomBytes(18).toString('hex')}`, B = `sk-dryB-${crypto.randomBytes(18).toString('hex')}`;
-    pool = [{ id: keyId(A), key: A, src: 'fake-A' }, { id: keyId(B), key: B, src: 'fake-B' }];
-    fake = await fakeUsageServer(new Map([[A, 30], [B, 25]])); usageBase = fake.base;
+    const [A, B, C] = ['A', 'B', 'C'].map((x) => `sk-dry${x}-${crypto.randomBytes(18).toString('hex')}`);
+    pool = [{ id: keyId(A), key: A, src: 'fake-A' }, { id: keyId(B), key: B, src: 'fake-B' }, { id: keyId(C), key: C, src: 'fake-C' }];
+    fakeBal = new Map([[A, 30], [B, 25], [C, 20]]); fake = await fakeUsageServer(fakeBal); usageBase = fake.base;
   } else pool = loadPool().pool;
+  // Giữ chỗ (keys-inuse) được ghi NGAY khi chọn, trong khoá loại trừ — trước archive/asset/egress; gỡ khi thoát (kể cả die()).
+  let releaseHolder = () => { if (heldId) dropHolder(INUSE_DIR, heldId); };
+  process.on('exit', () => releaseHolder());
   if ((!dry || dryKeyswap) && !flag('gate-only')) { // --gate-only: không gọi relay (kho vẫn đọc để quét --attach)
     if (!pool.length) die(`kho khoá rỗng — mỗi khoá một tệp trong ${KEYS_DIR}/ (hoặc ${KEY_FILE})`);
     startStats = await queryAll(pool, usageBase, { timeoutMs: 15000 });
-    const pick = chooseKey(pool, startStats, dryKeyswap ? [] : readHolders(INUSE_DIR), { minUsd });
+    // khoá không đo được (relay 429/503/timeout chốc lát) ⇒ hỏi lại tới 3 lần như lúc kết sổ, rồi mới chọn
+    await Promise.all(pool.filter((k) => { const s = startStats.get(k.id); return s && !s.dead && s.remaining == null; })
+      .map(async (k) => startStats.set(k.id, await usageRetry(k.key, usageBase))));
+    const pick = dryKeyswap ? chooseKey(pool, startStats, [], { minUsd }) : reserveKey(INUSE_DIR, pool, startStats, { minUsd, tag, est: estUsd });
     if (pick.reject) { if (fake) await fake.close(); die(`không chạy: ${pick.reject} (--min-usd ${minUsd}; xem node tools/ai/box_codex.mjs --keys)`); }
+    if (!dryKeyswap) heldId = pick.id;
     active = { id: pick.id, key: pick.key };
     console.error(`box_codex: khoá ${active.id} (còn ${pick.remaining.toFixed(2)} USD, giữ chỗ ${pick.reserved} USD cho hộp khác; kho ${pool.length} khoá)`);
   }
@@ -802,23 +809,32 @@ async function main() {
     '-e', 'APINEW_KEY', '-e', `HTTPS_PROXY=${PROXY_URL}`, '-e', `HTTP_PROXY=${PROXY_URL}`, '-e', `https_proxy=${PROXY_URL}`, '-e', `http_proxy=${PROXY_URL}`,
     '-e', 'NO_PROXY=', '-e', 'no_proxy=', '-e', `BOX_MODEL=${model}`, '-e', `BOX_EFFORT=${effort}`, '-e', `BOX_TIMEOUT_SEC=${Math.round(timeoutMin * 60)}`,
     '-e', `BOX_BASE_URL=${RELAY}`, '-e', `BOX_EVIDENCE_MB=${evidenceMb}`, '-e', `BOX_RESUME_WAIT_SEC=${Math.round(resumeWaitMin * 60)}`,
-    ...(dryKeyswap ? ['-e', 'BOX_DRY=keyswap', '-e', `BOX_DRY_KEYA=${active.id}`, '-e', 'BOX_RESUME_BASE_SEC=1', '-e', 'BOX_KEY_POLL_SEC=1'] : dryResume ? ['-e', 'BOX_DRY=resume', '-e', 'BOX_RESUME_BASE_SEC=1'] : dryChrome ? ['-e', 'BOX_DRY=chrome', '-e', `BOX_DRY_QUALITY=${assetsMode === 'full' ? 'full' : 'lite'}`] : dry ? ['-e', 'BOX_DRY=1'] : []), IMG];
+    ...(dryKeyswap ? ['-e', 'BOX_DRY=keyswap', '-e', `BOX_DRY_QUOTA_KIDS=${pool[0].id} ${pool[1].id}`, '-e', 'BOX_RESUME_BASE_SEC=1', '-e', 'BOX_KEY_POLL_SEC=1'] : dryResume ? ['-e', 'BOX_DRY=resume', '-e', 'BOX_RESUME_BASE_SEC=1'] : dryChrome ? ['-e', 'BOX_DRY=chrome', '-e', `BOX_DRY_QUALITY=${assetsMode === 'full' ? 'full' : 'lite'}`] : dry ? ['-e', 'BOX_DRY=1'] : []), IMG];
   // Khoá chỉ đi qua env của tiến trình docker CLI (không nằm trên dòng lệnh, không ghi tệp).
   const denv = {}; for (const k of ['PATH', 'Path', 'SystemRoot', 'USERPROFILE', 'HOME', 'APPDATA', 'LOCALAPPDATA', 'ProgramData', 'ProgramFiles', 'TEMP', 'TMP', 'DOCKER_HOST', 'DOCKER_CONTEXT']) if (process.env[k]) denv[k] = process.env[k];
   if (active) denv.APINEW_KEY = active.key;
   // Canh khoá phía máy chủ: /usage của khoá đang dùng mỗi --keys-poll-sec (3 phút) + số lỗi API hộp báo trong box.log (20 s); hết ⇒ đổi nóng.
   const keyEvents = [];
   const inuseDir = dryKeyswap ? `${runDir}/keys-inuse` : INUSE_DIR;
+  // --dry-keyswap: /usage giả "đồng ý" khoá cạn khi hộp báo quota cho khoá đó (như relay thật) — máy chủ vẫn phải hỏi /usage để xác nhận.
+  let dryQ = 0;
+  const failures = async () => { const f = await probeFailures(name, AGENT_UID);
+    if (fakeBal && f && f.quota > dryQ) { dryQ = f.quota; const k = pool.find((x) => x.id === f.qkid); if (k) fakeBal.set(k.key, 0.5); }
+    return f; };
   const watcher = active ? createKeyWatcher({ active, startStat: startStats.get(active.id), tag, est: estUsd, minUsd, swapUsd, holdersDir: inuseDir,
     pollMs: keysPollSec * 1000, failPollMs: dryKeyswap ? 1000 : 20000, pool: () => (dryKeyswap ? pool : loadPool().pool),
-    usage: (k) => queryUsage(k, usageBase, { timeoutMs: 15000 }), deliver: (k) => deliverKey(name, k), failures: () => probeFailures(name, AGENT_UID),
+    usage: (k) => queryUsage(k, usageBase, { timeoutMs: 15000 }), deliver: (k) => deliverKey(name, k), failures,
     log: (m) => { const s = redactKeys(m, secrets); keyEvents.push(`${new Date().toISOString()} ${s}`); console.error(`box_codex: ${s}`); } }) : null;
-  const releaseHolder = () => { if (watcher) watcher.release(); };
-  process.on('exit', releaseHolder);
+  if (watcher) { releaseHolder = () => watcher.release(); heldId = null; }
   const t0 = Date.now();
   let rb;
   try { rb = await runBox({ name, dargs, denv, runDir, hardMs: (timeoutMin * 60 + 600) * 1000, maxOutBytes: maxOutMb << 20 }); }
   finally { if (watcher) watcher.stop(); }
+  // Danh sách quét rò rỉ/kết sổ SAU lượt = kho lúc đầu ∪ kho bây giờ ∪ mọi khoá watcher đã gửi vào hộp (khoá thêm giữa lượt cũng được quét).
+  const scanPool = [...pool]; const addKey = (k) => { if (k && !scanPool.some((x) => x.id === k.id)) scanPool.push(k); };
+  if (watcher) watcher.delivered.forEach(addKey);
+  if (!dryKeyswap) loadPool().pool.forEach(addKey);
+  for (const k of scanPool) if (!secrets.includes(k.key)) secrets.push(k.key);
   const { code, killed } = rb;
   const minutes = +((Date.now() - t0) / 60000).toFixed(1);
   if (dk(['container', 'inspect', name]).status === 0) dk(['rm', '-f', name]);
@@ -836,7 +852,7 @@ async function main() {
   // Kết sổ theo TỪNG khoá: remaining lúc bắt đầu dùng và lúc kết thúc ⇒ chi phí đúng kể cả khi hộp khác chạy trên khoá khác.
   let usd = null, usdBefore = null, usdAfter = null;
   if (watcher) {
-    ({ usd } = await settle(watcher.acct, pool, (k) => usageRetry(k, usageBase)));
+    ({ usd } = await settle(watcher.acct, scanPool, (k) => usageRetry(k, usageBase)));
     const vals = Object.values(watcher.acct);
     if (vals.every((a) => typeof a.start === 'number' && typeof a.end === 'number')) { usdBefore = +vals.reduce((s, a) => s + a.start, 0).toFixed(4); usdAfter = +vals.reduce((s, a) => s + a.end, 0).toFixed(4); }
     releaseHolder();
@@ -872,16 +888,19 @@ async function main() {
     tokens: lastUsage(outDir), last: readUntrusted(`${outDir}/last.md`, 1 << 20).slice(0, 1500), out: outDir };
   fs.mkdirSync(path.dirname(SPEND), { recursive: true });
   if (dryKeyswap) { // máy chủ kiểm, CHỈ bằng id: hộp đã chạy với khoá B, đã commit, không văn bản khoá nào trong nhật ký/meta/tóm tắt
-    const blog = readUntrusted(`${outDir}/box.log`, 8 << 20); const [A, B] = pool;
+    const blog = readUntrusted(`${outDir}/box.log`, 8 << 20); const [A, B, C] = pool;
     writeMeta({ keys: watcher.acct, key_swaps: watcher.swaps, key_events: keyEvents });
     const scan = []; const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (e.isFile() && fs.statSync(f).size < 64 << 20) scan.push(f); } };
     walk(runDir);
     const texts = scan.map((f) => fs.readFileSync(f, 'latin1')).concat([JSON.stringify(summary), keyEvents.join('\n')]);
-    summary.dry_keyswap = { a: A.id, b: B.id, swapped: watcher.swaps.some((s) => s.from === A.id && s.to === B.id),
-      quota_seen: blog.includes(`api failure class=quota key ${A.id}`), started_b: blog.includes(`codex start key ${B.id}`),
-      committed_b: blog.includes(`dry keyswap commit key ${B.id}`), kept_work: !!imp.commit && run('git', ['-C', repo, 'show', '--name-only', '--format=', imp.commit]).stdout.split('\n').includes('BOX_DRY_A.txt'), fresh_fallback: /\] resume under new key failed .*fresh session/.test(blog),
+    const files = imp.commit ? run('git', ['-C', repo, 'show', '--name-only', '--format=', imp.commit]).stdout.split('\n') : [];
+    const sw = watcher.swaps.map((s) => `${s.from}>${s.to}`);
+    summary.dry_keyswap = { a: A.id, b: B.id, c: C.id, swapped: sw.join(',') === `${A.id}>${B.id},${B.id}>${C.id}`, confirmed: watcher.swaps.every((s) => s.confirmed === true),
+      quota_seen: blog.includes(`api failure class=quota key ${A.id}`) && blog.includes(`api failure class=quota key ${B.id}`), started_c: blog.includes(`codex start key ${C.id}`),
+      committed_c: blog.includes(`dry keyswap commit key ${C.id}`), kept_work: files.includes(`BOX_DRY_${A.id}.txt`) && files.includes(`BOX_DRY_${B.id}.txt`) && files.includes('BOX_DRY.txt'),
+      fresh_fallback: (blog.match(/\] resume under new key failed .*fresh session/g) || []).length === 2,
       no_key_text: !texts.some((t) => secrets.some((k) => t.includes(k))) && keyLeaks.length === 0, files_scanned: scan.length };
-    summary.ok = summary.ok && ['swapped', 'quota_seen', 'started_b', 'committed_b', 'kept_work', 'fresh_fallback', 'no_key_text'].every((k) => summary.dry_keyswap[k] === true);
+    summary.ok = summary.ok && ['swapped', 'confirmed', 'quota_seen', 'started_c', 'committed_c', 'kept_work', 'fresh_fallback', 'no_key_text'].every((k) => summary.dry_keyswap[k] === true);
   } else writeMeta({ keys: watcher ? watcher.acct : null, key_swaps: watcher ? watcher.swaps : [], key_events: keyEvents });
   if (!dry) fs.appendFileSync(SPEND, JSON.stringify({ at: new Date().toISOString(), tag, model, usd, keys: watcher ? Object.fromEntries(Object.entries(watcher.acct).map(([id, a]) => [id, a.usd ?? null])) : null, key_swaps: watcher ? watcher.swaps.length : 0, minutes, branch, files_changed: summary.files_changed, code: summary.code }) + '\n');
   console.log(JSON.stringify(summary, null, 1));

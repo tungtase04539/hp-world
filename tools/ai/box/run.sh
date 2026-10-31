@@ -134,18 +134,19 @@ fake_codex() {
   echo "resumed" > "$OUT/last.md"; printf '%s\n' '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}' >> "$OUT/codex.jsonl"
   return 0
 }
-# Chạy khô đổi khoá (box_codex --dry-keyswap, --network none): với khoá A (id BOX_DRY_KEYA) commit một phần việc rồi trượt "403
-# INSUFFICIENT_BALANCE"; nối lại dưới khoá mới thì giả "không nối được phiên" ⇒ run.sh mở phiên mới ⇒ commit với khoá B.
+# Chạy khô đổi khoá (box_codex --dry-keyswap, --network none, 3 khoá giả A/B/C, HAI lần đổi): nối lại phiên (mode 1) dưới khoá mới luôn
+# giả "không nối được phiên" ⇒ run.sh mở phiên mới; dưới mỗi khoá trong BOX_DRY_QUOTA_KIDS (A rồi B) commit BOX_DRY_<id>.txt rồi trượt
+# "403 INSUFFICIENT_BALANCE"; dưới khoá cuối (C) kiểm việc của A và B còn nguyên rồi commit.
 fake_codex_keyswap() {
   K=$(kid "${APINEW_KEY:-}")
-  if [ "$K" = "${BOX_DRY_KEYA:-x}" ]; then
-    printf 'work done under key A\n' > BOX_DRY_A.txt && git add BOX_DRY_A.txt && git commit -q --no-verify -m "box dry: việc trước khi hết khoá"
+  if [ "$1" = 1 ]; then printf '%s\n' '{"type":"error","message":"dry: cannot resume the previous session under a new key"}' >> "$OUT/codex.jsonl"; return 1; fi
+  case " ${BOX_DRY_QUOTA_KIDS:-} " in *" $K "*)
+    printf 'work done under key %s\n' "$K" > "BOX_DRY_$K.txt" && git add "BOX_DRY_$K.txt" && git commit -q --no-verify -m "box dry: việc trước khi hết khoá $K"
     printf '%s\n' '{"type":"turn.started"}' '{"type":"error","message":"unexpected status 403 Forbidden: {\"code\":\"INSUFFICIENT_BALANCE\",\"message\":\"Insufficient account balance\"}"}' \
       '{"type":"turn.failed","error":{"message":"unexpected status 403 Forbidden: INSUFFICIENT_BALANCE"}}' >> "$OUT/codex.jsonl"
-    return 1
-  fi
-  if [ "$1" = 1 ]; then printf '%s\n' '{"type":"error","message":"dry: cannot resume the previous session under a new key"}' >> "$OUT/codex.jsonl"; return 1; fi
-  [ -f BOX_DRY_A.txt ] || { log "dry keyswap: work from key A missing"; return 1; }
+    return 1;;
+  esac
+  for Q in ${BOX_DRY_QUOTA_KIDS:-}; do [ -f "BOX_DRY_$Q.txt" ] || { log "dry keyswap: work from key $Q missing"; return 1; }; done
   printf 'box dry keyswap\n' > BOX_DRY.txt && git add BOX_DRY.txt && git commit -q --no-verify -m "box dry: đổi khoá" && log "dry keyswap commit key $K"
   echo "keyswap" > "$OUT/last.md"; printf '%s\n' '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}' >> "$OUT/codex.jsonl"
   return 0
@@ -196,7 +197,7 @@ elif [ "${BOX_DRY:-0}" = 1 ]; then
   CODE=0
 else
   log "codex exec"
-  ATT=0; WAITED=0; MODE=0; FRESH=0; SWAPPED=0
+  ATT=0; WAITED=0; MODE=0; FRESH_KID=; SWAPPED=0   # FRESH_KID: khoá đã được mở phiên mới (mỗi khoá tối đa một lần)
   while :; do
     load_key
     log "codex start key $CUR_KID (attempt $ATT, mode $MODE)"
@@ -207,10 +208,11 @@ else
     ERR=$( { tail -n +$((N0 + 1)) "$OUT/codex.jsonl" | grep -E '"type":"(error|turn\.failed)"' | tail -2; tail -c +$((E0 + 1)) "$OUT/codex.err" | tail -c 2000; } 2>/dev/null)   # chỉ phần lỗi của lần chạy NÀY
     if printf '%s' "$ERR" | grep -Eq "$QUOTA"; then CLS=quota
     elif printf '%s' "$ERR" | grep -Eq "$TRANSIENT"; then CLS=transient
-    elif [ "$SWAPPED" = 1 ] && [ "$FRESH" = 0 ]; then
-      # Nối lại phiên dưới khoá MỚI trượt vì lỗi không tạm thời ⇒ một phiên mới trong CÙNG repo (việc đã commit giữ nguyên).
-      log "resume under new key failed (non-transient), fresh session in the same repo"
-      checkpoint; FRESH=1; SWAPPED=0; MODE=2; ATT=$((ATT + 1)); continue
+    elif [ "$SWAPPED" = 1 ] && [ "$FRESH_KID" != "$CUR_KID" ] && [ "$ATT" -lt 10 ]; then
+      # Nối lại phiên dưới khoá MỚI trượt vì lỗi không tạm thời ⇒ một phiên mới trong CÙNG repo (việc đã commit giữ nguyên). Được một
+      # lần cho MỖI lần đổi khoá (resume trượt y hệt ở mọi lần đổi A→B→C…), không chỉ lần đầu; trần chung ATT < 10.
+      log "resume under new key failed (non-transient), fresh session in the same repo (key $CUR_KID)"
+      checkpoint; FRESH_KID=$CUR_KID; SWAPPED=0; MODE=2; ATT=$((ATT + 1)); continue
     else log "non-transient failure, not resuming"; break; fi
     log "api failure class=$CLS key $CUR_KID (attempt $ATT)"   # máy chủ đếm dòng này (box_keys.mjs FAIL_PROBE_SH)
     if [ "$ATT" -ge 10 ]; then log "$CLS failure, no attempts left"; break; fi

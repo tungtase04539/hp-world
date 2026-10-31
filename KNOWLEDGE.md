@@ -1548,11 +1548,14 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
         (+ BOM), khử trùng theo id. id = 8 hex đầu sha256(khoá) — chỉ id được in/ghi (box.log, meta.json, tóm tắt, box_spend.jsonl).
       - Chọn khoá lúc khởi động: hỏi `/usage` mọi khoá (song song, timeout 15 s); chọn khoá sống có (remaining − reserved) lớn nhất,
         reserved = Σ `--est-usd` (mặc định 15) của các box_codex KHÁC đang giữ khoá đó — sổ `hp-world-work/box/keys-inuse/<id>.<pid>.json`
-        ({pid, tag, start, est}; mục có pid chết bị bỏ + dọn). Không khoá nào còn ≥ `--min-usd` (2) ⇒ từ chối chạy, thông báo từng id.
+        ({pid, tag, start, est}; mục có pid chết bị bỏ + dọn; ghi NGAY lúc chọn trong khoá loại trừ `.lock`). Khoá không đo được ⇒ hỏi lại
+        3 lần. Không khoá nào còn ≥ `--min-usd` (2) ⇒ từ chối chạy, thông báo từng id.
       - Đổi khoá NÓNG (phía máy chủ, tin cậy — `createKeyWatcher`): hỏi `/usage` khoá đang dùng mỗi `--keys-poll-sec` (180 s) và mỗi 20 s
-        đếm dòng `api failure class=quota|transient` trong /out/box.log (`docker exec -u 10001 … grep -c`, chỉ nhận hai số nguyên). Đổi khi:
-        remaining < `--swap-usd` (1,5) hoặc khoá chết; hộp báo lỗi lớp quota; hộp báo lỗi tạm thời VÀ /usage cho thấy khoá cạn/chết. Khoá kế
-        chọn theo cùng luật, trừ các khoá đã cạn trong lượt (đọc lại kho mỗi lần). Không còn khoá ⇒ ghi một lần, thử lại theo nhịp 3 phút.
+        đếm dòng `api failure class=quota|transient` trong /out/box.log (`docker exec -u 10001 … grep -c`, chỉ nhận hai số nguyên + id 8 hex
+        của dòng quota mới nhất). Đổi CHỈ khi /usage XÁC NHẬN: remaining < `--swap-usd` (1,5) hoặc khoá chết — theo nhịp hỏi, hoặc sau khi hộp
+        báo lỗi (quota hay tạm thời). box.log do TÁC TỬ ghi được ⇒ dòng quota chỉ là lý do để hỏi /usage (vá phản biện 31/10 tối, xem dưới).
+        Khoá kế chọn theo cùng luật, trừ các khoá đã cạn trong lượt (đọc lại kho mỗi lần). Không còn khoá ⇒ ghi một lần, thử lại theo nhịp
+        3 phút (hỏi /usage lại trước: khoá được nạp thêm ⇒ huỷ đổi).
         Giao khoá: `docker exec -i -u 0 <ctr> sh -c 'umask 022; cat > /run/boxkey/new && test -s … && mv -f /run/boxkey/new /run/boxkey/key'`,
         khoá đi qua STDIN (không argv, không env). `/run/boxkey` = tmpfs 64 KB của root mode 0755 (thêm vào HARDEN). Lệch so với đề "chown
         cho uid tác tử": đo 31/10 — root trong hộp KHÔNG chown được (`--cap-drop ALL` ⇒ "Operation not permitted"), nên tệp để root 0644:
@@ -1587,17 +1590,19 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
           exceeded, insufficient_quota, INSUFFICIENT_BALANCE/insufficient balance, API_KEY_(QUOTA_EXHAUSTED|EXPIRED|DISABLED), INVALID_API_KEY,
           USER_INACTIVE, USAGE_LIMIT_EXCEEDED, (daily|weekly|monthly) usage limit exceeded, SUBSCRIPTION_(INVALID|NOT_FOUND|EXPIRED|SUSPENDED),
           billing_error, 额度已用完, 已过期, "unexpected status 40[123]", "status 40[123]".
-      - Sổ chi đúng theo khoá: meta.json + tóm tắt có `keys: {<id>: {start, at_swap?, end, usd, from, to}}` (remaining lúc bắt đầu dùng và
+      - Sổ chi đúng theo khoá: meta.json + tóm tắt có `keys: {<id>: {start, last, at_swap?, end, end_dead?, usd, from, to}}` (remaining lúc bắt đầu dùng và
         lúc kết thúc, đo sau 5 s cho relay ghi sổ); `usd` = Σ(start − end) — đúng cả khi hộp khác chạy trên khoá KHÁC (chỉ sai nếu hai hộp
         dùng CHUNG một khoá trong cùng khung giờ; chọn khoá đã tránh việc đó khi kho đủ khoá). box_spend.jsonl thêm `keys` {id: usd}, `key_swaps`.
       - Quét rò rỉ theo MỌI khoá của kho (báo bằng id): result.patch, commits.txt, evidence.tar.gz (gunzip theo luồng, nhiều kim), `--attach`,
         `--reimport`, `--open-evidence` (nội dung + tên mục), che trong out/ (tóm tắt có `key_leaks: [{file, id}]` — phải rỗng). `--gate-only` không
         gọi /usage (không relay) nhưng vẫn đọc kho để quét `--attach`.
-      - `--dry-keyswap` (không relay, `--network none`): 2 khoá GIẢ sinh ngẫu nhiên trong bộ nhớ (không in), máy chủ /usage giả trên
-        127.0.0.1 phía máy chủ (A = 30, B = 25 ⇒ chọn A); codex giả với khoá A commit `BOX_DRY_A.txt` rồi trượt "403 INSUFFICIENT_BALANCE";
-        máy chủ thấy dòng quota ⇒ đổi B; run.sh nối lại với B ⇒ codex giả "không nối được phiên" ⇒ checkpoint + phiên mới ⇒ commit
-        `BOX_DRY.txt` với B. Máy chủ kiểm CHỈ bằng id: `dry_keyswap {swapped, quota_seen, started_b, committed_b, kept_work (commit nhập có
-        BOX_DRY_A.txt), fresh_fallback, no_key_text (quét mọi tệp của thư mục lượt + tóm tắt + nhật ký)}` đều true. `--dry`, `--dry-resume`,
+      - `--dry-keyswap` (không relay, `--network none`; từ 31/10 tối 3 khoá, HAI lần đổi): 3 khoá GIẢ sinh ngẫu nhiên trong bộ nhớ (không
+        in), máy chủ /usage giả trên 127.0.0.1 phía máy chủ (A = 30, B = 25, C = 20 ⇒ chọn A). Codex giả: dưới mỗi khoá trong
+        `BOX_DRY_QUOTA_KIDS` (A, B) commit `BOX_DRY_<id>.txt` rồi trượt "403 INSUFFICIENT_BALANCE"; nối lại (mode 1) dưới khoá mới luôn
+        "không nối được phiên"; dưới C kiểm hai tệp kia còn rồi commit `BOX_DRY.txt`. /usage giả "đồng ý" khoá cạn (0,5) khi hộp báo quota cho
+        đúng id đó ⇒ máy chủ vẫn phải hỏi /usage để xác nhận. Máy chủ kiểm CHỈ bằng id: `dry_keyswap {swapped (đúng A>B,B>C), confirmed (mọi lần
+        đổi đã được /usage xác nhận), quota_seen (A và B), started_c, committed_c, kept_work (commit nhập có 2 tệp BOX_DRY_<id> + BOX_DRY.txt),
+        fresh_fallback (đúng 2 lần), no_key_text (quét mọi tệp của thư mục lượt + tóm tắt + nhật ký)}` đều true. `--dry`, `--dry-resume`,
         `--dry-chrome` giữ nguyên.
       - Test: `node --test tests/ai/box_codex.test.mjs` (8 bài mới: đọc kho + khử trùng, chọn khoá có giữ chỗ + pid chết, từ chối min-usd,
         /usage sống/chết/hết hạn + bảng --keys, phân loại lỗi, quét rò rỉ mọi khoá, đổi khoá nóng không Docker + kết sổ, tham số); bài
@@ -1608,6 +1613,28 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
         văn bản khoá. `--dry` và `--dry-resume` vẫn đạt (resumes 1). Thăm dò /run/boxkey (hp-box:2, cap-drop ALL): giao qua stdin đạt;
         `chown 10001` ⇒ "Operation not permitted"; tác tử ghi/mv/mkdir trong /run/boxkey ⇒ "Permission denied", đọc được.
         `--keys` lúc đó: 1 khoá (tệp cũ) 3dcbf844 live, 1.400 USD còn / hạn mức tháng 1.400, hết hạn 2026-11-07.
+      - VÁ PHẢN BIỆN 31/10 tối (một lượt soi + một lượt sửa, không vòng 2):
+        - Hộp tự ghi `] api failure class=quota` mỗi 20 s từng lấy được MỌI khoá của kho (máy chủ đổi không hỏi /usage). Nay: dòng quota nêu id
+          KHÁC khoá hiện tại ⇒ bỏ (dòng cũ của khoá đã đổi sớm theo /usage — trước đây làm loại oan khoá mới còn 90 USD); nêu khoá hiện tại ⇒ hỏi
+          /usage; xác nhận (chết / < swap-usd) ⇒ đổi + loại khoá; không xác nhận ⇒ TỐI ĐA 1 lần đổi "unconfirmed" mỗi lượt (lưới cho giới hạn
+          ngày mà remaining vẫn còn, 401/403 không do khoá), khoá cũ không bị loại; mọi tín hiệu bị từ chối ghi `key swap refused for <id>: …`.
+          `key_swaps[].confirmed` ghi rõ. ⇒ một hộp có tối đa (khoá đầu + 1 khoá không xác nhận + các khoá /usage xác nhận cạn).
+        - Khoá thêm vào keys/ giữa lượt mà watcher gửi vào hộp: danh sách quét rò rỉ/kết sổ SAU lượt = kho đầu ∪ kho lúc cuối ∪ `watcher.delivered`
+          (mọi khoá đã thử gửi, kể cả giao lỗi) — redactOut, checkEvidence, importPatch, settle đều dùng danh sách này.
+        - `--keys`: chuỗi relay chỉ nhận khi khớp mẫu (`expires_at` ISO-8601 — dạng thật `2026-11-07T15:16:56.313136+07:00` khớp; `code`
+          `[A-Z_]{1,40}`; số phải hữu hạn), mọi ô bảng qua `redactKeys(kho)` + bỏ ký tự điều khiển — relay không vọng được khoá/ESC ra console.
+        - Giữ chỗ keys-inuse ghi NGAY lúc chọn (`reserveKey`: `keys-inuse/.lock` tạo bằng 'wx' quanh readHolders → chooseKey → writeHolder;
+          .lock của pid chết / > 30 s / chờ > 15 s thì gỡ), TRƯỚC archive/asset/egress; gỡ khi thoát (kể cả die()). Đổi khoá giữa lượt cũng
+          giữ chỗ khoá mới trong khoá loại trừ TRƯỚC khi giao, giao lỗi ⇒ gỡ.
+        - run.sh: phiên mới (mode 2) khi nối lại dưới khoá mới trượt được MỘT lần cho MỖI khoá (`FRESH_KID`), không chỉ lần đầu — trước đây lần
+          đổi thứ hai (B→C) mà resume trượt thì lượt dừng với mã 1 dù C còn tiền; trần chung ATT < 10.
+        - Khởi động: khoá /usage không đo được (429/503/timeout) được hỏi lại `usageRetry` (3 lần, cách 3 s) trước khi chọn — một lỗi chốc lát của
+          relay không còn làm lượt (vd CD9 một khoá) bị từ chối.
+        - Kết sổ: khoá bị relay từ chối (401/403) lúc cuối KHÔNG còn tính là tiêu hết (end = 0): end = lần đo cuối trong lượt (`last` cập nhật
+          mỗi lần hỏi /usage, hoặc `at_swap`), có `end_dead: true`; không có lần đo nào ⇒ end/usd = null.
+        - Test mới: #1 (5 khoá khoẻ + hộp báo quota mỗi nhịp ⇒ 1 lần đổi, 5 lần từ chối), #6 (dòng quota của khoá cũ bị bỏ), #3 (relay vọng
+          khoá + ESC), #4/#9 (giữ chỗ + .lock), #8 (kết sổ khoá chết), probe box.log (chạy FAIL_PROBE_SH thật bằng Git Bash), #5 (chạy vòng
+          lặp THẬT của run.sh bằng Git Bash với codex giả: A→B→C, 2 phiên mới, CODE=0).
   - Nền chung: `ds_lib.mjs` (`runDsCc` luôn chạy `--model flash`), `ds_cc.mjs` (Claude Code + DeepSeek, hồ sơ read/research/test/edit, `--deny`, `--no-lessons`; hồ sơ test cho phép cả `node --import ./tests/net/register.mjs --test …` — thiếu nó thì cả 6 ứng viên sóng A Đợt 1 không tự chạy được tests/net), `ds_min.mjs` (API trực tiếp + lá chắn).
 - **Số cốt lõi** (bộ đo 27 lần chạy thật trên MP-1/MP-2/MP-2b, `C:/Users/Admin/hp-world-work/collab/`):
   - Sửa lỗi một mình (F1): 5/6, $0,01–0,06 mỗi lỗi.

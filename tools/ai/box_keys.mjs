@@ -4,9 +4,10 @@
 // tới relay (GET /v1/usage, Bearer) và vào hộp (env lúc khởi động, hoặc stdin của `docker exec` khi đổi khoá giữa lượt).
 //
 // Chọn khoá: khoá sống có (remaining − reserved) lớn nhất; reserved = Σ --est-usd của các hộp ĐANG giữ khoá đó
-// (keys-inuse/<id>.<pid>.json, bỏ mục có pid đã chết). Đổi khoá nóng: createKeyWatcher (phía máy chủ, tin cậy) hỏi /usage của khoá
-// đang dùng mỗi pollMs và đọc số dòng "api failure class=…" trong /out/box.log của hộp; hết tiền / hộp báo lỗi hạn mức ⇒ chọn khoá
-// kế tiếp theo cùng luật (trừ khoá đã cạn), đẩy vào /run/boxkey/key của hộp qua stdin.
+// (keys-inuse/<id>.<pid>.json, bỏ mục có pid đã chết; chọn + ghi giữ chỗ trong khoá loại trừ keys-inuse/.lock). Đổi khoá nóng:
+// createKeyWatcher (phía máy chủ, tin cậy) hỏi /usage của khoá đang dùng mỗi pollMs và đọc số dòng "api failure class=…" trong
+// /out/box.log của hộp (KHÔNG tin cậy — chỉ là lý do để hỏi /usage); /usage xác nhận khoá chết / dưới swapUsd ⇒ chọn khoá kế tiếp theo
+// cùng luật (trừ khoá đã cạn), đẩy vào /run/boxkey/key của hộp qua stdin. Không xác nhận được ⇒ tối đa MỘT lần đổi mỗi lượt.
 import fs from 'fs';
 import path from 'path';
 import http from 'http';
@@ -55,17 +56,23 @@ export function loadPool({ dir = KEYS_DIR, legacy = LEGACY_KEY_FILE } = {}) {
 }
 
 // GET {base}/usage. dead = khoá bị relay từ chối (401/403, isValid=false, hết hạn). remaining=null khi không đo được (mạng/timeout).
+// Relay KHÔNG tin cậy và nhận khoá trong Bearer ⇒ chuỗi nó trả chỉ được nhận khi khớp mẫu hẹp (expires_at ISO-8601, code [A-Z_]),
+// không thì null — relay không thể vọng khoá/ký tự điều khiển ra bảng --keys.
+export const ISO_RE = /^\d{4}-\d\d-\d\dT[\d:.]{1,18}(Z|[+-]\d\d:\d\d)?$/;
+const relayCode = (j) => (j && typeof j.code === 'string' && /^[A-Z_]{1,40}$/.test(j.code) ? j.code : '');
 export async function queryUsage(key, base, { timeoutMs = 10000, now = Date.now() } = {}) {
   try {
     const r = await fetch(`${base}/usage`, { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(timeoutMs) });
     const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch {}
-    if (r.status === 401 || r.status === 403) return { status: r.status, dead: true, remaining: 0, code: (j && typeof j.code === 'string' ? j.code : '').slice(0, 40) };
-    if (!r.ok || !j || typeof j.remaining !== 'number') return { status: r.status, dead: false, remaining: null };
+    if (r.status === 401 || r.status === 403) return { status: r.status, dead: true, remaining: 0, code: relayCode(j) };
+    if (!r.ok || !j || typeof j.remaining !== 'number' || !Number.isFinite(j.remaining)) return { status: r.status, dead: false, remaining: null };
     const sub = j.subscription && typeof j.subscription === 'object' ? j.subscription : {};
-    const expires = typeof sub.expires_at === 'string' ? sub.expires_at : null;
+    const expires = typeof sub.expires_at === 'string' && ISO_RE.test(sub.expires_at) ? sub.expires_at : null;
     const expired = !!(expires && Date.parse(expires) < now);
+    const today = j.usage?.today?.actual_cost;
     return { status: r.status, dead: j.isValid === false || expired, expired, remaining: j.remaining,
-      monthly: typeof sub.monthly_limit_usd === 'number' ? sub.monthly_limit_usd : null, expires, today: j.usage?.today?.actual_cost ?? null };
+      monthly: typeof sub.monthly_limit_usd === 'number' && Number.isFinite(sub.monthly_limit_usd) ? sub.monthly_limit_usd : null, expires,
+      today: typeof today === 'number' && Number.isFinite(today) ? today : null };
   } catch (e) { return { status: 0, dead: false, remaining: null, err: e.name === 'TimeoutError' ? 'timeout' : 'network' }; }
 }
 export async function queryAll(pool, base, opt) {
@@ -92,6 +99,32 @@ export function writeHolder(dir, id, { pid = process.pid, tag, est }) {
 }
 export function dropHolder(dir, id, pid = process.pid) { if (id) fs.rmSync(path.join(dir, `${id}.${pid}.json`), { force: true }); }
 
+// Khoá loại trừ quanh readHolders → chooseKey → writeHolder (hai box_codex chọn cùng lúc không lấy trùng khoá): keys-inuse/.lock tạo
+// bằng 'wx'; khoá cũ (pid chết / quá staleMs) hoặc chờ quá waitMs thì gỡ. fn chạy ĐỒNG BỘ trong lúc giữ khoá.
+const sleepSync = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+export function withInuseLock(dir, fn, { waitMs = 15000, staleMs = 30000 } = {}) {
+  fs.mkdirSync(dir, { recursive: true });
+  const f = path.join(dir, '.lock'), t0 = Date.now(); let fd = null;
+  while (fd == null) {
+    try { fd = fs.openSync(f, 'wx'); } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+      let stale = false;
+      try { const st = fs.statSync(f); const pid = Number(fs.readFileSync(f, 'utf8')); stale = Date.now() - st.mtimeMs > staleMs || (pid > 0 && !pidAlive(pid)); } catch { continue; }
+      if (stale || Date.now() - t0 > waitMs) { fs.rmSync(f, { force: true }); continue; }
+      sleepSync(50);
+    }
+  }
+  try { fs.writeSync(fd, String(process.pid)); fs.closeSync(fd); return fn(); } finally { fs.rmSync(f, { force: true }); }
+}
+// Chọn + giữ chỗ NGAY (trong khoá loại trừ): tệp keys-inuse/<id>.<pid>.json được ghi trước mọi bước chậm (archive, asset, egress).
+export function reserveKey(dir, pool, stats, { minUsd = 2, exclude = new Set(), tag = '', est = 0 } = {}) {
+  return withInuseLock(dir, () => {
+    const pick = chooseKey(pool, stats, readHolders(dir), { minUsd, exclude });
+    if (!pick.reject) writeHolder(dir, pick.id, { tag, est });
+    return pick;
+  });
+}
+
 // Chọn khoá: sống, không bị loại, remaining ≥ minUsd; xếp theo remaining − reserved (reserved = est của hộp KHÁC đang giữ).
 export function chooseKey(pool, stats, holders, { minUsd = 2, exclude = new Set(), selfPid = process.pid } = {}) {
   const cand = [];
@@ -117,8 +150,10 @@ export function keysTable(pool, stats, holders) {
       remaining: s.remaining ?? null, monthly: s.monthly ?? null, expires_at: s.expires ?? null, boxes: hs.map((h) => h.tag || h.pid) };
   });
   const fmt = (v) => (v == null ? '-' : typeof v === 'number' ? v.toFixed(2) : String(v));
+  // chốt chặn: mọi ô qua redactKeys(kho) + bỏ ký tự điều khiển (queryUsage đã lọc chuỗi của relay; tên tệp/tag cũng không được mang ESC)
+  const cell = (v) => redactKeys(v, pool).replace(/[\x00-\x1f\x7f-\x9f]/g, '?').slice(0, 120);
   const head = ['id', 'state', 'remaining_usd', 'monthly_usd', 'expires_at', 'boxes', 'file'];
-  const body = rows.map((r) => [r.id, r.state, fmt(r.remaining), fmt(r.monthly), r.expires_at || '-', r.boxes.length ? `${r.boxes.length} (${r.boxes.join(',')})` : '0', r.src]);
+  const body = rows.map((r) => [r.id, r.state, fmt(r.remaining), fmt(r.monthly), r.expires_at || '-', r.boxes.length ? `${r.boxes.length} (${r.boxes.join(',')})` : '0', r.src].map(cell));
   const w = head.map((h, i) => Math.max(h.length, ...body.map((b) => b[i].length)));
   const line = (a) => a.map((c, i) => c.padEnd(w[i])).join('  ').trimEnd();
   return { rows, text: [line(head), ...body.map(line)].join('\n') };
@@ -141,78 +176,116 @@ export function dockerExec(name, cmdArgs, { input = null, user = null, timeoutMs
   });
 }
 export const deliverKey = (name, key) => dockerExec(name, ['sh', '-c', DELIVER_SH], { input: key, user: '0' });
-// Số dòng lỗi API hộp đã báo (run.sh ghi "[box hh:mm:ss] api failure class=quota|transient …"). Đọc dưới uid tác tử (chủ của /out);
-// dữ liệu KHÔNG tin cậy — chỉ nhận đúng hai số nguyên.
-export const FAIL_PROBE_SH = "q=$(grep -c '] api failure class=quota' /out/box.log 2>/dev/null); t=$(grep -c '] api failure class=transient' /out/box.log 2>/dev/null); echo \"${q:-0} ${t:-0}\"";
+// Số dòng lỗi API hộp đã báo (run.sh ghi "[box hh:mm:ss] api failure class=quota|transient key <id> …") + id khoá của dòng quota MỚI
+// nhất. Đọc dưới uid tác tử (chủ của /out); dữ liệu KHÔNG tin cậy (tác tử ghi được box.log) — chỉ nhận đúng hai số nguyên + 8 hex, và
+// máy chủ chỉ coi đó là LÝ DO ĐỂ HỎI /usage, không bao giờ là lý do đủ để giao khoá mới (xem createKeyWatcher).
+export const FAIL_PROBE_SH = "q=$(grep -c '] api failure class=quota' /out/box.log 2>/dev/null); t=$(grep -c '] api failure class=transient' /out/box.log 2>/dev/null); "
+  + "k=$(grep -o '] api failure class=quota key [0-9a-f]\\{8\\}' /out/box.log 2>/dev/null | tail -n 1 | grep -o '[0-9a-f]\\{8\\}$'); echo \"${q:-0} ${t:-0} ${k:--}\"";
+export const parseProbe = (out) => {
+  const m = String(out).trim().match(/^(\d{1,6}) (\d{1,6}) ([0-9a-f]{8}|-)$/);
+  return m ? { quota: +m[1], transient: +m[2], qkid: m[3] === '-' ? null : m[3] } : null;
+};
 export async function probeFailures(name, user) {
   const r = await dockerExec(name, ['sh', '-c', FAIL_PROBE_SH], { user, timeoutMs: 20000 });
-  const m = r.code === 0 && String(r.out).trim().match(/^(\d{1,6}) (\d{1,6})$/);
-  return m ? { quota: +m[1], transient: +m[2] } : null;
+  return r.code === 0 ? parseProbe(r.out) : null;
 }
 
-// Canh khoá suốt lượt. Mọi I/O được tiêm vào (test chạy không Docker): usage(key) → queryUsage; deliver(key) → {code}; failures() → {quota, transient}|null;
-// pool() → danh sách khoá (đọc lại mỗi lần đổi: chủ dự án thêm tệp khoá giữa lượt vẫn dùng được). log(msg) chỉ nhận chuỗi không chứa khoá.
+// Canh khoá suốt lượt. Mọi I/O được tiêm vào (test chạy không Docker): usage(key) → queryUsage; deliver(key) → {code}; failures() →
+// {quota, transient, qkid}|null; pool() → danh sách khoá (đọc lại mỗi lần đổi: chủ dự án thêm tệp khoá giữa lượt vẫn dùng được — mọi
+// khoá đã gửi vào hộp nằm trong .delivered để box_codex quét rò rỉ/kết sổ). log(msg) chỉ nhận chuỗi không chứa khoá.
+// Luật đổi (vá phản biện 31/10): chỉ /usage (máy chủ tin cậy) XÁC NHẬN được khoá cạn — chết, hoặc remaining < swapUsd. Tín hiệu quota từ
+// box.log (hộp ghi được) chỉ là lý do để hỏi: dòng nêu id khác khoá hiện tại ⇒ bỏ (dòng cũ của khoá trước); /usage không xác nhận ⇒ cho
+// TỐI ĐA MỘT lần đổi không xác nhận mỗi lượt (vd giới hạn ngày mà remaining vẫn còn), khoá cũ KHÔNG bị loại; mọi tín hiệu bị từ chối ghi
+// nhật ký theo id. Lần thử lại (hết khoá/giao lỗi) hỏi /usage lại trước khi đổi.
 export function createKeyWatcher({ active, startStat, pool, usage, deliver, failures, holdersDir = INUSE_DIR, tag = '', est = 15,
-  minUsd = 2, swapUsd = 1.5, pollMs = 180000, failPollMs = 20000, maxSwaps = 20, log = () => {} }) {
-  const acct = { [active.id]: { start: startStat?.remaining ?? null, end: null, from: new Date().toISOString(), to: null } };
-  const swaps = [], exhausted = new Set();
+  minUsd = 2, swapUsd = 1.5, pollMs = 180000, failPollMs = 20000, maxSwaps = 20, maxUnconfirmed = 1, log = () => {} }) {
+  const s0 = typeof startStat?.remaining === 'number' ? startStat.remaining : null;
+  const acct = { [active.id]: { start: s0, end: null, last: s0, from: new Date().toISOString(), to: null } };
+  const swaps = [], exhausted = new Set(), delivered = [];
   let cur = active, stopped = false, busy = false, lastFail = { quota: 0, transient: 0 }, lastPoll = 0, lastRetry = 0, noKeyLogged = false;
-  writeHolder(holdersDir, cur.id, { tag, est });
-  const trySwap = async (reason, stat) => {
-    exhausted.add(cur.id);
-    if (stat && typeof stat.remaining === 'number') acct[cur.id].at_swap = stat.remaining;
-    if (swaps.length >= maxSwaps) { if (!noKeyLogged) log(`key swap: refused, ${maxSwaps} swaps already (${reason})`); noKeyLogged = true; return false; }
-    const p = pool(); const cands = p.filter((k) => !exhausted.has(k.id));
+  let pending = null, unconfirmed = 0;
+  writeHolder(holdersDir, cur.id, { tag, est }); // box_codex đã giữ chỗ lúc chọn (reserveKey) — ghi lại cùng tệp, vô hại
+  const note = (stat) => { if (stat && typeof stat.remaining === 'number') acct[cur.id].last = stat.remaining; };
+  const verdict = (stat) => (!stat ? null : stat.dead ? 'key dead' : typeof stat.remaining === 'number' && stat.remaining < swapUsd ? `remaining ${stat.remaining.toFixed(2)} < ${swapUsd}` : null);
+  const trySwap = async (reason, stat, confirmed) => {
+    note(stat); if (stat && typeof stat.remaining === 'number') acct[cur.id].at_swap = stat.remaining;
+    if (swaps.length >= maxSwaps) { if (!noKeyLogged) log(`key swap: refused, ${maxSwaps} swaps already (${reason})`); noKeyLogged = true; pending = null; return false; }
+    if (!confirmed && unconfirmed >= maxUnconfirmed) { log(`key swap refused for ${cur.id}: ${reason}; ${maxUnconfirmed} unconfirmed swap(s) already used this run`); pending = null; return false; }
+    if (confirmed) exhausted.add(cur.id);
+    const excl = new Set([...exhausted, cur.id]);
+    const cands = pool().filter((k) => !excl.has(k.id));
     const stats = new Map(); for (const k of cands) stats.set(k.id, await usage(k.key));
-    const pick = chooseKey(cands, stats, readHolders(holdersDir), { minUsd, exclude: exhausted });
-    if (pick.reject) { lastRetry = Date.now(); if (!noKeyLogged) log(`key swap: no live key for ${cur.id} (${reason}); ${pick.reject}`); noKeyLogged = true; return false; }
+    const pick = withInuseLock(holdersDir, () => { // chọn + giữ chỗ khoá mới TRƯỚC khi giao (hai hộp đổi cùng lúc không lấy trùng)
+      const p = chooseKey(cands, stats, readHolders(holdersDir), { minUsd, exclude: excl });
+      if (!p.reject) writeHolder(holdersDir, p.id, { tag, est });
+      return p;
+    });
+    if (pick.reject) { pending = { reason, confirmed }; lastRetry = Date.now(); if (!noKeyLogged) log(`key swap: no live key for ${cur.id} (${reason}); ${pick.reject}`); noKeyLogged = true; return false; }
+    if (!delivered.some((k) => k.id === pick.id)) delivered.push({ id: pick.id, key: pick.key }); // kể cả khi giao lỗi: có thể đã tới hộp
     const r = await deliver(pick.key);
-    if (r.code !== 0) { log(`key swap ${cur.id} -> ${pick.id} FAILED to deliver (docker exec ${r.code}); will retry`); noKeyLogged = true; lastRetry = Date.now(); return false; }
+    if (r.code !== 0) { dropHolder(holdersDir, pick.id); pending = { reason, confirmed }; log(`key swap ${cur.id} -> ${pick.id} FAILED to deliver (docker exec ${r.code}); will retry`); noKeyLogged = true; lastRetry = Date.now(); return false; }
     const at = new Date().toISOString();
     acct[cur.id].to = at;
-    if (!acct[pick.id]) acct[pick.id] = { start: pick.remaining, end: null, from: at, to: null };
-    else acct[pick.id].resumed = at;
-    dropHolder(holdersDir, cur.id); writeHolder(holdersDir, pick.id, { tag, est });
-    swaps.push({ at, from: cur.id, to: pick.id, reason });
+    if (!acct[pick.id]) acct[pick.id] = { start: pick.remaining, end: null, last: pick.remaining, from: at, to: null };
+    else { acct[pick.id].resumed = at; acct[pick.id].last = pick.remaining; }
+    dropHolder(holdersDir, cur.id);
+    swaps.push({ at, from: cur.id, to: pick.id, reason, confirmed });
+    if (!confirmed) unconfirmed++;
     log(`key swap ${cur.id} -> ${pick.id} (${reason})`);
-    cur = { id: pick.id, key: pick.key }; noKeyLogged = false;
+    cur = { id: pick.id, key: pick.key }; noKeyLogged = false; pending = null;
     return true;
   };
   const tick = async () => {
     if (stopped || busy) return; busy = true;
     try {
       const f = await failures();
-      let reason = null, stat = null;
+      let reason = null, stat = null, confirmed = true;
       if (f) {
-        if (f.quota > lastFail.quota) reason = 'box: quota/auth failure';
-        else if (f.transient > lastFail.transient) { stat = await usage(cur.key); if (stat.dead) reason = 'box: api failure, key dead'; else if (typeof stat.remaining === 'number' && stat.remaining < swapUsd) reason = `box: api failure, remaining ${stat.remaining.toFixed(2)} < ${swapUsd}`; }
+        if (f.quota > lastFail.quota) {
+          if (f.qkid && f.qkid !== cur.id) log(`box quota signal names ${f.qkid}, not current key ${cur.id}: ignored (stale line from a previous key)`);
+          else {
+            stat = await usage(cur.key); note(stat); const v = verdict(stat);
+            if (v) reason = `box: quota/auth failure, ${v}`;
+            else { reason = `box: quota/auth failure, unconfirmed (${typeof stat.remaining === 'number' ? `remaining ${stat.remaining.toFixed(2)}` : 'usage unmeasured'})`; confirmed = false; }
+          }
+        } else if (f.transient > lastFail.transient) { stat = await usage(cur.key); note(stat); const v = verdict(stat); if (v) reason = `box: api failure, ${v}`; }
         lastFail = f;
       }
       if (!reason && Date.now() - lastPoll >= pollMs) {
-        lastPoll = Date.now(); stat = await usage(cur.key);
-        if (stat.dead) reason = 'usage: key dead'; else if (typeof stat.remaining === 'number' && stat.remaining < swapUsd) reason = `usage: remaining ${stat.remaining.toFixed(2)} < ${swapUsd}`;
+        lastPoll = Date.now(); stat = await usage(cur.key); note(stat); const v = verdict(stat);
+        if (v) { reason = `usage: ${v}`; confirmed = true; }
       }
-      if (!reason && noKeyLogged && exhausted.has(cur.id) && Date.now() - lastRetry >= pollMs) reason = 'retry: previous swap found no key';
-      if (reason) { if (!stat) stat = await usage(cur.key); await trySwap(reason, stat); }
+      if (!reason && pending && Date.now() - lastRetry >= pollMs) {
+        if (pending.confirmed) { // khoá còn cạn không? (chủ dự án có thể đã nạp thêm)
+          stat = await usage(cur.key); note(stat); const v = verdict(stat);
+          if (v || typeof stat.remaining !== 'number') { reason = `retry: ${pending.reason}`; confirmed = true; }
+          else { log(`key swap retry cancelled: ${cur.id} healthy again (remaining ${stat.remaining.toFixed(2)})`); exhausted.delete(cur.id); pending = null; noKeyLogged = false; }
+        } else { reason = `retry: ${pending.reason}`; confirmed = false; }
+      }
+      if (reason) await trySwap(reason, stat, confirmed);
     } catch (e) { log(`key watcher error: ${String(e && e.message || e).slice(0, 120)}`); }
     finally { busy = false; }
   };
   lastPoll = Date.now();
   const timer = setInterval(tick, Math.max(200, Math.min(pollMs, failPollMs)));
   return {
-    get active() { return cur; }, swaps, acct, exhausted, tick,
+    get active() { return cur; }, swaps, acct, exhausted, delivered, tick,
     stop() { stopped = true; clearInterval(timer); },
     release() { dropHolder(holdersDir, cur.id); },
   };
 }
 
 // Kết sổ: remaining cuối của mọi khoá đã dùng trong lượt; usd = Σ(start − end) (chính xác khi không hộp nào khác dùng CHUNG khoá đó trong lượt).
+// Khoá bị relay từ chối lúc kết sổ (401/403, hết hạn) KHÔNG coi là tiêu hết: end = lần đo cuối của lượt (a.last / a.at_swap, end_dead),
+// không có lần đo nào ⇒ end = null, usd = null.
 export async function settle(acct, pool, usage) {
   let usd = 0, exact = true;
   for (const [id, a] of Object.entries(acct)) {
     const k = pool.find((x) => x.id === id); const s = k ? await usage(k.key) : null;
-    a.end = s && typeof s.remaining === 'number' ? s.remaining : (s && s.dead ? 0 : null);
-    if (typeof a.start === 'number' && typeof a.end === 'number') { a.usd = +(a.start - a.end).toFixed(4); usd += a.usd; } else exact = false;
+    if (s && typeof s.remaining === 'number' && !(s.dead && (s.status === 401 || s.status === 403))) a.end = s.remaining; // hết hạn theo ngày mà relay vẫn trả số dư: số đo thật
+    else if (s && s.dead) { const m = typeof a.last === 'number' ? a.last : typeof a.at_swap === 'number' ? a.at_swap : null; a.end = m; a.end_dead = true; }
+    else a.end = null;
+    if (typeof a.start === 'number' && typeof a.end === 'number') { a.usd = +(a.start - a.end).toFixed(4); usd += a.usd; } else { a.usd = null; exact = false; }
   }
   return { usd: exact ? +usd.toFixed(4) : null };
 }
