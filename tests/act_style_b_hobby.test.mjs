@@ -15,7 +15,7 @@ test('LIFE2 executable body parses before the loader can hide a rejected module 
 
 test('hobby activities use the UI3 overlay surface and token-only styling',()=>{
   assert.match(life2,/css\/ui3\/act-hobby\.css/);
-  for(const className of ['hobby-fishing-field','hobby-kite-field','hobby-stamps','hobby-primary'])assert.match(life2,new RegExp(className));
+  for(const className of ['hobby-fish-grid','hobby-kite-field','hobby-stamps','hobby-primary'])assert.match(life2,new RegExp(className));
   assert.doesNotMatch(css,/#[0-9a-f]{3,8}/i,'new hobby CSS must consume generated tokens');
   assert.match(css,/--radius-(?:card|tile|pill)/);
   assert.match(css,/prefers-reduced-motion/);
@@ -56,8 +56,8 @@ async function fixture({online=false,items={},pos={x:-450,z:-52},hour=16,languag
  return {root,game,requests,frame,store,listeners,titles,directory:()=>section.directory(root,{openApp(){}}),mount:async leisure=>{section.mount(root,{overlay:{setTitle:title=>titles.push(title)}}, {leisure});await new Promise(resolve=>setImmediate(resolve));},find:cls=>all(root).find(e=>e.className.split(' ').includes(cls)),buttons:()=>all(root).filter(e=>e.tagName==='button'),cleanup(){section.unmount();controller.destroy();for(const[k,v]of Object.entries(originals))globalThis[k]=v;}};
 }
 
-test('fishing executes the missing-gear render and disables casting without invented online money',async()=>{
- const f=await fixture({online:true});try{const pending=f.mount('fish');assert.doesNotMatch(text(f.root),/40.000|Ví|12.000/,'initial online render must not flash the solo wallet');await pending;assert.equal(f.find('hobby-primary').disabled,true);assert.match(text(f.root),/Thiếu/);assert.doesNotMatch(text(f.root),/40.000|Ví|12.000/);}finally{f.cleanup();}
+test('fishing commerce renders missing gear without gameplay or invented online money',async()=>{
+ const f=await fixture({online:true});try{const pending=f.mount('fish');assert.doesNotMatch(text(f.root),/40.000|Ví|12.000/,'initial online render must not flash the solo wallet');await pending;assert.equal(f.find('hobby-fishing-field'),undefined);assert.equal(f.buttons().some(b=>b.dataset.coach==='life.fish.cast'),false);assert.match(text(f.root),/Thiếu/);assert.doesNotMatch(text(f.root),/40.000|Ví|12.000/);}finally{f.cleanup();}
 });
 
 test('kite fly sends the authored field ID, respects weather, and keeps the buy path',async()=>{
@@ -74,14 +74,9 @@ test('check-in renders the real ten stamps, a current place and executes its ori
  const f=await fixture({pos:{x:40,z:45}});try{await f.mount('photo');assert.match(text(f.root),/0\/10/);assert.equal(all(f.find('hobby-stamps')).filter(e=>e.attrs.role==='listitem').length,10);assert.ok(f.buttons().every(e=>all(e).slice(1).every(child=>child.tagName!=='button')),'route tiles must not contain nested buttons');const stamp=f.buttons().find(e=>e.dataset.coach==='life.checkin');await stamp.onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});assert.match(text(f.root),/1\/10/);assert.match(text(f.root),/Đã đóng dấu/);assert.doesNotMatch(text(f.root),/\?\?/);assert.ok(f.buttons().some(e=>e.textContent==='Chụp ảnh'));}finally{f.cleanup();}
 });
 
-test('fishing follows cast time, shows the bite action, reels with focused Space and shows only an actual caught fish',async()=>{
- const f=await fixture({items:{life2_rod:1,life2_bait:5}}),originalNow=Date.now;let clock=100000;Date.now=()=>clock;
- try{
-  await f.mount('fish');f.find('hobby-primary').onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});await new Promise(resolve=>setImmediate(resolve));assert.equal(f.find('hobby-fishing-field').dataset.phase,'waiting');
-  clock+=3300;f.frame(.016);assert.equal(f.find('hobby-primary').textContent,'Giật ngay!');f.find('hobby-primary').onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});assert.ok(f.find('hobby-reel'));
-  let prevented=false;f.find('hobby-primary').onkeydown({key:' ',preventDefault(){prevented=true;}});assert.equal(prevented,true);f.frame(.6);await new Promise(resolve=>setImmediate(resolve));
-  assert.match(text(f.find('hobby-caught')),/Cá/);assert.match(text(f.root),/Đã cất vào túi/);assert.equal(f.find('hobby-fishing-field').dataset.phase,'idle');
- }finally{Date.now=originalNow;f.cleanup();}
+test('fishing commerce routes to a real bank and keeps gear and bag without cast controls',async()=>{
+ const f=await fixture({items:{life2_rod:1,life2_bait:5,fish_ca_doi:2}});
+ try{await f.mount('fish');assert.ok(f.find('hobby-gear'));assert.ok(f.find('hobby-bag'));assert.match(text(f.root),/2 con/);assert.ok(f.buttons().some(b=>b.textContent==='Tới điểm câu'));assert.equal(f.find('hobby-fishing-field'),undefined);assert.ok(!f.buttons().some(b=>/Thả mồi|Giật ngay|Giữ để kéo/.test(b.textContent||'')));}finally{f.cleanup();}
 });
 
 test('procedural hobby cues obey mute/master/SFX settings and release their AudioContext',()=>{
@@ -93,9 +88,9 @@ test('procedural hobby cues obey mute/master/SFX settings and release their Audi
 });
 
 test('fishing, kite and check-in retain authoritative state and immediate controls',()=>{
-  for(const marker of ["command('cast'","command('reel'","command('buy'","command('sell'","command('stamp'","action:'kite_stop'",'castPhase','kiteWeatherOk'])assert.match(life2,new RegExp(marker.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
+  for(const marker of ["command('buy'","command('sell'","command('stamp'","action:'kite_stop'",'castPhase','kiteWeatherOk'])assert.match(life2,new RegExp(marker.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
   assert.match(life2,/bindActivityInput/);
-  assert.match(life2,/life\.fish\.cast/);
+  const world=fs.readFileSync(new URL('../js/hobby/fish_world.js',import.meta.url),'utf8'),machine=fs.readFileSync(new URL('../js/hobby/fish_state.js',import.meta.url),'utf8');assert.match(world,/life\.fish\.cast/);assert.match(machine,/command\('cast'/);assert.match(machine,/command\('reel'/);
   assert.match(life2,/life\.kite\.fly/);
   assert.match(life2,/life\.checkin/);
   assert.doesNotMatch(life2,/4\/12|Bán hôm nay 2\/10|Cá trắm · 1,8 kg/,'sample-only design values must not be invented in the live view');
@@ -145,14 +140,6 @@ test('a 60Hz kite hold writes its rounded target at most eight times per second'
  }finally{f.cleanup();}
 });
 
-test('the real reel updates its accessible meter in bounded steps before the catch receipt',async()=>{
- const f=await fixture({items:{life2_rod:1,life2_bait:5}}),originalNow=Date.now;let clock=100000;Date.now=()=>clock;
- try{
-  await f.mount('fish');f.find('hobby-primary').onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});await new Promise(r=>setImmediate(r));
-  clock+=3300;f.frame(0);f.find('hobby-primary').onpointerdown({button:0,pointerType:'mouse',preventDefault(){}});
-  const meter=f.find('hobby-reel'),fill=meter.firstElementChild;let value=fill.style.width,writes=0;
-  Object.defineProperty(fill.style,'width',{get:()=>value,set:v=>{writes++;value=v;},configurable:true});
-  f.find('hobby-primary').onkeydown({key:' ',preventDefault(){}});for(let i=0;i<60;i++)f.frame(1/60);await new Promise(r=>setImmediate(r));
-  assert.equal(value,'100%');assert.equal(meter.attrs['aria-valuenow'],'100');assert.ok(writes>=9&&writes<=12,String(writes));assert.ok(f.find('hobby-caught'));
- }finally{Date.now=originalNow;f.cleanup();}
+test('world HUD owns the progress ring and writes only changed values',()=>{
+ const world=fs.readFileSync(new URL('../js/hobby/fish_world.js',import.meta.url),'utf8');assert.match(world,/n!==shownProgress/);assert.match(world,/--fish-progress/);assert.match(world,/aria-valuenow/);assert.doesNotMatch(life2,/hobby-reel|holdingReel|paintFishing/);
 });

@@ -1,0 +1,40 @@
+/* Claude Design, Phố Cảng: P6a. Tokens own both Phượng Hạ and Cảng Đêm. */
+body.hobby-active #ctxBtn{visibility:hidden;pointer-events:none}
+#hobbyHud[data-hobby="fish"]{--fish-progress:0%;position:fixed;z-index:var(--z-hud);right:24px;bottom:30px;width:264px;max-width:calc(100vw - 24px);display:grid;grid-template-columns:1fr 64px 44px;gap:10px;align-items:center;color:var(--ink);font:600 14px/1.35 var(--font-ui);pointer-events:none;box-sizing:border-box}
+#hobbyHud>*{pointer-events:auto;box-sizing:border-box}
+#hobbyHud .fish-status{grid-column:1/-1;justify-self:end;max-width:100%;min-height:36px;margin:0;display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--glass-solid);border:1px solid var(--line);border-radius:var(--radius-pill,999px);box-shadow:var(--shadow-1);overflow-wrap:anywhere}
+#hobbyHud .fish-primary{grid-column:2;width:64px;height:64px;padding:4px;border:0;border-radius:50%;background:conic-gradient(var(--teal) var(--fish-progress),var(--accent-soft) 0);color:var(--on-accent);box-shadow:var(--glow-accent);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+#hobbyHud .fish-primary-inner{width:100%;height:100%;border:2px solid var(--glass-solid);border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--accent);font:800 13px/1.1 var(--font-display);padding:4px;box-sizing:border-box}
+#hobbyHud .fish-primary:disabled{cursor:default;box-shadow:var(--shadow-1)}
+#hobbyHud .fish-primary:disabled .fish-primary-inner{background:var(--glass-solid);color:var(--ink-2)}
+#hobbyHud .fish-exit{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--glass-solid);color:var(--ink);display:grid;place-items:center;box-shadow:var(--shadow-1);cursor:pointer}
+#hobbyHud button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+#hobbyHud .fish-hint{grid-column:1/-1;justify-self:end;font:500 12px/1.5 var(--font-ui);background:var(--glass-solid);padding:4px 10px;border-radius:var(--radius-pill,999px);color:var(--ink-2);margin:0}
+#hobbyHud[data-phase="bite"] .fish-status{background:var(--sun);color:var(--on-sun);border-color:var(--sun)}
+#hobbyHud[data-phase="run"] .fish-status{color:var(--alert)}
+#hobbyHud .fish-status img{width:20px;height:20px;flex-shrink:0}
+#hobbyHud .fish-reward{position:absolute;right:0;bottom:calc(100% + 10px);width:100%;grid-column:1/-1;display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--radius-card,20px);background:var(--glass-solid);box-shadow:var(--shadow-2)}
+#hobbyHud .fish-reward img{width:64px;height:52px;object-fit:contain}
+#hobbyHud .fish-reward strong{font:800 20px/1.2 var(--font-display)}
+#hobbyHud .fish-market{grid-column:1/3;min-height:44px;border:1px solid var(--line);border-radius:var(--radius-pill,999px);background:var(--glass-solid);color:var(--accent-ink);font:600 14px var(--font-ui);padding:8px 14px;cursor:pointer}
+#hobbyHud[data-touch="true"]{right:var(--fish-right,16px);bottom:var(--fish-bottom,110px);width:250px;grid-template-columns:1fr 44px 64px}
+#hobbyHud[data-touch="true"] .fish-primary{grid-column:3;grid-row:2}
+#hobbyHud[data-touch="true"] .fish-exit{grid-column:2;grid-row:2}
+#hobbyHud[data-touch="true"] .fish-hint{display:none}
+#hobbyHud [hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){#hobbyHud .fish-primary-inner{transition:background 150ms ease,color 150ms ease}#hobbyHud .fish-reward{animation:fish-reward-in 260ms cubic-bezier(.2,.8,.2,1)}@keyframes fish-reward-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}}
+@media (prefers-reduced-motion:reduce){#hobbyHud *{animation:none!important;transition:none!important}}
+html[data-motion="reduced"] #hobbyHud *{animation:none!important;transition:none!important}
+#hobbyHud .fish-primary-inner{flex-direction:column;gap:1px}
+#hobbyHud .fish-primary-inner img{width:20px;height:20px;filter:brightness(0) invert(1)}
+html[data-theme="night"] #hobbyHud .fish-primary-inner img{filter:brightness(0)}
+html[data-theme="night"] #hobbyHud .fish-status img{filter:brightness(0) invert(1)}
+#hobbyHud[data-phase="gear"] .fish-exit{grid-column:3;grid-row:2;justify-self:end}
+/* P6: leave the bank and the float unobstructed; movement input still works. */
+body.hobby-active :is(#hud,#prompt,#banner,.u3-touch-chat){visibility:hidden;pointer-events:none}
+body.hobby-active #touchControls>:not(#joystick){visibility:hidden;pointer-events:none}
+body.hobby-active :is(#resident-coach,#coach-overlay){visibility:hidden;pointer-events:none}
+
+#hobbyHud .fish-primary:disabled img{filter:brightness(0);opacity:.55}
+html[data-theme="night"] #hobbyHud .fish-primary:disabled img{filter:brightness(0) invert(1)}
+body.hobby-active #hud{display:none!important}

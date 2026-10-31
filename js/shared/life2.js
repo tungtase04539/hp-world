@@ -12,14 +12,8 @@ export const GEAR = Object.freeze({rod:{id:'life2_rod',price:12000},bait:{id:'li
 ]});
 export const FISH_DAILY_CAP = 12000; // nhịp Vừa, gồm tổng tiền bán cá/ngày VN
 export const MARKET = Object.freeze({id:'tam_bac_market',vi:'Chợ Sắt',en:'Chợ Sắt',x:-1056,z:210});
-export const FISHING_SPOTS = Object.freeze([
-  {id:'tam_bac_ke_1',vi:'Kè sông Tam Bạc',en:'Tam Bạc riverbank',river:'Sông Tam Bạc',x:-450,z:-52,waterDz:-1},
-  {id:'tam_bac_ke_2',vi:'Bến Tam Bạc',en:'Tam Bạc landing',river:'Sông Tam Bạc',x:-600,z:-13,waterDz:-1},
-  {id:'tam_bac_ke_3',vi:'Kè Tam Bạc phía chợ',en:'Tam Bạc market riverbank',river:'Sông Tam Bạc',x:-900,z:-47,waterDz:1},
-  {id:'cam_ben_1',vi:'Bến sông Cấm',en:'Cấm River landing',river:'Sông Cấm',x:300,z:-1312,waterDz:1},
-  {id:'cam_ben_2',vi:'Kè sông Cấm',en:'Cấm River bank',river:'Sông Cấm',x:600,z:-1422,waterDz:1},
-  {id:'lach_tray_ke_1',vi:'Kè sông Lạch Tray',en:'Lạch Tray riverbank',river:'Sông Lạch Tray',x:-3000,z:3555,waterDz:-1},
-]);
+import {FISHING_SPOTS} from './fish_spots.js';
+export {FISHING_SPOTS} from './fish_spots.js';
 export const KITE_FIELDS = Object.freeze([
   {id:'square',vi:'Quảng trường Nhà hát lớn',en:'Opera House Square',x:60,z:80},
   {id:'river',vi:'Bãi ven sông Cấm',en:'Cấm River field',x:300,z:-1320},
@@ -45,4 +39,17 @@ export function castPhase(cast,now){
  if(!cast||!Number.isFinite(now))return 'unsynced';
  if(now<Date.parse(cast.biteAt))return 'waiting';
  return now<=Date.parse(cast.expiresAt)?'bite':'expired';
+}
+// randomInt(max) matches node:crypto and the solo adapter; economy still has one bait.
+export function biteDelayMs(randomInt,{hour,kind,baitId}){
+ const h=((Number(hour)||0)%24+24)%24;
+ const time=h>=5&&h<7||h>=17&&h<19?.7:h>=11&&h<14?1.25:h>=20||h<4?.9:1;
+ const water=kind==='lake'?.85:kind==='canal'?1.1:1;
+ const bait=baitId===GEAR.bait.id?1:1;
+ return Math.max(3000,Math.min(15000,Math.round((4000+randomInt(6001))*time*water*bait)));
+}
+const FISH_WEIGHTS=Object.freeze({river:[35,20,15,30],lake:[10,40,35,15],canal:[15,35,20,30]});
+export function pickFish(randomInt,kind){
+ const weights=FISH_WEIGHTS[kind]||FISH_WEIGHTS.river;let n=randomInt(100);
+ for(let i=0;i<FISH.length;i++){n-=weights[i];if(n<0)return FISH[i];}return FISH[FISH.length-1];
 }
