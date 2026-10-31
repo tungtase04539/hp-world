@@ -56,12 +56,12 @@ export function cityxDistance(tile,p) {
   return Math.hypot(Math.max(tile.x*CITYX_TILE-p.x,0,p.x-(tile.x+1)*CITYX_TILE),
     Math.max(tile.z*CITYX_TILE-p.z,0,p.z-(tile.z+1)*CITYX_TILE));
 }
-export function cityxSelect(tiles,player,camera,tier,resident=new Set()) {
+export function cityxSelect(tiles,player,camera,tier,resident=new Set(),priorityKey=cityxKey(player.x,player.z)) {
   if(camera.y>1000)return [];
   const budget=cityxBudget(tier),used={cells:0,triangles:0,calls:0,bytes:0};
   return tiles.map(t=>{
     const pd=cityxDistance(t,player),cd=cityxDistance(t,camera);
-    const own=t.key===cityxKey(player.x,player.z),bonus=resident.has(t.key)?CITYX_TILE*.1:0,base=Math.min(pd,cd+CITYX_TILE*.75);
+    const own=t.key===priorityKey,bonus=resident.has(t.key)?CITYX_TILE*.1:0,base=Math.min(pd,cd+CITYX_TILE*.75);
     return {...t,d:Math.min(pd,cd),priority:own?-1e9:pd<60?pd-1e6:base-bonus};
   }).filter(t=>t.d<budget.radius+(resident.has(t.key)?CITYX_TILE*.35:0))
     .sort((a,b)=>a.priority-b.priority||a.x-b.x||a.z-b.z)

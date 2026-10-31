@@ -6,12 +6,12 @@ import {manualClock, flushMicrotasks} from './helpers/cityx_clock.mjs';
 
 const a = {key: '0,0', x: 0, z: 0, triangles: 10, calls: 1, bytes: 100, downloadBytes: 8 * 1024 * 1024};
 const b = {...a, key: '1,0', x: 1};
-const player = {x: 225, z: 225}, entered = {x: 451, z: 225};
+const player = {x: 225, z: 225}, entered = {x: 465, z: 225};
 const camera = p => ({...p, y: 8});
 const build = function* (tile) { return {value: {dispose() {}}, cost: tile}; };
 const timing = clock => ({now: clock.now, setTimer: clock.setTimer, clearTimer: clock.clearTimer});
 
-for (const stage of ['request', 'build']) test(`own tile pre-empts a still-wanted neighbour ${stage} in the same update`, async () => {
+for (const stage of ['request', 'build']) test(`15 m inside the own tile pre-empts a still-wanted neighbour ${stage} in the same update`, async () => {
   const clock = manualClock(), requests = []; let disposed = 0, rejectCompile;
   const loader = createCityxLoader({tier: 0, tiles: [a, b], ...timing(clock),
     load(tile, signal, progress) {
@@ -28,6 +28,9 @@ for (const stage of ['request', 'build']) test(`own tile pre-empts a still-wante
   loader.update(player, camera(player)); await flushMicrotasks();
   if (stage === 'build') { requests[0].resolve({}); await flushMicrotasks(); loader.pump(); }
   clock.advance(1000);
+  const edge = {x: 455, z: 225}; loader.update(edge, camera(edge));
+  assert.equal(loader.stats().pending, a.key, '5 m into the new cell preserves pending IO and builds');
+  assert.equal(loader.stats().cancelled, 0);
   assert.ok(cityxSelect([a, b], entered, camera(entered), 0, new Set([a.key])).some(t => t.key === a.key));
   loader.update(entered, camera(entered));
   assert.equal(loader.stats().pending, b.key, 'the new own task is scheduled before update returns');
@@ -36,9 +39,14 @@ for (const stage of ['request', 'build']) test(`own tile pre-empts a still-wante
   assert.equal(stage === 'build' ? disposed : +requests[0].signal.aborted, 1);
   assert.equal(loader.stats().cancelled, 1);
   const timers = [...clock.timers.keys()];
-  requests[0].progress(9000); requests[0].reject(Error('obsolete IO'));
-  rejectCompile?.(Error('obsolete shader')); await flushMicrotasks();
+  requests[0].progress(9000);
+  // Check before full progress or rejection can clear a wrongly re-armed timer.
   assert.deepEqual([...clock.timers.keys()], timers, 'obsolete progress cannot re-arm a timer');
+  requests[0].progress(a.downloadBytes);
+  assert.deepEqual([...clock.timers.keys()], timers, 'obsolete full progress cannot change timers');
+  requests[0].reject(Error('obsolete IO'));
+  rejectCompile?.(Error('obsolete shader')); await flushMicrotasks();
+  assert.deepEqual([...clock.timers.keys()], timers, 'obsolete completions cannot change timers');
   assert.deepEqual(loader.stats().errors, []); assert.equal(loader.stats().timeouts, 0);
   requests[1].resolve({}); await flushMicrotasks(); loader.pump();
   loader.update(entered, camera(entered)); await flushMicrotasks();
@@ -63,20 +71,21 @@ test('progress-aware IO aborts after 15 seconds without bytes, including stalled
   }
 });
 
-test('slow ongoing progress survives until the hard byte-scaled total cap', async () => {
-  assert.equal(cityxLoadTimeout({}), 20000);
-  assert.equal(cityxLoadTimeout({downloadBytes: 512 * 1024}), 28000);
-  assert.equal(cityxLoadTimeout(a), 60000);
+test('ongoing progress uses a wide 300-second fallback independent of packed size', async () => {
+  assert.equal(cityxLoadTimeout({}), 300000);
+  assert.equal(cityxLoadTimeout({downloadBytes: 512 * 1024}), 300000);
+  assert.equal(cityxLoadTimeout(a), 300000);
+  assert.equal(cityxLoadTimeout(a, 1000), 300000, 'injection cannot restore an unsafe short cap');
   const clock = manualClock(); let signal, progress;
   const loader = createCityxLoader({tier: 0, tiles: [a], ...timing(clock),
     load(tile, s, p) { signal = s; progress = p; p(0); return new Promise(() => {}); }, build, publish() {}, remove() {}});
   loader.update(player, camera(player)); await flushMicrotasks();
-  for (let seconds = 10; seconds <= 50; seconds += 10) {
+  for (let seconds = 10; seconds <= 290; seconds += 10) {
     clock.advance(seconds * 1000); progress(seconds); assert.equal(signal.aborted, false);
   }
-  clock.advance(59999); assert.equal(signal.aborted, false);
-  clock.advance(60000); assert.equal(signal.aborted, true);
-  assert.equal(loader.stats().timeouts, 1); assert.match(loader.stats().errors[0], /timeout after 60000 ms/);
+  clock.advance(299999); assert.equal(signal.aborted, false);
+  clock.advance(300000); assert.equal(signal.aborted, true);
+  assert.equal(loader.stats().timeouts, 1); assert.match(loader.stats().errors[0], /timeout after 300000 ms/);
   assert.equal(clock.timers.size, 0); loader.dispose();
 });
 
@@ -86,11 +95,11 @@ test('injected IO without progress uses only its total deadline', async () => {
     load(tile, s) { signal = s; return new Promise(() => {}); }, build, publish() {}, remove() {}});
   loader.update(player, camera(player)); await flushMicrotasks();
   assert.equal(clock.timers.size, 1);
-  clock.advance(59999); assert.equal(signal.aborted, false);
-  clock.advance(60000); assert.equal(signal.aborted, true); loader.dispose();
+  clock.advance(299999); assert.equal(signal.aborted, false);
+  clock.advance(300000); assert.equal(signal.aborted, true); loader.dispose();
 });
 
-test('one successful load lowers every outstanding retry to retryMs even before publication', async () => {
+test('one successful load lowers outstanding IO retries to retryMs even before publication', async () => {
   const clock = manualClock(), requests = [], c = {...a, key: '2,0', x: 2}; let wanted = [a];
   const outside = {x: -1000, z: 225};
   const loader = createCityxLoader({tier: 0, tiles: [a, b, c], ...timing(clock), select: () => wanted,
