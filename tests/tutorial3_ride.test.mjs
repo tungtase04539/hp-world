@@ -24,6 +24,13 @@ test('scripted routes follow directed public road edges and right-hand lanes det
     assert.deepEqual(ridePoint(route, 2), ridePoint(route, 1));
   }
 });
+
+test('ride routing skips orphan graph nodes after sub-metre node contraction', () => {
+  const route = rideRoute({ x: 564.3, z: 138 }, { x: 0, z: 0 });
+  assert.ok(route.length > 800 && route.length < 1000, `unexpected route length ${route.length}`);
+  assert.ok(route.legs.length > 0);
+  assert.ok(route.legs.every(({ edge }) => edge && edge.L > 0));
+});
 import fs from 'node:fs';
 import { createTutorial3Ride } from '../server/src/game/tutorial3_ride.js';
 

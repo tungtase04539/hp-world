@@ -20,6 +20,10 @@ let graph;
 export function rideRoute(from, to) {
   graph ??= buildRoadGraph(ROADS_DT);
   const nearest = p => graph.nodes.reduce((a, n, i) => {
+    // Sub-metre graph contraction can leave a placeholder node with no
+    // drivable outgoing edge.  It is not a valid snap point for a directed
+    // ride, even when it happens to be geometrically closest.
+    if (!n.out?.length) return a;
     const d = Math.hypot(n.x - p.x, n.z - p.z);
     return d < a.d ? { i, d } : a;
   }, { i: 0, d: Infinity }).i;

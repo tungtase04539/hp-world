@@ -22,7 +22,7 @@ const Q = 1.5;   // lượng tử gom đỉnh (m)
 
 const LV_TOL = 1.0;   // lệch cao độ mặt đường tối đa để 2 tuyến được nối (m)
 
-export function buildRoadGraph(roads, { radius = 1600, margin = 80, groundLevel = 2.11, includeFootways = false } = {}) {
+export function buildRoadGraph(roads, { radius = 1600, margin = 80, groundLevel = 2.11, includeFootways = false, junctions = [] } = {}) {
   const t0 = (typeof performance !== 'undefined' ? performance : Date).now();
   const R2 = (radius + margin) * (radius + margin);
   const G0 = groundLevel;
@@ -127,6 +127,11 @@ export function buildRoadGraph(roads, { radius = 1600, margin = 80, groundLevel 
   }
   // --- 4. nút (khoá = ô lượng tử 1,5 m + CỤM CAO ĐỘ: 2 tuyến khác tầng có đỉnh trùng ô → 2 nút riêng) ---
   const qk = (x, z) => `${Math.round(x / Q)},${Math.round(z / Q)}`;
+  // A painted signal may lie at an existing interior vertex touched by just one
+  // polyline. T insertion skips bridge-trimmed ends, so useAt alone never splits
+  // that vertex (DBP/HVT). Pin it without reconnecting any trimmed/elevated road.
+  const signalVertices=new Set();
+  for(const j of junctions)if(j.signal)for(const l of lines)for(const p of l.pts)if(Math.hypot(p[0]-j.x,p[1]-j.z)<1.6&&Math.abs(lvOf(p)-(j.h??2)-.11)<=LV_TOL)signalVertices.add(qk(p[0],p[1]));
   const use = new Map();   // key → [{y, n}]: số polyline chạm theo cụm cao độ
   const slot = (arr, y) => { for (const s of arr) if (Math.abs(s.y - y) <= LV_TOL) return s; return null; };
   for (const l of lines) {
@@ -147,12 +152,16 @@ export function buildRoadGraph(roads, { radius = 1600, margin = 80, groundLevel 
     return n;
   };
   const edges = [];
+  // A sub-metre piece between two nodes is no drivable edge, but its two nodes
+  // are one physical junction: contract them instead of disconnecting a road.
+  const pieces = [], parent = [];
+  const find = (n) => { while (parent[n] != null && parent[n] !== n) n = parent[n]; return n; };
   for (const l of lines) {
     let start = 0;
     for (let k = 1; k < l.pts.length; k++) {
       const isEnd = k === l.pts.length - 1;
       const closed = Math.hypot(l.pts[0][0]-l.pts[l.pts.length-1][0],l.pts[0][1]-l.pts[l.pts.length-1][1])<1;
-      if (!isEnd && useAt(l.pts[k]) < 2 && !(closed && k===Math.floor(l.pts.length/2))) continue;
+      if (!isEnd && useAt(l.pts[k]) < 2 && !signalVertices.has(qk(l.pts[k][0],l.pts[k][1])) && !(closed && k===Math.floor(l.pts.length/2))) continue;
       const pts = l.pts.slice(start, k + 1);
       start = k;
       // bỏ đỉnh trùng liên tiếp
@@ -161,6 +170,23 @@ export function buildRoadGraph(roads, { radius = 1600, margin = 80, groundLevel 
       if (P.length < 2) continue;
       const a = nodeAt(P[0][0], P[0][1], lvOf(P[0])), b = nodeAt(P[P.length - 1][0], P[P.length - 1][1], lvOf(P[P.length - 1]));
       if (a === b) continue;
+      let len = 0; for (let i = 1; i < P.length; i++) len += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+      pieces.push({ l, P, a, b, short: len < 1 });
+    }
+  }
+  const degree = new Map();
+  for (const q of pieces) if (!q.short) for (const n of [q.a, q.b]) degree.set(n, (degree.get(n) || 0) + 1);
+  for (const q of pieces) if (q.short) {
+    const ra = find(q.a), rb = find(q.b); if (ra === rb) continue;
+    if ((degree.get(rb) || 0) > (degree.get(ra) || 0)) parent[ra] = rb; else parent[rb] = ra;
+  }
+  for (const { l, P, a: a0, b: b0, short } of pieces) {
+    {
+      if (short) continue;
+      const a = find(a0), b = find(b0);
+      if (a === b) continue;
+      if (a !== a0) P[0] = [nodes[a].x, nodes[a].z, P[0][2]];
+      if (b !== b0) P[P.length - 1] = [nodes[b].x, nodes[b].z, P[P.length - 1][2]];
       const xs = new Float32Array(P.length), zs = new Float32Array(P.length), cum = new Float32Array(P.length);
       const ys = l.lvl ? new Float32Array(P.length) : null;
       for (let i = 0; i < P.length; i++) {
