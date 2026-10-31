@@ -1753,6 +1753,24 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
         node_modules (--deps chỉ root/server; esbuild/playwright-core toàn cục qua NODE_PATH/symlink như AGENTS.md). Test gốc dùng
         `tests/ld_feedback_server_loader.mjs` cần tác tử tự đặt `HPW_SERVER_DEPS=/work/repo/server` (env Codex chỉ core + set).
         `--memory` ≥ 4g với `--deps`; thêm `--assets lite` thì ≥ ~6,2g.
+    - 31/10 NGOẠI LỆ ẢNH UI `assets/uikit/activities/` (f5f3921b + vá phản biện một vòng). Luật chung: tệp MỚI dưới assets/ hoặc assets_lite/
+      bị từ chối; riêng tiền tố này (đúng chữ thường) cho tệp mới khi: đuôi `svg|png|webp|md|json` (chữ thường), sâu ≤ 3 cấp, tên chỉ
+      `[A-Za-z0-9._-]`, không bắt đầu bằng chấm (`allowedNewAsset` — CHỈ xét đường dẫn, trong inspectPatch). NỘI DUNG kiểm trên CÂY SAU
+      APPLY trong importPatch (`uikitBlobDenied`, áp cho cả tệp thêm lẫn sửa dưới tiền tố, mọi kiểu chữ): chế độ 100644, ≤ 200 KB/tệp
+      (`git cat-file -s`), ≤ 300 tệp và ≤ 16 MB mỗi lượt nhập; PNG/WebP đúng chữ ký; JSON phải `JSON.parse` được; md UTF-8 không thẻ HTML
+      và không `javascript:`/`data:`; SVG UTF-8 qua `svgUnsafe`: DANH SÁCH TRẮNG phần tử (hình, gradient, mask/clip/pattern/marker, filter fe*
+      trừ feImage, text/tspan/textPath, style, use, animate/animateTransform/animateMotion — KHÔNG script, a, image, foreignObject, set,
+      metadata, tiền tố namespace), cấm `<!` (DOCTYPE/ENTITY/CDATA), `<?` ngoài khai báo xml đầu tệp (xml-stylesheet), thực thể ngoài 5 tên
+      chuẩn + `&#…;`, mọi thuộc tính `on…=` (cả sau `"`/`/`/xuống dòng), `href` không phải `"#id"`, `url(` không phải `#`, dấu `\` (thoát CSS),
+      `javascript:`/`data:`/`@import`/`@font-face`/`image-set(`/`expression(` (sau khi giải `&#…;` và bỏ khoảng trắng), animate nhắm href/on….
+      Lý do chặt: tệp phục vụ CÙNG ORIGIN game (Pages chỉ có nosniff, không CSP) ⇒ mở thẳng URL .svg là chạy script trong origin game;
+      game hiện CHƯA tải ảnh nào dưới assets/uikit (không `<img>` cũng không innerHTML), mã sau này có thể nhúng nội tuyến.
+      BÀI HỌC (bản đầu f5f3921b đọc patch theo dòng — cả 15/15 cách lách thử đều nhập được, kiểm bằng patch thật): `delta N` thay `literal N`
+      (tệp mới vẫn apply được từ ảnh rỗng, cần dòng index đủ 40 hex), `literal N\r`, `copy from` tệp base lớn (không có dữ liệu nhị phân),
+      header `diff --git "a/…" "b/…"` hoặc diff không có `diff --git` (không gán được tệp ⇒ bỏ qua hết), thuộc tính tách dòng/sau ngoặc,
+      `<x:script>`, thực thể DTD dựng `<script>`, `&#106;avascript:`, `\75 rl(`, PNG giả là HTML. ⇒ Đừng bao giờ kiểm NỘI DUNG từ chữ
+      của patch; đọc blob của cây sau apply. Test: `tests/ai/box_codex.test.mjs` 3 bài (đường dẫn; svgUnsafe/uikitBlobDenied 27 ca xấu;
+      importPatch thật với delta/literal\r/copy/ngoặc kép/diff thường/PNG giả + ca sạch) — bộ 82 bài: 79 đạt + 3 bỏ qua.
   - Nền chung: `ds_lib.mjs` (`runDsCc` luôn chạy `--model flash`), `ds_cc.mjs` (Claude Code + DeepSeek, hồ sơ read/research/test/edit, `--deny`, `--no-lessons`; hồ sơ test cho phép cả `node --import ./tests/net/register.mjs --test …` — thiếu nó thì cả 6 ứng viên sóng A Đợt 1 không tự chạy được tests/net), `ds_min.mjs` (API trực tiếp + lá chắn).
 - **Số cốt lõi** (bộ đo 27 lần chạy thật trên MP-1/MP-2/MP-2b, `C:/Users/Admin/hp-world-work/collab/`):
   - Sửa lỗi một mình (F1): 5/6, $0,01–0,06 mỗi lỗi.

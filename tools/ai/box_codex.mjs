@@ -289,18 +289,71 @@ function trackedInBase(repo, baseSha, paths) {
 // blob có OID trùng một blob asset đã gửi (denyOids — bản sao đổi tên/đổi chỗ như js/x.ogg), kiểm cả dòng `index` của patch lẫn cây sau apply.
 export const ASSET_ROOTS = new Set(['assets', 'assets_lite']);
 // Ngoại lệ hẹp (31/10, ảnh UI của Claude Design cho hoạt động 3D): cho tệp MỚI dưới đúng assets/uikit/activities/
-// — tiền tố đúng chữ thường (thư mục mới, không có tệp gitignore cục bộ để đè), đuôi svg/png/webp/md/json, sâu ≤3 cấp, mỗi tệp ≤200 KB,
-// SVG không có script/handler/javascript:/tham chiếu ngoài. Các chặn khác (glb, denyPaths, OID asset) vẫn áp như thường.
+// — tiền tố đúng chữ thường (thư mục mới, không có tệp gitignore cục bộ để đè), đuôi svg/png/webp/md/json, sâu ≤3 cấp.
+// inspectPatch chỉ xét ĐƯỜNG DẪN (allowedNewAsset); NỘI DUNG kiểm trên CÂY SAU APPLY (uikitBlobDenied trong importPatch) — không đọc
+// patch vì patch thù địch lách được mọi phép đọc dòng (vá phản biện 31/10: `delta` thay `literal`, `literal N\r`, copy/rename từ tệp base,
+// header diff có ngoặc kép hoặc diff không có `diff --git`, thuộc tính tách dòng). Các chặn khác (glb, denyPaths, OID asset) vẫn áp.
 export const ALLOW_NEW_ASSET_PREFIX = 'assets/uikit/activities/';
-export function allowedNewAsset(p, info = {}) {
+export const UIKIT_LIMITS = { fileBytes: 200 * 1024, files: 300, totalBytes: 16 << 20 };
+export function allowedNewAsset(p) {
   if (!p.startsWith(ALLOW_NEW_ASSET_PREFIX)) return false;   // tiền tố đúng chữ thường; thư mục mới, không có bản cục bộ bị gitignore để đè
   if (!/\.(svg|png|webp|md|json)$/.test(p)) return false;
   const rest = p.slice(ALLOW_NEW_ASSET_PREFIX.length);
-  if (!rest || rest.split('/').length > 3 || rest.split('/').some((x) => !x || x.startsWith('.'))) return false;
-  if (info.bytes != null && info.bytes > 200 * 1024) return false;
-  if (info.lines != null && info.lines > 4000) return false;
-  if (p.endsWith('.svg') && info.svgBad) return false;
+  if (!rest || rest.split('/').length > 3 || rest.split('/').some((x) => !x || x.startsWith('.') || !/^[A-Za-z0-9._-]+$/.test(x))) return false; // chỉ ASCII
   return true;
+}
+// SVG: danh sách TRẮNG phần tử + cấm mọi đường thực thi/tải ngoài. Tệp phục vụ CÙNG ORIGIN với game (không CSP) ⇒ mở thẳng URL .svg
+// là chạy script trong origin game; game hiện chưa dùng ảnh nào ở đây, mã sau này có thể nhúng nội tuyến (innerHTML) ⇒ quy tắc chặt.
+const SVG_ELEMENTS = new Set(['svg', 'g', 'defs', 'symbol', 'use', 'title', 'desc', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon',
+  'text', 'tspan', 'textpath', 'lineargradient', 'radialgradient', 'stop', 'clippath', 'mask', 'pattern', 'marker', 'filter', 'style',
+  'animate', 'animatetransform', 'animatemotion', 'mpath', 'feblend', 'fecolormatrix', 'fecomponenttransfer', 'fecomposite', 'feconvolvematrix',
+  'fediffuselighting', 'fedisplacementmap', 'fedistantlight', 'fedropshadow', 'feflood', 'fefunca', 'fefuncb', 'fefuncg', 'fefuncr',
+  'fegaussianblur', 'femerge', 'femergenode', 'femorphology', 'feoffset', 'fepointlight', 'fespecularlighting', 'fespotlight', 'fetile', 'feturbulence']);
+const xmlDecode = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (m, e) => {
+  const l = e.toLowerCase(); if (l[0] !== '#') return { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }[l];
+  const n = l[1] === 'x' ? parseInt(l.slice(2), 16) : parseInt(l.slice(1), 10); return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : '�';
+});
+export function svgUnsafe(src) {
+  let s = src.replace(/^﻿/, '');
+  const decl = s.match(/^<\?xml\s[^<>?]*\?>/);
+  if (decl) { if (/encoding/i.test(decl[0]) && !/encoding\s*=\s*["']utf-?8["']/i.test(decl[0])) return 'encoding khác UTF-8'; s = s.slice(decl[0].length); }
+  if (s.includes('<?')) return 'chỉ thị xử lý <?…?> (xml-stylesheet…)';
+  let bad = null;
+  s = s.replace(/<!--([\s\S]*?)-->/g, (m, b) => { if (/--|[<>]/.test(b)) bad = 'chú thích chứa -- hoặc < > (lệch bộ phân tích HTML/XML)'; return ' '; });
+  if (bad) return bad;
+  if (s.includes('<!')) return '<!DOCTYPE/<!ENTITY/<![CDATA[ bị cấm (thực thể DTD dựng được thẻ script)';
+  if (/&(?!(?:amp|lt|gt|quot|apos|#\d{1,7}|#x[0-9a-f]{1,6});)/i.test(s)) return 'thực thể lạ (chỉ &amp; &lt; &gt; &quot; &apos; &#…;)';
+  for (const m of s.matchAll(/</g)) {
+    const t = s.slice(m.index, m.index + 64).match(/^<\/?([A-Za-z][A-Za-z0-9]*)(?=[\s/>])/);
+    if (!t) return `thẻ lạ ${JSON.stringify(s.slice(m.index, m.index + 24))} (cấm tiền tố namespace)`;
+    if (!SVG_ELEMENTS.has(t[1].toLowerCase())) return `phần tử <${t[1]}> ngoài danh sách trắng`;
+  }
+  if (/(?:^|[^A-Za-z0-9_.-])on[A-Za-z0-9_.:-]*\s*=/i.test(s)) return 'thuộc tính sự kiện on…=';
+  for (const m of s.matchAll(/(?:^|[^A-Za-z0-9_.-])(?:[A-Za-z0-9_.-]+:)?href\s*=\s*/gi)) {
+    const rest = s.slice(m.index + m[0].length); const q = rest[0];
+    const v = (q === '"' || q === "'") ? rest.slice(1, rest.indexOf(q, 1) < 0 ? 0 : rest.indexOf(q, 1)) : null;
+    if (v == null || !/^#[A-Za-z0-9_.:-]+$/.test(xmlDecode(v).trim())) return 'href không phải tham chiếu nội bộ "#id"';
+  }
+  const d = xmlDecode(s), dn = d.replace(/[\s\x00-\x1f]+/g, '');
+  if (d.includes('\\')) return 'dấu \\ (thoát CSS, vd \\75 rl( = url()';
+  const kw = dn.match(/javascript:|vbscript:|livescript:|data:|@import|@font-face|expression\(|-moz-binding|behavior:|image-set\(|src\(/i);
+  if (kw) return `chứa ${kw[0]}`;
+  if (/url\((?!["']?#)/i.test(dn)) return 'url(…) không phải "#id"';
+  if (/attributename=["']?(?:[a-z0-9_.-]+:)?(?:href|on)/i.test(dn)) return 'animate nhắm href/on…';
+  return null;
+}
+// Kiểm NỘI DUNG một blob dưới ALLOW_NEW_ASSET_PREFIX (trên cây sau apply): trần byte, chữ ký PNG/WebP, UTF-8 + JSON hợp lệ, md không HTML.
+export function uikitBlobDenied(p, buf) {
+  if (buf.length > UIKIT_LIMITS.fileBytes) return `quá ${UIKIT_LIMITS.fileBytes} byte (${buf.length})`;
+  const ext = p.slice(p.lastIndexOf('.') + 1).toLowerCase();
+  if (ext === 'png') return buf.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')) ? null : 'không phải PNG (chữ ký sai)';
+  if (ext === 'webp') return buf.length >= 12 && buf.toString('latin1', 0, 4) === 'RIFF' && buf.toString('latin1', 8, 12) === 'WEBP' ? null : 'không phải WebP (chữ ký sai)';
+  if (!['svg', 'md', 'json'].includes(ext)) return 'đuôi không cho phép';
+  if (buf.includes(0) || buf[0] === 0xfe || buf[0] === 0xff) return 'có NUL/BOM UTF-16';
+  let s; try { s = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch { return 'không phải UTF-8 hợp lệ'; }
+  if (ext === 'json') { try { JSON.parse(s.replace(/^﻿/, '')); return null; } catch { return 'JSON không hợp lệ'; } }
+  if (ext === 'md') return /<\s*\/?\s*[A-Za-z!?]/.test(s) || /javascript:|vbscript:|data:/i.test(s.replace(/\s+/g, '')) ? 'md chứa HTML hoặc liên kết javascript:/data:' : null;
+  return svgUnsafe(s);
 }
 const lowerSet = (s) => (s ? new Set([...s].map((x) => String(x).toLowerCase())) : null);
 export function assetDenied(p, denyPaths) {
@@ -343,16 +396,8 @@ export function inspectPatch(repo, patchFile, key, baseSha, denyPathsIn = null, 
   const uniq = [...new Set(paths)];
   const tracked = trackedInBase(repo, baseSha, uniq);
   const modified = uniq.filter((p) => tracked.has(p)), added = uniq.filter((p) => !tracked.has(p));
-  // Kích thước tệp nhị phân mới (dòng `literal N` của GIT binary patch) + số dòng thêm (numstat) + SVG nguy hiểm trong dòng thêm.
-  const info = new Map(); { let cur = null;
-    for (const line of text.split('\n')) { let m;
-      if ((m = line.match(/^diff --git a\/(.+) b\/(.+)$/))) { cur = m[2]; if (!info.has(cur)) info.set(cur, {}); continue; }
-      if (!cur) continue;
-      if ((m = line.match(/^literal (\d+)$/))) info.get(cur).bytes = Math.max(info.get(cur).bytes || 0, Number(m[1]));
-      if (line.startsWith('+') && /<script|\son[a-z]+\s*=|javascript:|(?:xlink:)?href\s*=\s*["'](?!#)|<foreignObject|@import|url\(\s*["']?(?!#)/i.test(line)) info.get(cur).svgBad = true;
-    } }
-  for (let i = 0; i < toks.length; i++) { const m = (toks[i] || '').match(/^(\d+)\t\d+\t(.+)$/s); if (m && info.has(m[2])) info.get(m[2]).lines = Number(m[1]); }
-  const newAsset = added.find((p) => ASSET_ROOTS.has(p.split('/')[0].toLowerCase()) && !allowedNewAsset(p, info.get(p) || {}));
+  // Ngoại lệ assets/uikit/activities/: ở đây chỉ xét đường dẫn; nội dung (byte, chữ ký, SVG) kiểm trên cây sau apply trong importPatch.
+  const newAsset = added.find((p) => ASSET_ROOTS.has(p.split('/')[0].toLowerCase()) && !allowedNewAsset(p));
   if (newAsset) return { reject: `${JSON.stringify(newAsset)}: tệp MỚI dưới assets/ hoặc assets_lite/ (chỉ sửa được tệp đã theo dõi trong base)` };
   // review = tệp chạy được theo loại (thêm HAY sửa) ∪ mọi tệp có sẵn bị sửa (sửa tệp đã tin dùng là đường đầu độc chính).
   const review = uniq.filter((p) => REVIEW.test(p) || tracked.has(p));
@@ -547,11 +592,23 @@ export function importPatch({ repo, baseSha, tag, model, effort, runDir, outDir,
     // Kiểm lại trên CÂY thật sau apply (không tin dòng index của patch): blob mới trùng asset đã gửi, .glb, đường dẫn asset ⇒ từ chối.
     const denyLc = lowerSet(denyPaths);
     const dt = g(['diff-tree', '-r', '-z', '--no-renames', '--no-commit-id', baseSha, tree]).split(String.fromCharCode(0));
+    let uiFiles = 0, uiBytes = 0;
     for (let i = 0; i + 1 < dt.length; i += 2) {
       const meta = dt[i].split(' '), p = dt[i + 1];
       if (oidDenied(meta[3], denyOids)) return { reject: `${JSON.stringify(p)}: blob trùng một asset đã gửi vào hộp (--assets)` };
       if (oidDenied(meta[3], depOids)) return { reject: `${JSON.stringify(p)}: blob trùng một tệp phụ thuộc đã gửi vào hộp (--deps)` };
       const why = depsPathDenied(p) || (meta[4] !== 'D' && assetDenied(p, denyLc)); if (why) return { reject: `${JSON.stringify(p)}: ${why}` };
+      // Nội dung dưới assets/uikit/activities/ (thêm HAY sửa, mọi kiểu chữ): đọc blob THẬT của cây — không tin patch.
+      if (meta[4] !== 'D' && p.toLowerCase().startsWith(ALLOW_NEW_ASSET_PREFIX)) {
+        if (meta[1] !== '100644') return { reject: `${JSON.stringify(p)}: chế độ ${meta[1]} (chỉ 100644) dưới ${ALLOW_NEW_ASSET_PREFIX}` };
+        const sz = Number(g(['cat-file', '-s', meta[3]]));
+        if (!(sz <= UIKIT_LIMITS.fileBytes)) return { reject: `${JSON.stringify(p)}: quá ${UIKIT_LIMITS.fileBytes} byte (${sz})` };
+        uiFiles++; uiBytes += sz;
+        if (uiFiles > UIKIT_LIMITS.files || uiBytes > UIKIT_LIMITS.totalBytes) return { reject: `${ALLOW_NEW_ASSET_PREFIX}: quá ${UIKIT_LIMITS.files} tệp / ${UIKIT_LIMITS.totalBytes} byte mỗi lượt nhập` };
+        const blob = run('git', ['-C', repo, 'cat-file', 'blob', meta[3]], { encoding: 'buffer' });
+        if (blob.status !== 0) return { reject: `${JSON.stringify(p)}: không đọc được blob` };
+        const bad = uikitBlobDenied(p, blob.stdout); if (bad) return { reject: `${JSON.stringify(p)}: ${bad}` };
+      }
     }
     const commit = g(['commit-tree', tree, '-p', baseSha, '-F', msgFile]);
     g(['update-ref', '-m', `box_codex ${tag}`, `refs/heads/box/${tag}`, commit, '0'.repeat(40)]);

@@ -1106,18 +1106,85 @@ test('--dry-deps (Docker): --deps root dựng ws trong container dựng, giải 
   assert.match(fs.readFileSync(path.join(path.dirname(s.out), 'deps_list.json'), 'utf8'), /"oids":\["[0-9a-f]{40}"/);
 });
 
-test('allowedNewAsset: chỉ ảnh UI nhỏ dưới assets/uikit/activities/ (31/10)', async () => {
+test('allowedNewAsset: chỉ ĐƯỜNG DẪN ảnh UI dưới assets/uikit/activities/ (31/10)', async () => {
   const { allowedNewAsset: f } = await import('../../tools/ai/box_codex.mjs');
-  assert.equal(f('assets/uikit/activities/kites/kite-buom-512.png', { bytes: 90000 }), true);
-  assert.equal(f('assets/uikit/activities/PROVENANCE.md', { lines: 40 }), true);
-  assert.equal(f('assets/uikit/activities/x.png', { bytes: 300000 }), false, 'quá 200 KB');
-  assert.equal(f('Assets/uikit/activities/x.png', {}), false, 'tiền tố sai kiểu chữ');
-  assert.equal(f('assets/uikit/Activities/x.png', {}), false, 'tiền tố sai kiểu chữ');
-  assert.equal(f('assets/uikit/activities/a.svg', { svgBad: true }), false, 'SVG có script/handler/tham chiếu ngoài');
-  assert.equal(f('assets/uikit/activities/a.ogg', {}), false, 'đuôi không cho phép');
-  assert.equal(f('assets/uikit/activities/a.glb', {}), false);
-  assert.equal(f('assets/uikit/activities/.hidden.png', {}), false);
-  assert.equal(f('assets/uikit/activities/a/b/c/d.png', {}), false, 'quá sâu');
-  assert.equal(f('assets/uikit/act/x.png', {}), false);
-  assert.equal(f('assets_lite/uikit/activities/x.png', {}), false);
+  assert.equal(f('assets/uikit/activities/kites/kite-buom-512.png'), true);
+  assert.equal(f('assets/uikit/activities/PROVENANCE.md'), true);
+  assert.equal(f('Assets/uikit/activities/x.png'), false, 'tiền tố sai kiểu chữ');
+  assert.equal(f('assets/uikit/Activities/x.png'), false, 'tiền tố sai kiểu chữ');
+  assert.equal(f('assets/uikit/activities/a.ogg'), false, 'đuôi không cho phép');
+  assert.equal(f('assets/uikit/activities/a.glb'), false);
+  assert.equal(f('assets/uikit/activities/a.SVG'), false);
+  assert.equal(f('assets/uikit/activities/.hidden.png'), false);
+  assert.equal(f('assets/uikit/activities/a/b/c/d.png'), false, 'quá sâu');
+  assert.equal(f('assets/uikit/activities/ả.png'), false, 'chỉ ASCII');
+  assert.equal(f('assets/uikit/act/x.png'), false);
+  assert.equal(f('assets_lite/uikit/activities/x.png'), false);
+});
+
+test('svgUnsafe/uikitBlobDenied: danh sách trắng SVG + chữ ký PNG/WebP + JSON/md (vá phản biện 31/10)', async () => {
+  const { svgUnsafe: sv, uikitBlobDenied: ub } = await import('../../tools/ai/box_codex.mjs');
+  const W = (x) => `<svg xmlns="http://www.w3.org/2000/svg">${x}</svg>`;
+  assert.equal(sv('<?xml version="1.0" encoding="UTF-8"?>\n' + W('<!-- icon --><defs><linearGradient id="g"><stop offset="0" stop-color="#f00"/></linearGradient></defs>'
+    + '<path d="M0 0h24v24H0z" fill="url(#g)"/><use href="#g"/><use xlink:href="#g"/><text>Hoạt động &amp; vui &#160;</text><style>.a{fill:url(#g)}</style>')), null);
+  for (const [why, x] of [
+    ['script', W('<script>alert(1)</script>')], ['SCRIPT hoa', W('<SCRIPT>alert(1)</SCRIPT>')], ['namespace', W('<x:script>alert(1)</x:script>')],
+    ['handler tách dòng', '<svg xmlns="http://www.w3.org/2000/svg"\nonload="alert(1)"/>'], ['handler sau ngoặc', W('<g id="a"onclick="alert(1)"/>')],
+    ['handler /', '<svg/onload=alert(1)>'], ['DTD', '<!DOCTYPE svg [<!ENTITY x "&#60;script&#62;">]>' + W('&x;')], ['CDATA', W('<style><![CDATA[a{}]]></style>')],
+    ['PI', '<?xml-stylesheet href="#x"?>' + W('')], ['encoding', '<?xml version="1.0" encoding="UTF-16"?>' + W('')],
+    ['a', W('<a href="#x"><rect/></a>')], ['image', W('<image href="#x"/>')], ['foreignObject', W('<foreignObject/>')], ['set', W('<set attributeName="fill" to="red"/>')],
+    ['href ngoài', W('<use href="https://e.example/x.svg#a"/>')], ['href tách dòng', W('<use href\n="//e.example/x#a"/>')], ['href không ngoặc', W('<use href=#a />')],
+    ['href thực thể', W('<use href="&#106;avascript:alert(1)"/>')], ['url ngoài', W('<rect fill="url(https://e.example/a)"/>')],
+    ['url thực thể', W('<rect style="fill:&#117;rl(//e.example/a)"/>')], ['thoát CSS', W('<style>a{fill:\\75 rl(//e.example)}</style>')],
+    ['@import', W('<style>@import "//e.example/a.css";</style>')], ['image-set', W('<style>a{background:image-set("//e.example/a.png" 1x)}</style>')],
+    ['animate href', W('<g><animate attributeName="href" values="#a"/></g>')], ['data:', W('<animate values="data:text/html,x"/>')],
+    ['thực thể lạ', W('<text>&nbsp;</text>')], ['chú thích lệch', W('<!-- --!><script>alert(1)</script> -->')],
+  ]) assert.ok(sv(x), why);
+  const png = Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), Buffer.alloc(100)]);
+  assert.equal(ub('assets/uikit/activities/a.png', png), null);
+  assert.ok(ub('assets/uikit/activities/a.png', Buffer.from('<html><script>alert(1)</script>')), 'PNG giả');
+  assert.ok(ub('assets/uikit/activities/a.png', Buffer.concat([png, Buffer.alloc(210 * 1024)])), 'quá 200 KB');
+  assert.equal(ub('assets/uikit/activities/a.webp', Buffer.from('RIFF\x10\0\0\0WEBPVP8 ', 'latin1')), null);
+  assert.ok(ub('assets/uikit/activities/a.webp', Buffer.from('RIFF\x10\0\0\0AVI LIST', 'latin1')));
+  assert.equal(ub('assets/uikit/activities/a.json', Buffer.from('{"a":[1,2]}')), null);
+  assert.ok(ub('assets/uikit/activities/a.json', Buffer.from('{a:1}')));
+  assert.equal(ub('assets/uikit/activities/README.md', Buffer.from('# Nguồn\nClaude Design, ≤ 200 KB\n')), null);
+  assert.ok(ub('assets/uikit/activities/README.md', Buffer.from('<img src=x onerror=alert(1)>')));
+  assert.ok(ub('assets/uikit/activities/README.md', Buffer.from('[x](java\nscript:alert(1))')));
+  assert.ok(ub('assets/uikit/activities/a.svg', Buffer.from([0xff, 0xfe, 0x3c, 0x00])), 'UTF-16');
+});
+
+// Patch thật qua importPatch: kiểm NỘI DUNG trên cây sau apply, không tin patch (delta, literal N\r, copy, header ngoặc kép, diff không --git).
+test('importPatch assets/uikit/activities/: chặn lách bằng mã hoá patch, nhận ảnh sạch (vá phản biện 31/10)', () => {
+  const P = 'assets/uikit/activities/';
+  const A = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+-;<=>?@^_`{|}~';
+  const b85 = (buf) => { const out = []; for (let i = 0; i < buf.length; i += 52) { const ch = buf.subarray(i, i + 52), n = ch.length, pad = Buffer.concat([ch, Buffer.alloc((4 - n % 4) % 4)]);
+    let s = n <= 26 ? String.fromCharCode(64 + n) : String.fromCharCode(96 + n - 26);
+    for (let j = 0; j < pad.length; j += 4) { let v = pad.readUInt32BE(j); const c = []; for (let k = 0; k < 5; k++) { c.unshift(A[v % 85]); v = Math.floor(v / 85); } s += c.join(''); }
+    out.push(s); } return out.join('\n'); };
+  const varint = (n) => { const b = []; do { let x = n & 0x7f; n = Math.floor(n / 128); if (n) x |= 0x80; b.push(x); } while (n); return Buffer.from(b); };
+  const sha = (b) => crypto.createHash('sha1').update(`blob ${b.length}\0`).update(b).digest('hex');
+  const mkPng = (n) => Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), crypto.randomBytes(n)]);
+  const bin = (name, buf, frag) => `diff --git a/${P}${name} b/${P}${name}\nnew file mode 100644\nindex ${'0'.repeat(40)}..${sha(buf)}\nGIT binary patch\n${frag}\n\nliteral 0\nHcmV?d00001\n\n`;
+  const big = mkPng(300000), small = mkPng(1000);
+  const ins = []; for (let i = 0; i < big.length; i += 127) { const c = big.subarray(i, i + 127); ins.push(Buffer.from([c.length]), c); }
+  const delta = Buffer.concat([varint(0), varint(big.length), ...ins]);
+  const txt = (name, lines, hdr) => { const h = `@@ -0,0 +1,${lines.length} @@\n` + lines.map((l) => '+' + l).join('\n') + '\n';
+    if (hdr === 'quoted') return `diff --git "a/${P}${name}" "b/${P}${name}"\nnew file mode 100644\n--- /dev/null\n+++ "b/${P}${name}"\n${h}`;
+    if (hdr === 'plain') return `--- /dev/null\n+++ b/${P}${name}\n${h}`;
+    return `diff --git a/${P}${name} b/${P}${name}\nnew file mode 100644\n--- /dev/null\n+++ b/${P}${name}\n${h}`; };
+  const XSS = ['<svg xmlns="http://www.w3.org/2000/svg">', '<script>alert(1)</script>', '</svg>'];
+  for (const [why, p] of [
+    ['literal 300 KB', bin('big.png', big, `literal ${big.length}\n${b85(zlib.deflateSync(big))}`)],
+    ['delta 300 KB', bin('big.png', big, `delta ${delta.length}\n${b85(zlib.deflateSync(delta))}`)],
+    ['literal N\\r', bin('big.png', big, `literal ${big.length}\r\n${b85(zlib.deflateSync(big))}`)],
+    ['header ngoặc kép', txt('q.svg', XSS, 'quoted')], ['diff không --git', txt('n.svg', XSS, 'plain')],
+    ['handler tách dòng', txt('h.svg', ['<svg xmlns="http://www.w3.org/2000/svg"', 'onload="alert(1)">', '</svg>'])],
+    ['PNG giả', txt('f.png', ['<html><script>alert(1)</script></html>'])],
+    ['copy tệp base (JSON hỏng)', `diff --git a/a.txt b/${P}x.json\nsimilarity index 100%\ncopy from a.txt\ncopy to ${P}x.json\n`],
+  ]) { const { r, d } = tryImport(p); assert.ok(r.reject, `${why}: ${JSON.stringify(r)}`); assert.equal(git(d, 'branch', '--list', 'box/*'), '', why); }
+  const ok = tryImport(bin('s.png', small, `literal ${small.length}\n${b85(zlib.deflateSync(small))}`)
+    + txt('ok.svg', ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M0 0h24v24H0z" fill="url(#g)"/><use href="#g"/></svg>'])
+    + txt('meta.json', ['{"a":1}']), { tag: 'ui1' });
+  assert.equal(ok.r.reject, undefined, ok.r.reject); assert.equal(ok.r.files_changed, 3);
 });
