@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import {cityxEnabled,cityxBudget,cityxSelect,cityxOwnsDetail} from '../js/cityx_policy.js';
 import {createCityxLoader} from '../js/cityx_loader.js';
 import fs from 'node:fs';
+import {register} from 'node:module';
+register('../tools/cityx_node_loader.mjs', import.meta.url);
+import {simulateStreaming} from './helpers/cityx_streaming.mjs';
+import {measureCityxBudget} from './helpers/cityx_budget.mjs';
 const tiles=Array.from({length:30},(_,i)=>({x:i,z:4,key:`${i},4`,triangles:20000,calls:8,bytes:2e6}));
 const p={x:1400,z:1900},c={...p,y:8};
 test('release is opt in; only the explicit flag enables CITYX',()=>{
@@ -58,7 +62,7 @@ test('pending shader compilation yields frames and cancellation disposes staging
   loader.update(p,c);await flush();loader.pump();for(let i=0;i<20;i++)loader.pump();assert.equal(published,0);
   loader.update(p,{...c,y:2000});assert.equal(disposed,1);finish();await flush();loader.pump();assert.equal(published,0);loader.dispose();
 });
-test('a tile load has a 20 second timeout and records the failure',async()=>{
+test('a tile without a packed size uses the minimum timeout and records the failure',async()=>{
   let clock=0,aborted=false,arm;
   const loader=createCityxLoader({tier:2,tiles,now:()=>clock,setTimer:(fn,delay)=>{assert.equal(delay,20000);arm=fn;return 1;},clearTimer:()=>{},load:(t,s)=>{s.addEventListener('abort',()=>{aborted=true;});return new Promise(()=>{});},build:function*(){},publish(){},remove(){}});
   loader.update(p,c);await flush();assert.equal(typeof arm,'function');arm();assert.equal(aborted,true);assert.equal(loader.stats().timeouts,1);assert.match(loader.stats().errors[0],/timeout/);loader.dispose();
@@ -92,4 +96,32 @@ test('a stale completion cannot disarm a newer tile request timeout',async()=>{
   loader.update(p,c);await flush();loader.update(p,{...c,y:2000});loader.update(p,c);await flush();
   assert.equal(timers.size,1);const newer=[...timers.keys()][0];resolvers[0]({});await flush();
   assert.ok(timers.has(newer));timers.get(newer)();assert.equal(loader.stats().timeouts,1);loader.dispose();
+});
+
+test('resident priority stops neighbour churn on a small circle with real tier costs and IO',async()=>{
+  const before=await simulateStreaming(2,'circle',true),after=await simulateStreaming(2,'circle');
+  assert.ok(before.maxLoads>2,'the frozen original policy must reproduce the churn');
+  assert.ok(after.maxLoads<=2,JSON.stringify(after.loads));
+  assert.equal(after.stats.timeouts,0);assert.deepEqual(after.stats.errors,[]);
+});
+
+test('straight walking never loses the own tile more often than the original policy at any tier',async()=>{
+  for(const tier of [0,1,2,3]){
+    const before=await simulateStreaming(tier,'walk',true),after=await simulateStreaming(tier,'walk');
+    assert.ok(after.ownMissingFrames<=before.ownMissingFrames,JSON.stringify({tier,before:before.ownMissingFrames,after:after.ownMissingFrames}));
+    assert.ok(after.ownMissingTicks<=before.ownMissingTicks,JSON.stringify({tier,before:before.ownMissingTicks,after:after.ownMissingTicks}));
+  }
+});
+
+test('the player own tile beats a resident neighbour even when both distances are zero',()=>{
+  const a={x:0,z:0,key:'0,0',...cityxBudget(0),cells:undefined},b={...a,x:1,key:'1,0'};
+  const selected=cityxSelect([a,b],{x:450,z:225},{x:450,z:225,y:8},0,new Set(['0,0']));
+  assert.deepEqual(selected.map(t=>t.key),['1,0']);
+});
+
+test('heavy low-tier cells and every neighbour fit without raising memory or triangle limits',async()=>{
+  const {pairs,rows,budget}=measureCityxBudget(await import('../js/cityx_materials.js'));
+  assert.equal(rows.length,2);assert.equal(pairs.length,16);
+  assert.equal(budget.triangles,80000);assert.equal(budget.bytes,16*1048576);
+  assert.ok(pairs.some(p=>p.before.triangles>budget.triangles),'the input must reproduce the heavy-pair defect');
 });

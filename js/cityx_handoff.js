@@ -1,6 +1,6 @@
 // Shared fragment ownership. Far city/sky are never culled to make room for detail.
 import * as THREE from 'three';
-import {CITYX_TILE} from './cityx_policy.js';
+import {CITYX_TILE,CITYX_FADE_SECONDS} from './cityx_policy.js';
 export const CITYX_MASK = Object.freeze({x:-5,z:-3,width:15,height:11});
 // Material.clone JSON-serializes userData. The shared road material keeps its
 // large texture there: cloning that diagnostic field can block for >300 ms.
@@ -40,10 +40,20 @@ export function createCityxHandoff(){
     if(data[i]!==v){data[i]=v;texture.needsUpdate=true;}
   }
   return {uniform:{value:texture},glsl:CITYX_GLSL,
-    add(key){fades.set(key,0);set(key,0);},
-    remove(key){set(key,0);fades.delete(key);},
-    update(dt){for(const [key,fade]of fades)if(fade<1){const f=Math.min(1,fade+dt/.45);fades.set(key,f);set(key,f);}},
-    dispose(){texture.dispose();fades.clear();},stats:()=>({cells:fades.size,transitioning:[...fades.values()].filter(f=>f<1).length})};
+    add(key){const fade=fades.get(key)?.fade||0;fades.set(key,{fade,target:1,done:null});set(key,fade);},
+    remove(key,done=()=>{}){
+      const state=fades.get(key);
+      if(!state||state.fade===0){set(key,0);fades.delete(key);done();return;}
+      state.target=0;state.done=done;
+    },
+    forget(key){set(key,0);fades.delete(key);},
+    update(dt){for(const [key,state]of fades){
+      const step=Math.max(0,dt)/CITYX_FADE_SECONDS;
+      state.fade=state.target?Math.min(1,state.fade+step):Math.max(0,state.fade-step);set(key,state.fade);
+      // Restore HLOD ownership before the owner removes/disposes the detail.
+      if(!state.target&&state.fade===0){fades.delete(key);state.done?.();}
+    }},
+    dispose(){texture.dispose();fades.clear();},stats:()=>({cells:fades.size,transitioning:[...fades.values()].filter(s=>s.fade!==s.target).length})};
 }
 export function patchCityxDetail(mat,handoff,tile,{ground=false,minRadius=0,maxRadius=0,anchorCell=false}={}){
   const original=mat.onBeforeCompile,key=mat.customProgramCacheKey();

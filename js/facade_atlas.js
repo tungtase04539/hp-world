@@ -336,6 +336,7 @@ function tubeLight(x0, x1, y) { hline(y, x0, x1, 0.05, [250, 252, 248], M_KEEP);
 // SIGN_Y/SIGN_EXT = HỢP ĐỒNG với citygen.js (hộp biển 3D ở ô gần dựng đúng vùng này): mô-đun nào gọi signBand thì
 // PHẢI có trong SIGN_EXT với đúng [x0, x1] (m trong bay 4 m) — đổi ở đây thì đổi cả lời gọi trong mô-đun.
 export const SIGN_Y = [2.95, 3.85];
+export const SHUTTER_FOOT_GAP = 0.6;
 const SB_FULL = [0.05, 3.95];
 export const SIGN_EXT = {
   G_SHOP0: SB_FULL, G_SHOP1: SB_FULL, G_SHOP2: SB_FULL, G_SHOP3: SB_FULL, G_SHUT0: SB_FULL, G_SHUT1: SB_FULL,
@@ -351,7 +352,7 @@ export const SIGN_EXT = {
 export const OPEN_BOX = {
   G_SHOP0: [0.15, 0.14, 3.85, 2.8], G_SHOP1: [0.15, 0.14, 3.85, 2.8], G_SHOP2: [0.15, 0.14, 3.85, 2.8],
   G_OPEN0: [0.12, 0.14, 3.88, 2.85], G_OPEN1: [0.12, 0.14, 3.88, 2.85], G_OPEN2: [0.12, 0.14, 3.88, 2.85], G_FOOD: [0.12, 0.14, 3.88, 2.85],
-  G_MOTO: [0.15, 0.14, 3.85, 2.8], G_HARD: [0.15, 0.14, 3.85, 2.8], G_GATE: [0.15, 0.14, 3.85, 2.8], G_SHUT1: [0.12, 0.14, 3.88, 0.6],
+  G_MOTO: [0.15, 0.14, 3.85, 2.8], G_HARD: [0.15, 0.14, 3.85, 2.8], G_GATE: [0.15, 0.14, 3.85, 2.8], G_SHUT1: [0.12, 0.14, 3.88, SHUTTER_FOOT_GAP],
 };
 export const OPEN_GROUND = Object.keys(OPEN_BOX);
 // W3-C: biển bảng lớn nhiều tầng (PANEL0.. 2 dải 4×2 m/ô), biển dọc (BLADE0.. 4 dải 1×4 m/ô), biển trên mái (BILL0.. 2 dải/ô)
@@ -681,7 +682,7 @@ export function buildFacadeAtlas(size = 2048, opts = {}) {
   });
   cell('G_SHUT1', W4, GH, () => {      // cửa cuốn sơn xanh, hé chân (lộ tối) — W7-C C2: lá gân biên độ thấp (ribShutter)
     groundWall(0.35); threshold();
-    ribShutter(0.12, 0.6, 3.88, 2.8, [96, 138, 128], M_KEEP); interior(0.12, 0.14, 3.88, 0.6, -10); shutterCoil(0.12, 3.88, 2.8); signBand();
+    ribShutter(0.12, SHUTTER_FOOT_GAP, 3.88, 2.8, [96, 138, 128], M_KEEP); interior(0.12, 0.14, 3.88, SHUTTER_FOOT_GAP, -10); shutterCoil(0.12, 3.88, 2.8); signBand();
   });
   cell('G_GLASS', W4, GH, () => {      // mặt kính cửa hàng hiện đại
     groundWall(0.1); threshold();

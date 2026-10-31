@@ -4,12 +4,17 @@ import {createCityxLoader} from './cityx_loader.js';
 import {createCityxHandoff,patchCityxDetail,cloneCityxMaterial as clone,cityxDepthMaterial} from './cityx_handoff.js';
 import {fabricMaterial} from './citygen.js';
 import {pointInRing} from './cityx_collision.js';
+import {cityxWalkingLevels} from './cityx_surface.js';
 import {withBuildRandom} from './spatial_cull.js';
 import {cityxDisposer} from './cityx_resources.js';
 import {createCityxMaterials,createCityxPropAssets} from './cityx_materials.js';
 import {t,onLangChange} from './i18n.js';
 import {updateLandmarkLabels} from './landmarks.js';
 
+export function cityxHasMall(values){
+  for(const value of values)if(value.data.meshes.mall)return true;
+  return false;
+}
 export async function createCityx({scene,world,horizon,tier,renderer,camera,renderTarget}){
   if(!cityxEnabled(globalThis.location?.search))return null;
   const response=await fetch('content/cityx/manifest.json');
@@ -26,11 +31,16 @@ export async function createCityx({scene,world,horizon,tier,renderer,camera,rend
   const materials=createCityxMaterials(fabricMaterial()),props=createCityxPropAssets();
   let serial=0,lastSelect=-1,disposed=false;
   const state={ready:true,error:null,workerFailures:0,warmupMs:0};const warmMaterials=[];
-  worker.onmessage=({data:m})=>{const r=requests.get(m.id);if(!r)return;requests.delete(m.id);r.cleanup();if(m.error){const e=Error(m.error);e.code=m.code||null;r.reject(e);}else r.resolve(m.tile);};
+  worker.onmessage=({data:m})=>{
+    const r=requests.get(m.id);if(!r)return;
+    if(m.progress!=null){r.onProgress(m.progress);return;}
+    requests.delete(m.id);r.cleanup();if(m.error){const e=Error(m.error);e.code=m.code||null;r.reject(e);}else r.resolve(m.tile);
+  };
   worker.onerror=e=>{state.workerFailures++;for(const r of requests.values()){r.cleanup();r.reject(Error(e.message));}requests.clear();};
-  function load(tile,signal){return new Promise((resolve,reject)=>{
+  function load(tile,signal,onProgress){return new Promise((resolve,reject)=>{
     const id=++serial,abort=()=>{worker.postMessage({id,cancel:true});requests.delete(id);reject(new DOMException('cancelled','AbortError'));};
-    requests.set(id,{resolve,reject,cleanup:()=>signal.removeEventListener('abort',abort)});signal.addEventListener('abort',abort,{once:true});
+    requests.set(id,{resolve,reject,onProgress,cleanup:()=>signal.removeEventListener('abort',abort)});signal.addEventListener('abort',abort,{once:true});
+    onProgress(0);
     worker.postMessage({id,url:new URL(`content/cityx/${tile.file}`,document.baseURI).href});
   });}
   function compileMesh(mesh){
@@ -89,14 +99,15 @@ export async function createCityx({scene,world,horizon,tier,renderer,camera,rend
         }
         yield compileMesh(mesh);
       }
-      const lodProps=cityxLodRecords(data.props,tier);
+      const lodProps=cityxLodRecords(data.props,tier,tile);
       const trees=lodProps.filter(p=>p[2]===0),lamps=lodProps.filter(p=>p[2]===1),furniture=lodProps.filter(p=>p[2]===2);
+      const lampSurface=yield* cityxWalkingLevels(data.meshes,lamps);
       for(let k=0;k<props.geometries.length;k++){
         const records=k<2?trees:k===3?furniture:lamps;if(!records.length)continue;
         const mat=clone(k===1?props.leafMaterial:k===4?props.poolMaterial:props.material);ownedMat.push(mat);patchCityxDetail(mat,handoff,tile,{anchorCell:true});
         const g=props.geometries[k],mesh=new THREE.InstancedMesh(g,mat,records.length),dummy=new THREE.Object3D();
         for(let i=0;i<records.length;i++){
-          const [x,z]=records[i];dummy.position.set(x,2,z);dummy.rotation.y=records[i][3]+(k===2||k===4?Math.PI:0);
+          const [x,z]=records[i];dummy.position.set(x,k===2||k===4?lampSurface.levels[i]:2,z);dummy.rotation.y=records[i][3]+(k===2||k===4?Math.PI:0);
           dummy.scale.setScalar(k<2?.9+((i*7)%9)/30:1);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
         }
         mesh.instanceMatrix.needsUpdate=true;mesh.name=`cityx_props_${k}`;mesh.userData.noCull=true;mesh.computeBoundingSphere();group.add(mesh);
@@ -116,7 +127,9 @@ export async function createCityx({scene,world,horizon,tier,renderer,camera,rend
     const iterator=build(tile,data);return {next:()=>withBuildRandom(()=>iterator.next()),return:()=>withBuildRandom(()=>iterator.return())};
   },
     publish(key,value){groups.set(key,value);scene.add(value.group);handoff.add(key);},
-    remove(key,value){handoff.remove(key);scene.remove(value.group);groups.delete(key);value.dispose();},
+    retire(key,value,done){handoff.remove(key,done);},
+    restore(key){handoff.add(key);},
+    remove(key,value){handoff.forget(key);scene.remove(value.group);groups.delete(key);value.dispose();},
     onFatal(error){state.error=error.message;state.ready=false;}
   });
   // The mall name uses the same world sprite/update path as core landmarks:
@@ -137,7 +150,7 @@ export async function createCityx({scene,world,horizon,tier,renderer,camera,rend
     for(const value of groups.values())if(value.pool){value.pool.visible=night>.03;value.pool.material.opacity=Math.min(1,night)*.2;}
     props.night.value=night;
     {const mall=manifest.mall[0];
-      if(mall&&groups.has(`${Math.floor(mall.x/CITYX_TILE)},${Math.floor(mall.z/CITYX_TILE)}`)){
+      if(mall&&cityxHasMall(groups.values())){
         mallLabel.lm.x=mall.x;mallLabel.lm.z=mall.z;mallLabel.sprite.position.set(mall.x,23,mall.z);
         updateLandmarkLabels([mallLabel],camera,player,innerHeight,occluders);
       } else mallLabel.sprite.visible=false;
