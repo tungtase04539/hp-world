@@ -5,7 +5,7 @@
 import net from 'net';
 import dns from 'dns/promises';
 
-const ALLOW = new Set((process.env.BOX_ALLOW || '103-77-209-160.sslip.io:443').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean));
+const ALLOW = new Set((process.env.BOX_ALLOW || 'apinew.top:443').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean));
 const PIN = new Set((process.env.BOX_PIN_IP || '').split(',').map((s) => s.trim()).filter(Boolean));
 const PORT = Number(process.env.BOX_PORT || 3128);
 const IDLE_MS = Number(process.env.BOX_IDLE_MS || 30 * 60 * 1000);

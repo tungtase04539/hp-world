@@ -55,8 +55,10 @@ import { DEPS_MODES, readDepsManifests, builderImage, nodeVersionOfImage, ensure
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BOX_DIR = path.join(HERE, 'box');
-const RELAY_HOST = '103-77-209-160.sslip.io';
-const RELAY_PIN_IP = '103.77.209.160';
+// 01/11/2026: apinew chuyển sang apinew.top (IP mới 2.28.232.102; IP cũ 103.77.209.160 đóng cổng 443).
+// DNS công cộng còn lệch trong lúc chuyển (8.8.8.8 trả IP cũ) ⇒ proxy GHIM IP, không tin DNS.
+const RELAY_HOST = 'apinew.top';
+const RELAY_PIN_IP = '2.28.232.102';
 const RELAY = `https://${RELAY_HOST}/v1`;
 const KEY_FILE = 'C:/Users/Admin/.apinew/key'; // khoá cũ (vẫn là một phần của kho); kho: KEYS_DIR, mỗi khoá một tệp
 const WORK = 'C:/Users/Admin/hp-world-work/box';
@@ -144,7 +146,10 @@ function ensureProxy() {
     const [running, img, lab] = r.stdout.trim().split(' ');
     if (lab !== '1') throw new Error(`container ${PROXY} tồn tại nhưng không có nhãn hp-box — không đụng`);
     const nets = dkOk(['container', 'inspect', PROXY, '--format', '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}']).split(' ').filter(Boolean).sort().join(',');
-    if (running === 'true' && img === pimgId && nets === `bridge,${NET}`) return;
+    // Env của proxy phải khớp relay hiện tại (đổi RELAY_HOST/RELAY_PIN_IP ⇒ dựng lại proxy, không để proxy cũ cho ra địa chỉ cũ).
+    const env = dkOk(['container', 'inspect', PROXY, '--format', '{{range .Config.Env}}{{println .}}{{end}}']).split(/\r?\n/);
+    const envOk = env.includes(`BOX_ALLOW=${RELAY_HOST}:443`) && env.includes(`BOX_PIN_IP=${RELAY_PIN_IP}`);
+    if (running === 'true' && img === pimgId && nets === `bridge,${NET}` && envOk) return;
     dkOk(['rm', '-f', PROXY]); // container CỦA MÌNH (nhãn hp-box=1), cũ/lệch
   }
   dkOk(['run', '-d', '--name', PROXY, '--label', 'hp-box=1', '--restart', 'unless-stopped', '--network', 'bridge',
