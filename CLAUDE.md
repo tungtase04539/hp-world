@@ -5,7 +5,7 @@ hệ tọa độ & phép chiếu, công thức địa hình, quy trình Meshy ph
 pipeline dữ liệu OSM (`tools/`), lưu trữ asset nặng (nhánh `assets-storage`), kiểm thử, deploy.
 
 Quy tắc nhanh:
-- Địa danh (chủ dự án 22/10/2026): TỰ DỰNG BẰNG THỦ TỤC trong `js/lm/` theo chuẩn cầu Hoàng Văn Thụ (kích thước thật, vật liệu canvas tự vẽ, LOD theo TIER) — KHÔNG làm mô hình Meshy mới; ảnh thật chỉ để đối chiếu. GLB Meshy cũ giữ tới khi bản thủ tục thay thế đạt chất lượng (khi còn dùng: KHÔNG nén lossy, chỉ meshopt geometry).
+- Địa danh (chủ dự án 22/10/2026): TỰ DỰNG BẰNG THỦ TỤC trong `js/lm/` theo chuẩn cầu Hoàng Văn Thụ (kích thước thật, vật liệu canvas tự vẽ, LOD theo TIER) — KHÔNG làm mô hình Meshy mới; ảnh thật chỉ để đối chiếu. GLB Meshy cũ giữ tới khi bản thủ tục thay thế đạt chất lượng (khi còn dùng: được nén texture lossy 4096→2048 cho TIER 2–3 và 1024 cho lite — chủ dự án duyệt 31/10/2026; geometry dùng meshopt).
 - `js/mapdata.js` là file SINH TỰ ĐỘNG — sửa `tools/process_osm.mjs` rồi chạy lại, đừng sửa tay.
 - Chạy `tools/diag.mjs` + `tools/waterbfs.mjs` + xem ảnh `tools/tour.mjs` trước khi push.
 - Đổi asset/`ASSETS_SHA` → chạy `node tools/check_assets.mjs` (mọi URL GLB phải có cả bản gốc lẫn `assets_lite/` ở SHA ghim).
