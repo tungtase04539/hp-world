@@ -225,6 +225,9 @@ quá 60 s ─► LEAVE cho người xem, netId được nhả, bus `player:leave
   để biết `msgRef`), bỏ người nhận đã chặn người gửi (`chat.blocks(recipientAccountId)`); `shadow` → chỉ người gửi;
   không ok → `EVENT CHAT_REJECTED [code, retryAfterMs]`. Bus `chat:message {session, channel, text, shadow, flagged,
   msgRef, x, z, recipients, at}` (S3 dùng `msgRef` làm `chatRef` cho báo cáo). Chặn cứng ở gateway: 2 tin/s, burst 6.
+  Dòng vượt bucket vẫn trả `CHAT_REJECTED RATE`, không phát chat. Bucket hỗ trợ riêng theo phiên (burst 2, thêm 1 token/5 s)
+  cho phép `chat.handleRateLimited` lọc một lần trên tối đa `CHAT.MAX_CHARS` ký tự: tự hại → `SUPPORT_LINE` + đường báo cáo
+  tự hại sẵn có. Cooldown ghi báo cáo vẫn áp dụng; hết bucket hỗ trợ thì không lọc thêm. Bucket đi cùng phiên qua resume/takeover.
 - **REPORT** → `chat.report(session, targetAccountId, reason, chatRef)` → `EVENT REPORT_RESULT [code]`; netId đã rời
   vẫn tra được tài khoản trong 10 phút; tự báo mình → SELF; netId lạ → UNKNOWN_TARGET.
 - Bus `sanction {accountId, kind, until}` (S3): `kick` / `ban` → đóng phiên (ban: SYSTEM BANNED(giây còn lại) + 4003),

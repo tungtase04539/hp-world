@@ -1931,6 +1931,12 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-31 J2 — tự hại khi chat vượt tốc độ:** gateway giữ `CHAT_REJECTED RATE` và không phát dòng, nhưng dùng bucket
+  hỗ trợ theo phiên (burst 2, 1 token/5 s) trước `chat.handleRateLimited`. Entry point chỉ lọc tối đa `CHAT.MAX_CHARS` một lần
+  rồi gọi `rejectSupport` hiện có: hỗ trợ ngay, ghi/alert tự hại theo cooldown cũ, không thêm strike/lịch sử trùng. Không có
+  metadata route thì DM/ghế không ghi toạ độ người gửi. Hồi quy gateway thật đếm filter/report, kiểm alert và không broadcast;
+  1.000 dòng cùng thời điểm chỉ được lọc 2 lần. Bằng chứng trước/sau ở `jobs-out/J2/`.
+
 - **2026-10-31 J2 — địa chỉ viết thường:** sửa `addressHit` nhận danh xưng + phần tên sau số nhà bằng quy tắc chung, giữ
   `householdAfter` và từ phủ quyết tên. Hồi quy `safety_filter_j2.test.js` tái hiện ba câu lọt trên `3df64070`; toàn bộ
   corpus và các ca `safety_filter*` được ghi verdict trước/sau ngoài repo tại `jobs-out/J2/` để phát hiện chặn nhầm mới.
@@ -4206,7 +4212,7 @@ Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn;
   `PG_TEST_PORT=… npm run test:pg` trước khi đưa lên máy chủ thật. SERVER.md cập nhật: refresh theo tài khoản + dọn token thu hồi 14 ngày, báo cáo tự hại
   gộp + support khi bị cổng từ chối + xúi giục = hate, `blocks()` đóng khi chưa nạp, mốc ngữ cảnh báo cáo, §9.11 tổng hợp.
   Số đo phối hợp: PHOI_HOP §1.5 + SO_TAY_CHUNG §2–§4. Còn mở (ghi ở §9.11 SERVER.md): `server/bots/lib/bot.mjs _rejoin` vẫn
-  giữ vị trí ≤ REJOIN_SNAP_M (client đã snap > 0,5 m); xô `s.bChat` của gateway bỏ dòng tự hại khi spam trước `chat.handle`;
+  giữ vị trí ≤ REJOIN_SNAP_M (client đã snap > 0,5 m); lỗi xô `s.bChat` bỏ tự hại được J2 sửa 31/10 bằng bucket hỗ trợ riêng;
   ipad/ipadpro #touchButtons đè #minimap; flush lúc tắt máy lỗi vẫn mất hàng; banner #mpServerOld dùng style nội tuyến.
 - **2026-10-19 (G1 bộ lọc chat dùng chung — `js/shared/textfilter.js`; Opus điều phối, DeepSeek-Flash sửa qua `ds_bestof --diverse`):**
   - TF-LEET-EDGE (mức 4): ký tự leet/chữ số ở MÉP từ (`địt!`, `Lồn1`, `tự tử!`) từng bị đổi thành chữ cái nên khoá từ lệch và lọt lọc.

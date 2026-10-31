@@ -46,6 +46,8 @@ export const GW = Object.freeze({
   READY_TIMEOUT_MS: 180000,     // WELCOME → READY (world build on a slow phone takes 17–35 s)
   PRE_AUTH_PINGS: 3000,         // PINGs allowed before HELLO (then close 1008)
   BAN_FOREVER: 0xffffffff,
+  CHAT_SUPPORT_PER_S: 1 / 5,
+  CHAT_SUPPORT_BURST: 2,
 });
 
 export function register(app) {
@@ -1007,7 +1009,16 @@ export function register(app) {
     const channel = m.channel, text = m.text;
     if (!s.bChat.take(performance.now())) {
       rateDrop(conn, s);
-      send(conn, encodeEvent(w, EVENT.CHAT_REJECTED, [CHAT_CODE.RATE, s.bChat.retryAfterMs(performance.now())]));
+      const retryAfterMs = s.bChat.retryAfterMs(performance.now());
+      // Keep safety screening alive under rate rejection, with its own bounded CPU budget.
+      const safety = s.bChatSupport ||= new TokenBucket(GW.CHAT_SUPPORT_PER_S, GW.CHAT_SUPPORT_BURST);
+      if (safety.take(performance.now())) {
+        try {
+          const res = chat().handleRateLimited(s, channel, text, retryAfterMs);
+          if (res?.support) send(conn, encodeEvent(w, EVENT.SUPPORT_LINE, []));
+        } catch (e) { log.error('chat rate support failed', { err: e }); }
+      }
+      send(conn, encodeEvent(w, EVENT.CHAT_REJECTED, [CHAT_CODE.RATE, retryAfterMs]));
       return;
     }
     // D0-5: judge every line on the CURRENT state — play seconds grow every second, a mute may have just landed. The

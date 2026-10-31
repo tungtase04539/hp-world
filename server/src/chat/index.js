@@ -697,6 +697,18 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
   const chat = {
     POLICY,
 
+    // Gateway calls this only after taking its separate safety-screening token. It can never deliver a line.
+    handleRateLimited(session, channel, text, retryAfterMs = 0) {
+      if (!session?.accountId || gone.has(session.accountId)) return reject('no_account', CHAT_CODE.BLOCKED);
+      if (![CHANNEL.SAY, CHANNEL.BENCH, CHANNEL.DM].includes(channel)) return reject('channel', CHAT_CODE.CHANNEL);
+      const t0 = performance.now();
+      const f = analyzeChat([...normalize(text)].slice(0, CHAT.MAX_CHARS).join(''));
+      m?.filterMs.observe(performance.now() - t0);
+      // No social route has run: never invent a DM recipient, bench, or private position.
+      return rejectSupport(session, channel, f, 'rate', 'rate', CHAT_CODE.RATE, retryAfterMs, now(),
+        channel === CHANNEL.SAY ? null : {});
+    },
+
     // ctx = { home: { owner, recipients }, toAccount, bench, x, z } for the Đợt 1 channels (DM: x/z null; BENCH: seat coordinates). Absent = SAY.
     async handle(session, channel, text, ctx = null) {
       const acc = session?.accountId;
