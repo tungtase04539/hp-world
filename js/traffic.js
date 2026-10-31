@@ -635,9 +635,6 @@ export function createTraffic(scene, world, opts = {}) {
         const same = fx * Math.sin(b.h) + fz * Math.cos(b.h);   // cos góc giữa 2 hướng đi
         const len=vehicleHalfLength(a)+vehicleHalfLength(b);
         if (same > 0.4 && b.e===a.e && b.dir===a.dir) {      // cùng làn/cạnh → bám tốc độ xe trước
-          // Query independence only for an actual projected leader. Sweep
-          // queries consume deterministic work and must not run for bystanders.
-          if(junctionControl.separatePaths(a,b))continue;
           const gap = ahead - len;
           if(b.e===a.e && b.dir===a.dir && b.s>a.s && (!a.leader || b.s<a.leader.s))a.leader=b;
           lim = Math.min(lim, gap <= 0 ? 0 : followingSpeed(a.v, a.vmax, b.v, gap));

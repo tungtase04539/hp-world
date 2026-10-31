@@ -9625,3 +9625,8 @@ The exercise ring uses a compositor transform animation with a negative delay fr
 ### 2026-10-31 - TRAFFIC-CD8 trusted tooling baseline
 
 - Restored only `tools/qa/traffic_cd6_*` from trusted commit `a7ceb019` as the starting point for CD8 measurement. The CD3 headline observer remains external and immutable. CD8 must add its own RAM/QUIET launch guard and streamed gzip I/O before running this tooling; historical CD6 runners do not implement those constraints. No CD7 relay tooling is used.
+
+### 2026-10-31 - TRAFFIC-CD8 independent base ablation
+
+- The complete matched headline matrix and wide-bubble harness show exact measured scalar equality for port-perf against CD5, and for perf-own against port-perf. The original merge-chain bypass is rejected: its independent A/B worsens the long ĐBP T3 seed-3 wait percentile and late flow, and the T3 b25 longest cycle. Remove `separatePaths` and `independentOlder` rather than retain their local cycle benefit at the expense of those regressions. Raw ablations remain in `traffic-cd-out/cd8/AB-src-port-src-chain.json`; no admission comparator changes accompany this reversion.
+- Baseline whole-directory tests must finish before changing the worktree product. On this Windows host, inherited PGlite initialization rejections leave two non-traffic test workers open; preserve the interrupted unbounded run, then attempt every test file serially with per-file RAM/QUIET checks and explicit timeout records. Test-wrapper completion is distinct from the actual test exit. Final ship-bar validation and the CD8 report remain separate from this validated base reversion.
