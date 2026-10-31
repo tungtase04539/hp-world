@@ -2,6 +2,10 @@
 import {KITE_SPOTS,kiteSpotById} from '../shared/kite_spots.js';
 import {kiteSkyOk} from '../shared/kite.js';
 import {addInteraction} from '../gamehooks.js';
+import {KITE_FIELDS} from '../shared/life2.js';
+// Legacy fields whose id now names a generated spot elsewhere (square: (60,80) -> opera spot 67 m away). Discover pins
+// still point at the legacy coordinate; once LIFE2 hands over (useKite) its 85 m prompt is gone, so route from there.
+const LEGACY=KITE_FIELDS.map(f=>({f,s:KITE_SPOTS.find(s=>s.id===f.id&&Math.hypot(s.x-f.x,s.z-f.z)>s.r-2)})).filter(x=>x.s);
 const IDS=['life2_kite_phuong','life2_kite_song','life2_kite_sao'];
 const en=()=>globalThis.document?.documentElement?.lang==='en';
 const tr=(vi,eng)=>en()?eng:vi;
@@ -12,6 +16,8 @@ export function init(game,options={}){
   const message=text=>game.ui?.toast?.(text);
   const load=options.load||(()=>import('./kite_world.js'));
   const entry={kind:'kite',label:'',d:0,run:()=>open({spotId:nearest(game.pState.pos)?.id})},entries=[entry];
+  const way={kind:'kite',label:'',d:0,spot:'',run:()=>open({spotId:way.spot})},ways=[way];
+  const wayLabels=LEGACY.map(x=>['<b>E</b> — Đường tới bãi thả diều: '+x.s.vi,'<b>E</b> — Way to the kite field: '+x.s.en]);
   // @frame
   function nearest(pos){
     let best=null,d=Infinity;
@@ -93,7 +99,14 @@ export function init(game,options={}){
   // @frame
   function interaction(pos){
     if(disposed||pending||world?.active()||game.pState.mounted||game.pState.phoneOpen||game.photoMode||game.interior?.active)return null;
-    const s=nearest(pos);if(!s)return null;
+    const s=nearest(pos);
+    if(!s){
+      for(let i=0;i<LEGACY.length;i++){
+        const q=Math.hypot(pos.x-LEGACY[i].f.x,pos.z-LEGACY[i].f.z);
+        if(q<=85){way.spot=LEGACY[i].s.id;way.label=wayLabels[i][en()?1:0];way.d=q;return ways;}
+      }
+      return null;
+    }
     entry.label=labels[KITE_SPOTS.indexOf(s)][en()?1:0];entry.d=Math.hypot(pos.x-s.x,pos.z-s.z);
     return entries;
   }

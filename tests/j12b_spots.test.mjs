@@ -32,6 +32,6 @@ test('legacy field radii remain 85 m; generated prompts and lease slack use thei
  assert.equal(kiteSpotNear({x:0,z:0},'unknown'),false);assert.equal(kiteSpotNear({x:NaN,z:0},'square'),false);
 });
 test('two generator runs produce byte-identical checked-in outputs',()=>{
- const files=['js/shared/kite_spots.js','js/hobby/kite_obst.js'];const hashes=()=>files.map(f=>createHash('sha256').update(readFileSync(new URL('../'+f,import.meta.url))).digest('hex'));
+ const files=['js/shared/kite_spots.js','js/hobby/kite_obst.js'];const hashes=()=>files.map(f=>createHash('sha256').update(readFileSync(new URL('../'+f,import.meta.url),'utf8').replace(/\r\n/g,'\n')).digest('hex'));
  const original=hashes();for(let i=0;i<2;i++){execFileSync(process.execPath,['tools/gen_kite_spots.mjs'],{cwd:new URL('../',import.meta.url),stdio:'pipe'});assert.deepEqual(hashes(),original);}
 });

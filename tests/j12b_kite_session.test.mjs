@@ -88,3 +88,15 @@ test('entering another scene during the return hides the kite immediately withou
  f.session.endFlight('interior');assert.equal(f.visible(),false);assert.equal(f.session.returning(),false);
  await new Promise(r=>setImmediate(r));assert.equal(f.calls.filter(b=>b?.action==='kite_stop').length,1);f.session.destroy();
 });
+
+test('legacy square pin (discover) offers a route to the generated opera spot once the old prompt is gone',async()=>{
+ const oldDocument=globalThis.document;globalThis.document={documentElement:{lang:'vi'}};
+ try{
+  const routes=[],game={pState:{pos:{x:60,z:80}},weather:{current:{wind:.1,precipitation:0}},ui:{toast(){}},life2:{},net:{online:false}};
+  const provider=init(game,{load:async()=>{throw Error('must not load the world just to route');},route:s=>routes.push(s.id)});
+  const hit=interactions(game.pState.pos,game).find(x=>x.kind==='kite');assert.ok(hit);assert.match(hit.label,/Quảng trường Nhà hát lớn/);
+  assert.equal(await hit.run(),false);assert.deepEqual(routes,['square']);
+  game.pState.pos={x:60+86,z:80};assert.equal(interactions(game.pState.pos,game).some(x=>x.kind==='kite'),false);
+  provider.destroy();
+ }finally{globalThis.document=oldDocument;}
+});

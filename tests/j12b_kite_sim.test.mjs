@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {createKiteState,launchKite,stepKite,kitePosition,resolveKite} from '../js/hobby/kite_sim.js';
-import {kiteWind,kiteSkyOk,kiteEquilibrium,kiteSeaBreeze} from '../js/shared/kite.js';
+import {kiteWind,kiteSkyOk,kiteEquilibrium,kiteSeaBreeze,KITE_WIND_BASE} from '../js/shared/kite.js';
 import {kiteObstacleAt} from '../js/hobby/kite_obst.js';
 const hand={x:0,y:1.18,z:0},wind={ms:5,dx:1,dz:0};
 function tick(s,n,ms,steer=0,line=0){for(let i=0;i<n;i++){stepKite(s,1/60,ms,steer,line);kitePosition(s,wind,hand);resolveKite(s,1/60,0,-Infinity);}return s;}
@@ -39,7 +39,7 @@ test('high flight achievement latches after eight continuous seconds, never afte
 });
 test('wind is deterministic, normalized and bounded by the published gust formula',()=>{
  const weather={wind:.5,windVector:{x:1,z:.3}},a={ms:0,dx:0,dz:0},b={ms:0,dx:0,dz:0};
- const base=1.2+5+1.8+.8;
+ const base=KITE_WIND_BASE+5+1.8+.8;
  for(let t=0;t<2_000_000;t+=1379){kiteWind(t,weather,15,1,a);kiteWind(t,weather,15,1,b);assert.deepEqual(a,b);assert.ok(a.ms>=base*.72&&a.ms<=base*1.28);assert.ok(Math.abs(Math.hypot(a.dx,a.dz)-1)<1e-12);}
  assert.equal(kiteSeaBreeze(0),0);assert.equal(kiteSeaBreeze(12),0);assert.equal(kiteSeaBreeze(15),1);assert.equal(kiteSeaBreeze(18),0);
  for(const hour of [0,6,12,16,21])assert.equal(kiteSkyOk({state:'clear',hour,wind:0,precipitation:0}),true);
@@ -57,7 +57,7 @@ test('10,000 active simulation steps retain less than 64 KiB after GC',()=>{
 test('marked per-frame paths use reusable state, with no allocation expressions',()=>{
  const files=['js/shared/kite.js',...readdirSync(new URL('../js/hobby/',import.meta.url)).filter(f=>/^kite_.*\.js$/.test(f)).map(f=>'js/hobby/'+f)];
  let count=0;
- for(const file of files){const source=readFileSync(new URL('../'+file,import.meta.url),'utf8');for(const match of source.matchAll(/\/\/ @frame\n([\s\S]*?)\/\/ @endframe/g)){
+ for(const file of files){const source=readFileSync(new URL('../'+file,import.meta.url),'utf8');for(const match of source.matchAll(/\/\/ @frame\r?\n([\s\S]*?)\/\/ @endframe/g)){
    count++;const body=match[1];assert.doesNotMatch(body,/\bnew\s|\.clone\s*\(|\.(?:map|filter)\s*\(|JSON\.|`/,file);
    assert.doesNotMatch(body,/(?:=|return|\()\s*(?:\[|\{)/,file+' literal');
  }}
