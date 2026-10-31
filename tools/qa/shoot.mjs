@@ -78,7 +78,7 @@ async function session(VIEWS, ci) {
   let GPU_ARGS = [];   // HPW_GPU=dgpu → RTX 4060, mặc định Radeon 890M (gpulock.mjs: mỗi GPU một khoá)
   if (USE_GPU) { const g = await import('./gpulock.mjs'); releaseGpu = await g.acquireGpu('shoot ' + OUT + (chunks.length > 1 ? ` #${ci + 1}/${chunks.length}` : '')); GPU_ARGS = g.gpuChromeArgs(); }
   const br = await chromium.launch({
-    executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+    executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe',   // hộp hp-box:2: /usr/bin/chromium (--swiftshader)
     headless: true,
     args: [...(USE_GPU ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', ...GPU_ARGS] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']),
       '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', ...EXTRA_ARGS],

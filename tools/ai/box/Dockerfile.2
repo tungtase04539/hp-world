@@ -1,0 +1,21 @@
+# hp-box:2 — hp-box:1 + Chromium (gói Debian bookworm, render CPU SwiftShader) để tác tử chạy GAME headless trong hộp:
+# tải trang, lỗi JS, hành vi, ảnh chụp độ phân giải nhỏ. FPS/thời gian khung ở đây VÔ NGHĨA (CPU) — số đo hiệu năng chỉ trên máy chủ.
+# Xem KNOWLEDGE.md §8d "Làn hộp" + tools/ai/box/AGENTS.md. Không mạng lúc chạy ngoài proxy hp-box-proxy (mạng hp-box-net --internal).
+FROM node:24-bookworm-slim@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20
+# chromium: bản bookworm cung cấp (ghi ra /opt/box/chromium.version); fonts-dejavu-core đủ dấu tiếng Việt cho chữ hệ thống
+# (HUD của game dùng woff2 riêng trong assets/fonts).
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends git python3 ca-certificates chromium fonts-dejavu-core \
+ && rm -rf /var/lib/apt/lists/* /usr/share/doc/* /usr/share/man/* \
+ && mkdir -p /opt/box && dpkg-query -W -f='${Version}\n' chromium > /opt/box/chromium.version && cat /opt/box/chromium.version
+# Cùng bản với Codex npm trên Windows (tools/ai/oa_codex.mjs); playwright-core/esbuild đúng như tools/qa/package.json ghim.
+RUN npm install -g @openai/codex@0.162.1 playwright-core@1.48.2 esbuild@0.28.2 && npm cache clean --force && codex --version
+RUN useradd -m -u 10001 -s /bin/bash agent && mkdir -p /work && chown agent:agent /work
+COPY run.sh AGENTS.md game-shot.mjs /opt/box/
+RUN sed -i "s/\r$//" /opt/box/run.sh && chmod 0555 /opt/box/run.sh && chmod 0444 /opt/box/AGENTS.md /opt/box/game-shot.mjs /opt/box/chromium.version
+USER agent
+# tools/qa/pw.mjs đọc PW_PATH; tools/qa/shoot.mjs đọc CHROME_PATH. NODE_PATH chỉ giúp require() (CJS) thấy esbuild/playwright-core toàn cục.
+ENV HOME=/home/agent CODEX_HOME=/home/agent/.codex \
+    PW_PATH=/usr/local/lib/node_modules/playwright-core/index.mjs CHROME_PATH=/usr/bin/chromium NODE_PATH=/usr/local/lib/node_modules
+WORKDIR /work
+ENTRYPOINT ["/opt/box/run.sh"]

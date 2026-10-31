@@ -1421,6 +1421,8 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
       - Kiểm thử: `--dry` (đường bằng chứng) và `--dry-resume` (lần đầu giả 429, nối lại sau 1 s, rồi commit) đều đạt; `tests/ai/box_codex.test.mjs` 21/21.
         `--dry-resume` cần `--timeout-min` ≥ 11, vì sau lần chờ phải còn ít nhất 10 phút.
       - Chi phí thật: CD7 khoảng 14,6 USD/giờ. Khoảng 72 % là đọc cache (89,8M token cache × 1 USD/M so với 124 USD giá niêm yết astra trong ngày). Bài dài, ngữ cảnh lớn thì tiền nằm ở cache, không ở token ra.
+    - 31/10 ảnh `hp-box:2` (`tools/ai/box/Dockerfile.2`, CHƯA dùng ở commit này — box_codex vẫn `hp-box:1`): hp-box:1 + Chromium bookworm
+      (SwiftShader) + playwright-core 1.48.2 + esbuild 0.28.2 + `/opt/box/game-shot.mjs` (chụp game trong hộp). `tools/qa/shoot.mjs` đọc `CHROME_PATH`.
   - Nền chung: `ds_lib.mjs` (`runDsCc` luôn chạy `--model flash`), `ds_cc.mjs` (Claude Code + DeepSeek, hồ sơ read/research/test/edit, `--deny`, `--no-lessons`; hồ sơ test cho phép cả `node --import ./tests/net/register.mjs --test …` — thiếu nó thì cả 6 ứng viên sóng A Đợt 1 không tự chạy được tests/net), `ds_min.mjs` (API trực tiếp + lá chắn).
 - **Số cốt lõi** (bộ đo 27 lần chạy thật trên MP-1/MP-2/MP-2b, `C:/Users/Admin/hp-world-work/collab/`):
   - Sửa lỗi một mình (F1): 5/6, $0,01–0,06 mỗi lỗi.
