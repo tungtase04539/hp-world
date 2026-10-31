@@ -7559,7 +7559,9 @@ Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn;
     biển cảng (offset cố định) (-320,+120)→(-340,+130) vì chỗ cũ bị nhà kho 10 m `mrg10_1,-3` đè — probe9/probe10 quét
     lưới 10 m ±160 m, lọc raycast chạm đất/vỉa hè + cách tim đường 5–16 m, lấy điểm gần chỗ cũ nhất (vỉa hè gạch xám,
     7,9 m tới đường 'p'). Kết quả 26/26 biển chạm đất trừ Đồ Sơn: mặt đất thô (ô 200 m) cao 3,1 m > gh 2,x nên cột
-    2,2 m chìm, bảng ở +2,4 vẫn lộ — J4 sửa 2026-10-31 bằng raycast ground đang hiện, cộng 2 cm cho chân cột.
+    2,2 m chìm, bảng ở +2,4 vẫn lộ — J4 2026-10-31 thêm raycast ground đang hiện, cộng 2 cm cho chân cột. **CHỈ có tác dụng khi
+    HLOD tắt (`hlod=0`) hoặc HLOD lỗi/thiếu asset**; HLOD mặc định ẩn `ground` (horizon_city.js) nên chân vẫn gh=1,699, và
+    trong lúc chơi bình thường biển cách tâm 20,4 km > PLAY_RADIUS nên `updateFarHide` luôn ẩn cột/bảng/icon.
     Kiểm ô 200/400 m: gh chân 1,698903, mặt tam giác 3,110975/12,443116 m; chân mới 3,130975/12,463116 m.
     Bảng/icon/nhãn cùng cao độ; biển khác giữ nguyên. Khi HLOD ẩn ground, trả về vị trí base (không treo biển theo
     mặt đất đã ẩn). **NO-GO riêng HLOD hiện tại:** mask ở chân biển alpha=0, đất gần nhất cách ~161 m; bãi bị mask
@@ -7575,7 +7577,7 @@ Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn;
     `bs_bonnuoc` + 4 chân tại (-515,98,-632,41), waterSD kẹp +40 m, và collider nhà vô hình tại (-499,68,-611,94).
     Đã bỏ định nghĩa nhà/bồn cũ để gỡ 5 mesh còn hiện, 2 collider và một vùng FEATURED_CLEAR của nhà.
     Kho mặt phố A4, TXP309, w1-07 giữ nguyên. Audit cảnh sau cell sink và ảnh cận base/after ở
-    `j4/base/j4-base-bank-audit/`, `j4/after/j4-final-all/`; test J4-3 kiểm đúng bồn/collider còn sót,
+    thư mục `j4/base/j4-base-bank-audit/`, `j4/after/j4-final-all/` trong bản lưu box `2026-10-31T13-29-17-674Z-J4` (máy chủ: `C:/Users/Admin/hp-world-work/box/2026-10-31T13-29-17-674Z-J4/out/evidence.tar.gz`, mở bằng `node tools/ai/box_codex.mjs --open-evidence <runDir>`); test J4-3 kiểm đúng bồn/collider còn sót,
     FAIL trên base, PASS sau sửa. Không dùng riêng authoring để kết luận mesh còn hiện. Báo cáo `docs/J4_REPORT.md`.
     **CÒN LẠI / NO-GO J4:** vòng blend 1750–1950 m còn nước OSM khô (nhánh Hạ Lý bắc/cầu Bạch Đằng);
     polygon 'Kênh' bị lưới lite lấp và kiểm tim đường ±8 m tạo mặt cầu 2,05 ngoài mặt cắt ngõ 3 m.
@@ -7584,7 +7586,7 @@ Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn;
     Giữ terrain/mapdata nguyên, số đo/ảnh và giới hạn ở `docs/J4_REPORT.md`.
     **FOLLOW-UP khác chưa làm:** vòng OSM hip-roof (~18373, 48% nhà thấp) chưa đổi (thảm block_infill
     đã về mái bằng); 3 trường thptnq/thcsnq/thcstp bị lật mặt tiền theo quy tắc segment (dot ≈ 0, không có pano);
-    cột biển Đồ Sơn trên ground thô đã sửa J4 2026-10-31, bãi dưới HLOD vẫn NO-GO (xem trên); sun.shadow.radius vô hiệu với
+    cột biển Đồ Sơn chỉ được neo khi HLOD tắt/lỗi (J4 2026-10-31), HLOD mặc định vẫn đứng trong lỗ mask nước — NO-GO (xem trên); sun.shadow.radius vô hiệu với
     PCFSoft; onBeforeCompile nước bám chuỗi `#include <lights_phong_fragment>` (nâng three phải kiểm).
 - **2026-09-06 (dh)** [W3-landmark-lod — nhánh `worktree-wf_97eeaf15-407-3`] [LOD ĐỊA DANH BẰNG TWIN LITE >250 m +
     CULL CASTER BÓNG + FRUSTUM CULL CÂY HERO]: chỉ sửa `js/assets.js` + `js/instcull.js` (world.js/main.js không đụng).
@@ -8904,7 +8906,7 @@ Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn;
     BÀI HỌC: khi tăng chiều cao nhà generic phải kiểm ngưỡng `glassy` kẻo biến nhà phố thành cao ốc kính.
     J4 kiểm lại 2026-10-31: nước lấn promenade/mặt phố tại pano_200/004 **GONE** trên base 3df64070:
     tám ảnh CPU (bốn hướng/điểm) đều khô, gh=2 m; mặt lưới 2,012/2,05 m. Không sửa terrain cho lỗi này.
-    Bằng chứng `/work/evidence/j4/base/j4-base-all/`, kiểm hồi quy `tests/j4_water.test.mjs`, báo cáo `docs/J4_REPORT.md`.
+    Bằng chứng `j4/base/j4-base-all/` trong bản lưu box `2026-10-31T13-29-17-674Z-J4` (máy chủ: `C:/Users/Admin/hp-world-work/box/2026-10-31T13-29-17-674Z-J4/out/evidence.tar.gz`, mở bằng `node tools/ai/box_codex.mjs --open-evidence <runDir>`); kiểm hồi quy `tests/j4_water.test.mjs`, báo cáo `docs/J4_REPORT.md`.
     CÒN TỒN: dãy shophouse chưa "liền mạch" do khoảng hở
     footprint OSM; thiếu cây đa cổ thụ rễ phụ ở quảng trường Nhà hát.
     Test: headless render tại từng toạ độ gap, 0 lỗi JS, mọi mesh mới hiện diện.
@@ -9156,7 +9158,7 @@ Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn;
   (5) `glbtest.html?m=<file>`: trang soi GLB nhanh 2 hướng không cần vào game.
   CHƯA làm (thiếu ảnh thật đạt chuẩn): nhà ống Tam Bạc (chỉ có ảnh xiên no4.jpg), biệt thự Pháp,
   ảnh UBND thật. J4 kiểm lại 2026-10-31: vệt đường dọc lòng hồ Tam Bạc **GONE** trên base 3df64070.
-  Ảnh top-down `j4/base/j4-base-all/lake-centre.png`, `lake-wide.png` và tuyến `__hp.gh` đều là nước;
+  Ảnh top-down `j4/base/j4-base-all/lake-centre.png`, `lake-wide.png` (bản lưu box `2026-10-31T13-29-17-674Z-J4`, xem `docs/J4_REPORT.md`) và tuyến `__hp.gh` đều là nước;
   guard `lakeSD > -2` đã loại ROADS_REGION thô, giữ đập/cầu Tam Kỳ thật. Test J4-2: 201 mẫu ngang/dọc,
   không đổi terrain/mapdata cho mục này. Báo cáo `docs/J4_REPORT.md`.
 - **2026-07-04**: AUDIT toàn trung tâm. Sửa: (1) chân dung Bác Hồ neo theo khung mô hình nhà hát

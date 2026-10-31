@@ -39,7 +39,7 @@ test('J4-2: Tam Bạc lake has water across and along its centre, retaining Tam 
 test('J4-3: stranded canal tank and orphan house collision are removed', () => {
   const a = worldSource.indexOf('  const A4 =');
   const b = worldSource.indexOf('  {                                                        // XƯỞNG SƠN', a);
-  assert.ok(a > 0 && b > a, 'A4 fixture boundaries');
+  assert.ok(a > 0 && b > a, 'A4 fixture boundaries: markers "  const A4 =" / "// XƯỞNG SƠN" in js/world.js moved — update this test');
   const scene = new THREE.Scene(), colliders = [];
   const mat = () => new THREE.MeshLambertMaterial();
   runSource(worldSource.slice(a, b), { THREE, scene, ...T,
@@ -84,7 +84,7 @@ function buildSignFixture(step, id = 'doson') {
     makeTextSprite: () => new THREE.Sprite(new THREE.SpriteMaterial()) };
   const source = readFileSync(new URL('../js/landmarks.js', import.meta.url), 'utf8');
   const a = source.indexOf('export function buildLandmarkSigns('), b = source.indexOf('// Run with the minimap', a);
-  assert.ok(a >= 0 && b > a, 'actual sign builder fixture boundaries');
+  assert.ok(a >= 0 && b > a, 'sign builder fixture boundaries: markers "export function buildLandmarkSigns(" / "// Run with the minimap" in js/landmarks.js moved — update this test');
   const signs = runSource(source.slice(a, b).replace('export function', 'function') + '\nreturn buildLandmarkSigns(scene, world);', {
     THREE, scene, world, LANDMARKS: [{ id, x, z, name: { vi: 'Đồ Sơn', en: 'Do Son' } }],
     tx: s => s.vi, onLangChange() {}, document: { createElement: () => ({ getContext: () => ({ measureText: () => ({ width: 100 }) }) }) },

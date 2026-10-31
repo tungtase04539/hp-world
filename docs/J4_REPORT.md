@@ -2,7 +2,9 @@
 
 Ngày kiểm: **2026-10-31**. Base trong hộp: `bdad169` (bản sao runner của
 `tonghop 3df64070`). Bằng chứng ngoài repo: `/work/evidence/j4/`; ảnh so sánh:
-`/work/evidence/quality/`. Không cài gói, không push/deploy, không dùng tác tử con.
+`/work/evidence/quality/` (đường dẫn TRONG hộp; trên máy chủ nằm ở
+`C:/Users/Admin/hp-world-work/box/2026-10-31T13-29-17-674Z-J4/out/evidence.tar.gz`, mở bằng
+`node tools/ai/box_codex.mjs --open-evidence <runDir>`, không `tar -x`). Không cài gói, không push/deploy, không dùng tác tử con.
 
 ## Kiểm trước khi sửa
 
