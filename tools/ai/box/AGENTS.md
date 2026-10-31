@@ -10,3 +10,8 @@
   Repo ở thư mục làm việc hiện tại là bản sao riêng; làm xong thì `git add` + `git commit` (có thể nhiều commit). Không push (không có remote).
   Thay đổi tới `.git*`, `.gitattributes`, `.gitmodules`, hook, `.claude/`, `.codex/`, `.vscode/`, `.npmrc`, `CLAUDE.md`, `AGENTS.md`
   và symlink sẽ bị TỪ CHỐI khi nhập về — đừng sửa chúng.
+- Bằng chứng NGOÀI repo (số đo thô, nhật ký, bảng tổng hợp mà báo cáo dựa vào) đặt trong `/work/evidence/`. Nó được nén thành evidence.tar.gz
+  rồi mang ra cùng kết quả, trần mặc định 300 MB sau khi nén, nên hãy gzip tệp JSON lớn. Mọi thứ khác ngoài repo và ngoài `/work/evidence/` sẽ MẤT khi lượt kết thúc.
+  Ghi vào đó dần dần trong lúc làm, đừng đợi tới cuối: lượt có thể bị cắt vì hết giờ.
+- Nếu lượt bị cắt vì lỗi API tạm thời (429/5xx), hộp sẽ chờ rồi nối lại đúng phiên này. Tiến trình nền của bạn vẫn chạy trong lúc chờ.
+  Khi được nối lại, kiểm lại trạng thái rồi làm tiếp, đừng làm lại từ đầu.

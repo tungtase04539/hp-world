@@ -6,6 +6,7 @@
 //   node tools/ai/box_codex.mjs --repo <repo> --base <ref> --task-file <md> --tag <TAG>
 //        [--model gpt-6-astra] [--effort max] [--timeout-min 240] [--cpus 4] [--memory 6g]
 //        [--work-mb 4096] [--max-out-mb 900] [--exclude <pathspec>]… [--max-in-mb 2500] [--keep-in]   (lượt thật tự chạy --egress-test trước)
+//        [--evidence-mb 300] [--resume-wait-min 60] [--dry | --dry-resume]
 //        [--attach <thư mục>]…   (31/10: dữ liệu/công cụ đo NGOÀI repo — tar vào /in, giải ra /work/attach/<tên>, CHỈ đọc phía máy chủ;
 //                                 SẼ ĐI QUA RELAY như mã — tuyệt đối không đính kèm thứ có khoá/bí mật; tên tệp đáng ngờ bị từ chối)
 //   node tools/ai/box_codex.mjs --ensure        # chỉ dựng/kiểm mạng + proxy + ảnh
@@ -22,6 +23,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import crypto from 'crypto';
+import zlib from 'zlib';
 import { spawn, spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { guardText } from './ds_min.mjs';
@@ -43,7 +45,7 @@ const DEF_MAX_OUT_MB = 900;    // trần byte stdout của container máy chủ 
 const STDERR_CAP = 8 << 20;    // trần docker.log (stderr container + CLI); vượt ⇒ giết
 const DISK_POLL_MS = 3000;     // canh ổ C: trong lượt
 const TAR_BEGIN = 'HPBOX-TAR-BEGIN\n';
-export const OUT_FILES = new Set(['result.patch', 'commits.txt', 'codex.jsonl', 'codex.err', 'last.md', 'box.log', 'exit_code', 'base_tree.txt']);
+export const OUT_FILES = new Set(['result.patch', 'commits.txt', 'codex.jsonl', 'codex.err', 'last.md', 'box.log', 'exit_code', 'base_tree.txt', 'evidence.tar.gz']);
 
 const argv = process.argv.slice(2);
 function arg(n, d) { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1] : d; }
@@ -368,6 +370,26 @@ function redactOut(outDir, key) {
   }
 }
 
+// evidence.tar.gz (bằng chứng ngoài repo của tác tử) chỉ được LƯU, không giải trên máy chủ. Quét khoá relay qua một lớp gunzip theo luồng
+// (giữ phần đuôi needle.length−1 byte giữa hai khối); nén lồng nhiều lớp thì không quét được — tệp này không bao giờ được commit/đẩy đi.
+export function gzContains(file, needle, maxOut = 6 * 2 ** 30) { // trần byte giải nén: bom gzip ⇒ 'too-large' (bị xoá như hỏng)
+  return new Promise((resolve) => {
+    const n = Buffer.from(needle); let tail = Buffer.alloc(0), hit = false, done = false, total = 0;
+    const finish = (v) => { if (!done) { done = true; resolve(v); } };
+    const src = fs.createReadStream(file), gz = zlib.createGunzip();
+    gz.on('data', (d) => { if (hit || done) return; total += d.length; if (total > maxOut) { src.destroy(); gz.destroy(); finish('too-large'); return; } const b = Buffer.concat([tail, d]); if (b.includes(n)) { hit = true; src.destroy(); gz.destroy(); finish(true); return; } tail = b.subarray(Math.max(0, b.length - n.length + 1)); });
+    gz.on('end', () => finish(hit)); gz.on('error', () => finish(hit ? true : 'bad-gzip')); src.on('error', () => finish('read-error'));
+    src.pipe(gz);
+  });
+}
+export async function checkEvidence(outDir, key) {
+  const f = path.join(outDir, 'evidence.tar.gz'); let st; try { st = fs.lstatSync(f); } catch { return null; }
+  if (!st.isFile()) { fs.rmSync(f, { force: true }); return { reject: 'không phải tệp thường' }; }
+  const c = key ? await gzContains(f, key) : false;
+  if (c !== false) { fs.rmSync(f, { force: true }); return { reject: c === true ? 'chứa khoá relay — đã xoá' : `gzip hỏng (${c}) — đã xoá` }; }
+  return { bytes: st.size, sha256: crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex') };
+}
+
 function lastUsage(outDir) {
   const t = readUntrusted(path.join(outDir, 'codex.jsonl'), 512 << 20); let u = null;
   for (const l of t.split('\n')) { if (!l.includes('usage')) continue; try { const j = JSON.parse(l); if (j.type === 'turn.completed' && j.usage) u = j.usage; } catch {} }
@@ -410,7 +432,11 @@ async function main() {
   const maxInMb = Number(arg('max-in-mb', '2500'));
   const maxOutMb = Number(arg('max-out-mb', String(DEF_MAX_OUT_MB))); if (!(maxOutMb >= 16 && maxOutMb <= 2048)) die('--max-out-mb 16..2048');
   const excludes = args('exclude');
-  const dry = flag('dry'); // chạy khô: --network none, không khoá, không Codex — thử đường ống vào/ra (vd cây lớn)
+  const dryResume = flag('dry-resume'); // chạy khô vòng nối lại: lần đầu giả 429, chờ 1 s, nối lại rồi commit
+  const dry = flag('dry') || dryResume; // chạy khô: --network none, không khoá, không Codex — thử đường ống vào/ra (vd cây lớn)
+  // /work/evidence → /out/evidence.tar.gz: /out là tmpfs OUT_TMPFS_MB và chung trần stdout với patch (≤ 200 MB).
+  const evidenceMb = Number(arg('evidence-mb', '300')); if (!(evidenceMb >= 1 && evidenceMb <= 500)) die('--evidence-mb 1..500');
+  const resumeWaitMin = Number(arg('resume-wait-min', '60')); if (!(resumeWaitMin >= 0 && resumeWaitMin <= 240)) die('--resume-wait-min 0..240');
 
   const task = guardText(fs.readFileSync(taskFile, 'utf8'), 'box_codex');
   const key = fs.readFileSync(KEY_FILE, 'utf8').trim();
@@ -469,7 +495,8 @@ async function main() {
     '--mount', `type=bind,src=${inDir},dst=/in,readonly`,
     '-e', 'APINEW_KEY', '-e', `HTTPS_PROXY=${PROXY_URL}`, '-e', `HTTP_PROXY=${PROXY_URL}`, '-e', `https_proxy=${PROXY_URL}`, '-e', `http_proxy=${PROXY_URL}`,
     '-e', 'NO_PROXY=', '-e', 'no_proxy=', '-e', `BOX_MODEL=${model}`, '-e', `BOX_EFFORT=${effort}`, '-e', `BOX_TIMEOUT_SEC=${Math.round(timeoutMin * 60)}`,
-    '-e', `BOX_BASE_URL=${RELAY}`, ...(dry ? ['-e', 'BOX_DRY=1'] : []), IMG];
+    '-e', `BOX_BASE_URL=${RELAY}`, '-e', `BOX_EVIDENCE_MB=${evidenceMb}`, '-e', `BOX_RESUME_WAIT_SEC=${Math.round(resumeWaitMin * 60)}`,
+    ...(dryResume ? ['-e', 'BOX_DRY=resume', '-e', 'BOX_RESUME_BASE_SEC=1'] : dry ? ['-e', 'BOX_DRY=1'] : []), IMG];
   // Khoá chỉ đi qua env của tiến trình docker CLI (không nằm trên dòng lệnh, không ghi tệp).
   const denv = {}; for (const k of ['PATH', 'Path', 'SystemRoot', 'USERPROFILE', 'HOME', 'APPDATA', 'LOCALAPPDATA', 'ProgramData', 'ProgramFiles', 'TEMP', 'TMP', 'DOCKER_HOST', 'DOCKER_CONTEXT']) if (process.env[k]) denv[k] = process.env[k];
   if (!dry) denv.APINEW_KEY = key;
@@ -492,6 +519,8 @@ async function main() {
   const usdAfter = dry ? null : await usage(key);
   const usd = usdBefore != null && usdAfter != null ? +(usdBefore - usdAfter).toFixed(4) : null;
   if (fs.existsSync(outDir)) redactOut(outDir, key);
+  const evidence = fs.existsSync(outDir) ? await checkEvidence(outDir, dry ? null : key) : null;
+  const resumes = (readUntrusted(`${outDir}/box.log`, 8 << 20).match(/\] transient failure, resume \d+ after/g) || []).length;
   const codexExit = Number(readUntrusted(`${outDir}/exit_code`, 64).trim() || NaN);
   const boxTree = readUntrusted(`${outDir}/base_tree.txt`, 128).trim();
   let imp = { reject: unpack.err ? `luồng ra hỏng: ${unpack.err}` : 'không nhập (container lỗi/hết giờ trước khi xuất)' };
@@ -502,7 +531,7 @@ async function main() {
     usd, usd_before: usdBefore, usd_after: usdAfter, minutes,
     code: Number.isFinite(codexExit) ? codexExit : code, docker_exit: code, killed, egress, reaped_volumes: reaped, in_mb: +inMb.toFixed(1), work_mb: workMb,
     out_bytes: rb.outBytes, stream_junk_bytes: unpack.junk_bytes ?? null, stream_ignored: unpack.ignored || [], min_free_gb: rb.minFreeGB,
-    base_tree_match: excludes.length ? null : boxTree === baseTree, proxy,
+    base_tree_match: excludes.length ? null : boxTree === baseTree, resumes, evidence, proxy,
     tokens: lastUsage(outDir), last: readUntrusted(`${outDir}/last.md`, 1 << 20).slice(0, 1500), out: outDir };
   fs.mkdirSync(path.dirname(SPEND), { recursive: true });
   if (!dry) fs.appendFileSync(SPEND, JSON.stringify({ at: new Date().toISOString(), tag, model, usd, minutes, branch, files_changed: summary.files_changed, code: summary.code }) + '\n');

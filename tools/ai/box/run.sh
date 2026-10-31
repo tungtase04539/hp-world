@@ -13,12 +13,25 @@ log() { echo "[box $(date -u +%H:%M:%S)] $*"; }
 
 # Giết MỌI tiến trình còn sót của tác tử (cùng uid; kill -1 trừ chính shell này và PID 1 = tini), dọn /tmp cho tar ra.
 reap() { kill -9 -1 2>/dev/null; sleep 0.3; kill -9 -1 2>/dev/null; sleep 0.2; kill -9 -1 2>/dev/null; }
+# Bằng chứng ngoài repo (/work/evidence của tác tử) → /out/evidence.tar.gz có trần. Máy chủ chỉ lưu tệp nén, KHÔNG tự giải.
+# tar mặc định không theo symlink. Quá trần (đo trước bằng du, rồi đo bản nén) ⇒ bỏ, ghi lý do vào box.log.
+export_evidence() {
+  rm -f "$OUT/evidence.tar.gz"
+  [ -d /work/evidence ] && [ ! -L /work/evidence ] || return 0
+  EV_MB=${BOX_EVIDENCE_MB:-300}
+  RAW=$(du -sm /work/evidence 2>/dev/null | cut -f1)
+  if [ "${RAW:-0}" -gt $((EV_MB * 20)) ]; then log "evidence ${RAW} MB raw > $((EV_MB * 20)) MB, dropped"; return 0; fi
+  if ! tar -czf "$OUT/evidence.tar.gz" -C /work evidence 2>>"$OUT/box.log"; then rm -f "$OUT/evidence.tar.gz"; log "evidence tar failed"; return 0; fi
+  S=$(wc -c < "$OUT/evidence.tar.gz")
+  if [ "$S" -gt $((EV_MB * 1048576)) ]; then rm -f "$OUT/evidence.tar.gz"; log "evidence ${S} B > ${EV_MB} MB, dropped"; else log "evidence ${S} B (raw ${RAW} MB)"; fi
+}
 emit() {
   reap
   find /tmp -mindepth 1 -delete 2>/dev/null
+  export_evidence
   cd "$OUT" || exit 13
   set --
-  for f in result.patch commits.txt codex.jsonl codex.err last.md box.log exit_code base_tree.txt; do
+  for f in result.patch commits.txt codex.jsonl codex.err last.md box.log exit_code base_tree.txt evidence.tar.gz; do
     if [ -f "$f" ] && [ ! -L "$f" ]; then set -- "$@" "$f"; fi
   done
   T=/tmp/hpbox-out.tar
@@ -65,24 +78,65 @@ exclude = ["*KEY*", "*TOKEN*", "*SECRET*", "*PROXY*", "*proxy*"]
 TOML
 
 T=${BOX_TIMEOUT_SEC:-1500}
+START=$(date +%s)
+: > "$OUT/codex.jsonl"; : > "$OUT/codex.err"
+# Lỗi relay tạm thời (31/10: CD7 chết ở phút 212/240 vì 429 rồi 503, mất trắng bằng chứng) ⇒ chờ lùi dần rồi NỐI LẠI phiên
+# (`codex exec resume --last`); tiến trình nền của tác tử vẫn chạy trong lúc chờ. Mọi lần chờ tính vào T (máy chủ giết ở T + 10 phút).
+RESUME_WAIT=${BOX_RESUME_WAIT_SEC:-3600}   # tổng chờ tối đa giữa các lần nối
+RESUME_BASE=${BOX_RESUME_BASE_SEC:-120}    # lần chờ đầu; nhân đôi, trần 900 s
+TRANSIENT='429|Too Many Requests|status:? ?5[0-9][0-9]|5[0-9][0-9] (Service|Bad|Gateway|Internal)|[Tt]emporarily unavailable|[Oo]verloaded|stream disconnected|[Ss]tream (error|closed)|error sending request|connection (reset|closed|refused)|[Tt]imed? ?out'
+left() { echo $(( T - ($(date +%s) - START) )); }
+# Chạy khô kiểu nối lại (box_codex --dry-resume): lần đầu giả 429, lần nối lại commit một tệp — thử vòng nối mà không gọi relay.
+fake_codex() {
+  if [ "$1" = 0 ]; then
+    printf '%s\n' '{"type":"turn.started"}' '{"type":"error","message":"exceeded retry limit, last status: 429 Too Many Requests"}' \
+      '{"type":"turn.failed","error":{"message":"exceeded retry limit, last status: 429 Too Many Requests"}}' >> "$OUT/codex.jsonl"
+    return 1
+  fi
+  printf 'box dry resume\n' > BOX_DRY.txt && git add BOX_DRY.txt && git commit -q --no-verify -m "box dry: nối lại"
+  echo "resumed" > "$OUT/last.md"; printf '%s\n' '{"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}' >> "$OUT/codex.jsonl"
+  return 0
+}
+run_codex() { # $1 = 0: lượt đầu (đề /in/task.md); khác 0: nối lại phiên gần nhất
+  MODE=$1; REM=$(left)
+  [ "$REM" -gt 60 ] || return 124
+  if [ "${BOX_DRY:-0}" = resume ]; then fake_codex "$MODE"; return $?; fi
+  set -- -c model_provider=apinew \
+    -c "model_providers.apinew={name=\"apinew\",base_url=\"$BOX_BASE_URL\",wire_api=\"responses\",env_key=\"APINEW_KEY\",request_max_retries=12,stream_max_retries=12}" \
+    -c "model_reasoning_effort=${BOX_EFFORT:-max}" -m "$BOX_MODEL" exec
+  if [ "$MODE" = 0 ]; then
+    timeout -k 30 "$REM" codex "$@" --json -o "$OUT/last.md" -C "$W" --skip-git-repo-check --dangerously-bypass-approvals-and-sandbox - \
+      < /in/task.md >> "$OUT/codex.jsonl" 2>> "$OUT/codex.err" 3>&-
+  else
+    P="The previous turn was cut off by a transient model-API error (HTTP 429/5xx). Your background processes kept running. Continue the SAME task from where you stopped: first re-check the repository state, running processes and their outputs, then carry on. About $((REM / 60)) minutes of wall time remain; keep the task's time budget, checkpoint and report rules."
+    timeout -k 30 "$REM" codex "$@" resume --last --json -o "$OUT/last.md" --skip-git-repo-check --dangerously-bypass-approvals-and-sandbox "$P" \
+      < /dev/null >> "$OUT/codex.jsonl" 2>> "$OUT/codex.err" 3>&-
+  fi
+}
 if [ "${BOX_DRY:-0}" = 1 ]; then
   # Chạy khô (box_codex --dry, --network none): không gọi Codex, chỉ thử đường ống vào/ra với một thay đổi giả.
   log "dry run"
   printf 'box dry run\n' > BOX_DRY.txt && git add BOX_DRY.txt && git commit -q --no-verify -m "box dry: tệp thử"
-  echo "dry" > "$OUT/last.md"; : > "$OUT/codex.jsonl"; : > "$OUT/codex.err"
+  mkdir -p /work/evidence && printf 'dry evidence\n' > /work/evidence/dry.txt
+  echo "dry" > "$OUT/last.md"
   CODE=0
 else
-log "codex exec"
-timeout -k 30 "$T" codex \
-  -c model_provider=apinew \
-  -c "model_providers.apinew={name=\"apinew\",base_url=\"$BOX_BASE_URL\",wire_api=\"responses\",env_key=\"APINEW_KEY\"}" \
-  -c "model_reasoning_effort=${BOX_EFFORT:-max}" \
-  -m "$BOX_MODEL" \
-  exec --json -o "$OUT/last.md" -C "$W" --skip-git-repo-check --dangerously-bypass-approvals-and-sandbox - \
-  < /in/task.md > "$OUT/codex.jsonl" 2> "$OUT/codex.err" 3>&-
-CODE=$?
+  log "codex exec"
+  ATT=0; WAITED=0
+  while :; do
+    N0=$(wc -l < "$OUT/codex.jsonl")
+    run_codex "$ATT"; CODE=$?
+    log "codex exit $CODE (attempt $ATT)"
+    [ "$CODE" = 0 ] || [ "$CODE" = 124 ] || [ "$CODE" = 137 ] && break
+    ERR=$( { tail -n +$((N0 + 1)) "$OUT/codex.jsonl" | grep -E '"type":"(error|turn\.failed)"' | tail -2; tail -c 2000 "$OUT/codex.err"; } 2>/dev/null)
+    printf '%s' "$ERR" | grep -Eq "$TRANSIENT" || { log "non-transient failure, not resuming"; break; }
+    D=$((RESUME_BASE << (ATT < 3 ? ATT : 3))); [ "$D" -gt 900 ] && D=900
+    if [ $((WAITED + D)) -gt "$RESUME_WAIT" ] || [ $(( $(left) - D )) -lt 600 ] || [ "$ATT" -ge 10 ]; then log "transient failure, no budget left to resume (waited ${WAITED}s, left $(left)s)"; break; fi
+    log "transient failure, resume $((ATT + 1)) after ${D}s"
+    sleep "$D"; WAITED=$((WAITED + D)); ATT=$((ATT + 1))
+  done
 fi
-log "codex exit $CODE"
+log "codex final exit $CODE"
 reap   # tiến trình nền của tác tử không được sống qua bước xuất
 
 cd "$W" || fail 12 "cd work failed"

@@ -1403,6 +1403,24 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
       nếu tar chứa khoá relay. Trần nới cho mô phỏng nặng: `--cpus` ≤ 16, `--memory` ≤ 10g (VM Docker 24 CPU / 16,3 GB, còn chạy máy chủ game).
       Lượt thật đầu tiên NIGHTFIX-1 (gpt-6-astra, max): 33 phút, 4,95 USD, 6,16M token vào (5,96M cache), 38k ra, 230k suy luận; proxy chặn
       37 lần Codex gọi chatgpt.com/github.com. Mã do relay viết KHÔNG tin cậy: test/script của nhánh box/* chạy trong container `--network none`.
+    - 31/10 nối lại phiên và mang bằng chứng ra. Lý do: TRAFFIC-CD7 chết ở phút 212/240 vì apinew trả 429 rồi 503 cho mọi model,
+      tiêu 51 USD mà không có báo cáo. Số đo nằm trong `/work/cd7-out` (tmpfs), nên mất theo hộp.
+      - `run.sh` chạy Codex theo vòng:
+        - Nếu Codex thoát ≠ 0 vì lỗi tạm thời (khớp 429, 5xx, "temporarily unavailable", "stream disconnected"…, trong dòng
+          error/turn.failed mới, hoặc ở đuôi codex.err), hộp chờ 2, 4, 8 rồi 15 phút, rồi chạy
+          `codex exec resume --last "<lời nối>"`. Lời nối báo phần thời gian còn lại.
+        - Tối đa 10 lần. Tổng thời gian chờ không vượt `--resume-wait-min` (mặc định 60). Không nối lại nếu sau lần chờ còn dưới 10 phút.
+        - Thời gian chờ tính vào `--timeout-min`. Tiến trình nền của tác tử vẫn chạy trong lúc chờ.
+        - Provider có `request_max_retries=12, stream_max_retries=12`, được Codex 0.162.1 chấp nhận.
+      - `/work/evidence/` → `/out/evidence.tar.gz`:
+        - tar không theo symlink;
+        - trần `--evidence-mb`, mặc định 300 MB nén; thư mục thô lớn hơn 20 lần trần thì bỏ luôn;
+        - máy chủ chỉ LƯU tệp, KHÔNG giải nén;
+        - `checkEvidence` quét khoá relay qua một lớp gunzip theo luồng (trần 6 GiB giải nén, chống bom gzip); thấy khoá hoặc gzip hỏng thì xoá.
+      - Kết quả có thêm `resumes` và `evidence {bytes, sha256}`. AGENTS.md của hộp dặn tác tử ghi bằng chứng vào đó dần dần.
+      - Kiểm thử: `--dry` (đường bằng chứng) và `--dry-resume` (lần đầu giả 429, nối lại sau 1 s, rồi commit) đều đạt; `tests/ai/box_codex.test.mjs` 21/21.
+        `--dry-resume` cần `--timeout-min` ≥ 11, vì sau lần chờ phải còn ít nhất 10 phút.
+      - Chi phí thật: CD7 khoảng 14,6 USD/giờ. Khoảng 72 % là đọc cache (89,8M token cache × 1 USD/M so với 124 USD giá niêm yết astra trong ngày). Bài dài, ngữ cảnh lớn thì tiền nằm ở cache, không ở token ra.
   - Nền chung: `ds_lib.mjs` (`runDsCc` luôn chạy `--model flash`), `ds_cc.mjs` (Claude Code + DeepSeek, hồ sơ read/research/test/edit, `--deny`, `--no-lessons`; hồ sơ test cho phép cả `node --import ./tests/net/register.mjs --test …` — thiếu nó thì cả 6 ứng viên sóng A Đợt 1 không tự chạy được tests/net), `ds_min.mjs` (API trực tiếp + lá chắn).
 - **Số cốt lõi** (bộ đo 27 lần chạy thật trên MP-1/MP-2/MP-2b, `C:/Users/Admin/hp-world-work/collab/`):
   - Sửa lỗi một mình (F1): 5/6, $0,01–0,06 mỗi lỗi.

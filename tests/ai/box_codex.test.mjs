@@ -6,7 +6,8 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { execFileSync } from 'child_process';
-import { checkPath, importPatch } from '../../tools/ai/box_codex.mjs';
+import { checkPath, importPatch, gzContains, checkEvidence } from '../../tools/ai/box_codex.mjs';
+import zlib from 'zlib';
 
 const TMP = [];
 test.after(() => { for (const d of TMP) fs.rmSync(d, { recursive: true, force: true }); });
@@ -135,4 +136,26 @@ test('luồng: từ chối thiếu trailer, rác sau trailer, sha lệch, cụt'
   const bad = frame(tar); bad[bad.length - 70] ^= 1; assert.ok(unpack(bad).r.err);
   const t2 = Buffer.from(tar); t2[600] ^= 1; assert.match(unpack(Buffer.concat([Buffer.from('HPBOX-TAR-BEGIN\n'), t2, Buffer.from(`HPBOX-TAR-END ${tar.length} ${crypto.createHash('sha256').update(tar).digest('hex')}\n`)])).r.err, /sha256/);
   assert.ok(unpack(Buffer.alloc(0)).r.err);
+});
+
+test('bằng chứng: evidence.tar.gz được giải từ luồng; quét khoá qua gunzip, kể cả khi khoá vắt qua hai khối', async () => {
+  const key = 'sk-test-KEY-123';
+  const clean = zlib.gzipSync(Buffer.from('raw replay numbers\n'.repeat(1000)));
+  const { r, out } = unpack(frame(ustar([{ name: 'evidence.tar.gz', data: clean }, { name: 'exit_code', data: Buffer.from('0\n') }])));
+  assert.equal(r.err, undefined, r.err); assert.deepEqual(r.files.sort(), ['evidence.tar.gz', 'exit_code']);
+  const ok = await checkEvidence(out, key);
+  assert.equal(ok.bytes, clean.length); assert.match(ok.sha256, /^[0-9a-f]{64}$/);
+  // khoá nằm vắt qua ranh giới khối 64 KiB của gunzip
+  const pad = Buffer.alloc(65536 - 5, 'a');
+  const dirty = zlib.gzipSync(Buffer.concat([pad, Buffer.from(key), Buffer.alloc(70000, 'b')]));
+  const d2 = fs.mkdtempSync(path.join(os.tmpdir(), 'boxev-')); TMP.push(d2);
+  fs.writeFileSync(path.join(d2, 'evidence.tar.gz'), dirty);
+  assert.equal(await gzContains(path.join(d2, 'evidence.tar.gz'), key), true);
+  const rej = await checkEvidence(d2, key);
+  assert.match(rej.reject, /khoá relay/); assert.ok(!fs.existsSync(path.join(d2, 'evidence.tar.gz')));
+  fs.writeFileSync(path.join(d2, 'evidence.tar.gz'), Buffer.from('not gzip'));
+  assert.match((await checkEvidence(d2, key)).reject, /gzip hỏng/);
+  assert.equal(await checkEvidence(d2, key), null); // đã xoá ⇒ không có bằng chứng
+  fs.writeFileSync(path.join(d2, 'bomb.gz'), zlib.gzipSync(Buffer.alloc(4 << 20)));
+  assert.equal(await gzContains(path.join(d2, 'bomb.gz'), key, 1 << 20), 'too-large');
 });
