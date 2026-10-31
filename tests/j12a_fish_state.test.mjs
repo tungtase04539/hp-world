@@ -50,9 +50,9 @@ test('cast rod curve reaches ready, backswing, release with stable hand arrays',
  const k=new FishKinematics(),right=k.right,left=k.left;k.step('ready',0,0);assert.equal(k.pitch,70);k.step('casting',.35,0);assert.equal(k.pitch,110);k.step('casting',.55,0);assert.equal(k.pitch,20);assert.equal(k.right,right);assert.equal(k.left,left);
 });
 test('frame source has no allocation constructs and 10000 warmed sim steps stay below 64 KiB',()=>{
- for(const f of ['fish_state.js','fish_sim.js','fish_mesh.js','fish_world.js']){
+ for(const f of ['fish_state.js','fish_sim.js','fish_mesh.js','fish_world.js','fish_remote.js']){
   const source=fs.readFileSync(new URL('../js/hobby/'+f,import.meta.url),'utf8');let blocks=0;
-  for(const [,body] of source.matchAll(/\/\/ @frame\n([\s\S]*?)\/\/ @endframe/g)){blocks++;assert.doesNotMatch(body,/\bnew\s|\.clone\(|\.map\(|\.filter\(|JSON\.|`|=\s*\[|=\s*\{/,f);}
+  for(const [,body] of source.matchAll(/\/\/ @frame\r?\n([\s\S]*?)\/\/ @endframe/g)){blocks++;assert.doesNotMatch(body,/\bnew\s|\.clone\(|\.map\(|\.filter\(|JSON\.|`|=\s*\[|=\s*\{/,f);}
   assert.ok(blocks>0,f);
  }
  const code=`import {FishKinematics} from './js/hobby/fish_sim.js';import {FishSession} from './js/hobby/fish_state.js';const k=new FishKinematics();const s=new FishSession({now:()=>1000,command:()=>null});s.active=true;s.phase='floating';s.cast={biteAt:new Date(10000).toISOString(),expiresAt:new Date(12800).toISOString()};s.biteAt=10000;s.expiresAt=12800;function run(){for(let i=0;i<10000;i++){k.step('floating',i/60,.3);s.step(.016,1000);}}for(let i=0;i<8;i++)run();global.gc();const before=process.memoryUsage().heapUsed;run();global.gc();const growth=process.memoryUsage().heapUsed-before;console.log(growth);if(growth>=65536)process.exit(1);`;

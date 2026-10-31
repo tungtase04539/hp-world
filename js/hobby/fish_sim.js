@@ -1,4 +1,6 @@
 // Allocation-free kinematics. All coordinates are metres; +Z is the actor's forward.
+export const PHASE_END=Object.freeze({ready:0,casting:.55,floating:0,nibble:0,bite:0,hooked:0,reeling:0,settling:0,result:1.2,returning:.6,expired:0});
+export const floatReadabilityScale=distance=>Math.max(1,Math.min(3.5,distance/7));
 export class FishKinematics {
  constructor(){this.pitch=70;this.buttX=-.1;this.buttY=1;this.buttZ=-.05;this.direction=[0,1,0];this.right=[0,0,0];this.left=[0,0,0];this.tip=[0,0,0];this.grip=1;}
  // @frame

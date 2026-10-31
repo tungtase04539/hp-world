@@ -2,12 +2,12 @@
 import {castPhase} from '../shared/life2.js';
 export function canFishAt(spot,pos,cityx=false){return !!spot&&!!pos&&(spot.zone==='core'||spot.zone==='cityx'&&cityx)&&Math.hypot(pos.x-spot.x,pos.z-spot.z)<=3;}
 export class FishSession {
- constructor({command,now,event=()=>{},cleanup=()=>{}}){
-  this.command=command;this.now=now;this.event=event;this.cleanup=cleanup;
+ constructor({command,now,rtt=()=>0,event=()=>{},cleanup=()=>{}}){
+  this.command=command;this.now=now;this.rtt=rtt;this.event=event;this.cleanup=cleanup;
   this.phase='idle';this.spot=null;this.cast=null;this.castAt=0;this.biteAt=0;this.expiresAt=0;
   this.active=false;this.elapsed=0;this.progress=0;this.tension=0;this.holding=false;this.released=0;
   this.castSent=false;this.reelSent=false;this.landed=false;this.nibbles=0;this.bitten=false;
-  this.run=0;this.runs=1;this.runLock=false;this.seed=0;this.walkFor=0;this.generation=0;this.fishId=null;this.caught=false;this.reason='';this.pausedPhase='floating';
+  this.run=0;this.runs=0;this.runLock=false;this.seed=0;this.walkFor=0;this.generation=0;this.fishId=null;this.caught=false;this.reason='';this.pausedPhase='floating';
  }
  start(spot,pos,cityx,gear){
   if(!canFishAt(spot,pos,cityx))return false;
@@ -33,12 +33,20 @@ export class FishSession {
   let result;try{result=await this.command('cast',this.spot.id);}catch{result=null;}
   if(!this.active||token!==this.generation)return;
   if(!result){this.phase='returning';this.elapsed=0;this.event('error');return;}
-  this.cast=result;this.castAt=Date.parse(result.castAt)||at;this.biteAt=Date.parse(result.biteAt);this.expiresAt=Date.parse(result.expiresAt);
-  this.seed=(Math.floor(this.castAt)^Math.floor(this.castAt/65536))>>>0;this.runs=1+(this.seed%2);
+  this.acceptCast(result,at);
   this.event('authority');
  }
+ acceptCast(cast,at){
+  this.cast=cast;this.castAt=Date.parse(cast.castAt)||at;this.biteAt=Date.parse(cast.biteAt);this.expiresAt=Date.parse(cast.expiresAt);
+  this.seed=(Math.floor(this.castAt)^Math.floor(this.castAt/65536))>>>0;this.runs=this.seed%2;
+ }
+ resume(cast){
+  if(!this.active||!cast)return false;
+  this.acceptCast(cast,this.now());this.castSent=true;this.reelSent=false;this.landed=true;this.nibbles=0;this.bitten=false;this.run=0;this.runLock=false;this.progress=0;this.tension=0;this.elapsed=0;this.holding=false;
+  this.phase='floating';this.step(0,this.now());this.event('authority');return true;
+ }
  async sendReel(){
-  if(this.reelSent)return;this.reelSent=true;this.phase='settling';this.holding=false;const token=this.generation;
+  if(this.reelSent)return;this.reelSent=true;this.phase='settling';this.progress=1;this.holding=false;const token=this.generation;
   let result;try{result=await this.command('reel',this.spot.id);}catch{result=null;}
   if(!this.active||token!==this.generation)return;
   this.cast=null;this.caught=result?.caught===true;this.fishId=result?.fishId||null;this.phase='result';this.elapsed=0;
@@ -61,12 +69,13 @@ export class FishSession {
   if(!this.cast||this.reelSent||this.phase==='casting')return;
   if(this.phase==='hooked'){this.phase='reeling';this.event('reel');}
   if(this.phase==='reeling'){
+   if(this.holding&&now>=this.expiresAt-350-this.rtt()){this.sendReel();return;}
    if(this.runLock){
     if(!this.holding){this.released+=dt;if(this.released>=.15){this.runLock=false;this.run++;this.event('resume');}}
     else this.released=0;
    }else if(this.holding){
-    this.progress=Math.min(1,this.progress+dt/1.2);
-    if(this.run<this.runs&&this.progress>=(this.run===0?.34:.7)){this.progress=this.run===0?.34:.7;this.runLock=true;this.released=0;this.event('run');}
+    this.progress=Math.min(1,this.progress+dt/.8);
+    if(this.run<this.runs&&this.progress>=.34){this.progress=.34;this.runLock=true;this.released=0;this.event('run');}
     if(this.progress>=1)this.sendReel();
    }
    this.tension=this.holding?this.runLock?1:.65:.15;return;

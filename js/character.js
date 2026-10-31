@@ -234,6 +234,7 @@ export function makeHumanoid(scheme = {}) {
   const holdAxis = new THREE.Vector3(), holdBend = new THREE.Vector3(), holdFrom = new THREE.Vector3(), holdTo = new THREE.Vector3();
   const holdQ = new THREE.Quaternion(), holdParent = new THREE.Quaternion(), holdInverse = new THREE.Quaternion();
   const holdAnchorR = new THREE.Vector3().fromArray(PROP_ANCHOR.foreR), holdAnchorL = holdAnchorR.clone(); holdAnchorL.x *= -1;
+  const holdWristL = new THREE.Vector3(SK.wrX-SK.elX,SK.wrY-SK.elY,SK.wrZ-SK.elZ), holdWristR = holdWristL.clone(); holdWristR.x *= -1;
   function holdAim(bone, from, to) {
     holdQ.setFromUnitVectors(from.normalize(), to.normalize()); bone.parent.getWorldQuaternion(holdParent);
     holdQ.premultiply(holdInverse.copy(holdParent).invert()).multiply(holdParent); bone.quaternion.premultiply(holdQ); bone.updateMatrixWorld(true);
@@ -244,7 +245,7 @@ export function makeHumanoid(scheme = {}) {
     for (let i = 0; i < 2; i++) {
       const contact = i ? holdSpec.right : holdSpec.left;
       if (!contact) continue;
-      const arm = i ? B.armR : B.armL, fore = i ? B.foreR : B.foreL, anchor = i ? holdAnchorR : holdAnchorL;
+      const arm = i ? B.armR : B.armL, fore = i ? B.foreR : B.foreL, anchor = holdSpec.wrist === true ? (i ? holdWristR : holdWristL) : (i ? holdAnchorR : holdAnchorL);
       arm.getWorldPosition(holdShoulder); fore.getWorldPosition(holdElbow); g.localToWorld(holdTarget.fromArray(contact));
       const a = holdShoulder.distanceTo(holdElbow), b = anchor.length();
       holdAxis.copy(holdTarget).sub(holdShoulder); const d = Math.max(.01, Math.min(holdAxis.length(), a + b - .001)); holdAxis.normalize();

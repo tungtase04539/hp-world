@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {waterSD,isWater,groundHeightNoDeck,waterLevelAt,BRIDGES} from '../js/terrain.js';
-import {WATER,RIVERS,ROADS_DT,BRIDGE_WAYS,STREETS} from '../js/mapdata.js';
+import {WATER,RIVERS,ROADS_DT,BRIDGE_WAYS} from '../js/mapdata.js';
 import {RB_B64} from '../js/buildings_real.js';
 import {decodeRB,makeFootprintGrid,signedArea} from '../js/buildings_data.js';
 import {LM_POLY} from '../js/landmark_polys.js';
@@ -64,13 +64,13 @@ function candidate(x,z,water){
  const s={water,kind:/^Sông/.test(water)?'river':/^Kênh/.test(water)?'canal':'lake',zone:zoneAt(x,z),x,z,yaw,cx,cz,waterY:round(waterLevelAt(cx,cz)),river:water};if(!validateSpot(s))return s;
  }return null;
 }
-function eligible(w){return !/bể bơi/i.test(w.n)&&(/^(Sông Tam Bạc|Sông Cấm|Sông Đào Hạ Lý|Hồ Tam Bạc|Hồ Sen|Hồ Bán Nguyệt|Hồ Tiên Nga|Kênh)/.test(w.n)||!w.n&&Math.abs(signedArea(w.pts))>=3000);}
+function eligible(w){return !/^Kênh/.test(w.n)&&!/bể bơi/i.test(w.n)&&(/^(Sông Tam Bạc|Sông Cấm|Sông Đào Hạ Lý|Hồ Tam Bạc|Hồ Sen|Hồ Bán Nguyệt|Hồ Tiên Nga)/.test(w.n)||!w.n&&Math.abs(signedArea(w.pts))>=3000);}
 const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/Đ/g,'D').replace(/đ/g,'d').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/_$/,'');
 const waterEn=s=>s.startsWith('Sông ')?s.slice(5)+' River':s.startsWith('Hồ ')?s.slice(3)+' Lake':s.startsWith('Kênh')?(s.slice(4).trim()+' Canal').trim():s.replace('Ao ','Pond ');
 export function generate(exclusions=[],allCandidates=false){const candidates=[],dedup=new Set();
- const add=(x,z,n)=>{const s=candidate(x,z,n);if(!s)return;const k=s.x+','+s.z;if(dedup.has(k))return;dedup.add(k);s.id='fish_'+slug(n)+'_'+String(Math.round(s.x*10)).replace('-','m')+'_'+String(Math.round(s.z*10)).replace('-','m');if(exclusions.some(e=>typeof e==='string'?e===s.id:Array.isArray(e)?Math.hypot(s.x-e[0],s.z-e[1])<=e[2]:false))return;candidates.push(s);};
+ const add=(x,z,n)=>{const s=candidate(x,z,n);if(!s)return;const k=s.x+','+s.z;if(dedup.has(k))return;dedup.add(k);s.id='fish_'+slug(n)+'_'+String(Math.round(s.x*10)).replace('-','m')+'_'+String(Math.round(s.z*10)).replace('-','m');if(exclusions.some(e=>typeof e==='string'?e===s.id:Array.isArray(e)?(Math.hypot(s.x-e[0],s.z-e[1])<=e[2]||Math.hypot(s.cx-e[0],s.cz-e[1])<=e[2]):false))return;candidates.push(s);};
  WATER.forEach((w,index)=>{if(!eligible(w))return;const n=w.n||'Ao '+(index+1);for(let i=0;i<w.pts.length;i++){const a=w.pts[i],b=w.pts[(i+1)%w.pts.length],length=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let t=0;t<length;t+=CONFIG.step)add(a[0]+(b[0]-a[0])*t/length,a[1]+(b[1]-a[1])*t/length,n);}});
- RIVERS.forEach((r,index)=>{const n=r.n||(index===0?'Sông Lạch Tray':r.w===620?'Sông Cấm':'Sông Tam Bạc');for(let i=1;i<r.pts.length;i++){const a=r.pts[i-1],b=r.pts[i],length=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let t=0;t<length;t+=CONFIG.step)for(const sign of [-1,1]){const x=a[0]+(b[0]-a[0])*t/length+sign*(b[1]-a[1])/length*r.w/2,z=a[1]+(b[1]-a[1])*t/length-sign*(b[0]-a[0])/length*r.w/2;if(Math.hypot(x,z)>1750)add(x,z,n);}}});
+ RIVERS.forEach((r,index)=>{const n=r.n||(index===0?'Sông Lạch Tray':r.w===620?'Sông Cấm':'Sông Tam Bạc');if(/^Kênh/.test(n))return;for(let i=1;i<r.pts.length;i++){const a=r.pts[i-1],b=r.pts[i],length=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let t=0;t<length;t+=CONFIG.step)for(const sign of [-1,1]){const x=a[0]+(b[0]-a[0])*t/length+sign*(b[1]-a[1])/length*r.w/2,z=a[1]+(b[1]-a[1])*t/length-sign*(b[0]-a[0])/length*r.w/2;if(Math.hypot(x,z)>1750)add(x,z,n);}}});
  candidates.sort((a,b)=>a.water.localeCompare(b.water,'en')||a.x-b.x||a.z-b.z);
  if(allCandidates)return candidates; // Browser audit may exclude trunks before selecting the 25 slots.
  const chosen=[],counts=new Map();const free=s=>chosen.every(a=>Math.hypot(a.x-s.x,a.z-s.z)>=CONFIG.spacing);
@@ -85,7 +85,13 @@ export function generate(exclusions=[],allCandidates=false){const candidates=[],
  chosen.push(best);counts.set(water,(counts.get(water)||0)+1);pool=pool.filter(s=>free(s));
  }}
  const result=chosen.slice(0,6).concat(chosen.slice(6).sort((a,b)=>a.water.localeCompare(b.water,'en')||a.x-b.x||a.z-b.z));
- const numbered=new Map();for(const s of result){const num=(numbered.get(s.water)||0)+1;numbered.set(s.water,num);if(!s.vi){const street=STREETS.filter(t=>Math.hypot(t.x-s.x,t.z-s.z)<=80).sort((a,b)=>Math.hypot(a.x-s.x,a.z-s.z)-Math.hypot(b.x-s.x,b.z-s.z)||a.n.localeCompare(b.n,'en'))[0];s.vi=s.water+' · '+(street?.n||num);s.en=waterEn(s.water)+' · '+(street?.n||num);}}
+ // Use committed named ROADS_DT polylines, not sparse cartographic label points.
+ const named=ROADS_DT.filter(r=>r.name?.trim()),used=new Map(),numbered=new Map();
+ for(const s of result){const num=(numbered.get(s.water)||0)+1;numbered.set(s.water,num);
+  let street='',distance=80;for(const r of named)for(let i=1;i<r.pts.length;i++){const a=r.pts[i-1],b=r.pts[i],d=segmentDistance(s.x,s.z,a[0],a[1],b[0],b[1]);if(d<distance||d===distance&&(!street||r.name<street)){distance=d;street=r.name;}}
+  if(!s.vi){const suffix=street||num;s.vi=s.water+' · '+suffix;s.en=waterEn(s.water)+' · '+suffix;}
+  const key=s.water+'|'+s.vi,n=(used.get(key)||0)+1;used.set(key,n);if(n>1){s.vi+=' · '+n;s.en+=' · '+n;}
+ }
  return result.map(s=>Object.fromEntries(['id','vi','en','water','kind','zone','x','z','yaw','cx','cz','waterY','river'].map(k=>[k,s[k]])));
 }
 export function summary(spots){const counts={};for(const s of spots){counts[s.water]??={core:0,cityx:0,far:0};counts[s.water][s.zone]++;}return {total:spots.length,counts,doSon:spots.filter(s=>insideBox(s.x,s.z,CONFIG.doSon)).length};}

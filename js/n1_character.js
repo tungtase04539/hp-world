@@ -214,7 +214,7 @@ export function makeN1Player(scheme = {}) {
         arm.getWorldPosition(shoulder); fore.getWorldPosition(elbow); palm.getWorldPosition(hand);
         const contact = held ? (side > 0 ? hold.left : hold.right) : point;
         if (!contact) continue;
-        if (held) target.set(contact[0], contact[1] + .025, contact[2] - .065);
+        if (held) target.set(contact[0], contact[1] + (hold.wrist === true ? 0 : .025), contact[2] - (hold.wrist === true ? 0 : .065));
         else target.set(side * point[0], point[1], point[2]);
         if (!held && chains === riderLegs && side > 0 && rideOptions.stopped && !rideOptions.passenger && rideOptions.type !== 'bike') {
           target.set(.22, .14 - rideOptions.seat[1] + .86, -.10 - rideOptions.seat[2]);
@@ -241,7 +241,7 @@ export function makeN1Player(scheme = {}) {
         aim(fore, palm, target);
       }
     }
-  // Shared two-bone solver; hold contacts include the FIX-RIDE palm offset.
+  // Default targets are palm contacts (FIX-RIDE offset); wrist:true targets the hand bone directly.
   function poseHold() {
     if (!hold || riding || !root || compatibility() || !riderArms) return;
     root.updateMatrixWorld(true);
