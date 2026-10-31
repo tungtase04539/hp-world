@@ -925,20 +925,27 @@ const TITLE_COUNT_NEXT = new Map(Object.entries({
   sinh: 'sinh', giao: 'giáo', tho: 'thợ', chang: 'chàng', hung: 'hùng', quan: 'quản',
   tre: 'trẻ', hien: 'hiền', tot: 'tốt', ngheo: 'nghèo', giau: 'giàu', kheo: 'khéo',
   xinh: 'xinh', si: 'sĩ', y: 'y', hang: 'hàng',
+  bo: 'bộ', ruot: 'ruột', re: 'rể', cu: 'cụ', nong: 'nông', xe: 'xe', gai: 'gái',
 }).map(([k, v]) => [k, new Set(v.split('/'))]));
+// Accent-only vetoes: the bare spelling is also a common given name ("Linh", "Lài").
+const TITLE_COUNT_ACC = new Set(['lính', 'lái', 'trông']);
+// first syllable → accepted second syllables ('/'-separated). The first syllable alone stays name evidence.
 const TITLE_COUNT_PAIR = new Map(Object.entries({
-  'bình': 'thường', 'công': 'nhân', 'kỹ': 'sư', 'tài': 'xế', 'đầu': 'bếp',
+  'bình': 'thường', 'công': 'nhân', 'kỹ': 'sư/thuật', 'tài': 'xế', 'đầu': 'bếp',
   'bảo': 'vệ', 'lao': 'động', 'chiến': 'sĩ',
-}).map(([a, b]) => [plainOfWord(a), { first: a, next: b, plainNext: plainOfWord(b) }]));
+  // J2F review: first syllables that are also given names ("Thu", "Thanh", "Nhân", "Cảnh", "Hướng", "Phú").
+  'nhân': 'viên', 'thu': 'ngân', 'thanh': 'niên', 'lái': 'xe', 'cảnh': 'sát', 'hướng': 'dẫn', 'phụ': 'hồ',
+}).map(([a, b]) => [plainOfWord(a), { first: a, next: new Map(b.split('/').map(x => [plainOfWord(x), x])) }]));
 function titleCountAfter(words, k) {
   const w = words[k + 1], next = words[k + 2];
   if (!w) return false;
   const spellings = TITLE_COUNT_NEXT.get(w.plain);
   if (spellings && (w.bare || spellings.has(w.acc))) return true;
+  if (TITLE_COUNT_ACC.has(w.acc)) return true;
   const pair = TITLE_COUNT_PAIR.get(w.plain);
   // "anh bình thường" is a description, but "nhà 9 anh bình" still names a street.
-  return !!pair && (w.bare || w.acc === pair.first) && !!next &&
-    next.plain === pair.plainNext && (next.bare || next.acc === pair.next);
+  const second = pair && next ? pair.next.get(next.plain) : null;
+  return !!second && (w.bare || w.acc === pair.first) && (next.bare || next.acc === second);
 }
 // household / room words: after a NUMBER WORD that follows an alley word ("hẻm ba con mèo") they show the number word is
 // a count, so splitWords() does not read it as a house number (fixer round 1, F-G).

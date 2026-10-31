@@ -1931,6 +1931,23 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-31 J2F — kiểm trên host (Claude), bản gộp vào noibo:** (1) **F3 KHÔNG nhận câu SQL gộp.** Trên Postgres 17 thật
+  (container không mạng, test container chỉ chung loopback) `server/test/j2_hello_final_lock_pg.test.js`: SELECT gộp
+  (CTE `FOR UPDATE` + aggregate sanctions) cho WELCOME dù ban có hạn đã commit trong lúc chờ khoá (INSERT sanctions giữ
+  KEY SHARE qua FK → final `FOR UPDATE` chờ; aggregate cùng câu dùng snapshot TRƯỚC khi chờ) = người bị ban vào game.
+  Tx J2 (BEGIN · `SELECT … FOR UPDATE` · SELECT sanctions · COMMIT) đạt. Đã trả `readFinalAccount` về tx J2; giữ việc bỏ
+  `latestSanctionMs` đầu (luôn bị ghi đè). Bài đếm statement nay đòi đúng 4/lượt (lock và sanction là HAI câu). Quy tắc:
+  ở READ COMMITTED, muốn đọc bảng khác "sau khi chờ khoá" thì phải là câu SQL MỚI; gộp một câu chỉ an toàn bằng hàm
+  PL/pgSQL VOLATILE (cần migration). Storm 100 HELLO/pool 8, pg17 cùng loopback, CPU host 6–24 %: J2 p95 324,7/181,1/354,1
+  (median 324,7) ms, 12 SQL chờ; câu gộp 221,1/172,8/196,8 (196,8) ms, 8; bản gộp vào noibo 295,5/341,2/404,3 (341,2) ms,
+  11 SQL chờ — đều ≤ 1 s (số reviewer 1,0–1,4 s trước đây đo qua cổng Windows→Docker khi host bận ~96 %).
+  (2) **F1:** phủ quyết sau danh xưng bỏ sót nghề/quan hệ chưa liệt kê (7/48 câu tự viết vẫn block + flag, vd. "ở 2 anh bộ
+  đội", "ở 3 bà cụ", "ở 2 anh rể"); đã thêm bộ/ruột/rể/cụ/nông/xe/gái, chỉ-có-dấu lính/lái/trông và cặp nhân viên/thu ngân/
+  thanh niên/lái xe/cảnh sát/hướng dẫn/phụ hồ/kỹ thuật. Đây là danh sách chặn tay, KHÔNG kín: lô 35 câu mới thứ 4 còn 4 câu
+  block + flag ("nhà 2 bà giúp việc", "ở 3 bác cựu chiến binh", "tại 2 anh vận động viên", "ở 2 cô diễn viên"). Mỗi câu chặn
+  nhầm còn cộng strike (đủ STRIKE_LIMIT trong 10 phút → tự khoá chat). Hướng sửa gốc: chỉ coi "danh xưng + tên" viết
+  thường là địa chỉ khi khớp danh mục tên phố thật (Bà Triệu, Ông Ích Khiêm, Anh Dũng…).
+
 - **2026-10-31 J2F F4 — báo cáo và đối chứng BOX:** server 985 pass/2 fail/16 skip; root 728 pass/18 fail/2 skip; safety serial 114/114 pass. Không có tên lỗi mới so J2 nhập `40b170d`; chưa có history `3df64070`. Hai child root đã báo lỗi PGlite/DOM nhưng không thoát được dừng sau ≥120 s im lặng trong mỗi lượt, có nhật ký PID; không coi là chạy xanh. Coverage runtime 40 dòng support/323 lượt, 0 miss. JSON so suite đọc đúng UTF-8/UTF-16. Báo cáo docs/J2F_REPORT.md, bằng chứng /work/evidence/J2F/. STATUS NO-GO vì F3 snapshot/lock và thiếu proof lịch sử; đo pg chuyển cho Claude theo lane change.
 
 - **2026-10-31 J2F F3 — đề xuất gộp final read (NO-GO):** CTE khóa đúng hàng `accounts FOR UPDATE` + LATERAL aggregate ban/sanction,

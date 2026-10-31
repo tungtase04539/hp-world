@@ -22,7 +22,9 @@ hook.deregister();
 
 setLists(readFilterDir().lists);
 
-for (const text of ['nhà tớ ở 7 anh dũng', 'ở 15 chu văn an nhé', 'ở 7 anh dũng', 'o 12 ba trieu', 'ở 45 ông ích khiêm']) {
+for (const text of ['nhà tớ ở 7 anh dũng', 'ở 15 chu văn an nhé', 'ở 7 anh dũng', 'o 12 ba trieu', 'ở 45 ông ích khiêm',
+  // J2F review: a pair veto's first syllable alone is still a name ("anh Thu", "anh Cảnh", "anh Phú", "anh Linh").
+  'nhà 9 anh bình', 'o 7 anh dung', 'ở 12 anh linh', 'ở 8 anh thu', 'ở 3 anh cảnh', 'ở 6 anh phú', 'o 45 ong ich khiem nhe']) {
   test(`J2: lowercase address is blocked: ${text}`, () => {
     for (const filter of [filterChat, analyzeChat]) {
       const result = filter(text);
@@ -56,7 +58,16 @@ export const extraFamilyLines = [
   'nhà có 2 anh bình thường vẫn vui', 'ở đây 3 anh chiến sĩ', 'tại 2 cô hàng xóm',
 ];
 
-for (const [group, lines] of [['review', reviewerFamilyLines], ['extra', extraFamilyLines]]) {
+// J2F host review (31/10): fresh ordinary lines that the delivered J2F veto still blocked + flagged.
+export const hostReviewFamilyLines = [
+  'ở 2 anh bộ đội', 'nhà 3 anh lính', 'nhà có 2 bác nông dân', 'ở 3 bà cụ', 'ở 2 anh lái xe',
+  'nhà mình có 2 bác ruột', 'ở 2 anh rể', 'nhà 2 anh xe ôm', 'nhà 2 bác gái', 'o 2 anh lai xe',
+  'nhà 3 cô nhân viên', 'nhà 2 cô thu ngân', 'ở 3 anh thanh niên', 'tại 2 bác xe ôm', 'nha 3 co nhan vien',
+  'nhà 2 anh phụ hồ', 'ở 2 anh cảnh sát', 'tại 2 cô hướng dẫn viên', 'ở 2 anh trông xe', 'tại 2 anh kỹ thuật viên',
+  'nha 2 anh bo doi', 'ở 2 anh lính cứu hỏa', 'nhà 2 cô lái đò', 'ở 3 chú lái tàu', 'ở 3 anh lái máy xúc',
+];
+
+for (const [group, lines] of [['review', reviewerFamilyLines], ['extra', extraFamilyLines], ['host-review', hostReviewFamilyLines]]) {
   for (const text of lines) test(`J2F F1 ${group}: family/count chat has no moderation flag: ${text}`, async () => {
     const chat = createChat();
     const before = flagReports;

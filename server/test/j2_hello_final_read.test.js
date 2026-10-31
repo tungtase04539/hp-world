@@ -61,15 +61,22 @@ async function hello(t, change, { count = false, failFinal = false } = {}) {
   if (count) {
     assert.ok(passes.length > 0, 'observe the actual final-read stage');
     for (const statements of passes) {
-      assert.equal(statements.length, 1, statements.join('\n'));
-      assert.match(statements[0], /FOR UPDATE/);
-      assert.match(statements[0], /permanent_ban/);
+      // J2F review (31/10): the row lock and the sanction read must stay two statements in one
+      // transaction, so the sanction read takes its snapshot AFTER any lock wait (PostgreSQL
+      // repro: j2_hello_final_lock_pg.test.js). A merged single SELECT misses a ban committed then.
+      assert.equal(statements.length, 4, statements.join('\n'));
+      assert.equal(statements[0], 'BEGIN');
+      assert.match(statements[1], /FOR UPDATE/);
+      assert.doesNotMatch(statements[1], /sanctions/);
+      assert.match(statements[2], /permanent_ban/);
+      assert.doesNotMatch(statements[2], /FOR UPDATE/);
+      assert.equal(statements[3], 'COMMIT');
     }
   }
   return { id, client, message, passes };
 }
 
-for (const changedBand of [false, true]) test(`J2F: exactly one final SQL statement per pass, band changes=${changedBand}`, async t => {
+for (const changedBand of [false, true]) test(`J2F: final read is a row lock then a separate sanction statement per pass, band changes=${changedBand}`, async t => {
   const r = await hello(t, changedBand ? id => db.query("UPDATE accounts SET age_band='14-15' WHERE id=$1", [id]) : null, { count: true });
   assert.equal(r.message.op, S2C.WELCOME);
   assert.equal(r.passes.length, changedBand ? 2 : 1);
@@ -141,7 +148,7 @@ const sanctionCases = [
   ['mute', 'mute', null, false, false], ['shadow', 'shadow', 'future', false, false],
   ['expired mute', 'mute', 'past', false, false], ['warn', 'warn', null, false, false],
 ];
-for (const [name, kind, until, revoked, ban] of sanctionCases) test(`J2F: merged final read preserves ${name}`, async t => {
+for (const [name, kind, until, revoked, ban] of sanctionCases) test(`J2F: final read preserves ${name}`, async t => {
   const started = Date.now() - 1000;
   const r = await hello(t, id => db.query(`INSERT INTO sanctions (account_id,kind,starts_at,until,revoked_at)
     VALUES ($1,$2,$3,$4,$5)`, [id, kind, new Date(started), until ? new Date(Date.now() + (until === 'future' ? 60000 : -60000)) : null,

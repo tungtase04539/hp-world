@@ -396,6 +396,9 @@ nghề và mô tả ở đúng vị trí sau danh xưng (họ, lớn, bé, cháu
 `anh bình thường` là mô tả, `nhà 9 anh bình` vẫn bị chặn. Phủ quyết này chỉ nằm trong nhánh mới của J2, không đổi
 nhận dạng trường hay các kiểu địa chỉ khác. `safety_filter_j2.test.js` kiểm 18 câu reviewer + 36 câu mới đều pass
 và không gọi `flagReport`; địa chỉ `anh dũng`, `chu văn an`, `ba trieu`, `ông ích khiêm` vẫn block + flag.
+Kiểm host 31/10 thêm 25 câu nghề/quan hệ (`hostReviewFamilyLines`) và các phủ quyết chỉ-có-dấu (`lính`, `lái`, `trông`)
+cùng cặp (`nhân viên`, `thu ngân`, `cảnh sát`…); âm đầu của cặp đứng một mình vẫn là tên (`ở 8 anh thu`). Danh sách
+phủ quyết KHÔNG kín (lô câu mới còn ~1/9 chặn nhầm, xem KNOWLEDGE §10 ngày 31/10).
 
 **Tên nhân vật** (`checkNickname`): 3–16 code point; chỉ chữ Latin (có tiếng Việt), số, cách, `_ . -`; không mở/kết
 bằng ký tự ngăn, không 2 ký tự ngăn liền; ≥ 2 chữ cái; tên cấm `reserved.txt` (bỏ dấu, số thay chữ `4dm1n`; từ ≥ 5 chữ
@@ -1736,6 +1739,16 @@ trước attach: `canPlay(band)` và, nếu `demo.public`, chỉ nhận `16-17`/
 `SYSTEM KICK(ADMIN)` + đóng 4009, không WELCOME/attach. Bản đóng (`demo.public=false`) giữ nhóm tuổi được `canPlay` cho phép
 và kiểm lại hạn mức giờ chơi tương ứng. Schema dùng `12-13`/`14-15`; hồi quy còn tiêm giá trị `13-15` tại ranh giới đọc
 để kiểm đúng tình huống yêu cầu J2 mà không sửa constraint/migration.
+
+**Đọc cuối HELLO — quyết định sau kiểm host (31/10).** `readFinalAccount` GIỮ transaction J2: BEGIN ·
+`SELECT status, age_band FROM accounts … FOR UPDATE` · SELECT aggregate sanctions · COMMIT (4 statement/lượt). Bản gộp một
+câu ở dưới đã thử trên Postgres 17 thật và TRƯỢT `server/test/j2_hello_final_lock_pg.test.js`: ban có hạn commit trong lúc
+câu gộp chờ khoá hàng (INSERT sanctions giữ KEY SHARE qua FK) không được thấy vì aggregate dùng snapshot đầu câu → WELCOME
+cho người bị ban. Câu SELECT sanctions riêng chạy SAU khi có khoá nên thấy ban. Chỉ còn bỏ `latestSanctionMs` đầu (11 SQL
+chờ thay 12). Đo pg17 (loopback trong Docker, 100 HELLO, pool 8, 3 lượt): J2 median p95 324,7 ms; bản hiện hành 341,2 ms
+(295,5/341,2/404,3); câu gộp 196,8 ms — cả ba ≤ 1 s, nên không cần đánh đổi tính nhất quán lấy tốc độ. Mô hình 100 ms/
+statement của PGlite bên dưới vẫn không thể ≤ 1 s với pool 8 (cận 11 × 100 ms = 1,1 s/HELLO); muốn giảm thật thì dùng
+hàm PL/pgSQL VOLATILE (snapshot mới cho từng câu bên trong, cần migration) hoặc đặt DB gần gateway.
 
 **Đo reconnect (J2F, BOX 31/10).** `node tools/qa/j2_hello_storm.mjs --driver pg --port 18001 --clients 100 --pool 8 --out <result.json>`
 dùng Postgres 17 local, compose `fixj2`, fixture `16-17`, pool đã mở/cache admission lạnh; mở 100 WebSocket trước rồi

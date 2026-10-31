@@ -480,32 +480,24 @@ export function register(app) {
     // attaching the session. Erase, age lowering, or a ban that commits during
     // that await must never be followed by WELCOME from the earlier snapshot.
     let finalFresh, finalBanLeft, finalSanctionMs = 0;
-    const readFinalAccount = async () => {
-      // F3 review candidate, not cleared for integration: MATERIALIZED cannot
-      // refresh the snapshot after a lock wait (see docs/J2F_REPORT.md and the
-      // PostgreSQL lock-wait regression). PGlite alone cannot certify that case.
-      // One implicit transaction/round trip. The MATERIALIZED CTE locks the same
-      // account row as before; the correlated aggregate cannot multiply rows or
-      // turn an absent account into a non-null row. Keep expired sanctions in
-      // starts_at (chat policy), but only a live/permanent ban denies admission.
-      const row = await app.db.one(`WITH final_account AS MATERIALIZED (
-          SELECT id, status, age_band FROM accounts WHERE id = $1 FOR UPDATE
-        )
-        SELECT a.status, a.age_band, s.ban_until, s.permanent_ban, s.starts_at
-        FROM final_account a CROSS JOIN LATERAL (
-          SELECT max(until) FILTER (WHERE kind = 'ban') AS ban_until,
-            bool_or(kind = 'ban' AND until IS NULL) AS permanent_ban,
-            max(starts_at) AS starts_at
-          FROM sanctions WHERE account_id = a.id AND revoked_at IS NULL AND kind IN ('mute','shadow','ban')
-        ) s`, [v.accountId]);
-      const sanction = row;
+    // J2F review (31/10): keep the row lock and the sanction read as TWO statements
+    // in one transaction. A single SELECT (CTE ... FOR UPDATE + sanctions aggregate)
+    // keeps its pre-wait snapshot for the sanctions table: a ban whose INSERT holds
+    // the FK KEY SHARE lock commits during the wait and is missed (PostgreSQL 17
+    // repro: server/test/j2_hello_final_lock_pg.test.js). Do not merge them.
+    const readFinalAccount = () => app.db.tx(async q => {
+      const row = await q.one('SELECT status, age_band FROM accounts WHERE id = $1 FOR UPDATE', [v.accountId]);
+      const sanction = await q.one(`SELECT max(until) FILTER (WHERE kind = 'ban') AS ban_until,
+          bool_or(kind = 'ban' AND until IS NULL) AS permanent_ban,
+          max(starts_at) AS starts_at FROM sanctions
+        WHERE account_id = $1 AND revoked_at IS NULL AND kind IN ('mute','shadow','ban')`, [v.accountId]);
       const until = sanction?.ban_until ? new Date(sanction.ban_until).getTime() : 0;
       const startsAt = sanction?.starts_at ? new Date(sanction.starts_at).getTime() : 0;
       const clockNow = now();
       return { row, sanctionMs: Number.isFinite(startsAt) ? startsAt : 0,
         ban: sanction?.permanent_ban ? GW.BAN_FOREVER
           : Number.isFinite(until) && until > clockNow ? Math.max(1, Math.min(GW.BAN_FOREVER, Math.ceil((until - clockNow) / 1000))) : 0 };
-    };
+    });
     try {
       ({ row: finalFresh, ban: finalBanLeft, sanctionMs: finalSanctionMs } = await readFinalAccount());
     } catch (e) {
