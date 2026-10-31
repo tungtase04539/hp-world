@@ -5,14 +5,14 @@ import {manualClock, flushMicrotasks} from './helpers/cityx_clock.mjs';
 const tile = {key: '0,0', x: 0, z: 0, triangles: 10, calls: 1, bytes: 100, downloadBytes: 512 * 1024};
 const player = {x: 225, z: 225}, camera = {...player, y: 8};
 
-test('size-scaled timeout lets a slow large tile finish beyond the former fixed deadline', async () => {
+test('wide fallback lets silent injected IO finish beyond the former 60-second cap', async () => {
   const clock = manualClock(); let resolve, signal, published = 0;
   const loader = createCityxLoader({tier: 0, tiles: [tile], now: clock.now, setTimer: clock.setTimer, clearTimer: clock.clearTimer,
     load: (t, s) => { signal = s; return new Promise(r => resolve = r); },
     build: function* () { return {value: {dispose() {}}, cost: tile}; }, publish() { published++; }, remove() {}});
   loader.update(player, camera); await flushMicrotasks();
   assert.equal([...clock.timers.values()][0].delay, cityxLoadTimeout(tile));
-  clock.advance(CITYX_IO.overheadMs + tile.downloadBytes * 1000 / CITYX_IO.bytesPerSecond - 1);
+  clock.advance(60001);
   assert.equal(signal.aborted, false); resolve({}); await flushMicrotasks(); loader.pump();
   assert.equal(published, 1); assert.equal(loader.stats().timeouts, 0);
   assert.equal(clock.timers.size, 0); loader.dispose();

@@ -4,6 +4,51 @@ import {cityxSelect, cityxKey, cityxTileCost, CITYX_TILE, CITYX_FADE_SECONDS} fr
 import {cityxSelect as originalSelect} from '../fixtures/cityx_original_policy.mjs';
 import {manualClock, flushMicrotasks} from './cityx_clock.mjs';
 export const manifest = JSON.parse(fs.readFileSync(new URL('../../content/cityx/manifest.json', import.meta.url)));
+// Manual network: use the authored packed byte count, deliver cumulative byte
+// progress, then leave a separate silent decode interval before resolving IO.
+export function streamingNetwork(clock, {bytesPerSecond, decodeMs = 0, stall = () => false}) {
+  const requests = [], events = [], attempts = new Map();
+  function load(tile, signal, progress) {
+    const attempt = (attempts.get(tile.key) || 0) + 1; attempts.set(tile.key, attempt);
+    const request = {key: tile.key, attempt, signal, received: 0, startedAt: clock.now(), lastByteAt: null};
+    requests.push(request); events.push({type: 'start', key: tile.key, attempt, at: clock.now()});
+    return new Promise((resolve, reject) => {
+      let timer;
+      function abort() {
+        clock.clearTimer(timer); signal.removeEventListener('abort', abort);
+        events.push({type: 'abort', key: tile.key, at: clock.now(), received: request.received});
+        reject(new DOMException('cancelled', 'AbortError'));
+      }
+      function complete() {
+        signal.removeEventListener('abort', abort);
+        events.push({type: 'decoded', key: tile.key, at: clock.now()}); resolve({});
+      }
+      function chunk() {
+        const elapsedBytes = (clock.now() - request.startedAt) * bytesPerSecond / 1000;
+        request.received = Math.min(tile.downloadBytes, Math.round(elapsedBytes));
+        progress(request.received);
+        if (request.received === tile.downloadBytes) {
+          request.lastByteAt = clock.now(); events.push({type: 'last-byte', key: tile.key, at: clock.now()});
+          timer = clock.setTimer(complete, decodeMs);
+        } else schedule();
+      }
+      function schedule() {
+        const end = request.startedAt + tile.downloadBytes * 1000 / bytesPerSecond;
+        timer = clock.setTimer(chunk, Math.min(250, end - clock.now()));
+      }
+      signal.addEventListener('abort', abort, {once: true}); progress(0);
+      if (signal.aborted) abort(); else if (!stall(tile, attempt)) schedule();
+    });
+  }
+  return {load, requests, events};
+}
+export async function streamUntil(loader, clock, at, player) {
+  while (clock.now() < at) {
+    clock.advance(Math.min(at, clock.now() + 250)); await flushMicrotasks();
+    const p = typeof player === 'function' ? player(clock.now()) : player;
+    loader.update(p, {...p, y: 8}); await flushMicrotasks(); loader.pump();
+  }
+}
 export const simulation = Object.freeze({fps: 60, selectMs: 250, ioMs: 1500, buildSteps: 10, stepMs: .25, warmupMs: 15000,
   circleMs: 285000, radius: 5, angularSpeed: .45, walkStart: 1650, walkEnd: 3600, walkZ: 2475, walkSpeed: 3, fadeMs: CITYX_FADE_SECONDS * 1000});
 export async function simulateStreaming(tier, route, original = false) {
