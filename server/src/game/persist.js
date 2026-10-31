@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
 import { withN1Gender } from '../../../js/shared/n1.js';
 // game/persist.js — OWNER: S2. Character persistence (pos, appearance 8 B, display name) and playtime_daily.
 // Dirty characters are flushed every 2 s in ONE statement (jsonb_to_recordset), on disconnect and on shutdown.
@@ -12,6 +15,97 @@ import { withRoleplay, outfitById, propById } from '../../../js/shared/roleplay.
 
 export const VN_OFFSET_MS = 7 * 3600 * 1000;
 export const vnDay = (t = Date.now()) => new Date(t + VN_OFFSET_MS).toISOString().slice(0, 10);
+
+export const PERSIST_SPOOL_FILE = 'persist-rows.jsonl';
+
+export function persistSpoolPath(configOrDir) {
+  const dir = typeof configOrDir === 'string' ? configOrDir : configOrDir?.dataDir;
+  return path.join(dir || path.resolve('server', 'data'), PERSIST_SPOOL_FILE);
+}
+
+function fsyncDir(file) {
+  try {
+    const fd = fs.openSync(path.dirname(file), 'r');
+    try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+  } catch { /* directory fsync is unavailable on some platforms */ }
+}
+
+const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+const counter = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 2147483647;
+
+function spoolRow(r) {
+  if (!r || !UUID.test(r.accountId) || !counter(r.play) || !counter(r.idle)
+      || typeof r.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.day)
+      || !Number.isFinite(Date.parse(r.day)) || new Date(r.day).toISOString().slice(0, 10) !== r.day) throw new Error('Invalid persistence row');
+  const row = { accountId: r.accountId, day: r.day, play: r.play, idle: r.idle };
+  if (r.x !== undefined) {
+    if (![r.x, r.z, r.y, r.yaw].every(Number.isFinite)
+        || (r.cell !== null && (!Number.isInteger(r.cell) || r.cell < -32768 || r.cell > 32767))) throw new Error('Invalid persistence pose');
+    Object.assign(row, { x: r.x, z: r.z, y: r.y, yaw: r.yaw, cell: r.cell });
+  }
+  return row;
+}
+
+function spoolBatch(b) {
+  if (b?.version !== 1 || !UUID.test(b.writerId) || !Number.isSafeInteger(b.sequence) || b.sequence < 1
+      || !Array.isArray(b.rows) || !b.rows.length) throw new Error('Invalid persistence batch');
+  return { version: 1, writerId: b.writerId, sequence: b.sequence, rows: b.rows.map(spoolRow) };
+}
+
+function writeLines(file, lines) {
+  fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
+  const tmp = `${file}.tmp-${crypto.randomUUID()}`;
+  const fd = fs.openSync(tmp, 'wx', 0o600);
+  try {
+    fs.writeFileSync(fd, lines.map(line => `${line}\n`).join(''), 'utf8');
+    fs.fsyncSync(fd);
+  } finally { fs.closeSync(fd); }
+  fs.renameSync(tmp, file);
+  fsyncDir(file);
+}
+
+// Atomic publication: a failed disk write leaves the previous spool and the RAM queue intact.
+export function writePersistSpool(file, batches) {
+  writeLines(file, batches.map(b => JSON.stringify(spoolBatch(b))));
+}
+
+export async function replayPersistSpool(db, file, options = {}) {
+  const { log } = options;
+  if (!fs.existsSync(file)) return { batches: 0, rows: 0, corrupt: 0 };
+  const text = fs.readFileSync(file, 'utf8');
+  const batches = [];
+  const validLines = [];
+  const badLines = [];
+  for (const raw0 of text.split(/\r?\n/)) {
+    const raw = raw0.trim();
+    if (!raw) continue;
+    try {
+      batches.push(spoolBatch(JSON.parse(raw)));
+      validLines.push(raw);
+    } catch {
+      badLines.push(raw);
+    }
+  }
+  if (badLines.length) {
+    const quarantine = `${file}.quarantine`;
+    const old = fs.existsSync(quarantine) ? fs.readFileSync(quarantine, 'utf8').split(/\r?\n/).filter(Boolean) : [];
+    writeLines(quarantine, [...old, ...badLines]);
+    writeLines(file, validLines);
+    log?.warn?.('persist spool quarantined', { lines: badLines.length });
+  }
+  let rows = 0;
+  // A writer's watermark must advance in sequence order, including when a spool was copied/reordered.
+  batches.sort((a, b) => a.writerId.localeCompare(b.writerId) || a.sequence - b.sequence);
+  for (const batch of batches) {
+    await flushRows(db, batch.rows, Date.now(), { batches: [batch] });
+    rows += batch.rows.length;
+  }
+  try { fs.rmSync(file, { force: true }); fsyncDir(file); } catch (e) {
+    log?.warn?.('persist spool cleanup deferred', { err: e });
+  }
+  log?.info?.('persist spool replayed', { batches: batches.length, rows, corrupt: badLines.length });
+  return { batches: batches.length, rows, corrupt: badLines.length };
+}
 
 // → {account: {id, kind, status, play_seconds, idle_seconds, age_band, created_at, last_seen,
 //              trust_since, trust_cap, trust_l1_at, trust_l2_at, trust_free_at, last_play_at}, character: {...} | null} | null
@@ -65,11 +159,21 @@ export async function saveRoleplay(db, accountId, outfit, prop, expectedRevision
 // that day's playtime_daily row whatever the wall clock says at write time — a flush queued just before 00:00 VN and
 // landing just after can no longer bill yesterday's seconds to today. A row without `day` (older callers/tests)
 // falls back to the write-time Vietnam day.
-export async function flushRows(db, rows, now = Date.now()) {
+export async function flushRows(db, rows, now = Date.now(), options = {}) {
   if (!rows.length) return 0;
-  const pos = rows.filter((r) => r.x !== undefined);
-  const play = rows.filter((r) => r.play >= 1 || (Number(r.idle ?? r.idle_seconds) || 0) >= 1);
   await db.tx(async (q) => {
+    if (options.batches) {
+      rows = [];
+      for (const b of options.batches) {
+        // One watermark per server lifetime, not one receipt every 2 seconds. The queue is ordered and immutable.
+        const receipt = await q.query(`INSERT INTO persist_writers (writer_id, sequence) VALUES ($1, $2)
+          ON CONFLICT (writer_id) DO UPDATE SET sequence = EXCLUDED.sequence
+          WHERE persist_writers.sequence < EXCLUDED.sequence RETURNING writer_id`, [b.writerId, b.sequence]);
+        if (receipt.rowCount) rows.push(...b.rows);
+      }
+    }
+    const pos = [...new Map(rows.filter(r => r.x !== undefined).map(r => [r.accountId, r])).values()];
+    const play = rows.filter(r => r.play >= 1 || (Number(r.idle ?? r.idle_seconds) || 0) >= 1);
     if (pos.length) {
       await q.query(
         `UPDATE characters c SET pos_x = v.x, pos_z = v.z, pos_y = v.y, yaw = v.yaw, cell = v.cell,

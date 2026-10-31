@@ -33,7 +33,7 @@ import { presetId } from '../shared/quickchat.js';
 import { emit as hookEmit } from '../gamehooks.js';
 import { PROTO_VERSION, SYS, EVENT, CHANNEL, ACTION, ACTION_RESULT, SANCTION_KIND, CLOSE, SNAP_FLAG, PLAYTIME_KIND, CHAT_MODE, CHAT_CODE, KICK_REASON, CAPS, TRUST_CAP_BIT, WEATHER, FRIEND_KIND } from '../shared/protocol.js';
 import { AGE_BANDS } from '../shared/safety.js';
-import { MODE, SFLAG, STATE_HZ_MOVING, STATE_HZ_IDLE, REJOIN_SNAP_M } from '../shared/constants.js';
+import { MODE, SFLAG, STATE_HZ_MOVING, STATE_HZ_IDLE, REJOIN_SNAP_M, REJOIN_KEEP_M } from '../shared/constants.js';
 import { qaAllowed } from '../qagate.js';
 import { packState } from '../shared/quant.js';
 import { dayTAt } from '../shared/clock.js';
@@ -44,7 +44,6 @@ const SNAP_HDR = 11, ENTER_F = 9, UPD_F = 7;
 // REJOIN_SNAP_M (constants.js, 12 m): vào lại sau khi mất máy chủ, lệch quá mức này → về vị trí máy chủ + báo
 // "máy chủ đưa bạn về". Từ NET-REJOIN-TAKEOVER-NO-FIRST-SAMPLE: phiên mới (không resume) LUÔN snap khi lệch
 // > REJOIN_KEEP_M, vì WELCOME không cho biết đó là spawn mới (bonus 15 m) hay takeover (không bonus).
-const REJOIN_KEEP_M = 0.5;     // m: lệch dưới mức này thì giữ chỗ cũ, first STATE vẫn nằm sát anchor
 const RECON_MS = 2000;         // keyframe: chậm nhất sau chừng này mọi người còn thấy đã được ENTER lại (rải 24/snapshot)
 // Khách trên GitHub Pages nhận bản mới NGAY, còn máy chủ Docker chỉ đổi khi chủ máy chủ khởi động lại. Khi máy chủ CŨ hơn
 // trang đang chạy, tải lại trang không thể giúp gì → chơi Khám phá và thử lại thưa (§dưới: showServerOld).

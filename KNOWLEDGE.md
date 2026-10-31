@@ -9717,3 +9717,5 @@ CITYX dùng lưới 450 m; cờ URL `cityx=1` mới bật. `js/cityx_policy.js` 
      - khi một lần IO thành công thì chỉ hạ thời gian thử lại của lỗi IO, không hạ của lỗi ngân sách hay lỗi dựng.
   2. **Giành quyền ở mép ô không có độ trễ.** Đi qua lại ±5 m quanh mép giữa hai ô chưa nạp, trên mạng 64 KiB/s: 19 lần huỷ và tải lại. Hướng sửa: chỉ giành quyền khi người chơi đã vào sâu hơn 10–20 m trong ô mới, hoặc đã ở đó đủ lâu.
   - Phần lõi khi cờ tắt đạt: Chrome hoán shader tại chỗ cho 0 điểm ảnh khác, ngày chính xác, atlas trùng từng byte. Bằng chứng ở `hp-world-work/nightfix-out/verify2/`.
+
+- **2026-10-31 J6 bot rejoin:** Client and load-test bots share `REJOIN_KEEP_M=0.5` in `js/shared/constants.js`; fresh WELCOME/takeover snaps larger offsets and always resets `corrEpoch`. `REJOIN_SNAP_M=12` remains the client notification threshold. Regression: `server/test/j6_bot_rejoin.test.js` (0.3/0.6/5/20 m) and `tests/net/takeover_rejoin_snap.test.mjs`.

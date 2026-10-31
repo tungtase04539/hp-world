@@ -2290,6 +2290,7 @@ sẵn có ở mốc — chạy riêng qua), `tests/net` **329/329**, `tests/page
 
 ### 11.12 Còn mở sau Đợt 1
 
+- **J6 bot rejoin (2026-10-31):** Bot and client share `REJOIN_KEEP_M=0.5`; a fresh WELCOME snaps offsets above 0.5 m because takeover has no first-sample bonus. Every fresh rejoin resets `corrEpoch`; 12 m remains the client notification threshold.
 - **Ngân sách JS:** bản phát hành 58,6 KB gzip (trần 80 KB), nhưng đo trên mã nguồn còn chú thích là 103,4 KB; chủ dự án
   **chưa chốt cách đo** (`acceptance/jsbudget.mjs` đo nguồn, `harness/jsbudget_release.mjs` đo bản phát hành). Heap JS Đợt 1
   tăng ≈ **+5,5 MB** / trần +6 MB (lưới roadprobe ~4,6 MB; có thể nén thành mảng số nếu cần).
