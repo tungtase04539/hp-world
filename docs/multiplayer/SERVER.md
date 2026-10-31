@@ -1728,6 +1728,15 @@ trước attach: `canPlay(band)` và, nếu `demo.public`, chỉ nhận `16-17`/
 và kiểm lại hạn mức giờ chơi tương ứng. Schema dùng `12-13`/`14-15`; hồi quy còn tiêm giá trị `13-15` tại ranh giới đọc
 để kiểm đúng tình huống yêu cầu J2 mà không sửa constraint/migration.
 
+**Đo reconnect (J2, 31/10).** `node tools/qa/j2_hello_storm.mjs --port 18001 --clients 100 --pool 8 --out <result.json>`
+dùng Postgres 17 local trong compose project riêng `fixj2`, fixture `16-17`, kết nối pool đã mở nhưng cache admission lạnh,
+100 WebSocket mở trước rồi gửi HELLO đồng thời, đo đến WELCOME (chưa READY). Mọi cổng trong 18000–18019, DB tạm tmpfs
+và container được dọn trong `finally`. Không đọc `.env` hay dữ liệu người chơi. Nếu Docker/ảnh Postgres local không có,
+dùng PGlite với pool mô phỏng và chèn 100 ms cho từng statement (kể cả BEGIN/COMMIT); JSON nêu rõ giới hạn tuần tự của PGlite.
+Kết quả Postgres 17.11/pool 8: base `3df64070` p50/p95/max = 583,62/700,87/706,91 ms; sau J2 = 618,32/806,63/827,73 ms.
+14 statement/HELLO (12 statement chờ trước attach, kể cả transaction; 2 cập nhật trust bất đồng bộ bắt đầu trước WELCOME).
+p95 < 1 s nên giữ transaction đọc cuối và kiểm socket sau mỗi await; không suy số đo local thành độ trễ production Mumbai.
+
 **CHAT_MODE (D0-5).** Máy chủ tính chế độ từ CSDL: `age_band`, `accounts.created_at`, `play_seconds` và
 `max(starts_at)` của mute/shadow/ban CHƯA thu hồi (kick/warn không tính), rồi gọi `chatModeFor()`
 (`js/shared/safety.js`) — KHÔNG tin bất cứ gì client gửi. Phiên mới mặc định `chatMode='preset'` (đóng khi chưa biết).

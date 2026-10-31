@@ -1931,6 +1931,15 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-31 J2 — đo HELLO storm:** `tools/qa/j2_hello_storm.mjs --port 18001 --clients 100 --pool 8` tự tạo/dọn
+  compose `fixj2` Postgres 17 local, fixture-only, không `.env`; mở pool trước, cache admission lạnh, 100 HELLO đồng thời,
+  đo client gửi HELLO → nhận WELCOME. Base `3df64070`: p50/p95/max 583,62/700,87/706,91 ms; sau ba sửa J2:
+  618,32/806,63/827,73 ms. 14 SQL/HELLO gồm BEGIN/COMMIT và hai trust write khởi chạy trước WELCOME (12 SQL chờ).
+  Đếm ở DB facade: callback cấp connection của pg có thể kế thừa AsyncLocalStorage của caller vừa nhả pool, nên đếm ở
+  `pg.Client.query` làm gán nhầm/bỏ sót theo HELLO. JSON giữ từng mẫu và tổng theo câu SQL. p95 < 1 s, không gộp final reads;
+  vẫn giữ row lock và kiểm `conn.closed` sau await. Fallback PGlite ghi rõ pool mô phỏng + 100 ms/statement và việc DB thực thi
+  tuần tự. Bằng chứng ngoài repo `jobs-out/J2/storm-{base,after}.json`; đây là phép đo local, không chứng nhận RTT Mumbai.
+
 - **2026-10-31 J2 — cổng tuổi HELLO cuối:** `canAdmitBand` dùng chung ở mọi lần kiểm tài khoản của fresh HELLO, bao gồm
   vòng re-read sau kiểm giờ chơi và nhánh trước attach. Với demo công khai, hạ `16-17` → `14-15` giữa fresh/final bị
   `KICK(ADMIN)`/4009, không tạo phiên; demo đóng vẫn nhận với hạn mức tương ứng. Schema dùng `12-13`/`14-15`, không có
@@ -9642,6 +9651,9 @@ CITYX dùng lưới 450 m; cờ URL `cityx=1` mới bật. `js/cityx_policy.js` 
 - Session playtime is settled from the actual attached interval at activation, takeover, disconnect and Vietnam midnight. The playtime budget and durable persistence consume the same interval; limbo is excluded. `sim` calls `sessions.sweep()` with the session clock, and budget reads settle the account before deciding.
 - AOI module scratch is cleared after each synchronous step; interior arcade dispatch accepts only own-property game names. Regression evidence is external under `C:/Users/Admin/hp-world-work/audit-server-out/`; the audit report is `phaseD/audit/AUDIT-SERVER_REPORT.md`. The in-process 100-player benchmark is a smoke measurement only and is not production capacity certification.
 - Review of 0549bae1 (29/10): every `await` in HELLO/RESUME admission must be followed by `if (conn.closed) return;` before any attach/takeover — the new locked `readFinalAccount()` reads (first read and the age-band loop re-read) lacked it, so a tab closing mid-read kicked the live tab (DUPLICATE_SESSION, client sets noRejoin) or left a ghost session holding a capacity slot ~60 s. Fixed + `server/test/audit_hello_closed_final.test.js`. Admission now costs ~4 extra DB round trips per fresh HELLO (≈0.4 s at the Mumbai RTT); watch WELCOME latency during the post-deploy reconnect storm (pool 8). J2 (31/10) reapplies the same public 16+ predicate in the final band loop and before attachment. Adult admission still depends on the playtime_daily read.
+- J2 measurement (31/10): 100 simultaneous fresh ticket HELLOs, local Postgres 17.11, pool 8, cold admission caches:
+  WELCOME p95 700.87 ms on base and 806.63 ms after J2; 14 SQL issued per HELLO (12 awaited + 2 asynchronous trust writes).
+  Keep the final read transaction because the 1 s threshold is met. Harness and limitations: SERVER.md §10.4.
 
 ## 2026-10-30 — LEAN-HUD-2 PC and tablet follow-up
 
