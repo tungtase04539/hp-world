@@ -7,8 +7,8 @@ import { seatCafe } from '../../js/life_transport.js';
 import { BENCHES,benchSeatWorld } from '../../js/shared/benches.js';
 import { ACTION,CAPS,EVENT,S2C,ACTION_RESULT } from '../../js/shared/protocol.js';
 test('LD-LIFE1 real HTTP + two WS clients: position, turns, award, D1 seating and idempotent purchase',async()=>{
-  const gamePort=Number(process.env.LIFE_GAME_PORT||10053);
-  const s=await bootTestServer({INVITE_REQUIRED:'false',QUEST3_ENABLED:'true'},{ports:{game:gamePort,admin:gamePort+1}}),timers=[];
+  const gamePort=Number(process.env.LIFE_GAME_PORT||0);
+  const s=await bootTestServer({INVITE_REQUIRED:'false',QUEST3_ENABLED:'true'},{ports:{game:gamePort,admin:gamePort?gamePort+1:0}}),timers=[];
   try{
     assert.equal((await post(s,'/v1/life',{})).status,401);
     async function player(nick,p){

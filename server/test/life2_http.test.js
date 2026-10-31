@@ -6,8 +6,8 @@ import {S2C} from '../../js/shared/protocol.js';
 import {createWeatherSchedule} from '../../js/weather.js';
 
 test('LD-LIFE2 HTTP with two connected clients: authenticated market, nearby kite and private stamps',async()=>{
- const gamePort=Number(process.env.LIFE2_GAME_PORT||10061);
- const s=await bootTestServer({INVITE_REQUIRED:'false',QUEST3_ENABLED:'true'},{ports:{game:gamePort,admin:gamePort+1}});
+ const gamePort=Number(process.env.LIFE2_GAME_PORT||0);
+ const s=await bootTestServer({INVITE_REQUIRED:'false',QUEST3_ENABLED:'true'},{ports:{game:gamePort,admin:gamePort?gamePort+1:0}});
  try{
   assert.equal((await getJson(s.game+'/v1/life2')).status,401);
   const a=await guest(s,'NguoiThaDieu'),b=await guest(s,'NguoiXemDieu');
