@@ -380,7 +380,11 @@ if (process.argv.includes('--traffic-only')) {
   const WD = chooseWidths(ROADS_DT, walls1, panos);
   // không để lòng HẸP hơn lúc khớp tim (mỏ neo pano đã tính "camera trong lòng" theo W0) → lấy bề rộng lớn hơn của 2 lượt
   WD.forEach((o, ri) => { if (W0[ri].w > o.w && o.w > 0) { o.w = W0[ri].w; if (W0[ri].sw >= 0) o.sw = W0[ri].sw; } else if (!(o.w > 0) && W0[ri].w > 0) Object.assign(o, W0[ri]); });
-  const cap = capWidths(ROADS_DT, WD, walls1, Object.values(LM_POLY), panos);
+  // J14 (2026-10-31): bvviettiep, thêm 2026-10-21, là toàn khuôn viên + bãi xe, không phải footprint nhà.
+  // Truyền ranh này vào capWidths làm hẹp 3 phố quanh BV khi tái sinh (KNOWLEDGE §7); builder BV đã lùi
+  // nhà/rào theo mặt cắt phố. Giữ các ràng buộc địa danh cũ, bỏ riêng ranh khuôn viên khỏi bước kẹp này.
+  const widthPolys = Object.entries(LM_POLY).filter(([key]) => key !== 'bvviettiep').map(([, poly]) => poly);
+  const cap = capWidths(ROADS_DT, WD, walls1, widthPolys, panos);
   ROADS_DT.forEach((r, ri) => { if (WD[ri].w > 0) { r.w = WD[ri].w; if (WD[ri].sw >= 0) r.sw = WD[ri].sw; } });
   console.log(`  kẹp bề rộng: tường Overture ${cap.wall} way, mặt tiền ≤ tường gần ${cap.fl} way, vỉa ≤ cấp+1 ${cap.sw || 0} way, địa danh LM_POLY ${cap.lm} way`);
   const src = {}; WD.forEach((o) => { src[o.src] = (src[o.src] || 0) + 1; });
@@ -1105,6 +1109,14 @@ console.log('LM_DIR:', JSON.stringify(LM_DIR));
 console.log('EXTRAS:', JSON.stringify(EXTRAS));
 
 // ---------- Ghi file ----------
+// J14 (2026-10-31): thứ tự key khớp bản D16 --traffic-only đã commit: hình học trước, metadata sau.
+// JSON.stringify giữ thứ tự chèn key; đổi thứ tự cũng phá hợp đồng tái sinh từng byte.
+const roadsOut = ROADS_DT.map(({ c, pts, w, sw, sp, id, name, tags }) => ({
+  c, pts,
+  ...(w > 0 ? { w, ...(sw >= 0 ? { sw } : {}) } : {}),
+  ...(sp >= 0 ? { sp } : {}),
+  id, name, traffic: osmTraffic(tags),
+}));
 const out = `// SINH TỰ ĐỘNG từ dữ liệu OpenStreetMap (ODbL) — bản đồ Hải Phòng thật
 // Tỉ lệ 1:1 MÉT THẬT — không phóng đại
 // © OpenStreetMap contributors — https://www.openstreetmap.org/copyright
@@ -1112,7 +1124,7 @@ export const WORLD = ${JSON.stringify(WORLD)};
 export const DT_BOX = ${JSON.stringify(dtBox)};
 export const MASK = { w: ${MW}, h: ${MH}, cell: ${CELL}, b64: '${maskB64}' };
 export const RIVERS = ${JSON.stringify(RIVERS)};
-export const ROADS_DT = ${JSON.stringify(ROADS_DT.map(({ c, pts, w, sw, sp, id, name, tags }) => ({ id, name, traffic: osmTraffic(tags), ...(w > 0 ? (sw >= 0 ? { c, pts, w, sw } : { c, pts, w }) : { c, pts }), ...(sp >= 0 ? { sp } : {}) })))};
+export const ROADS_DT = ${JSON.stringify(roadsOut)};
 export const ROADS_REGION = ${JSON.stringify(ROADS_REGION.map(({ pts }) => ({ pts })))};
 export const LM = ${JSON.stringify(LM)};
 export const LM_DIR = ${JSON.stringify(LM_DIR)};

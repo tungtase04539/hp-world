@@ -706,6 +706,20 @@ cd tools
 bash fetch_osm.sh        # tải 6 file osm_*.json từ Overpass (PHẢI có User-Agent, không thì 406)
 node process_osm.mjs     # sinh ../js/mapdata.js + mask_debug.png + log kiểm tra đất/biển
 ```
+- **2026-10-31 J14 — tái sinh đúng từng byte:** `node --test tests/mapdata_repro.test.mjs` ở gốc repo chạy lệnh trên
+  trong cây tạm riêng, so Buffer với `js/mapdata.js`, không ghi đè bản đang dùng. Cần đủ 14 input `osm_*.json` mà script đọc
+  và `ov_buildings.csv` trong `tools/`; thiếu bất kỳ tệp nào thì SKIP kèm danh sách (không phải bằng chứng tái sinh đạt).
+  Dùng đúng bộ input tham chiếu; không tải lại Overpass khi chỉ kiểm tính tái lập. Dữ liệu đính kèm luôn gitignored.
+  Nguyên nhân drift J4: `LM_POLY.bvviettiep` được thêm ngày 21/10 là **khuôn viên bệnh viện + bãi xe**, nhưng §3c truyền
+  mọi polygon vào `capWidths` như footprint nhà. Nó làm hẹp đúng way 174415363 (`w/sw` 9/2,9 → 7,7/2), 242306171
+  (12,1/5,5 → 10/3,5), 399882621 (13,4/6,5 → 13,4/3,5). Generator bỏ riêng khuôn viên này khỏi bước kẹp địa danh;
+  các bước đo tường, khớp tim và các polygon cũ giữ nguyên. Thêm khuôn viên vào `LM_POLY` phải kiểm mọi consumer;
+  không mặc nhiên coi ranh khu đất là tường nhà để thu hẹp đường. Mục BV Việt Tiệp 21/10 ghi rõ đã không sinh lại mapdata;
+  hộp J14 chỉ có commit snapshot `bc6c50c`, nên chưa truy được SHA commit gốc đã thêm polygon.
+  Sai lệch byte thứ hai: full generation ghi metadata trước hình học, còn D16 `--traffic-only` nối metadata vào sau.
+  Thứ tự chuẩn của mỗi road là `c, pts, w?, sw?, sp?, id, name, traffic`; không đổi thứ tự mảng/way hay chuẩn hoá chỉ
+  khi so sánh. Khi đổi generator, dependency (`street_fit`, `landmark_polys`, `xsection`, pano…) hoặc input, chạy test
+  này trước/sau và duyệt diff có chủ đích; không sửa tay mapdata hay chép output lệch để làm test xanh. Xem `docs/J14_REPORT.md`.
 - Mask đất/biển: phân loại **ray-casting chẵn/lẻ** với đường bờ biển (KHÔNG dùng flood-fill —
   đã thất bại vì coastline hở ở mép bbox), lọc đa số 3×3.
 - Muốn thêm địa danh mới: tìm id qua Overpass `nwr["name"~"..."]`, thêm id vào fetch_osm.sh mục 6
