@@ -1105,3 +1105,19 @@ test('--dry-deps (Docker): --deps root dựng ws trong container dựng, giải 
   assert.deepEqual(s.dry_deps.imported, ['BOX_DRY.txt']); assert.equal(s.dry_deps.git_status_lines, 0);
   assert.match(fs.readFileSync(path.join(path.dirname(s.out), 'deps_list.json'), 'utf8'), /"oids":\["[0-9a-f]{40}"/);
 });
+
+test('allowedNewAsset: chỉ ảnh UI nhỏ dưới assets/uikit/activities/ (31/10)', async () => {
+  const { allowedNewAsset: f } = await import('../../tools/ai/box_codex.mjs');
+  assert.equal(f('assets/uikit/activities/kites/kite-buom-512.png', { bytes: 90000 }), true);
+  assert.equal(f('assets/uikit/activities/PROVENANCE.md', { lines: 40 }), true);
+  assert.equal(f('assets/uikit/activities/x.png', { bytes: 300000 }), false, 'quá 200 KB');
+  assert.equal(f('Assets/uikit/activities/x.png', {}), false, 'tiền tố sai kiểu chữ');
+  assert.equal(f('assets/uikit/Activities/x.png', {}), false, 'tiền tố sai kiểu chữ');
+  assert.equal(f('assets/uikit/activities/a.svg', { svgBad: true }), false, 'SVG có script/handler/tham chiếu ngoài');
+  assert.equal(f('assets/uikit/activities/a.ogg', {}), false, 'đuôi không cho phép');
+  assert.equal(f('assets/uikit/activities/a.glb', {}), false);
+  assert.equal(f('assets/uikit/activities/.hidden.png', {}), false);
+  assert.equal(f('assets/uikit/activities/a/b/c/d.png', {}), false, 'quá sâu');
+  assert.equal(f('assets/uikit/act/x.png', {}), false);
+  assert.equal(f('assets_lite/uikit/activities/x.png', {}), false);
+});

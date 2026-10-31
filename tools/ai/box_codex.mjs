@@ -288,6 +288,20 @@ function trackedInBase(repo, baseSha, paths) {
 // tệp MỚI dưới assets/ hoặc assets_lite/ (mọi kiểu chữ; chỉ tệp đã theo dõi trong base — assets/fonts, assets/icons — mới được sửa);
 // blob có OID trùng một blob asset đã gửi (denyOids — bản sao đổi tên/đổi chỗ như js/x.ogg), kiểm cả dòng `index` của patch lẫn cây sau apply.
 export const ASSET_ROOTS = new Set(['assets', 'assets_lite']);
+// Ngoại lệ hẹp (31/10, ảnh UI của Claude Design cho hoạt động 3D): cho tệp MỚI dưới đúng assets/uikit/activities/
+// — tiền tố đúng chữ thường (thư mục mới, không có tệp gitignore cục bộ để đè), đuôi svg/png/webp/md/json, sâu ≤3 cấp, mỗi tệp ≤200 KB,
+// SVG không có script/handler/javascript:/tham chiếu ngoài. Các chặn khác (glb, denyPaths, OID asset) vẫn áp như thường.
+export const ALLOW_NEW_ASSET_PREFIX = 'assets/uikit/activities/';
+export function allowedNewAsset(p, info = {}) {
+  if (!p.startsWith(ALLOW_NEW_ASSET_PREFIX)) return false;   // tiền tố đúng chữ thường; thư mục mới, không có bản cục bộ bị gitignore để đè
+  if (!/\.(svg|png|webp|md|json)$/.test(p)) return false;
+  const rest = p.slice(ALLOW_NEW_ASSET_PREFIX.length);
+  if (!rest || rest.split('/').length > 3 || rest.split('/').some((x) => !x || x.startsWith('.'))) return false;
+  if (info.bytes != null && info.bytes > 200 * 1024) return false;
+  if (info.lines != null && info.lines > 4000) return false;
+  if (p.endsWith('.svg') && info.svgBad) return false;
+  return true;
+}
 const lowerSet = (s) => (s ? new Set([...s].map((x) => String(x).toLowerCase())) : null);
 export function assetDenied(p, denyPaths) {
   const lc = p.toLowerCase();
@@ -329,7 +343,16 @@ export function inspectPatch(repo, patchFile, key, baseSha, denyPathsIn = null, 
   const uniq = [...new Set(paths)];
   const tracked = trackedInBase(repo, baseSha, uniq);
   const modified = uniq.filter((p) => tracked.has(p)), added = uniq.filter((p) => !tracked.has(p));
-  const newAsset = added.find((p) => ASSET_ROOTS.has(p.split('/')[0].toLowerCase()));
+  // Kích thước tệp nhị phân mới (dòng `literal N` của GIT binary patch) + số dòng thêm (numstat) + SVG nguy hiểm trong dòng thêm.
+  const info = new Map(); { let cur = null;
+    for (const line of text.split('\n')) { let m;
+      if ((m = line.match(/^diff --git a\/(.+) b\/(.+)$/))) { cur = m[2]; if (!info.has(cur)) info.set(cur, {}); continue; }
+      if (!cur) continue;
+      if ((m = line.match(/^literal (\d+)$/))) info.get(cur).bytes = Math.max(info.get(cur).bytes || 0, Number(m[1]));
+      if (line.startsWith('+') && /<script|\son[a-z]+\s*=|javascript:|(?:xlink:)?href\s*=\s*["'](?!#)|<foreignObject|@import|url\(\s*["']?(?!#)/i.test(line)) info.get(cur).svgBad = true;
+    } }
+  for (let i = 0; i < toks.length; i++) { const m = (toks[i] || '').match(/^(\d+)\t\d+\t(.+)$/s); if (m && info.has(m[2])) info.get(m[2]).lines = Number(m[1]); }
+  const newAsset = added.find((p) => ASSET_ROOTS.has(p.split('/')[0].toLowerCase()) && !allowedNewAsset(p, info.get(p) || {}));
   if (newAsset) return { reject: `${JSON.stringify(newAsset)}: tệp MỚI dưới assets/ hoặc assets_lite/ (chỉ sửa được tệp đã theo dõi trong base)` };
   // review = tệp chạy được theo loại (thêm HAY sửa) ∪ mọi tệp có sẵn bị sửa (sửa tệp đã tin dùng là đường đầu độc chính).
   const review = uniq.filter((p) => REVIEW.test(p) || tracked.has(p));
