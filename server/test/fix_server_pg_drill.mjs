@@ -1,14 +1,17 @@
 // Disposable local PostgreSQL17 encrypted backup/restore drill. No production credentials.
 import {spawn} from 'node:child_process';
 import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import crypto from 'node:crypto';import assert from 'node:assert/strict';
+import {publishedPort} from './helpers/published_port.mjs';
 import {createDb} from '../src/db/db.js';import {migrate} from '../src/db/migrate.js';
 const name='hpw-fix-server-drill-'+process.pid,dir=fs.mkdtempSync(path.join(os.tmpdir(),'hpw-fix-server-drill-'));
-const password=crypto.randomBytes(24).toString('hex'),port=10899;
+const password=crypto.randomBytes(24).toString('hex');
 const env={...process.env,POSTGRES_PASSWORD:password};
 const run=(cmd,args,extra={})=>new Promise((resolve,reject)=>{const child=spawn(cmd,args,{env:{...env,...extra},windowsHide:true,stdio:['ignore','pipe','pipe']});let output='';child.stdout.on('data',b=>output+=b);child.stderr.resume();child.on('error',reject);child.on('exit',code=>resolve({code,output}));});
 let db,target;
 try{
- assert.equal((await run('docker',['run','-d','--name',name,'-e','POSTGRES_PASSWORD','-e','POSTGRES_USER=hp','-e','POSTGRES_DB=hp_test','-p',`127.0.0.1:${port}:5432`,'--tmpfs','/var/lib/postgresql/data','postgres:17'])).code,0,'disposable container start');
+ assert.equal((await run('docker',['run','-d','--name',name,'-e','POSTGRES_PASSWORD','-e','POSTGRES_USER=hp','-e','POSTGRES_DB=hp_test','-p','127.0.0.1:0:5432','--tmpfs','/var/lib/postgresql/data','postgres:17'])).code,0,'disposable container start');
+ const binding=await run('docker',['port',name,'5432/tcp']);assert.equal(binding.code,0,'read bound PostgreSQL port');
+ const port=publishedPort(binding.output);
  const url=database=>`postgres://hp:${password}@127.0.0.1:${port}/${database}`;
  db=await createDb({driver:'pg',url:url('hp_test'),poolMax:1});
  for(let i=0;;i++){try{await db.one('SELECT 1');break;}catch(e){if(i>=60)throw e;await new Promise(r=>setTimeout(r,1000));}}
@@ -30,7 +33,7 @@ try{
  assert.equal((await target.one("SELECT relrowsecurity AND relforcerowsecurity AS protected FROM pg_class WHERE oid='game.accounts'::regclass")).protected,true);
  assert.equal((await target.one('SELECT count(*)::int AS n FROM game.schema_migrations')).n,(await db.one('SELECT count(*)::int AS n FROM schema_migrations')).n);
  await db.exec("ALTER ROLE hp_game LOGIN PASSWORD 'test-only-runtime'" );
- const security=await run(process.execPath,['--import','./tools/qa/fix_server_ports.mjs','--test','server/test/supabase_db.test.js'],{D14_TEST_DB_URL:url('hp_test')});
+ const security=await run(process.execPath,['--test','server/test/supabase_db.test.js'],{D14_TEST_DB_URL:url('hp_test')});
  fs.writeFileSync(path.join(process.env.FIX_SERVER_PG_OUT||dir,'pg-security.log'),security.output);assert.equal(security.code,0,'PostgreSQL RLS/Auth/quota regression');
  console.log(JSON.stringify({postgresqlSecurity:true,postgres17:true,encryptedDump:true,corruptionRejectedBeforeWrites:true,restore:true,balance:75,receipt:true,forcedRls:true,authPrerequisite:'synthetic Auth UUIDs seeded before game restore'}));
 }catch(e){console.error('Disposable PG drill failed:',e.code||e.message);process.exitCode=1;}

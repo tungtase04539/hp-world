@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { bootTestServer,getJson } from './helpers/client.mjs';
 import { guest,post,connectPlayer } from './core_util.mjs';
 test('resident real HTTP: authentication, account isolation, input limits and idempotent learning save',async()=>{
-  const s=await bootTestServer({INVITE_REQUIRED:'false'},{ports:{game:10133,admin:10134}});
+  const s=await bootTestServer({INVITE_REQUIRED:'false'});
   try {
     assert.equal((await getJson(s.game+'/v1/resident')).status,401);
     const a=await guest(s,'BanMoiMot'),b=await guest(s,'BanMoiHai');
@@ -20,7 +20,7 @@ test('resident real HTTP: authentication, account isolation, input limits and id
   }finally{await s.app.stop();}
 });
 test('resident cohort real HTTP/WS: opt-in, same phase, blocked eligibility and bounded input',async()=>{
- const s=await bootTestServer({INVITE_REQUIRED:'false'},{ports:{game:10135,admin:10136}});
+ const s=await bootTestServer({INVITE_REQUIRED:'false'});
  try{
   assert.equal((await post(s,'/v1/resident/cohort',{})).status,401);
   const a=await guest(s,'KhoaMot'),b=await guest(s,'KhoaHai');

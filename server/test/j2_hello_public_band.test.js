@@ -11,7 +11,7 @@ for (const finalBand of ['13-15', '14-15']) for (const publicDemo of [true, fals
     const errors = [];
     const log = { ...nullLogger, child() { return this; }, error(message, fields) { errors.push(`${message}: ${fields?.err?.message}`); } };
     const server = await bootTestServer({ TRANSPORT: 'ws', INVITE_REQUIRED: 'false', HP_VOICE_ENABLED: 'false', DEMO_PUBLIC: String(publicDemo) },
-      { ports: { game: 18000, admin: 18001 }, log });
+      { log });
     t.after(() => server.app.stop());
     const accountId = await makeAccount(server.app.db, 'KhachTuoi#0001');
     await server.app.db.query("UPDATE accounts SET age_band = '16-17' WHERE id = $1", [accountId]);

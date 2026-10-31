@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {bootTestServer,getJson} from './helpers/client.mjs';
 import {guest,connectPlayer,post} from './core_util.mjs';
 test('TAL CORE HTTP: JWT, validation, private authority and account limiter',async()=>{
- const s=await bootTestServer({INVITE_REQUIRED:'false',QUEST3_ENABLED:'true'},{ports:{game:10402,admin:10403}});
+ const s=await bootTestServer({INVITE_REQUIRED:'false',QUEST3_ENABLED:'true'});
  try{
   assert.equal((await getJson(s.game+'/v1/talents')).status,401);
   const a=await guest(s,'NguoiPho');await connectPlayer(s,'NguoiPho',{auth:a});const headers={authorization:'Bearer '+a.accessToken};

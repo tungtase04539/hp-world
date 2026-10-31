@@ -10,7 +10,7 @@ import {groupStepPlan} from '../src/game/talent/group/authority.js';
 import {instanceStore} from '../src/game/talent/store.js';
 
 test('G5 native gateway + HTTP D4: accepted wire STATE only, private photo ticket and atomic single-use capture',async()=>{
-  const server=await bootTestServer({INVITE_REQUIRED:'false',QUEST3_ENABLED:'false'},{ports:{game:11920,admin:11921}});
+  const server=await bootTestServer({INVITE_REQUIRED:'false',QUEST3_ENABLED:'false'});
   let player,timer;
   try {
     const auth=await guest(server,'AnhNhom'),id=auth.account.id,def=missionDefinitions.find(m=>m.id==='neighborhood_games'),step=def.steps[3],plan=groupStepPlan({definitionId:def.id},step);
