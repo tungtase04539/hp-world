@@ -17,9 +17,13 @@
 //        [--gate-only]            (chỉ chạy các cổng phía máy chủ rồi dọn — không Docker, không relay)
 //        [--est-usd 15] [--min-usd 2] [--swap-usd 1.5]   (31/10 KHO KHOÁ, box_keys.mjs: chọn khoá sống có remaining − est của hộp khác
 //                                 lớn nhất; /usage xác nhận khoá chết hoặc dưới --swap-usd ⇒ đổi khoá nóng qua /run/boxkey)
-//        [--deps none|root|server|both]   (31/10: node_modules TIN CẬY dựng trên máy chủ từ package(-lock).json CỦA BASE — box_deps.mjs:
-//                                 container dựng riêng node:24-bookworm-slim, npm ci --ignore-scripts, cache hp-world-work/box-deps-cache/<sha256>/;
-//                                 giải trong hộp vào /work/repo/node_modules + server/node_modules; patch chạm node_modules hay chép blob phụ thuộc ⇒ từ chối)
+//        [--deps none|root|server|both]   (31/10: node_modules dựng trên máy chủ từ package(-lock).json CỦA BASE — box_deps.mjs:
+//                                 manifest coi là KHÔNG tin cậy: chỉ tarball registry npm/ghim + sha512, base không chỉ trên box/*, không commit
+//                                 hộp trong lịch sử manifest; container dựng riêng ở mạng internal + proxy chỉ registry, ra stdout có trần;
+//                                 cache hp-world-work/box-deps-cache/<sha256>/; giải trong hộp vào /work/repo/node_modules + server/node_modules
+//                                 (thư mục chỉ đọc); patch chạm node_modules/bí danh 8.3 hay chép blob phụ thuộc ⇒ từ chối)
+//        [--deps-reviewed <oid blob>]…   (duyệt tay đúng blob package(-lock).json có commit hộp trong lịch sử)
+//        [--allow-npm-task]       (--deps: cho phép đề có lệnh npm ci/install trong khối mã — mặc định từ chối vì npm ci xoá node_modules)
 //        [--dry-deps] [--dry-deps-test <thư mục>:<tệp test>]…   (chạy khô phụ thuộc: --network none, không khoá, không Codex — chạy test
 //                                 thật trong hộp; mặc định --deps both + server:test/db.test.js (PGlite) + .:tests/ld_queue_server.test.mjs (ws))
 //        [--dry-keyswap]          (chạy khô đổi khoá: 3 khoá GIẢ + /usage giả trên máy chủ, --network none; A cạn ⇒ B, B cạn ⇒ C ⇒ commit)
@@ -47,7 +51,7 @@ import { fileURLToPath } from 'url';
 import { guardText } from './ds_min.mjs';
 import { loadPool, keyId, keyTexts, queryUsage, queryAll, readHolders, chooseKey, reserveKey, keysTable, createKeyWatcher, settle, deliverKey, probeFailures,
   fakeUsageServer, dropHolder, redactKeys, INUSE_DIR, KEYS_DIR } from './box_keys.mjs';
-import { DEPS_MODES, readDepsManifests, builderImage, nodeVersionOfImage, ensureDeps, pruneDepsCache, depOidSet, depsPathDenied } from './box_deps.mjs';
+import { DEPS_MODES, readDepsManifests, builderImage, nodeVersionOfImage, ensureDeps, pruneDepsCache, depOidSet, depsPathDenied, SHORT_NAME_83 } from './box_deps.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BOX_DIR = path.join(HERE, 'box');
@@ -236,6 +240,17 @@ export function egressTest({ ensure = true } = {}) {
   return { pass, failed: Object.keys(expect).filter((k) => !expect[k]), observed: o };
 }
 
+// Dòng của đề có lệnh cài npm: `code` = trong khối ``` hoặc ~~~ (lệnh để chạy), `prose` = ngoài khối (thường là mô tả/lệnh cấm).
+export const NPM_INSTALL_RE = /\bnpm\s+(ci|install|isntall|i|in|add|update|up|upgrade|uninstall|un|remove|rm|r|prune|dedupe|ddp|rebuild|rb|link|ln)\b/;
+export function npmInstallInTask(text) {
+  const code = [], prose = []; let fence = false;
+  for (const l of String(text).split(/\r?\n/)) {
+    if (/^\s*(```|~~~)/.test(l)) { fence = !fence; continue; }
+    if (NPM_INSTALL_RE.test(l)) (fence ? code : prose).push(l);
+  }
+  return { code, prose };
+}
+
 // ---------- kiểm patch trước khi nhập ----------
 const RESERVED = /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³]|conin\$|conout\$)(\..*)?$/i;
 const DENY_ANY = new Set(['.git', '.gitmodules', '.gitattributes', '.lfsconfig', '.githooks', '.husky', '.git-hooks', '.claude', '.codex', '.vscode', '.idea', '.devcontainer', '.npmrc', '.yarnrc', '.yarnrc.yml', '.mcp.json', '.envrc', 'claude.md', 'agents.md', 'agents.override.md']);
@@ -250,6 +265,7 @@ export function checkPath(p) {
     if (/[. ]$/.test(c)) return 'kết thúc bằng chấm/khoảng trắng (Windows)';
     if (RESERVED.test(c)) return 'tên thiết bị Windows';
     if (/^git~\d+$/i.test(c)) return 'tên ngắn 8.3 của .git';
+    if (SHORT_NAME_83.test(c)) return 'tên ngắn 8.3 của Windows (bí danh: NODE_M~1 = node_modules, ASSETS~1…)';
     if (DENY_ANY.has(lc)) return `chạm ${c} (cấm)`;
   }
   if (parts[0].toLowerCase() === 'hooks') return 'chạm hooks/';
@@ -717,6 +733,9 @@ async function main() {
   const dryDepsTests = args('dry-deps-test');
   for (const t of dryDepsTests) if (!/^(\.|[A-Za-z0-9_-][A-Za-z0-9._-]*):[A-Za-z0-9_][A-Za-z0-9._/-]*\.(m?js|cjs)$/.test(t || '') || checkPath(t.slice(t.indexOf(':') + 1))) die(`--dry-deps-test ${t}: cần <thư mục|.>:<tệp test .js/.mjs/.cjs> (đường dẫn tương đối, không ..)`);
   if (dryDepsTests.length && !dryDeps) die('--dry-deps-test chỉ dùng với --dry-deps');
+  const depsReviewed = args('deps-reviewed');
+  for (const o of depsReviewed) if (!/^[0-9a-f]{40}$/.test(o || '')) die(`--deps-reviewed ${o}: cần OID blob 40 hex (git rev-parse <base>:server/package-lock.json)`);
+  if (depsReviewed.length && depsMode === 'none') die('--deps-reviewed chỉ dùng với --deps');
   const estUsd = Number(arg('est-usd', '15')); if (!(estUsd >= 0 && estUsd <= 200)) die('--est-usd 0..200');
   const minUsd = Number(arg('min-usd', '2')); if (!(minUsd >= 0 && minUsd <= 200)) die('--min-usd 0..200');
   const swapUsd = Number(arg('swap-usd', '1.5')); if (!(swapUsd >= 0 && swapUsd <= 100)) die('--swap-usd 0..100');
@@ -733,6 +752,11 @@ async function main() {
   const assetsSha = arg('assets-sha', null); if (assetsSha != null && !/^[0-9a-f]{7,40}$/.test(assetsSha)) die('--assets-sha <sha hex 7..40> (phải nằm trong lịch sử assets-storage)');
 
   const task = guardText(fs.readFileSync(taskFile, 'utf8'), 'box_codex');
+  if (depsMode !== 'none') { // npm ci/install trong hộp xoá node_modules rồi mới tải (không mạng) ⇒ mất test cả lượt
+    const hits = npmInstallInTask(task);
+    if (hits.code.length && !flag('allow-npm-task')) die(`--deps: đề có lệnh cài npm trong khối mã (${hits.code.slice(0, 3).map((l) => JSON.stringify(l.trim().slice(0, 80))).join(', ')}) — npm ci/install xoá node_modules cài sẵn mà hộp không có mạng; đổi thành chạy thẳng (vd "cd server && npm test") hoặc --allow-npm-task`);
+    if (hits.prose.length) console.error(`box_codex: CẢNH BÁO đề nhắc npm ci/install ngoài khối mã (${hits.prose.length} dòng) — AGENTS.md của hộp dặn không chạy; kiểm lại đề`);
+  }
   // KHO KHOÁ: lượt thật chọn khoá sống có (remaining − est của hộp khác đang giữ) lớn nhất; --dry-keyswap dùng 3 khoá giả + /usage giả.
   let pool, usageBase = RELAY, fake = null, fakeBal = null, active = null, startStats = null, heldId = null;
   if (dryKeyswap) {
@@ -812,7 +836,7 @@ async function main() {
   // (deps-root.tar, deps-server.tar), giải trong hộp vào node_modules/ + server/node_modules/. Cỡ tmpfs tính vào /work + cổng RAM.
   let deps = null, depsMb = 0, depOids = null;
   if (depsMode !== 'none') {
-    const rd = readDepsManifests(repo, baseSha, depsMode);
+    const rd = readDepsManifests(repo, baseSha, depsMode, { baseRef: base, reviewed: depsReviewed });
     if (rd.reject) { dropIn(); die(rd.reject); }
     if (freeGB('C:/') < needGB + 2) { dropIn(); die(`ổ C: không đủ chỗ cho --deps (cần ≥ ${(needGB + 2).toFixed(1)} GB trống)`); }
     let img, node;
@@ -820,9 +844,10 @@ async function main() {
     if (!node) { dropIn(); die(`--deps: không đọc được NODE_VERSION của ${img}`); }
     const boxNode = nodeVersionOfImage(IMG); // hộp chạy chính Node này (cùng FROM); khác ⇒ nhị phân native có thể lệch ABI
     if (boxNode && boxNode !== node) { dropIn(); die(`--deps: Node của ${IMG} (${boxNode}) ≠ Node của ảnh dựng ${node} — dựng lại ảnh (--ensure)`); }
+    try { ensureImage(PIMG, 'Dockerfile.proxy', ['proxy.mjs']); } catch (e) { dropIn(); die(`--deps: ảnh proxy ${PIMG}: ${e.message}`); } // proxy danh sách trắng của bộ dựng
     const ents = [];
     for (const e of rd.entries) {
-      let m; try { m = ensureDeps({ entry: e, node, img, log: (s) => console.error(`box_codex: ${s}`) }); } catch (err) { dropIn(); die(`--deps ${e.name}: ${err.message}`); }
+      let m; try { m = await ensureDeps({ entry: e, node, img, proxyImage: PIMG, log:(s) => console.error(`box_codex: ${s}`) }); } catch (err) { dropIn(); die(`--deps ${e.name}: ${err.message}`); }
       const dst = `${inDir}/deps-${e.name}.tar`;
       try { fs.linkSync(m.tar, dst); } catch { fs.copyFileSync(m.tar, dst); } // liên kết cứng: dọn cache không làm mất tar của lượt đang chạy
       depsTars.push(dst); ents.push({ e, m });
@@ -947,14 +972,17 @@ async function main() {
     const bl = readUntrusted(`${outDir}/box.log`, 8 << 20), tests = {};
     for (const m of bl.matchAll(/\] dry-deps test (\S+) exit (\d+) in (\d+)s tests (\d+) pass (\d+) fail (\d+)$/gm)) if (depsTests.includes(m[1])) tests[m[1]] = { exit: +m[2], s: +m[3], tests: +m[4], pass: +m[5], fail: +m[6] };
     const st = bl.match(/\] deps git status lines (\d+)$/m), ex = {};
-    for (const m of bl.matchAll(/\] deps (root|server): (\d+) files, (\d+) MB$/gm)) ex[m[1]] = { files: +m[2], mb: +m[3] };
+    for (const m of bl.matchAll(/\] deps (root|server): (\d+) files, (\d+) MB(?:, (\d+) dirs read-only)?$/gm)) ex[m[1]] = { files: +m[2], mb: +m[3], ro_dirs: m[4] == null ? null : +m[4] };
+    const npmci = {}; // npm ci lỡ chạy trong hộp: thư mục node_modules chỉ đọc ⇒ npm không xoá được gì
+    for (const m of bl.matchAll(/\] dry-deps npm-ci (root|server) exit (\d+) before (\d+) after (\d+)$/gm)) npmci[m[1]] = { exit: +m[2], before: +m[3], after: +m[4] };
     const files = imp.commit ? run('git', ['-C', repo, 'show', '--name-only', '--format=', imp.commit]).stdout.split('\n').filter(Boolean) : [];
-    dryDepsRes = { tests, extracted: ex, git_status_lines: st ? +st[1] : null, imported: files,
+    dryDepsRes = { tests, extracted: ex, npm_ci: npmci, git_status_lines: st ? +st[1] : null, imported: files,
+      npm_ci_survives: deps.entries.every((x) => npmci[x.name] && npmci[x.name].before === x.files && npmci[x.name].after === x.files),
       all_pass: depsTests.every((t) => tests[t] && tests[t].exit === 0 && tests[t].pass > 0 && tests[t].fail === 0),
       extracted_all: deps.entries.every((x) => ex[x.name] && ex[x.name].files === x.files), clean_status: st ? +st[1] === 0 : false,
       only_dry_file: files.length === 1 && files[0] === 'BOX_DRY.txt' };
   }
-  const depsOk = !dryDeps || ['all_pass', 'extracted_all', 'clean_status', 'only_dry_file'].every((k) => dryDepsRes[k] === true);
+  const depsOk = !dryDeps || ['all_pass', 'extracted_all', 'npm_ci_survives', 'clean_status', 'only_dry_file'].every((k) => dryDepsRes[k] === true);
   const summary = { ok: !!(imp.commit || imp.files_changed === 0) && codexExit === 0 && !killed && chromeOk && depsOk, tag, dry_chrome: chrome, dry_deps: dryDepsRes, deps, model, effort, repo, base: baseSha, branch, commit: imp.commit || null,
     files_changed: imp.files_changed ?? 0, review: imp.review || [], modified: imp.modified || [], executable: imp.executable || [], reject: imp.reject || null,
     usd, usd_before: usdBefore, usd_after: usdAfter, keys: watcher ? watcher.acct : null, key_swaps: watcher ? watcher.swaps : [], key_leaks: keyLeaks, dry_keyswap: null, minutes,

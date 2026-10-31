@@ -84,22 +84,28 @@ fi
 # Giải SAU commit gốc, -k: không đè tệp nào của cây (máy chủ đã kiểm base không theo dõi gì dưới node_modules). Ghi vào .git/info/exclude;
 # `git add -A` của chính run.sh (cuối lượt, checkpoint) còn loại mọi node_modules bằng pathspec — KHÔNG lọc diff: tác tử tự commit
 # node_modules thì patch vẫn chứa nó và máy chủ từ chối cả patch (đường dẫn node_modules mọi kiểu chữ + OID blob trùng tệp phụ thuộc).
-DEPS_NOTE=
+# Sau khi giải: MỌI thư mục của node_modules (kể cả chính nó) chmod a-w ⇒ `npm ci` (xoá node_modules TRƯỚC khi tải — hộp không có mạng),
+# `git clean -fdx`, `rm -rf` lỡ tay không xoá được gì (phản biện 31/10: npm ci trong hộp = 838 → 0 tệp, mất test cả lượt). Tệp vẫn đọc
+# được; bản tar gốc chỉ đọc vẫn ở /in/deps-*.tar — AGENTS.md của phiên có lệnh khôi phục.
+DEPS_NOTE=; DEPS_FIX=
 for t in root server; do
   f=/in/deps-$t.tar; [ -f "$f" ] || continue
-  if [ "$t" = root ]; then D="$W"; P=node_modules; else D="$W/server"; P=server/node_modules; fi
+  if [ "$t" = root ]; then D="$W"; P=node_modules; R=.; else D="$W/server"; P=server/node_modules; R=server; fi
   { [ -d "$D" ] && [ ! -L "$D" ] && [ ! -e "$D/node_modules" ]; } || fail 10 "deps $t: $D missing or node_modules already present"
   tar --no-same-owner --no-same-permissions -k -xf "$f" -C "$D" || fail 10 "deps $t extract failed"
   mkdir -p .git/info && echo "/$P/" >> .git/info/exclude
-  log "deps $t: $(find "$D/node_modules" -type f | wc -l) files, $(du -sm "$D/node_modules" | cut -f1) MB"
+  find "$D/node_modules" -type d -exec chmod a-w {} + || fail 10 "deps $t chmod failed"
+  log "deps $t: $(find "$D/node_modules" -type f | wc -l) files, $(du -sm "$D/node_modules" | cut -f1) MB, $(find "$D/node_modules" -type d ! -perm -u+w | wc -l) dirs read-only"
   DEPS_NOTE="$DEPS_NOTE /work/repo/$P"
+  DEPS_FIX="$DEPS_FIX\n    cd /work/repo && chmod -R u+w $P && rm -rf $P && tar --no-same-owner -xf /in/deps-$t.tar -C $R"
 done
 [ -n "$DEPS_NOTE" ] && log "deps git status lines $(git status --porcelain | wc -l)"
 ADD_EXCL=':(exclude,glob)**/node_modules/**'
 
 cp /opt/box/AGENTS.md "$CODEX_HOME/AGENTS.md"
 if [ -n "$DEPS_NOTE" ]; then
-  printf '\n- PHỤ THUỘC ĐÃ CÀI SẴN trong lượt này (máy chủ dựng từ package-lock.json của base, `npm ci --ignore-scripts`, Linux x64):%s.\n  Chạy test thẳng (vd `cd server && node --test --test-concurrency=1 test/<tệp>.test.js`). TUYỆT ĐỐI KHÔNG chạy `npm install`/`npm ci`/`npm update` (hộp không có mạng; làm hỏng node_modules là mất test cả lượt).\n' "$DEPS_NOTE" >> "$CODEX_HOME/AGENTS.md"
+  printf '\n- PHỤ THUỘC ĐÃ CÀI SẴN trong lượt này (máy chủ dựng từ package-lock.json của base, `npm ci --ignore-scripts`, Linux x64):%s.\n  Chạy test thẳng (vd `cd server && npm test` hoặc `cd server && node --test --test-concurrency=1 test/<tệp>.test.js`). TUYỆT ĐỐI KHÔNG chạy `npm install`/`npm ci`/`npm update` (hộp không có mạng; npm ci XOÁ node_modules trước khi tải). Thư mục node_modules để CHỈ ĐỌC cho khỏi xoá nhầm; công cụ cần ghi vào đó thì báo trong báo cáo.\n  node_modules hỏng/mất ⇒ khôi phục từ bản gốc chỉ đọc trong /in (rồi chạy lại test):' "$DEPS_NOTE" >> "$CODEX_HOME/AGENTS.md"
+  printf "$DEPS_FIX\n" >> "$CODEX_HOME/AGENTS.md"
 fi
 # inherit = "core": Codex 0.162 chỉ đưa HOME LOGNAME PATH SHELL USER USERNAME TMPDIR TEMP TMP cho lệnh của tác tử ⇒ ENV của ảnh
 # (PW_PATH, CHROME_PATH, NODE_PATH) bị bỏ; `set` (áp SAU inherit/exclude) đặt lại đúng ba biến đó. --dry-chrome kiểm bằng
@@ -223,6 +229,16 @@ elif [ "${BOX_DRY:-0}" = deps ]; then
     num() { sed -n "s/^# $1 \([0-9][0-9]*\)\$/\1/p" "$TAP" | tail -1; }
     NT=$(num tests); NP=$(num pass); NF=$(num fail)
     log "dry-deps test $spec exit $C in $(( $(date +%s) - S0 ))s tests ${NT:-0} pass ${NP:-0} fail ${NF:-0}"
+  done
+  # Tác tử lỡ chạy `npm ci` (đề viết cho làn máy chủ): node_modules phải còn nguyên nhờ thư mục chỉ đọc. Chạy SAU test.
+  for t in root server; do
+    [ -f "/in/deps-$t.tar" ] || continue
+    if [ "$t" = root ]; then D="$W"; else D="$W/server"; fi
+    NB=$(find "$D/node_modules" -type f | wc -l)
+    ( cd "$D" && timeout -k 10 300 env -i HOME="$HOME" PATH="$PATH" USER=agent LOGNAME=agent SHELL=/bin/sh TMPDIR=/tmp \
+        npm ci --no-audit --no-fund ) > "/work/evidence/deps/npm-ci-$t.log" 2>&1
+    C=$?
+    log "dry-deps npm-ci $t exit $C before $NB after $(find "$D/node_modules" -type f | wc -l)"
   done
   log "dry deps: test left $(git status --porcelain | wc -l) status lines (cleaned)"
   git clean -fdq; git checkout -q -- .   # bỏ tệp test sinh ra (node_modules bị ignore nên giữ nguyên)

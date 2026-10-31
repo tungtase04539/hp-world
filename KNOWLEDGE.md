@@ -1643,12 +1643,49 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
     - 31/10 PHỤ THUỘC NPM TIN CẬY `--deps none|root|server|both` (mặc định none; `tools/ai/box_deps.mjs` + `tools/ai/box/deps-build.mjs`).
       Lý do: hộp không có mạng ra ngoài ⇒ tác tử không `npm ci` được ⇒ test máy chủ (PGlite, ws, uWebSockets.js, sharp, pg, jose) và test
       gốc gọi mã server/ không chạy được trong hộp. Cần cho J2/J6/J8 chuyển sang làn hộp (9Router hết hạn mức ChatGPT Plus tới 04/11).
-      - Dựng (máy chủ, TIN CẬY — cùng mức với `npm ci` trên máy chủ): `git show <base>:{,server/}package.json` + `package-lock.json` (không
+      - **VÁ PHẢN BIỆN 31/10 (1 vòng): manifest của base là ĐẦU VÀO KHÔNG TIN CẬY.** Bản đầu tin lockfile ("cùng mức `npm ci` trên máy chủ")
+        nhưng `--base` nhận cả nhánh box/* và sửa lockfile do relay viết chỉ bị gắn REVIEW khi nhập; phản biện đã chứng minh trên máy này:
+        lockfile `"resolved":"http://127.0.0.1:47811/ws.tgz"` + `hasInstallScript` ⇒ công thức cũ tải URL tuỳ ý và CHẠY script cài đặt; container
+        với đúng cờ cũ (`--network bridge`) tới được host.docker.internal:54322 (Postgres supabase bot-ai-demo), :54323 (Studio không auth),
+        :54321 (Kong) và Internet; bind /out không trần ⇒ lấp được ổ C:. Nay:
+        (1) `validateDepsManifest` (box_deps.mjs): lockfileVersion 2|3 có `packages`; mọi khoá gói khớp `node_modules/(@scope/)tên` lồng nhau
+        (không `..`, không đường dẫn ngoài node_modules, tên không bắt đầu bằng `.`); mọi `resolved` là tarball `https://registry.npmjs.org/…/-/….tgz`
+        với integrity MỘT sha512 — ngoại lệ DUY NHẤT là tarball GHIM `DEPS_PINNED_TARBALLS` (URL + integrity chính xác: uWebSockets.js v20.71.0
+        của server/); `link:true`, git/github:/file:/http/URL khác, workspaces ⇒ từ chối; spec trong package.json phải là khoảng semver (tách
+        theo khoảng trắng, so từng mảnh — không backtracking) hoặc đúng URL ghim (`latest`, `npm:`, `x/y`, `file:` ⇒ từ chối). Manifest thật
+        server tonghop 3df64070 (67 mục) đạt. (2) Nguồn gốc: `--base` dạng `box/…`/`refs/heads/box/…` ⇒ từ chối; base phải nằm trên ít nhất một
+        nhánh/thẻ ngoài refs/heads/box/ (`git for-each-ref --contains`); `git log <base> -- <dir>/package(-lock).json` (đơn giản hoá mặc định:
+        nhánh hộp gộp ff/trùng bên hộp vẫn hiện) có commit tác giả/người commit `hp-box agent`/`box@localhost` hoặc trailer `Box-Tag:` ⇒ từ
+        chối, trừ khi đúng OID blob hiện tại được duyệt tay `--deps-reviewed <oid>` (lặp được; thông báo lỗi in sẵn OID). (3) Mạng: container dựng
+        ở `hp-box-deps-net` (`--internal`, `inhibit_ipv4` như hp-box-net), lối ra DUY NHẤT `hp-box-deps-proxy` (ảnh hp-box:proxy1, nhãn hp-box=1,
+        `BOX_ALLOW=registry.npmjs.org:443,github.com:443,codeload.github.com:443`, IP phải công khai, nhật ký json-file 5 MB); npm qua
+        `npm_config_https_proxy`. `ensureDepsInfra` chỉ tạo/sửa thứ mang nhãn hp-box=1, lệch cấu hình mạng ⇒ dừng. deps-build.mjs tự thăm dò
+        TRƯỚC `npm ci` (DNS example.com/host.docker.internal/registry không phân giải, TCP 1.1.1.1:443/8.8.8.8:53 không tới, proxy 403 cho
+        example.com:443, host.docker.internal:54322, registry:80; 200 cho registry:443) — trượt ⇒ thoát 6, máy chủ còn đòi `manifest.egress.pass`.
+        Đo 31/10 từ container trên hp-box-deps-net: 192.168.65.254:54322/54323, 192.168.65.2:54321, 172.17.0.1, Internet ⇒ ENETUNREACH; chỉ
+        proxy (172.21.0.1:3128) tới được. (4) Không bind ghi được: deps-build tar vào /b (tmpfs 2g) rồi ghi STDOUT `<tar><manifest JSON>`
+        `"\nHPDEPS1 <16 chữ số độ dài manifest>\n"` (mọi nhật ký npm/script gói → stderr); máy chủ (`runCapped`) ghi stdout vào tệp với trần
+        `DEPS_MAX_STREAM_MB` 1536 (vượt/hết 15 phút ⇒ `docker rm -f` container của chính lần đó), `splitDepsStream` đọc đuôi + manifest, kiểm
+        `tar_bytes` = phần còn lại, cắt tệp (không đọc tar vào RAM), rồi sha256 theo khối trước khi đổi tên vào cache. Công thức đổi
+        (`DEPS_RECIPE` … deps-build v2) ⇒ khoá cache mới: server tonghop = 209ea62a…, ws thử = 12934c9a….
+      - Bí danh 8.3 (phản biện 31/10, Git 2.49 trên C: có tên ngắn): checkout commit thêm `server/NODE_M~1/bufferutil/index.js` TẠO
+        `server/node_modules/bufferutil/index.js` (git status chỉ thấy `!! server/node_modules/`) ⇒ `require` tuỳ chọn của ws chạy mã relay trên
+        máy chủ. Nay `SHORT_NAME_83 = /^[^.]+~\d+(\.[^.]{0,3})?$/` trong `checkPath` (mọi patch, mọi tệp đính kèm/asset) và `depsPathDenied`
+        (cả trên cây sau apply) ⇒ `NODE_M~1/…`, `ASSETS~1/…`, `X~12.JS` bị từ chối; `a~b.txt`, `notes~draft.md`, `v1.2~3.4/x` vẫn qua. Repo
+        tonghop: 0 đường dẫn có `~`.
+      - npm ci trong hộp (phản biện 31/10: hp-box:2 `--network none`, `npm ci` thoát 1 EAI_AGAIN và node_modules 838 → 0 tệp — npm ci xoá TRƯỚC
+        khi tải; `git clean -fdx` cũng xoá vì info/exclude): run.sh giải xong thì `find node_modules -type d -exec chmod a-w` (mọi thư mục, kể cả
+        chính nó; tệp vẫn ghi được) ⇒ npm ci thoát 243 EACCES `rmdir node_modules/.bin`, không mất tệp nào; dòng AGENTS.md của phiên có lệnh
+        khôi phục `cd /work/repo && chmod -R u+w server/node_modules && rm -rf server/node_modules && tar --no-same-owner -xf
+        /in/deps-server.tar -C server`. box_codex với --deps: đề có `npm ci|install|i|add|update|…` trong khối ``` / ~~~ ⇒ thoát 2 (trừ
+        `--allow-npm-task`); nhắc ngoài khối mã (thường là câu cấm) chỉ cảnh báo. `--dry-deps` nay chạy thêm `npm ci` THẬT sau test và đòi
+        `npm_ci_survives` (số tệp trước = sau = manifest).
+      - Dựng (máy chủ, sau các cổng trên): `git show <base>:{,server/}package.json` + `package-lock.json` (không
         checkout, không mã repo nào chạy). Khoá cache = sha256 (tiền tố độ dài) của lockfile + package.json + bản Node + `linux-x64` + công
         thức dựng. Trượt cache ⇒ container RIÊNG, ngắn hạn `hp-box-deps-<khoá12>-<pid>` từ đúng FROM ghim digest của Dockerfile.2
-        (node:24-bookworm-slim@sha256:d6aa754f…, Node v24.21.0 — box_codex từ chối nếu NODE_VERSION của hp-box:2 khác), mạng `bridge` thường
-        tới registry npm (và codeload GitHub cho uWebSockets.js), `--cap-drop ALL --read-only --user 1000:1000 --memory 3g`, tmpfs /b 2g + /tmp 1g,
-        env chỉ HOME + `npm_config_*`, mount DUY NHẤT /src (chỉ đọc: package.json, package-lock.json, deps-build.mjs) + /out. Không bí mật,
+        (node:24-bookworm-slim@sha256:d6aa754f…, Node v24.21.0 — box_codex từ chối nếu NODE_VERSION của hp-box:2 khác), mạng hp-box-deps-net
+        qua proxy danh sách trắng (trên), `--cap-drop ALL --read-only --user 1000:1000 --memory 3g`, tmpfs /b 2g + /tmp 1g,
+        env chỉ HOME + `npm_config_*` + `HP_DEPS_PROXY`, mount DUY NHẤT /src (chỉ đọc: package.json, package-lock.json, deps-build.mjs). Không bí mật,
         không repo, không socket Docker. Lệnh: `npm ci --ignore-scripts`, rồi `npm rebuild --foreground-scripts` CHỈ các gói `hasInstallScript`
         trong lockfile (server tonghop: KHÔNG gói nào — sharp 0.35 dùng gói nhị phân optionalDependencies `@img/sharp-linux-x64` +
         `@img/sharp-libvips-linux-x64` theo os/cpu/libc, uWebSockets.js tarball GitHub có sẵn .node mọi nền tảng, PGlite là WASM ⇒
@@ -1699,9 +1736,20 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
         ld_queue_server.test.mjs 1/1 (7 s), 838 tệp giải, git status 0, chỉ BOX_DRY.txt nhập. Bài Docker (`BOX_DOCKER_TESTS=1`, mỗi bài một lần,
         cổng RAM ≥ 4 GB trước mỗi hộp): `--dry-deps` repo giả `--deps root` (ws 8.22.0: 1 gói, 20 tệp, 0,19 MB, dựng 4 s, khoá 9b4e5c1b) đạt 15 s;
         `--dry-keyswap` vẫn đạt 10 s. Cache lúc đó: 2 mục (server b1e0777e 146,4 MB tar, root-thử 9b4e5c1b).
-      - Việc xếp hàng (J2/J6/J8, base 3df64070 / 0649333a — cùng server/package-lock.json ⇒ trúng cache b1e0777e): đề viết cho làn máy chủ
-        có `cd server && npm ci && npm test` — đề bản hộp phải đổi thành "phụ thuộc đã cài sẵn, chạy thẳng `cd server && npm test`" (npm run
-        không cần mạng). KHÔNG có trong hộp: Postgres thật (`test:pg`, `pg_run.mjs`, đo pool pg của J2 — chỉ PGlite), Docker, `tools/qa`
+      - Kiểm sau vá phản biện (checkout chính, trước commit): `node --test tests/ai/box_codex.test.mjs` 79 bài: 76 đạt + 3 bỏ qua (Docker
+        `--dry-keyswap`, Docker `--dry-deps` khi không đặt BOX_DOCKER_TESTS, bài Git Bash chmod — chỉ chạy trên POSIX thật vì NTFS không chặn xoá
+        trong thư mục a-w; Docker `--dry-deps` kiểm chính điều đó); 6 bài mới (manifest không tin cậy, nguồn gốc/--deps-reviewed, luồng ra +
+        runCapped, bí danh 8.3 + nhập, đề có npm ci, chmod Git Bash) + bài cờ bộ dựng/run.sh viết lại. hp-box:2 dựng lại (nguồn 9faf3f04ef07dde5,
+        ảnh ae27340a4915, Chromium 156.0.8078.73 giữ nguyên; J12a/J12b giữ ảnh 68aee5dfda0e). `--egress-test` pass (28 mục, 0 trượt).
+        `--dry-deps --deps both` tonghop `--exclude audit --cpus 4 --memory 4g`: ok, 1,2 phút, cache trúng 209ea62a (bản v2 dựng qua proxy —
+        egress.pass true, 838 tệp, rebuild []), `deps server: 838 files, 148 MB, 128 dirs read-only`, db.test.js 3/3 (22 s),
+        ld_queue_server.test.mjs 1/1 (9 s), `npm ci` thật thoát 243 với 838 → 838 tệp (`npm_ci_survives` true), git status 0, chỉ BOX_DRY.txt
+        nhập. Docker `--dry-deps` repo giả (BOX_DOCKER_TESTS=1): DỰNG MỚI qua proxy (ws 20 tệp, 6 s, khoá 12934c9a, egress.pass) đạt 22 s.
+      - Việc xếp hàng (J2/J6/J8, base 3df64070 / 0649333a — cùng server/package-lock.json ⇒ trúng cache 209ea62a): đề viết cho làn máy chủ
+        có `cd server && npm ci && npm test` — đã sửa đề bản hộp (31/10, ngoài repo: `phaseD/jobs/J6.box.md`, `J8.box.md`; TẠO `J2.box.md` từ
+        J2.md + mục LANE CHANGE chung, CHƯA có dòng base/"tiếp tục" — fix/J2 đã có 3 commit tới 0649333a, người xếp việc tự quyết) thành
+        `cd server && npm test` (npm run không cần mạng); J8 `cd tools/qa && npm ci` → bỏ qua, ghi vào báo cáo. Cổng mới của box_codex chặn
+        lại nếu bản đề nào còn lệnh cài trong khối mã. KHÔNG có trong hộp: Postgres thật (`test:pg`, `pg_run.mjs`, đo pool pg của J2 — chỉ PGlite), Docker, `tools/qa`
         node_modules (--deps chỉ root/server; esbuild/playwright-core toàn cục qua NODE_PATH/symlink như AGENTS.md). Test gốc dùng
         `tests/ld_feedback_server_loader.mjs` cần tác tử tự đặt `HPW_SERVER_DEPS=/work/repo/server` (env Codex chỉ core + set).
         `--memory` ≥ 4g với `--deps`; thêm `--assets lite` thì ≥ ~6,2g.
