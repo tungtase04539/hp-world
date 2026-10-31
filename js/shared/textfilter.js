@@ -907,6 +907,7 @@ const ADDR_STOP = new Set(['phut', 'gio', 'tieng', 'giay', 'ngay', 'hom', 'tuan'
   'tai', 'nha', 'so', 'nay', 'day', 'kia', 'do', 'ay', 'de', 'cho', 'ngoai', 'trong', 'tren', 'duoi', 'ra', 'vao', 'len',
   'xuong', 'duoc', 'bi', 'dang', 'se', 'da', 'vua', 'moi', 'cung', 'thi', 'ma', 'va', 'hoac', 'nhung', 'deu', 'that', 'rat',
   'hoi', 'kha', 'hem']);
+const ADDR_NAME_TITLE = new Set(['anh', 'chi', 'chu', 'co', 'bac', 'ong', 'ba']);
 // household / room words: after a NUMBER WORD that follows an alley word ("hẻm ba con mèo") they show the number word is
 // a count, so splitWords() does not read it as a house number (fixer round 1, F-G).
 const ADDR_AFTER_VETO = new Set(['vo', 'chong', 'con', 'chau', 'dua', 'nguoi', 'phong', 'ngu', 'khach', 'tam', 'bep',
@@ -1031,6 +1032,8 @@ function addressHit(words) {
     // a capitalised title before a capitalised name: "nhà 45 Ông Ích Khiêm", "ở 15 Bà Triệu" (Opus, vòng sửa 2)
     const nx2 = words[i + 2];
     if (nx.cap && nx2 && nx2.cap && !nx2.num && !stopHit(nx2, ADDR_STOP)) return true;
+    // A title can also start a lowercase name; household counts and particles still veto it.
+    if (ADDR_NAME_TITLE.has(nx.plain) && isNamePart(words, i + 1) && isNamePart(words, i + 2)) return true;
     let nonStop = 0;
     for (let k = i + 1; k < n && k <= i + 2; k++) if (!stopHit(words[k], ADDR_STOP)) nonStop++;
     return nonStop >= 2;

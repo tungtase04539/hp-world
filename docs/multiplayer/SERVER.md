@@ -1753,6 +1753,10 @@ tên, "học trường" + tên, "trường" + tên riêng), bịt lỗ hổng t�
 danh có thêm lý do `personal` (địa chỉ/trường). Bộ dò viết bằng MÃ trong `js/shared/textfilter.js` — không thêm dòng vào
 `server/data/filter/*.txt`.
 
+J2 (31/10): ngữ cảnh địa chỉ + số nhà + danh xưng viết thường và phần tên ("ở 7 anh dũng", "ở 15 chu văn an") cũng
+cho `address` + `flag`. Quy tắc giữ phủ quyết hộ gia đình và từ chỉ trạng thái/câu hỏi; "nhà 2 hàng xóm", "ở ngõ một mình",
+"hẻm ba con mèo" vẫn là chat thường. Không cần danh sách tên phố hay viết hoa để bảo vệ địa chỉ.
+
 **Mua bán (D0-7).** `ACTION.GIVE` (13) khi `config.safety.tradeP2P = false` → `ACTION_RESULT.DENIED` (4) (Đợt 0 đổi từ
 `UNSUPPORTED`); bật → `UNSUPPORTED` (chưa cài đặt). Mọi ACTION khác giữ câu trả lời cũ.
 

@@ -1393,8 +1393,10 @@ cả "bạn có zalo không"; tài khoản `u12` vẫn tạo được.
   tokenizer đọc chữ ngoài BMP theo code point. Test `server/test/safety_filter_round2.test.js` duyệt hết 1.176 chữ Latin U+0080–U+1FFFF.
   Địa chỉ: phủ quyết từ hộ gia đình sau số nhà (`householdAfter`) chỉ tự đứng khi viết có dấu mà không phố nào bắt đầu (`HH_SURE`: vợ,
   phòng, lầu…); "vo", "hàng", "bà", "anh"… cần từ thứ hai cũng là từ hộ/mô tả (`HH_NEXT`) ⇒ "ở 15 hàng kênh" lại bị chặn, "nhà 2 hàng
-  xóm" qua; danh xưng hoa + tên hoa sau số ("nhà 45 Ông Ích Khiêm", "ở 15 Bà Triệu") là địa chỉ; "bạc" (Tam Bạc) là tên. Còn mở: tên phố
-  viết thường bắt đầu bằng đại từ ("ở 7 anh dũng", "ở 15 chu văn an") — cả hai từ là từ dừng, lọt từ trước vòng 1.
+  xóm" qua; danh xưng hoa + tên hoa sau số ("nhà 45 Ông Ích Khiêm", "ở 15 Bà Triệu") là địa chỉ; "bạc" (Tam Bạc) là tên.
+  J2 (31/10): sau ngữ cảnh địa chỉ + số nhà, danh xưng viết thường (anh/chi/chu/co/bac/ong/ba) + hai phần tên hợp lệ cũng
+  là bằng chứng địa chỉ. Dùng `isNamePart`, giữ phủ quyết hộ gia đình trước khi xét tên; không nới từ dừng cho mọi câu.
+  "ở 7 anh dũng", "ở 15 chu văn an" bị chặn; "nhà 2 hàng xóm", "ở ngõ một mình", "hẻm ba con mèo" vẫn qua.
 - **Đợt 0 — tổng kết (15 gói việc, 21–22/10/2026):** mã đã gộp, **CHƯA triển khai lên máy chủ thật** (thứ tự §0.4: trang client trước,
   máy chủ sau). Tài liệu: giao thức + API + cấu hình + CSDL + hạn xoá + xoá tài khoản ở `docs/multiplayer/SERVER.md` §10; sổ tay chủ dự án ở
   `docs/multiplayer/VAN_HANH.md` §18; đặc tả ở `docs/multiplayer/DOT0_SPEC.md`. Giới hạn đã biết nằm trong từng dòng D0-x ở trên (tuổi tự khai
@@ -1928,6 +1930,10 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-31 J2 — địa chỉ viết thường:** sửa `addressHit` nhận danh xưng + phần tên sau số nhà bằng quy tắc chung, giữ
+  `householdAfter` và từ phủ quyết tên. Hồi quy `safety_filter_j2.test.js` tái hiện ba câu lọt trên `3df64070`; toàn bộ
+  corpus và các ca `safety_filter*` được ghi verdict trước/sau ngoài repo tại `jobs-out/J2/` để phát hiện chặn nhầm mới.
 
 - **2026-10-29 M-RELC G2 follow-up:** FIX-ACT removes the invented bait denominator; both G2 browser harnesses must wait for the actual quantity5 after the purchase receipt, retaining wallet/inventory assertions. FIX-INPUT must wait for the asynchronous startup story to mount before opening its quest menu, so startup cannot hide the menu under test. Keep failed attempts and reruns in separate external evidence directories.
 
