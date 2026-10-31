@@ -1530,6 +1530,15 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
         lite 330,5 MB ⇒ /work cần 850 MB, RAM cần 4.946 / 8.192 MB) NHƯNG bộ lọc tên kiểu bí mật CÓ TỪ TRƯỚC của `--attach` từ chối
         `cd8/src-{cd5,live,own}/js/coach/keys.js` (mã game, không phải khoá) ⇒ CD9 thoát 2 trước khi chạy; cần bỏ 3 tệp đó khỏi thư mục
         đính kèm (hoặc đổi tên) — không nới bộ lọc.
+      - Kiểm sau vá (31/10): `node --test tests/ai/box_codex.test.mjs` 47/47 (26 cũ + 21 mới). Ảnh `hp-box:2` dựng lại từ checkout chính
+        (`--ensure`, id a836b5038598, src efbeff7b539082d7, Chromium 156.0.8078.73-1~deb12u1 → cùng bản, kiểm WebGL2 lúc dựng đạt).
+        `--egress-test` pass. Thử `export_evidence` trong ảnh: symlink tới /etc/passwd + symlink thư mục + FIFO + tên 124 byte bị xoá,
+        hardlink ra tệp thường, `--open-evidence` mở đúng. `--dry-chrome` tonghop 3df64070 `--exclude audit --cpus 4 --memory 6g`
+        (lượt chromesmoke6, mặc định lite): 4,5 phút; env-probe đạt (env con đúng core + set, WebGL2 SwiftShader); ngày/đêm game-shot 123 s /
+        131 s, `time=10:00` / `time=21:00` trong URL, __hp 36,6 / 38,1 s, vào game 57,8 / 62,9 s, 0 pageerror, 0 console error, 0 JS/GLB
+        hỏng, 0 tệp 404, assetFetch 0 lỗi, ảnh std 69 / 33; mở bằng `--open-evidence` (13 tệp) và XEM ảnh: đã vào game (người chơi trên
+        quảng trường Nhà hát lớn, minimap, đồng hồ 21:00), HUD tiếng Việt đúng dấu ("Đi vài bước quanh quảng trường cho quen chân.",
+        "Tây Nam · 45 m"); ảnh ngày vẫn còn chữ trắng trên viên HUD sáng khó đọc (đã ghi ở trên, chưa rõ do game hay SwiftShader).
   - Nền chung: `ds_lib.mjs` (`runDsCc` luôn chạy `--model flash`), `ds_cc.mjs` (Claude Code + DeepSeek, hồ sơ read/research/test/edit, `--deny`, `--no-lessons`; hồ sơ test cho phép cả `node --import ./tests/net/register.mjs --test …` — thiếu nó thì cả 6 ứng viên sóng A Đợt 1 không tự chạy được tests/net), `ds_min.mjs` (API trực tiếp + lá chắn).
 - **Số cốt lõi** (bộ đo 27 lần chạy thật trên MP-1/MP-2/MP-2b, `C:/Users/Admin/hp-world-work/collab/`):
   - Sửa lỗi một mình (F1): 5/6, $0,01–0,06 mỗi lỗi.
