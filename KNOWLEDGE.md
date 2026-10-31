@@ -9718,4 +9718,31 @@ CITYX dùng lưới 450 m; cờ URL `cityx=1` mới bật. `js/cityx_policy.js` 
   2. **Giành quyền ở mép ô không có độ trễ.** Đi qua lại ±5 m quanh mép giữa hai ô chưa nạp, trên mạng 64 KiB/s: 19 lần huỷ và tải lại. Hướng sửa: chỉ giành quyền khi người chơi đã vào sâu hơn 10–20 m trong ô mới, hoặc đã ở đó đủ lâu.
   - Phần lõi khi cờ tắt đạt: Chrome hoán shader tại chỗ cho 0 điểm ảnh khác, ngày chính xác, atlas trùng từng byte. Bằng chứng ở `hp-world-work/nightfix-out/verify2/`.
 
-- **2026-10-31 J6 bot rejoin:** Client and load-test bots share `REJOIN_KEEP_M=0.5` in `js/shared/constants.js`; fresh WELCOME/takeover snaps larger offsets and always resets `corrEpoch`. `REJOIN_SNAP_M=12` remains the client notification threshold. Regression: `server/test/j6_bot_rejoin.test.js` (0.3/0.6/5/20 m) and `tests/net/takeover_rejoin_snap.test.mjs`.
+- **2026-10-31 J6 bot rejoin:** Client and load-test bots share `REJOIN_KEEP_M=0.5` in `js/shared/constants.js`; fresh WELCOME/takeover snaps larger offsets and always resets `corrEpoch`. `REJOIN_SNAP_M=12` remains the client notification threshold. Regression: `server/test/j6_bot_rejoin.test.js` (0.3/0.5/0.6/5/20 m, radial drift, yaw, real WELCOME → STATE codec → Validator with takeover bonus disabled) and `tests/net/takeover_rejoin_snap.test.mjs`. The imported WIP already had the correct shared constant; keep it. A negative control restoring the 12 m keep threshold rejects the first 5 m STATE for SPEED; the corrected bot accepts all ten samples with zero corrections.
+
+- **2026-10-31 J6 shutdown:** WIP trong hộp đã có lô bất biến `(writerId, sequence)` và migration 211 `persist_writers`;
+  giữ nguyên migration đã có. `stop` chốt/lưu ngay cả khi hook khác chờ DB; thử tối đa 8 lần, backoff 25–400 ms,
+  ngân sách DB 1.500 ms rồi spool JSONL ở `DATA_DIR` (0600, fsync + rename + fsync thư mục nếu hỗ trợ).
+  Không bỏ qua EIO khi fsync thư mục; lỗi trước rename giữ spool cũ, dọn tệp tạm và giữ hàng RAM để thử lại.
+  `session.register` replay qua `flushRows` trước listen/HELLO; receipt cùng transaction ngăn cộng giây hai lần
+  sau mất ACK, COMMIT muộn, replay một phần hoặc crash trước unlink. Gộp theo tài khoản/ngày VN; dòng sai vào
+  `.quarantine` 0600; DB chưa hồi phục thì startup lỗi và giữ spool. Chỉ lưu vị trí/giây chơi/idle, không tiền/XP/token.
+  Đĩa phải ghi được; SIGKILL trước spool và fsync hệ điều hành bị treo không có bảo đảm deadline.
+  `j6_shutdown_spool.test.js` kiểm N phiên, transient/permanent/stalled writes, replay trước admission, duplicate/partial replay,
+  lỗi đĩa và hook tắt máy treo. Fixture qua nửa đêm phải gọi `accountPlayTime()` để đổi ngày TRƯỚC khi thêm giây ngày mới.
+  Khi đóng socket sớm ở `stop`, phải gửi BACKOFF trước close; nếu chờ hook gateway chạy sau thì client không nhận được.
+  Fixture phải đóng app/DB trước khi xoá thư mục tạm; `t.after` của Node chạy theo thứ tự đăng ký.
+  Validate spool theo kiểu SQL: PostgreSQL không có năm 0000 và cột pose là float32; JSON hợp lệ nhưng ngoài các miền
+  này phải quarantine trước khi ghi, tránh một dòng hỏng làm startup lỗi mãi. Kiểm thêm mode 0600 của quarantine.
+
+- **2026-10-31 J6 purge bia mộ:** `TOMBSTONE_PURGE_DAYS` → `config.retention.tombstoneDays`, mặc định 0/OFF.
+  Khi N > 0: quá N ngày sau `deleted_at` và sau mọi `reports.resolved_at`; thiếu mốc thì giữ. Báo cáo mở cả phía
+  target/reporter, ban/mute/shadow chưa thu hồi/chưa hết hạn (kể cả chưa bắt đầu) đều chặn xoá. Warn/kick chỉ là lịch sử.
+  Khoá account + hàng báo cáo/chế tài rồi kiểm lại dưới READ COMMITTED; xoá reports/sanctions/deletion_requests trước
+  account, để FK CASCADE/SET NULL xử lý phần còn lại, không DELETE hàng người khác chỉ vì có FK về bia mộ.
+  Job chạy lúc start và mỗi 6 giờ, gộp lần gọi trùng, mỗi transaction tối đa 100 tài khoản, log chỉ số đếm cả khi lỗi.
+  Migration mới **212_tombstone_fks.sql** (>211 là số cao nhất trong cây và toàn bộ lịch sử Git hộp cung cấp): sửa ba FK
+  D11 party/party_invite trỏ public.accounts mà 147 chỉ sửa cho game.accounts; thêm chỉ mục reporter/status/resolved_at.
+  Không sửa checksum migration 211 có sẵn. `j6_tombstone_purge.test.js` quét information_schema của mọi FK,
+  kiểm bảng tương lai, con gián tiếp, SET NULL, giữ báo cáo/chế tài và nâng cấp chain 211→212.
+  Câu hỏi chủ dự án còn mở: **bao nhiêu ngày sau xoá và sau khi báo cáo đóng?** Chưa bật mặc định cho đến khi được chốt.

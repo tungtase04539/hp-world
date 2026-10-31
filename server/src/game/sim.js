@@ -20,6 +20,7 @@ import { encodeFrame, encodeNamesFor } from './encoder.js';
 import { DegradeLadder } from './degrade.js';
 import { SESSION } from './session.js';
 import { persistSpoolPath } from './persist.js';
+import { backoffMs } from './resume.js';
 
 // Diagnostic: HP_DEBUG_LONG_TICK_MS=30 logs every tick longer than 30 ms with its anatomy (snapshots, ms in AOI vs
 // send) — how the integration found that slow ticks on the owner's PC carry the same work as normal ones.
@@ -264,12 +265,23 @@ export function register(app) {
   app.bus.on('stop', () => {
     freeze();
     app.ws.guard(() => ({ status: 503, reason: 'shutdown' }));
-    for (const s of app.get('sessions').byAccount.values()) s.conn?.close(1001, 'shutdown');
+    const sessions = app.get('sessions');
+    for (const s of sessions.byAccount.values()) {
+      const conn = s.conn;
+      if (!conn) continue;
+      // Connections close before gateway's later stop hook; preserve its reconnect notification here.
+      sessions.sendSystem(s.accountId, SYS.BACKOFF, backoffMs(0));
+      conn.close(1001, 'shutdown');
+    }
+    // Start the bounded save now: another feature's stop hook may block on the same unavailable database.
+    // The bus observes failures and the stop hook below joins (or retries) this same shutdown operation.
+    return save();
   });
-  app.onStop(async () => {
+  const save = () => {
     freeze();
     if (!app.has('sessions')) return;
     const sessions = app.get('sessions');
-    await sessions.shutdown({ file: persistSpoolPath(app.config) });
-  });
+    return sessions.shutdown({ file: persistSpoolPath(app.config) });
+  };
+  app.onStop(save);
 }

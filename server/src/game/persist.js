@@ -20,14 +20,20 @@ export const PERSIST_SPOOL_FILE = 'persist-rows.jsonl';
 
 export function persistSpoolPath(configOrDir) {
   const dir = typeof configOrDir === 'string' ? configOrDir : configOrDir?.dataDir;
-  return path.join(dir || path.resolve('server', 'data'), PERSIST_SPOOL_FILE);
+  return path.join(dir || path.resolve(import.meta.dirname, '../../data'), PERSIST_SPOOL_FILE);
 }
 
 function fsyncDir(file) {
   try {
     const fd = fs.openSync(path.dirname(file), 'r');
     try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
-  } catch { /* directory fsync is unavailable on some platforms */ }
+  } catch (e) {
+    // Windows/filesystems without directory fsync still get a synced, atomically renamed file.
+    // A real I/O error must not be reported as a durable publication.
+    if (['EINVAL', 'ENOTSUP'].includes(e.code)) return;
+    if (process.platform === 'win32' && ['EPERM', 'EACCES', 'EISDIR'].includes(e.code)) return;
+    throw e;
+  }
 }
 
 const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
@@ -36,10 +42,11 @@ const counter = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 2147483647;
 function spoolRow(r) {
   if (!r || !UUID.test(r.accountId) || !counter(r.play) || !counter(r.idle)
       || typeof r.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.day)
+      || r.day.startsWith('0000-') // PostgreSQL has no year zero, even though JavaScript accepts it.
       || !Number.isFinite(Date.parse(r.day)) || new Date(r.day).toISOString().slice(0, 10) !== r.day) throw new Error('Invalid persistence row');
   const row = { accountId: r.accountId, day: r.day, play: r.play, idle: r.idle };
   if (r.x !== undefined) {
-    if (![r.x, r.z, r.y, r.yaw].every(Number.isFinite)
+    if (![r.x, r.z, r.y, r.yaw].every(n => Number.isFinite(n) && Number.isFinite(Math.fround(n)))
         || (r.cell !== null && (!Number.isInteger(r.cell) || r.cell < -32768 || r.cell > 32767))) throw new Error('Invalid persistence pose');
     Object.assign(row, { x: r.x, z: r.z, y: r.y, yaw: r.yaw, cell: r.cell });
   }
@@ -55,13 +62,20 @@ function spoolBatch(b) {
 function writeLines(file, lines) {
   fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
   const tmp = `${file}.tmp-${crypto.randomUUID()}`;
-  const fd = fs.openSync(tmp, 'wx', 0o600);
+  let fd;
   try {
+    fd = fs.openSync(tmp, 'wx', 0o600);
     fs.writeFileSync(fd, lines.map(line => `${line}\n`).join(''), 'utf8');
     fs.fsyncSync(fd);
-  } finally { fs.closeSync(fd); }
-  fs.renameSync(tmp, file);
-  fsyncDir(file);
+    fs.closeSync(fd);
+    fd = undefined;
+    fs.renameSync(tmp, file);
+    fsyncDir(file);
+  } finally {
+    if (fd !== undefined) fs.closeSync(fd);
+    // Failure before rename leaves the previous spool intact. Never leave an untracked copy of game rows.
+    try { fs.rmSync(tmp, { force: true }); } catch { /* original filesystem error is reported by the caller */ }
+  }
 }
 
 // Atomic publication: a failed disk write leaves the previous spool and the RAM queue intact.

@@ -462,7 +462,12 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
           log.warn('persist shutdown spooled', { batches: pending.length, rows: pending.reduce((n, b) => n + b.rows.length, 0) });
         }
         mgr.stopped = true;
-      })();
+      })().catch(error => {
+        // The queue remains owned by this manager if the disk also fails. A caller can retry shutdown after
+        // storage recovers; do not permanently cache a rejected promise or mark these rows as saved.
+        shutdown = null;
+        throw error;
+      });
       return shutdown;
     },
     get flushing() { return flushing; },
