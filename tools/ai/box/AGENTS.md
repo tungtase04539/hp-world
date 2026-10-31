@@ -18,25 +18,33 @@
   (Phía máy chủ: evidence.tar.gz chỉ được mở bằng `node tools/ai/box_codex.mjs --open-evidence <thư mục lượt>`, KHÔNG BAO GIỜ `tar -x`.)
 - Nếu lượt bị cắt vì lỗi API tạm thời (429/5xx), hộp sẽ chờ rồi nối lại đúng phiên này. Tiến trình nền của bạn vẫn chạy trong lúc chờ.
   Khi được nối lại, kiểm lại trạng thái rồi làm tiếp, đừng làm lại từ đầu.
-- CHẠY GAME TRONG HỘP (ảnh hp-box:2): có Chromium (Debian bookworm, `CHROME_PATH=/usr/bin/chromium`) render bằng CPU (SwiftShader),
-  `playwright-core` 1.48.2 (`PW_PATH`, nên `tools/qa/pw.mjs` dùng được ngay) và `esbuild` 0.28.2 cài toàn cục (`/usr/local/lib/node_modules`).
+- CHẠY GAME TRONG HỘP (ảnh hp-box:2): Chromium 156 (Debian bookworm, `/usr/bin/chromium`) render bằng CPU (SwiftShader),
+  `playwright-core` 1.48.2 (`/usr/local/lib/node_modules/playwright-core/index.mjs`) và `esbuild` 0.28.2 cài toàn cục (`/usr/local/lib/node_modules`).
+  Lệnh của bạn được các biến `PW_PATH=/usr/local/lib/node_modules/playwright-core/index.mjs`, `CHROME_PATH=/usr/bin/chromium`,
+  `NODE_PATH=/usr/local/lib/node_modules` (nên `tools/qa/pw.mjs` dùng được). Nếu `echo $PW_PATH` rỗng, đặt lại đúng các đường dẫn TUYỆT ĐỐI này.
   Dùng để kiểm CHỨC NĂNG: trang tải được, lỗi JS, request hỏng, hành vi, ảnh chụp nhỏ. KHÔNG dùng để đo hiệu năng: mỗi khung mất
   vài giây trên CPU, FPS/thời gian khung/số draw-call ở đây vô nghĩa — đừng kết luận gì về perf, đừng "tối ưu" theo số đo trong hộp.
-  - Lệnh có sẵn: `node /opt/box/game-shot.mjs --name <tên> [--path "/index.html?quality=lite"] [--time 21] [--teleport x,z[,yaw,pitch,dist]]
+  - CÔNG CỤ CHỤP ẢNH TRONG HỘP LÀ `/opt/box/game-shot.mjs` (dùng nó trước khi tự viết):
+    `node /opt/box/game-shot.mjs --name <tên> [--path "/index.html?quality=lite"] [--time 21] [--teleport x,z[,yaw,pitch,dist]]
     [--shots 2] [--every-s 5] [--w 640 --h 360] [--settle-s 20] [--hud on|off] [--font-check] [--root <repo>]`. Nó tự mở máy chủ tĩnh
     127.0.0.1 ở gốc repo, chờ thế giới dựng xong, chọn nhân vật (`--gender male|female`, UI v3 bắt buộc), vào game ("Chơi một mình"
-    nếu có — hộp không có máy chủ game), gom pageerror / console error / request hỏng, chụp ảnh và ghi
+    nếu có — hộp không có máy chủ game), gom pageerror / console error / request hỏng / GLB tải hỏng (`__hp.assetFetchLog`), chụp ảnh và ghi
     `/work/evidence/shots/<tên>/{title.png,01.png,…,summary.json}` (tự mang ra cùng bằng chứng). Thoát 0 = đạt (đã vào game, 0 pageerror,
-    0 request JS/GLB cùng origin hỏng, ảnh không trống); 1 = trượt (xem summary.json); 3 = quá giờ.
+    0 request JS/GLB cùng origin hỏng, 0 GLB mà lần tải cuối lỗi, ảnh không trống); 1 = trượt (xem summary.json); 3 = quá giờ.
+  - `tools/qa/shoot.mjs` KHÔNG phải công cụ của hộp: chỉ chạy trên base có shoot.mjs đọc `CHROME_PATH` (base cũ như tonghop cứng đường
+    dẫn Chrome Windows ⇒ không mở được), và nó KHÔNG chọn nhân vật ⇒ dưới UI v3 kẹt ở màn tiêu đề (ảnh "đạt" nhưng là màn tiêu đề).
+    `tools/qa/launch.mjs` (diag/tour/perf) đòi GPU thật + khoá GPU Windows — không chạy trong hộp.
   - Tham số URL của game: `quality=lite|full|auto`, `time=21|21:30|0.85` (+ `timefreeze=1`), `qa=1` (tự thêm), `aq=0`, `labels=0`;
     điểm xuất phát `#khu=<id>` (js/shared/spawns.js), không hash = điểm giữa (quảng trường Nhà hát lớn). Vị trí tuỳ ý: `--teleport`.
   - Asset nặng (GLB/âm thanh/horizon) chỉ có khi lượt được chạy với `--assets lite|full`; khi đó chúng nằm sẵn trong `assets_lite/`
-    (và `assets/`) của repo, bị gitignore và KHÔNG BAO GIỜ được nhập về (patch chứa bất kỳ `*.glb` nào hoặc tệp asset đã gửi ⇒ bị từ chối
-    nguyên patch). Không có `--assets` thì mọi GLB đều 404 (công trình, nhân vật) — game-shot sẽ trượt. Dùng `?quality=lite` khi chỉ có lite.
-  - Tự viết script Playwright: `import(process.env.PW_PATH)`, `chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox',
-    '--disable-dev-shm-usage', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })` (container là sandbox, không bỏ `--no-sandbox`).
-    `tools/qa/shoot.mjs --swiftshader` cũng chạy được (máy chủ tĩnh: `python3 -m http.server <cổng> --bind 127.0.0.1` ở gốc repo).
-    Công cụ dùng `tools/qa/launch.mjs` (diag/tour/perf) đòi GPU thật + khoá GPU Windows — không chạy trong hộp.
+    (và `assets/`) của repo, bị gitignore và KHÔNG BAO GIỜ được nhập về (patch chứa bất kỳ `*.glb` nào, tệp asset đã gửi — mọi kiểu chữ —,
+    tệp MỚI dưới `assets/`/`assets_lite/`, hay bản sao nội dung của một asset ở chỗ khác ⇒ bị từ chối nguyên patch). Không có `--assets`
+    thì mọi GLB đều 404 (công trình, nhân vật) — game-shot sẽ trượt. Dùng `?quality=lite` khi chỉ có lite.
+  - Tự viết script Playwright (dùng đường dẫn tuyệt đối): `const { chromium } = await import('/usr/local/lib/node_modules/playwright-core/index.mjs')`,
+    `chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--no-sandbox', '--disable-dev-shm-usage', '--use-angle=swiftshader',
+    '--enable-unsafe-swiftshader'] })` (container là sandbox, không bỏ `--no-sandbox`), rồi `browser.newContext({ serviceWorkers: 'block', … })`
+    — game đăng ký sw.js và nó giữ BẢN SAO mọi GLB trong RAM của trình duyệt (RAM hộp có trần). Máy chủ tĩnh: `python3 -m http.server
+    <cổng> --bind 127.0.0.1` ở gốc repo.
     Mã ESM cần `import 'esbuild'`/`'playwright-core'` từ trong repo: `mkdir -p tools/qa/node_modules && ln -s /usr/local/lib/node_modules/esbuild
     /usr/local/lib/node_modules/playwright-core tools/qa/node_modules/` (node_modules bị gitignore nên không lọt vào patch; đừng `git add -f`).
   - Giữ độ phân giải nhỏ (≤ 960×540), ít ảnh, chờ rộng tay (đo 31/10, 4 CPU: vào game sau ~65 s, mỗi khung ~2 s, mỗi ảnh 7–8 s); chỉ MỘT Chrome mỗi lúc (RAM của hộp có trần).

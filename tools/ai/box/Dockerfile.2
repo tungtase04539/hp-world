@@ -2,20 +2,34 @@
 # tải trang, lỗi JS, hành vi, ảnh chụp độ phân giải nhỏ. FPS/thời gian khung ở đây VÔ NGHĨA (CPU) — số đo hiệu năng chỉ trên máy chủ.
 # Xem KNOWLEDGE.md §8d "Làn hộp" + tools/ai/box/AGENTS.md. Không mạng lúc chạy ngoài proxy hp-box-proxy (mạng hp-box-net --internal).
 FROM node:24-bookworm-slim@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20
-# chromium: bản bookworm cung cấp (ghi ra /opt/box/chromium.version); fonts-dejavu-core đủ dấu tiếng Việt cho chữ hệ thống
-# (HUD của game dùng woff2 riêng trong assets/fonts).
-RUN apt-get update \
- && apt-get install -y --no-install-recommends git python3 ca-certificates chromium fonts-dejavu-core \
- && rm -rf /var/lib/apt/lists/* /usr/share/doc/* /usr/share/man/* \
- && mkdir -p /opt/box && dpkg-query -W -f='${Version}\n' chromium > /opt/box/chromium.version && cat /opt/box/chromium.version
+# chromium GHIM 156.0.8078.73-1~deb12u1 (bản playwright-core 1.48.2 đã chạy được trong hộp, 31/10) từ ảnh chụp snapshot.debian.org
+# của bookworm-security (check-valid-until=no: Release cũ hết hạn vẫn dùng; chữ ký vẫn kiểm bằng debian-archive-keyring của ảnh gốc).
+# Bản security hiện hành đổi bản lớn ~4 tuần một lần ⇒ không ghim thì mỗi lần dựng lại là một Chromium chưa thử. Đổi bản ghim ⇒ chạy
+# --dry-chrome + box_codex --allow-chromium-change (ensureImage từ chối im lặng đổi bản lớn). Ghi ra /opt/box/chromium.version.
+# fonts-dejavu-core đủ dấu tiếng Việt cho chữ hệ thống (HUD của game dùng woff2 riêng trong assets/fonts).
+ARG CHROMIUM_VERSION=156.0.8078.73-1~deb12u1
+ARG CHROMIUM_SNAPSHOT=20261030T000000Z
+RUN echo "deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/${CHROMIUM_SNAPSHOT} bookworm-security main" \
+      > /etc/apt/sources.list.d/chromium-snapshot.list \
+ && apt-get -o Acquire::Retries=5 update \
+ && apt-get -o Acquire::Retries=5 install -y --no-install-recommends git python3 ca-certificates fonts-dejavu-core \
+      chromium=${CHROMIUM_VERSION} chromium-common=${CHROMIUM_VERSION} \
+ && rm -rf /var/lib/apt/lists/* /usr/share/doc/* /usr/share/man/* /etc/apt/sources.list.d/chromium-snapshot.list \
+ && mkdir -p /opt/box && dpkg-query -W -f='${Version}\n' chromium > /opt/box/chromium.version && cat /opt/box/chromium.version \
+ && test "$(cat /opt/box/chromium.version)" = "${CHROMIUM_VERSION}"
 # Cùng bản với Codex npm trên Windows (tools/ai/oa_codex.mjs); playwright-core/esbuild đúng như tools/qa/package.json ghim.
 RUN npm install -g @openai/codex@0.162.1 playwright-core@1.48.2 esbuild@0.28.2 && npm cache clean --force && codex --version
 RUN useradd -m -u 10001 -s /bin/bash agent && mkdir -p /work && chown agent:agent /work
-COPY run.sh AGENTS.md game-shot.mjs /opt/box/
-RUN sed -i "s/\r$//" /opt/box/run.sh && chmod 0555 /opt/box/run.sh && chmod 0444 /opt/box/AGENTS.md /opt/box/game-shot.mjs /opt/box/chromium.version
+COPY run.sh AGENTS.md game-shot.mjs env-probe.mjs /opt/box/
+RUN sed -i "s/\r$//" /opt/box/run.sh && chmod 0555 /opt/box/run.sh \
+ && chmod 0444 /opt/box/AGENTS.md /opt/box/game-shot.mjs /opt/box/env-probe.mjs /opt/box/chromium.version
 USER agent
-# tools/qa/pw.mjs đọc PW_PATH; tools/qa/shoot.mjs đọc CHROME_PATH. NODE_PATH chỉ giúp require() (CJS) thấy esbuild/playwright-core toàn cục.
+# tools/qa/pw.mjs đọc PW_PATH; game-shot/env-probe đọc CHROME_PATH. NODE_PATH chỉ giúp require() (CJS) thấy esbuild/playwright-core toàn cục.
+# LƯU Ý: Codex (inherit = "core") KHÔNG chuyển ENV này cho lệnh của tác tử — run.sh đặt lại bằng `set` trong config.toml.
 ENV HOME=/home/agent CODEX_HOME=/home/agent/.codex \
     PW_PATH=/usr/local/lib/node_modules/playwright-core/index.mjs CHROME_PATH=/usr/bin/chromium NODE_PATH=/usr/local/lib/node_modules
+# Kiểm lúc DỰNG: playwright-core mở /usr/bin/chromium (--no-sandbox, SwiftShader), getContext('webgl2') khác null — trượt ⇒ build hỏng
+# ⇒ box_codex không bao giờ thay ảnh bằng một Chromium không chạy (ensureImage chỉ gắn tag sau khi build xong).
+RUN node /opt/box/env-probe.mjs --smoke
 WORKDIR /work
 ENTRYPOINT ["/opt/box/run.sh"]

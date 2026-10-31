@@ -81,6 +81,9 @@ if [ -f /in/assets.tar ]; then
 fi
 
 cp /opt/box/AGENTS.md "$CODEX_HOME/AGENTS.md"
+# inherit = "core": Codex 0.162 chỉ đưa HOME LOGNAME PATH SHELL USER USERNAME TMPDIR TEMP TMP cho lệnh của tác tử ⇒ ENV của ảnh
+# (PW_PATH, CHROME_PATH, NODE_PATH) bị bỏ; `set` (áp SAU inherit/exclude) đặt lại đúng ba biến đó. --dry-chrome kiểm bằng
+# /opt/box/env-probe.mjs --config (env dựng y hệt chính sách này). Đổi dòng set ⇒ sửa cả tests/ai/box_codex.test.mjs.
 cat > "$CODEX_HOME/config.toml" <<TOML
 check_for_update_on_startup = false
 approval_policy = "never"
@@ -90,6 +93,7 @@ sandbox_mode = "danger-full-access"
 inherit = "core"
 ignore_default_excludes = false
 exclude = ["*KEY*", "*TOKEN*", "*SECRET*", "*PROXY*", "*proxy*"]
+set = { PW_PATH = "/usr/local/lib/node_modules/playwright-core/index.mjs", CHROME_PATH = "/usr/bin/chromium", NODE_PATH = "/usr/local/lib/node_modules" }
 TOML
 
 T=${BOX_TIMEOUT_SEC:-1500}
@@ -133,6 +137,9 @@ if [ "${BOX_DRY:-0}" = chrome ]; then
   # ảnh + summary.json vào /work/evidence/shots/<tên>/ (mang ra trong evidence.tar.gz).
   log "dry chrome quality=${BOX_DRY_QUALITY:-lite}"
   mkdir -p /work/evidence/shots
+  # Môi trường ĐÚNG như lệnh của tác tử (chính sách env của Codex trong config.toml ở trên): playwright-core + Chromium + NODE_PATH.
+  timeout -k 10 300 node /opt/box/env-probe.mjs --config "$CODEX_HOME/config.toml" > /work/evidence/shots/env-probe.json 2>&1
+  log "env-probe exit $?: $(tail -c 500 /work/evidence/shots/env-probe.json)"
   for v in day:10 night:21; do
     N=${v%%:*}; HR=${v#*:}; S0=$(date +%s)
     timeout -k 30 2700 node /opt/box/game-shot.mjs --root "$W" --name "$N" --time "$HR" --path "/index.html?quality=${BOX_DRY_QUALITY:-lite}" \

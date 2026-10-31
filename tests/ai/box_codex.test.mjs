@@ -387,3 +387,38 @@ test('assets #3: ASSETS_SHA ngoài lịch sử assets-storage bị từ chối; 
   git(r.d, 'checkout', '-q', 'assets-storage'); fs.writeFileSync(path.join(r.d, 'assets_lite/n.bin'), 'n'); git(r.d, 'add', '-A'); git(r.d, 'commit', '-q', '-m', 'n'); git(r.d, 'checkout', '-q', 'main');
   assert.equal(assetsShaOf2(r.d, r.base).sha, r.store);
 });
+
+// ---- 31/10 vá phản biện hp-box:2 #4 (chính sách env của Codex bỏ PW_PATH/CHROME_PATH/NODE_PATH) + #6 (Chromium ghim + kiểm lúc dựng) ----
+import { chromiumMajor } from '../../tools/ai/box_codex.mjs';
+const BOXSRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'tools', 'ai', 'box');
+const readBox = (f) => fs.readFileSync(path.join(BOXSRC, f), 'utf8').replace(/\r\n/g, '\n');
+
+test('config.toml của Codex trong hộp: [shell_environment_policy] inherit core + set đủ PW_PATH/CHROME_PATH/NODE_PATH khớp ENV của ảnh', () => {
+  const sh = readBox('run.sh');
+  const m = sh.match(/cat > "\$CODEX_HOME\/config\.toml" <<TOML\n([\s\S]*?)\nTOML\n/); assert.ok(m, 'heredoc config.toml');
+  const sec = m[1].split(/^\[/m).find((s) => s.startsWith('shell_environment_policy]')); assert.ok(sec);
+  assert.match(sec, /^inherit = "core"$/m);
+  const set = (sec.match(/^set = \{(.*)\}$/m) || [])[1]; assert.ok(set, 'có dòng set = { … } một dòng (TOML inline table)');
+  const kv = Object.fromEntries([...set.matchAll(/([A-Z_]+) = "([^"]*)"/g)].map((x) => [x[1], x[2]]));
+  assert.deepEqual(Object.keys(kv).sort(), ['CHROME_PATH', 'NODE_PATH', 'PW_PATH']);
+  const df = readBox('Dockerfile.2');
+  for (const [k, v] of Object.entries(kv)) { assert.ok(df.includes(`${k}=${v}`), `Dockerfile.2 ENV ${k}=${v}`); assert.ok(readBox('AGENTS.md').includes(v), `AGENTS.md ghi đường dẫn tuyệt đối ${v}`); }
+  for (const k of Object.keys(kv)) for (const pat of ['KEY', 'TOKEN', 'SECRET', 'PROXY']) assert.ok(!k.includes(pat), `${k} không bị exclude`);
+  // --dry-chrome chạy env-probe với ĐÚNG config.toml này trước game-shot
+  assert.match(sh, /node \/opt\/box\/env-probe\.mjs --config "\$CODEX_HOME\/config\.toml"/);
+  const probe = readBox('env-probe.mjs');
+  assert.match(probe, /CORE = \['HOME', 'LOGNAME', 'PATH', 'SHELL', 'USER', 'USERNAME', 'TMPDIR', 'TEMP', 'TMP'\]/);
+});
+
+test('Dockerfile.2: Chromium ghim bản + kiểm WebGL2 lúc dựng; env-probe nằm trong nguồn ảnh; so bản lớn', () => {
+  const df = readBox('Dockerfile.2');
+  assert.match(df, /chromium=\$\{CHROMIUM_VERSION\} chromium-common=\$\{CHROMIUM_VERSION\}/);
+  assert.match(df, /ARG CHROMIUM_VERSION=156\.0\.8078\.73-1~deb12u1/);
+  assert.match(df, /check-valid-until=no\] http:\/\/snapshot\.debian\.org\/archive\/debian-security\//);
+  assert.match(df, /^RUN node \/opt\/box\/env-probe\.mjs --smoke$/m);
+  assert.match(df, /^COPY run\.sh AGENTS\.md game-shot\.mjs env-probe\.mjs \/opt\/box\/$/m);
+  assert.match(readBox('env-probe.mjs'), /getContext\('webgl2'\)/);
+  const src = fs.readFileSync(path.join(BOXSRC, '..', 'box_codex.mjs'), 'utf8');
+  assert.match(src, /const IMG_SRC = \['Dockerfile\.2', 'run\.sh', 'AGENTS\.md', 'game-shot\.mjs', 'env-probe\.mjs'\]/);
+  assert.equal(chromiumMajor('156.0.8078.73-1~deb12u1'), '156'); assert.equal(chromiumMajor('1:157.0.1.2-1'), '157'); assert.equal(chromiumMajor(''), null);
+});

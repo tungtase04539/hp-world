@@ -1352,7 +1352,7 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
       tmpfs tính vào `--memory` (`--memory-swap` = `--memory`): `/work` (`--work-mb`, mặc định min(4096, memory−1024), exec), `/out` 768 MB
       (noexec), `/tmp` + `/home/agent` 1 GB; `--pids-limit 1024`, cpus ≤ 4, memory ≤ 6g. KHÔNG volume, KHÔNG bind ghi được. Env DUY NHẤT: `APINEW_KEY` (truyền qua env của tiến trình docker CLI, không lên dòng lệnh), biến proxy, `BOX_*`.
       Không socket Docker, không host.docker.internal, không mount nào từ máy chủ ngoài `/in` (chỉ đọc). Codex trong hộp:
-      `shell_environment_policy` loại `*KEY*/*TOKEN*/*SECRET*/*PROXY*` khỏi lệnh của tác tử; AGENTS.md riêng (`tools/ai/box/AGENTS.md`).
+      `shell_environment_policy` (`inherit = "core"` ⇒ chỉ HOME/LOGNAME/PATH/SHELL/USER/USERNAME/TMPDIR/TEMP/TMP) loại `*KEY*/*TOKEN*/*SECRET*/*PROXY*` khỏi lệnh của tác tử, rồi `set` đặt lại PW_PATH/CHROME_PATH/NODE_PATH (vá 31/10 #4); AGENTS.md riêng (`tools/ai/box/AGENTS.md`).
     - Mã vào/ra là DỮ LIỆU: `git -c core.autocrlf=false archive <base>` → `/in/base.tar`; container `git init` + 1 commit gốc
       (`add -A -f`), chạy `codex exec --dangerously-bypass-approvals-and-sandbox` (hộp chính là sandbox), cuối lượt commit phần còn lại,
       xuất `/out/result.patch` (`git diff --binary --full-index --no-renames base HEAD`), `commits.txt`, `codex.jsonl`, `last.md`.
@@ -1426,7 +1426,7 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
       - `tools/ai/box/Dockerfile.2` = hp-box:1 + gói Debian bookworm `chromium` 156.0.8078.73-1~deb12u1 (ghi ở `/opt/box/chromium.version`)
         + `fonts-dejavu-core` + `playwright-core@1.48.2` + `esbuild@0.28.2` toàn cục (đúng như tools/qa/package.json), `--no-install-recommends`.
         ENV `PW_PATH=/usr/local/lib/node_modules/playwright-core/index.mjs` (tools/qa/pw.mjs), `CHROME_PATH=/usr/bin/chromium`
-        (tools/qa/shoot.mjs giờ đọc nó, mặc định Windows giữ nguyên), `NODE_PATH` (chỉ cho require). Cỡ ảnh 2,14 GB (hp-box:1 1,15 GB): lớp apt
+        (tools/qa/shoot.mjs của dot3 đọc nó, mặc định Windows giữ nguyên — nhưng KHÔNG phải công cụ của hộp, xem vá #5), `NODE_PATH` (chỉ cho require). Cỡ ảnh 2,14 GB (hp-box:1 1,15 GB): lớp apt
         848 MB (chromium 290 MB + chromium-common 66 MB + libllvm15 115 MB của mesa + gtk — đều là phụ thuộc cứng). npm 11 không chạy
         postinstall của esbuild (allow-scripts) — không sao, gói nhị phân @esbuild/linux-x64 vẫn được cài, `transformSync` chạy.
       - Chrome trong hộp: `--no-sandbox` (container là sandbox: cap-drop ALL + no-new-privileges ⇒ namespace sandbox của Chrome không dựng
@@ -1468,7 +1468,7 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
         vài chữ dựng sẵn (ỗ, ẩ) ⇒ dấu lệch ở monospace — HUD dùng woff2 riêng (assets/fonts) nên không ảnh hưởng.
       - THỜI GIAN Ở ĐÂY KHÔNG PHẢI SỐ ĐO HIỆU NĂNG: SwiftShader vẽ WebGL trên CPU; FPS/thời gian khung/draw-call trong hộp vô nghĩa. Mọi số
         perf (kèm `__hp.tier` + `__hp.gpu`) chỉ đo trên máy chủ GPU thật (tools/qa/launch.mjs, gpulock). Hộp dùng cho tải trang, lỗi JS,
-        hành vi, ảnh nhỏ. `tools/qa/launch.mjs` (diag/tour/perf) cần GPU + khoá GPU Windows — không chạy trong hộp; `shoot.mjs --swiftshader` chạy được.
+        hành vi, ảnh nhỏ. `tools/qa/launch.mjs` (diag/tour/perf) cần GPU + khoá GPU Windows — không chạy trong hộp. Công cụ chụp trong hộp là `/opt/box/game-shot.mjs` (shoot.mjs: xem vá #5).
       - Bài học: lượt đầu (bấm thẳng `#startBtn`) "đạt" nhưng 2 ảnh y hệt nhau = màn tiêu đề — tiêu chí "ảnh không trống" không đủ; giờ
         game-shot trượt nếu `#titleScreen` không ẩn (ghi `stuck.png` + trạng thái nút/hộp thoại). Màn tiêu đề không có `#mpSolo` khi không bật
         multiplayer; `#startBtn` khi chưa chọn nhân vật thì không làm gì.
@@ -1495,6 +1495,25 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
         -c filter.lfs.clean= -c filter.lfs.required=false` (gitconfig người dùng có LFS) rồi kiểm cỡ THẬT của tar ≤ `--assets-max-mb` + phần
         đầu tar (2 KiB/tệp + 64 KiB). Đo lại: relg 86a1055e lite 1.145 tệp 330,5 MB (tar 331,3 MB, 1,8 s), tonghop full 2.293 tệp 1.469,7 MB
         (8,3 s), dot3 lite 18 tệp 50,5 MB — 6fc748d0 và 8b8e42cf đều thuộc assets-storage cục bộ.
+      - (4, cao) Codex 0.162 với `inherit = "core"` CHỈ chuyển HOME LOGNAME PATH SHELL USER USERNAME TMPDIR TEMP TMP cho lệnh của tác tử ⇒
+        ENV của ảnh (PW_PATH, CHROME_PATH, NODE_PATH) KHÔNG tới tác tử: `tools/qa/pw.mjs` rơi về đường dẫn Windows, `import(process.env.PW_PATH)`
+        hỏng, Playwright tìm Chromium riêng không có. Chỉ game-shot chạy (đường dẫn mặc định cứng); --dry-chrome không bắt được vì chạy
+        thẳng từ run.sh với env đầy đủ. Vá: config.toml thêm `set = { PW_PATH = "…/playwright-core/index.mjs", CHROME_PATH = "/usr/bin/chromium",
+        NODE_PATH = "/usr/local/lib/node_modules" }` (áp SAU inherit/exclude; tên không khớp mẫu exclude); AGENTS.md ghi đường dẫn TUYỆT ĐỐI.
+        Kiểm: `/opt/box/env-probe.mjs --config <config.toml>` đọc chính config.toml, dựng env = biến core có mặt + `set` (tương đương
+        `env -i`), chạy con: `createRequire().resolve('esbuild')` (qua NODE_PATH), import PW_PATH, launch CHROME_PATH, `getContext('webgl2')`.
+        --dry-chrome chạy nó TRƯỚC game-shot (`env-probe.json` trong bằng chứng; tóm tắt `dry_chrome.env_probe`, trượt ⇒ ok=false). Thử
+        trong ảnh mới: env con đúng 5 biến (CHROME_PATH, HOME, NODE_PATH, PATH, PW_PATH), Chromium 156.0.8078.73, WebGL2 SwiftShader (Vulkan
+        1.3 Subzero). Chưa có lượt Codex THẬT xác nhận (cần relay) — lượt thật đầu tiên nên có bước `env | grep -E 'PW_PATH|CHROME_PATH'`.
+      - (5, vừa) AGENTS.md/KNOWLEDGE từng nói `tools/qa/shoot.mjs --swiftshader` chạy được trong hộp — SAI: base cũ (tonghop) cứng đường
+        dẫn Chrome Windows, và shoot.mjs không chọn nhân vật ⇒ dưới UI v3 kẹt màn tiêu đề (false pass như game-shot bản đầu). Giờ
+        `/opt/box/game-shot.mjs` là công cụ chụp DUY NHẤT của hộp; không port shoot.mjs.
+      - (6, vừa) Chromium GHIM `156.0.8078.73-1~deb12u1` (+ chromium-common) từ snapshot.debian.org debian-security `20261030T000000Z`
+        (`[check-valid-until=no]`, http + chữ ký debian-archive-keyring; tải 81 MB ~12 MB/s), `test` bản đã cài = bản ghim. Dockerfile.2
+        có bước kiểm LÚC DỰNG `RUN node /opt/box/env-probe.mjs --smoke` (playwright-core mở /usr/bin/chromium --no-sandbox SwiftShader,
+        webgl2 ≠ null, không thì build hỏng). `ensureImage` dựng vào `<tag>-cand`, đọc `/opt/box/chromium.version` của ảnh mới và cũ,
+        đổi BẢN LỚN ⇒ từ chối (gỡ cand, giữ ảnh cũ, lỗi to) trừ khi `--allow-chromium-change`; chỉ gắn tag thật sau khi mọi kiểm đạt ⇒ việc
+        trong hàng đợi không chạy trên ảnh dựng hỏng. Lớp apt dựng lại ~2 phút (dựng thử `hp-box:2-test`).
   - Nền chung: `ds_lib.mjs` (`runDsCc` luôn chạy `--model flash`), `ds_cc.mjs` (Claude Code + DeepSeek, hồ sơ read/research/test/edit, `--deny`, `--no-lessons`; hồ sơ test cho phép cả `node --import ./tests/net/register.mjs --test …` — thiếu nó thì cả 6 ứng viên sóng A Đợt 1 không tự chạy được tests/net), `ds_min.mjs` (API trực tiếp + lá chắn).
 - **Số cốt lõi** (bộ đo 27 lần chạy thật trên MP-1/MP-2/MP-2b, `C:/Users/Admin/hp-world-work/collab/`):
   - Sửa lỗi một mình (F1): 5/6, $0,01–0,06 mỗi lỗi.

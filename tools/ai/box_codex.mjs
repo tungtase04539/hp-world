@@ -14,6 +14,7 @@
 //                                 đặt vào repo trong hộp SAU commit gốc để game chạy offline trong Chromium — /opt/box/game-shot.mjs)
 //        [--dry-chrome]           (chạy khô Chrome: không khoá, không Codex — game-shot ngày + đêm ở điểm giữa, ảnh trong evidence.tar.gz)
 //   node tools/ai/box_codex.mjs --ensure        # chỉ dựng/kiểm mạng + proxy + ảnh
+//        [--allow-chromium-change]   (cho phép dựng lại hp-box:2 với Chromium BẢN LỚN khác — chỉ sau khi --dry-chrome đạt)
 //   node tools/ai/box_codex.mjs --egress-test   # thăm dò cô lập mạng từ trong hộp (không gửi mã, không dùng khoá)
 //   node tools/ai/box_codex.mjs --open-evidence <thư mục lượt | evidence.tar.gz> [--out <thư mục MỚI>]   # mở bằng chứng của hộp
 //                                 (gunzip + ustar tự đọc: chỉ tệp thường/thư mục, quét khoá). KHÔNG BAO GIỜ `tar -x` evidence.tar.gz.
@@ -45,7 +46,7 @@ const SPEND = 'C:/Users/Admin/hp-world-work/openai/box_spend.jsonl';
 // hp-box:2 (31/10) = hp-box:1 + Chromium bookworm (SwiftShader) + playwright-core/esbuild + /opt/box/game-shot.mjs. hp-box:1 (Dockerfile)
 // giữ nguyên làm mốc lùi: đổi IMG/IMG_SRC về 'hp-box:1'/['Dockerfile', 'run.sh', 'AGENTS.md'] là quay lại (run.sh vẫn tương thích).
 const NET = 'hp-box-net', PROXY = 'hp-box-proxy', IMG = 'hp-box:2', PIMG = 'hp-box:proxy1';
-const IMG_SRC = ['Dockerfile.2', 'run.sh', 'AGENTS.md', 'game-shot.mjs'];
+const IMG_SRC = ['Dockerfile.2', 'run.sh', 'AGENTS.md', 'game-shot.mjs', 'env-probe.mjs'];
 const PROXY_URL = `http://${PROXY}:3128`;
 const AGENT_UID = '10001';
 const MIN_FREE_GB = 25;
@@ -74,15 +75,39 @@ const freeGB = (p) => { const s = fs.statfsSync(p); return (s.bavail * s.bsize) 
 
 // ---------- hạ tầng: ảnh, mạng, proxy ----------
 function srcHash(files) { const h = crypto.createHash('sha256'); for (const f of files) { h.update(f); h.update(fs.readFileSync(path.join(BOX_DIR, f))); } return h.digest('hex').slice(0, 16); }
-function ensureImage(tag, dockerfile, files) {
+// Đọc /opt/box/chromium.version của một ảnh hp-box (container dùng một lần, không mạng, không quyền).
+export function chromiumVersionOf(img) {
+  const r = dk(['run', '--rm', '--network', 'none', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--read-only', '--label', 'hp-box=1',
+    '--entrypoint', 'cat', img, '/opt/box/chromium.version'], { timeout: 120000 });
+  return r.status === 0 ? r.stdout.trim().split('\n')[0] : null;
+}
+export const chromiumMajor = (v) => ((v || '').match(/^(?:\d+:)?(\d+)\./) || [])[1] || null;
+// Dựng lại ảnh khi nguồn đổi (nhãn hp-box.src). Dựng vào tag tạm `<tag>-cand`; Dockerfile.2 có bước kiểm Chromium + WebGL2 lúc dựng nên
+// dựng xong = đã kiểm. Với ảnh có Chromium: so bản lớn với ảnh đang dùng — đổi bản lớn ⇒ TỪ CHỐI (gỡ cand, giữ ảnh cũ) trừ khi
+// --allow-chromium-change. Chỉ gắn tag thật sau khi mọi kiểm đạt ⇒ một việc trong hàng đợi không bao giờ chạy trên ảnh dựng hỏng/chưa kiểm.
+function ensureImage(tag, dockerfile, files, { chromium = false } = {}) {
   const want = srcHash([dockerfile, ...files]);
   const r = dk(['image', 'inspect', tag, '--format', '{{index .Config.Labels "hp-box.src"}} {{.Id}}']);
   const [have, oldId] = r.status === 0 ? r.stdout.trim().split(' ') : [];
-  if (have === want) return;
-  console.error(`box_codex: dựng ảnh ${tag} (src ${want})…`);
-  const b = run('docker', ['build', '-t', tag, '--label', 'hp-box=1', '--label', `hp-box.src=${want}`, '-f', path.join(BOX_DIR, dockerfile), BOX_DIR], { stdio: ['ignore', 'ignore', 'pipe'] });
-  if (b.status !== 0) throw new Error(`docker build ${tag}: ${(b.stderr || '').slice(-1500)}`);
+  if (have === want) return null;
+  const cand = `${tag}-cand`;
+  console.error(`box_codex: DỰNG LẠI ảnh ${tag} (nguồn ${have || 'chưa có'} → ${want}; dựng vào ${cand}, kiểm rồi mới gắn tag)…`);
+  const b = run('docker', ['build', '-t', cand, '--label', 'hp-box=1', '--label', `hp-box.src=${want}`, '-f', path.join(BOX_DIR, dockerfile), BOX_DIR], { stdio: ['ignore', 'ignore', 'pipe'] });
+  if (b.status !== 0) { dk(['image', 'rm', cand]); throw new Error(`docker build ${tag} hỏng (ảnh cũ giữ nguyên): ${(b.stderr || '').slice(-1500)}`); }
+  let info = null;
+  if (chromium) {
+    const nv = chromiumVersionOf(cand), ov = oldId ? chromiumVersionOf(tag) : null;
+    if (!nv) { dk(['image', 'rm', cand]); throw new Error(`${cand}: không đọc được /opt/box/chromium.version — giữ ảnh cũ`); }
+    if (ov && chromiumMajor(ov) !== chromiumMajor(nv) && !flag('allow-chromium-change')) {
+      dk(['image', 'rm', cand]);
+      throw new Error(`${tag}: Chromium đổi bản lớn ${ov} → ${nv} — KHÔNG thay ảnh (giữ ${ov}). Chạy --dry-chrome rồi dựng lại với --allow-chromium-change.`);
+    }
+    info = { from: ov, to: nv };
+    console.error(`box_codex: ${tag} Chromium ${ov || '(ảnh mới)'} → ${nv}; kiểm WebGL2 lúc dựng đạt`);
+  }
+  dkOk(['tag', cand, tag]); dk(['image', 'rm', cand]); // gỡ tag tạm (ảnh vẫn giữ tag thật)
   if (oldId) dk(['image', 'rm', oldId]); // ảnh cũ CỦA MÌNH (cùng tag hp-box), bỏ qua nếu còn dùng
+  return info;
 }
 // --internal: không có tuyến ra ngoài. inhibit_ipv4: cầu nối trong VM Docker KHÔNG có IP cổng (172.x.0.1) — nếu không, container
 // chạm được mọi dịch vụ nghe 0.0.0.0 trên VM Docker qua IP cổng (đo 31/10: IP cổng trả RST, tức là tới được).
@@ -109,7 +134,7 @@ function ensureProxy() {
 }
 function ensureInfra() {
   ensureImage(PIMG, 'Dockerfile.proxy', ['proxy.mjs']);
-  ensureImage(IMG, IMG_SRC[0], IMG_SRC.slice(1));
+  ensureImage(IMG, IMG_SRC[0], IMG_SRC.slice(1), { chromium: IMG !== 'hp-box:1' });
   ensureNetwork();
   ensureProxy();
 }
@@ -742,8 +767,16 @@ async function main() {
   const branch = imp.commit ? `box/${tag}` : null;
   // --dry-chrome: kết quả game-shot đọc từ box.log (dữ liệu hộp — chỉ lấy số); ảnh + summary.json nằm trong evidence.tar.gz.
   let chrome = null;
-  if (dryChrome) { chrome = {}; for (const m of readUntrusted(`${outDir}/box.log`, 8 << 20).matchAll(/\] game-shot (day|night) exit (\d+) in (\d+)s/g)) chrome[m[1]] = { exit: +m[2], s: +m[3] }; }
-  const chromeOk = !dryChrome || (chrome.day?.exit === 0 && chrome.night?.exit === 0);
+  if (dryChrome) {
+    chrome = {}; const bl = readUntrusted(`${outDir}/box.log`, 8 << 20);
+    for (const m of bl.matchAll(/\] game-shot (day|night) exit (\d+) in (\d+)s/g)) chrome[m[1]] = { exit: +m[2], s: +m[3] };
+    // env-probe: Chromium + playwright với ĐÚNG env mà chính sách Codex đưa cho tác tử (dữ liệu hộp — chỉ lấy vài trường, làm sạch)
+    const ep = bl.match(/\] env-probe exit (\d+): (.*)$/m);
+    if (ep) { let j = {}; try { j = JSON.parse(ep[2].slice(ep[2].indexOf('{'))); } catch {}
+      chrome.env_probe = { exit: +ep[1], webgl2: j.webgl2 === true, chromium: clean(String(j.chromium || '')).slice(0, 40), renderer: clean(String(j.renderer || '')).slice(0, 120),
+        set: Array.isArray(j.set) ? j.set.map((s) => clean(String(s)).slice(0, 40)).slice(0, 10) : [], error: j.error ? clean(String(j.error)).slice(0, 200) : undefined }; }
+  }
+  const chromeOk = !dryChrome || (chrome.day?.exit === 0 && chrome.night?.exit === 0 && chrome.env_probe?.exit === 0);
   const summary = { ok: !!(imp.commit || imp.files_changed === 0) && codexExit === 0 && !killed && chromeOk, tag, dry_chrome: chrome, model, effort, repo, base: baseSha, branch, commit: imp.commit || null,
     files_changed: imp.files_changed ?? 0, review: imp.review || [], modified: imp.modified || [], executable: imp.executable || [], reject: imp.reject || null,
     usd, usd_before: usdBefore, usd_after: usdAfter, minutes,
