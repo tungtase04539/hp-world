@@ -20,7 +20,16 @@ test('runtime reads context only on speech events and wardrobe signal becomes a 
 
 test('dialogue adds a social line, keeps original story lines, language and completion action', async () => {
   const elements=new Map();
-  const element=()=>({textContent:'',classList:{hidden:true,add(){this.hidden=true;},remove(){this.hidden=false;},contains(){return this.hidden;}},prepend(){},setAttribute(){},focus(){}});
+  const element=()=>({
+    childNodes:[],
+    get children(){return this.childNodes.filter(n=>typeof n!=='string');},
+    get textContent(){return this.childNodes.map(n=>typeof n==='string'?n:n.textContent).join('');},
+    set textContent(value){this.childNodes=value==null||value===''?[]:[String(value)];},
+    classList:{hidden:true,add(){this.hidden=true;},remove(){this.hidden=false;},contains(){return this.hidden;}},
+    append(...nodes){this.childNodes.push(...nodes);},
+    prepend(...nodes){this.childNodes.unshift(...nodes);},
+    setAttribute(){},focus(){},
+  });
   globalThis.document={
     body:element(),createElement:element,
     getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id);},
@@ -36,11 +45,18 @@ test('dialogue adds a social line, keeps original story lines, language and comp
   const off=on('npcVoice',detail=>voices.push(detail));
   ui.startDialogue(npc,n=>{completed=n;});
   assert.equal(ui.isDialogueOpen(),true);
+  const progress=elements.get('dlgProgress');
+  assert.equal(progress.textContent,'1/2');
+  assert.equal(progress.children.length,1);
+  assert.deepEqual(progress.children[0].children.map(dot=>dot.className),['is-current','']);
   assert.notEqual(elements.get('dlgText').textContent,lines[0].vi);
   assert.equal(voices.length,0,'unrecorded social line must never play an unrelated clip');
   assert.equal(npc.data.lines,lines);
   setLang('en');
   ui.advanceDialogue();
+  assert.equal(progress.textContent,'2/2');
+  assert.equal(progress.children.length,1,'updating text clears the previous progress dots');
+  assert.deepEqual(progress.children[0].children.map(dot=>dot.className),['is-done','is-current']);
   assert.equal(elements.get('dlgText').textContent,lines[0].en);
   assert.equal(voices[0].line,0,'original story audio index is preserved');
   assert.equal(completed,null);

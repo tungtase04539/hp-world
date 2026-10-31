@@ -49,3 +49,24 @@ test('C4: độ chói vùng tường ô U_/S_/P_ ≥ 0,85', () => {
     assert.ok(s / n >= 0.85, `${name}: ${(s / n).toFixed(3)}`);
   }
 });
+
+test('canvas 2D giả trả bộ đệm RGBA độc lập đúng kích thước cho atlas', async () => {
+  // Import after A is built: standalone keeps testing the no-DOM atlas path;
+  // --import register.mjs exercises textMask with the fake canvas at module load.
+  await import('./net/register.mjs');
+  const g = document.createElement('canvas').getContext('2d');
+  const images = [g.getImageData(7, 11, 3, 2), g.getImageData(0, 0, 2, 5), g.createImageData(4, 3)];
+  for (const [i, [width, height]] of [[3, 2], [2, 5], [4, 3]].entries()) {
+    const image = images[i];
+    assert.equal(image.width, width);
+    assert.equal(image.height, height);
+    assert.ok(image.data instanceof Uint8ClampedArray);
+    assert.equal(image.data.length, width * height * 4);
+    assert.ok(image.data.every(value => value === 0), 'fake canvas starts transparent black');
+  }
+  images[0].data[0] = 255;
+  assert.equal(images[1].data[0], 0, 'reads must not share pixel storage');
+  assert.equal(g.getImageData(7, 11, 3, 2).data[0], 0, 'each read allocates a fresh buffer');
+  images[2].data[0] = 255;
+  assert.equal(g.createImageData(4, 3).data[0], 0, 'each allocation owns its buffer');
+});

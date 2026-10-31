@@ -35,7 +35,16 @@ globalThis.CustomEvent=class extends Event { constructor(t,init={}) { super(t);t
 globalThis.window=globalThis;globalThis.AudioContext=Context;
 globalThis.fetch=async()=>({ok:false,status:404});
 const elements=new Map();
-const element=()=>({textContent:'',classList:{hidden:true,add(){this.hidden=true;},remove(){this.hidden=false;},contains(){return this.hidden;}},prepend(){},setAttribute(){},focus(){}});
+const element=()=>({
+  childNodes:[],
+  get children(){return this.childNodes.filter(n=>typeof n!=='string');},
+  get textContent(){return this.childNodes.map(n=>typeof n==='string'?n:n.textContent).join('');},
+  set textContent(value){this.childNodes=value==null||value===''?[]:[String(value)];},
+  classList:{hidden:true,add(){this.hidden=true;},remove(){this.hidden=false;},contains(){return this.hidden;}},
+  append(...nodes){this.childNodes.push(...nodes);},
+  prepend(...nodes){this.childNodes.unshift(...nodes);},
+  setAttribute(){},focus(){},
+});
 globalThis.document={body:element(),createElement:element,hidden:false,addEventListener(){},removeEventListener(){},getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id);},querySelector:()=>null,querySelectorAll:()=>[],documentElement:{lang:'vi'}};
 const values=new Map();globalThis.localStorage={getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v)};
 const environment={hour:12,seaFactor:1,night:0,traffic:1,honk:0,engine:1};
@@ -95,21 +104,43 @@ test('indoor file mixer cancels existing/pending outdoor loops while speech and 
   assert.ok(branch.indexOf('audio.updateAudio(')<branch.indexOf('return;'));
 });
 
-test('Esc and forced room/home closure release only dialogue ducking, cancel speech, and skip completion',async()=>{
+test('Esc and forced room/home closure release only dialogue ducking, cancel speech, and skip completion',async t=>{
+  const groups=[];
+  const expected=['Esc close','forced room/home close','mic ducking kept','skip completion'];
+  const checked=name=>{groups.push(name);t.diagnostic(`J7 group executed: ${name}`);};
+  // after() still checks the groups if a future edit returns early from this test.
+  t.after(()=>assert.deepEqual(groups,expected,'all four dialogue assertion groups must execute'));
   values.clear();const audio=await import('../js/audio.js');audio.initAudio();audio.audioSettings({music:0});
   const ui=await import('../js/ui.js');let ended=0;
+  t.after(()=>{audio.setDucking(false,'mic-test');ui.closeDialogue();audio.disposeFiles();});
   const npc={data:{id:'coba',name:{vi:'Quán',en:'Stall'},lines:[]},rig:{group:{position:{y:0}}}};
   ui.startDialogue(npc,()=>ended++);assert.equal(audio.fileStats().ducking,true);
   await audio.say({ideaId:'traffic_near_miss'},null,'test-dialogue',3);assert.equal(audio.isSpeaking('test-dialogue'),true);
-  assert.equal(ui.closeTopModal(),true);assert.equal(ui.isDialogueOpen(),false);assert.equal(audio.fileStats().ducking,false);assert.equal(ended,0);
+  assert.equal(ui.closeTopModal(),true);assert.equal(ui.isDialogueOpen(),false);assert.equal(audio.fileStats().ducking,false,'Esc releases dialogue ducking');assert.equal(ended,0);
   assert.equal(audio.isSpeaking('test-dialogue'),false);
-  audio.setDucking(true,'mic-test');ui.startDialogue(npc,()=>ended++);ui.closeDialogue();assert.equal(audio.fileStats().ducking,true);
-  audio.setDucking(false,'mic-test');assert.equal(audio.fileStats().ducking,false);
-  ui.startDialogue(npc,()=>ended++);ui.advanceDialogue();assert.equal(ended,1);assert.equal(audio.fileStats().ducking,false);
+  checked('Esc close');
+
   const interior=fs.readFileSync(new URL('../js/interior/index.js',import.meta.url),'utf8');
   assert.match(interior,/adopt\(adapter\)\{if\(adapter\)game.ui.closeDialogue/);
   assert.match(interior,/game.releaseKeys\?\.\(\);game.ui.closeDialogue/);
+  ui.startDialogue(npc,()=>ended++);
+  await audio.say({ideaId:'traffic_near_miss'},null,'forced-dialogue',3);
+  assert.equal(audio.isSpeaking('forced-dialogue'),true);
+  ui.closeDialogue();
+  assert.equal(ui.isDialogueOpen(),false);assert.equal(audio.fileStats().ducking,false);
+  assert.equal(audio.isSpeaking('forced-dialogue'),false);assert.equal(ended,0);
+  checked('forced room/home close');
+
+  audio.setDucking(true,'mic-test');ui.startDialogue(npc,()=>ended++);ui.closeDialogue();assert.equal(audio.fileStats().ducking,true);
+  audio.setDucking(false,'mic-test');assert.equal(audio.fileStats().ducking,false);
+  checked('mic ducking kept');
+
+  ui.advanceDialogue();assert.equal(ended,0,'advancing a skipped dialogue must not complete it');
+  ui.startDialogue(npc,()=>ended++);ui.advanceDialogue();assert.equal(ended,1);assert.equal(audio.fileStats().ducking,false);
+  ui.advanceDialogue();ui.closeDialogue();assert.equal(ended,1,'normal completion fires exactly once');
+  checked('skip completion');
   audio.disposeFiles();
+  assert.deepEqual(groups,expected,'all four dialogue assertion groups completed');
 });
 
 test('queued completion resumes once dialogue ducking clears',()=>{

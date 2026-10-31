@@ -2,11 +2,15 @@
 import { register } from 'node:module';
 register('./loader.mjs', import.meta.url);
 
+// No rasterisation: callers still need correctly sized, independent RGBA buffers.
+const imageData = (width, height) => ({ data: new Uint8ClampedArray(width * height * 4), width, height });
 const ctx2d = new Proxy({}, {
   get(t, k) {
     if (k in t) return t[k];
     if (k === 'measureText') return (s) => ({ width: String(s).length * 14, actualBoundingBoxAscent: 26, actualBoundingBoxDescent: 7 });
     if (k === 'createRadialGradient' || k === 'createLinearGradient') return () => ({ addColorStop() {} });
+    if (k === 'getImageData') return (_x, _y, width, height) => imageData(width, height);
+    if (k === 'createImageData') return (width, height) => imageData(width, height);
     return () => {};
   },
   set(t, k, v) { t[k] = v; return true; },
