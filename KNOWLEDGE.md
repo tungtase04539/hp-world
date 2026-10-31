@@ -9706,3 +9706,14 @@ CITYX dùng lưới 450 m; cờ URL `cityx=1` mới bật. `js/cityx_policy.js` 
 - Budget selection regressions use `cityxTileCost`, the same effective runtime estimate as the selector. Its separate payload audit compares that estimate with actual thinned instance buffers, so reading the original unthinned manifest cost does not misdiagnose a budget overflow.
 
 - NIGHTFIX-1 evidence/report artifacts are archived outside the repo. Keep generated reports and raw verification output out of Git. `tools/qa/nightfix_verify.mjs` requires both `--root` and `--out`; absent flags or values exit non-zero with usage before creating output. Shared NIGHTFIX shader, streaming and budget helpers live in `tests/helpers/`, so these tests do not import QA executables. Budget measurement receives the prop helpers explicitly; only its standalone CLI installs the Node import map, never module import. Runtime evidence omits the tautological `newAboveWalking` metric; actual built lamp matrices and surface offsets are checked by the runtime regression.
+- Kiểm độc lập NIGHTFIX-2 (Claude, 31/10; Chrome có proxy làm chậm/treo/ngắt mạng) thấy hai lỗi lớn ở bộ nạp CITYX, chỉ khi bật cờ.
+  Hai lỗi này chuyển sang CITYX-3, chưa sửa ở đây:
+  1. **Trần cứng chặn mạng chậm.** Trần `min(60 s, 20 s + bytes/64 KiB/s)` huỷ cả lượt tải vẫn đang nhận byte. Ở 20 KiB/s, ô 4,2 (862 KB) không bao giờ nạp được, trong khi bản cũ nạp xong sau 45 s.
+     Các ô bên cạnh cũng không được bắt đầu trong lúc ô của người chơi đang chờ thử lại, nên người chơi không thấy CITYX nào.
+     Hướng sửa:
+     - giữ watchdog 15 s không tiến triển, bỏ trần cứng (hoặc chỉ giữ một trần thật rộng);
+     - cho ô bên cạnh nạp trong lúc ô của người chơi chờ thử lại;
+     - tắt watchdog ngay khi nhận byte cuối, vì lúc giải mã trong worker không có báo tiến triển;
+     - khi một lần IO thành công thì chỉ hạ thời gian thử lại của lỗi IO, không hạ của lỗi ngân sách hay lỗi dựng.
+  2. **Giành quyền ở mép ô không có độ trễ.** Đi qua lại ±5 m quanh mép giữa hai ô chưa nạp, trên mạng 64 KiB/s: 19 lần huỷ và tải lại. Hướng sửa: chỉ giành quyền khi người chơi đã vào sâu hơn 10–20 m trong ô mới, hoặc đã ở đó đủ lâu.
+  - Phần lõi khi cờ tắt đạt: Chrome hoán shader tại chỗ cho 0 điểm ảnh khác, ngày chính xác, atlas trùng từng byte. Bằng chứng ở `hp-world-work/nightfix-out/verify2/`.

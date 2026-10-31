@@ -1,5 +1,5 @@
 // Run the complete available Node suites without a browser. Raw TAP and build
-// output are the inputs to nightfix_report.mjs; never transcribe test counts.
+// output are raw evidence for reports kept outside Git; never transcribe test counts.
 import fs from 'node:fs';
 import path from 'node:path';
 import {spawn,execFileSync} from 'node:child_process';
