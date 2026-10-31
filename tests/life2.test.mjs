@@ -2,13 +2,10 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {FISH,FISHING_SPOTS,KITE_FIELDS,CHECKINS,GEAR,MARKET,FISH_DAILY_CAP,life2Now,castPhase,kiteWeatherOk} from '../js/shared/life2.js';
 import {isWater} from '../js/terrain.js';
-test('fishing is limited to authored riverbank sites on dry land',()=>{
- assert.deepEqual([...new Set(FISHING_SPOTS.map(p=>p.river))].sort(),['Sông Cấm','Sông Lạch Tray','Sông Tam Bạc']);
- for(const p of FISHING_SPOTS){
-  assert.equal(isWater(p.x,p.z),false,`${p.id} must be dry land`);
-  assert.equal(isWater(p.x,p.z+p.waterDz*18),true,`${p.id} line must reach river water`);
- }
- assert.ok(FISHING_SPOTS.every(p=>!p.vi.includes('Hồ')));
+test('fishing is limited to generated real river and lake banks; legacy far IDs stay hidden',()=>{
+ assert.ok(FISHING_SPOTS.some(p=>p.kind==='lake'));assert.equal(FISHING_SPOTS[0].id,'tam_bac_ke_1');
+ for(const p of FISHING_SPOTS){if(p.zone==='far')continue;assert.equal(isWater(p.x,p.z),false,p.id+' stand');assert.equal(isWater(p.cx,p.cz),true,p.id+' cast');}
+ assert.equal(FISHING_SPOTS.find(p=>p.id==='lach_tray_ke_1').zone,'far');
 });
 test('fish IDs remain unique for QUAN, check-ins stay within the demo set',()=>{
  assert.equal(new Set(FISH.map(f=>f.id)).size,FISH.length);

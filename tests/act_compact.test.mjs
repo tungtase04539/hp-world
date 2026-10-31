@@ -7,7 +7,13 @@ const read=name=>fs.readFileSync(new URL('../'+name,import.meta.url),'utf8');
 const COPY=JSON.parse(read('tests/act_compact_copy.json'));
 test('concise bilingual copy stays within Unicode limits and ships in its owning view',()=>{
  const limits={notice:[30,37],label:[16,20],chip:[24,30]};
- for(const row of COPY){
+ const moved={
+  'Giật trúng! Giữ để kéo dây.':{file:'js/hobby/fish_world.js',vi:'Giữ để kéo',en:'Hold to reel',kind:'notice'},
+  'Đợi đồng bộ giờ máy chủ nhé.':{file:'js/hobby/fish_world.js',vi:'Đang đồng bộ giờ',en:'Syncing the clock',kind:'notice'},
+  'Tới bờ kè':{file:'js/life2.js',vi:'Tới điểm câu',en:'To fishing spot',kind:'label'},
+ };
+ for(const original of COPY){
+  const row=moved[original.vi]||original;
   const source=read(row.file);
   for(const [i,lang]of ['vi','en'].entries()){
    assert.equal(row[lang],row[lang].normalize('NFC'),`${lang}: NFC`);
@@ -53,7 +59,7 @@ test('activities retain actual state counts and every authored coach key',()=>{
  assert.match(hobby,/max='45'/);assert.ok(life.includes('LAP_POINTS.length'));
  for(const file of ['js/life.js','js/life2.js','js/ui3/chess.js']){
   const previous=execFileSync('git',['show','74050a34:'+file],{encoding:'utf8',maxBuffer:1024*1024});
-  const source=read(file);
+  const source=read(file)+(file==='js/life2.js'?read('js/hobby/fish_world.js'):'');
   for(const key of new Set([...previous.matchAll(/['"](life\.[\w.-]+)['"]/g)].map(m=>m[1])))assert.ok(source.includes(key),`${file}: lost ${key}`);
  }
 });

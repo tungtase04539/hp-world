@@ -16,6 +16,8 @@ test('riverbank position, minigame timing, fish inventory, ledger cap and replay
  pos={...FISHING_SPOTS[0],age:0,mode:0};
  assert.deepEqual(await svc.command(id,rod),{action:'buy',item:'life2_rod'}); // replay works away from market
  const cast=await svc.command(id,cmd('cast',FISHING_SPOTS[0].id));
+ assert.ok(Date.parse(cast.biteAt)>=clock+3000&&Date.parse(cast.biteAt)<=clock+15000);
+ assert.equal(Date.parse(cast.expiresAt)-Date.parse(cast.biteAt),2800);
  assert.equal((await svc.command(id,cmd('reel',FISHING_SPOTS[0].id))).caught,false); // early reel spends cast
  const second=await svc.command(id,cmd('cast',FISHING_SPOTS[0].id));clock=Date.parse(second.biteAt)+100;
  const reel=cmd('reel',FISHING_SPOTS[0].id),result=await svc.command(id,reel);

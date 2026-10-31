@@ -228,11 +228,43 @@ export function makeHumanoid(scheme = {}) {
   // chân gập (ngồi xổm, đá cầu): hạ hông theo chân ÍT gập hơn để bàn chân chạm đất (Opus sửa — chỉ xoay thì chân nhấc khỏi đất)
   const legDrop = (l, s) => 0.41 * (1 - Math.cos(l.rotation.x)) + 0.405 * (1 - Math.cos(l.rotation.x + s.rotation.x));
 
+  // Best-effort hold for the compatibility actor, with the same palm anchor as RP props.
+  let holdSpec = null;
+  const holdShoulder = new THREE.Vector3(), holdElbow = new THREE.Vector3(), holdTarget = new THREE.Vector3();
+  const holdAxis = new THREE.Vector3(), holdBend = new THREE.Vector3(), holdFrom = new THREE.Vector3(), holdTo = new THREE.Vector3();
+  const holdQ = new THREE.Quaternion(), holdParent = new THREE.Quaternion(), holdInverse = new THREE.Quaternion();
+  const holdAnchorR = new THREE.Vector3().fromArray(PROP_ANCHOR.foreR), holdAnchorL = holdAnchorR.clone(); holdAnchorL.x *= -1;
+  const holdWristL = new THREE.Vector3(SK.wrX-SK.elX,SK.wrY-SK.elY,SK.wrZ-SK.elZ), holdWristR = holdWristL.clone(); holdWristR.x *= -1;
+  function holdAim(bone, from, to) {
+    holdQ.setFromUnitVectors(from.normalize(), to.normalize()); bone.parent.getWorldQuaternion(holdParent);
+    holdQ.premultiply(holdInverse.copy(holdParent).invert()).multiply(holdParent); bone.quaternion.premultiply(holdQ); bone.updateMatrixWorld(true);
+  }
+  function poseHold() {
+    if (!holdSpec || helmetState.mounted) return;
+    g.updateMatrixWorld(true);
+    for (let i = 0; i < 2; i++) {
+      const contact = i ? holdSpec.right : holdSpec.left;
+      if (!contact) continue;
+      const arm = i ? B.armR : B.armL, fore = i ? B.foreR : B.foreL, anchor = holdSpec.wrist === true ? (i ? holdWristR : holdWristL) : (i ? holdAnchorR : holdAnchorL);
+      arm.getWorldPosition(holdShoulder); fore.getWorldPosition(holdElbow); g.localToWorld(holdTarget.fromArray(contact));
+      const a = holdShoulder.distanceTo(holdElbow), b = anchor.length();
+      holdAxis.copy(holdTarget).sub(holdShoulder); const d = Math.max(.01, Math.min(holdAxis.length(), a + b - .001)); holdAxis.normalize();
+      const along = (a*a-b*b+d*d)/(2*d), high = Math.sqrt(Math.max(0,a*a-along*along));
+      if (holdSpec.bend) holdBend.fromArray(holdSpec.bend); else holdBend.set(i ? -1 : 1,-.45,0);
+      g.getWorldQuaternion(holdParent); holdBend.applyQuaternion(holdParent).addScaledVector(holdAxis,-holdBend.dot(holdAxis)).normalize();
+      holdFrom.copy(holdElbow).sub(holdShoulder); holdTo.copy(holdAxis).multiplyScalar(along).addScaledVector(holdBend,high);
+      holdAim(arm,holdFrom,holdTo);
+      fore.getWorldPosition(holdElbow); fore.localToWorld(holdFrom.copy(anchor)).sub(holdElbow); holdTo.copy(holdTarget).sub(holdElbow);
+      holdAim(fore,holdFrom,holdTo);
+    }
+  }
   const rig = {
     group: g, mesh, legL: B.legL, legR: B.legR, shinL: B.shinL, shinR: B.shinR, armL: B.armL, armR: B.armR, head: B.head, torso: B.torso, blob,   // blob: main.js updatePlayerShadow
     shinL: B.shinL, shinR: B.shinR, foreL: B.foreL, foreR: B.foreR, hips: B.hips,
     tris: (geo.index ? geo.index.count : geo.attributes.position.count) / 3,
     walkT: 0,
+    setHold(spec) { holdSpec = spec; if (spec) poseHold(); if (!spec && !helmetState.mounted) { B.armL.rotation.set(0,0,.07); B.armR.rotation.set(0,0,-.07); B.foreL.rotation.set(0,0,0); B.foreR.rotation.set(0,0,0); } },
+    palmWorld(side, out) { if (!out || side !== 'L' && side !== 'R') return null; g.updateMatrixWorld(true); return (side === 'L' ? B.foreL : B.foreR).localToWorld(out.copy(side === 'L' ? holdAnchorL : holdAnchorR)); },
     setHelmetState(state, profile = helmetProfile) {
       helmetState.mounted = !!state.mounted; helmetState.type = state.type;
       helmetState.role = state.role; helmetState.indoors = !!state.indoors; helmetProfile = profile;
@@ -316,6 +348,7 @@ export function makeHumanoid(scheme = {}) {
         B.head.rotation.x = Math.sin(time * 1.1) * 0.02;
         B.head.rotation.y = Math.sin(time * 0.37) * 0.12;
       }
+      poseHold();
     },
     sit(on) {
       // ngồi xe máy: đùi đưa ra TRƯỚC gần ngang (hơi dạng), cẳng chân thả xuống sàn/gác chân, thân chồm nhẹ,

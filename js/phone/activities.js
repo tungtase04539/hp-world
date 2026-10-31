@@ -33,14 +33,14 @@ function show(params) {
   nav.dataset.a4MainTabs = '';
   nav.setAttribute('role', 'tablist');
   nav.setAttribute('aria-label', context.lang === 'en' ? 'Activities' : 'Hoạt động');
-  const ordered=[...sections.values()].sort((a,b) => a.id === b.id ? 0 : a.id === 'activities' ? -1 : 1);
+  const ordered=[...sections.values()].sort((a,b) => a.id === b.id ? 0 : a.id === 'activities' ? -1 : b.id === 'activities' ? 1 : 0);
   for (const section of ordered) {
     const button = document.createElement('button');
     button.type = 'button'; button.className = 'pc-btn';
     button.dataset.coach = 'activity.' + section.id;
     button.textContent = section.id === 'activities'
       ? (context.lang === 'en' ? 'Street life' : 'Đời sống phố')
-      : (context.lang === 'en' ? 'Fishing, kites & check-ins' : 'Câu cá, diều & check-in');
+      : (section.id === 'thu-vui' ? (context.lang === 'en' ? 'Fishing & kites' : 'Câu cá & diều') : section.title[context.lang === 'en' ? 'en' : 'vi']);
     button.setAttribute('aria-pressed', String(section.id === selected));
     button.setAttribute('role', 'tab');
     button.setAttribute('aria-selected', String(section.id === selected));
