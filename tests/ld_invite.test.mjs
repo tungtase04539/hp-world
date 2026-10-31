@@ -63,7 +63,13 @@ test('front door pictures and OG art match approved provenance', t => {
   const out = JSON.parse(fs.readFileSync('docs/brand/ui3-out-art.json', 'utf8'));
   for (const entry of f3.derivatives) entries.set(entry.path, entry);
   for (const entry of out.assets) entries.set(entry.file, {...entry, bytes:fs.statSync(entry.file).size});
-  const refs = brandRefs(html);
+  const htmlRefs = brandRefs(html);
+  for (const path of ['assets/brand/og.jpg', 'assets/brand/mark-128.webp',
+    'assets/brand/ui3-out/hero-day.webp', 'assets/brand/ui3-out/hero-night.webp']) {
+    assert.ok(htmlRefs.has(path), `index.html still references ${path}`);
+  }
+  assert.ok(htmlRefs.size >= 4, 'index.html yields at least its 4 real brand refs');
+  const refs = new Set(htmlRefs);
   for (const entry of out.assets) refs.add(entry.file);
   assert.ok(refs.size >= 8, 'retain at least the 9 base refs minus the one script fragment');
   for (const path of refs) {

@@ -151,3 +151,12 @@ Cả bốn commit kết thúc bằng `Co-Authored-By: gpt-6-astra <noreply@opena
 Yêu cầu 1, 3, 4, 5 và đối chiếu lỗi của yêu cầu 6 có bằng chứng đầy đủ. Yêu cầu 2 chưa đạt do riêng test gzip trong ld_invite: cần cung cấp lịch sử gốc `4c29ddead7a2229ed9ee2b3f1d4bd85d262fd481` (hoặc fixture gzip có nguồn xác minh từ đúng commit này), rồi chạy lại ma trận. Không thể chứng nhận GO bằng cách lấy snapshot hiện tại thay mốc hoặc bỏ phép so 10 KiB.
 
 STATUS: NO-GO: ld_invite còn lỗi thiếu commit lịch sử 4c29ddead7a2229ed9ee2b3f1d4bd85d262fd481; chưa đạt tất cả test đích xanh.
+
+## Kiểm lại trên máy chủ (rev/J7, 31/10/2026)
+
+NO-GO ở trên là do hộp không có lịch sử git (thiếu commit `4c29ddea`), không phải lỗi của thay đổi. Chạy lại trong container
+`hp-box:1 --network none` trên bản sao có đủ lịch sử: ld_invite 5/5, cả 5 file đích đạt khi chạy riêng, `--import ./tests/net/register.mjs`
+22/22; lỗi bộ client còn lại là tập con nghiêm ngặt của gốc (19 → 13). Thêm cổng riêng cho ref lấy từ `index.html` (đủ 4 ref thật:
+og.jpg, mark-128.webp, hero-day, hero-night) trước khi gộp `ui3-out-art.json`.
+
+STATUS: GO (kiểm lại trên bản sao có lịch sử gốc)
