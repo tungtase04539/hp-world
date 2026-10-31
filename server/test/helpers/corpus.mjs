@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
 import { analyzeChat } from '../../../js/shared/textfilter.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -19,6 +20,24 @@ export function readCorpus() {
     return { expect: l.slice(0, tab).trim(), text: unescape(l.slice(tab + 1)) };
   });
   return { ok, bad };
+}
+
+// Static quoted strings from every safety_filter test, including escaped Unicode.
+// Comments are skipped and only a complete quoted literal is evaluated: no test
+// execution, template interpolation or arbitrary expression. Extra strings (test
+// names/imports/assert messages) are harmless and keep coverage conservative.
+export function readSafetyFilterStrings() {
+  const dir = path.join(here, '..');
+  const strings = [];
+  const literal = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`/g;
+  for (const file of fs.readdirSync(dir).filter(f => /^safety_filter.*\.test\.js$/.test(f)).sort()) {
+    const source = fs.readFileSync(path.join(dir, file), 'utf8');
+    for (const [token] of source.matchAll(literal)) {
+      if (token[0] === '/' || (token[0] === '`' && token.includes('${'))) continue;
+      strings.push(runInNewContext(token, Object.create(null), { timeout: 100 }));
+    }
+  }
+  return strings;
 }
 
 // caught = the outcome required by the line's tag

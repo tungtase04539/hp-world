@@ -1931,13 +1931,62 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-31 J2F F4 — báo cáo và đối chứng BOX:** server 985 pass/2 fail/16 skip; root 728 pass/18 fail/2 skip; safety serial 114/114 pass. Không có tên lỗi mới so J2 nhập `40b170d`; chưa có history `3df64070`. Hai child root đã báo lỗi PGlite/DOM nhưng không thoát được dừng sau ≥120 s im lặng trong mỗi lượt, có nhật ký PID; không coi là chạy xanh. Coverage runtime 40 dòng support/323 lượt, 0 miss. JSON so suite đọc đúng UTF-8/UTF-16. Báo cáo docs/J2F_REPORT.md, bằng chứng /work/evidence/J2F/. STATUS NO-GO vì F3 snapshot/lock và thiếu proof lịch sử; đo pg chuyển cho Claude theo lane change.
+
+- **2026-10-31 J2F F3 — đề xuất gộp final read (NO-GO):** CTE khóa đúng hàng `accounts FOR UPDATE` + LATERAL aggregate ban/sanction,
+  một statement mỗi lượt thay 4; bỏ `latestSanctionMs` đầu bị ghi đè, tổng SQL chờ trước attach 12→8. Không đổi cổng tuổi
+  16+, vòng tối đa 4 lần, nhánh xử lý deleted/banned hay kiểm socket. Hồi quy đếm cả BEGIN/COMMIT trên J2 (4) và query
+  mới (1); cùng các ca band đổi, thiếu/deleted/banned, ban vĩnh viễn/có hạn/hết hạn/thu hồi, mute/shadow/warn và lỗi DB.
+  Không sửa db/pool/migration. BOX không có pg: PGlite mô hình 100 ms/query, 100 HELLO/pool8:
+
+| Mô hình 100 ms/query | CPU trước | p50 ms | p95 ms | max ms | SQL chờ / phát |
+|---|---:|---:|---:|---:|---:|
+| J2 trước 1 | 25.49% | 30865.40 | 49232.02 | 51270.31 | 12 / 14 |
+| J2 trước 2 | 15.90% | 30737.79 | 49034.36 | 51069.90 | 12 / 14 |
+| J2 trước 3 | 13.30% | 30771.19 | 49152.85 | 51200.34 | 12 / 14 |
+| J2F sau 1 | 48.58% | 9780.45 | 10408.32 | 10464.61 | 8 / 10 |
+| J2F sau 2 | 44.81% | 9856.41 | 10487.22 | 10556.87 | 8 / 10 |
+| J2F sau 3 | 42.64% | 9832.51 | 10498.19 | 10526.38 | 8 / 10 |
+
+SQL chờ/phát lần lượt là SQL awaited và SQL submit trước WELCOME (thêm hai trust write): 12/14 → 8/10.
+CPU trước ba model sau 42.64–48.58%; đây là mô phỏng RTT trong BOX, không đáp ứng điều kiện host rảnh cho acceptance pg.
+
+  Median p95 mô hình 49152.85→10487.22 ms; single floor 1.200→800 ms, tổng công việc/pool floor 15.000→10.000 ms,
+  p95 work floor 14.250→9.500 ms. Lịch 13 đợt: max 15.600→10.400 ms, p95 14.400→9.600 ms. PGlite tuần tự hoá transaction
+  làm mô hình J2 cao thêm; không suy ra perf pg. Pool8/100ms không thể p95≤1s. Không tăng pool; bước sau là đo queue/RTT,
+  đưa DB gần gateway hoặc thiết kế batch/cache có invalidation đúng.
+  **Host checks for Claude:** 3 pg trước/sau lúc host rảnh (harness mới ghi CPU và từ chối pg khi >25%), median p95≤1s
+  hoặc lý do đã đo. Pg J2 chỉ một lần 806,63 ms; reviewer 1.179,6/1.032,2/1.411,3 ms trên host bận; pg J2F chưa đo.
+  PGlite không chứng minh MVCC khi chờ khóa: một SELECT dùng một statement snapshot, còn tx cũ đọc sanction bằng snapshot
+  READ COMMITTED sau account lock. **F3 chưa đạt consistency để merge:** timed ban INSERT giữ FK KEY SHARE, final
+  SELECT lấy snapshot rồi chờ FOR UPDATE; ban commit không đổi accounts, snapshot cũ có thể bỏ sót. Hồi quy host
+  `j2_hello_final_lock_pg.test.js` quan sát lock wait thật, commit ban rồi đòi BANNED/no session (BOX skip). Cần routine
+  phía DB hoặc giữ đọc sau lock; không tự thêm DDL/quyền CREATE khi migrations/db.js nằm ngoài phạm vi.
+  JSON `/work/evidence/J2F/storm-summary.json`; báo cáo `docs/J2F_REPORT.md`; §10.4 SERVER.md cùng số liệu/giới hạn.
+
+- **2026-10-31 J2F F2 — không để chat thường rút cạn hỗ trợ:** `maySelfHarm` dùng đúng chuẩn hoá, tokenizer và các
+  cách đọc split/pair/leet-edge của bộ lọc; chuỗi stem tự hại biên dịch lại khi `setLists`. So thứ tự stem, bỏ điều kiện
+  dấu/khoảng chen/allow/incitement để chỉ có thể nhận dư; không chạy matcher đầy đủ hoặc regex wildcard. Gateway chỉ
+  lấy token hỗ trợ khi sàng lọc trúng. Ca reviewer trượt trên J2 (timeout SUPPORT_LINE), nay nhận một hỗ trợ/alert;
+  1.000 dòng thường: 0 analyzeChat, 1.000 dòng tự hại: tối đa 2; cổng chống spam vẫn đóng sau 501 drop, không phát chat.
+  Bằng chứng AST toàn bộ literal safety_filter + corpus: 2.002 chuỗi, 36 support, 0 bỏ sót
+  (`/work/evidence/J2F/prescreen-coverage.json`). Hồi quy có reload danh sách, infix, wildcard và giới hạn 140 code point.
+
+- **2026-10-31 J2F F1 — danh xưng và số lượng:** chỉ thu hẹp nhánh nhận tên viết thường của J2 bằng từ phủ quyết
+  quan hệ/nghề/mô tả sau danh xưng; so dấu để không lẫn họ/hồ, già/gia, thợ/thọ. Cụm `bình thường` phủ quyết nhưng
+  `nhà 9 anh bình` vẫn là địa chỉ. Không đổi `householdAfter` hay cách nhận tên trường. Hồi quy 18 câu reviewer +
+  36 câu gia đình/nghề mới kiểm cả `flagReport` thật (không được gọi), giữ 5 địa chỉ bắt buộc và 3 câu thường J2.
+  BOX đầu vào chỉ có commit nhập `40b170d`, thiếu lịch sử `3df64070` và log Windows: bằng chứng ở
+  `/work/evidence/J2F/filter-verdict-diff.json` so 2.002 chuỗi corpus/literal, 44 thay đổi J2→J2F đều bỏ chặn nhầm.
+  Bản bỏ riêng mệnh đề title của J2 chỉ khác 8 địa chỉ chủ đích; đó là đối chứng quy tắc, KHÔNG thay phép so commit gốc.
+
 - **2026-10-31 J2 — đo HELLO storm:** `tools/qa/j2_hello_storm.mjs --port 18001 --clients 100 --pool 8` tự tạo/dọn
   compose `fixj2` Postgres 17 local, fixture-only, không `.env`; mở pool trước, cache admission lạnh, 100 HELLO đồng thời,
   đo client gửi HELLO → nhận WELCOME. Base `3df64070`: p50/p95/max 583,62/700,87/706,91 ms; sau ba sửa J2:
   618,32/806,63/827,73 ms. 14 SQL/HELLO gồm BEGIN/COMMIT và hai trust write khởi chạy trước WELCOME (12 SQL chờ).
   Đếm ở DB facade: callback cấp connection của pg có thể kế thừa AsyncLocalStorage của caller vừa nhả pool, nên đếm ở
-  `pg.Client.query` làm gán nhầm/bỏ sót theo HELLO. JSON giữ từng mẫu và tổng theo câu SQL. p95 < 1 s, không gộp final reads;
-  vẫn giữ row lock và kiểm `conn.closed` sau await. Fallback PGlite ghi rõ pool mô phỏng + 100 ms/statement và việc DB thực thi
+  `pg.Client.query` làm gán nhầm/bỏ sót theo HELLO. JSON giữ từng mẫu và tổng theo câu SQL. Quyết định J2 khi đó giữ final reads vì một mẫu p95 < 1 s;
+  J2F kiểm thử đề xuất gộp SQL nhưng chưa chấp thuận vì snapshot khi chờ khóa; vẫn cần đo pg lặp lại trên host rảnh, vẫn kiểm `conn.closed` sau await. Fallback PGlite ghi rõ pool mô phỏng + 100 ms/statement và việc DB thực thi
   tuần tự. Bằng chứng ngoài repo `jobs-out/J2/storm-{base,after}.json`; đây là phép đo local, không chứng nhận RTT Mumbai.
 
 - **2026-10-31 J2 — cổng tuổi HELLO cuối:** `canAdmitBand` dùng chung ở mọi lần kiểm tài khoản của fresh HELLO, bao gồm

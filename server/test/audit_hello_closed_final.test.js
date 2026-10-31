@@ -14,18 +14,18 @@ test('HELLO takeover whose socket closes during the final locked read', async (t
   const s = sessions.get(id);
   assert.equal(s.state, 'active');
   const ticket = await joinTicket(server, p1.tokens.accessToken);
-  const db = server.app.db, origTx = db.tx.bind(db);
+  const db = server.app.db, originalOne = db.one;
   let release, parked;
   const waiting = new Promise((r) => { parked = r; });
   const gate = new Promise((r) => { release = r; });
-  db.tx = async (fn) => {
-    if (String(fn).includes('FOR UPDATE') && String(fn).includes('permanent_ban')) { parked(); await gate; }
-    return origTx(fn);
+  db.one = async (sql, args) => {
+    if (sql.includes('FOR UPDATE') && sql.includes('permanent_ban')) { parked(); await gate; }
+    return originalOne(sql, args);
   };
-  t.after(() => { release(); db.tx = origTx; });
+  t.after(() => { release(); db.one = originalOne; });
   const c2 = await Client.open(server.ws + '/play');
   c2.hello(ticket.body.ticket);
-  await waiting;
+  await Promise.race([waiting, sleep(5000).then(() => { throw new Error('final read was not reached'); })]);
   await c2.terminate();             // the new tab disappears while HELLO is parked
   await sleep(200);
   release();
@@ -45,18 +45,18 @@ test('fresh HELLO whose socket closes during the final locked read', async (t) =
   const g = await guest(server, 'TabMoi');
   const ticket = await joinTicket(server, g.accessToken);
   const sessions = server.app.get('sessions');
-  const db = server.app.db, origTx = db.tx.bind(db);
+  const db = server.app.db, originalOne = db.one;
   let release, parked;
   const waiting = new Promise((r) => { parked = r; });
   const gate = new Promise((r) => { release = r; });
-  db.tx = async (fn) => {
-    if (String(fn).includes('FOR UPDATE') && String(fn).includes('permanent_ban')) { parked(); await gate; }
-    return origTx(fn);
+  db.one = async (sql, args) => {
+    if (sql.includes('FOR UPDATE') && sql.includes('permanent_ban')) { parked(); await gate; }
+    return originalOne(sql, args);
   };
-  t.after(() => { release(); db.tx = origTx; });
+  t.after(() => { release(); db.one = originalOne; });
   const c2 = await Client.open(server.ws + '/play');
   c2.hello(ticket.body.ticket);
-  await waiting;
+  await Promise.race([waiting, sleep(5000).then(() => { throw new Error('final read was not reached'); })]);
   await c2.terminate();
   await sleep(200);
   release();

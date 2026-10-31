@@ -225,9 +225,12 @@ quá 60 s ─► LEAVE cho người xem, netId được nhả, bus `player:leave
   để biết `msgRef`), bỏ người nhận đã chặn người gửi (`chat.blocks(recipientAccountId)`); `shadow` → chỉ người gửi;
   không ok → `EVENT CHAT_REJECTED [code, retryAfterMs]`. Bus `chat:message {session, channel, text, shadow, flagged,
   msgRef, x, z, recipients, at}` (S3 dùng `msgRef` làm `chatRef` cho báo cáo). Chặn cứng ở gateway: 2 tin/s, burst 6.
-  Dòng vượt bucket vẫn trả `CHAT_REJECTED RATE`, không phát chat. Bucket hỗ trợ riêng theo phiên (burst 2, thêm 1 token/5 s)
-  cho phép `chat.handleRateLimited` lọc một lần trên tối đa `CHAT.MAX_CHARS` ký tự: tự hại → `SUPPORT_LINE` + đường báo cáo
-  tự hại sẵn có. Cooldown ghi báo cáo vẫn áp dụng; hết bucket hỗ trợ thì không lọc thêm. Bucket đi cùng phiên qua resume/takeover.
+  Dòng vượt bucket vẫn trả `CHAT_REJECTED RATE`, không phát chat. `chat.maySelfHarm` sàng lọc trước bằng tokenizer chung
+  và chuỗi stem của danh sách tự hại hiện hành; chỉ ứng viên mới lấy token ở bucket hỗ trợ theo phiên (burst 2, thêm
+  1 token/5 s). `chat.handleRateLimited` lọc đầy đủ một lần trên tối đa `CHAT.MAX_CHARS` code point đã chuẩn hoá:
+  tự hại → `SUPPORT_LINE` + đường báo cáo sẵn có. Sàng lọc không gọi bộ dò địa chỉ, matcher đệ quy hay regex wildcard;
+  chấp nhận dư để không bỏ sót support. Cooldown báo cáo vẫn áp dụng; hết bucket thì không lọc đầy đủ thêm.
+  Bucket đi cùng phiên qua resume/takeover. Dòng thường không tiêu token hỗ trợ (J2F).
 - **REPORT** → `chat.report(session, targetAccountId, reason, chatRef)` → `EVENT REPORT_RESULT [code]`; netId đã rời
   vẫn tra được tài khoản trong 10 phút; tự báo mình → SELF; netId lạ → UNKNOWN_TARGET.
 - Bus `sanction {accountId, kind, until}` (S3): `kick` / `ban` → đóng phiên (ban: SYSTEM BANNED(giây còn lại) + 4003),
@@ -387,6 +390,12 @@ Các bước (mọi bước tất định, không cấp phát lớn):
 5. **Hành động**: block > mask > flag > pass. `hate`, `scam` = chặn + đưa hàng chờ; `probe` (dò tuổi / nhà / trường /
    ảnh / gặp ngoài) = gửi + hàng chờ; `selfharm` = gửi + hàng chờ + `support: true` (gateway gửi EVENT SUPPORT_LINE).
    Mask thay cả từ bằng `***` (3–8 sao) trên văn bản hiển thị.
+
+**J2F — số lượng sau ngữ cảnh nhà/ở/tại.** Nhánh địa chỉ `số + danh xưng viết thường + tên` loại từ quan hệ,
+nghề và mô tả ở đúng vị trí sau danh xưng (họ, lớn, bé, cháu, thợ, giáo…); giữ dấu khi dạng không dấu nhập nhằng.
+`anh bình thường` là mô tả, `nhà 9 anh bình` vẫn bị chặn. Phủ quyết này chỉ nằm trong nhánh mới của J2, không đổi
+nhận dạng trường hay các kiểu địa chỉ khác. `safety_filter_j2.test.js` kiểm 18 câu reviewer + 36 câu mới đều pass
+và không gọi `flagReport`; địa chỉ `anh dũng`, `chu văn an`, `ba trieu`, `ông ích khiêm` vẫn block + flag.
 
 **Tên nhân vật** (`checkNickname`): 3–16 code point; chỉ chữ Latin (có tiếng Việt), số, cách, `_ . -`; không mở/kết
 bằng ký tự ngăn, không 2 ký tự ngăn liền; ≥ 2 chữ cái; tên cấm `reserved.txt` (bỏ dấu, số thay chữ `4dm1n`; từ ≥ 5 chữ
@@ -1728,14 +1737,49 @@ trước attach: `canPlay(band)` và, nếu `demo.public`, chỉ nhận `16-17`/
 và kiểm lại hạn mức giờ chơi tương ứng. Schema dùng `12-13`/`14-15`; hồi quy còn tiêm giá trị `13-15` tại ranh giới đọc
 để kiểm đúng tình huống yêu cầu J2 mà không sửa constraint/migration.
 
-**Đo reconnect (J2, 31/10).** `node tools/qa/j2_hello_storm.mjs --port 18001 --clients 100 --pool 8 --out <result.json>`
-dùng Postgres 17 local trong compose project riêng `fixj2`, fixture `16-17`, kết nối pool đã mở nhưng cache admission lạnh,
-100 WebSocket mở trước rồi gửi HELLO đồng thời, đo đến WELCOME (chưa READY). Mọi cổng trong 18000–18019, DB tạm tmpfs
-và container được dọn trong `finally`. Không đọc `.env` hay dữ liệu người chơi. Nếu Docker/ảnh Postgres local không có,
-dùng PGlite với pool mô phỏng và chèn 100 ms cho từng statement (kể cả BEGIN/COMMIT); JSON nêu rõ giới hạn tuần tự của PGlite.
-Kết quả Postgres 17.11/pool 8: base `3df64070` p50/p95/max = 583,62/700,87/706,91 ms; sau J2 = 618,32/806,63/827,73 ms.
-14 statement/HELLO (12 statement chờ trước attach, kể cả transaction; 2 cập nhật trust bất đồng bộ bắt đầu trước WELCOME).
-p95 < 1 s nên giữ transaction đọc cuối và kiểm socket sau mỗi await; không suy số đo local thành độ trễ production Mumbai.
+**Đo reconnect (J2F, BOX 31/10).** `node tools/qa/j2_hello_storm.mjs --driver pg --port 18001 --clients 100 --pool 8 --out <result.json>`
+dùng Postgres 17 local, compose `fixj2`, fixture `16-17`, pool đã mở/cache admission lạnh; mở 100 WebSocket trước rồi
+HELLO đồng thời đến WELCOME (chưa READY). Mọi cổng 18000–18019, DB tạm tmpfs được dọn trong `finally`, không `.env`.
+Harness ghi CPU trước (mẫu 1 s), từ chối chạy pg nếu CPU >25% để caller đợi máy rảnh. Phân biệt SQL chờ trước `sessions.create`
+với SQL phát trước WELCOME (có thể thêm trust write bất đồng bộ).
+
+Bản đề xuất F3 (chưa đạt consistency) dùng một statement CTE `MATERIALIZED` lấy `accounts ... FOR UPDATE`, rồi LATERAL aggregate ban/sanction.
+Khóa cùng hàng tài khoản tới hết implicit transaction; thiếu account vẫn trả null, ban vĩnh viễn/có hạn/thu hồi/hết hạn
+và `starts_at` của mute/shadow giữ quy tắc cũ. Mỗi lượt vòng band gọi đúng một statement thay BEGIN + hai SELECT + COMMIT.
+Bỏ thêm `latestSanctionMs` đầu vì kết quả luôn bị final read ghi đè; đường refresh sanction khác giữ nguyên.
+Không đổi vòng tuổi, giới hạn 4 lượt, predicate public 16+ hay kiểm socket sau await.
+
+BOX không có PostgreSQL. Ba lượt trước và ba lượt sau dưới đây là PGlite + pool mô phỏng 8 + 100 ms/statement, **không phải đo p95 PostgreSQL**:
+
+| Mô hình 100 ms/query | CPU trước | p50 ms | p95 ms | max ms | SQL chờ / phát |
+|---|---:|---:|---:|---:|---:|
+| J2 trước 1 | 25.49% | 30865.40 | 49232.02 | 51270.31 | 12 / 14 |
+| J2 trước 2 | 15.90% | 30737.79 | 49034.36 | 51069.90 | 12 / 14 |
+| J2 trước 3 | 13.30% | 30771.19 | 49152.85 | 51200.34 | 12 / 14 |
+| J2F sau 1 | 48.58% | 9780.45 | 10408.32 | 10464.61 | 8 / 10 |
+| J2F sau 2 | 44.81% | 9856.41 | 10487.22 | 10556.87 | 8 / 10 |
+| J2F sau 3 | 42.64% | 9832.51 | 10498.19 | 10526.38 | 8 / 10 |
+
+SQL chờ/phát lần lượt là SQL awaited và SQL submit trước WELCOME (thêm hai trust write): 12/14 → 8/10.
+CPU trước ba model sau 42.64–48.58%; đây là mô phỏng RTT trong BOX, không đáp ứng điều kiện host rảnh cho acceptance pg.
+
+Median p95 mô hình: 49152.85 → 10487.22 ms. 12 → 8 SQL chờ: cận đơn lẻ 1.200 → 800 ms; cận khối lượng toàn bộ
+100 HELLO/pool8 = 15.000 → 10.000 ms; cận p95 = 14.250 → 9.500 ms. Lịch 13 đợt giữ 8 kết nối: max 15.600 → 10.400 ms,
+p95 14.400 → 9.600 ms. Còn chưa tính thực thi SQL/JS. Vì vậy mô hình này **không thể p95 ≤1 s với pool8**.
+PGlite tuần tự hoá transaction, gồm các chờ RTT bên trong BEGIN/COMMIT, nên J2 còn cao hơn cận pool lý tưởng; không suy
+mức giảm 49 s→10 s thành cải thiện PostgreSQL thực. Bước tiếp theo nếu RTT thật 100 ms: đo queue/RTT thực, đưa DB gần gateway,
+hoặc thiết kế batch/cache admission với cơ chế vô hiệu hoá nhất quán. Không đổi `db.poolMax` trong J2F.
+
+**Host checks for Claude:** ba lượt pg trước/sau trên host rảnh, median p95 mục tiêu ≤1 s, lưu CPU/JSON. Số pg J2 cũ
+806,63 ms chỉ một lượt; reviewer nêu 1.179,6/1.032,2/1.411,3 ms khi host bận, nên chưa phải acceptance tái lập. Sau J2F:
+**chưa đo pg**. PGlite xác nhận kết quả/refusal và số statement nhưng không chứng minh cạnh tranh MVCC giữa hai connection:
+SELECT mới dùng một statement snapshot; transaction cũ đọc sanction ở snapshot READ COMMITTED sau khi lấy account lock.
+**F3 chưa đạt consistency để merge:** INSERT timed ban giữ KEY SHARE do FK của accounts; SELECT final lấy snapshot
+rồi chờ FOR UPDATE; ban COMMIT; SELECT tiếp tục với snapshot cũ có thể bỏ sót ban dù account vẫn active. Tx J2 đọc
+sanction ở snapshot mới sau khóa. `j2_hello_final_lock_pg.test.js` quan sát lock wait thật rồi commit ban và đòi
+BANNED/no session; BOX skip. Cần giải quyết lịch này (routine phía DB hoặc giữ đọc sau lock), không thêm DDL/quyền
+CREATE vào gateway để lách phạm vi cấm migration. Bằng chứng và giới hạn tại
+`/work/evidence/J2F/storm-summary.json`, `storm-{before,after}-{1,2,3}.json`, `docs/J2F_REPORT.md`.
 
 **CHAT_MODE (D0-5).** Máy chủ tính chế độ từ CSDL: `age_band`, `accounts.created_at`, `play_seconds` và
 `max(starts_at)` của mute/shadow/ban CHƯA thu hồi (kick/warn không tính), rồi gọi `chatModeFor()`

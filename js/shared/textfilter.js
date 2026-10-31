@@ -12,6 +12,7 @@
 //              mixed_script, evasion, flag (= also queue for the owner when action is 'mask'), caps, flood
 //     opts     { maxChars?: number (default CHAT.MAX_CHARS) }
 //   analyzeChat(text, opts?) → filterChat's fields + { flag, support, hits: [{reason, term}] }   (server uses this)
+//   maySelfHarm(text) → conservative, bounded pre-screen of the first CHAT.MAX_CHARS normalised code points
 //   checkNickname(name) → { ok, reason }   reason: null | length | chars | reserved | brand | profanity | contact |
 //                                             personal (home address, school, hand-over code or meet link). A nickname may use only ASCII
 //                                             letters/digits, " _.-", đ/Đ and Vietnamese letters (a–z/đ + Vietnamese
@@ -529,7 +530,15 @@ function compileAll() {
     }
   }
   const reserved = parseLines(RAW.reserved).map((r) => nickKey(r));
-  C = { pats, index, infix, allow, allowIndex, ambiguousKeys, innocent, reserved, version: hashLists() };
+  // A full self-harm hit must contain these literal stems in order. Ignoring
+  // accents, gaps, allow-list and incitement can only add pre-screen candidates.
+  // Rebuild on setLists too: the gateway must not have a separate vocabulary.
+  const selfharm = pats.filter(p => p.cat === 'selfharm' && p.action !== 'pass').map(p => ({
+    stems: p.toks.filter(t => !t.any).map(t => new Set(t.alts.map(a => a.key))),
+    infix: p.infix,
+    single: p.toks.length === 1,
+  }));
+  C = { pats, index, infix, selfharm, allow, allowIndex, ambiguousKeys, innocent, reserved, version: hashLists() };
 }
 
 function hashLists() {
@@ -908,6 +917,29 @@ const ADDR_STOP = new Set(['phut', 'gio', 'tieng', 'giay', 'ngay', 'hom', 'tuan'
   'xuong', 'duoc', 'bi', 'dang', 'se', 'da', 'vua', 'moi', 'cung', 'thi', 'ma', 'va', 'hoac', 'nhung', 'deu', 'that', 'rat',
   'hoi', 'kha', 'hem']);
 const ADDR_NAME_TITLE = new Set(['anh', 'chi', 'chu', 'co', 'bac', 'ong', 'ba']);
+// Only the new lower-case title/name evidence needs this veto. Do not broaden the
+// household veto for other street/name shapes. Keep accents: "họ" is not "hồ",
+// "già" is not "gia", "thợ" is not "thọ". Bare spellings remain ambiguous counts.
+const TITLE_COUNT_NEXT = new Map(Object.entries({
+  ho: 'họ', lon: 'lớn', be: 'bé', gia: 'già', chau: 'cháu', chu: 'chú', co: 'cô', bac: 'bác',
+  sinh: 'sinh', giao: 'giáo', tho: 'thợ', chang: 'chàng', hung: 'hùng', quan: 'quản',
+  tre: 'trẻ', hien: 'hiền', tot: 'tốt', ngheo: 'nghèo', giau: 'giàu', kheo: 'khéo',
+  xinh: 'xinh', si: 'sĩ', y: 'y', hang: 'hàng',
+}).map(([k, v]) => [k, new Set(v.split('/'))]));
+const TITLE_COUNT_PAIR = new Map(Object.entries({
+  'bình': 'thường', 'công': 'nhân', 'kỹ': 'sư', 'tài': 'xế', 'đầu': 'bếp',
+  'bảo': 'vệ', 'lao': 'động', 'chiến': 'sĩ',
+}).map(([a, b]) => [plainOfWord(a), { first: a, next: b, plainNext: plainOfWord(b) }]));
+function titleCountAfter(words, k) {
+  const w = words[k + 1], next = words[k + 2];
+  if (!w) return false;
+  const spellings = TITLE_COUNT_NEXT.get(w.plain);
+  if (spellings && (w.bare || spellings.has(w.acc))) return true;
+  const pair = TITLE_COUNT_PAIR.get(w.plain);
+  // "anh bình thường" is a description, but "nhà 9 anh bình" still names a street.
+  return !!pair && (w.bare || w.acc === pair.first) && !!next &&
+    next.plain === pair.plainNext && (next.bare || next.acc === pair.next);
+}
 // household / room words: after a NUMBER WORD that follows an alley word ("hẻm ba con mèo") they show the number word is
 // a count, so splitWords() does not read it as a house number (fixer round 1, F-G).
 const ADDR_AFTER_VETO = new Set(['vo', 'chong', 'con', 'chau', 'dua', 'nguoi', 'phong', 'ngu', 'khach', 'tam', 'bep',
@@ -1032,8 +1064,9 @@ function addressHit(words) {
     // a capitalised title before a capitalised name: "nhà 45 Ông Ích Khiêm", "ở 15 Bà Triệu" (Opus, vòng sửa 2)
     const nx2 = words[i + 2];
     if (nx.cap && nx2 && nx2.cap && !nx2.num && !stopHit(nx2, ADDR_STOP)) return true;
-    // A title can also start a lowercase name; household counts and particles still veto it.
-    if (ADDR_NAME_TITLE.has(nx.plain) && isNamePart(words, i + 1) && isNamePart(words, i + 2)) return true;
+    // A title can also start a lowercase name, but a kinship/job/descriptor is not name evidence.
+    if (ADDR_NAME_TITLE.has(nx.plain) && !titleCountAfter(words, i + 1) &&
+        isNamePart(words, i + 1) && isNamePart(words, i + 2)) return true;
     let nonStop = 0;
     for (let k = i + 1; k < n && k <= i + 2; k++) if (!stopHit(words[k], ADDR_STOP)) nonStop++;
     return nonStop >= 2;
@@ -1522,6 +1555,30 @@ function isIncitement(T, h) {
       let stop = false;
       for (let q = k + 1; q < h.i; q++) if (has(FIRST_P, q) || has(PACT, q)) { stop = true; break; }
       if (!stop) return true;
+    }
+  }
+  return false;
+}
+
+export function maySelfHarm(text) {
+  if (!C) setLists(DEFAULT_LISTS);
+  const display = cleanDisplay([...normalize(text)].slice(0, CHAT.MAX_CHARS).join(''), []);
+  if (!display) return false;
+  const toks = tokenize(display);
+  // Use exactly the token readings the full filter can see (leet edges, split
+  // letters and uneven pairs included). This is an ordered stem lookup, without
+  // findHits, regex construction, recursive matching or personal-info detectors.
+  for (const stream of [toks, toks.split, toks.pairs, toks.alt]) {
+    if (!stream) continue;
+    for (const p of C.selfharm) {
+      let part = 0;
+      for (const tk of stream) {
+        // A single-word wildcard may match a stem absent from tk.key. Leave the
+        // exact vowel/length check to the budgeted full filter (no star regex here).
+        if (p.single && tk.star) return true;
+        if (p.infix?.some(key => key.length >= 3 && tk.key.includes(key))) return true;
+        if (p.stems[part].has(tk.key) && ++part === p.stems.length) return true;
+      }
     }
   }
   return false;

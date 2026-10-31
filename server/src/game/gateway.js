@@ -405,17 +405,8 @@ export function register(app) {
       conn.close(CLOSE.KICKED, 'playtime');
       return;
     }
-    // Đợt 0 D0-5: the chat gate needs accounts.created_at and the newest un-revoked mute/shadow/ban. Read BEFORE the
-    // takeover/create branch so a fresh session and a takeover are judged alike. A DB error ends this HELLO: a session
-    // must never start with an unknown sanction state (that could open free text for a sanctioned account).
-    let lastSanctionMs;
-    try { lastSanctionMs = await latestSanctionMs(v.accountId); } catch (e) {
-      log.error('hello: loading the chat-gate sanctions failed', { err: e });
-      send(conn, encodeSystem(w, SYS.BACKOFF, R.backoffMs(1)));
-      conn.close(CLOSE.GOING_AWAY, 'db');
-      return;
-    }
-    if (conn.closed) return;
+    // Chat-gate sanctions are read by the final locked statement below, before
+    // any attach/takeover. An earlier copy was always overwritten by that result.
     // D1-6b: trust inputs are read (and an inactivity reset of ≥ TRUST_INACTIVE_DAYS applied) BEFORE the final fresh
     // re-read — and before this session's persist can stamp last_play_at. Any DB error ends the HELLO like a failed
     // loadPlayer: a session must never start on unknown trust inputs (§0.1 fail closed).
@@ -429,7 +420,7 @@ export function register(app) {
       }
       if (conn.closed) return;
     }
-    // R-1: everything above may have waited on the DB (loadPlayer → playtime.blocked → latestSanctionMs). The owner's
+    // R-1: everything above may have waited on the DB (loadPlayer → playtime.blocked → trust.inputs). The owner's
     // erase (and POST /v1/account/age) commit in between, so the row read at the start can be stale by now: a session
     // created here would show an erased account in the city, or one that has just declared 'u12', under the old rules.
     // ONE last read after the last await decides; from here to S.create/attach there is no await (except the optional
@@ -489,19 +480,32 @@ export function register(app) {
     // attaching the session. Erase, age lowering, or a ban that commits during
     // that await must never be followed by WELCOME from the earlier snapshot.
     let finalFresh, finalBanLeft, finalSanctionMs = 0;
-    const readFinalAccount = () => app.db.tx(async q => {
-      const row = await q.one('SELECT status, age_band FROM accounts WHERE id = $1 FOR UPDATE', [v.accountId]);
-      const sanction = await q.one(`SELECT max(until) FILTER (WHERE kind = 'ban') AS ban_until,
-          bool_or(kind = 'ban' AND until IS NULL) AS permanent_ban,
-          max(starts_at) AS starts_at FROM sanctions
-        WHERE account_id = $1 AND revoked_at IS NULL AND kind IN ('mute','shadow','ban')`, [v.accountId]);
+    const readFinalAccount = async () => {
+      // F3 review candidate, not cleared for integration: MATERIALIZED cannot
+      // refresh the snapshot after a lock wait (see docs/J2F_REPORT.md and the
+      // PostgreSQL lock-wait regression). PGlite alone cannot certify that case.
+      // One implicit transaction/round trip. The MATERIALIZED CTE locks the same
+      // account row as before; the correlated aggregate cannot multiply rows or
+      // turn an absent account into a non-null row. Keep expired sanctions in
+      // starts_at (chat policy), but only a live/permanent ban denies admission.
+      const row = await app.db.one(`WITH final_account AS MATERIALIZED (
+          SELECT id, status, age_band FROM accounts WHERE id = $1 FOR UPDATE
+        )
+        SELECT a.status, a.age_band, s.ban_until, s.permanent_ban, s.starts_at
+        FROM final_account a CROSS JOIN LATERAL (
+          SELECT max(until) FILTER (WHERE kind = 'ban') AS ban_until,
+            bool_or(kind = 'ban' AND until IS NULL) AS permanent_ban,
+            max(starts_at) AS starts_at
+          FROM sanctions WHERE account_id = a.id AND revoked_at IS NULL AND kind IN ('mute','shadow','ban')
+        ) s`, [v.accountId]);
+      const sanction = row;
       const until = sanction?.ban_until ? new Date(sanction.ban_until).getTime() : 0;
       const startsAt = sanction?.starts_at ? new Date(sanction.starts_at).getTime() : 0;
       const clockNow = now();
       return { row, sanctionMs: Number.isFinite(startsAt) ? startsAt : 0,
         ban: sanction?.permanent_ban ? GW.BAN_FOREVER
           : Number.isFinite(until) && until > clockNow ? Math.max(1, Math.min(GW.BAN_FOREVER, Math.ceil((until - clockNow) / 1000))) : 0 };
-    });
+    };
     try {
       ({ row: finalFresh, ban: finalBanLeft, sanctionMs: finalSanctionMs } = await readFinalAccount());
     } catch (e) {
@@ -570,7 +574,7 @@ export function register(app) {
       return;
     }
     freshBand = finalFresh.age_band ?? null;
-    lastSanctionMs = finalSanctionMs;
+    const lastSanctionMs = finalSanctionMs;
     if (!canAdmitBand(finalFresh.age_band ?? null)) {
       mHello.inc(1, { r: 'age' });
       send(conn, encodeSystem(w, SYS.KICK, KICK_REASON.ADMIN));
@@ -1011,14 +1015,17 @@ export function register(app) {
     if (!s.bChat.take(performance.now())) {
       rateDrop(conn, s);
       const retryAfterMs = s.bChat.retryAfterMs(performance.now());
-      // Keep safety screening alive under rate rejection, with its own bounded CPU budget.
-      const safety = s.bChatSupport ||= new TokenBucket(GW.CHAT_SUPPORT_PER_S, GW.CHAT_SUPPORT_BURST);
-      if (safety.take(performance.now())) {
-        try {
-          const res = chat().handleRateLimited(s, channel, text, retryAfterMs);
-          if (res?.support) send(conn, encodeEvent(w, EVENT.SUPPORT_LINE, []));
-        } catch (e) { log.error('chat rate support failed', { err: e }); }
-      }
+      // Ordinary drops must not exhaust the distress budget. Only candidates from
+      // the shared vocabulary may spend a token and enter the full filter/report path.
+      try {
+        if (chat().maySelfHarm(text)) {
+          const safety = s.bChatSupport ||= new TokenBucket(GW.CHAT_SUPPORT_PER_S, GW.CHAT_SUPPORT_BURST);
+          if (safety.take(performance.now())) {
+            const res = chat().handleRateLimited(s, channel, text, retryAfterMs);
+            if (res?.support) send(conn, encodeEvent(w, EVENT.SUPPORT_LINE, []));
+          }
+        }
+      } catch (e) { log.error('chat rate support failed', { err: e }); }
       send(conn, encodeEvent(w, EVENT.CHAT_REJECTED, [CHAT_CODE.RATE, retryAfterMs]));
       return;
     }

@@ -32,6 +32,17 @@ const samples = [], clients = [], queryCounts = new Map();
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const quantile = (values, q) => [...values].sort((a, b) => a - b)[Math.max(0, Math.ceil(values.length * q) - 1)];
 const stats = values => ({ p50: quantile(values, 0.5), p95: quantile(values, 0.95), max: Math.max(...values) });
+async function hostLoad() {
+  const read = () => os.cpus().map(cpu => ({ idle: cpu.times.idle, total: Object.values(cpu.times).reduce((a, b) => a + b, 0) }));
+  const first = read(), began = performance.now();
+  await sleep(1000);
+  const last = read();
+  const idle = last.reduce((sum, cpu, i) => sum + cpu.idle - first[i].idle, 0);
+  const total = last.reduce((sum, cpu, i) => sum + cpu.total - first[i].total, 0);
+  return { at: new Date().toISOString(), sampleMs: performance.now() - began,
+    busyPercent: total ? 100 * (1 - idle / total) : null, logicalCpus: last.length,
+    availableParallelism: os.availableParallelism(), loadAverage: os.loadavg() };
+}
 function query(sql) {
   const sample = scope.getStore();
   if (!sample || sample.done) return;
@@ -98,10 +109,15 @@ try {
       simulatedPoolPeak = Math.max(simulatedPoolPeak, active);
       try { return await fn(); } finally { if (waiting.length) waiting.shift()(); else active--; }
     }
-    const step = async (sql, fn) => { query(sql); await sleep(delayMs); return fn(); };
+    const step = async (sql, fn, countQuery = true) => { if (countQuery) query(sql); await sleep(delayMs); return fn(); };
     const wrap = db => Object.fromEntries(['one', 'query', 'exec'].map(key => [key, (sql, ...rest) => step(sql, () => db[key](sql, ...rest))]));
     const original = Object.fromEntries(['one', 'query', 'exec', 'tx'].map(key => [key, app.db[key].bind(app.db)]));
-    for (const key of ['one', 'query', 'exec']) app.db[key] = (...values) => permit(() => wrap(original)[key](...values));
+    for (const key of ['one', 'query', 'exec']) app.db[key] = (sql, ...rest) => {
+      // Count at submission, like pg's facade, not after a pool slot is granted.
+      // Otherwise asynchronous trust writes queued before WELCOME disappear.
+      query(sql);
+      return permit(() => step(sql, () => original[key](sql, ...rest), false));
+    };
     app.db.tx = fn => permit(() => original.tx(async q => {
       await step('BEGIN', () => {});
       try { const value = await fn(wrap(q)); await step('COMMIT', () => {}); return value; }
@@ -109,6 +125,14 @@ try {
     }));
   }
   const handlers = app.get('gateway').handlers, originalMessage = handlers.message;
+  // Fixtures are fresh sessions: mark the point after ALL awaited admission
+  // statements, before create/attach starts asynchronous trust persistence.
+  const sessions = app.get('sessions'), originalCreate = sessions.create;
+  sessions.create = function (...args) {
+    const sample = scope.getStore();
+    if (sample) sample.awaitedRoundTrips = sample.roundTrips;
+    return originalCreate.apply(this, args);
+  };
   handlers.message = function (conn, packet, ...rest) {
     if (new Uint8Array(packet.buffer || packet, packet.byteOffset || 0, packet.byteLength)[0] !== C2S.HELLO) return originalMessage.call(this, conn, packet, ...rest);
     const sample = { roundTrips: 0, done: false, serverMs: null }, began = performance.now();
@@ -125,6 +149,14 @@ try {
     clients.push(client);
     return client;
   }));
+  const loadBefore = await hostLoad();
+  // Leave a reviewable preflight record and let the caller wait for an idle
+  // host. PGlite is a scheduling model, never a local-Postgres acceptance run.
+  if (driver === 'pg' && loadBefore.busyPercent > 25) {
+    await fs.mkdir(path.dirname(out), { recursive: true });
+    await fs.writeFile(out, JSON.stringify({ driver, loadBefore, refused: 'host CPU > 25%; wait for idle and rerun' }, null, 2) + '\n');
+    throw new Error(`Host CPU ${loadBefore.busyPercent.toFixed(1)}% busy; wait for idle and rerun`);
+  }
   const issued = fixture.map(row => {
     const ticket = app.get('tickets').issue(row.id, 2);
     app.get('queue').reserve(ticket.nonce, row.id, ticket.exp);
@@ -142,13 +174,25 @@ try {
   if (samples.length !== count || samples.some(s => !s.done)) throw new Error('Incomplete server-side WELCOME samples');
   const elapsed = performance.now() - wallStart;
   const roundTrips = samples.map(s => s.roundTrips);
+  const awaited = samples.map(s => s.awaitedRoundTrips);
+  if (awaited.some(n => !Number.isInteger(n))) throw new Error('Missing admission statement boundary');
+  const statements = Math.max(...awaited);
   result = { at: new Date().toISOString(), revision: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(),
     baseSourceOverlay: process.env.J2_BASE === '1', driver, version, clients: count, poolMax: config.db.poolMax,
+    loadBefore, sourceRevision: process.env.J2_SOURCE_REVISION || null,
+    workingTreeChanges: execFileSync('git', ['diff', '--name-only'], { cwd: root, encoding: 'utf8' }).trim().split('\n').filter(Boolean),
     delayPerQueryMs: delayMs, ...(driver === 'pglite' ? { simulatedPoolPeak, limitation: 'PGlite serializes execution; the 8-slot admission pool and 100ms/query RTT are simulated.' } : {}),
     latencyDefinition: 'client HELLO send to WELCOME receipt; all sockets open before concurrent HELLO; fresh sessions after restart; no READY',
     roundTripDefinition: 'SQL issued during admission before WELCOME, including BEGIN/COMMIT and asynchronous trust writes; not all are sequential awaits',
     poolState: 'connections established, admission caches cold', welcomeMs: stats(latencies), serverMs: stats(samples.map(s => s.serverMs)),
     dbRoundTripsPerHello: { ...stats(roundTrips), mean: roundTrips.reduce((a, b) => a + b, 0) / count, total: roundTrips.reduce((a, b) => a + b, 0) },
+    awaitedDbRoundTripsPerHello: stats(awaited),
+    modelFloor: { rttMs: 100, sequentialStatements: statements, singleHelloMs: statements * 100,
+      allClientsWorkMs: awaited.reduce((a, b) => a + b, 0) * 100 / pool,
+      p95WorkLowerBoundMs: Math.ceil(count * 0.95) * Math.min(...awaited) * 100 / pool,
+      fixedWaveP95Ms: Math.ceil(Math.ceil(count * 0.95) / pool) * statements * 100,
+      fixedWaveMaxMs: Math.ceil(count / pool) * statements * 100,
+      note: 'Work bound assumes ideal concurrency; fixed waves are a scheduling example. Neither includes DB/JS work or PGlite transaction serialization.' },
     queries: [...queryCounts].map(([sql, total]) => ({ sql, total, perHello: total / count })),
     elapsedMs: elapsed, clientWelcomeMs: latencies, admissionSamples: samples, thresholdMet: quantile(latencies, 0.95) <= 1000 };
   await fs.mkdir(path.dirname(out), { recursive: true });

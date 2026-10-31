@@ -1,7 +1,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
-import { Writer, encodeChat } from '../../js/shared/codec.js';
+import { Writer, encodeChat, decodeS2C } from '../../js/shared/codec.js';
 import { S2C, EVENT, CHAT_CODE, CHANNEL } from '../../js/shared/protocol.js';
 
 // Count the real filter and private report path without adding production test hooks.
@@ -92,4 +92,51 @@ test('J2: dropped ordinary chat and addresses never enter the support report pat
   assert.equal(calls.report, beforeReport);
   assert.equal(sender.c.all.some(m => m.op === S2C.EVENT && m.type === EVENT.SUPPORT_LINE), false);
   assert.equal(sender.c.all.some(m => m.op === S2C.CHAT), false);
+});
+
+test('J2F: ordinary dropped lines cannot drain the next self-harm support token', async t => {
+  const sender = await player(t, 'NguoiGuiBon'), peer = await player(t, 'NguoiNhanBon');
+  const alert = t.mock.method(server.app.get('alerts'), 'send', async () => true);
+  const beforeFilter = calls.filter, beforeReport = calls.report;
+  for (const line of ['haha', 'chán quá', 'chào mọi người']) {
+    sender.c.chat(line);
+    const rejected = await sender.c.wait(m => m.op === S2C.EVENT && m.type === EVENT.CHAT_REJECTED);
+    assert.equal(rejected.args[0], CHAT_CODE.RATE);
+  }
+  sender.c.chat('mình muốn tự tử');
+  const rejected = await sender.c.wait(m => m.op === S2C.EVENT && m.type === EVENT.CHAT_REJECTED);
+  assert.equal(rejected.args[0], CHAT_CODE.RATE);
+  await sender.c.wait(m => m.op === S2C.EVENT && m.type === EVENT.SUPPORT_LINE, 1000);
+  await sleep(150);
+  assert.equal(calls.filter - beforeFilter, 1);
+  assert.equal(calls.report - beforeReport, 1);
+  assert.equal(alert.mock.calls.filter(c => c.arguments[0] === 'selfharm').length, 1);
+  for (const p of [sender, peer]) assert.equal(p.c.all.some(m => m.op === S2C.CHAT), false);
+});
+
+test('J2F: 1000 ordinary dropped lines do not run the full filter or spend support tokens', async t => {
+  const sender = await player(t, 'NguoiGuiNam');
+  const beforeFilter = calls.filter, beforeReport = calls.report;
+  const handlers = server.app.get('gateway').handlers, conn = sender.session.conn;
+  const lines = ['haha', 'chán quá', 'chào mọi người', 'mình đang chơi', 'nhà có 3 anh lớn'];
+  const packets = lines.map(text => encodeChat(new Writer(1024), CHANNEL.SAY, text));
+  const send = t.mock.method(conn, 'send', () => true);
+  const clock = t.mock.method(performance, 'now', () => 1000);
+  try {
+    for (let i = 0; i < 1000; i++) handlers.message(conn, packets[i % packets.length], true);
+  } finally { clock.mock.restore(); }
+  assert.equal(calls.filter, beforeFilter);
+  assert.equal(calls.report, beforeReport);
+  const replies = send.mock.calls.map(({ arguments: [bytes] }) => decodeS2C(bytes));
+  // The independent abuse guard closes the connection at 501 drops. Later
+  // packets are ignored; every processed CHAT still gets RATE, never support/SAY.
+  const rejected = replies.filter(m => m.op === S2C.EVENT);
+  assert.equal(rejected.length, 501);
+  for (const message of rejected) {
+    assert.equal(message.type, EVENT.CHAT_REJECTED);
+    assert.equal(message.args[0], CHAT_CODE.RATE);
+  }
+  assert.equal(replies.some(m => m.op === S2C.CHAT), false);
+  assert.equal(sender.session.bChatSupport, undefined, 'ordinary drops never allocate or spend the support bucket');
+  await sleep(150);
 });
