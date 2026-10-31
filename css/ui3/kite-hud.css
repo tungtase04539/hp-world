@@ -22,7 +22,7 @@
 #kiteHud .kite-controls button { white-space:nowrap; display:flex; justify-content:center; align-items:center; gap:8px; min-height:48px; padding:0 16px; border-radius:var(--radius-pill); }
 #kiteHud .kite-controls .kite-reel { background:var(--accent); color:var(--on-accent); }
 #kiteHud kbd { font:700 14px/20px var(--font-data); padding:1px 6px; border:1px solid var(--line); border-radius:8px; }
-body.kite-active :is(#ctxBtn,#hud-left,#hud-right,#hud-bottom,#hud-save,#hud-map,#hud-objective,#resident-coach,#prompt,#banner,#map2Turn,#map2mini,.u3-pc-quickbar,.u3-pc-ridebar,.u3-pc-vehicle-card) { display:none !important; }
+body.kite-active :is(#ctxBtn,#experienceHelp,#hud-left,#hud-right,#hud-bottom,#hud-save,#hud-map,#hud-objective,#resident-coach,#prompt,#banner,#map2Turn,#map2mini,.u3-pc-quickbar,.u3-pc-ridebar,.u3-pc-vehicle-card) { display:none !important; }
 body.kite-active:not(:has(#kiteHud .coach-target)) #coach-overlay { display:none !important; }
 body.kite-active #hud-top { left:auto !important; right:12px !important; top:16px !important; background:transparent !important; }
 body.kite-active #hud-top :is(#hud-top-body,.hud-toggle) { display:none !important; }
