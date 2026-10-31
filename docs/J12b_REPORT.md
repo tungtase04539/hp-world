@@ -181,3 +181,213 @@ Trên SwiftShader, ở một số góc nhìn gần hướng đông và FOV kho�
 Steering/mode chưa đồng bộ; cần schema cột trước khi truyền trạng thái thật. Progress chỉ theo J12a hoặc RAM, chưa có endpoint server. Chạy lại server PGlite và cảnh TIER3 với bộ asset full. J4 cần xử lý mặt nước hai tam giác khi camera ngước lên; kiểm lại các góc đó sau khi gộp. Duyệt mỹ thuật các cặp so sánh. Xử lý rõ ngoại lệ alias square 66,91 m so với ngưỡng 60 m; bản này ưu tiên điểm sạch cây và discover hợp lệ, không tự sửa cây/bản đồ để lách tiêu chí.
 
 STATUS: NO-GO: alias square vượt 60 m; lỗi mặt nước nền khi ngước máy cần J4; TIER3 sạch lỗi cần asset full, PGlite và duyệt mỹ thuật trên host.
+
+## J12bF — vòng sửa 31/10/2026
+
+Đã sửa camera, vật liệu, HUD và tên bãi trong phạm vi được giao; không đổi mô phỏng, gió, tiêu chí bãi/vật cản, lease, hook, lazy loading hoặc ngân sách. **Chưa đạt toàn bộ nghiệm thu:** F8 yêu cầu báo trước 3 giây trong khi mô hình đã khóa hạ từ 18 m sau 1,90 giây; hộp thiếu asset full và các object Git lịch sử để chứng minh đúng revision yêu cầu. Đây là kết luận của vòng J12bF; các dòng trạng thái J12b phía trên là lịch sử.
+
+Hộp thực nhận `ad0ba9b (base)`. `git cat-file -t a138ac0d`, `3df64070`, `c979fdf9` đều trả128: Not a valid object name (`j12bF/git-base-objects.json`). Vì vậy mọi số **trước** dưới đây là trên cây đầu vào ad0ba9b; không gán chúng cho các SHA không có. Đã kiểm bốn sửa host có sẵn: wind base3.2, route prompt legacy85m, ẩn experienceHelp, regex CRLF. `base-host-fixes.json` chứng minh wind/install/sim/obst/mapdata/dot2 không đổi byte.
+
+Bằng chứng ở `/work/evidence/j12bF/` và `/work/evidence/quality/`; một progress duy nhất `j12bF/PROGRESS.md`. Không cài gói, không tác tử con, không push/deploy. Không có node_modules server; không báo DB/lease integration đã chạy.
+
+### Từng phát hiện và hồi quy
+
+| Finding | Nguyên nhân | Thay đổi | Trước → sau / đo |
+|---|---|---|---|
+| F1 | Fit rộng95–100°, đồng trục che đuôi/dây; canopy trên tia nhìn. | Cap68°, nhìn60%, lệch±.45 với dead band±.18; kiểm thân cây tại5/10/15m, r3.5; thử boom9/7.5/6 trước góc tránh rộng. PC thu tới6 trước tăng lens khi thiếu khung. Touch giữ9 khi vùng chân cần; mép chừa30px. Giấy/nan có floor30/32px, scale1–2; không đổi vị trí bay/đuôi. | camera + materials: đỏ→xanh; bảng12ảnh dưới, ray tree instances và silhouette thật, không tính đuôi vào chiều cao cánh. |
+| F2 | Mặt giấy phía người chơi chỉ có Lambert bóng tối. | Cộng diffuseColor.rgb ×.55×(1−uKiteNight) sau lights_fragment_end; giữ night emission; tối đa.04 thêm cho mực tối qua tone curve (cream không nâng); cache v2. | Shader đỏ→xanh; bảng luminance9×9, before/after/P4/_check PNG. |
+| F3 | Sprite/core kích thước thế giới thành chấm2–4px. | Offset ×max(1,−viewZ×.02); energy.85, RGB(1,.70,.28), core±.05 TIER≥1; bù halo20 CSS px (TIER0:28px) vì .02 riêng chỉ6–10px. | Shader/geometry/floor đỏ→xanh; pixel A/B quầng, tier0/1/3; vẫn2 draw own, không Light. |
+| F4 | Dây LineBasic trắng không theo đêm. | Hai Color cache #e9dbc0→#6b6359, opacity.84→.55 theo NIGHT_U; fog giữ. | Lerp endpoints/midpoint/identity đỏ→xanh; crop đêm3×. |
+| F5 | Đuôi rộng.06m thành các nét rời. | Half-width.05×max(1,distance/20), sửa buffer tại chỗ;16 đoạn giữ. | Width/buffer identity đỏ→xanh; crop30m ngày/đêm PC/phone. |
+| F6 | endFlight trả camera/FOV ngay trong lúc diều đang thu. | Giữ camera1s/2s; vướng giữ.8s trước thu; sau đó ease-out cubic.6s. Reduced motion fade.15s; lối đổi cảnh trả ngay. Dây bám vị trí diều và chiều dài còn lại. | Fake-clock return/hold/immediate/reduced đỏ→xanh; hai ảnh va chạm thật inView. |
+| F7 | Toast dùng mặc định check-circle. | warning cho tangled/landed/weather/lease, info cooldown;2600ms. | Fake game đỏ→xanh; component thật trong Chromium: check-circle trước,4 warning/1 info sau. |
+| F8 | HUD đợi sim chuyển stall. | Báo W<Wmin và lowTime>.2; giữ1.5s sau hồi gió. Không đổi sim. | Hai test đỏ→xanh cho báo sớm/hold; đo18m: lead1.617s, KHÔNG đạt3s. Browser tương tự; xem bảng sự cố. |
+| F9 | Fit điểm tâm bỏ qua vùng ngón tay. | Foot touch y≥−.35, x≤.15; chỉnh aim trước FOV; PC foot−.65. | Real camera hook đỏ→xanh;12ảnh avatar bbox không giao nút/pad; rects đầy đủ trong JSON. |
+| F10 | Focus touch giữ lại, ring token khác hệ. | Release blur; :focus-visible2px accent + bg; coarse focus không visible bỏ outline. | Fake DOM đỏ→xanh; touch frame kế tiếp none/false; Tab solid2px accent, PNG. |
+| F11 | Pill Lái không có vùng nhấn hay phản hồi. | Hai well56px, chevron26px stroke1.75 currentColor tự vẽ; caption13px/600; VI/EN, aria-pressed, drag phụ, coach giữ. | DOM VI/EN press/release/cancel/blur đỏ→xanh; P6b portrait/landscape/PC cả2theme. |
+| F12 | Text touch12px thấp hơn type scale. | Button13px/600, place14px; stat Gió thêm6px, tên dài wrap. | Browser mọi text HUD scrollWidth≤clientWidth; JSON không overflow; HUD dưới18%/10%. |
+| F13 | Generator luôn thêm chỉ số thô. | Một bãi bỏ hậu tố; nhiều bãi “· bãi N”/“· field N”; chỉ chạy generator. | Tên duy nhất/single-index đỏ→xanh; hai lượt sinh byte-identical;65id/position/r không đổi. |
+| F14 | Dây sáng/aliased ở TIER1 phone. | TIER≤1 day alpha.6, nhân hệ số đêm.55/.84; không thêm draw. | Lerp low-tier đỏ→xanh; crop phone TIER1 ngày/đêm3×. |
+| F15 | Hai progress chỉ khác chữ hoa/thường làm opener từ chối. | Chỉ j12bF/PROGRESS.md; kiểm casefold toàn cây, không symlink/dependency/asset repo mới. | check-evidence.py → OK; evidence-paths.log; archive dưới50MB. |
+
+### Camera: phép chiếu và vùng an toàn
+
+Main shots: solo, `quality=lite&qa=1&weather=clear&timefreeze=1&aq=0&qaTier=1`; PC1280×720 DPR1, phone390×844 DPR3/touch. Clock QA cố định rồi tiến đơn điệu; **không override gió**. Mỗi lượt dùng input nhả tới30,5m và lái cảhai hướng; khi clear gust làm phóng thất bại thì thả lại đúng cooldown, lưu mọi attempt. SwiftShader chỉ kiểm chức năng/hình học, không báo FPS hay thời gian khung.
+
+Ba điểm: square(−6,91), Nguyễn Du bãi1(510,−186), Cấm bãi1(498,−1440). “Cánh” là outline giấy thật chiếu ra CSS px (TIER0 bỏ vùng trong suốt), không cộng đuôi. Sag là khoảng cách trung điểm dây tới đoạn tay→diều. Tia camera→tâm diều raycast trên tree InstancedMesh; bbox avatar bảo thủ từ Three.Box3, so mọi rect nút/pad. JSON giữ số chưa làm tròn, rects và input traces.
+
+| Ảnh / nơi–giờ–máy | FOV° | Cánh CSSpx | Sag px | Tree hits | Overlap | Quad halo px |
+|---|---|---|---|---|---|---|
+| square-day-pc | 60.00 | 29.97 | 6.89 | 0 | 0 | — |
+| square-night-pc | 60.00 | 29.99 | 19.55 | 0 | 0 | 20.06 |
+| garden-day-pc | 60.00 | 29.98 | 16.27 | 0 | 0 | — |
+| garden-night-pc | 60.00 | 29.99 | 17.44 | 0 | 0 | 20.07 |
+| river-day-pc | 62.61 | 29.98 | 7.16 | 0 | 0 | — |
+| river-night-pc | 60.00 | 29.98 | 13.87 | 0 | 0 | 20.47 |
+| square-day-phone | 68.00 | 31.97 | 8.29 | 0 | 0 | — |
+| square-night-phone | 68.00 | 31.97 | 14.48 | 0 | 0 | 21.38 |
+| garden-day-phone | 68.00 | 31.96 | 10.24 | 0 | 0 | — |
+| garden-night-phone | 60.00 | 31.98 | 11.83 | 0 | 0 | 20.76 |
+| river-day-phone | 68.00 | 31.97 | 6.22 | 0 | 0 | — |
+| river-night-phone | 66.30 | 31.96 | 7.28 | 0 | 0 | 21.36 |
+
+Nguồn: `pc-matrix.json`, `phone-matrix.json`, các PNG cùng tên. Các số halo ở bảng này là kích thước quad; vùng sáng nhìn thấy được đo độc lập ở bảng F3. Cánh đạt≥28PC/≥30phone; toàn silhouette ở trong màn. Camera đơn thuần chỉ cho khoảng20–28px trong các thử nghiệm, nên floor giấy/nan là bổ sung biểu diễn có giới hạn, cần art director xác nhận; không âm thầm tăng hằng size/model. Ép boom6 trên touch làm diều vượt mép khi cao (portrait: `phone-short-boom-rejected.json`; landscape: `diagnostic-short-boom-phone-ui.json`, `landscape-high-before.log`), nên giữ9 khi cần chân an toàn; trường hợp tránh cây vẫn thử6. Đây là ngoại lệ cụ thể với cách hiểu “luôn thu tới6” trong đề.
+
+### Màu giấy
+
+| Skin | Mặt nhìn | L10 | L16 | L21 | L10/texture | L16/texture | Đêm |
+|---|---|---|---|---|---|---|---|
+| sao | player | 183.44 | 219.33 | 136.69 | 95.4% | 114.1% | ≤16h |
+| sao | sun | 223.27 | 219.33 | 136.69 | 116.1% | 114.1% | ≤16h |
+| song | player | 66.21 | 106.45 | 41.45 | 82.0% | 131.8% | ≤16h |
+| song | sun | 113.03 | 106.45 | 41.45 | 139.9% | 131.8% | ≤16h |
+| phuong | player | 212.63 | 234.56 | 173.08 | 87.7% | 96.7% | ≤16h |
+| phuong | sun | 238.28 | 234.56 | 173.08 | 98.3% | 96.7% | ≤16h |
+
+L=.2126R+.7152G+.0722B trên8-bit sRGB; trung bình81px của ô9×9 giữa ảnh. Raycast UV từng pixel về đúng vùng texture để lấy mẫu tham chiếu. Material thật + đèn scene thật clone vào canvas256², cùng CustomToneMapping/exposure/outputColorSpace của game. Camera đối diện mặt giấy phía người chơi; mặt sun-side chọn theo dấu normal·sunDirection để không đo mép giấy gần song song tia nắng. Cảnh21h dùng cùng mặt sun-side của16h để so; không lấy pixel đèn cho bảng pigment. TIER1 và3 đều đủ81px/mẫu, min daytime lần lượt81.97% và81.08%; night≤16h ở cảhai. Hiệu chuẩn .55 riêng so với bù mực ở paper-calibration.json. Không đo FPS. `sail-luminance.json` chứa36 cặp before/after; bảng giấy màu dùng `pigment-luminance.json` nếu có (gold/navy/cream, tách quầng khỏi vùng đo), còn ảnh full sail giữ đèn.
+
+### Đèn và ngân sách
+
+| TIER | Máy | Glow width CSSpx | Glow height CSSpx | Dây m | Crop quality/ |
+|---|---|---|---|---|---|
+| 0 | pc | 23.00 | 15.00 | 30.5 | lantern-tier0-pc-3x.png |
+| 0 | phone | 23.67 | 14.67 | 30.5 | lantern-tier0-phone-3x.png |
+| 1 | pc | 15.00 | 14.00 | 30.5 | lantern-tier1-pc-3x.png |
+| 1 | phone | 16.00 | 14.00 | 30.5 | lantern-tier1-phone-3x.png |
+| 3 | pc | ≥50 (ROI) | ≥50 (ROI) | 30.5 | lantern-tier3-pc-3x.png |
+| 3 | phone | ≥50 (ROI) | ≥50 (ROI) | 30.5 | lantern-tier3-phone-3x.png |
+
+Đo A/B bật/tắt đúng uniform halo ở cùng camera/scene, vùng warm delta luma>4/255 và R>B+2. Crop3× dùng pixel thật. Quầng không phải mặt trăng. TIER0 sprite-only; TIER≥1 core và halo cùng geometry với cánh/đuôi, không Light.
+
+| TIER | Máy | Own calls/tris | Remote calls/tris | Remote cap |
+|---|---|---|---|---|
+| 0 | pc | 2 / 40 | 2 / 192 | 2 |
+| 0 | phone | 2 / 40 | 2 / 192 | 2 |
+| 1 | pc | 2 / 98 | 2 / 392 | 4 |
+| 1 | phone | 2 / 98 | 2 / 392 | 4 |
+| 3 | pc | 2 / 142 | 2 / 1136 | 8 |
+| 3 | phone | 2 / 142 | 2 / 1136 | 8 |
+
+Mỗi delta lặp3 cặp visible/hidden; render target64², cùng scene/camera. Giới hạn own:2calls/400tris TIER0,3/1500 TIER≥1; remote2calls, cap2/4/6/8. Các số trên chỉ chứng minh draw/geometry, không là đo hiệu năng GPU. TIER3 URL ép assets full, hộp chỉ có lite: lỗi404 asset nền được giữ nguyên trong errors-tier3-*.json, không redirect sang lite để làm xanh.
+
+### Sự cố, focus, bố cục
+
+| Máy | Cao đầu stall m | Báo sau s | Lead tới landed s | Tangle inView | Wind override tangle |
+|---|---|---|---|---|---|
+| pc | 18.038 | 0.267 | 1.633 | True | None |
+| phone | 18.047 | 0.333 | 1.567 | True | None |
+
+Stall riêng ép1,2m/s sau khi chờ độcao18±.15m, không lái/thu để đo; trả override=null sau đo. Node chính xác18m/L30: trước báo1.2167s, landed1.90s, lead.6833s; sau báo.2833s, landed1.90s, lead1.6167s. Hai lượt in số trong before-new-tests-final.log / after-new-tests-final.log. Tangle dùng va chạm vật cản thật, không gọi endFlight để giả va chạm; ảnh giữ khung trước thu. Main shots không dùng override.
+
+Ảnh ngang bổ sung phát hiện giấy bị strip số liệu che; camera nay chỉnh aim ngang trong vùng chân an toàn để giấy nằm cạnh strip284px. Hồi quy landscape-before-fit.log và landscape-high-before.log đỏ → landscape-after-fit.log xanh; ảnh hai theme được chụp lại, không sửa cảnh/ẩn HUD. Ở844×390, trần scale2× giới hạn cánh còn25,65px; ngưỡng30CSSpx đã kiểm trên phone390×844 đúng ma trận yêu cầu. Touch “Nhả dây”: frame kế tiếp outline-style=none, focus=false; Tab: solid2px accent; reduced motion transition0s. HUD portrait≈14.0%, landscape14.883%, PC≈5.45%. Kiểm thêm đúng bất đẳng thức scrollWidth≤clientWidth, không dung sai:22 phần tử chữ ×12 cấu hình phone (3bãi ×2giờ ×dọc/ngang), tất cả không overflow (`strict-phone-text.json`); đây là component HUD thật với CSS/theme đang dùng trong trang. Toast visual dùng module ui.js thật trong trang component riêng, vì HUD router của world đã pause có thể giữ FIFO ordinary notice ở hud-hint-muted; không sửa ui.js/router để chụp. `toast-checks.json` xác nhận href sprite và nội dung từng reason.
+
+### Tên bãi và sinh lại
+
+| Khu | Số bãi | Tên VI sau / mẫu |
+|---|---|---|
+| Quảng trường Nhà hát lớn | 1 | Quảng trường Nhà hát lớn |
+| Bãi cỏ Cầu Hoàng Văn Thụ | 4 | Bãi cỏ Cầu Hoàng Văn Thụ · bãi 1…4 |
+| Công viên Phố Cầu Bính | 4 | Công viên Phố Cầu Bính · bãi 1…4 |
+| Bãi cỏ Phố Cầu Bính | 3 | Bãi cỏ Phố Cầu Bính · bãi 1…3 |
+| Bãi ven sông Tam Bạc | 4 | Bãi ven sông Tam Bạc · bãi 1…4 |
+| Công viên Đường Lê Thánh Tông | 4 | Công viên Đường Lê Thánh Tông · bãi 1…4 |
+| Công viên Đường Lê Hồng Phong | 3 | Công viên Đường Lê Hồng Phong · bãi 1…3 |
+| Bãi cỏ Phố Lạch Tray | 4 | Bãi cỏ Phố Lạch Tray · bãi 1…4 |
+| Bãi cỏ Phố Trần Nguyên Hãn | 3 | Bãi cỏ Phố Trần Nguyên Hãn · bãi 1…3 |
+| Công viên Phố Trần Nguyên Hãn | 1 | Công viên Phố Trần Nguyên Hãn |
+| Công viên Phố Lạch Tray | 4 | Công viên Phố Lạch Tray · bãi 1…4 |
+| Bãi cỏ Đường Lê Quang Đạo | 4 | Bãi cỏ Đường Lê Quang Đạo · bãi 1…4 |
+| Bãi ven sông Cấm | 4 | Bãi ven sông Cấm · bãi 1…4 |
+| Vườn hoa Nguyễn Du | 4 | Vườn hoa Nguyễn Du · bãi 1…4 |
+| Vườn hoa An Biên | 1 | Vườn hoa An Biên |
+| Vườn hoa Tố Hữu | 4 | Vườn hoa Tố Hữu · bãi 1…4 |
+| Công viên Phố Lê Lai | 3 | Công viên Phố Lê Lai · bãi 1…3 |
+| Công viên Phố Bạch Đằng | 3 | Công viên Phố Bạch Đằng · bãi 1…3 |
+| Vườn hoa Nguyễn Bỉnh Khiêm | 2 | Vườn hoa Nguyễn Bỉnh Khiêm · bãi 1…2 |
+| Bãi cỏ Phố Bạch Đằng | 1 | Bãi cỏ Phố Bạch Đằng |
+| Công viên Phố Nguyễn Đức Cảnh | 1 | Công viên Phố Nguyễn Đức Cảnh |
+| Vườn hoa Nguyễn Văn Trỗi | 1 | Vườn hoa Nguyễn Văn Trỗi |
+| Vườn hoa Kim Đồng | 1 | Vườn hoa Kim Đồng |
+| Bãi cỏ Phố Lê Lai | 1 | Bãi cỏ Phố Lê Lai |
+
+65 tên VI/EN duy nhất;26core/39cityx, tất cảid/x/z/r không đổi. `renamed-spots.json` liệt kê đủ65 mapping VI/EN trước/sau. Id square và legacy alias giữ. Generator chạy hai lần cùng SHA256; obstacles byte-identical với base; `generated-sha256.txt`, `generator-check.log`. Không sửa tay mapdata hay generated files.
+
+### Kiểm thử, giới hạn môi trường, scope
+
+| Lệnh | Trước (cây đầu vào) | Sau |
+|---|---|---|
+| node --test tests/j12bF_*.test.mjs | 20 tests /20 fail | 20 pass |
+| F13 name test | 1 fail | 1 pass |
+| node --test tests/j12b_*.test.mjs tests/j12bF_*.test.mjs tests/life2.test.mjs tests/discover.test.mjs tests/act_style_b_hobby.test.mjs | 44 pass | 65 pass |
+| node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/*.test.mjs | 766 /749 pass /15 fail /2 skip | 787 /770 pass /15 fail /2 skip |
+| CRLF copy j12b + j12bF | — | 45 pass |
+| node tools/gen_kite_spots.mjs && git diff --exit-code js/shared/kite_spots.js js/hobby/kite_obst.js | — | exit0 |
+| node --expose-gc allocation guard,10.000 steps | — | -23096 bytes <65.536 |
+| Allocation trên bản CRLF,10.000 steps | — | -22936 bytes <65.536 |
+| Static // @frame, LF + CRLF | — | pass |
+
+Raw logs: `before-new-tests-final.log`, `before-spots.log`, `base-targeted.log`, `base-all.log`, `final-targeted.log`, `final-all.log`, `final-crlf.log`, `frame-static.log`, `allocation.json`, `allocation-crlf.json`. Mỗi test hành vi mới thực sự chạy đỏ trên cây trước; không dùng mô phỏng kết quả test. Không có lỗi mới trong full-suite;15 tên lỗi nền chính xác dưới đây (nguyên nhân và vị trí trùng bảng J12b phía trên, bằng chứng mới ở cảhai log):
+
+- Esc and forced room/home closure release only dialogue ducking, cancel speech, and skip completion
+
+- activities retain actual state counts and every authored coach key
+
+- dialogue adds a social line, keeps original story lines, language and completion action
+
+- first page code transfer delta stays under 10 KiB and art references have provenance
+
+- front door pictures and OG art match approved provenance
+
+- invitation uses the site mode and preserves legal, age, identity and boot hooks
+
+- phone contact, call and quest labels have EN paths
+
+- rollback SQL on PostgreSQL preserves unrelated JSONB and permits app-role cleanup twice
+
+- rollback executes recovery in order when cleanup fails (all production calls stubbed)
+
+- rollback executes recovery in order when cleanup succeeds (all production calls stubbed)
+
+- save reminder waits behind cinematic and dismisses normally after ride without intercept deadlock
+
+- tests/ld_queue_frontage.test.mjs
+
+- tests/ld_queue_server.test.mjs
+
+- tests/ui3_brand.test.mjs
+
+- tests/wave7_atlas.test.mjs
+
+Không thể chứng minh các lỗi này cũng fail ở3df64070 vì object không tồn tại; không đánh tráo cây đầu vào thành3df64070. Lỗi nền gồm ws/PGlite/sharp thiếu, Chrome Windows/PowerShell, git object/asset thiếu và các stub/copy ngoài phạm vi. Không cài package hay sửa test ngoài allow-list.
+
+| Browser log | pageerror | console.error | Failed requests raw | Lazy modules trước bay |
+|---|---|---|---|---|
+| pc-errors | 0 | 0 | 2 | 0 |
+| phone-errors | 0 | 0 | 3 | 0 |
+| landscape-errors | 0 | 0 | 1 | 0 |
+| errors-tier0-pc | 0 | 0 | 0 | 0 |
+| errors-tier0-phone | 0 | 0 | 1 | 0 |
+| errors-tier3-pc | 0 | 9 | 12 | 0 |
+| errors-tier3-phone | 0 | 10 | 13 | 0 |
+
+Các lượt lite có0 pageerror,0 console.error và0 HTTP≥400; các request ERR_ABORTED do tải/streaming nền vẫn được tính và giữ trong log, cũng có trên baseline (`base-browser-open.json`, base-smoke/summary.json). Vì yêu cầu viết “0 failed same-origin requests”, không chứng nhận điều kiện tuyệt đối này. Không có kite_world.js/kite_obst.js/kite-hud.css trước chuyến bay đầu. Chưa chứng nhận lượt full TIER3 sạch khi thiếu full GLB.
+
+`git diff --stat a138ac0d` không chạy được vì thiếu object; `allowed-files.json`/`diff-stat-input.txt` kiểm fallback ad0ba9b, chỉ các file được phép. Không sửa server, dot2, main, world, terrain, trees, mapdata, networking, fish, config, symlink hoặc asset. `git diff --check` sạch. F15: `python3 /work/evidence/j12bF/check-evidence.py` in đúng:
+
+```text
+OK
+```
+
+Kiểm nghiệm thu tổng hợp: `acceptance.json` / `acceptance-check.log` còn đúng ba mục chưa đạt: `F8_required_three_seconds`, `strict_browser_zero`, `historical_refs`. Các mục camera, màu giấy, đèn, budget, tangle, focus, HUD, lazy loading, phạm vi file và case-path đều đạt. Dung lượng bằng chứng khoảng 40.4 MB, dưới50 MB.
+
+### Ảnh, tự đánh giá và bàn giao host
+
+Danh sách gốc:12 matrix PNG square/garden/river × day/night × pc/phone; tangle-*.png, stall-*.png; hud-landscape-16/21.png; lantern-tier{0,1,3}-{pc,phone}.png; sail-*.png và pigment-*.png. Danh sách tấm ghép ở `quality-files.json`: camera trước/sau, sail trước/sau và P4/_check, P6b portrait/landscape/PC hai theme, focus, toasts, crop3× dây/đuôi/lantern. Artboard P4/P6b được mở từ HTML đính kèm trong Chromium; support.js chỉ ánh xạ asset/font offline, không sửa attachment;7/7 ảnh P4 và6/6 ảnh P6b tải được.
+
+Mọi chevron mới tự vẽ path `M15 6l-6 6 6 6` / `M9 6l6 6-6 6`, currentColor, stroke1.75,26px; inline SVG không text. Không có raster/icon tải ngoài hay thương hiệu mới. Các skin/design tham chiếu chỉ từ activities3d có MANIFEST/DECISIONS; không đổi artwork sở hữu. PNG đối chiếu chỉ crop/scale/ghép và ghi nhãn, không retouch cảnh hay thay nền.
+
+Tự đánh giá: cánh sáng hơn phía người chơi, đuôi liền và tách dây, đèn ấm đọc được, dây đêm bớt trắng; HUD có well/feedback rõ theo P6b và giữ type scale. Floor giấy/nan và halo là điều chỉnh khả năng đọc thêm ngoài công thức đơn thuần, cần duyệt cảm giác tỷ lệ trên GPU thật. Bố cục portrait có lúc diều gần mép, đã chừa30px; cần kiểm thao tác dài, đổi hướng phi liên tục và safe-area thiết bị thật. Không suy chất lượng AA/FPS từ SwiftShader. Trong12ảnh cuối FOV≤68 không thấy mặt nước J4 xuyên sân; không sửa hay che mặt nước, không coi J4 đã giải quyết.
+
+Host Claude: mở evidence bằng công cụ safe opener; chạy với lịch sử Git đầy đủ để chứng minh a138ac0d/3df64070, phụ thuộc gốc/server và asset full; kiểm lại PC TIER3/phone TIER1 trên GPU thật (paper floor, warm halo, string AA, camera transition, portrait/landscape). F8 cần chủ dự án chọn lại điều kiện3s hoặc thay mô hình ở phạm vi được phép; vòng này giữ nguyên model đúng chỉ dẫn. Không merge khi các điều kiện còn thiếu chưa được xử lý.
+
+STATUS: NO-GO: F8 không thể báo trước 3 giây với mô hình khóa; thiếu full assets/lịch sử Git để chứng nhận TIER3 và các revision yêu cầu; request ERR_ABORTED nền chưa đạt tiêu chí 0 tuyệt đối.

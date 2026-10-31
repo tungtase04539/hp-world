@@ -11,12 +11,10 @@ import {kiteSkyOk,kiteWind,kiteEquilibrium} from '../shared/kite.js';
 import {KITE_SPOTS} from '../shared/kite_spots.js';
 import {kiteObstacles,kiteObstacleAt} from './kite_obst.js';
 import {createKiteSession,kiteHand} from './kite_session.js';
-import {createKiteMesh,kiteGeometry,kiteMaterial,animateKiteTail,createKiteString,updateKiteString} from './kite_mesh.js';
-import {createKiteHud} from './kite_hud.js';
-import {kiteCameraYaw} from './kite_camera.js';
+import {createKiteMesh,kiteGeometry,kiteMaterial,animateKiteTail,createKiteString,updateKiteString,styleKiteString,kiteLanternScale,kitePaperScale} from './kite_mesh.js';
+import {createKiteHud,kiteNotice} from './kite_hud.js';
+import {kiteCameraYaw,kiteCameraSide,kiteCameraFov} from './kite_camera.js';
 
-const tr=(vi,en)=>document.documentElement.lang==='en'?en:vi;
-const notices={weather:['Trời đổi, thu diều','Weather changed · packing kite'],landed:['Diều đã hạ · gỡ diều','Kite landed · gathering line'],tangled:['Vướng rồi · gỡ diều','Tangled · gathering the kite'],cooldown:['Đợi 5 giây rồi thả lại','Wait 5 seconds before relaunching'],lease:['Mất kết nối · thu diều','Connection lost · packing kite']};
 function stylesheet(){
   if(document.getElementById('kite-hud-css'))return;
   const link=document.createElement('link');link.id='kite-hud-css';link.rel='stylesheet';link.href=new URL('../../css/ui3/kite-hud.css',import.meta.url).href;document.head.append(link);
@@ -24,10 +22,10 @@ function stylesheet(){
 export async function createKiteWorld(game,options={}){
   stylesheet();
   const tier=game.tier??0,footprints=footprintIndex(game.world),cache=new Map(),group=new THREE.Group();group.name='hobby_kite';
-  const string=createKiteString(),hand=new THREE.Vector3(),look=new THREE.Vector3(),head=new THREE.Vector3(),projected=new THREE.Vector3(),foot=new THREE.Vector3();
+  const string=createKiteString(),hand=new THREE.Vector3(),look=new THREE.Vector3(),head=new THREE.Vector3(),projected=new THREE.Vector3(),foot=new THREE.Vector3(),restoreLook=new THREE.Quaternion();
   const pad={steer:0,pay:0,reel:0},reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let kite=null,hud=null,table=null,unpose=null,destroyed=false,starting=false,qaWind=null,qaFrozen=false;
-  let startEpoch=0,cameraAge=0,modelTime=0,baseFov=game.camera.fov,kiteFov=baseFov;
+  let startEpoch=0,cameraAge=0,modelTime=0,baseFov=game.camera.fov,kiteFov=baseFov,cameraSide=1,fitBoom=9,restoreBlend=1,restoreFov=baseFov;
   const cap=[2,4,6,8][Math.max(0,Math.min(3,tier))],remoteData=Array.from({length:cap},()=>({x:0,z:0,L:5,waterside:0,color:0xe45b3e}));
   const remoteGroup=new THREE.Group();remoteGroup.name='hobby_remote_kites';
   const remoteGeometry=kiteGeometry('life2_kite_phuong',tier,true),remoteMaterial=kiteMaterial(null),remoteMesh=new THREE.InstancedMesh(remoteGeometry.geometry,remoteMaterial.material,cap);
@@ -38,14 +36,16 @@ export async function createKiteWorld(game,options={}){
   const io={
     handVector:hand,
     hand:getHand,ground:groundHeightNoDeck,obstacle,
-    show(id){group.clear();group.add(kite.mesh,string.line);group.visible=true;game.scene.add(group);cameraAge=0;modelTime=0;baseFov=game.camera.fov;kiteFov=baseFov;},
+    show(id){group.clear();group.add(kite.mesh,string.line);group.visible=true;game.scene.add(group);cameraAge=0;modelTime=0;baseFov=game.camera.fov;kiteFov=Math.min(68,baseFov);cameraSide=1;fitBoom=9;restoreBlend=1;},
     hide(){group.visible=false;group.removeFromParent();},
-    ended(){game.camera.fov=baseFov;game.camera.updateProjectionMatrix();if(!options.linked)setRemote([]);},
+    ended(){if(!options.linked)setRemote([]);},
+    restoreCamera(t){if(t===0){restoreLook.copy(game.camera.quaternion);restoreFov=game.camera.fov;}restoreBlend=t;game.camera.fov=restoreFov+(baseFov-restoreFov)*t;game.camera.updateProjectionMatrix();},
+    reducedMotion:()=>reduced.matches,
     showHud(spot){hud=createKiteHud(spot,()=>session.endFlight('button'),pad);},
     removeHud(){hud?.remove();hud=null;pad.steer=0;pad.pay=0;pad.reel=0;},
     updateHud,draw,
     addPose(fn){unpose=addPose(fn);},releasePose(){unpose?.();unpose=null;},
-    message(reason){const text=notices[reason];if(text)game.ui.toast(tr(text[0],text[1]));},
+    message(reason){kiteNotice(game,reason);},
     experience(source){document.dispatchEvent(new CustomEvent('hp3d:experience-complete',{detail:{source}}));},
     overlayOpen:()=>!!document.getElementById('activityOverlay')?.open,
     phoneOpen:()=>document.getElementById('phone')?.hidden===false,
@@ -75,11 +75,18 @@ export async function createKiteWorld(game,options={}){
     if(!kite)return;
     kite.mesh.position.set(s.x,s.y,s.z);kite.mesh.lookAt(palm);
     kite.mesh.rotateZ(Math.sin(modelTime*1.4)*.045*(reduced.matches?.3:1));
-    kite.mesh.scale.setScalar(Math.max(.03,scale));kite.night.value=NIGHT_U.value;
-    animateKiteTail(kite,modelTime,w.ms,reduced.matches);
-    updateKiteString(string.points,0,palm,s.x,s.y,s.z,s.L,s.tension);
+    kite.mesh.scale.setScalar(reduced.matches&&session.returning()?1:Math.max(.03,scale));kite.night.value=NIGHT_U.value;
+    if(session.active()){
+      kite.mesh.updateMatrixWorld();const points=kite.paperPoints;let lo=Infinity,hi=-Infinity;
+      for(let i=0;i<points.length;i+=3){projected.set(points[i],points[i+1],points[i+2]).applyMatrix4(kite.mesh.matrixWorld).project(game.camera);lo=Math.min(lo,projected.y);hi=Math.max(hi,projected.y);}
+      kite.paperScale.value=kitePaperScale((hi-lo)*game.renderer.domElement.clientHeight*.5,game.isTouch?.()?32:30);
+    }
+    const distance=game.camera.position.distanceTo(kite.mesh.position);
+    kite.glowScale.value=kiteLanternScale(distance,game.camera.fov,game.renderer.domElement.clientHeight,tier);
+    animateKiteTail(kite,modelTime,w.ms,reduced.matches,distance);
+    updateKiteString(string.points,0,palm,s.x,s.y,s.z,session.returning()?Math.min(s.L,palm.distanceTo(kite.mesh.position)):s.L,s.tension);
     string.geometry.attributes.position.needsUpdate=true;
-    string.material.opacity=scale*.84;kite.material.opacity=scale;
+    styleKiteString(string.material,NIGHT_U.value,tier,scale);kite.material.opacity=scale;
   }
   // @endframe
   async function start(spot,kiteId){
@@ -103,23 +110,69 @@ export async function createKiteWorld(game,options={}){
   // @endframe
   // @frame
   function cameraFrame(camera,mounted,dt){
-    if(!session.active()||mounted)return;
+    if(mounted)return;
+    if(session.restoring()){camera.quaternion.slerpQuaternions(restoreLook,camera.quaternion,restoreBlend);camera.updateMatrixWorld();return;}
+    if(!session.active()&&!session.returning())return;
     cameraAge+=dt;
     if(performance.now()-game.cam.lastDrag<1500){camera.fov=kiteFov;camera.updateProjectionMatrix();return;}
-    const cam=game.cam,s=session.state,ease=1-Math.exp(-dt*5);
-    cam.dist+=(9-cam.dist)*ease;cam.pitch+=(.12-cam.pitch)*ease;
-    const yaw=kiteCameraYaw(session.anchor.x,session.anchor.z,Math.atan2(s.x-session.anchor.x,s.z-session.anchor.z)+Math.PI,9*Math.cos(.12),trunkNear);
+    const cam=game.cam,s=session.state,ease=1-Math.exp(-dt*5),touch=game.isTouch?.();
+    cameraSide=kiteCameraSide(s.phi,cameraSide);
+    // Simulation phi increases counterclockwise from +X; camera yaw runs clockwise from +Z.
+    const requested=Math.atan2(session.wind.dx,session.wind.dz)+Math.PI-.45*cameraSide,axis=Math.atan2(s.x-session.anchor.x,s.z-session.anchor.z)+Math.PI;
+    const pitch=.12-.17*Math.max(0,Math.min(1,(s.L-5)/15));let boom=9,yaw=NaN;
+    // A clear but very lateral tree detour can push the kite off a portrait screen. Try a
+    // shorter boom in the same framing corridor before accepting that wider detour.
+    for(let i=0;i<3;i++){
+      boom=Math.max(6,fitBoom-i*1.5);
+      yaw=kiteCameraYaw(session.anchor.x,session.anchor.z,requested,boom*Math.cos(pitch),trunkNear,s.x,s.z,s.y,game.pState.pos.y+2.2+Math.sin(pitch)*boom,axis,touch&&camera.aspect<1?.5-i*.0375:Infinity);
+      if(Number.isFinite(yaw))break;
+    }
+    if(!Number.isFinite(yaw))yaw=kiteCameraYaw(session.anchor.x,session.anchor.z,requested,boom*Math.cos(pitch),trunkNear,s.x,s.z,s.y,camera.position.y);
+    cam.dist+=(boom-cam.dist)*ease;cam.pitch+=(pitch-cam.pitch)*ease;
     cam.yaw+=Math.atan2(Math.sin(yaw-cam.yaw),Math.cos(yaw-cam.yaw))*ease;
     head.set(game.pState.pos.x,game.pState.pos.y+2.2,game.pState.pos.z);
-    look.set(s.x,s.y,s.z).sub(head).multiplyScalar(.45).add(head);
+    look.set(s.x,s.y,s.z).sub(head).multiplyScalar(.6).add(head);
     camera.lookAt(look);camera.updateMatrixWorld();
-    // A fixed 45% aim alone crops the avatar at 30–60 m of line. Fit both endpoints vertically,
-    // including portrait's narrow horizontal field, while keeping the specified 9 m boom.
+    // Move the portrait composition before asking for a wider lens. Correct in camera space,
+    // reserving the bottom control band and the right thumb wells for the full avatar.
+    for(let i=0;i<6;i++){
+      foot.copy(game.pState.pos).project(camera);
+      const minY=touch?-.34:-.65,minX=touch?-.55:-.74,maxX=touch?.15:.74;
+      if(foot.y>=minY&&foot.x<=maxX&&foot.x>=minX)break;
+      const tan=Math.tan(camera.fov*Math.PI/360),targetX=Math.max(minX,Math.min(maxX,foot.x));
+      // Angular corrections cannot overshoot when the aim is much farther away than the feet.
+      camera.rotateX(Math.min(0,Math.atan(foot.y*tan)-Math.atan(minY*tan)));
+      camera.rotateY(Math.atan(targetX*tan*camera.aspect)-Math.atan(foot.x*tan*camera.aspect));
+      camera.updateMatrixWorld();
+    }
     projected.set(s.x,s.y,s.z).project(camera);
-    foot.set(game.pState.pos.x,game.pState.pos.y+.05,game.pState.pos.z).project(camera);
-    const fit=Math.max(Math.abs(projected.x),Math.abs(projected.y),Math.abs(foot.x),Math.abs(foot.y))/.74;
-    const target=Math.max(baseFov,Math.min(100,2*Math.atan(Math.tan(camera.fov*Math.PI/360)*fit)*180/Math.PI));
-    kiteFov+=(target-kiteFov)*ease;camera.fov=kiteFov;camera.updateProjectionMatrix();
+    foot.copy(game.pState.pos).project(camera);
+    if(touch&&camera.aspect<1){
+      // Leave room for the whole paper/halo at the screen edge, within the foot safe rect.
+      const edge=1-60/(game.renderer.domElement.clientHeight*camera.aspect),tan=Math.tan(camera.fov*Math.PI/360)*camera.aspect;
+      if(Math.abs(projected.x)>edge){
+        const from=Math.atan(foot.x*tan),turn=Math.atan(Math.max(-edge,Math.min(edge,projected.x))*tan)-Math.atan(projected.x*tan);
+        camera.rotateY(Math.max(Math.atan(-.55*tan)-from,Math.min(Math.atan(.15*tan)-from,turn)));camera.updateMatrixWorld();
+        projected.set(s.x,s.y,s.z).project(camera);foot.copy(game.pState.pos).project(camera);
+      }
+    }
+    if(touch&&camera.aspect>=1&&projected.y>.45){
+      // Keep the paper beside the 284 px top stats, with room for its half-width.
+      const edge=332/(game.renderer.domElement.clientHeight*camera.aspect),tan=Math.tan(camera.fov*Math.PI/360)*camera.aspect;
+      if(Math.abs(projected.x)<edge){
+        const from=Math.atan(foot.x*tan),lo=Math.atan(-.55*tan)-from,hi=Math.atan(.15*tan)-from;
+        const right=Math.atan(edge*tan)-Math.atan(projected.x*tan),left=Math.atan(-edge*tan)-Math.atan(projected.x*tan);
+        camera.rotateY(Math.max(lo,Math.min(hi,right<=hi?right:left)));camera.updateMatrixWorld();
+        projected.set(s.x,s.y,s.z).project(camera);foot.copy(game.pState.pos).project(camera);
+      }
+    }
+    const fit=Math.max(Math.abs(projected.x)/.74,Math.abs(projected.y)/(touch&&camera.aspect<1&&projected.y>0?.58:.74),Math.abs(foot.x)/.74,Math.abs(foot.y)/.74);
+    // On touch, a short boom increases the angular span between the feet and a high
+    // kite. Keep its 9 m framing corridor; shorter obstacle detours were already tried above.
+    const fitFloor=touch?9:6;
+    if(fit>1.01)fitBoom=Math.max(fitFloor,fitBoom-dt*5);
+    const target=fit>1&&cam.dist>fitFloor+.05?kiteFov:kiteCameraFov(camera.fov,fit,baseFov);
+    kiteFov=Math.min(68,kiteFov+(target-kiteFov)*ease);camera.fov=kiteFov;camera.updateProjectionMatrix();
   }
   // @endframe
   function setRemote(list){
@@ -141,7 +194,7 @@ export async function createKiteWorld(game,options={}){
     if(!remoteCount)return;
     if(Date.now()-remoteAt>12000){remoteCount=0;remoteGroup.removeFromParent();return;}
     const t=game.net?.online?game.net.weatherClock?.()?.now??Date.now():Date.now();
-    remoteMaterial.night.value=NIGHT_U.value;let rendered=0;
+    remoteMaterial.night.value=NIGHT_U.value;styleKiteString(remoteString.material,NIGHT_U.value,tier);let rendered=0;
     for(let i=0;i<remoteCount;i++){
       const s=remoteData[i];if(Math.hypot(s.x-game.pState.pos.x,s.z-game.pState.pos.z)>220)continue;
       kiteWind(t,game.weather?.current,game.dayNight?.hours??12,s.waterside,remoteWind);

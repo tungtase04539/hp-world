@@ -5,8 +5,8 @@ const HOLD={right:[-.22,1.18,.38],left:[.2,1.1,.34],grip:.7};
 export function createKiteSession(game,io,{linked=false,memory={best:0,flights:0,lastKite:null}}={}){
   const state=createKiteState(),wind={ms:0,dx:1,dz:.3},hand=io.handVector||{x:0,y:0,z:0};
   const anchor={x:0,y:0,z:0,yaw:0,sit:false},camera={yaw:0,pitch:0,dist:0};
-  const returnFrom={x:0,y:0,z:0};
-  let spot=null,kiteId=null,flying=false,returning=false,returnAge=0,returnSeconds=1,cooldown=0;
+  const returnFrom={x:0,y:0,z:0},restoreFrom={yaw:0,pitch:0,dist:0};
+  let spot=null,kiteId=null,flying=false,returning=false,restoring=false,returnAge=0,returnSeconds=1,holdSeconds=0,restoreAge=0,fadeReturn=false,cooldown=0;
   let leaseSent=false,stopSent=false,leasePending=null,epoch=0,timer=null,awarded=false,disposed=false;
   const now=()=>game.net?.online?game.net.weatherClock?.()?.now??Date.now():Date.now();
   const progress=()=>game.life2?.progress?.('kite')||memory;
@@ -20,21 +20,30 @@ export function createKiteSession(game,io,{linked=false,memory={best:0,flights:0
     return game.net?.life2?.({action:'kite_stop',item:'',requestId:crypto.randomUUID()}).catch(()=>{});
   }
   function endFlight(reason='stop'){
-    const immediate=reason==='destroy'||reason==='relocation'||reason==='mount'||reason==='interior'||reason==='photo';
-    if(!flying){if(returning&&immediate){returning=false;io.hide();}return false;}
+    const immediate=reason==='destroy'||reason==='relocation'||reason==='teleport'||reason==='mount'||reason==='interior'||reason==='photo'||reason==='phone'||reason==='activity';
+    if(!flying){if((returning||restoring)&&immediate){returning=false;restoring=false;restoreCamera(1);io.hide();}return false;}
     flying=false;epoch++;clearInterval(timer);timer=null;
     saveProgress();game.player.setHold?.(null);game.releaseKeys?.();io.releasePose?.();
-    game.cam.yaw=camera.yaw;game.cam.pitch=camera.pitch;game.cam.dist=camera.dist;
     io.removeHud();io.ended?.(reason);returnFrom.x=state.x;returnFrom.y=state.y;returnFrom.z=state.z;
-    returnSeconds=reason==='tangled'||reason==='landed'?2:1;returnAge=0;returning=true;
-    cooldown=Date.now()+(returnSeconds===2?5000:0);
+    returnSeconds=reason==='tangled'||reason==='landed'?2:1;returnAge=0;returning=true;holdSeconds=reason==='tangled'?.8:0;
+    cooldown=Date.now()+(returnSeconds===2?5000:0);fadeReturn=!!io.reducedMotion?.();if(fadeReturn)returnSeconds=.15;
     // Serialize stop behind a pending renewal, so a late HTTP response cannot resurrect the lease.
     if(leasePending)leasePending.then(stopLease,stopLease);else stopLease();
     if(immediate){
-      returning=false;io.hide();
+      returning=false;restoreCamera(1);io.hide();
     }
     return true;
   }
+  // @frame
+  function restoreCamera(t){
+    if(t>=1){game.cam.yaw=camera.yaw;game.cam.pitch=camera.pitch;game.cam.dist=camera.dist;}
+    else{
+      game.cam.yaw=restoreFrom.yaw+Math.atan2(Math.sin(camera.yaw-restoreFrom.yaw),Math.cos(camera.yaw-restoreFrom.yaw))*t;
+      game.cam.pitch=restoreFrom.pitch+(camera.pitch-restoreFrom.pitch)*t;game.cam.dist=restoreFrom.dist+(camera.dist-restoreFrom.dist)*t;
+    }
+    io.restoreCamera?.(t);
+  }
+  // @endframe
   async function poll(){
     if(!flying||!game.net?.online||leasePending)return;
     const token=epoch;leaseSent=true;
@@ -52,7 +61,7 @@ export function createKiteSession(game,io,{linked=false,memory={best:0,flights:0
   }
   // @frame
   function check(){
-    if(!flying)return null;
+    if(!flying&&!returning&&!restoring)return null;
     const p=game.pState;
     if(Math.hypot(p.pos.x-anchor.x,p.pos.z-anchor.z)>1.5)return 'relocation';
     if(p.mounted)return 'mount';
@@ -72,7 +81,7 @@ export function createKiteSession(game,io,{linked=false,memory={best:0,flights:0
   }
   // @endframe
   function start(nextSpot,id){
-    if(disposed||flying||returning||leasePending)return false;
+    if(disposed||flying||returning||restoring||leasePending)return false;
     if(Date.now()<cooldown){io.message('cooldown');return false;}
     spot=nextSpot;kiteId=id;anchor.x=game.pState.pos.x;anchor.y=game.pState.pos.y;anchor.z=game.pState.pos.z;
     camera.yaw=game.cam.yaw;camera.pitch=game.cam.pitch;camera.dist=game.cam.dist;
@@ -90,12 +99,20 @@ export function createKiteSession(game,io,{linked=false,memory={best:0,flights:0
   // @frame
   function update(dt,time,steer=0,lineInput=0){
     dt=Math.max(0,Math.min(.05,dt));
+    if(returning||restoring){const reason=check();if(reason&&reason!=='weather'){endFlight(reason);return;}}
+    if(restoring){
+      restoreAge+=dt;const t=restoreAge>=.6-1e-9?1:restoreAge/.6;restoreCamera(1-(1-t)*(1-t)*(1-t));if(t>=1)restoring=false;return;
+    }
     if(returning){
       returnAge+=dt;io.hand(hand);
-      const t=Math.min(1,returnAge/returnSeconds),ease=1-(1-t)*(1-t)*(1-t);
+      const t=Math.max(0,Math.min(1,(returnAge-holdSeconds+1e-9)/returnSeconds)),ease=fadeReturn?0:1-(1-t)*(1-t)*(1-t);
       state.x=returnFrom.x+(hand.x-returnFrom.x)*ease;state.y=returnFrom.y+(hand.y-returnFrom.y)*ease;state.z=returnFrom.z+(hand.z-returnFrom.z)*ease;
       io.draw(state,wind,hand,time,1-t);
-      if(t>=1){returning=false;io.hide();}
+      if(t>=1){
+        returning=false;io.hide();
+        if(fadeReturn)restoreCamera(1);
+        else{restoreFrom.yaw=game.cam.yaw;restoreFrom.pitch=game.cam.pitch;restoreFrom.dist=game.cam.dist;restoreAge=0;restoring=true;restoreCamera(0);}
+      }
       return;
     }
     if(!flying)return;
@@ -114,7 +131,7 @@ export function createKiteSession(game,io,{linked=false,memory={best:0,flights:0
     endFlight('destroy');returning=false;io.hide();clearInterval(timer);disposed=true;
   }
   return {state,wind,hand,anchor,camera,start,endFlight,update,pose,poll,destroy,progress,
-    active:()=>flying,returning:()=>returning,spot:()=>spot,kiteId:()=>kiteId,canLaunch:()=>!disposed&&!flying&&!returning&&!leasePending&&Date.now()>=cooldown,
+    active:()=>flying,returning:()=>returning,restoring:()=>restoring,spot:()=>spot,kiteId:()=>kiteId,canLaunch:()=>!disposed&&!flying&&!returning&&!restoring&&!leasePending&&Date.now()>=cooldown,
     leasePending:()=>leasePending};
 }
 

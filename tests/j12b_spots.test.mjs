@@ -31,6 +31,15 @@ test('legacy field radii remain 85 m; generated prompts and lease slack use thei
  for(const s of KITE_SPOTS.filter(s=>!KITE_FIELDS.some(l=>l.id===s.id))){assert.equal(kiteSpotNear({x:s.x+s.r+7.9,z:s.z},s.id),true);assert.equal(kiteSpotNear({x:s.x+s.r+8.1,z:s.z},s.id),false);}
  assert.equal(kiteSpotNear({x:0,z:0},'unknown'),false);assert.equal(kiteSpotNear({x:NaN,z:0},'square'),false);
 });
+test('F13: names omit single-field indices and distinguish multiple fields in both languages',()=>{
+ const counts=new Map();for(const s of KITE_SPOTS)counts.set(s.area,(counts.get(s.area)||0)+1);
+ for(const lang of ['vi','en'])assert.equal(new Set(KITE_SPOTS.map(s=>s[lang])).size,KITE_SPOTS.length);
+ for(const s of KITE_SPOTS){
+  if(counts.get(s.area)===1){assert.doesNotMatch(s.vi,/ · 1$/);assert.doesNotMatch(s.en,/ · 1$/);assert.equal(s.vi,s.area);}
+  else{assert.match(s.vi,/ · bãi [1-4]$/);assert.match(s.en,/ · field [1-4]$/);}
+ }
+ assert.equal(kiteSpotById('square').id,'square');assert.equal(kiteSpotNear({x:60,z:80},'square'),true);
+});
 test('two generator runs produce byte-identical checked-in outputs',()=>{
  const files=['js/shared/kite_spots.js','js/hobby/kite_obst.js'];const hashes=()=>files.map(f=>createHash('sha256').update(readFileSync(new URL('../'+f,import.meta.url),'utf8').replace(/\r\n/g,'\n')).digest('hex'));
  const original=hashes();for(let i=0;i<2;i++){execFileSync(process.execPath,['tools/gen_kite_spots.mjs'],{cwd:new URL('../',import.meta.url),stdio:'pipe'});assert.deepEqual(hashes(),original);}

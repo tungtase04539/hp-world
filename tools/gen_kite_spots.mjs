@@ -177,7 +177,7 @@ export async function generate({write=true,candidatesPath=null}={}){
     const n=(numbers.get(c.area)||0)+1;numbers.set(c.area,n);
     let id=c.kind==='square'&&n===1?'square':slug(c.area)+'_'+n;
     for(const legacy of KITE_FIELDS)if(!ids.has(legacy.id)&&Math.hypot(c.x-legacy.x,c.z-legacy.z)<=60&&(legacy.id!=='square'||c.kind==='square')){id=legacy.id;break;}
-    ids.add(id);return {id,vi:c.area+' · '+n,en:c.en+' · '+n,area:c.area,kind:c.kind,zone:c.zone,x:round(c.x),z:round(c.z),r:round(c.r)};
+    ids.add(id);return {id,vi:c.area+(counts.get(c.area)>1?' · bãi '+n:''),en:c.en+(counts.get(c.area)>1?' · field '+n:''),area:c.area,kind:c.kind,zone:c.zone,x:round(c.x),z:round(c.z),r:round(c.r)};
   });
   const tables={};for(const s of spots)tables[s.id]=Buffer.from(survey.polarTable(s.x,s.z)).toString('base64');
   const spotCode=HEADER+`import {KITE_FIELDS} from './life2.js';\nexport const KITE_SPOTS = ${JSON.stringify(spots,null,2)};\nconst aliases = KITE_FIELDS.map(s => ({...s, area:s.vi, kind:s.id==='river'?'riverbank':'square', zone:'core', r:85}));\nexport function kiteSpotById(id) { return KITE_SPOTS.find(s=>s.id===id) || aliases.find(s=>s.id===id) || null; }\nexport function kiteSpotNear(pos,id) {\n  if(!pos||!Number.isFinite(pos.x)||!Number.isFinite(pos.z))return false;\n  const legacy=aliases.find(s=>s.id===id);\n  if(legacy&&Math.hypot(pos.x-legacy.x,pos.z-legacy.z)<=85)return true;\n  const s=KITE_SPOTS.find(s=>s.id===id);\n  return !!s&&Math.hypot(pos.x-s.x,pos.z-s.z)<=s.r+8;\n}\n`;

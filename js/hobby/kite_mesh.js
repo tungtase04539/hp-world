@@ -20,37 +20,43 @@ async function skin(id,tier){
   return map;
 }
 export function kiteMaterial(map){
-  const night={value:0};
+  const night={value:0},glowScale={value:1},paperScale={value:1},tailAnchor={value:0};
   const material=new THREE.MeshLambertMaterial({map,vertexColors:true,side:THREE.DoubleSide,transparent:true,alphaTest:.12,forceSinglePass:true,
     blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,premultipliedAlpha:true});
   material.onBeforeCompile=shader=>{
-    shader.uniforms.uKiteNight=night;
-    shader.vertexShader='attribute float kiteGlow; varying float vKiteGlow; varying vec2 vKiteUV;\n'+shader.vertexShader;
+    shader.uniforms.uKiteNight=night;shader.uniforms.uKiteGlowScale=glowScale;shader.uniforms.uKitePaperScale=paperScale;shader.uniforms.uKiteTailAnchor=tailAnchor;
+    shader.vertexShader='uniform float uKiteGlowScale; uniform float uKitePaperScale; uniform float uKiteTailAnchor; attribute float kiteGlow; varying float vKiteGlow; varying vec2 vKiteUV;\n'+shader.vertexShader;
     shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvKiteGlow=kiteGlow; vKiteUV=uv;');
+    shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nif(kiteGlow < -0.5) transformed.y += uKiteTailAnchor * (uKitePaperScale - 1.0);\nelse if(kiteGlow < 0.5) transformed *= uKitePaperScale;');
     shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
       if(kiteGlow>.5){
-        vec4 lantern=vec4(0.,-.23,.04,1.);
+        vec4 lantern=vec4(0.,-.23*uKitePaperScale,.04*uKitePaperScale,1.);
         #ifdef USE_INSTANCING
           lantern=instanceMatrix*lantern;
         #endif
         lantern=modelViewMatrix*lantern;
-        lantern.xy+=position.xy;
+        lantern.xy+=position.xy * max(1.0, -lantern.z * 0.02) * uKiteGlowScale;
         gl_Position=projectionMatrix*lantern;
       }`);
     shader.fragmentShader='uniform float uKiteNight; varying float vKiteGlow; varying vec2 vKiteUV;\n'+shader.fragmentShader;
     shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(.09,.07,.045)*uKiteNight;');
+    shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+      reflectedLight.indirectDiffuse += diffuseColor.rgb * 0.55 * (1.0 - uKiteNight);
+      // Keep dark printed ink readable after the shared display tone curve, without lifting cream.
+      float kiteInk=1.0-smoothstep(.04,.3,dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)));
+      reflectedLight.indirectDiffuse += diffuseColor.rgb * .04 * kiteInk * (1.0 - uKiteNight);`);
     // RGB with alpha zero under premultiplied blending is additive. This integrated billboard is a sprite,
     // sharing the sail draw; its early return deliberately skips tone mapping, fog and scene lighting.
     shader.fragmentShader=shader.fragmentShader.replace('#include <logdepthbuf_fragment>',`#include <logdepthbuf_fragment>
       if(vKiteGlow>.5){
         if(uKiteNight<.5)discard;
         float r=length(vKiteUV-.5);if(r>.5)discard;
-        float energy=vKiteGlow>1.5?1.8:exp(-r*r*24.)*.32;
-        gl_FragColor=vec4(vec3(1.,.57,.20)*energy*opacity*smoothstep(.5,.8,uKiteNight),0.);return;
+        float energy=vKiteGlow>1.5?1.8:exp(-r*r*24.)*.85;
+        gl_FragColor=vec4(vec3(1.0, 0.70, 0.28)*energy*opacity*smoothstep(.5,.8,uKiteNight),0.);return;
       }`);
   };
-  material.customProgramCacheKey=()=> 'j12b-kite-lantern-v1';
-  return {material,night};
+  material.customProgramCacheKey=()=> 'j12b-kite-lantern-v2';
+  return {material,night,glowScale,paperScale,tailAnchor};
 }
 export function kiteGeometry(id,tier,outline=false){
   const d=KITE_DESIGNS[id],p=[],uv=[],color=[],glow=[],indices=[],tailIndices=[],tailU=[];
@@ -94,31 +100,48 @@ export function kiteGeometry(id,tier,outline=false){
   const tailStart=-d.size*.49;
   for(let i=0;i<=16;i++){
     const t=i/16,y=tailStart-d.tail*t,c=tailColors[Math.min(tailColors.length-1,Math.floor(t*tailColors.length))];
-    const a=vert(-.03,y,-t*.12,.994,.006,c),b=vert(.03,y,-t*.12,.994,.006,c);
+    const a=vert(-.05,y,-t*.12,.994,.006,c,-1),b=vert(.05,y,-t*.12,.994,.006,c,-1);
     tailIndices.push(a,b);tailU.push(t,t);
     if(i){tri(a-2,b-2,a);tri(b-2,b,a);}
   }
   // Soft sprite only at tier 0; higher tiers add the small emissive centre, still inside this one geometry.
   quad([-.26,.26,0],[.26,.26,0],[.26,-.26,0],[-.26,-.26,0],white,1,true);
-  if(tier>=1)quad([-.024,.024,0],[.024,.024,0],[.024,-.024,0],[-.024,-.024,0],white,2,true);
+  if(tier>=1)quad([-.05,.05,0],[.05,.05,0],[.05,-.05,0],[-.05,-.05,0],white,2,true);
   const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(p,3).setUsage(THREE.DynamicDrawUsage));
   geometry.setAttribute('normal',new THREE.Float32BufferAttribute(p.map((_,i)=>i%3===2?1:0),3));
   geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geometry.setAttribute('color',new THREE.Float32BufferAttribute(color,3));
   geometry.setAttribute('kiteGlow',new THREE.Float32BufferAttribute(glow,1));geometry.setIndex(indices);geometry.computeVertexNormals();geometry.computeBoundingSphere();
-  return {geometry,tailIndices,tailU,tailStart,tailLength:d.tail};
+  const paperPoints=new Float32Array(d.outline.length*3);
+  for(let i=0;i<d.outline.length;i++){
+    const x=(d.outline[i][0]/512-.5)*d.size;paperPoints[i*3]=x;paperPoints[i*3+1]=(195-d.outline[i][1])/512*d.size;
+    paperPoints[i*3+2]=tier===0&&!outline?0:.035*(1-Math.min(1,x*x/(d.size*d.size*.25)));
+  }
+  return {geometry,tailIndices,tailU,tailStart,tailLength:d.tail,paperPoints};
 }
 export async function createKiteMesh(id,tier){
   const map=await skin(id,tier),data=kiteGeometry(id,tier),m=kiteMaterial(map);
+  m.tailAnchor.value=data.tailStart;
   const mesh=new THREE.Mesh(data.geometry,m.material);mesh.name='kite_sail_tail_lantern';mesh.castShadow=false;mesh.receiveShadow=false;mesh.frustumCulled=false;
   return {...data,...m,mesh,map};
 }
+// A small presentation floor for the own paper/spars; flight coordinates and tail length stay physical.
 // @frame
-export function animateKiteTail(kite,time,wind,reduced){
+export function kitePaperScale(projectedHeight,minimum){return Math.max(1,Math.min(2,minimum/Math.max(1,projectedHeight)));}
+// @endframe
+// A 20 CSS-pixel halo (28 at tier 0's coarse raster) keeps the warm diameter >=14 px.
+// The distance term alone is only 6--10 px at 68 degrees on these viewports.
+// @frame
+export function kiteLanternScale(distance,fov,height,tier=1){
+  return Math.max(1,(tier===0?56:40)*Math.tan(fov*Math.PI/360)*distance/(Math.max(1,height)*.52*Math.max(1,distance*.02)));
+}
+// @endframe
+// @frame
+export function animateKiteTail(kite,time,wind,reduced,distance=0){
   const a=kite.geometry.attributes.position.array;
   const strength=reduced?.3:Math.min(1,wind/7);
   for(let i=0;i<kite.tailIndices.length;i++){
     const t=kite.tailU[i],j=kite.tailIndices[i]*3;
-    a[j]=(i%2?.03:-.03)+Math.sin(time*3-t*9)*.20*t*strength;
+    a[j]=(i%2?.05:-.05)*Math.max(1,distance/20)+Math.sin(time*3-t*9)*.20*t*strength;
     a[j+1]=kite.tailStart-kite.tailLength*t+Math.sin(time*2-t*8)*.04*t*strength;
     a[j+2]=-t*.24+Math.cos(time*3.3-t*10)*.13*t*strength;
   }
@@ -132,6 +155,13 @@ export function createKiteString(capacity=32,segments=false){
   const line=segments?new THREE.LineSegments(geometry,material):new THREE.Line(geometry,material);
   line.name=segments?'kite_remote_strings':'kite_hand_string';line.frustumCulled=false;return {line,points,geometry,material};
 }
+const STRING_DAY=new THREE.Color('#e9dbc0'),STRING_NIGHT=new THREE.Color('#6b6359');
+// @frame
+export function styleKiteString(material,night,tier,scale=1){
+  material.color.lerpColors(STRING_DAY,STRING_NIGHT,night);
+  material.opacity=scale*(tier<=1?.6:.84)*(1+(.55/.84-1)*night);
+}
+// @endframe
 // @frame
 export function updateKiteString(points,offset,hand,x,y,z,L,tension,segments=false){
   const sag=Math.max(.08,L*.045*(1-tension));
