@@ -770,3 +770,206 @@ echo "CODE=$CODE N=$N"
   assert.equal((blog.match(/resume under new key failed .*fresh session/g) || []).length, 2, blog);
   assert.ok(!blog.includes('non-transient failure, not resuming'), blog);
 });
+
+// ---- 31/10 --deps: phụ thuộc npm TIN CẬY dựng trên máy chủ (box_deps.mjs), giải trong hộp; patch chạm node_modules / chép blob phụ thuộc ⇒ từ chối ----
+import { depsKey, readDepsManifests, pruneDepsCache, loadCacheEntry, depOidSet, depsPathDenied, builderArgs, builderImage, DEPS_MODES, DEP_OID_MIN_BYTES, EMPTY_BLOB } from '../../tools/ai/box_deps.mjs';
+import { DEPS_RESERVE_MB } from '../../tools/ai/box_codex.mjs';
+const blobOid = (data) => crypto.createHash('sha1').update(`blob ${Buffer.byteLength(data)}\0`).update(data).digest('hex');
+
+test('--deps khoá cache: sha256(lockfile + package.json + Node + nền tảng + công thức), tiền tố độ dài, đổi bất kỳ phần nào ⇒ khoá khác', () => {
+  const k = depsKey({ lock: '{"a":1}', pkg: '{"p":1}', node: 'v24.21.0' });
+  assert.match(k, /^[0-9a-f]{64}$/);
+  assert.equal(depsKey({ lock: Buffer.from('{"a":1}'), pkg: Buffer.from('{"p":1}'), node: 'v24.21.0' }), k); // Buffer hay chuỗi như nhau
+  assert.equal(depsKey({ lock: '{"a":1}', pkg: '{"p":1}', node: 'v24.21.0', platform: 'linux-x64' }), k); // mặc định linux-x64
+  for (const o of [{ lock: '{"a":2}' }, { pkg: '{"p":2}' }, { node: 'v24.22.0' }, { platform: 'linux-arm64' }, { recipe: 'other' }])
+    assert.notEqual(depsKey({ lock: '{"a":1}', pkg: '{"p":1}', node: 'v24.21.0', ...o }), k, JSON.stringify(o));
+  assert.notEqual(depsKey({ lock: 'ab', pkg: 'c', node: 'v1' }), depsKey({ lock: 'a', pkg: 'bc', node: 'v1' })); // ghép không mơ hồ
+  assert.throws(() => depsKey({ lock: '', node: 'v1' }), /thiếu/);
+  assert.deepEqual(DEPS_MODES, { none: [], root: ['root'], server: ['server'], both: ['root', 'server'] });
+});
+
+function mkDepsRepo({ root = true, server = false, serverLock = true, trackNm = false, badJson = false } = {}) {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'boxdeps-')); TMP.push(d);
+  git(d, 'init', '-q', '-b', 'main'); git(d, 'config', 'user.name', 't'); git(d, 'config', 'user.email', 't@t'); git(d, 'config', 'core.autocrlf', 'false');
+  fs.writeFileSync(path.join(d, 'a.txt'), 'x\n'); fs.writeFileSync(path.join(d, '.gitignore'), 'node_modules\nserver/node_modules\n');
+  if (root) { fs.writeFileSync(path.join(d, 'package.json'), '{"name":"r"}'); fs.writeFileSync(path.join(d, 'package-lock.json'), badJson ? '{nope' : '{"lockfileVersion":3}'); }
+  if (server) { fs.mkdirSync(path.join(d, 'server')); fs.writeFileSync(path.join(d, 'server/package.json'), '{"name":"s"}'); if (serverLock) fs.writeFileSync(path.join(d, 'server/package-lock.json'), '{"lockfileVersion":3,"s":1}'); }
+  if (trackNm) { fs.mkdirSync(path.join(d, 'node_modules/x'), { recursive: true }); fs.writeFileSync(path.join(d, 'node_modules/x/i.js'), '1'); git(d, 'add', '-f', 'node_modules/x/i.js'); }
+  git(d, 'add', '-A'); git(d, 'commit', '-q', '-m', 'base');
+  return { d, base: git(d, 'rev-parse', 'HEAD') };
+}
+
+test('--deps đọc package(-lock).json CỦA BASE: both bỏ phần vắng (≥ 1 phần), root|server vắng ⇒ từ chối, thiếu lockfile/JSON hỏng/base theo dõi node_modules ⇒ từ chối', () => {
+  let { d, base } = mkDepsRepo({ root: true, server: false });
+  let r = readDepsManifests(d, base, 'both');
+  assert.equal(r.reject, undefined, r.reject); assert.deepEqual(r.entries.map((e) => e.name), ['root']); assert.deepEqual(r.missing, ['server']);
+  assert.equal(r.entries[0].lock.toString(), '{"lockfileVersion":3}'); assert.equal(r.entries[0].dir, '');
+  assert.match(readDepsManifests(d, base, 'server').reject, /không có package\.json \+ package-lock\.json ở server/);
+  assert.match(readDepsManifests(d, base, 'none').reject, /cần root\|server\|both/);
+  // working tree đổi sau commit KHÔNG ảnh hưởng: chỉ đọc từ base
+  fs.writeFileSync(path.join(d, 'package-lock.json'), '{"lockfileVersion":3,"changed":1}');
+  assert.equal(readDepsManifests(d, base, 'root').entries[0].lock.toString(), '{"lockfileVersion":3}');
+  ({ d, base } = mkDepsRepo({ root: false, server: true }));
+  r = readDepsManifests(d, base, 'both'); assert.deepEqual(r.entries.map((e) => [e.name, e.dir]), [['server', 'server']]); assert.deepEqual(r.missing, ['root']);
+  assert.match(readDepsManifests(d, base, 'root').reject, /không có package\.json/);
+  ({ d, base } = mkDepsRepo({ root: false, server: false }));
+  assert.match(readDepsManifests(d, base, 'both').reject, /base không có package\.json \+ package-lock\.json/);
+  ({ d, base } = mkDepsRepo({ root: false, server: true, serverLock: false }));
+  assert.match(readDepsManifests(d, base, 'both').reject, /thiếu package-lock\.json/);
+  ({ d, base } = mkDepsRepo({ badJson: true }));
+  assert.match(readDepsManifests(d, base, 'root').reject, /không phải JSON/);
+  ({ d, base } = mkDepsRepo({ trackNm: true }));
+  assert.match(readDepsManifests(d, base, 'root').reject, /THEO DÕI tệp dưới node_modules/);
+});
+
+test('--deps guard: mọi đường dẫn dưới node_modules (mọi cấp, mọi kiểu chữ) bị từ chối — .gitignore không che được việc kiểm patch', () => {
+  for (const p of ['node_modules/ws/index.js', 'server/node_modules/pg/x.js', 'Server/Node_Modules/y.js', 'NODE_MODULES/a', 'tools/qa/node_modules/esbuild/x.js'])
+    assert.ok(depsPathDenied(p), p);
+  for (const p of ['js/node_modules.md', 'docs/my_node_modules/x', 'server/src/net/transport.js']) assert.equal(depsPathDenied(p), null, p);
+  // repo CÓ .gitignore bỏ node_modules: patch thêm tệp dưới node_modules vẫn bị từ chối (git apply/numstat không xét ignore)
+  const { d, base } = mkDepsRepo({ root: true, server: true });
+  for (const [tag, p] of [['nm1', 'node_modules/ws/index.js'], ['nm2', 'Server/Node_Modules/pg/lib.js'], ['nm3', 'tools/qa/node_modules/x/i.js']]) {
+    const r = importWith(d, base, add(p, 'module.exports = 1;').trimEnd() + '\n', { tag });
+    assert.match(r.reject || '', /node_modules/, `${p}: ${JSON.stringify(r)}`);
+  }
+  // đổi tên tệp có sẵn VÀO node_modules
+  const ren = `diff --git a/a.txt b/node_modules/a.txt\nsimilarity index 100%\nrename from a.txt\nrename to node_modules/a.txt\n`;
+  assert.match(importWith(d, base, ren, { tag: 'nm4' }).reject || '', /node_modules/);
+  assert.equal(git(d, 'branch', '--list', 'box/nm*'), '');
+});
+
+test('--deps guard: bản sao blob của tệp phụ thuộc (OID trùng) ở chỗ khác bị từ chối — dòng index đủ, rút gọn, và cây sau apply; tệp nhỏ/rỗng không vào danh sách', () => {
+  const { d, base } = mkDepsRepo({ root: true });
+  const lib = `'use strict';\n// fake library file (ASCII: realAddPatch reads latin1), long enough for the --deps OID deny list\nmodule.exports = function x() { return 42; };\n`;
+  const tiny = '{}\n', oid = blobOid(lib);
+  const deny = depOidSet([{ oids: [[oid, Buffer.byteLength(lib)], [blobOid(tiny), 3], [EMPTY_BLOB, 0], ['zz', 999]] }]);
+  assert.deepEqual([...deny], [oid]); assert.equal(DEP_OID_MIN_BYTES, 64);
+  const runDir = fs.mkdtempSync(path.join(os.tmpdir(), 'boxrun-')); TMP.push(runDir); const outDir = path.join(runDir, 'out'); fs.mkdirSync(outDir);
+  const imp = (tag, patch, depOids = deny) => { fs.writeFileSync(path.join(outDir, 'result.patch'), patch); fs.writeFileSync(path.join(outDir, 'commits.txt'), 'm\0');
+    return importPatch({ repo: d, baseSha: base, tag, model: 'm', effort: 'max', runDir, outDir, key: 'k-unused-zz', depOids }); };
+  const full = realAddPatch(d, 'js/vendor/lib.js', lib, true);
+  assert.match(imp('dp1', full).reject || '', /tệp phụ thuộc đã gửi vào hộp \(--deps\)/);
+  assert.match(imp('dp2', realAddPatch(d, 'js/vendor/lib.js', lib, false)).reject || '', /tệp phụ thuộc/);
+  // dòng index bị gỡ (patch văn bản tay) ⇒ vẫn bắt trên cây sau apply
+  const noIdx = full.split('\n').filter((l) => !l.startsWith('index ')).join('\n');
+  assert.match(imp('dp3', noIdx).reject || '', /tệp phụ thuộc/);
+  // tệp nhỏ trùng tình cờ ('{}\n') KHÔNG bị chặn; không có depOids (lượt không --deps) ⇒ lib nhập được
+  assert.equal(imp('dp4', realAddPatch(d, 'cfg/empty.json', tiny, true)).reject, undefined);
+  assert.equal(imp('dp5', full, null).reject, undefined);
+});
+
+test('--deps cổng /work + RAM: node_modules (cỡ tmpfs) tính vào /work; --deps thêm 2 GiB /tmp,/home + 1 GiB test, cộng dồn Chrome', () => {
+  assert.equal(DEPS_RESERVE_MB, 1024);
+  assert.equal(workNeedMb({ inMb: 100, depsMb: 147.6 }), 496);
+  assert.equal(workNeedMb({ inMb: 145.9, depsMb: 147.6 }), 597); // tonghop --exclude audit + server deps (đo --gate-only 31/10)
+  assert.equal(memGate({ memMb: 4096, need: 597, assetsMode: 'none', deps: true }), null); // 597 + 2048 + 1024 = 3669
+  assert.match(memGate({ memMb: 3072, need: 597, assetsMode: 'none', deps: true }), /^--deps: --memory 3072 MB < 3669 MB.*\+ test 1024.*--memory 4g/);
+  assert.equal(memGate({ memMb: 6144, need: 1000, assetsMode: 'lite', deps: true }), null); // 1000 + 2048 + 2048 + 1024 = 6120
+  assert.match(memGate({ memMb: 6144, need: 1100, assetsMode: 'lite', deps: true }), /^--assets lite --deps: --memory 6144 MB < 6220 MB/);
+  assert.equal(memGate({ memMb: 512, need: 5000, assetsMode: 'none', deps: false }), null); // không asset, không deps ⇒ chỉ trần /work cũ
+});
+
+test('--deps tham số: giá trị lạ, --dry-deps loại trừ --dry*, --dry-deps-test lạ/không --dry-deps, cổng RAM sớm ⇒ thoát 2 trước khi đọc khoá/chạy Docker', () => {
+  for (const [a, re] of [[['--deps', 'bogus'], /--deps none\|root\|server\|both/], [['--deps', 'ROOT'], /--deps none\|root/], [['--dry-deps', '--deps', 'none'], /--dry-deps cần --deps/],
+    [['--dry-deps', '--dry'], /chỉ một/], [['--dry-deps', '--dry-chrome'], /chỉ một/], [['--dry-deps', '--dry-deps-test', '../x:a.js'], /--dry-deps-test/],
+    [['--dry-deps', '--dry-deps-test', 'server:../a.js'], /--dry-deps-test/], [['--dry-deps', '--dry-deps-test', 'server:a.txt'], /--dry-deps-test/],
+    [['--dry-deps-test', 'server:test/a.test.js'], /chỉ dùng với --dry-deps/], [['--deps', 'both', '--memory', '2g'], /--deps: --memory 2048 MB < 3200 MB/],
+    [['--dry-deps', '--memory', '3g'], /--deps: --memory 3072 MB < 3200 MB/]]) {
+    const r = cliRun(...a); assert.equal(r.status, 2, `${a.join(' ')}: ${r.stderr}`); assert.match(r.stderr, re);
+  }
+});
+
+test('--deps cache: mục hợp lệ (khoá/Node/nền tảng/cỡ tar/sha256), giữ tối đa 3 theo lần dùng gần nhất, không gỡ mục đang dùng', () => {
+  const cache = tdir('boxdepscache-');
+  const mk = (i, ageS) => { const key = String(i).repeat(64), dir = path.join(cache, key); fs.mkdirSync(dir);
+    const tar = Buffer.from(`tar-${i}`); fs.writeFileSync(path.join(dir, 'node_modules.tar'), tar);
+    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ key, node: 'v24.21.0', platform: 'linux-x64', oids: [], tar_bytes: tar.length, tar_sha256: crypto.createHash('sha256').update(tar).digest('hex') }));
+    const t = new Date(Date.now() - ageS * 1000); fs.utimesSync(path.join(dir, 'manifest.json'), t, t); return { key, dir }; };
+  const es = [1, 2, 3, 4, 5].map((i) => mk(i, i * 100)); // 1 mới nhất … 5 cũ nhất
+  assert.ok(loadCacheEntry(es[0].dir, { key: es[0].key, node: 'v24.21.0', full: true }));
+  assert.equal(loadCacheEntry(es[0].dir, { key: es[1].key }), null);
+  assert.equal(loadCacheEntry(es[0].dir, { node: 'v22.0.0' }), null);
+  fs.writeFileSync(path.join(es[2].dir, 'node_modules.tar'), 'tar-X'); // cùng cỡ, khác nội dung ⇒ chỉ phép kiểm đầy đủ bắt được
+  assert.ok(loadCacheEntry(es[2].dir, {})); assert.equal(loadCacheEntry(es[2].dir, { full: true }), null);
+  fs.appendFileSync(path.join(es[1].dir, 'node_modules.tar'), 'x'); assert.equal(loadCacheEntry(es[1].dir, {}), null); // cỡ lệch
+  fs.mkdirSync(path.join(cache, '.tmp-old-1')); const old = new Date(Date.now() - 7200e3); fs.utimesSync(path.join(cache, '.tmp-old-1'), old, old);
+  fs.mkdirSync(path.join(cache, 'not-a-key'));
+  const gone = pruneDepsCache(cache, { keep: 3, protect: [es[4].key] });
+  assert.deepEqual(gone.sort(), ['.tmp-old-1', es[3].key].sort());
+  assert.deepEqual(fs.readdirSync(cache).sort(), [es[0].key, es[1].key, es[2].key, es[4].key, 'not-a-key'].sort());
+});
+
+test('--deps bộ dựng: ảnh = FROM ghim digest của Dockerfile.2, container không bí mật/không repo/chỉ đọc /src, cap-drop, rootfs ro; script chỉ npm ci --ignore-scripts + rebuild hasInstallScript', () => {
+  const img = builderImage();
+  assert.match(img, /^node:24-bookworm-slim@sha256:[0-9a-f]{64}$/);
+  assert.ok(readBox('Dockerfile.2').includes(`FROM ${img}`));
+  const a = builderArgs({ name: 'hp-box-deps-x', img, srcDir: 'C:/c/src', outDir: 'C:/c/out' });
+  const s = a.join(' ');
+  for (const f of ['--rm', '--cap-drop ALL', '--security-opt no-new-privileges', '--read-only', '--user 1000:1000', '--label hp-box=1', '--log-driver none', '--network bridge'])
+    assert.ok(s.includes(f), f);
+  assert.ok(s.includes('type=bind,src=C:/c/src,dst=/src,readonly') && s.includes('type=bind,src=C:/c/out,dst=/out'));
+  assert.equal(a.filter((x) => x === '--mount').length, 2); // chỉ /src (ro) + /out — không repo, không socket Docker
+  const envs = a.flatMap((x, i) => (x === '-e' ? [a[i + 1]] : []));
+  assert.ok(envs.length && envs.every((e) => /^(HOME|npm_config_[a-z_]+)=/.test(e) && !/KEY|TOKEN|SECRET|PASS/i.test(e)), envs.join(','));
+  const b = readBox('deps-build.mjs');
+  assert.match(b, /'ci', '--ignore-scripts'/); assert.match(b, /hasInstallScript/); assert.match(b, /'rebuild', '--foreground-scripts'/);
+  assert.ok(!/sh\('npm', \['(install|i)'/.test(b), 'không npm install');
+});
+
+test('--deps run.sh/AGENTS.md: giải -k sau commit gốc, exclude, `git add` của run.sh loại node_modules nhưng diff KHÔNG lọc; tác tử được dặn không npm install', () => {
+  const sh = readBox('run.sh');
+  assert.match(sh, /tar --no-same-owner --no-same-permissions -k -xf "\$f" -C "\$D"/);
+  assert.ok(sh.indexOf('for t in root server') > sh.indexOf('git add -A -f && git commit -q --no-verify -m base'));
+  assert.match(sh, /ADD_EXCL=':\(exclude,glob\)\*\*\/node_modules\/\*\*'/);
+  assert.match(sh, /\$G add -A -- \. "\$ADD_EXCL"/); assert.match(sh, /add -A -- \. "\$ADD_EXCL" && git/); // cuối lượt + checkpoint
+  const diffLine = sh.split('\n').find((l) => l.includes('diff --binary --full-index'));
+  assert.ok(diffLine && !/exclude|:\(|:!/.test(diffLine), diffLine);
+  const ag = readBox('AGENTS.md');
+  assert.match(ag, /KHÔNG BAO GIỜ chạy `npm install`, `npm ci`/); assert.match(ag, /PHỤ THUỘC ĐÃ CÀI SẴN/);
+  assert.match(sh, /PHỤ THUỘC ĐÃ CÀI SẴN/);
+});
+
+test('--deps: pathspec của run.sh không stage node_modules lộ ra (tác tử sửa .gitignore) nhưng node_modules tác tử TỰ commit vẫn nằm trong diff', { skip: !GITBASH && 'không có bash' }, () => {
+  const excl = readBox('run.sh').match(/^ADD_EXCL=(.*)$/m)[1];
+  const d = tdir('boxnm-').replace(/\\/g, '/');
+  const h = [
+    `set -e; cd ${d}; git init -q -b main; git config user.name t; git config user.email t@t; git config core.autocrlf false`,
+    `echo x > a.txt; printf 'node_modules\\n' > .gitignore; git add -A; git commit -q -m base; BASE=$(git rev-parse HEAD)`,
+    'mkdir -p node_modules/ws server/node_modules/pg tools/qa/node_modules/e; echo w > node_modules/ws/i.js; echo p > server/node_modules/pg/i.js; echo e > tools/qa/node_modules/e/i.js',
+    ': > .gitignore; echo y > b.txt',
+    `ADD_EXCL=${excl}`,
+    'git add -A -- . "$ADD_EXCL"; git commit -q -m one',
+    'echo "STAGED:$(git diff --name-only $BASE HEAD | tr \'\\n\' \' \')"',
+    'git add -f node_modules/ws/i.js; git commit -q -m agent',
+    'echo "DIFF:$(git diff --binary --full-index --no-renames $BASE HEAD --name-only | tr \'\\n\' \' \')"', ''].join('\n');
+  const f = `${tdir('boxnmsh-').replace(/\\/g, '/')}/h.sh`; fs.writeFileSync(f, h);
+  const r = spawnSync(GITBASH, [f], { encoding: 'utf8', timeout: 60000 });
+  assert.match(r.stdout, /STAGED:\.gitignore b\.txt \n/, r.stdout + r.stderr);
+  assert.match(r.stdout, /DIFF:.*node_modules\/ws\/i\.js/, r.stdout + r.stderr);
+});
+
+// Chạy khô phụ thuộc THẬT (≈ 1–3 phút, Docker + registry npm): chỉ khi BOX_DOCKER_TESTS=1. Repo giả có package.json gốc (ws) + test dùng ws.
+test('--dry-deps (Docker): --deps root dựng ws trong container dựng, giải vào node_modules của hộp --network none, test ws chạy đạt, chỉ BOX_DRY.txt được nhập', { skip: process.env.BOX_DOCKER_TESTS !== '1' && 'đặt BOX_DOCKER_TESTS=1' }, () => {
+  const { d } = mkRepo();
+  const ws = { version: '8.22.0', resolved: 'https://registry.npmjs.org/ws/-/ws-8.22.0.tgz', integrity: 'sha512-Ydggc987+RO0AnWtZ/7Wq9FtNvcrL1b/RO0ud9mWjUPgDrsAAwQSF51sm2hm1XofbU/4jkpGEsLFsZZxU+1DOg==',
+    license: 'MIT', engines: { node: '>=10.0.0' }, peerDependencies: { bufferutil: '^4.0.1', 'utf-8-validate': '>=5.0.2' }, peerDependenciesMeta: { bufferutil: { optional: true }, 'utf-8-validate': { optional: true } } };
+  fs.writeFileSync(path.join(d, 'package.json'), JSON.stringify({ name: 'boxdepst', private: true, dependencies: { ws: '8.22.0' } }, null, 2));
+  fs.writeFileSync(path.join(d, 'package-lock.json'), JSON.stringify({ name: 'boxdepst', lockfileVersion: 3, requires: true, packages: { '': { name: 'boxdepst', dependencies: { ws: '8.22.0' } }, 'node_modules/ws': ws } }, null, 2));
+  fs.writeFileSync(path.join(d, '.gitignore'), 'node_modules\n');
+  fs.mkdirSync(path.join(d, 'tests'));
+  fs.writeFileSync(path.join(d, 'tests/ws.test.mjs'), [`import test from 'node:test';`, `import assert from 'node:assert/strict';`, `import { WebSocketServer, WebSocket } from 'ws';`,
+    `test('ws echo trên 127.0.0.1', async () => {`, `  const s = new WebSocketServer({ host: '127.0.0.1', port: 0 }); await new Promise((r) => s.on('listening', r));`,
+    `  s.on('connection', (c) => c.on('message', (m) => c.send('echo:' + m)));`, `  const c = new WebSocket('ws://127.0.0.1:' + s.address().port);`,
+    `  const got = await new Promise((r, j) => { c.on('open', () => c.send('hi')); c.on('message', (m) => r(String(m))); c.on('error', j); });`,
+    `  assert.equal(got, 'echo:hi'); c.close(); s.close();`, `});`, ''].join('\n'));
+  git(d, 'add', '-A'); git(d, 'commit', '-q', '-m', 'deps');
+  const task = path.join(d, '..', `task-deps-${process.pid}.md`); fs.writeFileSync(task, 'dry'); TMP.push(task);
+  const tag = `dd${Date.now().toString(36)}`;
+  const r = spawnSync(process.execPath, ['tools/ai/box_codex.mjs', '--repo', d, '--base', 'HEAD', '--task-file', task, '--tag', tag, '--dry-deps', '--deps', 'root',
+    '--dry-deps-test', '.:tests/ws.test.mjs', '--cpus', '2', '--memory', '4g'], { encoding: 'utf8', cwd: ROOT, timeout: 1200000 });
+  const s = JSON.parse(r.stdout); assert.equal(s.ok, true, r.stderr.slice(-3000));
+  const t = s.dry_deps.tests['.:tests/ws.test.mjs']; assert.equal(t.exit, 0); assert.equal(t.pass, 1); assert.equal(t.fail, 0);
+  assert.equal(s.deps.entries[0].name, 'root'); assert.equal(s.dry_deps.extracted.root.files, s.deps.entries[0].files);
+  assert.deepEqual(s.dry_deps.imported, ['BOX_DRY.txt']); assert.equal(s.dry_deps.git_status_lines, 0);
+  assert.match(fs.readFileSync(path.join(path.dirname(s.out), 'deps_list.json'), 'utf8'), /"oids":\["[0-9a-f]{40}"/);
+});

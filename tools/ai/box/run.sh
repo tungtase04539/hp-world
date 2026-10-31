@@ -79,8 +79,28 @@ if [ -f /in/assets.tar ]; then
   tar -tf /in/assets.tar | grep -v '/$' | sed 's|^|/|' >> .git/info/exclude
   log "assets $(tar -tf /in/assets.tar | grep -vc '/$') files, $(du -scm assets_lite assets 2>/dev/null | tail -1 | cut -f1) MB in assets*/; git status lines $(git status --porcelain | wc -l)"
 fi
+# Phụ thuộc npm (box_codex --deps): node_modules do máy chủ dựng TIN CẬY (box_deps.mjs: npm ci --ignore-scripts từ package-lock.json của
+# base trong container dựng riêng) — /in/deps-root.tar → /work/repo/node_modules, /in/deps-server.tar → /work/repo/server/node_modules.
+# Giải SAU commit gốc, -k: không đè tệp nào của cây (máy chủ đã kiểm base không theo dõi gì dưới node_modules). Ghi vào .git/info/exclude;
+# `git add -A` của chính run.sh (cuối lượt, checkpoint) còn loại mọi node_modules bằng pathspec — KHÔNG lọc diff: tác tử tự commit
+# node_modules thì patch vẫn chứa nó và máy chủ từ chối cả patch (đường dẫn node_modules mọi kiểu chữ + OID blob trùng tệp phụ thuộc).
+DEPS_NOTE=
+for t in root server; do
+  f=/in/deps-$t.tar; [ -f "$f" ] || continue
+  if [ "$t" = root ]; then D="$W"; P=node_modules; else D="$W/server"; P=server/node_modules; fi
+  { [ -d "$D" ] && [ ! -L "$D" ] && [ ! -e "$D/node_modules" ]; } || fail 10 "deps $t: $D missing or node_modules already present"
+  tar --no-same-owner --no-same-permissions -k -xf "$f" -C "$D" || fail 10 "deps $t extract failed"
+  mkdir -p .git/info && echo "/$P/" >> .git/info/exclude
+  log "deps $t: $(find "$D/node_modules" -type f | wc -l) files, $(du -sm "$D/node_modules" | cut -f1) MB"
+  DEPS_NOTE="$DEPS_NOTE /work/repo/$P"
+done
+[ -n "$DEPS_NOTE" ] && log "deps git status lines $(git status --porcelain | wc -l)"
+ADD_EXCL=':(exclude,glob)**/node_modules/**'
 
 cp /opt/box/AGENTS.md "$CODEX_HOME/AGENTS.md"
+if [ -n "$DEPS_NOTE" ]; then
+  printf '\n- PHỤ THUỘC ĐÃ CÀI SẴN trong lượt này (máy chủ dựng từ package-lock.json của base, `npm ci --ignore-scripts`, Linux x64):%s.\n  Chạy test thẳng (vd `cd server && node --test --test-concurrency=1 test/<tệp>.test.js`). TUYỆT ĐỐI KHÔNG chạy `npm install`/`npm ci`/`npm update` (hộp không có mạng; làm hỏng node_modules là mất test cả lượt).\n' "$DEPS_NOTE" >> "$CODEX_HOME/AGENTS.md"
+fi
 # inherit = "core": Codex 0.162 chỉ đưa HOME LOGNAME PATH SHELL USER USERNAME TMPDIR TEMP TMP cho lệnh của tác tử ⇒ ENV của ảnh
 # (PW_PATH, CHROME_PATH, NODE_PATH) bị bỏ; `set` (áp SAU inherit/exclude) đặt lại đúng ba biến đó. --dry-chrome kiểm bằng
 # /opt/box/env-probe.mjs --config (env dựng y hệt chính sách này). Đổi dòng set ⇒ sửa cả tests/ai/box_codex.test.mjs.
@@ -122,7 +142,7 @@ load_key() { if [ -s "$KEYF" ]; then APINEW_KEY=$(cat "$KEYF"); export APINEW_KE
 file_kid() { if [ -s "$KEYF" ]; then kid "$(cat "$KEYF")"; else echo "$CUR_KID"; fi; }
 wait_key() { E=$(( $(date +%s) + $1 )); while [ "$(date +%s)" -lt "$E" ]; do [ "$(file_kid)" != "$CUR_KID" ] && return 0; sleep "$KP"; done; return 1; }
 # Lưu mọi thay đổi chưa commit trước khi mở phiên Codex MỚI (đổi khoá mà không nối được phiên cũ) — phiên mới đọc git log để làm tiếp.
-checkpoint() { ( cd "$W" && git -c core.hooksPath=/dev/null add -A && git -c core.hooksPath=/dev/null commit -q --no-verify -m "box: lưu tạm trước phiên mới (đổi khoá)" ) >/dev/null 2>&1 || true; }
+checkpoint() { ( cd "$W" && git -c core.hooksPath=/dev/null add -A -- . "$ADD_EXCL" && git -c core.hooksPath=/dev/null commit -q --no-verify -m "box: lưu tạm trước phiên mới (đổi khoá)" ) >/dev/null 2>&1 || true; }
 # Chạy khô kiểu nối lại (box_codex --dry-resume): lần đầu giả 429, lần nối lại commit một tệp — thử vòng nối mà không gọi relay.
 fake_codex() {
   if [ "$1" = 0 ]; then
@@ -188,6 +208,27 @@ if [ "${BOX_DRY:-0}" = chrome ]; then
   done
   echo "dry chrome" > "$OUT/last.md"
   CODE=0
+elif [ "${BOX_DRY:-0}" = deps ]; then
+  # Chạy khô phụ thuộc (box_codex --dry-deps, --network none): không Codex, không relay — chạy test THẬT của base bằng node_modules của
+  # --deps, với env như lệnh của tác tử (core + set của config.toml). Mỗi mục "<thư mục|.>:<tệp>"; TAP ra /work/evidence/deps/.
+  log "dry deps tests: ${BOX_DRY_DEPS_TESTS:-}"
+  mkdir -p /work/evidence/deps
+  for spec in ${BOX_DRY_DEPS_TESTS:-}; do
+    D=${spec%%:*}; F=${spec#*:}; if [ "$D" = . ]; then DIR="$W"; else DIR="$W/$D"; fi
+    TAP="/work/evidence/deps/$(printf '%s' "$spec" | tr '/:' '__' | sed 's/^[.]_/root_/').tap"; S0=$(date +%s)
+    ( cd "$DIR" && timeout -k 10 900 env -i HOME="$HOME" PATH="$PATH" USER=agent LOGNAME=agent SHELL=/bin/sh TMPDIR=/tmp \
+        PW_PATH=/usr/local/lib/node_modules/playwright-core/index.mjs CHROME_PATH=/usr/bin/chromium NODE_PATH=/usr/local/lib/node_modules \
+        node --test --test-concurrency=1 --test-reporter=tap "$F" ) > "$TAP" 2>&1
+    C=$?
+    num() { sed -n "s/^# $1 \([0-9][0-9]*\)\$/\1/p" "$TAP" | tail -1; }
+    NT=$(num tests); NP=$(num pass); NF=$(num fail)
+    log "dry-deps test $spec exit $C in $(( $(date +%s) - S0 ))s tests ${NT:-0} pass ${NP:-0} fail ${NF:-0}"
+  done
+  log "dry deps: test left $(git status --porcelain | wc -l) status lines (cleaned)"
+  git clean -fdq; git checkout -q -- .   # bỏ tệp test sinh ra (node_modules bị ignore nên giữ nguyên)
+  printf 'box dry deps\n' > BOX_DRY.txt && git add BOX_DRY.txt && git commit -q --no-verify -m "box dry: phụ thuộc"
+  echo "dry deps" > "$OUT/last.md"
+  CODE=0
 elif [ "${BOX_DRY:-0}" = 1 ]; then
   # Chạy khô (box_codex --dry, --network none): không gọi Codex, chỉ thử đường ống vào/ra với một thay đổi giả.
   log "dry run"
@@ -239,7 +280,7 @@ reap   # tiến trình nền của tác tử không được sống qua bước 
 
 cd "$W" || fail 12 "cd work failed"
 G="git -c core.hooksPath=/dev/null -c core.fsmonitor=false"
-$G add -A
+$G add -A -- . "$ADD_EXCL"
 $G commit -q --no-verify -m "box: thay đổi chưa commit lúc kết thúc lượt" >/dev/null 2>&1 || true
 $G log --reverse --format='%B%x00' "$BASE..HEAD" > "$OUT/commits.txt"
 $G diff --binary --full-index --no-renames --no-ext-diff --no-textconv "$BASE" HEAD > "$OUT/result.patch"

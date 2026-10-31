@@ -10,6 +10,13 @@
   Repo ở thư mục làm việc hiện tại là bản sao riêng; làm xong thì `git add` + `git commit` (có thể nhiều commit). Không push (không có remote).
   Thay đổi tới `.git*`, `.gitattributes`, `.gitmodules`, hook, `.claude/`, `.codex/`, `.vscode/`, `.npmrc`, `CLAUDE.md`, `AGENTS.md`
   và symlink sẽ bị TỪ CHỐI khi nhập về — đừng sửa chúng.
+- PHỤ THUỘC NPM: KHÔNG BAO GIỜ chạy `npm install`, `npm ci`, `npm update`, `npx <gói chưa có>`, `pip install` (không có mạng; chỉ làm hỏng
+  node_modules). Nếu lượt được chạy với `--deps`, máy chủ đã cài sẵn `node_modules/` (gốc repo) và/hoặc `server/node_modules/` từ
+  package-lock.json của base (Linux x64, `npm ci --ignore-scripts`) — cuối tệp này có dòng "PHỤ THUỘC ĐÃ CÀI SẴN" nêu thư mục nào. Cứ chạy
+  test thẳng (vd `cd server && node --test --test-concurrency=1 test/<tệp>.test.js`, hoặc `node --test tests/<tệp>.test.mjs` ở gốc).
+  Không có dòng đó = không có node_modules: test cần gói ngoài (PGlite, ws, pg…) sẽ không chạy được — ghi rõ trong báo cáo, đừng tự cài.
+  Mọi đường dẫn dưới `node_modules/` (mọi cấp, mọi kiểu chữ) và mọi bản sao nội dung của một tệp phụ thuộc ở chỗ khác trong repo ⇒ cả patch
+  bị TỪ CHỐI khi nhập: đừng `git add -f` node_modules, đừng chép/vendor mã thư viện vào repo, đừng sửa .gitignore để lộ node_modules.
 - Bằng chứng NGOÀI repo (số đo thô, nhật ký, bảng tổng hợp mà báo cáo dựa vào) đặt trong `/work/evidence/`. Nó được nén thành evidence.tar.gz
   rồi mang ra cùng kết quả, trần mặc định 300 MB sau khi nén, nên hãy gzip tệp JSON lớn. Mọi thứ khác ngoài repo và ngoài `/work/evidence/` sẽ MẤT khi lượt kết thúc.
   Ghi vào đó dần dần trong lúc làm, đừng đợi tới cuối: lượt có thể bị cắt vì hết giờ.
