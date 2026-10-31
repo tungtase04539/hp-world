@@ -32,7 +32,10 @@ test('process_osm reproduces js/mapdata.js byte for byte', { timeout: 600_000 },
     t.skip(`Missing OSM/Overture inputs: ${missing.join(', ')}. Copy the complete reference input set into tools/ (gitignored) to run regeneration.`);
     return;
   }
-  const expected = readFileSync(join(root, 'js/mapdata.js'));
+  // The generator writes LF. A Windows checkout with core.autocrlf=true (and no
+  // .gitattributes rule, or a worktree checked out before the rule) holds CRLF;
+  // compare against the LF content git stores, not the checkout's line endings.
+  const expected = Buffer.from(readFileSync(join(root, 'js/mapdata.js'), 'latin1').replace(/\r\n/g, '\n'), 'latin1');
   const scratch = mkdtempSync(join(tmpdir(), 'hp-mapdata-repro-'));
   t.after(() => rmSync(scratch, { recursive: true, force: true }));
   for (const file of [...pipeline, ...inputs]) {

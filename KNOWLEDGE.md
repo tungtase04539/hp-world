@@ -720,6 +720,10 @@ node process_osm.mjs     # sinh ../js/mapdata.js + mask_debug.png + log kiểm t
   Thứ tự chuẩn của mỗi road là `c, pts, w?, sw?, sp?, id, name, traffic`; không đổi thứ tự mảng/way hay chuẩn hoá chỉ
   khi so sánh. Khi đổi generator, dependency (`street_fit`, `landmark_polys`, `xsection`, pano…) hoặc input, chạy test
   này trước/sau và duyệt diff có chủ đích; không sửa tay mapdata hay chép output lệch để làm test xanh. Xem `docs/J14_REPORT.md`.
+  Xuống dòng: generator ghi LF, còn máy Windows có `core.autocrlf=true` checkout mapdata thành CRLF (605.078 B so với blob
+  LF 605.052 B) → test từng luôn đỏ "differs at byte 94" dù output đúng. `.gitattributes` ghim `js/mapdata.js text eol=lf`;
+  worktree cũ có thể vẫn CRLF tới khi checkout lại, nên test đổi CRLF→LF ở phía `expected` trước khi so (rev/J14, 01/11).
+  Polygon `bvviettiep` vào `js/landmark_polys.js` ở commit 5fe99946 (21/10); lần sinh mapdata đầy đủ cuối là 16669c99 (15/10).
 - Mask đất/biển: phân loại **ray-casting chẵn/lẻ** với đường bờ biển (KHÔNG dùng flood-fill —
   đã thất bại vì coastline hở ở mép bbox), lọc đa số 3×3.
 - Muốn thêm địa danh mới: tìm id qua Overpass `nwr["name"~"..."]`, thêm id vào fetch_osm.sh mục 6
