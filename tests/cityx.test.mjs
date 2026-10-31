@@ -169,7 +169,7 @@ test('CITYX-3A: real 4,2 payload finishes at 20 KiB/s with continuous progress',
   assert.equal(loader.stats().timeouts,0);assert.deepEqual(loader.stats().errors,[]);
 });
 
-test('CITYX-3A: neighbours receive bytes during own-cell retry, then 4,2 loads at 20 KiB/s',async t=>{
+test('CITYX-3A: a neighbour finishes during own-cell retry, then 4,2 loads at 20 KiB/s',async t=>{
   const clock=manualClock(),network=streamingNetwork(clock,{bytesPerSecond:20*1024,stall:(tile,attempt)=>tile.key===own42.key&&attempt===1});
   const loader=networkLoader(clock,network);t.after(()=>{loader.dispose();assert.equal(clock.timers.size,0);});
   loader.update(ownPlayer,{...ownPlayer,y:8});await flushMicrotasks();
@@ -180,10 +180,68 @@ test('CITYX-3A: neighbours receive bytes during own-cell retry, then 4,2 loads a
   assert.ok(neighbour,'start a neighbour while the own tile waits until 20 s');
   assert.ok(neighbour.received>=4*20*1024);assert.equal(neighbour.signal.aborted,false);
   assert.equal(network.requests.filter(r=>r.key===own42.key).length,1,'do not bypass own retry on each update');
-  await streamUntil(loader,clock,65000,ownPlayer);
+  await streamUntil(loader,clock,neighbour.startedAt+near52.downloadBytes*1000/(20*1024)+500,ownPlayer);
+  assert.ok(loader.stats().keys.includes(near52.key),'the progressing neighbour finishes before the own retry');
+  assert.equal(neighbour.signal.aborted,false);
+  const retry=network.requests.find(r=>r.key===own42.key&&r.attempt===2);
+  assert.ok(retry);assert.ok(retry.startedAt>=neighbour.lastByteAt&&retry.startedAt<=neighbour.lastByteAt+500);
+  await streamUntil(loader,clock,retry.startedAt+own42.downloadBytes*1000/(20*1024)+500,ownPlayer);
   t.diagnostic(JSON.stringify({phase:'recovered',events:network.events,stats:loader.stats()}));
   assert.ok(loader.stats().keys.includes(own42.key));assert.equal(loader.stats().timeouts,1);
-  assert.equal(network.requests.find(r=>r.key===own42.key&&r.attempt===2).signal.aborted,false);
+  assert.equal(retry.signal.aborted,false);
+});
+
+for(const failure of ['503','stalled headers'])test(`CITYX-3AF: persistent own ${failure} lets a 20 KiB/s neighbour publish before retrying`,async t=>{
+  const bytesPerSecond=20*1024,clock=manualClock(),ownRequests=[],published=[];
+  assert.equal(near52.downloadBytes,574702);
+  assert.equal(fs.statSync(new URL(`../content/cityx/${near52.file}`,import.meta.url)).size,near52.downloadBytes);
+  const network=streamingNetwork(clock,{bytesPerSecond,stall:tile=>tile.key===own42.key});
+  const loader=networkLoader(clock,network,{
+    load(tile,signal,progress){
+      if(tile.key===own42.key){
+        ownRequests.push({at:clock.now(),signal});
+        if(failure==='503'){progress(0);return Promise.reject(Error('503 Service Unavailable'));}
+      }
+      return network.load(tile,signal,progress);
+    },publish(key){published.push({key,at:clock.now()});}});
+  t.after(()=>{loader.dispose();assert.equal(clock.timers.size,0);});
+  loader.update(ownPlayer,{...ownPlayer,y:8});await flushMicrotasks();
+  await streamUntil(loader,clock,300000,ownPlayer);
+  const neighbours=network.requests.filter(r=>r.key===near52.key),publication=published.find(r=>r.key===near52.key);
+  const downloadMs=near52.downloadBytes*1000/bytesPerSecond;
+  t.diagnostic(JSON.stringify({failure,downloadMs,published,ownRetries:ownRequests.map(r=>({at:r.at,aborted:r.signal.aborted})),
+    neighbours:neighbours.map(r=>({startedAt:r.startedAt,received:r.received,lastByteAt:r.lastByteAt,aborted:r.signal.aborted})),stats:loader.stats()}));
+  assert.ok(publication,'the neighbour must publish even though the own cell never recovers');
+  assert.ok(publication.at<=neighbours[0].startedAt+downloadMs+500,'publication is bounded by download time plus two selection ticks');
+  assert.equal(neighbours.length,1,'due retries must not restart a healthy neighbour download');
+  assert.equal(neighbours[0].received,near52.downloadBytes);assert.equal(neighbours[0].signal.aborted,false);
+  assert.ok(ownRequests.length>=3,'the own cell must keep retrying after the neighbour publishes');
+  assert.ok(ownRequests[1].at>=publication.at,'an own retry cannot take IO from a progressing neighbour');
+  assert.ok(ownRequests[1].at<=publication.at+250,'the due retry starts on the next idle update');
+  assert.deepEqual(loader.stats().keys,[near52.key]);assert.equal(loader.stats().cancelled,0);
+  if(failure==='503')assert.equal(loader.stats().timeouts,0);else assert.ok(loader.stats().timeouts>=2);
+});
+
+test('CITYX-3AF: a due own retry waits for a stalled neighbour watchdog to release IO',async t=>{
+  const clock=manualClock(),ownRequests=[],network=streamingNetwork(clock,{bytesPerSecond:20*1024,stall:()=>true});
+  const loader=networkLoader(clock,network,{load(tile,signal,progress){
+    if(tile.key===own42.key){ownRequests.push(clock.now());progress(0);return Promise.reject(Error('503 Service Unavailable'));}
+    return network.load(tile,signal,progress);
+  }});
+  t.after(()=>{loader.dispose();assert.equal(clock.timers.size,0);});
+  loader.update(ownPlayer,{...ownPlayer,y:8});await flushMicrotasks();
+  await streamUntil(loader,clock,250,ownPlayer);
+  const neighbour=network.requests[0],deadline=neighbour.startedAt+15000;
+  assert.equal(neighbour.key,near52.key);
+  await streamUntil(loader,clock,deadline-1,ownPlayer);
+  t.diagnostic(JSON.stringify({phase:'before-watchdog',deadline,ownRequests,events:network.events,stats:loader.stats()}));
+  assert.deepEqual(ownRequests,[0],'a due own retry alone cannot cancel the neighbour');
+  assert.equal(neighbour.signal.aborted,false);assert.equal(loader.stats().pending,near52.key);
+  await streamUntil(loader,clock,deadline,ownPlayer);
+  t.diagnostic(JSON.stringify({phase:'after-watchdog',ownRequests,events:network.events,stats:loader.stats()}));
+  assert.equal(neighbour.signal.aborted,true);assert.equal(loader.stats().timeouts,1);
+  assert.deepEqual(ownRequests,[0,deadline],'watchdog expiry frees IO for the due own retry in this update');
+  assert.equal(loader.stats().cancelled,0,'the stalled neighbour records an IO failure, not entry cancellation');
 });
 
 test('CITYX-3A: last byte disarms the no-progress watchdog during silent worker decode',async t=>{

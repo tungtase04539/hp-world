@@ -39,9 +39,14 @@ for (const stage of ['request', 'build']) test(`15 m inside the own tile pre-emp
   assert.equal(stage === 'build' ? disposed : +requests[0].signal.aborted, 1);
   assert.equal(loader.stats().cancelled, 1);
   const timers = [...clock.timers.keys()];
-  requests[0].progress(a.downloadBytes); requests[0].reject(Error('obsolete IO'));
-  rejectCompile?.(Error('obsolete shader')); await flushMicrotasks();
+  requests[0].progress(9000);
+  // Check before full progress or rejection can clear a wrongly re-armed timer.
   assert.deepEqual([...clock.timers.keys()], timers, 'obsolete progress cannot re-arm a timer');
+  requests[0].progress(a.downloadBytes);
+  assert.deepEqual([...clock.timers.keys()], timers, 'obsolete full progress cannot change timers');
+  requests[0].reject(Error('obsolete IO'));
+  rejectCompile?.(Error('obsolete shader')); await flushMicrotasks();
+  assert.deepEqual([...clock.timers.keys()], timers, 'obsolete completions cannot change timers');
   assert.deepEqual(loader.stats().errors, []); assert.equal(loader.stats().timeouts, 0);
   requests[1].resolve({}); await flushMicrotasks(); loader.pump();
   loader.update(entered, camera(entered)); await flushMicrotasks();

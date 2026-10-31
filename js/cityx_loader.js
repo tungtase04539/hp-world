@@ -64,9 +64,10 @@ export function createCityxLoader({tier,tiles,load,build,publish,remove,retire=n
     const wanted=new Set(desired.map(t=>t.key));
     const own=desired.find(t=>t.key===ownKey&&!resident.has(t.key));
     const ready=t=>(failures.get(t.key)?.retryAt||0)<=now();
-    const preemptOwn=own&&settledOwn&&(ownEntryPending||ready(own))&&active&&active.tile.key!==ownKey;
+    const preemptOwn=own&&settledOwn&&ownEntryPending&&active&&active.tile.key!==ownKey;
     // Fifteen metres inside, or five continuous seconds in the new cell,
-    // confirms a crossing. Cancellation never adds a failure or backoff.
+    // confirms a real entry. A due retry waits for idle IO (including a
+    // neighbour's watchdog expiry). Cancellation adds no failure or backoff.
     if(preemptOwn||(pending&&!wanted.has(pending.tile.key))||(building&&!wanted.has(building.tile.key)))cancel();
     for(const [key,r] of resident){
       if(wanted.has(key)){
@@ -77,8 +78,8 @@ export function createCityxLoader({tier,tiles,load,build,publish,remove,retire=n
       }
     }
     if(!pending&&!building){
-      // Neighbours can make progress during an own-cell retry wait. Only a
-      // real own-cell entry or an expired wait can interrupt that work.
+      // Neighbours can finish during an own-cell retry wait. Only a real
+      // entry can pre-empt them; a due retry takes the next idle slot.
       const t=(own?[own,...desired]:desired).find(t=>!resident.has(t.key)&&((preemptOwn&&t.key===ownKey)||ready(t)));
       if(t){
         if(t.key===ownKey)ownEntryPending=false;
