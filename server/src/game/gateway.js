@@ -46,11 +46,14 @@ export const GW = Object.freeze({
   READY_TIMEOUT_MS: 180000,     // WELCOME → READY (world build on a slow phone takes 17–35 s)
   PRE_AUTH_PINGS: 3000,         // PINGs allowed before HELLO (then close 1008)
   BAN_FOREVER: 0xffffffff,
+  CHAT_SUPPORT_PER_S: 1 / 5,
+  CHAT_SUPPORT_BURST: 2,
 });
 
 export function register(app) {
   const log = app.log.child({ mod: 'gateway' });
   const { config, metrics } = app;
+  const canAdmitBand = band => canPlay(band) && (!config.demo?.public || ['16-17', '18+'].includes(band));
   // Đợt 2 D2-7: the 'channels' service lives here (this module owns the connection lifecycle that assigns channels);
   // main.js keeps its fixed feature list, so the service is created from this register().
   registerChannels(app);
@@ -377,7 +380,7 @@ export function register(app) {
     // Đợt 0 age gate: the band comes from the DB row, never the ticket or the JWT. A ticket asked before the account
     // lowered itself to 'u12' still lives 60 s → refuse it here exactly like auth.js does for a live session.
     const band = p.account.age_band ?? null;
-    if (!canPlay(band) || (config.demo?.public && !['16-17', '18+'].includes(band))) {
+    if (!canAdmitBand(band)) {
       mHello.inc(1, { r: 'age' });
       send(conn, encodeSystem(w, SYS.KICK, KICK_REASON.ADMIN));
       conn.data.kicked = true;
@@ -402,17 +405,8 @@ export function register(app) {
       conn.close(CLOSE.KICKED, 'playtime');
       return;
     }
-    // Đợt 0 D0-5: the chat gate needs accounts.created_at and the newest un-revoked mute/shadow/ban. Read BEFORE the
-    // takeover/create branch so a fresh session and a takeover are judged alike. A DB error ends this HELLO: a session
-    // must never start with an unknown sanction state (that could open free text for a sanctioned account).
-    let lastSanctionMs;
-    try { lastSanctionMs = await latestSanctionMs(v.accountId); } catch (e) {
-      log.error('hello: loading the chat-gate sanctions failed', { err: e });
-      send(conn, encodeSystem(w, SYS.BACKOFF, R.backoffMs(1)));
-      conn.close(CLOSE.GOING_AWAY, 'db');
-      return;
-    }
-    if (conn.closed) return;
+    // Chat-gate sanctions are read by the final locked statement below, before
+    // any attach/takeover. An earlier copy was always overwritten by that result.
     // D1-6b: trust inputs are read (and an inactivity reset of ≥ TRUST_INACTIVE_DAYS applied) BEFORE the final fresh
     // re-read — and before this session's persist can stamp last_play_at. Any DB error ends the HELLO like a failed
     // loadPlayer: a session must never start on unknown trust inputs (§0.1 fail closed).
@@ -426,7 +420,7 @@ export function register(app) {
       }
       if (conn.closed) return;
     }
-    // R-1: everything above may have waited on the DB (loadPlayer → playtime.blocked → latestSanctionMs). The owner's
+    // R-1: everything above may have waited on the DB (loadPlayer → playtime.blocked → trust.inputs). The owner's
     // erase (and POST /v1/account/age) commit in between, so the row read at the start can be stale by now: a session
     // created here would show an erased account in the city, or one that has just declared 'u12', under the old rules.
     // ONE last read after the last await decides; from here to S.create/attach there is no await (except the optional
@@ -456,7 +450,7 @@ export function register(app) {
     }
     // The FRESH band is the one the session runs with (a lowering between loadPlayer and here applies at once).
     let freshBand = fresh.age_band ?? null;
-    if (!canPlay(freshBand) || (config.demo?.public && !['16-17', '18+'].includes(freshBand))) {
+    if (!canAdmitBand(freshBand)) {
       mHello.inc(1, { r: 'age' });
       send(conn, encodeSystem(w, SYS.KICK, KICK_REASON.ADMIN));
       conn.data.kicked = true;
@@ -486,6 +480,11 @@ export function register(app) {
     // attaching the session. Erase, age lowering, or a ban that commits during
     // that await must never be followed by WELCOME from the earlier snapshot.
     let finalFresh, finalBanLeft, finalSanctionMs = 0;
+    // J2F review (31/10): keep the row lock and the sanction read as TWO statements
+    // in one transaction. A single SELECT (CTE ... FOR UPDATE + sanctions aggregate)
+    // keeps its pre-wait snapshot for the sanctions table: a ban whose INSERT holds
+    // the FK KEY SHARE lock commits during the wait and is missed (PostgreSQL 17
+    // repro: server/test/j2_hello_final_lock_pg.test.js). Do not merge them.
     const readFinalAccount = () => app.db.tx(async q => {
       const row = await q.one('SELECT status, age_band FROM accounts WHERE id = $1 FOR UPDATE', [v.accountId]);
       const sanction = await q.one(`SELECT max(until) FILTER (WHERE kind = 'ban') AS ban_until,
@@ -514,7 +513,7 @@ export function register(app) {
     for (let attempt = 0; finalFresh && finalFresh.status === 'active' &&
          (finalFresh.age_band ?? null) !== freshBand && attempt < 4; attempt++) {
       freshBand = finalFresh.age_band ?? null;
-      if (!canPlay(freshBand)) {
+      if (!canAdmitBand(freshBand)) {
         mHello.inc(1, { r: 'age' });
         send(conn, encodeSystem(w, SYS.KICK, KICK_REASON.ADMIN));
         conn.data.kicked = true; conn.close(CLOSE.KICKED, 'kicked');
@@ -567,8 +566,8 @@ export function register(app) {
       return;
     }
     freshBand = finalFresh.age_band ?? null;
-    lastSanctionMs = finalSanctionMs;
-    if (!canPlay(finalFresh.age_band ?? null)) {
+    const lastSanctionMs = finalSanctionMs;
+    if (!canAdmitBand(finalFresh.age_band ?? null)) {
       mHello.inc(1, { r: 'age' });
       send(conn, encodeSystem(w, SYS.KICK, KICK_REASON.ADMIN));
       conn.data.kicked = true; conn.close(CLOSE.KICKED, 'kicked');
@@ -1007,7 +1006,19 @@ export function register(app) {
     const channel = m.channel, text = m.text;
     if (!s.bChat.take(performance.now())) {
       rateDrop(conn, s);
-      send(conn, encodeEvent(w, EVENT.CHAT_REJECTED, [CHAT_CODE.RATE, s.bChat.retryAfterMs(performance.now())]));
+      const retryAfterMs = s.bChat.retryAfterMs(performance.now());
+      // Ordinary drops must not exhaust the distress budget. Only candidates from
+      // the shared vocabulary may spend a token and enter the full filter/report path.
+      try {
+        if (chat().maySelfHarm(text)) {
+          const safety = s.bChatSupport ||= new TokenBucket(GW.CHAT_SUPPORT_PER_S, GW.CHAT_SUPPORT_BURST);
+          if (safety.take(performance.now())) {
+            const res = chat().handleRateLimited(s, channel, text, retryAfterMs);
+            if (res?.support) send(conn, encodeEvent(w, EVENT.SUPPORT_LINE, []));
+          }
+        }
+      } catch (e) { log.error('chat rate support failed', { err: e }); }
+      send(conn, encodeEvent(w, EVENT.CHAT_REJECTED, [CHAT_CODE.RATE, retryAfterMs]));
       return;
     }
     // D0-5: judge every line on the CURRENT state — play seconds grow every second, a mute may have just landed. The

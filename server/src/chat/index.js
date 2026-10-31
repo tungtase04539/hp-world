@@ -29,7 +29,7 @@
 //
 // Bus: listens to 'player:join' (preload blocks) / 'player:leave'; emits 'sanction' {accountId, kind, until, seconds,
 // reason, source, id, revoked?} (S2: mute → EVENT SANCTION, kick / ban → close the socket) and 'report:new' {report}.
-import { analyzeChat, checkNickname, normalize, setLists, getLists, listsVersion, isPhoneDigits } from '../../../js/shared/textfilter.js';
+import { analyzeChat, maySelfHarm, checkNickname, normalize, setLists, getLists, listsVersion, isPhoneDigits } from '../../../js/shared/textfilter.js';
 import { presetId } from '../../../js/shared/quickchat.js';
 import { CHANNEL, CHAT_CODE, REPORT_CODE, REPORT_REASON, CAPS } from '../../../js/shared/protocol.js';
 import { CHAT } from '../../../js/shared/constants.js';
@@ -696,6 +696,21 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
 
   const chat = {
     POLICY,
+
+    // No moderation/report side effects; ordinary drops must not spend the gateway's support budget.
+    maySelfHarm,
+
+    // Gateway calls this only after taking its separate safety-screening token. It can never deliver a line.
+    handleRateLimited(session, channel, text, retryAfterMs = 0) {
+      if (!session?.accountId || gone.has(session.accountId)) return reject('no_account', CHAT_CODE.BLOCKED);
+      if (![CHANNEL.SAY, CHANNEL.BENCH, CHANNEL.DM].includes(channel)) return reject('channel', CHAT_CODE.CHANNEL);
+      const t0 = performance.now();
+      const f = analyzeChat([...normalize(text)].slice(0, CHAT.MAX_CHARS).join(''));
+      m?.filterMs.observe(performance.now() - t0);
+      // No social route has run: never invent a DM recipient, bench, or private position.
+      return rejectSupport(session, channel, f, 'rate', 'rate', CHAT_CODE.RATE, retryAfterMs, now(),
+        channel === CHANNEL.SAY ? null : {});
+    },
 
     // ctx = { home: { owner, recipients }, toAccount, bench, x, z } for the Đợt 1 channels (DM: x/z null; BENCH: seat coordinates). Absent = SAY.
     async handle(session, channel, text, ctx = null) {

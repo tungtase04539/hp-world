@@ -1416,8 +1416,10 @@ cả "bạn có zalo không"; tài khoản `u12` vẫn tạo được.
   tokenizer đọc chữ ngoài BMP theo code point. Test `server/test/safety_filter_round2.test.js` duyệt hết 1.176 chữ Latin U+0080–U+1FFFF.
   Địa chỉ: phủ quyết từ hộ gia đình sau số nhà (`householdAfter`) chỉ tự đứng khi viết có dấu mà không phố nào bắt đầu (`HH_SURE`: vợ,
   phòng, lầu…); "vo", "hàng", "bà", "anh"… cần từ thứ hai cũng là từ hộ/mô tả (`HH_NEXT`) ⇒ "ở 15 hàng kênh" lại bị chặn, "nhà 2 hàng
-  xóm" qua; danh xưng hoa + tên hoa sau số ("nhà 45 Ông Ích Khiêm", "ở 15 Bà Triệu") là địa chỉ; "bạc" (Tam Bạc) là tên. Còn mở: tên phố
-  viết thường bắt đầu bằng đại từ ("ở 7 anh dũng", "ở 15 chu văn an") — cả hai từ là từ dừng, lọt từ trước vòng 1.
+  xóm" qua; danh xưng hoa + tên hoa sau số ("nhà 45 Ông Ích Khiêm", "ở 15 Bà Triệu") là địa chỉ; "bạc" (Tam Bạc) là tên.
+  J2 (31/10): sau ngữ cảnh địa chỉ + số nhà, danh xưng viết thường (anh/chi/chu/co/bac/ong/ba) + hai phần tên hợp lệ cũng
+  là bằng chứng địa chỉ. Dùng `isNamePart`, giữ phủ quyết hộ gia đình trước khi xét tên; không nới từ dừng cho mọi câu.
+  "ở 7 anh dũng", "ở 15 chu văn an" bị chặn; "nhà 2 hàng xóm", "ở ngõ một mình", "hẻm ba con mèo" vẫn qua.
 - **Đợt 0 — tổng kết (15 gói việc, 21–22/10/2026):** mã đã gộp, **CHƯA triển khai lên máy chủ thật** (thứ tự §0.4: trang client trước,
   máy chủ sau). Tài liệu: giao thức + API + cấu hình + CSDL + hạn xoá + xoá tài khoản ở `docs/multiplayer/SERVER.md` §10; sổ tay chủ dự án ở
   `docs/multiplayer/VAN_HANH.md` §18; đặc tả ở `docs/multiplayer/DOT0_SPEC.md`. Giới hạn đã biết nằm trong từng dòng D0-x ở trên (tuổi tự khai
@@ -1951,6 +1953,97 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-10-31 J2F — kiểm trên host (Claude), bản gộp vào noibo:** (1) **F3 KHÔNG nhận câu SQL gộp.** Trên Postgres 17 thật
+  (container không mạng, test container chỉ chung loopback) `server/test/j2_hello_final_lock_pg.test.js`: SELECT gộp
+  (CTE `FOR UPDATE` + aggregate sanctions) cho WELCOME dù ban có hạn đã commit trong lúc chờ khoá (INSERT sanctions giữ
+  KEY SHARE qua FK → final `FOR UPDATE` chờ; aggregate cùng câu dùng snapshot TRƯỚC khi chờ) = người bị ban vào game.
+  Tx J2 (BEGIN · `SELECT … FOR UPDATE` · SELECT sanctions · COMMIT) đạt. Đã trả `readFinalAccount` về tx J2; giữ việc bỏ
+  `latestSanctionMs` đầu (luôn bị ghi đè). Bài đếm statement nay đòi đúng 4/lượt (lock và sanction là HAI câu). Quy tắc:
+  ở READ COMMITTED, muốn đọc bảng khác "sau khi chờ khoá" thì phải là câu SQL MỚI; gộp một câu chỉ an toàn bằng hàm
+  PL/pgSQL VOLATILE (cần migration). Storm 100 HELLO/pool 8, pg17 cùng loopback, CPU host 6–24 %: J2 p95 324,7/181,1/354,1
+  (median 324,7) ms, 12 SQL chờ; câu gộp 221,1/172,8/196,8 (196,8) ms, 8; bản gộp vào noibo 295,5/341,2/404,3 (341,2) ms,
+  11 SQL chờ — đều ≤ 1 s (số reviewer 1,0–1,4 s trước đây đo qua cổng Windows→Docker khi host bận ~96 %).
+  (2) **F1:** phủ quyết sau danh xưng bỏ sót nghề/quan hệ chưa liệt kê (7/48 câu tự viết vẫn block + flag, vd. "ở 2 anh bộ
+  đội", "ở 3 bà cụ", "ở 2 anh rể"); đã thêm bộ/ruột/rể/cụ/nông/xe/gái, chỉ-có-dấu lính/lái/trông và cặp nhân viên/thu ngân/
+  thanh niên/lái xe/cảnh sát/hướng dẫn/phụ hồ/kỹ thuật. Đây là danh sách chặn tay, KHÔNG kín: lô 35 câu mới thứ 4 còn 4 câu
+  block + flag ("nhà 2 bà giúp việc", "ở 3 bác cựu chiến binh", "tại 2 anh vận động viên", "ở 2 cô diễn viên"). Mỗi câu chặn
+  nhầm còn cộng strike (đủ STRIKE_LIMIT trong 10 phút → tự khoá chat). Hướng sửa gốc: chỉ coi "danh xưng + tên" viết
+  thường là địa chỉ khi khớp danh mục tên phố thật (Bà Triệu, Ông Ích Khiêm, Anh Dũng…).
+
+- **2026-10-31 J2F F4 — báo cáo và đối chứng BOX:** server 985 pass/2 fail/16 skip; root 728 pass/18 fail/2 skip; safety serial 114/114 pass. Không có tên lỗi mới so J2 nhập `40b170d`; chưa có history `3df64070`. Hai child root đã báo lỗi PGlite/DOM nhưng không thoát được dừng sau ≥120 s im lặng trong mỗi lượt, có nhật ký PID; không coi là chạy xanh. Coverage runtime 40 dòng support/323 lượt, 0 miss. JSON so suite đọc đúng UTF-8/UTF-16. Báo cáo docs/J2F_REPORT.md, bằng chứng /work/evidence/J2F/. STATUS NO-GO vì F3 snapshot/lock và thiếu proof lịch sử; đo pg chuyển cho Claude theo lane change.
+
+- **2026-10-31 J2F F3 — đề xuất gộp final read (NO-GO):** CTE khóa đúng hàng `accounts FOR UPDATE` + LATERAL aggregate ban/sanction,
+  một statement mỗi lượt thay 4; bỏ `latestSanctionMs` đầu bị ghi đè, tổng SQL chờ trước attach 12→8. Không đổi cổng tuổi
+  16+, vòng tối đa 4 lần, nhánh xử lý deleted/banned hay kiểm socket. Hồi quy đếm cả BEGIN/COMMIT trên J2 (4) và query
+  mới (1); cùng các ca band đổi, thiếu/deleted/banned, ban vĩnh viễn/có hạn/hết hạn/thu hồi, mute/shadow/warn và lỗi DB.
+  Không sửa db/pool/migration. BOX không có pg: PGlite mô hình 100 ms/query, 100 HELLO/pool8:
+
+| Mô hình 100 ms/query | CPU trước | p50 ms | p95 ms | max ms | SQL chờ / phát |
+|---|---:|---:|---:|---:|---:|
+| J2 trước 1 | 25.49% | 30865.40 | 49232.02 | 51270.31 | 12 / 14 |
+| J2 trước 2 | 15.90% | 30737.79 | 49034.36 | 51069.90 | 12 / 14 |
+| J2 trước 3 | 13.30% | 30771.19 | 49152.85 | 51200.34 | 12 / 14 |
+| J2F sau 1 | 48.58% | 9780.45 | 10408.32 | 10464.61 | 8 / 10 |
+| J2F sau 2 | 44.81% | 9856.41 | 10487.22 | 10556.87 | 8 / 10 |
+| J2F sau 3 | 42.64% | 9832.51 | 10498.19 | 10526.38 | 8 / 10 |
+
+SQL chờ/phát lần lượt là SQL awaited và SQL submit trước WELCOME (thêm hai trust write): 12/14 → 8/10.
+CPU trước ba model sau 42.64–48.58%; đây là mô phỏng RTT trong BOX, không đáp ứng điều kiện host rảnh cho acceptance pg.
+
+  Median p95 mô hình 49152.85→10487.22 ms; single floor 1.200→800 ms, tổng công việc/pool floor 15.000→10.000 ms,
+  p95 work floor 14.250→9.500 ms. Lịch 13 đợt: max 15.600→10.400 ms, p95 14.400→9.600 ms. PGlite tuần tự hoá transaction
+  làm mô hình J2 cao thêm; không suy ra perf pg. Pool8/100ms không thể p95≤1s. Không tăng pool; bước sau là đo queue/RTT,
+  đưa DB gần gateway hoặc thiết kế batch/cache có invalidation đúng.
+  **Host checks for Claude:** 3 pg trước/sau lúc host rảnh (harness mới ghi CPU và từ chối pg khi >25%), median p95≤1s
+  hoặc lý do đã đo. Pg J2 chỉ một lần 806,63 ms; reviewer 1.179,6/1.032,2/1.411,3 ms trên host bận; pg J2F chưa đo.
+  PGlite không chứng minh MVCC khi chờ khóa: một SELECT dùng một statement snapshot, còn tx cũ đọc sanction bằng snapshot
+  READ COMMITTED sau account lock. **F3 chưa đạt consistency để merge:** timed ban INSERT giữ FK KEY SHARE, final
+  SELECT lấy snapshot rồi chờ FOR UPDATE; ban commit không đổi accounts, snapshot cũ có thể bỏ sót. Hồi quy host
+  `j2_hello_final_lock_pg.test.js` quan sát lock wait thật, commit ban rồi đòi BANNED/no session (BOX skip). Cần routine
+  phía DB hoặc giữ đọc sau lock; không tự thêm DDL/quyền CREATE khi migrations/db.js nằm ngoài phạm vi.
+  JSON `/work/evidence/J2F/storm-summary.json`; báo cáo `docs/J2F_REPORT.md`; §10.4 SERVER.md cùng số liệu/giới hạn.
+
+- **2026-10-31 J2F F2 — không để chat thường rút cạn hỗ trợ:** `maySelfHarm` dùng đúng chuẩn hoá, tokenizer và các
+  cách đọc split/pair/leet-edge của bộ lọc; chuỗi stem tự hại biên dịch lại khi `setLists`. So thứ tự stem, bỏ điều kiện
+  dấu/khoảng chen/allow/incitement để chỉ có thể nhận dư; không chạy matcher đầy đủ hoặc regex wildcard. Gateway chỉ
+  lấy token hỗ trợ khi sàng lọc trúng. Ca reviewer trượt trên J2 (timeout SUPPORT_LINE), nay nhận một hỗ trợ/alert;
+  1.000 dòng thường: 0 analyzeChat, 1.000 dòng tự hại: tối đa 2; cổng chống spam vẫn đóng sau 501 drop, không phát chat.
+  Bằng chứng AST toàn bộ literal safety_filter + corpus: 2.002 chuỗi, 36 support, 0 bỏ sót
+  (`/work/evidence/J2F/prescreen-coverage.json`). Hồi quy có reload danh sách, infix, wildcard và giới hạn 140 code point.
+
+- **2026-10-31 J2F F1 — danh xưng và số lượng:** chỉ thu hẹp nhánh nhận tên viết thường của J2 bằng từ phủ quyết
+  quan hệ/nghề/mô tả sau danh xưng; so dấu để không lẫn họ/hồ, già/gia, thợ/thọ. Cụm `bình thường` phủ quyết nhưng
+  `nhà 9 anh bình` vẫn là địa chỉ. Không đổi `householdAfter` hay cách nhận tên trường. Hồi quy 18 câu reviewer +
+  36 câu gia đình/nghề mới kiểm cả `flagReport` thật (không được gọi), giữ 5 địa chỉ bắt buộc và 3 câu thường J2.
+  BOX đầu vào chỉ có commit nhập `40b170d`, thiếu lịch sử `3df64070` và log Windows: bằng chứng ở
+  `/work/evidence/J2F/filter-verdict-diff.json` so 2.002 chuỗi corpus/literal, 44 thay đổi J2→J2F đều bỏ chặn nhầm.
+  Bản bỏ riêng mệnh đề title của J2 chỉ khác 8 địa chỉ chủ đích; đó là đối chứng quy tắc, KHÔNG thay phép so commit gốc.
+
+- **2026-10-31 J2 — đo HELLO storm:** `tools/qa/j2_hello_storm.mjs --port 18001 --clients 100 --pool 8` tự tạo/dọn
+  compose `fixj2` Postgres 17 local, fixture-only, không `.env`; mở pool trước, cache admission lạnh, 100 HELLO đồng thời,
+  đo client gửi HELLO → nhận WELCOME. Base `3df64070`: p50/p95/max 583,62/700,87/706,91 ms; sau ba sửa J2:
+  618,32/806,63/827,73 ms. 14 SQL/HELLO gồm BEGIN/COMMIT và hai trust write khởi chạy trước WELCOME (12 SQL chờ).
+  Đếm ở DB facade: callback cấp connection của pg có thể kế thừa AsyncLocalStorage của caller vừa nhả pool, nên đếm ở
+  `pg.Client.query` làm gán nhầm/bỏ sót theo HELLO. JSON giữ từng mẫu và tổng theo câu SQL. Quyết định J2 khi đó giữ final reads vì một mẫu p95 < 1 s;
+  J2F kiểm thử đề xuất gộp SQL nhưng chưa chấp thuận vì snapshot khi chờ khóa; vẫn cần đo pg lặp lại trên host rảnh, vẫn kiểm `conn.closed` sau await. Fallback PGlite ghi rõ pool mô phỏng + 100 ms/statement và việc DB thực thi
+  tuần tự. Bằng chứng ngoài repo `jobs-out/J2/storm-{base,after}.json`; đây là phép đo local, không chứng nhận RTT Mumbai.
+
+- **2026-10-31 J2 — cổng tuổi HELLO cuối:** `canAdmitBand` dùng chung ở mọi lần kiểm tài khoản của fresh HELLO, bao gồm
+  vòng re-read sau kiểm giờ chơi và nhánh trước attach. Với demo công khai, hạ `16-17` → `14-15` giữa fresh/final bị
+  `KICK(ADMIN)`/4009, không tạo phiên; demo đóng vẫn nhận với hạn mức tương ứng. Schema dùng `12-13`/`14-15`, không có
+  `13-15`: hồi quy `j2_hello_public_band.test.js` vừa commit hạ nhóm hợp lệ, vừa tiêm giá trị literal `13-15` của yêu cầu
+  tại ranh giới đọc. Hai ca công khai trượt trên `3df64070`, hai ca demo đóng giữ nguyên; không đổi migration.
+
+- **2026-10-31 J2 — tự hại khi chat vượt tốc độ:** gateway giữ `CHAT_REJECTED RATE` và không phát dòng, nhưng dùng bucket
+  hỗ trợ theo phiên (burst 2, 1 token/5 s) trước `chat.handleRateLimited`. Entry point chỉ lọc tối đa `CHAT.MAX_CHARS` một lần
+  rồi gọi `rejectSupport` hiện có: hỗ trợ ngay, ghi/alert tự hại theo cooldown cũ, không thêm strike/lịch sử trùng. Không có
+  metadata route thì DM/ghế không ghi toạ độ người gửi. Hồi quy gateway thật đếm filter/report, kiểm alert và không broadcast;
+  1.000 dòng cùng thời điểm chỉ được lọc 2 lần. Bằng chứng trước/sau ở `jobs-out/J2/`.
+
+- **2026-10-31 J2 — địa chỉ viết thường:** sửa `addressHit` nhận danh xưng + phần tên sau số nhà bằng quy tắc chung, giữ
+  `householdAfter` và từ phủ quyết tên. Hồi quy `safety_filter_j2.test.js` tái hiện ba câu lọt trên `3df64070`; toàn bộ
+  corpus và các ca `safety_filter*` được ghi verdict trước/sau ngoài repo tại `jobs-out/J2/` để phát hiện chặn nhầm mới.
 
 - **2026-10-29 M-RELC G2 follow-up:** FIX-ACT removes the invented bait denominator; both G2 browser harnesses must wait for the actual quantity5 after the purchase receipt, retaining wallet/inventory assertions. FIX-INPUT must wait for the asynchronous startup story to mount before opening its quest menu, so startup cannot hide the menu under test. Keep failed attempts and reruns in separate external evidence directories.
 
@@ -4223,7 +4316,7 @@ Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn;
   `PG_TEST_PORT=… npm run test:pg` trước khi đưa lên máy chủ thật. SERVER.md cập nhật: refresh theo tài khoản + dọn token thu hồi 14 ngày, báo cáo tự hại
   gộp + support khi bị cổng từ chối + xúi giục = hate, `blocks()` đóng khi chưa nạp, mốc ngữ cảnh báo cáo, §9.11 tổng hợp.
   Số đo phối hợp: PHOI_HOP §1.5 + SO_TAY_CHUNG §2–§4. Còn mở (ghi ở §9.11 SERVER.md): `server/bots/lib/bot.mjs _rejoin` vẫn
-  giữ vị trí ≤ REJOIN_SNAP_M (client đã snap > 0,5 m); xô `s.bChat` của gateway bỏ dòng tự hại khi spam trước `chat.handle`;
+  giữ vị trí ≤ REJOIN_SNAP_M (client đã snap > 0,5 m); lỗi xô `s.bChat` bỏ tự hại được J2 sửa 31/10 bằng bucket hỗ trợ riêng;
   ipad/ipadpro #touchButtons đè #minimap; flush lúc tắt máy lỗi vẫn mất hàng; banner #mpServerOld dùng style nội tuyến.
 - **2026-10-19 (G1 bộ lọc chat dùng chung — `js/shared/textfilter.js`; Opus điều phối, DeepSeek-Flash sửa qua `ds_bestof --diverse`):**
   - TF-LEET-EDGE (mức 4): ký tự leet/chữ số ở MÉP từ (`địt!`, `Lồn1`, `tự tử!`) từng bị đổi thành chữ cái nên khoá từ lệch và lọt lọc.
@@ -9681,7 +9774,10 @@ CITYX dùng lưới 450 m; cờ URL `cityx=1` mới bật. `js/cityx_policy.js` 
 - The game gateway gives asynchronous ACTION handlers an object snapshot because the wire decoder reuses opcode packet storage. RESUME validates the still-managed session generation, token and session-owned limbo clock after every await. Fresh HELLO performs a final account/sanction read under an account row lock, treats both timed and permanent `ban` rows as admission-denying, keeps `ban` separate from timed mute/shadow sanctions, and rechecks an age-band change before attachment.
 - Session playtime is settled from the actual attached interval at activation, takeover, disconnect and Vietnam midnight. The playtime budget and durable persistence consume the same interval; limbo is excluded. `sim` calls `sessions.sweep()` with the session clock, and budget reads settle the account before deciding.
 - AOI module scratch is cleared after each synchronous step; interior arcade dispatch accepts only own-property game names. Regression evidence is external under `C:/Users/Admin/hp-world-work/audit-server-out/`; the audit report is `phaseD/audit/AUDIT-SERVER_REPORT.md`. The in-process 100-player benchmark is a smoke measurement only and is not production capacity certification.
-- Review of 0549bae1 (29/10): every `await` in HELLO/RESUME admission must be followed by `if (conn.closed) return;` before any attach/takeover — the new locked `readFinalAccount()` reads (first read and the age-band loop re-read) lacked it, so a tab closing mid-read kicked the live tab (DUPLICATE_SESSION, client sets noRejoin) or left a ghost session holding a capacity slot ~60 s. Fixed + `server/test/audit_hello_closed_final.test.js`. Admission now costs ~4 extra DB round trips per fresh HELLO (≈0.4 s at the Mumbai RTT); watch WELCOME latency during the post-deploy reconnect storm (pool 8). Follow-ups (low): demo.public 16+ gate not re-applied in the final band loop; adult admission now depends on the playtime_daily read.
+- Review of 0549bae1 (29/10): every `await` in HELLO/RESUME admission must be followed by `if (conn.closed) return;` before any attach/takeover — the new locked `readFinalAccount()` reads (first read and the age-band loop re-read) lacked it, so a tab closing mid-read kicked the live tab (DUPLICATE_SESSION, client sets noRejoin) or left a ghost session holding a capacity slot ~60 s. Fixed + `server/test/audit_hello_closed_final.test.js`. Admission now costs ~4 extra DB round trips per fresh HELLO (≈0.4 s at the Mumbai RTT); watch WELCOME latency during the post-deploy reconnect storm (pool 8). J2 (31/10) reapplies the same public 16+ predicate in the final band loop and before attachment. Adult admission still depends on the playtime_daily read.
+- J2 measurement (31/10): 100 simultaneous fresh ticket HELLOs, local Postgres 17.11, pool 8, cold admission caches:
+  WELCOME p95 700.87 ms on base and 806.63 ms after J2; 14 SQL issued per HELLO (12 awaited + 2 asynchronous trust writes).
+  Keep the final read transaction because the 1 s threshold is met. Harness and limitations: SERVER.md §10.4.
 
 ## 2026-10-30 — LEAN-HUD-2 PC and tablet follow-up
 
