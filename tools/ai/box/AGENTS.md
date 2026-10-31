@@ -13,6 +13,9 @@
 - Bằng chứng NGOÀI repo (số đo thô, nhật ký, bảng tổng hợp mà báo cáo dựa vào) đặt trong `/work/evidence/`. Nó được nén thành evidence.tar.gz
   rồi mang ra cùng kết quả, trần mặc định 300 MB sau khi nén, nên hãy gzip tệp JSON lớn. Mọi thứ khác ngoài repo và ngoài `/work/evidence/` sẽ MẤT khi lượt kết thúc.
   Ghi vào đó dần dần trong lúc làm, đừng đợi tới cuối: lượt có thể bị cắt vì hết giờ.
+  Chỉ tệp thường + thư mục được mang ra: symlink/FIFO/socket/thiết bị trong `/work/evidence/` bị XOÁ trước khi nén, hardlink thành bản
+  sao thường, tên tệp > 99 byte hoặc đường dẫn > 240 byte bị bỏ; tránh tên kiểu `con`/`aux`/`nul`, `.git`, chấm/khoảng trắng cuối (bị bỏ khi mở).
+  (Phía máy chủ: evidence.tar.gz chỉ được mở bằng `node tools/ai/box_codex.mjs --open-evidence <thư mục lượt>`, KHÔNG BAO GIỜ `tar -x`.)
 - Nếu lượt bị cắt vì lỗi API tạm thời (429/5xx), hộp sẽ chờ rồi nối lại đúng phiên này. Tiến trình nền của bạn vẫn chạy trong lúc chờ.
   Khi được nối lại, kiểm lại trạng thái rồi làm tiếp, đừng làm lại từ đầu.
 - CHẠY GAME TRONG HỘP (ảnh hp-box:2): có Chromium (Debian bookworm, `CHROME_PATH=/usr/bin/chromium`) render bằng CPU (SwiftShader),

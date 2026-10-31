@@ -13,15 +13,21 @@ log() { echo "[box $(date -u +%H:%M:%S)] $*"; }
 
 # Giết MỌI tiến trình còn sót của tác tử (cùng uid; kill -1 trừ chính shell này và PID 1 = tini), dọn /tmp cho tar ra.
 reap() { kill -9 -1 2>/dev/null; sleep 0.3; kill -9 -1 2>/dev/null; sleep 0.2; kill -9 -1 2>/dev/null; }
-# Bằng chứng ngoài repo (/work/evidence của tác tử) → /out/evidence.tar.gz có trần. Máy chủ chỉ lưu tệp nén, KHÔNG tự giải.
-# tar mặc định không theo symlink. Quá trần (đo trước bằng du, rồi đo bản nén) ⇒ bỏ, ghi lý do vào box.log.
+# Bằng chứng ngoài repo (/work/evidence của tác tử) → /out/evidence.tar.gz có trần. Máy chủ chỉ mở bằng
+# `box_codex.mjs --open-evidence` (gunzip + ustar tự đọc, chỉ tệp thường + thư mục), KHÔNG BAO GIỜ tar -x.
+# Chạy SAU reap (không còn tiến trình tác tử): xoá mọi mục KHÔNG phải tệp thường/thư mục (symlink — tar của Git Bash biến nó thành
+# bản sao tệp máy chủ —, FIFO, socket, thiết bị), tên quá dài cho ustar (tên > 99 byte hoặc đường dẫn > 240 byte); hardlink ghi thành
+# tệp thường (--hard-dereference); định dạng ustar (không pax/GNU tên dài). Quá trần (du, rồi cỡ bản nén) ⇒ bỏ, ghi lý do vào box.log.
 export_evidence() {
   rm -f "$OUT/evidence.tar.gz"
   [ -d /work/evidence ] && [ ! -L /work/evidence ] || return 0
+  NX=$(find /work/evidence -mindepth 1 ! -type f ! -type d -print -delete 2>/dev/null | wc -l)
+  NL=$(find /work/evidence -mindepth 1 -depth -regextype posix-extended \( -regex '.*/[^/]{100,}' -o -regex '.{247,}' \) -print -exec rm -rf {} + 2>/dev/null | wc -l)
+  [ "$NX$NL" = 00 ] || log "evidence: removed $NX non-regular entries (symlink/fifo/device), $NL over-long names"
   EV_MB=${BOX_EVIDENCE_MB:-300}
   RAW=$(du -sm /work/evidence 2>/dev/null | cut -f1)
   if [ "${RAW:-0}" -gt $((EV_MB * 20)) ]; then log "evidence ${RAW} MB raw > $((EV_MB * 20)) MB, dropped"; return 0; fi
-  if ! tar -czf "$OUT/evidence.tar.gz" -C /work evidence 2>>"$OUT/box.log"; then rm -f "$OUT/evidence.tar.gz"; log "evidence tar failed"; return 0; fi
+  if ! tar --format=ustar --hard-dereference -czf "$OUT/evidence.tar.gz" -C /work evidence 2>>"$OUT/box.log"; then rm -f "$OUT/evidence.tar.gz"; log "evidence tar failed"; return 0; fi
   S=$(wc -c < "$OUT/evidence.tar.gz")
   if [ "$S" -gt $((EV_MB * 1048576)) ]; then rm -f "$OUT/evidence.tar.gz"; log "evidence ${S} B > ${EV_MB} MB, dropped"; else log "evidence ${S} B (raw ${RAW} MB)"; fi
 }

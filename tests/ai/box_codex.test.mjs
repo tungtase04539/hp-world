@@ -250,3 +250,62 @@ test('tham số: --assets/--assets-max-mb/--dry-* sai bị từ chối trước 
     const r = cli(...a); assert.equal(r.status, 2, `${a.join(' ')}: ${r.stderr}`); assert.match(r.stderr, re);
   }
 });
+
+// ---- 31/10 vá phản biện hp-box:2 #1: evidence.tar.gz chỉ mở bằng --open-evidence (không tar -x), --attach không nhận thư mục hộp ----
+import { openEvidence, attachDenied } from '../../tools/ai/box_codex.mjs';
+const evGz = (entries) => zlib.gzipSync(ustar(entries));
+async function openEv(entries, opt = {}) {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'boxopen-')); TMP.push(d);
+  const gz = path.join(d, 'evidence.tar.gz'); fs.writeFileSync(gz, Buffer.isBuffer(entries) ? entries : evGz(entries));
+  const out = path.join(d, 'open');
+  return { r: await openEvidence(gz, out, opt), out, gz, d };
+}
+
+test('open-evidence: tệp thường + thư mục được giải, PNG nguyên byte, tên lạ bị bỏ qua có liệt kê', async () => {
+  const png = crypto.randomBytes(3000);
+  const { r, out } = await openEv([{ name: 'evidence/', type: '5' }, { name: 'evidence/shots/', type: '5' }, { name: 'evidence/shots/day/01.png', data: png },
+    { name: 'evidence/shots/day/summary.json', data: Buffer.from('{"pass":true}') }, { name: 'evidence/con.txt', data: Buffer.from('x') }, { name: 'evidence/.git/config', data: Buffer.from('x') }]);
+  assert.equal(r.err, undefined, r.err);
+  assert.deepEqual(r.files.sort(), ['evidence/shots/day/01.png', 'evidence/shots/day/summary.json']);
+  assert.ok(fs.readFileSync(path.join(out, 'evidence/shots/day/01.png')).equals(png));
+  assert.equal(r.skipped.length, 2); assert.ok(!fs.existsSync(path.join(out, 'evidence/con.txt')));
+});
+
+for (const [name, entries, re] of [
+  ['symlink', [{ name: 'evidence/summary.json', type: '2' }], /loại '2'/],
+  ['hardlink', [{ name: 'evidence/a', data: Buffer.from('x') }, { name: 'evidence/b', type: '1' }], /loại '1'/],
+  ['pax', [{ name: 'evidence/PaxHeaders/x', type: 'x', data: Buffer.from('20 path=/etc/passwd\n') }], /loại 'x'/],
+  ['GNU tên dài', [{ name: '././@LongLink', type: 'L', data: Buffer.from('evidence/' + 'a'.repeat(200)) }], /loại 'L'/],
+  ['thiết bị', [{ name: 'evidence/dev', type: '3' }], /loại '3'/],
+  ['../ thoát', [{ name: 'evidence/../../x.txt', data: Buffer.from('x') }], /tên mục lạ/],
+  ['tuyệt đối', [{ name: '/c/Users/Admin/x', data: Buffer.from('x') }], /tên mục lạ/],
+  ['ngoài evidence/', [{ name: 'other/x', data: Buffer.from('x') }], /tên mục lạ/],
+  ['trùng tên', [{ name: 'evidence/a', data: Buffer.from('1') }, { name: 'evidence/A', data: Buffer.from('2') }, { name: 'evidence/a', data: Buffer.from('3') }], /giải hỏng|EEXIST/],
+]) test(`open-evidence: từ chối ${name}, thư mục ra bị xoá`, async () => {
+  const { r, out } = await openEv([{ name: 'evidence/', type: '5' }, { name: 'evidence/ok.txt', data: Buffer.from('ok') }, ...entries]);
+  assert.match(r.err || '', re, JSON.stringify(r)); assert.ok(!fs.existsSync(out), 'không để lại gì');
+});
+
+test('open-evidence: khoá relay (kể cả vắt qua khối), trần tệp/tổng, gzip hỏng, thư mục ra không mới', async () => {
+  const key = 'sk-test-KEY-123';
+  const big = Buffer.concat([Buffer.alloc(70000, 'a'), Buffer.from(key), Buffer.alloc(10, 'b')]);
+  assert.match((await openEv([{ name: 'evidence/k.txt', data: big }], { key })).r.err, /khoá relay/);
+  assert.match((await openEv([{ name: `evidence/${key}.txt`, data: Buffer.from('x') }], { key })).r.err, /khoá relay/);
+  assert.match((await openEv([{ name: 'evidence/a', data: Buffer.alloc(3000) }], { maxFileMb: 2000 / 2 ** 20 })).r.err, /trần/);
+  assert.match((await openEv([{ name: 'evidence/a', data: Buffer.alloc(1500) }, { name: 'evidence/b', data: Buffer.alloc(1500) }], { maxTotalMb: 2000 / 2 ** 20 })).r.err, /tổng/);
+  assert.ok((await openEv(Buffer.from('not gzip'))).r.err);
+  const { gz, d } = await openEv([{ name: 'evidence/a', data: Buffer.from('x') }]);
+  const busy = path.join(d, 'busy'); fs.mkdirSync(busy); fs.writeFileSync(path.join(busy, 'keep.txt'), 'giữ');
+  assert.match((await openEvidence(gz, busy)).err, /MỚI/); assert.equal(fs.readFileSync(path.join(busy, 'keep.txt'), 'utf8'), 'giữ');
+});
+
+test('--attach: từ chối thư mục lượt hộp và thư mục cha của nó', () => {
+  const w = fs.mkdtempSync(path.join(os.tmpdir(), 'boxwork-')); TMP.push(w); fs.mkdirSync(path.join(w, 'run1', 'evidence_open'), { recursive: true });
+  assert.match(attachDenied(path.join(w, 'run1', 'evidence_open'), w), /lượt hộp/);
+  assert.match(attachDenied(w.toUpperCase(), w), /lượt hộp/);
+  assert.match(attachDenied(path.dirname(w), w), /chứa/);
+  const other = fs.mkdtempSync(path.join(os.tmpdir(), 'boxwork-attach-')); TMP.push(other);
+  assert.equal(attachDenied(other, w), null);
+  assert.equal(attachDenied('C:/Users/Admin/hp-world-work/box-attach/CD9'), null); // thư mục đính kèm CD9 (anh em của box/, không phải con)
+  assert.match(attachDenied('C:/Users/Admin/hp-world-work/box/x'), /lượt hộp/);
+});

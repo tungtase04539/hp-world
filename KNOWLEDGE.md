@@ -1415,7 +1415,7 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
       - `/work/evidence/` → `/out/evidence.tar.gz`:
         - tar không theo symlink;
         - trần `--evidence-mb`, mặc định 300 MB nén; thư mục thô lớn hơn 20 lần trần thì bỏ luôn;
-        - máy chủ chỉ LƯU tệp, KHÔNG giải nén;
+        - máy chủ chỉ LƯU tệp, KHÔNG tự giải; người mở dùng `box_codex.mjs --open-evidence` (không bao giờ `tar -x`, xem vá 31/10 bên dưới);
         - `checkEvidence` quét khoá relay qua một lớp gunzip theo luồng (trần 6 GiB giải nén, chống bom gzip); thấy khoá hoặc gzip hỏng thì xoá.
       - Kết quả có thêm `resumes` và `evidence {bytes, sha256}`. AGENTS.md của hộp dặn tác tử ghi bằng chứng vào đó dần dần.
       - Kiểm thử: `--dry` (đường bằng chứng) và `--dry-resume` (lần đầu giả 429, nối lại sau 1 s, rồi commit) đều đạt; `tests/ai/box_codex.test.mjs` 21/21.
@@ -1472,6 +1472,16 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
       - Bài học: lượt đầu (bấm thẳng `#startBtn`) "đạt" nhưng 2 ảnh y hệt nhau = màn tiêu đề — tiêu chí "ảnh không trống" không đủ; giờ
         game-shot trượt nếu `#titleScreen` không ẩn (ghi `stuck.png` + trạng thái nút/hộp thoại). Màn tiêu đề không có `#mpSolo` khi không bật
         multiplayer; `#startBtn` khi chưa chọn nhân vật thì không làm gì.
+    - 31/10 vá phản biện hp-box:2 (2 người soi: an ninh + chức năng, 10 điểm; 1 lượt soi + 1 lượt sửa):
+      - (1, cao) BẰNG CHỨNG CHỈ MỞ BẰNG `node tools/ai/box_codex.mjs --open-evidence <thư mục lượt | …/evidence.tar.gz> [--out <thư mục MỚI>]`
+        (mặc định `<lượt>/evidence_open`), KHÔNG BAO GIỜ `tar -x`: tar của Git Bash biến mục symlink trong tar thành BẢN SAO tệp máy
+        chủ nó trỏ tới (thử: symlink → /c/Windows/win.ini giải ra tệp thường 92 byte chứa win.ini; tar.exe của Windows từ chối) ⇒ relay
+        đặt `evidence/x.json -> /c/Users/Admin/.meshy/key` là lấy được bí mật ở lượt `--attach` sau. Bộ giải: gunzip + ustar tự đọc theo
+        luồng, chỉ tệp thường/thư mục (symlink/hardlink/thiết bị/FIFO/pax/GNU 'L' ⇒ từ chối CẢ tệp + xoá thư mục ra), tên phải dưới
+        `evidence/` (tuyệt đối/`..`/`\` ⇒ từ chối), tên trượt checkPath khác (con/aux, .git, chấm cuối) ⇒ bỏ qua + liệt kê, thư mục ra
+        phải mới, ghi cờ `wx`, trần 512 MB/tệp + 6 GiB tổng + 200k mục, quét khoá relay trong tên + nội dung. Trong hộp `export_evidence`
+        (sau reap) xoá mọi mục không phải tệp thường/thư mục + tên quá dài cho ustar, tar `--format=ustar --hard-dereference`.
+        `--attach` từ chối thư mục nằm trong (hoặc chứa) `hp-world-work/box` (so theo realpath, không phân biệt hoa/thường).
   - Nền chung: `ds_lib.mjs` (`runDsCc` luôn chạy `--model flash`), `ds_cc.mjs` (Claude Code + DeepSeek, hồ sơ read/research/test/edit, `--deny`, `--no-lessons`; hồ sơ test cho phép cả `node --import ./tests/net/register.mjs --test …` — thiếu nó thì cả 6 ứng viên sóng A Đợt 1 không tự chạy được tests/net), `ds_min.mjs` (API trực tiếp + lá chắn).
 - **Số cốt lõi** (bộ đo 27 lần chạy thật trên MP-1/MP-2/MP-2b, `C:/Users/Admin/hp-world-work/collab/`):
   - Sửa lỗi một mình (F1): 5/6, $0,01–0,06 mỗi lỗi.

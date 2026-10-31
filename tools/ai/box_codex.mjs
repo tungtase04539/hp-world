@@ -15,6 +15,8 @@
 //        [--dry-chrome]           (chạy khô Chrome: không khoá, không Codex — game-shot ngày + đêm ở điểm giữa, ảnh trong evidence.tar.gz)
 //   node tools/ai/box_codex.mjs --ensure        # chỉ dựng/kiểm mạng + proxy + ảnh
 //   node tools/ai/box_codex.mjs --egress-test   # thăm dò cô lập mạng từ trong hộp (không gửi mã, không dùng khoá)
+//   node tools/ai/box_codex.mjs --open-evidence <thư mục lượt | evidence.tar.gz> [--out <thư mục MỚI>]   # mở bằng chứng của hộp
+//                                 (gunzip + ustar tự đọc: chỉ tệp thường/thư mục, quét khoá). KHÔNG BAO GIỜ `tar -x` evidence.tar.gz.
 //
 // Luồng: git archive <base> → <run>/in/base.tar (mount CHỈ ĐỌC /in) → container tự git init 1 commit gốc trong /work (tmpfs có
 // trần), chạy codex exec, ghi /out (tmpfs) rồi phát MỘT tar ustar của /out ra stdout (khung HPBOX-TAR-BEGIN … HPBOX-TAR-END <n>
@@ -298,6 +300,15 @@ export function packAssets({ repo, baseSha, mode, outFile, maxMb = 2048 }) {
 }
 // /work (tmpfs) phải chứa: cây giải nén + kho .git (~2,2 × base.tar) + đính kèm + asset giải nén + 128 MB cho tác tử.
 export const workNeedMb = ({ inMb, attachMb = 0, assetsMb = 0 }) => Math.ceil(inMb * 2.2 + attachMb + assetsMb + 128);
+// --attach KHÔNG nhận thư mục lượt hộp (hp-world-work/box/…: dữ liệu do relay sinh, có thể là bản sao tệp máy chủ nếu từng bị giải sai)
+// và không nhận thư mục CHA của nó (vd cả hp-world-work). So theo đường dẫn thật (junction/symlink đã giải), không phân biệt hoa/thường.
+export function attachDenied(dir, work = WORK) {
+  const norm = (p) => { let r = p; try { r = fs.realpathSync.native(p); } catch {} return path.resolve(r).replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase(); };
+  const d = norm(dir), w = norm(work);
+  if (d === w || d.startsWith(w + '/')) return `nằm trong ${work} (thư mục lượt hộp — dữ liệu do relay sinh, không gửi lại)`;
+  if (w.startsWith(d + '/')) return `chứa ${work} (thư mục lượt hộp)`;
+  return null;
+}
 function readUntrusted(file, max) {
   try { const st = fs.lstatSync(file); if (!st.isFile() || st.size > max) return ''; return fs.readFileSync(file, 'utf8'); } catch { return ''; }
 }
@@ -436,6 +447,77 @@ export function gzContains(file, needle, maxOut = 6 * 2 ** 30) { // trần byte 
     src.pipe(gz);
   });
 }
+// ---------- mở evidence.tar.gz trên máy chủ (KHÔNG BAO GIỜ `tar -x`) ----------
+// Tar của Git Bash biến symlink trong tar thành BẢN SAO tệp máy chủ mà nó trỏ tới (MSYS deep copy — đo 31/10 với win.ini), nên bằng
+// chứng do hộp sinh chỉ được mở bằng bộ giải này: gunzip + ustar tự đọc theo luồng, chỉ tệp thường ('0'/NUL) và thư mục ('5'); mọi
+// loại khác (symlink, hardlink, thiết bị, FIFO, pax 'x'/'g', tên dài GNU 'L'/'K', …) ⇒ TỪ CHỐI cả tệp. Tên phải nằm dưới evidence/,
+// không tuyệt đối/`..`/`\` (⇒ từ chối cả tệp); tên trượt checkPath khác (tên thiết bị Windows, .git, chấm cuối…) ⇒ bỏ qua và liệt kê.
+// Thư mục ra phải MỚI (chưa có hoặc rỗng); ghi bằng cờ 'wx' (không đè, không theo symlink). Trần từng tệp + tổng + số mục; quét khoá
+// relay trong mọi tệp và tên. Lỗi giữa chừng ⇒ xoá sạch thư mục ra.
+export const OPEN_EV_DEF = { maxFileMb: 512, maxTotalMb: 6144, maxEntries: 200000 };
+export async function openEvidence(gzFile, outDir, { key = null, maxFileMb = OPEN_EV_DEF.maxFileMb, maxTotalMb = OPEN_EV_DEF.maxTotalMb, maxEntries = OPEN_EV_DEF.maxEntries } = {}) {
+  let st; try { st = fs.lstatSync(gzFile); } catch { return { err: `không có ${gzFile}` }; }
+  if (!st.isFile()) return { err: 'evidence.tar.gz không phải tệp thường' };
+  try { const o = fs.lstatSync(outDir); if (!o.isDirectory() || o.isSymbolicLink()) return { err: `${outDir} tồn tại và không phải thư mục` }; if (fs.readdirSync(outDir).length) return { err: `${outDir} đã có nội dung — cần thư mục ra MỚI` }; }
+  catch (e) { if (e.code !== 'ENOENT') return { err: String(e.message) }; }
+  fs.mkdirSync(outDir, { recursive: true });
+  const maxFile = maxFileMb * 2 ** 20, maxTotal = maxTotalMb * 2 ** 20, K = key ? Buffer.from(key) : null;
+  const files = [], dirs = [], skipped = []; let total = 0, entries = 0;
+  const src = fs.createReadStream(gzFile), gz = zlib.createGunzip(); src.on('error', (e) => gz.destroy(e)); src.pipe(gz);
+  const it = gz[Symbol.asyncIterator]();
+  let buf = Buffer.alloc(0), eof = false;
+  const fill = async (n) => { while (buf.length < n && !eof) { const r = await it.next(); if (r.done) eof = true; else buf = buf.length ? Buffer.concat([buf, r.value]) : r.value; } return buf.length >= n; };
+  const take = (n) => { const b = buf.subarray(0, n); buf = buf.subarray(n); return b; };
+  const cstr = (h, o, l) => { const s = h.subarray(o, o + l); const z = s.indexOf(0); return (z < 0 ? s : s.subarray(0, z)).toString('utf8'); };
+  const fail = (err) => { fs.rmSync(outDir, { recursive: true, force: true }); return { err }; };
+  try {
+    for (;;) {
+      if (!(await fill(512))) return fail('tar cụt (thiếu khối kết thúc)');
+      const h = Buffer.from(take(512));
+      if (h.every((x) => x === 0)) break; // khối kết thúc; phần sau (đệm) không đọc
+      if (++entries > maxEntries) return fail(`quá ${maxEntries} mục`);
+      let sum = 0; for (let i = 0; i < 512; i++) sum += i >= 148 && i < 156 ? 32 : h[i];
+      if (parseInt(cstr(h, 148, 8).trim(), 8) !== sum) return fail('checksum header tar lệch');
+      const sz = cstr(h, 124, 12).trim();
+      if (!/^[0-7]{1,11}$/.test(sz)) return fail('kích thước tar lạ (base-256/âm?)');
+      const size = parseInt(sz, 8), type = h[156], prefix = cstr(h, 345, 155), raw = cstr(h, 0, 100);
+      const tch = String.fromCharCode(type || 48);
+      if (!(type === 0 || type === 0x30 || type === 0x35)) return fail(`mục loại '${clean(tch)}' (${clean(raw).slice(0, 80)}) bị cấm — chỉ tệp thường/thư mục`);
+      if (type === 0x35 && size) return fail('thư mục có dữ liệu');
+      if (!/^ustar ?$/.test(cstr(h, 257, 6))) return fail('không phải ustar'); // 'ustar' + NUL (POSIX) hoặc 'ustar ' (GNU, bản cũ trước vá)
+      const name = (prefix ? `${prefix}/${raw}` : raw).replace(/^\.\//, '').replace(/\/+$/, '');
+      if (K && Buffer.from(name).includes(K)) return fail('tên mục chứa khoá relay');
+      if (!name || name.startsWith('/') || /^[A-Za-z]:/.test(name) || name.includes('\\') || name.split('/').some((c) => c === '..') || !(name === 'evidence' || name.startsWith('evidence/')))
+        return fail(`tên mục lạ ${JSON.stringify(clean(name)).slice(0, 120)} (phải nằm dưới evidence/)`);
+      if (size > maxFile) return fail(`${clean(name).slice(0, 120)}: ${size} byte > trần ${maxFileMb} MB/tệp`);
+      if ((total += size) > maxTotal) return fail(`tổng giải nén > trần ${maxTotalMb} MB`);
+      const why = checkPath(name);
+      const pad = Math.ceil(size / 512) * 512;
+      if (why) { if (skipped.length < 200) skipped.push(`${clean(name).slice(0, 160)}: ${why}`); }
+      else if (type === 0x35) { fs.mkdirSync(path.join(outDir, name), { recursive: true }); dirs.push(name); }
+      else {
+        fs.mkdirSync(path.dirname(path.join(outDir, name)), { recursive: true });
+        const fd = fs.openSync(path.join(outDir, name), 'wx'); // tồn tại (trùng tên, khác hoa/thường trên Windows) ⇒ lỗi ⇒ từ chối
+        let left = size, tail = Buffer.alloc(0), bad = null;
+        try {
+          while (left > 0) {
+            if (!(await fill(1))) { bad = 'tar cụt giữa dữ liệu'; break; }
+            const d = take(Math.min(left, buf.length)); left -= d.length; fs.writeSync(fd, d);
+            if (K) { const b = Buffer.concat([tail, d]); if (b.includes(K)) { bad = 'chứa khoá relay'; break; } tail = b.subarray(Math.max(0, b.length - K.length + 1)); }
+          }
+        } finally { fs.closeSync(fd); }
+        if (bad) return fail(bad); // đóng fd TRƯỚC khi xoá thư mục ra (Windows không xoá được tệp đang mở)
+        files.push(name);
+      }
+      // bỏ phần dữ liệu (mục bị bỏ qua) + đệm tới bội 512
+      let skip = (why || type === 0x35 ? size : 0) + (pad - size);
+      while (skip > 0) { if (!(await fill(1))) return fail('tar cụt ở phần đệm'); skip -= take(Math.min(skip, buf.length)).length; }
+    }
+  } catch (e) { return fail(`giải hỏng: ${String(e.message).slice(0, 200)}`); }
+  finally { src.destroy(); gz.destroy(); }
+  return { out: outDir, files, dirs: dirs.length, bytes: total, skipped };
+}
+
 export async function checkEvidence(outDir, key) {
   const f = path.join(outDir, 'evidence.tar.gz'); let st; try { st = fs.lstatSync(f); } catch { return null; }
   if (!st.isFile()) { fs.rmSync(f, { force: true }); return { reject: 'không phải tệp thường' }; }
@@ -454,6 +536,18 @@ function lastUsage(outDir) {
 async function main() {
   if (flag('ensure')) { ensureInfra(); console.log(JSON.stringify({ ok: true, image: IMG, proxy: PROXY, network: NET })); return; }
   if (flag('egress-test')) { const r = egressTest(); console.log(JSON.stringify(r, null, 1)); process.exitCode = r.pass ? 0 : 1; return; }
+  if (arg('open-evidence')) { // mở evidence.tar.gz của một lượt (bộ giải an toàn ở trên) — KHÔNG dùng tar -x
+    const src = path.resolve(arg('open-evidence')).replace(/\\/g, '/');
+    const gzFile = /\.tar\.gz$/i.test(src) ? src : `${src}/out/evidence.tar.gz`;
+    const runDir = /\.tar\.gz$/i.test(src) ? path.dirname(path.dirname(src)).replace(/\\/g, '/') : src;
+    const out = path.resolve(arg('out', `${runDir}/evidence_open`)).replace(/\\/g, '/');
+    let key = null; try { key = fs.readFileSync(KEY_FILE, 'utf8').trim() || null; } catch {}
+    const r = await openEvidence(gzFile, out, { key, maxFileMb: Number(arg('max-file-mb', OPEN_EV_DEF.maxFileMb)), maxTotalMb: Number(arg('max-total-mb', OPEN_EV_DEF.maxTotalMb)) });
+    const pngs = r.files ? r.files.filter((f) => /\.png$/i.test(f)) : [];
+    console.log(JSON.stringify(r.err ? { ok: false, src: gzFile, err: r.err } : { ok: true, src: gzFile, out: r.out, files: r.files.length, dirs: r.dirs, bytes: r.bytes,
+      skipped: r.skipped, key_scan: !!key, png: pngs.slice(0, 50), json: r.files.filter((f) => /\.json$/i.test(f)).slice(0, 50) }, null, 1));
+    process.exitCode = r.err ? 1 : 0; return;
+  }
   if (arg('reimport')) { // nhập lại /out của một lượt đã chạy (vd sau khi sửa lỗi nhập) — không gọi relay
     const runDir = path.resolve(arg('reimport')).replace(/\\/g, '/');
     let meta = {}; try { meta = JSON.parse(fs.readFileSync(`${runDir}/meta.json`, 'utf8')); } catch {}
@@ -525,6 +619,7 @@ async function main() {
   args('attach').forEach((d, i) => {
     const dir = path.resolve(d).replace(/\\/g, '/');
     if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) { fs.rmSync(tarFile); die(`--attach ${d}: không phải thư mục`); }
+    const why = attachDenied(dir); if (why) { fs.rmSync(tarFile); die(`--attach ${d}: ${why}`); }
     const bad = []; const walk = (p) => { for (const e of fs.readdirSync(p, { withFileTypes: true })) { const f = `${p}/${e.name}`;
       if (e.isSymbolicLink()) bad.push(f); else if (e.isDirectory()) walk(f);
       else if (/(^|[._-])(key|keys|token|secret|secrets|credential|credentials|passwd|password)([._-]|$)|^\.env|auth\.json$|\.pem$|id_rsa|id_ed25519/i.test(e.name)) bad.push(f); } };
