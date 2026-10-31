@@ -1591,7 +1591,8 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
         lúc kết thúc, đo sau 5 s cho relay ghi sổ); `usd` = Σ(start − end) — đúng cả khi hộp khác chạy trên khoá KHÁC (chỉ sai nếu hai hộp
         dùng CHUNG một khoá trong cùng khung giờ; chọn khoá đã tránh việc đó khi kho đủ khoá). box_spend.jsonl thêm `keys` {id: usd}, `key_swaps`.
       - Quét rò rỉ theo MỌI khoá của kho (báo bằng id): result.patch, commits.txt, evidence.tar.gz (gunzip theo luồng, nhiều kim), `--attach`,
-        `--reimport`, che trong out/ (tóm tắt có `key_leaks: [{file, id}]` — phải rỗng).
+        `--reimport`, `--open-evidence` (nội dung + tên mục), che trong out/ (tóm tắt có `key_leaks: [{file, id}]` — phải rỗng). `--gate-only` không
+        gọi /usage (không relay) nhưng vẫn đọc kho để quét `--attach`.
       - `--dry-keyswap` (không relay, `--network none`): 2 khoá GIẢ sinh ngẫu nhiên trong bộ nhớ (không in), máy chủ /usage giả trên
         127.0.0.1 phía máy chủ (A = 30, B = 25 ⇒ chọn A); codex giả với khoá A commit `BOX_DRY_A.txt` rồi trượt "403 INSUFFICIENT_BALANCE";
         máy chủ thấy dòng quota ⇒ đổi B; run.sh nối lại với B ⇒ codex giả "không nối được phiên" ⇒ checkpoint + phiên mới ⇒ commit
@@ -1601,6 +1602,12 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
       - Test: `node --test tests/ai/box_codex.test.mjs` (8 bài mới: đọc kho + khử trùng, chọn khoá có giữ chỗ + pid chết, từ chối min-usd,
         /usage sống/chết/hết hạn + bảng --keys, phân loại lỗi, quét rò rỉ mọi khoá, đổi khoá nóng không Docker + kết sổ, tham số); bài
         Docker `--dry-keyswap` chỉ chạy khi `BOX_DOCKER_TESTS=1`.
+      - Kiểm 31/10 (sau khi gộp box-fix): test 55 bài, 54 đạt + 1 bỏ qua (bài Docker); `--dry-keyswap` (repo giả 1 tệp, 2 CPU / 1 GB): A
+        caef45f9 → B de6771f7 "box: quota/auth failure" sau ~1,6 s (máy chủ đếm dòng mỗi 1 s), run.sh: quota ⇒ chờ khoá ⇒ "key changed" ⇒ nối
+        lại trượt ⇒ phiên mới ⇒ commit với B; nhập 2 tệp (BOX_DRY_A.txt của khoá A còn nguyên), `dry_keyswap` 7/7 true, quét 12 tệp lượt: 0
+        văn bản khoá. `--dry` và `--dry-resume` vẫn đạt (resumes 1). Thăm dò /run/boxkey (hp-box:2, cap-drop ALL): giao qua stdin đạt;
+        `chown 10001` ⇒ "Operation not permitted"; tác tử ghi/mv/mkdir trong /run/boxkey ⇒ "Permission denied", đọc được.
+        `--keys` lúc đó: 1 khoá (tệp cũ) 3dcbf844 live, 1.400 USD còn / hạn mức tháng 1.400, hết hạn 2026-11-07.
   - Nền chung: `ds_lib.mjs` (`runDsCc` luôn chạy `--model flash`), `ds_cc.mjs` (Claude Code + DeepSeek, hồ sơ read/research/test/edit, `--deny`, `--no-lessons`; hồ sơ test cho phép cả `node --import ./tests/net/register.mjs --test …` — thiếu nó thì cả 6 ứng viên sóng A Đợt 1 không tự chạy được tests/net), `ds_min.mjs` (API trực tiếp + lá chắn).
 - **Số cốt lõi** (bộ đo 27 lần chạy thật trên MP-1/MP-2/MP-2b, `C:/Users/Admin/hp-world-work/collab/`):
   - Sửa lỗi một mình (F1): 5/6, $0,01–0,06 mỗi lỗi.
