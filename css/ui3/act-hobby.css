@@ -215,3 +215,21 @@
  .hobby-current p,.hobby-current button{grid-column:1/-1}
 }
 @media(max-height:500px){.hobby-checkin-grid{display:grid;grid-template-columns:200px minmax(0,1fr)}.hobby-no-current{grid-template-columns:1fr}}
+
+/* J11 — a single scroll owner on portrait; default gear and Cast fit together. */
+@media (max-width:700px) and (orientation:portrait){
+ body.touch:not(.touch-pc) .act-hobby:has(.hobby-fish-grid) .act-body{overflow:auto;scroll-padding-block:var(--space-3)}
+ body.touch:not(.touch-pc) .act-hobby:has(.hobby-fish-grid) .hobby-shell{flex:none;gap:var(--space-2)}
+ body.touch:not(.touch-pc) .hobby-fish-grid{flex:none;overflow:visible;gap:var(--space-2)}
+ body.touch:not(.touch-pc) .hobby-fish-grid .hobby-playfield{min-height:140px;height:clamp(140px,17dvh,170px)}
+ body.touch:not(.touch-pc) .hobby-fish-grid .hobby-main{gap:var(--space-2)}
+ body.touch:not(.touch-pc) .hobby-fish-grid>.hobby-sidebar{flex-direction:row;gap:var(--space-2)}
+ body.touch:not(.touch-pc) .hobby-fish-grid>.hobby-sidebar>details{width:auto;flex:1}
+ body.touch:not(.touch-pc) .hobby-fish-grid>.hobby-sidebar>.hobby-gear{flex:2}
+ body.touch:not(.touch-pc) .hobby-fish-grid .hobby-card{padding:var(--space-2) var(--space-3);gap:var(--space-1)}
+ body.touch:not(.touch-pc) .hobby-gear[open]>*:not(summary){margin-top:0}
+ body.touch:not(.touch-pc) .hobby-gear .hobby-card-row{min-height:24px}
+}
+
+body.touch:not(.touch-pc) .act-hobby:has(.hobby-fish-grid) .hobby-primary{position:relative}
+body.touch:not(.touch-pc) .act-hobby:has(.hobby-fish-grid) .hobby-primary::before{content:'';position:absolute;inset:0}

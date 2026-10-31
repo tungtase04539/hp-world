@@ -177,8 +177,8 @@ body:has(#phone.phoneNative:not([hidden])) #phoneLauncher{display:none}
 #phone.phoneNative #phoneDock,#phone.phoneNative #map2Expand{display:none}
 #phone.phoneNative #phoneTabs{margin-bottom:var(--space-2);border-radius:var(--radius-card);max-height:108px}
 #phone.phoneNative #phoneTabs button{white-space:normal;flex:1 0 auto;max-width:100%;line-height:var(--body-s-line)}
-/* Only the idle stick moves. A live gesture remains attached to its finger. */
-body:has(#phone.phoneNative[data-phone-layout=portrait]:is([data-detent=half],[data-detent=peek]):not([hidden])) #touchControls #joystick.idle{top:calc(var(--phone-tray-top) - 76px);opacity:1;visibility:visible}
+/* Only the idle ring disappears. A live gesture remains attached to its finger. */
+body.touch:not(.touch-pc):has(#phone.phoneNative[data-phone-layout=portrait]:is([data-detent=half],[data-detent=peek]):not([hidden])) #touchControls #joystick.idle{opacity:0;visibility:hidden}
 #phone.phoneNative[data-phone-layout=landscape],#phone.phoneNative.phoneExpanded[data-phone-layout=landscape]{top:0;bottom:var(--phone-keyboard-bottom,0px);left:auto;right:0;width:var(--phone-tray-size);height:var(--phone-viewport-height,100dvh);max-height:none}
 #phone.phoneNative[data-phone-layout=landscape] .phoneShell{padding-top:var(--phone-safe-top);padding-left:44px;border-bottom:1px solid var(--line);border-radius:var(--radius-panel) 0 0 var(--radius-panel)}
 #phone.phoneNative[data-phone-layout=landscape] #phoneTrayHandle{position:absolute;left:0;top:calc(50% - 48px);width:44px;height:96px;padding:0;cursor:ew-resize;z-index:5}
@@ -293,3 +293,12 @@ body:has(#phone.phoneNative[data-phone-layout=portrait]:is([data-detent=half],[d
 @media(prefers-reduced-motion:reduce){.phoneShell,#phoneScreen.phoneAppIn{animation:none}#phone *{transition:none!important}}
 @keyframes phoneIn{from{opacity:.65;transform:translateX(22px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes phoneAppIn{from{opacity:.5;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* J11 — leave a clear scroll end above the detent footer and safe area. */
+#phone.phoneNative[data-phone-layout=portrait] :is(#phoneHome,#phoneScreen:not(:has(#map2))){padding-bottom:calc(var(--space-6) + var(--phone-safe-bottom));scroll-padding-bottom:calc(var(--space-6) + var(--phone-safe-bottom))}
+#phone.phoneNative[data-phone-layout=portrait] #phoneScreen>:not(#map2){flex-shrink:0}
+#phone.phoneNative[data-phone-layout=portrait] .phoneTrayFooter{position:relative}
+#phone.phoneNative[data-phone-layout=portrait]:is([data-detent=half],[data-detent=peek]):not(:has(#map2:not([hidden]))) .phoneTrayFooter::before{content:'';position:absolute;left:0;right:0;top:-16px;height:16px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+/* Keep the full notification target tappable, including its rounded corners. */
+#phone.phoneNative[data-phone-layout=portrait] .phoneNotice{position:relative}
+#phone.phoneNative[data-phone-layout=portrait] .phoneNotice::before{content:'';position:absolute;inset:0}

@@ -124,6 +124,12 @@ export function createBoot() {
     if (bar) { bar.classList.add('ready'); bar.setAttribute('aria-valuenow', '100'); }
     if (fill) fill.style.width = '100%';
     const percent=document.getElementById('bootPercent');if(percent)percent.textContent='100%';
+    const heading = document.getElementById('titleScreen')?.querySelector?.('[data-out-copy="loadingTitle"]');
+    if (heading) {
+      heading.dataset.outCopy = 'readyTitle';
+      const paintHeading = () => { heading.textContent = tx({ vi: 'Phố đã sẵn sàng', en: 'The city is ready' }); };
+      onLangChange(paintHeading); paintHeading();
+    }
     if (txt) txt.textContent = tx({ vi: 'Thành phố đã sẵn sàng · 100%', en: 'City ready · 100%' });
     if (btn) {
       btn.classList.remove('loading');
