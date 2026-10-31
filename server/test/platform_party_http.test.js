@@ -4,7 +4,7 @@ import { bootTestServer, getJson } from './helpers/client.mjs';
 import { connectPlayer, sleep } from './core_util.mjs';
 
 test('D11 three live clients form a party; server splits verified shared reward once',async()=>{
-  const s=await bootTestServer({INVITE_REQUIRED:'false'},{ports:{game:9760,admin:9761}});
+  const s=await bootTestServer({INVITE_REQUIRED:'false'});
   const players=[];
   try {
     for(const name of ['Lan','Hoa','Minh']) players.push(await connectPlayer(s,name));

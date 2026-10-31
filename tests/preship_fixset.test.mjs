@@ -8,6 +8,16 @@ import { spawnSync } from 'node:child_process';
 import { setFlagsFromString } from 'node:v8';
 
 const read = file => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+const rollbackPath = 'server/ops/prod_rollback.ps1';
+const readRollback = () => {
+  assert.ok(fs.existsSync(new URL(`../${rollbackPath}`, import.meta.url)),
+    `Missing tracked rollback script: ${rollbackPath}; restore it from Git before running this test.`);
+  return read(rollbackPath);
+};
+const powershell = process.platform === 'win32' ? 'powershell.exe' : 'pwsh';
+const powershellProbe = spawnSync(powershell, ['-NoProfile', '-NonInteractive', '-Command', 'exit 0'], { encoding: 'utf8', windowsHide: true, timeout: 20000 });
+const powershellSkip = powershellProbe.error?.code === 'ENOENT'
+  ? `PowerShell (${powershell}) is unavailable; run the stubbed recovery checks on a host with PowerShell.` : false;
 
 test('online settings hydration keeps Phone-B text scale and reduce-motion choices', () => {
   const source = read('js/ui/platform.js');
@@ -103,7 +113,7 @@ test('minimap palette refresh preserves cached tiles for phase/source/tier and c
 });
 
 test('rollback removes forward uiTheme JSON before the previous image starts', () => {
-  const source = read('phaseD/rel/prod_rollback.ps1');
+  const source = readRollback();
   const tunnel = source.indexOf("Invoke-ProdCompose @('stop','cloudflared')");
   const stop = source.indexOf("Invoke-ProdCompose @('stop','auth-worker','storage-worker','game')");
   const sql = source.indexOf("UPDATE game.settings SET value = value - 'uiTheme' WHERE value ? 'uiTheme'");
@@ -115,10 +125,12 @@ test('rollback removes forward uiTheme JSON before the previous image starts', (
 });
 
 test('rollback SQL on PostgreSQL preserves unrelated JSONB and permits app-role cleanup twice', async () => {
+  const match = readRollback().match(/UPDATE game\.settings SET value = value - 'uiTheme' WHERE value \? 'uiTheme'/);
+  assert.ok(match, 'rollback must contain the app-role JSONB cleanup SQL');
+  const sql = match[0];
   setFlagsFromString('--no-wasm-tier-up --no-wasm-async-compilation --wasm-num-compilation-tasks=1 --no-wasm-lazy-compilation --no-wasm-code-gc');
   const { createDb } = await import('../server/src/db/db.js');
   const db = await createDb({ driver: 'pglite' });
-  const sql = read('phaseD/rel/prod_rollback.ps1').match(/UPDATE game\.settings SET value = value - 'uiTheme' WHERE value \? 'uiTheme'/)[0];
   try {
     await db.exec('CREATE SCHEMA game; CREATE TABLE game.settings(account_id integer PRIMARY KEY, value jsonb NOT NULL); CREATE ROLE rollback_app; GRANT USAGE ON SCHEMA game TO rollback_app; GRANT SELECT, UPDATE ON game.settings TO rollback_app;');
     const before = [{ uiTheme: 'night', textScale: 1.4, reduceMotion: true, keys: { forward: 'KeyW' } }, { textScale: 1.2, reduceMotion: false }, {}];
@@ -130,10 +142,10 @@ test('rollback SQL on PostgreSQL preserves unrelated JSONB and permits app-role 
   } finally { await db.close(); }
 });
 
-for (const cleanupFails of [false, true]) test(`rollback executes recovery in order when cleanup ${cleanupFails ? 'fails' : 'succeeds'} (all production calls stubbed)`, () => {
+for (const cleanupFails of [false, true]) test(`rollback executes recovery in order when cleanup ${cleanupFails ? 'fails' : 'succeeds'} (all production calls stubbed)`, { skip: powershellSkip }, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-fixset-rollback-'));
   try {
-    fs.writeFileSync(path.join(dir, 'prod_rollback.ps1'), read('phaseD/rel/prod_rollback.ps1'));
+    fs.writeFileSync(path.join(dir, 'prod_rollback.ps1'), readRollback());
     fs.writeFileSync(path.join(dir, 'release-state.json'), JSON.stringify({ image: 'test-only:new', releaseSha: 'new', previousImage: 'test-only:old', previousBuild: 'test-only' }));
     fs.writeFileSync(path.join(dir, 'prod_common.ps1'), `
 $ErrorActionPreference='Stop'
@@ -154,8 +166,8 @@ function Wait-PrivateHealth { Write-Output 'TRACE:private-health' }
 function Wait-PublicHealth { param($Build) Write-Output 'TRACE:public-health' }
 function Stop-ProdService { param($Service) throw 'Unexpected emergency stop' }
 `);
-    const result = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-File', path.join(dir, 'prod_rollback.ps1'), '-ExecuteProduction'], { encoding: 'utf8', windowsHide: true, timeout: 20000 });
-    assert.equal(result.status, 0, result.stdout + result.stderr);
+    const result = spawnSync(powershell, ['-NoProfile', '-NonInteractive', '-File', path.join(dir, 'prod_rollback.ps1'), '-ExecuteProduction'], { encoding: 'utf8', windowsHide: true, timeout: 20000 });
+    assert.equal(result.status, 0, result.error?.message || result.stdout + result.stderr);
     const trace = result.stdout;
     const steps = ['TRACE:stop,cloudflared', 'TRACE:exec,-T,game,node', 'TRACE:stop,auth-worker,storage-worker,game', 'TRACE:up,--detach,--no-build,--force-recreate', 'TRACE:private-health', 'TRACE:up,--detach,--no-build,cloudflared', 'TRACE:public-health', 'TRACE:close'];
     let previous = -1;

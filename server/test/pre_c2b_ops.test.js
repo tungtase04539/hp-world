@@ -19,8 +19,11 @@ test('VPS dry-run validates compose without building or starting any service',as
   try {
     const runtime=path.join(dir,'runtime.env'),calls=path.join(dir,'calls');
     fs.writeFileSync(runtime,'# fixture only\n');
-    fs.writeFileSync(path.join(dir,'docker'),'#!/bin/sh\nprintf "%s\\n" "$*" >> "$PRE_C2B_DOCKER_CALLS"\n',{mode:0o700});
-    const env={PATH:dir+path.delimiter+process.env.PATH,PRE_C2B_DOCKER_CALLS:calls,HP_RUNTIME_ENV:runtime,HP_GAME_DB_FILE:runtime,HP_DB_CA_FILE:runtime,HP_SUPABASE_CONFIG_FILE:runtime,HP_STORAGE_KEY_FILE:runtime,HP_TUNNEL_TOKEN_FILE:runtime,HP_VAPID_KEY_FILE:runtime,HP_VOICE_KEY_FILE:runtime};
+    // Bash reads this fixture even when the OS temp directory is mounted noexec.
+    // The function is private to this child shell; no real Docker command runs.
+    const bashEnv=path.join(dir,'docker-fixture.sh');
+    fs.writeFileSync(bashEnv,'docker() { printf "%s\\n" "$*" >> "$PRE_C2B_DOCKER_CALLS"; }\n');
+    const env={BASH_ENV:bashEnv.replaceAll('\\','/'),PRE_C2B_DOCKER_CALLS:calls,HP_RUNTIME_ENV:runtime,HP_GAME_DB_FILE:runtime,HP_DB_CA_FILE:runtime,HP_SUPABASE_CONFIG_FILE:runtime,HP_STORAGE_KEY_FILE:runtime,HP_TUNNEL_TOKEN_FILE:runtime,HP_VAPID_KEY_FILE:runtime,HP_VOICE_KEY_FILE:runtime};
     assert.equal(await run('bash',['server/ops/vps-supabase.sh','--dry-run'],env),0);
     const invoked=fs.readFileSync(calls,'utf8').trim().split(/\r?\n/);
     assert.deepEqual(invoked,['compose -f server/docker-compose.supabase.yml config --quiet']);
@@ -38,7 +41,7 @@ test('VPS dry-run validates compose without building or starting any service',as
 });
 
 test('Storage restore authenticates every object before changing its destination',async()=>{
-  const port=Number(process.env.PRE_C2B_STORAGE_PORT||10222);
+  const requestedPort=Number(process.env.PRE_C2B_STORAGE_PORT||0);
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'pre-c2b-archive-'));
   const writes=[],server=http.createServer((req,res)=>{
     req.resume();req.on('end',()=>{
@@ -48,7 +51,8 @@ test('Storage restore authenticates every object before changing its destination
     });
   });
   try {
-    await new Promise(resolve=>server.listen(port,'127.0.0.1',resolve));
+    await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(requestedPort,'127.0.0.1',resolve);});
+    const port=server.address().port;
     const archive=path.join(dir,'archive');fs.mkdirSync(archive);
     const key=crypto.randomBytes(32),keyFile=path.join(dir,'key'),config=path.join(dir,'config.json'),service=path.join(dir,'service');
     fs.writeFileSync(keyFile,key);fs.writeFileSync(config,JSON.stringify({url:`http://127.0.0.1:${port}`}));fs.writeFileSync(service,'fixture');
