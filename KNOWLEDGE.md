@@ -1693,6 +1693,12 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
         `--dry-deps` tonghop 3df64070 `--exclude audit --cpus 4 --memory 4g` (cache trúng): hộp 1,0 phút; `deps server: 838 files, 148 MB`, git
         status 0 dòng; server/test/db.test.js (PGlite) 3/3 đạt 14 s; tests/ld_queue_server.test.mjs (ws + uWebSockets.js, máy chủ game thật
         trên 127.0.0.1) 1/1 đạt 9 s; chỉ BOX_DRY.txt được nhập.
+      - Kiểm sau commit 35a36853 (checkout chính): hp-box:2 dựng lại (nguồn a394c33e7bbf30ba, ảnh cfc1ed2a2325, Chromium 156.0.8078.73 giữ
+        nguyên, WebGL2 lúc dựng đạt; J12a/J12b đang chạy giữ ảnh cũ 68aee5dfda0e); `--egress-test` pass (28 mục quan sát, 0 trượt);
+        `--dry-deps --deps both` tonghop 3df64070 `--exclude audit --cpus 4 --memory 4g`: 0,9 phút, cache trúng, db.test.js 3/3 (13 s),
+        ld_queue_server.test.mjs 1/1 (7 s), 838 tệp giải, git status 0, chỉ BOX_DRY.txt nhập. Bài Docker (`BOX_DOCKER_TESTS=1`, mỗi bài một lần,
+        cổng RAM ≥ 4 GB trước mỗi hộp): `--dry-deps` repo giả `--deps root` (ws 8.22.0: 1 gói, 20 tệp, 0,19 MB, dựng 4 s, khoá 9b4e5c1b) đạt 15 s;
+        `--dry-keyswap` vẫn đạt 10 s. Cache lúc đó: 2 mục (server b1e0777e 146,4 MB tar, root-thử 9b4e5c1b).
       - Việc xếp hàng (J2/J6/J8, base 3df64070 / 0649333a — cùng server/package-lock.json ⇒ trúng cache b1e0777e): đề viết cho làn máy chủ
         có `cd server && npm ci && npm test` — đề bản hộp phải đổi thành "phụ thuộc đã cài sẵn, chạy thẳng `cd server && npm test`" (npm run
         không cần mạng). KHÔNG có trong hộp: Postgres thật (`test:pg`, `pg_run.mjs`, đo pool pg của J2 — chỉ PGlite), Docker, `tools/qa`
