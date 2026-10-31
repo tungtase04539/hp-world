@@ -4,14 +4,16 @@
 //
 //   node /opt/box/game-shot.mjs [--root /work/repo] [--path "/index.html?quality=lite"] [--name day] [--time 10|21|21:30|0.85]
 //        [--shots 2] [--every-s 5] [--w 640 --h 360] [--settle-s 20] [--teleport x,z[,yaw,pitch,dist]] [--hud on|off]
-//        [--start on|off] [--title-shot on|off] [--font-check] [--qa on|off] [--frames 3] [--out /work/evidence/shots]
-//        [--port 0] [--ready-timeout-s 900] [--timeout-s 1800] [--chrome-arg <cờ>]…
+//        [--start on|off] [--title-shot on|off] [--font-check] [--qa on|off] [--frames 4] [--out /work/evidence/shots]
+//        [--port 0] [--ready-timeout-s 900] [--timeout-s 1800] [--gender male|female] [--chrome-arg <cờ>]…
 //
 // Tham số URL của game (đặt trong --path): quality=lite|full|auto (lite = assets_lite/, tier ≤ 1), time=14.5|14:30|0.6 (+ timefreeze=1 giữ
 // nguyên giờ), qa=1 (tự thêm: mở __hp.teleport/net trên localhost), aq=0 (tắt autoQuality), assetsrc=pages|cdn (giả lập nguồn GLB khác),
 // labels=0, wet=1; vị trí xuất phát: hash #khu=<id> (js/shared/spawns.js), không hash + hồ sơ Chrome mới = điểm giữa (quảng trường Nhà hát lớn).
 // Vị trí tuỳ ý: --teleport x,z[,yaw,pitch,dist] gọi __hp.teleport sau khi vào game (toạ độ mét thế giới, như tools/qa/shoot.mjs).
-// Mã thoát: 0 = đạt (sẵn sàng, 0 pageerror, 0 request JS/GLB cùng origin hỏng, mọi ảnh không trống), 1 = trượt, 2 = tham số sai, 3 = quá giờ.
+// Vào game: chờ thế giới dựng xong (#startBtn hết loading), chọn nhân vật (--gender, UI v3 bắt buộc), bấm "Chơi một mình" (#mpSolo, nếu có —
+// hộp không có máy chủ game) hoặc #startBtn; đã vào = #titleScreen có class hidden (main.js startGame).
+// Mã thoát: 0 = đạt (đã vào game, 0 pageerror, 0 request JS/GLB cùng origin hỏng, mọi ảnh không trống), 1 = trượt, 2 = tham số sai, 3 = quá giờ.
 import http from 'http';
 import fs from 'fs';
 import path from 'path';
@@ -30,7 +32,7 @@ if (!PATHQ.startsWith('/')) bad('--path phải bắt đầu bằng /');
 const OUT = path.join(arg('out', '/work/evidence/shots'), NAME);
 const W = +arg('w', '640'), H = +arg('h', '360');
 if (!(W >= 160 && W <= 1920 && H >= 120 && H <= 1080)) bad('--w 160..1920, --h 120..1080');
-const SHOTS = +arg('shots', '2'), EVERY = +arg('every-s', '5') * 1000, SETTLE = +arg('settle-s', '20') * 1000, FRAMES = +arg('frames', '3');
+const SHOTS = +arg('shots', '2'), EVERY = +arg('every-s', '5') * 1000, SETTLE = +arg('settle-s', '20') * 1000, FRAMES = +arg('frames', '4');
 if (!(SHOTS >= 0 && SHOTS <= 20)) bad('--shots 0..20');
 const READY_MS = +arg('ready-timeout-s', '900') * 1000, TOTAL_MS = +arg('timeout-s', '1800') * 1000;
 if (!(READY_MS > 0 && TOTAL_MS > 0 && TOTAL_MS <= 4 * 3600e3)) bad('--ready-timeout-s/--timeout-s lạ (tổng ≤ 4 giờ)');
@@ -44,6 +46,8 @@ if (TIME != null) {
 }
 const TP = arg('teleport', null) ? arg('teleport').split(',').map(Number) : null;
 if (TP && (TP.length < 2 || TP.some((x) => !Number.isFinite(x)))) bad('--teleport x,z[,yaw,pitch,dist]');
+const GENDER = arg('gender', 'male');
+if (!/^(male|female)$/.test(GENDER)) bad('--gender male|female');
 const CHROME = process.env.CHROME_PATH || '/usr/bin/chromium';
 const PW = process.env.PW_PATH || '/usr/local/lib/node_modules/playwright-core/index.mjs';
 
@@ -78,7 +82,7 @@ function serve(req, res) {
 fs.mkdirSync(OUT, { recursive: true });
 const T0 = Date.now();
 const S = { name: NAME, root: ROOT, url: null, viewport: { w: W, h: H }, time: TIME, teleport: TP, chromium: null, startedAt: new Date().toISOString(),
-  hpReadyMs: 0, startReadyMs: 0, secPerFrame: null, frameMs: [], tier: null, gpu: null, webgl2: null, shots: [], title: null, fontCheck: null,
+  hpReadyMs: 0, worldReadyMs: 0, entry: null, startReadyMs: 0, secPerFrame: null, frameMs: [], tier: null, gpu: null, webgl2: null, shots: [], title: null, fontCheck: null,
   pageerrors: [], consoleErrors: [], consoleWarnings: 0, failedRequests: [], httpErrors: [], sameOriginFailed: { js: [], glb: [], other: [] },
   served, phase: 'start', fatal: null, pass: false, wallS: 0,
   note: 'SwiftShader = WebGL trên CPU: thời gian/khung KHÔNG phải số đo hiệu năng; FPS thật chỉ đo trên máy chủ (GPU thật).' };
@@ -88,7 +92,7 @@ const finish = async (code) => {
   save();
   await Promise.race([browser ? browser.close().catch(() => {}) : null, new Promise((r) => setTimeout(r, 15000))]);
   if (server) server.close();
-  console.log(JSON.stringify({ name: NAME, pass: S.pass, fatal: S.fatal, hpReadyMs: S.hpReadyMs, startReadyMs: S.startReadyMs, secPerFrame: S.secPerFrame,
+  console.log(JSON.stringify({ name: NAME, pass: S.pass, fatal: S.fatal, hpReadyMs: S.hpReadyMs, worldReadyMs: S.worldReadyMs, entry: S.entry, startReadyMs: S.startReadyMs, secPerFrame: S.secPerFrame,
     pageerrors: S.pageerrors.length, consoleErrors: S.consoleErrors.length, sameOriginFailed: Object.fromEntries(Object.entries(S.sameOriginFailed).map(([k, v]) => [k, v.length])),
     shots: S.shots.map((s) => [s.file, s.stats && s.stats.std]), out: OUT, wallS: S.wallS }));
   process.exit(code);
@@ -153,19 +157,51 @@ try {
   if (!S.hpReadyMs && !S.fatal) S.fatal = `window.__hp không xuất hiện sau ${READY_MS / 1000} s`;
   save();
   if (!S.fatal) {
+    // Thế giới dựng xong = nút Bắt đầu hết 'loading' (js/boot.js) — màn tiêu đề lúc này hiện "100%".
+    S.phase = 'wait world';
+    while (Date.now() - T0 < READY_MS) {
+      if (await pg.evaluate(() => { const b = document.getElementById('startBtn'); return !b || !b.classList.contains('loading'); }).catch(() => false)) { S.worldReadyMs = Date.now() - T0; break; }
+      await sleep(1000);
+    }
+    if (!S.worldReadyMs) S.fatal = `nút Bắt đầu vẫn 'loading' sau ${READY_MS / 1000} s`;
+  }
+  if (!S.fatal) {
     if (on('title-shot', 'on')) {
       S.phase = 'title shot';
       const f = path.join(OUT, 'title.png'); const t = Date.now();
       await pg.screenshot({ path: f, timeout: 300000 }).then(() => { S.title = { file: f, ms: Date.now() - t }; }, (e) => { S.title = { error: String(e.message).slice(0, 200) }; });
     }
     if (on('start', 'on')) {
+      // Vào game: trong hộp KHÔNG có máy chủ game ⇒ ưu tiên nút "Chơi một mình" (#mpSolo, js/net/net.js); bấm #startBtn khi
+      // chưa có tài khoản sẽ mở luồng tạo tài khoản online. Đã vào = #titleScreen có class 'hidden' (main.js).
       S.phase = 'start';
-      await pg.evaluate(() => { const b = document.getElementById('startBtn'); if (b) b.click(); }).catch(() => {});
-      while (Date.now() - T0 < READY_MS) {
-        if (await pg.evaluate(() => { const b = document.getElementById('startBtn'); return !b || !b.classList.contains('loading'); }).catch(() => false)) { S.startReadyMs = Date.now() - T0; break; }
+      // (không dùng offsetParent: nút trong khung position:fixed có offsetParent null dù đang hiện)
+      const btnState = () => pg.evaluate(() => Object.fromEntries(['mpSolo', 'startBtn'].map((id) => { const el = document.getElementById(id);
+        return [id, el ? { hidden: el.classList.contains('hidden') || getComputedStyle(el).display === 'none', disabled: !!el.disabled, text: (el.textContent || '').trim().slice(0, 40) } : null]; }))).catch(() => null);
+      S.entryState = await btnState();
+      S.entry = await pg.evaluate((gender) => {
+        const ok = (el) => el && !el.disabled && !el.classList.contains('hidden') && getComputedStyle(el).display !== 'none';
+        // UI v3: phải chọn nhân vật (Nam/Nữ, js/ui/appearance.js ensureChosen) trước khi vào
+        const g = document.querySelector(`#appearanceChoice button[data-gender="${gender}"]`); if (g) g.click();
+        const s = document.getElementById('mpSolo'); if (ok(s)) { s.click(); return 'mpSolo'; }
+        const b = document.getElementById('startBtn'); if (ok(b)) { b.click(); return 'startBtn'; }
+        return 'none';
+      }, GENDER).catch((e) => `error ${String(e.message).slice(0, 100)}`);
+      save();
+      const entered = () => pg.evaluate(() => { const t = document.getElementById('titleScreen'); return !t || t.classList.contains('hidden'); }).catch(() => false);
+      const deadline = Date.now() + Math.min(600000, Math.max(120000, READY_MS - (Date.now() - T0)));
+      let retried = false; const t1 = Date.now();
+      while (Date.now() < deadline) {
+        if (await entered()) { S.startReadyMs = Date.now() - T0; break; }
+        if (!retried && Date.now() - t1 > 90000) { retried = true; S.entryRetry = await pg.evaluate(() => { const b = document.getElementById('startBtn'); if (b) b.click(); return !!b; }).catch(() => false); }
         await sleep(1000);
       }
-      if (!S.startReadyMs) S.fatal = `nút Bắt đầu vẫn 'loading' sau ${READY_MS / 1000} s`;
+      if (!S.startReadyMs) {
+        // chẩn đoán: ảnh màn kẹt + các nút/hộp thoại đang hiện
+        S.stuck = { buttons: await btnState(), dialogs: await pg.evaluate(() => [...document.querySelectorAll('[role=dialog],dialog[open],#mpErr')].map((d) => (d.textContent || '').trim().slice(0, 160)).filter(Boolean).slice(0, 5)).catch(() => null) };
+        await pg.screenshot({ path: path.join(OUT, 'stuck.png'), timeout: 300000 }).catch(() => {});
+        S.fatal = `chưa vào được game (màn tiêu đề vẫn hiện) sau khi bấm ${S.entry}`;
+      }
     }
   }
   if (!S.fatal) {
@@ -182,8 +218,10 @@ try {
     await sleep(SETTLE);
     if (FRAMES > 0) {
       S.phase = 'frames';
-      S.frameMs = await withTimeout(pg.evaluate(async (n) => { const ts = []; let last = performance.now(); for (let i = 0; i < n; i++) { await new Promise((r) => requestAnimationFrame(r)); const t = performance.now(); ts.push(+(t - last).toFixed(0)); last = t; } return ts; }, FRAMES), 600000, 'đo khung').catch((e) => { S.consoleErrors.push(String(e.message)); return []; });
-      if (S.frameMs.length) { const s = [...S.frameMs].sort((a, b) => a - b); S.secPerFrame = +(s[Math.floor(s.length / 2)] / 1000).toFixed(2); }
+      // khoảng đầu tiên chỉ là phần khung dở ⇒ đo n+1 rAF, bỏ khoảng đầu
+      S.frameMs = await withTimeout(pg.evaluate(async (n) => { const ts = []; await new Promise((r) => requestAnimationFrame(r)); let last = performance.now(); for (let i = 0; i < n; i++) { await new Promise((r) => requestAnimationFrame(r)); const t = performance.now(); ts.push(+(t - last).toFixed(0)); last = t; } return ts; }, FRAMES), 600000, 'đo khung').catch((e) => { S.consoleErrors.push(String(e.message)); return []; });
+      // trung bình (không trung vị): game xen khung nặng/nhẹ (đo 31/10: 3,3 s / 3,2 s / 0,15 s) — trung bình mới phản ánh nhịp thật
+      if (S.frameMs.length) S.secPerFrame = +(S.frameMs.reduce((a, b) => a + b, 0) / S.frameMs.length / 1000).toFixed(2);
     }
     for (let i = 0; i < SHOTS; i++) {
       S.phase = `shot ${i + 1}/${SHOTS}`;

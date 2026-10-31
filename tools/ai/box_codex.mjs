@@ -9,6 +9,10 @@
 //        [--evidence-mb 300] [--resume-wait-min 60] [--dry | --dry-resume]
 //        [--attach <thư mục>]…   (31/10: dữ liệu/công cụ đo NGOÀI repo — tar vào /in, giải ra /work/attach/<tên>, CHỈ đọc phía máy chủ;
 //                                 SẼ ĐI QUA RELAY như mã — tuyệt đối không đính kèm thứ có khoá/bí mật; tên tệp đáng ngờ bị từ chối)
+//        [--assets none|lite|full] [--assets-max-mb 2048]   (31/10, ảnh hp-box:2: asset nặng của game (GLB/âm thanh/horizon) lấy từ kho git
+//                                 CỦA repo ở commit ASSETS_SHA mà js/assets.js của <base> ghim; lite = assets_lite/, full = assets/ + assets_lite/;
+//                                 đặt vào repo trong hộp SAU commit gốc để game chạy offline trong Chromium — /opt/box/game-shot.mjs)
+//        [--dry-chrome]           (chạy khô Chrome: không khoá, không Codex — game-shot ngày + đêm ở điểm giữa, ảnh trong evidence.tar.gz)
 //   node tools/ai/box_codex.mjs --ensure        # chỉ dựng/kiểm mạng + proxy + ảnh
 //   node tools/ai/box_codex.mjs --egress-test   # thăm dò cô lập mạng từ trong hộp (không gửi mã, không dùng khoá)
 //
@@ -36,7 +40,10 @@ const RELAY = `https://${RELAY_HOST}/v1`;
 const KEY_FILE = 'C:/Users/Admin/.apinew/key';
 const WORK = 'C:/Users/Admin/hp-world-work/box';
 const SPEND = 'C:/Users/Admin/hp-world-work/openai/box_spend.jsonl';
-const NET = 'hp-box-net', PROXY = 'hp-box-proxy', IMG = 'hp-box:1', PIMG = 'hp-box:proxy1';
+// hp-box:2 (31/10) = hp-box:1 + Chromium bookworm (SwiftShader) + playwright-core/esbuild + /opt/box/game-shot.mjs. hp-box:1 (Dockerfile)
+// giữ nguyên làm mốc lùi: đổi IMG/IMG_SRC về 'hp-box:1'/['Dockerfile', 'run.sh', 'AGENTS.md'] là quay lại (run.sh vẫn tương thích).
+const NET = 'hp-box-net', PROXY = 'hp-box-proxy', IMG = 'hp-box:2', PIMG = 'hp-box:proxy1';
+const IMG_SRC = ['Dockerfile.2', 'run.sh', 'AGENTS.md', 'game-shot.mjs'];
 const PROXY_URL = `http://${PROXY}:3128`;
 const AGENT_UID = '10001';
 const MIN_FREE_GB = 25;
@@ -100,7 +107,7 @@ function ensureProxy() {
 }
 function ensureInfra() {
   ensureImage(PIMG, 'Dockerfile.proxy', ['proxy.mjs']);
-  ensureImage(IMG, 'Dockerfile', ['run.sh', 'AGENTS.md']);
+  ensureImage(IMG, IMG_SRC[0], IMG_SRC.slice(1));
   ensureNetwork();
   ensureProxy();
 }
@@ -215,7 +222,13 @@ function trackedInBase(repo, baseSha, paths) {
   paths.forEach((p, i) => { if (out[i] && !/missing$/.test(out[i])) s.add(p); });
   return s;
 }
-export function inspectPatch(repo, patchFile, key, baseSha) {
+// Asset nặng (--assets) KHÔNG BAO GIỜ được nhập về: mọi *.glb (dù ở đâu) và mọi đường dẫn đã gửi vào hộp (denyPaths) ⇒ từ chối cả patch.
+export function assetDenied(p, denyPaths) {
+  if (/\.glb$/i.test(p)) return 'tệp .glb (asset nặng không nhập qua patch)';
+  if (denyPaths && denyPaths.has(p)) return 'asset đã gửi vào hộp (--assets)';
+  return null;
+}
+export function inspectPatch(repo, patchFile, key, baseSha, denyPaths = null) {
   const st = fs.lstatSync(patchFile);
   if (!st.isFile()) return { reject: 'result.patch không phải tệp thường (symlink?)' };
   if (st.size > 200 << 20) return { reject: `patch quá lớn (${st.size} byte)` };
@@ -236,7 +249,7 @@ export function inspectPatch(repo, patchFile, key, baseSha) {
     if (m[3]) paths.push(m[3]); else { paths.push(toks[i + 1], toks[i + 2]); i += 2; } // rename/copy: src\0dst\0
   }
   if (paths.length > 20000) return { reject: `quá nhiều tệp (${paths.length})` };
-  for (const p of paths) { const why = checkPath(p); if (why) return { reject: `${JSON.stringify(p)}: ${why}` }; }
+  for (const p of paths) { const why = checkPath(p) || assetDenied(p, denyPaths); if (why) return { reject: `${JSON.stringify(p)}: ${why}` }; }
   const uniq = [...new Set(paths)];
   const tracked = trackedInBase(repo, baseSha, uniq);
   const modified = uniq.filter((p) => tracked.has(p)), added = uniq.filter((p) => !tracked.has(p));
@@ -244,6 +257,47 @@ export function inspectPatch(repo, patchFile, key, baseSha) {
   const review = uniq.filter((p) => REVIEW.test(p) || tracked.has(p));
   return { paths: uniq, review, modified, added, executable: uniq.filter((p) => REVIEW.test(p)) };
 }
+
+// ---------- asset nặng của game (--assets) ----------
+// GLB/âm thanh/horizon KHÔNG nằm trong cây làm việc (gitignore); chúng ở commit ASSETS_SHA (nhánh assets-storage) mà js/assets.js của
+// <base> ghim. Lấy thẳng từ kho git của repo bằng ls-tree/archive (không đĩa tạm, không mạng), kiểm từng mục: chỉ blob 100644/100755
+// (symlink 120000 / submodule 160000 ⇒ từ chối), tên qua checkPath, không trùng tệp của cây base, tổng ≤ maxMb.
+export const ASSET_DIRS = { none: [], lite: ['assets_lite'], full: ['assets', 'assets_lite'] };
+export function assetsShaOf(repo, baseSha) {
+  const r = run('git', ['-C', repo, 'show', `${baseSha}:js/assets.js`]);
+  if (r.status !== 0) return { reject: 'base không có js/assets.js' };
+  const m = r.stdout.match(/^[ \t]*(?:export[ \t]+)?const[ \t]+ASSETS_SHA[ \t]*=[ \t]*['"]([0-9a-f]{7,40})['"]/m);
+  if (!m) return { reject: 'không thấy ASSETS_SHA trong js/assets.js của base' };
+  const v = run('git', ['-C', repo, 'rev-parse', '--verify', '--quiet', `${m[1]}^{commit}`]);
+  if (v.status !== 0) return { reject: `ASSETS_SHA ${m[1]} không có trong kho git của repo (git fetch origin assets-storage)` };
+  return { sha: v.stdout.trim(), pinned: m[1] };
+}
+export function packAssets({ repo, baseSha, mode, outFile, maxMb = 2048 }) {
+  const dirs = ASSET_DIRS[mode];
+  if (!dirs || !dirs.length) return { reject: `--assets ${mode}: cần lite|full` };
+  const a = assetsShaOf(repo, baseSha); if (a.reject) return a;
+  const ls = run('git', ['-C', repo, 'ls-tree', '-r', '-l', '-z', '--full-tree', a.sha, '--', ...dirs]);
+  if (ls.status !== 0) return { reject: `git ls-tree ${a.pinned}: ${ls.stderr.trim().slice(-300)}` };
+  const files = []; let bytes = 0;
+  for (const e of ls.stdout.split('\0')) {
+    if (!e) continue;
+    const m = e.match(/^(\d{6}) ([a-z]+) [0-9a-f]{40,64} +(-|\d+)\t(.+)$/s);
+    if (!m) return { reject: `ls-tree lạ: ${JSON.stringify(e).slice(0, 80)}` };
+    const [, md, type, size, p] = m;
+    if (type !== 'blob' || !/^100(644|755)$/.test(md)) return { reject: `${JSON.stringify(p)}: chế độ ${md} ${type} (symlink/submodule) bị cấm` };
+    const why = checkPath(p); if (why) return { reject: `${JSON.stringify(p)}: ${why}` };
+    files.push(p); bytes += Number(size);
+  }
+  if (!files.length) return { reject: `ASSETS_SHA ${a.pinned} không có tệp nào trong ${dirs.join(', ')}` };
+  if (bytes > maxMb * 2 ** 20) return { reject: `asset ${(bytes / 2 ** 20).toFixed(0)} MB > --assets-max-mb ${maxMb}` };
+  const clash = trackedInBase(repo, baseSha, files);
+  if (clash.size) return { reject: `asset trùng tệp có trong cây base: ${[...clash][0]}` };
+  const ga = run('git', ['-C', repo, '-c', 'core.autocrlf=false', 'archive', '--format=tar', `--output=${outFile}`, a.sha, '--', ...dirs]);
+  if (ga.status !== 0) { fs.rmSync(outFile, { force: true }); return { reject: `git archive asset: ${ga.stderr.trim().slice(-300)}` }; }
+  return { sha: a.sha, pinned: a.pinned, dirs, files, bytes, tarBytes: fs.statSync(outFile).size };
+}
+// /work (tmpfs) phải chứa: cây giải nén + kho .git (~2,2 × base.tar) + đính kèm + asset giải nén + 128 MB cho tác tử.
+export const workNeedMb = ({ inMb, attachMb = 0, assetsMb = 0 }) => Math.ceil(inMb * 2.2 + attachMb + assetsMb + 128);
 function readUntrusted(file, max) {
   try { const st = fs.lstatSync(file); if (!st.isFile() || st.size > max) return ''; return fs.readFileSync(file, 'utf8'); } catch { return ''; }
 }
@@ -310,13 +364,13 @@ export function runBox({ name, dargs, denv, runDir, hardMs, maxOutBytes, minFree
   });
 }
 
-export function importPatch({ repo, baseSha, tag, model, effort, runDir, outDir, key }) {
+export function importPatch({ repo, baseSha, tag, model, effort, runDir, outDir, key, denyPaths = null }) {
   const patchSrc = path.join(outDir, 'result.patch');
   try { if (fs.lstatSync(patchSrc).size === 0) return { files_changed: 0, note: 'không có thay đổi' }; } catch { return { reject: 'thiếu result.patch' }; }
   const patch = path.join(runDir, 'import.patch'); // bản sao do máy chủ sở hữu, ngoài thư mục container ghi
   if (!fs.lstatSync(patchSrc).isFile()) return { reject: 'result.patch không phải tệp thường' };
   fs.copyFileSync(patchSrc, patch);
-  const insp = inspectPatch(repo, patch, key, baseSha);
+  const insp = inspectPatch(repo, patch, key, baseSha, denyPaths);
   if (insp.reject) return insp;
   const msgsRaw = readUntrusted(path.join(outDir, 'commits.txt'), 1 << 20);
   if (key && msgsRaw.includes(key)) return { reject: 'commits.txt chứa khoá relay' };
@@ -407,7 +461,8 @@ async function main() {
     if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$/.test(tag) || tag.includes('..')) die('--tag lạ');
     const baseSha = ok('git', ['-C', repo, 'rev-parse', '--verify', `${arg('base', meta.base || '') || die('thiếu --base')}^{commit}`]);
     const key = fs.readFileSync(KEY_FILE, 'utf8').trim();
-    const imp = importPatch({ repo, baseSha, tag, model: arg('model', meta.model || '?'), effort: arg('effort', meta.effort || '?'), runDir, outDir: `${runDir}/out`, key });
+    let denyPaths = null; try { denyPaths = new Set(JSON.parse(fs.readFileSync(`${runDir}/assets_list.json`, 'utf8'))); } catch {}
+    const imp = importPatch({ repo, baseSha, tag, model: arg('model', meta.model || '?'), effort: arg('effort', meta.effort || '?'), runDir, outDir: `${runDir}/out`, key, denyPaths });
     console.log(JSON.stringify({ ok: !imp.reject, tag, base: baseSha, branch: imp.commit ? `box/${tag}` : null, ...imp }, null, 1));
     process.exitCode = imp.reject ? 1 : 0; return;
   }
@@ -433,10 +488,15 @@ async function main() {
   const maxOutMb = Number(arg('max-out-mb', String(DEF_MAX_OUT_MB))); if (!(maxOutMb >= 16 && maxOutMb <= 2048)) die('--max-out-mb 16..2048');
   const excludes = args('exclude');
   const dryResume = flag('dry-resume'); // chạy khô vòng nối lại: lần đầu giả 429, chờ 1 s, nối lại rồi commit
-  const dry = flag('dry') || dryResume; // chạy khô: --network none, không khoá, không Codex — thử đường ống vào/ra (vd cây lớn)
+  const dryChrome = flag('dry-chrome'); // chạy khô Chrome: game-shot ngày + đêm trong hộp, ảnh ra evidence.tar.gz
+  if ([flag('dry'), dryResume, dryChrome].filter(Boolean).length > 1) die('chỉ một trong --dry | --dry-resume | --dry-chrome');
+  const dry = flag('dry') || dryResume || dryChrome; // chạy khô: --network none, không khoá, không Codex — thử đường ống vào/ra (vd cây lớn)
   // /work/evidence → /out/evidence.tar.gz: /out là tmpfs OUT_TMPFS_MB và chung trần stdout với patch (≤ 200 MB).
   const evidenceMb = Number(arg('evidence-mb', '300')); if (!(evidenceMb >= 1 && evidenceMb <= 500)) die('--evidence-mb 1..500');
   const resumeWaitMin = Number(arg('resume-wait-min', '60')); if (!(resumeWaitMin >= 0 && resumeWaitMin <= 240)) die('--resume-wait-min 0..240');
+  const assetsMode = arg('assets', 'none');
+  if (!Object.hasOwn(ASSET_DIRS, assetsMode)) die('--assets none|lite|full');
+  const assetsMaxMb = Number(arg('assets-max-mb', '2048')); if (!(assetsMaxMb >= 1 && assetsMaxMb <= 4096)) die('--assets-max-mb 1..4096');
 
   const task = guardText(fs.readFileSync(taskFile, 'utf8'), 'box_codex');
   const key = fs.readFileSync(KEY_FILE, 'utf8').trim();
@@ -478,8 +538,19 @@ async function main() {
     attachMb += fs.statSync(at).size / 2 ** 20; attachTars.push(at);
   });
   if (inMb + attachMb > maxInMb) { fs.rmSync(tarFile); attachTars.forEach((a) => fs.rmSync(a, { force: true })); die(`base.tar + attach ${(inMb + attachMb).toFixed(0)} MB > --max-in-mb ${maxInMb}`); }
-  if (inMb * 2.2 + attachMb + 128 > workMb) { fs.rmSync(tarFile); attachTars.forEach((a) => fs.rmSync(a, { force: true })); die(`base.tar ${inMb.toFixed(0)} MB + attach ${attachMb.toFixed(0)} MB cần /work ≥ ${Math.ceil(inMb * 2.2 + attachMb + 128)} MB > --work-mb ${workMb} (dùng --exclude hoặc tăng --work-mb/--memory)`); }
-  if (freeGB('C:/') < needGB - 1) { fs.rmSync(tarFile); die('ổ C: dưới ngưỡng sau khi tạo base.tar'); }
+  // Asset nặng (--assets lite|full) → in/assets.tar (git archive từ kho của chính repo ở ASSETS_SHA của base), giải trong hộp vào repo.
+  let assets = null, assetsMb = 0; const assetsTar = `${inDir}/assets.tar`;
+  const dropIn = () => { fs.rmSync(tarFile, { force: true }); attachTars.forEach((a) => fs.rmSync(a, { force: true })); fs.rmSync(assetsTar, { force: true }); };
+  if (assetsMode !== 'none') {
+    if (freeGB('C:/') < needGB + assetsMaxMb / 1024) { dropIn(); die(`ổ C: không đủ chỗ cho --assets ${assetsMode} (≤ ${assetsMaxMb} MB)`); }
+    assets = packAssets({ repo, baseSha, mode: assetsMode, outFile: assetsTar, maxMb: assetsMaxMb });
+    if (assets.reject) { dropIn(); die(`--assets ${assetsMode}: ${assets.reject}`); }
+    assetsMb = assets.bytes / 2 ** 20;
+    fs.writeFileSync(`${runDir}/assets_list.json`, JSON.stringify(assets.files)); // máy chủ ghi: --reimport cũng từ chối các đường dẫn này
+  }
+  const need = workNeedMb({ inMb, attachMb, assetsMb });
+  if (need > workMb) { dropIn(); die(`base.tar ${inMb.toFixed(0)} MB + attach ${attachMb.toFixed(0)} MB + asset ${assetsMb.toFixed(0)} MB cần /work ≥ ${need} MB > --work-mb ${workMb} (dùng --exclude hoặc tăng --work-mb/--memory)`); }
+  if (freeGB('C:/') < needGB - 1) { dropIn(); die('ổ C: dưới ngưỡng sau khi tạo base.tar'); }
 
   ensureInfra();
   const reaped = reapLeakedVolumes();
@@ -487,7 +558,7 @@ async function main() {
   if (!dry) { // cổng cô lập: thăm dò đủ trước mỗi lượt thật, trượt ⇒ không chạy (chưa gọi relay, chưa gửi mã)
     const g = egressTest({ ensure: false });
     egress = g.pass ? 'pass' : `FAIL ${g.failed.join(',')}`;
-    if (!g.pass) { fs.rmSync(tarFile, { force: true }); fs.writeFileSync(`${runDir}/egress_fail.json`, JSON.stringify(g, null, 1)); die(`cổng cô lập TRƯỢT (${g.failed.join(', ')}) — không chạy; xem ${runDir}/egress_fail.json`, 3); }
+    if (!g.pass) { dropIn(); fs.writeFileSync(`${runDir}/egress_fail.json`, JSON.stringify(g, null, 1)); die(`cổng cô lập TRƯỢT (${g.failed.join(', ')}) — không chạy; xem ${runDir}/egress_fail.json`, 3); }
   }
   const usdBefore = dry ? null : await usage(key);
   const name = `hp-box-${tag}`;
@@ -496,7 +567,7 @@ async function main() {
     '-e', 'APINEW_KEY', '-e', `HTTPS_PROXY=${PROXY_URL}`, '-e', `HTTP_PROXY=${PROXY_URL}`, '-e', `https_proxy=${PROXY_URL}`, '-e', `http_proxy=${PROXY_URL}`,
     '-e', 'NO_PROXY=', '-e', 'no_proxy=', '-e', `BOX_MODEL=${model}`, '-e', `BOX_EFFORT=${effort}`, '-e', `BOX_TIMEOUT_SEC=${Math.round(timeoutMin * 60)}`,
     '-e', `BOX_BASE_URL=${RELAY}`, '-e', `BOX_EVIDENCE_MB=${evidenceMb}`, '-e', `BOX_RESUME_WAIT_SEC=${Math.round(resumeWaitMin * 60)}`,
-    ...(dryResume ? ['-e', 'BOX_DRY=resume', '-e', 'BOX_RESUME_BASE_SEC=1'] : dry ? ['-e', 'BOX_DRY=1'] : []), IMG];
+    ...(dryResume ? ['-e', 'BOX_DRY=resume', '-e', 'BOX_RESUME_BASE_SEC=1'] : dryChrome ? ['-e', 'BOX_DRY=chrome', '-e', `BOX_DRY_QUALITY=${assetsMode === 'full' ? 'full' : 'lite'}`] : dry ? ['-e', 'BOX_DRY=1'] : []), IMG];
   // Khoá chỉ đi qua env của tiến trình docker CLI (không nằm trên dòng lệnh, không ghi tệp).
   const denv = {}; for (const k of ['PATH', 'Path', 'SystemRoot', 'USERPROFILE', 'HOME', 'APPDATA', 'LOCALAPPDATA', 'ProgramData', 'ProgramFiles', 'TEMP', 'TMP', 'DOCKER_HOST', 'DOCKER_CONTEXT']) if (process.env[k]) denv[k] = process.env[k];
   if (!dry) denv.APINEW_KEY = key;
@@ -505,7 +576,7 @@ async function main() {
   const { code, killed } = rb;
   const minutes = +((Date.now() - t0) / 60000).toFixed(1);
   if (dk(['container', 'inspect', name]).status === 0) dk(['rm', '-f', name]);
-  if (!flag('keep-in')) { fs.rmSync(tarFile, { force: true }); attachTars.forEach((a) => fs.rmSync(a, { force: true })); }
+  if (!flag('keep-in')) dropIn();
   const unpack = unpackStream(rb.streamFile, outDir);
   if (!(unpack.err && rb.outBytes <= 16 << 20)) fs.rmSync(rb.streamFile, { force: true }); // giữ luồng hỏng nhỏ để soi
   else redactOut(runDir, key);
@@ -524,12 +595,17 @@ async function main() {
   const codexExit = Number(readUntrusted(`${outDir}/exit_code`, 64).trim() || NaN);
   const boxTree = readUntrusted(`${outDir}/base_tree.txt`, 128).trim();
   let imp = { reject: unpack.err ? `luồng ra hỏng: ${unpack.err}` : 'không nhập (container lỗi/hết giờ trước khi xuất)' };
-  if (!unpack.err && Number.isFinite(codexExit) && !killed) imp = importPatch({ repo, baseSha, tag, model, effort, runDir, outDir, key });
+  if (!unpack.err && Number.isFinite(codexExit) && !killed) imp = importPatch({ repo, baseSha, tag, model, effort, runDir, outDir, key, denyPaths: assets ? new Set(assets.files) : null });
   const branch = imp.commit ? `box/${tag}` : null;
-  const summary = { ok: !!(imp.commit || imp.files_changed === 0) && codexExit === 0 && !killed, tag, model, effort, repo, base: baseSha, branch, commit: imp.commit || null,
+  // --dry-chrome: kết quả game-shot đọc từ box.log (dữ liệu hộp — chỉ lấy số); ảnh + summary.json nằm trong evidence.tar.gz.
+  let chrome = null;
+  if (dryChrome) { chrome = {}; for (const m of readUntrusted(`${outDir}/box.log`, 8 << 20).matchAll(/\] game-shot (day|night) exit (\d+) in (\d+)s/g)) chrome[m[1]] = { exit: +m[2], s: +m[3] }; }
+  const chromeOk = !dryChrome || (chrome.day?.exit === 0 && chrome.night?.exit === 0);
+  const summary = { ok: !!(imp.commit || imp.files_changed === 0) && codexExit === 0 && !killed && chromeOk, tag, dry_chrome: chrome, model, effort, repo, base: baseSha, branch, commit: imp.commit || null,
     files_changed: imp.files_changed ?? 0, review: imp.review || [], modified: imp.modified || [], executable: imp.executable || [], reject: imp.reject || null,
     usd, usd_before: usdBefore, usd_after: usdAfter, minutes,
-    code: Number.isFinite(codexExit) ? codexExit : code, docker_exit: code, killed, egress, reaped_volumes: reaped, in_mb: +inMb.toFixed(1), work_mb: workMb,
+    code: Number.isFinite(codexExit) ? codexExit : code, docker_exit: code, killed, egress, reaped_volumes: reaped, in_mb: +inMb.toFixed(1), work_mb: workMb, image: IMG,
+    assets: assets ? { mode: assetsMode, sha: assets.sha, files: assets.files.length, mb: +assetsMb.toFixed(1) } : null,
     out_bytes: rb.outBytes, stream_junk_bytes: unpack.junk_bytes ?? null, stream_ignored: unpack.ignored || [], min_free_gb: rb.minFreeGB,
     base_tree_match: excludes.length ? null : boxTree === baseTree, resumes, evidence, proxy,
     tokens: lastUsage(outDir), last: readUntrusted(`${outDir}/last.md`, 1 << 20).slice(0, 1500), out: outDir };

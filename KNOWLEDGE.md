@@ -1340,7 +1340,7 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
     [--exclude <pathspec>]…`; `--ensure` dựng hạ tầng, `--egress-test` thăm dò cô lập (lượt thật TỰ chạy nó trước khi gọi relay, trượt ⇒ thoát mã 3), `--dry` chạy khô
     (`--network none`, không khoá, không Codex — thử đường ống vào/ra), `--reimport <thư mục lượt>` nhập lại /out không gọi relay. Test nhập offline:
     `node --test tests/ai/box_codex.test.mjs`. Sổ chi `hp-world-work/openai/box_spend.jsonl`; mỗi lượt ở `hp-world-work/box/<giờ>-<TAG>/`.
-    - Hạ tầng (mọi thứ tên `hp-box*`, nhãn `hp-box=1`, mã ở `tools/ai/box/`): ảnh `hp-box:1` (node:24-bookworm-slim ghim digest + git +
+    - Hạ tầng (mọi thứ tên `hp-box*`, nhãn `hp-box=1`, mã ở `tools/ai/box/`): ảnh `hp-box:1` (từ 31/10 mặc định là `hp-box:2` = hp-box:1 + Chromium, xem dưới; node:24-bookworm-slim ghim digest + git +
       python3 + `@openai/codex@0.162.1`, user `agent` uid 10001, tự dựng lại khi nguồn đổi — nhãn `hp-box.src`); mạng `hp-box-net`
       `--internal` + `-o com.docker.network.bridge.inhibit_ipv4=true` (THIẾU cờ này thì IP cổng 172.x.0.1 = VM Docker vẫn trả lời ⇒
       container chạm được dịch vụ nghe 0.0.0.0 trong VM); proxy `hp-box-proxy` (`hp-box:proxy1`, `proxy.mjs` không phụ thuộc) nối
@@ -1421,8 +1421,57 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
       - Kiểm thử: `--dry` (đường bằng chứng) và `--dry-resume` (lần đầu giả 429, nối lại sau 1 s, rồi commit) đều đạt; `tests/ai/box_codex.test.mjs` 21/21.
         `--dry-resume` cần `--timeout-min` ≥ 11, vì sau lần chờ phải còn ít nhất 10 phút.
       - Chi phí thật: CD7 khoảng 14,6 USD/giờ. Khoảng 72 % là đọc cache (89,8M token cache × 1 USD/M so với 124 USD giá niêm yết astra trong ngày). Bài dài, ngữ cảnh lớn thì tiền nằm ở cache, không ở token ra.
-    - 31/10 ảnh `hp-box:2` (`tools/ai/box/Dockerfile.2`, CHƯA dùng ở commit này — box_codex vẫn `hp-box:1`): hp-box:1 + Chromium bookworm
-      (SwiftShader) + playwright-core 1.48.2 + esbuild 0.28.2 + `/opt/box/game-shot.mjs` (chụp game trong hộp). `tools/qa/shoot.mjs` đọc `CHROME_PATH`.
+    - 31/10 ảnh `hp-box:2` — GAME CHẠY TRONG HỘP (Chromium CPU), chủ dự án duyệt 31/10. Mặc định của box_codex từ commit này;
+      `hp-box:1` (`Dockerfile`) giữ nguyên làm mốc lùi (đổi `IMG`/`IMG_SRC` trong box_codex.mjs là quay lại; run.sh vẫn tương thích).
+      - `tools/ai/box/Dockerfile.2` = hp-box:1 + gói Debian bookworm `chromium` 156.0.8078.73-1~deb12u1 (ghi ở `/opt/box/chromium.version`)
+        + `fonts-dejavu-core` + `playwright-core@1.48.2` + `esbuild@0.28.2` toàn cục (đúng như tools/qa/package.json), `--no-install-recommends`.
+        ENV `PW_PATH=/usr/local/lib/node_modules/playwright-core/index.mjs` (tools/qa/pw.mjs), `CHROME_PATH=/usr/bin/chromium`
+        (tools/qa/shoot.mjs giờ đọc nó, mặc định Windows giữ nguyên), `NODE_PATH` (chỉ cho require). Cỡ ảnh 2,14 GB (hp-box:1 1,15 GB): lớp apt
+        848 MB (chromium 290 MB + chromium-common 66 MB + libllvm15 115 MB của mesa + gtk — đều là phụ thuộc cứng). npm 11 không chạy
+        postinstall của esbuild (allow-scripts) — không sao, gói nhị phân @esbuild/linux-x64 vẫn được cài, `transformSync` chạy.
+      - Chrome trong hộp: `--no-sandbox` (container là sandbox: cap-drop ALL + no-new-privileges ⇒ namespace sandbox của Chrome không dựng
+        được), `--disable-dev-shm-usage` (/dev/shm nhỏ; dùng /tmp tmpfs 1 GB), `--use-angle=swiftshader --enable-unsafe-swiftshader`, tắt mạng
+        nền/cập nhật/sync/Translate/MediaRouter/OptimizationHints, `--mute-audio`. WebGL2 có (`ANGLE … SwiftShader Device (Subzero)`), game tự
+        chọn tier 1. HARDEN không đổi; `--network none` (dry) hoặc hp-box-net; thăm dò cô lập với hp-box:2 pass 26/26 mục.
+      - `/opt/box/game-shot.mjs` (cách dùng: tools/ai/box/AGENTS.md): máy chủ tĩnh Node 127.0.0.1 (MIME .js/.mjs/.json/.glb/.wasm/.png/.ktx2/
+        .woff2/.ogg/.gz…, chặn `..`), mở `--path` (tự thêm `qa=1`; `--time` ⇒ `time=<giờ>&timefreeze=1` + `__hp.setTime`), chờ `window.__hp`
+        → thế giới xong (`#startBtn` hết `loading`) → ảnh title → chọn nhân vật (`#appearanceChoice button[data-gender]`, UI v3 BẮT BUỘC —
+        `appearance.ensureChosen` chặn startGame; thiếu bước này game kẹt ở màn tiêu đề mãi) → bấm `#mpSolo` nếu có, không thì `#startBtn`
+        → đã vào = `#titleScreen.hidden`. Gom pageerror/console error/requestfailed/HTTP ≥ 400 (request JS/GLB cùng origin hỏng = trượt;
+        `ERR_ABORTED` do game tự huỷ fetch — N1_Nam, npc4_*, lechan… khi đổi LOD/nhân vật — không tính), đo `--frames` khung (trung bình),
+        chụp N ảnh, thống kê điểm ảnh (std độ sáng < 4 hoặc < 16 màu = trống), `--font-check`. Ghi `/work/evidence/shots/<tên>/`.
+        Tham số URL game: `quality=lite|full|auto`, `time=21|21:30|0.85` (+`timefreeze=1`), `qa=1`, `aq=0`, `labels=0`, `assetsrc=pages|cdn`;
+        vị trí: hash `#khu=<id>` (js/shared/spawns.js), không hash + hồ sơ Chrome mới = SPAWN quảng trường Nhà hát lớn; tuỳ ý: `__hp.teleport`.
+      - `--assets none|lite|full` (mặc định none — lượt cũ/TRAFFIC-CD9 không đổi gì): đọc `ASSETS_SHA` trong `js/assets.js` CỦA BASE
+        (`const`/`export const`, SHA ngắn hoặc đủ), `ls-tree -r -l` kiểm từng mục (chỉ blob 100644/100755 — symlink/submodule ⇒ từ chối, tên
+        qua checkPath, không trùng tệp của cây base, tổng ≤ `--assets-max-mb` 2048), `git archive <ASSETS_SHA> -- assets_lite [assets]` từ kho
+        git của chính repo → `in/assets.tar` (không mạng, không đĩa tạm khác). Trong hộp: giải SAU commit gốc bằng `tar -k` (không đè tệp
+        của cây), danh sách tệp ghi thêm vào `.git/info/exclude`; máy chủ ghi `assets_list.json` và KHI NHẬP từ chối cả patch nếu có bất kỳ
+        `*.glb` (mọi nơi, mọi kiểu chữ) hoặc đường dẫn nằm trong danh sách đã gửi (cả `--reimport`). Trần /work = 2,2 × base.tar + attach +
+        asset + 128 MB. Ở tonghop (ASSETS_SHA 6fc748d0) asset KHÔNG chỉ có GLB: lite = 1.145 tệp / 330,5 MB (76 GLB 108 MB + n2/ 16 GLB nhân
+        vật 180 MB + audio/ 211 .ogg 10 MB + horizon/ 842 tệp 32 MB), full = 2.293 tệp / 1.469,7 MB; đóng gói trên máy chủ 1,9 s / 6,4 s.
+        (Ở dot3 ASSETS_SHA 8b8e42c: lite 18 tệp 50,5 MB.)
+      - Kiểm 31/10: `node --test tests/ai/box_codex.test.mjs` 26/26 (21 cũ + 5 mới: đóng gói lite/full, từ chối symlink/trần/thiếu SHA/
+        trùng cây, chặn nhập *.glb + danh sách asset, trần /work, tham số sai thoát 2 trước khi đọc khoá). `--egress-test` pass với hp-box:2;
+        `--dry` không asset và `--dry --assets lite` (dot3) đều chỉ nhập BOX_DRY.txt (asset không lọt vào patch, `git status` 0 dòng sau khi giải).
+      - Chạy khô Chrome (KHÔNG gọi relay): `node tools/ai/box_codex.mjs --repo C:/Users/Admin/hp-world-work/phaseC/wt --base tonghop
+        --exclude audit --task-file <md> --tag <T> --dry-chrome --assets lite --cpus 4 --memory 4g` ⇒ run.sh chạy game-shot ngày (10:00) + đêm
+        (21:00) ở điểm giữa, 640×360, `?quality=lite`, 2 ảnh mỗi cảnh + font-check; tóm tắt có `dry_chrome {day, night: {exit, s}}`.
+        Kết quả (tonghop 3df64070, 4 CPU / 4 GB, lượt chromesmoke4): base.tar 145,9 MB, asset 330,5 MB; `window.__hp` sau 40,0 s / 39,2 s,
+        thế giới xong 46,3 s / 44,6 s, VÀO GAME 63,5 s / 63,8 s; khung ~2,2 s / ~2,0 s (trung bình, xen khung nặng ~3,2 s và nhẹ 0,02–0,15 s;
+        lượt kiểm cuối chromesmoke5 trên cây đã commit: __hp 37,2 / 36,7 s, vào game 59,4 / 60,6 s, khung TB 0,82 / 0,75 s — dao động gấp 3 giữa
+        hai lượt giống hệt nhau, thêm một bằng chứng đây không phải số perf);
+        mỗi ảnh chụp 7–8 s; game-shot 116 s / 126 s; cả lượt hộp 5 phút (gồm dựng lại ảnh). 0 pageerror, 0 console error, 0 request JS/GLB
+        hỏng, 0 tệp 404 (469 / 486 request, ~39 MB); ảnh std 68 / 33, HUD tiếng Việt đúng dấu ("Cà phê vỉa hè", "Quảng trường Nhà hát lớn",
+        "Đi vài bước quanh quảng trường cho quen chân.", đồng hồ 21:00). Ảnh ban ngày: chữ trắng trên viên HUD sáng (đồng hồ, tên nhiệm vụ) gần như không đọc được — chưa rõ do game hay do
+        SwiftShader (backdrop-filter), cần soi trên GPU thật. Font hệ thống: DejaVu Sans/Serif đủ dấu; DejaVu Sans Mono thiếu
+        vài chữ dựng sẵn (ỗ, ẩ) ⇒ dấu lệch ở monospace — HUD dùng woff2 riêng (assets/fonts) nên không ảnh hưởng.
+      - THỜI GIAN Ở ĐÂY KHÔNG PHẢI SỐ ĐO HIỆU NĂNG: SwiftShader vẽ WebGL trên CPU; FPS/thời gian khung/draw-call trong hộp vô nghĩa. Mọi số
+        perf (kèm `__hp.tier` + `__hp.gpu`) chỉ đo trên máy chủ GPU thật (tools/qa/launch.mjs, gpulock). Hộp dùng cho tải trang, lỗi JS,
+        hành vi, ảnh nhỏ. `tools/qa/launch.mjs` (diag/tour/perf) cần GPU + khoá GPU Windows — không chạy trong hộp; `shoot.mjs --swiftshader` chạy được.
+      - Bài học: lượt đầu (bấm thẳng `#startBtn`) "đạt" nhưng 2 ảnh y hệt nhau = màn tiêu đề — tiêu chí "ảnh không trống" không đủ; giờ
+        game-shot trượt nếu `#titleScreen` không ẩn (ghi `stuck.png` + trạng thái nút/hộp thoại). Màn tiêu đề không có `#mpSolo` khi không bật
+        multiplayer; `#startBtn` khi chưa chọn nhân vật thì không làm gì.
   - Nền chung: `ds_lib.mjs` (`runDsCc` luôn chạy `--model flash`), `ds_cc.mjs` (Claude Code + DeepSeek, hồ sơ read/research/test/edit, `--deny`, `--no-lessons`; hồ sơ test cho phép cả `node --import ./tests/net/register.mjs --test …` — thiếu nó thì cả 6 ứng viên sóng A Đợt 1 không tự chạy được tests/net), `ds_min.mjs` (API trực tiếp + lá chắn).
 - **Số cốt lõi** (bộ đo 27 lần chạy thật trên MP-1/MP-2/MP-2b, `C:/Users/Admin/hp-world-work/collab/`):
   - Sửa lỗi một mình (F1): 5/6, $0,01–0,06 mỗi lỗi.

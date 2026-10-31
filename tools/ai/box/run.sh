@@ -64,6 +64,15 @@ git add -A -f && git commit -q --no-verify -m base || fail 11 "base commit faile
 BASE=$(git rev-parse HEAD)
 git rev-parse 'HEAD^{tree}' > "$OUT/base_tree.txt"
 log "base $BASE tree $(cat "$OUT/base_tree.txt") files $(git ls-files | wc -l)"
+# Asset nặng của game (box_codex --assets lite|full): GLB/âm thanh/horizon từ commit ASSETS_SHA, đặt SAU commit gốc vào đúng chỗ
+# game tìm (assets/…, assets_lite/… — đều bị .gitignore của repo bỏ qua). -k: không bao giờ đè tệp của cây. Danh sách tệp còn ghi vào
+# .git/info/exclude để `git add -A` cuối lượt không gom chúng vào patch (máy chủ vẫn từ chối mọi *.glb và mọi đường dẫn asset khi nhập).
+if [ -f /in/assets.tar ]; then
+  tar --no-same-owner --no-same-permissions -k -xf /in/assets.tar -C "$W" || fail 10 "assets extract failed"
+  mkdir -p .git/info
+  tar -tf /in/assets.tar | grep -v '/$' | sed 's|^|/|' >> .git/info/exclude
+  log "assets $(tar -tf /in/assets.tar | grep -vc '/$') files, $(du -scm assets_lite assets 2>/dev/null | tail -1 | cut -f1) MB in assets*/; git status lines $(git status --porcelain | wc -l)"
+fi
 
 cp /opt/box/AGENTS.md "$CODEX_HOME/AGENTS.md"
 cat > "$CODEX_HOME/config.toml" <<TOML
@@ -113,7 +122,20 @@ run_codex() { # $1 = 0: lượt đầu (đề /in/task.md); khác 0: nối lại
       < /dev/null >> "$OUT/codex.jsonl" 2>> "$OUT/codex.err" 3>&-
   fi
 }
-if [ "${BOX_DRY:-0}" = 1 ]; then
+if [ "${BOX_DRY:-0}" = chrome ]; then
+  # Chạy khô Chrome (box_codex --dry-chrome): không Codex, không relay — game trong Chromium SwiftShader, ngày + đêm ở điểm giữa,
+  # ảnh + summary.json vào /work/evidence/shots/<tên>/ (mang ra trong evidence.tar.gz).
+  log "dry chrome quality=${BOX_DRY_QUALITY:-lite}"
+  mkdir -p /work/evidence/shots
+  for v in day:10 night:21; do
+    N=${v%%:*}; HR=${v#*:}; S0=$(date +%s)
+    timeout -k 30 2700 node /opt/box/game-shot.mjs --root "$W" --name "$N" --time "$HR" --path "/index.html?quality=${BOX_DRY_QUALITY:-lite}" \
+      --shots 2 --every-s 5 --font-check --timeout-s 2400 > "/work/evidence/shots/$N.stdout" 2>&1
+    log "game-shot $N exit $? in $(( $(date +%s) - S0 ))s: $(tail -c 600 "/work/evidence/shots/$N.stdout")"
+  done
+  echo "dry chrome" > "$OUT/last.md"
+  CODE=0
+elif [ "${BOX_DRY:-0}" = 1 ]; then
   # Chạy khô (box_codex --dry, --network none): không gọi Codex, chỉ thử đường ống vào/ra với một thay đổi giả.
   log "dry run"
   printf 'box dry run\n' > BOX_DRY.txt && git add BOX_DRY.txt && git commit -q --no-verify -m "box dry: tệp thử"

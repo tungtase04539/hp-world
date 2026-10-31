@@ -159,3 +159,94 @@ test('bằng chứng: evidence.tar.gz được giải từ luồng; quét khoá 
   fs.writeFileSync(path.join(d2, 'bomb.gz'), zlib.gzipSync(Buffer.alloc(4 << 20)));
   assert.equal(await gzContains(path.join(d2, 'bomb.gz'), key, 1 << 20), 'too-large');
 });
+
+// ---- 31/10 hp-box:2: --assets (asset nặng của game từ commit ASSETS_SHA) + chặn nhập *.glb ----
+import { packAssets, assetsShaOf, assetDenied, workNeedMb, ASSET_DIRS } from '../../tools/ai/box_codex.mjs';
+import { spawnSync } from 'child_process';
+import { fileURLToPath } from 'url';
+
+// repo giả: nhánh 'store' giữ asset (như assets-storage), main có js/assets.js ghim ASSETS_SHA (dạng 'export const' như tonghop)
+function mkAssetRepo({ symlink = false, pin = 'short', clash = false } = {}) {
+  const { d } = mkRepo();
+  git(d, 'checkout', '-q', '--orphan', 'store'); git(d, 'rm', '-rf', '-q', '.');
+  const put = (p, n) => { fs.mkdirSync(path.dirname(path.join(d, p)), { recursive: true }); fs.writeFileSync(path.join(d, p), Buffer.alloc(n, 7)); };
+  put('assets_lite/a.glb', 1000); put('assets_lite/audio/x.ogg', 300); put('assets/b.glb', 5000); put('other/readme.txt', 10);
+  if (clash) put('assets/fonts/f.woff2', 20);
+  git(d, 'add', '-A');
+  if (symlink) {
+    const blob = execFileSync('git', ['hash-object', '-w', '--stdin'], { cwd: d, input: '/etc/passwd', encoding: 'utf8' }).trim();
+    git(d, 'update-index', '--add', '--cacheinfo', `120000,${blob},assets_lite/evil`);
+  }
+  git(d, 'commit', '-q', '-m', 'store'); const store = git(d, 'rev-parse', 'HEAD');
+  git(d, 'checkout', '-q', '-f', 'main');
+  fs.mkdirSync(path.join(d, 'js'), { recursive: true });
+  const sha = pin === 'short' ? store.slice(0, 7) : pin === 'full' ? store : pin;
+  fs.writeFileSync(path.join(d, 'js/assets.js'), pin === 'none' ? 'const X = 1;\n' : `// x\nexport const ASSETS_SHA = '${sha}';\n`);
+  if (clash) { fs.mkdirSync(path.join(d, 'assets/fonts'), { recursive: true }); fs.writeFileSync(path.join(d, 'assets/fonts/f.woff2'), 'tracked'); }
+  git(d, 'add', '-A'); git(d, 'commit', '-q', '-m', 'pin');
+  const out = path.join(d, '..', path.basename(d) + '-assets.tar'); TMP.push(out);
+  return { d, base: git(d, 'rev-parse', 'HEAD'), store, out };
+}
+
+test('assets: lite = chỉ assets_lite/, full = assets/ + assets_lite/, SHA ngắn hay đủ đều được', () => {
+  const r = mkAssetRepo();
+  assert.equal(assetsShaOf(r.d, r.base).sha, r.store);
+  const lite = packAssets({ repo: r.d, baseSha: r.base, mode: 'lite', outFile: r.out, maxMb: 1 });
+  assert.equal(lite.reject, undefined, lite.reject);
+  assert.deepEqual(lite.files.sort(), ['assets_lite/a.glb', 'assets_lite/audio/x.ogg']); assert.equal(lite.bytes, 1300); assert.equal(lite.sha, r.store);
+  assert.ok(fs.statSync(r.out).size >= 1300);
+  const full = packAssets({ repo: r.d, baseSha: r.base, mode: 'full', outFile: r.out, maxMb: 1 });
+  assert.deepEqual(full.files.sort(), ['assets/b.glb', 'assets_lite/a.glb', 'assets_lite/audio/x.ogg']); assert.equal(full.bytes, 6300);
+  const r2 = mkAssetRepo({ pin: 'full' });
+  assert.equal(packAssets({ repo: r2.d, baseSha: r2.base, mode: 'lite', outFile: r2.out }).sha, r2.store);
+});
+
+test('assets: từ chối symlink, vượt trần, thiếu/lạ ASSETS_SHA, trùng tệp của cây, chế độ sai', () => {
+  const s = mkAssetRepo({ symlink: true });
+  assert.match(packAssets({ repo: s.d, baseSha: s.base, mode: 'lite', outFile: s.out }).reject, /120000.*symlink/);
+  assert.ok(!fs.existsSync(s.out), 'không tạo tar khi từ chối');
+  const r = mkAssetRepo();
+  assert.match(packAssets({ repo: r.d, baseSha: r.base, mode: 'full', outFile: r.out, maxMb: 5000 / 2 ** 20 }).reject, /--assets-max-mb/);
+  assert.equal(packAssets({ repo: r.d, baseSha: r.base, mode: 'lite', outFile: r.out, maxMb: 1300 / 2 ** 20 }).reject, undefined); // đúng trần thì qua
+  assert.match(packAssets({ repo: r.d, baseSha: r.base, mode: 'none', outFile: r.out }).reject, /lite\|full/);
+  assert.match(packAssets({ repo: r.d, baseSha: r.base, mode: 'bogus', outFile: r.out }).reject, /lite\|full/);
+  const n = mkAssetRepo({ pin: 'none' });
+  assert.match(packAssets({ repo: n.d, baseSha: n.base, mode: 'lite', outFile: n.out }).reject, /không thấy ASSETS_SHA/);
+  const u = mkAssetRepo({ pin: 'deadbeefdeadbeef' });
+  assert.match(packAssets({ repo: u.d, baseSha: u.base, mode: 'lite', outFile: u.out }).reject, /không có trong kho git/);
+  const c = mkAssetRepo({ clash: true });
+  assert.match(packAssets({ repo: c.d, baseSha: c.base, mode: 'full', outFile: c.out }).reject, /trùng tệp có trong cây base: assets\/fonts\/f\.woff2/);
+  const { d, base } = mkRepo();
+  assert.match(packAssets({ repo: d, baseSha: base, mode: 'lite', outFile: path.join(d, 'x.tar') }).reject, /không có js\/assets\.js/);
+});
+
+test('assets: *.glb (mọi nơi, mọi kiểu chữ) và mọi đường dẫn asset đã gửi KHÔNG BAO GIỜ được nhập', () => {
+  assert.match(assetDenied('assets_lite/a.glb'), /glb/); assert.match(assetDenied('src/x/Model.GLB'), /glb/);
+  assert.equal(assetDenied('src/a.js'), null); assert.equal(assetDenied('assets_lite/audio/x.ogg'), null);
+  assert.match(assetDenied('assets_lite/audio/x.ogg', new Set(['assets_lite/audio/x.ogg'])), /--assets/);
+  for (const p of ['assets_lite/a.glb', 'deep/dir/thing.Glb']) {
+    const { r, d } = tryImport(add(p, 'glTF') + '\n'); assert.match(r.reject, /glb/, p); assert.equal(git(d, 'branch', '--list', 'box/*'), '');
+  }
+  // đường dẫn asset không phải .glb: từ chối khi nằm trong danh sách đã gửi
+  const { d, base } = mkRepo();
+  const runDir = fs.mkdtempSync(path.join(os.tmpdir(), 'boxrun-')); TMP.push(runDir); const outDir = path.join(runDir, 'out'); fs.mkdirSync(outDir);
+  fs.writeFileSync(path.join(outDir, 'result.patch'), add('assets_lite/audio/x.ogg') + '\n' + add('ok.txt').trimEnd() + '\n'); fs.writeFileSync(path.join(outDir, 'commits.txt'), 'm\0');
+  const rej = importPatch({ repo: d, baseSha: base, tag: 'ast1', model: 'm', effort: 'max', runDir, outDir, key: 'k-unused-zz', denyPaths: new Set(['assets_lite/audio/x.ogg']) });
+  assert.match(rej.reject, /--assets/); assert.equal(git(d, 'branch', '--list', 'box/*'), '');
+  const okr = importPatch({ repo: d, baseSha: base, tag: 'ast2', model: 'm', effort: 'max', runDir, outDir, key: 'k-unused-zz' }); // không có danh sách ⇒ .ogg được
+  assert.equal(okr.reject, undefined, okr.reject);
+});
+
+test('assets: trần /work tính cả asset giải nén', () => {
+  assert.equal(workNeedMb({ inMb: 100 }), 348); assert.equal(workNeedMb({ inMb: 100, attachMb: 10, assetsMb: 330 }), 688);
+  assert.deepEqual(Object.keys(ASSET_DIRS), ['none', 'lite', 'full']);
+});
+
+test('tham số: --assets/--assets-max-mb/--dry-* sai bị từ chối trước khi đọc khoá hay chạy Docker', () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const cli = (...a) => spawnSync(process.execPath, ['tools/ai/box_codex.mjs', '--repo', '.', '--task-file', 'nope.md', '--tag', 'argt', ...a], { encoding: 'utf8', cwd: root });
+  for (const [a, re] of [[['--assets', 'bogus'], /--assets none\|lite\|full/], [['--assets', 'LITE'], /--assets none\|lite\|full/], [['--assets', 'lite', '--assets-max-mb', '0'], /--assets-max-mb/],
+    [['--assets-max-mb', '99999'], /--assets-max-mb/], [['--dry-chrome', '--dry'], /chỉ một/], [['--dry-chrome', '--dry-resume'], /chỉ một/]]) {
+    const r = cli(...a); assert.equal(r.status, 2, `${a.join(' ')}: ${r.stderr}`); assert.match(r.stderr, re);
+  }
+});
