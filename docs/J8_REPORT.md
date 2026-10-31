@@ -87,3 +87,9 @@ Lượt full dùng nguồn bốn test base chồng lên worktree đã có script
 Bằng chứng và scripts: `/work/evidence/J8/`; nhật ký đã nén gzip, thêm đuôi `.gz` vào tên log/TAP được liệt kê. `final-validation.json` giữ tổng kết có cấu trúc. Checkpoint 105 phút: 14:25:47 UTC (`checkpoint-105.json`). Đã kiểm worktree tạm sạch, không symlink/junction/cross-device mount rồi xoá đúng `/work/j8-fresh` (`fresh-cleanup-audit.json`). Không thay code sau ba lượt test; checksum lưu trong `tested-source-integrity.json`. Không push hoặc deploy.
 
 STATUS: NO-GO: bản sao rollback nguyên byte xung đột hai kiểm tra ops ngoài phạm vi; chưa xác nhận nguyên nhân hai flake trên uWS host
+
+## Phản biện + vòng sửa rev/J8 (Claude, 2026-10-31)
+
+- Bỏ `server/ops/prod_rollback.ps1`: `phaseD/rel/prod_rollback.ps1` (cùng blob 1f0fcd95, LF trong Git — câu "nguyên byte" so với bản CRLF ở worktree không chính xác) ĐÃ được track trong 3df64070, nên bản sao chỉ thêm một nguồn có thể lệch và làm đỏ SO-9 + BOM. Test đọc lại bản tracked qua `readRollback()`, giữ thông báo thiếu file rõ ràng và probe PowerShell.
+- Nguyên nhân flake đã được phản biện tái hiện với uWS thật: cổng cố định + chạy song song, uWS `SO_REUSEPORT` chia listener giữa hai process (base 5/9 vòng lỗi, nhánh 0/9). Đổi sang port 0 là bản sửa đúng; KNOWLEDGE đã ghi nguyên nhân.
+- Trạng thái sau vòng sửa: STATUS: GO (nội bộ noibo; các test cổng cố định còn lại → việc tiếp).

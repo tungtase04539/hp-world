@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { setFlagsFromString } from 'node:v8';
 
 const read = file => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
-const rollbackPath = 'server/ops/prod_rollback.ps1';
+const rollbackPath = 'phaseD/rel/prod_rollback.ps1';
 const readRollback = () => {
   assert.ok(fs.existsSync(new URL(`../${rollbackPath}`, import.meta.url)),
     `Missing tracked rollback script: ${rollbackPath}; restore it from Git before running this test.`);
