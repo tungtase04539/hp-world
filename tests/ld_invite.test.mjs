@@ -4,11 +4,27 @@ import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { execFileSync } from 'node:child_process';
+import { runInNewContext } from 'node:vm';
 import { rewriteSiteUrls } from '../tools/build_pages.mjs';
 
 const html = fs.readFileSync('index.html', 'utf8');
 const brand = fs.readFileSync('js/brand.js', 'utf8');
 const meta = (kind, key) => html.match(new RegExp(`<meta ${kind}="${key}" content="([^"]+)"`))?.[1];
+const brandRefs = markup => {
+  const refs = new Set();
+  const tags = markup.replace(/<!--[\s\S]*?-->|<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
+    .matchAll(/<(?:img|source|meta)\b[^>]*>/gi);
+  for (const [tag] of tags) {
+    for (const [, kind, , value] of tag.matchAll(/\s(src|srcset|content)\s*=\s*(["'])([\s\S]*?)\2/gi)) {
+      const urls = kind.toLowerCase() === 'srcset' ? value.split(',').map(x => x.trim().split(/\s+/)[0]) : [value.trim()];
+      for (const url of urls) {
+        const path = url.replace(/^https:\/\/phocang\.app\//, '');
+        if (path.startsWith('assets/brand/') && !path.endsWith('-')) refs.add(path);
+      }
+    }
+  }
+  return refs;
+};
 
 test('invitation metadata stays consistent, private, and site-relative in both builds', () => {
   const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
@@ -26,32 +42,62 @@ test('invitation metadata stays consistent, private, and site-relative in both b
   }
 });
 
-test('front door pictures and OG art match approved provenance', () => {
+test('brand refs collect real attributes and srcset candidates, excluding scripts and fragments', () => {
+  const refs = brandRefs(`
+    <meta content="https://phocang.app/assets/brand/og.jpg">
+    <img src='assets/brand/mark-128.webp' data-src="assets/brand/unused.webp">
+    <source srcset="assets/brand/ui3-out/hero-day.webp 1x, assets/brand/ui3-out/hero-night.webp 2x">
+    <script>const preview = '<img src="assets/brand/script.webp">'; img.src="assets/brand/ui3-out/hero-"+theme+".webp";</script>
+    <style>p::after { content: '<img src="assets/brand/style.webp">'; }</style>
+    <!-- <img src="assets/brand/comment.webp"> -->
+    <img src="assets/brand/ui3-out/hero-">
+  `);
+  assert.deepEqual([...refs], ['assets/brand/og.jpg', 'assets/brand/mark-128.webp',
+    'assets/brand/ui3-out/hero-day.webp', 'assets/brand/ui3-out/hero-night.webp']);
+});
+
+test('front door pictures and OG art match approved provenance', t => {
   const ledger = JSON.parse(fs.readFileSync('docs/brand/provenance.json', 'utf8'));
   const entries = new Map(ledger.webDerivatives.map(x => [x.path, x]));
   const f3 = JSON.parse(fs.readFileSync('docs/brand/ui3-f3-provenance.json', 'utf8'));
   const out = JSON.parse(fs.readFileSync('docs/brand/ui3-out-art.json', 'utf8'));
   for (const entry of f3.derivatives) entries.set(entry.path, entry);
   for (const entry of out.assets) entries.set(entry.file, {...entry, bytes:fs.statSync(entry.file).size});
-  const refs = new Set([...html.matchAll(/(?:src|srcset|content)="(?:https:\/\/phocang\.app\/)?(assets\/brand\/[^" ]+)"/g)].map(x => x[1]));
+  const htmlRefs = brandRefs(html);
+  for (const path of ['assets/brand/og.jpg', 'assets/brand/mark-128.webp',
+    'assets/brand/ui3-out/hero-day.webp', 'assets/brand/ui3-out/hero-night.webp']) {
+    assert.ok(htmlRefs.has(path), `index.html still references ${path}`);
+  }
+  assert.ok(htmlRefs.size >= 4, 'index.html yields at least its 4 real brand refs');
+  const refs = new Set(htmlRefs);
   for (const entry of out.assets) refs.add(entry.file);
+  assert.ok(refs.size >= 8, 'retain at least the 9 base refs minus the one script fragment');
   for (const path of refs) {
     const entry = entries.get(path);
+    assert.ok(entry, `${path} needs approved byte/hash provenance`);
     const bytes = fs.readFileSync(path);
-    if (!entry) {
-      assert.match(path, /^assets\/brand\/fullbleed-(wide|ultra|mobile)\.(avif|webp)$/);
-      assert.match(fs.readFileSync('docs/brand/D7b.md', 'utf8'), /fullbleed-\{wide,ultra,mobile\}/);
-      assert.ok(bytes.length > 0);
-      continue;
-    }
     assert.equal(bytes.length, entry.bytes, `${path} byte count`);
     assert.equal(createHash('sha256').update(bytes).digest('hex'), entry.sha256, `${path} hash`);
+    t.diagnostic(`${path}: ${bytes.length} bytes, SHA-256 ${entry.sha256} verified`);
   }
+  t.diagnostic(`J7 provenance: ${refs.size} real refs checked for byte count and SHA-256 (base: 9 including one script fragment)`);
 });
 
 test('invitation uses the site mode and preserves legal, age, identity and boot hooks', () => {
-  assert.match(brand, /if \(PUBLIC_SOLO\) \{\s*Object\.assign\(strings\.vi/);
-  assert.match(brand, /Object\.assign\(strings\.en/);
+  const soloBlock = brand.match(/if \(PUBLIC_SOLO\) \{[\s\S]*?\n\}/)?.[0];
+  assert.ok(soloBlock, 'PUBLIC_SOLO invitation block exists');
+  assert.match(soloBlock, /Object\.assign\(strings\.vi/);
+  assert.match(soloBlock, /Object\.assign\(strings\.en/);
+  for (const PUBLIC_SOLO of [false, true]) {
+    const statusPage = {hidden:false}, strings = {vi:{serverPending:'online-vi'}, en:{serverPending:'online-en'}};
+    runInNewContext(soloBlock, {PUBLIC_SOLO, strings, document:{querySelector(selector) {
+      assert.equal(selector, '[data-brand="statusPage"]');
+      return statusPage;
+    }}});
+    assert.equal(statusPage.hidden, PUBLIC_SOLO, 'server status is hidden only in PUBLIC_SOLO');
+    assert.equal(strings.vi.serverPending, PUBLIC_SOLO ? 'Độc lập' : 'online-vi');
+    assert.equal(strings.en.serverPending, PUBLIC_SOLO ? 'Solo' : 'online-en');
+  }
   assert.match(brand, /if \(PUBLIC_SOLO\) \{ if \(!login\)/);
   assert.match(brand, /await import\('\.\/entry\.js'\)/);
   assert.match(brand, /hp3d:boot-ready/);

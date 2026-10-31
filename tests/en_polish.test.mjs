@@ -29,7 +29,14 @@ test('phone contact, call and quest labels have EN paths', () => {
   }
   const quests = fs.readFileSync('js/phone/quests.js', 'utf8');
   assert.match(source, /mountQuests/);
-  for (const text of ['Active tasks · your progress', 'Passport · discovered landmarks']) {
-    assert.ok(quests.includes(`'${text}'`), `${text} missing in unified quest app`);
+  assert.equal(dictionaries.en.quests, 'Quests');
+  for (const [vi, en] of [
+    ['Chuyến làm quen', 'City tour'],
+    ['Hằng ngày', 'Daily'],
+    ['Tuỳ chọn', 'Optional'],
+    ['Việc hôm nay · Xong ', 'Today · Complete '],
+    ['Hộ chiếu · địa danh đã khám phá', 'Passport · discovered landmarks'],
+  ]) {
+    assert.ok(quests.includes(`tr('${vi}','${en}')`), `${en} missing in unified quest app`);
   }
 });
