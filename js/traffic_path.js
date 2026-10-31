@@ -50,10 +50,22 @@ export function laneTurnMode(before,dirBefore,after,dirAfter,radius,latBefore,la
   }
   return 'cubic';
 }
+// Graph polylines are immutable after construction, as with laneOffsets.
+// Consecutive exact sweep samples reuse the same endpoint geometry. Keep one
+// bounded entry so this cannot retain the history of moving lateral offsets.
+const turnGeometryCache={before:null,after:null,dirBefore:0,dirAfter:0,r:0,latBefore:0,latAfter:0,a:{},b:{},p:{},q:{}};
+function turnGeometry(before,dirBefore,after,dirAfter,r,latBefore,latAfter){
+  const g=turnGeometryCache;
+  if(g.before!==before||g.after!==after||g.dirBefore!==dirBefore||g.dirAfter!==dirAfter||g.r!==r||g.latBefore!==latBefore||g.latAfter!==latAfter){
+    edgePoint(before,dirBefore,before.L,g.a);edgePoint(after,dirAfter,0,g.b);
+    offset(before,dirBefore,before.L-r,latBefore,g.p);offset(after,dirAfter,r,latAfter,g.q);
+    g.before=before;g.after=after;g.dirBefore=dirBefore;g.dirAfter=dirAfter;g.r=r;g.latBefore=latBefore;g.latAfter=latAfter;
+  }
+  return g;
+}
 export function laneTurnPoint(before,dirBefore,after,dirAfter,u,radius,latBefore,latAfter,out,mode=null) {
   const r=Math.max(.5,radius),t=Math.max(0,Math.min(1,(u+r)/(2*r))),v=1-t;
-  edgePoint(before,dirBefore,before.L,a);edgePoint(after,dirAfter,0,b);
-  offset(before,dirBefore,before.L-r,latBefore,p);offset(after,dirAfter,r,latAfter,q);
+  const {a,b,p,q}=turnGeometry(before,dirBefore,after,dirAfter,r,latBefore,latAfter);
   const dot=a.tx*b.tx+a.tz*b.tz,det=a.tx*b.tz-a.tz*b.tx;
   if(mode==='uturnL'||mode==='uturnR'||!mode&&dot<-.95&&latBefore*latAfter>0) {
     const half=(Math.abs(latBefore)+Math.abs(latAfter))/2,ang=Math.PI*t;

@@ -1,12 +1,12 @@
 import {vehicleLeft,vehicleWidth} from './traffic_lanes.js';
 import { edgePoint } from './roadgraph.js';
 import { laneTurnPoint as defaultTurnPoint, laneTurnMode, lanePoint as defaultLanePoint } from './traffic_path.js';
-import { directionAllowed } from './traffic_rules.js';
 import { insideBox } from './traffic_boxes.js';
 import { NumericLRU, numericKey, sameSignature } from './traffic_cache.js';
 
 export function createMovementConflicts(graph,controls,geometry={}) {
   const laneTurnPoint=geometry.laneTurnPoint||defaultTurnPoint,lanePoint=geometry.lanePoint||defaultLanePoint;
+  const diagnostics=geometry.diagnostics===true;
   const paths=new Map(),pairs=new Map(),p={};
   const count=(e,dir)=>Math.max(1,Math.min(6,(dir?e.traffic?.backward:e.traffic?.forward)||(e.oneway?e.traffic?.lanes:Math.floor((e.traffic?.lanes||2)/2))||1));
   const lat=(e,dir,lane)=>vehicleLeft(e)+(lane+.5)*vehicleWidth(e)/count(e,dir);
@@ -59,7 +59,10 @@ export function createMovementConflicts(graph,controls,geometry={}) {
   }
   const swept=new NumericLRU(512,4*1048576),bodyPairs=new NumericLRU(2048,3*1048576);
   let sweepCache=new WeakMap(),sweepId=0,workLeft=Infinity,frame=0;
+  // A deterministic work budget keeps seeded admissions independent of host
+  // scheduling and of the read-only observer used during a replay.
   const jobs=new Map(),PAIR_WORK=16000;
+  const pairSignature=new Float64Array(6);
   const memo={swept,bodyPairs,sweepN:0,bodyN:0,sweepMs:0,bodyMs:0,frameBodyMs:0,
     get queued(){return jobs.size;},get bytes(){return swept.bytes+bodyPairs.bytes;}};
   const modeId=mode=>mode==='uturn'?1:mode==='quadratic'?2:mode==='cubic'?3:0;
@@ -95,7 +98,7 @@ export function createMovementConflicts(graph,controls,geometry={}) {
     for(let i=0;i<profile.length;i++){const v=profile[i];signature.set([v.ref,v.lat,v.radius,modeId(v.mode)],3+i*4);}
     const k=numericKey(signature),cachedSweep=swept.get(k);
     if(cachedSweep&&sameSignature(cachedSweep.signature,signature))return remember(cachedSweep);
-    const started=performance.now();
+    const started=diagnostics?performance.now():0;
     const legs=[{ref:m.approach,lat:entry},...profile],rows=[];
     const start=Math.min(c.stop-8,e.L-profile[0].radius),finish=Math.min(graph.edges[profile.at(-1).ref>>1].L,profile.at(-1).radius+8);
     let base=-c.stop,distance=0,lastX,lastZ;
@@ -126,15 +129,18 @@ export function createMovementConflicts(graph,controls,geometry={}) {
     const result={key:k,id:++sweepId,signature,data,grid,n,distance,end:finish,junction:c.j,bytes:data.byteLength+signature.byteLength+heads.byteLength+links.byteLength,
       // Compatibility view for geometry probes. Runtime uses only typed data.
       get points(){const points=[];for(let i=0;i<n;i++)points.push({x:data[i*6],z:data[i*6+1],pos:data[i*6+2],distance:data[i*6+3]});return points;}};
-    swept.set(k,result);const elapsed=performance.now()-started;memo.sweepN++;memo.sweepMs+=elapsed;memo.frameBodyMs+=elapsed;return remember(result);
+    swept.set(k,result);memo.sweepN++;
+    if(diagnostics){const elapsed=performance.now()-started;memo.sweepMs+=elapsed;memo.frameBodyMs+=elapsed;}return remember(result);
   }
   function bodyHit(a,b,A,B){
     const al=(a.halfLength??(a.type==='car'?2.9:1.05))+.25,bl=(b.halfLength??(b.type==='car'?2.9:1.05))+.25;
     const aw=(a.halfWidth??(a.type==='car'?1:.48))+.2,bw=(b.halfWidth??(b.type==='car'?1:.48))+.2;
-    const signature=new Float64Array([A.id,B.id,al,bl,aw,bw]),key=numericKey(signature);
-    let result=bodyPairs.get(key);if(result&&sameSignature(result.signature,signature))return result;
-    let job=jobs.get(key);if(job&&!sameSignature(job.signature,signature)){jobs.delete(key);job=null;}
+    pairSignature[0]=A.id;pairSignature[1]=B.id;pairSignature[2]=al;pairSignature[3]=bl;pairSignature[4]=aw;pairSignature[5]=bw;
+    const key=numericKey(pairSignature);
+    let result=bodyPairs.get(key);if(result&&sameSignature(result.signature,pairSignature))return result;
+    let job=jobs.get(key);if(job&&!sameSignature(job.signature,pairSignature)){jobs.delete(key);job=null;}
     if(!job){
+      const signature=pairSignature.slice();
       const front=new Uint32Array(A.n);front.fill(0xffffffff);
       job={key,signature,A,B,al,bl,aw,bw,front,i:0,j:0,candidates:new Uint32Array(B.n),count:-1,pA:-Infinity,pB:-Infinity,
         pending:{hit:{pA:Infinity,pB:Infinity,reason:'geometry pending'},pending:true,front}};
@@ -142,11 +148,10 @@ export function createMovementConflicts(graph,controls,geometry={}) {
       // Queue retention is bounded independently of completed cache entries.
       while(jobs.size>256)jobs.delete(jobs.keys().next().value);
     }
-    runJob(job);
-    return bodyPairs.get(key)||job.pending;
+    return runJob(job)||job.pending;
   }
   function runJob(job){
-    if(workLeft<=0)return;const started=performance.now(),{A,B,al,bl,aw,bw,front}=job,ad=A.data,bd=B.data,broad=al+bl+aw+bw;
+    if(workLeft<=0)return;const started=diagnostics?performance.now():0,{A,B,al,bl,aw,bw,front}=job,ad=A.data,bd=B.data,broad=al+bl+aw+bw;
     while(job.i<A.n&&workLeft>0){
       const i=job.i,ia=i*6;
       if(job.count<0){
@@ -166,12 +171,14 @@ export function createMovementConflicts(graph,controls,geometry={}) {
       }
       if(++job.j>=job.count){job.count=-1;job.i++;}
     }
+    let completed=null;
     if(job.i===A.n){
       for(let i=front.length-2;i>=0;i--)front[i]=Math.min(front[i],front[i+1]);
-      bodyPairs.set(job.key,{signature:job.signature,hit:Number.isFinite(job.pA)?{pA:job.pA,pB:job.pB,body:true,reason:'swept bodies'}:null,front,
-        aJ:A.junction,bJ:B.junction,bytes:front.byteLength+job.signature.byteLength});jobs.delete(job.key);
+      completed={signature:job.signature,hit:Number.isFinite(job.pA)?{pA:job.pA,pB:job.pB,body:true,reason:'swept bodies'}:null,front,
+        aJ:A.junction,bJ:B.junction,bytes:front.byteLength+job.signature.byteLength};
+      bodyPairs.set(job.key,completed);jobs.delete(job.key);
     }
-    const elapsed=performance.now()-started;memo.bodyMs+=elapsed;memo.frameBodyMs+=elapsed;
+    if(diagnostics){const elapsed=performance.now()-started;memo.bodyMs+=elapsed;memo.frameBodyMs+=elapsed;}return completed;
   }
   function clearCaches(){swept.clear();bodyPairs.clear();jobs.clear();sweepCache=new WeakMap();}
   function beginFrame(px,pz){
@@ -241,14 +248,8 @@ export function createMovementConflicts(graph,controls,geometry={}) {
     const following=true;
     return {...actual,following,reason:'cross-approach slot'};
   }
-  const byBox=new Map();
-  for(const [ref,c] of controls){
-    const e=graph.edges[ref>>1],node=graph.nodes?.[ref&1?e.a:e.b];if(!node)continue;
-    if(!byBox.has(c.j))byBox.set(c.j,[]);
-    for(const next of node.out)if((next>>1)!==(ref>>1)&&directionAllowed(graph.edges[next>>1],next&1))byBox.get(c.j).push({approach:ref,next,e:ref>>1,dir:ref&1,nextE:next>>1,nextDir:next&1});
-  }
-  for(const movements of byBox.values())for(let i=0;i<movements.length;i++)for(let k=i+1;k<movements.length;k++)conflict(movements[i],movements[k]);
-  // Static movement pairs are indexed above; physical sweeps are generated
-  // lazily for the committed route that actually reaches the box.
+  // Legacy centreline tables are only queried by direct geometry callers.
+  // Product admissions supply exact lanes and bodies, so do not construct the
+  // unrelated diagnostic all-city tables during startup.
   return {conflict,paths,pairs,sweep,followBound,blockedPath,clearCaches,beginFrame,memo};
 }

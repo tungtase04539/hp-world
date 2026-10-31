@@ -278,17 +278,25 @@ export function createJunctionControl(graph, roadNet = {}) {
     return result;
   }
   function movementOf(a,c){
-    const m=a.controlMovement||(a.controlMovement={});
+    // Declare the hot candidate shape before updating it. Incrementally adding
+    // its fields can turn the object into V8 dictionary storage.
+    const m=a.controlMovement||(a.controlMovement={
+      assignedLane:undefined,approach:undefined,next:undefined,e:undefined,dir:undefined,
+      nextE:undefined,nextDir:undefined,straight:undefined,rank:undefined,chain:undefined,
+      profile:undefined,halfLength:undefined,halfWidth:undefined,type:undefined,audioId:undefined,
+      radius:undefined,entryLane:undefined,exitLane:undefined,entryLat:undefined,exitLat:undefined,
+    });
     const approach=a.e*2+a.dir,next=a.next?a.next.e*2+a.next.dir:-1;
     if(m.approach!==approach||m.next!==next||m.entryLat!==a.latCur||m.assignedLane!==a.next?.lane){
-      const ee=graph.edges[a.e],en=graph.edges[a.next?.e],entryLane=laneOf(a,ee,a.dir),exitLane=en?(routeFor(a)?.[0]?.lane??laneOf(a,en,a.next.dir)):0;
+      const route=routeFor(a),ee=graph.edges[a.e],en=graph.edges[a.next?.e],entryLane=laneOf(a,ee,a.dir),exitLane=en?(route?.[0]?.lane??laneOf(a,en,a.next.dir)):0;
       const width=en?vehicleWidth(en)/lanes(en,a.next.dir):0;
       const entryWidth=vehicleWidth(ee)/lanes(ee,a.dir),entryCenter=vehicleLeft(ee)+(entryLane+.5)*entryWidth;
       const left=en?vehicleLeft(en)+exitLane*width:0,half=a.type==='car'?1.05:.5;
       const exitLat=en?Math.max(left+half+.15,Math.min(left+width-half-.15,left+.5*width+((a.latCur??entryCenter)-entryCenter)*width/entryWidth)):0;
-      Object.assign(m,{assignedLane:a.next?.lane,approach,next,e:a.e,dir:a.dir,nextE:a.next?.e,nextDir:a.next?.dir,
-        straight:(a.next?.cos??0)>.7,rank:(a.next?.cos??0)>.7||(a.next?.turn??0)>0?1:2,
-        chain:routeFor(a),profile:routeProfile(a,routeFor(a),exitLat),halfLength:vehicleHalfLength(a),halfWidth:a.type==='car'?1:.48,type:a.type,audioId:a.audioId,radius:a.rb,entryLane,exitLane,entryLat:a.latCur,exitLat});
+      m.assignedLane=a.next?.lane;m.approach=approach;m.next=next;m.e=a.e;m.dir=a.dir;m.nextE=a.next?.e;m.nextDir=a.next?.dir;
+      m.straight=(a.next?.cos??0)>.7;m.rank=(a.next?.cos??0)>.7||(a.next?.turn??0)>0?1:2;
+      m.chain=route;m.profile=routeProfile(a,route,exitLat);m.halfLength=vehicleHalfLength(a);m.halfWidth=a.type==='car'?1:.48;
+      m.type=a.type;m.audioId=a.audioId;m.radius=a.rb;m.entryLane=entryLane;m.exitLane=exitLane;m.entryLat=a.latCur;m.exitLat=exitLat;
     }return m;
   }
   // A reservation is the path from the lateral position the body occupies at admission
@@ -422,10 +430,27 @@ export function createJunctionControl(graph, roadNet = {}) {
   }
   function conflictTable(j) { return j._conflicts || (j._conflicts={has:movementConflict}); }
   let grantOrder=0;
+  // A projected leader on the same road need not lie on this committed
+  // lateral path. If an intervening merge already orders this older grant
+  // before that younger one, projected following must not reverse the same
+  // established chain. Disjoint paths were proved during admission.
+  function separatePaths(a,b){
+    const am=a.movement,bm=b.movement;
+    return !!(am?.active&&bm?.active&&am.grantOrder!=null&&bm.independentOlder?.includes(am.grantOrder)&&
+      a.e*2+a.dir===am.approach&&b.e*2+b.dir===bm.approach&&
+      !a.avoid&&!a.pk&&!b.avoid&&!b.pk&&b.mergeOrders?.some(order=>
+        order.movement===bm&&order.leaderMovement.active&&order.leader.mergeOrders?.some(prior=>
+          prior.movement===order.leaderMovement&&prior.leader===a&&prior.leaderMovement===am)));
+  }
   function precedes(a,b){
     if(b.mergeOrders?.some(order=>order.leader===a&&order.leaderMovement.active!==false))return true;
     const am=a.movement,bc=controls.get(b.e*2+b.dir);
     return !!(am?.active&&bc?.j===am.junction&&!b.controlPassed&&!state.get(am.junction).owners.has(b)&&conflicts.conflict(am,movementOf(b,bc)));
+  }
+  function onMovement(m,ref){
+    if(m.approach===ref)return true;
+    for(const link of m.chain||[])if(link.ref===ref)return true;
+    return false;
   }
   function mergeBound(a){
     let bound=Infinity;const ref=a.e*2+a.dir;
@@ -433,7 +458,7 @@ export function createJunctionControl(graph, roadNet = {}) {
     if(!a.mergeOrders)return bound;
     for(let i=a.mergeOrders.length-1;i>=0;i--){
       const {leader,movement,leaderMovement}=a.mergeOrders[i],lr=leader.e*2+leader.dir;
-      if(leader.kill||leaderMovement.active===false||!([movement.approach,...(movement.chain||[]).map(v=>v.ref)].includes(ref))||!([leaderMovement.approach,...(leaderMovement.chain||[]).map(v=>v.ref)].includes(lr))||ref===(movement.chain?.at(-1)?.ref??movement.next)&&a.s>(a.prevRb||6)+8){a.mergeOrders.splice(i,1);continue;}
+      if(leader.kill||leaderMovement.active===false||!onMovement(movement,ref)||!onMovement(leaderMovement,lr)||ref===(movement.chain?.at(-1)?.ref??movement.next)&&a.s>(a.prevRb||6)+8){a.mergeOrders.splice(i,1);continue;}
       const cap=conflicts.followBound(leaderMovement,movement,movementPosition(leader,leaderMovement));
       const nextBound=cap-movementPosition(a,movement)+a.s;
       if(nextBound<bound){bound=nextBound;if(bound<=a.s+.1)a.mergeBlocker=leader;}
@@ -510,10 +535,13 @@ export function createJunctionControl(graph, roadNet = {}) {
       if(!s.owners.has(a)) {
         freezeLane(a);
         commitRoute(a);
-        a.movement={...candidate,grantAt:seconds,grantOrder:++grantOrder,active:true,junction:c.j,progress:0,lastRef:a.e*2+a.dir};
+        a.movement={...candidate,grantAt:seconds,grantOrder:++grantOrder,independentOlder:[],active:true,junction:c.j,progress:0,lastRef:a.e*2+a.dir};
         a.mergeOrders=[];
         for(const leader of s.owners){const lm=s.movements.get(leader),hit=conflicts.conflict(lm,a.movement);
           if(hit?.following)a.mergeOrders.push({leader,movement:a.movement,leaderMovement:lm});
+          // Concurrent signal grants reuse already computed disjointness. Querying new
+          // sweeps in following would consume work and alter other admissions.
+          if(c.j.signal&&!hit&&lm?.active&&lm.grantOrder!=null&&lm.approach===a.movement.approach&&lm.next===a.movement.next)a.movement.independentOlder.push(lm.grantOrder);
         }
         a.exitSlot={lane:candidate.exitLane,lat:candidate.exitLat,ref:candidate.next};
         if(a.next)a.next.lane=candidate.exitLane;
@@ -568,5 +596,5 @@ export function createJunctionControl(graph, roadNet = {}) {
     }return bad;
   }
 
-  return { controls, walkControls, limit, state, safeToCross, prepare, loads, queues, tails, exitArm, uncontrolledApproaches, conflictTable, movementConflict, exitRoom, spawnAllowed, walkerSpawnAllowed, noteSpawn, pending, reserved, pendingByLane, release, internal, nearestBox, breakRings, ownersTowards, routeFor, commitRoute, movementOf, movementPosition, conflicts, waitGraph, findWaitCycles, ringChecks,precedes,mergeBound };
+  return { controls, walkControls, limit, state, safeToCross, prepare, loads, queues, tails, exitArm, uncontrolledApproaches, conflictTable, movementConflict, exitRoom, spawnAllowed, walkerSpawnAllowed, noteSpawn, pending, reserved, pendingByLane, release, internal, nearestBox, breakRings, ownersTowards, routeFor, commitRoute, movementOf, movementPosition, conflicts, waitGraph, findWaitCycles, ringChecks,precedes,separatePaths,mergeBound };
 }

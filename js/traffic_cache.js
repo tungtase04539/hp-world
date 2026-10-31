@@ -9,17 +9,44 @@ export function numericKey(values){
   }
   return (h&0x1fffff)*4294967296+(g>>>0);
 }
-export const sameSignature=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+export function sameSignature(a,b){
+  if(a.length!==b.length)return false;
+  for(let i=0;i<a.length;i++)if(a[i]!==b[i])return false;
+  return true;
+}
+// Touching a cached geometry updates links, not the Map's hash table. This
+// retains exact LRU order without repeated hash-table tombstones and rebuilds.
 export class NumericLRU {
-  constructor(limit,bytes=Infinity){this.limit=limit;this.maxBytes=bytes;this.bytes=0;this.map=new Map();this.evicted=0;}
-  get(key){const value=this.map.get(key);if(value){this.map.delete(key);this.map.set(key,value);}return value;}
+  constructor(limit,bytes=Infinity){this.limit=limit;this.maxBytes=bytes;this.bytes=0;this.map=new Map();this.evicted=0;this.head=null;this.tail=null;}
+  unlink(node){
+    if(node.prev)node.prev.next=node.next;else this.head=node.next;
+    if(node.next)node.next.prev=node.prev;else this.tail=node.prev;
+  }
+  append(node){
+    node.prev=this.tail;node.next=null;
+    if(this.tail)this.tail.next=node;else this.head=node;
+    this.tail=node;
+  }
+  get(key){
+    const node=this.map.get(key);if(!node)return;
+    if(node!==this.tail){this.unlink(node);this.append(node);}
+    return node.value;
+  }
   set(key,value){
-    this.delete(key);this.map.set(key,value);this.bytes+=value.bytes||0;
-    while(this.map.size>this.limit||this.bytes>this.maxBytes){const oldest=this.map.keys().next().value;this.delete(oldest);this.evicted++;}
+    let node=this.map.get(key);
+    if(node){this.bytes-=node.value.bytes||0;this.unlink(node);node.value=value;}
+    else {node={key,value,prev:null,next:null};this.map.set(key,node);}
+    this.append(node);this.bytes+=value.bytes||0;
+    while(this.map.size>this.limit||this.bytes>this.maxBytes){this.delete(this.head.key);this.evicted++;}
     return value;
   }
-  delete(key){const value=this.map.get(key);if(!value)return false;this.bytes-=value.bytes||0;return this.map.delete(key);}
-  clear(){this.map.clear();this.bytes=0;}
+  delete(key){
+    const node=this.map.get(key);if(!node)return false;
+    this.bytes-=node.value.bytes||0;this.unlink(node);node.prev=node.next=null;
+    return this.map.delete(key);
+  }
+  clear(){this.map.clear();this.bytes=0;this.head=this.tail=null;}
+  get newest(){return this.tail?.key;}
   get size(){return this.map.size;}
-  [Symbol.iterator](){return this.map[Symbol.iterator]();}
+  *[Symbol.iterator](){for(let node=this.head;node;){const next=node.next;yield [node.key,node.value];node=next;}}
 }

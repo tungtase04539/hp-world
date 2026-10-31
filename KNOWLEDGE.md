@@ -158,6 +158,40 @@ Trò chơi: thế giới 3D Hải Phòng **tỉ lệ 1:1 mét thật** (từ 202
 
 ---
 
+### 2026-10-30 — TRAFFIC-CD7 experiment reporting
+
+- Report root-repair coverage separately from final acceptance. A clean headline matrix can still create a long lock in a wider bubble; include observed headline and harness failures for the compared experimental closures.
+- The capped untimed replay equivalence check belongs beside measurement provenance. It does not certify the separate uncapped CPU/GC/D11 timing runs. Historical CD retention keeps the supplied CD6 area scope, with missing original CD artifacts disclosed.
+
+### 2026-10-30 — TRAFFIC-CD7 allocation port
+
+- The independent CD6 allocation port removes eager legacy centreline tables, reuses physical body-pair query signatures and avoids deleting/reinserting an already newest LRU entry. Geometry timing diagnostics are opt-in. Keep the CD5 deterministic work budget unchanged; no ownership-lifecycle change is included.
+- The complete frozen-observer matrix and seeded wide-bubble A/B reproduce CD5 behavior without a worsening D value, lock measurement or safety counter. This validates behavioral neutrality only. Frame tails, forced major GC, build and heap remain subject to the separate saved-tour pairs in the final report.
+
+### 2026-10-30 — TRAFFIC-CD7 isolated replay tooling
+
+- Ported the CD6 evidence tools separately from product changes. `traffic_cd7_work.py` snapshots source bytes, uses the supplied frozen headline observer without editing its closure, and replays the CD6 seeded wide-bubble observer with the saved plan. `CD7_OUT` and `CD7_ATTACH` select portable evidence/input roots. Run at most eight simulation processes; frame/GC pairs remain serial and adjacent.
+- `traffic_cd7_diagnostic.mjs` is a separate read-only wrapper for native stationary episodes, all-vehicle wait cycles and D4 hold subtypes. Product decisions and the frozen D metrics remain unchanged. Live explanatory labels use the existing verifier transform; identical metrics against unlabelled live must be checked before acceptance. Legacy CD6 D4 tooling is retained for provenance but is not used because it modifies a copy of the frozen observer.
+- CD7 lock classification is evaluated one cell at a time with the unchanged CD6 definitions and explicit live witnesses. The portable report derives headline, D4, A/B, tour and test tables from raw artifacts; D11 uses serial plain-product pairs of the frozen headline observer. The tests runner inventories unavailable browser cases without attempting Chrome or changing assertions.
+- Large harness archives must be streamed with `traffic_cd7_split.mjs`; the chain archive expands far beyond its compressed size. Compare complete cell payloads after parsing JSON, since archived Python formatting differs from the original Node serializer. The separate portable memtour retains a saved CD3 route, every elapsed frame and major-GC event, including forced collections.
+- The isolated checkout has repackaged Git history. Source manifests, supplied baseline comparisons and raw output hashes establish identity; do not infer upstream revision identity from the local HEAD name. Chrome validation is delegated to the coordinator after import; no browser measurements are claimed here.
+- `traffic_cd7_queue.py` waits for the initial independent ports before consuming the simulation allowance, then resumes any interrupted near-end jobs itself. Its default concurrency is below the project maximum to leave room for evidence and heap peaks. The persistent queue limit can be set to zero to drain all active work before serial CPU pairs; failed artifacts are retained separately before an identical-command retry.
+- Exploratory pedestrian traces label the no-preview radial clearance query explicitly. Passing a pedestrian object as the path argument is invalid for repaired controllers; older exploratory `clear` fields are not evidence of complete-path clearance. The query has no product side effects and never supplies acceptance metrics.
+- Exploratory lock traces include the actual current control, separate physical/pending exit occupants and source road geometry. An optional capacity trace selects stopped green fronts without changing the frozen observer. These probes explain a mechanism; only the frozen replay and the seeded wide-bubble harness supply acceptance metrics.
+- A report process reuses compact harness scalar tables after reading their raw files once. File-set/size/mtime changes invalidate this in-memory cache; the large changing dependency chains are never retained by that cache.
+- D4 subtype evidence is checked against the frozen numerator and denominator after the observer's per-approach rounding. All explanatory fractions keep the frozen denominator; subtype removal never replaces the full D4 acceptance gate.
+- Baseline reproduction compares short-run D values and full harness payloads with supplied machine-readable evidence, and independently parses the published CD5 lock table for both durations. Distinguish that published-table check from an original diagnostic-file comparison: the historical long-run CD5 diagnostic files were not supplied.
+- A rejected full-heading candidate can generate an evidence object beyond V8's single-string limit. `traffic_cd7_stream_register.mjs` adapts only the seeded harness's final serialization calls to streamed gzip, leaving sampler bytes and measurement logic unchanged; a separate sidecar hashes the adapter. The frozen headline observer is never loaded through this adapter.
+- New seeded harness jobs use the validated streaming serializer by default to bound output memory even for rejected lock-heavy candidates. Earlier completed raw outputs are preserved; their complete JSON values remain directly comparable.
+- The report checks complete coverage for each independent CD6 port, including rejected pieces. An interrupted batch can cancel jobs that were still queued; resume those missing cells as well as the failed command before calling an A/B complete.
+- Scalar harness comparisons use a separate streamed analysis copy with dependency-chain arrays omitted. Its source hash is verified against the untouched full raw gzip. Classification still reads the full chains; compact copies never replace raw lock evidence.
+- `traffic_cd7_variant.py` composes disjoint experiment edits against an immutable base and rejects overlapping hunks. Each combined snapshot records its component labels and complete JavaScript hashes; already measured sources are never overwritten.
+- `traffic_cd7_pack.py` retains raw outputs, supplied inputs and exact source closures in compressed archives under `docs/traffic-cd7/`. Source blobs are deduplicated by hash. Its index and verification mode check every payload; restore uses a new directory and does not overwrite working sources. Historical execution paths remain provenance, not portable replay settings.
+- The report matches previously identified spurs across versions by authored source road and retains actual visitor counts. Every map-sink exemption has its own live witness; grouped report rows show coordinates and paired separation, with the full episode mapping preserved in the classification appendix.
+- The halfway decision is written by `traffic_cd7_checkpoint.py` from complete raw headline matrices and the recorded task clock. Experimental gate improvements justify continued work but are explicitly separate from acceptance of the final product.
+- `traffic_cd7_heading.mjs` runs the existing isolated player-avoidance fixture against immutable source closures and retains every accepted displacement and heading. The report recomputes the slip distribution and keeps the prior heading bound; these observations are not Chrome or headline evidence.
+- `traffic_cd7_shapes.mjs` uses V8 native inspection only in a separate diagnostic process to identify dictionary-shaped hot objects. It never runs in product code or modifies the frozen observer; layout changes still require behavior and frame-cost validation.
+
 ### 2026-10-30 — TRAFFIC-CD5 bounded geometry and full wait graph
 
 - CD5 supersedes CD4's startup priming and lateral/radius bins. `traffic_movements.js` keeps exact committed control points, stores sweep samples/frontiers in typed arrays, and uses collision-checked numeric signatures with bounded LRU caches (`traffic_cache.js`). Body-pair work uses a spatial index and a per-frame work budget; pending jobs are bounded too. Distant entries are evicted and teleports invalidate dynamic caches. A low load heap alone does not prove that frame CPU or major-GC gates pass: check every paired tour in the report.
@@ -1882,6 +1916,18 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **TRAFFIC-CD7 report provenance:** Own CPU optimization bundles have explicit complete baseline A/B gates separate from CD6 ports. Final full-suite TAP is compared by failing test name with the earlier allocation-only baseline, while the strict all-tests-pass gate remains unchanged. Missing artifacts/dependencies and inherited UI assertions stay visible, alongside every new failure.
+
+- **TRAFFIC-CD7 serial performance scheduling:** A queue item explicitly marked exclusive drains preceding work and blocks new simulation launches until it exits. Use this for adjacent timing scouts; ordinary functional simulations remain bounded in parallel. The flag changes scheduling only and must not be confused with filtering host load or discarding failed pairs.
+
+- **TRAFFIC-CD7 resumable evidence:** Driver-generated JSON and gzip manifests publish by atomic replacement. Queue polling and partial-analysis readers must not see an incompletely written status, manifest or analysis file. Simulation sampling and saved values are unaffected.
+
+- **TRAFFIC-CD7 replay memory:** Untimed headline processes use an explicit V8 old-space bound to limit allocation slack when running beside large changing-chain harness cases. The supplied frozen observer bytes and sampling logic are unchanged. Record the bound in command sidecars, preserve OOM attempts, and replay failed cases in isolation. Adjacent frame/GC/D11 acceptance runs retain their separate original process settings.
+
+- **TRAFFIC-CD7 independent-port checks:** Compare revised late-flow and late-stopped observations as well as short headline metrics, long-run stationary/cycle observations and every harness scalar. The report has an explicit failure gate if any retained CD6 port worsens those observations against CD5; completeness alone is not acceptance.
+
+- **TRAFFIC-CD7 pedestrian diagnosis:** The exploratory trajectory recorder includes the actual pedestrian crossing state, unsignalized clearance result and signal phase. This is supplementary causal evidence; it does not change the frozen headline observer or supply its metrics.
 
 - **2026-10-27 FX-NET bounded neighbourhood cache:** Delayed-JIT busy replay still hit2.031us pothole CPU after arithmetic hoisting; add a4096slot direct-mapped cache of each8m cell's immutable3x3hole candidates. Copy x/z/r/depth immediately rather than storing offsets into the independently evictable2048hole cache. Full Float64 cell coordinates guard hash aliases; count+1 caches empty neighbourhoods. Fixed additional1249280bytes/probe (4096*36*8+4096*16+4096), no query-dependent growth or public storage references. A real eviction regression fills>4096query cells and evicts the original geometry cache before rereading depths, including far-coordinate checks; frozen golden and independent122644point/160region differential still match exactly. Delayed targeted21/21, query0.093us/pothole0.484us CPU in that run, budgets unchanged. Final acceptance must rerun full sequence on this code.
 
@@ -9621,3 +9667,33 @@ The exercise ring uses a compositor transform animation with a negative delay fr
 ### 2026-10-30 - TRAFFIC-CD5 verification follow-up
 
 - Replaced startup priming with bounded exact swept geometry and time-sliced physical frontiers, repaired the original spur-677/678 bulb ordering and internal compound lane routing, and expanded wait-for observation to all road agents. The earlier reciprocal-only counter missed leader/merge/slot cycles. Final verdict is **NO-GO**: dead-end edges 411/681 and wider bubbles still lock, the headline matrix retains a mixed wait cycle, D4/live and CD retention fail, and paired frame/GC/build gates fail. Load heap and tour growth pass; this does not establish overall performance acceptance. Short-step heading alignment remains unresolved. Full raw-derived results are in `docs/TRAFFIC-CD5_REPORT.md`; `traffic_cd5_report.py` and the independent `traffic_cd5_audit.py` reproduce and verify the evidence. The technical entry above supersedes CD4 cache/bin claims. Evidence is retained outside Git in `traffic-cd-out/cd5`; do not promote exploratory snapshots or infer GO from a clean final-frame safety check. No generated map, push or deployment change.
+
+- **TRAFFIC-CD7 experiment provenance:** The report derives root-experiment coverage and lock counters from raw replays and includes the retained untimed heap-bound equivalence check. These diagnostic comparisons never replace full final-source gates.
+
+- **TRAFFIC-CD7 pedestrian trace semantics:** The radial-only clearance field no longer passes an invalid path object. Full crossing-path safety is established by controller fixtures and final replay safety; older exploratory clearance booleans must not be treated as that proof.
+
+- **TRAFFIC-CD7 heading evidence:** Final baseline/candidate fixture samples are raw inputs to the report, including failed alignment. No heading assertion is weakened and no failed fixture is represented as a Chrome check.
+
+- **TRAFFIC-CD7 crossing causality:** Optional exploratory crossing traces retain the actual path passed to safeToCross, its returned decision and nearby body states. The wrapper delegates each decision exactly once and records without changing the acceptance observers.
+
+- **TRAFFIC-CD7 acceptance isolation:** Every adjacent tour and D11 subprocess records the current own Node simulation/test workers before launch and refuses to overlap them. This scheduling guard does not filter host CPU load or alter measured frames; interval checks against completed command sidecars remain the independent audit.
+
+- **TRAFFIC-CD7 evidence audit:** `traffic_cd7_audit.py` independently verifies the final source and report-input hashes, actual adjacent AB/BA command order, absence of overlap with recorded simulations/tests, and each class-(c) witness against the raw live episode and directed authored-road geometry. Passing this audit certifies evidence consistency only; it does not excuse a failed product gate.
+
+- **TRAFFIC-CD7 heading threshold provenance:** The supplementary heading sampler records the exact acceptance bound from the supplied CD6 test, and the report reads that bound from its raw fixture metadata. Do not replace it with a looser explanatory/report threshold; this correction occurs before any final heading sampling.
+
+- **TRAFFIC-CD7 frozen safety coverage:** Port comparisons and the final matrix include the observer's head disagreement, uncontrolled signal approaches and uncontrolled entries alongside continuous body/red-entry counters. These existing raw observations are independent gates and remain distinct from Chrome lamp/countdown validation.
+
+- **TRAFFIC-CD7 D4 cause evidence:** The report includes every completed seed of the rejected final-link storage-radius experiment, with frozen D4, green denominators and exitFull seconds against CD5. A locally lower held fraction is not proof that relaxing exit demand is generally correct; keep the unchanged full D4 gate and all worsened cells visible.
+
+- **TRAFFIC-CD7 scalar headline analysis:** Independent A/B comparisons retain only the raw-derived D values, stationary/cycle/safety scalars and late-flow arrays after parsing each headline file. Full result and diagnostic objects remain available for the final D4 and episode report. This bounds analysis retention without changing sampler logic or deleting any raw evidence.
+
+- **TRAFFIC-CD7 measured source identity:** Acceptance timing sidecars record the complete immutable JavaScript hashes immediately before each subprocess. The audit compares those hashes with the preserved closures and each raw tour/observer source path; it also checks headline observer source hashes against the separately instrumented final closure. Local Git HEAD labels do not substitute for these byte comparisons.
+
+- **TRAFFIC-CD7 timing resume:** Reusing a completed acceptance subprocess preserves its original isolation timestamp and source hashes. A resumed pair or prescribed rerun must never overwrite the provenance of cached earlier samples.
+
+- **TRAFFIC-CD7 causal ablations:** The final report derives isolated admission-versus-following comparisons directly from their seeded wide-bubble replay outputs. Partial causal evidence is labelled separately from complete acceptance coverage; a successful headline repair does not excuse a wider harness regression.
+
+- **TRAFFIC-CD7 residual headline cycles:** The report lists every final headline cycle with its original participants, physical locations and dependency reasons. Brief cycles remain failures of the unchanged zero-sample gate even when the original prolonged merge lock is removed.
+
+- **TRAFFIC-CD7 classification scheduling:** Optional incremental classification waits for a successful harness command sidecar before hashing or reading each completed cell. It applies the same classification logic and preserves full raw chains; acceptance timings still start only after all simulation, test and classification workers finish.
