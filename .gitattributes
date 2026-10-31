@@ -34,3 +34,6 @@ tools/qa/fin_disband.sh text eol=lf
 
 # Preserve upstream OFL bytes used by font provenance hashes on Windows.
 assets/fonts/LICENSES/*.txt text eol=lf
+
+# Generator output is LF; tests/mapdata_repro.test.mjs compares bytes (J14).
+js/mapdata.js text eol=lf
