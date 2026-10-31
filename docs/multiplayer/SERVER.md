@@ -1722,6 +1722,12 @@ tab **"Tổng quan"**, **"Báo cáo"**, **"Xoá tài khoản"**, **"Người ch�
 
 ### 10.4 WebSocket (`server/src/game/gateway.js`, `playtime.js`, `chat/index.js`)
 
+**Cổng tuổi HELLO (J2).** Cùng một predicate áp dụng ở lần đọc ban đầu, fresh, vòng đọc cuối khi nhóm tuổi đổi và ngay
+trước attach: `canPlay(band)` và, nếu `demo.public`, chỉ nhận `16-17`/`18+`. Hạ xuống `14-15` giữa fresh/final →
+`SYSTEM KICK(ADMIN)` + đóng 4009, không WELCOME/attach. Bản đóng (`demo.public=false`) giữ nhóm tuổi được `canPlay` cho phép
+và kiểm lại hạn mức giờ chơi tương ứng. Schema dùng `12-13`/`14-15`; hồi quy còn tiêm giá trị `13-15` tại ranh giới đọc
+để kiểm đúng tình huống yêu cầu J2 mà không sửa constraint/migration.
+
 **CHAT_MODE (D0-5).** Máy chủ tính chế độ từ CSDL: `age_band`, `accounts.created_at`, `play_seconds` và
 `max(starts_at)` của mute/shadow/ban CHƯA thu hồi (kick/warn không tính), rồi gọi `chatModeFor()`
 (`js/shared/safety.js`) — KHÔNG tin bất cứ gì client gửi. Phiên mới mặc định `chatMode='preset'` (đóng khi chưa biết).

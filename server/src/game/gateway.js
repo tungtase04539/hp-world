@@ -53,6 +53,7 @@ export const GW = Object.freeze({
 export function register(app) {
   const log = app.log.child({ mod: 'gateway' });
   const { config, metrics } = app;
+  const canAdmitBand = band => canPlay(band) && (!config.demo?.public || ['16-17', '18+'].includes(band));
   // Đợt 2 D2-7: the 'channels' service lives here (this module owns the connection lifecycle that assigns channels);
   // main.js keeps its fixed feature list, so the service is created from this register().
   registerChannels(app);
@@ -379,7 +380,7 @@ export function register(app) {
     // Đợt 0 age gate: the band comes from the DB row, never the ticket or the JWT. A ticket asked before the account
     // lowered itself to 'u12' still lives 60 s → refuse it here exactly like auth.js does for a live session.
     const band = p.account.age_band ?? null;
-    if (!canPlay(band) || (config.demo?.public && !['16-17', '18+'].includes(band))) {
+    if (!canAdmitBand(band)) {
       mHello.inc(1, { r: 'age' });
       send(conn, encodeSystem(w, SYS.KICK, KICK_REASON.ADMIN));
       conn.data.kicked = true;
@@ -458,7 +459,7 @@ export function register(app) {
     }
     // The FRESH band is the one the session runs with (a lowering between loadPlayer and here applies at once).
     let freshBand = fresh.age_band ?? null;
-    if (!canPlay(freshBand) || (config.demo?.public && !['16-17', '18+'].includes(freshBand))) {
+    if (!canAdmitBand(freshBand)) {
       mHello.inc(1, { r: 'age' });
       send(conn, encodeSystem(w, SYS.KICK, KICK_REASON.ADMIN));
       conn.data.kicked = true;
@@ -516,7 +517,7 @@ export function register(app) {
     for (let attempt = 0; finalFresh && finalFresh.status === 'active' &&
          (finalFresh.age_band ?? null) !== freshBand && attempt < 4; attempt++) {
       freshBand = finalFresh.age_band ?? null;
-      if (!canPlay(freshBand)) {
+      if (!canAdmitBand(freshBand)) {
         mHello.inc(1, { r: 'age' });
         send(conn, encodeSystem(w, SYS.KICK, KICK_REASON.ADMIN));
         conn.data.kicked = true; conn.close(CLOSE.KICKED, 'kicked');
@@ -570,7 +571,7 @@ export function register(app) {
     }
     freshBand = finalFresh.age_band ?? null;
     lastSanctionMs = finalSanctionMs;
-    if (!canPlay(finalFresh.age_band ?? null)) {
+    if (!canAdmitBand(finalFresh.age_band ?? null)) {
       mHello.inc(1, { r: 'age' });
       send(conn, encodeSystem(w, SYS.KICK, KICK_REASON.ADMIN));
       conn.data.kicked = true; conn.close(CLOSE.KICKED, 'kicked');

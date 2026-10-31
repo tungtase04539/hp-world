@@ -1931,6 +1931,12 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-10-31 J2 — cổng tuổi HELLO cuối:** `canAdmitBand` dùng chung ở mọi lần kiểm tài khoản của fresh HELLO, bao gồm
+  vòng re-read sau kiểm giờ chơi và nhánh trước attach. Với demo công khai, hạ `16-17` → `14-15` giữa fresh/final bị
+  `KICK(ADMIN)`/4009, không tạo phiên; demo đóng vẫn nhận với hạn mức tương ứng. Schema dùng `12-13`/`14-15`, không có
+  `13-15`: hồi quy `j2_hello_public_band.test.js` vừa commit hạ nhóm hợp lệ, vừa tiêm giá trị literal `13-15` của yêu cầu
+  tại ranh giới đọc. Hai ca công khai trượt trên `3df64070`, hai ca demo đóng giữ nguyên; không đổi migration.
+
 - **2026-10-31 J2 — tự hại khi chat vượt tốc độ:** gateway giữ `CHAT_REJECTED RATE` và không phát dòng, nhưng dùng bucket
   hỗ trợ theo phiên (burst 2, 1 token/5 s) trước `chat.handleRateLimited`. Entry point chỉ lọc tối đa `CHAT.MAX_CHARS` một lần
   rồi gọi `rejectSupport` hiện có: hỗ trợ ngay, ghi/alert tự hại theo cooldown cũ, không thêm strike/lịch sử trùng. Không có
@@ -9635,7 +9641,7 @@ CITYX dùng lưới 450 m; cờ URL `cityx=1` mới bật. `js/cityx_policy.js` 
 - The game gateway gives asynchronous ACTION handlers an object snapshot because the wire decoder reuses opcode packet storage. RESUME validates the still-managed session generation, token and session-owned limbo clock after every await. Fresh HELLO performs a final account/sanction read under an account row lock, treats both timed and permanent `ban` rows as admission-denying, keeps `ban` separate from timed mute/shadow sanctions, and rechecks an age-band change before attachment.
 - Session playtime is settled from the actual attached interval at activation, takeover, disconnect and Vietnam midnight. The playtime budget and durable persistence consume the same interval; limbo is excluded. `sim` calls `sessions.sweep()` with the session clock, and budget reads settle the account before deciding.
 - AOI module scratch is cleared after each synchronous step; interior arcade dispatch accepts only own-property game names. Regression evidence is external under `C:/Users/Admin/hp-world-work/audit-server-out/`; the audit report is `phaseD/audit/AUDIT-SERVER_REPORT.md`. The in-process 100-player benchmark is a smoke measurement only and is not production capacity certification.
-- Review of 0549bae1 (29/10): every `await` in HELLO/RESUME admission must be followed by `if (conn.closed) return;` before any attach/takeover — the new locked `readFinalAccount()` reads (first read and the age-band loop re-read) lacked it, so a tab closing mid-read kicked the live tab (DUPLICATE_SESSION, client sets noRejoin) or left a ghost session holding a capacity slot ~60 s. Fixed + `server/test/audit_hello_closed_final.test.js`. Admission now costs ~4 extra DB round trips per fresh HELLO (≈0.4 s at the Mumbai RTT); watch WELCOME latency during the post-deploy reconnect storm (pool 8). Follow-ups (low): demo.public 16+ gate not re-applied in the final band loop; adult admission now depends on the playtime_daily read.
+- Review of 0549bae1 (29/10): every `await` in HELLO/RESUME admission must be followed by `if (conn.closed) return;` before any attach/takeover — the new locked `readFinalAccount()` reads (first read and the age-band loop re-read) lacked it, so a tab closing mid-read kicked the live tab (DUPLICATE_SESSION, client sets noRejoin) or left a ghost session holding a capacity slot ~60 s. Fixed + `server/test/audit_hello_closed_final.test.js`. Admission now costs ~4 extra DB round trips per fresh HELLO (≈0.4 s at the Mumbai RTT); watch WELCOME latency during the post-deploy reconnect storm (pool 8). J2 (31/10) reapplies the same public 16+ predicate in the final band loop and before attachment. Adult admission still depends on the playtime_daily read.
 
 ## 2026-10-30 — LEAN-HUD-2 PC and tablet follow-up
 
