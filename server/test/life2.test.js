@@ -44,7 +44,7 @@ test('two online accounts see nearby kite, check-in is private and distance chec
  assert.deepEqual((await svc.state(a)).stamps,['opera']);assert.deepEqual((await svc.state(b)).stamps,[]);
  await assert.rejects(svc.command(b,cmd('stamp','opera')),/checkin_position/);
 });
-test('kite command stops accepting updates when rain or wind changes',async t=>{
+test('kite command accepts low wind and night but stops accepting rain',async t=>{
  const db=await createDb({driver:'pglite',pgliteDir:'memory'});t.after(()=>db.close());await migrate(db);
  const id=(await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id')).id;
  await db.query("INSERT INTO wallet_ledger(account_id,idempotency_key,source,amount,balance,balance_version) VALUES($1,$2,'fixture',100000,100000,1)",[id,'fixture:'+id]);
@@ -53,6 +53,6 @@ test('kite command stops accepting updates when rain or wind changes',async t=>{
  const cmd=()=>({action:'kite',item:'square',kiteId:'life2_kite_phuong',line:18,requestId:crypto.randomUUID()});
  await svc.command(id,{action:'buy',item:'life2_kite_phuong',requestId:crypto.randomUUID()});
  pos={x:60,z:80,age:0,mode:0};await svc.command(id,cmd());
- sky={wind:.1,precipitation:0};await assert.rejects(svc.command(id,cmd()),e=>e.message==='kite_weather_required'&&e.status===409);
+ hour=21;sky={wind:.1,precipitation:0};await svc.command(id,cmd());
  sky={wind:.4,precipitation:.3};await assert.rejects(svc.command(id,cmd()),e=>e.message==='kite_weather_required'&&e.status===409);
 });

@@ -1,0 +1,53 @@
+/* Claude Design · Phố Cảng · P6b, 31/10/2026. The city remains the activity surface. */
+#kiteHud { display:contents; color:var(--ink); font-family:var(--font-ui); }
+#kiteHud [hidden] { display:none !important; }
+#kiteHud :is(button,.kite-place,.kite-strip,.kite-warning) { box-sizing:border-box; }
+#kiteHud button { font:600 14px/20px var(--font-ui); cursor:pointer; touch-action:none; color:var(--ink); border:0; background:var(--glass-solid); box-shadow:var(--shadow-1); }
+#kiteHud button:focus-visible { outline:3px solid var(--teal); outline-offset:4px; }
+#kiteHud button:active { transform:scale(.97); }
+#kiteHud .kite-icon { display:inline-block; flex:none; width:22px; height:22px; background:currentColor; mask:var(--kite-icon) center/contain no-repeat; -webkit-mask:var(--kite-icon) center/contain no-repeat; }
+#kiteHud :is(.kite-exit,.kite-place,.kite-strip,.kite-warning,.kite-controls) { position:fixed; z-index:calc(var(--z-hud) + 3); }
+#kiteHud .kite-exit { top:max(20px,env(safe-area-inset-top)); left:max(20px,env(safe-area-inset-left)); height:44px; padding:0 16px; display:flex; align-items:center; gap:8px; border-radius:var(--radius-pill); }
+#kiteHud .kite-place { top:72px; left:20px; max-width:240px; padding:4px 10px; border-radius:var(--radius-pill); color:var(--ink-2); background:var(--glass-solid); font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#kiteHud .kite-strip { top:max(20px,env(safe-area-inset-top)); left:50%; transform:translateX(-50%); display:flex; border-radius:var(--radius-card); background:var(--glass-solid); box-shadow:var(--shadow-1); transition:opacity 600ms ease; overflow:hidden; }
+#kiteHud .kite-strip.kite-idle { opacity:.4; }
+#kiteHud .kite-stat { display:flex; flex-direction:column; gap:2px; min-width:88px; padding:8px 12px; }
+#kiteHud .kite-stat+.kite-stat { border-left:1px solid var(--line); }
+#kiteHud .kite-stat-label { display:flex; gap:4px; align-items:center; font-size:13px; line-height:16px; font-weight:600; color:var(--ink-2); }
+#kiteHud .kite-stat-label .kite-icon { width:16px; height:16px; }
+#kiteHud .kite-stat-value { font:700 20px/24px var(--font-data); font-variant-numeric:tabular-nums; }
+#kiteHud .kite-wind-arrow { font-size:19px; line-height:16px; display:inline-block; color:var(--teal); }
+#kiteHud .kite-warning { top:88px; left:50%; transform:translateX(-50%); background:var(--sun); color:var(--on-sun); padding:4px 12px; border-radius:var(--radius-pill); font-size:13px; font-weight:600; white-space:nowrap; }
+#kiteHud .kite-controls { bottom:max(28px,calc(env(safe-area-inset-bottom) + 12px)); left:50%; transform:translateX(-50%); display:flex; gap:10px; align-items:center; }
+#kiteHud .kite-controls button { white-space:nowrap; display:flex; justify-content:center; align-items:center; gap:8px; min-height:48px; padding:0 16px; border-radius:var(--radius-pill); }
+#kiteHud .kite-controls .kite-reel { background:var(--accent); color:var(--on-accent); }
+#kiteHud kbd { font:700 14px/20px var(--font-data); padding:1px 6px; border:1px solid var(--line); border-radius:8px; }
+body.kite-active :is(#ctxBtn,#hud-left,#hud-right,#hud-bottom,#hud-save,#hud-map,#hud-objective,#resident-coach,#prompt,#banner,#map2Turn,#map2mini,.u3-pc-quickbar,.u3-pc-ridebar,.u3-pc-vehicle-card) { display:none !important; }
+body.kite-active:not(:has(#kiteHud .coach-target)) #coach-overlay { display:none !important; }
+body.kite-active #hud-top { left:auto !important; right:12px !important; top:16px !important; background:transparent !important; }
+body.kite-active #hud-top :is(#hud-top-body,.hud-toggle) { display:none !important; }
+body.kite-active :is(#btnJumpT,#btnHorn,#btnRideT,#autoRunBadge,#joyRun) { display:none !important; }
+body.kite-active #kiteHud button { transition:transform 160ms ease; }
+@media (pointer:coarse) {
+  #kiteHud .kite-exit { top:max(16px,env(safe-area-inset-top)); left:12px; padding:0 12px; }
+  #kiteHud .kite-place { top:23px; left:136px; right:68px; max-width:none; font-size:12px; }
+  #kiteHud .kite-strip { top:max(72px,calc(env(safe-area-inset-top) + 56px)); }
+  #kiteHud .kite-warning { top:140px; }
+  #kiteHud .kite-controls { left:auto; right:max(16px,calc(env(safe-area-inset-right) + 10px)); bottom:max(34px,calc(env(safe-area-inset-bottom) + 16px)); transform:none; display:grid; grid-template-columns:64px 76px; gap:10px; align-items:end; }
+  #kiteHud .kite-controls button { padding:0; flex-direction:column; gap:2px; font-size:12px; line-height:16px; }
+  #kiteHud .kite-controls .kite-pad { grid-column:1 / 3; height:44px; min-height:44px; flex-direction:row; border-radius:var(--radius-pill); }
+  #kiteHud .kite-controls .kite-pay { width:64px; height:64px; border-radius:50%; }
+  #kiteHud .kite-controls .kite-reel { width:76px; height:76px; border-radius:50%; box-shadow:var(--shadow-1),0 0 18px color-mix(in srgb,var(--accent) 25%,transparent); }
+  #kiteHud kbd { display:none; }
+}
+@media (pointer:coarse) and (max-height:500px) {
+  #kiteHud .kite-strip { top:12px; }
+  #kiteHud .kite-place { top:64px; left:12px; right:auto; max-width:180px; }
+  #kiteHud .kite-warning { top:80px; }
+  #kiteHud .kite-controls { display:flex; bottom:18px; }
+  #kiteHud .kite-controls .kite-pad { width:100px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #kiteHud .kite-strip,body.kite-active #kiteHud button { transition:none; }
+  #kiteHud button:active { transform:none; }
+}

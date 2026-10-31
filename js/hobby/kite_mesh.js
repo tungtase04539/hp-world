@@ -1,0 +1,146 @@
+import * as THREE from 'three';
+import {KITE_DESIGNS} from './kite_design.js';
+
+// Original skins: Claude Design, Phố Cảng, self-made (activities3d, 2026-10-31).
+async function skin(id,tier){
+  const design=KITE_DESIGNS[id],size=tier>=2?512:256,canvas=document.createElement('canvas');canvas.width=canvas.height=size;
+  const c=canvas.getContext('2d');
+  if(id==='life2_kite_sao'){
+    c.fillStyle='#F3BC55';c.strokeStyle='#FFF6E6';c.lineWidth=size*.012;c.beginPath();
+    for(let i=0;i<design.outline.length;i++){const p=design.outline[i];if(i)c.lineTo(p[0]*size/512,p[1]*size/512);else c.moveTo(p[0]*size/512,p[1]*size/512);}
+    c.closePath();c.fill();c.stroke();c.strokeStyle='#9B602E';c.lineWidth=size*.0025;
+    for(let i=0;i<10;i+=2){c.beginPath();c.moveTo(size/2,size/2);c.lineTo(design.outline[i][0]*size/512,design.outline[i][1]*size/512);c.stroke();}
+  }else{
+    const image=new Image();image.src=new URL('../../assets/uikit/activities/kite-'+design.name+'-'+size+'.png',import.meta.url).href;
+    await image.decode();c.drawImage(image,0,0,size,size);
+  }
+  // The lower-right swatch is outside all sail outlines: spars/ribbon use vertex colours in the same draw.
+  c.fillStyle='#FFFFFF';c.fillRect(size-4,size-4,4,4);
+  const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=2;
+  return map;
+}
+export function kiteMaterial(map){
+  const night={value:0};
+  const material=new THREE.MeshLambertMaterial({map,vertexColors:true,side:THREE.DoubleSide,transparent:true,alphaTest:.12,forceSinglePass:true,
+    blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,premultipliedAlpha:true});
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.uKiteNight=night;
+    shader.vertexShader='attribute float kiteGlow; varying float vKiteGlow; varying vec2 vKiteUV;\n'+shader.vertexShader;
+    shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvKiteGlow=kiteGlow; vKiteUV=uv;');
+    shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+      if(kiteGlow>.5){
+        vec4 lantern=vec4(0.,-.23,.04,1.);
+        #ifdef USE_INSTANCING
+          lantern=instanceMatrix*lantern;
+        #endif
+        lantern=modelViewMatrix*lantern;
+        lantern.xy+=position.xy;
+        gl_Position=projectionMatrix*lantern;
+      }`);
+    shader.fragmentShader='uniform float uKiteNight; varying float vKiteGlow; varying vec2 vKiteUV;\n'+shader.fragmentShader;
+    shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(.09,.07,.045)*uKiteNight;');
+    // RGB with alpha zero under premultiplied blending is additive. This integrated billboard is a sprite,
+    // sharing the sail draw; its early return deliberately skips tone mapping, fog and scene lighting.
+    shader.fragmentShader=shader.fragmentShader.replace('#include <logdepthbuf_fragment>',`#include <logdepthbuf_fragment>
+      if(vKiteGlow>.5){
+        if(uKiteNight<.5)discard;
+        float r=length(vKiteUV-.5);if(r>.5)discard;
+        float energy=vKiteGlow>1.5?1.8:exp(-r*r*24.)*.32;
+        gl_FragColor=vec4(vec3(1.,.57,.20)*energy*opacity*smoothstep(.5,.8,uKiteNight),0.);return;
+      }`);
+  };
+  material.customProgramCacheKey=()=> 'j12b-kite-lantern-v1';
+  return {material,night};
+}
+export function kiteGeometry(id,tier,outline=false){
+  const d=KITE_DESIGNS[id],p=[],uv=[],color=[],glow=[],indices=[],tailIndices=[],tailU=[];
+  const white=new THREE.Color('#ffffff'),bamboo=new THREE.Color('#C8A16A'),tailColors=d.colors.map(c=>new THREE.Color(c));
+  const vert=(x,y,z,u,v,col=white,g=0)=>{const i=p.length/3;p.push(x,y,z);uv.push(u,v);color.push(col.r,col.g,col.b);glow.push(g);return i;};
+  const tri=(a,b,c)=>indices.push(a,b,c);
+  const quad=(a,b,c,e,col,g=0,tex=false)=>{
+    const i=vert(...a,tex?0:.994,tex?1:.006,col,g),j=vert(...b,tex?1:.994,tex?1:.006,col,g),k=vert(...c,tex?1:.994,tex?0:.006,col,g),l=vert(...e,tex?0:.994,tex?0:.006,col,g);
+    tri(i,j,k);tri(i,k,l);return i;
+  };
+  if(tier===0&&!outline){
+    const t=(195/512)*d.size,b=t-d.size,h=d.size/2;
+    quad([-h,t,0],[h,t,0],[h,b,0],[-h,b,0],white,0,true);
+  }else{
+    const shape=new THREE.Shape(d.outline.map(([x,y])=>new THREE.Vector2((x/512-.5)*d.size,(195/512-y/512)*d.size)));
+    const geo=new THREE.ShapeGeometry(shape),pos=geo.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      const x=pos.getX(i),y=pos.getY(i),bend=.035*(1-Math.min(1,x*x/(d.size*d.size*.25)));
+      vert(x,y,bend,x/d.size+.5,y/d.size+1-195/512);
+    }
+    for(let i=0;i<geo.index.count;i++)indices.push(geo.index.array[i]);geo.dispose();
+  }
+  function spar(ax,ay,bx,by){
+    const len=Math.hypot(bx-ax,by-ay),nx=-(by-ay)/len*.004,ny=(bx-ax)/len*.004;
+    if(tier<2)quad([ax+nx,ay+ny,.041],[bx+nx,by+ny,.041],[bx-nx,by-ny,.041],[ax-nx,ay-ny,.041],bamboo);
+    else for(let i=0;i<6;i++){
+      const a=i*Math.PI/3,b=(i+1)*Math.PI/3;
+      const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+      const first=quad([ax+nx*ca,ay+ny*ca,.041+.004*sa],[bx+nx*ca,by+ny*ca,.041+.004*sa],[bx+nx*cb,by+ny*cb,.041+.004*sb],[ax+nx*cb,ay+ny*cb,.041+.004*sb],bamboo);
+      const lo=vert(ax,ay,.041,.994,.006,bamboo),hi=vert(bx,by,.041,.994,.006,bamboo);tri(lo,first+3,first);tri(hi,first+1,first+2);
+    }
+  }
+  // Follow the approved skin's bamboo paths; generic crossbars protrude beyond the paper outline.
+  const paperSpar=(ax,ay,bx,by)=>spar((ax/512-.5)*d.size,(195-ay)/512*d.size,(bx/512-.5)*d.size,(195-by)/512*d.size);
+  if(id==='life2_kite_phuong'){
+    paperSpar(60,142,452,370);paperSpar(452,142,60,370);
+  }else if(id==='life2_kite_song'){
+    paperSpar(256,40,256,376);
+    for(let i=0;i<6;i++){const a=i/6,b=(i+1)/6;paperSpar(20+472*a,190-100*a*(1-a),20+472*b,190-100*b*(1-b));}
+  }else{spar(-d.size*.18,0,d.size*.18,0);spar(0,d.size*.27,0,-d.size*.27);}
+  const tailStart=-d.size*.49;
+  for(let i=0;i<=16;i++){
+    const t=i/16,y=tailStart-d.tail*t,c=tailColors[Math.min(tailColors.length-1,Math.floor(t*tailColors.length))];
+    const a=vert(-.03,y,-t*.12,.994,.006,c),b=vert(.03,y,-t*.12,.994,.006,c);
+    tailIndices.push(a,b);tailU.push(t,t);
+    if(i){tri(a-2,b-2,a);tri(b-2,b,a);}
+  }
+  // Soft sprite only at tier 0; higher tiers add the small emissive centre, still inside this one geometry.
+  quad([-.26,.26,0],[.26,.26,0],[.26,-.26,0],[-.26,-.26,0],white,1,true);
+  if(tier>=1)quad([-.024,.024,0],[.024,.024,0],[.024,-.024,0],[-.024,-.024,0],white,2,true);
+  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(p,3).setUsage(THREE.DynamicDrawUsage));
+  geometry.setAttribute('normal',new THREE.Float32BufferAttribute(p.map((_,i)=>i%3===2?1:0),3));
+  geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geometry.setAttribute('color',new THREE.Float32BufferAttribute(color,3));
+  geometry.setAttribute('kiteGlow',new THREE.Float32BufferAttribute(glow,1));geometry.setIndex(indices);geometry.computeVertexNormals();geometry.computeBoundingSphere();
+  return {geometry,tailIndices,tailU,tailStart,tailLength:d.tail};
+}
+export async function createKiteMesh(id,tier){
+  const map=await skin(id,tier),data=kiteGeometry(id,tier),m=kiteMaterial(map);
+  const mesh=new THREE.Mesh(data.geometry,m.material);mesh.name='kite_sail_tail_lantern';mesh.castShadow=false;mesh.receiveShadow=false;mesh.frustumCulled=false;
+  return {...data,...m,mesh,map};
+}
+// @frame
+export function animateKiteTail(kite,time,wind,reduced){
+  const a=kite.geometry.attributes.position.array;
+  const strength=reduced?.3:Math.min(1,wind/7);
+  for(let i=0;i<kite.tailIndices.length;i++){
+    const t=kite.tailU[i],j=kite.tailIndices[i]*3;
+    a[j]=(i%2?.03:-.03)+Math.sin(time*3-t*9)*.20*t*strength;
+    a[j+1]=kite.tailStart-kite.tailLength*t+Math.sin(time*2-t*8)*.04*t*strength;
+    a[j+2]=-t*.24+Math.cos(time*3.3-t*10)*.13*t*strength;
+  }
+  kite.geometry.attributes.position.needsUpdate=true;
+}
+// @endframe
+export function createKiteString(capacity=32,segments=false){
+  const points=new Float32Array(capacity*3),geometry=new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.BufferAttribute(points,3).setUsage(THREE.DynamicDrawUsage));
+  const material=new THREE.LineBasicMaterial({color:0xe9dbc0,transparent:true,opacity:.84,depthWrite:false});
+  const line=segments?new THREE.LineSegments(geometry,material):new THREE.Line(geometry,material);
+  line.name=segments?'kite_remote_strings':'kite_hand_string';line.frustumCulled=false;return {line,points,geometry,material};
+}
+// @frame
+export function updateKiteString(points,offset,hand,x,y,z,L,tension,segments=false){
+  const sag=Math.max(.08,L*.045*(1-tension));
+  for(let i=0;i<32;i++){
+    const t=i/31,px=hand.x+(x-hand.x)*t,py=hand.y+(y-hand.y)*t-Math.sin(Math.PI*t)*sag,pz=hand.z+(z-hand.z)*t;
+    if(segments){
+      if(i>0){const j=offset+(i*2-1)*3;points[j]=px;points[j+1]=py;points[j+2]=pz;}
+      if(i<31){const j=offset+i*6;points[j]=px;points[j+1]=py;points[j+2]=pz;}
+    }else{const j=i*3;points[j]=px;points[j+1]=py;points[j+2]=pz;}
+  }
+}
+// @endframe

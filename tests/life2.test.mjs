@@ -31,9 +31,9 @@ test('Leisure content has English names, fish descriptions and check-in framing 
  for(const fish of FISH)assert.ok(fish.descriptionEn,`missing English fish description: ${fish.id}`);
  for(const spot of CHECKINS)assert.ok(spot.frameEn,`missing English framing tip: ${spot.id}`);
 });
-test('kite eligibility ends when afternoon, wind or dry weather ends',()=>{
+test('kite eligibility allows evenings and low wind, but requires dry weather',()=>{
  assert.equal(kiteWeatherOk(16,.4,0),true);
- assert.equal(kiteWeatherOk(18.1,.4,0),false);
- assert.equal(kiteWeatherOk(16,.1,0),false);
+ assert.equal(kiteWeatherOk(21,.4,0),true);
+ assert.equal(kiteWeatherOk(16,.1,0),true);
  assert.equal(kiteWeatherOk(16,.4,.3),false);
 });
