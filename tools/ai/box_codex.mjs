@@ -9,7 +9,7 @@
 //        [--evidence-mb 300] [--resume-wait-min 60] [--dry | --dry-resume]
 //        [--attach <thư mục>]…   (31/10: dữ liệu/công cụ đo NGOÀI repo — tar vào /in, giải ra /work/attach/<tên>, CHỈ đọc phía máy chủ;
 //                                 SẼ ĐI QUA RELAY như mã — tuyệt đối không đính kèm thứ có khoá/bí mật; tên tệp đáng ngờ bị từ chối)
-//        [--assets none|lite|full] [--assets-max-mb 2048]   (31/10, ảnh hp-box:2: asset nặng của game (GLB/âm thanh/horizon) lấy từ kho git
+//        [--assets none|lite|full] [--assets-max-mb 2048] [--assets-sha <sha trong assets-storage>]   (31/10, ảnh hp-box:2: asset nặng của game (GLB/âm thanh/horizon) lấy từ kho git
 //                                 CỦA repo ở commit ASSETS_SHA mà js/assets.js của <base> ghim; lite = assets_lite/, full = assets/ + assets_lite/;
 //                                 đặt vào repo trong hộp SAU commit gốc để game chạy offline trong Chromium — /opt/box/game-shot.mjs)
 //        [--dry-chrome]           (chạy khô Chrome: không khoá, không Codex — game-shot ngày + đêm ở điểm giữa, ảnh trong evidence.tar.gz)
@@ -224,13 +224,26 @@ function trackedInBase(repo, baseSha, paths) {
   paths.forEach((p, i) => { if (out[i] && !/missing$/.test(out[i])) s.add(p); });
   return s;
 }
-// Asset nặng (--assets) KHÔNG BAO GIỜ được nhập về: mọi *.glb (dù ở đâu) và mọi đường dẫn đã gửi vào hộp (denyPaths) ⇒ từ chối cả patch.
+// Asset nặng (--assets) KHÔNG BAO GIỜ được nhập về ⇒ từ chối cả patch nếu: mọi *.glb (dù ở đâu, mọi kiểu chữ); đường dẫn đã gửi vào
+// hộp (denyPaths, so KHÔNG phân biệt hoa/thường — Windows core.ignorecase: `Assets_Lite/x.ogg` đè được bản cục bộ bị gitignore);
+// tệp MỚI dưới assets/ hoặc assets_lite/ (mọi kiểu chữ; chỉ tệp đã theo dõi trong base — assets/fonts, assets/icons — mới được sửa);
+// blob có OID trùng một blob asset đã gửi (denyOids — bản sao đổi tên/đổi chỗ như js/x.ogg), kiểm cả dòng `index` của patch lẫn cây sau apply.
+export const ASSET_ROOTS = new Set(['assets', 'assets_lite']);
+const lowerSet = (s) => (s ? new Set([...s].map((x) => String(x).toLowerCase())) : null);
 export function assetDenied(p, denyPaths) {
-  if (/\.glb$/i.test(p)) return 'tệp .glb (asset nặng không nhập qua patch)';
-  if (denyPaths && denyPaths.has(p)) return 'asset đã gửi vào hộp (--assets)';
+  const lc = p.toLowerCase();
+  if (lc.endsWith('.glb')) return 'tệp .glb (asset nặng không nhập qua patch)';
+  if (denyPaths && (denyPaths.has(lc) || denyPaths.has(p))) return 'asset đã gửi vào hộp (--assets)';
   return null;
 }
-export function inspectPatch(repo, patchFile, key, baseSha, denyPaths = null) {
+export function oidDenied(oid, denyOids) {
+  if (!denyOids || !denyOids.size || !oid || /^0+$/.test(oid)) return false;
+  if (denyOids.has(oid)) return true;
+  if (oid.length < 40) for (const x of denyOids) if (x.startsWith(oid)) return true; // OID rút gọn (patch không --full-index)
+  return false;
+}
+export function inspectPatch(repo, patchFile, key, baseSha, denyPathsIn = null, denyOids = null) {
+  const denyPaths = lowerSet(denyPathsIn);
   const st = fs.lstatSync(patchFile);
   if (!st.isFile()) return { reject: 'result.patch không phải tệp thường (symlink?)' };
   if (st.size > 200 << 20) return { reject: `patch quá lớn (${st.size} byte)` };
@@ -241,6 +254,7 @@ export function inspectPatch(repo, patchFile, key, baseSha, denyPaths = null) {
     let m;
     if ((m = line.match(/^(?:new file mode|new mode|old mode|deleted file mode) (\d+)/)) && /^(120000|160000)$/.test(m[1])) return { reject: `chế độ ${m[1]} (symlink/submodule) bị cấm` };
     if ((m = line.match(/^index [0-9a-f]+\.\.[0-9a-f]+ (\d+)/)) && /^(120000|160000)$/.test(m[1])) return { reject: `chế độ ${m[1]} (symlink/submodule) bị cấm` };
+    if ((m = line.match(/^index [0-9a-f]+\.\.([0-9a-f]+)/)) && oidDenied(m[1], denyOids)) return { reject: `blob ${m[1].slice(0, 12)} trùng một asset đã gửi vào hộp (--assets) — bản sao asset không được nhập` };
   }
   const ns = run('git', ['-C', repo, 'apply', '--numstat', '-z', patchFile]);
   if (ns.status !== 0) return { reject: `git apply --numstat: ${ns.stderr.trim().slice(-300)}` };
@@ -255,6 +269,8 @@ export function inspectPatch(repo, patchFile, key, baseSha, denyPaths = null) {
   const uniq = [...new Set(paths)];
   const tracked = trackedInBase(repo, baseSha, uniq);
   const modified = uniq.filter((p) => tracked.has(p)), added = uniq.filter((p) => !tracked.has(p));
+  const newAsset = added.find((p) => ASSET_ROOTS.has(p.split('/')[0].toLowerCase()));
+  if (newAsset) return { reject: `${JSON.stringify(newAsset)}: tệp MỚI dưới assets/ hoặc assets_lite/ (chỉ sửa được tệp đã theo dõi trong base)` };
   // review = tệp chạy được theo loại (thêm HAY sửa) ∪ mọi tệp có sẵn bị sửa (sửa tệp đã tin dùng là đường đầu độc chính).
   const review = uniq.filter((p) => REVIEW.test(p) || tracked.has(p));
   return { paths: uniq, review, modified, added, executable: uniq.filter((p) => REVIEW.test(p)) };
@@ -265,38 +281,60 @@ export function inspectPatch(repo, patchFile, key, baseSha, denyPaths = null) {
 // <base> ghim. Lấy thẳng từ kho git của repo bằng ls-tree/archive (không đĩa tạm, không mạng), kiểm từng mục: chỉ blob 100644/100755
 // (symlink 120000 / submodule 160000 ⇒ từ chối), tên qua checkPath, không trùng tệp của cây base, tổng ≤ maxMb.
 export const ASSET_DIRS = { none: [], lite: ['assets_lite'], full: ['assets', 'assets_lite'] };
-export function assetsShaOf(repo, baseSha) {
-  const r = run('git', ['-C', repo, 'show', `${baseSha}:js/assets.js`]);
-  if (r.status !== 0) return { reject: 'base không có js/assets.js' };
-  const m = r.stdout.match(/^[ \t]*(?:export[ \t]+)?const[ \t]+ASSETS_SHA[ \t]*=[ \t]*['"]([0-9a-f]{7,40})['"]/m);
-  if (!m) return { reject: 'không thấy ASSETS_SHA trong js/assets.js của base' };
-  const v = run('git', ['-C', repo, 'rev-parse', '--verify', '--quiet', `${m[1]}^{commit}`]);
-  if (v.status !== 0) return { reject: `ASSETS_SHA ${m[1]} không có trong kho git của repo (git fetch origin assets-storage)` };
-  return { sha: v.stdout.trim(), pinned: m[1] };
+// ASSETS_SHA chỉ được là commit trong lịch sử nhánh asset (refs/heads/assets-storage, dự phòng origin/assets-storage): base do hộp
+// sửa có thể ghim BẤT KỲ commit nào của kho (nhánh khác, stash, box/*, commit treo) ⇒ cây assets/ của commit đó đi qua relay.
+// 6fc748d0 (tonghop/relg) chỉ nằm trong assets-storage CỤC BỘ, không trong origin/assets-storage. `--assets-sha` ghi đè, cùng phép kiểm.
+export const ASSET_STORE_REFS = ['refs/heads/assets-storage', 'refs/remotes/origin/assets-storage'];
+export function assetsShaOf(repo, baseSha, override = null, storeRefs = ASSET_STORE_REFS) {
+  let pinned;
+  if (override != null) {
+    if (!/^[0-9a-f]{7,40}$/.test(override)) return { reject: '--assets-sha phải là SHA hex 7..40 ký tự' };
+    pinned = override;
+  } else {
+    const r = run('git', ['-C', repo, 'show', `${baseSha}:js/assets.js`]);
+    if (r.status !== 0) return { reject: 'base không có js/assets.js' };
+    const ms = [...r.stdout.matchAll(/^[ \t]*(?:export[ \t]+)?const[ \t]+ASSETS_SHA[ \t]*=[ \t]*['"]([0-9a-f]{7,40})['"]/gm)];
+    if (!ms.length) return { reject: 'không thấy ASSETS_SHA trong js/assets.js của base' };
+    if (new Set(ms.map((m) => m[1])).size > 1) return { reject: `js/assets.js của base có ${ms.length} dòng ASSETS_SHA khác nhau — dùng --assets-sha` };
+    pinned = ms[0][1];
+  }
+  const v = run('git', ['-C', repo, 'rev-parse', '--verify', '--quiet', `${pinned}^{commit}`]);
+  if (v.status !== 0) return { reject: `ASSETS_SHA ${pinned} không có trong kho git của repo (git fetch origin assets-storage)` };
+  const sha = v.stdout.trim();
+  const refs = storeRefs.filter((ref) => run('git', ['-C', repo, 'rev-parse', '--verify', '--quiet', ref]).status === 0);
+  if (!refs.length) return { reject: `kho không có ${storeRefs.join(' / ')} để kiểm ASSETS_SHA` };
+  const store = refs.find((ref) => run('git', ['-C', repo, 'merge-base', '--is-ancestor', sha, ref]).status === 0);
+  if (!store) return { reject: `ASSETS_SHA ${pinned} KHÔNG nằm trong lịch sử ${refs.join(' / ')} — từ chối (chỉ nhận commit của nhánh asset)` };
+  return { sha, pinned, store };
 }
-export function packAssets({ repo, baseSha, mode, outFile, maxMb = 2048 }) {
+export function packAssets({ repo, baseSha, mode, outFile, maxMb = 2048, assetsSha = null, storeRefs = ASSET_STORE_REFS }) {
   const dirs = ASSET_DIRS[mode];
   if (!dirs || !dirs.length) return { reject: `--assets ${mode}: cần lite|full` };
-  const a = assetsShaOf(repo, baseSha); if (a.reject) return a;
+  const a = assetsShaOf(repo, baseSha, assetsSha, storeRefs); if (a.reject) return a;
   const ls = run('git', ['-C', repo, 'ls-tree', '-r', '-l', '-z', '--full-tree', a.sha, '--', ...dirs]);
   if (ls.status !== 0) return { reject: `git ls-tree ${a.pinned}: ${ls.stderr.trim().slice(-300)}` };
-  const files = []; let bytes = 0;
+  const files = [], oids = []; let bytes = 0;
   for (const e of ls.stdout.split('\0')) {
     if (!e) continue;
-    const m = e.match(/^(\d{6}) ([a-z]+) [0-9a-f]{40,64} +(-|\d+)\t(.+)$/s);
+    const m = e.match(/^(\d{6}) ([a-z]+) ([0-9a-f]{40,64}) +(-|\d+)\t(.+)$/s);
     if (!m) return { reject: `ls-tree lạ: ${JSON.stringify(e).slice(0, 80)}` };
-    const [, md, type, size, p] = m;
+    const [, md, type, oid, size, p] = m;
     if (type !== 'blob' || !/^100(644|755)$/.test(md)) return { reject: `${JSON.stringify(p)}: chế độ ${md} ${type} (symlink/submodule) bị cấm` };
     const why = checkPath(p); if (why) return { reject: `${JSON.stringify(p)}: ${why}` };
-    files.push(p); bytes += Number(size);
+    files.push(p); oids.push(oid); bytes += Number(size);
   }
   if (!files.length) return { reject: `ASSETS_SHA ${a.pinned} không có tệp nào trong ${dirs.join(', ')}` };
   if (bytes > maxMb * 2 ** 20) return { reject: `asset ${(bytes / 2 ** 20).toFixed(0)} MB > --assets-max-mb ${maxMb}` };
   const clash = trackedInBase(repo, baseSha, files);
   if (clash.size) return { reject: `asset trùng tệp có trong cây base: ${[...clash][0]}` };
-  const ga = run('git', ['-C', repo, '-c', 'core.autocrlf=false', 'archive', '--format=tar', `--output=${outFile}`, a.sha, '--', ...dirs]);
+  // Tắt bộ lọc LFS của gitconfig người dùng (archive áp thuộc tính của commit đó ⇒ smudge có thể đổi cỡ so với ls-tree) rồi kiểm cỡ
+  // THẬT của tar (cho phép phần đầu tar ≤ 2 KiB mỗi tệp — header + đệm + thư mục + pax — + 64 KiB).
+  const ga = run('git', ['-C', repo, '-c', 'core.autocrlf=false', '-c', 'filter.lfs.process=', '-c', 'filter.lfs.smudge=', '-c', 'filter.lfs.clean=',
+    '-c', 'filter.lfs.required=false', 'archive', '--format=tar', `--output=${outFile}`, a.sha, '--', ...dirs]);
   if (ga.status !== 0) { fs.rmSync(outFile, { force: true }); return { reject: `git archive asset: ${ga.stderr.trim().slice(-300)}` }; }
-  return { sha: a.sha, pinned: a.pinned, dirs, files, bytes, tarBytes: fs.statSync(outFile).size };
+  const tarBytes = fs.statSync(outFile).size;
+  if (tarBytes > maxMb * 2 ** 20 + files.length * 2048 + 65536) { fs.rmSync(outFile, { force: true }); return { reject: `assets.tar thật ${(tarBytes / 2 ** 20).toFixed(1)} MB > --assets-max-mb ${maxMb} (+ phần đầu tar)` }; }
+  return { sha: a.sha, pinned: a.pinned, store: a.store, dirs, files, oids, bytes, tarBytes };
 }
 // /work (tmpfs) phải chứa: cây giải nén + kho .git (~2,2 × base.tar) + đính kèm + asset giải nén + 128 MB cho tác tử.
 export const workNeedMb = ({ inMb, attachMb = 0, assetsMb = 0 }) => Math.ceil(inMb * 2.2 + attachMb + assetsMb + 128);
@@ -375,13 +413,13 @@ export function runBox({ name, dargs, denv, runDir, hardMs, maxOutBytes, minFree
   });
 }
 
-export function importPatch({ repo, baseSha, tag, model, effort, runDir, outDir, key, denyPaths = null }) {
+export function importPatch({ repo, baseSha, tag, model, effort, runDir, outDir, key, denyPaths = null, denyOids = null }) {
   const patchSrc = path.join(outDir, 'result.patch');
   try { if (fs.lstatSync(patchSrc).size === 0) return { files_changed: 0, note: 'không có thay đổi' }; } catch { return { reject: 'thiếu result.patch' }; }
   const patch = path.join(runDir, 'import.patch'); // bản sao do máy chủ sở hữu, ngoài thư mục container ghi
   if (!fs.lstatSync(patchSrc).isFile()) return { reject: 'result.patch không phải tệp thường' };
   fs.copyFileSync(patchSrc, patch);
-  const insp = inspectPatch(repo, patch, key, baseSha, denyPaths);
+  const insp = inspectPatch(repo, patch, key, baseSha, denyPaths, denyOids);
   if (insp.reject) return insp;
   const msgsRaw = readUntrusted(path.join(outDir, 'commits.txt'), 1 << 20);
   if (key && msgsRaw.includes(key)) return { reject: 'commits.txt chứa khoá relay' };
@@ -407,6 +445,14 @@ export function importPatch({ repo, baseSha, tag, model, effort, runDir, outDir,
     g(['apply', '--cached', '--binary', '--whitespace=nowarn', '--check', patch]);
     g(['apply', '--cached', '--binary', '--whitespace=nowarn', patch]);
     const tree = g(['write-tree']);
+    // Kiểm lại trên CÂY thật sau apply (không tin dòng index của patch): blob mới trùng asset đã gửi, .glb, đường dẫn asset ⇒ từ chối.
+    const denyLc = lowerSet(denyPaths);
+    const dt = g(['diff-tree', '-r', '-z', '--no-renames', '--no-commit-id', baseSha, tree]).split(String.fromCharCode(0));
+    for (let i = 0; i + 1 < dt.length; i += 2) {
+      const meta = dt[i].split(' '), p = dt[i + 1];
+      if (oidDenied(meta[3], denyOids)) return { reject: `${JSON.stringify(p)}: blob trùng một asset đã gửi vào hộp (--assets)` };
+      const why = meta[4] !== 'D' && assetDenied(p, denyLc); if (why) return { reject: `${JSON.stringify(p)}: ${why}` };
+    }
     const commit = g(['commit-tree', tree, '-p', baseSha, '-F', msgFile]);
     g(['update-ref', '-m', `box_codex ${tag}`, `refs/heads/box/${tag}`, commit, '0'.repeat(40)]);
     return { commit, files_changed: insp.paths.length, review: insp.review, modified: insp.modified, executable: insp.executable };
@@ -555,8 +601,9 @@ async function main() {
     if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$/.test(tag) || tag.includes('..')) die('--tag lạ');
     const baseSha = ok('git', ['-C', repo, 'rev-parse', '--verify', `${arg('base', meta.base || '') || die('thiếu --base')}^{commit}`]);
     const key = fs.readFileSync(KEY_FILE, 'utf8').trim();
-    let denyPaths = null; try { denyPaths = new Set(JSON.parse(fs.readFileSync(`${runDir}/assets_list.json`, 'utf8'))); } catch {}
-    const imp = importPatch({ repo, baseSha, tag, model: arg('model', meta.model || '?'), effort: arg('effort', meta.effort || '?'), runDir, outDir: `${runDir}/out`, key, denyPaths });
+    // assets_list.json: mảng đường dẫn (bản trước 31/10 tối) hoặc { files, oids }
+    let denyPaths = null, denyOids = null; try { const j = JSON.parse(fs.readFileSync(`${runDir}/assets_list.json`, 'utf8')); denyPaths = new Set(Array.isArray(j) ? j : j.files || []); if (!Array.isArray(j)) denyOids = new Set(j.oids || []); } catch {}
+    const imp = importPatch({ repo, baseSha, tag, model: arg('model', meta.model || '?'), effort: arg('effort', meta.effort || '?'), runDir, outDir: `${runDir}/out`, key, denyPaths, denyOids });
     console.log(JSON.stringify({ ok: !imp.reject, tag, base: baseSha, branch: imp.commit ? `box/${tag}` : null, ...imp }, null, 1));
     process.exitCode = imp.reject ? 1 : 0; return;
   }
@@ -591,6 +638,7 @@ async function main() {
   const assetsMode = arg('assets', 'none');
   if (!Object.hasOwn(ASSET_DIRS, assetsMode)) die('--assets none|lite|full');
   const assetsMaxMb = Number(arg('assets-max-mb', '2048')); if (!(assetsMaxMb >= 1 && assetsMaxMb <= 4096)) die('--assets-max-mb 1..4096');
+  const assetsSha = arg('assets-sha', null); if (assetsSha != null && !/^[0-9a-f]{7,40}$/.test(assetsSha)) die('--assets-sha <sha hex 7..40> (phải nằm trong lịch sử assets-storage)');
 
   const task = guardText(fs.readFileSync(taskFile, 'utf8'), 'box_codex');
   const key = fs.readFileSync(KEY_FILE, 'utf8').trim();
@@ -638,10 +686,10 @@ async function main() {
   const dropIn = () => { fs.rmSync(tarFile, { force: true }); attachTars.forEach((a) => fs.rmSync(a, { force: true })); fs.rmSync(assetsTar, { force: true }); };
   if (assetsMode !== 'none') {
     if (freeGB('C:/') < needGB + assetsMaxMb / 1024) { dropIn(); die(`ổ C: không đủ chỗ cho --assets ${assetsMode} (≤ ${assetsMaxMb} MB)`); }
-    assets = packAssets({ repo, baseSha, mode: assetsMode, outFile: assetsTar, maxMb: assetsMaxMb });
+    assets = packAssets({ repo, baseSha, mode: assetsMode, outFile: assetsTar, maxMb: assetsMaxMb, assetsSha });
     if (assets.reject) { dropIn(); die(`--assets ${assetsMode}: ${assets.reject}`); }
     assetsMb = assets.bytes / 2 ** 20;
-    fs.writeFileSync(`${runDir}/assets_list.json`, JSON.stringify(assets.files)); // máy chủ ghi: --reimport cũng từ chối các đường dẫn này
+    fs.writeFileSync(`${runDir}/assets_list.json`, JSON.stringify({ files: assets.files, oids: assets.oids })); // máy chủ ghi: --reimport cũng từ chối các đường dẫn này
   }
   const need = workNeedMb({ inMb, attachMb, assetsMb });
   if (need > workMb) { dropIn(); die(`base.tar ${inMb.toFixed(0)} MB + attach ${attachMb.toFixed(0)} MB + asset ${assetsMb.toFixed(0)} MB cần /work ≥ ${need} MB > --work-mb ${workMb} (dùng --exclude hoặc tăng --work-mb/--memory)`); }
@@ -690,7 +738,7 @@ async function main() {
   const codexExit = Number(readUntrusted(`${outDir}/exit_code`, 64).trim() || NaN);
   const boxTree = readUntrusted(`${outDir}/base_tree.txt`, 128).trim();
   let imp = { reject: unpack.err ? `luồng ra hỏng: ${unpack.err}` : 'không nhập (container lỗi/hết giờ trước khi xuất)' };
-  if (!unpack.err && Number.isFinite(codexExit) && !killed) imp = importPatch({ repo, baseSha, tag, model, effort, runDir, outDir, key, denyPaths: assets ? new Set(assets.files) : null });
+  if (!unpack.err && Number.isFinite(codexExit) && !killed) imp = importPatch({ repo, baseSha, tag, model, effort, runDir, outDir, key, denyPaths: assets ? new Set(assets.files) : null, denyOids: assets ? new Set(assets.oids) : null });
   const branch = imp.commit ? `box/${tag}` : null;
   // --dry-chrome: kết quả game-shot đọc từ box.log (dữ liệu hộp — chỉ lấy số); ảnh + summary.json nằm trong evidence.tar.gz.
   let chrome = null;
@@ -700,7 +748,7 @@ async function main() {
     files_changed: imp.files_changed ?? 0, review: imp.review || [], modified: imp.modified || [], executable: imp.executable || [], reject: imp.reject || null,
     usd, usd_before: usdBefore, usd_after: usdAfter, minutes,
     code: Number.isFinite(codexExit) ? codexExit : code, docker_exit: code, killed, egress, reaped_volumes: reaped, in_mb: +inMb.toFixed(1), work_mb: workMb, image: IMG,
-    assets: assets ? { mode: assetsMode, sha: assets.sha, files: assets.files.length, mb: +assetsMb.toFixed(1) } : null,
+    assets: assets ? { mode: assetsMode, sha: assets.sha, store: assets.store, files: assets.files.length, mb: +assetsMb.toFixed(1) } : null,
     out_bytes: rb.outBytes, stream_junk_bytes: unpack.junk_bytes ?? null, stream_ignored: unpack.ignored || [], min_free_gb: rb.minFreeGB,
     base_tree_match: excludes.length ? null : boxTree === baseTree, resumes, evidence, proxy,
     tokens: lastUsage(outDir), last: readUntrusted(`${outDir}/last.md`, 1 << 20).slice(0, 1500), out: outDir };

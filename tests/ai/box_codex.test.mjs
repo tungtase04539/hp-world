@@ -165,10 +165,10 @@ import { packAssets, assetsShaOf, assetDenied, workNeedMb, ASSET_DIRS } from '..
 import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
 
-// repo giả: nhánh 'store' giữ asset (như assets-storage), main có js/assets.js ghim ASSETS_SHA (dạng 'export const' như tonghop)
+// repo giả: nhánh 'assets-storage' giữ asset, main có js/assets.js ghim ASSETS_SHA (dạng 'export const' như tonghop)
 function mkAssetRepo({ symlink = false, pin = 'short', clash = false } = {}) {
   const { d } = mkRepo();
-  git(d, 'checkout', '-q', '--orphan', 'store'); git(d, 'rm', '-rf', '-q', '.');
+  git(d, 'checkout', '-q', '--orphan', 'assets-storage'); git(d, 'rm', '-rf', '-q', '.');
   const put = (p, n) => { fs.mkdirSync(path.dirname(path.join(d, p)), { recursive: true }); fs.writeFileSync(path.join(d, p), Buffer.alloc(n, 7)); };
   put('assets_lite/a.glb', 1000); put('assets_lite/audio/x.ogg', 300); put('assets/b.glb', 5000); put('other/readme.txt', 10);
   if (clash) put('assets/fonts/f.woff2', 20);
@@ -233,7 +233,10 @@ test('assets: *.glb (mọi nơi, mọi kiểu chữ) và mọi đường dẫn a
   fs.writeFileSync(path.join(outDir, 'result.patch'), add('assets_lite/audio/x.ogg') + '\n' + add('ok.txt').trimEnd() + '\n'); fs.writeFileSync(path.join(outDir, 'commits.txt'), 'm\0');
   const rej = importPatch({ repo: d, baseSha: base, tag: 'ast1', model: 'm', effort: 'max', runDir, outDir, key: 'k-unused-zz', denyPaths: new Set(['assets_lite/audio/x.ogg']) });
   assert.match(rej.reject, /--assets/); assert.equal(git(d, 'branch', '--list', 'box/*'), '');
-  const okr = importPatch({ repo: d, baseSha: base, tag: 'ast2', model: 'm', effort: 'max', runDir, outDir, key: 'k-unused-zz' }); // không có danh sách ⇒ .ogg được
+  // 31/10 vá #2: tệp MỚI dưới assets_lite/ bị từ chối cả khi không có danh sách (không phải đường dẫn đã theo dõi trong base)
+  assert.match(importPatch({ repo: d, baseSha: base, tag: 'ast2', model: 'm', effort: 'max', runDir, outDir, key: 'k-unused-zz' }).reject, /tệp MỚI dưới assets/);
+  fs.writeFileSync(path.join(outDir, 'result.patch'), add('ok.txt').trimEnd() + '\n');
+  const okr = importPatch({ repo: d, baseSha: base, tag: 'ast2', model: 'm', effort: 'max', runDir, outDir, key: 'k-unused-zz', denyPaths: new Set(['assets_lite/audio/x.ogg']) });
   assert.equal(okr.reject, undefined, okr.reject);
 });
 
@@ -308,4 +311,79 @@ test('--attach: từ chối thư mục lượt hộp và thư mục cha của n�
   assert.equal(attachDenied(other, w), null);
   assert.equal(attachDenied('C:/Users/Admin/hp-world-work/box-attach/CD9'), null); // thư mục đính kèm CD9 (anh em của box/, không phải con)
   assert.match(attachDenied('C:/Users/Admin/hp-world-work/box/x'), /lượt hộp/);
+});
+
+// ---- 31/10 vá phản biện hp-box:2 #2 (biến thể hoa/thường + bản sao blob asset) và #3 (ASSETS_SHA phải thuộc assets-storage) ----
+import { oidDenied, assetsShaOf as assetsShaOf2 } from '../../tools/ai/box_codex.mjs';
+function importWith(d, base, patchText, extra = {}) {
+  const runDir = fs.mkdtempSync(path.join(os.tmpdir(), 'boxrun-')); TMP.push(runDir); const outDir = path.join(runDir, 'out'); fs.mkdirSync(outDir);
+  fs.writeFileSync(path.join(outDir, 'result.patch'), patchText); fs.writeFileSync(path.join(outDir, 'commits.txt'), 'm\0');
+  return importPatch({ repo: d, baseSha: base, tag: extra.tag || `t${crypto.randomBytes(3).toString('hex')}`, model: 'm', effort: 'max', runDir, outDir, key: 'k-unused-zz', ...extra });
+}
+// patch thật do git sinh (như run.sh): thêm `rel` với nội dung `data` lên HEAD của d, rồi dọn sạch
+function realAddPatch(d, rel, data, fullIndex = true) {
+  fs.mkdirSync(path.dirname(path.join(d, rel)), { recursive: true }); fs.writeFileSync(path.join(d, rel), data);
+  git(d, 'add', '-f', '--', rel);
+  const p = execFileSync('git', ['diff', '--cached', '--binary', '--no-renames', ...(fullIndex ? ['--full-index'] : []), 'HEAD'], { cwd: d, encoding: 'latin1' });
+  git(d, 'rm', '-q', '--cached', '--', rel); fs.rmSync(path.join(d, rel));
+  return p;
+}
+
+test('assets #2: biến thể hoa/thường của đường dẫn đã gửi và tệp mới dưới Assets*/ bị từ chối', () => {
+  const r = mkAssetRepo();
+  const pk = packAssets({ repo: r.d, baseSha: r.base, mode: 'lite', outFile: r.out });
+  const deny = new Set(pk.files);
+  assert.match(assetDenied('Assets_Lite/Audio/X.ogg', new Set(['assets_lite/audio/x.ogg'])), /--assets/);
+  for (const p of ['Assets_Lite/audio/x.ogg', 'ASSETS_LITE/horizon/new.bin', 'Assets/new.webp', 'assets/fonts/new.woff2']) {
+    const rr = importWith(r.d, r.base, add(p, 'data') + '\n', { denyPaths: deny });
+    assert.ok(rr.reject, `${p}: ${JSON.stringify(rr)}`); assert.match(rr.reject, /assets|asset/i, p);
+  }
+  // sửa tệp ĐÃ theo dõi trong base dưới assets/ vẫn được (assets/fonts, assets/icons)
+  const c = mkAssetRepo({ clash: true });
+  const mod = `diff --git a/assets/fonts/f.woff2 b/assets/fonts/f.woff2\nindex ${git(c.d, 'rev-parse', `${c.base}:assets/fonts/f.woff2`)}..587be6b 100644\n--- a/assets/fonts/f.woff2\n+++ b/assets/fonts/f.woff2\n@@ -1 +1 @@\n-tracked\n\\ No newline at end of file\n+x\n`;
+  assert.equal(importWith(c.d, c.base, mod).reject, undefined);
+});
+
+test('assets #2: bản sao blob asset ở chỗ khác (OID trùng) bị từ chối — dòng index đủ, rút gọn, và cây sau apply', () => {
+  const r = mkAssetRepo();
+  const pk = packAssets({ repo: r.d, baseSha: r.base, mode: 'lite', outFile: r.out });
+  const oids = new Set(pk.oids); assert.equal(pk.oids.length, pk.files.length); assert.ok(pk.oids.every((o) => /^[0-9a-f]{40}$/.test(o)));
+  const ogg = Buffer.alloc(300, 7); // = assets_lite/audio/x.ogg ở nhánh asset
+  const full = realAddPatch(r.d, 'js/x.ogg', ogg, true);
+  assert.match(importWith(r.d, r.base, full, { denyOids: oids }).reject, /trùng một asset/);
+  const short = realAddPatch(r.d, 'js/y.ogg', ogg, false);
+  assert.match(short, /index 0000000\.\.[0-9a-f]{7,12}\n/); assert.match(importWith(r.d, r.base, short, { denyOids: oids }).reject, /trùng một asset/);
+  // dòng index nói dối (patch văn bản: git apply không kiểm OID ảnh sau) ⇒ bắt ở cây sau apply
+  const lie = full.replace(/^index 0{40}\.\.[0-9a-f]{40}/m, `index ${'0'.repeat(40)}..${'1'.repeat(40)}`);
+  assert.notEqual(lie, full);
+  const rl = importWith(r.d, r.base, lie, { denyOids: oids }); assert.match(rl.reject || '', /trùng một asset/, JSON.stringify(rl));
+  assert.equal(git(r.d, 'branch', '--list', 'box/*'), '');
+  // nội dung khác ⇒ được; không có danh sách OID ⇒ được
+  assert.equal(importWith(r.d, r.base, realAddPatch(r.d, 'js/z.ogg', Buffer.alloc(300, 8)), { denyOids: oids }).reject, undefined);
+  assert.equal(importWith(r.d, r.base, full).reject, undefined);
+  assert.equal(oidDenied('0'.repeat(40), oids), false); assert.equal(oidDenied(pk.oids[0].slice(0, 9), oids), true); assert.equal(oidDenied('abc', null), false);
+});
+
+test('assets #3: ASSETS_SHA ngoài lịch sử assets-storage bị từ chối; --assets-sha cùng phép kiểm; nhiều dòng ASSETS_SHA bị từ chối', () => {
+  const r = mkAssetRepo();
+  assert.equal(assetsShaOf2(r.d, r.base).store, 'refs/heads/assets-storage');
+  // commit có cây assets_lite/ nhưng ở nhánh KHÁC (vd box/*, stash) ⇒ từ chối
+  git(r.d, 'checkout', '-q', '--orphan', 'other'); git(r.d, 'rm', '-rf', '-q', '.');
+  fs.mkdirSync(path.join(r.d, 'assets_lite'), { recursive: true }); fs.writeFileSync(path.join(r.d, 'assets_lite/secret.bin'), 'x');
+  git(r.d, 'add', '-A'); git(r.d, 'commit', '-q', '-m', 'other'); const other = git(r.d, 'rev-parse', 'HEAD'); git(r.d, 'checkout', '-q', '-f', 'main');
+  assert.match(assetsShaOf2(r.d, r.base, other).reject, /KHÔNG nằm trong lịch sử/);
+  assert.match(packAssets({ repo: r.d, baseSha: r.base, mode: 'lite', outFile: r.out, assetsSha: other }).reject, /KHÔNG nằm trong lịch sử/);
+  assert.ok(!fs.existsSync(r.out));
+  assert.equal(packAssets({ repo: r.d, baseSha: r.base, mode: 'lite', outFile: r.out, assetsSha: r.store.slice(0, 8) }).sha, r.store);
+  assert.match(assetsShaOf2(r.d, r.base, 'zz').reject, /hex/);
+  // base ghim commit lạ
+  const u = mkAssetRepo({ pin: 'full' });
+  fs.writeFileSync(path.join(u.d, 'js/assets.js'), `/*\nconst ASSETS_SHA = '${other.slice(0, 7)}';\n*/\nexport const ASSETS_SHA = '${u.store}';\n`);
+  git(u.d, 'add', '-A'); git(u.d, 'commit', '-q', '-m', 'two'); const two = git(u.d, 'rev-parse', 'HEAD');
+  assert.match(assetsShaOf2(u.d, two).reject, /2 dòng ASSETS_SHA/);
+  // không có ref asset nào ⇒ từ chối
+  assert.match(assetsShaOf2(r.d, r.base, null, ['refs/heads/nope']).reject, /không có refs\/heads\/nope/);
+  // ancestor (commit cũ hơn của nhánh asset) được
+  git(r.d, 'checkout', '-q', 'assets-storage'); fs.writeFileSync(path.join(r.d, 'assets_lite/n.bin'), 'n'); git(r.d, 'add', '-A'); git(r.d, 'commit', '-q', '-m', 'n'); git(r.d, 'checkout', '-q', 'main');
+  assert.equal(assetsShaOf2(r.d, r.base).sha, r.store);
 });

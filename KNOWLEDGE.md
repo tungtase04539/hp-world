@@ -1482,6 +1482,19 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
         phải mới, ghi cờ `wx`, trần 512 MB/tệp + 6 GiB tổng + 200k mục, quét khoá relay trong tên + nội dung. Trong hộp `export_evidence`
         (sau reap) xoá mọi mục không phải tệp thường/thư mục + tên quá dài cho ustar, tar `--format=ustar --hard-dereference`.
         `--attach` từ chối thư mục nằm trong (hoặc chứa) `hp-world-work/box` (so theo realpath, không phân biệt hoa/thường).
+      - (2, vừa) Chặn nhập asset KHÔNG phân biệt hoa/thường + chặn bản sao: trước chỉ so đúng chữ ⇒ `Assets_Lite/audio/x.ogg` lọt, và trên
+        Windows (`core.ignorecase`, `.gitignore` bỏ `/assets_lite/audio/`) checkout/gộp nhánh box ĐÈ im lặng bản asset cục bộ; `cp` asset
+        sang `js/x.ogg` cũng lọt. Giờ từ chối cả patch nếu: `*.glb`; đường dẫn đã gửi (so chữ thường); tệp MỚI có thành phần đầu (chữ
+        thường) là `assets`/`assets_lite` — với MỌI lượt, kể cả không `--assets` (chỉ sửa được tệp đã theo dõi trong base: assets/fonts,
+        assets/icons); blob mới có OID trùng blob asset đã gửi (packAssets giữ OID từ `ls-tree`, `assets_list.json` = `{files, oids}`, bản
+        cũ dạng mảng vẫn đọc được) — kiểm ở dòng `index …..<oid>` (đủ hoặc rút gọn) VÀ trên cây sau `apply` (`diff-tree base tree`, không
+        tin dòng index của patch văn bản).
+      - (3, thấp) `ASSETS_SHA` phải là tổ tiên (hoặc chính) của `refs/heads/assets-storage` (dự phòng `origin/assets-storage`): base do hộp
+        sửa từng ghim được BẤT KỲ commit nào của kho (nhánh khác, stash, box/*) ⇒ cây assets/ của nó đi qua relay. Nhiều dòng ASSETS_SHA khác
+        nhau ⇒ từ chối. `--assets-sha <sha>` ghi đè, cùng phép kiểm. `git archive` chạy với `-c filter.lfs.process= -c filter.lfs.smudge=
+        -c filter.lfs.clean= -c filter.lfs.required=false` (gitconfig người dùng có LFS) rồi kiểm cỡ THẬT của tar ≤ `--assets-max-mb` + phần
+        đầu tar (2 KiB/tệp + 64 KiB). Đo lại: relg 86a1055e lite 1.145 tệp 330,5 MB (tar 331,3 MB, 1,8 s), tonghop full 2.293 tệp 1.469,7 MB
+        (8,3 s), dot3 lite 18 tệp 50,5 MB — 6fc748d0 và 8b8e42cf đều thuộc assets-storage cục bộ.
   - Nền chung: `ds_lib.mjs` (`runDsCc` luôn chạy `--model flash`), `ds_cc.mjs` (Claude Code + DeepSeek, hồ sơ read/research/test/edit, `--deny`, `--no-lessons`; hồ sơ test cho phép cả `node --import ./tests/net/register.mjs --test …` — thiếu nó thì cả 6 ứng viên sóng A Đợt 1 không tự chạy được tests/net), `ds_min.mjs` (API trực tiếp + lá chắn).
 - **Số cốt lõi** (bộ đo 27 lần chạy thật trên MP-1/MP-2/MP-2b, `C:/Users/Admin/hp-world-work/collab/`):
   - Sửa lỗi một mình (F1): 5/6, $0,01–0,06 mỗi lỗi.
