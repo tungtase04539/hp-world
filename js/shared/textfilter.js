@@ -43,6 +43,7 @@
 //      trường …", "trường + tên riêng"). Address and school are blocked AND queued for the owner (blockflag).
 import { CHAT, NICK } from './constants.js';
 import { isBrand, brandWatchHit } from '../brands.js';
+import { ADDRESS_STREET_NAMES } from './address_street_names.js';
 
 export const FILTER_VERSION = 1;
 
@@ -917,35 +918,29 @@ const ADDR_STOP = new Set(['phut', 'gio', 'tieng', 'giay', 'ngay', 'hom', 'tuan'
   'xuong', 'duoc', 'bi', 'dang', 'se', 'da', 'vua', 'moi', 'cung', 'thi', 'ma', 'va', 'hoac', 'nhung', 'deu', 'that', 'rat',
   'hoi', 'kha', 'hem']);
 const ADDR_NAME_TITLE = new Set(['anh', 'chi', 'chu', 'co', 'bac', 'ong', 'ba']);
-// Only the new lower-case title/name evidence needs this veto. Do not broaden the
-// household veto for other street/name shapes. Keep accents: "họ" is not "hồ",
-// "già" is not "gia", "thợ" is not "thọ". Bare spellings remain ambiguous counts.
-const TITLE_COUNT_NEXT = new Map(Object.entries({
-  ho: 'họ', lon: 'lớn', be: 'bé', gia: 'già', chau: 'cháu', chu: 'chú', co: 'cô', bac: 'bác',
-  sinh: 'sinh', giao: 'giáo', tho: 'thợ', chang: 'chàng', hung: 'hùng', quan: 'quản',
-  tre: 'trẻ', hien: 'hiền', tot: 'tốt', ngheo: 'nghèo', giau: 'giàu', kheo: 'khéo',
-  xinh: 'xinh', si: 'sĩ', y: 'y', hang: 'hàng',
-  bo: 'bộ', ruot: 'ruột', re: 'rể', cu: 'cụ', nong: 'nông', xe: 'xe', gai: 'gái',
-}).map(([k, v]) => [k, new Set(v.split('/'))]));
-// Accent-only vetoes: the bare spelling is also a common given name ("Linh", "Lài").
-const TITLE_COUNT_ACC = new Set(['lính', 'lái', 'trông']);
-// first syllable → accepted second syllables ('/'-separated). The first syllable alone stays name evidence.
-const TITLE_COUNT_PAIR = new Map(Object.entries({
-  'bình': 'thường', 'công': 'nhân', 'kỹ': 'sư/thuật', 'tài': 'xế', 'đầu': 'bếp',
-  'bảo': 'vệ', 'lao': 'động', 'chiến': 'sĩ',
-  // J2F review: first syllables that are also given names ("Thu", "Thanh", "Nhân", "Cảnh", "Hướng", "Phú").
-  'nhân': 'viên', 'thu': 'ngân', 'thanh': 'niên', 'lái': 'xe', 'cảnh': 'sát', 'hướng': 'dẫn', 'phụ': 'hồ',
-}).map(([a, b]) => [plainOfWord(a), { first: a, next: new Map(b.split('/').map(x => [plainOfWord(x), x])) }]));
-function titleCountAfter(words, k) {
-  const w = words[k + 1], next = words[k + 2];
-  if (!w) return false;
-  const spellings = TITLE_COUNT_NEXT.get(w.plain);
-  if (spellings && (w.bare || spellings.has(w.acc))) return true;
-  if (TITLE_COUNT_ACC.has(w.acc)) return true;
-  const pair = TITLE_COUNT_PAIR.get(w.plain);
-  // "anh bình thường" is a description, but "nhà 9 anh bình" still names a street.
-  const second = pair && next ? pair.next.get(next.plain) : null;
-  return !!second && (w.bare || w.acc === pair.first) && (next.bare || next.acc === second);
+// Positive evidence for the lower-case title slot (J2FF, owner decision b).
+// Build a small first-word index once; never scan map geometry or all street names per message.
+// Match entire names, keeping original accents so "cô bác" is not the street "Cô Bắc".
+function streetWordKey(plain) {
+  return canon(plain.replace(/[013457]/g, ch => ({ 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't' })[ch]));
+}
+const STREET_TITLE_KEYS = new Set([...ADDR_NAME_TITLE].map(streetWordKey));
+const TITLE_STREETS = new Map();
+for (const [plain, spellings] of ADDRESS_STREET_NAMES) {
+  const keys = plain.split(' ').map(streetWordKey);
+  if (keys.length < 2 || !STREET_TITLE_KEYS.has(keys[0])) continue;
+  if (!TITLE_STREETS.has(keys[0])) TITLE_STREETS.set(keys[0], []);
+  TITLE_STREETS.get(keys[0]).push({ keys, accents: spellings.map(s => s.split(' ').map(canon)) });
+}
+function titleStreetAt(words, k, first) {
+  const candidates = TITLE_STREETS.get(first);
+  if (!candidates) return false;
+  for (const { keys, accents } of candidates) {
+    if (k + keys.length > words.length) continue;
+    if (!keys.every((key, j) => key === streetWordKey(words[k + j].plain))) continue;
+    if (accents.some(spelling => spelling.every((acc, j) => words[k + j].bare || canon(words[k + j].acc) === acc))) return true;
+  }
+  return false;
 }
 // household / room words: after a NUMBER WORD that follows an alley word ("hẻm ba con mèo") they show the number word is
 // a count, so splitWords() does not read it as a house number (fixer round 1, F-G).
@@ -1065,15 +1060,16 @@ function addressHit(words) {
   const afterEvidence = (i) => {
     const nx = words[i + 1];
     if (!nx) return false;
+    // Lower-case titles need a real full street name, including teen/bare spellings.
+    // Return here: a failed name lookup must not fall through to generic name evidence.
+    const title = streetWordKey(nx.plain);
+    if (!nx.cap && STREET_TITLE_KEYS.has(title)) return titleStreetAt(words, i + 1, title);
     if (householdAfter(words, i + 1)) return false;
     if (ADDR_STREET.has(nx.plain)) return true;
     if (nx.cap && !stopHit(nx, ADDR_STOP)) return true;
     // a capitalised title before a capitalised name: "nhà 45 Ông Ích Khiêm", "ở 15 Bà Triệu" (Opus, vòng sửa 2)
     const nx2 = words[i + 2];
     if (nx.cap && nx2 && nx2.cap && !nx2.num && !stopHit(nx2, ADDR_STOP)) return true;
-    // A title can also start a lowercase name, but a kinship/job/descriptor is not name evidence.
-    if (ADDR_NAME_TITLE.has(nx.plain) && !titleCountAfter(words, i + 1) &&
-        isNamePart(words, i + 1) && isNamePart(words, i + 2)) return true;
     let nonStop = 0;
     for (let k = i + 1; k < n && k <= i + 2; k++) if (!stopHit(words[k], ADDR_STOP)) nonStop++;
     return nonStop >= 2;
