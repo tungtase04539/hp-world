@@ -10,13 +10,14 @@ def compare(a,b):
     save(OUT/f'AB-{a["label"]}-{b["label"]}.json.gz',r)
     return r
 
-def tests(base='base-all',final='final-all'):
+def tests(base=BASE_TESTS,final='final-all'):
     a=read(OUT/'tests'/f'{base}.json');b=read(OUT/'tests'/f'{final}.json')
     old=set(a['failures']);new=set(b['failures'])
+    old_files={r['file'] for r in a['records']};new_files={r['file'] for r in b['records']}
     r={'base':base,'final':final,'complete':a['complete'] and b['complete'],
        'new':sorted(new-old),'inherited':sorted(new&old),'resolved':sorted(old-new),
-       'baseCounts':a['counts'],'finalCounts':b['counts']}
-    r['pass']=r['complete'] and not r['new'];save(OUT/'analysis/test-comparison.json',r);return r
+       'missingBaseFiles':sorted(old_files-new_files),'baseCounts':a['counts'],'finalCounts':b['counts']}
+    r['pass']=r['complete'] and bool(old_files) and not r['new'] and not r['missingBaseFiles'];save(OUT/'analysis/test-comparison.json',r);return r
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('mode',choices=['baselines','compare','tests']);p.add_argument('labels',nargs='*');a=p.parse_args()

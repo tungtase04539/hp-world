@@ -4,11 +4,12 @@ import {buildRoadGraph,edgePoint} from './roadgraph.js';
 import {separateCarriageways,vehicleLeft} from './traffic_lanes.js';
 import {createJunctionControl} from './traffic_control.js';
 
-export function signalDisplayLines(roads,junctions,radius){
+export function signalDisplayLines(roads,junctions,radius,prepared){
   if(!junctions.some(j=>j.plan))return [];
   const graph=buildRoadGraph(roads,{radius,margin:60,groundLevel:2.11,junctions});
   separateCarriageways(graph);
   const jc=createJunctionControl(graph,{junctions}),lines=[],p={};
+  if(prepared)Object.assign(prepared,{roads,radius,graph,junctionControl:jc});
   for(const [ref,c]of jc.controls){
     if(!c.j.signal)continue;
     const e=graph.edges[ref>>1];edgePoint(e,ref&1,c.stop,p);

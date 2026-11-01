@@ -82,10 +82,15 @@ export function createTraffic(scene, world, opts = {}) {
   // W3-F r4 (phản biện): đồ thị theo TẦNG — way cầu nâng = tim mặt cầu + cao độ mặt nhựa (world.trafficRoads: BRIDGE_WAYS),
   // roadgraph KHÔNG nối 2 tuyến lệch tầng > 1 m (bản cũ: 22 nút nối mặt cầu 6-16 m với phố mặt đất → 88-102 xe/mẫu chạy
   // "đường cầu" dưới đất ở nút HVT, 5-9 xe lặn dưới sông Cấm y −2,9). Phố cụt dưới gầm thấp đã cắt (world ROADS_NET).
-  const G = buildRoadGraph(world.trafficRoads ? world.trafficRoads() : ROADS_DT, { radius: PLAY_R, margin: 60, groundLevel: 2 + ROAD_TOP, junctions:world.roadNet?.junctions });
+  const roads=world.trafficRoads ? world.trafficRoads() : ROADS_DT,prepared=world.roadNet?.trafficContext;
+  const reuse=prepared?.roads===roads&&prepared.radius===PLAY_R;
+  // Signal geometry already needed this exact graph and controller at boot.
+  // Hand it off once: separate fleets must never share mutable reservations.
+  if(reuse)world.roadNet.trafficContext=null;
+  const G = reuse ? prepared.graph : buildRoadGraph(roads, { radius: PLAY_R, margin: 60, groundLevel: 2 + ROAD_TOP, junctions:world.roadNet?.junctions });
   const { nodes, edges } = G;
-  separateCarriageways(G,world.roadNet?.junctions||[]);
-  const junctionControl = createJunctionControl(G, world.roadNet);
+  if(!reuse)separateCarriageways(G,world.roadNet?.junctions||[]);
+  const junctionControl = reuse ? prepared.junctionControl : createJunctionControl(G, world.roadNet);
   const nodeIn = nodes.map((n) => Math.hypot(n.x, n.z) <= PLAY_R + 30);
   const noExit=edges.map((e,ei)=>[0,1].map(dir=>{
     const n=nodes[dir?e.a:e.b];
@@ -440,7 +445,7 @@ export function createTraffic(scene, world, opts = {}) {
         if (sc && a.s > sc.stop - 2 * vehicleHalfLength(a) - 4) continue;
         if (sc && a.s > e.L - Math.max(8, a.rb || 6)) continue;
       }
-      a.crossDone = false; a.crossing = null; a.controlPassed = null; a.signalWaiting = false; a.prev = null; a.next = null; a.rb = 6; a.prevRb = 0; a.pk = 0; a.y = undefined; a.yx = 1e9;   // W3-F: chỗ mới → cao độ tính lại (writeInstances)
+      a.crossDone = false; a.crossing = null; a.roundWaitAt=null; a.controlPassed = null; a.signalWaiting = false; a.prev = null; a.next = null; a.rb = 6; a.prevRb = 0; a.pk = 0; a.y = undefined; a.yx = 1e9;   // W3-F: chỗ mới → cao độ tính lại (writeInstances)
       a.replanRequest=false;a.replanAt=0;a.frozenAt=null;a.frozenRetryAt=-Infinity;a.forced=null;a.laneCarry=0;a.routeLane=null;a.lane=null;a.exitSlot=null;a.controlMovement=null;a.ringActionAt=null;a.ringNoActionAt=null;a.arrivedAt=null;
       a.lat01 = rnd(); a.drive01 = rnd();
       if (a.type === 'walk') { a.side = rnd() < 0.5 ? 1 : -1; a.lat01 = 0.35 + rnd() * 0.4; a.walkV = 1.1 + rnd() * 0.5; }
@@ -972,7 +977,7 @@ export function createTraffic(scene, world, opts = {}) {
     if (a.s >= e.L) {
       const nx = a.next || chooseNext(a);
       a.prev = { e: a.e, dir: a.dir }; a.prevRb = a.rb; a.prevLat = a.latCur + a.pk;
-      a.controlPassed = null; a.exitSlot=null; a.amberStop = null; a.stopDistance = Infinity; a.stopAt = Infinity; a.crossDone = false; a.s -= e.L; a.e = nx.e; a.dir = nx.dir; a.next = nx.follow || null;
+      a.controlPassed = null; a.exitSlot=null; a.amberStop = null; a.stopDistance = Infinity; a.stopAt = Infinity; a.crossDone = false; a.roundWaitAt=null; a.s -= e.L; a.e = nx.e; a.dir = nx.dir; a.next = nx.follow || null;
       if (nx.side) a.side = nx.side;
       a.routeLane=null;a.laneCarry=nx.offset||0;
       if(a.type!=='walk'&&nx.lane!=null)a.lane=nx.lane;
@@ -1111,7 +1116,7 @@ export function createTraffic(scene, world, opts = {}) {
         if (riderSkin) continue; // NPC4 renders this same D16 agent and its zebra/signal path.
       }
       const arr = g.arr, o = g.n * STRIDE;
-      const ch = Math.cos(pose.h), shh = Math.sin(pose.h), cl = Math.cos(a.lean || 0), sl = Math.sin(a.lean || 0);
+      const ch = pose.ch ?? Math.cos(pose.h), shh = pose.sh ?? Math.sin(pose.h), cl = Math.cos(a.lean || 0), sl = Math.sin(a.lean || 0);
       // R = Ry(h)·Rz(lean)·S (cột-trước như Matrix4.elements)
       arr[o] = ch * cl * sx; arr[o + 1] = sl * sx; arr[o + 2] = -shh * cl * sx; arr[o + 3] = 0;
       arr[o + 4] = -ch * sl * sy; arr[o + 5] = cl * sy; arr[o + 6] = shh * sl * sy; arr[o + 7] = 0;

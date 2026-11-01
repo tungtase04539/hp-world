@@ -2,22 +2,23 @@
 from common import *
 from traffic_cd9_analyze import read
 from analyze import summary,compare
-import json
+import json,argparse
+p=argparse.ArgumentParser();p.add_argument('--motion-label',default='p05');p.add_argument('--queue-label',action='append',default=[]);args=p.parse_args()
 motion=[]
 for seed in [1,2,3]:
- a=read(OUT/f'motion/base-t3-s{seed}.json.gz');b=read(OUT/f'motion/p05-t3-s{seed}.json.gz')
+ a=read(OUT/f'motion/base-t3-s{seed}.json.gz');b=read(OUT/f'motion/{args.motion_label}-t3-s{seed}.json.gz')
  motion.append({'seed':seed,'hashSamples':len(a['hashes']),'allHashesEqual':a['hashes']==b['hashes'],
    'before':a['drawn'],'after':b['drawn'],'physicalBefore':a['simulation'],'physicalAfter':b['simulation'],'framesAfter':b['frames'],'lag':b['lag'],
-   'inputs':{str(p):digest(p) for p in [OUT/f'motion/base-t3-s{seed}.json.gz',OUT/f'motion/p05-t3-s{seed}.json.gz']}})
+   'inputs':{str(p):digest(p) for p in [OUT/f'motion/base-t3-s{seed}.json.gz',OUT/f'motion/{args.motion_label}-t3-s{seed}.json.gz']}})
 save(OUT/'analysis/motion.json.gz',motion)
 queues=[]
-for label in ['base-queues','p01-p04','p04-solo']:
+for label in ['base-queues','p01-p04','p04-solo',*args.queue_label]:
  root=OUT/label
  for p in root.glob('matrix-*/*.walk.json.gz'):
   run=p.with_name(p.name.replace('.walk.json.gz','.run.json'))
   if run.exists() and read(run).get('exit')==0:
    dest=root/'walk-queues'/(p.parent.name+'-'+p.name);dest.parent.mkdir(exist_ok=True);p.rename(dest)
-for candidate in ['p01-p04','p04-solo']:
+for candidate in ['p01-p04','p04-solo',*args.queue_label]:
  paths=[];queues=[]
  for label in ['base-queues',candidate]:
   candidates=list((OUT/label/'walk-queues').glob('matrix-15-t1-s1*.json.gz'))

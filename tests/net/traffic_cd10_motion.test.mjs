@@ -26,3 +26,12 @@ test('a stopped bike applies a bounded lateral correction with a stable drawn he
  assert.ok(before.fx*after.fx+before.fz*after.fz>.999,'a held body does not flip on a tangent branch');
  assert.ok((after.x-before.x)*after.fx+(after.z-before.z)*after.fz>=-1e-8);
 });
+
+test('a converged held pose retains tiny progress changes and resumes from its last drawn position',()=>{
+ delete a.renderPose;const p={...captures.events[0].before,v:0,holdReason:'red',x:10,z:20,h:1.2,s:20};
+ for(let i=0;i<5;i++)draw(p);
+ const before=draw({...p,s:20+1e-9});
+ assert.equal(a.renderPose.s,20+1e-9,'the next frame compares against the actual last progress');
+ const after=draw({...p,s:20.1,v:2,holdReason:null,x:10+Math.sin(1.2)*.1,z:20+Math.cos(1.2)*.1});
+ assert.ok((after.x-before.x)*after.fx+(after.z-before.z)*after.fz>=0);
+});

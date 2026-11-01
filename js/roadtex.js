@@ -4,6 +4,7 @@ import { WEATHER_WET_U, WEATHER_SURFACE_U } from './weather.js';
 // cống/song chắn rác, lớp "macro" (vết nứt, vá, dầu). Tất cả 1 draw call / ô / loại mesh.
 //
 // HỢP ĐỒNG ĐỈNH (roadnet.js): position, normal, uv, aSurf=(lớp, mã vạch kẻ MK|seed<<13|MỜ<<21, hw, d cách bó vỉa), aZeb=(u đầu, u cuối)
+// Mặt nhựa dùng kênh d cho số làn một chiều1..6; giá trị99 giữ bố trí vạch cũ.
 // - Lớp 0 nhựa: màu lấy theo TOẠ ĐỘ THẾ GIỚI (dải ↔ đa giác nút giao liền mạch), vạch kẻ theo (u dọc, v ngang) của dải.
 // - Vỉa hè: (u, d) của dải hoặc thế giới (cờ WUV) → ô gạch chạy dọc bó vỉa; d < 0,24 m = viên bó vỉa.
 // - Vì sao Phong chứ không Lambert: freezeStatic (world.js) chỉ GỘP MeshLambertMaterial — gộp lượt 1 xoá uv + đổi material
@@ -384,7 +385,15 @@ const MAIN = /* glsl */`
         if ((MKb & 2) != 0) paintY = max(paintY, max(rnLine(v, -0.11, 0.12, aaV), rnLine(v, 0.11, 0.12, aaV)));
         if ((MKb & 1) != 0) paintY = max(paintY, rnLine(v, 0.0, 0.15, aaV) * rnDash(u, 8.0, 3.0, aaU));
         if ((MKb & 16) != 0) paintC = rnLine(v, 0.0, 0.13, aaV) * rnDash(u, 9.0, 3.0, aaU);
-        if ((MKb & 8) != 0) paintW = max(paintW, max(rnLine(v, -lane, 0.12, aaV), rnLine(v, lane, 0.12, aaV)) * rnDash(u + 2.0, 9.0, 3.0, aaU));
+        if ((MKb & 8) != 0) {
+          float dividers=0.0;
+          if(dcurb>=0.5 && dcurb<=6.5) {
+            float laneCount=floor(dcurb+0.5);
+            for(int divider=1;divider<6;divider++)if(float(divider)<laneCount)
+              dividers=max(dividers,rnLine(v,-hw+2.0*hw*float(divider)/laneCount,0.12,aaV));
+          } else dividers=max(rnLine(v,-lane,0.12,aaV),rnLine(v,lane,0.12,aaV));
+          paintW=max(paintW,dividers*rnDash(u+2.0,9.0,3.0,aaU));
+        }
         if ((MKb & 4) != 0) paintW = max(paintW, max(rnLine(v, -(hw - 0.5), 0.15, aaV), rnLine(v, hw - 0.5, 0.15, aaV)));
         paintW *= lineOn; paintY *= lineOn; paintC *= lineOn;
         // zebra 3 m (sọc 0,5 m song song tim) + vạch dừng 0,4 m nửa phải làn tới
@@ -588,7 +597,7 @@ export function makeRoadMaterial(THREE, opt = {}) {
       .replace('#include <lights_phong_fragment>', '#include <lights_phong_fragment>\nmaterial.specularShininess = mix(shininess, mix(65.0, 180.0, rnPuddle), uWeatherWet);\nmaterial.specularColor = mix(material.specularColor, vec3(.14), uWeatherWet);')
       .replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\nspecularStrength = mix(rnSpec, max(rnSpec, .65), uWeatherWet);');
   };
-  mat.customProgramCacheKey = () => (opt.lite ? 'roadnet-v3-wet-lite' : 'roadnet-v3-wet');
+  mat.customProgramCacheKey = () => (opt.lite ? 'roadnet-v4-lanes-wet-lite' : 'roadnet-v4-lanes-wet');
   mat.userData.genMs = genMs;   // thời gian main thread (worker: chỉ dựng placeholder)
   mat.userData.viaWorker = viaWorker;
   mat.userData.tex = tex;

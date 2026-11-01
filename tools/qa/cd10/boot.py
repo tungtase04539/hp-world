@@ -23,12 +23,13 @@ for profile in plan['profiles']:
             prefix=dest/f'{profile}-p{pair}-{version}';out=str(prefix)+'.json'
             cmd=['node','--max-old-space-size=512','--trace-gc-nvp','--import','./tests/net/register.mjs',
                  'tools/qa/cd10/boot.mjs',getattr(a,version),out,profile]
-            begin=time.time();heap=[]
+            begin=time.time();heap=[];measuring=True
             with gzip.open(str(prefix)+'.log.gz','wt') as log:
                 proc=subprocess.Popen(cmd,cwd=ROOT,env={**os.environ,'HP_TIER':'1','HP_LITE':'1' if profile=='LITE' else '0'},stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
                 for line in proc.stdout:
                     log.write(line)
-                    heap.extend(int(x) for x in re.findall(r'total_size_(?:before|after)=(\d+)',line))
+                    if 'CD10_BOOT_READY_FOR_HASH' in line:measuring=False
+                    if measuring:heap.extend(int(x) for x in re.findall(r'total_size_(?:before|after)=(\d+)',line))
                 code=proc.wait()
             assert code==0,(prefix,code)
             row=json.loads(Path(out).read_text());row.update(pair=pair,version=version,processWallMs=(time.time()-begin)*1000,
