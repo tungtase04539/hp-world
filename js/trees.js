@@ -1014,6 +1014,24 @@ export function plantLocal(parent, lx, lz, kind, o = {}) { Q.push({ kind, parent
 // của 4 hướng chấm = MỌI hướng ⇒ bán kính. Lề phố nay rộng theo phố thật (xsection theo way) nên hố cây đa số ≥ 6 m khỏi
 // camera giữa lòng — chỉ cây sát camera lệch làn/miệng ngõ bị bỏ.
 const PANO_CLEAR = 6;
+
+// Hồ Sen pano_320 faces a broad, almost treeless road.  The old treemap still
+// supplied palm/young-tree candidates there, so keep this narrow road corridor
+// clear while leaving the tree-lined control pano_322 outside it.
+const HOSEN_NO_TREE_SEGMENTS = [
+  [-33, 1069, 13, 1065],
+  [13, 1065, 56, 1053],
+  [-20, 1146, -75, 1062],
+];
+function nearHosenNoTree(x, z) {
+  if (z < 1018 || z > 1155 || x < -100 || x > 55) return false;
+  for (const [ax, az, bx, bz] of HOSEN_NO_TREE_SEGMENTS) {
+    const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2));
+    if (Math.hypot(x - ax - t * dx, z - az - t * dz) <= 18) return true;
+  }
+  return false;
+}
 // HERO GLB (W2-B): chỉ là "tủ kính" quanh Nhà hát (≤ HERO_SHOW_R) — "thành phố hoa phượng đỏ" — và mỗi lúc chỉ vẽ
 // HERO_MAX cây GLB gần camera nhất trong HERO_R (trước: 57 hero cả dải trung tâm, ≤ 8 cùng lúc → 1,19 M tam giác)
 const OPERA = LM_CENTROID.opera, HERO_SHOW_R = 120, HERO_MAX = 3;
@@ -1031,6 +1049,7 @@ function nearPano(x, z, r) {
 // có view thấy gốc trong ±42° với NHÓM CÂY GẦN phủ góc ±8° và đủ rộng góc cho cây ở khoảng cách đó). Ngoài 6 m: như cũ.
 const _PB = new Map(), _pbStat = {};
 function panoBlocked(x, z) {
+  if (nearHosenNoTree(x, z)) return true;
   if (!nearPano(x, z, PANO_CLEAR)) return false;
   const k = Math.round(x * 4) * 1e6 + Math.round(z * 4);
   let b = _PB.get(k);

@@ -21,6 +21,20 @@ import { claimAt } from './claims.js';
 
 export const PWALL = { MASONRY: 0, FENCE: 1, HOARD: 2, LOTWALL: 3 };
 export const GATE_MONUMENT = 4;   // = tools/parcels_ev.mjs GATE_MONUMENT
+// The maternity-campus polygon overlaps the hotel frontage at pano_355.  The
+// hospital fence remains on its east side; only the west hotel-facing runs are
+// suppressed at render time until the parcel generator receives the next OSM
+// evidence refresh.
+export const HOTEL_FRONTAGE = { x0: 45, x1: 92, z0: -286, z1: -249 };
+export function isHotelFrontageSegment(w) {
+  if (!Array.isArray(w) || (w[0] | 0) !== PWALL.FENCE) return false;
+  for (let i = 2; i + 3 < w.length; i += 2) {
+    const mx = (w[i] + w[i + 2]) / 2, mz = (w[i + 1] + w[i + 3]) / 2;
+    if (mx >= HOTEL_FRONTAGE.x0 && mx <= HOTEL_FRONTAGE.x1 && mz >= HOTEL_FRONTAGE.z0 && mz <= HOTEL_FRONTAGE.z1) return true;
+  }
+  return false;
+}
+export function filterParcelWalls(walls) { return (walls || []).filter((w) => !isHotelFrontageSegment(w)); }
 const OPEN_CLAIMS = ['plaza', 'park'];
 // màu (sRGB): 0 vàng Hải Phòng, 1 trắng kem, 2 xám bê tông, 3 xanh nhạt, 4 gạch đỏ, 5 tôn xanh dương, 6 tôn xanh lá,
 // 7 tôn đỏ, 8 tôn kẽm xám gỉ
@@ -247,7 +261,7 @@ export function buildParcels(scene, ctx = {}) {
   const gateGrid = new Map(); gateList.forEach((g, i) => gridAdd(gateGrid, g.x - g.w, g.z - g.w, g.x + g.w, g.z + g.w, i));
   const gateHit = (x, z) => { const a = gridGet(gateGrid, x, z); if (a) for (const i of a) { const g = gateList[i]; if (Math.hypot(x - g.x, z - g.z) < g.w / 2 + 0.55) return g; } return null; };
   const t2 = performance.now();
-  for (const w of P.walls || []) {
+  for (const w of filterParcelWalls(P.walls)) {
     const kind = w[0], col = w[1], pts = [];
     for (let i = 2; i + 1 < w.length; i += 2) pts.push([w[i], w[i + 1]]);
     // LẤY MẪU ~0,8 m dọc polyline → đoạn liên tục không bị chặn, không trùng khe cổng
