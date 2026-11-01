@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {initialBoard,moves,legalMove,newGame,play,other,inCheck} from '../js/shared/xiangqi.js';
 function perft(b,s,depth){if(!depth)return 1;let n=0;for(const [f,t] of moves(b,s)){const c=b.slice();c[t]=c[f];c[f]=null;n+=perft(c,other(s),depth-1);}return n;}
-for(const [depth,expected]of [[1,44],[2,1920],[3,79666]])test('published xiangqi perft '+depth,t=>{const measured=perft(initialBoard(),'red',depth);t.diagnostic('measured '+measured);if(measured!==expected)t.todo('Base engine measures '+measured+', published '+expected);assert.equal(measured,expected);});
+for(const [depth,expected]of [[1,44],[2,1920],[3,79666]])test('published xiangqi perft '+depth,t=>{const measured=perft(initialBoard(),'red',depth);t.diagnostic('measured '+measured);assert.equal(measured,expected);});
 const board=entries=>{const b=Array(90).fill(null);b[4]='k';b[84]='K';for(const [i,p]of entries)b[i]=p;return b;};
 test('flying-general exposure',()=>{const b=board([[4,null],[3,'k'],[48,'R']]);assert.ok(!inCheck(b,'red'));assert.equal(legalMove(b,48,49,'red'),false);});
 test('horse leg, elephant eye and river',()=>{let b=initialBoard();assert.ok(legalMove(b,82,65,'red'));b[73]='P';assert.ok(!legalMove(b,82,65,'red'));b=board([[83,'E']]);assert.ok(legalMove(b,83,63,'red'));b[73]='P';assert.ok(!legalMove(b,83,63,'red'));b=board([[47,'E']]);assert.ok(!legalMove(b,47,27,'red'));});

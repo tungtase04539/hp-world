@@ -15,6 +15,26 @@ const loadedModules=new Set(['board-boot','seat','seat-state','board-math','tabl
 
 export function initialGameChoice(preferred,available,chessAllowed) { return preferred==='chess'&&(!available||!chessAllowed)?'xiangqi':preferred; }
 
+// npc4 rewrites visibility each frame. Camera layers keep this strictly local.
+export function createSeatVisibility({scene,camera,player,table}) {
+  const local=[],masks=[],cameraMask=camera.layers.mask,npcRoot=scene.getObjectByName('npc4_local'),actors=Array(64).fill(null),meshes=Array(64*128).fill(null),saved=new Uint32Array(64*128),counts=new Uint16Array(64),position=new THREE.Vector3();
+  player.group.traverse(o=>{if(o.isMesh){local.push(o);masks.push(o.layers.mask);o.layers.set(1);}});camera.layers.disable(1);
+  let nextAt=-Infinity,owner=0,disposed=false;
+  // @frame
+  function hideMesh(o){if(!o.isMesh)return;const start=owner*128;for(let j=0;j<counts[owner];j++)if(meshes[start+j]===o)return;if(counts[owner]>=128)return;const i=start+counts[owner]++;meshes[i]=o;saved[i]=o.layers.mask;o.layers.set(1);}
+  // @frame
+  function restoreActor(i){for(let j=0;j<counts[i];j++){const k=i*128+j;meshes[k].layers.mask=saved[k];meshes[k]=null;}counts[i]=0;actors[i]=null;}
+  // @frame
+  function inside(actor){actor.getWorldPosition(position);const x=position.x-table.x,z=position.z-table.z,cx=position.x-camera.position.x,cz=position.z-camera.position.z;return x*x+z*z<1.8*1.8||cx*cx+cz*cz<.9*.9;}
+  // @frame
+  function step(t){if(disposed||t<nextAt)return false;nextAt=t+250;if(!npcRoot)return true;
+    for(let i=0;i<actors.length;i++)if(actors[i]&&(actors[i].parent!==npcRoot||!inside(actors[i])))restoreActor(i);
+    for(let i=0;i<npcRoot.children.length;i++){const actor=npcRoot.children[i];if(actor.isInstancedMesh||!inside(actor))continue;let slot=-1,free=-1;for(let j=0;j<actors.length;j++){if(actors[j]===actor){slot=j;break;}if(!actors[j]&&free<0)free=j;}if(slot<0)slot=free;if(slot<0)continue;actors[slot]=actor;owner=slot;actor.traverse(hideMesh);}return true;
+  }
+  function dispose(){if(disposed)return;disposed=true;for(let i=0;i<local.length;i++)local[i].layers.mask=masks[i];for(let i=0;i<actors.length;i++)restoreActor(i);camera.layers.mask=cameraMask;}
+  return {step,dispose};
+}
+
 export function validateAdapter(game) {
   if(game?.apiVersion!==1||game.pieceSet?.apiVersion!==1||game.grid?.apiVersion!=null&&game.grid.apiVersion!==1)throw new Error('board_api_version');
   for(const key of ['setOption','start','resume','snapshot','canSelect','targets','move','resign','clocks','tick','dispose'])if(typeof game[key]!=='function')throw new Error('board_adapter_'+key);
@@ -31,9 +51,9 @@ export function createBoardInput(getGame,{select,marks,illegal,changed=()=>{}}) 
   }
   return {apiVersion:1,tap,clear,get selected(){return selected;},get legal(){return legal;},get busy(){return busy;},async play(from,to){clear();await tap(from);return tap(to);}};
 }
-export function createBoardHost({tier,lang,isTouch,reducedMotion,now,life,board,fx,hud,sound,machine,getGame,alive=()=>true,changed=()=>{}}) {
+export function createBoardHost({tier,lang,isTouch,reducedMotion,now,life,board,fx,hud,sound,machine,getGame,maxAnisotropy=1,alive=()=>true,changed=()=>{}}) {
   let lastAnimatedCell=-1;
-  const host={apiVersion:1,THREE,tier,lang,isTouch,reducedMotion,now,
+  const host={apiVersion:1,THREE,tier,lang,isTouch,reducedMotion,now,maxAnisotropy,
     store:{apiVersion:1,get:key=>life.boards.get(key),set:(key,value)=>life.boards.set(key,value)},record:value=>life.boards.record(value),sound,
     setPieces(pieces){if(!alive())return;fx.stop?.();board.setPieces(pieces);changed();},
     async animateMove(move){if(!alive())return;lastAnimatedCell=move.to;if(machine.state==='paused'){board.setPieces(getGame().snapshot().pieces);return;}machine.transition('animating');board.select(-1);changed();await fx.run(move.capture?'capture':'move',move);if(!alive())return;if(move.check)await fx.run('check',{check:move.check});machine.transition('playing');changed();},
@@ -52,6 +72,7 @@ export async function createSession(ctx,{table,seat=0,game:initialGame='xiangqi'
   const sound=createBoardSound(ctx.audio);sound.unlock();
   const tableRoot=ctx.scene.getObjectByName('life_'+table.id),groundY=tableRoot?.position.y??ctx.surfaceY(table.x,table.z,ctx.pState.pos.y),board=createBoard3D({tier,table,groundY,reducedMotion});ctx.scene.add(board.root);
   const camera=ctx.camera,savedCam={yaw:ctx.cam.yaw,pitch:ctx.cam.pitch,dist:ctx.cam.dist},baseFov=camera.fov,startPosition=camera.position.clone(),startQuaternion=camera.quaternion.clone();
+  const visibility=createSeatVisibility({scene:ctx.scene,camera,player:ctx.player,table});
   const targetPosition=new THREE.Vector3(),target=new THREE.Vector3(),up=new THREE.Vector3(0,1,0),matrix=new THREE.Matrix4(),targetQuaternion=new THREE.Quaternion(),origin=new THREE.Vector3(),direction=new THREE.Vector3(),inverse=new THREE.Quaternion(),projected=new THREE.Vector3(),projectedPitch=new THREE.Vector3(),point=new THREE.Vector3(),raycaster=new THREE.Raycaster(),ndc=new THREE.Vector2(),hit={x:0,y:0,z:0,cell:-1},projectOut={x:0,y:0};
   let framing=null,enterAt=performance.now(),viewW=innerWidth,viewH=innerHeight,lastOffsetX=NaN,lastOffsetY=NaN,lastViewW=0,lastViewH=0;
   const cleanups=[];const listen=(target,name,fn,options)=>{target.addEventListener(name,fn,options);cleanups.push(()=>target.removeEventListener(name,fn,options));};
@@ -82,7 +103,7 @@ export async function createSession(ctx,{table,seat=0,game:initialGame='xiangqi'
   const requestLeave=createLeaveFlow({liveXiangqi:()=>game?.id==='xiangqi'&&game.started&&!game.snapshot().result,confirm:()=>hud.confirmLeave(),leave:async()=>{const r=await(game?.leave?game.leave():ctx.life.command(table.point,'leave'));if(!r?.ok)host.error(r?.error||'network');return r;},end:reason=>machine.end(reason)});
   hud=createBoardHUD({lang,isTouch,onLeave:requestLeave,onStart:start,onGame:id=>{void changeGame(id).catch(()=>{});},onOption:option,onFallback:()=>ctx.life.open(table.id),onResign:()=>game?.resign(),onTyped:text=>{const m=game?.parseTyped?.(text);if(m)void input.play(m.from,m.to);else hud.status(copy('illegal',lang));},onDraw:async()=>{if(game?.offerDraw){const r=await game.offerDraw();if(!r.accepted)hud.status(copy('drawDeclined',lang));}},project});
   fx=createChessFX({board,camera,tier,lang,sound,hud,reducedMotion});
-  host=createBoardHost({tier,lang,isTouch,reducedMotion,now:activityNow,life:ctx.life,board,fx,hud,sound,machine,getGame:()=>game,alive:()=>!dead,changed:refresh});
+  host=createBoardHost({tier,lang,isTouch,reducedMotion,maxAnisotropy:Math.min(16,ctx.renderer?.capabilities?.getMaxAnisotropy?.()||1),now:activityNow,life:ctx.life,board,fx,hud,sound,machine,getGame:()=>game,alive:()=>!dead,changed:refresh});
   input=createBoardInput(()=>game,{select:cell=>board.select(cell),marks:refresh,illegal:cell=>{board.wiggle(cell);hud.status(copy('illegal',lang));},changed:refresh});
   // @frame
   function cameraFrame(){
@@ -94,7 +115,7 @@ export async function createSession(ctx,{table,seat=0,game:initialGame='xiangqi'
     const fov=baseFov+(framing.fov-baseFov)*u,offsetX=framing.offsetX*u,offsetY=framing.offsetY*u;let changed=false;
     if(Math.abs(camera.fov-fov)>.00001){camera.fov=fov;changed=true;}
     if(offsetX!==lastOffsetX||offsetY!==lastOffsetY||viewW!==lastViewW||viewH!==lastViewH){camera.setViewOffset(viewW,viewH,offsetX,offsetY,viewW,viewH);lastOffsetX=offsetX;lastOffsetY=offsetY;lastViewW=viewW;lastViewH=viewH;}else if(changed)camera.updateProjectionMatrix();
-    camera.updateMatrixWorld();cameraDirty=false;
+    camera.updateMatrixWorld();visibility.step(t);cameraDirty=false;
   }
   function pick(x,y){
     if(!game)return -1;ndc.set(x/viewW*2-1,1-y/viewH*2);raycaster.setFromCamera(ndc,camera);origin.copy(raycaster.ray.origin);board.boardGroup.worldToLocal(origin);board.boardGroup.getWorldQuaternion(inverse).invert();direction.copy(raycaster.ray.direction).applyQuaternion(inverse);pickPlane(game.grid,origin,direction,0,hit);if(hit.cell<0)return -1;
@@ -135,10 +156,12 @@ export async function createSession(ctx,{table,seat=0,game:initialGame='xiangqi'
   const monitor=setInterval(externalState,150);
   // @frame
   function frame(){if(dead)return;externalState();if(dead||!game)return;const t=performance.now();game.tick(activityNow());if(game.snapshot()!==snapshotRef)refresh();board.setNight(NIGHT_U.value);fx.step();board.step(t,fx.active?null:fx.clock.frozen);hud.update(game,game.snapshot(),machine.phase);}
-  frameOff=on('frame',frame);cameraOff=on('camera',cameraFrame);
+  // @frame
+  function renderFrame(){if(!dead)fx.drawOverlay(ctx.renderer);}
+  frameOff=on('frame',frame);cameraOff=on('camera',cameraFrame);cleanups.push(on('rendered',renderFrame));
   document.body.classList.add('board3d-seated');loading?.remove();
   function cleanup(reason){
-    if(dead)return;dead=true;gameTicket++;
+    if(dead)return;dead=true;gameTicket++;visibility.dispose();
     if(game?.id==='chess')try{host.store.set('host-session:'+table.id+':chess',game.snapshot());}catch{}
     fx?.dispose();sound.dispose();input?.clear();game?.dispose();board.dispose();hud?.dispose();clearInterval(monitor);frameOff?.();cameraOff?.();mountOff?.();for(const fn of cleanups)fn();
     ctx.cam.yaw=savedCam.yaw;ctx.cam.pitch=savedCam.pitch;ctx.cam.dist=savedCam.dist;camera.fov=baseFov;camera.clearViewOffset();camera.updateProjectionMatrix();
@@ -152,7 +175,7 @@ export async function createSession(ctx,{table,seat=0,game:initialGame='xiangqi'
       else {value.kingCell??={near:s.pieces.find(p=>p.kind==='k'&&p.side===game.nearSide)?.cell??85,far:s.pieces.find(p=>p.kind==='k'&&p.side===game.farSide)?.cell??4};if(!Object.hasOwn(value,'matingWord'))value.matingWord={vi:game.id==='xiangqi'?'Chiếu bí!':'Chiếu hết!',en:'Checkmate!'};}
       void fx.run(kind,value);return true;},
     freezeFx:ms=>fx.freeze(ms),project:cell=>({...project(cell)}),
-    stats(){const renderer=ctx.renderer,prior=renderer.info.autoReset;renderer.info.autoReset=false;board.root.visible=true;renderer.info.reset();renderer.render(ctx.scene,camera);const visible={...renderer.info.render};board.root.visible=false;renderer.info.reset();renderer.render(ctx.scene,camera);const hidden={...renderer.info.render};board.root.visible=true;renderer.info.autoReset=prior;return {apiVersion:1,tier,game:game?.id,visible,hidden,calls:visible.calls-hidden.calls,triangles:visible.triangles-hidden.triangles,loadedModules:[...new Set([...loadedModules,...performance.getEntriesByType('resource').filter(r=>/\/act3d\/|\/shared\/chess_rules/.test(r.name)).map(r=>new URL(r.name).pathname)])]};},
+    stats(){const renderer=ctx.renderer,prior=renderer.info.autoReset;renderer.info.autoReset=false;board.root.visible=true;renderer.info.reset();renderer.render(ctx.scene,camera);fx.drawOverlay(renderer);const visible={...renderer.info.render};board.root.visible=false;renderer.info.reset();renderer.render(ctx.scene,camera);const hidden={...renderer.info.render};board.root.visible=true;renderer.info.autoReset=prior;return {apiVersion:1,tier,game:game?.id,visible,hidden,calls:visible.calls-hidden.calls,triangles:visible.triangles-hidden.triangles,loadedModules:[...new Set([...loadedModules,...performance.getEntriesByType('resource').filter(r=>/\/act3d\/|\/shared\/chess_rules/.test(r.name)).map(r=>new URL(r.name).pathname)])]};},
   };
   try{await loadBoardFonts();const chess=await import('./chess-game.js');loadedModules.add('/js/act3d/chess-game.js');const allowed=chooseSeat(ctx.life.states.get(table.id),ctx.net?.economyAccountId?.(),online).chessAllowed;hud.available(chess.available!==false,!allowed);initialGame=initialGameChoice(initialGame,chess.available!==false,allowed);await changeGame(initialGame);updateLayout();frame();return session;}catch(error){machine.end('destroy');throw error;}
 }

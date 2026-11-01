@@ -138,5 +138,5 @@ export function createXqAdapter(host, {tableId,seat=0,online=false}, life, piece
 export async function createGame(host, options) {
   if(!context?.life)throw new Error('life_not_bound');
   const {createXqPieces}=await import('./xq-pieces.js');
-  return createXqAdapter(host,options,context.life,await createXqPieces({tier:host.tier}),{allowQA:qaAllowed()});
+  return createXqAdapter(host,options,context.life,await createXqPieces(host),{allowQA:qaAllowed()});
 }

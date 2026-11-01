@@ -45,9 +45,9 @@ export function createFxClock(now = () => performance.now()) {
 }
 // Numeric sampler used by the runner and by the allocation regression; caller owns out.
 // @frame
-export function sampleCapture(ms, reduced, out) {
+export function sampleCapture(ms, reduced, out, lift = .018) {
   out[0] = reduced ? 1 : ease('slide',(ms-120)/180);
-  out[1] = reduced ? 0 : ms < 120 ? .018*ease('lift',ms/120) : .018*(1-clamp01((ms-300)/90));
+  out[1] = reduced ? 0 : ms < 60 ? lift*ease('lift',ms/60) : lift*(1-clamp01((ms-300)/90));
   out[2] = reduced ? 0 : popHeight(ms-300);
   out[3] = reduced ? 1 : clamp01((ms-300)/420);
 }

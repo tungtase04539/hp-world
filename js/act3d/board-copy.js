@@ -1,5 +1,6 @@
 // Original bilingual copy, Phố Cảng. No quoted sayings or borrowed dialogue.
 export const COPY = {
+  loseSlip:['Thua','Lost'],
   loading:['Đang bày bàn…','Setting the table…'], leave:['Rời bàn','Leave table'], start:['Bắt đầu','Start'], again:['Ván nữa','Another game'], newGame:['Ván mới','New game'], join:['Ngồi chơi','Play'],
   xiangqi:['Cờ tướng','Xiangqi'], chess:['Cờ vua','Chess'], soon:['Cờ vua · sắp có','Chess · coming soon'], occupied:['Bàn đang có ván cờ tướng','A xiangqi game is in progress'],
   options:['Tuỳ chọn','Options'], labels:['Hán · Việt','Han · Việt'], draw:['Xin hoà','Offer draw'], resign:['Xin thua','Resign'], fallback:['Xem bàn 2D','View 2D board'],

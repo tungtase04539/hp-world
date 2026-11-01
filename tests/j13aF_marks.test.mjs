@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import * as math from '../js/act3d/board-math.js';
+import {drawMark} from '../js/act3d/textures.js';
+test('F3 occupied ring clears disc by at least 6 mm; empty dots keep their pitch size',()=>{assert.equal(typeof math.cellMarkSize,'function');assert.equal(math.cellMarkSize(.08),.08*.96);const s=math.cellMarkSize(.08,.034);assert.ok(s>=2*(.034+.009)/.9);assert.ok((.45-.09/2)*s>=.04-1e-8);});
+test('F3 xiangqi select/capture/check ink stroke is 9 percent of its quad',()=>{for(const kind of ['select','capture','check']){const strokes=[],c=new Proxy({stroke(){strokes.push(this.lineWidth);}},{get(o,k){return k in o?o[k]:()=>{};}});drawMark(c,128,kind,'day',true);assert.ok(strokes.includes(128*.09));}});
+test('F14 sixteen captured slots per side fit two centered rows',()=>{assert.equal(typeof math.capturedSlot,'function');for(const side of ['red','black','light','dark']){const out={},coords=new Set(),sign=side==='red'||side==='light'?1:-1;for(let n=0;n<16;n++){assert.equal(math.capturedSlot(n,side,out),out);assert.ok(Math.abs(out.x)<=.315+1e-8);assert.ok(Math.abs(out.x-((n%8)-3.5)*.09)<1e-8);assert.equal(out.z,sign*(n<8?.405:.455));assert.equal(out.y,0);coords.add(out.x+','+out.z);}assert.equal(coords.size,16);}});

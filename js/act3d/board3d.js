@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { stoneTexture,foldTexture,markAtlas,MARK_KINDS,installAtlas } from './textures.js';
-import { cellToLocal } from './board-math.js';
+import { cellToLocal,cellMarkSize,capturedSlot } from './board-math.js';
 import { ease,clamp01 } from './fx-timeline.js';
 const stoneGeo=new THREE.PlaneGeometry(1.2,.95).rotateX(-Math.PI/2),quadGeo=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
 const foldGeo=new THREE.BoxGeometry(.33,.006,.66).translate(.165,.003,0);
@@ -28,7 +28,23 @@ export function createBoard3D({tier,table,groundY=0,now=()=>performance.now(),re
   let pieceSet=null,grid=null,points=null,count=0,markCount=0,selected=-1,selectionAt=0,selectionFrom=0,wiggleSlot=-1,wiggleAt=0,night=false,nightU=-1,foldStart=-1,foldOpening=false,folded=false,dirty=true,marksDirty=true,muted=-1;
   let last=null,check=null,targets=[],focus=-1,checkScale=1,checkAlpha=1,effectCheck=-1,impactCell=-1,impactScale=1,impactAlpha=1,calmNear=-1,calmFar=-1,calmAlpha=1;
   originalStone.copy(stoneMat.color);
-  function bind(game){pieceSet=game.pieceSet;grid=game.grid;mutableMaterials.length=2;originalBody.clear();pieceSet.object3d.traverse(o=>{if(o.isInstancedMesh)o.userData.noCull=true;if(o.material?.color)mutableMaterials.push(o.material);});for(const mat of mutableMaterials)originalBody.set(mat,mat.color.clone());boardGroup.add(pieceSet.object3d);points=new Float32Array(grid.files*grid.ranks*2);for(let c=0;c<grid.files*grid.ranks;c++){cellToLocal(grid,c,0,tmp);points[c*2]=tmp.x;points[c*2+1]=tmp.z;}switchSurface(grid.surface);}
+  const flyingSlots=new Int16Array(2).fill(-1),flyingParts=[],flyingMatrix=new THREE.Matrix4(),hiddenMatrix=new THREE.Matrix4().makeScale(0,0,0);
+  function disposeFlying(){for(const part of flyingParts){part.mesh.removeFromParent();part.mesh.dispose();part.mesh.geometry.dispose();for(const mat of part.materials)mat.dispose();}flyingParts.length=0;flyingSlots.fill(-1);}
+  function setupFlying(){
+    const sources=[];pieceSet.object3d.traverse(o=>{if(o.isInstancedMesh)sources.push(o);});
+    for(const source of sources){const geometry=new THREE.BufferGeometry(),attributes=[];geometry.setIndex(source.geometry.index);geometry.groups=source.geometry.groups;
+      for(const [name,attribute] of Object.entries(source.geometry.attributes)){if(attribute.isInstancedBufferAttribute){const copy=new THREE.InstancedBufferAttribute(new attribute.array.constructor(2*attribute.itemSize),attribute.itemSize,attribute.normalized);geometry.setAttribute(name,copy);attributes.push({source:attribute,copy});}else geometry.setAttribute(name,attribute);}
+      const originals=Array.isArray(source.material)?source.material:[source.material],materials=originals.map(original=>{const mat=original.clone();mat.onBeforeCompile=original.onBeforeCompile;mat.customProgramCacheKey=original.customProgramCacheKey;mat.depthWrite=false;mat.transparent=true;return mat;}),mesh=new THREE.InstancedMesh(geometry,Array.isArray(source.material)?materials:materials[0],2);mesh.name='board-flying-'+source.name;mesh.renderOrder=6;mesh.visible=false;mesh.frustumCulled=false;mesh.userData.noCull=true;mesh.matrixAutoUpdate=false;mesh.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(6).fill(1),3);mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);for(let i=0;i<2;i++)mesh.setMatrixAt(i,hiddenMatrix);source.parent.add(mesh);flyingParts.push({source,mesh,attributes,originals,materials});
+    }
+  }
+  // @frame
+  function fly(slot,on){let index=-1;for(let i=0;i<2;i++)if(flyingSlots[i]===slot)index=i;if(on){if(index<0)for(let i=0;i<2;i++)if(flyingSlots[i]<0){index=i;break;}if(index>=0)flyingSlots[index]=slot;}else if(index>=0){flyingSlots[index]=-1;for(let i=0;i<flyingParts.length;i++){const part=flyingParts[i];part.mesh.setMatrixAt(index,hiddenMatrix);part.mesh.instanceMatrix.needsUpdate=true;}}for(let i=0;i<flyingParts.length;i++)flyingParts[i].mesh.visible=flyingSlots[0]>=0||flyingSlots[1]>=0;}
+  // @frame
+  function resetFlying(){for(let i=0;i<2;i++)if(flyingSlots[i]>=0)fly(flyingSlots[i],false);}
+  // @frame
+  function flyingPose(slot){let index=-1;for(let i=0;i<2;i++)if(flyingSlots[i]===slot)index=i;if(index<0)return;for(let i=0;i<flyingParts.length;i++){const part=flyingParts[i];part.mesh.matrix.copy(part.source.matrix);part.source.getMatrixAt(slot,flyingMatrix);part.mesh.setMatrixAt(index,flyingMatrix);part.mesh.instanceMatrix.needsUpdate=true;part.source.setMatrixAt(slot,hiddenMatrix);if(part.source.instanceColor){part.mesh.instanceColor.copyAt(index,part.source.instanceColor,slot);part.mesh.instanceColor.needsUpdate=true;}for(let j=0;j<part.attributes.length;j++){const attr=part.attributes[j];attr.copy.copyAt(index,attr.source,slot);attr.copy.needsUpdate=true;}for(let j=0;j<part.materials.length;j++){const mat=part.materials[j],source=part.originals[j];mat.map=source.map;mat.color.copy(source.color);if(mat.emissive){mat.emissive.copy(source.emissive);mat.emissiveMap=source.emissiveMap;mat.emissiveIntensity=source.emissiveIntensity;}}}}
+  function muteTexture(mat){if(mat.userData.boardMute)return;const uniform={value:0},compile=mat.onBeforeCompile,key=mat.customProgramCacheKey();mat.userData.boardMute=uniform;mat.onBeforeCompile=s=>{compile(s);s.uniforms.boardMute=uniform;s.fragmentShader='uniform float boardMute;\n'+s.fragmentShader;if(mat.map)s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat boardGray=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))*.9;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(boardGray),boardMute);');s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance=mix(totalEmissiveRadiance,vec3(dot(totalEmissiveRadiance,vec3(.2126,.7152,.0722))*.9),boardMute);');};mat.customProgramCacheKey=()=>key+':board-mute';mat.needsUpdate=true;}
+  function bind(game){disposeFlying();muted=-1;pieceSet=game.pieceSet;grid=game.grid;mutableMaterials.length=2;originalBody.clear();pieceSet.object3d.traverse(o=>{if(o.isInstancedMesh)o.userData.noCull=true;if(o.material?.color)mutableMaterials.push(o.material);});for(const mat of mutableMaterials){originalBody.set(mat,mat.color.clone());muteTexture(mat);}setupFlying();boardGroup.add(pieceSet.object3d);points=new Float32Array(grid.files*grid.ranks*2);for(let c=0;c<grid.files*grid.ranks;c++){cellToLocal(grid,c,0,tmp);points[c*2]=tmp.x;points[c*2+1]=tmp.z;}switchSurface(grid.surface);markMat.map=overlayMat.map=markAtlas(night,pieceSet.style==='disc');}
   function switchSurface(kind){if(kind!=='fold'&&!folded){fold.visible=false;return;}foldOpening=kind==='fold';foldStart=now();folded=foldOpening;fold.visible=true;foldMat.transparent=!!reducedMotion();foldMat.opacity=1;foldMat.needsUpdate=true;boardGroup.position.y=foldOpening?.006:0;}
   function orientation(angle){boardGroup.rotation.y=surface.rotation.y=angle;}
   function setPieces(pieces){
@@ -44,7 +60,7 @@ export function createBoard3D({tier,table,groundY=0,now=()=>performance.now(),re
   function point(cell,out){out.x=points[cell*2]||0;out.y=0;out.z=points[cell*2+1]||0;return out;}
   function finishMove(id,to){const i=slot(id);if(i<0)return;const old=meta[i];cellSlots[old.cell]=-1;meta[i]={...old,cell:to};cellSlots[to]=i;base[i*3]=points[to*2];base[i*3+2]=points[to*2+1];owned[i]=0;dirty=marksDirty=true;}
   function promote(id,kind){const i=slot(id);if(i<0)return;meta[i]={...meta[i],kind};pieceSet.setKind(i,kind,meta[i].side);yaw[i]=pieceSet.baseYaw(kind,meta[i].side);}
-  function capturedPlace(id,capturerSide,out){const i=slot(id);let n=0;for(let k=0;k<count;k++)if(captured[k]&&meta[k]?.side===meta[i]?.side)n++;out.x=(n-7.5)*.07;out.y=0;out.z=capturerSide==='red'||capturerSide==='light'?.43:-.43;return out;}
+  function capturedPlace(id,capturerSide,out){const i=slot(id);let n=0;for(let k=0;k<count;k++)if(captured[k]&&meta[k]?.side===meta[i]?.side)n++;return capturedSlot(n,capturerSide,out);}
   let gameNearSide=null;
   function setNearSide(fn){gameNearSide=fn;}
   function captureEnd(id,x,z,rx=0,ry=0,rz=0){const i=slot(id);if(i<0)return;cellSlots[meta[i].cell]=-1;captured[i]=1;owned[i]=0;base[i*3]=x;base[i*3+2]=z;restAngles[i*3]=rx;restAngles[i*3+1]=ry;restAngles[i*3+2]=rz;marksDirty=dirty=true;}
@@ -52,14 +68,14 @@ export function createBoard3D({tier,table,groundY=0,now=()=>performance.now(),re
   function wiggle(cell){wiggleSlot=cellSlots[cell];wiggleAt=now();dirty=true;}
   function updateMarks(snapshot,legal=[],cursor=-1){last=snapshot.last;check=snapshot.check;targets=legal;focus=cursor;rebuildMarks();}
   function addMark(kind,x,z,size){if(markCount>=128)return;const i=markCount++;markPositions[i*4]=x;markPositions[i*4+1]=.0012;markPositions[i*4+2]=z;markPositions[i*4+3]=size;markKinds[i]=MARK_KINDS.indexOf(kind);markOpacity[i]=1;markSlots[i]=-1;}
-  function cellMark(kind,cell,size=grid.pitchM*.96){if(cell>=0&&cell<grid.files*grid.ranks)addMark(kind,points[cell*2],points[cell*2+1],size);}
+  function cellMark(kind,cell,size){if(cell>=0&&cell<grid.files*grid.ranks){const slot=cellSlots[cell],occupied=slot>=0&&(kind==='select'||kind==='capture'||kind==='check'||kind==='calm'||kind==='last-to');addMark(kind,points[cell*2],points[cell*2+1],size??cellMarkSize(grid.pitchM,occupied?pieceSet.radiusOf(meta[slot].kind):0)*(kind==='check'?checkScale:1));}}
   function rebuildMarks(){
     if(!grid)return;markCount=0;
     for(let i=0;i<count;i++)if(alive[i]){addMark('shadow',base[i*3],base[i*3+2],pieceSet.radiusOf(meta[i].kind)*2.4);markSlots[markCount-1]=i;}
     if(last){cellMark(grid.kind==='squares'?'last-square':'last-from',last.from);cellMark(grid.kind==='squares'?'to-square':'last-to',last.to);}
     for(const target of targets)cellMark(target.capture?'capture':'legal',target.capture?target.captureCell??target.to:target.to);
     if(selected>=0)cellMark('select',meta[selected].cell);
-    if(effectCheck>=0||check){cellMark('check',effectCheck>=0?effectCheck:check.kingCell,grid.pitchM*.98*checkScale);markOpacity[markCount-1]=checkAlpha;}
+    if(effectCheck>=0||check){cellMark('check',effectCheck>=0?effectCheck:check.kingCell);markOpacity[markCount-1]=checkAlpha;}
     if(focus>=0)cellMark('cursor',focus);if(calmNear>=0){cellMark('calm',calmNear);markOpacity[markCount-1]=calmAlpha;}if(calmFar>=0){cellMark('calm',calmFar);markOpacity[markCount-1]=calmAlpha;}
     if(impactCell>=0){cellMark('impact',impactCell,grid.pitchM*impactScale);markOpacity[markCount-1]=impactAlpha;}
     marks.count=markCount;marksDirty=true;
@@ -71,6 +87,7 @@ export function createBoard3D({tier,table,groundY=0,now=()=>performance.now(),re
   function pose(i,x,y,z,rx,ry,rz,s,visible) {
     const j=i*9;poses[j]=x;poses[j+1]=y;poses[j+2]=z;poses[j+3]=rx;poses[j+4]=ry;poses[j+5]=rz;poses[j+6]=s;poses[j+7]=visible?1:0;
     pieceSet.setPose(i,x,y,z,rx,ry+yaw[i],rz,s,visible);
+    flyingPose(i);
   }
   function ghost(source){if(!pieceSet.setOpacity||count>=pieceSet.capacity||source<0)return -1;const p=meta[source];pieceSet.setKind(count,p.kind,p.side);yaw[count]=yaw[source];return count;}
   function opacity(slot,value){if(slot>=0)pieceSet.setOpacity?.(slot,value);}
@@ -97,12 +114,12 @@ export function createBoard3D({tier,table,groundY=0,now=()=>performance.now(),re
     pieceSet.commit();root.updateMatrixWorld(true);dirty=false;
   }
   function setNight(u){
-    pieceSet?.setNight?.(u);const n=u>.5;if(n!==night){night=n;markMat.map=overlayMat.map=markAtlas(n);markMat.needsUpdate=overlayMat.needsUpdate=true;}
+    pieceSet?.setNight?.(u);const n=u>.5;if(n!==night){night=n;markMat.map=overlayMat.map=markAtlas(n,pieceSet?.style==='disc');markMat.needsUpdate=overlayMat.needsUpdate=true;}
     if(Math.abs(u-nightU)>.01){nightU=u;for(const mat of tableMaterials){mat.emissiveMap=mat.map;mat.emissive.setHex(0xffffff);mat.emissiveIntensity=n?Math.min(.18,(u-.5)*.36):0;mat.needsUpdate=true;}}
   }
   // @frame
-  function mute(amount){if(!pieceSet||muted===amount)return;muted=amount;for(let i=0;i<mutableMaterials.length;i++){const mat=mutableMaterials[i],col=originalBody.get(mat),v=col.r*.2126+col.g*.7152+col.b*.0722;muteGray.setRGB(v*.9,v*.9,v*.9);mat.color.copy(col).lerp(muteGray,amount*.65);}}
-  function dispose(){root.removeFromParent();marks.dispose();overlay.dispose();fold.dispose();marksGeometry.dispose();overlayGeo.dispose();foldGeometry.dispose();stoneMat.dispose();foldMat.dispose();markMat.dispose();overlayMat.dispose();}
+  function mute(amount){if(!pieceSet||muted===amount)return;muted=amount;for(let i=0;i<mutableMaterials.length;i++){const mat=mutableMaterials[i],col=originalBody.get(mat),v=col.r*.2126+col.g*.7152+col.b*.0722;muteGray.setRGB(v*.9,v*.9,v*.9);mat.color.copy(col);if(mat.userData.boardMute)mat.userData.boardMute.value=amount*.65;if(!mat.map)mat.color.lerp(muteGray,amount*.65);}}
+  function dispose(){disposeFlying();root.removeFromParent();marks.dispose();overlay.dispose();fold.dispose();marksGeometry.dispose();overlayGeo.dispose();foldGeometry.dispose();stoneMat.dispose();foldMat.dispose();markMat.dispose();overlayMat.dispose();}
   return {apiVersion:1,root,boardGroup,stone,fold,bind,setPieces,slot,point,finishMove,promote,capturedPlace,captureEnd,setNearSide,orientation,select,wiggle,updateMarks,checkRing,impact,calm,pose,ghost,opacity,restoreOpacity,step,setNight,mute,dispose,
-    poses,base,owned,alive,meta,cellSlots,get pieceSet(){return pieceSet;},get grid(){return grid;},get selected(){return selected;},get foldStart(){return foldStart;},get surfaceY(){return root.position.y+boardGroup.position.y;},get count(){return count;}};
+    fly,resetFlying,poses,base,owned,alive,meta,cellSlots,get pieceSet(){return pieceSet;},get grid(){return grid;},get selected(){return selected;},get foldStart(){return foldStart;},get surfaceY(){return root.position.y+boardGroup.position.y;},get count(){return count;}};
 }

@@ -157,3 +157,54 @@ Geometry, texture, từ ngữ và synth tự làm theo reference; SVG có proven
 Bàn đá và mặt quân đọc rõ hơn ambient cũ; viền Tướng và glyph giữ được độ đọc trên điện thoại. Vân đá khi nhìn sát còn đều hơn mẫu thiết kế, và thân gỗ chưa có sắc độ phong phú như ảnh tham chiếu mặt quân. Ánh sáng đêm cố ý giữ bàn sáng hơn môi trường nhưng vẫn cần art review trên GPU thật. Ông cụ là mô hình sẵn có của base, còn góc cạnh; không thay nhân vật trong phạm vi này. Chưa thể đánh giá silhouette Cờ vua qua fixture hình trụ: đó là phạm vi J13b. Canvas export dùng tài nguyên hỗ trợ/blob không kèm đủ; đối chiếu định lượng bằng JSON/runtime và đối chiếu hình bằng PNG có sẵn, không tự tạo phong cách khác.
 
 STATUS: GO
+
+## J13aF
+
+Ngày 01/11/2026. Một lượt sửa theo F1–F24; bằng chứng riêng tại `/work/evidence/j13aF/`. Bản sao hộp chỉ có commit gốc `6a5bdcd` (`base`), không có ref `box/J13a` hoặc object `5f119fb7`. Bản đối chứng bất biến nằm ngoài repo ở `/work/base`; mọi so sánh mã dùng `6a5bdcd`. Không sửa engine, server, post, package, mapdata hoặc placeholder Cờ vua; không push/deploy, không cài phụ thuộc.
+
+Host, game và PieceSet vẫn `apiVersion:1`. Trường host mới duy nhất là **tùy chọn** `maxAnisotropy:number=1`; session lấy khả năng renderer, cap 16. Adapter fixture v1 không biết trường này vẫn validate, chạy bắt quân và giữ đúng `instanceColor` khi bay. Danh bạ được truyền qua hunk `initBoardBoot` sẵn có của `life.js`; `board-boot.js` còn 6.285 byte, không nạp thêm act3d/CSS trước sit.
+
+### Thay đổi và hồi quy
+
+| Finding | Nguyên nhân và thay đổi | Hồi quy trước → sau |
+|---|---|---|
+| F1 | Glyph bị minify; atlas 1024 ở TIER1–3, chỉ TIER0 512. Stroke mực .035R trước fill; trilinear + anisotropy cả khi đổi nhãn/đêm. | `j13aF_faces`: stroke/order, atlas, map anisotropy trượt base → đạt. |
+| F2 | Nhãn Việt nhỏ và bị vòng trong bó hẹp; bỏ vòng .8R, font 800, fs tối đa .62R, rộng tối đa 1.7R, cùng stroke. | Fake measureText: “Tướng” ≥1.4R, mọi từ ≤1.7R, không vòng trong; trượt → đạt. |
+| F3 | Quad cũ để vòng dưới đĩa; ô có quân dùng tối thiểu `2*(radius+.009)/.9`. Nét XQ 9% quad; thêm giới hạn `(radius+.006)/(.45-.045)` để mép trong thật sự cách quân ≥6 mm. Quad đĩa R34 =98.765 mm, vòng trong 40 mm, ngoài 48.889 mm. Chấm ô trống vẫn 76.8 mm. | `j13aF_marks`: kích thước và nét atlas trượt → đạt. |
+| F4 | Quân bay, chữ và banner ghi depth gây AO. Clone material một lần/bind, depthWrite=false, transparent; tối đa 2 slot mỗi phần geometry, order 6; thân/mặt XQ thêm 2 calls. Ẩn slot chính khi bay, trả khi chạm bàn, stop ẩn bản bay. Chữ/banner order8, alphaTest .02, không depth; layer30 vẽ riêng qua hook `rendered` sau post. Điều này còn ngăn AO của quân phía sau in lên giấy; không sửa post/main. Hook chỉ render root FX, không render lúc idle, luôn trả mask/autoClear/autoReset, cleanup gỡ hook. | Vật liệu/order/capacity/ẩn slot/stop và màu instance của adapter cũ trượt → đạt; test lớp sau post/restore cả khi renderer ném lỗi trượt → đạt. WebGL không GL error; GPU AO của quân bay cần host. |
+| F5 | Avatar local lọt vào tia đáy portrait; nhớ mask từng mesh ở sit, đặt layer1, camera tắt layer1; cleanup khôi phục mask chính xác. Không đổi pose/network avatar. | Bảy end reason trong `j13aF_seat` trượt → đạt. |
+| F6 | Host thiếu khả năng lọc texture; thêm trường tùy chọn nêu trên. | Host mặc định 1, adapter cũ validate và map nhận 8, kể cả redraw; trượt → đạt. |
+| F7 | Max-height 40dvh cắt nút result ngang; rộng300, padding12/14, bỏ cap, title18/22, elder tối đa2 dòng, nút44. | Static CSS trượt → đạt; sheet ngang 300×168,69 px, cao43,25% /diện tích15,37%, hai nút131×44 nằm trọn trong sheet, không cuộn. |
+| F8 | npc4 ghi `.visible` trong frame; ghế dùng layer cho các mesh actor, root cache, tối đa một scan/250ms; vùng xz 1.8m quanh bàn hoặc .9m quanh camera. Mảng64×128 cố định, vector/callback cấp sẵn; phục hồi actor ra khỏi vùng/scene và cleanup. | Actor di chuyển, mesh tải muộn, scan gate, bảy lý do kết thúc: trượt → đạt. CPU: mỗi bàn 202 mẫu/80s, không mẫu <1m; min Nhà hát3.082m/Tam Bạc9.298m. Kiểm lại TIER3 GPU thật ở host. |
+| F9 | Vignette chung body::after có opacity0 và xung đột interior; chuyển thành phần tử data-hud riêng, class is-on, opacity600ms; rời bàn xóa cùng root. Probe phát hiện token bg-deep ngày là kem làm ảnh sáng +6.8%; chỉ lớp vignette được grayscale/brightness .02 để đạt tối trung tính, không filter cảnh. | Selector/DOM toggle trượt → đạt; phone TIER0 opacity1 ở1300ms, luminance ngoài HUD giảm18,09% so với draw; cleanup xóa vignette. PC TIER0 opacity1, giảm19,67%; luminance tuyến tính giảm31,58%/35,32% tương ứng phone/PC. |
+| F10 | TIER1 chỉ đổi màu trắng của vật liệu nên texture vẫn rực; shader giảm diffuse/emissive (kể cả đêm) 65% về luminance×.9 trong900ms; body màu đặc cùng công thức; stop trả màu. Tất cả tier giữ “Thua” từ300 đến1600ms. | Mốc0/450/900, restore, phiếu thua300–1600 trượt → đạt; saturation chờ chốt. |
+| F11 | Draw chỉ đổi viền; dùng giấy #E9E1D2, mực #4A4038, viền teal #1B7A80, cả DOM và texture. | Ghi các màu canvas thực tế trượt → đạt. |
+| F12 | Chữ qua tone mapping/fog, vị trí phía Tướng bị cắt; tắt toneMapped/fog, đưa chữ chiếu về sông z=0. | Cờ vật liệu và z=0 trượt → đạt. Browser phát hiện bù phơi sáng HP_UNLIT_K vẫn làm giấy tối khi tắt tone mapping; shader chữ/banner bỏ riêng phép nhân này ở mọi tier vì giấy được vẽ sau post, thêm test trượt base → đạt. Probe WebGL độc lập RGB198/195/183 →255/246/230, đúng #FFF6E6, thêm đúng1 call. Tọa độ và ΔE cuối chờ chốt. |
+| F13 | Bụi và ring nhạt trên đá; ~70% hạt gỗ #8A6A44 (làm tròn theo số hạt từng tier), 10–18mm, alpha .75→0; impact bán kính ban đầu1.4R, accent alpha .6. | Tỷ lệ màu, size, opacity, radius trượt → đạt. |
+| F14 | Hàng quân bắt bắt đầu quá xa trái; hai hàng8, x−.315…+.315 cách90mm, z±.405/±.455. | Đủ16 vị trí mỗi bên trượt → đạt; assertion cũ đổi đúng z .43→.405, giữ nguyên độ chặt. Phép chiếu chờ chốt. |
+| F15 | Giấy reduced-motion cùng cao độ; 14 mảnh, 5 cao độ84–128px qua --y, xoay i×47°. | Số lượng/biến y/CSS trượt → đạt; browser TIER0 reduced-motion có14 mảnh ở84/95/106/117/128px. |
+| F16 | Hover dính trên touch; cả hai selector hover nằm trong hover:hover + pointer:fine, active .97/100ms. | Parser kiểm scope mọi hover trượt → đạt. |
+| F17 | Chữ phone/rail dưới minimum; portrait người/nút16/600, status/segment14, nhãn13; rail ≥13, status12. | CSS minimum trượt → đạt; computed portrait16/14/13px; PC/landscape13/14/13px, status phụ12px. HUD chơi15.57%/4.17%/8.40%; 0 ô chơi bị che. |
+| F18 | Padding0 và overflow cắt Esc; keycap Saira30×24, padding6/14, gap8. | CSS keycap/padding trượt → đạt; PC pill139.109×44px, keycap30×24px; inset trái keycap7px, chữ cách mép phải15px. Crop `quality/f18-pc-day.png`. |
+| F19 | Danh bạ chưa theo P7; gần≤3.5m chỉ có primary Ngồi, hàng icon40/name16/sub14/distance data/pill teal; records hai tile, wins28/32 tabular, caption local. DOM textContent và path tĩnh. | Test DOM thật của builder trượt → đạt, gồm primary/row/tile/caption; ảnh trước/sau chờ chốt. |
+| F20 | `minimizeActivity()` ở `js/ui3/activity-overlay.js:74` tạo `#activityMinimized`, icon activities trông như lịch và tên ván. Thêm selector vào hide list khi ngồi. | Static hide selector trượt → đạt; gọi minimizeActivity thật khi ngồi, chip có visibility:hidden và pointer-events:none. |
+| F21 | Ống đỏ trơn; map canvas body #C8321F, band vàng6mm ở70%, rim kem; cylinder openEnded R11×H60mm, đĩa kem lùi3mm ghép cùng draw. | Map/dimensions/open wall/floor trượt → đạt; ảnh win1200ms chờ chốt. |
+| F22 | Nâng cố định18mm xuyên quân chắn; tính chiều cao lớn nhất trên đường +6mm một lần khi chạy nước, tối thiểu18mm, nâng hết trong60ms, hạ ở impact. | Pháo qua bình phong ở60/120/200/299ms trượt → đạt. |
+| F23 | `t.todo` che lỗi perft; xóa nhánh đó, giữ diagnostic/assert.equal. | Mutate kỳ vọng44→45: base exit0 (TODO), sau sửa exit1; test gate trượt → đạt. Perft thật44/1920/79666 đạt. |
+| F24 | Tránh tên evidence trùng/case collision; bằng chứng dùng tên thường riêng, checkpoint đánh số, không tự đóng archive. | Audit danh sách/hash cuối chờ chốt. |
+
+### Kiểm thử đang chốt
+
+34 regression mới đều trượt trên base và đạt trên nhánh sửa (`logs/regressions-base-overlay-final.log`: 0/34; `logs/j13af-overlay-final.log`: 114/114 gồm 80 test J13a). Test cũ đổi tọa độ quân bắt cũng được chạy riêng trên base: 6 đạt /1 trượt, đúng assertion z mới. Perft được kiểm bằng mutation kỳ vọng44→45, không chỉ bằng engine đang đúng. Không thêm skip/todo hoặc nới assertion.
+
+Ba lệnh bắt buộc đã chạy: J13a/J13aF **114 đạt /0 lỗi**; chín suite cũ **39 đạt /1 lỗi** (base39/1); toàn repo **839 đạt /15 lỗi /2 skip cũ** (base805/15/2). `test-comparison-overlay-final.json` xác nhận danh sách lỗi giống hệt ở cả hai nhóm. Các lỗi base gồm lịch sử git thiếu, mock DOM `dots.append`, assertion nhãn EN/provenance cũ, thiếu ws/PGlite/sharp/PowerShell/Chrome Windows, canvas mock thiếu image data; raw ở `logs/base-full.log`, `logs/targeted-base-context.log` và `logs/{j13af,targeted,full}-overlay-final.log`.
+
+Allocation guard 10.000 frame dưới `node --expose-gc` cùng static `// @frame` đạt; retained −6.880 byte, dưới ngưỡng 64 KiB. Shader preview kiểm GL error0 ở capture/check/win/lose; một request favicon của trang preview độc lập bị404, không coi là chứng nhận network game. Chỉ kiểm chức năng, cấu trúc calls/triangles trên SwiftShader, không dùng FPS/thời gian khung để kết luận hiệu năng.
+
+### Đối chiếu thiết kế và host checks
+
+Đã mở Main/P3/P7 dưới dạng HTML trong Chromium và lưu cả bản export thô lẫn bản render đã nối `sc-for`/blob bằng chính dữ liệu và asset đính kèm. Không sửa attachment, không lấy hình/font ngoài. Bản thiết kế cũ có chữ sông và tab gộp; sản phẩm giữ quyết định chủ dự án: sông trống, ba tab, hai trò trên cùng bàn. Ảnh thô/resolved nằm trong `quality/p{1,3,7}-{artboard,resolved}.png`.
+
+Host checks còn cần Claude: AO của quân bay/chữ/banner trên GPU thật TIER2–3; độ sắc glyph/nhãn khi anisotropy≥8 trên điện thoại/PC thật; NPC exclusion ở TIER3 thật; hình học world full và first-sit ≤1.5s trên máy thật. Hộp chỉ có asset lite, URL full thiếu được server QA ánh xạ sang đúng lite và ghi lại, không thay asset trong repo.
+
+STATUS: NO-GO: đang hoàn tất ảnh và số đo trình duyệt J13aF.

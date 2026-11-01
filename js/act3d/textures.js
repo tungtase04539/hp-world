@@ -25,14 +25,17 @@ export function drawXiangqiFace(ctx, size, opts) {
   // carved groove, outer ring, inner ring
   ctx.lineWidth = R * .02; ctx.strokeStyle = '#8E6A3E'; ctx.beginPath(); ctx.arc(c, c, R * .965, 0, Math.PI * 2); ctx.stroke();
   ctx.strokeStyle = col; ctx.lineWidth = R * .035; ctx.beginPath(); ctx.arc(c, c, R * .93 - R * .0175, 0, Math.PI * 2); ctx.stroke();
-  ctx.globalAlpha = .8; ctx.lineWidth = R * .018; ctx.beginPath(); ctx.arc(c, c, R * .8, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+  if (opts.label !== 'viet') { ctx.globalAlpha = .8; ctx.lineWidth = R * .018; ctx.beginPath(); ctx.arc(c, c, R * .8, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; }
   ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.strokeStyle = col; ctx.lineWidth = R * .035;
   if (opts.label === 'viet') {
-    let fs = R * .44; ctx.font = `700 ${fs}px "Be Vietnam Pro", sans-serif`;
-    const wdt = ctx.measureText(opts.vi).width; if (wdt > R * 1.5) { fs *= R * 1.5 / wdt; ctx.font = `700 ${fs}px "Be Vietnam Pro", sans-serif`; }
+    let fs = R * .62; ctx.font = `800 ${fs}px "Be Vietnam Pro", sans-serif`;
+    fs = Math.min(R * .62, 1.7 * R / ctx.measureText(opts.vi).width * fs); ctx.font = `800 ${fs}px "Be Vietnam Pro", sans-serif`;
+    ctx.strokeText(opts.vi, c, c + R * .03);
     ctx.fillText(opts.vi, c, c + R * .03);
   } else {
     ctx.font = `900 ${R * 1.02}px "Noto Serif TC Chess", serif`;
+    ctx.strokeText(opts.glyph, c, c + R * .04);
     ctx.fillText(opts.glyph, c, c + R * .04);
   }
   if (opts.general) { ctx.strokeStyle='#C9A23A'; ctx.lineWidth=R*.026; ctx.beginPath(); ctx.arc(c,c,R*.985,0,Math.PI*2); ctx.stroke(); }
@@ -88,16 +91,16 @@ export function drawChessBoard(ctx, s) {
 // Board marks, drawn as decals (transparent canvas, MeshBasicMaterial, depthWrite false, y + 1 mm).
 // theme: 'day'|'night'. kind: 'select'|'legal'|'capture'|'last-from'|'last-to'|'check'
 export const MARK_COLORS = { day: { select: '#CF2B1B', legal: '#1B7A80', capture: '#CF2B1B', last: '#F6B93B', check: '#B3261E', halo: '#FFF6E6' }, night: { select: '#FFB347', legal: '#3DD6C6', capture: '#FFB347', last: '#FFD27A', check: '#FF5A4D', halo: '#0E1B2A' } };
-export function drawMark(ctx, s, kind, theme = 'day') {
+export function drawMark(ctx, s, kind, theme = 'day', disc = false) {
   const C = MARK_COLORS[theme], c = s / 2;
   ctx.clearRect(0, 0, s, s); ctx.lineCap = 'round';
   const ring = (rad, wdt, col, dash) => { ctx.setLineDash(dash || []); ctx.lineWidth = wdt + 4; ctx.strokeStyle = C.halo; ctx.globalAlpha = .7; ctx.beginPath(); ctx.arc(c, c, rad, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; ctx.lineWidth = wdt; ctx.strokeStyle = col; ctx.stroke(); ctx.setLineDash([]); };
   if (kind === 'legal') { ctx.fillStyle = C.halo; ctx.beginPath(); ctx.arc(c, c, s * .16, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = C.legal; ctx.beginPath(); ctx.arc(c, c, s * .12, 0, Math.PI * 2); ctx.fill(); }
-  else if (kind === 'select') ring(s * .44, s * .06, C.select);
-  else if (kind === 'capture') { ring(s * .44, s * .08, C.capture); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; ctx.fillStyle = C.capture; ctx.beginPath(); ctx.arc(c + Math.cos(a) * s * .44, c + Math.sin(a) * s * .44, s * .05, 0, Math.PI * 2); ctx.fill(); } }
+  else if (kind === 'select') ring(s * (disc?.45:.44), s * (disc?.09:.06), C.select);
+  else if (kind === 'capture') { ring(s * (disc?.45:.44), s * (disc?.09:.08), C.capture); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; ctx.fillStyle = C.capture; ctx.beginPath(); ctx.arc(c + Math.cos(a) * s * .44, c + Math.sin(a) * s * .44, s * .05, 0, Math.PI * 2); ctx.fill(); } }
   else if (kind === 'last-from') ring(s * .36, s * .04, C.last, [s * .07, s * .06]);
   else if (kind === 'last-to') { ctx.fillStyle = C.last; ctx.globalAlpha = .28; ctx.beginPath(); ctx.arc(c, c, s * .47, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }
-  else if (kind === 'check') ring(s * .45, s * .07, C.check);
+  else if (kind === 'check') ring(s * .45, s * (disc?.09:.07), C.check);
 }
 
 // Calligraphy-style banner word for effects ("Chiếu!", "Chiếu bí!", "Thắng!", "Thua").
@@ -105,7 +108,7 @@ export function drawMark(ctx, s, kind, theme = 'day') {
 export function drawEffectWord(word, style, scale = 1) {
   const cv = document.createElement('canvas'), W = Math.round(512 * scale), H = Math.round(200 * scale); cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d');
-  const fill = style === 'win' ? '#F6B93B' : style === 'lose' ? '#E9E1D2' : '#FFF6E6', ink = style === 'win' ? '#2A1B17' : style === 'lose' ? '#4A4038' : '#B3261E', edge = style === 'win' ? '#CF2B1B' : style === 'draw' ? '#1B7A80' : style === 'lose' ? '#9A8E80' : '#CF2B1B';
+  const muted = style === 'lose' || style === 'draw', fill = style === 'win' ? '#F6B93B' : muted ? '#E9E1D2' : '#FFF6E6', ink = style === 'win' ? '#2A1B17' : muted ? '#4A4038' : '#B3261E', edge = style === 'win' ? '#CF2B1B' : style === 'draw' ? '#1B7A80' : style === 'lose' ? '#9A8E80' : '#CF2B1B';
   ctx.fillStyle = fill; ctx.strokeStyle = edge; ctx.lineWidth = 8 * scale;
   const x = 16 * scale, y = 24 * scale, w = W - 32 * scale, h = H - 48 * scale;
   ctx.beginPath(); ctx.moveTo(x + 18 * scale, y); ctx.lineTo(x + w - 18 * scale, y); ctx.lineTo(x + w, y + h / 2); ctx.lineTo(x + w - 18 * scale, y + h); ctx.lineTo(x + 18 * scale, y + h); ctx.lineTo(x, y + h / 2); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -121,7 +124,7 @@ let fontsReady = null;
 export function loadBoardFonts() {
   if (!fontsReady) fontsReady = Promise.all([
     document.fonts.load('900 64px "Noto Serif TC Chess"', '帥將仕士相象俥車炮砲傌馬兵卒'),
-    document.fonts.load('700 32px "Be Vietnam Pro"'), document.fonts.load('700 32px "Saira Condensed"'),
+    document.fonts.load('800 32px "Be Vietnam Pro"'), document.fonts.load('700 32px "Saira Condensed"'),
     document.fonts.load('800 64px "Baloo 2"'),
   ]).then(() => { document.fonts.addEventListener('loadingdone', () => { for (const draw of redraws) draw(); }); });
   return fontsReady;
@@ -135,7 +138,7 @@ export function canvasTexture(key, width, height, paint) {
 }
 export const FACE_KEYS = ['K','A','E','R','C','H','P','k','a','e','r','c','h','p'];
 export function faceAtlas(tier, labels='han', night=false) {
-  const size=tier>=2?1024:512, cell=size/4;
+  const size=tier>=1?1024:512, cell=size/4;
   return canvasTexture('faces:'+size+':'+labels+':'+night,size,size,ctx=>{
     FACE_KEYS.forEach((key,i)=>{ctx.save();ctx.translate(i%4*cell,Math.floor(i/4)*cell);drawXiangqiFace(ctx,cell,{glyph:GLYPHS[key],vi:PIECES[key.toLowerCase()],side:side(key),label:labels,night,general:key.toLowerCase()==='k'});ctx.restore();});
   });
@@ -143,15 +146,15 @@ export function faceAtlas(tier, labels='han', night=false) {
 export function stoneTexture(tier) { const w=tier>=2?1024:512;return canvasTexture('stone:'+w,w,Math.round(w*.95/1.2),drawXiangqiBoard); }
 export function foldTexture(tier) { const s=tier>=2?1024:512;return canvasTexture('fold:'+s,s,s,drawChessBoard); }
 export const MARK_KINDS=['select','legal','capture','last-from','last-to','check','cursor','shadow','last-square','to-square','calm','impact'];
-export function markAtlas(night=false) {
-  return canvasTexture('marks:'+night,512,384,ctx=>{
+export function markAtlas(night=false,disc=true) {
+  return canvasTexture('marks:'+night+':'+disc,512,384,ctx=>{
     for(let i=0;i<MARK_KINDS.length;i++){
       const tile=document.createElement('canvas');tile.width=tile.height=128;const g=tile.getContext('2d'),kind=MARK_KINDS[i],C=MARK_COLORS[night?'night':'day'];
       if(kind==='shadow'){const grad=g.createRadialGradient(64,64,24,64,64,62);grad.addColorStop(0,'rgba(20,14,9,.28)');grad.addColorStop(1,'rgba(20,14,9,0)');g.fillStyle=grad;g.fillRect(0,0,128,128);}
       else if(kind==='cursor'){g.strokeStyle=C.teal||C.legal;g.lineWidth=5;g.setLineDash([12,6]);g.strokeRect(10,10,108,108);}
       else if(kind==='last-square'||kind==='to-square'){g.fillStyle=C.last;g.globalAlpha=kind==='last-square'?.35:.28;g.fillRect(0,0,128,128);}
-      else if(kind==='calm'){g.strokeStyle=C.legal;g.lineWidth=7;g.beginPath();g.arc(64,64,56,0,Math.PI*2);g.stroke();}
-      else drawMark(g,128,kind==='impact'?'select':kind,night?'night':'day');
+      else if(kind==='calm'){g.strokeStyle=C.legal;g.lineWidth=disc?128*.09:7;g.beginPath();g.arc(64,64,disc?128*.45:56,0,Math.PI*2);g.stroke();}
+      else drawMark(g,128,kind==='impact'?'select':kind,night?'night':'day',disc);
       ctx.drawImage(tile,i%4*128,Math.floor(i/4)*128);
     }
   });
@@ -166,6 +169,7 @@ export function wordTexture(word,style,tier) {
 export function dustTexture() {
   return canvasTexture('dust',64,64,ctx=>{const g=ctx.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,.8)');g.addColorStop(.4,'rgba(255,255,255,.5)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(0,0,64,64);});
 }
+export function tubeTexture(){return canvasTexture('paper-tube',128,512,(ctx,w,h)=>{ctx.fillStyle='#C8321F';ctx.fillRect(0,0,w,h);ctx.fillStyle='#F2B53A';ctx.fillRect(0,h*.25,w,h*.1);ctx.fillStyle='#FFF1DC';ctx.fillRect(0,0,w,h/30);});}
 // Instance atlas UVs: separate from world geometry so one draw covers every face/mark.
 export function installAtlas(material, columns, rows) {
   material.onBeforeCompile = shader => {

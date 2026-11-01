@@ -33,7 +33,7 @@ test('reduced capture cross-fades slots without lift, slide or dust',async()=>{
  f.fx.run('capture',{pieceId:'p64',from:64,to:1,capture:{pieceId:'p1',cell:1},also:[]});f.fx.freeze(75);f.board.step(75);
  assert.ok(Math.abs(opacity.getX(m)-.5)<1e-6);assert.ok(Math.abs(opacity.getX(v)-.5)<1e-6);assert.equal(f.board.poses[m*9+1],0);assert.equal(f.board.poses[v*9+1],0);
  assert.ok(Math.abs(f.board.poses[m*9+2]+.36)<1e-6);assert.ok(Math.abs(f.board.poses[32*9+2]-.2)<1e-6);assert.equal(opacity.getX(32),.5);
- f.fx.freeze(150);f.board.step(150);assert.equal(opacity.getX(v),1);assert.ok(Math.abs(f.board.poses[v*9+2]-.43)<1e-6);f.dispose();
+ f.fx.freeze(150);f.board.step(150);assert.equal(opacity.getX(v),1);assert.ok(Math.abs(f.board.poses[v*9+2]-.405)<1e-6);f.dispose();
 });
 test('reduced illegal move blinks opacity and selection never lifts',async()=>{
  const f=await setup(true),slot=f.board.slot('p64'),faces=f.pieceSet.object3d.getObjectByName('xq-faces');f.board.select(64);f.board.wiggle(64);f.board.step(75);

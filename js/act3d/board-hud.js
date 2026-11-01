@@ -24,7 +24,8 @@ export function createBoardHUD({lang='vi',isTouch,onLeave,onStart,onGame,onOptio
   button(confirmButtons,tr('stay'),()=>confirmEnd(false));button(confirmButtons,tr('confirm'),()=>confirmEnd(true),'b3-primary');confirm.append(confirmButtons);root.append(confirm);
   const promotion=node('section','b3-promotion');promotion.hidden=true;promotion.setAttribute('aria-label',tr('promotion'));root.append(promotion);
   function cancelPromotion(){promotion.hidden=true;const r=promotionResolve;promotionResolve=null;r?.(null);}
-  const word=node('div','b3-effect-word');word.hidden=true;word.setAttribute('role','status');const papers=node('div','b3-paper');papers.hidden=true;for(let i=0;i<12;i++){const p=node('i');p.style.setProperty('--i',i);papers.append(p);}root.append(word,papers);
+  const vignette=node('div','b3-vignette');vignette.setAttribute('aria-hidden','true');root.append(vignette);
+  const word=node('div','b3-effect-word');word.hidden=true;word.setAttribute('role','status');const papers=node('div','b3-paper');papers.hidden=true;for(let i=0;i<14;i++){const p=node('i');p.style.setProperty('--i',i);p.style.setProperty('--y',(84+i*37%5*11)+'px');papers.append(p);}root.append(word,papers);
   const live=node('span','b3-sr');live.setAttribute('aria-live','polite');live.setAttribute('aria-atomic','true');root.append(live);
   let current=null,busy=false,thinking=false,statusText='',nearClock='',farClock='',turn='',snapshotRef=null,lastPhase='',nearSecond=-2,farSecond=-2,paperFreeze=null,chessAvailable=false,chessBlocked=false;
   function renderOptions(game){fields.replaceChildren();for(const option of game.options){const group=node('section','b3-option');group.append(node('h3','',option.label[lang]));const values=node('div','b3-segment');for(const [value,label]of option.values){const b=button(values,label[lang],()=>{onOption(option.key,value);for(const button of values.children)button.setAttribute('aria-pressed',String(button===b));});b.setAttribute('aria-pressed',String(option.value===value));}group.append(values);fields.append(group);}}
@@ -56,7 +57,7 @@ export function createBoardHUD({lang='vi',isTouch,onLeave,onStart,onGame,onOptio
     cancelPromotion,outside(target){if(promotionResolve&&!promotion.contains(target)){cancelPromotion();return true;}return false;},escape,
     effectWord(text,style,shown){word.hidden=!shown;if(!shown)return;word.className='b3-effect-word b3-word-'+style;word.replaceChildren(icon(style==='win'?'xiangqi':'alert'),document.createTextNode(text));},
     freezeEffects(ms){paperFreeze=ms;for(let i=0;i<papers.children.length;i++){const p=papers.children[i];p.style.animationPlayState=ms==null?'':'paused';p.style.animationDelay=ms==null?'':(-Math.max(0,Math.min(899,ms-800))+i*18)+'ms';}},
-    paper(show,reduce){papers.hidden=!show;papers.classList.toggle('is-still',reduce);},vignette(on){document.body.classList.toggle('board3d-muted',on);},
+    paper(show,reduce){papers.hidden=!show;papers.classList.toggle('is-still',reduce);},vignette(on){vignette.classList.toggle('is-on',on);},
     dispose(){cancelPromotion();confirmEnd(false);root.remove();document.body.classList.remove('board3d-muted');},
   };
 }
