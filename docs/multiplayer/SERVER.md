@@ -2314,6 +2314,13 @@ sẵn có ở mốc — chạy riêng qua), `tests/net` **329/329**, `tests/page
   ERROR trả trực tiếp từ query COMMIT, không kèm lỗi kết nối, chứng minh giao dịch bị từ chối; sự kiện lỗi client
   có SQLSTATE, kể cả FATAL/PANIC, vẫn cần đối chiếu watermark. Giao dịch kế tiếp đọc watermark của writer trên chính kết nối
   đó: bỏ lô bất định đã nằm trong watermark, cho phép gộp phần còn lại. Không gộp/đổi sequence của lô bất định hoặc đang ghi.
+  Đọc watermark bằng **upsert khoá** (`RESOLVE_WATERMARK_SQL`: `INSERT … VALUES($1,1) ON CONFLICT DO UPDATE SET
+  sequence=persist_writers.sequence RETURNING sequence,(xmax=0) AS inserted`), KHÔNG dùng SELECT thường: backend cũ có thể
+  còn đang COMMIT trên kết nối đã đứt; SELECT thấy watermark cũ ⇒ gộp lại lô đó ⇒ cộng giây hai lần (tái hiện PG17 thật,
+  2.100 phiên). Upsert chờ giao dịch cũ (chờ unique-index nếu là INSERT đầu, khoá dòng nếu là UPDATE); `inserted` = chưa
+  có receipt ⇒ xoá placeholder, watermark 0. `SELECT … FOR UPDATE` không đủ vì không chờ INSERT đầu chưa commit.
+  Lỗi ghi spool tràn khi đang chạy chỉ log `persist overflow spool failed` (đếm), giữ `spooling` để capture sau thử lại,
+  flush vẫn tới DB. `createSessions` không có `spoolFile` (test/công cụ) thì bỏ spool khi đang chạy, không ghi vào `server/data`.
   `PENDING_COMPACT_ROWS=4000` / `PENDING_COMPACT_BATCHES=8`: vượt một ngưỡng thì gộp mọi lô chắc chắn chưa áp thành
   một lô có sequence mới, cộng giây theo tài khoản + ngày VN, lấy vị trí mới nhất. Với 1.000 phiên cùng ngày và lỗi
   trước COMMIT, **≤4.000 hàng pending sau mỗi capture/flush**, thay vì 2 triệu hàng sau 2.000 flush; một lượt gộp có

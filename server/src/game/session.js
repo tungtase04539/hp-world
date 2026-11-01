@@ -37,6 +37,11 @@ export const PENDING_COMPACT_ROWS = 4000;
 export const PENDING_COMPACT_BATCHES = 8;
 export const PENDING_HARD_ROWS = 10000;
 export const PENDING_HARD_BATCHES = 32;
+// Lost-ACK resolution: a locking upsert, never a plain SELECT (see flush()). The placeholder value 1 satisfies
+// CHECK (sequence > 0); `inserted` tells the caller that no receipt existed so it can remove the placeholder.
+export const RESOLVE_WATERMARK_SQL = `INSERT INTO persist_writers (writer_id, sequence) VALUES ($1, 1)
+  ON CONFLICT (writer_id) DO UPDATE SET sequence = persist_writers.sequence
+  RETURNING sequence, (xmax = 0) AS inserted`;
 
 let SID = 0;
 
@@ -103,7 +108,9 @@ export class Session {
 
 // deps: object whose (possibly lazy getter) properties resume / vehicles / queue are the other services (optional)
 // idleS: seconds without a move/ACTION/CHAT before an active second counts as "standing still" (TRUST_IDLE_S, §0.1).
-export function createSessions({ log, metrics, bus, db, now = () => performance.timeOrigin + performance.now(), deps = {}, tickHz = TICK_HZ, snapHz = SNAP_HZ, idleS = 120, spoolFile = persistSpoolPath() }) {
+export function createSessions({ log, metrics, bus, db, now = () => performance.timeOrigin + performance.now(), deps = {}, tickHz = TICK_HZ, snapHz = SNAP_HZ, idleS = 120, spoolFile = null }) {
+  // spoolFile: production passes persistSpoolPath(config). Without one (tests, tools) the running-time overflow
+  // spool is skipped instead of writing a stray file into the checkout's server/data.
   const world = new World();
   const byAccount = new Map();
   const active = [];             // sessions receiving snapshots (swap-remove via s._ai)
@@ -175,9 +182,16 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
     }
     // Distinct account/day rows cannot be discarded to meet a RAM target. Protect that irreducible queue (or
     // a protected in-flight prefix) on disk now, and refresh it on every capture until the queue drains.
-    if (spooling || pendingRows() >= PENDING_HARD_ROWS || pending.length >= PENDING_HARD_BATCHES) {
-      writePersistSpool(spoolFile, pending);
-      spooling = pending.length > 0;
+    if (spoolFile && (spooling || pendingRows() >= PENDING_HARD_ROWS || pending.length >= PENDING_HARD_BATCHES)) {
+      // A disk failure must not turn the backstop into a liveness failure: keep `spooling` so the next capture
+      // retries, and let the caller continue to the DB write (which drains the queue once the DB recovers).
+      try {
+        writePersistSpool(spoolFile, pending);
+        spooling = pending.length > 0;
+      } catch {
+        spooling = true;
+        log?.error('persist overflow spool failed', { batches: pending.length, rows: pendingRows() });
+      }
     }
     if (!pending.length) thresholdWarned = false;
   }
@@ -465,8 +479,16 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
           if (db?.driver) {
             await flushRows(db, [], now(), { outcome, prepare: async q => {
               if (ambiguous.size) {
-                const receipt = await q.one('SELECT sequence FROM persist_writers WHERE writer_id=$1', [writerId]);
-                const watermark = Number(receipt?.sequence || 0);
+                // A plain SELECT would read the OLD watermark while the ambiguous transaction is still committing
+                // on its dead connection; compaction would then re-apply it. The upsert waits for that transaction
+                // (unique-index wait for a first INSERT, row lock for an UPDATE) and returns the committed value.
+                const receipt = await q.one(RESOLVE_WATERMARK_SQL, [writerId]);
+                let watermark = Number(receipt?.sequence || 0);
+                if (receipt?.inserted) {
+                  // No committed receipt: the placeholder must not count as one (the batch receipt below re-inserts).
+                  await q.query('DELETE FROM persist_writers WHERE writer_id=$1', [writerId]);
+                  watermark = 0;
+                }
                 forget([...ambiguous].filter(b => b.sequence <= watermark));
                 ambiguous.clear(); // Every remaining uncertain batch is now known to be unapplied.
               }
@@ -529,7 +551,8 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
           await new Promise(resolve => setTimeout(resolve, Math.min(left, 25 * 2 ** Math.min(attempts - 1, 4))));
         }
         if (pending.length) {
-          writePersistSpool(file, pending);
+          if (!spoolFile) throw new Error('persist shutdown spool path missing');
+          writePersistSpool(spoolFile, pending);
           log.warn('persist shutdown spooled', { batches: pending.length, rows: pending.reduce((n, b) => n + b.rows.length, 0) });
         }
         mgr.stopped = true;

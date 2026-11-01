@@ -9770,6 +9770,16 @@ CITYX dùng lưới 450 m; cờ URL `cityx=1` mới bật. `js/cityx_policy.js` 
   watermark giữ nguyên; lỗi đĩa được báo và giữ queue. Hồi quy gồm 2.000 flush ×1.000 phiên, lost ACK+500 lần lỗi,
   COMMIT không land, capture trong lúc transaction treo, overflow crash/replay và tín hiệu cả hai driver.
 
+- **2026-11-01 J6F rà soát (rev/J6F):** Đọc watermark khi có lô bất định PHẢI là upsert khoá
+  (`RESOLVE_WATERMARK_SQL` trong session.js), không phải `SELECT sequence FROM persist_writers`: PG17 thật + proxy TCP +
+  constraint trigger ngủ 4 s lúc COMMIT, 2.100 phiên, cắt socket khi backend cũ còn đang commit ⇒ SELECT thấy watermark
+  cũ, gộp lô bất định với lô mới (>4.000 hàng) rồi COMMIT cũ land ⇒ play_seconds 6 thay vì 4. Upsert
+  `INSERT … VALUES($1,1) ON CONFLICT (writer_id) DO UPDATE SET sequence=persist_writers.sequence RETURNING sequence,(xmax=0)
+  AS inserted` chờ giao dịch cũ (unique-index wait/row lock); placeholder 1 vì CHECK (sequence>0) chạy TRƯỚC kiểm xung đột;
+  `inserted` ⇒ xoá placeholder, watermark 0. `SELECT … FOR UPDATE` không chờ INSERT đầu chưa commit. Lỗi ghi spool tràn
+  (EIO/ENOSPC) không được ném khỏi `_capture`/flush: log đếm, giữ `spooling`, flush vẫn tới DB. Không truyền `spoolFile`
+  thì bỏ spool khi chạy (trước đây mặc định ghi vào `server/data` của checkout). Hồi quy: 4 ca mới trong j6_pending_bound.
+
 - **2026-10-31 J6F F4:** `riders_regress` dùng `REJOIN_KEEP_M` cho fresh rejoin: giữ 0,25 m, snap 5 m, corrEpoch/v về 0.
   Giữ nguyên ca far và RESUME; `REJOIN_SNAP_M` chỉ là ngưỡng thông báo client và vẫn kiểm dung sai mẫu fresh-spawn.
   Không sửa bot/client/constants; test cũ giữ 11 m trượt trên J6, bản cập nhật siết kiểm đạt 7/7.

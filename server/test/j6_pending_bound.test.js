@@ -8,13 +8,13 @@ import { migrate } from '../src/db/migrate.js';
 import { createServices } from '../src/app.js';
 import { createMetrics } from '../src/metrics.js';
 import { nullLogger } from '../src/log.js';
-import { createSessions, register } from '../src/game/session.js';
-import { replayPersistSpool, vnDay } from '../src/game/persist.js';
+import { createSessions, register, RESOLVE_WATERMARK_SQL } from '../src/game/session.js';
+import { persistSpoolPath, replayPersistSpool, vnDay } from '../src/game/persist.js';
 
-async function fixture(t, count) {
+async function fixture(t, count, { spool = file => file } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-j6-bound-'));
   const db = await createDb({ driver: 'pglite', pgliteDir: 'memory' });
-  const metrics = createMetrics({ processMetrics: false }), warnings = [];
+  const metrics = createMetrics({ processMetrics: false }), warnings = [], errors = [];
   t.after(async () => { metrics.stop(); await db.close(); fs.rmSync(dir, { recursive: true, force: true }); });
   await migrate(db);
   const ids = (await db.query("INSERT INTO accounts(kind) SELECT 'guest' FROM generate_series(1,$1) RETURNING id", [count])).rows.map(r => r.id);
@@ -22,8 +22,9 @@ async function fixture(t, count) {
     SELECT id, 'J6_'||n, (n%10000)::integer, 'J6_'||n FROM unnest($1::uuid[]) WITH ORDINALITY AS v(id,n)`, [ids]);
   let time = Date.parse('2026-10-01T05:00:00Z');
   const file = path.join(dir, 'persist-rows.jsonl');
-  const bus = { emit() {}, on() {} }, log = { ...nullLogger, warn: (message, counts) => warnings.push({ message, counts }) };
-  const sessions = createSessions({ db, metrics, bus, log, now: () => time, spoolFile: file });
+  const bus = { emit() {}, on() {} }, log = { ...nullLogger, warn: (message, counts) => warnings.push({ message, counts }),
+    error: (message, counts) => errors.push({ message, counts }) };
+  const sessions = createSessions({ db, metrics, bus, log, now: () => time, spoolFile: spool(file, dir) });
   const players = ids.map(id => { const s = sessions.create(id); s.ready = true; return s; });
   const capture = async (step, day = 0) => {
     time = Date.parse('2026-10-01T05:00:00Z') + day * 86400000;
@@ -34,7 +35,7 @@ async function fixture(t, count) {
     }
     return sessions.flush();
   };
-  return { db, ids, sessions, metrics, warnings, capture, file, dir, bus, log, now: () => time };
+  return { db, ids, sessions, metrics, warnings, errors, capture, file, dir, bus, log, now: () => time };
 }
 
 function refused(outcome) {
@@ -174,4 +175,75 @@ test('hard overflow spools while running; restart without graceful shutdown repl
   fs.writeFileSync(f.file, saved, { mode: 0o600 });
   await replayPersistSpool(f.db, f.file);
   await assertTotals(f, 54, 27, 27);
+});
+
+test('lost-ACK resolution reads the watermark with a locking upsert, never a plain SELECT', async t => {
+  // Real PG: a plain SELECT sees the old watermark while the ambiguous transaction is still committing on its dead
+  // connection; compaction then re-applied it (double play seconds). The upsert waits for that transaction.
+  assert.match(RESOLVE_WATERMARK_SQL, /^INSERT INTO persist_writers/);
+  assert.match(RESOLVE_WATERMARK_SQL, /ON CONFLICT \(writer_id\) DO UPDATE SET sequence = persist_writers\.sequence/);
+  assert.match(RESOLVE_WATERMARK_SQL, /RETURNING sequence, \(xmax = 0\) AS inserted/);
+  const f = await fixture(t, 10), tx = f.db.tx;
+  f.db.tx = async (fn, outcome) => {
+    await tx(fn, outcome);
+    outcome.commitReplied = false;
+    throw new Error('fixture lost ACK');
+  };
+  await f.capture(1);
+  assert.equal(f.metrics.get('persist_pending_ambiguous_batches').get(), 1);
+  const seen = [];
+  f.db.tx = (fn, outcome) => tx(q => fn({ ...q,
+    one: (sql, args) => { seen.push(sql); return q.one(sql, args); },
+    query: (sql, args) => { seen.push(sql); return q.query(sql, args); } }), outcome);
+  await f.capture(2);
+  assert.equal(seen[0], RESOLVE_WATERMARK_SQL, 'the first statement of the resolving transaction is the locking upsert');
+  assert.ok(!seen.some(sql => /^\s*SELECT[^]*persist_writers/i.test(sql)), 'no plain SELECT of the watermark');
+  await assertTotals(f, 4, 2, 2);
+  assert.equal(Number((await f.db.one('SELECT sequence FROM persist_writers')).sequence), 2);
+});
+
+test('lost-ACK resolution without any committed receipt removes its placeholder and applies once', async t => {
+  const f = await fixture(t, 3), tx = f.db.tx;
+  f.db.tx = async (fn, outcome) => {
+    try { await tx(async q => { await fn(q); throw new Error('fixture COMMIT never landed'); }); }
+    catch (error) { Object.assign(outcome, { commitSent: true, commitReplied: false }); throw error; }
+  };
+  await f.capture(1);
+  f.db.tx = async (fn, outcome) => tx(async q => {
+    const out = await fn(q);
+    // Inside the resolving transaction, the receipt is the real batch sequence, not the placeholder.
+    assert.equal(Number((await q.one('SELECT sequence FROM persist_writers')).sequence), 2);
+    return out;
+  }, outcome);
+  await f.capture(2);
+  await assertTotals(f, 4, 2, 2);
+});
+
+test('overflow spool write failure is logged with counts only and never blocks the DB write', async t => {
+  const f = await fixture(t, 400, { spool: (file, dir) => {
+    fs.writeFileSync(path.join(dir, 'blocker'), 'x');
+    return path.join(dir, 'blocker', 'persist-rows.jsonl'); // ENOTDIR/EEXIST on every write
+  } }), tx = f.db.tx;
+  f.db.tx = async (fn, outcome) => refused(outcome);
+  for (let day = 0; day < 26; day++) await f.capture(day + 1, day); // > PENDING_HARD_ROWS distinct rows
+  const failed = f.errors.filter(w => w.message === 'persist overflow spool failed');
+  assert.ok(failed.length >= 1);
+  for (const w of failed) assert.deepEqual(Object.keys(w.counts).sort(), ['batches', 'rows']);
+  // toLimbo/end/prepareShutdown paths capture synchronously: they must not throw either.
+  assert.doesNotThrow(() => f.sessions.prepareShutdown());
+  f.db.tx = tx;
+  await f.sessions.flush();
+  assert.equal(f.metrics.get('persist_pending_rows').get(), 0);
+  await assertTotals(f, 52, 26, 26);
+});
+
+test('without spoolFile the running-time overflow spool is skipped (no stray file in server/data)', async t => {
+  const stray = persistSpoolPath();
+  const existed = fs.existsSync(stray);
+  const f = await fixture(t, 400, { spool: () => undefined });
+  f.db.tx = async (fn, outcome) => refused(outcome);
+  for (let day = 0; day < 26; day++) await f.capture(day + 1, day);
+  assert.ok(f.metrics.get('persist_pending_rows').get() >= 10000);
+  assert.equal(fs.existsSync(stray), existed);
+  assert.equal(fs.existsSync(f.file), false);
 });
