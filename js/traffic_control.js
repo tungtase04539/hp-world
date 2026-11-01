@@ -348,11 +348,31 @@ export function createJunctionControl(graph, roadNet = {}) {
   // its lane-change point holds the box and every conflicting front with it.
   function freezeLane(a){if(a.routeLane==null)return;a.lane=laneOf(a,graph.edges[a.e],a.dir);a.routeLane=null;}
   function release(a,j=a.movement?.junction){const s=state.get(j);if(s){s.owners.delete(a);const m=s.movements.get(a);if(m)m.active=false;s.movements.delete(a);}releasePending(a,j);}
-  function releaseOwners(j,s){
+  function bodyOutsideBox(j,a,margin){
+    if(!Number.isFinite(a.x)||!Number.isFinite(a.z)||!Number.isFinite(a.h))return false;
+    const tx=Math.sin(a.h),tz=Math.cos(a.h),hl=vehicleHalfLength(a),hw=a.type==='car'?1:.48;
+    for(const box of j.members||[j]){
+      const dx=box.x-a.x,dz=box.z-a.z;
+      const along=Math.max(0,Math.abs(dx*tx+dz*tz)-hl),across=Math.max(0,Math.abs(-dx*tz+dz*tx)-hw);
+      if(along*along+across*across<=(box.rad+margin)**2)return false;
+    }return true;
+  }
+  function releaseOwners(j,s,seconds=trafficNow()){
     for(const owner of s.owners){const m=s.movements.get(owner),ee=graph.edges[owner.e];
       const approach=controls.get(owner.e*2+owner.dir),uncommitted=approach?.j===j&&owner.controlPassed!==approach;
       const exited=m&&owner.e*2+owner.dir!==m.approach&&owner.e*2+owner.dir===(m.chain?.at(-1)?.ref??m.next)&&internal(owner.e*2+owner.dir)!==j&&owner.s>Math.min(Math.max(10,(owner.prevRb||6)+vehicleHalfLength(owner)+1),.8*(ee?.L||0));
-      if(owner.kill||exited||(uncommitted&&owner.v<.1))release(owner,j);
+      const ref=owner.e*2+owner.dir;
+      const offRoute=m&&ref!==m.approach&&ref!==m.next&&!m.chain?.some(link=>link.ref===ref);
+      // A route may finish in the 2m rim that internal() includes. Such a
+      // final edge can never satisfy the normal exited predicate. Repair
+      // that mismatch only; ordinary outgoing routes keep their lifecycle.
+      const last=m&&(m.chain?.at(-1)?.ref??m.next),lastEdge=m&&graph.edges[last>>1];
+      const end=lastEdge&&graph.nodes?.[(last&1)?lastEdge.a:lastEdge.b];
+      const stranded=offRoute&&end&&internal(last)===j&&!insideBox(j,end.x,end.z,0);
+      const departed=stranded&&bodyOutsideBox(j,owner,2)&&(owner.v>=.1||bodyOutsideBox(j,owner,2+2*vehicleHalfLength(owner)));
+      if(m){if(departed)m.departedAt??=seconds;else m.departedAt=null;}
+      const stale=departed&&seconds-m.departedAt>=2;
+      if(owner.kill||exited||stale||(uncommitted&&owner.v<.1))release(owner,j);
     }s.owner=s.owners.values().next().value||null;
   }
   function movementPosition(a,m){
@@ -514,7 +534,7 @@ export function createJunctionControl(graph, roadNet = {}) {
     let blocked=c.j.signal && (phase.vehicle===0 || phase.vehicle===1 && a.amberStop);
     a.holdReason=blocked?(phase.vehicle===0?'red':'amber'):null;
     const s=state.get(c.j);
-    if(!prepared)releaseOwners(c.j,s);
+    if(!prepared)releaseOwners(c.j,s,seconds);
     const candidate=movementOf(a,c);
     if(c.j.signal&&phase.vehicle===2&&candidate.rank===2&&distance<2&&!s.owners.has(a)&&exitRoom(a).ok){
       a.turnGreenWait=(a.turnGreenWait||0)+Math.max(0,Math.min(.25,seconds-(a.turnGreenAt??seconds)));a.turnGreenAt=seconds;
@@ -609,7 +629,7 @@ export function createJunctionControl(graph, roadNet = {}) {
       const c=controls.get(a.e*2+a.dir);
       if(c && c.stop-a.s>0 && c.stop-a.s<20){a.arrivedAt??=seconds;state.get(c.j).approaching.push(a);}else a.arrivedAt=null;
     }
-    for(const [j,s] of state){releaseOwners(j,s);elect(j,s,seconds);}
+    for(const [j,s] of state){releaseOwners(j,s,seconds);elect(j,s,seconds);}
     if(seconds-breakerAt>=1||seconds<breakerAt){breakerAt=seconds;breakRings(agents,seconds);}
   }
 

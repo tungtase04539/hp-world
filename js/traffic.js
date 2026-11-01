@@ -1,3 +1,4 @@
+import { advanceTrafficPose } from './traffic_pose.js';
 import { laneTurnPoint, lanePoint } from './traffic_path.js';
 import { createJunctionControl } from './traffic_control.js';
 import { followingSpeed, turnAllowed, directionAllowed, signalPhase, signalState, yieldsTo, vehicleOverlap, vehicleHalfLength, trafficNow } from './traffic_rules.js';
@@ -481,7 +482,7 @@ export function createTraffic(scene, world, opts = {}) {
       lat01: undefined, latCur: undefined, leader: undefined, lean: undefined, lim: undefined, mouthCross: undefined,
       movement: undefined, mergeOrder: undefined, mergeOrders: undefined, next: undefined, npc4Skinned: undefined, opt: undefined, paint: undefined, parkedBlocker: undefined,
       permAt: undefined, permWait: undefined, phase: undefined, playerBlocker: undefined, prev: undefined, prevLat: undefined,
-      prevRb: undefined, progressAt: undefined, progressDir: undefined, progressEdge: undefined, progressS: undefined, rb: undefined,
+      renderPose: undefined, prevRb: undefined, progressAt: undefined, progressDir: undefined, progressEdge: undefined, progressS: undefined, rb: undefined,
       recoveryAt: undefined, replanAt: undefined, replanRequest: undefined, ringActionAt: undefined, ringFailedAt: undefined, ringNoActionAt: undefined,
       rollback: undefined, rollbackBlocker: undefined, routeLane: undefined, s: undefined, sc: undefined, shirt: undefined,
       shirt2: undefined, side: undefined, signalWaiting: undefined, slotBlocker: undefined, stationary: undefined, stopAt: undefined,
@@ -1087,6 +1088,7 @@ export function createTraffic(scene, world, opts = {}) {
     let ns = 0;
     for (let j = 0; j < agents.length; j++) {
       const a = agents[j];
+      const pose=a.type==='walk'?a:advanceTrafficPose(a,dt);
       const d2 = (a.x - px) * (a.x - px) + (a.z - pz) * (a.z - pz);
       if (d2 > DRAW_R2) continue;
       const ey = edgeY(edges[a.e], a.dir, a.s);
@@ -1109,12 +1111,12 @@ export function createTraffic(scene, world, opts = {}) {
         if (riderSkin) continue; // NPC4 renders this same D16 agent and its zebra/signal path.
       }
       const arr = g.arr, o = g.n * STRIDE;
-      const ch = Math.cos(a.h), shh = Math.sin(a.h), cl = Math.cos(a.lean || 0), sl = Math.sin(a.lean || 0);
+      const ch = Math.cos(pose.h), shh = Math.sin(pose.h), cl = Math.cos(a.lean || 0), sl = Math.sin(a.lean || 0);
       // R = Ry(h)·Rz(lean)·S (cột-trước như Matrix4.elements)
       arr[o] = ch * cl * sx; arr[o + 1] = sl * sx; arr[o + 2] = -shh * cl * sx; arr[o + 3] = 0;
       arr[o + 4] = -ch * sl * sy; arr[o + 5] = cl * sy; arr[o + 6] = shh * sl * sy; arr[o + 7] = 0;
       arr[o + 8] = shh * sz; arr[o + 9] = 0; arr[o + 10] = ch * sz; arr[o + 11] = 0;
-      arr[o + 12] = a.x; arr[o + 13] = a.y; arr[o + 14] = a.z; arr[o + 15] = 1;
+      arr[o + 12] = pose.x; arr[o + 13] = a.y; arr[o + 14] = pose.z; arr[o + 15] = 1;
       arr[o + 16] = a.paint.r; arr[o + 17] = a.paint.g; arr[o + 18] = a.paint.b;
       arr[o + 19] = a.shirt.r; arr[o + 20] = a.shirt.g; arr[o + 21] = a.shirt.b;
       arr[o + 22] = a.shirt2.r; arr[o + 23] = a.shirt2.g; arr[o + 24] = a.shirt2.b;
@@ -1127,7 +1129,7 @@ export function createTraffic(scene, world, opts = {}) {
       sa[q] = ch * rx; sa[q + 1] = 0; sa[q + 2] = -shh * rx; sa[q + 3] = 0;
       sa[q + 4] = 0; sa[q + 5] = 1; sa[q + 6] = 0; sa[q + 7] = 0;
       sa[q + 8] = shh * rz; sa[q + 9] = 0; sa[q + 10] = ch * rz; sa[q + 11] = 0;
-      sa[q + 12] = a.x; sa[q + 13] = a.y; sa[q + 14] = a.z; sa[q + 15] = 1;
+      sa[q + 12] = pose.x; sa[q + 13] = a.y; sa[q + 14] = pose.z; sa[q + 15] = 1;
       sa[q + 16] = shp[2];
       ns++;
     }

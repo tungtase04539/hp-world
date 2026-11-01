@@ -608,16 +608,17 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     const p=camera.position??camera,seen=new Set();let nf=0,nn=0,models=0;
     const farPerson=(agent,passenger=false)=>{
       if(nf>=1040)return;
+      const pose=agent.renderPose??agent;
       const seed=agent.audioId+(passenger?17:0),base=agent.audioRole==='V14'?[1,5,0][seed%3]:[2,3][seed%2];
       const c=rideContact(agent.kind,passenger),offset=c.seat[2];
-      const relative=Math.atan2(p.x-agent.x,p.z-agent.z)-agent.h,view=((Math.round(relative/(Math.PI/4))%8)+8)%8;
-      v.position.set(agent.x+Math.sin(agent.h)*offset,agent.y+.22,agent.z+Math.cos(agent.h)*offset);
+      const relative=Math.atan2(p.x-pose.x,p.z-pose.z)-pose.h,view=((Math.round(relative/(Math.PI/4))%8)+8)%8;
+      v.position.set(pose.x+Math.sin(pose.h)*offset,agent.y+.22,pose.z+Math.cos(pose.h)*offset);
       v.rotation.set(0,Math.atan2(p.x-v.position.x,p.z-v.position.z),0);v.scale.setScalar(1);v.updateMatrix();
       riderFar.setMatrixAt(nf,v.matrix);riderCells.setXY(nf,view,7-base);nf++;
     };
     const nearPerson=(agent,passenger=false,forceFarMeshy=false)=>{
-      const map=passenger?riderPassengers:riderActors,a=map.get(agent)??makeRider(agent,passenger);
-      seen.add(agent);a.x=agent.x;a.y=agent.y;a.z=agent.z;a.yaw=agent.h;
+      const map=passenger?riderPassengers:riderActors,a=map.get(agent)??makeRider(agent,passenger),pose=agent.renderPose??agent;
+      seen.add(agent);a.x=pose.x;a.y=agent.y;a.z=pose.z;a.yaw=pose.h;
       const meshSession = !sessionFallback;
       // Use the complete authored lite surface for every rider, including the
       // overflow ring.  Sitting pose is frozen once and the bike transform
@@ -628,7 +629,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       else if(a.model){releaseActor(a,root);if(!meshSession)ensureRig(a);}
       const target=a.model??a.rig?.group;
       if(!target)return;
-      target.position.set(agent.x,agent.y,agent.z);target.rotation.order='YZX';target.rotation.set(0,agent.h,agent.lean||0);
+      target.position.set(pose.x,agent.y,pose.z);target.rotation.order='YZX';target.rotation.set(0,pose.h,agent.lean||0);
       let posed=false;
       if(a.model){
         // Riding joints are fixed to seat, grips and footrests in bike-local
@@ -681,7 +682,8 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
           scale:agent.sc||1,lod:'hidden',state:'COMMUTE',tick:0,rig:null,model:null,mixer:null,walking:true,speed:agent.walkV??1.25};
         trafficWalkers.set(agent,a);
       }
-      a.x=agent.x;a.z=agent.z;a.y=agent.y;a.yaw=agent.h;a.speed=agent.v||agent.walkV||1.25;
+      a.x=agent.x;a.z=agent.z;a.y=agent.y;a.yaw=agent.h;a.speed=agent.v??agent.walkV??1.25;
+      a.walking=a.speed>.05;a.state=a.walking?'COMMUTE':'BREAK';
       const distance=Math.hypot(a.x-p.x,a.z-p.z);
       let lod=chooseLOD(distance,a.lod,tier);
       if(lod==='near'&&stats.near+near>=budget.near)lod='mid';
