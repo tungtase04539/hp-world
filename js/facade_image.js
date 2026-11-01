@@ -7,31 +7,50 @@ export function glassMembership(data) {
   return glass;
 }
 
-export function applyFacadePixels(atlas, manifest, rgb, mask) {
-  const { size: width, height, MOD, data } = atlas;
-  if (!Number.isInteger(width) || width < 8 || width % 8 || height !== width / 8 * 14 ||
-      data.length !== width * height * 4 || rgb.length !== data.length || mask.length !== rgb.length) throw Error('facade image dimensions');
+// Rects describe the transport PNG, not the public runtime atlas. Copy whole
+// cells without filtering: the existing runtime UV inset/mips stay unchanged.
+function imageLayout(atlas, manifest) {
+  const { size: width, height, MOD } = atlas;
+  if (!Number.isInteger(width) || width < 8 || width % 8 || height !== width / 8 * 14) throw Error('facade image dimensions');
   const cells = manifest.cells;
   if (!Array.isArray(cells) || !cells.length || new Set(cells).size !== cells.length) throw Error('facade image cells');
-  const c = width / 8;
-  const indices = new Set();
+  const c = width / 8, tier = manifest.tiers?.[width === 1024 ? 'lite' : 'full'];
+  const packed = tier && Object.hasOwn(tier, 'rects');
+  const sw = tier?.width ?? width, sh = tier?.height ?? height;
+  if (!Number.isSafeInteger(sw) || !Number.isSafeInteger(sh) || sw < 1 || sh < 1 ||
+      sw > width || sh > height || (!packed && (sw !== width || sh !== height))) throw Error('facade image dimensions');
+  if (packed && (!tier.rects || typeof tier.rects !== 'object' || Array.isArray(tier.rects))) throw Error('facade image rects');
+  const indices = new Set(), rects = [];
   if (manifest.flipY !== undefined && typeof manifest.flipY !== 'boolean') throw Error('facade image orientation');
-  // Validate everything before changing the procedural fallback.
   for (const name of cells) {
     if (!/^(U_|S_|P_)/.test(name) || !Number.isInteger(MOD[name]) || MOD[name] < 0 || MOD[name] >= 112 || indices.has(MOD[name])) throw Error('facade image cell ' + name);
     indices.add(MOD[name]);
     const idx = MOD[name], ox = idx % 8 * c, oy = Math.floor(idx / 8) * c;
+    const r = packed ? tier.rects[name] : { x: ox, y: manifest.flipY === false ? oy : height - oy - c, w: c, h: c };
+    if (!r || !['x', 'y', 'w', 'h'].every(k => Number.isSafeInteger(r[k])) ||
+        r.w !== c || r.h !== c || r.x < 0 || r.y < 0 || r.x + c > sw || r.y + c > sh) throw Error('facade image rect ' + name);
+    if (rects.some(q => r.x < q.x + c && r.x + c > q.x && r.y < q.y + c && r.y + c > q.y)) throw Error('facade image overlap');
+    rects.push({ x: r.x, y: r.y, ox, oy });
+  }
+  return { sw, sh, c, rects };
+}
+
+export function applyFacadePixels(atlas, manifest, rgb, mask) {
+  const { size: width, height, data } = atlas;
+  const { sw, sh, c, rects } = imageLayout(atlas, manifest);
+  if (data.length !== width * height * 4 || rgb.length !== sw * sh * 4 || mask.length !== rgb.length) throw Error('facade image dimensions');
+  // Validate every source pixel before changing the procedural fallback.
+  for (const rect of rects) {
     for (let y = 0; y < c; y++) for (let x = 0; x < c; x++) {
-      const sy = manifest.flipY === false ? oy + y : height - 1 - oy - y;
-      const p = (sy * width + ox + x) * 4, a = mask[p];
+      const sy = rect.y + (manifest.flipY === false ? y : c - 1 - y);
+      const p = (sy * sw + rect.x + x) * 4, a = mask[p];
       if (rgb[p + 3] !== 255 || mask[p + 3] !== 255 || (a !== 0 && a !== 128 && a !== 191 && a !== 255)) throw Error('facade image mask');
     }
   }
-  for (const name of cells) {
-    const idx = MOD[name], ox = idx % 8 * c, oy = Math.floor(idx / 8) * c;
+  for (const rect of rects) {
     for (let y = 0; y < c; y++) for (let x = 0; x < c; x++) {
-      const sy = manifest.flipY === false ? oy + y : height - 1 - oy - y;
-      const src = (sy * width + ox + x) * 4, dst = ((oy + y) * width + ox + x) * 4;
+      const sy = rect.y + (manifest.flipY === false ? y : c - 1 - y);
+      const src = (sy * sw + rect.x + x) * 4, dst = ((rect.oy + y) * width + rect.ox + x) * 4;
       if (!mask[src]) continue;
       const r = rgb[src], g = rgb[src + 1], b = rgb[src + 2];
       // The packed image tiles contain a neutral white seam and pale plaster/trim
@@ -44,7 +63,7 @@ export function applyFacadePixels(atlas, manifest, rgb, mask) {
       data[dst + 3] = palePlaster ? 255 : mask[src];
     }
   }
-  return cells.length;
+  return rects.length;
 }
 
 async function decodeOpaque(url, width, height, fetcher) {
@@ -71,7 +90,8 @@ export async function overlayFacadeImages(atlas, { enabled = true, fetcher = glo
       const response = await boundedFetch(base);
       if (!response.ok) throw Error('facade manifest HTTP ' + response.status);
       const manifest = await response.json(), tier = manifest.tiers?.[atlas.size === 1024 ? 'lite' : 'full'];
-      if (manifest.version !== 1 || !tier || tier.width !== atlas.size || tier.height !== atlas.height) throw Error('facade manifest tier');
+      if (manifest.version !== 1 || !tier) throw Error('facade manifest tier');
+      imageLayout(atlas, manifest); // Reject invalid dimensions/rects before decoding.
       const [rgb, mask] = await Promise.all([decode(new URL(tier.rgb, base), tier.width, tier.height, boundedFetch), decode(new URL(tier.mask, base), tier.width, tier.height, boundedFetch)]);
       return { manifest, rgb, mask };
     };
