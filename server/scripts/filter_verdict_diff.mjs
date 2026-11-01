@@ -1,5 +1,5 @@
 // Compare real Git snapshots, never a reconstructed/projection baseline.
-// node server/scripts/filter_verdict_diff.mjs --base 3df64070 --out /path/to/diff.json
+// node server/scripts/filter_verdict_diff.mjs --base 3df64070 --out /path/to/diff.json [--extra-lines /path/to/lines.json]
 // Uses current corpus + every static safety_filter literal, with each side's own
 // moderation lists. Each filter and its JS dependencies load in a
 // separate Node process; no checkout, worktree, dependency install or DB required.
@@ -38,9 +38,19 @@ if (process.argv.includes('--snapshot')) {
     throw new Error('Usage: node server/scripts/filter_verdict_diff.mjs --base <git-ref> --out <json-path>');
   }
   const requestedBase = arg('--base'), output = path.resolve(arg('--out'));
+  let extraLines = [], extraSource = null;
+  if (process.argv.includes('--extra-lines')) {
+    const file = path.resolve(arg('--extra-lines')), source = fs.readFileSync(file, 'utf8');
+    extraLines = JSON.parse(source);
+    if (!Array.isArray(extraLines) || extraLines.some(line => typeof line !== 'string')) {
+      throw new Error('--extra-lines must contain a JSON array of strings');
+    }
+    extraSource = { file, sha256: sha256(source), lines: extraLines.length };
+  }
   const report = { requestedBase, baseAvailable: false, base: null,
     head: git(['rev-parse', 'HEAD']).trim(), node: process.version,
-    comparison: 'current corpus and safety_filter literals; actual Git filter/dependencies/lists versus working tree' };
+    extraSource,
+    comparison: 'current corpus, safety_filter literals and explicit extra lines; actual Git filter/dependencies/lists versus working tree' };
   try { report.base = git(['rev-parse', '--verify', '--end-of-options', `${requestedBase}^{commit}`]).trim(); }
   catch { report.error = 'Requested Git commit is absent. No projected or substitute baseline was used.'; }
   if (report.base) {
@@ -48,7 +58,7 @@ if (process.argv.includes('--snapshot')) {
     const { readCorpus, readSafetyFilterStrings } = await import('../test/helpers/corpus.mjs');
     const { readFilterDir } = await import('../src/chat/lists.js');
     const { ok, bad } = readCorpus();
-    const lines = [...new Set([...ok, ...bad.map(x => x.text), ...readSafetyFilterStrings()])].sort();
+    const lines = [...new Set([...ok, ...bad.map(x => x.text), ...readSafetyFilterStrings(), ...extraLines])].sort();
     const { lists, missing } = readFilterDir();
     if (missing.length) throw new Error('Missing moderation lists: ' + missing.join(', '));
     const baseLists = Object.fromEntries(Object.keys(lists).map(key => [key,

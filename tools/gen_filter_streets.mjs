@@ -52,10 +52,16 @@ export function generatedSource() {
     data.entries.map(entry => `  ${JSON.stringify(entry)},`).join('\n') + '\n];\n';
 }
 
+// A Windows checkout may contain CRLF even when the generated source uses LF.
+// Compare text content; never rewrite the checkout merely to run --check.
+export function checkGeneratedSource(file = OUTPUT_FILE, source = generatedSource()) {
+  return fs.existsSync(file) && fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n') === source.replace(/\r\n/g, '\n');
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const source = generatedSource();
   if (process.argv.includes('--check')) {
-    if (!fs.existsSync(OUTPUT_FILE) || fs.readFileSync(OUTPUT_FILE, 'utf8') !== source) {
+    if (!checkGeneratedSource(OUTPUT_FILE, source)) {
       console.error('Street lexicon is stale. Run: node tools/gen_filter_streets.mjs');
       process.exitCode = 1;
     } else console.log('Street lexicon matches committed mapdata and national supplement.');

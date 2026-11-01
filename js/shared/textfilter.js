@@ -918,29 +918,73 @@ const ADDR_STOP = new Set(['phut', 'gio', 'tieng', 'giay', 'ngay', 'hom', 'tuan'
   'xuong', 'duoc', 'bi', 'dang', 'se', 'da', 'vua', 'moi', 'cung', 'thi', 'ma', 'va', 'hoac', 'nhung', 'deu', 'that', 'rat',
   'hoi', 'kha', 'hem']);
 const ADDR_NAME_TITLE = new Set(['anh', 'chi', 'chu', 'co', 'bac', 'ong', 'ba']);
-// Positive evidence for the lower-case title slot (J2FF, owner decision b).
-// Build a small first-word index once; never scan map geometry or all street names per message.
-// Match entire names, keeping original accents so "cô bác" is not the street "Cô Bắc".
-function streetWordKey(plain) {
-  return canon(plain.replace(/[013457]/g, ch => ({ 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't' })[ch]));
+// Real multi-word names precede generic stop/household evidence (J2FFF).
+// Tone is immaterial; vowel quality still distinguishes "cô bác" from "Cô Bắc".
+function streetWordQuality(raw) {
+  let s = raw.replace(/[013457]/g, ch => ({ 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't' })[ch])
+    .normalize('NFD').replace(/[\u0300\u0301\u0303\u0309\u0323]/g, '').normalize('NFC');
+  if (/[aăâeêioôơuưy]/.test(s)) s = s.replace(/[sfrxj]+$/, '');
+  s = s.replace(/aw/g, 'ă').replace(/aa/g, 'â').replace(/ee/g, 'ê').replace(/oo/g, 'ô')
+    .replace(/ow/g, 'ơ').replace(/uw/g, 'ư').replace(/dd/g, 'đ');
+  // Also handles a vowel repeated across a tone mark (duũng → duung → dung).
+  s = collapse1(s).replace(/^j(?=[aăâeêoôơuư])/, 'gi').replace(/([aăâeêioôơuưy])g$/, '$1ng');
+  return canon(s);
 }
+function streetWordKey(raw) { return stripAll(streetWordQuality(raw)); }
 const STREET_TITLE_KEYS = new Set([...ADDR_NAME_TITLE].map(streetWordKey));
-const TITLE_STREETS = new Map();
+const STREET_TITLE_SHORT = new Map([['a', ['anh']], ['ah', ['anh']], ['c', ['chi', 'co']],
+  ['o', ['ong']], ['b', ['ba', 'bac']]]);
+const STREET_STARTS = new Map();
 for (const [plain, spellings] of ADDRESS_STREET_NAMES) {
   const keys = plain.split(' ').map(streetWordKey);
-  if (keys.length < 2 || !STREET_TITLE_KEYS.has(keys[0])) continue;
-  if (!TITLE_STREETS.has(keys[0])) TITLE_STREETS.set(keys[0], []);
-  TITLE_STREETS.get(keys[0]).push({ keys, accents: spellings.map(s => s.split(' ').map(canon)) });
-}
-function titleStreetAt(words, k, first) {
-  const candidates = TITLE_STREETS.get(first);
-  if (!candidates) return false;
-  for (const { keys, accents } of candidates) {
-    if (k + keys.length > words.length) continue;
-    if (!keys.every((key, j) => key === streetWordKey(words[k + j].plain))) continue;
-    if (accents.some(spelling => spelling.every((acc, j) => words[k + j].bare || canon(words[k + j].acc) === acc))) return true;
+  if (keys.length < 2) continue; // a single common word is never enough lexicon evidence
+  const entry = { keys, title: STREET_TITLE_KEYS.has(keys[0]),
+    qualities: spellings.map(s => s.split(' ').map(streetWordQuality)) };
+  const starts = [keys[0], ...[...STREET_TITLE_SHORT].filter(([, full]) => full.includes(keys[0])).map(([k]) => k)];
+  for (const first of starts) {
+    if (!STREET_STARTS.has(first)) STREET_STARTS.set(first, []);
+    STREET_STARTS.get(first).push(entry);
   }
-  return false;
+}
+for (const candidates of STREET_STARTS.values()) candidates.sort((a, b) => b.keys.length - a.keys.length);
+const TITLE_COMPOUND_NEXT = new Map([
+  ['dung', ['cam', 'si', 'manh']], ['trieu', ['phu']], ['giang', ['ho', 'son']], ['lang', ['thang']],
+].map(([last, next]) => [streetWordKey(last), new Set(next.map(streetWordKey))]));
+function streetForm(w) {
+  return w.streetForm ??= { key: streetWordKey(w.plain), quality: streetWordQuality(w.acc),
+    bare: w.bare && !w.acc.includes('đ') };
+}
+function streetQualityMatch(forms, quality, abbreviated) {
+  let slips = 0, anchored = true;
+  for (let j = abbreviated ? 1 : 0; j < quality.length; j++) {
+    const f = forms[j];
+    if (f.quality === quality[j]) continue;
+    if (f.bare) { anchored = false; continue; }
+    // One changed quality letter needs every other word to match with quality.
+    // Short two-word names remain strict (cô bác / bác sơn); triẹu is a long syllable.
+    if ((quality.length < 3 && f.key.length < 4) || f.quality.length !== quality[j].length) return false;
+    for (let c = 0; c < f.quality.length; c++) if (f.quality[c] !== quality[j][c]) slips++;
+    if (slips > 1) return false;
+  }
+  return slips === 0 || anchored;
+}
+// 1 = full name, -1 = everyday title compound, 0 = no match. The veto must not
+// fall through to capitalised/generic evidence ("Anh dũng cảm").
+function streetAt(words, k) {
+  if (!words[k]) return 0;
+  const first = streetForm(words[k]).key, candidates = STREET_STARTS.get(first);
+  if (!candidates) return 0;
+  for (const { keys, qualities, title } of candidates) {
+    if (k + keys.length > words.length) continue;
+    const abbreviated = first !== keys[0];
+    const forms = words.slice(k, k + keys.length).map(streetForm);
+    if (!keys.every((key, j) => (j === 0 && abbreviated) || key === forms[j].key)) continue;
+    if (!qualities.some(q => streetQualityMatch(forms, q, abbreviated))) continue;
+    const next = words[k + keys.length];
+    if (title && next && TITLE_COMPOUND_NEXT.get(keys.at(-1))?.has(streetForm(next).key)) return -1;
+    return 1;
+  }
+  return 0;
 }
 // household / room words: after a NUMBER WORD that follows an alley word ("hẻm ba con mèo") they show the number word is
 // a count, so splitWords() does not read it as a house number (fixer round 1, F-G).
@@ -1060,10 +1104,12 @@ function addressHit(words) {
   const afterEvidence = (i) => {
     const nx = words[i + 1];
     if (!nx) return false;
-    // Lower-case titles need a real full street name, including teen/bare spellings.
+    const named = streetAt(words, i + 1);
+    if (named) return named > 0;
+    // Lower-case titles/abbreviations need a real full street name, including teen/bare spellings.
     // Return here: a failed name lookup must not fall through to generic name evidence.
-    const title = streetWordKey(nx.plain);
-    if (!nx.cap && STREET_TITLE_KEYS.has(title)) return titleStreetAt(words, i + 1, title);
+    const title = streetForm(nx).key;
+    if ((!nx.cap && STREET_TITLE_KEYS.has(title)) || STREET_TITLE_SHORT.has(title)) return false;
     if (householdAfter(words, i + 1)) return false;
     if (ADDR_STREET.has(nx.plain)) return true;
     if (nx.cap && !stopHit(nx, ADDR_STOP)) return true;
@@ -1101,7 +1147,7 @@ function addressHit(words) {
       continue;
     }
     // 4. a context word ('số' included) ≤ 3 words before a house number, plus the after-number evidence
-    if (w.num) {
+    if (w.num || NUM_WORD_SET.has(w.plain)) {
       let ctx = -1;
       for (let k = i - 1; k >= Math.max(0, i - 3); k--) if (isCtx(words[k])) { ctx = k; break; }
       if (ctx < 0) continue;
@@ -1111,8 +1157,20 @@ function addressHit(words) {
         if (isNonHouse(words[k])) { ok = false; break; }
       }
       if (!ok) continue;
+      // "nhà có N ..." counts people/items; a later explicit "ở"/"số" still wins.
+      if (words[ctx].plain === 'nha' && words.slice(ctx + 1, i).some(p => p.acc === 'có' || (p.bare && p.plain === 'co'))) continue;
       // "bus số 12", "quán số 7", "mình ngồi bàn số 4": the noun before "số" shows a rank / quantity, not a house number
       if (words[ctx].plain === 'so' && ctx > 0 && isNonHouse(words[ctx - 1])) continue;
+      if (!w.num) {
+        // Try a full name BEFORE consuming another number word: "hai bà trưng"
+        // belongs to the street. Spelled house numbers never use generic evidence.
+        for (let j = i + 1; j < n; j++) {
+          const named = streetAt(words, j);
+          if (named === 1) return true;
+          if (named === -1 || !NUM_WORD_SET.has(words[j].plain)) break;
+        }
+        continue;
+      }
       if (afterEvidence(i)) return true;
       // 6. number at the END: "mình ở Lạch Tray số 12", "nhà mình ở Lạch Tray, số 12 nhé"
       const lead = words[i - 1];
@@ -1616,7 +1674,12 @@ export function analyzeChat(text, opts = {}) {
     add('handle', 'block', 'handle');
   // D0-1: home address / school name → block + queue for the owner (the chat service folds it into the 10-minute
   // merged filter report). i = -1 is fine: the reducer guards evasive marking.
-  if (addressHit(wds)) add('address', 'blockflag', 'address');
+  // Address joiners separate syllables; keep the school/platform token stream unchanged.
+  // Keep single-letter disguises such as N.G.Õ together (the original alley rule).
+  const addrDisplay = display.replace(/([\p{L}\p{M}0-9]+)[_.·•*|\p{Pd}]+(?=([\p{L}\p{M}0-9]+))/gu,
+    (whole, left, right) => left.length > 1 || right.length > 1 ? left + ' ' : whole);
+  const addrWords = addrDisplay === display ? wds : splitWords(addrDisplay);
+  if (addressHit(addrWords)) add('address', 'blockflag', 'address');
   if (schoolHit(wds)) add('school', 'blockflag', 'school');
   // Đợt 1: a friend code / meet link typed into any channel is blocked (friend codes are handed over OUT of game only).
   if (handoverCodeHit(display)) add('code', 'block', 'code');

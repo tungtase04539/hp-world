@@ -5,8 +5,10 @@ import { readFilterDir } from '../src/chat/lists.js';
 import { registerHooks } from 'node:module';
 import { CHANNEL } from '../../js/shared/protocol.js';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { ADDRESS_STREET_NAMES } from '../../js/shared/address_street_names.js';
-import { collectStreetNames, generatedSource, OUTPUT_FILE, streetKey, streetSpellings } from '../../tools/gen_filter_streets.mjs';
+import { collectStreetNames, generatedSource, checkGeneratedSource, OUTPUT_FILE, streetKey, streetSpellings } from '../../tools/gen_filter_streets.mjs';
 
 // Observe the real private moderation entry point, including calls whose DB write later fails.
 let flagReports = 0;
@@ -148,7 +150,7 @@ test('J2FF: generated lexicon covers every committed HP road name and the author
   const { hpNames, nationalNames } = collectStreetNames();
   assert.ok(hpNames.length >= 202);
   assert.ok(nationalNames.length >= 300 && nationalNames.length <= 600);
-  assert.equal(fs.readFileSync(OUTPUT_FILE, 'utf8'), generatedSource(), 'run node tools/gen_filter_streets.mjs');
+  assert.equal(fs.readFileSync(OUTPUT_FILE, 'utf8').replace(/\r\n/g, '\n'), generatedSource(), 'run node tools/gen_filter_streets.mjs');
   const names = new Map(ADDRESS_STREET_NAMES);
   for (const name of [...hpNames, ...nationalNames]) for (const spelling of streetSpellings(name)) {
     assert.ok(names.get(streetKey(spelling))?.includes(spelling), name);
@@ -158,6 +160,19 @@ test('J2FF: generated lexicon covers every committed HP road name and the author
   }
   assert.ok(freshOrdinaryLines.length >= 50);
   assert.equal(new Set(freshOrdinaryLines).size, freshOrdinaryLines.length);
+});
+
+test('J2FFF F4: lexicon check accepts a CRLF checkout and still rejects stale content', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'j2fff-crlf-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'address_street_names.js');
+  const source = generatedSource();
+  fs.writeFileSync(file, source.replace(/\n/g, '\r\n'));
+  assert.equal(fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n'), source);
+  assert.equal(checkGeneratedSource(file), true, 'the same check used by --check');
+  fs.appendFileSync(file, '// stale\r\n');
+  assert.equal(checkGeneratedSource(file), false);
+  assert.equal(checkGeneratedSource(path.join(dir, 'missing.js')), false);
 });
 
 test('J2FF: all dictionary names starting like a title match complete tokens, with and without accents', () => {
