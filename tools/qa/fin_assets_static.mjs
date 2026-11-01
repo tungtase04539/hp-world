@@ -3,7 +3,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 const [directory, value, output] = process.argv.slice(2), root = path.resolve(directory), port = Number(value);
-if (!Number.isInteger(port) || !((port>=12380&&port<=12399)||(port>=12560&&port<=12579)||port===13300||port===13301||port===13780||port===13781||port===14020) || !fs.existsSync(root + '.build.json')) throw Error('Expected owned release artifact and port');
+if (!Number.isInteger(port) || !(port===0||(port>=12380&&port<=12399)||(port>=12560&&port<=12579)||port===13300||port===13301||port===13780||port===13781||port===14020) || !fs.existsSync(root + '.build.json')) throw Error('Expected owned release artifact and port');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2','.ogg':'audio/ogg','.wasm':'application/wasm'};
 const requests=[];
 // Windows is case-insensitive; Pages is not. Reject wrong-case paths here too.
@@ -27,6 +27,8 @@ const server=http.createServer(async(req,res)=>{
   if(req.method==='HEAD'||stat.size===0){res.end();return;}fs.createReadStream(file,{start,end}).on('error',()=>res.destroy()).pipe(res);
  }catch{if(res.headersSent){res.destroy();return;}res.writeHead(404);res.end('Not found');}
 });
-process.on('exit',()=>fs.writeFileSync(output,JSON.stringify({root,port,requests,missing:requests.filter(r=>r.status===404),closed:true},null,2)));
-server.listen({host:'127.0.0.1',port,exclusive:true},()=>console.log('FIN-ASSETS artifact ready',port));
+// Port 0 lets concurrent test processes use the socket actually bound by Node.
+let boundPort;
+process.on('exit',()=>fs.writeFileSync(output,JSON.stringify({root,port:boundPort,requests,missing:requests.filter(r=>r.status===404),closed:true},null,2)));
+server.listen({host:'127.0.0.1',port,exclusive:true},()=>{boundPort=server.address().port;console.log('FIN-ASSETS artifact ready',boundPort);});
 for(const signal of ['SIGTERM','SIGINT'])process.on(signal,()=>server.close(()=>process.exit()));

@@ -16,10 +16,8 @@ test('J2F [pg]: a ban committed while the final account lock waits must be obser
     const dbPort = Number(url.port);
     assert.ok(dbPort >= 18000 && dbPort <= 18019, 'stay within the J2F port range');
     url.searchParams.set('application_name', 'fixj2_lock_probe');
-    const ports = Array.from({ length: 20 }, (_, i) => 18000 + i).filter(p => p !== dbPort);
     const server = await bootTestServer({ TRANSPORT: 'ws', DB_DRIVER: 'pg', DB_URL: url.href,
-      DB_POOL_MAX: '8', INVITE_REQUIRED: 'false', HP_VOICE_ENABLED: 'false', DEMO_PUBLIC: 'false' },
-    { ports: { game: ports[0], admin: ports[1] } });
+      DB_POOL_MAX: '8', INVITE_REQUIRED: 'false', HP_VOICE_ENABLED: 'false', DEMO_PUBLIC: 'false' });
     let release = () => {}, blocker, client;
     t.after(async () => {
       release();

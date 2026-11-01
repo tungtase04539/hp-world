@@ -163,7 +163,7 @@ test('F-ALERTADMIN: journal, collector, watchdog and protected HTTP regressions'
   } finally { await db.close(); fs.rmSync(dir, { recursive: true, force: true }); }
 
   await t.test('HTTP: all categories, filters, no auth, CSRF, note, audit and journal-only delivery', async () => {
-    const d = temp(); const s = await bootTestServer({ DATA_DIR: d, TELEGRAM_BOT_TOKEN: 'synthetic-do-not-send', TELEGRAM_CHAT_ID: 'synthetic' }, { ports: { game: 12280, admin: 12281 } });
+    const d = temp(); const s = await bootTestServer({ DATA_DIR: d, TELEGRAM_BOT_TOKEN: 'synthetic-do-not-send', TELEGRAM_CHAT_ID: 'synthetic' });
     const headers = { authorization: 'Bearer ' + s.config.secrets.adminToken, 'content-type': 'application/json' };
     const api = (method, url, body, h = headers) => rawRequest(s.admin + url, { method, headers: h, body });
     try {

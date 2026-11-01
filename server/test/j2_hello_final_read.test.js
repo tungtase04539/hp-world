@@ -8,8 +8,7 @@ import { GW } from '../src/game/gateway.js';
 
 let server, db, serial = 0;
 before(async () => {
-  server = await bootTestServer({ TRANSPORT: 'ws', INVITE_REQUIRED: 'false', HP_VOICE_ENABLED: 'false', DEMO_PUBLIC: 'false' },
-    { ports: { game: 18000, admin: 18001 } });
+  server = await bootTestServer({ TRANSPORT: 'ws', INVITE_REQUIRED: 'false', HP_VOICE_ENABLED: 'false', DEMO_PUBLIC: 'false' });
   db = server.app.db;
 });
 after(() => server?.app.stop());

@@ -8,7 +8,7 @@ const event=(type,id)=>m=>m.op===S2C.EVENT && m.type===type && (id===undefined||
 const look=m=>(m.args[2]>>>0)&255;
 test('D1 real HTTP + WS: auth, paid outfit ownership, committed neighbour LOOK, replay and reconnect',async()=>{
   const start=new Date(Date.now()-60000).toISOString(),end=new Date(Date.now()+60000).toISOString();
-  const s=await bootTestServer({INVITE_REQUIRED:'false',QUEST3_ENABLED:'true',DEMO_START:start,DEMO_END:end},{ports:{game:9708,admin:9709}});
+  const s=await bootTestServer({INVITE_REQUIRED:'false',QUEST3_ENABLED:'true',DEMO_START:start,DEMO_END:end});
   try{
     assert.equal((await getJson(s.game+'/v1/economy')).status,401);
     const auth=await guest(s,'NguoiMua');const A=await connectPlayer(s,'NguoiMua',{auth});await A.c.op(S2C.SNAPSHOT);

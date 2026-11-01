@@ -16,7 +16,7 @@ test('account UI theme is backward compatible and accepts only the three support
 });
 
 test('authenticated theme settings persist independently for each account', async () => {
-  const server = await bootTestServer({ INVITE_REQUIRED: 'false' }, { ports: { game: 15012, admin: 15013 } });
+  const server = await bootTestServer({ INVITE_REQUIRED: 'false' });
   try {
     const one = await guest(server, 'ThemeOne'), two = await guest(server, 'ThemeTwo');
     const headers = { authorization: 'Bearer ' + one.accessToken, 'content-type': 'application/json' };

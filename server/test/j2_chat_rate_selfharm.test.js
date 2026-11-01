@@ -26,8 +26,7 @@ hook.deregister();
 
 let server;
 before(async () => {
-  server = await bootTestServer({ TRANSPORT: 'ws', INVITE_REQUIRED: 'false', HP_VOICE_ENABLED: 'false' },
-    { ports: { game: 18000, admin: 18001 } });
+  server = await bootTestServer({ TRANSPORT: 'ws', INVITE_REQUIRED: 'false', HP_VOICE_ENABLED: 'false' });
 });
 after(async () => { await server?.app.stop(); delete globalThis[counter]; });
 

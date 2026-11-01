@@ -5,7 +5,7 @@ import {guest,connectPlayer,Client,post,sleep} from './core_util.mjs';
 import {S2C,SYS} from '../../js/shared/protocol.js';
 
 test('C1b real socket resume keeps both introductory ride receipts and finishes once',async()=>{
- const s=await bootTestServer({QUEST3_ENABLED:'true',INVITE_REQUIRED:'false'},{ports:{game:9743,admin:9744}});
+ const s=await bootTestServer({QUEST3_ENABLED:'true',INVITE_REQUIRED:'false'});
  try {
   const base=s.app.nowMs();let elapsed=0;s.app.nowMs=()=>base+elapsed;
   const auth=await guest(s,'ThuXe'), id=auth.account.id, headers={authorization:'Bearer '+auth.accessToken};

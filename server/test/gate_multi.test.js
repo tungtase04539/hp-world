@@ -6,7 +6,7 @@ import {instanceStore} from '../src/game/talent/store.js';
 import {missionDefinitions} from '../../content/talent/group/catalog.js';
 
 test('GATE-MULTI: private group resume survives reads without exposing module evidence',async()=>{
- const s=await bootTestServer({INVITE_REQUIRED:'false',QUEST3_ENABLED:'true'},{ports:{game:11362,admin:11363}});
+ const s=await bootTestServer({INVITE_REQUIRED:'false',QUEST3_ENABLED:'true'});
  try{
   assert.equal((await getJson(s.game+'/v1/talents/groups')).status,401);
   const a=await guest(s,'NhomMot');await connectPlayer(s,'NhomMot',{auth:a});

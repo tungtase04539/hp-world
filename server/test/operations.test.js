@@ -6,7 +6,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { openWs } from './helpers/client.mjs';
-import { encrypt, decrypt, probe, withWatchAction, isolateTestEnvironment } from '../ops/reliable.mjs';
+import { encrypt, decrypt, probe, withWatchAction, isolateTestEnvironment, assertTestEnvFile } from '../ops/reliable.mjs';
 import { ageFromYear, makeProof, verifyTurnstile, turnstileFileKeys, parseTurnstileFile } from '../src/api/operations.js';
 import { safeImage } from '../src/api/feedback_image.js';
 import { bootCore, post, deviceId } from './core_util.mjs';
@@ -32,6 +32,22 @@ test('test mode rejects live env/ports and strips inherited secrets and live Doc
     await fs.writeFile(envFile,'HPMP_GAME_PORT=9100\nHPMP_ADMIN_PORT=9669\n');
     await assert.rejects(isolateTestEnvironment(c,{}),/Unsafe test ports/);
     await assert.rejects(isolateTestEnvironment({...c,envFile:new URL('../.env',import.meta.url).pathname.replace(/^\/([A-Za-z]:)/,'$1')},{}),/Production env file/);
+  }finally{await fs.rm(temp,{recursive:true,force:true});}
+});
+test('J15: pre-Docker guard (port 0 fixtures) rejects hpworld/production/oversized env before any Docker call',async()=>{
+  const temp=await fs.mkdtemp(path.join(os.tmpdir(),'hp-d3-pre-'));
+  const envFile=path.join(temp,'test.env');
+  const c={test:true,project:'hp-d3-test-1',envFile};
+  try {
+    await fs.writeFile(envFile,'HPMP_GAME_PORT=0\nHPMP_ADMIN_PORT=0\n');
+    assert.equal(await assertTestEnvFile(c),await fs.realpath(envFile));
+    await assert.rejects(assertTestEnvFile({...c,project:'hpworld'}),/Explicit isolated/);
+    await assert.rejects(assertTestEnvFile({...c,test:false}),/Explicit isolated/);
+    await assert.rejects(assertTestEnvFile({...c,envFile:''}),/Explicit isolated/);
+    await assert.rejects(assertTestEnvFile({...c,envFile:new URL('../.env',import.meta.url).pathname.replace(/^\/([A-Za-z]:)/,'$1')}),/Production env file/);
+    await fs.writeFile(envFile,'X='+'a'.repeat(70000)+'\n');
+    await assert.rejects(assertTestEnvFile(c),/Unsafe test env file/);
+    await assert.rejects(isolateTestEnvironment({...c,baseUrl:'http://127.0.0.1:1'},{}),/Unsafe test env file/);
   }finally{await fs.rm(temp,{recursive:true,force:true});}
 });
 test('supervisor actions serialize; disabling supervision prevents any later recovery action',async()=>{

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {bootTestServer,getJson} from './helpers/client.mjs';
 import {guest,connectPlayer,post} from './core_util.mjs';
 test('homes real HTTP/WS: authentication, admission, moderated chat, limits and tombstone guard',async()=>{
-  const s=await bootTestServer({INVITE_REQUIRED:'false',QUEST3_ENABLED:'true'},{ports:{game:10013,admin:10014}});
+  const s=await bootTestServer({INVITE_REQUIRED:'false',QUEST3_ENABLED:'true'});
   try{
     assert.equal((await getJson(s.game+'/v1/homes')).status,401);
     const a=await guest(s,'ChuNha'),b=await guest(s,'BanGhe');await connectPlayer(s,'ChuNha',{auth:a});await connectPlayer(s,'BanGhe',{auth:b});

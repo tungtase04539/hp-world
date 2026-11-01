@@ -4,7 +4,7 @@ import { bootTestServer, getJson } from './helpers/client.mjs';
 import { guest } from './core_util.mjs';
 
 test('D11 two-stage admin mail reaches one account; claim and hot config survive HTTP retries',async()=>{
-  const s=await bootTestServer({INVITE_REQUIRED:'false'},{ports:{game:9760,admin:9761}});
+  const s=await bootTestServer({INVITE_REQUIRED:'false'});
   try {
     const one=await guest(s,'Ngan'),two=await guest(s,'Binh');
     const auth={authorization:'Bearer '+one.accessToken,'content-type':'application/json'};

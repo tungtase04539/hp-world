@@ -3,17 +3,35 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
-import { ensureEnvFile } from '../src/config.js';
-import { run, backup, probe, decrypt, restoreTrial, isolateTestEnvironment } from '../ops/reliable.mjs';
+import { ensureEnvFile, parseEnv, SECRET_KEYS, OPTIONAL_SECRET_KEYS } from '../src/config.js';
+import { publishedPort } from './helpers/published_port.mjs';
+import { run, backup, probe, decrypt, restoreTrial, isolateTestEnvironment, assertTestEnvFile } from '../ops/reliable.mjs';
 const dir=path.resolve('server/data/d3-test'); await fs.mkdir(dir,{recursive:true});
 const envFile=path.join(dir,'test.env'), project='hp-d3-test-'+process.pid;
 ensureEnvFile(envFile,{env:{}});
-await fs.appendFile(envFile,`\nHPMP_ENV_FILE=${envFile.replaceAll('\\','/')}\nHPMP_GAME_PORT=9668\nHPMP_ADMIN_PORT=9669\nHPMP_IMAGE=${project}:local\nHPMP_HOSTLINK_SUBNET=172.29.180.0/24\nHPMP_HOSTLINK_GATEWAY=172.29.180.1\nHPMP_ADMINLINK_SUBNET=172.29.181.0/24\nHPMP_PORTAL_IP=172.29.181.10\nHPMP_EDGE_SUBNET=172.29.182.0/24\nHPMP_BACKEND_SUBNET=172.29.183.0/24\nTELEGRAM_BOT_TOKEN=\nTELEGRAM_CHAT_ID=\nTUNNEL_TOKEN=\n`);
+await fs.appendFile(envFile,`\nHPMP_ENV_FILE=${envFile.replaceAll('\\','/')}\nHPMP_GAME_PORT=0\nHPMP_ADMIN_PORT=0\nHPMP_IMAGE=${project}:local\nHPMP_HOSTLINK_SUBNET=172.29.180.0/24\nHPMP_HOSTLINK_GATEWAY=172.29.180.1\nHPMP_ADMINLINK_SUBNET=172.29.181.0/24\nHPMP_PORTAL_IP=172.29.181.10\nHPMP_EDGE_SUBNET=172.29.182.0/24\nHPMP_BACKEND_SUBNET=172.29.183.0/24\nTELEGRAM_BOT_TOKEN=\nTELEGRAM_CHAT_ID=\nTUNNEL_TOKEN=\n`);
 const compose=['compose','--env-file',envFile,'-p',project,'-f',path.resolve('server/docker-compose.yml')];
-const config={project,envFile,baseUrl:'http://127.0.0.1:9668',test:true,intervalMs:1000,enabledFile:path.join(dir,'enabled'),backup:{destination:path.join(dir,'off-machine-simulation'),keyFile:path.join(dir,'backup.key')}};
+const config={project,envFile,test:true,intervalMs:1000,enabledFile:path.join(dir,'enabled'),backup:{destination:path.join(dir,'off-machine-simulation'),keyFile:path.join(dir,'backup.key')}};
 await fs.writeFile(config.backup.keyFile,crypto.randomBytes(32).toString('base64'));
-const configPath=path.join(dir,'config.json'); await fs.writeFile(configPath,JSON.stringify(config));
-await isolateTestEnvironment(config);
+const configPath=path.join(dir,'config.json');
+// Gate before ANY Docker command: the guard's non-port checks (project not
+// hpworld, env file not server/.env incl. realpath, size). Ports are 0 here.
+await assertTestEnvFile(config);
+// Publish port 0 first, then validate the actual ports with the full ops
+// guard. Startup must use only this fixture's settings, never inherited secrets
+// or Docker endpoint overrides; the watchdog receives the resolved ports below.
+const startupEnv={...process.env};
+for(const key of Object.keys(startupEnv))if(key.startsWith('HPMP_')||key.startsWith('TURNSTILE_')||key.startsWith('TELEGRAM_')||[...SECRET_KEYS,...OPTIONAL_SECRET_KEYS,'CAPACITY','DOCKER_HOST','DOCKER_TLS_VERIFY','DOCKER_CERT_PATH'].includes(key))delete startupEnv[key];
+Object.assign(startupEnv,parseEnv(await fs.readFile(envFile,'utf8')),{DOCKER_CONTEXT:process.platform==='win32'?'desktop-linux':'default',CAPACITY:'500'});
+function startup(args,timeout=120000){
+ return new Promise((resolve,reject)=>{
+  const child=spawn('docker',[...compose,...args],{env:startupEnv,windowsHide:true,stdio:['ignore','pipe','pipe']});let output='';
+  const timer=setTimeout(()=>{child.kill();reject(new Error('test Docker startup timeout'));},timeout);
+  child.stdout.on('data',b=>output+=b);child.stderr.resume();
+  child.on('error',e=>{clearTimeout(timer);reject(e);});
+  child.on('close',code=>{clearTimeout(timer);code===0?resolve(output):reject(new Error(`test Docker startup failed (${code})`));});
+ });
+}
 let watch;
 function startWatch() {
   const child=spawn(process.execPath,['server/ops/reliable.mjs','watch',configPath],{windowsHide:true,stdio:['ignore','ignore','pipe']});
@@ -26,7 +44,13 @@ async function stopWatch(child) {
 }
 async function waitHealth(){for(let i=0;i<120;i++){try{await probe(config.baseUrl);return;}catch{await new Promise(r=>setTimeout(r,1000));}}throw new Error('Game failed to become healthy');}
 try{
-  await run([...compose,'up','-d','--build','db','game','portal'],undefined,600000); await waitHealth();
+  await startup(['up','-d','--build','db','game','portal'],600000);
+  const gamePort=publishedPort(await startup(['port','portal','9100'])),adminPort=publishedPort(await startup(['port','portal','9101']));
+  await fs.appendFile(envFile,`\nHPMP_GAME_PORT=${gamePort}\nHPMP_ADMIN_PORT=${adminPort}\n`);
+  config.baseUrl=`http://127.0.0.1:${gamePort}`;
+  await isolateTestEnvironment(config);
+  await fs.writeFile(configPath,JSON.stringify(config));
+  await waitHealth();
   const id=(await run([...compose,'ps','-q','game'])).toString().trim();
   const info=JSON.parse((await run(['inspect',id])).toString())[0];
   if(info.Config.User!=='node'||!info.HostConfig.ReadonlyRootfs||info.HostConfig.Privileged||!info.HostConfig.CapDrop.includes('ALL'))throw new Error('Container isolation failed');
@@ -74,5 +98,5 @@ try{
   console.log('PASS critical disk reserve -> game stopped, supervisor disabled');
 }finally{
   await fs.unlink(config.enabledFile).catch(()=>{}); watch?.kill();
-  await run([...compose,'down','--volumes','--remove-orphans'],undefined,120000);
+  await startup(['down','--volumes','--remove-orphans']);
 }

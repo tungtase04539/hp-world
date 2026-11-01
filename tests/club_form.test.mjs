@@ -12,11 +12,11 @@ test('club polling preserves edited form after focus moves to submit and sends t
   if(req.url==='/'){res.setHeader('Content-Type','text/html; charset=utf-8');res.end('<!doctype html><script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script><main id="phone"></main>');return;}
   try{const name=new URL(req.url,'http://localhost').pathname,bytes=fs.readFileSync(path.join(root,name));res.writeHead(200,{'Content-Type':types[path.extname(name)]||'application/octet-stream'}).end(bytes);}catch{res.writeHead(404).end();}
  });
- await new Promise(resolve=>server.listen(16123,'127.0.0.1',resolve));let browser;
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));let browser;
  try{
   const {chromium}=await import(PW_URL);browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--disable-gpu','--disable-webgl']});
   const page=await browser.newPage();
-  await page.goto('http://127.0.0.1:16123');
+  await page.goto(`http://127.0.0.1:${server.address().port}`);
   await page.evaluate(async()=>{
    const nativeInterval=window.setInterval;window.polls=[];window.setInterval=(fn,delay,...args)=>delay===15000?(polls.push(fn),-1):nativeInterval(fn,delay,...args);
    const state={ok:true,accountId:'draft-owner',clubs:[],members:[],headquarters:[],invitations:[],loadout:[],serverAt:Date.now()};window.sent=[];
