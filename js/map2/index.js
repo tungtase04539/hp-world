@@ -12,7 +12,7 @@ import { groundHeightNoDeck } from '../world.js';
 import * as THREE from 'three';
 import { LIMIT, SPEED, validPoint, search, route, worldToScreen, screenToWorld, zoomBy, distanceToPolyline, createReroutePolicy, nearestExperience } from './core.js';
 import { openPhone, notify } from '../phone/registry.js';
-import { drawBase, drawLabels, palette, refreshPalette } from './render.js';
+import { drawBase, drawLabels, palette, refreshPalette, portraitLabelExclusions } from './render.js';
 import { lang, onLangChange } from '../i18n.js';
 const local=(vi,en)=>lang==='en'?en:vi;
 import { createLabelPlacer } from './labels.js';
@@ -140,8 +140,9 @@ function drawRoute(o, w, h, cx, cz, ppm, yaw, northUp) {
   else{o.strokeStyle = palette().card; o.lineWidth = 9; o.stroke(); o.strokeStyle = palette().route; o.lineWidth = 5; o.stroke();}
 }
 function drawDynamic(o, w, h, cx, cz, metres, yaw, northUp, large) {
+  if(large)updateFilterFade();
   const ppm = w / metres, plot = (x, z) => { const q = worldToScreen(x, z, cx, cz, ppm, yaw, northUp); return [q[0] + w / 2, q[1] + h / 2]; };
-  const labels=createLabelPlacer(w,h,ppm,large?text=>measureLabel(o,text):null);
+  const labels=createLabelPlacer(w,h,ppm,large?text=>measureLabel(o,text):null,portraitLabelExclusions(large));
   let destinationLabelVisible=false;
   const destinationPlace=large&&state.destination?.id?LANDMARKS.find(l=>l.id===state.destination.id):null;
   if(large&&state.destination){const [dx,dy]=plot(state.destination.x,state.destination.z);destinationLabelVisible=destinationPlace?labels.claim(state.destination.label,dx,dy+12,13,'destination',{height:68}):labels.claim(state.destination.label,dx,dy-20,13,'destination');}
@@ -219,10 +220,16 @@ function refreshPins() {
   }
 }
 async function receivePins(){const api=state.social?.();if(!api)return;const r=await api.pinInbox();if(!r.ok||!Array.isArray(r.pins)||!r.pins.length)return;for(const p of r.pins)if(validPoint(p)){if(state.pins.length>=12)state.pins.shift();state.pins.push({id:`friend-${Date.now()}-${state.pins.length}`,x:p.x,z:p.z,color:p.color,note:'Bạn chia sẻ'});}save();refreshPins();drawLarge();}
+function updateFilterFade() {
+ const row=$('map2Filters');
+ if (!row || !row.closest('#phone.phoneNative[data-phone-layout=portrait]:not([hidden])')) return;
+ row.classList.toggle('at-end',row.scrollLeft+row.clientWidth>=row.scrollWidth-1);
+}
 function refreshControls(){
  const layers={...LAYER_LABELS,experience:'Trải nghiệm',...Object.fromEntries([...state.custom].map(([id,l])=>[id,l.label]))};
  const glyphs={landmarks:'pin',quests:'flag',jobs:'work',friends:'friends',parking:'motorcycle',food:'quan',collectibles:'stamp',experience:'spark'};
  for(const [box,ids] of [[$('map2Layers'),Object.keys(layers)],[$('map2Filters'),['landmarks','food','experience','friends','jobs']]]){if(!box)continue;box.replaceChildren();for(const id of ids){const chip=document.createElement('button');chip.type='button';chip.className='map2LayerChip';chip.textContent=lang==='en'?(id==='experience'?'Experiences':LAYER_EN[id]||layers[id]):layers[id];chip.prepend(icon(glyphs[id]||'layers',{size:18}));chip.setAttribute('aria-pressed',String(state.layers[id]!==false));chip.onclick=()=>{state.layers[id]=state.layers[id]===false;refreshControls();refreshExperienceList();drawLarge();};box.append(chip);}}
+ requestAnimationFrame(updateFilterFade);
 }
 function refreshExperienceList(){const box=$('map2Experience');if(!box)return;const p=state.experience.length?pos():{x:0,z:0},rows=state.experience.filter(s=>state.experienceKind==='all'||s.kind===state.experienceKind).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z)).slice(0,12);const key=JSON.stringify([lang,state.layers.experience,state.experienceKind,state.experience,rows.map(s=>[s.id,Math.round(Math.hypot(s.x-p.x,s.z-p.z))])]);if(box.mapExperienceKey===key)return;box.mapExperienceKey=key;box.replaceChildren();if(!state.layers.experience)return;const title=document.createElement('strong');title.textContent=local('Gần bạn · Trải nghiệm','Near you · Experiences');box.append(title);const filters=document.createElement('div');filters.className='map2ExperienceFilters';box.append(filters);for(const kind of ['all',...new Set(state.experience.map(s=>s.kind))]){const b=document.createElement('button');b.type='button';b.textContent=kind==='all'?local('Tất cả','All'):EXPERIENCE_KINDS[kind]?.[lang==='en'?1:0]||kind;b.setAttribute('aria-pressed',String(kind===state.experienceKind));b.onclick=()=>{state.experienceKind=kind;refreshExperienceList();drawLarge();};filters.append(b);}if(!state.experience.length)return;for(const s of rows){const b=document.createElement('button');b.type='button';b.className='map2ExperienceRow';b.textContent=`${lang==='en'?s.name.en:s.name.vi} · ${Math.round(Math.hypot(s.x-p.x,s.z-p.z))} m`;b.onclick=()=>showExperience(s);box.append(b);}}
 function showExperience(s){const box=$('map2Place');box.replaceChildren();box.hidden=false;$('map2Sheet').classList.add('expanded');const h=document.createElement('strong');h.textContent=lang==='en'?s.name.en:s.name.vi;box.append(h);for(const line of [s.host,lang==='en'?s.description.en:s.description.vi,`${s.minutes} ${local('phút','min')} · ${lang==='en'?s.receives.en:s.receives.vi}`,s.online?local('Cần chơi trực tuyến','Online play required'):null])if(line){const p=document.createElement('p');p.textContent=line;box.append(p);}const talent=window.hpTalentAPI;if(talent){const p=document.createElement('p');p.textContent=`${local('Nhánh','Talent')}: ${s.talent}`;box.append(p);}const go=document.createElement('button');go.type='button';go.textContent=local('Chỉ đường','Directions');go.onclick=()=>setDestination({...s,label:h.textContent});box.append(go);state.center={x:s.x,z:s.z};drawLarge();}
@@ -297,6 +304,8 @@ function buildUI() {
   cv.addEventListener('pointercancel',(e)=>{active.delete(e.pointerId);drag=null;state._pinch=null;});
   cv.addEventListener('wheel',(e)=>{e.preventDefault();state.metres=zoomBy(state.metres,e.deltaY<0?1.2:1/1.2);drawLarge();},{passive:false});
   window.addEventListener('resize',drawLarge);
+  $('map2Filters').addEventListener('scroll',updateFilterFade,{passive:true});
+  window.addEventListener('resize',updateFilterFade);
   root.addEventListener('click',relabelMap);relabelMap();
 }
 function addPin(p) { const note=prompt(local('Ghi chú ghim (tối đa 80 ký tự, để trống nếu không cần):','Pin note (up to 80 characters, optional):'),'');if(note===null)return;if(state.pins.length>=12)state.pins.shift();state.pins.push({id:Date.now().toString(36),x:Math.round(p.x),z:Math.round(p.z),color:palette().accent,note:String(note).slice(0,80)});save();refreshPins();drawLarge(); }

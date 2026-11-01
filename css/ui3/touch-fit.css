@@ -2,7 +2,8 @@
 @media (max-width:700px) and (orientation:portrait){
  body.touch:not(.touch-pc) #coach-overlay .coach-tip,
  body.touch:not(.touch-pc) #resident-coach{
-  top:auto!important;bottom:max(var(--space-2),env(safe-area-inset-bottom))!important;
+  top:calc(max(env(safe-area-inset-top),12px) + 46px)!important;bottom:auto!important;
+  left:64px!important;right:76px!important;width:auto!important;
   height:auto;min-height:44px;padding:var(--space-1) 0 var(--space-1) var(--space-3);
   border-radius:var(--radius-card);font-size:14px;line-height:20px;
  }
@@ -14,8 +15,6 @@
  }
  body.touch:not(.touch-pc) .lean-coach-close,
  body.touch:not(.touch-pc) #resident-coach [data-coach="resident.later"]{
-  width:44px;height:44px;min-width:44px;min-height:44px;flex:none;position:relative;
+  width:44px;height:44px;min-width:44px;min-height:44px;flex:none;
  }
- body.touch:not(.touch-pc) .lean-coach-close::before,
- body.touch:not(.touch-pc) #resident-coach [data-coach="resident.later"]::before{content:'';position:absolute;inset:0}
 }

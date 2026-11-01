@@ -298,7 +298,4 @@ body.touch:not(.touch-pc):has(#phone.phoneNative[data-phone-layout=portrait]:is(
 #phone.phoneNative[data-phone-layout=portrait] :is(#phoneHome,#phoneScreen:not(:has(#map2))){padding-bottom:calc(var(--space-6) + var(--phone-safe-bottom));scroll-padding-bottom:calc(var(--space-6) + var(--phone-safe-bottom))}
 #phone.phoneNative[data-phone-layout=portrait] #phoneScreen>:not(#map2){flex-shrink:0}
 #phone.phoneNative[data-phone-layout=portrait] .phoneTrayFooter{position:relative}
-#phone.phoneNative[data-phone-layout=portrait]:is([data-detent=half],[data-detent=peek]):not(:has(#map2:not([hidden]))) .phoneTrayFooter::before{content:'';position:absolute;left:0;right:0;top:-16px;height:16px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
-/* Keep the full notification target tappable, including its rounded corners. */
-#phone.phoneNative[data-phone-layout=portrait] .phoneNotice{position:relative}
-#phone.phoneNative[data-phone-layout=portrait] .phoneNotice::before{content:'';position:absolute;inset:0}
+#phone.phoneNative[data-phone-layout=portrait]:is([data-detent=half],[data-detent=peek]):not(:has(#map2:not([hidden]))) .phoneTrayFooter::before{content:'';position:absolute;left:0;right:0;top:-32px;height:var(--space-8);background:linear-gradient(color-mix(in srgb,var(--bg) 0%,transparent),var(--bg));pointer-events:none}

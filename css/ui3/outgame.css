@@ -203,5 +203,3 @@ dialog#outEntry.pc-entry::backdrop,:is(#outAccountChoice,#outBrowserHelp).out-ch
 
 /* J11 — explain the required first choice without preselecting a character. */
 body.touch:not(.touch-pc) #titleScreen #appearanceChoice .appearance-hint{margin:0 var(--space-1);color:var(--ink-2);font:var(--body-s-weight) var(--body-s-size)/var(--body-s-line) var(--font-ui)}
-body.touch:not(.touch-pc) #titleScreen #appearanceChoice button{position:relative}
-body.touch:not(.touch-pc) #titleScreen #appearanceChoice button::before{content:'';position:absolute;inset:0}

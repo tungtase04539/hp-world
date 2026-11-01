@@ -195,12 +195,11 @@
 #phone.phoneNative[data-phone-layout=portrait] #map2Top{top:var(--space-2);left:var(--space-3);right:var(--space-3)}
 #phone.phoneNative[data-phone-layout=portrait] #map2Search{height:44px;min-height:44px;font-size:var(--body-s-size)}
 #phone.phoneNative[data-phone-layout=portrait] #map2SearchIcon{top:12px}
-#phone.phoneNative[data-phone-layout=portrait] #map2Filters{top:56px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--space-1);padding:0 var(--space-3);overflow:visible}
-#phone.phoneNative[data-phone-layout=portrait] #map2Filters button{min-width:0;white-space:normal;gap:0;padding:var(--space-1);font-size:var(--label-size);line-height:16px}
-#phone.phoneNative[data-phone-layout=portrait] #map2Filters svg{display:none}
+#phone.phoneNative[data-phone-layout=portrait] #map2Filters{top:56px;display:flex;gap:var(--space-2);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;padding:2px var(--space-3);scroll-padding-inline:var(--space-3);-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}
+#phone.phoneNative[data-phone-layout=portrait] #map2Filters.at-end{-webkit-mask-image:none;mask-image:none}
+#phone.phoneNative[data-phone-layout=portrait] #map2Filters::-webkit-scrollbar{display:none}
+#phone.phoneNative[data-phone-layout=portrait] #map2Filters button{position:relative;flex:none;white-space:nowrap;scroll-snap-align:start;padding:0 var(--space-3);gap:var(--space-1);height:40px;min-height:40px;font-size:var(--label-size);line-height:16px}
+#phone.phoneNative[data-phone-layout=portrait] #map2Filters button::before{content:'';position:absolute;inset:-2px 0;margin-block:-1px}
+#phone.phoneNative[data-phone-layout=portrait] #map2Filters svg{display:block;width:16px;height:16px;flex:none}
 #phone.phoneNative[data-phone-layout=portrait] #map2Actions{top:108px;right:var(--space-3)}
 #phone.phoneNative[data-phone-layout=portrait] #map2Actions button{width:44px;height:44px}
-#phone.phoneNative[data-phone-layout=portrait] #map2Labels .map2-label{pointer-events:auto}
-/* Preserve the drawn pills while their complete 44px targets remain hittable. */
-#phone.phoneNative[data-phone-layout=portrait] #map2Filters button{position:relative}
-#phone.phoneNative[data-phone-layout=portrait] #map2Filters button::before{content:'';position:absolute;inset:0}

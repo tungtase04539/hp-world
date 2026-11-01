@@ -227,5 +227,4 @@
 #phone.phoneNative[data-phone-layout=portrait] .a4-theme-choices{flex-wrap:nowrap;align-items:stretch}
 #phone.phoneNative[data-phone-layout=portrait] .a4-theme-choices label{flex:1 1 0}
 #phone.phoneNative[data-phone-layout=portrait] .a4-theme-choices label:first-child{flex:2.7 1 0}
-#phone.phoneNative[data-phone-layout=portrait] .a4-theme-choices label>span{height:100%;position:relative}
-#phone.phoneNative[data-phone-layout=portrait] .a4-theme-choices label>span::before{content:'';position:absolute;inset:0}
+#phone.phoneNative[data-phone-layout=portrait] .a4-theme-choices label>span{height:100%}
