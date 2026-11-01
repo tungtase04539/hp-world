@@ -1344,7 +1344,10 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
       python3 + `@openai/codex@0.162.1`, user `agent` uid 10001, tự dựng lại khi nguồn đổi — nhãn `hp-box.src`); mạng `hp-box-net`
       `--internal` + `-o com.docker.network.bridge.inhibit_ipv4=true` (THIẾU cờ này thì IP cổng 172.x.0.1 = VM Docker vẫn trả lời ⇒
       container chạm được dịch vụ nghe 0.0.0.0 trong VM); proxy `hp-box-proxy` (`hp-box:proxy1`, `proxy.mjs` không phụ thuộc) nối
-      hp-box-net + bridge, CHỈ nhận `CONNECT 103-77-209-160.sslip.io:443`, tự phân giải tên, ghim IP 103.77.209.160, cấm IP riêng/
+      hp-box-net + bridge, CHỈ nhận `CONNECT apinew.top:443` (01/11; trước là `103-77-209-160.sslip.io`), tự phân giải tên, ghim
+      `BOX_PIN_IP` = `RELAY_PIN_IPS` trong box_codex (01/11 14h: CẢ 103.77.209.160 lẫn 2.28.232.102 — relay chuyển sang .102 lúc 01h30
+      rồi DNS lại trỏ về .160; cả hai cùng chứng chỉ + cùng tài khoản/số dư. Chỉ ghim một IP ⇒ DNS đổi là cổng cô lập trượt
+      `proxy_relay_tls` 403 "resolved-not-allowed" và mọi hộp đang chạy mất API; relaywatch.sh coi relay sống nếu MỘT IP trả lời), cấm IP riêng/
       literal/HTTP thường, ghi JSON từng kết nối (`docker logs hp-box-proxy`). Codex 0.162 (reqwest) TÔN TRỌNG `HTTPS_PROXY` — tóm tắt
       mỗi lượt có `proxy.opened/denied` làm bằng chứng
       (lượt thử: 13 kết nối relay; Codex còn tự gọi github.com, api.github.com, chatgpt.com, ab.chatgpt.com — đều bị proxy chặn, vô hại). DNS trong mạng internal chỉ giải tên container (Docker 29 không chuyển tiếp ra ngoài).

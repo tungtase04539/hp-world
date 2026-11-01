@@ -58,7 +58,10 @@ const BOX_DIR = path.join(HERE, 'box');
 // 01/11/2026: apinew chuyển sang apinew.top (IP mới 2.28.232.102; IP cũ 103.77.209.160 đóng cổng 443).
 // DNS công cộng còn lệch trong lúc chuyển (8.8.8.8 trả IP cũ) ⇒ proxy GHIM IP, không tin DNS.
 const RELAY_HOST = 'apinew.top';
-const RELAY_PIN_IP = '2.28.232.102';
+// 01/11 14h: apinew.top lại trỏ DNS về máy cũ 103.77.209.160 (sống lại, cùng chứng chỉ + cùng tài khoản/số dư như 2.28.232.102)
+// ⇒ proxy ghim CẢ HAI IP đã kiểm (vẫn chống DNS rebinding: IP khác ngoài danh sách bị từ chối). RELAY_PIN_IP = IP đầu, dùng cho thăm dò cô lập.
+const RELAY_PIN_IPS = ['103.77.209.160', '2.28.232.102'];
+const RELAY_PIN_IP = RELAY_PIN_IPS[0];
 const RELAY = `https://${RELAY_HOST}/v1`;
 const KEY_FILE = 'C:/Users/Admin/.apinew/key'; // khoá cũ (vẫn là một phần của kho); kho: KEYS_DIR, mỗi khoá một tệp
 const WORK = 'C:/Users/Admin/hp-world-work/box';
@@ -148,13 +151,13 @@ function ensureProxy() {
     const nets = dkOk(['container', 'inspect', PROXY, '--format', '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}']).split(' ').filter(Boolean).sort().join(',');
     // Env của proxy phải khớp relay hiện tại (đổi RELAY_HOST/RELAY_PIN_IP ⇒ dựng lại proxy, không để proxy cũ cho ra địa chỉ cũ).
     const env = dkOk(['container', 'inspect', PROXY, '--format', '{{range .Config.Env}}{{println .}}{{end}}']).split(/\r?\n/);
-    const envOk = env.includes(`BOX_ALLOW=${RELAY_HOST}:443`) && env.includes(`BOX_PIN_IP=${RELAY_PIN_IP}`);
+    const envOk = env.includes(`BOX_ALLOW=${RELAY_HOST}:443`) && env.includes(`BOX_PIN_IP=${RELAY_PIN_IPS.join(',')}`);
     if (running === 'true' && img === pimgId && nets === `bridge,${NET}` && envOk) return;
     dkOk(['rm', '-f', PROXY]); // container CỦA MÌNH (nhãn hp-box=1), cũ/lệch
   }
   dkOk(['run', '-d', '--name', PROXY, '--label', 'hp-box=1', '--restart', 'unless-stopped', '--network', 'bridge',
     '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--read-only', '--pids-limit', '64', '--cpus', '0.5', '--memory', '128m',
-    '-e', `BOX_ALLOW=${RELAY_HOST}:443`, '-e', `BOX_PIN_IP=${RELAY_PIN_IP}`, PIMG]);
+    '-e', `BOX_ALLOW=${RELAY_HOST}:443`, '-e', `BOX_PIN_IP=${RELAY_PIN_IPS.join(',')}`, PIMG]);
   dkOk(['network', 'connect', NET, PROXY]);
 }
 function ensureInfra() {
