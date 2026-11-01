@@ -1915,8 +1915,12 @@ Bảng KHÔNG có cột chữ tự do: không email, không điện thoại, kh�
 | Báo cáo còn MỞ (chưa ai xử lý) | xoá sau 365 ngày (`OPEN_KEEP_DAYS`, vòng sửa 1) | `chat.purge()` |
 | `reports.reporter_ip` (mọi báo cáo, kể cả đang mở) | NULL sau 30 ngày (`RESOLVED_CONTEXT_DAYS`; IP chỉ dùng trong cửa sổ leo thang 10 phút) | `chat.purge()` |
 | `playtime_daily` | 30 ngày (`KEEP_DAYS`) | `playtime.purge()`, mỗi 6 giờ + một lần 10 s sau khởi động |
-| `sanctions`, `admin_audit` | giữ (không có chữ chat / nhật ký hành động của chủ dự án) | — |
-| Dòng `deletion_requests` đã xong | giữ (chỉ còn id bia mộ + mốc thời gian + ai xoá) | — |
+| `sanctions` | giữ lịch sử ẩn danh, `account_id=NULL` khi purge; chế tài còn hiệu lực chặn purge (§11.12) | FK SET NULL (migration 196), `tombstonePurge` không xoá |
+| `admin_audit` | giữ nhật ký hành động của chủ dự án; bảng không có FK về tài khoản | — |
+| Dòng `deletion_requests` đã xong | giữ dấu hoàn tất ẩn danh, `account_id=NULL` khi purge | FK SET NULL (migration 196), `tombstonePurge` không xoá |
+| Báo cáo do tài khoản bị purge gửi về người khác | giữ báo cáo, NULL `reporter_id`, `reporter_name`, `reporter_ip` | `tombstonePurge` tách/ẩn danh, không xoá |
+| Báo cáo đã đóng về tài khoản bị purge | xoá khi qua 30 ngày sau xoá tài khoản **và** sau đóng báo cáo; báo cáo mở/thiếu ngày vẫn giữ | `tombstonePurge` |
+| Bia mộ `accounts.status='deleted'` và dữ liệu cá nhân sở hữu | **30 ngày, chủ dự án duyệt 31/10/2026**; mặc định bật (`TOMBSTONE_PURGE_DAYS=30`), `0` để tắt. Qua N ngày từ xoá **và** từ từng báo cáo đóng, không còn chế tài có hiệu lực | `tombstonePurge`, lúc khởi động + mỗi 6 giờ; chi tiết §11.12 |
 
 Báo cáo tự chụp 20 dòng ngữ cảnh lúc báo cáo (tối đa 70 mục), nên nhật ký thô 14 ngày vẫn đủ cho báo cáo đến muộn. Báo cáo
 NGƯỜI KHÁC gửi (`source = 'player'`) về một tài khoản ĐÃ XOÁ giữ nguyên `target_name`/`context` theo đúng các hạn trên — đó là
@@ -2369,6 +2373,46 @@ sẵn có ở mốc — chạy riêng qua), `tests/net` **329/329**, `tests/page
 
 ### 11.12 Còn mở sau Đợt 1
 
+- **J6 lưu khi tắt máy (2026-10-31):** bắt đầu lưu ngay ở sự kiện `stop`, trước khi chờ các hook khác. Chốt giờ chơi một lần,
+  gửi BACKOFF trước khi đóng socket để giữ luồng vào lại của client,
+  thử ghi tối đa 8 lần với backoff 25–400 ms trong ngân sách 1.500 ms; DB còn lỗi/treo thì ghi
+  `DATA_DIR/persist-rows.jsonl` bằng tệp tạm 0600, fsync, rename và fsync thư mục nếu hệ điều hành hỗ trợ.
+  Lỗi I/O thật được báo ra, hàng vẫn ở RAM và có thể thử shutdown lại. Cần đĩa ghi được; ngân sách DB không giới hạn
+  thời gian fsync của hệ điều hành. Spool chỉ chứa hàng vị trí + giây chơi/idle + ngày VN, không token/tên/IP.
+  Khởi động replay qua `persist.flushRows` **trước khi mở cổng/nhận HELLO**; DB lỗi thì không mở cổng và giữ spool.
+  Watermark `(writer_id, sequence)` của migration 211 nằm cùng giao dịch với hàng game: mất ACK COMMIT, replay một phần
+  hoặc crash trước unlink không tính hai lần. Gộp giây theo tài khoản/ngày VN, vị trí mới nhất thắng. Dòng sai được chuyển
+  sang `.quarantine` 0600, không làm hỏng dòng hợp lệ; chỉ xoá spool sau khi replay xong. Tiền/XP có đường giao dịch riêng,
+  không nằm trong hàng của `flushRows`. Không dùng bảo đảm shutdown này cho SIGKILL trước khi kịp ghi đĩa.
+  Fixture kiểm thử đóng app/DB trước khi dọn thư mục spool/DB tạm (hook `t.after` chạy theo thứ tự đăng ký).
+  Kiểm dòng spool gồm cả miền kiểu SQL: năm 0000 và pose vượt miền float32 cũng phải vào quarantine.
+  J6F: `tx()` bắt lỗi client pg trong suốt checkout (kể cả khoảng giữa query); lỗi làm giao dịch reject để shutdown
+  tiếp tục ghi spool, log một lần chỉ số đếm. Kết nối hỏng/ROLLBACK lỗi dùng `release(error)` để huỷ, không trả về pool.
+- **J6F hàng chờ khi DB lỗi:** `tx(fn, outcome)` ở pg/PGlite báo `commitSent` và `commitReplied`. Chỉ lô của COMMIT
+  đã gửi nhưng không nhận trả lời mới bất định; connect/BEGIN/statement/callback thất bại trước COMMIT có thể gộp.
+  ERROR trả trực tiếp từ query COMMIT, không kèm lỗi kết nối, chứng minh giao dịch bị từ chối; sự kiện lỗi client
+  có SQLSTATE, kể cả FATAL/PANIC, vẫn cần đối chiếu watermark. Giao dịch kế tiếp đọc watermark của writer trên chính kết nối
+  đó: bỏ lô bất định đã nằm trong watermark, cho phép gộp phần còn lại. Không gộp/đổi sequence của lô bất định hoặc đang ghi.
+  Đọc watermark bằng **upsert khoá** (`RESOLVE_WATERMARK_SQL`: `INSERT … VALUES($1,1) ON CONFLICT DO UPDATE SET
+  sequence=persist_writers.sequence RETURNING sequence,(xmax=0) AS inserted`), KHÔNG dùng SELECT thường: backend cũ có thể
+  còn đang COMMIT trên kết nối đã đứt; SELECT thấy watermark cũ ⇒ gộp lại lô đó ⇒ cộng giây hai lần (tái hiện PG17 thật,
+  2.100 phiên). Upsert chờ giao dịch cũ (chờ unique-index nếu là INSERT đầu, khoá dòng nếu là UPDATE); `inserted` = chưa
+  có receipt ⇒ xoá placeholder, watermark 0. `SELECT … FOR UPDATE` không đủ vì không chờ INSERT đầu chưa commit.
+  Lỗi ghi spool tràn khi đang chạy chỉ log `persist overflow spool failed` (đếm), giữ `spooling` để capture sau thử lại,
+  flush vẫn tới DB. `createSessions` không có `spoolFile` (test/công cụ) thì bỏ spool khi đang chạy, không ghi vào `server/data`.
+  `PENDING_COMPACT_ROWS=4000` / `PENDING_COMPACT_BATCHES=8`: vượt một ngưỡng thì gộp mọi lô chắc chắn chưa áp thành
+  một lô có sequence mới, cộng giây theo tài khoản + ngày VN, lấy vị trí mới nhất. Với 1.000 phiên cùng ngày và lỗi
+  trước COMMIT, **≤4.000 hàng pending sau mỗi capture/flush**, thay vì 2 triệu hàng sau 2.000 flush; một lượt gộp có
+  tối đa 5.000 hàng nguồn + 1.000 hàng kết quả tạm. Một giao dịch đang chạy/bất định giữ riêng tối đa một tiền tố
+  (thông thường ≤4.000 hàng nữa). Số hàng không tăng theo số lần retry; tăng theo số cặp tài khoản/ngày VN khác nhau.
+  `PENDING_HARD_ROWS=10000` / `PENDING_HARD_BATCHES=32` là **ngưỡng spool bền**, không phải ngưỡng bỏ dữ liệu:
+  chạm ngưỡng sau gộp thì fsync snapshot queue 0600 ngay khi đang chạy; cập nhật ở mỗi capture/thay đổi queue cho
+  đến khi hết backlog. Các ngày/tài khoản khác nhau không thể gộp mất lịch sử: trường hợp đó có thể vượt ngưỡng RAM,
+  nhưng queue đã được bảo vệ trên đĩa. Replay giữ nguyên format/thứ tự và receipt nên crash/replay lặp không cộng hai lần.
+  Gauge `persist_pending_rows`, `persist_pending_batches`, `persist_pending_ambiguous_batches`; một warn chỉ số đếm
+  mỗi đợt vượt ngưỡng. Cần đĩa ghi được; lỗi fsync được báo, queue không bị bỏ. Giới hạn này không bảo đảm dữ liệu
+  mới chưa capture, SIGKILL trước ngưỡng spool hoặc I/O của hệ điều hành treo.
+- **J6 bot rejoin (2026-10-31):** Bot and client share `REJOIN_KEEP_M=0.5`; a fresh WELCOME snaps offsets above 0.5 m because takeover has no first-sample bonus. Every fresh rejoin resets `corrEpoch`; 12 m remains the client notification threshold. `j6_bot_rejoin.test.js` covers 0.3/0.5/0.6/5/20 m, diagonal drift and the actual WELCOME → STATE codec → server Validator path (ten samples, no spawn bonus, zero corrections). The shared-constant implementation from the imported WIP is preserved. J6F aligns `riders_regress` with the same rule: keep 0.25 m, snap 5 m with corrEpoch/v reset; the far and RESUME cases are unchanged.
 - **Ngân sách JS:** bản phát hành 58,6 KB gzip (trần 80 KB), nhưng đo trên mã nguồn còn chú thích là 103,4 KB; chủ dự án
   **chưa chốt cách đo** (`acceptance/jsbudget.mjs` đo nguồn, `harness/jsbudget_release.mjs` đo bản phát hành). Heap JS Đợt 1
   tăng ≈ **+5,5 MB** / trần +6 MB (lưới roadprobe ~4,6 MB; có thể nén thành mảng số nếu cần).
@@ -2382,9 +2426,22 @@ sẵn có ở mốc — chạy riêng qua), `tests/net` **329/329**, `tests/page
   trị Đợt 1 **chưa kiểm bằng trình duyệt**; `#prompt` có thể đè nút 💬 ở 390×844. Vòng sửa 1 cũng chưa kiểm bằng trình
   duyệt: joystick trên khung chat đóng, 💬 khi chơi một mình, nút tên ghế đá 32 px (tools/qa/mp_mobile_hud.mjs).
 - **`server/.env.example` chưa liệt kê khoá Đợt 1** (luật cấm gói việc sửa `.env*`) — chủ dự án tự thêm nếu muốn đặt lâu dài.
-- **Xoá hẳn "bia mộ":** spec §0.1 luật 11 nói khi báo cáo đã xử lý xong và qua hạn giữ thì xoá hẳn hàng `accounts`; hiện
-  **chưa cài** — hàng bia mộ không còn dữ liệu cá nhân nhưng vẫn tồn tại. Ghi ở đây để đợt sau làm (cần dọn `reports`,
-  `sanctions`, `deletion_requests` trước).
+- **J6 xoá hẳn "bia mộ" (2026-10-31):** đã có `admin/purge.js`, đăng ký service `tombstonePurge`.
+  `config.retention.tombstoneDays` / `TOMBSTONE_PURGE_DAYS` (0–36500, mặc định 30): **30 ngày, chủ dự án duyệt 31/10/2026**.
+  Mặc định bật; đặt 0 để tắt.
+  Dùng giờ DB; giữ hàng thiếu `deleted_at`, báo cáo mở ở cả vai trò người gửi/người bị báo cáo, báo cáo đóng chưa đủ
+  N ngày hoặc thiếu `resolved_at`. Giữ ban/mute/shadow chưa thu hồi, chưa hết hạn (kể cả lịch bắt đầu tương lai);
+  warn/kick tức thời không phải chế tài còn hiệu lực. Khoá tài khoản + báo cáo/chế tài, kiểm lại rồi xoá theo giao dịch:
+  chỉ DELETE báo cáo đóng có `target_id` là tài khoản bị purge, rồi DELETE `accounts` và dữ liệu cá nhân sở hữu qua
+  CASCADE (kể cả con gián tiếp). Báo cáo tài khoản đó gửi về người khác được giữ, NULL `reporter_id`, `reporter_name`, `reporter_ip`.
+  `sanctions` và `deletion_requests` không bị xoá: FK SET NULL của migration 196 bỏ `account_id`, giữ lịch sử/dấu hoàn tất.
+  SET NULL của các bảng khác tiếp tục giữ hàng của người khác. Mỗi giao dịch tối đa 100 tài khoản, chạy tiếp các lô đến hết; SKIP LOCKED tránh
+  tranh chấp giữa tiến trình. Log job chỉ có số đếm, kể cả khi DB lỗi.
+  Migration **211_robustness.sql** là migration duy nhất của J6F (gộp/xoá 212, cả hai chưa triển khai). Ngoài receipt và
+  index ở trên, 211 sửa ba FK party/party_invite cũ còn RESTRICT khi trỏ vào `public.accounts` (147 đã sửa trường hợp
+  `game.accounts`), chỉ đổi FK chưa CASCADE/SET NULL, và thêm chỉ mục người gửi báo cáo. Test quét toàn bộ FK bằng `information_schema`, gồm bảng mới và
+  tham chiếu xuyên schema. Cùng thời hạn 30 ngày cho hai mốc xoá/đóng báo cáo; ca 29 ngày giữ, 31 ngày purge nếu không có hold.
+  Các bộ đếm phân biệt `reportsDeleted`, `reportsDetached`, `sanctionsDetached`, `deletionRequestsDetached`.
 - **Van tải — một nhánh hẹp hơn spec:** `js/shared/trust.js` nhân đôi ngưỡng mở chữ ở ghế đá khi
   `trust_free_at IS NULL` **VÀ** `trust_l2_at IS NULL`; spec §0.1 chỉ nói "chưa từng có chữ tự do". Hệ quả: người đã đạt
   mức 2 trong lúc `CHAT_FREE_TEXT` đang tắt (có `trust_l2_at`, chưa có `trust_free_at`) **không** được nhân đôi ngưỡng ghế

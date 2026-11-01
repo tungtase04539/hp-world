@@ -10022,3 +10022,83 @@ CITYX dùng lưới 450 m; cờ URL `cityx=1` mới bật. `js/cityx_policy.js` 
 - CD8 queues check host free RAM before each launch, cap simulation concurrency, defer launches while the shared QUIET file exists and refuse new small-repair jobs at the mandatory checkpoint. Untimed headline runs cap Node old space. Output-only loaders stream gzip without changing the frozen observer on disk; analyses parse large traces incrementally. `traffic_cd8_report.py` derives the report and input hashes, while `traffic_cd8_report_audit.py` reconciles the main tables with raw evidence independently.
 - The retained product is the measured port-perf plus perf-own snapshot with the original chain bypass removed. Its measured traffic scalars equal CD5, including unresolved locks, so the unchanged release bar remains NO-GO. Prepared controller, slot, narrow-bulb and pair-job performance experiments are not installed or certified by their mere presence in QA tooling. Evidence and immutable sources remain outside Git in `traffic-cd-out/cd8/`.
 - The mandatory checkpoint ended CD8 after full base validation while the shared QUIET window left the T-projection A/B incomplete. The required second-seed checks, final strict/all tests, labelled D4 decomposition, CPU/frame/memory and Chrome/FPS acceptance were not completed; none is inferred from historical CD5 data or recorded as passing. `docs/TRAFFIC-CD8_REPORT.md` and its identical external `phaseD/traffic/TRAFFIC-CD8_REPORT.md` preserve the complete measured fallback, partial rejected evidence, player-visible comparison and inherited baseline test failures. `CHECKPOINT_AUDIT.json` records the stop and remaining jobs; the queue starts no post-checkpoint simulations. No push or deployment.
+
+- **2026-10-31 J6 bot rejoin:** Client and load-test bots share `REJOIN_KEEP_M=0.5` in `js/shared/constants.js`; fresh WELCOME/takeover snaps larger offsets and always resets `corrEpoch`. `REJOIN_SNAP_M=12` remains the client notification threshold. Regression: `server/test/j6_bot_rejoin.test.js` (0.3/0.5/0.6/5/20 m, radial drift, yaw, real WELCOME → STATE codec → Validator with takeover bonus disabled) and `tests/net/takeover_rejoin_snap.test.mjs`. The imported WIP already had the correct shared constant; keep it. A negative control restoring the 12 m keep threshold rejects the first 5 m STATE for SPEED; the corrected bot accepts all ten samples with zero corrections.
+
+- **2026-10-31 J6 shutdown:** WIP trong hộp đã có lô bất biến `(writerId, sequence)` và migration 211 `persist_writers`;
+  J6F gộp FK/index của 212 vào 211 (cả hai chưa triển khai). `stop` chốt/lưu ngay cả khi hook khác chờ DB; thử tối đa 8 lần, backoff 25–400 ms,
+  ngân sách DB 1.500 ms rồi spool JSONL ở `DATA_DIR` (0600, fsync + rename + fsync thư mục nếu hỗ trợ).
+  Không bỏ qua EIO khi fsync thư mục; lỗi trước rename giữ spool cũ, dọn tệp tạm và giữ hàng RAM để thử lại.
+  `session.register` replay qua `flushRows` trước listen/HELLO; receipt cùng transaction ngăn cộng giây hai lần
+  sau mất ACK, COMMIT muộn, replay một phần hoặc crash trước unlink. Gộp theo tài khoản/ngày VN; dòng sai vào
+  `.quarantine` 0600; DB chưa hồi phục thì startup lỗi và giữ spool. Chỉ lưu vị trí/giây chơi/idle, không tiền/XP/token.
+  Đĩa phải ghi được; SIGKILL trước spool và fsync hệ điều hành bị treo không có bảo đảm deadline.
+  `j6_shutdown_spool.test.js` kiểm N phiên, transient/permanent/stalled writes, replay trước admission, duplicate/partial replay,
+  lỗi đĩa và hook tắt máy treo. Fixture qua nửa đêm phải gọi `accountPlayTime()` để đổi ngày TRƯỚC khi thêm giây ngày mới.
+  Khi đóng socket sớm ở `stop`, phải gửi BACKOFF trước close; nếu chờ hook gateway chạy sau thì client không nhận được.
+  Fixture phải đóng app/DB trước khi xoá thư mục tạm; `t.after` của Node chạy theo thứ tự đăng ký.
+  Validate spool theo kiểu SQL: PostgreSQL không có năm 0000 và cột pose là float32; JSON hợp lệ nhưng ngoài các miền
+  này phải quarantine trước khi ghi, tránh một dòng hỏng làm startup lỗi mãi. Kiểm thêm mode 0600 của quarantine.
+
+- **2026-10-31 J6/J6F purge bia mộ:** `TOMBSTONE_PURGE_DAYS` → `config.retention.tombstoneDays`, mặc định 30/bật.
+  **30 ngày, chủ dự án duyệt 31/10/2026**; đặt 0 để tắt.
+  Khi N > 0: quá N ngày sau `deleted_at` và sau mọi `reports.resolved_at`; thiếu mốc thì giữ. Báo cáo mở cả phía
+  target/reporter, ban/mute/shadow chưa thu hồi/chưa hết hạn (kể cả chưa bắt đầu) đều chặn xoá. Warn/kick chỉ là lịch sử.
+  Khoá account + hàng báo cáo/chế tài rồi kiểm lại dưới READ COMMITTED; chỉ xoá báo cáo đóng VỀ tài khoản và
+  account/dữ liệu cá nhân sở hữu qua CASCADE. Báo cáo tài khoản đã GỬI được giữ, NULL reporter_id/name/ip;
+  sanctions/deletion_requests giữ lịch sử/dấu hoàn tất, FK SET NULL của 196 bỏ account_id. Không DELETE hàng người khác.
+  Job chạy lúc start và mỗi 6 giờ, gộp lần gọi trùng, mỗi transaction tối đa 100 tài khoản, log chỉ số đếm cả khi lỗi.
+  J6F dùng duy nhất **211_robustness.sql**, đã gộp nguyên SQL/guard từ212 (chưa triển khai, không đổi migration ≤209):
+  sửa ba FK D11 party/party_invite trỏ public.accounts mà 147 chỉ sửa cho game.accounts; thêm index reporter/status/resolved_at.
+  Guard chỉ đổi FK chưa CASCADE/SET NULL; F3 vẫn cần cả ba FK và index người gửi để dọn sở hữu/kiểm hold.
+  `j6_tombstone_purge.test.js` quét information_schema của mọi FK, kiểm bảng tương lai/con gián tiếp/SET NULL,
+  fresh public/game và nâng cấp≤209→211, verifyMigrations, chạy lại áp 0; xoá tệp212.
+  Câu hỏi thời hạn/default OFF đã được trả lời 31/10: cùng 30 ngày sau xoá và sau đóng báo cáo, bật mặc định;
+  29 ngày giữ, 31 ngày purge nếu không có hold. Counter: reportsDeleted/reportsDetached/sanctionsDetached/deletionRequestsDetached.
+  J6F hồi quy public/game (hp_game) giữ sanction/dấu xoá/báo cáo đã gửi ẩn danh; dữ liệu người sống không đổi.
+
+- **2026-10-31 J6F F1:** `db.runTx` sở hữu listener `error` suốt checkout pg (pool giữ listener khi idle).
+  Lỗi kết nối được ghi một lần, chỉ số đếm; race với query/callback treo để reject và đi tới spool shutdown.
+  Huỷ client bằng `release(error)` khi kết nối hỏng hoặc ROLLBACK lỗi, gỡ listener trong finally.
+  Hồi quy dùng Node con thường (không runner nuốt uncaught), query treo/reject, lỗi giữa query và ROLLBACK;
+  sessions kiểm spool 0600 + replay lặp không cộng giây hai lần. PG17 reset/refuse thật cần host kiểm.
+
+- **2026-10-31 J6F F2:** Queue persistence gộp khi >4.000 hàng hoặc >8 lô (`PENDING_COMPACT_*`), chỉ gộp lô
+  chắc chắn chưa COMMIT; sequence mới tăng đơn điệu, cộng play/idle theo tài khoản/ngày VN và giữ pose mới nhất.
+  `tx(fn, outcome)` pg/PGlite báo COMMIT đã gửi/đã trả lời; lô mất ACK và lô in-flight giữ nguyên receipt. Kết nối
+  kế tiếp đọc watermark, bỏ lô đã áp và giải phóng lô chưa áp để gộp. 1.000 phiên cùng ngày ×2.000 flush lỗi trước
+  COMMIT giữ ≤4.000 hàng pending, tạm 5.000 hàng nguồn +1.000 hàng gộp; tiền tố in-flight/bất định có thể giữ thêm
+  khoảng 4.000 hàng. Không tăng theo số retry. Cặp tài khoản/ngày khác nhau là phần không thể giảm: chạm 10.000 hàng
+  hoặc 32 lô sau gộp thì fsync spool 0600 khi đang chạy, cập nhật mỗi capture/thay đổi tới lúc queue hết. Đây là ngưỡng
+  lưu đĩa, không bỏ hàng để ép RAM; số cặp khác nhau tăng vẫn có thể vượt ngưỡng, nhưng backlog có bản bền để replay.
+  Gauge `persist_pending_rows/batches/ambiguous_batches`, warn một lần mỗi đợt chỉ số đếm. Spool format/replay order/
+  watermark giữ nguyên; lỗi đĩa được báo và giữ queue. Hồi quy gồm 2.000 flush ×1.000 phiên, lost ACK+500 lần lỗi,
+  COMMIT không land, capture trong lúc transaction treo, overflow crash/replay và tín hiệu cả hai driver.
+
+- **2026-11-01 J6F rà soát (rev/J6F):** Đọc watermark khi có lô bất định PHẢI là upsert khoá
+  (`RESOLVE_WATERMARK_SQL` trong session.js), không phải `SELECT sequence FROM persist_writers`: PG17 thật + proxy TCP +
+  constraint trigger ngủ 4 s lúc COMMIT, 2.100 phiên, cắt socket khi backend cũ còn đang commit ⇒ SELECT thấy watermark
+  cũ, gộp lô bất định với lô mới (>4.000 hàng) rồi COMMIT cũ land ⇒ play_seconds 6 thay vì 4. Upsert
+  `INSERT … VALUES($1,1) ON CONFLICT (writer_id) DO UPDATE SET sequence=persist_writers.sequence RETURNING sequence,(xmax=0)
+  AS inserted` chờ giao dịch cũ (unique-index wait/row lock); placeholder 1 vì CHECK (sequence>0) chạy TRƯỚC kiểm xung đột;
+  `inserted` ⇒ xoá placeholder, watermark 0. `SELECT … FOR UPDATE` không chờ INSERT đầu chưa commit. Lỗi ghi spool tràn
+  (EIO/ENOSPC) không được ném khỏi `_capture`/flush: log đếm, giữ `spooling`, flush vẫn tới DB. Không truyền `spoolFile`
+  thì bỏ spool khi chạy (trước đây mặc định ghi vào `server/data` của checkout). Hồi quy: 4 ca mới trong j6_pending_bound.
+
+- **2026-10-31 J6F F4:** `riders_regress` dùng `REJOIN_KEEP_M` cho fresh rejoin: giữ 0,25 m, snap 5 m, corrEpoch/v về 0.
+  Giữ nguyên ca far và RESUME; `REJOIN_SNAP_M` chỉ là ngưỡng thông báo client và vẫn kiểm dung sai mẫu fresh-spawn.
+  Không sửa bot/client/constants; test cũ giữ 11 m trượt trên J6, bản cập nhật siết kiểm đạt 7/7.
+
+- **2026-10-31 J6F F5:** Chỉ một migration 211 cho receipt + indexes + FK tombstone; file 212 đã gộp/xoá.
+  Các câu SQL và guard giữ nguyên từng byte ngoài dòng trống nối; không sửa migration ≤209. Test fresh và upgrade
+  public/game, runtime hp_game và rerun 0; PostgreSQL thật phải do Claude kiểm trên host.
+
+- **2026-10-31 J6F F2, rà soát cuối:** SQLSTATE trên sự kiện lỗi client (kể cả FATAL/PANIC) không phải ACK của COMMIT.
+  Chỉ lỗi SQL mức ERROR trả về trực tiếp từ query, không kèm lỗi kết nối, mới chứng minh COMMIT bị từ chối;
+  trường hợp kết nối mất vẫn giữ lô bất định và đọc watermark. Giữ API callback PGlite như J6 (query/one/exec),
+  chỉ báo outcome quanh COMMIT ngầm, không đổi đường ghi của các dịch vụ không liên quan. Hồi quy fake pg kiểm
+  cả FATAL và error-event có SQLSTATE; child Node vẫn thoát 0.
+
+  Nghiệm thu J6F: J6+riders 57/57, client 4/4; full server 960 ca = 944 đạt/1 lỗi nền netprobe/15 skip.
+  `pre_c2b_ops` đạt với TMPDIR cho phép thực thi. Lỗi netprobe tái hiện nguyên trên runtime đầu vào hộp;
+  không có object 3df64070 trong hộp để chạy lại chứng nhận host. Report: `docs/J6_REPORT.md`; PG17 thật còn ở host.

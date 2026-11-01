@@ -17,6 +17,63 @@ const INT8_OID = 20;
 const DATE_OID = 1082;
 const toNum = (v) => (v === null ? null : Number(v));
 const calendarDay = value => value;
+const commitReply = error => error?.severity === 'ERROR' && /^[0-9A-Z]{5}$/.test(error.code || '');
+const resetOutcome = outcome => Object.assign(outcome, { commitSent: false, commitReplied: false });
+
+// pg-pool only listens for errors on IDLE clients. Own the error event for the entire checkout, including
+// gaps between queries. Racing the work also releases a dead connection when its outstanding query never settles.
+export async function runTx(pool, fn, { log, outcome = {}, wrap = client => ({
+  query: (sql, params) => client.query(sql, params),
+  one: async (sql, params) => (await client.query(sql, params)).rows[0] ?? null,
+  exec: sql => client.query(sql),
+}) } = {}) {
+  resetOutcome(outcome); // Includes connect failures: no COMMIT could have reached the server.
+  const client = await pool.connect();
+  let connectionError, releaseError, rejectConnection;
+  const disconnected = new Promise((_, reject) => { rejectConnection = reject; });
+  // There can be an event between guarded operations; it must never become an unhandled rejection either.
+  disconnected.catch(() => {});
+  const onError = error => {
+    if (connectionError) return;
+    connectionError = error;
+    log?.error('pg transaction client error', { failures: 1 });
+    rejectConnection(error);
+  };
+  client.on('error', onError);
+  const guard = async work => {
+    if (connectionError) throw connectionError;
+    const out = await Promise.race([work(), disconnected]);
+    if (connectionError) throw connectionError;
+    return out;
+  };
+  try {
+    await guard(() => client.query('BEGIN'));
+    const deferred = [], methods = wrap(client);
+    const q = Object.fromEntries(Object.entries(methods).map(([key, method]) => [key, (...args) => guard(() => method(...args))]));
+    q.beforeCommit = work => deferred.push(work);
+    const out = await guard(() => fn(q));
+    for (const work of deferred) await guard(work);
+    await guard(() => {
+      outcome.commitSent = true;
+      return client.query('COMMIT');
+    });
+    outcome.commitReplied = true;
+    return out;
+  } catch (error) {
+    // A connection event (including PostgreSQL FATAL/PANIC) is not a reply to COMMIT. Its watermark must be read
+    // before any retry can renumber those rows, even when the event carries a SQLSTATE.
+    if (outcome.commitSent && !connectionError && commitReply(error)) outcome.commitReplied = true;
+    if (!connectionError) {
+      try { await guard(() => client.query('ROLLBACK')); } catch (rollbackError) { releaseError = rollbackError; }
+      // pg normally emits error too, but a transport adapter may only reject the query.
+      if (client._queryable === false || client._ending || /^(08|57P0[123]$|ECONN|EPIPE)/.test(error.code || '')) releaseError ||= error;
+    }
+    throw connectionError || error;
+  } finally {
+    try { client.release(connectionError || releaseError); }
+    finally { client.removeListener('error', onError); }
+  }
+}
 
 export async function createDb(dbCfg, { log, metrics } = {}) {
   const qLat = metrics?.histogram('db_query_ms', 'database query latency (ms)');
@@ -68,21 +125,7 @@ export async function createDb(dbCfg, { log, metrics } = {}) {
       driver: 'pg',
       schema,
       ...wrap(pool),
-      async tx(fn) {
-        const client = await pool.connect();
-        try {
-          await client.query('BEGIN');
-          const deferred = [];
-          const q = { ...wrap(client), beforeCommit: fn => deferred.push(fn) };
-          const out = await fn(q);
-          for (const work of deferred) await work();
-          await client.query('COMMIT');
-          return out;
-        } catch (e) {
-          try { await client.query('ROLLBACK'); } catch { /* connection broken */ }
-          throw e;
-        } finally { client.release(); }
-      },
+      tx: (fn, outcome) => runTx(pool, fn, { log, wrap, outcome }),
       async ping() { const t0 = performance.now(); await pool.query('SELECT 1'); return performance.now() - t0; },
       async close() { await pool.end(); },
     };
@@ -110,7 +153,23 @@ export async function createDb(dbCfg, { log, metrics } = {}) {
   return {
     driver: 'pglite',
     ...wrapL(pgl),
-    tx: (fn) => pgl.transaction((tx) => fn(wrapL(tx))),
+    async tx(fn, outcome = {}) {
+      resetOutcome(outcome);
+      try {
+        const out = await pgl.transaction(async tx => {
+          const result = await fn(wrapL(tx));
+          // PGlite dispatches its implicit COMMIT immediately after this callback returns. A callback/statement
+          // failure never reaches here; a PostgreSQL error reply to COMMIT is also a definite rejection.
+          outcome.commitSent = true;
+          return result;
+        });
+        outcome.commitReplied = true;
+        return out;
+      } catch (error) {
+        if (outcome.commitSent && commitReply(error)) outcome.commitReplied = true;
+        throw error;
+      }
+    },
     async ping() { const t0 = performance.now(); await pgl.query('SELECT 1'); return performance.now() - t0; },
     async close() { if (!pgl.closed) await pgl.close(); },
   };

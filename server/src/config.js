@@ -261,6 +261,8 @@ export function loadConfig({ env = process.env, envFile = DEFAULT_ENV_FILE, over
     logLevel: g.oneOf('LOG_LEVEL', nodeEnv === 'test' ? 'warn' : 'info', ['debug', 'info', 'warn', 'error', 'silent']),
     logFormat: g.oneOf('LOG_FORMAT', 'json', ['json', 'pretty']),
     dataDir: g.str('DATA_DIR', path.join(SERVER_ROOT, 'data')),
+    // 30 ngày, chủ dự án duyệt 31/10/2026. Explicit 0 disables the purge.
+    retention: { tombstoneDays: g.int('TOMBSTONE_PURGE_DAYS', 30, 0, 36500) },
     alertJournal: {
       opsLog: g.str('OPS_ALERT_LOG', ''),
       durableSpool: g.bool('ALERT_DURABLE_SPOOL', nodeEnv !== 'test'),

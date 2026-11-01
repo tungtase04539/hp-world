@@ -19,6 +19,8 @@ import { AoiFrame, aoiStep, levelParams, takeNames } from './aoi.js';
 import { encodeFrame, encodeNamesFor } from './encoder.js';
 import { DegradeLadder } from './degrade.js';
 import { SESSION } from './session.js';
+import { persistSpoolPath } from './persist.js';
+import { backoffMs } from './resume.js';
 
 // Diagnostic: HP_DEBUG_LONG_TICK_MS=30 logs every tick longer than 30 ms with its anatomy (snapshots, ms in AOI vs
 // send) — how the integration found that slow ticks on the owner's PC carry the same work as normal ones.
@@ -196,7 +198,7 @@ export function createSim({ sessions, metrics, log, bus, now, tickHz = 20, snapH
 
 export function register(app) {
   const log = app.log.child({ mod: 'sim' });
-  let loop = null, sim = null;
+  let loop = null, sim = null, cancelFlush = null;
   const get = () => {
     if (!sim) {
       sim = createSim({
@@ -251,16 +253,35 @@ export function register(app) {
         loop.record(total);
       });
     }, { external: true });
-    app.timers.every(app.config.db.schema === 'game' ? SESSION.FLUSH_MS : 30000, 'persist_flush', () => sessions.flush());
+    cancelFlush = app.timers.every(app.config.db.schema === 'game' ? SESSION.FLUSH_MS : 30000, 'persist_flush', () => sessions.flush());
     app.timers.every(60000, 'world_sweep', () => sessions.world.sweepRecent());
   });
-  app.onStop(async () => {
+  const freeze = () => {
     if (loop) loop.cancel();
     if (sim) sim.cancel();
+    if (cancelFlush) cancelFlush();
+    if (app.has('sessions')) app.get('sessions').prepareShutdown();
+  };
+  app.bus.on('stop', () => {
+    freeze();
+    app.ws.guard(() => ({ status: 503, reason: 'shutdown' }));
+    const sessions = app.get('sessions');
+    for (const s of sessions.byAccount.values()) {
+      const conn = s.conn;
+      if (!conn) continue;
+      // Connections close before gateway's later stop hook; preserve its reconnect notification here.
+      sessions.sendSystem(s.accountId, SYS.BACKOFF, backoffMs(0));
+      conn.close(1001, 'shutdown');
+    }
+    // Start the bounded save now: another feature's stop hook may block on the same unavailable database.
+    // The bus observes failures and the stop hook below joins (or retries) this same shutdown operation.
+    return save();
+  });
+  const save = () => {
+    freeze();
     if (!app.has('sessions')) return;
     const sessions = app.get('sessions');
-    for (const s of sessions.byAccount.values()) s.dirty = s.dirty || s.ready;
-    await sessions.flush();
-    sessions.stopped = true;
-  });
+    return sessions.shutdown({ file: persistSpoolPath(app.config) });
+  };
+  app.onStop(save);
 }

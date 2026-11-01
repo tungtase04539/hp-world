@@ -66,6 +66,7 @@ import * as life2 from './api/life2.js';
 import * as quan from './api/quan.js';
 import * as talents from './api/talents.js';
 import * as admin from './admin/index.js';
+import * as tombstonePurge from './admin/purge.js';
 
 // Registration order matters only for services used AT REGISTER TIME; prefer app.get(name) inside handlers/'start'.
 export const FEATURES = Object.freeze([
@@ -114,6 +115,7 @@ export const FEATURES = Object.freeze([
   ['api/quan', quan],
   ['api/talents', talents],
   ['admin', admin],
+  ['admin/tombstone-purge', tombstonePurge],
 ]);
 
 function safeEqual(a, b) {

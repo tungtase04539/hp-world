@@ -17,7 +17,7 @@ import {
 import {
   S2C, SYS, CLOSE, CHANNEL, EVENT, PROTO_VERSION, SNAP_FLAG, CHAT_CODE, ACTION, CAPS, ACTION_RESULT, FRIEND_KIND,
 } from '../../../js/shared/protocol.js';
-import { MODE, SPEED, ACCEL, MODE_VMAX, STATE_HZ_MOVING, STATE_HZ_IDLE, AOI, PING_FAST_S, REJOIN_SNAP_M } from '../../../js/shared/constants.js';
+import { MODE, SPEED, ACCEL, MODE_VMAX, STATE_HZ_MOVING, STATE_HZ_IDLE, AOI, PING_FAST_S, REJOIN_KEEP_M } from '../../../js/shared/constants.js';
 import { EMOTES } from '../../../js/shared/emotes.js';
 import { OUTFITS, PROPS } from '../../../js/shared/roleplay.js';
 import { packState } from '../../../js/shared/quant.js';
@@ -332,12 +332,10 @@ export class Bot {
 
   // A FRESH session for a bot that was already in the world (server restarted, RESUME expired, ticket takeover): do what
   // the real client does (js/net/net.js onWelcome/applySpawn) — the server counts CORRECT epochs from 0 again, and its
-  // anchor is the spawn it chose (the position saved up to 30 s ago, or a spawn point). Keeping the bot's own position
-  // when that anchor is farther than REJOIN_SNAP_M made every honest bot "teleport" on its first STATE after a server
-  // restart (riders fixer, 15/10/2026: 84 TELEPORT / SPEED CORRECTs per restart; the MP-2 e2e's 11–13 "SPEED" ones).
+  // anchor is the spawn it chose. A takeover has no first-sample bonus: match the client's 0.5 m keep tolerance.
   _rejoin(x, z, yaw) {
     this.corrEpoch = 0;
-    if (Math.hypot(this.x - x, this.z - z) <= REJOIN_SNAP_M) return;
+    if (Math.hypot(this.x - x, this.z - z) <= REJOIN_KEEP_M) return;
     this.plaza = null; this.mode = MODE.WALK; this.pendingMode = -1; this.slowSince = 0; this.v = 0; this.vTarget = 0;
     this._place(x, z, yaw);
   }
