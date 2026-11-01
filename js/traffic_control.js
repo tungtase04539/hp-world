@@ -6,6 +6,7 @@ import { compoundBoxes, insideBox, boxDistance } from './traffic_boxes.js';
 
 // Index once at boot. Runtime is O(1) per approach, independent of the city size.
 export function createJunctionControl(graph, roadNet = {}) {
+  const returnBodyHalf=vehicleHalfLength({type:'car',kind:'van'});
   const controls = new Map(), walkControls = new Map(), junctions = compoundBoxes(roadNet.junctions || [],(graph.edges||[]).map(e=>{const n=e.xs.length-1;return [e.xs[0],e.zs[0],e.xs[n],e.zs[n],e.L];})).map(j=>({
     ...j, nSt:j.nSt ?? j.arms.filter(a=>['p','s','t','r'].includes(a.c)).length,
     arms:j.arms.map(a=>a.d ? a : ({...a,source:j.members.find(m=>m.arms.includes(a)),d:[a.dx,a.dz],O:[a.ox,a.oz],ang:Math.atan2(a.dz,a.dx),
@@ -160,6 +161,36 @@ export function createJunctionControl(graph, roadNet = {}) {
       for(const a of j.arms)if(p.tx*a.d[0]+p.tz*a.d[1]>.85){exitArm.set(ei*2+dir,a);break;}
     }
   }
+  // A complete one-way ring enclosed by one controller has one admission
+  // boundary. Multi-controller roundabouts keep their existing ordering.
+  const closedRoundabouts=new Set(),ringEdges=new Set();
+  for(let i=0;i<graph.edges.length;i++)if(graph.edges[i].traffic?.roundabout)ringEdges.add(i);
+  while(ringEdges.size){
+    const first=ringEdges.values().next().value,todo=[first],component=[];ringEdges.delete(first);
+    while(todo.length){const i=todo.pop(),e=graph.edges[i];component.push(i);
+      for(const ni of [e.a,e.b])for(const ref of graph.nodes[ni].out)if(ringEdges.delete(ref>>1))todo.push(ref>>1);
+    }
+    let box=null,closed=component.length>1;const degrees=new Map();
+    for(const i of component){const e=graph.edges[i],dir=e.oneway===2?1:0,j=internal(i*2+dir);
+      if(!e.oneway||!j||box&&j!==box)closed=false;box??=j;
+      for(const [ni,outgoing]of [[dir?e.b:e.a,true],[dir?e.a:e.b,false]]){
+        const degree=degrees.get(ni)||[0,0];degree[outgoing?0:1]++;degrees.set(ni,degree);
+      }
+    }
+    if(closed&&[...degrees.values()].every(([out,into])=>out===1&&into===1))closedRoundabouts.add(box);
+  }
+  // On a short turning court, the pedestrian waiting point lies inside the
+  // approach's vehicle envelope. Two short blind arms offer no through route.
+  const walkTurnbackBoxes=new Set();
+  for(const [ref,c]of controls){
+    if(c.j.signal||walkTurnbackBoxes.has(c.j))continue;
+    const e=graph.edges[ref>>1],node=graph.nodes[ref&1?e.a:e.b];
+    const blind=node.out.filter(nr=>{
+      const branch=graph.edges[nr>>1],end=graph.nodes[nr&1?branch.a:branch.b];
+      return !branch.oneway&&end.out.length===1&&branch.L<=2*(c.j.rad+1);
+    });
+    if(blind.length>=2)walkTurnbackBoxes.add(c.j);
+  }
   const routeCache=new Map();
   function routeFor(a,next=a.next){
     if(!next||next.blocked)return null;
@@ -175,7 +206,8 @@ export function createJunctionControl(graph, roadNet = {}) {
       edgePoint(e,dir,e.L,p);const tx=p.tx,tz=p.tz;
       let best=null,bestLane=lane,score=-Infinity;
       for(const nr of node.out){const ne=graph.edges[nr>>1],nd=nr&1;
-        if(seen.has(nr>>1)||!directionAllowed(ne,nd))continue;
+        const returnToApproach=closedRoundabouts.has(j)&&e.traffic?.roundabout&&(nr>>1)===a.e&&nd!==a.dir;
+        if(seen.has(nr>>1)&&!returnToApproach||!directionAllowed(ne,nd))continue;
         edgePoint(ne,nd,0,q);const cos=tx*q.tx+tz*q.tz,turn=tx*q.tz-tz*q.tx;
         if(cos<-.8)continue;
         let candidateLane=lane;
@@ -237,9 +269,20 @@ export function createJunctionControl(graph, roadNet = {}) {
   }
   function spawnAllowed(a) {
     const e=graph.edges[a.e],ref=a.e*2+a.dir,start=starts.get(ref),c=controls.get(ref),half=vehicleHalfLength(a);
+    // An interior spawn has no committed route out of this enclosed ring.
+    if(e.traffic?.roundabout&&closedRoundabouts.has(internal(ref)))return false;
     const end=graph.nodes?.[a.dir?e.a:e.b];
     if(end?.out.length===1){const radius=Math.max(1.5,Math.min(Math.max(6,Math.abs(a.latCur||0)+4),e.L*.4));
       if(a.s>e.L-2*radius-half-3)return false;
+    }
+    // On an isolated short road, opposing return bulbs leave no passing
+    // storage. Keep one live resident, including across its direction change.
+    const origin=graph.nodes?.[a.dir?e.b:e.a];
+    if(!e.oneway&&origin?.out.length===1&&end?.out.length===1){
+      const radius=Math.max(1.5,Math.min(Math.max(6,Math.abs(a.latCur||0)+4),e.L*.4));
+      const largestHalf=Math.max(half,returnBodyHalf),straight=e.L-2*(2*radius+largestHalf+3);
+      if(straight<2*largestHalf+1.5)for(const dir of [0,1])for(const b of roadVehicles.get(a.e*2+dir)||[])
+        if(b!==a&&!b.kill&&b.type!=='walk'&&b.e===a.e)return false;
     }
     if(start&&a.s<Math.max(start.rad,8)+half+2)return false;
     if(c&&a.s>c.stop-2*half-4)return false;
@@ -581,5 +624,5 @@ export function createJunctionControl(graph, roadNet = {}) {
     }return bad;
   }
 
-  return { controls, walkControls, limit, state, safeToCross, prepare, loads, queues, tails, exitArm, uncontrolledApproaches, conflictTable, movementConflict, exitRoom, spawnAllowed, walkerSpawnAllowed, noteSpawn, pending, reserved, pendingByLane, release, internal, nearestBox, breakRings, ownersTowards, routeFor, commitRoute, movementOf, movementPosition, conflicts, waitGraph, findWaitCycles, ringChecks,precedes,mergeBound };
+  return { controls, walkControls, limit, state, closedRoundabouts, walkTurnbackBoxes, safeToCross, prepare, loads, queues, tails, exitArm, uncontrolledApproaches, conflictTable, movementConflict, exitRoom, spawnAllowed, walkerSpawnAllowed, noteSpawn, pending, reserved, pendingByLane, release, internal, nearestBox, breakRings, ownersTowards, routeFor, commitRoute, movementOf, movementPosition, conflicts, waitGraph, findWaitCycles, ringChecks,precedes,mergeBound };
 }

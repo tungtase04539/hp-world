@@ -1101,7 +1101,7 @@ export async function buildWorld(scene, prog = () => {}) {
       // chúng (từng là vòng nhựa nằm đất, pano_304/349); BRIDGES[0] (đoạn thẳng HVT cũ) không còn cắt dải dưới "vòm".
       // r4: cầu phố 'deck' (Lạc Long) KHÔNG bỏ — chỉ cắt dải ở khoảng mặt cầu nâng (deckGapAt); ROADS_NET = phố cụt đã cắt
       // khỏi gầm thấp (Bạch Đằng 51/222)
-      groundHeightNoDeck, groundHeight, isWater, LAND_H, R: BUILD_RADIUS, T: 450, MEDIANS, bridges: BRIDGES.slice(1),
+      groundHeightNoDeck, groundHeight, isWater, LAND_H, R: BUILD_RADIUS, T: 450, MEDIANS, bridges: BRIDGES.slice(1), trafficRoads: trafficRoads(),
       skipWay: (ri) => ELEVATED_RI.has(ri) && !DECK_RI.has(ri), deckGapAt,
       swTypeOf: (ri) => SIDEWALK_BY_ROAD[ri] || SIDEWALK_DEFAULT, MARKS: ROAD_MARK_EVIDENCE,
       LABELS: ROAD_MARK_LABELS, OSM_SIGNALS, OSM_CROSSINGS, PAVE: ROAD_PAVE_EVIDENCE,   // W3-D: vạch/zebra/đèn/vật liệu vỉa hè theo BẰNG CHỨNG

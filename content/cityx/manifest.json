@@ -15,8 +15,8 @@
     "osmCityxSha256": "52b288d4bd14205b7bb7901bfbf35fdec7ea16ffb35c9a488a90a1e393b7c860"
   },
   "roadAudit": {
-    "coreTrianglesRetained": 148541,
-    "coreTrianglesCompared": 140517,
+    "coreTrianglesRetained": 148693,
+    "coreTrianglesCompared": 140669,
     "coreOutsideExtension": 8024,
     "extraTriangles": 263253,
     "missingCoreTriangles": 0,
