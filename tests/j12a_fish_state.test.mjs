@@ -14,7 +14,7 @@ test('release once, authoritative nibbles, hook, runs, reel once, catch then rea
  for(let i=0;i<130&&s.phase!=='result';i++){
   if(s.runLock){s.release();await f.step(.16);s.press();}else await f.step(.02);
  }
- assert.equal(s.phase,'result');assert.equal(s.caught,true);assert.equal(f.calls.filter(c=>c.action==='reel').length,1);s.press();await f.step(.1);assert.equal(f.calls.length,2);await f.step(1.2);assert.equal(s.phase,'ready');
+ assert.equal(s.phase,'result');assert.equal(s.caught,true);assert.equal(f.calls.filter(c=>c.action==='reel').length,1);await f.step(.1);assert.equal(f.calls.length,2);await f.step(1.1);assert.equal(s.phase,'ready');
  assert.ok(f.events.includes('run'));assert.ok(f.events.includes('catch'));
 });
 test('late tap asks authority immediately and shows its miss; unsynced cannot hook or reel',async()=>{

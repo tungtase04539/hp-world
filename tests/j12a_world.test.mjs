@@ -64,9 +64,9 @@ test('camera ease yields to zoom or drag immediately and restores the original v
 
 async function caught(f){f.world.start(f.spot);const s=f.world.session;s.command=async()=>({caught:true,fishId:'fish_ca_doi'});await s.sendReel();return s;}
 test('F3 catch card survives ready, closes on primary or exactly eight seconds, without a duplicate toast',async()=>{
- for(const close of ['primary','timeout']){const f=fixture();try{const s=await caught(f),card=f.find('fish-reward');assert.equal(card.hidden,false);f.step(1200);assert.equal(s.phase,'ready');assert.equal(card.hidden,false);assert.equal(f.toasts.length,0);
+ for(const close of ['primary','timeout']){const f=fixture();try{const s=await caught(f),card=f.find('fish-reward');assert.equal(card.hidden,true);f.step(1200);assert.equal(s.phase,'ready');assert.equal(card.hidden,false);assert.equal(f.toasts.length,0);
   if(close==='primary'){f.events.get('keydown')({code:'Space',preventDefault(){},stopImmediatePropagation(){}});assert.equal(card.hidden,true);}
-  else{f.advance(6799);assert.equal(card.hidden,false);f.advance(1);assert.equal(card.hidden,true);}
+  else{f.advance(7999);assert.equal(card.hidden,false);f.advance(1);assert.equal(card.hidden,true);}
  }finally{f.close();}}
 });
 test('F9 ready/catch/miss status describes the current outcome with concise Vietnamese copy',async()=>{

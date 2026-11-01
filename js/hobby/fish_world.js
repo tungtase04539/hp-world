@@ -13,9 +13,11 @@ const COPY={ready:['Sẵn sàng · thả câu','Ready · cast'],casting:['Đang 
 const LABELS={ready:['Thả câu','Cast'],casting:['Thả câu','Cast'],floating:['Chờ cá','Wait'],nibble:['Chờ cá','Wait'],bite:['Giật!','Hook!'],hooked:['Giữ để cuộn','Hold to reel'],reeling:['Giữ để cuộn','Hold to reel'],run:['Nhả tay','Release'],expired:['Thu dây','Reel in'],result:['Câu lại','Cast again'],returning:['Thu dây','Reel in'],settling:['Thu dây','Reel in'],unsynced:['Đợi chút','Wait']};
 const PROGRESS=Array.from({length:101},(_,i)=>i+'%'),VALUES=Array.from({length:101},(_,i)=>String(i)),CATCH_VIBRATION=[20,40,20];
 export function createFishWorld(game,api){
- const style=document.createElement('link');style.rel='stylesheet';style.href='css/ui3/hobby-world.css';document.head.append(style);
+ let style=null;
+ function loadStyle(){if(style)return;style=document.createElement('link');style.rel='stylesheet';style.href='css/ui3/hobby-world.css';document.head.append(style);}
  const meshes=createFishMeshes(game),poseValue={x:0,z:0,y:0,yaw:0,sit:false};
  let hud=null,status=null,statusText=null,primary=null,primaryText=null,primaryGlyph=null,reward=null,shown='',shownProgress=-1,shownLang='',lastStamp=0,poseOn=false,dead=false,stowing=0,rewardTimer=0,outcome='',spotText=null,baitText=null,shownBait=-1,oldCast=null,oldSeconds=-1,oldLang='';
+ let rewardPending=false,reduced=false;
  let camSaved=null,camEase=0,camTarget=0,camDrag=0,camDist=0,night=false,gearNotice=false,gearWalk=0,gearX=0,gearZ=0;
  const session=new FishSession({command:api.command,now:api.now,rtt:api.rtt,event:signal,cleanup:endSession});
  function vibrate(value){if(!game.isTouch?.())return;try{if(localStorage.getItem('hp3d.vibrate')!=='0')navigator.vibrate?.(value);}catch{}}
@@ -29,20 +31,23 @@ export function createFishWorld(game,api){
    if(fish){showReward(fish);const old=api.progress('fish');api.recordProgress('fish',{caught:(old.caught||0)+1,lastFish:fish.id});}
   }else if(event==='miss'){outcome='miss';shown='';}
   else if(event==='error'){if(session.phase==='returning')meshes.retrieve();game.ui.toast(api.message()||tr('Chưa thả được · thử lại','Could not cast · try again'));}
-  else if(event==='cast')outcome='';
+  else if(event==='cast'){outcome='';closeReward();}
+  else if(event==='ready'&&rewardPending)revealReward();
   updateHud();
  }
  function element(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;}
- function closeReward(){clearTimeout(rewardTimer);rewardTimer=0;if(reward)reward.hidden=true;}
+ function closeReward(){rewardPending=false;clearTimeout(rewardTimer);rewardTimer=0;if(reward)reward.hidden=true;}
  function showReward(fish){
   if(!reward)return;closeReward();reward.replaceChildren();const panel=element('div','fish-art'),img=element('img');img.src='assets/uikit/activities/fish/'+fish.id.replace('fish_','fish-').replaceAll('_','-')+'-256.png';img.alt='';panel.append(img);
   const minutes=Math.floor(((game.dayNight?.hours??9)%24)*60),time=String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0');
-  reward.append(panel,element('strong','',lang==='en'?fish.en:fish.vi),element('p','fish-place',(lang==='en'?session.spot.en:session.spot.vi)+tr(' · lúc ',' · at ')+time));reward.hidden=false;rewardTimer=setTimeout(()=>{closeReward();updateHud();},8000);
+  reward.append(panel,element('strong','',lang==='en'?fish.en:fish.vi),element('p','fish-place',(lang==='en'?session.spot.en:session.spot.vi)+tr(' · lúc ',' · at ')+time));if(reduced)revealReward();else rewardPending=true;
  }
- function input(){if(!session.active)return;closeReward();if(oldCast){refreshOldFloat();if(oldCast)return;}if(session.phase==='ready'&&(!api.count(GEAR.rod.id)||!api.count(GEAR.bait.id))){session.end('gear');showHud(true);return;}session.press();updateHud();}
+ function revealReward(){if(!reward)return;rewardPending=false;reward.hidden=false;rewardTimer=setTimeout(()=>{closeReward();updateHud();},8000);}
+ function spotLabel(spot){const label=lang==='en'?spot.en:spot.vi,split=label.indexOf(' · '),suffix=split<0?'':label.slice(split+3);return suffix&&!/^\d+(?: · \d+)*$/.test(suffix)?suffix:label;}
+ function input(){if(!session.active)return;closeReward();if(oldCast){refreshOldFloat();if(oldCast)return;}if((session.phase==='ready'||session.phase==='result')&&(!api.count(GEAR.rod.id)||!api.count(GEAR.bait.id))){session.end('gear');showHud(true);return;}session.press();updateHud();}
  function release(){session.release();}
  function showHud(missing=false){
-  gearNotice=missing;gearWalk=0;gearX=game.pState.pos.x;gearZ=game.pState.pos.z;lastStamp=performance.now();hud?.remove();
+  loadStyle();gearNotice=missing;gearWalk=0;gearX=game.pState.pos.x;gearZ=game.pState.pos.z;lastStamp=performance.now();hud?.remove();
   hud=element('div');const controls=element('div','fish-controls');hud.append(controls);hud.id='hobbyHud';hud.dataset.hud='';hud.dataset.hobby='fish';hud.dataset.touch=String(!!game.isTouch?.());
   status=element('p','fish-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');const glyph=element('img');glyph.src='assets/uikit/activities/icons/ic-phao-can-24.svg';glyph.alt='';statusText=element('span');status.append(glyph,statusText);controls.append(status);
   if(!missing){primary=element('button','fish-primary');primary.type='button';primary.dataset.coach='life.fish.cast';const inner=element('span','fish-primary-inner');primaryGlyph=element('img');primaryGlyph.alt='';primaryGlyph.src='assets/uikit/activities/icons/ic-cau-ca-24.svg';primaryText=element('span');inner.append(primaryGlyph);primary.append(inner);controls.append(primary);const label=element('div','fish-label');primaryText.className='fish-label-text';label.append(primaryText,element('kbd','fish-key','Space'));controls.append(label);}
@@ -55,7 +60,7 @@ export function createFishWorld(game,api){
  function updateHud(){
   if(!hud||!primary)return;const phase=oldCast?'oldcast':session.runLock?'run':session.phase;
   if(shown!==phase||shownLang!==lang){shown=phase;shownLang=lang;hud.dataset.phase=phase;const words=COPY[phase==='result'?outcome:phase]||COPY.ready;if(!oldCast)statusText.textContent=tr(words[0],words[1]);const label=LABELS[phase]||LABELS.ready;primaryText.textContent=tr(label[0],label[1]);primaryGlyph.src='assets/uikit/activities/icons/'+(phase==='reeling'||phase==='run'?'ic-cuon-day-24.svg':phase==='bite'?'ic-phao-can-24.svg':'ic-cau-ca-24.svg');primary.setAttribute('aria-label',primaryText.textContent);primary.disabled=!['ready','bite','hooked','reeling','run','expired','result'].includes(phase);
-   if(spotText)spotText.textContent=lang==='en'?session.spot.en:session.spot.vi;shownBait=-1;
+   if(spotText)spotText.textContent=spotLabel(session.spot);shownBait=-1;
    bindActivityInput(primary,input,{immediate:phase==='bite',release:phase==='reeling'||phase==='hooked'||phase==='run'?release:null});
   }
   const bait=api.count(GEAR.bait.id);if(baitText&&shownBait!==bait){shownBait=bait;baitText.textContent=tr(' · Mồi ',' · Bait ')+bait;}
@@ -68,7 +73,7 @@ export function createFishWorld(game,api){
   const gear=api.count(GEAR.rod.id)>0&&(api.count(GEAR.bait.id)>0||resume||!!oldCast);
   if(!session.start(spot,game.pState.pos,!!game.world.cityx,gear)){if(!gear)showHud(true);return false;}
   poseValue.x=spot.x;poseValue.z=spot.z;poseValue.y=game.surfaceY(spot.x,spot.z);poseValue.yaw=spot.yaw;poseOn=true;game.releaseKeys();game.pState.pos.x=spot.x;game.pState.pos.y=poseValue.y;game.pState.pos.z=spot.z;game.pState.yaw=spot.yaw;game.player.group.position.copy(game.pState.pos);game.player.group.rotation.y=spot.yaw;
-  meshes.start(spot);showHud();if(resume)session.resume(live);refreshOldFloat();lastStamp=performance.now();
+  reduced=game.cam?.reduceMotion===true||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true||document.documentElement?.dataset?.motion==='reduced';meshes.start(spot);showHud();if(resume)session.resume(live);refreshOldFloat();lastStamp=performance.now();
   if(game.cam){camSaved={yaw:game.cam.yaw,pitch:game.cam.pitch,dist:game.cam.dist};camDrag=game.cam.lastDrag;camDist=game.cam.dist;camEase=performance.now()-camDrag>1500?.8:0;camTarget=spot.yaw+Math.PI+.12;}
   return true;
  }
@@ -114,6 +119,6 @@ export function createFishWorld(game,api){
   }
  }
  // @endframe
- function destroy(){dead=true;session.active?session.end('destroy'):endSession('destroy');clearInterval(guardTimer);offMount();window.removeEventListener('keydown',keyDown,true);window.removeEventListener('keyup',keyUp,true);window.removeEventListener('pointerup',release);window.removeEventListener('pointercancel',release);window.removeEventListener('blur',release);window.removeEventListener('pagehide',unload);document.removeEventListener('hp3d:activity-open',overlayOpen);document.removeEventListener('hp3d:phone-open',phoneOpened);window.removeEventListener('hp3d:interior:entered',interiorEnter);meshes.destroy();style.remove();}
- return {start,stop:endSession,pose,frame,active:()=>session.active,destroy,session,meshes};
+ function destroy(){dead=true;session.active?session.end('destroy'):endSession('destroy');clearInterval(guardTimer);offMount();window.removeEventListener('keydown',keyDown,true);window.removeEventListener('keyup',keyUp,true);window.removeEventListener('pointerup',release);window.removeEventListener('pointercancel',release);window.removeEventListener('blur',release);window.removeEventListener('pagehide',unload);document.removeEventListener('hp3d:activity-open',overlayOpen);document.removeEventListener('hp3d:phone-open',phoneOpened);window.removeEventListener('hp3d:interior:entered',interiorEnter);meshes.destroy();style?.remove();}
+ return {prewarm:meshes.prewarm,start,stop:endSession,pose,frame,active:()=>session.active,destroy,session,meshes};
 }

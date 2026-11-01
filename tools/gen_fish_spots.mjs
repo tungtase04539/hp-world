@@ -2,10 +2,10 @@
 import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {waterSD,isWater,groundHeightNoDeck,waterLevelAt,BRIDGES} from '../js/terrain.js';
-import {WATER,RIVERS,ROADS_DT,BRIDGE_WAYS} from '../js/mapdata.js';
+import {WATER,RIVERS,ROADS_DT,BRIDGE_WAYS,LM} from '../js/mapdata.js';
 import {RB_B64} from '../js/buildings_real.js';
 import {decodeRB,makeFootprintGrid,signedArea} from '../js/buildings_data.js';
-import {LM_POLY} from '../js/landmark_polys.js';
+import {LM_POLY,LM_CENTROID} from '../js/landmark_polys.js';
 import {ROAD_HW,roadHW} from '../js/xsection.js';
 export const CONFIG = Object.freeze({step:4,spacing:20,maxPerWater:25,coreRadius:1580,
   cityx:{minX:-2250,maxX:4050,minZ:-900,maxZ:3150},
@@ -55,10 +55,11 @@ export function validateSpot(s){const sd=waterSD(s.x,s.z),dist=Math.hypot(s.cx-s
  if(Math.abs(waterLevelAt(s.cx,s.cz)-s.waterY)>.051)return 'waterY';return null;
 }
 function gradient(x,z){const gx=waterSD(x+.25,z)-waterSD(x-.25,z),gz=waterSD(x,z+.25)-waterSD(x,z-.25),l=Math.hypot(gx,gz);return l>.01?[gx/l,gz/l]:null;}
+// Tam Bạc: 0.81 m from the mapped edge = about 0.64 m from the 0.17 m plinth face.
 function candidate(x,z,water){
  if(zoneAt(x,z)==='far'&&!insideBox(x,z,CONFIG.doSon)&&!LEGACY.some(s=>Math.hypot(x-s.x,z-s.z)<45))return null;
- for(let i=0;i<5;i++){const g=gradient(x,z);if(!g)return null;const step=2-waterSD(x,z);x+=g[0]*step;z+=g[1]*step;if(Math.abs(step)<.05)break;}
- x=round(x);z=round(z);const g=gradient(x,z);if(!g||!footprintClear(x,z,4)||!roadClear(x,z)||!bridgeClear(x,z))return null;
+ for(let i=0;i<5;i++){const g=gradient(x,z);if(!g)return null;const step=(water==='Sông Tam Bạc'?.81:2)-waterSD(x,z);x+=g[0]*step;z+=g[1]*step;if(Math.abs(step)<.05)break;}
+ x=round(x);z=round(z);if(water==='Sông Tam Bạc'&&waterSD(x,z)>.87)return null;const g=gradient(x,z);if(!g||!footprintClear(x,z,4)||!roadClear(x,z)||!bridgeClear(x,z))return null;
  const yaw=Math.round(Math.atan2(-g[0],-g[1])*1e6)/1e6||0;
  for(let dm=160;dm>=80;dm--){const distance=dm/10,cx=round(x-g[0]*distance),cz=round(z-g[1]*distance);
  const s={water,kind:/^Sông/.test(water)?'river':/^Kênh/.test(water)?'canal':'lake',zone:zoneAt(x,z),x,z,yaw,cx,cz,waterY:round(waterLevelAt(cx,cz)),river:water};if(!validateSpot(s))return s;
@@ -67,6 +68,16 @@ function candidate(x,z,water){
 function eligible(w){return !/^Kênh/.test(w.n)&&!/bể bơi/i.test(w.n)&&(/^(Sông Tam Bạc|Sông Cấm|Sông Đào Hạ Lý|Hồ Tam Bạc|Hồ Sen|Hồ Bán Nguyệt|Hồ Tiên Nga)/.test(w.n)||!w.n&&Math.abs(signedArea(w.pts))>=3000);}
 const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/Đ/g,'D').replace(/đ/g,'d').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/_$/,'');
 const waterEn=s=>s.startsWith('Sông ')?s.slice(5)+' River':s.startsWith('Hồ ')?s.slice(3)+' Lake':s.startsWith('Kênh')?(s.slice(4).trim()+' Canal').trim():s.replace('Ao ','Pond ');
+// Read the committed display names without importing the browser/Three landmark renderer.
+const landmarkSource=fs.readFileSync(new URL('../js/landmarks.js',import.meta.url),'utf8');
+const namedLandmarks=[...landmarkSource.matchAll(/id:\s*'([^']+)'[\s\S]*?name:\s*\{\s*vi:\s*'([^']+)',\s*en:\s*'([^']+)'/g)].flatMap(m=>{const p=LM_CENTROID[m[1]]||LM[m[1]];return p?[{x:p[0],z:p[1],vi:m[2],en:m[3]}]:[];});
+export function shortSuffix(value,limit){
+ if([...value].length<=limit)return value;
+ let s=value.replace(/^Đường đi bộ quanh hồ /,'Vòng ').replace(/^UBND thành phố /,'UBND ').replace(/^Ngân hàng Nhà nước$/,'NHNN').replace(/^(Đường|Phố|Tượng đài|Trường|Cung văn hóa) /,'');
+ if([...s].length<=limit)return s;
+ const words=s.split(' ');for(let i=0;i<words.length-1&&[...words.join(' ')].length>limit;i++)if([...words[i]].length>2)words[i]=[...words[i]][0]+'.';
+ return words.join(' '); // Abbreviate whole words; never cut a name mid-word.
+}
 export function generate(exclusions=[],allCandidates=false){const candidates=[],dedup=new Set();
  const add=(x,z,n)=>{const s=candidate(x,z,n);if(!s)return;const k=s.x+','+s.z;if(dedup.has(k))return;dedup.add(k);s.id='fish_'+slug(n)+'_'+String(Math.round(s.x*10)).replace('-','m')+'_'+String(Math.round(s.z*10)).replace('-','m');if(exclusions.some(e=>typeof e==='string'?e===s.id:Array.isArray(e)?(Math.hypot(s.x-e[0],s.z-e[1])<=e[2]||Math.hypot(s.cx-e[0],s.cz-e[1])<=e[2]):false))return;candidates.push(s);};
  WATER.forEach((w,index)=>{if(!eligible(w))return;const n=w.n||'Ao '+(index+1);for(let i=0;i<w.pts.length;i++){const a=w.pts[i],b=w.pts[(i+1)%w.pts.length],length=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let t=0;t<length;t+=CONFIG.step)add(a[0]+(b[0]-a[0])*t/length,a[1]+(b[1]-a[1])*t/length,n);}});
@@ -85,12 +96,14 @@ export function generate(exclusions=[],allCandidates=false){const candidates=[],
  chosen.push(best);counts.set(water,(counts.get(water)||0)+1);pool=pool.filter(s=>free(s));
  }}
  const result=chosen.slice(0,6).concat(chosen.slice(6).sort((a,b)=>a.water.localeCompare(b.water,'en')||a.x-b.x||a.z-b.z));
- // Use committed named ROADS_DT polylines, not sparse cartographic label points.
- const named=ROADS_DT.filter(r=>r.name?.trim()),used=new Map(),numbered=new Map();
+ // Names come from committed road polylines and the bilingual landmark registry.
+ const named=ROADS_DT.filter(r=>r.name?.trim()),used=new Set(),numbered=new Map();
  for(const s of result){const num=(numbered.get(s.water)||0)+1;numbered.set(s.water,num);
-  let street='',distance=80;for(const r of named)for(let i=1;i<r.pts.length;i++){const a=r.pts[i-1],b=r.pts[i],d=segmentDistance(s.x,s.z,a[0],a[1],b[0],b[1]);if(d<distance||d===distance&&(!street||r.name<street)){distance=d;street=r.name;}}
-  if(!s.vi){const suffix=street||num;s.vi=s.water+' · '+suffix;s.en=waterEn(s.water)+' · '+suffix;}
-  const key=s.water+'|'+s.vi,n=(used.get(key)||0)+1;used.set(key,n);if(n>1){s.vi+=' · '+n;s.en+=' · '+n;}
+  let street='',distance=150;for(const r of named)for(let i=1;i<r.pts.length;i++){const a=r.pts[i-1],b=r.pts[i],d=segmentDistance(s.x,s.z,a[0],a[1],b[0],b[1]);if(d<distance||d===distance&&(!street||r.name<street)){distance=d;street=r.name;}}
+  let landmark=null;if(!street){let d=Infinity;for(const lm of namedLandmarks){const next=Math.hypot(s.x-lm.x,s.z-lm.z);if(next<d){d=next;landmark=lm;}}}
+  if(!s.vi){const suffix=street||landmark?.vi||String(num);let clash=1;
+   do{const tail=clash===1?'':' · '+clash;s.vi=s.water+' · '+shortSuffix(suffix,30-[...s.water].length-3-[...tail].length)+tail;s.en=waterEn(s.water)+' · '+(street||landmark?.en||num)+tail;clash++;}while(used.has(s.water+'|'+s.vi));
+  }used.add(s.water+'|'+s.vi);
  }
  return result.map(s=>Object.fromEntries(['id','vi','en','water','kind','zone','x','z','yaw','cx','cz','waterY','river'].map(k=>[k,s[k]])));
 }
