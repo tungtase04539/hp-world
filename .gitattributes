@@ -34,3 +34,5 @@ tools/qa/fin_disband.sh text eol=lf
 
 # Preserve upstream OFL bytes used by font provenance hashes on Windows.
 assets/fonts/LICENSES/*.txt text eol=lf
+js/shared/address_street_names.js text eol=lf
+data/vietnam_streets.txt text eol=lf
