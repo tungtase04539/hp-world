@@ -595,6 +595,68 @@ material, LOD theo TIER, 0 JS mỗi khung. Đợt 1 (8 địa danh GLB gỡ bả
     ⇒ chóp 4 mặt vì `hipRoof` vuông để lại tam giác suy biến ở nóc), `tieredVnRoof` (chồng diêm), `tamQuan`, `bell`; material
     `slate`, `brick` (mỗi material = +1 call nếu chưa ai trong ô dùng — tính vào ngân sách 6 call).
 
+### A10 — kit đêm và Chùa Dư Hàng (01/11/2026)
+
+- Kit giữ nguyên toàn bộ đầu ra mặc định; A10 bật bằng `k.builder({night:{wash,height}, aliases:{...}})`. Một attribute
+  `lmNight = [emission, wash, coverage]` mang mặt nạ đèn/cửa, wash ấm giảm theo cao độ và dither biên sân. `B.light(n)` /
+  `B.opacity(n)` chỉ tác động đỉnh ghi tiếp theo; đặt lại 0 / 1 sau chi tiết. Material opt-in dùng cùng `NIGHT_U` của daynight
+  (nạp lazy trong trình duyệt để CPU builder không kéo GLB Worker); không PointLight, không callback mỗi khung, không thêm pass.
+- Mesh opt-in đặt `noMerge`: splitter hiện tại của `freezeStatic` chỉ giữ position/normal/color/uv. Gộp trước trong Builder,
+  alias các phần có cùng bề mặt để ngân sách là số mesh THẬT; không dựa vào miễn đếm `flat`. Kính có emissiveMap cũng nối NIGHT_U.
+- `vnRoof(...,{large:true})` thêm mép ngói sẫm, màu cũ theo dốc và giảm lưới mặt dưới; `vnRidge` thêm `hipSegments`, `holePoly`
+  thêm `segments` cho ô tròn. Mọi mặc định vẫn khớp snapshot cả vị trí, normal, màu, UV, index của 26 mẫu API ở TIER 1/3.
+- `templeAtlas`, `ridgeDragons`, `lantern`, `roofTileInstances`: canvas tự vẽ tên thật/rồng/đầu ngói hoa sen, đèn giấy có nan tối. `ridgeDragons({instanced:true})` dùng card rồng GPU instancing;
+  `Builder.instances` chấp nhận scale đều hoặc `[sx,sy,sz]` dương, quay bản bên phải 180° để chầu mặt nguyệt.
+  `Builder.instances` dùng InstancedMesh, nhưng buffer CPU vẫn chứa tất cả bản lặp để lm_check không đếm thiếu; `B.clean(1e-6)`
+  chỉ loại tam giác nhỏ khi builder gọi tường minh. Chùa giữ khung/collision, bớt mặt khuất ở cửa và số đoạn ô thoáng; sân dùng
+  đúng phép co 6 m của gen_landuse, dải dither cố định theo thế giới. Đầu ngói trang trí giữ ở mái trọng tâm TIER 0/1.
+- Chùa: gộp đá/phần flat vào vữa để cả ngói và rồng có bucket instanced riêng; trần 35k TIER 2/3, 12k TIER 0/1; 6 draw call THẬT; diện tích mọi tam giác ≥1e-6 m². Số đo và camera nằm ở
+  `docs/A10_REPORT.md`, kiểm `node --test tests/a10_lm_night.test.mjs` (tự đăng ký loader Node của repo).
+- QA hộp A10: góc audit Chùa TIER 1 có nền xám/đen cả trước và sau dù landuse ready/on; raycast hình học gặp horizon_ground
+  ở 2,035 m trên ground_local 2,012 m. Raycast không mô phỏng shader discard, chưa đủ kết luận nguyên nhân; J4 cần đối chiếu
+  terrain/horizon. Giữ ảnh audit, bổ sung góc trong sân để kiểm đèn; không tắt lớp nền để làm ảnh đẹp hơn.
+
+### A10 — Đình Hàng Kênh (01/11/2026)
+
+- Hai rồng chầu nguyệt là silhouette canvas tự vẽ trong `templeAtlas`, chung material với biển tên; giữ bờ nóc/đao cong có thể
+  đọc từ xa. Đèn giấy theo năm gian giữa treo sát mép hiên; ô lồng đèn nghi môn có mask sáng. `NIGHT_U` điều khiển toàn bộ,
+  không tween, không rung và không PointLight; TIER 0 vẫn có rồng/đèn.
+- Sáu draw call thật ở TIER 0–3: ngói, gỗ, vữa, đá/flat, sân Bát Tràng, atlas rồng/biển. Mái lớn dùng `large:true` của kit.
+  Sân/ao và nghi môn vốn ngoài footprint nhà: lm_check dùng `--margin 45` như ghi chú nền; không đổi footprint hay mapdata.
+  TIER 3: 22.811 → 21.163 tam giác; TIER 1: 7.965 → 8.263. Camera audit nhìn mái cao; góc sân bổ sung để duyệt đèn hiên.
+
+### A10 — Đền Nghè (01/11/2026)
+
+- Bỏ texture gạch riêng: dùng `material('brick')` + `tileVN` của kit, bù vertex color về màu gạch/ngói cũ. `aliases` nhập sân
+  vào brick, gỗ/flat vào stucco trước flush; tổng đúng bốn mesh/draw (brick, stucco, tileVN, atlas), không chỉ là ước tính sau freeze.
+- Atlas hoa chạm giữ bố cục logic 1024² nhưng raster đúng 512² cả bốn TIER; một RGBA8 + mip ≈1,33 MiB, không cần thêm atlas
+  mask. Đèn cổng dùng attribute emission; chữ ĐỀN NGHÈ và họa tiết tự vẽ giữ nguyên. Mặt nạ được nhân với màu texture để nan
+  và viền còn tối. Không dùng ảnh hay thêm material riêng cho đèn.
+- TIER 3: 17.146 → 15.386 tam giác, TIER 1: 8.546 → 8.298; call 6 → 4. Camera audit bị cây che: góc phố bổ sung ở
+  `(-186.5,306)`, mắt 5,8 m, nhìn `(-160,321)` cao 4,2 m, FOV 62°. Không gỡ cây để chụp.
+
+### A10 — vòm Bảo tàng Hải Phòng (01/11/2026)
+
+- Vòm dùng canvas màu kẽm/đá đen loang nhẹ + canvas height map điều khiển bump của Phong, sáng cạnh theo nắng/trăng. Tám gân
+  giữ từ bản dựng mặt đứng hiện có nhưng thu về 8–12 cm, nhô 3,5 cm, cùng vật liệu kẽm; bỏ dải trắng rộng 0,85 m gây cảm giác bạt.
+  Ảnh bàn giao chỉ là audit game, không có ảnh elevation mới để đo độc lập số gân; không ghi đây là phép đo thực địa mới.
+- Material vòm thêm một bucket; flat nhập stucco. TIER 3 có năm draw (37.393 tam giác); TIER 1 có sáu draw (11.689 tam giác,
+  bao gồm cutout lan can). Cửa kính dùng emissiveMap cũ qua kênh NIGHT_U; wash mặt tiền/biển tên ấm và giảm theo chiều cao.
+
+### A10 — băng rôn, bảng và cờ Nhà hát (01/11/2026)
+
+- `operaBannerAtlas()` giữ API `tex/rect/box`, raster còn 1024×512 ở TIER 2/3, 512×256 ở TIER 0/1; cả băng ngang/dọc/biển attic
+  vẫn một bucket và một draw. Vùng trống dùng cho mặt bảng/lưng thép/cờ. Nội dung tiếng Việt giữ nguyên chữ công cộng đã cho phép.
+  Các vùng display bắt đầu sau mép phải băng dọc, dưới biển attic; test kiểm tám rect không chồng nhau ở cả bốn TIER để
+  mặt bảng không che chữ của băng rôn. Kiểm cả atlas xuất từ Chrome, không chỉ số mesh.
+- `operaBoardGeometry()` tạo bảng 0,15 m, hai chân và giằng; mặt sau vẽ trên canvas 64² rồi nhúng atlas chung. `finishOperaDisplays`
+  đăng ký hook `worldReady` sẵn có, chỉ thay bảng `LANDMARKS.id=opera` tại vị trí cuối cùng (sau findFree), hướng mặt in về cửa
+  chính; nhãn và tương tác vẫn do landmarks quản lý. Không tìm scene mỗi khung, không sửa world/main/nhahat. Khung bảng và cờ
+  được gộp một display draw; mặt in có wash đêm nhẹ, không thêm draw cho mặt sau.
+- Raycast audit xác định "tấm đỏ" che Nhà hát thực ra là lá cờ phẳng 4×2,6 m ở `(12.758,16.5,51.91)` của world.js. Adapter
+  nhận diện đúng hình/vị trí/dyn này, thay bằng vải gấp nếp có sao tự vẽ, neo cùng cột và hướng dọc quảng trường; không phải bảng
+  bị phóng to. Tất cả TIER/reduced-motion dùng vải tĩnh; updaters cũ chỉ còn tham chiếu vật đã gỡ, không ảnh hưởng hình mới.
+
 ## 6. Lưu trữ & phân phối asset nặng
 
 **D8 (24/10/2026) — R2 chuẩn bị, chưa đổi nguồn tải:** bucket riêng tư `phocang-assets`, r2.dev tắt, chưa custom domain.

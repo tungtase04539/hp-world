@@ -6,14 +6,14 @@
 // Hình khối (khớp footprint + vệ tinh): 2 CÁNH đông/tây rộng 7,8 m chạy suốt chiều sâu (mái ngói đỏ 4 dốc thấp sau lan can) +
 // thân giữa 21 m lùi 1,8 m ở mặt nam / 2 m mặt bắc (mái bằng). Mặt nam ra ĐBP: 2 KHỐI GÓC nhô (tây-nam, đông-nam) — mỗi khối có
 // trụ áp góc, cửa vòm lớn tầng trệt, cửa lầu + ban công con tiện, đầu hồi tam giác + bình trang trí, và một VÒM CHUÔNG gân
-// (tấm đá đen xám, gân trắng ngà, vương miện + chóp) phía sau đầu hồi (cả 2 góc đều thấy vòm: pano_046 thấy vòm trên góc
+// (tấm đá đen/kẽm xám cũ, tám gân hẹp, vương miện + chóp) phía sau đầu hồi (cả 2 góc đều thấy vòm: pano_046 thấy vòm trên góc
 // tây-nam, pano_161 trên góc đông-nam — tính theo góc nhìn + cao độ ⇒ 2 vòm đối xứng). Thân giữa 5 gian: cửa vòm + đá khoá,
 // lầu cửa chữ nhật + ban công nhỏ giữa trụ áp, diềm ghi 'BẢO TÀNG HẢI PHÒNG' (chữ đỏ), phào đậm + lan can con tiện mái bằng.
 // Trệt kẻ mạch ngang (rusticated). Khuôn viên: rào sắt sáng trên bệ vữa + trụ, cổng chính giữa ĐBP, cổng phụ Đinh Tiên Hoàng,
 // sân lát + 2 thảm cỏ + bờ cây xanh thấp trong rào (pano_161), 2 cây cau sát mặt tây (pano_394).
 // Ngân sách (lm_check): ≤ 6 call = stucco, glass, louvre, tileFR, cutout, sign ('flat' gộp màu ≈ 0 call).
 import * as THREE from 'three';
-import { HI, seg, windowUnit, balustrade, pier, steps, hipRoof, PROFILE, holePoly } from './kit.js';   // (FIXER v1: + cánh phụ tây, gân vòm dải)
+import { HI, seg, windowUnit, balustrade, pier, steps, hipRoof, PROFILE, holePoly, rng } from './kit.js';   // (FIXER v1: + cánh phụ tây, gân vòm dải)
 import { LITE } from '../device.js';
 
 // ---- màu (sRGB) hiệu chỉnh theo pano_046/161/394 ----
@@ -26,7 +26,7 @@ const C = {
   annex: 0xf7f3e8, annexTrim: 0xfdfcf7,   // cánh phụ vòng cung phía tây (trắng — ảnh 046)
   plinth: 0xb7ae9c,     // bệ đá xám
   stepC: 0xbcb5a6,
-  slate: 0xb8bfc1,      // tấm vòm kính/men xám (ảnh 046/161: xám sáng phản trời — bản đầu 0x5d6873 ra mũ sắt xanh đen)
+  slate: 0x77848b,      // kẽm/đá đen cũ: màu nền tối, ánh cạnh đến từ pháp tuyến và gân hẹp
   roofFlat: 0x8e8a80,
   tile: 0xa3523c,       // ngói đỏ (vệ tinh)
   shutter: 0x5e4129,    // chớp nâu sẫm (pano_394)
@@ -42,6 +42,30 @@ const Y = {
   base: -0.4, plinth: 1.0, band: 7.85, bandS: 1.5, arch: 13.15, frieze: 13.4, corn: 14.3, cornS: 1.7, top: 15.0,
   para: 1.0, attic: 16.55, domeR: 2.3, domeH: 3.85,
 };
+
+// Aged zinc: quiet clouding and fine hammer marks. The separate height canvas
+// drives a real bump response to daylight/moonlight; no alternating colour bands.
+let _zincMat = null;
+function zincMaterial() {
+  if (_zincMat) return _zincMat;
+  const size=LITE?128:256,r=rng(0x10b40),cv=document.createElement('canvas'),bump=document.createElement('canvas');
+  cv.width=cv.height=bump.width=bump.height=size;
+  const g=cv.getContext('2d'),h=bump.getContext('2d');
+  g.fillStyle='#c1c6c6';g.fillRect(0,0,size,size);h.fillStyle='#808080';h.fillRect(0,0,size,size);
+  for(let j=0;j<65;j++){
+    const x=r()*size,y=r()*size,rad=(.025+r()*.12)*size;
+    const cloud=g.createRadialGradient(x,y,0,x,y,rad);cloud.addColorStop(0,j%2?'rgba(49,59,59,.12)':'rgba(227,228,214,.16)');cloud.addColorStop(1,'rgba(120,130,126,0)');g.fillStyle=cloud;g.fillRect(x-rad,y-rad,rad*2,rad*2);
+  }
+  for(let j=0;j<1800;j++){
+    const x=r()*size,y=r()*size,v=118+Math.floor(r()*20);h.fillStyle=`rgb(${v},${v},${v})`;h.fillRect(x,y,1,1);
+    g.fillStyle=j%2?'rgba(255,255,250,.025)':'rgba(32,42,42,.035)';g.fillRect(x,y,1,1);
+  }
+  const map=new THREE.CanvasTexture(cv),normalHeight=new THREE.CanvasTexture(bump);
+  map.colorSpace=THREE.SRGBColorSpace;map.wrapS=map.wrapT=normalHeight.wrapS=normalHeight.wrapT=THREE.RepeatWrapping;
+  map.anisotropy=normalHeight.anisotropy=LITE?4:8;
+  _zincMat=new THREE.MeshPhongMaterial({vertexColors:true,map,bumpMap:normalHeight,bumpScale:.025,specular:0x5b6468,shininess:22});
+  _zincMat.name='lm_museum_zinc';return _zincMat;
+}
 
 // biển chữ đỏ không nền (alphaTest) — tên CHÍNH THỨC công trình công cộng (luật §1); canvas tự vẽ, cache module
 let _signMat = null;
@@ -144,7 +168,7 @@ function balcony(B, u, w, d, y, { side = true } = {}) {
 export default {
   build(k) {
     k.frameOBB();   // X dọc cạnh dài (Đ-T, dọc ĐBP), +Z = mặt tiền NAM (LM_FACE 181°)
-    const B = k.builder();
+    const B = k.builder({ night: { wash: 0.12, height: 25 }, aliases: { flat: 'stucco' } });
     const P = k.polyLocal();
     // ---- khung kích thước từ footprint thật ----
     const xs = P.map((p) => p[0]), zs = P.map((p) => p[1]);
@@ -289,16 +313,17 @@ export default {
         B.mat('stucco').color(C.trim); B.lathe(0, 0, [[0.46, 0.0], [0.46, 0.08], [0.34, 0.08]], seg(12));
         B.pop();
       }
-      // vòm chuông: thân trống thấp → mặt chuông (tấm đá đen) → gân trắng → vương miện + chóp
-      const R = Y.domeR, y1 = Y.attic, n = seg(28);
+      // vòm chuông: thân trống thấp → mặt kẽm/đá đen → gân kẽm hẹp → vương miện + chóp
+      const R = Y.domeR, y1 = Y.attic, n = seg(48);
       B.mat('stucco').color(C.trim);
       B.lathe(cx, cz, [[R * 1.12, y1], [R * 1.12, y1 + 0.16], [R * 1.04, y1 + 0.22], [R * 1.04, y1 + 0.42], [R * 1.1, y1 + 0.5], [R * 1.1, y1 + 0.58]], n);
       const yd = y1 + 0.58, H = Y.domeH;
       const prof = [[1.0, 0], [1.035, 0.1], [1.03, 0.32], [0.98, 0.56], [0.88, 0.75], [0.72, 0.89], [0.53, 0.975], [0.36, 1.0]].map(([r, h]) => [R * r, yd + H * h]);
-      B.mat('flat').color(C.slate); B.lathe(cx, cz, prof, n);
-      // GÂN vòm = dải PHẲNG rộng trắng ngà (ảnh 046/161: gân rộng ≈ nửa chu vi, tấm kính xám giữa) — rộng 0,85 m chân → 0,37 m đỉnh
-      B.mat('stucco').color(C.trim);
-      ribs(B, cx, cz, prof, 8, (r) => 0.75 * r / R + 0.1, 0.07);
+      B.use('zinc', zincMaterial(), { tile: 1.8, raw: false }).color(C.slate); B.lathe(cx, cz, prof, n);
+      // Tám gân theo bản dựng mặt đứng hiện có; gờ kẽm 8–12 cm, cùng vật liệu vòm.
+      // Không chia vòm thành những múi trắng xen xám như bạt lều.
+      B.color(0x9ca6a8);
+      ribs(B, cx, cz, prof, 8, (r) => 0.075 + 0.045 * r / R, 0.035);
       // ô cửa nhỏ (lucarne) chân vòm phía nam — khung trắng + kính tối
       if (HI) {
         B.push().translate(cx, yd + 0.55, cz + R * 1.03 - 0.06).rotateX(Math.PI / 2);
@@ -325,7 +350,7 @@ export default {
     for (const s of [-1, 1]) B.box2(cX + s * 2.6 - 0.25, Y.base, zSc, cX + s * 2.6 + 0.25, Y.plinth + 0.9, zSc + 3.3, { skip: ['bottom'] });   // má bậc
 
     // ---- BIỂN TÊN: chữ đỏ trên diềm thân giữa ----
-    const S = k.builder();
+    const S = k.builder({ night: { wash: 0.12, height: 25 } });
     S.use('sign', signLetters('BẢO TÀNG HẢI PHÒNG'));
     const sw = Math.min(11.5, Lc - 3), sy0 = Y.frieze + 0.08, sy1 = Y.corn - 0.06;
     S.quad([cX - sw / 2, sy0, zSc + 0.03], [cX + sw / 2, sy0, zSc + 0.03], [cX + sw / 2, sy1, zSc + 0.03], [cX - sw / 2, sy1, zSc + 0.03], [[0, 0], [1, 0], [1, 1], [0, 1]]);
