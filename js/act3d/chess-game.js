@@ -32,6 +32,10 @@ export async function createGame(host,{tableId='chess',seat=0,online=false}={}) 
   let startedAt=0,seed=1,last=null,result=null,epoch=0,disposed=false,busy=false,aiPending=false,thinking=false;
   let clockLimit=0,clockAt=0,pendingFlag=0,timer=null,waitTimer=null,waitResolve=null,ai=null,lastOfferPly=-10;
   let typedFrom=-1,typedTo=-1,typedPromo=0,notice='';
+  // The host compares snapshot() by identity every frame (seat.js frame/refresh, board-hud update):
+  // keep one object per state and rebuild it only after a change. started=false shows the start
+  // position while the player is still choosing options (no input, no clock, no save).
+  let snap=null,labelCache=null,started=false;
   let activeOptions={...settings};
   // @frame
   function now() { try { const value=host.now?.();return Number.isFinite(value)?value:clockAt; } catch { return clockAt; } }
@@ -59,7 +63,7 @@ export async function createGame(host,{tableId='chess',seat=0,online=false}={}) 
   function pumpClock(){timer=null;if(disposed||result)return;updateClock(now());if(pendingFlag)void finishTimeout();else armClock();}
   function discard(){try{host.store?.set('chess',null);}catch{/* Storage failure never prevents play. */}}
   function save(){
-    if(!pos)return;
+    if(!pos||!started)return;
     if(result||moves.length>600){discard();return;}
     updateClock(now());
     const data={v:1,startFen,moves:moves.slice(),options:{...activeOptions},clocks:{near:clockView.near,far:clockView.far,at:clockAt},startedAt,seed,lastOfferPly};
@@ -76,18 +80,18 @@ export async function createGame(host,{tableId='chess',seat=0,online=false}={}) 
   function pieces(){const list=[];if(!pos)return list;for(let cell=0;cell<64;cell++){const v=pos.board[rules.mailbox(cell)];if(v)list.push({apiVersion:1,id:ids[cell],kind:rules.KINDS[Math.abs(v)],side:v>0?'light':'dark',cell});}return list;}
   function reconcile(){call('setPieces',pieces(),{instant:true});}
   function labels(){return {apiVersion:1,near:{vi:'Bạn · '+(nearSide==='light'?'Gỗ sáng':'Gỗ tối'),en:'You · '+(nearSide==='light'?'Light wood':'Dark wood')},far:{vi:'Ông cụ · '+(farSide==='light'?'Gỗ sáng':'Gỗ tối'),en:'Elder · '+(farSide==='light'?'Light wood':'Dark wood')}};}
-  function snapshot(){return {apiVersion:1,pieces:pieces(),turn:!pos||pos.side===nearColour?'near':'far',last,check:pos?rules.checkInfo(pos,last?.to):null,result,moveNo:pos?.fullmove??1};}
+  function snapshot(){return snap||(snap={apiVersion:1,pieces:pieces(),turn:!pos||pos.side===nearColour?'near':'far',last,check:pos?rules.checkInfo(pos,last?.to):null,result,moveNo:pos?.fullmove??1});}
   function turnStatus(){if(result)return;say(pos.side===nearColour?'Lượt bạn · '+(nearSide==='light'?'Gỗ sáng':'Gỗ tối'):'Ông cụ đang nghĩ…'+(notice?' · '+notice:''),pos.side===nearColour?'Your turn · '+(nearSide==='light'?'Light wood':'Dark wood'):'The elder is thinking…'+(notice?' · '+notice:''));}
-  function selectSides(){nearSide=settings.side==='random'?(seed&1?'dark':'light'):settings.side;farSide=nearSide==='light'?'dark':'light';nearColour=nearSide==='light'?1:-1;}
+  function selectSides(){snap=null;labelCache=null;nearSide=settings.side==='random'?(seed&1?'dark':'light'):settings.side;farSide=nearSide==='light'?'dark':'light';nearColour=nearSide==='light'?1:-1;}
   function reset(fen){
-    epoch++;stopWork();pos=rules.fromFEN(fen);startFen=fen;moves=[];last=null;result=null;pendingFlag=0;lastOfferPly=-10;typedPromo=0;
+    epoch++;stopWork();snap=null;pos=rules.fromFEN(fen);startFen=fen;moves=[];last=null;result=null;pendingFlag=0;lastOfferPly=-10;typedPromo=0;
     startedAt=Math.max(now(),startedAt+1);seed=hashSeed(Math.floor(startedAt),String(tableId));activeOptions={...settings};notice='';selectSides();buildIds();
     ai=createAI({level:settings.level,tier:host.tier??1,seed});clockLimit=settings.clock;clockView.near=clockView.far=clockLimit||null;clockAt=now();clockView.running=null;
   }
   function setOption(key,value){if(disposed)return false;const option=options.find(o=>o.key===key);if(!option||!option.values.some(v=>v[0]===value))return false;settings[key]=value;option.value=value;return true;}
   async function finish(reason,winner){
     if(result||disposed||!pos)return;
-    updateClock(now());epoch++;stopWork();pendingFlag=0;clockView.running=null;
+    updateClock(now());epoch++;stopWork();pendingFlag=0;clockView.running=null;snap=null;
     const outcome=winner==='draw'?'draw':winner===nearColour?'win':'lose';
     result={apiVersion:1,outcome,reason,reasonText:REASONS[reason],matingWord:reason==='checkmate'?{vi:'Chiếu hết!',en:'Checkmate!'}:null,moves:Math.ceil(moves.length/2),kingCell:{near:rules.cellOf(pos.kings[nearColour===1?0:1]),far:rules.cellOf(pos.kings[nearColour===1?1:0])}};
     discard();call('record',{game:'chess',outcome,key:'chess|'+startedAt+'|'+moves.length+'|'+reason});
@@ -96,8 +100,9 @@ export async function createGame(host,{tableId='chess',seat=0,online=false}={}) 
   }
   async function finishTimeout(){if(!pendingFlag||!pos||result||disposed)return;const winner=pendingFlag===1?-nearColour:nearColour;await finish(rules.canMate(pos,winner)?'timeout':'timeout_insufficient',rules.canMate(pos,winner)?winner:'draw');}
   async function finishIfOver(){const state=rules.status(pos);if(state.over){await finish(state.reason,state.outcome==='draw'?'draw':state.outcome==='white'?1:-1);return true;}return false;}
-  async function start(){if(disposed)return;reset(rules.START_FEN);reconcile();clockStart();save();turnStatus();armClock();if(pos.side!==nearColour)launchAI();}
-  function canSelect(cell){return !disposed&&!!pos&&!result&&!busy&&!aiPending&&!pendingFlag&&validCell(cell)&&pos.side===nearColour&&pos.board[rules.mailbox(cell)]*nearColour>0;}
+  function preview(){if(pos||disposed)return;reset(rules.START_FEN);reconcile();}
+  async function start(){if(disposed)return;started=true;reset(rules.START_FEN);reconcile();clockStart();save();turnStatus();armClock();if(pos.side!==nearColour)launchAI();}
+  function canSelect(cell){return !disposed&&started&&!!pos&&!result&&!busy&&!aiPending&&!pendingFlag&&validCell(cell)&&pos.side===nearColour&&pos.board[rules.mailbox(cell)]*nearColour>0;}
   function targets(cell){
     if(!canSelect(cell))return [];
     const seen=new Set(),list=[];
@@ -111,7 +116,7 @@ export async function createGame(host,{tableId='chess',seat=0,online=false}={}) 
     const from=rules.moveFrom(m),to=rules.moveTo(m),pieceId=ids[from],capCell=m&rules.EP?to-pos.side*8:to;
     const capture=m&rules.CAPTURE?{pieceId:ids[capCell],cell:capCell}:null,also=[];
     if(m&rules.CASTLE){const rookFrom=to>from?from+3:from-4;also.push({pieceId:ids[rookFrom],from:rookFrom,to:to>from?from+1:from-1,delayMs:120});}
-    const announcement=rules.spoken(pos,m,lang);updateIds(m);rules.make(pos,m);moves.push(rules.uci(m));
+    const announcement=rules.spoken(pos,m,lang);updateIds(m);rules.make(pos,m);snap=null;moves.push(rules.uci(m));
     if(pos.ply>=640){const keep=Math.min(pos.halfmove,pos.ply);pos.historyLo.copyWithin(0,pos.ply-keep,pos.ply+1);pos.historyHi.copyWithin(0,pos.ply-keep,pos.ply+1);pos.ply=keep;}last={from,to};clockView.running=null;
     const event={apiVersion:1,pieceId,from,to,capture,also,promote:rules.promotion(m)?rules.KINDS[rules.promotion(m)]:null,check:rules.checkInfo(pos,to)};
     save(); // Journal before an asynchronous effect too: leaving during a slide is safe.
@@ -161,9 +166,9 @@ export async function createGame(host,{tableId='chess',seat=0,online=false}={}) 
     }finally{if(token===epoch&&!disposed){busy=false;if(!result&&pos.side!==nearColour)launchAI();}}
   }
   function parseTyped(input){if(!pos||result||disposed)return null;const m=rules.parseMove(pos,input);if(!m)return null;typedFrom=rules.moveFrom(m);typedTo=rules.moveTo(m);typedPromo=rules.promotion(m);return {apiVersion:1,from:typedFrom,to:typedTo,...(typedPromo?{promo:rules.KINDS[typedPromo]}:{})};}
-  async function resign(){if(!pos||result||disposed)return;updateClock(now());if(pendingFlag)await finishTimeout();else await finish('resign',-nearColour);}
+  async function resign(){if(!started||!pos||result||disposed)return;updateClock(now());if(pendingFlag)await finishTimeout();else await finish('resign',-nearColour);}
   async function offerDraw(){
-    if(!pos||result||disposed||busy||aiPending||pos.side!==nearColour||moves.length-lastOfferPly<10)return {accepted:false};
+    if(!started||!pos||result||disposed||busy||aiPending||pos.side!==nearColour||moves.length-lastOfferPly<10)return {accepted:false};
     updateClock(now());if(pendingFlag){await finishTimeout();return {accepted:false};}
     lastOfferPly=moves.length;busy=true;setThinking(true);const token=epoch,since=now();
     // The elder's deliberation, including a draw decision, uses the elder's time.
@@ -182,12 +187,12 @@ export async function createGame(host,{tableId='chess',seat=0,online=false}={}) 
   async function qaLoad(data){
     if(disposed||typeof data?.fen!=='string')return false;
     try{rules.fromFEN(data.fen);}catch{return false;}
-    reset(data.fen);reconcile();if(await finishIfOver())return true;clockStart();save();turnStatus();armClock();if(pos.side!==nearColour)launchAI();return true;
+    started=true;reset(data.fen);reconcile();if(await finishIfOver())return true;clockStart();save();turnStatus();armClock();if(pos.side!==nearColour)launchAI();return true;
   }
   async function resume(){
     if(disposed)return false;
-    let saved;try{saved=host.store?.get('chess');}catch{return false;}
-    if(!saved)return false;
+    let saved;try{saved=host.store?.get('chess');}catch{preview();return false;}
+    if(!saved){preview();return false;}
     try{
       if(saved.v!==1||!validateOptions(saved.options)||!Array.isArray(saved.moves)||saved.moves.length>600||!Number.isFinite(saved.startedAt)||saved.startedAt<0||!Number.isInteger(saved.seed)||saved.seed<0||saved.seed>0xffffffff||typeof saved.startFen!=='string')throw new Error('Invalid save');
       if(saved.lastOfferPly!==undefined && (!Number.isInteger(saved.lastOfferPly)||saved.lastOfferPly < -10||saved.lastOfferPly>saved.moves.length))throw new Error('Invalid draw cooldown');
@@ -199,10 +204,11 @@ export async function createGame(host,{tableId='chess',seat=0,online=false}={}) 
       epoch++;stopWork();settings.level=saved.options.level;settings.clock=saved.options.clock;settings.side=saved.options.side;activeOptions={...settings};notice='';for(const option of options)option.value=settings[option.key];
       pos=rules.fromFEN(saved.startFen);startFen=saved.startFen;startedAt=saved.startedAt;seed=saved.seed;selectSides();buildIds();moves=[];last=null;result=null;pendingFlag=0;lastOfferPly=saved.lastOfferPly??-10;typedPromo=0;
       for(const text of saved.moves){const m=rules.parseMove(pos,text);updateIds(m);rules.make(pos,m);moves.push(text);last={from:rules.moveFrom(m),to:rules.moveTo(m)};}
+      snap=null;started=true;
       clockLimit=settings.clock;clockView.near=cp.near;clockView.far=cp.far;clockAt=now();ai=createAI({level:settings.level,tier:host.tier??1,seed});
       reconcile();clockStart();turnStatus();armClock();if(pos.side!==nearColour)launchAI();return true;
-    }catch{discard();return false;}
+    }catch{discard();preview();return false;}
   }
   function dispose(){if(disposed)return;save();disposed=true;epoch++;stopWork();clockView.running=null;pieceSet.dispose();}
-  return {apiVersion:1,id:'chess',grid,pieceSet,get nearSide(){return nearSide;},get farSide(){return farSide;},get labels(){return labels();},options,setOption,start,resume,snapshot,canSelect,targets,move,resign,clocks,parseTyped,offerDraw,qaLoad,tick,dispose};
+  return {apiVersion:1,id:'chess',grid,pieceSet,get nearSide(){return nearSide;},get farSide(){return farSide;},get labels(){return labelCache||(labelCache=labels());},options,setOption,start,resume,snapshot,canSelect,targets,move,resign,clocks,parseTyped,offerDraw,qaLoad,tick,dispose};
 }

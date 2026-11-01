@@ -114,3 +114,14 @@ test('FENs with several Queens on the same rank get distinct, persistent host id
   const before=g.snapshot().pieces;assert.equal(new Set(before.map(p=>p.id)).size,before.length);const queen=before.find(p=>p.cell===sq('h4'));
   assert.equal((await g.move(sq('h4'),sq('e1'))).ok,true);assert.equal(f.events('animateMove')[0].args[0].pieceId,queen.id);assert.equal(g.snapshot().pieces.find(p=>p.id===queen.id).cell,sq('e1'));g.dispose();
 });
+test('review: snapshot keeps identity between changes; start position shows before Start without input, clock or save',async()=>{
+  const f=await gameFor(),g=f.g;assert.equal(await g.resume(),false);
+  assert.equal(f.events('setPieces').length,1);assert.equal(f.events('setPieces')[0].args[0].length,32);
+  assert.equal(g.canSelect(sq('e2')),false);assert.deepEqual(g.targets(sq('e2')),[]);assert.equal((await g.move(sq('e2'),sq('e4'))).ok,false);
+  const s0=g.snapshot();assert.equal(g.snapshot(),s0);assert.equal(g.labels,g.labels);assert.equal(s0.pieces.length,32);
+  await g.start();const s1=g.snapshot();assert.notEqual(s1,s0);assert.equal(g.snapshot(),s1);
+  assert.deepEqual(await g.move(sq('e2'),sq('e4')),{ok:true});assert.notEqual(g.snapshot(),s1);await quiet(g);
+  const s2=g.snapshot();g.tick(performance.now());g.clocks();assert.equal(g.snapshot(),s2);assert.equal(s2.moveNo,2);
+  g.dispose();assert.equal(f.store.get('chess').moves.length,2);
+  const h=await gameFor();assert.equal(await h.g.resume(),false);h.g.dispose();assert.equal(h.store.has('chess'),false);
+});

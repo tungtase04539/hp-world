@@ -96,6 +96,7 @@ export function createAI({seed=0x48503344, tier=2, level=2, now=()=>performance.
     const historyLo=new Uint32Array(MAX_SEARCH), historyHi=new Uint32Array(MAX_SEARCH);
     for(let i=Math.max(0,p.ply-p.halfmove);i<=p.ply;i++) { historyLo[0]^=p.historyLo[i]; historyHi[0]^=p.historyHi[i]; }
     let rootCount=generateLegal(p); roots.set(p.buffers[p.ply].subarray(0,rootCount));
+    let partialMove=0, partialScore=-INF;
     let nodes=0, completed=0, bestMove=roots[0]||0, bestScore=0, done=false, cancelled=false, settled=false, started=false, start=0;
     const slices=[]; let resolvePromise;
     const promise=new Promise(resolve=>{resolvePromise=resolve;});
@@ -167,11 +168,16 @@ export function createAI({seed=0x48503344, tier=2, level=2, now=()=>performance.
       if(!rootCount) { bestScore=inCheck(p)?-MATE:0; return; }
       // A complete root mate scan precedes relaxed selection at every level.
       for(let i=0;i<rootCount;i++) {
-        nodes++; yield 0;
+        nodes++; if((i&3)===3) yield 0;
         const m=roots[i]; make(p,m); let mate;
-        try { mate=inCheck(p) && generateLegal(p)===0; } finally { unmake(p); }
+        try { mate=inCheck(p) && generateLegal(p)===0; if(!mate) scores[i]=-evaluate(p); } finally { unmake(p); }
         if(mate) { bestMove=m; bestScore=MATE-1; completed=1; return; }
       }
+      // Slow devices may hit the time cap before depth 1 completes. Order the roots by a
+      // one-ply static score so that fallback (and the partial depth-1 best) is a sensible move,
+      // never simply the first generated move.
+      for(let i=1;i<rootCount;i++) { const m=roots[i], s=scores[i]; let j=i-1; while(j>=0 && scores[j]<s) { roots[j+1]=roots[j]; scores[j+1]=scores[j]; j--; } roots[j+1]=m; scores[j+1]=s; }
+      bestMove=roots[0]; partialMove=roots[0]; partialScore=-INF;
       for(let depth=1;depth<=maxDepth;depth++) {
         let iterationBest=-INF, iterationMove=bestMove;
         for(let i=0;i<rootCount;i++) {
@@ -179,6 +185,7 @@ export function createAI({seed=0x48503344, tier=2, level=2, now=()=>performance.
           try { value=-(yield* visit(depth-1,-INF,selectedLevel===3 && i>0?-iterationBest:INF,1,0)); }
           finally { unmake(p); }
           scores[i]=value; if(value>iterationBest) { iterationBest=value; iterationMove=m; }
+          if(depth===1 && value>partialScore) { partialScore=value; partialMove=m; }
         }
         completed=depth; bestScore=iterationBest; bestMove=iterationMove; completedScores.set(scores);
         if(iterationBest>MATE-100) break;
@@ -198,6 +205,7 @@ export function createAI({seed=0x48503344, tier=2, level=2, now=()=>performance.
       if(settled) return; settled=true;
       iterator.return();
       if(p.ply!==rootPly) throw new Error('Chess search undo imbalance');
+      if(!completed && partialMove) bestMove=partialMove;
       if(active===task) active=null;
       resolvePromise({apiVersion:1, move:cancelled?null:(bestMove||null), score:bestScore, depth:completed, nodes,
         elapsedMs:now()-start, slices, cancelled, timeCap, nodeCap});

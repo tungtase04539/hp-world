@@ -67,3 +67,8 @@ test('draw offer thresholds, including depth-2 analysis',async()=>{
   assert.ok(acceptsDraw(-150,0));assert.equal(acceptsDraw(-149,79),false);assert.equal(acceptsDraw(30,79),false);assert.ok(acceptsDraw(30,80));assert.ok(acceptsDraw(-30,80));assert.equal(acceptsDraw(31,80),false);
   const r=await assessDraw(createAI({seed:7}),c.fromFEN('7k/8/8/8/8/8/8/KQ6 b - - 0 1'),20);assert.equal(r.depth,2);assert.ok(r.accepted);
 });
+test('review: a slow device that cannot finish depth 1 still plays the best one-ply move, not the first generated one',async()=>{
+  const fen='rnb1kbnr/ppp2ppp/8/3qp3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 3';
+  for(const level of [1,2]){let clock=0;const p=c.fromFEN(fen);const r=await createAI({level,seed:5,now:()=>(clock+=1)}).search(p,{level}).promise;
+    assert.equal(r.depth,0);assert.equal(c.san(p,r.move),'exd5');}
+});
