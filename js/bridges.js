@@ -14,6 +14,19 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const DECK_DEPTH = { span: 1.9, ramp: 1.35 };
+
+// A11 / lm_check only: dựng đúng builder cầu HVT, đếm tất cả mesh được xuất
+// (kể cả alpha panel), rồi giải phóng. Không thay đổi buildBridges trong game.
+export function countHvtTriangles(deps) {
+  const objects = [], scene = { add: o => objects.push(o) };
+  buildBridges(scene, { ...deps, ways: deps.ways.filter(w => w.kind === 'span' || w.kind === 'ramp') });
+  let tris = 0;
+  for (const o of objects) {
+    const g = o.geometry; if (g) { tris += (g.index ? g.index.count : g.attributes.position.count) / 3; g.dispose(); }
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) m?.dispose();
+  }
+  return { tris, calls: objects.length, countedInLandmarks: false };
+}
 const STEP_UP = 1.2;
 
 export function makeDeckIndex(ways) {

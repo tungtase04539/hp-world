@@ -14,7 +14,110 @@
 //    (hành lang), lầu cửa chữ nhật.
 // Ngân sách (index.js đo): stucco, flat, glass, tileFR, slate + biển chữ (canvas riêng) = 6 call; TIER 1 bỏ song đố/giật mạch/
 // cửa attic, ít đoạn cung hơn. 0 JS mỗi khung.
+import * as THREE from 'three';
 import { COL, windowUnit, clockFace, pediment, flagpole, steps, hipRoof, PROFILE, pier } from './kit.js';
+import { LITE } from '../device.js';
+
+function facadeOutline({ u0, u1, v0, v1, arch, rise }) {
+  if (!arch) return [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
+  const w = u1 - u0, r = arch === 'semi' ? w / 2 : (rise ?? w * .15);
+  const R = (w * w / 4 + r * r) / (2 * r), a = Math.asin(Math.min(1, w / (2 * R)));
+  const n = arch === 'semi' ? (LITE ? 4 : 8) : (LITE ? 2 : 4), P = [[u0, v0], [u1, v0]];
+  for (let i = 0; i <= n; i++) { const t = Math.PI / 2 - a + 2 * a * i / n; P.push([u0 + w / 2 + R * Math.cos(t), v1 - R + R * Math.sin(t)]); }
+  return P;
+}
+
+// Phào nông áp tường: mặt trước + mặt trên/dưới, không tạo nắp ở hai đầu
+// chìm trong viền. Giữ toàn bộ độ nhô và các pháp tuyến tạo bóng của bậu.
+export function facadeLedge(B, x, y, z, w, h, d) {
+  const l=x-w/2,r=x+w/2,b=y-h/2,t=y+h/2,f=z+d/2,k=z-d/2;
+  B.quad([l,b,f],[r,b,f],[r,t,f],[l,t,f]);
+  B.quad([l,t,f],[r,t,f],[r,t,k],[l,t,k]);
+  B.quad([l,b,k],[r,b,k],[r,b,f],[l,b,f]);
+}
+
+// Giữ đỉnh/đáy/độ đua lớn nhất của phào; chỉ gộp các gờ trong sai số 3/5 cm.
+// Không đổi silhouette chính, không sửa kit dùng chung của A10.
+export function budgetMouldings(B, tolerance = LITE ? .05 : .03) {
+  const sweep=B.sweep;
+  B.sweep=function(path,profile,opt) {
+    if(profile.length<5)return sweep.call(this,path,profile,opt);
+    const keep=new Set([0,profile.length-1]);
+    for(const axis of [0,1])for(const sign of [-1,1]){let at=0;for(let i=1;i<profile.length;i++)if(profile[i][axis]*sign>profile[at][axis]*sign)at=i;keep.add(at);}
+    const split=(a,b)=>{const A=profile[a],C=profile[b],dx=C[0]-A[0],dy=C[1]-A[1],L2=dx*dx+dy*dy;let best=-1,dist=tolerance;
+      for(let i=a+1;i<b;i++){const P=profile[i],t=L2?Math.max(0,Math.min(1,((P[0]-A[0])*dx+(P[1]-A[1])*dy)/L2)):0,d=Math.hypot(P[0]-A[0]-dx*t,P[1]-A[1]-dy*t);if(d>dist){dist=d;best=i;}}
+      if(best>=0){keep.add(best);split(a,best);split(best,b);}
+    };
+    const fixed=[...keep].sort((a,b)=>a-b);for(let j=1;j<fixed.length;j++)split(fixed[j-1],fixed[j]);
+    return sweep.call(this,path,profile.filter((_,i)=>keep.has(i)),opt);
+  };
+  return B;
+}
+
+// A11: dùng chung cho mặt đứng thuộc địa; kit.js thuộc A10. Kính/chớp là một card
+// lùi SAU lỗ tường thật. Phần chữ nhật ngoài cung vòm bị tường che, UV trong lỗ
+// không đổi. Viền vát 5 cm giữ pháp tuyến/bóng; bỏ hai má 5 cm trùng với reveal.
+export function facadeWindow(B, u, v, w, h, opt = {}) {
+  const { frame = 0.14, frameColor = COL.frameWhite, arch = false } = opt;
+  const keep = B.mk, color = B.c;
+  const box = B.box, fill = B.flatPolyZ;
+  B.box = function(x, y, z, sx, sy, sz, o) {
+    if (this.mk !== 'louvre' && this.mk !== this.louvreKey && !(opt.kind === 'door' && this.mk === 'flat')) return box.call(this, x, y, z, sx, sy, sz, o);
+    const X = sx/2, Y = sy/2, Z = sz/2;
+    this.quad([x-X,y-Y,z+Z],[x+X,y-Y,z+Z],[x+X,y+Y,z+Z],[x-X,y+Y,z+Z]);
+    if(!this.louvreTwoSided || this.mk==='flat') this.quad([x+X,y-Y,z-Z],[x-X,y-Y,z-Z],[x-X,y+Y,z-Z],[x+X,y+Y,z-Z]); return this;
+  };
+  B.flatPolyZ = function(P, z) {
+    if (opt.surface && arch) P = facadeOutline({ u0:u, u1:u+w, v0:v, v1:v+h, arch });
+    return fill.call(this, P, z);
+  };
+  try { windowUnit(B, u, v, w, h, { ...opt, depth: opt.surface ? .094 : opt.depth, arch: false, frame: 0, sill: false, lintel: false, keystone: false }); }
+  finally { B.box = box; B.flatPolyZ = fill; }
+  if (frame > 0 && !opt.frameCard) {
+    B.mat('stucco').color(frameColor);
+    const P = facadeOutline({ u0: u, u1: u + w, v0: v, v1: v + h, arch });
+    for (let i = 1; i < P.length; i++) {
+      const a = P[i], b = P[(i + 1) % P.length], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
+      if (L < 1e-6 || (Math.abs(dy) < 1e-6 && Math.abs(a[1] - v) < 1e-6)) continue;
+      const ex = dy / L * frame, ey = -dx / L * frame;
+      B.quad([b[0], b[1], 0.05], [a[0], a[1], 0.05], [a[0] + ex, a[1] + ey, 0], [b[0] + ex, b[1] + ey, 0]);
+    }
+  }
+  B.mat('stucco').color(frameColor);
+  if (opt.sill !== false) facadeLedge(B, u + w / 2, v - .05, .08, w + frame * 2 + .12, .1, .22);
+  if (opt.lintel && !arch) facadeLedge(B, u + w / 2, v + h + frame + .09, .07, w + frame * 2 + .2, .18, .16);
+  if (arch && opt.keystone) { B.mat('stucco').color(frameColor); facadeLedge(B, u + w / 2, v + h + frame * .4, .08, w * .12, frame * 1.8, .14); }
+  B.mat(keep); B.c = color;
+  return B;
+}
+
+// Nắp tối nằm sau reveal: một quad đủ phủ lỗ, kể cả vòm; không tessellate
+// lại phần bị tường/kính che. Lỗ + độ sâu + silhouette vẫn do kit.wall dựng.
+export function facadeWall(B, L, y0, y1, holes, opt = {}) {
+  const keep = B.mk, color = B.c;
+  holes = holes.filter(h => !h.surface);
+  const outline = [[0, y0], [L, y0], [L, y1], [0, y1]], cuts = holes.map(facadeOutline), all = [...outline, ...cuts.flat()];
+  const vec = P => P.map(([x, y]) => new THREE.Vector2(x, y));
+  for (const tri of THREE.ShapeUtils.triangulateShape(vec(outline), cuts.map(vec))) {
+    let [a, b, c] = tri.map(i => all[i]);
+    if ((b[0] - a[0]) * (c[1] - a[1]) < (b[1] - a[1]) * (c[0] - a[0])) [b, c] = [c, b];
+    B.poly([a, b, c].map(([x, y]) => [x, y, 0]));
+  }
+  for (let j = 0; j < holes.length; j++) {
+    const h = holes[j], P = cuts[j], z = -(h.depth ?? opt.depth ?? 0.3);
+    B.mat(keep); B.c = color; if (opt.revealColor) B.color(opt.revealColor);
+    for (let i = 0; i < P.length; i++) {
+      const a = P[i], b = P[(i + 1) % P.length];
+      B.quad([a[0], a[1], 0], [b[0], b[1], 0], [b[0], b[1], z], [a[0], a[1], z]);
+    }
+    if (h.cap !== false) {
+      B.mat('flat').color(h.cap || opt.capColor || 0x1c1a18);
+      B.quad([h.u0, h.v0, z], [h.u1, h.v0, z], [h.u1, h.v1, z], [h.u0, h.v1, z]);
+    }
+  }
+  B.mat(keep); B.c = color;
+  return B;
+}
 
 // khung GLB đo trong game (?lmproc=off, tools/qa/lm_fitdump.mjs) — dự phòng khi chạy ngoài world (tools/lm_check.mjs)
 const FIT0 = { th: -2.3647, cx: 585.445, cz: 161.5921 };
@@ -27,9 +130,12 @@ const C = {
 const Y = { floor: 0.6, band1: 5.05, sill1: 6.45, corn: 10.6, attic: 13.05, roof: 13.32, wingEave: 8.0 };
 
 // biển chữ GA HẢI PHÒNG: chữ đỏ gắn thẳng lên tường (nền trong suốt, alphaTest) + dòng phụ nghiêng — canvas tự vẽ, 1 call
-function signMat(THREE) {
-  const W = 2048, H = 256, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+let _signMat;
+export function signMat(THREE) {
+  if (_signMat) return _signMat;
+  const W = 2048, H = 256, q = LITE ? 0.5 : 1, cv = document.createElement('canvas'); cv.width = W * q; cv.height = H * q;
   const g = cv.getContext('2d'); g.clearRect(0, 0, W, H);
+  if (q !== 1) g.scale(q, q);
   const draw = (txt, font, top, bot, fill, stroke) => {
     let fs = bot - top; g.font = font(fs);
     let m = g.measureText(txt), hh = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
@@ -43,7 +149,7 @@ function signMat(THREE) {
   draw('Haiphong Station', (s) => `italic bold ${s}px "Times New Roman", Georgia, serif`, 194, 250, '#7a3a26', null);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   const m = new THREE.MeshLambertMaterial({ map: t, alphaTest: 0.5 }); m.name = 'lm_ga_sign';
-  return m;
+  return (_signMat = m);
 }
 
 export default {
@@ -54,14 +160,15 @@ export default {
     const fit = (k.world && k.world.lmFit && k.world.lmFit.station_bldg) || FIT0;
     k.frame(fit.cx, fit.cz, fit.th);
     const B = k.builder();
+    budgetMouldings(B);
 
     // ---- tiện ích trong khung tường (onWall: u dọc tường, v = y, z ra ngoài) ----
     const mull = (u0, v0, w, h, d, rise) => {   // song đố trắng 3 ô + đố ngang (TIER ≥ 2)
       if (!HI) return;
       B.mat('flat').color(C.frame);
       const z = -d + 0.1, vt = v0 + h - rise;
-      for (const f of [1 / 3, 2 / 3]) B.box(u0 + w * f, v0 + (vt - v0) / 2, z, 0.09, vt - v0, 0.06);
-      B.box(u0 + w / 2, v0 + h * 0.7, z, w, 0.09, 0.06);
+      for (const f of [1 / 3, 2 / 3]) { const x = u0 + w * f; B.quad([x-.045,v0,z+.03],[x+.045,v0,z+.03],[x+.045,vt,z+.03],[x-.045,vt,z+.03]); }
+      const y=v0+h*.7; B.quad([u0,y-.045,z+.03],[u0+w,y-.045,z+.03],[u0+w,y+.045,z+.03],[u0,y+.045,z+.03]);
     };
     const rustic = (u0, u1, y0, y1, z0 = 0.12) => {   // trụ góc giật mạch: lớp đá 0,55 m, mạch lõm 4 cm (TIER 1: 1 khối)
       if (!HI) { B.box((u0 + u1) / 2, (y0 + y1) / 2, z0 / 2, u1 - u0, y1 - y0, z0, { skip: ['nz', 'bottom'] }); return; }
@@ -71,9 +178,9 @@ export default {
     // mặt đứng: L dài, y0..y1, holes [{u0,u1,v0,v1,arch,rise}] + kiểu lấp mỗi lỗ; trả về để vẽ cửa
     const facade = (L, y0, y1, ops, { depth = 0.35, frameC = C.frame, color }) => {
       B.mat('stucco').color(color);
-      B.wall(L, y0, y1, ops.map((o) => ({ u0: o.u, u1: o.u + o.w, v0: o.v, v1: o.v + o.h, arch: o.arch || false, rise: o.rise, depth: o.depth ?? depth, cap: C.cap })), { depth });
+      facadeWall(B, L, y0, y1, ops.map((o) => ({ u0: o.u, u1: o.u + o.w, v0: o.v, v1: o.v + o.h, arch: o.arch || false, rise: o.rise, depth: o.depth ?? depth, cap: false })), { depth });
       for (const o of ops) {
-        windowUnit(B, o.u, o.v, o.w, o.h, { arch: o.arch || false, depth: o.depth ?? depth, kind: 'casement', frame: o.frame ?? 0.16, frameColor: frameC, sill: o.sill !== false, keystone: !!o.arch && o.key !== false, lintel: !o.arch && !!o.lintel, glassColor: C.glass, seed: o.u * 3 + o.v });
+        facadeWindow(B, o.u, o.v, o.w, o.h, { arch: o.arch || false, depth: o.depth ?? depth, kind: 'casement', frame: o.frame ?? 0.16, frameColor: frameC, sill: o.sill !== false, keystone: !!o.arch && o.key !== false, lintel: !o.arch && !!o.lintel, glassColor: C.glass, seed: o.u * 3 + o.v });
         if (o.mull) mull(o.u, o.v, o.w, o.h, o.depth ?? depth, o.arch ? (o.rise ?? o.w * 0.15) : 0);
       }
     };

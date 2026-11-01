@@ -38,6 +38,17 @@ export const LM_REPLACES = {
   nhahat: 'assets/nhahat.glb',
 };
 
+// A11: trần cứng cho hình học module (kể cả band near). Calls = số mesh thật
+// trước freezeStatic, không trừ material flat. Băng rôn A10 tính riêng.
+export const LM_BUDGETS = Object.freeze({
+  nhnn: { 3: 45000, 1: 16000, calls: 5 },
+  thptnq: { 3: 25000, 1: 9000, calls: 6 },
+  quanhoa: { 3: 10000, 1: 4000, calls: 6 },
+  nhahat: { 3: 24000, 1: 9000, calls: 9 },
+  ga: { 3: 24000, 1: 13000, calls: 6 },
+});
+export const LM_TOTAL_BUDGETS = Object.freeze({ 3: 300000, 1: 130000 });
+
 import { qaAllowed } from '../qagate.js';
 export const LM_FLAG = (() => { try { return qaAllowed() ? new URLSearchParams(location.search).get('lmproc') || '' : ''; } catch (e) { return ''; } })();
 // ?lmproc=dummy:<tên> ⇒ tên được _dummy.js dựng (khung + TARGETS của <tên>, không phải target 'trienlam' của module);

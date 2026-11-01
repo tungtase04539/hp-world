@@ -562,11 +562,26 @@ material, LOD theo TIER, 0 JS mỗi khung. Đợt 1 (8 địa danh GLB gỡ bả
   ≤ 20 k TIER 1 (`HI`/`lod`/`seg`); chi tiết gần (band 'near') = noMerge + farHide. Kiểm không GPU:
   `node --import ./tests/net/register.mjs tools/lm_check.mjs <tên> --both [--margin m]` (margin > 15 khi sân/nghi môn ra ngoài
   footprint — ghi lý do). A/B trong game: `?lmproc=off` (y hệt trước LMPROC) · `only:a,b`; số dựng ở `world.lmProc.built`.
+- **A11 (01/11/2026): trần cứng** được khai ở `js/lm/registry.js`; `LM_MODULES`/`LM_REPLACES` giữ nguyên. `node tools/lm_check.mjs` tự kiểm cả TIER 3/1, trả mã khác 0 khi vượt trần; `--json <file>` ghi bằng chứng, `--root <checkout>` dùng cùng trần để kiểm bản nền. Calls là số mesh thật, kể cả `flat` và band `near` (không phải số material sau gộp). Tổng tính mọi module đang bật; cầu Hoàng Văn Thụ báo riêng, không cộng tổng.
+
+  | Module | Trần TIER 3 | Trần TIER 1 | Calls |
+  |---|---:|---:|---:|
+  | NHNN | 45.000 | 16.000 | 5 |
+  | THPT Ngô Quyền | 25.000 | 9.000 | 6 |
+  | Quán Hoa | 10.000 | 4.000 | 6 |
+  | Nhà hát lớn (không tính băng rôn A10) | 24.000 | 9.000 | 9 |
+  | Ga Hải Phòng | 24.000 | 13.000 | 6 |
+  | Module khác | 60.000 | 20.000 | 7 |
+  | **Tổng 14 module (kể cả băng rôn)** | **300.000** | **130.000** | — |
+
+  Con tiện/khung/răng phào NHNN dùng atlas canvas có bóng cạnh trên card; trụ, tay vịn, gờ và silhouette chính vẫn có thể tích. Chớp THPT vốn đã là canvas; nay dùng card hai mặt và giữ khung vát/bậu nổi. Hoa Quán Hoa dùng cánh hoa canvas trên card chéo. Tiện ích mặt đứng dùng chung tạm nằm trong `ga.js` để không đụng `kit.js` của A10. Biển ga giữ cùng canvas/material qua các build, lite 1024×128. Chân dung Nhà hát giữ nguyên ảnh/material/vị trí; nguồn `img_bacho.jpg` ở ngoài repo, `hp-world-work/phaseD/art-source/`.
+- **A11 dựng nền và cache:** `index.js` chọn hai địa danh gần điểm vào thật (`entryPoint`: hash, vị trí lưu, mặc định 15/80). `idle_build.js` chạy tessellation và canvas trong module worker, trả typed arrays; metadata va chạm/cây/biển được cài trước khi world khóa chỉ mục. Chỉ hai geometry gần nhất được xuất trước khi hook trả world; các geometry còn lại chờ sự kiện thật `hp3d:boot-ready`, xuất theo `requestIdleCallback` có timeout hoặc `setTimeout`, trần 8 ms/lát (mặc định chạy 6 ms, chừa 2 ms); ưu tiên ImageBitmap tạo/flip trong worker và chuyển quyền sở hữu, UI chỉ gắn texture. Nếu API bitmap không dùng được, canvas khôi phục theo dải ≤64 KiB/lần. `slices.slow` ghi cả bước lớn nhất khi wall-clock vượt 8 ms, không giấu lần vượt. Không gọi trọn builder đồng bộ bên trong một lát. Mesh dựng muộn cập nhật matrix đã khóa, danh sách far-hide và đèn Lê Chân. Nếu đang trong camera khi vào game, hiện dần 220 ms theo `cubic-bezier(.2,.8,.2,1)`; reduced motion/TIER 0 dùng opacity 120 ms. Giữ depthWrite của vật liệu gốc trong lúc blend: tắt nó làm tường sau của mesh gộp che card cửa ở giữa fade. `Object.keys(world.lmProc.built)` là geometry đã xuất; `layout` chứa metadata sớm và làm prototype để tương thích chỗ đặt tượng Lê Chân cũ.
+  Worker nạp đúng ba subset Be Vietnam Pro 700 từ `css/ui3/fonts.css` vào FontFaceSet trước khi vẽ atlas; hash cả CSS và byte font để cache không giữ chữ dự phòng. Không sửa `opera_banners*.js`. IndexedDB `hp3d-lmcache`, schema 1: SHA-256 của mã nguồn module/các phụ thuộc + TIER + ngữ cảnh đặt công trình; thay manifest xóa cache cũ trong một transaction. Lỗi quyền/quota/corrupt quay về dựng trong worker. Trình duyệt không có Worker/OffscreenCanvas dùng đường dựng đồng bộ dự phòng, có `world.lmProc.fallback=true` (không nhận bảo đảm latency của worker). Theo dõi `cache`, `initial`, `order`, `pending`, `slices`, `complete`, `error` trong `world.lmProc`; marks `lm:initial-ready`, `lm:idle-start`, `lm:all-ready` và measures `lm:context:*`, `lm:plan:*`, `lm:publish-slice`, `lm:publish:*`. Số `workerMs` không phải thời gian chặn main thread. Kiểm hồi quy: `node --test tests/a11_lm_budget.test.mjs`; kết quả/giới hạn đo tại `docs/A11_REPORT.md`.
 - **Chữ biển** là tên chính thức công khai ⇒ thêm vào `tools/pages_manifest.json signTextAllowed` (build_pages chặn chuỗi in hoa mới).
   Canvas tiếng Việt: đo `actualBoundingBoxAscent/Descent` rồi đặt baseline (dấu chồng Ể/Ố/Ậ bị cắt nếu đặt theo %).
 - QA: http.server cổng RIÊNG `--bind 127.0.0.1`; GPU chỉ qua `tools/qa/gpulock.mjs` (dgpu full + igpu lite); duyệt hình nhanh bằng
   `shoot.mjs --swiftshader` (call/tam giác tất định).
-- **Thời gian dựng = thời gian chờ người chơi** (bước `nature` của `bootProfile`, ms từng module ở `world.lmProc.built[i].ms`):
+- **Lịch sử trước A11 — thời gian dựng = thời gian chờ người chơi** (bước `nature` của `bootProfile`, ms từng module ở `world.lmProc.built[i].ms`):
   module dựng ĐỒNG BỘ trước hpReady, còn GLB cũ nạp bất đồng bộ SAU ⇒ việc nặng không cần cho khung đầu (vẽ canvas chữ lớn, atlas)
   hoãn bằng `requestIdleCallback(…, {timeout: 2000})` + `tex.needsUpdate` (opera_banners: nhahat 70 → 13 ms trên 890M). Đo hpReady
   A/B đúng: CÙNG máy chủ, `?lmproc=only:<các module của bản trước>` vs mặc định, thứ tự ABBA ≥ 6 vòng, lấy trung vị

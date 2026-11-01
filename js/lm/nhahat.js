@@ -10,11 +10,12 @@
 //    trán tam giác 2 nhịp bên; nhịp giữa = CHÂN DUNG BÁC (2,8 × 3,92 m, y 7,83–11,75 — đúng khung GLB, KNOWLEDGE §5.6); 2 nhịp
 //    bên ±8…10,3 cao 12 + lan can mái; cánh thấp 6 m + lan can mái + mái hắt sắt hông; khán phòng 2 tầng cửa sổ + mái đá xám thấp.
 //  · màu theo ảnh nắng: tường vàng kem, gờ/phào kem trắng, cột trắng, cửa gỗ đỏ nâu, bậc đá xám.
-// CHÂN DUNG: ảnh chuẩn bản MÀU = đúng ảnh nguồn đã dập vào texture GLB (assets/img_bacho.jpg, KNOWLEDGE §10 2026-07-05 (c)) →
+// CHÂN DUNG: ảnh chuẩn bản MÀU = đúng ảnh nguồn đã dập vào texture GLB (img_bacho.jpg hiện ở ngoài repo: hp-world-work/phaseD/art-source/) →
 // assets/nhahat_portrait.jpg 512 px (thu nhỏ đều, KHÔNG sửa/vẽ lại). Vật liệu như GLB: nền tối + emissive = ảnh (luôn đúng màu).
 // BĂNG RÔN + BIỂN ATTIC: cùng atlas chữ chuẩn js/opera_banners.js (operaBannerAtlas) trên tấm phẳng, cùng kích thước vùng GLB.
-// 8 material (stucco/stone/slate/glass/flat/wood + chân dung + băng rôn) ⇒ ≤ 8 call; 0 JS mỗi khung.
-import { windowUnit, column, pier, balustrade, steps, hipRoof, pediment, flagpole, PROFILE, HI } from './kit.js';
+// A11: 9 material kể cả cutout và băng rôn; hình học lite (trừ băng rôn A10) ≤9k. Chân dung giữ nguyên.
+import { column, pier, balustrade, steps, hipRoof, pediment, flagpole, PROFILE, HI } from './kit.js';
+import { facadeWindow as windowUnit, facadeWall, facadeLedge, budgetMouldings } from './ga.js';
 import { operaBannerAtlas } from '../opera_banners.js';
 
 const WALL = 0xefd9a0, TRIM = 0xf3ead2, COLW = 0xf4f1ea, STONE = 0xb3ada2, ROOF = 0x676b6e, DOOR = 0x6a2c24, GLASS = 0x7a807c;
@@ -34,7 +35,7 @@ const bays = (L, n, m = 0) => Array.from({ length: n }, (_, i) => m + (i + 0.5) 
 function face(B, p0, p1, y0, y1, ops, { color = WALL, pil = null, extra = null } = {}) {
   B.push(); const L = B.onWall(p0, p1);
   B.mat('stucco').color(color);
-  B.wall(L, y0, y1, ops.map((o) => ({ u0: o.u - o.w / 2, u1: o.u + o.w / 2, v0: o.v0, v1: o.v1, arch: o.arch || false })));
+  facadeWall(B, L, y0, y1, ops.map((o) => ({ u0: o.u - o.w / 2, u1: o.u + o.w / 2, v0: o.v0, v1: o.v1, arch: o.arch || false, cap: false })));
   for (const o of ops) {
     windowUnit(B, o.u - o.w / 2, o.v0, o.w, o.v1 - o.v0, { arch: o.arch || false, kind: o.kind || 'casement', frame: o.frame ?? 0.16, frameColor: TRIM, sill: o.kind !== 'door', keystone: !!o.arch, shutterColor: DOOR, glassColor: GLASS, seed: o.u * 7 + o.v0 });
     if (o.deco) o.deco(B, o);
@@ -48,7 +49,7 @@ function face(B, p0, p1, y0, y1, ops, { color = WALL, pil = null, extra = null }
 const hood = (B, o) => {
   B.mat('stucco').color(TRIM);
   const u = o.u, w = o.w + 0.5, y = (o.arch ? o.v1 : o.v1) + 0.3;
-  B.box(u, y, 0.16, w + 0.2, 0.16, 0.34); B.box(u, y - 0.12, 0.1, w, 0.1, 0.22);
+  facadeLedge(B, u, y, .16, w + .2, .16, .34); facadeLedge(B, u, y - .12, .1, w, .1, .22);
   if (HI) for (const s of [-1, 1]) B.box(u + s * (w / 2 - 0.08), y - 0.36, 0.11, 0.14, 0.4, 0.2);
 };
 const apron = (B, o) => {
@@ -57,7 +58,7 @@ const apron = (B, o) => {
   B.mat('flat').color(0xc9b98c); B.box(u, o.v0 - 0.48, 0.1, w - 0.3, 0.42, 0.02);
 };
 // hoa thị (đĩa tiện) trên mặt phẳng z của khung hiện tại
-const rosette = (B, x, y, z, r = 0.2) => { B.push().translate(x, y, z).rotateX(Math.PI / 2); B.lathe(0, 0, [[0.001, 0], [r, 0.02], [r * 1.05, r * 0.3], [r * 0.5, r * 0.55], [0.001, r * 0.62]], 8); B.pop(); };
+const rosette = (B, x, y, z, r = 0.2) => { B.push().translate(x, y, z).rotateX(Math.PI / 2); B.lathe(0, 0, [[r, 0.02], [r * 1.05, r * 0.3], [0.001, r * 0.62]], HI ? 6 : 4); B.pop(); };
 // bình (urn) trên bệ
 const urn = (B, x, y, z, s = 1) => B.lathe(x, z, [[0.001, y], [0.22 * s, y], [0.12 * s, y + 0.12 * s], [0.3 * s, y + 0.4 * s], [0.26 * s, y + 0.6 * s], [0.14 * s, y + 0.68 * s], [0.18 * s, y + 0.74 * s], [0.001, y + 0.9 * s]], 10);
 
@@ -67,6 +68,12 @@ export default {
     const fit = k.world.lmFit && k.world.lmFit.opera;
     if (fit) k.frame(fit.cx, fit.cz, fit.th); else k.frame(k.centroid[0] + 0.1, k.centroid[1] + 15.5, 0.0023);   // = world.js LM_FIT.opera (lm_check chạy ngoài world)
     const B = k.builder();
+    budgetMouldings(B);
+    const lathe = B.lathe;
+    B.lathe = function(x, z, profile, n, opt) {
+      if (profile.length === 5 && profile[4][1] - profile[0][1] > 2) profile = [profile[0], profile[2], profile[4]];
+      return lathe.call(this, x, z, profile, n, opt);
+    };
     const T = k.THREE;
 
     // ===== NỀN: sân thềm đá trước sảnh + 2 cánh, 6 bậc xuống quảng trường =====
@@ -157,7 +164,7 @@ export default {
       ], { extra: (B2, L) => { B2.mat('stucco').color(TRIM); B2.box(s < 0 ? 0.25 : L - 0.25, 6, 0.08, 0.5, 12.6, 0.16, { skip: ['bottom'] }); B2.box(L / 2, 5.0, 0.05, L, 0.14, 0.12); } });
       B.mat('stucco').color(TRIM);
       B.sweep([[x0, ZW], [x1, ZW]], PROFILE.cornice(1.25), { y: 11.98, side: 1 });
-      balustrade(B, [[x0 + 0.1, ZW + 0.05], [x1 - 0.1, ZW + 0.05]], 12.5, { h: 0.9, pitch: HI ? 0.28 : 0.45, postEvery: 2.4, rail: 0.22, color: TRIM, geom: true });
+      balustrade(B, [[x0 + 0.1, ZW + 0.05], [x1 - 0.1, ZW + 0.05]], 12.5, { h: 0.9, pitch: HI ? 0.28 : 0.45, postEvery: 2.4, rail: 0.22, color: TRIM, geom: false });
       B.mat('stucco').color(TRIM); B.box(s * 9.95, 12.95, ZW, 0.7, 0.9, 0.7);
       if (HI) urn(B, s * 9.95, 13.4, ZW, 0.8);
       for (const dx of [-0.6, 0, 0.6]) if (HI) rosette(B, (x0 + x1) / 2 + dx, 11.6, ZW + 0.02, 0.13);
@@ -194,7 +201,7 @@ export default {
       B.mat('stone').color(STONE); B.sweep(ring, PROFILE.plinth(1.2), { y: -0.2, closed: true });
       B.mat('stucco').color(WALL); B.flatPoly(ring, 6.3);
       const xo = s * (XW - 0.12), xi = s * (XB + 0.12);
-      balustrade(B, [[xi, ZWF - 0.12], [xo, ZWF - 0.12], [xo, ZWB + 0.12], [xi, ZWB + 0.12]], 6.3, { h: 0.85, pitch: HI ? 0.28 : 0.45, postEvery: 2.2, rail: 0.2, color: TRIM, geom: true });
+      balustrade(B, [[xi, ZWF - 0.12], [xo, ZWF - 0.12], [xo, ZWB + 0.12], [xi, ZWB + 0.12]], 6.3, { h: 0.85, pitch: HI ? 0.28 : 0.45, postEvery: 2.2, rail: 0.2, color: TRIM, geom: false });
       // sân thềm trước cánh: lan can đặc thấp ô sắt (ảnh pano_054)
       const tz = 8.62;
       B.mat('stucco').color(TRIM);

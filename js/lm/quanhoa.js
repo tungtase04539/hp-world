@@ -7,9 +7,66 @@
 //
 // Footprint: LM_POLY.quanhoa 49,6 × 8,5 m (trục dài ≈ B–N, 169°), khung OBB: X dọc trục dài, +Z = mặt ra phố Hoàng Văn Thụ (đông).
 // Ki-ốt 0 (dài 8,4 m, đồ gia dụng/tre) ở đầu NAM như ảnh pano_407 h270 (trái ảnh), hoa + vòng hoa ở đầu BẮC.
-// Draw call: tileVN (mái + bờ nóc) + wood (cột, giằng, mặt dưới mái, kệ) + flat|near (hàng hoá, ô gạch xám — ẩn > 220 m);
-// flat lõi (ô dù, bạt, nền lát, quầy) nhập mesh màu gộp của ô (≈ 0 call). Không JS mỗi khung.
-import { rng, vnRoof, seg, HI, lod } from './kit.js';
+// A11: ≤10k/4k tam giác TIER3/1, 7 mesh thật. Hoa vẽ canvas trên thẻ chéo, nền lát thành texture;
+// giữ đủ 5 mái, 16 ô dù, mật độ quầy/xô hoa và cây. Chi tiết near ẩn ngoài 220 m. Không JS mỗi khung.
+import * as THREE from 'three';
+import { rng, vnRoof, HI, lod, material } from './kit.js';
+
+const _textures = new Map();
+function doubleMaterial(key) {
+  const id = 'qh_' + key;
+  if (!_textures.has(id)) { const m = material(key).clone(); m.side = THREE.DoubleSide; m.name = id; _textures.set(id, m); }
+  return _textures.get(id);
+}
+function painted(key, w, h, paint, cutout = false) {
+  if (_textures.has(key)) return _textures.get(key);
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  paint(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = HI ? 8 : 4;
+  if (!cutout) t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  const m = new THREE.MeshLambertMaterial({ map: t, alphaTest: cutout ? .4 : 0, side: cutout ? THREE.DoubleSide : THREE.FrontSide });
+  m.name = key; _textures.set(key, m); return m;
+}
+function paving() {
+  return painted('qh_pave', 128, 128, (g, w, h) => {
+    g.fillStyle = '#a8746a'; g.fillRect(0, 0, w, h); g.fillStyle = '#aaa49c';
+    for (const [x, y] of [[0, 0], [64, 64], [-64, 64]]) g.fillRect(x, y, w * .42, h * .42);
+  });
+}
+function flowers() {
+  return painted('qh_flowers', HI ? 1024 : 512, HI ? 1024 : 512, (g, w, h) => {
+    const cw = w / 10, ch = h / 3, R = rng(0xa110), css = v => '#' + v.toString(16).padStart(6, '0');
+    for (let row = 0; row < 3; row++) for (let i = 0; i < 10; i++) {
+      g.save(); g.translate(i * cw, row * ch); g.scale(cw, ch);
+      g.lineWidth = .025; g.strokeStyle = '#3d602b';
+      for (let j = 0; j < 24; j++) {
+        const a = R() * Math.PI * 2, rr = Math.sqrt(R()) * .4;
+        const x = .5 + Math.cos(a) * rr, y = row === 1 ? .12 + R() * .65 : .48 + Math.sin(a) * rr * .65;
+        g.beginPath(); g.moveTo(.5, .96); g.quadraticCurveTo(x, .7, x, y); g.stroke();
+        g.fillStyle = j % 2 ? '#4f7a32' : '#294d24'; g.beginPath(); g.ellipse(x, y + .09, .11, .035, -.4, 0, Math.PI * 2); g.fill();
+      }
+      const n = row === 2 ? 54 : 28;
+      for (let j = 0; j < n; j++) {
+        const a = R() * Math.PI * 2, r = row === 2 ? .25 + R() * .14 : Math.sqrt(R()) * .31;
+        const x = .5 + Math.cos(a) * r, y = row === 1 ? .09 + R() * .64 : .44 + Math.sin(a) * r;
+        const gr = g.createRadialGradient(x - .018, y - .025, .005, x, y, .075);
+        gr.addColorStop(0, j % 5 ? css(FLOWER[i]) : '#fff2c9'); gr.addColorStop(.65, css(FLOWER[i])); gr.addColorStop(1, '#633c35');
+        g.fillStyle = gr;
+        for (let p = 0; p < 5; p++) { const a = p * Math.PI * 2 / 5; g.beginPath(); g.ellipse(x + .028 * Math.cos(a), y + .028 * Math.sin(a), .032, .026, a, 0, Math.PI * 2); g.fill(); }
+        g.fillStyle = '#e8c36b'; g.beginPath(); g.ellipse(x, y, .012, .012, 0, 0, Math.PI * 2); g.fill();
+      }
+      g.restore();
+    }
+  }, true);
+}
+function flowerCard(B, x, z, y, w, h, col, row = 0, cross = true) {
+  const keep = B.mk, color = B.c, u0 = col / 10 + .001, u1 = (col + 1) / 10 - .001, v0 = 1 - (row + 1) / 3 + .001, v1 = 1 - row / 3 - .001;
+  B.use('qh_flowers', flowers());
+  const uv = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
+  B.quad([x - w / 2, y, z], [x + w / 2, y, z], [x + w / 2, y + h, z], [x - w / 2, y + h, z], uv);
+  if (cross) B.quad([x, y, z + w / 2], [x, y, z - w / 2], [x, y + h, z - w / 2], [x, y + h, z + w / 2], uv);
+  B.mat(keep); B.c = color;
+}
 
 // màu (sRGB) — chỉnh theo ảnh pano_407 h270 (mái đỏ nâu bạc màu, cột nâu sẫm, ô dù đỏ son bạc nắng)
 const TILE = 0x94503e, TILE_RIDGE = 0x6c362a, POST = 0x5c3224, BEAM = 0x4c2a1e, UNDER = 0x4a2e22, RACK = 0x6e4c34;
@@ -34,6 +91,22 @@ export default {
   build(k) {
     k.frameOBB();
     const B = k.builder();
+    B.use('qh_flat', doubleMaterial('flat'), { raw: false });
+    B.use('qh_wood', doubleMaterial('wood'), { tile: 1.5, raw: false });
+    const mat = B.mat, box = B.box;
+    B.mat = function(key) { return mat.call(this, key === 'flat' || key === 'wood' ? 'qh_' + key : key); };
+    // Nan/que chân sạp và mặt kệ mỏng ≤6 cm: thẻ hai mặt, giữ kích thước và
+    // pháp tuyến bắt sáng. Cột chính/giằng/mái/quầy dày vẫn là khối có thể tích.
+    B.box = function(x, y, z, w, h, d, opt = {}) {
+      if (opt.ry || Math.min(w, h, d) > .06) return box.call(this, x, y, z, w, h, d, opt);
+      const X = w/2, Y = h/2, Z = d/2;
+      if (h <= .06) this.quad([x-X,y+Y,z+Z],[x+X,y+Y,z+Z],[x+X,y+Y,z-Z],[x-X,y+Y,z-Z]);
+      else {
+        this.quad([x-X,y-Y,z],[x+X,y-Y,z],[x+X,y+Y,z],[x-X,y+Y,z]);
+        this.quad([x,y-Y,z+Z],[x,y-Y,z-Z],[x,y+Y,z-Z],[x,y+Y,z+Z]);
+      }
+      return this;
+    };
     const o = k.obb, hu = o.hu, hv = o.hv;
     // dấu trục: ki-ốt 0 phải nằm ở đầu NAM (z thế giới lớn hơn)
     const S = k.toWorld(10, 0)[1] > k.toWorld(-10, 0)[1] ? -1 : 1;
@@ -46,11 +119,9 @@ export default {
     B.quad([px0, PY, pz1], [px1, PY, pz1], [px1, PY, pz0], [px0, PY, pz0]);
     B.band('near').color(PAVE_GREY);
     {
-      const P = lod(0.9, 1.35), s = P * 0.42;
-      for (let x = px0 + 0.2; x + s < px1; x += P) for (let z = pz0 + 0.2, j = 0; z + s < pz1; z += P / 2, j++) {
-        const xx = x + ((j & 1) ? P / 2 : 0); if (xx + s > px1) continue;
-        B.quad([xx, PY + 0.008, z + s], [xx + s, PY + 0.008, z + s], [xx + s, PY + 0.008, z], [xx, PY + 0.008, z]);
-      }
+      const P = lod(.9, 1.35), w = px1 - px0, h = pz1 - pz0;
+      B.use('qh_pave', paving());
+      B.quad([px0, PY + .008, pz1], [px1, PY + .008, pz1], [px1, PY + .008, pz0], [px0, PY + .008, pz0], [[-.2/P, (h-.2)/P], [(w-.2)/P, (h-.2)/P], [(w-.2)/P, -.2/P], [-.2/P, -.2/P]]);
     }
     B.band('core'); B.ao = true;
 
@@ -99,6 +170,10 @@ export default {
     // (k.plant → trees.js, collider 0,55 tự thêm; cây lọt lòng đường bị trees.js dời/bỏ).
     const TREES = [[-13.5, -3.7, 16], [-3.95, -3.8, 15], [5.75, -3.7, 16.5], [15.9, -3.6, 15], [-25.6, -1.2, 14.5], [-14.0, 4.9, 15.5], [0.9, 4.9, 14]];
     for (const [x, z, h] of TREES) k.plant('xacu', x * S, z, { h, r: 6.2, exact: 1 });
+    // Only 230/250 triangles of thin racks: share the structural wood call.
+    // Keep every vertex; these small supports can remain with the kiosk at distance.
+    const wood=B.bufs.get('qh_wood|core'),racks=B.bufs.get('qh_wood|near');
+    if(wood&&racks){const offset=wood.p.length/3;for(const field of ['p','n','c','u'])wood[field].push(...racks[field]);for(const i of racks.i)wood.i.push(i+offset);B.bufs.delete('qh_wood|near');}
     return { kiosks: KIOSKS.length, umbrellas: UMBS.length, south: S, trees: TREES.length };
   },
 };
@@ -121,7 +196,7 @@ function kiosk(B, K, R, idx) {
   // mái chảy 4 dốc, đao cong nhẹ (ảnh: góc mái hơi vểnh, không đao cao như đình)
   const roof = vnRoof(B, -px - 0.07, -pz - 0.07, px + 0.07, pz + 0.07, EAVE, {
     rise: RISE, over: OVER, lift: 0.26, flare: 0.16, sag: 0.1, ridgeK: L > 6 ? 0.42 : 0.24,
-    color: TILE, under: UNDER, thick: 0.1, ns: seg(10), nt: seg(5),
+    color: TILE, under: UNDER, thick: 0.1, ns: HI ? 4 : 2, nt: HI ? 2 : 1,
   });
   ridge(B, roof);
   // bạt đỏ hắt ra trước (ki-ốt 0, 1, 3 — ảnh: bạt đỏ/hồng dưới mép mái phía phố)
@@ -155,8 +230,7 @@ function kiosk(B, K, R, idx) {
   if (kind !== 'goods') for (let i = 0, n = lod(7, 3); i < n; i++) {
     const x = -px + 0.35 + (i + 0.5) * (2 * px - 0.7) / n, y = EAVE - 0.25, h = 0.35 + R() * 0.35;
     B.mat('flat').color(0x302a24); B.box(x, y - 0.03, pz, 0.015, 0.1, 0.015);
-    B.color(FLOWER[Math.floor(R() * FLOWER.length)]);
-    B.lathe(x, pz, [[0.001, y - h], [0.12, y - h * 0.7], [0.14, y - h * 0.3], [0.001, y - 0.06]], lod(6, 4));
+    flowerCard(B, x, pz, y - h, .28, h, Math.floor(R() * FLOWER.length), 1);
   }
   if (kind === 'flowers' || kind === 'plants') {
     // kệ bậc 3 tầng sát lưng + xô hoa từng tầng
@@ -208,36 +282,37 @@ function ridge(B, roof, w = 0.22) {
   if (L < 1e-3) { dx = 1; dz = 0; } else { dx /= L; dz /= L; }
   const ry = Math.atan2(-dz, dx);
   B.box((R0[0] + R1[0]) / 2, yr + 0.07, (R0[2] + R1[2]) / 2, L + w, 0.24, w, { ry });
-  const n = seg(6);
-  for (let i = 0; i < 4; i++) { const pts = []; for (let j = 0; j <= n; j++) pts.push(roof.surf(i, 0, j / n, 0.05)); B.tube(pts, w * 0.36, 4); }
-  for (const [P, sg] of [[R0, -1], [R1, 1]]) {
-    const c = []; for (let j = 0; j <= 4; j++) { const t = j / 4; c.push([P[0] + dx * sg * (0.05 + 0.32 * t), yr + 0.1 + 0.32 * t * t, P[2] + dz * sg * (0.05 + 0.32 * t)]); }
-    B.tube(c, (t) => w * (0.5 - 0.22 * t), 4);
+  const n = HI ? 4 : 1;
+  const strap = pts => { for (let j = 0; j < pts.length - 1; j++) {
+    const a=pts[j],b=pts[j+1],dx=b[0]-a[0],dz=b[2]-a[2],L=Math.hypot(dx,dz)||1,ox=-dz/L*w*.36,oz=dx/L*w*.36;
+    B.quad([a[0]-ox,a[1],a[2]-oz],[b[0]-ox,b[1],b[2]-oz],[b[0]+ox,b[1],b[2]+oz],[a[0]+ox,a[1],a[2]+oz]);
+  } };
+  // Dải ngói phủ hông mái có mặt trên, cạnh đã nằm trong mặt ngói bên dưới.
+  for (let i=0;i<4;i++){const pts=[];for(let j=0;j<=n;j++)pts.push(roof.surf(i,0,j/n,.05));strap(pts);}
+  for (const [P,sg] of [[R0,-1],[R1,1]]) {
+    const c=[];for(let j=0;j<=3;j++){const t=j/3;c.push([P[0]+dx*sg*(.05+.32*t),yr+.1+.32*t*t,P[2]+dz*sg*(.05+.32*t)]);}
+    B.tube(c,t=>w*(.5-.22*t),HI ? 3 : 2);
   }
 }
 
 // Ô DÙ CHỢ: trụ + tán 8 múi (mặt trên + mặt dưới) + diềm rủ; cols lặp theo múi
 function umbrella(B, x, z, r, h, cols) {
   B.mat('flat').color(0xd0d0c8); B.cyl(x, z, 0, h + 0.12, 0.025, 0.025, 4);
-  B.color(0x6a6a66); B.cyl(x, z, 0, 0.12, 0.25, 0.25, 6, { cap: true });   // đế
+  B.color(0x6a6a66); B.box(x, .06, z, .44, .12, .44, { skip: ['bottom'] });   // đế
   const n = 8, hr = h - 0.55;
   for (let s = 0; s < n; s++) {
     const a0 = s / n * Math.PI * 2, a1 = (s + 1) / n * Math.PI * 2;
     B.color(cols[s % cols.length]);
-    B.lathe(x, z, [[r, hr], [0.001, h]], 1, { a0, a1, facets: true });
-    B.lathe(x, z, [[0.001, h - 0.03], [r, hr - 0.03]], 1, { a0, a1, facets: true });
+    B.poly([[x + r * Math.cos(a0), hr, z + r * Math.sin(a0)], [x, h, z], [x + r * Math.cos(a1), hr, z + r * Math.sin(a1)]]);
     B.lathe(x, z, [[r * 1.002, hr - 0.2], [r * 1.002, hr]], 1, { a0, a1, facets: true });
-    B.lathe(x, z, [[r * 0.995, hr], [r * 0.995, hr - 0.2]], 1, { a0, a1, facets: true });
   }
 }
 // xô hoa: xô nhựa/tôn + bó hoa (vòm thấp nhiều màu) + viền lá
 function bucket(B, x, z, y, R) {
-  const sc = 0.8 + R() * 0.5, tall = R() < 0.3, n = lod(6, 4);
-  B.color([0x6a8aa0, 0x8a8a86, 0x3a5a8a, 0xb0b0a8][Math.floor(R() * 4)]); B.cyl(x, z, y, y + 0.26, 0.12, 0.15, lod(6, 5));
-  B.color(LEAF[Math.floor(R() * LEAF.length)]); B.lathe(x, z, [[0.15, y + 0.24], [0.21 * sc, y + 0.34 * sc + 0.02], [0.001, y + 0.38 * sc + 0.04]], n);
-  B.color(FLOWER[Math.floor(R() * FLOWER.length)]);
-  if (tall) B.lathe(x, z, [[0.13 * sc, y + 0.36], [0.12 * sc, y + 0.62 * sc + 0.1], [0.06, y + 0.82 * sc + 0.1], [0.001, y + 0.9 * sc + 0.1]], n);   // hoa cành (lay ơn, ly)
-  else B.lathe(x, z, [[0.17 * sc, y + 0.36], [0.19 * sc, y + 0.44 * sc + 0.02], [0.11 * sc, y + 0.53 * sc + 0.02], [0.001, y + 0.56 * sc + 0.03]], n);
+  const sc = .8 + R() * .5, tall = R() < .3;
+  B.color([0x6a8aa0, 0x8a8a86, 0x3a5a8a, 0xb0b0a8][Math.floor(R() * 4)]); B.cyl(x, z, y, y + .26, .12, .15, HI ? 4 : 3);
+  R(); // giữ chuỗi bố trí/xác suất màu của base
+  flowerCard(B, x, z, y + .24, .42 * sc, (tall ? .9 : .56) * sc - .2, Math.floor(R() * FLOWER.length), tall ? 1 : 0);
 }
 // vòng hoa (đĩa hoa tròn trên giá 3 chân) — mặt quay ra +z
 function wreath(B, x, z, r, R) {
@@ -247,30 +322,28 @@ function wreath(B, x, z, r, R) {
   B.push().rotateZ(0.12); B.box(-0.2, 0.62, 0, 0.03, 1.25, 0.03); B.pop();
   B.push().rotateZ(-0.12); B.box(0.2, 0.62, 0, 0.03, 1.25, 0.03); B.pop();
   B.push().rotateX(0.25); B.box(0, 0.6, -0.15, 0.03, 1.2, 0.03); B.pop();
-  B.push().translate(0, yc, 0).rotateX(Math.PI / 2);
-  const n = lod(12, 8), t = 0.06;
-  B.color(c1); B.lathe(0, 0, [[r * 0.55, -t], [r, -t], [r, t], [r * 0.55, t], [r * 0.55, -t]], n);
-  B.color(c2); B.lathe(0, 0, [[0.001, -t * 0.6], [r * 0.56, -t * 0.6], [r * 0.56, t * 0.6], [0.001, t * 0.6]], n);
-  B.pop(); B.pop();
+  flowerCard(B, 0, 0, yc - r, r * 2, r * 2, Math.max(0, FLOWER.indexOf(c1)), 2, false);
+  B.pop();
 }
 function potPlant(B, x, z, R) {
-  B.color(0x8a5a3a); B.cyl(x, z, 0, 0.35, 0.18, 0.24, lod(6, 5));
+  B.color(0x8a5a3a); B.cyl(x, z, 0, 0.35, 0.18, 0.24, lod(5, 4));
   const h = 0.6 + R() * 0.7;
   B.color(LEAF[Math.floor(R() * LEAF.length)]); B.lathe(x, z, [[0.001, 0.3], [0.32, 0.3 + h * 0.35], [0.26, 0.3 + h * 0.8], [0.001, 0.3 + h]], lod(6, 4));
   if (R() < 0.5) { B.color(FLOWER[Math.floor(R() * 3)]); B.lathe(x, z, [[0.22, 0.35 + h * 0.5], [0.27, 0.3 + h * 0.62], [0.001, 0.32 + h * 0.85]], lod(6, 4)); }
 }
 function disc(B, x, y, z, r, col) {
-  B.color(col); B.push().translate(x, y, z).rotateX(Math.PI / 2);
-  B.lathe(0, 0, [[0.001, -0.015], [r, -0.015], [r, 0.015], [0.001, 0.015]], lod(10, 8)); B.pop();
+  B.color(col); const n=lod(10,8), P=[];
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2;P.push([x+Math.cos(a)*r,y+Math.sin(a)*r,z+.015]);}
+  B.poly(P); // quạt nan là một mặt mỏng hai phía, không phải ba vòng tiện đặc
 }
 function lantern(B, x, y, z, col) {
   B.color(0x302a24); B.box(x, y + 0.42, z, 0.015, 0.25, 0.015);
-  B.color(col); B.lathe(x, z, [[0.001, y], [0.12, y + 0.04], [0.16, y + 0.15], [0.12, y + 0.27], [0.001, y + 0.3]], lod(6, 5));
+  B.color(col); B.lathe(x, z, [[0.001, y], [0.12, y + 0.04], [0.16, y + 0.15], [0.12, y + 0.27], [0.001, y + 0.3]], lod(5, 4));
 }
 function basket(B, x, z, y, R) {
   B.color([0xb08a52, 0x9a7444, 0xc8a464][Math.floor(R() * 3)]);
-  B.lathe(x, z, [[0.12, y], [0.24, y + 0.16], [0.26, y + 0.2]], lod(8, 5), { cap: false });
-  B.lathe(x, z, [[0.25, y + 0.19], [0.23, y + 0.15], [0.11, y + 0.01]], lod(8, 5));
+  B.lathe(x, z, [[0.12, y], [0.24, y + 0.16], [0.26, y + 0.2]], lod(6, 4), { cap: false });
+  B.lathe(x, z, [[0.25, y + 0.19], [0.23, y + 0.15], [0.11, y + 0.01]], lod(6, 4));
 }
 // chồng ghế nhựa (khối thấp xếp chồng)
 function stools(B, x, z, col, n) {
