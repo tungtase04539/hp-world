@@ -218,8 +218,7 @@ Trò chơi: thế giới 3D Hải Phòng **tỉ lệ 1:1 mét thật** (từ 202
 
 ## 1. Yêu cầu bất di bất dịch của chủ dự án
 
-1. **Ưu tiên chất lượng tối đa** cho mô hình 3D địa danh — KHÔNG nén mất chất lượng
-   (không WebP/KTX lossy, không simplify). Chỉ được dùng **meshopt nén hình học** (không mất mát nhìn thấy).
+1. **Ưu tiên chất lượng hình ảnh**. Quyết định chủ dự án **31/10/2026**, áp dụng A2, A3, A8, A12: được resize texture Meshy 4096 → tối đa 2048 cho full/TIER 2–3, tối đa 1024 cho lite; được nén mất mát map màu opaque bằng JPEG/WebP. Map có alpha dùng PNG; normal map giữ lossless hoặc chất lượng cao, không hạ chất lượng qua nhiều lần encode. Geometry vẫn chỉ meshopt, không simplify/đổi topology hoặc animation. Quyết định này thay luật cũ cấm resize/lossy; **Claude cập nhật CLAUDE.md trên host**, hộp không sửa tệp đó.
 2. **Mô hình địa danh tạo từ ẢNH THẬT** (image-to-3D), KHÔNG dùng prompt văn bản, trừ khi không có ảnh đạt chuẩn.
 3. Bản đồ phải **bám dữ liệu OSM thật**: vị trí, hướng công trình, đường phố, bờ biển, sông.
 4. Làm từng công trình một theo chỉ định của chủ dự án.
@@ -453,12 +452,12 @@ GET  https://api.meshy.ai/openapi/v1/image-to-3d/<task_id>  → status SUCCEEDED
 - Text-to-3D (chỉ khi không có ảnh): `/openapi/v2/text-to-3d` mode preview → refine.
 - API có **giới hạn credit** — hỏi chủ dự án trước khi tạo task mới; 1 task ~10–20 phút, poll 30–60s/lần.
 
-### 5.4 Hậu xử lý GLB (BẮT BUỘC theo yêu cầu max chất lượng)
-```
-npx gltf-transform meshopt in.glb out.glb        # CHỈ nén hình học (visually lossless)
-# CẤM: gltf-transform webp/etc (lossy), simplify, texture resize
-```
-- Kiểm tra kích thước texture gốc giữ nguyên; so sánh render trước/sau bằng tools screenshot.
+### 5.4 Hậu xử lý GLB (quyết định chủ dự án 31/10/2026)
+- **A2, A3, A8, A12 được resize + nén lossy texture Meshy:** 4096 → 2048 tối đa ở full/TIER 2–3, 1024 tối đa ở lite; giữ kích thước lite nhỏ hơn nếu đã có. JPEG q90 hoặc WebP q88 cho màu opaque; PNG cho alpha. Normal map lossless hoặc chất lượng cao; không nén lặp làm giảm chất lượng. Geometry vẫn chỉ meshopt, không đổi topology/số tam giác/animation.
+- Dùng UV hoặc alpha để đẩy texel mép ra gutter **trước** resize (ít nhất 8 px ở 512, 4 px ở 256); resize alpha premultiplied. Kiểm ảnh cận, da/tóc, sáng/tối và mipmap. Không suy hiệu năng từ Chromium CPU.
+- **A2 NPC4:** `node tools/npc4_lite_rebuild.mjs <src-root> <out-root> --gzip-dir <evidence/out-assets>`; src-root chứa `assets/` và `assets_lite/` của cùng pin. Có thể truyền thư mục full trực tiếp cùng `--lite-source`. Công cụ đọc ảnh full, raster UV, đổi áo l2 trong CIELAB, dilation 1/64 cạnh ảnh, JPEG q90 4:4:4; không encode lại normal/ORM cũ. `tools/lib/glb_io.mjs` thay image bufferView, căn 4 byte và dời offset, sao chép nguyên geometry/animation và payload meshopt nếu có. Không có meshopt encoder trong hộp.
+- **Phân biệt nguồn ảnh và nguồn geometry theo tier:** pin 6fc748d0 có geometry full/lite khác nhau. Phần không phải ảnh full 50.965.126 B đã lớn hơn toàn bộ lite 37.977.448 B. A2 giữ geometry của từng tier; yêu cầu dùng geometry full cho lite đồng thời giữ số tam giác/trần byte lite không thể cùng thỏa. Báo cáo A2 ghi rõ điều này và lỗi topology lite cũ (2.768–3.145 cạnh hở ở l2/f0 sau weld vị trí 1e-5 m); texture không sửa được lỗ thật.
+- Blob chỉ đi qua nhánh assets-storage, A20 repin; mã phải tương thích pin cũ. **CLAUDE.md do Claude cập nhật trên host**, không sửa trong hộp.
 
 ### 5.4b Lưu ý hướng mặt tiền mô hình Meshy
 - Mặt tiền mô hình (photo side) KHÔNG cố định +Z hay −Z — thay đổi theo từng lần sinh.
@@ -527,7 +526,7 @@ Quy trình đã kiểm chứng (scratchpad `bake.mjs`, dùng `@gltf-transform/co
 - Đã đọc tài liệu vào `meshy/MESHY_NOTES.md`, giấy phép gói trả phí và rig/animation tích hợp vào `meshy/LICENSE_NOTE.md`; catalog thật 678 động tác ở `meshy/docs/animation-library-live.json`. Tài liệu webapp có bảng phí cũ khác API; dùng phí API và điều khoản hiện hành.
 - So mỗi giới tính A = multi 4 góc / geometry 2K, B = single front / geometry 4K; Meshy 7.1, base color 8K (PBR 4K), PBR bật, không remesh lúc sinh, A-pose. Mỗi bản 40 credit. Ảnh concept gốc tách riêng, nền trơn 1024²; phóng ảnh không sinh thêm chi tiết. Bản gốc và ảnh nằm ngoài Git ở `meshy/`.
 - Pipeline `tools/char/meshy/`: prepare → generate → render/so bằng mắt → selection → remesh trước rig → animation → export full/lite → validator → so ảnh/preview. Rig 5, remesh 5, animation 3 credit/động tác. Remesh giữ texture, UV unwrap chỉ khi cần; không remesh sau rig qua API vì có thể mất skin. Blender decimate lite giữ vertex groups/skin.
-- Full ≤30k tam giác, PNG 2048; lite ≤15k, PNG 1024; không nén ảnh lossy. Clip Meshy là một GLB có skin và nhiều animation; ánh xạ tên xương phải kèm rest transforms trước retarget, không chỉ đổi tên để tái sử dụng quaternion.
+- Full ≤30k tam giác, texture tối đa 2048; lite ≤15k, tối đa 1024; quy tắc màu lossy/normal và geometry theo quyết định 31/10/2026 ở §5.4 (A3/A12). Clip Meshy là một GLB có skin và nhiều animation; ánh xạ tên xương phải kèm rest transforms trước retarget, không chỉ đổi tên để tái sử dụng quaternion.
 - Bẫy đã gặp thật: Remesh yêu cầu 30k trả nam 30.979; export phải đếm thực. Animation GLB làm rơi normal/metallic/roughness: khôi phục material PNG của bản rig sau khi xác nhận UV và index đúng thứ tự không đổi. Tên clip thực là key (`Casual_Walk`, `Run_02`...), không phải nhãn catalog có dấu cách. Export tangents, giữ 4 trọng số lớn nhất và chuẩn hoá; đưa mesh thành scene root với matrix_world giữ nguyên để validator không cảnh báo.
 - Rig quan sát có 24 xương, không có ngón tay/mắt/hàm; ánh xạ 22 xương thân sang N1 55 xương, 2 helper đầu không ghép. Spine Meshy `Hips → Spine02 → Spine01 → Spine → neck` ứng với N1 `Hips → Spine → Spine1 → Spine2 → Neck`. Bảng và rest matrices: `tools/char/meshy/README.md`, script `bone_map.py`, JSON đầy đủ ngoài Git.
 - Lệnh tái hiện: `tools/char/meshy/commands.sh`. Preview dùng `tools/char/preview.html` qua server local ánh xạ asset ngoài repo, chỉ cổng 9560–9579; khóa `tools/qa/gpulock.mjs` riêng dgpu/igpu, đóng Chrome/server trong finally. Không push/phát hành, không commit ảnh/GLB nặng.
@@ -1928,6 +1927,16 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+### 01/11/2026 — A2: dựng lại texture NPC4, quyết định Meshy 31/10
+- Chủ dự án cho phép resize 4096 → 2048 full/TIER 2–3, tối đa 1024 lite và JPEG/WebP lossy cho màu opaque (A2, A3, A8, A12); normal lossless/chất lượng cao, geometry chỉ meshopt. Luật cũ cấm resize/lossy được thay; Claude cập nhật CLAUDE.md trên host, hộp không sửa.
+- Pipeline `tools/npc4_lite_rebuild.mjs` + GLB I/O thuần: ảnh full → mask UV/áo cam theo vùng mesh → đổi Lab giữ độ sáng nếp vải → dilation trước resize → JPEG q90 4:4:4/PNG alpha. Giữ nguyên normal/ORM, geometry và animation theo từng tier; 96 đầu ra gzip + manifest SHA-256 ở evidence, không đưa asset vào patch. Tái chạy cùng input/libvips cho cùng byte.
+- Lần dựng A2: 48 lite **37.977.448 → 34.671.432 B**; 16 full l0 **50.637.360 → 33.434.096 B**. Tổng texture RGBA ×1,33 của 48 biến thể: TIER 0–1 **167.352.729,6 B**, TIER 2–3 **669.410.918,4 B**, không tăng. Đây là tổng kho texture, không phải residency thực hoặc đo hiệu năng.
+- URL NPC4: root catalog + fallback trỏ `_l0_f0.glb` đã có ở pin cũ; fallback dùng `a.role.base` (không dùng cache key có dấu hai chấm). 48 URL do asset_urls thu đều có ở pin 6fc748d0; A20 có thể bỏ 16 root trùng, giảm 34.559.080 B. Không đổi ASSETS_SHA trong A2.
+- Hair runtime: `js/npc4.js` chỉ nhận material tên hair/tóc, alphaTest 0,5; alphaToCoverage khi TIER ≥2 và render target thực có samples >1 (hoặc canvas antialias). Không suy MSAA từ canvas riêng vì SceneAOPass dùng RT; vật liệu da/áo không đổi. Regression kiểm tier0–3 và chuyển target có/không MSAA.
+- Kiểm A2 cuối: 11/11 riêng, 22/22 A2+catalog+LOD; toàn suite bounded 743 đạt/14 lỗi/2 skip, nền sạch 732/14/2 với đúng cùng 14 lỗi (exact mắc PGlite live handles). 8 lượt browser trước/sau ngày/đêm đều sạch JS/GLB. Min ΔE2000 lite 19,085, spread 62,548 L*. 96 gzip 82.677.561 B + manifest SHA; A3 cần review ba vệt xiên kem trên giày P1_l0 và vệt xám zigzag P5_l0. Báo cáo **NO-GO hình ảnh**, chưa repin.
+- Chặn hình ảnh: lite cũ bị hở topology, không thể sửa bằng dilation/alphaTest. Một vật liệu opaque dùng chung da/áo/tóc, không có vật liệu tóc riêng ở pin hiện tại. Xem `docs/A2_REPORT.md`; chưa cho A20 coi phần sửa texture là chứng nhận hết lỗi tóc/áo.
+
 
 - **2026-10-29 M-RELC G2 follow-up:** FIX-ACT removes the invented bait denominator; both G2 browser harnesses must wait for the actual quantity5 after the purchase receipt, retaining wallet/inventory assertions. FIX-INPUT must wait for the asynchronous startup story to mount before opening its quest menu, so startup cannot hide the menu under test. Keep failed attempts and reruns in separate external evidence directories.
 

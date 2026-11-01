@@ -3735,8 +3735,8 @@
   ],
   "assets": {
     "P1": {
-      "full": "assets/npc4_P1.glb",
-      "lite": "assets_lite/npc4_P1.glb",
+      "full": "assets/npc4_P1_l0_f0.glb",
+      "lite": "assets_lite/npc4_P1_l0_f0.glb",
       "variants": [
         {
           "look": 0,
@@ -3777,8 +3777,8 @@
       ]
     },
     "P2": {
-      "full": "assets/npc4_P2.glb",
-      "lite": "assets_lite/npc4_P2.glb",
+      "full": "assets/npc4_P2_l0_f0.glb",
+      "lite": "assets_lite/npc4_P2_l0_f0.glb",
       "variants": [
         {
           "look": 0,
@@ -3819,8 +3819,8 @@
       ]
     },
     "P3": {
-      "full": "assets/npc4_P3.glb",
-      "lite": "assets_lite/npc4_P3.glb",
+      "full": "assets/npc4_P3_l0_f0.glb",
+      "lite": "assets_lite/npc4_P3_l0_f0.glb",
       "variants": [
         {
           "look": 0,
@@ -3861,8 +3861,8 @@
       ]
     },
     "P4": {
-      "full": "assets/npc4_P4.glb",
-      "lite": "assets_lite/npc4_P4.glb",
+      "full": "assets/npc4_P4_l0_f0.glb",
+      "lite": "assets_lite/npc4_P4_l0_f0.glb",
       "variants": [
         {
           "look": 0,
@@ -3903,8 +3903,8 @@
       ]
     },
     "P5": {
-      "full": "assets/npc4_P5.glb",
-      "lite": "assets_lite/npc4_P5.glb",
+      "full": "assets/npc4_P5_l0_f0.glb",
+      "lite": "assets_lite/npc4_P5_l0_f0.glb",
       "variants": [
         {
           "look": 0,
@@ -3945,8 +3945,8 @@
       ]
     },
     "P6": {
-      "full": "assets/npc4_P6.glb",
-      "lite": "assets_lite/npc4_P6.glb",
+      "full": "assets/npc4_P6_l0_f0.glb",
+      "lite": "assets_lite/npc4_P6_l0_f0.glb",
       "variants": [
         {
           "look": 0,
@@ -3987,8 +3987,8 @@
       ]
     },
     "P7": {
-      "full": "assets/npc4_P7.glb",
-      "lite": "assets_lite/npc4_P7.glb",
+      "full": "assets/npc4_P7_l0_f0.glb",
+      "lite": "assets_lite/npc4_P7_l0_f0.glb",
       "variants": [
         {
           "look": 0,
@@ -4029,8 +4029,8 @@
       ]
     },
     "P8": {
-      "full": "assets/npc4_P8.glb",
-      "lite": "assets_lite/npc4_P8.glb",
+      "full": "assets/npc4_P8_l0_f0.glb",
+      "lite": "assets_lite/npc4_P8_l0_f0.glb",
       "variants": [
         {
           "look": 0,
