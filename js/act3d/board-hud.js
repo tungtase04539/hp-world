@@ -55,7 +55,7 @@ export function createBoardHUD({lang='vi',isTouch,onLeave,onStart,onGame,onOptio
     confirmLeave(){confirm.hidden=false;return new Promise(r=>{confirmResolve=r;confirmButtons.firstChild.focus();});},
     pickPromotion(cell,variants){cancelPromotion();promotion.replaceChildren();const p=project(cell);promotion.style.left=Math.max(8,Math.min(innerWidth-324,p.x-160))+'px';promotion.style.top=Math.max(8,Math.min(innerHeight-60,p.y-60))+'px';promotion.hidden=false;return new Promise(resolve=>{promotionResolve=resolve;for(const v of variants)button(promotion,v.label[lang],()=>{promotionResolve=null;promotion.hidden=true;resolve(v.kind);});promotion.firstChild?.focus();});},
     cancelPromotion,outside(target){if(promotionResolve&&!promotion.contains(target)){cancelPromotion();return true;}return false;},escape,
-    effectWord(text,style,shown){word.hidden=!shown;if(!shown)return;word.className='b3-effect-word b3-word-'+style;word.replaceChildren(icon(style==='win'?'xiangqi':'alert'),document.createTextNode(text));},
+    effectWord(text,style,shown){word.hidden=!shown;if(!shown)return;word.className='b3-effect-word b3-word-'+style;word.replaceChildren(icon(style==='check'?'alert':'xiangqi'),document.createTextNode(text));},
     freezeEffects(ms){paperFreeze=ms;for(let i=0;i<papers.children.length;i++){const p=papers.children[i];p.style.animationPlayState=ms==null?'':'paused';p.style.animationDelay=ms==null?'':(-Math.max(0,Math.min(899,ms-800))+i*18)+'ms';}},
     paper(show,reduce){papers.hidden=!show;papers.classList.toggle('is-still',reduce);},vignette(on){vignette.classList.toggle('is-on',on);},
     dispose(){cancelPromotion();confirmEnd(false);root.remove();document.body.classList.remove('board3d-muted');},

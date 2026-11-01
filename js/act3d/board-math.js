@@ -1,7 +1,7 @@
 // Host API v1 coordinates. The optional out parameters keep the render loop allocation-free.
 export const API_VERSION = 1;
 export function cellMarkSize(pitch,radius=0){return radius>0?Math.max(pitch*.96,2*(radius+.009)/.9,(radius+.006)/(.45-.09/2)):pitch*.96;}
-export function capturedSlot(n,side,out){out.x=(n%8-3.5)*.09;out.y=0;out.z=(side==='red'||side==='light'?1:-1)*(n<8?.405:.455);return out;}
+export function capturedSlot(n,side,out){out.x=(n%8-3.5)*.08;out.y=Math.floor(n/8)*.022;out.z=(side==='red'||side==='light'?1:-1)*.44;return out;}
 export function cellToLocal(grid, cell, orientation = 0, out = { x: 0, y: 0, z: 0 }) {
   const fr = grid.toFR(cell), flip = orientation ? -1 : 1;
   out.x = (fr[0] - (grid.files - 1) / 2) * grid.pitchM * flip;

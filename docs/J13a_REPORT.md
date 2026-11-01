@@ -208,3 +208,145 @@ Allocation guard 10.000 frame dưới `node --expose-gc` cùng static `// @frame
 Host checks còn cần Claude: AO của quân bay/chữ/banner trên GPU thật TIER2–3; độ sắc glyph/nhãn khi anisotropy≥8 trên điện thoại/PC thật; NPC exclusion ở TIER3 thật; hình học world full và first-sit ≤1.5s trên máy thật. Hộp chỉ có asset lite, URL full thiếu được server QA ánh xạ sang đúng lite và ghi lại, không thay asset trong repo.
 
 STATUS: NO-GO: đang hoàn tất ảnh và số đo trình duyệt J13aF.
+
+
+## J13aG
+
+Ngày 01/11/2026. Bắt đầu 08:08 UTC; báo cáo được viết và commit trước lượt chụp cuối, lúc khoảng 08:16 UTC (trước hạn phút 90). Bằng chứng `/work/evidence/j13aG/`, tối đa 40 MB, không chứa script chạy. Hộp có commit nền `eef4934` (flattened `base`), không có object `96ba55ca`; đối chứng dùng đúng nội dung này. Không push/deploy/cài gói, không tác tử con. Attachment P7 chỉ đọc.
+
+### Các mục và kiểm tra trước/sau
+
+| Mục | Nguyên nhân và bản sửa | Test trên nền → sau sửa |
+|---|---|---|
+| 1 | F14 đặt hàng bắt z=.405, đĩa R34 chồng hàng nhà 23 mm. Một hàng z=±.44, pitch80, x=±.28; quân 9–16 chồng y=.022. FX giữ y khi bay/đáp và captureEnd giữ y nghỉ. | `g1-before.log`: 5 lỗi (F14, clearance, hai landing thường/reduced, visual-state); `g1-after.log`: 14/14. Kiểm tất cả slot hai bên, toàn vành/đỉnh hai hướng ghế nằm trong portrait; clearance12 mm. |
+| 2 | baseYaw đen luôn π và host cache yaw. Việt dùng 0 cho hai bên; Hán giữ π/0. setLabels gọi setKind mọi slot; host đọc yaw hiện hành mỗi pose, giữ vị trí/ghost/quân bắt. | `g2-before.log`: 0/2; `g2-after.log`: 17/17 gồm suite tương quan. Ma trận mặt quân đen đang chơi/đã bắt đổi và phục hồi Hán. |
+| 3 | Bụi r=.028 mọc dưới R=.034. r=R+.006+u×.05, y=.006+u×.03; alpha=.75×(1−clamp01((t−380)/480)); 70% nâu #8A6A44, 30% #A47A4B. Reduced motion không bụi. | G3 test vị trí/màu và alpha300/350/380/620/859/860 trượt nền, đạt sửa; reduced-motion vẫn đạt. |
+| 4 | Pill chữ chiếm ngang và teal trên teal-soft chỉ4.156:1. P7 icon44×32, teal trên bg; aria-label đầy đủ, distance700 18px/22px font-data, tên/subline nowrap+ellipsis. Builder export module riêng, bỏ Function/eval trong test F19. | Import module mới trượt trước extraction; đối chứng bổ sung export-only wrapper của **nguyên thân builder nền**, không sửa hành vi: cả DOM và contrast đều trượt. Sau sửa3/3. Chromium: tên22px/sub20px, mỗi phần đúng1 dòng, nút44×32, không tràn ngang. |
+| 5 | Sheet ngang bị cap45dvh, cắt dưới Đồng hồ. Trong landscape≤500px: top12/max-height calc(100dvh − 24px)/overflow-y auto, option grid76px 1fr. Rule options đứng **sau** sheet để thắng cascade. | Test CSS trượt→đạt8/8 cùng F HUD. Chromium bắt thêm lỗi cascade175.5px (`layout-before`); sửa đạt366px, scrollTop20, Xin thua315–359px nằm trong sheet12–378px; click gọi callback thật. Ảnh game ở đáy đã chốt dưới đây. Solo có2 nhóm, toàn bộ nội dung vừa sheet nên scrollTop=0; biến thể3 nhóm trong DOM có scrollTop=20 và click Xin thua hoạt động. |
+| 6 | Phiếu Chiếu cao che hàng tốt; chip không-check dùng alert; run giữ grade thua. Hạ phiếu về y=.07 và scale.9, chỉ check có alert, chuyển lose sang FX khác trả grade/mute/vignette. | Cùng nhóm3: `g36-before.log` 7 lỗi/1 đạt, `g36-after.log`29/29. Timeline lose→check/draw/win ở TIER0/1/3 và DOM chip đều kiểm. |
+
+Đối chứng đầy đủ `regressions-base-overlay.log`: 28 test, 18 lỗi/10 đạt trên mã nền; các test bảo toàn projection/reduced motion và hành vi F cũ vốn đúng vẫn đạt. Không đổi engine, FX_DATA, host/adapter/PieceSet `apiVersion:1`, không thêm yêu cầu cho J13b. `captureEnd` nội bộ chỉ thêm tham số y cuối có mặc định0; mọi lời gọi v1 cũ giữ nguyên.
+
+### Tọa độ quân bị bắt
+
+n là số thứ tự bắt từ0; red là phía người bắt đỏ (+z), black là phía người bắt đen (−z); light/dark dùng cùng dấu. Clearance là |z|−.36−2×.034. Tất cả32 slot đạt12 mm, cao hơn ngưỡng6 mm. Phép chiếu kiểm64 điểm quanh vành ở đáy/đỉnh từng slot, cả hai hướng ghế, 0 slot ngoài390×844. Số thô `slots.json`.
+
+| Bên | n (0-based) | x (m) | y (m) | z (m) | Hở hàng nhà (mm) |
+|---|---:|---:|---:|---:|---:|
+| red | 0 | -0.280 | 0.000 | 0.440 | 12 |
+| red | 1 | -0.200 | 0.000 | 0.440 | 12 |
+| red | 2 | -0.120 | 0.000 | 0.440 | 12 |
+| red | 3 | -0.040 | 0.000 | 0.440 | 12 |
+| red | 4 | 0.040 | 0.000 | 0.440 | 12 |
+| red | 5 | 0.120 | 0.000 | 0.440 | 12 |
+| red | 6 | 0.200 | 0.000 | 0.440 | 12 |
+| red | 7 | 0.280 | 0.000 | 0.440 | 12 |
+| red | 8 | -0.280 | 0.022 | 0.440 | 12 |
+| red | 9 | -0.200 | 0.022 | 0.440 | 12 |
+| red | 10 | -0.120 | 0.022 | 0.440 | 12 |
+| red | 11 | -0.040 | 0.022 | 0.440 | 12 |
+| red | 12 | 0.040 | 0.022 | 0.440 | 12 |
+| red | 13 | 0.120 | 0.022 | 0.440 | 12 |
+| red | 14 | 0.200 | 0.022 | 0.440 | 12 |
+| red | 15 | 0.280 | 0.022 | 0.440 | 12 |
+| black | 0 | -0.280 | 0.000 | -0.440 | 12 |
+| black | 1 | -0.200 | 0.000 | -0.440 | 12 |
+| black | 2 | -0.120 | 0.000 | -0.440 | 12 |
+| black | 3 | -0.040 | 0.000 | -0.440 | 12 |
+| black | 4 | 0.040 | 0.000 | -0.440 | 12 |
+| black | 5 | 0.120 | 0.000 | -0.440 | 12 |
+| black | 6 | 0.200 | 0.000 | -0.440 | 12 |
+| black | 7 | 0.280 | 0.000 | -0.440 | 12 |
+| black | 8 | -0.280 | 0.022 | -0.440 | 12 |
+| black | 9 | -0.200 | 0.022 | -0.440 | 12 |
+| black | 10 | -0.120 | 0.022 | -0.440 | 12 |
+| black | 11 | -0.040 | 0.022 | -0.440 | 12 |
+| black | 12 | 0.040 | 0.022 | -0.440 | 12 |
+| black | 13 | 0.120 | 0.022 | -0.440 | 12 |
+| black | 14 | 0.200 | 0.022 | -0.440 | 12 |
+| black | 15 | 0.280 | 0.022 | -0.440 | 12 |
+
+### Tương phản
+
+| Cặp | Tỉ lệ WCAG sRGB |
+|---|---:|
+| Cũ #1B7A80 / #D7EDEC | 4.155921:1 (trượt4.5) |
+| P7 ngày #1B7A80 / #FFF6E6 | 4.726311:1 |
+| P7 đêm #3DD6C6 / #0E1B2A | 9.622543:1 |
+
+`contrast.json` chứa số chưa làm tròn. Không sửa token màu. Nút mới dùng đúng nền bg trong attachment P7.
+
+### Kiểm thử chung
+
+`NODE_OPTIONS='--import=./tests/net/register.mjs' node --test tests/j13a*.test.mjs tests/j13aF*.test.mjs`: **131/131 đạt**. Dùng loader có sẵn để resolve `three` và DOM mock, không cài node_modules. Perft giữ **44 / 1920 / 79666**.
+
+`node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/*.test.mjs`: nền **839 đạt/15 lỗi/2 skip**, sửa **856 đạt/15 lỗi/2 skip**; `tests-comparison.json` xác nhận cùng15 lỗi, không lỗi mới. Sau chỉnh cascade đã chạy lại toàn bộ đúng lệnh trên: vẫn856 đạt/15 lỗi/2 skip, cùng danh sách lỗi nền. Kiểm host/allocation riêng7/7; 10.000 frame retained−6.880 byte, dưới64 KiB (chỉ kiểm allocation, không suy luận hiệu năng GPU).
+
+15 lỗi kế thừa (vị trí/tên đầy đủ trong JSON và log):
+
+1. `act_compact:49`: thiếu git object74050a34, coach keys/counts.
+2. `audio_review:98`: DOM mock thiếu dots.append, đóng dialogue.
+3. `en_polish:25`: assertion nhãn contact/call/quest EN cũ.
+4. `ld_invite:29`: front-door/OG provenance cũ.
+5. `ld_invite:52`: assertion PUBLIC_SOLO/site mode cũ.
+6. `ld_invite:65`: thiếu object4c29ddead7a2229ed9ee2b3f1d4bd85d262fd481.
+7. `ld_queue_frontage`: thiếu ws.
+8. `ld_queue_server`: thiếu ws.
+9. `npc_talk_runtime:21`: DOM mock thiếu dots.append.
+10. `preship_fixset:117`: thiếu PGlite.
+11. `preship_fixset:133` cleanup succeeds: thiếu powershell.exe.
+12. `preship_fixset:133` cleanup fails: thiếu powershell.exe.
+13. `tour_overlay_policy:5`: đường Chrome Windows không tồn tại.
+14. `ui3_brand`: thiếu sharp.
+15. `wave7_atlas`: canvas mock thiếu image data.
+
+### Ảnh và kiểm tra host
+
+Smoke bằng `/opt/box/game-shot.mjs` đã đạt: game vào được,0 pageerror/console error/request JS hoặc GLB lỗi; `smoke/j13ag-baseline-smoke/01.png`. Chỉ kiểm chức năng, không suy luận FPS/thời gian khung/draw-call từ CPU.
+
+Đã chốt và xem trực tiếp **12 ảnh**. Cả ba summary `portrait-summary.json`, `landscape-summary.json`, `pc-summary.json` có pass=true,0 pageerror/console.error/request hỏng/GLB cuối lỗi. Chạy TIER1 với asset lite thật trên SwiftShader; renderer ratio1 là chính sách TIER1 hiện có, DPR của context vẫn đúng3 cho phone. PC không giả nhận đã kiểm TIER3.
+
+| Profile / bàn / giờ | Hàng bắt3 mỗi bên | Nhãn Việt | Giữa nước bắt | UI |
+|---|---|---|---|---|
+| Portrait390×844 DPR3 / Nhà hát /12:00 | `shots/portrait-captures.png` | `shots/portrait-viet.png` | `shots/portrait-dust.png` (450ms) | `shots/portrait-directory.png` (nấc Đầy, cả hai hàng hiện) |
+| Landscape844×390 DPR3 / Nhà hát /12:00 | `shots/landscape-captures.png` | `shots/landscape-viet.png` | `shots/landscape-dust.png` (380ms) | `shots/landscape-options-bottom.png` |
+| PC1280×720 DPR1 / Tam Bạc /21:00 | `shots/pc-captures.png` | `shots/pc-viet.png` | `shots/pc-dust.png` (450ms) | `shots/pc-directory.png` (đêm) |
+
+PNG tương ứng1170×2532 /2532×1170 /1280×720, không giảm ảnh chốt. `browser-summary.json` và `manifest.json` ghi kích thước, byte và SHA-256. Game đo đúng6 quân ở hàng bắt (3 mỗi bên), clearance11.999998 mm do float32; yêu cầu≥6 mm. Nhãn Việt của quân đen đang chơi đọc từ ghế người chơi; quân bị bắt giữ góc nghỉ/spin F đã có, không đổi quỹ đạo Hán. Tên hàng và subline cao22/20px, từng phần1 dòng; button44×32, khoảng cách700/18px. Sheet ngang top12/bottom378, Xin thua y283–327 nằm trọn và enabled. Đã đặt scrollTop=scrollHeight: trong solo, nội dung vừa nên scrollTop=0; DOM3 nhóm chứng minh overflow và scroll thật20px.
+
+Ảnh bàn dùng QA FX phát lại **11 nước hợp lệ đã được engine kiểm**, kết thúc đúng3 bắt mỗi bên (`capture-sequence.json`). Đây là fixture thị giác: không gửi nước tới authority, HUD/authority còn vị trí mở đầu. Bụi portrait/PC dùng nước hợp lệ kế tiếp58→62, freeze450ms; landscape dùng1→82, freeze380ms. Không dùng các lượt này để khẳng định gameplay authority hay thành tích.
+
+Bằng chứng bụi bổ sung: `shots/portrait-dust-detail.png`, `shots/portrait-dust-hidden-detail.png`, `shots/portrait-dust-diff.png`. Giữ nguyên cảnh/freeze450ms, chỉ đổi layer của dust để đối chiếu rồi phục hồi: **1.406 pixel** khác trên crop192×201, ΔRGB tối đa47; cả5 vị trí hạt có pixel thật (192/411/321/394/88), **0 pixel thay đổi ngoài vùng quanh hạt**. `dust-pixel-proof.json` có tọa độ chiếu và màu trước/sau. Bụi mềm/nhỏ theo kích thước F đã duyệt; các quân gần đó vẫn có thể che một phần hạt, không tắt depth test để ép bụi nổi lên.
+
+Harness được sửa thứ tự chờ QA sau Start và bấm nút tiếp tục portrait thật; hai lượt dừng do harness giữ trong `portrait-attempt1.json`, `portrait-attempt2.json` và ảnh orientation, không tính đạt. Lượt portrait đầu có ảnh danh bạ ở nấc Nửa chưa thấy hàng; giữ nguyên tại `portrait-first/`, rồi chụp lại nấc Đầy và kiểm button trong viewport. Không sửa/hide UI sản phẩm để qua ảnh. Script tái lập nằm ở `tests/j13aG_browser.mjs` và `tests/j13aG_game.mjs` trong repo; evidence chỉ chứa PNG/JSON/log/txt, khoảng19.7 MB trước nén (<40 MB).
+
+Claude kiểm tiếp trên GPU thật TIER1/3 và điện thoại: độ đọc glyph/nhãn ở hai bàn ngày/đêm; bụi trên đá ở mốc300–620ms; toàn vành quân bắt và tầng thứ2 trong khung; options/Xin thua trên máy ngang có safe area; bảo toàn vòng dấu, AO, avatar/hand/hair và NPC exclusion của J13aF. Hộp chỉ có lite; không đánh giá hiệu năng hay ngân sách GPU.
+
+### Danh sách tệp thay đổi
+
+20 tệp, chi tiết/hash phạm vi ở `scope.json`:
+
+- `js/act3d/board-math.js`
+- `js/act3d/board3d.js`
+- `js/act3d/xq-pieces.js`
+- `js/act3d/chess-fx.js`
+- `js/act3d/board-hud.js`
+- `js/life.js`
+- `js/ui3/board-directory.js` (mới, extraction theo mục4)
+- `css/ui3/board3d.css`
+- `tests/j13aF_marks.test.mjs`
+- `tests/j13a_visual_state.test.mjs`
+- `tests/j13aF_directory.test.mjs`
+- `tests/j13aG_captured.test.mjs`
+- `tests/j13aG_labels.test.mjs`
+- `tests/j13aG_fx.test.mjs`
+- `tests/j13aG_directory.test.mjs`
+- `tests/j13aG_options.test.mjs`
+- `tests/j13aG_browser.mjs`
+- `tests/j13aG_game.mjs`
+- `KNOWLEDGE.md`
+- `docs/J13a_REPORT.md`
+
+`seat.js`, `seat-state.js`, `board-boot.js`, `xq-game.js`, `fx-data.js`, placeholder `chess-game.js`, engine `shared/xiangqi.js` và `mapdata.js` giống từng byte với nền. Không đổi server/asset/config/symlink. Board host API v1 giữ nguyên. Tất cả commit công việc có trailer Co-Authored-By theo đề, không squash.
+
+STATUS: GO

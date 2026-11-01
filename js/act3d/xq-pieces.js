@@ -15,9 +15,10 @@ export async function createXqPieces({tier=1,labels='han',capacity=40,maxAnisotr
   for(const [geometry,material] of [[bodyGeo,bodyMat],[faceGeo,faceMat]]){geometry.setAttribute('pieceOpacity',opacity);const compile=material.onBeforeCompile;material.transparent=true;material.onBeforeCompile=s=>{compile(s);s.vertexShader='attribute float pieceOpacity; varying float vPieceOpacity;\n'+s.vertexShader;s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvPieceOpacity=pieceOpacity;');s.fragmentShader='varying float vPieceOpacity;\n'+s.fragmentShader;s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.a*=vPieceOpacity; if(diffuseColor.a<.001)discard;');};material.customProgramCacheKey=()=>geometry===bodyGeo?'xq-body-opacity':'xq-face-opacity';}
   const bodies=new THREE.InstancedMesh(bodyGeo,bodyMat,capacity),faces=new THREE.InstancedMesh(faceGeo,faceMat,capacity);bodies.count=faces.count=0;bodies.name='xq-bodies';faces.name='xq-faces';group.add(bodies,faces);
   bodies.instanceMatrix.setUsage(THREE.DynamicDrawUsage);faces.instanceMatrix.setUsage(THREE.DynamicDrawUsage);bodies.frustumCulled=faces.frustumCulled=false;
-  const heights=new Float32Array(capacity).fill(.022),matrix=new THREE.Matrix4(),faceMatrix=new THREE.Matrix4(),position=new THREE.Vector3(),scale3=new THREE.Vector3(),quat=new THREE.Quaternion(),euler=new THREE.Euler(),offset=new THREE.Vector3();
+  const kinds=Array(capacity).fill(null),sides=Array(capacity).fill(null),heights=new Float32Array(capacity).fill(.022),matrix=new THREE.Matrix4(),faceMatrix=new THREE.Matrix4(),position=new THREE.Vector3(),scale3=new THREE.Vector3(),quat=new THREE.Quaternion(),euler=new THREE.Euler(),offset=new THREE.Vector3();
   let dirty=false,opacityDirty=false,night=false,nightValue=-1;
   function setKind(slot,kind,side) {
+    kinds[slot]=kind;sides[slot]=side;
     const key=side==='red'?kind.toUpperCase():kind.toLowerCase(),i=Math.max(0,FACE_KEYS.indexOf(key));heights[slot]=key.toLowerCase()==='k'?.026:.022;
     bodies.count=faces.count=Math.max(bodies.count,slot+1);cells.setXY(slot,i%4,3-Math.floor(i/4));cells.needsUpdate=true;
   }
@@ -34,9 +35,9 @@ export async function createXqPieces({tier=1,labels='han',capacity=40,maxAnisotr
   // @frame
   function setOpacity(slot,value){if(opacity.getX(slot)!==value){opacity.setX(slot,value);opacityDirty=true;}}
   function redraw(){faceMat.map=faceAtlas(tier,labels,night);filterFace();faceMat.emissiveMap=faceMat.map;faceMat.needsUpdate=true;}
-  function setLabels(mode){labels=mode==='viet'?'viet':'han';redraw();}
+  function setLabels(mode){labels=mode==='viet'?'viet':'han';for(let i=0;i<capacity;i++)if(kinds[i])setKind(i,kinds[i],sides[i]);redraw();}
   function setNight(u){const n=u>.5;if(n!==night){night=n;redraw();}if(Math.abs(u-nightValue)>.01){nightValue=u;faceMat.emissive.setHex(0xffffff);faceMat.emissiveMap=faceMat.map;faceMat.emissiveIntensity=night?.18*(u-.5)*2:0;bodyMat.emissive.setHex(0xc49a63);bodyMat.emissiveIntensity=night?.12*(u-.5)*2:0;}}
   for(let i=0;i<capacity;i++)setPose(i,0,0,0,0,0,0,1,false);commit();
-  return {apiVersion:1,object3d:group,style:'disc',capacity,setKind,setPose,setOpacity,baseYaw:(_kind,side)=>side==='black'?Math.PI:0,heightOf:kind=>kind.toLowerCase()==='k'?.026:.022,radiusOf:()=>.034,commit,setLabels,setNight,
+  return {apiVersion:1,object3d:group,style:'disc',capacity,setKind,setPose,setOpacity,baseYaw:(_kind,side)=>labels==='han'&&side==='black'?Math.PI:0,heightOf:kind=>kind.toLowerCase()==='k'?.026:.022,radiusOf:()=>.034,commit,setLabels,setNight,
     dispose(){group.removeFromParent();bodies.dispose();faces.dispose();bodyGeo.dispose();faceGeo.dispose();bodyMat.dispose();faceMat.dispose();}};
 }

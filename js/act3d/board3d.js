@@ -23,7 +23,7 @@ export function createBoard3D({tier,table,groundY=0,now=()=>performance.now(),re
   // instcull owns static world instances; session slots are board-local and animate.
   for(const mesh of [fold,marks,overlay])mesh.userData.noCull=true;
   const position=new THREE.Vector3(),quat=new THREE.Quaternion(),euler=new THREE.Euler(),scale=new THREE.Vector3(),matrix=new THREE.Matrix4(),tmp={x:0,y:0,z:0};
-  const poses=new Float32Array(128*9),base=new Float32Array(128*3),restAngles=new Float32Array(128*3),yaw=new Float32Array(128),owned=new Uint8Array(128),alive=new Uint8Array(128),captured=new Uint8Array(128),meta=Array(128).fill(null),ids=new Map(),cellSlots=new Int16Array(128).fill(-1);
+  const poses=new Float32Array(128*9),base=new Float32Array(128*3),restAngles=new Float32Array(128*3),owned=new Uint8Array(128),alive=new Uint8Array(128),captured=new Uint8Array(128),meta=Array(128).fill(null),ids=new Map(),cellSlots=new Int16Array(128).fill(-1);
   const markPositions=new Float32Array(128*4),markKinds=new Int8Array(128),markSlots=new Int16Array(128).fill(-1),markOpacity=new Float32Array(128).fill(1),originalStone=new THREE.Color(),originalBody=new Map(),muteGray=new THREE.Color(),tableMaterials=[stoneMat,foldMat],mutableMaterials=[stoneMat,foldMat];
   let pieceSet=null,grid=null,points=null,count=0,markCount=0,selected=-1,selectionAt=0,selectionFrom=0,wiggleSlot=-1,wiggleAt=0,night=false,nightU=-1,foldStart=-1,foldOpening=false,folded=false,dirty=true,marksDirty=true,muted=-1;
   let last=null,check=null,targets=[],focus=-1,checkScale=1,checkAlpha=1,effectCheck=-1,impactCell=-1,impactScale=1,impactAlpha=1,calmNear=-1,calmFar=-1,calmAlpha=1;
@@ -50,7 +50,7 @@ export function createBoard3D({tier,table,groundY=0,now=()=>performance.now(),re
   function setPieces(pieces){
     const old=new Map(ids);ids.clear();alive.fill(0);captured.fill(0);owned.fill(0);restAngles.fill(0);cellSlots.fill(-1);count=0;
     for(const p of pieces){let slot=old.get(p.id);if(slot==null||alive[slot]){slot=0;while(alive[slot]||[...old.values()].includes(slot)&&pieces.some(q=>q.id!==p.id&&old.get(q.id)===slot))slot++;}
-      if(slot>=Math.min(128,pieceSet.capacity))continue;ids.set(p.id,slot);meta[slot]=p;alive[slot]=1;count=Math.max(count,slot+1);cellSlots[p.cell]=slot;pieceSet.setKind(slot,p.kind,p.side);yaw[slot]=pieceSet.baseYaw(p.kind,p.side);base[slot*3]=points[p.cell*2];base[slot*3+1]=0;base[slot*3+2]=points[p.cell*2+1];
+      if(slot>=Math.min(128,pieceSet.capacity))continue;ids.set(p.id,slot);meta[slot]=p;alive[slot]=1;count=Math.max(count,slot+1);cellSlots[p.cell]=slot;pieceSet.setKind(slot,p.kind,p.side);base[slot*3]=points[p.cell*2];base[slot*3+1]=0;base[slot*3+2]=points[p.cell*2+1];
     }
     selected=-1;marksDirty=dirty=true;
     for(let i=0;i<pieceSet.capacity;i++)if(!alive[i])pieceSet.setPose(i,0,0,0,0,0,0,0,false);
@@ -59,11 +59,11 @@ export function createBoard3D({tier,table,groundY=0,now=()=>performance.now(),re
   function slot(id){return ids.get(id)??-1;}
   function point(cell,out){out.x=points[cell*2]||0;out.y=0;out.z=points[cell*2+1]||0;return out;}
   function finishMove(id,to){const i=slot(id);if(i<0)return;const old=meta[i];cellSlots[old.cell]=-1;meta[i]={...old,cell:to};cellSlots[to]=i;base[i*3]=points[to*2];base[i*3+2]=points[to*2+1];owned[i]=0;dirty=marksDirty=true;}
-  function promote(id,kind){const i=slot(id);if(i<0)return;meta[i]={...meta[i],kind};pieceSet.setKind(i,kind,meta[i].side);yaw[i]=pieceSet.baseYaw(kind,meta[i].side);}
+  function promote(id,kind){const i=slot(id);if(i<0)return;meta[i]={...meta[i],kind};pieceSet.setKind(i,kind,meta[i].side);}
   function capturedPlace(id,capturerSide,out){const i=slot(id);let n=0;for(let k=0;k<count;k++)if(captured[k]&&meta[k]?.side===meta[i]?.side)n++;return capturedSlot(n,capturerSide,out);}
   let gameNearSide=null;
   function setNearSide(fn){gameNearSide=fn;}
-  function captureEnd(id,x,z,rx=0,ry=0,rz=0){const i=slot(id);if(i<0)return;cellSlots[meta[i].cell]=-1;captured[i]=1;owned[i]=0;base[i*3]=x;base[i*3+2]=z;restAngles[i*3]=rx;restAngles[i*3+1]=ry;restAngles[i*3+2]=rz;marksDirty=dirty=true;}
+  function captureEnd(id,x,z,rx=0,ry=0,rz=0,y=0){const i=slot(id);if(i<0)return;cellSlots[meta[i].cell]=-1;captured[i]=1;owned[i]=0;base[i*3]=x;base[i*3+1]=y;base[i*3+2]=z;restAngles[i*3]=rx;restAngles[i*3+1]=ry;restAngles[i*3+2]=rz;marksDirty=dirty=true;}
   function select(cell){const i=cell<0?-1:cellSlots[cell];if(selected===i)return;selected=i;selectionAt=now();selectionFrom=0;dirty=true;rebuildMarks();}
   function wiggle(cell){wiggleSlot=cellSlots[cell];wiggleAt=now();dirty=true;}
   function updateMarks(snapshot,legal=[],cursor=-1){last=snapshot.last;check=snapshot.check;targets=legal;focus=cursor;rebuildMarks();}
@@ -86,10 +86,10 @@ export function createBoard3D({tier,table,groundY=0,now=()=>performance.now(),re
   // @frame
   function pose(i,x,y,z,rx,ry,rz,s,visible) {
     const j=i*9;poses[j]=x;poses[j+1]=y;poses[j+2]=z;poses[j+3]=rx;poses[j+4]=ry;poses[j+5]=rz;poses[j+6]=s;poses[j+7]=visible?1:0;
-    pieceSet.setPose(i,x,y,z,rx,ry+yaw[i],rz,s,visible);
+    pieceSet.setPose(i,x,y,z,rx,ry+(meta[i]?pieceSet.baseYaw(meta[i].kind,meta[i].side):0),rz,s,visible);
     flyingPose(i);
   }
-  function ghost(source){if(!pieceSet.setOpacity||count>=pieceSet.capacity||source<0)return -1;const p=meta[source];pieceSet.setKind(count,p.kind,p.side);yaw[count]=yaw[source];return count;}
+  function ghost(source){if(!pieceSet.setOpacity||count>=pieceSet.capacity||source<0)return -1;const p=meta[source];meta[count]=p;pieceSet.setKind(count,p.kind,p.side);return count;}
   function opacity(slot,value){if(slot>=0)pieceSet.setOpacity?.(slot,value);}
   function restoreOpacity(){if(pieceSet?.setOpacity)for(let i=0;i<pieceSet.capacity;i++)pieceSet.setOpacity(i,1);}
   // @frame
