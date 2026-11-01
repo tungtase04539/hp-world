@@ -847,6 +847,8 @@ export function buildRoadNet(ROADS_DT, deps) {
   // trên tam giác vỉa hè và không điểm nào trên tam giác lòng; không có → bỏ cột nhánh đó; y = mặt vỉa hè nội suy.
   const publicJunctions = () => junctions.map((J) => ({ x: J.x, z: J.z, h: J.h, rad: J.rad, signal: !!J.signal, zebra: !!J.zebra, plan: J.plan, arms: J.arms.map((a) => ({ c: a.c, dx: a.d[0], dz: a.d[1], ox: a.O[0], oz: a.O[1], setback: a.s ?? 0, trim: a.spec?.trim ?? a.s ?? 0, zebra: !!a.spec?.zebra, stop: !!a.spec?.stop, hw: a.hw, sw: a.sw, inbound: !!a.inbound, ph: a.ph ?? 0 })) }));
   const signalLines = signalDisplayLines(deps.trafficRoads || ROADS_DT, publicJunctions(), R - 12);
+  // rev/CD9: strips (by way) whose painted centre is yellow (CDY/CDBL) — a two-way road to the player's eye.
+  const yellowCentre = new Map();
   const sigCands = [];
   for(const line of signalLines){
     const pts=[], {x,z,tx,tz,hw,sw}=line;
@@ -1261,6 +1263,7 @@ export function buildRoadNet(ROADS_DT, deps) {
       // đầu nút rộng (221) từng kẻ tim vàng giữa ngõ (ảnh 520/336: mặt ngõ trơn)
       if (wid < 6) pat &= ~(MK.CDY | MK.CDBL | MK.CDW | MK.LANES | MK.FADED);
       if (!(pat & (MK.CDY | MK.CDBL | MK.CDW))) stats.marks.none++;
+      if (pat & (MK.CDY | MK.CDBL)) { let ys = yellowCentre.get(w.ri); if (!ys) yellowCentre.set(w.ri, ys = []); ys.push(P); }
     }
     // mặt nhựa nâng theo cấp (+4 mm/cấp): 2 dải chồng nhau (đường đôi/nhánh song song) → dải cấp cao thắng, không z-fight
     // (+1,5 mm cho way lẻ: 2 dải CÙNG cấp chồng nhau — làn nhập/tách nông không chèn nút — không z-fight vạch kẻ ở gần)
@@ -1477,7 +1480,12 @@ export function buildRoadNet(ROADS_DT, deps) {
   }
   // Paint the same immutable stop coordinate used by admission. The stripe is
   // four tenths of a metre long, within the actual incoming carriageway.
+  // rev/CD9 (art review, ref 42 Nguyễn Đức Cảnh): an OSM one-way edge drawn with a yellow centre line would get a
+  // curb-to-curb bar across the painted oncoming lane ⇒ there the bar covers only the right half (v ≥ 0,4 m), like
+  // the old shader stop. Display only: c.stop, the pole and admission are unchanged.
   for(const line of signalLines){
+    const ys=yellowCentre.get(line.ri);
+    if(line.left<.4&&ys&&ys.some((P)=>distToPolyline([line.x,line.z],P)<=line.hw+1)){line.left=.4;line.yellowCentre=true;}
     const {x,z,tx,tz,left,right,hw}=line, V=[];
     const y=gh(x,z)+ROAD_TOP+.03;
     for(const [along,lat]of [[0,left],[0,right],[.4,right],[.4,left]])
