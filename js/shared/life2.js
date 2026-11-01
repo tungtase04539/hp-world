@@ -32,7 +32,7 @@ export const CHECKINS = Object.freeze([
   {id:'binh_bridge',vi:'Cầu Bính',en:'Bính Bridge',x:-1300,z:-1200,frame:'Lấy dây văng và mép nước cùng lúc.',frameEn:'Frame the cables and the water together.'},
 ]);
 export const near = (a,b,r) => !!a&&!!b&&Math.hypot(a.x-b.x,a.z-b.z)<=r;
-export const kiteWeatherOk = (hour,wind,precipitation) => hour>=14&&hour<=18&&wind>=.25&&precipitation<=.15;
+export const kiteWeatherOk = (hour,wind,precipitation) => precipitation<=.15;
 // Online casts use the network clock; a missing sync must not be mistaken for a local clock.
 export const life2Now = (net,online,localNow=Date.now) => online ? net?.weatherClock?.()?.now ?? NaN : localNow();
 export function castPhase(cast,now){

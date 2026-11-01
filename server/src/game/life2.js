@@ -2,6 +2,7 @@ import {randomInt} from 'node:crypto';
 import {FISH,GEAR,FISH_DAILY_CAP,FISHING_SPOTS,KITE_FIELDS,CHECKINS,MARKET,near,kiteWeatherOk,biteDelayMs,pickFish} from '../../../js/shared/life2.js';
 import {ledger} from './quest3_store.js';
 import {MODE} from '../../../js/shared/constants.js';
+import {kiteSpotNear} from '../../../js/shared/kite_spots.js';import {kiteSkyOk} from '../../../js/shared/kite.js';
 const fail=(message,status=400)=>{throw Object.assign(new Error(message),{status});};
 const keyOk=s=>typeof s==='string'&&/^[a-zA-Z0-9_-]{8,80}$/.test(s);
 const item=async(q,id,what)=>Number((await q.one('SELECT quantity FROM life2_items WHERE account_id=$1 AND item_id=$2',[id,what]))?.quantity||0);
@@ -71,11 +72,10 @@ export function createLife2({db,position,now=Date.now,hour=()=>9,weather=()=>({w
     if(point.night&&gameHour>=6&&gameHour<18)fail('night_required',409);
     await q.query('INSERT INTO life2_stamps(account_id,stamp_id) VALUES($1,$2) ON CONFLICT DO NOTHING',[id,point.id]);
    }else if(b.action==='kite'){
-    const field=KITE_FIELDS.find(s=>s.id===b.item);if(!field||!near(pos,field,85))fail('kite_field_required',409);
-    const kiteHour=hour();if(kiteHour<14||kiteHour>18)fail('afternoon_required',409);
-    const sky=weather();if(!kiteWeatherOk(kiteHour,sky.wind,sky.precipitation))fail('kite_weather_required',409);
+    if(!kiteSpotNear(pos,b.item))fail('kite_field_required',409);
+    const sky=weather();if(!kiteSkyOk(sky))fail('kite_weather_required',409);
     const kite=GEAR.kites.find(k=>k.id===b.kiteId);if(!kite||!await item(q,id,kite.id))fail('gear_required',409);
-    const line=Number(b.line);if(!Number.isFinite(line)||line<5||line>45)fail('bad_line');
+    const line=Number(b.line);if(!Number.isFinite(line)||line<3||line>60)fail('bad_line');
     await q.query("INSERT INTO life2_kites(account_id,kite_id,x,z,line,expires_at) VALUES($1,$2,$3,$4,$5,now()+interval '12 seconds') ON CONFLICT(account_id) DO UPDATE SET kite_id=EXCLUDED.kite_id,x=EXCLUDED.x,z=EXCLUDED.z,line=EXCLUDED.line,expires_at=EXCLUDED.expires_at",[id,kite.id,pos.x,pos.z,line]);
    }else fail('bad_action');
    if(b.action!=='kite')await q.query('INSERT INTO life2_receipts(account_id,request_id,intent,result) VALUES($1,$2,$3,$4)',[id,b.requestId,intent,result]);return result;
