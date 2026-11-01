@@ -27,7 +27,10 @@ export function audioSettings(patch) {
 export function setDucking(active, source = 'voice') { if(active)duckSources.add(source);else duckSources.delete(source); externalDucking=duckSources.size>0; fileAudio?.setDucking(externalDucking); }
 globalThis.addEventListener?.('hp:voice-speaking', event => setDucking(event.detail === true));
 export function say(query, position, speaker, priority) { return fileAudio?.say(query, position, speaker, priority); }
-export function event(name, position) { return fileAudio?.effect(name, position); }
+export function event(name, position) {
+  if (/^vehicle\.horn:(motorcycle|car|bus)$/.test(name) || name === 'port.horn') return Promise.resolve(playHornEvent(name, position));
+  return fileAudio?.effect(name, position);
+}
 // Future job/onboarding modules can emit exact catalog IDs without guessing task state.
 export function narrative(ideaId, position, speaker = 'guide', priority = 2) { return say({ ideaId }, position, speaker, priority); }
 export function setTask(active) { if (fileAudio) fileAudio.task = !!active; }
@@ -220,22 +223,62 @@ function note(freq, when, dur, type = 'triangle', vol = 1, dest = null) {
   osc.start(when); osc.stop(when + dur + 0.05);
 }
 
-// Còi xe máy "bíp": 2 sóng vuông hợp âm ~ quãng 3 trưởng qua lọc dải (loa còi nhỏ)
-function horn(when, vol, dur = 0.22, base = 430) {
-  if (fileAudio && !productionEnabled('sfx')) return;
-  if (fileAudio) { void fileAudio.effect('vehicle.horn:motorcycle').then(ok => { if (!ok && !muted) proceduralHorn(ctx.currentTime, vol, dur, base); }); return; }
-  proceduralHorn(when, vol, dur, base);
+// Primary horn path: immediate oscillators; old recordings remain catalogued.
+// This function also renders the exact production graph in OfflineAudioContext QA.
+export function synthesizeHorn(context, destination, { kind = 'motorcycle', variant, when = context.currentTime, volume = .16, position, tier = 1, random = Math.random } = {}) {
+  const index = variant == null ? Math.floor(random() * 3) : Math.max(0, Math.min(2, variant));
+  const low = kind === 'bus' || kind === 'ship';
+  const duration = (kind === 'ship' ? [1.8, 2.1, 2.4] : kind === 'bus' ? [.6, .9, 1.3] : [.12, .3, .7])[index];
+  const frequencies = kind === 'car' ? [400, 500] : kind === 'bus' ? [160, 205] : kind === 'ship' ? [87, 110] : [420, 505];
+  const pitch = .96 + random() * .08;
+  const level = volume * (kind === 'car' ? 1.36 : 1) * 10 ** ((random() * 3 - 1.5) / 20);
+  const high = context.createBiquadFilter(), lowpass = context.createBiquadFilter(), envelope = context.createGain();
+  high.type = 'highpass'; high.frequency.value = low ? 70 : 300; high.Q.value = .707;
+  lowpass.type = 'lowpass'; lowpass.frequency.value = low ? 1800 : 3000; lowpass.Q.value = .707;
+  high.connect(lowpass); lowpass.connect(envelope);
+  const start = Math.max(context.currentTime, when);
+  envelope.gain.setValueAtTime(0, start);
+  envelope.gain.linearRampToValueAtTime(level, start + .004);
+  envelope.gain.setValueAtTime(level, start + duration - .060);
+  envelope.gain.linearRampToValueAtTime(0, start + duration);
+  let panner;
+  if (position) {
+    panner = context.createPanner(); panner.panningModel = tier < 2 ? 'equalpower' : 'HRTF';
+    panner.distanceModel = 'inverse'; panner.refDistance = 2; panner.maxDistance = low ? 150 : 45;
+    panner.positionX.value = position.x; panner.positionY.value = position.y ?? 1.5; panner.positionZ.value = position.z;
+    envelope.connect(panner); panner.connect(destination);
+  } else envelope.connect(destination);
+  const voices = frequencies.map((frequency, i) => {
+    const oscillator = context.createOscillator(), mix = context.createGain();
+    oscillator.type = i === 0 ? 'square' : 'sawtooth';
+    oscillator.frequency.value = frequency * pitch;
+    if (oscillator.detune) oscillator.detune.value = i === 0 ? -3 : 3;
+    mix.gain.value = i === 0 ? .65 : .45;
+    oscillator.connect(mix); mix.connect(high);
+    oscillator.start(start); oscillator.stop(start + duration + .01);
+    return { oscillator, mix };
+  });
+  let ended = 0;
+  for (const voice of voices) voice.oscillator.onended = () => {
+    voice.oscillator.disconnect(); voice.mix.disconnect();
+    if (++ended === voices.length) { high.disconnect(); lowpass.disconnect(); envelope.disconnect(); panner?.disconnect(); }
+  };
+  return { duration, pitch, level, stop() { for (const {oscillator} of voices) oscillator.stop(); } };
 }
-function proceduralHorn(when, vol, dur = 0.22, base = 430) {
-  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 0.9;
-  const g = ctx.createGain();
-  g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(vol, when + 0.015);
-  g.gain.setValueAtTime(vol, when + dur - 0.03); g.gain.linearRampToValueAtTime(0, when + dur);
-  bp.connect(g); g.connect(outdoorEffects);
-  for (const f of [base, base * 1.26]) {
-    const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = f;
-    o.connect(bp); o.start(when); o.stop(when + dur + 0.02);
-  }
+const hornTimes = new Map();
+function playHornEvent(name, position) {
+  if (!ctx || muted || interiorMode || globalThis.document?.hidden || (fileAudio && !productionEnabled('sfx'))) return true;
+  const kind = name === 'port.horn' ? 'ship' : name.split(':')[1];
+  const now = ctx.currentTime;
+  if (now < (hornTimes.get(kind) || 0)) return true;
+  hornTimes.set(kind, now + (kind === 'ship' ? 3 : .15));
+  const result = synthesizeHorn(ctx, outdoorEffects, { kind, position, tier:fileTier });
+  fileAudio?.log('horn', { kind, position, duration:result.duration, pitch:result.pitch });
+  return true;
+}
+function horn(when, vol, variant = 0) {
+  if (!ctx || muted || (fileAudio && !productionEnabled('sfx'))) return;
+  synthesizeHorn(ctx, outdoorEffects, { when, volume:vol, variant, tier:fileTier });
 }
 // Chim: chuỗi 2-5 tiếng "chíp" quét tần số nhanh
 function birdCall(when, vol) {
@@ -315,14 +358,13 @@ export function updateAudio(dt, env = {}) {
 
   const now = ctx.currentTime;
   // còi: xe bị chắn (traffic.js) + lác đác theo mật độ ban ngày
-  if (now - _hornAt > 0.45) {
+  if (now - _hornAt > 0.45 && now >= Math.max(hornTimes.get('motorcycle') || 0, hornTimes.get('car') || 0, hornTimes.get('bus') || 0)) {
     const pAmb = dt * 0.35 * traffic * (0.3 + 0.7 * day);
     if (env.honk > 0 || Math.random() < pAmb) {
       _hornAt = now;
       const vol = 0.05 + 0.08 * Math.random() * (env.honk > 0 ? 1.6 : traffic);
-      const b = 380 + Math.random() * 160;
-      horn(now + 0.02, vol, 0.12 + Math.random() * 0.12, b);
-      if (Math.random() < 0.55) horn(now + 0.22, vol, 0.12 + Math.random() * 0.1, b);   // "bíp bíp"
+      horn(now, vol, 0);
+      if (Math.random() < 0.55) horn(now + 0.22, vol, 0);   // "bíp bíp"
     }
   }
   // chim ban ngày (công viên nhiều hơn, phố ồn ít hơn)
@@ -348,20 +390,13 @@ export function tryHorn(time, portFactor) {
   if (!ctx || muted || (fileAudio && !productionEnabled('sfx'))) return;
   if (portFactor > 0.15 && time - lastHorn > 34) {
     lastHorn = time;
-    const vol = 0.35 * portFactor;
-    const fallback = () => {
-      if (muted) return;
-      const t0 = ctx.currentTime + .1;
-      note(87, t0, 2.4, 'sawtooth', vol);
-      note(110, t0, 2.4, 'square', vol * .5);
-    };
-    if (fileAudio) void fileAudio.effect('port.horn').then(ok => { if (!ok) fallback(); });
-    else fallback();
+    synthesizeHorn(ctx, outdoorEffects, { kind:'ship', volume:.35 * portFactor, tier:fileTier });
   }
 }
 
 const FILE_EVENTS = { pickup: 'ui.map.marker', discover: 'ui.map.marker', quest: 'quest.complete', fanfare: 'player.levelup', talk: 'ui.button', click: 'ui.button', error: 'ui.notify', mount: 'vehicle.mount:start', horn: 'vehicle.horn:motorcycle', splash: 'player.footstep:puddle' };
 export function sfx(kind) {
+  if (kind === 'horn') { void event('vehicle.horn:motorcycle'); return; }
   if (fileAudio && FILE_EVENTS[kind]) {
     if (!productionEnabled('sfx')) return;
     if (kind === 'quest' || kind === 'fanfare') fileAudio.complete();
@@ -404,7 +439,7 @@ function proceduralSfx(kind) {
       note(587, t0 + 0.08, 0.2, 'triangle', 0.4);
       break;
     case 'horn':   // còi xe của người chơi (Space khi đang lái)
-      proceduralHorn(t0, 0.22, 0.28, 460);
+      horn(t0, .22, 1);
       break;
     case 'splash':
       note(240, t0, 0.3, 'sine', 0.3);
