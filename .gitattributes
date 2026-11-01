@@ -37,3 +37,5 @@ assets/fonts/LICENSES/*.txt text eol=lf
 
 # Generator output is LF; tests/mapdata_repro.test.mjs compares bytes (J14).
 js/mapdata.js text eol=lf
+js/shared/address_street_names.js text eol=lf
+data/vietnam_streets.txt text eol=lf
