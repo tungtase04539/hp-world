@@ -7,6 +7,25 @@ export function kiteCameraFov(current,fit,base){
   return Math.min(68,Math.max(Math.min(60,base),2*Math.atan(Math.tan(current*Math.PI/360)*fit)*180/Math.PI));
 }
 // @endframe
+// One persistent correction relative to the unframed aim, plus the last displayed
+// quaternion. main.updateCamera rebuilds its own quaternion before every hook.
+export function createKiteFraming(THREE){
+  const previous=new THREE.Quaternion(),base=new THREE.Quaternion(),offset=new THREE.Quaternion(),target=new THREE.Quaternion();
+  let ready=false;
+  return {
+    reset(camera){previous.copy(camera.quaternion);offset.identity();ready=true;},
+    begin(camera){if(!ready)this.reset(camera);},
+    aim(camera){base.copy(camera.quaternion);},
+    apply(camera,dt,cap){
+      target.copy(base).invert().multiply(camera.quaternion);
+      offset.slerp(target,1-Math.exp(-Math.max(0,dt)*6));
+      target.copy(base).multiply(offset);
+      const angle=previous.angleTo(target),step=cap;
+      camera.quaternion.slerpQuaternions(previous,target,angle>0?Math.min(1,step/angle):1);
+      previous.copy(camera.quaternion);camera.updateMatrixWorld();
+    },
+  };
+}
 // Reject both a trunk at the boom endpoint and canopy along the first 15 m of the sightline.
 // @frame
 function clearRay(x,z,yaw,distance,trunkNear,kx,kz,ky,cy,viewYaw,maxGap){

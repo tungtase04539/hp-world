@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {on,addPose} from '../gamehooks.js';
 import {footprintIndex} from '../footprints.js';
-import {trunkNear} from '../trees.js';
+import {trunkNear,treeSystem} from '../trees.js';
 import {groundHeightNoDeck} from '../terrain.js';
 import {NIGHT_U} from '../daynight.js';
 import {qaAllowed} from '../qagate.js';
@@ -10,11 +10,12 @@ import {closeActivity} from '../ui3/activity-overlay.js';
 import {kiteSkyOk,kiteWind,kiteEquilibrium} from '../shared/kite.js';
 import {KITE_SPOTS} from '../shared/kite_spots.js';
 import {kiteObstacles,kiteObstacleAt} from './kite_obst.js';
+import {createKiteTreeObstacles} from './kite_trees.js';
 import {createKiteSession,kiteHand} from './kite_session.js';
 import {createKiteMesh,kiteGeometry,kiteMaterial,animateKiteTail,createKiteString,updateKiteString,styleKiteString,kiteLanternScale,kitePaperScale} from './kite_mesh.js';
 import {createKiteSpool} from './kite_spool.js';
 import {createKiteHud,kiteNotice,clearKiteNotice} from './kite_hud.js';
-import {kiteCameraYaw,kiteCameraSide,kiteCameraFov} from './kite_camera.js';
+import {kiteCameraYaw,kiteCameraSide,kiteCameraFov,createKiteFraming} from './kite_camera.js';
 
 function stylesheet(){
   if(document.getElementById('kite-hud-css'))return;
@@ -25,11 +26,12 @@ export async function createKiteWorld(game,options={}){
   const tier=game.tier??0,footprints=footprintIndex(game.world),cache=new Map(),group=new THREE.Group();group.name='hobby_kite';
   const spool=createKiteSpool(tier),spoolHand=new THREE.Vector3(),string=createKiteString(34),hand=new THREE.Vector3(),look=new THREE.Vector3(),head=new THREE.Vector3(),projected=new THREE.Vector3(),foot=new THREE.Vector3(),restoreLook=new THREE.Quaternion(),restoreTarget=new THREE.Quaternion();
   const pad={steer:0,pay:0,reel:0},reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let kite=null,hud=null,table=null,unpose=null,destroyed=false,starting=false,qaWind=null,qaFrozen=false;
+  const framing=createKiteFraming(THREE);
+  let kite=null,hud=null,table=null,trees=null,unpose=null,destroyed=false,starting=false,qaWind=null,qaFrozen=false;
   let startEpoch=0,cameraAge=0,modelTime=0,baseFov=game.camera.fov,kiteFov=baseFov,cameraSide=1,fitBoom=9,restoreBlend=1,restoreFov=baseFov,restorePending=false;
   const cap=[2,4,6,8][Math.max(0,Math.min(3,tier))],remoteData=Array.from({length:cap},()=>({x:0,z:0,L:5,waterside:0,color:0xe45b3e}));
   const remoteGroup=new THREE.Group();remoteGroup.name='hobby_remote_kites';
-  const remoteGeometry=kiteGeometry('life2_kite_phuong',tier,true),remoteMaterial=kiteMaterial(null),remoteMesh=new THREE.InstancedMesh(remoteGeometry.geometry,remoteMaterial.material,cap);
+  const remoteGeometry=kiteGeometry('life2_kite_phuong',tier,true),remoteMaterial=kiteMaterial(null,tier),remoteMesh=new THREE.InstancedMesh(remoteGeometry.geometry,remoteMaterial.material,cap);
   remoteMesh.name='kite_remote_sails';remoteMesh.count=0;remoteMesh.frustumCulled=false;
   const remoteString=createKiteString(cap*62,true),dummy=new THREE.Object3D(),remoteWind={ms:0,dx:1,dz:.3},remoteHand=new THREE.Vector3(),remoteAim=new THREE.Vector3(),remoteTint=new THREE.Color();
   remoteString.geometry.setDrawRange(0,0);remoteGroup.add(remoteMesh,remoteString.line);
@@ -37,9 +39,9 @@ export async function createKiteWorld(game,options={}){
   const io={
     handVector:hand,
     hand:getHand,ground:groundHeightNoDeck,obstacle,
-    show(id){group.clear();group.add(kite.mesh,string.line,spool.mesh);group.visible=true;game.scene.add(group);cameraAge=0;modelTime=0;baseFov=game.camera.fov;kiteFov=Math.min(68,baseFov);cameraSide=1;fitBoom=9;restoreBlend=1;restorePending=false;},
+    show(id){group.clear();group.add(kite.mesh,string.line,spool.mesh);group.visible=true;game.scene.add(group);cameraAge=0;modelTime=0;baseFov=game.camera.fov;kiteFov=Math.min(68,baseFov);cameraSide=1;fitBoom=9;restoreBlend=1;restorePending=false;framing.reset(game.camera);},
     hide(){group.visible=false;group.removeFromParent();},
-    ended(reason){spool.mesh.visible=false;if(['destroy','relocation','teleport','mount','interior','photo','phone','activity'].includes(reason))restorePending=false;if(!options.linked)setRemote([]);},
+    ended(reason){spool.mesh.visible=false;if(['destroy','teleport','mount','interior','photo','phone','activity'].includes(reason))restorePending=false;if(!options.linked)setRemote([]);},
     restoreCamera(t){if(t===0){restoreLook.copy(game.camera.quaternion);restoreFov=game.camera.fov;restorePending=true;}restoreBlend=t;game.camera.fov=restoreFov+(baseFov-restoreFov)*t;game.camera.updateProjectionMatrix();},
     cancelCamera(){restorePending=false;},
     reducedMotion:()=>reduced.matches,
@@ -64,9 +66,7 @@ export async function createKiteWorld(game,options={}){
   function obstacle(spot,x,z,ground){
     const h=kiteObstacleAt(table,spot,x,z);
     const roof=footprints.topAt(x,z);
-    let top=Math.max(h>0?ground+h:-Infinity,roof>=0?roof:-Infinity);
-    if(trunkNear(x,z,3.5))top=Math.max(top,ground+9);
-    return top;
+    return Math.max(h>0?ground+h:-Infinity,roof>=0?roof:-Infinity,trees?.topAt(x,session.state.y,z)??-Infinity);
   }
   // @endframe
   // @frame
@@ -89,7 +89,7 @@ export async function createKiteWorld(game,options={}){
     spool.mesh.visible=session.active();
     if(spool.mesh.visible){
       if(game.player.palmWorld)game.player.palmWorld('R',spoolHand);else spoolHand.copy(palm);
-      spool.mesh.position.copy(spoolHand);spool.mesh.quaternion.copy(game.player.group.quaternion);spool.mesh.rotateX(session.hold.spoolAngle);
+      spool.place(spoolHand,game.player.group.quaternion,session.hold.spoolAngle);spoolHand.copy(spool.mesh.position);
     }else spoolHand.copy(palm);
     string.points[0]=spoolHand.x;string.points[1]=spoolHand.y;string.points[2]=spoolHand.z;
     string.points[3]=palm.x;string.points[4]=palm.y;string.points[5]=palm.z;
@@ -105,6 +105,7 @@ export async function createKiteWorld(game,options={}){
       let entry=cache.get(kiteId);if(!entry){entry=await createKiteMesh(kiteId,tier);if(destroyed){entry.geometry.dispose();entry.material.dispose();entry.map.dispose();return false;}cache.set(kiteId,entry);}
       if(destroyed||token!==startEpoch||game.pState.phoneOpen||!kiteSkyOk(game.weather?.current)||Math.hypot(game.pState.pos.x-spot.x,game.pState.pos.z-spot.z)>spot.r-2||game.pState.mounted||game.photoMode||game.interior?.active)return false;
       kite=entry;table=kiteObstacles(spot.id);
+      trees=createKiteTreeObstacles(treeSystem(),spot);
       return session.start(spot,kiteId);
     }finally{starting=false;}
   }
@@ -120,18 +121,20 @@ export async function createKiteWorld(game,options={}){
   // @frame
   function cameraFrame(camera,mounted,dt){
     if(mounted)return;
+    const landscape=game.isTouch?.()&&camera.aspect>=1,cap=landscape?Math.PI/30:Math.PI/12;
     if(session.restoring()||restorePending){
       // qb must be independent of the destination: Three mutates the destination before reading qb.
       restoreTarget.copy(camera.quaternion);
-      const angle=restoreLook.angleTo(restoreTarget),step=Math.min(Math.PI/12,Math.max(0,dt)*Math.PI*2);
+      const angle=restoreLook.angleTo(restoreTarget),step=Math.min(cap,Math.max(0,dt)*Math.PI*2);
       camera.quaternion.slerpQuaternions(restoreLook,restoreTarget,angle>0?Math.min(1,step/angle):1);
       restoreLook.copy(camera.quaternion);camera.updateMatrixWorld();
       if(!session.restoring()&&angle<=step+1e-8)restorePending=false;
       return;
     }
     if(!session.active()&&!session.returning())return;
+    framing.begin(camera);
     cameraAge+=dt;
-    if(performance.now()-game.cam.lastDrag<1500){camera.fov=kiteFov;camera.updateProjectionMatrix();return;}
+    if(performance.now()-game.cam.lastDrag<1500){camera.fov=kiteFov;camera.updateProjectionMatrix();framing.reset(camera);return;}
     const cam=game.cam,s=session.state,ease=1-Math.exp(-dt*5),touch=game.isTouch?.();
     cameraSide=kiteCameraSide(s.phi,cameraSide);
     // Simulation phi increases counterclockwise from +X; camera yaw runs clockwise from +Z.
@@ -149,10 +152,11 @@ export async function createKiteWorld(game,options={}){
     }
     if(!Number.isFinite(yaw))yaw=kiteCameraYaw(session.anchor.x,session.anchor.z,requested,boom*Math.cos(pitch),trunkNear,s.x,s.z,s.y,camera.position.y);
     cam.dist+=(boom-cam.dist)*ease;cam.pitch+=(pitch-cam.pitch)*ease;
-    cam.yaw+=Math.atan2(Math.sin(yaw-cam.yaw),Math.cos(yaw-cam.yaw))*ease;
+    cam.yaw+=Math.max(-cap,Math.min(cap,Math.atan2(Math.sin(yaw-cam.yaw),Math.cos(yaw-cam.yaw))*ease));
     head.set(game.pState.pos.x,game.pState.pos.y+2.2,game.pState.pos.z);
     look.set(s.x,s.y,s.z).sub(head).multiplyScalar(.6).add(head);
     camera.lookAt(look);camera.updateMatrixWorld();
+    framing.aim(camera);
     projected.set(s.x,s.y,s.z).project(camera);foot.copy(game.pState.pos).project(camera);
     const fit=Math.max(Math.abs(projected.x)/.74,Math.abs(projected.y)/.74,Math.abs(foot.x)/.74,Math.abs(foot.y)/.74);
     const fitFloor=touch?9:6;
@@ -167,15 +171,8 @@ export async function createKiteWorld(game,options={}){
       projected.set(s.x,s.y,s.z).project(camera);foot.copy(game.pState.pos).project(camera);
       const tx=Math.tan(camera.fov*Math.PI/360)*camera.aspect,ty=Math.tan(camera.fov*Math.PI/360);
       let kmin=-edge,kmax=edge,kymin=-.48,kymax=portrait?.56:.82;
-      if(touch&&!portrait&&projected.y>.42){
-        const stripEdge=364/width;
-        if(cameraSide>0){kmax=-stripEdge;kymin=.78;}else kmin=stripEdge;
-        // The single-line place pill is below the left slot: keep the sail above it.
-        // If the lateral slot cannot also fit the avatar, place paper below the stats.
-        const lo=Math.max(Math.atan(kmin*tx)-Math.atan(projected.x*tx),Math.atan(footMinX*tx)-Math.atan(foot.x*tx));
-        const hi=Math.min(Math.atan(kmax*tx)-Math.atan(projected.x*tx),Math.atan(footMaxX*tx)-Math.atan(foot.x*tx));
-        if(lo>hi){kmin=-edge;kmax=edge;kymin=-.48;kymax=.42;}
-      }
+      // A single landscape slot: below the stats and right of the top-left controls.
+      if(landscape){kmin=.05;kymax=.42;}
       const kiteLoX=Math.atan(kmin*tx)-Math.atan(projected.x*tx),kiteHiX=Math.atan(kmax*tx)-Math.atan(projected.x*tx);
       const footLoX=Math.atan(footMinX*tx)-Math.atan(foot.x*tx),footHiX=Math.atan(footMaxX*tx)-Math.atan(foot.x*tx);
       const loX=Math.max(kiteLoX,footLoX),hiX=Math.min(kiteHiX,footHiX);
@@ -191,6 +188,7 @@ export async function createKiteWorld(game,options={}){
       camera.rotateX(dy);camera.updateMatrixWorld();
       if(Math.abs(dx)+Math.abs(dy)<1e-6)break;
     }
+    framing.apply(camera,dt,cap);
   }
   // @endframe
   function setRemote(list){
@@ -227,7 +225,11 @@ export async function createKiteWorld(game,options={}){
     remoteMesh.instanceMatrix.needsUpdate=true;remoteString.geometry.attributes.position.needsUpdate=true;
   }
   // @endframe
-  function endFlight(reason){startEpoch++;return session.endFlight(reason);}
+  function endFlight(reason){
+    startEpoch++;
+    if(['destroy','teleport','mount','interior','photo','phone','activity'].includes(reason))restorePending=false;
+    return session.endFlight(reason);
+  }
   const offs=[on('frame',frame),on('camera',cameraFrame),on('mount',()=>endFlight('mount'))];
   const activity=()=>endFlight('activity'),phone=()=>endFlight('phone');document.addEventListener('hp3d:activity-open',activity);document.addEventListener('hp3d:phone-open',phone);
   // Indoor rendering returns before gamehooks.frame/pose. Observe its existing body flags as well.

@@ -6,11 +6,11 @@ function fixture(width,height,touch=true){
  const view=new THREE.PerspectiveCamera(60,width/height,.3,2000),p=new THREE.Vector3(0,2,0),state=createKiteState(),wind={dx:1,dz:0,ms:5};
  const game={cam:{yaw:0,pitch:.3,dist:14,lastDrag:-Infinity},camera:view,pState:{pos:p},renderer:{domElement:{clientHeight:height}},isTouch:()=>touch};let restoring=false,active=true;
  const session={state,wind,anchor:{x:0,z:0},active:()=>active,returning:()=>false,restoring:()=>restoring};
- const f=new Function('THREE','game','session','kiteCameraYaw','kiteCameraSide','kiteCameraFov','trunkNear',`
+ const f=new Function('THREE','game','session','kiteCameraYaw','kiteCameraSide','kiteCameraFov','trunkNear','framing',`
  const look=new THREE.Vector3(),head=new THREE.Vector3(),projected=new THREE.Vector3(),foot=new THREE.Vector3(),restoreLook=new THREE.Quaternion(),restoreTarget=new THREE.Quaternion();
  let cameraAge=0,cameraSide=1,fitBoom=9,restoreBlend=1,baseFov=60,kiteFov=60,restorePending=false;
  ${body};return {frame:cameraFrame,capture(){restoreLook.copy(game.camera.quaternion);restorePending=true;},blend(t){restoreBlend=t;}};
- `)(THREE,game,session,camera.kiteCameraYaw,camera.kiteCameraSide,camera.kiteCameraFov,()=>false);
+ `)(THREE,game,session,camera.kiteCameraYaw,camera.kiteCameraSide,camera.kiteCameraFov,()=>false,camera.createKiteFraming(THREE));
  function tick(dt=1/60){const cam=game.cam,cp=Math.cos(cam.pitch);view.position.set(Math.sin(cam.yaw)*cp*cam.dist,p.y+2.2+Math.sin(cam.pitch)*cam.dist,Math.cos(cam.yaw)*cp*cam.dist);view.lookAt(0,p.y+2.2,0);f.frame(view,null,dt);}
  return {view,game,session,tick,f,restore(value){restoring=value;active=false;}};
 }
@@ -32,9 +32,10 @@ test('G3: restoring a 175 degree orbit never rotates over 15 degrees per frame a
    const f=fixture(width,height,width!==1280),s=f.session.state,w=f.session.wind;Object.assign(s,{mode:'flying',x:12,y:10,z:25,L:30,phi:.3});
    for(let i=0;i<360;i++)f.tick(dt);
    const initial={...f.game.cam},target=initial.yaw+175*Math.PI/180;f.f.capture();f.restore(true);
+   const duration=width===844?Math.max(1.2,1.5*175*Math.PI/180/(Math.PI*.55)):1.2;
    let previous=f.view.quaternion.clone(),max=0,outside=0;
-   for(let i=1;i<=Math.ceil(1.2/dt)+30;i++){
-     const t=Math.min(1,i*dt/1.2),ease=t*t*(3-2*t);f.f.blend(ease);
+   for(let i=1;i<=Math.ceil(duration/dt)+30;i++){
+     const t=Math.min(1,i*dt/duration),ease=t*t*(3-2*t);f.f.blend(ease);
      f.game.cam.yaw=initial.yaw+(target-initial.yaw)*ease;f.game.cam.pitch=initial.pitch+(.3-initial.pitch)*ease;f.game.cam.dist=initial.dist+(14-initial.dist)*ease;
      if(t>=1)f.restore(false);f.tick(dt);
      max=Math.max(max,previous.angleTo(f.view.quaternion)*180/Math.PI);previous.copy(f.view.quaternion);

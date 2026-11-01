@@ -6,7 +6,8 @@ export function createKiteSession(game,io,{linked=false,memory={best:0,flights:0
   const hold=createKitePose(),state=createKiteState(),wind={ms:0,dx:1,dz:.3},hand=io.handVector||{x:0,y:0,z:0};
   const anchor={x:0,y:0,z:0,yaw:0,sit:false},camera={yaw:0,pitch:0,dist:0};
   const returnFrom={x:0,y:0,z:0},restoreFrom={yaw:0,pitch:0,dist:0};
-  let launchBack=0,spot=null,kiteId=null,flying=false,returning=false,restoring=false,returnAge=0,returnSeconds=1,holdSeconds=0,restoreAge=0,fadeReturn=false,cooldown=0;
+  const lastPosition={x:0,z:0};
+  let launchBack=0,spot=null,kiteId=null,flying=false,returning=false,restoring=false,returnAge=0,returnSeconds=1,holdSeconds=0,restoreAge=0,restoreSeconds=1.2,fadeReturn=false,cooldown=0;
   let leaseSent=false,stopSent=false,leasePending=null,epoch=0,timer=null,awarded=false,disposed=false;
   const now=()=>game.net?.online?game.net.weatherClock?.()?.now??Date.now():Date.now();
   const progress=()=>game.life2?.progress?.('kite')||memory;
@@ -20,10 +21,10 @@ export function createKiteSession(game,io,{linked=false,memory={best:0,flights:0
     return game.net?.life2?.({action:'kite_stop',item:'',requestId:crypto.randomUUID()}).catch(()=>{});
   }
   function endFlight(reason='stop'){
-    const immediate=reason==='destroy'||reason==='relocation'||reason==='teleport'||reason==='mount'||reason==='interior'||reason==='photo'||reason==='phone'||reason==='activity';
+    const immediate=reason==='destroy'||reason==='teleport'||reason==='mount'||reason==='interior'||reason==='photo'||reason==='phone'||reason==='activity';
     if(!flying){if((returning||restoring)&&immediate){returning=false;restoring=false;io.cancelCamera?.();restoreCamera(1);io.hide();}return false;}
     flying=false;epoch++;clearInterval(timer);timer=null;
-    saveProgress();game.player.setHold?.(null);game.releaseKeys?.();io.releasePose?.();
+    saveProgress();game.pState.yaw=anchor.yaw;game.player.setHold?.(null);game.releaseKeys?.();io.releasePose?.();
     io.removeHud();io.ended?.(reason);returnFrom.x=state.x;returnFrom.y=state.y;returnFrom.z=state.z;
     returnSeconds=reason==='tangled'||reason==='landed'?2:1;returnAge=0;returning=true;holdSeconds=reason==='tangled'?.8:0;
     cooldown=Date.now()+(returnSeconds===2?5000:0);fadeReturn=!!io.reducedMotion?.();if(fadeReturn)returnSeconds=.15;
@@ -63,12 +64,15 @@ export function createKiteSession(game,io,{linked=false,memory={best:0,flights:0
   function check(){
     if(!flying&&!returning&&!restoring)return null;
     const p=game.pState;
-    if(Math.hypot(p.pos.x-anchor.x,p.pos.z-anchor.z)>1.5)return 'relocation';
+    const jumped=Math.hypot(p.pos.x-lastPosition.x,p.pos.z-lastPosition.z)>3;
+    lastPosition.x=p.pos.x;lastPosition.z=p.pos.z;
     if(p.mounted)return 'mount';
     if(p.phoneOpen||io.phoneOpen?.())return 'phone';
     if(game.photoMode)return 'photo';
     if(game.interior?.active||game.home?.active||io.inHome?.())return 'interior';
     if(io.overlayOpen?.())return 'activity';
+    if(jumped)return 'teleport';
+    if(Math.hypot(p.pos.x-anchor.x,p.pos.z-anchor.z)>1.5)return 'relocation';
     if(!kiteSkyOk(game.weather?.current))return 'weather';
     return null;
   }
@@ -84,6 +88,7 @@ export function createKiteSession(game,io,{linked=false,memory={best:0,flights:0
     if(disposed||flying||returning||restoring||leasePending)return false;
     if(Date.now()<cooldown){io.message('cooldown');return false;}
     spot=nextSpot;kiteId=id;anchor.x=game.pState.pos.x;anchor.y=game.pState.pos.y;anchor.z=game.pState.pos.z;
+    lastPosition.x=anchor.x;lastPosition.z=anchor.z;
     camera.yaw=game.cam.yaw;camera.pitch=game.cam.pitch;camera.dist=game.cam.dist;
     kiteWind(now(),game.weather?.current,game.dayNight?.hours??12,spot.kind==='riverbank'||spot.kind==='beach',wind);io.adjustWind?.(wind);
     anchor.yaw=game.pState.yaw??game.player.group?.rotation.y??0;game.releaseKeys?.();
@@ -99,9 +104,9 @@ export function createKiteSession(game,io,{linked=false,memory={best:0,flights:0
   // @frame
   function update(dt,time,steer=0,lineInput=0){
     dt=Math.max(0,Math.min(.05,dt));
-    if(returning||restoring){const reason=check();if(reason&&reason!=='weather'){endFlight(reason);return;}}
+    if(returning||restoring){const reason=check();if(reason&&reason!=='weather'&&reason!=='relocation'){endFlight(reason);return;}}
     if(restoring){
-      restoreAge+=dt;const t=restoreAge>=1.2-1e-9?1:restoreAge/1.2;restoreCamera(t*t*(3-2*t));if(t>=1)restoring=false;return;
+      restoreAge+=dt;const t=restoreAge>=restoreSeconds-1e-9?1:restoreAge/restoreSeconds;restoreCamera(t*t*(3-2*t));if(t>=1)restoring=false;return;
     }
     if(returning){
       returnAge+=dt;io.hand(hand);
@@ -110,7 +115,12 @@ export function createKiteSession(game,io,{linked=false,memory={best:0,flights:0
       io.draw(state,wind,hand,time,1-t);
       if(t>=1){
         returning=false;io.hide();
-        restoreFrom.yaw=game.cam.yaw;restoreFrom.pitch=game.cam.pitch;restoreFrom.dist=game.cam.dist;restoreAge=0;restoring=true;restoreCamera(0);
+        restoreFrom.yaw=game.cam.yaw;restoreFrom.pitch=game.cam.pitch;restoreFrom.dist=game.cam.dist;restoreAge=0;
+        // Smoothstep peaks at 1.5x its average speed. Slow a wide landscape orbit
+        // enough that the 6-degree display cap also keeps the avatar in the lens.
+        const gap=Math.abs(Math.atan2(Math.sin(camera.yaw-restoreFrom.yaw),Math.cos(camera.yaw-restoreFrom.yaw)));
+        restoreSeconds=game.isTouch?.()&&game.camera?.aspect>=1?Math.max(1.2,1.5*gap/(Math.PI*.55)):1.2;
+        restoring=true;restoreCamera(0);
       }
       return;
     }
@@ -122,6 +132,7 @@ export function createKiteSession(game,io,{linked=false,memory={best:0,flights:0
     const ground=io.ground(state.x,state.z),top=io.obstacle(spot,state.x,state.z,ground);
     resolveKite(state,dt,ground,top);
     updateKitePose(hold,state,anchor,dt,steer,lineInput,!!io.reducedMotion?.());
+    game.pState.yaw=anchor.yaw; // main's idle rotation and outbound player state share this yaw.
     if(!io.reducedMotion?.()&&launchBack<.18){
       const u=Math.max(0,Math.min(1,(state.time-.18)/.55)),back=.18*u*u*(3-2*u),step=back-launchBack;launchBack=back;
       anchor.x-=Math.sin(anchor.yaw)*step;anchor.z-=Math.cos(anchor.yaw)*step;
