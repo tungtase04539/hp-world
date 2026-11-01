@@ -13,6 +13,7 @@ import { sitAt,standUp } from './ui/bench.js';
 import { makeHumanoid } from './character.js';
 import { createSoloLife } from './life_solo.js';
 import {CHECKINS} from './shared/life2.js';
+import { initBoardBoot } from './act3d/board-boot.js';
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const errors={come_closer:['Đến gần điểm này đã nhá.','Come closer first.'],join_first:['Ngồi vào chỗ trước nhé.','Join first.'],full:['Đủ người rồi, đứng xem nhé.','Full. You can watch.'],illegal_move:['Nước này chưa đúng luật.','Illegal move.'],waiting_opponent:['Đang chờ người cùng chơi.','Waiting for opponent.'],wait_turn:['Chờ đến lượt nhé.','Wait for your turn.'],missed:['Hụt rồi, thử nhịp sau nhé.','Missed. Try the next flight.'],morning_only:['Nhóm tập lúc 5–7 giờ sáng.','Exercise is 05:00–07:00.'],too_fast:['Chậm nhịp một chút nhé.','A little slower.'],insufficient_funds:['Ví chưa đủ tiền.','Insufficient balance.'],next_waypoint:['Đi tới điểm kế tiếp nhé.','Go to the next point.'],walk_slowly:['Đi đủ vòng mới tính nhé.','Walk the whole lap.'],start_exercise:['Bắt đầu bài tập trước nhé.','Start an exercise first.']};
 const awards={cafe_regular:['Khách quen vỉa hè','Sidewalk regular'],garden_chess:['Bạn cờ vườn hoa','Garden chess friend'],morning_rhythm:['Đều nhịp buổi sáng','Morning rhythm'],lake_lap:['Một vòng Tam Bạc','Tam Bạc lap'],shuttle_ten:['Chuyền cầu khéo','Shuttle rally']};
@@ -53,9 +54,11 @@ export function initLife(ctx) {
     }catch{pending=action==='poll'?null:request;return {ok:false,error:'network'};}finally{busy=false;activeAction=null;inFlight=null;release();}
   }
   buildWorld();
-  const api={points:LIFE_POINTS,states,command,open:point=>{active=LIFE_POINTS.find(p=>p.id===point)||null;document.dispatchEvent(new CustomEvent('hp3d:experience-start',{detail:{source:point}}));openActivity('activities',{point});},get active(){return active;}};
+  const api={points:LIFE_POINTS,states,command,focus:pointId=>{active=LIFE_POINTS.find(p=>p.id===pointId)||null;},options,errorText:(code,en)=>errors[code]?.[en?1:0]||(en?'Incomplete: ':'Chưa xong: ')+code,boards:{apiVersion:1,get:solo.boardGet,set:solo.boardSet,record:solo.boardRecord},board3d:null,open:point=>{active=LIFE_POINTS.find(p=>p.id===point)||null;document.dispatchEvent(new CustomEvent('hp3d:experience-start',{detail:{source:point}}));openActivity('activities',{point});},get active(){return active;}};
   ctx.life=api;
   addPose(()=>{
+    if(api.board3d?.active)return api.board3d.pose();
+    if(api.board3d?.suppresses(joinedPoint?.id))return null;
     if(!joinedPoint||!near(ctx.pState.pos,joinedPoint,8))return null;
     const p=joinedPoint,s=states.get(p.id);if(!s||s.you<0||p.kind!=='chess')return null;
     const z=p.z+(s.seat===0?1:-1),y=(ctx.world.footSurfaceY?.(p.x,z,ctx.pState.pos.y)??ctx.surfaceY(p.x,z,ctx.pState.pos.y))-.44;
@@ -63,7 +66,7 @@ export function initLife(ctx) {
   });
   const app={id:'activities',title:{vi:'Hoạt động',en:'Activities'},icon:'assets/uikit/icons/quest.svg',order:35,solo:true,mount};
   registerPhoneApp(app,ctx);
-  addInteraction(pos=>LIFE_POINTS.filter(p=>near(pos,p,3.5)).map(p=>({kind:'life',d:Math.hypot(pos.x-p.x,pos.z-p.z),label:`<b>E</b> — ${document.documentElement.lang==='en'?'Try this':'Thử việc này'}: ${document.documentElement.lang==='en'?p.en:p.vi}`,run:()=>api.open(p.id)})));
+  addInteraction(pos=>LIFE_POINTS.filter(p=>p.kind!=='chess'&&near(pos,p,3.5)).map(p=>({kind:'life',d:Math.hypot(pos.x-p.x,pos.z-p.z),label:`<b>E</b> — ${document.documentElement.lang==='en'?'Try this':'Thử việc này'}: ${document.documentElement.lang==='en'?p.en:p.vi}`,run:()=>api.open(p.id)})));
   let lastPoll=0,lastSound=0,lastN4=0,lastWalk=0;let audioContext=null,rhythmMusic=false;
   function sound(kind,music=false){
     const settings=ctx.audio?.audioSettings?.();
@@ -320,7 +323,7 @@ export function initLife(ctx) {
       body.replaceChildren();bottom.replaceChildren();views={};
       if(!phone.activityOverlay){
         const distance=p=>Math.hypot(p.x-ctx.pState.pos.x,p.z-ctx.pState.pos.z),points=[...LIFE_POINTS].sort((a,b)=>distance(a)-distance(b)),featured=points.find(p=>p.kind==='shuttle');
-        const visit=p=>openActivity('activities',{point:p.id});
+        const visit=p=>p.kind==='chess'?api.board3d.routeOrSit(p.id,phone):openActivity('activities',{point:p.id});
         if(featured){const feature=el('article',undefined,'a4-life-feature'),art=el('div',undefined,'a4-life-art');const image=el('img');image.src='assets/brand/ui3-out/hero-day.webp';image.alt='';image.loading='lazy';art.append(image);art.append(el('span',tr('Gợi ý hôm nay','Today’s suggestion'),'u3-chip u3-chip-glass'));feature.append(art);const caption=el('div',undefined,'a4-life-feature-caption'),copy=el('div');copy.append(el('h3',en?featured.en:featured.vi),el('small',Math.round(distance(featured))+' m · '+tr('Cùng giữ cầu 10 lượt','Keep a ten-pass rally')));caption.append(copy);const tryNow=button(caption,'',()=>visit(featured));tryNow.append(ui3Icon('play',{size:18}),document.createTextNode(tr('Thử ngay','Try now')));tryNow.classList.add('a4-primary');feature.append(caption);body.append(feature);}
         const nearbyHeading=el('div',undefined,'a4-section-heading');nearbyHeading.append(el('h3',tr('Gần bạn','Nearby')));const allMap=button(nearbyHeading,tr('Xem trên bản đồ','View map'),()=>phone.openApp('maps'));allMap.classList.add('a4-inline-link');body.append(nearbyHeading);
         const list=el('div',undefined,'a4-life-list');body.append(list);
@@ -392,20 +395,26 @@ export function initLife(ctx) {
         for(let i=0;i<2;i++){const cup=new THREE.Mesh(new THREE.CylinderGeometry(.045,.035,.12,8),stone);cup.position.set((i-.5)*.25,tabletop,0);root.add(cup);}
       }else if(p.kind==='chess'){
         box(root,1.2,.12,.95,0,.7,0,stone);box(root,.25,.65,.25,0,.33,0,stone);
-        const canvas=document.createElement('canvas');canvas.width=360;canvas.height=400;const c=canvas.getContext('2d');c.fillStyle='#e2c693';c.fillRect(0,0,360,400);c.strokeStyle='#403322';for(let i=0;i<10;i++){c.beginPath();c.moveTo(20,20+i*40);c.lineTo(340,20+i*40);c.stroke();}for(let i=0;i<9;i++){c.beginPath();c.moveTo(20+i*40,20);c.lineTo(20+i*40,380);c.stroke();}c.fillStyle='#e2c693';c.fillRect(21,182,318,36);
-        const board=new THREE.Mesh(new THREE.PlaneGeometry(1,.85),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(canvas),roughness:1}));board.rotation.x=-Math.PI/2;board.position.y=.765;root.add(board);
-        const pieces=[];for(let i=0;i<32;i++){const chip=new THREE.Mesh(chipGeometry,wood),label=new THREE.Mesh(labelGeometry,pieceMats.get('p'));label.rotation.x=-Math.PI/2;label.position.y=.013;chip.add(label);chip.userData.label=label;root.add(chip);pieces.push(chip);}m.pieces=pieces;
-        box(root,.6,.4,.35,0,.2,-1,wood);box(root,.6,.4,.35,0,.2,1,wood);person(0,-1,'sit',true);
+        const ambient=new THREE.Group();ambient.name='board3d_ambient';root.add(ambient);m.ambient=ambient;
+        const canvas=document.createElement('canvas');canvas.width=512;canvas.height=405;const c=canvas.getContext('2d'),scale=512/1.2,pitch=.08*scale,gx=256-4*pitch,gy=202.5-4.5*pitch;c.fillStyle='#B9B4A4';c.fillRect(0,0,512,405);
+        for(let i=0;i<2200;i++){const x=(i*173.31)%512,z=(i*81.73)%405;c.fillStyle=i%2?'rgba(60,58,52,.16)':'rgba(255,255,250,.2)';c.fillRect(x,z,1.4,1.4);}c.fillStyle='rgba(70,64,54,.10)';c.fillRect(256-.37*scale,202.5-.41*scale,.74*scale,.82*scale);
+        for(let pass=0;pass<2;pass++){c.save();c.translate(0,pass?0:1.2);c.strokeStyle=pass?'#3B3934':'rgba(255,255,248,.55)';c.lineWidth=1.7;c.strokeRect(gx-pitch*.25,gy-pitch*.25,pitch*8.5,pitch*9.5);c.beginPath();for(let r=0;r<10;r++){c.moveTo(gx,gy+r*pitch);c.lineTo(gx+8*pitch,gy+r*pitch);}for(let f=0;f<9;f++){c.moveTo(gx+f*pitch,gy);c.lineTo(gx+f*pitch,gy+(f===0||f===8?9:4)*pitch);if(f>0&&f<8){c.moveTo(gx+f*pitch,gy+5*pitch);c.lineTo(gx+f*pitch,gy+9*pitch);}}for(const r of [0,7]){c.moveTo(gx+3*pitch,gy+r*pitch);c.lineTo(gx+5*pitch,gy+(r+2)*pitch);c.moveTo(gx+5*pitch,gy+r*pitch);c.lineTo(gx+3*pitch,gy+(r+2)*pitch);}c.stroke();c.restore();}
+        const boardTexture=new THREE.CanvasTexture(canvas);boardTexture.colorSpace=THREE.SRGBColorSpace;const board=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.95),new THREE.MeshStandardMaterial({map:boardTexture,roughness:.95,emissive:0xffffff,emissiveMap:boardTexture,emissiveIntensity:0}));board.rotation.x=-Math.PI/2;board.position.y=.761;ambient.add(board);
+        const keys=Object.keys(GLYPHS),atlas=document.createElement('canvas');atlas.width=atlas.height=512;const ink=atlas.getContext('2d'),paintFaces=()=>{for(let i=0;i<keys.length;i++){const x=i%4*128,z=Math.floor(i/4)*128;ink.fillStyle='#E8D2A2';ink.fillRect(x,z,128,128);ink.strokeStyle=ink.fillStyle=side(keys[i])==='red'?'#A8261B':'#1E1A18';ink.lineWidth=3;ink.beginPath();ink.arc(x+64,z+64,57,0,Math.PI*2);ink.stroke();ink.font='900 56px "Noto Serif TC Chess",serif';ink.textAlign='center';ink.textBaseline='middle';ink.fillText(GLYPHS[keys[i]],x+64,z+66);}};
+        const tex=new THREE.CanvasTexture(atlas);tex.colorSpace=THREE.SRGBColorSpace;const redrawFaces=()=>{paintFaces();tex.needsUpdate=true;};if(document.fonts?.load){document.fonts.load('900 56px "Noto Serif TC Chess"',keys.map(k=>GLYPHS[k]).join('')).then(redrawFaces);document.fonts.addEventListener('loadingdone',redrawFaces);}else redrawFaces();const geom=new THREE.CylinderGeometry(.034,.034,.022,12);geom.clearGroups();for(let i=0;i<geom.attributes.normal.count;i++)if(geom.attributes.normal.getY(i)<.5)geom.attributes.uv.setXY(i,.03,.03);const cells=new THREE.InstancedBufferAttribute(new Float32Array(64),2);geom.setAttribute('ambientCell',cells);const mat=new THREE.MeshStandardMaterial({map:tex,roughness:.8,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:0});mat.onBeforeCompile=shader=>{shader.vertexShader='attribute vec2 ambientCell;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv=(uv+ambientCell)/4.0;\n#endif\n#ifdef USE_EMISSIVEMAP\nvEmissiveMapUv=(uv+ambientCell)/4.0;\n#endif');};mat.customProgramCacheKey=()=> 'life-stone-discs';
+        const pieces=new THREE.InstancedMesh(geom,mat,32);pieces.userData.noCull=true;pieces.frustumCulled=false;ambient.add(pieces);m.pieces=pieces;m.pieceCells=cells;m.pieceKeys=keys;m.pieceDummy=new THREE.Object3D();
+        box(root,.6,.4,.35,0,.2,-1,wood);box(root,.6,.4,.35,0,.2,1,wood);m.elder=person(0,-1,'sit',true).group;
       }else if(p.kind==='exercise'){for(let i=0;i<5;i++)person((i%2)*1.8-1,Math.floor(i/2)*1.8);}
       else if(p.kind==='shuttle'){
         for(let i=0;i<2;i++)person(Math.cos(i*Math.PI)*2,Math.sin(i*Math.PI)*2);
         m.ball=new THREE.Group();const cork=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),red);m.ball.add(cork);const feathers=new THREE.Mesh(new THREE.ConeGeometry(.12,.25,5),stone);feathers.position.y=.15;m.ball.add(feathers);root.add(m.ball);
       }
     }
-    on('frame',()=>{for(const [id,m]of models)if(m.pieces&&m.root.visible){const board=states.get(id)?.game?.board||initial;if(m.board===board)continue;m.board=board;let k=0;
-      for(let i=0;i<90;i++)if(board[i]){const chip=m.pieces[k++];chip.visible=true;chip.position.set((i%9-4)*.117,.79,(Math.floor(i/9)-4.5)*.087);chip.material=side(board[i])==='red'?red:wood;chip.userData.label.material=pieceMats.get(board[i]);}
-      for(let i=k;i<m.pieces.length;i++)m.pieces[i].visible=false;
+    on('frame',()=>{for(const [id,m]of models)if(m.pieces&&m.root.visible){m.ambient.children[0].material.emissiveIntensity=m.pieces.material.emissiveIntensity=Math.min(.18,Math.max(0,(ctx.dayNight.night-.5)*.36));const board=states.get(id)?.game?.board||initial;if(m.board===board)continue;m.board=board;let k=0;
+      for(let i=0;i<90;i++)if(board[i]){const d=m.pieceDummy,index=m.pieceKeys.indexOf(board[i]);d.position.set((i%9-4)*.08,.773,(Math.floor(i/9)-4.5)*.08);d.rotation.y=side(board[i])==='black'?Math.PI:0;d.updateMatrix();m.pieces.setMatrixAt(k,d.matrix);m.pieceCells.setXY(k,index%4,3-Math.floor(index/4));k++;}
+      m.pieces.count=k;m.pieces.instanceMatrix.needsUpdate=true;m.pieceCells.needsUpdate=true;
     }});
   }
+  api.board3d=initBoardBoot(ctx,{models,now:activityNow});
   return api;
 }

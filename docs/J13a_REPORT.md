@@ -1,0 +1,159 @@
+# J13a — bàn cờ đá 3D
+
+Ngày thực hiện: 31/10–01/11/2026. Bằng chứng: `/work/evidence/j13a/`.
+
+## Phạm vi và base
+
+Bản sao trong hộp bắt đầu ở `0e00339` (`base`), không có object `3df64070` nêu trong đề. So sánh trước/sau, kiểm tra phạm vi và thử nghiệm base dùng `0e00339`; không khẳng định đã kiểm được một object không có trong hộp. Không sửa engine Cờ tướng, server, main, post, audio, input hay các tệp của J13b/J12.
+
+Các tệp thay đổi:
+
+- 16 mô-đun trong `js/act3d/`: boot, tables, seat-state, board-math, fx-data, fx-timeline, seat, board3d, textures, xq-pieces, xq-game, chess-fx, board-sound, board-hud, board-copy, và placeholder chess-game (không có adapter Cờ vua sản phẩm).
+- `css/ui3/board3d.css`; bốn SVG `assets/uikit/activities/ic-co-{tuong,vua}-{24,48}.svg`, giữ path của Claude Design và thêm provenance.
+- `js/life.js`: import/init, API, pose delegate, loại chess khỏi prompt cũ, hành động hai hàng danh bạ, bàn ambient. `js/life_solo.js`: chỉ thêm ba phương thức kho boards vào object trả về. `js/phone/activities.js`: chỉ dòng đặt text tab, giữ nguyên hai nhánh nhãn cũ.
+- Các `tests/j13a_*.test.mjs`, hai fixture `tests/fixtures/j13a_*.mjs`, đầu §10 `KNOWLEDGE.md`, báo cáo này.
+
+Không thêm localStorage key, asset GLB, dependency, symlink hay nội dung trong thư mục cấu hình bị cấm. Các script trình duyệt và ảnh chỉ nằm trong evidence.
+
+## Host API v1
+
+Host, session, adapter, PieceSet, grid, snapshot, kết quả và store công khai dùng `apiVersion: 1`. `validateAdapter` từ chối major khác 1, thiếu phương thức hoặc PieceSet dưới 32 slot. Giữ đủ phương thức hợp đồng: `setPieces`, `animateMove`, `result`, `pickPromotion`, `status`, `announce`, `thinking`, `error`, clock/audio/store/record. Adapter không biết DOM/camera; host không gọi luật để chọn nước.
+
+Tọa độ: +z về ghế 0; file 0 bên trái ghế 0, rank 0 gần ghế 0. Grid Cờ tướng đổi hàng engine bằng `9-floor(cell/9)`. Camera ở phía ghế thực; board yaw đặt nearSide trước người ngồi. Ghế 1 nhìn quân đen gần mình. Cờ vua luôn ghế 0; lựa chọn quân tối quay board π. Trường hợp nhớ Cờ vua nhưng phòng online có người khác giữ Cờ tướng tự mở Cờ tướng và khóa Cờ vua.
+
+Mở rộng tương thích, không bắt J13b triển khai: `xq-game.leave()` ghi receipt cuối trước dispose; `xq-pieces.setOpacity(slot,u)` hỗ trợ fade giảm chuyển động; QA `project(cell)` hỗ trợ chạm canvas bằng tọa độ màn hình. `chess-game.js` chỉ giữ placeholder đúng đề, J13b thay toàn bộ. Fixture 16 hình trụ chỉ nạp khi QA yêu cầu `game:'fixture'`, dùng kiểm mặt bàn gấp, bắt quân đứng và chọn/hủy phong cấp; không phải bộ quân sản phẩm.
+
+Xiangqi giữ nguyên authority LIFE1, options npc/level/clock, request/idempotency và optimistic prediction hiện có. Chênh lệch moveLog liên tục được phát từng ply; mất đoạn thì reconcile toàn bộ. Đáp án NPC có tối thiểu 450 ms trạng thái đang nghĩ sau nước của người chơi. Thành tích chỉ ghi kết quả authority, khóa `point|ply|reason|board`; QA position không ghi thành tích.
+
+## Ghế, camera, input và cleanup
+
+Nhấn E hoặc nút ngữ cảnh trong 3,5 m: poll, chọn ghế, focus LIFE1, đặt pose, rồi tải session. Hai người online đã chiếm bàn mở overlay xem ván. Pose y dùng `footSurfaceY-.44`, z ±1 m như base. Chuyển động không nhấc người khỏi ghế. Pointer capture ở window đứng trước joystick và camera drag; một ray cắt mặt bàn, không raycast quân. Phím mũi tên và Enter/Space dùng cùng đường tap.
+
+Mọi `end(reason)` thu hồi session, input, pose, HUD, camera và FX; không gửi LIFE1. Rời bàn tường minh khi đang chơi Cờ tướng yêu cầu xác nhận và gửi đúng một `leave`. Phone chỉ ẩn HUD; overlay 2D tạm dừng input 3D; clock vẫn dựa trên authority. Các session Cờ vua được lưu qua snapshot/store và adapter resume.
+
+Camera giải theo tỷ lệ chiếm chỗ trong dải trống, clamp 0,6–1,8 m; near giữ 0,3 m. Portrait dùng FOV ngang 50°, FOV dọc đổi theo aspect. PC/landscape dịch hình bàn sang trái. Camera vào ghế ease lift 800 ms; FX không rung camera. `vehfx` chạy trước và trả FOV về nền mỗi frame; host viết FOV sau nó, nên hai cập nhật projection được chấp nhận, không gọi nếu không đổi FOV/offset.
+
+| Viewport | Game | Pitch | FOV dọc | Cự ly m | Fill | Offset X px |
+|---|---|---:|---:|---:|---:|---:|
+| 390×844 | Xiangqi | 62° | 90,521° | 1,05495 | 92% chiều rộng | 0 |
+| 390×844 | Chess | 78° | 90,521° | 0,83784 | 92% chiều rộng | 0 |
+| 844×390 | Xiangqi | 55° | 42° | 1,18047 | 86% chiều cao | 86 |
+| 844×390 | Chess | 71° | 42° | 1,06403 | 86% chiều cao | 86 |
+| 1280×720 | Xiangqi | 52° | 40° | 1,22679 | 80% chiều cao | 112 |
+| 1280×720 | Chess | 68° | 40° | 1,12619 | 80% chiều cao | 112 |
+
+Số thô: `camera.json`; test chiếu lại các góc bàn trong cả hai hướng. Khi rời: khôi phục cam yaw/pitch/dist, FOV nền đọc trước lần viết đầu, xóa view offset, clear pose và lớp CSS.
+
+## Vật liệu, dấu, hiệu ứng và âm thanh
+
+Bàn đá dùng pitch 80 mm, panel 740×820 mm, sông trống. Bàn gỗ 660×660×6 mm, ô 75 mm; hai nửa mở 400 ms và gấp 300 ms trong mép bàn đá. Quân tướng Ø68×22 mm, Tướng cao 26 mm; body và decal face mỗi loại một InstancedMesh. Atlas Hán/Việt dùng font OFL đi kèm, chờ font trước khi vẽ, vẽ lại khi font tải xong. Dấu và bóng tiếp xúc dùng chung một atlas/mesh; selection overlay riêng cho quân đứng. Vật liệu đêm emissive tối đa .18; bảng dấu đổi sang màu đêm.
+
+FX_DATA giữ nguyên schema/giá trị effects.json và có fixture so sánh sâu. Capture/check/win/lose/draw dài 900/1100/2600/2400/900 ms. Dust/paper/line dùng buffer đã cấp; clock FX chung có freeze. PieceSet setPose thuộc host trong animation. Capture hỗ trợ `capture.cell` khác đích (en passant), secondary moves và promotion. Giấy chạm bàn, nghỉ 4 s rồi fade 600 ms. Chữ Baloo 2 800 skew −.12 và banner quay về camera. TIER0 dùng chip/banner/12 mảnh giấy DOM, không thêm draw call FX; reduced motion dùng fade, không lift/slide/pulse/fall, giữ âm thanh và grade.
+
+Thua TIER2–3: `#scene` filter `saturate(.35) brightness(.9)` với transition 900 ms; HUD DOM giữ màu. Không gọi FinalPass.setGrade vì nó dựng lại material. TIER1 chỉ đổi màu vật liệu; TIER0 vignette. Ván nữa/rời bàn trả màu trong 600 ms.
+
+Các synth tự viết, không sample:
+
+| Cue | Công thức |
+|---|---|
+| Clack | 3 biến thể, noise bandpass 1,8–2,6 kHz Q6 trong 6 ms + partial khoảng 1,9/3,1 kHz, lệch pitch ±4% |
+| Slide | 2 biến thể noise lowpass 1–1,2 kHz, 150–200 ms |
+| Topple | Knock trầm, nảy +140 ms −8 dB, +250 ms −14 dB |
+| Chiếu | Một trống sine 70→52 Hz, noise thump, 0,9 s |
+| Gong | Partial ×1/1,47/2,09/2,56/3,18 của 180 Hz, beating chậm, decay 2,5 s; duck nguồn board-gong |
+| Paper | Puff highpass 60 ms, các hạt sột soạt 20 ms trong 0,35 s |
+| Lose | Sáu nốt ngũ cung êm, đi xuống, khoảng 6 s |
+| Draw / fold | Hai nốt nhẹ / tiếng đặt gỗ mềm |
+
+AudioContext dùng chung và tạo lười; resume trước play. Gain SFX = .5×master×sfx, music = master×music; muted/kênh 0 không tạo node. Mọi node disconnect khi ended. `setCue(id,fn|null)` thay synth để gắn bản thu sau này; override gong vẫn duck 2,5 s.
+
+## Kho và tab
+
+`state.boards` nằm trong `hp3d.life.solo.v1`, version vẫn 1, không chạm rooms/progress/awards/receipts. `get/set` clone JSON, tối đa 16 KiB/key; `record` đếm W/L/D từng game và vòng 64 khóa chống trùng. Online chỉ lưu thành tích hiển thị cục bộ, không gửi server.
+
+Tab Bàn cờ đứng thứ ba sau LIFE2, có bàn gần nhất, đường đi, ngồi khi gần và thành tích. Nhãn LIFE2 giữ nguyên vì việc đổi thành “Câu cá & diều” thuộc J12a; dòng dự phòng trong phone/activities.js không bị sửa.
+
+## Kiểm thử và ngân sách
+
+Perft engine nguyên trạng: depth 1 **44**, depth 2 **1.920**, depth 3 **79.666**. Các luật chân ngựa/mắt tượng/sông/cung/pháo/lộ mặt tướng, chiếu bí, bí nước và snapshot lặp đều đạt.
+
+| Lệnh kiểm tra | Base | Sau J13a | Bằng chứng |
+|---|---|---|---|
+| `node --import ./tests/net/register.mjs --test tests/j13a_*.test.mjs` | Chưa có | 80/80 đạt | `logs/j13a-final.log` |
+| Nhóm 9 suite cũ trong đề | 39 đạt / 1 lỗi | 39 đạt / cùng 1 lỗi | `logs/base-targeted.log`, `logs/targeted-final.log` |
+| Toàn bộ `tests/*.test.mjs`, loader và concurrency=1 | 725 đạt / 15 lỗi / 2 skip (742) | 805 đạt / cùng 15 lỗi / 2 skip (822) | `logs/base-exact-full.log`, `logs/full-final.log` |
+| 10.000 bước board/FX thật trong Node có GC | — | −6.560 byte retained, dưới 64 KiB | diagnostic trong `j13a-final.log` |
+
+`tests-comparison.json` xác nhận danh sách lỗi base và cuối giống hệt, không có lỗi mới. Những lỗi được giữ nguyên:
+
+- `act_compact`: thiếu git object `74050a34`.
+- `audio_review`, `npc_talk_runtime`: DOM mock thiếu `dots.append`.
+- `en_polish`: assertion nhãn quest tiếng Anh cũ.
+- Ba bài `ld_invite`: đường ảnh front-door/provenance, assertion PUBLIC_SOLO cũ và thiếu lịch sử `4c29ddead7a2229ed9ee2b3f1d4bd85d262fd481`.
+- `ld_queue_frontage`, `ld_queue_server`: thiếu `ws`.
+- Ba bài rollback `preship_fixset`: thiếu PGlite và `powershell.exe`.
+- `tour_overlay_policy`: đường Chrome Windows không tồn tại.
+- `ui3_brand`: thiếu `sharp`; `wave7_atlas`: canvas mock không có image data cần thiết.
+
+Số thô và lỗi đầy đủ nằm trong các log nêu trên; không sửa/skipping test cũ để làm xanh. CPU SwiftShader chỉ dùng kiểm chức năng và cấu trúc draw calls/triangles, không kết luận FPS hay thời gian khung. Các số đo cấu trúc hiện có (median ba frame cho bàn thường; FX chụp tại mốc đã nêu):
+
+| TIER | Game / trạng thái | Calls | Triangles | Giới hạn |
+|---:|---|---:|---:|---|
+| 0 | Xiangqi, sau hai lượt người/NPC | 4 | 5.062 | ≤5 / ≤6.000 |
+| 3 | Xiangqi, sau hai lượt người/NPC | 4 | 10.054 | ≤6 / ≤16.000 |
+| 3 | Capture 350 ms | 5 | 10.084 | FX +1 call |
+| 3 | Check 400 ms | 6 | 10.054 | FX +2 calls |
+| 3 | Win 1.200 ms | 7 | 10.388 | FX +3 calls, trần +4 |
+| 3 | Lose 1.300 ms | 4 | 10.050 | FX +0 |
+| 3 | Draw 300 ms | 5 | 10.056 | FX +1 |
+| 0 | Cả năm FX | 4 | 5.058–5.062 | FX +0 |
+| 3 | Fixture quân đứng, bàn gấp đã mở | 4 | 826 | Chỉ kiểm host, không phải bộ quân J13b |
+| 3 | Fixture quân đứng, capture | 5 | 860 | Không phải ngân sách bộ quân J13b |
+| 0/3 | Cờ vua đầy đủ | — | — | Claude đo sau gộp J13b |
+
+Các mức triangles khác nhau vì dấu nước trước/chiếu/impact và contact shadow; budget tính group phiên hiện/ẩn bằng hai lượt renderer.render của scene cùng camera, không chạy lại composer/post và không so hai lượt world khác nhau. Bàn gấp thêm một InstancedMesh/draw call. Không có shadow caster ở quân/FX.
+
+Phone portrait: HUD chơi 15,57%; TIER0 check 17,60%, win 24,45%, draw 17,22%; sheet kết quả 24,69%. PC: HUD chơi 4,17%; TIER0 win 11,15%, các FX còn lại dưới 5%. Không ô chơi nào bị HUD che trong tám ảnh gameplay. Kiểm tra thêm 844×390: 30 quân thấy được, không ô ngoài màn hình/che bởi HUD.
+
+Trước sit chỉ có `/js/act3d/board-boot.js` (8.153 byte tại lượt matrix; bản cuối 8.141 byte), không CSS/mô-đun session. First-sit đo 131.964–132.460 byte thô, dưới 220 KiB; số chính xác mỗi profile trong JSON. Không đo thời gian tải bằng CPU.
+
+Ảnh gameplay bắt buộc (điện thoại 390×844, DPR3; PC 1280×720):
+
+| Bàn | Ngày | Đêm |
+|---|---|---|
+| Nhà hát, PC | `xq-chess-opera-day-pc.png` | `xq-chess-opera-night-pc.png` |
+| Nhà hát, phone | `xq-chess-opera-day-phone.png` | `xq-chess-opera-night-phone.png` |
+| Tam Bạc, PC | `xq-chess-lake-day-pc.png` | `xq-chess-lake-night-pc.png` |
+| Tam Bạc, phone | `xq-chess-lake-day-phone.png` | `xq-chess-lake-night-phone.png` |
+
+Các bộ ảnh còn lại:
+
+- `fx-{capture,check,win,lose,draw}-t{0,3}-{phone,pc}.png`: 20 ảnh tại 350/400/1200/1300/300 ms.
+- `fx-capture-reduced-{phone,pc}.png`, `fold-unfold-{phone,pc}.png` tại 200 ms, `fx-standing-capture-{phone,pc}.png`.
+- `marks-selected-pc.png`, `tab-ban-co-{phone,pc}.png`, `xq-chess-opera-day-landscape.png`, `result-lose-{phone,pc}.png`, `fallback-2d-pc.png`, `labels-viet-pc.png`, `promotion-pc.png`.
+
+Ảnh bổ sung tab/result/landscape trên phone được đưa về CSS pixels; bốn ảnh PC bổ sung tab, fallback, nhãn Việt và dấu chọn được giảm còn 960×540 để giữ gói dưới 50 MB. Tám ảnh gameplay, toàn bộ ảnh hiệu ứng/bàn gấp/quân đứng, ảnh phong cấp và kết quả PC giữ nguyên kích thước. `pack-png.mjs` chỉ nén lại IDAT không mất dữ liệu, lưu hash byte đã giải nén trong bằng chứng.
+
+`browser-summary.json` đạt (`pass:true`, `issues:[]`). Cả hai bàn dùng E/nút ngữ cảnh thật, Bắt đầu và chạm canvas `64→1`, chờ NPC rồi `88→71`; mỗi lượt đạt ít nhất bốn ply. Tám ảnh gameplay có 30–31 quân trong khung, không ô chơi bị che hoặc ngoài viewport. Không mở panel toàn màn hình trong lúc chơi/FX. Các ảnh FX có đủ TIER0/TIER3, phone/PC, giảm chuyển động, bàn gấp 200 ms và quân đứng.
+
+Cleanup bằng Rời bàn, teleport, máy ảnh, lên xe và hoạt động khác đều trả FOV 60°, tắt view offset, xóa filter/lớp board3d, bỏ pose và scene phiên, hiện lại bàn ambient/ông cụ. Phone chuyển `hidden` rồi trở lại; fallback 2D chuyển `paused` rồi trở lại. Hủy Rời bàn gửi 0 lệnh; đồng ý gửi đúng 1 `leave`; rời khi chưa vào ván không gửi thêm. Xin thua ghi một kết quả authority; Ván nữa phục hồi màu. Picker phong cấp có bốn nút 44 px, hủy không đi quân, chọn Mã đổi đúng slot.
+
+Bốn profile và các lượt chốt có 0 pageerror/console.error, 0 lỗi HTTP hoặc request thực sự hỏng. Hủy stream `ERR_ABORTED` được ghi riêng, theo quy tắc của `/opt/box/game-shot.mjs`; các lượt chốt còn kiểm `assetFetchLog`, không có URL mà lần tải cuối bị lỗi. Không có request font mới sau khi ngồi. Bản tổng hợp giữ nguyên việc lượt PC cũ dừng do harness bấm lại nút máy ảnh tự mở, và một lượt UI bị SIGTERM; `ui-final-pc3.json` cùng `promotion-final-pc3.json` chứng minh phần kiểm tiếp nối, không sửa raw thành pass. Chi tiết tái lập ở `RUNS.md`.
+
+Kiểm phạm vi trong `scope.json`: 38 tệp hợp lệ, không symlink, engine Cờ tướng và thân lệnh solo byte-for-byte như base; diff LIFE1/phone nằm đúng các vùng được phép. `scoped-existing.diff` và `commit-audit.json` đi kèm. Bằng chứng khoảng 49,7 MB trước đóng gói, dưới 50 MB; log toàn suite cũ được gzip và liệt kê trong `compressed-logs.json`, các log cuối/base chính giữ dạng văn bản.
+
+## Giới hạn và phát hiện trên base
+
+- Solo `leave` của base chỉ đặt joined=false, không kết thúc game; server `leave` trả draw/left. Câu xác nhận có sẵn nói “ván dở tính là thua”. Giữ authority và copy theo đề; không tự ghi một trận thua giả. Cần một việc riêng thống nhất chính sách/copy.
+- Không có server node_modules/PGlite. `server/test/life.test.js`, `life_http.test.js`, `life2.test.js`, `life2_http.test.js`: **run by Claude on the host**. Server không thay đổi.
+- TIER3 chuyển đường asset sang assets đầy đủ, hộp chỉ có lite. Máy chủ QA ánh xạ những URL thiếu sang đúng tệp assets_lite đã cấp và ghi `aliases` trong JSON; không chép asset vào repo. Không chứng nhận hình học world bản full hay multiplayer thật bằng lượt này.
+- Cờ vua local sẽ do J13b cung cấp. Người online khác không thấy ván Cờ vua cục bộ; không xây Western chess PvP.
+- Target ≤1,5 s first sit trên điện thoại thật chưa đo bằng CPU Chromium; cần kiểm trên máy thật. Không dùng thời gian SwiftShader để điều chỉnh perf.
+
+## Tự đánh giá thị giác / design gaps
+
+Geometry, texture, từ ngữ và synth tự làm theo reference; SVG có provenance Claude Design, Phố Cảng, self-made. River được xóa theo quyết định chủ dự án dù ảnh reference cũ có chữ. Các PNG so cạnh reference và trước/sau ambient nằm trong `quality/`: `stone-reference.png`, `faces-reference.png`, `words-reference.png`, `fold-reference.png`, `ambient-before-after.png`, `phone-day-night.png`.
+
+Bàn đá và mặt quân đọc rõ hơn ambient cũ; viền Tướng và glyph giữ được độ đọc trên điện thoại. Vân đá khi nhìn sát còn đều hơn mẫu thiết kế, và thân gỗ chưa có sắc độ phong phú như ảnh tham chiếu mặt quân. Ánh sáng đêm cố ý giữ bàn sáng hơn môi trường nhưng vẫn cần art review trên GPU thật. Ông cụ là mô hình sẵn có của base, còn góc cạnh; không thay nhân vật trong phạm vi này. Chưa thể đánh giá silhouette Cờ vua qua fixture hình trụ: đó là phạm vi J13b. Canvas export dùng tài nguyên hỗ trợ/blob không kèm đủ; đối chiếu định lượng bằng JSON/runtime và đối chiếu hình bằng PNG có sẵn, không tự tạo phong cách khác.
+
+STATUS: GO

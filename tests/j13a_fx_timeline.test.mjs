@@ -1,0 +1,13 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+import reference from './fixtures/j13a_effects.mjs';import {FX_DATA} from '../js/act3d/fx-data.js';
+import {timeline,bezier,popHeight,toppleAngle,createFxClock,sampleCapture,paperHeight,paperLanding,paperOpacity} from '../js/act3d/fx-timeline.js';
+test('design data exact schema',()=>{const p='/work/attach/activities3d/effects/effects.json';assert.deepEqual(FX_DATA,fs.existsSync(p)?JSON.parse(fs.readFileSync(p)):reference);});
+for(const [kind,dur]of [['capture',900],['check',1100],['win',2600],['lose',2400],['draw',900]])test('timeline '+kind,()=>{
+ for(let tier=0;tier<4;tier++)for(const reduce of [false,true]){const t=timeline(kind,tier,reduce,'chess'),d=FX_DATA.effects[kind];assert.equal(t.durationMs,dur);assert.deepEqual(t.frames,reduce&&d.reducedMotion||d.frames);const expected=t.frames.filter(f=>f.sound).map(f=>({t:f.t,id:f.sound}));if(reduce)for(const f of d.frames)if(f.sound&&!expected.some(s=>s.id===f.sound))expected.push({t:f.t,id:f.sound});assert.deepEqual(t.sounds,expected.sort((a,b)=>a.t-b.t));assert.equal(t.dom,tier===0);}
+});
+test('particle tiers and resting reduced paper',()=>{assert.deepEqual([0,1,2,3].map(t=>timeline('capture',t).particles.woodDust),[0,5,10,16]);assert.deepEqual([0,1,2,3].map(t=>timeline('win',t).particles.confetti),[0,30,72,120]);assert.equal(timeline('win',3,true).particles.confetti,14);assert.equal(timeline('win',0,true).particles.confetti,0);});
+test('bezier endpoints and monotone motion',()=>{assert.equal(bezier(0,.2,.8,.2,1),0);assert.equal(bezier(1,.2,.8,.2,1),1);let last=0;for(let i=0;i<=100;i++){const b=bezier(i/100,.2,.8,.2,1);assert.ok(b>=last);last=b;}});
+test('ballistic apex and damped topple',()=>{assert.ok(Math.abs(popHeight(117)-.06)<.01);assert.equal(popHeight(420),0);assert.equal(toppleAngle(0),0);assert.equal(toppleAngle(1),Math.PI/2);assert.ok(toppleAngle(.78)<Math.PI/2);assert.ok(Math.abs(toppleAngle(1,true)-Math.PI/15)<1e-8);});
+test('shared freeze and capture sample',()=>{let now=0;const c=createFxClock(()=>now);now=350;assert.equal(c.time(),350);c.freeze(100);now=900;assert.equal(c.time(),100);c.freeze(null);assert.equal(c.time(),900);const out=new Float64Array(4);sampleCapture(350,false,out);assert.ok(out[2]>.04);});
+
+test('each confetti piece rests for four seconds then fades for 600ms',()=>{for(const vy of [1.2,1.4,1.6]){const land=paperLanding(vy);assert.ok(Math.abs(paperHeight(land,vy))<1e-6);assert.equal(paperOpacity(land+3.99,land),1);assert.ok(Math.abs(paperOpacity(land+4.3,land)-.5)<1e-6);assert.equal(paperOpacity(land+4.61,land),0);}assert.equal(paperOpacity(.075,0,true),.5);});
