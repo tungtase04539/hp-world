@@ -1,3 +1,20 @@
+## 2026-11-01 A5 — tên nhóm và kiểm thương hiệu
+
+- `tools/ci_brand_grep.mjs` quét đệ quy mọi `js/**/*.js`, trừ nguồn denylist `brands.js` và bảng biển sinh `shopsigns.js`. Lấy nguyên luật từ `BRAND_MAP` + `BRAND_WATCH`, bổ sung alias nội bộ trong `tools/data/brand_denylist_extra.json`; tên loại thay thế của chính BRAND_MAP được phép. Ranh giới chữ/số/dấu Unicode, không phân biệt hoa thường, chuẩn hóa NFC, `_` tách token và nối tên nhiều từ. Dùng chỉ số match (`d`) để kiểm ranh giới, tránh regex lookbehind khổng lồ trên các dòng dữ liệu mã hóa.
+- Baseline chỉ được thu nhỏ: một dòng safety-net `_BRAND` nguyên văn trong atlas do A6 sở hữu; tool ghim SHA-256 để không thể mở rộng miễn trừ bằng JSON. Trùng dòng ở chỗ khác vẫn trượt; dòng baseline biến mất thì phải xóa mục. Hit này báo `chờ A6`, không tính lỗi. `--json` lưu bằng chứng; `--root <snapshot>` kiểm mã base bằng cùng luật hiện hành.
+- Alias extra chỉ giữ tên chưa khớp nguồn chính; bỏ mục lặp không đổi tập hit. Sau A5 còn 117 regex, 221 watch và 8 alias; scan nghiêm còn 153 dòng lỗi ngoài phần được sửa, không dùng baseline để che chúng.
+- A5 đổi tên nhóm/tên hằng/tên biến nhận diện sang công năng + vị trí và đổi các màu nhận diện sang xanh xám/xanh ngọc trầm/đỏ đất. Giữ tên chứa `bank`/`hospital` ở công sở để `cellsink.nameKind()` vẫn giữ loại civic; tránh `karaoke` vì regex cũ bắt nhầm đoạn `rao`, và `supermarket` vì phân loại cũ bắt `market` thành chợ. Các nhóm trước đây chưa có mã hero dùng `hospital`, `congty_taichinh`, `electronics`, `thuongmai` để không vô tình kích hoạt một luật gỡ nhà mới.
+- Snapshot hộp `ece9f21` không có ref `noibo` hay object `3df64070`. Grep toàn cây còn phát hiện tên ở các tệp ngoài phạm vi A5, hai comment trong atlas A6 được bảo vệ, cùng token kỹ thuật trùng tên hãng. KHÔNG thêm các dòng ấy vào baseline. Xem `docs/A5_REPORT.md` và `/work/evidence/a5/` để phân biệt lỗi base/phạm vi với kết quả đã kiểm.
+
+## 2026-11-01 A5 — bồn hoa và bồn cây thủ tục
+
+- `js/flowerbeds.js` thay mô hình hoa cũ bằng bó vỉa đá cao 0,15 m, đất, viền bụi xén 0,26 m, hai thẻ hoa chéo + một thẻ tán. Nét hoa đỏ/hồng/vàng, tâm sẫm, lá và đá đều tự vẽ canvas 256×256; không ảnh/mô hình ngoài. Giữ các tâm/đường kính cũ, nâng chân bồn giữa lên mặt sân +0,16 m để đất không bị lối lát xuyên qua.
+- TIER 0–1: tối đa 792 tam giác/bồn hoa lớn; TIER 2–3: 2.940 (kể cả impostor trong vùng chuyển). Các footprint thật đều dưới 400 tam giác/m². Một InstancedMesh mỗi loại phần trên tất cả bồn, tối đa 6 loại; cây tròn sân nhà thờ dùng chung đá/đất, thành cao 0,38 m + bụi xén.
+- 268 footprint thực tế (245 bồn hoa + 23 bồn cây): mật độ cực đại 59,01 tam giác/m² ở TIER 0–1 và 146,71 ở TIER 2–3. Canvas bù tỷ lệ thẻ rộng/thấp để cánh hoa tròn; vật liệu Lambert nhận nắng/bóng, fill màu thấp giữ nét hoa và viền đá ban đêm.
+- Chuyển LOD bằng dither bù nhau, smoothstep 48–60 m, không phụ thuộc đồng hồ/chuyển động; ngoài 60 m chỉ đĩa 24 tam giác. `scene.onBeforeRender` nối hook cũ và nén đồng thời ma trận/palette/tâm bồn TRƯỚC upload GPU; `noCull`/`dyn` tránh hệ cull chung và gộp tĩnh sửa batch.
+- Node: `node --test tests/a5_flowerbeds.test.mjs` không cần npm; fixture canvas chỉ kiểm hợp đồng/kích thước, chất lượng nét vẽ phải kiểm bằng Chromium. QA đọc `__hp.world.flowerbeds.stats`; bật/tắt cả `group.visible` để lấy chênh lệch số draw call/tam giác, không đo FPS trên SwiftShader.
+- Đếm hình học TIER 3 ngay sau `renderer.render(scene, camera)` của world, trước các pass hậu kỳ: đọc `renderer.info.render` cuối frame chỉ thấy tam giác toàn màn hình. Trung vị ba frame bật/tắt ở góc công viên: TIER 1 thêm 5 call/18.894 tam giác, TIER 3 thêm 5 call/44.694 tam giác, bằng đúng tổng phần đang vẽ.
+
 ## 2026-11-01 J2FFF — sửa tên đường thật, dấu thanh và câu đếm
 
 - Bộ dò địa chỉ lập `STREET_STARTS` một lần cho **mọi tên nhiều từ** trong `ADDRESS_STREET_NAMES`, tra trước household/stop word. Không đổi nguồn tự biên soạn, không thêm tên để khớp câu thử, không dùng một từ đơn lẻ làm bằng chứng danh mục. `Trần Phú`, `Tô Hiệu`, `Văn Cao`, `Hai Bà Trưng` viết thường được nhận; `hai bà trưng` phải được thử như tên trước khi nuốt thêm từ số.
