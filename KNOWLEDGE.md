@@ -1929,6 +1929,12 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-11-01 A1 — preview HUD và nước:** `.scene` trong `css/uikit-hud.css` dùng hero-day UI3 đã phát hành, cover + neo center 55% như trang đầu; không đổi cảnh game. Giữ fullbleed do provenance/test ngoài phạm vi còn yêu cầu. `tools/waterbfs.mjs` chỉ đổi nơi ghi PNG sang `HPW_DEBUG_DIR || os.tmpdir()`, tự tạo thư mục, giữ nguyên stdout và phép flood; không sinh `water_debug.png` ở gốc repo. Ảnh đối chứng và checksum nước nằm dưới `/work/evidence/a1/`, ảnh ghép preview ở `/work/evidence/quality/`.
+
+- **2026-11-01 A1 — dọn 2D có đối chứng:** bỏ 53 tệp, 4.074.191 byte: 18 art-1/2/3 WebP/AVIF, 32 logo cũ không có người dùng, mark-2/3 WebP và nguồn `img_bacho.jpg`. Manifest bỏ 52 entry; giữ nguyên `nhahat_portrait.jpg` và module Nhà hát. Giữ logo-1-light do generator còn đọc; giữ mark F3, icons, fullbleed và toàn bộ uikit art do HTML/JS/PWA, QA, catalog, provenance hoặc test còn tham chiếu (không cố đạt 13,6 MB bằng cách phá phụ thuộc). Đã so byte và SHA256 các bản gzip trước khi xóa; 56 nguồn/derivative (gồm mark PNG lossless 1024 và bộ logo-1 dark/light/mono SVG + PNG 1520) ở `/work/evidence/art-source/`, chuyển trên host tới `hp-world-work/phaseD/art-source/<file>`; provenance đã trỏ nơi lưu này. Master PNG d7-art-1/2/3 vốn ở ngoài repo, không được cấp cho hộp; bảo toàn tất cả derivative đang có, không nhận chúng là master. Chi tiết tệp/cỡ/bằng chứng: `docs/A1_REPORT.md`.
+
+- **2026-11-01 A1 — guard phát hành GLB:** `tools/release_ban.json` giữ bền 13 ID bản quyền, tự cộng `IP_REMOVED` và sáu `LM_REPLACES` đọc từ văn bản registry; `flowerbed_a` chỉ ở `pending`, vẫn phát hành tới A5. `releaseGlbUrls(read)` chỉ dùng cho release; kiểm kho vẫn kiểm mọi URL/full+lite để QA `?lmproc=off` còn hoạt động ở pin. Build kiểm toàn bộ danh sách đầu ra (kể cả manifest chèn GLB, lite, `.partN`) và từ chối bằng `TỪ CHỐI: … bị cấm phát hành (…)`; thiếu/hỏng policy cũng từ chối. Sau build, `node tools/check_assets.mjs --release [--out <dist>]` kiểm cây tệp thực tế trước khi kiểm kho. Không thay loader hoặc cảnh. Hồi quy A1: 8/8 đạt, test mới thất bại trên checkout base hộp `ef3aa82` (bản sao tonghop `3df64070`, object gốc không được cấp). Bằng chứng: `/work/evidence/a1/`; dọn 2D và nguồn lưu ngoài repo được ghi tiếp ở cùng mục theo commit tương ứng.
+
 - **2026-10-29 M-RELC G2 follow-up:** FIX-ACT removes the invented bait denominator; both G2 browser harnesses must wait for the actual quantity5 after the purchase receipt, retaining wallet/inventory assertions. FIX-INPUT must wait for the asynchronous startup story to mount before opening its quest menu, so startup cannot hide the menu under test. Keep failed attempts and reruns in separate external evidence directories.
 
 - **2026-10-29 M-RELC QA:** Merge fix-act, fix-chess, fix-helmet and fix-build sequentially with no-ff, preserving PUBLIC_SOLO and prior integrations. Preship FIX-SET must observe the actual Jump input edge at pointerdown, with joystick still held, rather than requiring a synthetic click. FIX-INPUT repeats all five second-finger actions by day and night. OUT acceptance reads the artifact's public-solo mode; do not change the released artifact to manufacture an online fixture. UI3-PERF-MAP `--functional` retains map/route/resize assertions while omitting metrics, tracing and profiling; use the browser's actual tier for touch backing size. Isolated merge QA uses external phaseD/relc-evidence, gpulock plus .sh and ports17640–17679. No performance measurement, push or deployment.
@@ -2779,7 +2785,7 @@ Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn;
 - **2026-10-23 (LMPROC ĐỢT 2 — TÍCH HỢP + ĐO + PHẢN BIỆN, nhánh `lm2`):** gộp `--no-ff` 5 nhánh builder `lm2-nhatho`, `lm2-ga`,
   `lm2-chuahang`, `lm2-nhnn`, `lm2-nhahat` (xung đột chỉ ở dòng registry — giữ cả 5). **BẬT CẢ 5** (`LM_MODULES` nhatho/ga/chuahang/
   nhnn/nhahat); `buudien` vẫn null (builder không báo xong — nhánh `lm2-buudien` chưa gộp, chưa kiểm). Ngoại lệ ảnh
-  `assets/nhahat_portrait.jpg` (chân dung Bác = ảnh đã dập trong nhahat.glb, chủ dự án chấp nhận rủi ro) GIỮ trong manifest + test.
+  `assets/nhahat_portrait.jpg` (chân dung Bác = ảnh đã dập trong nhahat.glb, chủ dự án chấp nhận rủi ro) GIỮ trong manifest + test. Nguồn `img_bacho.jpg` đã lưu ngoài repo tại `hp-world-work/phaseD/art-source/img_bacho.jpg` (A1, 01/11/2026).
   `_signTextAllowedDoc` ghi lý do "NGÂN HÀNG NHÀ NƯỚC"/"CHÙA DƯ HÀNG" (tên chính thức). **Sửa sau đo**: `operaBannerAtlas()` hoãn vẽ
   chữ sang `requestIdleCallback` (Nhà hát tự dựng gọi atlas trong bước dựng ⇒ +57 ms trước hpReady; GLB cũ gọi sau khi nạp).
   **Số đo** (ảnh/bảng ngoài repo `w2/lm2int/`):
@@ -2873,7 +2879,7 @@ Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn;
   công đặc ô sắt, cửa sổ trán tam giác, 2 nhịp bên + lan can mái + bình, cánh thấp 6 m + lan can mái + mái hắt sắt hông, sân thềm
   + 6 bậc (bỏ "thảm" bệ 15,8 m của GLB — ảnh thật bậc ngay chân bệ cột), khán phòng 2 tầng cửa sổ có mũ + mái đá xám, khối sau 2
   tầng 5×6 nhịp (tạp dề + mũ cửa + trụ áp + gờ tầng + tường mái + mái hông xám). `suppress` gỡ `lm_opera_plinth/steps/rear` +
-  `masses: 'all'`. **Chân dung:** `assets/img_bacho.jpg` CHÍNH LÀ ảnh nguồn đã dập vào texture GLB (§10 2026-07-05 (c)) ⇒ dùng
+  `masses: 'all'`. **Chân dung:** `hp-world-work/phaseD/art-source/img_bacho.jpg` (nguồn ngoài repo từ A1, 01/11/2026) CHÍNH LÀ ảnh nguồn đã dập vào texture GLB (§10 2026-07-05 (c)) ⇒ dùng
   bản thu nhỏ đều 512 px `assets/nhahat_portrait.jpg` (77 KB, +include pages_manifest) thay vì cắt từ emissive GLB (đã thử
   `ortho` + bilinear + vá đường nối chart: 2,8 × 3,92 m, nhưng atlas Meshy vỡ ~20 mảnh ⇒ vệt nối + râu vỡ hạt; ảnh nguồn sạch, cùng
   màu). `tests/pages/build_pages.test.mjs` cấm mọi .jpg phát hành ⇒ thêm NGOẠI LỆ ĐÍCH DANH `PHOTO_OK` chỉ cho tệp này (chờ chủ dự án duyệt). Vật liệu như GLB: Lambert nền 0x181716 + emissive = ảnh; khung 2,8 × 3,92 m tại y 7,83–11,75 (đúng vị trí GLB).
@@ -9119,7 +9125,7 @@ Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn;
   (1) LÀM PHẲNG HÌNH HỌC vùng bảng ảnh: mọi đỉnh trong hộp khung (x ±0.108, y −0.075..0.235,
   z 0.27..0.54) → z=0.41 — lưới Meshy vốn có gờ nổi 3D theo bake cũ, chỉ phẳng normal map là
   chưa đủ; (2) đo khung thật từ blue-frame bake gốc → thu plate về halfW 0.108 (trước 0.135 =
-  tràn khung 23%); (3) phát hiện assets/img_bacho.jpg bị LỖI vết mực đen ở râu/cổ áo →
+  tràn khung 23%); (3) phát hiện hp-world-work/phaseD/art-source/img_bacho.jpg (nguồn ngoài repo từ A1) bị LỖI vết mực đen ở râu/cổ áo →
   thay bằng bản chính thức Commons "Ho Chi Minh - 1946 Portrait (cropped).jpg" 1820×2560
   (đen trắng, nguyên gốc, không chỉnh sửa). Script: scratchpad bake2.mjs. Muốn bản MÀU:
   chủ dự án gửi ảnh màu sạch rồi chạy lại bake2 (đổi tỉ lệ PH theo ảnh).
@@ -9167,7 +9173,7 @@ Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn;
   QUY TRÌNH đối chiếu: tools render mapdata PNG + tải tile OSM cùng bbox rồi so bằng mắt.
 - **2026-07-03 (d)**: CHÂN DUNG CHỦ TỊCH HỒ CHÍ MINH trên Nhà hát lớn: thay hình AI méo bằng ảnh
   chính thức nguyên bản (tấm phẳng phủ đè, đúng tỉ lệ). QUY TẮC: chân dung/quốc kỳ/hình nhạy cảm
-  KHÔNG BAO GIỜ dùng bản do AI sinh — luôn phủ ảnh gốc (assets/img_bacho.jpg).
+  KHÔNG BAO GIỜ dùng bản do AI sinh — luôn phủ ảnh gốc (hp-world-work/phaseD/art-source/img_bacho.jpg (nguồn ngoài repo từ A1)).
   3 trường học thật (THPT Ngô Quyền GLB từ ảnh cổng thật; 2 THCS dựng khối chữ U + bảng tên,
   chưa có ảnh kiến trúc đạt chuẩn). mapdata thêm TREES (211 cây thật OSM) + PARKS (35 công viên)
   → trồng cây đúng vị trí thật + tô cỏ công viên + rải cây trong công viên. Trường = khuôn viên

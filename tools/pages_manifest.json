@@ -247,78 +247,6 @@
       "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
     },
     {
-      "glob": "assets/brand/art-1-mobile.avif",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/art-1-mobile.webp",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/art-1-square.avif",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/art-1-square.webp",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/art-1-wide.avif",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/art-1-wide.webp",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/art-2-mobile.avif",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/art-2-mobile.webp",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/art-2-square.avif",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/art-2-square.webp",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/art-2-wide.avif",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/art-2-wide.webp",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/art-3-mobile.avif",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/art-3-mobile.webp",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/art-3-square.avif",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/art-3-square.webp",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/art-3-wide.avif",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/art-3-wide.webp",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
       "glob": "assets/brand/avatar.png",
       "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
     },
@@ -359,22 +287,6 @@
       "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
     },
     {
-      "glob": "assets/brand/logo-1-dark-1520.png",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/logo-1-dark-380.png",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/logo-1-dark-760.png",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/logo-1-dark.svg",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
       "glob": "assets/brand/logo-1-light-1520.png",
       "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
     },
@@ -391,127 +303,7 @@
       "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
     },
     {
-      "glob": "assets/brand/logo-1-mono-1520.png",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/logo-1-mono-380.png",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/logo-1-mono-760.png",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/logo-1-mono.svg",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/logo-2-dark-1520.png",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/logo-2-dark-380.png",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/logo-2-dark-760.png",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/logo-2-dark.svg",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/logo-2-light-1520.png",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/logo-2-light-380.png",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/logo-2-light-760.png",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/logo-2-light.svg",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/logo-2-mono-1520.png",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/logo-2-mono-380.png",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/logo-2-mono-760.png",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/logo-2-mono.svg",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/logo-3-dark-1520.png",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/logo-3-dark-380.png",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/logo-3-dark-760.png",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/logo-3-dark.svg",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/logo-3-light-1520.png",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/logo-3-light-380.png",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/logo-3-light-760.png",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/logo-3-light.svg",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/logo-3-mono-1520.png",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/logo-3-mono-380.png",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/logo-3-mono-760.png",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/logo-3-mono.svg",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
       "glob": "assets/brand/mark-1.webp",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/mark-2.webp",
-      "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
-    },
-    {
-      "glob": "assets/brand/mark-3.webp",
       "why": "D7: original brand derivative; provenance in docs/brand/D7.md; no raw source images"
     },
     {
@@ -2222,11 +2014,14 @@
         }
       ],
       "why": "D9 owner-authorized Supabase/Google identity flow: exact bounded authentication phrases; no image provenance exemption."
-    }
-    ,{
+    },
+    {
       "path": "assets/fonts/LICENSES/noto-serif-tc-OFL.txt",
       "tokens": [
-        {"text": "Google", "maxHits": 1}
+        {
+          "text": "Google",
+          "maxHits": 1
+        }
       ],
       "why": "OFL license attribution required for bundled font."
     }

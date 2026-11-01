@@ -11,7 +11,8 @@
 //  1. Chép CHỈ các tệp khớp tools/pages_manifest.json "include" (đọc manifest từ CHÍNH commit đó). Mã .js/.css/.html được GỠ
 //     CHÚ THÍCH bằng esbuild (lib/ giữ chú thích giấy phép) — releaseText/stripHtml bên dưới.
 //  2. Thêm GLB từ object git của commit ASSETS_SHA (js/assets.js; nhánh assets-storage): tập URL y như tools/check_assets.mjs
-//     (tools/asset_urls.mjs) TRỪ IP_REMOVED; mỗi URL cả assets/x.glb lẫn assets_lite/x.glb.
+//     (tools/asset_urls.mjs) TRỪ release_ban.json ids, IP_REMOVED và LM_REPLACES; pending vẫn giữ.
+//     Mỗi URL cả assets/x.glb lẫn assets_lite/x.glb; kiểm cấm lần nữa trên TOÀN BỘ danh sách đầu ra.
 //     Bản gốc trong OVERSIZE (js/assets.js) → phát hành dưới dạng assets/x.glb.part0…partN: cắt NGUYÊN BYTE của blob (không nén
 //     lại), mỗi phần GLB_PART_BYTES (đọc từ js/glbparts.js của CHÍNH commit — cùng hằng số client dùng để nối), phần cuối là phần
 //     còn lại; kiểm tổng = cỡ blob, part0 bắt đầu bằng magic glTF và header length = cỡ blob (verifyParts). Lite không chia.
@@ -34,7 +35,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { collectGlbUrls, parseAssetsSha, parseIpRemoved, parseOversize, parseGlbPartBytes, splitPlan, GLB_PARTS_FILE, liteOf } from './asset_urls.mjs';
+import { collectGlbUrls, releaseGlbUrls, releaseBanReasons, releaseBanReason, releaseBanErrors, parseAssetsSha, parseIpRemoved, parseOversize, parseGlbPartBytes, splitPlan, GLB_PARTS_FILE, liteOf } from './asset_urls.mjs';
 import { isAllowedSignText } from './pano_loop/sign_generic.mjs';
 import { assertProductionState } from './audio_production_gate.mjs';
 import { checkReleaseAssetRefs } from './release_asset_refs.mjs';
@@ -144,8 +145,8 @@ export function selectFiles(paths, rules) {
 }
 
 // entries: [{path, size}] (bản dựng cuối, gồm GLB + tệp sinh) → danh sách lỗi
-export function checkOutput(entries, rules) {
-  const errs = [];
+export function checkOutput(entries, rules, releaseBans = new Map()) {
+  const errs = releaseBanErrors(entries.map(e => e.path), releaseBans);
   if (entries.length > rules.limits.maxFiles) errs.push(`${entries.length} tệp > giới hạn ${rules.limits.maxFiles}`);
   const seen = new Set();
   for (const e of entries) {
@@ -544,6 +545,12 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   if (signBaseline === null) signBaseline = byPath.has(SIGN_BASELINE_PATH) ? JSON.parse(show(SIGN_BASELINE_PATH)) : { files: {} };
   rules.signBaseline = parseSignBaseline(signBaseline);
   const errors = [];
+  let releaseBans = new Map(), releaseUrls = [], skippedRelease = [];
+  try {
+    releaseBans = releaseBanReasons(show);
+    releaseUrls = releaseGlbUrls(show);
+    skippedRelease = collectGlbUrls(show).filter(u => releaseBanReason(u, releaseBans));
+  } catch (e) { errors.push(e.message); }
   // Audio metadata lives on the code branch; approved recordings are copied from
   // the independently pinned audio storage tree when production is enabled.
   let audioManifest = null;
@@ -606,8 +613,8 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
           }
         }
       }
-      for (const u of collectGlbUrls(show)) {
-        if (ipRemoved.has(u)) { skippedIp.push(u); continue; }
+      skippedIp = skippedRelease.filter(u => ipRemoved.has(u));
+      for (const u of releaseUrls) {
         for (const p of [u, liteOf(u)]) {
           const e = aTree.get(p);
           if (!e) { errors.push(`${p} thiếu ở ASSETS_SHA ${aSha} (chạy node tools/check_assets.mjs)`); continue; }
@@ -716,9 +723,12 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
     if (/\.(js|html)$/.test(e.path)) signLiterals[e.path] = signFindings(e.path, orig, { ...rules, signBaseline: new Map() }, e.kind === 'code' ? check : null).fresh;
   }
   // giới hạn + cấm trên TOÀN BỘ đầu ra (sau khi gỡ chú thích — cỡ tệp là cỡ phát hành)
-  errors.push(...checkOutput(plan, rules));
+  errors.push(...checkOutput(plan, rules, releaseBans));
   const refs = checkRefs(text, all);
-  const assetRefs = checkReleaseAssetRefs(assetText, all, { ipRemoved: ipRemoved || new Set(),
+  // Loader literals remain for local QA (?lmproc=off); these URLs are intentionally absent from releases.
+  const assetRefs = checkReleaseAssetRefs(assetText, all, { ipRemoved: new Set([
+    ...(ipRemoved || []), ...[...releaseBans.keys()].map(id => `assets/${id}.glb`), ...skippedRelease,
+  ]),
     internalAudio: byPath.has('content/audio/manifest.json') && JSON.parse(show('content/audio/manifest.json')).production === false });
   errors.push(...assetRefs.missing.filter((e) => !( !withCityx && /content\/cityx\//.test(e) )));
   // CITYX is a deliberate QA-only payload. The runtime probes its manifest
@@ -729,7 +739,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   // tệp mã không ai tham chiếu (thông tin — có thể là mã chết hoặc nạp theo cách bộ quét không thấy, vd. register('./sw.js'))
   const unreferenced = plan.filter((e) => e.kind === 'code' && /\.js$/.test(e.path) && !refs.reached.has(e.path)).map((e) => e.path);
 
-  return { sha, repo, assetsSha: aFull, plan, errors, skippedIp, split, partBytes, unreferenced, provenance, provenanceHits, signKnown, signLiterals, rules, assetRefs };
+  return { sha, repo, assetsSha: aFull, plan, errors, skippedIp, skippedRelease, split, partBytes, unreferenced, provenance, provenanceHits, signKnown, signLiterals, rules, assetRefs };
 }
 
 // Kiểm cách chia một blob GLB (Buffer) theo parts = splitPlan(…): các khoảng liền nhau từ 0, tổng = cỡ blob, mỗi phần ≤ maxBytes,
@@ -809,7 +819,7 @@ export function buildPages({ repo = repoRoot(), commit = 'HEAD', out = DEFAULT_O
   }
   fs.rmSync(path.join(out, '.hpw_pages_tmp'));
   const summary = summarize(p.plan);
-  fs.writeFileSync(marker, JSON.stringify({ sha: p.sha, assetsSha: p.assetsSha, builtAt: new Date().toISOString(), summary, skippedIp: p.skippedIp, partBytes: p.partBytes, split: p.split, provenance: p.provenance, provenanceHits: p.provenanceHits, signKnown: p.signKnown, files: p.plan.map((e) => [e.path, e.size]) }, null, 1));
+  fs.writeFileSync(marker, JSON.stringify({ sha: p.sha, assetsSha: p.assetsSha, builtAt: new Date().toISOString(), summary, skippedIp: p.skippedIp, skippedRelease: p.skippedRelease, partBytes: p.partBytes, split: p.split, provenance: p.provenance, provenanceHits: p.provenanceHits, signKnown: p.signKnown, files: p.plan.map((e) => [e.path, e.size]) }, null, 1));
   return { ...p, out, summary };
 }
 
