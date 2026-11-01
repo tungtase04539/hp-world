@@ -675,7 +675,10 @@ export async function openEvidence(gzFile, outDir, { key = null, maxFileMb = OPE
   // key: chuỗi hoặc mảng (mọi khoá của kho) — thấy BẤT KỲ khoá nào ⇒ từ chối
   const maxFile = maxFileMb * 2 ** 20, maxTotal = maxTotalMb * 2 ** 20, KS = (Array.isArray(key) ? key : [key]).filter(Boolean).map((x) => Buffer.from(x));
   const K = KS.length ? KS : null, KL = K ? Math.max(...K.map((x) => x.length)) : 0, hasK = (b) => K.some((x) => b.includes(x));
-  const files = [], dirs = [], skipped = []; let total = 0, entries = 0;
+  // 01/11 (J13a): tar của hộp có thể ghi CÙNG một tên hai lần (thêm thư mục chồng nhau) ⇒ theo luật tar, bản SAU thắng (dups đếm).
+  // Hai tên chỉ khác hoa/thường (J13a: PROGRESS.md + progress.md) ⇒ giữ bản ĐẦU, bản sau vào skipped, kể cả trên hệ tệp phân biệt
+  // hoa/thường — không bao giờ ghi đè (seen: tên thường hoá → tên gốc).
+  const files = [], dirs = [], skipped = [], seen = new Map(); let total = 0, entries = 0, dups = 0;
   const src = fs.createReadStream(gzFile), gz = zlib.createGunzip(); src.on('error', (e) => gz.destroy(e)); src.pipe(gz);
   const it = gz[Symbol.asyncIterator]();
   let buf = Buffer.alloc(0), eof = false;
@@ -704,10 +707,22 @@ export async function openEvidence(gzFile, outDir, { key = null, maxFileMb = OPE
         return fail(`tên mục lạ ${JSON.stringify(clean(name)).slice(0, 120)} (phải nằm dưới evidence/)`);
       if (size > maxFile) return fail(`${clean(name).slice(0, 120)}: ${size} byte > trần ${maxFileMb} MB/tệp`);
       if ((total += size) > maxTotal) return fail(`tổng giải nén > trần ${maxTotalMb} MB`);
-      const why = checkPath(name);
+      let why = checkPath(name);
       const pad = Math.ceil(size / 512) * 512;
+      if (!why) {
+        const low = name.toLowerCase(), prev = seen.get(low);
+        if (prev !== undefined && prev !== name) why = `trùng tên khác hoa/thường với ${clean(prev).slice(0, 120)} — giữ bản đầu`; // không ghi đè
+        else {
+          if (prev === name && type !== 0x35) { // cùng tên y hệt: chỉ thay tệp thường do chính bộ giải này vừa ghi
+            const p = path.join(outDir, name), s = fs.lstatSync(p);
+            if (!s.isFile() || s.isSymbolicLink()) return fail(`trùng tên với mục không phải tệp: ${clean(name).slice(0, 120)}`);
+            fs.rmSync(p); files.splice(files.indexOf(name), 1); dups++;
+          }
+          seen.set(low, name);
+        }
+      }
       if (why) { if (skipped.length < 200) skipped.push(`${clean(name).slice(0, 160)}: ${why}`); }
-      else if (type === 0x35) { fs.mkdirSync(path.join(outDir, name), { recursive: true }); dirs.push(name); }
+      else if (type === 0x35) { fs.mkdirSync(path.join(outDir, name), { recursive: true }); if (!dirs.includes(name)) dirs.push(name); }
       else {
         fs.mkdirSync(path.dirname(path.join(outDir, name)), { recursive: true });
         const fd = fs.openSync(path.join(outDir, name), 'wx'); // tồn tại (trùng tên, khác hoa/thường trên Windows) ⇒ lỗi ⇒ từ chối
@@ -728,7 +743,7 @@ export async function openEvidence(gzFile, outDir, { key = null, maxFileMb = OPE
     }
   } catch (e) { return fail(`giải hỏng: ${String(e.message).slice(0, 200)}`); }
   finally { src.destroy(); gz.destroy(); }
-  return { out: outDir, files, dirs: dirs.length, bytes: total, skipped };
+  return { out: outDir, files, dirs: dirs.length, bytes: total, skipped, dups };
 }
 
 export async function checkEvidence(outDir, key) {
@@ -759,7 +774,7 @@ async function main() {
     const r = await openEvidence(gzFile, out, { key, maxFileMb: Number(arg('max-file-mb', OPEN_EV_DEF.maxFileMb)), maxTotalMb: Number(arg('max-total-mb', OPEN_EV_DEF.maxTotalMb)) });
     const pngs = r.files ? r.files.filter((f) => /\.png$/i.test(f)) : [];
     console.log(JSON.stringify(r.err ? { ok: false, src: gzFile, err: r.err } : { ok: true, src: gzFile, out: r.out, files: r.files.length, dirs: r.dirs, bytes: r.bytes,
-      skipped: r.skipped, key_scan: key.length, png: pngs.slice(0, 50), json: r.files.filter((f) => /\.json$/i.test(f)).slice(0, 50) }, null, 1));
+      skipped: r.skipped, dups: r.dups, key_scan: key.length, png: pngs.slice(0, 50), json: r.files.filter((f) => /\.json$/i.test(f)).slice(0, 50) }, null, 1));
     process.exitCode = r.err ? 1 : 0; return;
   }
   if (flag('keys')) { // bảng kho khoá — chỉ id, không bao giờ in khoá

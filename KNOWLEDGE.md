@@ -1479,7 +1479,10 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
         đặt `evidence/x.json -> /c/Users/Admin/.meshy/key` là lấy được bí mật ở lượt `--attach` sau. Bộ giải: gunzip + ustar tự đọc theo
         luồng, chỉ tệp thường/thư mục (symlink/hardlink/thiết bị/FIFO/pax/GNU 'L' ⇒ từ chối CẢ tệp + xoá thư mục ra), tên phải dưới
         `evidence/` (tuyệt đối/`..`/`\` ⇒ từ chối), tên trượt checkPath khác (con/aux, .git, chấm cuối) ⇒ bỏ qua + liệt kê, thư mục ra
-        phải mới, ghi cờ `wx`, trần 512 MB/tệp + 6 GiB tổng + 200k mục, quét khoá relay trong tên + nội dung. Trong hộp `export_evidence`
+        phải mới, ghi cờ `wx`, trần 512 MB/tệp + 6 GiB tổng + 200k mục, quét khoá relay trong tên + nội dung. Vá 01/11 (J13a: tar
+        của hộp ghi cùng một tên hai lần, bộ giải cũ hỏng EEXIST): cùng tên Y HỆT ⇒ bản sau thắng như tar (chỉ thay tệp thường chính
+        bộ giải vừa ghi; tóm tắt có `dups`); hai tên chỉ khác hoa/thường (J13a: PROGRESS.md + progress.md) ⇒ giữ bản ĐẦU, bản sau vào
+        `skipped`, không bao giờ ghi đè, kể cả trên hệ tệp phân biệt hoa/thường. Trong hộp `export_evidence`
         (sau reap) xoá mọi mục không phải tệp thường/thư mục + tên quá dài cho ustar, tar `--format=ustar --hard-dereference`.
         `--attach` từ chối thư mục nằm trong (hoặc chứa) `hp-world-work/box` (so theo realpath, không phân biệt hoa/thường).
       - (2, vừa) Chặn nhập asset KHÔNG phân biệt hoa/thường + chặn bản sao: trước chỉ so đúng chữ ⇒ `Assets_Lite/audio/x.ogg` lọt, và trên

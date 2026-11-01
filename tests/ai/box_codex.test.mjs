@@ -283,10 +283,28 @@ for (const [name, entries, re] of [
   ['../ thoát', [{ name: 'evidence/../../x.txt', data: Buffer.from('x') }], /tên mục lạ/],
   ['tuyệt đối', [{ name: '/c/Users/Admin/x', data: Buffer.from('x') }], /tên mục lạ/],
   ['ngoài evidence/', [{ name: 'other/x', data: Buffer.from('x') }], /tên mục lạ/],
-  ['trùng tên', [{ name: 'evidence/a', data: Buffer.from('1') }, { name: 'evidence/A', data: Buffer.from('2') }, { name: 'evidence/a', data: Buffer.from('3') }], /giải hỏng|EEXIST/],
+  ['trùng tên tệp/thư mục', [{ name: 'evidence/d/', type: '5' }, { name: 'evidence/d', data: Buffer.from('x') }], /không phải tệp|giải hỏng/],
 ]) test(`open-evidence: từ chối ${name}, thư mục ra bị xoá`, async () => {
   const { r, out } = await openEv([{ name: 'evidence/', type: '5' }, { name: 'evidence/ok.txt', data: Buffer.from('ok') }, ...entries]);
   assert.match(r.err || '', re, JSON.stringify(r)); assert.ok(!fs.existsSync(out), 'không để lại gì');
+});
+
+test('open-evidence: cùng tên y hệt hai lần (tar của hộp thêm thư mục chồng nhau) ⇒ bản sau thắng, đếm dups', async () => {
+  const { r, out } = await openEv([{ name: 'evidence/', type: '5' }, { name: 'evidence/j/', type: '5' }, { name: 'evidence/j/a.json', data: Buffer.from('cu') },
+    { name: 'evidence/j/b.png', data: Buffer.from('b') }, { name: 'evidence/j/', type: '5' }, { name: 'evidence/j/a.json', data: Buffer.from('moi') }]);
+  assert.equal(r.err, undefined, r.err);
+  assert.equal(r.dups, 1); assert.deepEqual(r.files.sort(), ['evidence/j/a.json', 'evidence/j/b.png']); assert.equal(r.dirs, 2);
+  assert.equal(fs.readFileSync(path.join(out, 'evidence/j/a.json'), 'utf8'), 'moi');
+});
+
+test('open-evidence: hai tên chỉ khác hoa/thường ⇒ giữ bản đầu, bản sau bỏ qua có liệt kê, không ghi đè', async () => {
+  const { r, out } = await openEv([{ name: 'evidence/', type: '5' }, { name: 'evidence/PROGRESS.md', data: Buffer.from('1') },
+    { name: 'evidence/progress.md', data: Buffer.from('2') }, { name: 'evidence/PROGRESS.md', data: Buffer.from('3') }, { name: 'evidence/z.txt', data: Buffer.from('z') }]);
+  assert.equal(r.err, undefined, r.err);
+  assert.deepEqual(r.files.sort(), ['evidence/PROGRESS.md', 'evidence/z.txt']); assert.equal(r.dups, 1);
+  assert.equal(r.skipped.length, 1); assert.match(r.skipped[0], /khác hoa\/thường/);
+  assert.equal(fs.readFileSync(path.join(out, 'evidence/PROGRESS.md'), 'utf8'), '3');
+  assert.equal(fs.readFileSync(path.join(out, 'evidence/z.txt'), 'utf8'), 'z');
 });
 
 test('open-evidence: khoá relay (kể cả vắt qua khối), trần tệp/tổng, gzip hỏng, thư mục ra không mới', async () => {
