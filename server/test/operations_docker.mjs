@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { ensureEnvFile, parseEnv, SECRET_KEYS, OPTIONAL_SECRET_KEYS } from '../src/config.js';
 import { publishedPort } from './helpers/published_port.mjs';
-import { run, backup, probe, decrypt, restoreTrial, isolateTestEnvironment } from '../ops/reliable.mjs';
+import { run, backup, probe, decrypt, restoreTrial, isolateTestEnvironment, assertTestEnvFile } from '../ops/reliable.mjs';
 const dir=path.resolve('server/data/d3-test'); await fs.mkdir(dir,{recursive:true});
 const envFile=path.join(dir,'test.env'), project='hp-d3-test-'+process.pid;
 ensureEnvFile(envFile,{env:{}});
@@ -14,7 +14,10 @@ const compose=['compose','--env-file',envFile,'-p',project,'-f',path.resolve('se
 const config={project,envFile,test:true,intervalMs:1000,enabledFile:path.join(dir,'enabled'),backup:{destination:path.join(dir,'off-machine-simulation'),keyFile:path.join(dir,'backup.key')}};
 await fs.writeFile(config.backup.keyFile,crypto.randomBytes(32).toString('base64'));
 const configPath=path.join(dir,'config.json');
-// Publish port 0 first, then validate the actual ports with the unchanged ops
+// Gate before ANY Docker command: the guard's non-port checks (project not
+// hpworld, env file not server/.env incl. realpath, size). Ports are 0 here.
+await assertTestEnvFile(config);
+// Publish port 0 first, then validate the actual ports with the full ops
 // guard. Startup must use only this fixture's settings, never inherited secrets
 // or Docker endpoint overrides; the watchdog receives the resolved ports below.
 const startupEnv={...process.env};

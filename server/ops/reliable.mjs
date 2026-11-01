@@ -11,14 +11,22 @@ import { opsEvent, appendOpsEvent } from '../src/ops-journal.js';
 import { parseEnv, SECRET_KEYS, OPTIONAL_SECRET_KEYS } from '../src/config.js';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const PG_IMAGE = 'postgres:17@sha256:2d2b8998d31037bf721cfdf764d76ba74171b4fab3431b7f72c27c56ddbdf9e3';
-export async function isolateTestEnvironment(c, env = process.env) {
-  if (!c.test) return;
-  if (!c.envFile || c.project === 'hpworld' || c.tunnelService) throw new Error('Explicit isolated test environment required');
+// Non-port part of the test guard: explicit project/env file, never hpworld or
+// server/.env (also via realpath), env file <= 64 KB. Callers that publish port 0
+// (server/test/operations_docker.mjs) run this BEFORE any Docker command, then the
+// full isolateTestEnvironment once the real ports are known.
+export async function assertTestEnvFile(c) {
+  if (!c.test || !c.envFile || c.project === 'hpworld' || c.tunnelService) throw new Error('Explicit isolated test environment required');
   const selected = path.resolve(c.envFile), real = path.join(root, 'server/.env');
   const normalized = p => process.platform === 'win32' ? p.toLowerCase() : p;
   if (normalized(selected) === normalized(real)) throw new Error('Production env file forbidden in test mode');
   const actual = await fs.realpath(selected), production = await fs.realpath(real).catch(() => real);
   if (normalized(actual) === normalized(production) || (await fs.stat(actual)).size > 65536) throw new Error('Unsafe test env file');
+  return actual;
+}
+export async function isolateTestEnvironment(c, env = process.env) {
+  if (!c.test) return;
+  const actual = await assertTestEnvFile(c);
   const values = parseEnv(await fs.readFile(actual, 'utf8'));
   const game = Number(values.HPMP_GAME_PORT), admin = Number(values.HPMP_ADMIN_PORT);
   if (![game, admin].every(p => Number.isInteger(p) && p > 0 && p <= 65535 && p !== 9100 && p !== 9101) || game === admin || game !== Number(new URL(c.baseUrl).port)) throw new Error('Unsafe test ports');

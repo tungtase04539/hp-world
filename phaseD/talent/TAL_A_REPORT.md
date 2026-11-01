@@ -46,6 +46,8 @@ node --check <từng tệp JS/MJS mới>
 git diff --check
 ```
 
+Từ J15 (01/11/2026) `ports-loader.mjs` chỉ chuyển tiếp: mọi fixture dùng cổng 0 và đọc cổng thật, không còn dồn vào 10422–10429, chạy server song song an toàn; đoạn dưới là ghi chép lịch sử.
+
 Server chạy với `NODE_OPTIONS=--import=file:///C:/Users/Admin/hp-world-work/phaseD/d-tal-a/tests/talent/a/ports-register.mjs`. Loader chỉ chuyển cổng fixture trong bộ nhớ vào 10422–10429, không sửa assertion hay tệp legacy. Static/browser dùng 10420. Lượt server thăm dò đầu bị dừng khi phát hiện fixture còn dùng cổng tự chọn; lượt giới hạn cổng mới là lượt dùng báo cáo. Hai server đồng thời trong kiểm badges cần bộ cấp cặp cổng riêng; bộ cấp cổng đã được sửa và kiểm lại riêng. Không chạy browser ngoài gpulock.
 
 Lượt Pages đầu thiếu esbuild; đã nối dependency QA hiện có và chạy lại. Lượt browser đầu thiếu đúng hai PNG horizon; server QA riêng đọc blob PNG tại asset commit `6fc748d06e09e28d3bfd5fd3ca66cc2aaec644ae`, không sửa asset. Ảnh gameplay là phố nền thực cùng kiểm import hàm dự báo, không phải UI thiên phú đã nối và không chứng nhận hiệu năng phố.
