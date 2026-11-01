@@ -780,6 +780,17 @@ export function createTraffic(scene, world, opts = {}) {
     a.progressAt=s.progressAt;
   }
   let stats = { near: 0, honk: 0, bikes: 0, cars: 0, walkers: 0 };
+  function courtWait(a,c,mouth){
+    a.v=0;
+    if(!junctionControl.walkTurnbackBoxes.has(c.j))return true;
+    const now=trafficNow();a.roundWaitAt??=now;
+    if(now-a.roundWaitAt<(c.plan?.C||60))return true;
+    a.roundWaitAt=null;a.crossDone=true;
+    if(!mouth)return false;
+    const e=edges[a.e];a.dir^=1;a.s=Math.max(0,e.L-a.s);
+    a.side=-a.side;a.latCur=-a.latCur;a.prev=null;a.next=null;a.h+=Math.PI;
+    return true;
+  }
   function stepCrossing(a,dt) {
     if(a.mouthCross) {
       const cr=a.mouthCross;
@@ -802,7 +813,8 @@ export function createTraffic(scene, world, opts = {}) {
       if(margin && a.s>=e.L-margin-.2) {
         const arm=crossArm||c.a,phase=signalState({...c,phase:arm.ph??c.phase}),s=junctionControl.state.get(c.j);
         const clear=c.j.signal ? phase.walk && phase.walkRemaining>=2*margin/a.walkV+1 && !junctionControl.ownersTowards(c,arm) : junctionControl.safeToCross(c,agents);
-        if(!clear){a.v=0;return true;}
+        if(!clear)return courtWait(a,c,true);
+        if(junctionControl.walkTurnbackBoxes.has(c.j))a.roundWaitAt=null;
         a.mouthCross={e:a.e,c,margin};s.pedestrians.set(a,arm);
         return false;
       }
@@ -813,7 +825,8 @@ export function createTraffic(scene, world, opts = {}) {
     if(!a.crossing) {
       const phase=signalState(c), duration=2*Math.abs(a.latCur)/a.walkV;
       const clear=c.j.signal ? phase.walk && phase.walkRemaining>=duration+1 && !junctionControl.ownersTowards(c,c.a) : junctionControl.safeToCross(c,agents);
-      if(!clear){a.v=0;return true;}
+      if(!clear)return courtWait(a,c,false);
+      if(junctionControl.walkTurnbackBoxes.has(c.j))a.roundWaitAt=null;
       offsetPoint(e,a.dir,at,-a.latCur,_q);
       if(fp?.blocked(_q.x,_q.z) || world.roadNet?.surfaceAt && world.roadNet.surfaceAt(_q.x,_q.z)<.2){a.crossDone=true;return false;}
       a.crossing={start:a.latCur,end:-a.latCur,t:0,duration};
