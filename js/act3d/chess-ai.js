@@ -71,20 +71,39 @@ export function scheduleTask(fn) {
     queue.push(fn); channel.port2.postMessage(0);
   } else setTimeout(fn,0);
 }
+// Copy every field of a position into an existing one: typed arrays in place, the
+// per-ply move buffers are scratch and left as they are. No allocation.
+function copyInto(target, source) {
+  for (const key in source) {
+    const value=source[key];
+    if (key==='buffers') continue;
+    if (ArrayBuffer.isView(value)) target[key].set(value); else target[key]=value;
+  }
+  return target;
+}
 function copyPosition(source) {
   const p=fromFEN(toFEN(source));
-  p.ply=source.ply; p.historyLo.set(source.historyLo); p.historyHi.set(source.historyHi);
-  return p;
+  return copyInto(p, source);
 }
 export function createAI({seed=0x48503344, tier=2, level=2, now=()=>performance.now(), schedule=scheduleTask}={}) {
   let rng=seed>>>0 || 1, active=null;
+  // One reusable search position per AI (~0.8 MB of per-ply buffers). A search that
+  // starts while the previous one is still unwinding gets a fresh copy instead.
+  let scratch=null, scratchBusy=false;
+  function acquire(source) {
+    if (scratchBusy) return {p:copyPosition(source), own:false};
+    scratchBusy=true;
+    try { scratch=scratch ? copyInto(scratch, source) : copyPosition(source); }
+    catch (error) { scratchBusy=false; throw error; }
+    return {p:scratch, own:true};
+  }
   const lo=new Uint32Array(TABLE_SIZE), hi=new Uint32Array(TABLE_SIZE), ttMove=new Int32Array(TABLE_SIZE);
   const ttValue=new Int32Array(TABLE_SIZE), ttDepth=new Int8Array(TABLE_SIZE), ttFlag=new Uint8Array(TABLE_SIZE), ttHalf=new Uint16Array(TABLE_SIZE);
   const killers=new Int32Array(MAX_SEARCH*2), order=Array.from({length:MAX_SEARCH},()=>new Int32Array(256));
   function random() { rng^=rng<<13; rng^=rng>>>17; rng^=rng<<5; return (rng>>>0)/4294967296; }
   function search(source, config={}) {
     active?.cancel();
-    const p=copyPosition(source), rootPly=p.ply, selectedLevel=config.level??level, low=(config.tier??tier)<=1;
+    const lease=acquire(source), p=lease.p, rootPly=p.ply, selectedLevel=config.level??level, low=(config.tier??tier)<=1;
     const preset=LEVELS[selectedLevel]||LEVELS[2];
     const maxDepth=Math.min(preset.depth,config.depth??preset.depth);
     const timeCap=Math.min(selectedLevel===3 && low?1000:preset.timeMs,config.timeMs??Infinity);
@@ -201,23 +220,33 @@ export function createAI({seed=0x48503344, tier=2, level=2, now=()=>performance.
       }
     }
     const iterator=run();
+    // Always settles the promise, even after an internal error, so the caller's turn can
+    // never hang. `failed` tells the caller to fall back to its own legal move.
+    let failed=false;
     function finish() {
       if(settled) return; settled=true;
-      iterator.return();
-      if(p.ply!==rootPly) throw new Error('Chess search undo imbalance');
+      try { iterator.return(); } catch { failed=true; }
+      const balanced=p.ply===rootPly;
+      if(!balanced) failed=true;
+      // An unbalanced scratch position is never reused.
+      if(lease.own) { if(!balanced) scratch=null; scratchBusy=false; }
       if(!completed && partialMove) bestMove=partialMove;
       if(active===task) active=null;
-      resolvePromise({apiVersion:1, move:cancelled?null:(bestMove||null), score:bestScore, depth:completed, nodes,
-        elapsedMs:now()-start, slices, cancelled, timeCap, nodeCap});
+      let elapsedMs=0; try { elapsedMs=now()-start; } catch { failed=true; }
+      resolvePromise({apiVersion:1, move:cancelled||failed?null:(bestMove||null), score:bestScore, depth:completed, nodes,
+        elapsedMs, slices, cancelled, failed, timeCap, nodeCap});
     }
     function pump() {
       if(settled) return;
-      if(!started) { start=now(); started=true; }
-      if(cancelled) { finish(); return; }
-      const sliceStart=now();
-      while(!done && !cancelled && nodes<nodeCap && now()-start<timeCap && now()-sliceStart<sliceMs) done=iterator.next().done;
-      slices.push(now()-sliceStart);
-      if(done || cancelled || nodes>=nodeCap || now()-start>=timeCap) finish(); else schedule(pump);
+      try {
+        if(!started) { start=now(); started=true; }
+        if(cancelled) { finish(); return; }
+        const sliceStart=now();
+        while(!done && !cancelled && nodes<nodeCap && now()-start<timeCap && now()-sliceStart<sliceMs) done=iterator.next().done;
+        slices.push(now()-sliceStart);
+        if(done || cancelled || nodes>=nodeCap || now()-start>=timeCap) { finish(); return; }
+      } catch { failed=true; finish(); return; }
+      schedule(pump);
     }
     const task={apiVersion:1, promise, cancel(){cancelled=true;}};
     active=task; schedule(pump); return task;

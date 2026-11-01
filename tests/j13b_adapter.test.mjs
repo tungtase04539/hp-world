@@ -125,3 +125,12 @@ test('review: snapshot keeps identity between changes; start position shows befo
   g.dispose();assert.equal(f.store.get('chess').moves.length,2);
   const h=await gameFor();assert.equal(await h.g.resume(),false);h.g.dispose();assert.equal(h.store.has('chess'),false);
 });
+test('review: errors use the host vocabulary; a failed elder search falls back to a legal reply instead of hanging',async()=>{
+  const f=await gameFor(),g=f.g;await g.start();
+  assert.deepEqual(await g.move(sq('e2'),sq('e5')),{ok:false,error:'illegal_move'});assert.deepEqual(f.events('error').map(e=>e.args[0]),['illegal_move']);
+  assert.deepEqual(await g.move(sq('e7'),sq('e5')),{ok:false,error:'illegal_move'});
+  let boom=false;const tier=f.host.tier;Object.defineProperty(f.host,'tier',{get(){if(boom)throw new Error('search setup failed');return tier;}});
+  boom=true;assert.deepEqual(await g.move(sq('e2'),sq('e4')),{ok:true});await quiet(g);
+  assert.equal(f.events('animateMove').length,2);assert.equal(f.events('thinking').at(-1).args[0],false);assert.match(f.events('status').at(-1).args[0],/^Lượt bạn/);
+  assert.deepEqual(f.events('error').map(e=>e.args[0]),['illegal_move']);assert.equal(g.snapshot().turn,'near');assert.equal(g.snapshot().moveNo,2);g.dispose();
+});

@@ -130,23 +130,26 @@ export async function createGame(host,{tableId='chess',seat=0,online=false}={}) 
   function launchAI(){if(disposed||result||aiPending||!pos||pos.side===nearColour)return;aiPending=true;const token=epoch;setThinking(true);const since=now();turnStatus();scheduleTask(()=>{void runAI(token,since);});}
   async function runAI(token,since){
     if(token!==epoch||disposed)return;
+    let stuck=false;
     try{
-      ai.reseed(hashSeed(seed,String(moves.length)));
-      const answer=await ai.search(pos,{level:activeOptions.level,tier:host.tier??1}).promise;
-      if(answer.cancelled||token!==epoch||disposed)return;
+      // A failed search never leaves the elder's turn hanging: fall back to a legal move.
+      let answer=null;
+      try{ai.reseed(hashSeed(seed,String(moves.length)));answer=await ai.search(pos,{level:activeOptions.level,tier:host.tier??1}).promise;}catch{answer=null;}
+      if(answer?.cancelled||token!==epoch||disposed)return;
       await sleepThinking(since);if(token!==epoch||disposed)return;
       updateClock(now());if(pendingFlag){await finishTimeout();return;}
       // Search owns its own position; validate against the live generation too.
-      const legal=rules.legalMoves(pos),chosen=legal.includes(answer.move)?answer.move:legal[0];
+      const legal=rules.legalMoves(pos),chosen=answer&&legal.includes(answer.move)?answer.move:legal[0];
       notice='';if(chosen)await apply(chosen,token);else await finishIfOver();
-    }catch{if(token===epoch&&!disposed){call('error','chess_ai');say('Ông cụ nghỉ một nhịp. Hãy thử ván mới.','The elder needs a moment. Please try a new game.');}}
-    finally{if(token===epoch&&!disposed){aiPending=false;setThinking(false);turnStatus();}}
+    }catch{if(token===epoch&&!disposed){stuck=true;say('Ông cụ nghỉ một nhịp. Hãy thử ván mới.','The elder needs a moment. Please try a new game.');}}
+    finally{if(token===epoch&&!disposed){aiPending=false;setThinking(false);if(!stuck)turnStatus();}}
   }
   async function move(from,to){
     updateClock(now());if(pendingFlag){await finishTimeout();return {ok:false,error:'timeout'};}
-    if(!canSelect(from)||!validCell(to))return {ok:false,error:'illegal'};
+    // Host error vocabulary (Board host API v1): 'illegal_move' has its own player text.
+    if(!canSelect(from)||!validCell(to))return {ok:false,error:'illegal_move'};
     const candidates=rules.legalMoves(pos).filter(m=>rules.moveFrom(m)===from&&rules.moveTo(m)===to);
-    if(!candidates.length){call('error','illegal');return {ok:false,error:'illegal'};}
+    if(!candidates.length){call('error','illegal_move');return {ok:false,error:'illegal_move'};}
     const token=epoch;busy=true;let chosen=candidates[0],fallback=false;
     try{
       if(candidates.length>1){
