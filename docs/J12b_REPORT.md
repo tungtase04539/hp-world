@@ -391,3 +391,209 @@ Tự đánh giá: cánh sáng hơn phía người chơi, đuôi liền và tách
 Host Claude: mở evidence bằng công cụ safe opener; chạy với lịch sử Git đầy đủ để chứng minh a138ac0d/3df64070, phụ thuộc gốc/server và asset full; kiểm lại PC TIER3/phone TIER1 trên GPU thật (paper floor, warm halo, string AA, camera transition, portrait/landscape). F8 cần chủ dự án chọn lại điều kiện3s hoặc thay mô hình ở phạm vi được phép; vòng này giữ nguyên model đúng chỉ dẫn. Không merge khi các điều kiện còn thiếu chưa được xử lý.
 
 STATUS: NO-GO: F8 không thể báo trước 3 giây với mô hình khóa; thiếu full assets/lịch sử Git để chứng nhận TIER3 và các revision yêu cầu; request ERR_ABORTED nền chưa đạt tiêu chí 0 tuyệt đối.
+
+## J12bG — tư thế, điện thoại và điều khiển (01/11/2026)
+
+Đã sửa cả sáu nhóm; 89/89 test kite + fishing/LIFE2 hiện có và 28/28 mẫu gió tự nhiên đạt. Toàn kho có 795 đạt, 15 lỗi trùng base và 2 skip. Chưa đủ điều kiện GO: bản base thiếu test fishing hold J12a, server thiếu PGlite, và một số góc chơi vẫn bị lỗi mặt nước nền che avatar.
+
+Lượt này dùng cây đầu vào `f6e6b84` (commit `base` do hộp cung cấp). Đây là bản chụp mã nguồn được giao, không giả định các object `57976af2/a138ac0d/3df64070` tồn tại. Bằng chứng trước/sau ở `/work/evidence/j12bG/`; chỉ một Chromium chạy cùng lúc, SwiftShader dùng kiểm chức năng/hình học, không suy hiệu năng. Gói evidence khoảng 49,3 MB; `validation.json` kiểm giới hạn 50 MB và tính toàn vẹn, không thay kết luận nghiệm thu mỹ thuật. Không push, deploy, cài gói, tạo agent con, sửa map/asset/config bảo vệ.
+
+### Nguyên nhân, sửa và hồi quy
+
+| Mục | Nguyên nhân trên cây được giao | Sửa | Trước → sau |
+|---|---|---|---|
+| 1 — tay/người | Session chỉ gọi hold lúc phóng; **cả hai rig trong cây này chưa có setHold/palmWorld**, và không có fish_mesh.js/J12a hold test. | Thêm overlay IK có thể gỡ trên hai rig; reset trước clip, áp lại sau animation mỗi frame. Dây nối từ palm trái, đoạn ngắn từ cuộn tre tay phải. Có nhìn lên, sway/lean, thu/nhả, tung/lùi và bước đổi chân. | Sau 120 khung idle: baseline lệch40–68cm; hồi quy N1/fallback <5cm; GLB N1 thật max 0,55 cm. Script riêng giữ nguyên skeleton/clip của hai GLB N1 thật kiểm thêm sai số/headfront. |
+| 2 — khung dọc/ngang | Offset .45rad vượt nửa FOV ngang dọc; chỉnh vùng chân sau đó lại đẩy diều; vùng tránh strip quá nhỏ. | Portrait bám trục diều, offset≤.55×nửa horizontal FOV; giải vùng an toàn sau đổi lens. Mép32px, portrait kite y≤.56NDC. Ngang đặt ngoài strip +margin hoặc dưới strip. | 28 mẫu Node gió tự nhiên: nền3/14 dọc và11/14 ngang trượt; sau28/28 đạt. Bảng ảnh trình duyệt ở dưới. Hồi quy bổ sung cao16–26m: khi không thể thỏa vùng chân ưu tiên, dùng mép trên vùng diều để đưa chân y799–998→568–725px, trước các nút phải ở y734px. |
+| 3 — trả camera | Quaternion đích qb trùng object bị slerp ghi đè; cuối .6s nhảy hướng. | Sao chép qb riêng, smoothstep1.2s cho orbit, quaternion≤min(15°,360°/s×dt), giữ overlay tới khi bắt kịp; đổi cảnh hủy overlay. | Nền159.45°/frame,116 điểm avatar ngoài khung; sau≤15° tại20/30/60Hz,0 ngoài khung. |
+| 4 — cảnh báo | Đợi W<Wmin, model có thể chạm đất sau1.9s, không còn đủ3s phản ứng. | Dự báo W<2.875 và trend âm; gió đã rất yếu cũng báo ngay. Glide3.25s bảo đảm cửa sổ cứu khi gió tụt đột ngột; không trì hoãn vướng cây/nhà. | F8 thật assert≥3s; sáu ca cao3/10/18m, giảm chậm/đột ngột đạt3.18–3.58s kể cả tick HUD chậm. |
+| 5 — điều khiển | Pad lái ở phải, joystick còn hiện; pill ngang wrap; PC có nhiều viên rời. | Pad ngón trái, W/S bên phải, ẩn joystick trong chuyến; pill ngang nowrap/ellipsis; PC một glass chứa nút/caption/keycap A·D filled. Giữ hai ngón theo pointerId: focus của nút thứ hai và pointerup toàn cục cũ không còn hủy ngón thứ nhất. | Hồi quy CSS/hold input và ảnh trước/sau. |
+| 6 — giấy/đèn/dây/toast | Giấy tới2× nhưng đuôi không scale; core cộng sáng1.8 làm trắng; dây ngày quá nhạt; toast diều bị FIFO tải chặn. | Cap1.45× cả giấy/nan/đuôi; core(1,.62,.22), energy1 và alpha thật; dây TIER≤1 #a89a80/.72 ban ngày; phone dùng lane thông báo riêng2600ms. | Bốn hồi quy material/string đỏ nền→xanh; phone toast test giữ nguyên notice tải, thay/gỡ đúng notice diều. |
+
+### Bảng tư thế
+
+Targets local: tay phải(−.27,1.22,.29)m, trái(.25,1.48,.33)m; theo hướng diều với time constant .1s. Pitch≤55°, yaw±50°, thân≤90°/s kể cả phóng; N1 dùng `neck`/`Neck` và `Head`, fallback dùng `B.head`. Cổ tay trái xoay theo hướng dây, grip morph .9; default wrist của contact khác giữ nguyên. Thân mở lệch .7rad (~40°) khỏi hướng diều để lộ cuộn dây, đầu quay phần còn lại.
+
+Chân trụ giữ world contact và quaternion; sai lệch trụ tối đa .081cm/frame trên fallback, .023cm/frame trên N1 fixture. Chân còn lại bước .28s/nhấc7cm. S quay 1,5 Hz, bán kính 3,5 cm; W tiến6.5cm; lái sway18°/lean5°. Reduced motion bỏ quay/tung/lùi/sway. Stall/falling hạ tay28cm và đầu theo độ cao. EndFlight/destroy/mount/unmount/relocation/phone/overlay/weather dọn hold và cuộn. Hold chỉ có contacts không sửa đầu/chân của hoạt động khác. Bộ điều khiển bàn tay mới được thêm do hai rig trong cây đầu vào thiếu API này; không thay hợp đồng câu cá hay morph nắm ghi-đông có sẵn.
+
+Cuộn tre tự dựng: trục ngắn, hai đĩa, band dây và hai gờ dây; **144/192/288/288 tam giác** ở TIER0/1/2/3, một mesh/material/draw. Dây cuộn→palm và32 điểm dây chính dùng cùng Line/34 điểm. Không đưa GLB hay asset mới vào patch. Remote vẫn giữ diều instanced; không thêm pose cho người khác: API production không cung cấp rig theo lease/account, chỉ có getter QA; mở rộng mạng nằm ngoài phạm vi.
+
+<!-- J12BG_POSE_TABLE -->
+| Rig | Action | Palm L cm | Palm R cm | Head pitch° | Head yaw° |
+|---|---|---:|---:|---:|---:|
+| fallback | flying | <0.01 | <0.01 | 33.80 | 40.11 |
+| fallback | reel | <0.01 | <0.01 | 49.16 | 40.09 |
+| fallback | pay | <0.01 | <0.01 | 32.48 | 40.22 |
+| fallback | left | <0.01 | <0.01 | 13.66 | 40.23 |
+| fallback | right | <0.01 | <0.01 | 18.24 | 35.28 |
+| N1 male | flying | <0.01 | <0.01 | 34.40 | 40.11 |
+| N1 male | reel | <0.01 | <0.01 | 49.78 | 40.09 |
+| N1 male | pay | <0.01 | <0.01 | 33.07 | 40.22 |
+| N1 male | left | <0.01 | <0.01 | 14.23 | 40.23 |
+| N1 male | right | <0.01 | <0.01 | 18.82 | 35.28 |
+| N1 female | flying | <0.01 | <0.01 | 34.40 | 40.11 |
+| N1 female | reel | <0.01 | <0.01 | 49.78 | 40.09 |
+| N1 female | pay | 0.55 | <0.01 | 33.08 | 40.22 |
+| N1 female | left | <0.01 | <0.01 | 14.23 | 40.23 |
+| N1 female | right | <0.01 | <0.01 | 18.82 | 35.28 |
+
+Nguồn: `pose-final.log` (fallback, clip Idle120frames), `real-rig.json` (N1 GLB nam/nữ thật; đo headfront độc lập). Texture chỉ được bỏ khỏi lượt Node để không cần decoder ảnh; skeleton/vertex/clip giữ nguyên. Script `real-rig.mjs` nằm trong evidence, không chép asset vào patch.
+<!-- /J12BG_POSE_TABLE -->
+
+### Khung hình tự nhiên và ảnh
+
+Mở `/work/evidence/j12bG/review.html` để đổi máy/giờ/thao tác và so ảnh trước/sau; `validation.json` kiểm kích thước, băm mã nguồn, vùng an toàn và giới hạn evidence. Metadata cuối là `before/pc,phone,landscape-all-results.json`, `after/pc,phone,landscape-all-results.json` và `after-detail/pc,phone-all-results.json`; các bộ metadata cũ nằm trong `pre-final-metadata/`. Trang đối chiếu đã kiểm 40 tổ hợp lựa chọn, không lỗi JS hay ảnh thiếu (`review-check.json`).
+
+Ảnh thao tác: PC1280×720 DPR1, phone390×844 DPR3, opera square(−6,91), ngày16h/đêm21h. Driver dùng gió `kiteWind` thật, không gọi setWind; clock QA tiến để mô phỏng đủ bước trên CPU. Frame checks dùng screenshot CSSpx cho28 mẫu dọc/ngang, giữ ảnh thao tác ở kích thước yêu cầu. Crop `*-pose.png` lấy nguyên pixel avatar từ cùng góc máy, không thay camera/đèn/vật liệu. Driver advance10s mô phỏng rồi chờ3 frame `rendered` trước khi khóa RAF của game, nên phép chiếu/PNG cùng khung thật. Lượt chẩn đoán20 frame cũng tái hiện lỗi chân xuống860px trước sửa. Kiểm hai ngón: CDP phát touchStart thật cho lái+thu/nhả cùng lúc; partial release dùng DOM PointerEvent với pointerId lấy từ sự kiện thật vì CDP không nhả riêng qua danh sách active points; cuối cùng native touchEnd nhả tất cả. Test DOM và thao tác giữ này đều lưu riêng. Các lượt driver hỏng trước khi chốt được giữ trong log/JSON và không tính vào mẫu đạt; PNG góc gần bị hook diều ghi đè đã bỏ để giữ trần50MB (`discarded-detail-images.json`).
+
+Cả ba bộ ảnh cuối đều không có pageerror, lỗi HTTP hay GLB còn lỗi ở lần fetch cuối. Raw `ERR_ABORTED` trong lúc thay lượt tải vẫn được giữ nguyên trong JSON; không gọi đó là “0 requestfailed”.
+
+Kết quả ảnh cuối: base dọc6/14, ngang0/14 nằm trong vùng an toàn; sau sửa cả28/28 đạt. Hai lượt dùng đúng cùng dãy gió tự nhiên (dọc4.17–6.91m/s, ngang4.04–7.03m/s). Tọa độ là tâm diều theo CSS px; điều kiện ảnh: x cách mép ít nhất 26 px, y từ 24 đến chiều cao−110 px, ngoài strip mở rộng 26 px. Đây là kiểm tọa độ/sự che bởi HUD; lỗi mặt nước nền được đánh giá riêng, không được che bằng kết quả chiếu.
+
+<!-- J12BG_FRAME_TABLE -->
+| Orientation | Sample | Before x/y px | In frame | After x/y px | In frame |
+|---|---:|---:|---|---:|---|
+| phone | 1 | 108.3 / 156.5 | yes | 183.8 / 185.7 | yes |
+| phone | 2 | 91.7 / 144.3 | no | 184.0 / 185.7 | yes |
+| phone | 3 | 80.3 / 111.6 | no | 184.3 / 185.7 | yes |
+| phone | 4 | 61.0 / 79.3 | no | 184.0 / 185.7 | yes |
+| phone | 5 | 53.8 / 88.6 | no | 184.3 / 185.7 | yes |
+| phone | 6 | 50.9 / 131.6 | no | 184.3 / 185.7 | yes |
+| phone | 7 | 49.4 / 164.1 | yes | 184.5 / 193.0 | yes |
+| phone | 8 | 47.4 / 171.1 | yes | 184.4 / 199.9 | yes |
+| phone | 9 | 35.3 / 177.3 | yes | 184.2 / 207.6 | yes |
+| phone | 10 | 21.7 / 201.8 | no | 184.3 / 232.7 | yes |
+| phone | 11 | 20.2 / 222.8 | no | 184.4 / 248.3 | yes |
+| phone | 12 | 27.0 / 208.9 | yes | 184.5 / 238.1 | yes |
+| phone | 13 | 27.4 / 166.2 | yes | 184.1 / 198.6 | yes |
+| phone | 14 | 18.9 / 131.8 | no | 184.0 / 185.7 | yes |
+| landscape | 1 | 257.0 / 53.8 | no | 232.1 / 42.9 | yes |
+| landscape | 2 | 256.0 / 74.8 | no | 227.8 / 42.9 | yes |
+| landscape | 3 | 256.0 / 79.2 | no | 227.0 / 42.9 | yes |
+| landscape | 4 | 256.0 / 63.0 | no | 230.1 / 42.9 | yes |
+| landscape | 5 | 260.6 / 49.2 | no | 233.8 / 42.9 | yes |
+| landscape | 6 | 266.9 / 49.5 | no | 235.0 / 42.9 | yes |
+| landscape | 7 | 270.7 / 48.3 | no | 236.2 / 42.9 | yes |
+| landscape | 8 | 279.2 / 39.4 | no | 240.0 / 40.2 | yes |
+| landscape | 9 | 279.9 / 18.9 | no | 240.0 / 35.1 | yes |
+| landscape | 10 | 279.9 / 16.0 | no | 240.0 / 35.1 | yes |
+| landscape | 11 | 279.9 / 33.7 | no | 240.0 / 35.1 | yes |
+| landscape | 12 | 278.3 / 48.5 | no | 238.1 / 42.9 | yes |
+| landscape | 13 | 273.4 / 48.4 | no | 236.8 / 42.9 | yes |
+| landscape | 14 | 269.1 / 49.5 | no | 235.5 / 42.9 | yes |
+<!-- /J12BG_FRAME_TABLE -->
+
+<!-- J12BG_SCREENSHOTS -->
+Ma trận đầy đủ sau sửa trong `after/` và `after-detail/` (đường dẫn tương đối dưới evidence):
+
+| View | Day16h | Night21h |
+|---|---|---|
+| pc · flying | `pc-16-flying.png` | `pc-21-flying.png` |
+| pc · reel | `pc-16-reel.png` | `pc-21-reel.png` |
+| pc · pay | `pc-16-pay.png` | `pc-21-pay.png` |
+| pc · left | `pc-16-left.png` | `pc-21-left.png` |
+| pc · right | `pc-16-right.png` | `pc-21-right.png` |
+| phone · flying | `phone-16-flying.png` | `phone-21-flying.png` |
+| phone · reel | `phone-16-reel.png` | `phone-21-reel.png` |
+| phone · pay | `phone-16-pay.png` | `phone-21-pay.png` |
+| phone · left | `phone-16-left.png` | `phone-21-left.png` |
+| phone · right | `phone-16-right.png` | `phone-21-right.png` |
+
+`after/`: 20 ảnh camera chơi, mỗi ảnh có crop nguyên pixel `*-pose.png`. `after-detail/`: 20 ảnh toàn khung cùng tên ở đúng viewport/DPR, dùng QA camera gần phía trước để đọc tay/cuộn/dây/gaze; không dùng chúng cho bảng framing.
+
+`before/`: đủ 10 ảnh PC toàn khung; phone giữ ảnh toàn khung `phone-16-flying.png`, `phone-21-flying.png` và cả 10 crop người đúng thao tác. Tám ảnh toàn khung phone trước sửa và 20 crop cận cảnh sau đã bỏ để giữ trần 50 MB; `retained-evidence-manifest.json` ghi hash và ảnh giữ lại tương ứng. Baseline pose cũng có hồi quy đỏ độc lập trên cả hai rig.
+
+Mẫu gió: `phone-natural-01.png`…`14.png`, `landscape-natural-01.png`…`14.png`, giữ đủ trong cả `before/` và `after/`. Bổ sung: `after/pc-16-fallback.png`, `after/phone-16-reduced.png`, `after/phone-toast-loading.png`, `lantern-night-crop.png`; `base-smoke/01.png` là lượt game-shot ban đầu. PNG chỉ nén lại IDAT lossless, giữ nguyên pixel; `png-lossless-repack.json` lưu hash trước/sau và hash luồng pixel đã lọc. Nhật ký/JSON của các lượt driver hỏng vẫn giữ riêng, không tính là ảnh đạt.
+<!-- /J12BG_SCREENSHOTS -->
+
+### Góc trả và thời gian báo trước
+
+| Tốc độ bước kiểm | Max góc/khung PC | Portrait | Landscape | Avatar ngoài khung |
+|---|---:|---:|---:|---:|
+| 60Hz | 6.00° | 5.94° | 6.00° | 0 |
+| 30Hz | 12.00° | 7.33° | 12.00° | 0 |
+| 20Hz | 15.00° | 10.98° | 15.00° | 0 |
+
+Đây là bước mô phỏng, **không phải FPS SwiftShader**. Hồi quy dùng camera hook thật và orbit175°, kiểm cả đầu/chân xuyên suốt và frame đầu sau khi trả xong (`camera-test.log`, `base-camera-test.log`).
+
+| Cao / dây | Gió tụt đột ngột | Gió giảm chậm |
+|---|---:|---:|
+| 3m /5m | 3.533s | 3.583s |
+| 10m /20m | 3.217s | 3.267s |
+| 18m /30m | 3.183s | 3.233s |
+
+`warning-test.log` tính cả lệch pha HUD8Hz; F8 từ18m dùng bàn tay fixture cũ1.18m cho3.283s, nền1.617s. Glide là thay đổi mô phỏng có chủ đích của J12bG để đáp ứng cửa sổ3s; không giữ giả thông báo sau khi diều đã chạm đất, không đổi gió hay vật cản.
+
+### Kiểm thử và phạm vi
+
+<!-- J12BG_TESTS -->
+| Kiểm thử | Trước | Sau |
+|---|---|---|
+| Root suite với loader và test-concurrency=1 | 770 pass /15 fail /2 skip | 795 pass /15 fail /2 skip |
+| `node --test tests/` nguyên văn, Node24 | MODULE_NOT_FOUND `/work/repo/tests` | cùng lỗi CLI |
+| Kite + fishing/LIFE2 client | baseline giữ log riêng | targeted-final.log:89 pass |
+| N1/helmet/remote + fishing/LIFE2 | — | compat-final.log:36 pass |
+| Server kite lease/LIFE2 | không có PGlite |4 test chặn bởi thiếu dependency |
+
+Lệnh tương đương chạy toàn bộ root là `node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/*.test.mjs`. `test-comparison.json` đối chiếu tên lỗi, `newFailures=[]`. Không sửa test ngoài phạm vi để làm xanh. Mỗi lỗi dưới đây đều có trên cây nền và sau sửa:
+
+- Esc and forced room/home closure release only dialogue ducking, cancel speech, and skip completion
+- activities retain actual state counts and every authored coach key
+- dialogue adds a social line, keeps original story lines, language and completion action
+- first page code transfer delta stays under 10 KiB and art references have provenance
+- front door pictures and OG art match approved provenance
+- invitation uses the site mode and preserves legal, age, identity and boot hooks
+- phone contact, call and quest labels have EN paths
+- rollback SQL on PostgreSQL preserves unrelated JSONB and permits app-role cleanup twice
+- rollback executes recovery in order when cleanup fails (all production calls stubbed)
+- rollback executes recovery in order when cleanup succeeds (all production calls stubbed)
+- save reminder waits behind cinematic and dismisses normally after ride without intercept deadlock
+- tests/ld_queue_frontage.test.mjs
+- tests/ld_queue_server.test.mjs
+- tests/ui3_brand.test.mjs
+- tests/wave7_atlas.test.mjs
+<!-- /J12BG_TESTS -->
+
+Thử thêm `helmet_relb_regression.test.mjs` cũng gặp hai lỗi trên cả nền và bản sửa: `shipped N1 normals stay bit-identical; cover owns only position, with no stale tangent` và `shipped actor spawn timing sample (owned geometry, 30 fresh clones)`. Fixture đòi GLB full trong object Git lịch sử không có trong hộp; chưa tới phần đo/assert hình học. Giữ `base-extra-unavailable.log` và `compat-extra-unavailable.log`; không lấy lượt đó làm số liệu hiệu năng.
+
+Lần chạy toàn kho khi Chromium còn bận phát sinh thêm `LD preload/stream/retry: dedup, tier 1`. Giữ nguyên `after-suite-contended.log`; hai lượt chạy riêng base/sau đều 21/21. Lượt toàn kho cuối chạy sau khi đóng Chromium có đúng 15 lỗi nền, không còn lỗi timing này; không sửa mã/test LD.
+
+Fishing/LIFE2 hiện có được chạy nguyên bản. `js/life2.js` và mọi mã câu cá không đổi byte. **Không có `js/hobby/fish_mesh.js` hay fishing hold test trong cây nền này**: không thể tuyên bố đã chạy test không được cung cấp. Bộ test server cần PGlite, hộp không có server/node_modules; ghi lỗi thật trong `server-unavailable.log`, bàn giao host chạy lại.
+
+<!-- J12BG_CHANGED_FILES -->
+Tệp thay đổi (22):
+
+- `KNOWLEDGE.md`
+- `css/ui3/kite-hud.css`
+- `docs/J12b_REPORT.md`
+- `js/character.js`
+- `js/hobby/kite_hud.js`
+- `js/hobby/kite_mesh.js`
+- `js/hobby/kite_pose.js`
+- `js/hobby/kite_session.js`
+- `js/hobby/kite_sim.js`
+- `js/hobby/kite_spool.js`
+- `js/hobby/kite_world.js`
+- `js/n1_character.js`
+- `js/player_hold.js`
+- `tests/j12bF_camera.test.mjs`
+- `tests/j12bF_hud.test.mjs`
+- `tests/j12bF_materials.test.mjs`
+- `tests/j12bG_camera.test.mjs`
+- `tests/j12bG_hud.test.mjs`
+- `tests/j12bG_look.test.mjs`
+- `tests/j12bG_pose.test.mjs`
+- `tests/j12bG_warning.test.mjs`
+- `tests/j12b_kite_session.test.mjs`
+<!-- /J12BG_CHANGED_FILES -->
+
+### Tự phê bình và kiểm tra host
+
+- Một phần khung hình là giới hạn biểu diễn: floor 30/32 px chỉ đạt khi không chạm cap 1,45; ở xa/landscape giấy có thể nhỏ hơn. Đuôi được scale cùng sail theo yêu cầu, nên chiều dài biểu diễn tới1.45×.
+- Spool thêm một draw call, own lên 3 draw call kể cả TIER0; riêng spool vẫn<300tris, TIER0 tổng hình học vẫn dưới400. Chưa đo GPU timing.
+- Một số góc camera chơi thật vẫn gặp mặt nước toàn cục ghi đè sân/người đã ghi ở J12b/J4. Bốn ảnh ban đêm bị che cả avatar: `after/pc-21-{reel,pay,right}.png` và `after/phone-21-flying.png` (`pose-image-diagnostic.json`). Ảnh đó không chứng minh được tư thế dù tọa độ chiếu hợp lệ; giữ nguyên để chủ dự án kiểm, bổ sung góc gần phía trước riêng cho tay/cuộn/hướng nhìn. Không che nước hoặc sửa world/terrain để làm ảnh đạt.
+- N1 không có xương ngón: dùng grip morph chung để cuộn ngón; động tác kẹp dây là gợi tả, chưa tách riêng ngón cái/trỏ. Fallback là bàn tay kit đơn giản. Tư thế cần chủ dự án nhìn ảnh và xem chuyển động trên GPU thật, không chỉ số IK.
+- Trước đây session trả đầu ngay khi kết thúc; nay falling đang hoạt động có đầu theo diều, nhưng khi chuyển sang thu hình sau endFlight, nhân vật trở về idle. Không giữ hold treo sau khi thoát.
+- Chưa làm static hold/look cho avatar remote vì cần API production nối lease với rig. Không tạo thêm polling hay mở getter QA trong production.
+- Claude cần kiểm TIER1/3 với GPU thật: tay/spool trước ngực, mép giấy/độ dài đuôi, core amber/bloom và chuyển động bước chân. Kiểm điện thoại thật dọc/ngang, native holds/cancel/rotation, toast khi loading bị giữ. Chạy fishing hold J12a nguyên bản sau ghép, server kite lease/LIFE2 khi có dependencies. Không dùng thời gian khung trong hộp để tối ưu.
+
+STATUS: NO-GO: thiếu test fishing hold J12a trên cây được giao và PGlite cho test server; lỗi mặt nước nền còn che avatar ở một số góc, cần Claude kiểm trên GPU thật trước khi ghép.

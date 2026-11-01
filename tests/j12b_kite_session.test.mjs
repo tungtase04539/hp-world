@@ -72,15 +72,15 @@ test('installer consumes all optional J12a hooks and read-only solo / GET owners
 test('rig palm hook may return void; absent hook uses the exact local fallback',()=>{
  const v={x:0,y:0,z:0,set(x,y,z){this.x=x;this.y=y;this.z=z;return this;}},calls=[];
  const player={group:{updateWorldMatrix(a,b){calls.push([a,b]);},localToWorld(p){p.x+=10;p.y+=2;p.z+=20;return p;}}};
- assert.equal(kiteHand(player,v),v);assert.deepEqual([v.x,v.y,v.z],[9.78,3.1799999999999997,20.38]);
- player.palmWorld=(side,p)=>{assert.equal(side,'R');p.set(11,3,21);};
+ assert.equal(kiteHand(player,v),v);assert.deepEqual([v.x,v.y,v.z],[10.2,3.4299999999999997,20.36]);
+ player.palmWorld=(side,p)=>{assert.equal(side,'L');p.set(11,3,21);};
  assert.equal(kiteHand(player,v),v);assert.deepEqual([v.x,v.y,v.z],[11,3,21]);assert.equal(calls.length,2);
 });
 test('tangle holds for 0.8 seconds, returns in two seconds and gates the next launch for five seconds without consuming gear',t=>{
  let now=1000;t.mock.method(Date,'now',()=>now);const f=fixture({hooks:false});f.io.obstacle=()=>100;
  f.session.start(spot,'life2_kite_sao');f.session.update(.05,0);assert.equal(f.session.state.mode,'tangled');assert.equal(f.session.active(),false);assert.equal(f.visible(),true);assert.equal(f.session.canLaunch(),false);
  for(let i=0;i<21;i++)f.session.update(.05,0);assert.equal(f.visible(),true);
- for(let i=0;i<47;i++)f.session.update(.05,0);assert.equal(f.visible(),false);now=5999;assert.equal(f.session.canLaunch(),false);now=6000;assert.equal(f.session.canLaunch(),true);assert.equal(f.memory.lastKite,'life2_kite_sao');assert.equal(f.calls.length,0);f.session.destroy();
+ for(let i=0;i<59;i++)f.session.update(.05,0);assert.equal(f.visible(),false);now=5999;assert.equal(f.session.canLaunch(),false);now=6000;assert.equal(f.session.canLaunch(),true);assert.equal(f.memory.lastKite,'life2_kite_sao');assert.equal(f.calls.length,0);f.session.destroy();
 });
 test('entering another scene during the return hides the kite immediately without another lease stop',async()=>{
  const f=fixture({online:true,linked:true});f.session.start(spot,'life2_kite_phuong');await f.session.leasePending();

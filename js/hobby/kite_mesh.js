@@ -27,7 +27,7 @@ export function kiteMaterial(map){
     shader.uniforms.uKiteNight=night;shader.uniforms.uKiteGlowScale=glowScale;shader.uniforms.uKitePaperScale=paperScale;shader.uniforms.uKiteTailAnchor=tailAnchor;
     shader.vertexShader='uniform float uKiteGlowScale; uniform float uKitePaperScale; uniform float uKiteTailAnchor; attribute float kiteGlow; varying float vKiteGlow; varying vec2 vKiteUV;\n'+shader.vertexShader;
     shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvKiteGlow=kiteGlow; vKiteUV=uv;');
-    shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nif(kiteGlow < -0.5) transformed.y += uKiteTailAnchor * (uKitePaperScale - 1.0);\nelse if(kiteGlow < 0.5) transformed *= uKitePaperScale;');
+    shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nif(kiteGlow < 0.5) transformed *= uKitePaperScale;');
     shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
       if(kiteGlow>.5){
         vec4 lantern=vec4(0.,-.23*uKitePaperScale,.04*uKitePaperScale,1.);
@@ -51,11 +51,14 @@ export function kiteMaterial(map){
       if(vKiteGlow>.5){
         if(uKiteNight<.5)discard;
         float r=length(vKiteUV-.5);if(r>.5)discard;
-        float energy=vKiteGlow>1.5?1.8:exp(-r*r*24.)*.85;
-        gl_FragColor=vec4(vec3(1.0, 0.70, 0.28)*energy*opacity*smoothstep(.5,.8,uKiteNight),0.);return;
+        float core=step(1.5,vKiteGlow);
+        float energy=vKiteGlow>1.5?1.0:exp(-r*r*24.)*.85;
+        vec3 warm=vKiteGlow>1.5?vec3(1.0, 0.62, 0.22):vec3(1.0, 0.70, 0.28);
+        float fade=opacity*smoothstep(.5,.8,uKiteNight);
+        gl_FragColor=vec4(warm*energy*fade,core*fade);return;
       }`);
   };
-  material.customProgramCacheKey=()=> 'j12b-kite-lantern-v2';
+  material.customProgramCacheKey=()=> 'j12bg-kite-lantern-v3';
   return {material,night,glowScale,paperScale,tailAnchor};
 }
 export function kiteGeometry(id,tier,outline=false){
@@ -124,9 +127,9 @@ export async function createKiteMesh(id,tier){
   const mesh=new THREE.Mesh(data.geometry,m.material);mesh.name='kite_sail_tail_lantern';mesh.castShadow=false;mesh.receiveShadow=false;mesh.frustumCulled=false;
   return {...data,...m,mesh,map};
 }
-// A small presentation floor for the own paper/spars; flight coordinates and tail length stay physical.
+// A small presentation floor for the own paper/spars; flight coordinates stay physical; the ribbon scales with its sail.
 // @frame
-export function kitePaperScale(projectedHeight,minimum){return Math.max(1,Math.min(2,minimum/Math.max(1,projectedHeight)));}
+export function kitePaperScale(projectedHeight,minimum){return Math.max(1,Math.min(1.45,minimum/Math.max(1,projectedHeight)));}
 // @endframe
 // A 20 CSS-pixel halo (28 at tier 0's coarse raster) keeps the warm diameter >=14 px.
 // The distance term alone is only 6--10 px at 68 degrees on these viewports.
@@ -155,11 +158,11 @@ export function createKiteString(capacity=32,segments=false){
   const line=segments?new THREE.LineSegments(geometry,material):new THREE.Line(geometry,material);
   line.name=segments?'kite_remote_strings':'kite_hand_string';line.frustumCulled=false;return {line,points,geometry,material};
 }
-const STRING_DAY=new THREE.Color('#e9dbc0'),STRING_NIGHT=new THREE.Color('#6b6359');
+const STRING_DAY=new THREE.Color('#e9dbc0'),STRING_LOW_DAY=new THREE.Color('#a89a80'),STRING_NIGHT=new THREE.Color('#6b6359');
 // @frame
 export function styleKiteString(material,night,tier,scale=1){
-  material.color.lerpColors(STRING_DAY,STRING_NIGHT,night);
-  material.opacity=scale*(tier<=1?.6:.84)*(1+(.55/.84-1)*night);
+  material.color.lerpColors(tier<=1?STRING_LOW_DAY:STRING_DAY,STRING_NIGHT,night);
+  material.opacity=scale*(tier<=1?.72+(.55*.6/.84-.72)*night:.84+(.55-.84)*night);
 }
 // @endframe
 // @frame
@@ -170,7 +173,7 @@ export function updateKiteString(points,offset,hand,x,y,z,L,tension,segments=fal
     if(segments){
       if(i>0){const j=offset+(i*2-1)*3;points[j]=px;points[j+1]=py;points[j+2]=pz;}
       if(i<31){const j=offset+i*6;points[j]=px;points[j+1]=py;points[j+2]=pz;}
-    }else{const j=i*3;points[j]=px;points[j+1]=py;points[j+2]=pz;}
+    }else{const j=offset+i*3;points[j]=px;points[j+1]=py;points[j+2]=pz;}
   }
 }
 // @endframe

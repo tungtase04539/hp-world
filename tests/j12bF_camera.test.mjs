@@ -35,8 +35,8 @@ test('F1/F9: the real camera hook fits a 30 m flight and portrait feet before wi
     const game={camera:view,cam:{yaw:0,pitch:.3,dist:14,lastDrag:-Infinity},pState:{pos:p},renderer:{domElement:{clientHeight:touch?landscape?390:844:720}},isTouch:()=>touch};
     const session={active:()=>true,returning:()=>false,restoring:()=>false,state,wind:{dx:.5,dz:Math.sqrt(.75)},anchor:{x:0,z:0}};
     const frame=new Function('THREE','game','session','kiteCameraYaw','kiteCameraSide','kiteCameraFov','trunkNear',`
-      const look=new THREE.Vector3(),head=new THREE.Vector3(),projected=new THREE.Vector3(),foot=new THREE.Vector3(),right=new THREE.Vector3(),restoreLook=new THREE.Quaternion();
-      let cameraAge=0,cameraSide=1,fitBoom=9,restoreBlend=1,baseFov=60,kiteFov=60;
+      const look=new THREE.Vector3(),head=new THREE.Vector3(),projected=new THREE.Vector3(),foot=new THREE.Vector3(),right=new THREE.Vector3(),restoreLook=new THREE.Quaternion(),restoreTarget=new THREE.Quaternion();
+      let restorePending=false,cameraAge=0,cameraSide=1,fitBoom=9,restoreBlend=1,baseFov=60,kiteFov=60;
       ${body};return cameraFrame;
     `)(THREE,game,session,camera.kiteCameraYaw,camera.kiteCameraSide,camera.kiteCameraFov,(x,z)=>blocked&&z<0&&Math.hypot(x,z)>7.8);
     for(let i=0;i<360;i++){
@@ -45,7 +45,7 @@ test('F1/F9: the real camera hook fits a 30 m flight and portrait feet before wi
       if(view.fov>60.001)assert.ok(c.dist<=(touch?9.05:6.05),'try the safe boom before widening the fit lens');
     }
     const foot=p.clone().project(view),kite=new THREE.Vector3(state.x,state.y,state.z).project(view);
-    assert.ok(foot.y>=(touch?-.35:-.66),JSON.stringify({touch,foot}));assert.ok(Math.abs(foot.x)<.75);if(touch)assert.ok(foot.x<=.15+1e-5);
+    assert.ok(foot.y>=(touch?-.35:-.66),JSON.stringify({touch,foot}));assert.ok(Math.abs(foot.x)<.75);if(touch)assert.ok(foot.x<=.40+1e-5);
     assert.ok(Math.abs(kite.x)<.9&&Math.abs(kite.y)<.9);assert.ok(game.cam.dist>=6&&game.cam.dist<=9.01);
     if(landscape&&kite.y>.45)assert.ok(Math.abs(kite.x)>=332/844-1e-5,'keep the paper beside the landscape stats, including its half-width');
     if(!touch){const yaw=Math.atan2(session.wind.dx,session.wind.dz)+Math.PI-.45*Math.sign(phi);assert.ok(Math.abs(Math.atan2(Math.sin(game.cam.yaw-yaw),Math.cos(game.cam.yaw-yaw)))<1e-8);}
@@ -61,18 +61,18 @@ function fixture(reduced=false){
   const advance=n=>{for(let i=0;i<n;i++)s.update(.05,0);};
   return {game,s,restores,draws,advance,hidden:()=>hidden};
 }
-test('F6: normal return owns camera for one second then restores over 600 ms with cubic ease',()=>{
+test('F6: normal return owns camera for one second then restores over 1200 ms with smoothstep',()=>{
   const f=fixture();f.s.endFlight('button');f.advance(19);
   assert.deepEqual(f.restores,[]);assert.equal(f.game.cam.dist,6);assert.equal(f.hidden(),false);
   f.advance(1);assert.equal(f.hidden(),true);assert.equal(f.game.cam.dist,6);
-  f.advance(6);assert.ok(Math.abs(f.game.cam.dist-(6+7*.875))<1e-9);
-  f.advance(6);assert.deepEqual(f.game.cam,{yaw:.3,pitch:.34,dist:13});assert.equal(f.restores.at(-1),1);
+  f.advance(12);assert.ok(Math.abs(f.game.cam.dist-(6+7*.5))<1e-9);
+  f.advance(12);assert.deepEqual(f.game.cam,{yaw:.3,pitch:.34,dist:13});assert.equal(f.restores.at(-1),1);
 });
 test('F6: tangled holds the kite for 800 ms before the two second return and never restores early',()=>{
   const f=fixture();f.s.endFlight('tangled');f.advance(15);
   assert.deepEqual(f.draws.at(-1),[20,18,0,1]);assert.deepEqual(f.restores,[]);
   f.advance(26);assert.equal(f.hidden(),false);assert.deepEqual(f.restores,[]);
-  f.advance(15);assert.equal(f.hidden(),true);f.advance(12);assert.equal(f.restores.at(-1),1);
+  f.advance(15);assert.equal(f.hidden(),true);f.advance(24);assert.equal(f.restores.at(-1),1);
 });
 test('F6: scene cleanup restores at once, including while returning or restoring',()=>{
   for(const reason of ['mount','phone','activity','interior','teleport','relocation','destroy','photo'])for(const phase of ['flying','returning','restoring']){
@@ -80,8 +80,9 @@ test('F6: scene cleanup restores at once, including while returning or restoring
     f.s.endFlight(reason);assert.equal(f.hidden(),true,reason+' '+phase);assert.equal(f.restores.at(-1),1,reason+' '+phase);assert.equal(f.game.cam.dist,13);
   }
 });
-test('F6: reduced motion fades in 150 ms without moving the kite then restores once',()=>{
+test('F6: reduced motion fades in 150 ms without moving the kite then restores with the same angular bound',()=>{
   const f=fixture(true);f.s.endFlight('button');f.advance(2);
   assert.deepEqual(f.draws.at(-1).slice(0,3),[20,18,0]);assert.deepEqual(f.restores,[]);
-  f.advance(1);assert.equal(f.hidden(),true);assert.equal(f.game.cam.dist,13);assert.deepEqual(f.restores,[1]);
+  f.advance(1);assert.equal(f.hidden(),true);assert.equal(f.game.cam.dist,6);assert.deepEqual(f.restores,[0]);
+  f.advance(24);assert.equal(f.game.cam.dist,13);assert.equal(f.restores.at(-1),1);
 });

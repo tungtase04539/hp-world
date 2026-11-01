@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createPlayerHold } from './player_hold.js';
 import { humanoidGeometry, SK, tube, box, ell, riderJoints, riderContacts, ik2 } from './models_kit.js';
 import { TIER } from './device.js';
 import { EMOTE_ANIM } from './emote_anim.js';   // D1-17a: dữ liệu 24 cử chỉ (thuần) — xem playEmote/tickEmote
@@ -228,11 +229,23 @@ export function makeHumanoid(scheme = {}) {
   // chân gập (ngồi xổm, đá cầu): hạ hông theo chân ÍT gập hơn để bàn chân chạm đất (Opus sửa — chỉ xoay thì chân nhấc khỏi đất)
   const legDrop = (l, s) => 0.41 * (1 - Math.cos(l.rotation.x)) + 0.405 * (1 - Math.cos(l.rotation.x + s.rotation.x));
 
+  const palmL=new THREE.Object3D(),palmR=new THREE.Object3D();
+  // The compatibility mesh has no wrist bone: its palm lies 45 mm past SK.wr.
+  for(const [p,side,fore] of [[palmL,1,B.foreL],[palmR,-1,B.foreR]]){
+    p.position.set(side*(SK.wrX-SK.elX),SK.wrY-SK.elY-.045,SK.wrZ-SK.elZ);fore.add(p);
+  }
+  const soleL=new THREE.Object3D(),soleR=new THREE.Object3D();
+  for(const [p,side,shin] of [[soleL,1,B.shinL],[soleR,-1,B.shinR]]){p.position.set(side*(SK.anX-SK.knX),SK.anY-SK.knY,SK.anZ-SK.knZ);shin.add(p);}
+  const holdPose=createPlayerHold(g,[{arm:B.armL,fore:B.foreL,tip:palmL,side:1},{arm:B.armR,fore:B.foreR,tip:palmR,side:-1}],
+    {head:B.head,torso:B.torso,legs:[{arm:B.legL,fore:B.shinL,tip:soleL,side:1},{arm:B.legR,fore:B.shinR,tip:soleR,side:-1}]});
+  let hold=null;
   const rig = {
     group: g, mesh, legL: B.legL, legR: B.legR, shinL: B.shinL, shinR: B.shinR, armL: B.armL, armR: B.armR, head: B.head, torso: B.torso, blob,   // blob: main.js updatePlayerShadow
     shinL: B.shinL, shinR: B.shinR, foreL: B.foreL, foreR: B.foreR, hips: B.hips,
     tris: (geo.index ? geo.index.count : geo.attributes.position.count) / 3,
     walkT: 0,
+    setHold(kin){hold=kin;holdPose.apply(kin);},
+    palmWorld(side,out){return holdPose.palm(side,out);},
     setHelmetState(state, profile = helmetProfile) {
       helmetState.mounted = !!state.mounted; helmetState.type = state.type;
       helmetState.role = state.role; helmetState.indoors = !!state.indoors; helmetProfile = profile;
@@ -299,6 +312,7 @@ export function makeHumanoid(scheme = {}) {
     // speedMs (tuỳ chọn, m/s): nhịp bước theo tốc độ THẬT — 1 chu kỳ 2π = 2 bước, bước 0,7 m (đi) → 1,3 m (chạy);
     // không có speedMs (NPC) giữ công thức cũ. Biên độ lớn dần khi chạy.
     animate(dt, speedRatio, time, speedMs) {
+      holdPose.before();
       if (speedRatio > 0.05) {
         if (speedMs > 0.05) {
           const stepLen = 0.7 + Math.min(1, Math.max(0, (speedMs - 1.5) / 5)) * 0.6;
@@ -316,8 +330,10 @@ export function makeHumanoid(scheme = {}) {
         B.head.rotation.x = Math.sin(time * 1.1) * 0.02;
         B.head.rotation.y = Math.sin(time * 0.37) * 0.12;
       }
+      if(hold)holdPose.apply(hold);
     },
     sit(on) {
+      holdPose.before();
       // ngồi xe máy: đùi đưa ra TRƯỚC gần ngang (hơi dạng), cẳng chân thả xuống sàn/gác chân, thân chồm nhẹ,
       // 2 tay vươn tới ghi-đông (khuỷu hơi gập). (Bản cũ xoay đùi +1 rad = chân ra SAU.)
       if (on) {
