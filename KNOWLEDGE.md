@@ -1,3 +1,10 @@
+## 2026-11-03 A18 — atlas nhãn thế giới và Be Vietnam Pro
+
+- `js/world_labels.js` giữ một canvas atlas RGBA 1024² cho toàn bộ tên địa danh/NPC. `ShelfPacker` xếp ô theo kệ, có đệm chống bleed; mỗi `SpriteMaterial` dùng cùng `CanvasTexture` và shader lấy UV con của ô, nên đổi ngôn ngữ không sinh texture mới. Texture atlas có `dispose()` dùng chung để các callsite cũ dọn material mà không giải phóng map của cả cảnh.
+- Trước khi vẽ, atlas chờ `document.fonts.load('600 32px "Be Vietnam Pro"', ...)`; nếu trang không có UI3 face thì tự thêm ba subset WOFF2 self-hosted 600 (vietnamese/latin-ext/latin). Khi font không tải được, hệ thống UI được dùng và chỉ cảnh báo một lần. Chuỗi canvas luôn dùng weight 600 và tên font có dấu ngoặc kép.
+- Pill dùng `--glass-solid`, `--ink`, `--line` của UI3 và bóng mềm theo ngày/đêm, bo tròn theo `--radius-pill`; listener theme vẽ lại cùng các rect trong atlas để không nhấp nháy. Cache theo `(text, size)` không gọi `fillText` lại khi label chỉ được tạo lại do đổi ngôn ngữ nhưng nội dung không đổi. `?labels=0` vẫn ẩn mọi sprite `userData.worldLabel` như trước.
+- Kiểm thử A18 dùng canvas giả, không cần npm: không chồng rect, tất cả sprite cùng map, font string 600 Be Vietnam Pro và cache text. Số texture `renderer.info.memory.textures` cần đối chiếu bằng Chromium; SwiftShader chỉ kiểm chức năng/ảnh, không dùng cho hiệu năng.
+
 ## 2026-11-01 A6 — atlas chữ biển theo ô phố
 
 - `js/shopsign_atlas.js` giữ một atlas RGBA tái sử dụng: TIER 2–3 2048² (ước tính cả mip 21,33 MiB), TIER 0–1 1024² (5,33 MiB), 336 ô ở mọi tier. TIER quyết định chất lượng, không dùng cảm ứng. Chữ chung và thứ tự catalogue giữ nguyên; lọc bằng `isBrand`/`brandWatchHit` từ `js/brands.js`.

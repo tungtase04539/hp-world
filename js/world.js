@@ -2,6 +2,7 @@ import { createTrafficSignals } from './traffic_signals.js';
 import { trafficNow, nextSignalTick } from './traffic_rules.js';
 import { plantStory2Tree } from './lm/story2.js';
 import * as THREE from 'three';
+import { createWorldLabelAtlas } from './world_labels.js';
 import { buildFlowerBeds } from './flowerbeds.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -676,11 +677,14 @@ export async function buildWorld(scene, prog = () => {}) {
   const colliders = [];
   const updaters = [];
   const signalViewer = { x: 0, z: 0 };
+  const labelAtlas = createWorldLabelAtlas(THREE);
+  await labelAtlas.ready;
   const world = {
     colliders, updaters, groundHeight, groundHeightNoDeck, isWater, sharedMats,
     vehicleSpawns: [], npcSpots: {}, walkPaths: [],
     surfaceY, footSurfaceY, spawnY, decks: DECKS,   // W3-F: mặt cầu nâng (xem trên)
     trafficRoads, roadsTrimmed: _net.trimmed,   // W3-F r4: đường cho đồ thị giao thông (traffic.js)
+    labelAtlas,
   };
   // W3-F: ROADS_DT cho các hệ đặt đồ THEO PHỐ MẶT ĐẤT (cây, prop, khoảng trống W2-A): way cầu nâng (ELEVATED_RI) thu về
   // 1 điểm (giữ CHỈ SỐ — SIDEWALK_BY_ROAD/treemap khoá theo ri) → không cây/cột/xe đỗ mọc dưới-xuyên mặt cầu xoắn HVT.
@@ -22307,25 +22311,9 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
 
   // ---------- Nhãn chữ nổi ----------
   world.makeTextSprite = function makeTextSprite(text, opts = {}) {
-    const canvas = document.createElement('canvas');
-    canvas.width = 512; canvas.height = 128;
-    const ctx = canvas.getContext('2d');
-    ctx.font = `bold ${opts.size || 44}px 'Segoe UI', sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.strokeStyle = 'rgba(0,0,0,0.75)';
-    ctx.lineWidth = 8;
-    ctx.strokeText(text, 256, 64);
-    ctx.fillStyle = opts.color || '#ffffff';
-    ctx.fillText(text, 256, 64);
-    const tex = new THREE.CanvasTexture(canvas);
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
-    sp.scale.set(16, 4, 1);
-    // W3-C (AUDIT3 OTHER): ?labels=0 ẩn nhãn chữ nổi (tên địa danh/NPC) — CHỈ cho ảnh QA so pano (pano_037/428 từng có
-    // nhãn lơ lửng trong khung); người chơi giữ nhãn. sp.userData.worldLabel để tool bật/tắt.
-    sp.userData.worldLabel = true;
-    try { if (new URLSearchParams(location.search).get('labels') === '0') sp.visible = false; } catch (e) { }
-    return sp;
+    // The atlas owns the only label texture. `opts.color` stays accepted for
+    // old callsites, while the UI3 token colours keep day/night labels aligned.
+    return labelAtlas.makeSprite(text, opts);
   };
 
   // DỰNG toàn bộ cây đã xếp hàng (cells + cell_tree + phố + hồ + công viên + vườn hoa) → InstancedMesh theo loài/LOD
