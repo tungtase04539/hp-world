@@ -24,11 +24,14 @@ test('D4-02 quét thương hiệu SHOP_SIGNS = 0 (BRAND_MAP + BRAND_WATCH)', () 
 test('D4-03 khối SHOP_SIGNS giữ lưới an toàn thương hiệu + dùng nền ảnh + bỏ nhà vân tay không biển', () => {
   const i0 = WORLD.indexOf('BIỂN HIỆU TÊN THẬT từ catalog'), blk = WORLD.slice(i0, i0 + 16000);
   assert.ok(i0 > 0, 'không thấy khối SHOP_SIGNS');
-  assert.match(blk, /const _BRAND = \/\\b\(/, 'regex _BRAND phải còn');
-  assert.match(blk, /if \(_BRAND\.test\(name\)\) return;/, '_BRAND phải lọc mọi biển');
+  const atlas = fs.readFileSync(new URL('../js/shopsign_atlas.js', import.meta.url), 'utf8');
+  assert.match(blk, /world\.shopSignAtlas = await createShopSignAtlas/);
+  assert.match(atlas, /import \{ isBrand, brandWatchHit \} from '\.\/brands\.js'/);
+  assert.match(atlas, /if \(isBrand\(text\) \|\| brandWatchHit\(text\)\) continue;/);
   // w2-minor 23/10: vẫn bỏ nhà vân tay "none" — TRỪ mặt tiền đầu tiên trên tia ảnh của chính biển (pk = rayEdges)
   assert.match(blk, /if \(_sgFp\(e\[7\]\) === 0\) \{[^}]*if \(!pk\.has\(k\)\) \{[^}]*continue; \}/, 'nhà vân tay "none" không được neo biển (trừ tia ảnh)');
-  assert.match(blk, /_sgBg\(an\[5\]\)/, 'nền biển lấy từ vân tay nhà được neo');
+  assert.match(blk, /photoBackground: _sgBg/, 'truyền nền vân tay cho atlas');
+  assert.match(atlas, /photoBackground\(a\[5\]\)/, 'nền biển lấy từ nhà được neo');
   // không thêm chữ biển mới dạng literal vào khối (cổng build_pages signCallLiterals)
   assert.doesNotMatch(blk, /(Sign|Board|Band|Banner)\(\s*'[^'#$]{2,}'/);
 });

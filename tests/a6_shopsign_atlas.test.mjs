@@ -99,7 +99,7 @@ test('current catalogue filtering equals the old world regex; unchanged facade/p
   assert.equal(hash(JSON.stringify(accepted)), 'e30481c12d5f59a85050603cb71f1f00dee847d2a356d9f1bfed9265d2af1217');
   assert.equal(signs.length, 1046);
   assert.equal(new Set(signs.map(s => s.text)).size, 90);
-  const world = fs.readFileSync(new URL('../js/world.js', import.meta.url), 'utf8');
+  const world = fs.readFileSync(new URL('../js/world.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   const start = world.indexOf('    // ĐỢT 3 (FABRIC', world.indexOf('BIỂN HIỆU TÊN THẬT'));
   const end = world.indexOf('    world.shopSignAtlas =', start);
   assert.equal(hash(world.slice(start, end)), '837656b96f4ebedfe45ed50a42637f20f5f153f9790a40ece1995b6ce35cc03a');
@@ -147,7 +147,7 @@ function assertNoFrameAllocations(body) {
   assert.doesNotMatch(code, /\b(?:const|let|var)\s*[\[{]/);
 }
 test('all render/allocator/selection/update functions marked @frame allocate no literals or collections', () => {
-  const source = fs.readFileSync(new URL('../js/shopsign_atlas.js', import.meta.url), 'utf8');
+  const source = fs.readFileSync(new URL('../js/shopsign_atlas.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   const bodies = frameFunctions(source); assert.equal(bodies.length, 8);
   for (const body of bodies) assertNoFrameAllocations(body);
   for (const bad of ['const x = [];', 'return {};', 'const x = new Set();', 'foo.map(f);', 'foo.filter(f);', 'const t = `x`;', 'const { x } = value;']) assert.throws(() => assertNoFrameAllocations(bad), bad);
