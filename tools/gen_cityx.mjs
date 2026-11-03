@@ -26,6 +26,8 @@ buildFacadeAtlas(64,{layoutOnly:true});
 const {makeDeckIndex}=await import('../js/bridges.js');
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const round=v=>Math.round(v*100)/100;
+export const CITYX_LAMP_START=1600;
+export const CITYX_LAMP_SPACING=32;
 // These values (plus the separately hashed CSV/RB payload) are the actual
 // data dependencies, not unrelated runtime buildings/trees/landmark exports.
 export const cityxInputsHash=()=>sha(JSON.stringify({ROADS_DT,MEDIANS,PARKS,BRIDGE_WAYS,
@@ -174,10 +176,10 @@ export async function generate(csvFile,outDir){
     // Match the core's 9/9.4/11 m nominal tree rhythm. Lights have their own
     // 32 m rhythm; alternating roles at 16 m left trees twice too sparse.
     for(const kind of [0,1,2]){
-    const step=kind===0?(r.c==='r'?11:r.c==='t'?9.4:9):kind===1?32:80,phase=kind===0?3:kind===1?12:24;
+    const step=kind===0?(r.c==='r'?11:r.c==='t'?9.4:9):kind===1?CITYX_LAMP_SPACING:80,phase=kind===0?3:kind===1?12:24;
     for(let s=((phase-start)%step+step)%step;s<L;s+=step)for(const side of [-1,1]){
       const off=hw+(kind===2?sw-.8:.75),x=round(a[0]+(b[0]-a[0])*s/L+nx*side*off),z=round(a[1]+(b[1]-a[1])*s/L+nz*side*off);
-      if(Math.hypot(x,z)<1840||!cityxInBounds(x,z)||isWater(x,z)||full.nearJunction(x,z,8))continue;
+      if(Math.hypot(x,z)<CITYX_LAMP_START||!cityxInBounds(x,z)||isWater(x,z)||full.nearJunction(x,z,8))continue;
       if(detail.blocked(x,z,kind===0?.35:kind===2?.9:.3))continue;
       // Keep the mall entrance and its glass frontage readable. Trees remain
       // on the adjoining streets, while a 32 m clear apron prevents a crown
