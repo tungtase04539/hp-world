@@ -319,7 +319,7 @@ export default {
       B.lathe(cx, cz, [[R * 1.12, y1], [R * 1.12, y1 + 0.16], [R * 1.04, y1 + 0.22], [R * 1.04, y1 + 0.42], [R * 1.1, y1 + 0.5], [R * 1.1, y1 + 0.58]], n);
       const yd = y1 + 0.58, H = Y.domeH;
       const prof = [[1.0, 0], [1.035, 0.1], [1.03, 0.32], [0.98, 0.56], [0.88, 0.75], [0.72, 0.89], [0.53, 0.975], [0.36, 1.0]].map(([r, h]) => [R * r, yd + H * h]);
-      B.use('zinc', zincMaterial(), { tile: 1.8, raw: false }).color(C.slate); B.lathe(cx, cz, prof, n);
+      B.use('zinc', zincMaterial(), { tile: 1.8, raw: false }).color(C.slate); B.lathe(cx, cz, prof, n, { smooth: true });
       // Tám gân theo bản dựng mặt đứng hiện có; gờ kẽm 8–12 cm, cùng vật liệu vòm.
       // Không chia vòm thành những múi trắng xen xám như bạt lều.
       B.color(0x9ca6a8);

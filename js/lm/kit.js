@@ -433,9 +433,16 @@ export class Builder {
   }
   // TIỆN (lathe): prof [[r,y],…] dưới → trên quanh trục (cx, cz); seg đoạn; a0..a1; facets: pháp tuyến phẳng quanh
   // trục (cột vuông/bát giác); mỗi đoạn profile có vòng đỉnh riêng ⇒ gờ phào SẮC. cap: nắp đỉnh (r cuối > 0)
-  lathe(cx, cz, prof, n = 16, { a0 = 0, a1 = Math.PI * 2, facets = false, cap = false, capBottom = false } = {}) {
+  lathe(cx, cz, prof, n = 16, { a0 = 0, a1 = Math.PI * 2, facets = false, cap = false, capBottom = false, smooth = false } = {}) {
     const full = Math.abs(a1 - a0 - Math.PI * 2) < 1e-6, tile = this._tile();
     const ang = (j) => a0 + (a1 - a0) * j / n;
+    // smooth: pháp tuyến nội suy qua các đoạn profile (vòm kẽm liền mạch, không mỗi vòng một sắc); mặc định giữ gờ SẮC
+    const segN = (k) => { const dr = prof[k + 1][0] - prof[k][0], dy = prof[k + 1][1] - prof[k][1], L = Math.hypot(dr, dy) || 1; return [dy / L, -dr / L]; };
+    const vN = (k, end) => {
+      const a = segN(k), o = end ? k + 1 : k - 1;
+      if (!smooth || o < 0 || o > prof.length - 2) return a;
+      const b = segN(o), x = a[0] + b[0], y = a[1] + b[1], l = Math.hypot(x, y) || 1; return [x / l, y / l];
+    };
     for (let k = 0; k < prof.length - 1; k++) {
       const [r0, y0] = prof[k], [r1, y1] = prof[k + 1];
       if (Math.abs(r0) < 1e-6 && Math.abs(r1) < 1e-6) continue;
@@ -455,8 +462,9 @@ export class Builder {
       }
       const base = b.p.length / 3, rm = (Math.abs(r0) + Math.abs(r1)) / 2;
       for (let j = 0; j <= n; j++) {
-        const t = ang(j), ct = Math.cos(t), st = Math.sin(t), nn = this._tn([pr * ct, py, pr * st]);
-        for (const [r, y] of [[r0, y0], [r1, y1]]) {
+        const t = ang(j), ct = Math.cos(t), st = Math.sin(t);
+        for (const [r, y, e] of [[r0, y0, 0], [r1, y1, 1]]) {
+          const vn = smooth ? vN(k, e) : [pr, py], nn = this._tn([vn[0] * ct, vn[1], vn[0] * st]);
           const w = this._tp([cx + r * ct, y, cz + r * st]), col = this._col(w[1], nn[1]);
           b.p.push(w[0], w[1], w[2]); b.n.push(nn[0], nn[1], nn[2]); b.c.push(col[0], col[1], col[2]); b.u.push(t * rm / tile, y / tile);
           if (b.e) b.e.push(this.emission, this.coverage);
