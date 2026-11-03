@@ -34,6 +34,62 @@ export function parseIpRemoved(assetsJs) {
   return new Set([...m[1].matchAll(/'([A-Za-z0-9_\-]+)'/g)].map((x) => 'assets/' + x[1] + '.glb'));
 }
 
+// Đọc dữ liệu registry, KHÔNG import module game (location/QA không thuộc công cụ build).
+export function parseLmReplaces(registryJs) {
+  const src = registryJs.replace(/\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/g, '');
+  const m = src.match(/\bLM_REPLACES\s*=\s*\{([^{}]*)\}\s*;/);
+  if (!m) return null;
+  const urls = new Set();
+  const rest = m[1].replace(/(?:[A-Za-z0-9_]+|['"][A-Za-z0-9_-]+['"])\s*:\s*(['"])(assets\/[A-Za-z0-9_/-]+\.glb)\1\s*(?:,|$)/g,
+    (_, quote, url) => { urls.add(url); return ''; });
+  return rest.trim() ? null : urls;
+}
+
+// IDs are independent of code references: a removed loader cannot erase a ban.
+export function releaseBanReasons(read) {
+  const policy = JSON.parse(read('tools/release_ban.json'));
+  if (!policy || !Array.isArray(policy.ids) || policy.ids.some(id => typeof id !== 'string' || !/^[A-Za-z0-9_-]+$/.test(id)) ||
+      typeof policy.fromIpRemoved !== 'boolean' || typeof policy.fromLmReplaces !== 'boolean' ||
+      !policy.pending || typeof policy.pending !== 'object' || Array.isArray(policy.pending)) {
+    throw new Error('Không đọc được tools/release_ban.json: ids, fromIpRemoved, fromLmReplaces, pending không hợp lệ');
+  }
+  const reasons = new Map();
+  const add = (id, why) => {
+    id = id.toLowerCase();
+    reasons.set(id, reasons.has(id) ? reasons.get(id) + '; ' + why : why);
+  };
+  for (const id of policy.ids) add(id, 'tools/release_ban.json ids');
+  for (const [enabled, urls, why] of [
+    [policy.fromIpRemoved, () => parseIpRemoved(read('js/assets.js')), 'IP_REMOVED: gỡ vì bản quyền'],
+    [policy.fromLmReplaces, () => parseLmReplaces(read('js/lm/registry.js')), 'LM_REPLACES: đã thay bằng thủ tục'],
+  ]) {
+    if (!enabled) continue;
+    const parsed = urls();
+    if (!parsed) throw new Error(`Không đọc được ${why.split(':')[0]} (cập nhật tools/asset_urls.mjs)`);
+    for (const url of parsed) add(url.slice(url.lastIndexOf('/') + 1, -4), why);
+  }
+  // pending chỉ ghi tiến độ; tuyệt đối không dùng nó để trừ URL hoặc miễn ids đã cấm.
+  return reasons;
+}
+
+export function releaseBanReason(url, reasons) {
+  const m = String(url).replace(/\\/g, '/').match(/(?:^|\/)([A-Za-z0-9_-]+)\.glb(?:\.part\d+)?(?:[?#].*)?$/i);
+  return m ? reasons.get(m[1].toLowerCase()) || null : null;
+}
+
+// Chạy trên TOÀN BỘ danh sách đầu ra, gồm cả tệp manifest và phần GLB chia nhỏ.
+export function releaseBanErrors(paths, reasons) {
+  return [...paths].flatMap(url => {
+    const why = releaseBanReason(url, reasons);
+    return why ? [`TỪ CHỐI: ${url} bị cấm phát hành (${why})`] : [];
+  });
+}
+
+export function releaseGlbUrls(read) {
+  const reasons = releaseBanReasons(read);
+  return collectGlbUrls(read).filter(url => !releaseBanReason(url, reasons));
+}
+
 // OVERSIZE trong js/assets.js: bản gốc quá khổ — bản dựng Cloudflare phát hành dưới dạng <tệp>.part<i> (js/glbparts.js).
 // Dạng trong code: const OVERSIZE = new Set(['assets/baotang.glb', …]);
 export function parseOversize(assetsJs) {
