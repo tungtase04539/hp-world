@@ -1015,20 +1015,22 @@ export function plantLocal(parent, lx, lz, kind, o = {}) { Q.push({ kind, parent
 // camera giữa lòng — chỉ cây sát camera lệch làn/miệng ngõ bị bỏ.
 const PANO_CLEAR = 6;
 
-// Hồ Sen pano_320 faces a broad, almost treeless road.  The old treemap still
-// supplied palm/young-tree candidates there, so keep this narrow road corridor
-// clear while leaving the tree-lined control pano_322 outside it.
+// Hồ Sen pano_320: the treemap's palm mix describes species, not density.
+// The photographed junction/road approaches have no avenue of palms. Mask
+// these approaches in panoBlocked so lane/yard/cell trees share the same rule.
+// The two existing sites north at z~1038 and pano_322 (z=986.1) remain outside.
 const HOSEN_NO_TREE_SEGMENTS = [
   [-33, 1069, 13, 1065],
   [13, 1065, 56, 1053],
   [-20, 1146, -75, 1062],
 ];
+const HOSEN_CLEARANCE_M = 18;
 function nearHosenNoTree(x, z) {
   if (z < 1018 || z > 1155 || x < -100 || x > 55) return false;
   for (const [ax, az, bx, bz] of HOSEN_NO_TREE_SEGMENTS) {
     const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1;
     const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2));
-    if (Math.hypot(x - ax - t * dx, z - az - t * dz) <= 18) return true;
+    if ((x - ax - t * dx) ** 2 + (z - az - t * dz) ** 2 <= HOSEN_CLEARANCE_M ** 2) return true;
   }
   return false;
 }

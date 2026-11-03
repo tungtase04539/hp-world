@@ -1929,6 +1929,15 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-11-03 (J5, Hồ Sen pano_320 — mật độ):** giữ bộ lọc cục bộ ở `panoBlocked` cho các đoạn
+  (-33,1069)→(13,1065)→(56,1053) và (-20,1146)→(-75,1062), bề ngang kiểm 18 m mỗi bên, bbox
+  x[-100,55], z[1018,1155]. Nó áp cả cây phố/ngõ/sân và cây cell lúc build, không đổi trọng số loài toàn thành phố.
+  Giới hạn kiểm thử: **≤2 vị trí cây trong 40 m quanh (-37.8,1064.8)**; base 13 → 2 (hai cây giữ ở z≈1038).
+  Các đối chứng cùng bộ thử Node (đất phẳng, không nước): 062 15, 183 6, 217 3, 218 13, 220 23, 322 21,
+  547 15, 549 15; tất cả giữ nguyên, test yêu cầu ≥base cho TỪNG hành lang. Số cây dựng trong game có thể khác
+  vì địa hình/footprint/claim, cần xem `_capture.json` và 4 hướng từng pano khi nghiệm thu. Không coi thay palm→shade
+  là sửa mật độ. Lượt trước đã có mask trong WIP; lượt này chốt vùng, kiểm đủ 8 đối chứng và ghi bằng chứng base thật.
+
 - **2026-11-03 (J5, pano_533 — một tầng trệt cao, dữ liệu nguồn):** đọc lại đúng quan sát h180 `0.423..1`, near:
   tầng 2 → 1 ở collectFP; sinh `audit/facade_fp.json` chỉ đổi ô floors của obs 32571, không đổi 33.421 quan sát còn lại.
   `FP_PIN_V2` hỗ trợ `field:'floors'`: trọng số ×15 chỉ vào trung vị/đồng thuận/độ chắc số tầng, không nhân phiếu màu,
@@ -6287,7 +6296,8 @@ Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn;
     trên vòng 2,6 m — màn rễ chạm đất); ảnh 088_h180: hàng xe dừng cách gốc.
     (5) **TREEMAP**: palm 2 ("chỉ cau") chỉ khi KHÔNG vế nào nói cây bóng mát/tán rộng/cây xanh lớn (074 giữ 2); palm 3 = "CAU DẪN
     ĐẦU" (vế đầu chỉ cau, cây bóng mát nêu sau: 062/183/217/218/220/320/322/547/549) → vegAt cây chung nặng 0,5 × cau ⇒ cau ~45%
-    (trước 100% — Hồ Sen 320 thành đại lộ cau; ảnh thật 320 gần như KHÔNG cây — lỗi MẬT ĐỘ, chưa sửa). TUNNEL_STREETS chỉ khớp TÊN
+    (trước 100% — Hồ Sen 320 thành đại lộ cau; J5 03/11 đã thêm mask mật độ cục bộ: 13→2 cây trong 40 m, giữ cả 8 đối chứng).
+    TUNNEL_STREETS chỉ khớp TÊN
     PHỐ ĐẦU `area` (`^((Đầu|Cuối|Góc) )?([Pp]hố |Đường |P\. )?<tên>`) — "phường Hạ Lý", "Ngõ 80 phố Hạ Lý", "góc giao phố Lý Thường
     Kiệt", "khu Hạ Lý" từng bật vòm (098/100/101/213/252/262/414/530-532/547/549 → 0); nhánh vòm thứ nhất chặn "rải rác/lác đác/
     lưa thưa" (130 "cây xanh lớn rải rác, tán rợp" → 0), KHÔNG chặn "vài cây/một cây" (551 "vài cây cọ trong sân", 123 "một cây bị
