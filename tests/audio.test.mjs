@@ -25,7 +25,7 @@ test('production origins cannot enable internal pilot', () => {
   assert.equal(pilotEnabled({hostname:'example.com',search:'?audioPilot=1'}),false);
   assert.equal(pilotEnabled({hostname:'localhost',search:'?audioPilot=1'}),true);
   assert.equal(productionEnabled('voice'),true);
-  assert.equal(productionEnabled('music'),true);
+  assert.equal(productionEnabled('music'),false); // A7: nhạc nền tắt theo chính sách (bật lại bằng audio_catalog_sync --enable-kind music)
   assert.equal(productionEnabled('sfx'),true);
   assert.equal(productionEnabled('ambience'),true);
 });
@@ -42,14 +42,22 @@ const node = () => ({gain:new Param(),connect(){},disconnect(){}});
 const context = () => ({sampleRate:48000,currentTime:0,createGain:node});
 
 test('mic ducking without NPC speech is safe and preserves per-bus volume', () => {
-  const mixer=new FileAudio(context(),node(),0,{clock:()=>100});
-  mixer.setSettings({master:.5,music:.8,ambience:0});
-  mixer.setDucking(true);assert.doesNotThrow(()=>mixer.update({hour:12}));
-  assert.ok(Math.abs(mixer.buses.music.gain.value-.28)<1e-9);
-  assert.equal(mixer.buses.voice.gain.value,1); // Master belongs to shared output.
-  mixer.setDucking(false);mixer.update({hour:12});assert.equal(mixer.buses.music.gain.value,.8);
-  mixer.setSettings({muted:true});mixer.update({});
-  assert.ok(Object.values(mixer.buses).every(bus=>bus.gain.value===0));mixer.dispose();
+  // A7: nhạc tắt mặc định -> bus nhạc luôn 0; toán ducking vẫn được kiểm khi bật cờ nhạc tạm thời.
+  const off=new FileAudio(context(),node(),0,{clock:()=>100});
+  off.setSettings({master:.5,music:.8,ambience:0});off.setDucking(true);off.update({hour:12});
+  assert.equal(off.buses.music.gain.value,0);off.dispose();
+  const savedKinds=catalog.enabledKinds;
+  try {
+    catalog.enabledKinds=[...savedKinds,'music'];
+    const mixer=new FileAudio(context(),node(),0,{clock:()=>100});
+    mixer.setSettings({master:.5,music:.8,ambience:0});
+    mixer.setDucking(true);assert.doesNotThrow(()=>mixer.update({hour:12}));
+    assert.ok(Math.abs(mixer.buses.music.gain.value-.28)<1e-9);
+    assert.equal(mixer.buses.voice.gain.value,1); // Master belongs to shared output.
+    mixer.setDucking(false);mixer.update({hour:12});assert.equal(mixer.buses.music.gain.value,.8);
+    mixer.setSettings({muted:true});mixer.update({});
+    assert.ok(Object.values(mixer.buses).every(bus=>bus.gain.value===0));mixer.dispose();
+  } finally { catalog.enabledKinds=savedKinds; }
 });
 
 test('category kill switches cannot authorize unapproved categories or fetch disabled SFX', async () => {

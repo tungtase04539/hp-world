@@ -5,3 +5,5 @@
 #toc a[hidden]{display:none}
 
 h1,h2,.logo{font-family:var(--font-display)}.logo{display:inline-flex;align-items:center;gap:8px}.logo img{width:40px;height:40px;object-fit:contain}.play{background:var(--accent);color:var(--on-accent)}a:focus-visible,input:focus-visible{box-shadow:var(--focus-ring)}
+
+.section .credits{list-style:none;padding-left:0}.section .credits li{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;min-height:44px;margin:0;padding:4px 0;border-top:1px solid var(--line)}.section .credits li+li{margin-top:0}.section .credits a{display:inline-flex;align-items:center;min-height:44px}

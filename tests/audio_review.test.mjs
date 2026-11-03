@@ -113,11 +113,20 @@ test('Esc and forced room/home closure release only dialogue ducking, cancel spe
 });
 
 test('queued completion resumes once dialogue ducking clears',()=>{
-  const mixer=new FileAudio(new Context(),new Node(),1,{clock:()=>10});let stingers=0;
-  mixer.load=async entry=>{if(entry?.id==='music-complete')stingers++;return null;};
-  mixer.setDucking(true);mixer.complete();assert.equal(stingers,0);
-  mixer.setDucking(false);mixer.update({hour:12});assert.equal(stingers,1);assert.equal(mixer.stingerPending,false);
-  mixer.dispose();
+  // A7: nhạc tắt mặc định -> hoàn thành nhiệm vụ không phát music-complete (chỉ sfx-complete, do audio_game gọi).
+  const off=new FileAudio(new Context(),new Node(),1,{clock:()=>10});let offStingers=0;
+  off.load=async entry=>{if(entry?.id==='music-complete')offStingers++;return null;};
+  off.setDucking(true);off.complete();off.setDucking(false);off.update({hour:12});
+  assert.equal(offStingers,0);assert.equal(off.stingerPending,false);off.dispose();
+  const savedKinds=catalog.enabledKinds;
+  try {
+    catalog.enabledKinds=[...savedKinds,'music'];
+    const mixer=new FileAudio(new Context(),new Node(),1,{clock:()=>10});let stingers=0;
+    mixer.load=async entry=>{if(entry?.id==='music-complete')stingers++;return null;};
+    mixer.setDucking(true);mixer.complete();assert.equal(stingers,0);
+    mixer.setDucking(false);mixer.update({hour:12});assert.equal(stingers,1);assert.equal(mixer.stingerPending,false);
+    mixer.dispose();
+  } finally { catalog.enabledKinds=savedKinds; }
 });
 
 test('online call/proximity output obeys master/voice/mute immediately and combines peer volume',async()=>{

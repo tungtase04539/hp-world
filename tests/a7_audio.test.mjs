@@ -35,7 +35,7 @@ test('A7 serializer is byte-identical to the supplied base package output', () =
 
 test('A7 owner state: six voice roles, ambience and SFX on, music off; production gate accepts', () => {
   const manifest = JSON.parse(fs.readFileSync(new URL('../content/audio/manifest.json', import.meta.url)));
-  const generated = fs.readFileSync(new URL('../js/audio_catalog.js', import.meta.url), 'utf8');
+  const generated = fs.readFileSync(new URL('../js/audio_catalog.js', import.meta.url), 'utf8').split(String.fromCharCode(13)).join(''); // checkout Windows (autocrlf) có thể là CRLF
   assert.equal(generated, renderCatalog(manifest));
   assert.ok(generated.includes(JSON.stringify(manifest)));
   assert.deepEqual(catalog.enabledRoles, ['V05','V06','V07','V08','V13','V14']);
