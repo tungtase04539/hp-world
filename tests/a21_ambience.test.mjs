@@ -207,3 +207,14 @@ test('A21 environment volume zero keeps vehicle SFX loops on their independent b
   assert.equal(mixer.buses.ambience.gain.value,0);
   mixer.dispose();assert.equal(mixer.sources.size,0);assert.equal(vehicle.endAt,0);
 });
+test('A21 stopping a playing event fades ~150 ms instead of a hard cut' , async () => {
+  const ctx = new Context(), mixer = new FileAudio(ctx, node(), 2, { recipes, opusSupported: true, clock: () => ctx.currentTime });
+  mixer.load = async () => ({ duration: 4 });
+  const handle = await mixer.playAmbienceEvent({ id: 'hp_voice_069', layer: { type: 'call' },
+    position: { x: 8, y: 1.5, z: 8 }, gain: .1, rainGain: 1, rate: 1 });
+  ctx.currentTime = 1; handle.stop();
+  const source = ctx.nodes[ctx.nodes.length - 1];
+  assert.ok(Math.abs(source.endAt - 1.15) < 1e-9); assert.equal(mixer.sources.size, 0); assert.equal(mixer.speaking, null);
+  handle.stop(); assert.ok(Math.abs(source.endAt - 1.15) < 1e-9);
+  mixer.dispose();
+});

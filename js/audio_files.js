@@ -296,14 +296,23 @@ export class FileAudio {
     source.updateLayerGain = value => level.gain.setTargetAtTime(baseGain() * value, this.ctx.currentTime, .2);
     level.gain.value = baseGain() * rainGain;
     source.connect(panner); panner.connect(level); level.connect(this.buses.ambience); this.sources.add(source);
-    const handle = { until: this.clock() + (layer.moving ? buffer.duration / .96 + .05 : duration), ended: false, stop: () => { if (!handle.ended) { source.stop(); source.onended?.(); } },
+    const handle = { until: this.clock() + (layer.moving ? buffer.duration / .96 + .05 : duration), ended: false, stop: () => {
+        // Fade ~150 ms before the hard stop so a district change never clicks a playing horn/water clip.
+        if (handle.ended || handle.fading) return; handle.fading = true;
+        const now = this.ctx.currentTime;
+        level.gain.cancelScheduledValues?.(now); level.gain.setTargetAtTime(0, now, .04);
+        try { source.stop(now + .15); } catch { source.stop(); }
+        this.sources.delete(source); release();
+      },
       duck: source.updateLayerGain };
-    source.onended = () => { if (handle.ended) return; handle.ended = true; this.sources.delete(source);
-      source.disconnect(); panner.disconnect(); level.disconnect(); source.buffer = null;
+    const release = () => {
       if (this.voiceSource === source && this.speaking?.speaker === 'ambience-street') {
         this.voiceSource = null; this.speaking = null; this.lastCue = null;
         globalThis.dispatchEvent?.(new CustomEvent('hp-subtitle', { detail: null }));
       }
+    };
+    source.onended = () => { if (handle.ended) return; handle.ended = true; this.sources.delete(source);
+      source.disconnect(); panner.disconnect(); level.disconnect(); source.buffer = null; release();
     };
     source.start();
     if (layer.type === 'call') {
@@ -360,7 +369,7 @@ export class FileAudio {
     }
     const region = ambienceDistrict(env, this.recipes);
     if (region !== this.regionCandidate) { this.regionCandidate = region; this.regionSince = now; }
-    if (!this.region || now-this.regionSince > 3) this.region = region;
+    if (!this.region || now-this.regionSince > 8) this.region = region;
     const base = env.precipitation > .15 ? this.recipes?.rain?.base : this.recipes?.districts[this.region]?.base;
     const bed = base?.id || (env.precipitation > .15 ? 'ambience-rain' : `ambience-${this.region === 'park' ? 'harbour' : this.region}`);
     const id = this.entries.some(e => e.id === bed) ? bed : base?.fallback;
