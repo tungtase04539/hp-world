@@ -100,8 +100,8 @@ function signLetters(text = 'NGÂN HÀNG NHÀ NƯỚC') {
   g.fillStyle='#aaa99f';g.fillRect(535,15,3,hh-15);g.fillRect(535,15,210,3);
   const post=g.createLinearGradient(1280,0,1536,0);post.addColorStop(0,'#a8a99f');post.addColorStop(.25,'#eeeee8');post.addColorStop(.7,'#dfdfd8');post.addColorStop(1,'#b4b5ab');
   g.fillStyle=post;g.fillRect(1280,0,256,hh);
-  const dent = g.createLinearGradient(848, 0, 914, 0); dent.addColorStop(0, '#f8f8f3'); dent.addColorStop(.7, '#ddddda'); dent.addColorStop(1, '#989892');
-  g.fillStyle = dent; g.fillRect(848, 0, 66, hh * .86); g.fillStyle = '#8e8e87'; g.fillRect(848, hh * .86, 66, hh * .14);
+  const dent = g.createLinearGradient(848, 0, 914, 0); dent.addColorStop(0, '#f8f8f3'); dent.addColorStop(.45, '#d2d2cd'); dent.addColorStop(1, '#6d6d67');
+  g.fillStyle = dent; g.fillRect(848, 0, 66, hh * .8); g.fillStyle = '#5b5b55'; g.fillRect(848, hh * .8, 66, hh * .2);   // bóng đổ sâu dưới răng phào
   for (let i = 0; i < 5; i++) { const x = 1024 + (i + .5) * 256 / 5; g.fillStyle = '#a6aaa6'; g.fillRect(x - 5, 0, 10, hh); g.fillStyle = '#eeeeea'; g.fillRect(x - 5, 0, 3, hh); }
   g.fillStyle = '#c4c8c4'; g.fillRect(1024, hh * .48, 256, 8);
   g.restore();
