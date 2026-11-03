@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {CITYX_TILE,CITYX_FADE_SECONDS} from './cityx_policy.js';
 export const CITYX_MASK = Object.freeze({x:-5,z:-3,width:15,height:11});
+const HLOD_NEAR=500,HLOD_FAR=700;
 // Material.clone JSON-serializes userData. The shared road material keeps its
 // large texture there: cloning that diagnostic field can block for >300 ms.
 // Three's normal copy still shares maps/uniform textures; no pixel copy is needed.
@@ -31,15 +32,25 @@ float cityxNoise(){return fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*4
 `;
 export function createCityxHandoff(){
   const data=new Uint8Array(CITYX_MASK.width*CITYX_MASK.height*4),fades=new Map();
+  let viewX=0,viewZ=0,distanceFade=false;
   const texture=new THREE.DataTexture(data,CITYX_MASK.width,CITYX_MASK.height,THREE.RGBAFormat);
   texture.minFilter=texture.magFilter=THREE.NearestFilter;texture.generateMipmaps=false;texture.needsUpdate=true;
   function set(key,value){
     const [x,z]=key.split(',').map(Number),cx=x-CITYX_MASK.x,cz=z-CITYX_MASK.z;
     if(!Number.isInteger(cx)||!Number.isInteger(cz)||cx<0||cx>=CITYX_MASK.width||cz<0||cz>=CITYX_MASK.height)return;
+    if(distanceFade){
+      // Fade before the 700 m selection boundary using the existing shared
+      // mask. No extra geometry, shader work, or longer retirement residency.
+      const d=Math.hypot(Math.max(x*CITYX_TILE-viewX,0,viewX-(x+1)*CITYX_TILE),
+        Math.max(z*CITYX_TILE-viewZ,0,viewZ-(z+1)*CITYX_TILE));
+      const t=Math.max(0,Math.min(1,(HLOD_FAR-d)/(HLOD_FAR-HLOD_NEAR)));
+      value*=t*t*(3-2*t);
+    }
     const i=(cz*CITYX_MASK.width+cx)*4,v=Math.round(Math.max(0,Math.min(1,value))*255);
     if(data[i]!==v){data[i]=v;texture.needsUpdate=true;}
   }
   return {uniform:{value:texture},glsl:CITYX_GLSL,
+    setView(position,tier){viewX=position.x;viewZ=position.z;distanceFade=tier===2;},
     add(key){const fade=fades.get(key)?.fade||0;fades.set(key,{fade,target:1,done:null});set(key,fade);},
     remove(key,done=()=>{}){
       const state=fades.get(key);
