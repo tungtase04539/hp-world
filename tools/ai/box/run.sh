@@ -129,7 +129,7 @@ START=$(date +%s)
 # (`codex exec resume --last`); tiến trình nền của tác tử vẫn chạy trong lúc chờ. Mọi lần chờ tính vào T (máy chủ giết ở T + 10 phút).
 RESUME_WAIT=${BOX_RESUME_WAIT_SEC:-3600}   # tổng chờ tối đa giữa các lần nối
 RESUME_BASE=${BOX_RESUME_BASE_SEC:-120}    # lần chờ đầu; nhân đôi, trần 900 s
-TRANSIENT='429|Too Many Requests|status:? ?5[0-9][0-9]|5[0-9][0-9] (Service|Bad|Gateway|Internal)|[Tt]emporarily unavailable|[Oo]verloaded|stream disconnected|[Ss]tream (error|closed)|error sending request|connection (reset|closed|refused)|[Tt]imed? ?out'
+TRANSIENT='[Aa]t capacity|try a different model|[Ss]erver (is )?busy|429|Too Many Requests|status:? ?5[0-9][0-9]|5[0-9][0-9] (Service|Bad|Gateway|Internal)|[Tt]emporarily unavailable|[Oo]verloaded|stream disconnected|[Ss]tream (error|closed)|error sending request|connection (reset|closed|refused)|[Tt]imed? ?out'
 # Khoá hết tiền / bị từ chối (xét TRƯỚC TRANSIENT). Nguồn: Sub2API (github.com/Wei-Shaw/sub2api, KNOWLEDGE §8d "Kho khoá"):
 #  middleware api_key_auth.go: 429 insufficient_quota "API key 额度已用完" (Codex ⇒ "Quota exceeded. Check your plan and billing details."),
 #  403 API_KEY_EXPIRED, 403 INSUFFICIENT_BALANCE "Insufficient account balance", 429 USAGE_LIMIT_EXCEEDED "(daily|weekly|monthly) usage
