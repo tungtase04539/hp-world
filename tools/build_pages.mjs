@@ -547,18 +547,19 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   const errors = [];
   let releaseBans = new Map(), releaseUrls = [], skippedRelease = [];
   try {
-    // A few generic Pages tests use a deliberately tiny pre-policy repository
-    // containing only the old GLB/build fixtures.  Keep those fixtures able to
-    // exercise the builder; every real release tree carries the policy and
-    // therefore takes the guarded path below.  A repository that has the game
-    // registry but lost the policy still fails closed.
+    let releaseRead = show;
+    // Legacy Pages fixtures have neither policy nor registry. Apply the
+    // builder checkout's COMMITTED policy to them instead of disabling bans.
+    // If that policy is missing too, git show throws and the build is refused.
+    // A game tree with a registry but no policy still fails closed below.
     if (!byPath.has('tools/release_ban.json') && !byPath.has('js/lm/registry.js')) {
-      releaseUrls = collectGlbUrls(show);
-    } else {
-      releaseBans = releaseBanReasons(show);
-      releaseUrls = releaseGlbUrls(show);
-      skippedRelease = collectGlbUrls(show).filter(u => releaseBanReason(u, releaseBans));
+      const builderRepo = repoRoot(), builderSha = gitText(builderRepo, ['rev-parse', '--verify', 'HEAD^{commit}']);
+      releaseRead = p => ['tools/release_ban.json', 'js/lm/registry.js'].includes(p)
+        ? gitRun(builderRepo, ['show', `${builderSha}:${p}`]).toString('utf8') : show(p);
     }
+    releaseBans = releaseBanReasons(releaseRead);
+    releaseUrls = releaseGlbUrls(releaseRead);
+    skippedRelease = collectGlbUrls(show).filter(u => releaseBanReason(u, releaseBans));
   } catch (e) { errors.push(e.message); }
   // Audio metadata lives on the code branch; approved recordings are copied from
   // the independently pinned audio storage tree when production is enabled.
@@ -856,7 +857,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       console.log(`  commit ${r.sha.slice(0, 7)} · GLB từ ASSETS_SHA ${(r.assetsSha || '').slice(0, 7)}`);
       for (const [k, v] of Object.entries(s.by)) console.log(`  ${k.padEnd(5)} ${String(v.files).padStart(5)} tệp  ${(v.bytes / MiB).toFixed(1).padStart(7)} MB`);
       console.log(`  TỔNG  ${String(s.files).padStart(5)} tệp  ${s.totalMB.toFixed(1).padStart(7)} MB · lớn nhất ${s.largest.path} ${s.largest.MB} MB`);
-      console.log(`  bỏ (IP_REMOVED, không phát hành): ${r.skippedIp.map((u) => path.posix.basename(u)).join(', ') || '—'}`);
+      console.log(`  bỏ (release_ban + IP_REMOVED + LM_REPLACES, không phát hành): ${r.skippedRelease.map((u) => path.posix.basename(u)).join(', ') || '—'}`);
       for (const x of r.split) console.log(`  chia phần (OVERSIZE, ${(r.partBytes / MiB).toFixed(0)} MiB/phần, nguyên byte): ${x.path} ${(x.bytes / MiB).toFixed(1)} MB → ${x.parts.map(([pp, n]) => `${path.posix.basename(pp)} ${(n / MiB).toFixed(1)}`).join(' + ')} · sha256 ${x.sha256.slice(0, 12)}`);
       if (r.unreferenced.length) console.log(`  (thông tin) .js không thấy ai import: ${r.unreferenced.join(', ')}`);
       if (r.provenance.length) console.log(`  (thông tin) cụm chữ đã duyệt trong provenanceAcknowledged (ghi công giấy phép bộ dữ liệu): ${r.provenance.map((f) => `${f} ${r.provenanceHits[f]}`).join(", ")}`);

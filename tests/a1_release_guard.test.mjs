@@ -91,6 +91,15 @@ test('build plan checks manifest-injected banned files and intentionally omitted
     git('add', '.'); git('commit', '-qm', 'inject banned files without references');
     const poisoned = planBuild({ repo, manifest });
     for (const url of ['assets/manual_ban.glb', 'assets_lite/manual_ban.glb.part0']) assert.ok(poisoned.errors.some(e => e.startsWith(`TỪ CHỐI: ${url} bị cấm phát hành (`)));
+
+    // Legacy fixtures must not become an unguarded route when both policy and
+    // registry are absent: the builder's committed bans still apply.
+    git('rm', 'tools/release_ban.json', 'js/lm/registry.js');
+    write('assets_lite/moto.glb.part0', 'fixture');
+    git('add', '.'); git('commit', '-qm', 'legacy fixture with a copyright-banned part');
+    const legacy = planBuild({ repo, manifest });
+    assert.ok(legacy.errors.some(e => e.startsWith('TỪ CHỐI: assets_lite/moto.glb.part0 bị cấm phát hành (')),
+      'missing policy and registry must never disable the copyright guard');
   } finally { fs.rmSync(repo, { recursive: true, force: true }); }
 });
 
