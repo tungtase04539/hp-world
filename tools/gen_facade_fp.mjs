@@ -162,10 +162,11 @@ export function collectFP(dir, planFile, opts = {}) {
       if (notes) notes.push(typeof b.notes === 'string' ? b.notes : '');
     }
   }
-  // J5: retain the reviewed tall-storey reading when collecting the raw views.
+  // J5: the foreground yellow wall at 533 h180 has one tall ground storey.
+  // Match the exact reviewed observation; adjacent/far facades keep their reads.
   const p533 = panoIdx.get('pano_533');
   for (const o of obs) {
-    if (o[C.pano] === p533 && o[C.heading] === 180 && o[C.x0] >= 0.4 && o[C.depth] !== FP_ENUMS.depth.indexOf('far')) {
+    if (o[C.pano] === p533 && o[C.heading] === 180 && o[C.x0] === 0.423 && o[C.x1] === 1 && o[C.depth] === 0) {
       o[C.floors] = 1;
     }
   }
@@ -196,12 +197,15 @@ export const FP_PIN_V2 = [
   // The cafe occupies the RIGHT of h090 and the LEFT of h180. The two
   // preceding h090 observations are a shutter and a blue folding gate.
   { pano: 'pano_331', heading: 90, x0: 0.66, x1: 1, w: 3 },
-  { pano: 'pano_533', heading: 180, x0: 0.423, x1: 1, w: 15 },
+  // Only floor count is reviewed here; do not turn the rear shop facades into
+  // civic walls by boosting this side elevation's colour/style/ground votes.
+  { pano: 'pano_533', heading: 180, x0: 0.423, x1: 1, w: 15, field: 'floors' },
 ];
-function pinWeights(FP) {
+function pinWeights(FP, field = null) {
   const m = new Map();
   // ghim khoá theo (x0, x1) của dữ liệu W4-A — dữ liệu đọc ảnh Đợt 6 (v2) có khung khác ⇒ không áp (FP_PIN_V2 khi cần)
   [[FP_PIN, false], [FP_PIN_V2, true]].forEach(([list, v2]) => list.forEach((p) => {
+    if ((p.field || null) !== field) return;
     const pk = FP.panos.findIndex((q) => q[0] === p.pano); let n = 0, present = false;
     FP.obs.forEach((o, oi) => { if (o[C.pano] !== pk || obsV2(FP, o) !== v2) return; present = true;
       if (o[C.heading] === p.heading && Math.abs(o[C.x0] - p.x0) < 1e-6 && Math.abs(o[C.x1] - p.x1) < 1e-6) { m.set(oi, p.w); n++; } });
@@ -472,6 +476,8 @@ export function mapFacadeFP(polys, FP, opts = {}) {
   const hits = opts.keepHits ? [] : null;
   const camSkip = new Map();
   const PIN = pinWeights(FP);
+  const FLOOR_PIN = pinWeights(FP, 'floors');
+  const floorWeight = r => r.w * (FLOOR_PIN.get(r.oi) || 1);
   for (let oi = 0; oi < FP.obs.length; oi++) {
     const o = FP.obs[oi]; st.obs++;
     const pano = FP.panos[o[C.pano]]; const px = pano[1], pz = pano[2];
@@ -540,7 +546,7 @@ export function mapFacadeFP(polys, FP, opts = {}) {
     const flSrc = flL.length ? flL : L.filter((r) => FP.obs[r.oi][C.floors] > 0);
     let floors = -1, flAgree = 0, flNM = 0, flSure = 0;
     if (flSrc.length) {
-      const arr = flSrc.map((r) => [FP.obs[r.oi][C.floors], r.w * (FP.obs[r.oi][C.sure] ? 1.5 : 1)]).sort((p, q) => p[0] - q[0]);
+      const arr = flSrc.map((r) => [FP.obs[r.oi][C.floors], floorWeight(r) * (FP.obs[r.oi][C.sure] ? 1.5 : 1)]).sort((p, q) => p[0] - q[0]);
       const sumW = arr.reduce((a, p) => a + p[1], 0), half = sumW / 2; let acc = 0;
       for (const [f, w] of arr) { acc += w; if (acc >= half) { floors = f; break; } }
       // W4-A r2 (phản biện): ĐỘ ĐỒNG THUẬN = phần trọng số trong ±1 tầng quanh trung vị (16 vs 1 → ~0,5: không tin);
@@ -549,7 +555,7 @@ export function mapFacadeFP(polys, FP, opts = {}) {
       flAgree = sumW > 0 ? flAgree / sumW : 0;
       flNM = flSrc.filter((r) => FP.obs[r.oi][C.depth] === 0 || FP.obs[r.oi][C.depth] === 1).length;
       // W7-A (A3e): phần trọng số quan sát tầng CHẮC (floorsSure) — cổng cao ốc xa
-      { let ws = 0, wa = 0; for (const r of flSrc) { wa += r.w; if (FP.obs[r.oi][C.sure] === 1) ws += r.w; } flSure = wa > 0 ? ws / wa : 0; }
+      { let ws = 0, wa = 0; for (const r of flSrc) { const w = floorWeight(r); wa += w; if (FP.obs[r.oi][C.sure] === 1) ws += w; } flSure = wa > 0 ? ws / wa : 0; }
     }
     // màu tường: các quan sát gần màu quan sát nặng nhất có màu
     // W4-A r2 (phản biện): bộ trích xuất đôi khi ghi MÀU BIỂN/BẠT làm màu tường (pano_193 h0: cả nhà đỏ, tường thật nhạt)

@@ -1929,6 +1929,17 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-11-03 (J5, pano_533 — một tầng trệt cao, dữ liệu nguồn):** đọc lại đúng quan sát h180 `0.423..1`, near:
+  tầng 2 → 1 ở collectFP; sinh `audit/facade_fp.json` chỉ đổi ô floors của obs 32571, không đổi 33.421 quan sát còn lại.
+  `FP_PIN_V2` hỗ trợ `field:'floors'`: trọng số ×15 chỉ vào trung vị/đồng thuận/độ chắc số tầng, không nhân phiếu màu,
+  kiểu hay trệt của cả khối (mặt sau có cửa hàng thật). Hai tầng nghi ngờ ở các góc xiên không thắng đọc chính diện.
+  Test tia h180 x0,7 chạm đúng nhà gần <20 m; kết quả một tầng, đồng thuận đủ ngưỡng applyFP, giữ cao trệt 3,9 m
+  (`GROUND_H`, tầng trên 3,3 m); nhà 15 tầng xa bên trái giữ nguyên. **Chưa tích hợp runtime:** quy tắc J5 cấm sinh
+  dữ liệu nếu base không khớp byte. `process_buildings` trên snapshot gốc/đủ ghi chú cho RB_B64, RB_PARCELS,
+  RB_HERO_CARRY giống hệt base nhưng metadata thống kê đất/nước khác (file 1.737.855 → 1.737.851 byte), nên dừng.
+  Không sửa tay generated file, không đổi `js/buildings_real.js`/herokit trong lượt này. Cần owner pipeline xử lý
+  đầu vào thống kê và sinh chuỗi nhà/hero; ảnh runtime chưa được coi là nghiệm thu sửa 533.
+
 - **2026-11-03 (J5, pano_331 — sửa ghim nhầm trong WIP 4f30e5a9):** v2 h090 có quán ở `x0=0.66,x1=1`,
   h180 ở `0..0.34`; hai tia tâm cùng chạm footprint b11263 của 3df64070, cách 3,62/3,87 m. Hai nhà bên trái h090
   (`0.145..0.29`, `0.29..0.66`) thật là cửa cuốn/mái tôn xanh và cửa xếp/mái bạt xanh: KHÔNG đổi thành quán.
@@ -4868,7 +4879,8 @@ Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn;
     Sinh lại: collect → process_buildings 2 lần cùng md5 (38f584da). Ảnh (tier 3, 890M, :8801, khoá GPU, traffic off, 1280×634):
     keep/w4_fix (5 pano × 4 hướng + đối chứng 464 h90/h180, 023 h180 — bảng lớn nhà ống GIỮ nguyên; 068/177/401), ghép keep/
     pairs4fix. Kết quả: 046/161/515 hết chồng bảng (dải màu thật); 519 h90 về căn góc như dot3; 533 h180 hết ban công vòm (vẫn 3 T
-    theo 3 quan sát đồng thuận — ảnh thật trông 1 tầng cao, chưa sửa). Cổng: node --check, waterbfs 5/5, check_assets ĐỦ, diag full
+    theo 3 quan sát đồng thuận — cập nhật J5 03/11: nguồn vân tay đã sửa một tầng trệt cao; runtime chờ pipeline nhà/hero,
+    xem nhật ký J5). Cổng: node --check, waterbfs 5/5, check_assets ĐỦ, diag full
     "TẤT CẢ THỰC THỂ OK — 0 lỗi JS" (overlap 1 ở (259,110) có từ W3), diag lite OK, 0 lỗi JS khi chụp.
 - **2026-10-14 (Đ3-W4 TÍCH HỢP)** [ĐỢT 3 WAVE 4 — gộp 3 nhánh lên `dot3` (c24a52e) theo thứ tự A → C → B, `--no-ff`]:
     **Gộp:** W4-A VÂN TAY (`worktree-wf_a4af6823-53d-59`, a926c6d) sạch; W4-C FACADE KIT (`…-53d-2`, 8698668) xung đột 7 khúc

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { decodeRB } from '../js/buildings_data.js';
+import { decodeRB, heightOf, FLOOR_H } from '../js/buildings_data.js';
 import { RB_B64, RB_PARCELS } from '../js/buildings_real.js';
 import { loadFacadeFP, mapFacadeFP, makeCaster } from '../tools/gen_facade_fp.mjs';
 import { plantStreetTrees } from '../js/trees.js';
@@ -38,6 +38,24 @@ test('J5 331: both views hit the restaurant, without changing its neighbours', (
     assert.ok(o);
     assert.equal(o[C.ground], FP.enums.ground.indexOf(ground));
     assert.equal(o[C.awning], FP.enums.awning.indexOf(awning));
+  }
+});
+
+test('J5 533: the camera-facing footprint maps to one tall ground storey', () => {
+  const view = inView('pano_533', 180, 0.7);
+  assert.ok(view.distance < 20, 'test the near wall, not the distant apartment');
+  assert.equal(view.fp.floors, 1);
+  assert.ok(view.fp.flAgree >= 0.6, 'the building generator must accept the floor vote');
+  assert.ok(heightOf(view.fp.floors) > FLOOR_H, 'ground storey has the established high ceiling');
+  const pi = FP.panos.findIndex(p => p[0] === 'pano_533');
+  const far = FP.obs.find(o => o[C.pano] === pi && o[C.heading] === 180 && o[C.depth] === 2);
+  assert.equal(far[C.floors], 15, 'do not lower the distant apartment');
+  const legacy = structuredClone(FP);
+  const o = legacy.obs.find(o => o[C.pano] === pi && o[C.heading] === 180 && o[C.x0] === 0.423);
+  o[C.floors] = 2;
+  const old = mapFacadeFP(polys, legacy).fp.get(view.bi);
+  for (const key of ['ground', 'awning', 'style', 'wall', 'windows', 'balcony']) {
+    assert.deepEqual(view.fp[key], old[key], `${key} must not change with the floor re-read`);
   }
 });
 
