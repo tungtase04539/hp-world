@@ -132,15 +132,16 @@ export async function createKiteWorld(game,options={}){
       return;
     }
     if(!session.active()&&!session.returning())return;
-    framing.begin(camera);
-    cameraAge+=dt;
-    if(performance.now()-game.cam.lastDrag<1500){camera.fov=kiteFov;camera.updateProjectionMatrix();framing.reset(camera);return;}
     const cam=game.cam,s=session.state,ease=1-Math.exp(-dt*5),touch=game.isTouch?.();
+    cameraAge+=dt;
+    const launch=s.mode==='launch',portrait=touch&&camera.aspect<1,launchPortrait=launch&&portrait;
+    framing.begin(camera,launchPortrait);
+    if(performance.now()-game.cam.lastDrag<1500){camera.fov=kiteFov;camera.updateProjectionMatrix();framing.reset(camera);return;}
     cameraSide=kiteCameraSide(s.phi,cameraSide);
     // Simulation phi increases counterclockwise from +X; camera yaw runs clockwise from +Z.
     const axis=Math.atan2(s.x-session.anchor.x,s.z-session.anchor.z)+Math.PI;
     const halfHorizontal=Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect);
-    const portrait=touch&&camera.aspect<1,offset=Math.min(.45,halfHorizontal*.55);
+    const offset=Math.min(.45,halfHorizontal*.55);
     const requested=(portrait?axis:Math.atan2(session.wind.dx,session.wind.dz)+Math.PI)-offset*cameraSide;
     const pitch=.12-.17*Math.max(0,Math.min(1,(s.L-5)/15));let boom=9,yaw=NaN;
     // A clear but very lateral tree detour can push the kite off a portrait screen. Try a
@@ -151,12 +152,17 @@ export async function createKiteWorld(game,options={}){
       if(Number.isFinite(yaw))break;
     }
     if(!Number.isFinite(yaw))yaw=kiteCameraYaw(session.anchor.x,session.anchor.z,requested,boom*Math.cos(pitch),trunkNear,s.x,s.z,s.y,camera.position.y);
-    cam.dist+=(boom-cam.dist)*ease;cam.pitch+=(pitch-cam.pitch)*ease;
-    cam.yaw+=Math.max(-cap,Math.min(cap,Math.atan2(Math.sin(yaw-cam.yaw),Math.cos(yaw-cam.yaw))*ease));
+    const frameCap=launchPortrait?Math.min(cap,8*Math.PI/180):cap;
+    // Keep the launch at the position the player is already seeing. Moving the
+    // orbit endpoint and rotating the view in the same frame creates parallax
+    // that can throw the kite across a narrow portrait lens.
+    if(!launchPortrait){
+      cam.dist+=(boom-cam.dist)*ease;cam.pitch+=(pitch-cam.pitch)*ease;
+      cam.yaw+=Math.max(-frameCap,Math.min(frameCap,Math.atan2(Math.sin(yaw-cam.yaw),Math.cos(yaw-cam.yaw))*ease));
+    }
     head.set(game.pState.pos.x,game.pState.pos.y+2.2,game.pState.pos.z);
     look.set(s.x,s.y,s.z).sub(head).multiplyScalar(.6).add(head);
     camera.lookAt(look);camera.updateMatrixWorld();
-    framing.aim(camera);
     projected.set(s.x,s.y,s.z).project(camera);foot.copy(game.pState.pos).project(camera);
     const fit=Math.max(Math.abs(projected.x)/.74,Math.abs(projected.y)/.74,Math.abs(foot.x)/.74,Math.abs(foot.y)/.74);
     const fitFloor=touch?9:6;
@@ -188,7 +194,18 @@ export async function createKiteWorld(game,options={}){
       camera.rotateX(dy);camera.updateMatrixWorld();
       if(Math.abs(dx)+Math.abs(dy)<1e-6)break;
     }
-    framing.apply(camera,dt,cap);
+    // Capture the fully solved safe aim. The old placement captured before the
+    // avatar/kite interval correction, so launch could blend toward an unsafe
+    // quaternion even though the direct solve itself was inside the frame.
+    framing.aim(camera,launchPortrait&&cameraAge<=.4,dt);
+    // Portrait launch starts from the already visible orientation and eases the
+    // first safe framing target in at most eight degrees per frame. Once the
+    // short blend is complete, keep the existing landscape/flight caps.
+    const launchBlend=launchPortrait&&cameraAge<=.4;
+    framing.apply(camera,dt,landscape?cap:(launchPortrait?Math.min(cap,8*Math.PI/180):cap),launchBlend,
+      launchPortrait?s.x:NaN,launchPortrait?s.y:NaN,launchPortrait?s.z:NaN,
+      launchPortrait?game.pState.pos.x:NaN,launchPortrait?game.pState.pos.y:NaN,launchPortrait?game.pState.pos.z:NaN,
+      launchPortrait?game.pState.pos.x:NaN,launchPortrait?game.pState.pos.y+1.8:NaN,launchPortrait?game.pState.pos.z:NaN);
   }
   // @endframe
   function setRemote(list){
