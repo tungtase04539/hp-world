@@ -38,7 +38,7 @@ function show(params) {
     const button = document.createElement('button');
     button.type = 'button'; button.className = 'pc-btn';
     button.dataset.coach = 'activity.' + section.id;
-    button.textContent = section.id === 'activities'
+    button.textContent = section.tab ? section.tab[context.lang === 'en' ? 'en' : 'vi'] : section.id === 'activities'
       ? (context.lang === 'en' ? 'Street life' : 'Đời sống phố')
       : (section.id === 'thu-vui' ? (context.lang === 'en' ? 'Fishing & kites' : 'Câu cá & diều') : section.title[context.lang === 'en' ? 'en' : 'vi']);
     button.setAttribute('aria-pressed', String(section.id === selected));
