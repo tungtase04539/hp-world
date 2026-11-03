@@ -7,6 +7,13 @@
   height:auto;min-height:44px;padding:var(--space-1) 0 var(--space-1) var(--space-3);
   border-radius:var(--radius-card);font-size:14px;line-height:20px;
  }
+ /* HUD thức (đang chạm joystick) hoặc thẻ mục tiêu mở vì sắp rẽ: đẩy pill xuống dưới thẻ mục tiêu, không đè trạng thái/tiền. */
+ body.touch:not(.touch-pc):is(:has(#hud:not(.lean-idle)),:has(#hud-objective.lean-near-turn)) :is(#coach-overlay .coach-tip,#resident-coach){
+  top:calc(var(--lean-top) + 104px)!important;
+ }
+ @media (prefers-reduced-motion:no-preference){
+  body.touch:not(.touch-pc) :is(#coach-overlay .coach-tip,#resident-coach){transition:top .18s ease}
+ }
  body.touch:not(.touch-pc) #coach-overlay .coach-copy,
  body.touch:not(.touch-pc) #resident-coach p{
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;

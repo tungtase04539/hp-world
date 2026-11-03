@@ -149,6 +149,12 @@ test('F3: touch coach occupies the top band with room for the left HUD and minim
   assert.doesNotMatch(css,/bottom:max|top:auto/);
 });
 
+test('F3: awake HUD parks the coach pill below the expanded objective card', () => {
+  const css=read('css/ui3/touch-fit.css');
+  assert.match(css,/:has\(#hud:not\(\.lean-idle\)\)[^{]*\{\s*top:calc\(var\(--lean-top\) \+ 104px\)!important/);
+  assert.match(css,/#hud-objective\.lean-near-turn/);
+});
+
 test('F4: only keyboard hints append a nonbreaking key suffix', () => {
   assert.match(read('js/coach/index.js'),/key&&!isTouch\(\)\?`\u00a0·\u00a0\$\{key\}`:''/);
 });
