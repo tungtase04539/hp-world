@@ -13,6 +13,7 @@ import { emit } from './gamehooks.js';
 import { everydayTalk } from './npc_talk_runtime.js';
 import { lang } from './i18n.js';
 import { roadHW } from './xsection.js';
+import { TIER } from './device.js';
 
 const SHIRTS = [0x647f86, 0xba8470, 0x8b778a, 0x9b9d74];
 const decoder = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -351,7 +352,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       const entry = catalog.assets?.[a.role.base] ?? catalog.assetSource?.[a.role.base];
       const source = entry?.variants?.find(v => v.look === (a.preset?.look ?? 0) && v.face === (a.namedRef ? 1 : 0)) ?? entry;
       const url = typeof source === 'string' ? source : source?.[tier <= 1 || a.useLite ? 'lite' : 'full'];
-      const gltf = await decoder.loadAsync(assetURL(url ?? `assets/npc4_${base}.glb`));
+      const gltf = await decoder.loadAsync(assetURL(url ?? `assets/npc4_${a.role.base}_l0_f0.glb`));
       if (dead) { disposeTemplate(gltf.scene); return; }
       gltf.npcMemory=templateBytes(gltf.scene);
       while(resident().texture+gltf.npcMemory.texture>memoryLimits[tier]){
@@ -377,6 +378,22 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       }
     }
     finally { fetching = false; }
+  }
+  // Current npc4 atlases are opaque and share one skin/clothes/hair material.
+  // Only explicit hair materials may use cutout coverage; never cut the body.
+  function configureNpc4HairMaterial(material) {
+    if (!/(?:^|[_.\s-])hair(?:$|[_.\s-])|tóc/i.test(material.name ?? '')) return material;
+    material.alphaTest = .5;
+    const beforeRender = material.onBeforeRender;
+    material.onBeforeRender = function(renderer, ...args) {
+      beforeRender?.call(this, renderer, ...args);
+      // MSAA is on SceneAOPass.sceneRT at TIER 2–3; the canvas is not antialiased.
+      const target = renderer.getRenderTarget();
+      this.alphaToCoverage = TIER >= 2 && (target
+        ? target.samples > 1
+        : renderer.getContext().getContextAttributes()?.antialias === true);
+    };
+    return material;
   }
   function setModel(a, lod = 'near') {
     if (a.model || !templates.has(templateKey(a))) return;
@@ -460,6 +477,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       const materials = (Array.isArray(o.material) ? o.material : [o.material]).map(original => {
         let material = original;
         if (!a.ownedMaterials.includes(material)) { material=original.clone(); a.ownedMaterials.push(material); }
+        configureNpc4HairMaterial(material);
         const compile=material.onBeforeCompile, cacheKey=material.customProgramCacheKey();
         material.onBeforeCompile=shader=>{
           compile.call(material,shader);
