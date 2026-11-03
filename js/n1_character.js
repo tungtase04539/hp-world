@@ -1,3 +1,4 @@
+import { createPlayerHold } from './player_hold.js';
 import { actorMaterial } from './actor_material.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -145,6 +146,8 @@ export async function waitForN1(rig, maxMs = 8000) {
 }
 export function makeN1Player(scheme = {}) {
   const rig = makeHumanoid(scheme), oldAnimate = rig.animate.bind(rig), oldSit = rig.sit.bind(rig), oldRide = rig.ride.bind(rig);
+  let held=null,holdPose=null,holdGripMeshes=[];
+  const kiteHold=k=>!!k&&k.plantFeet!==undefined;
   const oldPlay = rig.playEmote.bind(rig), oldStop = rig.stopEmote.bind(rig);
   const fallbackHold = rig.setHold.bind(rig), fallbackPalm = rig.palmWorld.bind(rig);
   let hold = null, gripMeshes = [];
@@ -257,6 +260,13 @@ export function makeN1Player(scheme = {}) {
     }
   }
   rig.setHold = spec => {
+    if (kiteHold(spec)) {
+      held = spec; hold = null;
+      if (root && !compatibility() && holdPose) { fallbackHold(null); holdPose.apply(spec); } else { holdPose?.apply(null); fallbackHold(spec); }
+      for (const mesh of holdGripMeshes) mesh.morphTargetInfluences[mesh.userData.rideGripMorph] = riding && !rideOptions.passenger ? 1 : spec.grip || 0;
+      return;
+    }
+    if (held) { held = null; holdPose?.apply(null); }
     hold = spec; fallbackHold(spec);
     if (spec) poseHold();
     if (!spec && !riding) {
@@ -265,6 +275,7 @@ export function makeN1Player(scheme = {}) {
     }
   };
   rig.palmWorld = (side, out) => {
+    if (held) return root && !compatibility() && holdPose ? holdPose.palm(side, out) : fallbackPalm(side, out);
     if (!root || compatibility()) return fallbackPalm(side, out);
     const palm = riderArms?.[side === 'L' ? 0 : side === 'R' ? 1 : -1]?.[2];
     if (!palm || !out) return null;
@@ -339,6 +350,7 @@ export function makeN1Player(scheme = {}) {
     clubGeneration++;clubUndo?.();clubUndo=null;
     trafficHelmet?.dispose(); trafficHelmet = null;
     if (!root) return;
+    holdPose?.apply(null);holdPose=null;holdGripMeshes=[];
     mixer.stopAllAction(); mixer.uncacheRoot(root); riderArms = riderLegs = riderHips = null;
     root.traverse((o) => { if (o.isSkinnedMesh) o.skeleton.dispose(); });
     root.removeFromParent(); root = null; mixer = null; action = null;
@@ -387,6 +399,12 @@ export function makeN1Player(scheme = {}) {
       if (riderArms.some(pair => pair.some(b => !b))) riderArms = null;
       riderLegs = ['Left', 'Right'].map((s, i) => [root.getObjectByName(s + 'UpLeg'), root.getObjectByName(s + 'Leg'), root.getObjectByName(s + 'Foot'), i ? -1 : 1]);
       if (riderLegs.some(pair => pair.some(b => !b))) riderLegs = null;
+      root.traverse(mesh=>{if(mesh.morphTargetInfluences&&mesh.userData.rideGripMorph!==undefined)holdGripMeshes.push(mesh);});
+      if(riderArms){
+        const chains=riderArms.map(([arm,fore,wrist,side])=>{const tip=new THREE.Object3D();tip.position.y=.065/wrist.getWorldScale(new THREE.Vector3()).y;wrist.add(tip);return {arm,fore,wrist,tip,side};});
+        holdPose=createPlayerHold(rig.group,chains,{head:root.getObjectByName('Head'),neck:root.getObjectByName('Neck')||root.getObjectByName('neck'),torso:root.getObjectByName('Spine02'),
+          legs:riderLegs?.map(([arm,fore,wrist,side])=>({arm,fore,wrist,tip:wrist,side}))||[]});
+      }
       await updateClub();
       if (dead || mine !== token || root !== nextRoot) return;
       trafficHelmet = attachHelmet(rig.group, root.getObjectByName('Head'), { profile: helmetProfile, seed: scheme.helmetSeed });
@@ -458,7 +476,9 @@ export function makeN1Player(scheme = {}) {
       else transition = null;
     } else transition = null;
     change(next, next === 'SitDown' || next === 'Stand');
-    mixer.update(elapsed); elapsed = 0; poseRider(); alignSoles(); poseHold();
+    holdPose?.before();
+    mixer.update(elapsed); elapsed = 0; poseRider(); alignSoles();
+    if (held && !useProcedural) holdPose?.apply(held); else poseHold();
   };
   rig.n1Status = () => ({ loaded: !!root, gender, clip, lod: (root ? activeLite : lite) ? 'lite' : 'full', compatibility: compatibility(), loading, fallback, error });
   rig.useN1Fallback = () => {

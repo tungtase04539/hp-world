@@ -14,13 +14,14 @@ body.hobby-active #ctxBtn{visibility:hidden;pointer-events:none}
 #hobbyHud .fish-label{grid-column:2;display:flex;align-items:center;justify-content:center;gap:8px;padding:3px 10px;min-height:24px;border-radius:var(--radius-pill,999px);background:var(--glass-solid);font:600 12px/18px var(--font-ui);white-space:nowrap}
 #hobbyHud .fish-key{font:700 14px/20px var(--font-ui);padding:2px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);box-shadow:inset 0 -2px 0 var(--line)}
 #hobbyHud .fish-exit{position:absolute;left:16px;top:max(16px,env(safe-area-inset-top));height:44px;padding:0 12px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:var(--radius-pill,999px);background:var(--glass-solid);color:var(--ink);font:600 15px/20px var(--font-ui);box-shadow:var(--shadow-1);cursor:pointer;pointer-events:auto}
-#hobbyHud .fish-spot{position:absolute;right:16px;top:max(16px,env(safe-area-inset-top));max-width:calc(100vw - 158px);min-height:44px;padding:10px 12px;display:flex;align-items:center;gap:3px;border:1px solid var(--line);border-radius:22px;background:var(--glass-solid);box-shadow:var(--shadow-1);font:600 14px/20px var(--font-ui)}
-#hobbyHud .fish-spot-name{min-width:0;overflow-wrap:anywhere}
+#hobbyHud .fish-spot{position:absolute;right:16px;top:max(16px,env(safe-area-inset-top));max-width:calc(100vw - 158px);min-height:44px;height:44px;padding:10px 12px;display:flex;flex-wrap:nowrap;align-items:center;gap:3px;border:1px solid var(--line);border-radius:22px;background:var(--glass-solid);box-shadow:var(--shadow-1);font:600 14px/20px var(--font-ui)}
+#hobbyHud .fish-spot-name{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 230px)}
 #hobbyHud .fish-bait{flex-shrink:0;white-space:nowrap}
 #hobbyHud button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
 #hobbyHud[data-phase="bite"] .fish-status{background:var(--sun);color:var(--on-sun)}
 #hobbyHud[data-phase="run"] .fish-status{color:var(--alert)}
 #hobbyHud .fish-reward{position:absolute;left:50%;bottom:184px;transform:translateX(-50%);width:min(360px,92vw);max-height:45vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:16px;border:1px solid var(--line);border-radius:20px;background:var(--glass-solid);color:var(--ink);box-shadow:var(--shadow-2);text-align:center;pointer-events:auto}
+#hobbyHud:not([data-touch="true"]) .fish-reward{left:calc(50% + 120px);bottom:184px;transform:none;width:min(360px,calc(50vw - 136px))}
 #hobbyHud .fish-art{--teal-soft:#DCEBEA;border-radius:16px;background:var(--teal-soft);display:grid;place-items:center}
 #hobbyHud .fish-art img{width:160px;height:100px;object-fit:contain;object-view-box:inset(20% 0)}
 #hobbyHud .fish-reward strong{font:700 22px/28px var(--font-display)}
@@ -29,7 +30,8 @@ body.hobby-active #ctxBtn{visibility:hidden;pointer-events:none}
 #hobbyHud[data-touch="true"] .fish-controls{left:auto;right:16px;bottom:max(24px,env(safe-area-inset-bottom));transform:none;display:flex;flex-direction:column;gap:6px;padding:0;border:0;background:none;box-shadow:none}
 #hobbyHud[data-touch="true"] .fish-status{position:fixed;left:50vw;bottom:144px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);box-shadow:var(--shadow-1)}
 #hobbyHud[data-touch="true"] .fish-key{display:none}
-#hobbyHud[data-touch="true"] .fish-reward{bottom:194px}
+#hobbyHud[data-touch="true"] .fish-reward{left:8px;top:calc(56vh + 8px);bottom:auto;transform:none;width:min(150px,calc(50vw - 40px));max-height:min(184px,calc(44vh - 16px));padding:10px;gap:6px}
+#hobbyHud[data-touch="true"] .fish-art img{width:104px;max-width:100%;height:65px}
 #hobbyHud [hidden]{display:none!important}
 html[data-theme="night"] #hobbyHud .fish-art{--teal-soft:rgba(61,214,198,.14)}
 html[data-theme="night"] #hobbyHud .fish-primary-inner img{filter:brightness(0)}
@@ -41,3 +43,5 @@ body.hobby-active :is(#hud,#prompt,#banner,.u3-touch-chat){visibility:hidden;poi
 body.hobby-active #touchControls>:not(#joystick){visibility:hidden;pointer-events:none}
 body.hobby-active :is(#resident-coach,#coach-overlay){visibility:hidden;pointer-events:none}
 body.hobby-active #hud{display:none!important}
+
+body.hobby-active #joystick{visibility:hidden;pointer-events:none}

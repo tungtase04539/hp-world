@@ -17,8 +17,8 @@ export class FishSession {
  }
  press(){
   if(!this.active)return;
-  if(this.phase==='ready'){
-   this.phase='casting';this.elapsed=0;this.castSent=false;this.reelSent=false;this.landed=false;this.nibbles=0;this.bitten=false;this.run=0;this.runLock=false;this.progress=0;this.tension=0;this.fishId=null;this.caught=false;this.cast=null;this.event('cast');
+  if(this.phase==='ready'||this.phase==='result'){
+   this.phase='casting';this.elapsed=0;this.castSent=false;this.reelSent=false;this.landed=false;this.nibbles=0;this.bitten=false;this.run=0;this.runLock=false;this.progress=0;this.tension=0;this.fishId=null;this.caught=false;this.cast=null;this.holding=false;this.released=0;this.event('cast');
   }else if(this.cast&&!this.reelSent){
    const phase=castPhase(this.cast,this.now());
    if(phase==='unsynced')return;

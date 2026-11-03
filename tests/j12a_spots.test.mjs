@@ -9,7 +9,7 @@ test('generated real banks satisfy current terrain, geometry, coverage and stabl
  assert.equal(new Set(spots.map(s=>s.id)).size,spots.length);
  const core=spots.filter(s=>s.zone==='core');assert.ok(core.length>=40);
  const bodies=new Map();for(const s of core)bodies.set(s.water,(bodies.get(s.water)||0)+1);
- assert.ok(bodies.size>=5);assert.ok(bodies.get('Sông Tam Bạc')>=8);assert.ok(bodies.get('Sông Cấm')>=6);
+ assert.ok(bodies.get('Hồ Sen')>=3);assert.ok(bodies.size>=5);assert.ok(bodies.get('Sông Tam Bạc')>=8);assert.ok(bodies.get('Sông Cấm')>=6);
  assert.ok([...bodies].filter(([w,n])=>w.startsWith('Hồ')&&n>=2).length>=3);
  for(const [i,s] of spots.entries()){
   assert.doesNotMatch(s.water,/bể bơi/i);
