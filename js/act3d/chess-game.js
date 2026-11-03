@@ -26,7 +26,7 @@ export async function createGame(host,{tableId='chess',seat=0,online=false}={}) 
     {apiVersion:1,key:'clock',label:{vi:'Đồng hồ',en:'Clock'},values:[[0,{vi:'Không giờ',en:'Untimed'}],[300000,{vi:'5 phút',en:'5 minutes'}],[600000,{vi:'10 phút',en:'10 minutes'}]],value:0},
     {apiVersion:1,key:'side',label:{vi:'Quân của bạn',en:'Your pieces'},values:[['light',{vi:'Gỗ sáng',en:'Light wood'}],['dark',{vi:'Gỗ tối',en:'Dark wood'}],['random',{vi:'Ngẫu nhiên',en:'Random'}]],value:'light'}
   ];
-  const grid={apiVersion:1,kind:'squares',files:8,ranks:8,pitchM:.075,surface:'fold',toFR(cell){return [cell&7,cell>>3];},fromFR(f,r){return f+8*r;}};
+  const grid={apiVersion:1,kind:'squares',files:8,ranks:8,pitchM:.075,surface:'fold',captureZ:.37,toFR(cell){return [cell&7,cell>>3];},fromFR(f,r){return f+8*r;}};
   const clockView={apiVersion:1,near:null,far:null,running:null};
   let pos=null,ids=new Array(64).fill(null),moves=[],startFen=rules.START_FEN,nearSide='light',farSide='dark',nearColour=1;
   let startedAt=0,seed=1,last=null,result=null,epoch=0,disposed=false,busy=false,aiPending=false,thinking=false;
@@ -79,7 +79,7 @@ export async function createGame(host,{tableId='chess',seat=0,online=false}={}) 
   }
   function pieces(){const list=[];if(!pos)return list;for(let cell=0;cell<64;cell++){const v=pos.board[rules.mailbox(cell)];if(v)list.push({apiVersion:1,id:ids[cell],kind:rules.KINDS[Math.abs(v)],side:v>0?'light':'dark',cell});}return list;}
   function reconcile(){call('setPieces',pieces(),{instant:true});}
-  function labels(){return {apiVersion:1,near:{vi:'Bạn · '+(nearSide==='light'?'Gỗ sáng':'Gỗ tối'),en:'You · '+(nearSide==='light'?'Light wood':'Dark wood')},far:{vi:'Ông cụ · '+(farSide==='light'?'Gỗ sáng':'Gỗ tối'),en:'Elder · '+(farSide==='light'?'Light wood':'Dark wood')}};}
+  function labels(){return {apiVersion:1,near:{vi:(nearSide==='light'?'Gỗ sáng':'Gỗ tối'),en:(nearSide==='light'?'Light wood':'Dark wood')},far:{vi:'Ông cụ · '+(farSide==='light'?'Gỗ sáng':'Gỗ tối'),en:'Elder · '+(farSide==='light'?'Light wood':'Dark wood')}};}
   function snapshot(){return snap||(snap={apiVersion:1,pieces:pieces(),turn:!pos||pos.side===nearColour?'near':'far',last,check:pos?rules.checkInfo(pos,last?.to):null,result,moveNo:pos?.fullmove??1});}
   function turnStatus(){if(result)return;say(pos.side===nearColour?'Lượt bạn · '+(nearSide==='light'?'Gỗ sáng':'Gỗ tối'):'Ông cụ đang nghĩ…'+(notice?' · '+notice:''),pos.side===nearColour?'Your turn · '+(nearSide==='light'?'Light wood':'Dark wood'):'The elder is thinking…'+(notice?' · '+notice:''));}
   function selectSides(){snap=null;labelCache=null;nearSide=settings.side==='random'?(seed&1?'dark':'light'):settings.side;farSide=nearSide==='light'?'dark':'light';nearColour=nearSide==='light'?1:-1;}

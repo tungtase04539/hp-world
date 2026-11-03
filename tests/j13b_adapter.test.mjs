@@ -12,7 +12,7 @@ test('API v1 shape, fixed coordinates for both orientations, stable starting ids
     assert.equal(g.apiVersion,1);assert.equal(g.grid.apiVersion,1);assert.equal(g.pieceSet.apiVersion,1);assert.equal(g.id,'chess');
     assert.equal(g.grid.kind,'squares');assert.equal(g.grid.surface,'fold');assert.equal(g.grid.pitchM,.075);
     for(let c=0;c<64;c++){assert.deepEqual(g.grid.toFR(c),[c%8,Math.floor(c/8)]);assert.equal(g.grid.fromFR(...g.grid.toFR(c)),c);}
-    assert.equal(g.nearSide,side);assert.equal(g.farSide,side==='light'?'dark':'light');assert.match(g.labels.near.vi,/Bạn/);assert.match(g.labels.far.vi,/Ông cụ/);
+    assert.equal(g.nearSide,side);assert.equal(g.farSide,side==='light'?'dark':'light');assert.equal(g.labels.near.vi,side==='light'?'Gỗ sáng':'Gỗ tối');assert.match(g.labels.far.vi,/Ông cụ/);
     assert.equal(g.snapshot().pieces.length,32);assert.equal(g.snapshot().pieces.find(p=>p.cell===0).id,'wRa');assert.equal(g.snapshot().pieces.find(p=>p.cell===63).id,'bRh');
     if(side==='dark'){assert.equal(g.snapshot().turn,'far');await quiet(g);assert.equal(f.events('animateMove').length,1);assert.match(f.events('animateMove')[0].args[0].pieceId,/^w/);}
     assert.equal(g.clocks().near,null);g.dispose();

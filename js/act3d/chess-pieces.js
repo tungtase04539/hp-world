@@ -177,6 +177,17 @@ function grainTexture() {
 export function createPieceSet({tier=2,capacity=32}={}) {
   const geometries=geometriesForTier(tier),texture=grainTexture();
   const material=new THREE.MeshStandardMaterial({map:texture,emissiveMap:texture,vertexColors:true,roughness:.52,metalness:0,emissive:0x000000,emissiveIntensity:0});
+  // Per-instance colour identifies the dark side without splitting the six
+  // instanced draws. A warm grazing rim reveals its silhouette at night.
+  const nightLight={value:0};
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.chessNight=nightLight;
+    shader.vertexShader='varying float vChessDark;\n'+shader.vertexShader;
+    shader.vertexShader=shader.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\nvChessDark=0.0;\n#ifdef USE_INSTANCING_COLOR\nvChessDark=1.0-step(.15,dot(instanceColor,vec3(.2126,.7152,.0722)));\n#endif');
+    shader.fragmentShader='uniform float chessNight; varying float vChessDark;\n'+shader.fragmentShader;
+    shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat chessRim=pow(1.0-max(dot(normal,normalize(vViewPosition)),0.0),2.0);\ntotalEmissiveRadiance+=chessNight*(vChessDark*vec3(.045,.03,.018)*(1.0+2.0*chessRim)+(1.0-vChessDark)*vec3(.08,.06,.035));');
+  };
+  material.customProgramCacheKey=()=> 'chess-night-rim-v1';
   const object3d=new THREE.Group();object3d.name='Bộ cờ vua gỗ';
   const meshes=[],owners=[],free=[],freeCount=new Uint8Array(6).fill(20),dirty=new Uint8Array(6),colourDirty=new Uint8Array(6),reach=new Float64Array(6);
   const slotType=new Int8Array(capacity).fill(-1),slotInstance=new Int16Array(capacity).fill(-1),poses=new Float32Array(capacity*16);
@@ -227,7 +238,7 @@ export function createPieceSet({tier=2,capacity=32}={}) {
   // @frame
   function radiusOf(kind) { return RADII[TYPE_INDEX[kind]]||0; }
   // @frame
-  function setNight(u) { material.emissive.setRGB(.34,.26,.18);material.emissiveIntensity=Math.max(0,Math.min(1,u))*.15; }
+  function setNight(u) { nightLight.value=Math.max(0,Math.min(1,u));material.emissive.setRGB(.34,.26,.18);material.emissiveIntensity=nightLight.value*.15; }
   function dispose(){if(disposed)return;disposed=true;for(const mesh of meshes)mesh.dispose();material.dispose();object3d.clear();}
   return {apiVersion:1,object3d,style:'standing',capacity,setKind,setPose,baseYaw,heightOf,radiusOf,commit,setNight,dispose};
 }

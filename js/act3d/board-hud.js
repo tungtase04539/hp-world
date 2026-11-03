@@ -43,12 +43,12 @@ export function createBoardHUD({lang='vi',isTouch,onLeave,onStart,onGame,onOptio
     const resignDisabled=!(game.started??!selecting)||!!snapshot.result;if(resign.disabled!==resignDisabled)resign.disabled=resignDisabled;
     if(snapshotRef!==snapshot){snapshotRef=snapshot;if(self.dot.dataset.side!==game.nearSide)self.dot.dataset.side=game.nearSide;if(opponent.dot.dataset.side!==game.farSide)opponent.dot.dataset.side=game.farSide;const label=game.labels.far[lang];if(opponent.label.textContent!==label)opponent.label.textContent=label;const t=(snapshot.result?tr(snapshot.result.outcome==='draw'?'drawn':snapshot.result.outcome==='win'?'win':'lose'):snapshot.turn==='near'?tr('yourTurn'):tr('theirTurn'))+' · '+game.labels.near[lang];if(self.label.textContent!==t)self.label.textContent=t;own.classList.toggle('is-turn',snapshot.turn==='near'&&!snapshot.result);}
     if(primary.disabled!==busy)primary.disabled=busy;
-    updateClocks(game);
+    updateClocks(game);setStatus(statusText);
   }
   // @frame
   function updateClocks(game){const clocks=game.clocks(),n=clocks.near==null?-1:Math.ceil(clocks.near/1000),f=clocks.far==null?-1:Math.ceil(clocks.far/1000);if(n!==nearSecond){nearSecond=n;self.clock.textContent=formatClock(clocks.near);}if(f!==farSecond){farSecond=f;opponent.clock.textContent=formatClock(clocks.far);}}
   function formatClock(ms){if(ms==null)return '';const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
-  function setStatus(text){statusText=text||'';const s=thinking?tr('thinking'):statusText;if(status.textContent!==s)status.textContent=s;status.hidden=!s;}
+  function setStatus(text){statusText=text||'';const s=thinking?tr('thinking'):statusText;if(status.textContent!==s)status.textContent=s;status.hidden=!s||(!own.hidden&&s===self.label.textContent);}
   function escape(){if(promotionResolve){cancelPromotion();return true;}if(confirmResolve){confirmEnd(false);return true;}if(!sheet.hidden){sheet.hidden=true;return true;}return false;}
   return {apiVersion:1,root,primary,status:setStatus,announce(text){if(live.textContent!==text)live.textContent=text;},thinking(on){thinking=!!on;setStatus(statusText);},busy(on){busy=on;primary.disabled=on;},gameChanged,available,update,
     hidden(on){root.classList.toggle('is-hidden',on);},showResult(r,withElder){sheet.hidden=true;bottom.hidden=true;result.hidden=false;resultTitle.textContent=tr(r.outcome==='win'?'wins':r.outcome==='lose'?'lose':'drawn')+(r.outcome==='win'?' · '+r.reasonText[lang]+', '+r.moves+' '+tr('moves'):'');reason.textContent=r.reasonText[lang];elder.hidden=!withElder;elder.textContent=withElder?elderLine(r.outcome,r.moves,lang):'';},clearResult(){result.hidden=true;bottom.hidden=false;},
