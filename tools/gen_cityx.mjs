@@ -30,6 +30,28 @@ export const CITYX_LAMP_START=1600;
 export const CITYX_LAMP_SPACING=32;
 export const CITYX_MIN_FOOTPRINT_WIDTH=2.5;
 export const CITYX_SIGN_CAP=Object.freeze({cell:4,neighbourhood:8,neighbourhoodCells:2,minDistance:55});
+export const CITYX_RELIEF=Object.freeze({maxRise:3.2,clearance:24,fade:60,grid:15,emptyVariance:.08});
+function reliefHeight(detail){
+  const cache=new Map(),ease=v=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t);};
+  return (x,z)=>{
+    const key=`${x},${z}`;if(cache.has(key))return cache.get(key);
+    const original=groundHeightNoDeck(x,z);if(original<1||Math.hypot(x,z)<1849)return original;
+    const reach=CITYX_RELIEF.clearance+CITYX_RELIEF.fade;let wall=reach,street=reach;
+    detail.bg.query([x-reach,z-reach,x+reach,z+reach],i=>{
+      const P=detail.buildings[i][0];if(pointInPoly(P,x,z))wall=0;
+      else for(let j=0;j<P.length;j++)wall=Math.min(wall,segDist(x,z,...P[j],...P[(j+1)%P.length]));
+    });
+    for(const s of detail.query([x,z,x,z],reach)){
+      const sw=s.alley?1:(s.r.sw??({p:3.64,s:3.5,t:3,r:2}[s.r.c]||0));
+      street=Math.min(street,segDist(x,z,...s.a,...s.b)-detail.width(s.r)-sw);
+    }
+    const edge=Math.min(x-CITYX_BOUNDS.minX,CITYX_BOUNDS.maxX-x,z-CITYX_BOUNDS.minZ,CITYX_BOUNDS.maxZ-z);
+    const mask=ease((Math.min(wall,street)-CITYX_RELIEF.clearance)/CITYX_RELIEF.fade)*ease((Math.hypot(x,z)-1849)/100)*ease(edge/45)*ease((waterSD(x,z)-18)/30);
+    // Broad, low grassy rises, with no displacement at streets or foundations.
+    const wave=.5+.3*Math.sin(x/20+.6)*Math.cos(z/26-.4)+.2*Math.sin((x+z)/17+1.7);
+    const height=original+CITYX_RELIEF.maxRise*mask*wave;cache.set(key,height);return height;
+  };
+}
 // Minimum caliper width of the convex hull, independent of footprint rotation.
 // Short survey edges alone are not slivers; the complete occupied width is.
 export function footprintWidth(P){
@@ -91,19 +113,36 @@ function signFace(g,b,front){
   g.index.push(start,start+1,start+2,start,start+2,start+3);
 }
 const linear=hex=>new THREE.Color(hex).toArray().map(x=>Math.round(x*255));
-function extrude(g,b,front){
-  const [P,h,style,wall,roof,seed]=b,base=2,top=base+h,fl=Math.max(1,Math.round((h-3.9)/3.3+1));
+function foundationEdge(a,b,groundAt){
+  const cuts=new Set([0,1]),step=CITYX_RELIEF.grid;
+  // The square grid and its diagonal delimit every linear ground triangle.
+  for(const [start,end]of [[a[0],b[0]],[a[1],b[1]],[a[0]-a[1],b[0]-b[1]]]){
+    if(Math.abs(end-start)<1e-8)continue;
+    for(let v=(Math.floor(Math.min(start,end)/step)+1)*step;v<Math.max(start,end)-1e-7;v+=step){
+      const t=(v-start)/(end-start);if(t>1e-7&&t<1-1e-7)cuts.add(t);
+    }
+  }
+  const points=[...cuts].sort((a,b)=>a-b).map(t=>({t,x:a[0]+(b[0]-a[0])*t,z:a[1]+(b[1]-a[1])*t}));
+  points.forEach(p=>p.y=groundAt(p.x,p.z));
+  const first=points[0],last=points.at(-1);
+  return points.every(p=>Math.abs(p.y-(first.y*(1-p.t)+last.y*p.t))<.04)?[first,last]:points;
+}
+function extrude(g,b,front,groundAt){
+  const [P,h,style,wall,roof,seed]=b,edges=P.map((p,i)=>foundationEdge(p,P[(i+1)%P.length],groundAt)),base=Math.max(...edges.flat().map(p=>p.y)),top=base+h,fl=Math.max(1,Math.round((h-3.9)/3.3+1));
   const wc=linear(wall),rc=linear(roof),big=style===2||style===3||style===4||style===6||style===7;
   for(let i=0;i<P.length;i++){
     const a=P[i],b=P[(i+1)%P.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.05)continue;
-    const n=[-dz/L,0,dx/L],q=g.position.length/3;
+    const n=[-dz/L,0,dx/L];
     const kind=i===front.edge?1:0,f=[seed&255,kind+(big?8:0)+front.rc*64,style+((seed>>>3)%3)*16,fl];
     // fpMode=1 suppresses stochastic shop/panel lettering. Counted signs are
     // explicit atlas quads, so their caps describe what the GPU actually draws.
     const fp=[0,0,1,0];
-    vertex(g,[a[0],base,a[1]],n,[0,0],wc,f,fp);vertex(g,[b[0],base,b[1]],n,[L/4,0],wc,f,fp);
-    vertex(g,[b[0],top,b[1]],n,[L/4,h],wc,f,fp);vertex(g,[a[0],top,a[1]],n,[0,h],wc,f,fp);
-    g.index.push(q,q+1,q+2,q,q+2,q+3);
+    for(let j=1;j<edges[i].length;j++){
+      const a=edges[i][j-1],b=edges[i][j],q=g.position.length/3;
+      vertex(g,[a.x,a.y,a.z],n,[a.t*L/4,a.y-base],wc,f,fp);vertex(g,[b.x,b.y,b.z],n,[b.t*L/4,b.y-base],wc,f,fp);
+      vertex(g,[b.x,top,b.z],n,[b.t*L/4,h],wc,f,fp);vertex(g,[a.x,top,a.z],n,[a.t*L/4,h],wc,f,fp);
+      g.index.push(q,q+1,q+2,q,q+2,q+3);
+    }
   }
   const q=g.position.length/3;
   const roofMod=style===5||style===0&&seed%3===0?MOD.R_TON:seed%3===1?MOD.R_TERR:MOD.R_CONC;
@@ -112,8 +151,10 @@ function extrude(g,b,front){
     // Three's 2D triangulation is CCW in XY; XZ needs the reverse winding.
     g.index.push(q+tri[0],q+tri[2],q+tri[1]);
   }
+  const detailsStart=g.position.length;
   facadeDetails(g,b,front,vertex,linear,MOD);
   signFace(g,b,front);
+  for(let i=detailsStart+1;i<g.position.length;i+=3)g.position[i]+=base-2;
 }
 const types={position:['Float32Array',3],normal:['Int8Array',3],uv:['Float32Array',2],color:['Uint8Array',3],aFac:['Uint8Array',4],aFp:['Uint8Array',4],aSurf:['Float32Array',4],aZeb:['Float32Array',2],index:['Uint32Array',1]};
 function pack(g){const out={};for(const [k,a]of Object.entries(g)){if(!a.length)continue;const [type,size]=types[k];const A=new globalThis[type](k==='normal'?Array.from(a,x=>round(x*127)):a);out[k]={type,size,data:Buffer.from(A.buffer).toString('base64')};}return out;}
@@ -233,6 +274,14 @@ export async function generate(csvFile,outDir){
   }
   const detail=detailContext({roads:roadDeps(true).roads,alleys:CITYX_ALLEYS,areas:CITYX_AREAS,buildings,height:groundHeightNoDeck,isWater,nearJunction:full.nearJunction,roadTriangles,triangulate:P=>THREE.ShapeUtils.triangulateShape(P.map(p=>new THREE.Vector2(...p)),[])});
   const fronts=signAllocator(buildings,detail);
+  detail.height=reliefHeight(detail);
+  // Foundations use the same diagonals as the authored ground mesh, not an
+  // analytic height that could pass above/below its coarse visible triangles.
+  const groundAt=(x,z)=>{
+    const step=CITYX_RELIEF.grid,x0=Math.floor(x/step)*step,z0=Math.floor(z/step)*step,u=(x-x0)/step,v=(z-z0)/step;
+    const a=detail.height(x0,z0),b=detail.height(x0,z0+step),c=detail.height(x0+step,z0+step),d=detail.height(x0+step,z0);
+    return (v>=u?a*(1-v)+b*(v-u)+c*u:a*(1-u)+c*v+d*(u-v))+.015;
+  };
   // Deterministic tree/lamp sites, checked against road junctions and footprints.
   for(const {a,b,r,start}of segments){if(!'pstr'.includes(r.c))continue;const L=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;
     const hw=r.w>0?r.w/2:({p:6.5,s:5,t:4,r:2.75}[r.c]),sw=r.sw??({p:3.64,s:3.5,t:3,r:2}[r.c]);if(sw<1.4)continue;
@@ -254,13 +303,28 @@ export async function generate(csvFile,outDir){
   }
   fs.mkdirSync(outDir,{recursive:true});const manifest={version:2,tileSize:T,bounds:CITYX_BOUNDS,coreRadius:1600,
     sources:{csvSha256:sha(raw),inputsSha256:inputHash,rbSha256:sha(RB_B64),osmCityxSha256:sha(JSON.stringify([CITYX_ROADS,CITYX_ALLEYS,CITYX_AREAS]))},roadAudit:{coreTrianglesRetained:coreTotal,coreTrianglesCompared:compared,coreOutsideExtension:coreTotal-compared,extraTriangles:extra,missingCoreTriangles:missing,coreRadius:1600,signallingRadius:1600,outerOSMPieces:CITYX_ROADS.length,roadSeam},
-    buildings:{bandAndExtension:buildings.length,rawAccepted:sourceCount,clipped,minWidth:CITYX_MIN_FOOTPRINT_WIDTH,sliversDropped},signs:{...CITYX_SIGN_CAP,variants:SIGN_CELLS*4,total:[...fronts.values()].filter(f=>f.sign>=0).length},alleys:{pieces:CITYX_ALLEYS.length,segments:0,navSegments:0,fronts:0},mall,tiles:[]};
+    buildings:{bandAndExtension:buildings.length,rawAccepted:sourceCount,clipped,minWidth:CITYX_MIN_FOOTPRINT_WIDTH,sliversDropped},signs:{...CITYX_SIGN_CAP,variants:SIGN_CELLS*4,total:[...fronts.values()].filter(f=>f.sign>=0).length},relief:CITYX_RELIEF,alleys:{pieces:CITYX_ALLEYS.length,segments:0,navSegments:0,fronts:0},mall,tiles:[]};
   const propAssets=createCityxPropAssets();
   for(const t of [...tiles.values()].sort((a,b)=>a.x-b.x||a.z-b.z)){
     if(Math.hypot((t.x+.5)*T,(t.z+.5)*T)+T*.71<1600)continue;
     t.fronts=[];
-    if(t.buildings.length){for(const b of t.buildings){const name=b[2]===7?'mall':'buildings';t.meshes[name]||=buffer();const front=fronts.get(b);t.fronts.push([front.edge,front.source,front.rc,Number.isFinite(front.distance)?round(front.distance):-1,front.sign]);if(front.alley)manifest.alleys.fronts++;extrude(t.meshes[name],b,front);}}
-    tileSurfaces(t,detail,T);manifest.alleys.segments+=t.alleys.length;manifest.alleys.navSegments+=t.nav.length;
+    if(t.buildings.length){for(const b of t.buildings){const name=b[2]===7?'mall':'buildings';t.meshes[name]||=buffer();const front=fronts.get(b);t.fronts.push([front.edge,front.source,front.rc,Number.isFinite(front.distance)?round(front.distance):-1,front.sign]);if(front.alley)manifest.alleys.fronts++;extrude(t.meshes[name],b,front,groundAt);}}
+    tileSurfaces(t,detail,T);
+    // Version the regular height grid for the opt-in ground contact adapter.
+    for(let i=3;i<3600*4;i+=4)t.meshes.ground.aFp[i]=1;
+    // Shared grid samples give adjacent quads/cells continuous lighting on rises.
+    const ground=t.meshes.ground;
+    for(let i=0;i<3600;i++){
+      const x=ground.position[i*3],z=ground.position[i*3+2],step=CITYX_RELIEF.grid;
+      const rise=detail.height(x,z)-groundHeightNoDeck(x,z);if(rise<=.001)continue;
+      const nx=detail.height(x-step,z)-detail.height(x+step,z),nz=detail.height(x,z-step)-detail.height(x,z+step),ny=step*2,length=Math.hypot(nx,ny,nz);
+      ground.normal.splice(i*3,3,nx/length,ny/length,nz/length);
+      // Drier crests break up the meadow's repeated grass texture without
+      // changing the shared surface material or the paved street palette.
+      const dry=Math.min(1,rise/CITYX_RELIEF.maxRise*1.5);
+      ground.color.splice(i*3,3,Math.round(255-8*dry),Math.round(255-18*dry),Math.round(255-43*dry));
+    }
+    manifest.alleys.segments+=t.alleys.length;manifest.alleys.navSegments+=t.nav.length;
     let meshTriangles=0,meshBytes=0,meshCalls=0;for(const [k,g]of Object.entries(t.meshes)){const c=cost(g);meshTriangles+=c.triangles;meshBytes+=c.bytes;meshCalls++;t.meshes[k]=pack(g);}
     // Instance geometries/matrices included conservatively, shared geometry counted per cell.
     const propCost=cityxPropCost(t.props,propAssets.geometries);const triangles=meshTriangles+propCost.triangles,bytes=meshBytes+propCost.bytes,calls=meshCalls+propCost.calls;

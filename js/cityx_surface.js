@@ -1,3 +1,81 @@
+import {on} from './gamehooks.js';
+import {cityxEnabled,CITYX_TILE,CITYX_CORE} from './cityx_policy.js';
+import {groundHeightNoDeck} from './terrain.js';
+
+// The authored 15 m grid is first in the ground buffer. Sampling its two
+// triangles directly avoids a runtime triangle index or a per-frame raycast.
+export function cityxGroundAt(scene,x,z){
+  if(Math.hypot(x,z)<CITYX_CORE)return null;
+  const tx=Math.floor(x/CITYX_TILE),tz=Math.floor(z/CITYX_TILE);
+  const group=scene.children.find(g=>g.name===`cityx_${tx},${tz}`);
+  const geometry=group?.children.find(g=>g.name==='cityx_ground')?.geometry;
+  if(!geometry||geometry.attributes.aFp?.getW(0)!==1)return null;
+  const fx=(x-tx*CITYX_TILE)/15,fz=(z-tz*CITYX_TILE)/15,ix=Math.floor(fx),iz=Math.floor(fz);
+  const u=fx-ix,v=fz-iz,i=(ix*30+iz)*4,p=geometry.attributes.position;
+  const a=p.getY(i),b=p.getY(i+1),c=p.getY(i+2),d=p.getY(i+3);
+  return v>=u?a*(1-v)+b*(v-u)+c*u:a*(1-u)+c*v+d*(u-v);
+}
+
+const groundAdapters=new WeakMap();
+const settledProps=new WeakSet();
+export function settleCityxProps(group){
+  if(settledProps.has(group))return;
+  const ground=group.children.find(g=>g.name==='cityx_ground');
+  if(ground?.geometry.attributes.aFp?.getW(0)!==1)return;
+  const meshes={};
+  for(const mesh of group.children){
+    const kind=mesh.name.replace(/^cityx_/,'');
+    if(['ground','roads','roadsBand','sidewalk','sidewalkBand'].includes(kind))meshes[kind]={...mesh.geometry.attributes,index:mesh.geometry.index};
+  }
+  // Lamps already sample these surfaces while building. The remaining props
+  // settle once, before their first visible frame, retaining their transforms.
+  const points=[],indices=new Map(),props=[];
+  for(const mesh of group.children){
+    if(!/^cityx_props_[013]$/.test(mesh.name))continue;
+    const matrices=mesh.instanceMatrix.array,queries=[];
+    for(let i=0;i<mesh.count;i++){
+      const x=matrices[i*16+12],z=matrices[i*16+14],key=`${x},${z}`;
+      if(!indices.has(key)){indices.set(key,points.length);points.push([x,z]);}
+      queries.push(indices.get(key));
+    }
+    props.push({mesh,matrices,queries});
+  }
+  const job=cityxWalkingLevels(meshes,points);let result;do{result=job.next();}while(!result.done);
+  for(const {mesh,matrices,queries}of props){
+    for(let i=0;i<mesh.count;i++)matrices[i*16+13]=result.value.levels[queries[i]];
+    mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();
+  }
+  settledProps.add(group);
+}
+export function attachCityxGround(world,scene){
+  if(!world.decks?.yAt||groundAdapters.has(world))return;
+  const original=world.decks.yAt;
+  const sample=(x,z,yRef)=>{
+    const deck=original.call(world.decks,x,z,yRef),ground=cityxGroundAt(scene,x,z);
+    return ground===null?deck:Math.max(deck,ground);
+  };
+  world.decks.yAt=sample;groundAdapters.set(world,{original,sample});
+}
+export function detachCityxGround(world){
+  const state=groundAdapters.get(world);if(!state)return;
+  if(world.decks.yAt===state.sample)world.decks.yAt=state.original;
+  groundAdapters.delete(world);
+}
+// CITYX is imported on demand. The existing frame extension point supplies
+// the live scene/world without importing or modifying the core world module.
+if(cityxEnabled(globalThis.location?.search||''))on('frame',(_dt,_time,ctx)=>{
+  if(!ctx.world.cityx){detachCityxGround(ctx.world);return;}
+  attachCityxGround(ctx.world,ctx.scene);
+  for(const group of ctx.scene.children)if(/^cityx_-?\d+,-?\d+$/.test(group.name))settleCityxProps(group);
+  if(ctx.pState.mounted||ctx.pState.sit||ctx.home?.active)return;
+  const p=ctx.pState.pos,ground=cityxGroundAt(ctx.scene,p.x,p.z);
+  if(ground!==null&&ground>groundHeightNoDeck(p.x,p.z)+.02){
+    // Core footSurfaceLevel deliberately ignores deck rises below 0.3 m;
+    // the continuous relief surface must also keep soles on those low rises.
+    ctx.player.group.position.y=Math.max(ctx.player.group.position.y,p.y,ground);
+  }
+});
+
 // Sample the decoded walking meshes once while a tile builds. Bucket only the
 // query points, not the triangles: temporary memory scales with lamp count.
 // Yield between triangle batches so this remains inside the loader's pump.

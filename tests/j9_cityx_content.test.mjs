@@ -6,6 +6,8 @@ import {fileURLToPath} from 'node:url';
 import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {buildFacadeAtlas,MOD,SIGN_CELLS} from '../js/facade_atlas.js';
+import {cityxWalkingLevels,cityxGroundAt,attachCityxGround,detachCityxGround,settleCityxProps} from '../js/cityx_surface.js';
+import {groundHeightNoDeck} from '../js/terrain.js';
 buildFacadeAtlas(64,{layoutOnly:true});
 
 const dir=process.env.CITYX_DATA_DIR||fileURLToPath(new URL('../content/cityx/',import.meta.url));
@@ -13,6 +15,7 @@ const manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json')));
 const cells=manifest.tiles.map(t=>JSON.parse(gunzipSync(fs.readFileSync(path.join(dir,t.file)))));
 const uniqueBuildings=[...new Map(cells.flatMap(t=>t.buildings.map(b=>[JSON.stringify(b),b]))).values()];
 const unpack=g=>Object.fromEntries(Object.entries(g).map(([k,a])=>[k,new globalThis[a.type](Uint8Array.from(Buffer.from(a.data,'base64')).buffer)]));
+const drain=iterator=>{let step;do{step=iterator.next();}while(!step.done);return step.value;};
 
 test('J9 lamps start at the 1600 m core boundary and keep a 32 m street rhythm',()=>{
   const lamps=cells.flatMap(t=>t.props.filter(p=>p[2]===1));
@@ -109,4 +112,113 @@ test('J9 visible SIGN variants obey cell and sliding neighbourhood repeat caps',
   }
   assert.ok(total>1500,'retain a useful density of generic shops');
   assert.equal(uniqueSigns.size,manifest.signs.total);
+});
+
+test('J9 empty land has gentle relief and occupied land retains its surface datum',()=>{
+  const empty=cells.find(t=>t.key==='6,1'),g=unpack(empty.meshes.ground),heights=[];
+  for(let i=0;i<3600;i++){
+    const x=g.position[i*3],z=g.position[i*3+2];
+    if(x>2830&&x<3080&&z>560&&z<850)heights.push(g.position[i*3+1]);
+  }
+  const mean=heights.reduce((s,h)=>s+h,0)/heights.length;
+  const variance=heights.reduce((s,h)=>s+(h-mean)**2,0)/heights.length;
+  assert.ok(variance>=.08,`empty-land variance ${variance} m^2 is below 0.08`);
+  assert.ok(Math.max(...heights)-Math.min(...heights)<=3.2,'gentle rises, not artificial hills');
+  let checked=0,grounded=0;
+  for(const cell of cells){
+    const ground=unpack(cell.meshes.ground),baseline=Float32Array.from(ground.position);
+    for(let i=0;i<3600;i++)baseline[i*3+1]=groundHeightNoDeck(baseline[i*3],baseline[i*3+2])+.015;
+    const mesh=position=>({position:{array:position},index:{array:ground.index.slice(0,5400)}});
+    const points=[...cell.props.map(p=>p.slice(0,2)),...cell.buildings.flatMap(b=>b[0])].filter(([x,z])=>x>=cell.x*450&&x<(cell.x+1)*450&&z>=cell.z*450&&z<(cell.z+1)*450);
+    const before=drain(cityxWalkingLevels({ground:mesh(baseline)},points)).levels;
+    const after=drain(cityxWalkingLevels({ground:mesh(ground.position)},points)).levels;
+    for(let i=0;i<points.length;i++){
+      assert.ok(Math.abs(after[i]-before[i])<=.1,`relief changed occupied datum at ${points[i]}`);checked++;
+      if(Math.abs(before[i]-2)<=.05){assert.ok(Math.abs(after[i]-2)<=.1);grounded++;}
+    }
+    for(const kind of ['roads','roadsBand','sidewalk','sidewalkBand']){
+      if(!cell.meshes[kind])continue;const road=unpack(cell.meshes[kind]),pts=[];
+      for(let i=0;i<road.position.length;i+=3){const x=road.position[i],z=road.position[i+2];if(x>=cell.x*450&&x<(cell.x+1)*450&&z>=cell.z*450&&z<(cell.z+1)*450)pts.push([x,z]);}
+      const b=drain(cityxWalkingLevels({ground:mesh(baseline)},pts)).levels,a=drain(cityxWalkingLevels({ground:mesh(ground.position)},pts)).levels;
+      for(let i=0;i<a.length;i++)assert.ok(Math.abs(a[i]-b[i])<=.1,`relief underneath a road at ${pts[i]}`);
+    }
+  }
+  assert.ok(checked>200000&&grounded>100000,'audit all occupied cells, including flat foundation/prop bases');
+});
+
+test('J9 generated ground contact uses actual grid triangles and releases with the resident cell',()=>{
+  const cell=cells.find(t=>t.key==='6,1'),g=unpack(cell.meshes.ground);
+  assert.equal(g.aFp[3],1,'authored relief grid is marked for the runtime adapter');
+  const attrs={position:{getY:i=>g.position[i*3+1]},aFp:{getW:i=>g.aFp[i*4+3]}};
+  const group={name:'cityx_6,1',children:[{name:'cityx_ground',geometry:{attributes:attrs}}]},scene={children:[group]};
+  const points=[[2970,720],[2917.3,685.9],[3013.6,774.2]],mesh={position:{array:g.position},index:{array:g.index.slice(0,5400)}};
+  const levels=drain(cityxWalkingLevels({ground:mesh},points)).levels;
+  const original=()=>-Infinity,world={decks:{yAt:original}};attachCityxGround(world,scene);
+  for(let i=0;i<points.length;i++){
+    assert.ok(Math.abs(cityxGroundAt(scene,...points[i])-levels[i])<1e-6);
+    assert.ok(Math.abs(world.decks.yAt(...points[i],2)-levels[i])<1e-6);
+  }
+  assert.equal(world.decks.yAt(0,0,2),-Infinity,'core ground query is unchanged');
+  scene.children.length=0;assert.equal(world.decks.yAt(...points[0],2),-Infinity,'unloaded geometry cannot leave invisible ground');
+  detachCityxGround(world);assert.equal(world.decks.yAt,original);
+});
+
+test('J9 all footprint foundations meet the visible ground within 0.1 m',()=>{
+  let failures=0,maxError=0;const examples=[];
+  for(const cell of cells){
+    const bottoms=new Map();
+    for(const kind of ['buildings','mall']){
+      if(!cell.meshes[kind])continue;const b=unpack(cell.meshes[kind]);
+      for(let i=0;i<b.position.length;i+=3){
+        if(b.aFac[i/3*4+1]%8>3)continue;
+        const key=`${b.position[i]},${b.position[i+2]}`;
+        bottoms.set(key,Math.min(bottoms.get(key)??Infinity,b.position[i+1]));
+      }
+    }
+    const g=unpack(cell.meshes.ground),points=cell.buildings.flatMap(b=>b[0]).filter(([x,z])=>x>=cell.x*450&&x<(cell.x+1)*450&&z>=cell.z*450&&z<(cell.z+1)*450);
+    const levels=drain(cityxWalkingLevels({ground:{position:{array:g.position},index:{array:g.index.slice(0,5400)}}},points)).levels;
+    for(let i=0;i<levels.length;i++){
+      const base=bottoms.get(points[i].map(Math.fround).join(','));
+      assert.ok(Number.isFinite(base),'every footprint corner has an authored wall base');
+      const error=Math.abs(levels[i]-base);maxError=Math.max(maxError,error);
+      if(error>.1){failures++;if(examples.length<3)examples.push({cell:cell.key,point:points[i],ground:levels[i]});}
+    }
+  }
+  assert.equal(failures,0,`${failures} floating/buried footprint corners; max ${maxError} m; ${JSON.stringify(examples)}`);
+});
+
+test('J9 trees and furniture settle on visible surfaces once without changing their scale or heading',()=>{
+  const cell=cells.find(t=>t.key==='6,1'),g=unpack(cell.meshes.ground);
+  const geometry={attributes:{position:{array:g.position},aFp:{getW:i=>g.aFp[i*4+3]}},index:{array:g.index}};
+  const matrices=new Float32Array([.9,0,0,0,0,.9,0,0,0,0,.9,0,2970,2,720,1]);
+  const original=Float32Array.from(matrices);let bounds=0;
+  const props={name:'cityx_props_0',count:1,instanceMatrix:{array:matrices},computeBoundingSphere(){bounds++;}};
+  const group={children:[{name:'cityx_ground',geometry},props]};
+  const expected=drain(cityxWalkingLevels({ground:{position:{array:g.position},index:{array:g.index}}},[[2970,720]])).levels[0];
+  settleCityxProps(group);assert.ok(Math.abs(matrices[13]-expected)<1e-6);assert.equal(props.instanceMatrix.needsUpdate,true);
+  for(let i=0;i<16;i++)if(i!==13)assert.equal(matrices[i],original[i]);
+  settleCityxProps(group);assert.equal(bounds,1,'settling does not repeat each frame');
+});
+
+test('J9 long wall bases remain grounded between footprint corners',()=>{
+  let checked=0;
+  for(const cell of cells){
+    const g=unpack(cell.meshes.ground),points=[],bottoms=[];
+    for(const kind of ['buildings','mall']){
+      if(!cell.meshes[kind])continue;const b=unpack(cell.meshes[kind]);
+      for(let i=0;i<b.position.length/3-1;i++){
+        if(b.aFac[i*4+1]%8>3||b.aFac[(i+1)*4+1]%8>3||b.uv[i*2+1]>0||b.uv[(i+1)*2+1]>0)continue;
+        for(const t of [.25,.5,.75]){
+          const at=j=>b.position[i*3+j]*(1-t)+b.position[(i+1)*3+j]*t,x=at(0),z=at(2);
+          if(x<cell.x*450||x>=(cell.x+1)*450||z<cell.z*450||z>=(cell.z+1)*450)continue;
+          points.push([x,z]);bottoms.push(at(1));
+        }
+      }
+    }
+    const levels=drain(cityxWalkingLevels({ground:{position:{array:g.position},index:{array:g.index.slice(0,5400)}}},points)).levels;
+    for(let i=0;i<points.length;i++){
+      assert.ok(Math.abs(levels[i]-bottoms[i])<=.1,`${cell.key}: wall at ${points[i]} does not follow visible ground`);checked++;
+    }
+  }
+  assert.ok(checked>700000);
 });
