@@ -24,9 +24,9 @@ test('G3 dust starts outside the disc footprint and rises from 6 mm with warm br
     }
   }finally{f.done();}
 });
-test('G3 dust stays at .75 through 380 ms then fades linearly over 480 ms',async()=>{
+test('G3 dust stays at .9 through 380 ms then fades linearly over 480 ms',async()=>{
   const f=await setup();try{f.capture();const dust=f.root.children.find(o=>o.instanceMatrix?.count===16);
-    for(const [t,alpha]of [[300,.75],[350,.75],[380,.75],[620,.375],[859,.75/480]]){f.fx.freeze(t);assert.ok(dust.visible);assert.ok(Math.abs(dust.material.opacity-alpha)<1e-8,`${t}: ${dust.material.opacity}`);}
+    for(const [t,alpha]of [[300,.9],[350,.9],[380,.9],[620,.45],[859,.9/480]]){f.fx.freeze(t);assert.ok(dust.visible);assert.ok(Math.abs(dust.material.opacity-alpha)<1e-8,`${t}: ${dust.material.opacity}`);}
     f.fx.freeze(860);assert.equal(dust.visible,false);
   }finally{f.done();}
 });
@@ -43,4 +43,19 @@ test('G6 only the check chip carries the warning triangle',()=>{
   try{const hud=createBoardHUD({isTouch:()=>true}),word=hud.root.children.find(e=>e.className==='b3-effect-word');hud.effectWord('Chiếu!','check',true);const alert=word.children[0].children[0].attributes.d;
     for(const style of ['draw','lose','win']){hud.effectWord(style,style,true);assert.notEqual(word.children[0].children[0].attributes.d,alert,style);}
   }finally{globalThis.document=old;}
+});
+test('G7 captured rest yaw plus baseYaw faces the capturer in both label modes, at every tier and under reduced motion',async()=>{
+  for(const [tier,reduce] of [[3,false],[1,false],[0,false],[3,true]])for(const mode of ['han','viet'])for(const near of [true,false]){
+    const f=await setup(tier,reduce),m=new THREE.Matrix4();
+    try{
+      f.pieceSet.setLabels(mode);
+      f.board.setPieces(near?[{id:'m',kind:'c',side:'red',cell:64},{id:'v',kind:'h',side:'black',cell:1}]:[{id:'m',kind:'c',side:'black',cell:1},{id:'v',kind:'h',side:'red',cell:64}]);
+      f.fx.run('capture',near?{pieceId:'m',from:64,to:1,capture:{pieceId:'v',cell:1}}:{pieceId:'m',from:1,to:64,capture:{pieceId:'v',cell:64}});
+      f.fx.freeze(4000);f.board.step(0);
+      const faces=f.pieceSet.object3d.getObjectByName('xq-faces');faces.getMatrixAt(f.board.slot('v'),m);
+      const label=`${tier}/${reduce}/${mode}/${near?'near':'far'}`;
+      assert.ok(Math.abs(m.elements[14]-(near?.44:-.44))<1e-6,'row '+label+' '+m.elements[14]);
+      assert.ok(Math.abs(m.elements[0]-(near?1:-1))<1e-6,'yaw '+label+' '+m.elements[0]);
+    }finally{f.done();}
+  }
 });
