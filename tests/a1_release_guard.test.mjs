@@ -116,11 +116,12 @@ test('check_assets --release refuses an actual unlisted lite part before checkin
   } finally { fs.rmSync(out, { recursive: true, force: true }); }
 });
 
-test('current policy locks all copyright IDs and retains flowerbed pending A5', () => {
+test('current policy locks all copyright IDs and keeps flowerbed pending state consistent with runtime', () => {
   const read = p => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
   const current = JSON.parse(read('tools/release_ban.json'));
   for (const id of IP) assert.ok(current.ids.includes(id));
   for (const id of [...IP, ...LM]) assert.ok(!releaseGlbUrls(read).includes(`assets/${id}.glb`));
-  assert.ok(releaseGlbUrls(read).includes('assets/flowerbed_a.glb'));
-  assert.ok(current.pending.flowerbed_a);
+  // pending chỉ phản ánh tiến độ: còn ghi flowerbed_a thì runtime còn tải nó; khi A5 gộp (không còn tải) pending phải rỗng.
+  const loaded = releaseGlbUrls(read).includes('assets/flowerbed_a.glb');
+  assert.equal(Boolean(current.pending.flowerbed_a), loaded);
 });
