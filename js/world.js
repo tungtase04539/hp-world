@@ -18165,23 +18165,12 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     mkInst(signGeo, signSlots, signCols, 'shop_signs', 0);
   }
 
-  // ---------- BIỂN HIỆU TÊN THẬT từ catalog 551 pano (PANO-LOOP V3: 954 biển, texture-atlas → 3 draw call) ----------
+  // ---------- BIỂN HIỆU TÊN THẬT từ catalog 551 pano (chữ chung; A6: atlas ô phố → 1 draw call) ----------
   {
-    // W3-C: 53 hàng × 77 px (trước 51 × 80) = 424 biển/atlas 4096×4081 — 1.256 biển sạch (gen_shopsigns W3-C, trước 954) vẫn
-    // vừa 3 atlas; 51 hàng thì cần tấm thứ 4 (canvas 4096² + 408 fillText + ~64 MB VRAM, đo A/B: pha fabric chậm thêm)
-    const CELL_W = 512, CELL_H = 77, COLS = 8, ROWS = 53, PER = COLS * ROWS;   // 424 biển/atlas 4096×4081
-    // W5-B BIỂN PHAI: nền biển thật HP là bạt/alu phai nắng — bảng màu bớt bão hoà + đáy biển ố nhẹ (trước: đỏ/xanh nguyên chất "loè")
-    const bg = ['#a8463e', '#3d5f8f', '#3e6b4b', '#b98a4c', '#3a3a40', '#7a4f76'];
-    // MOBILE: atlas 4096² ≈ 85MB VRAM/tấm không nén — thu 1/4 cạnh (1024², chữ vẫn đọc được
-    // ở cự ly chơi trên màn nhỏ); desktop giữ nguyên 100%
-    const MS = LITE ? 0.25 : 1;   // độ phân giải theo GPU/TIER; cảm ứng/mobile không tự ép atlas nhẹ
-    // LUẬT CHỦ DỰ ÁN: KHÔNG tên thương hiệu thật trên biển — catalog pano còn sót vài cái (WP3 làm sạch tận gốc
-    // gen_shopsigns.mjs; đây là lưới an toàn lúc dựng): biển khớp danh sách → bỏ (cả 2 nhánh FABRIC).
-    // (lưới an toàn TẠM cho tới khi WP3 sinh lại js/shopsigns.js theo js/brands.js — nguồn DUY NHẤT; danh sách này phủ đủ
-    //  các tên mà BRAND_MAP của WP3 bắt được trong shopsigns.js hiện tại — quét node 2026-10-04)
-    //  W3-C vòng 2: + 8 thương hiệu phản biện bắt được (COCA-COLA, D&G/ARMANI, VINAMILK, APPLE, CASIO, DAVINES, MAGIC MOMENTS,
-    //  PHIBROWS) + DIBAO/CHUNGHO/JARKO/NHAXINH/VINA KTV — bộ sinh giờ còn tự kiểm theo BRAND_WATCH (js/brands.js)
-    const _BRAND = /\b(HANA|INAX|MB|SSI|DOJI|HABECO|ELISE|CHRISBELLA|KOJI|WINMART|VINMART|VIETTEL|VIETCOMBANK|BIDV|AGRIBANK|TECHCOMBANK|VPBANK|SACOMBANK|PNJ|FPT|PHARMACITY|HIGHLANDS|PETROLIMEX|HONDA|YAMAHA|SAMSUNG|MAY10|SKF|PASSIO|EVN ?NPC|EVN|GAC MOTOR|HAIPHARCO|BESTORE|DEEP C|NORTHFREIGHT|LIEN A|LIPTON|HOEGAARDEN|TOKY ?LIFE|MILANO|HEAD|HDOO|VIETBANK|COCA-?\s?COLA|PEPSI|D ?& ?G|DOLCE|ARMANI|VINAMILK|APPLE|CASIO|DAVINES|MAGIC MOMENTS|PHI ?BROWS|DIBAO|CHUNGHO|JARKO|NHAXINH|VINA ?KTV)\b|CO\.?OP|THEGIOIDIDONG|THẾ GIỚI DI ĐỘNG|SEVEN\.?(ART|UOMO)|MEDIPHARCARE|LONG CHÂU|BẢO MIN|BÁCH HO[AÁ] XANH|ĐIỆN MÁY XANH|NGÂN HÀNG Á CHÂU/i;
+    // A6: atlas tái sử dụng theo ô phố; chữ và màu vẫn lấy từ catalogue/vân tay.
+    const { createShopSignAtlas } = await import('./shopsign_atlas.js');
+    const { TIER, GPU_NAME } = await import('./device.js');
+    const { NIGHT_U, LIGHT } = await import('./daynight.js');
     // ĐỢT 3 (FABRIC 'real'): NEO biển vào MẶT TIỀN THẬT gần nhất (≤22 m từ điểm pano+14 m) đúng dải biển hiệu tầng trệt
     // (2,95-3,85 m — đè lên biển vẽ trong atlas), quay theo pháp tuyến cạnh; biển trùng chỗ (530/954 trùng toạ độ) rải dọc
     // mặt tiền, không chồng nhau; không có mặt tiền gần → bỏ (hết biển lơ lửng).
@@ -18274,64 +18263,16 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       });
       world.signAnchor = { stats: sgSt, strict: _sgStrict, at: _anchor };   // QA: đếm/so A/B biển neo (probe, tests)
     }
-    for (let a = 0; a < Math.ceil(SHOP_SIGNS.length / PER); a++) {
-      const items = SHOP_SIGNS.slice(a * PER, (a + 1) * PER);
-      const cv = document.createElement('canvas'); cv.width = COLS * CELL_W * MS; cv.height = Math.ceil(ROWS * CELL_H * MS);
-      const g = cv.getContext('2d'); g.scale(MS, MS);
-      // W3-C vòng 2: chữ VỪA Ô bằng CỠ CHỮ (thu đều, measureText), KHÔNG bằng tham số maxWidth của fillText — maxWidth ép
-      // ngang = vẽ chữ qua biến đổi không đều → raster GPU chậm hẳn (đo s4/signbench: 3 tấm 1.151 biển, GPU vẽ+tải ~265 ms
-      // → ~80 ms; dot3 954 biển ~220 ms) — chính là "chờ vẽ khung" ở ranh fabric→landmarks lúc boot; chữ cũng hết méo ngang.
-      // Đặt font LƯỜI (chỉ khi đổi cỡ): gán g.font mỗi biển = parse chuỗi font mỗi lần.
-      const F0 = 'bold 44px system-ui, sans-serif', TW = CELL_W - 30;
-      g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = F0; let fCur = F0;
-      items.forEach(([, , , name], k) => {
-        const cx = (k % COLS) * CELL_W, cy = ((k / COLS) | 0) * CELL_H;
-        const an = _anchor ? _anchor[a * PER + k] : null, pb = an ? _sgBg(an[5]) : null;   // WP7-D D4: nền ảnh thật
-        g.fillStyle = pb ? `rgb(${pb[0]},${pb[1]},${pb[2]})` : bg[(name.length + k) % bg.length]; g.fillRect(cx, cy, CELL_W, CELL_H);
-        g.fillStyle = 'rgba(20,16,10,0.14)'; g.fillRect(cx, cy + CELL_H * 0.72, CELL_W, CELL_H * 0.28);
-        g.fillStyle = pb && (0.2126 * pb[0] + 0.7152 * pb[1] + 0.0722 * pb[2]) > 150 ? '#2a2622' : '#f2efe6';
-        if (fCur !== F0) { g.font = F0; fCur = F0; }
-        const tw = g.measureText(name).width;
-        if (tw > TW) { fCur = 'bold ' + Math.max(22, Math.floor(44 * TW / tw)) + 'px system-ui, sans-serif'; g.font = fCur; }
-        g.fillText(name, cx + CELL_W / 2, cy + CELL_H / 2 + 2);
-      });
-      const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-      const geos = [];
-      items.forEach(([x, z, ry, name], k) => {
-        if (_BRAND.test(name)) return;
-        if (_anchor) {
-          const an = _anchor[a * PER + k]; if (!an) return;
-          const pg = new THREE.PlaneGeometry(an[4], 0.85);
-          const u0 = (k % COLS) / COLS, v1 = 1 - ((k / COLS) | 0) / ROWS, v0 = v1 - 1 / ROWS, uv = pg.attributes.uv;
-          for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + uv.getX(i) / COLS, v0 + uv.getY(i) * (v1 - v0));
-          pg.rotateY(an[3]); pg.translate(an[0], an[1], an[2]); geos.push(pg);
-          return;
-        }
+    world.shopSignAtlas = await createShopSignAtlas({ THREE, scene, tier: TIER, gpu: GPU_NAME,
+      night: NIGHT_U, signGlow: LIGHT.signGlow, rows: SHOP_SIGNS, anchors: _anchor, photoBackground: _sgBg,
+      initialX: EXTRAS.square[0] - 5, initialZ: EXTRAS.square[1] + 23, groundHeight,
+      allowProc: (x, z) => {
         const gy = groundHeightNoDeck(x, z);
-        if (Math.abs(gy - LAND_H) > 0.5 || isWater(x, z)) return;
-        if (clearedZone(x, z)) return;   // bãi giải tỏa Hoàng Diệu: hết nhà thì hết biển
-        // NGOÀI vành sinh nhà (>830m) mà không có nhà OSM gần → biển treo LƠ LỬNG giữa đồng
-        // (prop-hunt: "SỐ 270/274 TÔ HIỆU" nổi giữa bãi cỏ) — chỉ đặt khi có nhà render được
-        if (x * x + z * z > 830 * 830 && !_gridNear(_bldGrid, x, z, 35)) return;
-        if (onOtherRoad(x, z)) return;   // biển +14m từ pano rơi vào lòng phố cắt ngang tại ngã tư (S5: pano_220/051/391)
-        const pg = new THREE.PlaneGeometry(4.2, 0.85);
-        const u0 = (k % COLS) / COLS, v1 = 1 - ((k / COLS) | 0) / ROWS, v0 = v1 - 1 / ROWS;
-        const uv = pg.attributes.uv;
-        for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + uv.getX(i) / COLS, v0 + uv.getY(i) * (v1 - v0));
-        pg.rotateY(ry); pg.translate(x, groundHeight(x, z) + 3.35, z);
-        geos.push(pg);
-      });
-      if (geos.length) {
-        // W2-F: hộp đèn biển SÁNG về đêm (emissiveMap = chính texture; daynight đặt emissiveIntensity = đêm × LIGHT.signGlow).
-        // Biển NEO mặt tiền (_anchor): mặt trước quay ra phố, lưng áp hộp biển 3D cách 0,05 m → FrontSide (không có mặt lưng
-        // sáng chữ ngược về đêm); biển cũ treo theo pano (không neo) giữ DoubleSide như trước.
-        const sm = new THREE.MeshLambertMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0, side: _anchor ? THREE.FrontSide : THREE.DoubleSide });
-        (world.signMats || (world.signMats = [])).push(sm);
-        const m = new THREE.Mesh(mergeGeometries(geos), sm);
-        geos.forEach((gg) => gg.dispose());
-        m.name = 'real_shop_signs_' + a; scene.add(m);
-      }
-    }
+        if (Math.abs(gy - LAND_H) > 0.5 || isWater(x, z) || clearedZone(x, z)) return false;
+        if (x * x + z * z > 830 * 830 && !_gridNear(_bldGrid, x, z, 35)) return false;
+        return !onOtherRoad(x, z);
+      },
+    });
   }
 
   if (FABRIC === 'proc') {   // ĐỢT 3: chỉ bộ sinh nhà GIẢ cũ (?fabric=proc) — house rows
