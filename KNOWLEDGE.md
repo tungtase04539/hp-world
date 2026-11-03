@@ -1929,6 +1929,11 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-11-04 (J5, cổng rào pano_355):** kiểm thử giữ các run bệnh viện không giao khách sạn nguyên vẹn,
+  nhưng cho phép CẮT run qua ranh x=92 thay vì đòi giữ nguyên cả run sai. Điểm đối chứng x=95, z=-257,27198
+  phải vẫn có rào; giao tại đúng một đầu mút biên không tính là lấn mặt tiền. Bộ lọc WIP vẫn thất bại tại điểm này.
+  Cổng sửa rào chỉ được xanh khi vừa hết đoạn bên khách sạn vừa giữ phần bệnh viện, không chỉ ảnh h225 thoáng hơn.
+
 - **2026-11-04 (J5, cổng runtime pano_533):** test vân tay nguồn không đủ để nghiệm thu hình trong game.
   Thêm kiểm tra trực tiếp `decodeRB(RB_B64).floors` tại footprint tia h180 x0,7: HEAD kế thừa WIP vẫn là **2 tầng**,
   dù `mapFacadeFP` đã trả 1 tầng (đồng thuận 0,818). Không sinh lại dữ liệu khi phép tái tạo base chưa khớp byte;

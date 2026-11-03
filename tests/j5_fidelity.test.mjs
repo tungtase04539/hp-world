@@ -92,7 +92,7 @@ test('J5 355: no fence crosses the hotel frontage and hospital controls remain',
       lo = Math.max(lo, Math.min(t0, t1)); hi = Math.min(hi, Math.max(t0, t1));
       if (lo > hi) return false;
     }
-    return true;
+    return hi - lo > 1e-8;
   };
   const touches = (w, box) => {
     for (let i = 2; i + 3 < w.length; i += 2) if (intersects(w[i], w[i + 1], w[i + 2], w[i + 3], box)) return true;
@@ -104,6 +104,18 @@ test('J5 355: no fence crosses the hotel frontage and hospital controls remain',
   }
   const hospital = RB_PARCELS.walls.filter(w => w[0] === parcels.PWALL.FENCE && touches(w, { x0: 93, x1: 180, z0: -330, z1: -180 }));
   assert.ok(hospital.length > 0, 'hospital control must contain fences');
-  for (const w of hospital) assert.ok(walls.includes(w), 'hospital fence retained verbatim');
+  for (const w of hospital.filter(w => !touches(w, hotel))) assert.ok(walls.includes(w), 'unaffected hospital fence retained verbatim');
+  // This run straddles the boundary: a correct clip keeps the hospital side.
+  const x = 95, z = -257.51 + (x - 84.98) * 0.31 / 13.05;
+  assert.ok(walls.some(w => {
+    if (w[0] !== parcels.PWALL.FENCE) return false;
+    for (let i = 2; i + 3 < w.length; i += 2) {
+      const dx = w[i + 2] - w[i], dz = w[i + 3] - w[i + 1], length2 = dx * dx + dz * dz;
+      if (!length2) continue;
+      const t = Math.max(0, Math.min(1, ((x - w[i]) * dx + (z - w[i + 1]) * dz) / length2));
+      if (Math.hypot(x - w[i] - t * dx, z - w[i + 1] - t * dz) < 1e-4) return true;
+    }
+    return false;
+  }), 'hospital side of the crossing fence must remain at x=95');
 });
 
