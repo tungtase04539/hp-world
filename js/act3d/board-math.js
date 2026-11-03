@@ -27,8 +27,9 @@ export function layoutFor(width, height, touch = false) { return height > width 
 export function solveFraming({ width, height, game = 'xiangqi', touch = false, top, bottom, rail }) {
   const layout = layoutFor(width, height, touch), portrait = layout === 'phonePortrait', landscape = layout === 'phoneLandscape';
   top ??= portrait ? 80 : 20; bottom ??= portrait ? 168 : 20; rail ??= portrait ? 0 : landscape ? 172 : 224;
-  // Chess includes the laid-down captured Queens (row .37 + length .101).
-  const boardWidth = game === 'xiangqi' ? .74 : .66, boardDepth = game === 'xiangqi' ? .82 : .96;
+  // Chess frames the full captured rows (.35 + Queen length .101). The 90 cm
+  // depth retains both stack levels; keep pitch steep enough for the slab edge.
+  const boardWidth = game === 'xiangqi' ? .74 : .66, boardDepth = game === 'xiangqi' ? .82 : .90;
   const pitchDeg = (portrait ? 62 : landscape ? 55 : 52) + (game === 'xiangqi' ? 0 : 16), pitch = pitchDeg * Math.PI / 180;
   const fov = portrait ? 2 * Math.atan(Math.tan(25 * Math.PI / 180) * height / width) * 180 / Math.PI : landscape ? 42 : 40;
   const tanV = Math.tan(fov * Math.PI / 360), tanH = tanV * width / height, a = boardWidth / 2, b = boardDepth / 2, s = Math.sin(pitch), c = Math.cos(pitch);

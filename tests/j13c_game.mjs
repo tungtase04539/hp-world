@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import * as chess from '../js/shared/chess_rules.js';
+import {probeChessPNG} from './fixtures/j13cF_pixels.mjs';
 import {newGame,play} from '../js/shared/xiangqi.js';
 const arg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i<0?d:process.argv[i+1];};
 const root=path.resolve(arg('root','.')),out=arg('out','/work/evidence/j13c'),profile=arg('profile','pc'),base=arg('base',''),only=arg('only','');
@@ -92,7 +93,7 @@ try{
       return {rows,outside,aoStrength:__hp.post.AO.persp.strength,camera:__hp.board3d.state().camera,pill:{text:label.textContent,width:r.width,labelWidth:l.width,scrollWidth:label.scrollWidth,clientWidth:label.clientWidth,right:l.right,edge:r.right,clipped:label.scrollWidth>label.clientWidth+1||l.right>r.right},labelMode:localStorage.getItem('hp3d.chess.labels.v1')};
     },game);
     const entry={name,...measured,playback};summary.cases.push(entry);save();entry.shot=await shot(name);
-    if(!base&&tier>=2)assert.ok(Math.abs(measured.aoStrength-(game==='chess'?.72*.6:.72))<1e-9);
+    if(!base&&tier>=2)assert.ok(Math.abs(measured.aoStrength-(game==='chess'?.72*.45:.72))<1e-9);
     assert.ok(measured.rows.length>=6,'six captured pieces must be visible');if(!base)assert.deepEqual(measured.outside,[]);
     if(game==='chess'&&profile==='landscape'){
       await page.getByRole('button',{name:'Tuỳ chọn',exact:true}).click();
@@ -103,32 +104,23 @@ try{
       phase('night contrast probe');await page.evaluate(async()=>__hp.board3d.loadPosition({fen:'8/8/8/8/1r1q1k2/2p1n1b1/8/7K w - - 0 1'}));await frames(3);
       const png=await page.screenshot({type:'png',timeout:300000});
       const pixelsFile='shots/'+prefix+'-chess-lake-night-contrast-pixels.png';fs.writeFileSync(path.join(out,pixelsFile),png);entry.contrastPixels=pixelsFile;summary.shots.push(pixelsFile);save();
-      entry.contrast=await page.evaluate(async b64=>{
-        const img=new Image();img.src='data:image/png;base64,'+b64;await img.decode();const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;const ctx=cv.getContext('2d');ctx.drawImage(img,0,0);const pixels=ctx.getImageData(0,0,cv.width,cv.height).data;
-        const T=__hp.THREE,group=__hp.scene.getObjectByName('Bộ cờ vua gỗ'),board=group.parent,v=new T.Vector3(),rc=new T.Raycaster(),ndc=new T.Vector2(),m=new T.Matrix4(),box=new T.Box3(),results=[];
-        const luminance=(x,y)=>{const i=(Math.max(0,Math.min(cv.height-1,Math.floor(y*devicePixelRatio)))*cv.width+Math.max(0,Math.min(cv.width-1,Math.floor(x*devicePixelRatio))))*4;return [0,1,2].reduce((s,k)=>{const c=pixels[i+k]/255;return s+[.2126,.7152,.0722][k]*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4);},0);};
-        const median=a=>a.sort((a,b)=>a-b)[Math.floor(a.length/2)];
-        const meshes=group.children.filter(m=>m.isInstancedMesh&&!m.name.startsWith('board-flying')),colour=new T.Color();
-        for(const pawn of meshes)for(let instance=0;instance<pawn.count;instance++){
-          pawn.getColorAt(instance,colour);pawn.getMatrixAt(instance,m);if(Math.abs(m.determinant())<1e-9||colour.r*.2126+colour.g*.7152+colour.b*.0722>.15)continue;
-          box.copy(pawn.geometry.boundingBox).applyMatrix4(m);const x0=box.min.x,z0=m.elements[14],xs=[],ys=[];
-          for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){v.set(x,y,z);board.localToWorld(v);v.project(__hp.camera);xs.push((v.x+1)*innerWidth/2);ys.push((1-v.y)*innerHeight/2);}
-          const body=[],background=[];
-          for(let y=Math.floor(Math.min(...ys))-3;y<=Math.ceil(Math.max(...ys))+3;y++)for(let x=Math.floor(Math.min(...xs))-5;x<=Math.ceil(Math.max(...xs))+5;x++){
-            ndc.set((x+.5)/innerWidth*2-1,1-(y+.5)/innerHeight*2);rc.setFromCamera(ndc,__hp.camera);const hits=rc.intersectObjects(meshes,false);
-            if(hits.length&&hits[0].object===pawn&&hits[0].instanceId===instance){body.push(luminance(x+.5,y+.5));continue;}if(hits.length)continue;
-            const plane=new T.Plane(new T.Vector3(0,1,0),-board.getWorldPosition(new T.Vector3()).y);if(!rc.ray.intersectPlane(plane,v))continue;board.worldToLocal(v);
-            if(Math.abs(v.x-m.elements[12])<.035&&Math.abs(v.z-z0)<.035)background.push(luminance(x+.5,y+.5));
-          }
-          const piece=median(body),square=median(background);results.push({kind:pawn.name,instance,bodyPixels:body.length,squarePixels:background.length,piece,square,ratio:(Math.max(piece,square)+.05)/(Math.min(piece,square)+.05)});
-        }return results;
-      },png.toString('base64'));
-      entry.contrastShot=await shot('chess-lake-night-contrast');save();if(!base)assert.ok(entry.contrast.every(p=>p.ratio>=3),'rendered dark pieces must reach 3:1 on dark squares');
+      entry.contrast=(await page.evaluate(probeChessPNG,png.toString('base64'))).pieces.filter(p=>p.side==='dark');
+      // J13cF: additionally record the grazing edge and facing body. The
+      // original whole-silhouette gate still applies to BOTH square colours.
+      entry.contrastShot=await shot('chess-lake-night-contrast');save();
+      await page.evaluate(async()=>__hp.board3d.loadPosition({fen:'8/8/8/8/2r1q1k1/1p1n1b2/8/7K w - - 0 1'}));await frames(3);
+      const lightPNG=await page.screenshot({type:'png',timeout:300000}),lightFile='shots/'+prefix+'-chess-lake-night-light-cells.png';
+      fs.writeFileSync(path.join(out,lightFile),lightPNG);summary.shots.push(lightFile);
+      entry.lightContrast=(await page.evaluate(probeChessPNG,lightPNG.toString('base64'))).pieces.filter(p=>p.side==='dark');save();
+      if(!base){
+        assert.ok(entry.lightContrast.length===6&&entry.lightContrast.every(p=>p.silhouette.contrast>=2),'all six dark silhouettes must reach 2:1 on light cells');
+        assert.ok(entry.contrast.every(p=>p.silhouette.contrast>=3),'original J13c whole-silhouette gate remains 3:1 on dark cells; a bright rim is not a substitute');
+      }
       if(tier>=2&&!base){
         phase('AO on a light square');
         await page.evaluate(async()=>__hp.board3d.loadPosition({fen:'4k3/8/8/8/8/8/2P5/4K3 w - - 0 1'}));
         const images=[];
-        for(const strength of [0,.72,.72*.6]){
+        for(const strength of [0,.72,.72*.45]){
           await page.evaluate(s=>{__hp.post.AO.persp.strength=s;},strength);await frames(3);
           const pixels=await page.screenshot({type:'png',timeout:300000});images.push(pixels.toString('base64'));const file='shots/'+prefix+'-ao-'+(strength===0?'off':strength===.72?'before':'after')+'.png';fs.writeFileSync(path.join(out,file),pixels);summary.shots.push(file);save();
         }
@@ -144,9 +136,9 @@ try{
             const x=Math.round((v.x+1)*innerWidth/2*devicePixelRatio),y=Math.round((1-v.y)*innerHeight/2*devicePixelRatio),key=x+','+y;if(seen.has(key))continue;seen.add(key);samples.push(data.map(im=>lum(im,x,y)));
           }
           const average=index=>samples.reduce((s,p)=>s+p[index],0)/samples.length,unoccluded=average(0),before=average(1),after=average(2);
-          return {square:'c2 (light)',samples:samples.length,luminances:samples,strengthBefore:.72,strengthAfter:.432,unoccluded,before,after,reduction:1-(unoccluded-after)/(unoccluded-before)};
+          return {square:'c2 (light)',samples:samples.length,luminances:samples,strengthBefore:.72,strengthAfter:.324,unoccluded,before,after,reduction:1-(unoccluded-after)/(unoccluded-before)};
         },images);save();
-        assert.ok(entry.aoProof.samples>=30);assert.ok(entry.aoProof.reduction>=.3&&entry.aoProof.reduction<=.55,JSON.stringify(entry.aoProof));
+        assert.ok(entry.aoProof.samples>=30);assert.ok(entry.aoProof.reduction>=.45&&entry.aoProof.reduction<=.7,JSON.stringify(entry.aoProof));
         await shot('chess-lake-night-ao');
       }
     }

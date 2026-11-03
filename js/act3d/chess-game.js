@@ -26,7 +26,7 @@ export async function createGame(host,{tableId='chess',seat=0,online=false}={}) 
     {apiVersion:1,key:'clock',label:{vi:'Đồng hồ',en:'Clock'},values:[[0,{vi:'Không giờ',en:'Untimed'}],[300000,{vi:'5 phút',en:'5 minutes'}],[600000,{vi:'10 phút',en:'10 minutes'}]],value:0},
     {apiVersion:1,key:'side',label:{vi:'Quân của bạn',en:'Your pieces'},values:[['light',{vi:'Gỗ sáng',en:'Light wood'}],['dark',{vi:'Gỗ tối',en:'Dark wood'}],['random',{vi:'Ngẫu nhiên',en:'Random'}]],value:'light'}
   ];
-  const grid={apiVersion:1,kind:'squares',files:8,ranks:8,pitchM:.075,surface:'fold',captureZ:.37,toFR(cell){return [cell&7,cell>>3];},fromFR(f,r){return f+8*r;}};
+  const grid={apiVersion:1,kind:'squares',files:8,ranks:8,pitchM:.075,surface:'fold',captureZ:.35,toFR(cell){return [cell&7,cell>>3];},fromFR(f,r){return f+8*r;}};
   const clockView={apiVersion:1,near:null,far:null,running:null};
   let pos=null,ids=new Array(64).fill(null),moves=[],startFen=rules.START_FEN,nearSide='light',farSide='dark',nearColour=1;
   let startedAt=0,seed=1,last=null,result=null,epoch=0,disposed=false,busy=false,aiPending=false,thinking=false;

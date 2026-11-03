@@ -8,7 +8,7 @@ export function createBoardAO(tier){
   return {
     gameChanged(id){
       if(tier<2||id!=='chess'){restore();return;}
-      if(saved===null){saved=AO.persp.strength;applied=saved*.6;AO.persp.strength=applied;}
+      if(saved===null){saved=AO.persp.strength;applied=saved*.45;AO.persp.strength=applied;}
     },
     dispose:restore,
   };

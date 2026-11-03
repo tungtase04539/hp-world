@@ -8,8 +8,8 @@ import {createGame} from '../js/act3d/chess-game.js';
 import {fakeHost} from './fixtures/j13b_host.mjs';
 
 const devices=[[390,844],[844,390],[1280,720]];
-function camera(width,height,game,seat=0){
-  const f=solveFraming({width,height,game}),c=new THREE.PerspectiveCamera(f.fov,width/height,.3,100);
+function camera(width,height,game,seat=0,solve=solveFraming){
+  const f=solve({width,height,game}),c=new THREE.PerspectiveCamera(f.fov,width/height,.3,100);
   c.position.set(0,Math.sin(f.pitch)*f.distance,(seat?-1:1)*Math.cos(f.pitch)*f.distance);
   c.lookAt(0,0,0);c.setViewOffset(width,height,f.offsetX,f.offsetY,width,height);c.updateMatrixWorld();return c;
 }
@@ -60,4 +60,40 @@ for(const tier of [0,1,3])for(const reduce of [false,true])test(`J13c captured c
       }
     }
   }finally{fx.dispose();game.dispose();board.dispose();}
+});
+
+// An elevated end can project past the slab even when its board-local z is
+// inside .475. Intersect the end's viewing ray with the actual stone plane.
+for(const [width,height]of devices)test(`J13cF Queen end projects inside the slab ${width}×${height}`,async()=>{
+  const tier=width===1280?3:1,game=await createGame(fakeHost({tier}).host,{}),board=createBoard3D({tier,table:{x:0,z:0,topY:0},now:()=>0});
+  board.bind(game);
+  const fx=createChessFX({board,camera:new THREE.PerspectiveCamera(),tier,lang:'vi',sound:{play(){}},hud:{},reducedMotion:()=>false,now:()=>0});
+  const m=new THREE.Matrix4(),v=new THREE.Vector3(),end=new THREE.Vector3(),ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),.006),outside=[];
+  try{
+    for(const seat of [0,1])for(const side of ['light','dark']){
+      const c=camera(width,height,'chess',seat);
+      board.setPieces([{id:'m',kind:'r',side,cell:0},{id:'v',kind:'q',side:side==='light'?'dark':'light',cell:27}]);board.step(500);
+      fx.run('capture',{pieceId:'m',from:0,to:27,capture:{pieceId:'v',cell:27}});fx.freeze(901);board.step(901);
+      const mesh=game.pieceSet.object3d.getObjectByName('q'),pos=mesh.geometry.attributes.position;mesh.getMatrixAt(0,m);
+      for(let i=0;i<pos.count;i++){
+        if(pos.getY(i)<.099)continue; // Queen crown/end; actual .101 m geometry.
+        v.fromBufferAttribute(pos,i).applyMatrix4(m).project(c);ndc.set(v.x,v.y);ray.setFromCamera(ndc,c);ray.ray.intersectPlane(plane,end);
+        if(Math.abs(end.x)>.598||Math.abs(end.z)>.473)outside.push({seat,side,vertex:i,projectedStonePoint:end.toArray()});
+      }
+    }
+    assert.equal(outside.length,0,'Queen crown needs a projected 2 mm inset: '+JSON.stringify(outside.slice(0,2)));
+  }finally{fx.dispose();game.dispose();board.dispose();}
+});
+
+for(const [width,height,oldWidth]of [[844,390,232.79],[1280,720,431.04]])test(`J13cF board is at least 7% wider at ${width}×${height} with full captured rows`,async()=>{
+  let solve=solveFraming;
+  if(process.env.J13CF_FRAMING_BASE){
+    const {execFileSync}=await import('node:child_process');
+    const source=execFileSync('git',['show',process.env.J13CF_FRAMING_BASE+':js/act3d/board-math.js'],{encoding:'utf8'});
+    solve=(await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))).solveFraming;
+  }
+  const c=camera(width,height,'chess',0,solve),v=new THREE.Vector3(),xs=[];
+  for(const x of [-.33,.33])for(const z of [-.33,.33]){v.set(x,0,z).project(c);xs.push((v.x+1)*width/2);}
+  const projectedWidth=Math.max(...xs)-Math.min(...xs);
+  assert.ok(projectedWidth>=oldWidth*1.07,`board width ${projectedWidth}, J13c ${oldWidth}`);
 });

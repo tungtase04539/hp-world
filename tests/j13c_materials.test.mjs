@@ -34,8 +34,8 @@ test('J13c AO lease restores city lighting on game switch, every exit and lower 
   try{
     for(const tier of [0,1,2,3]){
       AO.persp.strength=.73;const lease=createBoardAO(tier);lease.gameChanged('chess');
-      assert.equal(AO.persp.strength,tier>=2?.73*.6:.73);
-      lease.gameChanged('chess');assert.equal(AO.persp.strength,tier>=2?.73*.6:.73,'do not compound');
+      assert.equal(AO.persp.strength,tier>=2?.73*.45:.73);
+      lease.gameChanged('chess');assert.equal(AO.persp.strength,tier>=2?.73*.45:.73,'do not compound');
       lease.gameChanged('xiangqi');assert.equal(AO.persp.strength,.73);
       lease.gameChanged('chess');lease.dispose();lease.dispose();assert.equal(AO.persp.strength,.73);
     }
@@ -53,4 +53,51 @@ test('J13c loss tint includes the added night light, after all emissive contribu
     const added=shader.fragmentShader.indexOf('totalEmissiveRadiance+=chessNight'),muted=shader.fragmentShader.indexOf('totalEmissiveRadiance=mix');
     assert.ok(added>=0&&muted>added,'loss tint must run after the night rim');
   }finally{game.dispose();board.dispose();}
+});
+
+// Evaluate the compiled material's scalar RGB components. This includes the
+// material emissive, grain and the side mask, so deleting only the flat shader
+// fill is insufficient. PNG/raycast evidence exercises the actual tone mapper.
+function nightEmission(material,shader,side,facing,grain=.9){
+  const vChessDark=side==='dark'?1:0,chessNight=shader.uniforms.chessNight.value;
+  const source=shader.fragmentShader,exponent=Number(source.match(/float chessRim=pow\([^;]+,([\d.]+)\);/)[1]);
+  const chessRim=(1-facing)**exponent;
+  const assignment=source.match(/totalEmissiveRadiance\+=([^;]+);/)[1];
+  const scale=source.match(/totalEmissiveRadiance\*=([^;]+);/)?.[1]||'1';
+  const evaluate=expression=>Function('vChessDark','chessNight','chessRim','return '+expression)(vChessDark,chessNight,chessRim);
+  return ['r','g','b'].map((channel,k)=>{
+    const expression=assignment.replace(/vec3\(([^)]+)\)/g,(_,numbers)=>numbers.split(',')[k]);
+    return material.emissive[channel]*material.emissiveIntensity*grain*evaluate(scale)+evaluate(expression);
+  });
+}
+const linearRGB=rgb=>rgb.map(c=>{c/=255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;});
+const luma=rgb=>rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;
+const ratio=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+test('J13cF six night silhouettes: dark body on light cells, grazing edge on dark cells, distinct sides',async()=>{
+  let factory;
+  if(process.env.J13CF_PIECES_BASE){
+    const {execFileSync}=await import('node:child_process');
+    const source=execFileSync('git',['show',process.env.J13CF_PIECES_BASE+':js/act3d/chess-pieces.js'],{encoding:'utf8'}).replace("'./chess-set-data.js'",JSON.stringify(new URL('../js/act3d/chess-set-data.js',import.meta.url).href));
+    factory=(await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))).createPieceSet;
+  }else factory=(await import('../js/act3d/chess-pieces.js')).createPieceSet;
+  // Fixed night substrates from the reviewed PNG, never derived from the fix:
+  // base dark wood (55,45,39), light wood (184,167,136), both board colours.
+  const darkWood=linearRGB([55,45,39]),lightWood=linearRGB([184,167,136]);
+  const squares={light:luma(linearRGB([147,124,87])),dark:luma(linearRGB([70,40,32]))};
+  for(const tier of [1,3]){
+    const set=factory({tier});set.setNight(1);
+    try{
+      for(const [index,kind]of ['p','n','b','r','q','k'].entries())for(const square of ['light','dark']){
+        set.setKind(index,kind,'dark');set.setPose(index,square==='light'?.075:0,0,0,0,0,0,1,true);set.commit();
+        const mesh=set.object3d.getObjectByName(kind),material=mesh.material,shader={uniforms:{},vertexShader:THREE.ShaderLib.standard.vertexShader,fragmentShader:THREE.ShaderLib.standard.fragmentShader};material.onBeforeCompile(shader);
+        const core=nightEmission(material,shader,'dark',1),edge=nightEmission(material,shader,'dark',0),light=nightEmission(material,shader,'light',1);
+        const body=luma(darkWood.map((c,i)=>c+core[i])),rim=luma(darkWood.map((c,i)=>c+edge[i])),other=luma(lightWood.map((c,i)=>c+light[i]));
+        const label=`${kind} TIER${tier} ${square}`;
+        assert.ok(luma(core)<=.025,label+' dark facing surface must retain its wood colour, including material emissive');
+        assert.ok(ratio(other,body)>=2,label+' light/dark body separation');
+        assert.ok(ratio(square==='light'?body:rim,squares[square])>=(square==='light'?2:3),label+' body/edge separation from cell');
+        assert.ok(luma(nightEmission(material,shader,'dark',.75))-luma(core)<.002,label+' rim must not spill into facing body');
+      }
+    }finally{set.dispose();}
+  }
 });
