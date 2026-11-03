@@ -8,7 +8,12 @@
 // không tự sáng). Nội dung = chữ công cộng phi thời hạn (tên chính thức + khẩu hiệu nhà nước), không ngày sự kiện hết hạn.
 import * as THREE from 'three';
 import { TIER } from './device.js';
-import { OPERA_BANNER_GRIDS as G } from './opera_banners_data.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { on } from './gamehooks.js';
+import { nightMaterial } from './lm/kit.js';
+import { LM, LM_FACE, EXTRAS } from './mapdata.js';
+import { LANDMARKS } from './landmarks.js';
+import { OPERA_BANNER_GRIDS as G, OPERA_DISPLAY_SPEC as DISPLAY } from './opera_banners_data.js';
 
 // ---- nội dung (signTextAllowed trong tools/pages_manifest.json; ' | ' = xuống dòng)
 const MAIN_1 = 'NHIỆT LIỆT CHÀO MỪNG';
@@ -21,7 +26,7 @@ const SANS = '"Be Vietnam Pro", "Segoe UI", Roboto, Arial, sans-serif';   // fon
 const SERIF = '"Times New Roman", "Noto Serif", Georgia, serif';
 const RED = '#c0181f', RED_D = '#8e0f15', YEL = '#ffd23c';
 
-// ---- atlas 2048×1024 (TIER ≤ 1: 1024×512, cùng bố cục): vùng [x, y, w, h] theo px của bản 2048 — tỉ lệ = hộp bao từng lưới
+// ---- Bố cục logic 2048×1024; raster 1024×512 (TIER 2–3), 512×256 (TIER 0–1).
 const AW = 2048, AH = 1024, BLEED = 8;
 const box = (k) => { const g = G[k]; const xs = [...g.xl, ...g.xr]; return [Math.min(...xs), Math.max(...xs), g.y[0], g.y[1]]; };
 const REG = (() => {
@@ -32,6 +37,12 @@ const REG = (() => {
   r.right = [r.left[2] + 24, AH - sh, Math.round(sh * (br[1] - br[0]) / (br[3] - br[2])), sh];
   const px0 = r.right[0] + r.right[2] + 24, pw = AW - px0 - 8;
   r.plaque = [px0, AH - sh, pw, Math.round(pw * (bp[3] - bp[2]) / (bp[1] - bp[0]))];
+  // Keep every display to the right of BOTH vertical banners, below the plaque.
+  // The board aspect matches its printed panel; leave gaps for atlas filtering.
+  r.board = [px0, 560, 864, 416];
+  r.flag = [px0 + 880, 560, 224, 146];
+  r.back = [px0 + 912, 848, 128, 128];
+  r.steel = [px0 + 880, 780, 32, 32];
   return r;
 })();
 
@@ -142,6 +153,7 @@ function drawAtlas(g) {
   // biển attic: nền đá sáng (như bản GLB và ảnh thật), chữ đồng sẫm có chân, viền khắc mảnh
   {
     const [x, y, w, h] = REG.plaque;
+    g.save(); g.beginPath(); g.rect(x - BLEED, y - BLEED, w + 2 * BLEED, h + 2 * BLEED); g.clip();
     g.fillStyle = '#e4e2da'; g.fillRect(x - BLEED, y - BLEED, w + 2 * BLEED, h + 2 * BLEED);
     for (let i = 0; i < 40; i++) {   // vân đá loang rất nhẹ
       g.fillStyle = `rgba(${hash(i) > 0.5 ? '120,115,100' : '255,255,250'},${0.025 + hash(i + 99) * 0.03})`;
@@ -156,6 +168,7 @@ function drawAtlas(g) {
     const ty = y + (h - hh) / 2;
     g.fillStyle = 'rgba(255,255,255,0.45)'; line(g, PLAQUE_TXT, x + w / 2 + 1, ty + 1.2, w * 0.84, P, pp, 1);   // gờ sáng chữ đúc
     g.fillStyle = '#4b3a20'; line(g, PLAQUE_TXT, x + w / 2, ty, w * 0.84, P, pp, 1);
+    g.restore();
   }
 }
 
@@ -185,10 +198,10 @@ function addGrid(k, pos, uv, idx, lite) {
 let _atlas = null;
 export function operaBannerAtlas() {
   if (_atlas) return _atlas;
-  const q = TIER <= 1 ? 0.5 : 1, cv = document.createElement('canvas');
+  const q = TIER <= 1 ? 0.25 : 0.5, cv = document.createElement('canvas');
   cv.width = AW * q; cv.height = AH * q;
   const g = cv.getContext('2d');
-  const paint = () => { g.setTransform(q, 0, 0, q, 0, 0); g.clearRect(0, 0, AW, AH); drawAtlas(g); };
+  const paint = () => { g.setTransform(q, 0, 0, q, 0, 0); g.clearRect(0, 0, AW, AH); drawAtlas(g); drawDisplays(g); };
   const tex = new THREE.CanvasTexture(cv);
   // vẽ chữ (~40 ms trên 890M) KHÔNG chặn khởi động: Nhà hát tự dựng gọi atlas trong bước dựng thế giới (trước hpReady) — hoãn
   // tới lúc rảnh (còn sau màn tiêu đề, người chơi không kịp thấy tấm trống), trần 2 s
@@ -245,3 +258,119 @@ export function buildOperaBanners(lite = false) {
   mesh.receiveShadow = true;    // nhận bóng cột/phào như mặt tiền (không "sáng rực" trong bóng)
   return mesh;
 }
+
+// Steel rear sheet, frame and diagonal braces are drawn on a 64² canvas, then
+// packed into the spare area of the same banner atlas. No photographs or logos.
+function drawDisplays(g) {
+  const cv=document.createElement('canvas');cv.width=cv.height=64;const s=cv.getContext('2d');
+  s.fillStyle='#667171';s.fillRect(0,0,64,64);
+  for(let i=0;i<64;i++){s.fillStyle=`rgba(230,237,228,${.02+hash(i)*.04})`;s.fillRect(i,0,1,64);}
+  s.strokeStyle='#303c40';s.lineWidth=5;s.strokeRect(3,3,58,58);
+  s.beginPath();s.moveTo(5,5);s.lineTo(59,59);s.moveTo(59,5);s.lineTo(5,59);s.stroke();
+  s.strokeStyle='#a3aaa6';s.lineWidth=1;s.strokeRect(5,5,54,54);
+  s.beginPath();s.moveTo(7,5);s.lineTo(60,58);s.moveTo(57,5);s.lineTo(4,58);s.stroke();
+  s.fillStyle='#c3c5b9';for(const x of [6,32,58])for(const y of [6,58]){s.beginPath();s.arc(x,y,1.2,0,Math.PI*2);s.fill();}
+  g.drawImage(cv,...REG.back);
+  g.fillStyle='#596669';g.fillRect(...REG.steel);
+  const [fx,fy,fw,fh]=REG.flag;g.fillStyle='#b52625';g.fillRect(fx,fy,fw,fh);star(g,fx+fw/2,fy+fh/2,fh*.3);
+  const [x,y,w,h]=REG.board;
+  g.fillStyle='#722d27';g.fillRect(x,y,w,h);g.strokeStyle='#c6aa72';g.lineWidth=6;g.strokeRect(x+14,y+14,w-28,h-28);
+  g.strokeStyle='#e4d5ae';g.lineWidth=4;g.beginPath();g.moveTo(x+w*.1,y+h*.35);g.lineTo(x+w*.23,y+h*.18);g.lineTo(x+w*.36,y+h*.35);g.stroke();
+  for(let j=0;j<4;j++)g.strokeRect(x+w*(.12+j*.065),y+h*.38,w*.025,h*.22);
+  g.beginPath();g.moveTo(x+w*.09,y+h*.66);g.lineTo(x+w*.37,y+h*.66);g.stroke();
+  const F={w:700,f:SANS};g.fillStyle='#f4dfb0';
+  line(g,PLAQUE_TXT,x+w*.66,y+h*.24,w*.59,F,fitPx(g,[PLAQUE_TXT],w*.59,h*.22,F,0,1),1);
+  line(g,MAIN_1,x+w*.66,y+h*.58,w*.56,F,fitPx(g,[MAIN_1],w*.56,h*.15,F,0,1),1);
+}
+
+function displayUV(geo, key) {
+  const [u0,v0,u1,v1]=operaBannerAtlas().rect(key),uv=geo.attributes.uv;
+  for(let i=0;i<uv.count;i++)uv.setXY(i,u0+uv.getX(i)*(u1-u0),v0+uv.getY(i)*(v1-v0));
+  geo.clearGroups();return geo;
+}
+let _displayMat=null;
+function displayMaterial(){
+  if(!_displayMat){const source=new THREE.MeshLambertMaterial({map:operaBannerAtlas().tex,side:THREE.DoubleSide});source.name='opera_displays';_displayMat=nightMaterial(source);}
+  return _displayMat;
+}
+
+// One material, a 15 cm deep panel, closed rear and two load-bearing steel legs.
+// The geometry's origin is on the ground; +Z is always the printed face.
+export function operaBoardGeometry({width=DISPLAY.boardWidth,height=DISPLAY.boardHeight,bottom=DISPLAY.boardBottom}={}) {
+  const pieces=[],d=DISPLAY.thickness;
+  const box=(w,h,depth,x,y,z)=>{const g=displayUV(new THREE.BoxGeometry(w,h,depth),'steel');g.translate(x,y,z);pieces.push(g);};
+  for(const edge of [-1,1]) {
+    box(width,.04,d,0,bottom+height/2+edge*(height-.04)/2,0);
+    box(.04,height-.08,d,edge*(width-.04)/2,bottom+height/2,0);
+  }
+  const front=displayUV(new THREE.PlaneGeometry(width-.08,height-.08),'board');front.translate(0,bottom+height/2,d/2);pieces.push(front);
+  const rear=displayUV(new THREE.PlaneGeometry(width-.08,height-.08),'back');rear.rotateY(Math.PI);rear.translate(0,bottom+height/2,-d/2);pieces.push(rear);
+  for(const s of [-1,1]){
+    box(.085,bottom+height-.05,.085,s*width*.34,(bottom+height-.05)/2,-.015);
+    box(.28,.06,.15,s*width*.34,.03,0);
+    const x0=s*width*.34,y0=bottom*.33,x1=-s*width*.34,y1=bottom+.12,dx=x1-x0,dy=y1-y0;
+    const brace=displayUV(new THREE.BoxGeometry(.045,Math.hypot(dx,dy),.035),'steel');brace.rotateZ(-Math.atan2(dx,dy));brace.translate((x0+x1)/2,(y0+y1)/2,-.055);pieces.push(brace);
+  }
+  const geo=mergeGeometries(pieces,false);pieces.forEach(g=>g.dispose());geo.computeBoundingSphere();
+  geo.userData={thickness:d,legs:2,frontNormal:[0,0,1]};return geo;
+}
+
+function squareFlagGeometry(){
+  // A folded flag held along the square, anchored to the existing mast. Static
+  // fabric is intentional at TIER 0 and under reduced motion too, with no jitter.
+  const g=displayUV(new THREE.PlaneGeometry(DISPLAY.flagWidth,DISPLAY.flagHeight,TIER<=1?8:16,2),'flag');
+  const p=g.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const t=(p.getX(i)+DISPLAY.flagWidth/2)/DISPLAY.flagWidth,dy=p.getY(i);
+    p.setXYZ(i,Math.sin(t*Math.PI*3)*.14*t,dy-.18*t*t,-t*DISPLAY.flagWidth);
+  }
+  g.computeVertexNormals();return g;
+}
+
+const _displayScenes=new WeakSet();
+export function finishOperaDisplays({scene,world}){
+  if(!scene||_displayScenes.has(scene))return {boards:0,flag:false};
+  _displayScenes.add(scene);
+  const parts=[],removed=new Set(),positions=[];
+  const operaSign=LANDMARKS.find(l=>l.id==='opera');
+  const entrance=[LM.opera[0]+LM_FACE.opera[0]*15,LM.opera[1]+LM_FACE.opera[1]*15];
+  let boards=0,flag=false;
+  const pcx=EXTRAS.square[0]+LM_FACE.opera[0]*9,pcz=EXTRAS.square[1]+LM_FACE.opera[1]*9;
+  for(const o of [...scene.children]){
+    if(!o.isMesh||!o.geometry)continue;
+    const q=o.geometry.parameters||{},p=o.position;
+    // The audit's red slab is the old untextured 4×2.6m flag, not a billboard.
+    if(o.userData.dyn&&o.geometry.type==='PlaneGeometry'&&q.width===4&&q.height===2.6&&Math.hypot(p.x-(pcx+20),p.z-(pcz-6))<.05){
+      const g=squareFlagGeometry();g.translate(pcx+18,p.y,pcz-6);parts.push(g);removed.add(o);flag=true;continue;
+    }
+    // Public landmark board made by buildLandmarkSigns, at its existing location.
+    if(o.geometry.type==='BoxGeometry'&&q.width===2.4&&q.height===1.2&&q.depth===.16&&operaSign&&Math.hypot(p.x-operaSign.x,p.z-operaSign.z)<0.05){
+      const g=operaBoardGeometry(),ry=Math.atan2(entrance[0]-p.x,entrance[1]-p.z),y=world.groundHeight(p.x,p.z);
+      g.rotateY(ry);g.translate(p.x,y,p.z);parts.push(g);positions.push([p.x,p.z]);removed.add(o);boards++;
+    }
+  }
+  // Remove only the matching old single post and white icon of those boards;
+  // their labels and interaction coordinates continue to belong to landmarks.js.
+  for(const o of [...scene.children]){
+    if(!o.isMesh||!positions.some(([x,z])=>Math.hypot(o.position.x-x,o.position.z-z)<.12))continue;
+    const q=o.geometry?.parameters||{};
+    if((o.geometry.type==='CylinderGeometry'&&q.height===2.2&&q.radiusTop===.12)||(o.geometry.type==='CircleGeometry'&&q.radius===.34))removed.add(o);
+  }
+  for(const o of removed)o.removeFromParent();
+  if(world.farHideList)world.farHideList=world.farHideList.filter(([m])=>!removed.has(m));
+  if(parts.length){
+    const g=mergeGeometries(parts,false);parts.forEach(p=>p.dispose());
+    const uv=g.attributes.uv, mask=new Float32Array(uv.count*3),[u0,v0,u1,v1]=operaBannerAtlas().rect('board');
+    for(let i=0;i<uv.count;i++){
+      const face=uv.getX(i)>=u0-1e-6&&uv.getX(i)<=u1+1e-6&&uv.getY(i)>=v0-1e-6&&uv.getY(i)<=v1+1e-6;
+      mask[i*3+1]=face ? 0.11 : 0.025;mask[i*3+2]=1;
+    }
+    g.setAttribute('lmNight',new THREE.BufferAttribute(mask,3));
+    const m=new THREE.Mesh(g,displayMaterial());m.name='opera_displays';m.castShadow=true;m.receiveShadow=true;
+    m.matrixAutoUpdate=false;m.updateMatrix();m.matrixWorld.copy(m.matrix);m.userData.noMerge=true;scene.add(m);
+  }
+  const result={boards,flag,displayCalls:parts.length?1:0,bannerCalls:1};world.operaDisplays=result;return result;
+}
+// Existing worldReady hook runs before entering the street. No main/world edits
+// or per-frame scene search. Repeated worlds get their own meshes, one shared atlas.
+on('worldReady',finishOperaDisplays);

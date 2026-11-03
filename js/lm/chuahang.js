@@ -13,8 +13,8 @@
 //  ô tròn; nóc 11,4 m + bờ nóc lưỡng long chầu nguyệt. Biển "CHÙA DƯ HÀNG" trên vòm giữa (2 mặt). Tường bao 2,4 m mái ngói 2 bên.
 //  CHÍNH ĐIỆN (tiền đường 7 gian 24 × 10 m) mái chồng diêm 2 tầng, hiên cột son, cửa bức bàn; THƯỢNG ĐIỆN 9 × 12 m nối sau (chữ
 //  Đinh); HẬU CUNG 28 × 7 m; 2 DÃY NHÀ 32 × 7 m hiên quay vào sân; nhà phụ phần lồi sau; vườn tháp (TIER ≥ 2).
-// NGÂN SÁCH: 6 call (tileVN, wood, stucco, stone, flat, biển; chuông dùng 'flat' thay 'bronze') — số đo lm_check ghi ở KNOWLEDGE §10.
-import { COL, rgb, mixc, hash2, seg, steps, vnRoof, vnRidge, gableRoof, bell } from './kit.js';
+// A10: 6 draw thật = ngói, gỗ, vữa/đá, đầu ngói instanced, rồng instanced, atlas biển. ≤35k/12k TIER3/1.
+import { COL, rgb, mixc, hash2, seg, steps, vnRoof, vnRidge, gableRoof, bell, templeAtlas, ridgeDragons, lantern, roofTileInstances } from './kit.js';
 
 // ---- màu (sRGB). map tileVN ≈ ×0,4 tuyến tính ⇒ đỉnh mái phải sáng (§5b); mặt dưới mái úp ⇒ sáng hơn thật ----
 const C = {
@@ -70,9 +70,13 @@ function beam(B, a, b, w, h) {
 function roofVN(B, HI, x0, z0, x1, z1, y, o, ridge) {
   const t0 = tileVerts(B);
   const big = Math.max(x1 - x0, z1 - z0);
-  const rf = vnRoof(B, x0, z0, x1, z1, y, { color: C.tile, under: C.under, ns: seg(big > 14 ? (HI ? 22 : 18) : (HI ? 16 : 12)), nt: seg(HI ? 8 : 6), thick: 0.2, ...o });
+  const rf = vnRoof(B, x0, z0, x1, z1, y, { color: C.tile, under: C.under, ns: big > 14 ? (HI ? 12 : 8) : (HI ? 10 : 6), nt: HI ? 4 : 3, thick: 0.2, large: true, ...o });
   mottle(B, t0);
-  if (ridge) vnRidge(B, rf, { color: C.ridge, pearlColor: C.pearl, ...ridge, dragons: HI && ridge.dragons === true });
+  if (ridge) {
+    vnRidge(B, rf, { color: C.ridge, pearlColor: C.pearl, curls: HI && y > 6, hipSegments: HI ? 8 : 3, ...ridge, dragons: false });
+    if (y > 6 || (ridge.dragons !== false && big > 16)) ridgeDragons(B, rf, B.templeSheet, { width: 2.6, height: 1.35, y: 0.45, instanced: true });
+  }
+  if (HI || y > 6) roofTileInstances(B, rf, B.templeSheet, { pitch: HI ? 0.85 : 1.5 });
   return rf;
 }
 // cột gỗ son trên chân tảng đá
@@ -84,20 +88,20 @@ function column(B, x, z, y0, y1, r, n) {
 function doorBay(B, HI, u0, u1, v0, v1, z) {
   const nl = 4, lw = (u1 - u0) / nl, H = v1 - v0, yL = v0 + H * 0.74;
   B.mat('wood').color(C.door).quad([u0, v0, z], [u1, v0, z], [u1, yL, z], [u0, yL, z]);
-  B.mat('flat').color(C.latBack).quad([u0, yL, z], [u1, yL, z], [u1, v1, z], [u0, v1, z]);
+  B.mat('flat').color(0x9f6538).light(0.08).quad([u0, yL, z], [u1, yL, z], [u1, v1, z], [u0, v1, z]).light(0);
   B.mat('wood');
   for (let j = 0; j < nl; j++) {
     const a = u0 + j * lw, cx = a + lw / 2;
-    if (j) B.color(C.doorGap).box(a, (v0 + v1) / 2, z + 0.02, 0.04, H, 0.04, { skip: ['nz', 'top', 'bottom'] });
+    if (j) B.color(C.doorGap).box(a, (v0 + v1) / 2, z + 0.02, 0.04, H, 0.04, { skip: ['nz', 'nx', 'px', 'top', 'bottom'] });
     if (!HI) continue;
     B.color(C.doorFrame);
-    for (const s of [-1, 1]) B.box(cx + s * (lw / 2 - 0.05), (v0 + v1) / 2, z + 0.03, 0.08, H, 0.05, { skip: ['nz', 'top', 'bottom'] });
-    for (const f of [0.03, 0.24, 0.7, 0.74, 0.97]) B.box(cx, v0 + H * f, z + 0.03, lw - 0.1, 0.08, 0.05, { skip: ['nz'] });
-    B.color(C.woodDark).box(cx, v0 + H * 0.47, z + 0.02, lw * 0.45, H * 0.26, 0.03, { skip: ['nz'] });
+    for (const s of [-1, 1]) B.box(cx + s * (lw / 2 - 0.05), (v0 + v1) / 2, z + 0.03, 0.08, H, 0.05, { skip: ['nz', 'nx', 'px', 'top', 'bottom'] });
+    for (const f of [0.03, 0.24, 0.7, 0.74, 0.97]) B.box(cx, v0 + H * f, z + 0.03, lw - 0.1, 0.08, 0.05, { skip: ['nz', 'nx', 'px', 'top', 'bottom'] });
+    B.color(C.woodDark).box(cx, v0 + H * 0.47, z + 0.02, lw * 0.45, H * 0.26, 0.03, { skip: ['nz', 'nx', 'px', 'top', 'bottom'] });
     B.color(C.latBar);
-    for (let q = 1; q < 4; q++) B.box(a + 0.08 + (lw - 0.16) * q / 4, (yL + v1) / 2, z + 0.03, 0.035, v1 - yL - 0.1, 0.035, { skip: ['nz', 'top', 'bottom'] });
+    for (let q = 1; q < 4; q++) B.box(a + 0.08 + (lw - 0.16) * q / 4, (yL + v1) / 2, z + 0.03, 0.035, v1 - yL - 0.1, 0.035, { skip: ['nz', 'nx', 'px', 'top', 'bottom'] });
   }
-  if (!HI) { B.color(C.latBar); const nb = Math.max(4, Math.round((u1 - u0) / 0.25)); for (let j = 1; j < nb; j++) B.box(u0 + (u1 - u0) * j / nb, (yL + v1) / 2, z + 0.03, 0.05, v1 - yL - 0.1, 0.04, { skip: ['nz', 'top', 'bottom'] }); }
+  if (!HI) { B.color(C.latBar); const nb = Math.max(4, Math.round((u1 - u0) / 0.4)); for (let j = 1; j < nb; j++) B.box(u0 + (u1 - u0) * j / nb, (yL + v1) / 2, z + 0.03, 0.05, v1 - yL - 0.1, 0.04, { skip: ['nz', 'nx', 'px', 'top', 'bottom'] }); }
 }
 // ô thoáng tròn có chữ thập gỗ (trong khung tường)
 function roundWin(B, HI, cu, cv, r, z) {
@@ -121,6 +125,7 @@ function hall(B, k, HI, { W, D, pl = 0.5, eave = 3.4, rise = 2.8, over = 1.6, li
   // hàng cột hiên (mặt tiền) + 2 cột hồi hiên
   const xs = []; for (let i = 0; i <= bays; i++) xs.push(-W2 + W * i / bays);
   if (front) {
+    for (let j = 0; j < bays; j++) if (j % (HI ? 2 : 4) === 0 || bays <= 3) lantern(B, (xs[j] + xs[j + 1]) / 2, D2 + over * 0.72, eave - 0.05);
     for (const x of xs) column(B, x, D2, pl, roofPt(roof, 2, x, D2, -TH)[1] - 0.04, 0.2, nC);
     B.mat('wood').color(C.woodDark);
     const yb = underMin(roof, 2, -W2, D2, W2, D2, TH) - 0.12;
@@ -143,7 +148,7 @@ function hall(B, k, HI, { W, D, pl = 0.5, eave = 3.4, rise = 2.8, over = 1.6, li
     const holes = db.map((i) => ({ u0: xs[i] + W2 + 0.3, u1: xs[i + 1] + W2 - 0.3, v0: pl + 0.12, v1: Math.min(eave + 0.2, 3.3), cap: false }));
     segWall([-W2, zf], [W2, zf], 2, holes, () => { for (const h of holes) doorBay(B, HI, h.u0, h.u1, h.v0, h.v1, -0.14); });
   }
-  const circ = (L, n) => { const out = []; for (let j = 0; j < n; j++) { const cu = L * (j + 0.5) / n; out.push({ u0: cu - 0.45, u1: cu + 0.45, v0: pl + 1.3, v1: pl + 2.2, arch: 'circle', cap: C.shadow, depth: 0.2 }); } return out; };
+  const circ = (L, n) => { if (!HI) n = Math.min(n, 2); const out = []; for (let j = 0; j < n; j++) { const cu = L * (j + 0.5) / n; out.push({ u0: cu - 0.45, u1: cu + 0.45, v0: pl + 1.3, v1: pl + 2.2, arch: 'circle', segments: HI ? 12 : 8, cap: C.shadow, depth: 0.2 }); } return out; };
   const sideWin = (L, n) => (L2) => { if (HI) for (let j = 0; j < n; j++) roundWin(B, HI, L * (j + 0.5) / n, pl + 1.75, 0.45, -0.12); void L2; };
   const zs = front ? zf : D2;
   if (walls[0]) { const L = zs + D2; segWall([W2, zs], [W2, -D2], 1, circ(L, Math.max(1, Math.round(L / 5))), sideWin(L, Math.max(1, Math.round(L / 5)))); }
@@ -185,7 +190,8 @@ export default {
       gx = o.cx + gu * o.ux; gz = o.cz + gu * o.uz; th = Math.atan2(fs * o.ux, fs * o.uz);
     }
     k.frame(gx, gz, th, k.baseAt(k.poly));
-    const B = k.builder(), HI = k.hi, nC = seg(12);
+    const B = k.builder({ night: { wash: 0.16, height: 13 }, aliases: { flat: 'stucco', stone: 'stucco' } }), HI = k.hi, nC = seg(8);
+    B.templeSheet = templeAtlas('CHÙA DƯ HÀNG');
 
     // ================= GÁC CHUÔNG TAM QUAN (tâm 0,0) =================
     const GW = 6.0, GD = 3.8, PL = 0.45, E1 = 4.0, IN = 0.5;   // tầng xây 12 × 7,6 m, tường dày 0,5
@@ -236,7 +242,7 @@ export default {
     for (const [p0, p1, face] of [[[-A2, B2], [A2, B2], 1], [[A2, B2], [A2, -B2], 0], [[A2, -B2], [-A2, -B2], 1], [[-A2, -B2], [-A2, B2], 0]]) {
       B.push(); const L = B.onWall(p0, p1);
       const holes = face ? [{ u0: L / 2 - 0.85, u1: L / 2 + 0.85, v0: 5.65, v1: 7.25, arch: 'seg', rise: 0.3, cap: C.shadow, depth: 1.3 }] : [];
-      if (HI) for (const c of face ? [L / 2 - 2.6, L / 2 + 2.6] : [L / 2]) holes.push({ u0: c - 0.42, u1: c + 0.42, v0: 6.0, v1: 6.84, arch: 'circle', cap: C.shadow, depth: 0.2 });
+      if (HI) for (const c of face ? [L / 2 - 2.6, L / 2 + 2.6] : [L / 2]) holes.push({ u0: c - 0.42, u1: c + 0.42, v0: 6.0, v1: 6.84, arch: 'circle', segments: HI ? 12 : 8, cap: C.shadow, depth: 0.2 });
       B.mat('wood').color(C.wood).wall(L, y2, top2, holes, { depth: 0.3 });
       B.color(C.woodDark).box(L / 2, top2 - 0.12, 0.05, L, 0.24, 0.1, { skip: ['nz'] }).box(L / 2, 5.45, 0.05, L, 0.14, 0.1, { skip: ['nz'] });
       for (const u of [0.1, L - 0.1]) B.color(C.col).box(u, (y2 + top2) / 2, 0.06, 0.26, top2 - y2, 0.12, { skip: ['nz'] });
@@ -255,7 +261,7 @@ export default {
     const top3 = underMin(r3, 2, -A3, B3, A3, B3, 0.2) - 0.03, y3 = E2 + 0.6;
     for (const [p0, p1, face] of [[[-A3, B3], [A3, B3], 1], [[A3, B3], [A3, -B3], 0], [[A3, -B3], [-A3, -B3], 1], [[-A3, -B3], [-A3, B3], 0]]) {
       B.push(); const L = B.onWall(p0, p1);
-      const holes = face ? [{ u0: L / 2 - 0.5, u1: L / 2 + 0.5, v0: 8.75, v1: 9.75, arch: 'circle', cap: C.shadow, depth: 0.2 }] : [];
+      const holes = face ? [{ u0: L / 2 - 0.5, u1: L / 2 + 0.5, v0: 8.75, v1: 9.75, arch: 'circle', segments: HI ? 12 : 8, cap: C.shadow, depth: 0.2 }] : [];
       B.mat('wood').color(C.wood).wall(L, y3, top3, holes, { depth: 0.25 });
       B.color(C.woodDark).box(L / 2, top3 - 0.1, 0.05, L, 0.2, 0.1, { skip: ['nz'] });
       for (const u of [0.08, L - 0.08]) B.color(C.col).box(u, (y3 + top3) / 2, 0.06, 0.22, top3 - y3, 0.12, { skip: ['nz'] });
@@ -264,12 +270,14 @@ export default {
     }
     // tàu mái tầng 1 (dầm viền dưới mép mái)
     if (HI) for (const [rf, n] of [[r1, 30], [r2, 20]]) for (let i = 0; i < 4; i++) { const pts = []; for (let j = 0; j <= n; j++) pts.push(rf.surf(i, j / n, 0.05, -0.32)); B.mat('wood').color(C.woodDark).tube(pts, 0.08, 4); }
+    // Đèn giấy treo theo nhịp hiên, cả hai phía gác; không có PointLight hay tick.
+    for (const z of [GD + 1.15, -GD - 1.15]) for (const x of (HI ? [-4.9, -2.0, 2.0, 4.9] : [-3.5, 3.5])) lantern(B, x, z, 4.05, { size: 1.15 });
     // BIỂN TÊN trên vòm giữa (2 mặt)
-    const S = k.builder();
-    S.use('sign', k.sign('CHÙA DƯ HÀNG', { w: 1024, h: 192, bg: '#8a2616', fg: '#ffe08a', border: '#e0b450' }));
+    const S = B;
+    S.use('templeDetail', B.templeSheet.material).color(0xffffff);
     for (const s of [1, -1]) {
       const z = s * (GD + 0.33), x0 = -1.65 * s, x1 = 1.65 * s, ya = 3.5, yb = 3.5 + 0.6;
-      S.quad([x0, ya, z], [x1, ya, z], [x1, yb, z], [x0, yb, z], [[0, 0], [1, 0], [1, 1], [0, 1]]);
+      S.use('templeDetail', B.templeSheet.material).color(0xffffff).quad([x0, ya, z], [x1, ya, z], [x1, yb, z], [x0, yb, z], B.templeSheet.sign);
       B.mat('wood').color(C.woodDark).box(0, (ya + yb) / 2, s * (GD + 0.3), 3.5, 0.74, 0.05);
     }
     // va chạm: 2 khối hai bên lối giữa (lối giữa đi qua được) + mái gác trên cao
@@ -284,7 +292,7 @@ export default {
       for (const s of [1, -1]) {
         B.color(C.panel).box(x, 2.7, z + s * (w / 2 + 0.01), w * 0.55, 3.4, 0.02, { skip: [s > 0 ? 'nz' : 'pz'] });
         if (HI) { B.color(C.panelTxt); for (let c = 0; c < 6; c++) B.box(x, 1.4 + c * 0.52, z + s * (w / 2 + 0.025), 0.24, 0.06, 0.01); }
-        B.mat('flat').color(C.shadow).box(x, yl + 0.6, z + s * (w * 0.45 + 0.005), w * 0.42, 0.46, 0.01);
+        B.mat('flat').color(0xe4af68).light(0.5).box(x, yl + 0.6, z + s * (w * 0.45 + 0.005), w * 0.42, 0.46, 0.01).light(0);
         B.mat('stucco').color(C.trim);
       }
       const s2 = (w + 0.34) / 2;
@@ -359,6 +367,23 @@ export default {
         k.collider(x, z, 1.0);
       }
     }
+    // Sân: dải chuyển tiếp dither cố định theo thế giới, phủ cạnh raster 2 m.
+    // Hình sân lấy đúng homothety 6 m của gen_landuse; không đổi bản đồ hay lối đi.
+    const P = k.poly, cx = P.reduce((a,p)=>a+p[0],0)/P.length, cz = P.reduce((a,p)=>a+p[1],0)/P.length;
+    const R = Math.max(...P.map(p=>Math.hypot(p[0]-cx,p[1]-cz))), core = 1-6/R;
+    const ring = t => P.map(([x,z])=>{const wx=cx+(x-cx)*t,wz=cz+(z-cz)*t,[lx,lz]=k.toLocal(wx,wz);return [lx,k.ground(wx,wz)+0.055-k.F.y0,lz];});
+    B.mat('stone');
+    for(let j=0;j<6;j++){
+      const a=ring(core+(j/6-.5)*4/R),b=ring(core+((j+1)/6-.5)*4/R);
+      B.color(mixc(0x967663,0xb4b0a3,(j+.5)/6));
+      for(let i=0;i<P.length;i++){
+        const q=(i+1)%P.length,buf=B._buf(),start=buf.p.length/3;
+        const up=(a[q][2]-a[i][2])*(b[q][0]-a[i][0])-(a[q][0]-a[i][0])*(b[q][2]-a[i][2]);
+        if(up>0) B.quad(a[i],a[q],b[q],b[i]); else B.quad(a[q],a[i],b[i],b[q]);
+        for(let v=start;v<buf.p.length/3;v++)buf.e[v*2+1]=Math.sin(Math.PI*(j+(v-start>=2?1:0))/6)*.94;
+      }
+    }
+    B.clean();
     return { face: 'west', plan: 'tam quan gác chuông + chữ Đinh', ridge: 11.4, signMove: null };
   },
 };

@@ -15,8 +15,8 @@
 // Phần KHÔNG thấy từ phố (mặt tiền tiền bái, sân, tứ phủ) dựng theo kiểu đền Bắc Bộ cuối Nguyễn cùng vật liệu (gạch trần, trụ
 // xanh xám, cửa gỗ son) — không sao chép công trình/hình ảnh nào.
 //
-// HIỆU NĂNG: 5 material lõi (gạch | vữa | ngói ta | gỗ | atlas chi tiết) + 'flat' (≈ 0 call) — biển tên vẽ trong atlas (không
-// thêm call). TIER 1: bỏ rồng/cột hiên/câu đối/ô chạm nhỏ, ô diêm gộp, đoạn tròn ½.
+// A10: 4 draw thật = kit brick | kit tileVN | stucco (gộp gỗ/flat) | atlas chi tiết 512².
+// TIER 1: bớt rồng/cột hiên/câu đối/ô chạm nhỏ, ô diêm gộp, đoạn tròn ½.
 import * as THREE from 'three';
 import { LITE } from '../device.js';
 import { SIDEWALK_TOP } from '../xsection.js';
@@ -28,43 +28,16 @@ const O = [-174.08, 311.41], TH = 0.10389;   // local +x → (cos TH, −sin TH)
 // ---- màu (sRGB, đo trên ảnh pano_482 rồi bù sáng) ----
 const C = {
   bg: 0x66788a, bgD: 0x55657a, bgL: 0x7d8d9c,     // xanh xám (trụ, gờ, đai)
-  white: 0xf4f4f4, roofLo: 0x8e6a56, roofHi: 0x986452, roofHC: 0x8a6e60, ridge: 0x7f6d60,
+  white: 0xf4f4f4, brick: 0xd79778, roofLo: 0xc59070, roofHi: 0xd49878, roofHC: 0xc5a08a, ridge: 0x7f6d60,
   under: 0x9a7658,   // FIXER v1: mặt dưới mái (ván lót + rui) — bản đầu woodD 0x4a3122 úp xuống ra tấm đen trên đầu người đứng sân
   woodD: 0x4a3122, diem: 0xc08a5c, lacq: 0x8a2a1c, gold: 0xc9a24a, yellow: 0xd8b15c, cream: 0xe2d2a6,
   stone: 0xa7a296, pave: 0xaaa098, urn: 0x5d4b33, iron: 0x2b2b2b, flagPole: 0x6b5a46, hydrant: 0xc1201a,
 };
 
 // =================================================================================================================
-// TEXTURE (canvas, cache module; LITE ½ độ phân giải). Gạch: 1 tile = 1 m (16 hàng, 4 viên/hàng, so le).
-const _tx = new Map();
-function canvasTex(key, w, h, draw, { repeat = true } = {}) {
-  let t = _tx.get(key); if (t) return t;
-  const q = LITE ? 0.5 : 1, cv = document.createElement('canvas');
-  cv.width = Math.round(w * q); cv.height = Math.round(h * q);
-  const g = cv.getContext('2d'); if (q !== 1) g.scale(q, q);
-  draw(g, w, h, rng(hashStr(key)));
-  t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = LITE ? 4 : 8;
-  if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  _tx.set(key, t); return t;
-}
+// TEXTURE: gạch dùng kit, atlas vẽ một lần ở 512² cho mọi TIER (bố cục logic 1024²).
 const rgba = (r, g, b, a = 1) => `rgba(${r | 0},${g | 0},${b | 0},${a})`;
-function drawBrick(g, w, h, r) {
-  const rows = 16, cols = 4, rh = h / rows, cw = w / cols, m = rh * 0.16;
-  g.fillStyle = rgba(186, 178, 164); g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 2600; i++) { g.fillStyle = rgba(r() < 0.5 ? 140 : 210, r() < 0.5 ? 132 : 200, 180, 0.25); g.fillRect(r() * w, r() * h, 2, 2); }
-  const col = []; for (let j = 0; j < rows; j++) { col.push([]); for (let i = 0; i < cols; i++) {
-    const t = r(); col[j].push(t < 0.12 ? [112 + r() * 20, 66 + r() * 12, 54 + r() * 10] : t < 0.27 ? [188 + r() * 16, 128 + r() * 16, 100 + r() * 12] : [158 + r() * 24, 96 + r() * 16, 76 + r() * 12]);
-  } }
-  for (let j = 0; j < rows; j++) for (let i = -1; i <= cols; i++) {
-    const x = i * cw + (j & 1) * cw / 2, y = j * rh, [R, G, B] = col[j][((i % cols) + cols) % cols];
-    g.fillStyle = rgba(R, G, B); g.fillRect(x + m * 0.6, y + m * 0.5, cw - m * 1.2, rh - m);
-    g.fillStyle = rgba(255, 235, 215, 0.10); g.fillRect(x + m * 0.6, y + m * 0.5, cw - m * 1.2, rh * 0.2);
-    g.fillStyle = rgba(30, 10, 5, 0.16); g.fillRect(x + m * 0.6, y + rh - m * 0.5 - rh * 0.18, cw - m * 1.2, rh * 0.18);
-  }
-  for (let i = 0; i < 9000; i++) { g.fillStyle = rgba(r() < 0.5 ? 60 : 230, r() < 0.5 ? 30 : 190, 20, 0.10 + r() * 0.08); g.fillRect(r() * w, r() * h, 1.5, 1.5); }
-  for (let i = 0; i < 14; i++) { const x = r() * w, L = 60 + r() * 260, gr = g.createLinearGradient(0, 0, 0, L); gr.addColorStop(0, rgba(40, 30, 25, 0.16)); gr.addColorStop(1, rgba(40, 30, 25, 0)); g.fillStyle = gr; g.fillRect(x, 0, 6 + r() * 14, L); }
-}
-// ATLAS chi tiết 1024²: vùng [x0, y0, x1, y1] px (y xuống). Nền trong suốt (alphaTest) cho ô tròn/cờ.
+// ATLAS chi tiết: bố cục logic 1024², raster 512² mọi TIER (~1,33 MiB kể cả mip): vùng [x0, y0, x1, y1] px (y xuống). Nền trong suốt (alphaTest) cho ô tròn/cờ.
 const AW = 1024;
 const RG = {
   carve: [4, 4, 252, 316],          // ô gỗ chạm tầng diêm (≈ 1 × 1,25 m)
@@ -235,19 +208,24 @@ function drawAtlas(g, W, H, r) {
     g.moveTo(cx, cy - R * 0.5); g.lineTo(cx, cy + R * 0.5); g.moveTo(cx - R * 0.25, cy - R * 0.05); g.lineTo(cx + R * 0.25, cy - R * 0.05); g.lineTo(cx + R * 0.25, cy + R * 0.12); g.stroke();
   }
 }
-let _brickMat = null, _atlasMat = null;
+let _atlasMat = null;
 function mats() {
-  if (!_brickMat) _brickMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: canvasTex('dn_brick', 512, 512, drawBrick) });
-  if (!_atlasMat) _atlasMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: canvasTex('dn_atlas', AW, AW, drawAtlas, { repeat: false }), alphaTest: 0.5, side: THREE.DoubleSide });
-  _brickMat.name = 'lm_dn_brick'; _atlasMat.name = 'lm_dn_atlas';
-  return { brick: _brickMat, atlas: _atlasMat };
+  if (!_atlasMat) {
+    // Layout coordinates remain exact; resolution is 512² on every tier.
+    const cv = document.createElement('canvas'); cv.width = cv.height = 512;
+    const g = cv.getContext('2d'); g.scale(0.5, 0.5); drawAtlas(g, AW, AW, rng(hashStr('dn_atlas')));
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = LITE ? 4 : 8;
+    _atlasMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: tex, alphaTest: 0.5, side: THREE.DoubleSide });
+    _atlasMat.name = 'lm_dn_atlas';
+  }
+  return { brick: material('brick'), atlas: _atlasMat };
 }
 
 // =================================================================================================================
 // HÌNH HỌC (toạ độ local: x = a đông, z = s nam, y = m trên cốt nền)
 const uvOf = (r, f0 = 0, f1 = 1) => { const [x0, y0, x1, y1] = r, u0 = (x0 + (x1 - x0) * f0 + 1) / AW, u1 = (x0 + (x1 - x0) * f1 - 1) / AW, v0 = 1 - (y1 - 1) / AW, v1 = 1 - (y0 + 1) / AW; return [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]; };
 // ô atlas trong khung tường hiện tại (onWall: u ngang, v lên, z ra ngoài): đáy-trái (u0,v0) → (u1,v1)
-function apanel(B, u0, v0, u1, v1, z, r, f0, f1) { B.mat('atlas').color(C.white); B.poly([[u0, v0, z], [u1, v0, z], [u1, v1, z], [u0, v1, z]], uvOf(r, f0, f1)); }
+function apanel(B, u0, v0, u1, v1, z, r, f0, f1) { B.mat('atlas').color(C.white).light(r === RG.lantern ? 0.8 : r === RG.door ? 0.045 : 0); B.poly([[u0, v0, z], [u1, v0, z], [u1, v1, z], [u0, v1, z]], uvOf(r, f0, f1)); B.light(0); }
 const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 // tứ giác 3D quay ra hướng `out` (tự đảo thứ tự nếu ngược)
@@ -268,7 +246,7 @@ function brickBox(B, R, { h, sides = 'NSEW', holes = {}, deco = null, plinth = 0
   for (const sd of sides) {
     const [p0, p1] = SIDES[sd](x0, z0, x1, z1);
     B.push(); const L = B.onWall(p0, p1);
-    B.mat(brick).color(brick === 'brick' ? C.white : C.cream); B.wall(L, plinth, h, holes[sd] || [], { depth: 0.32 });
+    B.mat(brick).color(brick === 'brick' ? C.brick : C.cream); B.wall(L, plinth, h, holes[sd] || [], { depth: 0.32 });
     B.mat('stucco').color(C.bgD); B.box(L / 2, plinth / 2, 0.04, L + 0.08, plinth, 0.08, { skip: ['bottom'] });
     if (band > 0) { B.color(bandC); B.box(L / 2, h + band / 2, 0.03, L + 0.06, band, 0.06, { skip: ['bottom'] }); }
     if (deco) deco(sd, L);
@@ -294,7 +272,7 @@ function vnRoofOn(B, R, wallTop, { over = 0.9, slope = 0.5, steepEnds = 0.06, co
   const [x0, z0, x1, z1] = R, Lx = x1 - x0 + 2 * over, Lz = z1 - z0 + 2 * over, L = Math.max(Lx, Lz), Wd = Math.min(Lx, Lz);
   const rise = slope * Wd / 2, y = wallTop - (over * slope - 0.16) - 0.04;
   const ridgeK = Math.min(0.85, Math.max(0.06, (L - Wd) / L + steepEnds));
-  const roof = vnRoof(B, x0, z0, x1, z1, y, { rise, over, lift, flare, sag, ridgeK, color, under: C.under, ns: ns ?? seg(14), nt: nt ?? seg(6) });
+  const roof = vnRoof(B, x0, z0, x1, z1, y, { rise, over, lift, flare, sag, ridgeK, color, under: C.under, ns: ns ?? seg(14), nt: nt ?? seg(6), large: true });
   roof.over = over; roof.hw = Math.min(x1 - x0, z1 - z0) / 2 + over;
   return roof;
 }
@@ -354,7 +332,7 @@ function tru(B, x, z, h, w, { lantern = true, couplet = HI, cart = true } = {}) 
   B.mat('stucco').color(C.bgD); B.box(x, y0 + 0.05, z, lw * 2 + 0.12, 0.1, lw * 2 + 0.12, { skip: ['bottom'] });
   for (const [fx, , fz] of faces) {   // thân đèn: 4 ô giấy vàng
     const tx = fz, tz = -fx, P = (u, y) => [x + fx * lw + tx * u, y, z + fz * lw + tz * u];
-    B.mat('atlas').color(C.white); B.poly([P(-lw, y0 + 0.1), P(lw, y0 + 0.1), P(lw, y0 + 0.62), P(-lw, y0 + 0.62)], uvOf(RG.lantern));
+    B.mat('atlas').color(C.white).light(0.8); B.poly([P(-lw, y0 + 0.1), P(lw, y0 + 0.1), P(lw, y0 + 0.62), P(-lw, y0 + 0.62)], uvOf(RG.lantern)); B.light(0);
   }
   B.mat('flat').color(C.lacq); B.box(x, y0 + 0.36, z, lw * 2 - 0.02, 0.5, lw * 2 - 0.02, { skip: ['bottom', 'top'] });   // lõi (chặn nhìn xuyên)
   B.mat('stucco').color(C.bgD);
@@ -378,7 +356,7 @@ function fenceWall(B, p0, p1, { h = 2.05, pitch = 3.2, both = true, panels = tru
     const ux = (p1[0] - p0[0]) / L, uz = (p1[1] - p0[1]) / L, nx = -uz * side, nz = ux * side;   // pháp tuyến mặt (bên phải chiều đi khi side = 1)
     const a = side > 0 ? p0 : p1, b = side > 0 ? p1 : p0;   // onWall(a, b): mặt quay về pháp tuyến (bên phải chiều a→b)
     B.onWall([a[0] + nx * t / 2, a[1] + nz * t / 2], [b[0] + nx * t / 2, b[1] + nz * t / 2]);
-    B.mat('brick').color(C.white); B.wall(L, 0.3, h, [], {});
+    B.mat('brick').color(C.brick); B.wall(L, 0.3, h, [], {});
     B.mat('stucco').color(C.bgD); B.box(L / 2, 0.15, 0.03, L, 0.3, 0.06, { skip: ['bottom'] });
     if (panels) for (let k = 0; k < n; k++) {
       const c = (k + 0.5) * bw, pw = Math.min(2.2, bw - 1.5);
@@ -413,12 +391,9 @@ export default {
   build(k) {
     // cốt 0 = mặt VỈA HÈ (SIDEWALK_TOP trên nền): sân đền lát ngang vỉa hè, tường rào đứng trên vỉa hè không chìm
     k.frame(O[0], O[1], TH, k.baseAt(k.poly) + SIDEWALK_TOP);
-    const B = k.builder(), M = mats();
-    B.use('brick', M.brick, { tile: 1, raw: false }); B.use('pave', M.brick, { tile: 2.4, raw: false }); B.use('atlas', M.atlas, { tile: 1, raw: true });
-    // vữa (trụ/gờ xanh xám) + gỗ (mặt dưới mái, khung diêm) → material 'flat' dùng chung: freezeStatic lượt 1 nhập mesh màu của ô
-    // (≈ 0 call). Đo A/B 22/10: mỗi material riêng = +1 call ở MỌI góc (ô 450 m của đền vẫn được vẽ cả khi ở xa) ⇒ còn 3 call
-    // thật: ngói ta | gạch (+ sân, cùng material) | atlas chi tiết
-    B.use('stucco', material('flat'), { tile: 4, raw: false }); B.use('wood', material('flat'), { tile: 1.5, raw: false });
+    const B = k.builder({ night: { wash: 0.16, height: 10 }, aliases: { pave: 'brick', wood: 'stucco', flat: 'stucco' } }), M = mats();
+    B.use('brick', M.brick, { tile: 1.2, raw: false }); B.use('atlas', M.atlas, { tile: 1, raw: true });
+    // Four physical buckets even before freezeStatic: kit brick, kit tile, stucco/wood, detail atlas.
     B.mat('stucco');
     const R = {   // [x0, z0, x1, z1] — từ way OSM (bao trong khung phố, làm tròn 0,1 m; cắt chồng nhà dân RB 26017/25993)
       HC: [0.0, 0.8, 7.8, 9.8], TH: [7.8, 3.4, 14.0, 8.8], GVN: [7.8, -0.5, 14.0, 2.9], GVS: [7.8, 10.0, 14.0, 14.9],
@@ -469,7 +444,7 @@ export default {
     gableRoof(B, R.TH[0], R.TH[1], R.TH[2], R.TH[3], 3.45, { pitch: 0.62, over: 0.35, matKey: 'tileVN', color: C.roofLo, gable: false, along: 'x' });
     for (const [r, sides, win] of [[R.GVN, 'NSW', 'N'], [R.GVS, 'NSW', 'S']]) {
       brickBox(B, r, { h: 2.9, sides, band: 0.25, deco: (sd, L) => { if (sd === win) for (const f of [0.28, 0.72]) apanel(B, L * f - 0.42, 1.3, L * f + 0.42, 2.14, 0.015, RG.round); } });
-      gableRoof(B, r[0], r[1], r[2], r[3], 3.1, { pitch: 0.5, over: 0.45, matKey: 'tileVN', color: C.roofLo, gable: 'brick', gableColor: C.white, along: 'x' });
+      gableRoof(B, r[0], r[1], r[2], r[3], 3.1, { pitch: 0.5, over: 0.45, matKey: 'tileVN', color: C.roofLo, gable: 'brick', gableColor: C.brick, along: 'x' });
     }
 
     // ---------- TIỀN BÁI: mặt tiền ĐÔNG ra sân, 5 gian (3 cửa giữa, 2 cửa sổ tròn), hiên cột, mái 4 dốc đao cong + lưỡng long ----------
@@ -522,7 +497,7 @@ export default {
     if (HI) fascia(B, tpR, { drop: 0.26, n: 8 });
     for (const r of [R.TM, R.HM]) {
       brickBox(B, r, { h: 2.9, sides: 'SEW', band: 0.22 });
-      gableRoof(B, r[0], r[1], r[2], r[3], 3.06, { pitch: 0.5, over: 0.4, matKey: 'tileVN', color: C.roofLo, gable: 'brick', gableColor: C.white, along: 'z' });
+      gableRoof(B, r[0], r[1], r[2], r[3], 3.06, { pitch: 0.5, over: 0.4, matKey: 'tileVN', color: C.roofLo, gable: 'brick', gableColor: C.brick, along: 'z' });
     }
     for (const [r, along, h] of [[R.NK, 'z', 3.1], [R.NB, 'x', 2.8]]) {
       const L = along === 'z' ? r[3] - r[1] : r[2] - r[0];
@@ -542,7 +517,7 @@ export default {
       rafters(B, br, { pitch: 0.36, drop: 0.16 });
     }
     { const r = R.LHV; brickBox(B, r, { h: 2.0, sides: 'NSEW', band: 0.15, deco: (sd, L) => { if (sd === 'W') apanel(B, L / 2 - 0.3, 0.6, L / 2 + 0.3, 1.2, 0.015, RG.grill1); } });
-      gableRoof(B, r[0], r[1], r[2], r[3], 2.15, { pitch: 0.7, over: 0.25, matKey: 'tileVN', color: C.roofHi, gable: 'brick', gableColor: C.white, along: 'x' }); }
+      gableRoof(B, r[0], r[1], r[2], r[3], 2.15, { pitch: 0.7, over: 0.25, matKey: 'tileVN', color: C.roofHi, gable: 'brick', gableColor: C.brick, along: 'x' }); }
 
     // ---------- TƯỜNG RÀO + CỔNG ----------
     const ML = -0.62, LC = -0.05;   // tuyến tường rào: Mê Linh (a), Lê Chân (s) — sát chỉ giới game, chừa vỉa hè/hàng xe đỗ

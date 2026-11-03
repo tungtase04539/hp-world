@@ -225,6 +225,54 @@ export function material(key) {
 }
 export const MAT_KEYS = Object.keys(MATDEF);
 
+// A10, opt-in only. The one extra vertex channel is [lamp mask, facade wash, coverage].
+// Keep these meshes out of freezeStatic: its tile splitter only preserves p/n/c/uv.
+// Materials remain one per bucket; NIGHT_U changes in daynight, with no landmark tick.
+const _nightMats = new WeakMap();
+let _nightU = { value: 0 }, _nightLoading = false, _nightBound = false;
+const _pendingNightShaders = new Set();
+export function nightMaterial(source) {
+  let m = _nightMats.get(source); if (m) return m;
+  // daynight also imports the GLB worker. Load it only for an opted-in browser scene,
+  // so the existing CPU builder/atlas tools never acquire DOM/Worker dependencies.
+  if (!_nightLoading && typeof Worker !== 'undefined') {
+    _nightLoading = true;
+    import('../daynight.js').then(({ NIGHT_U }) => {
+      _nightU = NIGHT_U; _nightBound = true;
+      for (const shader of _pendingNightShaders) shader.uniforms.uLmNight = NIGHT_U;
+      _pendingNightShaders.clear();
+    });
+  }
+  m = source.clone(); m.name = source.name + '_night';
+  const prior = source.onBeforeCompile;
+  m.onBeforeCompile = (shader, renderer) => {
+    prior.call(source, shader, renderer);
+    shader.uniforms.uLmNight = _nightU;
+    if (_nightLoading && !_nightBound) _pendingNightShaders.add(shader);
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>
+attribute vec3 lmNight;
+varying vec3 vLmNight;
+varying vec3 vLmSurface;`).replace('#include <begin_vertex>', `#include <begin_vertex>
+vLmNight = lmNight;
+vLmSurface = position;`);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
+uniform float uLmNight;
+varying vec3 vLmNight;
+varying vec3 vLmSurface;`).replace('#include <alphatest_fragment>', `#include <alphatest_fragment>
+// Fixed world-space grain: no animated noise, transparent sorting or extra pass.
+if (vLmNight.z < 0.999 && fract(sin(dot(floor(vLmSurface.xz * 45.0), vec2(12.9898,78.233))) * 43758.5453) > vLmNight.z) discard;
+`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+#ifdef USE_EMISSIVEMAP
+totalEmissiveRadiance += uLmNight * texture2D(emissiveMap, vEmissiveMapUv).rgb * vec3(0.42, 0.25, 0.10);
+#endif
+totalEmissiveRadiance += uLmNight * (vec3(1.0, 0.38, 0.085) * vLmNight.x * mix(vec3(1.0), diffuseColor.rgb, 0.9)
+  + diffuseColor.rgb * vec3(1.0, 0.72, 0.40) * vLmNight.y);`);
+  };
+  m.customProgramCacheKey = () => source.customProgramCacheKey() + '|lm-night-v1';
+  m.userData.lmNight = true;
+  _nightMats.set(source, m); return m;
+}
+
 // biển tên CHÍNH THỨC (chỉ tên công trình công cộng — luật bản quyền §1): canvas riêng, 1 draw call
 export function signMaterial(text, { w = 1024, h = 128, bg = '#7a2a1e', fg = '#f3d27a', font = 'bold', serif = true, border = '#d9b25a', sub = '' } = {}) {
   const key = 'lm_sign|' + text + '|' + sub + '|' + bg + fg + w + 'x' + h;
@@ -276,9 +324,14 @@ export class Builder {
     this.ao = true; this.y0 = frame.y0;
     this.nearR = opt.nearR || 220;
     this.tris = 0;
+    this.night = opt.night ? { wash: 0.32, height: 14, ...opt.night } : null;
+    this.aliases = opt.aliases || null;
+    this.emission = 0; this.coverage = 1;
   }
   // ---- trạng thái ----
-  mat(key) { this.mk = key; return this; }
+  mat(key) { this.mk = this.aliases?.[key] || key; return this; }
+  light(value = 0) { this.emission = value; return this; }
+  opacity(value = 1) { this.coverage = value; return this; }
   color(c) { this.c = rgb(c); return this; }
   band(b) { this.bk = b; return this; }
   use(key, m, { tile = 1, raw = true } = {}) { this.custom.set(key, { m, tile, raw }); this.mk = key; return this; }
@@ -298,7 +351,7 @@ export class Builder {
   _buf() {
     const key = this.mk + '|' + this.bk;
     let b = this.bufs.get(key);
-    if (!b) { b = { mk: this.mk, bk: this.bk, p: [], n: [], c: [], u: [], i: [] }; this.bufs.set(key, b); }
+    if (!b) { b = { mk: this.mk, bk: this.bk, p: [], n: [], c: [], u: [], i: [] }; if (this.night) b.e = []; this.bufs.set(key, b); }
     return b;
   }
   _tile() { const cu = this.custom.get(this.mk); return cu ? cu.tile : (MATDEF[this.mk] || MATDEF.flat).tile; }
@@ -330,6 +383,7 @@ export class Builder {
     for (let i = 0; i < W.length; i++) {
       const p = W[i];
       b.p.push(p[0], p[1], p[2]); b.n.push(n[0], n[1], n[2]); b.c.push(col[0], col[1], col[2]);
+      if (b.e) b.e.push(this.emission, this.coverage);
       if (uvs) b.u.push(uvs[i][0], uvs[i][1]);
       else b.u.push((p[0] * rx + p[2] * rz) / tile, (p[0] * up[0] + p[1] * up[1] + p[2] * up[2]) / tile);
     }
@@ -379,9 +433,16 @@ export class Builder {
   }
   // TIỆN (lathe): prof [[r,y],…] dưới → trên quanh trục (cx, cz); seg đoạn; a0..a1; facets: pháp tuyến phẳng quanh
   // trục (cột vuông/bát giác); mỗi đoạn profile có vòng đỉnh riêng ⇒ gờ phào SẮC. cap: nắp đỉnh (r cuối > 0)
-  lathe(cx, cz, prof, n = 16, { a0 = 0, a1 = Math.PI * 2, facets = false, cap = false, capBottom = false } = {}) {
+  lathe(cx, cz, prof, n = 16, { a0 = 0, a1 = Math.PI * 2, facets = false, cap = false, capBottom = false, smooth = false } = {}) {
     const full = Math.abs(a1 - a0 - Math.PI * 2) < 1e-6, tile = this._tile();
     const ang = (j) => a0 + (a1 - a0) * j / n;
+    // smooth: pháp tuyến nội suy qua các đoạn profile (vòm kẽm liền mạch, không mỗi vòng một sắc); mặc định giữ gờ SẮC
+    const segN = (k) => { const dr = prof[k + 1][0] - prof[k][0], dy = prof[k + 1][1] - prof[k][1], L = Math.hypot(dr, dy) || 1; return [dy / L, -dr / L]; };
+    const vN = (k, end) => {
+      const a = segN(k), o = end ? k + 1 : k - 1;
+      if (!smooth || o < 0 || o > prof.length - 2) return a;
+      const b = segN(o), x = a[0] + b[0], y = a[1] + b[1], l = Math.hypot(x, y) || 1; return [x / l, y / l];
+    };
     for (let k = 0; k < prof.length - 1; k++) {
       const [r0, y0] = prof[k], [r1, y1] = prof[k + 1];
       if (Math.abs(r0) < 1e-6 && Math.abs(r1) < 1e-6) continue;
@@ -401,10 +462,12 @@ export class Builder {
       }
       const base = b.p.length / 3, rm = (Math.abs(r0) + Math.abs(r1)) / 2;
       for (let j = 0; j <= n; j++) {
-        const t = ang(j), ct = Math.cos(t), st = Math.sin(t), nn = this._tn([pr * ct, py, pr * st]);
-        for (const [r, y] of [[r0, y0], [r1, y1]]) {
+        const t = ang(j), ct = Math.cos(t), st = Math.sin(t);
+        for (const [r, y, e] of [[r0, y0, 0], [r1, y1, 1]]) {
+          const vn = smooth ? vN(k, e) : [pr, py], nn = this._tn([vn[0] * ct, vn[1], vn[0] * st]);
           const w = this._tp([cx + r * ct, y, cz + r * st]), col = this._col(w[1], nn[1]);
           b.p.push(w[0], w[1], w[2]); b.n.push(nn[0], nn[1], nn[2]); b.c.push(col[0], col[1], col[2]); b.u.push(t * rm / tile, y / tile);
+          if (b.e) b.e.push(this.emission, this.coverage);
         }
       }
       for (let j = 0; j < n; j++) {
@@ -508,6 +571,7 @@ export class Builder {
     for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) {
       const p = W[i][j], nn = norm3(...N[i][j]), col = this._col(p[1], nn[1]);
       buf.p.push(p[0], p[1], p[2]); buf.n.push(nn[0], nn[1], nn[2]); buf.c.push(col[0], col[1], col[2]); buf.u.push(j / n * uvScale / tile * 4, i / m * uvScale / tile * 4);
+      if (buf.e) buf.e.push(this.emission, this.coverage);
     }
     for (let i = 0; i < m - 1; i++) for (let j = 0; j < E; j++) {
       const j2 = (j + 1) % n, a = base + i * n + j, b = base + i * n + j2, c = base + (i + 1) * n + j2, d = base + (i + 1) * n + j;
@@ -558,22 +622,84 @@ export class Builder {
     return this;
   }
   // ---- xuất ----
+  // True GPU instances, also expanded in the CPU audit buffer so lm_check counts
+  // EVERY visible triangle and validates world bounds (never just the prototype).
+  instances(key, prototype, poses, source) {
+    const keep = this.mk;
+    this.use(key, source);
+    if (prototype.bufs.size !== 1) throw new Error('lm/kit: instances cần prototype một material');
+    const b = this._buf(), q = [...prototype.bufs.values()][0];
+    if (b.instances && b.instances.q !== q) throw new Error('lm/kit: không trộn prototype trong một bucket instances');
+    if (!b.instances) b.instances = { q, matrices: [], colors: [] };
+    const frame = new THREE.Matrix4().set(...this.M.slice(0, 4), ...this.M.slice(4, 8), ...this.M.slice(8, 12), 0, 0, 0, 1);
+    const v = new THREE.Vector3(), n = new THREE.Vector3(), nm = new THREE.Matrix3();
+    for (const pose of poses) {
+      const scale = pose.scale ?? 1, c = rgb(pose.color ?? 0xffffff);
+      const m = new THREE.Matrix4().compose(new THREE.Vector3(...pose.p),
+        new THREE.Quaternion().setFromEuler(new THREE.Euler(pose.rx || 0, pose.ry || 0, 0, 'YXZ')),
+        new THREE.Vector3(...(Array.isArray(scale) ? scale : [scale, scale, scale]))).premultiply(frame);
+      b.instances.matrices.push(m); b.instances.colors.push(c);
+      const base = b.p.length / 3; nm.getNormalMatrix(m);
+      for (let i = 0; i < q.p.length / 3; i++) {
+        v.fromArray(q.p, i * 3).applyMatrix4(m); n.fromArray(q.n, i * 3).applyMatrix3(nm).normalize();
+        b.p.push(v.x, v.y, v.z); b.n.push(n.x, n.y, n.z);
+        b.c.push(q.c[i * 3] * c[0], q.c[i * 3 + 1] * c[1], q.c[i * 3 + 2] * c[2]);
+        b.u.push(q.u[i * 2], q.u[i * 2 + 1]); if (b.e) b.e.push(0, 1);
+      }
+      for (const i of q.i) b.i.push(base + i);
+      this.tris += q.i.length / 3;
+    }
+    this.mk = keep; return this;
+  }
+  // Explicit cleanup for new builders; legacy fans/vertex arrays stay byte-identical.
+  clean(minArea = 1e-6) {
+    let removed = 0;
+    for (const b of this.bufs.values()) {
+      const out = [];
+      for (let j = 0; j < b.i.length; j += 3) {
+        const p = b.i.slice(j, j + 3).map(i => b.p.slice(i * 3, i * 3 + 3));
+        if (Math.hypot(...cross(sub3(p[1], p[0]), sub3(p[2], p[0]))) / 2 < minArea) removed++;
+        else out.push(...b.i.slice(j, j + 3));
+      }
+      b.i = out;
+    }
+    this.tris -= removed; return removed;
+  }
   // name: tiền tố tên mesh. Trả {meshes, tris, calls: [mk|band…]}. Mesh 'core' để freezeStatic gộp; 'near' noMerge + farHide.
   flush(scene, name) {
     const meshes = [], calls = [];
     for (const [key, b] of this.bufs) {
       if (!b.i.length) continue;
+      const data = b.instances ? b.instances.q : b;
       const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3));
-      g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3));
-      g.setAttribute('color', new THREE.Float32BufferAttribute(b.c, 3));
-      g.setAttribute('uv', new THREE.Float32BufferAttribute(b.u, 2));
-      g.setIndex(b.p.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(b.i, 1) : new THREE.Uint16BufferAttribute(b.i, 1));
+      g.setAttribute('position', new THREE.Float32BufferAttribute(data.p, 3));
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(data.n, 3));
+      g.setAttribute('color', new THREE.Float32BufferAttribute(data.c, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(data.u, 2));
+      if (this.night) {
+        const a = [];
+        for (let i = 0; i < data.p.length / 3; i++) {
+          const h = Math.max(0, b.p[i * 3 + 1] - this.y0);
+          const wash = this.night.wash * Math.pow(Math.max(0, 1 - h / this.night.height), 1.3)
+            * (1 - 0.72 * Math.abs(b.n[i * 3 + 1]));
+          a.push(b.e?.[i * 2] || 0, b.instances ? 0.025 : wash, b.e?.[i * 2 + 1] ?? 1);
+        }
+        g.setAttribute('lmNight', new THREE.Float32BufferAttribute(a, 3));
+      }
+      g.setIndex(data.p.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(data.i, 1) : new THREE.Uint16BufferAttribute(data.i, 1));
       g.computeBoundingSphere();
       const cu = this.custom.get(b.mk);
-      const m = new THREE.Mesh(g, cu ? cu.m : material(b.mk));
+      const src = cu ? cu.m : material(b.mk);
+      const mat = this.night ? nightMaterial(src) : src;
+      const m = b.instances ? new THREE.InstancedMesh(g, mat, b.instances.matrices.length) : new THREE.Mesh(g, mat);
+      if (b.instances) {
+        b.instances.matrices.forEach((matrix, i) => { m.setMatrixAt(i, matrix); m.setColorAt(i, new THREE.Color(...b.instances.colors[i])); });
+        m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true;
+        m.computeBoundingSphere();
+      }
       m.name = name + '_' + b.mk + (b.bk === 'core' ? '' : '_' + b.bk);
       m.castShadow = true; m.receiveShadow = true;
+      if (this.night) m.userData.noMerge = true;
       if (b.bk === 'near') { m.userData.noMerge = true; m.userData.farHide = { x: this.f.ox, z: this.f.oz, r: this.nearR }; }
       scene.add(m); meshes.push(m); calls.push(key);
       b.p = b.n = b.c = b.u = b.i = [];
@@ -590,7 +716,7 @@ export function holePoly(h) {
   if (!h.arch) return [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
   const n = HI ? 12 : 6, P = [[u0, v0], [u1, v0]];
   if (h.arch === 'circle') {   // ĐỢT 2: lỗ TRÒN (cửa hoa hồng/ô tròn) đường kính u1−u0, tâm giữa khung; bắt đầu từ điểm đáy
-    const r = w / 2, cu = u0 + r, cv = (v0 + v1) / 2, m = HI ? 32 : 16, C = [];
+    const r = w / 2, cu = u0 + r, cv = (v0 + v1) / 2, m = h.segments ?? (HI ? 32 : 16), C = [];
     for (let i = 0; i < m; i++) { const t = -Math.PI / 2 + i / m * Math.PI * 2; C.push([cu + r * Math.cos(t), cv + r * Math.sin(t)]); }
     return C;
   }
@@ -820,7 +946,7 @@ export function gableRoof(B, x0, z0, x1, z1, y, { pitch = 0.55, over = 0.5, matK
 // MÁI ĐÌNH/ĐỀN VIỆT (mái chảy 4 dốc, ĐAO CONG góc): hình chữ nhật chân mái [x0,x1]×[z0,z1] ở cốt y (trước đua), nóc dọc trục
 // dài. rise: cao nóc; over: đua; lift: góc đao cong lên (m); flare: đao vươn chéo ra (m); sag: độ võng mặt mái; ridgeK: tỉ lệ
 // nóc / chiều dài (mái hông đình ~0,45–0,6). Trả điểm nóc + 4 góc đao (để gắn bờ nóc/bờ dải/hoa văn).
-export function vnRoof(B, x0, z0, x1, z1, y, { rise = null, over = 1.0, lift = 0.7, flare = 0.6, sag = 0.18, ridgeK = 0.5, matKey = 'tileVN', color = COL.tileOld, under = COL.woodDark, ns = seg(14), nt = seg(6), thick = 0.16 } = {}) {
+export function vnRoof(B, x0, z0, x1, z1, y, { rise = null, over = 1.0, lift = 0.7, flare = 0.6, sag = 0.18, ridgeK = 0.5, matKey = 'tileVN', color = COL.tileOld, under = COL.woodDark, ns = seg(14), nt = seg(6), thick = 0.16, large = false } = {}) {
   const keep = B.mk;
   const X0 = x0 - over, X1 = x1 + over, Z0 = z0 - over, Z1 = z1 + over, ax = (X1 - X0) >= (Z1 - Z0);
   const L = ax ? X1 - X0 : Z1 - Z0, Wd = ax ? Z1 - Z0 : X1 - X0;
@@ -859,10 +985,22 @@ export function vnRoof(B, x0, z0, x1, z1, y, { rise = null, over = 1.0, lift = 0
       B.poly(Q);
     };
     B.mat(matKey).color(color);
-    for (let k = 0; k < nt; k++) for (let j = 0; j < ns; j++) emit([rings[k][j], rings[k][j + 1], rings[k + 1][j + 1], rings[k + 1][j]], true);
+    for (let k = 0; k < nt; k++) for (let j = 0; j < ns; j++) {
+      if (large) {
+        const t = (k + 0.5) / nt, p = rings[k][j];
+        const aged = mixc(color, 0xb2ae87, 0.12 * hash2(p[0] * 0.6, p[2] * 0.6));
+        B.color(shade(aged, 0.62 + 0.38 * Math.pow(t, 0.45)));
+      }
+      emit([rings[k][j], rings[k][j + 1], rings[k + 1][j + 1], rings[k + 1][j]], true);
+    }
     // mặt dưới (gỗ/rui tối) + bìa mái dày
-    B.mat('wood').color(under);
-    for (let k = 0; k < nt; k++) for (let j = 0; j < ns; j++) emit([under2[k][j], under2[k][j + 1], under2[k + 1][j + 1], under2[k + 1][j]], false);
+    B.mat('wood').color(large ? shade(under, 0.82) : under);
+    if (large) {
+      // Only the visible eave silhouette needs the fine subdivision underneath.
+      for (let k = 0; k < 2; k++) for (let j = 0; j < ns; j++) emit([
+        surf(i, j / ns, k / 2, -thick), surf(i, (j + 1) / ns, k / 2, -thick),
+        surf(i, (j + 1) / ns, (k + 1) / 2, -thick), surf(i, j / ns, (k + 1) / 2, -thick)], false);
+    } else for (let k = 0; k < nt; k++) for (let j = 0; j < ns; j++) emit([under2[k][j], under2[k][j + 1], under2[k + 1][j + 1], under2[k + 1][j]], false);
     for (let j = 0; j < ns; j++) {
       const a = rings[0][j], b = rings[0][j + 1], a2 = under2[0][j], b2 = under2[0][j + 1];
       const q = [a2, b2, b, a], fn = cross(sub3(q[1], q[0]), sub3(q[3], q[0])), mid = [(a[0] + b[0]) / 2 - cx, 0, (a[2] + b[2]) / 2 - cz];
@@ -875,7 +1013,7 @@ export function vnRoof(B, x0, z0, x1, z1, y, { rise = null, over = 1.0, lift = 0
 }
 // BỜ NÓC + BỜ DẢI + ĐAO (đắp vữa) cho mái vnRoof: rộng w, cao h; đầu nóc "kìm" cuộn; giữa nóc mặt nguyệt (lưỡng long chầu nguyệt
 // cách điệu: đĩa + lửa + 2 thân rồng ống uốn S). Màu vữa xám/ngói.
-export function vnRidge(B, roof, { w = 0.35, h = 0.45, color = 0x8c8478, dragons = HI, pearl = true, curls = true, pearlScale = 1, pearlColor = 0xb59a5a } = {}) {
+export function vnRidge(B, roof, { w = 0.35, h = 0.45, color = 0x8c8478, dragons = HI, pearl = true, curls = true, pearlScale = 1, pearlColor = 0xb59a5a, hipSegments = seg(8) } = {}) {
   const keep = B.mk; B.mat('stucco').color(color);
   const { R0, R1, yr } = roof;
   const dx = R1[0] - R0[0], dz = R1[2] - R0[2], L = Math.hypot(dx, dz);
@@ -883,7 +1021,7 @@ export function vnRidge(B, roof, { w = 0.35, h = 0.45, color = 0x8c8478, dragons
   if (L > 0.1) B.box((R0[0] + R1[0]) / 2, yr + h / 2 - 0.08, (R0[2] + R1[2]) / 2, L + w, h, w, { ry });
   // bờ dải theo 4 đường hông (từ góc đao lên đầu nóc)
   for (let i = 0; i < 4; i++) {
-    const pts = []; const n = seg(8);
+    const pts = []; const n = hipSegments;
     for (let k = 0; k <= n; k++) { const p = roof.surf(i, 0, k / n, 0.12); pts.push(p); }
     B.tube(pts, w * 0.42, 4);
     if (curls) {   // đao: ống cong vút lên ở góc
@@ -1179,4 +1317,127 @@ export function bell(B, x, z, yb, h, { matKey = 'bronze', color = COL.bronze } =
   B.lathe(x, z, [[0.06, yb + h], [0.06, yb + h * 1.15]], 6);
   B.mat(keep);
   return B;
+}
+
+// A10 ornament sheet: our own Bắc Bộ dragon drawing, lotus tile end and official
+// name. Alpha cutouts and the name share one material; no downloaded artwork.
+const _templeSheets = new Map();
+export function templeAtlas(title, { sub = '' } = {}) {
+  const id = title + '|' + sub;
+  if (_templeSheets.has(id)) return _templeSheets.get(id);
+  const tex = canvasTex('lm_temple|' + id, 512, 512, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = '#622a20'; g.fillRect(2, 2, 508, 120);
+    g.strokeStyle = '#c8aa6e'; g.lineWidth = 3; g.strokeRect(8, 8, 496, 108);
+    g.fillStyle = '#f5db99'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    let fs = sub ? 40 : 48;
+    do { g.font = `bold ${fs}px "Times New Roman", Georgia, serif`; if (g.measureText(title).width <= 470) break; fs--; } while (fs > 12);
+    const mt = g.measureText(title), ah = mt.actualBoundingBoxAscent, dh = mt.actualBoundingBoxDescent;
+    g.fillText(title, 256, (sub ? 48 : 62) + (ah - dh) / 2);
+    if (sub) { g.font = '16px "Times New Roman", Georgia, serif'; g.fillText(sub, 256, 96, 470); }
+    g.save(); g.translate(0, 128);
+    // A long sinuous body with a raised neck, open muzzle, antler horns and a
+    // flame tail. Relief highlights follow the drawing, never a rectangular card.
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    const body = () => { g.beginPath(); g.moveTo(22, 210); g.bezierCurveTo(75, 226, 66, 144, 113, 156);
+      g.bezierCurveTo(157, 172, 163, 227, 221, 192); g.bezierCurveTo(266, 163, 241, 123, 295, 149);
+      g.bezierCurveTo(352, 177, 330, 79, 378, 92); };
+    body(); g.strokeStyle = '#685e4c'; g.lineWidth = 30; g.stroke();
+    body(); g.strokeStyle = '#c3b68f'; g.lineWidth = 21; g.stroke();
+    body(); g.strokeStyle = '#e3d2a2'; g.lineWidth = 5; g.stroke();
+    // Head and curling beard. Teeth and eye have enough separation at phone size.
+    g.fillStyle = '#c3b68f'; g.beginPath();g.moveTo(356,113);g.lineTo(368,70);g.lineTo(391,61);
+    g.lineTo(411,77);g.lineTo(454,80);g.lineTo(468,91);g.lineTo(421,101);g.lineTo(444,115);
+    g.lineTo(421,123);g.lineTo(395,102);g.lineTo(379,128);g.closePath();g.fill();
+    g.strokeStyle = '#d8c997';g.lineWidth = 7;g.beginPath();g.moveTo(377,78);g.lineTo(363,43);g.lineTo(374,23);
+    g.moveTo(365,49);g.lineTo(346,39);g.moveTo(392,67);g.lineTo(406,32);g.lineTo(425,22);g.moveTo(405,37);g.lineTo(399,20);g.stroke();
+    g.fillStyle='#453e32';g.beginPath();g.ellipse(402,82,5,4,0,0,Math.PI*2);g.fill();
+    g.strokeStyle='#e3d2a2';g.lineWidth=3;g.beginPath();g.moveTo(437,95);g.bezierCurveTo(480,98,493,65,479,60);
+    g.moveTo(399,117);g.bezierCurveTo(443,158,472,144,476,126);g.stroke();
+    // Dorsal fins, two clawed feet and a flicked tail.
+    g.fillStyle='#c3b68f';
+    for(const [x,y] of [[88,160],[122,163],[157,190],[194,200],[234,180],[267,148],[302,151],[336,128]]){
+      g.beginPath();g.moveTo(x-9,y);g.lineTo(x-8,y-23);g.lineTo(x+11,y-5);g.closePath();g.fill();
+    }
+    g.strokeStyle='#c3b68f';g.lineWidth=8;
+    for(const [x,y,dx] of [[192,198,-15],[311,157,24]]){g.beginPath();g.moveTo(x,y);g.lineTo(x+dx,y+24);g.lineTo(x+dx+22,y+23);g.stroke();
+      for(let j=0;j<3;j++){g.beginPath();g.moveTo(x+dx+12+j*5,y+23);g.lineTo(x+dx+6+j*8,y+35);g.stroke();}}
+    g.lineWidth=5;g.beginPath();g.moveTo(37,210);g.bezierCurveTo(3,190,43,183,21,163);g.stroke();
+    g.restore();
+    // Circular end of a fired clay tile, lotus stamp with six petals.
+    g.fillStyle='#a7714f';g.beginPath();g.arc(64,448,59,0,Math.PI*2);g.fill();
+    g.strokeStyle='#633d2d';g.lineWidth=5;g.beginPath();g.arc(64,448,52,0,Math.PI*2);g.stroke();
+    g.fillStyle='#cf9b6a';for(let j=0;j<6;j++){const a=j*Math.PI/3;g.beginPath();g.ellipse(64+Math.cos(a)*23,448+Math.sin(a)*23,18,9,a,0,Math.PI*2);g.fill();}
+    g.fillStyle='#79503b';g.beginPath();g.arc(64,448,10,0,Math.PI*2);g.fill();
+    g.fillStyle='#a36b4b';g.fillRect(140,392,108,112);
+  }, { repeat: false });
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true, map: tex, alphaTest: 0.45, side: THREE.DoubleSide });
+  m.name = 'lm_temple_detail';
+  const sheet = { material: m, sign: [[0,0.76],[1,0.76],[1,1],[0,1]], dragon: [[0,0.25],[1,0.25],[1,0.75],[0,0.75]] };
+  _templeSheets.set(id, sheet); return sheet;
+}
+
+let _dragonCard = null;
+export function ridgeDragons(B, roof, sheet, { width = 3.0, height = 1.5, y = 0.5, instanced = false } = {}) {
+  const keep = B.mk, c = B.c, e = B.emission;
+  const { R0, R1, yr } = roof, ry = Math.atan2(-(R1[2]-R0[2]),R1[0]-R0[0]);
+  const L = Math.hypot(R1[0]-R0[0],R1[2]-R0[2]), w = Math.min(width, L * 0.38);
+  B.push().translate((R0[0]+R1[0])/2,yr+y,(R0[2]+R1[2])/2).rotateY(ry);
+  if (instanced) {
+    if (!_dragonCard) {
+      _dragonCard = new Builder(); _dragonCard.ao = false;
+      _dragonCard.color(0xffffff).quad([-.5,0,0],[.5,0,0],[.5,1,0],[-.5,1,0],sheet.dragon);
+    }
+    B.instances('ridgeOrnaments',_dragonCard,[-1,1].map(s=>({p:[s*(.38+w/2),0,0],ry:s>0?Math.PI:0,scale:[w,height,1]})),sheet.material);
+    B.pop(); B.mk=keep; B.c=c; B.light(e); return B;
+  }
+  B.use('templeDetail',sheet.material).color(0xffffff).light(0);
+  for(const s of [-1,1]) {
+    const x0 = s * 0.38, x1 = s * (0.38+w);
+    // Drawing's head is at +u: reverse on the right to face the central pearl.
+    const uv = s < 0 ? sheet.dragon : sheet.dragon.map(([u,v])=>[1-u,v]);
+    const a = Math.min(x0,x1), b = Math.max(x0,x1);
+    B.quad([a,0,0],[b,0,0],[b,height,0],[a,height,0],uv);
+  }
+  B.pop();B.mk=keep;B.c=c;B.light(e);return B;
+}
+
+export function lantern(B, x, z, top, { size = 1, matKey = 'wood', frameKey = 'stucco' } = {}) {
+  const keep=B.mk,c=B.c,e=B.emission,n=HI?8:6;
+  const r=0.29*size,y=top-0.78*size;
+  const panel=(a,b,c,d)=>B.quad(b,a,d,c); // outward face of each rim/rib
+  B.mat(frameKey).color(0x574b36).box(x,top-.08*size,z,.018*size,.16*size,.018*size,{skip:['top','bottom']});
+  B.mat(matKey).color(0xffcc7a).light(0.9);
+  B.lathe(x,z,[[r*.5,y],[r,y+.22*size],[r*.92,y+.47*size],[r*.5,y+.62*size]],n);
+  B.light(0).mat(frameKey).color(0x8e3522);
+  // The folded rims and ribs are relief strips, not separate closed cylinders.
+  for(let j=0;j<n;j++){
+    const a=j*Math.PI*2/n,b=(j+1)*Math.PI*2/n;
+    for(const yy of [y,y+.62*size])panel([x+Math.cos(a)*r*.55,yy,z+Math.sin(a)*r*.55],[x+Math.cos(b)*r*.55,yy,z+Math.sin(b)*r*.55],[x+Math.cos(b)*r*.55,yy+.035*size,z+Math.sin(b)*r*.55],[x+Math.cos(a)*r*.55,yy+.035*size,z+Math.sin(a)*r*.55]);
+    if(j%2===0){const tx=-Math.sin(a)*.012*size,tz=Math.cos(a)*.012*size;
+      const p=[[r*.51,y],[r*1.01,y+.22*size],[r*.93,y+.47*size],[r*.51,y+.62*size]];
+      for(let k=0;k<p.length-1;k++){const [r0,y0]=p[k],[r1,y1]=p[k+1];panel([x+Math.cos(a)*r0-tx,y0,z+Math.sin(a)*r0-tz],[x+Math.cos(a)*r0+tx,y0,z+Math.sin(a)*r0+tz],[x+Math.cos(a)*r1+tx,y1,z+Math.sin(a)*r1+tz],[x+Math.cos(a)*r1-tx,y1,z+Math.sin(a)*r1-tz]);}}
+  }
+  B.color(0xb78d47).box(x,y-.14*size,z,.035*size,.22*size,.035*size,{skip:['top','bottom']});
+  B.mk=keep;B.c=c;B.light(e);return B;
+}
+
+let _tileEnd = null;
+export function roofTileInstances(B, roof, sheet, { pitch = HI ? 0.65 : 1.25, edges = [2] } = {}) {
+  if (!_tileEnd) {
+    const P = new Builder(); P.ao=false; P.mat('flat').color(0xffffff);
+    const r=.135,n=5;
+    for(let i=0;i<n;i++){
+      const a=i*Math.PI/n,b=(i+1)*Math.PI/n;
+      P.quad([r*Math.cos(a),r*Math.sin(a),-.3],[r*Math.cos(b),r*Math.sin(b),-.3],[r*Math.cos(b),r*Math.sin(b),0],[r*Math.cos(a),r*Math.sin(a),0],[[.28,.02],[.48,.02],[.48,.23],[.28,.23]]);
+      const uv=(t)=>[(64+Math.cos(t)*58)/512,1-(448-Math.sin(t)*58)/512];
+      P.poly([[0,0,.002],[r*Math.cos(a),r*Math.sin(a),.002],[r*Math.cos(b),r*Math.sin(b),.002]],[[.125,.125],uv(a),uv(b)]);
+    }
+    _tileEnd=P;
+  }
+  const poses=[];
+  for(const i of edges){const a=roof.surf(i,0,0),b=roof.surf(i,1,0),n=Math.max(2,Math.floor(Math.hypot(b[0]-a[0],b[2]-a[2])/pitch));
+    for(let j=1;j<n;j++){const s=j/n,p=roof.surf(i,s,0,.015),q=roof.surf(i,s,.04,.015),dx=p[0]-q[0],dz=p[2]-q[2];
+      poses.push({p,ry:Math.atan2(dx,dz),rx:Math.atan2(q[1]-p[1],Math.hypot(dx,dz)),color:shade(0xffffff,.83+hash2(j,i)*.17)});}}
+  return B.instances('tileEnds',_tileEnd,poses,sheet.material);
 }
