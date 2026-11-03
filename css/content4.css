@@ -15,3 +15,5 @@ body.d4-photograph #scene { filter:var(--d4-photo-filter,none); }
 .dot3q-book.pc-kit button[aria-pressed="true"] { color:var(--pc-color-deep); background:var(--pc-color-sun); border-color:var(--pc-color-sun); }
 .dot3q-book.pc-kit .dot3q-step, .dot3q-book.pc-kit .dot3q-status { color:var(--pc-color-muted); }
 .dot3q-book.pc-kit .dot3q-quest-card { border-left:1px solid var(--pc-color-line); }
+/* A4F: tên địa danh trên thẻ Hộ chiếu dùng chữ kem, không còn chữ tối trên nền teal (~1.5:1). */
+.dot3q-book.pc-kit .dot3q-quest-card h3, .dot3q-book.pc-kit .dot3q-quest-card p { color:var(--pc-color-cream); }
