@@ -6,13 +6,13 @@
 // Mỗi dòng: [regex thương hiệu, từ chung thay thế]. Đặt regex "tham lam"/cụ thể hơn lên trước. Từ thay '' = XOÁ phần khớp,
 // giữ phần còn lại (vd "NHÔM KÍNH XINGFA" → "NHÔM KÍNH").
 export const BRAND_MAP = [
-  // A5: tên từng nằm trong nhóm/comment cũng phải được chặn trên biển lúc chạy.
+  // A5: tên từng nằm trong nhóm/comment cũng phải được chặn trên biển lúc chạy. Tên giống tên người (Dung Hưng, Cảnh Loan,
+  // Duy Hào, Trần Kiên, Hoàng Huy, Oto Xanh) KHÔNG để ở đây: isBrand() cũng chạy trên biệt danh chat (textfilter.checkNickname);
+  // chúng nằm ở tools/data/brand_denylist_extra.json (chỉ CI grep đọc).
   [/\bFIVE ?STAR\b.*/i, 'NHÀ HÀNG'],
   [/\bHP ?BBQ\b.*/i, 'QUÁN NƯỚNG'],
-  [/(?<![\p{L}\p{M}\p{N}])(DUNG HƯNG|CẢNH LOAN|DUY HÀO)(?![\p{L}\p{M}\p{N}]).*/iu, 'ĐIỆN MÁY'],
-  [/(?<![\p{L}\p{M}\p{N}])(TRẦN KIÊN|OTO XANH)(?![\p{L}\p{M}\p{N}]).*/iu, 'GARA Ô TÔ'],
   [/(?<![\p{L}\p{M}\p{N}])THIÊN LỘC AUDIO(?![\p{L}\p{M}\p{N}]).*/iu, 'THIẾT BỊ ÂM THANH'],
-  [/(?<![\p{L}\p{M}\p{N}])(VICTORY BUILDING|HOÀNG HUY)(?![\p{L}\p{M}\p{N}]).*/iu, 'VĂN PHÒNG'],
+  [/(?<![\p{L}\p{M}\p{N}])(VICTORY BUILDING)(?![\p{L}\p{M}\p{N}]).*/iu, 'VĂN PHÒNG'],
   [/\bNORTH HOTEL\b.*/i, 'KHÁCH SẠN'],
   [/\b(EXIM|VCB)\b.*/i, 'NGÂN HÀNG'],
   // ngân hàng / bảo hiểm / chứng khoán

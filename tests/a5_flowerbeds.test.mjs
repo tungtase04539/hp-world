@@ -105,3 +105,15 @@ test('đổi tên vẫn giữ nhận diện công sở/ngân hàng và giàn gi�
   const { heroProgOfName } = await import('../js/herokit.js');
   for (const name of ['tb_hospital', 'tb_hospital_thap', 'congty_taichinh_hd_villa', 'tb_congty_taichinh_ntp', 'cb_congty_taichinh_dbp', 'dl_congty_taichinh_villa', 'electronics_lkt', 'thuongmai_venho']) assert.equal(heroProgOfName(name), 0, name);
 });
+
+test('biệt danh giống tên người trùng tên cửa hàng vẫn hợp lệ (brands.js không chặn tên thường)', async () => {
+  const { checkNickname } = await import('../js/shared/textfilter.js');
+  const { isBrand } = await import('../js/brands.js');
+  for (const name of ['Hoàng Huy', 'Trần Kiên', 'Duy Hào', 'Cảnh Loan', 'Dung Hưng', 'Thiên Lộc', 'Hoàng Huy 2k', 'Oto Xanh']) {
+    assert.equal(isBrand(name), false, `isBrand(${name})`);
+    assert.equal(checkNickname(name).ok, true, `checkNickname(${name})`);
+  }
+  for (const name of ['DUNG HƯNG', 'HOÀNG HUY', 'CẢNH LOAN']) {
+    assert.ok(brandHits(`// ${name} từng là nhóm`).length > 0, `grep CI vẫn bắt ${name}`);
+  }
+});
