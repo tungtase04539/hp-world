@@ -1929,6 +1929,17 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-11-03 (J5, pano_355 — chặn nghiệm thu rào):** WIP 4f30e5a9 có bộ lọc trong `js/parcels.js`
+  ngoài danh sách file được phép của lượt J5 hiện tại. Nó bỏ hai polyline sắt:
+  `(84.98,-257.51)→(98.03,-257.20)` và `(60.70,-258.10)→(83.19,-257.56)`.
+  Vùng mặt tiền khách sạn x[45,92], z[-286,-249] không còn rào, nhưng lọc cả polyline còn bỏ nhầm đoạn bệnh viện
+  `x=92..98.03` (điểm cắt `(92,-257.343)`), nên test mới kiểm GIAO CẢ ĐOẠN và đối chứng bệnh viện phát hiện lỗi.
+  Chưa sửa runtime ngoài allowlist; không che lỗi bằng test chỉ xét trung điểm như lượt trước.
+  Không có `tools/osm_landuse.json` trong checkout chính lẫn archive base: chưa thể chứng minh `gen_landuse` tái tạo
+  byte gốc, vì vậy KHÔNG sinh `landuse_data.js`. Đề xuất owner pipeline: chứng minh input gốc; đổi CAMPUS → PLAZA
+  chỉ ở sân khách sạn bằng mask có điều kiện; sinh lại parcel/buildings/hero theo chuỗi, giữ rào bên bệnh viện.
+  Nếu giữ giải pháp runtime: cắt tại ranh giới mặt tiền, giữ phần ngoài; không xoá cả run, không lọc theo midpoint.
+
 - **2026-11-03 (J5, Hồ Sen pano_320 — mật độ):** giữ bộ lọc cục bộ ở `panoBlocked` cho các đoạn
   (-33,1069)→(13,1065)→(56,1053) và (-20,1146)→(-75,1062), bề ngang kiểm 18 m mỗi bên, bbox
   x[-100,55], z[1018,1155]. Nó áp cả cây phố/ngõ/sân và cây cell lúc build, không đổi trọng số loài toàn thành phố.
@@ -5475,8 +5486,9 @@ Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn;
     chính diện quảng trường", 214 "nhà điều hành công trường", 224/426 cao ốc "ven quảng trường" từng thành khuôn viên rào);
     loại "mạnh" lưỡng lự có "khách sạn" mà không chữ tường/rào/cổng/sân → khuôn viên KHÔNG rào (356 h270 "bệnh viện/khách
     sạn"). Đổi 6 nhà + 3 dãy tường (quanh (30,−43) và (−1093,115-132)). Rào sắt trước khách sạn 355 h225 KHÔNG do vùng biệt
-    thự mà do lớp đất OSM CAMPUS (khuôn viên Bệnh viện Phụ sản phủ cả mặt tiền khách sạn, `why = 'lu'`, nLu 3/3) — chưa sửa:
-    cần lớp bằng chứng "sân trước thoáng" từ pano (khách sạn/văn phòng không rào) đè lớp đất. KHÔNG làm:
+    thự mà do lớp đất OSM CAMPUS (khuôn viên Bệnh viện Phụ sản phủ cả mặt tiền khách sạn, `why = 'lu'`, nLu 3/3).
+    Cập nhật J5 03/11: WIP bỏ rào runtime nhưng xoá quá biên bệnh viện 6,03 m; kiểm thử mới chặn nghiệm thu.
+    Sửa nguồn cần lớp bằng chứng "sân trước thoáng" đè CAMPUS; hiện thiếu osm_landuse.json, chưa được sinh dữ liệu. KHÔNG làm:
     trần vùng → prior Bayes (cố ý theo AUDIT3 ≤ 0,15; nhóm A chấm tốt ở HXH/CCL/ĐTH), chia mesh tường theo ô (thêm draw call > lợi
     81 k tam giác), bộ trệt không biển cho CIVIC/VILLA/PK ≠ 0 (renderer W3-C — cờ dữ liệu đã có). **Số đo lượt 4:** 44.904 → 44.941 nhà (b64 1.519.544 B), 425 → 406 dãy tường (hàng rào sắt 5,21 km, tường rào 0,35, rào tôn
     0,81, tường lô 0,38), 197 → 188 cổng; lúc chạy 366 dãy / 158 cổng / 77 k tam giác / ~40-45 ms. PERF A/B giữ khoá 1 lượt (B A B A,

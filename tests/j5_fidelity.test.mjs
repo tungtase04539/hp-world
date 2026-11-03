@@ -5,7 +5,7 @@ import { RB_B64, RB_PARCELS } from '../js/buildings_real.js';
 import { loadFacadeFP, mapFacadeFP, makeCaster } from '../tools/gen_facade_fp.mjs';
 import { plantStreetTrees } from '../js/trees.js';
 import { ROADS_DT } from '../js/mapdata.js';
-import { filterParcelWalls, HOTEL_FRONTAGE, PWALL } from '../js/parcels.js';
+import * as parcels from '../js/parcels.js';
 
 const FP = loadFacadeFP();
 assert.ok(FP, 'Materialize the committed audit/facade_fp.json in sparse checkouts');
@@ -75,14 +75,29 @@ test('J5 320: no more than two nearby tree sites; every control keeps its base c
   ]) assert.ok(near(x, z) >= base, `pano_${pano}: retain >= ${base} base tree sites`);
 });
 
-test('J5 hotel frontage has no campus fence segments', () => {
-  const walls = filterParcelWalls(RB_PARCELS.walls);
-  for (const w of walls) {
-    if ((w[0] | 0) !== PWALL.FENCE) continue;
-    for (let i = 2; i + 3 < w.length; i += 2) {
-      const mx = (w[i] + w[i + 2]) / 2, mz = (w[i + 1] + w[i + 3]) / 2;
-      assert.ok(!(mx >= HOTEL_FRONTAGE.x0 && mx <= HOTEL_FRONTAGE.x1 && mz >= HOTEL_FRONTAGE.z0 && mz <= HOTEL_FRONTAGE.z1), `fence at ${mx},${mz}`);
+test('J5 355: no fence crosses the hotel frontage and hospital controls remain', () => {
+  const hotel = { x0: 45, x1: 92, z0: -286, z1: -249 };
+  const walls = parcels.filterParcelWalls?.(RB_PARCELS.walls) ?? RB_PARCELS.walls;
+  const intersects = (ax, az, bx, bz, box) => {
+    let lo = 0, hi = 1;
+    for (const [a, d, min, max] of [[ax, bx - ax, box.x0, box.x1], [az, bz - az, box.z0, box.z1]]) {
+      if (Math.abs(d) < 1e-9) { if (a < min || a > max) return false; continue; }
+      const t0 = (min - a) / d, t1 = (max - a) / d;
+      lo = Math.max(lo, Math.min(t0, t1)); hi = Math.min(hi, Math.max(t0, t1));
+      if (lo > hi) return false;
     }
+    return true;
+  };
+  const touches = (w, box) => {
+    for (let i = 2; i + 3 < w.length; i += 2) if (intersects(w[i], w[i + 1], w[i + 2], w[i + 3], box)) return true;
+    return false;
+  };
+  assert.ok(RB_PARCELS.walls.some(w => w[0] === parcels.PWALL.FENCE && touches(w, hotel)), 'fixture includes the erroneous campus fence');
+  for (const w of walls) {
+    if (w[0] === parcels.PWALL.FENCE) assert.equal(touches(w, hotel), false, 'test the whole segment, not just its midpoint');
   }
+  const hospital = RB_PARCELS.walls.filter(w => w[0] === parcels.PWALL.FENCE && touches(w, { x0: 93, x1: 180, z0: -330, z1: -180 }));
+  assert.ok(hospital.length > 0, 'hospital control must contain fences');
+  for (const w of hospital) assert.ok(walls.includes(w), 'hospital fence retained verbatim');
 });
 
