@@ -7,9 +7,9 @@ test('G6: the pixel floor is capped at 1.45 and scales every ribbon vertex with 
  const m=mesh.kiteMaterial(null),shader={uniforms:{},vertexShader:THREE.ShaderLib.lambert.vertexShader,fragmentShader:THREE.ShaderLib.lambert.fragmentShader};m.material.onBeforeCompile(shader);
  assert.match(shader.vertexShader,/if\(kiteGlow < 0.5\) transformed \*= uKitePaperScale/);assert.doesNotMatch(shader.vertexShader,/transformed.y \+= uKiteTailAnchor/);m.material.dispose();
 });
-test('G6: the amber core has energy one and covers the paper rather than adding white',()=>{
+test('G6/H4: the amber core covers paper and survives the HDR exposure path',()=>{
  const m=mesh.kiteMaterial(null),shader={uniforms:{},vertexShader:THREE.ShaderLib.lambert.vertexShader,fragmentShader:THREE.ShaderLib.lambert.fragmentShader};m.material.onBeforeCompile(shader);
- assert.match(shader.fragmentShader,/vKiteGlow>1.5\?1.0:/);assert.match(shader.fragmentShader,/vec3\(1.0, 0.62, 0.22\)/);assert.match(shader.fragmentShader,/vec4\(warm\*energy\*fade,core\*fade\)/);m.material.dispose();
+ assert.match(shader.fragmentShader,/float energy=mix\(exp\(-r\*r\*24.\)\*\.85,1.0,core\)/);assert.match(shader.fragmentShader,/vec3\(1.0, 0.55, 0.16\)/);assert.match(shader.fragmentShader,/vec4\(warm\*energy\*fade,core\*fade\)/);m.material.dispose();
 });
 test('G6: low tiers have a daytime contrast floor without changing high-tier or night endpoints',()=>{
  const s=mesh.createKiteString();for(const tier of [0,1]){mesh.styleKiteString(s.material,0,tier);assert.equal(s.material.color.getHexString(),'a89a80');assert.equal(s.material.opacity,.72);mesh.styleKiteString(s.material,1,tier);assert.equal(s.material.color.getHexString(),'6b6359');assert.ok(Math.abs(s.material.opacity-.55*.6/.84)<1e-9);}

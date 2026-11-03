@@ -597,3 +597,520 @@ Tệp thay đổi (22):
 - Claude cần kiểm TIER1/3 với GPU thật: tay/spool trước ngực, mép giấy/độ dài đuôi, core amber/bloom và chuyển động bước chân. Kiểm điện thoại thật dọc/ngang, native holds/cancel/rotation, toast khi loading bị giữ. Chạy fishing hold J12a nguyên bản sau ghép, server kite lease/LIFE2 khi có dependencies. Không dùng thời gian khung trong hộp để tối ưu.
 
 STATUS: NO-GO: thiếu test fishing hold J12a trên cây được giao và PGlite cho test server; lỗi mặt nước nền còn che avatar ở một số góc, cần Claude kiểm trên GPU thật trước khi ghép.
+
+## J12bH — camera liên tục, cuộn tre, tay kẹp và cây thật (01/11/2026)
+
+Đã sửa đủ tám hạng mục trong phạm vi mã và kiểm chứng của hộp:
+29 hồi quy mới đạt, 0 lỗi root mới, camera đúng cap, màu đèn đủ bốn TIER,
+tay/cuộn đọc được và 0 vướng/3 phút ở cả ba seed opera. Vòng câu cá thực
+vẫn bắt được cá và cast lại sau chuyển hệ. Nhánh sẵn sàng cho vòng kiểm
+host được liệt kê ở cuối; giới hạn full asset/server được ghi riêng,
+không coi là đã nghiệm thu trên GPU thật.
+
+### Nền, phương pháp và phạm vi
+
+Hộp nhận cây `095e332 base`, được giao là bản sao int/J12bG
+(`a493d177`, đã ghép J12aF). Object `a493d177` không được mang vào hộp;
+mọi số **trước** dưới đây chạy trên chính cây đầu vào `095e332`, không
+suy từ ảnh hoặc số của một nhánh khác. `base.json` ghi việc này.
+Baseline đã được lưu riêng ở `/work/j12bh-base`; các bài hồi quy mới
+chạy lại trên nguồn đó. Không sửa `character.js`, `n1_character.js`,
+nhánh fishing `poseHold`, main, renderer chung, cây cảnh hoặc nước.
+
+Chỉ dùng gió sản xuất `kiteWind`, preset clear tự nhiên, đồng hồ thủ công
+khi cần so từng khung. Ảnh ngày 10:00, đêm 21:00; không gọi QA wind,
+không đổi tốc độ/hướng gió để lấy ảnh. Driver tạm dừng RAF, tiến session bằng đồng hồ thủ công rồi cho ba frame
+native vẽ trạng thái đó; sau teleport phải snap cả target smoothing của
+main và orbit driver trước khi đo launch. Không đổi geometry nước/cây
+hoặc giấu asset để lấy ảnh. Bước mô phỏng 1/60 s không phải
+thời gian dựng khung của SwiftShader. Không có phép đo hay kết luận FPS.
+Các probe màu dùng chính shader diều và pipeline direct/HDR + bloom/FinalPass;
+chúng tách màu vật liệu khỏi nền để lấy mẫu pixel có thể lặp lại.
+
+Bằng chứng ngoài repo: `/work/evidence/j12bH/`. Các helper chạy được nằm
+trong `tests/`; gói evidence chỉ chứa ảnh, JSON và log, khoảng **30.6 MB**
+trước nén, dưới trần50 MB. `final-audit.json` ghi kiểm file và phạm vi.
+Ảnh và suite được liệt kê bên dưới.
+
+### Từng lỗi, thay đổi và hồi quy đỏ/xanh
+
+| Mục | Nguyên nhân đã kiểm | Thay đổi | Trước → sau |
+|---|---|---|---|
+| 1. Landscape giật | Chọn hai slot theo projected.y trước correction, giao khoảng góc đổi nhánh | Một slot dưới strip: kymax=.42, kmin=.05; quaternion offset lưu qua khung, ease=1−exp(−6dt), cap tổng 6°; cap cả yaw boom | 600 khung tự nhiên: **30.483° → 1.126°** lớn nhất; 0 khung dưới HUD sau sửa |
+| 2. Whip lúc phóng | Aim/framing ghi đè ngay quaternion trước launch | Giữ quaternion đã hiển thị trước launch, slerp cuối framing ≤15° (landscape ≤6°) | Sweep yaw ở 20/30/60 Hz: portrait **40.187° → 15°**, 0 khung mất avatar sau sửa |
+| 3. Đi trong return/restore | relocation bị coi là đổi cảnh, cancel và restore(1); world xoá restorePending | relocation vẫn đi hết return/restore; chỉ teleport, mount, interior, photo, phone, activity, destroy dọn tức thì. Bước vị trí >3m phân biệt teleport với quãng đi bộ tích luỹ | W/A/S/D × return/restore × ba viewport × 20/30/60 Hz: **93–170° → ≤15°**, landscape ≤6° |
+| 4. Lõi đèn trắng | Màu cộng sáng và exposure/bloom cao làm lõi HDR mất sắc | TIER2/3 trộn giấy tối với warm=(1,.55,.16)×.6, tỷ lệ .7; bù exposure, tint trước ACES, halo HDR .32. TIER0 sprite có tâm alpha ấm, TIER1 core ấm; clamp giấy đêm | Probe TIER2/3 **(254,251,242) → (205,138,60)**; cả bốn TIER đạt R≥G≥B, G/R≤.75 |
+| 5. Cuộn như cốc trắng | Màu ngà, fill trắng chung; nắm ở giữa che band; gờ quá mảnh ở phone | Đúng palette gỗ/dây yêu cầu; vành tối trên side vertices; fill .085 nhân màu vertex; gờ rộng1cm; nắm đầu trục27cm, tâm cuộn cách palm11.5cm để lộ band | Palette/LOD/grip/fill đều đỏ ở nền, xanh sau sửa; 144/192/288/288 tam giác, một mesh; ảnh/crop phone ở dưới |
+| 6. Tay trái sau đầu | Target ngắn, stance40°, Idle kéo vai về sau; sway lái thêm vào hướng tay kẹp | Vai thật +.45m dọc hướng dây, clamp x≤.40, y=1.55+.25sin(pitch), z≥.42 trước giới hạn giải phẫu; stance25°, torso nghỉ ổn định; tay trái chỉ theo dây | z local khoảng **.247m → ≥.39m** trên N1 ngắn; contact<5cm; ảnh rear PC và portrait thấy tay/dây cạnh đầu |
+| 7a. Yaw cuối chuyến | Main lấy pState.yaw cũ sau khi bỏ pose | Gán pState.yaw=anchor.yaw mỗi frame và khi kết thúc; STATE mạng dùng cùng yaw | Test pState/anchor trước và sau endFlight: đỏ → xanh; không đổi protocol |
+| 7b. Tung ngoài tầm với | Lift đẩy wrist/palm ngoài tổng hai đoạn tay | Clamp wrist vào sphere arm+forearm−2cm, bù offset palm; hạ lift trước khi rút tay về; xuất contact khả đạt trước solve; toss10cm/tiến2cm | N1 nữ launch lệch **8.151cm → <.00003cm** trong fixture; nam/nữ/fallback đều<5cm, không kéo dài xương |
+| 8. Vướng cây opera | trunkNear(r3.5) biến mọi cây thành trụ rộng7m/cao9m, kể cả cây non; không phải lỗi bảng nhà/đường hoặc line collision | Query tán ellipsoid và thân từ kích thước cây runtime, grid dựng một lần khi launch; giữ nguy cơ với tán/thân thật và mái | Ba seed ×180s, session thật trên cả N1 nam/nữ: **9/7/2 → 0/0/0** |
+
+`regressions-before-final.log`: **29 bài, 28 đỏ/1 xanh** trên cây đầu vào.
+Bài launch portrait tại một yaw vốn đã dưới15°; sweep nhiều yaw mới tái hiện
+regression của mục2. Fixture thuần không tái hiện mất chân 175–549ms mà
+host ghi nhận; nó khóa thêm 0 khung mất avatar sau sửa, không nhận số host
+làm số đo của hộp. Hồi quy N1 giữ kiểm<5cm và vòng fishing→kite→fishing
+trực tiếp, không chèn setHold(null) để che lỗi chuyển hệ.
+
+### Góc camera theo từng khung
+
+Đơn vị °/khung; mỗi ô là **trước → sau**, lấy cực đại. Flight gồm 600 khung
+liên tiếp sau30 khung launch, gió clear ở10h. Sweep launch dùng bảy yaw
+từ−π tớiπ, bước20/30/60 Hz. Đi bộ thử cả W/A/S/D trong cả hai pha, tốc độ4m/s.
+Dấu làm tròn6.000/15.000 không che vượt cap: dung sai số học1e−6°.
+
+| Pha / tập đo | Portrait390×844 | Landscape844×390 | PC1280×720 |
+|---|---:|---:|---:|
+| Launch30, yaw ban đầu0 | 14.079 → 14.591 | 16.077 → 6.000 | 16.021 → 15.000 |
+| Launch30, sweep yaw/bước | 40.187 → 15.000 | 41.630 → 6.000 | 41.551 → 15.000 |
+| Flight600 | .776 → .821 | 30.483 → 1.126 | .833 → .833 |
+| Return khi đi bộ | 168.672 → 10.911 | 169.763 → 6.000 | 169.941 → 15.000 |
+| Restore khi đi bộ | 101.363 → 11.263 | 93.779 → 6.000 | 93.433 → 10.395 |
+
+Nguồn: `regressions-before-final.log`, `regressions-after-final.log`, JSON từng khung
+`camera-*.json`. Kiểm restore175° có thêm phép chiếu chân ở20/30/60 Hz:
+0 khung ngoài viewport; landscape kéo dài smoothstep khi góc orbit lớn
+để cap6° không làm hướng nhìn tụt sau vị trí camera.
+Drag camera chủ động vẫn được nhường1.5s như trước; các cap trên dành
+cho chuyển động tự động của diều, không khoá thao tác drag của người chơi.
+
+Kiểm thêm trong game đã tải N1 lite, cây/footprints/HUD thật và nguyên
+hàm updateCamera của main, bước1/60s. Mỗi viewport có30 khung launch,
+600 khung bay,60 khung return; dịch chuyển pState4m/s từ0.2s sau khi thu
+và tiếp tục qua restore để kích hoạt relocation. Đây là mô phỏng vị trí
+đi bộ; kiểm đủ bốn hướng và hai thời điểm bắt đầu nằm trong hồi quy ở trên.
+
+| Pha trong game | Portrait | Landscape | PC |
+|---|---:|---:|---:|
+| Launch30 | 13.889 | 6.000 | 15.000 |
+| Flight600 | .839 | 1.132 | .849 |
+| Return khi đi | 6.000 | 6.000 | 6.000 |
+| Restore khi đi | 2.111 | 4.353 | 5.013 |
+
+Cả ba viewport:0 khung mất avatar; landscape0 giao sail/HUD (kiểm cả
+margin16 CSSpx quanh tâm diều với DOM rect của strip, exit và place).
+DPR1 cho phép đo hình học trong game; bộ ảnh cuối dùng DPR3 đúng yêu cầu.
+Nguồn từng khung `browser-camera-phone.json`, `browser-camera-landscape.json`,
+`browser-camera-pc.json`; cả ba driver thoát0.
+
+### Màu đèn, giấy và cuộn
+
+Lấy pixel RGB8 qua WebGL thật, exposure4, HDR bloom strength.6,
+threshold1.06/4; mẫu giấy kem cùng điều kiện. TIER0/1 direct,
+TIER2/3 qua SceneAOPass/UnrealBloomPass/FinalPass.
+Bảng này là phép đo material/pipeline ở tâm pixel, không lấy màu từ JPEG.
+
+| TIER | Core trước | Core sau | G/R sau | Max giấy đêm sau /255 | Tam giác cuộn |
+|---|---|---|---:|---:|---:|
+| 0 | (255,255,207) | (255,140,41) | .549 | 186 | 144 |
+| 1 | (255,158,56) | (255,140,41) | .549 | 186 | 192 |
+| 2 | (254,251,242) | (205,138,60) | .673 | 186 | 288 |
+| 3 | (254,251,242) | (205,138,60) | .673 | 186 | 288 |
+
+Nguồn `before-lantern.json`, `after-lantern.json`, tám PNG tương ứng.
+Bốn TIER đều R≥G≥B, G/R≤.75; giấy .729≤.8.
+PNG crop từ cảnh đêm opera thật còn đo TIER1=(255,140,41),
+TIER3=(201,132,55), G/R=.549/.657 ở pixel tâm(24,24); xem
+`actual-night-core.json`. Cảnh TIER3 dùng avatar fallback vì thiếu full GLB,
+nhưng shader diều, ánh sáng và chuỗi hậu kỳ là TIER3 sản xuất.
+TIER0 vẫn chỉ một sprite, không thêm core quad; không Light mới.
+HDR dùng cache shaderv4 theo TIER; remote truyền cùng TIER thật.
+
+Cuộn dùng trục#8a5a2b, đĩa#a8743a, vành#6b4a2a, dây#e9dbc0,
+hai gờ#6b5236. Vành dùng vertex hiện có, không cộng tam giác.
+Khi quay cuộn, grip local(+.115,0,0) vẫn đúng palm; dây bắt đầu tại band,
+sau đó qua tay trái. Không dời contact IK của tay phải để lấy ảnh.
+
+Tự phê bình ở kích thước phone: cuộn nay đọc được là **gỗ + dây**:
+hai đầu nâu, band kem và hai gờ tối tách nhau ngay trong crop pixel gốc
+`spool-phone-day-crop.png`. Không còn khối ngà trơn giống cốc.
+Mô hình vẫn giản lược; ở TIER1 không đọc được thớ tre hoặc từng vòng dây
+mảnh, nên không tự nhận độ chi tiết như vật thật. Grip ở đầu trục là
+thay đổi cần thiết: chỉ đổi palette mà để nắm giữa band vẫn che vật.
+
+`pinch-phone-day-crop.png` và `pinch-pc-day-crop.png` cho thấy ngón/tay
+trái nằm cạnh đường viền đầu, dây nối tiếp ra phía diều; dáng mặc định
+đã giống đưa dây ra trước hơn là áp tay vào tai. N1 ngắn phải hạ lift
+một chút để giữ chiều dài xương, đã ghi rõ số contact sau clamp.
+Đèn HDR ấm và gọn hơn, không còn mảng bloom trắng; cảm giác độ nổi của
+quầng trên GPU thật vẫn cần Claude đối chiếu. Các crop chỉ cắt pixel
+từ PNG, không tô lại, không nâng độ phân giải; `crops.json` ghi vùng cắt.
+
+### Chẩn đoán cây và bảng trước/sau
+
+Generator `tools/gen_kite_spots.mjs`, exclusions và obstacle table đã được
+đối chiếu với cây runtime. Thành phố hiện chỉ có **một** điểm opera:
+`square(-6,91)`. Trong tất cả va chạm tự nhiên trước sửa, height từ bảng
+nhà/đường và phép khảo sát footprint tại điểm va chạm đều0; tác nhân
+là nhánh cây ground+9. Kit12/18 là cây non, tán nhỏ/cao4–8m, không phải
+bức tường7m×9m. Model cũ kiểm vị trí diều, không kiểm dây qua cây.
+
+`kite_trees.js` đọc treeSystem.recs/kits trong90m khi launch, tạo grid8m.
+Cao/base dùng top/base+lift rồi sy; bán kính dùng rad×sxz×cs; tâm tán
+theo offset/yaw/tilt. Tán ellipsoid thêm margin.45m ngang/.6m đứng,
+thân dùng r0×sxz+.35m. Query dùng cả độ cao diều, nên diều cao hơn cây non
+hoặc ngoài tán đi qua được. Test riêng vẫn vướng khi chạm thân thấp,
+tán rộng/cao hoặc mái nhà. Camera giữ trunkNear3.5 riêng.
+
+Protocol:180s/seed, clear tự nhiên, nhả tới30m rồi không lái, giữ cooldown5s
+và thả lại khi được phép. Đo đủ mọi bãi opera được generator sinh.
+Các seed là epoch milliseconds; không phải số gió nhân tạo.
+
+| Bãi | Seed | Tangle trước: hand cố định (10h và21h) | Sau: hand cố định | Trước: session+N1 nam/nữ (10h) | Sau: session+N1 nam/nữ |
+|---|---:|---:|---:|---:|---:|
+| square | 1793481600000 | 8 | 0 | 9 / 9 | 0 / 0 |
+| square | 1793481700000 | 11 | 0 | 7 / 7 | 0 / 0 |
+| square | 1793481800000 | 3 | 0 | 2 / 2 | 0 / 0 |
+
+Hai phép đo khác nhau vì session thật có palm/pose chuyển động, lùi chân
+và thời gian thu/trả trước lần phóng tiếp; không trộn số của hai protocol.
+Cả hai đều dưới mục tiêu≤1/3phút sau sửa. Nguồn:
+`tangles-before.json`, `tangles-after.json`, `sessions-before.json`,
+`sessions-after.json`, `runtime-trees.json` và log diagnose.
+Fixture tối thiểu được browser probe sinh ở
+`tests/fixtures/j12bH_square_trees.json`.
+
+Không đổi vị trí bãi, exclusions, generator, mapdata hoặc output sinh.
+Generator chạy hai lần byte-identical; dữ liệu đúng thì không dời bãi
+để tránh lỗi collider. Rủi ro vướng khi người chơi chủ động lái vào
+cây thật vẫn có; không tắt va chạm hoặc thêm miễn nhiễm cho quảng trường.
+
+### Ảnh tự nhiên và kiểm câu cá
+
+Bộ cuối có **80 ảnh cảnh**: mỗi hàng dưới đây gồm opera `square`
+và `vuon_hoa_nguyen_du_1`, mỗi bãi ở10h/21h, mỗi giờ có đủ
+`launch / flying / reeling / left / right`. Gió tại ảnh3.024–4.066m/s.
+Tất cả80 ảnh có chân trong viewport; không ảnh nào là title/rotate gate.
+
+| Nhóm | Viewport CSS | DPR | Pixel ảnh | Số ảnh | Avatar |
+|---|---|---:|---|---:|---|
+| phone-tier1 | 390×844 | 3 | 1170×2532 | 20 | N1 lite thật |
+| landscape-tier1 | 844×390 | 3 | 2532×1170 | 20 | N1 lite thật |
+| pc-tier1 | 1280×720 | 1 | 1280×720 | 20 | N1 lite thật |
+| pc-tier3 | 1280×720 | 1 | 1280×720 | 20 | fallback do thiếu full GLB |
+
+Danh sách đầy đủ80 filename, giờ, hành động, kích thước và rig ở
+`captures/manifest.json`; lỗi thô và điều kiện chụp trong bốn JSON matrix,
+tổng hợp `capture-summary.json`. Tên file theo đúng quy tắc
+`<nhóm>-<spot>-<10|21>-<launch|flying|reeling|left|right>.jpg`.
+Ảnh/crop tiêu biểu cần xem:
+
+- `captures/phone-tier1-square-10-flying.jpg` và `-hands.png`: rear portrait, spool/tay kẹp.
+- `spool-phone-day-crop.png`: crop gần cuộn tre, pixel gốc.
+- `pinch-phone-day-crop.png`, `pinch-pc-day-crop.png`: silhouette tay/dây cạnh đầu.
+- `captures/landscape-tier1-square-10-flying.jpg`: slot duy nhất dưới strip.
+- `captures/pc-tier1-square-10-flying.jpg` và `-hands.png`: rear PC với N1 thật.
+- `captures/phone-tier1-vuon_hoa_nguyen_du_1-10-launch.jpg`: tung ở vườn hoa.
+- `captures/phone-tier1-vuon_hoa_nguyen_du_1-21-reeling.jpg`: thu dây đêm.
+- `captures/landscape-tier1-vuon_hoa_nguyen_du_1-21-left.jpg`, `-21-right.jpg`: hai chiều lái.
+- `captures/phone-tier1-square-21-flying.jpg`, `captures/pc-tier3-square-21-flying.jpg`: đêm TIER1/TIER3.
+- Sáu `*-21-flying-lantern.png` là crop PNG để lấy mẫu màu không nén mất dữ liệu.
+- `captures/fishing-caught.jpg`: receipt bắt cá trong vòng chuyển hệ.
+
+Cả bốn matrix có0 pageerror. Landscape TIER1 có0 lỗi console/request/HTTP.
+Phone/PC TIER1 có lần lượt một ERR_ABORTED của NPC/địa danh khi đổi vị trí,
+0 HTTP lỗi và0 lỗi cuối trong assetFetchLog; N1 thật tải thành công.
+TIER3 ghi16 console error,14 requestfailed,19 HTTP404 của full GLB,
+audio/horizon không được gửi vào hộp; **không gọi đây là lượt asset sạch**.
+Giữ nguyên lỗi thô, không thay full bằng lite qua route và không giấu fallback.
+
+`base-smoke/` là lượt vào game bằng công cụ chuẩn `/opt/box/game-shot.mjs`
+đã đạt trước khi viết driver riêng. Các thư mục có hậu tố
+`diagnostic`, `spool-placement/` và ảnh `probe-tier1-*` lưu bước chẩn đoán,
+không nằm trong80 ảnh nghiệm thu. Lỗi rotate gate/target sau teleport của
+driver cũ đã được giữ riêng; không dùng chúng làm ảnh đạt.
+
+Vòng browser dùng FishSession sản xuất, input Space/Escape và receipt LIFE2
+solo thật: ready → casting/floating → hook/reel → **bắt cá rô phi** →
+cất cần → thả diều → câu lại → cast lần2 → cất hết. Mồi20→19→18,
+inventory fish_ca_ro_phi tăng0→1; không tự gán caught hoặc sửa kết quả lệnh.
+Ở pha diều fish HUD tắt, spool hiện; ở pha câu spool tắt, kite inactive;
+cuối vòng hai hệ đều inactive, không HUD/hold mắc lại.
+Nguồn `captures/fishing-cycle.json`, `captures/fishing-caught.jpg`.
+Regression rig còn kiểm trực tiếp contact casting/floating/reeling trước
+và sau chuyển hệ: nam tối đa1.445cm, nữ1.644cm, fallback sai số số học.
+
+### Suite, thay đổi và bàn giao
+
+Kết quả cuối trên cùng Node24.21.0, không cài thêm dependency:
+
+| Bộ kiểm | Trước | Sau |
+|---|---|---|
+| 29 hồi quy J12bH mới | 1 đạt / 28 trượt | **29 đạt / 0 trượt** |
+| Kite + fishing + fishing hold + LIFE2 + Activities tập trung | đã chạy bộ nền tương ứng | **190 đạt / 0 trượt / 1 skip**, 191 ca |
+| Toàn bộ root `tests/*.test.mjs` | 889 đạt / 8 trượt / 6 skip, 903 ca | **918 đạt / 8 trượt / 6 skip**, 932 ca |
+| `node --test tests/` nguyên văn | MODULE_NOT_FOUND cho thư mục tests | Cùng lỗi đường dẫn của Node24 |
+
+Skip tập trung là “N1 full male/female hold and release after clip update”,
+vì chỉ có asset lite. Hồi quy mới chạy thật cả N1 lite nam/nữ và fallback,
+không skip. Danh sách tám lỗi root trước/sau giống hệt theo file và tên test;
+**không có lỗi mới**, không tăng số skip. `test-comparison.json` ghi phép so;
+`base-root.log`, `root-final.log`, `targeted-final.log` giữ log đầy đủ.
+
+Lệnh thay thế đúng cho Node24 của hộp:
+`node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/*.test.mjs`.
+`final-suite-runs.json` lưu đầy đủ argv các lượt cuối. Generator hai lượt
+và allocation/static frame guards đều đạt trong suite diều.
+
+Tái chạy kiểm mới: `node --test tests/j12bH*.test.mjs`.
+Driver ảnh: `node tests/j12bH_capture.mjs phone 1`, `landscape 1`,
+`pc 1`, `pc 3`; đặt `J12BH_FISH=1` ở lượt PC1 để kiểm receipt/chuyển hệ.
+Driver góc trong game: `node tests/j12bH_camera_browser.mjs landscape`
+(hoặc `phone`, `pc`). Probe màu: `node tests/j12bH_material_probe.mjs after`.
+Các driver browser dùng Chromium/Playwright có sẵn của hp-box, một Chrome
+mỗi lúc, không cần npm/server dependencies.
+
+Tám lỗi kế thừa từ cây đầu vào, giữ nguyên tên và nguyên nhân:
+
+1. `tests/act_compact.test.mjs`: “activities retain actual state counts and every authored coach key” — hộp thiếu object git74050a34.
+2. `tests/ld_invite.test.mjs`: “first page code transfer delta stays under 10 KiB and art references have provenance” — thiếu lịch sử/source4c29ddead7a2229ed9ee2b3f1d4bd85d262fd481.
+3. `tests/ld_queue_frontage.test.mjs` — thiếu package `ws` của server.
+4. `tests/ld_queue_server.test.mjs` — thiếu package `ws` của server.
+5. `tests/preship_fixset.test.mjs`: “rollback SQL on PostgreSQL preserves unrelated JSONB and permits app-role cleanup twice” — thiếu `@electric-sql/pglite`.
+6. `tests/solo_public.test.mjs`: “release notebook preserves UTF-8 activity names and recent numeric ranges” — đoạn TRAFFIC-R4 có dấu? lỗi sẵn trong KNOWLEDGE; không sửa nội dung ngoài việc này.
+7. `tests/tour_overlay_policy.test.mjs`: “save reminder waits behind cinematic and dismisses normally after ride without intercept deadlock” — tool nền hardcode đường Chrome Windows.
+8. `tests/ui3_brand.test.mjs` — thiếu `sharp`.
+
+Server không có node_modules theo cấu hình hộp. Lần chạy bộ kite/LIFE2
+server (`kite_lease`, `life2`, `life2_http`, `life2_spots`)
+ghi rõ lỗi thiếu PGlite/ws ở `server-unavailable.log`; không cài
+gói, không gọi đây là suite server đạt. Test client câu cá, fishing hold,
+LIFE2 và Activities có kết quả riêng ở trên.
+
+Danh sách 30 tệp thay đổi (hash nội dung trong `changed-files.json`):
+
+- `KNOWLEDGE.md`
+- `docs/J12b_REPORT.md`
+- `js/hobby/kite_camera.js`
+- `js/hobby/kite_mesh.js`
+- `js/hobby/kite_pose.js`
+- `js/hobby/kite_session.js`
+- `js/hobby/kite_spool.js`
+- `js/hobby/kite_trees.js`
+- `js/hobby/kite_world.js`
+- `js/player_hold.js`
+- `tests/fixtures/j12bH_square_trees.json`
+- `tests/helpers/j12bH_browser.mjs`
+- `tests/helpers/j12bH_fishing.mjs`
+- `tests/helpers/j12bH_png.py`
+- `tests/j12bF_camera.test.mjs`
+- `tests/j12bF_materials.test.mjs`
+- `tests/j12bG_camera.test.mjs`
+- `tests/j12bG_look.test.mjs`
+- `tests/j12bG_pose.test.mjs`
+- `tests/j12bH_camera.test.mjs`
+- `tests/j12bH_camera_browser.mjs`
+- `tests/j12bH_capture.mjs`
+- `tests/j12bH_material_probe.mjs`
+- `tests/j12bH_materials.test.mjs`
+- `tests/j12bH_pose.test.mjs`
+- `tests/j12bH_session_survey.mjs`
+- `tests/j12bH_spool_probe.mjs`
+- `tests/j12bH_tangle_survey.mjs`
+- `tests/j12bH_tangles.test.mjs`
+- `tests/j12bH_tree_probe.mjs`
+
+Không có tệp asset/GLB/dependency, symlink, cấu hình bảo vệ, mapdata hoặc
+output generator trong diff. Mã nguồn được chia nhóm camera, look, pose,
+vướng cây; helper kiểm chứng và báo cáo ở commit cuối.
+
+Claude cần kiểm trên host: GPU thật TIER1/3, điện thoại thật dọc/ngang
+(DPR3), đủ asset full; flight tự nhiên600 khung + launch30 + W/A/S/D
+trong return/restore; đối chiếu core sau bloom và cảm giác gỗ/dây ở
+kích thước sử dụng; fishing cast/catch/chuyển hệ; hai người online để
+thấy cùng yaw. Chạy lại suite server với dependencies đã cài và các
+bài dựa vào lịch sử git đầy đủ. Không dùng SwiftShader để quyết định
+hiệu năng hoặc tự nhận đã qua vòng nghiệm thu GPU của chủ dự án.
+
+STATUS: GO
+
+
+## J12bI — portrait launch, idle contrast, night lantern (03/11/2026)
+
+Continuation of the interrupted run. The box supplies one flattened commit,
+`dc51005` (`base`), containing the previous partial camera/HUD work and two
+J12bI tests. Neither `bcbe03f9` nor `73ba45a1` is an available Git object;
+there is no previous evidence directory and no J12bI report in that snapshot.
+The existing work was retained and completed. Red/green comparisons below
+refer to the supplied snapshot, not an unexecuted historical revision.
+Evidence is under `/work/evidence/j12bI/`, images/JSON/logs only.
+
+### 1. Phone portrait launch
+
+`io.show` captures the quaternion currently displayed. The first orbit rebuild
+no longer overwrites it. The launch aim follows an exact critically damped
+angular spring (omega 14/s, zero initial velocity, 2.4% fixed-target error at
+0.4 seconds). The orbit stays in place for the initial 0.4 seconds, then its
+movement enters smoothly. A single final rotation cap is 8° during portrait
+launch and 6° during portrait flight. Landscape and return/restore retain
+their existing paths and bounds. Recent camera drag no longer bypasses
+portrait launch safety for1.5s; the drag override remains for normal flight
+and landscape. `recent-drag-red.log` and `camera-final.log` cover this edge.
+
+Safety is checked after that rotation cap. If the current orientation cannot
+fit the moving subjects, the camera retreats only as far as the projection
+planes require, then releases that displacement smoothly. This adds no second
+rotation correction. Both head and feet must fit x ±0.84, y −0.34…0.94; the
+kite fits x ±0.84, y −0.48…0.56. Near/far projection bounds are also tested.
+
+The inherited nominal 60-frame test was already green. Two stronger tests
+fail on the supplied snapshot: retaining the displayed quaternion through
+main's orbit rebuild, and easing into a critically damped 0.4-second response.
+Both now pass (`camera-red.log`, `camera-green.log`). The full-bounds test also
+checks all head/foot edges, rather than only the feet's bottom and head's top.
+
+| Natural wind seed | Safe head/feet/kite | Max °/frame, Node | Yaw sign changes |
+|---|---:|---:|---:|
+| 1793481600000 | 60/60 | 1.9965 | 0 |
+| 1793481700000 | 60/60 | 1.9852 | 0 |
+| 1793481800000 | 60/60 | 1.0410 | 0 |
+
+The sweep covers 6,867 launch frames at seven starting yaw angles and
+20/30/60 Hz, all inside the safe frame, maximum 8.0000°/frame. The unchanged
+J12bH return/walking fixtures still stay ≤15° (landscape ≤6°). The 600-frame
+portrait continuation improves 7.8143° → 4.6560° maximum; landscape flight
+remains 1.1159°, PC flight 0.8326°. The existing flight guard now checks ≤6°.
+
+`camera-browser.json` executes the production orbit with actual N1 lite male,
+real tree corridor and natural wind at opera square, 390×844 DPR1, TIER1.
+Three seeds at 10:00 and 21:00 give **360/360 safe frames**, maximum **1.8829°**,
+zero yaw reversals in every run. CPU rendering is only a functional proxy.
+There are zero page/console/HTTP errors and one inherited-style ERR_ABORTED
+for lechan.glb during teleport; the rig loads successfully without fallback.
+`camera-phone-10.png` and `camera-phone-21.png` show the rendered launch view.
+The standard `/opt/box/game-shot.mjs` smoke passed with zero JS/GLB failures.
+
+Reproduce: `node --test tests/j12bI_camera.test.mjs tests/j12bH_camera.test.mjs`
+and `node tests/j12bI_camera_browser.mjs`. Raw 180-frame projections and the
+three 630-frame trajectories are saved alongside the logs.
+
+### 2. Idle stats contrast
+
+The interrupted run had already raised the group fade floor to opacity0.9.
+That change is retained. The remaining small wind-direction text glyph used
+teal and still fell below4.5:1 on bright scenes (4.0041:1 on white). It now
+uses the readable secondary label color only while idle; active teal remains.
+The strip still fades over600ms after the real six-second idle trigger.
+
+Both the Node test (actual theme tokens, both themes against four light/dark
+scene samples) and the browser computed-style test fail on that incoming
+glyph and pass now. After the fade, all56 browser text/sample combinations
+pass; minimum **4.9052:1**. The nighttime minimum is5.7500:1. The test uses the
+production HUD, idle updates, computed opacity/background/text colors and
+sRGB compositing before the WCAG luminance calculation, rather than assuming
+that an opacity value by itself guarantees contrast.
+
+Reproduce: `node --test tests/j12bI_hud.test.mjs` and
+`node tests/j12bI_hud_browser.mjs`. Evidence: `hud-red.log`, `hud-green.log`,
+`hud-before-computed.json`, `hud-after-computed.json` and browser logs.
+
+### 3. Night lantern
+
+The material scales the existing core billboard by1.6; TIER0 applies the
+same factor to its sprite-only core radius. Geometry, triangle counts, halo
+size, spool, string and the exposure-safe amber core colors stay unchanged.
+The paper receives an amber transmission tint only after the night transition
+begins; the shader cache is now v5. No new light, mesh, texture or asset.
+
+The real WebGL probe runs all four tiers through the production tone mapping;
+TIER2/3 also use SceneAOPass, bloom and FinalPass at exposure4. Night paper
+changes from RGB(186,182,146) to **(187,142,58)**. The opaque core diameter is
+**14 → 22 pixels** (1.571× after rasterization, material radius exactly1.6×).
+Core colors remain **(255,140,41)** on TIER0/1 and **(204,137,60)** on TIER2/3;
+all satisfy R≥G≥B and G/R≤0.75. There are zero white pixels in the measured
+64×64 core/bloom region. Daytime RGBA buffers are byte-identical to the
+incoming material on all four tiers.
+
+`lantern-pixels.json` and the eight `lantern-before/after-tierN.png` files
+preserve the samples and images. The final probe has zero page/console/network
+errors. Two earlier probe attempts recorded an unrelated implicit favicon404;
+the isolated probe now declares an empty favicon in its HTML. Their logs and
+JSON remain under `first-*`/`second-*`; their material measurements agree.
+
+The actual opera-square night views use natural wind3.5202m/s, 30m line,
+390×844 DPR1, native game rendering (including TIER3 postprocessing). Crops
+are64×64 source pixels, with no resizing or retouching:
+
+| Crop | Actual core RGB | G/R | Rig/assets |
+|---|---|---:|---|
+| `night-core-tier1.png` | (255,140,41) | 0.5490 | N1 lite male, no fallback, zero JS/console/request/HTTP errors |
+| `night-core-tier3.png` | (193,128,61) | 0.6632 | fallback because full N1 is absent; zero JS errors |
+
+The full images are `night-phone-tier1.png` and `night-phone-tier3.png`;
+`night-tierN.json` records rig, tier, GPU, state, wind, crop rectangle and raw
+errors. TIER3 has9 console errors,7 failed requests and12 HTTP404 responses
+for missing full GLBs/audio/horizon. **This is not a clean full-asset run.**
+No assets were substituted or suppressed. The material-only HDR comparison
+is independent of those absent world assets and passes all pixel checks.
+At phone size the core is now a visibly broader orange point and the paper
+reads amber; bloom does not whiten the core. Actual GPU appearance still
+needs the normal host review; SwiftShader is only a functional/color proxy.
+
+Reproduce: `node --test tests/j12bI_materials.test.mjs`,
+`node tests/j12bI_lantern_probe.mjs`, and
+`node tests/j12bI_night_capture.mjs 1` / `3`.
+For the before/after probe, set `J12BI_MATERIAL_BASE` to the saved incoming
+`kite_mesh.js`. All drivers write to `/work/evidence/j12bI/` by default.
+
+### Final tests and handoff
+
+| Suite | Supplied snapshot | Final |
+|---|---|---|
+| Final portrait camera regressions | 1 pass /4 fail | **5 pass /0 fail** |
+| Expanded idle contrast | fail (direction glyph) | **pass**, computed minimum4.9052:1 |
+| Core-radius material regression | fail | **pass** |
+| Kite + j12a fishing + LIFE2 + Activities | root baseline includes these | **200 pass /1 inherited failure /1 skip**,202 tests |
+| Root expanded suite |920 pass /8 fail /6 skip,934 tests | **925 pass /8 fail /6 skip**,939 tests |
+| Literal `node --test tests/` | MODULE_NOT_FOUND | Same Node24 directory-resolution error |
+
+`camera-final-tests-on-input.log` runs the final five tests against the saved
+incoming camera sources (only module URLs in the external runner change).
+The broader safe-frame sweep and recent-drag case are also red there, in
+addition to the snapshot and damping tests. This confirms the continuation fixed a remaining safety
+defect; it does not claim direct execution of unavailable73ba45a1.
+
+All runnable kite, j12a fishing and LIFE2 checks pass, including N1 lite
+male/female pose and fishing-hold transitions, fallback rig, tangle tuning,
+allocation guards and generator checks. Activities has one inherited failure
+because its historical Git reference is missing; it was not skipped or weakened.
+The one targeted skip is the existing N1 full male/female hold test because
+only lite assets are supplied. The root comparison keeps exactly the same
+six skips and eight failing names, with **zero new failures**.
+
+The eight inherited failures, unchanged in the before/after logs:
+
+1. `act_compact.test.mjs` — “activities retain actual state counts and every authored coach key”: missing Git object74050a34.
+2. `ld_invite.test.mjs` — “first page code transfer delta stays under 10 KiB and art references have provenance”: missing historical index.html at4c29ddead7a2229ed9ee2b3f1d4bd85d262fd481.
+3. `ld_queue_frontage.test.mjs` — missing server package `ws`.
+4. `ld_queue_server.test.mjs` — missing server package `ws`.
+5. `preship_fixset.test.mjs` — “rollback SQL on PostgreSQL preserves unrelated JSONB and permits app-role cleanup twice”: missing `@electric-sql/pglite`.
+6. `solo_public.test.mjs` — “release notebook preserves UTF-8 activity names and recent numeric ranges”: existing corrupted TRAFFIC-R4 text in KNOWLEDGE, outside this change.
+7. `tour_overlay_policy.test.mjs` — “save reminder waits behind cinematic and dismisses normally after ride without intercept deadlock”: hardcoded Windows Chrome path in the inherited tool.
+8. `ui3_brand.test.mjs` — missing `sharp`.
+
+The server kite/LIFE2 suites were attempted separately and cannot run without
+`ws`/PGlite (`server-unavailable.log`). No packages were installed. These are
+environment limitations, not reported as passing server tests.
+
+Exact root command:
+`node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/*.test.mjs`.
+Targeted command:
+`node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/j12b*.test.mjs tests/j12a*.test.mjs tests/life2.test.mjs tests/act*.test.mjs`.
+`test-comparison.json` records counts, identical failure names and commands;
+`incoming-root.log`, `root-final.log` and `targeted-final.log` are the raw logs.
+
+Three separate item commits carry the requested Co-Authored-By trailer.
+The camera commit also updates the J12b KNOWLEDGE subsection. Scope is limited
+to camera framing, kite HUD CSS, lantern material, their tests and documentation.
+`preserved-files.json` verifies ten pose/spool/tangle/simulation/rig files are
+byte-for-byte identical to the supplied snapshot. No protected configuration,
+asset/dependency, symlink, generated map data, push or deployment is included.
+Evidence is approximately2.9MB, below30MB; `final-audit.json` inventories it.
+
+The implementation and available box checks are complete. Host follow-up is
+real-GPU/DPR3 visual review and rerunning the historical/full-asset/server
+checks in an environment that actually supplies those inputs. No performance
+conclusions are drawn from CPU Chromium.
+
+STATUS: GO

@@ -18,7 +18,7 @@ test('F2: paper receives the day translucency term and retains the night emissio
   m.material.onBeforeCompile(shader);
   assert.match(shader.fragmentShader,/#include <lights_fragment_end>\s*reflectedLight.indirectDiffuse\s*\+=\s*diffuseColor.rgb\s*\*\s*0?\.55\s*\*\s*\(1\.0\s*-\s*uKiteNight\)/);
   assert.match(shader.fragmentShader,/totalEmissiveRadiance\+=diffuseColor.rgb/);
-  assert.equal(m.material.customProgramCacheKey(),'j12bg-kite-lantern-v3');m.material.dispose();
+  assert.equal(m.material.customProgramCacheKey(),'j12bi-kite-lantern-v5-1');m.material.dispose();
 });
 test('F3: distance scaled warm lantern and larger core use the same geometry and draw',()=>{
   const m=mesh.kiteMaterial(null),shader={uniforms:{},vertexShader:THREE.ShaderLib.lambert.vertexShader,fragmentShader:THREE.ShaderLib.lambert.fragmentShader};m.material.onBeforeCompile(shader);

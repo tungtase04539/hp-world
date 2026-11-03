@@ -87,12 +87,14 @@ test('G1: hand-only contacts leave the animated head and legs unchanged',()=>{
  rig.setHold(null);for(let i=0;i<bones.length;i++)assert.ok(bones[i].quaternion.angleTo(before[i])<1e-7);
 });
 test('G1: launch tosses and steps back 18 cm; reduced motion stays planted',()=>{
+ const tracks=[];
  for(const reduced of [false,true]){
-  const rig=makeHumanoid(),f=fixture(rig);f.io.reducedMotion=()=>reduced;const start=f.game.pState.pos.clone();let high=0;
-  for(let i=0;i<60;i++){f.session.update(1/60,i/60);high=Math.max(high,f.session.hold.left[1]);}
+  const rig=makeHumanoid(),f=fixture(rig);f.io.reducedMotion=()=>reduced;const start=f.game.pState.pos.clone();const heights=[];
+  for(let i=0;i<60;i++){f.session.update(1/60,i/60);heights.push(f.session.hold.left[1]);}
   const moved=f.game.pState.pos.distanceTo(start);assert.ok(reduced?moved===0:moved>=.175&&moved<=.181,String(moved));
-  assert.ok(reduced?high<1.51:high>1.56,String(high));f.session.destroy();
+  tracks.push(heights);f.session.destroy();
  }
+ assert.ok(Math.max(...tracks[0].map((y,i)=>y-tracks[1][i]))>.025,'reduced motion removes the toss lift');
 });
 for(const kind of ['fallback','N1'])test('G1: '+kind+' keeps a support foot planted during body turns',async t=>{
  const rig=await rigFor(kind),f=fixture(rig);f.session.state.mode='flying';f.session.state.L=35;
@@ -123,7 +125,7 @@ test('G1: pay, reel and steering produce distinct contact trajectories; reduced 
  assert.ok(new THREE.Vector3().fromArray(p.left).distanceTo(left)>.08,'reel draws the pinching hand back');
  frames(120,-1);const leanLeft=p.lean,leftSway=p.left[0],rightSway=p.right[0];
  frames(120,1);assert.ok(Math.abs(leanLeft+5*Math.PI/180)<.001&&Math.abs(p.lean-5*Math.PI/180)<.001);
- assert.ok(p.left[0]<leftSway-.1&&p.right[0]<rightSway-.1,'both arms sway with steering');
+ assert.ok(p.right[0]<rightSway-.1,'spool arm sways with steering');assert.ok(p.left[0]>.30&&p.left[0]<=.40,'pinch follows the line without steering sway pulling it behind the head');
  frames(120,0,0,true);const staticLeft=p.left.slice(),staticRight=p.right.slice(),angle=p.spoolAngle;
  frames(120,1,-1,true);assert.ok(new THREE.Vector3().fromArray(p.left).distanceTo(new THREE.Vector3().fromArray(staticLeft))<.001);
  assert.ok(new THREE.Vector3().fromArray(p.right).distanceTo(new THREE.Vector3().fromArray(staticRight))<.001);assert.equal(p.spoolAngle,angle);
