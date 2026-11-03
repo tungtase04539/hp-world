@@ -124,7 +124,24 @@ export function createBoot() {
     if (bar) { bar.classList.add('ready'); bar.setAttribute('aria-valuenow', '100'); }
     if (fill) fill.style.width = '100%';
     const percent=document.getElementById('bootPercent');if(percent)percent.textContent='100%';
-    if (txt) txt.textContent = tx({ vi: 'Thành phố đã sẵn sàng · 100%', en: 'City ready · 100%' });
+    const title = document.getElementById('titleScreen');
+    const heading = title?.querySelector?.('[data-out-copy="loadingTitle"]');
+    const hello = title?.querySelector?.('[data-out-copy="loadingHello"]');
+    if (heading) heading.dataset.outCopy = 'readyTitle';
+    if (hello) hello.dataset.outCopy = 'readyHello';
+    // Reuse the front door's brand keys; keep the game's language switch in sync.
+    import('./brand.js').then(({ strings }) => {
+      const paintReady = () => {
+        for (const el of [heading, hello]) if (el) el.textContent = tx({vi:strings.vi[el.dataset.outCopy],en:strings.en[el.dataset.outCopy]});
+        if (txt) txt.textContent = tx({ vi: 'Thành phố đã sẵn sàng · 100%', en: 'City ready · 100%' });
+      };
+      onLangChange(paintReady); paintReady();
+    });
+    if (txt) {
+      txt.setAttribute('aria-live', 'polite');
+      // Standard screen-reader-only clipping; the visible percentage stays put.
+      Object.assign(txt.style, {position:'absolute',width:'1px',height:'1px',padding:'0',margin:'-1px',overflow:'hidden',clip:'rect(0, 0, 0, 0)',whiteSpace:'nowrap',border:'0'});
+    }
     if (btn) {
       btn.classList.remove('loading');
       btn.removeAttribute('aria-disabled');

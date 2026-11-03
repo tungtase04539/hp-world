@@ -1,6 +1,6 @@
 // One collision budget for every label on a map frame. Coordinates are canvas pixels.
-export function createLabelPlacer(width,height,ppm,measure) {
-  const boxes=[], identities=new Set();
+export function createLabelPlacer(width,height,ppm,measure,exclusions=[]) {
+  const boxes=[...exclusions], identities=new Set();
   return {
     claim(text,x,y,size=11,key=text,bounds) {
       if(!text || identities.has(key))return false;

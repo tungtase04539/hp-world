@@ -7,6 +7,23 @@ import { TIER } from '../device.js';
 import { lang } from '../i18n.js';
 import { worldToScreen, screenToWorld } from './core.js';
 
+// One geometry snapshot per large portrait frame, before placing any labels.
+export function portraitLabelExclusions(large) {
+  if (!large || !document.querySelector('#phone.phoneNative[data-phone-layout=portrait]:not([hidden])')) return [];
+  const view = document.getElementById('map2View');
+  if (!view) return [];
+  const origin = view.getBoundingClientRect(), boxes = [];
+  if (!origin.width || !origin.height) return boxes;
+  for (const id of ['map2Top','map2Filters','map2Actions','map2Locate','map2Sheet','map2LayerPanel','map2Status','map2Scale']) {
+    const control = document.getElementById(id);
+    if (!control || control.hidden) continue;
+    const rect = control.getBoundingClientRect();
+    if (!rect.width || !rect.height || getComputedStyle(control).visibility === 'hidden') continue;
+    boxes.push([rect.left-origin.left-4,rect.top-origin.top-4,rect.right-origin.left+4,rect.bottom-origin.top+4]);
+  }
+  return boxes;
+}
+
 const TILE = 512, MAX_TILES = TIER <= 1 ? 12 : 36;
 let cap = MAX_TILES;   // nới khi một khung nhìn (bản đồ lớn màn rộng + bản đồ nhỏ) cần nhiều ô hơn trần, tránh vẽ lại ô mỗi 0,1 s
 const cache = new Map();

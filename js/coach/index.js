@@ -83,7 +83,7 @@ export function createCoach({ document:doc = document, window:win = window, worl
     root.hidden=!rect;
     if(root.showPopover){if(rect&&!root.matches(':popover-open'))root.showPopover();else if(!rect)root.hidePopover();}
     if(rect){
-      const opts=current.options,rotating=el?.id==='rotateDismiss',talking=el?.id==='dialogue',key=rotating?null:talking?'E':el?.getAttribute('aria-keyshortcuts')||opts.key, text=String(rotating?(doc.documentElement?.lang==='en'?'Keep playing in portrait, or rotate to landscape.':'Chơi màn hình dọc, hoặc xoay ngang nhé.'):talking?(doc.documentElement?.lang==='en'?'Continue the conversation.':'Bấm để nghe tiếp nhé.'):opts.text||(doc.documentElement?.lang==='en'?'Tap here.':'Nhấn vào đây nhé.')).slice(0,200)+(key?` · ${isTouch()?(doc.documentElement?.lang==='en'?'Tap':'Chạm'):key}`:'');
+      const opts=current.options,rotating=el?.id==='rotateDismiss',talking=el?.id==='dialogue',key=rotating?null:talking?'E':el?.getAttribute('aria-keyshortcuts')||opts.key, text=String(rotating?(doc.documentElement?.lang==='en'?'Keep playing in portrait, or rotate to landscape.':'Chơi màn hình dọc, hoặc xoay ngang nhé.'):talking?(doc.documentElement?.lang==='en'?'Continue the conversation.':'Bấm để nghe tiếp nhé.'):opts.text||(doc.documentElement?.lang==='en'?'Tap here.':'Nhấn vào đây nhé.')).slice(0,200)+(key&&!isTouch()?` · ${key}`:'');
       if(text!==lastText){copy.textContent=text;lastText=text;}
       root.classList.toggle('coach-pulse',opts.pulse!==false);root.classList.toggle('coach-dim',opts.dim===true&&!opts.world&&!activity?.open);
       Object.assign(ring.style,{left:rect.left-5+'px',top:rect.top-5+'px',width:rect.width+10+'px',height:rect.height+10+'px'});

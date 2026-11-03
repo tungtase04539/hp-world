@@ -90,3 +90,10 @@
 .u3-quest-story-link>span{min-width:0;flex:1;display:flex;flex-direction:column}
 .u3-quest-story-link small{font:700 var(--micro-size)/var(--micro-line) var(--font-ui);color:var(--accent-ink)}
 .u3-quest-story-link strong{font:700 18px/22px var(--font-display);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+
+/* J11 — keep the next stop's direction above the portrait half-sheet fade. */
+#phone.phoneNative[data-phone-layout=portrait][data-detent=half] .u3-tour-banner{height:56px}
+#phone.phoneNative[data-phone-layout=portrait][data-detent=half] .u3-tour-badge{top:var(--space-2)}
+#phone.phoneNative[data-phone-layout=portrait][data-detent=half] .u3-tour-next{padding-top:var(--space-1)}
+#phone.phoneNative[data-phone-layout=portrait][data-detent=half] .u3-tour-next p{margin-block:var(--space-1)}
+#phone.phoneNative[data-phone-layout=portrait][data-detent=half] .u3-tour-next .u3-tour-distance{margin-top:var(--space-2)}

@@ -46,6 +46,9 @@ export function initAppearance({ ui, releaseKeys }) {
     choices.push(b);
   });
   card.append(heading, note, modalChoices, close); modal.append(card); document.body.append(modal);
+  const hint = document.createElement('p');
+  hint.id = 'appearanceHint'; hint.className = 'appearance-hint';
+  legend.after(hint);
   function closeModal() { modal.classList.add('hidden'); opener?.focus(); }
   button.addEventListener('click', () => {
     opener = button; releaseKeys(); modal.classList.remove('hidden');
@@ -64,6 +67,10 @@ export function initAppearance({ ui, releaseKeys }) {
   function render() {
     const title = tx({ vi: 'Chọn nhân vật', en: 'Choose your character' });
     legend.textContent = title; modalChoices.querySelector('legend').textContent = title;
+    hint.textContent = tx({ vi: 'Chọn một nhân vật để vào phố', en: 'Choose a character to enter the city' });
+    hint.hidden = chosen || !matchMedia('(pointer:coarse) and (max-width:700px)').matches;
+    if (hint.hidden) row.removeAttribute('aria-describedby');
+    else row.setAttribute('aria-describedby', hint.id);
     heading.textContent = tx({ vi: 'Cài đặt nhân vật', en: 'Character settings' });
     button.title = heading.textContent; button.setAttribute('aria-label', heading.textContent);
     note.textContent = tx({ vi: 'Có thể đổi nhân vật bất cứ lúc nào. Lựa chọn được lưu vào hồ sơ.', en: 'Change your character at any time. Your choice is saved to your profile.' });

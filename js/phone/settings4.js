@@ -26,6 +26,7 @@ export function mountSettings(target, ctx) {
     ['auto', tr('Tự động theo giờ game', 'Game clock'), 'theme-auto'],
     ['day', tr('Ngày', 'Day'), 'sun-settings'], ['night', tr('Đêm', 'Night'), 'moon-settings'],
   ], theme?.getMode() || 'auto', mode => theme?.setMode(mode));
+  modes.classList.add('a4-theme-choices');
   const note = node(appearance, 'p', null, 'a4-note');
   const sync = () => {
     for (const input of modes.querySelectorAll('input')) input.checked = input.value === theme?.getMode();

@@ -1,0 +1,27 @@
+/* J11 — load after lean-hud.css; touch presentation never changes the PC HUD. */
+@media (max-width:700px) and (orientation:portrait){
+ body.touch:not(.touch-pc) #coach-overlay .coach-tip,
+ body.touch:not(.touch-pc) #resident-coach{
+  top:calc(max(env(safe-area-inset-top),12px) + 46px)!important;bottom:auto!important;
+  left:64px!important;right:76px!important;width:auto!important;
+  height:auto;min-height:44px;padding:var(--space-1) 0 var(--space-1) var(--space-3);
+  border-radius:var(--radius-card);font-size:14px;line-height:20px;
+ }
+ /* HUD thức (đang chạm joystick) hoặc thẻ mục tiêu mở vì sắp rẽ: đẩy pill xuống dưới thẻ mục tiêu, không đè trạng thái/tiền. */
+ body.touch:not(.touch-pc):is(:has(#hud:not(.lean-idle)),:has(#hud-objective.lean-near-turn)) :is(#coach-overlay .coach-tip,#resident-coach){
+  top:calc(var(--lean-top) + 104px)!important;
+ }
+ @media (prefers-reduced-motion:no-preference){
+  body.touch:not(.touch-pc) :is(#coach-overlay .coach-tip,#resident-coach){transition:top .18s ease}
+ }
+ body.touch:not(.touch-pc) #coach-overlay .coach-copy,
+ body.touch:not(.touch-pc) #resident-coach p{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  white-space:normal;text-overflow:clip;overflow:hidden;min-width:0;
+  font-size:14px;line-height:20px;
+ }
+ body.touch:not(.touch-pc) .lean-coach-close,
+ body.touch:not(.touch-pc) #resident-coach [data-coach="resident.later"]{
+  width:44px;height:44px;min-width:44px;min-height:44px;flex:none;
+ }
+}
