@@ -59,6 +59,12 @@ test('J5 533: the camera-facing footprint maps to one tall ground storey', () =>
   }
 });
 
+test('J5 533: the shipped building has applied the reviewed one-storey fingerprint', () => {
+  const view = inView('pano_533', 180, 0.7);
+  assert.equal(D.floors[view.bi], 1, 'source votes alone do not change the rendered building');
+  assert.equal(heightOf(D.floors[view.bi]), heightOf(view.fp.floors));
+});
+
 test('J5 320: no more than two nearby tree sites; every control keeps its base count', () => {
   const planted = [];
   plantStreetTrees({

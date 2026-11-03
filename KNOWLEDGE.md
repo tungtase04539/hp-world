@@ -1929,6 +1929,12 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-11-04 (J5, cổng runtime pano_533):** test vân tay nguồn không đủ để nghiệm thu hình trong game.
+  Thêm kiểm tra trực tiếp `decodeRB(RB_B64).floors` tại footprint tia h180 x0,7: HEAD kế thừa WIP vẫn là **2 tầng**,
+  dù `mapFacadeFP` đã trả 1 tầng (đồng thuận 0,818). Không sinh lại dữ liệu khi phép tái tạo base chưa khớp byte;
+  regression cố ý còn đỏ cho tới khi owner pipeline sinh đồng bộ buildings/hero. Không hạ điều kiện nghiệm thu
+  hoặc sửa tay dữ liệu đã sinh. Ảnh và báo cáo lượt tiếp: `C:/Users/Admin/hp-world-work/jobs-out/J5/run-20261104/`.
+
 - **2026-11-03 (J5, pano_355 — chặn nghiệm thu rào):** WIP 4f30e5a9 có bộ lọc trong `js/parcels.js`
   ngoài danh sách file được phép của lượt J5 hiện tại. Nó bỏ hai polyline sắt:
   `(84.98,-257.51)→(98.03,-257.20)` và `(60.70,-258.10)→(83.19,-257.56)`.
