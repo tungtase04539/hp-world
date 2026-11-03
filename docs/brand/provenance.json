@@ -691,9 +691,10 @@
       "strokeWidth": 1.5
     },
     "notes": [
-      "Three authored PNG masters; Vietnamese labels are baked pixels from the supplied HTML rendering, no SVG text.",
-      "Twelve existing stamp engravings are retained and composited over the authored paper disc. Attribution for those engravings is unchanged; Claude Design attribution covers the paper only.",
-      "The shipped CDE set contains 14 stamps plus one taxi; the supplied design package has three redraw masters."
+      "Taxi remains the authored PNG master; twelve paper-backed stamps remain byte-identical to the reviewed A4 version.",
+      "A4F restores the two original engravings and baked serif Vietnamese labels under review option (b). No new SVG text or invented illustration.",
+      "Claude Design, Phố Cảng, self-made, 31/10/2026 covers the taxi and common paper disc. Attribution of the fourteen original stamp engravings is unchanged.",
+      "The shipped CDE set contains 14 stamps plus one taxi. See a4.fix and the two per-asset recovery records for the temporary fallback."
     ],
     "assets": [
       {
@@ -710,15 +711,28 @@
       },
       {
         "path": "assets/art/cde/C_stamp_bridge.webp",
-        "bytes": 6758,
+        "bytes": 7646,
         "width": 128,
         "height": 128,
-        "sha256": "a0d492597dd8aa4f75a6065aac5f39492017cc77694b4cab271df7d316870fa6",
-        "source": "A4/dropin/C_stamp_bridge.png",
-        "sourceSha256": "23fed6fda52f00dfe50d2ec20036fe4bb1fccf6cd4fa3eb091fd6a41f49c9c8c",
+        "sha256": "645d837fb40e0752f47858351f78141b0ad93247cff1eb6ef9bb35b1848af547",
+        "source": "A4/A4_before_after.png: original engraving recovered from paired 128px day/night composites + A4 paper disc",
+        "sourceSha256": "648cc799763e0bd85f12a69f5cfe9baf543a8cdb805aba70150f8de834f0c2ab",
         "previousSha256": "3e577441bece3711f1f65523e9e62f11b512aa3b2e7249541145ba4c5d006c77",
         "previousBytes": 11228,
-        "contribution": "original redraw"
+        "contribution": "A4F review option (b): restored existing engraving and serif pixels; Claude Design attribution covers paper only; strengthened existing cool-ink alpha, no redrawing",
+        "recovery": {
+          "crop": {
+            "left": 562,
+            "dayTop": 44,
+            "nightTop": 372,
+            "width": 128,
+            "height": 128
+          },
+          "rgbaSha256": "51379e1653338f9d07a9680a5a9b5c96e76e0df3b46164d3a64e0eb540887531",
+          "maxChannelRoundtripError": 1,
+          "masterSha256": "a1d515ad02cc0251bfda9b62acdbf135c58ffd9832672c736bc2541b3307d88b",
+          "inkAlphaPower": 3
+        }
       },
       {
         "path": "assets/art/cde/C_stamp_cathedral.webp",
@@ -866,16 +880,37 @@
       },
       {
         "path": "assets/art/cde/C_stamp_station.webp",
-        "bytes": 6590,
+        "bytes": 8264,
         "width": 128,
         "height": 128,
-        "sha256": "e0e1138940fb0b2e205408e055676889671c49d2fea04e364f27fb2d6327772a",
-        "source": "A4/dropin/C_stamp_station.png",
-        "sourceSha256": "42ef5c9fb8cccd695ab8366ec82684ac4f9fef63efb89659f513f760c3450184",
+        "sha256": "bf4658f321deed5b29afd54dd8bf220e0cf254afb29985e656eb97b6f5e1544a",
+        "source": "A4/A4_before_after.png: original engraving recovered from paired 128px day/night composites + A4 paper disc",
+        "sourceSha256": "648cc799763e0bd85f12a69f5cfe9baf543a8cdb805aba70150f8de834f0c2ab",
         "previousSha256": "16ca9afbff4866ba50c125dac2a2c9c2ed431ea376516f116d4ff729b772f0d3",
         "previousBytes": 19220,
-        "contribution": "original redraw"
+        "contribution": "A4F review option (b): restored existing engraving and serif pixels; Claude Design attribution covers paper only; strengthened existing cool-ink alpha, no redrawing",
+        "recovery": {
+          "crop": {
+            "left": 372,
+            "dayTop": 44,
+            "nightTop": 372,
+            "width": 128,
+            "height": 128
+          },
+          "rgbaSha256": "e8f73143ae41b40fc0a3600c0fe1a2048fdedcb3167d1f288d3f8b045800a3da",
+          "maxChannelRoundtripError": 1,
+          "masterSha256": "dad431bba3d4b374a02ed5d364dd05ff314af3c0d24a7f60a50735404b202d43",
+          "inkAlphaPower": 1.5
+        }
       }
-    ]
+    ],
+    "fix": {
+      "task": "A4F",
+      "date": "2026-11-03",
+      "resolution": "Review option (b), temporary restored engravings on the shared cream disc. Supplied flat masters rejected; corrected Design masters were not supplied.",
+      "source": "A4/A4_before_after.png",
+      "sourceSha256": "648cc799763e0bd85f12a69f5cfe9baf543a8cdb805aba70150f8de834f0c2ab",
+      "note": "The box has no original 3df64070 Git object. Recover pixels from the supplied lossless screenshot, which renders the old WebPs at 1:1 scale on two known backgrounds; do not claim byte identity to the old WebPs. New red arch / yellow facade artwork remains a future Design delivery under option (b)."
+    }
   }
 }

@@ -1,100 +1,84 @@
-# A4 — Taxi và đĩa giấy cho tem Phố Cảng
+# A4F — Khôi phục tem khắc và sửa sổ phát hành CDE
 
-Ngày thực hiện: 01/11/2026. Nguồn thiết kế: Claude Design, Phố Cảng, self-made, 31/10/2026; `/work/attach/A4/MANIFEST.md`.
+Ngày: 03/11/2026. Một vòng sửa theo review A4, **phương án (b) tạm thời đã được review cho phép**. Bản A4 trong hộp là `da4d78a`; không có object `3df64070`. Không push/deploy, không tạo tác tử con, không cài gói.
 
-## Kết quả chuyển ảnh
+## Kết quả và từng phát hiện
 
-Thay taxi, tem Ga Hải Phòng và cầu Hoàng Văn Thụ bằng PNG master trong `dropin/`, mã hoá lại bằng sharp 0.35.5: WebP quality 90, alphaQuality 90, effort 6. Giữ nguyên tên và kích thước 128×128. Repo có **14 tem + 1 taxi**, không phải 15 tem. Mười hai tem còn lại giữ toàn bộ lớp mực gốc, ghép source-over lên đĩa giấy trước khi mã hoá; không vẽ lại, đổi màu mực, di chuyển hay cắt nét.
+Hai tem ga/cầu trở lại nét khắc và nhãn serif cũ, cùng đĩa giấy kem với 12 tem đã được chấp nhận. Tăng độ đậm của mực sẵn có để đạt **≥4,5:1 ở cả 128 và 64 px**, trên cả hai nền. Taxi và 12 tem còn lại giữ nguyên byte/SHA-256 của A4. `docs/art/CDE_runtime.json` đã cập nhật đúng 15 bản ghi, trong ngoại lệ phạm vi được giao.
 
-Đĩa lấy đúng SVG thiết kế: viewBox 96×96, tâm (48,48), r=46, fill `#FFF6E6`, stroke `#E9D6B4`, stroke-width=1.5; raster hoá ở 128×128. Chỉ ghép đĩa giấy cho 12 tem cũ, không ghép thêm vòng teal/chấm vốn thuộc hai tem mới.
+| Phát hiện review | Cách xử lý / bằng chứng |
+|---|---|
+| Hai master phẳng, chữ sans khác bộ khắc serif | Thay bằng nét khắc cũ theo (b); đối chiếu gốc / A4 bị bác / master bị bác / bản phục hồi / WebP cuối ở `quality/a4f-C_stamp_{station,bridge}.png`; tờ `a4f-family.png` cạnh 4 tem cùng họ. Chữ và dấu là pixel gốc, không dựng chữ mới. |
+| Motif nhỏ, nhãn khó thấy ở ~64 px | Motif đo **70,1% ở 128 px, 68,5% ở 64 px** so với đường kính giấy; phép đo loại cả vòng mực cũ và vòng chấm của master bị bác. Ở 64 px, số pixel mực trong vùng nhãn tăng ga **56→168**, cầu **56→143**. Test chặn motif <65%, chữ quá nhỏ/nhạt và mất chi tiết khắc; đây là kiểm pixel, không phải OCR. PNG 64 px là bằng chứng đọc trực quan. |
+| Mực 3,52 / 3,63, dưới 4,5 | Ga **5,110** ở 128 / **4,604** ở 64; cầu **5,215** / **4,585**, như nhau trên hai nền. Ngưỡng riêng hai tem tăng từ 3 lên 4,5; thêm kiểm 64 px. |
+| Cầu không có vòm đỏ, ga không có mặt vàng | **Áp dụng ngoại lệ tạm (b), không nhận đã có master mới.** Giữ hình/nhãn khắc cũ, không tự vẽ một phong cách thay thế. Bản kiến trúc/màu đúng (vòm đỏ, mặt vàng) vẫn cần Design giao sau; đó là giới hạn của phương án review đã cho phép. |
+| `CDE_runtime.json` sai bytes/hash 15/15 | Cập nhật cả 15 từ WebP cuối; test A4 kiểm độc lập với skip ASSETS_SHA của Pages. Đối chứng sổ cũ trượt; đo trực tiếp blob Git trước/sau commit theo đúng phép so của Pages. |
+| Giữ phần tốt của A4 | `measurements/source-and-retention.json`: taxi + 12 tem byte-identical, **13/13**. Không thay JS/CSS, portrait, brand, uikit hay asset nặng. |
 
-Tổng 220.234 → 113.608 byte, giảm **48,41%**. Mỗi ảnh đều nhỏ hơn chính bản cũ.
+## Nguồn và xử lý ảnh
 
-| Tệp | Byte trước | Byte sau | Kích thước trước/sau | Ngày #F6E7CF | Đêm #08121D |
-|---|---:|---:|---|---:|---:|
-| `C_job_taxi.webp` | 15,574 | 3,012 | 128×128 | 9.628:1 | 8.468:1 |
-| `C_stamp_bridge.webp` | 11,228 | 6,758 | 128×128 | 3.523:1 | 3.523:1 |
-| `C_stamp_cathedral.webp` | 16,864 | 7,378 | 128×128 | 4.282:1 | 4.282:1 |
-| `C_stamp_chuahang.webp` | 14,312 | 8,774 | 128×128 | 4.674:1 | 4.674:1 |
-| `C_stamp_dennghe.webp` | 13,374 | 8,100 | 128×128 | 4.687:1 | 4.687:1 |
-| `C_stamp_dinhhk.webp` | 13,096 | 7,904 | 128×128 | 4.282:1 | 4.282:1 |
-| `C_stamp_lake.webp` | 12,734 | 8,016 | 128×128 | 4.782:1 | 4.782:1 |
-| `C_stamp_lechan.webp` | 10,238 | 7,276 | 128×128 | 5.289:1 | 5.289:1 |
-| `C_stamp_market.webp` | 14,548 | 8,596 | 128×128 | 5.004:1 | 5.004:1 |
-| `C_stamp_museum.webp` | 16,714 | 7,654 | 128×128 | 4.059:1 | 4.059:1 |
-| `C_stamp_opera.webp` | 19,856 | 8,086 | 128×128 | 4.005:1 | 4.005:1 |
-| `C_stamp_port.webp` | 11,980 | 7,868 | 128×128 | 4.963:1 | 4.963:1 |
-| `C_stamp_postoffice.webp` | 12,748 | 8,522 | 128×128 | 4.955:1 | 4.955:1 |
-| `C_stamp_quanhoa.webp` | 17,748 | 9,074 | 128×128 | 5.040:1 | 5.040:1 |
-| `C_stamp_station.webp` | 19,220 | 6,590 | 128×128 | 3.631:1 | 3.631:1 |
+Đã đọc `/work/attach/A4/MANIFEST.md`; gói giao vẫn chỉ có các master phẳng bị bác. Do thiếu blob Git gốc, nguồn phục hồi là **ảnh PNG lossless `A4/A4_before_after.png` do Claude Design giao**, chụp WebP trước A4 ở đúng 128×128 trên hai nền đã biết. Script nguồn `a4/scripts/recover.mjs` lấy ga tại x=372, cầu x=562; y ngày=44, đêm=372; không resize/cắt vào nét. Suy ngược alpha/RGB từ hai phép source-over rồi ghép lại: sai số tối đa **1/255 mỗi kênh**, trung bình ga 0,0606 và cầu 0,0672. Không khẳng định khôi phục đúng bytes hoặc SHA của WebP cũ. Hash ảnh nguồn, vùng trích, master phục hồi và file cuối đều được ghi trong provenance và `measurements/recovery.json`.
 
-## Cách đo và test
+Đĩa đúng MANIFEST: viewBox96, tâm(48,48), r46, fill `#FFF6E6`, stroke `#E9D6B4`, width1,5. Nét khắc giữ nguyên RGB/vị trí; chỉ tăng alpha mực teal hiện hữu theo `a' = 1-(1-a)^p`, ga p=1,5, cầu p=3. Đo **0 pixel mực được thêm vào nơi vốn alpha=0, 0 kênh RGB bị đổi trước ghép giấy**. Không vẽ lại kiến trúc/nhãn hay thêm chữ SVG. Quyền tác giả nét khắc cũ giữ nguyên; attribution **“Claude Design, Phố Cảng, self-made, 31/10/2026”** chỉ áp dụng taxi và đĩa giấy, không gán việc phục hồi cho Design.
 
-`tests/a4_cde_art.test.mjs` kiểm 15 ảnh giải mã được, đúng kích thước/giới hạn byte gốc, có alpha và góc trong suốt, đủ nền giấy đặc, danh mục không đổi và SHA-256 khớp provenance. Tương phản dùng luminance sRGB/WCAG trên pixel sau alpha compositing. Tách mực theo bảng màu (mực tem có G và B cao hơn R >8; nét taxi có max RGB <125), giữ cả anti-alias với alpha ≥0,02; lấy trung bình tỉ số theo trọng số alpha. Đây là **tương phản trung bình của mực**, không phải cam kết mọi pixel chống răng cưa đạt 3:1.
+sharp0.35.5 từ server/node_modules có sẵn; WebP quality90, alphaQuality90, effort6. Tất cả giữ tên và **128×128**. Có 14 tem + 1 taxi. Tổng gốc **220.234 B**, A4 **113.608 B**, A4F **116.170 B**; mọi ảnh ≤ ngân sách trước A4. Không đổi bộ nén của 13 ảnh đã được chấp nhận.
 
-Tem: màu giấy được đo từ pixel kem trong đĩa; kiểm toàn bộ bán kính trong 59 px không có lỗ alpha, rồi so mực với nền giấy/viền/nền trang tại vị trí tương ứng. Taxi: tìm phần sơn/kính/đèn nóc sáng gần nét trong 8 px, nếu không có thì dùng nền trang; không coi tất cả taxi có nền vàng. Không đo tương phản giấy với nền ban ngày vì giấy và nền đều sáng; yêu cầu ở đây là **mực với nền cục bộ**.
+| Tệp | Trước A4 (B) | A4 bị bác (B) | A4F (B) | Ngày / đêm 128 px (:1) | Ngày / đêm 64 px (:1) |
+|---|---:|---:|---:|---:|---:|
+| `C_job_taxi.webp` | 15,574 | 3,012 | 3,012 | 9.628 / 8.468 | — |
+| `C_stamp_bridge.webp` | 11,228 | 6,758 | 7,646 | 5.215 / 5.215 | 4.585 / 4.585 |
+| `C_stamp_cathedral.webp` | 16,864 | 7,378 | 7,378 | 4.282 / 4.282 | — |
+| `C_stamp_chuahang.webp` | 14,312 | 8,774 | 8,774 | 4.674 / 4.674 | — |
+| `C_stamp_dennghe.webp` | 13,374 | 8,100 | 8,100 | 4.687 / 4.687 | — |
+| `C_stamp_dinhhk.webp` | 13,096 | 7,904 | 7,904 | 4.282 / 4.282 | — |
+| `C_stamp_lake.webp` | 12,734 | 8,016 | 8,016 | 4.782 / 4.782 | — |
+| `C_stamp_lechan.webp` | 10,238 | 7,276 | 7,276 | 5.289 / 5.289 | — |
+| `C_stamp_market.webp` | 14,548 | 8,596 | 8,596 | 5.004 / 5.004 | — |
+| `C_stamp_museum.webp` | 16,714 | 7,654 | 7,654 | 4.059 / 4.059 | — |
+| `C_stamp_opera.webp` | 19,856 | 8,086 | 8,086 | 4.005 / 4.005 | — |
+| `C_stamp_port.webp` | 11,980 | 7,868 | 7,868 | 4.963 / 4.963 | — |
+| `C_stamp_postoffice.webp` | 12,748 | 8,522 | 8,522 | 4.955 / 4.955 | — |
+| `C_stamp_quanhoa.webp` | 17,748 | 9,074 | 9,074 | 5.040 / 5.040 | — |
+| `C_stamp_station.webp` | 19,220 | 6,590 | 8,264 | 5.110 / 5.110 | 4.604 / 4.604 |
 
-- `node --test tests/a4_cde_art.test.mjs`: **32/32 đạt**, exit 0 (`/work/evidence/a4/logs/a4-final-tests.log`).
-- Đối chứng âm trên bản sao ngoài repo: tem cầu cũ thiếu giấy bị bắt tại pixel (56,5); mực làm nhạt bị bắt ở 1,656:1 (`negative-no-paper.log`, `negative-pale-ink.log`).
-- `node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/*.test.mjs`: **780 test, 764 đạt, 14 trượt, 2 bỏ qua**, exit 1. Cả 14 lỗi khớp theo tên với base và được tái hiện trên base archive độc lập; **0 lỗi mới** (`logs/full-tests.log`, `full-tests-summary.json`). Hai bài bỏ qua giống base: thiếu `LEAN_PC_SNAPSHOT` cho layout Chrome và thiếu `audit/facade_fp.json` của sparse checkout. Watchdog chỉ kết thúc hai process PGlite đã báo lỗi rồi giữ handle quá 120 giây (`logs/full-watchdog.jsonl`).
-- `node tools/check_assets.mjs`: lỗi thiếu blob âm thanh ở SHA storage ghim; tái hiện nguyên nhân trên base, không liên quan các WebP A4 (`check-assets.log`, `base-check-assets.log`).
+Tương phản là trung bình mực có trọng số alpha, tính luminance sRGB/WCAG sau ghép trên nền **#F6E7CF** và **#08121D**, so với giấy/viền/nền ở vị trí tương ứng. Không đổi cách phân đoạn màu để loại pixel nhạt cho dễ đạt. Giữ anti-alias; không khẳng định mọi pixel biên đạt 4,5. Taxi so với màu sơn/kính/đèn gần nét; 12 tem giữ ngưỡng 3 đã được review chấp nhận. Test kiểm alpha đặc trong đĩa, nền kem, góc trong suốt, decode, dimensions, bytes và provenance.
 
-### Các lỗi có sẵn đã tái hiện trên base độc lập
+## Kiểm chứng
 
-Lần chạy rộng ban đầu: 748 test, 732 đạt, 14 trượt, 2 bỏ qua. Cả **14/14 lỗi** được chạy lại trên bản archive nguyên trạng của `27b898c`: 32 test trong 10 tệp, 18 đạt, 14 trượt (`base-recheck.log`, danh sách máy đọc được `base-failures.json`). Hai fixture PGlite báo lỗi rồi giữ handle mở; watchdog kết thúc riêng process test sau khi đã ghi lỗi, chi tiết thời gian/SIGTERM trong `base-watchdog.jsonl` và `base-recheck-watchdog.jsonl`. Không đổi test hoặc code để che lỗi.
+- `node --test tests/a4_cde_art.test.mjs`: **35/35**, 0 skip (`logs/a4-final.log`). Đối chứng âm: đưa hai ảnh A4 bị bác trở lại làm trượt cả hai test tương phản và cả hai test motif/nhãn; đưa riêng sổ runtime cũ trở lại làm trượt test sổ (`logs/negative-*.log`, `measurements/negative-controls.json`).
+- `node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/*.test.mjs` (thêm `--test-reporter=tap` để lưu log): **783 test, 767 đạt / 14 lỗi nền / 2 skip**. `logs/full-vs-base.json` so tên test với archive nguyên trạng `da4d78a`: **newFailures=[]**, cả 14 lỗi nền tái hiện, không sửa test nền. Hai lỗi PGlite được watchdog kết thúc sau khi đã báo lỗi và giữ handle.
+- `node --test tests/pages/build_pages.test.mjs`: **26 đạt / 1 lỗi nền / 3 skip**, cùng đúng kết quả base (`logs/pages-postfinal.log`, `logs/pages-comparison.json`). Esbuild0.28.2 có sẵn, dùng NODE_PATH toàn cục; không chạy npm ci. Lỗi `deploy_pages: giữ cổng cấm phát hành; khi được phép kiểm đăng nhập thì thoát 2, không lộ tài khoản` ở dòng426: thiếu blob ASSETS_SHA nên bước kiểm dựng trả1 trước bước đăng nhập mà test mong2 (`logs/pages-base.log`). Ba skip đều vì thiếu ASSETS_SHA. Không đăng nhập/deploy thật.
+- Kiểm blob Git bổ sung đúng logic bytes/SHA-256 của `tests/pages/build_pages.test.mjs:214-222`, không phụ thuộc skip nói trên: **base sai 15/15** (`measurements/committed-ledger-base.json`); HEAD sau commit kiểm **15/15 đạt** (`measurements/committed-ledger-final.json`).
+- `node tools/check_assets.mjs`: cùng lỗi base thiếu `assets/audio/music/music-dawn.ogg` ở Git SHA ghim `2a4e1d3905dfa22c0ab415e413c5ffbee2bf737e`, không liên quan hai WebP (`logs/check-assets.log`, `logs/base-check-assets.log`).
+- `git diff --check`: đạt. Kiểm phạm vi ở `measurements/scope.json`; `git diff --stat 3df64070` không thể chạy do thiếu object, log giữ trong `logs/requested-base-diff.log`. Không tạo ref thay thế; dùng base hộp `da4d78a`.
 
-| # | Vị trí | Tên test | Nguyên nhân trên base |
-|---|---|---|---|
-| 1 | `tests/act_compact.test.mjs:49:1` | activities retain actual state counts and every authored coach key | Error: Command failed: git show 74050a34:js/life.js |
-| 2 | `tests/audio_review.test.mjs:98:1` | Esc and forced room/home closure release only dialogue ducking, cancel speech, and skip completion | TypeError: dots.append is not a function |
-| 3 | `tests/en_polish.test.mjs:25:1` | phone contact, call and quest labels have EN paths | AssertionError [ERR_ASSERTION]: Active tasks · your progress missing in unified quest app |
-| 4 | `tests/ld_invite.test.mjs:29:1` | front door pictures and OG art match approved provenance | Error: ENOENT: no such file or directory, open 'assets/brand/ui3-out/hero-' |
-| 5 | `tests/ld_invite.test.mjs:52:1` | invitation uses the site mode and preserves legal, age, identity and boot hooks | AssertionError [ERR_ASSERTION]: The input did not match the regular expression /if \(PUBLIC_SOLO\) \{\s*Object\.assign\(strings\.vi/. Input: |
-| 6 | `tests/ld_invite.test.mjs:65:1` | first page code transfer delta stays under 10 KiB and art references have provenance | Error: Command failed: git show 4c29ddead7a2229ed9ee2b3f1d4bd85d262fd481:index.html |
-| 7 | `tests/ld_queue_frontage.test.mjs:9:1` | mandatory content has no frontage requirement, and all leased fronts leave story/jobs/party APIs usable | TypeError: Cannot read properties of undefined (reading 'substring') |
-| 8 | `tests/ld_queue_server.test.mjs:7:1` | disposable capacity 2: burst and two tabs preserve cap, reconnect preserves session and durable balance/progress | TypeError: Cannot read properties of undefined (reading 'substring') |
-| 9 | `tests/npc_talk_runtime.test.mjs:21:1` | dialogue adds a social line, keeps original story lines, language and completion action | TypeError: dots.append is not a function |
-| 10 | `tests/preship_fixset.test.mjs:117:1` | rollback SQL on PostgreSQL preserves unrelated JSONB and permits app-role cleanup twice | TypeError: Cannot read properties of undefined (reading 'substring') |
-| 11 | `tests/preship_fixset.test.mjs:133:43` | rollback executes recovery in order when cleanup succeeds (all production calls stubbed) | Không có powershell.exe trong hộp Linux; subprocess.status null, kỳ vọng 0. |
-| 12 | `tests/preship_fixset.test.mjs:133:43` | rollback executes recovery in order when cleanup fails (all production calls stubbed) | Không có powershell.exe trong hộp Linux; subprocess.status null, kỳ vọng 0. |
-| 13 | `tests/tour_overlay_policy.test.mjs:5:1` | save reminder waits behind cinematic and dismisses normally after ride without intercept deadlock | browserType.launch: Failed to launch chromium because executable doesn't exist at C:/Program Files/Google/Chrome/Application/chrome.exe |
-| 14 | `tests/wave7_atlas.test.mjs:1:1` | tests/wave7_atlas.test.mjs | Canvas giả trả getImageData undefined; textMask đọc .data. |
+Mười bốn lỗi nền được gọi tên theo báo cáo A4 trước và tái hiện lại ở lượt này:
 
-## Bằng chứng hình ảnh và luồng thật
+| Tệp | Test / nguyên nhân |
+|---|---|
+| `act_compact` | `activities retain actual state counts and every authored coach key`: thiếu object74050a34. |
+| `audio_review` | `Esc and forced room/home closure release only dialogue ducking, cancel speech, and skip completion`: DOM giả thiếu dots.append. |
+| `en_polish` | `phone contact, call and quest labels have EN paths`: thiếu chuỗi EN Active tasks. |
+| `ld_invite` | `front door pictures and OG art match approved provenance`: hero- thiếu; `invitation uses the site mode and preserves legal, age, identity and boot hooks`: regex cũ; `first page code transfer delta stays under 10 KiB and art references have provenance`: thiếu object4c29ddea. |
+| `ld_queue_frontage` | `mandatory content has no frontage requirement, and all leased fronts leave story/jobs/party APIs usable`: PGlite substring undefined. |
+| `ld_queue_server` | `disposable capacity 2: burst and two tabs preserve cap, reconnect preserves session and durable balance/progress`: cùng lỗi PGlite. |
+| `npc_talk_runtime` | `dialogue adds a social line, keeps original story lines, language and completion action`: dots.append. |
+| `preship_fixset` | `rollback SQL on PostgreSQL preserves unrelated JSONB and permits app-role cleanup twice`: PGlite; `rollback executes recovery in order when cleanup succeeds/fails (all production calls stubbed)` (2 test): thiếu powershell.exe. |
+| `tour_overlay_policy` | `save reminder waits behind cinematic and dismisses normally after ride without intercept deadlock`: đường dẫn Chrome Windows cứng. |
+| `wave7_atlas` | File test lỗi do canvas giả trả getImageData undefined. |
 
-- `/work/evidence/a4/contact-sheet.html`: toàn bộ ảnh trước/sau ở 64 và 128 px, cả hai nền yêu cầu. Ba PNG tương ứng: `/work/evidence/quality/a4-contact-{1,2,3}.png`.
-- `/work/evidence/quality/a4-design-comparison.png`: trước / master Claude Design / bản WebP, đủ ba bản vẽ lại trên ngày/đêm.
-- `/work/evidence/a4/a4-smoke/`: game-shot vào game thật, 0 pageerror, 0 console error, 0 JS/GLB cùng origin hỏng, 0 asset GLB tải cuối lỗi. Chạy SwiftShader chỉ kiểm chức năng.
-- Ma trận trong game **đã xong 28 PNG**, đúng 390×844 và 1280×720. Cả hai phiên TIER 1/SwiftShader, 0 pageerror, 0 console error, 0 request hỏng/HTTP lỗi; font tải xong. `evidence-audit.json` kiểm kích thước và ảnh không trống. Chỉ kiểm chức năng, không suy luận hiệu năng GPU.
-- `/work/evidence/quality/index.html`: thư mục xem 12 PNG so sánh; HTML contact sheet dùng đường dẫn tương đối và master PNG đi kèm nên mở được ngoài hộp.
+Hai test PGlite đã báo lỗi nhưng giữ process/handle; watchdog chỉ kết thúc các child đó sau >120 s, ghi PID/lý do/SIGTERM vào `logs/full-watchdog.jsonl`. Đối chứng base lưu cả lỗi và timeout150 s. Hai skip ở bộ rộng vẫn là `LEAN_PC_SNAPSHOT` và `audit/facade_fp.json` chưa được cung cấp.
 
-Các tệp sau nằm trong `/work/evidence/a4/ingame/`; ký hiệu `{before,reference,after}` là ba PNG riêng (ảnh gốc, PNG master thay vào cùng phần tử ảnh, WebP phát hành). Cả ba dùng cùng DOM/CSS của game; không dựng panel giả.
+## Bằng chứng hình ảnh và brand
 
-| Thiết bị | Giờ/theme | Danh sách việc | Hộ chiếu CDE | App Sổ tem UI3 |
-|---|---|---|---|---|
-| 390×844 touch | 10:00/day | `phone-day-jobs-{before,reference,after}.png` | `phone-day-passport-{before,reference,after}.png` | `phone-day-tour-stamps-after.png` |
-| 390×844 touch | 21:00/night | `phone-night-jobs-{before,reference,after}.png` | `phone-night-passport-{before,reference,after}.png` | `phone-night-tour-stamps-after.png` |
-| 1280×720 PC | 10:00/day | `pc-day-jobs-{before,reference,after}.png` | `pc-day-passport-{before,reference,after}.png` | `pc-day-tour-stamps-after.png` |
-| 1280×720 PC | 21:00/night | `pc-night-jobs-{before,reference,after}.png` | `pc-night-passport-{before,reference,after}.png` | `pc-night-tour-stamps-after.png` |
+Các trang HTML standalone trong `a4/` nhúng ảnh, mở được sau khi mang evidence ra: `contact-sheet.html` có đủ 15 ảnh A4/A4F ở 64/128 px trên hai nền; `reference-comparison.html` có gốc khắc / A4 bị bác / master bị bác / bản phục hồi / WebP cuối và tờ cùng họ. PNG tương ứng ở `quality/a4f-page-{1,2,3,4}.png`, `a4f-C_stamp_{station,bridge}.png`, `a4f-family.png`; kiểm 26 PNG bằng `measurements/evidence-audit.json`, không có ảnh trống.
 
-Tám ảnh `/work/evidence/quality/{phone,pc}-{day,night}-{jobs,passport}-comparison.png` đặt panel trước/master/sau cạnh nhau. Taxi đo đúng 40×40 CSS px trong danh sách. PC mở bằng Menu → Nhiệm vụ khác; launcher legacy ẩn trên touch nên QA gửi click event tới chính `#btnQuest3`, sau đó dùng click thật để mở Hộ chiếu/Đã xong và app Sổ tem. Đây không phải chứng nhận khả năng truy cập menu legacy từ giao diện touch hiện tại. Lần thử đầu bị màn nhắc xoay chặn chọn nhân vật; harness đã bấm “Vẫn chơi màn hình dọc” trước khi chọn, giữ log thử đầu trong `attempts/phone-rotate/`.
+Game-shot chuẩn: `a4/a4f-smoke/summary.json`, vào game được, 0 pageerror/console error/request JS hoặc GLB hỏng. Playwright chụp panel thật ở 390×844 touch và 1280×720 PC, ngày10h/đêm21h: `ingame/summary.json` ghi **16 ảnh**, 0 pageerror/console error/HTTP/request lỗi; PC night chụp qua lượt riêng với `pc-night-summary.json`, pass=true. Danh sách việc và Hộ chiếu CDE có đủ day/night trên phone/PC; Sổ tem UI3 có ảnh phone day/night và được ghi riêng vì `js/tour/stamps.js` không đọc WebP CDE. Ba triptych panel Hộ chiếu có tại `quality/a4f-{phone-day,phone-night,pc-day}-passport-comparison.png`; PC night after giữ riêng trong `ingame/` vì lần mở app Sổ tem legacy bị kẹt sau khi panel Hộ chiếu đã pass. Lượt thử kẹt được giữ dưới `attempts/` và không dùng làm kết quả pass.
 
-Ảnh raster không có nhánh TIER hay chuyển động; không thay CSS/animation. Ma trận in-game đo TIER 1; không chạy một ma trận GPU thật, TIER 0 hay reduced-motion riêng.
+QA dùng save solo dùng một lần chứa hai tem ga/cầu để hiện CDE trong Hộ chiếu, không nhận đã chơi mở khóa. Launcher legacy bị ẩn trên touch nên gọi chính handler của `#btnQuest3`, sau đó click thật các nút Hộ chiếu/Đã xong/điện thoại/Sổ tem; đây không phải chứng nhận khả năng tìm menu legacy từ UI touch. Trước/reference/sau chỉ thay src hai ảnh trên cùng DOM/CSS. Taxi trong danh sách đo40×40 CSS px. `js/tour/stamps.js` vẫn dùng SVG UI3 như review chỉ ra; ảnh app đó ghi nhận hiện trạng, không gán thay đổi CDE cho nó. Không đo/kết luận hiệu năng SwiftShader; ảnh raster không thêm motion hay nhánh tier.
 
-Nơi sử dụng thực tế: danh sách việc trong `js/dot3q.js` dùng taxi 40 px; hộ chiếu của `js/ui/questbook3.js` chỉ hiện CDE cho tem đã thu thập, qua `cdeImage`. `js/map2/index.js` cũng dùng tem CDE. **Sổ tem mới `js/tour/stamps.js` dùng SVG của UI3, không dùng CDE**; chỉ thay WebP không thể đổi hình của app này. Không thay JS do ngoài phạm vi cho phép. Ảnh QA hộ chiếu dùng bản lưu solo dùng một lần với tem ga/cầu đã thu thập; không giả vờ đã chơi để mở khoá.
+**Brand:** taxi vàng nhìn ngang, hatchback hộp, nóc phẳng, đuôi gần đứng, capo ngắn, đường hông thẳng, hai bánh bằng nhau, hộp đèn TAXI trên nóc (không chữ đúng master). Không logo/ghim đỏ/lưới tản nhiệt/chữ ký đèn hay đường mái nhận diện hãng. Hash giữ nguyên bản review đã chấp nhận, ảnh ở40px giữ độ rõ. Không ảnh mạng hay hãng xe mới.
 
-## Kiểm thương hiệu và tự phê bình
+**Tự phê bình:** nét khắc và chữ serif nay cùng họ; đĩa giấy tách khỏi nền đêm, nhãn đậm hơn master bị bác. Nhãn dài của cầu vẫn dày chi tiết ở64px; WebP lossy giữ nhiễu viền nhỏ so với master PNG, cần xem ở kích thước thật. Đây là tem cũ mang tính biểu trưng, chưa phải minh họa mới sửa kiến trúc/màu; vòm đỏ/mặt vàng chưa xuất hiện dưới ngoại lệ(b). Màu chữ địa danh HTML bên ngoài ảnh trên nền teal của Hộ chiếu legacy vẫn tối sẵn như A4, thuộc CSS ngoài phạm vi. Taxi uikit và tích hợp CDE vào Sổ tem UI3 cũng là việc riêng theo review. Không có out-assets cho A20.
 
-Taxi nhìn ngang là hatchback hộp màu vàng, nóc phẳng, đuôi gần đứng, nắp capo ngắn, đường hông ngang, hai bánh tròn cùng cỡ và đèn TAXI hình chữ nhật trên nóc. Đèn để trống đúng master. Không logo, lưới tản nhiệt hay chữ ký đèn; không có đường mái/chi tiết thân xe để nhận ra một hãng hoặc mẫu xe thật. Không dùng ảnh mạng hoặc tên hãng. Chữ tiếng Việt của hai tem giữ nguyên pixel master HTML Be Vietnam Pro 700, không đưa chữ vào SVG.
-
-Đĩa kem giúp bộ tem rõ ràng vào đêm, taxi đọc được ở 64 px. Bản WebP giữ bố cục, hình học, màu và dấu tiếng Việt của master; nén lossy có thể tạo viền màu nhẹ ở nét chữ rất nhỏ. Tựa địa danh ngoài ảnh trong hộ chiếu legacy bị tối trên nền teal ở cả ảnh trước và sau; đây là lỗi CSS sẵn có, ngoài phạm vi A4. Hai tem mới có hình giữa nhỏ và nét phẳng; so với 12 tem cũ, chúng thiếu mật độ nét khắc và dùng chữ sans thay cho chữ serif của bộ cũ. Đây là khác biệt ngay trong nguồn bàn giao, không thể vừa sửa đồng bộ phong cách vừa giữ đúng master. Tem cầu có đúng cấu trúc vòm/dây treo của master nhưng **toàn bộ mực teal, không có vòm đỏ** như mong muốn trong phần bối cảnh. Tem ga cũng theo quy ước đơn sắc teal, không có mặt vàng.
-
-## Phạm vi và thiếu hụt thiết kế
-
-Chỉ 15 WebP được cho phép, provenance, test A4, KNOWLEDGE và báo cáo này. Không đổi portrait, brand/uikit, JS, CSS, server, phụ thuộc hay asset nặng. Provenance ghi rõ Claude Design chỉ tác giả **đĩa giấy** trên 12 tem cũ; nguồn nét khắc cũ không bị đổi thành tự vẽ mới.
-
-Hộp cung cấp commit `27b898cb066b35fe7f89db92021849bae1351bf8` với thông điệp `base`; object `3df64070` không có trong lịch sử đóng gói. Lệnh `git diff --stat 3df64070` thoát 128 vì không có object; bằng chứng `logs/requested-base-diff.log`. `git diff --stat 27b898c` và `scope.json` xác nhận đúng **19 tệp được phép**, không có tệp ngoài danh sách. Không tự tạo ref thay thế. Đã lưu checkpoint `2c67090` trước mốc 30 phút.
-
-Còn cần quyết định thiết kế về nét khắc/chữ đồng bộ với 12 tem cũ và ý định màu đỏ của cầu; nếu muốn app Sổ tem mới dùng các ảnh này thì cần việc tích hợp JS riêng. Bản bàn giao hiện tại giữ bố cục và phong cách master, không tự tạo phong cách thay thế. Toàn bộ phần chuyển ảnh, kiểm tra, ảnh đối chiếu và truy nguyên lỗi nền đã hoàn tất; NO-GO dưới đây là kết luận tự đánh giá theo tiêu chí mỹ thuật đã giao.
-
-STATUS: NO-GO: hai master tem dùng nét phẳng/chữ sans, chưa đồng bộ với nét khắc/chữ serif của 12 tem còn lại.
+STATUS: GO
