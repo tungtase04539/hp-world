@@ -13,10 +13,11 @@
 //    bậc thềm lớn + 2 cây cau (GLB cũ đặt hiên cột vào sân chữ U quay ra Cù Chính Lan — ảnh thật: hiên cột ở mặt Nguyễn Tri Phương);
 //  · mặt sau: khối giữa nhô + ban công trên công-xon; rào: mặt trước bệ đá cao + song sắt xanh đậm, mặt sau trụ vàng kem + song đen;
 //  · sân trong (giếng trời) giữa khối — GLB cũ và vệ tinh: nhìn từ trên thấy mái bằng xám bao quanh sân.
-// Vật liệu: 'nn_ashlar' (canvas đá xếp khối tự vẽ, riêng module) + stucco (gờ/khung) + louvre (chớp) + glass + flat + sign
-// (+ cutout lan can TIER 1) ⇒ ≤ 7 call; 0 JS mỗi khung.
+// A11: 5 mesh/material (đá, vữa, màu, kính, atlas relief/chữ). Con tiện/khung cửa/răng phào là cards,
+// tay vịn và phào chính vẫn có thể tích; ≤45k/16k tam giác TIER3/1, 0 JS mỗi khung sau khi hiện.
 import * as THREE from 'three';
-import { HI, seg, windowUnit, balustrade, column, colonnade, steps, pier, PROFILE, rng, hashStr } from './kit.js';
+import { HI, seg, balustrade as kitBalustrade, column, colonnade, steps, pier, PROFILE, rng, hashStr } from './kit.js';
+import { facadeWindow, facadeWall, facadeLedge, budgetMouldings } from './ga.js';
 import { LITE } from '../device.js';
 
 // ---- màu (sRGB) theo pano_064/066/063 ----
@@ -64,10 +65,10 @@ function ashlarMat() {
 }
 // chữ nổi trên diềm hiên cột (tên CHÍNH THỨC công trình công cộng — luật §1), nền trong suốt
 let _sign = null;
-function signLetters(text) {
+function signLetters(text = 'NGÂN HÀNG NHÀ NƯỚC') {
   if (_sign) return _sign;
   const w = 2048, h = 128, q = LITE ? 0.5 : 1, cv = document.createElement('canvas');
-  cv.width = w * q; cv.height = h * q;
+  cv.width = w * q; cv.height = 512 * q;
   const g = cv.getContext('2d'); if (q !== 1) g.scale(q, q);
   let fs = 84; const font = () => `bold ${fs}px "Times New Roman", Georgia, serif`; g.font = font();
   while (g.measureText(text).width > w * 0.94 && fs > 10) { fs -= 2; g.font = font(); }
@@ -75,9 +76,81 @@ function signLetters(text) {
   g.textAlign = 'center';
   g.fillStyle = 'rgba(60,58,52,0.55)'; g.fillText(text, w / 2 + 2, y + 3);
   g.fillStyle = '#c9a54e'; g.fillText(text, w / 2, y);
+  // Cùng atlas với chữ: con tiện, chớp, răng phào, song sắt. RGB có bóng cạnh,
+  // nhưng vẫn nhận ánh sáng Lambert; trụ/tay vịn/reveal giữ hình khối thật.
+  const top = 144, bottom = 496, hh = bottom - top;
+  g.save(); g.translate(0, top);
+  for (const cx of [64, 192]) {
+    const gr = g.createLinearGradient(cx - 35, 0, cx + 35, 0);
+    gr.addColorStop(0, '#8d8d89'); gr.addColorStop(0.28, '#fafaf6'); gr.addColorStop(0.58, '#e8e8e2'); gr.addColorStop(1, '#a1a19a');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(cx - 20, hh); g.lineTo(cx + 20, hh);
+    g.lineTo(cx + 18, hh * 0.88); g.bezierCurveTo(cx + 38, hh * 0.64, cx + 23, hh * 0.35, cx + 11, hh * 0.22);
+    g.lineTo(cx + 21, hh * 0.11); g.lineTo(cx + 21, 0); g.lineTo(cx - 21, 0); g.lineTo(cx - 21, hh * 0.11);
+    g.lineTo(cx - 11, hh * 0.22); g.bezierCurveTo(cx - 23, hh * 0.35, cx - 38, hh * 0.64, cx - 18, hh * 0.88); g.closePath(); g.fill();
+  }
+  for (let i = 0; i < 52; i++) {
+    const y0 = i * hh / 52, gr = g.createLinearGradient(0, y0, 0, y0 + hh / 52);
+    gr.addColorStop(0, '#fafafa'); gr.addColorStop(0.62, '#cdcdcd'); gr.addColorStop(1, '#5f5f5f');
+    g.fillStyle = gr; g.fillRect(256, y0, 256, hh / 52);
+  }
+  g.fillStyle = '#d9d9d3'; g.fillRect(256, 0, 7, hh); g.fillRect(505, 0, 7, hh); g.fillRect(381, 0, 6, hh);
+  g.fillStyle = '#7c7c76'; g.fillRect(388, 0, 3, hh);
+  const frame = g.createLinearGradient(512, 0, 768, 0); frame.addColorStop(0, '#babbb5'); frame.addColorStop(.1, '#f0f0e9'); frame.addColorStop(.87, '#ecece6'); frame.addColorStop(1, '#999b94');
+  g.fillStyle=frame;g.fillRect(512,0,23,hh);g.fillRect(745,0,23,hh);g.fillRect(512,0,256,15);
+  g.fillStyle='#aaa99f';g.fillRect(535,15,3,hh-15);g.fillRect(535,15,210,3);
+  const post=g.createLinearGradient(1280,0,1536,0);post.addColorStop(0,'#a8a99f');post.addColorStop(.25,'#eeeee8');post.addColorStop(.7,'#dfdfd8');post.addColorStop(1,'#b4b5ab');
+  g.fillStyle=post;g.fillRect(1280,0,256,hh);
+  const dent = g.createLinearGradient(848, 0, 914, 0); dent.addColorStop(0, '#f8f8f3'); dent.addColorStop(.45, '#d2d2cd'); dent.addColorStop(1, '#6d6d67');
+  g.fillStyle = dent; g.fillRect(848, 0, 66, hh * .8); g.fillStyle = '#5b5b55'; g.fillRect(848, hh * .8, 66, hh * .2);   // bóng đổ sâu dưới răng phào
+  for (let i = 0; i < 5; i++) { const x = 1024 + (i + .5) * 256 / 5; g.fillStyle = '#a6aaa6'; g.fillRect(x - 5, 0, 10, hh); g.fillStyle = '#eeeeea'; g.fillRect(x - 5, 0, 3, hh); }
+  g.fillStyle = '#c4c8c4'; g.fillRect(1024, hh * .48, 256, 8);
+  g.restore();
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = LITE ? 4 : 8;
-  _sign = new THREE.MeshLambertMaterial({ map: t, alphaTest: 0.45 }); _sign.name = 'lm_sign';
+  _sign = new THREE.MeshLambertMaterial({ map: t, vertexColors: true, alphaTest: 0.45, side: THREE.DoubleSide }); _sign.name = 'lm_nn_detail';
   return _sign;
+}
+
+const detailUV = (slot, u1 = 1) => [[slot / 8, 16 / 512], [(slot + u1) / 8, 16 / 512], [(slot + u1) / 8, 368 / 512], [slot / 8, 368 / 512]];
+function detailStrip(B, a, b, y0, y1, slot, pitch, color) {
+  B.use('nn_detail', signLetters()).color(color);
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / pitch));
+  for (let i = 0; i < n; i++) {
+    const t0 = i / n, t1 = (i + 1) / n, x0 = a[0] + (b[0] - a[0]) * t0, z0 = a[1] + (b[1] - a[1]) * t0;
+    const x1 = a[0] + (b[0] - a[0]) * t1, z1 = a[1] + (b[1] - a[1]) * t1;
+    B.quad([x0, y0, z0], [x1, y0, z1], [x1, y1, z1], [x0, y1, z0], detailUV(slot));
+  }
+}
+function balustrade(B, path, y, opt) {
+  const quad = B.quad, box = B.box;
+  B.box = function(x,y,z,w,h,d,{ry=0}={}) {
+    const key=this.mk,color=this.c;
+    this.push().translate(x,y,z).rotateY(ry);this.use('nn_detail',signLetters());
+    quad.call(this,[-w/2,-h/2,0],[w/2,-h/2,0],[w/2,h/2,0],[-w/2,h/2,0],detailUV(5));
+    quad.call(this,[0,-h/2,d/2],[0,-h/2,-d/2],[0,h/2,-d/2],[0,h/2,d/2],detailUV(5));
+    this.pop().mat(key);this.c=color;return this;
+  };
+  B.quad = function(a, b, c, d, uv) {
+    if (this.mk !== 'cutout') return quad.call(this, a, b, c, d, uv);
+    detailStrip(this, [a[0], a[2]], [b[0], b[2]], a[1], c[1], 0, (opt.pitch || .3) * 2, opt.color);
+    this.mat('cutout'); return this;
+  };
+  try { kitBalustrade(B, path, y, { ...opt, geom: false }); } finally { B.quad = quad; B.box = box; }
+}
+function windowUnit(B, u, v, w, h, opt) {
+  const fill = B.flatPolyZ, key = B.mk, color = B.c;
+  B.flatPolyZ = function(P, z) {
+    if (this.mk !== 'louvre') return fill.call(this, P, z);
+    this.use('nn_detail', signLetters());
+    this.quad([u, v, z], [u + w, v, z], [u + w, v + h, z], [u, v + h, z], detailUV(1));
+    return this;
+  };
+  try {
+    const frame=opt.frame??.14;
+    facadeWindow(B, u, v, w, h, { ...opt, frameCard: !opt.arch, surface: opt.kind === 'shutterClosed' });
+    if(frame>0&&!opt.arch){B.use('nn_detail',signLetters()).color(opt.frameColor);
+      B.quad([u-frame,v,.05],[u+w+frame,v,.05],[u+w+frame,v+h+frame,.05],[u-frame,v+h+frame,.05],detailUV(2));}
+    B.mat(key); B.c=color; return B;
+  } finally { B.flatPolyZ = fill; }
 }
 
 export default {
@@ -85,6 +158,13 @@ export default {
     const fit = k.world.lmFit && k.world.lmFit.nhnn;
     if (fit) k.frame(fit.cx, fit.cz, fit.th); else k.frameOBB({ long: true });
     const B = k.builder();
+    budgetMouldings(B);
+    const lathe = B.lathe;
+    B.lathe = function(x, z, profile, n, opt) {
+      if (profile.length === 5 && profile[4][1] - profile[0][1] > 2) profile = [profile[0], profile[2], profile[4]];
+      else if (profile.length === 5 && profile[4][1] - profile[0][1] < .3) profile = [profile[0], profile[3], profile[4]];
+      return lathe.call(this, x, z, profile, Math.min(n, HI ? 8 : 5), opt);
+    };
     B.use('nn_ashlar', ashlarMat(), { tile: 3.6, raw: false });
     const ASH = 'nn_ashlar';
 
@@ -100,8 +180,8 @@ export default {
     // ---- chi tiết nhỏ ----
     const hood = (u, w, v) => {   // mũ cửa tầng 1: gờ ngang + 2 công-xon
       B.mat('stucco').color(C.trim);
-      B.box(u, v + 0.26, 0.2, w + 0.7, 0.2, 0.4, { skip: ['nz'] });
-      B.box(u, v + 0.12, 0.13, w + 0.45, 0.1, 0.26, { skip: ['nz'] });
+      facadeLedge(B, u, v + .26, .2, w + .7, .2, .4);
+      facadeLedge(B, u, v + .12, .13, w + .45, .1, .26);
       if (HI) for (const s of [-1, 1]) B.box(u + s * (w / 2 + 0.22), v - 0.12, 0.12, 0.16, 0.42, 0.24, { skip: ['nz', 'top'] });
     };
     const balconette = (u, w, v, d = 0.32) => {   // lan can con tiện trong lòng cửa + bậu đá
@@ -132,14 +212,14 @@ export default {
     const shut = (u, w, v0, v1, seed) => windowUnit(B, u - w / 2, v0, w, v1 - v0, { depth: 0.35, kind: 'shutterClosed', frame: 0.16, frameColor: C.trim, sill: true, shutterColor: C.shutter, seed });
     const glaz = (u, w, v0, v1, o = {}) => windowUnit(B, u - w / 2, v0, w, v1 - v0, { depth: 0.35, kind: 'casement', frame: 0.14, frameColor: C.trim, sill: true, glassColor: C.glass, ...o });
     // song sắt cửa tầng đế (flat, gộp màu)
-    const grille = (u, w, v0, v1) => { B.mat('flat').color(C.ironBlack); const n = Math.max(2, Math.round(w / 0.16)); for (let i = 1; i < n; i++) B.box(u - w / 2 + w * i / n, (v0 + v1) / 2, -0.15, 0.03, v1 - v0, 0.03); B.box(u, (v0 + v1) / 2, -0.15, w, 0.03, 0.03); };
+    const grille = (u, w, v0, v1) => detailStrip(B, [u - w / 2, -0.15], [u + w / 2, -0.15], v0, v1, 4, 0.8, C.ironBlack);
 
     // ---- MỘT MẶT ĐỨNG ----
     const elev = (p0, p1, kind, seed) => {
       B.push(); const L = B.onWall(p0, p1);
       const holes = [], todo = [];
       const G = { w: 1.2, v0: 1.25, v1: 2.95 }, F1 = { w: 1.6, v0: 5.25, v1: 9.2 }, F2 = { w: 1.65, v0: 11.05, v1: 14.65 };
-      const addH = (u, w, v0, v1, arch = false) => { const h = { u0: u - w / 2, u1: u + w / 2, v0, v1, arch }; holes.push(h); return h; };
+      const addH = (u, w, v0, v1, arch = false) => { const h = { u0: u - w / 2, u1: u + w / 2, v0, v1, arch, surface: v0 > H.b1 && !arch }; holes.push(h); return h; };
       let n = 0;
       if (kind === 'pav') {
         n = 2; const bw = L / n;
@@ -175,27 +255,27 @@ export default {
         if (kind === 'rear') todo.push(() => balcony(0.6, L - 0.6, F1.v0 - 0.12, 1.2));
       }
       // tường: đế (đậm) + thân — 2 dải để màu đế khác
-      B.mat(ASH).color(C.base); B.wall(L, H.base, H.b1, holes.filter((h) => h.v1 <= H.b1 + 0.01), { depth: 0.35 });
+      B.mat(ASH).color(C.base); facadeWall(B, L, H.base, H.b1, holes.filter((h) => h.v1 <= H.b1 + 0.01), { depth: 0.35 });
       const up = holes.filter((h) => h.v1 > H.b1 + 0.01);
-      B.mat(ASH).color(C.wall); B.wall(L, H.b1, H.top, up, { depth: 0.35 });
+      B.mat(ASH).color(C.wall); facadeWall(B, L, H.b1, H.top, up, { depth: 0.35 });
       grooves(L, holes);
       for (const f of todo) f();
       // công-xon dưới phào (mặt nhìn từ phố)
-      if (HI && kind !== 'plain') { B.mat('stucco').color(C.trim); for (let u = 0.35; u < L - 0.2; u += 0.7) B.box(u, H.corn - 0.2, 0.2, 0.18, 0.32, 0.4, { skip: ['nz'] }); }
+      if (HI && kind !== 'plain') { B.mat('stucco').color(C.trim); for (let u = 0.35; u < L - 0.2; u += 0.7) detailStrip(B, [u - .35, .4], [u + .35, .4], H.corn - .36, H.corn - .04, 3, .7, C.trim); }
       B.pop();
       return L;
     };
     // cạnh 'porch' có cửa vòm từ cốt bệ 1,6 (< mép đế 4,4) ⇒ dựng riêng: tường đế 1 dải từ base tới top
     const elevPorch = (p0, p1, seed) => {
       B.push(); const L = B.onWall(p0, p1), n = 5, bw = L / n, holes = [];
-      for (let i = 0; i < n; i++) { const u = bw * (i + 0.5); holes.push({ u0: u - 1.05, u1: u + 1.05, v0: H.pod, v1: 6.3, arch: 'semi' }, { u0: u - 0.7, u1: u + 0.7, v0: 7.1, v1: 9.4 }, { u0: u - 0.75, u1: u + 0.75, v0: 11.25, v1: 14.65 }); }
-      B.mat(ASH).color(C.wall); B.wall(L, H.base, H.top, holes, { depth: 0.35 });
+      for (let i = 0; i < n; i++) { const u = bw * (i + 0.5); holes.push({ u0: u - 1.05, u1: u + 1.05, v0: H.pod, v1: 6.3, arch: 'semi' }, { u0: u - 0.7, u1: u + 0.7, v0: 7.1, v1: 9.4, surface: true }, { u0: u - 0.75, u1: u + 0.75, v0: 11.25, v1: 14.65, surface: true }); }
+      B.mat(ASH).color(C.wall); facadeWall(B, L, H.base, H.top, holes, { depth: 0.35 });
       for (let i = 0; i < n; i++) {
         const u = bw * (i + 0.5);
         glaz(u, 2.1, H.pod, 6.3, { arch: 'semi', glassColor: C.door, sill: false, keystone: true, frame: 0.2, seed: seed + i });
         shut(u, 1.4, 7.1, 9.4, seed + i + 3); shut(u, 1.5, 11.25, 14.65, seed + i + 9);
       }
-      if (HI) { B.mat('stucco').color(C.trim); for (let u = 0.35; u < L - 0.2; u += 0.7) B.box(u, H.corn - 0.2, 0.2, 0.18, 0.32, 0.4, { skip: ['nz'] }); }
+      if (HI) { B.mat('stucco').color(C.trim); for (let u = 0.35; u < L - 0.2; u += 0.7) detailStrip(B, [u - .35, .4], [u + .35, .4], H.corn - .36, H.corn - .04, 3, .7, C.trim); }
       B.pop();
       return L;
     };
@@ -218,8 +298,8 @@ export default {
     for (let i = 0; i < COURT.length; i++) {
       const p0 = COURT[i], p1 = COURT[(i + 1) % COURT.length];
       B.push(); const L = B.onWall(p0, p1), n = Math.max(1, Math.round(L / 3.6)), bw = L / n, holes = [];
-      for (let j = 0; j < n; j++) { const u = bw * (j + 0.5); holes.push({ u0: u - 0.7, u1: u + 0.7, v0: 1.0, v1: 3.4 }, { u0: u - 0.75, u1: u + 0.75, v0: 5.4, v1: 9.0 }, { u0: u - 0.7, u1: u + 0.7, v0: 11.1, v1: 14.4 }); }
-      B.mat(ASH).color(C.base); B.wall(L, 0, H.top, holes, { depth: 0.3 });
+      for (let j = 0; j < n; j++) { const u = bw * (j + 0.5); holes.push({ u0: u - 0.7, u1: u + 0.7, v0: 1.0, v1: 3.4 }, { u0: u - 0.75, u1: u + 0.75, v0: 5.4, v1: 9.0, surface: true }, { u0: u - 0.7, u1: u + 0.7, v0: 11.1, v1: 14.4, surface: true }); }
+      B.mat(ASH).color(C.base); facadeWall(B, L, 0, H.top, holes, { depth: 0.3 });
       for (let j = 0; j < n; j++) {
         const u = bw * (j + 0.5);
         windowUnit(B, u - 0.7, 1.0, 1.4, 2.4, { depth: 0.3, kind: 'casement', frame: 0, sill: false, glassColor: C.glass, seed: 300 + i * 20 + j });
@@ -271,8 +351,8 @@ export default {
       balustrade(B, [[-0.6, back + 0.1], [-0.6, dd / 2], [Lp + 0.6, dd / 2], [Lp + 0.6, back + 0.1]], col.top + 0.32, { h: 0.95, pitch: 0.28, postEvery: 2.0, rail: 0.22, color: C.trim });
       // chữ nổi trên diềm
       const sw = Math.min(11, Lp - 3), sy0 = H.f1 - 0.15 + 0.1, sy1 = sy0 + 0.55, zs = dd / 2 + 0.03;
-      B.use('nn_sign', signLetters('NGÂN HÀNG NHÀ NƯỚC'), { tile: 1, raw: true });
-      B.quad([Lp / 2 - sw / 2, sy0, zs], [Lp / 2 + sw / 2, sy0, zs], [Lp / 2 + sw / 2, sy1, zs], [Lp / 2 - sw / 2, sy1, zs], [[0, 0], [1, 0], [1, 1], [0, 1]]);
+      B.use('nn_detail', signLetters(), { tile: 1, raw: true }).color(0xffffff);
+      B.quad([Lp / 2 - sw / 2, sy0, zs], [Lp / 2 + sw / 2, sy0, zs], [Lp / 2 + sw / 2, sy1, zs], [Lp / 2 - sw / 2, sy1, zs], [[0, 0.75], [1, 0.75], [1, 1], [0, 1]]);
       B.mat(ASH);
       // bậc thềm 10 bậc (1,6 m) rộng 10 m ra phố + 2 má bậc
       steps(B, Lp / 2, 0.95, H.pod, 10, 10, { rise: 0.16, tread: 0.33, color: C.step, matKey: 'stucco' });
@@ -292,12 +372,9 @@ export default {
     const zF = ZF + Math.max(2.5, Math.min(dF, 6)), zB = ZBP - Math.max(2.0, Math.min(dB, 5)), xF = XW - 4, xE = XE + Math.max(2.5, Math.min(dE, 9));
     const bars = (a, b, y0, y1, color) => {
       const Ls = Math.hypot(b[0] - a[0], b[1] - a[1]), ry = Math.atan2(-(b[1] - a[1]), b[0] - a[0]);
-      if (!HI) { B.mat('cutout').color(color); const U = Ls / 0.6; B.quad([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], [[0, 0.51], [U, 0.51], [U, 0.99], [0, 0.99]]); return; }
+      detailStrip(B, a, b, y0, y1, 4, 0.55, color);
       B.mat('flat').color(color);
-      const n = Math.max(2, Math.round(Ls / 0.11));
-      for (let q = 1; q < n; q++) { const t = q / n; B.box(a[0] + (b[0] - a[0]) * t, (y0 + y1) / 2, a[1] + (b[1] - a[1]) * t, 0.025, y1 - y0, 0.025, { ry, skip: ['top', 'bottom'] }); }
       for (const yy of [y0 + 0.12, y0 + (y1 - y0) * 0.3, y0 + (y1 - y0) * 0.36, y1 - 0.05, y1 - 0.25, y0 + (y1 - y0) * 0.75]) B.box((a[0] + b[0]) / 2, yy, (a[1] + b[1]) / 2, Ls, 0.04, 0.04, { ry });
-      if (HI) for (let q = 1; q < n; q += 2) { const t = q / n; B.lathe(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, [[0.03, y1], [0.001, y1 + 0.14]], 4, { facets: true }); }
     };
     const fence = (path, { plinthH, plinthC, ironC, pierC, pierEvery, h }) => {
       for (let i = 0; i < path.length - 1; i++) {

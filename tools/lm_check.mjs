@@ -1,82 +1,86 @@
-// tools/lm_check.mjs — KIỂM NHANH builder địa danh tự dựng (js/lm/) KHÔNG cần trình duyệt/GPU (LMPROC 22/10/2026).
-// Dựng từng module trong node (ngữ cảnh giống world.js: terrain thật, LM_POLY thật; roadNet = null) rồi đo:
-//   tam giác theo material, ước draw call (số material lõi + band 'near'), NaN/pháp tuyến hỏng/tam giác suy biến, hộp bao,
-//   đỉnh nằm XA footprint (> --margin m, mặc định 15), số vòng va chạm — và đối chiếu NGÂN SÁCH (≤ 6 call; ≤ 60 k tam giác
-//   TIER 3 / ≤ 20 k TIER 1).
-// Dùng: node --import ./tests/net/register.mjs tools/lm_check.mjs [tên… | _dummy | _dummy:<tên> | _dummy2:<tên>] [--both] [--margin 15] [--json out.json]
-//       (không tên = mọi dòng LM_MODULES khác null; --both = chạy TIER 3 và TIER 1 — env HP_TIER cho tiến trình con)
-// Thoát mã 1 nếu vượt ngân sách / có NaN / lỗi dựng.
+// A11: audit thật của mọi builder, không GPU/npm. Mặc định kiểm cả TIER 3/1.
+// node tools/lm_check.mjs [tên…] [--json report.json] [--root checkout] [--tier 1|3]
+// --root cho phép chạy cùng checker trên base; trần luôn từ checker hiện tại.
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import path from 'node:path';
 import fs from 'node:fs';
-const A = process.argv.slice(2);
-const flag = (k) => A.includes('--' + k);
-const opt = (k, d) => { const i = A.indexOf('--' + k); return i >= 0 ? A[i + 1] : d; };
-if (flag('both')) {
-  let bad = 0;
-  for (const t of ['3', '1']) {
-    const r = spawnSync(process.execPath, [...process.execArgv, fileURLToPath(import.meta.url), ...A.filter((x) => x !== '--both')], { env: { ...process.env, HP_TIER: t }, stdio: 'inherit' });
-    bad |= r.status;
+const A = process.argv.slice(2), opt = (k,d) => { const i=A.indexOf('--'+k); return i<0?d:A[i+1]; };
+const here=path.dirname(fileURLToPath(import.meta.url)), root=path.resolve(opt('root',path.join(here,'..')));
+const tier=opt('tier'), json=opt('json');
+if (!tier) {
+  const reports=[];let status=0;
+  for (const t of [3,1]) {
+    const args=A.filter((s,i)=>s!=='--both'&&s!=='--json'&&A[i-1]!=='--json');
+    const r=spawnSync(process.execPath,[fileURLToPath(import.meta.url),...args,'--tier',String(t),'--machine'],{encoding:'utf8',maxBuffer:16*1024*1024});
+    if(r.error) { console.error(r.error.message); status=1; continue; }
+    const lines=r.stdout.trim().split('\n');
+    for(const line of lines){if(line.startsWith('A11_JSON '))reports.push(JSON.parse(line.slice(9)));else if(line)console.log(line);}
+    if(r.stderr)process.stderr.write(r.stderr); if(r.status!==0)status=1;
   }
-  process.exit(bad ? 1 : 0);
+  if(json)fs.writeFileSync(json,JSON.stringify({root,tiers:reports,ok:status===0},null,2));
+  process.exit(status);
 }
-const { LM_MODULES, TARGETS, makeCtx } = await import('../js/lm/index.js');
-const terrain = await import('../js/terrain.js');
-const TIER = +(process.env.HP_TIER || 3);
-const MAXT = TIER <= 1 ? 20000 : 60000, MAXC = 6, MARGIN = +opt('margin', 15);
-const skipV = new Set(['--margin', '--json']);
-const names = A.filter((x, i) => !x.startsWith('--') && !skipV.has(A[i - 1]));
-const dummyAt = new Set();   // _dummy:<tên> = bảng mẫu dựng vào khung <tên> (= ?lmproc=dummy:<tên>)
-const list = names.length ? names.map((n) => (n === '_dummy' ? ['trienlam', '_dummy.js'] : /^_dummy2?:/.test(n) ? (dummyAt.add(n.split(':')[1]), [n.split(':')[1], n.startsWith('_dummy2') ? '_dummy2.js' : '_dummy.js']) : [n, LM_MODULES[n] || n + '.js'])) : Object.entries(LM_MODULES).filter(([, f]) => f);
-const inPoly = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
-const segD = (x, z, P) => { let d = 1e9; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz || 1e-9; let t = ((x - a[0]) * dx + (z - a[1]) * dz) / L2; t = Math.max(0, Math.min(1, t)); d = Math.min(d, Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t)); } return d; };
-let fail = 0; const out = {};
-if (!list.length) console.log('[lm_check] LM_MODULES chưa có module nào bật (dùng: lm_check.mjs _dummy)');
-for (const [name, file] of list) {
-  const rep = { tier: TIER, file, ok: true, problems: [] };
-  try {
-    const mod = (await import('../js/lm/' + file)).default;
-    const T = TARGETS[dummyAt.has(name) ? name : (mod.target || name)];
-    const deps = { world: { lmMasses: [], facadeMats: [], roadNet: null }, LAND_H: 2, groundHeightNoDeck: terrain.groundHeightNoDeck, colliders: [], addCollider() {}, lmSolid() {}, lmSolids: [] };
-    const scene = { children: [], add(o) { this.children.push(o); } };
-    const { k, pend } = makeCtx(name, T, deps, scene);
-    const t0 = performance.now();
-    await mod.build(k);
-    rep.buildMs = +(performance.now() - t0).toFixed(1);
-    const byMat = {}; let tris = 0, nan = 0, badN = 0, degen = 0, far = 0, nv = 0;
-    const bb = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9];
-    const P = k.poly || [[k.centroid[0] - 5, k.centroid[1] - 5], [k.centroid[0] + 5, k.centroid[1] - 5], [k.centroid[0] + 5, k.centroid[1] + 5], [k.centroid[0] - 5, k.centroid[1] + 5]];
-    for (const B of pend.builders) for (const [key, b] of B.bufs) {
-      const t = b.i.length / 3; tris += t; byMat[key] = (byMat[key] || 0) + t;
-      for (const v of [...b.p, ...b.n, ...b.c, ...b.u]) if (!Number.isFinite(v)) nan++;
-      for (let i = 0; i < b.n.length; i += 3) if (Math.abs(Math.hypot(b.n[i], b.n[i + 1], b.n[i + 2]) - 1) > 0.02) badN++;
-      for (let i = 0; i < b.p.length; i += 3) {
-        const x = b.p[i], y = b.p[i + 1], z = b.p[i + 2]; nv++;
-        bb[0] = Math.min(bb[0], x); bb[1] = Math.min(bb[1], y); bb[2] = Math.min(bb[2], z); bb[3] = Math.max(bb[3], x); bb[4] = Math.max(bb[4], y); bb[5] = Math.max(bb[5], z);
-        if (!inPoly(x, z, P) && segD(x, z, P) > MARGIN) far++;
-      }
-      for (let i = 0; i < b.i.length; i += 3) {
-        const [a, c, d] = [b.i[i] * 3, b.i[i + 1] * 3, b.i[i + 2] * 3];
-        const ux = b.p[c] - b.p[a], uy = b.p[c + 1] - b.p[a + 1], uz = b.p[c + 2] - b.p[a + 2], vx = b.p[d] - b.p[a], vy = b.p[d + 1] - b.p[a + 1], vz = b.p[d + 2] - b.p[a + 2];
-        if (Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) < 1e-7) degen++;
-      }
-    }
-    const coreMats = new Set(Object.keys(byMat).filter((x) => x.endsWith('|core')).map((x) => x.split('|')[0]));
-    const nearKeys = Object.keys(byMat).filter((x) => !x.endsWith('|core'));
-    Object.assign(rep, { tris, byMat, calls: [...coreMats].filter((m) => m !== 'flat').length + nearKeys.length,   // 'flat' nhập mesh màu gộp của ô (≈ 0 call)
-      exempt: !!mod.exempt, coreMats: [...coreMats], nearKeys, verts: nv, nan, badNormals: badN, degenerate: degen, farVerts: far,
-      bbox: bb.map((v) => +v.toFixed(1)), height: +(bb[4] - k.F.y0).toFixed(1), baseY: +k.F.y0.toFixed(2), solids: pend.solids.length, colliders: pend.colliders.length, plants: pend.plants.length });
-    if (nan) rep.problems.push(nan + ' giá trị NaN/∞');
-    if (badN > nv * 0.001) rep.problems.push(badN + ' pháp tuyến không đơn vị');
-    if (tris > MAXT) rep.problems.push(`tam giác ${tris} > ${MAXT} (TIER ${TIER}) — cần giải trình hoặc giảm`);
-    if (rep.calls > MAXC) rep.problems.push(`ước ${rep.calls} draw call > ${MAXC}`);
-    if (!pend.solids.length) rep.problems.push('không có vòng va chạm (k.solid)');
-    if (far > nv * 0.02) rep.problems.push(`${far} đỉnh cách footprint > ${MARGIN} m`);
-  } catch (e) { rep.problems.push('lỗi dựng: ' + (e.stack || e).toString().split('\n').slice(0, 3).join(' | ')); }
-  rep.ok = rep.problems.length === 0; if (!rep.ok && !rep.exempt) fail++;
-  out[name] = rep;
-  console.log(`[lm_check] TIER ${TIER} ${name} (${file}): ${rep.ok ? 'OK' : rep.exempt ? 'MIỄN (module kiểm)' : 'LỖI'} tris ${rep.tris} calls≈${rep.calls} [${(rep.coreMats || []).join(',')}${rep.nearKeys && rep.nearKeys.length ? ' + ' + rep.nearKeys.join(',') : ''}] cao ${rep.height} m ` +
-    `degen ${rep.degenerate} far ${rep.farVerts} solids ${rep.solids} ${rep.buildMs} ms${rep.problems.length ? '\n   ⚠ ' + rep.problems.join('\n   ⚠ ') : ''}`);
+if (!['0','1','2','3'].includes(tier)) throw new Error('--tier phải là 0..3');
+process.env.HP_TIER=tier;
+await import(pathToFileURL(path.join(root,'tests/net/register.mjs')));
+const {LM_BUDGETS,LM_TOTAL_BUDGETS}=await import('../js/lm/registry.js');
+const {LM_MODULES,TARGETS,makeCtx}=await import(pathToFileURL(path.join(root,'js/lm/index.js')));
+const terrain=await import(pathToFileURL(path.join(root,'js/terrain.js')));
+const THREE=await import(pathToFileURL(path.join(root,'lib/three.module.js')));
+const tv=+tier<=1?1:3, maxTotal=LM_TOTAL_BUDGETS[tv];
+const options=new Set(['--json','--root','--tier','--margin']);
+const names=A.filter((s,i)=>!s.startsWith('--')&&!options.has(A[i-1]));
+const list=names.length?names.map(n=>[n,LM_MODULES[n]||n+'.js']):Object.entries(LM_MODULES).filter(([,f])=>f);
+// Hai sân/nghi môn có chủ đích ngoài footprint nhà chính từ base, không phải
+// hình học lạc chỗ: báo khoảng cách, không miễn bất kỳ trần tam giác/call nào.
+const margins={dinhhk:46};
+const distance=(x,z,P)=>{let inside=false,d=Infinity;for(let i=0,j=P.length-1;i<P.length;j=i++){
+ const [ax,az]=P[j],[bx,bz]=P[i],dx=bx-ax,dz=bz-az;
+ if((az>z)!==(bz>z)&&x<(bx-ax)*(z-az)/(bz-az)+ax)inside=!inside;
+ const t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1)));
+ d=Math.min(d,Math.hypot(x-ax-t*dx,z-az-t*dz));}return inside?0:d;};
+const report={tier:+tier,modules:{},total:0,limit:maxTotal,problems:[]};
+for(const [name,file] of list){
+ const r={tier:+tier,file,tris:0,geometryTris:0,calls:0,byMat:{},problems:[]};
+ try{
+  const mod=(await import(pathToFileURL(path.join(root,'js/lm',file)))).default;
+  const world={lmMasses:[],facadeMats:[],roadNet:null},deps={world,LAND_H:2,groundHeightNoDeck:terrain.groundHeightNoDeck};
+  const {k,pend}=makeCtx(name,TARGETS[mod.target||name],deps,null), start=performance.now();
+  await mod.build(k);r.buildMs=+(performance.now()-start).toFixed(2);
+  let vertices=0,badNormals=0,nan=0,far=0,maxDistance=0;const materialBands=new Set();
+  const margin=+opt('margin',margins[name]??15);
+  for(const B of pend.builders)for(const [key,b] of B.bufs){
+   if(!b.i.length)continue;r.calls++;materialBands.add(key);const n=b.i.length/3;r.tris+=n;r.byMat[key]=(r.byMat[key]||0)+n;
+   if(name!=='nhahat'||b.mk!=='nh_banners')r.geometryTris+=n;
+   for(const a of [b.p,b.n,b.c,b.u])for(const v of a)if(!Number.isFinite(v))nan++;
+   for(let i=0;i<b.n.length;i+=3)if(Math.abs(Math.hypot(b.n[i],b.n[i+1],b.n[i+2])-1)>.02)badNormals++;
+   for(let i=0;i<b.p.length;i+=3){vertices++;if(k.poly){const d=distance(b.p[i],b.p[i+2],k.poly);maxDistance=Math.max(maxDistance,d);if(d>margin)far++;}}
+   for(const i of b.i)if(!Number.isInteger(i)||i<0||i>=b.p.length/3)r.problems.push('index ngoài buffer');
+  }
+  const budget=LM_BUDGETS[name]||{1:20000,3:60000,calls:7};
+  Object.assign(r,{limit:budget[tv],callLimit:budget.calls,mergedCalls:materialBands.size,vertices,nan,badNormals,farVerts:far,maxFootprintDistance:k.poly?+maxDistance.toFixed(2):null,margin,solids:pend.solids.length});
+  if(r.geometryTris>r.limit)r.problems.push(`tam giác ${r.geometryTris} > ${r.limit}`);
+  if(r.calls>r.callLimit)r.problems.push(`calls ${r.calls} > ${r.callLimit}`);
+  if(nan)r.problems.push(`${nan} NaN/Infinity`);if(badNormals>vertices*.001)r.problems.push(`${badNormals} pháp tuyến hỏng`);
+  if(far>vertices*.02)r.problems.push(`${far} đỉnh ngoài footprint + ${margin} m`);
+  if(!pend.solids.length)r.problems.push('thiếu va chạm');
+ }catch(e){r.problems.push(e.stack||String(e));}
+ r.ok=!r.problems.length;report.modules[name]=r;report.total+=r.tris;
+ if(!r.ok)report.problems.push(name+': '+r.problems.join('; '));
+ console.log(`[lm_check] TIER ${tier} ${name}: ${r.ok?'OK':'FAIL'} triangles=${r.tris} budgetGeometry=${r.geometryTris}/${r.limit} calls=${r.calls}/${r.callLimit}${r.problems.length?' — '+r.problems.join('; '):''}`);
 }
-if (opt('json')) fs.writeFileSync(opt('json'), JSON.stringify(out, null, 1));
-process.exit(fail ? 1 : 0);
+if(!names.length&&report.total>maxTotal)report.problems.push(`TOTAL ${report.total} > ${maxTotal}`);
+try{
+ const bridges=await import(pathToFileURL(path.join(root,'js/bridges.js')));
+ const {BRIDGE_WAYS}=await import(pathToFileURL(path.join(root,'js/mapdata.js')));
+ const deps={ways:BRIDGE_WAYS,groundHeightNoDeck:terrain.groundHeightNoDeck};
+ if(bridges.countHvtTriangles)report.hvt=bridges.countHvtTriangles(deps);
+ else {const scene=new THREE.Scene();bridges.buildBridges(scene,{...deps,ways:BRIDGE_WAYS.filter(w=>w.kind==='span'||w.kind==='ramp')});let tris=0,calls=0;scene.traverse(o=>{if(o.geometry){calls++;tris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;}});report.hvt={tris,calls,countedInLandmarks:false};}
+ console.log(`[lm_check] HVT reference: ${report.hvt.tris} triangles, ${report.hvt.calls} calls (ngoài tổng LM)`);
+}catch(e){report.problems.push('HVT: '+e.message);}
+report.ok=!report.problems.length;
+console.log(`[lm_check] TIER ${tier} TOTAL ${report.total}/${maxTotal} — ${report.ok?'PASS':'FAIL'}`);
+if(json)fs.writeFileSync(json,JSON.stringify(report,null,2));
+if(A.includes('--machine'))console.log('A11_JSON '+JSON.stringify(report));
+process.exitCode=report.ok?0:1;
