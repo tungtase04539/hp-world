@@ -122,6 +122,9 @@ export async function generate(csvFile,outDir){
     buildings.push([outward(P),heightOf(D.floors[b]),D.style[b],WALL_PALETTE[D.wall[b]%WALL_PALETTE.length],ROOF_PALETTE[(D.roof[b]>>4)%ROOF_PALETTE.length],D.seed[b]]);
   }
   const raw=fs.readFileSync(csvFile),lines=raw.toString('utf8').split(/\r?\n/),hdr=csvLine(lines[0]),ix=k=>hdr.indexOf(k),occupancy=new Grid(32),polys=[];
+  const sourceFile=csvFile.replace(/\.csv$/i,'')+'.source.json';
+  const source=fs.existsSync(sourceFile)?JSON.parse(fs.readFileSync(sourceFile,'utf8')):null;
+  if(source&&source.sha256!==sha(raw))throw Error('Overture provenance SHA does not match the CSV');
   let sourceCount=0,clipped=0;const mall=[];
   const ux=111320*Math.cos(20.85750*Math.PI/180);
   // Large OSM retail footprint wins over the lower-priority ML roof fragments.
@@ -206,6 +209,7 @@ export async function generate(csvFile,outDir){
     manifest.tiles.push({key:t.key,x:t.x,z:t.z,file,triangles,bytes,calls,tierCosts,downloadBytes:content.length,sha256:sha(content),buildings:t.buildings.length,props:t.props.length});
   }
   propAssets.dispose();fs.writeFileSync(path.join(outDir,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
+  if(source)fs.writeFileSync(path.join(outDir,'OVERTURE_SOURCE.json'),JSON.stringify(source,null,2)+'\n');
   console.log(JSON.stringify({tiles:manifest.tiles.length,buildings:manifest.buildings,mall,roads:manifest.roadAudit,downloadMiB:manifest.tiles.reduce((s,t)=>s+t.downloadBytes,0)/1048576,ms:Math.round(performance.now()-started)},null,2));return manifest;
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){

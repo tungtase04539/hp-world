@@ -11,13 +11,21 @@ Overture phân phối GeoParquet công khai trên S3 (không cần khoá). Hộp
 vài row-group, ~1,5 phút). Giấy phép: ODbL (phần OSM) + CDLA-Permissive-2.0 (Microsoft) + CC-BY-4.0/ODbL (Google) — ghi
 attribution trong README.
 """
-import sys, time, os
+import argparse, time, os
 import duckdb
 
-RELEASE = sys.argv[1] if len(sys.argv) > 1 else '2026-09-23.0'
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('release', nargs='?', default='2026-09-23.0')
+parser.add_argument('--bbox', nargs=4, type=float, metavar=('WEST', 'SOUTH', 'EAST', 'NORTH'),
+                    default=[106.645, 20.83, 106.72, 20.885])
+parser.add_argument('--out', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ov_buildings.csv'))
+args = parser.parse_args()
+if not ( -180 <= args.bbox[0] < args.bbox[2] <= 180 and -90 <= args.bbox[1] < args.bbox[3] <= 90):
+    parser.error('--bbox must be WEST SOUTH EAST NORTH within geographic limits')
+RELEASE = args.release
 # Hộp ~8 × 6 km quanh Nhà hát lớn (gốc toạ độ game 106.68182, 20.85750)
-BBOX = dict(xmin=106.645, xmax=106.72, ymin=20.83, ymax=20.885)
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ov_buildings.csv')
+BBOX = dict(zip(('xmin', 'ymin', 'xmax', 'ymax'), args.bbox))
+OUT = os.path.abspath(args.out)
 
 t = time.time()
 con = duckdb.connect()

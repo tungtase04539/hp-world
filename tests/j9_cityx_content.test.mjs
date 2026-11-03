@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {gunzipSync} from 'node:zlib';
+import {createHash} from 'node:crypto';
 
 const dir=process.env.CITYX_DATA_DIR||fileURLToPath(new URL('../content/cityx/',import.meta.url));
 const manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json')));
@@ -31,4 +32,27 @@ test('J9 lamps start at the 1600 m core boundary and keep a 32 m street rhythm',
     }
   }
   assert.ok(pairs>=4,'retain uninterrupted 32 m runs on both sidewalks');
+});
+
+test('J9 licensed footprints reach the east and south boundary cells',()=>{
+  assert.equal(cells.length,104);
+  for(const cell of cells.filter(t=>t.x===8||t.z===6)){
+    const east=cell.buildings.filter(b=>b[0].some(p=>p[0]>=4020));
+    const south=cell.buildings.filter(b=>b[0].some(p=>p[1]>=3120));
+    if(cell.x===8)assert.ok(east.length>0,`${cell.key}: no footprints within 30 m of the east bound`);
+    if(cell.z===6)assert.ok(south.length>0,`${cell.key}: no footprints within 30 m of the south bound`);
+  }
+});
+
+test('J9 Overture provenance identifies the complete licensed CITYX extract',()=>{
+  const source=JSON.parse(fs.readFileSync(path.join(dir,'OVERTURE_SOURCE.json')));
+  assert.equal(source.release,'2026-09-23.0');
+  assert.deepEqual(source.bbox,[106.659,20.828,106.722,20.867]);
+  assert.equal(source.rows,80994);assert.equal(source.sha256,manifest.sources.csvSha256);
+  assert.match(source.licenses.join(' '),/ODbL.*CDLA-Permissive-2.0/);
+  if(process.env.J9_CITYX_CSV){
+    const raw=fs.readFileSync(process.env.J9_CITYX_CSV);
+    assert.equal(createHash('sha256').update(raw).digest('hex'),source.sha256);
+    assert.equal(raw.toString('utf8').trimEnd().split(/\r?\n/).length-1,source.rows);
+  }
 });
