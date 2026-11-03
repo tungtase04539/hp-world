@@ -47,7 +47,7 @@ for(const [name,w,h,touch] of [['portrait',390,844,true],['landscape',844,390,tr
   t.diagnostic(JSON.stringify(rows.slice(-2)));
   if(process.env.J12BH_CAMERA_JSON)writeFileSync(process.env.J12BH_CAMERA_JSON.replace('.json','-'+name+'.json'),JSON.stringify(samples));
   assert.ok(launch<=(name==='landscape'?6:15)+1e-6,'launch '+launch);assert.equal(lost,0,'avatar leaves launch frame');
-  assert.ok(flight<=(name==='landscape'?6:15)+1e-6,'flight '+flight);assert.equal(covered,0,'kite under HUD');
+  assert.ok(flight<=6+1e-6,'flight '+flight);assert.equal(covered,0,'kite under HUD');
  });
 }
 for(const phase of ['return','restore'])for(const key of ['W','A','S','D'])test('H3: walking '+key+' during '+phase+' completes camera restore without cancellation',()=>{

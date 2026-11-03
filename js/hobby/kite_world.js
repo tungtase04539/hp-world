@@ -136,7 +136,8 @@ export async function createKiteWorld(game,options={}){
     cameraAge+=dt;
     const launch=s.mode==='launch',portrait=touch&&camera.aspect<1,launchPortrait=launch&&portrait;
     framing.begin(camera,launchPortrait);
-    if(performance.now()-game.cam.lastDrag<1500){camera.fov=kiteFov;camera.updateProjectionMatrix();framing.reset(camera);return;}
+    // A recent drag still owns normal flight, but launch must fit immediately.
+    if(!launchPortrait&&performance.now()-game.cam.lastDrag<1500){camera.fov=kiteFov;camera.updateProjectionMatrix();framing.reset(camera);return;}
     cameraSide=kiteCameraSide(s.phi,cameraSide);
     // Simulation phi increases counterclockwise from +X; camera yaw runs clockwise from +Z.
     const axis=Math.atan2(s.x-session.anchor.x,s.z-session.anchor.z)+Math.PI;
@@ -152,14 +153,13 @@ export async function createKiteWorld(game,options={}){
       if(Number.isFinite(yaw))break;
     }
     if(!Number.isFinite(yaw))yaw=kiteCameraYaw(session.anchor.x,session.anchor.z,requested,boom*Math.cos(pitch),trunkNear,s.x,s.z,s.y,camera.position.y);
-    const frameCap=launchPortrait?Math.min(cap,8*Math.PI/180):cap;
+    const frameCap=portrait&&!session.returning()?(launch?8:6)*Math.PI/180:cap;
     // Keep the launch at the position the player is already seeing. Moving the
     // orbit endpoint and rotating the view in the same frame creates parallax
     // that can throw the kite across a narrow portrait lens.
-    if(!launchPortrait){
-      cam.dist+=(boom-cam.dist)*ease;cam.pitch+=(pitch-cam.pitch)*ease;
-      cam.yaw+=Math.max(-frameCap,Math.min(frameCap,Math.atan2(Math.sin(yaw-cam.yaw),Math.cos(yaw-cam.yaw))*ease));
-    }
+    const orbitAge=Math.max(0,cameraAge-.4),orbitEase=launchPortrait?ease*(1-(1+14*orbitAge)*Math.exp(-14*orbitAge)):ease;
+    cam.dist+=(boom-cam.dist)*orbitEase;cam.pitch+=(pitch-cam.pitch)*orbitEase;
+    cam.yaw+=Math.max(-frameCap,Math.min(frameCap,Math.atan2(Math.sin(yaw-cam.yaw),Math.cos(yaw-cam.yaw))*orbitEase));
     head.set(game.pState.pos.x,game.pState.pos.y+2.2,game.pState.pos.z);
     look.set(s.x,s.y,s.z).sub(head).multiplyScalar(.6).add(head);
     camera.lookAt(look);camera.updateMatrixWorld();
@@ -194,15 +194,10 @@ export async function createKiteWorld(game,options={}){
       camera.rotateX(dy);camera.updateMatrixWorld();
       if(Math.abs(dx)+Math.abs(dy)<1e-6)break;
     }
-    // Capture the fully solved safe aim. The old placement captured before the
-    // avatar/kite interval correction, so launch could blend toward an unsafe
-    // quaternion even though the direct solve itself was inside the frame.
-    framing.aim(camera,launchPortrait&&cameraAge<=.4,dt);
-    // Portrait launch starts from the already visible orientation and eases the
-    // first safe framing target in at most eight degrees per frame. Once the
-    // short blend is complete, keep the existing landscape/flight caps.
-    const launchBlend=launchPortrait&&cameraAge<=.4;
-    framing.apply(camera,dt,landscape?cap:(launchPortrait?Math.min(cap,8*Math.PI/180):cap),launchBlend,
+    // Launch damping starts at the displayed quaternion and follows the solved
+    // safe aim. Projection safety never spends a second rotation correction.
+    framing.aim(camera);
+    framing.apply(camera,dt,frameCap,launchPortrait,
       launchPortrait?s.x:NaN,launchPortrait?s.y:NaN,launchPortrait?s.z:NaN,
       launchPortrait?game.pState.pos.x:NaN,launchPortrait?game.pState.pos.y:NaN,launchPortrait?game.pState.pos.z:NaN,
       launchPortrait?game.pState.pos.x:NaN,launchPortrait?game.pState.pos.y+1.8:NaN,launchPortrait?game.pState.pos.z:NaN);

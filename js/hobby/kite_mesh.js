@@ -23,7 +23,7 @@ export function kiteMaterial(map,tier=1){
   const night={value:0},glowScale={value:1},paperScale={value:1},tailAnchor={value:0};
   const material=new THREE.MeshLambertMaterial({map,vertexColors:true,side:THREE.DoubleSide,transparent:true,alphaTest:.12,forceSinglePass:true,
     blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,premultipliedAlpha:true});
-  material.defines={KITE_TIER:tier};
+  material.defines={KITE_TIER:tier,KITE_CORE_SCALE:1.6};
   material.onBeforeCompile=shader=>{
     shader.uniforms.uKiteNight=night;shader.uniforms.uKiteGlowScale=glowScale;shader.uniforms.uKitePaperScale=paperScale;shader.uniforms.uKiteTailAnchor=tailAnchor;
     shader.vertexShader='uniform float uKiteGlowScale; uniform float uKitePaperScale; uniform float uKiteTailAnchor; attribute float kiteGlow; varying float vKiteGlow; varying vec2 vKiteUV;\n'+shader.vertexShader;
@@ -36,7 +36,7 @@ export function kiteMaterial(map,tier=1){
           lantern=instanceMatrix*lantern;
         #endif
         lantern=modelViewMatrix*lantern;
-        lantern.xy+=position.xy * max(1.0, -lantern.z * 0.02) * uKiteGlowScale;
+        lantern.xy+=position.xy * max(1.0, -lantern.z * 0.02) * uKiteGlowScale * mix(1.0,KITE_CORE_SCALE,step(1.5,kiteGlow));
         gl_Position=projectionMatrix*lantern;
       }`);
     shader.fragmentShader='uniform float uKiteNight; varying float vKiteGlow; varying vec2 vKiteUV;\n'+shader.fragmentShader;
@@ -49,6 +49,8 @@ export function kiteMaterial(map,tier=1){
     shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
       // Bound night paper before the shared exposure/tone curve (also in the HDR path).
       outgoingLight=mix(outgoingLight,min(outgoingLight,vec3(.35)*HP_UNLIT_K),smoothstep(.5,.8,uKiteNight));
+      // Amber transmission through the paper at night; daytime print is unchanged.
+      outgoingLight *= mix(vec3(1.0),vec3(1.0,.56,.20),smoothstep(.5,.8,uKiteNight));
       #include <opaque_fragment>`);
     // RGB with alpha zero under premultiplied blending is additive. This integrated billboard is a sprite,
     // sharing the sail draw; its early return deliberately skips tone mapping, fog and scene lighting.
@@ -59,7 +61,7 @@ export function kiteMaterial(map,tier=1){
         float core=step(1.5,vKiteGlow);
         #if KITE_TIER == 0
           // Sprite-only LOD still has an opaque amber centre, not white paper + additive glow.
-          core=1.0-smoothstep(.08,.15,r);
+          core=1.0-smoothstep(.08,.15,r/KITE_CORE_SCALE);
         #endif
         float energy=mix(exp(-r*r*24.)*.85,1.0,core);
         vec3 warm=mix(vec3(1.0, 0.70, 0.28),vec3(1.0, 0.55, 0.16),core);
@@ -77,7 +79,7 @@ export function kiteMaterial(map,tier=1){
         gl_FragColor=vec4(warm*energy*fade,core*fade);return;
       }`);
   };
-  material.customProgramCacheKey=()=> 'j12bh-kite-lantern-v4-'+tier;
+  material.customProgramCacheKey=()=> 'j12bi-kite-lantern-v5-'+tier;
   return {material,night,glowScale,paperScale,tailAnchor};
 }
 export function kiteGeometry(id,tier,outline=false){

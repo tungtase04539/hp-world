@@ -7,65 +7,57 @@ export function kiteCameraFov(current,fit,base){
   return Math.min(68,Math.max(Math.min(60,base),2*Math.atan(Math.tan(current*Math.PI/360)*fit)*180/Math.PI));
 }
 // @endframe
-// One persistent correction relative to the unframed aim, plus the last displayed
-// quaternion. main.updateCamera rebuilds its own quaternion before every hook.
-// Launch framing snapshots its first safe aim and eases toward it from the
-// quaternion that was actually on screen. Filtering the safe target during the
-// short blend removes the target chase that used to make a portrait launch hunt.
+// main.updateCamera rebuilds its quaternion before the hook. Keep the last
+// displayed orientation separately, including the snapshot taken by io.show.
 export function createKiteFraming(THREE){
-  const previous=new THREE.Quaternion(),base=new THREE.Quaternion(),offset=new THREE.Quaternion(),target=new THREE.Quaternion(),launchTarget=new THREE.Quaternion();
+  const previous=new THREE.Quaternion(),base=new THREE.Quaternion(),target=new THREE.Quaternion(),delta=new THREE.Quaternion();
+  const error=new THREE.Vector3(),velocity=new THREE.Vector3(),nextError=new THREE.Vector3(),back=new THREE.Vector3();
   const safeKite=new THREE.Vector3(),safeFoot=new THREE.Vector3(),safeHead=new THREE.Vector3();
-  let ready=false,launching=false,launchTargetReady=false;
-  const portraitSafe=(camera,kx,ky,kz,fx,fy,fz,hx,hy,hz)=>{
-    safeKite.set(kx,ky,kz).project(camera);safeFoot.set(fx,fy,fz).project(camera);safeHead.set(hx,hy,hz).project(camera);
-    return Math.abs(safeFoot.x)<=.84&&Math.abs(safeHead.x)<=.84&&safeFoot.y>=-.34&&safeHead.y<=.94&&Math.abs(safeKite.x)<=.84&&safeKite.y>=-.48&&safeKite.y<=.56&&safeKite.z<=1&&safeFoot.z<=1&&safeHead.z<=1;
-  };
+  let ready=false,launching=false,retreat=0;
+  // A backward camera translation can satisfy every portrait plane without
+  // spending any extra angular budget. It is only needed when the current
+  // on-screen orientation and the moving subjects cannot yet fit together.
+  function retreatFor(point,camera,minY,maxY){
+    point.applyMatrix4(camera.matrixWorldInverse);
+    const depth=-point.z,ty=Math.tan(camera.fov*Math.PI/360),tx=ty*camera.aspect;
+    return Math.max(0,camera.near-depth+.001,Math.abs(point.x)/(.84*tx)-depth,
+      point.y/(ty*(point.y<0?minY:maxY))-depth);
+  }
   return {
-    reset(camera){previous.copy(camera.quaternion);base.copy(camera.quaternion);launchTarget.copy(camera.quaternion);offset.identity();ready=true;launching=false;launchTargetReady=false;},
+    reset(camera){previous.copy(camera.quaternion);base.copy(camera.quaternion);velocity.set(0,0,0);retreat=0;ready=true;launching=false;},
     begin(camera,launch=false){
       if(!ready)this.reset(camera);
-      if(launch&&!launching){previous.copy(camera.quaternion);launchTargetReady=false;launching=true;}
-      else if(!launch)launching=false;
+      if(launch&&!launching)velocity.set(0,0,0);
+      launching=launch;
     },
-    aim(camera,launch=false,dt=0){
-      base.copy(camera.quaternion);
-      if(launch){
-        if(!launchTargetReady){launchTarget.copy(base);launchTargetReady=true;}
-        else launchTarget.slerp(base,1-Math.exp(-Math.max(0,dt)*6));
-      }
-    },
+    aim(camera){base.copy(camera.quaternion);},
     apply(camera,dt,cap,launch=false,kx=NaN,ky=NaN,kz=NaN,fx=NaN,fy=NaN,fz=NaN,hx=NaN,hy=NaN,hz=NaN){
-      const hasSafe=Number.isFinite(kx)&&Number.isFinite(fx)&&Number.isFinite(hx);
-      if(launch&&launchTargetReady)target.copy(launchTarget);
-      else target.copy(base);
-      if(hasSafe&&launch){
-        // A filtered target may lag behind a kite that has reached an edge of
-        // the safe band. Use this frame's solved safe aim in that case; the
-        // displayed quaternion still approaches it monotonically from the
-        // on-screen orientation.
-        camera.quaternion.copy(target);camera.updateMatrixWorld();
-        if(!portraitSafe(camera,kx,ky,kz,fx,fy,fz,hx,hy,hz))target.copy(base);
+      target.copy(base);
+      if(launch){
+        // Exact critically damped spring in world angular coordinates. omega=14
+        // settles a fixed framing offset to 2.4% in .4 s, starting at zero speed.
+        delta.copy(target).invert().premultiply(previous).normalize();
+        if(delta.w<0)delta.set(-delta.x,-delta.y,-delta.z,-delta.w);
+        const sine=Math.hypot(delta.x,delta.y,delta.z),angle=2*Math.atan2(sine,delta.w);
+        error.set(delta.x,delta.y,delta.z).multiplyScalar(sine>1e-10?angle/sine:2);
+        const elapsed=Math.max(0,dt),decay=Math.exp(-14*elapsed);
+        nextError.copy(error).multiplyScalar(1+14*elapsed).addScaledVector(velocity,elapsed).multiplyScalar(decay);
+        velocity.multiplyScalar(1-14*elapsed).addScaledVector(error,-196*elapsed).multiplyScalar(decay);
+        if(error.dot(nextError)<0){nextError.set(0,0,0);velocity.set(0,0,0);}
+        const nextAngle=nextError.length(),scale=nextAngle>1e-10?Math.sin(nextAngle*.5)/nextAngle:.5;
+        delta.set(nextError.x*scale,nextError.y*scale,nextError.z*scale,Math.cos(nextAngle*.5));
+        target.premultiply(delta).normalize();
       }
       const angle=previous.angleTo(target),step=Math.max(0,cap);
-      let fraction=angle>0?Math.min(1,step/angle):1;
-      camera.quaternion.slerpQuaternions(previous,target,fraction);camera.updateMatrixWorld();
-      if(hasSafe&&!portraitSafe(camera,kx,ky,kz,fx,fy,fz,hx,hy,hz)){
-        // The direct target is safe, but the shortest arc can cross a portrait
-        // edge while the avatar and kite are moving. Stay on the largest safe
-        // prefix of this monotone arc; this never adds a second correction or
-        // reverses the launch velocity.
-        let lo=0,hi=fraction;
-        camera.quaternion.copy(previous);camera.updateMatrixWorld();
-        if(portraitSafe(camera,kx,ky,kz,fx,fy,fz,hx,hy,hz)){
-          for(let i=0;i<8;i++){
-            const mid=(lo+hi)*.5;camera.quaternion.slerpQuaternions(previous,target,mid);camera.updateMatrixWorld();
-            if(portraitSafe(camera,kx,ky,kz,fx,fy,fz,hx,hy,hz))lo=mid;else hi=mid;
-          }
-          fraction=lo;camera.quaternion.slerpQuaternions(previous,target,fraction);camera.updateMatrixWorld();
-        }else{
-          camera.quaternion.slerpQuaternions(previous,target,fraction);camera.updateMatrixWorld();
-        }
+      camera.quaternion.slerpQuaternions(previous,target,angle>0?Math.min(1,step/angle):1);
+      camera.updateMatrixWorld();
+      retreat*=Math.exp(-Math.max(0,dt)*6);
+      if(launch&&Number.isFinite(kx)&&Number.isFinite(fx)&&Number.isFinite(hx)){
+        safeKite.set(kx,ky,kz);safeFoot.set(fx,fy,fz);safeHead.set(hx,hy,hz);
+        retreat=Math.max(retreat,retreatFor(safeKite,camera,-.48,.56),
+          retreatFor(safeFoot,camera,-.34,.94),retreatFor(safeHead,camera,-.34,.94));
       }
+      if(retreat>1e-8){back.set(0,0,retreat+1e-7).applyQuaternion(camera.quaternion);camera.position.add(back);}
       previous.copy(camera.quaternion);camera.updateMatrixWorld();
     },
   };

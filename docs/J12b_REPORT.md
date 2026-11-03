@@ -924,3 +924,193 @@ bài dựa vào lịch sử git đầy đủ. Không dùng SwiftShader để quy
 hiệu năng hoặc tự nhận đã qua vòng nghiệm thu GPU của chủ dự án.
 
 STATUS: GO
+
+
+## J12bI — portrait launch, idle contrast, night lantern (03/11/2026)
+
+Continuation of the interrupted run. The box supplies one flattened commit,
+`dc51005` (`base`), containing the previous partial camera/HUD work and two
+J12bI tests. Neither `bcbe03f9` nor `73ba45a1` is an available Git object;
+there is no previous evidence directory and no J12bI report in that snapshot.
+The existing work was retained and completed. Red/green comparisons below
+refer to the supplied snapshot, not an unexecuted historical revision.
+Evidence is under `/work/evidence/j12bI/`, images/JSON/logs only.
+
+### 1. Phone portrait launch
+
+`io.show` captures the quaternion currently displayed. The first orbit rebuild
+no longer overwrites it. The launch aim follows an exact critically damped
+angular spring (omega 14/s, zero initial velocity, 2.4% fixed-target error at
+0.4 seconds). The orbit stays in place for the initial 0.4 seconds, then its
+movement enters smoothly. A single final rotation cap is 8° during portrait
+launch and 6° during portrait flight. Landscape and return/restore retain
+their existing paths and bounds. Recent camera drag no longer bypasses
+portrait launch safety for1.5s; the drag override remains for normal flight
+and landscape. `recent-drag-red.log` and `camera-final.log` cover this edge.
+
+Safety is checked after that rotation cap. If the current orientation cannot
+fit the moving subjects, the camera retreats only as far as the projection
+planes require, then releases that displacement smoothly. This adds no second
+rotation correction. Both head and feet must fit x ±0.84, y −0.34…0.94; the
+kite fits x ±0.84, y −0.48…0.56. Near/far projection bounds are also tested.
+
+The inherited nominal 60-frame test was already green. Two stronger tests
+fail on the supplied snapshot: retaining the displayed quaternion through
+main's orbit rebuild, and easing into a critically damped 0.4-second response.
+Both now pass (`camera-red.log`, `camera-green.log`). The full-bounds test also
+checks all head/foot edges, rather than only the feet's bottom and head's top.
+
+| Natural wind seed | Safe head/feet/kite | Max °/frame, Node | Yaw sign changes |
+|---|---:|---:|---:|
+| 1793481600000 | 60/60 | 1.9965 | 0 |
+| 1793481700000 | 60/60 | 1.9852 | 0 |
+| 1793481800000 | 60/60 | 1.0410 | 0 |
+
+The sweep covers 6,867 launch frames at seven starting yaw angles and
+20/30/60 Hz, all inside the safe frame, maximum 8.0000°/frame. The unchanged
+J12bH return/walking fixtures still stay ≤15° (landscape ≤6°). The 600-frame
+portrait continuation improves 7.8143° → 4.6560° maximum; landscape flight
+remains 1.1159°, PC flight 0.8326°. The existing flight guard now checks ≤6°.
+
+`camera-browser.json` executes the production orbit with actual N1 lite male,
+real tree corridor and natural wind at opera square, 390×844 DPR1, TIER1.
+Three seeds at 10:00 and 21:00 give **360/360 safe frames**, maximum **1.8829°**,
+zero yaw reversals in every run. CPU rendering is only a functional proxy.
+There are zero page/console/HTTP errors and one inherited-style ERR_ABORTED
+for lechan.glb during teleport; the rig loads successfully without fallback.
+`camera-phone-10.png` and `camera-phone-21.png` show the rendered launch view.
+The standard `/opt/box/game-shot.mjs` smoke passed with zero JS/GLB failures.
+
+Reproduce: `node --test tests/j12bI_camera.test.mjs tests/j12bH_camera.test.mjs`
+and `node tests/j12bI_camera_browser.mjs`. Raw 180-frame projections and the
+three 630-frame trajectories are saved alongside the logs.
+
+### 2. Idle stats contrast
+
+The interrupted run had already raised the group fade floor to opacity0.9.
+That change is retained. The remaining small wind-direction text glyph used
+teal and still fell below4.5:1 on bright scenes (4.0041:1 on white). It now
+uses the readable secondary label color only while idle; active teal remains.
+The strip still fades over600ms after the real six-second idle trigger.
+
+Both the Node test (actual theme tokens, both themes against four light/dark
+scene samples) and the browser computed-style test fail on that incoming
+glyph and pass now. After the fade, all56 browser text/sample combinations
+pass; minimum **4.9052:1**. The nighttime minimum is5.7500:1. The test uses the
+production HUD, idle updates, computed opacity/background/text colors and
+sRGB compositing before the WCAG luminance calculation, rather than assuming
+that an opacity value by itself guarantees contrast.
+
+Reproduce: `node --test tests/j12bI_hud.test.mjs` and
+`node tests/j12bI_hud_browser.mjs`. Evidence: `hud-red.log`, `hud-green.log`,
+`hud-before-computed.json`, `hud-after-computed.json` and browser logs.
+
+### 3. Night lantern
+
+The material scales the existing core billboard by1.6; TIER0 applies the
+same factor to its sprite-only core radius. Geometry, triangle counts, halo
+size, spool, string and the exposure-safe amber core colors stay unchanged.
+The paper receives an amber transmission tint only after the night transition
+begins; the shader cache is now v5. No new light, mesh, texture or asset.
+
+The real WebGL probe runs all four tiers through the production tone mapping;
+TIER2/3 also use SceneAOPass, bloom and FinalPass at exposure4. Night paper
+changes from RGB(186,182,146) to **(187,142,58)**. The opaque core diameter is
+**14 → 22 pixels** (1.571× after rasterization, material radius exactly1.6×).
+Core colors remain **(255,140,41)** on TIER0/1 and **(204,137,60)** on TIER2/3;
+all satisfy R≥G≥B and G/R≤0.75. There are zero white pixels in the measured
+64×64 core/bloom region. Daytime RGBA buffers are byte-identical to the
+incoming material on all four tiers.
+
+`lantern-pixels.json` and the eight `lantern-before/after-tierN.png` files
+preserve the samples and images. The final probe has zero page/console/network
+errors. Two earlier probe attempts recorded an unrelated implicit favicon404;
+the isolated probe now declares an empty favicon in its HTML. Their logs and
+JSON remain under `first-*`/`second-*`; their material measurements agree.
+
+The actual opera-square night views use natural wind3.5202m/s, 30m line,
+390×844 DPR1, native game rendering (including TIER3 postprocessing). Crops
+are64×64 source pixels, with no resizing or retouching:
+
+| Crop | Actual core RGB | G/R | Rig/assets |
+|---|---|---:|---|
+| `night-core-tier1.png` | (255,140,41) | 0.5490 | N1 lite male, no fallback, zero JS/console/request/HTTP errors |
+| `night-core-tier3.png` | (193,128,61) | 0.6632 | fallback because full N1 is absent; zero JS errors |
+
+The full images are `night-phone-tier1.png` and `night-phone-tier3.png`;
+`night-tierN.json` records rig, tier, GPU, state, wind, crop rectangle and raw
+errors. TIER3 has9 console errors,7 failed requests and12 HTTP404 responses
+for missing full GLBs/audio/horizon. **This is not a clean full-asset run.**
+No assets were substituted or suppressed. The material-only HDR comparison
+is independent of those absent world assets and passes all pixel checks.
+At phone size the core is now a visibly broader orange point and the paper
+reads amber; bloom does not whiten the core. Actual GPU appearance still
+needs the normal host review; SwiftShader is only a functional/color proxy.
+
+Reproduce: `node --test tests/j12bI_materials.test.mjs`,
+`node tests/j12bI_lantern_probe.mjs`, and
+`node tests/j12bI_night_capture.mjs 1` / `3`.
+For the before/after probe, set `J12BI_MATERIAL_BASE` to the saved incoming
+`kite_mesh.js`. All drivers write to `/work/evidence/j12bI/` by default.
+
+### Final tests and handoff
+
+| Suite | Supplied snapshot | Final |
+|---|---|---|
+| Final portrait camera regressions | 1 pass /4 fail | **5 pass /0 fail** |
+| Expanded idle contrast | fail (direction glyph) | **pass**, computed minimum4.9052:1 |
+| Core-radius material regression | fail | **pass** |
+| Kite + j12a fishing + LIFE2 + Activities | root baseline includes these | **200 pass /1 inherited failure /1 skip**,202 tests |
+| Root expanded suite |920 pass /8 fail /6 skip,934 tests | **925 pass /8 fail /6 skip**,939 tests |
+| Literal `node --test tests/` | MODULE_NOT_FOUND | Same Node24 directory-resolution error |
+
+`camera-final-tests-on-input.log` runs the final five tests against the saved
+incoming camera sources (only module URLs in the external runner change).
+The broader safe-frame sweep and recent-drag case are also red there, in
+addition to the snapshot and damping tests. This confirms the continuation fixed a remaining safety
+defect; it does not claim direct execution of unavailable73ba45a1.
+
+All runnable kite, j12a fishing and LIFE2 checks pass, including N1 lite
+male/female pose and fishing-hold transitions, fallback rig, tangle tuning,
+allocation guards and generator checks. Activities has one inherited failure
+because its historical Git reference is missing; it was not skipped or weakened.
+The one targeted skip is the existing N1 full male/female hold test because
+only lite assets are supplied. The root comparison keeps exactly the same
+six skips and eight failing names, with **zero new failures**.
+
+The eight inherited failures, unchanged in the before/after logs:
+
+1. `act_compact.test.mjs` — “activities retain actual state counts and every authored coach key”: missing Git object74050a34.
+2. `ld_invite.test.mjs` — “first page code transfer delta stays under 10 KiB and art references have provenance”: missing historical index.html at4c29ddead7a2229ed9ee2b3f1d4bd85d262fd481.
+3. `ld_queue_frontage.test.mjs` — missing server package `ws`.
+4. `ld_queue_server.test.mjs` — missing server package `ws`.
+5. `preship_fixset.test.mjs` — “rollback SQL on PostgreSQL preserves unrelated JSONB and permits app-role cleanup twice”: missing `@electric-sql/pglite`.
+6. `solo_public.test.mjs` — “release notebook preserves UTF-8 activity names and recent numeric ranges”: existing corrupted TRAFFIC-R4 text in KNOWLEDGE, outside this change.
+7. `tour_overlay_policy.test.mjs` — “save reminder waits behind cinematic and dismisses normally after ride without intercept deadlock”: hardcoded Windows Chrome path in the inherited tool.
+8. `ui3_brand.test.mjs` — missing `sharp`.
+
+The server kite/LIFE2 suites were attempted separately and cannot run without
+`ws`/PGlite (`server-unavailable.log`). No packages were installed. These are
+environment limitations, not reported as passing server tests.
+
+Exact root command:
+`node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/*.test.mjs`.
+Targeted command:
+`node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/j12b*.test.mjs tests/j12a*.test.mjs tests/life2.test.mjs tests/act*.test.mjs`.
+`test-comparison.json` records counts, identical failure names and commands;
+`incoming-root.log`, `root-final.log` and `targeted-final.log` are the raw logs.
+
+Three separate item commits carry the requested Co-Authored-By trailer.
+The camera commit also updates the J12b KNOWLEDGE subsection. Scope is limited
+to camera framing, kite HUD CSS, lantern material, their tests and documentation.
+`preserved-files.json` verifies ten pose/spool/tangle/simulation/rig files are
+byte-for-byte identical to the supplied snapshot. No protected configuration,
+asset/dependency, symlink, generated map data, push or deployment is included.
+Evidence is approximately2.9MB, below30MB; `final-audit.json` inventories it.
+
+The implementation and available box checks are complete. Host follow-up is
+real-GPU/DPR3 visual review and rerunning the historical/full-asset/server
+checks in an environment that actually supplies those inputs. No performance
+conclusions are drawn from CPU Chromium.
+
+STATUS: GO

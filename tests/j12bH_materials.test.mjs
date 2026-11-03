@@ -17,7 +17,7 @@ test('H4: direct and HDR materials select their own exposure-safe lantern shader
  for(const tier of [0,1,2,3]){
   const m=kiteMaterial(null,tier),s={uniforms:{},vertexShader:THREE.ShaderLib.lambert.vertexShader,fragmentShader:THREE.ShaderLib.lambert.fragmentShader};m.material.onBeforeCompile(s);
   assert.equal(m.material.defines.KITE_TIER,tier);assert.match(s.fragmentShader,/mix\(paper,vec3\(1.0,.55,.16\)\*\.6,.7\)/);assert.match(s.fragmentShader,/warm=.*HP_UNLIT_K/);
-  assert.match(s.fragmentShader,/core=1.0-smoothstep\(.08,.15,r\)/);assert.match(s.fragmentShader,/min\(outgoingLight,vec3\(.35\)\*HP_UNLIT_K\)/);m.material.dispose();
+  assert.match(s.fragmentShader,/core=1.0-smoothstep\(.08,.15,r\/KITE_CORE_SCALE\)/);assert.match(s.fragmentShader,/min\(outgoingLight,vec3\(.35\)\*HP_UNLIT_K\)/);m.material.dispose();
  }
 });
 test('H5: winding leaves the exposed axle grip at the palm and the cord outside the fist',()=>{

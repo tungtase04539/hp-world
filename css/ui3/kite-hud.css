@@ -10,7 +10,9 @@
 #kiteHud .kite-exit { top:max(20px,env(safe-area-inset-top)); left:max(20px,env(safe-area-inset-left)); height:44px; padding:0 16px; display:flex; align-items:center; gap:8px; border-radius:var(--radius-pill); }
 #kiteHud .kite-place { top:72px; left:20px; max-width:240px; padding:4px 10px; border-radius:var(--radius-pill); color:var(--ink-2); background:var(--glass-solid); font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 #kiteHud .kite-strip { top:max(20px,env(safe-area-inset-top)); left:50%; transform:translateX(-50%); display:flex; border-radius:var(--radius-card); background:var(--glass-solid); box-shadow:var(--shadow-1); transition:opacity 600ms ease; overflow:hidden; }
+/* Fade the group only to 90%; keep the small direction glyph at label contrast. */
 #kiteHud .kite-strip.kite-idle { opacity:.9; }
+#kiteHud .kite-strip.kite-idle .kite-wind-arrow { color:var(--ink-2); }
 #kiteHud .kite-stat { display:flex; flex-direction:column; gap:2px; min-width:94px; padding:8px 12px; }
 #kiteHud .kite-stat+.kite-stat { border-left:1px solid var(--line); }
 #kiteHud .kite-stat-label { display:flex; gap:4px; align-items:center; font-size:13px; line-height:16px; font-weight:600; color:var(--ink-2); }
