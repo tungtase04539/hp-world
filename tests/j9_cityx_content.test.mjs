@@ -5,11 +5,14 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
+import {buildFacadeAtlas,MOD,SIGN_CELLS} from '../js/facade_atlas.js';
+buildFacadeAtlas(64,{layoutOnly:true});
 
 const dir=process.env.CITYX_DATA_DIR||fileURLToPath(new URL('../content/cityx/',import.meta.url));
 const manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json')));
 const cells=manifest.tiles.map(t=>JSON.parse(gunzipSync(fs.readFileSync(path.join(dir,t.file)))));
 const uniqueBuildings=[...new Map(cells.flatMap(t=>t.buildings.map(b=>[JSON.stringify(b),b]))).values()];
+const unpack=g=>Object.fromEntries(Object.entries(g).map(([k,a])=>[k,new globalThis[a.type](Uint8Array.from(Buffer.from(a.data,'base64')).buffer)]));
 
 test('J9 lamps start at the 1600 m core boundary and keep a 32 m street rhythm',()=>{
   const lamps=cells.flatMap(t=>t.props.filter(p=>p[2]===1));
@@ -69,4 +72,41 @@ test('J9 every authored footprint has at least 2.5 m width after clipping and ro
       assert.ok(max-min>=2.5-1e-7,`thin footprint at ${P[0]}: ${max-min} m`);
     }
   }
+});
+
+test('J9 visible SIGN variants obey cell and sliding neighbourhood repeat caps',()=>{
+  const neighbourhoods=new Map(),uniqueSigns=new Map();let total=0;
+  for(const cell of cells){
+    const count=new Uint32Array(SIGN_CELLS*4),drawn=new Uint32Array(SIGN_CELLS*4);
+    for(const kind of ['buildings','mall']){
+      if(!cell.meshes[kind])continue;const g=unpack(cell.meshes[kind]);
+      for(let i=0;i<g.aFac.length/4;i++){
+        const k=g.aFac[i*4+1]%8,mod=g.aFac[i*4+2];
+        if(k<=3)assert.equal(g.aFp[i*4+2]%8,1,'uncounted shader-generated adverts must be disabled');
+        if(k===5&&mod>=MOD.SIGN0&&mod<MOD.SIGN0+SIGN_CELLS){
+          const variant=(mod-MOD.SIGN0)*4+Math.floor(g.uv[i*2+1]*4);drawn[variant]++;
+        }
+      }
+    }
+    cell.fronts.forEach((front,i)=>{
+      assert.equal(front.length,5,'front records carry the audited variant (-1 means no sign)');
+      const variant=front[4];if(variant<0)return;
+      assert.ok(Number.isInteger(variant)&&variant<20);count[variant]++;total++;
+      const id=JSON.stringify(cell.buildings[i]);uniqueSigns.set(id,variant);
+      for(let dx=0;dx<2;dx++)for(let dz=0;dz<2;dz++){
+        const key=`${cell.x-dx},${cell.z-dz}`;
+        if(!neighbourhoods.has(key))neighbourhoods.set(key,new Map());neighbourhoods.get(key).set(id,variant);
+      }
+    });
+    for(let v=0;v<20;v++){
+      assert.ok(count[v]<=4,`${cell.key}: variant ${v} repeats ${count[v]} times`);
+      assert.equal(drawn[v],count[v]*4,`${cell.key}: SIGN geometry must agree with the variant records`);
+    }
+  }
+  for(const [key,signs]of neighbourhoods){
+    const counts=new Uint32Array(20);for(const variant of signs.values())counts[variant]++;
+    for(const n of counts)assert.ok(n<=8,`${key}: ${n} repeats in a sliding 900 m neighbourhood`);
+  }
+  assert.ok(total>1500,'retain a useful density of generic shops');
+  assert.equal(uniqueSigns.size,manifest.signs.total);
 });
