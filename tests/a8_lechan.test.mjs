@@ -125,7 +125,7 @@ test('night lighting: one shadowless warm spot, no daytime emission change, late
       const shader={uniforms:{},fragmentShader:'#include <emissivemap_fragment>'};material.onBeforeCompile(shader,{});
       const calls=()=>scene.children.filter(x=>x.isMesh&&x.visible).length;
       system.update(0);const day=system.lights.every(x=>x.intensity===0),dayCalls=calls();
-      system.update(1);const night=system.lights.every(x=>x.intensity>0&&!x.castShadow&&x.target.position.y>9),nightCalls=calls();
+      system.update(1);const night=system.lights.every(x=>x.intensity>0&&!x.castShadow&&x.target.position.y>8),nightCalls=calls();
       system.update(1,1);const rainCalls=calls();
       console.log(JSON.stringify({count:system.lights.length,day,night,dayCalls,nightCalls,rainCalls,registered:system.bronze.length,shared:shader.uniforms.uLeChanNight===NIGHT_U,emissive:material.emissive.getHex(),intensity:material.emissiveIntensity,rim:shader.fragmentShader.includes('lcRim')}));
     `,tier);

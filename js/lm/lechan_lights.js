@@ -12,9 +12,10 @@ export function createLeChanLights(scene, world, addCollider) {
   const [cx, cz] = [world.lechanCenter[0], world.lechanCenter[1]];
   const floor = site.statueBase - 2.88; // pedestal starts 0.48 m above the 0.10 m paving
   const local = (x, z, y = 0) => new THREE.Vector3(cx + right[0] * x + face[0] * z, floor + y, cz + right[1] * x + face[1] * z);
-  // Aim at the upper torso, not the stone pedestal. One broad, shadowless
+  // Aim at the mid torso, not the stone pedestal; the spot sits 2.5 m up so the
+  // pedestal frieze falls outside its hot core. One broad, shadowless
   // 2900 K cone covers the 7.5 m bronze figure, including the headdress.
-  const aim = local(0, 0, site.statueBase - floor + 4.7);
+  const aim = local(0, 0, site.statueBase - floor + 3.8);
   const positions = [[-5.9, 8.2], [5.9, 8.2], [-5.2, -7.0], [5.2, -7.0]];
   const housing = new THREE.MeshStandardMaterial({ color: 0x343c3b, roughness: 0.68, metalness: 0.55 });
   const rim = new THREE.MeshStandardMaterial({ color: 0x777b70, roughness: 0.5, metalness: 0.65 });
@@ -57,8 +58,8 @@ export function createLeChanLights(scene, world, addCollider) {
     // The north/front fixture also lights the side seen from the square's
     // main approach, instead of leaving that whole silhouette in shade.
     if (TIER >= 1 && i === 1) {
-        const spot = new THREE.SpotLight(0xffd29a, 0, 26, 0.42, 0.65, 2);
-        spot.name = `lechan_spot_${i + 1}`; spot.position.copy(local(x, z, 0.6)); spot.target.position.copy(aim);
+        const spot = new THREE.SpotLight(0xffd29a, 0, 26, 0.42, 0.85, 2);
+        spot.name = `lechan_spot_${i + 1}`; spot.position.copy(local(x, z, 2.5)); spot.target.position.copy(aim);
         spot.castShadow = false; scene.add(spot, spot.target); lights.push(spot);
     }
   }
@@ -104,7 +105,7 @@ export function createLeChanLights(scene, world, addCollider) {
         lcNight = 1.0 - pow(1.0 - lcNight, 3.0);
         float lcRim = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 2.0);
         totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.67, 0.34)
-          * lcNight * (${TIER === 0 ? '0.95 + 0.28 * lcRim' : '0.12 + 0.14 * lcRim'});
+          * lcNight * (${TIER === 0 ? '0.95 + 0.28 * lcRim' : '0.14 + 0.2 * lcRim'});
       `);
     };
     mat.customProgramCacheKey = () => key + '|lechan-warm-rim-v1-' + TIER;
@@ -130,7 +131,7 @@ export function createLeChanLights(scene, world, addCollider) {
       const on = 1 - (1 - n) ** 3;
       lens.opacity = 0.12 + 0.68 * on;
       // Zero output by day; retain the light list so dusk needs no shader rebuild.
-      for (const light of lights) light.intensity = 800 * on;
+      for (const light of lights) light.intensity = 520 * on;
       for (const p of pools) { p.visible = on > 0.02; p.material.opacity = on * (0.085 + 0.055 * precipitation); }
       for (const h of halos) { h.visible = on > 0.02 && precipitation > 0.05; h.material.opacity = on * precipitation * 0.11; }
       for (const p of pedestalGlow) { p.visible = on > 0.02; p.material.opacity = on * p.userData.strength; }

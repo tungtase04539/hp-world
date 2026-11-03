@@ -80,3 +80,9 @@ Tự phê bình: ở ảnh 640×360, dáng mũ, khoảng hở khuỷu tay, kiế
 Bốn lượt game-shot nguyên bản TIER 1/3 × ngày/đêm đều exit 0, 0 pageerror, 0 request JS/GLB cùng origin lỗi. Đối chứng cuối: `a8/official-run-status.json`, `a8/FINAL_SUMMARY.json`. Tổng a8 + quality khoảng 19,92 MiB; out-assets 7,81 MiB. Hai blob đang kiểm trong working tree khớp manifest, patch đúng tám tệp và không có GLB. GO cho phần mã/LOD/bằng chứng A8; bước host meshopt và A20 repin theo hướng dẫn trên là bước tích hợp tài sản đã giao ngoài hộp.
 
 STATUS: GO
+
+## Sau review (vòng sửa, rev/A8)
+
+- Đèn đêm: spot đặt cao 2,5 m, 520 cd, penumbra 0,85, ngắm giữa thân (bệ + 3,8 m) — dải phù điêu vàng dưới tượng không còn cháy sáng, thân dưới tượng được sáng hơn; thêm chút viền ấm (0,14 + 0,2·rim) cho sườn trái tối.
+- TIER 1: hoa đế tượng 5 cạnh, đài hoa phẳng (không còn giống viên ngọc); tùng tầng giữa 3 tầng. Bù ngân sách: bỏ dải chạm nổi chậu đá (lite), bước bụi 6 m. Module = 3.986 tri + tượng lite 3.000 = 6.986 ≤ 7.000.
+- Việc ngoài code cho đợt A20 (không sửa được trong patch): (1) mã hoá lại map metallic-roughness lite (PNG 656.899 B) và PNG 2.043.595 B của LOD đầy đủ sang JPEG/WebP hoặc dùng hệ số hằng, mục tiêu blob lite < ~0,9 MB sau gltfpack; (2) test `exported LODs` chỉ chạy khi đặt `A8_ASSET_ROOT` (thư mục out-assets) + `A8_SOURCE` và cần `sharp` Linux của server/ — A20 chạy lại test này trên máy host trước khi repin.
