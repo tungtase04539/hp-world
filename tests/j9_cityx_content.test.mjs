@@ -9,6 +9,7 @@ import {createHash} from 'node:crypto';
 const dir=process.env.CITYX_DATA_DIR||fileURLToPath(new URL('../content/cityx/',import.meta.url));
 const manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json')));
 const cells=manifest.tiles.map(t=>JSON.parse(gunzipSync(fs.readFileSync(path.join(dir,t.file)))));
+const uniqueBuildings=[...new Map(cells.flatMap(t=>t.buildings.map(b=>[JSON.stringify(b),b]))).values()];
 
 test('J9 lamps start at the 1600 m core boundary and keep a 32 m street rhythm',()=>{
   const lamps=cells.flatMap(t=>t.props.filter(p=>p[2]===1));
@@ -54,5 +55,18 @@ test('J9 Overture provenance identifies the complete licensed CITYX extract',()=
     const raw=fs.readFileSync(process.env.J9_CITYX_CSV);
     assert.equal(createHash('sha256').update(raw).digest('hex'),source.sha256);
     assert.equal(raw.toString('utf8').trimEnd().split(/\r?\n/).length-1,source.rows);
+  }
+});
+
+test('J9 every authored footprint has at least 2.5 m width after clipping and rounding',()=>{
+  // Every point-pair direction includes all hull edges. This independent
+  // projection audit does not call the generator's hull/caliper helper.
+  for(const [P]of uniqueBuildings){
+    for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){
+      const dx=P[j][0]-P[i][0],dz=P[j][1]-P[i][1],length=Math.hypot(dx,dz);if(length<1e-8)continue;
+      let min=Infinity,max=-Infinity;
+      for(const p of P){const v=((p[0]-P[i][0])*dz-(p[1]-P[i][1])*dx)/length;min=Math.min(min,v);max=Math.max(max,v);}
+      assert.ok(max-min>=2.5-1e-7,`thin footprint at ${P[0]}: ${max-min} m`);
+    }
   }
 });

@@ -28,6 +28,22 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
 const round=v=>Math.round(v*100)/100;
 export const CITYX_LAMP_START=1600;
 export const CITYX_LAMP_SPACING=32;
+export const CITYX_MIN_FOOTPRINT_WIDTH=2.5;
+// Minimum caliper width of the convex hull, independent of footprint rotation.
+// Short survey edges alone are not slivers; the complete occupied width is.
+export function footprintWidth(P){
+  const points=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+  const chain=list=>{const h=[];for(const p of list){while(h.length>1&&cross(h[h.length-2],h[h.length-1],p)<=0)h.pop();h.push(p);}return h;};
+  const hull=[...chain(points).slice(0,-1),...chain(points.slice().reverse()).slice(0,-1)];
+  if(hull.length<3)return 0;
+  let width=Infinity;
+  for(let i=0;i<hull.length;i++){
+    const a=hull[i],b=hull[(i+1)%hull.length],length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    width=Math.min(width,Math.max(...hull.map(p=>Math.abs(cross(a,b,p))/length)));
+  }
+  return width;
+}
 // These values (plus the separately hashed CSV/RB payload) are the actual
 // data dependencies, not unrelated runtime buildings/trees/landmark exports.
 export const cityxInputsHash=()=>sha(JSON.stringify({ROADS_DT,MEDIANS,PARKS,BRIDGE_WAYS,
@@ -76,7 +92,7 @@ export function roadDeps(extended=false){
     MARKS:marks.ROAD_MARK_EVIDENCE,LABELS:marks.ROAD_MARK_LABELS,OSM_SIGNALS:marks.OSM_SIGNALS,OSM_CROSSINGS:marks.OSM_CROSSINGS,PAVE:marks.ROAD_PAVE_EVIDENCE,MARK_DEFAULT:marks.ROAD_MARK_DEFAULT,PARKS}};
 }
 export async function generate(csvFile,outDir){
-  const started=performance.now(),tiles=new Map(),buildings=[];
+  const started=performance.now(),tiles=new Map(),buildings=[];let sliversDropped=0;
   // Hash only inputs that affect CITYX output; do not hash the runtime mapdata blob.
   const inputHash=cityxInputsHash();
   const tile=(x,z)=>{const key=`${x},${z}`;if(!tiles.has(key))tiles.set(key,{key,x,z,buildings:[],props:[],junctions:[],meshes:{}});return tiles.get(key);};
@@ -119,7 +135,8 @@ export async function generate(csvFile,outDir){
   for(let b=0;b<D.nB;b++){
     const P=[];for(let v=D.vStart[b];v<D.vStart[b+1];v++)P.push([round(D.x[v]),round(D.z[v])]);
     const [x,z]=centroid(P),r=Math.hypot(x,z);if(r<=1600||r>1750||!cityxInBounds(x,z)||isWater(x,z))continue;
-    buildings.push([outward(P),heightOf(D.floors[b]),D.style[b],WALL_PALETTE[D.wall[b]%WALL_PALETTE.length],ROOF_PALETTE[(D.roof[b]>>4)%ROOF_PALETTE.length],D.seed[b]]);
+    const footprint=outward(P);if(footprintWidth(footprint)<CITYX_MIN_FOOTPRINT_WIDTH){sliversDropped++;continue;}
+    buildings.push([footprint,heightOf(D.floors[b]),D.style[b],WALL_PALETTE[D.wall[b]%WALL_PALETTE.length],ROOF_PALETTE[(D.roof[b]>>4)%ROOF_PALETTE.length],D.seed[b]]);
   }
   const raw=fs.readFileSync(csvFile),lines=raw.toString('utf8').split(/\r?\n/),hdr=csvLine(lines[0]),ix=k=>hdr.indexOf(k),occupancy=new Grid(32),polys=[];
   const sourceFile=csvFile.replace(/\.csv$/i,'')+'.source.json';
@@ -147,7 +164,10 @@ export async function generate(csvFile,outDir){
         P=pieces.sort((a,b)=>absArea(b)-absArea(a))[0]||[];changed=true;if(P.length<3)break;
       }
     }
-    if(P.length<3||absArea(P)<6)continue;[x,z]=centroid(P);const bounds=bbox(P);
+    if(P.length<3||absArea(P)<6)continue;
+    P=outward(P.map(p=>p.map(round)));
+    if(footprintWidth(P)<CITYX_MIN_FOOTPRINT_WIDTH){sliversDropped++;continue;}
+    [x,z]=centroid(P);const bounds=bbox(P);
     if(query(occupancy,bounds).some(i=>overlapArea(P,polys[i])>absArea(P)*.5))continue;
     const index=polys.length;polys.push(P);occupancy.insert(index,bounds);sourceCount++;if(changed)clipped++;
     const cls=(F[ix('class')]+' '+F[ix('subtype')]+(isRetail?' retail':'')).toLowerCase(),area=absArea(P),seed=parseInt(sha(F[ix('id')]).slice(0,8),16)>>>0;
@@ -194,7 +214,7 @@ export async function generate(csvFile,outDir){
   }
   fs.mkdirSync(outDir,{recursive:true});const manifest={version:2,tileSize:T,bounds:CITYX_BOUNDS,coreRadius:1600,
     sources:{csvSha256:sha(raw),inputsSha256:inputHash,rbSha256:sha(RB_B64),osmCityxSha256:sha(JSON.stringify([CITYX_ROADS,CITYX_ALLEYS,CITYX_AREAS]))},roadAudit:{coreTrianglesRetained:coreTotal,coreTrianglesCompared:compared,coreOutsideExtension:coreTotal-compared,extraTriangles:extra,missingCoreTriangles:missing,coreRadius:1600,signallingRadius:1600,outerOSMPieces:CITYX_ROADS.length,roadSeam},
-    buildings:{bandAndExtension:buildings.length,rawAccepted:sourceCount,clipped},alleys:{pieces:CITYX_ALLEYS.length,segments:0,navSegments:0,fronts:0},mall,tiles:[]};
+    buildings:{bandAndExtension:buildings.length,rawAccepted:sourceCount,clipped,minWidth:CITYX_MIN_FOOTPRINT_WIDTH,sliversDropped},alleys:{pieces:CITYX_ALLEYS.length,segments:0,navSegments:0,fronts:0},mall,tiles:[]};
   const propAssets=createCityxPropAssets();
   for(const t of [...tiles.values()].sort((a,b)=>a.x-b.x||a.z-b.z)){
     if(Math.hypot((t.x+.5)*T,(t.z+.5)*T)+T*.71<1600)continue;
