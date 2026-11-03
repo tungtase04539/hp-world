@@ -224,11 +224,14 @@ function statue(B, y0) {
 const GREEN = 0x426a2e, GREEN2 = 0x3a5f2a;
 function dome(B, x, z, y, r, h, col = GREEN) {
   B.color(col);
-  const n = HI ? seg(12) : 7;
-  B.lathe(x, z, [[r * 0.82, y], [r, y + h * 0.25], [r * 0.93, y + h * 0.6], [r * 0.6, y + h * 0.9], [0.001, y + h]], n);
+  // The small clipped crowns keep their outline; smooth normals + leaf canvas
+  // carry the detail on lite. Spend triangles on the landmark's face instead.
+  const profile = HI ? [[r * 0.82, y], [r, y + h * 0.25], [r * 0.93, y + h * 0.6], [r * 0.6, y + h * 0.9], [0.001, y + h]]
+    : [[r * 0.82, y], [r, y + h * 0.4], [0.001, y + h]];
+  B.lathe(x, z, profile, HI ? seg(12) : 5);
 }
 function tiered(B, x, z, y, H, R0, tiers, trunkCol = 0x5b4a3a) {
-  B.mat('flat').color(trunkCol); B.cyl(x, z, y, y + H * 0.92, 0.09, 0.05, 5);
+  B.mat('flat').color(trunkCol); B.cyl(x, z, y, y + H * 0.92, 0.09, 0.05, HI ? 5 : 4);
   useHedge(B);
   for (let i = 0; i < tiers; i++) {
     const t = i / Math.max(1, tiers - 1), r = R0 * (1 - 0.68 * t), yy = y + H * (0.12 + 0.82 * i / tiers), hh = Math.max(0.28, H / tiers * 0.58);
@@ -240,16 +243,19 @@ function useHedge(B) { B.use('hedge', hedgeMaterial(), { tile: 0.8, raw: false }
 // chậu men đỏ + tùng tầng
 function redPot(B, x, z, y, s, H) {
   B.mat('flat').color(0x8a2c22);
-  B.lathe(x, z, [[0.48 * s, y], [0.6 * s, y + 0.08 * s], [0.8 * s, y + 0.5 * s], [0.84 * s, y + 0.7 * s], [0.78 * s, y + 0.76 * s]], HI ? seg(14) : 8);
-  B.color(0x3b2c22); B.flatPoly(circ(x, z, 0.78 * s, HI ? 12 : 8), y + 0.7 * s);
-  tiered(B, x, z, y + 0.7 * s, H, 1.0 * s, HI ? 4 : 3);
+  B.lathe(x, z, HI ? [[0.48 * s, y], [0.6 * s, y + 0.08 * s], [0.8 * s, y + 0.5 * s], [0.84 * s, y + 0.7 * s], [0.78 * s, y + 0.76 * s]]
+    : [[0.48 * s, y], [0.8 * s, y + 0.5 * s], [0.84 * s, y + 0.7 * s], [0.78 * s, y + 0.76 * s]], HI ? seg(14) : 6);
+  B.color(0x3b2c22); B.flatPoly(circ(x, z, 0.78 * s, HI ? 12 : 6), y + 0.7 * s);
+  tiered(B, x, z, y + 0.7 * s, H, 1.0 * s, HI ? 4 : 2);
 }
 // chậu đá xanh xám chạm (lớn) + bonsai dáng trực
 function stonePot(B, x, z, y) {
-  const n = HI ? seg(20) : 10;
+  const n = HI ? seg(20) : 8;
   B.mat('stone').color(0x4a5450);
-  B.lathe(x, z, [[0.62, y], [0.72, y + 0.06], [0.58, y + 0.24], [0.8, y + 0.32], [1.22, y + 0.56], [1.36, y + 0.84], [1.42, y + 0.98], [1.44, y + 1.06], [1.30, y + 1.08], [1.26, y + 0.98]], n);
-  B.color(0x657069); B.lathe(x, z, [[1.25, y + 0.58], [1.31, y + 0.62], [1.39, y + 0.80], [1.34, y + 0.84]], n);   // dải chạm nổi
+  B.lathe(x, z, HI ? [[0.62, y], [0.72, y + 0.06], [0.58, y + 0.24], [0.8, y + 0.32], [1.22, y + 0.56], [1.36, y + 0.84], [1.42, y + 0.98], [1.44, y + 1.06], [1.30, y + 1.08], [1.26, y + 0.98]]
+    : [[0.62, y], [0.58, y + 0.24], [1.22, y + 0.56], [1.44, y + 1.06], [1.26, y + 0.98]], n);
+  // Lite drops the raised carved band (64 tris for two pots) so the budget goes to flowers; the pot silhouette stays.
+  if (HI) { B.color(0x657069); B.lathe(x, z, [[1.25, y + 0.58], [1.31, y + 0.62], [1.39, y + 0.80], [1.34, y + 0.84]], n); }   // dải chạm nổi
   if (HI) { B.color(0x3f4844); for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; B.box(x + Math.cos(a) * 1.36, y + 0.71, z + Math.sin(a) * 1.36, 0.22, 0.16, 0.06, { ry: -a + Math.PI / 2 }); } }
   B.mat('flat').color(0x3a2d22); B.flatPoly(circ(x, z, 1.27, HI ? 14 : 8), y + 0.96);
   // bonsai: thân uốn + 5 tán tầng mây
@@ -267,10 +273,17 @@ function lowRail(B, path, y, { h = 0.72, p = HI ? 0.14 : 0.3 } = {}) {
     const a = path[i], b = path[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, ry = Math.atan2(-uz, ux);
     const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
     B.box(mx, y + h - 0.03, mz, L, 0.05, 0.05, { ry }); B.box(mx, y + 0.1, mz, L, 0.04, 0.04, { ry });
-    const np = Math.max(1, Math.round(L / 1.8));
+    const np = Math.max(1, Math.round(L / (HI ? 1.8 : 3.2)));
     for (let k = 0; k <= np; k++) { const t = k / np; B.box(a[0] + (b[0] - a[0]) * t, y + (h + 0.08) / 2, a[1] + (b[1] - a[1]) * t, 0.07, h + 0.08, 0.07, { ry, skip: ['bottom'] }); }
     const nb = Math.floor(L / p);
-    for (let k = 1; k < nb; k++) { const t = k / nb; if (np && Math.abs(t * np - Math.round(t * np)) * L / np < 0.1) continue; B.box(a[0] + (b[0] - a[0]) * t, y + h / 2, a[1] + (b[1] - a[1]) * t, 0.022, h - 0.06, 0.022, { ry, skip: ['bottom', 'top'] }); }
+    if (HI) {
+      for (let k = 1; k < nb; k++) { const t = k / nb; if (np && Math.abs(t * np - Math.round(t * np)) * L / np < 0.1) continue; B.box(a[0] + (b[0] - a[0]) * t, y + h / 2, a[1] + (b[1] - a[1]) * t, 0.022, h - 0.06, 0.022, { ry, skip: ['bottom', 'top'] }); }
+    } else {
+      B.mat('cutout').color(0x262826);
+      B.quad([a[0], y + 0.1, a[1]], [b[0], y + 0.1, b[1]], [b[0], y + h - 0.03, b[1]], [a[0], y + h - 0.03, a[1]],
+        [[0, 0.51], [L / 1.5, 0.51], [L / 1.5, 0.99], [0, 0.99]]);
+      B.mat('flat').color(0x262826);
+    }
   }
 }
 
@@ -328,12 +341,18 @@ export default {
       const x0 = Math.min(R[0], R[2]), x1 = Math.max(R[0], R[2]), z0 = Math.min(R[1], R[3]), z1 = Math.max(R[1], R[3]);
       B.color(0x4a5a30); B.quad([x0, Y0 + 0.02, z1], [x1, Y0 + 0.02, z1], [x1, Y0 + 0.02, z0], [x0, Y0 + 0.02, z0]);
     }
-    // bó vỉa bồn (granit hồng thấp)
+    // Continuous kerb rings: top + outer/inner faces, no buried bottom or
+    // coincident end caps. Every ring joins the one stone|core geometry.
     B.mat('stone').color(0xb7a49a);
     for (const R of beds) {
       const x0 = Math.min(R[0], R[2]), x1 = Math.max(R[0], R[2]), z0 = Math.min(R[1], R[3]), z1 = Math.max(R[1], R[3]);
-      B.box2(x0, Y0, z0, x1, Y0 + 0.16, z0 + 0.15, { skip: ['bottom'] }); B.box2(x0, Y0, z1 - 0.15, x1, Y0 + 0.16, z1, { skip: ['bottom'] });
-      B.box2(x0, Y0, z0 + 0.15, x0 + 0.15, Y0 + 0.16, z1 - 0.15, { skip: ['bottom'] }); B.box2(x1 - 0.15, Y0, z0 + 0.15, x1, Y0 + 0.16, z1 - 0.15, { skip: ['bottom'] });
+      const outer = [[x0, z0], [x0, z1], [x1, z1], [x1, z0]], inner = [[x0 + 0.15, z0 + 0.15], [x0 + 0.15, z1 - 0.15], [x1 - 0.15, z1 - 0.15], [x1 - 0.15, z0 + 0.15]];
+      for (let i = 0; i < 4; i++) {
+        const j = (i + 1) % 4, a = outer[i], b = outer[j], c = inner[j], d = inner[i], top = Y0 + 0.16;
+        B.quad([a[0], top, a[1]], [b[0], top, b[1]], [c[0], top, c[1]], [d[0], top, d[1]]);
+        B.quad([a[0], Y0, a[1]], [b[0], Y0, b[1]], [b[0], top, b[1]], [a[0], top, a[1]]);
+        B.quad([c[0], Y0, c[1]], [d[0], Y0, d[1]], [d[0], top, d[1]], [c[0], top, c[1]]);
+      }
     }
 
     // ---------- BỤC + 3 BẬC đá đỏ + má bậc granit hồng ----------
@@ -364,7 +383,7 @@ export default {
     B.color(0xc8935a);
     const yb = py + PH - 0.35;
     for (const [L, nrm, off] of [[PW + 0.2, [0, 1], hd + 0.1], [PW + 0.2, [0, -1], hd + 0.1], [PD + 0.2, [1, 0], hw + 0.1], [PD + 0.2, [-1, 0], hw + 0.1]]) {
-      const n = Math.max(4, Math.round(L / (HI ? 0.32 : 0.64)));
+      const n = HI ? Math.max(4, Math.round(L / 0.32)) : 4;
       for (let i = 0; i < n; i++) {
         const t = (i + 0.5) / n * L - L / 2, big = i % 2 === 0, hh = big ? 0.3 : 0.18, ww = big ? 0.2 : 0.14;
         if (nrm[0] === 0) B.box(t, yb, nrm[1] * (off + 0.03), ww, hh, 0.06); else B.box(nrm[0] * (off + 0.03), yb, t, 0.06, hh, ww);
@@ -379,6 +398,10 @@ export default {
       for (let i = 0; i < n; i++) {
         const h1 = hash2(seed + i * 1.37, i * 2.11), h2 = hash2(i * 3.7, seed + 0.5), x = x0 + (x1 - x0) * h1, z = z0 + (z1 - z0) * h2;
         const c = [0xf2efe6, 0xf6d24a, 0xe88a2a, 0xf2efe6, 0xd8473a][i % 5];
+        if (!HI) {
+          B.color(c); B.lathe(x, z, [[0.001, y + 0.1], [0.11, y + 0.16], [0.1, y + 0.24], [0.001, y + 0.26]], 5);
+          continue;
+        }
         B.color(0x3f6a2e); B.lathe(x, z, [[0.12, y], [0.16, y + 0.1], [0.001, y + 0.16]], 5);
         B.color(c); B.lathe(x, z, [[0.001, y + 0.08], [0.12, y + 0.14], [0.1, y + 0.24], [0.001, y + 0.28]], 5);
       }
@@ -442,7 +465,7 @@ export default {
     // viền bụi: mép bên (dọc ±15,6) + mép sau (−13,4); KHÔNG chặn mặt phố (trục mở ra phố như ảnh)
     for (const s of [-1, 1]) hedgeRuns.push([W2(s * (PX - 0.6), FB[1][0] - 0.3), W2(s * (PX - 0.6), -13.2), W2(0, -13.2)]);
     const yW = k.F.y0 + Y0 + 0.02;
-    appendGeo(B, hedgeGeometry(hedgeRuns, () => yW, { h: 0.62, w: 0.5, seg: 0.6, rough: 0.035, top: 0.05, seed: 77, base: [0.25, 0.4, 0.17], foot: 0.6 }));
+    appendGeo(B, hedgeGeometry(hedgeRuns, () => yW, { h: 0.62, w: 0.5, seg: HI ? 0.6 : 6, rough: HI ? 0.035 : 0.012, top: 0.05, seed: 77, base: [0.25, 0.4, 0.17], foot: 0.6 }));
     // ---------- vườn trước có rào: bụi vòm + tùng tầng cao + hoa thấp; bảng giới thiệu bên TRÁI (nam, −X) ----------
     for (const s of [-1, 1]) {
       const x0 = s * FB[0][0], x1 = s * FB[0][1];
@@ -475,7 +498,7 @@ export default {
       const z = -6.6 + 17 * (i + 0.5) / (HI ? 6 : 3), r = 0.7 + 0.3 * hash2(i, s * 3.3);
       dome(B, s * 14.4, z, Y0, Math.min(0.72, r), r * 1.0, i % 2 ? GREEN : GREEN2);
     }
-    for (const s of [-1, 1]) tiered(B, s * 12.3, -11.0, Y0, 4.2, 1.25, HI ? 5 : 4);
+    for (const s of [-1, 1]) tiered(B, s * 12.3, -11.0, Y0, 4.2, 1.25, HI ? 5 : 3);
 
     // ---------- cây lớn phía sau (xếp hàng hệ cây instanced) — nền xanh đậm sau tượng như ảnh ----------
     for (const [x, z, kind, h] of [[-9.5, -17.5, 'shade', 11], [-2.5, -18.5, 'cau', 10], [4.0, -17.8, 'shade', 12], [11.0, -17.0, 'cau', 9.5], [-14.5, -16.5, 'shade', 10]]) {
