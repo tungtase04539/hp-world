@@ -1939,6 +1939,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
   RB_HERO_CARRY giống hệt base nhưng metadata thống kê đất/nước khác (file 1.737.855 → 1.737.851 byte), nên dừng.
   Không sửa tay generated file, không đổi `js/buildings_real.js`/herokit trong lượt này. Cần owner pipeline xử lý
   đầu vào thống kê và sinh chuỗi nhà/hero; ảnh runtime chưa được coi là nghiệm thu sửa 533.
+  Worktree runner bỏ `audit/` bằng sparse-checkout: khi lưu nguồn đã sinh cần `git add --sparse audit/facade_fp.json`;
+  `git add` thường từ chối tệp này dù đã materialize. Không đưa raw reads hoặc ảnh vào index.
 
 - **2026-11-03 (J5, pano_331 — sửa ghim nhầm trong WIP 4f30e5a9):** v2 h090 có quán ở `x0=0.66,x1=1`,
   h180 ở `0..0.34`; hai tia tâm cùng chạm footprint b11263 của 3df64070, cách 3,62/3,87 m. Hai nhà bên trái h090
