@@ -101,6 +101,19 @@ for(const item of sections){
  if(item.faq)for(const [qVi,aVi,qEn,aEn] of item.faq){const details=create('details',null,card);create('summary',en?qEn:qVi,details);create('p',en?aEn:aVi,details);}
  if(item.image){const figure=create('figure',null,card);const img=create('img',null,figure);img.src='../assets/brand/'+item.image;img.loading='lazy';img.decoding='async';img.width=480;img.height=360;img.alt=ui.photo;create('figcaption',ui.photo,figure);}
 }
+// Ghi công âm thanh (CC0): cùng khung thẻ, mục lục và tìm kiếm với các mục khác; chỉ hiện đúng một ngôn ngữ.
+{const O='https://opengameart.org/';const cc0=[['AntumDeluge','Bicycle sounds',O+'content/bicycle-sounds'],['FacadeGaikan','Camera shudder',O+'content/camerashudder'],['IgnasD','High traffic road sounds',O+'content/high-traffic-road-sounds'],['SketchMan3','Wind whoosh loop',O+'content/wind-whoosh-loop'],['Yaroslav_Novikov','Car 1',O+'content/car-1-1'],['Yaroslav_Novikov','Car signal',O+'content/car-signal'],['kindland','Sound pack #22231',O+'node/22231'],['looneybits','Car engine start up 02',O+'content/car-engine-start-up-02'],['pauliuw','Dog sounds',O+'content/dog-sounds'],['rubberduck','100 CC0 SFX',O+'content/100-cc0-sfx'],['rubberduck','100 CC0 SFX #2',O+'content/100-cc0-sfx-2']];
+const kenney=[['Impact sounds','impact-sounds'],['Interface sounds','interface-sounds'],['Music jingles','music-jingles'],['RPG audio','rpg-audio']];
+const title=t('Ghi công âm thanh','Audio credits');
+const a=create('a',title,toc);a.href='#audio-credits';
+const card=create('section',null,root);card.className='section';card.id='audio-credits';
+create('h2',title,card);
+const p1=create('p',null,card);p1.append(document.createTextNode(t('Hiệu ứng và âm môi trường dùng các nguồn ','Sound effects and ambience use these ')));const lic=create('a','CC0 1.0',p1);lic.href='https://creativecommons.org/publicdomain/zero/1.0/';p1.append(document.createTextNode(t(' sau. Một số bản được cắt, ghép, đổi cao độ và cân âm để dùng trong game.',' sources, edited, mixed, pitched and levelled for the game.')));
+const ul=create('ul',null,card);ul.className='credits';
+const row=(who,links)=>{const li=create('li',null,ul);create('strong',who+' — ',li);links.forEach(([label,href],i)=>{if(i)li.append(document.createTextNode(' · '));const l=create('a',label,li);l.href=href;});};
+row('Kenney',kenney.map(([label,slug])=>[label,'https://kenney.nl/assets/'+slug]));
+for(const [who,label,href] of cc0)row(who,[[label,href]]);
+create('p',t('Còi xe được tổng hợp bằng WebAudio. Giọng NPC là giọng AI đã được chủ dự án nghe và duyệt. Nhạc nền hiện tắt.','Vehicle horns are synthesized with WebAudio. NPC voices are AI voices approved by the project owner after listening. Background music is currently off.'),card);}
 // Published and in-game lists share the same reviewed catalogue.
 fetch('../content/discover/spots.json').then(r=>{if(!r.ok)throw Error('catalog');return r.json();}).then(spots=>{if(!Array.isArray(spots))return;const card=create('section',null,root);card.className='section';card.id='experience';create('h2',t('Trải nghiệm trong phố','Experiences in the city'),card);create('p',t('Chọn một nơi trên bản đồ, tự đi tới và thử khi bạn muốn. Nghề cần máy chủ sẽ có nhãn trực tuyến.','Choose a place on Map, travel there and try it when you like. Jobs that need a server are marked online.'),card);const list=create('ul',null,card);for(const s of spots){const li=create('li',null,list);create('strong',(en?s.name.en:s.name.vi)+' · '+s.minutes+' '+t('phút','min')+' — ',li);li.append(document.createTextNode((en?s.description.en:s.description.vi)+' '+(en?s.receives.en:s.receives.vi)+(s.online?' · '+online:'')));}const a=create('a',t('Trải nghiệm','Experiences'),toc);a.href='#experience';search();if(location.hash==='#experience')card.scrollIntoView();}).catch(e=>console.warn('[guide experiences]',e));
 const fold=s=>s.normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');

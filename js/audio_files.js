@@ -1,6 +1,23 @@
 import { catalog } from './audio_catalog.js';
 import { BUDGETS, settingsFrom, musicFor, SpeechPolicy } from './audio_policy.js';
 
+// A self-authored 20 ms silent RFC 7845 stream (Opus comfort-noise packet).
+// One local decode probe per document: no asset request on unsupported iOS.
+const OPUS_PROBE = 'T2dnUwACAAAAAAAAAABQTzdBAAAAANO4i6YBE09wdXNIZWFkAQEAAIC7AAAAAABPZ2dTAAAAAAAAAAAAAFBPN0EBAAAACUU90gEmT3B1c1RhZ3MWAAAASGFpIFBob25nIEE3IFdlYkNvZGVjcwAAAABPZ2dTAATAAwAAAAAAAFBPN0ECAAAAzMCq7gED+P/+';
+// Five milliseconds of self-authored PCM silence keeps Safari's per-element
+// gesture authorization without requesting an asset before the Opus probe.
+const MEDIA_WARMUP = 'data:audio/wav;base64,UklGRgQCAABXQVZFZm10IBAAAAABAAEAgLsAAAB3AQACABAAZGF0YeABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
+let opusProbe;
+export function supportsOpus(decoder) {
+  return opusProbe ||= (async () => {
+    const media = new Audio();
+    if (!media.canPlayType('audio/ogg; codecs=opus')) return false;
+    const bytes = Uint8Array.from(atob(OPUS_PROBE), c => c.charCodeAt(0));
+    const buffer = await decoder.decodeAudioData(bytes.buffer);
+    return buffer.length > 0;
+  })().catch(() => false);
+}
+
 // Legacy QA flag; release playback uses the independent production gate below.
 export function pilotEnabled(location = globalThis.location) {
   return !!location && ['localhost','127.0.0.1','[::1]'].includes(location.hostname) && new URLSearchParams(location.search).get('audioPilot') === '1';
@@ -22,6 +39,10 @@ export class FileAudio {
     // Short clips and beds can be decoded at 24 kHz on low tiers; music stays streamed.
     const Offline = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext;
     this.decoder = this.tier < 2 && Offline ? new Offline(2,1,24000) : ctx;
+    // Non-browser injected contexts are used by the Node audio fixtures.
+    this.opusSupported = options.opusSupported ?? (typeof globalThis.Audio === 'function' ? null : true);
+    this.opusReady = this.opusSupported === null ? supportsOpus(this.decoder).then(ok => { this.opusSupported = ok; return ok; }) : Promise.resolve(this.opusSupported);
+    this.random = options.random || Math.random;
     this.fetch = options.fetch || globalThis.fetch.bind(globalThis); this.clock = options.clock || (() => performance.now()/1000);
     this.entries = catalog.entries.filter(entry => productionEnabled(entry.kind, entry.role)); this.cache = new Map(); this.pending = new Map(); this.failed = new Map(); this.sources = new Set();
     this.events = []; this.bytes = 0; this.pcm = 0; this.encoded = 0; this.reserved = 0; this.generation = 0;
@@ -50,7 +71,7 @@ export class FileAudio {
     try { localStorage.setItem('hp.audio.v1', JSON.stringify(this.settings)); } catch {}
   }
   meta(entry) { return this.tier < 2 || this.settings.saveData ? entry.lite : entry.full; }
-  url(entry) { return '/' + this.meta(entry).path; }
+  url(entry) { const meta = this.meta(entry); return '/' + meta.path + '?v=' + meta.sha256; }
   evict(bytes, encoded) {
     for (const [key, item] of this.cache) {
       if (this.pcm + this.reserved + bytes <= this.budget.pcm && this.encoded + encoded <= this.budget.cache) break;
@@ -61,6 +82,9 @@ export class FileAudio {
   }
   async load(entry) {
     if (this.destroyed || this.hidden || !entry || !productionEnabled(entry.kind, entry.role) || this.clock() < (this.failed.get(entry.id) || 0)) return null;
+    const requestedGeneration = this.generation;
+    if (this.opusSupported === null) await this.opusReady;
+    if (!this.opusSupported || this.destroyed || this.hidden || requestedGeneration !== this.generation) return null;
     const cached = this.cache.get(entry.id);
     if (cached) { this.cache.delete(entry.id); this.cache.set(entry.id, cached); return cached.buffer; }
     if (this.pending.has(entry.id)) return this.pending.get(entry.id).promise;
@@ -72,7 +96,7 @@ export class FileAudio {
     const timeout = setTimeout(() => controller.abort(), 8000);
     const promise = (async () => {
       try {
-        const response = await this.fetch(this.url(entry), { signal: controller.signal, cache: 'no-store' });
+        const response = await this.fetch(this.url(entry), { signal: controller.signal });
         if (!response.ok) throw Error(`HTTP ${response.status}`);
         const bytes = await response.arrayBuffer(); this.bytes += bytes.byteLength;
         if (bytes.byteLength !== metadata.bytes) throw Error('asset size mismatch');
@@ -93,31 +117,46 @@ export class FileAudio {
   playBuffer(entry, buffer, position, loop = false) {
     if (this.hidden || this.destroyed || !productionEnabled(entry.kind, entry.role) || this.sources.size >= this.budget.sources + 2) return null;
     const source = this.ctx.createBufferSource(); source.buffer = buffer; source.loop = loop;
+    const varied = !loop && /^(player\.footstep:|vehicle\.horn:|collision\.)/.test(entry.event || '');
+    if (varied) source.playbackRate.value = .95 + this.random() * .10;
     let output = source, panner;
     if (position) {
-      panner = this.ctx.createPanner(); panner.panningModel = 'HRTF'; panner.distanceModel = 'inverse'; panner.refDistance = 2; panner.maxDistance = entry.distance || 35;
+      panner = this.ctx.createPanner(); panner.panningModel = this.tier < 2 ? 'equalpower' : 'HRTF'; panner.distanceModel = 'inverse'; panner.refDistance = 2; panner.maxDistance = entry.distance || 35;
       panner.positionX.value = position.x; panner.positionY.value = position.y || 1.5; panner.positionZ.value = position.z;
       source.connect(panner); output = panner;
     }
     const level = this.ctx.createGain(); source.level = level;
-    level.gain.value = loop ? 0 : 1;
+    level.gain.value = loop ? 0 : varied ? 10 ** ((this.random() * 3 - 1.5) / 20) : 1;
     if (loop) level.gain.setTargetAtTime(1,this.ctx.currentTime,.4);
     output.connect(level); level.connect(this.buses[entry.kind]); this.sources.add(source);
     source.onended = () => { this.sources.delete(source); source.disconnect(); panner?.disconnect(); level.disconnect(); source.buffer = null; };
     source.start(); this.log('play', { id: entry.id, kind: entry.kind, position, loop }); return source;
   }
   async effect(event, position) {
-    if (!productionEnabled('sfx') || this.settings.muted || !this.settings.sfx) return true;
-    const pool = this.entries.filter(v => v.kind === 'sfx' && v.event === event);
+    // One lightning voice, on the ambience bus. The legacy SFX remains archived.
+    const thunder = event === 'weather.lightning';
+    const kind = thunder ? 'ambience' : 'sfx';
+    if (!productionEnabled(kind) || this.settings.muted || !this.settings[kind]) return true;
+    const pool = this.entries.filter(v => thunder ? v.id === 'ambience-thunder' : v.kind === 'sfx' && v.event === event);
+    if (thunder && (this.thunderPending || this.thunderSource)) return true;
     if (!pool.length) return false;
     const now = this.clock(); this.effectTimes ||= new Map();
     if (now < (this.effectTimes.get(event) || 0)) return true;
     const entry = this.speech.choose(pool, event, false);
     this.effectTimes.set(event, now + Math.max(.15, entry.cooldown || .3));
-    const generation = this.generation, buffer = await this.load(entry);
-    const played = !!(buffer && generation === this.generation && this.playBuffer(entry, buffer, position));
-    if (played) this.speech.last.set(event,entry.id);
-    return played;
+    const generation = this.generation;
+    if (thunder) this.thunderPending = true;
+    try {
+      const buffer = await this.load(entry);
+      const source = buffer && generation === this.generation && this.playBuffer(entry, buffer, position);
+      if (source) this.speech.last.set(event,entry.id);
+      if (thunder && source) {
+        this.thunderSource = source;
+        const ended = source.onended;
+        source.onended = () => { ended(); if (this.thunderSource === source) this.thunderSource = null; };
+      }
+      return !!source;
+    } finally { if (thunder) this.thunderPending = false; }
   }
   cancelSpeech() {
     this.lastCue = null;
@@ -138,14 +177,13 @@ export class FileAudio {
   // Called synchronously from the start gesture. Reuse these two media elements
   // across crossfades so Safari keeps its per-element playback authorization.
   unlock() {
-    if (typeof globalThis.Audio !== 'function' || this.destroyed) return;
+    if (!productionEnabled('music') || this.opusSupported === false || typeof globalThis.Audio !== 'function' || this.destroyed) return;
     this.mediaPool ||= [];
     while (this.mediaPool.length < 2) {
       const el=new Audio(), node=this.ctx.createMediaElementSource(el), gain=this.ctx.createGain();
       gain.gain.value=0; node.connect(gain); gain.connect(this.buses.music);
       const slot={el,node,gain,active:false}; this.mediaPool.push(slot);
-      const warmup=this.entries.find(e=>e.id==='sfx-button');
-      if(warmup) { el.src=this.url(warmup); void el.play().then(()=>{if(!slot.active){el.pause();el.removeAttribute('src');el.load();}}).catch(()=>{}); }
+      el.src=MEDIA_WARMUP; void el.play().then(()=>{if(!slot.active){el.pause();el.removeAttribute('src');el.load();}}).catch(()=>{});
     }
     for (const deck of this.decks) if(!this.hidden && !this.settings.muted && this.settings.music) void deck.el.play().catch(()=>{});
     for(const [id] of this.failed) if(id.startsWith('music-')) this.failed.delete(id);
@@ -165,7 +203,7 @@ export class FileAudio {
     this.log('speech', { id: entry.id, speaker, priority, position, audible: !!this.voiceSource }); return true;
   }
   async music(id) {
-    if (typeof globalThis.Audio !== 'function') return;
+    if (!productionEnabled('music') || !(await this.opusReady) || typeof globalThis.Audio !== 'function') return;
     if (this.musicBusy || this.hidden || this.destroyed || id === this.musicId || this.clock() < (this.failed.get(id) || 0)) return;
     const entry = this.entries.find(v => v.id === id); if (!entry) return;
     this.unlock();
@@ -242,6 +280,7 @@ export class FileAudio {
   }
   complete() {
     this.task = false;
+    if (!productionEnabled('music')) { this.stingerPending = false; return; }
     if (this.speaking || this.ducking) { this.stingerPending = true; return; }
     if (this.clock() < this.nextStinger) return;
     this.nextStinger = this.clock()+3;
@@ -250,6 +289,6 @@ export class FileAudio {
     void this.load(entry).then(buffer => { if (buffer && generation === this.generation) this.playBuffer(entry, buffer); });
     this.task = false;
   }
-  stats() { return { tier: this.tier, contextState:this.ctx.state, buses:Object.fromEntries(Object.entries(this.buses).map(([k,v])=>[k,v.gain.value])), streams:this.decks.map(d=>({time:d.el.currentTime,paused:d.el.paused,ready:d.el.readyState,gain:d.gain.gain.value})), production: catalog.production === true, approvedKinds: [...(catalog.approvedKinds || [])], enabledKinds: [...(catalog.enabledKinds || catalog.approvedKinds || [])], music: this.musicId, pcm: this.pcm, reserved: this.reserved, encoded: this.encoded, fetchedBytes: this.bytes, sources: this.sources.size, pending: this.pending.size, decks: this.decks.length, ducking: this.ducking, budget: this.budget, events: this.events.slice(), settings: { ...this.settings } }; }
+  stats() { return { tier: this.tier, opusSupported:this.opusSupported, contextState:this.ctx.state, buses:Object.fromEntries(Object.entries(this.buses).map(([k,v])=>[k,v.gain.value])), streams:this.decks.map(d=>({time:d.el.currentTime,paused:d.el.paused,ready:d.el.readyState,gain:d.gain.gain.value})), production: catalog.production === true, approvedKinds: [...(catalog.approvedKinds || [])], enabledKinds: [...(catalog.enabledKinds || catalog.approvedKinds || [])], music: this.musicId, pcm: this.pcm, reserved: this.reserved, encoded: this.encoded, fetchedBytes: this.bytes, sources: this.sources.size, pending: this.pending.size, decks: this.decks.length, ducking: this.ducking, budget: this.budget, events: this.events.slice(), settings: { ...this.settings } }; }
   dispose() { this.destroyed = true; this.generation++; this.cancelSpeech(); for (const v of this.pending.values()) v.controller.abort(); for (const s of [...this.sources]) { s.stop(); s.onended?.(); } for (const d of this.decks) d.cleanup(); for(const s of this.mediaPool||[]){s.node.disconnect();s.gain.disconnect();} this.mediaPool=[];this.decks=[];this.loops.clear(); this.cache.clear(); this.pcm=0; this.encoded=0; for (const g of Object.values(this.buses)) g.disconnect(); globalThis.document?.removeEventListener('visibilitychange',this.visibility); }
 }

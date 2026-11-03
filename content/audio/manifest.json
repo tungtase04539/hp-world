@@ -10,7 +10,6 @@
   ],
   "enabledKinds": [
     "voice",
-    "music",
     "sfx",
     "ambience"
   ],
@@ -18,7 +17,9 @@
     "V05",
     "V06",
     "V07",
-    "V08"
+    "V08",
+    "V13",
+    "V14"
   ],
   "entries": [
     {
