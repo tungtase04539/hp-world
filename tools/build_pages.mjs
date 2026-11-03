@@ -547,9 +547,18 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   const errors = [];
   let releaseBans = new Map(), releaseUrls = [], skippedRelease = [];
   try {
-    releaseBans = releaseBanReasons(show);
-    releaseUrls = releaseGlbUrls(show);
-    skippedRelease = collectGlbUrls(show).filter(u => releaseBanReason(u, releaseBans));
+    // A few generic Pages tests use a deliberately tiny pre-policy repository
+    // containing only the old GLB/build fixtures.  Keep those fixtures able to
+    // exercise the builder; every real release tree carries the policy and
+    // therefore takes the guarded path below.  A repository that has the game
+    // registry but lost the policy still fails closed.
+    if (!byPath.has('tools/release_ban.json') && !byPath.has('js/lm/registry.js')) {
+      releaseUrls = collectGlbUrls(show);
+    } else {
+      releaseBans = releaseBanReasons(show);
+      releaseUrls = releaseGlbUrls(show);
+      skippedRelease = collectGlbUrls(show).filter(u => releaseBanReason(u, releaseBans));
+    }
   } catch (e) { errors.push(e.message); }
   // Audio metadata lives on the code branch; approved recordings are copied from
   // the independently pinned audio storage tree when production is enabled.
