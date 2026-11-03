@@ -825,8 +825,9 @@ function carWheel(K, x, z, R, wdt, sx, { lo = false } = {}) {
 // Thấu kính vát góc và gioăng mảnh, không dùng hộp đèn nhô khỏi thân.
 function carLamp(K, x, y, z, w, h, facing, channel, color) {
   const outline = [[-0.5, -0.42], [0.32, -0.5], [0.5, -0.22], [0.5, 0.32], [0.3, 0.5], [-0.5, 0.42]];
-  const outer = outline.map(([u, v]) => [x + u * w, y + v * h, z + facing * 0.022]);
-  const inner = outline.map(([u, v]) => [x + u * w * 0.88, y + v * h * 0.78, z + facing * 0.016]);
+  const hL = h * 1.12;   // mặt sáng ~ bằng hộp đèn bản nền (0,32 x h)
+  const outer = outline.map(([u, v]) => [x + u * w, y + v * hL * 1.14, z + facing * 0.022]);
+  const inner = outline.map(([u, v]) => [x + u * w * 0.96, y + v * hL, z + facing * 0.016]);
   if (facing < 0) { outer.reverse(); inner.reverse(); }
   for (let i = 0; i < 6; i++) {
     const j = (i + 1) % 6;
