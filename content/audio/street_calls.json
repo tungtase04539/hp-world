@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "recordingTask": "A23",
+  "existingApprovedIds": [
+    "hp_voice_069",
+    "hp_voice_070",
+    "hp_voice_073",
+    "hp_voice_074"
+  ],
+  "lines": [
+    {
+      "id": "street-call-banh-mi",
+      "status": "chờ thu (A23)",
+      "vi": "Bánh mì nóng giòn đây, ai ăn bánh mì nào!",
+      "en": "Hot, crusty bánh mì! Who would like one?",
+      "direction": "Rao tự nhiên ngoài phố Hải Phòng; không nhại người thật, không thêm tên hàng quán."
+    },
+    {
+      "id": "street-call-xoi",
+      "status": "chờ thu (A23)",
+      "vi": "Xôi nóng đây, xôi lạc, xôi đỗ đây!",
+      "en": "Hot sticky rice! Peanuts or mung beans!",
+      "direction": "Rao tự nhiên ngoài phố Hải Phòng; không nhại người thật, không thêm tên hàng quán."
+    },
+    {
+      "id": "street-call-nuoc-mia",
+      "status": "chờ thu (A23)",
+      "vi": "Nước mía mát đây, ghé làm cốc cho đỡ khát nào!",
+      "en": "Cool sugarcane juice! Stop for a cup and quench your thirst!",
+      "direction": "Rao tự nhiên ngoài phố Hải Phòng; không nhại người thật, không thêm tên hàng quán."
+    },
+    {
+      "id": "street-call-sua-xe",
+      "status": "chờ thu (A23)",
+      "vi": "Bơm xe, vá săm đây! Xe non hơi ghé vào nhá!",
+      "en": "Tyres pumped and tubes patched! Stop here if yours is flat!",
+      "direction": "Rao tự nhiên ngoài phố Hải Phòng; không nhại người thật, không thêm tên hàng quán."
+    },
+    {
+      "id": "street-call-do-cu",
+      "status": "chờ thu (A23)",
+      "vi": "Ai có đồ cũ, nồi chậu hỏng bán đi nào!",
+      "en": "Any old goods, broken pots or basins to sell?",
+      "direction": "Rao tự nhiên ngoài phố Hải Phòng; không nhại người thật, không thêm tên hàng quán."
+    },
+    {
+      "id": "street-call-banh-da",
+      "status": "chờ thu (A23)",
+      "vi": "Bánh đa cua nóng đây, mời cô bác ăn sáng nào!",
+      "en": "Hot crab noodle soup! Come have breakfast!",
+      "direction": "Rao tự nhiên ngoài phố Hải Phòng; không nhại người thật, không thêm tên hàng quán."
+    },
+    {
+      "id": "street-call-ngo",
+      "status": "chờ thu (A23)",
+      "vi": "Ngô luộc nóng đây, vừa vớt ra đây!",
+      "en": "Hot boiled corn, fresh out of the pot!",
+      "direction": "Rao tự nhiên ngoài phố Hải Phòng; không nhại người thật, không thêm tên hàng quán."
+    },
+    {
+      "id": "street-call-tao-pho",
+      "status": "chờ thu (A23)",
+      "vi": "Tào phớ mát đây, thêm tí nước đường nhá!",
+      "en": "Cool silky tofu pudding, with a little sweet syrup!",
+      "direction": "Rao tự nhiên ngoài phố Hải Phòng; không nhại người thật, không thêm tên hàng quán."
+    },
+    {
+      "id": "street-call-rau",
+      "status": "chờ thu (A23)",
+      "vi": "Rau tươi đây cô bác ơi, chọn mớ rau nào!",
+      "en": "Fresh greens! Come pick a bunch!",
+      "direction": "Rao tự nhiên ngoài phố Hải Phòng; không nhại người thật, không thêm tên hàng quán."
+    },
+    {
+      "id": "street-call-che",
+      "status": "chờ thu (A23)",
+      "vi": "Chè đỗ đen mát đây, ai ăn chè nào!",
+      "en": "Cool black bean sweet soup! Who would like a bowl?",
+      "direction": "Rao tự nhiên ngoài phố Hải Phòng; không nhại người thật, không thêm tên hàng quán."
+    }
+  ]
+}

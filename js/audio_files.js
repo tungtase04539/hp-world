@@ -1,5 +1,6 @@
 import { catalog } from './audio_catalog.js';
 import { BUDGETS, settingsFrom, musicFor, SpeechPolicy } from './audio_policy.js';
+import { CrossfadeLoop, AmbienceScheduler, ambienceDistrict, loadAmbienceRecipes, fadeCurve } from './ambience_layers.js';
 
 // A self-authored 20 ms silent RFC 7845 stream (Opus comfort-noise packet).
 // One local decode probe per document: no asset request on unsupported iOS.
@@ -52,8 +53,9 @@ export class FileAudio {
     this.settings = settingsFrom(stored); this.buses = {};
     for (const kind of ['music','voice','sfx','ambience']) { const g = ctx.createGain(); g.connect(destination); this.buses[kind] = g; }
     this.setSettings(this.settings);
+    if (options.recipes) this.configureAmbience(options.recipes);
     this.visibility = () => {
-      this.hidden = document.hidden; this.generation++; this.cancelSpeech();
+      this.hidden = document.hidden; this.generation++; this.cancelSpeech(); this.stopLayers();
       for (const work of this.pending.values()) work.controller.abort();
       for (const source of [...this.sources]) { source.stop(); source.onended?.(); }
       this.loops.clear();
@@ -67,6 +69,10 @@ export class FileAudio {
     this.settings = settingsFrom({ ...this.settings, ...patch });
     // The shared destination applies master gain once, including procedural effects.
     for (const kind of Object.keys(this.buses)) this.buses[kind].gain.setTargetAtTime(this.settings.muted || !productionEnabled(kind) ? 0 : this.settings[kind], this.ctx.currentTime, .08);
+    if (this.settings.muted) this.stopLayers();
+    else if (!this.settings.ambience) this.stopLayers(false);
+    if (!this.settings.voice && this.speaking?.speaker === 'ambience-street') this.cancelSpeech();
+    for (const source of this.sources) if (source.ambienceCall) source.updateLayerGain?.(1);
     for (const deck of this.decks) { if (this.settings.muted || !this.settings.music || this.hidden) deck.el.pause(); else deck.el.play().catch(() => {}); }
     try { localStorage.setItem('hp.audio.v1', JSON.stringify(this.settings)); } catch {}
   }
@@ -164,13 +170,13 @@ export class FileAudio {
     if (this.speech.active) this.speech.active.until = 0;
     globalThis.dispatchEvent?.(new CustomEvent('hp-subtitle', { detail: null }));
   }
-  setDucking(active) { this.ducking = !!active; }
+  setDucking(active) { this.ducking = !!active; if (this.ducking && this.speaking?.speaker === 'ambience-street') this.cancelSpeech(); }
   setInterior(active) {
     this.interior = !!active;
     this.footPosition = null;
     this.footDistance = 0;
     if (!this.interior) { this.region = null; return; }
-    this.wantedLoops = new Set();
+    this.wantedLoops = new Set(); this.stopLayers();
     for (const source of [...this.sources]) if (source.loop) { source.stop(); source.onended?.(); }
     this.loops.clear();
   }
@@ -202,36 +208,124 @@ export class FileAudio {
     this.speaking = { entry, speaker, start: this.clock(), until: this.clock()+entry.duration };
     this.log('speech', { id: entry.id, speaker, priority, position, audible: !!this.voiceSource }); return true;
   }
-  async music(id) {
+  async music(id, repeat = false) {
     if (!productionEnabled('music') || !(await this.opusReady) || typeof globalThis.Audio !== 'function') return;
-    if (this.musicBusy || this.hidden || this.destroyed || id === this.musicId || this.clock() < (this.failed.get(id) || 0)) return;
+    if (this.musicBusy || this.hidden || this.destroyed || (!repeat && id === this.musicId) || this.clock() < (this.failed.get(id) || 0)) return;
+    // A fast task change must not overlap an unfinished fade-in curve.
+    if (this.decks.some(deck => this.ctx.currentTime < deck.fadeInEnd)) return;
     const entry = this.entries.find(v => v.id === id); if (!entry) return;
     this.unlock();
     const slot=this.mediaPool.find(s=>!s.active); if(!slot)return;
     this.musicBusy = true; slot.active=true;
     const generation = this.generation;
-    const {el,node,gain}=slot; el.preload='none'; el.loop=true; el.src=this.url(entry); gain.gain.value=0;
-    const cleanup = () => { el.onerror=null; el.pause(); el.removeAttribute('src'); el.load(); slot.active=false; gain.gain.value=0; };
+    const {el,node,gain}=slot; el.preload='none'; el.loop=false; el.src=this.url(entry); gain.gain.cancelScheduledValues?.(0); gain.gain.value=0;
+    const cleanup = () => { el.onerror=null; el.ontimeupdate=null; el.onended=null; el.pause(); el.removeAttribute('src'); el.load(); slot.active=false; gain.gain.cancelScheduledValues?.(0); gain.gain.value=0; };
     let timeout;
     try {
       await Promise.race([el.play(), new Promise((_, reject) => { timeout = setTimeout(() => reject(Error('stream timeout')), 10000); })]);
       if (generation !== this.generation || this.destroyed) { cleanup(); return; }
-      for (const deck of this.decks) deck.retire = this.clock()+5;
-      this.decks.push({ el, node, gain, cleanup, start: this.clock() });
+      const t = this.ctx.currentTime, duration = Number.isFinite(el.duration) ? el.duration : entry.duration;
+      const fade = Math.min(5, duration / 5);
+      // Seek before fading in, with enough tail for both decks. No el.loop seam.
+      const offset = repeat ? this.random() * Math.max(0, duration * .2) : 0;
+      if (offset) el.currentTime = offset;
+      for (const deck of this.decks) {
+        deck.retire = this.clock() + fade; deck.retireAudio = t + fade;
+        deck.gain.gain.cancelScheduledValues(t);
+        fadeCurve(deck.gain.gain, t, fade, false);
+      }
+      fadeCurve(gain.gain, t, fade, true);
+      const nextAt = offset + Math.max(fade * 2, (duration - offset - fade) * (.7 + this.random() * .2));
+      this.decks.push({ id, el, node, gain, cleanup, nextAt, start: t, fadeInEnd: t + fade });
+      el.ontimeupdate = () => this.updateMusicLoops();
+      el.onended = () => this.updateMusicLoops();
       this.musicId = id; this.musicSince = this.clock(); this.log('music', { id });
       el.onerror = () => { this.failed.set(id, this.clock()+60); this.log('music-failed', { id }); cleanup(); this.decks = this.decks.filter(d => d.el !== el); if (this.musicId === id) this.musicId = null; };
     } catch (error) { cleanup(); this.failed.set(id, this.clock()+60); this.log('music-failed', { id, reason: error.message }); }
     finally { clearTimeout(timeout); this.musicBusy = false; }
   }
+  updateMusicLoops() {
+    const t = this.ctx.currentTime;
+    for (const deck of [...this.decks]) if (deck.retire && (deck.retireAudio != null ? t >= deck.retireAudio : this.clock() >= deck.retire)) {
+      deck.cleanup(); this.decks.splice(this.decks.indexOf(deck), 1);
+    }
+    const deck = this.decks.find(d => !d.retire);
+    if (deck?.el && productionEnabled('music') && !this.hidden && !this.settings.muted && this.settings.music && this.decks.length < 2
+      && (deck.el.ended || deck.el.currentTime >= deck.nextAt)) void this.music(deck.id, true);
+  }
+  configureAmbience(recipes) {
+    this.layers?.reset(); this.recipes = recipes;
+    this.layers = new AmbienceScheduler({ recipes, tier: this.tier, random: this.random,
+      available: (id, layer) => this.entries.some(e => e.id === id && productionEnabled(e.kind, e.role)
+        && (e.kind === 'ambience' || (layer.type === 'call' && (recipes.approvedCallIds?.includes(id) || recipes.awaitingCallIds?.includes(id))
+          && e.kind === 'voice' && ['V07','V08'].includes(e.role) && e.situation === 'street_call'))),
+      play: request => this.playAmbienceEvent(request) });
+  }
+  stopLayers(includeEffects = true) {
+    if (this.speaking?.speaker === 'ambience-street') this.cancelSpeech();
+    this.layers?.reset();
+    for (const [id, loop] of this.loops) {
+      if (!includeEffects && !id.startsWith('ambience-')) continue;
+      if (loop instanceof CrossfadeLoop) loop.stop(0); else { loop.stop(); loop.onended?.(); }
+      this.loops.delete(id);
+    }
+  }
+  async playAmbienceEvent(request) {
+    const { id, layer, position, gain, rate, rainGain } = request;
+    const entry = this.entries.find(e => e.id === id), generation = this.generation, layerGeneration = this.layers?.generation;
+    if (!entry || this.interior || this.hidden || this.settings.muted || !this.settings.ambience
+      || (layer.type === 'call' && (!this.settings.voice || this.ducking || this.speaking))) return null;
+    const buffer = await this.load(entry);
+    if (!buffer || generation !== this.generation || layerGeneration !== this.layers?.generation || this.destroyed || this.hidden || this.interior
+      || this.settings.muted || !this.settings.ambience || !productionEnabled('ambience')
+      || !productionEnabled(entry.kind, entry.role) || this.sources.size >= this.budget.sources + 2
+      || (layer.type === 'call' && (!this.settings.voice || this.ducking || this.speaking))) return null;
+    const source = this.ctx.createBufferSource(), level = this.ctx.createGain(), panner = this.ctx.createPanner();
+    const t = this.ctx.currentTime, duration = buffer.duration / rate;
+    source.buffer = buffer; source.playbackRate.value = rate; source.level = level;
+    panner.panningModel = this.tier < 2 ? 'equalpower' : 'HRTF'; panner.distanceModel = 'inverse';
+    panner.refDistance = 8; panner.maxDistance = 70; panner.rolloffFactor = .8;
+    panner.positionX.value = position.x; panner.positionY.value = position.y; panner.positionZ.value = position.z;
+    if (layer.moving) {
+      panner.positionX.linearRampToValueAtTime(position.x + 20, t + duration);
+      source.playbackRate.setValueAtTime(Math.min(1.04, rate + .02), t);
+      source.playbackRate.linearRampToValueAtTime(Math.max(.96, rate - .02), t + duration);
+    }
+    const baseGain = () => gain * (layer.type === 'call' ? this.settings.voice : 1);
+    source.ambienceCall = layer.type === 'call';
+    source.updateLayerGain = value => level.gain.setTargetAtTime(baseGain() * value, this.ctx.currentTime, .2);
+    level.gain.value = baseGain() * rainGain;
+    source.connect(panner); panner.connect(level); level.connect(this.buses.ambience); this.sources.add(source);
+    const handle = { until: this.clock() + (layer.moving ? buffer.duration / .96 + .05 : duration), ended: false, stop: () => { if (!handle.ended) { source.stop(); source.onended?.(); } },
+      duck: source.updateLayerGain };
+    source.onended = () => { if (handle.ended) return; handle.ended = true; this.sources.delete(source);
+      source.disconnect(); panner.disconnect(); level.disconnect(); source.buffer = null;
+      if (this.voiceSource === source && this.speaking?.speaker === 'ambience-street') {
+        this.voiceSource = null; this.speaking = null; this.lastCue = null;
+        globalThis.dispatchEvent?.(new CustomEvent('hp-subtitle', { detail: null }));
+      }
+    };
+    source.start();
+    if (layer.type === 'call') {
+      this.voiceSource = source; this.speaking = { entry, speaker: 'ambience-street', start: this.clock(), until: handle.until };
+      this.speech.nextStreet = handle.until + 8;
+    }
+    this.log('ambience-event', { id, position, rate, gain: baseGain() * rainGain }); return handle;
+  }
   async ambience(id, level) {
-    if (this.interior) return;
-    const existing = this.loops.get(id);
-    if (existing) return;
-    if (this.loopPending.has(id) || level <= .01) return;
+    if (this.interior || this.loops.has(id) || this.loopPending.has(id) || level <= .01) return;
     const entry = this.entries.find(v => v.id === id); if (!entry) return;
-    this.loopPending.add(id); const generation = this.generation;
-    try { const buffer = await this.load(entry); if (buffer && generation === this.generation && this.wantedLoops?.has(id)) { const source = this.playBuffer(entry, buffer, null, true); if (source) this.loops.set(id, source); } }
-    finally { this.loopPending.delete(id); }
+    this.loopPending.add(id); const generation = this.generation, base = this.baseSpec;
+    try {
+      const buffer = await this.load(entry);
+      if (!buffer || generation !== this.generation || base !== this.baseSpec || !this.wantedLoops?.has(id) || this.interior || this.hidden || this.settings.muted) return;
+      if (entry.kind === 'ambience') {
+        if (this.sources.size + 2 > this.budget.sources + 2) return;
+        const loop = new CrossfadeLoop(this.ctx, buffer, this.buses.ambience, { ...base, random: this.random,
+          gain: 10 ** ((base?.gainDb || 0) / 20), onSource: s => this.sources.add(s), onEnded: s => this.sources.delete(s) });
+        this.loops.set(id, loop); this.log('ambience-base', { id, region: this.region });
+      } else { const source = this.playBuffer(entry, buffer, null, true); if (source) this.loops.set(id, source); }
+    } finally { this.loopPending.delete(id); }
   }
   update(env) {
     if (this.destroyed || this.hidden) return;
@@ -259,21 +353,32 @@ export class FileAudio {
     if (productionEnabled('music') && !this.settings.muted && this.settings.music && (!this.musicId || (now-this.candidateSince >= (taskTransition ? 1 : 20) && now-this.musicSince >= (taskTransition ? 1 : 60)))) {
       if (this.decks.length < 2) void this.music(wanted);
     }
-    for (const deck of [...this.decks]) {
-      if (deck.retire && now >= deck.retire) { deck.cleanup(); this.decks.splice(this.decks.indexOf(deck),1); continue; }
-      const value = deck.retire ? Math.sin(Math.max(0, (deck.retire-now)/5)*Math.PI/2) : Math.sin(Math.min(1,(now-deck.start)/5)*Math.PI/2);
-      deck.gain.gain.setTargetAtTime(value, t, .05);
+    this.updateMusicLoops();
+    if (!this.recipes && !this.recipeLoading && typeof globalThis.Audio === 'function') {
+      this.recipeLoading = true;
+      void loadAmbienceRecipes().then(recipes => { if (recipes && !this.destroyed) { this.stopLayers(false); this.configureAmbience(recipes); } });
     }
-    const region = env.region || 'street';
+    const region = ambienceDistrict(env, this.recipes);
     if (region !== this.regionCandidate) { this.regionCandidate = region; this.regionSince = now; }
-    if (!this.region || now-this.regionSince > 15) this.region = region;
-    this.wantedLoops = new Set(this.interior ? [] : [env.precipitation > .15 ? 'ambience-rain' : `ambience-${this.region}`]);
+    if (!this.region || now-this.regionSince > 3) this.region = region;
+    const base = env.precipitation > .15 ? this.recipes?.rain?.base : this.recipes?.districts[this.region]?.base;
+    const bed = base?.id || (env.precipitation > .15 ? 'ambience-rain' : `ambience-${this.region === 'park' ? 'harbour' : this.region}`);
+    const id = this.entries.some(e => e.id === bed) ? bed : base?.fallback;
+    if (base !== this.baseSpec) {
+      for (const [key, loop] of this.loops) if (loop instanceof CrossfadeLoop) { loop.stop(); this.loops.delete(key); }
+    }
+    this.baseSpec = base;
+    this.wantedLoops = new Set(this.interior ? [] : [id].filter(Boolean));
+    if (this.layers) {
+      if (this.interior || this.settings.muted || !this.settings.ambience || !productionEnabled('ambience')) this.layers.reset();
+      else this.layers.update(now, { ...env, region: this.region, green: this.region === 'park', speaking: !!speaking });
+    }
     if (!this.interior && env.wetness > .5 && env.engine > .08) this.wantedLoops.add('sfx-wet-tires');
     if (!this.interior && env.vehicleType === 'cyclo' && env.engine > .08) this.wantedLoops.add('sfx-cyclo');
     if (!this.interior && env.precipitation > .15 && env.roofMaterial === 'tin') this.wantedLoops.add('sfx-rain-tin');
     if (!this.interior && env.precipitation > .15 && env.umbrella) this.wantedLoops.add('sfx-rain-umbrella');
     this.buses.ambience.gain.setTargetAtTime(this.settings.muted || !productionEnabled('ambience') ? 0 : this.settings.ambience * (env.precipitation > .15 ? Math.min(1,env.precipitation)*(env.shelter ? .4 : 1) : 1-.4*(env.night||0)), t, 1);
-    for (const [id,source] of this.loops) if (!this.wantedLoops.has(id)) { source.fadeOut = now + 2; this.loops.delete(id); }
+    for (const [id,source] of this.loops) if (!this.wantedLoops.has(id)) { if (source instanceof CrossfadeLoop) source.stop(2); else source.fadeOut = now + 2; this.loops.delete(id); }
     for (const source of [...this.sources]) if (source.fadeOut) { source.level?.gain.setTargetAtTime(0,t,.4); if(now >= source.fadeOut) { source.stop(); source.onended?.(); } }
     if (!this.settings.muted) for (const id of this.wantedLoops) { const entry=this.entries.find(v=>v.id===id); if(entry && this.settings[entry.kind]) void this.ambience(id,1); }
     if (this.stingerPending && !speaking) { this.stingerPending = false; this.complete(); }
@@ -289,6 +394,6 @@ export class FileAudio {
     void this.load(entry).then(buffer => { if (buffer && generation === this.generation) this.playBuffer(entry, buffer); });
     this.task = false;
   }
-  stats() { return { tier: this.tier, opusSupported:this.opusSupported, contextState:this.ctx.state, buses:Object.fromEntries(Object.entries(this.buses).map(([k,v])=>[k,v.gain.value])), streams:this.decks.map(d=>({time:d.el.currentTime,paused:d.el.paused,ready:d.el.readyState,gain:d.gain.gain.value})), production: catalog.production === true, approvedKinds: [...(catalog.approvedKinds || [])], enabledKinds: [...(catalog.enabledKinds || catalog.approvedKinds || [])], music: this.musicId, pcm: this.pcm, reserved: this.reserved, encoded: this.encoded, fetchedBytes: this.bytes, sources: this.sources.size, pending: this.pending.size, decks: this.decks.length, ducking: this.ducking, budget: this.budget, events: this.events.slice(), settings: { ...this.settings } }; }
-  dispose() { this.destroyed = true; this.generation++; this.cancelSpeech(); for (const v of this.pending.values()) v.controller.abort(); for (const s of [...this.sources]) { s.stop(); s.onended?.(); } for (const d of this.decks) d.cleanup(); for(const s of this.mediaPool||[]){s.node.disconnect();s.gain.disconnect();} this.mediaPool=[];this.decks=[];this.loops.clear(); this.cache.clear(); this.pcm=0; this.encoded=0; for (const g of Object.values(this.buses)) g.disconnect(); globalThis.document?.removeEventListener('visibilitychange',this.visibility); }
+  stats() { return { tier: this.tier, opusSupported:this.opusSupported, contextState:this.ctx.state, buses:Object.fromEntries(Object.entries(this.buses).map(([k,v])=>[k,v.gain.value])), streams:this.decks.map(d=>({time:d.el.currentTime,paused:d.el.paused,ready:d.el.readyState,gain:d.gain.gain.value})), production: catalog.production === true, approvedKinds: [...(catalog.approvedKinds || [])], enabledKinds: [...(catalog.enabledKinds || catalog.approvedKinds || [])], music: this.musicId, pcm: this.pcm, reserved: this.reserved, encoded: this.encoded, fetchedBytes: this.bytes, sources: this.sources.size, pending: this.pending.size, decks: this.decks.length, ambience: { district: this.region, loops: [...this.loops].map(([id,loop]) => ({ id, decks: loop.sources?.size || 1 })), events: this.layers?.stats() || null }, ducking: this.ducking, budget: this.budget, events: this.events.slice(), settings: { ...this.settings } }; }
+  dispose() { this.destroyed = true; this.generation++; this.cancelSpeech(); this.stopLayers(); for (const v of this.pending.values()) v.controller.abort(); for (const s of [...this.sources]) { s.stop(); s.onended?.(); } for (const d of this.decks) d.cleanup(); for(const s of this.mediaPool||[]){s.node.disconnect();s.gain.disconnect();} this.mediaPool=[];this.decks=[];this.loops.clear(); this.cache.clear(); this.pcm=0; this.encoded=0; for (const g of Object.values(this.buses)) g.disconnect(); globalThis.document?.removeEventListener('visibilitychange',this.visibility); }
 }
