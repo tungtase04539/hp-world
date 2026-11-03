@@ -1929,6 +1929,12 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-11-04 (J5, cổng runtime pano_331):** giải mã trường `D.fp` của cùng footprint cho thấy base 3df64070
+  đã là `restaurant/tarp_stripe`, còn dữ liệu WIP đang commit là `gate/tarp_blue`, khác vân tay nguồn đã sửa.
+  Thêm test trực tiếp hai trường đã biên dịch: base đạt, HEAD thất bại. Đây là hồi quy thực của WIP, không thể coi
+  việc `mapFacadeFP` trả đúng là hình trong game đã đúng. Cần sinh đồng bộ buildings/hero sau khi tái tạo base
+  đạt byte equality; hai generated file nằm ngoài allowlist J5 hiện tại. Bằng chứng: `run-20261104/targets-{base,after}.json`.
+
 - **2026-11-04 (J5, ảnh đối chiếu):** `cap_win_lock.mjs` phải gọi `__hp.traffic.setEnabled(false)` như `shoot.mjs`;
   riêng query `traffic=off` không tắt giao thông. Ảnh cũ 336 h270 từng bị xe che phần lớn khung. Bản chụp mới giữ
   cùng seed/camera/ánh sáng, tắt giao thông cho cả base và HEAD, ghi từng ảnh kèm tier/GPU; báo đang chờ gpulock

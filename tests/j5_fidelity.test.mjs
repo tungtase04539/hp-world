@@ -41,6 +41,13 @@ test('J5 331: both views hit the restaurant, without changing its neighbours', (
   }
 });
 
+test('J5 331: the shipped facade keeps the open restaurant and striped awning', () => {
+  const { bi } = inView('pano_331', 90, 0.83), i = D.fpE[bi];
+  assert.ok(i >= 0, 'the foreground building must have a compiled facade fingerprint');
+  assert.equal(D.fp.ground[i], FP.enums.ground.indexOf('restaurant'));
+  assert.equal(D.fp.awning[i], FP.enums.awning.indexOf('tarp_stripe'));
+});
+
 test('J5 533: the camera-facing footprint maps to one tall ground storey', () => {
   const view = inView('pano_533', 180, 0.7);
   assert.ok(view.distance < 20, 'test the near wall, not the distant apartment');
