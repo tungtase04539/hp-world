@@ -1,3 +1,4 @@
+import { advanceTrafficPose } from './traffic_pose.js';
 import { laneTurnPoint, lanePoint } from './traffic_path.js';
 import { createJunctionControl } from './traffic_control.js';
 import { followingSpeed, turnAllowed, directionAllowed, signalPhase, signalState, yieldsTo, vehicleOverlap, vehicleHalfLength, trafficNow } from './traffic_rules.js';
@@ -81,10 +82,15 @@ export function createTraffic(scene, world, opts = {}) {
   // W3-F r4 (phản biện): đồ thị theo TẦNG — way cầu nâng = tim mặt cầu + cao độ mặt nhựa (world.trafficRoads: BRIDGE_WAYS),
   // roadgraph KHÔNG nối 2 tuyến lệch tầng > 1 m (bản cũ: 22 nút nối mặt cầu 6-16 m với phố mặt đất → 88-102 xe/mẫu chạy
   // "đường cầu" dưới đất ở nút HVT, 5-9 xe lặn dưới sông Cấm y −2,9). Phố cụt dưới gầm thấp đã cắt (world ROADS_NET).
-  const G = buildRoadGraph(world.trafficRoads ? world.trafficRoads() : ROADS_DT, { radius: PLAY_R, margin: 60, groundLevel: 2 + ROAD_TOP, junctions:world.roadNet?.junctions });
+  const roads=world.trafficRoads ? world.trafficRoads() : ROADS_DT,prepared=world.roadNet?.trafficContext;
+  const reuse=prepared?.roads===roads&&prepared.radius===PLAY_R;
+  // Signal geometry already needed this exact graph and controller at boot.
+  // Hand it off once: separate fleets must never share mutable reservations.
+  if(reuse)world.roadNet.trafficContext=null;
+  const G = reuse ? prepared.graph : buildRoadGraph(roads, { radius: PLAY_R, margin: 60, groundLevel: 2 + ROAD_TOP, junctions:world.roadNet?.junctions });
   const { nodes, edges } = G;
-  separateCarriageways(G,world.roadNet?.junctions||[]);
-  const junctionControl = createJunctionControl(G, world.roadNet);
+  if(!reuse)separateCarriageways(G,world.roadNet?.junctions||[]);
+  const junctionControl = reuse ? prepared.junctionControl : createJunctionControl(G, world.roadNet);
   const nodeIn = nodes.map((n) => Math.hypot(n.x, n.z) <= PLAY_R + 30);
   const noExit=edges.map((e,ei)=>[0,1].map(dir=>{
     const n=nodes[dir?e.a:e.b];
@@ -439,7 +445,7 @@ export function createTraffic(scene, world, opts = {}) {
         if (sc && a.s > sc.stop - 2 * vehicleHalfLength(a) - 4) continue;
         if (sc && a.s > e.L - Math.max(8, a.rb || 6)) continue;
       }
-      a.crossDone = false; a.crossing = null; a.controlPassed = null; a.signalWaiting = false; a.prev = null; a.next = null; a.rb = 6; a.prevRb = 0; a.pk = 0; a.y = undefined; a.yx = 1e9;   // W3-F: chỗ mới → cao độ tính lại (writeInstances)
+      a.crossDone = false; a.crossing = null; a.roundWaitAt=null; a.controlPassed = null; a.signalWaiting = false; a.prev = null; a.next = null; a.rb = 6; a.prevRb = 0; a.pk = 0; a.y = undefined; a.yx = 1e9;   // W3-F: chỗ mới → cao độ tính lại (writeInstances)
       a.replanRequest=false;a.replanAt=0;a.frozenAt=null;a.frozenRetryAt=-Infinity;a.forced=null;a.laneCarry=0;a.routeLane=null;a.lane=null;a.exitSlot=null;a.controlMovement=null;a.ringActionAt=null;a.ringNoActionAt=null;a.arrivedAt=null;
       a.lat01 = rnd(); a.drive01 = rnd();
       if (a.type === 'walk') { a.side = rnd() < 0.5 ? 1 : -1; a.lat01 = 0.35 + rnd() * 0.4; a.walkV = 1.1 + rnd() * 0.5; }
@@ -481,7 +487,7 @@ export function createTraffic(scene, world, opts = {}) {
       lat01: undefined, latCur: undefined, leader: undefined, lean: undefined, lim: undefined, mouthCross: undefined,
       movement: undefined, mergeOrder: undefined, mergeOrders: undefined, next: undefined, npc4Skinned: undefined, opt: undefined, paint: undefined, parkedBlocker: undefined,
       permAt: undefined, permWait: undefined, phase: undefined, playerBlocker: undefined, prev: undefined, prevLat: undefined,
-      prevRb: undefined, progressAt: undefined, progressDir: undefined, progressEdge: undefined, progressS: undefined, rb: undefined,
+      renderPose: undefined, prevRb: undefined, progressAt: undefined, progressDir: undefined, progressEdge: undefined, progressS: undefined, rb: undefined,
       recoveryAt: undefined, replanAt: undefined, replanRequest: undefined, ringActionAt: undefined, ringFailedAt: undefined, ringNoActionAt: undefined,
       rollback: undefined, rollbackBlocker: undefined, routeLane: undefined, s: undefined, sc: undefined, shirt: undefined,
       shirt2: undefined, side: undefined, signalWaiting: undefined, slotBlocker: undefined, stationary: undefined, stopAt: undefined,
@@ -971,7 +977,7 @@ export function createTraffic(scene, world, opts = {}) {
     if (a.s >= e.L) {
       const nx = a.next || chooseNext(a);
       a.prev = { e: a.e, dir: a.dir }; a.prevRb = a.rb; a.prevLat = a.latCur + a.pk;
-      a.controlPassed = null; a.exitSlot=null; a.amberStop = null; a.stopDistance = Infinity; a.stopAt = Infinity; a.crossDone = false; a.s -= e.L; a.e = nx.e; a.dir = nx.dir; a.next = nx.follow || null;
+      a.controlPassed = null; a.exitSlot=null; a.amberStop = null; a.stopDistance = Infinity; a.stopAt = Infinity; a.crossDone = false; a.roundWaitAt=null; a.s -= e.L; a.e = nx.e; a.dir = nx.dir; a.next = nx.follow || null;
       if (nx.side) a.side = nx.side;
       a.routeLane=null;a.laneCarry=nx.offset||0;
       if(a.type!=='walk'&&nx.lane!=null)a.lane=nx.lane;
@@ -1087,6 +1093,7 @@ export function createTraffic(scene, world, opts = {}) {
     let ns = 0;
     for (let j = 0; j < agents.length; j++) {
       const a = agents[j];
+      const pose=a.type==='walk'?a:advanceTrafficPose(a,dt);
       const d2 = (a.x - px) * (a.x - px) + (a.z - pz) * (a.z - pz);
       if (d2 > DRAW_R2) continue;
       const ey = edgeY(edges[a.e], a.dir, a.s);
@@ -1109,12 +1116,12 @@ export function createTraffic(scene, world, opts = {}) {
         if (riderSkin) continue; // NPC4 renders this same D16 agent and its zebra/signal path.
       }
       const arr = g.arr, o = g.n * STRIDE;
-      const ch = Math.cos(a.h), shh = Math.sin(a.h), cl = Math.cos(a.lean || 0), sl = Math.sin(a.lean || 0);
+      const ch = pose.ch ?? Math.cos(pose.h), shh = pose.sh ?? Math.sin(pose.h), cl = Math.cos(a.lean || 0), sl = Math.sin(a.lean || 0);
       // R = Ry(h)·Rz(lean)·S (cột-trước như Matrix4.elements)
       arr[o] = ch * cl * sx; arr[o + 1] = sl * sx; arr[o + 2] = -shh * cl * sx; arr[o + 3] = 0;
       arr[o + 4] = -ch * sl * sy; arr[o + 5] = cl * sy; arr[o + 6] = shh * sl * sy; arr[o + 7] = 0;
       arr[o + 8] = shh * sz; arr[o + 9] = 0; arr[o + 10] = ch * sz; arr[o + 11] = 0;
-      arr[o + 12] = a.x; arr[o + 13] = a.y; arr[o + 14] = a.z; arr[o + 15] = 1;
+      arr[o + 12] = pose.x; arr[o + 13] = a.y; arr[o + 14] = pose.z; arr[o + 15] = 1;
       arr[o + 16] = a.paint.r; arr[o + 17] = a.paint.g; arr[o + 18] = a.paint.b;
       arr[o + 19] = a.shirt.r; arr[o + 20] = a.shirt.g; arr[o + 21] = a.shirt.b;
       arr[o + 22] = a.shirt2.r; arr[o + 23] = a.shirt2.g; arr[o + 24] = a.shirt2.b;
@@ -1127,7 +1134,7 @@ export function createTraffic(scene, world, opts = {}) {
       sa[q] = ch * rx; sa[q + 1] = 0; sa[q + 2] = -shh * rx; sa[q + 3] = 0;
       sa[q + 4] = 0; sa[q + 5] = 1; sa[q + 6] = 0; sa[q + 7] = 0;
       sa[q + 8] = shh * rz; sa[q + 9] = 0; sa[q + 10] = ch * rz; sa[q + 11] = 0;
-      sa[q + 12] = a.x; sa[q + 13] = a.y; sa[q + 14] = a.z; sa[q + 15] = 1;
+      sa[q + 12] = pose.x; sa[q + 13] = a.y; sa[q + 14] = pose.z; sa[q + 15] = 1;
       sa[q + 16] = shp[2];
       ns++;
     }
