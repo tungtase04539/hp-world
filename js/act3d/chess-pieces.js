@@ -1,0 +1,233 @@
+// Self-made wooden chess set, exclusively in board-local metres.
+import * as THREE from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import data from './chess-set-data.js';
+export const apiVersion=1;
+const TYPES=['p','n','b','r','q','k'];
+const TYPE_INDEX={p:0,n:1,b:2,r:3,q:4,k:5};
+const HEIGHTS=new Float32Array(TYPES.map(k=>data.pieces[k].h));
+const RADII=new Float32Array(TYPES.map(k=>Math.max(...data.pieces[k].profile.map(p=>p[0]))));
+const CACHE=new Array(4);
+let grain=null;
+// Silhouette decimation uses the maximum distance of ALL original samples to
+// the replacement segment, not local triangle area (which erases small finials).
+// Keep the flat base, collar band, axial joins and true tip at every tier.
+export function decimateProfile(profile, limit) {
+  if(profile.length<=limit)return profile.map(p=>p.slice());
+  // The invisible base-axis vertex carries no silhouette information. Close
+  // the base with a small cap below, spending this profile sample on the head.
+  if(profile[0][0]===0 && profile[0][1]===profile[1][1])profile=profile.slice(1);
+  const kept=profile.map((p,i)=>({p,i,locked:i===0 || i===profile.length-1 || (p[0]===0 && profile[i-1]?.[0]!==0)}));
+  let base=0, collar=1;
+  for(let i=1;i<profile.length;i++) if(profile[i][0]>profile[base][0])base=i;
+  kept[base].locked=true;
+  const maxY=Math.max(...profile.map(p=>p[1]));let strength=-1;
+  for(let i=1;i<profile.length-1;i++) {
+    const a=profile[i-1],p=profile[i],b=profile[i+1];
+    if(p[1]<maxY*.45 || p[1]>maxY*.8)continue;
+    // Prefer the actual collar's radial maximum, including its flat band.
+    const band=p[0]>=a[0]&&p[0]>=b[0];
+    const bend=Math.abs((p[0]-a[0])*(b[1]-p[1])-(p[1]-a[1])*(b[0]-p[0]));
+    const score=band?1+p[0]:bend;
+    if(score>strength){strength=score;collar=i;}
+  }
+  // The flare into the shaft is the other defining part of the base.
+  let shoulder=-1,shoulderBend=-1;
+  for(let i=1;i<profile.length-1;i++){
+    const a=profile[i-1],p=profile[i],b=profile[i+1];
+    if(p[1]<maxY*.1 || p[1]>maxY*.25)continue;
+    const bend=Math.abs((p[0]-a[0])*(b[1]-p[1])-(p[1]-a[1])*(b[0]-p[0]));
+    if(bend>shoulderBend){shoulderBend=bend;shoulder=i;}
+  }
+  if(shoulder>=0)kept[shoulder].locked=true;
+  kept[collar].locked=true;
+  if(collar+1<kept.length-1 && Math.abs(profile[collar+1][0]-profile[collar][0])<.0001)kept[collar+1].locked=true;
+  if(collar>1 && Math.abs(profile[collar-1][0]-profile[collar][0])<.0001)kept[collar-1].locked=true;
+  let join=-1;
+  for(let i=1;i<profile.length-1;i++)if(profile[i][0]===0)join=i;
+  if(join>=0){
+    let peak=join+1;
+    for(let i=join+1;i<profile.length-1;i++)if(profile[i][0]>profile[peak][0] || (profile[i][0]===profile[peak][0] && Math.abs(profile[i][1]-(profile[join][1]+maxY)/2)<Math.abs(profile[peak][1]-(profile[join][1]+maxY)/2)))peak=i;
+    kept[peak].locked=true;
+  }
+  while(kept.length>limit){
+    let best=-1,error=Infinity;
+    for(let i=1;i<kept.length-1;i++){
+      if(kept[i].locked)continue;
+      const a=kept[i-1].p,b=kept[i+1].p,dx=b[0]-a[0],dy=b[1]-a[1],length2=dx*dx+dy*dy;let cost=0;
+      for(let j=kept[i-1].i+1;j<kept[i+1].i;j++){
+        const p=profile[j],t=length2?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/length2)):0;
+        const weight=p[1]>profile[collar][1]?8:1;
+        cost=Math.max(cost,weight*((p[0]-a[0]-dx*t)**2+(p[1]-a[1]-dy*t)**2));
+      }
+      if(cost<error){error=cost;best=i;}
+    }
+    if(best<0)throw new Error('Silhouette anchors exceed profile budget');
+    kept.splice(best,1);
+  }
+  return kept.map(x=>x.p.slice());
+}
+function finishPart(g, shade=1) {
+  // One attribute schema, one material, no draw groups in the merged geometry.
+  const out=g.index?g.toNonIndexed():g;
+  if(out!==g)g.dispose();
+  const n=out.attributes.position.count, colours=new Float32Array(n*3).fill(shade);
+  out.setAttribute('color',new THREE.BufferAttribute(colours,3));
+  if(!out.attributes.uv)out.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(n*2),2));
+  out.clearGroups(); return out;
+}
+function lathe(profile, segments) { return new THREE.LatheGeometry(profile.map(p=>new THREE.Vector2(p[0],p[1])),segments); }
+// The provided knight path only uses absolute M/L/C/Z. Parsing it here keeps
+// the shipped model tied to the design source rather than a traced substitute.
+function knightShape(path) {
+  const tokens=path.match(/[MLCZ]|-?\d+(?:\.\d+)?/g), shape=new THREE.Shape();let i=0;
+  while(i<tokens.length){const op=tokens[i++];
+    if(op==='M')shape.moveTo(Number(tokens[i++])*.001,-Number(tokens[i++])*.001);
+    else if(op==='L')shape.lineTo(Number(tokens[i++])*.001,-Number(tokens[i++])*.001);
+    else if(op==='C')shape.bezierCurveTo(Number(tokens[i++])*.001,-Number(tokens[i++])*.001,Number(tokens[i++])*.001,-Number(tokens[i++])*.001,Number(tokens[i++])*.001,-Number(tokens[i++])*.001);
+    else if(op==='Z')shape.closePath();else throw new Error('Unsupported design path');
+  }return shape;
+}
+function strip(points,width,axis='x') {
+  const verts=[];
+  for(let i=0;i<points.length-1;i++){
+    const a=points[i],b=points[i+1],u=axis==='x'?[width,0,0]:[0,width,0];
+    verts.push(a[0]-u[0],a[1]-u[1],a[2],b[0]-u[0],b[1]-u[1],b[2],b[0]+u[0],b[1]+u[1],b[2],a[0]-u[0],a[1]-u[1],a[2],b[0]+u[0],b[1]+u[1],b[2],a[0]+u[0],a[1]+u[1],a[2]);
+  }
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.computeVertexNormals();return g;
+}
+function makeGeometry(kind,tier) {
+  const spec=data.pieces[kind],segments=[12,16,24,32][tier],limit=tier===0?12:tier===1?16:Infinity;
+  let profile=decimateProfile(spec.profile,limit);
+  if(kind==='r') {
+    // The JSON profile's outer wall reaches the merlon top. Lower its rim to
+    // 59mm so the four 6mm merlons actually form the designed crenellations.
+    profile=profile.map(([r,y])=>[r,y>.059?.059:y]);
+  }
+  const parts=[finishPart(lathe(profile,segments))];
+  if(profile[0][0]>0){const cap=new THREE.CircleGeometry(profile[0][0],segments);cap.rotateX(Math.PI/2);cap.translate(0,profile[0][1],0);parts.push(finishPart(cap));}
+  if(kind==='r')for(let i=0;i<4;i++){
+    const s=spec.merlons, angle=i*Math.PI/2;
+    const g=new THREE.BoxGeometry(...s.size);g.rotateY(angle);g.translate(Math.sin(angle)*s.ring,s.top-s.size[1]/2,Math.cos(angle)*s.ring);parts.push(finishPart(g));
+  }
+  if(kind==='q')for(let i=0;i<8;i++){
+    const s=spec.coronet, angle=i*Math.PI/4;
+    const g=new THREE.SphereGeometry(s.r,[4,6,8,10][tier],[3,4,5,6][tier]);g.translate(Math.sin(angle)*s.ringR,s.y,Math.cos(angle)*s.ringR);parts.push(finishPart(g));
+  }
+  if(kind==='k') {
+    parts.push(finishPart(lathe(spec.finial.lathe,segments)));
+    // Four thin teardrop petals clasp the bud, tapering to its own top.
+    for(let i=0;i<4;i++){
+      const g=new THREE.LatheGeometry([new THREE.Vector2(0,.105),new THREE.Vector2(.0049,.107),new THREE.Vector2(.0048,.110),new THREE.Vector2(.002,.1135),new THREE.Vector2(0,.1146)],Math.max(3,segments/8),-.32,.64);
+      g.rotateY(i*Math.PI/2);parts.push(finishPart(g,.94));
+    }
+  }
+  if(kind==='n'){
+    const e=spec.extrude;
+    const g=new THREE.ExtrudeGeometry(knightShape(e.pathMm),{depth:e.depthM,bevelEnabled:true,bevelSize:e.bevelM,bevelThickness:e.bevelM,bevelSegments:[1,1,2,3][tier],curveSegments:[3,5,8,12][tier],steps:1});
+    g.computeBoundingBox();
+    // Source path is 56mm + bevel above a 21mm base (78.8mm). Preserve its
+    // outline and normalize vertical height to the owner's 75mm overall spec.
+    const sy=(spec.h-.021)/g.boundingBox.max.y;
+    g.scale(1,sy,1);g.translate(0,.021,-e.depthM/2);parts.push(finishPart(g));
+    for(const face of [-1,1]){
+      const z=face*(e.depthM/2+e.bevelM+.000025);
+      const eye=new THREE.CircleGeometry(.00145,tier?12:6);if(face<0)eye.rotateY(Math.PI);
+      eye.translate(-.009,.021+.040*sy,z);parts.push(finishPart(eye,.22));
+      const points=[];for(let j=0;j<=6;j++){const t=j/6;points.push([.003+.009*Math.sin(t*Math.PI*.6),.021+(.047-.041*t)*sy,z]);}
+      const mane=strip(points,.00042);if(face<0){const a=mane.attributes.position;for(let v=0;v<a.count;v+=3){for(let k=0;k<3;k++){const tmp=a.array[(v+1)*3+k];a.array[(v+1)*3+k]=a.array[(v+2)*3+k];a.array[(v+2)*3+k]=tmp;}}mane.computeVertexNormals();}parts.push(finishPart(mane,.42));
+    }
+  }
+  if(kind==='b'){
+    for(const face of [-1,1]){
+      const points=[],steps=tier?10:4;
+      for(let i=0;i<=steps;i++){
+        const x=-.006+i/steps*.012,y=.071+x*.9;let radius=.011;
+        for(let j=1;j<spec.profile.length;j++){const a=spec.profile[j-1],b=spec.profile[j];if(y>=a[1] && y<=b[1] && b[1]>a[1]){radius=a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]);break;}}
+        // Match the polygonal lathe surface, with a tiny outward paint offset.
+        const angle=Math.asin(x/radius), step=Math.PI*2/segments, mid=(Math.floor(angle/step)+.5)*step;
+        const radial=radius*Math.cos(step/2)/Math.cos(angle-mid);
+        points.push([Math.sin(angle)*radial,y,face*(Math.cos(angle)*radial+.00005)]);
+      }
+      const groove=strip(points,.00048,'y');if(face<0){const a=groove.attributes.position;for(let v=0;v<a.count;v+=3){for(let k=0;k<3;k++){const t=a.array[(v+1)*3+k];a.array[(v+1)*3+k]=a.array[(v+2)*3+k];a.array[(v+2)*3+k]=t;}}groove.computeVertexNormals();}parts.push(finishPart(groove,.34));
+    }
+  }
+  const merged=mergeGeometries(parts,false);for(const part of parts)part.dispose();
+  // Cylindrical-ish UVs in local metres: subtle grain continues vertically.
+  const pos=merged.attributes.position, uv=merged.attributes.uv;
+  for(let i=0;i<pos.count;i++)uv.setXY(i,(Math.atan2(pos.getX(i),pos.getZ(i))+Math.PI)/(2*Math.PI),pos.getY(i)*22);
+  merged.computeBoundingBox();merged.computeBoundingSphere();merged.userData={kind,tier,profilePoints:profile.length};return merged;
+}
+export function geometriesForTier(tier) {
+  tier=Math.max(0,Math.min(3,tier|0));
+  if(!CACHE[tier])CACHE[tier]=TYPES.map(kind=>makeGeometry(kind,tier));
+  return CACHE[tier];
+}
+function grainTexture() {
+  if(grain)return grain;
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#f7f7f7';ctx.fillRect(0,0,256,256);
+  // Deterministic hand-authored grain: no photos or external textures.
+  for(let x=0;x<256;x+=2){
+    const shade=Math.round(201+32*(.5+.5*Math.sin(x*1.71)));ctx.strokeStyle='rgb('+shade+','+shade+','+shade+')';ctx.lineWidth=.35+(Math.sin(x*2.31)+1)*.25;ctx.beginPath();
+    for(let y=0;y<=256;y+=4){const xx=x+1.1*Math.sin(y*Math.PI*2/256+x*.09)+.45*Math.sin(y*Math.PI*6/256+x*.13);if(y)ctx.lineTo(xx,y);else ctx.moveTo(xx,y);}ctx.stroke();
+  }
+  grain=new THREE.CanvasTexture(canvas);grain.wrapS=grain.wrapT=THREE.RepeatWrapping;grain.colorSpace=THREE.SRGBColorSpace;grain.anisotropy=8;grain.name='Phố Cảng · vân gỗ tự vẽ';return grain;
+}
+export function createPieceSet({tier=2,capacity=32}={}) {
+  const geometries=geometriesForTier(tier),texture=grainTexture();
+  const material=new THREE.MeshStandardMaterial({map:texture,emissiveMap:texture,vertexColors:true,roughness:.52,metalness:0,emissive:0x000000,emissiveIntensity:0});
+  const object3d=new THREE.Group();object3d.name='Bộ cờ vua gỗ';
+  const meshes=[],owners=[],free=[],freeCount=new Uint8Array(6).fill(20),dirty=new Uint8Array(6),colourDirty=new Uint8Array(6),reach=new Float64Array(6);
+  const slotType=new Int8Array(capacity).fill(-1),slotInstance=new Int16Array(capacity).fill(-1),poses=new Float32Array(capacity*16);
+  const dummy=new THREE.Object3D(),zero=new THREE.Matrix4().makeScale(0,0,0),colours=[new THREE.Color(data.woods.light.color),new THREE.Color(data.woods.dark.color)];
+  let disposed=false;
+  for(let t=0;t<6;t++){
+    const mesh=new THREE.InstancedMesh(geometries[t],material,20);mesh.name=TYPES[t];mesh.count=0;mesh.castShadow=false;mesh.receiveShadow=false;mesh.frustumCulled=false;
+    // A cached, conservative sphere supports host raycasts after moves. Never
+    // null it per frame: Three would allocate/rebuild it during render sorting.
+    mesh.boundingSphere=new THREE.Sphere(new THREE.Vector3(),0);
+    reach[t]=geometries[t].boundingSphere.center.length()+geometries[t].boundingSphere.radius;
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(60),3);mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+    meshes.push(mesh);object3d.add(mesh);owners.push(new Int16Array(20).fill(-1));free.push(new Int16Array(20));for(let i=0;i<20;i++)free[t][i]=19-i;
+  }
+  // @frame
+  function growBounds(t,x,y,z,scale) { meshes[t].boundingSphere.radius=Math.max(meshes[t].boundingSphere.radius,Math.hypot(x,y,z)+reach[t]*scale); }
+  function setKind(slot,kind,side) {
+    if(disposed || slot<0 || slot>=capacity)return false;
+    const t=TYPE_INDEX[kind];if(t===undefined)return false;
+    let index=slotInstance[slot];const old=slotType[slot];
+    if(old!==t){
+      if(!freeCount[t])return false;
+      if(old>=0){meshes[old].setMatrixAt(index,zero);owners[old][index]=-1;free[old][freeCount[old]++]=index;dirty[old]=1;while(meshes[old].count>0 && owners[old][meshes[old].count-1]<0)meshes[old].count--;}
+      index=free[t][--freeCount[t]];slotType[slot]=t;slotInstance[slot]=index;owners[t][index]=slot;
+      for(let i=0;i<16;i++)meshes[t].instanceMatrix.array[index*16+i]=poses[slot*16+i];
+      if(index>=meshes[t].count)meshes[t].count=index+1;dirty[t]=1;
+      const o=slot*16,a=poses,s=Math.sqrt(Math.max(a[o]*a[o]+a[o+1]*a[o+1]+a[o+2]*a[o+2],a[o+4]*a[o+4]+a[o+5]*a[o+5]+a[o+6]*a[o+6],a[o+8]*a[o+8]+a[o+9]*a[o+9]+a[o+10]*a[o+10]));
+      growBounds(t,a[o+12],a[o+13],a[o+14],s);
+    }
+    meshes[t].setColorAt(index,colours[side==='dark'||side==='black'?1:0]);colourDirty[t]=1;return true;
+  }
+  // @frame
+  function setPose(slot,x,y,z,rx,ry,rz,scale,visible) {
+    const t=slotType[slot];if(disposed || t<0 || t===undefined)return;
+    dummy.position.set(x,y,z);dummy.rotation.set(rx,ry,rz,'XYZ');dummy.scale.setScalar(visible?scale:0);dummy.updateMatrix();
+    const index=slotInstance[slot];meshes[t].setMatrixAt(index,dummy.matrix);
+    for(let i=0;i<16;i++)poses[slot*16+i]=dummy.matrix.elements[i];dirty[t]=1;growBounds(t,x,y,z,visible?Math.abs(scale):0);
+  }
+  // @frame
+  function commit() {
+    if(disposed)return;
+    for(let t=0;t<6;t++){if(dirty[t]){meshes[t].instanceMatrix.needsUpdate=true;dirty[t]=0;}if(colourDirty[t]){meshes[t].instanceColor.needsUpdate=true;colourDirty[t]=0;}}
+  }
+  // @frame
+  function baseYaw(kind,side) { return kind==='n'?(side==='dark'||side==='black'?Math.PI/2:-Math.PI/2):0; }
+  // @frame
+  function heightOf(kind) { return HEIGHTS[TYPE_INDEX[kind]]||0; }
+  // @frame
+  function radiusOf(kind) { return RADII[TYPE_INDEX[kind]]||0; }
+  // @frame
+  function setNight(u) { material.emissive.setRGB(.34,.26,.18);material.emissiveIntensity=Math.max(0,Math.min(1,u))*.15; }
+  function dispose(){if(disposed)return;disposed=true;for(const mesh of meshes)mesh.dispose();material.dispose();object3d.clear();}
+  return {apiVersion:1,object3d,style:'standing',capacity,setKind,setPose,baseYaw,heightOf,radiusOf,commit,setNight,dispose};
+}
