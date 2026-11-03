@@ -1,0 +1,501 @@
+{
+  "version": 1,
+  "notes": "Rates are shifted exponential meanGap seconds plus minGap; gains vary +/-3 dB, pitch +/-4%. Uncatalogued IDs are silent. Gull/scooter recordings await CC0 sources; no substitute species/vehicle recordings.",
+  "districts": {
+    "harbour": {
+      "base": {
+        "id": "ambience-harbour",
+        "crossfade": 2.5,
+        "segment": [
+          9,
+          18
+        ],
+        "gainDb": 1.3793,
+        "eq": [
+          {
+            "type": "highpass",
+            "frequency": 45
+          },
+          {
+            "type": "lowpass",
+            "frequency": 420
+          }
+        ]
+      },
+      "events": [
+        {
+          "key": "water",
+          "ids": [
+            "ambience-water-01",
+            "ambience-water-02"
+          ],
+          "meanGap": 16,
+          "minGap": 3,
+          "gainDb": -12,
+          "pan": [
+            -175,
+            175
+          ],
+          "distance": [
+            4,
+            10
+          ]
+        },
+        {
+          "key": "gulls",
+          "ids": [
+            "ambience-gull-01",
+            "ambience-gull-02"
+          ],
+          "meanGap": 28,
+          "minGap": 3,
+          "gainDb": -12,
+          "pan": [
+            -175,
+            175
+          ],
+          "distance": [
+            16,
+            35
+          ],
+          "rainDuck": 0.85,
+          "height": 8
+        },
+        {
+          "key": "horn",
+          "ids": [
+            "ambience-horn-far"
+          ],
+          "meanGap": 75,
+          "minGap": 3,
+          "gainDb": -15,
+          "pan": [
+            -175,
+            175
+          ],
+          "distance": [
+            28,
+            55
+          ],
+          "nightRate": 2
+        },
+        {
+          "key": "crane",
+          "ids": [
+            "ambience-crane-01",
+            "ambience-crane-02"
+          ],
+          "meanGap": 45,
+          "minGap": 3,
+          "gainDb": -17,
+          "pan": [
+            -175,
+            175
+          ],
+          "distance": [
+            18,
+            40
+          ]
+        }
+      ],
+      "zone": {
+        "center": [
+          1163,
+          -1050
+        ],
+        "radius": 180,
+        "source": "LM.port in js/mapdata.js; the playable harbour, independent of the visual quay anchor."
+      }
+    },
+    "market": {
+      "base": {
+        "id": "ambience-market",
+        "crossfade": 2.5,
+        "segment": [
+          9,
+          18
+        ],
+        "gainDb": -1.6717,
+        "eq": [
+          {
+            "type": "highpass",
+            "frequency": 550
+          },
+          {
+            "type": "lowpass",
+            "frequency": 3200
+          }
+        ]
+      },
+      "events": [
+        {
+          "key": "calls",
+          "ids": [
+            "hp_voice_069",
+            "hp_voice_070",
+            "hp_voice_073",
+            "hp_voice_074",
+            "street-call-banh-mi",
+            "street-call-xoi",
+            "street-call-nuoc-mia",
+            "street-call-sua-xe",
+            "street-call-do-cu",
+            "street-call-banh-da",
+            "street-call-ngo",
+            "street-call-tao-pho",
+            "street-call-rau",
+            "street-call-che"
+          ],
+          "meanGap": 32,
+          "minGap": 3,
+          "gainDb": -14,
+          "pan": [
+            -175,
+            175
+          ],
+          "distance": [
+            9,
+            22
+          ],
+          "type": "call",
+          "nightRate": 0.2
+        },
+        {
+          "key": "bicycle",
+          "ids": [
+            "ambience-bicycle-bell"
+          ],
+          "meanGap": 35,
+          "minGap": 3,
+          "gainDb": -15,
+          "pan": [
+            -175,
+            175
+          ],
+          "distance": [
+            10,
+            22
+          ]
+        },
+        {
+          "key": "scooter",
+          "ids": [
+            "ambience-scooter-pass-01",
+            "ambience-scooter-pass-02"
+          ],
+          "meanGap": 20,
+          "minGap": 3,
+          "gainDb": -12,
+          "pan": [
+            -175,
+            175
+          ],
+          "distance": [
+            6,
+            20
+          ],
+          "moving": true
+        }
+      ]
+    },
+    "station": {
+      "base": {
+        "id": "ambience-station",
+        "crossfade": 2.5,
+        "segment": [
+          9,
+          18
+        ],
+        "gainDb": 0.1551,
+        "eq": [
+          {
+            "type": "highpass",
+            "frequency": 160
+          },
+          {
+            "type": "lowpass",
+            "frequency": 900
+          }
+        ]
+      },
+      "events": [
+        {
+          "key": "bicycle",
+          "ids": [
+            "ambience-bicycle-bell"
+          ],
+          "meanGap": 35,
+          "minGap": 3,
+          "gainDb": -15,
+          "pan": [
+            -175,
+            175
+          ],
+          "distance": [
+            10,
+            22
+          ]
+        },
+        {
+          "key": "calls",
+          "ids": [
+            "hp_voice_069",
+            "hp_voice_070",
+            "hp_voice_073",
+            "hp_voice_074",
+            "street-call-banh-mi",
+            "street-call-xoi",
+            "street-call-nuoc-mia",
+            "street-call-sua-xe",
+            "street-call-do-cu",
+            "street-call-banh-da",
+            "street-call-ngo",
+            "street-call-tao-pho",
+            "street-call-rau",
+            "street-call-che"
+          ],
+          "meanGap": 65,
+          "minGap": 3,
+          "gainDb": -14,
+          "pan": [
+            -175,
+            175
+          ],
+          "distance": [
+            9,
+            22
+          ],
+          "type": "call",
+          "nightRate": 0.2
+        },
+        {
+          "key": "crane",
+          "ids": [
+            "ambience-crane-01",
+            "ambience-crane-02"
+          ],
+          "meanGap": 45,
+          "minGap": 3,
+          "gainDb": -17,
+          "pan": [
+            -175,
+            175
+          ],
+          "distance": [
+            18,
+            40
+          ]
+        }
+      ]
+    },
+    "street": {
+      "base": {
+        "id": "ambience-street",
+        "crossfade": 2.5,
+        "segment": [
+          9,
+          18
+        ],
+        "gainDb": 0.9457,
+        "eq": [
+          {
+            "type": "highpass",
+            "frequency": 220
+          },
+          {
+            "type": "lowpass",
+            "frequency": 2100
+          }
+        ]
+      },
+      "events": [
+        {
+          "key": "scooter",
+          "ids": [
+            "ambience-scooter-pass-01",
+            "ambience-scooter-pass-02"
+          ],
+          "meanGap": 20,
+          "minGap": 3,
+          "gainDb": -12,
+          "pan": [
+            -175,
+            175
+          ],
+          "distance": [
+            6,
+            20
+          ],
+          "moving": true
+        },
+        {
+          "key": "bicycle",
+          "ids": [
+            "ambience-bicycle-bell"
+          ],
+          "meanGap": 35,
+          "minGap": 3,
+          "gainDb": -15,
+          "pan": [
+            -175,
+            175
+          ],
+          "distance": [
+            10,
+            22
+          ]
+        },
+        {
+          "key": "calls",
+          "ids": [
+            "hp_voice_069",
+            "hp_voice_070",
+            "hp_voice_073",
+            "hp_voice_074",
+            "street-call-banh-mi",
+            "street-call-xoi",
+            "street-call-nuoc-mia",
+            "street-call-sua-xe",
+            "street-call-do-cu",
+            "street-call-banh-da",
+            "street-call-ngo",
+            "street-call-tao-pho",
+            "street-call-rau",
+            "street-call-che"
+          ],
+          "meanGap": 55,
+          "minGap": 3,
+          "gainDb": -14,
+          "pan": [
+            -175,
+            175
+          ],
+          "distance": [
+            9,
+            22
+          ],
+          "type": "call",
+          "nightRate": 0.2
+        }
+      ]
+    },
+    "park": {
+      "base": {
+        "id": "ambience-park",
+        "crossfade": 2.5,
+        "segment": [
+          9,
+          18
+        ],
+        "gainDb": 0.3016,
+        "eq": [
+          {
+            "type": "highpass",
+            "frequency": 90
+          },
+          {
+            "type": "lowpass",
+            "frequency": 800
+          }
+        ],
+        "fallback": "ambience-harbour"
+      },
+      "events": [
+        {
+          "key": "water",
+          "ids": [
+            "ambience-water-01",
+            "ambience-water-02"
+          ],
+          "meanGap": 28,
+          "minGap": 3,
+          "gainDb": -12,
+          "pan": [
+            -175,
+            175
+          ],
+          "distance": [
+            4,
+            10
+          ]
+        },
+        {
+          "key": "bicycle",
+          "ids": [
+            "ambience-bicycle-bell"
+          ],
+          "meanGap": 65,
+          "minGap": 3,
+          "gainDb": -15,
+          "pan": [
+            -175,
+            175
+          ],
+          "distance": [
+            10,
+            22
+          ]
+        },
+        {
+          "key": "gulls",
+          "ids": [
+            "ambience-gull-01",
+            "ambience-gull-02"
+          ],
+          "meanGap": 75,
+          "minGap": 3,
+          "gainDb": -12,
+          "pan": [
+            -175,
+            175
+          ],
+          "distance": [
+            16,
+            35
+          ],
+          "rainDuck": 0.85,
+          "height": 8
+        }
+      ]
+    }
+  },
+  "rain": {
+    "base": {
+      "id": "ambience-rain",
+      "crossfade": 2.5,
+      "segment": [
+        9,
+        18
+      ],
+      "gainDb": 0,
+      "eq": [
+        {
+          "type": "highpass",
+          "frequency": 40
+        },
+        {
+          "type": "lowpass",
+          "frequency": 12000
+        }
+      ]
+    }
+  },
+  "approvedCallIds": [
+    "hp_voice_069",
+    "hp_voice_070",
+    "hp_voice_073",
+    "hp_voice_074"
+  ],
+  "awaitingCallIds": [
+    "street-call-banh-mi",
+    "street-call-xoi",
+    "street-call-nuoc-mia",
+    "street-call-sua-xe",
+    "street-call-do-cu",
+    "street-call-banh-da",
+    "street-call-ngo",
+    "street-call-tao-pho",
+    "street-call-rau",
+    "street-call-che"
+  ]
+}
