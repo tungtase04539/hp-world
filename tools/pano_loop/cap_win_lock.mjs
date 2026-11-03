@@ -12,17 +12,19 @@ fs.mkdirSync(out, { recursive: true });
 const { chromium } = await import(PW_URL);
 const release = await acquireGpu(`J5 pano :${port}`);
 let browser;
-const log = { port, viewport: [956, 474], pitch: 0.02, dist: 0.1, tier: null, gpu: null, captures: [], errors: [] };
+const log = { source: process.env.J5_CAPTURE_REF || 'worktree', startedAt: new Date().toISOString(), port,
+  viewport: [956, 474], pitch: 0.02, dist: 0.1, tier: null, gpu: null, captures: [], errors: [], failedResponses: [] };
 try {
   browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
     headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', ...gpuChromeArgs()] });
   const pg = await browser.newPage({ viewport: { width: 956, height: 474 }, deviceScaleFactor: 1, serviceWorkers: 'block' });
   pg.on('pageerror', e => log.errors.push(e.message));
+  pg.on('response', r => { if (r.status() >= 400) log.failedResponses.push({ status: r.status(), path: new URL(r.url()).pathname }); });
   await pg.addInitScript(() => {
     let s = 355;
     Math.random = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
   });
-  await pg.goto(`http://127.0.0.1:${port}/index.html?qa=1&timefreeze=1&traffic=off`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+  await pg.goto(`http://127.0.0.1:${port}/index.html?qa=1&quality=full&timefreeze=1&traffic=off`, { waitUntil: 'domcontentloaded', timeout: 120000 });
   await pg.waitForFunction(() => window.__hp?.teleport, null, { timeout: 180000 });
   await pg.evaluate(() => {
     for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
@@ -49,7 +51,7 @@ try {
       first = false;
       await pg.locator('#scene').screenshot({ path: path.join(out, file) });
       const meta = await pg.evaluate(() => ({ tier: __hp.tier, gpu: __hp.gpu }));
-      log.captures.push({ file, X: p.X, Z: p.Z, heading: h, ...meta });
+      log.captures.push({ file, X: p.X, Z: p.Z, heading: h, at: new Date().toISOString(), ...meta });
       console.log(JSON.stringify(log.captures.at(-1)));
     }
   }
@@ -59,6 +61,10 @@ try {
   });
   if (log.errors.length) throw new Error(log.errors.join('\n'));
 } finally {
-  fs.writeFileSync(path.join(out, '_capture.json'), JSON.stringify(log, null, 2));
-  try { await browser?.close(); } finally { release(); }
+  try {
+    log.finishedAt = new Date().toISOString();
+    fs.writeFileSync(path.join(out, '_capture.json'), JSON.stringify(log, null, 2));
+  } finally {
+    try { await browser?.close(); } finally { release(); }
+  }
 }

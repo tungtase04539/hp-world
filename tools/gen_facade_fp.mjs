@@ -162,23 +162,7 @@ export function collectFP(dir, planFile, opts = {}) {
       if (notes) notes.push(typeof b.notes === 'string' ? b.notes : '');
     }
   }
-  // J5 fidelity corrections: these are explicit re-reads of two facades whose
-  // observations were assigned to the wrong frontage in the W5-D lane move.
-  // Keep them in the generator so a future collection cannot silently restore
-  // the shutter/three-storey readings.
-  const p331 = panoIdx.get('pano_331');
-  for (const o of obs) {
-    if (o[C.pano] === p331 && o[C.heading] === 90 && o[C.x0] === 0.145 && o[C.x1] === 0.29) {
-      o[C.ground] = FP_ENUMS.ground.indexOf('restaurant');
-      o[C.awning] = FP_ENUMS.awning.indexOf('tarp_stripe');
-      o[C.gsub] = FP_ENUMS.gsub.indexOf('food');
-    }
-    if (o[C.pano] === p331 && o[C.heading] === 90 && o[C.x0] === 0.29 && o[C.x1] === 0.66) {
-      o[C.ground] = FP_ENUMS.ground.indexOf('restaurant');
-      o[C.awning] = FP_ENUMS.awning.indexOf('tarp_stripe');
-      o[C.gsub] = FP_ENUMS.gsub.indexOf('food');
-    }
-  }
+  // J5: retain the reviewed tall-storey reading when collecting the raw views.
   const p533 = panoIdx.get('pano_533');
   for (const o of obs) {
     if (o[C.pano] === p533 && o[C.heading] === 180 && o[C.x0] >= 0.4 && o[C.depth] !== FP_ENUMS.depth.indexOf('far')) {
@@ -207,18 +191,11 @@ export const FP_PIN = [
   // 2026-10-15: 331 h90 phải = quán mở + mái bạt SỌC (ảnh thật, như dot3 bcdcacc). Ngõ 5,5 m W5-D đưa mặt lô ra sát ngõ ~1 m ⇒
   // tia h135 x 0,6-0,72 ('shutter', thật là nhà phía nam) nay chạm lô này ⇒ phiếu tầng trệt shutter 1,256 > restaurant 1,236.
   { pano: 'pano_331', heading: 90, x0: 0.58, x1: 1, w: 2 },
-  // J5: the restaurant frontage is the near/mid band at the left of h090;
-  // pin both adjoining observations so the lane reassignment cannot select
-  // the neighbouring shutter frontage.
-  { pano: 'pano_331', heading: 90, x0: 0.145, x1: 0.29, w: 15 },
-  { pano: 'pano_331', heading: 90, x0: 0.29, x1: 0.66, w: 15 },
-  // J5: pano_533 h180 is one tall ground storey; the surrounding views see
-  // unrelated upper floors and must not outweigh this direct frontage read.
-  { pano: 'pano_533', heading: 180, x0: 0.423, x1: 1, w: 15 },
 ];
 export const FP_PIN_V2 = [
-  { pano: 'pano_331', heading: 90, x0: 0.145, x1: 0.29, w: 15 },
-  { pano: 'pano_331', heading: 90, x0: 0.29, x1: 0.66, w: 15 },
+  // The cafe occupies the RIGHT of h090 and the LEFT of h180. The two
+  // preceding h090 observations are a shutter and a blue folding gate.
+  { pano: 'pano_331', heading: 90, x0: 0.66, x1: 1, w: 3 },
   { pano: 'pano_533', heading: 180, x0: 0.423, x1: 1, w: 15 },
 ];
 function pinWeights(FP) {

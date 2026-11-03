@@ -1929,6 +1929,17 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-11-03 (J5, pano_331 — sửa ghim nhầm trong WIP 4f30e5a9):** v2 h090 có quán ở `x0=0.66,x1=1`,
+  h180 ở `0..0.34`; hai tia tâm cùng chạm footprint b11263 của 3df64070, cách 3,62/3,87 m. Hai nhà bên trái h090
+  (`0.145..0.29`, `0.29..0.66`) thật là cửa cuốn/mái tôn xanh và cửa xếp/mái bạt xanh: KHÔNG đổi thành quán.
+  Bỏ sửa giả hai quan sát này ở collectFP và ghim đúng quan sát quán v2 ×3; giữ ghim v1 riêng. Test dùng tia camera
+  tới footprint, không tìm nhà đầu tiên có chuỗi src. Dữ liệu gốc đã ánh xạ restaurant/awning 4 ở b11263; ghi chú
+  b10932/b10944 bên dưới là lịch sử W5-D, không phải chỉ số nhà hiện tại. Bộ thu gốc tái tạo CHÍNH XÁC blob Git
+  `audit/facade_fp.json` 2.697.418 byte, SHA256 `05a93bead96f94aca9538ad9b4b3ee0bd715417bf9a338f27983e5b6ea95e549`;
+  log lượt trước báo sai do so blob LF với checkout CRLF (2.736.036 byte). Bản WIP đã sửa ngoài phạm vi J5:
+  `buildings_real.js` 44.039 nhà / herokit 44.032, thiếu 5 hero; chưa được phép sinh lại file này trong J5.
+  Bằng chứng và hạn chế nghiệm thu: `C:/Users/Admin/hp-world-work/jobs-out/J5/J5_REPORT.md`.
+
 - **2026-10-29 M-RELC G2 follow-up:** FIX-ACT removes the invented bait denominator; both G2 browser harnesses must wait for the actual quantity5 after the purchase receipt, retaining wallet/inventory assertions. FIX-INPUT must wait for the asynchronous startup story to mount before opening its quest menu, so startup cannot hide the menu under test. Keep failed attempts and reruns in separate external evidence directories.
 
 - **2026-10-29 M-RELC QA:** Merge fix-act, fix-chess, fix-helmet and fix-build sequentially with no-ff, preserving PUBLIC_SOLO and prior integrations. Preship FIX-SET must observe the actual Jump input edge at pointerdown, with joystick still held, rather than requiring a synthetic click. FIX-INPUT repeats all five second-finger actions by day and night. OUT acceptance reads the artifact's public-solo mode; do not change the released artifact to manufacture an online fixture. UI3-PERF-MAP `--functional` retains map/route/resize assertions while omitting metrics, tracing and profiling; use the browser's actual tier for touch backing size. Isolated merge QA uses external phaseD/relc-evidence, gpulock plus .sh and ports17640–17679. No performance measurement, push or deployment.
@@ -4510,8 +4521,9 @@ Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn;
     cửa mở 0,14 → 0,3 (+G_HOME1) — chỉ nâng texel tối, tắt khi đêm (đã kiểm --gl1). (4) **230 h180 trụ vuông giữa vỉa hè**: herokit
     khách sạn đặt trụ ở D − 0,5 với D = g + 2 ⇒ LẤN g + 1,5 m; mái sảnh W4-C (`hotelCanopy`) nay KHÔNG trụ (công-xon như dot3), mái
     khác trụ ≤ g − 0,4. Program key `fabric_v5fx_`.
-    **CHƯA SỬA (bị chặn):** 331 h90/h180 (mái bạt sọc + quán mở → cửa cuốn xanh: ngõ W5-D dời hình nhà → vân tay quan sát gán lại —
-    b10932 'restaurant/awn 4' → b10944 'shutter/awn 1'), 336 h180/h270 (footprint Google 1 T bờ sông b12354 nay cách camera 4-6 m sau khi
+    **LỊCH SỬ W5-D; cập nhật J5 03/11:** 331 h90/h180 từng đổi mái bạt sọc + quán mở thành cửa cuốn xanh (ngõ dời hình nhà,
+    b10932 'restaurant/awn 4' → b10944 'shutter/awn 1'); v2 ở 3df64070 đã gán restaurant/awn 4, J5 ghim đúng dải quán h090.
+    **BÀN GIAO J4:** 336 h180/h270 (footprint Google 1 T bờ sông b12354 nay cách camera 4-6 m sau khi
     ngõ hẹp; quầy/người ở h0 mất vì ngõ 5,5 m), 382 (way 447 — nửa một chiều KHÔNG TÊN chạy từ ngõ Tam Bạc 383/384 SONG SONG Bến Bính
     576 tới x −228 — nhận ghi đè ngõ 5,5 m của W5-D cả đoạn Bến Bính ⇒ lộ vỉa hè gạch + hàng cây giữa 2 đường nơi ảnh là bãi đất; SỬA ĐÃ
     THỬ: process_osm SPLIT_WAYS thêm `{ at: [-412, -950], x: -401 }` (cắt theo hoành độ tại nút 576/588 — đoạn đông giữ ri 447, đoạn
