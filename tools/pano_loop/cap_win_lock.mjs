@@ -10,6 +10,7 @@ const out = process.argv[3], port = Number(process.argv[4] || 18040);
 if (!out || !Number.isInteger(port) || port < 18040 || port > 18059) throw new Error('J5 requires an output directory and port 18040-18059');
 fs.mkdirSync(out, { recursive: true });
 const { chromium } = await import(PW_URL);
+console.log(JSON.stringify({ phase: 'waiting-for-gpu', port, source: process.env.J5_CAPTURE_REF || 'worktree' }));
 const release = await acquireGpu(`J5 pano :${port}`);
 let browser;
 const log = { source: process.env.J5_CAPTURE_REF || 'worktree', startedAt: new Date().toISOString(), port,
@@ -39,6 +40,7 @@ try {
   await pg.addStyleTag({ content: 'body > :not(#scene):not(script):not(style) { visibility: hidden !important; } #scene { visibility: visible !important; }' });
   await pg.evaluate(() => {
     __hp.setTime(0.35);
+    __hp.traffic?.setEnabled?.(false);
     __hp.player.group.visible = false;
     __hp.scene.traverse(o => { if (o.isInstancedMesh && o.count === 170 && !o.frustumCulled) o.count = 0; });
   });

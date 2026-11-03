@@ -1929,6 +1929,11 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-11-04 (J5, ảnh đối chiếu):** `cap_win_lock.mjs` phải gọi `__hp.traffic.setEnabled(false)` như `shoot.mjs`;
+  riêng query `traffic=off` không tắt giao thông. Ảnh cũ 336 h270 từng bị xe che phần lớn khung. Bản chụp mới giữ
+  cùng seed/camera/ánh sáng, tắt giao thông cho cả base và HEAD, ghi từng ảnh kèm tier/GPU; báo đang chờ gpulock
+  trước khi mở Chrome để phân biệt hàng đợi với lỗi khởi động. Không chấm ảnh bị xe che như lỗi footprint.
+
 - **2026-11-04 (J5, cổng rào pano_355):** kiểm thử giữ các run bệnh viện không giao khách sạn nguyên vẹn,
   nhưng cho phép CẮT run qua ranh x=92 thay vì đòi giữ nguyên cả run sai. Điểm đối chứng x=95, z=-257,27198
   phải vẫn có rào; giao tại đúng một đầu mút biên không tính là lấn mặt tiền. Bộ lọc WIP vẫn thất bại tại điểm này.
