@@ -21,7 +21,7 @@ body.hobby-active #ctxBtn{visibility:hidden;pointer-events:none}
 #hobbyHud[data-phase="bite"] .fish-status{background:var(--sun);color:var(--on-sun)}
 #hobbyHud[data-phase="run"] .fish-status{color:var(--alert)}
 #hobbyHud .fish-reward{position:absolute;left:50%;bottom:184px;transform:translateX(-50%);width:min(360px,92vw);max-height:45vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:16px;border:1px solid var(--line);border-radius:20px;background:var(--glass-solid);color:var(--ink);box-shadow:var(--shadow-2);text-align:center;pointer-events:auto}
-#hobbyHud:not([data-touch="true"]) .fish-reward{left:calc(50% + 120px);bottom:120px;transform:none;width:min(360px,calc(50vw - 136px))}
+#hobbyHud:not([data-touch="true"]) .fish-reward{left:calc(50% + 120px);bottom:184px;transform:none;width:min(360px,calc(50vw - 136px))}
 #hobbyHud .fish-art{--teal-soft:#DCEBEA;border-radius:16px;background:var(--teal-soft);display:grid;place-items:center}
 #hobbyHud .fish-art img{width:160px;height:100px;object-fit:contain;object-view-box:inset(20% 0)}
 #hobbyHud .fish-reward strong{font:700 22px/28px var(--font-display)}
@@ -30,7 +30,7 @@ body.hobby-active #ctxBtn{visibility:hidden;pointer-events:none}
 #hobbyHud[data-touch="true"] .fish-controls{left:auto;right:16px;bottom:max(24px,env(safe-area-inset-bottom));transform:none;display:flex;flex-direction:column;gap:6px;padding:0;border:0;background:none;box-shadow:none}
 #hobbyHud[data-touch="true"] .fish-status{position:fixed;left:50vw;bottom:144px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);box-shadow:var(--shadow-1)}
 #hobbyHud[data-touch="true"] .fish-key{display:none}
-#hobbyHud[data-touch="true"] .fish-reward{left:8px;top:calc(56vh + 8px);bottom:auto;transform:none;width:min(132px,calc(50vw - 64px));max-height:min(184px,calc(44vh - 16px));padding:10px;gap:6px}
+#hobbyHud[data-touch="true"] .fish-reward{left:8px;top:calc(56vh + 8px);bottom:auto;transform:none;width:min(150px,calc(50vw - 40px));max-height:min(184px,calc(44vh - 16px));padding:10px;gap:6px}
 #hobbyHud[data-touch="true"] .fish-art img{width:104px;max-width:100%;height:65px}
 #hobbyHud [hidden]{display:none!important}
 html[data-theme="night"] #hobbyHud .fish-art{--teal-soft:rgba(61,214,198,.14)}
