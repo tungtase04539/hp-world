@@ -16,7 +16,7 @@ export const PALETTE = Object.freeze([
   { base: 'P4', name: 'ô liu', lab: [39, -6, 29] },
   { base: 'P5', name: 'kem', lab: [88, 1, 17] },
   { base: 'P6', name: 'nâu gạch', lab: [48, 29, 24] },
-  { base: 'P7', name: 'xám than', lab: [25, 0, -2] },
+  { base: 'P7', name: 'xám than', lab: [34, 0, -2] },
   { base: 'P8', name: 'hồng phai', lab: [61, 27, 1] },
 ]);
 export const VARIANTS = Object.freeze(PALETTE.flatMap(p => [0, 1, 2].flatMap(l => [0, 1].map(f => `npc4_${p.base}_l${l}_f${f}.glb`))));
@@ -87,10 +87,14 @@ export async function accessorData(glb, index) {
   return out;
 }
 
-// Rasterize original UV triangles. The second mask also requires the mesh's
-// torso/sleeve region and rejects head, neck, hand and foot skin weights.
+// Rasterize all original UV triangles, including collars, linings and trouser
+// trim. Interpolate skin weights per texel: a single head/hand vertex must not
+// reject an entire cloth triangle. Colour still guards exposed neck/arm skin.
 export async function uvMasks(glb, imageIndex, width, height) {
-  const island = new Uint8Array(width * height), garment = new Uint8Array(width * height);
+  const island = new Uint8Array(width * height), garment = new Uint8Array(width * height), skin = new Uint8Array(width * height);
+  // Anatomical guard for exposed skin and its difference check. Neck bones
+  // also influence collars, so colour distinguishes skin from orange cloth.
+  const exposed = new Uint8Array(width * height);
   const json = glb.json;
   for (const node of json.nodes ?? []) {
     if (node.mesh == null) continue;
@@ -104,13 +108,13 @@ export async function uvMasks(glb, imageIndex, width, height) {
       const uv = await accessorData(glb, p.attributes[`TEXCOORD_${ref.texCoord ?? 0}`]), pos = await accessorData(glb, p.attributes.POSITION);
       const idx = p.indices == null ? Uint32Array.from({ length: pos.length / 3 }, (_, i) => i) : await accessorData(glb, p.indices);
       const ji = p.attributes.JOINTS_0 == null ? null : await accessorData(glb, p.attributes.JOINTS_0), jw = ji ? await accessorData(glb, p.attributes.WEIGHTS_0) : null;
-      let yMin = Infinity, yMax = -Infinity;
-      for (let i = 1; i < pos.length; i += 3) { yMin = Math.min(yMin, pos[i]); yMax = Math.max(yMax, pos[i]); }
-      const clothing = new Uint8Array(pos.length / 3);
-      for (let i = 0; i < clothing.length; i++) {
-        const y = (pos[3 * i + 1] - yMin) / (yMax - yMin); let skin = 0;
-        for (let k = 0; ji && k < 4; k++) if (/head|hand|foot|toe/i.test(json.nodes[joints[ji[4 * i + k]]]?.name ?? '')) skin += jw[4 * i + k];
-        clothing[i] = y >= .35 && y <= .90 && skin < .5 ? 1 : 0;
+      const skinWeight = new Float64Array(pos.length / 3), exposedWeight = new Float64Array(pos.length / 3);
+      for (let i = 0; i < skinWeight.length; i++) {
+        for (let k = 0; ji && k < 4; k++) {
+          const name = json.nodes[joints[ji[4 * i + k]]]?.name ?? '', weight = jw[4 * i + k];
+          if (/head|hand|foot|toe/i.test(name)) skinWeight[i] += weight;
+          if (/head|hand|neck/i.test(name)) exposedWeight[i] += weight;
+        }
       }
       for (let i = 0; i < idx.length; i += 3) {
         const ia = idx[i], ib = idx[i + 1], ic = idx[i + 2];
@@ -119,17 +123,21 @@ export async function uvMasks(glb, imageIndex, width, height) {
         const den = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy); if (Math.abs(den) < 1e-8) continue;
         const x0 = Math.max(0, Math.floor(Math.min(ax, bx, cx))), x1 = Math.min(width - 1, Math.ceil(Math.max(ax, bx, cx)));
         const y0 = Math.max(0, Math.floor(Math.min(ay, by, cy))), y1 = Math.min(height - 1, Math.ceil(Math.max(ay, by, cy)));
-        const isCloth = clothing[ia] && clothing[ib] && clothing[ic];
         for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
           const a = ((by - cy) * (x + .5 - cx) + (cx - bx) * (y + .5 - cy)) / den;
           const b = ((cy - ay) * (x + .5 - cx) + (ax - cx) * (y + .5 - cy)) / den;
-          if (a >= -1e-7 && b >= -1e-7 && a + b <= 1.0000001) { island[y * width + x] = 1; if (isCloth) garment[y * width + x] = 1; }
+          if (a >= -1e-7 && b >= -1e-7 && a + b <= 1.0000001) {
+            const at = y * width + x; island[at] = 1;
+            if (a * skinWeight[ia] + b * skinWeight[ib] + (1 - a - b) * skinWeight[ic] >= .5) skin[at] = 1;
+            if (a * exposedWeight[ia] + b * exposedWeight[ib] + (1 - a - b) * exposedWeight[ic] >= .5) exposed[at] = 1;
+          }
         }
       }
     }
   }
   if (!island.some(Boolean)) throw new Error(`No UV islands for image ${imageIndex}`);
-  return { island, garment };
+  for (let i = 0; i < island.length; i++) garment[i] = island[i] && !skin[i] ? 1 : 0;
+  return { island, garment, skin, exposed };
 }
 
 // Deterministic 8-connected multi-source flood. Ties follow row order. Only
@@ -154,14 +162,34 @@ export function dilateIslands(rgba, width, height, mask, radius = Math.ceil(Math
   return out;
 }
 
-export function shirtMask(rgba, garment) {
-  const mask = new Uint8Array(garment.length);
+export function shirtMask(rgba, island, width = island.length, height = 1, skin, exposed) {
+  if (width * height !== island.length || rgba.length !== island.length * 4 || [skin, exposed].some(m => m && m.length !== island.length)) throw new Error('Invalid shirt mask dimensions');
+  const mask = new Uint8Array(island.length);
   for (let i = 0; i < mask.length; i++) {
-    if (!garment[i]) continue;
+    if (!island[i]) continue;
     const r = rgba[4 * i], g = rgba[4 * i + 1], b = rgba[4 * i + 2];
-    // Shared orange fabric cluster; peach skin has much lower saturation and
-    // less G-B separation. Mesh exclusions provide a second independent gate.
-    if (r > 55 && r - g > 28 && g - b > 22 && g / r > .43 && g / r < .77 && b / r < .47) mask[i] = 1;
+    // High-confidence orange seeds, with the existing peach-skin hue guard.
+    const hue = 60 * (g - b) / (r - b);
+    // A collar can be weighted to the head. Allow its saturated orange through
+    // that weight guard, while using a stricter skin-hue cutoff there.
+    if (r > 45 && r - g > 18 && g - b > 8 && hue >= 9 && hue <= 40 && b / r < (skin?.[i] ? .35 : .47)) mask[i] = 1;
+  }
+  // Recover antialiased/JPEG fringes only near a seed, still inside the UV
+  // islands, with the skin hue/weight guard. Scale three pixels at 1024.
+  const radius = height > 1 ? Math.max(1, Math.round(Math.max(width, height) * 3 / 1024)) : 0;
+  const seeds = Uint8Array.from(mask);
+  for (let i = 0; i < seeds.length; i++) if (seeds[i]) {
+    const x = i % width, y = Math.floor(i / width);
+    for (let dy = -radius; dy <= radius; dy++) for (let dx = -radius; dx <= radius; dx++) {
+      if (x + dx < 0 || x + dx >= width || y + dy < 0 || y + dy >= height) continue;
+      const n = i + dy * width + dx; if (mask[n] || !island[n]) continue;
+      const r = rgba[4 * n], g = rgba[4 * n + 1], b = rgba[4 * n + 2];
+      // On cloth, diluted orange can be as pale as peach (e.g. chest flecks).
+      // Face/hand/neck weights keep the stricter skin hue guard at that edge.
+      const hue = 60 * (g - b) / (r - b);
+      const maxBlueRatio = skin?.[n] ? .45 : exposed?.[n] ? .5 : .75;
+      if (r > 30 && r - g > 10 && g - b > 5 && hue >= 9 && hue <= 40 && b / r < maxBlueRatio) mask[n] = 1;
+    }
   }
   return mask;
 }
@@ -217,7 +245,7 @@ export async function rebuildVariant(fullBytes, liteBytes, name) {
     const hasAlpha = decoded.some((v, k) => k % 4 === 3 && v < 255);
     if (hasAlpha) for (let p = 0; p < masks.island.length; p++) masks.island[p] = masks.island[p] && decoded[4 * p + 3] > 0 ? 1 : 0;
     let data = decoded, shirt;
-    if (colour && name.includes('_l2_')) { shirt = shirtMask(data, masks.garment); data = recolourShirt(data, shirt, base.lab); }
+    if (colour && name.includes('_l2_')) { shirt = shirtMask(data, masks.island, w, h, masks.skin, masks.exposed); data = recolourShirt(data, shirt, base.lab); }
     if (colour) data = dilateIslands(data, w, h, masks.island);
     for (const tier of ['full', 'lite']) {
       const maxSize = tier === 'full' ? 2048 : Math.min(1024, Math.max(liteMeta.width, liteMeta.height));

@@ -88,6 +88,7 @@ test('CIEDE2000 matches published pairs; palette differs in hue and lightness', 
   ]) assert.ok(Math.abs(deltaE2000(a, b) - expected) < .0001);
   for (const [i, a] of PALETTE.entries()) for (const b of PALETTE.slice(i + 1)) assert.ok(deltaE2000(a.lab, b.lab) >= 15);
   assert.equal(new Set(PALETTE.map(p => p.lab[0])).size, 8);
+  assert.ok(PALETTE[6].lab[0] >= 32 && PALETTE[6].lab[0] <= 36, 'P7 remains readable charcoal');
   for (const rgb of [[0, 0, 0], [255, 255, 255], [80, 121, 170]]) assert.deepEqual(labToRgb(...rgbToLab(...rgb)), rgb);
 });
 
@@ -162,11 +163,12 @@ test('encoded l2 shirt means satisfy pairwise ΔE2000 ≥15 at both tiers and bo
     for (const p of PALETTE) {
       const name = `npc4_${p.base}_l2_f${face}.glb`, source = readGlb(blob(path.join(sourceDir, name))), output = readGlb(blob(path.join(outputDir, tier, name)));
       const image = imageBytes(source, 1), meta = await sharp(image).metadata(), rgba = await sharp(image).ensureAlpha().raw().toBuffer();
-      const masks = await uvMasks(source, 1, meta.width, meta.height), shirt = shirtMask(rgba, masks.garment);
+      const masks = await uvMasks(source, 1, meta.width, meta.height), shirt = shirtMask(rgba, masks.island, meta.width, meta.height, masks.skin, masks.exposed);
       assert.ok(shirt.reduce((n, v) => n + v, 0) > 1000, 'meaningful cloth area');
       const out = await sharp(imageBytes(output, 1)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
       const scaledMask = await sharp(shirt, { raw: { width: meta.width, height: meta.height, channels: 1 } }).resize(out.info.width, out.info.height, { kernel: 'nearest' }).toColourspace('b-w').raw().toBuffer();
       means.push(meanLab(out.data, scaledMask));
+      if (p.base === 'P7') assert.ok(means.at(-1)[0] >= 32 && means.at(-1)[0] <= 36, `${tier} f${face}: encoded P7 L*`);
       // Recolour itself is bit-exact outside the accepted garment mask.
       const recoloured = recolourShirt(rgba, shirt, p.lab);
       for (let i = 0; i < shirt.length; i++) if (!shirt[i]) for (let k = 0; k < 4; k++) assert.equal(recoloured[4 * i + k], rgba[4 * i + k]);
@@ -176,6 +178,71 @@ test('encoded l2 shirt means satisfy pairwise ΔE2000 ≥15 at both tiers and bo
     const spread = Math.max(...means.map(m => m[0])) - Math.min(...means.map(m => m[0])); assert.ok(spread >= 25);
     t.diagnostic(`${tier} f${face}: min ΔE ${min.toFixed(3)}; L* spread ${spread.toFixed(3)}`);
   }
+});
+
+// Independent output oracle: learn the old orange hue band from the donor's
+// saturated garment pixels, not from shirtMask or the recoloured result. Warm
+// earth-yellow and brick-brown are intentional palette colours, not old orange.
+function hsvAt(rgba, i) {
+  const r = rgba[4 * i], g = rgba[4 * i + 1], b = rgba[4 * i + 2];
+  const v = Math.max(r, g, b), d = v - Math.min(r, g, b);
+  const h = !d ? 0 : v === r ? 60 * ((g - b) / d % 6) : v === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4);
+  return [(h + 360) % 360, v ? d / v : 0, v / 255];
+}
+
+test('l2 outputs leave ≤0.2% residual source-orange and preserve skin at mean ΔE2000 ≤1', { skip: !hasOutputs }, async t => {
+  const sharp = getSharp(), failures = [];
+  for (const name of VARIANTS.filter(n => n.includes('_l2_'))) {
+    const source = readGlb(blob(path.join(sourceDir, name)));
+    const input = await sharp(imageBytes(source, 1)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const { width, height } = input.info, masks = await uvMasks(source, 1, width, height);
+    const hues = [], saturations = [];
+    for (let i = 0; i < masks.garment.length; i++) if (masks.garment[i]) {
+      const [h, s, v] = hsvAt(input.data, i);
+      if (h >= 15 && h <= 40 && s >= .6 && v >= .3) { hues.push(h); saturations.push(s); }
+    }
+    assert.ok(hues.length > 1000, `${name}: meaningful source orange cluster`);
+    hues.sort((a, b) => a - b); saturations.sort((a, b) => a - b);
+    const quantile = (a, p) => a[Math.floor((a.length - 1) * p)];
+    const lo = Math.max(15, quantile(hues, .01) - 2), hi = Math.min(40, quantile(hues, .99) + 2);
+    const minSaturation = Math.max(.5, quantile(saturations, .1) - .1);
+    const orange = (rgba, i) => { const [h, s, v] = hsvAt(rgba, i); return h >= lo && h <= hi && s >= minSaturation && v >= .25; };
+    // Same padding, resampling and codec without recolour: isolates its effect
+    // on skin from the pre-existing source/lite JPEG compression differences.
+    const padded = dilateIslands(input.data, width, height, masks.island);
+    for (const tier of ['assets', 'assets_lite']) {
+      const output = readGlb(blob(path.join(outputDir, tier, name)));
+      const decoded = await sharp(imageBytes(output, 1)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      const w = decoded.info.width, h = decoded.info.height, coverage = await uvMasks(output, 1, w, h);
+      const resized = await resizeRgba(padded, width, height, Math.max(w, h));
+      const controlBytes = await sharp(resized.data, { raw: { width: w, height: h, channels: 4 } }).removeAlpha()
+        .jpeg({ quality: 90, chromaSubsampling: '4:4:4', progressive: false, mozjpeg: false }).toBuffer();
+      const control = await sharp(controlBytes).ensureAlpha().raw().toBuffer();
+      let garment = 0, residual = 0, originalOrange = 0, skin = 0, skinDelta = 0;
+      for (let i = 0; i < coverage.island.length; i++) {
+        if (!coverage.island[i]) continue;
+        const sourceOrange = orange(control, i);
+        // Count all garment UV coverage, without the old height/triangle cap.
+        // Skin-weighted face/hands are excluded: their natural warm colours
+        // overlap the orange hue band (particularly P2 and P8).
+        if (coverage.garment[i]) {
+          garment++; if (sourceOrange) originalOrange++; if (orange(decoded.data, i)) residual++;
+        }
+        const [hue, saturation, value] = hsvAt(control, i);
+        if (coverage.exposed[i] && hue >= 12 && hue <= 42 && saturation >= .15 && saturation <= .5 && value >= .2) {
+          skin++;
+          skinDelta += deltaE2000(rgbToLab(...control.subarray(4 * i, 4 * i + 3)), rgbToLab(...decoded.data.subarray(4 * i, 4 * i + 3)));
+        }
+      }
+      assert.ok(garment > 10000 && originalOrange / garment > .01, `${tier}/${name}: oracle detects unrecoloured garments`);
+      assert.ok(skin > 1000, `${tier}/${name}: meaningful face/hand/neck skin sample`);
+      const percent = 100 * residual / garment, meanSkinDelta = skinDelta / skin;
+      t.diagnostic(`${tier}/${name}: old orange ${residual}/${garment} = ${percent.toFixed(4)}%; source hue ${lo.toFixed(2)}–${hi.toFixed(2)}°, S≥${minSaturation.toFixed(3)}; skin ${skin} texels mean ΔE2000 ${meanSkinDelta.toFixed(4)}`);
+      if (percent > .2) failures.push(`${tier}/${name}: orange ${percent.toFixed(4)}% > 0.2%`);
+      if (meanSkinDelta > 1) failures.push(`${tier}/${name}: skin ΔE2000 ${meanSkinDelta.toFixed(4)} > 1`);
+    }
+  }
+  assert.deepEqual(failures, []);
 });
 
 test('rebuild is byte-identical for the same full and lite inputs', { skip: !hasOutputs }, async () => {

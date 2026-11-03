@@ -1,241 +1,244 @@
-# A2 — Texture NPC4 và tám màu áo Phố Cảng
+# A2 / A2F — Texture NPC4 và tám màu áo Phố Cảng
 
-Nền được giao: tonghop `3df64070`, asset pin `6fc748d0`. Hộp cung cấp snapshot Git một commit `24abcc7` (không có object `3df64070`). Kiểm diff dùng `git diff 24abcc7`; host kiểm lại với `3df64070`. Không sửa ASSETS_SHA, budgets, world/main, server, CLAUDE.md; không push/deploy.
+A2F ngày 03/11/2026, một vòng sửa F1/F2 trên box/A2 `a51dc65c` (nền `3df64070`), pin nguồn `6fc748d0`. Hộp cung cấp snapshot `ee836d1c3d7892a70819a30fd06ad156651e1419`; object `3df64070`/`a51dc65c` không có trong Git của hộp. Diff trong hộp đối chiếu snapshot này; host kiểm lại `git diff --stat 3df64070` sau nhập patch.
 
-**Kết quả: chưa đạt chất lượng hình ảnh để phát hành.** Pipeline texture/màu, URL alias và test đã có; các lỗ hình học lite cũ vẫn hiện rõ ở tóc, mặt và áo. Không thể khẳng định “hết speckle/hết seam” bằng sửa ảnh. Đầu ra là ứng viên để review, không phải pin đã được chứng nhận.
+**Hoàn tất phần texture padding, giảm dung lượng JPEG và tám màu áo l2; A2F sửa mask còn sót cam và nâng P7.** Geometry/animation của từng tier giữ nguyên bytes. Lỗ hình học lite vẫn còn hở (A2 đếm 2.768–3.145 cạnh hở/base l2/f0); tam giác rách và mảng tóc trắng/đen thuộc việc geometry riêng. Không tuyên bố đã sửa seam hay hair speckle. Không đổi `js/npc4.js` (URL/tóc), catalog, budgets, ASSETS_SHA hoặc GLB I/O trong vòng này.
 
-## Phát hiện làm thay đổi cách thực hiện
+Mốc **trước = blob A2**, dựng lại bằng code snapshot với nguồn gốc. Manifest khớp chính xác SHA-256 A2 đã báo: `fc994925cfc5f55aaa5157f21ac428348630d5e53d7c1c67874d5b3875558991`. Nguồn full đọc từ attachment; attachment thực tế chỉ có `src/assets`, nên 48 lite nguồn lấy từ bộ `--assets lite` tại repo trước ghi đè, tổng 37.977.448 B, lưu gzip và hash. Xem `a2F/before-MANIFEST.json`, `before-REPORT.json`, `source-lite.json`, `a2/baseline-lite/`. 16 blob A2 f0 dùng chụp được giữ trong `a2F/before-blobs/`.
 
-1. 48 GLB full và 48 lite ở pin này **khác geometry**. Phần không phải ảnh của full đã là **50,965,126 B**, lớn hơn toàn bộ 48 lite **37,977,448 B**. Dùng geometry full cho lite như cách đọc literal acceptance #1 sẽ vi phạm cả trần byte lẫn điều kiện không đổi tam giác lite. Công cụ dùng ảnh full làm donor, nhưng giữ nguyên geometry/animation của **từng tier**. Test đối chiếu full→full và lite→lite; acceptance literal “lite giống geometry nguồn full” **không đạt** vì mâu thuẫn các ràng buộc trên. CLI cần cả hai bộ nguồn từ cùng pin.
-2. Cả 48 source dùng **một vật liệu opaque chung da/áo/tóc**, không có alpha hay vật liệu tóc độc lập. Chỉ áp dụng alphaTest 0.5 cho vật liệu được đặt tên hair/tóc; alphaToCoverage dựa trên TIER và MSAA thật ở render target hiện hành/canvas. Trên blob hiện tại nhánh này không tác động. Áp alphaTest lên toàn thân không vá được lỗ mesh và trái yêu cầu không đổi vật liệu khác.
-3. Các dấu trắng audit gọi là speckle có thành phần **khe hình học thật**. Sau weld vị trí với lượng tử 1e-5 m, lite l2/f0 có hàng nghìn cạnh chỉ thuộc một tam giác; full có ít hơn nhiều. Kiểm này chỉ chẩn đoán, không sửa một byte geometry. Ảnh studio dùng đúng GLB và animation Idle; không dùng nhân vật thay thế.
+## Pipeline và phạm vi thay đổi
 
-| Base | Tam giác full / lite | Cạnh hở full / lite |
-|---|---:|---:|
-| P1 | 6746 / 1850 | 17 / 3050 |
-| P2 | 6606 / 1849 | 72 / 3145 |
-| P3 | 6778 / 1849 | 4 / 3011 |
-| P4 | 6700 / 1850 | 8 / 3090 |
-| P5 | 6750 / 1850 | 11 / 2768 |
-| P6 | 6742 / 1850 | 12 / 3132 |
-| P7 | 6629 / 1850 | 92 / 3052 |
-| P8 | 6496 / 1850 | 160 / 2772 |
+- CLI giữ nguyên: `node tools/npc4_lite_rebuild.mjs <src-root> <out-root> [--lite-source DIR] [--gzip-dir DIR]`. src-root có hai thư mục `assets/`, `assets_lite/`, hoặc chỉ định lite riêng. Preflight đủ 48 cặp nguồn; không lấy output làm input. sharp 0.35.5/libvips 8.18.7 có sẵn, không cài hay vendor dependency.
+- F1: raster toàn UV; bỏ giới hạn chiều cao và phép giao toàn tam giác với vùng thân/tay áo. Nội suy skin weights theo texel. Tìm cụm cam trên mọi island, gồm cổ/gáy, yoke, lớp trong, tay áo, viền tạp dề và đốm cam trên quần. Cho cam bão hòa cao của cổ áo đi qua trọng số xương đầu; giữ guard màu da chặt hơn ở đầu/tay/chân. Mở fringe **3 px tại 1024**, tỷ lệ theo kích thước ảnh; vùng vải nhận cả cam nhạt do antialias/JPEG, vùng mặt/tay/cổ giữ guard riêng. Mở fringe chỉ gần seed, không tô mọi pixel màu da trong atlas.
+- Recolour trong Lab D65, giữ chênh lệch L* của nếp vải và 15% biến thiên chroma như A2. Bảy màu đích giữ nguyên; F2 đổi **P7 từ L*=25 lên 34**, a*=0, b*=−2. Ngoài mask, bước recolour giữ nguyên RGBA; nén/resize vẫn có sai số nhỏ được đo trên da sau decode.
+- Padding A2 giữ nguyên: flood 8 hướng, bán kính ceil(cạnh ảnh/64), tương đương 8 px/512 và 4 px/256, trước resize; không đè texel đã thuộc island, không nới alpha coverage. Resize premultiplied alpha. Opaque JPEG q90 4:4:4, alpha PNG; normal/ORM giữ nguyên bytes. Nguồn màu thực tế full 1024, lite 512; không upscale, vẫn trong trần 2048/1024.
+- Chỉ thay image bufferView, mimeType và offset/căn 4 byte cần thiết; mọi node/mesh/accessor/skin/animation/material/geometry bytes nguyên theo **nguồn cùng tier**. Geometry full và lite nguồn khác nhau; A2F tuân thủ quyết định cùng tier, không đưa geometry full vào lite.
+- Hai lần dựng đầy đủ cho **96/96 SHA giống nhau**; so với A2 chỉ 32 blob l2 đổi, **64 l0/l1 byte-identical**. Không đổi geometry, runtime hay chất lượng codec để đạt số đo. `a2F/determinism.json` kiểm gzip/bytes/hash và rebuild.
 
-Bằng chứng: `a2/input-inventory.json`, `a2/topology.json`, `quality/lite-day-head-200pct-before-after.png`. Cần một việc riêng được phép sửa geometry/re-export lite để vượt chặn hình ảnh. Không nâng số tam giác, đổi UV, vá mesh hay sửa shader che lỗi trong A2.
+Quyết định chủ dự án 31/10/2026 trong KNOWLEDGE vẫn áp dụng A2/A3/A8/A12: resize 4096→2048 full/TIER 2–3, tối đa 1024 lite; được JPEG/WebP lossy cho map màu opaque, alpha PNG, normal lossless/chất lượng cao, geometry chỉ meshopt. **Claude cập nhật CLAUDE.md trên host**; hộp không sửa.
 
-## Pipeline tái lập
+## F1 — cam còn sót và bảo vệ da
 
-`tools/npc4_lite_rebuild.mjs <src-root> <out-root> [--lite-source DIR] [--gzip-dir DIR]` đọc 48 biến thể theo thứ tự cố định. src-root chứa assets + assets_lite; cũng chấp nhận thư mục full trực tiếp với --lite-source. Thiếu nguồn nào thì preflight dừng trước khi ghi output. Dùng sharp 0.35.5, libvips 8.18.7; không cài dependency hay vendor thư viện. sharp được resolve từ dependency hiện có ở gốc hoặc server.
+Gate mới không lấy mẫu từ `shirtMask`: học band HSV từ cụm cam bão hòa của ảnh nguồn trên UV vải (hue ban đầu 15–40°, S≥0,6), lấy percentile hue 1–99% cộng biên 2° và ngưỡng S từ percentile nguồn. Đo mọi texel UV vải của geometry **đầu ra mỗi tier**, không giới hạn chiều cao. Loại vùng da theo skin weights để không tính da ấm tự nhiên của P2/P8 là áo cam. Band và số texel từng file in đầy đủ trong log. Các cổ áo chịu xương đầu còn được kiểm trực tiếp bằng crop trước/sau; không coi một chỉ số diện tích là thay thế review hình.
 
-- Parse GLB JSON + BIN, đọc POSITION/UV/indices/skin weights để raster mask UV ở kích thước ảnh full. Decoder meshopt có sẵn chỉ dùng đọc mask khi cần; không có encoder và không encode geometry. Dữ liệu pin NPC4 đang dùng accessor thường.
-- Áo l2: giao giữa vùng thân/tay áo của mesh (loại head/hand/foot theo skin weights), cụm màu cam của texture và giới hạn chiều cao. Đổi trong CIELAB D65: dịch L*, giữ chênh lệch độ sáng của từng nếp vải, giữ 15% dao động chroma gốc. Da ngoài mask không đổi trước encode; JPEG có sai số nén nhỏ nên không hứa RGB nguyên byte sau decode. Test kiểm nguyên byte ngoài mask trước encode và đo màu sau encode.
-- Dilation đa nguồn 8 hướng, tie theo thứ tự hàng, chỉ thay RGB ngoài island; không nới alpha coverage. Bán kính ceil(cạnh ảnh/64): 16 px ở 1024, tương đương 8 px ở 512 và 4 px ở 256. Làm **trước** downscale, không kéo đè island lân cận. Gutter quá hẹp giữa hai island không thể đồng thời chứa đủ padding của cả hai phía.
-- sharp/libvips resize với alpha premultiplied, rồi unpremultiply; regression dùng nền magenta trong vùng alpha=0 để phát hiện halo. Opaque màu dùng JPEG q90, chroma 4:4:4, không progressive/mozjpeg; alpha dùng PNG lossless. Full tối đa 2048, lite tối đa 1024 **và không lớn hơn lite cũ**. Nguồn thực tế chỉ có màu 1024 và lite 512 nên không upscale. Normal/ORM giữ nguyên bytes/độ phân giải; không biến JPEG normal legacy thành PNG rồi tuyên bố chất lượng tăng.
-- GLB I/O chỉ thay image bufferView và mimeType, căn 4 byte, dời offset các span theo kích thước ảnh. Copy nguyên mọi geometry/animation span và payload meshopt. Giữ nguyên nodes/meshes/accessors/skins/animations/materials/textures/samplers. Fail nếu image bufferView alias geometry, buffer ngoài, chunk lạ, sparse/UV-transform chưa hỗ trợ.
-- Ghi 96 GLB vào out-root, gzip -9 riêng từng file vào out-assets, manifest SHA-256 của bytes chưa nén. Manifest có hash donor full và hash nguồn geometry đúng tier. Không ghi thời gian vào GLB/gzip; kiểm rebuild hai lần byte-identical cùng platform/toolchain.
+Da mặt/tay/cổ dùng vùng xương đầu/tay/cổ cộng guard hue da của ảnh nguồn, gồm vùng tối V≥0,2. Đo **mean ΔE2000 từng texel**, không chỉ ΔE của hai màu trung bình. Control đi qua cùng padding/resize/JPEG nhưng không recolour, để tách thay đổi da khỏi khác biệt codec nguồn/lite. Đối chiếu trực tiếp A2→A2F cũng được ghi riêng. Gate da ≤1 giữ nguyên, không nới ngưỡng.
 
-Quyết định chủ dự án 31/10/2026 đã ghi ở KNOWLEDGE §1, §5.4, §5.7 và §10: A2/A3/A8/A12 được resize 4096→2048 full/TIER 2–3, tối đa 1024 lite và nén lossy map màu opaque; alpha PNG, normal lossless/chất lượng cao; geometry chỉ meshopt. **Claude cập nhật CLAUDE.md ở host**.
+**32/32 texture l2 đạt** (16 biến thể gồm f0/f1 × hai tier): cam cao nhất **0.0321% ≤0,2%**, mean ΔE da cao nhất **0.9798 ≤1**; so trực tiếp A2→A2F cao nhất **0.8821**. Gate mới chạy trên A2 cũ thất bại cả 32 file (cam 0,82–2,97%); log `a2F/before-new-regression-final.log`. Bản sửa đạt: `a2F/final-a2-tests.log`, số thô `recolour-metrics.json`, `skin-vs-A2.json`.
 
-## Byte và bộ nhớ
+| Biến thể | Full % cam A2 → A2F | Full ΔE da | Lite % cam A2 → A2F | Lite ΔE da |
+|---|---:|---:|---:|---:|
+| P1_l2_f0 | 1.3062 → 0.0149 | 0.1274 | 1.0378 → 0.0185 | 0.2872 |
+| P1_l2_f1 | 1.3062 → 0.0149 | 0.1274 | 1.0396 → 0.0185 | 0.2955 |
+| P2_l2_f0 | 2.2379 → 0.0287 | 0.4985 | 2.1415 → 0.0321 | 0.9765 |
+| P2_l2_f1 | 2.2379 → 0.0287 | 0.4985 | 2.1419 → 0.0321 | 0.9798 |
+| P3_l2_f0 | 1.0159 → 0.0088 | 0.3870 | 0.9405 → 0.0105 | 0.7901 |
+| P3_l2_f1 | 1.0159 → 0.0088 | 0.3870 | 0.9376 → 0.0095 | 0.8043 |
+| P4_l2_f0 | 2.9697 → 0.0013 | 0.1630 | 2.8229 → 0.0080 | 0.3531 |
+| P4_l2_f1 | 2.9697 → 0.0013 | 0.1630 | 2.8230 → 0.0080 | 0.3571 |
+| P5_l2_f0 | 1.8212 → 0.0003 | 0.1293 | 1.7434 → 0.0000 | 0.3381 |
+| P5_l2_f1 | 1.8212 → 0.0003 | 0.1293 | 1.7458 → 0.0000 | 0.3284 |
+| P6_l2_f0 | 2.4803 → 0.0008 | 0.2321 | 2.5293 → 0.0000 | 0.4309 |
+| P6_l2_f1 | 2.4803 → 0.0008 | 0.2321 | 2.5316 → 0.0000 | 0.4278 |
+| P7_l2_f0 | 0.8227 → 0.0003 | 0.2103 | 0.8502 → 0.0000 | 0.4312 |
+| P7_l2_f1 | 0.8227 → 0.0003 | 0.2103 | 0.8507 → 0.0000 | 0.4286 |
+| P8_l2_f0 | 1.2793 → 0.0088 | 0.1358 | 1.1343 → 0.0102 | 0.3819 |
+| P8_l2_f1 | 1.2793 → 0.0088 | 0.1358 | 1.1348 → 0.0102 | 0.3755 |
 
-| Tập | Trước (B) | Sau (B) | Giảm |
+Full = `assets/<tên>.glb`; lite = `assets_lite/<tên>.glb`. Số đo trên ảnh JPEG giải mã, cả hai face đều được kiểm.
+
+## Tám màu áo l2
+
+Mean sau JPEG: min ΔE2000 **full 19.098, lite 19.000** (yêu cầu ≥15); spread L* **full 53.640, lite 53.434** (yêu cầu ≥25). P7 lite **L*=34.163**, trong 32–36; đã thêm assert cho cả giá trị đích và ảnh encode. `a2F/palette.json` có full/lite, đích và ma trận.
+
+| Base | Màu | RGB từ mean Lab lite | L* | a* | b* |
+|---|---|---|---:|---:|---:|
+| P1 | vàng đất | #c99757 | 65.87 | 11.92 | 40.78 |
+| P2 | xanh két | #498e74 | 54.09 | -28.59 | 7.34 |
+| P3 | xanh bạc | #7eb8d9 | 71.98 | -9.97 | -22.71 |
+| P4 | ô liu | #625e2c | 39.13 | -5.76 | 28.76 |
+| P5 | kem | #eadabc | 87.60 | 0.95 | 16.91 |
+| P6 | nâu gạch | #a95d4b | 48.02 | 28.94 | 23.90 |
+| P7 | xám than | #4f5054 | 34.16 | 0.27 | -2.15 |
+| P8 | hồng phai | #c18192 | 60.93 | 26.74 | 1.08 |
+
+ΔE2000 pairwise lite f0 (f1 cũng kiểm riêng):
+
+| | P1 | P2 | P3 | P4 | P5 | P6 | P7 | P8 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| P1 | — | 34.43 | 40.44 | 29.71 | 19.75 | 23.79 | 39.76 | 29.61 |
+| P2 | 34.43 | — | 28.54 | 24.85 | 34.54 | 44.46 | 29.05 | 47.85 |
+| P3 | 40.44 | 28.54 | — | 47.38 | 31.73 | 45.57 | 40.18 | 39.73 |
+| P4 | 29.71 | 24.85 | 47.38 | — | 41.55 | 28.40 | 21.18 | 41.20 |
+| P5 | 19.75 | 34.54 | 31.73 | 41.55 | — | 37.24 | 48.65 | 32.87 |
+| P6 | 23.79 | 44.46 | 45.57 | 28.40 | 37.24 | — | 26.48 | 19.00 |
+| P7 | 39.76 | 29.05 | 40.18 | 21.18 | 48.65 | 26.48 | — | 33.54 |
+| P8 | 29.61 | 47.85 | 39.73 | 41.20 | 32.87 | 19.00 | 33.54 | — |
+
+## Byte, bộ nhớ và tam giác
+
+| Tập | Nguồn pin (B) | A2F (B) | Giảm |
 |---|---:|---:|---:|
-| 48 full | 92,487,912 | 80,150,120 | 13.34% |
+| 48 full | 92,487,912 | 80,094,928 | 13.40% |
 | 16 full l0 | 50,637,360 | 33,434,096 | 33.97% |
-| 48 lite | 37,977,448 | 34,671,432 | 8.71% |
+| 48 lite | 37,977,448 | 34,656,720 | 8.74% |
 
-Full/lite l1/l2 có một số file lớn hơn do JPEG q90 4:4:4 và padding sạch; tổng lite vẫn giảm. Không giấu các file tăng trong bảng dưới. Root alias loại 8 full **25,318,680 B** và 8 lite **9,240,400 B** khỏi pin kế tiếp; cả 16 root kiểm byte-identical với l0_f0 cũ. Chỉ loại tham chiếu trong code/catalog, không xoá file tại pin cũ. `tools/asset_urls.mjs` thu đúng 48 URL npc4 full, không root; tất cả tồn tại ở nguồn 6fc748d0.
+Một số l1/l2 vẫn lớn hơn nguồn pin do q90 4:4:4 và padding; tổng lite dưới trần. So riêng với A2 trước, 64 l0/l1 không đổi.
 
-Bộ nhớ texture = tổng w×h×4×1.33 của **48 biến thể**, trước/sau như nhau; không gồm atlas far (ngoài scope), không phải peak residency đo trong game. Bộ nhớ runtime còn phụ thuộc cache/budget không đổi.
+Bộ nhớ = tổng w×h×4×1,33 của 48 biến thể mỗi tier, không gồm atlas far, không phải residency hay số đo hiệu năng. Trước/sau bằng nhau.
 
-| TIER | Nguồn | Trước (B) | Sau (B) | MiB |
-|---|---|---:|---:|---:|
-| 0 | lite | 167,352,729.6 | 167,352,729.6 | 159.6 |
-| 1 | lite | 167,352,729.6 | 167,352,729.6 | 159.6 |
-| 2 | full | 669,410,918.4 | 669,410,918.4 | 638.4 |
-| 3 | full | 669,410,918.4 | 669,410,918.4 | 638.4 |
+| TIER | Texture trước = sau (B) | MiB |
+|---|---:|---:|
+| 0 | 167,352,729.6 | 159.6 |
+| 1 | 167,352,729.6 | 159.6 |
+| 2 | 669,410,918.4 | 638.4 |
+| 3 | 669,410,918.4 | 638.4 |
 
-| Biến thể | Full trước B | Full sau B | Lite trước B | Lite sau B | Tam giác full / lite (trước = sau) |
+| Biến thể | Full nguồn B | Full A2F B | Lite nguồn B | Lite A2F B | Tam giác full / lite (trước = sau) |
 |---|---:|---:|---:|---:|---:|
 | P1_l0_f0 | 2,962,208 | 1,962,540 | 1,033,004 | 734,828 | 6746 / 1850 |
 | P1_l0_f1 | 2,962,208 | 1,962,540 | 1,033,140 | 734,964 | 6746 / 1850 |
 | P1_l1_f0 | 1,220,664 | 1,345,200 | 513,284 | 557,880 | 6746 / 1850 |
 | P1_l1_f1 | 1,220,664 | 1,345,200 | 513,420 | 558,016 | 6746 / 1850 |
-| P1_l2_f0 | 1,259,100 | 1,417,752 | 518,164 | 573,696 | 6746 / 1850 |
-| P1_l2_f1 | 1,259,100 | 1,417,752 | 518,300 | 573,832 | 6746 / 1850 |
+| P1_l2_f0 | 1,259,100 | 1,418,356 | 518,164 | 573,816 | 6746 / 1850 |
+| P1_l2_f1 | 1,259,100 | 1,418,356 | 518,300 | 573,952 | 6746 / 1850 |
 | P2_l0_f0 | 3,531,408 | 2,381,684 | 1,352,216 | 1,024,052 | 6606 / 1849 |
 | P2_l0_f1 | 3,531,408 | 2,381,684 | 1,352,216 | 1,024,052 | 6606 / 1849 |
 | P2_l1_f0 | 1,480,400 | 1,610,584 | 759,568 | 805,792 | 6606 / 1849 |
 | P2_l1_f1 | 1,480,400 | 1,610,584 | 759,568 | 805,792 | 6606 / 1849 |
-| P2_l2_f0 | 1,507,012 | 1,667,200 | 765,960 | 818,832 | 6606 / 1849 |
-| P2_l2_f1 | 1,507,012 | 1,667,200 | 765,960 | 818,832 | 6606 / 1849 |
+| P2_l2_f0 | 1,507,012 | 1,664,676 | 765,960 | 817,912 | 6606 / 1849 |
+| P2_l2_f1 | 1,507,012 | 1,664,676 | 765,960 | 817,912 | 6606 / 1849 |
 | P3_l0_f0 | 3,130,932 | 1,961,112 | 1,129,164 | 797,416 | 6778 / 1849 |
 | P3_l0_f1 | 3,130,932 | 1,961,112 | 1,128,212 | 796,464 | 6778 / 1849 |
 | P3_l1_f0 | 1,155,416 | 1,276,652 | 558,424 | 603,016 | 6778 / 1849 |
 | P3_l1_f1 | 1,155,416 | 1,276,652 | 557,472 | 602,064 | 6778 / 1849 |
-| P3_l2_f0 | 1,142,444 | 1,300,548 | 553,300 | 608,952 | 6778 / 1849 |
-| P3_l2_f1 | 1,142,444 | 1,300,548 | 552,348 | 608,000 | 6778 / 1849 |
+| P3_l2_f0 | 1,142,444 | 1,298,008 | 553,300 | 608,276 | 6778 / 1849 |
+| P3_l2_f1 | 1,142,444 | 1,298,008 | 552,348 | 607,324 | 6778 / 1849 |
 | P4_l0_f0 | 2,958,200 | 1,876,516 | 1,054,676 | 734,752 | 6700 / 1850 |
 | P4_l0_f1 | 2,958,200 | 1,876,516 | 1,054,540 | 734,616 | 6700 / 1850 |
 | P4_l1_f0 | 1,159,000 | 1,294,640 | 522,296 | 570,432 | 6700 / 1850 |
 | P4_l1_f1 | 1,159,000 | 1,294,640 | 522,160 | 570,296 | 6700 / 1850 |
-| P4_l2_f0 | 1,204,384 | 1,367,516 | 531,780 | 586,472 | 6700 / 1850 |
-| P4_l2_f1 | 1,204,384 | 1,367,516 | 531,644 | 586,336 | 6700 / 1850 |
+| P4_l2_f0 | 1,204,384 | 1,356,656 | 531,780 | 583,332 | 6700 / 1850 |
+| P4_l2_f1 | 1,204,384 | 1,356,656 | 531,644 | 583,196 | 6700 / 1850 |
 | P5_l0_f0 | 2,739,392 | 1,869,732 | 1,015,776 | 756,752 | 6750 / 1850 |
 | P5_l0_f1 | 2,739,392 | 1,869,732 | 1,015,300 | 756,276 | 6750 / 1850 |
 | P5_l1_f0 | 1,167,268 | 1,308,588 | 534,108 | 583,680 | 6750 / 1850 |
 | P5_l1_f1 | 1,167,268 | 1,308,588 | 533,628 | 583,204 | 6750 / 1850 |
-| P5_l2_f0 | 1,206,896 | 1,380,856 | 542,084 | 602,228 | 6750 / 1850 |
-| P5_l2_f1 | 1,206,896 | 1,380,856 | 541,604 | 601,752 | 6750 / 1850 |
+| P5_l2_f0 | 1,206,896 | 1,372,244 | 542,084 | 600,164 | 6750 / 1850 |
+| P5_l2_f1 | 1,206,896 | 1,372,244 | 541,604 | 599,688 | 6750 / 1850 |
 | P6_l0_f0 | 3,140,328 | 2,155,552 | 1,171,408 | 877,616 | 6742 / 1850 |
 | P6_l0_f1 | 3,140,328 | 2,155,552 | 1,171,272 | 877,480 | 6742 / 1850 |
 | P6_l1_f0 | 1,420,804 | 1,605,276 | 652,232 | 714,868 | 6742 / 1850 |
 | P6_l1_f1 | 1,420,804 | 1,605,276 | 652,096 | 714,732 | 6742 / 1850 |
-| P6_l2_f0 | 1,388,332 | 1,545,388 | 643,484 | 697,248 | 6742 / 1850 |
-| P6_l2_f1 | 1,388,332 | 1,545,388 | 643,348 | 697,112 | 6742 / 1850 |
+| P6_l2_f0 | 1,388,332 | 1,549,596 | 643,484 | 699,172 | 6742 / 1850 |
+| P6_l2_f1 | 1,388,332 | 1,549,596 | 643,348 | 699,036 | 6742 / 1850 |
 | P7_l0_f0 | 3,553,400 | 2,286,544 | 1,268,064 | 913,604 | 6629 / 1850 |
 | P7_l0_f1 | 3,553,400 | 2,286,544 | 1,267,928 | 913,472 | 6629 / 1850 |
 | P7_l1_f0 | 1,433,808 | 1,602,480 | 670,944 | 728,256 | 6629 / 1850 |
 | P7_l1_f1 | 1,433,808 | 1,602,480 | 670,808 | 728,124 | 6629 / 1850 |
-| P7_l2_f0 | 1,445,764 | 1,608,536 | 671,992 | 725,872 | 6629 / 1850 |
-| P7_l2_f1 | 1,445,764 | 1,608,536 | 671,856 | 725,740 | 6629 / 1850 |
+| P7_l2_f0 | 1,445,764 | 1,602,056 | 671,992 | 723,568 | 6629 / 1850 |
+| P7_l2_f1 | 1,445,764 | 1,602,056 | 671,856 | 723,436 | 6629 / 1850 |
 | P8_l0_f0 | 3,302,812 | 2,223,368 | 1,216,092 | 908,808 | 6496 / 1850 |
 | P8_l0_f1 | 3,302,812 | 2,223,368 | 1,217,048 | 909,760 | 6496 / 1850 |
 | P8_l1_f0 | 1,393,176 | 1,548,560 | 663,556 | 716,652 | 6496 / 1850 |
 | P8_l1_f1 | 1,393,176 | 1,548,560 | 664,508 | 717,604 | 6496 / 1850 |
-| P8_l2_f0 | 1,340,808 | 1,478,236 | 648,272 | 695,128 | 6496 / 1850 |
-| P8_l2_f1 | 1,340,808 | 1,478,236 | 649,224 | 696,080 | 6496 / 1850 |
+| P8_l2_f0 | 1,340,808 | 1,476,844 | 648,272 | 694,832 | 6496 / 1850 |
+| P8_l2_f1 | 1,340,808 | 1,476,844 | 649,224 | 695,784 | 6496 / 1850 |
 
-## Tám màu áo l2
+## Hình ảnh và chức năng
 
-Giá trị dưới là mean của pixel áo **sau JPEG lite**, không phải chỉ màu đích đặt trong code. Hai face đều được đo, cả full và lite. Min ΔE2000: full **19.144**, lite **19.085**; lightness spread full **62.873 L***, lite **62.548 L***. Mỗi màu có L* riêng. Các màu muted, không neon; ánh sáng studio ngày/đêm giữ hue riêng.
+Tất cả bằng chứng ảnh ở `/work/evidence/quality/`; metadata và script ở `a2F/`, trang lineup ở `a2/lineup.html`. Trái A2 trước / phải A2F sau, cùng geometry, camera, ánh sáng và pose Idle t=0,7. Viewport tối đa 960×540, một Chromium SwiftShader mỗi lúc. Không đo/kết luận FPS, frame time hay draw-call.
 
-| Base | Màu | RGB mean Lab→sRGB | L* | a* | b* |
-|---|---|---|---:|---:|---:|
-| P1 | vàng đất | #ca9756 | 65.90 | 11.97 | 40.92 |
-| P2 | xanh két | #488e74 | 54.12 | -28.85 | 7.34 |
-| P3 | xanh bạc | #7fb8da | 71.99 | -9.79 | -22.84 |
-| P4 | ô liu | #625e2c | 39.08 | -5.88 | 28.99 |
-| P5 | kem | #ebdabc | 87.67 | 1.12 | 17.06 |
-| P6 | nâu gạch | #a95d4b | 47.98 | 28.94 | 24.04 |
-| P7 | xám than | #3b3c3f | 25.12 | 0.35 | -2.16 |
-| P8 | hồng phai | #c18192 | 60.99 | 26.85 | 1.17 |
+- `a2f-{full,lite}-{before,after}-{day,night}-lineup.png`: 8 áo l2, 8 ảnh. Cặp `a2f-{full,lite}-{day,night}-lineup-before-after.png`.
+- `a2f-{full,lite}-{before,after}-{day,night}-close-P{5,7,3}-{front,back}.png`: cổ/yoke/ngực và sau gáy. P1 dùng `close-P1-front.png`, camera thấp để thấy viền tạp dề. Tổng 56 ảnh cận. Cặp crop **nearest 200%**, không retouch/sharpen: `a2f-{full,lite}-{day,night}-close-P{5,7,3}-{front,back}-200pct-before-after.png` và `...close-P1-front-200pct-before-after.png`. 28 cặp crop. Crop tọa độ trong `a2F/composites.json`.
+- Studio dùng material/normal thật của GLB, ánh sáng ngày/đêm cố định cho so sánh, không giả là toàn lighting game. `a2F/visual-summary.json`: 64 ảnh, không pageerror/request hỏng.
+- `a2f-world-{before,after}-{day,night}-{1,2}.png`: 8 ảnh cận trong game lite. Camera theo `ref/world_shots.mjs` (người đi bộ thứ 0/3, FOV45, trước 3 m, ngang 0,8 m), script `a2F/world-shot.mjs` là bản game-shot của hộp chỉ thêm hook camera. 4 boot **exit 0**, 0 pageerror, 0 request JS/GLB cùng origin hỏng, 0 final GLB failure. `a2F/browser-summary.json` bỏ số thời gian khung khỏi tóm tắt; summary gốc ở `shots/a2f-{before,after}-close-{day,night}/`.
+- `a2f-world-{day,night}-{1,2}-before-after.png`, `...-200pct-before-after.png` và `...-audit-after.png`: cặp game, crop và audit. Actor/pose/occlusion giữa các boot có thể khác; không dùng game shot làm pixel-diff. `/opt/box/game-shot.mjs` nguyên bản cũng chạy trước khi viết hook: `shots/a2f-before-{day,night}/` đều exit 0.
 
-ΔE2000 pairwise (lite f0; f1 bằng nhau ở độ chính xác hiển thị):
+Tự phê bình: cổ áo P5/P3/P7 đã theo màu áo; các đốm cam nhạt ở ngực được đổi màu, P7 sáng hơn và đọc được thân áo dưới ánh sáng đêm. Tuy nhiên lite vẫn rách silhouette, mảnh da/tóc trắng-đen và nhiều lỗ thật; các nếp normal/mesh gốc vẫn góc cạnh. Cảnh đường phố còn có che khuất và model thấp hơn mặt đường ở một góc chụp; không sửa scene/geometry để làm đẹp bằng chứng. Studio là đối chiếu màu chính xác; cảnh game chỉ xác nhận chức năng/ngữ cảnh. Review GPU thật của chủ dự án vẫn là bước đánh giá hình ảnh trên host; A2F không chứng nhận sửa geometry.
 
-| | P1 | P2 | P3 | P4 | P5 | P6 | P7 | P8 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| P1 | — | 34.54 | 40.56 | 29.83 | 19.69 | 23.80 | 45.74 | 29.63 |
-| P2 | 34.54 | — | 28.66 | 24.96 | 34.71 | 44.56 | 33.89 | 47.98 |
-| P3 | 40.56 | 28.66 | — | 47.60 | 31.89 | 45.50 | 49.27 | 39.60 |
-| P4 | 29.83 | 24.96 | 47.60 | — | 41.69 | 28.48 | 23.64 | 41.37 |
-| P5 | 19.69 | 34.71 | 31.89 | 41.69 | — | 37.20 | 59.80 | 32.78 |
-| P6 | 23.80 | 44.56 | 45.50 | 28.48 | 37.20 | — | 30.21 | 19.09 |
-| P7 | 45.74 | 33.89 | 49.27 | 23.64 | 59.80 | 30.21 | — | 38.95 |
-| P8 | 29.63 | 47.98 | 39.60 | 41.37 | 32.78 | 19.09 | 38.95 | — |
+**Bàn giao A3 về giày (phát hiện A2 giữ nguyên):** P1_l0 có ba vệt xiên kem trên giày nâu; P5_l0 có vệt xám zigzag ở hông giày trắng. Cần review motif; không khẳng định thương hiệu. A2F không thay 64 blob l0/l1, nên các phát hiện này còn nguyên. Không có ảnh giày mới trong vòng sửa mask; báo cáo A2 cũ lưu tại `a2F/before-A2_REPORT.md`.
 
-## Kiểm định và ảnh
+## Kiểm thử và lỗi nền
 
-A2 node: **11/11**, không skip ở hộp; 96 GLB được parse và kiểm bytes geometry theo tier, animation JSON/accessors, dimensions, byte budget, hash manifest, palette của hai face/hai tier, test CIEDE2000 bằng cặp chuẩn, padding 4 px/256, alpha-premultiply, URL old pin và hair gating. Regression A2 + catalog + LOD: **22/22**. Raw: `a2/a2-tests.log`, `a2/npc4-tests.log`.
+`node --test tests/a2_npc4_textures.test.mjs`: **12/12 đạt, 0 skip**, log `a2F/final-a2-tests.log`. Giữ các kiểm GLB/geometry/animation/dimensions/byte cap/padding/premultiplied alpha/CIEDE2000/palette/determinism/URL/hair; thêm gate cam + da và khoảng L* của P7. Test A2 cũ trên blob A2 dựng lại: **11/11**, `a2F/base-a2-tests.log`.
 
-Suite toàn repo: kết quả cuối và bằng chứng lỗi nền ở bảng cuối báo cáo. Lệnh exact được chạy trước và sau sửa; trên base test PGlite `ld_queue_frontage` ném lỗi `Cannot read properties of undefined (reading 'substring')` và giữ live handles nên không tự kết thúc. Đối chiếu đầy đủ dùng cùng command cộng `--test-force-exit --test-timeout=60000`. Base là clone Git local sạch của 24abcc7 với dependency server trusted dùng chung; không dùng kết quả archive thiếu .git làm bằng chứng cuối.
+Đã chạy nguyên lệnh nghiệm thu ở nền và bản sửa:
 
-Ảnh nằm ở `/work/evidence/quality/`, script và metadata ở `/work/evidence/a2/`:
+```sh
+node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/*.test.mjs
+```
 
-- `{lite,full}-{before,after}-{day,night}-{lineup,close}.png`: 16 ảnh GLB thật; camera/ánh sáng/Idle t=.7 cố định, lineage old hoặc output rõ trong URL; 8 áo l2 cạnh nhau, tỷ lệ chiều cao base thực theo runtime. Page tự viết `a2/lineup.html`, runner `a2/visual.mjs`, ghi `a2/visual-summary.json`. Đây là studio QA, không đưa vào sản phẩm.
-- `{lite,full}-{day,night}-{lineup,close}-before-after.png`: ghép cặp pixel, cùng camera/pose/light, trái trước/phải sau.
-- `{lite,full}-{before,after}-{day,night}-{head,shirt}-200pct.png` và `{lite,full}-{day,night}-{head,shirt}-200pct-before-after.png`: crop nearest 200%, không sharpen/retouch che khuyết điểm.
-- `audit-npc-zoom-vs-a2.png`, `audit-full-p1-vs-a2.png`: audit gốc bên trái, ảnh A2 bên phải. Góc camera/khung khác audit; chỉ đối chiếu định tính.
-- `a2-{old,new}-close-{day,night}/close-{1,2}.png`: cảnh game cận người đi bộ theo thuật toán chọn/follow của `ref/world_shots.mjs` (vùng -35,79, thứ tự 0 và 3, FOV45, khoảng cách 3m, offset .8m). Script `a2/game-shot-close.mjs` giữ nguyên game-shot của hộp và chèn hook camera `a2/world-capture-hook.mjs` trước thống kê. Nhân vật sống và vị trí/pose có thể khác giữa hai boot; không dùng cảnh này đo pixel-diff. Cặp studio phía trên là đối chiếu chính xác.
-- `world-{day,night}-{1,2}-{before-after,audit-vs-a2,200pct-before-after}.png`: cặp game và audit; metadata scene/actor trong summary tương ứng.
-- `palette.png`: bảng màu đo; `a2/palette.json` lưu số thô.
+Cả hai mắc `PGlite TypeError: Cannot read properties of undefined (reading 'substring')` ở `ld_queue_frontage`, giữ live handles; wrapper timeout ngoài 240 s trả 124. Log `a2F/{base,final}-tests-exact.log`. Để chạy qua mọi file, dùng cùng lệnh thêm `--test-force-exit --test-timeout=60000`; không thay assertion hay source ngoài scope.
 
-Game-shot gốc cũng chạy riêng trước/sau, ngày/đêm, quality=lite: log `a2/{before,after}-{day,night}.log`, summary/ảnh ở `shots/a2-{before,after}-{day,night}/`. Chromium SwiftShader chỉ xác nhận tải/chức năng, **không dùng FPS/frame time/draw-call để kết luận perf**.
+| Bản bounded | Tổng | Đạt | Lỗi | Skip |
+|---|---:|---:|---:|---:|
+| Snapshot A2 sạch | 759 | 743 | 14 | 2 |
+| A2F | 760 | 744 | 14 | 2 |
 
-Tự phê bình: màu áo full đa dạng hơn audit và giữ được nếp, nhưng vài vùng atlas rất sát nhau vẫn có cạnh tối ở crop. Tóc bạc/đen và bàn tay lite còn mảnh vỡ, cạnh răng cưa, silhouette kém bản full; không đẹp hơn đủ để chấp nhận. Ở đêm lite vẫn lộ khe; tăng sáng không sửa topology. Studio dùng đúng PBR material/normal gốc, vì vậy normal/low-poly shading cũ cũng còn thấy. Không khẳng định hair alphaTest đã chữa vấn đề trên asset opaque chung.
+**Không có lỗi mới.** `a2F/test-comparison.json` đối chiếu tên với base. Base bounded cuối dùng `A2_OUTPUT_DIR=/work/a2f-before` để chạy đủ integration trên blob A2, nên chỉ còn hai skip có sẵn giống bản sửa. Đã đối chiếu riêng ld_invite trên base và bản sửa, cùng 3/4 lỗi tại `a2F/{base,final}-ld-invite.log`. Lượt base bounded đầu thiếu kết quả case subprocess Git cuối và skip ba integration vì chưa có out-assets; log cũ giữ ở `base-tests-bounded-initial.log`, không dùng số tổng của lượt đó. Log bounded đầy đủ: `a2F/{base,final}-tests-bounded.log`.
+
+| Test lỗi nền | Nguyên nhân/bằng chứng |
+|---|---|
+| Esc and forced room/home closure release only dialogue ducking, cancel speech, and skip completion | DOM stub thiếu dots.append. |
+| activities retain actual state counts and every authored coach key | Thiếu lịch sử Git 74050a34 trong snapshot. |
+| dialogue adds a social line, keeps original story lines, language and completion action | DOM stub thiếu dots.append. |
+| disposable capacity 2: burst and two tabs preserve cap, reconnect preserves session and durable balance/progress | PGlite TypeError substring. |
+| first page code transfer delta stays under 10 KiB and art references have provenance | Thiếu index.html ở mốc Git 4c29ddead…; base-ld-invite.log tái hiện riêng. |
+| front door pictures and OG art match approved provenance | Thiếu asset brand/ui3-out/hero-. |
+| invitation uses the site mode and preserves legal, age, identity and boot hooks | Assertion PUBLIC_SOLO cũ không khớp source. |
+| mandatory content has no frontage requirement, and all leased fronts leave story/jobs/party APIs usable | PGlite TypeError substring, giữ live handles. |
+| phone contact, call and quest labels have EN paths | Thiếu EN “Active tasks · your progress”. |
+| rollback SQL on PostgreSQL preserves unrelated JSONB and permits app-role cleanup twice | PGlite TypeError substring. |
+| rollback executes recovery in order when cleanup fails (all production calls stubbed) | Harness cần powershell.exe trên Linux. |
+| rollback executes recovery in order when cleanup succeeds (all production calls stubbed) | Harness cần powershell.exe trên Linux. |
+| save reminder waits behind cinematic and dismisses normally after ride without intercept deadlock | Harness hard-code Chrome Windows. |
+| tests/wave7_atlas.test.mjs | Canvas stub getImageData trả undefined; facade_atlas đọc .data. |
 
 ## Manifest và bàn giao host
 
-`out-assets/MANIFEST.json`: **96 entries** (48 `assets/`, 48 `assets_lite/`), tổng **114,821,552 B** chưa nén; mỗi entry có path/bytes/sha256/source_path/source_sha256/tool/notes. `source_path` là donor ảnh full; `notes.geometry_source` + `geometry_sha256` phân biệt nguồn tier. Không có root GLB hay texture rời trong delivery. File gzip -9: `out-assets/<path>.gz`. `a2/remove-roots.json` nêu 16 blob trùng để A20 loại. Các GLB mới chỉ copy vào assets_lite **untracked** để thử, không có trong patch.
+`/work/evidence/out-assets/MANIFEST.json`: **96 entries**, 48 `assets/` + 48 `assets_lite/`, **114,751,648 B** chưa nén, **82,608,109 B gzip -9**. SHA manifest **`bcf22fd11f76a88d4db8e9308b3e7d0b1d484b1fe1aad2474b021ccbff14d95e`**. Mỗi entry có path/bytes/sha256/source_path/source_sha256/tool/notes; donor ảnh full và nguồn geometry cùng tier phân biệt trong notes. Không có root GLB mới/texture rời. out-assets kể cả manifest **82.67 MB <200 MB**; `a2/` + `quality/` **46.30 MB <50 MB**. Xem `a2F/evidence-size.json`.
 
-Sau khi xử lý chặn NO-GO và art review, Claude thực hiện trên host (không chạy push/deploy trong A2):
+Blob chỉ ở evidence và bản untracked để kiểm game; không nằm trong commit. Hộp không chạy hoặc sửa `import-assets.mjs --write`, không repin/push/deploy.
 
-1. Mở evidence bằng **`node tools/ai/box_codex.mjs --open-evidence <thư-mục-lượt>`**, không tar -x. Giữ bộ nguồn pin 6fc748d0 gồm cả assets và assets_lite ở thư mục riêng. Đừng chạy tool lấy nguồn từ output đã ghi đè.
-2. Dùng dependency sharp có sẵn tương thích 0.35.5/libvips 8.18.7; chạy lại:
+Các bước host (Claude):
 
-   `node tools/npc4_lite_rebuild.mjs <nguồn-6fc748d0> <A2-rebuilt> --gzip-dir <A2-rebuilt-gzip>`
-
-   So sánh SHA-256 từng entry với manifest giao (cùng platform/libvips); đối chiếu số byte và ảnh nếu đổi platform/codec. Test integration:
-
-   `A2_SOURCE_DIR=<nguồn-6fc748d0>/assets A2_LITE_SOURCE_DIR=<nguồn-6fc748d0>/assets_lite A2_OUTPUT_DIR=<A2-rebuilt-gzip> node --test tests/a2_npc4_textures.test.mjs`
-
-3. Dùng worktree **assets-storage** riêng. Gunzip từng file `out-assets/<path>.gz` vào đúng `<worktree>/<path>`, kiểm byte/hash với MANIFEST **trước** git add; không gunzip vào nhánh code. Loại đúng 16 tên `assets/npc4_P{1..8}.glb` / `assets_lite/npc4_P{1..8}.glb` theo remove-roots, giữ đủ 48 biến thể mỗi tier. Commit blob tại nhánh đó bằng thông điệp tiếng Việt và trailer đồng tác giả theo quy tắc dự án.
-   Lệnh cụ thể (đặt `A2_EVIDENCE`, `A2_ASSET_TREE`, `A2_SOURCE`, `A2_REBUILD` theo đường dẫn host; không đổi HOME/CODEX_HOME):
+1. Mở evidence bằng `node tools/ai/box_codex.mjs --open-evidence <thư-mục-lượt>`; không dùng tar -x. Đặt `A2_EVIDENCE` tới thư mục đã mở, `A2_SOURCE` tới nguồn **pin 6fc748d0** gồm cả full/lite, `A2_REBUILD` tới thư mục trống, `A2_ASSET_TREE` tới worktree nhánh assets-storage. Không đặt biến HOME/CODEX_HOME.
+2. Dựng lại bằng sharp/libvips cùng phiên bản; so SHA với manifest giao rồi chạy integration:
 
    ```sh
-   node "$A2_EVIDENCE/a2/import-assets.mjs" "$A2_EVIDENCE/out-assets" "$A2_ASSET_TREE" --check
-   node "$A2_EVIDENCE/a2/import-assets.mjs" "$A2_EVIDENCE/out-assets" "$A2_ASSET_TREE" --write
+   node tools/npc4_lite_rebuild.mjs "$A2_SOURCE" "$A2_REBUILD" --gzip-dir "$A2_REBUILD/gzip"
+   A2_SOURCE_DIR="$A2_SOURCE/assets" A2_LITE_SOURCE_DIR="$A2_SOURCE/assets_lite" A2_OUTPUT_DIR="$A2_REBUILD/gzip" node --test tests/a2_npc4_textures.test.mjs
+   ```
+
+   Nếu đổi platform/codec, đối chiếu số đo/ảnh và ghi lại lineage; cam kết byte-identical là cùng platform/codec. Không dựng từ các blob A2/A2F đã encode.
+
+3. Kiểm đủ 96 path/byte/hash rồi giải gzip vào assets-storage (chỉ chạy trên host, sau review). Ví dụ Node không phụ thuộc package:
+
+   ```sh
+   node --input-type=module - "$A2_EVIDENCE/out-assets" "$A2_ASSET_TREE" <<'JS'
+   import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict';
+   import {gunzipSync} from 'node:zlib'; import {createHash} from 'node:crypto'; import {execFileSync} from 'node:child_process';
+   const [src,dst]=process.argv.slice(2);
+   assert.equal(execFileSync('git',['-C',dst,'branch','--show-current'],{encoding:'utf8'}).trim(),'assets-storage');
+   const manifest=JSON.parse(fs.readFileSync(path.join(src,'MANIFEST.json')));
+   assert.equal(manifest.length,96); assert.equal(new Set(manifest.map(m=>m.path)).size,96);
+   const checked=manifest.map(m=>{
+     assert.match(m.path,/^assets(?:_lite)?\/npc4_P[1-8]_l[0-2]_f[01]\.glb$/);
+     const bytes=gunzipSync(fs.readFileSync(path.join(src,m.path+'.gz')));
+     assert.equal(bytes.length,m.bytes); assert.equal(createHash('sha256').update(bytes).digest('hex'),m.sha256);
+     return {target:path.join(dst,m.path),bytes};
+   });
+   for(const {target,bytes} of checked){fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,bytes);}
+   JS
    git -C "$A2_ASSET_TREE" add -u -- assets assets_lite
    git -C "$A2_ASSET_TREE" diff --cached --stat
-   git -C "$A2_ASSET_TREE" commit -m "A2: texture NPC4 và tám màu áo l2" -m "Co-Authored-By: gpt-6-astra <noreply@openai.com>"
+   git -C "$A2_ASSET_TREE" commit -m "A2F: hoàn thiện mask áo NPC4 và nâng xám than" -m "Co-Authored-By: gpt-6-astra <noreply@openai.com>"
    git -C "$A2_ASSET_TREE" rev-parse HEAD
    ```
 
-   Helper evidence kiểm branch `assets-storage`, đủ 96 path cho phép, hash/bytes mọi gzip và hash nguồn/đầu ra của target, hash 16 root trước khi ghi; chạy `--check` chỉ đọc. **Chỉ dùng `--write` sau khi giải quyết NO-GO**, không tự nhập bản ứng viên này vào pin phát hành.
+4. A20 dùng commit blob mới để repin `js/assets.js` và chạy `node tools/check_assets.mjs`. Root alias/fallback A2 vẫn trỏ `_l0_f0.glb` đã có ở pin cũ, không phụ thuộc A2F để tải được. 16 root trùng có thể bỏ ở pin mới theo `a2F/remove-roots.json` (25.318.680 B full + 9.240.400 B lite); giữ đủ 48 biến thể mỗi tier. A2F không sửa URL/hair hay budgets. Hair code hiện tại vẫn không tác động lên blob opaque một material, chờ export mới.
+5. Chạy lại nguyên lệnh suite ở trên, đối chiếu từng lỗi nền nếu còn; review full/lite ngày/đêm trên GPU thật, đặc biệt cổ/yoke P5/P7/P3, viền P1 và P7 ở nền đêm. Geometry lite là việc riêng, không dùng kết quả texture này làm chứng nhận sửa mesh. Claude cập nhật luật lossy trong CLAUDE.md trên host theo quyết định đã duyệt.
 
-4. **A20** ghim commit asset mới trong js/assets.js (A2 không sửa), chạy `node tools/check_assets.mjs` để kiểm cả full/lite và mọi URL thu từ catalog. Mã A2 có thể đi trước pin vì fallback/root alias đều trỏ l0_f0 đã tồn tại tại pin cũ.
-5. Chạy `node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/*.test.mjs`; đối chiếu lỗi nền bên dưới nếu vẫn còn. Chụp lại full/lite ngày/đêm, camera audit, review crop200% trên host; không coi bộ test số học là thay thế art review. Claude cập nhật luật lossy mới trong CLAUDE.md trên host.
+Diff A2F chỉ bốn file cho phép: rebuild tool, test, KNOWLEDGE, báo cáo. Không asset/dependency/symlink trong patch; `js/npc4.js`, catalog và GLB I/O giữ nguyên. Trong hộp kiểm với snapshot ee836d1; host kiểm lại nền 3df64070 như yêu cầu.
 
-Không tự repin/ship ứng viên này khi tóc/áo lite vẫn hở. Chỉ cần sửa texture ở pin kế tiếp thì các khe vẫn tồn tại nguyên vẹn; host cần giải quyết phạm vi geometry riêng, không tăng budget lén.
-
-
-## Kết quả browser, giày và giới hạn bàn giao
-
-Tám lượt game trước/sau, ngày/đêm (4 game-shot gốc + 4 lượt game-shot có hook camera) đều **exit 0**, không pageerror/JS-GLB request hỏng/GLB final failure; 12 ảnh game không trống được kiểm thống kê và nhìn trực tiếp. `a2/browser-summary.json` bỏ số thời gian khung khỏi tóm tắt chức năng. Lineup/cận GLB ngày/đêm và 24 ảnh giày đều không pageerror/requestfailed; `a2/visual-summary.json`, `a2/night-summary.json`, `a2/shoe-summary.json`. Ảnh đêm đã chỉnh chữ nhãn QA sáng đủ đọc, không thay ánh sáng hay vật liệu sản phẩm.
-
-**Bàn giao A3 — có sọc giày:** `npc4_P1_l0_f0/f1` có **ba vệt xiên màu kem** trên mặt ngoài giày nâu. `npc4_P5_l0_f0/f1` có các vệt xám dạng zigzag ở hông giày trắng, cần xem thêm. Texture của hai face giống nhau (hash ở `a2/shoe-texture-check.json`). Không đọc được chữ/logo từ ảnh, không xác nhận thương hiệu; A3 cần review và làm sạch motif nếu cần. A2 không recolour vùng chân/giày. Xem `quality/shoes-contact.png` (8 base × 3 look), `shoes-P1-l0-200pct.png`, `shoes-P5-l0-200pct.png`; 24 ảnh riêng `shoes-P{1..8}-l{0..2}.png` ghi nguồn full cũ. Không thêm motif/logo mới.
-
-Delivery đã kiểm lại gzip và SHA: **82,677,561 B gzip**, **114,821,552 B giải nén**, 96 GLB. Manifest SHA-256: `fc994925cfc5f55aaa5157f21ac428348630d5e53d7c1c67874d5b3875558991`. Thư mục out-assets (kể cả manifest) ~82.74 MB <200 MB. `a2/` + `quality/` <50 MB (số byte cuối ở `a2/evidence-size.json`). File tạm uncompressed ngoài evidence không phải delivery; lấy gzip đã giao hoặc chạy lại pipeline. Không có asset/dependency/symlink trong diff.
-
-## Kết quả toàn suite cuối
-
-| Nền | Tổng | Đạt | Lỗi | Skip |
-|---|---:|---:|---:|---:|
-| 24abcc7 sạch | 748 | 732 | 14 | 2 |
-| A2 cuối | 759 | 743 | 14 | 2 |
-
-**Không có lỗi mới.** Cả 14 tên dưới trùng base; bằng chứng log đầy đủ và stack: `a2/base-git-tests-bounded.log`, `a2/final-tests-bounded.log`, `a2/test-comparison.json`. Hai skip có sẵn trên nền, không thuộc A2. Exact command trước/sau được lưu trong `a2/base-tests.log`, `a2/after-tests-exact.log`; tiến trình được kết thúc sau khi đã tái hiện lỗi PGlite + live handles. Cú pháp bounded dùng để thu đủ mọi file:
-
-`node --import ./tests/net/register.mjs --test --test-concurrency=1 --test-force-exit --test-timeout=60000 tests/*.test.mjs`
-
-| Test lỗi (cả base và A2) | Vị trí | Nguyên nhân |
-|---|---|---|
-| activities retain actual state counts and every authored coach key | tests/act_compact.test.mjs:49:1 | Thiếu object lịch sử 74050a34 trong snapshot. |
-| Esc and forced room/home closure release only dialogue ducking, cancel speech, and skip completion | tests/audio_review.test.mjs:98:1 | DOM stub không có dots.append. |
-| phone contact, call and quest labels have EN paths | tests/en_polish.test.mjs:25:1 | Thiếu chuỗi EN “Active tasks · your progress”. |
-| front door pictures and OG art match approved provenance | tests/ld_invite.test.mjs:29:1 | Thiếu asset brand/ui3-out/hero-. |
-| invitation uses the site mode and preserves legal, age, identity and boot hooks | tests/ld_invite.test.mjs:52:1 | Assertion cũ yêu cầu nhánh PUBLIC_SOLO không khớp source. |
-| first page code transfer delta stays under 10 KiB and art references have provenance | tests/ld_invite.test.mjs:65:1 | Thiếu object lịch sử 4c29ddead7a2229ed9ee2b3f1d4bd85d262fd481. |
-| mandatory content has no frontage requirement, and all leased fronts leave story/jobs/party APIs usable | tests/ld_queue_frontage.test.mjs:9:1 | PGlite TypeError substring; exact suite giữ live handles. |
-| disposable capacity 2: burst and two tabs preserve cap, reconnect preserves session and durable balance/progress | tests/ld_queue_server.test.mjs:7:1 | Cùng TypeError substring của PGlite. |
-| dialogue adds a social line, keeps original story lines, language and completion action | tests/npc_talk_runtime.test.mjs:21:1 | DOM stub không có dots.append. |
-| rollback SQL on PostgreSQL preserves unrelated JSONB and permits app-role cleanup twice | tests/preship_fixset.test.mjs:117:1 | Cùng TypeError substring của PGlite. |
-| rollback executes recovery in order when cleanup succeeds (all production calls stubbed) | tests/preship_fixset.test.mjs:133:43 | Harness gọi powershell.exe không có trong Linux, child status null. |
-| rollback executes recovery in order when cleanup fails (all production calls stubbed) | tests/preship_fixset.test.mjs:133:43 | Harness gọi powershell.exe không có trong Linux, child status null. |
-| save reminder waits behind cinematic and dismisses normally after ride without intercept deadlock | tests/tour_overlay_policy.test.mjs:5:1 | Harness hard-code Chrome Windows, executable không tồn tại. |
-| tests/wave7_atlas.test.mjs | tests/wave7_atlas.test.mjs:1:1 | Canvas DOM stub trả undefined từ getImageData; facade_atlas.js:419 đọc .data thất bại. |
-
-## Đối chiếu acceptance
-
-| Điều kiện | Kết quả |
-|---|---|
-| Geometry/animation nguyên bytes | Đạt theo nguồn **cùng tier**; không đạt cách đọc bắt lite bằng full (mâu thuẫn byte/tam giác). |
-| Texture không vượt giới hạn, dilation 4 px/256, alpha premultiply | Đạt kiểm tự động; không hứa hết mọi seam ở UV quá sát nhau. |
-| Tám áo ΔE2000 ≥15, spread ≥25 L* | Đạt cả full/lite, f0/f1 (min 19.085, spread 62.548). |
-| Hair alphaTest + MSAA chỉ hair | Có code và test; pin hiện tại không có material hair riêng nên không chữa speckle thực. |
-| Lite tổng byte/memory không tăng; triangles giữ nguyên | Đạt, lite giảm 8.71%, memory không tăng; từng file và số tam giác ở bảng trên. |
-| Cận cảnh/crop200% không seam/speckle, đẹp hơn audit | **Chưa đạt**: khe topology lite vẫn thấy; có bằng chứng trước/sau, không che lỗi. |
-| Test exact / lỗi nào cũng có trên base | A2 11/11; exact toàn repo mắc lỗi PGlite cả base/A2; wrapper hoàn tất và xác nhận 14 lỗi trùng, không lỗi mới. |
-| Diff chỉ file cho phép, không asset | Đạt với 24abcc7 (snapshot của base được giao); host kiểm lại 3df64070. |
-
-STATUS: NO-GO: geometry lite gốc bị hở, yêu cầu không đổi geometry mâu thuẫn việc dùng nguồn full và trần byte; texture/palette đã có nhưng chưa vượt chuẩn hình ảnh.
+STATUS: GO
