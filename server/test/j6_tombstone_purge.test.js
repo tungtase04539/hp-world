@@ -104,3 +104,36 @@ test('tombstone retention is opt-in; legal holds survive and foreign-key dependa
   assert.ok(records.length > 0);
   for (const entry of records) assert.ok(Object.values(entry.fields).every((value) => typeof value === 'number'));
 });
+
+test('purge clears restrictive party references without deleting another player\'s party', async (t) => {
+  const db = await createDb({ driver: 'pglite', pgliteDir: 'memory' });
+  t.after(() => db.close());
+  await migrate(db);
+  const { purgeTombstones } = await import('../src/admin/purge.js').catch((error) => {
+    if (error.code === 'ERR_MODULE_NOT_FOUND') return {};
+    throw error;
+  });
+  assert.equal(typeof purgeTombstones, 'function');
+  const old = await db.one(`INSERT INTO accounts (status, deleted_at)
+    VALUES ('deleted', now() - interval '40 days') RETURNING id`);
+  const solo = await db.one(`INSERT INTO accounts (status, deleted_at)
+    VALUES ('deleted', now() - interval '40 days') RETURNING id`);
+  const survivor = await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id');
+  const party = await db.one('INSERT INTO game.party (leader_id) VALUES ($1) RETURNING id', [old.id]);
+  const soloParty = await db.one('INSERT INTO game.party (leader_id) VALUES ($1) RETURNING id', [solo.id]);
+  await db.query(`INSERT INTO game.party_member (account_id, party_id) VALUES ($1, $2), ($3, $2), ($4, $5)`,
+    [old.id, party.id, survivor.id, solo.id, soloParty.id]);
+  await db.query(`INSERT INTO game.party_invite (party_id, from_id, to_id, expires_at)
+    VALUES ($1, $2, $3, now() + interval '1 day'), ($1, $3, $2, now() + interval '1 day')`,
+    [party.id, old.id, survivor.id]);
+
+  const result = await purgeTombstones({ db, days: 30 });
+  assert.equal(result.accounts, 2);
+  assert.equal(await db.one('SELECT id FROM accounts WHERE id=$1', [old.id]), null);
+  assert.equal(await db.one('SELECT id FROM accounts WHERE id=$1', [solo.id]), null);
+  assert.equal((await db.one('SELECT leader_id FROM game.party WHERE id=$1', [party.id])).leader_id, survivor.id);
+  assert.ok(await db.one('SELECT account_id FROM game.party_member WHERE account_id=$1', [survivor.id]));
+  assert.equal(await db.one('SELECT id FROM game.party WHERE id=$1', [soloParty.id]), null);
+  assert.equal((await db.one('SELECT count(*)::int AS n FROM game.party_invite')).n, 0);
+  assert.equal((await purgeTombstones({ db, days: 30 })).accounts, 0);
+});

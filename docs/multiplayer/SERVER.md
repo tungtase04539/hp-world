@@ -2318,8 +2318,10 @@ sẵn có ở mốc — chạy riêng qua), `tests/net` **329/329**, `tests/page
 - **`server/.env.example` chưa liệt kê khoá Đợt 1** (luật cấm gói việc sửa `.env*`) — chủ dự án tự thêm nếu muốn đặt lâu dài.
 - **Xoá hẳn "bia mộ":** job mặc định tắt. Khi `TOMBSTONE_PURGE_DAYS > 0`, đợi đủ ngày từ lúc xoá, kiểm tra lại báo cáo mở
   và chế tài còn hiệu lực sau khi khoá các hàng liên quan, đợi Auth deletion outbox xác nhận, dọn `reports`, `sanctions`, `deletion_requests`, rồi xoá bia mộ; FK khác theo
-  CASCADE/SET NULL, lỗi ràng buộc rollback. Chưa có ngưỡng chờ riêng từ lúc đóng báo cáo. Chủ dự án cần quyết định số ngày
+  CASCADE/SET NULL với FK thông thường, lỗi ràng buộc rollback. Chưa có ngưỡng chờ riêng từ lúc đóng báo cáo. Chủ dự án cần quyết định số ngày
   sau khi xoá **và** sau khi đóng báo cáo trước khi bật; log chỉ ghi số lượng, không ghi danh tính. Kiểm thử quét FK cả trước và sau migration watermark vị trí.
+- Lời mời nhóm còn sót được dọn trước; nếu bia mộ còn là trưởng nhóm, chuyển quyền cho thành viên chưa bị xoá hoặc dọn
+  nhóm không còn thành viên khác. FK hạn chế mới chưa biết sẽ làm rollback cả lô và cần được xử lý, không tự xoá dữ liệu bất kỳ.
 - Kiểm thử vận hành khi khởi động lại: bot vào phiên mới dùng cùng ngưỡng giữ vị trí 0,5 m với client, không dùng ngưỡng thông báo 12 m.
 - **Van tải — một nhánh hẹp hơn spec:** `js/shared/trust.js` nhân đôi ngưỡng mở chữ ở ghế đá khi
   `trust_free_at IS NULL` **VÀ** `trust_l2_at IS NULL`; spec §0.1 chỉ nói "chưa từng có chữ tự do". Hệ quả: người đã đạt

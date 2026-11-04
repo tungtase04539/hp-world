@@ -25,6 +25,16 @@ export async function purgeTombstones({ db, days, log }) {
         SELECT 1 FROM auth_deletions WHERE account_id = $1
       ) AS held`, [candidate.id]);
       if (hold.held) continue;
+      const parties = (await q.query('SELECT id FROM game.party WHERE leader_id = $1 ORDER BY id FOR UPDATE', [candidate.id])).rows;
+      await q.query('DELETE FROM game.party_invite WHERE from_id = $1 OR to_id = $1', [candidate.id]);
+      for (const party of parties) {
+        const successor = await q.one(`SELECT m.account_id FROM game.party_member m
+          JOIN accounts a ON a.id = m.account_id
+          WHERE m.party_id = $1 AND m.account_id <> $2 AND a.status <> 'deleted'
+          ORDER BY m.joined_at, m.account_id LIMIT 1`, [party.id, candidate.id]);
+        if (successor) await q.query('UPDATE game.party SET leader_id = $2 WHERE id = $1', [party.id, successor.account_id]);
+        else await q.query('DELETE FROM game.party WHERE id = $1', [party.id]);
+      }
       counts.sanctions += (await q.query('DELETE FROM sanctions WHERE account_id = $1', [candidate.id])).rowCount;
       counts.reports += (await q.query('DELETE FROM reports WHERE target_id = $1', [candidate.id])).rowCount;
       await q.query('UPDATE reports SET reporter_id = NULL WHERE reporter_id = $1', [candidate.id]);
