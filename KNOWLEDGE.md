@@ -10815,3 +10815,7 @@ CITYX dùng lưới 450 m; cờ URL `cityx=1` mới bật. `js/cityx_policy.js` 
 
 - TIER0/1 use min(92, round(area*2.34)) flower clusters, minimum 8. Diameter >=7 m gets 90..92 clusters, each with two side cards and one canopy card, width <=1.5 m. Leaves are 60% of the former texture size; blooms are larger. Keep 24 radial segments but omit hidden inner ring walls and combine the narrow bevel/top profile, so maximum cost remains 792 triangles including the impostor, below 800. All part types remain one shared InstancedMesh each; canvases are 256 square. TIER2/3 card geometry/counts remain unchanged.
 - The soil part uses a 256-square ground atlas: dense foliage under flowers, soil under planters. This fills the dark gap without a new draw call. Far canopy rings derive their linear-light mean from actual near-card RGBA over the foliage texture; far emissive matches flower intensity 0.065. Keep 48..60 m fixed-screen dither transition. The 13 A5 tests pass, with two new density regressions failing on base. Real-GPU soil/LOD colour measurements are still required before accepting the visual candidate.
+
+## ASSET1-C5 - authored-world comments (2026-11-05)
+
+- Clean 13 comment lines left by the A5 mechanical rename: duplicated generic shop words, leftover product suffixes, real phone-shop names and a short bank label. Every changed world.js line starts with // on both sides; executable bytes and sign colour arguments remain unchanged. Exact before/after lines and the scope check are in jobs-out/ASSET1/evidence/world-comment-changes.json.
