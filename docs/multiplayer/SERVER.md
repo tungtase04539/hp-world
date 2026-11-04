@@ -2313,7 +2313,7 @@ sẵn có ở mốc — chạy riêng qua), `tests/net` **329/329**, `tests/page
   duyệt: joystick trên khung chat đóng, 💬 khi chơi một mình, nút tên ghế đá 32 px (tools/qa/mp_mobile_hud.mjs).
 - **`server/.env.example` chưa liệt kê khoá Đợt 1** (luật cấm gói việc sửa `.env*`) — chủ dự án tự thêm nếu muốn đặt lâu dài.
 - **Xoá hẳn "bia mộ":** job mặc định tắt. Khi `TOMBSTONE_PURGE_DAYS > 0`, đợi đủ ngày từ lúc xoá, kiểm tra lại báo cáo mở
-  và chế tài còn hiệu lực dưới khoá hàng, dọn `reports`, `sanctions`, `deletion_requests`, rồi xoá bia mộ; FK khác theo
+  và chế tài còn hiệu lực dưới khoá hàng, đợi Auth deletion outbox xác nhận, dọn `reports`, `sanctions`, `deletion_requests`, rồi xoá bia mộ; FK khác theo
   CASCADE/SET NULL, lỗi ràng buộc rollback. Chưa có ngưỡng chờ riêng từ lúc đóng báo cáo. Chủ dự án cần quyết định số ngày
   sau khi xoá **và** sau khi đóng báo cáo trước khi bật; log chỉ ghi số lượng, không ghi danh tính.
 - Kiểm thử vận hành khi khởi động lại: bot vào phiên mới dùng cùng ngưỡng giữ vị trí 0,5 m với client, không dùng ngưỡng thông báo 12 m.

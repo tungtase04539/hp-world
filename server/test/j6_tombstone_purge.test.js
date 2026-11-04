@@ -28,12 +28,14 @@ test('tombstone retention is opt-in; legal holds survive and foreign-key dependa
   const permanent = await account(40);
   const reporter = await account(40);
   const instant = await account(40);
+  const authPending = await account(40);
   await db.query(`INSERT INTO reports (target_id, status, resolved_at) VALUES ($1, 'dismissed', now() - interval '20 days')`, [old]);
   await db.query(`INSERT INTO reports (target_id, status) VALUES ($1, 'open')`, [open]);
   await db.query(`INSERT INTO reports (target_id, reporter_id, status) VALUES ($1, $2, 'open')`, [open, reporter]);
   await db.query(`INSERT INTO sanctions (account_id, kind, until) VALUES ($1, 'ban', now() + interval '1 day')`, [active]);
   await db.query(`INSERT INTO sanctions (account_id, kind) VALUES ($1, 'mute')`, [permanent]);
   await db.query(`INSERT INTO sanctions (account_id, kind) VALUES ($1, 'warn')`, [instant]);
+  await db.query('INSERT INTO auth_deletions (account_id) VALUES ($1)', [authPending]);
   await db.query(`INSERT INTO sanctions (account_id, kind, revoked_at) VALUES ($1, 'mute', now())`, [old]);
   await db.query(`INSERT INTO deletion_requests (account_id, status, done_at) VALUES ($1, 'done', now())`, [old]);
   await db.query(`INSERT INTO playtime_daily (account_id, day, seconds) VALUES ($1, current_date, 10)`, [old]);
@@ -41,14 +43,14 @@ test('tombstone retention is opt-in; legal holds survive and foreign-key dependa
   await db.query('INSERT INTO j6_future_account_dependency VALUES ($1)', [old]);
 
   await purge({ db, days: config().retention?.tombstoneDays, log });
-  assert.equal((await db.one('SELECT count(*)::int AS n FROM accounts')).n, 7);
+  assert.equal((await db.one('SELECT count(*)::int AS n FROM accounts')).n, 8);
   assert.equal(config().retention?.tombstoneDays ?? 0, 0);
   assert.equal(config(0).retention?.tombstoneDays ?? 0, 0);
 
   await purge({ db, days: config(30).retention?.tombstoneDays, log });
   assert.equal(await db.one('SELECT id FROM accounts WHERE id = $1', [old]), null, 'expired tombstone is deleted');
   assert.equal(await db.one('SELECT id FROM accounts WHERE id = $1', [instant]), null, 'instant warning is not an active sanction');
-  for (const id of [recent, open, active, permanent, reporter]) assert.ok(await db.one('SELECT id FROM accounts WHERE id = $1', [id]));
+  for (const id of [recent, open, active, permanent, reporter, authPending]) assert.ok(await db.one('SELECT id FROM accounts WHERE id = $1', [id]));
   for (const table of ['reports', 'sanctions', 'deletion_requests']) {
     const column = table === 'reports' ? 'target_id' : 'account_id';
     assert.equal((await db.one(`SELECT count(*)::int AS n FROM ${table} WHERE ${column} = $1`, [old])).n, 0);
@@ -71,9 +73,12 @@ test('tombstone retention is opt-in; legal holds survive and foreign-key dependa
   }
   console.log(`Account FK columns checked: ${fks.map((fk) => `${fk.table_schema}.${fk.table_name}.${fk.column_name}`).sort().join(', ')}`);
   await purge({ db, days: config(30).retention?.tombstoneDays, log });
-  assert.equal((await db.one('SELECT count(*)::int AS n FROM accounts')).n, 5);
+  assert.equal((await db.one('SELECT count(*)::int AS n FROM accounts')).n, 6);
+  await db.query('DELETE FROM auth_deletions WHERE account_id=$1', [authPending]);
+  await purge({ db, days: config(30).retention?.tombstoneDays, log });
+  assert.equal(await db.one('SELECT id FROM accounts WHERE id=$1', [authPending]), null);
   const output = JSON.stringify(records);
-  for (const id of [old, recent, open, active, permanent, reporter, instant]) assert.ok(!output.includes(id));
+  for (const id of [old, recent, open, active, permanent, reporter, instant, authPending]) assert.ok(!output.includes(id));
   assert.ok(records.length > 0);
   for (const entry of records) assert.ok(Object.values(entry.fields).every((value) => typeof value === 'number'));
 });

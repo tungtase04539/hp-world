@@ -11,6 +11,7 @@ export async function purgeTombstones({ db, days, log }) {
         AND NOT EXISTS (SELECT 1 FROM reports r WHERE r.status = 'open' AND (r.target_id = a.id OR r.reporter_id = a.id))
         AND NOT EXISTS (SELECT 1 FROM sanctions s WHERE s.account_id = a.id AND s.kind IN ('mute','shadow','ban')
           AND s.revoked_at IS NULL AND (s.until IS NULL OR s.until > now()))
+        AND NOT EXISTS (SELECT 1 FROM auth_deletions d WHERE d.account_id = a.id)
       ORDER BY a.deleted_at LIMIT $2 FOR UPDATE SKIP LOCKED`, [days, BATCH_SIZE])).rows;
     for (const candidate of candidates) {
       const hold = await q.one(`SELECT EXISTS (
@@ -18,6 +19,8 @@ export async function purgeTombstones({ db, days, log }) {
       ) OR EXISTS (
         SELECT 1 FROM sanctions WHERE account_id = $1 AND kind IN ('mute','shadow','ban')
           AND revoked_at IS NULL AND (until IS NULL OR until > now())
+      ) OR EXISTS (
+        SELECT 1 FROM auth_deletions WHERE account_id = $1
       ) AS held`, [candidate.id]);
       if (hold.held) continue;
       counts.sanctions += (await q.query('DELETE FROM sanctions WHERE account_id = $1', [candidate.id])).rowCount;
