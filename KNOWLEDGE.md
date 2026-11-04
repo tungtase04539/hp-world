@@ -2401,6 +2401,96 @@ CPU trước ba model sau 42.64–48.58%; đây là mô phỏng RTT trong BOX, k
 - **Lỗi đã biết sau A2F (soát xét 03/11, chưa sửa mã có chủ đích — blob l2 đi từ `out-assets` của hộp, đổi mask trên host sẽ lệch blob và không dựng lại được vì nguồn GLB không có trên host):** (1) P2 xanh két: đốm/loang xanh trên ngực hở + vòng cổ và 1 chấm nhỏ ở má/thái dương (mặt nạ seed+fringe rộng chạm 1 texel mặt); ngực đã loang từ A2, không hồi quy; test ΔE da chỉ lấy mẫu texel trọng số đầu/tay/cổ nên không thấy da ngực. Hướng sửa: bỏ texel da bão hòa thấp kiểu đào trên UV thân hở, loại đảo mask <8 px trong vùng da, thêm test đếm texel hue Lab ~150–170° trên ngực P2. (2) Low: viền tạp dề/túi P1 còn 1–2 px cam, tam giác cổ P8/P2 còn cam (guard da bảo vệ). (3) Low, chấp nhận: lốm đốm xanh/teal nhỏ trên gile đen P3 (gợi ý: giảm chroma khi L*<25). Chi tiết: `phaseD/jobs/A2F-FOLLOWUP.md`; chờ job texture/geometry re-export.
 - **Chỉ hoàn tất texture padding, JPEG size cut và tám màu áo l2. Lỗ geometry lite vẫn hở**, tam giác rách/mảng tóc trắng-đen còn nguyên; không tuyên bố sửa seam/hair speckle. Job geometry riêng xử lý re-export/weld. STATUS GO của A2F giới hạn phần sửa mask/P7 đã giao, không chứng nhận mesh đã sạch.
 
+- **2026-11-04 (J5F, mục 3 — bảng dữ liệu Hồ Sen):** `js/trees.js` gom ba đoạn, clearance 18 m và
+  bbox x[-100,55], z[1018,1155] vào `HOSEN_NO_TREE`, có nguồn pano_320, đơn vị mét và ý nghĩa cắt vùng.
+  Giữ thuật toán/khoảng cách biên; không thêm cây. Ca cây J5 yêu cầu ĐÚNG 2 vị trí trong 40 m quanh 320 và
+  ĐÚNG 15/6/3/13/23/21/15/15 ở 062/183/217/218/220/322/547/549 (fixture Node đất phẳng, không nước).
+  Đối chứng này kiểm việc đổi cấu trúc dữ liệu giữ nguyên hành vi, không phải số đo/ảnh runtime GPU.
+
+- **2026-11-04 (J5F, mục 2 — test nguồn và test compiled):** ba ca compiled 331/533/355 trong
+  `tests/j5_fidelity.test.mjs` mang `todo` với lý do và bước owner pipeline; giữ nguyên TẤT CẢ assertion,
+  kể cả rào bệnh viện tại x=95. Hai ca ánh xạ nguồn 331/533 và ca mật độ cây 320 vẫn là test thật.
+  TODO vẫn chạy assertion và hiển thị chỗ chưa đạt, không chứng nhận runtime đã sửa. Chỉ bỏ tùy chọn TODO
+  khi owner tái tạo base đúng byte, sinh đồng bộ landuse/buildings/hero và kiểm kết quả; không hạ ngưỡng.
+
+- **2026-11-04 (J5F, mục 1 — thiếu blob base trong hộp):** snapshot chỉ có commit `7cefaab`, không có
+  `3df64070`, remote hay object thất lạc (`git fsck --full --no-reflogs --unreachable` rỗng). Lệnh
+  `git checkout 3df64070 -- js/buildings_real.js js/parcels.js` thất bại `invalid reference`; chưa khôi phục
+  được hai tệp chỉ được phép REVERT. Không sửa tay hay sinh lại để giả thay thế blob gốc. Hai JSON đính kèm
+  ở `/work/attach/J5F-in/` được chép nguyên byte vào `audit/` chỉ để chạy gate, không commit. `check_herokit`
+  đọc đủ keep và báo đúng 3 lỗi: 44.039/44.032 nhà, hash `14d928a5`/`7883dcf1`, thiếu 5/718 hero.
+  Ba suite wave7_data/discover/tour_content có 3 lỗi; chưa thể đối chứng base thật. Owner cần khôi phục đúng
+  hai blob trên host rồi chạy lại gate. Bằng chứng lượt hộp: `/work/evidence/J5F/`; đây là chặn nghiệm thu.
+
+- **2026-11-04 (J5F, mục 4 — trạng thái đúng của 331/533/355):** CẢ BA lỗi compiled/runtime
+  **CHƯA ĐƯỢC SỬA**. 331/533 mới có sửa ánh xạ nguồn; 355 còn chờ sửa nguồn rào. TODO không phải nghiệm thu.
+  Hộp không có GPU/ảnh tham chiếu, không chụp/chấm lại và không kết luận chất lượng hình ảnh hoặc hiệu năng.
+  J5F cuối lượt: suite J5 **3 đạt / 0 lỗi / 3 TODO**; bốn suite gate **17 đạt / 3 lỗi / 3 TODO**.
+  Lỗi thật vẫn là `hero_guard_notes=0`, `shop-opera wrong position`, và tour_content thiếu cửa (`undefined.id`),
+  giống snapshot nhập hộp. Base `3df64070` không có trong hộp nên không gọi đó là lỗi có sẵn trên base;
+  báo cáo J5/reviewer cho biết chúng là hồi quy so với base. Herokit vẫn 3 vấn đề do mục 1 chưa khôi phục.
+
+- **2026-11-04 (J5F, owner pipeline — chỉ chạy trên host đủ đầu vào):**
+  1. Khôi phục `git checkout 3df64070 -- js/buildings_real.js js/parcels.js`; chứng minh
+     `git diff --quiet 3df64070 -- js/buildings_real.js js/parcels.js` và `node tools/check_herokit.mjs` sạch.
+     Chạy wave7_data/discover/tour_content trên cả base thật và nhánh đã khôi phục, lưu log hai phía.
+     Cổng phạm vi của vòng sửa này là `git diff --stat 3df64070 -- js/` chỉ còn `js/trees.js`.
+  2. Chuẩn bị checkout riêng tại **base 3df64070 chưa áp sửa nguồn J5**, đủ `tools/osm_*.json` phiên bản gốc
+     (bắt buộc có `osm_landuse.json`, `osm_roads_dt.json`, `osm_alleys.json`), `tools/ov_buildings.csv`,
+     `audit/pano_read_v1/` raw reads, `audit/fp_plan.json`, `audit/herokit_keep_v1.json` và dữ liệu audit gốc.
+     Không dùng `HP_ALLOW_MISSING_INPUTS=1`, không thay keep, không dùng `--no-keep`. Hai JSON đính kèm
+     của fix/J5 chỉ đủ chạy gate trong hộp, không thay bộ input gốc để tái tạo base.
+  3. Trên checkout base đó, lưu byte gốc bằng `git show 3df64070:<path>`, rồi chạy đúng chuỗi:
+     `node tools/gen_facade_fp.mjs --collect audit/pano_read_v1 audit/fp_plan.json` →
+     `node tools/gen_landuse.mjs` → `node tools/process_buildings.mjs` →
+     `node tools/gen_herokit.mjs audit/pano_read_v1 audit/fp_plan.json` → `node tools/check_herokit.mjs`.
+     So sánh **toàn bộ byte** của `audit/facade_fp.json`, `js/landuse_data.js`, `js/buildings_real.js`,
+     `js/herokit_data.js` với blob base, bao gồm metadata; giữ định dạng LF như blob Git để tránh nhầm CRLF.
+     Chuỗi dùng buildings base làm đầu vào cho gen_landuse, rồi landuse làm đầu vào cho buildings.
+     Lặp lại từ cùng snapshot đầu vào phải cùng byte. Sai dù chỉ metadata thì dừng, sửa bộ input trên host;
+     không sinh/commit bản thay thế. Lượt J5 từng lệch metadata đất/nước 4 byte nên chưa vượt cổng này.
+  4. Chỉ sau khi đạt byte equality, áp nguồn J5 cho đúng lô 331/533; với 355 chọn mask **CAMPUS → PLAZA**
+     chỉ sân khách sạn trong `tools/gen_landuse.mjs`, hoặc cắt polyline rào tại **x=92**, giữ phía **x=98**
+     (đầu mút thật 98,03). Không xoá cả run theo midpoint; giữ rào bệnh viện và điểm đối chứng x=95.
+     Lưu diff dữ liệu giải mã chứng minh sửa mặt tiền/tầng chỉ ở lô 331/533; thay đổi rào chỉ mặt tiền 355,
+     không đổi các lô/hero đối chứng. Nếu lan ra ngoài, dừng để sửa input/quy tắc.
+  5. Chạy lại cùng chuỗi collect → landuse → buildings (gồm RB_PARCELS) → hero với nguồn đã sửa;
+     đưa buildings + hero đồng bộ vào cùng thay đổi của owner (vượt scope REVERT ONLY của vòng J5F).
+     Chạy `node tools/check_herokit.mjs`; chỉ bỏ ba tùy chọn `todo` trong `tests/j5_fidelity.test.mjs`
+     khi pipeline và kiểm hình ảnh hoàn tất, giữ nguyên yêu cầu quán/tầng/rào/bệnh viện. Ca 355 hiện còn
+     assertion fixture gốc chứa rào sai: nếu sửa generated data bằng mask, giữ fixture gốc để kiểm phép cắt
+     và kiểm riêng đầu ra đã sửa, không bỏ kiểm tra đối chứng để lấy xanh.
+  6. Chạy `node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/j5_fidelity.test.mjs tests/wave7_data.test.mjs tests/discover.test.mjs tests/tour_content.test.mjs`;
+     đối chiếu log base thật, kiểm các gate/ảnh của J5 trên GPU host. Hộp J5F không chạy generator buildings/landuse.
+
+- **2026-11-04 (J5F, pano_331 — nguồn và yêu cầu hình ảnh):** v2 h090 dải quán `0.66..1`, h180 `0..0.34`
+  cùng chạm nhà góc gần camera (b11263 trên base theo báo cáo J5); ghim quán v2 ×3, giữ ghim v1.
+  Hai nhà trái h090 `0.145..0.29` và `0.29..0.66` giữ `shutter/blue_tin`, `gate/tarp_blue`.
+  Test ánh xạ nguồn xanh; compiled snapshot hộp vẫn `gate/tarp_blue`. Theo đối chứng J5, base đã là
+  `restaurant/tarp_stripe`, nên khôi phục blob chỉ bỏ hồi quy, chưa chứng nhận hình đúng ảnh.
+  Owner cần **mái bạt sọc xám/trắng, nội thất mở có đèn, biển ở trên đường mái bạt**, không chỉ đổi enum.
+  Chỉ dùng chữ biển chung. Các chỉ số b10932/b10944 ở lịch sử W5-D không phải nhà đích hiện tại.
+
+- **2026-11-04 (J5F, pano_533 — nguồn và yêu cầu hình ảnh):** quan sát h180 `0.423..1`, near đã sửa
+  floors 2 → 1 (obs 32571); `FP_PIN_V2 field:'floors'` ×15 chỉ tác động phiếu tầng, không kéo màu/trệt/kiểu.
+  Test nguồn tia h180 x0,7 ở <20 m trả floors=1 và đủ đồng thuận; nhà xa 15 tầng giữ nguyên.
+  Compiled snapshot hộp vẫn **2 tầng**. Owner cần **floors=1, tầng trệt cao 3,9 m màu kem trơn**, không dùng
+  module cửa sổ song sắt. Phải kiểm cả dữ liệu đã sinh và ảnh dựng; ánh xạ nguồn xanh chưa sửa runtime.
+
+- **2026-11-04 (J5F, pano_355 — dữ liệu rào còn sai):** bộ lọc kế thừa từ 4f30e5a9 trong `js/parcels.js`
+  nằm ngoài scope sửa mới; vòng này chỉ được khôi phục blob base. Nó xoá cả hai run
+  `(84.98,-257.51)→(98.03,-257.20)` và `(60.70,-258.10)→(83.19,-257.56)` vì midpoint ở vùng khách sạn
+  x[45,92], z[-286,-249], làm mất cả 6,03 m phía bệnh viện. Cắt đúng tại `(92,-257.343)` phải giữ đoạn tới
+  x=98,03 và điểm x=95, z≈-257,272. Test giữ nguyên cả kiểm giao toàn đoạn, rào bệnh viện không liên quan,
+  và điểm x=95; chỉ gắn TODO chờ owner. Nguồn gây lỗi là CAMPUS OSM lấn sân khách sạn (`why='lu'`).
+
+- **2026-11-04 (J5F, bằng chứng host J5 kế thừa):** báo cáo cũ ở
+  `C:/Users/Admin/hp-world-work/jobs-out/J5/J5_REPORT.md`, ảnh/log ở `run-20261104/`, kết luận NO-GO.
+  Báo cáo đó ghi 46 view trước/sau (TIER 3 / RTX 4060), runtime 320 13→2 cây và tám đối chứng
+  28/7/2/14/21/20/17/18; các số này khác fixture Node vì địa hình/footprint/claim. J5F không xác minh lại
+  ảnh host hay suy ra chất lượng từ test Node. Khi owner chụp lại, dùng `cap_win_lock.mjs` + gpulock,
+  tắt traffic bằng `__hp.traffic.setEnabled(false)`, giữ seed/camera/ánh sáng và ghi tier/GPU từng ảnh.
+  Scoring vẫn chờ host; 336/382 thuộc J4 (bàn giao ở lịch sử W5-D), không sửa mapdata trong J5F.
 
 - **2026-10-29 M-RELC G2 follow-up:** FIX-ACT removes the invented bait denominator; both G2 browser harnesses must wait for the actual quantity5 after the purchase receipt, retaining wallet/inventory assertions. FIX-INPUT must wait for the asynchronous startup story to mount before opening its quest menu, so startup cannot hide the menu under test. Keep failed attempts and reruns in separate external evidence directories.
 
@@ -4983,8 +5073,9 @@ Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn;
     cửa mở 0,14 → 0,3 (+G_HOME1) — chỉ nâng texel tối, tắt khi đêm (đã kiểm --gl1). (4) **230 h180 trụ vuông giữa vỉa hè**: herokit
     khách sạn đặt trụ ở D − 0,5 với D = g + 2 ⇒ LẤN g + 1,5 m; mái sảnh W4-C (`hotelCanopy`) nay KHÔNG trụ (công-xon như dot3), mái
     khác trụ ≤ g − 0,4. Program key `fabric_v5fx_`.
-    **CHƯA SỬA (bị chặn):** 331 h90/h180 (mái bạt sọc + quán mở → cửa cuốn xanh: ngõ W5-D dời hình nhà → vân tay quan sát gán lại —
-    b10932 'restaurant/awn 4' → b10944 'shutter/awn 1'), 336 h180/h270 (footprint Google 1 T bờ sông b12354 nay cách camera 4-6 m sau khi
+    **LỊCH SỬ W5-D; cập nhật J5 03/11:** 331 h90/h180 từng đổi mái bạt sọc + quán mở thành cửa cuốn xanh (ngõ dời hình nhà,
+    b10932 'restaurant/awn 4' → b10944 'shutter/awn 1'); v2 ở 3df64070 đã gán restaurant/awn 4, J5 ghim đúng dải quán h090.
+    **BÀN GIAO J4:** 336 h180/h270 (footprint Google 1 T bờ sông b12354 nay cách camera 4-6 m sau khi
     ngõ hẹp; quầy/người ở h0 mất vì ngõ 5,5 m), 382 (way 447 — nửa một chiều KHÔNG TÊN chạy từ ngõ Tam Bạc 383/384 SONG SONG Bến Bính
     576 tới x −228 — nhận ghi đè ngõ 5,5 m của W5-D cả đoạn Bến Bính ⇒ lộ vỉa hè gạch + hàng cây giữa 2 đường nơi ảnh là bãi đất; SỬA ĐÃ
     THỬ: process_osm SPLIT_WAYS thêm `{ at: [-412, -950], x: -401 }` (cắt theo hoành độ tại nút 576/588 — đoạn đông giữ ri 447, đoạn
@@ -5329,7 +5420,8 @@ Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn;
     Sinh lại: collect → process_buildings 2 lần cùng md5 (38f584da). Ảnh (tier 3, 890M, :8801, khoá GPU, traffic off, 1280×634):
     keep/w4_fix (5 pano × 4 hướng + đối chứng 464 h90/h180, 023 h180 — bảng lớn nhà ống GIỮ nguyên; 068/177/401), ghép keep/
     pairs4fix. Kết quả: 046/161/515 hết chồng bảng (dải màu thật); 519 h90 về căn góc như dot3; 533 h180 hết ban công vòm (vẫn 3 T
-    theo 3 quan sát đồng thuận — ảnh thật trông 1 tầng cao, chưa sửa). Cổng: node --check, waterbfs 5/5, check_assets ĐỦ, diag full
+    theo 3 quan sát đồng thuận — cập nhật J5 03/11: nguồn vân tay đã sửa một tầng trệt cao; runtime chờ pipeline nhà/hero,
+    xem nhật ký J5). Cổng: node --check, waterbfs 5/5, check_assets ĐỦ, diag full
     "TẤT CẢ THỰC THỂ OK — 0 lỗi JS" (overlap 1 ở (259,110) có từ W3), diag lite OK, 0 lỗi JS khi chụp.
 - **2026-10-14 (Đ3-W4 TÍCH HỢP)** [ĐỢT 3 WAVE 4 — gộp 3 nhánh lên `dot3` (c24a52e) theo thứ tự A → C → B, `--no-ff`]:
     **Gộp:** W4-A VÂN TAY (`worktree-wf_a4af6823-53d-59`, a926c6d) sạch; W4-C FACADE KIT (`…-53d-2`, 8698668) xung đột 7 khúc
@@ -5913,8 +6005,10 @@ Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn;
     chính diện quảng trường", 214 "nhà điều hành công trường", 224/426 cao ốc "ven quảng trường" từng thành khuôn viên rào);
     loại "mạnh" lưỡng lự có "khách sạn" mà không chữ tường/rào/cổng/sân → khuôn viên KHÔNG rào (356 h270 "bệnh viện/khách
     sạn"). Đổi 6 nhà + 3 dãy tường (quanh (30,−43) và (−1093,115-132)). Rào sắt trước khách sạn 355 h225 KHÔNG do vùng biệt
-    thự mà do lớp đất OSM CAMPUS (khuôn viên Bệnh viện Phụ sản phủ cả mặt tiền khách sạn, `why = 'lu'`, nLu 3/3) — chưa sửa:
-    cần lớp bằng chứng "sân trước thoáng" từ pano (khách sạn/văn phòng không rào) đè lớp đất. KHÔNG làm:
+    thự mà do lớp đất OSM CAMPUS (khuôn viên Bệnh viện Phụ sản phủ cả mặt tiền khách sạn, `why = 'lu'`, nLu 3/3).
+    Cập nhật J5F 04/11: 355 CHƯA SỬA; bộ lọc kế thừa xoá quá biên bệnh viện 6,03 m phải hoàn nguyên blob base.
+    Test compiled mang TODO, giữ nguyên kiểm x=95. Owner cần mask CAMPUS→PLAZA hoặc cắt x=92 giữ phía x=98;
+    thiếu osm_landuse.json thì không sinh dữ liệu, xem recipe đầy đủ trong nhật ký J5F. KHÔNG làm:
     trần vùng → prior Bayes (cố ý theo AUDIT3 ≤ 0,15; nhóm A chấm tốt ở HXH/CCL/ĐTH), chia mesh tường theo ô (thêm draw call > lợi
     81 k tam giác), bộ trệt không biển cho CIVIC/VILLA/PK ≠ 0 (renderer W3-C — cờ dữ liệu đã có). **Số đo lượt 4:** 44.904 → 44.941 nhà (b64 1.519.544 B), 425 → 406 dãy tường (hàng rào sắt 5,21 km, tường rào 0,35, rào tôn
     0,81, tường lô 0,38), 197 → 188 cổng; lúc chạy 366 dãy / 158 cổng / 77 k tam giác / ~40-45 ms. PERF A/B giữ khoá 1 lượt (B A B A,
@@ -6734,7 +6828,9 @@ Lịch 9 trạng thái tất định theo mùa/giờ, nối ClockSync có sẵn;
     trên vòng 2,6 m — màn rễ chạm đất); ảnh 088_h180: hàng xe dừng cách gốc.
     (5) **TREEMAP**: palm 2 ("chỉ cau") chỉ khi KHÔNG vế nào nói cây bóng mát/tán rộng/cây xanh lớn (074 giữ 2); palm 3 = "CAU DẪN
     ĐẦU" (vế đầu chỉ cau, cây bóng mát nêu sau: 062/183/217/218/220/320/322/547/549) → vegAt cây chung nặng 0,5 × cau ⇒ cau ~45%
-    (trước 100% — Hồ Sen 320 thành đại lộ cau; ảnh thật 320 gần như KHÔNG cây — lỗi MẬT ĐỘ, chưa sửa). TUNNEL_STREETS chỉ khớp TÊN
+    (trước 100% — Hồ Sen 320 thành đại lộ cau; J5 đã thêm mask mật độ 13→2 cây trong 40 m; J5F gom thành
+    HOSEN_NO_TREE, fixture Node vẫn đúng 2 cây và giữ nguyên cả 8 đối chứng, xem nhật ký J5F).
+    TUNNEL_STREETS chỉ khớp TÊN
     PHỐ ĐẦU `area` (`^((Đầu|Cuối|Góc) )?([Pp]hố |Đường |P\. )?<tên>`) — "phường Hạ Lý", "Ngõ 80 phố Hạ Lý", "góc giao phố Lý Thường
     Kiệt", "khu Hạ Lý" từng bật vòm (098/100/101/213/252/262/414/530-532/547/549 → 0); nhánh vòm thứ nhất chặn "rải rác/lác đác/
     lưa thưa" (130 "cây xanh lớn rải rác, tán rợp" → 0), KHÔNG chặn "vài cây/một cây" (551 "vài cây cọ trong sân", 123 "một cây bị

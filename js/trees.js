@@ -1014,6 +1014,31 @@ export function plantLocal(parent, lx, lz, kind, o = {}) { Q.push({ kind, parent
 // của 4 hướng chấm = MỌI hướng ⇒ bán kính. Lề phố nay rộng theo phố thật (xsection theo way) nên hố cây đa số ≥ 6 m khỏi
 // camera giữa lòng — chỉ cây sát camera lệch làn/miệng ngõ bị bỏ.
 const PANO_CLEAR = 6;
+
+// Hồ Sen pano_320, reviewed in J5 (03/11/2026): the photographed junction and
+// road approaches are nearly treeless. Local x/z metres; each segment is
+// [ax, az, bx, bz], with an 18 m clearance on either side. The bounds clip the
+// mask to the surveyed approaches, preserving the two sites at z~1038 and
+// pano_322 (z=986.1). panoBlocked shares this rule across street/lane/yard/cell trees.
+const HOSEN_NO_TREE = {
+  bounds: { x0: -100, x1: 55, z0: 1018, z1: 1155 },
+  clearanceM: 18,
+  segments: [
+    [-33, 1069, 13, 1065],
+    [13, 1065, 56, 1053],
+    [-20, 1146, -75, 1062],
+  ],
+};
+function nearHosenNoTree(x, z) {
+  const { bounds, clearanceM, segments } = HOSEN_NO_TREE;
+  if (z < bounds.z0 || z > bounds.z1 || x < bounds.x0 || x > bounds.x1) return false;
+  for (const [ax, az, bx, bz] of segments) {
+    const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2));
+    if ((x - ax - t * dx) ** 2 + (z - az - t * dz) ** 2 <= clearanceM ** 2) return true;
+  }
+  return false;
+}
 // HERO GLB (W2-B): chỉ là "tủ kính" quanh Nhà hát (≤ HERO_SHOW_R) — "thành phố hoa phượng đỏ" — và mỗi lúc chỉ vẽ
 // HERO_MAX cây GLB gần camera nhất trong HERO_R (trước: 57 hero cả dải trung tâm, ≤ 8 cùng lúc → 1,19 M tam giác)
 const OPERA = LM_CENTROID.opera, HERO_SHOW_R = 120, HERO_MAX = 3;
@@ -1031,6 +1056,7 @@ function nearPano(x, z, r) {
 // có view thấy gốc trong ±42° với NHÓM CÂY GẦN phủ góc ±8° và đủ rộng góc cho cây ở khoảng cách đó). Ngoài 6 m: như cũ.
 const _PB = new Map(), _pbStat = {};
 function panoBlocked(x, z) {
+  if (nearHosenNoTree(x, z)) return true;
   if (!nearPano(x, z, PANO_CLEAR)) return false;
   const k = Math.round(x * 4) * 1e6 + Math.round(z * 4);
   let b = _PB.get(k);
