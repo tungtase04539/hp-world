@@ -268,6 +268,22 @@ test('stop invalidates a HELLO already waiting on DB before sessions are frozen'
   assert.equal(closedAtStop, true, 'pending HELLO cannot attach after shutdown begins');
   assert.equal(app.get('sessions').get(player.account.id), null);
   await client.closedP;
+  assert.equal(app.ws.connections, 0, 'terminated pending sockets leave the transport connection set');
+});
+
+test('shutdown closes an unresponsive pre-HELLO socket without leaking it', async (t) => {
+  const state = fixture(t);
+  const app = await startServer({ config: state.config, log: nullLogger, ports });
+  t.after(() => app.stop('test'));
+  const client = await Client.open(`ws://127.0.0.1:${ports.game}/play`);
+  t.after(() => client.ws.terminate());
+  client.ws._socket.pause();
+  let timeout;
+  const stopped = await Promise.race([app.stop('test').then(() => true),
+    new Promise((resolve) => { timeout = setTimeout(() => resolve(false), 10000); })]);
+  clearTimeout(timeout);
+  assert.ok(stopped, 'shutdown does not wait indefinitely for a close handshake');
+  assert.equal(app.ws.connections, 0);
 });
 
 test('an ambiguous older batch cannot replace a newer committed position on retry', async (t) => {

@@ -211,8 +211,15 @@ export function register(app) {
     if (app.has('queue')) app.get('queue').setBlocked(true);
     for (const conn of connections) {
       if (!conn.data?.session) {
-        conn.terminate();
+        const socket = conn.ws;
+        socket?.prependOnceListener?.('close', () => { conn.closed = false; });
+        conn.close(1001, 'shutdown');
         conn.closed = true;
+        if (typeof socket?.terminate === 'function' && typeof socket?.once === 'function') {
+          const timer = setTimeout(() => { try { socket.terminate(); } catch {} }, 100);
+          timer.unref();
+          socket.once('close', () => clearTimeout(timer));
+        }
       }
     }
   });
