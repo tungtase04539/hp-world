@@ -65,7 +65,7 @@ export function initLife(ctx) {
     const z=p.z+(s.seat===0?1:-1),y=(ctx.world.footSurfaceY?.(p.x,z,ctx.pState.pos.y)??ctx.surfaceY(p.x,z,ctx.pState.pos.y))-.44;
     return {x:p.x,z,y,yaw:s.seat===0?Math.PI:0,sit:true};
   });
-  const app={id:'activities',title:{vi:'Hoạt động',en:'Activities'},icon:'assets/uikit/icons/quest.svg',order:35,solo:true,mount};
+  const app={id:'activities',title:{vi:'Hoạt động',en:'Activities'},icon:'activities',order:35,solo:true,mount};
   registerPhoneApp(app,ctx);
   addInteraction(pos=>LIFE_POINTS.filter(p=>p.kind!=='chess'&&near(pos,p,3.5)).map(p=>({kind:'life',d:Math.hypot(pos.x-p.x,pos.z-p.z),label:`<b>E</b> — ${document.documentElement.lang==='en'?'Try this':'Thử việc này'}: ${document.documentElement.lang==='en'?p.en:p.vi}`,run:()=>api.open(p.id)})));
   let lastPoll=0,lastSound=0,lastN4=0,lastWalk=0;let audioContext=null,rhythmMusic=false;

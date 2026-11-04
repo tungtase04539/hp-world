@@ -12,7 +12,7 @@ export function openActivity(id='activities',params={}) {
 let selected = 'activities', mounted = null, target = null, context = null, revision=0;
 const app = {
   id: 'activities', title: { vi: 'Hoạt động', en: 'Activities' },
-  icon: 'assets/uikit/icons/quest.svg', order: 35, solo: true,
+  icon: 'activities', order: 35, solo: true,
   mount(host, ctx, params) { target = appBody(host, 'activities'); context = ctx; show(params); },
   onParams(params) { show(params); },
   unmount() { revision++;mounted?.unmount?.(); mounted = null; target = context = null; },

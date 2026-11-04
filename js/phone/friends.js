@@ -7,7 +7,7 @@ export function registerFriends(registerPhoneApp, contacts) {
   let host,ctx,root,current='friends',selected=null,people=[],prefs={},off=[],groupView,timer;
   const life=lifecycle();
   const back=()=>{if(selected||current!=='friends'){selected=null;current='friends';render();return true;}return false;};
-  const app={id:'friends',title:{vi:'Bạn bè',en:'Friends'},icon:'assets/uikit/icons/phone.svg',order:4,solo:true,unified:true,
+  const app={id:'friends',title:{vi:'Bạn bè',en:'Friends'},icon:'friends',order:4,solo:true,unified:true,
     mount(node,context,params){app.unmount();host=node;ctx=context;life.mount(ctx);off.push(ctx.net?.social?.on?.('friend',()=>{if(!selected)render();}));app.onParams(params);},
     onParams(params={}){selected=null;current=({contacts:'met',together:'together',classmates:'suggestions',groups:'groups'})[params?.tab]||params?.tab||'friends';if(params?.who){detail(params.who);return true;}render();return true;},
     onBack:back,

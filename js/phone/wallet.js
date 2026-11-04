@@ -8,7 +8,7 @@ const pendingByNet = new WeakMap();
 const el = (tag, cls, text) => {const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 export function createWalletApp() {
   let dispose = null, mounted = null;
-  return { id:'wallet',title:{vi:'Ví & cửa hàng',en:'Wallet & shop'},icon:new URL('../../assets/uikit/icons/coin.svg',import.meta.url).href,order:40,solo:true,
+  return { id:'wallet',title:{vi:'Ví & cửa hàng',en:'Wallet & shop'},icon:'wallet',order:40,solo:true,
     mount(container,ctx,params) {
       dispose?.();
       mounted={container,ctx};

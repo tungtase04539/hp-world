@@ -28,7 +28,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     const node=ctx.quest3Content.dialogues?.dialogues.find(d=>d.id==='dialogue.v2.1.3')?.nodes.find(n=>n.text.vi.includes('Trải nghiệm'));
     return node?.text?.[lang()]??'';
   };
-  const unregisterMessage = registerPhoneApp({id:'story-messages',title:{vi:'Linh nhắn',en:'From Linh'},icon:'assets/uikit/icons/chat.svg',order:12,solo:true,mount(host){
+  const unregisterMessage = registerPhoneApp({id:'story-messages',title:{vi:'Linh nhắn',en:'From Linh'},icon:'messages',order:12,solo:true,mount(host){
     const finished = progress().some(p=>p.questId==='story.1.3'&&p.status==='claimed');
     const ps=progress();
     for(const saved of ps){

@@ -83,7 +83,7 @@ export function initHome(game) {
     for(const type of ['keydown','keyup','pointerdown','pointermove','wheel'])panel.addEventListener(type,e=>e.stopPropagation());refreshPeople();
   }
   game.ui?.registerModal?.({blocking:true,isOpen:()=>!!room,close:leave});
-  registerPhoneApp({id:'home',title:{vi:'Nhà',en:'Home'},icon:'assets/uikit/icons/home.svg',order:9,solo:true,
+  registerPhoneApp({id:'home',title:{vi:'Nhà',en:'Home'},icon:'home',order:9,solo:true,
     unmount:()=>{appMount++;},mount:async(target,ctx)=>{
       const host=appBody(target,'house');
       const mountId=++appMount;

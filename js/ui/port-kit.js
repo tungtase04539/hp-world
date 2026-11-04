@@ -1,12 +1,8 @@
 /** Standalone D12a primitives. No game state, network or account mutations. */
-const sprite = new URL('../../assets/uikit/icons.svg', import.meta.url).href;
+import {icon as ui3Icon} from '../ui3/icon.js';
 export function icon(name, label) {
-  if (!/^[a-z][a-z-]*$/.test(name)) throw new TypeError('Invalid icon name');
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.classList.add('pc-icon'); svg.setAttribute('viewBox', '0 0 24 24');
-  if (label) { svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', label); }
-  else svg.setAttribute('aria-hidden', 'true');
-  const use = document.createElementNS(svg.namespaceURI, 'use'); use.setAttribute('href', `${sprite}#pc-${name}`); svg.append(use); return svg;
+  const svg = ui3Icon(name, {label});
+  svg.classList.add('pc-icon'); return svg;
 }
 export function toast(root, message, {error = false, duration = 6000} = {}) {
   let region = root.querySelector('.pc-toasts');
