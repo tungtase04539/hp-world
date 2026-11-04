@@ -1,6 +1,7 @@
 """Immutable CD10 replay; the original seeds, plan, observer and five slots."""
 from common import *
 from traffic_cd9_run import snapshot,jobs,launch
+from source_patch import source_diff
 from concurrent.futures import ThreadPoolExecutor
 import argparse,gzip,subprocess,fcntl
 p=argparse.ArgumentParser();p.add_argument('label');p.add_argument('--revision');p.add_argument('--source');p.add_argument('--kind',choices=['full','headline','harness'],default='full');p.add_argument('--cells');p.add_argument('--seed',type=int);p.add_argument('--walk-queues',action='store_true');p.add_argument('--workers',type=int,default=5)
@@ -14,9 +15,7 @@ with (SOURCES/(a.label+'.snapshot.lock')).open('a+') as snapshot_lock:
         with gzip.open(OUT/a.label/'source.patch.gz','wb') as f:
             baseline=SOURCES/'base-repro'
             if baseline.exists():
-                diff=subprocess.run(['git','diff','--no-index','--',str(baseline/'js'),str(source/'js')],capture_output=True)
-                assert diff.returncode in (0,1),diff.stderr
-                f.write(diff.stdout.replace((str(baseline)+'/').encode(),b'').replace((str(source)+'/').encode(),b''))
+                f.write(source_diff(baseline,source))
             else:f.write(subprocess.check_output(['git','diff',BASE,a.revision or 'HEAD','--','js'],cwd=ROOT))
 queue=jobs(a.label,source,a.kind,a.cells.split(';') if a.cells else None,a.seed)
 if a.walk_queues:

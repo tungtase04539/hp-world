@@ -1,6 +1,7 @@
 """CD10 gates: D is a three-seed mean; whole tests compare actual base names."""
 from common import *
 from traffic_cd9_analyze import read,summary,live_summary,compare as old_compare,key
+from traffic_cd9_tests import compare_runs
 import argparse,json
 
 def compare(a,b):
@@ -12,12 +13,8 @@ def compare(a,b):
 
 def tests(base=BASE_TESTS,final='final-all'):
     a=read(OUT/'tests'/f'{base}.json');b=read(OUT/'tests'/f'{final}.json')
-    old=set(a['failures']);new=set(b['failures'])
-    old_files={r['file'] for r in a['records']};new_files={r['file'] for r in b['records']}
-    r={'base':base,'final':final,'complete':a['complete'] and b['complete'],
-       'new':sorted(new-old),'inherited':sorted(new&old),'resolved':sorted(old-new),
-       'missingBaseFiles':sorted(old_files-new_files),'baseCounts':a['counts'],'finalCounts':b['counts']}
-    r['pass']=r['complete'] and bool(old_files) and not r['new'] and not r['missingBaseFiles'];save(OUT/'analysis/test-comparison.json',r);return r
+    r={'base':base,'final':final,**compare_runs(a,b)}
+    save(OUT/'analysis/test-comparison.json',r);return r
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('mode',choices=['baselines','compare','tests']);p.add_argument('labels',nargs='*');a=p.parse_args()
