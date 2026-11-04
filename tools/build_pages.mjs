@@ -375,7 +375,8 @@ function jsRefs(src) {
     metafile: true, format: 'esm', platform: 'browser', logLevel: 'silent' }).metafile;
   for (const output of Object.values(meta.outputs))
     for (const edge of output.imports) out.push(edge.path);
-  for (const m of s.matchAll(/new\s+URL\(\s*(['"])([^'"\n]+)\1\s*,\s*import\.meta\.url/g)) out.push(m[2]); // Worker/asset
+  // A trailing slash denotes a base URL, not an asset fetched by the caller.
+  for (const m of s.matchAll(/new\s+URL\(\s*(['"])([^'"\n]+)\1\s*,\s*import\.meta\.url/g)) if (!m[2].endsWith('/')) out.push(m[2]); // Worker/asset
   return out;
 }
 function htmlRefs(src) {
@@ -445,10 +446,86 @@ export function soloPage(kind, options = {}) {
   if (!branded) return `<!doctype html><html lang="vi"><head><meta charset="utf-8">${ui3 ? ui3Head() : ''}<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Phố Cảng</title><link rel="icon" href="assets/brand/favicon.png"><link rel="stylesheet" href="css/demo.css"></head><body class="demo-page"><main></main><script type="module">import {renderDemoPage} from './js/demo.js';renderDemoPage('${kind}');</script></body></html>`;
   return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Phố Cảng</title>${brandHead()}${ui3Head()}<link rel="stylesheet" href="css/demo.css"><link rel="stylesheet" href="css/ui3/fonts.css"><link rel="stylesheet" href="css/ui3/brand.css"></head><body class="demo-page"><header><a class="u3-brand-lockup" href="./" aria-label="Phố Cảng — trang đầu"><img src="assets/brand/mark-128.webp" width="72" height="72" alt=""><span class="u3-brand-name">Phố <span>Cảng</span></span></a></header><main></main><script type="module">import {renderDemoPage} from './js/demo.js';renderDemoPage('${kind}');</script></body></html>`;
 }
-export function makeHeaders() {
+export const ASSET_REVALIDATE = 'public, max-age=0, must-revalidate';
+export const AUDIO_IMMUTABLE = 'public, max-age=31536000, immutable';
+
+function headerRules(text) {
+  const rules = []; let rule;
+  for (const line of text.split(/\r?\n/)) {
+    if (!line.trim() || line.trimStart().startsWith('#')) continue;
+    if (!/^\s/.test(line)) { rule = { pattern: line.trim(), values: [], detach: [] }; rules.push(rule); }
+    else if (rule) {
+      const value = line.trim();
+      if (value.startsWith('! ')) rule.detach.push(value.slice(2).trim().toLowerCase());
+      else {
+        const colon = value.indexOf(':');
+        if (colon > 0) rule.values.push([value.slice(0, colon).toLowerCase(), value.slice(colon + 1).trim()]);
+      }
+    }
+  }
+  return rules;
+}
+function matchingHeaderValues(rules, urlPath) {
+  const values = new Map(), detached = new Set();
+  const pathname = urlPath.split(/[?#]/)[0];
+  for (const rule of rules) {
+    const pattern = rule.pattern.split(/(\*|:[A-Za-z_][A-Za-z0-9_]*)/).map(part =>
+      part === '*' ? '.*' : part.startsWith(':') ? '[^/]+' : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('');
+    if (!new RegExp('^' + pattern + '$').test(pathname)) continue;
+    for (const [name, value] of rule.values) {
+      if (!values.has(name)) values.set(name, []);
+      values.get(name).push(value);
+    }
+    for (const name of rule.detach) detached.add(name);
+  }
+  for (const name of detached) values.delete(name);
+  return values;
+}
+
+// Cloudflare combines every matching rule. Keep the underlying values separate
+// for validation: commas inside one Cache-Control value are directives, not rules.
+export function effectiveHeaders(headersText, urlPath) {
+  return Object.fromEntries([...matchingHeaderValues(headerRules(headersText), urlPath)].map(([name, values]) => [name, values.join(', ')]));
+}
+export function releaseHeaderErrors(headersText, plan, audioManifest) {
+  const errors = [], rules = headerRules(headersText), audio = new Map();
+  if (rules.length > 100) errors.push(`Cache-Control: _headers has ${rules.length} rules (maximum 100)`);
+  for (const [i, line] of headersText.split(/\r?\n/).entries())
+    if (line.length > 2000) errors.push(`Cache-Control: _headers line ${i + 1} has ${line.length} characters (maximum 2000)`);
+  for (const entry of audioManifest?.entries || []) for (const variant of ['full', 'lite']) {
+    const meta = entry[variant];
+    if (meta?.path && /^[a-f0-9]{64}$/.test(meta.sha256 || '')) audio.set(meta.path, meta);
+  }
+  for (const file of plan) {
+    if (!/^assets(?:_lite)?\//.test(file.path)) continue;
+    const values = matchingHeaderValues(rules, '/' + file.path).get('cache-control') || [];
+    if (values.length !== 1) errors.push(`Cache-Control: ${file.path} resolves to ${values.length} values (expected 1)`);
+    const isAudio = /^assets(?:_lite)?\/audio\//.test(file.path);
+    const expected = isAudio ? AUDIO_IMMUTABLE : ASSET_REVALIDATE;
+    if (values.length === 1 && values[0] !== expected) errors.push(`Cache-Control: ${file.path} expected ${expected}, got ${values[0]}`);
+    if (isAudio) {
+      const meta = audio.get(file.path);
+      if (!meta || file.content == null) errors.push(`Cache-Control: unverified audio ${file.path} (catalog path + sha256 required)`);
+      else if (Buffer.byteLength(file.content) !== meta.bytes || createHash('sha256').update(file.content).digest('hex') !== meta.sha256)
+        errors.push(`Cache-Control: audio ${file.path} does not match catalog bytes/sha256`);
+    }
+  }
+  return errors;
+}
+
+export function makeHeaders(files) {
   // Không đặt CSP script/connect: game tạo Worker từ Blob (assets.js, landuse.js, roadtex.js), importmap nội tuyến, và nối
   // WebSocket/HTTP tới máy chủ game do người chơi chọn (?server=) — CSP chặt sẽ làm hỏng. Không đặt COEP (chặn tài nguyên
-  // khác origin). GLB/assets_lite: URL trong chế độ Pages luôn kèm ?v=<ASSETS_SHA> (js/assets.js) → cache bất biến an toàn.
+  // khác origin). Asset rules must not overlap: Cloudflare joins duplicate headers.
+  const assetRules = files === undefined ? [
+    '/assets/*', '  Cache-Control: public, max-age=0, must-revalidate',
+    '/assets_lite/*', '  Cache-Control: public, max-age=0, must-revalidate',
+  ] : ['assets', 'assets_lite'].flatMap(root => {
+    const subdirs = [...new Set([...files].filter(file => file.startsWith(root + '/'))
+      .map(file => file.slice(root.length + 1).split('/')).filter(parts => parts.length > 1).map(parts => parts[0]))].sort();
+    return [`/${root}/:name`, '  Cache-Control: ' + ASSET_REVALIDATE,
+      ...subdirs.flatMap(subdir => [`/${root}/${subdir}/*`, '  Cache-Control: ' + (subdir === 'audio' ? AUDIO_IMMUTABLE : ASSET_REVALIDATE)])];
+  });
   return [
     '/*',
     '  X-Content-Type-Options: nosniff',
@@ -457,10 +534,7 @@ export function makeHeaders() {
     '  Cross-Origin-Opener-Policy: same-origin',
     '  Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=(), usb=()',  // mic: thoại Hội/nhóm (quyết định demo 'mic bật')
     '  X-Robots-Tag: noindex, nofollow',
-    '/assets/*',
-    '  Cache-Control: public, max-age=0, must-revalidate',
-    '/assets_lite/*',
-    '  Cache-Control: public, max-age=0, must-revalidate',
+    ...assetRules,
     '/',
     '  Cache-Control: no-cache',
     '/index.html',
@@ -673,11 +747,14 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   }
   plan.push(...glbs);
 
+  const headers = makeHeaders(plan.map(e => e.path));
+  errors.push(...releaseHeaderErrors(headers, plan, audioManifest));
+
   // 3. tệp sinh
   const version = JSON.stringify({ sha, date: date.toISOString().replace(/\.\d{3}Z$/, 'Z') });
   const generated = [
     { path: 'version.json', content: version },
-    { path: '_headers', content: makeHeaders() },
+    { path: '_headers', content: headers },
     { path: '404.html', content: files.includes('assets/brand/mark-128.webp') ? PAGE_404 : (files.includes('js/ui3/theme.js') ? BASIC_404.replace('</head>', ui3Head('/') + '</head>') : BASIC_404) },
     { path: 'robots.txt', content: ROBOTS_TXT },
   ];

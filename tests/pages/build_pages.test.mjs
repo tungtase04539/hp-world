@@ -111,9 +111,11 @@ test('đồ thị tham chiếu: import thiếu → báo; importmap; chú thích 
 });
 
 test('_headers: assets revalidate, index/version.json không cache, không có CSP/COEP làm hỏng Worker/WebSocket', () => {
-  const h = makeHeaders();
-  assert.match(h, /\/assets\/\*\n {2}Cache-Control: public, max-age=0, must-revalidate/);
-  assert.match(h, /\/assets_lite\/\*\n {2}Cache-Control: public, max-age=0, must-revalidate/);
+  const h = makeHeaders(['assets/a.glb','assets_lite/a.glb','assets/audio/a.ogg','assets_lite/audio/a.ogg','assets/brand/a.webp']);
+  assert.match(h, /\/assets\/:name\n {2}Cache-Control: public, max-age=0, must-revalidate/);
+  assert.match(h, /\/assets_lite\/:name\n {2}Cache-Control: public, max-age=0, must-revalidate/);
+  assert.match(h, /\/assets\/audio\/\*\n {2}Cache-Control: public, max-age=31536000, immutable/);
+  assert.match(h, /\/assets_lite\/audio\/\*\n {2}Cache-Control: public, max-age=31536000, immutable/);
   assert.match(h, /\/index\.html\n {2}Cache-Control: no-cache/);
   assert.match(h, /\/version\.json\n {2}Cache-Control: no-store/);
   assert.ok(!/Content-Security-Policy|Cross-Origin-Embedder-Policy/.test(h));
@@ -708,4 +710,15 @@ test('SDK Node instruction strings are not imports; real ws imports are blocked'
     files.set(sdk, source);
     assert.match(checkRefs(files, new Set(files.keys())).missing.join(' '), /bare specifier 'ws'/);
   }
+});
+
+test('REL1 new URL directory bases are not file edges; file URLs and HTML directory links still are', () => {
+  const files = new Map([
+    ['index.html', '<script type="module" src="js/main.js"></script><a href="./missing/">directory</a><a href="./">home</a>'],
+    ['js/main.js', "const a=new URL('../',import.meta.url), b=new URL('./nested/',import.meta.url), c=new URL('./x.js',import.meta.url);"],
+  ]);
+  assert.deepEqual(checkRefs(files, new Set(files.keys())).missing, [
+    'index.html → ./missing/ (missing/index.html) không có trong bản dựng',
+    'js/main.js → ./x.js (js/x.js) không có trong bản dựng',
+  ]);
 });

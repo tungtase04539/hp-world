@@ -247,6 +247,93 @@ export function publishLandmark(scene, meshes, world, { late = false, reduced = 
     if(a<1)raf(frame);else{for(const m of meshes){m.material=m.userData.lmOriginalMaterial;delete m.userData.lmOriginalMaterial;}for(const c of copies.values())c.dispose();}};raf(frame);}
 }
 
+// Static ESM edges only. Tokenize before looking for declarations so quoted
+// examples, templates, comments and compact release syntax cannot confuse us.
+export function workerImportSpecifiers(source) {
+  const tokens = [];
+  let i = 0, previous = '', depth = 0;
+  const parentheses = [];
+  const quoted = quote => {
+    const start = ++i;
+    while (i < source.length) {
+      if (source[i] === '\\') { i += 2; continue; }
+      if (source[i] === quote) { const end = i++; return { start, end, spec: source.slice(start, end) }; }
+      i++;
+    }
+    return { start, end: i, spec: source.slice(start, i) };
+  };
+  const regexStart = previous => !previous || /^(?:[=(:,;[!&|?{}]|return|throw|case|yield|=>|control\))$/.test(previous);
+  const regex = () => {
+    i++; let bracket = false;
+    while (i < source.length) {
+      const c = source[i++];
+      if (c === '\\') { i++; continue; }
+      if (c === '[') bracket = true;
+      if (c === ']') bracket = false;
+      if (c === '/' && !bracket) break;
+    }
+    while (i < source.length && /[a-z]/i.test(source[i])) i++;
+  };
+  const template = () => {
+    i++;
+    while (i < source.length) {
+      if (source[i] === '\\') { i += 2; continue; }
+      if (source[i] === '`') { i++; return; }
+      if (source[i] === '$' && source[i + 1] === '{') {
+        i += 2; let braces = 1, previous = '';
+        while (i < source.length && braces) {
+          const c = source[i];
+          if (/\s/.test(c)) { i++; continue; }
+          if (c === '"' || c === "'") { quoted(c); previous = 'literal'; }
+          else if (c === '`') { template(); previous = 'literal'; }
+          else if (c === '/' && source[i + 1] === '/') { while (i < source.length && source[i] !== '\n') i++; }
+          else if (c === '/' && source[i + 1] === '*') { const end = source.indexOf('*/', i + 2); i = end < 0 ? source.length : end + 2; }
+          else if (c === '/' && regexStart(previous)) { regex(); previous = 'literal'; }
+          else if (/[\w$]/.test(c)) { const start = i++; while (i < source.length && /[\w$]/.test(source[i])) i++; previous = source.slice(start, i); }
+          else { if (c === '{') braces++; if (c === '}') braces--; previous = c; i++; }
+        }
+      } else i++;
+    }
+  };
+  while (i < source.length) {
+    const c = source[i];
+    if (/\s/.test(c)) { i++; continue; }
+    if (c === '/' && source[i + 1] === '/') { while (i < source.length && source[i] !== '\n') i++; continue; }
+    if (c === '/' && source[i + 1] === '*') { const end = source.indexOf('*/', i + 2); i = end < 0 ? source.length : end + 2; continue; }
+    if (c === '"' || c === "'") { tokens.push({ type: 'string', ...quoted(c), depth }); previous = 'literal'; continue; }
+    if (c === '`') { template(); previous = 'literal'; continue; }
+    if (c === '/' && regexStart(previous)) { regex(); previous = 'literal'; continue; }
+    if (/[\w$]/.test(c)) {
+      const start = i++;
+      while (i < source.length && /[\w$]/.test(source[i])) i++;
+      previous = source.slice(start, i); tokens.push({ type: 'word', value: previous, depth }); continue;
+    }
+    if (c === '=' && source[i + 1] === '>') { previous = '=>'; i += 2; continue; }
+    if (c === '(') parentheses.push(/^(?:if|while|for|with|switch|catch)$/.test(previous));
+    if (c === ')' && parentheses.pop()) { previous = 'control)'; i++; continue; }
+    if (c === '}') depth--;
+    tokens.push({ type: 'punct', value: c, depth });
+    if (c === '{') depth++;
+    previous = c; i++;
+  }
+  const result = [];
+  for (let j = 0; j < tokens.length; j++) {
+    const token = tokens[j], next = tokens[j + 1];
+    if (token.depth !== 0 || token.type !== 'word' || !['import', 'export'].includes(token.value) || !next) continue;
+    if (token.value === 'import' && next.type === 'string') { result.push({ start: next.start, end: next.end, spec: next.spec }); continue; }
+    if (token.value === 'import' && ['(', '.'].includes(next.value)) continue;
+    if (token.value === 'export' && !['{', '*'].includes(next.value)) continue;
+    for (let k = j + 1; k < tokens.length; k++) {
+      const current = tokens[k], spec = tokens[k + 1];
+      if (current.depth === 0 && current.value === 'from' && spec?.type === 'string') {
+        result.push({ start: spec.start, end: spec.end, spec: spec.spec }); j = k + 1; break;
+      }
+      if (current.depth === 0 && [';', 'import', 'export'].includes(current.value)) break;
+    }
+  }
+  return result;
+}
+
 async function workerMain() {
   globalThis.__LM_WORKER = true;
   globalThis.window = globalThis;
@@ -289,14 +376,14 @@ async function workerMain() {
     const promise=(async()=>{
       let source=await fetchSource(url);
       if(url.endsWith('/device.js'))source=`export const TIER=${state.tier},LITE=TIER<=1;`;
-      const imports=[...source.matchAll(/^\s*(?:import|export)\s+(?:[^;'"\n]*?\s+from\s*)?(['"])([^'"\n]+)\1/gm)];
-      for(const m of imports.reverse()){
-        const spec=m[2];let target;
+      const imports=workerImportSpecifiers(source);
+      for(const {start,end,spec} of imports.reverse()){
+        let target;
         if(spec==='three')target=new URL('../lib/three.module.js',base).href;
-        else if(spec.startsWith('three/addons/'))target=new URL('../lib/jsm/'+spec.slice(13),base).href;
+        else if(spec.startsWith('three/addons/'))target=await moduleURL(new URL('../lib/jsm/'+spec.slice(13),base).href);
         else if(spec.startsWith('.'))target=await moduleURL(new URL(spec,url).href);
         else throw new Error('lm worker import '+spec);
-        const start=m.index+m[0].lastIndexOf(spec);source=source.slice(0,start)+target+source.slice(start+spec.length);
+        source=source.slice(0,start)+target+source.slice(end);
       }
       return URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
     })();urls.set(url,promise);return promise;

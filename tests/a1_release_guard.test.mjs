@@ -81,15 +81,16 @@ test('build plan checks manifest-injected banned files and intentionally omitted
     write('js/assets.js', `const ASSETS_SHA = '${sha}'; const OVERSIZE = new Set([]); ${ipSource(IP)}`);
     write('js/glbparts.js', 'export const GLB_PART_BYTES = 1024;');
     write('js/lm/registry.js', "export const LM_REPLACES = { nhatho: 'assets/nhatho.glb' };");
-    write('tools/release_ban.json', JSON.stringify(policy));
+    write('tools/release_ban.json', JSON.stringify({ ...policy, ids: [...policy.ids, 'flowerbed_a'], pending: {} }));
     git('add', '.'); git('commit', '-qm', 'code');
     const manifest = { include: [{ glob: 'index.html' }, { glob: 'js/**/*.js' }, { glob: 'assets*/**' }] };
     const clean = planBuild({ repo, manifest });
     assert.deepEqual(clean.errors, []);
     assert.deepEqual(clean.plan.filter(e => e.kind === 'glb').map(e => e.path), ['assets/ordinary.glb', 'assets_lite/ordinary.glb']);
-    for (const url of ['assets/manual_ban.glb', 'assets_lite/manual_ban.glb.part0']) write(url, 'fixture');
+    for (const url of ['assets/manual_ban.glb', 'assets_lite/manual_ban.glb.part0', 'assets_lite/flowerbed_a.glb']) write(url, 'fixture');
     git('add', '.'); git('commit', '-qm', 'inject banned files without references');
     const poisoned = planBuild({ repo, manifest });
+    assert.ok(poisoned.errors.includes('TỪ CHỐI: assets_lite/flowerbed_a.glb bị cấm phát hành (tools/release_ban.json ids)'));
     for (const url of ['assets/manual_ban.glb', 'assets_lite/manual_ban.glb.part0']) assert.ok(poisoned.errors.some(e => e.startsWith(`TỪ CHỐI: ${url} bị cấm phát hành (`)));
 
     // Legacy fixtures must not become an unguarded route when both policy and
@@ -119,6 +120,9 @@ test('check_assets --release refuses an actual unlisted lite part before checkin
 test('current policy locks all copyright IDs and keeps flowerbed pending state consistent with runtime', () => {
   const read = p => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
   const current = JSON.parse(read('tools/release_ban.json'));
+  assert.ok(current.ids.includes('flowerbed_a'));
+  assert.deepEqual(current.pending, {});
+  assert.deepEqual(releaseBanErrors(['assets_lite/flowerbed_a.glb'], releaseBanReasons(read)), ['TỪ CHỐI: assets_lite/flowerbed_a.glb bị cấm phát hành (tools/release_ban.json ids)']);
   for (const id of IP) assert.ok(current.ids.includes(id));
   for (const id of [...IP, ...LM]) assert.ok(!releaseGlbUrls(read).includes(`assets/${id}.glb`));
   // pending chỉ phản ánh tiến độ: còn ghi flowerbed_a thì runtime còn tải nó; khi A5 gộp (không còn tải) pending phải rỗng.
