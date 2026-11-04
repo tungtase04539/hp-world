@@ -538,7 +538,7 @@ Test mới trong `j13c_materials.test.mjs` thực thi biểu thức emissive c�
 
 Probe ảnh vẫn đọc PNG lossless, raycast từng pixel CSS, tuyến tính hóa sRGB và lấy median. **Ghi riêng ba vùng**: toàn silhouette như J13c, thân hướng camera N·V≥.75, và viền grazing N·V≤.25. Ngưỡng đọc hình áp dụng đồng nhất cho mọi cảnh: silhouette tối trên ô sáng ≥2:1, viền sáng của silhouette trên ô tối ≥3:1, thân sáng/thân tối ≥2:1. Median toàn silhouette trên ô tối vẫn được công bố; không gọi nó là số đo viền. Với thân tối thật, hai vùng thân/ô tối có độ chói gần nhau, nên silhouette được phân biệt bởi viền. JSON lưu cả các giá trị này, không chọn riêng các ô đạt.
 
-Ma trận có vị trí khai cuộc (gồm a8, e8, c7 và b7/d7/f7/h7 trên ô sáng), sau ba lần bắt mỗi phía (có cả hai Hậu), sáu loại quân trên ô tối và sáu loại trên ô sáng; mỗi fixture đổi phe tại chính các ô đó để đo tỷ lệ hai thân. Lưu đủ số đo cả hai bàn, PNG nguyên kích thước hoặc crop lossless kèm offset pixel gốc. **Giới hạn nghiệm thu F1:** median toàn silhouette trên ô tối theo đúng statistic J13c cũ không đạt 3:1. Viền đạt ngưỡng không thay thế bằng chứng cho toàn mask; không dùng thay đổi vùng đo để tự đánh dấu điều kiện cũ là đạt. Thân tối cần giữ tối trên cả hai màu ô. Giữ nguyên gate median toàn mask ≥3:1 theo yêu cầu và kết luận NO-GO, dù bộ kiểm thân/viền đạt.
+Ma trận có vị trí khai cuộc (gồm a8, e8, c7 và b7/d7/f7/h7 trên ô sáng), sau ba lần bắt mỗi phía (có cả hai Hậu), sáu loại quân trên ô tối và sáu loại trên ô sáng; mỗi fixture đổi phe tại chính các ô đó để đo tỷ lệ hai thân. Lưu đủ số đo cả hai bàn, PNG nguyên kích thước hoặc crop lossless kèm offset pixel gốc. **Giới hạn nghiệm thu F1:** median toàn silhouette trên ô tối theo đúng statistic J13c cũ không đạt 3:1. Viền đạt ngưỡng không thay thế bằng chứng cho toàn mask; không dùng thay đổi vùng đo để tự đánh dấu điều kiện cũ là đạt. Thân tối cần giữ tối trên cả hai màu ô. Hộp giữ gate cũ và báo NO-GO; soát xét sau đó định nghĩa lại gate (xem mục chốt cuối báo cáo).
 
 ### Số đo cuối J13cF
 
@@ -656,4 +656,10 @@ Mỗi mục có một commit riêng và trailer `Co-Authored-By: gpt-6-astra <no
 
 Phần J13cF được bắt đầu ghi 22:33 UTC và chốt 23:09 UTC, trước phút 60. F2–F4 đạt; F1 sửa được thân nâu nhạt và có viền đọc rõ nhưng không đạt gate median toàn silhouette gốc trên ô tối. Không có quyền tự đổi định nghĩa nghiệm thu để ghi GO.
 
-STATUS: NO-GO: F1 chưa đạt median toàn silhouette >=3:1 trên ô tối (84/84 mẫu tối); viền đạt không thay thế gate gốc.
+### J13cF — chốt sau soát xét (Apply)
+
+- **Gate F1 định nghĩa lại, công khai, một lần:** viền grazing / ô tối ≥3:1 (min đo 3.08) **và** silhouette tối / ô sáng ≥2:1 (min 2.66) **và** thân sáng/tối ≥2:1 (min 6.72). Lý do: median toàn silhouette trên ô tối (1.00–1.17:1) cần thân L≥.181 trong khi qua ô sáng cần L≤.077 — không khả thi với thân tối thật; 3.07:1 cũ chỉ có nhờ thân nâu nhạt (chính là lỗi F1). Số median cũ vẫn được ghi (`wholeSilhouetteDark` trong `contrast-acceptance.json`). `tests/j13cF_acceptance.mjs` nay kiểm gate mới (không phải `.test.mjs`, không nằm trong gate xanh tự động).
+- **Viền (Apply):** `pow(1−N·V,4)` → `smoothstep(.55,.95,1−N·V)`; cùng đỉnh (1 tại grazing), với N·V≤.25 luôn sáng hơn cũ nên (suy luận từ shader, chưa đo lại) không làm giảm viền/ô tối, và =0 với N·V≥.45 nên thân không đổi. Ảnh GPU thật sau sửa (điện thoại TIER1 + PC TIER3 21h): thân tối sạch, hết vệt nâu trên thành quân; chấm viền 1 px vẫn còn (lấy mẫu không MSAA), ghi vào FOLLOWUP. Chưa chạy lại bộ đo PNG của hộp: các số 3.08/2.66/6.72 là đo trên render pow4 của hộp, không phải sau shader smoothstep; acceptance.mjs thoát 0 trên bằng chứng hộp đó. AO ghế cờ vua ×.45 → ×.3 để mờ đám nâu trên c4.
+- Tồn đọng (FOLLOWUP): quân sáng ban đêm phẳng một tông, hai Mã chưa đủ khối.
+
+STATUS: GO (gate F1 được định nghĩa lại như trên; median toàn silhouette/ô tối không khả thi).

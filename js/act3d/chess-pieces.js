@@ -188,9 +188,9 @@ export function createPieceSet({tier=2,capacity=32}={}) {
     shader.vertexShader='varying float vChessDark;\n'+shader.vertexShader;
     shader.vertexShader=shader.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\nvChessDark=0.0;\n#ifdef USE_INSTANCING_COLOR\nvChessDark=1.0-step(.15,dot(instanceColor,vec3(.2126,.7152,.0722)));\n#endif');
     shader.fragmentShader='uniform float chessNight; varying float vChessDark;\n'+shader.fragmentShader;
-    shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=1.0-.4*vChessDark;\nfloat chessRim=pow(1.0-max(dot(normal,normalize(vViewPosition)),0.0),4.0);\ntotalEmissiveRadiance+=chessNight*(vChessDark*vec3(.27,.18,.108)*chessRim+(1.0-vChessDark)*vec3(.08,.06,.035));');
+    shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=1.0-.4*vChessDark;\nfloat chessRim=smoothstep(.55,.95,1.0-max(dot(normal,normalize(vViewPosition)),0.0));\ntotalEmissiveRadiance+=chessNight*(vChessDark*vec3(.27,.18,.108)*chessRim+(1.0-vChessDark)*vec3(.08,.06,.035));');
   };
-  material.customProgramCacheKey=()=> 'chess-night-rim-v2';
+  material.customProgramCacheKey=()=> 'chess-night-rim-v3';
   const object3d=new THREE.Group();object3d.name='Bộ cờ vua gỗ';
   const meshes=[],owners=[],free=[],freeCount=new Uint8Array(6).fill(20),dirty=new Uint8Array(6),colourDirty=new Uint8Array(6),reach=new Float64Array(6);
   const slotType=new Int8Array(capacity).fill(-1),slotInstance=new Int16Array(capacity).fill(-1),poses=new Float32Array(capacity*16);

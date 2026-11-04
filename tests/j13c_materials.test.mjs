@@ -34,8 +34,8 @@ test('J13c AO lease restores city lighting on game switch, every exit and lower 
   try{
     for(const tier of [0,1,2,3]){
       AO.persp.strength=.73;const lease=createBoardAO(tier);lease.gameChanged('chess');
-      assert.equal(AO.persp.strength,tier>=2?.73*.45:.73);
-      lease.gameChanged('chess');assert.equal(AO.persp.strength,tier>=2?.73*.45:.73,'do not compound');
+      assert.equal(AO.persp.strength,tier>=2?.73*.3:.73);
+      lease.gameChanged('chess');assert.equal(AO.persp.strength,tier>=2?.73*.3:.73,'do not compound');
       lease.gameChanged('xiangqi');assert.equal(AO.persp.strength,.73);
       lease.gameChanged('chess');lease.dispose();lease.dispose();assert.equal(AO.persp.strength,.73);
     }
@@ -60,8 +60,9 @@ test('J13c loss tint includes the added night light, after all emissive contribu
 // fill is insufficient. PNG/raycast evidence exercises the actual tone mapper.
 function nightEmission(material,shader,side,facing,grain=.9){
   const vChessDark=side==='dark'?1:0,chessNight=shader.uniforms.chessNight.value;
-  const source=shader.fragmentShader,exponent=Number(source.match(/float chessRim=pow\([^;]+,([\d.]+)\);/)[1]);
-  const chessRim=(1-facing)**exponent;
+  const source=shader.fragmentShader,rimExpression=source.match(/float chessRim=([^;]+);/)[1].replace('max(dot(normal,normalize(vViewPosition)),0.0)',String(facing));
+  const smoothstep=(a,b,x)=>{const t=Math.min(Math.max((x-a)/(b-a),0),1);return t*t*(3-2*t);};
+  const chessRim=Function('smoothstep','pow','return '+rimExpression)(smoothstep,Math.pow);
   const assignment=source.match(/totalEmissiveRadiance\+=([^;]+);/)[1];
   const scale=source.match(/totalEmissiveRadiance\*=([^;]+);/)?.[1]||'1';
   const evaluate=expression=>Function('vChessDark','chessNight','chessRim','return '+expression)(vChessDark,chessNight,chessRim);
