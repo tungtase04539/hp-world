@@ -229,26 +229,33 @@ async function stationary(){
   try{
     await g.cleanUI();await g.pg.addStyleTag({content:'body > :not(#scene){visibility:hidden!important}'});
     for(const d of A.get('distances','700,650,600,550,500').split(',').map(Number)){
-      await g.pg.evaluate(d=>{
+      await g.pg.evaluate(({d,cellX,cellZ})=>{
         const h=__hp,T=h.THREE,c=new T.PerspectiveCamera(62,1280/720,.1,6000);
-        c.position.set(1575,120,450-d);c.lookAt(1575,10,675);c.updateMatrixWorld(true);
-        h.teleport(1575,450-d,0,.05,.1);h.camOcclusion(false);h.camera.copy(c);h._aerialCam=c;h.player.group.visible=false;
-      },d);await stable(g,8000);
-      const state=await g.pg.evaluate(()=>{
-        const h=__hp,T=h.THREE,keys=h.cityx.stats().keys,requested='3,1';
-        const key=keys.includes(requested)?requested:keys.filter(k=>+k.split(',')[0]===3).sort((a,b)=>Math.abs(+a.split(',')[1]-1)-Math.abs(+b.split(',')[1]-1))[0];
+        const x=(cellX+.5)*450,z=cellZ*450-d;
+        c.position.set(x,120,z);c.lookAt(x,10,(cellZ+.5)*450);c.updateMatrixWorld(true);
+        h.teleport(x,z,0,.05,.1);h.camOcclusion(false);h.camera.copy(c);h._aerialCam=c;h.player.group.visible=false;
+      },{d,cellX:+A.get('cell','3,1').split(',')[0],cellZ:+A.get('cell','3,1').split(',')[1]});await stable(g,8000);
+      const state=await g.pg.evaluate(requested=>{
+        const h=__hp,T=h.THREE,keys=h.cityx.stats().keys;
+        const [line,targetZ]=requested.split(',').map(Number);
+        const key=keys.includes(requested)?requested:keys.filter(k=>+k.split(',')[0]===line).sort((a,b)=>Math.abs(+a.split(',')[1]-targetZ)-Math.abs(+b.split(',')[1]-targetZ))[0];
         if(!key)throw Error('No resident cell on requested line');
         const [x,z]=key.split(',').map(Number),c=h._aerialCam;
         const distance=Math.hypot(Math.max(x*450-c.position.x,0,c.position.x-(x+1)*450),Math.max(z*450-c.position.z,0,c.position.z-(z+1)*450));
         const t=Math.max(0,Math.min(1,(700-distance)/200));
+        let textureMask=null;
+        h.scene.traverse(o=>{for(const m of o.material?(Array.isArray(o.material)?o.material:[o.material]):[]){
+          const texture=h.renderer.properties.get(m)?.uniforms?.uCityxMask?.value;
+          if(texture?.image?.data&&texture.image.width===15&&texture.image.height===11)textureMask=texture.image.data[((z+3)*15+x+5)*4]/255;
+        }});
         const points=[];for(const xx of [x*450,(x+1)*450])for(const zz of [z*450,(z+1)*450])for(const yy of [0,30]){const v=new T.Vector3(xx,yy,zz).project(c);points.push([(v.x+1)*640,(1-v.y)*360]);}
         const left=Math.max(0,Math.floor(Math.min(...points.map(p=>p[0])))),top=Math.max(0,Math.floor(Math.min(...points.map(p=>p[1]))));
-        return {key,requested,distance,maskAfter:Math.round(t*t*(3-2*t)*255)/255,maskMethod:'computed from cityx_handoff.js distance formula after 8 s residency',crop:{left,top,width:Math.min(1280-left,Math.ceil(Math.max(...points.map(p=>p[0])))-left),height:Math.min(720-top,Math.ceil(Math.max(...points.map(p=>p[1])))-top)}};
-      });
-      const file=`stationary-${d}.png`;await g.pg.screenshot({path:path.join(dir,file)});
-      result.frames.push({d,file,...state,mask:variant==='before'?1:state.maskAfter,url:g.pg.url(),...await snap(g)});
+        return {key,requested,distance,textureMask,maskAfter:Math.round(t*t*(3-2*t)*255)/255,maskMethod:textureMask===null?'computed from cityx_handoff.js distance formula after 8 s residency':'read uCityxMask byte through renderer material properties; formula also logged',crop:{left,top,width:Math.min(1280-left,Math.ceil(Math.max(...points.map(p=>p[0])))-left),height:Math.min(720-top,Math.ceil(Math.max(...points.map(p=>p[1])))-top)}};
+      },A.get('cell','3,1'));
+      const file=`stationary-${d}.png`;await g.pg.screenshot({path:path.join(dir,file),timeout:45000});
+      result.frames.push({d,file,...state,mask:state.textureMask??(variant==='before'?1:state.maskAfter),url:g.pg.url(),...await snap(g)});
       if(d===600)for(let i=0;i<6;i++){
-        await stable(g,200);const f=`stable-${i}.png`;await g.pg.screenshot({path:path.join(dir,f)});
+        await stable(g,200);const f=`stable-${i}.png`;await g.pg.screenshot({path:path.join(dir,f),timeout:45000});
         const traffic=await g.pg.evaluate(()=>{
           const h=__hp,T=h.THREE,c=h._aerialCam,boxes=[];
           h.scene.updateMatrixWorld(true);

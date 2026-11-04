@@ -34,6 +34,7 @@ async function open(t,time,{cityx=false,rain=false,phone=false,override=false,hl
     initialStorage:{'hp3d.coach.enabled':'false'},
     extra:`&qaTier=${t}&server=off&assetsrc=local&time=${time}&timefreeze=1&weather=${rain?'thunderstorm':'clear'}${cityx?'&cityx=1':''}${hlod?'':'&hlod=0'}`,
     beforeNavigate:async pg=>{
+      pg.setDefaultTimeout(45000);
       pg.on('console',m=>{if(m.type()==='error'||/boot|device|error/i.test(m.text()))startup.push({type:m.type(),text:m.text().slice(0,400)});});
       pg.on('requestfailed',r=>startup.push({type:'requestfailed',url:r.url(),error:r.failure()?.errorText}));
       const diagnostic=setTimeout(async()=>{
@@ -92,7 +93,9 @@ async function install(g){await g.pg.evaluate(()=>{
         const o=hit.object,mat=Array.isArray(o.material)?o.material[hit.face?.materialIndex||0]:o.material;
         let matrix=o.matrixWorld.clone();if(hit.instanceId!==undefined){const m=new T.Matrix4();o.getMatrixAt(hit.instanceId,m);matrix.multiply(m);}
         return {name:o.name,uuid:o.uuid,parent:o.parent?.name,owner:__w1Owner(o),material:mat?.name||mat?.type,alphaTest:mat?.alphaTest,transparent:mat?.transparent,instanceId:hit.instanceId??null,faceIndex:hit.faceIndex,position:new T.Vector3().setFromMatrixPosition(matrix).toArray(),point:hit.point.toArray(),radius:Math.hypot(hit.point.x,hit.point.z),distance:hit.distance,visible:o.visible,materialVisible:mat?.visible,drawn:__w1Drawn(o,mat)};
-      });return {pixel:[x,y],hits,firstDrawn:hits.find(r=>r.drawn&&r.name!=='sky_dome')||null,backgroundRule:'sky_dome is rendered at far depth; its CPU radius is not an occluder'};
+      });
+      for(const hit of hits)hit.shaderRejected=hit.name==='sky_dome'?'sky shader writes far depth':hit.name==='horizon_ground'&&hit.radius<1598&&!h.horizonCity?.stats().coreProxy?'terrain fade is zero inside radius 1598 outside core overview':null;
+      return {pixel:[x,y],hits,firstDrawn:hits.find(r=>r.drawn&&!r.shaderRejected)||null,backgroundRule:'Object visibility is recorded separately from known sky/terrain shader rejection'};
     })};
   };
   window.__w1Near=(radius=3)=>{
@@ -120,7 +123,7 @@ async function snapshot(g){return g.pg.evaluate(()=>new Promise(resolve=>{
 }));}
 async function shot(g,name,extra={}){
   const file=`${name}-t${g.tier}-${g.time===21?'night':'day'}.png`;
-  await g.pg.screenshot({path:path.join(dir,file)});const row={file,pose:g.pose,...extra,...await snapshot(g)};log('frame',g,{file,render:row.render});return row;
+  await g.pg.screenshot({path:path.join(dir,file),timeout:45000});const row={file,pose:g.pose,...extra,...await snapshot(g)};log('frame',g,{file,render:row.render});return row;
 }
 async function ridgePoses(g){return g.pg.evaluate(async()=>{
   const h=__hp,{LM_POLY}=await import('/js/landmark_polys.js'),P=LM_POLY.dinhhk;
@@ -135,13 +138,32 @@ async function ridgePoses(g){return g.pg.evaluate(async()=>{
 });}
 async function rainFrames(g,name){
   const frames={shown:[],hidden:[]},w=1280,h=720;
+  const phase=A.has('rain-phase')?+A.get('rain-phase'):null;
+  if(phase!==null)await g.pg.evaluate(phase=>{
+    const r=__hp.scene.getObjectByName('weather_rain');r.userData.w1Before=r.onBeforeRender;
+    r.onBeforeRender=function(...a){r.userData.w1Before.apply(this,a);r.material.uniforms.uTime.value=phase;};
+    // Supplemental isolation: hold the scene while toggling rain so traffic and
+    // wind cannot masquerade as rain in the shown/hidden difference.
+    const request=window.requestAnimationFrame,cancel=window.cancelAnimationFrame,pending=new Map();let id=0;
+    window.__w1PauseRAF={request,cancel,pending};
+    window.requestAnimationFrame=cb=>{pending.set(--id,cb);return id;};
+    window.cancelAnimationFrame=id=>id<0?pending.delete(id):cancel.call(window,id);
+  },phase);
+  if(phase!==null)await g.pg.waitForTimeout(100);
   try{
   for(let i=0;i<10;i++)for(const show of [true,false]){
-    await g.pg.evaluate(show=>{__hp.scene.getObjectByName('weather_rain').material.visible=show;},show);
+    await g.pg.evaluate(({show,paused})=>{
+      const h=__hp;h.scene.getObjectByName('weather_rain').material.visible=show;
+      if(paused){if(h.post.composer)h.post.composer.render(0);else h.renderer.render(h.scene,h._aerialCam);}
+    },{show,paused:phase!==null});
     await g.pg.waitForTimeout(90);
-    frames[show?'shown':'hidden'].push(await sharp(await g.pg.screenshot()).removeAlpha().raw().toBuffer());
+    frames[show?'shown':'hidden'].push(await sharp(await g.pg.screenshot({timeout:45000})).removeAlpha().raw().toBuffer());
   }
-  }finally{await g.pg.evaluate(()=>{__hp.scene.getObjectByName('weather_rain').material.visible=true;});}
+  }finally{await g.pg.evaluate(()=>{
+    const r=__hp.scene.getObjectByName('weather_rain');r.material.visible=true;
+    if(r.userData.w1Before){r.onBeforeRender=r.userData.w1Before;delete r.userData.w1Before;}
+    const pause=window.__w1PauseRAF;if(pause){window.requestAnimationFrame=pause.request;window.cancelAnimationFrame=pause.cancel;for(const cb of pause.pending.values())requestAnimationFrame(cb);delete window.__w1PauseRAF;}
+  });}
   const med={},lum={};
   for(const [key,arrays]of Object.entries(frames)){
     const rgb=Buffer.alloc(w*h*3),l=new Float32Array(w*h);
@@ -153,23 +175,23 @@ async function rainFrames(g,name){
     await sharp(rgb,{raw:{width:w,height:h,channels:3}}).png().toFile(path.join(dir,`${name}-${key}.png`));
   }
   const rain=[],delta=[],window=[],mask=Buffer.alloc(w*h),rainMask=Buffer.alloc(w*h);
-  // The recorded horizon is conservative for all three street poses. Lamp heads
-  // are excluded by a projected 2 m box around each known weather lamp head.
-  const lampBoxes=await g.pg.evaluate(()=>{const h=__hp,T=h.THREE,c=h._aerialCam;return(h.world.weatherLampHeads||[]).flatMap(v=>{const p=new T.Vector3(v.x,v.y,v.z).project(c);if(p.z<0||p.z>1)return[];const q=new T.Vector3(v.x+1,v.y+1,v.z).project(c);return [{x:(p.x+1)*640,y:(1-p.y)*360,r:Math.max(8,Math.hypot(q.x-p.x,q.y-p.y)*640)}];});});
+  // Project the actual level horizon and exclude the known lamp heads.
+  const lampBoxes=await g.pg.evaluate(()=>{const h=__hp,T=h.THREE,c=h._aerialCam;return(h.world.weatherLampHeads||[]).flatMap(v=>{const p=new T.Vector3(v.x,v.y,v.z).project(c);if(p.z<0||p.z>1)return[];const q=new T.Vector3(v.x+1,v.y+1,v.z).project(c),b={x:(p.x+1)*640,y:(1-p.y)*360,r:Math.max(8,Math.hypot(q.x-p.x,q.y-p.y)*640)};return b.x+b.r>=0&&b.x-b.r<1280&&b.y+b.r>=0&&b.y-b.r<720?[b]:[];});});
+  const horizonY=await g.pg.evaluate(()=>{const h=__hp,c=h._aerialCam,v=c.getWorldDirection(new h.THREE.Vector3());v.y=0;v.normalize().multiplyScalar(100000).add(c.position).project(c);return (1-v.y)*360;});
   for(let p=0;p<w*h;p++){
     const x=p%w,y=Math.floor(p/w),d=lum.shown[p]-lum.hidden[p];
     if(d>8/255){rain.push(lum.shown[p]);delta.push(Math.abs(d));rainMask[p]=255;}
-    if(y>=270&&lum.hidden[p]>=.55&&!lampBoxes.some(b=>Math.hypot(x-b.x,y-b.y)<b.r)){window.push(lum.hidden[p]);mask[p]=255;}
+    if(y>=horizonY&&lum.hidden[p]>=.55&&!lampBoxes.some(b=>Math.hypot(x-b.x,y-b.y)<b.r)){window.push(lum.hidden[p]);mask[p]=255;}
   }
   await sharp(mask,{raw:{width:w,height:h,channels:1}}).png().toFile(path.join(dir,`${name}-windows.png`));
   await sharp(rainMask,{raw:{width:w,height:h,channels:1}}).png().toFile(path.join(dir,`${name}-rain-mask.png`));
-  return {method:'per-pixel Rec.709 median of 10 interleaved shown / hidden frames; delta > 8/255',rainPixels:rain.length,coverage:rain.length/(w*h),rainMedian:rain.length?median(rain):null,contrast:delta.length?delta.reduce((a,b)=>a+b,0)/delta.length:null,windowPixels:window.length,windowMedian:window.length?median(window):null,horizonY:270,lampBoxes};
+  return {method:'per-pixel Rec.709 median of 10 interleaved shown / hidden frames; delta > 8/255',phase,pausedScene:phase!==null,rainPixels:rain.length,coverage:rain.length/(w*h),rainMedian:rain.length?median(rain):null,contrast:delta.length?delta.reduce((a,b)=>a+b,0)/delta.length:null,windowPixels:window.length,windowMedian:window.length?median(window):null,horizonY,lampBoxes};
 }
 async function captures(){
   const report=fs.existsSync(path.join(out,`shots-${variant}.json`))?JSON.parse(fs.readFileSync(path.join(out,`shots-${variant}.json`))):{base,variant,frames:[],runs:[]};
   for(const group of groups)for(const t of tiers)for(const time of group==='yard'?[21]:times){
     if(A.has('resume')&&report.runs.some(r=>r.group===group&&r.tier===t&&new URL(r.url).searchParams.get('time')===String(time)&&!r.errors?.length&&!r.failedResponses?.length))continue;
-    const g=await open(t,time,{cityx:group==='mall',rain:group==='rain',phone:group==='yard'});g.time=time;
+    const g=await open(t,time,{cityx:group==='mall',rain:group==='rain',phone:group==='yard',override:A.has('base-weather')});g.time=time;
     const run={group,tier:g.tier,gpu:g.gpu,url:g.pg.url(),camera:null};
     try{
       if(group==='mall'){await aim(g,poses.mall,14000);report.frames.push(await shot(g,'mall'));}
@@ -188,7 +210,7 @@ async function captures(){
         row.bottom15Luma=sum/n/255;report.frames.push(row);
       }
       if(group==='rain')for(const name of A.get('rain-views','opera,dbp,anbien').split(',')){
-        await aim(g,poses[name]);const row=await shot(g,`rain-${name}`);row.rain=await rainFrames(g,`rain-${name}-t${t}-${time===21?'night':'day'}`);report.frames.push(row);
+        await aim(g,poses[name]);const row=await shot(g,`rain-${name}`);row.rain=await rainFrames(g,`rain-${name}-t${t}-${time===21?'night':'day'}`);report.frames.push(row);save(`shots-${variant}.json`,report);
       }
       save(`shots-${variant}.json`,report);
     }finally{run.camera=g.pose;Object.assign(run,errors(g));report.runs.push(run);save(`shots-${variant}.json`,report);await g.close();}
