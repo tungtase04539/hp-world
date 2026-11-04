@@ -111,9 +111,11 @@ test('đồ thị tham chiếu: import thiếu → báo; importmap; chú thích 
 });
 
 test('_headers: assets revalidate, index/version.json không cache, không có CSP/COEP làm hỏng Worker/WebSocket', () => {
-  const h = makeHeaders();
-  assert.match(h, /\/assets\/\*\n {2}Cache-Control: public, max-age=0, must-revalidate/);
-  assert.match(h, /\/assets_lite\/\*\n {2}Cache-Control: public, max-age=0, must-revalidate/);
+  const h = makeHeaders(['assets/a.glb','assets_lite/a.glb','assets/audio/a.ogg','assets_lite/audio/a.ogg','assets/brand/a.webp']);
+  assert.match(h, /\/assets\/:name\n {2}Cache-Control: public, max-age=0, must-revalidate/);
+  assert.match(h, /\/assets_lite\/:name\n {2}Cache-Control: public, max-age=0, must-revalidate/);
+  assert.match(h, /\/assets\/audio\/\*\n {2}Cache-Control: public, max-age=31536000, immutable/);
+  assert.match(h, /\/assets_lite\/audio\/\*\n {2}Cache-Control: public, max-age=31536000, immutable/);
   assert.match(h, /\/index\.html\n {2}Cache-Control: no-cache/);
   assert.match(h, /\/version\.json\n {2}Cache-Control: no-store/);
   assert.ok(!/Content-Security-Policy|Cross-Origin-Embedder-Policy/.test(h));

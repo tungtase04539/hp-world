@@ -69,7 +69,7 @@ test('release notebook preserves UTF-8 activity names and recent numeric ranges'
 });
 test('public content overrides require QA; netprobe is not published',()=>{
  assert.match(read('js/main.js'),/QUEST3_ON = !!net \|\| \(qaAllowed\(\) &&/);assert.match(read('js/lm/registry.js'),/return qaAllowed\(\) \?/);
- assert.ok(!JSON.parse(read('tools/pages_manifest.json')).include.some(x=>x.glob==='netprobe.html'));assert.doesNotMatch(makeHeaders(),/immutable/);
+ assert.ok(!JSON.parse(read('tools/pages_manifest.json')).include.some(x=>x.glob==='netprobe.html'));assert.doesNotMatch(makeHeaders(['assets/audio/sfx/a.ogg','assets_lite/audio/sfx/a.ogg','assets/brand/a.webp']).replace(/^\/assets(?:_lite)?\/audio\/\*\n  Cache-Control: public, max-age=31536000, immutable\n/gm,''),/immutable/);
 });
 test('SW waits for old tabs then deletes only obsolete hpworld caches',async()=>{
  const handlers={},deleted=[]; let skipped=false;

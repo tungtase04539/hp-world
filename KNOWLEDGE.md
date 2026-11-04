@@ -718,6 +718,8 @@ Quy trình đã kiểm chứng (scratchpad `bake.mjs`, dùng `@gltf-transform/co
 
 ## 5b. Địa danh TỰ DỰNG bằng thủ tục (`js/lm/`, LMPROC — cách làm cho mọi địa danh từ 22/10/2026)
 
+- **REL1 Pages (04/11/2026):** lỗi fallback A11 do import liền dòng/không khoảng trắng sau minify được sửa bằng scanner token static ESM trong `idle_build.js`; cách resolve Three.js/relative/device và builder không đổi. Ba subset Be Vietnam Pro 700 giữ nguyên. Bằng chứng GPU/latency/parity nằm trong báo cáo REL1 ngoài repo; không suy ra hiệu năng từ test Node.
+
 Chuẩn chất lượng = cầu Hoàng Văn Thụ (`js/bridges.js`): tỉ lệ thật từ dữ liệu, hình học sạch, vật liệu canvas tự vẽ, gộp theo
 material, LOD theo TIER, 0 JS mỗi khung. Đợt 1 (8 địa danh GLB gỡ bản quyền) đã gộp — xem §10 "LMPROC gộp đợt 1".
 - **Thêm 1 địa danh** = 1 tệp `js/lm/<tên>.js` (`export default { build(k), suppress? , target? }`) + 1 dòng `LM_MODULES` + 1 mục
@@ -2096,7 +2098,7 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ### Public solo release (REL-SOLO, 2026-10-25)
 `js/solo.js` uses `resolveServer()` (URL > hp3d.server > DEFAULT_SERVER). Without a server, use solo VI/EN copy and hide server feedback, survey and toolbar. About opens from Settings only. Preserve online policy in `js/demo_content_online.js` and source HTML; publicSolo site builds replace the released policy with the solo notice. Birth-year validation uses youngest possible age (2010 blocked in 2026). Start waits for `hp3d:boot-ready`; choosing gender resumes entry automatically.
-`build_pages` rewrites canonical/OG/Twitter and visible hostname from `sites[].url`, selected by targetProject (default haiphong3d); retain email addresses. Future phocang.app builds use their own URL. Assets revalidate including 404s; SW v3 caches GLBs by SHA and waits for old tabs before deleting old caches. Remove netprobe from public allowlist; gate quest3/lmproc on QA hosts.
+`build_pages` rewrites canonical/OG/Twitter and visible hostname from `sites[].url`, selected by targetProject (default haiphong3d); retain email addresses. Future phocang.app builds use their own URL. Assets revalidate including 404s, except catalog audio under `/assets/audio/*` and `/assets_lite/audio/*`: verified bytes/SHA-256, content-hashed URLs and `public, max-age=31536000, immutable`. Non-overlapping rules avoid Cloudflare joining Cache-Control values; unknown subdirectories use the platform default. The buffer loader retries a completed HTTP/size/hash failure once with `cache: reload`, so a cached 404 or old-tab/rollback mismatch can heal without decoding unverified bytes. Throws, aborts and stale/hidden/disposed work never retry. Streamed music decks do not validate hashes; music remains off and their stale/404 cache risk is accepted pending the owner's decision. SW v3 caches GLBs by SHA and waits for old tabs before deleting old caches. Remove netprobe from public allowlist; gate quest3/lmproc on QA hosts.
 
 
 - **CLOUDFLARE (từ 21/10/2026 — repo chuyển RIÊNG TƯ vì `audit/` có 4.408 ảnh Google Street View):** repo riêng tư làm
@@ -2201,6 +2203,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-11-04 REL1 — cache audio:** `makeHeaders(files)` sinh rule một tầng `/:name` và từng thư mục đã phát hành, chỉ `audio/*` immutable; `makeHeaders()` không tham số giữ byte cũ. `effectiveHeaders` ghép mọi rule khớp, nối header trùng bằng dấu phẩy, hỗ trợ detach `! Name`, splat nhiều tầng và placeholder một tầng; không dựa vào detach + set cùng rule. Plan từ chối Cache-Control thiếu/trùng/sai, audio ngoài catalog hoặc sai byte/SHA, >100 rule hoặc dòng >2.000 ký tự. `FileAudio.load` reload tối đa một lần khi HTTP/cỡ/hash sai, giữ dedup/backoff và hủy theo lifecycle. Header/cache browser chỉ là mô phỏng local; production cần chủ dự án kiểm sau deploy, lệnh curl ở báo cáo REL1.
 
 - **2026-11-04 REL1 — import worker trên Pages:** `workerImportSpecifiers` trong `js/lm/idle_build.js` quét token static import/export, bỏ chuỗi/template/comment/regex và dynamic import/import.meta; `moduleURL` thay đúng khoảng specifier, giữ device substitution. Regression đối chiếu esbuild 0.28.2 trên 69 tệp closure cả nguồn và release minify; glob tổng hợp của dynamic import được kiểm riêng. Ba subset Be Vietnam Pro 700 giữ nguyên. Node worker + A11 budget đạt; GPU Pages đang chờ khóa dùng chung, chưa có số đo latency/parity. `tools/qa/rel1_pages_smoke.mjs` dựng QA bằng waiver khớp nguyên văn, kiểm byte/GLB parts, marker qa:true/releasable:false dưới jobs-out/REL1/tmp; qa-base đã dựng bằng tools nền, không dựng lại. Kết quả cuối ở jobs-out/REL1/REL1_REPORT.md.
 

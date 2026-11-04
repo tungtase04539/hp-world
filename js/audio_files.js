@@ -102,12 +102,25 @@ export class FileAudio {
     const timeout = setTimeout(() => controller.abort(), 8000);
     const promise = (async () => {
       try {
-        const response = await this.fetch(this.url(entry), { signal: controller.signal });
-        if (!response.ok) throw Error(`HTTP ${response.status}`);
-        const bytes = await response.arrayBuffer(); this.bytes += bytes.byteLength;
-        if (bytes.byteLength !== metadata.bytes) throw Error('asset size mismatch');
-        const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(v => v.toString(16).padStart(2,'0')).join('');
-        if (hash !== metadata.sha256) throw Error('asset hash mismatch');
+        let bytes;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          if (generation !== this.generation || this.hidden || this.destroyed || controller.signal.aborted) return null;
+          // Only a completed invalid response can be a stale HTTP cache entry.
+          // Fetch/body/digest exceptions go directly to the existing backoff.
+          const response = await this.fetch(this.url(entry), { signal: controller.signal, ...(attempt ? { cache: 'reload' } : {}) });
+          let invalid = !response.ok ? `HTTP ${response.status}` : null;
+          if (response.ok) {
+            bytes = await response.arrayBuffer(); this.bytes += bytes.byteLength;
+            if (bytes.byteLength !== metadata.bytes) invalid = 'asset size mismatch';
+            else {
+              const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(v => v.toString(16).padStart(2,'0')).join('');
+              if (hash !== metadata.sha256) invalid = 'asset hash mismatch';
+            }
+          }
+          if (generation !== this.generation || this.hidden || this.destroyed || controller.signal.aborted) return null;
+          if (!invalid) break;
+          if (attempt) throw Error(invalid);
+        }
         const buffer = await this.decoder.decodeAudioData(bytes);
         const size = buffer.length*buffer.numberOfChannels*4;
         if (generation !== this.generation || this.hidden || this.destroyed || size > estimate) return null;
