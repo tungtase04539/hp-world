@@ -26,6 +26,12 @@ const sCapOf = (h, s0) => (isCoolBrand(h, s0) ? COOL_SAT : sMaxOf(h));
 // mảng LỚN xám-xanh/xanh than TỐI, ít bão hoà (0x2c3e50, 0x33475a… — "tháp kính"/"đế kính" dựng tay, pano_230 h0/h90, 395)
 // = KÍNH: thành vật liệu kính nhà ô (applyCellGlass: đố theo toạ độ thế giới + phản trời), sáng 0,5 — không còn "khối đen"
 const isDarkGlass = (h, s0, l) => { const d = h * 360; return d >= 180 && d <= 250 && s0 >= 0.15 && s0 <= 0.45 && l < 0.38; };
+// Sun-faded ochre, cream, ivory, stone, blush, jade, young green and terracotta.
+// Two neighbouring source colours need not collapse onto the same capped hue.
+export const FACADE_PALETTE = Object.freeze([
+  '#d8b86b', '#d9c979', '#ead9a5', '#f0e7cd', '#a0abb8', '#a69cb0', '#cda6ad', '#cda6a3',
+  '#9fc8bd', '#9bc4c5', '#b7ca91', '#afc5a0', '#b27759', '#ba817a', '#b9b2a1', '#bbb5c2',
+]);
 function guarded(q, THREE) {
   if (_cache.has(q)) return _cache.get(q);
   let out = q;
@@ -41,13 +47,15 @@ function guarded(q, THREE) {
     _cache.set(q, out);
     return out;
   }
-  const s = Math.min(_hsl.s, sCapOf(_hsl.h, _hsl.s)), l = Math.min(L_MAX, Math.max(L_MIN, coolLift(_hsl.h, _hsl.s, _hsl.l)));
-  if (Math.abs(s - _hsl.s) > 0.04 || Math.abs(l - _hsl.l) > 0.04) {
-    out = q.clone();
-    out.color.setHSL(_hsl.h, s, l, THREE.SRGBColorSpace);
-    out.name = (q.name || 'cellmat') + '_pg';
-    out.userData = { ...q.userData, paletteGuard: true };
-  }
+  const source = q.color.getHex(), h = _hsl.h, s0 = _hsl.s, l0 = _hsl.l;
+  let hash = Math.imul(source ^ (source >>> 11), 0x45d9f3b); hash ^= hash >>> 16;
+  const swatch = new THREE.Color(FACADE_PALETTE[(hash >>> 0) % FACADE_PALETTE.length]).getHSL({}, THREE.SRGBColorSpace);
+  const s = Math.min(swatch.s, sMaxOf(swatch.h), sCapOf(h, s0));
+  const l = Math.min(L_MAX, Math.max(L_MIN, coolLift(h, s0, l0 + .12)));
+  out = q.clone();
+  out.color.setHSL(swatch.h, s, l, THREE.SRGBColorSpace);
+  out.name = (q.name || 'cellmat') + '_pg';
+  out.userData = { ...q.userData, paletteGuard: true, facadeSource: source };
   _cache.set(q, out);
   return out;
 }
