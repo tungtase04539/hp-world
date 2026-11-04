@@ -151,8 +151,8 @@ export function installPhoneApps() {
   },onParams:mapDestination,unmount(){closeMap();}});
   configurePhoneCalls(callScreen);
   registerFriends(registerPhoneApp,{entries,taskHint,callNearbyMoto,setDestination,callScreen});
-  registerPhoneApp({id:'contacts',title:{vi:'Danh bạ',en:'Contacts'},icon:icon('friends'),order:2,solo:true,mount:contacts});
-  registerPhoneApp({id:'community',title:{vi:'Chơi cùng bạn',en:'Play together'},icon:icon('friends'),order:3,solo:false,mount(host,ctx){
+  registerPhoneApp({id:'contacts',title:{vi:'Danh bạ',en:'Contacts'},icon:icon('user'),order:2,solo:true,mount:contacts});
+  registerPhoneApp({id:'community',title:{vi:'Chơi cùng bạn',en:'Play together'},icon:icon('chat-pair'),order:3,solo:false,mount(host,ctx){
     host.replaceChildren();add(host,'h2',tr(ctx,'Chơi cùng bạn','Play together'));
     for(const [selector,vi,en] of [['.pc-platform-launch','Nhóm, thư & tin mới','Party, mail & news'],['#voiceToggle','Trò chuyện bằng giọng nói','Voice chat']]){
       const target=document.querySelector(selector);if(target)button(host,tr(ctx,vi,en),()=>{ctx.close();target.click();});

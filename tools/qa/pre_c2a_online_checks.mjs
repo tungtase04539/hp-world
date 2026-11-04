@@ -14,7 +14,7 @@ export async function onlineChecks(g,pg,result){
   }
   for(const p of pages)await p.evaluate(async()=>{
     const r=await import('./js/phone/registry.js');
-    const remove=r.registerPhoneApp({id:'qa-probe',title:{vi:'QA'},icon:'assets/uikit/icons/quest.svg',solo:false,mount(host,ctx){window.preC2aContext=ctx;}});
+    const remove=r.registerPhoneApp({id:'qa-probe',title:{vi:'QA'},icon:'flag',solo:false,mount(host,ctx){window.preC2aContext=ctx;}});
     r.openPhone('qa-probe');r.closePhone();remove();
   });
   const check=async(name,fn)=>{

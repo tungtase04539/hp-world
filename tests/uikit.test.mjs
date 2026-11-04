@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
+import {ICON_NAMES, resolveIconName, LEGACY_ICON_MAP} from '../js/ui3/icon.js';
 const tokens=JSON.parse(read('assets/uikit/tokens.json'));
 const lum=hex=>{const c=hex.slice(1).match(/../g).map(s=>parseInt(s,16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);return c[0]*.2126+c[1]*.7152+c[2]*.0722;};
 const contrast=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
@@ -10,9 +11,16 @@ test('semantic foreground/background pairs meet AA normal text',()=>{
  for(const [fg,bg] of [['cream','deep'],['cream','panel'],['muted','panel'],['cream','red'],['deep','sun'],['success','panel'],['warning','panel'],['error','panel']])assert.ok(contrast(c[fg],c[bg])>=4.5,`${fg}/${bg}: ${contrast(c[fg],c[bg])}`);
  for(const bg of ['deep','panel'])assert.ok(contrast(c.line,c[bg])>=3);
 });
-test('all published icon IDs are unique, standalone and available in sprite',()=>{
- const names=JSON.parse(read('assets/uikit/icons.json')),sprite=read('assets/uikit/icons.svg');assert.equal(new Set(names).size,names.length);assert.ok(names.length>=60);
- for(const name of names){const s=read(`assets/uikit/icons/${name}.svg`);assert.match(s,/viewBox="0 0 24 24"/);assert.match(s,/stroke-width="1.8"/);assert.ok(sprite.includes(`id="pc-${name}"`));assert.doesNotMatch(s,/<script|<image|data:|https?:\/\/(?!www.w3.org)/);}
+test('all published UI3 IDs and port-kit aliases use the shared themed sprite',()=>{
+ const manifest=JSON.parse(read('assets/ui3/icons.json')),sprite=read('assets/ui3/icons.svg');
+ const symbols=[...sprite.matchAll(/<symbol\b([^>]*)>(.*?)<\/symbol>/gs)];
+ assert.deepEqual(manifest.icons.map(i=>i.name),ICON_NAMES);
+ assert.equal(new Set(ICON_NAMES).size,ICON_NAMES.length);assert.equal(symbols.length,ICON_NAMES.length);
+ for(const name of [...ICON_NAMES,...Object.keys(LEGACY_ICON_MAP)]){
+  const symbol=symbols.find(m=>m[1].includes(`id="u3-${resolveIconName(name)}"`));assert.ok(symbol,name);
+  assert.match(symbol[1],/viewBox="0 0 24 24"/);assert.match(symbol[1],/stroke-width="1.75"/);assert.match(symbol[1],/stroke="currentColor"/);
+ }
+ assert.doesNotMatch(sprite,/<text\b|<script|<image|data:|https?:\/\/(?!www.w3.org)/);
 });
 test('illustration registry has every size and stable relative files',()=>{
  const arts=JSON.parse(read('assets/uikit/art.json'));assert.equal(arts.filter(a=>a.id.startsWith('C_job')).length,8);

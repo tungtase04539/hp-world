@@ -52,8 +52,11 @@ test('corrupted or duplicate bindings recover to unique reserved keys',()=>{
   }
 });
 test('ordinary SVG artwork never contains notification dot',()=>{
-  for(const name of JSON.parse(fs.readFileSync('assets/uikit/icons.json','utf8')))
-    assert.doesNotMatch(fs.readFileSync(`assets/uikit/icons/${name}.svg`,'utf8'),/cx="20" cy="4" r="1.5"/);
+  const sprite=fs.readFileSync('assets/ui3/icons.svg','utf8');
+  for(const {name} of JSON.parse(fs.readFileSync('assets/ui3/icons.json','utf8')).icons){
+    const symbol=new RegExp(`<symbol id="u3-${name}"[^>]*>(.*?)<\\/symbol>`,'s').exec(sprite);
+    assert.ok(symbol,name);assert.doesNotMatch(symbol[1],/cx="20" cy="4" r="1.5"/,name);
+  }
 });
 test('new HUD release content stays inside the explicit Pages policy',()=>{
   const rules=compileRules(JSON.parse(fs.readFileSync('tools/pages_manifest.json','utf8')));

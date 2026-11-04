@@ -4,7 +4,7 @@ export const PHONE_APPS = Object.freeze([
   ['quests','Nhiệm vụ','Quests','flag','accent'],
   ['messages','Tin nhắn','Messages','messages','green'],
   ['friends','Bạn bè','Friends','friends','sun'],
-  ['wallet','Ví & cửa hàng','Wallet & shop','shop','sun'],
+  ['wallet','Ví & cửa hàng','Wallet & shop','wallet','sun'],
   ['tour-stamps','Sổ tem','Stamp book','stamp','accent'],
   ['talents','Thiên phú','Talents','talent','teal'],
   ['club','Hội','Club','club','green'],

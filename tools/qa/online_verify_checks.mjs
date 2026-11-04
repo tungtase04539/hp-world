@@ -9,7 +9,7 @@ export async function onlineChecks(pages,fixture){
   await p.evaluate(async()=>{
    for(const d of document.querySelectorAll('dialog[open]'))d.close();
    const r=await import('./js/phone/registry.js');
-   const remove=r.registerPhoneApp({id:'online-verify-probe',title:{vi:'QA'},icon:'assets/uikit/icons.svg',solo:false,mount(host,ctx){window.onlineVerifyContext=ctx;}});
+   const remove=r.registerPhoneApp({id:'online-verify-probe',title:{vi:'QA'},icon:'flag',solo:false,mount(host,ctx){window.onlineVerifyContext=ctx;}});
    r.openPhone('online-verify-probe');r.closePhone();remove();
   });
  }

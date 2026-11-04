@@ -35,7 +35,7 @@ try{
   pages.push(p);p.setDefaultTimeout(12000);
   await p.waitForFunction(()=>__hp.net.status().conn==='live',null,{timeout:45000});await p.waitForTimeout(1300);
   await p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();[...document.querySelectorAll('#story3-panel button')].find(b=>/^(Đóng|Close)$/.test(b.textContent.trim()))?.click();document.querySelector('[data-coach="resident.later"]')?.click();});
-  await p.evaluate(async()=>{const r=await import('/js/phone/registry.js');const remove=r.registerPhoneApp({id:'qa-mp-probe',title:{vi:'QA'},icon:'assets/uikit/icons/quest.svg',solo:false,mount(host,ctx){window.qaMpContext=ctx;}});r.openPhone('qa-mp-probe');r.closePhone();remove();});
+  await p.evaluate(async()=>{const r=await import('/js/phone/registry.js');const remove=r.registerPhoneApp({id:'qa-mp-probe',title:{vi:'QA'},icon:'flag',solo:false,mount(host,ctx){window.qaMpContext=ctx;}});r.openPhone('qa-mp-probe');r.closePhone();remove();});
   report['client'+(i+1)]=await p.evaluate(()=>({tier:__hp.tier,gpu:__hp.gpu,status:__hp.net.status(),position:{x:__hp.pState.pos.x,z:__hp.pState.pos.z}}));
   await shot(p,'client-'+(i+1));
  }

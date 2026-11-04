@@ -1084,7 +1084,7 @@
     },
     {
       "name": "mic",
-      "source": "assets/uikit/icons/mic.svg",
+      "source": "History: project-owned D12a mic glyph, migrated to UI3 before A14; original in Git history.",
       "sha256": "4fdd669bfda2a8b1a6a0ed7b48313a079d145ac40c1822af76a55df93ea3d174",
       "normalization": [
         "Existing project glyph absent from the 32 design screens; keep geometry, remove two-tone paint, use UI3 stroke."
@@ -1092,7 +1092,7 @@
     },
     {
       "name": "bell",
-      "source": "assets/uikit/icons/bell.svg",
+      "source": "History: project-owned D12a bell glyph, migrated to UI3 before A14; original in Git history.",
       "sha256": "fb8be901c259623555b1325ed9c350bc8fc25a8159d95fb25e8c8e8ed8a0c9a9",
       "normalization": [
         "Existing project glyph absent from the 32 design screens; keep geometry, remove two-tone paint, use UI3 stroke."
@@ -1100,7 +1100,7 @@
     },
     {
       "name": "cloud",
-      "source": "assets/uikit/icons/cloud.svg",
+      "source": "History: project-owned D12a cloud glyph, migrated to UI3 before A14; original in Git history.",
       "sha256": "aceb207cec89f7b7f1a8916bdfcc4a94502f2563c4663c224007cf68f043aa2a",
       "normalization": [
         "Existing project glyph absent from the 32 design screens; keep geometry, remove two-tone paint, use UI3 stroke."
@@ -1108,7 +1108,7 @@
     },
     {
       "name": "rain",
-      "source": "assets/uikit/icons/rain.svg",
+      "source": "History: project-owned D12a rain glyph, migrated to UI3 before A14; original in Git history.",
       "sha256": "de2fedeb15fa576528aa9e1fef0871734191ed37162a6b31f22fd786f7ac9b69",
       "normalization": [
         "Existing project glyph absent from the 32 design screens; keep geometry, remove two-tone paint, use UI3 stroke."
@@ -1116,7 +1116,7 @@
     },
     {
       "name": "fog",
-      "source": "assets/uikit/icons/fog.svg",
+      "source": "History: project-owned D12a fog glyph, migrated to UI3 before A14; original in Git history.",
       "sha256": "02203149f623325470637f5f628ff57d8704cfe555e8dac0ffdfbc8b96b2152f",
       "normalization": [
         "Existing project glyph absent from the 32 design screens; keep geometry, remove two-tone paint, use UI3 stroke."
@@ -1124,7 +1124,7 @@
     },
     {
       "name": "storm",
-      "source": "assets/uikit/icons/storm.svg",
+      "source": "History: project-owned D12a storm glyph, migrated to UI3 before A14; original in Git history.",
       "sha256": "6f23adb0cabee0ea25b4c579c8cbea0d6171efa23f5e46be0c1b45d12b327a64",
       "normalization": [
         "Existing project glyph absent from the 32 design screens; keep geometry, remove two-tone paint, use UI3 stroke."
@@ -1132,7 +1132,7 @@
     },
     {
       "name": "minus",
-      "source": "assets/uikit/icons/minus.svg",
+      "source": "History: project-owned D12a minus glyph, migrated to UI3 before A14; original in Git history.",
       "sha256": "0ba809f096405f5126f5c4e7fc1248ac28bf343eae7e422e69b4ee1830da4137",
       "normalization": [
         "Existing project glyph absent from the 32 design screens; keep geometry, remove two-tone paint, use UI3 stroke."
@@ -1140,7 +1140,7 @@
     },
     {
       "name": "trophy",
-      "source": "assets/uikit/icons/trophy.svg",
+      "source": "History: project-owned D12a trophy glyph, migrated to UI3 before A14; original in Git history.",
       "sha256": "e4c2f13fe8351868da23efeded5393fd05d86eda25423fa3a69770d0d8ca6c2a",
       "normalization": [
         "Existing project glyph absent from the 32 design screens; keep geometry, remove two-tone paint, use UI3 stroke."
@@ -1148,7 +1148,7 @@
     },
     {
       "name": "anchor",
-      "source": "assets/uikit/icons/anchor.svg",
+      "source": "History: project-owned D12a anchor glyph, migrated to UI3 before A14; original in Git history.",
       "sha256": "9faea5dc8339c83d15a553ebb16eaf65bc6b81dafeafad6c2cc76742cafd05a2",
       "normalization": [
         "Existing project glyph absent from the 32 design screens; keep geometry, remove two-tone paint, use UI3 stroke."
@@ -1156,7 +1156,7 @@
     },
     {
       "name": "eye-off",
-      "source": "assets/uikit/icons/eye-off.svg",
+      "source": "History: project-owned D12a eye-off glyph, migrated to UI3 before A14; original in Git history.",
       "sha256": "30b73e2f0064251f275f44ba0254c69327d375584e38fe38ab27ee15196e788e",
       "normalization": [
         "Existing project glyph absent from the 32 design screens; keep geometry, remove two-tone paint, use UI3 stroke."
@@ -1164,7 +1164,7 @@
     },
     {
       "name": "fullscreen",
-      "source": "assets/uikit/icons/fullscreen.svg",
+      "source": "History: project-owned D12a fullscreen glyph, migrated to UI3 before A14; original in Git history.",
       "sha256": "9ab73320dfd89e1f1460bd01b98621846910cd70b554c1855354a0b8e8784527",
       "normalization": [
         "Existing project glyph absent from the 32 design screens; keep geometry, remove two-tone paint, use UI3 stroke."
@@ -1178,6 +1178,21 @@
       "normalization": [
         "Centre the 24x20 glyph in the standard 24x24 symbol without changing its paths."
       ]
+    },
+    {
+      "name": "group-route",
+      "source": "Project-owned A14F geometry; authored directly for the UI3 sprite.",
+      "sha256": "43943e0402919277e7683d3ae86a5ba07a62c7dd5e202de8c2420d1bcbe28e3e"
+    },
+    {
+      "name": "clap",
+      "source": "Project-owned A14F geometry; authored directly for the UI3 sprite.",
+      "sha256": "4d55ca5e932c0e23e644428dcf389fc0ec4195c1e6f03c3364da9ba884917234"
+    },
+    {
+      "name": "chair",
+      "source": "Project-owned A14F geometry; authored directly for the UI3 sprite.",
+      "sha256": "75f3e0b9000a871df0e97c193c9ab3684f7f71099e9edf6e799fe39174c8b08d"
     }
   ],
   "legacyAliases": {
@@ -1233,9 +1248,9 @@
     "vehicle-exit": "logout",
     "emote": "smile",
     "wave": "wave",
-    "seat": "sofa",
+    "seat": "chair",
     "tea": "tea",
-    "applause": "wave",
+    "applause": "clap",
     "merit": "star",
     "ticket": "receipt",
     "flag": "flag",
@@ -1263,8 +1278,8 @@
     "vehicle-enter": "scooter",
     "vehicle-exit": "logout",
     "emote": "smile",
-    "seat": "sofa",
-    "applause": "wave",
+    "seat": "chair",
+    "applause": "clap",
     "merit": "star",
     "ticket": "receipt",
     "eye-off": "eye-off",
