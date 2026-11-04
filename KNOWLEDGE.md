@@ -8,6 +8,8 @@
 
 ## 2026-11-04 A9 — tán cây dày và atlas lá gọn
 
+> Đã được A9F (mục đầu file) thay thế: NO-GO dưới đây là lịch sử, A9F đạt GO.
+
 - `js/trees.js`: atlas tự vẽ 24 ô, đóng kín 8×4 đơn vị (8 ô lá rộng hai đơn vị, 16 ô còn lại vuông); TIER 2–3 **2048×1024**, TIER 0–1 **1024×512**. Vẽ từng ô ở 512² rồi thu xuống, nền nhiều chùm lá thùy có sắc sáng/tối; giữ lá kép phượng, hoa thị bàng và lá thuôn sấu. Không dùng ảnh ngoài. BARK/WASH vẫn liền nhau để shader quét vôi giữ đúng UV.
 - Tán bóng mát đặt sàn giữ cụm 0,96–0,97 theo loài; đó là tỷ lệ cụm, **không phải độ phủ pixel**. Mục tiêu độ phủ 70% đo riêng ở 20 m bằng mặt nạ lá / bao lồi của lá nhìn thấy, ba phương vị và mọi biến thể. Khoảng trống giữa tàu cau/cọ hoặc giữa các đĩa cây thế cần ghi riêng, không coi là lỗi lá rơi. Bàng giữ tầng qua thẻ rộng thấp, phượng tán dù, sấu vòm cao; pháp tuyến liên tục qua thẻ để không thành đĩa sáng/tối. Không sửa hàng đợi, loài, mật độ vị trí, hành lang Hồ Sen hay dữ liệu J5.
 - TIER 0–1 giữ 61% ngân sách cụm, gộp tán trên thẻ lớn hơn theo `sqrt(1/CARD_Q)`; cành/gió/hoa theo lịch và impostor cũ vẫn dùng chung hệ. Cau dùng 17/21 tàu ở TIER thấp/cao, cọ 19/28 lá quạt 270° (ô cũ chỉ vẽ khoảng 151° dù comment ghi 300°); giữ dáng tàu cong và cuống, tăng phần lá chứ không đổi vị trí. Đếm cụm theo thành phần liên thông của hình học lá: một tàu cau gồm nhiều quad vẫn là một cụm. Kiểm tổng tam giác bằng toàn bộ vị trí của fixture J5, trần +5% so snapshot hộp 4f7f7be.
