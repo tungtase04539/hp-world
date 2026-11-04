@@ -130,7 +130,7 @@ test('A18F real VI + EN landmarks/NPCs/boards/mall and 180 distinct keys fit one
     });
     assert.equal(labels.length * 2, 136, 'all real calls in both languages, before deduplication');
     assert.equal(atlas.stats().labels, 180);
-    assert.equal(atlas.stats().capacity, 195);
+    assert.ok(atlas.stats().capacity >= 180, 'F1.1: at least 160 cells, probe keeps 180 distinct keys');
     assert.equal(atlas.stats().overflowSprites, 0);
     assert.ok(atlas.stats().used.count <= atlas.stats().capacity);
     assert.equal(new Set(sprites.map((s) => s.material.map)).size, 1);
@@ -260,5 +260,28 @@ test('A18F text fits independently of requested size, ellipsis preserves whole g
     const mall = atlas.makeSprite('Trung tâm thương mại', { size: 99999 });
     assert.ok(mall.userData.labelEntry.size <= 32);
     assert.equal(mall.userData.labelOverflow, false);
+  } finally { env.restore(); }
+});
+
+test('A18F EN two-hour notice boards fit whole in a wide 4:1 cell, no ellipsis', async () => {
+  const env = installDOM();
+  try {
+    const atlas = createWorldLabelAtlas(fakeThree());
+    await atlas.ready;
+    const st = atlas.stats();
+    assert.ok(st.cells.wide && st.cells.wide.w / st.cells.wide.h === 4);
+    assert.ok(st.capacity >= 160);
+    const boards = realLabels().filter((n) => n.kind === 'board');
+    assert.ok(boards.some((b) => /opens [0-9]{2}:00, [0-9]{2}:00/.test(b.name.en)), "a two-hour EN board exists");
+    for (const board of boards) for (const lang of ['vi', 'en']) {
+      const e = atlas.makeSprite(board.name[lang], { size: board.size }).userData.labelEntry;
+      assert.equal(e.displayText, board.name[lang].normalize('NFC'), `${board.name[lang]} must not be truncated`);
+      assert.ok(e.size >= WORLD_LABEL_MIN_FONT_SIZE);
+      assert.equal(e.rect.w / e.rect.h, 4);
+    }
+    // a short label never wastes a wide cell while small cells remain
+    assert.equal(atlas.makeSprite('Rạp').userData.labelEntry.rect.w, st.cells.small.w);
+    assert.equal(atlas.stats().overflowSprites, 0);
+    assertDisjoint(atlas.packer.rects, st.size);
   } finally { env.restore(); }
 });

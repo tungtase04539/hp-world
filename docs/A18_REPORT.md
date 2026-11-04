@@ -91,3 +91,9 @@ Màu token ngày/đêm và hairline đã được kiểm chức năng/ảnh tron
 Checkpoint **`fda6731`** được tạo lúc 02:10 UTC (phút 22, trước mốc 40 phút), sau khi code/test/boot TIER 1 đã đạt. Commit kết thúc bổ sung báo cáo và kết quả TIER 3/DPR3; không đổi code đã được kiểm. Phạm vi diff so snapshot `d180cb6`: đúng bốn tệp được phép. Không push/deploy.
 
 STATUS: GO
+
+
+## Vòng sửa A18F-R1 (rà soát art)
+
+- Medium (đã sửa): bảng tin EN hai khung giờ bị cắt “…” ở ô 352×88. Thêm lớp ô rộng 504×126 (4:1, 8 ô, chỉ atlas ≥1024²); chuỗi không vừa ô lớn ở sàn 22 px dùng ô rộng trước, ô nhỏ cuối cùng. Dung lượng 195 → 185 (vẫn ≥160, kiểm thử 180 khoá không tràn). Test mới: mọi boardName thật VI/EN hiện đủ, không ellipsis, ô 4:1.
+- Low (chấp nhận, không sửa): nhãn cận cảnh trên điện thoại DPR3 hơi mềm (ô 352×88 phóng ≈2,5×). Tăng raster cần siêu mẫu (ô lớn hơn) mà kích thước chữ trong thế giới tỉ lệ nghịch với độ rộng ô, nên đổi cả bố cục nhãn; ngân sách 2048² không đủ cho ≥160 ô ở độ phân giải gấp đôi. Để ngoài phạm vi, độ tương phản/dấu vẫn đạt.

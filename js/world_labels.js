@@ -182,18 +182,26 @@ function readTextMetrics(ctx, text, size, family) {
   return { width, height: Math.max(size * 1.08, ascent + descent) };
 }
 
-// Two fixed 4:1 geometries keep caller scale overrides isotropic. At 2048²,
-// ten rows of (5 large + 1 small), then 17 rows of 8 small = 196 cells.
-// Reserve one small cell for overflow: 50 long + 145 short labels, with either
-// pool able to borrow from the other. Long text in a borrowed small cell uses
-// the same 22 px floor / grapheme-safe ellipsis policy.
+// Three fixed 4:1 geometries keep caller scale overrides isotropic. At 2048²:
+// two shelves of 4 wide cells (504x126, for the longest two-clause strings such
+// as EN notice boards), then rows of (5 large + 1 small), then rows of small.
+// One small cell is reserved for overflow. Every pool may borrow from the
+// others; text that still does not fit uses the 22 px floor / grapheme-safe
+// ellipsis policy. Wide cells exist only on atlases >= 1024 px.
 function labelCells(packer) {
   const gap = packer.padding * 2;
   const smallW = Math.min(240, Math.floor((packer.size - gap) / 4) * 4);
   const small = { w: smallW, h: smallW / 4 };
   const large = { w: 352, h: 88 };
+  const wideW = Math.min(504, Math.floor((packer.size - gap) / 4) * 4);
+  const wide = packer.size >= 1024 ? { w: wideW, h: wideW / 4 } : null;
+  if (wide) {
+    const wideColumns = Math.floor(packer.size / (wide.w + gap));
+    for (let y = 0; y < 2; y++) for (let x = 0; x < wideColumns; x++) packer.place(wide.w, wide.h);
+  }
   const columns = Math.floor(packer.size / (large.w + gap));
-  const rows = Math.floor(packer.size * 0.45 / (large.h + gap));
+  const used = wide ? 2 * (wide.h + gap) : 0;
+  const rows = Math.floor((packer.size * 0.45 - used) / (large.h + gap));
   const tail = Math.floor((packer.size - columns * (large.w + gap)) / (small.w + gap));
   if (columns) for (let y = 0; y < rows; y++) {
     for (let x = 0; x < columns; x++) packer.place(large.w, large.h);
@@ -202,7 +210,7 @@ function labelCells(packer) {
   while (packer.place(small.w, small.h)) { /* fill the remaining shelves */ }
   const cells = [...packer.rects];
   for (const rect of cells) packer.release(rect);
-  return { small, large, capacity: Math.max(0, cells.length - 1) };
+  return { small, large, wide, capacity: Math.max(0, cells.length - 1) };
 }
 
 const graphemes = typeof Intl !== 'undefined' && Intl.Segmenter
@@ -372,9 +380,12 @@ export function createWorldLabelAtlas(THREE, options = {}) {
     const key = `${label}\u0000${requestedSize}`;
     let entry = entries.get(key);
     if (!entry) {
-      const needsLarge = readTextMetrics(ctx, label, WORLD_LABEL_MIN_FONT_SIZE, fontFamily).width > cells.small.w - 22;
-      const preferred = needsLarge ? cells.large : cells.small, other = needsLarge ? cells.small : cells.large;
-      const rect = packer.place(preferred.w, preferred.h) || packer.place(other.w, other.h);
+      const textWidth = readTextMetrics(ctx, label, WORLD_LABEL_MIN_FONT_SIZE, fontFamily).width;
+      const fits = (cell) => textWidth <= cell.w - 22;
+      const order = fits(cells.small) ? [cells.small, cells.large, cells.wide]
+        : fits(cells.large) ? [cells.large, cells.wide, cells.small] : [cells.wide, cells.large, cells.small];
+      let rect = null;
+      for (const cell of order) { if (cell && (rect = packer.place(cell.w, cell.h))) break; }
       if (rect) {
         entry = { key, text: label, requestedSize, rect, refs: 0,
           ...measureLabel(ctx, label, requestedSize, fontFamily, rect) };
@@ -434,7 +445,7 @@ export function createWorldLabelAtlas(THREE, options = {}) {
       return readTextMetrics(ctx, String(text ?? ''), requestedSize, fontFamily);
     },
     stats() {
-      return { size, textureCount: 1, capacity: cells.capacity, cells: { small: cells.small, large: cells.large },
+      return { size, textureCount: 1, capacity: cells.capacity, cells: { small: cells.small, large: cells.large, wide: cells.wide },
         labels: entries.size, liveSprites, overflowSprites, draws: drawCount, updates,
         used: { ...packer.used(), count: entries.size, reserved: 1 },
         font: labelFont(32, fontFamily), fontLoaded };
