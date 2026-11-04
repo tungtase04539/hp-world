@@ -1,12 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {cli,OUT,save} from './act1_common.mjs';
+import {traceRows} from './act1_trace.mjs';
 const median=a=>a.length?a.slice().sort((x,y)=>x-y)[a.length>>1]:null;
 const stats=a=>({min:Math.min(...a),median:median(a),max:Math.max(...a)});
 const report={generated:new Date().toISOString(),chess:[],kite:[],coach:[],fps:[]};
 for(const revision of ['base','final']){
   for(const profile of ['portrait-t1','landscape-t1','pc-t3']){
-    const file=path.join(OUT,'raw/chess',revision,(revision==='base'?'base-':'')+profile+'-summary.json');if(!fs.existsSync(file))continue;
+    const name=(revision==='base'?'base-':'')+profile+'-summary.json';
+    let file=path.join(OUT,'raw/chess',revision,name);if(!fs.existsSync(file))file=path.join(OUT,'evidence/chess',revision,name);if(!fs.existsSync(file))continue;
     const s=JSON.parse(fs.readFileSync(file,'utf8'));
     for(const c of s.cases){
       const checks=s.contrastChecks.filter(x=>x.table===c.table),detail=c.probes.filter(p=>/^dark-on/.test(p.name)).flatMap(p=>p.detail?.pieces||[]).filter(p=>p.side==='dark'),lights=c.probes.filter(p=>/^light-on/.test(p.name)).flatMap(p=>p.detail?.pieces||[]).filter(p=>p.side==='light');
@@ -18,7 +20,7 @@ for(const revision of ['base','final']){
   for(const type of ['kite','coach']){
     const file=path.join(OUT,'evidence',revision+'-'+type+'.json');if(!fs.existsSync(file))continue;
     const s=JSON.parse(fs.readFileSync(file,'utf8'));
-    if(type==='kite')for(const r of s.runs){const rows=r.columns?r.rows.map(row=>Object.fromEntries(r.columns.map((key,i)=>[key,row[i]]))):r.rows,launch=rows.filter(v=>v.phase==='launch'&&v.mode==='launch');report.kite.push({revision,profile:r.profile,hour:r.hour,spot:r.spot,run:r.run,...r.summary,ndc:Object.fromEntries(['kite','head','foot'].map(k=>[k,[0,1].map(axis=>stats(launch.map(v=>v[k][axis])))])),errors:r.errors,http:r.httpErrors});}
+    if(type==='kite')for(const r of s.runs){const rows=traceRows(r),launch=rows.filter(v=>v.phase==='launch'&&v.mode==='launch');report.kite.push({revision,profile:r.profile,hour:r.hour,spot:r.spot,run:r.run,...r.summary,ndc:Object.fromEntries(['kite','head','foot'].map(k=>[k,[0,1].map(axis=>stats(launch.map(v=>v[k][axis])))])),errors:r.errors,http:r.httpErrors});}
     if(type==='coach')for(const r of s.runs)report.coach.push({revision,profile:r.profile,hour:r.hour,cases:r.cases.map(c=>({name:c.name,pill:c.pill,overlaps:c.overlaps,minGap:c.minGap,near:c.near,lines:c.lines,font:c.font,lineHeight:c.lineHeight,close:c.close})),transitions:r.transitions.map(({trace,...r})=>r),fish:r.fish,errors:r.errors,http:r.httpErrors});
   }
 }

@@ -39,7 +39,7 @@ export async function probeChessDetail(b64){
         const thickness=outline.userData.outlinePixels??1.2;
         v.set(clip.x/clip.w+dx*2*thickness/buffer.x,clip.y/clip.w+dy*2*thickness/buffer.y,clip.z/clip.w).unproject(camera);pos.setXYZ(i,v.x,v.y,v.z);
       }
-      geometry.computeBoundingBox();geometry.computeBoundingSphere();contour=new T.Mesh(geometry,mesh.material);contour.updateMatrixWorld(true);
+      geometry.computeBoundingBox();geometry.computeBoundingSphere();contour=new T.Mesh(geometry,outline.material);contour.updateMatrixWorld(true);
     }
     const box=mesh.geometry.boundingBox,points=[];
     for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){v.set(x,y,z).applyMatrix4(proxy.matrixWorld).project(camera);points.push([(v.x+1)*image.width/2,(1-v.y)*image.height/2]);}

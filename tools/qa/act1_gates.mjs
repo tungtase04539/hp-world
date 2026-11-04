@@ -13,7 +13,6 @@ for(const final of report.kite.filter(r=>r.revision==='final')){
     check('kite edge '+id,final.kiteX<=base.kiteX+1e-6,{base:base.kiteX,final:final.kiteX});
     check('kite settle '+id,final.settleMs<=base.settleMs+300,{base:base.settleMs,final:final.settleMs});
     check('kite restore '+id,final.restorePeak<=6+1e-6,final.restorePeak);
-    check('kite yaw '+id,final.signChanges<=1,final.signChanges);
   }
   check('kite health '+id,!final.errors.length&&!final.http.length,{errors:final.errors,http:final.http});
 }
@@ -37,6 +36,17 @@ for(const run of report.coach.filter(r=>r.revision==='final'&&r.profile==='portr
 for(const r of report.fps)check('FPS '+r.profile,r.pairs.length>=5&&r.pairedMedianFPS>=-.02&&r.pairedMedianP95<=.05,r);
 const costFile=path.join(OUT,'evidence/final-cost.json');
 if(fs.existsSync(costFile))for(const run of read('evidence/final-cost.json').runs){const base=[10560,17872,37936,52688][run.tier],limit=run.tier?2:1;check('piece budget TIER '+run.tier,run.stats.pieces.calls<=(run.tier?12:6)&&run.stats.pieces.triangles<=base*limit,run.stats.pieces);}
+const knightFile=path.join(OUT,'evidence/final-knights.json');
+if(fs.existsSync(knightFile)){
+  const before=read('evidence/base-knights.json').rows;
+  for(const final of read('evidence/final-knights.json').rows){const base=before.find(r=>r.tier===final.tier&&r.pitch===final.pitch);
+    for(const piece of final.pieces){const old=base.pieces.find(p=>p.cell===piece.cell);check('Knight fill '+final.tier+'/'+final.pitch+'/'+piece.side,old.fill-piece.fill>=.08,{base:old.fill,final:piece.fill,reduction:old.fill-piece.fill});}
+  }
+}
 const missing=[];if(report.kite.filter(r=>r.revision==='final').length!==24)missing.push('24 final kite runs');if(report.chess.filter(r=>r.revision==='final').length!==6)missing.push('6 final chess device/table rows');if(report.coach.filter(r=>r.revision==='final').length!==6)missing.push('6 final coach device/hour rows');if(report.fps.length!==2)missing.push('2 FPS devices');
+for(const file of ['evidence/final-cost.json','evidence/final-knights.json'])if(!fs.existsSync(path.join(OUT,file)))missing.push(file);
+for(const run of report.coach.filter(r=>r.revision==='final'))check('coach health '+run.profile+'/'+run.hour,!run.errors.length&&!run.http.length,{errors:run.errors,http:run.http});
+const fpsFile=path.join(OUT,'evidence/fps.json');
+if(fs.existsSync(fpsFile))for(const run of read('evidence/fps.json').runs)check('FPS health '+run.profile+'/'+run.pair+'/'+run.revision,run.tier===(run.profile==='pc'?3:1)&&/RTX 4060/.test(run.gpu)&&!run.errors.length&&!run.httpErrors.length,{tier:run.tier,gpu:run.gpu,errors:run.errors,http:run.httpErrors});
 const result={checks,failed:checks.filter(c=>!c.pass),missing,pass:checks.length>0&&!checks.some(c=>!c.pass)&&!missing.length};save(path.join(OUT,'evidence/gates.json'),result);
 console.log(JSON.stringify({checks:checks.length,failed:result.failed,missing,pass:result.pass}));if(!result.pass)process.exitCode=1;

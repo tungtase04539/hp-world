@@ -11,7 +11,7 @@ export async function game(profile,hour,extra={}){
     extra:`&qaTier=${c.tier}&time=${hour}&timefreeze=1&weather=clear&server=off`,initialStorage:{'hp3d.coach.enabled':'false'},
     beforeNavigate:async p=>p.addInitScript(()=>{import('/js/gamehooks.js').then(m=>m.on('worldReady',g=>{window.__act1Game=g;}));}),...extra});
   try{
-    assert.match(g.gpu,/RTX 4060/);assert.equal(g.tier,c.tier);
+    assert.match(g.gpu,/RTX 4060/);assert.equal(g.tier,extra.expectedTier??c.tier);
     await g.pg.waitForFunction(()=>document.getElementById('titleScreen')?.classList.contains('hidden'),null,{timeout:120000});
     await g.pg.evaluate(()=>{document.getElementById('rotateDismiss')?.click();document.querySelector('[data-coach="resident.later"]')?.click();document.querySelector('#feedbackLater')?.click();});
     await g.pg.waitForTimeout(1500);

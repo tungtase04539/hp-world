@@ -6,7 +6,8 @@ import {spawn} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {OUT,save} from './act1_common.mjs';
 assert.equal(process.env.HPW_GPU,'dgpu');assert.equal(process.env.HPW_GPU_SLOTS,'1');
-const queueFile=path.join(OUT,'gpu-queue.json'),results=[],done=new Set();let idle=Date.now();
+const queueFile=path.join(OUT,'gpu-queue.json'),history=path.join(OUT,'evidence/gpu-queue-results.json');
+const results=fs.existsSync(history)?JSON.parse(fs.readFileSync(history,'utf8')):[],done=new Set(results.map(r=>r.id));let idle=Date.now();
 while(Date.now()-idle<15*60*1000){
   const queue=fs.existsSync(queueFile)?JSON.parse(fs.readFileSync(queueFile,'utf8')):{jobs:[]};
   if(queue.stop)break;

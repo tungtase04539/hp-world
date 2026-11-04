@@ -56,12 +56,12 @@ if(gpu){
   const {openGame}=await import('../tools/qa/launch.mjs');
   hostGame=await openGame({port:server.address().port,quality:tier>=2?'full':'lite',viewport:{width:config.width,height:config.height},mobile:config.touch,deviceScaleFactor:config.dpr,blockServiceWorkers:true,
     extra:`&qaTier=${tier}&time=21&timefreeze=1&weather=clear&server=off`,initialStorage:{'hp3d.chess.labels.v1':'viet','hp3d.coach.enabled':'false'}});
-  assert.match(hostGame.gpu,/RTX 4060/);assert.equal(hostGame.tier,tier);
 }
 const {chromium}=gpu?{}:await import(process.env.PW_PATH||'/usr/local/lib/node_modules/playwright-core/index.mjs');
 const browser=gpu?hostGame.br:await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader','--mute-audio','--disable-background-networking','--disable-background-timer-throttling','--disable-renderer-backgrounding'],timeout:180000});
 const watchdog=setTimeout(()=>{summary.error='30 minute watchdog';save();void browser.close();process.exitCode=3;},30*60*1000);
 try{
+  if(gpu){assert.match(hostGame.gpu,/RTX 4060/);assert.equal(hostGame.tier,tier);const cdp=await browser.newBrowserCDPSession();summary.pids=(await cdp.send('SystemInfo.getProcessInfo')).processInfo.map(p=>({id:p.id,type:p.type}));await cdp.detach();}
   const context=gpu?hostGame.ctx:await browser.newContext({viewport:{width:config.width,height:config.height},deviceScaleFactor:config.dpr,hasTouch:config.touch,isMobile:config.touch,serviceWorkers:'block'}),page=gpu?hostGame.pg:await context.newPage();page.setDefaultTimeout(300000);
   page.on('pageerror',e=>summary.pageerrors.push(e.message));page.on('console',m=>{if(m.type()==='error')summary.errors.push(m.text().slice(0,800));});
   page.on('requestfailed',r=>{if(!/ERR_ABORTED/.test(r.failure()?.errorText||''))summary.requests.push({url:r.url(),error:r.failure()?.errorText});});
@@ -87,7 +87,11 @@ try{
     await page.waitForFunction(()=>__hp.board3d.state().phase==='playing');await frames(3);
     if(gpu)await page.waitForTimeout(2500);
     const entry={table,probes:[],captured:[]};summary.cases.push(entry);save();
-    if(gpu)entry.stats=await page.evaluate(()=>__hp.board3d.stats());
+    if(gpu){entry.stats=await page.evaluate(()=>__hp.board3d.stats());entry.hud=await page.evaluate(()=>{
+      const rows=[];for(const node of document.querySelectorAll('.board3d-hud .b3-player,.board3d-hud .b3-status')){
+        const r=node.getBoundingClientRect();rows.push({className:node.className,text:node.textContent,visible:node.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}),x:r.x,y:r.y,width:r.width,height:r.height,scrollWidth:node.scrollWidth,clientWidth:node.clientWidth,scrollHeight:node.scrollHeight,clientHeight:node.clientHeight});
+      }return rows;
+    });}
     async function probe(name){
       phase(table+' '+name);await frames(3);if(gpu)await page.waitForTimeout(1200);const {file,png}=await shot(table+'-'+name);
       const measured=await page.evaluate(probeChessPNG,png.toString('base64'));

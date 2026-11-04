@@ -23,6 +23,7 @@ for(const clock of clocks)test('ACT1 portrait launch: combined rotation and safe
   assert.ok(rows.every(r=>r.max<=8.000001),'8 degree hard cap');
   assert.ok(rows.every(r=>r.capFrames<=2),'no sustained cap saturation');
   assert.ok(rows.every(r=>r.unsafe===0),'head, feet and kite inside every safe plane');
+  assert.ok(rows.every(r=>r.kiteX<=.820001),'keep a margin inside the baseline .84 horizontal edge');
   assert.ok(rows.every(r=>r.changes<=1),'no yaw oscillation');
 });
 for(const clock of clocks)test('ACT1 portrait restore: at most six degrees and finishes '+clock.name,t=>{
