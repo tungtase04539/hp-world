@@ -41,7 +41,9 @@ const cxUp = async () => { try { const r = await fetch('http://localhost:20127/v
   try { const { cxQuota } = await import('./cx_quota.mjs'); const q = await cxQuota(); if (q.accounts.length) {
       if (q.healthy === 0) return false;
       const wk = q.accounts.filter((a) => !a.err && a.w != null); const wAvg = wk.length ? wk.reduce((t, a) => t + a.w, 0) / wk.length : 0;
-      let cap = Math.round(q.sessionLeft / 40); if (wAvg > 80) cap = Math.floor(cap / 2);
+      // 04/11 đo thật: 1 việc gpt-6-astra(max) tiêu ~3,5–5 % hạn mức 5h mỗi phút (2 việc rút 4 tài khoản trong ~40 phút) ⇒ mỗi việc cần
+      // ~120 % (≈30 phút việc) mới mở; mở nhiều hơn không thêm việc làm được, chỉ làm các việc cùng cạn rồi nối phiên tốn ngữ cảnh.
+      let cap = Math.floor(q.sessionLeft / (Number(lanes().cx_job_pct) || 120)); if (wAvg > 80) cap = Math.floor(cap / 2);
       const Lc = lanes(); if (Number.isFinite(Lc.cx_cap) && Date.now() - Date.parse(Lc.cx_cap_at || 0) < 30 * 60e3) cap = Lc.cx_cap;   // bộ điều tốc cx_pacer
       cap = Math.max(1, Math.min(CX_MAX, cap));
       if (countModel('cx') >= cap) return false; } } catch { /* không đọc được hạn mức → theo cx_max */ }
@@ -55,7 +57,15 @@ const countTag = (mm) => { try { return execFileSync('powershell', ['-NoProfile'
 const provUp = async (P) => { try { const key = P.key_file ? fs.readFileSync(P.key_file, 'utf8').trim() : ''; const r = await fetch(P.base_url.replace(/\/$/, '') + '/models', { headers: key ? { Authorization: 'Bearer ' + key } : {}, signal: AbortSignal.timeout(8000) }); return r.ok; } catch { return false; } };
 const withModel = (a, m) => { const b = [...a]; const i = b.indexOf('--model'); if (i >= 0) b[i + 1] = m; else b.push('--model', m); return b; };
 
-let last = null;
+// 04/11: lượt cx bị ngắt vì CẠN hạn mức 9Router (mọi tài khoản hết 5h) KHÔNG tính vào số lần thử — vòng chờ cxUp() giữ việc tới khi
+// có tài khoản reset rồi nối phiên (trước đây 3 lần cạn là việc chết giữa chừng). Tối đa QUOTA_WAITS lần như vậy.
+const QUOTA_WAITS = Number(process.env.HPW_CX_QUOTA_WAITS || 40);
+const cxDrained = async (r) => {
+  if (/\b429\b|usage[_ ]limit|rate[_ ]limit|quota/i.test(String(r.stderrTail || ''))) return true;
+  try { if (/usage[_ ]limit|rate[_ ]limit|\b429\b/i.test(fs.readFileSync(`${r.out}.jsonl`, 'utf8').slice(-6000))) return true; } catch {}
+  try { const { cxQuota } = await import('./cx_quota.mjs'); const q = await cxQuota(true); return q.healthy === 0 || q.sessionLeft < 10; } catch { return false; }
+};
+let last = null, runs = 0, quotaWaits = 0;
 for (let attempt = 0; attempt <= RETRIES; attempt++) {
   useModel = MODEL;
   for (;;) {
@@ -77,20 +87,24 @@ for (let attempt = 0; attempt <= RETRIES; attempt++) {
     await sleep(60000);
   }
   let args = useModel === MODEL ? base : withModel(base, useModel);
-  if (attempt > 0 && taskFile) {
+  if (runs > 0 && taskFile) {
     // Lượt tiếp: đề gốc + ghi chú để tác tử đọc trạng thái hiện có thay vì làm lại.
-    const cont = path.join(path.dirname(taskFile), `${path.basename(taskFile, '.md')}.cont${attempt}.md`);
-    fs.writeFileSync(cont, `LƯỢT TIẾP THEO (${attempt}) — lượt trước bị NGẮT vì giới hạn token/phút của OpenAI, không phải vì lỗi việc. ĐỌC trạng thái hiện có trước
+    const cont = path.join(path.dirname(taskFile), `${path.basename(taskFile, '.md')}.cont${runs}.md`);
+    fs.writeFileSync(cont, `LƯỢT TIẾP THEO (${runs}) — lượt trước bị NGẮT vì giới hạn token/phút hoặc hết hạn mức tài khoản, không phải vì lỗi việc. ĐỌC trạng thái hiện có trước
 (git log, git status, báo cáo/tệp dở trong thư mục việc), KHÔNG làm lại phần đã commit, làm NỐT phần còn thiếu theo đề gốc dưới đây. Giữ ngữ cảnh gọn (đọc đúng phần cần).
+CONTINUATION: any pre-flight check of the form "git rev-parse HEAD must print <base>" applies to the FIRST run only — HEAD now carries your own
+earlier commits on top of that base; check \`git merge-base --is-ancestor <base> HEAD\` instead and carry on. Base-vs-final comparisons still use <base>.
 
 ${fs.readFileSync(taskFile, 'utf8')}`, 'utf8');
     args = withModel([...base], useModel); args[args.indexOf('--task-file') + 1] = cont;
-    const ti = args.indexOf('--tag'); if (ti >= 0) args[ti + 1] = `${tag}-cont${attempt}`;
+    const ti = args.indexOf('--tag'); if (ti >= 0) args[ti + 1] = `${tag}-cont${runs}`;
   }
   const r = spawnSync(process.execPath, ['tools/ai/oa_codex.mjs', ...args], { encoding: 'utf8', windowsHide: true, maxBuffer: 64 << 20 });
+  runs++;
   const line = (r.stdout || '').trim().split('\n').pop() || '{}';
   try { last = JSON.parse(line); } catch { last = { ok: false, raw: line.slice(0, 400) }; }
   if (last.ok) break;
+  if (useModel.startsWith('cx/') && quotaWaits < QUOTA_WAITS && await cxDrained(last)) { quotaWaits++; attempt--; console.error(`[oa_codex_retry] ${tag}: cạn hạn mức 9Router (lần ${quotaWaits}) — chờ tài khoản reset rồi nối phiên`); continue; }
   // Lượt qua bộ chuyển tiếp cục bộ hỏng → lượt sau dùng model chính thức (không tính là lỗi việc).
   if (useModel !== MODEL && useModel !== lanes().overflow_model) { if (useModel.includes('@')) failedProv.add(useModel.split('@')[1]); else if (lanes().official !== false) cxFailed = true; continue; }
   // Chỉ chạy tiếp khi bị ngắt vì giới hạn tốc độ (đọc nhật ký sự kiện của lượt).

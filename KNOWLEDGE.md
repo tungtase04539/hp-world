@@ -1328,6 +1328,14 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
     lanes.json cx_off=true tắt hẳn làn cx (oa_codex_retry). Lượt cx đang kẹt: taskkill cây tác tử → wrapper tự chạy tiếp trên làn chính thức. Bật lại: chủ dự án đăng nhập lại tài khoản trong 9Router rồi cx_off=false.
     27/10: testStatus 'unavailable' của 9Router cũng xuất hiện khi tài khoản CHẠM TRẦN 5h (429 usage limit) và KHÔNG tự xoá sau khi khung 5h reset (bộ chọn tài khoản 9Router chỉ lọc theo modelLock nên vẫn dùng lại) ⇒ cx_quota chỉ coi 'unavailable' là lỗi khi KHÔNG có số liệu hạn mức.
     cx_pacer: chế độ đẩy (tuần còn > dự trữ 20%) dùng cap_5h = Σ%5h còn / 25 (trước /40); dưới dự trữ vẫn /40. Lượt cx chạm trần 5h giữa chừng → 9Router đổi tài khoản / oa_codex_retry chạy tiếp.
+    04/11 (đo thật, Plus): 1 việc cx/gpt-6-astra(max) tiêu ~3,5–5 % hạn mức 5h MỖI PHÚT (≈25 phút việc/tài khoản/5h; 1 khung 5h đầy ≈ 14–16 % tuần) ⇒ làn 9Router bị
+    giới hạn bởi HẠN MỨC chứ không phải số việc: n tài khoản ≈ n × 25 phút việc mỗi 5h. oa_codex_retry: trần việc cx = Σ%5h còn / 120 (lanes.json cx_job_pct), lượt bị ngắt vì CẠN
+    hạn mức không tính vào --retries (tối đa HPW_CX_QUOTA_WAITS=40), chờ reset rồi nối phiên (đề nối phiên bỏ qua kiểm "HEAD phải là <base>"). advwatch: việc host xong mà
+    KHÔNG có dòng STATUS ⇒ không soát bản dở, tự xếp lượt làm tiếp <ID>c (nền fix/<ID>, ORIG_BASE để soát cả chuỗi).
+    04/11: nhãn 'unavailable' sau 429 KẸT và bộ chọn sticky của nhánh hp (src/sse/handlers/chat.js) LOẠI tài khoản 'unavailable' ⇒ 4 tài khoản đã reset ngồi không cả buổi
+    (cx_quota báo "lỗi: unavailable" như bị thu hồi). Phân biệt bằng DB 9Router (C:/Users/Admin/AppData/Roaming/9router/db/data.sqlite, cột data): errorCode 429/"usage limit"
+    = kẹt, 401/"invalidated oauth token" = thu hồi thật. `tools/ai/cx_unstick.mjs [--dry-run] [--loop 5]` gỡ nhãn cho tài khoản 429 đã hết modelLock và còn hạn mức
+    (như nút clear cooldown của dashboard; sao lưu VACUUM INTO db/backups/pre-unstick-*.sqlite lần ghi đầu); không đụng 401, không đọc token. Chạy nền cùng hàng 9Router.
   - **`oa_image.mjs` (23/10/2026):** ảnh 2D bằng OpenAI Images API (key chủ dự án ở `C:/Users/Admin/.openai/key`, ngoài repo): concept
     nhân vật/đồ, texture, ảnh giao diện vòng quay. Model `gpt-image-2.5-sunburst` (đẹp, ~34 s) / `-flare` (~19 s), ~1.560 token/ảnh 1536×1024.
     Lá chắn BANNED chặn tên game/thương hiệu/"in the style of"; sổ `hp-world-work/openai/spend.jsonl` lưu câu lệnh = hồ sơ nguồn gốc; trần 60 ảnh/ngày.
