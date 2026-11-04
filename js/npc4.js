@@ -852,6 +852,41 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     stats.sessionMode = sessionFallback ? 'legacy-startup' : 'meshy-single-source';
   }
   const controller = { update, prepareRiders, updateRiders, updateTrafficWalkers, walkerReserve, isEnabled:()=>enabled, stats: () => ({ ...stats, enabled }), actors, catalog, budget,
+    async warmupVariants({ signal } = {}) {
+      // All catalogue Meshy bodies share one PBR layout. Build real actors for
+      // each prop/pose through setModel; never enter population or traffic maps.
+      const [source, rider] = await Promise.all(['P1', 'P2'].map(base => decoder.loadAsync(assetURL(`assets_lite/npc4_${base}_l0_f0.glb`))));
+      if (signal?.aborted || dead) { disposeTemplate(source.scene); disposeTemplate(rider.scene); return []; }
+      const selected = new Map();
+      for (const role of roles) selected.set(`${role.prop || ''}:${role.loop === 'ride'}`, role);
+      selected.set('helmet:true', { id: '11', base: 'P1', loop: 'ride', prop: 'helmet' });
+      const groups = [], key = 'P1:0:0:1', previous = templates.get(key);
+      templates.set(key, source);
+      try {
+        for (const role of selected.values()) {
+          templates.set(key, role.loop === 'ride' ? rider : source);
+          const a = { id: `warm:${role.id}`, role: { ...role, base: 'P1' },
+            preset: { look: 0, face: 0, outfit: 0, hair: 0 }, useLite: true,
+            scale: 1, state: 'WORK', tick: 0, x: 15, y: 2, z: 80, yaw: 0,
+            helmetSeed: 0, model: null, rig: null, mixer: null };
+          setModel(a);
+          if (!a.model) continue;
+          a.mixer?.stopAllAction(); a.model.removeFromParent();
+          a.model.position.set(a.x, a.y, a.z); a.model.updateMatrixWorld(true);
+          a.model.userData.hpWarmReleaseGeometry = () => {
+            for (const geometry of a.ownedGeometries) geometry.dispose();
+            a.model.traverse(o => o.skeleton?.dispose());
+            a.mixer?.uncacheRoot(a.mixer.getRoot());
+          };
+          groups.push(a.model);
+        }
+      } finally {
+        if (previous) templates.set(key, previous); else templates.delete(key);
+      }
+      // Materials (and their shared textures) are retained by warmupScene for
+      // the whole session, even after representative geometry is released.
+      return groups;
+    },
     reportFault(error) { stats.runtimeFaults = (stats.runtimeFaults ?? 0) + 1; if (stats.runtimeFaults < 3) console.warn('[npc4] retained session after visual fault', error); return stats.runtimeFaults; },
     setNight(value) { const night = Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0; farMaterial.userData.hpNight = night; riderMaterial.userData.hpNight = night; for (const shader of atlasShaders) if (shader.uniforms.uNpcAtlasNight) shader.uniforms.uNpcAtlasNight.value = night; return night; },
     setEnabled(value) { enabled = !!value; root.visible = enabled;

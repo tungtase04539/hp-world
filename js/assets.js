@@ -477,6 +477,23 @@ function queueReveal(roots, onDone) {
     .then(() => { item.compiled = true; });
 }
 
+// Share the existing pre-Start frame budget with late procedural content.
+// Already-uploaded textures are cheap no-ops in Three; no second uploader runs.
+export function queueWarmTextures(textures, { signal } = {}) {
+  if (!_renderer || signal?.aborted) return Promise.resolve();
+  return new Promise(resolve => {
+    const item = { roots: [], textures: [...new Set(textures)], compiled: true, onDone: finish };
+    function finish() { signal?.removeEventListener('abort', cancel); resolve(); }
+    function cancel() {
+      const index = _reveal.indexOf(item);
+      if (index >= 0) { item.textures.length = 0; item.onDone = null; _reveal.splice(index, 1); }
+      finish();
+    }
+    signal?.addEventListener('abort', cancel, { once: true });
+    _reveal.push(item);
+  });
+}
+
 // Gọi MỖI KHUNG từ main.js: upload đúng 1 texture (2048² ≈ 8-13 ms, 4096² ≈ 35-45 ms) rồi hiện model
 // ở khung kế tiếp. Không còn khung 100-330 ms khi công trình đầu tiên lọt vào tầm nhìn.
 // W2-F (đo lộ trình 60 s xe máy Quang Trung NGAY sau Bắt đầu, 890M): 10-13 khung 34-74 ms trong 2 s đầu đều là upload

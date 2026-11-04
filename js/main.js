@@ -45,7 +45,8 @@ import { registerWallet } from './phone/wallet.js';
 import { registerQuanPhone,initQuanWorld } from './phone/quan.js';
 import { registerMessages } from './phone/messages.js';
 import { initMinigame, openMinigame, isMinigameOpen } from './minigame.js';
-import { initAssets, updateAssets, attachRenderer, pumpAssetUploads, assetsBusy, assetFetchLog, workerReady } from './assets.js';
+import { initAssets, updateAssets, attachRenderer, pumpAssetUploads, queueWarmTextures, assetsBusy, assetFetchLog, workerReady } from './assets.js';
+import { warmupScene } from './warmup.js';
 import { initCinematic } from './cinematic.js';
 import { initTourCamera } from './tour-camera.js';
 import { autoRegisterInstances, updateInstanceCull, instanceCullStats } from './instcull.js';
@@ -1599,7 +1600,6 @@ async function startGame() {
   });
   document.getElementById('hud').classList.remove('hidden');
   started = true;
-  horizonCity.start();
   cam.snap = true;
   _progressToast();
   quest3Go?.();
@@ -1634,37 +1634,53 @@ if (CITYX_ON) {
 // Đợt 3 WP5: compile với ĐÚNG render target của đường vẽ thật (RT cảnh composer → NoToneMapping + linear). Trước đây
 // target = null (màn hình → biến thể tone-mapped/sRGB) nên 29/72 program là biến thể không bao giờ dùng và khung đầu
 // vẫn phải biên dịch lại tất cả (khựng 3,7-4,1 s, kiểm toán §3 #14). animate() không vẽ trước Start cho tới khi xong.
-if (renderer.compileAsync) {
-  const prevRT = renderer.getRenderTarget();
-  if (scenePass) renderer.setRenderTarget(scenePass.sceneRT);
-  let p;
-  const _c0 = performance.now();
-  try { p = renderer.compileAsync(scene, camera); } catch (e) { p = Promise.resolve(); }
-  // Bloom CHỈ bật về đêm → ~8 program của nó từng biên dịch đúng lúc chạng vạng đầu tiên (khung 45-95 ms, review WP5).
-  // Biên dịch sẵn song song (không chặn): mỗi material của bloom gắn tạm vào 1 quad. Bloom vẽ vào RT riêng → cùng
-  // biến thể (NoToneMapping + linear) với RT đang gắn ở đây.
-  let pb = null;
-  if (bloomPass && scenePass) {
-    const tmp = new THREE.Scene(), g = new THREE.PlaneGeometry(1, 1);
-    const bm = [bloomPass.materialHighPassFilter, ...(bloomPass.separableBlurMaterials || []), bloomPass.compositeMaterial, bloomPass.blendMaterial];
-    for (const m of bm) if (m) { const q = new THREE.Mesh(g, m); q.frustumCulled = false; tmp.add(q); }
-    try { pb = renderer.compileAsync(tmp, camera).catch(() => {}).finally(() => g.dispose()); } catch (e) { g.dispose(); }
-  }
-  _T.compileSyncMs = Math.round(performance.now() - _c0);
-  renderer.setRenderTarget(prevRT);
-  if (pb) p = Promise.all([p, pb]);
-  p.then(() => { if (renderer.shadowMap.enabled) renderer.shadowMap.needsUpdate = true; })
-    .catch(() => {})
-    .finally(() => { if (!_warm) _T.warmBy = 'compile'; _warm = true; _T.compileDoneAt = Math.round(performance.now()); });
-  setTimeout(() => { if (!_warm) _T.warmBy = 'timeout'; _warm = true; }, 12000);   // lưới an toàn: driver không báo xong vẫn vẽ
-} else _warm = true;
-
+// Keep material owners alive: disposing a representative material deletes the
+// cached GL program when the last real actor using it disappears.
+let _warmOwners;
+const _warmup = warmupScene({
+  renderer, scene, camera, renderTarget: scenePass?.sceneRT ?? null,
+  horizon: horizonCity,
+  prepare: () => { dayNight.update(0, pState.pos, camera); },
+  updateLate: () => {
+    horizonCity.update(camera, dayNight.night, .5);
+    cityx?.update(pState.pos, camera, dayNight.night, 0, gameHUD.occluders);
+    updateHorizon(camera, scene, groundHeightNoDeck, WORLD_BOUNDS, D13_HORIZON || horizonCity.ready, dayNight.clearAirFogDensity);
+  },
+  variants: async options => { await player.ready; return npc4?.warmupVariants(options) ?? []; },
+  uploadTextures: queueWarmTextures,
+  bloomMaterials: bloomPass ? [bloomPass.materialHighPassFilter, ...(bloomPass.separableBlurMaterials || []), bloomPass.compositeMaterial, bloomPass.blendMaterial] : [],
+  render: () => {
+    world.updateDynMatrices?.();
+    if (composer) { scenePass.camera = camera; composer.render(); }
+    else renderer.render(scene, camera);
+  },
+  pose: () => {
+    const saved = [];
+    player.group.traverse(o => saved.push([o, o.position.clone(), o.quaternion.clone(), o.scale.clone(), o.visible, o.castShadow, o.morphTargetInfluences?.slice()]));
+    player.ride(true, { type: 'motorbike', stopped: true });
+    player.group.traverse(o => { if (o.isMesh && o.name !== 'traffic-helmet') o.castShadow = TIER >= 2; });
+    return () => {
+      player.ride(false);
+      for (const [o, position, rotation, scale, visible, castShadow, morphs] of saved) {
+        o.position.copy(position); o.quaternion.copy(rotation); o.scale.copy(scale); o.visible = visible; o.castShadow = castShadow;
+        if (morphs) o.morphTargetInfluences.splice(0, o.morphTargetInfluences.length, ...morphs);
+      }
+      player.group.updateMatrixWorld(true);
+    };
+  },
+});
 animate();
-// Mở nút Bắt đầu sau 2 khung đầu (khung đầu gánh link shader + upload — bấm sớm hơn chỉ thấy đơ). Tab nền: rAF
-// dừng → nút mở khi người chơi quay lại tab (thế giới đã dựng xong, chỉ chờ vẽ).
-requestAnimationFrame(() => requestAnimationFrame(() => {
+_warmup.then(result => {
+  _warmOwners = result.retained;
+  _T.compileSyncMs = Math.round(result.stats.compileSyncMs);
+  _T.compileDoneAt = Math.round(performance.now());
+  _T.warmBy = result.reason;
+  _T.warmup = result.stats;
+  if (result.error) console.warn('[warmup]', result.error);
+  _warm = true;
+  if (renderer.shadowMap.enabled) renderer.shadowMap.needsUpdate = true;
   boot.finish();
   if (net) net.onBootReady();   // MP-2: chữ nút Bắt đầu → "Vào thành phố"
   const pb = document.getElementById('preloadBar');
   if (pb) pb.classList.remove('hidden');
-}));
+});
