@@ -95,6 +95,7 @@ export async function uvMasks(glb, imageIndex, width, height) {
   // Anatomical guard for exposed skin and its difference check. Neck bones
   // also influence collars, so colour distinguishes skin from orange cloth.
   const exposed = new Uint8Array(width * height);
+  const torso = new Uint8Array(width * height);
   const json = glb.json;
   for (const node of json.nodes ?? []) {
     if (node.mesh == null) continue;
@@ -108,12 +109,13 @@ export async function uvMasks(glb, imageIndex, width, height) {
       const uv = await accessorData(glb, p.attributes[`TEXCOORD_${ref.texCoord ?? 0}`]), pos = await accessorData(glb, p.attributes.POSITION);
       const idx = p.indices == null ? Uint32Array.from({ length: pos.length / 3 }, (_, i) => i) : await accessorData(glb, p.indices);
       const ji = p.attributes.JOINTS_0 == null ? null : await accessorData(glb, p.attributes.JOINTS_0), jw = ji ? await accessorData(glb, p.attributes.WEIGHTS_0) : null;
-      const skinWeight = new Float64Array(pos.length / 3), exposedWeight = new Float64Array(pos.length / 3);
+      const skinWeight = new Float64Array(pos.length / 3), exposedWeight = new Float64Array(pos.length / 3), torsoWeight = new Float64Array(pos.length / 3);
       for (let i = 0; i < skinWeight.length; i++) {
         for (let k = 0; ji && k < 4; k++) {
           const name = json.nodes[joints[ji[4 * i + k]]]?.name ?? '', weight = jw[4 * i + k];
           if (/head|hand|foot|toe/i.test(name)) skinWeight[i] += weight;
           if (/head|hand|neck/i.test(name)) exposedWeight[i] += weight;
+          if (/spine|chest|neck/i.test(name)) torsoWeight[i] += weight;
         }
       }
       for (let i = 0; i < idx.length; i += 3) {
@@ -130,6 +132,7 @@ export async function uvMasks(glb, imageIndex, width, height) {
             const at = y * width + x; island[at] = 1;
             if (a * skinWeight[ia] + b * skinWeight[ib] + (1 - a - b) * skinWeight[ic] >= .5) skin[at] = 1;
             if (a * exposedWeight[ia] + b * exposedWeight[ib] + (1 - a - b) * exposedWeight[ic] >= .5) exposed[at] = 1;
+            if (a * torsoWeight[ia] + b * torsoWeight[ib] + (1 - a - b) * torsoWeight[ic] >= .5) torso[at] = 1;
           }
         }
       }
@@ -137,7 +140,7 @@ export async function uvMasks(glb, imageIndex, width, height) {
   }
   if (!island.some(Boolean)) throw new Error(`No UV islands for image ${imageIndex}`);
   for (let i = 0; i < island.length; i++) garment[i] = island[i] && !skin[i] ? 1 : 0;
-  return { island, garment, skin, exposed };
+  return { island, garment, skin, exposed, torso };
 }
 
 // Deterministic 8-connected multi-source flood. Ties follow row order. Only
@@ -162,7 +165,12 @@ export function dilateIslands(rgba, width, height, mask, radius = Math.ceil(Math
   return out;
 }
 
-export function shirtMask(rgba, island, width = island.length, height = 1, skin, exposed) {
+function sourceSkin(rgba, i) {
+  const r = rgba[4 * i], g = rgba[4 * i + 1], b = rgba[4 * i + 2], v = Math.max(r, g, b), d = v - Math.min(r, g, b);
+  const hue = !d ? 0 : v === r ? (60 * (g - b) / d + 360) % 360 : v === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4);
+  return hue >= 12 && hue <= 42 && d / v >= .15 && d / v <= .5 && v >= 51;
+}
+export function shirtMask(rgba, island, width = island.length, height = 1, skin, exposed, torso) {
   if (width * height !== island.length || rgba.length !== island.length * 4 || [skin, exposed].some(m => m && m.length !== island.length)) throw new Error('Invalid shirt mask dimensions');
   const mask = new Uint8Array(island.length);
   for (let i = 0; i < mask.length; i++) {
@@ -190,6 +198,26 @@ export function shirtMask(rgba, island, width = island.length, height = 1, skin,
       const maxBlueRatio = skin?.[n] ? .45 : exposed?.[n] ? .5 : .75;
       if (r > 30 && r - g > 10 && g - b > 5 && hue >= 9 && hue <= 40 && b / r < maxBlueRatio) mask[n] = 1;
     }
+  }
+  // Bare chest uses spine weights, unlike the old face/hand-only guard. Keep
+  // source peach skin out of both seeds and fringe before JPEG/downsampling.
+  const bare = new Uint8Array(mask.length);
+  for (let i = 0; i < mask.length; i++) {
+    if (!island[i] || !(torso?.[i] || exposed?.[i])) continue;
+    if (sourceSkin(rgba, i)) { bare[i] = 1; mask[i] = 0; }
+  }
+  const seen = new Uint8Array(mask.length);
+  for (let i = 0; i < mask.length; i++) if (mask[i] && !seen[i]) {
+    const queue = [i]; seen[i] = 1; let touchesSkin = false, weighted = true;
+    for (let at = 0; at < queue.length; at++) {
+      const p = queue[at], x = p % width, y = Math.floor(p / width); weighted &&= !!(torso?.[p] || exposed?.[p]);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        if (x + dx < 0 || x + dx >= width || y + dy < 0 || y + dy >= height) continue;
+        const n = p + dy * width + dx; touchesSkin ||= !!bare[n];
+        if (mask[n] && !seen[n]) { seen[n] = 1; queue.push(n); }
+      }
+    }
+    if (weighted && touchesSkin && queue.length < 8) for (const p of queue) mask[p] = 0;
   }
   return mask;
 }
@@ -245,11 +273,21 @@ export async function rebuildVariant(fullBytes, liteBytes, name) {
     const hasAlpha = decoded.some((v, k) => k % 4 === 3 && v < 255);
     if (hasAlpha) for (let p = 0; p < masks.island.length; p++) masks.island[p] = masks.island[p] && decoded[4 * p + 3] > 0 ? 1 : 0;
     let data = decoded, shirt;
-    if (colour && name.includes('_l2_')) { shirt = shirtMask(data, masks.island, w, h, masks.skin, masks.exposed); data = recolourShirt(data, shirt, base.lab); }
+    if (colour && name.includes('_l2_')) { shirt = shirtMask(data, masks.island, w, h, masks.skin, masks.exposed, masks.torso); data = recolourShirt(data, shirt, base.lab); }
     if (colour) data = dilateIslands(data, w, h, masks.island);
     for (const tier of ['full', 'lite']) {
       const maxSize = tier === 'full' ? 2048 : Math.min(1024, Math.max(liteMeta.width, liteMeta.height));
       const resized = await resizeRgba(data, w, h, maxSize), rw = resized.info.width, rh = resized.info.height;
+      if (shirt && (rw < w || rh < h)) {
+        // The lite filter footprint crosses skin/cloth boundaries. Reapply the
+        // same source-derived guard at its output resolution before encoding.
+        const original = await resizeRgba(decoded, w, h, maxSize);
+        const control = await resizeRgba(dilateIslands(decoded, w, h, masks.island), w, h, maxSize);
+        const coverage = await uvMasks(full, i, rw, rh);
+        for (let p = 0; p < coverage.island.length; p++) if ((coverage.torso[p] || coverage.exposed[p]) && (sourceSkin(original.data, p) || sourceSkin(control.data, p))) {
+          for (let k = 0; k < 3; k++) resized.data[4 * p + k] = control.data[4 * p + k];
+        }
+      }
       let encoder = sharp(resized.data, { raw: { width: rw, height: rh, channels: 4 } });
       const mimeType = colour && !hasAlpha ? 'image/jpeg' : 'image/png';
       if (mimeType === 'image/jpeg') encoder = encoder.removeAlpha().jpeg({ quality: 90, chromaSubsampling: '4:4:4', progressive: false, mozjpeg: false });
