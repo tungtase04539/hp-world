@@ -220,6 +220,24 @@ test('a repaired earlier spool batch can be replayed after a later batch without
   assert.equal(Number((await db.one('SELECT play_seconds FROM accounts WHERE id=$1', [account.id])).play_seconds), 17);
 });
 
+test('a fully fsynced temporary spool survives a publication collision and is replayed', async (t) => {
+  const state = fixture(t);
+  const db = await createDb({ driver: 'pglite', pgliteDir: 'memory' });
+  t.after(() => db.close());
+  await migrate(db);
+  const persistence = await import('../src/game/persist.js');
+  assert.equal(typeof persistence.writePersistSpool, 'function');
+  const account = await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id');
+  const writerId = crypto.randomUUID();
+  const batch = (sequence, play) => ({ writerId, sequence, rows: [{ accountId: account.id, day: '2026-10-28', play, idle: 0 }] });
+  persistence.writePersistSpool(state.data, [batch(1, 10)]);
+  assert.throws(() => persistence.writePersistSpool(state.data, [batch(2, 7)]), (error) => error.code === 'EEXIST');
+  assert.equal(fs.readdirSync(state.data).filter((name) => name.endsWith('.tmp')).length, 1);
+  await persistence.replayPersistSpool(db, state.data, nullLogger);
+  assert.equal(Number((await db.one('SELECT play_seconds FROM accounts WHERE id=$1', [account.id])).play_seconds), 17);
+  assert.deepEqual(fs.readdirSync(state.data), []);
+});
+
 test('stop invalidates a HELLO already waiting on DB before sessions are frozen', async (t) => {
   const state = fixture(t);
   const app = await startServer({ config: state.config, log: nullLogger, ports });

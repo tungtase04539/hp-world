@@ -67,19 +67,20 @@ export function writePersistSpool(dataDir, batches) {
   fs.mkdirSync(dataDir, { recursive: true, mode: 0o700 });
   const target = path.join(dataDir, SPOOL);
   const temporary = path.join(dataDir, `.persist-${crypto.randomUUID()}.tmp`);
-  const contents = batches.map((batch) => JSON.stringify({ batch, checksum: digest(batch) })).join('\n') + '\n';
   let fd;
+  let published = false;
   try {
     fd = fs.openSync(temporary, 'wx', 0o600);
-    fs.writeFileSync(fd, contents, 'utf8');
+    for (const batch of batches) fs.writeFileSync(fd, JSON.stringify({ batch, checksum: digest(batch) }) + '\n', 'utf8');
     fs.fsyncSync(fd);
     fs.closeSync(fd); fd = undefined;
+    published = true;
     fs.linkSync(temporary, target);
     fs.unlinkSync(temporary);
     syncDirectory(dataDir);
   } catch (error) {
     if (fd !== undefined) fs.closeSync(fd);
-    try { fs.unlinkSync(temporary); } catch {}
+    if (!published) { try { fs.unlinkSync(temporary); } catch {} }
     throw error;
   }
 }
