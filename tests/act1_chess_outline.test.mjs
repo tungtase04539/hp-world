@@ -15,8 +15,9 @@ for(const tier of [0,1,2,3])test('ACT1 outlines share all six live instance stre
     for(let i=0;i<6;i++){set.setKind(i,types[i],i%2?'light':'dark');set.setPose(i,.1*i,.03,-.1,0,.4,0,1,true);}set.commit();
     for(let i=0;i<6;i++){
       const hull=outlines.find(m=>m.userData.chessOutline===types[i]),body=bodies[i];
-      assert.equal(hull.instanceMatrix,body.instanceMatrix);assert.equal(hull.instanceColor,body.instanceColor);assert.equal(hull.count,body.count);assert.equal(hull.material.side,THREE.BackSide);
-      assert.equal(hull.geometry.attributes.outlineNormal.count,body.geometry.attributes.position.count);
+      assert.equal(hull.instanceMatrix,body.instanceMatrix);assert.equal(hull.instanceColor,body.instanceColor);assert.equal(hull.count,body.count);assert.equal(hull.material.side,THREE.DoubleSide);assert.ok(hull.renderOrder<body.renderOrder);assert.equal(hull.material.depthWrite,false);
+      assert.equal(hull.geometry.attributes.outlineNormal.count,hull.geometry.attributes.position.count);
+      assert.equal(hull.geometry.index.count,body.geometry.attributes.position.count);
       for(const [width,height,dpr]of [[390,844,3],[1280,720,1]]){
         const shader={uniforms:{},vertexShader:THREE.ShaderLib.basic.vertexShader,fragmentShader:THREE.ShaderLib.basic.fragmentShader};hull.material.onBeforeCompile(shader);
         assert.ok(shader.uniforms.outlinePixels.value>=1,'at least one raster pixel (and >=1 device pixel at either viewport)');
@@ -27,7 +28,7 @@ for(const tier of [0,1,2,3])test('ACT1 outlines share all six live instance stre
     }
     set.setPose(0,.31,.01,-.22,.2,.7,.1,1,true);set.setKind(0,'q','dark');set.commit();
     for(const hull of outlines){const body=set.object3d.getObjectByName(hull.userData.chessOutline);assert.equal(hull.count,body.count);assert.equal(hull.instanceMatrix,body.instanceMatrix);}
-    const geometry=geometriesForTier(tier),bodyTriangles=geometry.reduce((s,g,i)=>s+g.attributes.position.count/3*counts[i],0),outlineTriangles=outlines.reduce((s,g,i)=>s+g.geometry.attributes.position.count/3*counts[types.indexOf(g.userData.chessOutline)],0);
+    const geometry=geometriesForTier(tier),bodyTriangles=geometry.reduce((s,g,i)=>s+g.attributes.position.count/3*counts[i],0),outlineTriangles=outlines.reduce((s,g)=>s+g.geometry.index.count/3*counts[types.indexOf(g.userData.chessOutline)],0);
     assert.ok(bodyTriangles<=(tier===0?11000:70000));assert.ok(bodyTriangles+outlineTriangles<=2*base[tier]);
   }finally{set.dispose();}
 });

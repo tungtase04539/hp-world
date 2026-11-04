@@ -25,7 +25,7 @@ for(let tier=0;tier<=3;tier++)test('geometry, silhouettes and start budget at TI
   assert.ok(total<=(tier===0?11000:tier===3?70000:70000));
   const set=createPieceSet({tier});let slot=0;
   for(let t=0;t<6;t++)for(let n=0;n<counts[t];n++){set.setKind(slot,types[t],n%2?'dark':'light');set.setPose(slot++,0,0,0,0,0,0,1,true);}
-  set.commit();assert.equal(set.apiVersion,1);assert.equal(set.style,'standing');assert.equal(set.object3d.children.length,6);
+  set.commit();assert.equal(set.apiVersion,1);assert.equal(set.style,'standing');assert.equal(set.object3d.children.length,tier>0?12:6);
   for(let i=0;i<6;i++){const mesh=set.object3d.children[i];assert.ok(mesh.isInstancedMesh);assert.equal(mesh.count,counts[i]);assert.equal(mesh.instanceMatrix.count,20);assert.equal(mesh.castShadow,false);assert.equal(mesh.material,set.object3d.children[0].material);assert.equal(mesh.material.roughness,.52);assert.equal(mesh.material.metalness,0);assert.ok(mesh.material.map.anisotropy>=4);}
   assert.equal(set.heightOf('k'),Math.fround(.115));assert.equal(set.radiusOf('k'),Math.fround(.022));
   console.log(JSON.stringify({tier,calls:6,triangles:total}));set.dispose();

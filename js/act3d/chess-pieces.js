@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import data from './chess-set-data.js';
+import {createChessOutlines} from './chess-outline.js';
 export const apiVersion=1;
 const TYPES=['p','n','b','r','q','k'];
 const TYPE_INDEX={p:0,n:1,b:2,r:3,q:4,k:5};
@@ -137,6 +138,7 @@ function makeGeometry(kind,tier) {
       const points=[];for(let j=0;j<=6;j++){const t=j/6;points.push([.003+.009*Math.sin(t*Math.PI*.6),.021+(.047-.041*t)*sy,z]);}
       const mane=strip(points,.00042);if(face<0){const a=mane.attributes.position;for(let v=0;v<a.count;v+=3){for(let k=0;k<3;k++){const tmp=a.array[(v+1)*3+k];a.array[(v+1)*3+k]=a.array[(v+2)*3+k];a.array[(v+2)*3+k]=tmp;}}mane.computeVertexNormals();}parts.push(finishPart(mane,.42));
     }
+
   }
   if(kind==='b'){
     for(const face of [-1,1]){
@@ -205,6 +207,8 @@ export function createPieceSet({tier=2,capacity=32}={}) {
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(60),3);mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
     meshes.push(mesh);object3d.add(mesh);owners.push(new Int16Array(20).fill(-1));free.push(new Int16Array(20));for(let i=0;i<20;i++)free[t][i]=19-i;
   }
+  const outline=tier>0?createChessOutlines(meshes,nightLight):null;
+  if(outline)for(const mesh of outline.meshes)object3d.add(mesh);
   // @frame
   function growBounds(t,x,y,z,scale) { meshes[t].boundingSphere.radius=Math.max(meshes[t].boundingSphere.radius,Math.hypot(x,y,z)+reach[t]*scale); }
   function setKind(slot,kind,side) {
@@ -232,7 +236,7 @@ export function createPieceSet({tier=2,capacity=32}={}) {
   // @frame
   function commit() {
     if(disposed)return;
-    for(let t=0;t<6;t++){if(dirty[t]){meshes[t].instanceMatrix.needsUpdate=true;dirty[t]=0;}if(colourDirty[t]){meshes[t].instanceColor.needsUpdate=true;colourDirty[t]=0;}}
+    for(let t=0;t<6;t++){if(outline)outline.meshes[t].count=meshes[t].count;if(dirty[t]){meshes[t].instanceMatrix.needsUpdate=true;dirty[t]=0;}if(colourDirty[t]){meshes[t].instanceColor.needsUpdate=true;colourDirty[t]=0;}}
   }
   // @frame
   function baseYaw(kind,side) { return kind==='n'?(side==='dark'||side==='black'?Math.PI/2:-Math.PI/2):0; }
@@ -241,7 +245,7 @@ export function createPieceSet({tier=2,capacity=32}={}) {
   // @frame
   function radiusOf(kind) { return RADII[TYPE_INDEX[kind]]||0; }
   // @frame
-  function setNight(u) { nightLight.value=Math.max(0,Math.min(1,u));material.emissive.setRGB(.34,.26,.18);material.emissiveIntensity=nightLight.value*.15; }
-  function dispose(){if(disposed)return;disposed=true;for(const mesh of meshes)mesh.dispose();material.dispose();object3d.clear();}
+  function setNight(u) { nightLight.value=Math.max(0,Math.min(1,u));material.emissive.setRGB(.34,.26,.18);material.emissiveIntensity=nightLight.value*.15;if(outline)for(let i=0;i<6;i++)outline.meshes[i].visible=nightLight.value>0; }
+  function dispose(){if(disposed)return;disposed=true;for(const mesh of meshes)mesh.dispose();if(outline){for(const mesh of outline.meshes)mesh.dispose();outline.material.dispose();}material.dispose();object3d.clear();}
   return {apiVersion:1,object3d,style:'standing',capacity,setKind,setPose,baseYaw,heightOf,radiusOf,commit,setNight,dispose};
 }
