@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "prodRoot": "C:/Users/Admin/.hp-prod",
+  "repo": "C:/PATH/TO/TRUSTED/REPO",
+  "opsExport": "C:/Users/Admin/.hp-prod/ops/0000000000000000000000000000000000000000",
+  "nodePath": "C:/Program Files/nodejs/node.exe",
+  "stagingDir": "C:/Users/Admin/.hp-prod/ops1-staging",
+  "scratchDir": "C:/Users/Admin/.hp-prod/ops1-scratch",
+  "stateDir": "C:/Users/Admin/.hp-prod/ops1-state",
+  "releaseState": "C:/Users/Admin/.hp-prod/release-state.json",
+  "operationLock": "C:/Users/Admin/.hp-prod/operation.lock",
+  "serving": "C:/Users/Admin/.hp-prod/ops1-serving",
+  "journal": "C:/Users/Admin/.hp-prod/ops-alerts/events.jsonl",
+  "dbUrlFile": "C:/PATH/TO/PRIVATE/backup-db-url",
+  "keyFile": "C:/PATH/TO/PRIVATE/backup-key-32-bytes",
+  "caFile": "C:/PATH/TO/PRIVATE/supabase-ca.crt",
+  "storageConfigFile": "C:/PATH/TO/PRIVATE/supabase-config.json",
+  "storageKeyFile": "C:/PATH/TO/PRIVATE/storage-service-role",
+  "healthUrlFile": "C:/PATH/TO/PRIVATE/public-health-url",
+  "keep": 14,
+  "loopSeconds": 60,
+  "cooldownSeconds": 1800,
+  "hourlyCap": 4,
+  "targets": [
+    {
+      "id": "onedrive",
+      "kind": "dir",
+      "path": "C:/Users/Admin/OneDrive/PATH/TO/OPS1-CIPHERTEXT",
+      "offMachine": "onedrive"
+    },
+    {
+      "id": "vps",
+      "kind": "ssh",
+      "host": "VPS-HOST.invalid",
+      "user": "backup-user",
+      "port": 26266,
+      "keyPath": "C:/PATH/TO/PRIVATE/ssh-key",
+      "knownHostsFile": "C:/PATH/TO/PRIVATE/known-hosts",
+      "path": "/PATH/TO/OPS1-CIPHERTEXT"
+    }
+  ]
+}

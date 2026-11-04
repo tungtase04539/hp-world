@@ -1,6 +1,11 @@
 // Only authored operational messages reach the durable journal: never player names,
 // report context, exception strings, URLs, request bodies or inherited credentials.
 export const ALERT_CATALOG = Object.freeze({
+  docker_down: ['critical', 'Docker không trả lời kiểm tra vận hành.', 'Kiểm tra Docker trên máy chủ; bộ canh không tự khởi động hay dừng container.'],
+  restore_drill: ['critical', 'Thử khôi phục thiếu, quá hạn hoặc chưa đầy đủ Auth.', 'Xem trạng thái thử khôi phục; chạy lại từ bản sao ngoài máy vào CSDL tạm.'],
+  restore_drill_ok: ['info', 'Thử khôi phục từ bản sao ngoài máy đã đạt.', 'Xem thời gian khôi phục, kiểm bảng và xác nhận đã dọn container tạm.'],
+  watchdog_stale: ['critical', 'Bộ canh vận hành đã bỏ lỡ ba nhịp ghi trạng thái.', 'Kiểm tra tác vụ theo lịch và heartbeat trên máy chủ.'],
+  rollback_missing: ['critical', 'Ảnh quay lui chưa được xuất, kiểm tra hoặc ghim hợp lệ.', 'Xuất ảnh, kiểm migration với lần thử khôi phục gần nhất rồi ghim trạng thái quay lui.'],
   db: ['critical', 'CSDL hoặc hàng đợi đồng bộ đang lỗi/tồn đọng.', 'Kiểm tra kết nối CSDL và hàng đợi xoá Auth/Storage; thử lại sau khi khôi phục.'],
   storage: ['warning', 'Dung lượng lưu trữ gần hoặc vượt hạn mức.', 'Kiểm tra dung lượng DB/Storage, dọn bản sao đã hết hạn; không xoá biên nhận chống lặp.'],
   disk: ['critical', 'Ổ đĩa sắp đầy hoặc không đọc được dung lượng.', 'Giải phóng dung lượng an toàn và kiểm tra ổ chứa dữ liệu/sao lưu.'],
