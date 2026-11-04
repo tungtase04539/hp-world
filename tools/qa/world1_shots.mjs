@@ -152,6 +152,8 @@ async function ridgePoses(g){return g.pg.evaluate(async()=>{
 async function rainFrames(g,name){
   const frames={shown:[],hidden:[]},w=1280,h=720;
   const phase=A.has('rain-phase')?+A.get('rain-phase'):null;
+  const hiddenControl=A.has('rain-hidden-control');
+  if(hiddenControl&&phase!==null)throw Error('The hidden-rain control must keep the scene moving');
   if(phase!==null)await g.pg.evaluate(phase=>{
     const r=__hp.scene.getObjectByName('weather_rain');r.userData.w1Before=r.onBeforeRender;
     r.onBeforeRender=function(...a){r.userData.w1Before.apply(this,a);r.material.uniforms.uTime.value=phase;};
@@ -168,7 +170,7 @@ async function rainFrames(g,name){
     await g.pg.evaluate(({show,paused})=>{
       const h=__hp;h.scene.getObjectByName('weather_rain').material.visible=show;
       if(paused){if(h.post.composer)h.post.composer.render(0);else h.renderer.render(h.scene,h._aerialCam);}
-    },{show,paused:phase!==null});
+    },{show:show&&!hiddenControl,paused:phase!==null});
     await g.pg.waitForTimeout(90);
     frames[show?'shown':'hidden'].push(await sharp(await g.pg.screenshot({timeout:45000})).removeAlpha().raw().toBuffer());
   }
@@ -198,7 +200,21 @@ async function rainFrames(g,name){
   }
   await sharp(mask,{raw:{width:w,height:h,channels:1}}).png().toFile(path.join(dir,`${name}-windows.png`));
   await sharp(rainMask,{raw:{width:w,height:h,channels:1}}).png().toFile(path.join(dir,`${name}-rain-mask.png`));
-  return {method:'per-pixel Rec.709 median of 10 interleaved shown / hidden frames; delta > 8/255',phase,pausedScene:phase!==null,rainPixels:rain.length,coverage:rain.length/(w*h),rainMedian:rain.length?median(rain):null,contrast:delta.length?delta.reduce((a,b)=>a+b,0)/delta.length:null,windowPixels:window.length,windowMedian:window.length?median(window):null,horizonY,lampBoxes};
+  const batchBudget=await g.pg.evaluate(()=>{
+    const h=__hp,r=h.scene.getObjectByName('weather_rain'),visible=r.material.visible,previous=h.scene.onAfterRender,counts={shown:[],hidden:[]};let key;
+    // Synchronous paired renders share all traffic transforms and shader clocks.
+    // Capture the main scene before the compositor resets renderer.info.
+    h.scene.onAfterRender=function(...a){previous.apply(this,a);counts[key].push({...h.renderer.info.render});};
+    try{for(key of ['shown','hidden'])for(let i=0;i<3;i++){
+      r.material.visible=key==='shown';
+      if(h.post.composer)h.post.composer.render(0);else h.renderer.render(h.scene,h._aerialCam);
+    }}finally{r.material.visible=visible;h.scene.onAfterRender=previous;}
+    const sample=rows=>Object.fromEntries(['calls','triangles','points'].map(k=>[k,rows.map(r=>r[k]).sort((a,b)=>a-b)[1]]));
+    const shown=sample(counts.shown),hidden=sample(counts.hidden),delta=Object.fromEntries(Object.keys(shown).map(k=>[k,shown[k]-hidden[k]]));
+    return {...__w1Meta(),method:'3 synchronous shown / hidden main-scene renders with identical scene state',shown,hidden,delta,particleCount:r.geometry.attributes.position.count,pass:delta.calls===1&&delta.triangles===0&&delta.points===r.geometry.attributes.position.count};
+  });
+  if(!batchBudget.pass)throw Error('Rain batch budget mismatch: '+JSON.stringify(batchBudget));
+  return {method:hiddenControl?'negative control: rain hidden in both interleaved groups of 10 moving frames; delta > 8/255':'per-pixel Rec.709 median of 10 interleaved shown / hidden frames; delta > 8/255',negativeControl:hiddenControl,phase,pausedScene:phase!==null,batchBudget,rainPixels:rain.length,coverage:rain.length/(w*h),rainMedian:rain.length?median(rain):null,contrast:delta.length?delta.reduce((a,b)=>a+b,0)/delta.length:null,windowPixels:window.length,windowMedian:window.length?median(window):null,horizonY,lampBoxes};
 }
 async function captures(){
   const report=fs.existsSync(path.join(out,`shots-${variant}.json`))?JSON.parse(fs.readFileSync(path.join(out,`shots-${variant}.json`))):{base,variant,frames:[],runs:[]};
