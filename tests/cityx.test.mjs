@@ -157,7 +157,7 @@ function networkLoader(clock,network,options={}){
 }
 
 test('CITYX-3A: real 4,2 payload finishes at 20 KiB/s with continuous progress',async t=>{
-  assert.equal(own42.downloadBytes,903605);
+  assert.equal(own42.downloadBytes,903418);
   assert.equal(fs.statSync(new URL(`../content/cityx/${own42.file}`,import.meta.url)).size,own42.downloadBytes);
   const clock=manualClock(),network=streamingNetwork(clock,{bytesPerSecond:20*1024});
   const loader=networkLoader(clock,network);t.after(()=>{loader.dispose();assert.equal(clock.timers.size,0);});
@@ -165,7 +165,7 @@ test('CITYX-3A: real 4,2 payload finishes at 20 KiB/s with continuous progress',
   await streamUntil(loader,clock,45000,ownPlayer);
   t.diagnostic(JSON.stringify({events:network.events,stats:loader.stats()}));
   assert.ok(loader.stats().keys.includes(own42.key),'the 42.1-second transfer must publish');
-  assert.equal(network.requests[0].received,903605);assert.equal(network.requests[0].signal.aborted,false);
+  assert.equal(network.requests[0].received,903418);assert.equal(network.requests[0].signal.aborted,false);
   assert.equal(loader.stats().timeouts,0);assert.deepEqual(loader.stats().errors,[]);
 });
 
@@ -193,7 +193,7 @@ test('CITYX-3A: a neighbour finishes during own-cell retry, then 4,2 loads at 20
 
 for(const failure of ['503','stalled headers'])test(`CITYX-3AF: persistent own ${failure} lets a 20 KiB/s neighbour publish before retrying`,async t=>{
   const bytesPerSecond=20*1024,clock=manualClock(),ownRequests=[],published=[];
-  assert.equal(near52.downloadBytes,587093);
+  assert.equal(near52.downloadBytes,586678);
   assert.equal(fs.statSync(new URL(`../content/cityx/${near52.file}`,import.meta.url)).size,near52.downloadBytes);
   const network=streamingNetwork(clock,{bytesPerSecond,stall:tile=>tile.key===own42.key});
   const loader=networkLoader(clock,network,{

@@ -31,7 +31,7 @@ export const CITYX_LAMP_SPACING=32;
 export const CITYX_MIN_FOOTPRINT_WIDTH=2.5;
 export const CITYX_SIGN_CAP=Object.freeze({cell:4,neighbourhood:8,neighbourhoodCells:2,minDistance:55,distanceFrom:'sign-centre'});
 export const CITYX_RELIEF=Object.freeze({maxRise:3.2,clearance:24,fade:60,grid:15,emptyVariance:.08,
-  broadWavelength:[120,90],broadAmplitude:1.5,fineAmplitude:.2});
+  broadWavelength:[120,90],broadAmplitude:2,fineAmplitude:.2});
 // The runtime's two SHA-guarded exceptions both keep every fourth low-tier
 // prop. All other corrections are authored here, without new runtime rules.
 export const CITYX_TIER0_STRIDE=Object.freeze({'4,2':4,'5,5':4});
@@ -394,12 +394,14 @@ export async function generate(csvFile,outDir){
       const nx=detail.height(x-step,z)-detail.height(x+step,z),nz=detail.height(x,z-step)-detail.height(x,z+step),ny=step*2,length=Math.hypot(nx,ny,nz);
       ground.normal.splice(i*3,3,nx/length,ny/length,nz/length);
       if(ground.aFac[i*4+2]!==2)continue;
+      // Road-covered vertices with no rise keep the neutral base: grass tint under the deck showed as green seams.
+      if(rise<=.001&&ground.aFac[i*4]>0)continue;
       // Keep both ends of the road/footprint transition grass-coloured.
       // Directional slope tint supports the real normals in overhead light;
       // this is authored vertex colour, with no new shader or draw call.
       const cover=ground.aFac[i*4]/255,slope=Math.min(1,Math.hypot(nx,nz)/ny*8);
       const facing=Math.max(0,Math.min(1,(nx*.8+nz*.6)/ny*10));
-      const shade=1-.22*slope-.16*facing,crest=Math.min(1,rise/CITYX_RELIEF.maxRise);
+      const shade=1-.35*slope-.25*facing,crest=Math.min(1,rise/CITYX_RELIEF.maxRise);
       ground.color.splice(i*3,3,Math.round((240+15*cover-8*crest)*shade),Math.round((249+6*cover)*shade),Math.round((228+27*cover-12*crest)*shade));
     }
     manifest.alleys.segments+=t.alleys.length;manifest.alleys.navSegments+=t.nav.length;
