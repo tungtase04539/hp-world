@@ -28,11 +28,18 @@ const poses={
 function log(event,g,data={}){console.log(JSON.stringify({event,tier:g.tier,gpu:g.gpu,url:g.pg.url(),camera:g.pose??null,...data}));}
 function errors(g){return {errors:g.errors,failedResponses:g.failedResponses,networkFailures:g.networkFailures.map(r=>({path:new URL(r.url).pathname,error:r.error}))};}
 async function open(t,time,{cityx=false,rain=false,phone=false,override=false,hlod=true}={}){
+  const startup=[];
   const g=await openGame({port,quality:phone?(t===1?'lite':'full'):'auto',seed:314159,blockServiceWorkers:true,captureNetwork:true,
     viewport:phone?{width:390,height:844}:{width:1280,height:720},deviceScaleFactor:phone?3:1,mobile:phone,
     initialStorage:{'hp3d.coach.enabled':'false'},
     extra:`&qaTier=${t}&server=off&assetsrc=local&time=${time}&timefreeze=1&weather=${rain?'thunderstorm':'clear'}${cityx?'&cityx=1':''}${hlod?'':'&hlod=0'}`,
     beforeNavigate:async pg=>{
+      pg.on('console',m=>{if(m.type()==='error'||/boot|device|error/i.test(m.text()))startup.push({type:m.type(),text:m.text().slice(0,400)});});
+      pg.on('requestfailed',r=>startup.push({type:'requestfailed',url:r.url(),error:r.failure()?.errorText}));
+      const diagnostic=setTimeout(async()=>{
+        const state=await pg.evaluate(()=>({url:location.href,ready:!!window.__hp,title:document.title,body:document.body.innerText.slice(-1600)})).catch(e=>({error:e.message}));
+        fs.writeFileSync(path.join(out,`startup-t${t}-${time}-${mode}.json`),JSON.stringify({state,startup},null,2));
+      },90000);diagnostic.unref();pg.on('close',()=>clearTimeout(diagnostic));
       if(override)for(const name of ['weatherfx'])await pg.route(`**/js/${name}.js`,route=>route.fulfill({status:200,contentType:'text/javascript',body:execFileSync('git',['show',`${base}:js/${name}.js`])}));
       // CPU arrays normally retire after upload. Retain them only for owner rays.
       if(mode==='slab'||mode==='pale'||phone)await pg.route('**/js/citygen.js',async route=>{
@@ -41,7 +48,7 @@ async function open(t,time,{cityx=false,rain=false,phone=false,override=false,hl
       });
     }});
   try{
-    if(!g.hpReadyMs||g.tier!==t||!/RTX 4060/.test(g.gpu))throw Error(`GPU/boot mismatch: ${g.tier}/${g.gpu}/${g.errors}`);
+    if(!g.hpReadyMs||g.tier!==t||!/RTX 4060/.test(g.gpu))throw Error(`GPU/boot mismatch: ${JSON.stringify({tier:g.tier,gpu:g.gpu,...errors(g),startup})}`);
     if(cityx)await g.pg.waitForFunction(()=>__hp.cityx||__hp.cityxError,null,{timeout:60000});
     await g.cleanUI();
     await g.pg.evaluate(async()=>{
@@ -85,7 +92,7 @@ async function install(g){await g.pg.evaluate(()=>{
         const o=hit.object,mat=Array.isArray(o.material)?o.material[hit.face?.materialIndex||0]:o.material;
         let matrix=o.matrixWorld.clone();if(hit.instanceId!==undefined){const m=new T.Matrix4();o.getMatrixAt(hit.instanceId,m);matrix.multiply(m);}
         return {name:o.name,uuid:o.uuid,parent:o.parent?.name,owner:__w1Owner(o),material:mat?.name||mat?.type,alphaTest:mat?.alphaTest,transparent:mat?.transparent,instanceId:hit.instanceId??null,faceIndex:hit.faceIndex,position:new T.Vector3().setFromMatrixPosition(matrix).toArray(),point:hit.point.toArray(),radius:Math.hypot(hit.point.x,hit.point.z),distance:hit.distance,visible:o.visible,materialVisible:mat?.visible,drawn:__w1Drawn(o,mat)};
-      });return {pixel:[x,y],hits,firstDrawn:hits.find(r=>r.drawn)||null};
+      });return {pixel:[x,y],hits,firstDrawn:hits.find(r=>r.drawn&&r.name!=='sky_dome')||null,backgroundRule:'sky_dome is rendered at far depth; its CPU radius is not an occluder'};
     })};
   };
   window.__w1Near=(radius=3)=>{
