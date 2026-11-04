@@ -72,7 +72,7 @@ test('other tiers and handoffs without a view keep their established ownership a
   }
 });
 
-test('HLOD supplies the render camera even before its assets are ready, without importing CITYX',async()=>{
+test('HLOD supplies the render camera but keeps detail fully visible until its proxy is ready, without importing CITYX',async()=>{
   const base=new URL('../js/horizon_city.js',import.meta.url);
   let source=await fs.readFile(base,'utf8');
   assert.doesNotMatch(source,/import[^\n]*from ['"]\.\/cityx/,'flag-off must not gain a CITYX import');
@@ -86,7 +86,7 @@ test('HLOD supplies the render camera even before its assets are ready, without 
   const {Scene}=await import('../lib/three.module.js');
   const city=createHorizonCity(new Scene(),{}),seen=[],position={x:400,y:3.6,z:1200};
   city.setCityxHandoff({setView:(p,tier)=>seen.push({p,tier})});city.update({position});
-  assert.deepEqual(seen,[{p:position,tier:2}]);
+  assert.deepEqual(seen,[{p:position,tier:-1}],'no proxy yet (startup or failed start): detail must not fade to nothing');
   city.setCityxHandoff(null);city.update({position});assert.equal(seen.length,1);
   const previous=globalThis.location;
   try{
