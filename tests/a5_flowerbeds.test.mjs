@@ -58,6 +58,21 @@ test('LOD 48–60 m chồng vùng chuyển, không mất bồn; trở về gần
   kit.dispose();
 });
 
+for (const tier of [0, 1]) test(`ASSET1 TIER ${tier}: dense low foliage covers large beds within the original budget`, () => {
+  const kit = buildFlowerBeds({beds: footprints, tier});
+  const flowers = kit.meshes.find(m => m.userData.part === 'flowers'), matrix = new THREE.Matrix4();
+  for (const bed of kit.stats.beds.filter(b => b.kind === 'flowers')) {
+    const count = bed.parts.flowers / 6;
+    if (bed.diam >= 7) assert.ok(count >= 90 && count <= 120, `${bed.diam} m: ${count} clusters`);
+    else assert.ok(count >= 8 && count < 90, `${bed.diam} m: scaled density`);
+    assert.ok(bed.triangles <= 800);
+    kit.update({position: {x: bed.x, z: bed.z}}); flowers.getMatrixAt(0, matrix);
+    const scale = new THREE.Vector3().setFromMatrixScale(matrix); assert.ok(scale.x <= 1.50001);
+  }
+  assert.equal(kit.meshes.find(m => m.userData.part === 'soil').material.map.name, 'flowerbeds_ground_atlas');
+  kit.dispose();
+});
+
 test('nối hook scene trước upload GPU, giữ hook cũ và nhả tài nguyên khi dispose', () => {
   const scene = new THREE.Scene(); let calls = 0; const hook = () => calls++; scene.onBeforeRender = hook;
   const kit = buildFlowerBeds({ scene, beds: [{ x: 0, z: 0, diam: 7 }], tier: 0 });

@@ -39,6 +39,7 @@ function canvasTexture(name, paint, canvasFactory) {
   return t;
 }
 export function flowerbedTextures(canvasFactory = () => document.createElement('canvas'), tier = TIER) {
+  const leafScale = tier < 2 ? .6 : 1;
   const flowers = canvasTexture('flowers', c => {
     c.clearRect(0, 0, 256, 256);
     for (let style = 0; style < 3; style++) {
@@ -48,20 +49,20 @@ export function flowerbedTextures(canvasFactory = () => document.createElement('
         const x = 12 + noise(i, 2) * 60, y = 22 + noise(i, 4) * 65;
         c.strokeStyle = '#4c7139'; c.lineWidth = 1.4;
         c.beginPath(); c.moveTo(42 + noise(i, 1) * 6, 123); c.quadraticCurveTo(x, 85, x, y); c.stroke();
-        leaf(c, x, y + 26, 12 + noise(i) * 6, i % 2 ? .9 : -.8, i % 3 === 0);
-        leaf(c, x, y + 40, 14, i % 2 ? -1 : .9);
+        leaf(c, x, y + 26, (12 + noise(i) * 6) * leafScale, i % 2 ? .9 : -.8, i % 3 === 0);
+        leaf(c, x, y + 40, 14 * leafScale, i % 2 ? -1 : .9);
         // Thẻ là cụm rộng/thấp: bù tỷ lệ pixel để cánh hoa không bị kéo thành đĩa dẹt.
-        c.save(); c.translate(x, y); c.scale(tier >= 2 ? .32 : .17, 1);
-        bloom(c, 0, 0, 5.5 + noise(i, 8) * 2.2, style, i); c.restore();
+        c.save(); c.translate(x, y); c.scale(.32, 1);
+        bloom(c, 0, 0, (5.5 + noise(i, 8) * 2.2) * (tier < 2 ? 1.2 : 1), style, i); c.restore();
       }
       for (let i = 0; i < 28; i++) {
         const a = i * 2.39996, r = Math.sqrt((i + .5) / 28);
-        leaf(c, 43 + Math.cos(a) * r * 29, 194 + Math.sin(a) * r * 47, 13, a, i % 4 === 0);
+        leaf(c, 43 + Math.cos(a) * r * 29, 194 + Math.sin(a) * r * 47, 13 * leafScale, a, i % 4 === 0);
       }
       for (let i = 0; i < 23; i++) {
         const a = i * 2.39996, r = Math.sqrt((i + .5) / 23);
         c.save(); c.translate(43 + Math.cos(a) * r * 26, 192 + Math.sin(a) * r * 43); c.scale(.66, 1);
-        bloom(c, 0, 0, 4.5, style, i); c.restore();
+        bloom(c, 0, 0, tier < 2 ? 5.8 : 4.5, style, i); c.restore();
       }
       c.restore();
     }
@@ -76,7 +77,7 @@ export function flowerbedTextures(canvasFactory = () => document.createElement('
     c.fillStyle = '#c5c0af'; c.fillRect(2, 0, 1, 256);
   }, canvasFactory);
   const soil = canvasTexture('soil', c => {
-    c.fillStyle = '#534332'; c.fillRect(0, 0, 256, 256);
+    c.fillStyle = '#6b5640'; c.fillRect(0, 0, 256, 256);
     for (let i = 0; i < 1900; i++) {
       c.fillStyle = i % 3 ? '#66513a' : '#3d3628';
       c.beginPath(); c.ellipse(noise(i, 5) * 256, noise(i, 7) * 256, 1 + noise(i) * 2, 1, i, 0, TAU); c.fill();
@@ -89,13 +90,23 @@ export function flowerbedTextures(canvasFactory = () => document.createElement('
   const top = canvasTexture('top', c => {
     c.clearRect(0, 0, 256, 256);
     c.fillStyle = '#aaa899'; c.beginPath(); c.arc(128, 128, 126, 0, TAU); c.fill();
-    c.fillStyle = '#4e432e'; c.beginPath(); c.arc(128, 128, 116, 0, TAU); c.fill();
+    c.save(); c.beginPath(); c.arc(128, 128, 116, 0, TAU); c.clip(); c.drawImage(foliage.image, 12, 12, 232, 232); c.restore();
     c.strokeStyle = '#586f39'; c.lineWidth = 10; c.beginPath(); c.arc(128, 128, 111, 0, TAU); c.stroke();
-    for (let i = 0; i < 720; i++) {
-      const a = i * 2.39996, r = Math.sqrt((i + .5) / 720) * 98;
-      const x = 128 + Math.cos(a) * r, y = 128 + Math.sin(a) * r;
-      leaf(c, x, y, 6, a, i % 3 === 0);
-      bloom(c, x, y, 2.8, r < 33 ? 2 : r < 66 ? 1 : 0, i);
+    // Sample the actual near-card canopy over its foliage ground, in linear
+    // light. The far texture uses the same palette/coverage instead of red dots.
+    const canopy = flowers.image.getContext('2d');
+    const groundPixels = foliage.image.getContext('2d').getImageData(0, 0, 256, 256).data, green = new THREE.Color(0, 0, 0);
+    for (let i = 0; i < groundPixels.length; i += 4) green.add(new THREE.Color().setRGB(groundPixels[i] / 255, groundPixels[i + 1] / 255, groundPixels[i + 2] / 255, THREE.SRGBColorSpace));
+    green.multiplyScalar(4 / groundPixels.length);
+    for (const [style, radius] of [[0, 107], [1, 71], [2, 36]]) {
+      const pixels = canopy.getImageData(Math.floor(style * 256 / 3), 128, 85, 128).data;
+      const sum = [0, 0, 0]; let n = 0;
+      for (let i = 0; i < pixels.length; i += 4) {
+        const a = pixels[i + 3] / 255, color = new THREE.Color().setRGB(pixels[i] / 255, pixels[i + 1] / 255, pixels[i + 2] / 255, THREE.SRGBColorSpace);
+        sum[0] += color.r * a + green.r * (1 - a); sum[1] += color.g * a + green.g * (1 - a); sum[2] += color.b * a + green.b * (1 - a); n++;
+      }
+      c.fillStyle = '#' + new THREE.Color(sum[0] / n, sum[1] / n, sum[2] / n).getHexString();
+      c.beginPath(); c.arc(128, 128, radius, 0, TAU); c.fill();
     }
   }, canvasFactory);
   const planterTop = canvasTexture('planter_top', c => {
@@ -168,24 +179,33 @@ export function buildFlowerBeds({ beds = [], tier = TIER, canvasFactory, scene }
   const atlas = canvasFactory ? canvasFactory() : document.createElement('canvas'); atlas.width = atlas.height = 256;
   const ac = atlas.getContext('2d'); ac.drawImage(textures.top.image, 0, 0, 128, 256); ac.drawImage(textures.planterTop.image, 128, 0, 128, 256);
   const topAtlas = new THREE.CanvasTexture(atlas); topAtlas.colorSpace = THREE.SRGBColorSpace; topAtlas.name = 'flowerbeds_top_atlas';
+  const ground = canvasFactory ? canvasFactory() : document.createElement('canvas'); ground.width = ground.height = 256;
+  const gc = ground.getContext('2d'); gc.drawImage(textures.foliage.image, 0, 0, 128, 256); gc.drawImage(textures.soil.image, 128, 0, 128, 256);
+  const groundAtlas = new THREE.CanvasTexture(ground); groundAtlas.colorSpace = THREE.SRGBColorSpace; groundAtlas.name = 'flowerbeds_ground_atlas';
   const geometries = {
-    kerb: ringGeometry([[1, 0], [1, .8], [.98, 1], [.92, 1], [.92, 0]], seg),
+    kerb: ringGeometry(hi ? [[1, 0], [1, .8], [.98, 1], [.92, 1], [.92, 0]] : [[1, 0], [1, .8], [.92, 1]], seg),
     soil: new THREE.CircleGeometry(.92, seg).rotateX(-Math.PI / 2),
-    hedge: ringGeometry([[.94, 0], [.94, .7], [.92, 1], [.84, 1], [.84, 0]], seg),
+    hedge: ringGeometry(hi ? [[.94, 0], [.94, .7], [.92, 1], [.84, 1], [.84, 0]] : [[.94, 0], [.94, .7], [.84, 1]], seg),
     flowers: flowerGeometry(),
     shrub: new THREE.SphereGeometry(1, hi ? 24 : 16, hi ? 8 : 6),
     impostor: new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2),
   };
   const materials = {
-    kerb: bedMaterial(textures.stone, { metric: true, emissive: .025 }), soil: bedMaterial(textures.soil), hedge: bedMaterial(textures.foliage, { metric: true, emissive: .015 }),
+    kerb: bedMaterial(textures.stone, { metric: true, emissive: .025 }), soil: bedMaterial(groundAtlas, { emissive: .015 }), hedge: bedMaterial(textures.foliage, { metric: true, emissive: .015 }),
     flowers: bedMaterial(textures.flowers, { flowers: true, emissive: .065 }),
-    shrub: bedMaterial(textures.foliage, { emissive: .015 }), impostor: bedMaterial(topAtlas, { far: true, emissive: .04 }),
+    shrub: bedMaterial(textures.foliage, { emissive: .015 }), impostor: bedMaterial(topAtlas, { far: true, emissive: .065 }),
   };
   const farCompile = materials.impostor.onBeforeCompile;
   materials.impostor.onBeforeCompile = sh => {
     farCompile(sh);
     sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv.x = (vMapUv.x + iPalette) * .5;\nvEmissiveMapUv.x = (vEmissiveMapUv.x + iPalette) * .5;');
   };
+  const groundCompile = materials.soil.onBeforeCompile;
+  materials.soil.onBeforeCompile = sh => {
+    groundCompile(sh);
+    sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv.x = (vMapUv.x + iPalette) * .5;\nvEmissiveMapUv.x = (vEmissiveMapUv.x + iPalette) * .5;');
+  };
+  materials.soil.customProgramCacheKey = () => 'flowerbeds-ground-atlas-v1';
   const records = Object.fromEntries(FLOWERBED_PARTS.map(p => [p, []]));
   const group = new THREE.Group(); group.name = 'procedural_flowerbeds'; group.userData.dyn = true;
   const matrix = new THREE.Matrix4(), pos = new THREE.Vector3(), scale = new THREE.Vector3(), q = new THREE.Quaternion();
@@ -199,12 +219,12 @@ export function buildFlowerBeds({ beds = [], tier = TIER, canvasFactory, scene }
     if (!(Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z) && Number.isFinite(diam) && diam >= 2)) throw new Error('Kích thước/vị trí bồn không hợp lệ (đường kính tối thiểu 2 m)');
     const planter = kind === 'planter', counts = Object.fromEntries(FLOWERBED_PARTS.map(p => [p, records[p].length]));
     put('kerb', i, x, y, z, r, planter ? .38 : .15, r, yaw);
-    put('soil', i, x, y + (planter ? .29 : .105), z, r, 1, r, yaw);
+    put('soil', i, x, y + (planter ? .29 : .105), z, r, 1, r, yaw, planter ? 1 : 0);
     if (planter) put('shrub', i, x, y + .65, z, r * .50, .52, r * .50, yaw);
     else {
       put('hedge', i, x, y + .10, z, r, .26, r, yaw);
-      const count = Math.min(hi ? 350 : 60, Math.max(8, Math.round(Math.PI * r * r * (hi ? 9 : 1.56))));
-      const width = Math.min(hi ? 1.05 : 2.30, r * Math.sqrt(Math.PI / count) * 2.4);
+      const count = Math.min(hi ? 350 : 92, Math.max(8, Math.round(Math.PI * r * r * (hi ? 9 : 2.34))));
+      const width = Math.min(hi ? 1.05 : 1.50, r * Math.sqrt(Math.PI / count) * 2.4);
       for (let j = 0; j < count; j++) {
         const rn = Math.sqrt((j + .5) / count), a = j * 2.39996323 + yaw, rr = rn * r * .77;
         put('flowers', i, x + Math.cos(a) * rr, y + .115, z + Math.sin(a) * rr, width, .43 + noise(j, 9) * .13, width,
@@ -260,6 +280,6 @@ export function buildFlowerBeds({ beds = [], tier = TIER, canvasFactory, scene }
   return { group, meshes, textures, stats, update, dispose() {
     if (scene?.onBeforeRender === renderHook) scene.onBeforeRender = beforeRender;
     group.removeFromParent(); for (const mesh of meshes) { mesh.geometry.dispose(); mesh.material.dispose(); mesh.dispose(); }
-    for (const tex of [...Object.values(textures), topAtlas]) tex.dispose();
+    for (const tex of [...Object.values(textures), topAtlas, groundAtlas]) tex.dispose();
   } };
 }
