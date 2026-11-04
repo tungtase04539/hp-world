@@ -1929,6 +1929,18 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-11-04 (J5, chốt bằng chứng sau lần ngắt):** runtime `8f807cab` có đủ 46 view trước/sau,
+  92 cặp thật|game, 46 cặp trước|sau, 46 bộ ba và 3 contact sheet PNG trong
+  `C:/Users/Admin/hp-world-work/jobs-out/J5/run-20261104/`; 187 hard link ảnh ghép/contact sheet ở
+  `C:/work/evidence/quality/J5/run-20261104/`. `resume-audit.json` kiểm đủ khung 956×474, heading/toạ độ,
+  metadata từng ảnh TIER 3 / RTX 4060 và mô tả từng view. Runtime Hồ Sen 320 cũng 13→2 cây trong 40 m;
+  tám đối chứng 062/183/217/218/220/322/547/549 giữ nguyên 28/7/2/14/21/20/17/18 cây.
+  Diag đã chạy (TIER 3 / Radeon 890M): base 0 lỗi thực thể/hero + 5 console 404; HEAD 3 lỗi herokit + 5 console 404.
+  Asset thiếu cũng không có ở nguồn được chỉ định; không tạo bản giả. Toàn suite HEAD 731 đạt/16 lỗi/1 bỏ qua,
+  base 732/15/1; có 4 lỗi mới, nên KHÔNG đạt nghiệm thu. Waterbfs 5/5. Endpoint chấm 20128 vẫn từ chối kết nối
+  khi kiểm lại 09:19 UTC+7; scoring pending. Lượt tiếp theo (2) giữ nguyên code đã kiểm, chốt tài liệu/bằng chứng,
+  không sinh lại khi cổng tái tạo base thất bại. `J5_REPORT.md` kết luận NO-GO; không coi đủ ảnh là sửa xong runtime.
+
 - **2026-11-04 (J5, cổng runtime pano_331):** giải mã trường `D.fp` của cùng footprint cho thấy base 3df64070
   đã là `restaurant/tarp_stripe`, còn dữ liệu WIP đang commit là `gate/tarp_blue`, khác vân tay nguồn đã sửa.
   Thêm test trực tiếp hai trường đã biên dịch: base đạt, HEAD thất bại. Đây là hồi quy thực của WIP, không thể coi
