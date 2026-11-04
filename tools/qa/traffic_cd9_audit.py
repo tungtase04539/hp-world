@@ -3,6 +3,7 @@ import argparse, hashlib, re, subprocess
 from pathlib import Path
 from traffic_cd9_run import ROOT, OUT, ATTACH, save
 from traffic_cd9_analyze import read, summary, compare, key
+from traffic_cd9_tests import compare_runs
 
 def audit(label):
     baseline=read(OUT/'cd8/summary.json.gz');live=read(OUT/'live/summary.json.gz')
@@ -49,16 +50,11 @@ def audit(label):
     details['timingOverlaps']=overlaps
     final=OUT/'tests'/f'{label}-all.json';strict=OUT/'tests'/f'{label}-strict.json'
     checks['strictTests']=strict.exists() and read(strict)['complete'] and not read(strict)['failures']
-    text=(ATTACH/'reports/TRAFFIC-CD8_REPORT.md').read_text()
-    section=text.split('## Inherited test failure names',1)[1].split('## Traffic subset',1)[0]
-    normal=lambda s:re.sub('/+','/',s.replace('\\','/'))
-    allowed={normal(s) for s in re.findall(r'^\| (tests.*?) \| yes \|',section,re.M)}
     data=read(final) if final.exists() else None
-    failures=set(map(normal,data['failures'])) if data else set()
-    local=read(OUT/'tests/base-all.json');base_failures=set(map(normal,local['failures']))
-    checks['wholeTests']=bool(data and data['complete'] and not failures-allowed)
-    details['tests']={'outsideCD8Exceptions':sorted(failures-allowed),'newAgainstLocalBase':sorted(failures-base_failures),
-                      'retainedFromLocalBase':sorted(failures&base_failures),'complete':bool(data and data['complete'])}
+    local=read(OUT/'tests/base-all.json')
+    comparison=compare_runs(local,data) if data else {'pass':False,'complete':False,'new':[]}
+    checks['wholeTests']=comparison['pass']
+    details['tests']=comparison
     frozen=ATTACH/'observer';expected=read(OUT/'observer-hashes.json')
     actual={str(p.relative_to(frozen)):hashlib.sha256(p.read_bytes()).hexdigest() for p in frozen.rglob('*') if p.is_file()}
     checks['frozenObserver']=actual==expected
@@ -74,7 +70,7 @@ def audit(label):
             'gateWorse':ab['gateWorse'],'DMeanFailures':ab['DMeanFailures']}
     save(OUT/label/'acceptance.json.gz',result)
     print({'label':label,'pass':result['pass'],'checks':checks,'fixedTargets':sum(r['met'] for r in targets),
-           'unallowedTestFailures':len(details['tests']['outsideCD8Exceptions'])})
+           'newTestFailures':len(details['tests']['new'])})
     return result
 
 if __name__=='__main__':

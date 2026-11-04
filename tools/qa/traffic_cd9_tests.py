@@ -3,6 +3,19 @@ from pathlib import Path
 import argparse,gzip,json,os,re,signal,subprocess,time,shutil
 from traffic_cd9_run import ROOT,OUT,save
 
+def compare_runs(base, final):
+    """Gate by this container's completed base run, never an exception list."""
+    normal=lambda s:re.sub('/+','/',s.replace('\\','/'))
+    old={normal(s) for s in base['failures']};new={normal(s) for s in final['failures']}
+    old_files={normal(r['file']) for r in base['records']}
+    new_files={normal(r['file']) for r in final['records']}
+    result={'complete':bool(base['complete'] and final['complete']),
+            'new':sorted(new-old),'inherited':sorted(new&old),'resolved':sorted(old-new),
+            'missingBaseFiles':sorted(old_files-new_files),
+            'baseCounts':base['counts'],'finalCounts':final['counts']}
+    result['pass']=result['complete'] and bool(old_files) and not result['new'] and not result['missingBaseFiles']
+    return result
+
 def run(label,root,strict=False):
     os.environ.pop('GIT_DIR',None);os.environ.pop('GIT_WORK_TREE',None)
     root=Path(root);directory=OUT/'tests'/label;directory.mkdir(parents=True,exist_ok=True)
