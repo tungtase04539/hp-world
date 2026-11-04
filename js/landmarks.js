@@ -390,10 +390,9 @@ export function buildLandmarkSigns(scene, world) {
     const ds = LANDMARKS.find((l) => l.id === 'doson');
     ds.x = world.dosonSign[0]; ds.z = world.dosonSign[1];
   }
-  // canvas nhãn makeTextSprite rộng 512 px, chữ đậm 44 px căn giữa → tên dài (VD "Bệnh viện Hữu nghị Việt Tiệp" ~650 px) bị CẮT hai
-  // đầu ("nh viện Hữu ng"). Đo bằng CÙNG phông world.makeTextSprite (giữ đồng bộ nếu đổi phông ở đó) → thu cỡ chữ cho vừa 488 px.
+  // Đo bằng cùng Be Vietnam Pro 600 mà atlas dùng; tên dài được thu cỡ để pill vẫn có khoảng thở.
   const _mc = document.createElement('canvas').getContext('2d');
-  const labelSize = (t) => { _mc.font = "bold 44px 'Segoe UI', sans-serif"; const w = _mc.measureText(t).width; return w > 488 ? Math.max(24, Math.floor(44 * 488 / w)) : 44; };
+  const labelSize = (t) => { _mc.font = '600 44px "Be Vietnam Pro", system-ui, sans-serif'; const w = _mc.measureText(t).width; return w > 488 ? Math.max(24, Math.floor(44 * 488 / w)) : 44; };
   const signs = [];
   for (const lm of LANDMARKS) {
     // ĐỢT 3: phố nhà THẬT (citygen) — biển nằm trong footprint thì dời ra chỗ trống gần nhất (minimap/quest dùng chung lm)
