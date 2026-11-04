@@ -375,7 +375,8 @@ function jsRefs(src) {
     metafile: true, format: 'esm', platform: 'browser', logLevel: 'silent' }).metafile;
   for (const output of Object.values(meta.outputs))
     for (const edge of output.imports) out.push(edge.path);
-  for (const m of s.matchAll(/new\s+URL\(\s*(['"])([^'"\n]+)\1\s*,\s*import\.meta\.url/g)) out.push(m[2]); // Worker/asset
+  // A trailing slash denotes a base URL, not an asset fetched by the caller.
+  for (const m of s.matchAll(/new\s+URL\(\s*(['"])([^'"\n]+)\1\s*,\s*import\.meta\.url/g)) if (!m[2].endsWith('/')) out.push(m[2]); // Worker/asset
   return out;
 }
 function htmlRefs(src) {

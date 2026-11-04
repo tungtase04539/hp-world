@@ -711,3 +711,14 @@ test('SDK Node instruction strings are not imports; real ws imports are blocked'
     assert.match(checkRefs(files, new Set(files.keys())).missing.join(' '), /bare specifier 'ws'/);
   }
 });
+
+test('REL1 new URL directory bases are not file edges; file URLs and HTML directory links still are', () => {
+  const files = new Map([
+    ['index.html', '<script type="module" src="js/main.js"></script><a href="./missing/">directory</a><a href="./">home</a>'],
+    ['js/main.js', "const a=new URL('../',import.meta.url), b=new URL('./nested/',import.meta.url), c=new URL('./x.js',import.meta.url);"],
+  ]);
+  assert.deepEqual(checkRefs(files, new Set(files.keys())).missing, [
+    'index.html → ./missing/ (missing/index.html) không có trong bản dựng',
+    'js/main.js → ./x.js (js/x.js) không có trong bản dựng',
+  ]);
+});
