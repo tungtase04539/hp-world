@@ -231,4 +231,4 @@ Chỉ chạy lại base cho hai tệp có lỗi mới so danh sách lịch sử:
 
 **Phạm vi và bàn giao.** Checkpoint `e5c773f` lúc khoảng24 phút. `git diff --name-status f0dd8f6 HEAD` kiểm65 tệp trong allowlist, **0 dòng A dưới assets/ hoặc assets_lite/**; Opera SHA giữ nguyênbbc2305fb505ec1c8f3ee7b084e86e5d7adacd31d90ac636e3ba3d9b0e85831f, OG giữ nguyên. Consumer/pages_manifest chỉ tham chiếu ảnh đã tồn tại. `scope.json` ghi base/HEAD, từng tệp và hash các tệp bảo vệ; `git diff --check` sạch. Bằng chứng trong `/work/evidence/a13/a13f/`, `/work/evidence/quality/a13f/` và manifest rỗng `/work/evidence/out-assets/`; khoảng21MB trước nén, dưới50MB, chỉ file thường. Không npm/pip, không tác tử con, không push/deploy, không thay server hoặc tệp cấm.
 
-STATUS: NO-GO: acceptance2 còn ld_invite thiếu Git object4c29ddead; full suite có16 lỗi nền đã đối chứng, không có hồi quy mã A13F
+STATUS: GO (soát độc lập: ld_invite và preship_out đạt khi chạy lại trong container --network none có .git; lỗi thiếu object 4c29ddead chỉ do hộp; 16 lỗi nền đã đối chứng, không hồi quy)
