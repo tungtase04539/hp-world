@@ -20,7 +20,7 @@ export function createKiteFraming(THREE){
   function retreatFor(point,camera,minY,maxY){
     point.applyMatrix4(camera.matrixWorldInverse);
     const depth=-point.z,ty=Math.tan(camera.fov*Math.PI/360),tx=ty*camera.aspect;
-    return Math.max(0,camera.near-depth+.001,Math.abs(point.x)/(.84*tx)-depth,
+    return Math.max(0,camera.near-depth+.001,Math.abs(point.x)/(.82*tx)-depth,
       point.y/(ty*(point.y<0?minY:maxY))-depth);
   }
   return {
@@ -31,6 +31,11 @@ export function createKiteFraming(THREE){
       launching=launch;
     },
     aim(camera){base.copy(camera.quaternion);},
+    protect(camera,kx,ky,kz,fx,fy,fz,hx,hy,hz){
+      safeKite.set(kx,ky,kz);safeFoot.set(fx,fy,fz);safeHead.set(hx,hy,hz);
+      const extra=Math.max(retreatFor(safeKite,camera,-.48,.56),retreatFor(safeFoot,camera,-.34,.94),retreatFor(safeHead,camera,-.34,.94));
+      if(extra>1e-8){retreat+=extra;back.set(0,0,extra+1e-7).applyQuaternion(camera.quaternion);camera.position.add(back);camera.updateMatrixWorld();}
+    },
     apply(camera,dt,cap,launch=false,kx=NaN,ky=NaN,kz=NaN,fx=NaN,fy=NaN,fz=NaN,hx=NaN,hy=NaN,hz=NaN){
       target.copy(base);
       if(launch){
