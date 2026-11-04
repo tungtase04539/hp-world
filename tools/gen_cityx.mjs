@@ -16,7 +16,7 @@ import {SIDEWALK_BY_ROAD,SIDEWALK_DEFAULT} from '../js/sidewalks.js';
 import * as marks from '../js/roadmarks.js';
 import {decodeRB,heightOf,WALL_PALETTE,ROOF_PALETTE,FLAG} from '../js/buildings_data.js';
 import {RB_B64} from '../js/buildings_real.js';
-import {buildFacadeAtlas,MOD} from '../js/facade_atlas.js';
+import {buildFacadeAtlas,MOD,SIGN_CELLS} from '../js/facade_atlas.js';
 import {centroid,absArea,outward,Grid,overlapArea,bbox,clipHalf,segDist,pointInPoly} from './bgeom.mjs';
 import {detailContext,tileSurfaces,facadeDetails} from './cityx_detail.mjs';
 register('./cityx_node_loader.mjs',import.meta.url);
@@ -26,6 +26,47 @@ buildFacadeAtlas(64,{layoutOnly:true});
 const {makeDeckIndex}=await import('../js/bridges.js');
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const round=v=>Math.round(v*100)/100;
+export const CITYX_LAMP_START=1600;
+export const CITYX_LAMP_SPACING=32;
+export const CITYX_MIN_FOOTPRINT_WIDTH=2.5;
+export const CITYX_SIGN_CAP=Object.freeze({cell:4,neighbourhood:8,neighbourhoodCells:2,minDistance:55});
+export const CITYX_RELIEF=Object.freeze({maxRise:3.2,clearance:24,fade:60,grid:15,emptyVariance:.08});
+function reliefHeight(detail){
+  const cache=new Map(),ease=v=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t);};
+  return (x,z)=>{
+    const key=`${x},${z}`;if(cache.has(key))return cache.get(key);
+    const original=groundHeightNoDeck(x,z);if(original<1||Math.hypot(x,z)<1849)return original;
+    const reach=CITYX_RELIEF.clearance+CITYX_RELIEF.fade;let wall=reach,street=reach;
+    detail.bg.query([x-reach,z-reach,x+reach,z+reach],i=>{
+      const P=detail.buildings[i][0];if(pointInPoly(P,x,z))wall=0;
+      else for(let j=0;j<P.length;j++)wall=Math.min(wall,segDist(x,z,...P[j],...P[(j+1)%P.length]));
+    });
+    for(const s of detail.query([x,z,x,z],reach)){
+      const sw=s.alley?1:(s.r.sw??({p:3.64,s:3.5,t:3,r:2}[s.r.c]||0));
+      street=Math.min(street,segDist(x,z,...s.a,...s.b)-detail.width(s.r)-sw);
+    }
+    const edge=Math.min(x-CITYX_BOUNDS.minX,CITYX_BOUNDS.maxX-x,z-CITYX_BOUNDS.minZ,CITYX_BOUNDS.maxZ-z);
+    const mask=ease((Math.min(wall,street)-CITYX_RELIEF.clearance)/CITYX_RELIEF.fade)*ease((Math.hypot(x,z)-1849)/100)*ease(edge/45)*ease((waterSD(x,z)-18)/30);
+    // Broad, low grassy rises, with no displacement at streets or foundations.
+    const wave=.5+.3*Math.sin(x/20+.6)*Math.cos(z/26-.4)+.2*Math.sin((x+z)/17+1.7);
+    const height=original+CITYX_RELIEF.maxRise*mask*wave;cache.set(key,height);return height;
+  };
+}
+// Minimum caliper width of the convex hull, independent of footprint rotation.
+// Short survey edges alone are not slivers; the complete occupied width is.
+export function footprintWidth(P){
+  const points=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+  const chain=list=>{const h=[];for(const p of list){while(h.length>1&&cross(h[h.length-2],h[h.length-1],p)<=0)h.pop();h.push(p);}return h;};
+  const hull=[...chain(points).slice(0,-1),...chain(points.slice().reverse()).slice(0,-1)];
+  if(hull.length<3)return 0;
+  let width=Infinity;
+  for(let i=0;i<hull.length;i++){
+    const a=hull[i],b=hull[(i+1)%hull.length],length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    width=Math.min(width,Math.max(...hull.map(p=>Math.abs(cross(a,b,p))/length)));
+  }
+  return width;
+}
 // These values (plus the separately hashed CSV/RB payload) are the actual
 // data dependencies, not unrelated runtime buildings/trees/landmark exports.
 export const cityxInputsHash=()=>sha(JSON.stringify({ROADS_DT,MEDIANS,PARKS,BRIDGE_WAYS,
@@ -36,18 +77,74 @@ export const cityxInputsHash=()=>sha(JSON.stringify({ROADS_DT,MEDIANS,PARKS,BRID
 function query(grid,bb,pad=0){const ids=[];grid.query([bb[0]-pad,bb[1]-pad,bb[2]+pad,bb[3]+pad],id=>ids.push(id));return ids;}
 export function csvLine(s){const out=[];let value='',quoted=false;for(let i=0;i<s.length;i++){const c=s[i];if(c==='"'){if(quoted&&s[i+1]==='"'){value+='"';i++;}else quoted=!quoted;}else if(c===','&&!quoted){out.push(value);value='';}else value+=c;}out.push(value);return out;}
 function buffer(){return {position:[],normal:[],uv:[],color:[],aFac:[],aFp:[],index:[]};}
-function vertex(g,p,n,uv,color,fac){const i=g.position.length/3;g.position.push(...p);g.normal.push(...n);g.uv.push(...uv);g.color.push(...color);g.aFac.push(...fac);g.aFp.push(0,0,0,0);return i;}
+function vertex(g,p,n,uv,color,fac,fp=[0,0,0,0]){const i=g.position.length/3;g.position.push(...p);g.normal.push(...n);g.uv.push(...uv);g.color.push(...color);g.aFac.push(...fac);g.aFp.push(...fp);return i;}
+function signAllocator(buildings,detail){
+  const fronts=new Map(),cells=new Map(),neighbourhoods=new Map(),sites=Array.from({length:SIGN_CELLS*4},()=>[]);
+  const count=(map,key,v)=>map.get(key)?.[v]||0;
+  const add=(map,key,v)=>{if(!map.has(key))map.set(key,new Uint16Array(SIGN_CELLS*4));map.get(key)[v]++;};
+  const ranked=buildings.map(b=>({b,centre:centroid(b[0]),rank:sha(JSON.stringify(b))})).sort((a,b)=>a.rank.localeCompare(b.rank));
+  for(const {b,centre}of ranked){
+    const front=detail.front(b[0]);front.sign=-1;fronts.set(b,front);
+    const a=b[0][front.edge],q=b[0][(front.edge+1)%b[0].length],length=Math.hypot(q[0]-a[0],q[1]-a[1]);
+    if(![0,1,3,4].includes(b[2])||front.distance>18||length<3||b[5]%5===0)continue;
+    const bb=bbox(b[0]),keys=[],hoods=new Set();
+    for(let x=Math.floor(bb[0]/T);x<=Math.floor(bb[2]/T);x++)for(let z=Math.floor(bb[1]/T);z<=Math.floor(bb[3]/T);z++){
+      if(!cityxInBounds((x+.5)*T,(z+.5)*T))continue;keys.push(`${x},${z}`);
+      // Every sliding 2x2-cell neighbourhood, including across grid boundaries.
+      for(let dx=0;dx<2;dx++)for(let dz=0;dz<2;dz++)hoods.add(`${x-dx},${z-dz}`);
+    }
+    for(let j=0;j<sites.length;j++){
+      const variant=(b[5]+j*7)%sites.length;
+      if(keys.some(k=>count(cells,k,variant)>=CITYX_SIGN_CAP.cell)||[...hoods].some(k=>count(neighbourhoods,k,variant)>=CITYX_SIGN_CAP.neighbourhood))continue;
+      if(sites[variant].some(p=>Math.hypot(p[0]-centre[0],p[1]-centre[1])<CITYX_SIGN_CAP.minDistance))continue;
+      front.sign=variant;keys.forEach(k=>add(cells,k,variant));hoods.forEach(k=>add(neighbourhoods,k,variant));sites[variant].push(centre);break;
+    }
+  }
+  return fronts;
+}
+function signFace(g,b,front){
+  if(front.sign<0)return;
+  const P=b[0],a=P[front.edge],q=P[(front.edge+1)%P.length],L=Math.hypot(q[0]-a[0],q[1]-a[1]);
+  const dx=(q[0]-a[0])/L,dz=(q[1]-a[1])/L,n=[-dz,0,dx],w=Math.min(3.6,L-.5),h=w/4,lo=(L-w)/2,hi=lo+w;
+  const at=(u,y)=>[a[0]+dx*u+n[0]*.035,y,a[1]+dz*u+n[2]*.035];
+  const row=front.sign%4,mod=MOD.SIGN0+Math.floor(front.sign/4),start=g.position.length/3;
+  const uv=[[.001,(row+.001)/4],[.999,(row+.001)/4],[.999,(row+.999)/4],[.001,(row+.999)/4]];
+  [at(lo,4.95),at(hi,4.95),at(hi,4.95+h),at(lo,4.95+h)].forEach((p,i)=>vertex(g,p,n,uv[i],[255,255,255],[b[5]&255,5,mod,b[5]&255]));
+  g.index.push(start,start+1,start+2,start,start+2,start+3);
+}
 const linear=hex=>new THREE.Color(hex).toArray().map(x=>Math.round(x*255));
-function extrude(g,b,front){
-  const [P,h,style,wall,roof,seed]=b,base=2,top=base+h,fl=Math.max(1,Math.round((h-3.9)/3.3+1));
+function foundationEdge(a,b,groundAt){
+  const cuts=new Set([0,1]),step=CITYX_RELIEF.grid;
+  // The square grid and its diagonal delimit every linear ground triangle.
+  for(const [start,end]of [[a[0],b[0]],[a[1],b[1]],[a[0]-a[1],b[0]-b[1]]]){
+    if(Math.abs(end-start)<1e-8)continue;
+    for(let v=(Math.floor(Math.min(start,end)/step)+1)*step;v<Math.max(start,end)-1e-7;v+=step){
+      const t=(v-start)/(end-start);if(t>1e-7&&t<1-1e-7)cuts.add(t);
+    }
+  }
+  const points=[...cuts].sort((a,b)=>a-b).map(t=>({t,x:a[0]+(b[0]-a[0])*t,z:a[1]+(b[1]-a[1])*t}));
+  points.forEach(p=>p.y=groundAt(p.x,p.z));
+  const first=points[0],last=points.at(-1);
+  return points.every(p=>Math.abs(p.y-(first.y*(1-p.t)+last.y*p.t))<.04)?[first,last]:points;
+}
+function extrude(g,b,front,groundAt){
+  const [P,h,style,wall,roof,seed]=b,edges=P.map((p,i)=>foundationEdge(p,P[(i+1)%P.length],groundAt)),base=Math.max(...edges.flat().map(p=>p.y)),top=base+h,fl=Math.max(1,Math.round((h-3.9)/3.3+1));
   const wc=linear(wall),rc=linear(roof),big=style===2||style===3||style===4||style===6||style===7;
   for(let i=0;i<P.length;i++){
     const a=P[i],b=P[(i+1)%P.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.05)continue;
-    const n=[-dz/L,0,dx/L],q=g.position.length/3;
-    const kind=i===front.edge?1:0,f=[seed&255,kind+(big?8:0)+front.rc*64,style+((seed>>>3)%3)*16,fl];
-    vertex(g,[a[0],base,a[1]],n,[0,0],wc,f);vertex(g,[b[0],base,b[1]],n,[L/4,0],wc,f);
-    vertex(g,[b[0],top,b[1]],n,[L/4,h],wc,f);vertex(g,[a[0],top,a[1]],n,[0,h],wc,f);
-    g.index.push(q,q+1,q+2,q,q+2,q+3);
+    const n=[-dz/L,0,dx/L];
+    // Only the frontage gets a street class. Exposed-side (XP) modules contain
+    // baked wall adverts, which would bypass the explicit SIGN repeat caps.
+    const kind=i===front.edge?1:0,rc=kind?front.rc:0,f=[seed&255,kind+(big?8:0)+rc*64,style+((seed>>>3)%3)*16,fl];
+    // fpMode=1 suppresses stochastic shop/panel lettering. Counted signs are
+    // explicit atlas quads, so their caps describe what the GPU actually draws.
+    const fp=[0,0,1,0];
+    for(let j=1;j<edges[i].length;j++){
+      const a=edges[i][j-1],b=edges[i][j],q=g.position.length/3;
+      vertex(g,[a.x,a.y,a.z],n,[a.t*L/4,a.y-base],wc,f,fp);vertex(g,[b.x,b.y,b.z],n,[b.t*L/4,b.y-base],wc,f,fp);
+      vertex(g,[b.x,top,b.z],n,[b.t*L/4,h],wc,f,fp);vertex(g,[a.x,top,a.z],n,[a.t*L/4,h],wc,f,fp);
+      g.index.push(q,q+1,q+2,q,q+2,q+3);
+    }
   }
   const q=g.position.length/3;
   const roofMod=style===5||style===0&&seed%3===0?MOD.R_TON:seed%3===1?MOD.R_TERR:MOD.R_CONC;
@@ -56,7 +153,10 @@ function extrude(g,b,front){
     // Three's 2D triangulation is CCW in XY; XZ needs the reverse winding.
     g.index.push(q+tri[0],q+tri[2],q+tri[1]);
   }
+  const detailsStart=g.position.length;
   facadeDetails(g,b,front,vertex,linear,MOD);
+  signFace(g,b,front);
+  for(let i=detailsStart+1;i<g.position.length;i+=3)g.position[i]+=base-2;
 }
 const types={position:['Float32Array',3],normal:['Int8Array',3],uv:['Float32Array',2],color:['Uint8Array',3],aFac:['Uint8Array',4],aFp:['Uint8Array',4],aSurf:['Float32Array',4],aZeb:['Float32Array',2],index:['Uint32Array',1]};
 function pack(g){const out={};for(const [k,a]of Object.entries(g)){if(!a.length)continue;const [type,size]=types[k];const A=new globalThis[type](k==='normal'?Array.from(a,x=>round(x*127)):a);out[k]={type,size,data:Buffer.from(A.buffer).toString('base64')};}return out;}
@@ -74,7 +174,7 @@ export function roadDeps(extended=false){
     MARKS:marks.ROAD_MARK_EVIDENCE,LABELS:marks.ROAD_MARK_LABELS,OSM_SIGNALS:marks.OSM_SIGNALS,OSM_CROSSINGS:marks.OSM_CROSSINGS,PAVE:marks.ROAD_PAVE_EVIDENCE,MARK_DEFAULT:marks.ROAD_MARK_DEFAULT,PARKS}};
 }
 export async function generate(csvFile,outDir){
-  const started=performance.now(),tiles=new Map(),buildings=[];
+  const started=performance.now(),tiles=new Map(),buildings=[];let sliversDropped=0;
   // Hash only inputs that affect CITYX output; do not hash the runtime mapdata blob.
   const inputHash=cityxInputsHash();
   const tile=(x,z)=>{const key=`${x},${z}`;if(!tiles.has(key))tiles.set(key,{key,x,z,buildings:[],props:[],junctions:[],meshes:{}});return tiles.get(key);};
@@ -117,9 +217,13 @@ export async function generate(csvFile,outDir){
   for(let b=0;b<D.nB;b++){
     const P=[];for(let v=D.vStart[b];v<D.vStart[b+1];v++)P.push([round(D.x[v]),round(D.z[v])]);
     const [x,z]=centroid(P),r=Math.hypot(x,z);if(r<=1600||r>1750||!cityxInBounds(x,z)||isWater(x,z))continue;
-    buildings.push([outward(P),heightOf(D.floors[b]),D.style[b],WALL_PALETTE[D.wall[b]%WALL_PALETTE.length],ROOF_PALETTE[(D.roof[b]>>4)%ROOF_PALETTE.length],D.seed[b]]);
+    const footprint=outward(P);if(footprintWidth(footprint)<CITYX_MIN_FOOTPRINT_WIDTH){sliversDropped++;continue;}
+    buildings.push([footprint,heightOf(D.floors[b]),D.style[b],WALL_PALETTE[D.wall[b]%WALL_PALETTE.length],ROOF_PALETTE[(D.roof[b]>>4)%ROOF_PALETTE.length],D.seed[b]]);
   }
   const raw=fs.readFileSync(csvFile),lines=raw.toString('utf8').split(/\r?\n/),hdr=csvLine(lines[0]),ix=k=>hdr.indexOf(k),occupancy=new Grid(32),polys=[];
+  const sourceFile=csvFile.replace(/\.csv$/i,'')+'.source.json';
+  const source=fs.existsSync(sourceFile)?JSON.parse(fs.readFileSync(sourceFile,'utf8')):null;
+  if(source&&source.sha256!==sha(raw))throw Error('Overture provenance SHA does not match the CSV');
   let sourceCount=0,clipped=0;const mall=[];
   const ux=111320*Math.cos(20.85750*Math.PI/180);
   // Large OSM retail footprint wins over the lower-priority ML roof fragments.
@@ -142,7 +246,10 @@ export async function generate(csvFile,outDir){
         P=pieces.sort((a,b)=>absArea(b)-absArea(a))[0]||[];changed=true;if(P.length<3)break;
       }
     }
-    if(P.length<3||absArea(P)<6)continue;[x,z]=centroid(P);const bounds=bbox(P);
+    if(P.length<3||absArea(P)<6)continue;
+    P=outward(P.map(p=>p.map(round)));
+    if(footprintWidth(P)<CITYX_MIN_FOOTPRINT_WIDTH){sliversDropped++;continue;}
+    [x,z]=centroid(P);const bounds=bbox(P);
     if(query(occupancy,bounds).some(i=>overlapArea(P,polys[i])>absArea(P)*.5))continue;
     const index=polys.length;polys.push(P);occupancy.insert(index,bounds);sourceCount++;if(changed)clipped++;
     const cls=(F[ix('class')]+' '+F[ix('subtype')]+(isRetail?' retail':'')).toLowerCase(),area=absArea(P),seed=parseInt(sha(F[ix('id')]).slice(0,8),16)>>>0;
@@ -168,16 +275,25 @@ export async function generate(csvFile,outDir){
     }
   }
   const detail=detailContext({roads:roadDeps(true).roads,alleys:CITYX_ALLEYS,areas:CITYX_AREAS,buildings,height:groundHeightNoDeck,isWater,nearJunction:full.nearJunction,roadTriangles,triangulate:P=>THREE.ShapeUtils.triangulateShape(P.map(p=>new THREE.Vector2(...p)),[])});
+  const fronts=signAllocator(buildings,detail);
+  detail.height=reliefHeight(detail);
+  // Foundations use the same diagonals as the authored ground mesh, not an
+  // analytic height that could pass above/below its coarse visible triangles.
+  const groundAt=(x,z)=>{
+    const step=CITYX_RELIEF.grid,x0=Math.floor(x/step)*step,z0=Math.floor(z/step)*step,u=(x-x0)/step,v=(z-z0)/step;
+    const a=detail.height(x0,z0),b=detail.height(x0,z0+step),c=detail.height(x0+step,z0+step),d=detail.height(x0+step,z0);
+    return (v>=u?a*(1-v)+b*(v-u)+c*u:a*(1-u)+c*v+d*(u-v))+.015;
+  };
   // Deterministic tree/lamp sites, checked against road junctions and footprints.
   for(const {a,b,r,start}of segments){if(!'pstr'.includes(r.c))continue;const L=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;
     const hw=r.w>0?r.w/2:({p:6.5,s:5,t:4,r:2.75}[r.c]),sw=r.sw??({p:3.64,s:3.5,t:3,r:2}[r.c]);if(sw<1.4)continue;
     // Match the core's 9/9.4/11 m nominal tree rhythm. Lights have their own
     // 32 m rhythm; alternating roles at 16 m left trees twice too sparse.
     for(const kind of [0,1,2]){
-    const step=kind===0?(r.c==='r'?11:r.c==='t'?9.4:9):kind===1?32:80,phase=kind===0?3:kind===1?12:24;
+    const step=kind===0?(r.c==='r'?11:r.c==='t'?9.4:9):kind===1?CITYX_LAMP_SPACING:80,phase=kind===0?3:kind===1?12:24;
     for(let s=((phase-start)%step+step)%step;s<L;s+=step)for(const side of [-1,1]){
       const off=hw+(kind===2?sw-.8:.75),x=round(a[0]+(b[0]-a[0])*s/L+nx*side*off),z=round(a[1]+(b[1]-a[1])*s/L+nz*side*off);
-      if(Math.hypot(x,z)<1840||!cityxInBounds(x,z)||isWater(x,z)||full.nearJunction(x,z,8))continue;
+      if(Math.hypot(x,z)<CITYX_LAMP_START||!cityxInBounds(x,z)||isWater(x,z)||full.nearJunction(x,z,8))continue;
       if(detail.blocked(x,z,kind===0?.35:kind===2?.9:.3))continue;
       // Keep the mall entrance and its glass frontage readable. Trees remain
       // on the adjoining streets, while a 32 m clear apron prevents a crown
@@ -189,13 +305,28 @@ export async function generate(csvFile,outDir){
   }
   fs.mkdirSync(outDir,{recursive:true});const manifest={version:2,tileSize:T,bounds:CITYX_BOUNDS,coreRadius:1600,
     sources:{csvSha256:sha(raw),inputsSha256:inputHash,rbSha256:sha(RB_B64),osmCityxSha256:sha(JSON.stringify([CITYX_ROADS,CITYX_ALLEYS,CITYX_AREAS]))},roadAudit:{coreTrianglesRetained:coreTotal,coreTrianglesCompared:compared,coreOutsideExtension:coreTotal-compared,extraTriangles:extra,missingCoreTriangles:missing,coreRadius:1600,signallingRadius:1600,outerOSMPieces:CITYX_ROADS.length,roadSeam},
-    buildings:{bandAndExtension:buildings.length,rawAccepted:sourceCount,clipped},alleys:{pieces:CITYX_ALLEYS.length,segments:0,navSegments:0,fronts:0},mall,tiles:[]};
+    buildings:{bandAndExtension:buildings.length,rawAccepted:sourceCount,clipped,minWidth:CITYX_MIN_FOOTPRINT_WIDTH,sliversDropped},signs:{...CITYX_SIGN_CAP,variants:SIGN_CELLS*4,total:[...fronts.values()].filter(f=>f.sign>=0).length},relief:CITYX_RELIEF,alleys:{pieces:CITYX_ALLEYS.length,segments:0,navSegments:0,fronts:0},mall,tiles:[]};
   const propAssets=createCityxPropAssets();
   for(const t of [...tiles.values()].sort((a,b)=>a.x-b.x||a.z-b.z)){
     if(Math.hypot((t.x+.5)*T,(t.z+.5)*T)+T*.71<1600)continue;
     t.fronts=[];
-    if(t.buildings.length){for(const b of t.buildings){const name=b[2]===7?'mall':'buildings';t.meshes[name]||=buffer();const front=detail.front(b[0]);t.fronts.push([front.edge,front.source,front.rc,Number.isFinite(front.distance)?round(front.distance):-1]);if(front.alley)manifest.alleys.fronts++;extrude(t.meshes[name],b,front);}}
-    tileSurfaces(t,detail,T);manifest.alleys.segments+=t.alleys.length;manifest.alleys.navSegments+=t.nav.length;
+    if(t.buildings.length){for(const b of t.buildings){const name=b[2]===7?'mall':'buildings';t.meshes[name]||=buffer();const front=fronts.get(b);t.fronts.push([front.edge,front.source,front.rc,Number.isFinite(front.distance)?round(front.distance):-1,front.sign]);if(front.alley)manifest.alleys.fronts++;extrude(t.meshes[name],b,front,groundAt);}}
+    tileSurfaces(t,detail,T);
+    // Version the regular height grid for the opt-in ground contact adapter.
+    for(let i=3;i<3600*4;i+=4)t.meshes.ground.aFp[i]=1;
+    // Shared grid samples give adjacent quads/cells continuous lighting on rises.
+    const ground=t.meshes.ground;
+    for(let i=0;i<3600;i++){
+      const x=ground.position[i*3],z=ground.position[i*3+2],step=CITYX_RELIEF.grid;
+      const rise=detail.height(x,z)-groundHeightNoDeck(x,z);if(rise<=.001)continue;
+      const nx=detail.height(x-step,z)-detail.height(x+step,z),nz=detail.height(x,z-step)-detail.height(x,z+step),ny=step*2,length=Math.hypot(nx,ny,nz);
+      ground.normal.splice(i*3,3,nx/length,ny/length,nz/length);
+      // Drier crests break up the meadow's repeated grass texture without
+      // changing the shared surface material or the paved street palette.
+      const dry=Math.min(1,rise/CITYX_RELIEF.maxRise*1.5);
+      ground.color.splice(i*3,3,Math.round(255-8*dry),Math.round(255-18*dry),Math.round(255-43*dry));
+    }
+    manifest.alleys.segments+=t.alleys.length;manifest.alleys.navSegments+=t.nav.length;
     let meshTriangles=0,meshBytes=0,meshCalls=0;for(const [k,g]of Object.entries(t.meshes)){const c=cost(g);meshTriangles+=c.triangles;meshBytes+=c.bytes;meshCalls++;t.meshes[k]=pack(g);}
     // Instance geometries/matrices included conservatively, shared geometry counted per cell.
     const propCost=cityxPropCost(t.props,propAssets.geometries);const triangles=meshTriangles+propCost.triangles,bytes=meshBytes+propCost.bytes,calls=meshCalls+propCost.calls;
@@ -204,6 +335,7 @@ export async function generate(csvFile,outDir){
     manifest.tiles.push({key:t.key,x:t.x,z:t.z,file,triangles,bytes,calls,tierCosts,downloadBytes:content.length,sha256:sha(content),buildings:t.buildings.length,props:t.props.length});
   }
   propAssets.dispose();fs.writeFileSync(path.join(outDir,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
+  if(source)fs.writeFileSync(path.join(outDir,'OVERTURE_SOURCE.json'),JSON.stringify(source,null,2)+'\n');
   console.log(JSON.stringify({tiles:manifest.tiles.length,buildings:manifest.buildings,mall,roads:manifest.roadAudit,downloadMiB:manifest.tiles.reduce((s,t)=>s+t.downloadBytes,0)/1048576,ms:Math.round(performance.now()-started)},null,2));return manifest;
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){

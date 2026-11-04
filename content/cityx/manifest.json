@@ -9,7 +9,7 @@
   },
   "coreRadius": 1600,
   "sources": {
-    "csvSha256": "5c4fafaad2205f04d438066d49e4a0cc3aa78669a314451b7ff265d0b30e93a1",
+    "csvSha256": "83afe6992b938fa3234c1dce61eabf1274d7e52792be242fc70cc5359b1a7d92",
     "inputsSha256": "295bb68ac535c1545bca3fd3f9a6fe6cbc345b30bb28e3d702730bc17929b8ad",
     "rbSha256": "400e4352e046639fd612817fbad47e735ac237c3e0be1b4911ac3fa2a2b44dc7",
     "osmCityxSha256": "52b288d4bd14205b7bb7901bfbf35fdec7ea16ffb35c9a488a90a1e393b7c860"
@@ -26,15 +26,32 @@
     "roadSeam": 1849
   },
   "buildings": {
-    "bandAndExtension": 51178,
-    "rawAccepted": 46759,
-    "clipped": 10172
+    "bandAndExtension": 53021,
+    "rawAccepted": 48651,
+    "clipped": 10290,
+    "minWidth": 2.5,
+    "sliversDropped": 839
+  },
+  "signs": {
+    "cell": 4,
+    "neighbourhood": 8,
+    "neighbourhoodCells": 2,
+    "minDistance": 55,
+    "variants": 20,
+    "total": 3653
+  },
+  "relief": {
+    "maxRise": 3.2,
+    "clearance": 24,
+    "fade": 60,
+    "grid": 15,
+    "emptyVariance": 0.08
   },
   "alleys": {
     "pieces": 2812,
     "segments": 24179,
     "navSegments": 37043,
-    "fronts": 35869
+    "fronts": 37281
   },
   "mall": [
     {
@@ -50,34 +67,34 @@
       "x": -5,
       "z": -2,
       "file": "-5_-2.json.gz",
-      "triangles": 63651,
-      "bytes": 1714591,
+      "triangles": 63648,
+      "bytes": 1714385,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 24995,
-          "bytes": 1683039,
+          "triangles": 24992,
+          "bytes": 1682833,
           "calls": 9
         },
         {
-          "triangles": 33429,
-          "bytes": 1690399,
+          "triangles": 33426,
+          "bytes": 1690193,
           "calls": 9
         },
         {
-          "triangles": 48331,
-          "bytes": 1702303,
+          "triangles": 48328,
+          "bytes": 1702097,
           "calls": 9
         },
         {
-          "triangles": 63651,
-          "bytes": 1714591,
+          "triangles": 63648,
+          "bytes": 1714385,
           "calls": 9
         }
       ],
-      "downloadBytes": 444078,
-      "sha256": "58a4123057a3ac577065e757d3026ca487c7253bee9dc11b86745d9cb55c26c9",
-      "buildings": 203,
+      "downloadBytes": 445244,
+      "sha256": "dcc6646c5c1f3c11b643172f50de4571c81a40f5a07e98b54f88b03be79b8101",
+      "buildings": 200,
       "props": 309
     },
     {
@@ -85,104 +102,104 @@
       "x": -5,
       "z": -1,
       "file": "-5_-1.json.gz",
-      "triangles": 68674,
-      "bytes": 1821679,
+      "triangles": 76566,
+      "bytes": 1825683,
       "calls": 11,
       "tierCosts": [
         {
-          "triangles": 28014,
-          "bytes": 1788591,
+          "triangles": 30686,
+          "bytes": 1788755,
           "calls": 11
         },
         {
-          "triangles": 39610,
-          "bytes": 1798063,
+          "triangles": 41538,
+          "bytes": 1797651,
           "calls": 11
         },
         {
-          "triangles": 54674,
-          "bytes": 1810351,
+          "triangles": 59046,
+          "bytes": 1811859,
           "calls": 11
         },
         {
-          "triangles": 68674,
-          "bytes": 1821679,
+          "triangles": 76566,
+          "bytes": 1825683,
           "calls": 11
         }
       ],
-      "downloadBytes": 480085,
-      "sha256": "983434f0a932fb110a5a78c86e70f22bcda060762abd481e296b34c5a6dc5167",
-      "buildings": 583,
-      "props": 321
+      "downloadBytes": 485052,
+      "sha256": "827b611575b47b3ef563140068d3151d1dbef4c5b7bdf86c9ace1a77cff88d69",
+      "buildings": 570,
+      "props": 374
     },
     {
       "key": "-5,0",
       "x": -5,
       "z": 0,
       "file": "-5_0.json.gz",
-      "triangles": 71622,
-      "bytes": 1856866,
+      "triangles": 74589,
+      "bytes": 1859832,
       "calls": 11,
       "tierCosts": [
         {
-          "triangles": 28986,
-          "bytes": 1821410,
+          "triangles": 29369,
+          "bytes": 1822520,
           "calls": 11
         },
         {
-          "triangles": 39368,
-          "bytes": 1830882,
+          "triangles": 38841,
+          "bytes": 1831096,
           "calls": 11
         },
         {
-          "triangles": 55128,
-          "bytes": 1844002,
+          "triangles": 57775,
+          "bytes": 1846584,
           "calls": 11
         },
         {
-          "triangles": 71622,
-          "bytes": 1856866,
+          "triangles": 74589,
+          "bytes": 1859832,
           "calls": 11
         }
       ],
-      "downloadBytes": 488235,
-      "sha256": "8ecafb22295716b98cb3bd58a0d3ce61a88d718a9ba61431811cf1e966b95538",
-      "buildings": 519,
-      "props": 345
+      "downloadBytes": 491965,
+      "sha256": "f0f732f352773e83a28243c230b8ff4fdc179c52fb87894bb0d765a3f1ae93fd",
+      "buildings": 509,
+      "props": 364
     },
     {
       "key": "-5,1",
       "x": -5,
       "z": 1,
       "file": "-5_1.json.gz",
-      "triangles": 61350,
-      "bytes": 1703836,
+      "triangles": 61549,
+      "bytes": 1719790,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 25166,
-          "bytes": 1674460,
+          "triangles": 25365,
+          "bytes": 1690414,
           "calls": 9
         },
         {
-          "triangles": 33392,
-          "bytes": 1681564,
+          "triangles": 33591,
+          "bytes": 1697518,
           "calls": 9
         },
         {
-          "triangles": 47042,
-          "bytes": 1692828,
+          "triangles": 47241,
+          "bytes": 1708782,
           "calls": 9
         },
         {
-          "triangles": 61350,
-          "bytes": 1703836,
+          "triangles": 61549,
+          "bytes": 1719790,
           "calls": 9
         }
       ],
-      "downloadBytes": 453695,
-      "sha256": "ea3987a89eaff6690616b65cba1f5ce27f54b7ee399315c73a242a7e9f7057ef",
-      "buildings": 556,
+      "downloadBytes": 463096,
+      "sha256": "8a18619c72c7b08a020cb71dd74e7c5392690fd017431f0f669b3af39f1a8784",
+      "buildings": 550,
       "props": 280
     },
     {
@@ -190,34 +207,34 @@
       "x": -5,
       "z": 2,
       "file": "-5_2.json.gz",
-      "triangles": 81631,
-      "bytes": 1888061,
+      "triangles": 81599,
+      "bytes": 1885501,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 30181,
-          "bytes": 1847037,
+          "triangles": 30149,
+          "bytes": 1844477,
           "calls": 9
         },
         {
-          "triangles": 44295,
-          "bytes": 1858109,
+          "triangles": 44263,
+          "bytes": 1855549,
           "calls": 9
         },
         {
-          "triangles": 63699,
-          "bytes": 1873661,
+          "triangles": 63667,
+          "bytes": 1871101,
           "calls": 9
         },
         {
-          "triangles": 81631,
-          "bytes": 1888061,
+          "triangles": 81599,
+          "bytes": 1885501,
           "calls": 9
         }
       ],
-      "downloadBytes": 504608,
-      "sha256": "0d01434cea8e2118cba2fce3fddac3836c6e5f55dbc7b6f0e83a42f1bbf0387c",
-      "buildings": 545,
+      "downloadBytes": 508139,
+      "sha256": "bbfe157650bb066edad2ab48338dec0a49ed9a6be375ba9db56e3ce70703b57b",
+      "buildings": 540,
       "props": 406
     },
     {
@@ -225,34 +242,34 @@
       "x": -5,
       "z": 3,
       "file": "-5_3.json.gz",
-      "triangles": 45889,
-      "bytes": 1661545,
+      "triangles": 45961,
+      "bytes": 1667305,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 23563,
-          "bytes": 1643689,
+          "triangles": 23635,
+          "bytes": 1649449,
           "calls": 9
         },
         {
-          "triangles": 30437,
-          "bytes": 1649641,
+          "triangles": 30509,
+          "bytes": 1655401,
           "calls": 9
         },
         {
-          "triangles": 38789,
-          "bytes": 1655913,
+          "triangles": 38861,
+          "bytes": 1661673,
           "calls": 9
         },
         {
-          "triangles": 45889,
-          "bytes": 1661545,
+          "triangles": 45961,
+          "bytes": 1667305,
           "calls": 9
         }
       ],
-      "downloadBytes": 460003,
-      "sha256": "27ffe2f7d6110cc691ff893f6280395ba9aeb1e4902c56ece667e0e54bd030d3",
-      "buildings": 549,
+      "downloadBytes": 484017,
+      "sha256": "d74b2dd534092a4fd9fd71f30d247a316346e2ea2f05226585c43f4cab370b40",
+      "buildings": 543,
       "props": 179
     },
     {
@@ -260,34 +277,34 @@
       "x": -5,
       "z": 4,
       "file": "-5_4.json.gz",
-      "triangles": 29314,
-      "bytes": 819777,
+      "triangles": 29457,
+      "bytes": 831251,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 12512,
-          "bytes": 806145,
+          "triangles": 12655,
+          "bytes": 817619,
           "calls": 9
         },
         {
-          "triangles": 16168,
-          "bytes": 809281,
+          "triangles": 16311,
+          "bytes": 820755,
           "calls": 9
         },
         {
-          "triangles": 23152,
-          "bytes": 814849,
+          "triangles": 23295,
+          "bytes": 826323,
           "calls": 9
         },
         {
-          "triangles": 29314,
-          "bytes": 819777,
+          "triangles": 29457,
+          "bytes": 831251,
           "calls": 9
         }
       ],
-      "downloadBytes": 208804,
-      "sha256": "0fb6d7d28fdc74c9539b42496305e51893357f03e9d4d9608e50fcbeb025918c",
-      "buildings": 208,
+      "downloadBytes": 221589,
+      "sha256": "b0b8a48659df321b20cd8d9d2fa89b939e30334e0f00707b1415698f8f3cca87",
+      "buildings": 203,
       "props": 137
     },
     {
@@ -295,34 +312,34 @@
       "x": -5,
       "z": 5,
       "file": "-5_5.json.gz",
-      "triangles": 66446,
-      "bytes": 1958418,
+      "triangles": 66350,
+      "bytes": 1950942,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 29106,
-          "bytes": 1927890,
+          "triangles": 29010,
+          "bytes": 1920414,
           "calls": 9
         },
         {
-          "triangles": 37414,
-          "bytes": 1934994,
+          "triangles": 37318,
+          "bytes": 1927518,
           "calls": 9
         },
         {
-          "triangles": 50112,
-          "bytes": 1945426,
+          "triangles": 50016,
+          "bytes": 1937950,
           "calls": 9
         },
         {
-          "triangles": 66446,
-          "bytes": 1958418,
+          "triangles": 66350,
+          "bytes": 1950942,
           "calls": 9
         }
       ],
-      "downloadBytes": 519798,
-      "sha256": "0347511605486fa49a0946ae9bc7fcdb14c65ed40c8a7d1f8c8f2f9bbdac23af",
-      "buildings": 617,
+      "downloadBytes": 544854,
+      "sha256": "90046a29f5dc3ada4e420ea712fa88130efaa397cb897fe77f55e1005e24c04e",
+      "buildings": 603,
       "props": 299
     },
     {
@@ -330,34 +347,34 @@
       "x": -5,
       "z": 6,
       "file": "-5_6.json.gz",
-      "triangles": 43144,
-      "bytes": 1206255,
+      "triangles": 44114,
+      "bytes": 1282835,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 19056,
-          "bytes": 1186735,
+          "triangles": 20026,
+          "bytes": 1263315,
           "calls": 9
         },
         {
-          "triangles": 24364,
-          "bytes": 1191471,
+          "triangles": 25334,
+          "bytes": 1268051,
           "calls": 9
         },
         {
-          "triangles": 34862,
-          "bytes": 1199727,
+          "triangles": 35832,
+          "bytes": 1276307,
           "calls": 9
         },
         {
-          "triangles": 43144,
-          "bytes": 1206255,
+          "triangles": 44114,
+          "bytes": 1282835,
           "calls": 9
         }
       ],
-      "downloadBytes": 335705,
-      "sha256": "6662dfa96c2be0177fa158b11f14e72e72d268a3f0ca7da206b8b0151a271282",
-      "buildings": 396,
+      "downloadBytes": 379200,
+      "sha256": "1f8b9262fddce8bf4a203778914f947762806bc3970022c8019ecbf62303fe08",
+      "buildings": 435,
       "props": 197
     },
     {
@@ -365,209 +382,209 @@
       "x": -4,
       "z": -2,
       "file": "-4_-2.json.gz",
-      "triangles": 27731,
-      "bytes": 860163,
+      "triangles": 38373,
+      "bytes": 875107,
       "calls": 11,
       "tierCosts": [
         {
-          "triangles": 12515,
-          "bytes": 847683,
+          "triangles": 13353,
+          "bytes": 854691,
           "calls": 11
         },
         {
-          "triangles": 16421,
-          "bytes": 851011,
+          "triangles": 18959,
+          "bytes": 859363,
           "calls": 11
         },
         {
-          "triangles": 22141,
-          "bytes": 855683,
+          "triangles": 28261,
+          "bytes": 867043,
           "calls": 11
         },
         {
-          "triangles": 27731,
-          "bytes": 860163,
+          "triangles": 38373,
+          "bytes": 875107,
           "calls": 11
         }
       ],
-      "downloadBytes": 223201,
-      "sha256": "4c4bf8ba4b7729bb8b452b22706d6b52861f16f5bcc6d90e46112f2851d5047c",
+      "downloadBytes": 228679,
+      "sha256": "6eeb77bdf7847d48a0e6456a78df7baeb0dddb0a65248ea1f244c1097c9a0f48",
       "buildings": 239,
-      "props": 125
+      "props": 197
     },
     {
       "key": "-4,-1",
       "x": -4,
       "z": -1,
       "file": "-4_-1.json.gz",
-      "triangles": 13820,
-      "bytes": 1097424,
-      "calls": 5,
+      "triangles": 35915,
+      "bytes": 1150750,
+      "calls": 10,
       "tierCosts": [
         {
-          "triangles": 13820,
-          "bytes": 1097424,
-          "calls": 5
+          "triangles": 16299,
+          "bytes": 1134558,
+          "calls": 10
         },
         {
-          "triangles": 13820,
-          "bytes": 1097424,
-          "calls": 5
+          "triangles": 22049,
+          "bytes": 1139550,
+          "calls": 10
         },
         {
-          "triangles": 13820,
-          "bytes": 1097424,
-          "calls": 5
+          "triangles": 30177,
+          "bytes": 1146014,
+          "calls": 10
         },
         {
-          "triangles": 13820,
-          "bytes": 1097424,
-          "calls": 5
+          "triangles": 35915,
+          "bytes": 1150750,
+          "calls": 10
         }
       ],
-      "downloadBytes": 287239,
-      "sha256": "814cf224a26e6fb77a5f04a355cd1797dfd3a88a2ba5e7db906d4f196c699b44",
-      "buildings": 450,
-      "props": 0
+      "downloadBytes": 291547,
+      "sha256": "0f6f1f69d83c97823ded8a3cdcd1c97f38e156297305055911edef582f940522",
+      "buildings": 438,
+      "props": 152
     },
     {
       "key": "-4,0",
       "x": -4,
       "z": 0,
       "file": "-4_0.json.gz",
-      "triangles": 11142,
-      "bytes": 883676,
-      "calls": 2,
+      "triangles": 35752,
+      "bytes": 940152,
+      "calls": 7,
       "tierCosts": [
         {
-          "triangles": 11142,
-          "bytes": 883676,
-          "calls": 2
+          "triangles": 15048,
+          "bytes": 923128,
+          "calls": 7
         },
         {
-          "triangles": 11142,
-          "bytes": 883676,
-          "calls": 2
+          "triangles": 19312,
+          "bytes": 926840,
+          "calls": 7
         },
         {
-          "triangles": 11142,
-          "bytes": 883676,
-          "calls": 2
+          "triangles": 26826,
+          "bytes": 932920,
+          "calls": 7
         },
         {
-          "triangles": 11142,
-          "bytes": 883676,
-          "calls": 2
+          "triangles": 35752,
+          "bytes": 940152,
+          "calls": 7
         }
       ],
-      "downloadBytes": 239898,
-      "sha256": "108f4a34e0c2be61086a9eda06d53978ad05b5e954732cce8aeafc76ceb41a8d",
-      "buildings": 376,
-      "props": 0
+      "downloadBytes": 243441,
+      "sha256": "7703c69287cccd3f6e77505043101846ec8b17459f563f6f5ab9819d787831e4",
+      "buildings": 372,
+      "props": 168
     },
     {
       "key": "-4,1",
       "x": -4,
       "z": 1,
       "file": "-4_1.json.gz",
-      "triangles": 36265,
-      "bytes": 1479967,
+      "triangles": 50381,
+      "bytes": 1501919,
       "calls": 11,
       "tierCosts": [
         {
-          "triangles": 20143,
-          "bytes": 1466975,
+          "triangles": 21709,
+          "bytes": 1478751,
           "calls": 11
         },
         {
-          "triangles": 24147,
-          "bytes": 1470303,
+          "triangles": 29031,
+          "bytes": 1484767,
           "calls": 11
         },
         {
-          "triangles": 28599,
-          "bytes": 1473695,
+          "triangles": 38761,
+          "bytes": 1492575,
           "calls": 11
         },
         {
-          "triangles": 36265,
-          "bytes": 1479967,
+          "triangles": 50381,
+          "bytes": 1501919,
           "calls": 11
         }
       ],
-      "downloadBytes": 400524,
-      "sha256": "39241dec15ee4a013abdd55d77c05c86bfdeeea35a16dd0dd56ade179b8b2a91",
-      "buildings": 742,
-      "props": 126
+      "downloadBytes": 408068,
+      "sha256": "8afd3a5bf7f0be106981231faf4953e1a54e489dab5a624b05fc33f748d2af1d",
+      "buildings": 729,
+      "props": 221
     },
     {
       "key": "-4,2",
       "x": -4,
       "z": 2,
       "file": "-4_2.json.gz",
-      "triangles": 47743,
-      "bytes": 2176997,
+      "triangles": 56043,
+      "bytes": 2184933,
       "calls": 11,
       "tierCosts": [
         {
-          "triangles": 28935,
-          "bytes": 2161765,
+          "triangles": 31485,
+          "bytes": 2165349,
           "calls": 11
         },
         {
-          "triangles": 33231,
-          "bytes": 2165221,
+          "triangles": 37915,
+          "bytes": 2170533,
           "calls": 11
         },
         {
-          "triangles": 39449,
-          "bytes": 2170213,
+          "triangles": 47497,
+          "bytes": 2178085,
           "calls": 11
         },
         {
-          "triangles": 47743,
-          "bytes": 2176997,
+          "triangles": 56043,
+          "bytes": 2184933,
           "calls": 11
         }
       ],
-      "downloadBytes": 589544,
-      "sha256": "bc87702edc5b9a7d44828f8b5a7b378b6e983345fbdb31e3660b293ffe44b8a6",
-      "buildings": 905,
-      "props": 145
+      "downloadBytes": 595798,
+      "sha256": "83833a0086f51e7e05433f02c362531c2da9bbc89cb8cf06c82764bdd3180c39",
+      "buildings": 900,
+      "props": 201
     },
     {
       "key": "-4,3",
       "x": -4,
       "z": 3,
       "file": "-4_3.json.gz",
-      "triangles": 74958,
-      "bytes": 2527785,
+      "triangles": 74858,
+      "bytes": 2519785,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 35968,
-          "bytes": 2495721,
+          "triangles": 35868,
+          "bytes": 2487721,
           "calls": 9
         },
         {
-          "triangles": 49212,
-          "bytes": 2506857,
+          "triangles": 49112,
+          "bytes": 2498857,
           "calls": 9
         },
         {
-          "triangles": 62360,
-          "bytes": 2517865,
+          "triangles": 62260,
+          "bytes": 2509865,
           "calls": 9
         },
         {
-          "triangles": 74958,
-          "bytes": 2527785,
+          "triangles": 74858,
+          "bytes": 2519785,
           "calls": 9
         }
       ],
-      "downloadBytes": 699278,
-      "sha256": "3bbb9071b35fc42aae1acba6af0d4a5e09aa3a148f90969ea5f2ed6572930888",
-      "buildings": 942,
+      "downloadBytes": 736742,
+      "sha256": "7d0f00aa64e4d3b5b0d06a4ab4a684d1fe4fff7913652fd261e93bde4d855938",
+      "buildings": 929,
       "props": 307
     },
     {
@@ -575,34 +592,34 @@
       "x": -4,
       "z": 4,
       "file": "-4_4.json.gz",
-      "triangles": 53438,
-      "bytes": 1910588,
+      "triangles": 53533,
+      "bytes": 1918222,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 27028,
-          "bytes": 1889020,
+          "triangles": 27123,
+          "bytes": 1896654,
           "calls": 9
         },
         {
-          "triangles": 32398,
-          "bytes": 1893628,
+          "triangles": 32493,
+          "bytes": 1901262,
           "calls": 9
         },
         {
-          "triangles": 41236,
-          "bytes": 1900604,
+          "triangles": 41331,
+          "bytes": 1908238,
           "calls": 9
         },
         {
-          "triangles": 53438,
-          "bytes": 1910588,
+          "triangles": 53533,
+          "bytes": 1918222,
           "calls": 9
         }
       ],
-      "downloadBytes": 512378,
-      "sha256": "09c00db967d1267931646d6f8fe3fc7c7e57eb6f30ce312d57f698b22deeb8a9",
-      "buildings": 650,
+      "downloadBytes": 544108,
+      "sha256": "5d616719e7cff8f9e92cd1b1a2a225ca16d54d17277eb34e3ba59377226e15d0",
+      "buildings": 641,
       "props": 210
     },
     {
@@ -610,34 +627,34 @@
       "x": -4,
       "z": 5,
       "file": "-4_5.json.gz",
-      "triangles": 8219,
-      "bytes": 502678,
+      "triangles": 8535,
+      "bytes": 527958,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 5947,
-          "bytes": 472278,
+          "triangles": 6263,
+          "bytes": 497558,
           "calls": 6
         },
         {
-          "triangles": 6635,
-          "bytes": 489854,
+          "triangles": 6951,
+          "bytes": 515134,
           "calls": 8
         },
         {
-          "triangles": 7323,
-          "bytes": 490366,
+          "triangles": 7639,
+          "bytes": 515646,
           "calls": 8
         },
         {
-          "triangles": 8219,
-          "bytes": 502678,
+          "triangles": 8535,
+          "bytes": 527958,
           "calls": 9
         }
       ],
-      "downloadBytes": 129345,
-      "sha256": "541ad516c0d19ef34a60fd901b489ff3925eb0ca3e3674ad9460839cbc1489b4",
-      "buildings": 147,
+      "downloadBytes": 142804,
+      "sha256": "c0952edba9ac06f3c815f82c288bfcf27bd8d63b724fbe79f9e943b3e1d6dcd0",
+      "buildings": 145,
       "props": 17
     },
     {
@@ -645,34 +662,34 @@
       "x": -4,
       "z": 6,
       "file": "-4_6.json.gz",
-      "triangles": 22820,
-      "bytes": 553668,
+      "triangles": 23513,
+      "bytes": 608258,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 8398,
-          "bytes": 530476,
+          "triangles": 9091,
+          "bytes": 585066,
           "calls": 8
         },
         {
-          "triangles": 10604,
-          "bytes": 544004,
+          "triangles": 11297,
+          "bytes": 598594,
           "calls": 9
         },
         {
-          "triangles": 17662,
-          "bytes": 549700,
+          "triangles": 18355,
+          "bytes": 604290,
           "calls": 9
         },
         {
-          "triangles": 22820,
-          "bytes": 553668,
+          "triangles": 23513,
+          "bytes": 608258,
           "calls": 9
         }
       ],
-      "downloadBytes": 148798,
-      "sha256": "977e97531cd17d92ad215b0238cdd6e303dc50543c8d82c28fe36e8284367e69",
-      "buildings": 141,
+      "downloadBytes": 173574,
+      "sha256": "ddb78f0fe58974d0601034a1debb0cd9df0403caefd10a7944a7c83c1c8d1d6f",
+      "buildings": 168,
       "props": 112
     },
     {
@@ -680,33 +697,33 @@
       "x": -3,
       "z": -2,
       "file": "-3_-2.json.gz",
-      "triangles": 1836,
-      "bytes": 146812,
+      "triangles": 1838,
+      "bytes": 146972,
       "calls": 2,
       "tierCosts": [
         {
-          "triangles": 1836,
-          "bytes": 146812,
+          "triangles": 1838,
+          "bytes": 146972,
           "calls": 2
         },
         {
-          "triangles": 1836,
-          "bytes": 146812,
+          "triangles": 1838,
+          "bytes": 146972,
           "calls": 2
         },
         {
-          "triangles": 1836,
-          "bytes": 146812,
+          "triangles": 1838,
+          "bytes": 146972,
           "calls": 2
         },
         {
-          "triangles": 1836,
-          "bytes": 146812,
+          "triangles": 1838,
+          "bytes": 146972,
           "calls": 2
         }
       ],
-      "downloadBytes": 28064,
-      "sha256": "9d6fa9b0a46c5cc8e4c5eeecba0493fbcffbba232a49f3329e286e63538bccc6",
+      "downloadBytes": 28167,
+      "sha256": "602aab175bc0cb7c131a5dc4c36c76a80c7c8c4176e097b90c9936ec10d88f30",
       "buildings": 3,
       "props": 0
     },
@@ -715,33 +732,33 @@
       "x": -3,
       "z": 1,
       "file": "-3_1.json.gz",
-      "triangles": 2039,
-      "bytes": 162882,
+      "triangles": 2045,
+      "bytes": 163362,
       "calls": 2,
       "tierCosts": [
         {
-          "triangles": 2039,
-          "bytes": 162882,
+          "triangles": 2045,
+          "bytes": 163362,
           "calls": 2
         },
         {
-          "triangles": 2039,
-          "bytes": 162882,
+          "triangles": 2045,
+          "bytes": 163362,
           "calls": 2
         },
         {
-          "triangles": 2039,
-          "bytes": 162882,
+          "triangles": 2045,
+          "bytes": 163362,
           "calls": 2
         },
         {
-          "triangles": 2039,
-          "bytes": 162882,
+          "triangles": 2045,
+          "bytes": 163362,
           "calls": 2
         }
       ],
-      "downloadBytes": 33173,
-      "sha256": "cb9de7eaa2ed8fa04ee2cba9658a24ffbaee02b64212367f4cd8c11fe83a431b",
+      "downloadBytes": 33607,
+      "sha256": "f6479261e515ebb73f5a5aa427ba8ee1dd4274d7c6206c8a820c1646a96d07da",
       "buildings": 12,
       "props": 0
     },
@@ -750,104 +767,104 @@
       "x": -3,
       "z": 2,
       "file": "-3_2.json.gz",
-      "triangles": 15653,
-      "bytes": 1046118,
+      "triangles": 31348,
+      "bytes": 1057784,
       "calls": 11,
       "tierCosts": [
         {
-          "triangles": 13325,
-          "bytes": 1044262,
+          "triangles": 14638,
+          "bytes": 1044344,
           "calls": 11
         },
         {
-          "triangles": 13957,
-          "bytes": 1044710,
+          "triangles": 18098,
+          "bytes": 1047480,
           "calls": 11
         },
         {
-          "triangles": 14965,
-          "bytes": 1045606,
+          "triangles": 24670,
+          "bytes": 1052472,
           "calls": 11
         },
         {
-          "triangles": 15653,
-          "bytes": 1046118,
+          "triangles": 31348,
+          "bytes": 1057784,
           "calls": 11
         }
       ],
-      "downloadBytes": 291671,
-      "sha256": "94b569fdc9fcf7dcf77acc8a0c607a7fe9e0f47579903853d415d7b23b639114",
-      "buildings": 633,
-      "props": 20
+      "downloadBytes": 294705,
+      "sha256": "1a0c53aff0ef3328ff023a6e26cfea43fc579b295b2e05f9611899f5242c2bdc",
+      "buildings": 628,
+      "props": 127
     },
     {
       "key": "-3,3",
       "x": -3,
       "z": 3,
       "file": "-3_3.json.gz",
-      "triangles": 51552,
-      "bytes": 2199635,
+      "triangles": 69008,
+      "bytes": 2207891,
       "calls": 11,
       "tierCosts": [
         {
-          "triangles": 29340,
-          "bytes": 2181331,
+          "triangles": 31738,
+          "bytes": 2177107,
           "calls": 11
         },
         {
-          "triangles": 34020,
-          "bytes": 2185555,
+          "triangles": 40776,
+          "bytes": 2185107,
           "calls": 11
         },
         {
-          "triangles": 42078,
-          "bytes": 2191827,
+          "triangles": 56024,
+          "bytes": 2197779,
           "calls": 11
         },
         {
-          "triangles": 51552,
-          "bytes": 2199635,
+          "triangles": 69008,
+          "bytes": 2207891,
           "calls": 11
         }
       ],
-      "downloadBytes": 609484,
-      "sha256": "d1619a30a25e687e73787d6bac8f66457b091b05c96b3202052a0d50f0d4747f",
-      "buildings": 883,
-      "props": 169
+      "downloadBytes": 648541,
+      "sha256": "e5dd1bc8495fbf0f66c6f071b9dfa12d00a0ba28626c5f6d64c8fca4d38bdfb3",
+      "buildings": 873,
+      "props": 290
     },
     {
       "key": "-3,4",
       "x": -3,
       "z": 4,
       "file": "-3_4.json.gz",
-      "triangles": 78476,
-      "bytes": 2592533,
+      "triangles": 78353,
+      "bytes": 2582795,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 38776,
-          "bytes": 2560597,
+          "triangles": 38653,
+          "bytes": 2550859,
           "calls": 9
         },
         {
-          "triangles": 49298,
-          "bytes": 2569365,
+          "triangles": 49175,
+          "bytes": 2559627,
           "calls": 9
         },
         {
-          "triangles": 63090,
-          "bytes": 2580437,
+          "triangles": 62967,
+          "bytes": 2570699,
           "calls": 9
         },
         {
-          "triangles": 78476,
-          "bytes": 2592533,
+          "triangles": 78353,
+          "bytes": 2582795,
           "calls": 9
         }
       ],
-      "downloadBytes": 725835,
-      "sha256": "84c079c903094934f116660f696476b0aed95c3dc3c2b0afc3997a33b32f0b64",
-      "buildings": 921,
+      "downloadBytes": 763988,
+      "sha256": "789f5e1cb1fcdb0cdf1f272dbcc876c530c8f6facae8baeb5a037e82ee13d381",
+      "buildings": 908,
       "props": 326
     },
     {
@@ -855,34 +872,34 @@
       "x": -3,
       "z": 5,
       "file": "-3_5.json.gz",
-      "triangles": 32919,
-      "bytes": 1825234,
+      "triangles": 32927,
+      "bytes": 1826010,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 24197,
-          "bytes": 1818322,
+          "triangles": 24205,
+          "bytes": 1819098,
           "calls": 9
         },
         {
-          "triangles": 26501,
-          "bytes": 1820306,
+          "triangles": 26509,
+          "bytes": 1821082,
           "calls": 9
         },
         {
-          "triangles": 29731,
-          "bytes": 1822738,
+          "triangles": 29739,
+          "bytes": 1823514,
           "calls": 9
         },
         {
-          "triangles": 32919,
-          "bytes": 1825234,
+          "triangles": 32927,
+          "bytes": 1826010,
           "calls": 9
         }
       ],
-      "downloadBytes": 506894,
-      "sha256": "02f58460606279b3fc8054aaefd2f4f57234732ed19ffe411b3c438dd7fe2c94",
-      "buildings": 711,
+      "downloadBytes": 538878,
+      "sha256": "425f6949b5d253d2148e1478e84396a17422286125023381f746e994ac43319d",
+      "buildings": 702,
       "props": 72
     },
     {
@@ -890,34 +907,34 @@
       "x": -3,
       "z": 6,
       "file": "-3_6.json.gz",
-      "triangles": 41750,
-      "bytes": 1264864,
+      "triangles": 42588,
+      "bytes": 1330272,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 18998,
-          "bytes": 1246304,
+          "triangles": 19836,
+          "bytes": 1311712,
           "calls": 9
         },
         {
-          "triangles": 25244,
-          "bytes": 1251744,
+          "triangles": 26082,
+          "bytes": 1317152,
           "calls": 9
         },
         {
-          "triangles": 33660,
-          "bytes": 1258400,
+          "triangles": 34498,
+          "bytes": 1323808,
           "calls": 9
         },
         {
-          "triangles": 41750,
-          "bytes": 1264864,
+          "triangles": 42588,
+          "bytes": 1330272,
           "calls": 9
         }
       ],
-      "downloadBytes": 322689,
-      "sha256": "1cd3797e7007a79cffbca9b5a1cc97a140503669433fbe9e956a6ef952d66071",
-      "buildings": 383,
+      "downloadBytes": 357374,
+      "sha256": "8e68c152f52d0d2c7b534d71ebe5d7fc44679f9f20ecafafb69a19e1a333fe6e",
+      "buildings": 397,
       "props": 186
     },
     {
@@ -925,33 +942,33 @@
       "x": -2,
       "z": 2,
       "file": "-2_2.json.gz",
-      "triangles": 2128,
-      "bytes": 169968,
+      "triangles": 2132,
+      "bytes": 170288,
       "calls": 2,
       "tierCosts": [
         {
-          "triangles": 2128,
-          "bytes": 169968,
+          "triangles": 2132,
+          "bytes": 170288,
           "calls": 2
         },
         {
-          "triangles": 2128,
-          "bytes": 169968,
+          "triangles": 2132,
+          "bytes": 170288,
           "calls": 2
         },
         {
-          "triangles": 2128,
-          "bytes": 169968,
+          "triangles": 2132,
+          "bytes": 170288,
           "calls": 2
         },
         {
-          "triangles": 2128,
-          "bytes": 169968,
+          "triangles": 2132,
+          "bytes": 170288,
           "calls": 2
         }
       ],
-      "downloadBytes": 35055,
-      "sha256": "3ccafbd60c72d29104443f0f5099a58cea294727ebbc06bc8535c5eb62bab32a",
+      "downloadBytes": 35312,
+      "sha256": "a86c9d134899a4f8e153bf577af862aa1c1cf32e7734972863fe9561b9325953",
       "buildings": 10,
       "props": 0
     },
@@ -960,34 +977,34 @@
       "x": -2,
       "z": 3,
       "file": "-2_3.json.gz",
-      "triangles": 24889,
-      "bytes": 1405432,
+      "triangles": 24836,
+      "bytes": 1401226,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 18217,
-          "bytes": 1399928,
+          "triangles": 18164,
+          "bytes": 1395722,
           "calls": 9
         },
         {
-          "triangles": 19643,
-          "bytes": 1401208,
+          "triangles": 19590,
+          "bytes": 1397002,
           "calls": 9
         },
         {
-          "triangles": 22505,
-          "bytes": 1403512,
+          "triangles": 22452,
+          "bytes": 1399306,
           "calls": 9
         },
         {
-          "triangles": 24889,
-          "bytes": 1405432,
+          "triangles": 24836,
+          "bytes": 1401226,
           "calls": 9
         }
       ],
-      "downloadBytes": 387627,
-      "sha256": "cdc284a31b23d05e9cb1b896f4515b6748b84b3f566cb0ec22aac40cc668e697",
-      "buildings": 637,
+      "downloadBytes": 414444,
+      "sha256": "6d38aa783fa3794a887cfead4943dd781dc32697cf879ce6952a418e025268bd",
+      "buildings": 631,
       "props": 54
     },
     {
@@ -995,34 +1012,34 @@
       "x": -2,
       "z": 4,
       "file": "-2_4.json.gz",
-      "triangles": 96289,
-      "bytes": 2617253,
+      "triangles": 96133,
+      "bytes": 2604773,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 40651,
-          "bytes": 2571621,
+          "triangles": 40495,
+          "bytes": 2559141,
           "calls": 9
         },
         {
-          "triangles": 53729,
-          "bytes": 2582437,
+          "triangles": 53573,
+          "bytes": 2569957,
           "calls": 9
         },
         {
-          "triangles": 74873,
-          "bytes": 2599845,
+          "triangles": 74717,
+          "bytes": 2587365,
           "calls": 9
         },
         {
-          "triangles": 96289,
-          "bytes": 2617253,
+          "triangles": 96133,
+          "bytes": 2604773,
           "calls": 9
         }
       ],
-      "downloadBytes": 725230,
-      "sha256": "91a7fce048e2e15a6e5d617a8705a920eb0db1f4177bab6c84c65c7173988e1c",
-      "buildings": 841,
+      "downloadBytes": 758250,
+      "sha256": "029df7e0482f43684a9c890c6a10d02c2f801aba4630bc6977f50f992de2fd7f",
+      "buildings": 827,
       "props": 447
     },
     {
@@ -1030,34 +1047,34 @@
       "x": -2,
       "z": 5,
       "file": "-2_5.json.gz",
-      "triangles": 84510,
-      "bytes": 2243657,
+      "triangles": 84273,
+      "bytes": 2225003,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 34104,
-          "bytes": 2202569,
+          "triangles": 33867,
+          "bytes": 2183915,
           "calls": 9
         },
         {
-          "triangles": 44334,
-          "bytes": 2211849,
+          "triangles": 44097,
+          "bytes": 2193195,
           "calls": 9
         },
         {
-          "triangles": 64356,
-          "bytes": 2227721,
+          "triangles": 64119,
+          "bytes": 2209067,
           "calls": 9
         },
         {
-          "triangles": 84510,
-          "bytes": 2243657,
+          "triangles": 84273,
+          "bytes": 2225003,
           "calls": 9
         }
       ],
-      "downloadBytes": 623288,
-      "sha256": "4a25ec1cf693e652e6afc0bef67f5391756b3cf40f3738e5d56525e564a1eea8",
-      "buildings": 724,
+      "downloadBytes": 649780,
+      "sha256": "61d2bd47653e175f778c8626a29106bdf302e92d386fe20b1428c41120f4966c",
+      "buildings": 708,
       "props": 399
     },
     {
@@ -1065,34 +1082,34 @@
       "x": -2,
       "z": 6,
       "file": "-2_6.json.gz",
-      "triangles": 36577,
-      "bytes": 1026127,
+      "triangles": 40144,
+      "bytes": 1308393,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 15157,
-          "bytes": 1008783,
+          "triangles": 18724,
+          "bytes": 1291049,
           "calls": 9
         },
         {
-          "triangles": 21749,
-          "bytes": 1014351,
+          "triangles": 25316,
+          "bytes": 1296617,
           "calls": 9
         },
         {
-          "triangles": 28283,
-          "bytes": 1019343,
+          "triangles": 31850,
+          "bytes": 1301609,
           "calls": 9
         },
         {
-          "triangles": 36577,
-          "bytes": 1026127,
+          "triangles": 40144,
+          "bytes": 1308393,
           "calls": 9
         }
       ],
-      "downloadBytes": 289024,
-      "sha256": "f921dd70c93424d0bab132fc3287a170027fbc4a94dae66f3c3c788979197445",
-      "buildings": 298,
+      "downloadBytes": 389413,
+      "sha256": "4e8dab4e82db8bc092905a970604e3a6a1688c18a0fc4d91eddeb3338262d979",
+      "buildings": 468,
       "props": 168
     },
     {
@@ -1100,69 +1117,69 @@
       "x": -1,
       "z": 3,
       "file": "-1_3.json.gz",
-      "triangles": 13687,
-      "bytes": 1086562,
-      "calls": 2,
+      "triangles": 27597,
+      "bytes": 1137022,
+      "calls": 7,
       "tierCosts": [
         {
-          "triangles": 13687,
-          "bytes": 1086562,
-          "calls": 2
+          "triangles": 15893,
+          "bytes": 1127358,
+          "calls": 7
         },
         {
-          "triangles": 13687,
-          "bytes": 1086562,
-          "calls": 2
+          "triangles": 18517,
+          "bytes": 1129726,
+          "calls": 7
         },
         {
-          "triangles": 13687,
-          "bytes": 1086562,
-          "calls": 2
+          "triangles": 22903,
+          "bytes": 1133310,
+          "calls": 7
         },
         {
-          "triangles": 13687,
-          "bytes": 1086562,
-          "calls": 2
+          "triangles": 27597,
+          "bytes": 1137022,
+          "calls": 7
         }
       ],
-      "downloadBytes": 318065,
-      "sha256": "f115a53ddc60b2c481d36861f218adc306334f73e6ff254be5ea329bbdf63edc",
-      "buildings": 594,
-      "props": 0
+      "downloadBytes": 346150,
+      "sha256": "dabda891c87455da567d2d8018e81bbc30589491d279f7a62689bc7543b95ad1",
+      "buildings": 590,
+      "props": 94
     },
     {
       "key": "-1,4",
       "x": -1,
       "z": 4,
       "file": "-1_4.json.gz",
-      "triangles": 43262,
-      "bytes": 2565006,
+      "triangles": 43079,
+      "bytes": 2550400,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 33306,
-          "bytes": 2556878,
+          "triangles": 33123,
+          "bytes": 2542272,
           "calls": 9
         },
         {
-          "triangles": 36464,
-          "bytes": 2559694,
+          "triangles": 36281,
+          "bytes": 2545088,
           "calls": 9
         },
         {
-          "triangles": 39670,
-          "bytes": 2562254,
+          "triangles": 39487,
+          "bytes": 2547648,
           "calls": 9
         },
         {
-          "triangles": 43262,
-          "bytes": 2565006,
+          "triangles": 43079,
+          "bytes": 2550400,
           "calls": 9
         }
       ],
-      "downloadBytes": 717366,
-      "sha256": "5a5f56886971d1651851c578b06fac7f808ccf0e0dbfb6f408d317e8e9233b2b",
-      "buildings": 1063,
+      "downloadBytes": 758811,
+      "sha256": "6628716025810ce50b2969380d756fd52b7e3298134556fd3d2ac2eb6172743a",
+      "buildings": 1050,
       "props": 82
     },
     {
@@ -1170,34 +1187,34 @@
       "x": -1,
       "z": 5,
       "file": "-1_5.json.gz",
-      "triangles": 83818,
-      "bytes": 2204155,
+      "triangles": 83658,
+      "bytes": 2191423,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 34450,
-          "bytes": 2163643,
+          "triangles": 34290,
+          "bytes": 2150911,
           "calls": 9
         },
         {
-          "triangles": 45168,
-          "bytes": 2173051,
+          "triangles": 45008,
+          "bytes": 2160319,
           "calls": 9
         },
         {
-          "triangles": 64000,
-          "bytes": 2188155,
+          "triangles": 63840,
+          "bytes": 2175423,
           "calls": 9
         },
         {
-          "triangles": 83818,
-          "bytes": 2204155,
+          "triangles": 83658,
+          "bytes": 2191423,
           "calls": 9
         }
       ],
-      "downloadBytes": 621925,
-      "sha256": "c049b9dda2b81a9e5ac929a0b5b96e94ce838cfc64575c47660531183fe13ecf",
-      "buildings": 679,
+      "downloadBytes": 649086,
+      "sha256": "1b636364a1854e5d8e8a1e188096a43ef81abb4d62930b6cbf86908911a1064f",
+      "buildings": 669,
       "props": 399
     },
     {
@@ -1205,34 +1222,34 @@
       "x": -1,
       "z": 6,
       "file": "-1_6.json.gz",
-      "triangles": 64913,
-      "bytes": 1402058,
+      "triangles": 69449,
+      "bytes": 1761266,
       "calls": 10,
       "tierCosts": [
         {
-          "triangles": 23911,
-          "bytes": 1369034,
+          "triangles": 28447,
+          "bytes": 1728242,
           "calls": 10
         },
         {
-          "triangles": 33139,
-          "bytes": 1376778,
+          "triangles": 37675,
+          "bytes": 1735986,
           "calls": 10
         },
         {
-          "triangles": 48747,
-          "bytes": 1389258,
+          "triangles": 53283,
+          "bytes": 1748466,
           "calls": 10
         },
         {
-          "triangles": 64913,
-          "bytes": 1402058,
+          "triangles": 69449,
+          "bytes": 1761266,
           "calls": 10
         }
       ],
-      "downloadBytes": 368226,
-      "sha256": "ddd96b5645af35dd6aaea09f17908f8ef83cd0babc73e6c03f9d38fa1e309b97",
-      "buildings": 284,
+      "downloadBytes": 486490,
+      "sha256": "0e5fc119554d55d6d33aad4351a356c0d154ddb52a99ec183fbfb12d10c48675",
+      "buildings": 466,
       "props": 341
     },
     {
@@ -1240,104 +1257,104 @@
       "x": 0,
       "z": 3,
       "file": "0_3.json.gz",
-      "triangles": 12482,
-      "bytes": 991828,
-      "calls": 2,
+      "triangles": 31062,
+      "bytes": 1042320,
+      "calls": 7,
       "tierCosts": [
         {
-          "triangles": 12482,
-          "bytes": 991828,
-          "calls": 2
+          "triangles": 15682,
+          "bytes": 1030032,
+          "calls": 7
         },
         {
-          "triangles": 12482,
-          "bytes": 991828,
-          "calls": 2
+          "triangles": 19106,
+          "bytes": 1032592,
+          "calls": 7
         },
         {
-          "triangles": 12482,
-          "bytes": 991828,
-          "calls": 2
+          "triangles": 25268,
+          "bytes": 1037520,
+          "calls": 7
         },
         {
-          "triangles": 12482,
-          "bytes": 991828,
-          "calls": 2
+          "triangles": 31062,
+          "bytes": 1042320,
+          "calls": 7
         }
       ],
-      "downloadBytes": 296114,
-      "sha256": "abb4f5a853e5af11a4c7c1d5b5611a2e16635ff9a191ede46fa7d236cb8e0c6d",
-      "buildings": 608,
-      "props": 0
+      "downloadBytes": 318909,
+      "sha256": "40df495a56743e44d8124af137ac5a2fe532a08fa5ef5c3be174c1ffa519f1cd",
+      "buildings": 602,
+      "props": 125
     },
     {
       "key": "0,4",
       "x": 0,
       "z": 4,
       "file": "0_4.json.gz",
-      "triangles": 97518,
-      "bytes": 2698336,
+      "triangles": 100847,
+      "bytes": 2691482,
       "calls": 11,
       "tierCosts": [
         {
-          "triangles": 40090,
-          "bytes": 2651680,
+          "triangles": 43135,
+          "bytes": 2644570,
           "calls": 11
         },
         {
-          "triangles": 53276,
-          "bytes": 2662880,
+          "triangles": 54801,
+          "bytes": 2654874,
           "calls": 11
         },
         {
-          "triangles": 76324,
-          "bytes": 2681312,
+          "triangles": 76345,
+          "bytes": 2671962,
           "calls": 11
         },
         {
-          "triangles": 97518,
-          "bytes": 2698336,
+          "triangles": 100847,
+          "bytes": 2691482,
           "calls": 11
         }
       ],
-      "downloadBytes": 747138,
-      "sha256": "aacb1e987a3035fa84636ed6c97438a108b0149d8c9f1622b9cfdf39aa591a95",
-      "buildings": 1018,
-      "props": 444
+      "downloadBytes": 787083,
+      "sha256": "a8d51165b97adaefe47731975917252a34dab34c9707348296360ba9a41772d3",
+      "buildings": 1007,
+      "props": 467
     },
     {
       "key": "0,5",
       "x": 0,
       "z": 5,
       "file": "0_5.json.gz",
-      "triangles": 85950,
-      "bytes": 2128313,
+      "triangles": 85852,
+      "bytes": 2120609,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 33634,
-          "bytes": 2086393,
+          "triangles": 33536,
+          "bytes": 2078689,
           "calls": 9
         },
         {
-          "triangles": 45496,
-          "bytes": 2096697,
+          "triangles": 45398,
+          "bytes": 2088993,
           "calls": 9
         },
         {
-          "triangles": 65902,
-          "bytes": 2112697,
+          "triangles": 65804,
+          "bytes": 2104993,
           "calls": 9
         },
         {
-          "triangles": 85950,
-          "bytes": 2128313,
+          "triangles": 85852,
+          "bytes": 2120609,
           "calls": 9
         }
       ],
-      "downloadBytes": 596152,
-      "sha256": "1854b36a0b9eee2c280472a3b68bd0eebb32f2e7023d407db88305fb001e9818",
-      "buildings": 580,
+      "downloadBytes": 618849,
+      "sha256": "ce908bd735bc347467576e7d95bf86c2c52ffe16c5e76f99dddd17e464d3ea2c",
+      "buildings": 570,
       "props": 416
     },
     {
@@ -1345,34 +1362,34 @@
       "x": 0,
       "z": 6,
       "file": "0_6.json.gz",
-      "triangles": 81708,
-      "bytes": 1426132,
+      "triangles": 84248,
+      "bytes": 1628516,
       "calls": 10,
       "tierCosts": [
         {
-          "triangles": 25878,
-          "bytes": 1380884,
+          "triangles": 28418,
+          "bytes": 1583268,
           "calls": 10
         },
         {
-          "triangles": 39078,
-          "bytes": 1392212,
+          "triangles": 41618,
+          "bytes": 1594596,
           "calls": 10
         },
         {
-          "triangles": 60592,
-          "bytes": 1409620,
+          "triangles": 63132,
+          "bytes": 1612004,
           "calls": 10
         },
         {
-          "triangles": 81708,
-          "bytes": 1426132,
+          "triangles": 84248,
+          "bytes": 1628516,
           "calls": 10
         }
       ],
-      "downloadBytes": 380596,
-      "sha256": "484d593a89ac29a6b24094c984eb092f678be9d439f8414553170da97a0f8417",
-      "buildings": 156,
+      "downloadBytes": 445238,
+      "sha256": "86383d83e34404240f26583654c4e56b2a602ac10a53407bec890dabdbe55bb5",
+      "buildings": 251,
       "props": 457
     },
     {
@@ -1380,33 +1397,33 @@
       "x": 1,
       "z": 2,
       "file": "1_2.json.gz",
-      "triangles": 1899,
-      "bytes": 151410,
+      "triangles": 1903,
+      "bytes": 151730,
       "calls": 2,
       "tierCosts": [
         {
-          "triangles": 1899,
-          "bytes": 151410,
+          "triangles": 1903,
+          "bytes": 151730,
           "calls": 2
         },
         {
-          "triangles": 1899,
-          "bytes": 151410,
+          "triangles": 1903,
+          "bytes": 151730,
           "calls": 2
         },
         {
-          "triangles": 1899,
-          "bytes": 151410,
+          "triangles": 1903,
+          "bytes": 151730,
           "calls": 2
         },
         {
-          "triangles": 1899,
-          "bytes": 151410,
+          "triangles": 1903,
+          "bytes": 151730,
           "calls": 2
         }
       ],
-      "downloadBytes": 30094,
-      "sha256": "442a66fef90b7a54c47ceec44d4f4a5082d31248a5997fc2f5037c268b0ba707",
+      "downloadBytes": 30278,
+      "sha256": "70540715b3b8d71c946d60e558da0aab2b9418eacd23f5bd18204a74d2975338",
       "buildings": 3,
       "props": 0
     },
@@ -1415,34 +1432,34 @@
       "x": 1,
       "z": 3,
       "file": "1_3.json.gz",
-      "triangles": 34851,
-      "bytes": 1368655,
+      "triangles": 34719,
+      "bytes": 1358095,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 18599,
-          "bytes": 1355471,
+          "triangles": 18467,
+          "bytes": 1344911,
           "calls": 9
         },
         {
-          "triangles": 22835,
-          "bytes": 1358927,
+          "triangles": 22703,
+          "bytes": 1348367,
           "calls": 9
         },
         {
-          "triangles": 29205,
-          "bytes": 1364111,
+          "triangles": 29073,
+          "bytes": 1353551,
           "calls": 9
         },
         {
-          "triangles": 34851,
-          "bytes": 1368655,
+          "triangles": 34719,
+          "bytes": 1358095,
           "calls": 9
         }
       ],
-      "downloadBytes": 386989,
-      "sha256": "f06ea12b50b47a851df5a9b26f3ad9975e43156d1cbd2d05216e27e3063d4ffe",
-      "buildings": 723,
+      "downloadBytes": 414496,
+      "sha256": "bf1680436c42e323d9e28a17bc79a5ae8b5478c06ca001b3b8bba73e43a30a4c",
+      "buildings": 711,
       "props": 128
     },
     {
@@ -1450,34 +1467,34 @@
       "x": 1,
       "z": 4,
       "file": "1_4.json.gz",
-      "triangles": 74305,
-      "bytes": 2250443,
+      "triangles": 74196,
+      "bytes": 2241757,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 33505,
-          "bytes": 2216779,
+          "triangles": 33396,
+          "bytes": 2208093,
           "calls": 9
         },
         {
-          "triangles": 43569,
-          "bytes": 2225739,
+          "triangles": 43460,
+          "bytes": 2217053,
           "calls": 9
         },
         {
-          "triangles": 59133,
-          "bytes": 2238411,
+          "triangles": 59024,
+          "bytes": 2229725,
           "calls": 9
         },
         {
-          "triangles": 74305,
-          "bytes": 2250443,
+          "triangles": 74196,
+          "bytes": 2241757,
           "calls": 9
         }
       ],
-      "downloadBytes": 621945,
-      "sha256": "31f031f23512971e7ce5670e3a98fec1a90635a0657d02fcc54c5d8a6484530d",
-      "buildings": 759,
+      "downloadBytes": 654503,
+      "sha256": "4fa4c17334b56adc9d3cc4104d7a52ca91fd9934c2cd28f568f0ef3cda77c752",
+      "buildings": 752,
       "props": 328
     },
     {
@@ -1485,34 +1502,34 @@
       "x": 1,
       "z": 5,
       "file": "1_5.json.gz",
-      "triangles": 47633,
-      "bytes": 1510667,
+      "triangles": 47619,
+      "bytes": 1509615,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 21735,
-          "bytes": 1489547,
+          "triangles": 21721,
+          "bytes": 1488495,
           "calls": 9
         },
         {
-          "triangles": 27681,
-          "bytes": 1494539,
+          "triangles": 27667,
+          "bytes": 1493487,
           "calls": 9
         },
         {
-          "triangles": 36353,
-          "bytes": 1501195,
+          "triangles": 36339,
+          "bytes": 1500143,
           "calls": 9
         },
         {
-          "triangles": 47633,
-          "bytes": 1510667,
+          "triangles": 47619,
+          "bytes": 1509615,
           "calls": 9
         }
       ],
-      "downloadBytes": 423601,
-      "sha256": "fcd04d8703d6e026c10ff8e8f3ac02ba8579943799f94b21f97faef51f0e8973",
-      "buildings": 477,
+      "downloadBytes": 447046,
+      "sha256": "20f7c72a9d1a98c51c2d1d4f28b25d8ccb4019845a28cd86dde4f76a9ffc5c21",
+      "buildings": 473,
       "props": 205
     },
     {
@@ -1520,34 +1537,34 @@
       "x": 1,
       "z": 6,
       "file": "1_6.json.gz",
-      "triangles": 94160,
-      "bytes": 1896782,
+      "triangles": 97209,
+      "bytes": 2138152,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 31942,
-          "bytes": 1845198,
+          "triangles": 34991,
+          "bytes": 2086568,
           "calls": 9
         },
         {
-          "triangles": 49024,
-          "bytes": 1859982,
+          "triangles": 52073,
+          "bytes": 2101352,
           "calls": 9
         },
         {
-          "triangles": 72180,
-          "bytes": 1879246,
+          "triangles": 75229,
+          "bytes": 2120616,
           "calls": 9
         },
         {
-          "triangles": 94160,
-          "bytes": 1896782,
+          "triangles": 97209,
+          "bytes": 2138152,
           "calls": 9
         }
       ],
-      "downloadBytes": 504208,
-      "sha256": "20f0cab2b4dda32e8dc93c5b9274fbd20adf6ae10b8af7622e53d29aaec02b5c",
-      "buildings": 454,
+      "downloadBytes": 594732,
+      "sha256": "168d3f40a44b7b049e1af2cf204de87cae3dece9c2c4c8e1f922338ec731ff5e",
+      "buildings": 572,
       "props": 500
     },
     {
@@ -1580,8 +1597,8 @@
           "calls": 2
         }
       ],
-      "downloadBytes": 28593,
-      "sha256": "0f1071f55a469f0fa32b30259563410164b80dc8b495ce362772a01f2e6bf788",
+      "downloadBytes": 28596,
+      "sha256": "ceb7a74b627286cbcacc07ec822fe8a49b7137b117756784474c72c545a8af9d",
       "buildings": 2,
       "props": 0
     },
@@ -1590,139 +1607,139 @@
       "x": 2,
       "z": 1,
       "file": "2_1.json.gz",
-      "triangles": 1824,
-      "bytes": 145920,
-      "calls": 2,
+      "triangles": 2244,
+      "bytes": 170692,
+      "calls": 6,
       "tierCosts": [
         {
-          "triangles": 1824,
-          "bytes": 145920,
+          "triangles": 1826,
+          "bytes": 146080,
           "calls": 2
         },
         {
-          "triangles": 1824,
-          "bytes": 145920,
+          "triangles": 1826,
+          "bytes": 146080,
           "calls": 2
         },
         {
-          "triangles": 1824,
-          "bytes": 145920,
-          "calls": 2
+          "triangles": 1998,
+          "bytes": 163272,
+          "calls": 4
         },
         {
-          "triangles": 1824,
-          "bytes": 145920,
-          "calls": 2
+          "triangles": 2244,
+          "bytes": 170692,
+          "calls": 6
         }
       ],
-      "downloadBytes": 27734,
-      "sha256": "119e256616599a6ce6b5e9cc4d6f89da34e3e230fb75d01667d25d20382928c5",
+      "downloadBytes": 27819,
+      "sha256": "7f4838b6acfbf698fd82004c73a44ac22d06c114fb72e0984f1e8e715efa3132",
       "buildings": 1,
-      "props": 0
+      "props": 3
     },
     {
       "key": "2,2",
       "x": 2,
       "z": 2,
       "file": "2_2.json.gz",
-      "triangles": 6636,
-      "bytes": 336596,
+      "triangles": 41500,
+      "bytes": 371508,
       "calls": 11,
       "tierCosts": [
         {
-          "triangles": 3848,
-          "bytes": 305812,
-          "calls": 8
-        },
-        {
-          "triangles": 4610,
-          "bytes": 323516,
-          "calls": 10
-        },
-        {
-          "triangles": 5586,
-          "bytes": 335764,
+          "triangles": 9724,
+          "bytes": 345268,
           "calls": 11
         },
         {
-          "triangles": 6636,
-          "bytes": 336596,
+          "triangles": 17994,
+          "bytes": 352180,
+          "calls": 11
+        },
+        {
+          "triangles": 28698,
+          "bytes": 361268,
+          "calls": 11
+        },
+        {
+          "triangles": 41500,
+          "bytes": 371508,
           "calls": 11
         }
       ],
-      "downloadBytes": 75204,
-      "sha256": "aba79e8fd54054b211aab08531bc95d9a3d0addce889de84b1e0a61589382d0f",
+      "downloadBytes": 80133,
+      "sha256": "8a6cfece9672b7a62c41b52d044609df24c72a59fb4f49f9a2a358120a7c25f8",
       "buildings": 80,
-      "props": 20
+      "props": 259
     },
     {
       "key": "2,3",
       "x": 2,
       "z": 3,
       "file": "2_3.json.gz",
-      "triangles": 72111,
-      "bytes": 1947842,
+      "triangles": 78526,
+      "bytes": 1949492,
       "calls": 11,
       "tierCosts": [
         {
-          "triangles": 29779,
-          "bytes": 1913218,
+          "triangles": 29768,
+          "bytes": 1910068,
           "calls": 11
         },
         {
-          "triangles": 39965,
-          "bytes": 1922050,
+          "triangles": 39478,
+          "bytes": 1918580,
           "calls": 11
         },
         {
-          "triangles": 56729,
-          "bytes": 1935682,
+          "triangles": 60158,
+          "bytes": 1935092,
           "calls": 11
         },
         {
-          "triangles": 72111,
-          "bytes": 1947842,
+          "triangles": 78526,
+          "bytes": 1949492,
           "calls": 11
         }
       ],
-      "downloadBytes": 525990,
-      "sha256": "5f4e955f3120d3dd0b171bd884dd401f9c9dd847e0a6ed8f024574e65ed2f7e5",
-      "buildings": 655,
-      "props": 339
+      "downloadBytes": 554934,
+      "sha256": "ff6f455d40ac72825315a917cca7eb4eb7e742c5f61d95bdb38cc2e3d2f020ff",
+      "buildings": 646,
+      "props": 383
     },
     {
       "key": "2,4",
       "x": 2,
       "z": 4,
       "file": "2_4.json.gz",
-      "triangles": 68291,
-      "bytes": 1642166,
+      "triangles": 68290,
+      "bytes": 1642120,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 26081,
-          "bytes": 1607414,
+          "triangles": 26080,
+          "bytes": 1607368,
           "calls": 9
         },
         {
-          "triangles": 36553,
-          "bytes": 1615926,
+          "triangles": 36552,
+          "bytes": 1615880,
           "calls": 9
         },
         {
-          "triangles": 53889,
-          "bytes": 1630006,
+          "triangles": 53888,
+          "bytes": 1629960,
           "calls": 9
         },
         {
-          "triangles": 68291,
-          "bytes": 1642166,
+          "triangles": 68290,
+          "bytes": 1642120,
           "calls": 9
         }
       ],
-      "downloadBytes": 454970,
-      "sha256": "28d39ba7f8df79043b2800109f94735c4e298eece5267c6a3037da975164b7fb",
-      "buildings": 364,
+      "downloadBytes": 473578,
+      "sha256": "e3695d6595b860f46a3042500b4aa7f489d8a801c6af65fb4ea2f6610339cfca",
+      "buildings": 361,
       "props": 340
     },
     {
@@ -1730,34 +1747,34 @@
       "x": 2,
       "z": 5,
       "file": "2_5.json.gz",
-      "triangles": 78908,
-      "bytes": 1916077,
+      "triangles": 78894,
+      "bytes": 1914957,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 30290,
-          "bytes": 1876589,
+          "triangles": 30276,
+          "bytes": 1875469,
           "calls": 9
         },
         {
-          "triangles": 41906,
-          "bytes": 1886637,
+          "triangles": 41892,
+          "bytes": 1885517,
           "calls": 9
         },
         {
-          "triangles": 60450,
-          "bytes": 1901549,
+          "triangles": 60436,
+          "bytes": 1900429,
           "calls": 9
         },
         {
-          "triangles": 78908,
-          "bytes": 1916077,
+          "triangles": 78894,
+          "bytes": 1914957,
           "calls": 9
         }
       ],
-      "downloadBytes": 517303,
-      "sha256": "29bb8f7d6d5522c146b280bbe2ceff631ba1e006872999338e11f7e26d460502",
-      "buildings": 476,
+      "downloadBytes": 542429,
+      "sha256": "a4eedb15ac60606ebe3fd1231d96d986db1c57b9818155f0dfdcea912dc3dc19",
+      "buildings": 471,
       "props": 390
     },
     {
@@ -1765,34 +1782,34 @@
       "x": 2,
       "z": 6,
       "file": "2_6.json.gz",
-      "triangles": 88666,
-      "bytes": 2103442,
+      "triangles": 92108,
+      "bytes": 2374858,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 32018,
-          "bytes": 2057490,
+          "triangles": 35460,
+          "bytes": 2328906,
           "calls": 9
         },
         {
-          "triangles": 44612,
-          "bytes": 2068754,
+          "triangles": 48054,
+          "bytes": 2340170,
           "calls": 9
         },
         {
-          "triangles": 67456,
-          "bytes": 2086866,
+          "triangles": 70898,
+          "bytes": 2358282,
           "calls": 9
         },
         {
-          "triangles": 88666,
-          "bytes": 2103442,
+          "triangles": 92108,
+          "bytes": 2374858,
           "calls": 9
         }
       ],
-      "downloadBytes": 559522,
-      "sha256": "86aba8dea490f9aedcae31f203465aa4d46d33bd6589457f2f157f9065fc0fbb",
-      "buildings": 495,
+      "downloadBytes": 663394,
+      "sha256": "a6a08e82a72730d0fa584254188ce7afc51932619997e8111327f28a8c52c8c5",
+      "buildings": 626,
       "props": 445
     },
     {
@@ -1800,209 +1817,209 @@
       "x": 3,
       "z": -2,
       "file": "3_-2.json.gz",
-      "triangles": 24526,
-      "bytes": 1476624,
+      "triangles": 46388,
+      "bytes": 1493268,
       "calls": 11,
       "tierCosts": [
         {
-          "triangles": 19206,
-          "bytes": 1472272,
+          "triangles": 22608,
+          "bytes": 1473876,
           "calls": 11
         },
         {
-          "triangles": 20446,
-          "bytes": 1473296,
+          "triangles": 28954,
+          "bytes": 1479188,
           "calls": 11
         },
         {
-          "triangles": 22732,
-          "bytes": 1475216,
+          "triangles": 37756,
+          "bytes": 1486036,
           "calls": 11
         },
         {
-          "triangles": 24526,
-          "bytes": 1476624,
+          "triangles": 46388,
+          "bytes": 1493268,
           "calls": 11
         }
       ],
-      "downloadBytes": 392385,
-      "sha256": "8098330a467d8334e35b8f3a4c1a30f8c4ad1b83797360739ecb10aee4392c1a",
-      "buildings": 716,
-      "props": 44
+      "downloadBytes": 398645,
+      "sha256": "ee516d1aa9fdff8b2efbf57987cdc058953087409410b0e66b83b84c178d5d71",
+      "buildings": 706,
+      "props": 191
     },
     {
       "key": "3,-1",
       "x": 3,
       "z": -1,
       "file": "3_-1.json.gz",
-      "triangles": 9831,
-      "bytes": 767590,
-      "calls": 10,
+      "triangles": 52283,
+      "bytes": 804350,
+      "calls": 11,
       "tierCosts": [
         {
-          "triangles": 9413,
-          "bytes": 750142,
-          "calls": 8
+          "triangles": 16159,
+          "bytes": 775166,
+          "calls": 11
         },
         {
-          "triangles": 9585,
-          "bytes": 767334,
-          "calls": 10
+          "triangles": 24423,
+          "bytes": 782270,
+          "calls": 11
         },
         {
-          "triangles": 9585,
-          "bytes": 767334,
-          "calls": 10
+          "triangles": 38503,
+          "bytes": 793534,
+          "calls": 11
         },
         {
-          "triangles": 9831,
-          "bytes": 767590,
-          "calls": 10
+          "triangles": 52283,
+          "bytes": 804350,
+          "calls": 11
         }
       ],
-      "downloadBytes": 209621,
-      "sha256": "cb8e724894ea1e1e5ef6b7dcf025fbaf35e93444fac6b1506f823d443528cad1",
-      "buildings": 280,
-      "props": 4
+      "downloadBytes": 210732,
+      "sha256": "d4d29c3847aa4ab6b607bc784d4c162e67885b6d5360204c22ea473c73184c8a",
+      "buildings": 272,
+      "props": 290
     },
     {
       "key": "3,0",
       "x": 3,
       "z": 0,
       "file": "3_0.json.gz",
-      "triangles": 5851,
-      "bytes": 457142,
-      "calls": 8,
+      "triangles": 60483,
+      "bytes": 534282,
+      "calls": 11,
       "tierCosts": [
         {
-          "triangles": 5679,
-          "bytes": 457014,
-          "calls": 8
+          "triangles": 12585,
+          "bytes": 494410,
+          "calls": 11
         },
         {
-          "triangles": 5679,
-          "bytes": 457014,
-          "calls": 8
+          "triangles": 22749,
+          "bytes": 503434,
+          "calls": 11
         },
         {
-          "triangles": 5679,
-          "bytes": 457014,
-          "calls": 8
+          "triangles": 40455,
+          "bytes": 518154,
+          "calls": 11
         },
         {
-          "triangles": 5851,
-          "bytes": 457142,
-          "calls": 8
+          "triangles": 60483,
+          "bytes": 534282,
+          "calls": 11
         }
       ],
-      "downloadBytes": 127347,
-      "sha256": "640345daf078b66a24e0e405d4b0e96cea5e3333b45f97fd0d1b68f08b14b8a2",
-      "buildings": 82,
-      "props": 2
+      "downloadBytes": 133414,
+      "sha256": "c97946397782f86dc947e6578c768becb57b7043faec879f93b2b3dce55b3c40",
+      "buildings": 81,
+      "props": 377
     },
     {
       "key": "3,1",
       "x": 3,
       "z": 1,
       "file": "3_1.json.gz",
-      "triangles": 40159,
-      "bytes": 1780986,
+      "triangles": 64054,
+      "bytes": 1797360,
       "calls": 11,
       "tierCosts": [
         {
-          "triangles": 24279,
-          "bytes": 1767866,
+          "triangles": 27410,
+          "bytes": 1767216,
           "calls": 11
         },
         {
-          "triangles": 28617,
-          "bytes": 1771706,
+          "triangles": 34850,
+          "bytes": 1773808,
           "calls": 11
         },
         {
-          "triangles": 35373,
-          "bytes": 1777082,
+          "triangles": 50268,
+          "bytes": 1786096,
           "calls": 11
         },
         {
-          "triangles": 40159,
-          "bytes": 1780986,
+          "triangles": 64054,
+          "bytes": 1797360,
           "calls": 11
         }
       ],
-      "downloadBytes": 494291,
-      "sha256": "e351592eea433dcccef6dd987823d95d335f8f6cb28b5b064545079a64bbe69e",
-      "buildings": 804,
-      "props": 127
+      "downloadBytes": 499045,
+      "sha256": "0d218dc10b355d406b5f6db65ee539ca6d13cb247695ccc55a1c4c9676571d58",
+      "buildings": 794,
+      "props": 293
     },
     {
       "key": "3,2",
       "x": 3,
       "z": 2,
       "file": "3_2.json.gz",
-      "triangles": 83178,
-      "bytes": 1850516,
+      "triangles": 96298,
+      "bytes": 1858580,
       "calls": 11,
       "tierCosts": [
         {
-          "triangles": 29646,
-          "bytes": 1806804,
+          "triangles": 32014,
+          "bytes": 1806484,
           "calls": 11
         },
         {
-          "triangles": 43146,
-          "bytes": 1819028,
+          "triangles": 48316,
+          "bytes": 1820564,
           "calls": 11
         },
         {
-          "triangles": 63364,
-          "bytes": 1834900,
+          "triangles": 72328,
+          "bytes": 1839444,
           "calls": 11
         },
         {
-          "triangles": 83178,
-          "bytes": 1850516,
+          "triangles": 96298,
+          "bytes": 1858580,
           "calls": 11
         }
       ],
-      "downloadBytes": 479824,
-      "sha256": "237b9b475a28da28f78c056ef4b9f13e42b81558708977470a8d78b424e3dbd3",
-      "buildings": 430,
-      "props": 431
+      "downloadBytes": 483255,
+      "sha256": "3d81866039c19978e7424c21941108664607ece6aeadac83ecb4df3c7a21f966",
+      "buildings": 425,
+      "props": 522
     },
     {
       "key": "3,3",
       "x": 3,
       "z": 3,
       "file": "3_3.json.gz",
-      "triangles": 63673,
-      "bytes": 2267873,
+      "triangles": 63576,
+      "bytes": 2260147,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 33309,
-          "bytes": 2243233,
+          "triangles": 33212,
+          "bytes": 2235507,
           "calls": 9
         },
         {
-          "triangles": 42483,
-          "bytes": 2251233,
+          "triangles": 42386,
+          "bytes": 2243507,
           "calls": 9
         },
         {
-          "triangles": 53807,
-          "bytes": 2260065,
+          "triangles": 53710,
+          "bytes": 2252339,
           "calls": 9
         },
         {
-          "triangles": 63673,
-          "bytes": 2267873,
+          "triangles": 63576,
+          "bytes": 2260147,
           "calls": 9
         }
       ],
-      "downloadBytes": 642978,
-      "sha256": "a00498efa63bffb3015065d7bb423b53cf4717f4c1942999f2097efce31e6a93",
-      "buildings": 653,
+      "downloadBytes": 665934,
+      "sha256": "dd404c6a55794de4f11ca6d264c022eef7a330f9abd659f0a0155a4abb61560b",
+      "buildings": 641,
       "props": 248
     },
     {
@@ -2010,34 +2027,34 @@
       "x": 3,
       "z": 4,
       "file": "3_4.json.gz",
-      "triangles": 105848,
-      "bytes": 2157232,
+      "triangles": 105615,
+      "bytes": 2138694,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 35892,
-          "bytes": 2100848,
+          "triangles": 35659,
+          "bytes": 2082310,
           "calls": 9
         },
         {
-          "triangles": 51392,
-          "bytes": 2113776,
+          "triangles": 51159,
+          "bytes": 2095238,
           "calls": 9
         },
         {
-          "triangles": 80482,
-          "bytes": 2136688,
+          "triangles": 80249,
+          "bytes": 2118150,
           "calls": 9
         },
         {
-          "triangles": 105848,
-          "bytes": 2157232,
+          "triangles": 105615,
+          "bytes": 2138694,
           "calls": 9
         }
       ],
-      "downloadBytes": 587139,
-      "sha256": "70862a9e8bfd194c47adda2e7f1669c16c71c06b08437a8997bd08a48172516e",
-      "buildings": 497,
+      "downloadBytes": 605969,
+      "sha256": "c9300d0a0df0bebeedff1eb4e8d244e5e489a3439e5a77aa688f53764666791e",
+      "buildings": 487,
       "props": 555
     },
     {
@@ -2045,34 +2062,34 @@
       "x": 3,
       "z": 5,
       "file": "3_5.json.gz",
-      "triangles": 72305,
-      "bytes": 1903697,
+      "triangles": 72255,
+      "bytes": 1899833,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 29853,
-          "bytes": 1869073,
+          "triangles": 29803,
+          "bytes": 1865209,
           "calls": 9
         },
         {
-          "triangles": 38983,
-          "bytes": 1877265,
+          "triangles": 38933,
+          "bytes": 1873401,
           "calls": 9
         },
         {
-          "triangles": 54723,
-          "bytes": 1890001,
+          "triangles": 54673,
+          "bytes": 1886137,
           "calls": 9
         },
         {
-          "triangles": 72305,
-          "bytes": 1903697,
+          "triangles": 72255,
+          "bytes": 1899833,
           "calls": 9
         }
       ],
-      "downloadBytes": 518806,
-      "sha256": "a285fdb22ba7778cb61c3aca78146cbf2efbb6c2ef1311c26451e85b09e8fd54",
-      "buildings": 546,
+      "downloadBytes": 542770,
+      "sha256": "68ca47d5698f1de8246c6ca9ebb012a0c51e6eefcf2e138ee804b84ec7db873f",
+      "buildings": 537,
       "props": 345
     },
     {
@@ -2080,34 +2097,34 @@
       "x": 3,
       "z": 6,
       "file": "3_6.json.gz",
-      "triangles": 64670,
-      "bytes": 1649779,
+      "triangles": 66002,
+      "bytes": 1753415,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 24624,
-          "bytes": 1617075,
+          "triangles": 25956,
+          "bytes": 1720711,
           "calls": 9
         },
         {
-          "triangles": 34152,
-          "bytes": 1625075,
+          "triangles": 35484,
+          "bytes": 1728711,
           "calls": 9
         },
         {
-          "triangles": 50614,
-          "bytes": 1638387,
+          "triangles": 51946,
+          "bytes": 1742023,
           "calls": 9
         },
         {
-          "triangles": 64670,
-          "bytes": 1649779,
+          "triangles": 66002,
+          "bytes": 1753415,
           "calls": 9
         }
       ],
-      "downloadBytes": 420931,
-      "sha256": "2152ea42189be71ea115f3e7dbe9d7f368fa7d657411bf14dc35ab06c527dfca",
-      "buildings": 308,
+      "downloadBytes": 464168,
+      "sha256": "bb747a1431d6b6836407e439420ac16809f292434d864a93465cc9ad868628a0",
+      "buildings": 352,
       "props": 317
     },
     {
@@ -2115,34 +2132,34 @@
       "x": 4,
       "z": -2,
       "file": "4_-2.json.gz",
-      "triangles": 49167,
-      "bytes": 2497575,
+      "triangles": 48915,
+      "bytes": 2477483,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 32767,
-          "bytes": 2484135,
+          "triangles": 32515,
+          "bytes": 2464043,
           "calls": 9
         },
         {
-          "triangles": 36975,
-          "bytes": 2487783,
+          "triangles": 36723,
+          "bytes": 2467691,
           "calls": 9
         },
         {
-          "triangles": 42551,
-          "bytes": 2492135,
+          "triangles": 42299,
+          "bytes": 2472043,
           "calls": 9
         },
         {
-          "triangles": 49167,
-          "bytes": 2497575,
+          "triangles": 48915,
+          "bytes": 2477483,
           "calls": 9
         }
       ],
-      "downloadBytes": 651586,
-      "sha256": "bef4234bf193b9c0b027436df1d7f4edf0befe7472aaa1f1d93d8d2736d447f3",
-      "buildings": 828,
+      "downloadBytes": 654508,
+      "sha256": "eb477a879fa6b46ff12be1fe06215611aed1d9af5051b31905d0f11a3bbca94f",
+      "buildings": 809,
       "props": 130
     },
     {
@@ -2150,34 +2167,34 @@
       "x": 4,
       "z": -1,
       "file": "4_-1.json.gz",
-      "triangles": 53026,
-      "bytes": 2391513,
+      "triangles": 52770,
+      "bytes": 2371101,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 31830,
-          "bytes": 2362881,
+          "triangles": 31574,
+          "bytes": 2342469,
           "calls": 8
         },
         {
-          "triangles": 36878,
-          "bytes": 2378777,
+          "triangles": 36622,
+          "bytes": 2358365,
           "calls": 9
         },
         {
-          "triangles": 45378,
-          "bytes": 2385305,
+          "triangles": 45122,
+          "bytes": 2364893,
           "calls": 9
         },
         {
-          "triangles": 53026,
-          "bytes": 2391513,
+          "triangles": 52770,
+          "bytes": 2371101,
           "calls": 9
         }
       ],
-      "downloadBytes": 647913,
-      "sha256": "bc2335d978910dd7cf671beac7503f5793f9f67ea2d8c72cc187e5fc80ee6e8d",
-      "buildings": 865,
+      "downloadBytes": 648157,
+      "sha256": "0340c502fe5a9c8ee9e7c7a4c054e0c7e614f51ab739c6771f565fbe47d01889",
+      "buildings": 845,
       "props": 162
     },
     {
@@ -2185,69 +2202,69 @@
       "x": 4,
       "z": 0,
       "file": "4_0.json.gz",
-      "triangles": 96281,
-      "bytes": 1810639,
+      "triangles": 101283,
+      "bytes": 1815439,
       "calls": 11,
       "tierCosts": [
         {
-          "triangles": 28273,
-          "bytes": 1754639,
+          "triangles": 32999,
+          "bytes": 1759503,
           "calls": 11
         },
         {
-          "triangles": 45755,
-          "bytes": 1769743,
+          "triangles": 51385,
+          "bytes": 1775055,
           "calls": 11
         },
         {
-          "triangles": 68949,
-          "bytes": 1789007,
+          "triangles": 75477,
+          "bytes": 1794511,
           "calls": 11
         },
         {
-          "triangles": 96281,
-          "bytes": 1810639,
+          "triangles": 101283,
+          "bytes": 1815439,
           "calls": 11
         }
       ],
-      "downloadBytes": 450632,
-      "sha256": "0eb8998d3d2fca67abd54a85b187084888dbae420bf29c020a25c9ee1ad50bf5",
-      "buildings": 224,
-      "props": 528
+      "downloadBytes": 452358,
+      "sha256": "8a394166c5eb206cd2188402beead6523ce1b2427e8e3c09ed0ada1a56a9ecbf",
+      "buildings": 222,
+      "props": 562
     },
     {
       "key": "4,1",
       "x": 4,
       "z": 1,
       "file": "4_1.json.gz",
-      "triangles": 77272,
-      "bytes": 2490508,
+      "triangles": 77215,
+      "bytes": 2486050,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 35290,
-          "bytes": 2456396,
+          "triangles": 35233,
+          "bytes": 2451938,
           "calls": 9
         },
         {
-          "triangles": 47316,
-          "bytes": 2466508,
+          "triangles": 47259,
+          "bytes": 2462050,
           "calls": 9
         },
         {
-          "triangles": 61910,
-          "bytes": 2478284,
+          "triangles": 61853,
+          "bytes": 2473826,
           "calls": 9
         },
         {
-          "triangles": 77272,
-          "bytes": 2490508,
+          "triangles": 77215,
+          "bytes": 2486050,
           "calls": 9
         }
       ],
-      "downloadBytes": 679180,
-      "sha256": "49833d33200a946fa9f94f672986ead34a83810b8e332562221e46712ed9ae98",
-      "buildings": 776,
+      "downloadBytes": 682363,
+      "sha256": "d326f0023416d4f7787b1bee9cf634cb8e587114d35ef15f70d2ba84a0d6c23d",
+      "buildings": 768,
       "props": 332
     },
     {
@@ -2255,34 +2272,34 @@
       "x": 4,
       "z": 2,
       "file": "4_2.json.gz",
-      "triangles": 119148,
-      "bytes": 3191586,
+      "triangles": 118953,
+      "bytes": 3176020,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 50528,
-          "bytes": 3135074,
+          "triangles": 50333,
+          "bytes": 3119508,
           "calls": 9
         },
         {
-          "triangles": 68704,
-          "bytes": 3150498,
+          "triangles": 68509,
+          "bytes": 3134932,
           "calls": 9
         },
         {
-          "triangles": 95578,
-          "bytes": 3172322,
+          "triangles": 95383,
+          "bytes": 3156756,
           "calls": 9
         },
         {
-          "triangles": 119148,
-          "bytes": 3191586,
+          "triangles": 118953,
+          "bytes": 3176020,
           "calls": 9
         }
       ],
-      "downloadBytes": 862250,
-      "sha256": "a44a4cdcb5f7ae0a83fb95e126f92415036fac2a1c9390414afe787729e85b5d",
-      "buildings": 966,
+      "downloadBytes": 863834,
+      "sha256": "a958a4c5c1dc6f98fa36b37b589436f018ff2caf27b87eddb60ce8b448991f0c",
+      "buildings": 950,
       "props": 562
     },
     {
@@ -2290,34 +2307,34 @@
       "x": 4,
       "z": 3,
       "file": "4_3.json.gz",
-      "triangles": 65833,
-      "bytes": 2730087,
+      "triangles": 65786,
+      "bytes": 2726361,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 37755,
-          "bytes": 2707367,
+          "triangles": 37708,
+          "bytes": 2703641,
           "calls": 9
         },
         {
-          "triangles": 44509,
-          "bytes": 2712871,
+          "triangles": 44462,
+          "bytes": 2709145,
           "calls": 9
         },
         {
-          "triangles": 56353,
-          "bytes": 2722471,
+          "triangles": 56306,
+          "bytes": 2718745,
           "calls": 9
         },
         {
-          "triangles": 65833,
-          "bytes": 2730087,
+          "triangles": 65786,
+          "bytes": 2726361,
           "calls": 9
         }
       ],
-      "downloadBytes": 752938,
-      "sha256": "1d2a2c5e84530f3471f395147cc3449dfddf2cac183b50540b0eeadbbace0984",
-      "buildings": 831,
+      "downloadBytes": 788344,
+      "sha256": "5d207a1fef771c285a83c8318c3ed4be50516549f147883da6a3751b6ab97f78",
+      "buildings": 820,
       "props": 228
     },
     {
@@ -2325,34 +2342,34 @@
       "x": 4,
       "z": 4,
       "file": "4_4.json.gz",
-      "triangles": 93133,
-      "bytes": 2024492,
+      "triangles": 93125,
+      "bytes": 2023852,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 33551,
-          "bytes": 1975980,
+          "triangles": 33543,
+          "bytes": 1975340,
           "calls": 9
         },
         {
-          "triangles": 48707,
-          "bytes": 1988460,
+          "triangles": 48699,
+          "bytes": 1987820,
           "calls": 9
         },
         {
-          "triangles": 69595,
-          "bytes": 2005420,
+          "triangles": 69587,
+          "bytes": 2004780,
           "calls": 9
         },
         {
-          "triangles": 93133,
-          "bytes": 2024492,
+          "triangles": 93125,
+          "bytes": 2023852,
           "calls": 9
         }
       ],
-      "downloadBytes": 552055,
-      "sha256": "160c618029075ab4e385c58863f97752bbfe196025169af7f7f519fad638fd5d",
-      "buildings": 515,
+      "downloadBytes": 575827,
+      "sha256": "46c89e5becf9a89993a8cbcbe6b854501e6992f373aa8e3b7ce15df4b7a53d0f",
+      "buildings": 509,
       "props": 480
     },
     {
@@ -2360,34 +2377,34 @@
       "x": 4,
       "z": 5,
       "file": "4_5.json.gz",
-      "triangles": 104331,
-      "bytes": 2395166,
+      "triangles": 104316,
+      "bytes": 2394000,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 39889,
-          "bytes": 2342430,
+          "triangles": 39874,
+          "bytes": 2341264,
           "calls": 9
         },
         {
-          "triangles": 58527,
-          "bytes": 2358238,
+          "triangles": 58512,
+          "bytes": 2357072,
           "calls": 9
         },
         {
-          "triangles": 82065,
-          "bytes": 2377310,
+          "triangles": 82050,
+          "bytes": 2376144,
           "calls": 9
         },
         {
-          "triangles": 104331,
-          "bytes": 2395166,
+          "triangles": 104316,
+          "bytes": 2394000,
           "calls": 9
         }
       ],
-      "downloadBytes": 645873,
-      "sha256": "89ab533a475739f04918eddd2465c9a5f92261b857dd2ff902853b4c152eb292",
-      "buildings": 647,
+      "downloadBytes": 676522,
+      "sha256": "9f867dbb0301c7a0c4ca2f9b40bf99895ed041600c66383584e6dd7819c6f28f",
+      "buildings": 644,
       "props": 534
     },
     {
@@ -2395,34 +2412,34 @@
       "x": 4,
       "z": 6,
       "file": "4_6.json.gz",
-      "triangles": 62851,
-      "bytes": 2180275,
+      "triangles": 65499,
+      "bytes": 2387967,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 30291,
-          "bytes": 2153395,
+          "triangles": 32939,
+          "bytes": 2361087,
           "calls": 9
         },
         {
-          "triangles": 38081,
-          "bytes": 2160051,
+          "triangles": 40729,
+          "bytes": 2367743,
           "calls": 9
         },
         {
-          "triangles": 49711,
-          "bytes": 2169587,
+          "triangles": 52359,
+          "bytes": 2377279,
           "calls": 9
         },
         {
-          "triangles": 62851,
-          "bytes": 2180275,
+          "triangles": 65499,
+          "bytes": 2387967,
           "calls": 9
         }
       ],
-      "downloadBytes": 581223,
-      "sha256": "28c547d2c925ad46ee3ff38b53f437870c28c14136bf1de470b329e695db0895",
-      "buildings": 617,
+      "downloadBytes": 669578,
+      "sha256": "57d15b29116e10d0414fb77e5253e76a0b7c7b91e001c6c44b61bbf065f3bf47",
+      "buildings": 706,
       "props": 256
     },
     {
@@ -2430,34 +2447,34 @@
       "x": 5,
       "z": -2,
       "file": "5_-2.json.gz",
-      "triangles": 23824,
-      "bytes": 1668793,
+      "triangles": 23653,
+      "bytes": 1655215,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 20586,
-          "bytes": 1641813,
+          "triangles": 20415,
+          "bytes": 1628235,
           "calls": 5
         },
         {
-          "triangles": 21422,
-          "bytes": 1666809,
+          "triangles": 21251,
+          "bytes": 1653231,
           "calls": 9
         },
         {
-          "triangles": 22258,
-          "bytes": 1667577,
+          "triangles": 22087,
+          "bytes": 1653999,
           "calls": 9
         },
         {
-          "triangles": 23824,
-          "bytes": 1668793,
+          "triangles": 23653,
+          "bytes": 1655215,
           "calls": 9
         }
       ],
-      "downloadBytes": 455804,
-      "sha256": "f489712d38ef25ef845b449109ead5750176842d97d91f7e528fe0676e9ad588",
-      "buildings": 528,
+      "downloadBytes": 456697,
+      "sha256": "d3d33c41b94372e192747b001f758119e2cb53432c990a92f5a6b4a3113569dc",
+      "buildings": 513,
       "props": 23
     },
     {
@@ -2465,34 +2482,34 @@
       "x": 5,
       "z": -1,
       "file": "5_-1.json.gz",
-      "triangles": 61166,
-      "bytes": 2404474,
+      "triangles": 60918,
+      "bytes": 2384770,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 34552,
-          "bytes": 2383034,
+          "triangles": 34304,
+          "bytes": 2363330,
           "calls": 9
         },
         {
-          "triangles": 40368,
-          "bytes": 2387834,
+          "triangles": 40120,
+          "bytes": 2368130,
           "calls": 9
         },
         {
-          "triangles": 51566,
-          "bytes": 2396858,
+          "triangles": 51318,
+          "bytes": 2377154,
           "calls": 9
         },
         {
-          "triangles": 61166,
-          "bytes": 2404474,
+          "triangles": 60918,
+          "bytes": 2384770,
           "calls": 9
         }
       ],
-      "downloadBytes": 658608,
-      "sha256": "7e42a7dc4a3fc9e375f29c65cb4a80c8e1016e7b42205802d4acda68a22217cb",
-      "buildings": 768,
+      "downloadBytes": 658958,
+      "sha256": "3097db0d9f15e09005063dcf6b8a69ab0e23bdd6918817a39cc54d32ef93a967",
+      "buildings": 749,
       "props": 217
     },
     {
@@ -2500,34 +2517,34 @@
       "x": 5,
       "z": 0,
       "file": "5_0.json.gz",
-      "triangles": 72564,
-      "bytes": 2466123,
+      "triangles": 72577,
+      "bytes": 2467197,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 34468,
-          "bytes": 2435211,
+          "triangles": 34481,
+          "bytes": 2436285,
           "calls": 9
         },
         {
-          "triangles": 42710,
-          "bytes": 2442507,
+          "triangles": 42723,
+          "bytes": 2443581,
           "calls": 9
         },
         {
-          "triangles": 57660,
-          "bytes": 2454155,
+          "triangles": 57673,
+          "bytes": 2455229,
           "calls": 9
         },
         {
-          "triangles": 72564,
-          "bytes": 2466123,
+          "triangles": 72577,
+          "bytes": 2467197,
           "calls": 9
         }
       ],
-      "downloadBytes": 655981,
-      "sha256": "b8ae318f257d9e0ca80bdb0ff807c315773ed454daf1277b14728a060a87804f",
-      "buildings": 724,
+      "downloadBytes": 661195,
+      "sha256": "1890e7249189d5a408d1c50f655cb959c0930c6d028e6d12de284ed59eaf8745",
+      "buildings": 720,
       "props": 299
     },
     {
@@ -2535,34 +2552,34 @@
       "x": 5,
       "z": 1,
       "file": "5_1.json.gz",
-      "triangles": 103041,
-      "bytes": 2357902,
+      "triangles": 103049,
+      "bytes": 2358542,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 38289,
-          "bytes": 2305166,
+          "triangles": 38297,
+          "bytes": 2305806,
           "calls": 9
         },
         {
-          "triangles": 51349,
-          "bytes": 2316558,
+          "triangles": 51357,
+          "bytes": 2317198,
           "calls": 9
         },
         {
-          "triangles": 74505,
-          "bytes": 2335374,
+          "triangles": 74513,
+          "bytes": 2336014,
           "calls": 9
         },
         {
-          "triangles": 103041,
-          "bytes": 2357902,
+          "triangles": 103049,
+          "bytes": 2358542,
           "calls": 9
         }
       ],
-      "downloadBytes": 610291,
-      "sha256": "38412826c39700fa6556c5a9b95beb912c0f6e83f4ae21fec63949e7a3d50f19",
-      "buildings": 509,
+      "downloadBytes": 613236,
+      "sha256": "461d6d376e6e2063096d43c0290623cdf9b63d004d392f4a75bb462fffb4fd94",
+      "buildings": 505,
       "props": 528
     },
     {
@@ -2570,34 +2587,34 @@
       "x": 5,
       "z": 2,
       "file": "5_2.json.gz",
-      "triangles": 118799,
-      "bytes": 2224446,
+      "triangles": 118833,
+      "bytes": 2227166,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 38247,
-          "bytes": 2159166,
+          "triangles": 38281,
+          "bytes": 2161886,
           "calls": 9
         },
         {
-          "triangles": 59027,
-          "bytes": 2177022,
+          "triangles": 59061,
+          "bytes": 2179742,
           "calls": 9
         },
         {
-          "triangles": 87461,
-          "bytes": 2199614,
+          "triangles": 87495,
+          "bytes": 2202334,
           "calls": 9
         },
         {
-          "triangles": 118799,
-          "bytes": 2224446,
+          "triangles": 118833,
+          "bytes": 2227166,
           "calls": 9
         }
       ],
-      "downloadBytes": 574702,
-      "sha256": "92594353813ff1444cd473119a3bc4d81a7d98e34ad79d2b5ded7da9385f643c",
-      "buildings": 227,
+      "downloadBytes": 577452,
+      "sha256": "62c2e64e6f5a910ca9db03bdda5af1946406ab3a1882f6840887546b4371500e",
+      "buildings": 226,
       "props": 649
     },
     {
@@ -2605,34 +2622,34 @@
       "x": 5,
       "z": 3,
       "file": "5_3.json.gz",
-      "triangles": 94279,
-      "bytes": 2323087,
+      "triangles": 94191,
+      "bytes": 2316047,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 36691,
-          "bytes": 2276367,
+          "triangles": 36603,
+          "bytes": 2269327,
           "calls": 9
         },
         {
-          "triangles": 49693,
-          "bytes": 2287183,
+          "triangles": 49605,
+          "bytes": 2280143,
           "calls": 9
         },
         {
-          "triangles": 73979,
-          "bytes": 2306767,
+          "triangles": 73891,
+          "bytes": 2299727,
           "calls": 9
         },
         {
-          "triangles": 94279,
-          "bytes": 2323087,
+          "triangles": 94191,
+          "bytes": 2316047,
           "calls": 9
         }
       ],
-      "downloadBytes": 631137,
-      "sha256": "72e5d4fdcbd90811bfe77b3b2075b22cfe9a48140f26e0baf7c24639867bc62c",
-      "buildings": 467,
+      "downloadBytes": 648794,
+      "sha256": "55e494a288935d40f8d7b350b4403327fdd8c51f10056f1798629db8662a912e",
+      "buildings": 461,
       "props": 467
     },
     {
@@ -2640,34 +2657,34 @@
       "x": 5,
       "z": 4,
       "file": "5_4.json.gz",
-      "triangles": 74032,
-      "bytes": 2304061,
+      "triangles": 73732,
+      "bytes": 2280197,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 32266,
-          "bytes": 2269885,
+          "triangles": 31966,
+          "bytes": 2246021,
           "calls": 9
         },
         {
-          "triangles": 42562,
-          "bytes": 2278973,
+          "triangles": 42262,
+          "bytes": 2255109,
           "calls": 9
         },
         {
-          "triangles": 57416,
-          "bytes": 2291133,
+          "triangles": 57116,
+          "bytes": 2267269,
           "calls": 9
         },
         {
-          "triangles": 74032,
-          "bytes": 2304061,
+          "triangles": 73732,
+          "bytes": 2280197,
           "calls": 9
         }
       ],
-      "downloadBytes": 625751,
-      "sha256": "0ce6cab18bbc234cef35527df3a4aead0fa93cb87fb576088aab6c3d8ea008e2",
-      "buildings": 745,
+      "downloadBytes": 651449,
+      "sha256": "a97f10d615c41b61346dd4f7bc7d1bbdc2c5e82c25f592848cfdfdc2810793ee",
+      "buildings": 726,
       "props": 326
     },
     {
@@ -2675,34 +2692,34 @@
       "x": 5,
       "z": 5,
       "file": "5_5.json.gz",
-      "triangles": 133588,
-      "bytes": 3124883,
+      "triangles": 133455,
+      "bytes": 3114345,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 48716,
-          "bytes": 3055635,
+          "triangles": 48583,
+          "bytes": 3045097,
           "calls": 9
         },
         {
-          "triangles": 72890,
-          "bytes": 3076371,
+          "triangles": 72757,
+          "bytes": 3065833,
           "calls": 9
         },
         {
-          "triangles": 103394,
-          "bytes": 3100947,
+          "triangles": 103261,
+          "bytes": 3090409,
           "calls": 9
         },
         {
-          "triangles": 133588,
-          "bytes": 3124883,
+          "triangles": 133455,
+          "bytes": 3114345,
           "calls": 9
         }
       ],
-      "downloadBytes": 793552,
-      "sha256": "623a4d12ed94f6a5505a667b9658725a6f840fff2daea16a7e6cb14b13bd45d9",
-      "buildings": 626,
+      "downloadBytes": 818906,
+      "sha256": "e6dbccabba0345cc6a098bf503c9d2654b350dee6d249a81f0baa67481357627",
+      "buildings": 615,
       "props": 681
     },
     {
@@ -2710,34 +2727,34 @@
       "x": 5,
       "z": 6,
       "file": "5_6.json.gz",
-      "triangles": 100854,
-      "bytes": 2449546,
+      "triangles": 105936,
+      "bytes": 2850598,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 37924,
-          "bytes": 2398474,
+          "triangles": 43006,
+          "bytes": 2799526,
           "calls": 9
         },
         {
-          "triangles": 53288,
-          "bytes": 2411402,
+          "triangles": 58370,
+          "bytes": 2812454,
           "calls": 9
         },
         {
-          "triangles": 78784,
-          "bytes": 2431690,
+          "triangles": 83866,
+          "bytes": 2832742,
           "calls": 9
         },
         {
-          "triangles": 100854,
-          "bytes": 2449546,
+          "triangles": 105936,
+          "bytes": 2850598,
           "calls": 9
         }
       ],
-      "downloadBytes": 643966,
-      "sha256": "34ae7a8158570be0a907f5e83ef0ac67e0495b1c397d90bdfe9e9ef541c0823f",
-      "buildings": 648,
+      "downloadBytes": 786298,
+      "sha256": "f0e4e293bf1cb975ef0fee60da2d2beba1a381bf0501ff74f9ad3edf41dc8bd0",
+      "buildings": 836,
       "props": 503
     },
     {
@@ -2745,34 +2762,34 @@
       "x": 6,
       "z": -2,
       "file": "6_-2.json.gz",
-      "triangles": 48864,
-      "bytes": 1387732,
+      "triangles": 48832,
+      "bytes": 1385172,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 21168,
-          "bytes": 1365268,
+          "triangles": 21136,
+          "bytes": 1362708,
           "calls": 9
         },
         {
-          "triangles": 27222,
-          "bytes": 1370004,
+          "triangles": 27190,
+          "bytes": 1367444,
           "calls": 9
         },
         {
-          "triangles": 38584,
-          "bytes": 1378836,
+          "triangles": 38552,
+          "bytes": 1376276,
           "calls": 9
         },
         {
-          "triangles": 48864,
-          "bytes": 1387732,
+          "triangles": 48832,
+          "bytes": 1385172,
           "calls": 9
         }
       ],
-      "downloadBytes": 378459,
-      "sha256": "c74acd4cdbbff68b55bd15882725bcaa410cc6b75296b5686cb5829acd3a2176",
-      "buildings": 417,
+      "downloadBytes": 381774,
+      "sha256": "57733aa021cfa575faf41873e68705a99e770dc8eab981ac303d0bebd84c79f6",
+      "buildings": 411,
       "props": 223
     },
     {
@@ -2780,34 +2797,34 @@
       "x": 6,
       "z": -1,
       "file": "6_-1.json.gz",
-      "triangles": 56932,
-      "bytes": 2055083,
+      "triangles": 56793,
+      "bytes": 2044065,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 29284,
-          "bytes": 2032363,
+          "triangles": 29145,
+          "bytes": 2021345,
           "calls": 9
         },
         {
-          "triangles": 34958,
-          "bytes": 2037355,
+          "triangles": 34819,
+          "bytes": 2026337,
           "calls": 9
         },
         {
-          "triangles": 46408,
-          "bytes": 2046443,
+          "triangles": 46269,
+          "bytes": 2035425,
           "calls": 9
         },
         {
-          "triangles": 56932,
-          "bytes": 2055083,
+          "triangles": 56793,
+          "bytes": 2044065,
           "calls": 9
         }
       ],
-      "downloadBytes": 561573,
-      "sha256": "e95c882a2974a45832ee9ef9858a29706e292a90d5ab823bdec799c0c8dc7dc1",
-      "buildings": 664,
+      "downloadBytes": 564667,
+      "sha256": "a45656b2d0e21650030958d5b4ca79c2472da0519dcdf26854cf0c13206b198e",
+      "buildings": 652,
       "props": 220
     },
     {
@@ -2815,34 +2832,34 @@
       "x": 6,
       "z": 0,
       "file": "6_0.json.gz",
-      "triangles": 49864,
-      "bytes": 1690041,
+      "triangles": 49792,
+      "bytes": 1684281,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 24962,
-          "bytes": 1669561,
+          "triangles": 24890,
+          "bytes": 1663801,
           "calls": 9
         },
         {
-          "triangles": 31822,
-          "bytes": 1675385,
+          "triangles": 31750,
+          "bytes": 1669625,
           "calls": 9
         },
         {
-          "triangles": 41054,
-          "bytes": 1682873,
+          "triangles": 40982,
+          "bytes": 1677113,
           "calls": 9
         },
         {
-          "triangles": 49864,
-          "bytes": 1690041,
+          "triangles": 49792,
+          "bytes": 1684281,
           "calls": 9
         }
       ],
-      "downloadBytes": 461301,
-      "sha256": "9f5439bde43c947eab8ef71a4ca967b59c5b77a150da4098677b2a37393b5be8",
-      "buildings": 487,
+      "downloadBytes": 467521,
+      "sha256": "84088acba5bd1fd6a6cd441681f623645366fd3f87af8f32b487b6df3c7a861f",
+      "buildings": 477,
       "props": 206
     },
     {
@@ -2850,34 +2867,34 @@
       "x": 6,
       "z": 1,
       "file": "6_1.json.gz",
-      "triangles": 44171,
-      "bytes": 808834,
+      "triangles": 44161,
+      "bytes": 808034,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 13527,
-          "bytes": 783682,
+          "triangles": 13517,
+          "bytes": 782882,
           "calls": 9
         },
         {
-          "triangles": 21561,
-          "bytes": 790722,
+          "triangles": 21551,
+          "bytes": 789922,
           "calls": 9
         },
         {
-          "triangles": 32741,
-          "bytes": 799682,
+          "triangles": 32731,
+          "bytes": 798882,
           "calls": 9
         },
         {
-          "triangles": 44171,
-          "bytes": 808834,
+          "triangles": 44161,
+          "bytes": 808034,
           "calls": 9
         }
       ],
-      "downloadBytes": 221441,
-      "sha256": "c8d7ed1f8b2ef18755125970a50da4004783bdc34f0aed4f3f40747e49bc5273",
-      "buildings": 78,
+      "downloadBytes": 233721,
+      "sha256": "655b707efe1c0e50274d56b599d74558e81d5d6fc0886f4e2b2328fbaa53f5f5",
+      "buildings": 77,
       "props": 243
     },
     {
@@ -2885,34 +2902,34 @@
       "x": 6,
       "z": 2,
       "file": "6_2.json.gz",
-      "triangles": 82866,
-      "bytes": 1735507,
+      "triangles": 82956,
+      "bytes": 1742707,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 27982,
-          "bytes": 1690643,
+          "triangles": 28072,
+          "bytes": 1697843,
           "calls": 9
         },
         {
-          "triangles": 44158,
-          "bytes": 1703827,
+          "triangles": 44248,
+          "bytes": 1711027,
           "calls": 9
         },
         {
-          "triangles": 64546,
-          "bytes": 1720403,
+          "triangles": 64636,
+          "bytes": 1727603,
           "calls": 9
         },
         {
-          "triangles": 82866,
-          "bytes": 1735507,
+          "triangles": 82956,
+          "bytes": 1742707,
           "calls": 9
         }
       ],
-      "downloadBytes": 468017,
-      "sha256": "af32269df3d6729bde7204ecbbda810868a1f97b5ba0aaf7bd7c436955e50396",
-      "buildings": 273,
+      "downloadBytes": 474701,
+      "sha256": "2c8655fd553726e44019ce4af31d7703ebb4bdcbe09edf5127d7211da0012d31",
+      "buildings": 272,
       "props": 434
     },
     {
@@ -2920,34 +2937,34 @@
       "x": 6,
       "z": 3,
       "file": "6_3.json.gz",
-      "triangles": 89712,
-      "bytes": 1602888,
+      "triangles": 89710,
+      "bytes": 1602728,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 26134,
-          "bytes": 1550920,
+          "triangles": 26132,
+          "bytes": 1550760,
           "calls": 9
         },
         {
-          "triangles": 41016,
-          "bytes": 1563528,
+          "triangles": 41014,
+          "bytes": 1563368,
           "calls": 9
         },
         {
-          "triangles": 63636,
-          "bytes": 1581832,
+          "triangles": 63634,
+          "bytes": 1581672,
           "calls": 9
         },
         {
-          "triangles": 89712,
-          "bytes": 1602888,
+          "triangles": 89710,
+          "bytes": 1602728,
           "calls": 9
         }
       ],
-      "downloadBytes": 420479,
-      "sha256": "1f227b5f64ac280511d333dc3d8bf4897bb537058c9e7aae47804b8434d907cc",
-      "buildings": 112,
+      "downloadBytes": 426779,
+      "sha256": "8a2032e7207d43c3b649cc5eac6ad21ae45a261a2ebae5e089810eef0eb9edcc",
+      "buildings": 107,
       "props": 499
     },
     {
@@ -2955,34 +2972,34 @@
       "x": 6,
       "z": 4,
       "file": "6_4.json.gz",
-      "triangles": 90601,
-      "bytes": 1605522,
+      "triangles": 90602,
+      "bytes": 1605636,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 27721,
-          "bytes": 1554258,
+          "triangles": 27722,
+          "bytes": 1554372,
           "calls": 9
         },
         {
-          "triangles": 42013,
-          "bytes": 1566354,
+          "triangles": 42014,
+          "bytes": 1566468,
           "calls": 9
         },
         {
-          "triangles": 66267,
-          "bytes": 1586194,
+          "triangles": 66268,
+          "bytes": 1586308,
           "calls": 9
         },
         {
-          "triangles": 90601,
-          "bytes": 1605522,
+          "triangles": 90602,
+          "bytes": 1605636,
           "calls": 9
         }
       ],
-      "downloadBytes": 438323,
-      "sha256": "877765db4b50f7b9fbea0a0480118fb51a08c903f5bf398e353846bcb8b34da1",
-      "buildings": 332,
+      "downloadBytes": 455220,
+      "sha256": "88ea251d7d619bd3e31f4749d630c37151953ec0ac819497d77c69c59b6b0617",
+      "buildings": 329,
       "props": 505
     },
     {
@@ -2990,34 +3007,34 @@
       "x": 6,
       "z": 5,
       "file": "6_5.json.gz",
-      "triangles": 90281,
-      "bytes": 2254675,
+      "triangles": 90073,
+      "bytes": 2238035,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 35813,
-          "bytes": 2210771,
+          "triangles": 35605,
+          "bytes": 2194131,
           "calls": 9
         },
         {
-          "triangles": 46859,
-          "bytes": 2220435,
+          "triangles": 46651,
+          "bytes": 2203795,
           "calls": 9
         },
         {
-          "triangles": 69505,
+          "triangles": 69297,
+          "bytes": 2221395,
+          "calls": 9
+        },
+        {
+          "triangles": 90073,
           "bytes": 2238035,
-          "calls": 9
-        },
-        {
-          "triangles": 90281,
-          "bytes": 2254675,
           "calls": 9
         }
       ],
-      "downloadBytes": 592901,
-      "sha256": "41a2f90e4497b381887ec5c126e4f0320ae06b50038d8b930dd661761fe7b2c9",
-      "buildings": 624,
+      "downloadBytes": 616100,
+      "sha256": "0c3339d107e6f5c5b4ecead3b457e22328e644a2e0dd2a4b500ae4b355f74245",
+      "buildings": 613,
       "props": 443
     },
     {
@@ -3025,34 +3042,34 @@
       "x": 6,
       "z": 6,
       "file": "6_6.json.gz",
-      "triangles": 65556,
-      "bytes": 1679496,
+      "triangles": 70910,
+      "bytes": 2103464,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 27210,
-          "bytes": 1648584,
+          "triangles": 32564,
+          "bytes": 2072552,
           "calls": 9
         },
         {
-          "triangles": 36862,
-          "bytes": 1656968,
+          "triangles": 42216,
+          "bytes": 2080936,
           "calls": 9
         },
         {
-          "triangles": 50486,
-          "bytes": 1667848,
+          "triangles": 55840,
+          "bytes": 2091816,
           "calls": 9
         },
         {
-          "triangles": 65556,
-          "bytes": 1679496,
+          "triangles": 70910,
+          "bytes": 2103464,
           "calls": 9
         }
       ],
-      "downloadBytes": 442274,
-      "sha256": "96a0e5f01f0ce865d941240c52a41dca0326274ea9d5af643ff8ae14cc98e523",
-      "buildings": 495,
+      "downloadBytes": 583195,
+      "sha256": "4994603fd42f38bd66ee19997d1dee9e406f9d71d0c59c7eb9bee0c5eccee1e0",
+      "buildings": 706,
       "props": 317
     },
     {
@@ -3060,34 +3077,34 @@
       "x": 7,
       "z": -2,
       "file": "7_-2.json.gz",
-      "triangles": 64711,
-      "bytes": 1590795,
+      "triangles": 64610,
+      "bytes": 1582749,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 24375,
-          "bytes": 1558475,
+          "triangles": 24274,
+          "bytes": 1550429,
           "calls": 9
         },
         {
-          "triangles": 33651,
-          "bytes": 1566411,
+          "triangles": 33550,
+          "bytes": 1558365,
           "calls": 9
         },
         {
-          "triangles": 49313,
-          "bytes": 1578443,
+          "triangles": 49212,
+          "bytes": 1570397,
           "calls": 9
         },
         {
-          "triangles": 64711,
-          "bytes": 1590795,
+          "triangles": 64610,
+          "bytes": 1582749,
           "calls": 9
         }
       ],
-      "downloadBytes": 444557,
-      "sha256": "4191afbd5efb277852d0aef06bf44c336b9a97e5791be6779539322586933d80",
-      "buildings": 483,
+      "downloadBytes": 465819,
+      "sha256": "dc7b08d775d88644940feef8f5924327c53e63261a4fbdfcb8ce525ef57a9565",
+      "buildings": 471,
       "props": 314
     },
     {
@@ -3095,34 +3112,34 @@
       "x": 7,
       "z": -1,
       "file": "7_-1.json.gz",
-      "triangles": 84582,
-      "bytes": 2214273,
+      "triangles": 84516,
+      "bytes": 2209129,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 35090,
-          "bytes": 2174017,
+          "triangles": 35024,
+          "bytes": 2168873,
           "calls": 9
         },
         {
-          "triangles": 48350,
-          "bytes": 2185345,
+          "triangles": 48284,
+          "bytes": 2180201,
           "calls": 9
         },
         {
-          "triangles": 64144,
-          "bytes": 2198081,
+          "triangles": 64078,
+          "bytes": 2192937,
           "calls": 9
         },
         {
-          "triangles": 84582,
-          "bytes": 2214273,
+          "triangles": 84516,
+          "bytes": 2209129,
           "calls": 9
         }
       ],
-      "downloadBytes": 618554,
-      "sha256": "2bb595654394467289ee696e2f70ea2c3218b4813d37d0bb1f222945bbab804b",
-      "buildings": 655,
+      "downloadBytes": 647183,
+      "sha256": "291b1e908ffd539693e1213eb25b88e2da1f6429449af57edf7d6c40b5afe1f9",
+      "buildings": 647,
       "props": 396
     },
     {
@@ -3130,34 +3147,34 @@
       "x": 7,
       "z": 0,
       "file": "7_0.json.gz",
-      "triangles": 64668,
-      "bytes": 2690880,
+      "triangles": 64426,
+      "bytes": 2671588,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 37580,
-          "bytes": 2668992,
+          "triangles": 37338,
+          "bytes": 2649700,
           "calls": 9
         },
         {
-          "triangles": 42574,
-          "bytes": 2673152,
+          "triangles": 42332,
+          "bytes": 2653860,
           "calls": 9
         },
         {
-          "triangles": 52972,
-          "bytes": 2681536,
+          "triangles": 52730,
+          "bytes": 2662244,
           "calls": 9
         },
         {
-          "triangles": 64668,
-          "bytes": 2690880,
+          "triangles": 64426,
+          "bytes": 2671588,
           "calls": 9
         }
       ],
-      "downloadBytes": 747480,
-      "sha256": "b5f6284e504a741d78d00c2fdac132a50bdcdc750924f0fc5fcfed3912fa59ae",
-      "buildings": 853,
+      "downloadBytes": 781997,
+      "sha256": "7aac2d349b89f7462da0cbd67ec73fa378a79ffc0db0079aab1a2334db7956b9",
+      "buildings": 841,
       "props": 221
     },
     {
@@ -3165,34 +3182,34 @@
       "x": 7,
       "z": 1,
       "file": "7_1.json.gz",
-      "triangles": 88668,
-      "bytes": 2342226,
+      "triangles": 88217,
+      "bytes": 2306384,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 35894,
-          "bytes": 2299218,
+          "triangles": 35443,
+          "bytes": 2263376,
           "calls": 9
         },
         {
-          "triangles": 49708,
-          "bytes": 2310930,
+          "triangles": 49257,
+          "bytes": 2275088,
           "calls": 9
         },
         {
-          "triangles": 70448,
-          "bytes": 2327634,
+          "triangles": 69997,
+          "bytes": 2291792,
           "calls": 9
         },
         {
-          "triangles": 88668,
-          "bytes": 2342226,
+          "triangles": 88217,
+          "bytes": 2306384,
           "calls": 9
         }
       ],
-      "downloadBytes": 638403,
-      "sha256": "7bd81e07d032c316a5f00836236d4fbbb6ef30f62ee9cef5830e4455781fc0bc",
-      "buildings": 707,
+      "downloadBytes": 658756,
+      "sha256": "382bdf5f82b9bfa49965d1ebac0da28455176d4b46b5c62073a190ace252e643",
+      "buildings": 679,
       "props": 420
     },
     {
@@ -3200,34 +3217,34 @@
       "x": 7,
       "z": 2,
       "file": "7_2.json.gz",
-      "triangles": 98989,
-      "bytes": 2148770,
+      "triangles": 98943,
+      "bytes": 2145226,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 36241,
-          "bytes": 2096674,
+          "triangles": 36195,
+          "bytes": 2093130,
           "calls": 9
         },
         {
-          "triangles": 49685,
-          "bytes": 2108834,
+          "triangles": 49639,
+          "bytes": 2105290,
           "calls": 9
         },
         {
-          "triangles": 74589,
-          "bytes": 2129186,
+          "triangles": 74543,
+          "bytes": 2125642,
           "calls": 9
         },
         {
-          "triangles": 98989,
-          "bytes": 2148770,
+          "triangles": 98943,
+          "bytes": 2145226,
           "calls": 9
         }
       ],
-      "downloadBytes": 590575,
-      "sha256": "e964e770e7902a2008165886f76986f7bd2403755d9547a959905046a0a36787",
-      "buildings": 510,
+      "downloadBytes": 612634,
+      "sha256": "b69a52efd3633d1660ab50170e6df55305886f2f6558957701548f6f531a2aa5",
+      "buildings": 504,
       "props": 518
     },
     {
@@ -3235,34 +3252,34 @@
       "x": 7,
       "z": 3,
       "file": "7_3.json.gz",
-      "triangles": 77569,
-      "bytes": 1656127,
+      "triangles": 77597,
+      "bytes": 1658367,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 27651,
-          "bytes": 1615615,
+          "triangles": 27679,
+          "bytes": 1617855,
           "calls": 9
         },
         {
-          "triangles": 38569,
-          "bytes": 1624959,
+          "triangles": 38597,
+          "bytes": 1627199,
           "calls": 9
         },
         {
-          "triangles": 60577,
-          "bytes": 1642303,
+          "triangles": 60605,
+          "bytes": 1644543,
           "calls": 9
         },
         {
-          "triangles": 77569,
-          "bytes": 1656127,
+          "triangles": 77597,
+          "bytes": 1658367,
           "calls": 9
         }
       ],
-      "downloadBytes": 463685,
-      "sha256": "95525685ff8664f3d3b55d3cf4633c6c8ec385d47be8048114b21adc14603fdc",
-      "buildings": 434,
+      "downloadBytes": 483952,
+      "sha256": "64191e9c8209d4134a2021eeaeae146c759fc55df437346942af6e6604ffb550",
+      "buildings": 431,
       "props": 405
     },
     {
@@ -3270,34 +3287,34 @@
       "x": 7,
       "z": 4,
       "file": "7_4.json.gz",
-      "triangles": 125948,
-      "bytes": 2121353,
+      "triangles": 125858,
+      "bytes": 2114221,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 38760,
-          "bytes": 2051337,
+          "triangles": 38670,
+          "bytes": 2044205,
           "calls": 9
         },
         {
-          "triangles": 60374,
-          "bytes": 2069449,
+          "triangles": 60284,
+          "bytes": 2062317,
           "calls": 9
         },
         {
-          "triangles": 94140,
-          "bytes": 2096009,
+          "triangles": 94050,
+          "bytes": 2088877,
           "calls": 9
         },
         {
-          "triangles": 125948,
-          "bytes": 2121353,
+          "triangles": 125858,
+          "bytes": 2114221,
           "calls": 9
         }
       ],
-      "downloadBytes": 544291,
-      "sha256": "5f06ef5f2aea7464d0a7a557384291f0c4e4dc03815dad60faf23c53cf6f4c08",
-      "buildings": 376,
+      "downloadBytes": 559280,
+      "sha256": "ed52b2dbe3deb22e15cd73f45f9f895baf4af91b5fdcf10cb103cd37f4af66a4",
+      "buildings": 369,
       "props": 707
     },
     {
@@ -3305,34 +3322,34 @@
       "x": 7,
       "z": 5,
       "file": "7_5.json.gz",
-      "triangles": 70745,
-      "bytes": 2072454,
+      "triangles": 70691,
+      "bytes": 2068134,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 32891,
-          "bytes": 2041606,
+          "triangles": 32837,
+          "bytes": 2037286,
           "calls": 9
         },
         {
-          "triangles": 43827,
-          "bytes": 2050822,
+          "triangles": 43773,
+          "bytes": 2046502,
           "calls": 9
         },
         {
-          "triangles": 58577,
-          "bytes": 2062534,
+          "triangles": 58523,
+          "bytes": 2058214,
           "calls": 9
         },
         {
-          "triangles": 70745,
-          "bytes": 2072454,
+          "triangles": 70691,
+          "bytes": 2068134,
           "calls": 9
         }
       ],
-      "downloadBytes": 564478,
-      "sha256": "b044f6aeb5df305faeb703ca9d4392e0184e7723565a6c9041f6e795cf6a71bd",
-      "buildings": 701,
+      "downloadBytes": 595015,
+      "sha256": "a531abdb36306894d05e00b5e53b7685648b69f636acd12fc8b0ab859d035ebd",
+      "buildings": 694,
       "props": 319
     },
     {
@@ -3340,34 +3357,34 @@
       "x": 7,
       "z": 6,
       "file": "7_6.json.gz",
-      "triangles": 84634,
-      "bytes": 2055293,
+      "triangles": 90047,
+      "bytes": 2482111,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 32432,
-          "bytes": 2012925,
+          "triangles": 37845,
+          "bytes": 2439743,
           "calls": 9
         },
         {
-          "triangles": 45550,
-          "bytes": 2024253,
+          "triangles": 50963,
+          "bytes": 2451071,
           "calls": 9
         },
         {
-          "triangles": 63890,
-          "bytes": 2038845,
+          "triangles": 69303,
+          "bytes": 2465663,
           "calls": 9
         },
         {
-          "triangles": 84634,
-          "bytes": 2055293,
+          "triangles": 90047,
+          "bytes": 2482111,
           "calls": 9
         }
       ],
-      "downloadBytes": 549205,
-      "sha256": "19b305763ca4b500cd90cc261c3181bc97c537b0cd1504a7519a52d3487a8e3e",
-      "buildings": 698,
+      "downloadBytes": 706512,
+      "sha256": "8f86b1930f7abde05622e3b54569c86ee41144712d0716032484441ac451598a",
+      "buildings": 937,
       "props": 418
     },
     {
@@ -3375,34 +3392,34 @@
       "x": 8,
       "z": -2,
       "file": "8_-2.json.gz",
-      "triangles": 32242,
-      "bytes": 1312262,
+      "triangles": 33441,
+      "bytes": 1406992,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 17764,
-          "bytes": 1300550,
+          "triangles": 18963,
+          "bytes": 1395280,
           "calls": 9
         },
         {
-          "triangles": 21420,
-          "bytes": 1303686,
+          "triangles": 22619,
+          "bytes": 1398416,
           "calls": 9
         },
         {
-          "triangles": 26494,
-          "bytes": 1307782,
+          "triangles": 27693,
+          "bytes": 1402512,
           "calls": 9
         },
         {
-          "triangles": 32242,
-          "bytes": 1312262,
+          "triangles": 33441,
+          "bytes": 1406992,
           "calls": 9
         }
       ],
-      "downloadBytes": 365533,
-      "sha256": "702fc9dea388da5d8abef73ad19434fdcb082a61c10b6bf745d51331808af09e",
-      "buildings": 441,
+      "downloadBytes": 411654,
+      "sha256": "5b89cca7702e407459ffab4259b8763af1dcbffe8807de38f6be7928fb498a6a",
+      "buildings": 482,
       "props": 113
     },
     {
@@ -3410,34 +3427,34 @@
       "x": 8,
       "z": -1,
       "file": "8_-1.json.gz",
-      "triangles": 38717,
-      "bytes": 1500990,
+      "triangles": 40585,
+      "bytes": 1647846,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 19695,
-          "bytes": 1485694,
+          "triangles": 21563,
+          "bytes": 1632550,
           "calls": 9
         },
         {
-          "triangles": 24707,
-          "bytes": 1489918,
+          "triangles": 26575,
+          "bytes": 1636774,
           "calls": 9
         },
         {
-          "triangles": 31789,
-          "bytes": 1495486,
+          "triangles": 33657,
+          "bytes": 1642342,
           "calls": 9
         },
         {
-          "triangles": 38717,
-          "bytes": 1500990,
+          "triangles": 40585,
+          "bytes": 1647846,
           "calls": 9
         }
       ],
-      "downloadBytes": 411569,
-      "sha256": "def6bc5c55b17f775034db46a5e68c2f4d382493dcef6097684a082847e158e2",
-      "buildings": 533,
+      "downloadBytes": 481371,
+      "sha256": "36389f9e3a44138383e7c9645c3246a395c537ef3825002bb7d615ae38eaaed4",
+      "buildings": 618,
       "props": 140
     },
     {
@@ -3445,34 +3462,34 @@
       "x": 8,
       "z": 0,
       "file": "8_0.json.gz",
-      "triangles": 54321,
-      "bytes": 1973321,
+      "triangles": 57618,
+      "bytes": 2234803,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 28313,
-          "bytes": 1952585,
+          "triangles": 31610,
+          "bytes": 2214067,
           "calls": 9
         },
         {
-          "triangles": 35033,
-          "bytes": 1957833,
+          "triangles": 38330,
+          "bytes": 2219315,
           "calls": 9
         },
         {
-          "triangles": 44681,
-          "bytes": 1965193,
+          "triangles": 47978,
+          "bytes": 2226675,
           "calls": 9
         },
         {
-          "triangles": 54321,
-          "bytes": 1973321,
+          "triangles": 57618,
+          "bytes": 2234803,
           "calls": 9
         }
       ],
-      "downloadBytes": 566783,
-      "sha256": "b08a8a7109afeb4c4084575026c2c1bb5e5b039fdff7e6aa9550df2c2eb6f6ca",
-      "buildings": 607,
+      "downloadBytes": 668669,
+      "sha256": "736c147b79b9ce9616e53d3c56c546b86168309eb6c9f60c97e0e54783a263ba",
+      "buildings": 725,
       "props": 206
     },
     {
@@ -3480,34 +3497,34 @@
       "x": 8,
       "z": 1,
       "file": "8_1.json.gz",
-      "triangles": 85771,
-      "bytes": 2531611,
+      "triangles": 89314,
+      "bytes": 2813249,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 40473,
-          "bytes": 2494875,
+          "triangles": 44016,
+          "bytes": 2776513,
           "calls": 9
         },
         {
-          "triangles": 52839,
-          "bytes": 2505307,
+          "triangles": 56382,
+          "bytes": 2786945,
           "calls": 9
         },
         {
-          "triangles": 70363,
-          "bytes": 2519067,
+          "triangles": 73906,
+          "bytes": 2800705,
           "calls": 9
         },
         {
-          "triangles": 85771,
-          "bytes": 2531611,
+          "triangles": 89314,
+          "bytes": 2813249,
           "calls": 9
         }
       ],
-      "downloadBytes": 686355,
-      "sha256": "da47530d30948615932ec476b4f486365445ddb75713b30d00e4d1b3c1ced894",
-      "buildings": 739,
+      "downloadBytes": 801533,
+      "sha256": "befe4d94281e6dbcd2ffd39f1101516c2c05450495384a1832eb0ed9d5e92486",
+      "buildings": 882,
       "props": 385
     },
     {
@@ -3515,34 +3532,34 @@
       "x": 8,
       "z": 2,
       "file": "8_2.json.gz",
-      "triangles": 62437,
-      "bytes": 1515068,
+      "triangles": 63523,
+      "bytes": 1600520,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 24873,
-          "bytes": 1484284,
+          "triangles": 25959,
+          "bytes": 1569736,
           "calls": 9
         },
         {
-          "triangles": 34869,
-          "bytes": 1492924,
+          "triangles": 35955,
+          "bytes": 1578376,
           "calls": 9
         },
         {
-          "triangles": 48953,
-          "bytes": 1504124,
+          "triangles": 50039,
+          "bytes": 1589576,
           "calls": 9
         },
         {
-          "triangles": 62437,
-          "bytes": 1515068,
+          "triangles": 63523,
+          "bytes": 1600520,
           "calls": 9
         }
       ],
-      "downloadBytes": 421159,
-      "sha256": "2a6b668d784d57603cf8a1cb7389a3bc65abb3f46aeb7bf4d1961da275795279",
-      "buildings": 440,
+      "downloadBytes": 465801,
+      "sha256": "c7951fdb02d0dccb2a435b17b533f693651646c91dcb79b834b23a3022b91bb3",
+      "buildings": 488,
       "props": 309
     },
     {
@@ -3550,34 +3567,34 @@
       "x": 8,
       "z": 3,
       "file": "8_3.json.gz",
-      "triangles": 65367,
-      "bytes": 1907951,
+      "triangles": 69020,
+      "bytes": 2197505,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 30729,
-          "bytes": 1879407,
+          "triangles": 34382,
+          "bytes": 2168961,
           "calls": 9
         },
         {
-          "triangles": 37897,
-          "bytes": 1885359,
+          "triangles": 41550,
+          "bytes": 2174913,
           "calls": 9
         },
         {
-          "triangles": 50641,
-          "bytes": 1896111,
+          "triangles": 54294,
+          "bytes": 2185665,
           "calls": 9
         },
         {
-          "triangles": 65367,
-          "bytes": 1907951,
+          "triangles": 69020,
+          "bytes": 2197505,
           "calls": 9
         }
       ],
-      "downloadBytes": 523054,
-      "sha256": "22b21d2a3b93e0bad976c1e42ee9befa86a492d4b2b73c4c11a9b27d6be9d5d4",
-      "buildings": 664,
+      "downloadBytes": 638511,
+      "sha256": "23c0d4cbf622d703bfb037f7dc3773e723bd9ae43fd88371ac0de5eb1b413db1",
+      "buildings": 823,
       "props": 293
     },
     {
@@ -3585,34 +3602,34 @@
       "x": 8,
       "z": 4,
       "file": "8_4.json.gz",
-      "triangles": 73032,
-      "bytes": 1691846,
+      "triangles": 76548,
+      "bytes": 1970644,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 26018,
-          "bytes": 1653574,
+          "triangles": 29534,
+          "bytes": 1932372,
           "calls": 9
         },
         {
-          "triangles": 37390,
-          "bytes": 1662790,
+          "triangles": 40906,
+          "bytes": 1941588,
           "calls": 9
         },
         {
-          "triangles": 54262,
-          "bytes": 1676166,
+          "triangles": 57778,
+          "bytes": 1954964,
           "calls": 9
         },
         {
-          "triangles": 73032,
-          "bytes": 1691846,
+          "triangles": 76548,
+          "bytes": 1970644,
           "calls": 9
         }
       ],
-      "downloadBytes": 463834,
-      "sha256": "8817f165486c025239b124d3ebc35ab119b5c2b88d280db3c43ed3c96998543f",
-      "buildings": 532,
+      "downloadBytes": 572438,
+      "sha256": "88997afcae0ad5b3557a4097babe9fc4019b6a2b5d5c893a219602aad4bdd9a2",
+      "buildings": 683,
       "props": 369
     },
     {
@@ -3620,34 +3637,34 @@
       "x": 8,
       "z": 5,
       "file": "8_5.json.gz",
-      "triangles": 102674,
-      "bytes": 1850753,
+      "triangles": 104229,
+      "bytes": 1974303,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 32496,
-          "bytes": 1792897,
+          "triangles": 34051,
+          "bytes": 1916447,
           "calls": 9
         },
         {
-          "triangles": 53096,
-          "bytes": 1810305,
+          "triangles": 54651,
+          "bytes": 1933855,
           "calls": 9
         },
         {
-          "triangles": 79880,
-          "bytes": 1831809,
+          "triangles": 81435,
+          "bytes": 1955359,
           "calls": 9
         },
         {
-          "triangles": 102674,
-          "bytes": 1850753,
+          "triangles": 104229,
+          "bytes": 1974303,
           "calls": 9
         }
       ],
-      "downloadBytes": 478189,
-      "sha256": "a6e3ea87174ba332515a447dfa62daac82e0f2ebe13b4152d8bb0a0932e51add",
-      "buildings": 277,
+      "downloadBytes": 525890,
+      "sha256": "36aba0fe84cfaaba65226fd4e014327be54fea808acb26cd2088018698cf0a19",
+      "buildings": 337,
       "props": 565
     },
     {
@@ -3655,34 +3672,34 @@
       "x": 8,
       "z": 6,
       "file": "8_6.json.gz",
-      "triangles": 91439,
-      "bytes": 1865980,
+      "triangles": 96038,
+      "bytes": 2229582,
       "calls": 9,
       "tierCosts": [
         {
-          "triangles": 29953,
-          "bytes": 1816444,
+          "triangles": 34552,
+          "bytes": 2180046,
           "calls": 9
         },
         {
-          "triangles": 44767,
-          "bytes": 1828732,
+          "triangles": 49366,
+          "bytes": 2192334,
           "calls": 9
         },
         {
-          "triangles": 71045,
-          "bytes": 1849596,
+          "triangles": 75644,
+          "bytes": 2213198,
           "calls": 9
         },
         {
-          "triangles": 91439,
-          "bytes": 1865980,
+          "triangles": 96038,
+          "bytes": 2229582,
           "calls": 9
         }
       ],
-      "downloadBytes": 485204,
-      "sha256": "f24021d89314bc9d26a678f3be883755c98f5bda063c80c5b1db172fa98799cc",
-      "buildings": 407,
+      "downloadBytes": 605405,
+      "sha256": "83bd6a72ca64fa92dce2649a3f18434fd82ab48eb1aba19ebc55ed2ac89e6618",
+      "buildings": 588,
       "props": 483
     }
   ]
