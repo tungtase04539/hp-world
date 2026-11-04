@@ -19,7 +19,7 @@ test('distinctive names, real short brand spellings and title-case sign names re
 });
 test('identifiers, ordinary prose and encoded data do not become brand names', t => {
   const dir = fixture(t);
-  const code = ['const colA=0,tpB=1,ghN=2,AcB=3,lg=4,LEAF_SHARP=5;', 'const shader=`#ifdef HP_SHARP\nfloat sharp;`;', "const s=['Seven stamps: a postcard','Seven-stop itinerary','Bamboo rod','bamboo pole','sharp.','citizen','-apple-system'];", 'const vibrate=()=>0;', "const data='" + 'a'.repeat(147) + '+VCB/' + 'a'.repeat(148) + "';"].join('\n');
+  const code = ['const colA=0,tpB=1,ghN=2,AcB=3,lg=4,LEAF_SHARP=5;', 'const shader=`#ifdef HP_SHARP\nfloat sharp;`;', "const s=['Seven stamps: a postcard','Seven-stop itinerary','Bamboo rod','bamboo pole','sharp.','citizen','-apple-system','64 MB texture budget'];", 'const vibrate=()=>0;', "const data='" + 'a'.repeat(147) + '+VCB/' + 'a'.repeat(148) + "';"].join('\n');
   fs.writeFileSync(path.join(dir, 'js/collisions.js'), code);
   assert.deepEqual(scan(dir).hits, []);
 });

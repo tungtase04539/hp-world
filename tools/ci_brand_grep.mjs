@@ -47,6 +47,7 @@ export function brandHits(text) {
 
 // ASSET1 staged context scanner; integrated into ci_brand_grep after base tests.
 export const COMMON_BRANDS = Object.freeze(['shell', 'sharp', 'seven', 'canon', 'bamboo', 'citizen', 'apple', 'cola']);
+const LEADING_SHORT_BRANDS = new Set(BRAND_MAP.map(([re]) => /^\^\\s\*([A-Z]{1,3})\(\?=/.exec(re.source)?.[1]).filter(Boolean));
 const idChar = /[\p{L}\p{M}\p{N}_$]/u;
 const exprKeywords = new Set(['return', 'throw', 'case', 'delete', 'void', 'typeof', 'new', 'in', 'of', 'yield', 'await', 'else', 'do', 'instanceof']);
 const controlKeywords = new Set(['if', 'while', 'for', 'with', 'switch', 'catch']);
@@ -135,7 +136,7 @@ export function contextHits(source, findHits) {
     if (span.literal && literal.length >= 256 && /^[A-Za-z0-9+/=]+$/.test(literal)) { skipped.push({ index: span.start, length: literal.length }); continue; }
     const commonHits = [...value.matchAll(new RegExp(COMMON_BRANDS.join('|'), 'gi'))].map(m => ({index: m.index, text: m[0]}));
     const shortHits = span.kind === 'code' || span.kind === 'regex' ? [] : [...value.matchAll(/(?<![\p{L}\p{M}\p{N}_$])[A-Z0-9]{1,3}(?![\p{L}\p{M}\p{N}_$])/gu)]
-      .flatMap(m => findHits(m[0]).map(h => ({...h, index: m.index + h.index})));
+      .filter(m => LEADING_SHORT_BRANDS.has(m[0])).flatMap(m => findHits(m[0]).map(h => ({...h, index: m.index + h.index})));
     const candidates = new Map([...findHits(value), ...commonHits, ...shortHits].map(h => [h.index + ':' + h.text, h]));
     for (const hit of candidates.values()) {
       const token = hit.text.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
