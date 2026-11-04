@@ -219,11 +219,17 @@ async function smokeOne(profile, variant, port, out, name, cathedral = false, ca
         }
       } });
     assert.ok(game.hpReadyMs, JSON.stringify(game.errors));
+    const portrait = game.pg.locator('#rotateDismiss');
+    if (await portrait.isVisible()) await portrait.click();
     await game.pg.evaluate(() => window.__hp.traffic?.setEnabled(false));
     await game.pg.waitForFunction(() => window.__hp.world.lmProc.complete || window.__hp.world.lmProc.error, undefined, { timeout: 180000 });
     await game.pg.waitForFunction(async () => !(await import('./js/assets.js')).assetsBusy(), undefined, { timeout: 120000 });
     await game.pg.waitForTimeout(3000);
-    if (fadeCapture) await fadeCapture;
+    if (captureFade) {
+      assert.ok(fadeCapture, 'No landmark fade frame was observed');
+      await fadeCapture;
+    }
+    await game.pg.evaluate(() => document.querySelector('.lean-coach-close')?.click());
     const result = { name, profile: profile.name, variant, cathedral, hpReadyMs: game.hpReadyMs,
       ...await snapshot(game.pg), ...observed, errors: game.errors,
       failedResponses: game.failedResponses, failedRequests: game.networkFailures };
@@ -240,11 +246,14 @@ async function cacheSmoke(port, server, out) {
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/audio/manifest.json'), 'utf8'));
   const urls = ['full', 'lite'].flatMap(kind => manifest.entries.slice(0, 3).map(e => '/' + e[kind].path + '?v=' + e[kind].sha256));
   const observed = { warnings: [], pageErrors: [], runtimeErrors: [], nonlocal: [] };
-  let game;
+  let game, launchedBrowser;
   const first = server.requests.length;
   try {
     game = await openGame({ ...profiles[1], port, seed: 530407, blockServiceWorkers: true, chromeArgs: localArgs,
-      extra: '&assetsrc=pages&server=off&qaTier=3', beforeNavigate: page => instrument(page, observed) });
+      extra: '&assetsrc=pages&server=off&qaTier=3', beforeNavigate: async page => {
+        launchedBrowser = page.context().browser();
+        await instrument(page, observed);
+      } });
     const fetches = page => page.evaluate(async urls => Promise.all(urls.map(async url => {
       const response = await fetch(url); return { url, status: response.status, bytes: (await response.arrayBuffer()).byteLength };
     })), urls);
@@ -268,7 +277,7 @@ async function cacheSmoke(port, server, out) {
     }
     assert.ok(secondRequests.some(r => /\.glb(?:\?|$)/.test(r.url) && r.status === 304 && r.conditional));
     console.log('Local cache emulation PASS: six audio URLs cached, GLB revalidated');
-  } finally { if (game) await game.close(); }
+  } finally { if (game) await game.close(); else if (launchedBrowser) await launchedBrowser.close(); }
 }
 
 async function main() {
