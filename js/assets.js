@@ -479,14 +479,19 @@ function queueReveal(roots, onDone) {
 
 // Share the existing pre-Start frame budget with late procedural content.
 // Already-uploaded textures are cheap no-ops in Three; no second uploader runs.
-export function queueWarmTextures(textures, { signal } = {}) {
+export function queueWarmTextures(textures, { signal, deadlineAt = Infinity } = {}) {
   if (!_renderer || signal?.aborted) return Promise.resolve();
   return new Promise(resolve => {
-    const item = { roots: [], textures: [...new Set(textures)], compiled: true, onDone: finish };
+    const item = { roots: [], textures: [...new Set(textures)], compiled: true, onDone: finish, deadlineAt };
     function finish() { signal?.removeEventListener('abort', cancel); resolve(); }
     function cancel() {
       const index = _reveal.indexOf(item);
       if (index >= 0) { item.textures.length = 0; item.onDone = null; _reveal.splice(index, 1); }
+      if (_strip?.owner === item) {
+        // An abandoned partial image must be initialized again by its first
+        // real user, never sampled as though every strip had been uploaded.
+        _strip.t.needsUpdate = true; _strip = null;
+      }
       finish();
     }
     signal?.addEventListener('abort', cancel, { once: true });
@@ -551,18 +556,26 @@ export function pumpAssetUploads(budgetMs = 0) {
   if (_bigGap > 0) _bigGap--;
   for (;;) {
     if (_strip) {
+      if (performance.now() >= _strip.owner?.deadlineAt) {
+        _strip.t.needsUpdate = true; _strip = null; continue;
+      }
       stepSplit();
       if (!budgetMs || performance.now() - t0 > budgetMs) return;
       continue;
     }
-    const it = _reveal[0];
-    if (!it || !it.compiled) return;
+    // A compiling GLB at the head must not block independent warm textures.
+    // Keep ordinary reveal order; only ready warm entries may bypass that head.
+    const it = _reveal[0]?.compiled ? _reveal[0] : _reveal.find(item => item.compiled && item.deadlineAt !== undefined);
+    if (!it) return;
+    if (performance.now() >= it.deadlineAt) {
+      _reveal.splice(_reveal.indexOf(it), 1); it.onDone?.(); continue;
+    }
     const t = it.textures[0];
     if (t) {
       const im = t.image, big = im && (im.width || 0) * (im.height || 0) >= 2048 * 2048;
       if (big && canSplit(t)) {
         it.textures.shift();
-        if (beginSplit(t)) { if (!budgetMs) return; continue; }   // initTexture (không điểm ảnh) chiếm khung này
+        if (beginSplit(t)) { _strip.owner = it; if (!budgetMs) return; continue; }   // initTexture (không điểm ảnh) chiếm khung này
         try { _renderer.initTexture(t); } catch (e) { }
       } else {
         if (!budgetMs && big && _bigGap > 0) return;
@@ -572,7 +585,7 @@ export function pumpAssetUploads(budgetMs = 0) {
       }
     } else {
       for (const r of it.roots) r.traverse((o) => { if (o.isMesh) o.layers.set(0); });
-      _reveal.shift();
+      _reveal.splice(_reveal.indexOf(it), 1);
       if (it.onDone) it.onDone();
     }
     if (!budgetMs || performance.now() - t0 > budgetMs) return;

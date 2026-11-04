@@ -304,6 +304,10 @@ const d13 = installSpatialCells(scene, TIER);
 const d13Occlusion = installOcclusionProbe(scene, renderer, groundHeightNoDeck);
 for (const o of _lateRoots) scene.add(o);
 _preFreeze.clear();
+// Fetch/decode while actors, quest content and the selected player are loading.
+// Start after freeze so late horizon meshes never inherit static-world flags.
+const horizonCity = createHorizonCity(scene, world);
+void horizonCity.start();
 await boot.step('actors');
 const dayNight = createDayNight(scene, world);   // bóng: cỡ map/hộp theo TIER ở device.js GFX (TIER 2 = 1024 / ±70 m)
 window.hp3dTheme?.setGameClock(dayNight.hours, TIER);
@@ -364,6 +368,7 @@ if (NPC4_ON) {
     greet: line => ui.toast(line, 2300), onEnabled: value => { traffic.setWalkCap(value ? npc4.walkerReserve : undefined); traffic.setRiderSkin(value); } }); }
   catch (error) { console.warn('[npc4] legacy crowd restored after startup failure', error); }
 }
+void npc4?.prefetchWarmup();
 const traffic = createTraffic(scene, world, { playRadius: PLAY_RADIUS, footprints: fp, frozen: perfStatic, walkCap: npc4?.walkerReserve, riderSkin: !!npc4 });
 _trafficRef = traffic;
 quests.attachFlowers(world.flowerPickups);
@@ -1561,7 +1566,6 @@ window.__hp = {
 };
 // D1-2/§2.9: móc QA Đợt 1 — CHỈ khi qaAllowed() (localhost, hoặc LAN có ?qa=1); trên máy chủ công khai KHÔNG
 // thêm gì. __hp.net (đã có) giữ nguyên. Playwright dùng đúng các móc này: camYaw/camDist/input/vehicle/audio/hooks.
-const horizonCity = createHorizonCity(scene,world);
 window.__hp.horizonCity = horizonCity;
 if (qaAllowed()) {
   Object.defineProperty(window.__hp,'experience',{get:()=>gameCtx.experience});
@@ -1646,27 +1650,15 @@ const _warmup = warmupScene({
     cityx?.update(pState.pos, camera, dayNight.night, 0, gameHUD.occluders);
     updateHorizon(camera, scene, groundHeightNoDeck, WORLD_BOUNDS, D13_HORIZON || horizonCity.ready, dayNight.clearAirFogDensity);
   },
-  variants: async options => { await player.ready; return npc4?.warmupVariants(options) ?? []; },
+  variants: options => npc4?.warmupVariants(options) ?? [],
+  player, playerCastShadow: TIER >= 2,
   uploadTextures: queueWarmTextures,
+  pumpUploads: pumpAssetUploads,
   bloomMaterials: bloomPass ? [bloomPass.materialHighPassFilter, ...(bloomPass.separableBlurMaterials || []), bloomPass.compositeMaterial, bloomPass.blendMaterial] : [],
   render: () => {
     world.updateDynMatrices?.();
     if (composer) { scenePass.camera = camera; composer.render(); }
     else renderer.render(scene, camera);
-  },
-  pose: () => {
-    const saved = [];
-    player.group.traverse(o => saved.push([o, o.position.clone(), o.quaternion.clone(), o.scale.clone(), o.visible, o.castShadow, o.morphTargetInfluences?.slice()]));
-    player.ride(true, { type: 'motorbike', stopped: true });
-    player.group.traverse(o => { if (o.isMesh && o.name !== 'traffic-helmet') o.castShadow = TIER >= 2; });
-    return () => {
-      player.ride(false);
-      for (const [o, position, rotation, scale, visible, castShadow, morphs] of saved) {
-        o.position.copy(position); o.quaternion.copy(rotation); o.scale.copy(scale); o.visible = visible; o.castShadow = castShadow;
-        if (morphs) o.morphTargetInfluences.splice(0, o.morphTargetInfluences.length, ...morphs);
-      }
-      player.group.updateMatrixWorld(true);
-    };
   },
 });
 animate();

@@ -16,6 +16,9 @@ test('PERF1 main starts horizon before Start and opens boot only after bounded w
   const warm = source.indexOf('warmupScene('), finish = source.indexOf('boot.finish()');
   assert.ok(warm >= 0 && finish > warm, 'warmupScene must run before boot.finish');
   assert.match(source.slice(warm, finish), /\.then\(/, 'Start readiness is chained to the warm-up result');
+  assert.ok(source.indexOf('horizonCity.start()') >= 0 && source.indexOf('horizonCity.start()') < source.indexOf("await boot.step('actors')"));
+  assert.ok(source.indexOf('npc4?.prefetchWarmup()') >= 0 && source.indexOf('npc4?.prefetchWarmup()') < source.indexOf('const player ='));
+  assert.ok(!source.slice(warm, finish).includes('player.ride('), 'warm-up must not change the private live player state');
 });
 
 async function api(t) {
@@ -97,9 +100,11 @@ test('PERF1 warms late horizon, real variant, hidden mesh, textures and shadow d
 
 test('PERF1 readiness waits for completion or timeout and timeout restores state', async t => {
   const module = await api(t); if (!module) return;
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   const f = fixture({ pendingCompile: true }), before = snapshot(f); let ready = false;
-  const promise = module.warmupScene({ ...f, timeoutMs: 25, frame: () => Promise.resolve(), variants: async () => [f.variant], render: () => f.renderer.render(f.scene, f.camera) }).then(r => { ready = true; return r; });
-  await new Promise(resolve => setTimeout(resolve, 5)); assert.equal(ready, false);
+  const promise = module.warmupScene({ ...f, timeoutMs: 25, now: () => 0, frame: () => Promise.resolve(), variants: async () => [f.variant], render: () => f.renderer.render(f.scene, f.camera) }).then(r => { ready = true; return r; });
+  t.mock.timers.tick(5); await new Promise(resolve => setImmediate(resolve)); assert.equal(ready, false);
+  t.mock.timers.tick(20);
   const result = await promise; assert.equal(result.reason, 'timeout'); assert.equal(ready, true);
   assert.deepEqual(snapshot(f), before); assert.equal(f.variant.parent, null);
 });
@@ -123,4 +128,125 @@ test('PERF1 warm-up preserves the caller random stream even on a rejected provid
     const result = await module.warmupScene({ ...f, frame: () => Promise.resolve(), variants: async () => { new THREE.Mesh(); throw Error('provider'); }, render: () => f.renderer.render(f.scene, f.camera) });
     assert.equal(result.reason, 'error'); assert.equal(draws, 0); Math.random(); assert.equal(draws, 1);
   } finally { Math.random = random; }
+});
+
+const deferred = () => { let resolve; const promise = new Promise(yes => { resolve = yes; }); return { promise, resolve }; };
+const flush = () => new Promise(resolve => setImmediate(resolve));
+
+test('PERF1 independent providers, scene/bloom compilation and uploads overlap; deadline stops all continuations', async t => {
+  const { warmupScene } = await api(t);
+  const f = fixture(), provider = deferred(), compilation = deferred(), uploads = deferred(), frames = [];
+  let variantsStarted = false, uploadsStarted = false, now = 0, signal, released = 0;
+  f.variant.userData.hpWarmReleaseGeometry = () => { released++; };
+  f.horizon.start = () => {}; // Never ready: resident work must still start.
+  const compile = f.renderer.compileAsync;
+  f.renderer.compileAsync = (...args) => { compile(...args); return compilation.promise; };
+  const pending = warmupScene({ ...f, now: () => now, timeoutMs: 50000,
+    frame: () => { const next = deferred(); frames.push(next); return next.promise; },
+    bloomMaterials: [new THREE.MeshBasicMaterial({ name: 'bloom-overlap' })],
+    variants: options => { variantsStarted = true; signal = options.signal; return provider.promise; },
+    uploadTextures: () => { uploadsStarted = true; return uploads.promise; } });
+  await flush();
+  assert.ok(variantsStarted && uploadsStarted, 'neither content provider nor horizon can serialize resident uploads');
+  const names = f.calls.filter(c => c.kind === 'compile').flatMap(c => c.names);
+  assert.ok(names.includes('invisible') && names.includes('bloom-overlap'), 'scene and bloom compile while providers are unresolved');
+  now = 1500;
+  for (const frame of frames) frame.resolve();
+  compilation.resolve(); uploads.resolve(); provider.resolve([f.variant]);
+  const result = await pending;
+  assert.equal(result.reason, 'timeout'); assert.equal(result.stats.budgetMs, 1500);
+  assert.equal(result.stats.renders, 0); assert.equal(signal.aborted, true);
+  assert.equal(f.variant.parent, null); assert.equal(released, 1);
+  assert.equal(f.calls.filter(c => c.kind === 'compile').length, 2, 'no new compile after deadline');
+});
+
+test('PERF1 default timer opens readiness at 1500 ms even when every provider hangs', async t => {
+  const { warmupScene } = await api(t), f = fixture({ pendingCompile: true });
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let complete = false;
+  const pending = warmupScene({ ...f, now: () => 0, timeoutMs: 12000,
+    frame: () => new Promise(() => {}), variants: () => new Promise(() => {}) }).then(result => { complete = true; return result; });
+  t.mock.timers.tick(1499); await flush(); assert.equal(complete, false);
+  t.mock.timers.tick(1);
+  const result = await pending;
+  assert.equal(result.reason, 'timeout'); assert.equal(result.stats.budgetMs, 1500);
+});
+
+test('PERF1 unrelated async callers retain the seed 314159 stream across warm-up yields', async t => {
+  const { warmupScene, createWarmRandom } = await api(t), f = fixture();
+  // Isolate warm-only work; horizon's real scene content is pre-existing here.
+  f.horizon = null;
+  const provider = deferred(), original = Math.random, seeded = createWarmRandom(314159), expected = createWarmRandom(314159);
+  const values = [];
+  Math.random = seeded;
+  try {
+    const pending = warmupScene({ ...f, frame: async () => {
+      await Promise.resolve(); assert.equal(Math.random, seeded); values.push(Math.random());
+    }, variants: async ({ sync }) => {
+      await provider.promise;
+      return sync(() => [new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial())]);
+    } });
+    await flush(); assert.equal(Math.random, seeded); values.push(Math.random());
+    provider.resolve();
+    assert.equal((await pending).reason, 'complete');
+    assert.equal(Math.random, seeded);
+    assert.deepEqual(values, values.map(() => expected()));
+    assert.equal(Math.random(), expected(), 'no UUID consumes the unrelated stream');
+  } finally { Math.random = original; }
+});
+
+test('PERF1 every hidden caster/material group enters the real shadow pass and all flags restore on render failure', async t => {
+  const { warmupScene } = await api(t), f = fixture();
+  f.sun.visible = false; f.sun.layers.set(3); f.sun.shadow.autoUpdate = false; f.sun.shadow.needsUpdate = false;
+  f.mesh.material.visible = false;
+  const cutout = new THREE.MeshBasicMaterial({ alphaTest: .5 }); cutout.visible = false;
+  f.mesh.material = [f.mesh.material, cutout];
+  const custom = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); f.mesh.customDepthMaterial = custom;
+  const before = snapshot(f), shadowMatrix = f.sun.shadow.matrix.toArray();
+  const visited = [];
+  f.renderer.render = (scene, camera) => {
+    assert.equal(f.sun.visible, true);
+    assert.ok(f.sun.layers.test(camera.layers)); assert.equal(f.sun.shadow.needsUpdate, true);
+    scene.traverseVisible(o => {
+      if (!o.castShadow || !o.isMesh) return;
+      assert.equal(o.frustumCulled, false); assert.ok(o.layers.test(camera.layers));
+      for (const material of Array.isArray(o.material) ? o.material : [o.material]) {
+        assert.equal(material.visible, true); visited.push([o, material, o.customDepthMaterial]);
+      }
+    });
+    f.sun.shadow.matrix.makeTranslation(1, 2, 3); f.sun.shadow.needsUpdate = false;
+    throw new Error('draw failure');
+  };
+  const result = await warmupScene({ ...f, horizon: null, frame: () => Promise.resolve() });
+  assert.equal(result.reason, 'error'); assert.equal(result.error, 'draw failure');
+  assert.equal(visited.filter(([object]) => object === f.mesh).length, 2);
+  assert.ok(visited.every(([, , depth]) => depth === custom));
+  assert.deepEqual(snapshot(f), before); assert.deepEqual(f.sun.shadow.matrix.toArray(), shadowMatrix);
+  assert.equal(f.sun.visible, false); assert.equal(f.sun.layers.mask, 8);
+  assert.equal(f.sun.shadow.needsUpdate, false); assert.equal(f.sun.shadow.autoUpdate, false);
+  assert.ok(f.mesh.material.every(m => !m.visible));
+});
+
+test('PERF1 compile slices yield at the budget and never start a later batch after expiry', async t => {
+  const { warmupScene } = await api(t), f = fixture();
+  for (let i = 0; i < 24; i++) f.scene.add(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial()));
+  let now = 0, batches = 0, yielded = 0;
+  f.renderer.compileAsync = () => { batches++; now += 9; return Promise.resolve(); };
+  const result = await warmupScene({ ...f, horizon: null, now: () => now,
+    frame: async () => { yielded++; now = 1500; } });
+  assert.equal(result.reason, 'timeout'); assert.equal(batches, 1); assert.equal(yielded, 1);
+  assert.equal(result.stats.renders, 0);
+});
+
+test('PERF1 hung NPC delivery does not prevent resident shadow warm-up or upload pumping', async t => {
+  const { warmupScene } = await api(t), f = fixture();
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let pumps = 0, releaseUpload;
+  const pending = warmupScene({ ...f, horizon: null, now: () => 0,
+    variants: () => new Promise(() => {}), frame: () => new Promise(() => {}),
+    uploadTextures: () => new Promise(resolve => { releaseUpload = resolve; }),
+    pumpUploads: budget => { assert.equal(budget, 8); pumps++; releaseUpload(); } });
+  await flush();
+  assert.equal(pumps, 1); assert.ok(f.calls.some(call => call.kind === 'depth'));
+  t.mock.timers.tick(1500); assert.equal((await pending).reason, 'timeout');
 });

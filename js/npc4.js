@@ -851,37 +851,64 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     stats.cpuMs = performance.now() - started;
     stats.sessionMode = sessionFallback ? 'legacy-startup' : 'meshy-single-source';
   }
+  let warmSources;
+  function prefetchWarmup() {
+    // Resolve failures as data immediately: boot does not wait for this optional
+    // cache, and a rejected fetch must not become an unhandled rejection.
+    return warmSources ??= Promise.all(['P1', 'P2'].map(base =>
+      decoder.loadAsync(assetURL(`assets_lite/npc4_${base}_l0_f0.glb`))
+        .then(value => ({ value }), error => ({ error }))));
+  }
   const controller = { update, prepareRiders, updateRiders, updateTrafficWalkers, walkerReserve, isEnabled:()=>enabled, stats: () => ({ ...stats, enabled }), actors, catalog, budget,
-    async warmupVariants({ signal } = {}) {
+    prefetchWarmup,
+    async warmupVariants({ signal, active = () => !signal?.aborted, sync = fn => fn(), frame = () => new Promise(resolve => requestAnimationFrame(resolve)) } = {}) {
       // All catalogue Meshy bodies share one PBR layout. Build real actors for
       // each prop/pose through setModel; never enter population or traffic maps.
-      const [source, rider] = await Promise.all(['P1', 'P2'].map(base => decoder.loadAsync(assetURL(`assets_lite/npc4_${base}_l0_f0.glb`))));
+      const loaded = await prefetchWarmup();
+      if (loaded.some(entry => entry.error)) {
+        for (const entry of loaded) if (entry.value) disposeTemplate(entry.value.scene);
+        throw loaded.find(entry => entry.error).error;
+      }
+      const [source, rider] = loaded.map(entry => entry.value);
       if (signal?.aborted || dead) { disposeTemplate(source.scene); disposeTemplate(rider.scene); return []; }
       const selected = new Map();
       for (const role of roles) selected.set(`${role.prop || ''}:${role.loop === 'ride'}`, role);
       selected.set('helmet:true', { id: '11', base: 'P1', loop: 'ride', prop: 'helmet' });
-      const groups = [], key = 'P1:0:0:1', previous = templates.get(key);
-      templates.set(key, source);
+      const groups = [], key = 'P1:0:0:1';
       try {
         for (const role of selected.values()) {
-          templates.set(key, role.loop === 'ride' ? rider : source);
+          if (!active() || dead) break;
           const a = { id: `warm:${role.id}`, role: { ...role, base: 'P1' },
             preset: { look: 0, face: 0, outfit: 0, hair: 0 }, useLite: true,
             scale: 1, state: 'WORK', tick: 0, x: 15, y: 2, z: 80, yaw: 0,
             helmetSeed: 0, model: null, rig: null, mixer: null };
-          setModel(a);
+          // Temporary source ownership never spans the yield below: a normal
+          // actor/requestBase must not see the warm-only template in its cache.
+          sync(() => {
+            const previous = templates.get(key);
+            templates.set(key, role.loop === 'ride' ? rider : source);
+            try { setModel(a); }
+            finally { if (previous) templates.set(key, previous); else templates.delete(key); }
+          });
           if (!a.model) continue;
           a.mixer?.stopAllAction(); a.model.removeFromParent();
+          a.model.traverse(o => { if (o.isMesh) o.castShadow = tier >= 2 && o.name !== 'traffic-helmet'; });
           a.model.position.set(a.x, a.y, a.z); a.model.updateMatrixWorld(true);
+          let released = false;
           a.model.userData.hpWarmReleaseGeometry = () => {
+            if (released) return;
+            released = true;
+            a.trafficHelmet?.dispose();
             for (const geometry of a.ownedGeometries) geometry.dispose();
             a.model.traverse(o => o.skeleton?.dispose());
             a.mixer?.uncacheRoot(a.mixer.getRoot());
           };
           groups.push(a.model);
+          if (active()) await frame();
         }
-      } finally {
-        if (previous) templates.set(key, previous); else templates.delete(key);
+      } catch (error) {
+        for (const group of groups) group.userData.hpWarmReleaseGeometry();
+        throw error;
       }
       // Materials (and their shared textures) are retained by warmupScene for
       // the whole session, even after representative geometry is released.
