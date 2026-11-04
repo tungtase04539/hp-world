@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import http from 'node:http';
 import { createHash } from 'node:crypto';
 await import('./net/register.mjs');
 const THREE = await import('three');
@@ -68,6 +69,20 @@ test('every TIER 1 species/variant retains at least 60% of TIER 3 leaf clusters'
     for (const attr of Object.values(low[i].geo.attributes)) assert.ok(attr.array.every(Number.isFinite));
   }
   assert.deepEqual(generated.get(0).map(k=>k.tris),low.map(k=>k.tris));
+  const before = BASE_TRIS.reduce((a,b)=>a+b,0), after = low.reduce((n,k)=>n+k.tris,0);
+  assert.ok(after <= before*1.05, `all 21 kits: ${before} -> ${after}`);
+});
+
+test('leaf vertex tints do not amplify the atlas into yellow patches', () => {
+  for (const tier of [1,3]) for (const [i,k] of generated.get(tier).entries()) {
+    if (['palm','fan'].includes(k.def.form)) continue; // old palm fronds retain their brown tint
+    const kinds=k.geo.attributes.aKind.array, c=k.geo.attributes.color.array;
+    for (let v=0;v<kinds.length;v++) if (kinds[v]>=2 && kinds[v]<3) {
+      const [r,g,b]=c.subarray(v*3,v*3+3);
+      assert.ok(r/b >= .93 && r/b <= 1.075, `T${tier} kit${i}: red/blue ${r/b}`);
+      assert.ok(Math.max(r,g,b)<=1.08, `T${tier} kit${i}: highlight boost`);
+    }
+  }
 });
 
 test('J5 corridor sites, all placement records and total TIER 1 triangles retain the base contract', async () => {
@@ -120,4 +135,111 @@ test('atlas CPU source is released after upload and regenerated on context resto
   target={samples:4};frame();assert.equal(mesh.material.alphaToCoverage,true);
   events.webglcontextrestored();assert.ok(tex.image);assert.deepEqual([tex.image.width,tex.image.height],[2048,1024]);
   tex.onUpdate();assert.equal(tex.image,null);assert.equal(previous,4,'previous render hook is preserved');
+});
+
+// Real canvas/WebGL regression when the host supplies Chromium + Playwright. No install/network.
+// Node's shared canvas fixture above cannot measure painted pixels. CI without a browser reports a skip.
+const chromePath = process.env.CHROME_PATH || '/usr/bin/chromium';
+const playwrightPath = process.env.PW_PATH || '/usr/local/lib/node_modules/playwright-core/index.mjs';
+const hasRasterBrowser = fs.existsSync(chromePath) && fs.existsSync(playwrightPath);
+// A9 protocol: horizontal camera, 20 m, FOV 85, 512², 0°/60°/120°, actual leaf shader/atlas.
+// The denominator includes ALL gaps: convex hull of visible leaf pixel squares (±0.5 px).
+const rasterPage = String.raw`<!doctype html><script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script><script type="module">
+import * as T from 'three';
+const tier=+new URLSearchParams(location.search).get('tier');
+const m=await import('/a9-source.js?tier='+tier);
+const atlas=m.buildAtlasCanvas(), s=atlas.height/4, context=atlas.getContext('2d');
+const cells=m.CELL_SLOTS.map(([x,y,w],id)=>{
+  const d=context.getImageData(x*s,y*s,w*s,s).data;let weight=0,r=0,g=0,b=0,bright=0;
+  for(let i=0;i<d.length;i+=4){const a=d[i+3]/255;weight+=a;r+=d[i]/255*a;g+=d[i+1]/255*a;b+=d[i+2]/255*a;
+    if((.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255>.65)bright+=a;}
+  r/=weight;g/=weight;b/=weight;const max=Math.max(r,g,b),delta=max-Math.min(r,g,b);
+  const hue=60*(max===r?((g-b)/delta+6)%6:max===g?(b-r)/delta+2:(r-g)/delta+4);
+  return {id,luma:.2126*r+.7152*g+.0722*b,hue,bright:bright/weight};
+});
+const renderer=new T.WebGLRenderer({antialias:false});renderer.setSize(512,512);
+const target=new T.WebGLRenderTarget(512,512,{samples:0});
+const tex=new T.CanvasTexture(atlas);tex.colorSpace=T.NoColorSpace;tex.premultiplyAlpha=true;tex.anisotropy=tier>=2?8:4;
+const mat=new T.MeshLambertMaterial({map:tex,vertexColors:true,alphaTest:.04,side:T.DoubleSide});
+mat.onBeforeCompile=sh=>{m.patchShader(sh,false);sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.rgb=vec3(1.0);');};
+m.U.uWind.value=0;m.U.uBloom.value.set(0,0);m.U.uA2C.value=0;
+const scene=new T.Scene();scene.background=new T.Color(0);
+const camera=new T.PerspectiveCamera(85,1,.1,200),pixels=new Uint8Array(512*512*4),coverage=[];
+function hull(points){
+  points.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cross=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],hi=[];for(const p of points){while(lo.length>1&&cross(lo.at(-2),lo.at(-1),p)<=0)lo.pop();lo.push(p);}
+  for(let i=points.length-1;i>=0;i--){const p=points[i];while(hi.length>1&&cross(hi.at(-2),hi.at(-1),p)<=0)hi.pop();hi.push(p);}
+  lo.pop();hi.pop();return lo.concat(hi);
+}
+for(let i=0;i<m.KIT_DEFS.length;i++){
+  const k=m.genKit(m.KIT_DEFS[i],1000+i*17),geo=k.geo,idx=[],kind=geo.attributes.aKind.array,v=geo.index.array;
+  for(let j=0;j<v.length;j+=3)if(kind[v[j]]>=2&&kind[v[j]]<3)idx.push(v[j],v[j+1],v[j+2]);geo.setIndex(idx);
+  geo.setAttribute('aInst',new T.InstancedBufferAttribute(new Float32Array([1,0,0,m.CROWN[k.def.sp][0]]),4));
+  geo.setAttribute('aShape',new T.InstancedBufferAttribute(new Float32Array([0,1,0,0]),4));
+  const mesh=new T.InstancedMesh(geo,mat,1);mesh.setMatrixAt(0,new T.Matrix4());mesh.frustumCulled=false;scene.add(mesh);
+  for(const angle of [0,Math.PI/3,Math.PI*2/3]){
+    const center=(k.base+k.top)/2;camera.position.set(Math.sin(angle)*20,center,Math.cos(angle)*20);camera.lookAt(0,center,0);
+    renderer.setRenderTarget(target);renderer.render(scene,camera);renderer.readRenderTargetPixels(target,0,0,512,512,pixels);
+    let count=0,clipped=false;const edges=[];
+    for(let y=0;y<512;y++){let min=512,max=-1;for(let x=0;x<512;x++)if(pixels[(y*512+x)*4]>127){count++;min=Math.min(min,x);max=Math.max(max,x);if(x===0||x===511||y===0||y===511)clipped=true;}
+      if(max>=0)for(const x of [min-.5,max+.5])for(const yy of [y-.5,y+.5])edges.push([x,yy]);}
+    const h=hull(edges);let area=0;for(let j=0;j<h.length;j++){const p=h[j],q=h[(j+1)%h.length];area+=p[0]*q[1]-p[1]*q[0];}area=Math.abs(area)/2;
+    coverage.push({kit:i,sp:k.def.sp,angle,cover:count/area,leafPixels:count,hullArea:area,clipped});
+  }
+  scene.remove(mesh);geo.dispose();
+}
+tex.dispose();mat.dispose();target.dispose();renderer.dispose();window.result={tier,cells,coverage};
+</script>`;
+
+test('raster canopy floor and species cell colours survive the small atlas', {
+  skip: !hasRasterBrowser && 'set CHROME_PATH + PW_PATH to run the real raster check', timeout:120000,
+}, async t => {
+  const {chromium}=await import(playwrightPath);
+  const root=new URL('../',import.meta.url),errors=[];
+  const server=http.createServer((req,res)=>{
+    const u=new URL(req.url,'http://localhost');let body,type='text/javascript';
+    if(u.pathname==='/favicon.ico'){res.writeHead(204).end();return;}
+    if(u.pathname==='/probe.html'){body=rasterPage;type='text/html';}
+    else if(u.pathname==='/a9-source.js'){
+      body=source.replace("import { TIER } from './device.js';",`const TIER=${+u.searchParams.get('tier')};`)
+        .replaceAll("from './","from '/js/")+'\nexport {genKit,KIT_DEFS,buildAtlasCanvas,CELL_SLOTS,CROWN,U,patchShader};';
+    }else{
+      const url=new URL('.'+u.pathname,root);
+      if(!url.href.startsWith(root.href)){res.writeHead(403).end();return;}
+      try{body=fs.readFileSync(url);}catch{res.writeHead(404).end();return;}
+    }
+    res.writeHead(200,{'Content-Type':type});res.end(body);
+  });
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  let browser;
+  try{
+    browser=await chromium.launch({executablePath:chromePath,args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+    for(const tier of [1,3]){
+      const context=await browser.newContext({viewport:{width:512,height:512},serviceWorkers:'block'}),page=await context.newPage();
+      page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+      await page.goto(`http://127.0.0.1:${server.address().port}/probe.html?tier=${tier}`);
+      await page.waitForFunction(()=>window.result,null,{timeout:60000});
+      const {cells,coverage}=await page.evaluate(()=>window.result);
+      assert.equal(coverage.length,63);
+      for(const row of coverage){
+        assert.ok(!row.clipped && row.leafPixels>0,`T${tier} kit${row.kit}: valid complete canopy`);
+        assert.ok(row.cover>=.7,`T${tier} kit${row.kit} at ${row.angle}: ${(row.cover*100).toFixed(2)}%`);
+      }
+      // Bounds are on painted, alpha-weighted sRGB means; sparse edge/twig/bark/flower cells are not leaf clusters.
+      for(const [species,ids,minHue,maxLuma] of [
+        ['xacu',[0,1],87,.59],['sau',[2],83,.60],['da',[3],90,.54],['bang',[4,5],89,.58],
+        ['banglang',[6],87,.58],['shoot',[7],83,.54],['phuong',[8,9],89,.54],['palm',[15],85,.56],['hedge',[23],92,.52],
+      ]){
+        const group=ids.map(id=>cells[id]);
+        for(const c of group){assert.ok(c.luma>=.35&&c.luma<=maxLuma,`T${tier} ${species} cell${c.id}: luma ${c.luma}`);
+          assert.ok(c.hue>=minHue&&c.hue<=105,`T${tier} ${species} cell${c.id}: hue ${c.hue}`);
+          assert.ok(c.bright<=.10,`T${tier} ${species} cell${c.id}: lime highlight fraction ${c.bright}`);}
+        assert.ok(Math.max(...group.map(c=>c.luma))-Math.min(...group.map(c=>c.luma))<=.025,`${species}: cell mean spread`);
+        assert.ok(Math.max(...group.map(c=>c.hue))-Math.min(...group.map(c=>c.hue))<=4,`${species}: cell hue spread`);
+      }
+      t.diagnostic(`T${tier}: 63 canopy views >=70%; nine species palettes within luminance/hue bounds`);
+      await context.close();
+    }
+    assert.deepEqual(errors,[],'no page or shader errors');
+  }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
 });

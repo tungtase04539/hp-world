@@ -70,7 +70,7 @@ const ATLAS_S = LOW ? 128 : 256;
 // Sàn ảnh chiếu ngang của cây bóng mát: 70%; đo bằng mask ở 20 m, không coi retention là độ phủ.
 const CROWN = [
   [0.96, 1.3], [0.97, 1.4], [0.97, 1.5], [0.97, 1.4], [0.96, 1.4],
-  [1, 1], [0.96, 3.0], [0.97, 1.6], [0.96, 1.3], [1, 1.15], [0.97, 1.8], [0.96, 3.2], [1, 1],
+  [1, 1], [0.96, 3.0], [0.97, 1.6], [0.96, 1.3], [1, 1.3], [0.97, 1.8], [0.96, 3.2], [1, 1],
 ];
 
 // ---------- hash / RNG tất định ----------
@@ -90,9 +90,8 @@ const lerp = (a, b, t) => a + (b - a) * t;
 // =====================================================================================================
 // 1) ATLAS LÁ THỦ TỤC (canvas 8×4 ô — "cây thật" 21/10/2026). Lưu PREMULTIPLIED (premultiplyAlpha=true, NoColorSpace) rồi
 //    shader chia lại alpha và tự giải sRGB → lọc song tuyến + mipmap ĐÚNG ở mép lá (không viền đen như CanvasTexture mặc định).
-//    MÀU HIỆU CHUẨN theo ảnh thật (hp-world-work/trees/colour.py, 400 view nhiều cây, nửa trên khung): tán thật hue ~79°
-//    (ô-liu/vàng-xanh), S 0,34, V 0,345 — game cũ 96,5° / 0,39 / 0,235 ⇒ tem lá hue 72–84°, sáng hơn, mỗi LÁ một độ sáng
-//    (±15 %) + lệch hue (±5°) = "pháp tuyến giả từng lá" (thật: lá li ti lấp lánh nắng/bóng, chi tiết mịn 0,026 vs 0,017).
+//    Palette lá theo loài; gradient/tem tạo vân sáng tối tự vẽ. A9F chặn highlight và độ lệch vàng của bàng/phượng
+//    sau khi thu atlas T1. Số màu atlas là sRGB, không đồng nhất với màu tán sau chiếu sáng/tone mapping.
 // =====================================================================================================
 // 2048×1024 (TIER 2–3), 1024×512 (TIER 0–1), RGBA8 + mip. Hai hàng đầu dành
 // cho tám ô lá rộng; hai hàng sau cho hoa, chồi, vỏ và cọ. BARK/WASH vẫn liền nhau.
@@ -117,17 +116,17 @@ function hsv(h, s, v) {
   const t = (q) => Math.round(clamp(q + m, 0, 1) * 255).toString(16).padStart(2, '0');
   return '#' + t(r) + t(g) + t(b);
 }
-// bảng màu tem lá: n cặp [mặt sáng, mặt tối] quanh (hue h, S s, V sáng vL / tối vD) — mỗi tem lệch hue ±5°, V ±25 %
+// Bảng màu tem lá: hue ±5°, V ±12%; giữ vân lá nhưng tránh highlight xanh chanh khi thu atlas T1.
 const leafPal = (r, n, h, s, vL, vD) => Array.from({ length: n }, () => {
-  const dh = (r() - 0.5) * 10, dv = 1 + (r() - 0.5) * 0.5, ds = 0.9 + r() * 0.2;
-  return [hsv(h + dh, s * ds, vL * dv * 1.06), hsv(h + dh + 5, s * ds * 1.06, vD * dv * 0.92)];
+  const dh = (r() - 0.5) * 10, dv = 1 + (r() - 0.5) * 0.24, ds = 0.9 + r() * 0.2;
+  return [hsv(h + dh, s * ds, vL * dv * 1.03), hsv(h + dh + 5, s * ds * 1.06, vD * dv * 0.96)];
 });
 // MÀU NỀN LÁ theo loài (h, S, V sáng, V tối) — hiệu chỉnh A/B bằng colour.py (xem KNOWLEDGE §10 "cây thật")
 // vòng 2 (phản biện "thẻ vuông xanh chanh" — probe pick: đúng ô CHỒI NON, kit cắt cụt 19 sát camera): shoot 84°/S 0,36/V 0,58 →
 // 89°/0,28/0,50 (vẫn non hơn xà cừ: S cao hơn, hue vàng hơn 4°, nhưng không còn chanh)
 const LEAF_HSV = {
-  xacu: [93, 0.27, 0.57, 0.31], sau: [89, 0.27, 0.61, 0.35], da: [96, 0.29, 0.51, 0.28], bang: [87, 0.29, 0.61, 0.35],
-  bl: [94, 0.25, 0.57, 0.32], shoot: [89, 0.28, 0.5, 0.33], ph: [85, 0.29, 0.63, 0.4], palm: [92, 0.27, 0.55, 0.33], hedge: [98, 0.29, 0.5, 0.27],
+  xacu: [93, 0.27, 0.57, 0.31], sau: [89, 0.27, 0.61, 0.35], da: [96, 0.29, 0.51, 0.28], bang: [95, 0.28, 0.55, 0.34],
+  bl: [94, 0.25, 0.57, 0.32], shoot: [89, 0.28, 0.5, 0.33], ph: [94, 0.27, 0.56, 0.36], palm: [92, 0.27, 0.55, 0.33], hedge: [98, 0.29, 0.5, 0.27],
 };
 
 function buildAtlasCanvas() {
@@ -373,14 +372,15 @@ function buildAtlasCanvas() {
   // ---- tàu lá cau (2 tàu / ô, mỗi tàu nằm ngang trong 1 dải nửa ô) ----
   { const [x0, y0] = begin(CELL.FROND, 3 * k), r = rng(121);
     const [h, s, vL, vD] = LEAF_HSV.palm;
-    const pin = leafPal(rng(908), 4, h, s, vL, vD).map(([a, b]) => leafStamp(135 * k, 14 * k, 'narrow', a, b, null));
+    const pin = leafPal(rng(908), 4, h, s, vL, vD).map(([a, b]) => leafStamp(128 * k, 18 * k, 'narrow', a, b, null));
     for (const band of [0, 1]) {
       const yc = y0 + S * (band ? 0.75 : 0.25);
       twig(x0 + S * 0.02, yc, 0, S * 0.96, 3 * k, '#a3a16a', 0.02);
       for (let i = 0; i < 76; i++) {
         const t = 0.04 + 0.94 * i / 76, px = x0 + S * (0.02 + 0.96 * t);
-        const len = (1 - 0.55 * t) * (0.95 + r() * 0.15);
-        for (const sd of [-1, 1]) stampAt(pin[(r() * pin.length) | 0], px, yc, sd * (0.75 + r() * 0.25) - 0.05, len);
+        // Phiến phủ gần hết nửa ô; hình học đã thuôn đầu tàu, không thuôn lần hai trong UV.
+        const len = (0.88 + 0.12 * Math.sin(t * Math.PI)) * (0.95 + r() * 0.1);
+        for (const sd of [-1, 1]) stampAt(pin[(r() * pin.length) | 0], px, yc, sd * (1.17 + r() * 0.23) - 0.05, len);
       }
     }
     end(); }
@@ -547,7 +547,7 @@ function tube(G, pts, sides, rect, kind, col, sway, cap) {
 }
 // thẻ lá vuông cạnh `size` tâm p, pháp tuyến hình học n, pháp tuyến CHIẾU SÁNG nl, xoay trong mặt phẳng `rot`
 // rnd (tuỳ chọn, 0..1): số ngẫu nhiên "độ kín tán" của thẻ — truyền số TƯƠNG QUAN THEO CHÙM (đầu cành) để cây thưa bỏ cả
-// chùm lẫn từng thẻ lẻ (cây thật: khe to giữa chùm + lỗ nhỏ li ti). ao: số (xám) hoặc [r,g,b] (sắc theo CHÙM ±8 %)
+// chùm lẫn từng thẻ lẻ (cây thật: khe to giữa chùm + lỗ nhỏ li ti). ao: số (xám) hoặc [r,g,b] (sắc theo cụm)
 function card(G, px, py, pz, nx, ny, nz, size, rect, rot, kind, ao, nl, sway, aspect = 1, rnd, normalAt) {
   _N.set(nx, ny, nz).normalize();
   _T.crossVectors(_N, Math.abs(_N.y) < 0.9 ? _U : _X).normalize();
@@ -675,7 +675,7 @@ function genKit(d, seed) {
   //     "tấm ngang" sáng phẳng), 18 % thẻ có thẻ CHÉO vuông góc (khỏi thành vạch khi nhìn ngang mép)
   //   • pháp tuyến CHIẾU SÁNG = 0,75 hướng cầu tán + 0,25 pháp tuyến thẻ → mặt dưới tán quay XUỐNG (tối thật), mặt nắng sáng
   //   • TUA MÉP (edgeF): thẻ ô mép (lá lẻ/đầu cành rủ) lệch ra ngoài vỏ 0,3-0,8 m ở mép ngoài/dưới, đứng dọc
-  //   • AO theo độ sâu trong tán + đáy tán; sắc theo CHÙM (±5 % đỏ, ±8 % lam — chùm non/già khác màu)
+  //   • AO theo độ sâu trong tán + đáy tán; sắc theo CHÙM (±2,5 % đỏ, ±4 % lam — chùm non/già khác màu)
   //   • số "độ kín" 50 % theo chùm + 50 % theo thẻ (cây thưa: vừa mất chùm vừa thủng lỗ nhỏ khắp tán)
   const leafCards = (cx, cy, cz, rx, ry, anchors, n, sMin, sMax, cells, edgeCell, o = {}) => {
     G.crown = o.crown ?? true;
@@ -726,7 +726,7 @@ function genKit(d, seed) {
       const nl = norm3(gx * 0.75 + nx * sd * 0.25, gy * 0.75 + ny * sd * 0.25 + (o.flat ? 0.25 : 0), gz * 0.75 + nz * sd * 0.25);
       const hF = clamp((py - (cy - ry)) / (2 * ry), 0, 1);
       const a0 = kind === 3 ? 1.0 : clamp(0.72 + 0.16 * Math.min(e, 1) + 0.1 * hF + (r() - 0.5) * 0.04, 0.4, 1.1);
-      const tt = kind === 3 ? 0 : aT[ai], col = [a0 * (1 + 0.05 * tt), a0 * (1 + 0.012 * tt), a0 * (1 - 0.08 * tt)];
+      const tt = kind === 3 ? 0 : aT[ai], col = [a0 * (1 + 0.025 * tt), a0 * (1 + 0.012 * tt), a0 * (1 - 0.04 * tt)];
       const sw = clamp(0.35 + 0.65 * (py - tH) / Math.max(1, H - tH), 0.25, 1) * (0.55 + 0.45 * Math.min(e, 1)) * (edge ? 1.25 : 1);
       // độ kín: chùm 65 % + thẻ 35 % (trước 50/50 — phản biện vòng 1: cây thưa còn THẺ LẺ của chùm đã bỏ, nhìn như mảng lá bay;
       // lỗ trời li ti đã có trong ô atlas — holes())
@@ -917,17 +917,21 @@ function genKit(d, seed) {
     for (let i = 0; i <= 4; i++) { const t = i / 4, y = -0.2 + t * (tTop + 0.2); pts.push([Math.sin(t * 3.1) * bend * 0.6, y, Math.sin(t * 2.2) * bend * 0.3, lerp(d.r0, d.r1, t)]); }
     tube(G, pts, 6, rectBark, 0, woodAO, () => 0);
     G.crown = true;
-    const shells = d.balls ? d.balls.map(([x, y, z, rr]) => [x, y, z, rr, rr * 0.92]) : d.pads.map(([x, y, z, rr]) => [x, y, z, rr, rr * 0.3]);
+    const shells = d.balls ? d.balls.map(([x, y, z, rr]) => [x, y, z, rr, rr * 0.92]) : d.pads.map(([x, y, z, rr]) => [x, y, z, rr, rr * 0.32]);
     let wsum = 0; for (const b of shells) wsum += b[3] * b[3];
     const nAll = Math.round(d.cards * CARD_Q * 1.3);
     for (const [bx, by, bz, rr, ry] of shells) {
       const n = Math.max(4, Math.round(nAll * rr * rr / wsum));
       for (let i = 0; i < n; i++) {
-        const u = d.pads ? 0.15 + r() * 0.85 : r() * 2 - 1, a = r() * Math.PI * 2, sq = Math.sqrt(Math.max(0, 1 - u * u));
+        // Phân bố cả mặt bên/dưới của khối mây; thẻ chỉ trên đĩa bị nhìn nghiêng thành khe trời.
+        const u = 1 - 2 * (i + 0.5) / n, a = i * 2.39996323 + r() * 0.35, sq = Math.sqrt(Math.max(0, 1 - u * u));
         const gx = sq * Math.cos(a), gy = u, gz = sq * Math.sin(a);
         const px = bx + gx * rr * 0.9, py = by + gy * ry, pz = bz + gz * rr * 0.9;
-        const [nx, ny, nz] = norm3(gx + (r() - 0.5) * 0.5, gy * (d.pads ? 2.5 : 1) + (r() - 0.5) * 0.5 + 0.2, gz + (r() - 0.5) * 0.5);
-        card(G, px, py, pz, nx, ny, nz, lerp(d.cardS[0], d.cardS[1], r()) * CROWN[d.sp][1] * (LOW ? Math.sqrt(1 / CARD_Q) : 1), leafCell(d.cells), r() * 6.283, 2, clamp(0.55 + 0.4 * Math.max(gy, 0) + (r() - 0.5) * 0.1, 0.45, 1.05), norm3(gx, gy + 0.3, gz), 0.12, 1, 0);
+        const [nx, ny, nz] = norm3(gx + (r() - 0.5) * 0.5, gy * (d.pads ? 0.65 : 1) + (r() - 0.5) * 0.5 + 0.2, gz + (r() - 0.5) * 0.5);
+        const normalAt = (x, y, z) => norm3((x - bx) / (rr * rr), (y - by) / (ry * ry) + 0.15, (z - bz) / (rr * rr));
+        const size = lerp(d.cardS[0], d.cardS[1], r()) * CROWN[d.sp][1] * (LOW ? Math.sqrt(1 / CARD_Q) : 1) * (d.pads ? 0.8 : 1);
+        const rect = leafCell(d.cells), rot = d.pads ? (r() - 0.5) * 0.4 : r() * 6.283;
+        card(G, px, py, pz, nx, ny, nz, size, rect, rot, 2, clamp(0.55 + 0.4 * Math.max(gy, 0) + (r() - 0.5) * 0.1, 0.45, 1.05), norm3(gx, gy + 0.3, gz), 0.12, d.pads ? 1.65 : 1, 0, normalAt);
       }
     }
   } else if (d.form === 'palm') {
@@ -942,7 +946,7 @@ function genKit(d, seed) {
     const fr = cellRect(CELL.FROND, 2), bands = [subRect(fr, 0, 0.5, 1, 1), subRect(fr, 0, 0, 1, 0.5)];
     const nF = LOW ? 17 : d.fronds, segs = LOW ? 4 : 6;
     for (let f = 0; f < nF; f++) {
-      const az = f / nF * 6.28 + r() * 0.35, e0 = 1.25 - (f % 3) * 0.55 - r() * 0.3, L = d.frondL * (0.85 + r() * 0.25), Wd = d.frondW * (0.85 + r() * 0.3);
+      const az = f / nF * 6.28 + r() * 0.35, e0 = 1.25 - (f % 3) * 0.55 - r() * 0.3, L = d.frondL * (0.85 + r() * 0.25), Wd = d.frondW * 1.3 * (0.85 + r() * 0.3);
       const band = bands[f % 2], old = e0 < 0.3;
       let x = t0[0], y = tH2 + d.shaft * 0.85, z = t0[2], el = e0;
       const sx = -Math.sin(az), sz = Math.cos(az);
@@ -956,8 +960,10 @@ function genKit(d, seed) {
         rows.push([G.v(x + sx * w, y - dip, z + sz * w, nl[0], nl[1], nl[2], u, band.v1, cc[0], cc[1], cc[2], 2, sw),
           G.v(x, y, z, nl[0], nl[1], nl[2], u, (band.v0 + band.v1) / 2, cc[0], cc[1], cc[2], 2, sw),
           G.v(x - sx * w, y - dip, z - sz * w, nl[0], nl[1], nl[2], u, band.v0, cc[0], cc[1], cc[2], 2, sw)]);
-        const st = L / segs; x += Math.cos(el) * Math.cos(az) * st; y += Math.sin(el) * st; z += Math.cos(el) * Math.sin(az) * st;
-        el -= 0.32 + 0.18 * t;
+        // Cùng đường cong ở mọi tier: bước góc cũ phụ thuộc số segment làm T1 dựng tàu quá thẳng/thưa.
+        const mid = (s + 0.5) / segs, stepAngle = e0 - 1.92 * mid - 0.54 * mid * mid, st = L / segs;
+        x += Math.cos(stepAngle) * Math.cos(az) * st; y += Math.sin(stepAngle) * st; z += Math.cos(stepAngle) * Math.sin(az) * st;
+        const next = (s + 1) / segs; el = e0 - 1.92 * next - 0.54 * next * next;
       }
       for (let s = 0; s < segs; s++) {
         const a = rows[s], b = rows[s + 1];
@@ -2621,7 +2627,7 @@ export function buildTrees(scene, ctx = {}) {
   const MI = new Float32Array(N * 16), SHPI = new Float32Array(N * 4);
   const px = new Float32Array(N), pz = new Float32Array(N);
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _p = new THREE.Vector3();
-  const SP_TINT = [[1, 1, 1], [1.04, 1.03, 0.95], [1.0, 1.03, 0.95], [1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1], [0.95, 0.97, 0.95], [1.03, 1.03, 1], [0.9, 0.96, 0.88], [0.96, 0.98, 0.93], [1.04, 1.04, 0.98], [1, 1, 1]];
+  const SP_TINT = [[1, 1, 1], [1.02, 1.02, 0.98], [0.99, 1.02, 0.98], [1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1], [0.95, 0.97, 0.95], [1.03, 1.03, 1], [0.9, 0.96, 0.88], [0.96, 0.98, 0.93], [1.04, 1.04, 0.98], [1, 1, 1]];
   const _qt = new THREE.Quaternion(), _ax = new THREE.Vector3();
   const setM = (i, r) => {
     _e.set(r.lx, r.yaw, r.lz); _q.setFromEuler(_e); _s.set(r.sxz, r.sy, r.sxz); _p.set(r.x, r.y, r.z);
@@ -2637,11 +2643,10 @@ export function buildTrees(scene, ctx = {}) {
   recs.forEach((r, i) => {
     setM(i, r);
     px[i] = r.x; pz[i] = r.z;
-    // "cây thật": sắc lá TỪNG CÂY ±10 % độ sáng, ±6° hue (lệch vàng ↔ lam: r↑b↓ / r↓b↑) — bản W3-G tối đều 0,8-1,02 đi SAI
-    // hướng (đo colour.py: tán game V 0,235 vs thật 0,345)
-    const b = 0.9 + hxz(r.x, r.z, 51) * 0.2, tt = SP_TINT[r.sp], hs = (hxz(r.x, r.z, 52) - 0.5) * 2;
-    let cr = tt[0] * b * (1 + hs * 0.1), cg = tt[1] * b * (1 + hs * 0.02), cb = tt[2] * b * (1 - hs * 0.14) * (1 + (hxz(r.x, r.z, 53) - 0.5) * 0.08);
-    if (r.sp === SP.BANG && hxz(r.x, r.z, 54) < 0.1) { cr *= 1.12; cg *= 1.03; cb *= 0.82; }   // bàng ngả vàng ("cây thật": 18 % → 10 %, nhẹ hơn — ảnh 10/2024 gần như xanh hết)
+    // ±6% sáng theo cây; giảm nhuộm vàng ở cả instance và cụm để không cộng dồn với highlight atlas.
+    const b = 0.94 + hxz(r.x, r.z, 51) * 0.12, tt = SP_TINT[r.sp], hs = (hxz(r.x, r.z, 52) - 0.5) * 2;
+    let cr = tt[0] * b * (1 + hs * 0.04), cg = tt[1] * b * (1 + hs * 0.012), cb = tt[2] * b * (1 - hs * 0.06) * (1 + (hxz(r.x, r.z, 53) - 0.5) * 0.04);
+    if (r.sp === SP.BANG && hxz(r.x, r.z, 54) < 0.1) { cr *= 1.04; cg *= 1.01; cb *= 0.94; }   // giữ ít bàng ngả mùa, không phủ vàng cả tán
     COL[i * 3] = cr; COL[i * 3 + 1] = cg; COL[i * 3 + 2] = cb;
     // aInst.y = gốc vôi (0/1) + 2·q, q = biên độ dáng tán × 32 (0..15) — W4-B (shader: mod(y,2) = vôi, floor(y/2)/32 = biên độ)
     // + phần LẺ = chiều cao vôi (0..0,9 → mép vôi 0,8-1,5 m, shader dời v ô WASH)
