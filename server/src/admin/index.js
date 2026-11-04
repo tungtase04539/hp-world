@@ -17,6 +17,7 @@ import { SEC_HEADERS, safeEqual, createIpAllow, createHostAllow, createSessions,
 import { createInviteBatch, listInviteBatches, normalizeInviteCode, hashInviteCode, generateInviteCode } from './invites.js';
 import { createLive } from './live.js';
 import { eraseAccount } from './erase.js';
+import { registerPurge } from './purge.js';
 import { netprobeSummary } from './netprobe.js';
 import { BOOT_TELEMETRY } from '../api/telemetry.js';
 import { vnDay } from '../game/persist.js';
@@ -41,6 +42,7 @@ const ACTIONS = {
 };
 
 export function register(app) {
+  registerPurge(app);
   const log = app.log.child({ mod: 'admin' });
   const ipOk = createIpAllow(extraEnv(app, 'ADMIN_ALLOW_IPS'));
   const hostOk = createHostAllow(extraEnv(app, 'ADMIN_ALLOW_HOSTS'));

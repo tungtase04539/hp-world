@@ -1836,8 +1836,9 @@ Bảng KHÔNG có cột chữ tự do: không email, không điện thoại, kh�
 | Báo cáo còn MỞ (chưa ai xử lý) | xoá sau 365 ngày (`OPEN_KEEP_DAYS`, vòng sửa 1) | `chat.purge()` |
 | `reports.reporter_ip` (mọi báo cáo, kể cả đang mở) | NULL sau 30 ngày (`RESOLVED_CONTEXT_DAYS`; IP chỉ dùng trong cửa sổ leo thang 10 phút) | `chat.purge()` |
 | `playtime_daily` | 30 ngày (`KEEP_DAYS`) | `playtime.purge()`, mỗi 6 giờ + một lần 10 s sau khởi động |
-| `sanctions`, `admin_audit` | giữ (không có chữ chat / nhật ký hành động của chủ dự án) | — |
-| Dòng `deletion_requests` đã xong | giữ (chỉ còn id bia mộ + mốc thời gian + ai xoá) | — |
+| `sanctions`, `admin_audit` | giữ; chế tài của bia mộ được dọn nếu bật xoá hẳn | job bia mộ nếu bật; `admin_audit` giữ |
+| Dòng `deletion_requests` đã xong | giữ mặc định; dọn cùng bia mộ nếu bật | job bia mộ nếu bật |
+| Bia mộ `accounts.status='deleted'` | `TOMBSTONE_PURGE_DAYS=0` hoặc chưa đặt: giữ; > 0: sau số ngày từ `deleted_at` và không còn báo cáo mở/chế tài hiệu lực | job bia mộ, mỗi ngày + 60 s sau khởi động, tối đa 100/lượt |
 
 Báo cáo tự chụp 20 dòng ngữ cảnh lúc báo cáo (tối đa 70 mục), nên nhật ký thô 14 ngày vẫn đủ cho báo cáo đến muộn. Báo cáo
 NGƯỜI KHÁC gửi (`source = 'player'`) về một tài khoản ĐÃ XOÁ giữ nguyên `target_name`/`context` theo đúng các hạn trên — đó là
@@ -2303,9 +2304,10 @@ sẵn có ở mốc — chạy riêng qua), `tests/net` **329/329**, `tests/page
   trị Đợt 1 **chưa kiểm bằng trình duyệt**; `#prompt` có thể đè nút 💬 ở 390×844. Vòng sửa 1 cũng chưa kiểm bằng trình
   duyệt: joystick trên khung chat đóng, 💬 khi chơi một mình, nút tên ghế đá 32 px (tools/qa/mp_mobile_hud.mjs).
 - **`server/.env.example` chưa liệt kê khoá Đợt 1** (luật cấm gói việc sửa `.env*`) — chủ dự án tự thêm nếu muốn đặt lâu dài.
-- **Xoá hẳn "bia mộ":** spec §0.1 luật 11 nói khi báo cáo đã xử lý xong và qua hạn giữ thì xoá hẳn hàng `accounts`; hiện
-  **chưa cài** — hàng bia mộ không còn dữ liệu cá nhân nhưng vẫn tồn tại. Ghi ở đây để đợt sau làm (cần dọn `reports`,
-  `sanctions`, `deletion_requests` trước).
+- **Xoá hẳn "bia mộ":** job mặc định tắt. Khi `TOMBSTONE_PURGE_DAYS > 0`, đợi đủ ngày từ lúc xoá, kiểm tra lại báo cáo mở
+  và chế tài còn hiệu lực dưới khoá hàng, dọn `reports`, `sanctions`, `deletion_requests`, rồi xoá bia mộ; FK khác theo
+  CASCADE/SET NULL, lỗi ràng buộc rollback. Chưa có ngưỡng chờ riêng từ lúc đóng báo cáo. Chủ dự án cần quyết định số ngày
+  sau khi xoá **và** sau khi đóng báo cáo trước khi bật; log chỉ ghi số lượng, không ghi danh tính.
 - Kiểm thử vận hành khi khởi động lại: bot vào phiên mới dùng cùng ngưỡng giữ vị trí 0,5 m với client, không dùng ngưỡng thông báo 12 m.
 - **Van tải — một nhánh hẹp hơn spec:** `js/shared/trust.js` nhân đôi ngưỡng mở chữ ở ghế đá khi
   `trust_free_at IS NULL` **VÀ** `trust_l2_at IS NULL`; spec §0.1 chỉ nói "chưa từng có chữ tự do". Hệ quả: người đã đạt

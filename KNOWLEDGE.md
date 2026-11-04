@@ -1,5 +1,6 @@
 ## J6 — 2026-11-04
 
+- `TOMBSTONE_PURGE_DAYS` mặc định 0 (tắt); khi chủ dự án bật, job khoá từng bia mộ, chặn báo cáo mở và chế tài đang hiệu lực, dọn báo cáo/chế tài/yêu cầu xoá trước rồi xoá `accounts`. FK khác theo CASCADE/SET NULL; lỗi ràng buộc rollback cả lô. Ngưỡng tính từ `deleted_at`, chưa có thời hạn riêng từ lúc đóng báo cáo: cần chủ dự án quyết định cả hai trước khi bật. Log chỉ có số lượng; test quét FK bằng `information_schema`.
 - Bot vào phiên mới dùng chung `REJOIN_KEEP_M = 0,5 m` với client; chỉ giữ vị trí khi lệch không quá ngưỡng, mọi lần đều reset `corrEpoch`. `REJOIN_SNAP_M = 12 m` vẫn là ngưỡng thông báo của client. Test `server/test/j6_bot_rejoin.test.js`.
 
 ## ACT-COMPACT — 2026-10-29
