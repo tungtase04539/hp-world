@@ -133,7 +133,9 @@ function extrude(g,b,front,groundAt){
   for(let i=0;i<P.length;i++){
     const a=P[i],b=P[(i+1)%P.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.05)continue;
     const n=[-dz/L,0,dx/L];
-    const kind=i===front.edge?1:0,f=[seed&255,kind+(big?8:0)+front.rc*64,style+((seed>>>3)%3)*16,fl];
+    // Only the frontage gets a street class. Exposed-side (XP) modules contain
+    // baked wall adverts, which would bypass the explicit SIGN repeat caps.
+    const kind=i===front.edge?1:0,rc=kind?front.rc:0,f=[seed&255,kind+(big?8:0)+rc*64,style+((seed>>>3)%3)*16,fl];
     // fpMode=1 suppresses stochastic shop/panel lettering. Counted signs are
     // explicit atlas quads, so their caps describe what the GPU actually draws.
     const fp=[0,0,1,0];

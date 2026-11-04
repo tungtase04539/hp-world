@@ -86,6 +86,7 @@ test('J9 visible SIGN variants obey cell and sliding neighbourhood repeat caps',
       for(let i=0;i<g.aFac.length/4;i++){
         const k=g.aFac[i*4+1]%8,mod=g.aFac[i*4+2];
         if(k<=3)assert.equal(g.aFp[i*4+2]%8,1,'uncounted shader-generated adverts must be disabled');
+        if(k===0)assert.equal(Math.floor(g.aFac[i*4+1]/64),0,'side walls must not select baked XP adverts outside the SIGN caps');
         if(k===5&&mod>=MOD.SIGN0&&mod<MOD.SIGN0+SIGN_CELLS){
           const variant=(mod-MOD.SIGN0)*4+Math.floor(g.uv[i*2+1]*4);drawn[variant]++;
         }
