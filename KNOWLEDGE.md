@@ -1,3 +1,9 @@
+## 2026-11-04 WORLD1 - repeatable world-render evidence
+
+- `tools/qa/world1_shots.mjs` captures mall/rain/ridge/phone-yard baselines, owner rays, and alternating fresh-browser rain FPS pairs. Use HPW_GPU=dgpu, ports 18240..18259, seeded openGame, one GPU browser, and median-of-three main-scene counters before composition. Rain comparison toggles material.visible in the same thunderstorm; it never compares rain with clear weather.
+- J10 QA also accepts 18240..18259. `stationary` records five fixed high views and six stability frames. `identity --record --variant after` exports per-mesh geometry digests without changing the expected pin; normal identity still rejects every mismatch and any flag-off CITYX request. The historical and current tables must be measured before updating the pin.
+- WORLD1 evidence lives outside Git at `hp-world-work/jobs-out/WORLD1`. No runtime changes are included in this tooling checkpoint. Base suite: 1408 pass, 5 fail, 9 skip, 1 todo; failures are the four missing A3 external fixtures and the J5 fidelity test module, retained in tests-base.log for final comparison.
+
 ## 2026-11-04 A18F — atlas nhãn có ngân sách và thu hồi ô
 
 - A18 cũ 1024² có thể ném `RangeError` ngay trong bước actors và chặn boot. `js/world_labels.js` nay dùng **một** canvas/texture RGBA 2048², không mip (16 MiB raster), 185 ô nhãn + một ô “…” dự phòng thường trú (≥160 theo F1.1). Có 8 ô rộng 504×126, 35 ô 352×88 và 143 ô 240×60, gutter ngoài 2 px mỗi cạnh; cả ba hình học đều **4:1**. Ô rộng (A18F vòng sửa) chỉ dành cho chuỗi dài nhất như bảng tin EN hai khung giờ (“Notice board · opens 00:00, 23:00”) để không bị cắt “…”, pill nằm giữa phần trong suốt. Pool này mượn ô của pool kia khi hết loại ưu tiên; tên dài ở ô nhỏ vẫn giữ sàn 22 px rồi thêm dấu “…”. Không có trang texture thứ hai.

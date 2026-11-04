@@ -11,7 +11,7 @@ import {openGame,args} from './launch.mjs';
 const A=args(),mode=A.get('mode','shots'),variant=A.get('variant','after');
 const out=path.resolve(A.get('out','C:/Users/Admin/hp-world-work/jobs-out/J10'));
 const port=+A.get('port','18120'),tier=+A.get('tier','2');
-if(!Number.isInteger(port)||port<18120||port>18139)throw Error('J10 requires port 18120..18139');
+if(!Number.isInteger(port)||!((port>=18120&&port<=18139)||(port>=18240&&port<=18259)))throw Error('J10 requires port 18120..18139 or 18240..18259');
 if(!Number.isInteger(tier)||tier<0||tier>3)throw Error('TIER must be 0..3');
 const runtime=['horizon_city','cityx_handoff','cityx_materials'];
 const routes=[
@@ -44,7 +44,8 @@ function along(route,d){
 }
 async function open(v=variant,t=tier,flag=true,identity=false){
   const g=await openGame({port,quality:'auto',seed:314159,blockServiceWorkers:true,captureNetwork:true,
-    extra:`&qaTier=${t}${flag?'&cityx=1':''}&assetsrc=local&weather=clear&time=13.2&timefreeze=1&server=`,
+    initialStorage:{'hp3d.coach.enabled':'false'},
+    extra:`&qaTier=${t}${flag?'&cityx=1':''}&assetsrc=local&weather=clear&time=13.2&timefreeze=1&server=off`,
     beforeNavigate:async p=>{
       if(v==='before')for(const n of runtime)await p.route(`**/js/${n}.js`,r=>r.fulfill({status:200,contentType:'text/javascript',body:fs.readFileSync(path.join(out,'base','js',n+'.js'))}));
       if(identity)await p.route('**/js/citygen.js',async r=>{
@@ -58,7 +59,7 @@ async function open(v=variant,t=tier,flag=true,identity=false){
     if(g.tier!==t||!/RTX 4060/.test(g.gpu))throw Error(`Wrong device: ${g.tier} / ${g.gpu}`);
     if(flag)await g.pg.waitForFunction(()=>__hp.cityx||__hp.cityxError,null,{timeout:60000});
     await g.pg.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.querySelector('[data-coach="resident.later"]')?.click();});
-    console.log(JSON.stringify({event:'browser',variant:v,tier:g.tier,gpu:g.gpu,mode}));
+    console.log(JSON.stringify({event:'browser',variant:v,tier:g.tier,gpu:g.gpu,url:g.pg.url(),camera:await g.pg.evaluate(()=>__hp.camera.position.toArray()),mode}));
     return g;
   }catch(e){await g.close();throw e;}
 }
@@ -74,10 +75,11 @@ async function place(g,p,night=false){
   },{p,night});
 }
 async function snap(g){return g.pg.evaluate(()=>new Promise(resolve=>{
-  const h=__hp,previous=h.scene.onAfterRender;
+  const h=__hp,previous=h.scene.onAfterRender,rows=[];
   h.scene.onAfterRender=function(...args){
-    previous.apply(this,args);h.scene.onAfterRender=previous;
-    resolve({tier:h.tier,gpu:h.gpu,position:h.pState.pos.toArray(),camera:h.camera.position.toArray(),cityx:h.cityx?.stats(),cityxError:h.cityxError||null,hlod:h.horizonCity.stats(),render:{...h.renderer.info.render},renderSource:'main scene onAfterRender, before compositor final pass'});
+    previous.apply(this,args);rows.push({...h.renderer.info.render});if(rows.length<3)return;h.scene.onAfterRender=previous;
+    const med=k=>rows.map(r=>r[k]).sort((a,b)=>a-b)[1];
+    resolve({tier:h.tier,gpu:h.gpu,url:location.href,position:h.pState.pos.toArray(),camera:{eye:h.camera.position.toArray(),direction:h.camera.getWorldDirection(new h.THREE.Vector3()).toArray(),fov:h.camera.fov},cityx:h.cityx?.stats(),cityxError:h.cityxError||null,hlod:h.horizonCity.stats(),render:{calls:med('calls'),triangles:med('triangles'),points:med('points')},renderSource:'median of 3 main-scene onAfterRender, before compositor final pass'});
   };
 }));}
 async function stable(g,ms=3500){await g.pg.waitForTimeout(ms);}
@@ -179,9 +181,11 @@ async function perf(){
 }
 
 async function identity(){
-  const file=A.get('file','flag-off.json'),expected='3f5ee746862dc2fd22de638a7a5743547e39546ee44994271969f73a913f1395';
-  const result={expectedCityx2B:expected,runs:[],pass:true};
-  for(const t of [2,3])for(const v of ['before','after']){
+  const record=A.has('record'),file=A.get('file',record?'flag-off-record.json':'flag-off.json');
+  if(record&&variant!=='after')throw Error('--record requires --variant after');
+  const expected=record?null:JSON.parse(fs.readFileSync(new URL('./cityx_flagoff_expected.json',import.meta.url)));
+  const result={sourceCommit:A.get('source-commit',execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()),record,expected,runs:[],pass:true};
+  for(const t of A.get('tiers','2,3').split(',').map(Number))for(const v of record?['after']:['before','after']){
     const g=await open(v,t,false,true),row={tier:g.tier,gpu:g.gpu,variant:v,sourceHash:sourceHash(v)};
     try{
       await stable(g,10000);
@@ -197,21 +201,57 @@ async function identity(){
           }
           rows.push([o.name,o.geometry.drawRange,parts]);
         }
-        return {meshes:meshes.length,sha256:hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(rows))))};
+        const table={};
+        for(const row of rows)table[row[0]]=hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(row))));
+        return {meshes:meshes.length,sha256:hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(rows)))),table,rows};
       });
       row.cityxRequests=g.networkRequests.map(u=>new URL(u).pathname).filter(u=>/\/cityx[/.]|\/cityx_/.test(u));
-      row.matchesCityx2B=row.geometry.meshes===153&&row.geometry.sha256===expected;
+      row.differences=record?[]:[...new Set([...Object.keys(expected.table),...Object.keys(row.geometry.table)])].filter(name=>expected.table[name]!==row.geometry.table[name]);
+      row.matchesExpected=record?null:row.geometry.meshes===expected.meshes&&row.geometry.sha256===expected.sha256&&row.differences.length===0;
       row.zeroCityxImports=row.cityxRequests.length===0;
-      row.runtime=await snap(g);console.log(JSON.stringify(row));
+      row.runtime=await snap(g);row.url=g.pg.url();row.camera=row.runtime.camera;
+      console.log(JSON.stringify({tier:row.tier,gpu:row.gpu,url:row.url,camera:row.camera,variant:v,meshes:row.geometry.meshes,sha256:row.geometry.sha256,differences:row.differences,cityxRequests:row.cityxRequests}));
     }finally{Object.assign(row,evidence(g));result.runs.push(row);write(file,result);await g.close();}
-    if(!row.matchesCityx2B||!row.zeroCityxImports||row.errors.length||row.runtime.cityx)result.pass=false;
+    if((!record&&!row.matchesExpected)||!row.zeroCityxImports||row.errors.length||row.failedResponses.length||row.runtime.cityx)result.pass=false;
   }
-  result.unchangedFromBase=[2,3].every(t=>{
+  result.unchangedFromBase=record?null:A.get('tiers','2,3').split(',').map(Number).every(t=>{
     const [before,after]=result.runs.filter(r=>r.tier===t);
     return JSON.stringify(before.geometry)===JSON.stringify(after.geometry)&&JSON.stringify(before.cityxRequests)===JSON.stringify(after.cityxRequests);
   });
   write(file,result);
-  if(!result.pass||!result.unchangedFromBase)process.exitCode=1;
+  if(!result.pass||(!record&&!result.unchangedFromBase))process.exitCode=1;
+}
+
+async function stationary(){
+  if(tier!==2)throw Error('Stationary handoff evidence requires TIER 2');
+  const dir=path.join(out,variant);fs.mkdirSync(dir,{recursive:true});
+  const result={variant,sourceHash:sourceHash(variant),frames:[],stability:[]},g=await open();
+  try{
+    await g.cleanUI();await g.pg.addStyleTag({content:'body > :not(#scene){visibility:hidden!important}'});
+    for(const d of A.get('distances','700,650,600,550,500').split(',').map(Number)){
+      await g.pg.evaluate(d=>{
+        const h=__hp,T=h.THREE,c=new T.PerspectiveCamera(62,1280/720,.1,6000);
+        c.position.set(1575,120,450-d);c.lookAt(1575,10,675);c.updateMatrixWorld(true);
+        h.teleport(1575,450-d,0,.05,.1);h.camOcclusion(false);h.camera.copy(c);h._aerialCam=c;h.player.group.visible=false;
+      },d);await stable(g,8000);
+      const state=await g.pg.evaluate(()=>{
+        const h=__hp,T=h.THREE,keys=h.cityx.stats().keys,requested='3,1';
+        const key=keys.includes(requested)?requested:keys.filter(k=>+k.split(',')[0]===3).sort((a,b)=>Math.abs(+a.split(',')[1]-1)-Math.abs(+b.split(',')[1]-1))[0];
+        if(!key)throw Error('No resident cell on requested line');
+        const [x,z]=key.split(',').map(Number),c=h._aerialCam;
+        const distance=Math.hypot(Math.max(x*450-c.position.x,0,c.position.x-(x+1)*450),Math.max(z*450-c.position.z,0,c.position.z-(z+1)*450));
+        const t=Math.max(0,Math.min(1,(700-distance)/200));
+        const points=[];for(const xx of [x*450,(x+1)*450])for(const zz of [z*450,(z+1)*450])for(const yy of [0,30]){const v=new T.Vector3(xx,yy,zz).project(c);points.push([(v.x+1)*640,(1-v.y)*360]);}
+        const left=Math.max(0,Math.floor(Math.min(...points.map(p=>p[0])))),top=Math.max(0,Math.floor(Math.min(...points.map(p=>p[1]))));
+        return {key,requested,distance,maskAfter:Math.round(t*t*(3-2*t)*255)/255,maskMethod:'computed from cityx_handoff.js distance formula after 8 s residency',crop:{left,top,width:Math.min(1280-left,Math.ceil(Math.max(...points.map(p=>p[0])))-left),height:Math.min(720-top,Math.ceil(Math.max(...points.map(p=>p[1])))-top)}};
+      });
+      const file=`stationary-${d}.png`;await g.pg.screenshot({path:path.join(dir,file)});
+      result.frames.push({d,file,...state,mask:variant==='before'?1:state.maskAfter,url:g.pg.url(),...await snap(g)});
+      if(d===600)for(let i=0;i<6;i++){await stable(g,200);const f=`stable-${i}.png`;await g.pg.screenshot({path:path.join(dir,f)});result.stability.push({file:f,crop:state.crop,url:g.pg.url(),...await snap(g)});}
+      write(`stationary-${variant}.json`,result);
+    }
+  }finally{Object.assign(result,evidence(g));write(`stationary-${variant}.json`,result);await g.close();}
+  if(result.errors.length||result.failedResponses.length)process.exitCode=1;
 }
 
 async function ride(){
@@ -349,6 +389,7 @@ async function analyze(){
 if(mode==='shots'||mode==='probe')await shots();
 else if(mode==='perf')await perf();
 else if(mode==='identity')await identity();
+else if(mode==='stationary')await stationary();
 else if(mode==='ride')await ride();
 else if(mode==='cost')await cost();
 else if(mode==='analyze')await analyze();
