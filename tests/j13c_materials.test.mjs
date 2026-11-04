@@ -34,8 +34,8 @@ test('J13c AO lease restores city lighting on game switch, every exit and lower 
   try{
     for(const tier of [0,1,2,3]){
       AO.persp.strength=.73;const lease=createBoardAO(tier);lease.gameChanged('chess');
-      assert.equal(AO.persp.strength,tier>=2?.73*.3:.73);
-      lease.gameChanged('chess');assert.equal(AO.persp.strength,tier>=2?.73*.3:.73,'do not compound');
+      assert.equal(AO.persp.strength,tier>=2?.73*.12:.73);
+      lease.gameChanged('chess');assert.equal(AO.persp.strength,tier>=2?.73*.12:.73,'do not compound');
       lease.gameChanged('xiangqi');assert.equal(AO.persp.strength,.73);
       lease.gameChanged('chess');lease.dispose();lease.dispose();assert.equal(AO.persp.strength,.73);
     }
