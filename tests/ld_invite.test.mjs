@@ -15,8 +15,8 @@ const brandRefs = markup => {
   const tags = markup.replace(/<!--[\s\S]*?-->|<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
     .matchAll(/<(?:img|source|meta)\b[^>]*>/gi);
   for (const [tag] of tags) {
-    for (const [, kind, , value] of tag.matchAll(/\s(src|srcset|content)\s*=\s*(["'])([\s\S]*?)\2/gi)) {
-      const urls = kind.toLowerCase() === 'srcset' ? value.split(',').map(x => x.trim().split(/\s+/)[0]) : [value.trim()];
+    for (const [, kind, , value] of tag.matchAll(/\s(src|srcset|content|data-preview-src|data-preview-srcset)\s*=\s*(["'])([\s\S]*?)\2/gi)) {
+      const urls = kind.toLowerCase().endsWith('srcset') ? value.split(',').map(x => x.trim().split(/\s+/)[0]) : [value.trim()];
       for (const url of urls) {
         const path = url.replace(/^https:\/\/phocang\.app\//, '');
         if (path.startsWith('assets/brand/') && !path.endsWith('-')) refs.add(path);
@@ -62,8 +62,25 @@ test('front door pictures and OG art match approved provenance', t => {
   const f3 = JSON.parse(fs.readFileSync('docs/brand/ui3-f3-provenance.json', 'utf8'));
   const out = JSON.parse(fs.readFileSync('docs/brand/ui3-out-art.json', 'utf8'));
   for (const entry of f3.derivatives) entries.set(entry.path, entry);
-  for (const entry of out.assets) entries.set(entry.file, {...entry, bytes:fs.statSync(entry.file).size});
+  for (const entry of out.assets) entries.set(entry.file, entry);
   const htmlRefs = brandRefs(html);
+  // A13 assigns theme URLs synchronously rather than pinning a day src in HTML.
+  // Check the actual parser/preload writes in both themes, plus every CSS URL
+  // (including image-set candidates) and every deferred preview src/srcset.
+  const scripts=[...html.matchAll(/<picture\b[^>]*>[\s\S]*?<img\b[^>]*data-out-hero[^>]*>[\s\S]*?<\/picture><script>([\s\S]*?)<\/script>/g)];
+  assert.equal(scripts.length,2);
+  const preload=html.match(/<!-- A13:[\s\S]*?<script>([\s\S]*?)<\/script>/)?.[1];
+  assert.ok(preload);
+  for(const theme of ['day','night'])for(const width of [390,899,900,1280]){
+    const capture=value=>{for(const ref of brandRefs(`<img srcset="${value}">`))htmlRefs.add(ref);};
+    const image={set src(value){capture(value);},set srcset(value){capture(value);}};
+    const document={currentScript:{previousElementSibling:{querySelector:()=>image}},createElement:()=>({}),head:{append:link=>capture(link.href)}};
+    const context={document,window:{hp3dTheme:{getTheme:()=>theme}},matchMedia:()=>({matches:width<900})};
+    for(const [,script] of scripts)runInNewContext(script,context);
+    runInNewContext(preload,context);
+  }
+  const css=fs.readFileSync('css/ui3/outgame.css','utf8');
+  for(const [,url] of css.matchAll(/url\(['"]?(?:\.\.\/)*((?:assets\/brand\/)[^'"\s)]+)['"]?\)/g))htmlRefs.add(url);
   for (const path of ['assets/brand/og.jpg', 'assets/brand/mark-128.webp',
     'assets/brand/ui3-out/hero-day.webp', 'assets/brand/ui3-out/hero-night.webp']) {
     assert.ok(htmlRefs.has(path), `index.html still references ${path}`);

@@ -7,6 +7,18 @@
 <link rel="stylesheet" href="css/ui3/tokens.css">
 <link rel="stylesheet" href="css/ui3/components.css">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- A13: resolve theme before any hero fetch; one full-size hero on every viewport. -->
+<script>
+(() => {
+  const base = 'assets/brand/ui3-out/';
+  const theme = window.hp3dTheme.getTheme() === 'night' ? 'night' : 'day';
+  const preload = document.createElement('link');
+  preload.rel = 'preload'; preload.as = 'image'; preload.type = 'image/webp';
+  preload.href = base + 'hero-' + theme + '.webp';
+  preload.fetchPriority = 'high'; document.head.append(preload);
+
+})();
+</script>
 <title>Phố Cảng — Ghé Hải Phòng, dạo một vòng phố</title>
 <meta name="application-name" content="Phố Cảng">
 <meta name="apple-mobile-web-app-title" content="Phố Cảng">
@@ -90,10 +102,27 @@
    <small class="brand-note"><svg aria-hidden="true" width="22" height="22"><use href="assets/ui3/icons.svg#u3-devices"></use></svg><span data-brand="note"></span></small>
    <ul class="brand-stats"><li><strong data-brand="tourTime">30 phút</strong><span data-brand="tour">Chuyến làm quen</span></li><li><strong data-brand="stamps">7 tem</strong><span data-brand="landmarks">Địa danh thật</span></li><li><strong data-brand="socialTitle">Nhóm · Hội</strong><span data-brand="socialDetail">Chơi cùng bạn</span></li></ul>
   </div>
-  <figure class="brand-visual"><picture class="brand-art"><img width="1440" height="960" alt="Tranh giới thiệu phố Hải Phòng" fetchpriority="high" data-out-hero></picture><script>document.currentScript.previousElementSibling.querySelector("[data-out-hero]").src="assets/brand/ui3-out/hero-"+(window.hp3dTheme.getTheme()==="night"?"night":"day")+".webp";</script><figcaption class="brand-location u3-glass"><span class="out-well"><svg aria-hidden="true" width="22" height="22"><use href="assets/ui3/icons.svg#u3-pin-landing"></use></svg></span><span><small data-brand="firstPlace">Điểm đầu tiên</small><strong>Nhà hát lớn Hải Phòng</strong></span></figcaption></figure>
+  <figure class="brand-visual"><picture class="brand-art"><img width="1440" height="960" alt="Tranh giới thiệu phố Hải Phòng" fetchpriority="high" data-out-hero></picture><script>{const picture=document.currentScript.previousElementSibling,theme=window.hp3dTheme.getTheme()==="night"?"night":"day",base="assets/brand/ui3-out/hero-";const image=picture.querySelector("[data-out-hero]");image.srcset=base+theme+".webp";image.src=base+theme+".webp";}</script><figcaption class="brand-location u3-glass"><span class="out-well"><svg aria-hidden="true" width="22" height="22"><use href="assets/ui3/icons.svg#u3-pin-landing"></use></svg></span><span><small data-brand="firstPlace">Điểm đầu tiên</small><strong>Nhà hát lớn Hải Phòng</strong></span></figcaption></figure>
  </section>
  <section class="brand-features" id="brandFeatures"><h2 data-brand="features">Một ngày ở phố Cảng có gì?</h2><div class="brand-grid"><article class="out-card"><span class="out-well"><svg aria-hidden="true" width="22" height="22"><use href="assets/ui3/icons.svg#u3-flag"></use></svg></span><h3 data-brand="tour">Chuyến làm quen</h3><p data-brand="tourText"></p></article><article class="out-card"><span class="out-well"><svg aria-hidden="true" width="22" height="22"><use href="assets/ui3/icons.svg#u3-home"></use></svg></span><h3 data-brand="life">Sống ở phố Cảng</h3><p data-brand="lifeText"></p></article><article class="out-card"><span class="out-well"><svg aria-hidden="true" width="22" height="22"><use href="assets/ui3/icons.svg#u3-friends"></use></svg></span><h3 data-brand="friends">Chơi cùng bạn</h3><p data-brand="friendsText"></p></article></div></section>
- <section class="brand-daynight"><div class="out-card"><div class="brand-theme-copy"><span class="out-chip"><svg aria-hidden="true" width="22" height="22"><use href="assets/ui3/icons.svg#u3-clock"></use></svg><span data-brand="themeClock"></span></span><h2 data-brand="daynight"></h2><p data-brand="daynightText"></p><div class="brand-theme-picks" role="group" aria-label="Giao diện / Theme"><button class="u3-button u3-button-secondary" data-out-theme="auto" type="button">Tự động</button><button class="u3-button u3-button-secondary" data-out-theme="day" type="button"><svg aria-hidden="true" width="22" height="22"><use href="assets/ui3/icons.svg#u3-sun"></use></svg><span data-brand="day">Ngày</span></button><button class="u3-button u3-button-secondary" data-out-theme="night" type="button"><svg aria-hidden="true" width="22" height="22"><use href="assets/ui3/icons.svg#u3-moon"></use></svg><span data-brand="night">Đêm</span></button></div></div><div class="brand-theme-previews"><figure><img src="assets/brand/ui3-out/hero-day.webp" loading="lazy" width="1536" height="1024" alt="Tranh phố Hải Phòng ban ngày"><figcaption><span data-brand="day">Ngày</span> · Phượng Hạ</figcaption></figure><figure><img src="assets/brand/ui3-out/hero-night.webp" loading="lazy" width="1536" height="1024" alt="Tranh phố Hải Phòng ban đêm"><figcaption><span data-brand="night">Đêm</span> · Cảng Đêm</figcaption></figure></div></div></section>
+ <section class="brand-daynight"><div class="out-card"><div class="brand-theme-copy"><span class="out-chip"><svg aria-hidden="true" width="22" height="22"><use href="assets/ui3/icons.svg#u3-clock"></use></svg><span data-brand="themeClock"></span></span><h2 data-brand="daynight"></h2><p data-brand="daynightText"></p><div class="brand-theme-picks" role="group" aria-label="Giao diện / Theme"><button class="u3-button u3-button-secondary" data-out-theme="auto" type="button">Tự động</button><button class="u3-button u3-button-secondary" data-out-theme="day" type="button"><svg aria-hidden="true" width="22" height="22"><use href="assets/ui3/icons.svg#u3-sun"></use></svg><span data-brand="day">Ngày</span></button><button class="u3-button u3-button-secondary" data-out-theme="night" type="button"><svg aria-hidden="true" width="22" height="22"><use href="assets/ui3/icons.svg#u3-moon"></use></svg><span data-brand="night">Đêm</span></button></div></div><div class="brand-theme-previews"><figure><picture><img data-preview-src="assets/brand/ui3-out/hero-day.webp" loading="lazy" width="1536" height="1024" alt="Tranh phố Hải Phòng ban ngày"></picture><figcaption><span data-brand="day">Ngày</span> · Phượng Hạ</figcaption></figure><figure><picture><img data-preview-src="assets/brand/ui3-out/hero-night.webp" loading="lazy" width="1536" height="1024" alt="Tranh phố Hải Phòng ban đêm"></picture><figcaption><span data-brand="night">Đêm</span> · Cảng Đêm</figcaption></figure></div></div></section>
+ <script>
+(() => {
+  const previews = document.querySelector('.brand-theme-previews');
+  const load = () => {
+    if (previews.closest('[hidden],.hidden')) return;
+    for (const image of previews.querySelectorAll('[data-preview-src]')) {
+      image.srcset = image.dataset.previewSrc; image.src = image.dataset.previewSrc;
+    }
+  };
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting) && !previews.closest('[hidden],.hidden')) { load(); observer.disconnect(); }
+    });
+    observer.observe(previews);
+  } else window.addEventListener('load', load, { once: true });
+})();
+</script>
  <section class="brand-stops" aria-labelledby="brandStopsTitle"><header><div><h2 id="brandStopsTitle" data-brand="stopsTitle">7 điểm của chuyến làm quen</h2><p data-brand="stopsIntro">Ghé phố, gom những dấu nhớ vào Sổ tem.</p></div><span class="out-chip"><svg aria-hidden="true"><use href="assets/ui3/icons.svg#u3-stamp"></use></svg><span data-brand="stopsReward">Đóng đủ 7 tem để nhận bưu thiếp</span></span></header><ol id="brandStopList"></ol></section>
  <section class="brand-faq"><div class="brand-faq-intro"><h2 data-brand="faq"></h2><a href="cam-nang/" data-brand="guideFull">Cẩm nang cư dân mới</a></div><div class="brand-faq-list"><details open><summary data-brand="faqFree"></summary><p data-brand="answerFree"></p></details><details><summary data-brand="faq1"></summary><p data-brand="answer1"></p></details><details><summary data-brand="faq2"></summary><p data-brand="answer2"></p></details><details><summary data-brand="faq3"></summary><p data-brand="answer3"></p></details></div></section>
  <footer class="brand-footer" id="brandCommunity"><span class="brand-footer-mark"><img src="assets/brand/mark-128.webp" width="32" height="32" alt="">© Phố Cảng · Từ 16 tuổi</span><a href="cam-nang/" id="brandGuide" data-brand="guide">Cẩm nang</a><a href="cam-nang/" id="brandGuideFooter" data-brand="guideFull">Cẩm nang cư dân mới</a><a href="download.html" data-brand="download">Tải về</a><a class="brand-social" data-community="zalo" role="link" aria-disabled="true" data-brand="community">Cộng đồng</a><a class="brand-social" data-community="discord" role="link" aria-disabled="true" data-brand="communityChat">Trò chuyện cộng đồng</a><a href="privacy.html" data-brand="privacy"></a><a href="terms.html" data-brand="terms"></a><a href="https://status.phocang.app/status" data-brand="statusPage">Trạng thái máy chủ</a></footer>
@@ -126,7 +155,7 @@
 
 <!-- Title screen -->
 <div id="titleScreen" class="u3-out" inert>
- <picture class="title-art" aria-hidden="true"><img width="1536" height="1024" alt="" data-out-hero></picture><script>document.currentScript.previousElementSibling.querySelector("[data-out-hero]").src="assets/brand/ui3-out/hero-"+(window.hp3dTheme.getTheme()==="night"?"night":"day")+".webp";</script>
+ <picture class="title-art" aria-hidden="true"><img width="1536" height="1024" alt="" data-out-hero></picture><script>{const picture=document.currentScript.previousElementSibling,theme=window.hp3dTheme.getTheme()==="night"?"night":"day",base="assets/brand/ui3-out/hero-";const image=picture.querySelector("[data-out-hero]");image.srcset=base+theme+".webp";image.src=base+theme+".webp";}</script>
  <header class="out-loading-top"><div class="out-mark"><img src="assets/brand/mark-128.webp" alt="" width="72" height="72"><span class="out-loading-brand"><span class="u3-brand-name">Phố <span>Cảng</span></span><p data-out-copy="loadingTagline">Ghé Hải Phòng, dạo một vòng phố</p></span></div><div class="out-loading-tools"><span id="outServerState" class="out-chip" role="status" data-out-copy="serverPending">Đang chuẩn bị phố</span><button type="button" class="diagnostics-open u3-button u3-button-secondary u3-button-icon" aria-label="Cài đặt / Settings"><svg aria-hidden="true" width="22" height="22"><use href="assets/ui3/icons.svg#u3-settings-loading"></use></svg></button></div></header>
  <div class="title-inner">
   <section class="out-load-progress" aria-label="Tiến độ tải"><p class="out-muted" data-out-copy="loadingHello">Chào bạn, phố sắp sẵn sàng</p><div class="out-load-head"><h1 data-out-copy="loadingTitle">Đang dựng phố…</h1><span id="bootPercent">1%</span></div><div id="bootBar"><div id="bootFill"></div><div class="bootShimmer" aria-hidden="true"></div></div><span id="bootTxt" role="status" aria-live="polite">Đang tải mã…</span><button id="startBtn" class="loading" aria-disabled="true" data-out-copy="loadingTitle">Đang dựng phố…</button><p class="out-load-note" data-out-copy="loadingNote">Lần đầu tải lâu hơn một chút. Lần sau phố mở nhanh hơn.</p></section>
