@@ -124,7 +124,7 @@ function makeGeometry(kind,tier) {
     }
   }
   if(kind==='n'){
-    const e=spec.extrude;
+    const headStart=parts.length,e=spec.extrude;
     const g=new THREE.ExtrudeGeometry(knightShape(e.pathMm),{depth:e.depthM,bevelEnabled:true,bevelSize:e.bevelM,bevelThickness:e.bevelM,bevelSegments:[1,1,2,3][tier],curveSegments:[3,5,8,12][tier],steps:1});
     g.computeBoundingBox();
     // Source path is 56mm + bevel above a 21mm base (78.8mm). Preserve its
@@ -138,7 +138,16 @@ function makeGeometry(kind,tier) {
       const points=[];for(let j=0;j<=6;j++){const t=j/6;points.push([.003+.009*Math.sin(t*Math.PI*.6),.021+(.047-.041*t)*sy,z]);}
       const mane=strip(points,.00042);if(face<0){const a=mane.attributes.position;for(let v=0;v<a.count;v+=3){for(let k=0;k<3;k++){const tmp=a.array[(v+1)*3+k];a.array[(v+1)*3+k]=a.array[(v+2)*3+k];a.array[(v+2)*3+k]=tmp;}}mane.computeVertexNormals();}parts.push(finishPart(mane,.42));
     }
-
+    // A carved, tapering head shows the muzzle from the steep seat camera.
+    // Transform the authored path, eyes and mane together; the design stays exact.
+    if(tier>0)for(let j=headStart;j<parts.length;j++){
+      const g=parts[j],a=g.attributes.position;
+      for(let i=0;i<a.count;i++){
+        const t=Math.max(0,Math.min(1,(a.getY(i)-.021)/.054));
+        a.setZ(i,a.getZ(i)*.4*(1-.4*t));a.setX(i,a.getX(i)+.01*t);
+      }
+      g.rotateY(Math.PI/9);g.computeVertexNormals();
+    }
   }
   if(kind==='b'){
     for(const face of [-1,1]){
@@ -192,7 +201,13 @@ export function createPieceSet({tier=2,capacity=32}={}) {
     shader.fragmentShader='uniform float chessNight; varying float vChessDark;\n'+shader.fragmentShader;
     shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=1.0-.4*vChessDark;\nfloat chessRim=smoothstep(.55,.95,1.0-max(dot(normal,normalize(vViewPosition)),0.0));\ntotalEmissiveRadiance+=chessNight*(vChessDark*vec3(.27,.18,.108)*chessRim+(1.0-vChessDark)*vec3(.08,.06,.035));');
   };
-  material.customProgramCacheKey=()=> 'chess-night-rim-v3';
+  const nightCompile=material.onBeforeCompile;
+  material.onBeforeCompile=shader=>{
+    nightCompile(shader);
+    shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_begin>',
+      'float chessUp=max(inverseTransformDirection(normal,viewMatrix).y,0.0);\ntotalEmissiveRadiance*=1.0-(1.0-vChessDark)*chessNight*(.6-.6*chessUp);\n#include <lights_fragment_begin>');
+  };
+  material.customProgramCacheKey=()=> 'chess-night-rim-v4';
   const object3d=new THREE.Group();object3d.name='Bộ cờ vua gỗ';
   const meshes=[],owners=[],free=[],freeCount=new Uint8Array(6).fill(20),dirty=new Uint8Array(6),colourDirty=new Uint8Array(6),reach=new Float64Array(6);
   const slotType=new Int8Array(capacity).fill(-1),slotInstance=new Int16Array(capacity).fill(-1),poses=new Float32Array(capacity*16);

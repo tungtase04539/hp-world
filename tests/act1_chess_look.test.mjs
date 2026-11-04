@@ -9,9 +9,9 @@ const before=execFileSync('git',['show','b5304f07:js/act3d/chess-pieces.js'],{en
 const base=await import('data:text/javascript;base64,'+Buffer.from(before).toString('base64'));
 test('ACT1 Knight silhouette exposes the authored muzzle at both seat pitches',t=>{
   const rows=[];
-  for(const tier of [1,2,3])for(const pitch of [68,71]){
-    const old=silhouetteFill(base.geometriesForTier(tier)[1],pitch),next=silhouetteFill(geometriesForTier(tier)[1],pitch);
-    rows.push({tier,pitch,base:old,final:next,reduction:old-next});
+  for(const tier of [1,2,3])for(const pitch of [68,71])for(const side of [-1,1]){
+    const old=silhouetteFill(base.geometriesForTier(tier)[1],pitch,side*Math.PI/2),next=silhouetteFill(geometriesForTier(tier)[1],pitch,side*Math.PI/2);
+    rows.push({tier,pitch,side,base:old,final:next,reduction:old-next});
   }
   t.diagnostic(JSON.stringify(rows));assert.ok(rows.every(r=>r.reduction>=.08),'at least eight percentage points less rectangular');
   assert.equal(readFileSync(new URL('../js/act3d/chess-set-data.js',import.meta.url),'utf8').replace(/\r\n/g,'\n'),execFileSync('git',['show','b5304f07:js/act3d/chess-set-data.js'],{encoding:'utf8'}));
