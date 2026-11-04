@@ -1441,3 +1441,76 @@ export function roofTileInstances(B, roof, sheet, { pitch = HI ? 0.65 : 1.25, ed
       poses.push({p,ry:Math.atan2(dx,dz),rx:Math.atan2(q[1]-p[1],Math.hypot(dx,dz)),color:shade(0xffffff,.83+hash2(j,i)*.17)});}}
   return B.instances('tileEnds',_tileEnd,poses,sheet.material);
 }
+
+// Narrow ceramic volumes for Dinh Hang Kenh only; the atlas-card helpers stay intact.
+export function ridgeDragonsSolid(B, roof, { width = 3.6, height = 1.8, y = .8, hi = HI } = {}) {
+  const keep = B.mk, color = B.c, light = B.emission;
+  const { R0, R1, yr } = roof, length = Math.hypot(R1[0] - R0[0], R1[2] - R0[2]);
+  const w = Math.min(width, length * .38), scaleY = height / 1.8;
+  B.push().translate((R0[0] + R1[0]) / 2, yr + y, (R0[2] + R1[2]) / 2).rotateY(Math.atan2(-(R1[2] - R0[2]), R1[0] - R0[0]));
+  B.mat('stucco').light(.10);
+  const prism = (a, b, c, depth) => {
+    const front = [a, b, c].map(p => [p[0], p[1] * scaleY, depth]);
+    const back = front.map(p => [p[0], p[1], -depth]);
+    B.poly(front); B.poly(back.slice().reverse());
+    for (let i = 0; i < 3; i++) B.quad(front[i], back[i], back[(i + 1) % 3], front[(i + 1) % 3]);
+  };
+  for (const side of [-1, 1]) {
+    B.push().rotateY(side < 0 ? Math.PI : 0);
+    const curve = new THREE.CatmullRomCurve3([[1.02,1.12,0],[1.45,.57,0],[1.95,.88,0],[2.45,.45,0],[3,.68,0],[3.5,.25,0],[4,.43,0]].map(([x,v,z]) => new THREE.Vector3(.7 + (x - .7) * w / 3.6, v * scaleY, z)));
+    const pts = curve.getPoints(hi ? 26 : 8).map(p => p.toArray()), start = B._buf().p.length / 3;
+    B.color(0x658d80).tube(pts, t => .11 - .075 * t, hi ? 8 : 4);
+    const buf = B._buf(), palette = [rgb(0x456f67), rgb(0x759b87), rgb(0xa7b798), rgb(0x92785b)];
+    for (let v = start; v < buf.p.length / 3; v++) {
+      const band = Math.floor((v - start) / (hi ? 8 : 4));
+      const c = palette[band % 7 === 0 ? 3 : buf.n[v * 3 + 1] > .45 ? 2 : band % 3 === 0 ? 0 : 1];
+      buf.c.splice(v * 3, 3, ...c);
+    }
+    const fins = hi ? 9 : 3;
+    for (let i = 0; i < fins; i++) {
+      const p = curve.getPoint((i + .8) / (fins + 1));
+      B.color(i % 3 ? 0xc3bc94 : 0xa18158);
+      prism([p.x-.10,p.y/scaleY+.07],[p.x+.18,p.y/scaleY+.04],[p.x+.10,p.y/scaleY+.30],.025);
+    }
+    B.color(0x85a58e).box(.94,1.17*scaleY,0,.48,.31*scaleY,.56);
+    B.color(0xc0bf99).box(.64,1.08*scaleY,0,.56,.15*scaleY,.44);
+    B.color(0x77977c).box(.66,.83*scaleY,0,.53,.11*scaleY,.40);
+    for (const s of [-1, 1]) {
+      const cheek = pts => B.poly(s < 0 ? pts.reverse() : pts);
+      B.color(0xd1ca9f); cheek([[.72,1.23*scaleY,s*.284],[.87,1.26*scaleY,s*.284],[.88,1.32*scaleY,s*.284],[.74,1.31*scaleY,s*.284]]);
+      B.color(0x294c49); cheek([[.75,1.25*scaleY,s*.287],[.81,1.25*scaleY,s*.287],[.81,1.30*scaleY,s*.287],[.75,1.30*scaleY,s*.287]]);
+      B.color(0xb6ae85).tube([[1.02,1.29*scaleY,s*.13],[1.21,1.58*scaleY,s*.25],[1.05,1.76*scaleY,s*.35]], t => .05*(1-t)+.006, hi ? 5 : 3);
+      if (hi) B.color(0xc4c4a6).tube([[.41,1.08*scaleY,s*.13],[.30,1.02*scaleY,s*.25],[.44,1.28*scaleY,s*.35]], t => .025*(1-t)+.005, 4);
+    }
+    for (let i = 0; i < (hi ? 4 : 2); i++) {
+      const t = i < 2 ? .28 : .66, s = i % 2 ? -1 : 1, p = curve.getPoint(t);
+      B.color(0x709782).tube([[p.x,p.y,s*.07],[p.x-.15,p.y-.22,s*.18],[p.x-.30,p.y-.28,s*.28]], t => .055*(1-t)+.02, hi ? 4 : 3);
+    }
+    B.pop();
+  }
+  B.pop(); B.mk = keep; B.c = color; B.light(light); return B;
+}
+
+export function ridgeMoon(B, roof, { hi = HI } = {}) {
+  const keep = B.mk, color = B.c, light = B.emission, { R0, R1, yr } = roof;
+  B.push().translate((R0[0]+R1[0])/2,yr,(R0[2]+R1[2])/2).rotateY(Math.atan2(-(R1[2]-R0[2]),R1[0]-R0[0]));
+  B.mat('stucco').light(.12);
+  const cloud = [[-.51,.78],[-.47,.98],[-.30,1.08],[-.13,1.02],[0,1.16],[.17,1.05],[.35,1.08],[.51,.94],[.48,.78]];
+  B.color(0x8aa491);
+  for(const triangle of THREE.ShapeUtils.triangulateShape(cloud.map(p=>new THREE.Vector2(...p)),[])) {
+    const face=triangle.map(i=>[...cloud[i],.40]);
+    if((face[1][0]-face[0][0])*(face[2][1]-face[0][1])-(face[1][1]-face[0][1])*(face[2][0]-face[0][0])<0)face.reverse();
+    B.poly(face);B.poly(face.map(([x,y])=>[x,y,-.40]).reverse());
+  }
+  for (let i=0;i<cloud.length;i++) { const a=cloud[i],b=cloud[(i+1)%cloud.length];B.quad([b[0],b[1],.40],[b[0],b[1],-.40],[a[0],a[1],-.40],[a[0],a[1],.40]); }
+  B.color(0xc0b88e).push().translate(0,1.65,0).rotateX(Math.PI/2);
+  B.lathe(0,0,[[.001,-.16],[.36,-.16],[.42,-.09],[.42,.09],[.36,.16],[.001,.16]],hi?20:8,{smooth:true}); B.pop();
+  const n=hi?12:6;
+  for(let i=0;i<n;i++) {
+    const a=i/n*Math.PI*2, p=(r,t,z)=>[Math.cos(t)*r,1.65+Math.sin(t)*r,z];
+    const front=[p(.39,a-.16,.08),p(.66,a+.11,.03),p(.41,a+.16,.08)],back=front.map(p=>[p[0],p[1],-p[2]]);
+    B.color(i%3?0xa6b294:0xb19b72).poly(front);B.poly(back.slice().reverse());
+    for(let j=0;j<3;j++)B.quad(front[j],back[j],back[(j+1)%3],front[(j+1)%3]);
+  }
+  B.pop();B.mk=keep;B.c=color;B.light(light);return B;
+}

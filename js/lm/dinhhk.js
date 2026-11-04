@@ -19,7 +19,7 @@
 // A10: 6 draw thật (tileVN, wood, stucco, stone, pave, atlas rồng/biển); xem docs/A10_REPORT.md.
 import * as THREE from 'three';
 import { LITE } from '../device.js';
-import { COL, rgb, mixc, hash2, rng, seg, steps, vnRoof, vnRidge, gableRoof, templeAtlas, ridgeDragons, lantern } from './kit.js';
+import { COL, rgb, mixc, hash2, rng, seg, steps, vnRoof, vnRidge, gableRoof, templeAtlas, ridgeDragonsSolid, ridgeMoon, lantern } from './kit.js';
 
 // SÂN GẠCH BÁT TRÀNG (FIXER v1): viên vuông ~0,3 m mạch vữa xám, loang màu từng viên — 1 tile texture = 2,4 m (8 × 8 viên).
 // Bản đầu: ô 5 m + mạch đá sẫm đọc thành "bãi đỗ xe", làm đình trông nhỏ (phản biện vòng 1).
@@ -125,8 +125,9 @@ export default {
     const t0 = tileVerts(B);
     const roof = vnRoof(B, -W2, -ZQ, W2, ZQ, EAVE, { rise: RISE, over: OVER, lift: 1.2, flare: 0.8, sag: 0.34, ridgeK: 0.56, color: C.tile, under: C.under, ns: seg(HI ? 30 : 22), nt: seg(HI ? 10 : 8), thick: TH, large: true });
     mottle(B, t0);
-    vnRidge(B, roof, { w: 0.62, h: 0.9, color: C.ridge, dragons: false });
-    ridgeDragons(B, roof, sheet, { width: 3.6, height: 1.8, y: 0.8 });
+    vnRidge(B, roof, { w: 0.62, h: 0.9, color: C.ridge, dragons: false, pearl: false });
+    ridgeDragonsSolid(B, roof, { width: 3.6, height: 1.8, y: 0.8 });
+    ridgeMoon(B, roof);
     {   // dải chỉ tối giữa thân bờ nóc (đắp gờ) — 2 mặt
       const { R0, R1, yr } = roof, L = R1[0] - R0[0];
       B.mat('stucco').color(C.ridgeBand);
