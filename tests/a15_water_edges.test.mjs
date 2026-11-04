@@ -99,6 +99,62 @@ test('A15 lối đi gộp: không có viền giả ở chỗ quad chồng 2 cm',
   assert.ok(Math.min(...built.segments.map(e => segDist([2, 2], e))) > 1.9);
 });
 
+test('A15F SDF không bị cắt tại bán kính tìm kiếm; giữ ba thuộc tính và số đỉnh', () => {
+  // Cap có tam giác nằm hoàn toàn ngoài dải 0,75 + 0,25 m. Khi nhìn xa,
+  // fwidth còn phủ các tam giác này: sentinel sẽ tạo đường nối theo tam giác.
+  const pos = [];
+  for (let x = 0; x < 20; x += 2) for (let z = 0; z < 8; z += 2) {
+    pos.push(x, 2.15, z, x + 2, 2.15, z + 2, x + 2, 2.15, z,
+      x, 2.15, z, x, 2.15, z + 2, x + 2, 2.15, z + 2);
+  }
+  const source = new THREE.BufferGeometry();
+  source.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); source.computeVertexNormals();
+  const built = grassEdgeAttributes(THREE, [source], .75, true), g = built.geometries[0], p = g.attributes.position;
+  assert.equal(built.geometries.length, 1, 'không thêm mesh/draw');
+  assert.equal(built.segments.length, 4);
+  assert.deepEqual(g.attributes.position.array, source.attributes.position.array, 'không chia thêm tam giác');
+  assert.deepEqual(Object.keys(g.attributes).sort(), ['position', 'normal', 'aGrassEdge0', 'aGrassEdge1', 'aGrassEdge2'].sort());
+  for (let t = 0; t < p.count; t += 3) {
+    const edges = [0, 1, 2].map(k => {
+      const a = g.attributes['aGrassEdge' + k];
+      assert.equal(a.itemSize, 4); assert.equal(a.count, p.count);
+      const e = Array.from(a.array.slice(t * 4, t * 4 + 4));
+      for (let j = 1; j < 3; j++) assert.deepEqual(Array.from(a.array.slice((t + j) * 4, (t + j + 1) * 4)), e, 'đoạn không nội suy giữa đầu mút khác nhau');
+      return e;
+    });
+    for (let a = 0; a <= 4; a++) for (let b = 0; b <= 4 - a; b++) {
+      const weights = [a / 4, b / 4, 1 - (a + b) / 4], q = [0, 0];
+      weights.forEach((w, j) => { q[0] += w * p.getX(t + j); q[1] += w * p.getZ(t + j); });
+      const expected = Math.min(...built.segments.map(e => segDist(q, e)));
+      const actual = Math.min(...edges.map(e => segDist(q, e)));
+      assert.ok(Math.abs(actual - expected) < 1e-5, `${q}: ${actual} != ${expected}`);
+    }
+  }
+});
+
+test('A15F shader: lát chỉ nhận bó đá, fade mềm chỉ ở cỏ, AA theo SDF mỗi pixel', () => {
+  for (const path of [true, false]) {
+    const mat = new THREE.MeshLambertMaterial(), sh = { uniforms: {}, vertexShader: THREE.ShaderLib.lambert.vertexShader, fragmentShader: THREE.ShaderLib.lambert.fragmentShader };
+    patchGrassEdges(mat, path); mat.onBeforeCompile(sh);
+    const fragment = sh.fragmentShader.split('#include <color_fragment>')[1].split('#include <alphamap_fragment>')[0];
+    assert.match(fragment, /grassD = sqrt\(min\(grassSegment2/);
+    assert.match(fragment, /grassAA = max\(fwidth\(grassD\), 0\.0001\)/);
+    assert.doesNotMatch(fragment, /texture(?:2D|Lod)?\s*\(|discard/);
+    assert.equal(mat.transparent, false); assert.equal(mat.depthWrite, true);
+    if (path) {
+      assert.doesNotMatch(sh.fragmentShader, /grassTint|grassCover|0\.93|0\.2126/);
+      // Chỉ một phép đổi màu: đá xám trong bó 18 cm + vùng AA. Không cho
+      // một tên màu xanh mới hay band khử bão hoà né kiểm grassTint ở trên.
+      assert.deepEqual(fragment.match(/diffuseColor\.rgb\s*=[^;]+;/g), ['diffuseColor.rgb = mix(diffuseColor.rgb, grassStone, grassKerb);']);
+      assert.match(fragment, /grassKerb = \(1\.0 - smoothstep\(0\.18 - grassAA, 0\.18 \+ grassAA, grassD\)\) \* vGrassTop/);
+      assert.match(fragment, /grassStone = vec3\(0\.305, 0\.292, 0\.262\)/);
+    } else {
+      assert.match(fragment, /grassCover = smoothstep\(0\.18 - grassAA, 0\.93 \+ grassAA, grassD\) \* vGrassTop/);
+      assert.match(fragment, /diffuseColor\.rgb = mix\(grassStone, diffuseColor\.rgb, grassCover\)/);
+    }
+  }
+});
+
 test('A15 dựng trong scene: chung vật liệu, không thêm mesh/draw, gọi lại an toàn', () => {
   const scene = new THREE.Scene(), tex = new THREE.Texture(); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(.25, .25);
   const mat = new THREE.MeshLambertMaterial({ map: tex });

@@ -119,6 +119,15 @@ export function grassEdgeAttributes(THREE, geometries, width = 0.75, union = fal
       }
       const centre = [tri.reduce((s, a) => s + a[0], 0) / 3, tri.reduce((s, a) => s + a[1], 0) / 3];
       close.sort((a, b) => dist2(centre, a) - dist2(centre, b));
+      // Bán kính trên chỉ quyết định chia tam giác, KHÔNG cắt SDF ở 1 m.
+      // fwidth nở theo pixel khi xa: giữ đoạn gần nhất ở cả tam giác phía ngoài
+      // dải fade, thay vì nhảy sang sentinel 1e6 ngay qua đường chéo của cap.
+      // Không đổi số đỉnh/thuộc tính; ba đầu mút lặp nguyên tại mỗi đỉnh tam giác.
+      if (candidates.length && close.length < 3) {
+        const rest = segments.filter(e => !close.includes(e));
+        rest.sort((a, b) => dist2(centre, a) - dist2(centre, b));
+        close.push(...rest.slice(0, 3 - close.length));
+      }
       for (const row of v) {
         for (const k of names) out[k].push(...row[k]);
         for (let k = 0; k < 3; k++) attrs[k].push(...(close[k] || [1e6, 1e6, 1e6 + 1, 1e6]));
@@ -164,19 +173,17 @@ vGrassEdge0 = aGrassEdge0; vGrassEdge1 = aGrassEdge1; vGrassEdge2 = aGrassEdge2;
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + GRASS_EDGE_PARS)
       .replace('#include <color_fragment>', `#include <color_fragment>
 float grassD = sqrt(min(grassSegment2(vGrassXZ, vGrassEdge0), min(grassSegment2(vGrassXZ, vGrassEdge1), grassSegment2(vGrassXZ, vGrassEdge2))));
-float grassAA = max(fwidth(grassD), 0.015);
+// Nửa dải ~1 pixel theo SDF; epsilon chỉ tránh smoothstep trùng hai đầu.
+float grassAA = max(fwidth(grassD), 0.0001);
 vec3 grassStone = vec3(0.305, 0.292, 0.262);
-${path ? `// Biên lối đi giữ trong footprint; cỏ/lát cùng nhận ánh sáng Lambert.
-vec3 grassTint = vec3(0.145, 0.182, 0.067);
-float grassCover = smoothstep(0.18 - grassAA, 0.93 + grassAA, grassD);
-diffuseColor.rgb = mix(grassTint, diffuseColor.rgb, grassCover);
+${path ? `// Chỉ bó đá 18 cm trên mặt lát; giữ nguyên màu và vân gạch ngoài vùng AA của bó.
 float grassKerb = (1.0 - smoothstep(0.18 - grassAA, 0.18 + grassAA, grassD)) * vGrassTop;
 diffuseColor.rgb = mix(diffuseColor.rgb, grassStone, grassKerb);` : `// Cỏ bớt bão hoà 12%; bó vỉa 18 cm trên slab cao 12 cm có sẵn.
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))), 0.12);
 float grassCover = smoothstep(0.18 - grassAA, 0.93 + grassAA, grassD) * vGrassTop;
 diffuseColor.rgb = mix(grassStone, diffuseColor.rgb, grassCover);`}`);
   };
-  material.customProgramCacheKey = () => priorKey + '-a15-edges-' + (path ? 'path' : 'grass');
+  material.customProgramCacheKey = () => priorKey + '-a15f-edges-' + (path ? 'path' : 'grass');
   material.extensions = { ...material.extensions, derivatives: true };
   material.userData.grassEdges = true; material.needsUpdate = true;
 }

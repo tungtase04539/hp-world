@@ -75,3 +75,38 @@ FOV 62°, `qaTier=1|3`, `time=10|21`, `timefreeze=1`, `aq=0`. J4 đã đổi đ�
 Tự phê bình: dải đèn là IBL xấp xỉ nên không khớp từng cửa sổ/cột đèn như phản xạ hình học; bờ bắc sông thưa nhà vẫn có vài vệt ánh sáng xa. Mép cỏ mềm rõ nhất ở ảnh cận, còn góc An Biên chuẩn bị bồn hoa tiền cảnh và cây che nhiều. Dải đá là chi tiết trên slab hiện có, không thêm hình khối/collision riêng. Cây/bồn hoa khác ảnh 31/10 thuộc base hiện tại, không tính là cải thiện của A15. Reduced-motion không có chuyển động mới: vệt đèn theo đúng normal nước trôi chậm sẵn có, không nhấp nháy/hash theo frame; TIER 0 giữ cùng dải với gain thấp hơn.
 
 STATUS: GO
+
+## A15F — vòng sửa duy nhất theo phản biện (04/11/2026)
+
+Base vòng này là `83c9dc3`, snapshot `rv/A15 (= box/A15)` do điều phối cấp; các SHA và kết quả A15 ở trên là lịch sử lượt trước. Phạm vi A15F chỉ gồm `js/landuse.js`, `tests/a15_water_edges.test.mjs`, `KNOWLEDGE.md` và báo cáo này. `js/water.js` giữ nguyên byte.
+
+**Sửa Finding 1:** bỏ hoàn toàn `grassTint` và phép fade 0,18–0,93 m trong nhánh `path`. Mặt lát chỉ nhận bó đá 18 cm với AA tại mép trong; ngoài bó, shader dùng đúng màu/texture gạch đầu vào. Không thêm phép khử bão hoà hoặc màu thay thế trên mặt lát. Nhánh slab cỏ vẫn có fade 0,75 m và mức giảm bão hoà 12% của A15.
+
+Khoảng cách vẫn lấy từ ba `grassSegment2` tại **fragment**. Nửa bề rộng smoothstep bằng `fwidth(grassD)` (xấp xỉ một pixel màn hình); bỏ sàn cố định 0,015 m, chỉ giữ epsilon 0,0001 m tránh hai đầu trùng nhau. Đầu mút đoạn bằng nhau tại cả ba đỉnh của mỗi tam giác, không nội suy giữa các đoạn khác nhau. Trước sửa, tam giác không có đoạn trong `width + 0.25` nhận sentinel 1e6, dù AA khi nhìn xa có thể vượt bán kính này. A15F dùng bán kính ấy chỉ để quyết định chia tam giác và giữ các đoạn gần nhất trong slot còn trống. Không chia thêm tam giác, không thêm thuộc tính hoặc lượt vẽ.
+
+Ảnh A/B được dựng từ hai nguồn A15/A15F trong cùng scene đã dừng rAF, cùng camera/ánh sáng và geometry gốc trước khi gắn thuộc tính. Dùng `/opt/box/game-shot.mjs` trước (`base-smoke` đạt), rồi bản mở rộng ngoài repo `a15/a15f/capture-pairs.mjs`; viewport 640×360, `time=10`, `qaTier=1|3`, `aq=0`, seed 314159. Ảnh `control` chỉ tắt hiệu ứng bó đá trên vật liệu lát, giữ slab cỏ A15F, để kiểm nguyên vân gạch. Camera `grass_edge_close` và `park_anbien_hb` giữ đúng bảng A15 ở trên.
+
+TIER 1 giữ 17 mesh, 18.465 đỉnh; TIER 3 giữ 11 mesh, 18.471 đỉnh. Cả hai vẫn có ba thuộc tính đoạn `vec4`, 278 đoạn biên (36 cỏ + 242 lát), không thêm texture/sample/pass. Nhánh lát bớt một smoothstep và một phép mix RGB; chọn đoạn bổ sung là công việc CPU một lần khi dựng thuộc tính, không ở vòng frame. Mục tiêu GPU +0,3 ms tiếp tục do A22 đo trên host.
+
+Bằng chứng đặt dưới `/work/evidence/a15/a15f/` và `/work/evidence/quality/a15f/`. Crop `t{1,3}_day__{grass_edge_close,park_anbien_hb}-before-after-200.png`: trái A15, phải A15F; phóng đúng 200% nearest-neighbour. Các ảnh `*-reference-after.png` đối chiếu góc An Biên với ảnh audit 31/10; góc cận mới không có reference gốc. `crops.json` ghi ROI và cách phóng.
+
+**6/6 lượt chụp cuối đạt**: `shots/t{1,3}-day-final/` có A15/A15F/control cho hai góc mép cỏ; `shots/t{1,3}-day-water/` có hồ, HVT và góc sông thoáng ban ngày; `shots/t{1,3}-night/` có đủ năm góc lúc 21 h. Tổng 28 PNG native, 0 pageerror, 0 request JS/GLB cùng origin hỏng, 0 GLB lỗi lần tải cuối. Hồ/góc sông thoáng còn vệt đèn đêm của A15; góc HVT vẫn bị trụ che như audit. Mỗi lượt TIER 3 route 2–3 GLB full thiếu sang lite sẵn có; 4/6/8 console error HTTP của ba lượt TIER 3 được giữ nguyên trong summary (horizon/audio full không có trong gói lite), không phải lỗi shader. Không chứng nhận asset full từ hộp này. Camera/pano A22 giữ nguyên bảng phía trên.
+
+Kết quả đối chứng pixel (`a15/a15f/quality-metrics.json`): trên 7.220 pixel nằm cách silhouette 7–25 hàng ảnh, A15 làm đổi 7.041 pixel TIER 1 / 7.001 pixel TIER 3 so vật liệu lát gốc; **A15F: 0 ở cả hai tier**. ROI lát `[130,250,380,70]` có 26.600 pixel: A15 đổi 1.293 / 1.330, A15F cũng **0 / 0**. Dải khác control ở góc cận giảm từ tối đa 30 pixel xuống 5 pixel, đúng phần bó 18 cm và AA; phần còn lại giữ nguyên cả màu và mạch gạch. Hai ROI này không dùng để suy thời gian khung.
+
+Số draw call toàn chuỗi render giữ nguyên (TIER 3 đếm tất cả pass, tạm tắt `renderer.info.autoReset` trong harness):
+
+| View ban ngày | TIER 1 A15 → A15F | TIER 3 A15 → A15F |
+|---|---:|---:|
+| `grass_edge_close` | 255 → 255 | 234 → 234 |
+| `park_anbien_hb` | 471 → 471 | 389 → 389 |
+
+`geometry-audit.json` dựng lại từ geometry gốc thật đã gzip trong lượt chụp TIER 3: position/UV/normal và số đỉnh trước/sau bằng nhau; các đoạn bằng nhau tại ba đỉnh mỗi tam giác. 19.267 mẫu trong vùng cách biên ≤1 m khớp khoảng cách tới toàn bộ đoạn biên. Sentinel trên cap được loại bỏ cả khi kiểm tới 5 m. Ba slot vẫn là xấp xỉ cho vùng xa ngoài dải tác dụng, không phải SDF toàn cục chính xác ở mọi điểm; số sai số xa hơn cũng lưu đầy đủ trong audit.
+
+Kiểm riêng đạt **16/16** (`logs/final-focused.log`); chạy hai ca hồi quy mới với nguồn base cho **14 đạt / 2 trượt đúng ca mới**, log `regression-on-base.log`. `node tools/waterbfs.mjs` đạt **5/5**, log `final-waterbfs.log`. SHA-256 nước trước/sau bằng nhau trong `water-unchanged.json`.
+
+Lệnh suite đúng spec `node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/*.test.mjs` chạy sau khi Chromium đóng: base **1.391 test / 1.363 đạt / 16 lỗi / 12 skip**; A15F **1.393 / 1.365 / 16 / 12**. **Không lỗi mới**, đủ 16 tên lỗi trùng base được đối chiếu trong `logs/test-comparison.json`; log thô `base-suite.log` và `final-suite.log`, nguyên nhân cùng bảng lỗi A15 phía trên. Không cài npm/pip hoặc bỏ qua assertion để đổi kết quả. `git diff --stat noibo` vẫn thiếu ref trong snapshot, log `noibo-ref.log`; đối chiếu phạm vi bằng `git diff --stat 83c9dc3` chỉ có bốn tệp được phép (`scope.log`).
+
+Tự phê bình: bó đá cùng tông đá lát nên dịu hơn dải sáng A15 cũ; giới hạn hình học ngoài cùng vẫn là silhouette raster. Ở **TIER 1 / SwiftShader, MSAA tắt** (`antialias:false`, `SAMPLES=0`); crop cận còn bậc tối đa **1 pixel gốc**, tương đương 2 pixel trên ảnh phóng 200%, sai lệch so đường thẳng dưới 0,5 pixel. Hai đoạn mép đường không bị che ở An Biên cũng có bậc tối đa 1 pixel; `park-contour.json` ghi ROI và từng mẫu, không đo lẫn thân cây phía trên đường. Không tuyên bố hết mọi răng cưa hình học. TIER 3 dùng hậu kỳ và scene RT cấu hình 4 mẫu; canvas vẫn không MSAA. Góc An Biên bị bồn hoa che tiền cảnh nên có crop riêng tập trung đúng hai mép đường. Không dùng các ảnh CPU để kết luận thời gian khung.
+
+STATUS: GO
