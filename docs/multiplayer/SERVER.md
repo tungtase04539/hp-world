@@ -2306,6 +2306,7 @@ sẵn có ở mốc — chạy riêng qua), `tests/net` **329/329**, `tests/page
 - **Xoá hẳn "bia mộ":** spec §0.1 luật 11 nói khi báo cáo đã xử lý xong và qua hạn giữ thì xoá hẳn hàng `accounts`; hiện
   **chưa cài** — hàng bia mộ không còn dữ liệu cá nhân nhưng vẫn tồn tại. Ghi ở đây để đợt sau làm (cần dọn `reports`,
   `sanctions`, `deletion_requests` trước).
+- Kiểm thử vận hành khi khởi động lại: bot vào phiên mới dùng cùng ngưỡng giữ vị trí 0,5 m với client, không dùng ngưỡng thông báo 12 m.
 - **Van tải — một nhánh hẹp hơn spec:** `js/shared/trust.js` nhân đôi ngưỡng mở chữ ở ghế đá khi
   `trust_free_at IS NULL` **VÀ** `trust_l2_at IS NULL`; spec §0.1 chỉ nói "chưa từng có chữ tự do". Hệ quả: người đã đạt
   mức 2 trong lúc `CHAT_FREE_TEXT` đang tắt (có `trust_l2_at`, chưa có `trust_free_at`) **không** được nhân đôi ngưỡng ghế
