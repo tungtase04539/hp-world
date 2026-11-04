@@ -1182,12 +1182,12 @@
     {
       "name": "group-route",
       "source": "Project-owned A14F geometry; authored directly for the UI3 sprite.",
-      "sha256": "43943e0402919277e7683d3ae86a5ba07a62c7dd5e202de8c2420d1bcbe28e3e"
+      "sha256": "9f56c935fe330feab7b7523c59f18abefe727f52be0dba70d0febc2bf3d08b3f"
     },
     {
       "name": "clap",
       "source": "Project-owned A14F geometry; authored directly for the UI3 sprite.",
-      "sha256": "4d55ca5e932c0e23e644428dcf389fc0ec4195c1e6f03c3364da9ba884917234"
+      "sha256": "8e00b031f036c3b4398565800b0f9c522d009531ba2fa9f5803d5cc320cbbfa9"
     },
     {
       "name": "chair",
