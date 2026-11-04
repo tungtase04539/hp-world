@@ -263,7 +263,7 @@ async function stationary(){
             if(!o.isMesh||!/traffic|vehicle|veh_/.test(o.name+'/'+o.parent?.name))return;
             if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
             for(let j=0;j<(o.isInstancedMesh?o.count:1);j++){
-              const m=o.matrixWorld.clone();if(o.isInstancedMesh){const i=new T.Matrix4();o.getMatrixAt(j,i);m.multiply(i);}
+              const m=o.matrixWorld.clone();if(o.isInstancedMesh){const i=new T.Matrix4(),a=o.instanceMatrix;if(a.isInterleavedBufferAttribute)i.fromArray(a.data.array,j*a.data.stride+a.offset);else o.getMatrixAt(j,i);m.multiply(i);}
               const b=o.geometry.boundingBox.clone().applyMatrix4(m),p=[];
               for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){const v=new T.Vector3(x,y,z).project(c);if(v.z>0&&v.z<1)p.push([(v.x+1)*640,(1-v.y)*360]);}
               if(p.length)boxes.push([Math.min(...p.map(v=>v[0]))-2,Math.min(...p.map(v=>v[1]))-2,Math.max(...p.map(v=>v[0]))+2,Math.max(...p.map(v=>v[1]))+2]);

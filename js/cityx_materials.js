@@ -86,7 +86,7 @@ export function createCityxMaterials(fabric){
       float pane=mallPaneHash(vec3(bay,floorLevel,vMallSeed));
       float tone=mallPaneHash(vec3(bay+7.,floorLevel+2.,vMallSeed));
       vec3 paneTone=tone<.38?vec3(1.,.82,.60):tone<.73?vec3(1.,.95,.82):vec3(.70,.84,1.);
-      vec3 upperGlow=paneTone*(.04+.04*mallPaneHash(vec3(bay+13.,floorLevel,vMallSeed+11.)))*step(.40,pane);
+      vec3 upperGlow=paneTone*(.085+.055*mallPaneHash(vec3(bay+13.,floorLevel,vMallSeed+11.)))*step(.33,pane);
       vec3 shopGlow=vec3(.12,.102,.075)*(.88+.18*tone);
       vec3 paneGlow=floorLevel<.5?shopGlow:upperGlow;
       vec3 doorGlow=vec3(.11,.085,.056)*(.82+.18*smoothstep(.05,.65,vMallUV.y))*(.95+.05*sin(floor(vMallUV.x*6.)*1.7));

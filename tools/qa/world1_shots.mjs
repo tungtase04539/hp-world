@@ -41,7 +41,7 @@ async function open(t,time,{cityx=false,rain=false,phone=false,override=false,hl
         const state=await pg.evaluate(()=>({url:location.href,ready:!!window.__hp,title:document.title,body:document.body.innerText.slice(-1600)})).catch(e=>({error:e.message}));
         fs.writeFileSync(path.join(out,`startup-t${t}-${time}-${mode}.json`),JSON.stringify({state,startup},null,2));
       },90000);diagnostic.unref();pg.on('close',()=>clearTimeout(diagnostic));
-      if(override)for(const name of ['weatherfx'])await pg.route(`**/js/${name}.js`,route=>route.fulfill({status:200,contentType:'text/javascript',body:execFileSync('git',['show',`${base}:js/${name}.js`])}));
+      if(override||A.has('base-runtime'))for(const name of A.has('base-runtime')?['weatherfx','cityx_materials','lm/kit','lm/dinhhk']:['weatherfx'])await pg.route(`**/js/${name}.js`,route=>route.fulfill({status:200,contentType:'text/javascript',body:execFileSync('git',['show',`${base}:js/${name}.js`])}));
       // CPU arrays normally retire after upload. Retain them only for owner rays.
       if(mode==='slab'||mode==='pale'||phone)await pg.route('**/js/citygen.js',async route=>{
         const response=await route.fetch(),source=await response.text();
@@ -80,19 +80,32 @@ async function install(g){await g.pg.evaluate(()=>{
     let visible=true;for(let p=o;p;p=p.parent)visible&&=p.visible;
     return visible&&material?.visible!==false&&o.layers.test(h._aerialCam.layers);
   };
+  window.__w1Matrix=(o,i,m)=>{
+    const a=o.instanceMatrix;
+    if(a?.isInterleavedBufferAttribute)m.fromArray(a.data.array,i*a.data.stride+a.offset);
+    else o.getMatrixAt(i,m);
+    return m;
+  };
   window.__w1Owner=o=>{
     const names=[];for(let p=o;p;p=p.parent)if(p.name)names.push(p.name);const n=names.join('/');
     return /traffic|vehicle|veh_/.test(n)?'js/traffic*.js / js/models_kit.js':/horizon/.test(n)?'js/horizon_worker.js / js/horizon_city.js':/cityx/.test(n)?'CITYX content / js/cityx_materials.js':/chuahang|chua/.test(n)?'js/lm/chuahang.js':/dinhhk/.test(n)?'js/lm/dinhhk.js':/ground|terrain/.test(n)?'js/world.js / js/terrain.js':/landuse/.test(n)?'js/landuse.js':n;
   };
   window.__w1Ray=(pixels)=>{
     h.scene.updateMatrixWorld(true);const c=h._aerialCam,rc=new T.Raycaster(),objects=[],unavailable=[];
-    h.scene.traverse(o=>{if(o.isMesh){if(o.geometry?.attributes.position?.array)objects.push(o);else unavailable.push(o.name);}});
+    const proxies=[];
+    h.scene.traverse(o=>{if(o.isMesh){if(o.geometry?.attributes.position?.array){
+      if(o.isInstancedMesh&&o.instanceMatrix.isInterleavedBufferAttribute){
+        // Traffic deliberately disables raycast and uses stride-28 matrices.
+        // Standard getMatrixAt reads the wrong offsets for this attribute.
+        for(let i=0;i<o.count;i++){const proxy=new T.Mesh(o.geometry,o.material);proxy.matrixAutoUpdate=false;proxy.matrixWorld.copy(__w1Matrix(o,i,new T.Matrix4()).premultiply(o.matrixWorld));proxy.userData={w1Source:o,instanceId:i};proxies.push(proxy);}
+      }else objects.push(o);
+    }else unavailable.push(o.name);}});
     return {unavailable, rays:pixels.map(([x,y])=>{
       rc.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),c);
-      const hits=rc.intersectObjects(objects,false).slice(0,48).map(hit=>{
-        const o=hit.object,mat=Array.isArray(o.material)?o.material[hit.face?.materialIndex||0]:o.material;
-        let matrix=o.matrixWorld.clone();if(hit.instanceId!==undefined){const m=new T.Matrix4();o.getMatrixAt(hit.instanceId,m);matrix.multiply(m);}
-        return {name:o.name,uuid:o.uuid,parent:o.parent?.name,owner:__w1Owner(o),material:mat?.name||mat?.type,alphaTest:mat?.alphaTest,transparent:mat?.transparent,instanceId:hit.instanceId??null,faceIndex:hit.faceIndex,position:new T.Vector3().setFromMatrixPosition(matrix).toArray(),point:hit.point.toArray(),radius:Math.hypot(hit.point.x,hit.point.z),distance:hit.distance,visible:o.visible,materialVisible:mat?.visible,drawn:__w1Drawn(o,mat)};
+      const hits=rc.intersectObjects(objects.concat(proxies),false).slice(0,48).map(hit=>{
+        const o=hit.object.userData.w1Source||hit.object,instanceId=hit.object.userData.w1Source?hit.object.userData.instanceId:hit.instanceId,mat=Array.isArray(o.material)?o.material[hit.face?.materialIndex||0]:o.material;
+        let matrix=o.matrixWorld.clone();if(instanceId!==undefined)matrix.multiply(__w1Matrix(o,instanceId,new T.Matrix4()));
+        return {name:o.name,uuid:o.uuid,parent:o.parent?.name,owner:__w1Owner(o),material:mat?.name||mat?.type,alphaTest:mat?.alphaTest,transparent:mat?.transparent,instanceId:instanceId??null,faceIndex:hit.faceIndex,position:new T.Vector3().setFromMatrixPosition(matrix).toArray(),point:hit.point.toArray(),radius:Math.hypot(hit.point.x,hit.point.z),distance:hit.distance,visible:o.visible,materialVisible:mat?.visible,drawn:__w1Drawn(o,mat)};
       });
       for(const hit of hits)hit.shaderRejected=hit.name==='sky_dome'?'sky shader writes far depth':hit.name==='horizon_ground'&&hit.radius<1598&&!h.horizonCity?.stats().coreProxy?'terrain fade is zero inside radius 1598 outside core overview':null;
       return {pixel:[x,y],hits,firstDrawn:hits.find(r=>r.drawn&&!r.shaderRejected)||null,backgroundRule:'Object visibility is recorded separately from known sky/terrain shader rejection'};
@@ -105,9 +118,9 @@ async function install(g){await g.pg.evaluate(()=>{
       const geo=o.geometry;if(!geo.boundingBox)geo.computeBoundingBox();if(!geo.boundingBox)return;
       const count=o.isInstancedMesh?o.count:1;
       // Broad-phase bounds avoid expanding distant instance batches on every frame.
-      if(o.isInstancedMesh){if(!o.boundingSphere)o.computeBoundingSphere();if(o.boundingSphere&&o.boundingSphere.clone().applyMatrix4(o.matrixWorld).distanceToPoint(eye)>radius)return;}
+      if(o.isInstancedMesh&&!o.instanceMatrix.isInterleavedBufferAttribute){if(!o.boundingSphere)o.computeBoundingSphere();if(o.boundingSphere&&o.boundingSphere.clone().applyMatrix4(o.matrixWorld).distanceToPoint(eye)>radius)return;}
       for(let i=0;i<count;i++){
-        if(o.isInstancedMesh){o.getMatrixAt(i,m);m.premultiply(o.matrixWorld);}else m.copy(o.matrixWorld);
+        if(o.isInstancedMesh){__w1Matrix(o,i,m);m.premultiply(o.matrixWorld);}else m.copy(o.matrixWorld);
         box.copy(geo.boundingBox).applyMatrix4(m);const distance=box.distanceToPoint(eye);if(distance>radius)continue;
         const mat=Array.isArray(o.material)?o.material[0]:o.material;
         rows.push({name:o.name,parent:o.parent?.name,owner:__w1Owner(o),instanceId:o.isInstancedMesh?i:null,material:mat?.name||mat?.type,visible:o.visible,materialVisible:mat?.visible,drawn:__w1Drawn(o,mat),distance,position:new T.Vector3().setFromMatrixPosition(m).toArray(),min:box.min.toArray(),max:box.max.toArray()});
@@ -257,7 +270,7 @@ async function slab(){
     const g=await open(t,time,{cityx:true});g.time=time;
     try{
       await aim(g,poses.south,13200);let clear=false;
-      for(let i=0;i<40;i++){clear=await g.pg.evaluate(()=>__w1Near(0).vehicles.every(v=>v.distance>=8));if(clear)break;await g.pg.waitForTimeout(250);}
+      for(let i=0;i<40;i++){clear=await g.pg.evaluate(()=>{const n=__w1Near(8);return n.vehicles.every(v=>v.distance>=8)&&!n.meshes.some(m=>m.drawn&&/^traffic_(car|bike)/.test(m.name)&&m.distance<8);});if(clear)break;await g.pg.waitForTimeout(250);}
       if(!clear)await aim(g,{...poses.south,eye:[118,4.2,2333],target:[118,4.5,2410]});
       report.retakes.push(await shot(g,'south-clean',{near:await g.pg.evaluate(()=>__w1Near(8)),...errors(g)}));
       save('slab.json',report);
