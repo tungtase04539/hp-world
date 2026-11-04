@@ -27,18 +27,31 @@ for profile in ['portrait-t1','landscape-t1','pc-t3']:
                 out=Image.new('RGB',(width*2,height+24),(246,240,228));d=ImageDraw.Draw(out)
                 for n,im in enumerate(images):out.paste(im,(n*width,24));d.text((n*width+8,6),['Base RTX','Final RTX'][n],fill=(31,43,45))
                 out.save(quality/(profile+'-'+table+'-'+kind+'-1x.png'),optimize=True)
-                out.resize((out.width*4,out.height*4),Image.Resampling.NEAREST).save(quality/(profile+'-'+table+'-'+kind+'-4x.png'),optimize=True)
-            else:sheet(images,['Base RTX 4060','Final RTX 4060'],profile+'-'+table+'-'+kind+'.png')
+                if profile!='landscape-t1' and kind.startswith('dark'):
+                    out.resize((out.width*4,out.height*4),Image.Resampling.NEAREST).save(quality/(profile+'-'+table+'-'+kind+'-4x.png'),optimize=True)
+            else:sheet(images,['Base RTX 4060','Final RTX 4060'],profile+'-'+table+'-'+kind+'.png',limit=450)
+        files=[root/'raw'/'chess'/rev/'shots'/((('base-' if rev=='base' else '')+profile+'-'+table+'-ao-lease-crop.png')) for rev in ['base','final']]
+        if all(f.exists() for f in files):sheet([Image.open(f) for f in files],['Base AO x0.3','Final AO x0.12'],profile+'-'+table+'-ao.png',limit=700)
+    for hour in [10,21]:
+        files=[root/'raw'/'chess'/rev/'shots'/((('base-' if rev=='base' else '')+profile+'-xiangqi-'+str(hour)+'.png')) for rev in ['base','final']]
+        if all(f.exists() for f in files):sheet([Image.open(f) for f in files],['Base RTX','Final RTX'],profile+'-xiangqi-'+str(hour)+'.png',limit=450)
 for hour in [10,21]:
     for name in ['idle','walk','run']:
         files=[root/'raw'/(rev+'-coach-portrait-'+str(hour)+'-'+name+'.png') for rev in ['base','final']]
         if all(f.exists() for f in files):sheet([Image.open(f).crop((0,120,1170,750)) for f in files],['Base RTX','Final RTX'],'coach-'+str(hour)+'-'+name+'.png',limit=585)
 for rev in ['base','final']:
+    files=[root/'raw'/(rev+'-coach-transition-'+label+'.png') for label in ['idle','touch-0','touch-1','touch-2','touch-3','touch-4','released']]
+    if all(f.exists() for f in files):sheet([Image.open(f).crop((0,100,1170,750)) for f in files],[f.stem.split('transition-')[-1] for f in files],rev+'-coach-transition.png',limit=330,columns=4)
     for profile in ['portrait','landscape','pc']:
         for hour in [10,21]:
             files=[root/'raw'/(rev+'-kite-'+profile+'-'+str(hour)+'-square-r0-f'+str(f)+'.png') for f in [0,6,12,18,24,30,60,90]]
             available=[f for f in files if f.exists()]
             if available:sheet([Image.open(f) for f in available],[f.stem.split('-')[-1]+' (real rAF)' for f in available],rev+'-kite-'+profile+'-'+str(hour)+'.png',limit=260,columns=4)
+            flights=[root/'raw'/(r+'-kite-'+profile+'-'+str(hour)+'-square-flight.png') for r in ['base','final']]
+            if rev=='final' and all(f.exists() for f in flights):sheet([Image.open(f) for f in flights],['Base RTX','Final RTX'],'flight-'+profile+'-'+str(hour)+'.png',limit=450)
+for kind,final in [('chess',root/'raw/chess/final/shots/pc-t3-lake-knights-21.png'),('kite',root/'raw/final-kite-portrait-10-square-flight.png'),('coach-day',root/'raw/final-coach-portrait-10-idle.png'),('coach-night',root/'raw/final-coach-portrait-21-idle.png')]:
+    reference=root/'raw'/('reference-'+kind+'.png')
+    if reference.exists() and final.exists():sheet([Image.open(reference),Image.open(final)],['Design reference','Final RTX 4060'],'reference-'+kind+'.png',limit=650)
 manifest=[{'file':str(p.relative_to(root)),'bytes':p.stat().st_size} for p in quality.glob('*.png')]
 (root/'evidence'/'images.json').write_text(json.dumps(manifest,indent=2))
 print(json.dumps({'images':len(manifest),'bytes':sum(p['bytes'] for p in manifest)}))

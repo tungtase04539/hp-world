@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {openGame,args} from './launch.mjs';
 export const cli=args(),OUT=cli.get('out','C:/Users/Admin/hp-world-work/jobs-out/ACT1');
 export const profiles={portrait:{width:390,height:844,mobile:true,tier:1,dpr:3},landscape:{width:844,height:390,mobile:true,tier:1,dpr:3},pc:{width:1280,height:720,mobile:false,tier:3,dpr:1}};
-export function save(file,data){fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(data,null,2)+'\n');}
+export function save(file,data){fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(data)+'\n');}
 export async function game(profile,hour,extra={}){
   assert.equal(process.env.HPW_GPU,'dgpu');assert.equal(process.env.HPW_GPU_SLOTS,'1');
   const c=profiles[profile],g=await openGame({port:+cli.get('port','18280'),quality:c.tier>=2?'full':'lite',viewport:{width:c.width,height:c.height},mobile:c.mobile,deviceScaleFactor:c.dpr,seed:313,blockServiceWorkers:true,

@@ -11,9 +11,9 @@ for(const tier of [0,1,2,3]){
     await g.pg.waitForFunction(()=>document.getElementById('titleScreen')?.classList.contains('hidden'));await g.pg.evaluate(async()=>{await __hp.board3d.sit('chess-lake',{game:'chess'});});await g.pg.evaluate(()=>document.querySelector('.board3d-hud [data-coach="life.chess.join"]').click());await frames(g.pg,120);
     const stats=await g.pg.evaluate(()=>{
       const total=__hp.board3d.stats(),group=__hp.scene.getObjectByName('Bộ cờ vua gỗ');
-      const rest=[];__hp.scene.traverse(o=>{if(o.visible&&o!==group&&!group.children.includes(o)&&o.isMesh){rest.push(o);o.visible=false;}});
-      const renderer=__hp.renderer,auto=renderer.info.autoReset;renderer.info.autoReset=false;renderer.info.reset();renderer.render(__hp.scene,__hp.camera);const pieces={...renderer.info.render};for(const o of rest)o.visible=true;renderer.info.autoReset=auto;
-      return {total,pieces};
+      group.visible=false;const boardOnly=__hp.board3d.stats();group.visible=true;
+      const pieces={calls:total.calls-boardOnly.calls,triangles:total.triangles-boardOnly.triangles};
+      return {total,boardOnly,pieces};
     });runs.push({tier,...health(g),stats});console.log(JSON.stringify(runs.at(-1)));
   }finally{if(g)await g.close();save(path.join(OUT,'evidence',revision+'-cost.json'),{revision,runs});}
 }

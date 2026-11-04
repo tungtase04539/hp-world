@@ -157,7 +157,7 @@ try{
         await page.evaluate(s=>{__hp.post.AO.persp.strength=s;},strength);await frames(3);
         const {file,png}=await shot(table+'-ao-'+(gpu?['off','lease','repeat'][ai]:(strength===0?'off':strength===.72*.6?'before':'after')));entry.ao.push({strength,file});images.push(png.toString('base64'));save();
       }
-      entry.aoProof=await page.evaluate(probeChessAO,images);
+      entry.aoProof=await page.evaluate(probeChessAO,gpu?{images}:images);
       if(gpu){entry.aoProof.strengths=strengths;entry.aoProof.darkness=entry.aoProof.off-entry.aoProof.before;}
       for(let i=0;i<3;i++){
         const file=entry.ao[i].file.replace('.png','-crop.png');fs.writeFileSync(path.join(out,file),Buffer.from(entry.aoProof.crops[i],'base64'));summary.shots.push(file);entry.ao[i].crop=file;
