@@ -7,17 +7,19 @@ import { TIER } from './device.js';
 import { n1Clip, n1Interval } from './n1_motion.js';
 import { outfitById } from './shared/roleplay.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { n1AssetURL, n2AssetURL, loadN1Asset } from './n1_assets.js';
+import { n1AssetURL, n2AssetURL, n2OutfitURL, n2SharedBodyURL, loadN1Asset } from './n1_assets.js';
 import { applyClubUniform } from './club_cosmetics.js';
 import { riderContacts } from './models_kit.js';
 import { attachHelmet } from './helmet.js';
 
 const templates = new Map();
+const missingOutfits = new Set(), outfitUsers = new WeakMap(), maskedBodies = new WeakMap(), garmentGeometries = new WeakMap();
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const soleVertices = new WeakMap();
+const missingAsset = e => e.status === 404 || e.code === 'ENOENT' || /\b404\b/.test(e.message || '');
 // N1 has wrist joints but no finger joints. A shared, reversible morph curls
 // the distal hand vertices around a 23 mm grip; each actor owns its influence.
-function gripMorph(scene) {
+function gripMorph(scene, skipEmpty = false) {
   scene.updateMatrixWorld(true);
   scene.traverse(m => {
     if (!m.isSkinnedMesh) return;
@@ -40,6 +42,9 @@ function gripMorph(scene) {
         delta[i * 3] += curled.x; delta[i * 3 + 1] += curled.y; delta[i * 3 + 2] += curled.z;
       }
     }
+    // Outfit partitions stop at the wrist. Do not allocate a full float morph
+    // texture for their all-zero grip delta; the shared body's hands still curl.
+    if (skipEmpty && !delta.some(value => value !== 0)) return;
     g.morphTargetsRelative = true;
     const morphs = g.morphAttributes.position || (g.morphAttributes.position = []);
     m.userData.rideGripMorph = morphs.length;
@@ -86,15 +91,36 @@ function skinGL1(m, bones) {
   m.customProgramCacheKey = () => `n1-skin-${size}`;
   return m;
 }
-function loadTemplate(gender, lite, costume = null) {
-  const key = `${gender}/${lite}/${costume ?? "base"}`;
+function loadTemplate(gender, lite, costume = null, split = false) {
+  const sharedBody = !costume && n2SharedBodyURL(gender, lite);
+  const key = costume ? (split ? n2OutfitURL : n2AssetURL)(costume, gender, lite) : sharedBody || n1AssetURL(gender, lite);
   if (!templates.has(key)) {
-    const promise = Promise.resolve().then(() => loadN1Asset(loader, costume ? n2AssetURL(costume, gender, lite) : n1AssetURL(gender, lite))).then((gltf) => {
-      gripMorph(gltf.scene);
+    const promise = Promise.resolve().then(async () => {
+      if (sharedBody) {
+        if (!missingOutfits.has(key)) {
+          try {
+            const gltf = await loadN1Asset(loader, key), spec = gltf.scene.userData.n2SharedBody;
+            if (spec?.version !== 1 || spec.gender !== gender) throw new Error('Invalid N2 shared body metadata');
+            return gltf;
+          } catch (e) { if (!missingAsset(e)) throw e; missingOutfits.add(key); }
+        }
+        return loadN1Asset(loader, n1AssetURL(gender, lite));
+      }
+      return loadN1Asset(loader, key);
+    }).then((gltf) => {
+      if (split) {
+        const spec = gltf.scene.userData.n2Split;
+        if (spec?.version !== 1 || spec.gender !== gender || spec.key !== costume || spec.bodyMask?.version !== 1 ||
+          spec.bodyMask.hiddenRegions !== 63 || !Array.isArray(spec.boneNames) || !Array.isArray(spec.clips) ||
+          spec.bodyMask.threshold !== .3 || spec.bodyMask.identityBones?.join('/') !== 'Head/head_end/headfront/neck/LeftHand/RightHand')
+          throw new Error('Invalid N2 outfit metadata');
+        gltf.n2URL = key;
+      }
+      gripMorph(gltf.scene, split);
       const mats = new Map();
       gltf.scene.traverse((o) => {
         if (!o.isMesh) return;
-        const bones = o.skeleton?.bones.length || 24;
+        const bones = (split ? gltf.scene.userData.n2Split.boneNames.length : o.skeleton?.bones.length) || 24;
         const convert = (m) => {
           if (mats.has(m)) return mats.get(m);
           const out = TIER <= 1 ? new THREE.MeshLambertMaterial({ color: m.color, map: m.map,
@@ -115,11 +141,120 @@ function loadTemplate(gender, lite, costume = null) {
   return templates.get(key);
 }
 
+// Only a missing optional blob selects the legacy actor. Broken geometry, a
+// failed network request or a different rig leaves the currently worn outfit up.
+async function loadAppearance(gender, lite, costume) {
+  if (!costume) return { base: await loadTemplate(gender, lite), outfit: null, shared: true };
+  const url = n2OutfitURL(costume, gender, lite);
+  if (n2SharedBodyURL(gender, lite) && !missingOutfits.has(url)) {
+    let outfit;
+    try {
+      outfit = await loadTemplate(gender, lite, costume, true);
+      const base = await loadTemplate(gender, lite);
+      if (outfit.scene.userData.n2Split.requiresSharedBody && base.scene.userData.n2SharedBody?.version !== 1)
+        throw Object.assign(new Error('N2 shared body is absent at this pin'), { code: 'N2_SHARED_BODY_MISSING' });
+      const names = new Set([...base.animations, ...outfit.animations].map(c => c.name));
+      if (outfit.scene.userData.n2Split.clips.some(name => !names.has(name))) throw new Error('N2 animation missing from shared base');
+      outfitUsers.set(outfit, (outfitUsers.get(outfit) || 0) + 1);
+      return { base, outfit, shared: true };
+    } catch (e) {
+      if (outfit && !(outfitUsers.get(outfit) || 0)) releaseOutfit(outfit);
+      if (!missingAsset(e) && e.code !== 'N2_SHARED_BODY_MISSING') throw e;
+      missingOutfits.add(url);
+    }
+  }
+  return { base: await loadTemplate(gender, lite, costume), outfit: null, shared: false };
+}
+
+function releaseOutfit(template) {
+  if (!template) return;
+  const users = Math.max(0, (outfitUsers.get(template) || 0) - 1); outfitUsers.set(template, users);
+  if (users) return;
+  templates.delete(template.n2URL);
+  const materials = new Set(), textures = new Set(), geometries = new Set(), skeletons = new Set();
+  template.scene.traverse(m => {
+    if (!m.isMesh) return;
+    geometries.add(m.geometry); if (garmentGeometries.has(m.geometry)) geometries.add(garmentGeometries.get(m.geometry));
+    if (m.skeleton) skeletons.add(m.skeleton);
+    for (const material of [m.material, m.customDepthMaterial].flat().filter(Boolean)) {
+      materials.add(material);
+      for (const value of Object.values(material)) if (value?.isTexture) textures.add(value);
+    }
+  });
+  for (const resource of [...materials, ...textures, ...geometries, ...skeletons]) resource.dispose();
+}
+
+function identityGeometry(mesh, mask) {
+  const original = mesh.userData.n2BaseGeometry || mesh.userData.n2OriginalGeometry || mesh.geometry;
+  if (maskedBodies.has(original)) return maskedBodies.get(original);
+  const si = original.attributes.skinIndex, sw = original.attributes.skinWeight, index = original.index;
+  if (!si || !sw || !index) throw new Error('N2 body mask needs indexed N1 skin');
+  const identity = new Set(mask.identityBones), keep = new Uint8Array(si.count), indices = [];
+  for (let i = 0; i < si.count; i++) {
+    let weight = 0;
+    for (let k = 0; k < 4; k++) if (identity.has(mesh.skeleton.bones[si.getComponent(i, k)]?.name)) weight += sw.getComponent(i, k);
+    keep[i] = weight > mask.threshold ? 1 : 0;
+  }
+  for (let i = 0; i < index.count; i += 3) {
+    const a = index.getX(i), b = index.getX(i + 1), c = index.getX(i + 2);
+    if (keep[a] || keep[b] || keep[c]) indices.push(a, b, c);
+  }
+  // Share all vertex/morph buffers; only the small index buffer is different.
+  const geometry = new THREE.BufferGeometry();
+  for (const [name, attribute] of Object.entries(original.attributes)) geometry.setAttribute(name, attribute);
+  geometry.morphAttributes = original.morphAttributes; geometry.morphTargetsRelative = original.morphTargetsRelative;
+  geometry.setIndex(indices); geometry.boundingBox = original.boundingBox; geometry.boundingSphere = original.boundingSphere;
+  maskedBodies.set(original, geometry); return geometry;
+}
+
+function prepareOutfit(root, template) {
+  const spec = template.scene.userData.n2Split, meshes = [], bodies = [];
+  root.updateMatrixWorld(true); template.scene.updateMatrixWorld(true);
+  root.traverse(m => { if (m.isSkinnedMesh && !m.userData.n2Garment) bodies.push(m); });
+  if (!bodies.length) throw new Error('N2 needs a shared N1 body');
+  const skeleton = bodies[0].skeleton;
+  if (skeleton.bones.some(b => !spec.boneNames.includes(b.name))) throw new Error('N2 skeleton differs from N1');
+  template.scene.traverse(source => {
+    if (!source.isSkinnedMesh) return;
+    const mapping = source.skeleton.bones.map(b => skeleton.bones.findIndex(target => target.name === b.name));
+    const attributes = source.geometry.attributes;
+    for (let i = 0; i < attributes.skinIndex.count; i++) for (let c = 0; c < 4; c++)
+      if (attributes.skinWeight.getComponent(i, c) && mapping[attributes.skinIndex.getComponent(i, c)] < 0) throw new Error('N2 clothing skeleton differs');
+    for (let i = 0; i < mapping.length; i++) for (let k = 0; k < 16; k++)
+      if (mapping[i] >= 0 && Math.abs(skeleton.boneInverses[mapping[i]].elements[k] - source.skeleton.boneInverses[i].elements[k]) > 1e-6) throw new Error('N2 bind pose differs');
+    const mesh = source.clone(false);
+    // gltfpack may reorder/prune the garment's joint palette. Remap indices by
+    // bone name once per immutable geometry; weights/bind transforms stay exact.
+    if (mapping.some((v, i) => v !== i)) {
+      if (!garmentGeometries.has(source.geometry)) {
+        const geometry = new THREE.BufferGeometry();
+        geometry.attributes = { ...source.geometry.attributes }; geometry.index = source.geometry.index;
+        geometry.morphAttributes = source.geometry.morphAttributes; geometry.morphTargetsRelative = source.geometry.morphTargetsRelative;
+        const joints = source.geometry.attributes.skinIndex.clone(), weights = source.geometry.attributes.skinWeight;
+        for (let i = 0; i < joints.count; i++) for (let c = 0; c < 4; c++) joints.setComponent(i, c, weights.getComponent(i, c) ? mapping[joints.getComponent(i, c)] : 0);
+        geometry.setAttribute('skinIndex', joints); garmentGeometries.set(source.geometry, geometry);
+      }
+      mesh.geometry = garmentGeometries.get(source.geometry);
+    }
+    mesh.name = 'N2_' + spec.key; mesh.userData.n2Garment = true;
+    mesh.matrix.copy(source.matrixWorld); mesh.matrix.decompose(mesh.position, mesh.quaternion, mesh.scale);
+    mesh.bind(skeleton, source.bindMatrix); mesh.frustumCulled = false;
+    meshes.push(mesh);
+  });
+  if (!meshes.length) throw new Error('N2 has no clothing meshes');
+  const masked = bodies.map(m => [m, identityGeometry(m, spec.bodyMask)]);
+  return { meshes, masked };
+}
+
 // Start parsing a Meshy actor before a rig is put into the scene.  The template
 // cache is shared by the local player, wardrobe previews and remote avatars, so
 // this is a real preload rather than a second fetch.
 export function preloadN1({ gender = 'male', lite = TIER <= 1, costume = null } = {}) {
-  return loadTemplate(gender === 'female' ? 'female' : 'male', !!lite, costume).then(() => true);
+  // The body preload remains shared even on an old pin whose n2s URL is absent.
+  return loadAppearance(gender === 'female' ? 'female' : 'male', !!lite, costume).then(result => {
+    if (result.outfit) outfitUsers.set(result.outfit, (outfitUsers.get(result.outfit) || 1) - 1);
+    return true;
+  });
 }
 // Appearance/LOD changes replace ready. Follow the current request even when
 // an obsolete load settles first (or never settles), within one boot deadline.
@@ -179,6 +314,7 @@ export function makeN1Player(scheme = {}) {
   let clip = 'Idle', speed = 0, seated = false, riding = false, phone = false, waveLeft = 0, elapsed = 0, dead = false;
   let token = 0, lite = TIER <= 1, activeLite = lite, requested = '', activeRequest = '', error = null, transition = null, shadow = true, lastShadow = null;
   let fallback = false, loading = true;
+  let sharedBaseKey = '', baseClips = [], wornTemplate = null, garmentMeshes = [];
   let riderArms = null, riderLegs = null, riderHips = null, rootBaseY = 0;
   let rideRest = [], rideOptions = {}, footRest = [];
   const solePoint = new THREE.Vector3();
@@ -188,6 +324,7 @@ export function makeN1Player(scheme = {}) {
     let lowest = Infinity;
     root.traverse((o) => {
       if (!o.isSkinnedMesh) return;
+      if (o.userData.n2OriginalGeometry) return; // covered N1 soles are not part of the worn silhouette
       const p = o.geometry.attributes.position;
       for (const i of soleSamples(o.geometry)) {
         solePoint.fromBufferAttribute(p, i);
@@ -346,13 +483,38 @@ export function makeN1Player(scheme = {}) {
   // Existing wardrobe meshes and non-Meshy gestures retain their procedural representation.
   // Their bones/props must remain visible until those modes end; default gameplay uses N1.
   const compatibility = () => !!((rig.outfitId() && !costume) || rig.propId() || (rig.emoteId() && rig.emoteId() !== 1));
+  function detachOutfit() {
+    for (const mesh of garmentMeshes) mesh.removeFromParent();
+    garmentMeshes = [];
+    root?.traverse(m => {
+      if (m.userData.n2OriginalGeometry) { m.geometry = m.userData.n2OriginalGeometry; delete m.userData.n2OriginalGeometry; }
+    });
+    releaseOutfit(wornTemplate); wornTemplate = null;
+  }
+  function attachOutfit(template, prepared) {
+    detachOutfit();
+    if (template) {
+      for (const [mesh, geometry] of prepared.masked) { mesh.userData.n2OriginalGeometry = mesh.userData.n2BaseGeometry || mesh.geometry; mesh.geometry = geometry; }
+      garmentMeshes = prepared.meshes; for (const mesh of garmentMeshes) root.add(mesh);
+      wornTemplate = template;
+      const spec = template.scene.userData.n2Split;
+      clips = spec.clips.map(name => THREE.AnimationClip.findByName(template.animations, name) || THREE.AnimationClip.findByName(baseClips, name));
+      if (clips.some(c => !c)) throw new Error('N2 animation missing from shared base');
+    } else clips = baseClips;
+    gripMeshes = []; holdGripMeshes = [];
+    root.traverse(m => { if (m.morphTargetInfluences && m.userData.rideGripMorph !== undefined) { gripMeshes.push(m); holdGripMeshes.push(m); } });
+    lastShadow = null;
+    rig.tris = 0; root.traverse(m => { if (m.isMesh) rig.tris += (m.geometry.index?.count || m.geometry.attributes.position.count) / 3; });
+  }
   function release() {
     clubGeneration++;clubUndo?.();clubUndo=null;
     trafficHelmet?.dispose(); trafficHelmet = null;
     if (!root) return;
+    detachOutfit(); sharedBaseKey = ''; baseClips = [];
     holdPose?.apply(null);holdPose=null;holdGripMeshes=[];
     mixer.stopAllAction(); mixer.uncacheRoot(root); riderArms = riderLegs = riderHips = null;
-    root.traverse((o) => { if (o.isSkinnedMesh) o.skeleton.dispose(); });
+    const skeletons = new Set(); root.traverse((o) => { if (o.isSkinnedMesh) skeletons.add(o.skeleton); });
+    skeletons.forEach(s => s.dispose());
     root.removeFromParent(); root = null; mixer = null; action = null;
   }
   function change(next, once = false) {
@@ -370,18 +532,45 @@ export function makeN1Player(scheme = {}) {
     const key = `${gender}/${lite}/${costume ?? "base"}`;
     if (key === requested) return rig.ready;
     requested = key; loading = true; const mine = ++token, requestedLite = lite;
+    let acquired = null;
     const priorMeshVisible = rig.mesh.visible, priorRootVisible = root?.visible;
     // Never expose the procedural body while a first Meshy request is pending.
     // An already visible Meshy body may remain during an LOD/wardrobe swap.
     rig.mesh.visible = false;
     try {
-      const gltf = await loadTemplate(gender, lite, costume);
-      if (dead || mine !== token) return;
+      const baseKey = n1AssetURL(gender, lite);
+      const appearance = await loadAppearance(gender, lite, costume), gltf = appearance.base;
+      acquired = appearance.outfit;
+      if (dead || mine !== token) { releaseOutfit(acquired); return; }
+      // A same-gender/LOD wardrobe change keeps live bones, mixer phase, held
+      // props and rider IK. Only the clothing and identity index mask change.
+      if (appearance.shared && root && sharedBaseKey === baseKey) {
+        const prepared = acquired ? prepareOutfit(root, acquired) : null;
+        clubGeneration++; clubUndo?.(); clubUndo = null;
+        // Helmet hair compression owns a reversible geometry variant. Rebuild
+        // its rows against the new body mask so mounting cannot unhide clothes.
+        trafficHelmet?.dispose(); trafficHelmet = null;
+        attachOutfit(acquired, prepared); acquired = null;
+        loading = false; error = null; activeRequest = key;
+        rig.mesh.visible = compatibility(); root.visible = !rig.mesh.visible;
+        await updateClub();
+        if (dead || mine !== token) return;
+        trafficHelmet = attachHelmet(rig.group, root.getObjectByName('Head'), { profile: helmetProfile, seed: scheme.helmetSeed });
+        syncHelmet();
+        return;
+      }
       const nextRoot = cloneN1(gltf.scene), nextMixer = new THREE.AnimationMixer(nextRoot);
-      release(); root = nextRoot; clips = gltf.animations; mixer = nextMixer; lastShadow = null; activeLite = requestedLite;
+      if (appearance.shared) nextRoot.traverse(m => { if (m.isSkinnedMesh) m.userData.n2BaseGeometry = m.geometry; });
+      let prepared;
+      try { prepared = acquired ? prepareOutfit(nextRoot, acquired) : null; }
+      catch (e) { const skeletons = new Set(); nextRoot.traverse(m => { if (m.skeleton) skeletons.add(m.skeleton); }); skeletons.forEach(s => s.dispose()); throw e; }
+      release(); root = nextRoot; clips = gltf.animations; baseClips = gltf.animations;
+      sharedBaseKey = appearance.shared ? baseKey : '';
+      mixer = nextMixer; lastShadow = null; activeLite = requestedLite;
+      attachOutfit(acquired, prepared); acquired = null;
       root.name = 'N1_' + gender; rig.group.add(root);
-      // N2 costume templates are Meshy actors too; they replace the body only
-      // after the complete template has parsed.
+      // Both shared outfits and the legacy 404 fallback become visible only
+      // after the complete template has parsed and the body mask is ready.
       const useProcedural = compatibility();
       rig.mesh.visible = useProcedural;
       root.visible = !useProcedural;
@@ -399,6 +588,7 @@ export function makeN1Player(scheme = {}) {
       if (riderArms.some(pair => pair.some(b => !b))) riderArms = null;
       riderLegs = ['Left', 'Right'].map((s, i) => [root.getObjectByName(s + 'UpLeg'), root.getObjectByName(s + 'Leg'), root.getObjectByName(s + 'Foot'), i ? -1 : 1]);
       if (riderLegs.some(pair => pair.some(b => !b))) riderLegs = null;
+      holdGripMeshes = [];
       root.traverse(mesh=>{if(mesh.morphTargetInfluences&&mesh.userData.rideGripMorph!==undefined)holdGripMeshes.push(mesh);});
       if(riderArms){
         const chains=riderArms.map(([arm,fore,wrist,side])=>{const tip=new THREE.Object3D();tip.position.y=.065/wrist.getWorldScale(new THREE.Vector3()).y;wrist.add(tip);return {arm,fore,wrist,tip,side};});
@@ -413,6 +603,7 @@ export function makeN1Player(scheme = {}) {
       root.traverse((o) => { if (o.isMesh) rig.tris += (o.geometry.index?.count || o.geometry.attributes.position.count) / 3; });
       change(riding ? 'Idle' : n1Clip({ speed, seated, phone, wave: waveLeft > 0 }));
     } catch (e) {
+      releaseOutfit(acquired);
       if (mine !== token || dead) return;
       loading = false; error = String(e.message || e); requested = '';
       // A working Meshy actor survives a failed LOD or wardrobe refresh.  If
@@ -423,7 +614,7 @@ export function makeN1Player(scheme = {}) {
     }
   }
   rig.setOutfit = id => {
-    if (rig.outfitId() === id) return true;
+    if (rig.outfitId() === id) { if (error && !loading) rig.ready = request(); return true; }
     if (!oldOutfit(id)) return false;
     costume = outfitById(id)?.n2 ?? null;
     rig.ready = request(); return true;
