@@ -27,12 +27,12 @@ export function rainParticleSpec(tier = TIER) {
     float lamp=0.;
     ${tier>=2 ? `for(int i=0;i<4;i++){vec3 delta=p-uLamps[i].xyz;lamp=max(lamp,(1.-smoothstep(16.,144.,dot(delta,delta)))*uLamps[i].w);}` : ''}
     vRainLight=uLightColor+vec3(.24,.19,.12)*lamp*uNight;
-    gl_PointSize=aSplash>.5?clamp(mix(28.,95.,min(1.,vPhase/.36))/depth,2.,10.):clamp(mix(100.,260.,uRain)/depth,1.2,24.)*mix(.65,1.,depthFade); }`,
-    fragmentShader:`uniform sampler2D uRoof; uniform float uRain,uFloorBase; varying float vAlpha,vSplash,vPhase,vSplashSquash; varying vec2 vRoofUV; varying float vHeight; varying vec3 vRainLight;
+    gl_PointSize=aSplash>.5?clamp(mix(28.,95.,min(1.,vPhase/.36))/depth,2.,10.):clamp(mix(100.,260.,uRain)/depth,1.2,24.)*mix(.65,1.,depthFade)*${tier<=1?'1.45':'1.'}; }`,
+    fragmentShader:`uniform sampler2D uRoof; uniform float uRain,uFloorBase,uNight; varying float vAlpha,vSplash,vPhase,vSplashSquash; varying vec2 vRoofUV; varying float vHeight; varying vec3 vRainLight;
     void main(){float roof=texture2D(uRoof,vRoofUV).r;if(roof>.998||vHeight<uFloorBase+roof*63.75-.02)discard; vec2 p=gl_PointCoord-.5;
     float a=(1.-smoothstep(mix(.012,.02,uRain),mix(.045,.075,uRain),abs(p.x+p.y*.12)))*(1.-smoothstep(.22,.5,abs(p.y)));
     if(vSplash>.5){p.y/=vSplashSquash;a=(1.-smoothstep(.035,.13,abs(length(p)-mix(.08,.4,min(1.,vPhase/.36)))))*.6;}
-    gl_FragColor=vec4(vRainLight,a*vAlpha*${tier<=1?'.85':'.48'});
+    gl_FragColor=vec4(vRainLight,a*vAlpha*${tier<=1?'.85':'mix(.85,.48,uNight)'});
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
     }`};
