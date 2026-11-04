@@ -143,6 +143,7 @@ export function createHorizonCity(scene,world) {
     }catch(e){startupFailed(e.message);}
   }
   function update(camera,night=0,dt=0) {
+    cityxHandoff?.setView?.(camera.position,enabled&&manifest&&ground?TIER:-1);
     if(!started&&attempts>0&&attempts<3&&performance.now()>=retryAt)void start();
     if(!manifest||!ground)return;nightU.value=night;
     const distant=camera.position.y>1200;
