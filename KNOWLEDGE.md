@@ -10795,3 +10795,7 @@ CITYX dùng lưới 450 m; cờ URL `cityx=1` mới bật. `js/cityx_policy.js` 
 ## ASSET1-B2 - engraved stamp album (2026-11-05)
 
 - Map tour stamp IDs explicitly: opera/quanhoa/lechan/tambac/chosat/port use CDE opera/quanhoa/lechan/lake/market/port images. Breakfast keeps the bowl icon despite sharing the opera landmark. Tile and selected detail share the same renderer. Collected images stay full colour; uncollected images use grayscale and 0.62 opacity. Scoped tour-stamps CSS avoids the quest book float. The phone registration line, UI copy and phone modules remain unchanged. Three new fake-DOM scenarios fail on base and pass after, plus the existing manual-stamp interaction test. Real-GPU capture pairs are recorded externally.
+
+## ASSET1-B3 - taxi UI artwork regeneration (2026-11-05)
+
+- Run node tools/uikit_taxi_art.mjs <A4/svg/job_taxi_color.svg> with sharp 0.35.5 from server dependencies. Each 64/128/256 output starts from the vector at target density; PNG max compression and lossless WebP preserve transparency. Two builds are byte-identical. Only the six taxi derivatives and C_job_taxi origin/source/tool records change; other provenance blocks retain their bytes. The master is Claude Design original artwork dated 31/10/2026. Host contact sheet is jobs-out/ASSET1/evidence/quality/B3-taxi-contact.png.
