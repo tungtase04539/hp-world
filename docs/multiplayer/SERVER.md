@@ -328,6 +328,14 @@ qua mạng. (Trước khi tối ưu AOI — sort toàn bộ ứng viên mỗi sn
   `corrections_total{reason}`, `kicks_total{reason}`, `rate_dropped_total`, `chat_delivered_total`, `hello_total{r}`,
   `auth_total{r}`, `join_total{r}`, `persist_flush_ms`, `persist_rows_total`, `session_{join,end}_total`.
 
+**Lưu khi tắt (J6).** Chặn kết nối mới, chốt phiên rồi fsync JSONL `DATA_DIR/persist-spool.jsonl` trước khi retry DB
+có backoff trong tối đa 4 s. Thành công xoá spool; nếu DB lỗi hoặc treo, lần khởi động sau phát lại trước khi mở cổng.
+Migration `213_persist_flush_watermarks.sql` ghi watermark writer/sequence trong cùng transaction với `flushRows`, chống
+cộng trùng sau COMMIT mất ACK hoặc replay lặp; gộp theo tài khoản/ngày VN và vị trí mới nhất. Dòng hỏng được chuyển sang
+`persist-quarantine.jsonl` để điều tra, không chặn các lô hợp lệ. File dữ liệu chỉ chứa lô game, mode 0600 trên POSIX;
+Windows dùng ACL thư mục. `DATA_DIR` phải là volume bền, riêng tư và còn chỗ; lỗi ổ/volume hoặc SIGKILL trước khi ghi
+spool không thể bảo đảm không mất dữ liệu. Hàng chờ RAM không tự vứt hàng khi mất DB kéo dài nên cần giám sát tài nguyên.
+
 ## 3. An toàn chat, quản trị, cảnh báo (S3, 15/10/2026)
 
 "Chat gõ tự do, kiểm soát chặt" (SPEC §3.3) + trang quản trị chỉ mở trên máy chủ + cảnh báo Telegram.
@@ -1631,9 +1639,9 @@ THỂ OK — 0 lỗi JS", `mp2_nonet` full + lite (0 request lạ, 0 WebSocket, 
 | Giao diện (G6) | `body.touch` (input.js); chat tablet tránh joystick; nút tên chat vùng chạm ≥ 32 px; bảng tên thử trong-màn-hình dọc bất đối xứng | `mp_mobile_hud` 33/33, `tests/net/nametags` |
 | Vận hành (G7) | `ensureEnvFile` không sinh lại `DB_PASSWORD` khi `.env` đã có bí mật khác (thoát hiểm `HPWORLD_ALLOW_DB_PASSWORD_REGENERATE=1` + xoá volume) | `ops_env_db_password` |
 
-**Còn mở sau đợt này.** (1) `server/bots/lib/bot.mjs _rejoin` vẫn giữ vị trí ≤ `REJOIN_SNAP_M` khi takeover (client đã snap > 0,5 m).
+**Còn mở sau đợt này.** (1) `server/bots/lib/bot.mjs _rejoin` đã đồng bộ ngưỡng 0,5 m trong J6.
 (2) Xô truyền tải `s.bChat` của gateway (2 tin/s) bỏ dòng TRƯỚC `chat.handle` → dòng tự hại khi spam quá nhanh không có SUPPORT_LINE.
-(3) ipad/ipadpro: `#touchButtons` đè `#minimap` góc phải dưới. (4) Flush lúc tắt máy chủ mà lỗi DB thì hàng vẫn mất.
+(3) ipad/ipadpro: `#touchButtons` đè `#minimap` góc phải dưới. (4) Flush khi tắt đã có spool/replay trong J6 (xem §2).
 (5) `#mpServerOld` dùng style nội tuyến chép từ `#mpReload` — nên chuyển vào css. (6) Tách không đều `s ex`, `j av`, `x xx` vẫn lọt (như dot3).
 
 ---

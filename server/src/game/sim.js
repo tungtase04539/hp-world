@@ -19,6 +19,7 @@ import { AoiFrame, aoiStep, levelParams, takeNames } from './aoi.js';
 import { encodeFrame, encodeNamesFor } from './encoder.js';
 import { DegradeLadder } from './degrade.js';
 import { SESSION } from './session.js';
+import { removePersistSpool, writePersistSpool } from './persist.js';
 
 // Diagnostic: HP_DEBUG_LONG_TICK_MS=30 logs every tick longer than 30 ms with its anatomy (snapshots, ms in AOI vs
 // send) — how the integration found that slow ticks on the owner's PC carry the same work as normal ones.
@@ -197,6 +198,9 @@ export function createSim({ sessions, metrics, log, bus, now, tickHz = 20, snapH
 export function register(app) {
   const log = app.log.child({ mod: 'sim' });
   let loop = null, sim = null;
+  let closing = false;
+  app.ws?.guard?.(() => closing ? { status: 503, reason: 'shutdown' } : null);
+  app.bus.on('stop', () => { closing = true; if (app.has('queue')) app.get('queue').setBlocked(true); });
   const get = () => {
     if (!sim) {
       sim = createSim({
@@ -259,8 +263,27 @@ export function register(app) {
     if (sim) sim.cancel();
     if (!app.has('sessions')) return;
     const sessions = app.get('sessions');
-    for (const s of sessions.byAccount.values()) s.dirty = s.dirty || s.ready;
-    await sessions.flush();
+    sessions.prepareShutdown();
+    const batches = sessions.pendingPersistBatches();
+    if (!batches.length) { sessions.stopped = true; return; }
+    const dataDir = app.paths?.dataDir ?? app.config.dataDir;
+    writePersistSpool(dataDir, batches);
+    const deadline = performance.now() + 4000;
+    const backoff = [100, 250, 500, 1000];
+    for (let attempt = 0; attempt <= backoff.length; attempt++) {
+      const remaining = deadline - performance.now();
+      if (remaining <= 0) break;
+      let timer;
+      const completed = await Promise.race([
+        sessions.flushPending().then(() => true),
+        new Promise((resolve) => { timer = setTimeout(() => resolve(false), remaining); }),
+      ]);
+      clearTimeout(timer);
+      if (!completed || !sessions.pendingPersistCount) break;
+      if (attempt < backoff.length) await new Promise((resolve) => setTimeout(resolve, Math.min(backoff[attempt], Math.max(0, deadline - performance.now()))));
+    }
+    if (!sessions.pendingPersistCount) removePersistSpool(dataDir);
+    else log.warn('persist shutdown spooled', { batches: batches.length, pending: sessions.pendingPersistCount });
     sessions.stopped = true;
   });
 }

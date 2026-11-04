@@ -1,4 +1,7 @@
 import { withN1Gender } from '../../../js/shared/n1.js';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 // game/persist.js — OWNER: S2. Character persistence (pos, appearance 8 B, display name) and playtime_daily.
 // Dirty characters are flushed every 2 s in ONE statement (jsonb_to_recordset), on disconnect and on shutdown.
 // Play time: seconds accumulate per session while it is active; each flush adds them to accounts.play_seconds and
@@ -12,6 +15,114 @@ import { withRoleplay, outfitById, propById } from '../../../js/shared/roleplay.
 
 export const VN_OFFSET_MS = 7 * 3600 * 1000;
 export const vnDay = (t = Date.now()) => new Date(t + VN_OFFSET_MS).toISOString().slice(0, 10);
+
+export function mergePersistRows(rows, now = Date.now()) {
+  const merged = new Map();
+  const positions = new Map();
+  for (const source of rows) {
+    const day = source.day || vnDay(now);
+    const key = `${source.accountId}\u0000${day}`;
+    if (source.x !== undefined) {
+      const previous = positions.get(source.accountId);
+      if (previous) { delete previous.x; delete previous.z; delete previous.y; delete previous.yaw; delete previous.cell; }
+    }
+    let row = merged.get(key);
+    if (!row) { row = { ...source, day, idle: source.idle || 0 }; merged.set(key, row); }
+    else {
+      row.play += source.play;
+      row.idle += source.idle || 0;
+      if (source.x !== undefined) Object.assign(row, { x: source.x, z: source.z, y: source.y, yaw: source.yaw, cell: source.cell });
+    }
+    if (source.x !== undefined) positions.set(source.accountId, row);
+  }
+  return [...merged.values()];
+}
+
+const SPOOL = 'persist-spool.jsonl';
+const QUARANTINE = 'persist-quarantine.jsonl';
+const digest = (batch) => crypto.createHash('sha256').update(JSON.stringify(batch)).digest('hex');
+
+function syncDirectory(dir) {
+  let fd;
+  try {
+    fd = fs.openSync(dir, 'r');
+    fs.fsyncSync(fd);
+  } catch (error) {
+    if (process.platform !== 'win32') throw error;
+  } finally { if (fd !== undefined) fs.closeSync(fd); }
+}
+
+function validBatch(batch) {
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  return batch && uuid.test(batch.writerId) && Number.isSafeInteger(batch.sequence) && batch.sequence > 0
+    && Array.isArray(batch.rows) && batch.rows.length > 0 && batch.rows.every((row) => row && uuid.test(row.accountId)
+      && /^\d{4}-\d{2}-\d{2}$/.test(row.day) && Number.isSafeInteger(row.play) && row.play >= 0
+      && Number.isSafeInteger(row.idle) && row.idle >= 0
+      && (row.x === undefined || [row.x, row.z, row.y, row.yaw].every(Number.isFinite))
+      && (row.cell === undefined || row.cell === null || Number.isInteger(row.cell)));
+}
+
+export function writePersistSpool(dataDir, batches) {
+  if (!batches.length) return;
+  fs.mkdirSync(dataDir, { recursive: true, mode: 0o700 });
+  const target = path.join(dataDir, SPOOL);
+  const temporary = path.join(dataDir, `.persist-${crypto.randomUUID()}.tmp`);
+  const contents = batches.map((batch) => JSON.stringify({ batch, checksum: digest(batch) })).join('\n') + '\n';
+  let fd;
+  try {
+    fd = fs.openSync(temporary, 'wx', 0o600);
+    fs.writeFileSync(fd, contents, 'utf8');
+    fs.fsyncSync(fd);
+    fs.closeSync(fd); fd = undefined;
+    fs.linkSync(temporary, target);
+    fs.unlinkSync(temporary);
+    syncDirectory(dataDir);
+  } catch (error) {
+    if (fd !== undefined) fs.closeSync(fd);
+    try { fs.unlinkSync(temporary); } catch {}
+    throw error;
+  }
+}
+
+export function removePersistSpool(dataDir) {
+  try { fs.unlinkSync(path.join(dataDir, SPOOL)); }
+  catch (error) { if (error.code !== 'ENOENT') throw error; }
+  syncDirectory(dataDir);
+}
+
+export async function replayPersistSpool(db, dataDir, log) {
+  let names;
+  try { names = fs.readdirSync(dataDir).filter((name) => name === SPOOL || /^\.persist-[0-9a-f-]{36}\.tmp$/i.test(name)).sort(); }
+  catch (error) { if (error.code === 'ENOENT') return; throw error; }
+  if (!names.length) return;
+  const batches = [], corrupt = [];
+  for (const name of names) {
+    const contents = fs.readFileSync(path.join(dataDir, name), 'utf8');
+    for (const line of contents.split('\n')) {
+      if (!line) continue;
+      try {
+        const record = JSON.parse(line);
+        if (!validBatch(record.batch) || record.checksum !== digest(record.batch)) throw new Error('invalid spool record');
+        batches.push(record.batch);
+      } catch { corrupt.push(line); }
+    }
+  }
+  if (corrupt.length) {
+    const fd = fs.openSync(path.join(dataDir, QUARANTINE), 'a', 0o600);
+    try { fs.writeFileSync(fd, corrupt.join('\n') + '\n', 'utf8'); fs.fsyncSync(fd); }
+    finally { fs.closeSync(fd); }
+    syncDirectory(dataDir);
+    log?.warn('persist spool quarantined', { lines: corrupt.length });
+  }
+  batches.sort((left, right) => left.writerId.localeCompare(right.writerId) || left.sequence - right.sequence);
+  for (const batch of batches) await flushRows(db, batch.rows, Date.now(), [batch]);
+  for (const name of names) {
+    try { fs.unlinkSync(path.join(dataDir, name)); }
+    catch (error) { if (error.code !== 'ENOENT') throw error; }
+  }
+  syncDirectory(dataDir);
+  log?.info('persist spool replayed', { batches: batches.length, quarantined: corrupt.length });
+}
 
 // → {account: {id, kind, status, play_seconds, idle_seconds, age_band, created_at, last_seen,
 //              trust_since, trust_cap, trust_l1_at, trust_l2_at, trust_free_at, last_play_at}, character: {...} | null} | null
@@ -65,11 +176,41 @@ export async function saveRoleplay(db, accountId, outfit, prop, expectedRevision
 // that day's playtime_daily row whatever the wall clock says at write time — a flush queued just before 00:00 VN and
 // landing just after can no longer bill yesterday's seconds to today. A row without `day` (older callers/tests)
 // falls back to the write-time Vietnam day.
-export async function flushRows(db, rows, now = Date.now()) {
+export async function flushRows(db, rows, now = Date.now(), batches = null) {
   if (!rows.length) return 0;
-  const pos = rows.filter((r) => r.x !== undefined);
-  const play = rows.filter((r) => r.play >= 1 || (Number(r.idle ?? r.idle_seconds) || 0) >= 1);
-  await db.tx(async (q) => {
+  return db.tx(async (q) => {
+    if (batches && (db.driver === 'pg' || db.driver === 'pglite')) {
+      const writers = new Map();
+      for (const batch of batches) {
+        if (!writers.has(batch.writerId)) writers.set(batch.writerId, []);
+        writers.get(batch.writerId).push(batch);
+      }
+      const fresh = new Set();
+      for (const [writerId, group] of [...writers].sort(([left], [right]) => left.localeCompare(right))) {
+        await q.query(`INSERT INTO persist_flush_watermarks (writer_id, sequence) VALUES ($1, 0)
+          ON CONFLICT (writer_id) DO NOTHING`, [writerId]);
+        const state = await q.one('SELECT sequence, missing FROM persist_flush_watermarks WHERE writer_id = $1 FOR UPDATE', [writerId]);
+        let newest = Number(state.sequence);
+        const missing = new Set(state.missing.map(Number));
+        let changed = false;
+        for (const batch of group.sort((left, right) => left.sequence - right.sequence)) {
+          if (batch.sequence <= newest) {
+            if (missing.delete(batch.sequence)) { fresh.add(batch); changed = true; }
+            continue;
+          }
+          if (batch.sequence - newest > 100000) throw new Error('persist sequence gap too large');
+          for (let sequence = newest + 1; sequence < batch.sequence; sequence++) missing.add(sequence);
+          newest = batch.sequence;
+          fresh.add(batch);
+          changed = true;
+        }
+        if (changed) await q.query('UPDATE persist_flush_watermarks SET sequence = $2, missing = $3::jsonb WHERE writer_id = $1',
+          [writerId, newest, JSON.stringify([...missing].sort((left, right) => left - right))]);
+      }
+      rows = mergePersistRows(batches.filter((batch) => fresh.has(batch)).flatMap((batch) => batch.rows), now);
+    }
+    const pos = rows.filter((r) => r.x !== undefined);
+    const play = rows.filter((r) => r.play >= 1 || (Number(r.idle ?? r.idle_seconds) || 0) >= 1);
     if (pos.length) {
       await q.query(
         `UPDATE characters c SET pos_x = v.x, pos_z = v.z, pos_y = v.y, yaw = v.yaw, cell = v.cell,
@@ -117,6 +258,6 @@ export async function flushRows(db, rows, now = Date.now()) {
                 last_seen = now(), last_play_at = now()
            FROM jsonb_to_recordset($1::jsonb) AS v(id uuid, s integer, i integer) WHERE a.id = v.id AND a.status <> 'deleted'`, [acc]);
     }
+    return rows.length;
   });
-  return rows.length;
 }

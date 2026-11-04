@@ -16,12 +16,13 @@
 //   flush() → Promise<number>   write dirty characters + play time now
 //   world                        the World (entities, grid) — read-only for other modules
 import { Writer, encodeSystem, encodeChatS } from '../../../js/shared/codec.js';
+import crypto from 'node:crypto';
 import { SYS, KICK_REASON, CLOSE, CHANNEL, PROTO_VERSION } from '../../../js/shared/protocol.js';
 import { NET, RATE, SFLAG, TICK_HZ, SNAP_HZ } from '../../../js/shared/constants.js';
 import { World } from './world.js';
 import { AoiState } from './aoi.js';
 import { TokenBucket } from './ratelimit.js';
-import { flushRows, vnDay } from './persist.js';
+import { flushRows, mergePersistRows, replayPersistSpool, vnDay } from './persist.js';
 import { trustFor } from '../../../js/shared/trust.js';
 
 export const SESSION = Object.freeze({
@@ -103,57 +104,16 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
   const active = [];             // sessions receiving snapshots (swap-remove via s._ai)
   const w = new Writer(2048);
   const ended = [];              // persistence rows of sessions that ended since the last flush
-  // Rows are built (and playAcc/dirty cleared) when a flush starts; if the write fails they wait here
-  // until the next flush writes them first. At most one row per (account, Vietnam day) keeps duplicate ids out of
-  // each `UPDATE … FROM jsonb_to_recordset` statement (PostgreSQL would pick one source row arbitrarily).
-  const RETRY_MAX = 10000;       // bounded so a long DB outage cannot grow memory without limit
-  // R-2: rows are keyed by ACCOUNT + VIETNAM DAY. Two days of one account are two rows (their seconds are never
-  // summed), while a second row of the same day merges as before (play sums, the newest position wins).
-  const dayOf = (r) => r.day || vnDay(now());
-  const rowKey = (r) => `${r.accountId}\u0000${dayOf(r)}`;
-  let retry = new Map();         // rowKey → row: play summed per day, newest position kept
+  const writerId = crypto.randomUUID();
+  let sequence = 0;
+  const pending = [];
   let failing = false;           // a failure streak logs once; a successful flush resets it
-  let overflowLogged = false;
   let phaseRR = 0;
   let flushing = Promise.resolve(0);
   // The Vietnam day the whole seconds sitting in playAcc were earned in. Advanced by sweep() (and by flush(), so a
   // flush that beats the next sweep cannot bill pre-midnight seconds to the new day).
   let playDay = vnDay(now());
 
-  // merge row r (newer) into a Map keyed by accountId + day: play sums per day, the newest position wins.
-  function mergeRow(map, r) {
-    const key = rowKey(r);
-    const old = map.get(key);
-    if (!old) {
-      // The position follows the NEWEST row: one account must appear at most once in the position UPDATE … FROM
-      // jsonb_to_recordset (PostgreSQL would otherwise pick a source row arbitrarily). Yesterday's row stays a
-      // play-only row, today's carries the avatar.
-      if (r.x !== undefined) {
-        for (const o of map.values()) {
-          if (o.accountId === r.accountId && o.x !== undefined) {
-            delete o.x; delete o.z; delete o.y; delete o.yaw; delete o.cell;
-          }
-        }
-      }
-      map.set(key, { ...r, idle: r.idle || 0, day: dayOf(r) });
-      return;
-    }
-    old.play += r.play;
-    old.idle = (old.idle || 0) + (r.idle || 0);
-    if (r.x !== undefined) { old.x = r.x; old.z = r.z; old.y = r.y; old.yaw = r.yaw; old.cell = r.cell; }
-  }
-  // put the rows of a failed write back, dropping the oldest (account, day) when the queue is full
-  function requeue(rows) {
-    for (const r of rows) {
-      const key = rowKey(r);
-      if (retry.has(key)) { mergeRow(retry, r); continue; }
-      if (retry.size >= RETRY_MAX) {
-        retry.delete(retry.keys().next().value);
-        if (!overflowLogged) { log.error('persist retry queue full; dropping the oldest row', { max: RETRY_MAX }); overflowLogged = true; }
-      }
-      retry.set(key, { ...r, idle: r.idle || 0, day: dayOf(r) });
-    }
-  }
   // 00:00 VN while sessions are playing: the whole seconds accumulated in playAcc were EARNED before midnight, so
   // they are queued as a row stamped with the OLD day (exactly like an `ended` row) before the new day's seconds are
   // added. Every session is visited (a just-taken-over/welcomed one may still hold unflushed whole seconds).
@@ -306,7 +266,7 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
       if (s.state === 'closed') return;
       mgr.unsetActive(s);
       const wasReady = s.ready;
-      ended.push(mgr._row(s, true));
+      if (!mgr.shuttingDown) ended.push(mgr._row(s, true));
       s.state = 'closed';
       if (s.conn) { const c = s.conn; s.conn = null; if (c.data) c.data.session = null; }
       world.destroy(s.entity, Date.now());
@@ -397,11 +357,7 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
       s.dirty = false;
       return row;
     },
-    // write dirty characters + play time. only: list of sessions (disconnect) or undefined = all dirty
-    flush(only) {
-      if (mgr.stopped) return flushing;     // shutdown: the final flush already ran, the DB is closing
-      // R-2: a flush can run between 00:00 and the next sweep; roll the day here too so the last pre-midnight chunk
-      // is queued for yesterday before _row() takes today's stamp.
+    collectPersistRows(only) {
       mgr.accountPlayTime();
       const rows = ended.splice(0);
       const list = only || byAccount.values();
@@ -410,24 +366,42 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
         if (s.dirty || s.playAcc >= 1) rows.push(mgr._row(s, false));
       }
       const useful = rows.filter((r) => r.x !== undefined || r.play >= 1 || r.idle >= 1);
-      if (!useful.length && !retry.size) return flushing;
+      if (useful.length) pending.push({ writerId, sequence: ++sequence, rows: mergePersistRows(useful, now()) });
+    },
+    prepareShutdown() {
+      if (mgr.shuttingDown) return;
+      mgr.accountPlayTime();
+      for (const session of byAccount.values()) {
+        mgr.unsetActive(session);
+        session.dirty = session.dirty || session.ready;
+      }
+      mgr.collectPersistRows();
+      mgr.shuttingDown = true;
+      for (const session of byAccount.values()) session.conn?.close?.(1001, 'shutdown');
+    },
+    pendingPersistBatches() { return pending.map((batch) => ({ ...batch, rows: batch.rows.map((row) => ({ ...row })) })); },
+    get pendingPersistCount() { return pending.length; },
+    flush(only) {
+      if (mgr.stopped || mgr.shuttingDown) return flushing;
+      mgr.collectPersistRows(only);
+      return mgr.flushPending();
+    },
+    flushPending() {
+      if (!pending.length) return flushing;
       flushing = flushing.then(async () => {
-        // rows of a failed write go first; this flush's rows are newer, so their position wins
-        const batch = new Map();
-        for (const r of retry.values()) mergeRow(batch, r);
-        for (const r of useful) mergeRow(batch, r);
-        retry = new Map();                  // claimed by this write; restored below if it fails
-        const out = [...batch.values()];
+        const claimed = pending.slice();
+        if (!claimed.length) return 0;
+        const out = mergePersistRows(claimed.flatMap((batch) => batch.rows), now());
         const t0 = performance.now();
         try {
-          await flushRows(db, out);
+          await flushRows(db, out, now(), claimed);
+          pending.splice(0, claimed.length);
           mFlushRows.inc(out.length);
           if (failing) log.info('persist flush recovered', { rows: out.length });
-          failing = false; overflowLogged = false;
+          failing = false;
           return out.length;
         } catch (e) {
-          requeue(out);
-          if (!failing) log.error('persist flush failed', { err: e, rows: out.length, retry: retry.size });
+          if (!failing) log.error('persist flush failed', { err: e, rows: out.length, retry: pending.length });
           failing = true;
           return 0;
         } finally { mFlush.observe(performance.now() - t0); }
@@ -440,7 +414,8 @@ export function createSessions({ log, metrics, bus, db, now = () => performance.
   return mgr;
 }
 
-export function register(app) {
+export async function register(app) {
+  await replayPersistSpool(app.db, app.paths?.dataDir ?? app.config.dataDir, app.log.child({ mod: 'sessions' }));
   const has = (n) => (app.has(n) ? app.get(n) : null);
   const sessions = createSessions({
     log: app.log.child({ mod: 'sessions' }), metrics: app.metrics, bus: app.bus, db: app.db, now: app.nowMs,
