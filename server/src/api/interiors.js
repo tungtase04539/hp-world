@@ -17,6 +17,7 @@ export function register(app){
  const blocked=(a,b)=>app.get('social').blocked(a,b);
  app.http.post('/v1/interiors',safe(async req=>{
   const id=await identity(req),r=await rooms.command(id,req.json),s=session(id);
+  if(req.json?.action==='poll')req.anticheat={passive:true};
   if(s?.entity&&(r.roomId||r.left)){s.entity.homeOwner=r.roomId||s.entity.homeOwner;s.entity.homeUntil=r.left?0:Date.now()+15000;}
   if(r.people){const me=r.people.find(p=>p.account_id===id);r.people=r.people.filter(p=>!blocked(id,p.account_id));const rows=await app.db.query('SELECT payload FROM game.interior_messages WHERE room_id=$1 AND expires_at>now() ORDER BY id DESC LIMIT 30',[r.roomId]);r.messages=rows.rows.map(m=>m.payload).reverse().filter(m=>m.recipients.includes(id)&&m.cell===me.cell&&Math.hypot(m.x-me.x,m.z-me.z)<=6&&(m.from===id||presetId(m.text)>0||s?.trust?.caps?.readFree)&&!blocked(id,m.from));}
   if(['join','leave','move','buy','play','use','hq_layout','hq_invite','hq_revoke'].includes(req.json?.action))active(id);

@@ -21,6 +21,7 @@ export function register(app){
   const account=await identity(req),body=req.json;
   if(!body||Object.keys(body).length!==1||!ids.has(body.id))throw httpError(400,'bad_request');
   await app.db.query('INSERT INTO tour_stamps(account_id,stamp_id) VALUES($1,$2) ON CONFLICT DO NOTHING',[account,body.id]);
+  req.anticheat={objectId:body.id};
   return read(account);
  },{bodyLimit:256});
 }

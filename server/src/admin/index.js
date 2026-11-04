@@ -526,6 +526,37 @@ export function register(app) {
     return { ok: true, sanction: s };
   }, A);
 
+  // Anti-cheat is advisory evidence. It never bans automatically; the existing sanction path is reused
+  // so a human decision has the same kick/ban semantics and admin_audit record as every other case.
+  r.get('/admin/api/anticheat/suspects', async (req) => {
+    const svc = app.has('anticheat') ? app.get('anticheat') : null;
+    if (!svc) throw httpError(404, 'not_found');
+    return { enabled: svc.enabled, rows: await svc.suspects(intParam(req.queryObj.limit, 100, 1, 500)) };
+  }, A);
+  r.get('/admin/api/anticheat/accounts/:id', async (req) => {
+    const svc = app.has('anticheat') ? app.get('anticheat') : null;
+    if (!svc) throw httpError(404, 'not_found');
+    if (!isUuid(req.params.id)) throw httpError(400, 'bad_request');
+    const from = req.queryObj.from, to = req.queryObj.to;
+    for (const value of [from, to]) if (value && !Number.isFinite(Date.parse(value))) throw httpError(400, 'bad_date');
+    await audit(req, 'anticheat_view', req.params.id, { from: from || null, to: to || null });
+    return svc.account(req.params.id, { from, to, limit: intParam(req.queryObj.limit, 200, 1, 500) });
+  }, A);
+  r.get('/admin/api/anticheat/accounts/:id/trail', async req => {
+    if (!isUuid(req.params.id)) throw httpError(400, 'bad_request');
+    try {
+      const data = await app.get('anticheat').trail(req.params.id, req.queryObj.from, req.queryObj.to);
+      await audit(req, 'anticheat_trail', req.params.id, {});
+      return data;
+    } catch (e) { if (['invalid_range','range_too_large'].includes(e.message)) throw httpError(400, e.message); throw e; }
+  }, A);
+  r.post('/admin/api/anticheat/accounts/:id/sanction', async (req) => {
+    if (!isUuid(req.params.id)) throw httpError(400, 'bad_request');
+    const s = await applyAction(req, req.params.id, body(req).action, { days: body(req).days, note: body(req).note });
+    await audit(req, 'anticheat_sanction', req.params.id, { action: body(req).action });
+    return { ok: true, sanction: s };
+  }, A);
+
   r.post('/admin/api/sanctions/:id/revoke', async (req) => {
     const id = intParam(req.params.id, 0, 1, Number.MAX_SAFE_INTEGER);
     const out = await chat().revokeSanction(id, req.admin.actor);

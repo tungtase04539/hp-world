@@ -35,6 +35,7 @@
     <button data-tab="reports" role="tab">Báo cáo <span class="badge" id="badgeReports"></span></button>
     <button data-tab="deletions" role="tab">Xoá tài khoản <span class="badge" id="badgeDeletions"></span></button>
     <button data-tab="players" role="tab">Người chơi</button>
+    <button data-tab="anticheat" role="tab">Nghi gian lận</button>
     <button data-tab="invites" role="tab">Mã mời</button>
     <button data-tab="notify" role="tab">Thông báo</button>
     <button data-tab="platform" role="tab">Vận hành demo</button>
@@ -129,6 +130,14 @@
         <div id="playerList" class="list"></div>
         <div id="playerDetail" class="card detail"><p class="muted">Chọn một người chơi để xem chi tiết.</p></div>
       </div>
+    </section>
+
+    <section id="tab-anticheat" class="tab">
+      <div class="card"><div class="card-head"><h2>Nghi gian lận</h2><button id="anticheatRefresh">Tải lại</button></div>
+        <p class="muted small">Điểm chỉ là gợi ý. Người trực xem đường đi, hành động và vi phạm rồi quyết định xử lý.</p>
+        <div id="anticheatList" class="list"><p class="muted">Đang tải…</p></div>
+      </div>
+      <div id="anticheatDetail" class="card"><p class="muted">Chọn một tài khoản.</p></div>
     </section>
 
     <section id="tab-invites" class="tab">

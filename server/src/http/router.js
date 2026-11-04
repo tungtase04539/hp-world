@@ -52,6 +52,7 @@ const JSON_TYPE = 'application/json; charset=utf-8';
 export function createRouter({ log, metrics, name = 'http', allowedOrigins = [], allowNoOrigin = true, bodyLimit = 16384, auth = {} } = {}) {
   const routes = [];
   const middleware = [];
+  let observer = null;
   const isAllowed = originMatcher(allowedOrigins);
   const reqCount = metrics?.counter(`http_${name}_requests_total`, `HTTP requests on the ${name} port`);
   const errCount = metrics?.counter(`http_${name}_errors_total`, `HTTP 5xx on the ${name} port`);
@@ -68,12 +69,13 @@ export function createRouter({ log, metrics, name = 'http', allowedOrigins = [],
   async function handle(req, tres) {
     const t0 = performance.now();
     const base = { ...corsHeaders(req), 'x-robots-tag': 'noindex, nofollow', 'x-content-type-options': 'nosniff' };
+    let responseCode = null;
     const res = {
       get sent() { return tres.sent; },
       get aborted() { return tres.aborted; },
-      send: (status, headers, body) => tres.send(status, { ...base, ...(headers || {}) }, body),
-      json: (obj, status = 200, headers) => tres.send(status, { ...base, 'content-type': JSON_TYPE, 'cache-control': 'no-store', ...(headers || {}) }, JSON.stringify(obj)),
-      text: (s, status = 200, type = 'text/plain; charset=utf-8', headers) => tres.send(status, { ...base, 'content-type': type, ...(headers || {}) }, s),
+      send: (code, headers, body) => { status = code; return tres.send(code, { ...base, ...(headers || {}) }, body); },
+      json: (obj, code = 200, headers) => { status = code; responseCode = obj?.error || (obj?.ok === false ? obj?.code || 'rejected' : null); return tres.send(code, { ...base, 'content-type': JSON_TYPE, 'cache-control': 'no-store', ...(headers || {}) }, JSON.stringify(obj)); },
+      text: (s, code = 200, type = 'text/plain; charset=utf-8', headers) => { status = code; return tres.send(code, { ...base, 'content-type': type, ...(headers || {}) }, s); },
       error: (status, code, extra) => res.json({ error: code, ...(extra || {}) }, status),
     };
     let status = 200;
@@ -133,6 +135,9 @@ export function createRouter({ log, metrics, name = 'http', allowedOrigins = [],
         if (!tres.sent) res.error(500, API_ERR.INTERNAL);
       }
     } finally {
+      // Advisory observers run after the authoritative response and cannot change
+      // it. No response body is copied into the observation.
+      if (observer) { try { observer(req, { status, code: responseCode }); } catch { /* isolated */ } }
       lat?.observe(performance.now() - t0);
       if (status >= 500) errCount?.inc();
     }
@@ -147,6 +152,7 @@ export function createRouter({ log, metrics, name = 'http', allowedOrigins = [],
     delete: (p, h, o) => add('DELETE', p, h, o),
     route: (m, p, h, o) => add(m.toUpperCase(), p, h, o),
     use: (fn) => { middleware.push(fn); return router; },
+    observe: fn => { observer = fn; },
     handle,
     isAllowedOrigin: isAllowed,
     get routes() { return routes.map((r) => `${r.method} ${r.path}`); },
