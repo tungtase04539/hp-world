@@ -2,8 +2,10 @@
 // The atlas is deliberately independent from the scene builder so its packing,
 // font contract, and fake-canvas behaviour can be checked without WebGL.
 
-export const WORLD_LABEL_ATLAS_SIZE = 1024;
-export const WORLD_LABEL_ATLAS_PADDING = 4;
+export const WORLD_LABEL_ATLAS_SIZE = 2048;
+export const WORLD_LABEL_ATLAS_PADDING = 2;
+export const WORLD_LABEL_MIN_FONT_SIZE = 22;
+export const WORLD_LABEL_BASE_FONT_SIZE = 32;
 export const WORLD_LABEL_FONT_FAMILY = '"Be Vietnam Pro"';
 
 const VIETNAMESE_RANGE = 'U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB';
@@ -12,35 +14,50 @@ const LATIN_RANGE = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+
 const FALLBACK_FAMILY = 'system-ui, sans-serif';
 
 /**
- * A deterministic shelf packer. `place()` returns the complete rectangle,
- * including the requested padding, so rectangles can be compared directly.
+ * A reusable shelf packer. Rectangles exclude their transparent outer gutter.
+ * Exhaustion (including an oversized request) returns null, never throws.
  */
 export class ShelfPacker {
   constructor(size = WORLD_LABEL_ATLAS_SIZE, padding = WORLD_LABEL_ATLAS_PADDING) {
     this.size = size;
     this.padding = Math.max(0, Math.ceil(padding));
-    this.x = this.padding;
-    this.y = this.padding;
+    this.x = 0;
+    this.y = 0;
     this.rowHeight = 0;
     this.rects = [];
+    this.freeRects = [];
   }
 
   place(width, height, meta = undefined) {
-    const w = Math.max(1, Math.ceil(width)) + this.padding * 2;
-    const h = Math.max(1, Math.ceil(height)) + this.padding * 2;
-    if (w > this.size || h > this.size) throw new RangeError(`World label ${w}x${h} does not fit ${this.size}px atlas`);
-    if (this.x + w > this.size) {
-      this.x = this.padding;
-      this.y += this.rowHeight;
-      this.rowHeight = 0;
+    if (!Number.isFinite(width) || !Number.isFinite(height)) return null;
+    const w = Math.max(1, Math.ceil(width)), h = Math.max(1, Math.ceil(height));
+    const reuse = this.freeRects.findIndex((r) => r.w === w && r.h === h);
+    if (reuse >= 0) {
+      const rect = this.freeRects.splice(reuse, 1)[0];
+      rect.meta = meta;
+      this.rects.push(rect);
+      return rect;
     }
-    if (this.y + h > this.size) throw new RangeError(`World label atlas is full at ${this.rects.length} labels`);
-    const rect = { x: this.x, y: this.y, w, h };
+    const outerW = w + this.padding * 2, outerH = h + this.padding * 2;
+    if (outerW > this.size || outerH > this.size) return null;
+    const wrap = this.x + outerW > this.size;
+    const x = wrap ? 0 : this.x, y = wrap ? this.y + this.rowHeight : this.y;
+    if (y + outerH > this.size) return null;
+    const rect = { x: x + this.padding, y: y + this.padding, w, h };
     if (meta !== undefined) rect.meta = meta;
     this.rects.push(rect);
-    this.x += w;
-    this.rowHeight = Math.max(this.rowHeight, h);
+    this.x = x + outerW;
+    this.y = y;
+    this.rowHeight = Math.max(wrap ? 0 : this.rowHeight, outerH);
     return rect;
+  }
+
+  release(rect) {
+    const index = this.rects.indexOf(rect);
+    if (index < 0) return;
+    this.rects.splice(index, 1);
+    delete rect.meta;
+    this.freeRects.push(rect);
   }
 
   used() {
@@ -165,38 +182,78 @@ function readTextMetrics(ctx, text, size, family) {
   return { width, height: Math.max(size * 1.08, ascent + descent) };
 }
 
-function measureLabel(ctx, text, requestedSize, family, atlasSize) {
-  let size = Math.max(16, Number(requestedSize) || 44);
-  let metrics;
-  let width;
-  let height;
-  do {
-    metrics = readTextMetrics(ctx, text, size, family);
-    const padX = Math.max(14, Math.round(size * 0.42));
-    const padY = Math.max(7, Math.round(size * 0.18));
-    const shadow = Math.max(5, Math.round(size * 0.14));
-    width = Math.ceil(metrics.width + padX * 2 + shadow * 2 + 2);
-    height = Math.ceil(metrics.height + padY * 2 + shadow * 2 + 2);
-    if (width <= atlasSize - WORLD_LABEL_ATLAS_PADDING * 2) break;
-    size = Math.max(16, Math.floor(size * 0.9));
-  } while (size > 16);
-  return { size, width, height, padX: Math.max(14, Math.round(size * 0.42)), padY: Math.max(7, Math.round(size * 0.18)), shadow: Math.max(5, Math.round(size * 0.14)) };
+// Two fixed 4:1 geometries keep caller scale overrides isotropic. At 2048²,
+// ten rows of (5 large + 1 small), then 17 rows of 8 small = 196 cells.
+// Reserve one small cell for overflow: 50 long + 145 short labels, with either
+// pool able to borrow from the other. Long text in a borrowed small cell uses
+// the same 22 px floor / grapheme-safe ellipsis policy.
+function labelCells(packer) {
+  const gap = packer.padding * 2;
+  const smallW = Math.min(240, Math.floor((packer.size - gap) / 4) * 4);
+  const small = { w: smallW, h: smallW / 4 };
+  const large = { w: 352, h: 88 };
+  const columns = Math.floor(packer.size / (large.w + gap));
+  const rows = Math.floor(packer.size * 0.45 / (large.h + gap));
+  const tail = Math.floor((packer.size - columns * (large.w + gap)) / (small.w + gap));
+  if (columns) for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < columns; x++) packer.place(large.w, large.h);
+    for (let x = 0; x < tail; x++) packer.place(small.w, small.h);
+  }
+  while (packer.place(small.w, small.h)) { /* fill the remaining shelves */ }
+  const cells = [...packer.rects];
+  for (const rect of cells) packer.release(rect);
+  return { small, large, capacity: Math.max(0, cells.length - 1) };
+}
+
+const graphemes = typeof Intl !== 'undefined' && Intl.Segmenter
+  ? new Intl.Segmenter('vi', { granularity: 'grapheme' }) : null;
+function textClusters(text) {
+  if (graphemes) return Array.from(graphemes.segment(text), (part) => part.segment);
+  // Preserve combining accents even on older embedded browsers.
+  return text.match(/\P{M}\p{M}*|\p{M}+/gu) || [];
+}
+
+function measureLabel(ctx, text, requestedSize, family, rect) {
+  const padX = 8, padY = 5, shadow = 2;
+  const maxWidth = Math.max(1, rect.w - 2 * (padX + shadow + 1));
+  let size = requestedSize;
+  let metrics = readTextMetrics(ctx, text, size, family);
+  while (metrics.width > maxWidth && size > WORLD_LABEL_MIN_FONT_SIZE) {
+    metrics = readTextMetrics(ctx, text, --size, family);
+  }
+  let displayText = text;
+  if (metrics.width > maxWidth) {
+    const clusters = textClusters(text);
+    let low = 0, high = clusters.length;
+    while (low < high) {
+      const mid = Math.ceil((low + high) / 2);
+      if (readTextMetrics(ctx, clusters.slice(0, mid).join('') + '…', size, family).width <= maxWidth) low = mid;
+      else high = mid - 1;
+    }
+    displayText = clusters.slice(0, low).join('').trimEnd() + '…';
+    metrics = readTextMetrics(ctx, displayText, size, family);
+  }
+  return { size, displayText, padX, padY, shadow, textWidth: metrics.width,
+    pillWidth: Math.min(rect.w - 2 * (shadow + 1), Math.ceil(metrics.width) + padX * 2),
+    pillHeight: Math.min(rect.h - 2 * (shadow + 1), Math.ceil(metrics.height) + padY * 2) };
 }
 
 function drawEntry(ctx, entry, family, tokens) {
-  const { rect, text, size, padX, padY, shadow } = entry;
+  const { rect, displayText, size, shadow, pillWidth: w, pillHeight: h } = entry;
   ctx.save();
+  // Clip only the shadow to this cell. Text is measured to fit before drawing;
+  // never use fillText(maxWidth), which would condense the glyphs.
+  ctx.beginPath();
+  ctx.rect(rect.x, rect.y, rect.w, rect.h);
+  ctx.clip();
   ctx.clearRect(rect.x, rect.y, rect.w, rect.h);
-  const x = rect.x + shadow + 1;
-  const y = rect.y + shadow + 1;
-  const w = rect.w - shadow * 2 - 2;
-  const h = rect.h - shadow * 2 - 2;
-  const radius = Math.min(h / 2, 999);
-  roundedRect(ctx, x, y, w, h, radius);
+  const x = rect.x + (rect.w - w) / 2;
+  const y = rect.y + (rect.h - h) / 2;
+  roundedRect(ctx, x, y, w, h, h / 2);
   ctx.shadowColor = tokens.shadow;
   ctx.shadowBlur = shadow;
   ctx.shadowOffsetX = 0;
-  ctx.shadowOffsetY = Math.max(1, Math.round(shadow * 0.35));
+  ctx.shadowOffsetY = 1;
   ctx.fillStyle = tokens.background;
   ctx.fill();
   ctx.shadowColor = 'transparent';
@@ -208,7 +265,7 @@ function drawEntry(ctx, entry, family, tokens) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = tokens.ink;
-  ctx.fillText(text, x + w / 2, y + h / 2 + 0.5);
+  ctx.fillText(displayText, x + w / 2, y + h / 2 + 0.5);
   ctx.restore();
 }
 
@@ -242,8 +299,8 @@ function installAtlasShader(material, rect, size) {
 }
 
 export function createWorldLabelAtlas(THREE, options = {}) {
-  const size = options.size || WORLD_LABEL_ATLAS_SIZE;
-  const padding = options.padding ?? WORLD_LABEL_ATLAS_PADDING;
+  const size = Math.max(64, Math.floor(Number(options.size) || WORLD_LABEL_ATLAS_SIZE));
+  const padding = Math.min(4, Math.max(0, options.padding ?? WORLD_LABEL_ATLAS_PADDING));
   const doc = rootDocument();
   if (!doc?.createElement) throw new Error('World label atlas requires document.createElement');
   const canvas = doc.createElement('canvas');
@@ -252,12 +309,14 @@ export function createWorldLabelAtlas(THREE, options = {}) {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('World label atlas requires a 2D canvas context');
   const packer = new ShelfPacker(size, padding);
+  const cells = labelCells(packer);
   const entries = new Map();
   const fontState = loadLabelFont();
   let fontFamily = FALLBACK_FAMILY;
   let fontLoaded = false;
-  let drawCount = 0;
-  let themeHandler = null;
+  let drawCount = 0, updates = 0, liveSprites = 0, overflowSprites = 0;
+  let dirty = false, warnedFull = false;
+  let tokens = themeTokens();
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.name = 'hp_world_label_atlas';
@@ -271,46 +330,93 @@ export function createWorldLabelAtlas(THREE, options = {}) {
     texture.wrapT = THREE.ClampToEdgeWrapping;
   }
   if (THREE.SRGBColorSpace !== undefined) texture.colorSpace = THREE.SRGBColorSpace;
-  texture.needsUpdate = true;
-  // Existing landmark/NPC language refreshes dispose their old map. This map
-  // is shared for the whole scene, so only the atlas owner may dispose it.
+  // Old callsites dispose their map before their material. Only materials own
+  // label references; disposing the shared map must not invalidate other labels.
   texture.userData = texture.userData || {};
   texture.userData.hpSharedWorldLabelAtlas = true;
   texture.dispose = () => {};
 
+  function markDirty() {
+    if (dirty) return;
+    dirty = true;
+    queueMicrotask(() => {
+      dirty = false;
+      texture.needsUpdate = true;
+      updates++;
+    });
+  }
+  function paint(entry) {
+    drawEntry(ctx, entry, fontFamily, tokens);
+    drawCount++;
+    markDirty();
+  }
+  const fallbackRect = packer.place(cells.small.w, cells.small.h);
+  const fallback = { text: '…', rect: fallbackRect, refs: 0,
+    ...measureLabel(ctx, '…', Math.min(22, Math.max(8, cells.small.h - 16)), fontFamily, fallbackRect) };
+  paint(fallback);
+
   function redrawAll() {
-    const tokens = themeTokens();
-    for (const entry of entries.values()) {
-      drawEntry(ctx, entry, fontFamily, tokens);
-      drawCount++;
+    tokens = themeTokens();
+    for (const entry of [fallback, ...entries.values()]) {
+      Object.assign(entry, measureLabel(ctx, entry.text, entry.requestedSize || entry.size, fontFamily, entry.rect));
+      paint(entry);
     }
-    texture.needsUpdate = true;
   }
 
   function makeSprite(text, opts = {}) {
-    const label = String(text ?? '');
-    const requestedSize = Math.max(16, Number(opts.size) || 44);
+    const label = String(text ?? '').normalize('NFC');
+    // The old 44px / 36px / 31px requests are design sizes, not atlas geometry.
+    // Measure again here (also covers cityx's Segoe UI estimate).
+    const requestedSize = Math.max(WORLD_LABEL_MIN_FONT_SIZE, Math.min(WORLD_LABEL_BASE_FONT_SIZE,
+      Math.round((Number(opts.size) || 44) * WORLD_LABEL_BASE_FONT_SIZE / 44)));
     const key = `${label}\u0000${requestedSize}`;
     let entry = entries.get(key);
     if (!entry) {
-      const measured = measureLabel(ctx, label, requestedSize, fontFamily, size);
-      const rect = packer.place(measured.width, measured.height, { text: label, size: measured.size });
-      entry = { key, text: label, size: measured.size, rect, padX: measured.padX, padY: measured.padY, shadow: measured.shadow };
-      entries.set(key, entry);
-      drawEntry(ctx, entry, fontFamily, themeTokens());
-      drawCount++;
-      texture.needsUpdate = true;
+      const needsLarge = readTextMetrics(ctx, label, WORLD_LABEL_MIN_FONT_SIZE, fontFamily).width > cells.small.w - 22;
+      const preferred = needsLarge ? cells.large : cells.small, other = needsLarge ? cells.small : cells.large;
+      const rect = packer.place(preferred.w, preferred.h) || packer.place(other.w, other.h);
+      if (rect) {
+        entry = { key, text: label, requestedSize, rect, refs: 0,
+          ...measureLabel(ctx, label, requestedSize, fontFamily, rect) };
+        entries.set(key, entry);
+        paint(entry);
+      } else {
+        entry = fallback;
+        overflowSprites++;
+        if (!warnedFull) {
+          warnedFull = true;
+          try { console.warn('[world-labels] Atlas full; using shared overflow label', { capacity: cells.capacity }); } catch { /* diagnostic only */ }
+        }
+      }
     }
+    entry.refs++;
+    liveSprites++;
     const material = new THREE.SpriteMaterial({ map: texture, color: 0xffffff, transparent: true, depthWrite: false, depthTest: true });
     installAtlasShader(material, entry.rect, size);
     const sprite = new THREE.Sprite(material);
-    const worldHeight = 4 * entry.rect.h / 128;
-    const worldWidth = worldHeight * entry.rect.w / Math.max(1, entry.rect.h);
-    sprite.scale.set(worldWidth, worldHeight, 1);
+    // NPCs/boards override this with 11 x 2.75: both scales preserve 4:1.
+    sprite.scale.set(16, 4, 1);
     sprite.userData.worldLabel = true;
     sprite.userData.labelText = label;
     sprite.userData.labelAtlas = atlas;
     sprite.userData.labelRect = entry.rect;
+    sprite.userData.labelEntry = entry;
+    sprite.userData.labelOverflow = entry === fallback;
+    let disposed = false;
+    const disposeMaterial = material.dispose?.bind(material);
+    material.dispose = () => {
+      if (disposed) return;
+      disposed = true;
+      liveSprites--;
+      entry.refs--;
+      if (entry === fallback) overflowSprites--;
+      else if (entry.refs === 0) {
+        entries.delete(entry.key);
+        packer.release(entry.rect);
+      }
+      disposeMaterial?.();
+    };
+    sprite.dispose = () => material.dispose();
     try { if (new URLSearchParams(location.search).get('labels') === '0') sprite.visible = false; } catch { /* location is optional in tests */ }
     return sprite;
   }
@@ -319,9 +425,8 @@ export function createWorldLabelAtlas(THREE, options = {}) {
     canvas, texture, packer, ready: fontState.then((state) => {
       fontFamily = state.family;
       fontLoaded = state.loaded;
-      // No labels exist during buildWorld's font wait. If a test or host calls
-      // makeSprite early, repaint those entries once the requested face wins.
-      if (entries.size) redrawAll();
+      // Also supports hosts creating labels before the font becomes ready.
+      redrawAll();
       return { loaded: fontLoaded, family: fontFamily };
     }),
     makeSprite,
@@ -329,14 +434,14 @@ export function createWorldLabelAtlas(THREE, options = {}) {
       return readTextMetrics(ctx, String(text ?? ''), requestedSize, fontFamily);
     },
     stats() {
-      const used = packer.used();
-      return { size, textureCount: 1, labels: entries.size, draws: drawCount, used, font: labelFont(32, fontFamily), fontLoaded };
+      return { size, textureCount: 1, capacity: cells.capacity, cells: { small: cells.small, large: cells.large },
+        labels: entries.size, liveSprites, overflowSprites, draws: drawCount, updates,
+        used: { ...packer.used(), count: entries.size, reserved: 1 },
+        font: labelFont(32, fontFamily), fontLoaded };
     },
   };
   if (typeof window !== 'undefined' && window.addEventListener) {
-    themeHandler = () => { if (entries.size) redrawAll(); };
-    window.addEventListener('hp3d:theme-change', themeHandler);
+    window.addEventListener('hp3d:theme-change', redrawAll);
   }
   return atlas;
 }
-
