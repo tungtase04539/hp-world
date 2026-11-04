@@ -1,5 +1,7 @@
 # A12 — trang phục n2 dùng chung thân N1
 
+**Cập nhật A12F:** xem mục A12F cuối báo cáo. Mục đó thay thế đánh đổi tăng body lite mặc định, số bộ PNG giữ nguyên tuyệt đối và các số bộ nhớ/bàn giao cũ. Các phần A12 bên dưới giữ làm lịch sử nghiệm thu.
+
 Ngày 04/11/2026. Base `noibo` = `16d48b8eb0ca35890b820c3af2a642a69eb72154` (snapshot hộp, có J12a/A3). Không đổi pin, không push/deploy; blob chỉ bàn giao ngoài Git. Hoàn tất pipeline/runtime, kiểm thử và bằng chứng hình ảnh. GO cho bộ raw A12 bàn giao A20; gltfpack, nhập blob/repin và kiểm GPU thật thuộc bước host kế tiếp.
 
 ## Kết quả và phạm vi
@@ -131,3 +133,88 @@ Bằng chứng `a12/` + `quality/` giữ dưới 50.000.000 B; `out-assets/` kho
 Không thay `js/assets.js`, `js/character.js`, hold API semantics, roleplay ids, world/main/npc4/mapdata/traffic/server hoặc tệp cấu hình cấm. GLB không nằm trong patch.
 
 STATUS: GO
+
+## A12F — vòng sửa cuối theo review A12
+
+Ngày 04/11/2026; snapshot được cấp `box/A12` có commit gốc `a27c792`. `jobs/A12.md` không có trong repo hoặc hai attachment được cấp; đã đối chiếu báo cáo A12, `/work/attach/A12/MANIFEST.md` và yêu cầu A12F. Không đổi Activities tabs, Board API v1, split hold fishing/kite, `js/mapdata.js` hoặc asset pin. Các số cũ ở trên là lịch sử A12; chính sách lite, ngoại lệ repaint và ngân sách dưới đây là kết quả A12F.
+
+### F1–F3 và quét đủ 16 bộ
+
+Sửa ngay trên nguồn 4096² trong `tools/n2_split.mjs`, sau đó resize/encode một lần như A12. Không dùng JPEG đầu ra làm nguồn cho lần sau. Primitive/position/normal/UV/skin/animation và normal/ORM texture không đổi. Chỉ **6 GLB** đổi byte: full/lite của `long_van_male`, `trung_thu_male`, `trung_thu_female`; **30 GLB còn lại giữ SHA**, gồm cả bốn profile body.
+
+- **F1 long_van nam:** khoanh liner theo cẳng tay trong bind pose, sau cuff (`s > 0,42`). Bake thành ngà hơi xanh RGB **[202,207,203]**, phối với cuff thiết kế **#5E8FA8**. Bỏ biến thiên bẩn tần số thấp, chỉ giữ weave nhỏ ±2 RGB. Cuff/viền khoá và bảng màu áo giữ nguyên. Sửa **270.272 texel bề mặt + 77.017 texel gutter**. Đã xem trước/sau ở full/lite, **390×844 CSS px DPR3** (PNG gốc 1170×2532), cận từng tay và cự ly vừa. Màu liner sạch và nhất quán hai mặt; bóng khối theo đèn/normal vẫn có.
+- **F2 trung_thu nam:** phát hiện màu vàng lạc không chỉ là chấm ở cạnh cổ tay mà còn lấm tấm ở mặt sau **cả hai** cẳng tay. Inpaint vùng đó bằng trung vị da sạch ở vòng lân cận cùng vị trí dọc cẳng tay, mở mask thêm 3 px để lấy hết viền chống răng cưa. Sửa **156.298 + 51.323 texel gutter**. Test kiểm toàn bộ pixel ngoài vùng cẳng tay/gutter: **0 pixel thay đổi**, bao gồm đủ điểm vàng có chủ ý trên gấu và thiết kế áo. PNG Design trung_thu vẫn là nguồn, có SHA trong manifest; yêu cầu A12F tạo ngoại lệ sửa cục bộ cho cam kết “không tô thêm” của A12. Hai PNG hai_dang/phuong_do vẫn encode trực tiếp và khớp SHA dự kiến.
+- **F3 trung_thu nữ:** làm mềm vệt đen trên hông/túi quần bằng tông beige lân cận **[197,170,146]**, giữ biên túi, nếp khối và chi tiết nhỏ có giới hạn. Quét mặt đối diện tìm thấy vệt tối nhẹ hơn ở hông/túi bên kia; đã xử lý cùng lần. Mask chỉ nằm ở mặt ngoài hông/đùi, y **0,56–0,975 m**, không đi vào áo. Sửa **265.333 + 106.427 texel gutter**. Ảnh cận hai bên không còn mảng đen in từ áo xuống quần.
+
+Đã xem toàn bộ **8 chủ đề × 2 giới**: trước/sau toàn thân full/lite; cận hai cẳng tay từ trước/sau và hai bên hông/đùi ở full. Bảng scan và ảnh nguyên khung được giữ trong `quality/a12f/`; quần dưới gối được xem trong lineup trước/sau. Các nét vải/hoa văn và nút túi có chủ ý được đối chiếu nguồn, không coi là chấm lạc.
+
+| Chủ đề | Nam: cẳng tay / chân | Nữ: cẳng tay / chân |
+|---|---|---|
+| anh_trang_bien | Đạt; hoa văn liner xanh có chủ ý | Đạt |
+| cong_so | Đạt; liner ngà sạch, nút túi có chủ ý | Đạt |
+| hai_dang | Đạt; giữ repaint A12 | Đạt; mảng túi navy có chủ ý |
+| long_van | F1 đã sửa cả hai tay; chân đạt | Đạt; hoa văn beige túi có chủ ý |
+| pho_cang | Đạt; nút túi có chủ ý | Đạt |
+| phuong_do | Đạt; giữ repaint A12 | Đạt |
+| tet | Đạt; viền/túi đỏ vàng có chủ ý | Đạt; túi đỏ có chủ ý |
+| trung_thu | F2 đã sửa chấm + lấm tấm hai tay; chân đạt | Tay đạt; F3 đã sửa hông/túi cả hai bên |
+
+Không phát hiện thêm lỗi cùng loại ở 13 biến thể ngoài ba biến thể review. Lớp mặt da/vải có một số biên tam giác do hình học nguồn; A12F không thay topology để làm tròn chúng. Không đồng nhất đèn studio với ánh sáng world, không dùng SwiftShader để kết luận FPS.
+
+### F4 — body lite chỉ nâng topology khi mặc đồ
+
+`loadTemplate` giữ URL N1 lite cũ cho trạng thái không mặc đồ, kể cả khi n2s đã được xuất bản. Chỉ `loadAppearance` đang lấy trang phục mới yêu cầu shared body. Geometry/material body được đổi trên mesh đang sống sau khi kiểm skeleton, inverse bind, bind matrix và transform; palette khác thứ tự được remap theo tên. Mask được chuẩn bị trên geometry mới trước khi thay. Root, skeleton, mixer, phase và hold được giữ; cởi đồ trả geometry/material cũ. Fallback thiếu body/outfit vẫn atomic như A12.
+
+| Lite | Nam | Nữ |
+|---|---:|---:|
+| Không mặc đồ: tam giác N1 | **14.900** | **14.900** |
+| Không mặc đồ: byte GLB, giữ nguyên blob cũ | **5.933.100** | **7.114.904** |
+| Body n2s tải thêm ở lần mặc đầu | **6.651.052 B** | **8.381.456 B** |
+| Đang mặc: tổng body mask + quần áo | **29.900 tam giác** | **29.900 tam giác** |
+| GET ở lần mặc đầu / lần đổi tiếp | **2 / 1** | **2 / 1** |
+
+Chi phí thêm **717.952 / 1.266.552 B** so kích thước file body lite cũ chỉ thuộc profile cho người mặc; không còn tăng mặc định cho mọi actor TIER≤1. Khi body lite cũ đã được tải, lần mặc đầu thực sự tải thêm toàn bộ profile 6,65/8,38 MB và một GLB trang phục, không chỉ phần chênh lệch. Cache profile dùng chung cho cùng giới/LOD; các lần đổi bộ sau vẫn **1 GET GLB**. Không thay blob N1 lite cũ hoặc pretend đạt biên trang phục bằng topology 14.900.
+
+MANIFEST ghi `loadPolicy: outfit-only` tại notes của hai body lite; `NEEDS_MESHOPT.txt` yêu cầu giữ đường dẫn legacy và phát hành cùng loader A12F. Body profile GLB giữ nguyên byte vì seam geometry/texture của nó đã đúng.
+
+Đã mở rộng phép tính ≤64 MiB để cộng cả **geometry/morph/texture của body lite cũ còn cache sau lần mặc đầu**. Full giữ **61,33 / 63,30 MiB** nam/nữ; lite TIER0–1 là **23,42 / 26,02 MiB**; lite ở TIER2–3 là **55,42 / 58,02 MiB**. Tất cả dưới 64 MiB. Đây là RGBA8+mip và buffer thật/float morph/bone có padding; không gồm driver overhead/world/props/cache LOD khác. Chi tiết mới nhất: `a12f/final-acceptance/vram.json`.
+
+### F5 — reservation không lọt qua await
+
+Tăng `outfitUsers` ngay sau `await loadTemplate(outfit)`, trước bước chờ base; mọi lỗi sau acquisition gọi `releaseOutfit` để trả reservation. Test mới đặt rig B acquire vào microtask trước rig A release, khi B vẫn đang chờ base. Trên A12 test thấy material bị dispose sớm (1 thay vì 0); trên A12F chỉ dispose sau khi B cũng release. Test thứ hai làm base acquire lỗi và kiểm không dispose người còn mặc, đồng thời không giữ ref thừa.
+
+### Kiểm thử A12F
+
+- **A12: 16/16, 0 skip**, gồm 13 kiểm tra A12 được giữ và 3 kiểm tra F4/F5 mới. Sửa kỳ vọng first-wear lite thành body + một trang phục, vẫn kiểm mỗi lần đổi đồ tiếp là một GLB; giữ test bytes/budget/rig/clip/palette/mask/atomic/fallback. Kiểm tất cả 32 GLB, 5 pose × 12 góc: **0 leak nội vùng, 0 thay đổi biên một pixel**, sai số đỉnh tối đa **4,19865e-8 m < 0,01 m**. Cùng **3.840 yêu cầu raster / 240 raster khác nhau**. Log cuối `a12f/a12-acceptance-final.log`; bảng tại `a12f/final-acceptance/`.
+- **Fixride 3/3, hold 4/4**, không sửa các test đó. Max palm **2,367179160884249 cm**, hip **0,3987963305700418°**; full/lite rod grip **0,01073624 / 0,01031214 m**, trùng ngưỡng cũ. Preload/rig **9/9**, remote **1/1**; nhóm kite/hold nằm trong suite tổng. Log `hold-ride.log`, `rig-regression.log`.
+- Toàn bộ **243 file `tests/*.test.mjs`**, chạy tuần tự từng file với cùng Node loader: base **1.422 pass / 16 fail / 7 skip / 1 todo**, A12F **1.425 pass / 16 fail / 7 skip / 1 todo** (1.449 test). Ghép đúng tên và file của 16 lỗi nền: **0 lỗi mới**. Bảng `a12f/suite-failure-comparison.json`, log base/final đầy đủ. Hai child PGlite giữ handle được SIGTERM sau khi đã ghi lỗi và không có output 35 giây; vẫn tính fail. Lần harness ban đầu không hợp lệ được giữ riêng, lần đối chứng chính thức chạy trên clone độc lập.
+- Regression F4 và F5 đều **đỏ trên A12, xanh trên A12F**, log `regression-on-base.log` / `f4-f5.log`. Browser TIER1 dùng material/loader thật cũng kiểm mặc/cởi cả hai giới, byte request, cùng root/skeleton và geometry khôi phục (`browser-lite-policy.json`).
+- `game-shot.mjs` cuối **đạt**: vào game lite, **0 pageerror / console error / request JS hoặc GLB hỏng**; log `/work/evidence/shots/a12f-final/summary.json`. Bản game A12 đối chứng có một 404 optional n2s body do blob chưa publish; final không probe body này khi bare lite. Không coi 404 đó là lỗi JS hoặc bỏ khỏi log đối chứng.
+- Sáu GLB sửa tái bake lần hai khớp SHA; toàn bộ **36 gzip gunzip và kiểm SHA đạt**. Hai map normal/ORM của sáu bộ sửa giữ byte; 30 GLB khác giữ byte. `a12f/handoff-check.json`, `determinism.json` ghi chi tiết.
+
+### Bàn giao A20 và ảnh
+
+Lệnh tái tạo giữ nguyên:
+
+```sh
+node tools/n2_split.mjs /work/attach/A12-in/src /work/evidence/out-assets --design /work/attach/A12
+```
+
+`out-assets/` có đủ **36 `.glb.gz` + MANIFEST.json + SHA256SUMS + NEEDS_MESHOPT.txt**. Tổng raw **140.010.468 B**, gzip GLB **103.003.945 B**. Trang phục lớn nhất full **4.449.556 B ≤12 MB**, lite **3.526.008 B ≤4 MB**; tổng dưới trần 420 MB. Chưa có gltfpack trong hộp: mọi packed estimate vẫn là ước tính. A20 dùng đúng lệnh meshopt đã ghi, giữ extras/names/materials và kiểm pose sau pack.
+
+**A20 phải phát hành loader A12F cùng bộ asset/manifest này, giữ nguyên `assets_lite/N1_Nam.glb` và `N1_Nu.glb`.** Không dùng lại quy tắc bare-lite của loader A12. Không repin trong vòng này, không thêm n2s vào OVERSIZE, giữ fallback legacy. Ngân sách GPU thật/perf vẫn thuộc host.
+
+Bằng chứng ảnh nằm tại `/work/evidence/quality/a12f/`:
+
+- `compare-full-long_van-male-forearmL-front.png`: trước/sau F1 cận tay.
+- `compare-phone-long_van-male-phone-front.png`, `compare-phone-long_van-male-mid-front.png`, `compare-phone-long_van-forearmL.png`, `compare-phone-long_van-forearmR.png`: trước/sau điện thoại và cự ly vừa. Các PNG gốc 1170×2532 trong `before/` và `after/`; bảng duyệt chỉ thu về CSS 390×844 mỗi nửa.
+- `compare-full-trung_thu-male-forearmL-back.png`, `compare-full-trung_thu-male-forearmR-front.png`: chấm/vàng lạc trước/sau.
+- `compare-full-trung_thu-female-hip-{left,right}.png`: vệt quần cả hai bên trước/sau.
+- `after-scan-{male,female}-{front,back}.png`: lineup đủ tám chủ đề mỗi giới; ảnh full/lite từng bộ ở `after/`.
+- `after-scan-{male,female}-{forearmL,forearmR}-{front,back}.png` và `after-scan-{male,female}-hip-{left,right}.png`: lần quét 16 bộ. `a12f/studio-*.json` ghi camera/viewport/tier/request và **0 pageerror** cho các lượt studio.
+
+PNG được tối ưu lossless và kiểm SHA pixel RGBA; frame trùng tuyệt đối chỉ giữ một bản, `quality/a12f/IMAGE_INDEX.json` ánh xạ tên ảnh gốc sang tệp được giữ. Bằng chứng/artifact ngoài Git; không có GLB hoặc file dependency trong commit.
+
+Tổng **389 frame/bảng**, giữ **255 PNG riêng biệt** (134 bản trùng pixel được ánh xạ); PNG khoảng **36,81 MB**. Toàn bộ bằng chứng ngoài out-assets **<50.000.000 B**; toàn gói khoảng **149,1 MB**, dưới trần hộp 300 MB ngay cả trước nén ngoài. `a12f/evidence-check.json` kiểm byte, đường dẫn và danh sách file Git trong phạm vi.
+
+**A12F STATUS: GO cho bản raw bàn giao A20.**

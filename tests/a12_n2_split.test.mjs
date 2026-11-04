@@ -10,7 +10,7 @@ const { MeshoptDecoder } = await import('three/addons/libs/meshopt_decoder.modul
 const { makeN1Player } = await import('../js/n1_character.js');
 const { configureN1Assets, n2OutfitURL, n2SharedBodyURL } = await import('../js/n1_assets.js');
 const { PAID_OUTFITS } = await import('../js/shared/roleplay.js');
-const { readModel, primitiveData, splitOutfit, sharedBody, THEMES, sha256, sharp } = await import('../tools/n2_split.mjs');
+const { readModel, primitiveData, splitOutfit, sharedBody, paintedAlbedo, rasterUV, THEMES, sha256, sharp } = await import('../tools/n2_split.mjs');
 const { readGlb, writeGlb, imageBytes, replaceImages } = await import('../tools/lib/glb_io.mjs');
 
 // Asset acceptance is intentionally not a silent skip. Unit-only hosts can set
@@ -163,7 +163,9 @@ test('all 32 clothing GLBs: budgets, no identity meshes/maps, all clips, five po
       if (lite) { rig.tickN1(.05, 40); await rig.ready; }
       const root = rig.group.getObjectByName('N1_' + gender), beforeRequests = requests.length;
       rig.setOutfit(outfit(key)); await rig.ready; assert.equal(rig.n1Status().error, null);
-      assert.equal(root, rig.group.getObjectByName('N1_' + gender)); assert.equal(requests.length - beforeRequests, 1, 'one file per wardrobe switch');
+      assert.equal(root, rig.group.getObjectByName('N1_' + gender));
+      assert.equal(requests.length - beforeRequests, lite ? 2 : 1, 'lite first wear acquires its seam body once, plus one outfit');
+      assert.equal(requests.slice(beforeRequests).filter(u => !u.includes('/N1_body_')).length, 1, 'one clothing file per wardrobe switch');
       const cloth = meshes(root).find(m => m.userData.n2Garment), body = meshes(root).find(m => !m.userData.n2Garment);
       assert.equal(cloth.skeleton, body.skeleton, 'one skeleton/bone texture for both');
       const newGLTF = await parse(bytes), baseGLTF = await parse(await output(`${lite ? 'assets_lite' : 'assets'}/n2s/N1_body_${gender}.glb`));
@@ -276,12 +278,29 @@ test('both shared body profiles preserve every N1 geometry/skin/clip accessor an
   }
 });
 
-test('all three supplied Design repaints are resized and encoded directly, with no intervening repaint', { skip: allowMissing }, async () => {
-  for (const key of ['hai_dang', 'phuong_do', 'trung_thu']) for (const lite of [false, true]) {
-    const glb = await readModel(await output(`${lite ? 'assets_lite' : 'assets'}/n2s/${key}_male.glb`));
-    const expected = await sharp(path.join(designRoot, `${key}_male/${key}_male_albedo_fixed.png`)).resize(lite ? 1024 : 2048, lite ? 1024 : 2048, { kernel: 'lanczos3' })
-      .removeAlpha().jpeg({ quality: 90, chromaSubsampling: '4:4:4', quantisationTable: 0 }).toBuffer();
-    assert.equal(sha256(imageBytes(glb, 0)), sha256(expected), `${key}/${lite}`);
+test('Design repaints encode once; A12F trung_thu changes only forearms and preserves all hem accents', { skip: allowMissing }, async () => {
+  for (const key of ['hai_dang', 'phuong_do', 'trung_thu']) {
+    let input = path.join(designRoot, `${key}_male/${key}_male_albedo_fixed.png`), options;
+    if (key === 'trung_thu') {
+      const base = await readModel(path.join(sourceRoot, 'assets/N1_Nam.glb')), actor = await readModel(path.join(sourceRoot, `assets/n2/${key}_male.glb`));
+      const art = await paintedAlbedo(base, actor, key, 'male', designRoot), source = await sharp(input).removeAlpha().raw().toBuffer();
+      const allowed = rasterUV(actor, actor.json.meshes[0].primitives[0], 4096, () => true,
+        (i, p) => Math.abs(p[0]) > .27 && p[1] < 1.2 && p[1] > .85 ? undefined : false, 12);
+      let changed = 0, outside = 0;
+      for (let i = 0; i < allowed.length; i++) if ([0, 1, 2].some(c => source[i * 3 + c] !== art.data[i * 3 + c])) {
+        changed++; if (allowed[i] < 0) outside++;
+      }
+      assert.ok(changed > 1000, 'remove actual stray forearm paint');
+      assert.equal(outside, 0, 'jacket, intended lantern hem dots and other surfaces remain pixel-exact');
+      assert.equal(art.notes[0].sha256, sha256(await fs.readFile(input)), 'keep Design source provenance');
+      input = art.data; options = { raw: { width: 4096, height: 4096, channels: 3 } };
+    }
+    for (const lite of [false, true]) {
+      const glb = await readModel(await output(`${lite ? 'assets_lite' : 'assets'}/n2s/${key}_male.glb`));
+      const expected = await sharp(input, options).resize(lite ? 1024 : 2048, lite ? 1024 : 2048, { kernel: 'lanczos3' })
+        .removeAlpha().jpeg({ quality: 90, chromaSubsampling: '4:4:4', quantisationTable: 0 }).toBuffer();
+      assert.equal(sha256(imageBytes(glb, 0)), sha256(expected), `${key}/${lite}`);
+    }
   }
 });
 
@@ -294,6 +313,67 @@ test('two actors share outfit resources, retain independent bones and release on
   let disposed = 0; am.material.addEventListener('dispose', () => disposed++);
   a.setOutfit(outfit('trung_thu')); await a.ready; assert.equal(disposed, 0); a.disposeN1(); assert.equal(disposed, 0);
   b.disposeN1(); assert.equal(disposed, 1);
+});
+
+test('rig B reserves a resolved outfit before rig A releases during its base await', { skip: allowMissing }, async () => {
+  fixture(); const a = makeN1Player(), b = makeN1Player(); await Promise.all([a.ready, b.ready]);
+  a.setOutfit(outfit('hai_dang')); await a.ready;
+  const garment = meshes(a.group).find(m => m.userData.n2Garment);
+  let disposed = 0; garment.material.addEventListener('dispose', () => disposed++);
+  b.setOutfit(outfit('hai_dang'));
+  // B's resolved-template continuation runs first, then A releases while B
+  // awaits its already cached base. A late refcount increment disposes here.
+  await new Promise(resolve => queueMicrotask(() => { a.disposeN1(); resolve(); }));
+  await b.ready;
+  assert.equal(b.n1Status().error, null);
+  assert.equal(meshes(b.group).find(m => m.userData.n2Garment).material, garment.material);
+  assert.equal(disposed, 0); b.disposeN1(); assert.equal(disposed, 1);
+});
+
+test('failed base acquire releases its reservation without disposing the remaining wearer', { skip: allowMissing }, async () => {
+  const requests = fixture(), a = makeN1Player(), b = makeN1Player(); await Promise.all([a.ready, b.ready]);
+  a.setOutfit(outfit('hai_dang')); await a.ready;
+  const garment = meshes(a.group).find(m => m.userData.n2Garment), root = b.group.getObjectByName('N1_male');
+  let disposed = 0; garment.material.addEventListener('dispose', () => disposed++);
+  const suffix = '?' + requests[0].split('?')[1];
+  const url = s => s + suffix + (s.includes('/N1_body_') ? '&fail=1' : '');
+  configureN1Assets({ male: 'assets/N1_Nam.glb', female: 'assets/N1_Nu.glb' }, url, s => url(s.replace('assets/', 'assets_lite/')),
+    async () => { throw new Error('base acquire unavailable'); });
+  b.setOutfit(outfit('hai_dang')); await b.ready;
+  assert.match(b.n1Status().error, /base acquire unavailable/); assert.equal(b.group.getObjectByName('N1_male'), root);
+  assert.equal(disposed, 0); b.disposeN1(); assert.equal(disposed, 0); a.disposeN1(); assert.equal(disposed, 1);
+});
+
+test('bare lite keeps legacy body; wearing and removing clothes swaps surfaces on the live rig', { skip: allowMissing }, async () => {
+  const records = [];
+  for (const gender of ['male', 'female']) {
+    const requests = fixture(), rig = makeN1Player({ gender }); await rig.ready;
+    rig.tickN1(.05, 40); await rig.ready;
+    const root = rig.group.getObjectByName('N1_' + gender), body = meshes(root)[0], skeleton = body.skeleton, geometry = body.geometry, material = body.material;
+    assert.equal(body.geometry.index.count / 3, 14900);
+    assert.ok(requests.some(u => u.startsWith('assets_lite/' + baseName(gender))));
+    assert.ok(!requests.some(u => u.startsWith('assets_lite/n2s/')), 'bare lite never fetches a seam profile');
+    rig.setHold({ right: [-.2, 1.15, .3], left: [.15, 1.35, .35], grip: .8 }); rig.tickN1(.05, 40);
+    const bones = skeleton.bones.map(b => b.quaternion.toArray()), before = requests.length;
+    rig.setOutfit(outfit('hai_dang')); await rig.ready;
+    assert.equal(rig.n1Status().error, null); assert.equal(rig.group.getObjectByName('N1_' + gender), root);
+    assert.equal(body.skeleton, skeleton); assert.equal(meshes(root).reduce((sum, m) => sum + m.geometry.index.count / 3, 0), 29900);
+    assert.deepEqual(skeleton.bones.map(b => b.quaternion.toArray()), bones, 'acquire preserves the current hold/animation pose');
+    assert.equal(requests.length - before, 2);
+    const next = requests.length; rig.setOutfit(outfit('trung_thu')); await rig.ready;
+    assert.equal(requests.length - next, 1, 'subsequent switches acquire one clothing GLB');
+    rig.setOutfit(0); await rig.ready;
+    assert.equal(body.geometry.index.count / 3, 14900); assert.equal(body.geometry, geometry); assert.equal(body.material, material);
+    assert.equal(body.skeleton, skeleton); assert.equal(rig.group.getObjectByName('N1_' + gender), root);
+    rig.tickN1(.05, 40);
+    for (const [side, target] of [['L', [.15, 1.35, .35]], ['R', [-.2, 1.15, .3]]])
+      assert.ok(rig.palmWorld(side, new THREE.Vector3()).distanceTo(new THREE.Vector3().fromArray(target)) < .03);
+    const entry = JSON.parse(await fs.readFile(path.join(outputRoot, 'MANIFEST.json'))).find(m => m.path === `assets_lite/n2s/N1_body_${gender}.glb`);
+    records.push({ gender, bareTriangles: body.geometry.index.count / 3, bareBytes: (await fs.stat(path.join(liteRoot, baseName(gender)))).size,
+      wornTriangles: 29900, firstWearBodyBytes: entry.bytes, firstWearRequests: 2, laterWearRequests: 1, requests });
+    rig.disposeN1();
+  }
+  await fs.mkdir(evidenceRoot, { recursive: true }); await fs.writeFile(path.join(evidenceRoot, 'lite-body-policy.json'), JSON.stringify(records, null, 2));
 });
 
 test('partial lite publication falls back atomically when its shared body has not arrived', { skip: allowMissing }, async () => {
@@ -342,8 +422,11 @@ test('whole worn actor stays below 64 MiB at TIER 2, including retained base buf
   for (const gender of ['male', 'female']) for (const lite of [false, true]) {
     fixture(); const rig = makeN1Player({ gender }); await rig.ready;
     if (lite) { rig.tickN1(.05, 40); await rig.ready; }
+    // F4 leaves the rendered legacy lite template cached after the first wear.
+    // Include those same-LOD buffers/maps even though they left the live mesh.
+    const retainedLite = lite ? meshes(rig.group).map(m => m.geometry) : [];
     rig.setOutfit(outfit('hai_dang')); await rig.ready;
-    const geometries = new Set(), attributes = new Set(), skeletons = new Set();
+    const geometries = new Set(retainedLite), attributes = new Set(), skeletons = new Set();
     for (const m of meshes(rig.group.getObjectByName('N1_' + gender))) {
       for (const g of [m.geometry, m.userData.n2BaseGeometry, m.userData.n2OriginalGeometry].filter(Boolean)) geometries.add(g);
       skeletons.add(m.skeleton);
@@ -360,10 +443,20 @@ test('whole worn actor stays below 64 MiB at TIER 2, including retained base buf
     const boneTextureBytes = [...skeletons].reduce((s, sk) => s + (Math.ceil(Math.sqrt(sk.bones.length * 4) / 4) * 4) ** 2 * 16, 0);
     const profile = lite ? 'assets_lite' : 'assets';
     const entries = ['N1_body', 'hai_dang'].map(k => manifest.find(m => m.path === `${profile}/n2s/${k}_${gender}.glb`));
+    let legacyTextures = [];
+    if (lite) {
+      const legacy = await readModel(path.join(liteRoot, baseName(gender))), mat = legacy.json.materials[0];
+      const albedo = legacy.json.textures[mat.pbrMetallicRoughness.baseColorTexture.index].source;
+      legacyTextures = await Promise.all(legacy.json.images.map(async (_, i) => {
+        const meta = await sharp(imageBytes(legacy, i)).metadata();
+        return { albedo: i === albedo, bytes: Math.ceil(meta.width * meta.height * 4 * 4 / 3) };
+      }));
+    }
     for (const tier of lite ? [0, 1, 2, 3] : [2, 3]) {
-      const textureBytes = entries.reduce((s, m) => s + m.textures.filter(t => tier >= 2 || t.kind === 'albedo').reduce((v, t) => v + t.rgba8MipBytes, 0), 0);
+      const retainedLiteTextureBytes = legacyTextures.filter(t => tier >= 2 || t.albedo).reduce((s, t) => s + t.bytes, 0);
+      const textureBytes = retainedLiteTextureBytes + entries.reduce((s, m) => s + m.textures.filter(t => tier >= 2 || t.kind === 'albedo').reduce((v, t) => v + t.rgba8MipBytes, 0), 0);
       const total = textureBytes + bufferBytes + morphTextureBytes + boneTextureBytes;
-      records.push({ gender, lite, tier, textureBytes, bufferBytes, morphTextureBytes, boneTextureBytes, total, MiB: total / 1048576 });
+      records.push({ gender, lite, tier, textureBytes, retainedLiteTextureBytes, bufferBytes, morphTextureBytes, boneTextureBytes, total, MiB: total / 1048576 });
       assert.ok(total <= 64 * 1048576, `${gender}/${lite}/TIER ${tier}: ${total} bytes`);
     }
     rig.disposeN1();

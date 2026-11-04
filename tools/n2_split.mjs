@@ -139,7 +139,7 @@ export function rasterUV(model, primitive, size, select, callback, padding = 0) 
   return painted;
 }
 
-async function paintedAlbedo(base, actor, key, gender, designRoot) {
+export async function paintedAlbedo(base, actor, key, gender, designRoot) {
   const pr = actor.json.meshes[0].primitives[0], material = actor.json.materials[pr.material];
   const albedo = actor.json.textures[material.pbrMetallicRoughness.baseColorTexture.index].source;
   const fixed = ['hai_dang', 'phuong_do', 'trung_thu'].includes(key) && gender === 'male';
@@ -178,6 +178,81 @@ async function paintedAlbedo(base, actor, key, gender, designRoot) {
     }, 10);
     for (let i = 0; i < mask.length; i++) if (mask[i] >= 0 && mask[i] !== i) data.copy(data, i * 3, mask[i] * 3, mask[i] * 3 + 3);
     notes.push({ entry: `MANIFEST colour table: ${key}`, colour, changedTexels: count, action: 'cuff and zipper trim; original fabric shading retained; male only' });
+  }
+  // A12F review corrections are baked at source resolution before the single
+  // tier resize/JPEG encode. Bind-space regions keep jacket/hem accents intact.
+  if (key === 'long_van' && gender === 'male' || key === 'trung_thu') {
+    const original = Buffer.from(data), size = info.width;
+    const blurred = await sharp(original, { raw: { width: size, height: size, channels: 3 } }).blur(8).raw().toBuffer();
+    const ib = actor.accessor(actor.json.skins[0].inverseBindMatrices), joints = {};
+    for (const name of ['LeftForeArm', 'RightForeArm', 'LeftHand', 'RightHand'])
+      joints[name] = new Vector3().setFromMatrixPosition(new Matrix4().fromArray(ib, names.indexOf(name) * 16).invert());
+    const alongArm = p => {
+      const side = p[0] > 0 ? 'Left' : 'Right', e = joints[side + 'ForeArm'], h = joints[side + 'Hand'];
+      return ((p[0] - e.x) * (h.x - e.x) + (p[1] - e.y) * (h.y - e.y) + (p[2] - e.z) * (h.z - e.z)) / e.distanceToSquared(h);
+    };
+    const isArm = gender === 'male';
+    const region = new Uint8Array(size * size), coordinates = new Float32Array(size * size);
+    rasterUV(actor, pr, size, (tri, a) => tri.some(v => groupWeight(a, v, isArm ? /ForeArm|Hand/ : /Hips|UpLeg|Leg/) > .2), (i, p) => {
+      const s = isArm ? alongArm(p) : 0;
+      if (isArm ? Math.abs(p[0]) > .27 && s > .42 && s < 1.2 : Math.abs(p[0]) > .10 && Math.abs(p[0]) < .29 && p[1] > .56 && p[1] < .975) {
+        region[i] = 1; coordinates[i] = isArm ? s : p[1];
+      }
+      return false;
+    });
+    let changed = 0, repair;
+    const changedMask = new Uint8Array(size * size);
+    if (key === 'long_van') {
+      // Clean ivory with a small cloud-blue tint from the approved #5E8FA8
+      // cuff palette. Fine weave survives; the low-frequency stain does not.
+      const colour = [202, 207, 203];
+      for (let i = 0; i < region.length; i++) if (region[i]) {
+        const detail = clamp((original[i * 3] - blurred[i * 3]) * .12, -2, 2);
+        for (let c = 0; c < 3; c++) data[i * 3 + c] = Math.round(colour[c] + detail);
+        changedMask[i] = 1; changed++;
+      }
+      repair = { finding: 'F1', region: 'forearm liner, s > 0.42; cuff unchanged', colour, action: 'clean cloud-ivory rebake; broad stain removed, fine weave limited to +/-2 RGB' };
+    } else if (gender === 'male') {
+      // Sample healthy skin on the same forearm ring. UV islands can be far
+      // apart, so a UV-neighbour alone can sample the jacket or background.
+      const samples = Array.from({ length: 48 }, () => [[], [], []]);
+      for (let i = 0; i < region.length; i++) if (region[i]) {
+        const [r, g, b] = original.subarray(i * 3, i * 3 + 3);
+        if (r > 175 && g > 125 && b > 110 && r - g > 20 && r - g < 65 && g - b < 42)
+          for (let c = 0; c < 3; c++) samples[Math.min(47, Math.floor(coordinates[i] * 40))][c].push(original[i * 3 + c]);
+        if (r > 150 && g - b > 43 && r - b > 70) changedMask[i] = 1;
+      }
+      const tones = samples.map(channels => channels[0].length > 30 ? channels.map(a => a.sort((x, y) => x - y)[a.length >> 1]) : null);
+      assert.ok(tones.some(Boolean), 'No healthy neighbouring forearm skin');
+      // Include the antialiased edge of each stray yellow patch.
+      for (let pass = 0; pass < 3; pass++) {
+        const previous = changedMask.slice();
+        for (let i = 0; i < region.length; i++) if (region[i] && !previous[i] &&
+          (previous[i - size] || previous[i + size] || (i % size && previous[i - 1]) || (i % size < size - 1 && previous[i + 1]))) changedMask[i] = 1;
+      }
+      for (let i = 0; i < region.length; i++) if (changedMask[i]) {
+        const bin = Math.min(47, Math.floor(coordinates[i] * 40)); let tone = tones[bin];
+        for (let d = 1; !tone; d++) tone = tones[bin - d] || tones[bin + d];
+        data.set(tone, i * 3); changed++;
+      }
+      repair = { finding: 'F2', region: 'forearms only, s > 0.42', action: 'inpaint stray ochre/yellow from healthy neighbouring skin rings; all intended hem accents untouched', sampleTones: tones };
+    } else {
+      // Lift the dark jacket projection on the trousers into neighbouring
+      // beige cloth. Keep restrained high-frequency folds and pocket seams.
+      const colour = [197, 170, 146];
+      for (let i = 0; i < region.length; i++) if (region[i]) {
+        const luma = .2126 * original[i * 3] + .7152 * original[i * 3 + 1] + .0722 * original[i * 3 + 2];
+        const alpha = clamp((170 - luma) / 25); if (!alpha) continue;
+        const detail = clamp((original[i * 3] - blurred[i * 3]) * .35, -12, 8);
+        for (let c = 0; c < 3; c++) data[i * 3 + c] = Math.round(original[i * 3 + c] * (1 - alpha) + (colour[c] + detail) * alpha);
+        changedMask[i] = 1; changed++;
+      }
+      repair = { finding: 'F3', region: 'outer hip/thigh cloth, y 0.56..0.975 m', colour, action: 'soften baked dark projection into adjacent beige; retain pocket/cloth high-frequency detail' };
+    }
+    const padded = rasterUV(actor, pr, size, () => true, i => changedMask[i] ? undefined : false, 10);
+    let gutterTexels = 0;
+    for (let i = 0; i < padded.length; i++) if (padded[i] >= 0 && padded[i] !== i) { data.copy(data, i * 3, padded[i] * 3, padded[i] * 3 + 3); gutterTexels++; }
+    notes.push({ ...repair, changedTexels: changed, gutterTexels, sourcePixelSha256: sha256(original) });
   }
   return { data, width: info.width, height: info.height, notes, pixel_sha256: sha256(data) };
 }
@@ -290,8 +365,9 @@ export async function sharedBody(base, gender, lite) {
     vramBytes: geometryBytes + textures.reduce((s, t) => s + t.rgba8MipBytes, 0),
     estimatedPackedBytes: Math.round(bytes.length - geometryBytes * .6), tool: `tools/n2_split.mjs v1; sharp ${sharp.versions.sharp}; PNG lossless after resize`,
     notes: { geometrySkinAnimationExact: true, rawGeometry: true, packedEstimateOnly: true,
-      purpose: 'One canonical N1 body loaded once; albedo full unchanged, normal/ORM resized once losslessly; same 29900 triangles as existing full/lite n2',
-      tradeoff: 'Base N1 lite render grows from 14900 to 29900 triangles when this new profile is present; worn n2 triangle count is unchanged' } } };
+      purpose: 'Seam-compatible body for worn outfits; full may also use this profile bare. Lite loads it only on first wear; albedo full unchanged',
+      loadPolicy: lite ? 'outfit-only; bare lite must use legacy assets_lite/N1_Nam.glb or N1_Nu.glb (14900 triangles)' : 'shared full body',
+      tradeoff: 'First lite wear fetches this body plus one outfit; later switches fetch one outfit. Removing clothes restores legacy lite geometry/material. No extra bytes/triangles for a bare lite actor.' } } };
 }
 
 export async function runPipeline(src, dest, { designRoot = path.join(src, 'design/A12'), rawDir, themes = THEMES } = {}) {
@@ -316,7 +392,8 @@ export async function runPipeline(src, dest, { designRoot = path.join(src, 'desi
     }
   }
   await fs.writeFile(path.join(dest, 'NEEDS_MESHOPT.txt'), manifest.map(m => `${m.path}\n  gltfpack -i INPUT/${m.path} -o PACKED/${m.path} -c -kn -km -ke -noq`).join('\n') +
-    '\nDo not simplify/retexture. Preserve node names, materials and scene extras (-ke). Re-run A12 pose/mask tests against packed files. Estimated sizes are not measurements.\n');
+    '\nDo not simplify/retexture. Preserve node names, materials and scene extras (-ke). Re-run A12 pose/mask tests against packed files. Estimated sizes are not measurements.\n' +
+    'A12F: assets_lite/n2s/N1_body_* is OUTFIT-ONLY, never the default lite body. Keep legacy assets_lite/N1_Nam.glb and N1_Nu.glb unchanged. Publish with the A12F loader. First lite wear loads body + outfit; subsequent switches load one outfit.\n');
   await fs.writeFile(path.join(dest, 'SHA256SUMS'), manifest.map(m => `${m.sha256}  ${m.path}`).join('\n') + '\n');
   assert.ok(manifest.reduce((s, m) => s + m.gzipBytes, 0) <= 420 * 1024 ** 2, 'Export exceeds 420 MiB');
   return manifest;

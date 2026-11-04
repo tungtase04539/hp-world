@@ -1,3 +1,10 @@
+## 2026-11-04 A12F — giữ body lite mặc định và sửa texture/refcount
+
+- Thay đánh đổi lite của A12 bên dưới: không mặc đồ thì dùng nguyên `assets_lite/N1_Nam.glb` / `N1_Nu.glb` (14.900 tam giác). Chỉ lúc mặc n2 mới tải `assets_lite/n2s/N1_body_*` cùng topology full để giữ biên cổ/tay. Lần mặc đầu cần body + một trang phục; đổi tiếp chỉ một trang phục. Cởi đồ trả geometry/material lite gốc, giữ root/skeleton/mixer/pose. Không thay/publish đè blob N1 lite cũ.
+- `loadAppearance` giữ refcount ngay sau await outfit, trước await body; lỗi trả reservation. Test xen kẽ A release/B acquire tái hiện disposal sớm trên A12, đạt trên A12F. Body palette đổi thứ tự được remap theo tên, kiểm inverse bind/mesh transform trước thay bề mặt.
+- Bake F1 liner long_van nam thành ngà hơi xanh `[202,207,203]`, giữ cuff `#5E8FA8`; F2 trung_thu nam xoá vàng lạc trên cả hai cẳng tay bằng màu da lân cận, giữ pixel mọi chấm gấu; F3 trung_thu nữ làm mềm vệt đen cả hai hông/túi quần. Thực hiện ở 4096 trước một lần resize/encode. Hai PNG hai_dang/phuong_do vẫn trực tiếp; trung_thu là ngoại lệ sửa cục bộ đã được A12F yêu cầu.
+- Cache body lite cũ sau lần mặc đầu phải tính vào ngân sách: full 61,33/63,30 MiB nam/nữ; lite T0–1 23,42/26,02 MiB; lite T2–3 55,42/58,02 MiB, vẫn <64 MiB (RGBA8+mip + buffer/morph/bone; không phải đo driver/FPS). `docs/A12_REPORT.md` mục A12F ghi bằng chứng, ma trận 16 bộ và bàn giao A20. Publish loader A12F cùng manifest, không dùng loader A12 cũ với body lite mới.
+
 ## 2026-11-04 A12 — quần áo n2 tách khỏi thân N1
 
 - `tools/n2_split.mjs <src> <out> --design <A12>` lấy N1 A3 đã duyệt + 16 actor n2, xuất 32 quần áo và 4 profile thân qua gzip/manifest/SHA. Hai tham số dùng `<src>/design/A12`. Chỉ primitive clothing; 24 bone names/rest/bind trùng N1, remap joint index, giữ geometry/weight/clip. Nữ giữ thêm WaveHello; thiếu/different bind thì pipeline từ chối. Không simplify; host gltfpack `-c -kn -km -ke -noq`, giữ scene extras và kiểm lại pose.
