@@ -42,6 +42,24 @@ test('tombstone retention is opt-in; legal holds survive and foreign-key dependa
   await db.exec(`CREATE TABLE j6_future_account_dependency (account_id uuid REFERENCES accounts(id) ON DELETE CASCADE)`);
   await db.query('INSERT INTO j6_future_account_dependency VALUES ($1)', [old]);
 
+  const locks = [];
+  const transaction = db.tx.bind(db);
+  db.tx = (work) => transaction((query) => work({
+    ...query,
+    query: (sql, params) => {
+      if (/SELECT id FROM (reports|sanctions).*FOR UPDATE/.test(sql)) locks.push(sql);
+      return query.query(sql, params);
+    },
+    one: (sql, params) => {
+      if (sql.includes('AS held')) {
+        assert.ok(locks.some((statement) => statement.includes('FROM reports')));
+        assert.ok(locks.some((statement) => statement.includes('FROM sanctions')));
+        locks.length = 0;
+      }
+      return query.one(sql, params);
+    },
+  }));
+
   await purge({ db, days: config().retention?.tombstoneDays, log });
   assert.equal((await db.one('SELECT count(*)::int AS n FROM accounts')).n, 8);
   assert.equal(config().retention?.tombstoneDays ?? 0, 0);

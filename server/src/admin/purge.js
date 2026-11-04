@@ -14,6 +14,8 @@ export async function purgeTombstones({ db, days, log }) {
         AND NOT EXISTS (SELECT 1 FROM auth_deletions d WHERE d.account_id = a.id)
       ORDER BY a.deleted_at LIMIT $2 FOR UPDATE SKIP LOCKED`, [days, BATCH_SIZE])).rows;
     for (const candidate of candidates) {
+      await q.query('SELECT id FROM reports WHERE target_id = $1 OR reporter_id = $1 ORDER BY id FOR UPDATE', [candidate.id]);
+      await q.query('SELECT id FROM sanctions WHERE account_id = $1 ORDER BY id FOR UPDATE', [candidate.id]);
       const hold = await q.one(`SELECT EXISTS (
         SELECT 1 FROM reports WHERE status = 'open' AND (target_id = $1 OR reporter_id = $1)
       ) OR EXISTS (
