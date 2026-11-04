@@ -139,7 +139,7 @@ export async function serve(dist, port, { precheck = false } = {}) {
     }
   });
   await new Promise((ok, fail) => { server.once('error', fail); server.listen(port, '127.0.0.1', ok); });
-  return { requests, close: () => new Promise(ok => { server.closeAllConnections(); server.close(ok); }) };
+  return { requests, marker, close: () => new Promise(ok => { server.closeAllConnections(); server.close(ok); }) };
 }
 
 async function instrument(page, observed) {
@@ -205,16 +205,42 @@ async function smokeOne(profile, variant, port, out, name, cathedral = false, ca
             await fadeCapture;
           });
           await page.addInitScript(() => {
+            const nativeRAF = requestAnimationFrame.bind(window), held = [];
+            let paused = false;
+            window.requestAnimationFrame = callback => nativeRAF(time => {
+              if (paused) held.push(callback); else callback(time);
+            });
             const inspect = () => {
               const fading = [];
               window.__hp?.scene.traverse(mesh => {
                 if (mesh.userData.lmOriginalMaterial && mesh.material?.opacity > .1 && mesh.material.opacity < .95)
                   fading.push({ name: mesh.name, opacity: mesh.material.opacity });
               });
-              if (fading.length) window.__rel1Fade({ at: performance.now(), fading });
-              else requestAnimationFrame(inspect);
+              if (fading.length) {
+                // Hold this real intermediate opacity until Chrome captures it;
+                // otherwise the 220 ms fade can finish during screenshot I/O.
+                paused = true;
+                const hp = window.__hp;
+                const bounds = new hp.THREE.Box3();
+                hp.scene.traverse(mesh => { if (mesh.userData.lmOriginalMaterial) bounds.expandByObject(mesh); });
+                const center = bounds.getCenter(new hp.THREE.Vector3()), size = bounds.getSize(new hp.THREE.Vector3());
+                const distance = Math.max(size.x, size.y, size.z) * 1.4;
+                hp.camera.position.set(center.x + distance * .3, center.y + distance * .25, center.z + distance);
+                hp.camera.lookAt(center); hp.camera.updateMatrixWorld(true);
+                hp.renderer.shadowMap.needsUpdate = true;
+                for (const id of ['hud', 'touchControls', 'prompt', 'toast', 'banner', 'audioSubtitle'])
+                  document.getElementById(id)?.style.setProperty('display', 'none');
+                document.querySelector('.lean-coach-close')?.click();
+                window.__rel1.fadeView = { center: center.toArray(), size: size.toArray() };
+                if (hp.post.composer) hp.post.composer.render(0);
+                else hp.renderer.render(hp.scene, hp.camera);
+                window.__rel1Fade({ at: performance.now(), view: window.__rel1.fadeView, fading }).finally(() => {
+                  paused = false;
+                  for (const callback of held.splice(0)) requestAnimationFrame(callback);
+                });
+              } else nativeRAF(inspect);
             };
-            requestAnimationFrame(inspect);
+            nativeRAF(inspect);
           });
         }
       } });
@@ -238,6 +264,7 @@ async function smokeOne(profile, variant, port, out, name, cathedral = false, ca
       // Extra parity captures only: stop animation after all runtime measurements,
       // then render both builds at the same wind phase without changing materials.
       const raf = requestAnimationFrame.bind(window);
+      document.getElementById('audioSubtitle')?.style.setProperty('display', 'none');
       window.requestAnimationFrame = () => 0;
       await new Promise(resolve => raf(() => raf(resolve)));
       const hp = window.__hp, now = Object.getOwnPropertyDescriptor(performance, 'now');
@@ -268,7 +295,8 @@ async function smokeOne(profile, variant, port, out, name, cathedral = false, ca
 async function cacheSmoke(port, server, out) {
   const { openGame } = await import('./launch.mjs');
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/audio/manifest.json'), 'utf8'));
-  const urls = ['full', 'lite'].flatMap(kind => manifest.entries.slice(0, 3).map(e => '/' + e[kind].path + '?v=' + e[kind].sha256));
+  const samples = manifest.entries.filter(e => e.kind === 'sfx').sort((a, b) => a.full.bytes + a.lite.bytes - b.full.bytes - b.lite.bytes).slice(0, 3);
+  const urls = ['full', 'lite'].flatMap(kind => samples.map(e => '/' + e[kind].path + '?v=' + e[kind].sha256));
   const observed = { warnings: [], pageErrors: [], runtimeErrors: [], nonlocal: [] };
   let game, launchedBrowser;
   const first = server.requests.length;
@@ -278,28 +306,33 @@ async function cacheSmoke(port, server, out) {
         launchedBrowser = page.context().browser();
         await instrument(page, observed);
       } });
+    await game.pg.waitForFunction(() => window.__hp.world.lmProc.complete, undefined, { timeout: 180000 });
+    await game.pg.waitForFunction(async () => !(await import('./js/assets.js')).assetsBusy(), undefined, { timeout: 120000 });
     const fetches = page => page.evaluate(async urls => Promise.all(urls.map(async url => {
       const response = await fetch(url); return { url, status: response.status, bytes: (await response.arrayBuffer()).byteLength };
     })), urls);
     await fetches(game.pg);
-    const candidates = server.requests.slice(first).filter(r => r.status === 200 && /\.glb\?/.test(r.url));
-    const glb = candidates.find(r => /\/assets_lite\//.test(r.url)) || candidates[0];
-    assert.ok(glb, 'First page must request a GLB');
-    await game.pg.evaluate(async url => { await (await fetch(url)).arrayBuffer(); }, glb.url);
+    // Pin a small, unsplit released GLB: startup request order varies, and large
+    // streamed models can be evicted while the second world is loading.
+    const [glbPath] = server.marker.files.filter(([file]) => /\.glb$/.test(file)).sort((a, b) => a[1] - b[1])[0];
+    const glb = '/' + glbPath + '?v=' + server.marker.assetsSha;
+    await game.pg.evaluate(async url => { await (await fetch(url)).arrayBuffer(); }, glb);
     const second = server.requests.length;
     const page = await game.ctx.newPage(); await instrument(page, observed);
     await page.goto(game.pg.url(), { waitUntil: 'domcontentloaded', timeout: 120000 });
     await page.waitForFunction(() => !!window.__hp?.teleport, undefined, { timeout: 180000 });
+    await page.waitForFunction(() => window.__hp.world.lmProc.complete, undefined, { timeout: 180000 });
+    await page.waitForFunction(async () => !(await import('./js/assets.js')).assetsBusy(), undefined, { timeout: 120000 });
     const responses = await fetches(page);
-    await page.evaluate(async url => { await (await fetch(url)).arrayBuffer(); }, glb.url);
+    await page.evaluate(async url => { await (await fetch(url)).arrayBuffer(); }, glb);
     const firstRequests = server.requests.slice(first, second), secondRequests = server.requests.slice(second);
-    const result = { emulation: 'local; production unproven', urls, responses, firstRequests, secondRequests, ...observed };
+    const result = { emulation: 'local; production unproven', urls, glb, responses, firstRequests, secondRequests, ...observed };
     json(path.join(out, 'cache.json'), result);
     for (const url of urls) {
       assert.equal(firstRequests.filter(r => r.url === url).length, 1, url);
       assert.equal(secondRequests.filter(r => r.url === url).length, 0, url);
     }
-    assert.ok(secondRequests.some(r => /\.glb(?:\?|$)/.test(r.url) && r.status === 304 && r.conditional));
+    assert.ok(secondRequests.some(r => r.url === glb && r.status === 304 && r.conditional), 'The pinned unsplit GLB must revalidate');
     console.log('Local cache emulation PASS: six audio URLs cached, GLB revalidated');
   } finally { if (game) await game.close(); else if (launchedBrowser) await launchedBrowser.close(); }
 }
