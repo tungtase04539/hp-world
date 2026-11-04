@@ -1,3 +1,11 @@
+## 2026-11-04 A16bF — HLOD gộp theo vòng và sector
+
+- A16b dùng 4 vòng `[0,800,1600,2400,5200]` m quanh camera, 8 sector mỗi vòng, cùng một atlas màu 4×1 và một vật liệu; tối đa 32 lượt vẽ **nhà HLOD**, chưa gồm terrain/cầu/cảng. TIER 0 chỉ vòng 0 (≤8 nhóm), TIER 1 vòng 0–2 (≤24 nhóm), TIER 2/3 đủ 4 vòng (≤32 nhóm); cap nguồn 24/64 ô vẫn giữ.
+- Mask bàn giao `hf` phải dùng `length(vHorizonXZ)` từ **gốc thế giới** (BUILD_RADIUS=1600): nhà 1598–1620 m, terrain 1598–1680 m bù với ground_local. Chỉ `tierFog` đo từ camera; dùng camera cho `hf` sẽ khoét lỗ ở góc biên `(1300,60,0)` dù ảnh từ tâm vẫn đúng.
+- Sương TIER 1 của **nhà** chuyển liên tục sang `fogColor` đang dùng bởi scene trong dải 1800–2400 m, không screen-noise discard. Terrain giữ đến chân trời dưới sương vật lý; mask `lamp` trên raster mái giữ đốm ấm xa ban đêm, không thêm texture. Core/landmark miễn tier fog; byte `aHorizonCore` là 0/1 không normalize.
+- TIER 1 lấy hình khối cao ≥80 m từ ô lân cận đến 3200 m bằng các slot còn dư trong cap 24 ô, gộp về sector vòng 2. Worker đánh dấu cả tam giác theo chiều cao gốc trước bù địa hình; chỉ tam giác cao được giữ từ ô ngoài cut, không tải lại toàn khu nhà. Core overview vẫn chỉ thay lõi thật khi camera cao >1200 m.
+- Worker dựng xong toàn bộ tập nhóm mới rồi publish một lần và dispose tập cũ; signature gồm ô/sector/chế độ landmark. Không merge lại khi signature giữ nguyên, không crossfade chồng hai tập để tránh tăng trần draw call. Chi tiết kiểm chứng và hạn chế snapshot/GPU ở `docs/A16bF_REPORT.md`.
+
 ## 2026-11-01 A6 — atlas chữ biển theo ô phố
 
 ## 2026-11-03 A21 — nền âm liên tục và event rời

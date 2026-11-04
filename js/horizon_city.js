@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { TIER } from './device.js';
 import { ASSET_SRC, ASSETS_SHA } from './assets.js';
-import { horizonResidentTiles, horizonAssetURL, horizonBudget, HORIZON_FOG_BAND } from './horizon_policy.js';
+import { horizonResidentTiles, horizonLandmarkTiles, horizonAssetURL, horizonBudget, HORIZON_FOG_BAND } from './horizon_policy.js';
 import { mergeHorizonSilhouettes } from './horizon_silhouette.js';
 
 const enabled=new URLSearchParams(globalThis.location?.search||'').get('hlod')!=='0';
@@ -47,12 +47,20 @@ export function createHorizonCity(scene,world) {
         s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>','#include <alphatest_fragment>\nif(cityxNoise()<cityxFade(vHorizonXZ))discard;');
       }
       s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>',`#include <alphatest_fragment>
-        float horizonDistance=length(vHorizonXZ-uHorizonCameraXZ);
-        float hf=${core?'1.':`smoothstep(${terrain?'1598.,1680.':'1598.,1620.'},horizonDistance)`};
+        // BUILD_RADIUS is centred on the world origin, never the camera.
+        float hf=${core?'1.':`smoothstep(${terrain?'1598.,1680.':'1598.,1620.'},length(vHorizonXZ))`};
         hf=mix(hf,1.,vHorizonCore);
         ${terrain?'hf=mix(hf,1.,uHorizonOverview);':''}
-        float tierFog=1.-uHorizonTier1*smoothstep(${HORIZON_FOG_BAND.start.toFixed(1)},${HORIZON_FOG_BAND.end.toFixed(1)},horizonDistance);
-        if(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)>hf*uHorizonFade*tierFog)discard;`);
+        if(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)>hf*uHorizonFade)discard;`);
+      // Only building detail ends at the tier cut. Keep the textured terrain
+      // and its sparse roof lamps all the way to the physical horizon. Use the
+      // scene's live fog colour, in the same colour space as Three's fog chunk.
+      if(!terrain)s.fragmentShader=s.fragmentShader.replace('#include <fog_fragment>',`#include <fog_fragment>
+        #ifdef USE_FOG
+          float horizonDistance=length(vHorizonXZ-uHorizonCameraXZ);
+          float tierFog=1.-uHorizonTier1*smoothstep(${HORIZON_FOG_BAND.start.toFixed(1)},${HORIZON_FOG_BAND.end.toFixed(1)},horizonDistance)*(1.-vHorizonCore);
+          gl_FragColor.rgb=mix(fogColor,gl_FragColor.rgb,tierFog);
+        #endif`);
       if(!terrain)s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
         vec2 lamp=fract(vHorizonXZ/vec2(19.,23.));
         float point=smoothstep(.92,.97,lamp.x)*smoothstep(.91,.96,lamp.y);
@@ -102,7 +110,8 @@ export function createHorizonCity(scene,world) {
         uv[i*2]=(slot+.5)/4;uv[i*2+1]=.5;
       }
       geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));
-      geo.setAttribute('aHorizonCore',new THREE.BufferAttribute(group.core||new Uint8Array(n),1,true));
+      // Flags are literal 0/1, not normalized bytes (1 must stay 1, not 1/255).
+      geo.setAttribute('aHorizonCore',new THREE.BufferAttribute(group.core||new Uint8Array(n),1));
       geo.computeBoundingSphere();
       const mesh=new THREE.Mesh(geo,material);mesh.name=`horizon_${group.key}`;
       mesh.userData.horizonRing=group.ring;mesh.userData.horizonSector=group.sector;mesh.updateMatrixWorld(true);
@@ -110,7 +119,9 @@ export function createHorizonCity(scene,world) {
     }
     disposeGroups(groupMeshes);groupMeshes=next;
     residentEntries=job?.entries||[];coreResident=residentEntries.some(entry=>entry.core);publishedSignature=job?.signature||'';
-    stats.resident=residentEntries.filter(entry=>!entry.core).length;stats.groups=groupMeshes.size;stats.drawCalls=groupMeshes.size;
+    stats.resident=residentEntries.filter(entry=>!entry.core&&!entry.landmarksOnly).length;
+    stats.landmarkTiles=residentEntries.filter(entry=>entry.landmarksOnly).length;
+    stats.groups=groupMeshes.size;stats.drawCalls=groupMeshes.size;
     stats.bytes=residentEntries.reduce((sum,entry)=>{
       const file=entry.core?manifest.core?.file:entry.file;
       return sum+(manifest.files?.find(f=>f.path===`${variant}/horizon/${file}`)?.bytes||0);
@@ -118,12 +129,12 @@ export function createHorizonCity(scene,world) {
     updateCoreVisibility();
   }
   function entryList(tiles){
-    const entries=tiles.map(t=>({key:t.key,x:t.x,z:t.z,file:t.file,url:url(`${variant}/horizon/${t.file}`),ring:t.ring,sector:t.sector,group:t.group}));
+    const entries=tiles.map(t=>({key:t.key,x:t.x,z:t.z,file:t.file,url:url(`${variant}/horizon/${t.file}`),ring:t.ring,sector:t.sector,group:t.group,landmarksOnly:!!t.landmarksOnly}));
     if(wantsCore&&manifest.core)entries.unshift({key:'core',x:0,z:0,file:manifest.core.file,url:url(`${variant}/horizon/${manifest.core.file}`),ring:0,sector:0,group:'r0s0',core:true});
     return entries;
   }
   function enqueueMerge(entries,fallbackKey='merge'){
-    const signature=entries.map(entry=>`${entry.key}@${entry.group||''}`).join('|');
+    const signature=entries.map(entry=>`${entry.key}@${entry.group||''}${entry.landmarksOnly?':landmark':''}`).join('|');
     if(signature===desiredSignature&&signature===publishedSignature&&publishedSignature!==null)return;
     if(signature!==desiredSignature){desiredSignature=signature;jobs.splice(0,jobs.length,...jobs.filter(job=>job.kind==='terrain'));}
     const first=entries[0]?.key||fallbackKey,blocked=failures.get(signature)||failures.get(first);
@@ -218,9 +229,10 @@ export function createHorizonCity(scene,world) {
     tick+=dt;if(tick<.5)return;tick=0;
     const tiles=horizonResidentTiles(manifest.tiles,camera.position.x,camera.position.z,camera.position.y,TIER);
     wanted.clear();for(const t of tiles)wanted.add(t.key);
-    const entries=entryList(tiles),fallbackKey=entries[0]?.key||manifest.tiles[0]?.key||`${manifest.tiles[0]?.x||0}_${manifest.tiles[0]?.z||0}`;
+    const landmarks=horizonLandmarkTiles(manifest.tiles,camera.position.x,camera.position.z,TIER,tiles);
+    const entries=entryList([...tiles,...landmarks]),fallbackKey=entries[0]?.key||manifest.tiles[0]?.key||`${manifest.tiles[0]?.x||0}_${manifest.tiles[0]?.z||0}`;
     enqueueMerge(entries,fallbackKey);
-    stats.resident=residentEntries.filter(entry=>!entry.core).length;stats.pending=jobs.length+(inflight?1:0);pump();
+    stats.resident=residentEntries.filter(entry=>!entry.core&&!entry.landmarksOnly).length;stats.pending=jobs.length+(inflight?1:0);pump();
   }
   function setCityxHandoff(value){
     cityxHandoff=value;

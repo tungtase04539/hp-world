@@ -14,31 +14,35 @@ export async function decodeHorizonTile(m) {
   if(b.byteLength<4)throw Error('Invalid HLOD buffer');
   const n=new DataView(b).getUint32(0,true);
   if(b.byteLength!==4+n*18||n>2000000)throw Error('Invalid HLOD buffer');
-  const position=new Float32Array(b,4,n*3),cache=new Map();
+  const position=new Float32Array(b,4,n*3),cache=new Map(),landmark=new Uint8Array(n);
+  // The baked height is relative to the ground. Mark complete triangles before
+  // terrain elevation is added; hills must not turn ordinary roofs into towers.
+  for(let i=0;i+2<n;i+=3)if(Math.max(position[i*3+1],position[(i+1)*3+1],position[(i+2)*3+1])>=80)landmark.fill(1,i,i+3);
   for(let i=0;i<n;i++) {
     const x=position[i*3]+m.x*1000,z=position[i*3+2]+m.z*1000,key=`${Math.round(x)},${Math.round(z)}`;
     let y=cache.get(key);if(y===undefined){y=Math.max(2,groundHeightNoDeck(x,z));cache.set(key,y);}
     position[i*3+1]+=y;
   }
-  tileCache.set(m.key,{b,n,x:m.x,z:m.z});
-  return {b,n,x:m.x,z:m.z};
+  const tile={b,n,x:m.x,z:m.z,landmark};tileCache.set(m.key,tile);
+  return tile;
 }
 export async function ensureHorizonTile(m){return tileCache.get(m.key)||await decodeHorizonTile(m);}
 export function clearHorizonTileCache(){tileCache.clear();}
 export function mergeHorizonBuffers(entries){
-  const total=entries.reduce((sum,t)=>sum+t.n,0),b=new ArrayBuffer(4+total*18),view=new DataView(b);
+  const total=entries.reduce((sum,t)=>sum+(t.landmarksOnly?t.landmark?.reduce((n,v)=>n+(v?1:0),0)||0:t.n),0),b=new ArrayBuffer(4+total*18),view=new DataView(b);
   view.setUint32(0,total,true);
   const pos=new Float32Array(b,4,total*3),sourceNormalOffset=4+total*12,sourceColorOffset=4+total*15;
   const core=new Uint8Array(total);
   let cursor=0;
   for(const tile of entries){
     const srcPos=new Float32Array(tile.b,4,tile.n*3),srcNormal=new Int8Array(tile.b,4+tile.n*12,tile.n*3),srcColor=new Uint8Array(tile.b,4+tile.n*15,tile.n*3);
-    pos.set(srcPos,cursor*3);
-    for(let i=0;i<tile.n;i++){pos[(cursor+i)*3]+=tile.x*1000;pos[(cursor+i)*3+2]+=tile.z*1000;}
-    new Int8Array(b,sourceNormalOffset+cursor*3,tile.n*3).set(srcNormal);
-    new Uint8Array(b,sourceColorOffset+cursor*3,tile.n*3).set(srcColor);
-    if(tile.core) core.fill(1,cursor,cursor+tile.n);
-    cursor+=tile.n;
+    const normal=new Int8Array(b,sourceNormalOffset,total*3),color=new Uint8Array(b,sourceColorOffset,total*3);
+    for(let i=0;i<tile.n;i++){
+      if(tile.landmarksOnly&&!tile.landmark?.[i])continue;
+      pos[cursor*3]=srcPos[i*3]+tile.x*1000;pos[cursor*3+1]=srcPos[i*3+1];pos[cursor*3+2]=srcPos[i*3+2]+tile.z*1000;
+      for(let k=0;k<3;k++){normal[cursor*3+k]=srcNormal[i*3+k];color[cursor*3+k]=srcColor[i*3+k];}
+      core[cursor]=tile.core||tile.landmark?.[i]?1:0;cursor++;
+    }
   }
   return {n:total,b,core};
 }

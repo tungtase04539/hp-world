@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {
   HORIZON_FOG_BAND,HORIZON_RING_BOUNDS,HORIZON_SECTOR_COUNT,
-  horizonFogAlpha,horizonGroupKey,horizonResidentTiles,horizonRing,horizonRingCount,horizonSector
+  horizonFogAlpha,horizonGroupKey,horizonLandmarkTiles,horizonResidentTiles,horizonRing,horizonRingCount,horizonSector
 } from '../js/horizon_policy.js';
 import * as THREE from '../lib/three.module.js';
 import { clearHorizonTileCache, decodeHorizonTile, ensureHorizonTile, mergeHorizonBuffers } from '../js/horizon_worker.js';
@@ -45,10 +45,24 @@ test('TIER 1 drops the outer ring past 2400 m and TIER 0 keeps ring zero',()=>{
 });
 
 test('the TIER 1 cut dissolves through the shared fog band',()=>{
+  assert.deepEqual(HORIZON_FOG_BAND,{start:1800,end:2400});
   assert.equal(horizonFogAlpha(HORIZON_FOG_BAND.start,1),1);
   assert.equal(horizonFogAlpha((HORIZON_FOG_BAND.start+HORIZON_FOG_BAND.end)/2,1),.5);
   assert.equal(horizonFogAlpha(HORIZON_FOG_BAND.end,1),0);
   assert.equal(horizonFogAlpha(HORIZON_FOG_BAND.end,3),1);
+});
+
+test('far landmark sources reuse TIER 1 tile slots and resident sectors without widening the detail cut',()=>{
+  const tiles=[];for(let z=-5;z<=5;z++)for(let x=-5;x<=5;x++)tiles.push(tile(x,z));
+  for(const [x,z] of [[0,0],[1300,0],[-900,850]]){
+    const resident=horizonResidentTiles(tiles,x,z,60,1),far=horizonLandmarkTiles(tiles,x,z,1,resident);
+    assert.ok(far.length>0);assert.ok(resident.length+far.length<=24);
+    assert.ok(resident.every(t=>t.d<=2400));
+    assert.ok(far.every(t=>t.landmarksOnly&&t.ring===2&&t.d<=3200));
+    assert.equal(new Set([...resident,...far].map(t=>t.key)).size,resident.length+far.length);
+    assert.ok(new Set([...resident,...far].map(t=>t.group)).size<=24);
+  }
+  for(const tier of [0,2,3])assert.deepEqual(horizonLandmarkTiles(tiles,0,0,tier,[]),[]);
 });
 
 function packedTile({x=0,y=0,z=0,normal=[0,0,127],color=[180,150,120]}={}){
@@ -81,15 +95,71 @@ test('worker caches decoded source buffers and rejects malformed payloads',async
   await assert.rejects(()=>decodeHorizonTile({key:'bad',url:'bad',x:0,z:0}),/Invalid HLOD buffer/);
 });
 
-test('runtime publishes complete merged groups atomically, shares one atlas material, and settles without re-merging',async t=>{
+test('sparse landmark layer keeps complete authored tall triangles and excludes ordinary roofs',async t=>{
+  const oldFetch=globalThis.fetch;clearHorizonTileCache();
+  t.after(()=>{globalThis.fetch=oldFetch;clearHorizonTileCache();});
+  const n=9,b=new ArrayBuffer(4+n*18);new DataView(b).setUint32(0,n,true);
+  // Tall roof, its complete wall down to ground, then an ordinary roof.
+  new Float32Array(b,4,n*3).set([0,148,0,10,148,0,0,148,10, 0,0,0,0,148,0,10,0,0, 20,7,0,30,7,0,20,7,10]);
+  new Uint8Array(b,4+n*15,n*3).fill(130);
+  globalThis.fetch=async()=>({ok:true,arrayBuffer:async()=>b});
+  const decoded=await decodeHorizonTile({key:'tower',url:'tower',x:-3,z:-1});
+  assert.deepEqual([...decoded.landmark],[1,1,1,1,1,1,0,0,0]);
+  const far=mergeHorizonBuffers([{...decoded,landmarksOnly:true}]);
+  assert.equal(far.n,6);assert.deepEqual([...far.core],[1,1,1,1,1,1]);
+  assert.equal(new Float32Array(far.b,4,18)[0],-3000);
+  const near=mergeHorizonBuffers([decoded]);assert.equal(near.n,9);
+  assert.deepEqual([...near.core],[1,1,1,1,1,1,0,0,0]);
+});
+
+async function loadCity(tier=3){
   const base=new URL('../js/horizon_city.js',import.meta.url);let source=await fs.readFile(base,'utf8');
-  source=source.replace("import { TIER } from './device.js';",'const TIER=3;')
+  source=source.replace("import { TIER } from './device.js';",`const TIER=${tier};`)
     .replace("import { ASSET_SRC, ASSETS_SHA } from './assets.js';","const ASSET_SRC='local', ASSETS_SHA='test';")
     .replaceAll("from 'three'",`from '${new URL('../lib/three.module.js',import.meta.url).href}'`)
     .replaceAll("from './horizon_policy.js'",`from '${new URL('../js/horizon_policy.js',import.meta.url).href}'`)
     .replace("import { mergeHorizonSilhouettes } from './horizon_silhouette.js';",'const mergeHorizonSilhouettes=()=>({mesh:null,remainder:[]});')
     .replaceAll('import.meta.url',JSON.stringify(base.href));
-  const {createHorizonCity}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+  return import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+}
+
+test('generated shaders anchor hand-off at the origin, fog only buildings from the camera, and keep far lamps/core',async t=>{
+  const {createHorizonCity}=await loadCity(1);
+  const old={fetch:globalThis.fetch,Worker:globalThis.Worker,document:globalThis.document},load=THREE.TextureLoader.prototype.loadAsync;
+  t.after(()=>{Object.assign(globalThis,old);THREE.TextureLoader.prototype.loadAsync=load;});
+  let worker;
+  globalThis.document={baseURI:'http://localhost/'};
+  globalThis.fetch=async()=>({ok:true,json:async()=>({bounds:[0,0,1000,1000],tiles:[tile(1,0)],files:[]})});
+  globalThis.Worker=class{constructor(){worker=this;this.sent=[];}postMessage(m){this.sent.push(m);}terminate(){}};
+  THREE.TextureLoader.prototype.loadAsync=async()=>new THREE.Texture();
+  const scene=new THREE.Scene(),city=createHorizonCity(scene,{});await city.start();
+  worker.onmessage({data:{kind:'terrain',pos:new Float32Array([0,0,0,1,0,0,0,0,1]),uv:new Float32Array(6),index:new Uint32Array([0,1,2])}});
+  city.update({position:{x:1300,y:60,z:0}},1,1);
+  const entry=worker.sent.at(-1).entries[0],merged=mergeHorizonBuffers([{...entry,n:1,b:packedTile(),core:true}]);
+  worker.onmessage({data:{kind:'merged',groups:[{...merged,key:entry.group,ring:entry.ring,sector:entry.sector}]}});
+  const building=scene.getObjectByName('horizon_hlod').children[0];
+  assert.equal(building.geometry.getAttribute('aHorizonCore').getX(0),1,'core flag must not normalize to 1/255');
+  for(const terrain of [false,true]){
+    const mesh=terrain?scene.getObjectByName('horizon_ground'):building;
+    const shader={uniforms:{},vertexShader:THREE.ShaderLib.lambert.vertexShader,fragmentShader:THREE.ShaderLib.lambert.fragmentShader};
+    mesh.material.onBeforeCompile(shader);const fragment=shader.fragmentShader;
+    const hf=fragment.match(/float hf=([^;]+);/)[1];
+    assert.match(hf,terrain?/smoothstep\(1598\.,1680\.,length\(vHorizonXZ\)\)/:/smoothstep\(1598\.,1620\.,length\(vHorizonXZ\)\)/);
+    assert.doesNotMatch(hf,/uHorizonCameraXZ|horizonDistance/);
+    assert.doesNotMatch(fragment,/if\([^;]*tierFog[^;]*discard/,'tier fog must never punch noise holes');
+    assert.match(fragment,/vec2 lamp=fract\(vHorizonXZ\/vec2\(19\.,23\.\)\)/,'reuse warm lamp mask');
+    if(terrain){assert.doesNotMatch(fragment,/float tierFog|float horizonDistance/);}
+    else{
+      assert.match(fragment,/float horizonDistance=length\(vHorizonXZ-uHorizonCameraXZ\)/);
+      assert.match(fragment,/float tierFog=1\.-uHorizonTier1\*smoothstep\(1800\.0,2400\.0,horizonDistance\)\*\(1\.-vHorizonCore\)/);
+      assert.match(fragment,/mix\(fogColor,gl_FragColor.rgb,tierFog\)/);
+      assert.deepEqual(shader.uniforms.uHorizonCameraXZ.value.toArray(),[1300,0]);
+    }
+  }
+});
+
+test('runtime publishes complete merged groups atomically, shares one atlas material, and settles without re-merging',async t=>{
+  const {createHorizonCity}=await loadCity();
   const old={fetch:globalThis.fetch,Worker:globalThis.Worker,document:globalThis.document,load:THREE.TextureLoader.prototype.loadAsync};
   const workers=[];globalThis.document={baseURI:'http://localhost:9794/index.html'};
   globalThis.fetch=async()=>({ok:true,json:async()=>({bounds:[0,0,1000,1000],tiles:[
@@ -104,7 +174,7 @@ test('runtime publishes complete merged groups atomically, shares one atlas mate
   worker.onmessage({data:{kind:'merged',groups,tiles:job.entries.map(e=>e.key)}});
   const holder=scene.getObjectByName('horizon_hlod');assert.ok(holder);assert.equal(holder.children.length,groups.length);assert.ok(city.stats().groups<=32);assert.equal(city.stats().drawCalls,holder.children.length);
   assert.equal(new Set(holder.children.map(mesh=>mesh.material)).size,1);assert.equal(holder.children[0].material.map.image.width,4);
-  const shader={uniforms:{},vertexShader:'#include <worldpos_vertex>',fragmentShader:'#include <alphatest_fragment>\n#include <emissivemap_fragment>'};holder.children[0].material.onBeforeCompile(shader);
+  const shader={uniforms:{},vertexShader:THREE.ShaderLib.lambert.vertexShader,fragmentShader:THREE.ShaderLib.lambert.fragmentShader};holder.children[0].material.onBeforeCompile(shader);
   assert.match(shader.vertexShader,/aHorizonCore/);assert.match(shader.fragmentShader,/uHorizonCameraXZ/);assert.match(shader.fragmentShader,/1\.-uHorizonTier1\*smoothstep/);
   const sent=worker.sent.length;city.update(camera,0,1);assert.equal(worker.sent.length,sent,'a settled residency must not be rebuilt every half second');
   city.update({position:{x:1000,y:4,z:0}},0,1);assert.equal(worker.sent.length,sent+1,'a changed ring-sector assignment schedules one replacement');
