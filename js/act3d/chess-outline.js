@@ -17,7 +17,7 @@ function silhouetteGeometry(body){
   for(const name of Object.keys(geometry.attributes))if(name!=='position'&&name!=='outlineNormal')geometry.deleteAttribute(name);
   const indexed=mergeVertices(geometry,1e-6);geometry.dispose();cache.set(body,indexed);return indexed;
 }
-export function createChessOutlines(bodies,night){
+export function createChessOutlines(bodies,night,{darkOnly=false}={}){
   const viewport={value:new THREE.Vector2(1,1)},pixels={value:1.5};
   const material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide,depthTest:false,depthWrite:false});material.color.setRGB(.286,.195,.117);
   material.onBeforeCompile=shader=>{
@@ -35,9 +35,36 @@ export function createChessOutlines(bodies,night){
     body.renderOrder=3;
     const mesh=new THREE.InstancedMesh(silhouetteGeometry(body.geometry),material,20);mesh.name='outline-'+body.name;mesh.userData.chessOutline=body.name;mesh.userData.outlinePixels=pixels.value;
     mesh.renderOrder=2;
-    mesh.instanceMatrix=body.instanceMatrix;mesh.instanceColor=body.instanceColor;mesh.count=body.count;mesh.frustumCulled=false;mesh.castShadow=false;mesh.receiveShadow=false;mesh.visible=false;
+    if(darkOnly){
+      // Compact the submitted stream, rather than paying for light-side
+      // vertices that the shader clips. Geometry and expansion stay identical.
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      mesh.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(60),3).setUsage(THREE.DynamicDrawUsage);
+    }else{mesh.instanceMatrix=body.instanceMatrix;mesh.instanceColor=body.instanceColor;}
+    mesh.count=body.count;mesh.frustumCulled=false;mesh.castShadow=false;mesh.receiveShadow=false;mesh.visible=false;
     mesh.raycast=()=>{};
     mesh.onBeforeRender=renderer=>{renderer.getDrawingBufferSize(viewport.value);};return mesh;
   });
-  return {meshes:outlines,material};
+  const matrixVersions=new Int32Array(6).fill(-1),colourVersions=new Int32Array(6).fill(-1),counts=new Int16Array(6).fill(-1);
+  // @frame
+  function sync(){
+    for(let t=0;t<bodies.length;t++){
+      const body=bodies[t],hull=outlines[t];
+      if(!darkOnly){hull.count=body.count;continue;}
+      if(matrixVersions[t]===body.instanceMatrix.version&&colourVersions[t]===body.instanceColor.version&&counts[t]===body.count)continue;
+      matrixVersions[t]=body.instanceMatrix.version;colourVersions[t]=body.instanceColor.version;counts[t]=body.count;
+      const matrices=body.instanceMatrix.array,colours=body.instanceColor.array;let count=0;
+      for(let i=0;i<body.count;i++){
+        const c=i*3,m=i*16;
+        if(colours[c]*.2126+colours[c+1]*.7152+colours[c+2]*.0722>=.15)continue;
+        if(matrices[m]===0&&matrices[m+1]===0&&matrices[m+2]===0)continue;
+        for(let j=0;j<16;j++)hull.instanceMatrix.array[count*16+j]=matrices[m+j];
+        for(let j=0;j<3;j++)hull.instanceColor.array[count*3+j]=colours[c+j];
+        count++;
+      }
+      hull.count=count;hull.instanceMatrix.needsUpdate=true;hull.instanceColor.needsUpdate=true;
+    }
+  }
+  // @endframe
+  return {meshes:outlines,material,sync};
 }
