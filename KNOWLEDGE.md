@@ -1,8 +1,8 @@
-## 2026-11-04 A14 — migration des icônes téléphone vers UI3 (validation en cours)
+## 2026-11-04 A14/A14F — icônes téléphone et port-kit unifiés sur le sprite UI3
 
 - Les enregistrements autorisés utilisent les noms UI3 : friends, activities (calendrier coché), messages, home, wallet, quan, guide ; groups utilise flag (fanion de parcours), distinct de club (bannière de Hội). Aucun nouveau tracé. `js/phone/apps.js` résout les noms via `resolveIconName`; le rendu du téléphone utilise déjà `icon()` de `js/ui3/icon.js`.
 - `js/ui/port-kit.js` délègue à ce même helper et conserve la classe pc-icon ainsi que le label accessible. Symboles 24×24, currentColor, traits 1.75 et extrémités/jonctions arrondies. Les quatre lignes HTML et les galeries utilisent le sprite UI3. Suppression de l’ancien dossier et sprite, avec leurs 67 entrées Pages ; le catalogue JSON historique est conservé.
-- Attention de périmètre A14 : routes.js impose encore shop au portefeuille, tour/stamps.js enregistre une URL SVG ; tests uikit/hud, générateurs et QA hors allowlist citent encore les anciens fichiers. Le test A14 expose ces conflits sans les masquer. Voir docs/A14_REPORT.md et /work/evidence/a14/ pour la décision finale.
+- A14F : conflits de périmètre résolus (routes.js wallet→`wallet`, stamps.js lit le sprite, tests uikit/hud pointés sur `assets/ui3/icons.svg`, gen_uikit*.py réduits à l’historique). Nouveaux symboles : `group-route` (fanion relié au tracé ; remplace flag pour l’app groups), `clap` (deux mains + 3 traits, pour applause) et `chair` (seat). Table app→symbole : contacts→user, community→chat-pair, resident-social→friend-add, thu-vui→kite, story-messages→chat-smile, groups→group-route, resident-guide→lightbulb, friends/activities/messages/home/wallet/quan/guide inchangés. Règle : chaque app du téléphone a son propre symbole (test « distinct resolved symbols »). Un sprite = 1 requête. Voir docs/A14_REPORT.md.
 
 ## 2026-11-04 A13F — ngân sách ảnh theo client, bỏ biến thể không có lợi
 
