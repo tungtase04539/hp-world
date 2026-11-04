@@ -189,13 +189,13 @@ async function snapshot(page) {
   });
 }
 
-async function smokeOne(profile, variant, port, out, name, cathedral = false, captureFade = false) {
+async function smokeOne(profile, variant, port, out, name, cathedral = false, captureFade = false, staticShot = false) {
   const { openGame } = await import('./launch.mjs');
   const observed = { warnings: [], pageErrors: [], runtimeErrors: [], nonlocal: [] };
   let game, launchedBrowser, fadeCapture;
   try {
     game = await openGame({ ...profile, port, seed: 530407, blockServiceWorkers: true, captureNetwork: true, chromeArgs: localArgs,
-      extra: `&assetsrc=pages&server=off&qaTier=${profile.tier}&time=12&timefreeze=1&weather=clear${cathedral ? '#khu=nhatho' : ''}`,
+      extra: `&assetsrc=pages&server=off&qaTier=${profile.tier}&time=12&timefreeze=1&weather=clear${staticShot ? '&perfstatic=1' : ''}${cathedral ? '#khu=nhatho' : ''}`,
       beforeNavigate: async page => {
         launchedBrowser = page.context().browser();
         await instrument(page, observed);
@@ -230,13 +230,37 @@ async function smokeOne(profile, variant, port, out, name, cathedral = false, ca
       await fadeCapture;
     }
     await game.pg.evaluate(() => document.querySelector('.lean-coach-close')?.click());
-    const result = { name, profile: profile.name, variant, cathedral, hpReadyMs: game.hpReadyMs,
+    const result = { name, profile: profile.name, variant, cathedral, staticShot, hpReadyMs: game.hpReadyMs,
       ...await snapshot(game.pg), ...observed, errors: game.errors,
       failedResponses: game.failedResponses, failedRequests: game.networkFailures };
     await game.cleanUI();
+    if (staticShot) await game.pg.evaluate(async () => {
+      // Extra parity captures only: stop animation after all runtime measurements,
+      // then render both builds at the same wind phase without changing materials.
+      const raf = requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = () => 0;
+      await new Promise(resolve => raf(() => raf(resolve)));
+      const hp = window.__hp, now = Object.getOwnPropertyDescriptor(performance, 'now');
+      Object.defineProperty(performance, 'now', { configurable: true, value: () => 60000 });
+      try {
+        hp.world.updateDynMatrices();
+        hp.renderer.shadowMap.needsUpdate = true;
+        if (hp.post.composer) hp.post.composer.render(0);
+        else hp.renderer.render(hp.scene, hp.camera);
+      } finally {
+        if (now) Object.defineProperty(performance, 'now', now); else delete performance.now;
+      }
+    });
     await game.pg.screenshot({ path: path.join(out, name + '.png') });
     json(path.join(out, name + '.json'), result);
     console.log(JSON.stringify({ name, fallback: result.fallback, modules: result.modules, lmSyncMs: result.lmSyncMs, bootReadyMs: result.bootReadyMs, errors: result.pageErrors }));
+    if (variant === 'fix') {
+      assert.equal(result.fallback, false, name + ': worker fell back');
+      assert.ok(result.complete && result.modules === 14 && !result.error, name + ': incomplete landmarks');
+      assert.deepEqual(result.warnings, [], name + ': landmark worker warning');
+      assert.deepEqual(result.pageErrors, [], name + ': page error');
+      assert.equal(result.fonts, 3, name + ': missing worker font faces');
+    }
     return result;
   } finally { if (game) await game.close(); else if (launchedBrowser) await launchedBrowser.close(); }
 }
@@ -284,14 +308,19 @@ async function main() {
   const argv = process.argv.slice(2), mode = argv[0];
   const get = (name, fallback) => { const i = argv.indexOf('--' + name); return i < 0 ? fallback : argv[i + 1]; };
   if (mode === 'qa-build') return qaBuild({ commit: get('commit', 'HEAD'), out: get('out'), waive: get('waive') });
-  assert.ok(['precheck', 'run', 'cache', 'fade'].includes(mode), 'Expected qa-build, precheck, run, cache or fade');
+  assert.ok(['precheck', 'probe', 'run', 'quality', 'cache', 'fade'].includes(mode), 'Expected qa-build, precheck, probe, run, quality, cache or fade');
   assert.ok(!process.env.HPW_QA_EXTRA, 'Unset HPW_QA_EXTRA so the cathedral hash remains last');
   const out = path.resolve(get('out')); fs.mkdirSync(out, { recursive: true });
   const basePort = +get('base-port', 18261), fixPort = +get('fix-port', 18260);
   const servers = {}, results = [];
   try {
-    if (['precheck', 'run'].includes(mode)) servers.base = await serve(get('base-dist'), basePort, { precheck: mode === 'precheck' });
+    if (['precheck', 'run', 'quality'].includes(mode)) servers.base = await serve(get('base-dist'), basePort, { precheck: mode === 'precheck' });
     if (mode !== 'precheck') servers.fix = await serve(get('fix-dist'), fixPort);
+    if (mode === 'probe') for (const profile of profiles)
+      results.push(await smokeOne(profile, 'fix', fixPort, out, profile.name + '-probe-fix'));
+    if (mode === 'quality') for (const profile of profiles) for (const cathedral of [false, true]) for (const variant of ['base', 'fix'])
+      results.push(await smokeOne(profile, variant, variant === 'base' ? basePort : fixPort, out,
+        `${profile.name}-${cathedral ? 'cathedral' : 'spawn'}-${variant}`, cathedral, false, true));
     if (['precheck', 'run'].includes(mode)) for (const profile of profiles) {
       const order = mode === 'precheck' ? ['base'] : ['base', 'fix', 'fix', 'base', 'base', 'fix', 'fix', 'base'];
       for (let i = 0; i < order.length; i++) {
