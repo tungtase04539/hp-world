@@ -11,13 +11,19 @@ const portrait=finalKite.filter(r=>r.profile==='portrait');
 const imageManifest=read('evidence/images.json');
 const framings=s.chess.map(r=>{const name=(r.revision==='base'?'base-':'')+r.profile+'-summary.json',raw=path.join(OUT,'raw/chess',r.revision,name),archive=path.join(OUT,'evidence/chess',r.revision,name),data=JSON.parse(fs.readFileSync(fs.existsSync(raw)?raw:archive,'utf8')),c=data.cases.find(c=>c.table===r.table).captured.camera;return [r.revision+'/'+r.profile+'/'+r.table,c.pitchDeg,fmt(c.fov),fmt(c.distance),fmt(c.projectedWidth),fmt(c.projectedHeight),c.top,c.bottom];});
 const framingTable=table(['Revision/device/table','Pitch','FOV','Distance m','Projected width px','Projected height px','Top reserve','Bottom reserve'],framings);
+const assertionDiff=execFileSync('git',['diff','b5304f07','--','tests/j11_phone_fit.test.mjs','tests/j13b_pieces.test.mjs','tests/j13c_materials.test.mjs'],{encoding:'utf8'});
 let md=`# ACT1 - real GPU activities polish
 
 Updated ${new Date().toISOString()}. Worktree: fix/ACT1.
 
+Mandatory numeric gates still failing: ${g.failed.map(c=>c.name).join('; ')||'none'}.
+Missing measurement groups: ${g.missing.join('; ')||'none'}.
+Item3 remains intentionally skipped. Item7 meets its numeric tests but its horse
+silhouette still falls short of the design reference at the steep seat angle.
+
 Preflight before the first commit was b5304f073b57f2447d62de66df15b4961f562e76.
-The first turn was interrupted by the provider rate limit. The continuation read
-the existing commits, dirty implementation, logs and completed GPU queue. The
+Previous turns were interrupted by the provider rate limit. The continuation read
+the existing commits, worktree changes, logs and completed GPU queue. The
 original minute-210 deadline was missed; this report does not claim otherwise.
 
 ## Measurement contract and provenance
@@ -42,6 +48,10 @@ GPU lock waits behind other jobs are recorded in the logs. The first completed
 post-change GPU batch is preserved as candidate1-summary/gates/fps: it failed
 one settle comparison, phone outline gap, light Knight fill and FPS. Those results
 are not silently discarded. Later changes require fresh evidence.
+The subsequent FPS batch stopped after three completed pairs with a connection
+failure; interrupted2-fps.json retains every completed and interrupted run.
+The final probe waits for the asynchronously mounted join button, records UTC
+start/end and preserves browser errors even when a run throws.
 
 ## Item dispositions
 
@@ -61,7 +71,7 @@ are not silently discarded. Later changes require fresh evidence.
    threshold was relaxed; omega3/6 trials did not resolve that measurement issue.
    Node coverage: 3 wind seeds x7 yaws x20/30/60Hz plus4 committed RTX dt traces.
    Both the fixed-rate test and real dt replay fail on b5304f07.
-2. **Portrait restore.** Long frames previously allowed9.432 degrees on RTX.
+2. **Portrait restore.** The current matched baseline peaks at${fmt(Math.max(...baseKite.filter(r=>r.profile==='portrait').map(r=>r.restorePeak)))} degrees on RTX.
    Touch portrait now caps6 degrees; landscape and PC restore unchanged.
    Translation protects the avatar when the orbit outruns its restored aim.
    Completion is asserted within.5 degrees for all clocks; observed times below.
@@ -72,7 +82,7 @@ are not silently discarded. Later changes require fresh evidence.
    head/feet/kite planes. Enforcing70% size here conflicts with that protection
    without a separate camera path redesign. Fade unchanged; this remains weaker
    than the reference. Frame strips preserve the first half-second.
-4. **PC launch.** Base had5-10 frames at15 degrees. Apply the launch spring and
+4. **PC launch.** Base had up to${Math.max(...baseKite.filter(r=>r.profile==='pc').map(r=>r.capFrames))} frames at15 degrees. Apply the launch spring and
    7.5-degree ceiling; final max ${fmt(Math.max(...finalKite.filter(r=>r.profile==='pc').map(r=>r.max)))}.
    Touch landscape, regular flight and PC restore retain their old branches.
 5. **Outline.** Six night-only screen-expanded geometric hulls at TIER>=1 share
@@ -139,6 +149,16 @@ are not silently discarded. Later changes require fresh evidence.
   flags and asset remapping stay behind !gpu. Host AO includes c4 in addition to
   the legacy array-mode c3/d4 region.
 
+Exact old/new assertion text (only the intended position, mesh count and AO
+multiplier changes; original camera harnesses and limits are unchanged):
+
+\`\`\`diff
+${assertionDiff}\`\`\`
+
+Final ACT1 tests: 28/28. Required regression command: 372 pass, 0 fail, 1 skip
+(373 total). Its chess/xiangqi perft and allocation checks pass. The full suite
+comparison below uses the same external preload for base and final.
+
 ## Complete measurement tables
 
 `;
@@ -153,7 +173,7 @@ const hud=path.join(OUT,'evidence/kite-hud.json');if(fs.existsSync(hud)){const h
 md+='\n### Final test comparison by name\n\n'+table(['Revision','Tests','Pass','Fail','Skip','TODO'],[tests.base,tests.final].map((r,i)=>[i?'Final':'Base',...['tests','pass','fail','skipped','todo'].map(k=>r.counts[k])]));
 md+='\nInherited exact failure names:\n\n'+tests.base.failures.map(n=>'- `'+n+'`').join('\n')+'\n\nFour A3 cases require absent A3_DESIGN_ROOT/A3_SOURCE_ROOT/A3_LITE_SOURCE_ROOT\nsource fixtures. J5 requires sparse-excluded audit/facade_fp.json. A16a memory is\na TODO. Four N1 pose cases changed skip->pass after verified assets were linked.\nNew failures: '+JSON.stringify(tests.newFailures)+'. Identical full-suite preload\nuses ports18290+2k/18291+2k, localhost18280 and the J10 Wasm flags. No NODE_OPTIONS\npreload is used for the targeted commands. Full/lite diag logs record RTX, zero\nJS errors and no failed GLB requests.\n';
 md+='\n## Acceptance audit\n\n'+table(['Check','Pass','Details'],g.failed.map(c=>[c.name,'NO',JSON.stringify(c.details)]));
-md+=`\n${g.checks.length-g.failed.length}/${g.checks.length} numeric checks pass; missing groups: ${JSON.stringify(g.missing)}.\nFPS uses5 fresh-browser AB/BA pairs per device,20s sampled after warmup, Chrome\nvsync/frame-limit disabled and the same QA-only frameDue=true response on both\nrevisions. No product scheduler edit and no other ACT1 heavy work during FPS.\nThe initial pair batch was highly variable and failed; the retained candidate1\nlogs show that limitation. A GPU lock alone does not eliminate host CPU noise.\n\n## Screenshots and visual critique\n\nAll sheets in evidence/quality derive from locked RTX lossless screenshots.\nThe 1x/4x outline crops preserve pixels (4x nearest-neighbour); contact sheets\nresize only for presentation. Before is left, final is right.\n\n- *-dark-on-dark/light-crop-1x/4x: six kinds on both cell colours, both tables.\n- *-captures[-day]: three captured pieces per side, slab and HUD.\n- *-knights-10/21 and light-on-dark-crop: dark b8/f6 and light c3 shape/gradient.\n- pc-*-ao: c3/c4/d4 smudge region.\n- *-xiangqi-10/21: Vietnamese labels and landscape pill compatibility.\n- *-kite-* and flight-*: launch0/30/60 plus half-second strip and flight.\n- coach-*: idle/walk/run day/night, unaffected PC/landscape; transition strips.\n- fish-bag-*: reachable commerce panel day/night, full-width bag row.\n- reference-*: actual design asset sheet/HUD beside final game. Exported canvas\n  bitmap backgrounds were unavailable; HUD-only references render their authored\n  geometry and bundled fonts, with missing bitmap placeholders hidden. This is\n  documented in references.json, not substituted game artwork.\n\nSelf-critique: the early portrait retreat still makes the avatar small and the\nkite faint; optional item3 is unfinished. The dark pieces gain a continuous warm\nedge but retain a deliberately graphic rim at phone resolution, less natural\nthan the sculpted wood reference. The steep seat view limits horse-face detail;\nthe thinner tapered Knight is more legible but its day silhouette necessarily\nchanges. Functional contrast numbers alone do not certify visual beauty; any\nremaining numeric failure below prevents GO.\n\nScreenshot files:\n\n`;
+md+=`\n${g.checks.length-g.failed.length}/${g.checks.length} numeric checks pass; missing groups: ${JSON.stringify(g.missing)}.\nFPS uses5 fresh-browser AB/BA pairs per device,20s sampled after warmup, Chrome\nvsync/frame-limit disabled and the same QA-only frameDue=true response on both\nrevisions. No product scheduler edit and no other ACT1 heavy work during FPS.\nThe initial pair batch was highly variable and failed; the retained candidate1\nlogs show that limitation. A GPU lock alone does not eliminate host CPU noise.\n\n## Screenshots and visual critique\n\nAll sheets in evidence/quality derive from locked RTX lossless screenshots.\nThe 1x/4x outline crops preserve pixels (4x nearest-neighbour), as do the\nKnight native crops. Full-scene compatibility/Knight contact sheets use JPEG\nto stay below30MB; those presentation views are not pixel measurements.\nBefore is left, final is right.\n\n- *-dark-on-dark/light-crop-1x/4x: six kinds on both cell colours, both tables.\n- *-captures[-day]: three captured pieces per side, slab and HUD.\n- *-knights-10/21 and light-on-dark-crop: dark b8/f6 and light c3 shape/gradient.\n- pc-*-ao: c3/c4/d4 smudge region.\n- *-xiangqi-10/21: Vietnamese labels and landscape pill compatibility.\n- *-kite-* and flight-*: launch0/30/60 plus half-second strip and flight.\n- coach-*: idle/walk/run day/night, unaffected PC/landscape; transition strips.\n- fish-bag-*: reachable commerce panel day/night, full-width bag row.\n- reference-*: actual design asset sheet/HUD beside final game. Exported canvas\n  bitmap backgrounds were unavailable; HUD-only references render their authored\n  geometry and bundled fonts, with missing bitmap placeholders hidden. This is\n  documented in references.json, not substituted game artwork.\n\nSelf-critique: the early portrait retreat still makes the avatar small and the\nkite faint; optional item3 is unfinished. The dark pieces gain a continuous warm\nedge but retain a deliberately graphic rim at phone resolution, less natural\nthan the sculpted wood reference. At the steep seat view the narrow Knight head\nstill reads like a blade in the small PC image; the measured fill reduction does\nnot establish a convincing horse silhouette. Its day silhouette also changes.\nThis artistic limitation remains open. Functional contrast numbers alone do\nnot certify visual beauty; any\nremaining numeric failure below prevents GO.\n\nScreenshot files:\n\n`;
 md+=imageManifest.map(i=>'- ['+path.basename(i.file)+']('+i.file.replaceAll('\\','/')+')').join('\n');
 md+='\n\n## Changed files and commits\n\n```text\n'+execFileSync('git',['diff','--stat','b5304f07'],{encoding:'utf8'})+'```\n\n```text\n'+execFileSync('git',['log','--oneline','b5304f07..HEAD'],{encoding:'utf8'})+'```\n';
 const cleanup=path.join(OUT,'evidence/cleanup.json');
@@ -185,7 +205,7 @@ Current numeric audit: ${g.failed.filter(c=>c.name.startsWith('kite')).map(c=>c.
 `);
   let j13=fs.readFileSync('docs/J13a_REPORT.md','utf8');
   const note='ACT1 supersedes this historical CPU/box table for acceptance; the real RTX 4060 smoothstep baseline and final values are in the ACT1 section.';
-  if(!j13.includes(note)){j13=j13.replace('### Số đo cuối J13cF','### Số đo cuối J13cF\n\n'+note);fs.writeFileSync('docs/J13a_REPORT.md',j13);}
+  if(!j13.includes(note)){j13=j13.replace(/(### Số đo cuối J13cF[\s\S]*?\n\|[^\n]*\n(?:\|[^\n]*\n)+)/,'$1\n'+note+'\n');fs.writeFileSync('docs/J13a_REPORT.md',j13);}
   replaceSection('docs/J13a_REPORT.md',`## ACT1 - real GPU outline and night look (2026-11-04)
 
 J13cF --gpu retains the box default and measures full assets on RTX4060.

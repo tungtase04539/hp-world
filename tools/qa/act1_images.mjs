@@ -17,7 +17,7 @@ def sheet(images,labels,name,limit=650,columns=2):
         x=n%columns*width; y=n//columns*height; d.text((x+8,y+8),label,fill=(31,43,45));out.paste(im,(x,y+30))
     # Contact sheets are presentation views; retain PNG for changed visual
     # comparisons and use JPEG for the unchanged compatibility matrix.
-    if any(tag in name for tag in ['xiangqi','captures','fish-bag','coach-landscape','coach-pc','flight-']):
+    if any(tag in name for tag in ['xiangqi','captures','knights','fish-bag','coach-landscape','coach-pc','flight-']):
         target=quality/Path(name).with_suffix('.jpg'); out.save(target,quality=88,optimize=True)
         old=quality/name
         if old.exists():old.unlink()

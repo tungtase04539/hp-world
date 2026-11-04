@@ -15,7 +15,7 @@ for(const file of fs.readdirSync(dir).filter(f=>/^(base|final|smoke|candidate\d+
   data.storage='rowsDeflate is raw-deflate/base64 JSON, column-ordered arrays; all measured frames retained, values rounded to 1e-7, original aggregate gates retained. Decode with tools/qa/act1_trace.mjs.';save(target,data);
 }
 for(const file of fs.readdirSync(dir).filter(f=>f.endsWith('.json'))){const target=path.join(dir,file);save(target,JSON.parse(fs.readFileSync(target,'utf8')));}
-for(const file of ['fps.json','candidate1-fps.json']){
+for(const file of ['fps.json','candidate1-fps.json','interrupted2-fps.json']){
   const target=path.join(dir,file);if(!fs.existsSync(target))continue;const data=JSON.parse(fs.readFileSync(target,'utf8'));
   for(const run of data.runs)if(run.sample?.dt){run.sample.dtDeflate=deflateRawSync(Buffer.from(JSON.stringify(run.sample.dt)),{level:9}).toString('base64');delete run.sample.dt;}
   data.storage='sample.dtDeflate is raw-deflate/base64 JSON; all original frame times and aggregate results retained.';save(target,data);
