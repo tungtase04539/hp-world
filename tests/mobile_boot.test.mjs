@@ -58,3 +58,44 @@ test('entry art removes src/srcset and nodes, is idempotent, and tolerates absen
   assert.deepEqual(images[0].attrs,{});assert.equal(images[0].removed,true);assert.deepEqual(sources[0].attrs,{});
   assert.deepEqual(backgrounds,{'--out-hero':'none','--out-wall':'none'});
 });
+
+// E8: quyết định chủ dự án 04/11, tách mặc định Android khỏi lựa chọn rõ ràng.
+let tierSerial = 0;
+function stubBrowser({ ua, touch = 0, renderer = 'Apple GPU', graphics = null, search = '' }) {
+  const store = new Map(graphics ? [['hp3d.graphics.v1', JSON.stringify(graphics)]] : []);
+  globalThis.window = globalThis;
+  globalThis.location = { hostname: 'phocang.app', search };
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { userAgent: ua, maxTouchPoints: touch, hardwareConcurrency: 8, deviceMemory: 8 } });
+  globalThis.localStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) };
+  const gl = {
+    getExtension: n => n === 'WEBGL_debug_renderer_info' ? { UNMASKED_RENDERER_WEBGL: 1 } : n === 'WEBGL_lose_context' ? { loseContext() {} } : null,
+    getParameter: () => renderer,
+  };
+  globalThis.document = { createElement: () => ({ getContext: () => gl }) };
+}
+async function mobileTier(opts) {
+  stubBrowser(opts);
+  return (await import(`../js/device.js?e8tier=${tierSerial++}`)).TIER;
+}
+const ANDROID_E8 = 'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/141.0 Mobile Safari/537.36';
+const MAC_E8 = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.1 Safari/605.1.15';
+const WINDOWS_E8 = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)';
+test('E8 Android modern and unknown GPUs default to TIER 1 (owner 04/11)', async t => {
+  for (const renderer of ['Adreno (TM) 750', 'Adreno (TM) 650', 'Mali-G78 MP14', 'Mali-G715 Immortalis MC11', 'ANGLE (Samsung Xclipse 940)', '']) {
+    await t.test(renderer || 'empty renderer', async () => assert.equal(await mobileTier({ ua: ANDROID_E8, touch: 5, renderer }), 1));
+  }
+});
+test('E8 tier controls preserve software, weak, desktop, iOS and explicit choices', async () => {
+  for (const [opts, tier] of [
+    [{ ua: ANDROID_E8, touch: 5, renderer: 'SwiftShader' }, 0],
+    [{ ua: ANDROID_E8, touch: 5, renderer: 'Mali-G52' }, 1],
+    [{ ua: MAC_E8, touch: 0, renderer: 'Apple GPU' }, 2],
+    [{ ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X)', touch: 5 }, 1],
+    [{ ua: WINDOWS_E8, renderer: 'Unknown GPU' }, 2],
+    [{ ua: WINDOWS_E8, renderer: 'NVIDIA GeForce RTX 4060' }, 3],
+    [{ ua: ANDROID_E8, touch: 5, renderer: 'Adreno (TM) 750', graphics: { quality: 'medium' } }, 2],
+    [{ ua: ANDROID_E8, touch: 5, renderer: 'Adreno (TM) 750', search: '?quality=full' }, 3],
+    [{ ua: ANDROID_E8, touch: 5, renderer: 'Apple GPU' }, 2],
+    [{ ua: ANDROID_E8, touch: 0, renderer: 'Adreno (TM) 750', graphics: { quality: 'medium' } }, 2],
+  ]) assert.equal(await mobileTier(opts), tier, JSON.stringify(opts));
+});
