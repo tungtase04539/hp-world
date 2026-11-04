@@ -21,6 +21,9 @@ export async function buildLODs({ source, out, fullTriangles = 58000, liteTriang
   const manifest = [], normalImages = new Set();
   for (const m of src.json.materials) if (m.normalTexture) normalImages.add(src.json.textures[m.normalTexture.index].source);
   const albedoImages = new Set(src.json.materials.filter(m => m.pbrMetallicRoughness?.baseColorTexture).map(m => src.json.textures[m.pbrMetallicRoughness.baseColorTexture.index].source));
+  const mrImages = new Set(src.json.materials.filter(m => m.pbrMetallicRoughness?.metallicRoughnessTexture).map(m => src.json.textures[m.pbrMetallicRoughness.metallicRoughnessTexture.index].source));
+  const emissiveImages = new Set(src.json.materials.filter(m => m.emissiveTexture).map(m => src.json.textures[m.emissiveTexture.index].source));
+  for (const i of mrImages) if (emissiveImages.has(i) || normalImages.has(i) || albedoImages.has(i)) throw Error('Shared MR image needs an explicit quality review');
   const originalBounds = bounds(src.meshes[0][0].position);
   let geometry = src.meshes[0][0];
   for (const profile of [{ path: 'assets/lechan.glb', target: fullTriangles, size: 2048 }, { path: 'assets_lite/lechan.glb', target: liteTriangles, size: 1024 }]) {
@@ -32,11 +35,13 @@ export async function buildLODs({ source, out, fullTriangles = 58000, liteTriang
       const pipeline = sharp(im.bytes).resize({ width: Math.min(profile.size, original.width), height: Math.min(profile.size, original.height), fit: 'inside', kernel: 'lanczos3' });
       // Normal maps use q98 and 4:4:4: no chroma subsampling. Keeping the
       // resized source as PNG exceeds the 8 MB budget even before packing.
-      // Roughness/metalness and the original emissive map stay lossless.
-      const albedo = albedoImages.has(i), normal = normalImages.has(i), jpeg = albedo || normal;
-      const encoded = await (jpeg ? pipeline.jpeg({ quality: normal ? 98 : 90, chromaSubsampling: '4:4:4', mozjpeg: false }) : pipeline.png({ compressionLevel: 9, adaptiveFiltering: true })).toBuffer();
+      // MR uses q87 4:4:4 with deterministic entropy optimisation; all other
+      // encodings stay identical, including the lossless emissive map.
+      const albedo = albedoImages.has(i), normal = normalImages.has(i), mr = mrImages.has(i), jpeg = albedo || normal || mr;
+      const quality = normal ? 98 : mr ? 87 : 90;
+      const encoded = await (jpeg ? pipeline.jpeg({ quality, chromaSubsampling: '4:4:4', mozjpeg: mr }) : pipeline.png({ compressionLevel: 9, adaptiveFiltering: true })).toBuffer();
       const meta = await sharp(encoded).metadata();
-      textures.push({ index: i, role: albedo ? 'albedo' : normal ? 'normal' : 'material', width: meta.width, height: meta.height, format: meta.format, bytes: encoded.length, ...(jpeg ? { quality: normal ? 98 : 90, chromaSubsampling: '4:4:4' } : {}) });
+      textures.push({ index: i, role: albedo ? 'albedo' : normal ? 'normal' : mr ? 'metallic-roughness' : emissiveImages.has(i) ? 'emissive' : 'material', width: meta.width, height: meta.height, format: meta.format, bytes: encoded.length, ...(jpeg ? { quality, chromaSubsampling: '4:4:4', ...(mr ? {mozjpeg: true} : {}) } : {}) });
       images.push({ mimeType: jpeg ? 'image/jpeg' : 'image/png', bytes: encoded });
     }
     const bytes = writeGLB(src, [[geometry]], images);
