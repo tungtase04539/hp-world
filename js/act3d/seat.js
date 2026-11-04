@@ -1,3 +1,4 @@
+import {createBoardAO} from './board-lighting.js';
 import * as THREE from 'three';
 import { on } from '../gamehooks.js';
 import { createSeatState,createLeaveFlow,startAfterEffects } from './seat-state.js';
@@ -72,6 +73,7 @@ export async function createSession(ctx,{table,seat=0,game:initialGame='xiangqi'
   const sound=createBoardSound(ctx.audio);sound.unlock();
   const tableRoot=ctx.scene.getObjectByName('life_'+table.id),groundY=tableRoot?.position.y??ctx.surfaceY(table.x,table.z,ctx.pState.pos.y),board=createBoard3D({tier,table,groundY,reducedMotion});ctx.scene.add(board.root);
   const camera=ctx.camera,savedCam={yaw:ctx.cam.yaw,pitch:ctx.cam.pitch,dist:ctx.cam.dist},baseFov=camera.fov,startPosition=camera.position.clone(),startQuaternion=camera.quaternion.clone();
+  const boardAO=createBoardAO(tier);
   const visibility=createSeatVisibility({scene:ctx.scene,camera,player:ctx.player,table});
   const targetPosition=new THREE.Vector3(),target=new THREE.Vector3(),up=new THREE.Vector3(0,1,0),matrix=new THREE.Matrix4(),targetQuaternion=new THREE.Quaternion(),origin=new THREE.Vector3(),direction=new THREE.Vector3(),inverse=new THREE.Quaternion(),projected=new THREE.Vector3(),projectedPitch=new THREE.Vector3(),point=new THREE.Vector3(),raycaster=new THREE.Raycaster(),ndc=new THREE.Vector2(),hit={x:0,y:0,z:0,cell:-1},projectOut={x:0,y:0};
   let framing=null,enterAt=performance.now(),viewW=innerWidth,viewH=innerHeight,lastOffsetX=NaN,lastOffsetY=NaN,lastViewW=0,lastViewH=0;
@@ -94,7 +96,7 @@ export async function createSession(ctx,{table,seat=0,game:initialGame='xiangqi'
     if(game?.id==='chess')host.store.set('host-session:'+table.id+':chess',game.snapshot());
     sound.stop();fx.stop();input.clear();game?.dispose();game=null;started=false;snapshotRef=null;hud.clearResult();machine.transition('loading');
     if(id==='chess'||id==='fixture')seatIndex=0;
-    try{const next=validateAdapter(await module.createGame(host,{tableId:table.id,seat:seatIndex,online}));if(dead||ticket!==gameTicket){next.dispose();return;}game=next;board.bind(game);orient();updateLayout();hud.gameChanged(game,room.chessAllowed);machine.transition('choosing');started=await game.resume();if(started&&!game.snapshot().result)machine.transition('playing');
+    try{const next=validateAdapter(await module.createGame(host,{tableId:table.id,seat:seatIndex,online}));if(dead||ticket!==gameTicket){next.dispose();return;}game=next;boardAO.gameChanged(game.id);board.bind(game);orient();updateLayout();hud.gameChanged(game,room.chessAllowed);machine.transition('choosing');started=await game.resume();if(started&&!game.snapshot().result)machine.transition('playing');
       ctx.life.boards.set('lastGame',id==='fixture'?'xiangqi':id);refresh();hud.status(started?'':copy('help',lang));if(game.grid.surface==='fold')sound.play('fold');
     }catch(error){hud.status(error.message==='board_api_version'?copy('unavailable',lang):error.message);if(id==='chess')hud.available(false);throw error;}
   }
@@ -161,7 +163,7 @@ export async function createSession(ctx,{table,seat=0,game:initialGame='xiangqi'
   frameOff=on('frame',frame);cameraOff=on('camera',cameraFrame);cleanups.push(on('rendered',renderFrame));
   document.body.classList.add('board3d-seated');loading?.remove();
   function cleanup(reason){
-    if(dead)return;dead=true;gameTicket++;visibility.dispose();
+    if(dead)return;dead=true;gameTicket++;boardAO.dispose();visibility.dispose();
     if(game?.id==='chess')try{host.store.set('host-session:'+table.id+':chess',game.snapshot());}catch{}
     fx?.dispose();sound.dispose();input?.clear();game?.dispose();board.dispose();hud?.dispose();clearInterval(monitor);frameOff?.();cameraOff?.();mountOff?.();for(const fn of cleanups)fn();
     ctx.cam.yaw=savedCam.yaw;ctx.cam.pitch=savedCam.pitch;ctx.cam.dist=savedCam.dist;camera.fov=baseFov;camera.clearViewOffset();camera.updateProjectionMatrix();

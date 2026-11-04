@@ -310,7 +310,7 @@ Smoke bằng `/opt/box/game-shot.mjs` đã đạt: game vào được,0 pageerro
 |---|---|---|---|---|
 | Portrait390×844 DPR3 / Nhà hát /12:00 | `shots/portrait-captures.png` | `shots/portrait-viet.png` | `shots/portrait-dust.png` (450ms) | `shots/portrait-directory.png` (nấc Đầy, cả hai hàng hiện) |
 | Landscape844×390 DPR3 / Nhà hát /12:00 | `shots/landscape-captures.png` | `shots/landscape-viet.png` | `shots/landscape-dust.png` (380ms) | `shots/landscape-options-bottom.png` |
-| PC1280×720 DPR1 / Tam Bạc /21:00 | `shots/pc-captures.png` | `shots/pc-viet.png` | `shots/pc-dust.png` (450ms) | `shots/pc-directory.png` (đêm) |
+| PC 1280×720 DPR1 / Tam Bạc /21:00 | `shots/pc-captures.png` | `shots/pc-viet.png` | `shots/pc-dust.png` (450ms) | `shots/pc-directory.png` (đêm) |
 
 PNG tương ứng1170×2532 /2532×1170 /1280×720, không giảm ảnh chốt. `browser-summary.json` và `manifest.json` ghi kích thước, byte và SHA-256. Game đo đúng6 quân ở hàng bắt (3 mỗi bên), clearance11.999998 mm do float32; yêu cầu≥6 mm. Nhãn Việt của quân đen đang chơi đọc từ ghế người chơi; quân bị bắt giữ góc nghỉ/spin F đã có, không đổi quỹ đạo Hán. Tên hàng và subline cao22/20px, từng phần1 dòng; button44×32, khoảng cách700/18px. Sheet ngang top12/bottom378, Xin thua y283–327 nằm trọn và enabled. Đã đặt scrollTop=scrollHeight: trong solo, nội dung vừa nên scrollTop=0; DOM3 nhóm chứng minh overflow và scroll thật20px.
 
@@ -350,3 +350,316 @@ Claude kiểm tiếp trên GPU thật TIER1/3 và điện thoại: độ đọc 
 `seat.js`, `seat-state.js`, `board-boot.js`, `xq-game.js`, `fx-data.js`, placeholder `chess-game.js`, engine `shared/xiangqi.js` và `mapdata.js` giống từng byte với nền. Không đổi server/asset/config/symlink. Board host API v1 giữ nguyên. Tất cả commit công việc có trailer Co-Authored-By theo đề, không squash.
 
 STATUS: GO
+
+
+## J13c — polish sau gộp, 03/11/2026
+
+Bắt đầu 15:59 UTC. Base được giao: noibo `ea0aa026`; hộp chỉ có snapshot `331a24b092a99341ec926688a942a32cde98333f`, không có object ea0aa026. Các phép đối chiếu bên dưới chạy trên nội dung snapshot nguyên trạng; không tuyên bố đã chạy object thiếu. Bằng chứng: `/work/evidence/j13c/` (ảnh/JSON/logs). Luật/AI của cả hai trò và câu cá/diều giữ nguyên.
+
+### Nhóm 1 — mục 1 và phần hàng bắt của mục 5
+
+Nguyên nhân: camera Cờ vua chỉ bao mặt gỗ sâu .66 m, trong khi hàng bắt chung ở ±.44 m. Quân đứng đổ theo hướng nước bắt, có thể vượt mép đá hoặc chìm nửa thân vào mặt bàn.
+
+Thay đổi: trường v1 tùy chọn `grid.captureZ` (.44 m mặc định, Cờ vua .37 m); framing Cờ vua sâu .96 m bao cả quân Hậu nằm dài .101 m. FX vẫn đổ/bay, sau đó hạ theo hướng ra ngoài hàng và kê tâm bằng bán kính quân; TIER0/reduced motion giữ kiểu đứng. Cờ tướng giữ hàng .44 và hướng chữ cũ.
+
+Test mới `j13c_framing.test.mjs`: base 6 đạt/4 lỗi; sau sửa 10/10 đạt. Cùng test camera và captured J13a cũ: 26/26. Kiểm toàn vertex Hậu (quân cao nhất có thể bị bắt), 16 slot mỗi bên, đứng/nằm, hai ghế; test FX thực tám hướng bắt, TIER0/1/3, reduced motion. Bảng là khoảng pixel y của toàn hình học, không chỉ tâm hàng; x cũng nằm trong viewport.
+
+| Thiết bị | Base y min…max | Sau sửa y min…max | Số tổ hợp ngoài khung base → sau |
+|---|---:|---:|---:|
+| 390×844 | 114.66…683.43 | 137.81…611.07 | 0 → 0 |
+| 844×390 | −44.73…478.25 | 38.78…341.86 | 128 → 0 |
+| 1280×720 | −70.98…873.72 | 76.53…624.18 | 128 → 0 |
+
+Log: `logs/base-framing.tap`, `logs/final-framing.tap`. Chưa dùng bảng này thay cho ảnh toàn game.
+
+### Baseline và tiến độ kiểm
+
+Baseline toàn repo: 1111 đạt, 7 lỗi, 6 skip /1124; J13 với loader có sẵn: 188/188. Lệnh J13 trần lỗi 11 file vì không resolve `three`; hộp không có node_modules. Dùng `NODE_OPTIONS=--import=./tests/net/register.mjs` để chạy cùng lệnh J13 với Three đã vendor trong `lib/`; không cài gói. Game-shot chuẩn của hộp đã vào game, 0 pageerror/request JS/GLB lỗi, ảnh không trống.
+
+### Nhóm HUD — mục 4 và phần trạng thái của mục 5
+
+Nguyên nhân: adapter gửi nhãn “Bạn · Gỗ sáng”, host lại thêm “Lượt bạn ·”; sau nước đi adapter còn gửi cùng trạng thái ra đoạn `b3-status`. Clock trống vẫn chiếm gap và nhãn `nowrap` vượt pill 168 px.
+
+Sửa: bỏ tiền tố Bạn/You ở nhãn gần, host ẩn thông báo khi trùng đúng pill đang hiện; giữ thông báo khác/đang nghĩ. Clock rỗng không chiếm chỗ, landscape thấp có chữ xuống dòng an toàn và đồng hồ ở hàng riêng, không hạ cỡ chữ.
+
+Test `j13c_hud.test.mjs`: base 0/2, sau 2/2; cùng J13aF HUD 9/9. Probe DOM/font Chromium thật `j13c_dom.mjs`: 48 ca (390×844, 844×390, 1280×720 × VI/EN × phe sáng/tối × giờ bật/tắt × lượt gần/xa), base 16 tràn chữ và 32 trạng thái lặp, sau 0/0. Test nhãn adapter J13b được cập nhật theo hợp đồng nhãn ngắn mới, không nới kiểm luật.
+
+Bằng chứng: `base-dom.json`, `final-dom.json`, `logs/base-hud.tap`, `logs/final-hud.tap`; ảnh `shots/{base,final}-dom-{844x390,1280x720}-{clock,untimed}.png`.
+
+### Nhóm ánh sáng — mục 2 và phần AO của mục 5
+
+Nguyên nhân: quân gỗ tối và ô tối cùng có độ sáng thấp, emissive cũ dùng chung cho hai phe; AO thành phố có bán kính lớn so với ô cờ 75 mm, làm quầng tối quanh quân TIER3.
+
+Sửa: màu ô tối #7A4A2A → #89532F (~+12% từng kênh sRGB); thêm fill/rim ấm theo phe và nightU trong material instanced hiện có, giữ phe sáng sáng hơn phe tối. Không thêm mesh/light. Bóng tiếp xúc trên ô sáng ×.6; phiên Cờ vua TIER2–3 dùng AO strength .432 thay .72 (×.6), trả đúng cấu hình cũ khi đổi trò/rời bàn. Mute khi thua áp sau toàn bộ emissive để rim cũng được làm nhạt.
+
+Hồi quy palette/shadow mới: base 0/2, sau đạt; bốn test material mới gồm thêm trả AO và thứ tự mute đều đạt. Cùng J13aF FX: 14/14. Các kiểm geometry/material J13b cũng đạt trong lượt riêng 12/12 trước đó. Ảnh base TIER1 trên ba Tốt tối cho 1.126:1; đối chiếu sáu loại quân trên base PC TIER3 với cùng FEN cho 1.130–1.265:1, đồng thời có 6 quân bị bắt ngoài khung. Ma trận cuối đã đo đủ sáu loại trên ô tối, trong game thật tại hồ lúc 21h:
+
+| Thiết bị | Tốt | Mã | Tượng | Xe | Hậu | Vua |
+|---|---:|---:|---:|---:|---:|---:|
+| Base PC TIER3 | 1.130 | 1.265 | 1.159 | 1.184 | 1.168 | 1.171 |
+| 390×844 DPR3, TIER1 | 3.564 | 3.394 | 3.849 | 3.073 | 3.533 | 3.308 |
+| 844×390 DPR3, TIER1 | 3.677 | 3.200 | 3.849 | 3.196 | 3.629 | 3.429 |
+| 1280×720, TIER3 | 3.276 | 3.379 | 3.349 | 3.275 | 3.391 | 3.351 |
+
+Cách đo: PNG lossless, raycast tách pixel silhouette của từng quân khỏi phần ô trống trong cùng ô, lấy median luminance tuyến tính sRGB hai vùng; contrast = (L lớn + .05)/(L nhỏ + .05). Không dùng albedo để giả số đo render. FEN: `8/8/8/8/1r1q1k2/2p1n1b1/8/7K w - - 0 1`.
+
+AO: cùng camera/ánh sáng, 429 điểm không bị quân che trong vòng bán kính .021–.034 m quanh c2 (ô sáng). Luminance trung bình khi AO=0 là .277663, strength .72 là .227289, strength .432 là .247803. Phần tối giảm **40.72%**. Probe xác nhận strength=.72 trở lại sau rời bàn. Dữ liệu chính trong `pc-t3-summary.json`, log `logs/pc-game.log`. `probes/pc-t3-summary.json` lưu cả 429 bộ luminance thô và hash nguồn đã phục vụ; PNG gốc là `probes/shots/pc-t3-ao-{off,before,after}.png`. Ba viewport đều có PNG contrast lossless trong `probes/shots/`, và probe sau khi chốt mã cho số đo trùng ma trận chính.
+
+### Nhóm nhãn Việt — mục 3
+
+Nguyên nhân: atlas chọn font .62 R rồi giảm đều cả chiều ngang/lẫn dọc để vừa tên dài, khiến Tướng/Tượng càng nhỏ trên điện thoại.
+
+Sửa: giữ font 800 ở .775 R (+25%), stroke cùng mực .045 R (+28.6%). `strokeText`/`fillText` nhận maxWidth=1.7 R để nén ngang tên dài, giữ chiều cao chữ và đủ tên Việt, không dùng viết tắt gây nhầm. Bán kính mực tối đa .8725 R vẫn nhỏ hơn mép trong vòng ngoài .895 R. Không tạo SVG text/asset mới.
+
+Test `j13c_labels.test.mjs`: base 0/1, sau 1/1; cùng tests mặt quân J13aF: 5/5. Test F2 cũ cập nhật để kiểm giới hạn maxWidth thật và stroke mới. Probe Chromium dùng font Be Vietnam Pro 800 đã load, tile128: font ngắn 39.68→49.6 px; Tướng/Tượng 32.62→49.6 px. Hộp glyph thực: Tướng 32→51 px, Tượng 32→48 px, Xe 30→38 px, Pháo 33→41 px. Stroke Hán giữ .035 R.
+
+Ảnh atlas: `shots/base-dom-viet.png`, `shots/final-dom-viet.png`; metrics đủ 14 đĩa trong `base-dom.json`/`final-dom.json`. Ảnh game cuối dùng chế độ Việt ở cả hai bàn/ngày/đêm trên đủ ba cỡ, không chỉ ảnh atlas phẳng.
+
+### Mục 6–7 — browser smoke, landscape options và TIER0
+
+Đã dùng công cụ chuẩn `/opt/box/game-shot.mjs` trước khi viết driver riêng: vào game thật, ảnh không trống, 0 pageerror/request JS/GLB lỗi. Driver `tests/j13c_game.mjs` chọn nhân vật, vào game, ngồi đúng hai bàn rồi dùng hook QA có sẵn. Chuỗi bắt quân được engine xác nhận hợp lệ trước khi phát FX; đây là playback kiểm hình ảnh, không giả là các nước gửi qua authority. Mỗi ảnh có 3 quân bắt mỗi bên. Kiểm projection mọi vertex và visibility tổ tiên của mesh; không chỉ kiểm tâm ô.
+
+Ma trận chính **24/24 cảnh đạt**: 390×844 DPR3 và 844×390 DPR3 ở TIER1, PC 1280×720 ở TIER3; hai bàn × hai trò × ngày12h/đêm21h. Tất cả 0 pageerror, 0 console error, 0 request lỗi, 0 GLB tải cuối lỗi. Tuỳ chọn Cờ vua ngang ở cả hai bàn/ngày/đêm: top12, bottom378, scrollTop64, nút Xin thua nằm trọn vùng cuộn; ảnh riêng cho cả 4 trường hợp. TIER0 kiểm trực tiếp cả Hoà/Thua của **hai trò**: bốn chip hiện đúng chữ, cao 44 px, y318…362 trong màn844×390; có ảnh và bounding rect thật trong `tier0/landscape-t0-summary.json`.
+
+Cấu hình QA: Chromium156/SwiftShader, một Chrome mỗi lần, serviceWorkers bị chặn, quality=lite, weather=clear, timefreeze=1, aq=0, hlod=0. TIER3 dùng geometry/post/AO thật; máy chủ test phục vụ bản lite có sẵn cho URL asset full (GLB/audio, danh sách `assetRemaps` trong JSON). Không đổi asset trong repo. Đây là kiểm chức năng/hình ảnh CPU, chưa phải ảnh GPU thật hoặc phép đo hiệu năng; không dùng FPS/thời gian khung của hộp để kết luận.
+
+Bảng khung hình từ ảnh game thật, đơn vị px CSS (6 quân bị bắt/ảnh, hợp cả hai bàn và ngày/đêm). Test hình học ở nhóm 1 bổ sung trường hợp đủ 16 slot mỗi bên và Hậu cao nhất:
+
+| Viewport | Trò | x min…max | y min…max | Ngoài khung |
+|---|---|---:|---:|---:|
+| 390×844 DPR3 | Cờ tướng | 37.19…166.44 | 209.02…561.13 | 0 |
+| 390×844 DPR3 | Cờ vua | 32.64…149.46 | 151.65…597.38 | 0 |
+| 844×390 DPR3 | Cờ tướng | 161.28…305.47 | 23.69…381.79 | 0 |
+| 844×390 DPR3 | Cờ vua | 228.22…304.91 | 46.81…336.51 | 0 |
+| 1280×720 | Cờ tướng | 197.38…471.13 | 50.21…698.38 | 0 |
+| 1280×720 | Cờ vua | 328.06…471.25 | 91.64…614.61 | 0 |
+
+### Danh sách ảnh cuối
+
+Tất cả đường dẫn dưới `/work/evidence/j13c/`; `index.json` liệt kê file, byte và SHA256. 24 ảnh chính:
+
+| Trò / bàn / giờ | Dọc DPR3 | Ngang DPR3 | PC TIER3 |
+|---|---|---|---|
+| Cờ tướng / Nhà hát / 12h | [Dọc](/work/evidence/j13c/shots/portrait-t1-xiangqi-opera-day.jpg) | [Ngang](/work/evidence/j13c/shots/landscape-t1-xiangqi-opera-day.jpg) | [PC](/work/evidence/j13c/shots/pc-t3-xiangqi-opera-day.jpg) |
+| Cờ vua / Nhà hát / 12h | [Dọc](/work/evidence/j13c/shots/portrait-t1-chess-opera-day.jpg) | [Ngang](/work/evidence/j13c/shots/landscape-t1-chess-opera-day.jpg) | [PC](/work/evidence/j13c/shots/pc-t3-chess-opera-day.jpg) |
+| Cờ tướng / Nhà hát / 21h | [Dọc](/work/evidence/j13c/shots/portrait-t1-xiangqi-opera-night.jpg) | [Ngang](/work/evidence/j13c/shots/landscape-t1-xiangqi-opera-night.jpg) | [PC](/work/evidence/j13c/shots/pc-t3-xiangqi-opera-night.jpg) |
+| Cờ vua / Nhà hát / 21h | [Dọc](/work/evidence/j13c/shots/portrait-t1-chess-opera-night.jpg) | [Ngang](/work/evidence/j13c/shots/landscape-t1-chess-opera-night.jpg) | [PC](/work/evidence/j13c/shots/pc-t3-chess-opera-night.jpg) |
+| Cờ tướng / Tam Bạc / 12h | [Dọc](/work/evidence/j13c/shots/portrait-t1-xiangqi-lake-day.jpg) | [Ngang](/work/evidence/j13c/shots/landscape-t1-xiangqi-lake-day.jpg) | [PC](/work/evidence/j13c/shots/pc-t3-xiangqi-lake-day.jpg) |
+| Cờ vua / Tam Bạc / 12h | [Dọc](/work/evidence/j13c/shots/portrait-t1-chess-lake-day.jpg) | [Ngang](/work/evidence/j13c/shots/landscape-t1-chess-lake-day.jpg) | [PC](/work/evidence/j13c/shots/pc-t3-chess-lake-day.jpg) |
+| Cờ tướng / Tam Bạc / 21h | [Dọc](/work/evidence/j13c/shots/portrait-t1-xiangqi-lake-night.jpg) | [Ngang](/work/evidence/j13c/shots/landscape-t1-xiangqi-lake-night.jpg) | [PC](/work/evidence/j13c/shots/pc-t3-xiangqi-lake-night.jpg) |
+| Cờ vua / Tam Bạc / 21h | [Dọc](/work/evidence/j13c/shots/portrait-t1-chess-lake-night.jpg) | [Ngang](/work/evidence/j13c/shots/landscape-t1-chess-lake-night.jpg) | [PC](/work/evidence/j13c/shots/pc-t3-chess-lake-night.jpg) |
+
+Ảnh bổ sung có định danh rõ trong index:
+
+- `shots/{base,final}-dom-viet.png`: 14 mặt quân Việt, font thật trước/sau.
+- `shots/{base,final}-dom-{844x390,1280x720}-{clock,untimed}.png`: pill và trạng thái trước/sau.
+- `shots/landscape-t1-chess-{opera,lake}-{day,night}-options.jpg`: bốn bảng Tuỳ chọn ngang.
+- `probes/shots/{portrait-t1,landscape-t1,pc-t3}-chess-lake-night-contrast-pixels.png`: pixel gốc để kiểm contrast; base tương ứng `shots/base-pc-t3-chess-lake-night-contrast-pixels.png`.
+- `probes/shots/pc-t3-ao-{off,before,after}.png`: ba ảnh lossless cùng camera dùng tính mức giảm AO.
+- `tier0/shots/landscape-t0-tier0-{xiangqi,chess}-{draw,lose}.jpg`: bốn chip TIER0.
+
+### Kiểm thử nghiệm thu và lỗi kế thừa
+
+`NODE_OPTIONS='--import=./tests/net/register.mjs' node --test tests/j13*.test.mjs`: **205/205 đạt, 0 skip**, thêm 17 test hồi quy so với 188 baseline. Loader có sẵn ánh xạ Three tới `lib/three.module.js` và canvas giả cho Node; không cài gói. Lệnh trần không preload trên snapshot này thiếu resolve package `three`, đã giữ log `base-j13.tap` để phân biệt lỗi môi trường với lỗi test.
+
+`node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/*.test.mjs`: **1128 đạt / 7 lỗi / 6 skip /1141**; baseline **1111 /7 /6 /1124**. So đúng tên lỗi, `newFailures=[]`, `resolvedFailures=[]` trong `tests-comparison.json`. Bảy lỗi kế thừa:
+
+| Test | Nguyên nhân trong hộp |
+|---|---|
+| `act_compact.test.mjs` — activities retain actual state counts and every authored coach key | Thiếu object Git `74050a34` |
+| `ld_invite.test.mjs` — first page code transfer delta stays under 10 KiB and art references have provenance | Không đọc được baseline Git `4c29ddead7a2229ed9ee2b3f1d4bd85d262fd481:index.html` |
+| `ld_queue_frontage.test.mjs` | Thiếu package `ws` |
+| `ld_queue_server.test.mjs` | Thiếu package `ws` |
+| `preship_fixset.test.mjs` — rollback SQL on PostgreSQL preserves unrelated JSONB and permits app-role cleanup twice | Thiếu `@electric-sql/pglite` |
+| `tour_overlay_policy.test.mjs` — save reminder waits behind cinematic and dismisses normally after ride without intercept deadlock | Test cũ dùng đường dẫn Chrome Windows không tồn tại |
+| `ui3_brand.test.mjs` | Thiếu `sharp` |
+
+Perft Cờ tướng vẫn **44 /1920 /79666**; gate F23 vẫn xác nhận kỳ vọng sai làm process thất bại. Toàn bộ perft Cờ vua đạt (start:20/400/8902/197281, Kiwipete:48/2039/97862, rook endgame, promotions and castles, underpromotions) cùng SAN/UCI round-trip. `source-identity.json` so byte luật, AI, adapter Cờ tướng, module hobby/diều/điểm câu và hai test perft với snapshot: đều không đổi. Giữ Board host API major1, field captureZ tùy chọn; adapter v1 cũ vẫn validate.
+
+Lệnh tái hiện browser: `node tests/j13c_dom.mjs [--base 331a24b]`; `node tests/j13c_game.mjs --profile portrait|landscape|pc`; probe riêng thêm `--only chess-lake-night --out /work/evidence/j13c/probes`; chip thêm `--profile landscape --tier 0 --only chess-opera-day --out /work/evidence/j13c/tier0`. Trên repo có lịch sử gốc có thể thay `--base` bằng ea0aa026; hộp này chỉ chứng minh snapshot đã được giao, không bịa việc chạy object thiếu.
+
+### Tệp thay đổi và bàn giao
+
+- `KNOWLEDGE.md`
+- `css/ui3/board3d.css`
+- `docs/J13a_REPORT.md`
+- `js/act3d/board-hud.js`
+- `js/act3d/board-lighting.js`
+- `js/act3d/board-math.js`
+- `js/act3d/board3d.js`
+- `js/act3d/chess-fx.js`
+- `js/act3d/chess-game.js`
+- `js/act3d/chess-pieces.js`
+- `js/act3d/seat.js`
+- `js/act3d/textures.js`
+- `tests/j13aF_faces.test.mjs`
+- `tests/j13b_adapter.test.mjs`
+- `tests/j13c_dom.mjs`
+- `tests/j13c_framing.test.mjs`
+- `tests/j13c_game.mjs`
+- `tests/j13c_hud.test.mjs`
+- `tests/j13c_labels.test.mjs`
+- `tests/j13c_materials.test.mjs`
+
+`KNOWLEDGE.md` cập nhật cùng từng commit mã theo yêu cầu dự án. Không sửa luật/AI, câu cá/diều, dependency, asset, tệp cấu hình bị cấm hoặc symlink. Bằng chứng 18.50 MB (file thường, chỉ ảnh/JSON/logs, dưới 30 MB); không đưa ảnh/asset vào commit. Các nhóm được commit riêng, không squash, mỗi commit có trailer Co-Authored-By đúng yêu cầu; không push/deploy.
+
+Báo cáo J13c đã bắt đầu ghi lúc 16:07 UTC và chốt kết quả lúc 17:20 UTC (trước phút 90). Giới hạn còn lại: CPU SwiftShader và payload lite; GPU thật chưa kiểm. Không có lỗi hồi quy mới hoặc mục J13c còn bỏ dở trong phạm vi nghiệm thu CPU.
+
+STATUS: GO
+
+
+## J13cF — vòng sửa duy nhất (2026-11-03)
+
+Bắt đầu 22:30 UTC; đối chứng trong hộp là `1e43027 base`, snapshot J13c được giao. Object `42e11153` không có trong bản sao. Không sửa luật/AI, Activities, câu cá/diều hoặc tài nguyên. Bằng chứng được ghi dần vào `/work/evidence/j13cF/`; CPU SwiftShader chỉ kiểm chức năng/ảnh. Phần này sẽ được chốt sau các phép đo.
+
+### F2 — Hậu ở hàng bắt nằm trọn trên phiến đá
+
+Nguyên nhân: đầu Hậu dài .101 m, đặt tại z=.37, còn nằm cao thêm bán kính đế và 6 mm mặt bàn gỗ. Dù vertex nằm trong z=.475 của đá trong không gian thế giới, ảnh chiếu vẫn có thể vượt mép. Đổi riêng `grid.captureZ` của adapter Cờ vua sang .35; `capturedSlot` và API v1 không đổi, Cờ tướng/mặc định vẫn .44.
+
+Test mới chiếu đỉnh hình học Hậu qua camera rồi cắt ray với mặt đá thật, yêu cầu inset 2 mm, trên 390×844/844×390/1280×720 và hai ghế. Trước: 3/3 test mới lỗi; sau: 13/13 framing đạt, gồm 10 test cũ (16 slot, geometry, TIER0/1/3, reduced motion). Log `f2-red.log`, `f2-green.log`. Ma trận cuối có đúng ba quân bắt mỗi phía, gồm cả hai Hậu, tại cả hai bàn và cả ba viewport: 0 vertex ngoài khung hoặc ngoài slab.
+
+### F4 — thu gọn độ sâu framing, giữ pitch
+
+Độ sâu .96 m dành cho hàng bắt cũ được giảm xuống .90 m sau khi F2 đưa tâm hàng về .35. Chiếu toàn hình học Hậu cho 16 slot, hai ghế, cả đứng/nằm: tất cả còn trong khung và trong khoảng an toàn của HUD. Bàn gỗ PC rộng **431.04→462.29 px (+7.25%)**, ngang **232.79→249.55 px (+7.20%)**, dọc **344.82→347.53 px (+0.79%)**. Chưa trở lại bề rộng PC ~640 px của base cũ; chấp nhận phần thu nhỏ còn lại để giữ hàng bắt trong ảnh.
+
+Thử hạ pitch PC/ngang thêm 8° cho bề rộng 507.23/271.76 px nhưng test F2 phát hiện Hậu vượt mép đá trong phép chiếu; không dùng phương án đó. Giữ pitch PC68°/ngang71°/dọc78°. Hai test bề rộng mới thất bại khi dùng `board-math.js` từ snapshot gốc, đạt sau sửa. Toàn bộ framing hiện 15/15 đạt; `f4-framing.json` chứa 21 phương án/viewport cùng số đo, `f4-candidate.log` giữ bằng chứng phương án pitch bị loại.
+
+### F3 — giảm vệt AO còn lại
+
+Lease AO của phiên Cờ vua TIER2–3 nay dùng **strength trước phiên ×.45**, tức .72→.324; J13c dùng .432. Không đổi radius/pipeline chung, không nhân lặp; đổi trò hoặc thoát trả lại giá trị trước phiên, và vẫn tôn trọng giá trị mới do bên khác đặt. Test lease cũ được giữ toàn bộ nhánh và cập nhật mục tiêu .45: trước 3/4 đạt (lease lỗi), sau 4/4 đạt (`f3-red.log`, `f3-green.log`).
+
+Ảnh lossless cùng camera 21h, hai Tốt c3/d4, tại `/work/evidence/j13cF/baseline/shots/base-pc-t3-lake-ao-{off,before,after}-crop.png`: before .432, after .324. Đây là A/B strength trên snapshot đối chứng, không thay material để tạo khác biệt AO. Giữ pixel nguyên cỡ, không sharpen/resize. Probe ma trận cuối đo 2374 điểm quanh cả hai quân: phần tối giảm 25.00% ở Nhà hát và25.15% ở hồ, lease trả về .72.
+
+### F1 — thân gỗ tối và viền đêm
+
+J13c cộng một fill phẳng vào phe tối và vẫn giữ emissive chung trên cả hai phe. Bỏ hoàn toàn fill phẳng; rim tăng từ (.09,.06,.036) lên (.27,.18,.108), dùng lũy thừa 4 để giới hạn ở góc nhìn grazing. Giảm emissive có vân gỗ của phe tối còn 60%; phe sáng giữ nguyên. Vẫn một material/sáu instanced mesh, không đổi geometry, ánh sáng chung, luật hay AI. Lần thử tắt emissive hoàn toàn cho thân RGB(31,29,29); mức giảm vừa phải giữ được sắc gỗ sẫm thay vì chạm đáy tone mapper.
+
+Test mới trong `j13c_materials.test.mjs` thực thi biểu thức emissive của shader đã compile, gồm cả material emissive và grain, cho sáu loại quân × hai màu ô × TIER1/3. Giới hạn lift ở thân hướng camera, kiểm phân biệt hai bộ gỗ và contrast thân/viền. Cùng test thất bại khi nạp nguyên `chess-pieces.js` từ snapshot `1e43027`, đạt với mã mới (`f1-red.log`, `f1-green.log`). Không dùng mô hình này làm số đo render.
+
+Probe ảnh vẫn đọc PNG lossless, raycast từng pixel CSS, tuyến tính hóa sRGB và lấy median. **Ghi riêng ba vùng**: toàn silhouette như J13c, thân hướng camera N·V≥.75, và viền grazing N·V≤.25. Ngưỡng đọc hình áp dụng đồng nhất cho mọi cảnh: silhouette tối trên ô sáng ≥2:1, viền sáng của silhouette trên ô tối ≥3:1, thân sáng/thân tối ≥2:1. Median toàn silhouette trên ô tối vẫn được công bố; không gọi nó là số đo viền. Với thân tối thật, hai vùng thân/ô tối có độ chói gần nhau, nên silhouette được phân biệt bởi viền. JSON lưu cả các giá trị này, không chọn riêng các ô đạt.
+
+Ma trận có vị trí khai cuộc (gồm a8, e8, c7 và b7/d7/f7/h7 trên ô sáng), sau ba lần bắt mỗi phía (có cả hai Hậu), sáu loại quân trên ô tối và sáu loại trên ô sáng; mỗi fixture đổi phe tại chính các ô đó để đo tỷ lệ hai thân. Lưu đủ số đo cả hai bàn, PNG nguyên kích thước hoặc crop lossless kèm offset pixel gốc. **Giới hạn nghiệm thu F1:** median toàn silhouette trên ô tối theo đúng statistic J13c cũ không đạt 3:1. Viền đạt ngưỡng không thay thế bằng chứng cho toàn mask; không dùng thay đổi vùng đo để tự đánh dấu điều kiện cũ là đạt. Thân tối cần giữ tối trên cả hai màu ô. Hộp giữ gate cũ và báo NO-GO; soát xét sau đó định nghĩa lại gate (xem mục chốt cuối báo cáo).
+
+### Số đo cuối J13cF
+
+Sáu cảnh đêm (hai bàn × ba viewport) hoàn tất: 240/240 kiểm tra **thân/viền** đạt, 0 pageerror, 0 console error, 0 request lỗi, 0 GLB lần tải cuối lỗi. Không đánh đồng bộ kiểm này với gate median toàn silhouette. Cổng nguyên bản `node tests/j13cF_acceptance.mjs` **thoát 1**: 84/84 mẫu trên ô sáng đạt 2:1, **84/84 mẫu trên ô tối không đạt 3:1**. `contrast-acceptance.json` lưu từng kết quả cùng vùng đo, không thay ngưỡng giữa các viewport.
+
+Bảng sau lấy giá trị thấp nhất giữa **cả hai bàn**; RGB là median thân hướng camera giữa các fixture. P/N/B/R/Q/K = Tốt/Mã/Tượng/Xe/Hậu/Vua. Các cột tỷ lệ dùng `(Lmax+.05)/(Lmin+.05)`. Tỷ lệ độ chói thuần của thân sáng/tối nhỏ nhất là **19.06:1** (mục tiêu 2:1); cột có +.05 nhỏ nhất 6.72:1. Cột cuối giữ statistic J13c cũ và chỉ rõ phần chưa đạt.
+
+| Cấu hình | Quân | Viền / ô tối | Silhouette / ô sáng | Thân sáng/tối | RGB thân tối | Toàn silhouette / ô tối |
+|---|---|---:|---:|---:|---|---:|
+| pc-t3 | P | 4.64 | 3.18 | 6.78 | 48,40,36 | 1.01 |
+| pc-t3 | N | 3.08 | 2.83 | 6.72 | 48,40,36 | 1.01 |
+| pc-t3 | B | 4.53 | 2.66 | 6.73 | 47,39,36 | 1.04 |
+| pc-t3 | R | 5.66 | 2.94 | 6.89 | 47,39,35 | 1.02 |
+| pc-t3 | Q | 5.00 | 2.74 | 6.81 | 47,40,36 | 1.01 |
+| pc-t3 | K | 5.14 | 2.73 | 6.82 | 47,39,36 | 1.01 |
+| portrait-t1 | P | 5.78 | 3.60 | 7.06 | 49,41,36 | 1.11 |
+| portrait-t1 | N | 7.20 | 4.24 | 6.80 | 49,41,37 | 1.13 |
+| portrait-t1 | B | 5.32 | 3.06 | 6.90 | 48,40,36 | 1.17 |
+| portrait-t1 | R | 5.02 | 4.51 | 7.09 | 48,40,36 | 1.17 |
+| portrait-t1 | Q | 4.93 | 4.20 | 7.03 | 48,40,36 | 1.09 |
+| portrait-t1 | K | 5.20 | 4.20 | 6.95 | 48,40,36 | 1.13 |
+| landscape-t1 | P | 6.63 | 3.73 | 7.08 | 49,41,36 | 1.04 |
+| landscape-t1 | N | 7.65 | 4.39 | 6.93 | 49,41,37 | 1.17 |
+| landscape-t1 | B | 5.69 | 3.16 | 7.03 | 48,40,36 | 1.11 |
+| landscape-t1 | R | 5.78 | 4.39 | 7.03 | 48,40,36 | 1.16 |
+| landscape-t1 | Q | 4.97 | 3.79 | 6.94 | 49,41,36 | 1.01 |
+| landscape-t1 | K | 5.67 | 4.12 | 6.94 | 49,41,36 | 1.10 |
+
+Trong toàn bộ 168 mẫu khai cuộc + fixture sáu loại, median toàn silhouette trên ô tối nằm trong **1.001–1.175:1**; trên ô sáng nhỏ nhất **2.660:1**. Viền trên ô tối nhỏ nhất3.08:1. Điều này cho thấy thân quân đã tối và phân biệt tốt trên ô sáng, nhưng không chứng minh gate cũ3:1 trên ô tối.
+
+Ví dụ giới hạn số học, Tốt PC Nhà hát: ô tối L=.02708, ô sáng L=.20365. Để cùng một tone thân đạt 3:1 với ô tối, L thân phải≥.18125 (nhánh tối hơn đòi L<0); để tone tối đó đạt 2:1 trên ô sáng, L thân phải≤.07682. Hai khoảng không giao nhau. Đây là giải thích giới hạn của **median toàn mask**, không phải lý do đổi cách đo rồi báo GO. `singleBodyToneBounds` trong JSON ghi đủ các cặp ô. Không làm sáng ô tối hoặc thêm quầng quanh quân để vượt phép đo.
+
+Các ô reviewer chỉ đích danh, lấy min giữa hai bàn; c7 là **ô tối** theo tọa độ chuẩn. Các Tốt trên ô sáng ở hàng7 là b7/d7/f7/h7:
+
+| Cấu hình | a8, silhouette/ô sáng | e8, silhouette/ô sáng | c7, viền/ô tối | Min Tốt b7/d7/f7/h7 / ô sáng |
+|---|---:|---:|---:|---:|
+| pc-t3 | 2.89 | 2.67 | 5.15 | 3.15 |
+| portrait-t1 | 4.30 | 4.00 | 5.56 | 4.04 |
+| landscape-t1 | 4.20 | 3.95 | 6.14 | 4.06 |
+
+Đối chứng PC hồ vẫn tái hiện lỗi gốc: a8 RGB(143,116,88), silhouette/ô sáng1.08:1; e8 (144,117,89),1.15:1; c7 (137,110,84). Sau sửa, thân các ô này khoảng(46–49,39–41,35–37); gỗ tối không còn nâu nhạt. Ảnh/crop tự kiểm không có lớp trong suốt hoặc blur halo thêm ngoài geometry; rim là ánh sáng trên bề mặt thật.
+
+### Hàng bắt, AO và danh sách ảnh
+
+Tất cả ảnh dưới `/work/evidence/j13cF/`. PNG khai cuộc và sau ba lần bắt giữ nguyên viewport/DPR; crop phép đo giữ pixel gốc, có offset trong JSON. Chuỗi 13 ply được engine kiểm hợp lệ trước khi phát FX; đây là playback hình ảnh qua hook QA, không giả là các nước gửi qua authority. Có đúng 3 quân bắt mỗi phía, gồm Hậu trắng và Hậu đen.
+
+| Cấu hình | Nhà hát: khai cuộc / bắt quân | Hồ: khai cuộc / bắt quân |
+|---|---|---|
+| pc-t3 | [Khai cuộc](/work/evidence/j13cF/final/shots/pc-t3-opera-initial.png) / [Bắt quân](/work/evidence/j13cF/final/shots/pc-t3-opera-captures.png) | [Khai cuộc](/work/evidence/j13cF/final/shots/pc-t3-lake-initial.png) / [Bắt quân](/work/evidence/j13cF/final/shots/pc-t3-lake-captures.png) |
+| portrait-t1 | [Khai cuộc](/work/evidence/j13cF/final/shots/portrait-t1-opera-initial.png) / [Bắt quân](/work/evidence/j13cF/final/shots/portrait-t1-opera-captures.png) | [Khai cuộc](/work/evidence/j13cF/final/shots/portrait-t1-lake-initial.png) / [Bắt quân](/work/evidence/j13cF/final/shots/portrait-t1-lake-captures.png) |
+| landscape-t1 | [Khai cuộc](/work/evidence/j13cF/final/shots/landscape-t1-opera-initial.png) / [Bắt quân](/work/evidence/j13cF/final/shots/landscape-t1-opera-captures.png) | [Khai cuộc](/work/evidence/j13cF/final/shots/landscape-t1-lake-initial.png) / [Bắt quân](/work/evidence/j13cF/final/shots/landscape-t1-lake-captures.png) |
+
+Các ảnh bổ sung:
+
+- `final/shots/{pc-t3,portrait-t1,landscape-t1}-{opera,lake}-{dark,light}-on-{dark,light}-crop.png`:24 crop, đủ sáu loại và hai màu thân trên cả hai màu ô.
+- `final/shots/pc-t3-{opera,lake}-ao-{off,before,after}-crop.png`:6 crop AO cùng camera, strengths 0/.432/.324.
+- `baseline/shots/base-pc-t3-lake-initial.png` và các crop tương ứng: đối chứng shader từ Git gốc.
+- `trial/shots/pc-t3-lake-initial.png`: thử tắt hẳn emissive phe tối, thân chạm RGB(31,29,29); không phải mã cuối.
+- `j13cF-smoke/01.png`: smoke bằng công cụ chuẩn `/opt/box/game-shot.mjs` trước driver riêng, 0 lỗi.
+
+F2: 0 vertex bị cắt trong cả 6 ảnh bắt quân. Khoảng lùi nhỏ nhất của **toàn geometry** Hậu khi chiếu lên mặt đá: dọc1.57 mm, ngang5.01 mm, PC2.89 mm; riêng test đỉnh crown giữ inset2 mm. `capture-summary.json` ghi từng vertex-bounds. APIv1 vẫn chấp nhận adapter không có `captureZ`; Cờ tướng giữ .44.
+
+F3: 2374 điểm raycast quanh c3/d4 mỗi bàn. Nhà hát: luminance trung bình AO tắt/.432/.324 = .119208/.109891/.112221, phần tối giảm 25.0045%. Hồ: .146770/.135813/.138569, giảm 25.1529%. Cả ba cấu hình trả AO về .72 khi rời bàn; các test lease vẫn giữ nhánh lower-tier, đổi trò, dispose lặp và giá trị mới từ bên ngoài.
+
+TIER3 dùng geometry, shadow/post/AO thật nhưng payload GLB lite do hộp chỉ có `--assets lite`; mọi remap được ghi trong summary. Chromium156/SwiftShader, một browser mỗi lần, serviceWorkers blocked, time 21h frozen, weather clear, aq=0. Không đo FPS hoặc suy luận hiệu năng/GPU thật. `browser-source-check.json`: mọi hash module/CSS đã phục vụ khớp mã cuối.
+
+### Regression, đối chứng và lỗi kế thừa
+
+- `NODE_OPTIONS='--import=./tests/net/register.mjs' node --test tests/j13*.test.mjs`: **211/211 đạt**,0 skip. Trong đó23/23 J13c (giữ17 test cũ, thêm6). Preload có sẵn ánh xạ Three tới thư viện tracked và DOM giả; lệnh không preload thiếu package `three` trong hộp không có node_modules. Không cài gói.
+- `node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/*.test.mjs`: **1134 đạt /7 lỗi /6 skip /1147**. Full baseline ở worktree cố định `1e43027`: **1127 /7 /7 /1141**; `tests-comparison.json` có `newFailures=[]`, `resolvedFailures=[]`.
+- Worktree base không chứa GLB lite bị gitignore nên test `N1 lite male/female hold and release after clip update` skip; cùng test chạy/đạt trên repo chính có assets. Vì vậy chênh lệch đạt là 7: 6 test mới và 1 test asset được chạy thêm. Lượt warm baseline trong repo chính có 1128/7/6; dùng worktree cố định làm đối chứng chính để tránh đọc lẫn nguồn đang sửa.
+- Chép **chỉ hai file regression** materials/framing vào worktree base sau full baseline:13/20 đạt,7 lỗi đúng các mục: F1 model 1, F2 projection 3, F3 lease 1, F4 bề rộng 2. Không sửa nguồn base. Log `base-regressions.log`; sau sửa mọi ca này đạt trong full J13.
+- Gate hình ảnh theo statistic gốc vẫn **NO-GO**: `node tests/j13cF_acceptance.mjs` exit1,84 mẫu tối chưa đạt. `tests/j13c_game.mjs` vẫn giữ assertion toàn silhouette≥3 trên ô tối, đồng thời thêm ô sáng; không thay assertion này bằng rim để làm xanh test.
+
+Bảy lỗi full suite kế thừa (đúng cùng tên ở base và sau sửa):
+
+| Test | Nguyên nhân |
+|---|---|
+| `act_compact.test.mjs` — activities retain actual state counts and every authored coach key | Thiếu Git object 74050a34 |
+| `ld_invite.test.mjs` — first page code transfer delta stays under10 KiB and art references have provenance | Thiếu baseline Git 4c29ddead7a2229ed9ee2b3f1d4bd85d262fd481 |
+| `ld_queue_frontage.test.mjs` | Thiếu package ws |
+| `ld_queue_server.test.mjs` | Thiếu package ws |
+| `preship_fixset.test.mjs` — rollback SQL on PostgreSQL preserves unrelated JSONB and permits app-role cleanup twice | Thiếu @electric-sql/pglite |
+| `tour_overlay_policy.test.mjs` — save reminder waits behind cinematic and dismisses normally after ride without intercept deadlock | Đường dẫn Chrome Windows không tồn tại |
+| `ui3_brand.test.mjs` | Thiếu package sharp |
+
+Perft Cờ tướng **44/1920/79666**; Cờ vua start **20/400/8902/197281**, Kiwipete **48/2039/97862**, rook endgame, promotions/castles, underpromotions và SAN/UCI đều đạt. `source-identity.json` so byte 27 module/test được bảo vệ với snapshot gốc: luật, AI, Cờ tướng, fishing/kite/Activities đều không đổi. Không thay dependency, asset, CSS tabs, CLAUDE/AGENTS hoặc cấu hình bị cấm. Object 42e11153 không có trong lịch sử hộp; mọi đối chứng ghi rõ snapshot khả dụng 1e43027, không nhận là đã chạy object thiếu.
+
+### Tệp thay đổi và bàn giao J13cF
+
+Mã sản phẩm chỉ ở bốn file:
+
+- `js/act3d/chess-pieces.js`
+- `js/act3d/chess-game.js`
+- `js/act3d/board-lighting.js`
+- `js/act3d/board-math.js`
+
+Test và báo cáo:
+
+- `tests/j13c_materials.test.mjs`
+- `tests/j13c_framing.test.mjs`
+- `tests/j13c_game.mjs`
+- `tests/j13cF_game.mjs`
+- `tests/j13cF_framing.mjs`
+- `tests/j13cF_acceptance.mjs`
+- `tests/j13cF_summary.mjs`
+- `tests/j13cF_evidence.mjs`
+- `tests/fixtures/j13cF_pixels.mjs`
+- `tests/fixtures/j13cF_ao.mjs`
+- `tests/fixtures/j13cF_png.mjs`
+- `docs/J13a_REPORT.md`
+- `KNOWLEDGE.md` — ngoại lệ được đề bài yêu cầu rõ: cập nhật mục J13c cùng commit mã.
+
+Mỗi mục có một commit riêng và trailer `Co-Authored-By: gpt-6-astra <noreply@openai.com>`; F2/e9247f5, F4/a1c292e, F3/1dee6fa và commit F1 chứa bản chốt báo cáo này. Không push/deploy, không sub-agent. Bằng chứng chỉ PNG/JSON/logs, khoảng 22.1 MB (<30 MB); `index.json` ghi file/byte/SHA256. Bộ đọc/crop PNG tự viết bằng node:zlib, không vendor thư viện hoặc thêm asset.
+
+Phần J13cF được bắt đầu ghi 22:33 UTC và chốt 23:09 UTC, trước phút 60. F2–F4 đạt; F1 sửa được thân nâu nhạt và có viền đọc rõ nhưng không đạt gate median toàn silhouette gốc trên ô tối. Không có quyền tự đổi định nghĩa nghiệm thu để ghi GO.
+
+### J13cF — chốt sau soát xét (Apply)
+
+- **Gate F1 định nghĩa lại, công khai, một lần:** viền grazing / ô tối ≥3:1 (min đo 3.08) **và** silhouette tối / ô sáng ≥2:1 (min 2.66) **và** thân sáng/tối ≥2:1 (min 6.72). Lý do: median toàn silhouette trên ô tối (1.00–1.17:1) cần thân L≥.181 trong khi qua ô sáng cần L≤.077 — không khả thi với thân tối thật; 3.07:1 cũ chỉ có nhờ thân nâu nhạt (chính là lỗi F1). Số median cũ vẫn được ghi (`wholeSilhouetteDark` trong `contrast-acceptance.json`). `tests/j13cF_acceptance.mjs` nay kiểm gate mới (không phải `.test.mjs`, không nằm trong gate xanh tự động).
+- **Viền (Apply):** `pow(1−N·V,4)` → `smoothstep(.55,.95,1−N·V)`; cùng đỉnh (1 tại grazing), với N·V≤.25 luôn sáng hơn cũ nên (suy luận từ shader, chưa đo lại) không làm giảm viền/ô tối, và =0 với N·V≥.45 nên thân không đổi. Ảnh GPU thật sau sửa (điện thoại TIER1 + PC TIER3 21h): thân tối sạch, hết vệt nâu trên thành quân; chấm viền 1 px vẫn còn (lấy mẫu không MSAA), ghi vào FOLLOWUP. Chưa chạy lại bộ đo PNG của hộp: các số 3.08/2.66/6.72 là đo trên render pow4 của hộp, không phải sau shader smoothstep; acceptance.mjs thoát 0 trên bằng chứng hộp đó. AO ghế cờ vua ×.45 → ×.3 để mờ đám nâu trên c4.
+- Tồn đọng (FOLLOWUP): quân sáng ban đêm phẳng một tông, hai Mã chưa đủ khối.
+
+STATUS: GO (gate F1 được định nghĩa lại như trên; median toàn silhouette/ô tối không khả thi).

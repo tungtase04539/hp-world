@@ -1,7 +1,8 @@
 // Host API v1 coordinates. The optional out parameters keep the render loop allocation-free.
 export const API_VERSION = 1;
 export function cellMarkSize(pitch,radius=0){return radius>0?Math.max(pitch*.96,2*(radius+.009)/.9,(radius+.006)/(.45-.09/2)):pitch*.96;}
-export function capturedSlot(n,side,out){out.x=(n%8-3.5)*.08;out.y=Math.floor(n/8)*.022;out.z=(side==='red'||side==='light'?1:-1)*.44;return out;}
+// Optional v1 grid.captureZ; old adapters retain the xiangqi row.
+export function capturedSlot(n,side,out,grid){out.x=(n%8-3.5)*.08;out.y=Math.floor(n/8)*.022;out.z=(side==='red'||side==='light'?1:-1)*(grid?.captureZ??.44);return out;}
 export function cellToLocal(grid, cell, orientation = 0, out = { x: 0, y: 0, z: 0 }) {
   const fr = grid.toFR(cell), flip = orientation ? -1 : 1;
   out.x = (fr[0] - (grid.files - 1) / 2) * grid.pitchM * flip;
@@ -26,7 +27,9 @@ export function layoutFor(width, height, touch = false) { return height > width 
 export function solveFraming({ width, height, game = 'xiangqi', touch = false, top, bottom, rail }) {
   const layout = layoutFor(width, height, touch), portrait = layout === 'phonePortrait', landscape = layout === 'phoneLandscape';
   top ??= portrait ? 80 : 20; bottom ??= portrait ? 168 : 20; rail ??= portrait ? 0 : landscape ? 172 : 224;
-  const boardWidth = game === 'xiangqi' ? .74 : .66, boardDepth = game === 'xiangqi' ? .82 : .66;
+  // Chess frames the full captured rows (.35 + Queen length .101). The 90 cm
+  // depth retains both stack levels; keep pitch steep enough for the slab edge.
+  const boardWidth = game === 'xiangqi' ? .74 : .66, boardDepth = game === 'xiangqi' ? .82 : .90;
   const pitchDeg = (portrait ? 62 : landscape ? 55 : 52) + (game === 'xiangqi' ? 0 : 16), pitch = pitchDeg * Math.PI / 180;
   const fov = portrait ? 2 * Math.atan(Math.tan(25 * Math.PI / 180) * height / width) * 180 / Math.PI : landscape ? 42 : 40;
   const tanV = Math.tan(fov * Math.PI / 360), tanH = tanV * width / height, a = boardWidth / 2, b = boardDepth / 2, s = Math.sin(pitch), c = Math.cos(pitch);

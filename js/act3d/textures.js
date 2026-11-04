@@ -29,10 +29,12 @@ export function drawXiangqiFace(ctx, size, opts) {
   ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.strokeStyle = col; ctx.lineWidth = R * .035;
   if (opts.label === 'viet') {
-    let fs = R * .62; ctx.font = `800 ${fs}px "Be Vietnam Pro", sans-serif`;
-    fs = Math.min(R * .62, 1.7 * R / ctx.measureText(opts.vi).width * fs); ctx.font = `800 ${fs}px "Be Vietnam Pro", sans-serif`;
-    ctx.strokeText(opts.vi, c, c + R * .03);
-    ctx.fillText(opts.vi, c, c + R * .03);
+    // Preserve letter height for long names too: maxWidth condenses only x.
+    // Full Vietnamese names stay unambiguous; the stroke still clears the rim.
+    ctx.font = `800 ${R * .775}px "Be Vietnam Pro", sans-serif`;
+    ctx.lineWidth = R * .045;
+    ctx.strokeText(opts.vi, c, c + R * .03, 1.7 * R);
+    ctx.fillText(opts.vi, c, c + R * .03, 1.7 * R);
   } else {
     ctx.font = `900 ${R * 1.02}px "Noto Serif TC Chess", serif`;
     ctx.strokeText(opts.glyph, c, c + R * .04);
@@ -80,7 +82,7 @@ export function drawChessBoard(ctx, s) {
   const b = s * .03 / .66, q = (s - 2 * b) / 8, r = rng(5);
   ctx.fillStyle = '#5A3420'; ctx.fillRect(0, 0, s, s);
   for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
-    const light = (i + j) % 2 === 0; ctx.fillStyle = light ? '#E3C48E' : '#7A4A2A'; ctx.fillRect(b + i * q, b + j * q, q, q);
+    const light = (i + j) % 2 === 0; ctx.fillStyle = light ? '#E3C48E' : '#89532F'; ctx.fillRect(b + i * q, b + j * q, q, q);
     ctx.strokeStyle = light ? 'rgba(170,120,60,.22)' : 'rgba(40,20,10,.25)'; ctx.lineWidth = 1;
     for (let k = 0; k < 4; k++) { const y = b + j * q + q * (k + r()) / 4; ctx.beginPath(); ctx.moveTo(b + i * q, y); ctx.lineTo(b + i * q + q, y + (r() - .5) * 4); ctx.stroke(); }
   }

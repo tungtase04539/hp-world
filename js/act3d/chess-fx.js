@@ -23,7 +23,7 @@ export function createChessFX({board,camera,tier,lang,sound,hud,reducedMotion,no
   const word=new THREE.Mesh(wordGeo,wordMat),banner=new THREE.Mesh(wordGeo,bannerMat);word.renderOrder=banner.renderOrder=8;word.layers.set(30);banner.layers.set(30);word.visible=banner.visible=false;if(tier>0)root.add(word,banner);
   const lineData=new Float32Array(96*3),lineGeo=new THREE.BufferGeometry();lineGeo.setAttribute('position',new THREE.BufferAttribute(lineData,3));
   const lineMat=new THREE.LineBasicMaterial({color:'#B3261E',transparent:true,opacity:.7,depthWrite:false}),line=new THREE.LineSegments(lineGeo,lineMat);line.visible=false;line.frustumCulled=false;if(tier>0)root.add(line);
-  const particles=new Float32Array(120*12),sample=new Float64Array(4),position=new THREE.Vector3(),axis=new THREE.Vector3(),scale=new THREE.Vector3(),euler=new THREE.Euler(),quat=new THREE.Quaternion(),matrix=new THREE.Matrix4(),billboard=new THREE.Quaternion(),color=new THREE.Color(),a={x:0,y:0,z:0},b={x:0,y:0,z:0},row={x:0,y:0,z:0};
+  const particles=new Float32Array(120*12),sample=new Float64Array(4),position=new THREE.Vector3(),axis=new THREE.Vector3(),scale=new THREE.Vector3(),euler=new THREE.Euler(),quat=new THREE.Quaternion(),captureRest=new THREE.Quaternion(),matrix=new THREE.Matrix4(),billboard=new THREE.Quaternion(),color=new THREE.Color(),a={x:0,y:0,z:0},b={x:0,y:0,z:0},row={x:0,y:0,z:0};
   const clock=createFxClock(now),cuesDone=new Uint8Array(16),secondary=new Float64Array(8*3);
   let kind='',plan=null,options=null,resolve=null,completed=true,resultShown=false,gradeOn=false,reduce=false,duration=0,resultAt=-1,mover=-1,victim=-1,ghost=-1,king=-1,fromX=0,fromZ=0,toX=0,toZ=0,victimX=0,victimZ=0,rowX=0,rowY=0,rowZ=0,restSpin=0,axisX=0,axisZ=1,sideSign=1,wordX=0,wordZ=0,wordShown=false,paperShown=false,secondaryCount=0,pathLift=.018,impactSize=1;
   const sceneCanvas=globalThis.document?.getElementById?.('scene'),originalFilter=sceneCanvas?.style.filter||'',originalTransition=sceneCanvas?.style.transition||'';
@@ -42,7 +42,7 @@ export function createChessFX({board,camera,tier,lang,sound,hud,reducedMotion,no
     if(next==='capture'||next==='move'){
       board.checkRing(1,-1,0);board.point(opts.from,a);board.point(opts.to,b);fromX=a.x;fromZ=a.z;toX=b.x;toZ=b.z;
       if(mover>=0){board.owned[mover]=1;if(reduce)ghost=board.ghost(mover);}
-      if(victim>=0){board.owned[victim]=1;board.point(opts.capture.cell??opts.to,a);victimX=a.x;victimZ=a.z;board.capturedPlace(opts.capture.pieceId,board.meta[mover]?.side,row);rowX=row.x;rowY=row.y;rowZ=row.z;{const m=board.meta[victim],tau=Math.PI*2,rest=((((rowZ>0?0:Math.PI)-(board.pieceSet.baseYaw?.(m.kind,m.side)||0))%tau)+tau)%tau;restSpin=tier>0&&!reduce?rest+tau:rest;}}
+      if(victim>=0){board.owned[victim]=1;board.point(opts.capture.cell??opts.to,a);victimX=a.x;victimZ=a.z;board.capturedPlace(opts.capture.pieceId,board.meta[mover]?.side,row);rowX=row.x;rowY=row.y;rowZ=row.z;captureRest.setFromEuler(euler.set((rowZ>0?1:-1)*Math.PI/2,0,0));if(board.pieceSet.style==='standing'&&tier>0&&!reduce)rowY+=board.pieceSet.radiusOf(board.meta[victim].kind);{const m=board.meta[victim],tau=Math.PI*2,rest=((((rowZ>0?0:Math.PI)-(board.pieceSet.baseYaw?.(m.kind,m.side)||0))%tau)+tau)%tau;restSpin=tier>0&&!reduce?rest+tau:rest;}}
       pathLift=.018;const dx=toX-fromX,dz=toZ-fromZ,len=Math.hypot(dx,dz)||1;for(let i=0;i<board.count;i++){if(i===mover||i===victim||!board.alive[i])continue;const p=board.meta[i];if(board.cellSlots[p.cell]!==i)continue;board.point(p.cell,a);const u=((a.x-fromX)*dx+(a.z-fromZ)*dz)/(len*len);if(u>0&&u<1&&Math.abs((a.x-fromX)*dz-(a.z-fromZ)*dx)/len<board.pieceSet.radiusOf(p.kind))pathLift=Math.max(pathLift,board.pieceSet.heightOf(p.kind)+.006);}impactSize=2*1.4*board.pieceSet.radiusOf(board.meta[mover]?.kind||'p')/(.9*board.grid.pitchM);for(let i=0;i<plan.particles.woodDust;i++){color.set(i<Math.round(plan.particles.woodDust*.7)?'#7A5A36':'#8A6A44');dust.setColorAt(i,color);}dust.instanceColor.needsUpdate=true;axisX=dz/len;axisZ=-dx/len;axis.set(axisX,0,axisZ);
       for(const extra of opts.also||[]){if(secondaryCount>=3)break;const i=secondaryCount++*8;secondary[i]=board.slot(extra.pieceId);board.point(extra.from,a);board.point(extra.to,b);secondary[i+1]=a.x;secondary[i+2]=a.z;secondary[i+3]=b.x;secondary[i+4]=b.z;secondary[i+5]=extra.delayMs||0;secondary[i+6]=extra.to;if(secondary[i]>=0)board.owned[secondary[i]]=1;}
     }else if(next==='check'){
@@ -61,7 +61,8 @@ export function createChessFX({board,camera,tier,lang,sound,hud,reducedMotion,no
     if(mover>=0){board.pose(mover,fromX+(toX-fromX)*u,sample[1],fromZ+(toZ-fromZ)*u,0,0,0,1,true);if(reduce)board.opacity(mover,clamp01(t/150));}
     if(ghost>=0){board.pose(ghost,fromX,0,fromZ,0,0,0,1,t<150);board.opacity(ghost,1-clamp01(t/150));}
     if(victim>=0){const standing=board.pieceSet.style==='standing',delay=standing?390:300,q=reduce?(t>=150?1:0):tier===0?(t>=300?1:0):clamp01((t-delay)/420),fade=reduce?1-clamp01(t/150):1,angle=standing&&tier>0&&!reduce?Math.PI/2*clamp01((t-300)/90)+q*Math.PI*3:0;
-      quat.setFromAxisAngle(axis,angle);euler.setFromQuaternion(quat);
+      // Keep the initial topple, then settle outward along the row, above the stone.
+      quat.setFromAxisAngle(axis,angle);if(standing&&tier>0&&!reduce)quat.slerp(captureRest,clamp01((q-.6)/.4));euler.setFromQuaternion(quat);
       board.fly(victim,tier>0&&!reduce&&t>=delay&&q<1);
       board.pose(victim,victimX+(rowX-victimX)*ease('slide',q),rowY*ease('slide',q)+(reduce||tier===0?0:popHeight(t-delay)+(standing?.02*Math.sin(Math.min(Math.PI,angle)):0)),victimZ+(rowZ-victimZ)*ease('slide',q),standing?euler.x:0,standing?euler.y:q*restSpin,standing?euler.z:0,1,true);if(reduce)board.opacity(victim,t>=150?1:fade);
     }
@@ -107,7 +108,7 @@ export function createChessFX({board,camera,tier,lang,sound,hud,reducedMotion,no
   function finish(){
     if(kind==='capture'||kind==='move'){
       if(ghost>=0){board.pose(ghost,0,0,0,0,0,0,0,false);ghost=-1;}board.restoreOpacity();
-      if(victim>=0){const standing=board.pieceSet.style==='standing',angle=tier>0&&!reduce?Math.PI*3.5:0;quat.setFromAxisAngle(axis,angle);euler.setFromQuaternion(quat);board.captureEnd(options.capture.pieceId,rowX,rowZ,standing?euler.x:0,standing?euler.y:restSpin,standing?euler.z:0,rowY);}
+      if(victim>=0){const standing=board.pieceSet.style==='standing';if(standing&&tier>0&&!reduce)quat.copy(captureRest);else quat.identity();euler.setFromQuaternion(quat);board.captureEnd(options.capture.pieceId,rowX,rowZ,standing?euler.x:0,standing?euler.y:restSpin,standing?euler.z:0,rowY);}
       if(mover>=0){board.finishMove(options.pieceId,options.to);if(options.promote)board.promote(options.pieceId,options.promote);}
       for(const extra of options.also||[])board.finishMove(extra.pieceId,extra.to);
       board.impact(-1,1);board.checkRing(1,-1,1);
