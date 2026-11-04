@@ -1342,6 +1342,18 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
     có tài khoản thật sẽ tự làm mới token ⇒ token của bản đang chạy có thể bị thu hồi), xoá bản sao sau khi thử; sao lưu db/backups/pre-update-v112-*.sqlite; hp-ensure.ps1
     trỏ $dir mới + .next-hp3 (bản cũ hp-ensure.ps1.bak-v109); đổi tiến trình bằng taskkill đúng PID → lên lại 1,6 s, các lượt Codex đang chạy nối tiếp không lỗi.
     chat.js/auth.js upstream không đổi ⇒ nhãn 'unavailable' vẫn kẹt, cx_unstick vẫn cần. Quay lại: $dir cũ + .next-hp2 trong hp-ensure.ps1 (+ khôi phục DB từ bản sao lưu).
+    Hạn mức tuần (đo 04/11 từ /api/hp/quota mỗi 2 phút): một lượt 5h đầy (0→100 %) ăn ~16 % hạn mức TUẦN (9 tài khoản đều 0,15–0,17) ⇒ mỗi tài khoản ~6 lượt 5h/tuần;
+    weekly.resetAt từng tài khoản khác nhau. bảng usageHistory của 9Router chỉ giữ ~1.000 dòng gần nhất (không dùng để đo dài).
+  - **Trại hộp VPS (04/11/2026, chủ dự án thuê):** 103.161.17.27, SSH cổng 26266, root, khoá `C:/Users/Admin/.ssh/hp_vps_ed25519` (không dùng mật khẩu); KVM 8 lõi
+    Xeon E5-2695 v2, 31 GB, 95 GB, Ubuntu 22.04, Docker 29 (kho Ubuntu), Node 24.15.0 (tarball nodejs.org, kiểm SHASUMS256). Mọi việc apinew chạy ở đây; hàng hộp laptop
+    `queue2/PAUSE` = "vps". Bố cục VPS: /srv/hp/repo (kho thường, HEAD = vps-unused; laptop đẩy mọi nhánh trừ box/*), /srv/hp/tools (tools/ai đã theo dõi + pin.mjs),
+    /srv/hp/apinew (kho khoá, 700), /srv/hp/work (HP_WORK: box/, box-deps-cache/, box-attach/, phaseD/). box_codex/box_keys/box_deps đọc HP_WORK, HP_APINEW, HP_DISK
+    (mặc định = đường dẫn laptop). Ảnh hp-box:2 + proxy1 chép bằng docker save/load (Id giống hệt), builder node ghim digest kéo từ Docker Hub. Docker 29 in thêm
+    "IPRange":"","Gateway":"" rỗng ⇒ ensureNetwork nhận dạng đó. Đã đạt --egress-test và --dry-chrome (game-shot ngày 214 s / đêm 243 s, CPU cũ ⇒ ~3,3 s/khung).
+    Hàng VPS: systemd `hp-boxq` chạy /srv/hp/boxq-vps.sh (TZ VN, BUDGET 26 GB, CPU_MAX 28 = gấp 3,5 lõi vì hộp chủ yếu chờ API, dừng khi tổng số dư < 20 USD, WAIT_LOG so với
+    bản sao nhật ký laptop). Laptop `phaseD/box/vpssync.sh` (chạy nền) mỗi 60 s: đẩy nhánh, chép final_gate.log, gửi queue-vps/*.job + queue2/*.job (đổi đường dẫn,
+    --repo → /srv/hp/repo, --cpus ≤ 8) kèm spec + --attach, kéo .running/.done/.rc/.log về queue-vps/, lấy box/* (không --force), kéo thư mục lượt hộp (chỉ tệp thường/thư mục,
+    không '..', không link), rồi mới nối dòng BOXQ_* "(vps)" vào final_gate.log. advwatch đọc .done/.log ở queue2 rồi queue-vps. Tải lên ~265 Mbit/s (563 MB/17 s; kho 3,7 GB/165 s).
   - **`oa_image.mjs` (23/10/2026):** ảnh 2D bằng OpenAI Images API (key chủ dự án ở `C:/Users/Admin/.openai/key`, ngoài repo): concept
     nhân vật/đồ, texture, ảnh giao diện vòng quay. Model `gpt-image-2.5-sunburst` (đẹp, ~34 s) / `-flare` (~19 s), ~1.560 token/ảnh 1536×1024.
     Lá chắn BANNED chặn tên game/thương hiệu/"in the style of"; sổ `hp-world-work/openai/spend.jsonl` lưu câu lệnh = hồ sơ nguồn gốc; trần 60 ảnh/ngày.

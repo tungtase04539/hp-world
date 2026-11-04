@@ -14,9 +14,10 @@ import http from 'http';
 import crypto from 'crypto';
 import { spawn } from 'child_process';
 
-export const KEYS_DIR = 'C:/Users/Admin/.apinew/keys';
-export const LEGACY_KEY_FILE = 'C:/Users/Admin/.apinew/key';
-export const INUSE_DIR = 'C:/Users/Admin/hp-world-work/box/keys-inuse';
+const HP_APINEW = process.env.HP_APINEW || 'C:/Users/Admin/.apinew', HP_WORK = process.env.HP_WORK || 'C:/Users/Admin/hp-world-work'; // 04/11 trại hộp VPS
+export const KEYS_DIR = `${HP_APINEW}/keys`;
+export const LEGACY_KEY_FILE = `${HP_APINEW}/key`;
+export const INUSE_DIR = `${HP_WORK}/box/keys-inuse`;
 export const MAX_KEY_FILE = 4096;
 
 export const keyId = (k) => crypto.createHash('sha256').update(String(k)).digest('hex').slice(0, 8);

@@ -26,7 +26,7 @@ import { fileURLToPath } from 'url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const BOX_DIR = path.join(HERE, 'box');
-export const DEPS_CACHE = 'C:/Users/Admin/hp-world-work/box-deps-cache';
+export const DEPS_CACHE = `${process.env.HP_WORK || 'C:/Users/Admin/hp-world-work'}/box-deps-cache`; // HP_WORK: trại hộp VPS
 export const DEPS_DIRS = { root: '', server: 'server' };
 export const DEPS_MODES = { none: [], root: ['root'], server: ['server'], both: ['root', 'server'] };
 export const DEPS_RECIPE = 'npm ci --ignore-scripts + rebuild hasInstallScript / deps-build v2 (lockfile đã kiểm, proxy danh sách trắng, ra stdout)';

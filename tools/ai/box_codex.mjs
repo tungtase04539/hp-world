@@ -63,9 +63,11 @@ const RELAY_HOST = 'apinew.top';
 const RELAY_PIN_IPS = ['103.77.209.160', '2.28.232.102'];
 const RELAY_PIN_IP = RELAY_PIN_IPS[0];
 const RELAY = `https://${RELAY_HOST}/v1`;
-const KEY_FILE = 'C:/Users/Admin/.apinew/key'; // khoá cũ (vẫn là một phần của kho); kho: KEYS_DIR, mỗi khoá một tệp
-const WORK = 'C:/Users/Admin/hp-world-work/box';
-const SPEND = 'C:/Users/Admin/hp-world-work/openai/box_spend.jsonl';
+// 04/11: HP_WORK / HP_APINEW / HP_DISK cho máy Linux thuê (trại hộp VPS); laptop giữ mặc định cũ.
+const HP_WORK = process.env.HP_WORK || 'C:/Users/Admin/hp-world-work', HP_APINEW = process.env.HP_APINEW || 'C:/Users/Admin/.apinew', HP_DISK = process.env.HP_DISK || 'C:/';
+const KEY_FILE = `${HP_APINEW}/key`; // khoá cũ (vẫn là một phần của kho); kho: KEYS_DIR, mỗi khoá một tệp
+const WORK = `${HP_WORK}/box`;
+const SPEND = `${HP_WORK}/openai/box_spend.jsonl`;
 // hp-box:2 (31/10) = hp-box:1 + Chromium bookworm (SwiftShader) + playwright-core/esbuild + /opt/box/game-shot.mjs. hp-box:1 (Dockerfile)
 // giữ nguyên làm mốc lùi: đổi IMG/IMG_SRC về 'hp-box:1'/['Dockerfile', 'run.sh', 'AGENTS.md'] là quay lại (run.sh vẫn tương thích).
 // HPBOX_IMG=hp-box:<thẻ> (chỉ thẻ hp-box:*): dựng/chạy thử nguồn hộp mới dưới thẻ RIÊNG mà không đổi hp-box:2 của các việc đang xếp hàng.
@@ -137,10 +139,11 @@ function ensureImage(tag, dockerfile, files, { chromium = false } = {}) {
 // --internal: không có tuyến ra ngoài. inhibit_ipv4: cầu nối trong VM Docker KHÔNG có IP cổng (172.x.0.1) — nếu không, container
 // chạm được mọi dịch vụ nghe 0.0.0.0 trên VM Docker qua IP cổng (đo 31/10: IP cổng trả RST, tức là tới được).
 const NET_FMT = '{{.Internal}} {{index .Labels "hp-box"}} {{index .Options "com.docker.network.bridge.inhibit_ipv4"}} {{json .IPAM.Config}}';
+// Docker 29 (VPS 04/11) in thêm "IPRange":"","Gateway":"" rỗng trong IPAM.Config — vẫn bắt buộc internal + nhãn + inhibit_ipv4 + một subnet.
 function ensureNetwork() {
   let r = dk(['network', 'inspect', NET, '--format', NET_FMT]);
   if (r.status !== 0) { dkOk(['network', 'create', '--internal', '--label', 'hp-box=1', '-o', 'com.docker.network.bridge.inhibit_ipv4=true', NET]); r = dk(['network', 'inspect', NET, '--format', NET_FMT]); }
-  if (!/^true 1 true \[\{"Subnet":"[0-9./]+"\}\]$/.test(r.stdout.trim())) throw new Error(`${NET} tồn tại nhưng không đúng cấu hình hp-box (${r.stdout.trim()}) — dừng, không tự sửa`);
+  if (!/^true 1 true \[\{"Subnet":"[0-9./]+"(,"IPRange":"","Gateway":"")?\}\]$/.test(r.stdout.trim())) throw new Error(`${NET} tồn tại nhưng không đúng cấu hình hp-box (${r.stdout.trim()}) — dừng, không tự sửa`);
 }
 function ensureProxy() {
   const pimgId = dkOk(['image', 'inspect', PIMG, '--format', '{{.Id}}']);
@@ -542,7 +545,7 @@ export function unpackStream(streamFile, outDir) {
 // ---------- ch\u1ea1y m\u1ed9t container h\u1ed9p, c\u00f3 tr\u1ea7n ----------
 // stdout \u2192 <run>/stream.bin (gi\u1ebft khi v\u01b0\u1ee3t maxOutBytes), stderr \u2192 docker.log (gi\u1ebft khi v\u01b0\u1ee3t STDERR_CAP), canh \u1ed5 C: m\u1ed7i DISK_POLL_MS
 // (gi\u1ebft khi xu\u1ed1ng d\u01b0\u1edbi minFreeGB), gi\u1ebft c\u1ee9ng sau hardMs. Ch\u1ec9 `docker kill <name>` c\u1ee7a ch\u00ednh container n\u00e0y.
-export function runBox({ name, dargs, denv, runDir, hardMs, maxOutBytes, minFreeGB = MIN_FREE_GB + 0.5, diskPath = 'C:/' }) {
+export function runBox({ name, dargs, denv, runDir, hardMs, maxOutBytes, minFreeGB = MIN_FREE_GB + 0.5, diskPath = HP_DISK }) {
   return new Promise((resolve) => {
     const streamFile = `${runDir}/stream.bin`;
     const sOut = fs.createWriteStream(streamFile), sErr = fs.createWriteStream(`${runDir}/docker.log`);
@@ -888,7 +891,7 @@ async function main() {
   if (run('git', ['-C', repo, 'rev-parse', '--verify', '--quiet', `refs/heads/box/${tag}`]).status === 0) die(`nhánh box/${tag} đã có`);
   if (dk(['container', 'inspect', `hp-box-${tag}`]).status === 0) die(`container hp-box-${tag} đang tồn tại`);
   const needGB = MIN_FREE_GB + 1 + maxOutMb / 1024; // luồng stdout tối đa nằm trên ổ C: (stream.bin + out/)
-  if (freeGB('C:/') < needGB) die(`ổ C: còn ${freeGB('C:/').toFixed(1)} GB < ${needGB.toFixed(1)} GB`);
+  if (freeGB(HP_DISK) < needGB) die(`ổ C: còn ${freeGB(HP_DISK).toFixed(1)} GB < ${needGB.toFixed(1)} GB`);
 
   const runDir = path.join(WORK, `${new Date().toISOString().replace(/[:.]/g, '-')}-${tag}`).replace(/\\/g, '/');
   const inDir = `${runDir}/in`, outDir = `${runDir}/out`;
@@ -929,7 +932,7 @@ async function main() {
   const depsTars = [];
   const dropIn = () => { fs.rmSync(tarFile, { force: true }); attachTars.forEach((a) => fs.rmSync(a, { force: true })); fs.rmSync(assetsTar, { force: true }); depsTars.forEach((a) => fs.rmSync(a, { force: true })); };
   if (assetsMode !== 'none') {
-    if (freeGB('C:/') < needGB + assetsMaxMb / 1024) { dropIn(); die(`ổ C: không đủ chỗ cho --assets ${assetsMode} (≤ ${assetsMaxMb} MB)`); }
+    if (freeGB(HP_DISK) < needGB + assetsMaxMb / 1024) { dropIn(); die(`ổ C: không đủ chỗ cho --assets ${assetsMode} (≤ ${assetsMaxMb} MB)`); }
     assets = packAssets({ repo, baseSha, mode: assetsMode, outFile: assetsTar, maxMb: assetsMaxMb, assetsSha });
     if (assets.reject) { dropIn(); die(`--assets ${assetsMode}: ${assets.reject}`); }
     assetsMb = assets.bytes / 2 ** 20;
@@ -941,7 +944,7 @@ async function main() {
   if (depsMode !== 'none') {
     const rd = readDepsManifests(repo, baseSha, depsMode, { baseRef: base, reviewed: depsReviewed });
     if (rd.reject) { dropIn(); die(rd.reject); }
-    if (freeGB('C:/') < needGB + 2) { dropIn(); die(`ổ C: không đủ chỗ cho --deps (cần ≥ ${(needGB + 2).toFixed(1)} GB trống)`); }
+    if (freeGB(HP_DISK) < needGB + 2) { dropIn(); die(`ổ C: không đủ chỗ cho --deps (cần ≥ ${(needGB + 2).toFixed(1)} GB trống)`); }
     let img, node;
     try { img = builderImage(); node = nodeVersionOfImage(img) || (dk(['pull', img], { timeout: 600000 }), nodeVersionOfImage(img)); } catch (e) { dropIn(); die(`--deps: ${e.message}`); }
     if (!node) { dropIn(); die(`--deps: không đọc được NODE_VERSION của ${img}`); }
@@ -976,7 +979,7 @@ async function main() {
   const need = workNeedMb({ inMb, attachMb, assetsMb, depsMb });
   { const mg = memGate({ memMb, need, assetsMode, deps: !!deps }); if (mg) { dropIn(); die(mg); } }
   if (need > workMb) { dropIn(); die(`base.tar ${inMb.toFixed(0)} MB + attach ${attachMb.toFixed(0)} MB + asset ${assetsMb.toFixed(0)} MB + deps ${depsMb.toFixed(0)} MB cần /work ≥ ${need} MB > --work-mb ${workMb} (dùng --exclude hoặc tăng --work-mb/--memory)`); }
-  if (freeGB('C:/') < needGB - 1) { dropIn(); die('ổ C: dưới ngưỡng sau khi tạo base.tar'); }
+  if (freeGB(HP_DISK) < needGB - 1) { dropIn(); die('ổ C: dưới ngưỡng sau khi tạo base.tar'); }
   if (flag('gate-only')) { // chỉ chạy mọi cổng phía máy chủ (tham số, archive, đính kèm, asset, trần /work + RAM) — không Docker, không relay
     dropIn(); fs.rmSync(runDir, { recursive: true, force: true });
     console.log(JSON.stringify({ ok: true, gate: 'pass', tag, base: baseSha, in_mb: +inMb.toFixed(1), attach_mb: +attachMb.toFixed(1),
