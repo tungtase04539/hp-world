@@ -32,11 +32,11 @@ export function stallGate(row) {
 
 export async function main() {
   const a = args(), adapter = a.get('gpu', process.env.HPW_GPU || 'igpu');
-  const root = path.resolve(a.get('root', fileURLToPath(new URL('../../', import.meta.url))));
-  const [lo, hi] = a.get('port-range', '18020-18039').split('-').map(Number), port = Number(a.get('port', String(lo)));
+  const [lo, hi] = a.get('port-range', '18180-18199').split('-').map(Number), port = Number(a.get('port', String(lo)));
+  const root = path.resolve(a.get('root', port === 18181 ? 'C:/Users/Admin/hp-world-work/jobs-out/PERF1/base-tree' : fileURLToPath(new URL('../../', import.meta.url))));
   if (!(Number.isInteger(lo) && Number.isInteger(hi) && port >= lo && port <= hi)) throw Error('Port outside --port-range');
   if (!process.env[adapter === 'dgpu' ? 'HPWORLD_GPU_LOCK_DGPU' : 'HPWORLD_GPU_LOCK']) throw Error('Launch PERF1 through node tools/qa/gpulock.mjs run --gpu ' + adapter + ' -- ...');
-  const hashes = sourceHashes(root), label = a.get('label', 'fix');
+  const hashes = sourceHashes(root), label = a.get('label', port === 18181 ? 'base' : 'fix');
   const tier = Number(a.get('tier', '2')), id = a.get('id', `${label}-${adapter}-t${tier}-${Date.now()}`);
   const cfg = { root, label, port, seconds: Number(a.get('seconds', '60')), idleOnly: a.has('idle-only'), mobile: a.has('mobile'),
     trace: a.has('trace'), readbacks: a.has('trace'), deepGl: a.has('deep-gl'), profile: a.has('profile'), extra: a.get('extra', ''),

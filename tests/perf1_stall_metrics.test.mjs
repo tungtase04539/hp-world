@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { summarize, idleBursts, signTest, blockingProgramWait, PROGRAM_APIS, instrumentMain, browserProbe } from '../tools/qa/j3_stall_probe.mjs';
+import { summarize, idleBursts, signTest, blockingProgramWait, programSummary, PROGRAM_APIS, instrumentMain, browserProbe } from '../tools/qa/j3_stall_probe.mjs';
 import { hostStateLabel } from '../tools/qa/perf1_hoststate.mjs';
 import { stallGate } from '../tools/qa/perf1_stall_gate.mjs';
 import fs from 'node:fs';
@@ -35,6 +35,17 @@ test('PERF1 bursts use a strict 200 ms gap and either render or dt', () => {
   for (const i of [1600, 1620, 1641]) frames[i].dt = 40;
   assert.equal(idleBursts(frames).bursts, 2);
 });
+
+test('PERF1 relative threshold uses the whole run, with bursts limited to steady idle', () => {
+  const idle = series({ render: 10 });
+  for (let i = 1600; i < 6000; i += 95) idle[i].renderMs = 22;
+  const route = Array.from({ length: 7000 }, (_, i) => ({ start: 60010 + i * 10,
+    scenario: 'route', renderMs: 20, dt: 20 }));
+  assert.equal(idleBursts(idle).periodic, true);
+  const result = idleBursts([...idle, ...route]);
+  assert.equal(result.threshold, 28);
+  assert.equal(result.bursts, 0);
+});
 test('PERF1 host labelling excludes changes and missing observations', () => {
   const p = { screensavers: [] }, s = { screensavers: [{ pid: 1 }] };
   assert.equal(hostStateLabel([p, p]), 'P'); assert.equal(hostStateLabel([s, s]), 'S');
@@ -63,6 +74,38 @@ test('PERF1 observes the first started frame and safely ignores armed pre-Start 
   context.window.__hp = { renderer: { info: { programs: [], memory: {} } }, pState: { pos: { x: 0, z: 0 } } };
   s.startedAt = now; s.last = now; s.scenario = 'idle'; s.begin(100, true); now = 580; s.end();
   assert.equal(s.frames.length, 1); assert.equal(s.frames[0].dt, 480);
+});
+
+test('PERF1 retains async GL work between frames and excludes pre-Start warm-up work', () => {
+  let now = 100;
+  class GL {
+    getActiveUniform() { now += 70; }
+    linkProgram() { now += 3; }
+    deleteProgram() { now += 1; }
+  }
+  const context = { window: { WebGL2RenderingContext: GL, setInterval() {} },
+    performance: { now: () => now, measure() {}, clearMeasures() {} },
+    PerformanceObserver: class { observe() {} } };
+  vm.runInNewContext(`(${browserProbe.toString()})({variant:'base',deepGl:false})`, context);
+  const s = context.window.__j3, gl = new GL();
+  context.window.__hp = { renderer: { info: { programs: [], memory: {} } }, pState: { pos: { x: 0, z: 0 } } };
+  s.active = true; gl.getActiveUniform();
+  assert.equal(s.api.getActiveUniform, undefined);
+  s.startedAt = now; s.last = now; s.scenario = 'idle';
+  gl.getActiveUniform();
+  s.begin(now, true); now += 10; s.end();
+  assert.equal(s.frames[0].dt, 80);
+  assert.equal(blockingProgramWait(s.frames[0]), 70);
+  gl.linkProgram(); gl.deleteProgram();
+  s.begin(now, true); now += 10; s.end();
+  assert.equal(blockingProgramWait(s.frames[1]), 3);
+  const summary = programSummary(s.frames);
+  assert.equal(summary.summedWaitMs, 73);
+  assert.equal(summary.links, 1);
+  assert.equal(summary.releases.length, 1, 'same-frame replacement must not hide a release');
+  assert.equal(summary.releases[0].frame, 1);
+  assert.equal(summary.releases[0].count, 1);
+  assert.equal(s.programLinks[0].frame, 1);
 });
 test('PERF1 main anchors match current source exactly once', () => {
   const anchors = []; instrumentMain(fs.readFileSync(new URL('../js/main.js', import.meta.url), 'utf8'), anchors);

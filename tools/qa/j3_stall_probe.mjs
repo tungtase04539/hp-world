@@ -44,7 +44,7 @@ export function summarize(frames) {
 
 export function idleBursts(frames, origin = frames[0]?.start ?? 0) {
   const idle = frames.filter(f => f.scenario === 'idle');
-  const threshold = Math.max(15, 1.4 * (median(idle.map(f => f.renderMs)) ?? 0));
+  const threshold = Math.max(15, 1.4 * (median(frames.map(f => f.renderMs)) ?? 0));
   const steady = idle.filter(f => f.start - origin >= 15000 && f.start - origin <= 60000);
   const slow = steady.filter(f => f.renderMs > threshold || (f.dt ?? f.cpu) > 25);
   const bursts = slow.filter((f, i) => !i || f.start - slow[i - 1].start > 200);
@@ -66,10 +66,10 @@ export function idleBursts(frames, origin = frames[0]?.start ?? 0) {
     const r = aa && bb ? cross / Math.sqrt(aa * bb) : 0;
     if (r > coefficient) { coefficient = r; dominantLagMs = lag * 10; }
   }
-  return { rule: 'idle 15..60s; render >max(15ms,1.4*median idle render) OR dt>25ms; burst gap>200ms', threshold,
+  return { rule: 'idle 15..60s; render >max(15ms,1.4*median run render) OR dt>25ms; burst gap>200ms', threshold,
     frames: slow.length, bursts: bursts.length, medianBurstIntervalMs: median(intervals),
     intervalIqrMs: intervals.length ? quantile(.75) - quantile(.25) : null, bandShare,
-    dominantLagMs, coefficient, periodic: bursts.length >= 15 && bandShare >= .5, medianRenderMs: median(idle.map(f => f.renderMs)) };
+    dominantLagMs, coefficient, periodic: bursts.length >= 15 && bandShare >= .5, medianRenderMs: median(frames.map(f => f.renderMs)) };
 }
 
 export const PROGRAM_APIS = ['compileShader', 'linkProgram', 'getProgramParameter', 'getShaderParameter', 'getActiveUniform', 'getActiveAttrib', 'getUniformLocation', 'getAttribLocation', 'getProgramInfoLog', 'getShaderInfoLog'];
@@ -79,7 +79,8 @@ export function programSummary(frames, compiles = []) {
   const changes = frames.slice(1).map((f, i) => ({ frame: f.i, delta: f.programs - frames[i].programs })).filter(f => f.delta);
   return { links: frames.reduce((sum, f) => sum + (f.api?.linkProgram?.n || 0), 0), acquisitions: compiles.length,
     summedWaitMs: waits.reduce((sum, f) => sum + f.ms, 0), largestWait: waits.sort((a, b) => b.ms - a.ms)[0] ?? null,
-    over50: waits.filter(f => f.ms > 50).length, changes, releases: changes.filter(f => f.delta < 0),
+    over50: waits.filter(f => f.ms > 50).length, changes,
+    releases: frames.some(f => f.api?.deleteProgram) ? frames.filter(f => f.api?.deleteProgram?.n).map(f => ({ frame: f.i, count: f.api.deleteProgram.n })) : changes.filter(f => f.delta < 0),
     textureMs: frames.reduce((sum, f) => sum + Object.entries(f.api || {}).filter(([k]) => /tex.*Image|generateMipmap/i.test(k)).reduce((n, [, v]) => n + v.ms, 0), 0) };
 }
 
@@ -92,7 +93,7 @@ export function instrumentMain(source, anchors = []) {
   }
   replace('  pumpAssetUploads(started ? 0 : 32);', '  window.__j3.begin(ts, started);\n  pumpAssetUploads(started ? 0 : 32);');
   replace("  gamehooks.emit('rendered');", "  gamehooks.emit('rendered');\n  window.__j3.end();");
-  replace('  started = true;', '  started = true; window.__j3.startedAt = performance.now(); window.__j3.last = window.__j3.startedAt;');
+  replace('  started = true;', '  started = true; window.__j3.startedAt = performance.now(); window.__j3.last = window.__j3.startedAt; window.__j3.api = {};');
   const phases = [
     ['uploads', 'pumpAssetUploads(started ? 0 : 32);'],
     ['farHide', 'world.updateFarHide(cullX, cullZ);'],
@@ -137,12 +138,12 @@ export function browserProbe({ variant, deepGl, readbacks = false }) {
   const texture = new Set(['texImage2D', 'texSubImage2D', 'texImage3D', 'texSubImage3D', 'compressedTexImage2D', 'compressedTexSubImage2D', 'generateMipmap']);
   const buffer = new Set(['bufferData', 'bufferSubData']);
   const programs = new Set(['compileShader', 'linkProgram', 'getProgramParameter', 'getShaderParameter', 'getActiveUniform', 'getActiveAttrib', 'getUniformLocation', 'getAttribLocation', 'getProgramInfoLog', 'getShaderInfoLog']);
-  const sync = new Set(['readPixels', 'getBufferSubData', 'getQueryParameter', 'clientWaitSync', 'waitSync', 'finish', 'flush', 'getError', 'getParameter', 'checkFramebufferStatus']);
+  const sync = new Set(['deleteProgram', 'readPixels', 'getBufferSubData', 'getQueryParameter', 'clientWaitSync', 'waitSync', 'finish', 'flush', 'getError', 'getParameter', 'checkFramebufferStatus']);
   const uniform = new Set(['uniform1f', 'uniform1fv', 'uniform2f', 'uniform2fv', 'uniform3f', 'uniform3fv', 'uniform4f', 'uniform4fv',
     'uniform1i', 'uniform1iv', 'uniform2iv', 'uniform3iv', 'uniform4iv', 'uniformMatrix2fv', 'uniformMatrix3fv', 'uniformMatrix4fv']);
   const draws = new Set(['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']);
   const drawContexts = new WeakMap();
-  const s = window.__j3 = { variant, active: false, scenario: null, frames: [], longTasks: [], slow: [], heap: [], compiles: [], bootCompiles: [], readbacks: [], materialKeys: {}, materialContext: null,
+  const s = window.__j3 = { variant, active: false, scenario: null, frames: [], longTasks: [], slow: [], heap: [], compiles: [], bootCompiles: [], readbacks: [], programLinks: [], materialKeys: {}, materialContext: null,
     current: null, last: null, phases: {}, api: {}, suppressed: {}, calls: 0, triangles: 0, renderMs: 0, startHeapAt: 0,
     off(name) { return this.active && this.variant === name; },
     drawing(material, object) {
@@ -174,7 +175,6 @@ export function browserProbe({ variant, deepGl, readbacks = false }) {
       if (!this.active || !started) return;
       const start = performance.now();
       this.current = { i: this.frames.length, scenario: this.scenario, leg: this.leg ?? null, start, raf, phase: {} };
-      this.api = {};
       this.calls = 0; this.triangles = 0; this.renderMs = 0;
     },
     end() {
@@ -196,7 +196,7 @@ export function browserProbe({ variant, deepGl, readbacks = false }) {
     for (const name of new Set([...texture, ...buffer, ...programs, ...sync, ...(deepGl ? [...uniform, ...draws] : [])])) {
       const original = proto[name]; if (typeof original !== 'function') continue;
       Object.defineProperty(proto, name, { configurable: true, writable: true, value: function (...a) {
-        if (!s.active || !s.current) return original.apply(this, a);
+        if (!s.active || !s.startedAt) return original.apply(this, a);
         if (s.off('textures') && texture.has(name) || s.off('buffers') && name === 'bufferSubData' || s.off('uniforms') && uniform.has(name)) {
           s.suppressed[name] = (s.suppressed[name] || 0) + 1; return;
         }
@@ -211,6 +211,7 @@ export function browserProbe({ variant, deepGl, readbacks = false }) {
         finally {
           const end = performance.now(), v = s.api[name] ||= { n: 0, ms: 0, bytes: 0 };
           v.n++; v.ms += end - start;
+          if (name === 'linkProgram') s.programLinks.push({ frame: s.frames.length, at: start, ms: end - start, material: s.materialContext ? { ...s.materialContext } : null });
           if (buffer.has(name)) v.bytes += a.find(x => ArrayBuffer.isView(x))?.byteLength || 0;
           s.span(name, start, end);
         }
@@ -218,13 +219,21 @@ export function browserProbe({ variant, deepGl, readbacks = false }) {
     }
   }
   if (readbacks) {
+    const canvasOrigins = new WeakMap();
+    for (const proto of [window.HTMLCanvasElement?.prototype, window.OffscreenCanvas?.prototype].filter(Boolean)) {
+      const original = proto.getContext;
+      proto.getContext = function (type, ...options) {
+        if (type === '2d' && !canvasOrigins.has(this)) canvasOrigins.set(this, new Error().stack);
+        return original.call(this, type, ...options);
+      };
+    }
     const isCanvas = v => v && (v instanceof HTMLCanvasElement || typeof OffscreenCanvas !== 'undefined' && v instanceof OffscreenCanvas);
     const wrap = (proto, name, test = () => true) => {
       const original = proto?.[name]; if (!original) return;
       proto[name] = function (...a) {
         if (s.active && s.current && test(a)) {
-          s.readbacks.push({ name, frame: s.frames.length, at: performance.now(), stack: new Error().stack,
-            sources: a.filter(isCanvas).map(c => ({ width: c.width, height: c.height, webgl: c === window.__hp?.renderer.domElement })) });
+          s.readbacks.push({ name, frame: s.frames.length, at: performance.now(), stack: new Error().stack, material: s.materialContext ? { ...s.materialContext } : null,
+            sources: a.filter(isCanvas).map(c => ({ width: c.width, height: c.height, webgl: c === window.__hp?.renderer.domElement, creationStack: canvasOrigins.get(c) })) });
         }
         return original.apply(this, a);
       };
@@ -338,6 +347,10 @@ export async function run(item, cfg) {
       chromeArgs: item.variant === 'gc' ? ['--js-flags=--max-old-space-size=8192 --max-semi-space-size=128'] : [],
       beforeNavigate: async pg => {
         ownedBrowser = pg.context().browser();
+        // Playwright isMobile changes viewport/touch but leaves desktop UA.
+        // Exercise the unchanged mobile 30 fps policy as well as phone layout.
+        if (cfg.mobile) await pg.addInitScript(() => Object.defineProperty(navigator, 'userAgent', { configurable: true,
+          value: 'Mozilla/5.0 (Linux; Android 14; QA Phone) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36' }));
         await pg.addInitScript(browserProbe, { variant: item.variant, deepGl: cfg.deepGl, readbacks: cfg.readbacks });
         await pg.route('**/js/main.js', async route => { const response = await route.fetch(), original = await response.text(); row.anchors = []; const body = instrumentMain(original, row.anchors);
           row.servedMainHash = sha(original); if (cfg.sourceHashes?.['js/main.js'] && row.servedMainHash !== cfg.sourceHashes['js/main.js']) throw Error('Served main.js does not match --root');
@@ -347,6 +360,8 @@ export async function run(item, cfg) {
       } });
     if (!g.hpReadyMs) throw Error('Game failed to boot');
     row.hp = { tier: g.tier, gpu: g.gpu }; row.chrome = g.br.version(); row.boot = { hpReadyMs: g.hpReadyMs, startReadyMs: null };
+    row.device = await g.pg.evaluate(async () => { const d = await import('/js/device.js'); return { mobile: d.IS_MOBILE, tier: d.TIER, ua: navigator.userAgent,
+      viewport: [innerWidth, innerHeight], deviceScaleFactor: devicePixelRatio, fpsPolicy: d.GRAPHICS.fps, expectedCap: d.GRAPHICS.fps === '30' || d.GRAPHICS.fps === 'auto' && d.IS_MOBILE ? 30 : 60 }; });
     if (g.tier !== item.tier || !new RegExp(item.adapter === 'dgpu' ? 'NVIDIA|RTX' : 'AMD|Radeon').test(g.gpu)) throw Error('Wrong physical adapter or TIER');
     save(); console.log('BOOT', item.id, JSON.stringify(row.hp));
     await g.pg.evaluate(() => {
@@ -390,7 +405,7 @@ export async function run(item, cfg) {
     row.legs = [];
     if (!cfg.idleOnly) for (const leg of legs) row.legs.push(await routeLeg(g, leg, cfg.seconds / 2));
     const raw = await g.pg.evaluate(() => { const s = __j3; s.active = false; return { timeOrigin: performance.timeOrigin, frames: s.frames, longTasks: s.longTasks, slow: s.slow, heap: s.heap, spawn: s.spawn, traffic: s.traffic, compiles: s.compiles, parallelCompile: s.parallelCompile,
-      bootCompiles: s.bootCompiles, readbacks: s.readbacks, startedAtMs: s.startedAt, clickAt: s.clickAt, buttonReadyAt: s.buttonReadyAt, transitions: s.transitions || [],
+      bootCompiles: s.bootCompiles, readbacks: s.readbacks, programLinks: s.programLinks, startedAtMs: s.startedAt, clickAt: s.clickAt, buttonReadyAt: s.buttonReadyAt, transitions: s.transitions || [],
       finish: { tier: __hp.tier, gpu: __hp.gpu, position: __hp.pState.pos.toArray(), programs: __hp.renderer.info.programs.length, textures: __hp.renderer.info.memory.textures, horizon: __hp.horizonCity.stats() } }; });
     Object.assign(row, raw); clearInterval(sampler); sampler = null;
     save(); console.log('SAMPLED', item.id, row.frames.length, 'frames');
