@@ -1,5 +1,5 @@
 // UI3 sprite contract; kept in sync with assets/ui3/icons.json by tests.
-export const ICON_NAMES = Object.freeze(["clock-brand", "sun-brand", "arrow-right", "stamp-brand", "wallet-brand", "arrow-up-brand", "moon-brand", "phone", "pin", "flag", "arrow-up", "sun", "coin", "scooter", "jump", "run", "interact", "messages", "smile", "pin-night", "moon-hud", "coins", "messages-rounded", "friends-wheel", "chat-smile", "heart", "wave", "laugh", "follow", "hourglass", "camera", "logout-wheel", "close", "stamp", "mic-off", "chevron-right", "lightbulb", "speaker", "turn-right", "straight", "moon-driving", "helmet", "fuel", "repair", "close-brand", "check-brand", "identity", "check", "error", "warning", "check-circle", "info", "play-entry", "user-landing", "devices", "pin-landing", "home", "friends", "clock-landing", "opera", "quan", "temple", "statue", "waves", "market", "port", "chevron-down", "menu", "shield", "settings-loading", "clock", "chevron-queue", "walk-queue", "back", "flame", "spark-small", "play", "tea", "navigate", "token", "kite", "fishing", "flash-off", "grid", "activities", "pose", "back-chat", "call", "more", "pin-filled", "send-chat", "read-receipt", "lifebuoy", "send", "user", "bell-off", "report", "block", "star", "sailboat", "calendar", "chevron-club", "chat-club", "door", "back-friends", "user-add", "bike", "friend-add", "briefcase", "plus", "eye", "wallet", "talent", "map", "shop", "club", "settings", "moon", "lock", "friends-house", "friend-invite", "edit", "box", "search", "museum", "sun-rays", "work", "layers", "locate", "close-map", "walk", "motorcycle", "boat", "search-messages", "gift", "download-message", "ride", "call-missed", "compose", "pause", "order", "bowl", "bun", "bread", "warning-quan", "pot", "history", "flower", "spark", "target", "guide", "moon-settings", "chevron-settings", "theme-auto", "sun-settings", "info-settings", "graphics", "keyboard", "switch-controls", "link", "logout", "cloud-check", "lightbulb-stamps", "lock-stamps", "info-talents", "chat-pair", "compass", "home-talent", "fishing-boat", "lock-talents", "refresh", "receipt", "wardrobe", "wheel", "sofa", "download", "upload", "mic", "bell", "cloud", "rain", "fog", "storm", "minus", "trophy", "anchor", "eye-off", "fullscreen", "crown"]);
+export const ICON_NAMES = Object.freeze(["clock-brand", "sun-brand", "arrow-right", "stamp-brand", "wallet-brand", "arrow-up-brand", "moon-brand", "phone", "pin", "flag", "arrow-up", "sun", "coin", "scooter", "jump", "run", "interact", "messages", "smile", "pin-night", "moon-hud", "coins", "messages-rounded", "friends-wheel", "chat-smile", "heart", "wave", "laugh", "follow", "hourglass", "camera", "logout-wheel", "close", "stamp", "mic-off", "chevron-right", "lightbulb", "speaker", "turn-right", "straight", "moon-driving", "helmet", "fuel", "repair", "close-brand", "check-brand", "identity", "check", "error", "warning", "check-circle", "info", "play-entry", "user-landing", "devices", "pin-landing", "home", "friends", "clock-landing", "opera", "quan", "temple", "statue", "waves", "market", "port", "chevron-down", "menu", "shield", "settings-loading", "clock", "chevron-queue", "walk-queue", "back", "flame", "spark-small", "play", "tea", "navigate", "token", "kite", "fishing", "flash-off", "grid", "activities", "pose", "back-chat", "call", "more", "pin-filled", "send-chat", "read-receipt", "lifebuoy", "send", "user", "bell-off", "report", "block", "star", "sailboat", "calendar", "chevron-club", "chat-club", "door", "back-friends", "user-add", "bike", "friend-add", "briefcase", "plus", "eye", "wallet", "talent", "map", "shop", "club", "settings", "moon", "lock", "friends-house", "friend-invite", "edit", "box", "search", "museum", "sun-rays", "work", "layers", "locate", "close-map", "walk", "motorcycle", "boat", "search-messages", "gift", "download-message", "ride", "call-missed", "compose", "pause", "order", "bowl", "bun", "bread", "warning-quan", "pot", "history", "flower", "spark", "target", "guide", "moon-settings", "chevron-settings", "theme-auto", "sun-settings", "info-settings", "graphics", "keyboard", "switch-controls", "link", "logout", "cloud-check", "lightbulb-stamps", "lock-stamps", "info-talents", "chat-pair", "compass", "home-talent", "fishing-boat", "lock-talents", "refresh", "receipt", "wardrobe", "wheel", "sofa", "download", "upload", "mic", "bell", "cloud", "rain", "fog", "storm", "minus", "trophy", "anchor", "eye-off", "fullscreen", "crown", "group-route", "clap", "chair"]);
 export const LEGACY_ICON_MAP = Object.freeze({
   "settings": "settings",
   "close": "close",
@@ -53,9 +53,9 @@ export const LEGACY_ICON_MAP = Object.freeze({
   "vehicle-exit": "logout",
   "emote": "smile",
   "wave": "wave",
-  "seat": "sofa",
+  "seat": "chair",
   "tea": "tea",
-  "applause": "wave",
+  "applause": "clap",
   "merit": "star",
   "ticket": "receipt",
   "flag": "flag",
@@ -83,8 +83,8 @@ export const ICON_ALIASES = Object.freeze({
   "vehicle-enter": "scooter",
   "vehicle-exit": "logout",
   "emote": "smile",
-  "seat": "sofa",
-  "applause": "wave",
+  "seat": "chair",
+  "applause": "clap",
   "merit": "star",
   "ticket": "receipt",
   "eye-off": "eye-off",

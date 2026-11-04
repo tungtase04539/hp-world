@@ -75,7 +75,7 @@ function soloAction(game,b){
 }
 export function createQuanApp(){
  let unmount=()=>{};
- return {id:'quan',title:{vi:'Quán',en:'Food stall'},icon:new URL('../../assets/uikit/icons/bag.svg',import.meta.url).href,order:45,solo:true,
+ return {id:'quan',title:{vi:'Quán',en:'Food stall'},icon:'quan',order:45,solo:true,
  mount(target,ctx){
   unmount();const host=appBody(target,'quan');host.classList.add('pc-kit');const visual=visualFor(ctx.game),en=ctx.lang==='en',tr=(vi,english)=>en?english:vi;
   let alive=true,state=null,pending=null,sending=false;

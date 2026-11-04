@@ -894,7 +894,7 @@ installPhoneApps();
 registerWallet(registerPhoneApp);
 registerQuanPhone(registerPhoneApp);
 registerTalentPhone(registerPhoneApp,{chapterTitles:Object.fromEntries((quest3Content?.main?.quests||[]).filter(q=>/^story\.[1-6]\.3$/.test(q.id)).map(q=>[Number(q.id.split('.')[1]),q.title])),soloCatalog:{apiVersion:1,catalogVersion:'talent-1',nodes:[...nodesA,...nodesB],branches:talentBranchDefinitions,roles:TALENT_BRANCHES.map(id=>({id,title:talentRoleTitles[id]}))}});
-registerPhoneApp({id:'groups',title:{vi:'Nhóm chuyến đi',en:'Journey groups'},icon:'assets/uikit/icons/club.svg',order:9,solo:false,mount(host,ctx){
+registerPhoneApp({id:'groups',title:{vi:'Nhóm chuyến đi',en:'Journey groups'},icon:'group-route',order:9,solo:false,mount(host,ctx){
   host.replaceChildren();
   mountGroupView(host,{lang:ctx.lang,solo:ctx.solo,sendIntent:(kind,payload)=>ctx.net?.group?.send?.(kind,payload) ?? Promise.resolve({ok:false,code:'service_unavailable'})});
 }});

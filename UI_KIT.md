@@ -17,7 +17,7 @@ Nền dùng chung cho D1/D4/D6/D9/D10/D11. Đây là thư viện độc lập v�
 ```js
 import {icon, toast, openDialog, setLargeText, setupTabs, setupRadial}
   from './js/ui/port-kit.js';
-button.prepend(icon('bag')); // tên lấy từ assets/uikit/icons.json
+button.prepend(icon('shop')); // tên UI3 ở assets/ui3/icons.json
 button.setAttribute('aria-label', 'Túi đồ'); // bắt buộc cho nút chỉ có icon
 toast(document.querySelector('.pc-kit'), 'Đã nhận phần thưởng');
 openDialog(document.querySelector('dialog'), button);
@@ -28,7 +28,7 @@ Root của toast phải có `.pc-kit` hoặc ở trong root này. Hàm `setupTab
 
 ## Token
 
-`assets/uikit/tokens.json` là hợp đồng theo nhóm; `css/uikit-tokens.css` là biến `--pc-{nhóm}-{tên}`. Cả hai sinh bằng `python tools/gen_uikit.py`; sửa nguồn rồi sinh lại. Ví dụ `var(--pc-color-deep)`, `var(--pc-space-4)`, `var(--pc-radius-medium)`.
+`assets/uikit/tokens.json` là hợp đồng theo nhóm; `css/uikit-tokens.css` là biến `--pc-{nhóm}-{tên}`. Hai tệp là token tương thích D12a được giữ lại; cập nhật trực tiếp khi cần. Hai generator D12a đã nghỉ dùng, chạy chúng sẽ thoát trước mọi thao tác ghi. Ví dụ `var(--pc-color-deep)`, `var(--pc-space-4)`, `var(--pc-radius-medium)`.
 
 | Vai trò | Giá trị | Quy tắc |
 |---|---|---|
@@ -63,7 +63,9 @@ Khoảng cách 4/8/12/16/24/32/48 px; bo 8/16/24/pill; bóng panel nhẹ. Chuy�
 
 ## Icon
 
-65 icon thao tác tự vẽ, không sao chép đường nét bộ icon bên ngoài. Vì không dùng Lucide/Tabler/Phosphor nên không phát sinh giấy phép MIT/ISC cần ghép; `assets/uikit/LICENSE.txt` ghi rõ. Sprite `assets/uikit/icons.svg`, từng SVG ở `assets/uikit/icons/`, danh sách ID ở `icons.json`. Lưới 24, nét 1,8, đầu tròn; teal hai tông, chấm phượng ở góc. Dùng 16–48 px; kích thước nhỏ là hình bên trong vùng chạm 44 px. Icon nhỏ không thay nhãn cho hành động khó đoán. Đặt `--pc-icon-accent:currentColor; --pc-icon-fill:currentColor` khi cần đơn sắc. Google dùng icon lưu chung và tên bằng HTML, không vẽ nhãn hiệu Google.
+Icon thao tác dùng chung sprite `assets/ui3/icons.svg`; danh mục và nguồn gốc ở `assets/ui3/icons.json`, tên và alias ở `js/ui3/icon-catalog.js`. Helper `js/ui3/icon.js` tạo SVG/use; `js/ui/port-kit.js` chỉ bọc helper này để giữ lớp pc-icon và nhãn truy cập. Lưới 24×24, nét 1,75, đầu/nối tròn, màu currentColor theo theme ngày/đêm. Không còn SVG đơn lẻ. Dùng 16–48 px trong vùng chạm tối thiểu 44 px; giữ nhãn HTML cho hành động khó đoán. `applause` ánh xạ `clap` (hai bàn tay), `seat` ánh xạ `chair` (ghế); `group-route` là cờ với chấm và đường đi. Các nét mới do dự án tự vẽ, không chép bộ icon ngoài.
+
+Khi thêm symbol, cập nhật đồng thời sprite, manifest (SHA-256 của phần tử con) và catalog; chạy `tests/ui3_icons.test.mjs` và `tests/a14_phone_icons.test.mjs`. Bản D12a chỉ còn trong lịch sử Git. Không chạy generator để khôi phục thư mục icon cũ.
 
 Tờ phong cách GPT Image ở `docs/uikit/style-reference.webp`. Đầu ra SVG được dựng lại bằng hình học, không trace chữ/raster. Prompt và model thật nằm trong `docs/uikit/provenance.json`.
 
@@ -79,7 +81,7 @@ Máy tính: danh tính/ví trên trái, thời tiết và minimap trên phải, 
 
 ## Tái tạo và kiểm tra
 
-1. `python tools/gen_uikit.py` và `python tools/gen_uikit_demo.py`.
+1. Hai entry point `tools/gen_uikit.py` và `tools/gen_uikit_demo.py` đã nghỉ dùng và chỉ báo lỗi, không ghi tệp. Sửa sprite/catalog theo hợp đồng UI3 ở trên; galeries QA được giữ thủ công.
 2. `python tools/package_uikit.py` đọc nguồn ảnh bên ngoài, tạo dẫn xuất và hồ sơ nguồn gốc; không gọi API.
 3. `node --test tests/uikit.test.mjs`; pages + wave7 bằng runner hiện có. Không phát hành để kiểm tra.
 4. `node tools/qa/gpulock.mjs run --gpu igpu -- C:/PROGRA~1/Git/bin/bash.exe tools/qa/d12a.sh`. Script giữ server 9652, trap tắt server, browser đóng trong finally, chạy capture và diag full/lite.

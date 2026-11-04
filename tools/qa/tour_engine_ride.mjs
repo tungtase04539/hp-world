@@ -18,7 +18,7 @@ export async function checkRide(game,server,row){
    await page.evaluate(async()=>{
     for(const d of document.querySelectorAll('dialog[open]'))d.close();
     const {registerPhoneApp,openPhone,closePhone}=await import('/js/phone/registry.js');
-    const un=registerPhoneApp({id:'ride-probe',title:{vi:'QA',en:'QA'},icon:'assets/uikit/icons/quest.svg',solo:false,mount(_host,c){window.__tourGameCtx=c.game;}});openPhone('ride-probe');closePhone();un();
+    const un=registerPhoneApp({id:'ride-probe',title:{vi:'QA',en:'QA'},icon:'flag',solo:false,mount(_host,c){window.__tourGameCtx=c.game;}});openPhone('ride-probe');closePhone();un();
     window.__rideEvents=[];__tourGameCtx.net.social.on('ride',e=>__rideEvents.push(e));
    });
   }

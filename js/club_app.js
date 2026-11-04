@@ -252,7 +252,7 @@ export function mountClub(container,ctx={},params={}) {
  return ()=>{disposed=true;clearInterval(timer);clearInterval(confirmTimer);container.removeEventListener('keydown',stop);container.removeEventListener('input',keepDraft);container.removeEventListener('change',keepDraft);container.replaceChildren();container.classList.remove(...addedClasses);};
 }
 let phoneDispose;
-export const clubPhoneApp={id:'club',title:{vi:'Hội',en:'Club'},icon:new URL('../assets/uikit/icons/club.svg',import.meta.url).href,order:60,solo:false,badge:()=>clubBadgeCount||null,
+export const clubPhoneApp={id:'club',title:{vi:'Hội',en:'Club'},icon:'club',order:60,solo:false,badge:()=>clubBadgeCount||null,
  mount(container,ctx,params){clubBadgeCount=0;phoneDispose?.();phoneDispose=mountClub(container,ctx,params);},unmount(){phoneDispose?.();phoneDispose=null;}};
 export function registerClubPhone(registerPhoneApp){registerPhoneApp(clubPhoneApp);}
 export function initClubs(ctx){

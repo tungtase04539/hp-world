@@ -3,7 +3,7 @@ export async function checkSteps(page,row){
  await page.keyboard.press('Escape');
  await page.evaluate(async()=>{
   const {registerPhoneApp,openPhone,closePhone}=await import('/js/phone/registry.js');let ctx;
-  const un=registerPhoneApp({id:'tour-engine-probe',title:{vi:'QA',en:'QA'},icon:'assets/uikit/icons/quest.svg',solo:true,mount(_host,c){ctx=c.game;}});openPhone('tour-engine-probe');closePhone();un();
+  const un=registerPhoneApp({id:'tour-engine-probe',title:{vi:'QA',en:'QA'},icon:'flag',solo:true,mount(_host,c){ctx=c.game;}});openPhone('tour-engine-probe');closePhone();un();
   window.__tourGameCtx=ctx;
   const {createStoryUI}=await import('/js/ui/story3.js'),{storyIntent}=await import('/js/shared/story3.js'),{advance}=await import('/js/shared/quest3.js');
   const t={vi:'QA',en:'QA'},q={id:'story.1.1',version:33,kind:'main',phase:'personal',status:'live',title:t,summary:t,giver:{npcId:'linh_sang'},requires:{},repeat:{mode:'once'},rewards:{},steps:['intro','stamp','fact','postcard','event'].map((kind,i)=>({id:'s'+i,kind,text:t,...(['intro','stamp','fact'].includes(kind)?{eventId:'opera'}:kind==='event'?{event:'hp3d:phone-open',match:{app:'maps'}}:{})}))};

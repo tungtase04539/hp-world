@@ -41,7 +41,7 @@ export function registerMessages(registerPhoneApp, game = null) {
     });
   }
   collectHistory(game?.net);
-  const app = {id:'messages', title:{vi:'Tin nhắn',en:'Messages'}, icon:'assets/uikit/icons/chat.svg', order:3, solo:true, unified:true,
+  const app = {id:'messages', title:{vi:'Tin nhắn',en:'Messages'}, icon:'messages', order:3, solo:true, unified:true,
     mount(node,context,params) {
       app.unmount(); host=node; ctx=context; life.mount(ctx);
       collectHistory(ctx.net);

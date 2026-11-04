@@ -120,8 +120,8 @@ export function initResident(ctx,{legacy,storyMode=false}={}) {
   ctx.mountResidentGuide=(host,params={})=>{if(params.step)practice(params.step);guide(host);};
   ctx.unmountResidentGuide=()=>{guideHost=null;};
   off.push(()=>{delete ctx.mountResidentGuide;delete ctx.unmountResidentGuide;});
-  const unregister=registerPhoneApp({id:'resident-guide',title:{vi:'Cẩm nang · Cư dân mới',en:'New resident guide'},icon:'assets/uikit/icons/quest.svg',order:9,solo:true,mount(host,_ctx,params){if(params?.step)practice(params.step);guide(host);},onParams(params){if(params?.step)practice(params.step);},unmount(){guideHost=null;}});off.push(unregister);
-  off.push(registerPhoneApp({id:'resident-social',title:{vi:'Bạn đồng khoá',en:'Newcomer buddies'},icon:'assets/uikit/icons/chat.svg',order:11,solo:false,mount(host){
+  const unregister=registerPhoneApp({id:'resident-guide',title:{vi:'Cẩm nang · Cư dân mới',en:'New resident guide'},icon:'lightbulb',order:9,solo:true,mount(host,_ctx,params){if(params?.step)practice(params.step);guide(host);},onParams(params){if(params?.step)practice(params.step);},unmount(){guideHost=null;}});off.push(unregister);
+  off.push(registerPhoneApp({id:'resident-social',title:{vi:'Bạn đồng khoá',en:'Newcomer buddies'},icon:'friend-add',order:11,solo:false,mount(host){
     const p=document.createElement('p');p.textContent=tr('Chỉ gợi ý người cùng giai đoạn đã chủ động tìm bạn. Không tự kết bạn hay vào nhóm. Gợi ý hết hạn sau hai phút.','Only opted-in newcomers at the same stage are suggested. Friends and groups require your choice. Suggestions expire in two minutes.');host.append(p);
     const status=document.createElement('p');status.setAttribute('role','status');host.append(status);let busy=false;
     button(host,tr('Tìm bạn đồng khoá','Find newcomer buddies'),async()=>{
