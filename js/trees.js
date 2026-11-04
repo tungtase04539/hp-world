@@ -1015,22 +1015,27 @@ export function plantLocal(parent, lx, lz, kind, o = {}) { Q.push({ kind, parent
 // camera giữa lòng — chỉ cây sát camera lệch làn/miệng ngõ bị bỏ.
 const PANO_CLEAR = 6;
 
-// Hồ Sen pano_320: the treemap's palm mix describes species, not density.
-// The photographed junction/road approaches have no avenue of palms. Mask
-// these approaches in panoBlocked so lane/yard/cell trees share the same rule.
-// The two existing sites north at z~1038 and pano_322 (z=986.1) remain outside.
-const HOSEN_NO_TREE_SEGMENTS = [
-  [-33, 1069, 13, 1065],
-  [13, 1065, 56, 1053],
-  [-20, 1146, -75, 1062],
-];
-const HOSEN_CLEARANCE_M = 18;
+// Hồ Sen pano_320, reviewed in J5 (03/11/2026): the photographed junction and
+// road approaches are nearly treeless. Local x/z metres; each segment is
+// [ax, az, bx, bz], with an 18 m clearance on either side. The bounds clip the
+// mask to the surveyed approaches, preserving the two sites at z~1038 and
+// pano_322 (z=986.1). panoBlocked shares this rule across street/lane/yard/cell trees.
+const HOSEN_NO_TREE = {
+  bounds: { x0: -100, x1: 55, z0: 1018, z1: 1155 },
+  clearanceM: 18,
+  segments: [
+    [-33, 1069, 13, 1065],
+    [13, 1065, 56, 1053],
+    [-20, 1146, -75, 1062],
+  ],
+};
 function nearHosenNoTree(x, z) {
-  if (z < 1018 || z > 1155 || x < -100 || x > 55) return false;
-  for (const [ax, az, bx, bz] of HOSEN_NO_TREE_SEGMENTS) {
+  const { bounds, clearanceM, segments } = HOSEN_NO_TREE;
+  if (z < bounds.z0 || z > bounds.z1 || x < bounds.x0 || x > bounds.x1) return false;
+  for (const [ax, az, bx, bz] of segments) {
     const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1;
     const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2));
-    if ((x - ax - t * dx) ** 2 + (z - az - t * dz) ** 2 <= HOSEN_CLEARANCE_M ** 2) return true;
+    if ((x - ax - t * dx) ** 2 + (z - az - t * dz) ** 2 <= clearanceM ** 2) return true;
   }
   return false;
 }
