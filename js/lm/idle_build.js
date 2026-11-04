@@ -380,7 +380,7 @@ async function workerMain() {
       for(const {start,end,spec} of imports.reverse()){
         let target;
         if(spec==='three')target=new URL('../lib/three.module.js',base).href;
-        else if(spec.startsWith('three/addons/'))target=new URL('../lib/jsm/'+spec.slice(13),base).href;
+        else if(spec.startsWith('three/addons/'))target=await moduleURL(new URL('../lib/jsm/'+spec.slice(13),base).href);
         else if(spec.startsWith('.'))target=await moduleURL(new URL(spec,url).href);
         else throw new Error('lm worker import '+spec);
         source=source.slice(0,start)+target+source.slice(end);

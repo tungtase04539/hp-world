@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
 import * as worker from '../js/lm/idle_build.js';
 import { LM_MODULES } from '../js/lm/registry.js';
 import { releaseText } from '../tools/build_pages.mjs';
@@ -54,4 +55,40 @@ test('REL1 released font CSS preserves all three Be Vietnam Pro 700 subsets', ()
   const faces = worker.landmarkFontFaces(source, url);
   assert.equal(faces.length, 3);
   assert.deepEqual(worker.landmarkFontFaces(releaseText('css/ui3/fonts.css', source).out, url), faces);
+});
+
+test('REL1 worker moduleURL rewrites transitive Three.js addon imports', async () => {
+  const scheduler = fs.readFileSync(path.join(root, 'js/lm/idle_build.js'), 'utf8');
+  // Exercise the actual worker closure with local files and captured Blob URLs.
+  const body = scheduler.slice(scheduler.indexOf('  const moduleURL=async url=>{'), scheduler.indexOf('  async function initialize('))
+    .replaceAll('import.meta.url', 'idleURL');
+  const origin = 'http://127.0.0.1:18260/', idleURL = origin + 'js/lm/idle_build.js';
+  for (const released of [false, true]) {
+    const blobs = new Map(), visited = new Set();
+    class WorkerURL extends URL {
+      static createObjectURL(blob) { const id = 'blob:rel1/' + blobs.size; blobs.set(id, blob.text()); return id; }
+    }
+    const fetchSource = async url => {
+      const file = new URL(url).pathname.slice(1), source = fs.readFileSync(path.join(root, file), 'utf8');
+      return released ? releaseText(file, source).out : source;
+    };
+    const moduleURL = runInNewContext(body + '\nmoduleURL', {
+      idleURL, base: new URL('../', idleURL), urls: new Map(), state: { tier: 3 },
+      URL: WorkerURL, Blob, fetchSource, workerImportSpecifiers: worker.workerImportSpecifiers,
+    });
+    const visit = async url => {
+      if (visited.has(url)) return;
+      visited.add(url);
+      const source = await (blobs.get(url) ?? fetchSource(url));
+      for (const { spec } of worker.workerImportSpecifiers(source)) {
+        assert.ok(spec.startsWith(origin) || blobs.has(spec), `${released ? 'release' : 'source'} ${url}: unresolved ${spec}`);
+        await visit(spec);
+      }
+    };
+    // The banner painter imports BufferGeometryUtils, whose own bare 'three'
+    // must be rewritten too; workers have no document import map.
+    await visit(await moduleURL(origin + 'js/opera_banners.js'));
+    assert.ok(visited.has(origin + 'lib/three.module.js'));
+    assert.ok(blobs.size >= 2, 'The addon must also become a rewritten Blob');
+  }
 });
