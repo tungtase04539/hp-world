@@ -10819,3 +10819,5 @@ CITYX dùng lưới 450 m; cờ URL `cityx=1` mới bật. `js/cityx_policy.js` 
 ## ASSET1-C5 - authored-world comments (2026-11-05)
 
 - Clean 13 comment lines left by the A5 mechanical rename: duplicated generic shop words, leftover product suffixes, real phone-shop names and a short bank label. Every changed world.js line starts with // on both sides; executable bytes and sign colour arguments remain unchanged. Exact before/after lines and the scope check are in jobs-out/ASSET1/evidence/world-comment-changes.json.
+
+- ASSET1-C1 follow-up: anchored short names such as LG/ILA/EMS/AIA must also be recognised inside quoted literals/comments, where the source quote or // previously hid the anchor. Probe standalone uppercase short words through the unchanged brand patterns, keeping identifiers/regex and lowercase forms excluded. New positive cases pass alongside all 21 brand/flowerbed checks.

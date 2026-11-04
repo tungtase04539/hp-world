@@ -14,7 +14,7 @@ const scan = (dir, allowlist = [], baseline = empty) => gate.scanBrands(dir, {al
 
 test('distinctive names, real short brand spellings and title-case sign names remain blocked', t => {
   const dir = fixture(t);
-  const cases = ["const s='BIDV'", 'const s="Shell"', "const s='SHELL'", "const s='Bamboo Airways'", "const s='ACB'", '// VIB', 'const BIDV_RED=1', 'const vpbank_dbp=1', 'const r=/SAMSUNG["\']/'];
+  const cases = ["const s='BIDV'", 'const s="Shell"', "const s='SHELL'", "const s='Bamboo Airways'", "const s='ACB'", '// VIB', "const s='LG'", '// ILA', 'const BIDV_RED=1', 'const vpbank_dbp=1', 'const r=/SAMSUNG["\']/'];
   for (const code of cases) { fs.writeFileSync(path.join(dir, 'js/sign.js'), code); assert.ok(scan(dir).hits.length, code); }
 });
 test('identifiers, ordinary prose and encoded data do not become brand names', t => {

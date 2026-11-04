@@ -134,7 +134,9 @@ export function contextHits(source, findHits) {
     const literal = span.literal ? value.slice(1, -1) : value;
     if (span.literal && literal.length >= 256 && /^[A-Za-z0-9+/=]+$/.test(literal)) { skipped.push({ index: span.start, length: literal.length }); continue; }
     const commonHits = [...value.matchAll(new RegExp(COMMON_BRANDS.join('|'), 'gi'))].map(m => ({index: m.index, text: m[0]}));
-    const candidates = new Map([...findHits(value), ...commonHits].map(h => [h.index + ':' + h.text, h]));
+    const shortHits = span.kind === 'code' || span.kind === 'regex' ? [] : [...value.matchAll(/(?<![\p{L}\p{M}\p{N}_$])[A-Z0-9]{1,3}(?![\p{L}\p{M}\p{N}_$])/gu)]
+      .flatMap(m => findHits(m[0]).map(h => ({...h, index: m.index + h.index})));
+    const candidates = new Map([...findHits(value), ...commonHits, ...shortHits].map(h => [h.index + ':' + h.text, h]));
     for (const hit of candidates.values()) {
       const token = hit.text.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
       const common = COMMON_BRANDS.includes(token.toLowerCase());
