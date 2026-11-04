@@ -1,0 +1,408 @@
+[
+  {
+    "file": "js/boot_session.js",
+    "token": "iphone",
+    "category": "platform",
+    "reason": "Platform detection or installation instructions",
+    "line_sha256": "37a425b03f4905b6c7c2f871a0ed2f6ea2a124cb4f3f4bd23a02da01c34f5a0d"
+  },
+  {
+    "file": "js/brand.js",
+    "token": "zalo",
+    "category": "platform",
+    "reason": "OWNER QUESTION: existing official community link/help copy; no new endorsement"
+  },
+  {
+    "file": "js/brand_config.js",
+    "token": "zalo",
+    "category": "platform",
+    "reason": "OWNER QUESTION: existing official community link/help copy; no new endorsement"
+  },
+  {
+    "file": "js/cellsink.js",
+    "token": "bidv",
+    "category": "detection",
+    "reason": "Legacy OSM name classifier or chat safety detection list",
+    "line_sha256": "e5344cc64cbb2b27ec005f3c69c6ee0bc4331472110c99d1e0fe93190e9bf564"
+  },
+  {
+    "file": "js/cellsink.js",
+    "token": "baoviet",
+    "category": "detection",
+    "reason": "Legacy OSM name classifier or chat safety detection list",
+    "line_sha256": "e5344cc64cbb2b27ec005f3c69c6ee0bc4331472110c99d1e0fe93190e9bf564"
+  },
+  {
+    "file": "js/cellsink.js",
+    "token": "samnec",
+    "category": "detection",
+    "reason": "Legacy OSM name classifier or chat safety detection list",
+    "line_sha256": "c27542707fc8792d7ec4ae3bdae93192df350ce99909640008368b4b1aac2c14"
+  },
+  {
+    "file": "js/cellsink.js",
+    "token": "pico",
+    "category": "detection",
+    "reason": "Legacy OSM name classifier or chat safety detection list",
+    "line_sha256": "c27542707fc8792d7ec4ae3bdae93192df350ce99909640008368b4b1aac2c14"
+  },
+  {
+    "file": "js/cellsink.js",
+    "token": "goldstar",
+    "category": "detection",
+    "reason": "Legacy OSM name classifier or chat safety detection list",
+    "line_sha256": "f2f957d2aa70e88dfb8577ceea21c95b73fc9ec9e899b4eed89c075bbf382c3c"
+  },
+  {
+    "file": "js/demo.js",
+    "token": "zalo",
+    "category": "platform",
+    "reason": "OWNER QUESTION: existing official community link/help copy; no new endorsement",
+    "line_sha256": "6afc442f062f4d139d194901eddfabc6041cc929d99833667e3e0c03871f3203"
+  },
+  {
+    "file": "js/demo_content_online.js",
+    "token": "zalo",
+    "category": "platform",
+    "reason": "OWNER QUESTION: existing official community link/help copy; no new endorsement",
+    "line_sha256": "96b53da278a3b95291c49c5d9fb62e7efaa008b44b5196df0a3e5737ee87c44b"
+  },
+  {
+    "file": "js/demo_content_online.js",
+    "token": "zalo",
+    "category": "platform",
+    "reason": "OWNER QUESTION: existing official community link/help copy; no new endorsement",
+    "line_sha256": "e3a5b4b22038429aa3fecb708ba01961b2df2bd6ad852ffe1898f85cac92a03f"
+  },
+  {
+    "file": "js/demo_content_online.js",
+    "token": "zalo",
+    "category": "platform",
+    "reason": "OWNER QUESTION: existing official community link/help copy; no new endorsement",
+    "line_sha256": "89518cf2db441616e20d96015a2390b2531b31101eb1212eba03ec21c38b21e1"
+  },
+  {
+    "file": "js/demo_content_online.js",
+    "token": "iphone",
+    "category": "platform",
+    "reason": "Platform detection or installation instructions",
+    "line_sha256": "f18b141abe3b4c0a8906d9a6085ba26e8210e054e09227aafee43c67e3e71ba0"
+  },
+  {
+    "file": "js/demo_content_online.js",
+    "token": "ipad",
+    "category": "platform",
+    "reason": "Platform detection or installation instructions",
+    "line_sha256": "f18b141abe3b4c0a8906d9a6085ba26e8210e054e09227aafee43c67e3e71ba0"
+  },
+  {
+    "file": "js/demo_content_online.js",
+    "token": "zalo",
+    "category": "platform",
+    "reason": "OWNER QUESTION: existing official community link/help copy; no new endorsement",
+    "line_sha256": "67ba252a0c0aae68a2d946738a4f53d7a40e414b5982c976bdf73b77470b9232"
+  },
+  {
+    "file": "js/demo_content_online.js",
+    "token": "zalo",
+    "category": "platform",
+    "reason": "OWNER QUESTION: existing official community link/help copy; no new endorsement",
+    "line_sha256": "a8de64fa6e0ea65fcd1624bcb22c05944dce519d7780ee0f44e1003314f16001"
+  },
+  {
+    "file": "js/demo_content_online.js",
+    "token": "iphone",
+    "category": "platform",
+    "reason": "Platform detection or installation instructions",
+    "line_sha256": "dbd0b7ade6a7009b8b2778c655f07b5c90a77bfee09eb5bd4285f448d14dc546"
+  },
+  {
+    "file": "js/demo_content_online.js",
+    "token": "ipad",
+    "category": "platform",
+    "reason": "Platform detection or installation instructions",
+    "line_sha256": "dbd0b7ade6a7009b8b2778c655f07b5c90a77bfee09eb5bd4285f448d14dc546"
+  },
+  {
+    "file": "js/demo_feedback.js",
+    "token": "zalo",
+    "category": "platform",
+    "reason": "OWNER QUESTION: existing official community link/help copy; no new endorsement",
+    "line_sha256": "3e270471764d54744098bf200bfb6cc0a0b3876146ff53e5d5b7ca6b05b5f297"
+  },
+  {
+    "file": "js/demo_feedback.js",
+    "token": "zalo",
+    "category": "platform",
+    "reason": "OWNER QUESTION: existing official community link/help copy; no new endorsement",
+    "line_sha256": "98c369a2fbde52b1c2368e01fc680dd38a1a75a81062d2c7aba3ce1f96c42a51"
+  },
+  {
+    "file": "js/device.js",
+    "token": "iphone",
+    "category": "platform",
+    "reason": "Platform detection or installation instructions",
+    "line_sha256": "a1ad255563eb0650ab864ef9e52c61fdbc00dd95f8178fe115d22ba8d46069ec"
+  },
+  {
+    "file": "js/device.js",
+    "token": "ipad",
+    "category": "platform",
+    "reason": "Platform detection or installation instructions",
+    "line_sha256": "0a46bb3d91772cebe92c3fa50949f697713e14d8c92bbf3115311716db29aca5"
+  },
+  {
+    "file": "js/device.js",
+    "token": "iphone",
+    "category": "platform",
+    "reason": "Platform detection or installation instructions",
+    "line_sha256": "155cff1f32901016ce0bab6c288a57d0fef508629125105a8bfbdee0f49fec32"
+  },
+  {
+    "file": "js/device.js",
+    "token": "ipad",
+    "category": "platform",
+    "reason": "Platform detection or installation instructions",
+    "line_sha256": "155cff1f32901016ce0bab6c288a57d0fef508629125105a8bfbdee0f49fec32"
+  },
+  {
+    "file": "js/device.js",
+    "token": "iphone",
+    "category": "platform",
+    "reason": "Platform detection or installation instructions",
+    "line_sha256": "aff55a17dc0d21d65b749f6c6d9115ba96540b972c92c9cc3ab2445976568b31"
+  },
+  {
+    "file": "js/device.js",
+    "token": "iphone",
+    "category": "platform",
+    "reason": "Platform detection or installation instructions",
+    "line_sha256": "c2f27c2b99d09a3d9239e434b7fd1297a07085de4ed5b8379f99260bb8a1bb96"
+  },
+  {
+    "file": "js/herokit.js",
+    "token": "tpbank",
+    "category": "detection",
+    "reason": "Legacy OSM name classifier or chat safety detection list",
+    "line_sha256": "9de7533b4e89235ff222644dfb73772ba0f6c5fd8c05e86d06d7779401fa386f"
+  },
+  {
+    "file": "js/herokit.js",
+    "token": "bidv",
+    "category": "detection",
+    "reason": "Legacy OSM name classifier or chat safety detection list",
+    "line_sha256": "9de7533b4e89235ff222644dfb73772ba0f6c5fd8c05e86d06d7779401fa386f"
+  },
+  {
+    "file": "js/herokit.js",
+    "token": "agribank",
+    "category": "detection",
+    "reason": "Legacy OSM name classifier or chat safety detection list",
+    "line_sha256": "9de7533b4e89235ff222644dfb73772ba0f6c5fd8c05e86d06d7779401fa386f"
+  },
+  {
+    "file": "js/herokit.js",
+    "token": "abbank",
+    "category": "detection",
+    "reason": "Legacy OSM name classifier or chat safety detection list",
+    "line_sha256": "9de7533b4e89235ff222644dfb73772ba0f6c5fd8c05e86d06d7779401fa386f"
+  },
+  {
+    "file": "js/herokit.js",
+    "token": "baoviet",
+    "category": "detection",
+    "reason": "Legacy OSM name classifier or chat safety detection list",
+    "line_sha256": "9de7533b4e89235ff222644dfb73772ba0f6c5fd8c05e86d06d7779401fa386f"
+  },
+  {
+    "file": "js/herokit.js",
+    "token": "mbbank",
+    "category": "detection",
+    "reason": "Legacy OSM name classifier or chat safety detection list",
+    "line_sha256": "9de7533b4e89235ff222644dfb73772ba0f6c5fd8c05e86d06d7779401fa386f"
+  },
+  {
+    "file": "js/herokit.js",
+    "token": "hdbank",
+    "category": "detection",
+    "reason": "Legacy OSM name classifier or chat safety detection list",
+    "line_sha256": "9de7533b4e89235ff222644dfb73772ba0f6c5fd8c05e86d06d7779401fa386f"
+  },
+  {
+    "file": "js/herokit.js",
+    "token": "vpbank",
+    "category": "detection",
+    "reason": "Legacy OSM name classifier or chat safety detection list",
+    "line_sha256": "9de7533b4e89235ff222644dfb73772ba0f6c5fd8c05e86d06d7779401fa386f"
+  },
+  {
+    "file": "js/herokit.js",
+    "token": "seabank",
+    "category": "detection",
+    "reason": "Legacy OSM name classifier or chat safety detection list",
+    "line_sha256": "9de7533b4e89235ff222644dfb73772ba0f6c5fd8c05e86d06d7779401fa386f"
+  },
+  {
+    "file": "js/herokit.js",
+    "token": "lienviet",
+    "category": "detection",
+    "reason": "Legacy OSM name classifier or chat safety detection list",
+    "line_sha256": "9de7533b4e89235ff222644dfb73772ba0f6c5fd8c05e86d06d7779401fa386f"
+  },
+  {
+    "file": "js/herokit.js",
+    "token": "eximbank",
+    "category": "detection",
+    "reason": "Legacy OSM name classifier or chat safety detection list",
+    "line_sha256": "9de7533b4e89235ff222644dfb73772ba0f6c5fd8c05e86d06d7779401fa386f"
+  },
+  {
+    "file": "js/herokit.js",
+    "token": "pullman",
+    "category": "detection",
+    "reason": "Legacy OSM name classifier or chat safety detection list",
+    "line_sha256": "ef58a65872342b7c1ec7c32b60e8db9e7f73e6bff58e2f175812213752b46f08"
+  },
+  {
+    "file": "js/herokit.js",
+    "token": "hilton",
+    "category": "detection",
+    "reason": "Legacy OSM name classifier or chat safety detection list",
+    "line_sha256": "ef58a65872342b7c1ec7c32b60e8db9e7f73e6bff58e2f175812213752b46f08"
+  },
+  {
+    "file": "js/herokit.js",
+    "token": "melia",
+    "category": "detection",
+    "reason": "Legacy OSM name classifier or chat safety detection list",
+    "line_sha256": "ef58a65872342b7c1ec7c32b60e8db9e7f73e6bff58e2f175812213752b46f08"
+  },
+  {
+    "file": "js/herokit.js",
+    "token": "avani",
+    "category": "detection",
+    "reason": "Legacy OSM name classifier or chat safety detection list",
+    "line_sha256": "ef58a65872342b7c1ec7c32b60e8db9e7f73e6bff58e2f175812213752b46f08"
+  },
+  {
+    "file": "js/i18n_dot1.js",
+    "token": "iphone",
+    "category": "platform",
+    "reason": "Platform detection or installation instructions",
+    "line_sha256": "d07c873692bb45711ce9daaad22a6e56218e0a588e37bb200b67afc08233cf84"
+  },
+  {
+    "file": "js/i18n_dot1.js",
+    "token": "iphone",
+    "category": "platform",
+    "reason": "Platform detection or installation instructions",
+    "line_sha256": "ea7246b686c85318cf0902cd2c2f508599480ea372915130182f85263900827e"
+  },
+  {
+    "file": "js/i18n_dot2.js",
+    "token": "zalo",
+    "category": "platform",
+    "reason": "Platform detection or installation instructions",
+    "line_sha256": "43b8b155d0a6c6e6d14a065b949b2c4412a789fdfdf2f7ad6aebd1292f020971"
+  },
+  {
+    "file": "js/i18n_dot2.js",
+    "token": "iphone",
+    "category": "platform",
+    "reason": "Platform detection or installation instructions",
+    "line_sha256": "99e1d6e6184903d72d7753f1005c4f24328861fdfbe43276de5185dab9b71382"
+  },
+  {
+    "file": "js/i18n_dot2.js",
+    "token": "iphone",
+    "category": "platform",
+    "reason": "Platform detection or installation instructions",
+    "line_sha256": "a1c4adbea8ff6fddcb4dba86a6b49e6b168102c8aadbf9673e6b159b90aec6c8"
+  },
+  {
+    "file": "js/shared/address_street_names.js",
+    "token": "nguyễn kim",
+    "category": "street",
+    "reason": "Real street name; not commercial signage"
+  },
+  {
+    "file": "js/shared/inapp.js",
+    "token": "zalo",
+    "category": "platform",
+    "reason": "Platform detection or installation instructions"
+  },
+  {
+    "file": "js/shared/inapp.js",
+    "token": "ipad",
+    "category": "platform",
+    "reason": "Platform detection or installation instructions"
+  },
+  {
+    "file": "js/shared/inapp.js",
+    "token": "iphone",
+    "category": "platform",
+    "reason": "Platform detection or installation instructions"
+  },
+  {
+    "file": "js/shared/textfilter.js",
+    "token": "zalo",
+    "category": "detection",
+    "reason": "Legacy OSM name classifier or chat safety detection list"
+  },
+  {
+    "file": "js/ui/account.js",
+    "token": "zalo",
+    "category": "platform",
+    "reason": "Platform detection or installation instructions",
+    "line_sha256": "d66fd13d865615dc1b6e9c5872dfa6c3cb3df84e4bece942ab9a5f97869c3f54"
+  },
+  {
+    "file": "js/ui/account.js",
+    "token": "zalo",
+    "category": "platform",
+    "reason": "Platform detection or installation instructions",
+    "line_sha256": "31172806da5137873757a6e6fe0a6861b590b95e946a103db0713eccc205b336"
+  },
+  {
+    "file": "js/ui/install.js",
+    "token": "iphone",
+    "category": "platform",
+    "reason": "Platform detection or installation instructions",
+    "line_sha256": "42946537b702666910c8df63a8236c1e2206607cd8270bc4e4fec8c9bf20a85d"
+  },
+  {
+    "file": "js/ui/install.js",
+    "token": "iphone",
+    "category": "platform",
+    "reason": "Platform detection or installation instructions",
+    "line_sha256": "dbb2a12ec1c8b33afabc5753eed43639ae85b215154896b58c12ba9bda921caf"
+  },
+  {
+    "file": "js/ui/install.js",
+    "token": "ipad",
+    "category": "platform",
+    "reason": "Platform detection or installation instructions",
+    "line_sha256": "dbb2a12ec1c8b33afabc5753eed43639ae85b215154896b58c12ba9bda921caf"
+  },
+  {
+    "file": "js/ui/platform.js",
+    "token": "iphone",
+    "category": "platform",
+    "reason": "Platform detection or installation instructions",
+    "line_sha256": "dcbd1b2b9f9db1affcf9099e6b492af5a36c578a89333ab4499c1006f45689e1"
+  },
+  {
+    "file": "js/ui/platform.js",
+    "token": "ipad",
+    "category": "platform",
+    "reason": "Platform detection or installation instructions",
+    "line_sha256": "dcbd1b2b9f9db1affcf9099e6b492af5a36c578a89333ab4499c1006f45689e1"
+  },
+  {
+    "file": "js/ui3/outgame.js",
+    "token": "zalo",
+    "category": "platform",
+    "reason": "Platform detection or installation instructions",
+    "line_sha256": "d46e43f0261bb6a9952e9489182f5cf61b025e7e78ecaf9f676ed2889f7cc6a9"
+  }
+]

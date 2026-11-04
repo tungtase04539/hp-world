@@ -800,7 +800,7 @@ export function sweepAssemblies(objs, cols, fc, opts = {}) {
     rep.tE0 = (rep.tE0 || 0) + (typeof performance !== 'undefined' ? performance : Date).now() - te0;
     if (!e0.bad) { rep.kept++; continue; }
     const where = [+((x0 + x1) / 2).toFixed(1), +((z0 + z1) / 2).toFixed(1)];
-    // (danh tính phố: không — footprint thật CỦA CHÍNH nó nằm dưới, vd KS Harbour View)
+    // (danh tính phố: không — footprint thật CỦA CHÍNH nó nằm dưới, vd khách sạn ven sông pano_041)
     if (opts.occAt && !isIdent) { const md = mode, k0 = occCount(S, 0, 0, md); S.occ = (dx, dz) => occCount(S, dx, dz, md) > k0 + 1; }
     if (mode === 'small') S.corrCap = corrCount(S, 0, 0) + 1;
     // tấm mỏng: chỉ NHÍCH ≤ THIN_SHIFT m (rào tôn dời 8 m dọc phố từng "hợp lệ") — không được thì CẮT đoạn vi phạm (trimThin)
@@ -818,7 +818,7 @@ export function sweepAssemblies(objs, cols, fc, opts = {}) {
       for (const f of fc) if (inAsm(A, f[0], f[1])) { f[0] += sol.dx; f[1] += sol.dz; rep.fcMoved++; rep.fcTouched.add(f); }
       rep.moved.push([name, where, +sol.dx.toFixed(2), +sol.dz.toFixed(2), mode + (S.thin ? '/thin' : '')]);
       // công trình danh tính đã dời: giữ chỗ (claims.js) bao lồi khối chính CŨ ∪ MỚI → lớp nhà thật (WP2) bỏ footprint
-      // nằm dưới — footprint thật trước đây khuất TRONG mô hình (KS Harbour View: kho tôn 4 m trước camera pano_041)
+      // nằm dưới — footprint thật trước đây khuất TRONG mô hình (khách sạn ven sông pano_041: kho tôn 4 m trước camera pano_041)
       if (isIdent && mass.length) { const P = []; for (const H of mass) for (const [x, z] of H) P.push([x, z], [x + sol.dx, z + sol.dz]); (rep.claims || (rep.claims = [])).push([name, hull2(P)]); }
     } else if (isIdent) {
       // danh tính không dời nổi: GỠ chỉ khi KHỐI CHÍNH (mesh cao ≥ 2,5 m) nằm trên lòng phố có vỉa ≥ STREET_ON_MAX;
