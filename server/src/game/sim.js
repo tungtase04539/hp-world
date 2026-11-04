@@ -199,8 +199,23 @@ export function register(app) {
   const log = app.log.child({ mod: 'sim' });
   let loop = null, sim = null;
   let closing = false;
+  const connections = new Set();
   app.ws?.guard?.(() => closing ? { status: 503, reason: 'shutdown' } : null);
-  app.bus.on('stop', () => { closing = true; if (app.has('queue')) app.get('queue').setBlocked(true); });
+  app.bus.on('conn:open', ({ conn }) => {
+    if (closing) { conn.terminate(); return; }
+    connections.add(conn);
+  });
+  app.bus.on('conn:close', ({ conn }) => connections.delete(conn));
+  app.bus.on('stop', () => {
+    closing = true;
+    if (app.has('queue')) app.get('queue').setBlocked(true);
+    for (const conn of connections) {
+      if (!conn.data?.session) {
+        conn.terminate();
+        conn.closed = true;
+      }
+    }
+  });
   const get = () => {
     if (!sim) {
       sim = createSim({

@@ -328,7 +328,7 @@ qua mạng. (Trước khi tối ưu AOI — sort toàn bộ ứng viên mỗi sn
   `corrections_total{reason}`, `kicks_total{reason}`, `rate_dropped_total`, `chat_delivered_total`, `hello_total{r}`,
   `auth_total{r}`, `join_total{r}`, `persist_flush_ms`, `persist_rows_total`, `session_{join,end}_total`.
 
-**Lưu khi tắt (J6).** Chặn kết nối mới, chốt phiên rồi fsync JSONL `DATA_DIR/persist-spool.jsonl` trước khi retry DB
+**Lưu khi tắt (J6).** Chặn kết nối mới và socket chưa HELLO đang chờ DB, chốt phiên rồi fsync JSONL `DATA_DIR/persist-spool.jsonl` trước khi retry DB
 có backoff trong tối đa 4 s. Thành công xoá spool; nếu DB lỗi hoặc treo, lần khởi động sau phát lại trước khi mở cổng.
 Migration `213_persist_flush_watermarks.sql` ghi watermark writer/sequence trong cùng transaction với `flushRows`, chống
 cộng trùng sau COMMIT mất ACK hoặc replay lặp; gộp theo tài khoản/ngày VN và vị trí mới nhất. Dòng hỏng được chuyển sang

@@ -13,6 +13,7 @@ import { createMetrics } from '../src/metrics.js';
 import * as session from '../src/game/session.js';
 import * as sim from '../src/game/sim.js';
 import { MODE } from '../../js/shared/constants.js';
+import { Client, guest, joinTicket, sleep } from './core_util.mjs';
 
 const ports = { game: 18060, admin: 18061 };
 const features = [['game/session', session], ['game/sim', sim]];
@@ -31,7 +32,7 @@ function fixture(t) {
     data: path.join(root, 'data'),
     config: loadConfig({ env: {}, envFile: null, overrides: {
       NODE_ENV: 'test', PGLITE_DIR: path.join(root, 'db'), DATA_DIR: path.join(root, 'data'),
-      TRANSPORT: 'ws', LOG_LEVEL: 'silent', HP_VOICE_ENABLED: 'false',
+      TRANSPORT: 'ws', LOG_LEVEL: 'silent', HP_VOICE_ENABLED: 'false', INVITE_REQUIRED: 'false',
     } }),
   };
 }
@@ -217,4 +218,36 @@ test('a repaired earlier spool batch can be replayed after a later batch without
     await persistence.replayPersistSpool(db, state.data, nullLogger);
   }
   assert.equal(Number((await db.one('SELECT play_seconds FROM accounts WHERE id=$1', [account.id])).play_seconds), 17);
+});
+
+test('stop invalidates a HELLO already waiting on DB before sessions are frozen', async (t) => {
+  const state = fixture(t);
+  const app = await startServer({ config: state.config, log: nullLogger, ports });
+  t.after(() => app.stop('test'));
+  const server = { app, game: `http://127.0.0.1:${ports.game}`, ws: `ws://127.0.0.1:${ports.game}` };
+  const player = await guest(server, 'StopRace');
+  const ticket = await joinTicket(server, player.accessToken);
+  const tx = app.db.tx.bind(app.db);
+  let release, parked;
+  const waiting = new Promise((resolve) => { parked = resolve; });
+  const gate = new Promise((resolve) => { release = resolve; });
+  t.after(() => { release(); app.db.tx = tx; });
+  app.db.tx = async (work) => {
+    if (String(work).includes('FOR UPDATE') && String(work).includes('permanent_ban')) { parked(); await gate; }
+    return tx(work);
+  };
+  const connectionsSeen = [];
+  app.bus.on('conn:open', ({ conn }) => connectionsSeen.push(conn));
+  const client = await Client.open(server.ws + '/play');
+  client.hello(ticket.body.ticket);
+  await waiting;
+  let closedAtStop;
+  app.bus.on('stop', () => { closedAtStop = connectionsSeen.length === 1 && connectionsSeen[0].closed; });
+  const stopping = app.stop('test');
+  release();
+  await stopping;
+  await sleep(20);
+  assert.equal(closedAtStop, true, 'pending HELLO cannot attach after shutdown begins');
+  assert.equal(app.get('sessions').get(player.account.id), null);
+  await client.closedP;
 });
