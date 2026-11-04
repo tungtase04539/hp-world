@@ -57,9 +57,22 @@ test('activities retain actual state counts and every authored coach key',()=>{
  assert.doesNotMatch(hobby,/\/\s*100\s*m|\/\s*5\s*['"`]|Bán hôm nay\s*2\/10|\/\s*12\s*['"`]/);
  assert.ok(hobby.includes('CHECKINS.length'));assert.ok(hobby.includes('FISH_DAILY_CAP'));
  assert.match(hobby,/max='45'/);assert.ok(life.includes('LAP_POINTS.length'));
- for(const file of ['js/life.js','js/life2.js','js/ui3/chess.js']){
-  const previous=execFileSync('git',['show','74050a34:'+file],{encoding:'utf8',maxBuffer:1024*1024});
+ const fixture=JSON.parse(read('tests/fixtures/f5_act_compact_keys_74050a34.json'));
+ const keyPattern=/['"](life\.[\w.-]+)['"]/g;
+ assert.equal(fixture.source,'74050a34');assert.equal(fixture.regex,String(keyPattern));
+ assert.deepEqual(Object.keys(fixture.files),['js/life.js','js/life2.js','js/ui3/chess.js']);
+ assert.deepEqual(Object.values(fixture.files).map(keys=>keys.length),[7,7,1]);
+ const gitOptions={cwd:new URL('../',import.meta.url),encoding:'utf8',stdio:'pipe',maxBuffer:1024*1024};
+ let hasBase=false;
+ try{execFileSync('git',['cat-file','-e','74050a34:js/life.js'],gitOptions);hasBase=true;}
+ catch{/* The frozen keys also work without host Git history or Git. */}
+ for(const [file,keys]of Object.entries(fixture.files)){
+  assert.equal(new Set(keys).size,keys.length,`${file}: duplicate frozen key`);
+  if(hasBase){
+   const previous=execFileSync('git',['show','74050a34:'+file],gitOptions);
+   assert.deepEqual(keys,[...new Set([...previous.matchAll(keyPattern)].map(m=>m[1]))],file);
+  }
   const source=read(file)+(file==='js/life2.js'?read('js/hobby/fish_world.js'):'');
-  for(const key of new Set([...previous.matchAll(/['"](life\.[\w.-]+)['"]/g)].map(m=>m[1])))assert.ok(source.includes(key),`${file}: lost ${key}`);
+  for(const key of keys)assert.ok(source.includes(key),`${file}: lost ${key}`);
  }
 });

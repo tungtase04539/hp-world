@@ -1,0 +1,27 @@
+{
+  "source": "74050a34",
+  "regex": "/['\"](life\\.[\\w.-]+)['\"]/g",
+  "files": {
+    "js/life.js": [
+      "life.exercise.join",
+      "life.cafe.join",
+      "life.cafe.drink",
+      "life.drink.",
+      "life.shuttle.join",
+      "life.cafe.view",
+      "life.view."
+    ],
+    "js/life2.js": [
+      "life.checkin.tab",
+      "life.tab.",
+      "life.fish.cast",
+      "life.kite.fly",
+      "life.checkin.route",
+      "life.checkin",
+      "life.view."
+    ],
+    "js/ui3/chess.js": [
+      "life.chess.join"
+    ]
+  }
+}

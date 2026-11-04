@@ -13,19 +13,29 @@ import { checkLedger } from '../tools/audio/check_ledger.mjs';
 import { muxOpus, crc32 } from '../tools/audio/ogg_opus_mux.mjs';
 
 test('A7 serializer is byte-identical to the supplied base package output', () => {
-  // hp-box imports tonghop 3df64070 as a single synthetic base commit.
-  let ref = '3df64070';
-  try { execFileSync('git', ['cat-file', '-e', `${ref}:js/audio_catalog.js`], { stdio: 'pipe' }); }
-  catch { ref = 'e5a50f2'; }
-  const base = execFileSync('git', ['show', `${ref}:js/audio_catalog.js`], { encoding: 'utf8' });
-  const manifest = JSON.parse(execFileSync('git', ['show', `${ref}:content/audio/manifest.json`], { encoding: 'utf8' }));
+  const lf = text => text.split(String.fromCharCode(13)).join('');
+  const files = ['js/audio_catalog.js', 'content/audio/manifest.json', 'content/audio/production_approval.json'];
+  const fixture = Object.fromEntries(files.map(file => [file,
+    lf(fs.readFileSync(new URL('./fixtures/f5_a7_base/' + file, import.meta.url), 'utf8'))]));
+  const base = fixture['js/audio_catalog.js'];
+  const manifest = JSON.parse(fixture['content/audio/manifest.json']);
+  assert.equal(createHash('sha256').update(fixture['content/audio/manifest.json']).digest('hex'), 'e226282df9aa2ec85d60adac3029aa6aa698bc58499cf94392a55ea687a01630');
+  assert.equal(createHash('sha256').update(fixture['content/audio/production_approval.json']).digest('hex'), '9f1e9cd4f2b53bf6fc6ccbd674ecbe79d89a357bfaa552e819931a93b63e4e0e');
+  // An available host object adds a provenance check; fixtures remain the baseline.
+  const gitOptions = { cwd: new URL('../', import.meta.url), stdio: 'pipe', encoding: 'utf8' };
+  let hasBase = false;
+  try { execFileSync('git', ['cat-file', '-e', '3df64070:js/audio_catalog.js'], gitOptions); hasBase = true; }
+  catch { /* The box has no host Git history; Git itself is optional here. */ }
+  if (hasBase) for (const file of files) {
+    assert.equal(fixture[file], lf(execFileSync('git', ['show', '3df64070:' + file], gitOptions)), file);
+  }
   assert.equal(createHash('sha256').update(base).digest('hex'), '509b0da186c1804669c10ab1f75704572a449c767bba7433e4224e2bb01067ea');
   assert.equal(renderCatalog(manifest), base);
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'a7-base-sync-'));
   try {
     fs.mkdirSync(path.join(dir,'content/audio'),{recursive:true});fs.mkdirSync(path.join(dir,'js'));
     fs.writeFileSync(path.join(dir,'content/audio/manifest.json'),JSON.stringify(manifest));
-    fs.writeFileSync(path.join(dir,'content/audio/production_approval.json'),execFileSync('git',['show',`${ref}:content/audio/production_approval.json`]));
+    fs.writeFileSync(path.join(dir,'content/audio/production_approval.json'),fixture['content/audio/production_approval.json']);
     sync(dir);
     assert.equal(fs.readFileSync(path.join(dir,'js/audio_catalog.js'),'utf8'),base);
   }finally{fs.rmSync(dir,{recursive:true,force:true});}
