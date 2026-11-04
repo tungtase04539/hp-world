@@ -336,6 +336,7 @@ cộng trùng sau COMMIT mất ACK hoặc replay lặp; gộp theo tài khoản/
 `persist-quarantine.jsonl` để điều tra, không chặn các lô hợp lệ. File dữ liệu chỉ chứa lô game, mode 0600 trên POSIX;
 Windows dùng ACL thư mục. `DATA_DIR` phải là volume bền, riêng tư và còn chỗ; lỗi ổ/volume hoặc SIGKILL trước khi ghi
 spool không thể bảo đảm không mất dữ liệu. Hàng chờ RAM không tự vứt hàng khi mất DB kéo dài nên cần giám sát tài nguyên.
+Kiểm thử cố ý treo promise DB và mất liên tiếp hai ACK COMMIT; deadline ngoài có khoảng dự phòng khi máy bận.
 
 ## 3. An toàn chat, quản trị, cảnh báo (S3, 15/10/2026)
 

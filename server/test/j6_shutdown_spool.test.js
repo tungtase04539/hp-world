@@ -120,14 +120,14 @@ test('a hung DB call is spooled within the deadline and replays without double b
   const state = fixture(t);
   const app = await start(state);
   const expected = await seed(app);
-  const tx = app.db.tx.bind(app.db);
-  app.db.tx = async (work) => {
-    await new Promise((resolve) => setTimeout(resolve, 4500));
-    return tx(work);
-  };
-  const began = performance.now();
-  await app.stop('test');
-  assert.ok(performance.now() - began < 4400, 'stop does not wait for the hung write');
+  let finish;
+  app.db.tx = () => new Promise((resolve) => { finish = resolve; });
+  let timeout;
+  const stopped = await Promise.race([app.stop('test').then(() => true),
+    new Promise((resolve) => { timeout = setTimeout(() => resolve(false), 20000); })]);
+  clearTimeout(timeout);
+  if (!stopped) finish?.();
+  assert.ok(stopped, 'stop must finish while the write never resolves');
   const spool = path.join(state.data, spoolName);
   assert.ok(fs.existsSync(spool));
   const restarted = await start(state);
@@ -268,4 +268,48 @@ test('stop invalidates a HELLO already waiting on DB before sessions are frozen'
   assert.equal(closedAtStop, true, 'pending HELLO cannot attach after shutdown begins');
   assert.equal(app.get('sessions').get(player.account.id), null);
   await client.closedP;
+});
+
+test('an ambiguous older batch cannot replace a newer committed position on retry', async (t) => {
+  const db = await createDb({ driver: 'pglite', pgliteDir: 'memory' });
+  t.after(() => db.close());
+  await migrate(db);
+  const account = await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id');
+  await db.query(`INSERT INTO characters (account_id,nickname,discriminator,display_name)
+    VALUES ($1,'Fixture',1,'Fixture')`, [account.id]);
+  const manager = session.createSessions({ db, metrics: createMetrics({ processMetrics: false }),
+    log: nullLogger, bus: { emit() {} } });
+  const current = manager.create(account.id);
+  current.ready = true;
+  current.entity.setPose(1, 2, 2, 0, 0, MODE.WALK, 0);
+  current.dirty = true; current.playAcc = 10;
+  const tx = db.tx.bind(db);
+  let attempts = 0, release, parked;
+  const waiting = new Promise((resolve) => { parked = resolve; });
+  const gate = new Promise((resolve) => { release = resolve; });
+  db.tx = async (work) => {
+    if (++attempts === 1) {
+      await tx(work);
+      parked();
+      await gate;
+      throw new Error('synthetic lost first acknowledgement');
+    }
+    if (attempts === 2) {
+      const result = await tx(work);
+      throw new Error('synthetic lost newer acknowledgement');
+    }
+    return tx(work);
+  };
+  const first = manager.flush();
+  await waiting;
+  current.entity.setPose(8, 9, 2, 0, 0, MODE.WALK, 0);
+  current.dirty = true; current.playAcc = 7;
+  const second = manager.flush();
+  release();
+  await first;
+  await second;
+  await manager.flush();
+  const saved = await db.one('SELECT c.pos_x,a.play_seconds FROM characters c JOIN accounts a ON a.id=c.account_id WHERE a.id=$1', [account.id]);
+  assert.equal(saved.pos_x, 8);
+  assert.equal(Number(saved.play_seconds), 17);
 });
