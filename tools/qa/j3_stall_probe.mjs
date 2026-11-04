@@ -10,6 +10,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { openGame, args } from './launch.mjs';
+import { startHostSampler, hostStateLabel } from './perf1_hoststate.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const sha = value => createHash('sha256').update(value).digest('hex');
@@ -30,28 +31,68 @@ export function summarize(frames) {
   const v = frames.map(f => f.dt === null ? { ...f, dt: f.cpu } : f).filter(f => Number.isFinite(f.dt));
   const sorted = v.map(f => f.dt).sort((a, b) => a - b);
   const elapsedMs = sorted.reduce((a, b) => a + b, 0), q = f => sorted[Math.min(sorted.length - 1, Math.floor(f * sorted.length))] ?? null;
-  return { frames: v.length, elapsedMs, fps: 1000 * v.length / elapsedMs, p95: q(.95), p99: q(.99),
+  const edges = [17, 25, 33, 50, 100, 250, 500, Infinity];
+  const histogram = Object.fromEntries(['<17', '17-25', '25-33', '33-50', '50-100', '100-250', '250-500', '>500'].map(k => [k, 0]));
+  for (const dt of sorted) histogram[Object.keys(histogram)[edges.findIndex(edge => dt < edge || edge === 500 && dt === 500)]]++;
+  return { frames: v.length, elapsedMs, fps: elapsedMs ? 1000 * v.length / elapsedMs : null, p50: q(.5), p95: q(.95), p99: q(.99), p999: q(.999), histogram,
     stalls33: sorted.filter(x => x > 33).length, stalls50: sorted.filter(x => x > 50).length,
+    stalls100: sorted.filter(x => x > 100).length, stalls250: sorted.filter(x => x > 250).length,
     stalls33PerMinute: sorted.filter(x => x > 33).length * 60000 / elapsedMs,
     stalls50PerMinute: sorted.filter(x => x > 50).length * 60000 / elapsedMs,
     max: sorted.at(-1), callsMedian: median(v.map(f => f.calls)), renderP95: [...v.map(f => f.renderMs)].sort((a, b) => a - b)[Math.floor(v.length * .95)] };
 }
 
-export function idleBursts(frames) {
-  const slow = frames.filter(f => f.scenario === 'idle' && f.start - frames[0].start > 15000 && f.renderMs > 15);
+export function idleBursts(frames, origin = frames[0]?.start ?? 0) {
+  const idle = frames.filter(f => f.scenario === 'idle');
+  const threshold = Math.max(15, 1.4 * (median(idle.map(f => f.renderMs)) ?? 0));
+  const steady = idle.filter(f => f.start - origin >= 15000 && f.start - origin <= 60000);
+  const slow = steady.filter(f => f.renderMs > threshold || (f.dt ?? f.cpu) > 25);
   const bursts = slow.filter((f, i) => !i || f.start - slow[i - 1].start > 200);
-  return { rule: 'idle after 15s, render CPU >15ms; new burst after >200ms gap', frames: slow.length, bursts: bursts.length,
-    medianBurstIntervalMs: median(bursts.slice(1).map((f, i) => f.start - bursts[i].start)), medianRenderMs: median(slow.map(f => f.renderMs)) };
+  const intervals = bursts.slice(1).map((f, i) => f.start - bursts[i].start).sort((a, b) => a - b);
+  const quantile = p => intervals[Math.min(intervals.length - 1, Math.floor(intervals.length * p))] ?? null;
+  const bandShare = intervals.length ? intervals.filter(ms => ms >= 850 && ms <= 1050).length / intervals.length : 0;
+  // Sample-and-hold resampling avoids zeros in bins with no completed frame
+  // (especially the phone's 30 fps cap). Constant frame times have no period.
+  const series = []; let cursor = 0;
+  for (let t = origin + 15000; steady.length && t <= Math.min(origin + 60000, steady.at(-1).start); t += 10) {
+    while (cursor + 1 < steady.length && steady[cursor + 1].start <= t) cursor++;
+    series.push(steady[cursor].dt ?? steady[cursor].cpu);
+  }
+  const mean = series.reduce((a, b) => a + b, 0) / (series.length || 1);
+  let coefficient = 0, dominantLagMs = null;
+  for (let lag = 30; lag <= 300 && lag < series.length; lag++) {
+    let cross = 0, aa = 0, bb = 0;
+    for (let i = lag; i < series.length; i++) { const a = series[i] - mean, b = series[i - lag] - mean; cross += a * b; aa += a * a; bb += b * b; }
+    const r = aa && bb ? cross / Math.sqrt(aa * bb) : 0;
+    if (r > coefficient) { coefficient = r; dominantLagMs = lag * 10; }
+  }
+  return { rule: 'idle 15..60s; render >max(15ms,1.4*median idle render) OR dt>25ms; burst gap>200ms', threshold,
+    frames: slow.length, bursts: bursts.length, medianBurstIntervalMs: median(intervals),
+    intervalIqrMs: intervals.length ? quantile(.75) - quantile(.25) : null, bandShare,
+    dominantLagMs, coefficient, periodic: bursts.length >= 15 && bandShare >= .5, medianRenderMs: median(idle.map(f => f.renderMs)) };
 }
 
-function instrumentMain(source) {
+export const PROGRAM_APIS = ['compileShader', 'linkProgram', 'getProgramParameter', 'getShaderParameter', 'getActiveUniform', 'getActiveAttrib', 'getUniformLocation', 'getAttribLocation', 'getProgramInfoLog', 'getShaderInfoLog'];
+export const blockingProgramWait = frame => PROGRAM_APIS.reduce((sum, name) => sum + (frame.api?.[name]?.ms || 0), 0);
+export function programSummary(frames, compiles = []) {
+  const waits = frames.map(f => ({ frame: f.i, ms: blockingProgramWait(f), materials: compiles.filter(c => c.frame === f.i) }));
+  const changes = frames.slice(1).map((f, i) => ({ frame: f.i, delta: f.programs - frames[i].programs })).filter(f => f.delta);
+  return { links: frames.reduce((sum, f) => sum + (f.api?.linkProgram?.n || 0), 0), acquisitions: compiles.length,
+    summedWaitMs: waits.reduce((sum, f) => sum + f.ms, 0), largestWait: waits.sort((a, b) => b.ms - a.ms)[0] ?? null,
+    over50: waits.filter(f => f.ms > 50).length, changes, releases: changes.filter(f => f.delta < 0),
+    textureMs: frames.reduce((sum, f) => sum + Object.entries(f.api || {}).filter(([k]) => /tex.*Image|generateMipmap/i.test(k)).reduce((n, [, v]) => n + v.ms, 0), 0) };
+}
+
+export function instrumentMain(source, anchors = []) {
   source = source.replace(/\r\n/g, '\n');
   function replace(needle, value) {
     if (source.split(needle).length !== 2) throw Error('J3 instrumentation no longer matches: ' + needle.slice(0, 90));
+    anchors.push(needle);
     source = source.replace(needle, value);
   }
   replace('  pumpAssetUploads(started ? 0 : 32);', '  window.__j3.begin(ts, started);\n  pumpAssetUploads(started ? 0 : 32);');
   replace("  gamehooks.emit('rendered');", "  gamehooks.emit('rendered');\n  window.__j3.end();");
+  replace('  started = true;', '  started = true; window.__j3.startedAt = performance.now(); window.__j3.last = window.__j3.startedAt;');
   const phases = [
     ['uploads', 'pumpAssetUploads(started ? 0 : 32);'],
     ['farHide', 'world.updateFarHide(cullX, cullZ);'],
@@ -62,7 +103,7 @@ function instrumentMain(source) {
     ['hud', 'ui.setClock(dayNight.clockString);'],
     ['net', 'if (net) net.frame(dt, camera.position);'],
     ['daynight', 'const sky = dayNight.update(sceneDt, pState.pos, camera);'],
-    ['traffic', 'const tStat = traffic.update(sceneDt, time, pState.pos, trafficView.position, trafficView);'],
+    ['traffic', source.includes('trafficView, rawDt);') ? 'const tStat = traffic.update(sceneDt, time, pState.pos, trafficView.position, trafficView, rawDt);' : 'const tStat = traffic.update(sceneDt, time, pState.pos, trafficView.position, trafficView);'],
     ['frameHooks', "gamehooks.emit('frame', dt, time, gameCtx);"],
     ['horizon', 'horizonCity.update(rcam, dayNight.night, dt);'],
     ['matrices', 'world.updateDynMatrices();'],
@@ -77,7 +118,7 @@ function instrumentMain(source) {
   return source;
 }
 
-function instrumentThree(source) {
+export function instrumentThree(source) {
   const draw = 'const program = setProgram( camera, scene, geometry, material, object );';
   const uniforms = 'const p_uniforms = program.getUniforms(),';
   for (const needle of [draw, uniforms]) if (source.split(needle).length !== 2) throw Error('Three r160 shader probe mismatch');
@@ -86,13 +127,13 @@ function instrumentThree(source) {
   const compile = 'material.onBeforeCompile( parameters, _this );';
   if (source.split(compile).length !== 2) throw Error('Three r160 compile observer mismatch');
   return source.replace(compile, compile + '\n\t\t\t\tglobalThis.__j3?.compiled(material, object, programCacheKey);')
-    .replace(draw, draw + '\n\t\t\tif (program === null) return;')
+    .replace(draw, 'globalThis.__j3?.drawing(material, object);\n\t\t\t' + draw + '\n\t\t\tif (program === null) return;')
     .replace(uniforms, "if (globalThis.__j3?.off('shaders') && !program.isReady()) { const s = globalThis.__j3; s.suppressed.shaderDraw = (s.suppressed.shaderDraw || 0) + 1; return null; }\n\t\t\t" + uniforms);
 }
 
 // Runs before any game scripts. No GL getParameter/readPixels/query is added by
 // this observer. Sparse slow-call spans are correlated with the browser trace.
-function browserProbe({ variant, deepGl }) {
+export function browserProbe({ variant, deepGl, readbacks = false }) {
   const texture = new Set(['texImage2D', 'texSubImage2D', 'texImage3D', 'texSubImage3D', 'compressedTexImage2D', 'compressedTexSubImage2D', 'generateMipmap']);
   const buffer = new Set(['bufferData', 'bufferSubData']);
   const programs = new Set(['compileShader', 'linkProgram', 'getProgramParameter', 'getShaderParameter', 'getActiveUniform', 'getActiveAttrib', 'getUniformLocation', 'getAttribLocation', 'getProgramInfoLog', 'getShaderInfoLog']);
@@ -100,27 +141,40 @@ function browserProbe({ variant, deepGl }) {
   const uniform = new Set(['uniform1f', 'uniform1fv', 'uniform2f', 'uniform2fv', 'uniform3f', 'uniform3fv', 'uniform4f', 'uniform4fv',
     'uniform1i', 'uniform1iv', 'uniform2iv', 'uniform3iv', 'uniform4iv', 'uniformMatrix2fv', 'uniformMatrix3fv', 'uniformMatrix4fv']);
   const draws = new Set(['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']);
-  const s = window.__j3 = { variant, active: false, scenario: null, frames: [], longTasks: [], slow: [], heap: [], compiles: [],
+  const drawContexts = new WeakMap();
+  const s = window.__j3 = { variant, active: false, scenario: null, frames: [], longTasks: [], slow: [], heap: [], compiles: [], bootCompiles: [], readbacks: [], materialKeys: {}, materialContext: null,
     current: null, last: null, phases: {}, api: {}, suppressed: {}, calls: 0, triangles: 0, renderMs: 0, startHeapAt: 0,
     off(name) { return this.active && this.variant === name; },
+    drawing(material, object) {
+      if (!this.active || !this.current) return;
+      let entries = drawContexts.get(object); if (!entries) { entries = new WeakMap(); drawContexts.set(object, entries); }
+      let entry = entries.get(material);
+      if (!entry) {
+        const ancestry = []; for (let o = object; o && ancestry.length < 6; o = o.parent) ancestry.push(o.name || o.type);
+        entry = { uuid: material.uuid, material: material.name || material.type, ancestry }; entries.set(material, entry);
+      }
+      entry.key = this.materialKeys[material.uuid] ?? null; this.materialContext = entry;
+    },
     compiled(material, object, key) {
-      if (!this.active) return;
       const ancestry = []; for (let o = object; o && ancestry.length < 6; o = o.parent) ancestry.push(o.name || o.type);
-      this.compiles.push({ at: performance.now(), frame: this.frames.length, material: material.name || material.type, ancestry, key });
+      const row = { at: performance.now(), frame: this.current ? this.frames.length : null, uuid: material.uuid, material: material.name || material.type, ancestry, key };
+      this.materialKeys[material.uuid] = key; this.materialContext = row;
+      (this.startedAt ? this.compiles : this.bootCompiles).push(row);
     },
     span(name, start, end) {
       if (end - start < 2 || !this.active) return;
-      this.slow.push({ name, start, duration: end - start, frame: this.frames.length,
+      this.slow.push({ name, start, duration: end - start, frame: this.frames.length, ...(programs.has(name) ? { material: this.materialContext } : {}),
         ...(end - start >= 10 && !['render', 'uploads', 'matrices'].includes(name) ? { stack: new Error().stack } : {}) });
       performance.measure('j3:' + name, { start, end });
       performance.clearMeasures('j3:' + name);
     },
-    phaseStart(name) { if (this.active) this.phases[name] = performance.now(); },
-    phaseEnd(name) { if (this.active) { const now = performance.now(), start = this.phases[name]; this.current.phase[name] = now - start; this.span(name, start, now); } },
+    phaseStart(name) { if (this.active && this.current) this.phases[name] = performance.now(); },
+    phaseEnd(name) { if (this.active && this.current) { const now = performance.now(), start = this.phases[name]; this.current.phase[name] = now - start; this.span(name, start, now); } },
     begin(raf, started) {
       if (!this.active || !started) return;
       const start = performance.now();
-      this.current = { i: this.frames.length, scenario: this.scenario, start, raf, phase: {} };
+      this.current = { i: this.frames.length, scenario: this.scenario, leg: this.leg ?? null, start, raf, phase: {} };
+      this.api = {};
       this.calls = 0; this.triangles = 0; this.renderMs = 0;
     },
     end() {
@@ -142,7 +196,7 @@ function browserProbe({ variant, deepGl }) {
     for (const name of new Set([...texture, ...buffer, ...programs, ...sync, ...(deepGl ? [...uniform, ...draws] : [])])) {
       const original = proto[name]; if (typeof original !== 'function') continue;
       Object.defineProperty(proto, name, { configurable: true, writable: true, value: function (...a) {
-        if (!s.active) return original.apply(this, a);
+        if (!s.active || !s.current) return original.apply(this, a);
         if (s.off('textures') && texture.has(name) || s.off('buffers') && name === 'bufferSubData' || s.off('uniforms') && uniform.has(name)) {
           s.suppressed[name] = (s.suppressed[name] || 0) + 1; return;
         }
@@ -161,6 +215,26 @@ function browserProbe({ variant, deepGl }) {
           s.span(name, start, end);
         }
       } });
+    }
+  }
+  if (readbacks) {
+    const isCanvas = v => v && (v instanceof HTMLCanvasElement || typeof OffscreenCanvas !== 'undefined' && v instanceof OffscreenCanvas);
+    const wrap = (proto, name, test = () => true) => {
+      const original = proto?.[name]; if (!original) return;
+      proto[name] = function (...a) {
+        if (s.active && s.current && test(a)) {
+          s.readbacks.push({ name, frame: s.frames.length, at: performance.now(), stack: new Error().stack,
+            sources: a.filter(isCanvas).map(c => ({ width: c.width, height: c.height, webgl: c === window.__hp?.renderer.domElement })) });
+        }
+        return original.apply(this, a);
+      };
+    };
+    for (const name of ['getImageData', 'drawImage']) wrap(window.CanvasRenderingContext2D?.prototype, name, a => name !== 'drawImage' || a[0] === window.__hp?.renderer.domElement);
+    for (const name of ['toBlob', 'toDataURL']) wrap(window.HTMLCanvasElement?.prototype, name);
+    wrap(window.OffscreenCanvas?.prototype, 'convertToBlob');
+    for (const proto of [window.WebGLRenderingContext?.prototype, window.WebGL2RenderingContext?.prototype]) {
+      wrap(proto, 'readPixels');
+      for (const name of ['texImage2D', 'texSubImage2D']) wrap(proto, name, a => a.some(isCanvas));
     }
   }
   const nativeInterval = window.setInterval;
@@ -200,12 +274,14 @@ const legs = [
 async function routeLeg(g, leg, seconds) {
   const h = Math.atan2(leg.end[0] - leg.start[0], leg.end[1] - leg.start[1]);
   await g.pg.evaluate(({ leg, h }) => {
-    const hp = __hp, s = __j3; s.active = false;
+    const hp = __hp, s = __j3;
+    s.scenario = 'route'; s.leg = leg.name;
+    s.transitions ||= []; s.transitions.push({ leg: leg.name, at: performance.now() });
     hp.teleport(...leg.start, h + Math.PI, .18, 8);
     const v = hp.vehicles.find(v => v.type === 'motorbike');
     if (!v) throw Error('No motorbike');
     v.pos.set(leg.start[0], hp.gh(...leg.start), leg.start[1]); v.mesh.position.copy(v.pos); v.heading = h; v.vel = 0; hp.mount(v);
-    s.last = null; s.scenario = 'route'; s.active = true;
+    s.scenario = 'route'; s.active = true;
   }, { leg, h });
   await g.pg.keyboard.down('w');
   const start = Date.now(), samples = []; let held = null;
@@ -225,12 +301,13 @@ async function routeLeg(g, leg, seconds) {
   return { ...leg, samples, movingFraction: samples.filter(x => Math.abs(x.speed) > 1).length / samples.length };
 }
 
-async function run(item, cfg) {
-  const file = path.join(cfg.out, item.id + '.json');
+export async function run(item, cfg) {
+  fs.mkdirSync(cfg.out, { recursive: true });
+  const file = path.join(cfg.out, item.id + (cfg.perf1 ? '.json.gz' : '.json'));
   if (fs.existsSync(file)) {
-    const existing = JSON.parse(fs.readFileSync(file));
+    const existing = JSON.parse(cfg.perf1 ? gunzipSync(fs.readFileSync(file)) : fs.readFileSync(file));
     if (existing.done) {
-      if (cfg.resume) return;
+      if (cfg.resume) return existing;
       throw Error('Completed run exists; use --resume or a new --out: ' + file);
     }
     // Preserve interrupted attempts before retrying. Completed pair members are
@@ -240,30 +317,36 @@ async function run(item, cfg) {
       const oldTrace = path.join(cfg.out, existing.trace.file), name = item.id + suffix + '.trace.json.gz';
       fs.renameSync(oldTrace, path.join(cfg.out, name)); existing.trace.file = name;
     }
-    fs.writeFileSync(path.join(cfg.out, item.id + suffix + '.json'), JSON.stringify(existing));
+    fs.writeFileSync(path.join(cfg.out, item.id + suffix + (cfg.perf1 ? '.json.gz' : '.json')), cfg.perf1 ? gzipSync(JSON.stringify(existing)) : JSON.stringify(existing));
   }
   const row = { ...item, startedAt: new Date().toISOString(), sourceHash: cfg.sourceHash, probeHash: cfg.probeHash,
-    revision: cfg.revision, seconds: cfg.seconds, routeVersion: 3, deepGl: cfg.deepGl, traceEnabled: cfg.trace && item.variant !== 'traceoff',
+    revision: cfg.revision, root: cfg.root || ROOT, label: cfg.label || 'base', sourceHashes: cfg.sourceHashes,
+    seconds: cfg.seconds, idleOnly: !!cfg.idleOnly, mobile: !!cfg.mobile, routeVersion: 3, deepGl: cfg.deepGl, traceEnabled: cfg.trace && item.variant !== 'traceoff',
     method: 'Centre idle, then two real-key motorbike legs inside the mapped carriageway; explicit initial pose/mount at each road. Traffic on, visible HUD, clear noon, fixed seed, fresh browser. No quiet-host gate.' };
-  const save = () => fs.writeFileSync(file, JSON.stringify(row) + '\n'); save();
+  const save = () => fs.writeFileSync(file, cfg.perf1 ? gzipSync(JSON.stringify(row)) : JSON.stringify(row) + '\n'); save();
   console.log('START', item.id);
   process.env.HPW_GPU = item.adapter;
-  let g, ownedBrowser, cdp, traceRunning = false, profileRunning = false, sampler;
+  let g, ownedBrowser, cdp, traceRunning = false, profileRunning = false, sampler, host;
   const c0 = cpu(), wall = Date.now();
   try {
-    g = await openGame({ port: cfg.port, quality: 'auto', seed: 314159, blockServiceWorkers: true, captureNetwork: true,
-      extra: `&qaTier=${item.tier}&weather=clear&time=12&timefreeze=1&server=`,
+    host = await startHostSampler({ ownedPids: cfg.ownedPids || [] }); row.host = host.data;
+    row.hostAtLaunch = hostStateLabel(host.data.scans);
+    if (cfg.requiredState && row.hostAtLaunch !== cfg.requiredState) throw Error('Required host state ' + cfg.requiredState + ', found ' + row.hostAtLaunch);
+    g = await openGame({ port: cfg.port, start: false, quality: cfg.mobile ? 'lite' : 'auto', seed: 314159, blockServiceWorkers: true, captureNetwork: true,
+      ...(cfg.mobile ? { mobile: true, viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 } : {}),
+      extra: `&qaTier=${item.tier}&weather=clear&time=12&timefreeze=1&server=${cfg.extra || ''}`,
       chromeArgs: item.variant === 'gc' ? ['--js-flags=--max-old-space-size=8192 --max-semi-space-size=128'] : [],
       beforeNavigate: async pg => {
         ownedBrowser = pg.context().browser();
-        await pg.addInitScript(browserProbe, { variant: item.variant, deepGl: cfg.deepGl });
-        await pg.route('**/js/main.js', async route => { const response = await route.fetch(), original = await response.text(), body = instrumentMain(original);
+        await pg.addInitScript(browserProbe, { variant: item.variant, deepGl: cfg.deepGl, readbacks: cfg.readbacks });
+        await pg.route('**/js/main.js', async route => { const response = await route.fetch(), original = await response.text(); row.anchors = []; const body = instrumentMain(original, row.anchors);
+          row.servedMainHash = sha(original); if (cfg.sourceHashes?.['js/main.js'] && row.servedMainHash !== cfg.sourceHashes['js/main.js']) throw Error('Served main.js does not match --root');
           row.instrumentedMainHash = sha(body); await route.fulfill({ response, body }); });
         await pg.route('**/lib/three.module.js', async route => { const response = await route.fetch(), body = instrumentThree(await response.text());
           row.instrumentedThreeHash = sha(body); await route.fulfill({ response, body }); });
       } });
     if (!g.hpReadyMs) throw Error('Game failed to boot');
-    row.hp = { tier: g.tier, gpu: g.gpu }; row.chrome = g.br.version(); row.boot = { hpReadyMs: g.hpReadyMs, startReadyMs: g.startReadyMs };
+    row.hp = { tier: g.tier, gpu: g.gpu }; row.chrome = g.br.version(); row.boot = { hpReadyMs: g.hpReadyMs, startReadyMs: null };
     if (g.tier !== item.tier || !new RegExp(item.adapter === 'dgpu' ? 'NVIDIA|RTX' : 'AMD|Radeon').test(g.gpu)) throw Error('Wrong physical adapter or TIER');
     save(); console.log('BOOT', item.id, JSON.stringify(row.hp));
     await g.pg.evaluate(() => {
@@ -272,7 +355,7 @@ async function run(item, cfg) {
       const h = __hp, s = __j3, original = h.renderer.render;
       h.renderer.render = function (...a) {
         const t = performance.now(), result = original.apply(this, a);
-        if (s.active) { s.calls += h.renderer.info.render.calls; s.triangles += h.renderer.info.render.triangles; s.renderMs += performance.now() - t; }
+        if (s.active && s.current) { s.calls += h.renderer.info.render.calls; s.triangles += h.renderer.info.render.triangles; s.renderMs += performance.now() - t; }
         if (s.off('flush')) h.renderer.getContext().flush();
         return result;
       };
@@ -280,17 +363,35 @@ async function run(item, cfg) {
       s.parallelCompile = !!h.renderer.extensions.get('KHR_parallel_shader_compile');
     });
     cdp = await g.ctx.newCDPSession(g.pg);
+    const browserCdp = await g.br.newBrowserCDPSession();
+    try { host.addOwnedPids((await browserCdp.send('SystemInfo.getProcessInfo')).processInfo.map(p => p.id)); } finally { await browserCdp.detach(); }
     if (item.variant === 'gc') await cdp.send('HeapProfiler.collectGarbage');
     if (cfg.profile) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 250 }); await cdp.send('Profiler.start'); profileRunning = true; }
     if (row.traceEnabled) { await startTrace(cdp); traceRunning = true; }
-    row.hostCpu = []; let lastCpu = cpu();
-    sampler = setInterval(() => { const now = cpu(); row.hostCpu.push(100 * (1 - (now.idle - lastCpu.idle) / (now.total - lastCpu.total))); lastCpu = now; }, 1000);
-    await g.pg.evaluate(() => { __j3.scenario = 'idle'; __j3.last = null; __j3.active = true; });
-    await sleep(cfg.seconds * 1000);
+    row.boot.atClick = await g.pg.evaluate(() => {
+      const s = __j3; s.scenario = 'idle'; s.last = null; s.active = true;
+      for (const dialog of document.querySelectorAll('dialog.demo-dialog[open]')) dialog.close();
+      document.querySelector('#appearanceChoice [data-gender="male"]')?.click();
+      const timing = { ...__hp.timing }, b = document.getElementById('startBtn');
+      s.clickAt = performance.now(); s.programsAtClick = __hp.renderer.info.programs.length;
+      const noteReady = () => { if (!b || !b.classList.contains('loading')) { s.buttonReadyAt ||= performance.now(); return true; } return false; };
+      if (!noteReady() && b) { const observer = new MutationObserver(() => { if (noteReady()) observer.disconnect(); }); observer.observe(b, { attributes: true, attributeFilter: ['class'] }); }
+      b?.click(); return { timing, at: s.clickAt, programs: s.programsAtClick };
+    });
+    await g.pg.waitForFunction(() => !!window.__j3.startedAt, { timeout: 100000 });
+    row.boot.startReadyMs = await g.pg.evaluate(() => performance.timeOrigin + __j3.buttonReadyAt) - g.t0;
+    row.boot.startedAt = await g.pg.evaluate(() => __j3.startedAt);
+    row.boot.readyTiming = await g.pg.evaluate(() => ({ ...__hp.timing, buttonReadyAt: __j3.buttonReadyAt }));
+    await g.pg.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.querySelector('[data-coach="resident.later"]')?.click(); });
+    const alreadyMs = await g.pg.evaluate(() => performance.now() - __j3.startedAt);
+    if (cfg.extra?.includes('cityx=1')) { await sleep(Math.max(0, 10000 - alreadyMs)); row.cityxAt10s = await g.pg.evaluate(() => ({ at: performance.now() - __j3.startedAt, horizon: __hp.horizonCity.stats(), cityxError: __hp.cityxError ?? null })); }
+    const elapsed = await g.pg.evaluate(() => performance.now() - __j3.startedAt);
+    await sleep(Math.max(0, cfg.seconds * 1000 - elapsed));
     row.legs = [];
-    for (const leg of legs) row.legs.push(await routeLeg(g, leg, cfg.seconds / 2));
+    if (!cfg.idleOnly) for (const leg of legs) row.legs.push(await routeLeg(g, leg, cfg.seconds / 2));
     const raw = await g.pg.evaluate(() => { const s = __j3; s.active = false; return { timeOrigin: performance.timeOrigin, frames: s.frames, longTasks: s.longTasks, slow: s.slow, heap: s.heap, spawn: s.spawn, traffic: s.traffic, compiles: s.compiles, parallelCompile: s.parallelCompile,
-      finish: { tier: __hp.tier, gpu: __hp.gpu, position: __hp.pState.pos.toArray(), programs: __hp.renderer.info.programs.length, textures: __hp.renderer.info.memory.textures } }; });
+      bootCompiles: s.bootCompiles, readbacks: s.readbacks, startedAtMs: s.startedAt, clickAt: s.clickAt, buttonReadyAt: s.buttonReadyAt, transitions: s.transitions || [],
+      finish: { tier: __hp.tier, gpu: __hp.gpu, position: __hp.pState.pos.toArray(), programs: __hp.renderer.info.programs.length, textures: __hp.renderer.info.memory.textures, horizon: __hp.horizonCity.stats() } }; });
     Object.assign(row, raw); clearInterval(sampler); sampler = null;
     save(); console.log('SAMPLED', item.id, row.frames.length, 'frames');
     if (profileRunning) { const { profile } = await cdp.send('Profiler.stop'); profileRunning = false;
@@ -301,6 +402,8 @@ async function run(item, cfg) {
       try { return await performance.measureUserAgentSpecificMemory(); } catch (e) { return { unavailable: e.name + ': ' + e.message }; }
     });
     row.scenarios = Object.fromEntries(['idle', 'route'].map(name => [name, summarize(row.frames.filter(f => f.scenario === name))]));
+    row.scenarios.all = summarize(row.frames);
+    row.period = idleBursts(row.frames, row.startedAtMs); row.programWork = programSummary(row.frames, row.compiles);
     const measured = row.frames.map(f => f.dt === null ? { ...f, dt: f.cpu, firstFrameCpuBound: true } : f);
     row.worst = measured.sort((a, b) => b.dt - a.dt).slice(0, 10);
     row.steadyWorst = measured.filter(f => f.start - row.frames[0].start > 15000).slice(0, 10);
@@ -317,6 +420,8 @@ async function run(item, cfg) {
       row.networkFailures ||= g.networkFailures.map(x => ({ path: new URL(x.url).pathname, error: x.error }));
       await g.close(); }
     else if (ownedBrowser) await ownedBrowser.close();
+    if (host) { row.host = await host.stop(); row.hostState = row.host.state; }
+    row.validHost = ['P', 'S'].includes(row.hostState) && !row.host?.foreignGpuLocks.length && !row.host?.errors.length;
     const c1 = cpu(); row.hostCpuWholeRun = 100 * (1 - (c1.idle - c0.idle) / (c1.total - c0.total)); row.wallMs = Date.now() - wall; save();
   }
   return row;
@@ -569,11 +674,16 @@ async function main() {
     }
     return;
   }
-  const cfg = { out, port: +A.get('port', '18020'), seconds: +A.get('seconds', '60'), trace: !A.has('no-trace'), profile: A.has('profile'), resume: A.has('resume'), deepGl: A.has('deep-gl'),
-    sourceHash: sha(['js/main.js', 'js/assets.js', 'js/device.js'].map(x => fs.readFileSync(path.join(ROOT, x))).join('\n')),
+  const root = path.resolve(A.get('root', ROOT));
+  const sourceFiles = ['js/main.js', 'js/assets.js', 'js/device.js', 'js/npc4.js', 'js/horizon_city.js', 'js/horizon_worker.js', 'lib/three.module.js'];
+  const sourceHashes = Object.fromEntries(sourceFiles.map(file => [file, sha(fs.readFileSync(path.join(root, file)))]));
+  const cfg = { out, root, label: A.get('label', 'base'), sourceHashes, idleOnly: A.has('idle-only'), mobile: A.has('mobile'),
+    port: +A.get('port', '18020'), seconds: +A.get('seconds', '60'), trace: !A.has('no-trace'), profile: A.has('profile'), resume: A.has('resume'), deepGl: A.has('deep-gl'),
+    sourceHash: sha(JSON.stringify(sourceHashes)),
     probeHash: sha(fs.readFileSync(fileURLToPath(import.meta.url))), revision: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim() };
   fs.copyFileSync(fileURLToPath(import.meta.url), path.join(out, 'probe-' + cfg.probeHash + '.mjs'));
-  if (cfg.port < 18020 || cfg.port > 18039) throw Error('J3 ports must be 18020..18039');
+  const [lo, hi] = A.get('port-range', '18020-18039').split('-').map(Number);
+  if (!(Number.isInteger(lo) && Number.isInteger(hi) && cfg.port >= lo && cfg.port <= hi)) throw Error('Port outside --port-range');
   const tiers = A.get('tiers', '1,2,3').split(',').map(Number), adapters = A.get('gpus', 'igpu,dgpu').split(','), plan = [];
   const variants = A.get('toggles', 'textures,shaders,buffers,gc,timers,flush').split(',');
   if (variants.includes('uniforms') && !cfg.deepGl) throw Error('uniforms requires --deep-gl in both A and B');
