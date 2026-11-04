@@ -1336,6 +1336,12 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
     (cx_quota báo "lỗi: unavailable" như bị thu hồi). Phân biệt bằng DB 9Router (C:/Users/Admin/AppData/Roaming/9router/db/data.sqlite, cột data): errorCode 429/"usage limit"
     = kẹt, 401/"invalidated oauth token" = thu hồi thật. `tools/ai/cx_unstick.mjs [--dry-run] [--loop 5]` gỡ nhãn cho tài khoản 429 đã hết modelLock và còn hạn mức
     (như nút clear cooldown của dashboard; sao lưu VACUUM INTO db/backups/pre-unstick-*.sqlite lần ghi đầu); không đụng 401, không đọc token. Chạy nền cùng hàng 9Router.
+    04/11 18h: 9Router v0.5.109 → v0.5.112 (thêm cx/gpt-6.1-terra: "Lite" như 6.1-sol, ngữ cảnh 500k; bảng giá 9Router $1/$5 so với 6.1-sol $2/$10, astra $10/$50).
+    Cập nhật không làm hỏng việc đang chạy: worktree RIÊNG C:/Users/Admin/gateway/9router-v112 (nhánh hp-sticky-v112 = origin/master + cherry-pick 2 commit HP); lockfile
+    không đổi ⇒ chép node_modules (robocopy) thay vì npm ci; dựng NEXT_DIST_DIR=.next-hp3; chạy thử cổng 20128 với DATA_DIR = bản sao DB ĐÃ XOÁ providerConnections (bản thử
+    có tài khoản thật sẽ tự làm mới token ⇒ token của bản đang chạy có thể bị thu hồi), xoá bản sao sau khi thử; sao lưu db/backups/pre-update-v112-*.sqlite; hp-ensure.ps1
+    trỏ $dir mới + .next-hp3 (bản cũ hp-ensure.ps1.bak-v109); đổi tiến trình bằng taskkill đúng PID → lên lại 1,6 s, các lượt Codex đang chạy nối tiếp không lỗi.
+    chat.js/auth.js upstream không đổi ⇒ nhãn 'unavailable' vẫn kẹt, cx_unstick vẫn cần. Quay lại: $dir cũ + .next-hp2 trong hp-ensure.ps1 (+ khôi phục DB từ bản sao lưu).
   - **`oa_image.mjs` (23/10/2026):** ảnh 2D bằng OpenAI Images API (key chủ dự án ở `C:/Users/Admin/.openai/key`, ngoài repo): concept
     nhân vật/đồ, texture, ảnh giao diện vòng quay. Model `gpt-image-2.5-sunburst` (đẹp, ~34 s) / `-flare` (~19 s), ~1.560 token/ảnh 1536×1024.
     Lá chắn BANNED chặn tên game/thương hiệu/"in the style of"; sổ `hp-world-work/openai/spend.jsonl` lưu câu lệnh = hồ sơ nguồn gốc; trần 60 ảnh/ngày.
