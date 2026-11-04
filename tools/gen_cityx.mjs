@@ -29,8 +29,50 @@ const round=v=>Math.round(v*100)/100;
 export const CITYX_LAMP_START=1600;
 export const CITYX_LAMP_SPACING=32;
 export const CITYX_MIN_FOOTPRINT_WIDTH=2.5;
-export const CITYX_SIGN_CAP=Object.freeze({cell:4,neighbourhood:8,neighbourhoodCells:2,minDistance:55});
-export const CITYX_RELIEF=Object.freeze({maxRise:3.2,clearance:24,fade:60,grid:15,emptyVariance:.08});
+export const CITYX_SIGN_CAP=Object.freeze({cell:4,neighbourhood:8,neighbourhoodCells:2,minDistance:55,distanceFrom:'sign-centre'});
+export const CITYX_RELIEF=Object.freeze({maxRise:3.2,clearance:24,fade:60,grid:15,emptyVariance:.08,
+  broadWavelength:[120,90],broadAmplitude:1.5,fineAmplitude:.2});
+// The runtime's two SHA-guarded exceptions both keep every fourth low-tier
+// prop. All other corrections are authored here, without new runtime rules.
+export const CITYX_TIER0_STRIDE=Object.freeze({'4,2':4,'5,5':4});
+function thinNeighbourProps(tiles,meshCosts,geometries){
+  const target=79500,costs=new Map(),queues=new Map(),removed=new Map();
+  const measure=(t,records=t.props)=>{
+    let props=cityxLodRecords(records,0);const stride=CITYX_TIER0_STRIDE[t.key];
+    if(stride){const counts=[0,0,0];props=props.filter(p=>counts[p[2]]++%stride===0);}
+    return meshCosts.get(t.key).triangles+cityxPropCost(props,geometries).triangles;
+  };
+  for(const t of tiles){
+    costs.set(t.key,measure(t));
+    // Stable tie-breaking; lamp rhythm and furniture sites stay intact.
+    queues.set(t.key,t.props.filter(p=>p[2]===0).map(p=>({p,rank:sha(JSON.stringify(p))})).sort((a,b)=>a.rank.localeCompare(b.rank)));
+  }
+  const pairs=[];
+  for(let i=0;i<tiles.length;i++)for(let j=i+1;j<tiles.length;j++){
+    const a=tiles[i],b=tiles[j];if(Math.abs(a.x-b.x)<=1&&Math.abs(a.z-b.z)<=1)pairs.push([a,b]);
+  }
+  for(;;){
+    const pair=pairs.find(([a,b])=>costs.get(a.key)+costs.get(b.key)>target);if(!pair)break;
+    // Removing a record reindexes the stochastic LOD of later records.
+    // Measure each candidate's real saving, rather than deleting hundreds of
+    // full-tier trees blindly to move a few low-tier instances out of budget.
+    // Keep the already sparse guarded cells intact while an ordinary
+    // neighbour can absorb the correction. Balance ordinary neighbours by
+    // cost so one stays light enough for its other (possibly guarded) edge.
+    const candidates=pair.filter(t=>queues.get(t.key).length).sort((a,b)=>(CITYX_TIER0_STRIDE[a.key]||1)-(CITYX_TIER0_STRIDE[b.key]||1)||costs.get(b.key)-costs.get(a.key)||a.key.localeCompare(b.key));
+    const t=candidates[0];let best=null;
+    for(const {p}of t?queues.get(t.key):[]){
+      const props=t.props.filter(q=>q!==p),triangles=measure(t,props),saving=costs.get(t.key)-triangles;
+      if(!best||saving>best.saving)best={t,p,props,triangles,saving};
+    }
+    if(!best)throw Error(`CITYX TIER 0 pair cannot fit by thinning trees: ${pair.map(t=>t.key).join(' + ')}`);
+    const {p,props,triangles}=best;t.props=props;queues.set(t.key,queues.get(t.key).filter(q=>q.p!==p));
+    removed.set(t.key,(removed.get(t.key)||0)+1);costs.set(t.key,triangles);
+  }
+  return {triangleCap:80000,pairTarget:target,guardedStride:CITYX_TIER0_STRIDE,pairs:pairs.length,
+    maxPairTriangles:Math.max(...pairs.map(([a,b])=>costs.get(a.key)+costs.get(b.key))),
+    thinned:[...removed].map(([key,treesRemoved])=>({key,treesRemoved,triangles:costs.get(key)}))};
+}
 function reliefHeight(detail){
   const cache=new Map(),ease=v=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t);};
   return (x,z)=>{
@@ -47,9 +89,14 @@ function reliefHeight(detail){
     }
     const edge=Math.min(x-CITYX_BOUNDS.minX,CITYX_BOUNDS.maxX-x,z-CITYX_BOUNDS.minZ,CITYX_BOUNDS.maxZ-z);
     const mask=ease((Math.min(wall,street)-CITYX_RELIEF.clearance)/CITYX_RELIEF.fade)*ease((Math.hypot(x,z)-1849)/100)*ease(edge/45)*ease((waterSD(x,z)-18)/30);
-    // Broad, low grassy rises, with no displacement at streets or foundations.
-    const wave=.5+.3*Math.sin(x/20+.6)*Math.cos(z/26-.4)+.2*Math.sin((x+z)/17+1.7);
-    const height=original+CITYX_RELIEF.maxRise*mask*wave;cache.set(key,height);return height;
+    // Broad mounds and swales, sampled by the existing 15 m contact grid.
+    // Retain the old variation as a small layer; swales never cut below the
+    // original terrain, and the clearance mask still owns occupied ground.
+    const tau=2*Math.PI,u=.8*x+.6*z,v=-.6*x+.8*z;
+    const broad=CITYX_RELIEF.broadAmplitude*(1+Math.sin(tau*u/CITYX_RELIEF.broadWavelength[0]+.6)*Math.cos(tau*v/CITYX_RELIEF.broadWavelength[1]-.4));
+    const fine=CITYX_RELIEF.fineAmplitude*(.6*Math.sin(x/20+.6)*Math.cos(z/26-.4)+.4*Math.sin((x+z)/17+1.7));
+    const rise=Math.max(0,Math.min(CITYX_RELIEF.maxRise,broad+fine));
+    const height=original+mask*rise;cache.set(key,height);return height;
   };
 }
 // Minimum caliper width of the convex hull, independent of footprint rotation.
@@ -79,34 +126,58 @@ export function csvLine(s){const out=[];let value='',quoted=false;for(let i=0;i<
 function buffer(){return {position:[],normal:[],uv:[],color:[],aFac:[],aFp:[],index:[]};}
 function vertex(g,p,n,uv,color,fac,fp=[0,0,0,0]){const i=g.position.length/3;g.position.push(...p);g.normal.push(...n);g.uv.push(...uv);g.color.push(...color);g.aFac.push(...fac);g.aFp.push(...fp);return i;}
 function signAllocator(buildings,detail){
-  const fronts=new Map(),cells=new Map(),neighbourhoods=new Map(),sites=Array.from({length:SIGN_CELLS*4},()=>[]);
+  const fronts=new Map(),cells=new Map(),neighbourhoods=new Map(),sites=Array.from({length:SIGN_CELLS*4},()=>new Map());
+  const radius=CITYX_SIGN_CAP.minDistance;
   const count=(map,key,v)=>map.get(key)?.[v]||0;
   const add=(map,key,v)=>{if(!map.has(key))map.set(key,new Uint16Array(SIGN_CELLS*4));map.get(key)[v]++;};
-  const ranked=buildings.map(b=>({b,centre:centroid(b[0]),rank:sha(JSON.stringify(b))})).sort((a,b)=>a.rank.localeCompare(b.rank));
-  for(const {b,centre}of ranked){
-    const front=detail.front(b[0]);front.sign=-1;fronts.set(b,front);
+  const ranked=buildings.map(b=>({b,rank:sha(JSON.stringify(b))})).sort((a,b)=>a.rank.localeCompare(b.rank));
+  for(const {b}of ranked){
+    const front=detail.front(b[0]);front.sign=-1;front.awning=false;fronts.set(b,front);
     const a=b[0][front.edge],q=b[0][(front.edge+1)%b[0].length],length=Math.hypot(q[0]-a[0],q[1]-a[1]);
-    if(![0,1,3,4].includes(b[2])||front.distance>18||length<3||b[5]%5===0)continue;
+    if(![0,1,3,4].includes(b[2])||round(front.distance)>18||length<3)continue;
+    front.awning=true;
+    // A long/rotated building's centre can be far from its visible sign.
+    const centre=[(a[0]+q[0])/2-(q[1]-a[1])/length*.035,(a[1]+q[1])/2+(q[0]-a[0])/length*.035];
+    const sx=Math.floor(centre[0]/radius),sz=Math.floor(centre[1]/radius);
     const bb=bbox(b[0]),keys=[],hoods=new Set();
     for(let x=Math.floor(bb[0]/T);x<=Math.floor(bb[2]/T);x++)for(let z=Math.floor(bb[1]/T);z<=Math.floor(bb[3]/T);z++){
       if(!cityxInBounds((x+.5)*T,(z+.5)*T))continue;keys.push(`${x},${z}`);
       // Every sliding 2x2-cell neighbourhood, including across grid boundaries.
       for(let dx=0;dx<2;dx++)for(let dz=0;dz<2;dz++)hoods.add(`${x-dx},${z-dz}`);
     }
+    // Local same-variant spacing is the primary rule. Try the remaining SIGN
+    // artwork before falling back to an actual awning, never a blank sign.
+    const choices=[];
     for(let j=0;j<sites.length;j++){
-      const variant=(b[5]+j*7)%sites.length;
+      const variant=(b[5]+j*7)%sites.length;let nearby=false;
+      for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)for(const p of sites[variant].get(`${sx+dx},${sz+dz}`)||[]){
+        if(Math.hypot(p[0]-centre[0],p[1]-centre[1])<radius)nearby=true;
+      }
+      if(nearby)continue;
+      const pressure=Math.max(0,...keys.map(k=>count(cells,k,variant)/CITYX_SIGN_CAP.cell),...[...hoods].map(k=>count(neighbourhoods,k,variant)/CITYX_SIGN_CAP.neighbourhood));
+      choices.push({variant,pressure,order:j});
+    }
+    for(const {variant}of choices.sort((a,b)=>a.pressure-b.pressure||a.order-b.order)){
       if(keys.some(k=>count(cells,k,variant)>=CITYX_SIGN_CAP.cell)||[...hoods].some(k=>count(neighbourhoods,k,variant)>=CITYX_SIGN_CAP.neighbourhood))continue;
-      if(sites[variant].some(p=>Math.hypot(p[0]-centre[0],p[1]-centre[1])<CITYX_SIGN_CAP.minDistance))continue;
-      front.sign=variant;keys.forEach(k=>add(cells,k,variant));hoods.forEach(k=>add(neighbourhoods,k,variant));sites[variant].push(centre);break;
+      front.sign=variant;front.awning=false;keys.forEach(k=>add(cells,k,variant));hoods.forEach(k=>add(neighbourhoods,k,variant));
+      const key=`${sx},${sz}`;if(!sites[variant].has(key))sites[variant].set(key,[]);sites[variant].get(key).push(centre);break;
     }
   }
   return fronts;
 }
 function signFace(g,b,front){
-  if(front.sign<0)return;
+  if(front.sign<0&&!front.awning)return;
   const P=b[0],a=P[front.edge],q=P[(front.edge+1)%P.length],L=Math.hypot(q[0]-a[0],q[1]-a[1]);
-  const dx=(q[0]-a[0])/L,dz=(q[1]-a[1])/L,n=[-dz,0,dx],w=Math.min(3.6,L-.5),h=w/4,lo=(L-w)/2,hi=lo+w;
+  const dx=(q[0]-a[0])/L,dz=(q[1]-a[1])/L,n=[-dz,0,dx],w=Math.min(front.awning?4.8:3.6,L-.5),h=w/4,lo=(L-w)/2,hi=lo+w;
   const at=(u,y)=>[a[0]+dx*u+n[0]*.035,y,a[1]+dz*u+n[2]*.035];
+  if(front.awning){
+    const depth=front.alley?.55:.9,drop=.55,length=Math.hypot(depth,drop),normal=[n[0]*drop/length,depth/length,n[2]*drop/length];
+    const point=(u,out,y)=>{const p=at(u,y);p[0]+=n[0]*out;p[2]+=n[2]*out;return p;};
+    const points=[point(lo,0,5.7),point(lo,depth,5.7-drop),point(hi,depth,5.7-drop),point(hi,0,5.7)];
+    const color=linear([0x647d74,0x76848b,0x806e62][b[5]%3]),start=g.position.length/3;
+    points.forEach((p,i)=>vertex(g,p,normal,[[0,0],[0,1],[1,1],[1,0]][i],color,[b[5]&255,5,MOD.D_AWN3,b[5]&255]));
+    g.index.push(start,start+1,start+2,start,start+2,start+3);return;
+  }
   const row=front.sign%4,mod=MOD.SIGN0+Math.floor(front.sign/4),start=g.position.length/3;
   const uv=[[.001,(row+.001)/4],[.999,(row+.001)/4],[.999,(row+.999)/4],[.001,(row+.999)/4]];
   [at(lo,4.95),at(hi,4.95),at(hi,4.95+h),at(lo,4.95+h)].forEach((p,i)=>vertex(g,p,n,uv[i],[255,255,255],[b[5]&255,5,mod,b[5]&255]));
@@ -305,8 +376,9 @@ export async function generate(csvFile,outDir){
   }
   fs.mkdirSync(outDir,{recursive:true});const manifest={version:2,tileSize:T,bounds:CITYX_BOUNDS,coreRadius:1600,
     sources:{csvSha256:sha(raw),inputsSha256:inputHash,rbSha256:sha(RB_B64),osmCityxSha256:sha(JSON.stringify([CITYX_ROADS,CITYX_ALLEYS,CITYX_AREAS]))},roadAudit:{coreTrianglesRetained:coreTotal,coreTrianglesCompared:compared,coreOutsideExtension:coreTotal-compared,extraTriangles:extra,missingCoreTriangles:missing,coreRadius:1600,signallingRadius:1600,outerOSMPieces:CITYX_ROADS.length,roadSeam},
-    buildings:{bandAndExtension:buildings.length,rawAccepted:sourceCount,clipped,minWidth:CITYX_MIN_FOOTPRINT_WIDTH,sliversDropped},signs:{...CITYX_SIGN_CAP,variants:SIGN_CELLS*4,total:[...fronts.values()].filter(f=>f.sign>=0).length},relief:CITYX_RELIEF,alleys:{pieces:CITYX_ALLEYS.length,segments:0,navSegments:0,fronts:0},mall,tiles:[]};
-  const propAssets=createCityxPropAssets();
+    buildings:{bandAndExtension:buildings.length,rawAccepted:sourceCount,clipped,minWidth:CITYX_MIN_FOOTPRINT_WIDTH,sliversDropped},signs:{...CITYX_SIGN_CAP,variants:SIGN_CELLS*4,total:[...fronts.values()].filter(f=>f.sign>=0).length,
+      reassigned:[...fronts].filter(([b,f])=>f.sign>=0&&f.sign!==b[5]%(SIGN_CELLS*4)).length,plainAwnings:[...fronts.values()].filter(f=>f.awning).length},relief:CITYX_RELIEF,alleys:{pieces:CITYX_ALLEYS.length,segments:0,navSegments:0,fronts:0},mall,tiles:[]};
+  const propAssets=createCityxPropAssets(),authored=[],meshCosts=new Map();
   for(const t of [...tiles.values()].sort((a,b)=>a.x-b.x||a.z-b.z)){
     if(Math.hypot((t.x+.5)*T,(t.z+.5)*T)+T*.71<1600)continue;
     t.fronts=[];
@@ -318,16 +390,25 @@ export async function generate(csvFile,outDir){
     const ground=t.meshes.ground;
     for(let i=0;i<3600;i++){
       const x=ground.position[i*3],z=ground.position[i*3+2],step=CITYX_RELIEF.grid;
-      const rise=detail.height(x,z)-groundHeightNoDeck(x,z);if(rise<=.001)continue;
+      const rise=detail.height(x,z)-groundHeightNoDeck(x,z);
       const nx=detail.height(x-step,z)-detail.height(x+step,z),nz=detail.height(x,z-step)-detail.height(x,z+step),ny=step*2,length=Math.hypot(nx,ny,nz);
       ground.normal.splice(i*3,3,nx/length,ny/length,nz/length);
-      // Drier crests break up the meadow's repeated grass texture without
-      // changing the shared surface material or the paved street palette.
-      const dry=Math.min(1,rise/CITYX_RELIEF.maxRise*1.5);
-      ground.color.splice(i*3,3,Math.round(255-8*dry),Math.round(255-18*dry),Math.round(255-43*dry));
+      if(ground.aFac[i*4+2]!==2)continue;
+      // Keep both ends of the road/footprint transition grass-coloured.
+      // Directional slope tint supports the real normals in overhead light;
+      // this is authored vertex colour, with no new shader or draw call.
+      const cover=ground.aFac[i*4]/255,slope=Math.min(1,Math.hypot(nx,nz)/ny*8);
+      const facing=Math.max(0,Math.min(1,(nx*.8+nz*.6)/ny*10));
+      const shade=1-.22*slope-.16*facing,crest=Math.min(1,rise/CITYX_RELIEF.maxRise);
+      ground.color.splice(i*3,3,Math.round((240+15*cover-8*crest)*shade),Math.round((249+6*cover)*shade),Math.round((228+27*cover-12*crest)*shade));
     }
     manifest.alleys.segments+=t.alleys.length;manifest.alleys.navSegments+=t.nav.length;
     let meshTriangles=0,meshBytes=0,meshCalls=0;for(const [k,g]of Object.entries(t.meshes)){const c=cost(g);meshTriangles+=c.triangles;meshBytes+=c.bytes;meshCalls++;t.meshes[k]=pack(g);}
+    meshCosts.set(t.key,{triangles:meshTriangles,bytes:meshBytes,calls:meshCalls});authored.push(t);
+  }
+  manifest.tier0=thinNeighbourProps(authored,meshCosts,propAssets.geometries);
+  for(const t of authored){
+    const {triangles:meshTriangles,bytes:meshBytes,calls:meshCalls}=meshCosts.get(t.key);
     // Instance geometries/matrices included conservatively, shared geometry counted per cell.
     const propCost=cityxPropCost(t.props,propAssets.geometries);const triangles=meshTriangles+propCost.triangles,bytes=meshBytes+propCost.bytes,calls=meshCalls+propCost.calls;
     const tierCosts=[0,1,2,3].map(tier=>{const pc=cityxPropCost(cityxLodRecords(t.props,tier),propAssets.geometries);return {triangles:meshTriangles+pc.triangles,bytes:meshBytes+pc.bytes,calls:meshCalls+pc.calls};});

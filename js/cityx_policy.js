@@ -23,8 +23,8 @@ const PROP_KEEP = Object.freeze([
 // tools/qa/nightfix_budget.mjs; the payload hash prevents applying stale costs
 // to regenerated content. The authored manifest and higher tiers stay intact.
 const TIER0_THIN = Object.freeze({
-  '4,2': Object.freeze({sha256:'a44a4cdcb5f7ae0a83fb95e126f92415036fac2a1c9390414afe787729e85b5d',cost:Object.freeze({triangles:41324,bytes:3126562,calls:9})}),
-  '5,5': Object.freeze({sha256:'623a4d12ed94f6a5505a667b9658725a6f840fff2daea16a7e6cb14b13bd45d9',cost:Object.freeze({triangles:38636,bytes:3045843,calls:9})}),
+  '4,2': Object.freeze({sha256:'1482ab5525d23711b52ff6bb7b50ff01578afb009e927096eddba6c8e662ff50',stride:4,cost:Object.freeze({triangles:42421,bytes:3214356,calls:9})}),
+  '5,5': Object.freeze({sha256:'128cb8923fa3ef8fd05d3929ddc04f997e3dcbbc5478d888fabe03b2aa1aa0f8',stride:4,cost:Object.freeze({triangles:39387,bytes:3106025,calls:9})}),
 });
 const thinCell = tile => tile && TIER0_THIN[tile.key]?.sha256===tile.sha256 ? TIER0_THIN[tile.key] : null;
 export function cityxTileCost(tile,tier) {

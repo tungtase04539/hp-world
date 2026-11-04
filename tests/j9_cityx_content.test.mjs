@@ -78,9 +78,9 @@ test('J9 every authored footprint has at least 2.5 m width after clipping and ro
 });
 
 test('J9 visible SIGN variants obey cell and sliding neighbourhood repeat caps',()=>{
-  const neighbourhoods=new Map(),uniqueSigns=new Map();let total=0;
+  const neighbourhoods=new Map(),uniqueSigns=new Map(),signSites=new Map(),awnings=new Set();let total=0;
   for(const cell of cells){
-    const count=new Uint32Array(SIGN_CELLS*4),drawn=new Uint32Array(SIGN_CELLS*4);
+    const count=new Uint32Array(SIGN_CELLS*4),drawn=new Uint32Array(SIGN_CELLS*4);let awningVertices=0,expectedAwnings=0;
     for(const kind of ['buildings','mall']){
       if(!cell.meshes[kind])continue;const g=unpack(cell.meshes[kind]);
       for(let i=0;i<g.aFac.length/4;i++){
@@ -90,13 +90,22 @@ test('J9 visible SIGN variants obey cell and sliding neighbourhood repeat caps',
         if(k===5&&mod>=MOD.SIGN0&&mod<MOD.SIGN0+SIGN_CELLS){
           const variant=(mod-MOD.SIGN0)*4+Math.floor(g.uv[i*2+1]*4);drawn[variant]++;
         }
+        if(k===5&&mod===MOD.D_AWN3){
+          awningVertices++;
+          assert.ok(g.normal[i*3+1]>60&&g.normal[i*3+1]<125,'fallback is a sloping canopy, not a blank vertical hoarding');
+        }
       }
     }
     cell.fronts.forEach((front,i)=>{
       assert.equal(front.length,5,'front records carry the audited variant (-1 means no sign)');
-      const variant=front[4];if(variant<0)return;
+      const b=cell.buildings[i],P=b[0],a=P[front[0]],q=P[(front[0]+1)%P.length],length=Math.hypot(q[0]-a[0],q[1]-a[1]),id=JSON.stringify(b);
+      const variant=front[4];if(variant<0){
+        if([0,1,3,4].includes(b[2])&&front[3]>=0&&front[3]<=18&&length>=3){expectedAwnings++;awnings.add(id);}
+        return;
+      }
       assert.ok(Number.isInteger(variant)&&variant<20);count[variant]++;total++;
-      const id=JSON.stringify(cell.buildings[i]);uniqueSigns.set(id,variant);
+      uniqueSigns.set(id,variant);
+      signSites.set(id,{variant,x:(a[0]+q[0])/2-(q[1]-a[1])/length*.035,z:(a[1]+q[1])/2+(q[0]-a[0])/length*.035});
       for(let dx=0;dx<2;dx++)for(let dz=0;dz<2;dz++){
         const key=`${cell.x-dx},${cell.z-dz}`;
         if(!neighbourhoods.has(key))neighbourhoods.set(key,new Map());neighbourhoods.get(key).set(id,variant);
@@ -106,6 +115,7 @@ test('J9 visible SIGN variants obey cell and sliding neighbourhood repeat caps',
       assert.ok(count[v]<=4,`${cell.key}: variant ${v} repeats ${count[v]} times`);
       assert.equal(drawn[v],count[v]*4,`${cell.key}: SIGN geometry must agree with the variant records`);
     }
+    assert.equal(awningVertices,expectedAwnings*4,`${cell.key}: every suppressed shop sign needs a plain awning`);
   }
   for(const [key,signs]of neighbourhoods){
     const counts=new Uint32Array(20);for(const variant of signs.values())counts[variant]++;
@@ -113,6 +123,12 @@ test('J9 visible SIGN variants obey cell and sliding neighbourhood repeat caps',
   }
   assert.ok(total>1500,'retain a useful density of generic shops');
   assert.equal(uniqueSigns.size,manifest.signs.total);
+  assert.equal(awnings.size,manifest.signs.plainAwnings);
+  const sites=[...signSites.values()];
+  for(let i=0;i<sites.length;i++)for(let j=i+1;j<sites.length;j++){
+    const a=sites[i],b=sites[j];if(a.variant!==b.variant)continue;
+    assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>=55,`variant ${a.variant} repeats within 55 m of the visible signs`);
+  }
 });
 
 test('J9 empty land has gentle relief and occupied land retains its surface datum',()=>{
@@ -128,7 +144,15 @@ test('J9 empty land has gentle relief and occupied land retains its surface datu
   let checked=0,grounded=0;
   for(const cell of cells){
     const ground=unpack(cell.meshes.ground),baseline=Float32Array.from(ground.position);
-    for(let i=0;i<3600;i++)baseline[i*3+1]=groundHeightNoDeck(baseline[i*3],baseline[i*3+2])+.015;
+    for(let i=0;i<3600;i++){
+      baseline[i*3+1]=groundHeightNoDeck(baseline[i*3],baseline[i*3+2])+.015;
+      const rise=ground.position[i*3+1]-baseline[i*3+1];
+      assert.ok(rise>=-1e-6&&rise<=3.2+1e-6,`${cell.key}: relief rise ${rise} exceeds its bound`);
+      assert.ok([2,3].includes(ground.aFac[i*4+2]),'the base grid uses grass/shore soil, without a concrete halo');
+      if(ground.aFac[i*4+2]===2){
+        assert.ok(ground.color[i*3+1]>=ground.color[i*3]&&ground.color[i*3+1]>=ground.color[i*3+2],'slope/edge tint stays green');
+      }
+    }
     const mesh=position=>({position:{array:position},index:{array:ground.index.slice(0,5400)}});
     const points=[...cell.props.map(p=>p.slice(0,2)),...cell.buildings.flatMap(b=>b[0])].filter(([x,z])=>x>=cell.x*450&&x<(cell.x+1)*450&&z>=cell.z*450&&z<(cell.z+1)*450);
     const before=drain(cityxWalkingLevels({ground:mesh(baseline)},points)).levels;
@@ -145,6 +169,25 @@ test('J9 empty land has gentle relief and occupied land retains its surface datu
     }
   }
   assert.ok(checked>200000&&grounded>100000,'audit all occupied cells, including flat foundation/prop bases');
+});
+
+test('J9 broad relief has measurable height range and slope in each 100 m meadow patch',()=>{
+  const cell=cells.find(t=>t.key==='6,1'),g=unpack(cell.meshes.ground);
+  const mesh={position:{array:g.position},index:{array:g.index.slice(0,5400)}};
+  // Six adjacent patches cover the meadow rather than selecting one summit.
+  // Sample the visible triangles, not the generator's analytic height field.
+  for(const x of [2850,2950])for(const z of [570,670,770]){
+    const points=[];
+    for(let dx=0;dx<=100;dx+=5)for(let dz=0;dz<=100;dz+=5)points.push([x+dx,z+dz]);
+    const h=drain(cityxWalkingLevels({ground:mesh},points)).levels;
+    const range=Math.max(...h)-Math.min(...h);let slope2=0;
+    for(let ix=0;ix<20;ix++)for(let iz=0;iz<20;iz++){
+      const i=ix*21+iz;slope2+=((h[i+21]-h[i])/5)**2+((h[i+1]-h[i])/5)**2;
+    }
+    const rms=Math.sqrt(slope2/400);
+    assert.ok(range>=1.5,`${x},${z}: only ${range} m of relief per 100 m`);
+    assert.ok(rms>=.025,`${x},${z}: RMS slope ${rms} is too flat`);
+  }
 });
 
 test('J9 generated ground contact uses actual grid triangles and releases with the resident cell',()=>{

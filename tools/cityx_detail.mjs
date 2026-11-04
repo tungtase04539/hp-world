@@ -93,9 +93,11 @@ export function tileSurfaces(t,ctx,T=450){
   const g=detailBuffer(),{height,isWater,width}=ctx,x0=t.x*T,z0=t.z*T,bb=[x0,z0,x0+T,z0+T];
   const local=ctx.query(bb,32),areas=ctx.areas.filter(a=>{const b=bbox(a.pts);return b[0]<bb[2]&&b[2]>bb[0]&&b[1]<bb[3]&&b[3]>bb[1];}),at=(s,d,off=0)=>[s.a[0]+s.dx*d-s.dz*off,s.a[1]+s.dz*d+s.dx*off];
   for(let x=x0;x<x0+T;x+=15)for(let z=z0;z<z0+T;z+=15){
-    const P=[[x,z],[x,z+15],[x+15,z+15],[x+15,z]],kind=height(x+7.5,z+7.5)<1?SURFACE.soil:SURFACE.concrete,fac=g.aFac.length;
+    const P=[[x,z],[x,z+15],[x+15,z+15],[x+15,z]],kind=height(x+7.5,z+7.5)<1?SURFACE.soil:SURFACE.grass,fac=g.aFac.length;
     quad(g,P.map(([px,pz])=>[px,height(px,pz)+.015,pz]),kind);
-    if(kind===SURFACE.concrete)P.forEach(([px,pz],i)=>g.aFac[fac+i*4]=ctx.groundBlend(px,pz));
+    // Paved alleys/forecourts are separate authored surfaces. The underlying
+    // field stays grass even where it fades flat beside streets/buildings.
+    if(kind===SURFACE.grass)P.forEach(([px,pz],i)=>g.aFac[fac+i*4]=ctx.groundBlend(px,pz));
   }
   for(const area of areas)for(const indices of ctx.triangulate?.(area.pts)||[]){
     const P=indices.map(i=>area.pts[i]);if(P.some(p=>Math.hypot(...p)<1760))continue;
