@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {cloneCityxMaterial} from './cityx_handoff.js';
 import {MOD} from './facade_atlas.js';
+export const MALL_NIGHT_CLASSIFY=Object.freeze({detailKind:5,doorColor:Object.freeze(new THREE.Color(0x20363c).toArray()),doorTolerance:.003,soffitNormalY:-.7,soffitColor:Object.freeze(new THREE.Color(0xb6b8ad).toArray())});
 export function cityxSurfacePixels(size=512){
   const data=new Uint8Array(size*size*4),cell=size/4;
   const palette=[[148,145,135],[166,133,115],[94,116,73],[138,120,93],[87,91,90],[157,151,138],[179,176,161],[224,218,190]];
@@ -51,28 +52,48 @@ export function createCityxMaterials(fabric){
   facade.customProgramCacheKey=()=>fabric.customProgramCacheKey()+'-cityx-safe-sides-v3';
   const mall=new THREE.MeshLambertMaterial({vertexColors:true,emissive:0xffffff,emissiveIntensity:0});
   mall.onBeforeCompile=s=>{
-    s.vertexShader='attribute vec4 aFac; varying float vMallKind; varying vec2 vMallUV;\n'+s.vertexShader;
-    s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvMallKind=mod(aFac.y,8.);vMallUV=uv;');
-    s.fragmentShader='varying float vMallKind; varying vec2 vMallUV;\n'+s.fragmentShader;
+    s.vertexShader='attribute vec4 aFac; varying float vMallKind; varying float vMallSeed; varying float vMallNormalY; varying vec3 vMallColor; varying vec2 vMallUV;\n'+s.vertexShader;
+    s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvMallKind=mod(aFac.y,8.);vMallSeed=aFac.x;vMallUV=uv;vMallColor=color;vMallNormalY=normalize(mat3(modelMatrix)*normal).y;');
+    const c=MALL_NIGHT_CLASSIFY;
+    s.fragmentShader=`varying float vMallKind; varying float vMallSeed; varying float vMallNormalY; varying vec3 vMallColor; varying vec2 vMallUV;
+      // Quantize the interpolated building seed before hashing: tiny interpolation
+      // errors otherwise turn a single pane into unstable horizontal bands.
+      float mallPaneHash(vec3 p){p=floor(p+.5);return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+      `+s.fragmentShader;
     s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       float mh=mod(vMallUV.y,6.);
       float bay=floor(vMallUV.x+.5),bayU=fract(vMallUV.x+.5);
       float glass=step(.7,mh)*step(mh,4.9)*step(.045,bayU);
       float frame=step(.94,bayU)+step(.92,mh/6.);
+      // Three uploads emissive * emissiveIntensity; daylight remains exactly the old shader.
+      float mallNight=smoothstep(0.,.15,max(emissive.r,max(emissive.g,emissive.b)));
+      vec3 doorDelta=abs(vMallColor-vec3(${c.doorColor.map(v=>v.toFixed(8)).join(',')}));
+      bool mallDoor=abs(vMallKind-${c.detailKind}.0)<.5&&max(doorDelta.r,max(doorDelta.g,doorDelta.b))<=${c.doorTolerance};
+      vec3 soffitDelta=abs(vMallColor-vec3(${c.soffitColor.map(v=>v.toFixed(8)).join(',')}));
+      bool mallSoffit=abs(vMallKind-${c.detailKind}.0)<.5&&vMallNormalY<${c.soffitNormalY}&&max(soffitDelta.r,max(soffitDelta.g,soffitDelta.b))<=${c.doorTolerance};
       if(vMallKind<3.5){
         vec3 glazing=mix(vec3(.12,.22,.25),vec3(.25,.38,.42),smoothstep(0.,18.,vMallUV.y));
+        vec3 nightGlazing=mix(vec3(.006,.011,.017),vec3(.017,.030,.045),smoothstep(0.,18.,vMallUV.y));
+        glazing=mix(glazing,nightGlazing,mallNight);
         diffuseColor.rgb=mix(vec3(.73,.72,.66),glazing,glass);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.39,.43,.42),frame*.5);
         diffuseColor.rgb*=.96+.04*sin(bay*.43);
       }else if(vMallKind<4.5){
         float seam=step(.975,fract(vMallUV.x*.25));diffuseColor.rgb*=.83+.08*sin(vMallUV.x*.14)*sin(vMallUV.y*.1)-seam*.1;
-      }`);
+      }else if(mallDoor){diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.008,.016,.021),mallNight);}`);
     s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
       float floorLevel=floor(vMallUV.y/6.);
-      vec3 floorTone=mix(vec3(.22,.18,.12),vec3(.31,.26,.18),.5+.5*sin(floorLevel*2.1));
-      totalEmissiveRadiance*=vMallKind<3.5?glass*floorTone:vec3(0.);`);
+      float pane=mallPaneHash(vec3(bay,floorLevel,vMallSeed));
+      float tone=mallPaneHash(vec3(bay+7.,floorLevel+2.,vMallSeed));
+      vec3 paneTone=tone<.38?vec3(1.,.82,.60):tone<.73?vec3(1.,.95,.82):vec3(.70,.84,1.);
+      vec3 upperGlow=paneTone*(.04+.04*mallPaneHash(vec3(bay+13.,floorLevel,vMallSeed+11.)))*step(.40,pane);
+      vec3 shopGlow=vec3(.12,.102,.075)*(.88+.18*tone);
+      vec3 paneGlow=floorLevel<.5?shopGlow:upperGlow;
+      vec3 doorGlow=vec3(.11,.085,.056)*(.82+.18*smoothstep(.05,.65,vMallUV.y))*(.95+.05*sin(floor(vMallUV.x*6.)*1.7));
+      vec3 soffitGlow=vec3(.09,.067,.042)*(.85+.35*pow(max(0.,cos(vMallUV.x*18.84956)),8.));
+      totalEmissiveRadiance*=vMallKind<3.5?glass*paneGlow:mallDoor?doorGlow:mallSoffit?soffitGlow:vec3(0.);`);
   };
-  mall.customProgramCacheKey=()=> 'cityx-retail-v3';
+  mall.customProgramCacheKey=()=> 'cityx-retail-v4';
   return {surface,facade,mall,dispose(){surface.dispose();facade.dispose();mall.dispose();surfaceTexture.dispose();}};
 }
 function colored(g,color,glow=0){
