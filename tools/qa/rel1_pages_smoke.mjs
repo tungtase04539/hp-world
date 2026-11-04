@@ -131,9 +131,12 @@ export async function serve(dist, port, { precheck = false } = {}) {
       requests.push({ url: req.url, status, method: req.method, conditional: conditional || null,
         range: req.headers.range || null, cacheControl: res.getHeader('Cache-Control') || null });
       res.writeHead(status);
-      if (req.method === 'HEAD' || [304, 416].includes(status)) res.end();
+      if (req.method === 'HEAD' || [304, 416].includes(status) || stat.size === 0) res.end();
       else fs.createReadStream(file, { start, end }).on('error', () => res.destroy()).pipe(res);
-    } catch (error) { res.writeHead(400); res.end(String(error.message)); }
+    } catch (error) {
+      if (res.headersSent) res.destroy();
+      else { res.writeHead(400); res.end(String(error.message)); }
+    }
   });
   await new Promise((ok, fail) => { server.once('error', fail); server.listen(port, '127.0.0.1', ok); });
   return { requests, close: () => new Promise(ok => { server.closeAllConnections(); server.close(ok); }) };
