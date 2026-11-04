@@ -19,7 +19,7 @@ function silhouetteGeometry(body){
 }
 export function createChessOutlines(bodies,night){
   const viewport={value:new THREE.Vector2(1,1)},pixels={value:1.5};
-  const material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide,depthTest:false,depthWrite:false});material.color.setRGB(.22,.15,.09);
+  const material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide,depthTest:false,depthWrite:false});material.color.setRGB(.286,.195,.117);
   material.onBeforeCompile=shader=>{
     shader.uniforms.outlineViewport=viewport;shader.uniforms.outlinePixels=pixels;shader.uniforms.chessNight=night;
     shader.vertexShader='attribute vec3 outlineNormal; uniform vec2 outlineViewport; uniform float outlinePixels; uniform float chessNight; varying float vChessDark;\n'+shader.vertexShader;
