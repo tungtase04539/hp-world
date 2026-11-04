@@ -4,9 +4,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 const root=process.argv[2]||'/work/evidence/j13cF',checks=[],pairs=[],bounds=[];
+const hostBase=process.argv.includes('--base');
 let functional=true;
 for(const profile of ['pc-t3','portrait-t1','landscape-t1']){
- const s=JSON.parse(fs.readFileSync(path.join(root,'final',profile+'-summary.json')));functional&&=s.pass;
+ const s=JSON.parse(fs.readFileSync(path.join(root,hostBase?'base':'final',(hostBase?'base-':'')+profile+'-summary.json')));functional&&=s.pass;
  for(const c of s.cases){
   for(const p of c.probes){
    if(p.name!=='initial'&&!p.name.startsWith('dark-on-'))continue;
@@ -32,6 +33,6 @@ for(const profile of ['pc-t3','portrait-t1','landscape-t1']){
 }
 const failures=checks.filter(c=>!c.pass),pass=functional&&failures.length===0&&pairs.every(p=>p.luminanceRatio>=2);
 const result={pass,functionalAndRimChecksPass:functional,metric:'dark cell: grazing rim (N.V<=.25); light cell: median raycast whole silhouette / exposed same-cell background; (Lmax+.05)/(Lmin+.05)',wholeSilhouetteDark:{min:Math.min(...checks.filter(c=>c.square==='dark').map(c=>c.whole)),max:Math.max(...checks.filter(c=>c.square==='dark').map(c=>c.whole)),note:'informational; infeasible for a truly dark body'},checks,failures,pairedBodyLuminance:pairs,singleBodyToneBounds:bounds};
-fs.writeFileSync(path.join(root,'contrast-acceptance.json'),JSON.stringify(result,null,2)+'\n');
+fs.writeFileSync(path.join(root,hostBase?'base-contrast-acceptance.json':'contrast-acceptance.json'),JSON.stringify(result,null,2)+'\n');
 console.log(JSON.stringify({pass,functionalAndRimChecksPass:functional,wholeSilhouetteChecks:checks.length,failed:failures.length,failuresBySquare:Object.fromEntries(['dark','light'].map(s=>[s,failures.filter(c=>c.square===s).length]))}));
 if(!pass)process.exitCode=1;

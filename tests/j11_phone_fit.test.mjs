@@ -159,6 +159,14 @@ test('F4: only keyboard hints append a nonbreaking key suffix', () => {
   assert.match(read('js/coach/index.js'),/key&&!isTouch\(\)\?`\u00a0·\u00a0\$\{key\}`:''/);
 });
 
+test('ACT1: portrait coach has one fixed safe position across idle and awake HUD',()=>{
+  const css=read('css/ui3/touch-fit.css').replace(/\/\*[\s\S]*?\*\//g,'');
+  const positions=[...css.matchAll(/top:([^;]+)!important/g)].map(m=>m[1]);
+  assert.deepEqual(positions,['calc(var(--lean-top) + 104px)']);
+  assert.doesNotMatch(css,/transition:\s*top/);
+  assert.doesNotMatch(css,/:has\(#hud:not\(\.lean-idle\)\)/);
+});
+
 test('F7: fishing bag occupies a full-width disclosure below the gear', () => {
   const css=section('css/ui3/act-hobby.css');
   assert.match(css,/\.hobby-fish-grid>\.hobby-sidebar\{flex-direction:column;gap:var\(--space-2\)/);
