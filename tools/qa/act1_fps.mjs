@@ -17,5 +17,9 @@ for(let pair=1;pair<=Number(cli.get('pairs','5'));pair++)for(const profile of ['
     row.sample=await g.pg.evaluate(async duration=>{const {on}=await import('/js/gamehooks.js');return new Promise(resolve=>{let last=performance.now(),start=last;const dt=[];const off=on('rendered',()=>{const now=performance.now();dt.push(now-last);last=now;if(now-start>=duration){off();const sorted=dt.slice().sort((a,b)=>a-b);resolve({fps:dt.length*1000/(now-start),p95:sorted[Math.ceil(dt.length*.95)-1],duration:now-start,frames:dt.length,dt});}});});},Number(cli.get('seconds','20'))*1000);
     Object.assign(row,health(g));console.log(JSON.stringify({...row,sample:{...row.sample,dt:undefined}}));
   }catch(error){row.failure=String(error);throw error;}
-  finally{if(g){Object.assign(row,health(g));await g.close();}row.end=new Date().toISOString();save(output,{runs});}
+  finally{
+    if(g)Object.assign(row,health(g));
+    try{if(g)await g.close();}
+    finally{row.end=new Date().toISOString();save(output,{runs});}
+  }
 }

@@ -1114,3 +1114,29 @@ checks in an environment that actually supplies those inputs. No performance
 conclusions are drawn from CPU Chromium.
 
 STATUS: GO
+
+## ACT1 - host camera follow-up (2026-11-04)
+
+Real RTX 4060 through gpulock, real rAF, phone DPR3 TIER1 / PC TIER3.
+The delayed orbit handoff is replaced with a t0 omega5 blend and framing spring;
+portrait launch6 degrees, PC7.5, portrait restore6. Translation protects the
+rendered subjects after simulation and during restore. Landscape/flight and
+existing camera tests keep their original assertions. Four real dt fixtures and
+3 seeds x7 yaws x20/30/60Hz fail on base and pass after the change.
+Optional item3 stays unfinished: the safe retreat still shrinks the early avatar.
+
+| Revision/device | Cap frames max | Rotation max | Safe launch frames | Kite abs x max | Settle ms max | Restore peak | Avatar ratio min |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| base/portrait | 14 | 8.000 | 1885/1983 | 0.852 | 6278.800 | 6.950 | 0.231 |
+| base/landscape | 0 | 6.000 | 813/905 | 1.325 | 5354.500 | 6.000 | 1.035 |
+| base/pc | 11 | 15.000 | 0/846 | 1.998 | 5764.700 | 10.602 | 1.030 |
+| final/portrait | 0 | 6.000 | 1896/1896 | 0.820 | 6232.000 | 6.000 | 0.281 |
+| final/landscape | 0 | 6.000 | 764/846 | 1.316 | 5543.600 | 6.000 | 1.025 |
+| final/pc | 0 | 7.500 | 0/745 | 3.212 | 5701.400 | 10.600 | 0.932 |
+
+Safety counts apply as a gate to portrait only. See the host report for every
+seed/spot/hour comparison and strict settle failures, including the first
+candidate's night run that drifted just beyond1 degree. Evidence:
+act1-red-complete.log, act1-continuation-green.log, regressions-green.log;
+quality/*-kite-* and quality/flight-* frame sheets. Full tables: C:/Users/Admin/hp-world-work/jobs-out/ACT1/ACT1_REPORT.md.
+Current numeric audit: kite settle portrait/10/square/0.

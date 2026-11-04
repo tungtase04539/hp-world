@@ -38,6 +38,8 @@ Final server 18280; immutable b5304f07 source overlay 18281. The first baseline
 full suite and all core before images were captured before product source edits.
 Later supplementary before probes still used that immutable overlay. Source
 hashes are retained in the chess summaries. Both revisions use identical assets.
+evidence/chess-source-audit.json verifies each captured base/final product hash
+against the immutable base or current worktree bytes.
 The main checkout had only 23 older full GLBs and no lite assets; missing binaries
 were hard-linked from the read-only pages/dist cache after verifying each pinned
 Git storage hash or audio SHA256. This fallback deviates from the requested main
@@ -52,6 +54,9 @@ The subsequent FPS batch stopped after three completed pairs with a connection
 failure; interrupted2-fps.json retains every completed and interrupted run.
 The final probe waits for the asynchronously mounted join button, records UTC
 start/end and preserves browser errors even when a run throws.
+All 20 final runs finish with zero JS/HTTP errors. The PowerShell wrapper returns 1
+with gpulock DEP0190 on stderr; fps-completion.json preserves that wrapper status
+and every run end timestamp. It is not reported as a successful shell exit.
 
 ## Item dispositions
 
@@ -71,6 +76,11 @@ start/end and preserves browser errors even when a run throws.
    threshold was relaxed; omega3/6 trials did not resolve that measurement issue.
    Node coverage: 3 wind seeds x7 yaws x20/30/60Hz plus4 committed RTX dt traces.
    Both the fixed-rate test and real dt replay fail on b5304f07.
+   The first90 RTX launch frames have at most one yaw-velocity sign change.
+   Three final runs have two later sub-.001-degree reversals after frame90 as
+   wind evolves; the unbounded full-launch count is3 in those traces.
+   Item1 is not accepted: square/day/run0 settles at5761.2ms against5453.9ms
+   base (+307.3ms,7.3ms over the unchanged300ms allowance).
 2. **Portrait restore.** The current matched baseline peaks at${fmt(Math.max(...baseKite.filter(r=>r.profile==='portrait').map(r=>r.restorePeak)))} degrees on RTX.
    Touch portrait now caps6 degrees; landscape and PC restore unchanged.
    Translation protects the avatar when the orbit outruns its restored aim.
@@ -98,6 +108,8 @@ start/end and preserves browser errors even when a run throws.
    a1-device-pixel raycast of the actual expanded, double-sided hull, samples the
    lossless PNG and compares linear luminance to2x the dark cell on BOTH colours.
    Coverage/gap gates remain90%/3px. The body and outline budgets are separate.
+   Item5 is not accepted: phone paired median FPS is -5.0803% against the -2%
+   cost gate, despite passing continuity, contrast and rendered geometry budgets.
 6. **Host PNG suite.** Opt-in --gpu uses shared openGame/PW_URL/system Chrome and
    full assets; box defaults remain conditional. Base smoothstep:240/240 contrast
    checks pass. Host base body medians (phone48,40,36; PC47,39,36) define the +/-3
@@ -171,7 +183,7 @@ md+='\n### Rendered piece cost\n\n'+table(['Tier','Base draws/triangles','Final 
 md+='\n### Board framing (unchanged host API v1)\n\n'+framingTable;
 const hud=path.join(OUT,'evidence/kite-hud.json');if(fs.existsSync(hud)){const h=read('evidence/kite-hud.json'),ratios=h.rows.flatMap(r=>r.samples.flatMap(s=>s.texts.map(t=>t.ratio)));md+='\nKite idle strip after its real6-second trigger: opacity.9, real GPU computed\ncontrast minimum '+fmt(Math.min(...ratios),4)+':1 across both themes and4 backgrounds.\n';}
 md+='\n### Final test comparison by name\n\n'+table(['Revision','Tests','Pass','Fail','Skip','TODO'],[tests.base,tests.final].map((r,i)=>[i?'Final':'Base',...['tests','pass','fail','skipped','todo'].map(k=>r.counts[k])]));
-md+='\nInherited exact failure names:\n\n'+tests.base.failures.map(n=>'- `'+n+'`').join('\n')+'\n\nFour A3 cases require absent A3_DESIGN_ROOT/A3_SOURCE_ROOT/A3_LITE_SOURCE_ROOT\nsource fixtures. J5 requires sparse-excluded audit/facade_fp.json. A16a memory is\na TODO. Four N1 pose cases changed skip->pass after verified assets were linked.\nNew failures: '+JSON.stringify(tests.newFailures)+'. Identical full-suite preload\nuses ports18290+2k/18291+2k, localhost18280 and the J10 Wasm flags. No NODE_OPTIONS\npreload is used for the targeted commands. Full/lite diag logs record RTX, zero\nJS errors and no failed GLB requests.\n';
+md+='\nInherited exact failure names:\n\n'+tests.base.failures.map(n=>'- `'+n+'`').join('\n')+'\n\nFour A3 cases require absent A3_DESIGN_ROOT/A3_SOURCE_ROOT/A3_LITE_SOURCE_ROOT\nsource fixtures. J5 requires sparse-excluded audit/facade_fp.json. A16a memory is\na TODO. Four N1 pose cases changed skip->pass after verified assets were linked.\nNew failures: '+JSON.stringify(tests.newFailures)+'. Identical full-suite preload\nuses ports18290+2k/18291+2k, localhost18280 and the J10 Wasm flags. No NODE_OPTIONS\npreload is used for the targeted commands. Full/lite diag logs accepted-diag-full.log and accepted-diag-lite.log record RTX,\nzero JS errors and no failed GLB requests.\n';
 md+='\n## Acceptance audit\n\n'+table(['Check','Pass','Details'],g.failed.map(c=>[c.name,'NO',JSON.stringify(c.details)]));
 md+=`\n${g.checks.length-g.failed.length}/${g.checks.length} numeric checks pass; missing groups: ${JSON.stringify(g.missing)}.\nFPS uses5 fresh-browser AB/BA pairs per device,20s sampled after warmup, Chrome\nvsync/frame-limit disabled and the same QA-only frameDue=true response on both\nrevisions. No product scheduler edit and no other ACT1 heavy work during FPS.\nThe initial pair batch was highly variable and failed; the retained candidate1\nlogs show that limitation. A GPU lock alone does not eliminate host CPU noise.\n\n## Screenshots and visual critique\n\nAll sheets in evidence/quality derive from locked RTX lossless screenshots.\nThe 1x/4x outline crops preserve pixels (4x nearest-neighbour), as do the\nKnight native crops. Full-scene compatibility/Knight contact sheets use JPEG\nto stay below30MB; those presentation views are not pixel measurements.\nBefore is left, final is right.\n\n- *-dark-on-dark/light-crop-1x/4x: six kinds on both cell colours, both tables.\n- *-captures[-day]: three captured pieces per side, slab and HUD.\n- *-knights-10/21 and light-on-dark-crop: dark b8/f6 and light c3 shape/gradient.\n- pc-*-ao: c3/c4/d4 smudge region.\n- *-xiangqi-10/21: Vietnamese labels and landscape pill compatibility.\n- *-kite-* and flight-*: launch0/30/60 plus half-second strip and flight.\n- coach-*: idle/walk/run day/night, unaffected PC/landscape; transition strips.\n- fish-bag-*: reachable commerce panel day/night, full-width bag row.\n- reference-*: actual design asset sheet/HUD beside final game. Exported canvas\n  bitmap backgrounds were unavailable; HUD-only references render their authored\n  geometry and bundled fonts, with missing bitmap placeholders hidden. This is\n  documented in references.json, not substituted game artwork.\n\nSelf-critique: the early portrait retreat still makes the avatar small and the\nkite faint; optional item3 is unfinished. The dark pieces gain a continuous warm\nedge but retain a deliberately graphic rim at phone resolution, less natural\nthan the sculpted wood reference. At the steep seat view the narrow Knight head\nstill reads like a blade in the small PC image; the measured fill reduction does\nnot establish a convincing horse silhouette. Its day silhouette also changes.\nThis artistic limitation remains open. Functional contrast numbers alone do\nnot certify visual beauty; any\nremaining numeric failure below prevents GO.\n\nScreenshot files:\n\n`;
 md+=imageManifest.map(i=>'- ['+path.basename(i.file)+']('+i.file.replaceAll('\\','/')+')').join('\n');
@@ -179,12 +191,13 @@ md+='\n\n## Changed files and commits\n\n```text\n'+execFileSync('git',['diff','
 const cleanup=path.join(OUT,'evidence/cleanup.json');
 const clean=fs.existsSync(cleanup)&&read('evidence/cleanup.json').pass;
 md+='\n## Cleanup\n\n'+(clean?'Exact-PID server/browser checks and raw removal are recorded in evidence/cleanup.json.':'Pending exact-PID process cleanup and raw removal; not yet accepted.')+'\n\n';
-const reason=g.failed.length?g.failed.map(c=>c.name).join('; '):g.missing.length?g.missing.join('; '):tests.newFailures.length?'new regression failure':!clean?'cleanup pending':null;
+const blockers=[...g.failed.map(c=>c.name),...g.missing,...(tests.newFailures.length?['new regression failure']:[]),...(!clean?['cleanup pending']:[])];
+const reason=blockers.length?blockers.join('; '):null;
 md+='STATUS: '+(reason?'NO-GO: '+reason:'GO')+'\n';
 fs.writeFileSync(path.join(OUT,'ACT1_REPORT.md'),md);console.log(JSON.stringify({bytes:Buffer.byteLength(md),status:reason?'NO-GO':'GO',failed:g.failed.length}));
 if(cli.has('docs')){
   const link='C:/Users/Admin/hp-world-work/jobs-out/ACT1/ACT1_REPORT.md';
-  const replaceSection=(file,section)=>{let text=fs.readFileSync(file,'utf8');text=text.split('\n## ACT1 -')[0].trimEnd();fs.writeFileSync(file,text+'\n\n'+section+'\n');};
+  const replaceSection=(file,section)=>{let text=fs.readFileSync(file,'utf8');text=text.split('\n## ACT1 -')[0].trimEnd();fs.writeFileSync(file,text+'\n\n'+section.trimEnd()+'\n');};
   replaceSection('docs/J12b_REPORT.md',`## ACT1 - host camera follow-up (2026-11-04)
 
 Real RTX 4060 through gpulock, real rAF, phone DPR3 TIER1 / PC TIER3.
@@ -225,6 +238,12 @@ in all device/table runs; landscape status is visible and Xiangqi labels unchang
 ${framingTable}
 
 ${table(['Tier','Rendered piece draws/triangles'],read('evidence/final-cost.json').runs.map(r=>[r.tier,r.stats.pieces.calls+'/'+r.stats.pieces.triangles]))}
+${table(['Device','Fresh AB/BA pairs','Paired median FPS change %','Paired median p95 change %'],s.fps.map(r=>[r.profile,r.pairs.length,fmt(r.pairedMedianFPS*100),fmt(r.pairedMedianP95*100)]))}
+FPS gates remain -2% / +5%; the complete paired rows and unsuccessful earlier
+batches stay in the host report and evidence. The measured Knight fill reduction
+does not settle the artistic concern: at the steep seat angle its narrow head
+still reads like a blade, weaker than the authored horse reference.
+
 Red: act1-red-complete.log. Green: ACT1/required regression/full logs in the host
 report; perft and allocation guards retained. j13b child count6->12 above TIER0;
 j13c_materials expected AO multiplier.3->.12 only. Full body bounds unchanged.
