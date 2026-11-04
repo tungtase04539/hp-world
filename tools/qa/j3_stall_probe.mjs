@@ -539,7 +539,7 @@ function report(root, verdictFile) {
 }
 
 async function main() {
-  const A = args(), out = path.resolve(A.get('out', 'C:/Users/Admin/hp-world-work/jobs-out/J3/runs'));
+  const A = args(), out = path.resolve(A.get('out', path.join(os.tmpdir(), 'j3-stall-runs')));
   if (A.has('help')) {
     console.log('J3: --mode matrix|pairs --gpus igpu,dgpu --tiers 1,2,3 --port 18020 --out DIR');
     console.log('Pairs: --toggles textures,shaders,buffers,gc,timers,flush,traceoff --pairs 5 --skip-matrix');
