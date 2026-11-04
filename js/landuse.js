@@ -20,6 +20,205 @@ import { claimsAll } from './claims.js';
 export const LU = LU_META.classes;
 export const LU_GRID = { n: LU_META.n, res: LU_META.res, x0: LU_META.x0, z0: LU_META.z0 };
 
+// A15: thuộc tính SDF của mặt cỏ/lối lát đã gộp. Ba đoạn biên gần tam giác,
+// tính theo mét trong local geometry; không tách mesh, không thêm lượt vẽ.
+// Các cap tam giác lớn được chia CHỈ khi có >3 đoạn biên gần chúng.
+export function grassEdgeAttributes(THREE, geometries, width = 0.75, union = false) {
+  const edgeMap = new Map(), segments = [];
+  // Các quad lối đi chồng 2 cm để kín khe. Weld theo vị trí (không theo UV),
+  // nên đường nối nội bộ không bị nhận lầm thành bó vỉa.
+  const welded = new Map(); let nextKey = 0;
+  const key = (x, z) => {
+    const bx = Math.floor(x / 0.05), bz = Math.floor(z / 0.05);
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+      for (const p of welded.get(`${bx + dx},${bz + dz}`) || []) if (Math.hypot(p.x - x, p.z - z) < 0.035) return p.id;
+    }
+    const cell = `${bx},${bz}`; let list = welded.get(cell);
+    if (!list) welded.set(cell, list = []);
+    const id = nextKey++; list.push({ x, z, id }); return id;
+  };
+  const tops = [];
+  for (const geometry of geometries) {
+    const p = geometry.attributes.position, n = geometry.attributes.normal, ix = geometry.index;
+    for (let t = 0; t < (ix ? ix.count : p.count); t += 3) {
+      const ids = [0, 1, 2].map(k => ix ? ix.getX(t + k) : t + k);
+      if (!ids.every(i => n.getY(i) > 0.9)) continue;
+      const tri = ids.map(i => [p.getX(i), p.getZ(i)]);
+      tops.push(tri);
+      for (let j = 0; j < 3; j++) {
+        const a = tri[j], b = tri[(j + 1) % 3], ka = key(...a), kb = key(...b);
+        if (ka === kb) continue;
+        const ek = ka < kb ? ka + '|' + kb : kb + '|' + ka;
+        const old = edgeMap.get(ek);
+        if (old) old.count++; else edgeMap.set(ek, { a, b, count: 1 });
+      }
+    }
+  }
+  const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const inside = p => tops.some(t => {
+    const a = cross(t[0], t[1], p), b = cross(t[1], t[2], p), c = cross(t[2], t[0], p);
+    return (a >= 0 && b >= 0 && c >= 0) || (a <= 0 && b <= 0 && c <= 0);
+  });
+  for (const e of edgeMap.values()) if (e.count === 1) {
+    if (union) {
+      const dx = e.b[0] - e.a[0], dz = e.b[1] - e.a[1], l = Math.hypot(dx, dz);
+      const x = (e.a[0] + e.b[0]) / 2, z = (e.a[1] + e.b[1]) / 2;
+      if (inside([x - dz / l * 0.05, z + dx / l * 0.05]) && inside([x + dz / l * 0.05, z - dx / l * 0.05])) continue;
+    }
+    segments.push([...e.a, ...e.b]);
+  }
+  // Ghép các đoạn thẳng liên tiếp, giữ góc lõm; ít thuộc tính và ít chia tam giác.
+  for (let i = 0; i < segments.length; i++) {
+    let merged = true;
+    while (merged) {
+      merged = false;
+      const a = segments[i], ax = a[2] - a[0], az = a[3] - a[1], al = Math.hypot(ax, az);
+      for (let j = i + 1; j < segments.length; j++) {
+        const b = segments[j], bx = b[2] - b[0], bz = b[3] - b[1], bl = Math.hypot(bx, bz);
+        if (Math.abs(ax * bz - az * bx) > al * bl * 0.0001) continue;
+        if (Math.hypot(a[2] - b[0], a[3] - b[1]) < 0.04) { a[2] = b[2]; a[3] = b[3]; }
+        else if (Math.hypot(a[2] - b[2], a[3] - b[3]) < 0.04) { a[2] = b[0]; a[3] = b[1]; }
+        else if (Math.hypot(a[0] - b[2], a[1] - b[3]) < 0.04) { a[0] = b[0]; a[1] = b[1]; }
+        else if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.04) { a[0] = b[2]; a[1] = b[3]; }
+        else continue;
+        segments.splice(j, 1); merged = true; break;
+      }
+    }
+  }
+  const dist2 = (p, e) => {
+    const dx = e[2] - e[0], dz = e[3] - e[1], den = dx * dx + dz * dz;
+    const t = den > 0 ? Math.max(0, Math.min(1, ((p[0] - e[0]) * dx + (p[1] - e[1]) * dz) / den)) : 0;
+    return (p[0] - e[0] - t * dx) ** 2 + (p[1] - e[1] - t * dz) ** 2;
+  };
+  // Khoảng cách đoạn ↔ tam giác, kể cả đoạn cắt qua cạnh.
+  const near = (tri, e) => {
+    let d = Math.min(...tri.map(p => dist2(p, e)));
+    const a = e.slice(0, 2), b = e.slice(2);
+    for (let j = 0; j < 3; j++) {
+      const c = tri[j], f = tri[(j + 1) % 3];
+      d = Math.min(d, dist2(a, [...c, ...f]), dist2(b, [...c, ...f]));
+      if (cross(a, b, c) * cross(a, b, f) < 0 && cross(c, f, a) * cross(c, f, b) < 0) return 0;
+    }
+    return d;
+  };
+  let vertices = 0;
+  const result = geometries.map(source => {
+    const g = source.index ? source.toNonIndexed() : source.clone();
+    const names = Object.keys(g.attributes), out = Object.fromEntries(names.map(k => [k, []]));
+    const attrs = [[], [], []], p = g.attributes.position, n = g.attributes.normal;
+    const emit = (v, candidates, depth) => {
+      const tri = v.map(row => [row.position[0], row.position[2]]);
+      const close = candidates.filter(e => near(tri, e) <= (width + 0.25) ** 2);
+      if (close.length > 3 && depth < 8) {
+        // Chia cạnh dài nhất; không cần vòng lặp theo số cạnh ở mỗi pixel.
+        let side = 0, longest = -1;
+        for (let j = 0; j < 3; j++) { const a = tri[j], b = tri[(j + 1) % 3], d = (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2; if (d > longest) { side = j; longest = d; } }
+        const a = v[side], b = v[(side + 1) % 3], c = v[(side + 2) % 3];
+        const mid = Object.fromEntries(names.map(k => [k, a[k].map((x, i) => (x + b[k][i]) * 0.5)]));
+        emit([a, mid, c], close, depth + 1); emit([mid, b, c], close, depth + 1); return;
+      }
+      const centre = [tri.reduce((s, a) => s + a[0], 0) / 3, tri.reduce((s, a) => s + a[1], 0) / 3];
+      close.sort((a, b) => dist2(centre, a) - dist2(centre, b));
+      // Bán kính trên chỉ quyết định chia tam giác, KHÔNG cắt SDF ở 1 m.
+      // fwidth nở theo pixel khi xa: giữ đoạn gần nhất ở cả tam giác phía ngoài
+      // dải fade, thay vì nhảy sang sentinel 1e6 ngay qua đường chéo của cap.
+      // Không đổi số đỉnh/thuộc tính; ba đầu mút lặp nguyên tại mỗi đỉnh tam giác.
+      if (candidates.length && close.length < 3) {
+        const rest = segments.filter(e => !close.includes(e));
+        rest.sort((a, b) => dist2(centre, a) - dist2(centre, b));
+        close.push(...rest.slice(0, 3 - close.length));
+      }
+      for (const row of v) {
+        for (const k of names) out[k].push(...row[k]);
+        for (let k = 0; k < 3; k++) attrs[k].push(...(close[k] || [1e6, 1e6, 1e6 + 1, 1e6]));
+      }
+    };
+    for (let t = 0; t < p.count; t += 3) {
+      const rows = [0, 1, 2].map(j => Object.fromEntries(names.map(k => {
+        const a = g.attributes[k]; return [k, Array.from({ length: a.itemSize }, (_, c) => a.array[(t + j) * a.itemSize + c])];
+      })));
+      emit(rows, n.getY(t) > 0.9 ? segments : [], 0);
+    }
+    for (const k of names) g.setAttribute(k, new THREE.Float32BufferAttribute(out[k], g.attributes[k].itemSize));
+    for (let k = 0; k < 3; k++) g.setAttribute('aGrassEdge' + k, new THREE.Float32BufferAttribute(attrs[k], 4));
+    g.clearGroups(); g.computeBoundingBox(); g.computeBoundingSphere(); vertices += g.attributes.position.count;
+    return g;
+  });
+  return { geometries: result, segments, vertices };
+}
+
+const GRASS_EDGE_PARS = /* glsl */`
+varying vec2 vGrassXZ;
+varying vec4 vGrassEdge0, vGrassEdge1, vGrassEdge2;
+varying float vGrassTop;
+float grassSegment2(vec2 p, vec4 e) {
+  vec2 v = e.zw - e.xy;
+  vec2 q = p - e.xy - v * clamp(dot(p - e.xy, v) / max(dot(v, v), 0.0001), 0.0, 1.0);
+  return dot(q, q);
+}
+`;
+
+export function patchGrassEdges(material, path = false) {
+  const prior = material.onBeforeCompile, priorKey = material.customProgramCacheKey();
+  material.onBeforeCompile = (sh, renderer) => {
+    prior.call(material, sh, renderer);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
+attribute vec4 aGrassEdge0, aGrassEdge1, aGrassEdge2;
+varying vec2 vGrassXZ;
+varying vec4 vGrassEdge0, vGrassEdge1, vGrassEdge2;
+varying float vGrassTop;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+vGrassXZ = position.xz; vGrassTop = step(0.9, normal.y);
+vGrassEdge0 = aGrassEdge0; vGrassEdge1 = aGrassEdge1; vGrassEdge2 = aGrassEdge2;`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + GRASS_EDGE_PARS)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+float grassD = sqrt(min(grassSegment2(vGrassXZ, vGrassEdge0), min(grassSegment2(vGrassXZ, vGrassEdge1), grassSegment2(vGrassXZ, vGrassEdge2))));
+// Nửa dải ~1 pixel theo SDF; epsilon chỉ tránh smoothstep trùng hai đầu.
+float grassAA = max(fwidth(grassD), 0.0001);
+vec3 grassStone = vec3(0.305, 0.292, 0.262);
+${path ? `// Chỉ bó đá 18 cm trên mặt lát; giữ nguyên màu và vân gạch ngoài vùng AA của bó.
+float grassKerb = (1.0 - smoothstep(0.18 - grassAA, 0.18 + grassAA, grassD)) * vGrassTop;
+diffuseColor.rgb = mix(diffuseColor.rgb, grassStone, grassKerb);` : `// Cỏ bớt bão hoà 12%; bó vỉa 18 cm trên slab cao 12 cm có sẵn.
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))), 0.12);
+float grassCover = smoothstep(0.18 - grassAA, 0.93 + grassAA, grassD) * vGrassTop;
+diffuseColor.rgb = mix(grassStone, diffuseColor.rgb, grassCover);`}`);
+  };
+  material.customProgramCacheKey = () => priorKey + '-a15f-edges-' + (path ? 'path' : 'grass');
+  material.extensions = { ...material.extensions, derivatives: true };
+  material.userData.grassEdges = true; material.needsUpdate = true;
+}
+
+// freezeStatic gộp vườn trước khung đầu, giữ material/UV nhưng bỏ tên mesh.
+// Hợp đồng nhận diện: bản đồ cỏ 4 m và đá 2,4 m của garden_lawn/garden_paths,
+// mặt cao 2,12 / 2,15 m. Không đụng các ô dữ liệu hay luật claim của J5.
+export function prepareGrassEdges(THREE, scene) {
+  const groups = new Map();
+  scene.traverse(o => {
+    if (!o.isMesh || o.isInstancedMesh || !o.geometry?.attributes.normal) return;
+    const m = o.material, map = m?.map;
+    if (!m?.isMeshLambertMaterial || m.userData.grassEdges || !map || map.wrapS !== THREE.RepeatWrapping) return;
+    const path = Math.abs(map.repeat.x - 1 / 2.4) < 1e-6 && Math.abs(map.repeat.y - 1 / 2.4) < 1e-6;
+    const grass = map.repeat.x === 0.25 && map.repeat.y === 0.25;
+    if (!grass && !path) return;
+    const p = o.geometry.attributes.position, n = o.geometry.attributes.normal;
+    let top = 0, valid = true;
+    for (let i = 0; i < p.count; i++) if (n.getY(i) > 0.9) {
+      top++; if (Math.abs(p.getY(i) + o.position.y - (path ? 2.15 : 2.12)) > 0.015) { valid = false; break; }
+    }
+    if (!valid || top < 3) return;
+    let group = groups.get(m); if (!group) groups.set(m, group = { path, meshes: [] }); group.meshes.push(o);
+  });
+  let meshes = 0, segments = 0, vertices = 0, originalVertices = 0;
+  for (const [material, group] of groups) {
+    originalVertices += group.meshes.reduce((sum, o) => sum + (o.geometry.index?.count || o.geometry.attributes.position.count), 0);
+    const built = grassEdgeAttributes(THREE, group.meshes.map(o => o.geometry), 0.75, group.path);
+    group.meshes.forEach((o, i) => { const old = o.geometry; o.geometry = built.geometries[i]; old.dispose(); });
+    patchGrassEdges(material, group.path);
+    meshes += group.meshes.length; segments += built.segments.length; vertices += built.vertices;
+  }
+  return { meshes, segments, originalVertices, vertices, extraDrawCalls: 0 };
+}
+
 // ======================= phần THUẦN JS (chạy trong worker + node) =======================
 // bỏ lọc "Up" (byte + byte hàng trên)
 export function luUnfilter(a, n) { for (let i = n; i < a.length; i++) a[i] = (a[i] + a[i - n]) & 255; return a; }
@@ -333,7 +532,7 @@ const LU_PARAMS = {
   6: { // BÃI ĐỖ XE: nhựa sẫm + ố dầu
     ca: [96, 96, 98], ka: [0.65, 0, 0.6], tw: [1, 0, 0, 0], t: [0.9, 1.08, 0], s: [0.7, 1.1, 1, 0] },
   8: { // CỎ công viên: xanh ngả vàng + mảng mòn đất
-    ca: [92, 118, 58], ka: [0.6, 0.8, 0], tw: [0, 1, 0, 0], t: [0.82, 1.12, 0], s: [1, 1, 0, 0],
+    ca: [94, 115, 66], ka: [0.6, 0.8, 0], tw: [0, 1, 0, 0], t: [0.82, 1.12, 0], s: [1, 1, 0, 0],
     cb: [132, 118, 90], pb: [0, 0, 0, 0.7], kb: [0.6, 0, 0, 1], mw: [0.85, 0, 0, 0], md: [0.25, 0, 0, 0], mk: [0.64, 0.8, 0.75] },
   9: { // CỎ DẠI / BỤI / RUỘNG
     ca: [86, 100, 56], ka: [0.55, 0.9, 0], tw: [0, 1, 0, 0], t: [0.75, 1.15, 0], s: [1, 1, 0, 0],
@@ -531,7 +730,8 @@ export function makeGroundSystem(THREE, opt = {}) {
     uLuEdge: { value: opt.edge || 1e6 },
     uLuGrid: { value: new THREE.Vector4(LU_GRID.x0, LU_GRID.z0, LU_GRID.res, n) },
   };
-  const key = 'landuse-v5' + (opt.lite ? '-lite' : '');
+  const key = 'landuse-v6-a15' + (opt.lite ? '-lite' : '');
+  let edgesReady = false;
   function material(mo = {}) {
     const m = new THREE.MeshLambertMaterial({ vertexColors: true });
     if (opt.lite) m.defines = { LU_LITE: '' };
@@ -539,6 +739,10 @@ export function makeGroundSystem(THREE, opt = {}) {
     m.onBeforeCompile = (sh, renderer) => { m.userData.webgl1 = !patch(sh, renderer, uniforms); };
     m.customProgramCacheKey = () => key;
     m.name = 'landuse_ground';
+    m.onBeforeRender = (_renderer, scene) => {
+      if (edgesReady) return;
+      edgesReady = true; stats.grassEdges = prepareGrassEdges(THREE, scene);
+    };
     return m;
   }
   let worker = null, pending = 0;
