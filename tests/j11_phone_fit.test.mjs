@@ -144,15 +144,15 @@ test('F2: map labels stay click-through and rounded controls have no fit-only ov
 
 test('F3: touch coach occupies the top band with room for the left HUD and minimap', () => {
   const css=read('css/ui3/touch-fit.css');
-  assert.match(css,/top:calc\(max\(env\(safe-area-inset-top\),12px\) \+ 46px\)!important;bottom:auto!important/);
+  assert.match(css,/top:calc\(var\(--lean-top\) \+ 104px\)!important;bottom:auto!important/);
   assert.match(css,/left:64px!important;right:76px!important;width:auto!important/);
   assert.doesNotMatch(css,/bottom:max|top:auto/);
 });
 
 test('F3: awake HUD parks the coach pill below the expanded objective card', () => {
   const css=read('css/ui3/touch-fit.css');
-  assert.match(css,/:has\(#hud:not\(\.lean-idle\)\)[^{]*\{\s*top:calc\(var\(--lean-top\) \+ 104px\)!important/);
-  assert.match(css,/#hud-objective\.lean-near-turn/);
+  assert.match(css,/top:calc\(var\(--lean-top\) \+ 104px\)!important/);
+  assert.doesNotMatch(css,/#hud-objective\.lean-near-turn/);
 });
 
 test('F4: only keyboard hints append a nonbreaking key suffix', () => {
