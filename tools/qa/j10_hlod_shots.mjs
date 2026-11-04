@@ -148,7 +148,7 @@ async function perf(){
     const row={id,tier:t,pair,variant:v,at:new Date().toISOString(),scenes:[]};report.runs.push(row);write(file,report);
     const cpu0=cpuTimes(),g=await open(v,t);
     try{
-      row.gpu=g.gpu;row.actualTier=g.tier;await stable(g,10000);
+      row.gpu=g.gpu;row.actualTier=g.tier;row.url=g.pg.url();await stable(g,10000);
       for(const route of routes){
         const start=along(route,800),end=along(route,600),length=Math.hypot(end.x-start.x,end.z-start.z);
         await place(g,start);await stable(g,8000);
@@ -167,13 +167,13 @@ async function perf(){
           finally{off();h.scene.onAfterRender=previous;}
           return s;
         },{start,end,length});
-        row.scenes.push({route:route.id,...measure});write(file,report);
+        row.scenes.push({route:route.id,tier:g.tier,gpu:g.gpu,url:g.pg.url(),camera:{start,end,eyeHeight:1.6},...measure});write(file,report);
       }
       const intervals=row.scenes.flatMap(s=>s.intervals).sort((a,b)=>a-b),mean=intervals.reduce((a,b)=>a+b,0)/intervals.length;
       row.fps=1000/mean;row.p95=intervals[Math.floor(intervals.length*.95)];row.frames=intervals.length;
       row.callsMax=Math.max(...row.scenes.flatMap(s=>s.calls));row.trianglesMax=Math.max(...row.scenes.flatMap(s=>s.triangles));
       const cpu1=cpuTimes();row.hostCpu=100*(1-(cpu1.idle-cpu0.idle)/(cpu1.total-cpu0.total));row.done=true;
-      console.log(JSON.stringify({id,tier:g.tier,gpu:g.gpu,fps:row.fps,p95:row.p95,cpu:row.hostCpu}));
+      console.log(JSON.stringify({id,tier:g.tier,gpu:g.gpu,url:g.pg.url(),camera:row.scenes.map(s=>s.camera),fps:row.fps,p95:row.p95,cpu:row.hostCpu}));
     }catch(e){row.failure=e.stack;throw e;}
     finally{Object.assign(row,evidence(g));write(file,report);await g.close();}
     if(row.errors.length)throw Error(`Browser errors in ${id}`);
@@ -202,7 +202,7 @@ async function identity(){
           rows.push([o.name,o.geometry.drawRange,parts]);
         }
         const table={};
-        for(const row of rows)table[row[0]]=hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(row))));
+        for(const row of rows){if(row[0] in table)throw Error('Duplicate identity mesh name: '+row[0]);table[row[0]]=hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(row))));}
         return {meshes:meshes.length,sha256:hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(rows)))),table,rows};
       });
       row.cityxRequests=g.networkRequests.map(u=>new URL(u).pathname).filter(u=>/\/cityx[/.]|\/cityx_/.test(u));
@@ -247,7 +247,24 @@ async function stationary(){
       });
       const file=`stationary-${d}.png`;await g.pg.screenshot({path:path.join(dir,file)});
       result.frames.push({d,file,...state,mask:variant==='before'?1:state.maskAfter,url:g.pg.url(),...await snap(g)});
-      if(d===600)for(let i=0;i<6;i++){await stable(g,200);const f=`stable-${i}.png`;await g.pg.screenshot({path:path.join(dir,f)});result.stability.push({file:f,crop:state.crop,url:g.pg.url(),...await snap(g)});}
+      if(d===600)for(let i=0;i<6;i++){
+        await stable(g,200);const f=`stable-${i}.png`;await g.pg.screenshot({path:path.join(dir,f)});
+        const traffic=await g.pg.evaluate(()=>{
+          const h=__hp,T=h.THREE,c=h._aerialCam,boxes=[];
+          h.scene.updateMatrixWorld(true);
+          h.scene.traverseVisible(o=>{
+            if(!o.isMesh||!/traffic|vehicle|veh_/.test(o.name+'/'+o.parent?.name))return;
+            if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+            for(let j=0;j<(o.isInstancedMesh?o.count:1);j++){
+              const m=o.matrixWorld.clone();if(o.isInstancedMesh){const i=new T.Matrix4();o.getMatrixAt(j,i);m.multiply(i);}
+              const b=o.geometry.boundingBox.clone().applyMatrix4(m),p=[];
+              for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){const v=new T.Vector3(x,y,z).project(c);if(v.z>0&&v.z<1)p.push([(v.x+1)*640,(1-v.y)*360]);}
+              if(p.length)boxes.push([Math.min(...p.map(v=>v[0]))-2,Math.min(...p.map(v=>v[1]))-2,Math.max(...p.map(v=>v[0]))+2,Math.max(...p.map(v=>v[1]))+2]);
+            }
+          });return boxes;
+        });
+        result.stability.push({file:f,crop:state.crop,traffic,url:g.pg.url(),...await snap(g)});
+      }
       write(`stationary-${variant}.json`,result);
     }
   }finally{Object.assign(result,evidence(g));write(`stationary-${variant}.json`,result);await g.close();}

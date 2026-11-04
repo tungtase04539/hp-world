@@ -51,7 +51,7 @@ async function open(t,time,{cityx=false,rain=false,phone=false,override=false,hl
       document.querySelector('[data-coach="resident.later"]')?.click();
     });
     await g.pg.addStyleTag({content:'body>*:not(#scene){visibility:hidden!important}'});
-    await install(g);log('boot',g,{time,phone,rain,cityx});return g;
+    await install(g);g.pose=await g.pg.evaluate(()=>({eye:__hp.camera.position.toArray(),fov:__hp.camera.fov}));log('boot',g,{time,phone,rain,cityx});return g;
   }catch(e){await g.close();throw e;}
 }
 async function install(g){await g.pg.evaluate(()=>{
@@ -61,10 +61,11 @@ async function install(g){await g.pg.evaluate(()=>{
     if(s.terrain){eye[1]+=h.gh(eye[0],eye[2]);target[1]+=h.gh(target[0],target[2]);}
     const c=new T.PerspectiveCamera(s.fov||62,h.camera.aspect,.1,6000);c.position.fromArray(eye);c.lookAt(...target);c.updateMatrixWorld(true);
     const dx=target[0]-eye[0],dz=target[2]-eye[2],l=Math.hypot(dx,dz)||1;
-    h.teleport(eye[0]-(s.terrain?8*dx/l:0),eye[2]-(s.terrain?8*dz/l:0),0,.05,.1);h.camOcclusion(false);
+    const back=s.back??(s.terrain?8:0);
+    h.teleport(eye[0]-back*dx/l,eye[2]-back*dz/l,0,.05,.1);h.camOcclusion(false);
     h.camera.copy(c);h.camera.updateMatrixWorld(true);h._aerialCam=c;h.player.group.visible=false;
     if(s.terrain){const w=h.scene.getObjectByName('water');if(w)w.visible=false;}
-    return {eye,target,fov:c.fov,aspect:c.aspect,terrain:!!s.terrain};
+    return {eye,target,fov:c.fov,aspect:c.aspect,terrain:!!s.terrain,playerBack:back};
   };
   window.__w1Meta=()=>({tier:h.tier,gpu:h.gpu,url:location.href,camera:{eye:h._aerialCam.position.toArray(),direction:h._aerialCam.getWorldDirection(new T.Vector3()).toArray(),fov:h._aerialCam.fov}});
   window.__w1Drawn=(o,material)=>{
@@ -83,7 +84,7 @@ async function install(g){await g.pg.evaluate(()=>{
       const hits=rc.intersectObjects(objects,false).slice(0,48).map(hit=>{
         const o=hit.object,mat=Array.isArray(o.material)?o.material[hit.face?.materialIndex||0]:o.material;
         let matrix=o.matrixWorld.clone();if(hit.instanceId!==undefined){const m=new T.Matrix4();o.getMatrixAt(hit.instanceId,m);matrix.multiply(m);}
-        return {name:o.name,parent:o.parent?.name,owner:__w1Owner(o),material:mat?.name||mat?.type,instanceId:hit.instanceId??null,position:new T.Vector3().setFromMatrixPosition(matrix).toArray(),point:hit.point.toArray(),radius:Math.hypot(hit.point.x,hit.point.z),distance:hit.distance,visible:o.visible,materialVisible:mat?.visible,drawn:__w1Drawn(o,mat)};
+        return {name:o.name,uuid:o.uuid,parent:o.parent?.name,owner:__w1Owner(o),material:mat?.name||mat?.type,alphaTest:mat?.alphaTest,transparent:mat?.transparent,instanceId:hit.instanceId??null,faceIndex:hit.faceIndex,position:new T.Vector3().setFromMatrixPosition(matrix).toArray(),point:hit.point.toArray(),radius:Math.hypot(hit.point.x,hit.point.z),distance:hit.distance,visible:o.visible,materialVisible:mat?.visible,drawn:__w1Drawn(o,mat)};
       });return {pixel:[x,y],hits,firstDrawn:hits.find(r=>r.drawn)||null};
     })};
   };
@@ -108,7 +109,7 @@ async function install(g){await g.pg.evaluate(()=>{
 async function aim(g,p,wait=6000){g.pose=await g.pg.evaluate(s=>__w1Aim(s),p);await g.pg.waitForTimeout(wait);}
 async function snapshot(g){return g.pg.evaluate(()=>new Promise(resolve=>{
   const h=__hp,previous=h.scene.onAfterRender,rows=[];
-  h.scene.onAfterRender=function(...a){previous.apply(this,a);rows.push({...h.renderer.info.render});if(rows.length===3){h.scene.onAfterRender=previous;const med=k=>rows.map(r=>r[k]).sort((a,b)=>a-b)[1];resolve({...__w1Meta(),render:{calls:med('calls'),triangles:med('triangles'),points:med('points')},renderSource:'median of 3 main-scene onAfterRender, before compositor',cityx:h.cityx?.stats()??null,hlod:h.horizonCity?.stats(),weather:h.weather.rendered,rows});}};
+  h.scene.onAfterRender=function(...a){previous.apply(this,a);rows.push({...h.renderer.info.render});if(rows.length===3){h.scene.onAfterRender=previous;const med=k=>rows.map(r=>r[k]).sort((a,b)=>a-b)[1],rain=h.scene.getObjectByName('weather_rain'),u=rain?.material.uniforms;resolve({...__w1Meta(),render:{calls:med('calls'),triangles:med('triangles'),points:med('points')},renderSource:'median of 3 main-scene onAfterRender, before compositor',cityx:h.cityx?.stats()??null,hlod:h.horizonCity?.stats(),weather:h.weather.rendered,rainParticles:rain?{count:rain.geometry.attributes.position.count,splashCount:Array.from(rain.geometry.attributes.aSplash.array).filter(x=>x>.5).length,center:u.uCenter.value.toArray(),floorBase:u.uFloorBase.value,light:u.uLightColor?.value.toArray(),roofSize:[u.uRoof.value.image.width,u.uRoof.value.image.height]}:null,rows});}};
 }));}
 async function shot(g,name,extra={}){
   const file=`${name}-t${g.tier}-${g.time===21?'night':'day'}.png`;
@@ -119,18 +120,21 @@ async function ridgePoses(g){return g.pg.evaluate(async()=>{
   const ox=(P[0][0]+P[1][0]+P[2][0]+P[11][0])/4,oz=(P[0][1]+P[1][1]+P[2][1]+P[11][1])/4;
   let ux=(P[1][0]-P[0][0]+P[2][0]-P[11][0])/2,uz=(P[1][1]-P[0][1]+P[2][1]-P[11][1])/2;
   const len=Math.hypot(ux,uz);ux/=len;uz/=len;
-  const base=Math.max(...P.map(p=>h.gh(...p))),yr=base+9.9,L=(25.2+4.8)*.56;
+  const {groundHeightNoDeck}=await import('/js/terrain.js');
+  const low=Math.min(...P.map(p=>groundHeightNoDeck(...p))),base=low>.8?Math.min(low,2.6):2,yr=base+9.9,L=(25.2+4.8)*.56;
   const R0=[ox-ux*L/2,yr,oz-uz*L/2],R1=[ox+ux*L/2,yr,oz+uz*L/2],mid=[ox,yr+1.4,oz];
-  return {R0,R1,base,along:{eye:[R1[0]+ux*22,yr+2,R1[2]+uz*22],target:mid,fov:58},oblique:{eye:[ox+(ux-uz)*25/Math.SQRT2,yr+2,oz+(uz+ux)*25/Math.SQRT2],target:mid,fov:58}};
+  const gable=[ox+ux*15,yr,oz+uz*15],ridgeTop=yr+.82;
+  return {R0,R1,gable,ridgeTop,base,along:{eye:[gable[0]+ux*22,ridgeTop+2,gable[2]+uz*22],target:mid,fov:58,back:8},oblique:{eye:[ox+(ux-uz)*25/Math.SQRT2,ridgeTop+2,oz+(uz+ux)*25/Math.SQRT2],target:mid,fov:58,back:8}};
 });}
 async function rainFrames(g,name){
   const frames={shown:[],hidden:[]},w=1280,h=720;
+  try{
   for(let i=0;i<10;i++)for(const show of [true,false]){
     await g.pg.evaluate(show=>{__hp.scene.getObjectByName('weather_rain').material.visible=show;},show);
     await g.pg.waitForTimeout(90);
     frames[show?'shown':'hidden'].push(await sharp(await g.pg.screenshot()).removeAlpha().raw().toBuffer());
   }
-  await g.pg.evaluate(()=>{__hp.scene.getObjectByName('weather_rain').material.visible=true;});
+  }finally{await g.pg.evaluate(()=>{__hp.scene.getObjectByName('weather_rain').material.visible=true;});}
   const med={},lum={};
   for(const [key,arrays]of Object.entries(frames)){
     const rgb=Buffer.alloc(w*h*3),l=new Float32Array(w*h);
@@ -157,6 +161,7 @@ async function rainFrames(g,name){
 async function captures(){
   const report=fs.existsSync(path.join(out,`shots-${variant}.json`))?JSON.parse(fs.readFileSync(path.join(out,`shots-${variant}.json`))):{base,variant,frames:[],runs:[]};
   for(const group of groups)for(const t of tiers)for(const time of group==='yard'?[21]:times){
+    if(A.has('resume')&&report.runs.some(r=>r.group===group&&r.tier===t&&new URL(r.url).searchParams.get('time')===String(time)&&!r.errors?.length&&!r.failedResponses?.length))continue;
     const g=await open(t,time,{cityx:group==='mall',rain:group==='rain',phone:group==='yard'});g.time=time;
     const run={group,tier:g.tier,gpu:g.gpu,url:g.pg.url(),camera:null};
     try{
@@ -179,7 +184,7 @@ async function captures(){
         await aim(g,poses[name]);const row=await shot(g,`rain-${name}`);row.rain=await rainFrames(g,`rain-${name}-t${t}-${time===21?'night':'day'}`);report.frames.push(row);
       }
       save(`shots-${variant}.json`,report);
-    }finally{Object.assign(run,errors(g));report.runs.push(run);save(`shots-${variant}.json`,report);await g.close();}
+    }finally{run.camera=g.pose;Object.assign(run,errors(g));report.runs.push(run);save(`shots-${variant}.json`,report);await g.close();}
     if(run.errors.length||run.failedResponses.length)throw Error(`Browser errors: ${JSON.stringify(run)}`);
   }
 }
@@ -195,10 +200,16 @@ async function slab(){
       }
       await aim(g,poses.south,13200);
       await g.pg.evaluate(()=>{
-        const h=__hp,previous=h.scene.onAfterRender,rows=[],begin=performance.now();window.__w1Slab={rows,done:false};
+        const h=__hp,previous=h.scene.onAfterRender,rows=[],begin=performance.now();window.__w1Slab={rows,captures:[],done:false};
         h.scene.onAfterRender=function(...a){previous.apply(this,a);const now=performance.now();
           const rays=__w1Ray([[780,520],[900,260]]),near=__w1Near(3);
           rows.push({at:now-begin,...__w1Meta(),rays,near});
+          const hit=rays.rays[1].firstDrawn;
+          const signature=hit?`${hit.name}:${hit.instanceId}`:'';
+          if(hit?.distance<8&&signature!==__w1Slab.lastCapture&&__w1Slab.captures.length<4&&!__w1Slab.pending){
+            __w1Slab.lastCapture=signature;
+            __w1Slab.pending=true;setTimeout(()=>{__w1Slab.captures.push({at:now-begin,hit,png:h.renderer.domElement.toDataURL('image/png')});__w1Slab.pending=false;},0);
+          }
           if(now-begin>=60000){h.scene.onAfterRender=previous;__w1Slab.done=true;}
         };
       });
@@ -206,6 +217,11 @@ async function slab(){
       for(let i=0;i<12;i++){await g.pg.waitForTimeout(5000);row.frames.push(await shot(g,`slab-t${t}-order${Number(order)}-${i}`));}
       await g.pg.waitForFunction(()=>__w1Slab.done,null,{timeout:15000});
       row.trace=await g.pg.evaluate(()=>__w1Slab.rows);
+      row.events=await g.pg.evaluate(()=>__w1Slab.captures);
+      for(let i=0;i<row.events.length;i++){
+        const e=row.events[i];e.file=`slab-event-t${t}-order${Number(order)}-${i}.png`;
+        fs.writeFileSync(path.join(dir,e.file),Buffer.from(e.png.split(',')[1],'base64'));delete e.png;
+      }
     }finally{Object.assign(row,errors(g));report.attempts.push(row);save('slab.json',report);await g.close();}
   }
   for(const t of tiers)for(const time of times){
