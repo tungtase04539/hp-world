@@ -2,6 +2,22 @@
   "_doc": "Danh sách CHO PHÉP của bản dựng Cloudflare Pages (tools/build_pages.mjs). Chỉ tệp khớp 'include' mới được chép; mọi tệp ra cũng phải KHÔNG khớp 'deny' (cộng danh sách cấm cứng trong build_pages.mjs) — khớp là TỪ CHỐI dựng. Glob: ** = nhiều cấp thư mục, * = trong một tên, ? = một ký tự. Đo tập tệp thật: node tools/qa/pages_net.mjs (KNOWLEDGE §9).",
   "include": [
     {
+      "glob": "assets/brand/ui3-out/hero-day-720.webp",
+      "why": "A13: 720px derivative of assets/brand/ui3-out/hero-day.webp; original source design/v3/img/heroDay.jpg (SHA256 8160148149442045c2375d58092b1439e89fa3b2ebd7ef6c0c1fdc5d517b2ec3); same owner-approved provenance, docs/brand/ui3-out-art.json; transform tools/recompress_2d.mjs"
+    },
+    {
+      "glob": "assets/brand/ui3-out/hero-night-720.webp",
+      "why": "A13: 720px derivative of assets/brand/ui3-out/hero-night.webp; original source design/v3/img/heroNight.jpg (SHA256 954b18d1be3dd2e0ac439a034f4923fd13cd65381161eb41efbb846de81ccb74); same owner-approved provenance, docs/brand/ui3-out-art.json; transform tools/recompress_2d.mjs"
+    },
+    {
+      "glob": "assets/brand/ui3-out/wall-day-720.webp",
+      "why": "A13: 720px derivative of assets/brand/ui3-out/wall-day.webp; original source design/v3/img/wallA.jpg (SHA256 c74fe4461f8284f9c9e1fb62ed19fccf2ceca7cd2f495685bcbed74951e98aef); same owner-approved provenance, docs/brand/ui3-out-art.json; transform tools/recompress_2d.mjs"
+    },
+    {
+      "glob": "assets/brand/ui3-out/wall-night-720.webp",
+      "why": "A13: 720px derivative of assets/brand/ui3-out/wall-night.webp; original source design/v3/img/wallB.jpg (SHA256 b09ef68ec9bb4d472b55285dfa66e217e5ceec35c30a4ff1cf28bb8195e9bada); same owner-approved provenance, docs/brand/ui3-out-art.json; transform tools/recompress_2d.mjs"
+    },
+    {
       "glob": "assets/brand/ui3-out/hero-day.webp",
       "why": "UI3 owner-approved original design art; docs/brand/ui3-out-art.json provenance"
     },
