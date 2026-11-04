@@ -1,23 +1,69 @@
 // D13b: decoding and terrain preparation never run in the gameplay thread.
 import { groundHeightNoDeck } from './terrain.js';
-self.onmessage = async ({data:m}) => {
+
+// Decoded tile payloads stay in the worker between merges. The main thread only
+// receives the compact merged buffers, so a camera move never briefly exposes
+// a half-built set of individual meshes.
+const tileCache=new Map();
+export async function decodeHorizonTile(m) {
+  const r=await fetch(m.url);if(!r.ok)throw Error(`HLOD ${r.status}`);
+  const packed=await r.arrayBuffer(),magic=new Uint8Array(packed,0,Math.min(2,packed.byteLength));
+  // Some static hosts attach Content-Encoding to .gz; fetch has already
+  // decoded those responses. Accept either transport representation.
+  const b=magic[0]===31&&magic[1]===139?await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():packed;
+  if(b.byteLength<4)throw Error('Invalid HLOD buffer');
+  const n=new DataView(b).getUint32(0,true);
+  if(b.byteLength!==4+n*18||n>2000000)throw Error('Invalid HLOD buffer');
+  const position=new Float32Array(b,4,n*3),cache=new Map(),landmark=new Uint8Array(n);
+  // The baked height is relative to the ground. Mark complete triangles before
+  // terrain elevation is added; hills must not turn ordinary roofs into towers.
+  for(let i=0;i+2<n;i+=3)if(Math.max(position[i*3+1],position[(i+1)*3+1],position[(i+2)*3+1])>=80)landmark.fill(1,i,i+3);
+  for(let i=0;i<n;i++) {
+    const x=position[i*3]+m.x*1000,z=position[i*3+2]+m.z*1000,key=`${Math.round(x)},${Math.round(z)}`;
+    let y=cache.get(key);if(y===undefined){y=Math.max(2,groundHeightNoDeck(x,z));cache.set(key,y);}
+    position[i*3+1]+=y;
+  }
+  const tile={b,n,x:m.x,z:m.z,landmark};tileCache.set(m.key,tile);
+  return tile;
+}
+export async function ensureHorizonTile(m){return tileCache.get(m.key)||await decodeHorizonTile(m);}
+export function clearHorizonTileCache(){tileCache.clear();}
+export function mergeHorizonBuffers(entries){
+  const total=entries.reduce((sum,t)=>sum+(t.landmarksOnly?t.landmark?.reduce((n,v)=>n+(v?1:0),0)||0:t.n),0),b=new ArrayBuffer(4+total*18),view=new DataView(b);
+  view.setUint32(0,total,true);
+  const pos=new Float32Array(b,4,total*3),sourceNormalOffset=4+total*12,sourceColorOffset=4+total*15;
+  const core=new Uint8Array(total);
+  let cursor=0;
+  for(const tile of entries){
+    const srcPos=new Float32Array(tile.b,4,tile.n*3),srcNormal=new Int8Array(tile.b,4+tile.n*12,tile.n*3),srcColor=new Uint8Array(tile.b,4+tile.n*15,tile.n*3);
+    const normal=new Int8Array(b,sourceNormalOffset,total*3),color=new Uint8Array(b,sourceColorOffset,total*3);
+    for(let i=0;i<tile.n;i++){
+      if(tile.landmarksOnly&&!tile.landmark?.[i])continue;
+      pos[cursor*3]=srcPos[i*3]+tile.x*1000;pos[cursor*3+1]=srcPos[i*3+1];pos[cursor*3+2]=srcPos[i*3+2]+tile.z*1000;
+      for(let k=0;k<3;k++){normal[cursor*3+k]=srcNormal[i*3+k];color[cursor*3+k]=srcColor[i*3+k];}
+      core[cursor]=tile.core||tile.landmark?.[i]?1:0;cursor++;
+    }
+  }
+  return {n:total,b,core};
+}
+
+async function onMessage({data:m}) {
   try {
-    if(m.kind==='tile') {
-      const r=await fetch(m.url);if(!r.ok)throw Error(`HLOD ${r.status}`);
-      const packed=await r.arrayBuffer(),magic=new Uint8Array(packed,0,Math.min(2,packed.byteLength));
-      // Some static hosts attach Content-Encoding to .gz; fetch has already
-      // decoded those responses. Accept either transport representation.
-      const b=magic[0]===31&&magic[1]===139?await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():packed;
-      const n=new DataView(b).getUint32(0,true);
-      if(b.byteLength!==4+n*18||n>2000000)throw Error('Invalid HLOD buffer');
-      const position=new Float32Array(b,4,n*3),normal=new Int8Array(b,4+n*12,n*3),color=new Uint8Array(b,4+n*15,n*3);
-      const cache=new Map();
-      for(let i=0;i<n;i++) {
-        const x=position[i*3]+m.x*1000,z=position[i*3+2]+m.z*1000,key=`${Math.round(x)},${Math.round(z)}`;
-        let y=cache.get(key);if(y===undefined){y=Math.max(2,groundHeightNoDeck(x,z));cache.set(key,y);}
-        position[i*3+1]+=y;
-      }
-      self.postMessage({id:m.id,kind:m.kind,x:m.x,z:m.z,b,n},[b]);
+    if(m.kind==='merge') {
+      const entries=m.entries||[],needed=new Set(entries.map(t=>t.key));
+      for(const key of tileCache.keys())if(!needed.has(key))tileCache.delete(key);
+      const decoded=[];
+      for(const entry of entries)decoded.push({...entry,...await ensureHorizonTile(entry)});
+      const buckets=new Map();
+      for(const tile of decoded){const key=tile.group||`r${tile.ring}s${tile.sector}`;let group=buckets.get(key);if(!group)buckets.set(key,group=[]);group.push(tile);}
+      const groups=[],transfer=[];
+      for(const [key,group] of buckets){const merged=mergeHorizonBuffers(group);groups.push({key,ring:group[0].ring,sector:group[0].sector,n:merged.n,b:merged.b,core:merged.core});transfer.push(merged.b,merged.core.buffer);}
+      self.postMessage({id:m.id,kind:'merged',groups,tiles:entries.map(t=>t.key)},transfer);
+    } else if(m.kind==='tile') {
+      // Keep the old single-tile worker contract for diagnostics and external
+      // callers; the runtime uses `merge` above.
+      const {b,n,x,z}=await ensureHorizonTile(m),out=b.slice(0);
+      self.postMessage({id:m.id,kind:m.kind,x,z,b:out,n},[out]);
     } else {
       const r=await fetch(m.url);if(!r.ok)throw Error(`Cover ${r.status}`);
       const im=await createImageBitmap(await r.blob()),canvas=new OffscreenCanvas(im.width,im.height),ctx=canvas.getContext('2d');
@@ -40,5 +86,6 @@ self.onmessage = async ({data:m}) => {
       self.postMessage({id:m.id,kind:m.kind,pos,uv,index},[pos.buffer,uv.buffer,index.buffer]);
       im.close();
     }
-  }catch(e){self.postMessage({id:m.id,error:e.message});}
-};
+  }catch(e){self.postMessage({id:m.id,key:m.kind==='merge'?(m.entries?.find(entry=>entry.key===m.key)?.key||m.key):m.key,error:e.message});}
+}
+if(typeof self!=='undefined') self.onmessage=onMessage;

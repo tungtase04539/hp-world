@@ -1,18 +1,21 @@
 import * as THREE from 'three';
 import { TIER } from './device.js';
 import { ASSET_SRC, ASSETS_SHA } from './assets.js';
-import { horizonTiles, horizonAssetURL, horizonBudget } from './horizon_policy.js';
+import { horizonResidentTiles, horizonLandmarkTiles, horizonAssetURL, horizonBudget, HORIZON_FOG_BAND } from './horizon_policy.js';
 import { mergeHorizonSilhouettes } from './horizon_silhouette.js';
 
 const enabled=new URLSearchParams(globalThis.location?.search||'').get('hlod')!=='0';
-// One persistent terrain/impostor + <=64 building meshes. Lowest ring exists on every tier.
+// One persistent terrain/impostor + <=32 merged ring-sector building meshes.
 export function createHorizonCity(scene,world) {
   const budget=horizonBudget(TIER);
-  const stats={enabled,state:'idle',resident:0,pending:0,bytes:0,errors:[],limit:budget.limit};
-  let manifest,worker,ground,texture,coreMesh,started=false,tick=0,serial=0,inflight=null,wantsCore=false,coreOverview=false;
-  const nightU={value:0},fadeU={value:1},overviewU={value:0};
+  const stats={enabled,state:'idle',resident:0,pending:0,bytes:0,errors:[],limit:budget.limit,drawLimit:32,groups:0,drawCalls:0};
+  let manifest,worker,ground,texture,started=false,tick=0,serial=0,inflight=null,wantsCore=false,coreOverview=false,coreResident=false;
+  const nightU={value:0},fadeU={value:1},overviewU={value:0},tier1U={value:TIER===1?1:0},cameraU={value:new THREE.Vector2()};
   let cityxHandoff=null;
-  const meshes=new Map(),wanted=new Set(),jobs=[],failures=new Map();
+  let groupMeshes=new Map();
+  const wanted=new Set(),jobs=[],failures=new Map();
+  let desiredSignature='',publishedSignature=null,residentEntries=[];
+  const hlodGroup=new THREE.Group();hlodGroup.name='horizon_hlod';if(enabled)scene.add(hlodGroup);
   const overviewHidden=[],coreHidden=[];let overview=false;
   // At multi-kilometre QA/orbit distances, street furniture and tiny facade
   // accessories are subpixel. Keep the real fabric, ground, bridges and trees.
@@ -22,23 +25,42 @@ export function createHorizonCity(scene,world) {
   });
   const variant=budget.variant;
   const url=path=>horizonAssetURL(path,ASSET_SRC,ASSETS_SHA,document.baseURI);
-  const material=new THREE.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4});
+  // One shared palette atlas keeps all ring-sector meshes on one material.
+  // The authored vertex colours remain the source of the skyline appearance;
+  // this atlas adds only a small, stable base tint and no external asset.
+  const atlasData=new Uint8Array([
+    255,255,255,255, 255,248,232,255, 236,244,250,255, 226,230,224,255
+  ]);
+  const baseAtlas=new THREE.DataTexture(atlasData,4,1,THREE.RGBAFormat,THREE.UnsignedByteType);
+  baseAtlas.colorSpace=THREE.SRGBColorSpace;baseAtlas.magFilter=THREE.NearestFilter;baseAtlas.minFilter=THREE.NearestFilter;baseAtlas.needsUpdate=true;
+  const material=new THREE.MeshLambertMaterial({map:baseAtlas,vertexColors:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4});
   const fadeMaterial=(mat,terrain=false,core=false)=>{
     mat.onBeforeCompile=s=>{
       s.uniforms.uHorizonNight=nightU;s.uniforms.uHorizonFade=fadeU;
-      s.uniforms.uHorizonOverview=overviewU;
-      s.vertexShader='varying vec2 vHorizonXZ;\n'+s.vertexShader;
-      s.vertexShader=s.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvHorizonXZ=(modelMatrix*vec4(transformed,1.)).xz;');
-      s.fragmentShader='varying vec2 vHorizonXZ; uniform float uHorizonNight; uniform float uHorizonFade; uniform float uHorizonOverview;\n'+s.fragmentShader;
+      s.uniforms.uHorizonOverview=overviewU;s.uniforms.uHorizonTier1=tier1U;s.uniforms.uHorizonCameraXZ=cameraU;
+      s.vertexShader='attribute float aHorizonCore; varying float vHorizonCore; varying vec2 vHorizonXZ;\n'+s.vertexShader;
+      s.vertexShader=s.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvHorizonXZ=(modelMatrix*vec4(transformed,1.)).xz;\nvHorizonCore=aHorizonCore;');
+      s.fragmentShader='varying float vHorizonCore; varying vec2 vHorizonXZ; uniform float uHorizonNight; uniform float uHorizonFade; uniform float uHorizonOverview; uniform float uHorizonTier1; uniform vec2 uHorizonCameraXZ;\n'+s.fragmentShader;
       if(cityxHandoff){
         s.uniforms.uCityxMask=cityxHandoff.uniform;
         s.fragmentShader=cityxHandoff.glsl+s.fragmentShader;
         s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>','#include <alphatest_fragment>\nif(cityxNoise()<cityxFade(vHorizonXZ))discard;');
       }
       s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>',`#include <alphatest_fragment>
+        // BUILD_RADIUS is centred on the world origin, never the camera.
         float hf=${core?'1.':`smoothstep(${terrain?'1598.,1680.':'1598.,1620.'},length(vHorizonXZ))`};
+        hf=mix(hf,1.,vHorizonCore);
         ${terrain?'hf=mix(hf,1.,uHorizonOverview);':''}
         if(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)>hf*uHorizonFade)discard;`);
+      // Only building detail ends at the tier cut. Keep the textured terrain
+      // and its sparse roof lamps all the way to the physical horizon. Use the
+      // scene's live fog colour, in the same colour space as Three's fog chunk.
+      if(!terrain)s.fragmentShader=s.fragmentShader.replace('#include <fog_fragment>',`#include <fog_fragment>
+        #ifdef USE_FOG
+          float horizonDistance=length(vHorizonXZ-uHorizonCameraXZ);
+          float tierFog=1.-uHorizonTier1*smoothstep(${HORIZON_FOG_BAND.start.toFixed(1)},${HORIZON_FOG_BAND.end.toFixed(1)},horizonDistance)*(1.-vHorizonCore);
+          gl_FragColor.rgb=mix(fogColor,gl_FragColor.rgb,tierFog);
+        #endif`);
       if(!terrain)s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
         vec2 lamp=fract(vHorizonXZ/vec2(19.,23.));
         float point=smoothstep(.92,.97,lamp.x)*smoothstep(.91,.96,lamp.y);
@@ -64,6 +86,60 @@ export function createHorizonCity(scene,world) {
     texture?.dispose();texture=null;manifest=null;inflight=null;jobs.length=0;stats.pending=0;
     retryAt=performance.now()+2000*2**attempts;
   }
+  function updateCoreVisibility(){
+    const replaceCore=wantsCore&&coreResident;
+    if(replaceCore&&!coreOverview){for(const e of coreHidden)e.visible=e.o.visible;for(const e of coreHidden)e.o.visible=false;}
+    else if(!replaceCore&&coreOverview)for(const e of coreHidden)e.o.visible=e.visible;
+    coreOverview=replaceCore;overviewU.value=replaceCore?1:0;stats.coreProxy=replaceCore;
+  }
+  function disposeGroups(groups){
+    for(const mesh of groups.values()){hlodGroup.remove(mesh);mesh.geometry.dispose();}
+  }
+  function swapGroups(message,job){
+    const next=new Map();
+    for(const group of message.groups||[]){
+      const n=group.n,b=group.b;if(!b||!n)continue;
+      const geo=new THREE.BufferGeometry();
+      geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(b,4,n*3),3));
+      geo.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(b,4+n*12,n*3),3,true));
+      const colors=new Uint8Array(b,4+n*15,n*3);
+      geo.setAttribute('color',new THREE.BufferAttribute(colors,3,true));
+      const uv=new Float32Array(n*2);
+      for(let i=0;i<n;i++){
+        const r=colors[i*3],g=colors[i*3+1],bl=colors[i*3+2],slot=r<90&&g<100&&bl<110?3:r>bl+18?1:bl>r+18?2:0;
+        uv[i*2]=(slot+.5)/4;uv[i*2+1]=.5;
+      }
+      geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+      // Flags are literal 0/1, not normalized bytes (1 must stay 1, not 1/255).
+      geo.setAttribute('aHorizonCore',new THREE.BufferAttribute(group.core||new Uint8Array(n),1));
+      geo.computeBoundingSphere();
+      const mesh=new THREE.Mesh(geo,material);mesh.name=`horizon_${group.key}`;
+      mesh.userData.horizonRing=group.ring;mesh.userData.horizonSector=group.sector;mesh.updateMatrixWorld(true);
+      hlodGroup.add(mesh);next.set(group.key,mesh);
+    }
+    disposeGroups(groupMeshes);groupMeshes=next;
+    residentEntries=job?.entries||[];coreResident=residentEntries.some(entry=>entry.core);publishedSignature=job?.signature||'';
+    stats.resident=residentEntries.filter(entry=>!entry.core&&!entry.landmarksOnly).length;
+    stats.landmarkTiles=residentEntries.filter(entry=>entry.landmarksOnly).length;
+    stats.groups=groupMeshes.size;stats.drawCalls=groupMeshes.size;
+    stats.bytes=residentEntries.reduce((sum,entry)=>{
+      const file=entry.core?manifest.core?.file:entry.file;
+      return sum+(manifest.files?.find(f=>f.path===`${variant}/horizon/${file}`)?.bytes||0);
+    },0);
+    updateCoreVisibility();
+  }
+  function entryList(tiles){
+    const entries=tiles.map(t=>({key:t.key,x:t.x,z:t.z,file:t.file,url:url(`${variant}/horizon/${t.file}`),ring:t.ring,sector:t.sector,group:t.group,landmarksOnly:!!t.landmarksOnly}));
+    if(wantsCore&&manifest.core)entries.unshift({key:'core',x:0,z:0,file:manifest.core.file,url:url(`${variant}/horizon/${manifest.core.file}`),ring:0,sector:0,group:'r0s0',core:true});
+    return entries;
+  }
+  function enqueueMerge(entries,fallbackKey='merge'){
+    const signature=entries.map(entry=>`${entry.key}@${entry.group||''}${entry.landmarksOnly?':landmark':''}`).join('|');
+    if(signature===desiredSignature&&signature===publishedSignature&&publishedSignature!==null)return;
+    if(signature!==desiredSignature){desiredSignature=signature;jobs.splice(0,jobs.length,...jobs.filter(job=>job.kind==='terrain'));}
+    const first=entries[0]?.key||fallbackKey,blocked=failures.get(signature)||failures.get(first);
+    if(!jobs.some(job=>job.kind==='merge'&&job.signature===signature)&&inflight?.signature!==signature&&(!blocked||blocked.n<3&&blocked.at<=performance.now()))jobs.push({kind:'merge',key:first,entries,signature});
+  }
   async function start() {
     if(started||!enabled||attempts>=3||performance.now()<retryAt)return;started=true;attempts++;stats.state='loading';
     try {
@@ -76,7 +152,7 @@ export function createHorizonCity(scene,world) {
           if(!ground){startupFailed(m.error);return;}
           if(stats.errors.length<20)stats.errors.push(m.error);
           stats.state=ground?'ready-with-errors':'error';
-          if(job?.key){const n=(failures.get(job.key)?.n||0)+1;failures.set(job.key,{n,at:performance.now()+2000*2**n});}
+          if(job?.key){const failureKey=m.key||job.key,n=(failures.get(failureKey)?.n||0)+1,backoff={n,at:performance.now()+2000*2**n};failures.set(failureKey,backoff);if(job.signature)failures.set(job.signature,backoff);}
           stats.pending=jobs.length;pump();return;
         }
         if(m.kind==='terrain') {
@@ -111,25 +187,20 @@ export function createHorizonCity(scene,world) {
           if(silhouettes.mesh)scene.add(silhouettes.mesh);
           for(const object of silhouettes.remainder){object.castShadow=false;object.receiveShadow=false;object.updateMatrixWorld(true);scene.add(object);}
           stats.sourceSilhouetteMeshes=world.horizonObjects?.length||0;stats.silhouetteMeshes=(silhouettes.mesh?1:0)+silhouettes.remainder.length;
-        } else if(wanted.has(job.key)||(job.key==='core'&&wantsCore)) {
-          const geo=new THREE.BufferGeometry(),n=m.n,b=m.b;
-          geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(b,4,n*3),3));geo.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(b,4+n*12,n*3),3,true));geo.setAttribute('color',new THREE.BufferAttribute(new Uint8Array(b,4+n*15,n*3),3,true));
-          // Separate material identities refresh the per-tile fade uniform on
-          // consecutive draws; all clones still share one compiled program.
-          const isCore=job.key==='core',tileMaterial=material.clone();fadeMaterial(tileMaterial,false,isCore);
-          geo.computeBoundingSphere();const mesh=new THREE.Mesh(geo,tileMaterial);mesh.position.set(m.x*1000,0,m.z*1000);mesh.name=`horizon_${job.key}`;mesh.updateMatrixWorld(true);scene.add(mesh);
-          if(isCore)coreMesh=mesh;else meshes.set(job.key,mesh);
-          const born=performance.now();mesh.onBeforeRender=()=>{fadeU.value=isCore?1:Math.min(1,(performance.now()-born)/900);};
-          stats.bytes+=manifest.files.find(f=>f.path===`${variant}/horizon/${isCore?'core':`${job.x}_${job.z}`}.bin.gz`)?.bytes||0;
+        } else if(m.kind==='merged'&&job?.signature===desiredSignature) {
+          // Build every replacement before removing the old set. The scene
+          // graph therefore observes either complete resident set in a frame;
+          // there is no one-sector hole or per-tile pop while the worker merges.
+          swapGroups(m,job);
         }
-        stats.resident=meshes.size;stats.pending=jobs.length;pump();
+        stats.pending=jobs.length;pump();
       };
       worker.onerror=e=>{
         if(!ground){startupFailed(e.message);return;}
         if(stats.errors.length<20)stats.errors.push(e.message);
         stats.state='ready-with-errors';
         // Replace the failed worker and release its active job for bounded tile retry.
-        if(inflight?.key){const n=(failures.get(inflight.key)?.n||0)+1;failures.set(inflight.key,{n,at:performance.now()+2000*2**n});}
+        if(inflight?.key){const failureKey=inflight.key,n=(failures.get(failureKey)?.n||0)+1,backoff={n,at:performance.now()+2000*2**n};failures.set(failureKey,backoff);if(inflight.signature)failures.set(inflight.signature,backoff);}
         const onmessage=worker.onmessage,onerror=worker.onerror;
         worker.onmessage=null;worker.onerror=null;worker.terminate();inflight=null;
         worker=null;
@@ -143,41 +214,34 @@ export function createHorizonCity(scene,world) {
     }catch(e){startupFailed(e.message);}
   }
   function update(camera,night=0,dt=0) {
+    cameraU.value.set(camera.position.x,camera.position.z);
     cityxHandoff?.setView?.(camera.position,enabled&&manifest&&ground?TIER:-1);
     if(!started&&attempts>0&&attempts<3&&performance.now()>=retryAt)void start();
     if(!manifest||!ground)return;nightU.value=night;
     const distant=camera.position.y>1200;
     wantsCore=distant&&!!manifest.core;
-    const replaceCore=wantsCore&&!!coreMesh;
-    if(replaceCore&&!coreOverview)for(const e of coreHidden)e.visible=e.o.visible;
-    if(replaceCore)for(const e of coreHidden)e.o.visible=false;
-    else if(coreOverview)for(const e of coreHidden)e.o.visible=e.visible;
-    coreOverview=replaceCore;overviewU.value=replaceCore?1:0;stats.coreProxy=replaceCore;
-    if(coreMesh&&!wantsCore){scene.remove(coreMesh);coreMesh.geometry.dispose();coreMesh.material.dispose();coreMesh=null;}
+    updateCoreVisibility();
     if(distant&&!overview)for(const e of overviewHidden)e.visible=e.o.visible;
     if(distant)for(const e of overviewHidden)e.o.visible=false;
     else if(overview)for(const e of overviewHidden)e.o.visible=e.visible;
     overview=distant;stats.overviewCulled=distant?overviewHidden.length:0;
     if(!worker)return;
     tick+=dt;if(tick<.5)return;tick=0;
-    const tiles=horizonTiles(manifest.tiles,camera.position.x,camera.position.z,camera.position.y,TIER);
+    const tiles=horizonResidentTiles(manifest.tiles,camera.position.x,camera.position.z,camera.position.y,TIER);
     wanted.clear();for(const t of tiles)wanted.add(t.key);
-    for(const [key,mesh]of meshes)if(!wanted.has(key)){scene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();meshes.delete(key);}
-    jobs.splice(0,jobs.length,...jobs.filter(j=>j.kind==='terrain'||wanted.has(j.key)||(j.key==='core'&&wantsCore)));
-    if(wantsCore&&!coreMesh&&inflight?.key!=='core'&&!jobs.some(j=>j.key==='core')&&(!failures.has('core')||(failures.get('core').n<3&&failures.get('core').at<=performance.now())))jobs.unshift({kind:'tile',key:'core',x:0,z:0,url:url(`${variant}/horizon/${manifest.core.file}`)});
-    for(const t of tiles){
-      const fail=failures.get(t.key);if(fail&&(fail.n>=3||fail.at>performance.now()))continue;
-      if(!meshes.has(t.key)&&inflight?.key!==t.key&&!jobs.some(j=>j.key===t.key))jobs.push({kind:'tile',key:t.key,x:t.x,z:t.z,url:url(`${variant}/horizon/${t.file}`)});
-    }
-    stats.resident=meshes.size;stats.pending=jobs.length+(inflight?1:0);pump();
+    const landmarks=horizonLandmarkTiles(manifest.tiles,camera.position.x,camera.position.z,TIER,tiles);
+    const entries=entryList([...tiles,...landmarks]),fallbackKey=entries[0]?.key||manifest.tiles[0]?.key||`${manifest.tiles[0]?.x||0}_${manifest.tiles[0]?.z||0}`;
+    enqueueMerge(entries,fallbackKey);
+    stats.resident=residentEntries.filter(entry=>!entry.core&&!entry.landmarksOnly).length;stats.pending=jobs.length+(inflight?1:0);pump();
   }
   function setCityxHandoff(value){
     cityxHandoff=value;
-    for(const mat of [material,ground?.material,coreMesh?.material,...[...meshes.values()].map(m=>m.material)])if(mat)mat.needsUpdate=true;
+    for(const mat of [material,ground?.material])if(mat)mat.needsUpdate=true;
   }
   return {start,update,setCityxHandoff,stats:()=>({...stats,
-    geometryBytes:[...meshes.values(),...(coreMesh?[coreMesh]:[])].reduce((s,m)=>s+m.geometry.attributes.position.count*18,0),
+    geometryBytes:[...groupMeshes.values()].reduce((s,m)=>s+m.geometry.attributes.position.count*18,0),
     terrainGeometryBytes:ground?[...Object.values(ground.geometry.attributes),ground.geometry.index].reduce((s,a)=>s+a.array.byteLength,0):0,
     textureBytesEstimate:texture?.image?.width?texture.image.width*texture.image.height*4*4/3:0,
+    baseAtlas:'horizon-palette-v1',baseAtlasBytes:atlasData.byteLength,
     terrainTriangles:ground?.geometry.index.count/3||0}),get ready(){return !!ground;}};
 }
