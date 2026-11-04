@@ -10829,3 +10829,8 @@ CITYX dùng lưới 450 m; cờ URL `cityx=1` mới bật. `js/cityx_policy.js` 
 - Deliver only two gzip blobs through the shared out-assets MANIFEST, source_job ASSET1-D1 and A8 replaces_sha256. NEEDS_MESHOPT.txt names both paths. No gltfpack installation, assets-storage commit or ASSETS_SHA change: A20 owns packing and storage. Keep build/lechan as the two-entry re-run folder. Night intensity remains520 cd pending independent photometry.
 
 - ASSET1-C1 short-name follow-up: probe individual uppercase short tokens only for explicitly leading-name denylist patterns (LG/AIA/ILA/EMS). Preserve the original whole-string MB rule, so memory-unit prose such as `64 MB texture budget` remains ordinary text. The regression covers both blocked short sign names and this unit collision; final context scan remains zero hits and zero stale exemptions.
+
+## ASSET1-C6 - rendered sign contrast (2026-11-05)
+
+- RTX4060 crops show the shipping sign at 2.60/2.63:1 at night for TIER1/3. Change only its two colour arguments to black/white; the served-response probe measures 3.50/3.55:1 at night and 11.12/11.43:1 by day. The Thai restaurant sign passes unchanged. Scope proof permits only this exact two-colour substitution besides the C5 comments.
+- Even maximum black/white input gives ATM TIER3 only 4.18:1 day and 2.29:1 night; hospital night is 2.20:1. These are non-emissive MeshLambert sign helpers in world.js. More colour changes cannot supply the missing light. Material/lighting changes exceed ASSET1's colour-only permission and belong to WORLD1; foliage also occludes part of the hospital label (A9/J5S). Preserve those signs and retain the maximum-contrast probe as the owner handoff.
