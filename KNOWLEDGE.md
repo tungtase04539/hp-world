@@ -2202,6 +2202,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-11-04 REL1 — import worker trên Pages:** `workerImportSpecifiers` trong `js/lm/idle_build.js` quét token static import/export, bỏ chuỗi/template/comment/regex và dynamic import/import.meta; `moduleURL` thay đúng khoảng specifier, giữ device substitution. Regression đối chiếu esbuild 0.28.2 trên 69 tệp closure cả nguồn và release minify; glob tổng hợp của dynamic import được kiểm riêng. Ba subset Be Vietnam Pro 700 giữ nguyên. Node worker + A11 budget đạt; GPU Pages đang chờ khóa dùng chung, chưa có số đo latency/parity. `tools/qa/rel1_pages_smoke.mjs` dựng QA bằng waiver khớp nguyên văn, kiểm byte/GLB parts, marker qa:true/releasable:false dưới jobs-out/REL1/tmp; qa-base đã dựng bằng tools nền, không dựng lại. Kết quả cuối ở jobs-out/REL1/REL1_REPORT.md.
+
 - **2026-10-31 J2F — kiểm trên host (Claude), bản gộp vào noibo:** (1) **F3 KHÔNG nhận câu SQL gộp.** Trên Postgres 17 thật
   (container không mạng, test container chỉ chung loopback) `server/test/j2_hello_final_lock_pg.test.js`: SELECT gộp
   (CTE `FOR UPDATE` + aggregate sanctions) cho WELCOME dù ban có hạn đã commit trong lúc chờ khoá (INSERT sanctions giữ
