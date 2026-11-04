@@ -208,7 +208,36 @@ export async function flushRows(db, rows, now = Date.now(), batches = null) {
         if (changed) await q.query('UPDATE persist_flush_watermarks SET sequence = $2, missing = $3::jsonb WHERE writer_id = $1',
           [writerId, newest, JSON.stringify([...missing].sort((left, right) => left - right))]);
       }
-      rows = mergePersistRows(batches.filter((batch) => fresh.has(batch)).flatMap((batch) => batch.rows), now);
+      const positions = new Map();
+      for (const batch of batches) {
+        if (!fresh.has(batch)) continue;
+        for (const row of batch.rows) {
+          if (row.x === undefined) continue;
+          const key = `${batch.writerId}/${row.accountId}`;
+          const previous = positions.get(key);
+          if (!previous || previous.sequence < batch.sequence) {
+            positions.set(key, { writer: batch.writerId, account: row.accountId, sequence: batch.sequence });
+          }
+        }
+      }
+      const acceptedPositions = new Set();
+      if (positions.size) {
+        const accepted = await q.query(`INSERT INTO persist_position_watermarks AS existing (writer_id, account_id, sequence)
+          SELECT v.writer, v.account, v.sequence FROM jsonb_to_recordset($1::jsonb)
+            AS v(writer uuid, account uuid, sequence bigint)
+            JOIN accounts a ON a.id = v.account AND a.status <> 'deleted'
+          ON CONFLICT (writer_id, account_id) DO UPDATE SET sequence = EXCLUDED.sequence
+            WHERE existing.sequence < EXCLUDED.sequence
+          RETURNING writer_id, account_id`, [JSON.stringify([...positions.values()])]);
+        for (const item of accepted.rows) acceptedPositions.add(`${item.writer_id}/${item.account_id}`);
+      }
+      rows = mergePersistRows(batches.filter((batch) => fresh.has(batch)).flatMap((batch) => batch.rows.map((row) => {
+        if (row.x === undefined) return row;
+        const key = `${batch.writerId}/${row.accountId}`;
+        if (acceptedPositions.has(key) && positions.get(key).sequence === batch.sequence) return row;
+        const { x, z, y, yaw, cell, ...rest } = row;
+        return rest;
+      })), now);
     }
     const pos = rows.filter((r) => r.x !== undefined);
     const play = rows.filter((r) => r.play >= 1 || (Number(r.idle ?? r.idle_seconds) || 0) >= 1);

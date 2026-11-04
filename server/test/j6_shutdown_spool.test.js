@@ -209,8 +209,17 @@ test('a repaired earlier spool batch can be replayed after a later batch without
   const persistence = await import('../src/game/persist.js');
   assert.equal(typeof persistence.writePersistSpool, 'function', 'durable replay API exists');
   const account = await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id');
+  await db.query(`INSERT INTO characters (account_id,nickname,discriminator,display_name)
+    VALUES ($1,'Fixture',1,'Fixture')`, [account.id]);
+  const other = await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id');
+  await db.query(`INSERT INTO characters (account_id,nickname,discriminator,display_name)
+    VALUES ($1,'Other',2,'Other')`, [other.id]);
   const writerId = crypto.randomUUID();
-  const batch = (sequence, play) => ({ writerId, sequence, rows: [{ accountId: account.id, day: '2026-10-28', play, idle: 0 }] });
+  const batch = (sequence, play) => ({ writerId, sequence, rows: [
+    { accountId: account.id, day: '2026-10-28', play, idle: 0, x: sequence, z: 0, y: 0, yaw: 0, cell: null },
+    ...(sequence === 1 ? [{ accountId: other.id, day: '2026-10-28', play: 0, idle: 0,
+      x: 3, z: 0, y: 0, yaw: 0, cell: null }] : []),
+  ] });
   persistence.writePersistSpool(state.data, [batch(2, 7)]);
   await persistence.replayPersistSpool(db, state.data, nullLogger);
   for (let repeat = 0; repeat < 2; repeat++) {
@@ -218,6 +227,8 @@ test('a repaired earlier spool batch can be replayed after a later batch without
     await persistence.replayPersistSpool(db, state.data, nullLogger);
   }
   assert.equal(Number((await db.one('SELECT play_seconds FROM accounts WHERE id=$1', [account.id])).play_seconds), 17);
+  assert.equal((await db.one('SELECT pos_x FROM characters WHERE account_id=$1', [account.id])).pos_x, 2);
+  assert.equal((await db.one('SELECT pos_x FROM characters WHERE account_id=$1', [other.id])).pos_x, 3);
 });
 
 test('a fully fsynced temporary spool survives a publication collision and is replayed', async (t) => {

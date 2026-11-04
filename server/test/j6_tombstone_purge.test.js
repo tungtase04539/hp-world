@@ -39,6 +39,8 @@ test('tombstone retention is opt-in; legal holds survive and foreign-key dependa
   await db.query(`INSERT INTO sanctions (account_id, kind, revoked_at) VALUES ($1, 'mute', now())`, [old]);
   await db.query(`INSERT INTO deletion_requests (account_id, status, done_at) VALUES ($1, 'done', now())`, [old]);
   await db.query(`INSERT INTO playtime_daily (account_id, day, seconds) VALUES ($1, current_date, 10)`, [old]);
+  await db.query(`INSERT INTO persist_position_watermarks (writer_id, account_id, sequence)
+    VALUES (gen_random_uuid(), $1, 1)`, [old]);
   await db.exec(`CREATE TABLE j6_future_account_dependency (account_id uuid REFERENCES accounts(id) ON DELETE CASCADE)`);
   await db.query('INSERT INTO j6_future_account_dependency VALUES ($1)', [old]);
 
