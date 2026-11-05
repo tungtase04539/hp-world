@@ -75,7 +75,7 @@ const BASE = {
     [null,"function bikeWheel(","61fdf47ec6bd522e810fd81f134845647c5d4aa3592aa212535ff3cae8d580ee"],
     ["export const BIKE_TYPES","export function motorbikeGeometry(","36de3c10eda2e366c4102847428ff9515805c7ec09ca2db404bf4592e1488f7e"],
     ["export function riderContacts(","// m\u1eb7t c\u1eaft th\u00e2n (","1caf59df928a08a6faa0490fed3c645ed40c8d8e9de14822ff127adbefd9f780"],
-    ["// LOD XA \u00f4 t\u00f4:",null,"1ecd67e44847973943514bf49b6064d1ca47ae59feb90c789a5fc8477eb89b1f"],
+    ["// LOD XA \u00f4 t\u00f4:",null,"98576652d9897f7bdd39f24ab134571d251f541c21410ef663fae00422e9b5a5"],
     ["  if (rider === 'ride') {\n    person(","  const g = K.build();\n  g.userData.shadow = [0.42","84cadff35356b1899220c1615c637c57d7332117f60cba99cc7dfb6450cb0ce0"],
   ],
   "low": {

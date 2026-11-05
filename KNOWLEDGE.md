@@ -11053,3 +11053,13 @@ CITYX dùng lưới 450 m; cờ URL `cityx=1` mới bật. `js/cityx_policy.js` 
 - Đã viết 20 hồ sơ, 600 câu thường ngày, 240 câu quan hệ và 80 câu quà; tổng 920 câu.
 - `content/v2/npc/_voice_G13a2.json` xuất mỗi câu có giọng đúng một lần kèm tệp, người nói, vai giọng và dữ liệu thoại; sinh lại sau khi đổi nội dung.
 - Giữ nguyên id NPC theo bảng chung, id câu dạng `<npc_id>.dNN`, `.rNN`, `.gNN`; mỗi câu giữ đúng line object và `estSec = Math.max(1, Math.round([...vi].length / 15 * 10) / 10)`.
+
+## X0a (2026-11-05)
+
+- Chọn three 0.186.1 / REVISION186: missing/removed exports hòa các ứng viên, latest patch; tuổi r187 chưa có timestamp, host xác nhận. Build module/core cùng đường lib/three.module.js. KTX2Loader/basis Apache chỉ vendor; SkeletonUtils transitive cần host review.
+- Chunk/API: vColor vec4 (color_*), Clock→Timer, PCFSoftShadowMap→PCF, copyTextureToTexture đổi order/mip, updateRanges public; post emissivemap/ShaderLib/basic/dashed/points/sprite và tonemapping guard r186. Shader targets đều tồn tại nhưng type/signature lỗi chỉ boot bắt được. Native skinning thay skinGL1. Vendor Sphere sin/Extrude endpoint/Earcut inclusive giữ geometry pin.
+- Hunk applied theo owner: free=39, PERF1F=13, E3b+E15=1, E15+ASSET1F=1, E8=5, E7=34; deferred=1 (device F4F). Xem docs/gfx/X0a_migration.json và X0a_API_CHANGES.md.
+- Bỏ GLSL1 variants, lookup/NPOT/luminance/derivatives/landuse/lake fallback; main chỉ probe WebGL2 trên canvas tạm, loseContext giữ; message Việt rồi Anh không emoji. Device.js không sửa, manifest deferred. Silent traps occlusion/assets/trees chuyển hành vi WebGL2, A2C theo samples.
+- SPLIT_OK_REV186 vì ImageBitmap RGBA8 vẫn texStorage2D→state.texSubImage2D; cần GPU hitch check. _updateRange→updateRanges với object range tái dùng, không per-frame allocation. copyTextureToTexture(source,dest,null,offset,0,destMip) giữ staging mip0.
+- Sau rebase: node tools/gfx/apply_migration.mjs --tree <tree> --group <owner> --check/--apply (vendor trước; deferred/lib không áp); node tools/gfx/patch_audit.mjs --three lib/three.module.js; node --test tests/gfx_patch_audit.test.mjs; shooter --audit + x0a_compare. Exact anchor thiếu/trùng là conflict.
+- Parity hiện 6/96 cặp, 5 vượt, 90 thiếu; max mean/p95=32.992/48.228. Noise lớn, baseline resume, T3 MSAA4/asset-lite alias nên phải đo lại; không look-neutral, không perf claim. Report docs/X0a_REPORT.md, handoff docs/gfx/X0a_HANDOFF.md. REL1 và A6 mock còn blocker, final full suite sau copy fix/diag chưa đóng.

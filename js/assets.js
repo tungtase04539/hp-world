@@ -487,15 +487,15 @@ function queueReveal(roots, onDone) {
 // tham số (bỏ qua lần đẩy điểm ảnh bằng cách tạm thay state.texSubImage2D), rồi mỗi khung đẩy 1 DẢI ~6 MB hàng ảnh bằng
 // texSubImage2D(…, x, y, w, h, …, ImageBitmap) + UNPACK_SKIP_ROWS (WebGL2 cho phép chọn hình chữ nhật con của
 // TexImageSource), dải cuối → generateMipmap. Model vẫn ở layer ẩn tới khi đủ dải → không ai thấy texture dở dang.
-// Chỉ ảnh flipY=false RGBA8 (mọi texture GLTF); còn lại / WebGL1 → initTexture nguyên khối như cũ.
+// Chỉ ảnh flipY=false RGBA8 (mọi texture GLTF); còn lại → initTexture nguyên khối như cũ.
 const STRIP_BYTES = 6 * 1024 * 1024;
 let _strip = null;
-// beginSplit chặn state.texSubImage2D (nội bộ riêng của three r160) trong lúc initTexture — bản three khác: dùng đường
+// beginSplit chặn state.texSubImage2D (nội bộ riêng đã kiểm với three r186) trong lúc initTexture — bản three khác: dùng đường
 // tải nguyên khối cũ cho chắc (phản biện W2-F), kiểm lại chi tiết initTexture/texSubImage2D trước khi nới REVISION.
-const SPLIT_OK_REV = REVISION === '160';
+const SPLIT_OK_REV = REVISION === '186';
 function canSplit(t) {
   const im = t.image;
-  return !!(SPLIT_OK_REV && _renderer && _renderer.capabilities.isWebGL2 && im && typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap
+  return !!(SPLIT_OK_REV && _renderer && im && typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap
     && im.width <= _renderer.capabilities.maxTextureSize && im.height <= _renderer.capabilities.maxTextureSize
     && !t.flipY && t.format === RGBAFormat && t.type === UnsignedByteType && !t.isCompressedTexture && !(t.mipmaps && t.mipmaps.length));
 }

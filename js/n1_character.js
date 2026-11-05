@@ -77,21 +77,6 @@ export function cloneN1(src) {
   });
   return dst;
 }
-function skinGL1(m, bones) {
-  const size = Math.max(4, Math.ceil(Math.sqrt(bones * 4) / 4) * 4);
-  m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <skinning_pars_vertex>', `
-    #ifdef USE_SKINNING
-    uniform mat4 bindMatrix; uniform mat4 bindMatrixInverse;
-    uniform highp sampler2D boneTexture;
-    mat4 getBoneMatrix(const in float i) {
-      float j=i*4.0, x=mod(j,${size}.0), y=(floor(j/${size}.0)+0.5)/${size}.0;
-      return mat4(texture2D(boneTexture,vec2((x+0.5)/${size}.0,y)),texture2D(boneTexture,vec2((x+1.5)/${size}.0,y)),
-        texture2D(boneTexture,vec2((x+2.5)/${size}.0,y)),texture2D(boneTexture,vec2((x+3.5)/${size}.0,y)));
-    }
-    #endif`); };
-  m.customProgramCacheKey = () => `n1-skin-${size}`;
-  return m;
-}
 function loadTemplate(gender, lite, costume = null, split = false, worn = false) {
   // The seam-compatible profile has full topology. Bare lite actors keep the
   // legacy 14.9k body; acquire the profile only when clothing needs its seams.
@@ -123,16 +108,15 @@ function loadTemplate(gender, lite, costume = null, split = false, worn = false)
       const mats = new Map();
       gltf.scene.traverse((o) => {
         if (!o.isMesh) return;
-        const bones = (split ? gltf.scene.userData.n2Split.boneNames.length : o.skeleton?.bones.length) || 24;
         const convert = (m) => {
           if (mats.has(m)) return mats.get(m);
           const out = TIER <= 1 ? new THREE.MeshLambertMaterial({ color: m.color, map: m.map,
             alphaTest: m.alphaTest, side: m.side, transparent: m.transparent, depthWrite: m.depthWrite }) : m;
           actorMaterial(out);
-          skinGL1(out, bones); mats.set(m, out); return out;
+          mats.set(m, out); return out;
         };
         o.material = Array.isArray(o.material) ? o.material.map(convert) : convert(o.material);
-        o.customDepthMaterial = skinGL1(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), bones);
+        o.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
         o.receiveShadow = TIER >= 2;
       });
       return gltf;

@@ -109,7 +109,6 @@ export function guardCellPalette(kept, THREE) {
 // khung không sáng, ~30% ô kính tối (phòng tắt đèn). Mặt ngang (nóc hộp) giữ màu đặc.
 const GLASS_MUL = 1.6, GLASS_FH = 3.3, GLASS_Y0 = 5.9, GLASS_YT = 5.5;
 export function applyCellGlass(m) {
-  m.extensions = Object.assign({}, m.extensions, { derivatives: true });   // fwidth ở WebGL1
   m.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vHpW;')

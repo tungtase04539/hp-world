@@ -342,14 +342,14 @@ function patchGreen(sh, depth, px) {
   sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', greenMap(px));
   if (depth) return;
   sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', `#if defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR )
-  vColor = vec3( 1.0 );
+  vColor = vec4( 1.0 );
 #endif
 #ifdef USE_COLOR
-  vColor *= color;
+  vColor.rgb *= color;
 #endif
 #ifdef USE_INSTANCING_COLOR
-  if ( aPart < 0.5 ) vColor *= instanceColor.xyz;
-  else if ( aPart > 1.5 ) { float hh = fract( sin( dot( instanceMatrix[3].xz, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); vColor *= mix( vec3( 0.84, 0.9, 0.86 ), vec3( 1.1, 1.06, 0.92 ), hh ); }
+  if ( aPart < 0.5 ) vColor.rgb *= instanceColor.xyz;
+  else if ( aPart > 1.5 ) { float hh = fract( sin( dot( instanceMatrix[3].xz, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); vColor.rgb *= mix( vec3( 0.84, 0.9, 0.86 ), vec3( 1.1, 1.06, 0.92 ), hh ); }
 #endif`);
   sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;', ''));
 }
@@ -359,10 +359,8 @@ export function greenMaterial(LITE) {
   const S = LITE ? 128 : 256, map = greenAtlas(S), px = [S * GREEN_CELLS, S];
   const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => patchGreen(sh, false, px); m.customProgramCacheKey = () => 'hp_green_v2' + S; m.name = 'green';
-  m.extensions = { derivatives: true };   // WebGL1: dFdx trong greenMap (WebGL2 bỏ qua)
   const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.5, side: THREE.DoubleSide });
   d.onBeforeCompile = (sh) => patchGreen(sh, true, px); d.customProgramCacheKey = () => 'hp_green_v2d' + S;
-  d.extensions = { derivatives: true };
   m.userData.depth = d;
   _greenMat = m;
   return m;

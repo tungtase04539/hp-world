@@ -27,7 +27,7 @@
 //    BẪY V8: số thực TRUYỀN LÀM THAM SỐ cho hàm không được inline bị đóng hộp (HeapNumber 16 B mỗi số mỗi lần gọi) — bản cũ
 //    quad(12 số) + tag(6 số) + ring(6 số) ≈ 0,3 MB/s rác. Số thực đi qua KHỐI THAM SỐ Float64Array (`args`, Q, B, HB):
 //    remote_avatars ghi tags.args rồi gọi ringA(away) / tagA(netId, name, badge, away). ring()/tag() cũ vẫn giữ cho test/công
-//    cụ. Bộ đệm đỉnh tải theo `_updateRange` (r160) thay vì addUpdateRange (đẩy 1 đối tượng {start, count} mỗi khung).
+//    cụ. Bộ đệm đỉnh dùng updateRanges với một đối tượng cấp sẵn, không cấp phát mỗi khung.
 import * as THREE from 'three';
 import { lang } from '../i18n.js';
 import { outfitById } from '../shared/roleplay.js';
@@ -78,6 +78,7 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
   for (let k = 0; k < NSET; k++) {
     const p = new THREE.BufferAttribute(new Float32Array(MAXQ * 12), 3); p.setUsage(THREE.DynamicDrawUsage);
     const u = new THREE.BufferAttribute(new Float32Array(MAXQ * 8), 2); u.setUsage(THREE.DynamicDrawUsage);
+    p.hpUpdateRange = { start: 0, count: 0 }; u.hpUpdateRange = { start: 0, count: 0 };
     sets.push({ p, u });
   }
   let si = 0;
@@ -288,7 +289,7 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
       bg.drawImage(cv, 0, y0, AW, h, 0, 0, AW, h);
       // flipY (như tải cả atlas): hàng canvas y0 → hàng texture AH − 1 − y0 ⇒ dải đặt ở yoffset = AH − (y0 + h)
       _pos.set(0, AH - (y0 + h));
-      renderer.copyTextureToTexture(_pos, bandTex, tex);   // tự tải cả atlas lần đầu (version), rồi chép dải + mipmap
+      renderer.copyTextureToTexture(bandTex, tex, null, _pos);   // tự tải cả atlas lần đầu (version), rồi chép dải + mipmap
       for (let k = 0; k < pendN; k++) cells[pendList[k]].ready = true;
       subUploads++;
     } catch (e) {
@@ -370,11 +371,10 @@ export function createNameTags({ scene, maxTags = 24, maxRings = 96, renderOrder
       nAway++;
     }
   }
-  // tải 1 đoạn bộ đệm KHÔNG cấp phát: _updateRange của three r160 (renderer tự đặt lại count = −1 sau khi tải);
-  // bản three khác (không có _updateRange) → addUpdateRange
+  // Renderer xóa updateRanges sau upload; đẩy lại cùng range đã cấp sẵn ở lúc dựng.
   function markRange(attr, n) {
-    const u = attr._updateRange;
-    if (u) { u.offset = 0; u.count = n; } else { attr.clearUpdateRanges(); attr.addUpdateRange(0, n); }
+    const u = attr.hpUpdateRange;
+    u.count = n; attr.updateRanges.length = 0; attr.updateRanges.push(u);
     attr.needsUpdate = true;
   }
 

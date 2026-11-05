@@ -1948,7 +1948,7 @@ function patchShader(sh, depth) {
   if (!depth) {
     // màu instance (sắc lá) CHỈ nhuộm lá/hoa, không nhuộm thân
     sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>',
-      '#if defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR )\n  vColor = vec3( 1.0 );\n#endif\n#ifdef USE_COLOR\n  vColor *= color;\n#endif\n#ifdef USE_INSTANCING_COLOR\n  vColor.xyz *= mix( vec3( 1.0 ), instanceColor.xyz, step( 1.5, aKind ) );\n#endif');
+      '#if defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR )\n  vColor = vec4( 1.0 );\n#endif\n#ifdef USE_COLOR\n  vColor.rgb *= color;\n#endif\n#ifdef USE_INSTANCING_COLOR\n  vColor.xyz *= mix( vec3( 1.0 ), instanceColor.xyz, step( 1.5, aKind ) );\n#endif');
     // 2 mặt nhưng KHÔNG lật pháp tuyến mặt sau: pháp tuyến "vòm tán" đã hướng ra ngoài
     sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;', ''))
       .replace('#include <lights_fragment_end>', FRAG_TRANSL)
@@ -2050,7 +2050,6 @@ function makeImpostorMaterial(kits) {
       .replace('#include <map_fragment>', FRAG_MAP);
   };
   m.customProgramCacheKey = () => 'hpvegimp' + NK;
-  m.extensions = { derivatives: true };
   return m;
 }
 const BAKE_VS = `precision highp float;
@@ -2455,13 +2454,9 @@ export function buildTrees(scene, ctx = {}) {
   const mat = new THREE.MeshLambertMaterial({ map: atlas, vertexColors: true, alphaTest: 0.04, side: THREE.DoubleSide, alphaToCoverage: false });
   mat.onBeforeCompile = (sh) => patchShader(sh, false);
   mat.customProgramCacheKey = () => 'hpveg1';
-  // WebGL1 (r160 tự lùi khi không có WebGL2): dFdx/fwidth trong FRAG_MAP cần GL_OES_standard_derivatives — three chỉ
-  // chèn #extension khi material.extensions.derivatives (WebGL2 bỏ qua cờ này). Thiếu → 2 lỗi biên dịch, mất hết cây.
-  mat.extensions = { derivatives: true };
   const depthMat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: atlas, alphaTest: 0.5, side: THREE.DoubleSide });
   depthMat.onBeforeCompile = (sh) => patchShader(sh, true);
   depthMat.customProgramCacheKey = () => 'hpveg1d';
-  depthMat.extensions = { derivatives: true };
   // ---- kit (chỉ loại đang dùng) ----
   const tK = performance.now();
   const usedK = new Set(recs.map((r) => r.kit));
@@ -2819,7 +2814,7 @@ export function buildTrees(scene, ctx = {}) {
     }
     // Renderer đã chọn framebuffer: antialias của canvas không áp dụng cho RT không có samples.
     const target = renderer.getRenderTarget();
-    const msaa = target ? renderer.capabilities.isWebGL2 && target.samples > 0 : !!renderer.getContext().getContextAttributes()?.antialias;
+    const msaa = target ? target.samples > 0 : !!renderer.getContext().getContextAttributes()?.antialias;
     U.uA2C.value = msaa ? 1 : 0; mat.alphaToCoverage = msaa;
     if (impMat) impMat.alphaToCoverage = msaa;
     if (!ctxHooked && renderer.domElement?.addEventListener) {

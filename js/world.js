@@ -770,7 +770,7 @@ export async function buildWorld(scene, prog = () => {}) {
   const FINE_BOXES = [[-1330, -65, -75, 530], [-215, 205, 690, 1220]];
   // Đợt 3 W2-D: bảng màu đỉnh hạ về tông ảnh vệ tinh (trước: be 0xcfc7b2 sáng gần gấp đôi bê tông/đất thật, cỏ
   // 0x83cb6a xanh nõn chuối). Trong ±2048 m shader landuse.js thay màu đỉnh bằng lớp sử dụng đất; màu đỉnh còn dùng cho
-  // bờ nước/cát, tấm thô ngoài ô local, WebGL1 và vài trăm ms đầu trước khi worker dựng xong raster.
+  // bờ nước/cát, tấm thô ngoài ô local và vài trăm ms đầu trước khi worker dựng xong raster.
   // ?landuse=0 → mặt đất CŨ (màu đỉnh be + Lambert thường) để A/B ảnh/hiệu năng cùng bản build.
   const LU_ON = typeof location === 'undefined' || !/[?&]landuse=0/.test(location.search);
   const cSand = new THREE.Color(LU_ON ? 0xc9b98e : 0xeeda9e), cGrass = new THREE.Color(LU_ON ? 0x7c9a55 : 0x83cb6a),

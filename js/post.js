@@ -70,7 +70,7 @@ function installUnlitDisplayReferred() {
   for (const id of ['basic', 'dashed', 'points', 'sprite']) {
     const L = THREE.ShaderLib[id];
     if (!L || L.fragmentShader.indexOf('#include <opaque_fragment>') < 0 || L.fragmentShader.indexOf('#include <common>') < 0) {
-      console.warn('[post] ShaderLib.' + id + ' khác r160 — bỏ qua hiển thị-theo-màn-hình'); continue;
+      console.warn('[post] ShaderLib.' + id + ' khác r186 — bỏ qua hiển thị-theo-màn-hình'); continue;
     }
     L.fragmentShader = L.fragmentShader.replace('#include <common>', '#include <common>' + UNLIT_DECL)
       .replace('#include <opaque_fragment>', 'outgoingLight *= HP_UNLIT_K;\n\t#include <opaque_fragment>');
