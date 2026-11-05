@@ -1,0 +1,734 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n63_ha",
+  "owner": "n63_ha",
+  "zone": "K7",
+  "title": {
+    "vi": "Khung diều đầu tay",
+    "en": "The First Kite Frame"
+  },
+  "premise": {
+    "vi": "Hà muốn thử một khung diều mới và tìm chỗ cất khung đầu tay đã nghỉ dùng.",
+    "en": "Hà wants to try a new kite frame and find a place for her retired first frame."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n63_ha",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n63_ha.s1",
+      "title": {
+        "vi": "Hai khung trên bàn",
+        "en": "Two Frames on the Table"
+      },
+      "place": {
+        "zone": "K7",
+        "near": "Đình Hàng Kênh",
+        "kind": "work"
+      },
+      "hours": {
+        "from": 9,
+        "to": 17
+      },
+      "cast": [
+        "n63_ha",
+        "n64_bac_bang"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s1.l01",
+            "vi": "Khung tre nhỏ này là chiếc đầu tiên mình làm.",
+            "en": "This little frame was the first one I made.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n63_ha"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s1.l02",
+            "vi": "Nó hơi lệch nên mình không mang ra gió nữa.",
+            "en": "It is slightly uneven, so I no longer take it out in the wind.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n63_ha"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s1.l03",
+            "vi": "Mình muốn giữ nó cạnh khung mới để nhớ cách học.",
+            "en": "I want to keep it beside the new frame as a reminder of learning.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n63_ha"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s1.l04",
+            "vi": "Bác Bằng mang hộ mình một tấm bìa sạch.",
+            "en": "Bằng brought me a clean piece of card.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n63_ha"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s1.l05",
+            "vi": "Kê hai khung riêng ra, đừng để nan cọ vào nhau.",
+            "en": "Keep the two frames apart so their ribs do not rub.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n64_bac_bang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s1.l06",
+            "vi": "Bạn chụp hai khung trên bàn giúp mình nhé.",
+            "en": "Could you photograph the two frames on the table?",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n63_ha"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Hai khung diều tre trên bàn",
+              "en": "Two kite frames on a table"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n64_bac_bang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s1.l07",
+            "vi": "Ảnh thấy rõ khung cũ nghiêng một bên.",
+            "en": "The picture clearly shows the old frame leaning to one side.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n63_ha"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s1.l08",
+            "vi": "Ngày ấy mình buộc dây chưa đều hai đầu.",
+            "en": "Back then I tied the line unevenly at the two ends.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n63_ha"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s1.l09",
+            "vi": "Lệch thì để nhớ, đâu cần giấu chiếc đầu tiên.",
+            "en": "Keep the uneven one as a memory. There is no need to hide your first attempt.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n64_bac_bang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s1.l10",
+            "vi": "Ừ, khung mới mình sẽ kiểm kỹ trước khi thử.",
+            "en": "Yes. I will check the new frame carefully before testing it.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n63_ha"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s1.l11",
+            "vi": "Bạn cùng mình tìm khoảng trống được phép nhé.",
+            "en": "Come with me to find a permitted open space.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n63_ha"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s1.l12",
+            "vi": "Tránh đường xe, dây điện và chỗ đông người.",
+            "en": "We will avoid traffic, power lines and crowded places.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n63_ha"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n63_ha.s2",
+      "title": {
+        "vi": "Khoảng trống để thử",
+        "en": "Open Space for a Test"
+      },
+      "place": {
+        "zone": "K7",
+        "near": "Đình Hàng Kênh",
+        "kind": "street"
+      },
+      "hours": {
+        "from": 9,
+        "to": 17
+      },
+      "cast": [
+        "n63_ha",
+        "n64_bac_bang"
+      ],
+      "playMin": 3.5,
+      "talkMin": 0.9,
+      "estMin": 4.4,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s2.l01",
+            "vi": "Mình đứng ở lối đi, nhìn khoảng trống phía trước.",
+            "en": "We will stand on the path and look at the open space ahead.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n63_ha"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s2.l02",
+            "vi": "Chưa xác nhận được phép thì chưa thả diều.",
+            "en": "Until we know it is permitted, we will not fly a kite.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n63_ha"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s2.l03",
+            "vi": "Mình chỉ cần ảnh để hỏi người phụ trách khu này.",
+            "en": "I only need a photo to ask the person responsible for this area.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n63_ha"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s2.l04",
+            "vi": "Bác Bằng sẽ giúp mình hỏi chỗ nào phù hợp.",
+            "en": "Bằng will help me ask which place is suitable.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n63_ha"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s2.l05",
+            "vi": "Bạn chụp mặt đất và khoảng không, tránh mặt người.",
+            "en": "Please photograph the ground and open space without showing faces.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n63_ha"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s2.l06",
+            "vi": "Khung diều vẫn cất trong túi để khỏi vướng ai.",
+            "en": "The kite frame stays in its bag so it does not get in anyone’s way.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n63_ha"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K7",
+            "near": "Đình Hàng Kênh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Khoảng trống gần lối đi khu phố",
+              "en": "An open area near the neighbourhood path"
+            }
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s2.l07",
+            "vi": "Ảnh đủ để hỏi rồi, mình không cần bước ra đường.",
+            "en": "The picture is enough to ask about it. We do not need to step into the road.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n63_ha"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s2.l08",
+            "vi": "Người phụ trách sẽ cho biết chỗ nào được dùng.",
+            "en": "The person responsible can tell us which places may be used.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n63_ha"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s2.l09",
+            "vi": "Chỗ có dây điện thì loại ngay.",
+            "en": "Rule out any place with power lines immediately.",
+            "voiceRole": "m_elder",
+            "emotion": "firm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2,
+            "speaker": "n64_bac_bang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s2.l10",
+            "vi": "Mình sẽ chỉ thử khi có khoảng trống và điều kiện an toàn.",
+            "en": "I will only test it when the space and conditions are safe.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n63_ha"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s2.l11",
+            "vi": "Khung cũ cần hộp riêng để nan không bị ép.",
+            "en": "The old frame needs its own box so the ribs are not pressed.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n63_ha"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s2.l12",
+            "vi": "Về bàn mình xem ảnh và chọn cách cất nhé.",
+            "en": "Back at the table, let us review the picture and choose how to store it.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n63_ha"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n63_ha.s3",
+      "title": {
+        "vi": "Để chiếc đầu tiên được nghỉ",
+        "en": "Letting the First Frame Rest"
+      },
+      "place": {
+        "zone": "K7",
+        "near": "Đình Hàng Kênh",
+        "kind": "work"
+      },
+      "hours": {
+        "from": 9,
+        "to": 17
+      },
+      "cast": [
+        "n63_ha"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s3.l01",
+            "vi": "Mình đã lót bìa trong hộp cho khung cũ.",
+            "en": "I have lined the box with card for the old frame.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n63_ha"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s3.l02",
+            "vi": "Khung mới sẽ để riêng, không đè lên nan tre.",
+            "en": "The new frame will stay separate, without pressing on the ribs.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n63_ha"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s3.l03",
+            "vi": "Bạn mở ảnh hai khung để mình xem lại nhé.",
+            "en": "Please open the photo of the two frames.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n63_ha"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s3.l04",
+            "vi": "Mình đã ghi ngày làm và chỗ cần kiểm vào sổ riêng.",
+            "en": "I noted when I made it and what needs checking in my own notebook.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n63_ha"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s3.l05",
+            "vi": "Bác Bằng bảo giữ được lần đầu cũng vui.",
+            "en": "Bằng says keeping the first attempt is something to enjoy.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n63_ha"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s3.l06",
+            "vi": "Mình nghĩ bạn có thể cất nó trong Sổ.",
+            "en": "I think you could keep it in your journal.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n63_ha"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "anh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n63_ha"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K7",
+            "near": "Đình Hàng Kênh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s3.l07",
+            "vi": "Mình tặng bạn khung diều tre đầu tiên này.",
+            "en": "I would like you to have my first kite frame.",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n63_ha"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s3.l08",
+            "vi": "Nó chỉ để ngắm, không dùng để thả.",
+            "en": "It is for display only, not for flying.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n63_ha"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s3.l09",
+            "vi": "Mình giữ ảnh và tiếp tục làm khung mới.",
+            "en": "I will keep the photo and continue working on the new frame.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n63_ha"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s3.l10",
+            "vi": "Khi có chỗ an toàn được phép, mình mới thử diều.",
+            "en": "I will test the kite only when a safe, permitted space is available.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n63_ha"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n63_ha.s3.l11",
+            "vi": "Cảm ơn bạn đã giúp mình giữ cả hai bước học.",
+            "en": "Thank you for helping me keep both stages of learning.",
+            "voiceRole": "f_young",
+            "emotion": "cheerful",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n63_ha"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n63_ha",
+        "delta": 10
+      },
+      {
+        "kind": "item",
+        "id": "r18_khung_dieu_tre"
+      }
+    ]
+  },
+  "estMin": 12.1,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1514,
+    "estSec": 101,
+    "writtenBy": "G13c"
+  }
+}
