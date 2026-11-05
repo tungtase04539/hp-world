@@ -1,23 +1,28 @@
-/* G10 grey-box placeholder; word labels and dashed low rings work without colour. */
+/* G10 grey-box placeholder on Phố Cảng tokens; word labels and dashed low rings work without colour. */
 .v2-needs {
   position: fixed; left: 1rem; top: 7rem; z-index: 20;
-  display: flex; align-items: center; gap: .6rem;
-  max-width: calc(100vw - 2rem); padding: .5rem;
-  color: #fff; background: #303030; border: 1px solid #ccc; border-radius: .5rem;
-  font: 14px/1.3 sans-serif;
+  display: flex; align-items: center; gap: var(--pc-space-3);
+  max-width: calc(100vw - 2rem); padding: var(--pc-space-2);
+  color: var(--pc-color-cream); background: var(--pc-color-ink); border: 1px solid var(--pc-color-line); border-radius: .5rem;
+  font: var(--pc-font-small)/1.3 var(--pc-font-family);
 }
+body.touch:not(.touch-pc) .v2-needs { top: calc(var(--lean-top, 60px) + 104px); }
 .v2-needs-rings { display: flex; gap: .7rem; }
 .v2-needs-rings[hidden] { display: none; }
-.v2-need { display: grid; justify-items: center; gap: .15rem; min-width: 4rem; }
+.v2-need { display: grid; justify-items: center; align-content: center; gap: .15rem; min-width: 4rem; }
 .v2-need-ring {
   display: grid; place-items: center; width: 2.7rem; height: 2.7rem; border-radius: 50%;
-  background: conic-gradient(#ddd calc(var(--need-fraction) * 1turn), #555 0);
-  border: 2px solid #aaa;
+  background: conic-gradient(var(--pc-color-sun) calc(var(--need-fraction) * 1turn), var(--pc-color-deep) 0);
+  border: 2px solid var(--pc-color-line);
 }
-.v2-need-value { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: #303030; }
-.v2-need[data-low="true"] .v2-need-ring { border: 2px dashed #fff; }
-.v2-need-status { min-height: 1.3em; font-weight: bold; }
-.v2-needs-toggle { min-height: 44px; max-width: 6rem; color: inherit; background: #444; border: 1px solid #ddd; border-radius: .25rem; padding: .4rem; cursor: pointer; }
-.v2-needs-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.v2-need-value { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--pc-color-ink); }
+.v2-need[data-low="true"] .v2-need-ring {
+  background: conic-gradient(var(--pc-color-red) calc(var(--need-fraction) * 1turn), var(--pc-color-deep) 0);
+  border: 2px dashed var(--pc-color-error); outline: 2px solid var(--pc-color-error); outline-offset: 3px;
+}
+.v2-need-status { font-weight: bold; }
+.v2-need[data-low="true"] .v2-need-status { min-height: 1.3em; color: var(--pc-color-error); }
+.v2-needs-toggle { min-height: 44px; max-width: 6rem; color: inherit; background: var(--pc-color-panel); border: 1px solid var(--pc-color-line); border-radius: .25rem; padding: var(--pc-space-2); cursor: pointer; font: inherit; }
+.v2-needs-toggle:focus-visible { outline: 2px solid var(--pc-color-focus); outline-offset: 2px; }
 .v2-needs[data-lite="true"], .v2-needs[data-lite="true"] * { animation: none; transition: none; backdrop-filter: none; }
 @media (max-width: 420px) { .v2-needs { left: .5rem; max-width: calc(100vw - 1rem); font-size: 13px; } }

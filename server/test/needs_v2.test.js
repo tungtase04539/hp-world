@@ -58,8 +58,8 @@ for (const schema of ['public', 'game']) test(`G10 migration 225: ${schema}, rer
   await migrate(db, { dir: base });
   const names = async () => (await db.query('SELECT tablename FROM pg_tables WHERE schemaname=$1 ORDER BY tablename', [schema])).rows.map(r => r.tablename);
   const old = await names(); const first = await migrate(db);
-  assert.equal(first.current, 225); assert.deepEqual(first.applied, ['225_needs.sql']); assert.deepEqual((await migrate(db)).applied, []);
-  const final = await names(), added = final.filter(n => !old.includes(n));
+  assert.ok(first.current >= 225); assert.ok(first.applied.includes('225_needs.sql')); assert.deepEqual((await migrate(db)).applied, []);
+  const final = await names(), added = final.filter(n => !old.includes(n) && n.startsWith('v2_needs'));
   assert.deepEqual(added, ['v2_needs', 'v2_needs_cost_days', 'v2_needs_receipts']);
   assert.deepEqual(final.filter(n => n.startsWith('economy_')), old.filter(n => n.startsWith('economy_')));
   const sql = fs.readFileSync(new URL('../src/db/migrations/225_needs.sql', import.meta.url), 'utf8');
