@@ -1,18 +1,287 @@
-# G0a session 1 checkpoint
+# G0a report — session 1, 2026-11-05
 
-Base supplied by the box: `42a4db6` (snapshot named `base`), not the historical `1d47e512` object. Local `noibo` points to that untouched snapshot; `/work/base` is the comparison worktree. No existing source file changed.
+Delivered additive shared rules, seven content tables, plugin/solo harness, deterministic economy simulator and contract documentation. No existing file is edited relative to the supplied base. **Partial handoff: do not treat all S1 acceptance as complete.** The tested implementation passes its gates, but service semantics and validation coverage below remain for continuation. No session 2 work began.
 
-Clock and live legacy-ID coverage: 4 tests pass. Core pure modules and seven content tables committed. Full client/server suites restarted in a retained command session after the detached launcher exited without executing its children. Simulation, expanded contract/economy tests and final documentation are in progress. Evidence: `/work/evidence/g0a/`.
+## Base and scope
 
-Initial new-file failures (before modules existed):
+The box supplied only `main` at `42a4db6` (`base`), without the spec's historical `1d47e512` or a `noibo` ref. A local `noibo` ref was anchored to the supplied snapshot, and `/work/base` was created from it. Only new tests/harness were copied there for red-baseline proof; existing sources stayed untouched. The base server dependencies were linked from the prebuilt dependency tree, read-only in use. No dependency was installed, modified, copied into a patch, or committed. No network calls, sub-agents, push, deploy or screenshots.
+
+Initial clock check found floating-point rounding at a fractional millisecond; the test uses 0.001ms tolerance. The follow-up commit fixes it without rewriting history. An early detached suite launcher exited without launching children; the retained runner started both suites and waited for both. The checkpoint draft was committed late (about minute 123 rather than 110); work was frozen at the stop-and-report checkpoint. No stretch work is claimed.
+
+## New tests fail on base
+
+The final four test files were run with the final harness copied to the otherwise untouched base. All fail because production modules do not exist there (exit 1):
 
 ```
-Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/work/repo/js/shared/v2/clock.js' imported from /work/repo/tests/v2/clock_math.test.mjs
-Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/work/repo/js/shared/v2/index.js' imported from /work/repo/tests/v2/contracts.test.mjs
-Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/work/repo/js/shared/v2/econ.js' imported from /work/repo/tests/v2/econ_targets.test.mjs
-Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/work/repo/js/shared/v2/ids.js' imported from /work/repo/tests/v2/ids.test.mjs
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/work/base/js/shared/v2/clock.js' imported from /work/base/tests/v2/clock_math.test.mjs
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/work/base/js/shared/v2/index.js' imported from /work/base/tests/v2/contracts.test.mjs
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/work/base/tools/economy_sim_v2.mjs' imported from /work/base/tests/v2/econ_targets.test.mjs
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/work/base/js/shared/v2/ids.js' imported from /work/base/tests/v2/ids.test.mjs
 ```
 
-N1 overrides the earlier 7200-second wording: 7175 seconds, exactly equal daylight/night, hour = 298.958333 real seconds. N3 defaults true. No session 2 work has begun.
+Initial failure evidence before any module creation is also retained in `base_new_tests_initial.txt`. Final new suite: **22 tests, 22 pass, 0 fail, 0 skip** (`v2_final.txt`). Coverage includes clock drift/boundaries, live legacy IDs, table envelopes, brands/emoji, frozen/pure exports, ownership races and limits, front/stall queues, expiry, N3 on/off, 3/14 absence, 7/12 mail, HQ/solo/cart exemptions, passive caps, deterministic plugin replay, memory rollback, malformed inputs, money/XP rules and service sequences.
 
-STATUS: PARTIAL: checkpoint / left: simulation, full contract/economy validation, regression comparison, final contracts and report, all session 2 files
+Jobs3 parity: **96 combinations** (6 minute boundaries ×4 earnedToday values ×4 AFK values), exact equality with imported `jobWage`; no copied factor implementation. Decay .7/.4 and soft cap .5 are before-contract; AFK threshold 300000ms. V2 omits secondJob×1.1 and starter 30000 floor. Apprentice four-minute pay=13000. Talent composition is tested against the real `groupBonusPct` function, including maximum 100% plus U18 staying at multiplier 2.
+
+Service test: 10000 seeded sequences ×8 transactions. Seller totals stay below the test's equivalent NPC work budget; same-device income is zero and buyerEffect remains true. Fleet rental comparison uses 86400 service seconds. **This is not proof of the stricter same-unmodified-quality interpretation:** the comparator includes the service premium in the effective quality budget; see open findings.
+
+## Economy gates and measurements
+
+All gates **a, a2, b, c, d, e, f, g, h PASS** for the implemented model. Detailed target/measured data for every profile and both Chăm variants follows verbatim from the generated report. No owner number was changed to make a gate pass. A cloned table with rates doubled fails gate a.
+
+Simulation CLI exited 0 twice. JSON SHA-256 both times:
+
+```
+1c918e744253c270a1995463cd97a8f189b418c1331426bf2578705699bdb656  docs/v2/economy_sim_v2.json
+1c918e744253c270a1995463cd97a8f189b418c1331426bf2578705699bdb656  docs/v2/economy_sim_v2.json
+```
+
+`docs/v2/ECONOMY_SIM.md` and JSON are generated only by the CLI, never hand-edited. Raw gate console output is in `sim_final.txt`; deterministic replay also deep-equals in-process.
+
+Generated by `node tools/economy_sim_v2.mjs`. Currency is game đ; days are real VN calendar days. No timestamps or external data.
+
+| Gate | Target | Result | Measured |
+|---|---|---|---|
+| a | Vừa hours ±10%; outfit 2–3h; vehicle days 1 / 3–4 / 6–8 / 14–21 | PASS | {"outfit":{"day":2,"hours":2.8167},"basic":{"day":1,"hours":1.5667},"kha":{"day":4,"hours":6.75},"vip":{"day":7,"hours":13.9},"dai_gia":{"day":20,"hours":38.8833}} |
+| a2 | Ít/Chăm/U18 days max(10%,1 day); U18 ranks 4/18h ±10% | PASS | {"it":{"days":[6,4,14,28,78],"ranks":{"tho":5.3333,"tho_ca":23.3333}},"cham":{"days":[1,1,2,4,10],"ranks":{"tho":5.3333,"tho_ca":23.3333}},"u18":{"days":[3,2,7,14,38],"ranks":{"tho":4.2333,"tho_ca":18.5833}},"u18_noboost":{"days":[3,2,7,14,39],"ranks":{"tho":5.3333,"tho_ca":23.3333}}} |
+| b | 350k/full Chăm decay day and 120-day passive/active ≤30% | PASS | {"ownerGross":1348920,"fullCap":350000,"dayRatio":0.2595,"profiles":{"it":{"front":0.4078,"queued":0.4078},"vua":{"front":0.2044,"queued":0.2373},"cham":{"front":0.1615,"queued":0.1597},"cham_decay":{"front":0.1709,"queued":0.1727},"u18":{"front":0.213,"queued":0.213},"u18_noboost":{"front":0.2114,"queued":0.2114}}} |
+| c | 120-day living/active gross 15–25% every profile and ladder | PASS | {"it":{"front":0.1736,"queued":0.1736},"vua":{"front":0.1716,"queued":0.1716},"cham":{"front":0.1713,"queued":0.1713},"cham_decay":{"front":0.1931,"queued":0.1931},"u18":{"front":0.172,"queued":0.172},"u18_noboost":{"front":0.1722,"queued":0.1722}} |
+| d | No negative balance in either pass or ladder at any minute | PASS | {"it":275,"vua":35,"cham":58.6667,"cham_decay":277.3333,"u18":7.3333,"u18_noboost":373.6667} |
+| e | Totals 165M/120M ±2%; Chăm 95–130/70–100d; Vừa 170–260/125–200d; day120 ≤20M/65M while items remain | PASS | {"costs":{"front":165100000,"queued":120100000},"finish":{"it":{"front":null,"queued":378,"front120":{"wallet":2879266.6667,"itemsLeft":24},"queued120":{"wallet":2879266.6667,"itemsLeft":22}},"vua":{"front":199,"queued":152,"front120":{"wallet":7005666.6667,"itemsLeft":14},"queued120":{"wallet":39805666.6667,"itemsLeft":13}},"cham":{"front":114,"queued":86,"front120":{"wallet":9680866.6667,"itemsLeft":0},"queued120":{"wallet":54360866.6667,"itemsLeft":0}},"cham_decay":{"front":129,"queued":97,"front120":{"wallet":64366.6667,"itemsLeft":6},"queued120":{"wallet":33344366.6667,"itemsLeft":0}},"u18":{"front":319,"queued":247,"front120":{"wallet":1999221.6667,"itemsLeft":17},"queued120":{"wallet":1999221.6667,"itemsLeft":15}},"u18_noboost":{"front":322,"queued":249,"front120":{"wallet":663066.6667,"itemsLeft":17},"queued120":{"wallet":663066.6667,"itemsLeft":15}}}} |
+| f | Customer flow never multiplies counter money; till ≤ passiveCap | PASS | {"customers":[0,4,8,16,32,160],"counter":[380000,380000,380000,380000,380000,380000],"expected":380000,"till":350000,"cap":350000} |
+| g | U18 same-rank money unchanged each minute; only XP boosted | PASS | {"compared":240,"xpBoost":750,"xpPlain":600} |
+| h | Queue invariants each day; wait statistics advisory | PASS | {"players":1000,"fronts":120,"days":400,"checks":400,"accepted":260,"expired":336,"declines":403,"overall":{"served":260,"mean":116.6808,"median":53,"p90":307},"zones":{"k1":{"served":29,"mean":113.8276,"median":7,"p90":337},"k2":{"served":36,"mean":129.6389,"median":89,"p90":304},"k3":{"served":32,"mean":121.625,"median":48,"p90":333},"k4":{"served":31,"mean":111.8065,"median":32,"p90":295},"k5":{"served":34,"mean":123.7941,"median":71,"p90":295},"k6":{"served":28,"mean":120.4286,"median":13,"p90":341},"k7":{"served":40,"mean":120.225,"median":87,"p90":297},"k8":{"served":30,"mean":87.3667,"median":17,"p90":235}},"unserved":740,"stillWaiting":740,"assumptions":{"mix":[0.3,0.45,0.25],"absenceProbability14Days":{"it":0.12,"vua":0.08,"cham":0.05},"acceptance":0.8,"responseDelayDays":[1,4],"rejoinAfterReclaim":false},"pass":true} |
+
+| Profile | Milestone days (outfit/basic/Khá/VIP/Đại gia) | Rank hours (Thợ/Thợ cả) | Front / queued finish | Active / passive / living, 120 days (front) |
+|---|---|---|---|---|
+| it | 6/4/14/28/78 | 5.3333/23.3333 | >400/378 | 17362600/7080000/3013333.3333 |
+| vua | 2/1/4/7/20 | 5.3333/23.3333 | 199/152 | 85159000/17410000/14613333.3333 |
+| cham | 1/1/2/4/10 | 5.3333/23.3333 | 114/86 | 176354200/28490000/30213333.3333 |
+| cham_decay | 1/1/2/4/12 | 5.3333/23.3333 | 129/97 | 156482700/26745000/30213333.3333 |
+| u18 | 3/2/7/14/38 | 4.2333/18.5833 | 319/247 | 40776055/8685000/7011833.3333 |
+| u18_noboost | 3/2/7/14/39 | 5.3333/23.3333 | 322/249 | 39561400/8365000/6813333.3333 |
+
+| Assumption | Value |
+|---|---|
+| job | banh_mi_que |
+| quality | 1 |
+| modifiers | 0 |
+| group | 0 |
+| origin | false |
+| horizon | 120 |
+| ladderMaxDays | 400 |
+| living | Entire rank average; no separate rent/fuel/food charges |
+| passive | Utilisation 1; already net of place fees, ingredients, helper and driver wages; collect once daily |
+| cham | Rotate equal-rank jobs; no per-job decay |
+| cham_decay | Single job; real jobs3 decay |
+| fleetLicence | Transport-owner prerequisite omitted for the food bot |
+| milestone | No purchases or passive, no owner rank |
+| xpThresholds | [0,150,400,800,1400,2300,3500,5200,7500,10500] |
+| spinPriceReference | 60000 |
+
+| Finding | Value |
+|---|---|
+| Vừa standalone apartment/front/townhouse day | 26/60/88 |
+| Ít passive/active, front | 0.4078; advisory, owner #26 gates Chăm only |
+| Chăm decay finish gap, days | 15 |
+| Queue right censoring | 740 unserved at day 400; wait statistics include served players only |
+
+| Queue | Served | Mean wait | Median | p90 |
+|---|---|---|---|---|
+| overall | 260 | 116.6808 | 53 | 307 |
+| k1 | 29 | 113.8276 | 7 | 337 |
+| k2 | 36 | 129.6389 | 89 | 304 |
+| k3 | 32 | 121.625 | 48 | 333 |
+| k4 | 31 | 111.8065 | 32 | 295 |
+| k5 | 34 | 123.7941 | 71 | 295 |
+| k6 | 28 | 120.4286 | 13 | 341 |
+| k7 | 40 | 120.225 | 87 | 297 |
+| k8 | 30 | 87.3667 | 17 | 235 |
+
+| Ladder item | Price |
+|---|---|
+| cart | 300000 |
+| outfit | 600000 |
+| port_bike | 400000 |
+| port_bike_nice | 900000 |
+| port_bike_vip | 1500000 |
+| port_bike_rich | 6100000 |
+| port_car | 400000 |
+| port_car_nice | 900000 |
+| port_car_vip | 1500000 |
+| port_car_rich | 6100000 |
+| apartment | 12000000 |
+| upgrade_2 | 2500000 |
+| fleet_licence | 1000000 |
+| fleet_expansion | 5000000 |
+| fleet_motorbike | 400000 |
+| fleet_car | 400000 |
+| fleet_ba_gac | 600000 |
+| fleet_small_truck | 3500000 |
+| upgrade_3 | 7000000 |
+| front | 30000000 |
+| upgrade_4 | 15000000 |
+| townhouse | 45000000 |
+| furniture_1 | 2000000 |
+| furniture_2 | 2000000 |
+| furniture_3 | 2000000 |
+| furniture_4 | 2000000 |
+| furniture_5 | 2000000 |
+| furniture_6 | 2000000 |
+| furniture_7 | 2000000 |
+| furniture_8 | 2000000 |
+| furniture_9 | 2000000 |
+| furniture_10 | 2000000 |
+| furniture_11 | 2000000 |
+| furniture_12 | 2000000 |
+
+
+## Queue interpretation
+
+| Pool | Served | Mean real days | Median | p90 |
+|---|---:|---:|---:|---:|
+| overall | 260 | 116.6808 | 53 | 307 |
+| k1 | 29 | 113.8276 | 7 | 337 |
+| k2 | 36 | 129.6389 | 89 | 304 |
+| k3 | 32 | 121.625 | 48 | 333 |
+| k4 | 31 | 111.8065 | 32 | 295 |
+| k5 | 34 | 123.7941 | 71 | 295 |
+| k6 | 28 | 120.4286 | 13 | 341 |
+| k7 | 40 | 120.225 | 87 | 297 |
+| k8 | 30 | 87.3667 | 17 | 235 |
+
+120 fronts, 15 per K1–K8; 1000 players; 400 simulated real days. 260 served, 336 expired offers, 403 declines/timeouts moved to back. Invariants asserted on all 400 days. **740 players unserved**: mean/median/p90 are conditional on those served, not uncensored estimates. Churn and response probability are proposals. The queue simulator uses its own compact representation for scale; queue reducers are covered independently by contract tests, not used for every simulated queue transition.
+
+The cap-day calculation is 350000 /1348920 =25.95%. Chăm passive/active over 120 days is 16.15% (rotation) and 17.09% (decay), front ladder. The finish gap is 114→129 days: design finding, no tuning of decay. Vừa finishes front/queued on 199/152 days; rotating Chăm 114/86; decay Chăm 129/97. Ladder totals 165.1M/120.1M. Furniture is 12×2M, expansion 5M, plus licence/vehicles at policy prices.
+
+Ít's collected passive/active over the first 120 days is 40.78% in this purchase order (not above active income yet). The spec-time observation of passive above active can occur later at full ownership/cap: 350000/day exceeds a half-hour owner's approximately 190000 active gross. It is advisory, not a failed gate; owner #26 compares the cap against Chăm. The simulator does not claim to reproduce every number from the spec-time prototype.
+
+## Proposals, not owner numbers
+
+
+B1 tunes these, preserving player data. They are not new owner decisions.
+
+| Proposal | Value |
+|---|---|
+| U18 talent composition | 1+min(100,groupBonusPct+50×active)/100 |
+| Job XP composition | 2.5×quality×(minutes×(1+.1×origin)+.5×boostedMinutes) |
+| Fleet passive per vehicle/day | motorbike 20000, car 30000, ba_gac 25000, small_truck 35000 |
+| Hunger idle multiplier | .5; offline zero |
+| Energy | heavy −1/min; running −.5/min; bench +5/min; tea +15; sleep full in 180s |
+| Refreshed quality | ×1.05 then overall clamp; refresh resets end |
+| N3 warning counter | max(days since day played, days since sale), marker 7/12 once per controlling episode |
+| Stall queue eligibility | no rank requirement; one Chợ Sắt pool |
+| Anti-bot near-zero jitter | inter-event stddev <5ms rejected for at least 3 intervals |
+| Unspecified job schedule details | non-port available all day; nem evening 17–21; delivery lunch 10–13; river peak 06–07/17–18; otherwise empty peaks where no exact GDD hours exist |
+| Office origin's suggested groups | service and food (market seller / coffee); other origins follow GDD suggested group |
+| Till speed | 24 real hours at 16 customers; flow capped 10×, price ≤1.2, decor/reputation each ≤2 |
+| Fleet expansion sink | 5000000 to expand 2→4 slots, simulator only |
+| Furniture sink | 12 items ×2000000 =24000000; no actual furniture/art rows |
+| Queue mix | 30% Ít /45% Vừa /25% Chăm; 1000 players, 120 fronts, 400 real days |
+| Queue churn | chance of starting a sustained 14-day absence per 14-day period: Ít .12, Vừa .08, Chăm .05; converted to daily hazard; release after 14 absent days |
+| Queue offers | acceptance .8; response delay uniformly 1–4 days (4 times out); departed holders do not rejoin |
+| Service premium composition | real-customer premium consumes quality headroom; at 1.25 no extra premium. Requires review against GDD wording. |
+| Wallet-overflow settlement | retain pendingCredit, never discard refund/till value |
+
+
+
+## Differences and decisions followed
+
+- GDD §15 / BUILD_PLAN use 7200s, 300s/hour and 60/60 minutes. Owner N1 later chooses 7175s. Followed N1: hour=298.958333s, each half=3587.5s (59.791667min). These are wording differences, no new day-length proposal. Epoch is the spec's fixed UTC instant.
+- Earlier GDD N2 wording says proposal; owner N2 decides homes are private. homesExclusive=false. Earlier plan N3 is optional; decided N3 defaults true.
+- GDD rank-hour estimates round to 5/23; existing 800/3500 XP thresholds at 2.5/min give 5.3333/23.3333. Those real thresholds are imported and preserved. U18 gives 4.2333/18.5833h.
+- Jobs3 secondJob and starter bonuses are not in v2 GDD; omitted as explicitly required. Daily decay/cap/AFK remain exact legacy policy.
+- GDD free musician has no owner rank, capped at thợ. River fisher is available from day one; only future sea fisher is seaGated per revised Q9.
+- GDD “30 titles” is shorthand; live sources have 31 D4 titles, one demo title and six badges. All are retained. CHECKINS is also the live photo-spot source, so namespaces are mapped separately without inventing coordinates.
+- Solo “all fronts free” is read as available/unoccupied (GDD says trống), not free-of-charge: same ownership prices online and solo.
+- Service premium composition is unresolved: GDD specifies food +20% and ride +10%; current implementation consumes quality headroom, which suppresses that premium at quality 1.25. This is a disclosed G0 proposal, not permission to change the owner table. Continuation must resolve the same-quality NPC-bound test versus these explicit bonuses.
+- The no-broke simulation path clamps spending to available money and closes shops; it does not model a separate housing state/downgrade because the required living average already includes housing. No tested default profile reaches that fallback. A targeted insolvent case and explicit downgrade contract remain pending.
+- Whole-client test run inherits missing-art/history/browser failures and a PGlite loader issue. No new runtime imports were introduced; existing test files were not edited.
+
+## Regression suites
+
+Client command: `node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/*.test.mjs` — **1630 tests, 1528 pass, 86 fail, 15 skip, 1 TODO**. Server: `cd server && npm test` — **1425 tests, 1408 pass, 1 fail, 16 skip**. Every reported failing file was rerun on `/work/base`; all final failing names reproduced. A16a is the inherited TODO, not an additional regression. Base A13 sometimes reports one extra failure as well, so raw counts alone are not used to infer regressions.
+
+Two client files (`ld_queue_frontage`, `ld_queue_server`) fail on PGlite `substring` during DB setup and leave their process alive. The final runner's frontage child was terminated after about 45 minutes; the queue-server child was killed after 93s so remaining files ran. On base both fail identically and are terminated by 60s timeout. Thus the original exact command needed watchdog intervention; do not call it a clean uninterrupted pass. Server netprobe fails the same assertion (`1 !== 0`, line 62) on base. No new failure names were found.
+
+| Existing failing file | Final failure entries reproduced on base | Result |
+|---|---:|---|
+| tests/a12_n2_split.test.mjs | 15 | Inherited |
+| tests/a13_2d.test.mjs | 58 | Inherited |
+| tests/a16a_facade.test.mjs | 1 | Inherited |
+| tests/a3_n1_shoes.test.mjs | 4 | Inherited |
+| tests/act1_chess_look.test.mjs | 1 | Inherited |
+| tests/d9_identity.test.mjs | 1 | Inherited |
+| tests/j5_fidelity.test.mjs | 1 | Inherited |
+| tests/ld_invite.test.mjs | 1 | Inherited |
+| tests/ld_queue_frontage.test.mjs | 1 | Inherited |
+| tests/ld_queue_server.test.mjs | 1 | Inherited |
+| tests/preship_fixset.test.mjs | 1 | Inherited |
+| tests/tour_overlay_policy.test.mjs | 1 | Inherited |
+| server/test/ops_netprobe.test.js | 1 | Inherited: same assertion at line 62 |
+
+Reasons: A12/A3 absent asset bytes; A13 absent original/encoded-image evidence; chess look missing Three module resolution; J5 fixture/module absence; D9 incomplete DOM stub (`flexShrink`); ld_invite missing historical Git object; queue and preship PGlite loader error; tour overlay hardcoded unavailable browser path. Evidence includes full final logs, individual base reruns and `regression_comparison.json` (every test name, not only these file summaries).
+
+Old D1 simulation: `node tools/economy_sim.mjs` exits 0, existing generated outputs remain byte-identical; no tracked pre-existing changes afterwards. Brand scanner has 155 inherited hits elsewhere in the repo; new content passes the shared brand-word checker, and new v2 modules contribute no hits.
+
+## Isolation proof
+
+Required live-import grep returned no rows (`live_imports.txt`, empty):
+
+```
+git grep -n -E "shared/v2|js/v2/|v2_apps|game/v2|content/v2" -- js server tools tests ':!js/shared/v2' ':!js/v2' ':!tests/v2' ':!tools/economy_sim_v2.mjs' ':!server/src/game/v2'
+```
+
+`git diff --name-status noibo` (plus the not-yet-committed documentation addition at report generation; final audit reruns after commit):
+
+```
+A	content/v2/economy.json
+A	content/v2/fleet.json
+A	content/v2/houses.json
+A	content/v2/jobs.json
+A	content/v2/needs.json
+A	content/v2/ranks.json
+A	content/v2/shops.json
+A	docs/G0a_REPORT.md
+A	docs/v2/CONTRACTS.md
+A	docs/v2/ECONOMY_SIM.md
+A	docs/v2/economy_sim_v2.json
+A	js/shared/v2/clock.js
+A	js/shared/v2/econ.js
+A	js/shared/v2/ids.js
+A	js/shared/v2/index.js
+A	js/shared/v2/jobs_api.js
+A	js/shared/v2/needs.js
+A	js/shared/v2/own.js
+A	js/shared/v2/services.js
+A	tests/v2/clock_math.test.mjs
+A	tests/v2/contracts.test.mjs
+A	tests/v2/econ_targets.test.mjs
+A	tests/v2/fixtures/dummy_plugin.mjs
+A	tests/v2/harness.mjs
+A	tests/v2/ids.test.mjs
+A	tools/economy_sim_v2.mjs
+```
+
+Every path is a new allowlisted file. No tracked original file, lockfile, runtime import, server module, generated map, configuration or dependency changed. `tools/diag.mjs` and `tools/waterbfs.mjs` are not needed: no new file is loaded by the game, proven by both checks above. No performance or visual claim.
+
+## Session 2 must finish
+
+Exact scheduled S2 set: **js/shared/v2/{npc,so,events,rep,bus_events}.js; js/shared/v2/index.js re-exports; content/v2/{foods,recipes,fish,places,npc_index,events,so_index,transit,objects}.json; server/src/game/v2/{registry,bus,push}.js; server/src/db/migrations/220_v2_core.sql; its new tests/v2/ PGlite test; js/v2/registry.js; js/phone/v2_apps.js; KNOWLEDGE.md G0a section**. The PGlite test filename was not specified by the task; it must be a new file under tests/v2. No files from this set were started, and KNOWLEDGE.md remains untouched. G0b live wiring remains a separate package.
+
+S1 follow-up before contracts can be considered final:
+
+1. Resolve service real-customer bonus composition against the same-quality NPC budget. Enforce one concurrent fleet rental per renter across sellers/VN midnight; current pair/day log alone cannot establish this. Couple service payout, pair log and passive room atomically in the authority adapter.
+2. Strengthen table validation from envelope plus key numeric/id checks to exhaustive nested field/range checks. Current schema strings are coarse, not a complete machine-readable nested schema. Add targeted insolvency/downgrade and repeated collect/day-budget tests; current default sim never becomes insolvent.
+3. Validate missing-table-field handling exhaustively. The rule boundary prevents thrown errors and nonfinite/negative scalar returns, but is not a full state/schema validator. `createOwnershipState` expects adapter-validated account money/storage; deeper malformed state remains a follow-up.
+4. Queue compact simulator should be cross-checked against reducers on a reduced identical trace before relying on it for balance decisions. The 1000-player statistics are advisory and heavily censored.
+5. Decide whether photo/check-in evidence should converge to one Sổ entry in G16; current injective maps preserve each source namespace. Complete fixtures/table references with Session 2 so_index.
+
+All retained code is committed and its 22-test suite passes. These gaps are recorded rather than hidden by a passing simulator. Evidence remains under `/work/evidence/g0a/`, below 20MB.
+
+
+## Review note (merge into noibo)
+
+Báo cáo cuối do hộp sinh nhưng chưa được commit; bản này thay checkpoint cũ, dựng lại từ bằng chứng của hộp (`finalize_report.py` chạy trong container không mạng, `diff` tính lại bằng `git diff --name-status noibo...box/G0a`: 26 dòng `A`). Kiểm lại khi duyệt: `node --test tests/v2/*.test.mjs` 22/22; `node tools/economy_sim_v2.mjs` exit 0, SHA-256 JSON `1c918e74…b699bdb656` giống hai lần chạy. Các khoảng trống dịch vụ/validation ở mục "S1 follow-up" còn mở → xem `phaseD/jobs/G0a-FOLLOWUP.md`.
+
+STATUS: PARTIAL: S1 pure modules, seven tables, simulator a–h PASS, 22 tests and baseline comparison done / left: S1 service semantics, rental concurrency and validation gaps above; session 2: js/shared/v2/{npc,so,events,rep,bus_events}.js; js/shared/v2/index.js re-exports; content/v2/{foods,recipes,fish,places,npc_index,events,so_index,transit,objects}.json; server/src/game/v2/{registry,bus,push}.js; server/src/db/migrations/220_v2_core.sql; its new tests/v2/ PGlite test; js/v2/registry.js; js/phone/v2_apps.js; KNOWLEDGE.md G0a section
