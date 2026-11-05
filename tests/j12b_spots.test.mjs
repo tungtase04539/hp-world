@@ -40,7 +40,13 @@ test('F13: names omit single-field indices and distinguish multiple fields in bo
  }
  assert.equal(kiteSpotById('square').id,'square');assert.equal(kiteSpotNear({x:60,z:80},'square'),true);
 });
-test('two generator runs produce byte-identical checked-in outputs',()=>{
+test('two generator runs produce byte-identical checked-in outputs',async()=>{
+ const {writeFileSync}=await import('node:fs');
  const files=['js/shared/kite_spots.js','js/hobby/kite_obst.js'];const hashes=()=>files.map(f=>createHash('sha256').update(readFileSync(new URL('../'+f,import.meta.url),'utf8').replace(/\r\n/g,'\n')).digest('hex'));
- const original=hashes();for(let i=0;i<2;i++){execFileSync(process.execPath,['tools/gen_kite_spots.mjs'],{cwd:new URL('../',import.meta.url),stdio:'pipe'});assert.deepEqual(hashes(),original);}
+ const buffers=files.map(f=>readFileSync(new URL('../'+f,import.meta.url)));
+ try{
+  const original=hashes();for(let i=0;i<2;i++){execFileSync(process.execPath,['tools/gen_kite_spots.mjs'],{cwd:new URL('../',import.meta.url),stdio:'pipe'});assert.deepEqual(hashes(),original);}
+ }finally{
+  for(const [i,f]of files.entries())writeFileSync(new URL('../'+f,import.meta.url),buffers[i]);
+ }
 });
