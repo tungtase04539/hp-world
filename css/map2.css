@@ -103,6 +103,7 @@ html[data-pc-subtitle='large'] :is(.subtitle,.npcSubtitle,[data-subtitle]){font-
 #map2LayerPanel{position:absolute;z-index:4;top:61px;right:63px;max-width:min(270px,calc(100% - 85px));max-height:50%;overflow:auto;padding:12px;border-radius:17px;background:#193841ed;box-shadow:0 6px 20px #061d2688}
 #map2LayerPanel[hidden]{display:none}
 #map2Layers{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+#map2Layers .map2LayerChip{white-space:nowrap}
 #map2 .map2LayerChip{border-radius:20px;min-height:40px}
 #map2 .map2LayerChip[aria-pressed=true],#map2Modes button[aria-pressed=true]{background:#f5c777;color:#162b34;border-color:#f5c777}
 #map2Sheet{position:absolute;z-index:3;left:0;right:0;bottom:0;max-height:67%;overflow:auto;padding:0 12px max(10px,env(safe-area-inset-bottom));border-radius:23px 23px 0 0;background:#173b43f2;box-shadow:0 -5px 24px #08232f80}
@@ -252,7 +253,7 @@ html[data-pc-subtitle='large'] :is(.subtitle,.npcSubtitle,[data-subtitle]){font-
 /* A readable key and shapes remain useful even without a colour distinction. */
 #map2Legend{list-style:none;display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;margin:8px 0 0;padding:8px 0 0;border-top:1px solid var(--line);color:var(--ink);font:500 12px/16px var(--font-ui)}
 html:is([data-pc-color='red-green'],[data-pc-color='blue-yellow']) #map2Legend{display:grid}
-#map2Legend li{display:flex;align-items:center;gap:6px;min-width:0}
+#map2Legend li{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
 .map2-key{display:inline-block;flex:none;width:16px;height:16px;border:1px solid var(--ink-2)}
 .map2-key-food{background:var(--map-sun-ink);border-radius:50%}
 .map2-key-jobs{background:var(--map-teal)}
@@ -276,9 +277,9 @@ html:is([data-pc-color='red-green'],[data-pc-color='blue-yellow']) .map2-key-rou
 #phone.phoneNative[data-phone-layout=portrait] #map2Filters svg{display:block;width:16px;height:16px;flex:none}
 #phone.phoneNative[data-phone-layout=portrait] #map2Actions{top:108px;right:var(--space-3)}
 #phone.phoneNative[data-phone-layout=portrait] #map2Actions button{width:44px;height:44px}
-#phone.phoneNative[data-phone-layout=portrait] #map2LayerPanel{--map2-layer-anchor:108px}
+#phone.phoneNative[data-phone-layout=portrait] #map2 #map2LayerPanel{--map2-layer-anchor:172px;--map2-layer-top:min(var(--map2-layer-anchor),max(8px,calc(100% - var(--map2-sheet-height,0px) - 96px)))}
 
 /* F1bFUFU review: the layer panel scrolls, so fade its lower edge and keep rows whole. */
 #phone.phoneNative[data-phone-layout=portrait] #map2LayerPanel{scroll-snap-type:y proximity;scroll-padding-block:8px;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent);padding-bottom:calc(var(--space-3) + 14px)}
 #phone.phoneNative[data-phone-layout=portrait] #map2Legend{grid-template-columns:minmax(0,1fr)}
-#phone.phoneNative[data-phone-layout=portrait] #map2Legend li{scroll-snap-align:start}
+#phone.phoneNative[data-phone-layout=portrait] :is(#map2Legend li,#map2Layers .map2LayerChip){scroll-snap-align:start}
