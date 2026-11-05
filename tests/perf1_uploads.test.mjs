@@ -9,6 +9,7 @@ function fixture() {
   const source = fs.readFileSync(new URL('../js/assets.js', import.meta.url), 'utf8');
   const queue = source.slice(source.indexOf('export function queueWarmTextures('), source.indexOf('// Gọi MỖI KHUNG', source.indexOf('export function queueWarmTextures(')));
   const pump = source.slice(source.indexOf('export function pumpAssetUploads('), source.indexOf('// autoQuality', source.indexOf('export function pumpAssetUploads(')));
+  for (const marker of ['// Gọi MỖI KHUNG', '// autoQuality']) assert.ok(source.includes(marker), `assets.js lost slice marker ${marker}`);
   return new Function(`
     let time = 0, _strip = null, _bigGap = 0;
     const _reveal = [], uploaded = [], performance = { now: () => time };

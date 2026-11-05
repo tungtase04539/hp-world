@@ -126,7 +126,7 @@ test('PERF1 warm-up preserves the caller random stream even on a rejected provid
   Math.random = () => { draws++; return .42; };
   try {
     const result = await module.warmupScene({ ...f, frame: () => Promise.resolve(), variants: async () => { new THREE.Mesh(); throw Error('provider'); }, render: () => f.renderer.render(f.scene, f.camera) });
-    assert.equal(result.reason, 'error'); assert.equal(draws, 0); Math.random(); assert.equal(draws, 1);
+    assert.equal(result.reason, 'complete'); assert.deepEqual(result.stats.providerErrors, ['provider']); assert.ok(result.stats.stages.drawMs >= 0, 'resident draw still runs'); assert.equal(draws, 0); Math.random(); assert.equal(draws, 1);
   } finally { Math.random = random; }
 });
 
@@ -204,7 +204,9 @@ test('PERF1 every hidden caster/material group enters the real shadow pass and a
   const custom = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); f.mesh.customDepthMaterial = custom;
   const before = snapshot(f), shadowMatrix = f.sun.shadow.matrix.toArray();
   const visited = [];
+  let renders = 0;
   f.renderer.render = (scene, camera) => {
+    if (renders++) throw new Error('draw failure');
     assert.equal(f.sun.visible, true);
     assert.ok(f.sun.layers.test(camera.layers)); assert.equal(f.sun.shadow.needsUpdate, true);
     scene.traverseVisible(o => {

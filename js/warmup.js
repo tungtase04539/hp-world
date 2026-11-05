@@ -279,7 +279,9 @@ export async function warmupScene({ renderer, scene, camera, renderTarget = null
     });
     // Horizon/NPC delivery, scene compile, texture uploads and bloom are
     // independent. No slow provider may hold up work on already resident data.
-    await Promise.all([warmHorizon(), warmVariants(), warmContent(), warmBloom()]);
+    const settled = await Promise.allSettled([warmHorizon(), warmVariants(), warmContent(), warmBloom()]);
+    const failed = settled.filter(item => item.status === 'rejected').map(item => item.reason?.message || String(item.reason));
+    if (failed.length) stats.providerErrors = failed;
     if (!active()) return;
     stats.stages.contentMs = now() - began;
     for (const object of representatives) { object.removeFromParent(); object.userData.hpWarmReleaseGeometry?.(); }
