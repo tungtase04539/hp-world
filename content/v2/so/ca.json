@@ -261,16 +261,16 @@
         "en": "Whiskers in the shade"
       },
       "body": {
-        "vi": "Cá trê có râu và làn da trơn. Nhìn kỹ quanh miệng cá sẽ thấy những sợi râu nhỏ, khác hẳn dáng cá có vảy bên cạnh.",
-        "en": "Catfish have whiskers and smooth skin. Look around the mouth for the fine barbels, quite unlike the scales on neighboring fish."
+        "vi": "Cá trê phi có râu và làn da trơn. Nhìn kỹ quanh miệng cá sẽ thấy những sợi râu nhỏ, khác hẳn dáng cá có vảy bên cạnh.",
+        "en": "African sharptooth catfish have whiskers and smooth skin. Look around the mouth for the fine barbels, quite unlike the scales on neighboring fish."
       },
       "zone": "K3",
       "unlock": {
         "how": "fish"
       },
       "name": {
-        "vi": "Cá trê",
-        "en": "Walking catfish"
+        "vi": "Cá trê phi",
+        "en": "African sharptooth catfish"
       },
       "legacy": null,
       "rare": false,
@@ -453,7 +453,7 @@
   ],
   "meta": {
     "count": 16,
-    "viChars": 2353,
+    "viChars": 2361,
     "writtenBy": "G13d"
   }
 }
