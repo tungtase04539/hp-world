@@ -1,0 +1,803 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n75_co_dao",
+  "row": 75,
+  "name": {
+    "vi": "Cô Đào",
+    "en": "Đào"
+  },
+  "zone": "K8",
+  "kept": false,
+  "role": {
+    "vi": "Người gánh rau sáng",
+    "en": "Morning vegetable seller"
+  },
+  "roleTag": "ganh_rau",
+  "gender": "f",
+  "ageBand": "middle",
+  "voiceRole": "f_middle",
+  "accent": "hp",
+  "personality": {
+    "vi": "Cô Đào nhanh nhẹn, nói thẳng và nhớ người hay ghé mua rau. Cô thích chọn từng mớ cho khách, nhưng để họ tự quyết định món cần dùng.",
+    "en": "Đào is brisk and direct, remembering people who visit her vegetable baskets. She likes selecting fresh bunches but lets customers decide what they need."
+  },
+  "bio": {
+    "vi": "Cô gánh rau qua khu Việt Tiệp từ sáng sớm, người nhà thỉnh thoảng giúp cô xếp quang gánh. Cô quen cung cấp rau cho những người nấu quán trong khu.",
+    "en": "She carries vegetables through Việt Tiệp early each morning, with occasional help arranging the baskets from family. She supplies vegetables to local cooks."
+  },
+  "hours": "04–09",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 3,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K8",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 3,
+      "to": 4,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K8",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 4,
+      "to": 9,
+      "activity": "work",
+      "place": {
+        "kind": "market",
+        "zone": "K8",
+        "label": {
+          "vi": "Gánh rau đầu ngõ",
+          "en": "Lane entrance vegetable baskets"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 9,
+      "to": 11,
+      "activity": "errand",
+      "place": {
+        "kind": "street",
+        "zone": "K8",
+        "label": {
+          "vi": "Đường trong khu",
+          "en": "Neighborhood street"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 11,
+      "to": 12,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K8",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 12,
+      "to": 14,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K8",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 14,
+      "to": 20,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K8",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 20,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K8",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "hat_rau",
+      "giftKind": "plant",
+      "vi": "hạt giống rau",
+      "en": "vegetable seeds"
+    },
+    {
+      "tag": "khan_bong",
+      "giftKind": "household",
+      "vi": "khăn bông mềm",
+      "en": "soft cotton cloth"
+    },
+    {
+      "tag": "tra_xanh",
+      "giftKind": "tea",
+      "vi": "trà xanh",
+      "en": "green tea"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "keo_qua_ngot",
+      "giftKind": "sweet",
+      "vi": "kẹo quá ngọt",
+      "en": "very sweet candy"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n71_chi_phuong",
+      "vi": "Thường hỏi rau cho quán cơm.",
+      "en": "She often asks for vegetables for her rice stall."
+    },
+    {
+      "npc": "n73_ong_trung",
+      "vi": "Quen qua sinh hoạt khu dân cư.",
+      "en": "They know each other through neighborhood activities."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Gánh rau nghỉ, sáng mai cô lại qua.",
+    "en": "The vegetable seller is away and returns tomorrow morning."
+  },
+  "lines": [
+    {
+      "id": "n75_co_dao.d01",
+      "vi": "Chào cháu, cô vừa đặt gánh rau xuống đầu ngõ.",
+      "en": "Hello. I have just set down my vegetable baskets at the lane entrance.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n75_co_dao.d02",
+      "vi": "Cháu tới rồi à? Cô đang xếp mấy mớ rau còn tươi.",
+      "en": "You are here! I am arranging the fresh vegetable bunches.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n75_co_dao.d03",
+      "vi": "Cháu ghé nhà lúc cô nghỉ sau buổi gánh rau đấy.",
+      "en": "You have come to my home while I rest after selling vegetables.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua",
+        "place": "home"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n75_co_dao.d04",
+      "vi": "Sáng còn mát, cháu đứng đây xem rau thong thả.",
+      "en": "It is still cool this morning. Take your time looking at the vegetables.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n75_co_dao.d05",
+      "vi": "Cô thu quang gánh đây, cháu đi cẩn thận nhé.",
+      "en": "I am packing up the carrying pole. Take care on your way.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n75_co_dao.d06",
+      "vi": "Mai qua ngõ sớm, cháu cứ ghé chào cô.",
+      "en": "If you pass the lane early tomorrow, stop and say hello.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n75_co_dao.d07",
+      "vi": "Muốn chọn rau lúc cô mới bày thì ghé đầu ngõ buổi sớm.",
+      "en": "For vegetables just set out, visit the lane entrance early.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n75_co_dao.d08",
+      "vi": "Quán cơm Chị Phương mở theo bữa, cháu ghé đúng lúc chị ấy bán.",
+      "en": "Chị Phương's rice stall opens at mealtimes, so visit when it is serving.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n75_co_dao.d09",
+      "vi": "Gần khu bệnh viện có nhiều người qua, gánh hàng nên đặt sát bên.",
+      "en": "Many people pass near the hospital. Keep baskets to the side.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4.3
+    },
+    {
+      "id": "n75_co_dao.d10",
+      "vi": "Sáng chợ phiên đông, cô gọn gánh để mọi người qua lại.",
+      "en": "The morning market is busy. I will keep my baskets clear of the path.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "cho_phien"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n75_co_dao.d11",
+      "vi": "Mưa rào bất chợt, cô đưa rau vào dưới mái trước.",
+      "en": "A sudden shower. I will bring the vegetables under cover first.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n75_co_dao.d12",
+      "vi": "Cô xếp từng loại riêng để người nấu dễ chọn.",
+      "en": "I sort each vegetable separately so cooks can choose easily.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n75_co_dao.d13",
+      "vi": "Rau nào cần rửa kỹ cô nhắc khách trước khi mang về.",
+      "en": "I remind customers which vegetables need careful washing at home.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n75_co_dao.d14",
+      "vi": "Chị Phương hỏi rau cho quán, cô lựa mớ phù hợp.",
+      "en": "Chị Phương asked for vegetables for the stall. I am choosing suitable bunches.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n75_co_dao.d15",
+      "vi": "Cháu mở quán thì nói món cần nấu, cô giúp tìm rau.",
+      "en": "If you open a stall, tell me what you are cooking and I can help find vegetables.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n75_co_dao.d16",
+      "vi": "Mưa tạt ướt đường, cô kê gánh vào chỗ khô hơn.",
+      "en": "Rain has wet the road. I will move the baskets somewhere drier.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n75_co_dao.d17",
+      "vi": "Mưa còn nặng, cháu đứng dưới hiên đợi một lát.",
+      "en": "The rain is still heavy. Wait under the porch for a while.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n75_co_dao.d18",
+      "vi": "Nắng lên rồi, cô đưa rau khỏi chỗ chiếu thẳng.",
+      "en": "The sun is out. I will move the vegetables out of direct light.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n75_co_dao.d19",
+      "vi": "Gió thổi bay lá rơi, cô gom lại cho sạch lối.",
+      "en": "The wind is blowing fallen leaves around. I will gather them off the path.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n75_co_dao.d20",
+      "vi": "Cháu vừa giao hàng, đặt túi xuống nghỉ tay đã.",
+      "en": "Finished a delivery? Put your bag down and rest your hands.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n75_co_dao.d21",
+      "vi": "Vừa tan ca cảng thì uống nước trước khi mang thêm đồ.",
+      "en": "After your port shift, drink water before carrying anything else.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n75_co_dao.d22",
+      "vi": "Cháu vừa đứng bếp, cần rau cho bữa sau cứ hỏi cô.",
+      "en": "You have just finished cooking. Ask me if you need vegetables for another meal.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n75_co_dao.d23",
+      "vi": "Chị Phương hay chọn rau theo món nấu trong ngày.",
+      "en": "Chị Phương usually chooses vegetables to suit the day's meal.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n75_co_dao.d24",
+      "vi": "Người nhà giúp cô buộc gọn quang gánh trước khi ra ngõ.",
+      "en": "My family helps secure the carrying pole before I leave.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n75_co_dao.d25",
+      "vi": "Cô nhớ những người ghé chào dù không mua gì.",
+      "en": "I remember people who stop to say hello even when they buy nothing.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n75_co_dao.d26",
+      "vi": "Mớ rau này lá còn nguyên, cô để riêng cho dễ nhìn.",
+      "en": "These leaves are intact. I keep the bunch separate so it is easy to see.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n75_co_dao.d27",
+      "vi": "Ông Trung hay hỏi cô chuyện trong khu lúc đi qua.",
+      "en": "Ông Trung often asks about the neighborhood when he passes.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n75_co_dao.d28",
+      "vi": "Gánh đặt gọn thì người đi bộ còn chỗ bước.",
+      "en": "Keeping the baskets tidy leaves room for pedestrians.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n75_co_dao.d29",
+      "vi": "Cô thích lúc khách kể món họ định nấu ở nhà.",
+      "en": "I like hearing what customers plan to cook at home.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n75_co_dao.d30",
+      "vi": "Chiếc khăn khô này cô dành để lau quang gánh.",
+      "en": "I keep this dry cloth for wiping the carrying pole.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n75_co_dao.r01",
+        "vi": "Cô nhớ cháu rồi, cháu từng ghé xem rau ở đầu ngõ.",
+        "en": "I remember you looking at vegetables at the lane entrance.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n75_co_dao.r02",
+        "vi": "Lần sau cần hỏi loại rau, cháu cứ gọi cô.",
+        "en": "Call out next time you need to ask about a vegetable.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n75_co_dao.r03",
+        "vi": "Cô nhận ra cháu hay đứng phía râm chờ cô xếp hàng.",
+        "en": "I recognize you waiting in the shade while I arrange the produce.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      }
+    ],
+    "quen": [
+      {
+        "id": "n75_co_dao.r04",
+        "vi": "Quen nhau rồi, cô bớt chút tiền mớ rau cho cháu.",
+        "en": "Now that we know each other, I can give you a small discount on vegetables.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      },
+      {
+        "id": "n75_co_dao.r05",
+        "vi": "Cháu cần giữ túi khi chọn rau, cô giúp một tay.",
+        "en": "I can hold your bag while you choose vegetables.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n75_co_dao.r06",
+        "vi": "Muốn hỏi rau cho quán, cô tìm giúp loại hợp món.",
+        "en": "If you need vegetables for your stall, I can help find a suitable kind.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      }
+    ],
+    "than": [
+      {
+        "id": "n75_co_dao.r07",
+        "vi": "Cô quý cháu rồi, hôm rảnh nhắn cô sang nhà uống trà.",
+        "en": "You are dear to me. Message me when you have time to visit for tea.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n75_co_dao.r08",
+        "vi": "Có lúc không bận, mình gặp nhau kể chuyện chợ sáng nhé.",
+        "en": "When we are free, let us meet and talk about the morning market.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n75_co_dao.r09",
+        "vi": "Có loại rau mới về, cô nhắn để cháu biết trước.",
+        "en": "I will message you when a new vegetable arrives.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n75_co_dao.r10",
+        "vi": "Cháu là người bạn cô tin, cần rau cho quán cứ tìm cô.",
+        "en": "You are a friend I trust. Come to me when your stall needs vegetables.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n75_co_dao.r11",
+        "vi": "Cửa hàng cháu cần xếp hàng, cô sang giúp lúc tiện.",
+        "en": "I can help arrange stock at your shop when I am free.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n75_co_dao.r12",
+        "vi": "Cô chọn riêng mớ rau tươi này cho người bạn quý.",
+        "en": "I picked this fresh bunch especially for a dear friend.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n75_co_dao.g01",
+        "vi": "Hạt rau này cô để dành gieo, cảm ơn cháu.",
+        "en": "I will save these vegetable seeds to plant. Thank you.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n75_co_dao.g02",
+        "vi": "Khăn mềm vừa dùng lau gánh, cháu chu đáo quá.",
+        "en": "This soft cloth will help wipe the baskets. How thoughtful.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n75_co_dao.g03",
+        "vi": "Cô nhận tấm lòng của cháu, cảm ơn nhiều nhé.",
+        "en": "That is kind of you. Thank you very much.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n75_co_dao.g04",
+        "vi": "Món quà này cô mang về cất cẩn thận.",
+        "en": "I will take this gift home and keep it safe.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.4
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n75_co_dao.g05",
+        "vi": "Cô ít dùng thứ này, nhưng rất quý lòng của cháu.",
+        "en": "I do not use this often, but I appreciate your thought.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 47,
+    "viChars": 2251,
+    "estSec": 149.9,
+    "writtenBy": "G13a4"
+  }
+}
