@@ -349,7 +349,8 @@
       "emotion": "neutral",
       "ctx": {
         "kind": "weather",
-        "weather": "nang"
+        "weather": "nang",
+        "period": "sang"
       },
       "nl_intentional": [],
       "estSec": 3.3
@@ -369,8 +370,8 @@
     },
     {
       "id": "n07_bac_toan.d19",
-      "vi": "Vừa làm cảng về, cháu ngồi nghỉ rồi hãy lấy xe.",
-      "en": "Back from a port shift? Rest before collecting your bike.",
+      "vi": "Ca cảng về thấy chiếc nào là xe cháu? Bác dẫn ra.",
+      "en": "Back from the port? Show me which bike is yours and I will lead you to it.",
       "voiceRole": "m_elder",
       "emotion": "warm",
       "ctx": {
@@ -378,12 +379,12 @@
         "after": "cang"
       },
       "nl_intentional": [],
-      "estSec": 3.1
+      "estSec": 3.3
     },
     {
       "id": "n07_bac_toan.d20",
-      "vi": "Cháu giao hàng xong rồi à? Nhớ kiểm tra túi treo trên xe.",
-      "en": "Finished delivering? Check the bag hanging on your bike.",
+      "vi": "Đơn giao hôm nay có đưa cháu qua phố cũ không?",
+      "en": "Did today’s delivery take you through the old quarter?",
       "voiceRole": "m_elder",
       "emotion": "neutral",
       "ctx": {
@@ -391,12 +392,12 @@
         "after": "giao_hang"
       },
       "nl_intentional": [],
-      "estSec": 3.8
+      "estSec": 3.1
     },
     {
       "id": "n07_bac_toan.d21",
-      "vi": "Vừa ở bếp ra mà tay còn ấm, cháu ăn gì chưa?",
-      "en": "Your hands are still warm from the kitchen. Have you eaten?",
+      "vi": "Ở bếp cả buổi, cháu đã kịp ngồi xuống ăn chưa?",
+      "en": "After all that time in the kitchen, have you had a chance to eat?",
       "voiceRole": "m_elder",
       "emotion": "warm",
       "ctx": {
@@ -404,7 +405,7 @@
         "after": "am_thuc"
       },
       "nl_intentional": [],
-      "estSec": 2.9
+      "estSec": 3.1
     },
     {
       "id": "n07_bac_toan.d22",
@@ -601,8 +602,8 @@
     "than": [
       {
         "id": "n07_bac_toan.r07",
-        "vi": "Thân nhau rồi, rảnh cháu ngồi đây nghe bác kể chuyện phố nhé.",
-        "en": "We are close now. Come sit and hear a street story when you are free.",
+        "vi": "Cháu ở đây nghe bác kể mãi, thành người nhà rồi. Rảnh cứ ngồi cùng.",
+        "en": "You have listened so often you feel like family. Sit with me when you have time.",
         "voiceRole": "m_elder",
         "emotion": "warm",
         "ctx": {
@@ -610,7 +611,7 @@
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 4.1
+        "estSec": 4.5
       },
       {
         "id": "n07_bac_toan.r08",
@@ -642,8 +643,8 @@
     "tri_ky": [
       {
         "id": "n07_bac_toan.r10",
-        "vi": "Cháu là tri kỷ của bác, chiếc vé cũ này bác dành tặng cháu.",
-        "en": "You are my kindred spirit. I am giving you this old ticket.",
+        "vi": "Bác quý cháu như người nhà. Bác dành cháu chỗ ngồi cạnh sổ xe.",
+        "en": "You are dear to me like family. I saved you a seat beside my parking log.",
         "voiceRole": "m_elder",
         "emotion": "warm",
         "ctx": {
@@ -651,7 +652,7 @@
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.9
+        "estSec": 4.1
       },
       {
         "id": "n07_bac_toan.r11",
@@ -739,8 +740,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2439,
-    "estSec": 162.3,
+    "viChars": 2441,
+    "estSec": 162.6,
     "writtenBy": "G13a1"
   }
 }

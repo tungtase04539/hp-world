@@ -348,7 +348,8 @@
       "emotion": "neutral",
       "ctx": {
         "kind": "weather",
-        "weather": "nang"
+        "weather": "nang",
+        "period": "sang"
       },
       "nl_intentional": [],
       "estSec": 3.4
@@ -368,8 +369,8 @@
     },
     {
       "id": "n17_chi_lan.d19",
-      "vi": "Vừa xong ca cảng à? Đồ bảo hộ cần rộng vừa để dễ làm việc.",
-      "en": "Finished at the port? Protective clothing needs room for movement.",
+      "vi": "Đồ bảo hộ sau ca cảng có chỗ nào kéo vai không? Chị xem giúp.",
+      "en": "Did your protective clothing pull at the shoulders during the port shift? I can check.",
       "voiceRole": "f_adult",
       "emotion": "neutral",
       "ctx": {
@@ -377,12 +378,12 @@
         "after": "cang"
       },
       "nl_intentional": [],
-      "estSec": 3.9
+      "estSec": 4.1
     },
     {
       "id": "n17_chi_lan.d20",
-      "vi": "Giao hàng nhiều thì túi áo nên đóng chắc, khỏi rơi đồ.",
-      "en": "For delivery work, pockets should close securely so things do not fall out.",
+      "vi": "Đi giao hàng, em thấy túi áo đóng vậy đã chắc chưa?",
+      "en": "Did those pockets stay secure while you were delivering?",
       "voiceRole": "f_adult",
       "emotion": "neutral",
       "ctx": {
@@ -390,12 +391,12 @@
         "after": "giao_hang"
       },
       "nl_intentional": [],
-      "estSec": 3.6
+      "estSec": 3.4
     },
     {
       "id": "n17_chi_lan.d21",
-      "vi": "Sau ca bếp, chị xem giúp đường may tạp dề có bị lỏng không.",
-      "en": "After your kitchen shift, I can check whether the apron seam is loose.",
+      "vi": "Tạp dề sau ca bếp có đường chỉ nào lỏng không, chị xem cho.",
+      "en": "Did any stitches on your apron loosen in the kitchen? Let me look.",
       "voiceRole": "f_adult",
       "emotion": "warm",
       "ctx": {
@@ -600,8 +601,8 @@
     "than": [
       {
         "id": "n17_chi_lan.r07",
-        "vi": "Thân rồi, hôm rảnh em ghé tiệm uống trà với chị nhé.",
-        "en": "We are close now. Come have tea at the shop when you are free.",
+        "vi": "Chị quen nghe em kể chuyện làm việc rồi. Rảnh ghé tiệm uống trà nhé.",
+        "en": "I have grown used to your work stories. Come have tea at the shop when you can.",
         "voiceRole": "f_adult",
         "emotion": "warm",
         "ctx": {
@@ -609,7 +610,7 @@
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 3.5
+        "estSec": 4.5
       },
       {
         "id": "n17_chi_lan.r08",
@@ -641,8 +642,8 @@
     "tri_ky": [
       {
         "id": "n17_chi_lan.r10",
-        "vi": "Em là tri kỷ của chị, chiếc khăn này chị may riêng cho em.",
-        "en": "You are my kindred spirit. I made this scarf just for you.",
+        "vi": "Đường may hợp ý em là chị vui. Chiếc khăn này chị may riêng đấy.",
+        "en": "It makes me happy when the stitching suits you. I made this scarf just for you.",
         "voiceRole": "f_adult",
         "emotion": "warm",
         "ctx": {
@@ -650,7 +651,7 @@
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.9
+        "estSec": 4.3
       },
       {
         "id": "n17_chi_lan.r11",
@@ -738,8 +739,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2345,
-    "estSec": 156.2,
+    "viChars": 2367,
+    "estSec": 157.6,
     "writtenBy": "G13a1"
   }
 }

@@ -228,9 +228,9 @@
       "speaker": "n01_linh",
       "voiceRole": "f_young",
       "emotion": "warm",
-      "vi": "Vừa xong ca ở cảng à? Ngồi nghỉ chân rồi hãy đi tiếp.",
-      "en": "Finished your port shift? Rest your feet before heading on.",
-      "estSec": 3.5,
+      "vi": "Ca ở cảng có nhìn thấy tàu không? Kể mình nghe với.",
+      "en": "Did you see any ships during your port shift? Tell me about it.",
+      "estSec": 3.4,
       "nl_intentional": []
     },
     {
@@ -239,9 +239,9 @@
       "speaker": "n01_linh",
       "voiceRole": "f_young",
       "emotion": "warm",
-      "vi": "Giao hàng xong rồi hả? Bạn nhớ kiểm tra túi trước khi rời xe nhé.",
-      "en": "Finished delivering? Check your bag before leaving the bike.",
-      "estSec": 4.3,
+      "vi": "Chuyến giao hàng đưa bạn tới con phố nào mới thế?",
+      "en": "Which new street did that delivery take you to?",
+      "estSec": 3.3,
       "nl_intentional": []
     },
     {
@@ -250,9 +250,9 @@
       "speaker": "n01_linh",
       "voiceRole": "f_young",
       "emotion": "teasing",
-      "vi": "Vừa phụ bếp xong mà vẫn còn thơm mùi đồ ăn đấy.",
-      "en": "You still smell of the food from your kitchen shift.",
-      "estSec": 3.1,
+      "vi": "Vừa phụ bếp à? Mùi đồ ăn theo bạn ra tận đây rồi.",
+      "en": "Finished in the kitchen? The smell of food followed you all the way here.",
+      "estSec": 3.3,
       "nl_intentional": []
     },
     {
@@ -393,9 +393,9 @@
       "speaker": "n01_linh",
       "voiceRole": "f_young",
       "emotion": "warm",
-      "vi": "Giờ mình quen nhau rồi, cần hỏi đường cứ gọi mình giúp nhé.",
-      "en": "We know each other now. Call on me if you need directions.",
-      "estSec": 3.9,
+      "vi": "Quen đường rồi mà có chỗ lạ thì gọi mình, mình chỉ tiếp.",
+      "en": "You know your way around now, but call me if a place is unfamiliar.",
+      "estSec": 3.7,
       "nl_intentional": []
     },
     {
@@ -426,9 +426,9 @@
       "speaker": "n01_linh",
       "voiceRole": "f_young",
       "emotion": "warm",
-      "vi": "Mình thân nhau thật rồi, lúc rảnh gặp ở ghế gần Nhà hát nhé.",
-      "en": "We are really close now. Meet me by the theatre bench when you are free.",
-      "estSec": 4,
+      "vi": "Mình nói chuyện với bạn dễ thật. Rảnh gặp ở ghế gần Nhà hát nhé.",
+      "en": "Talking to you is easy. Meet me on the bench near the theatre when you can.",
+      "estSec": 4.3,
       "nl_intentional": []
     },
     {
@@ -459,9 +459,9 @@
       "speaker": "n01_linh",
       "voiceRole": "f_young",
       "emotion": "warm",
-      "vi": "Bạn là tri kỷ của mình rồi, đứng chung góc đón khách nhé.",
-      "en": "You are my kindred spirit now. Stand with me at the welcome corner.",
-      "estSec": 3.8,
+      "vi": "Bạn hiểu ý mình rồi. Lúc làm góc đón khách, đứng cùng mình nhé.",
+      "en": "You understand what I mean. Stand with me when we make the welcome corner.",
+      "estSec": 4.2,
       "nl_intentional": []
     },
     {
@@ -734,9 +734,9 @@
       "speaker": "n02_chi_thao",
       "voiceRole": "f_adult",
       "emotion": "warm",
-      "vi": "Ca cảng xong rồi à? Ngồi nghỉ một lát rồi hãy chọn hoa.",
-      "en": "Done at the port? Rest a moment before choosing flowers.",
-      "estSec": 3.7,
+      "vi": "Găng tay ca cảng còn bụi kìa, để chị giữ bó hoa cho.",
+      "en": "Your port gloves are still dusty. Let me hold the bouquet for you.",
+      "estSec": 3.5,
       "nl_intentional": []
     },
     {
@@ -745,9 +745,9 @@
       "speaker": "n02_chi_thao",
       "voiceRole": "f_adult",
       "emotion": "warm",
-      "vi": "Em giao hàng về đấy à? Để túi xuống chỗ khô này đã.",
-      "en": "Back from deliveries? Put your bag down in this dry spot.",
-      "estSec": 3.4,
+      "vi": "Vừa giao hàng à? Bó hoa này gói phẳng, dễ đặt trong túi hơn.",
+      "en": "Finished delivering? I can wrap this bouquet flat so it fits in your bag.",
+      "estSec": 4,
       "nl_intentional": []
     },
     {
@@ -756,9 +756,9 @@
       "speaker": "n02_chi_thao",
       "voiceRole": "f_adult",
       "emotion": "neutral",
-      "vi": "Vừa làm bếp hả? Rửa tay xong chị đưa em xem cành mới.",
-      "en": "Been cooking? Wash your hands and I will show you the new stems.",
-      "estSec": 3.5,
+      "vi": "Em làm bếp xong thì rửa tay nhé, lát chị đưa cành mới.",
+      "en": "Wash up after your kitchen shift and I will show you the fresh stems.",
+      "estSec": 3.6,
       "nl_intentional": []
     },
     {
@@ -932,9 +932,9 @@
       "speaker": "n02_chi_thao",
       "voiceRole": "f_adult",
       "emotion": "warm",
-      "vi": "Thân nhau thế này, rảnh thì sang đây ngồi uống trà với chị.",
-      "en": "We are close now. Come have tea with me when you are free.",
-      "estSec": 3.9,
+      "vi": "Em ghé đều thế, chị để sẵn ấm trà. Lát rảnh ngồi với chị nhé.",
+      "en": "You visit so often I have tea ready. Sit with me when you have time.",
+      "estSec": 4.1,
       "nl_intentional": []
     },
     {
@@ -965,9 +965,9 @@
       "speaker": "n02_chi_thao",
       "voiceRole": "f_adult",
       "emotion": "warm",
-      "vi": "Em thành tri kỷ của chị rồi, bó hoa này chị chọn riêng cho em.",
-      "en": "You are my kindred spirit now. I chose this bouquet just for you.",
-      "estSec": 4.1,
+      "vi": "Bó này chị lựa riêng cho em. Hiếm ai hiểu tính chị bằng em.",
+      "en": "I chose this bouquet for you. Few people know me as well as you do.",
+      "estSec": 3.9,
       "nl_intentional": []
     },
     {
@@ -1042,9 +1042,9 @@
       "speaker": "n03_bac_truc",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Cháu tới sớm nhỉ, bác vừa mở tấm phủ chồng sách.",
-      "en": "You are early. I have just uncovered the books.",
-      "estSec": 3.2,
+      "vi": "Cháu đấy à? Bác vừa mở sạp.",
+      "en": "There you are. I have just opened the stall.",
+      "estSec": 1.8,
       "nl_intentional": []
     },
     {
@@ -1053,9 +1053,9 @@
       "speaker": "n03_bac_truc",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Trưa rồi, cháu tránh nắng cạnh kệ này một lát đi.",
-      "en": "It is midday. Rest in the shade beside this shelf.",
-      "estSec": 3.3,
+      "vi": "Trưa nắng. Ngồi cạnh kệ đi cháu.",
+      "en": "The midday sun is strong. Sit beside the shelf.",
+      "estSec": 2.1,
       "nl_intentional": []
     },
     {
@@ -1064,9 +1064,9 @@
       "speaker": "n03_bac_truc",
       "voiceRole": "m_elder",
       "emotion": "neutral",
-      "vi": "Chiều nay cháu muốn xem sách ảnh hay truyện ngắn?",
-      "en": "Would you like picture books or short stories this afternoon?",
-      "estSec": 3.3,
+      "vi": "Chiều nay đọc ảnh hay truyện, cháu?",
+      "en": "Pictures or stories this afternoon?",
+      "estSec": 2.3,
       "nl_intentional": []
     },
     {
@@ -1086,9 +1086,9 @@
       "speaker": "n03_bac_truc",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Bác phủ sách lại đây, cháu về thong thả nhé.",
-      "en": "I am covering the books now. Take care on your way home.",
-      "estSec": 2.9,
+      "vi": "Bác phủ sách đây. Cháu về thong thả.",
+      "en": "I am covering the books. Take care on your way.",
+      "estSec": 2.4,
       "nl_intentional": []
     },
     {
@@ -1141,9 +1141,9 @@
       "speaker": "n03_bac_truc",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Khách kia đang tìm đường, để bác chỉ phía Nhà hát cho họ.",
-      "en": "That visitor is looking for directions. I will point out the theatre.",
-      "estSec": 3.8,
+      "vi": "Khách lạc à? Để bác chỉ phía Nhà hát.",
+      "en": "A visitor is lost? I will point out the theatre.",
+      "estSec": 2.5,
       "nl_intentional": []
     },
     {
@@ -1163,9 +1163,9 @@
       "speaker": "n03_bac_truc",
       "voiceRole": "m_elder",
       "emotion": "neutral",
-      "vi": "Cuốn này gáy yếu, cháu đỡ mặt bìa lúc giở nhé.",
+      "vi": "Gáy yếu. Đỡ bìa lúc giở, cháu nhé.",
       "en": "The spine is fragile. Support the cover when you open it.",
-      "estSec": 3.1,
+      "estSec": 2.3,
       "nl_intentional": []
     },
     {
@@ -1174,9 +1174,9 @@
       "speaker": "n03_bac_truc",
       "voiceRole": "m_elder",
       "emotion": "neutral",
-      "vi": "Bác xếp sách theo khổ để chồng không đổ sang bên.",
-      "en": "I sort books by size so the stacks do not topple.",
-      "estSec": 3.3,
+      "vi": "Xếp cùng khổ, chồng sách đỡ đổ.",
+      "en": "Stack books of the same size and they are less likely to fall.",
+      "estSec": 2.1,
       "nl_intentional": []
     },
     {
@@ -1185,9 +1185,9 @@
       "speaker": "n03_bac_truc",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Chuyện cũ bác ghi lại cho Sổ Hải Phòng, cháu muốn xem không?",
-      "en": "I write down old stories for the Hải Phòng notebook. Want a look?",
-      "estSec": 4,
+      "vi": "Bác ghi chuyện cũ cho Sổ. Cháu xem không?",
+      "en": "I write old stories for the notebook. Want a look?",
+      "estSec": 2.7,
       "nl_intentional": []
     },
     {
@@ -1196,9 +1196,9 @@
       "speaker": "n03_bac_truc",
       "voiceRole": "m_elder",
       "emotion": "neutral",
-      "vi": "Mưa tới rồi, bác chuyển chồng giấy vào sâu dưới mái.",
-      "en": "It is raining. I will move the papers farther under the awning.",
-      "estSec": 3.5,
+      "vi": "Mưa rồi. Bác chuyển giấy vào sâu dưới mái.",
+      "en": "It is raining. I will move the paper farther under the awning.",
+      "estSec": 2.8,
       "nl_intentional": []
     },
     {
@@ -1229,9 +1229,9 @@
       "speaker": "n03_bac_truc",
       "voiceRole": "m_elder",
       "emotion": "neutral",
-      "vi": "Trời lạnh, bác ôm bình trà cho ấm tay trước khi giở sách.",
-      "en": "It is cold. I will warm my hands on the tea flask before opening a book.",
-      "estSec": 3.8,
+      "vi": "Lạnh tay quá. Bác ôm bình trà một lát.",
+      "en": "My hands are cold. I will hold the tea flask for a moment.",
+      "estSec": 2.5,
       "nl_intentional": []
     },
     {
@@ -1240,9 +1240,9 @@
       "speaker": "n03_bac_truc",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Vừa từ ca cảng về, cháu ngồi nghỉ rồi xem sách cũng được.",
-      "en": "Back from the port? Rest before browsing the books.",
-      "estSec": 3.8,
+      "vi": "Ca cảng xong? Găng để ngoài, giấy sợ bụi.",
+      "en": "Port shift finished? Leave the gloves outside; the paper picks up dust.",
+      "estSec": 2.7,
       "nl_intentional": []
     },
     {
@@ -1251,9 +1251,9 @@
       "speaker": "n03_bac_truc",
       "voiceRole": "m_elder",
       "emotion": "neutral",
-      "vi": "Giao hàng xong rồi à? Cháu để túi tránh xa chồng giấy nhé.",
-      "en": "Deliveries finished? Keep your bag clear of the paper stacks.",
-      "estSec": 3.9,
+      "vi": "Đơn giao xong rồi à? Kể bác nghe phố nào cháu vừa qua.",
+      "en": "Deliveries done? Tell me which street you just came from.",
+      "estSec": 3.6,
       "nl_intentional": []
     },
     {
@@ -1262,9 +1262,9 @@
       "speaker": "n03_bac_truc",
       "voiceRole": "m_elder",
       "emotion": "neutral",
-      "vi": "Cháu vừa làm bếp thì rửa tay đã, giấy cũ dễ dính dầu.",
-      "en": "You have been cooking. Wash your hands first; old paper picks up grease.",
-      "estSec": 3.5,
+      "vi": "Mới ở bếp sang? Lau tay rồi giở sách.",
+      "en": "Just from the kitchen? Wipe your hands before opening a book.",
+      "estSec": 2.5,
       "nl_intentional": []
     },
     {
@@ -1273,9 +1273,9 @@
       "speaker": "n03_bac_truc",
       "voiceRole": "m_elder",
       "emotion": "neutral",
-      "vi": "Bác kẹp tờ giấy vào trang đang đọc, khỏi phải gập góc.",
-      "en": "I mark my place with a slip of paper instead of folding a corner.",
-      "estSec": 3.6,
+      "vi": "Kẹp giấy vào trang. Đừng gập góc sách.",
+      "en": "Use a slip of paper as a bookmark. Do not fold the page.",
+      "estSec": 2.5,
       "nl_intentional": []
     },
     {
@@ -1306,9 +1306,9 @@
       "speaker": "n03_bac_truc",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Cháu đọc chậm cũng được, bác không giục đâu.",
-      "en": "Read as slowly as you like. I will not hurry you.",
-      "estSec": 2.9,
+      "vi": "Cứ đọc. Bác không giục.",
+      "en": "Keep reading. I am not in a hurry.",
+      "estSec": 1.5,
       "nl_intentional": []
     },
     {
@@ -1328,9 +1328,9 @@
       "speaker": "n03_bac_truc",
       "voiceRole": "m_elder",
       "emotion": "calm",
-      "vi": "Có hôm sạp yên, bác nghe rõ cả tiếng lật giấy.",
-      "en": "On quiet days I can hear the pages turning.",
-      "estSec": 3.1,
+      "vi": "Sạp yên. Nghe rõ cả tiếng giấy.",
+      "en": "The stall is quiet. I can hear the pages.",
+      "estSec": 2.1,
       "nl_intentional": []
     },
     {
@@ -1361,9 +1361,9 @@
       "speaker": "n03_bac_truc",
       "voiceRole": "m_elder",
       "emotion": "teasing",
-      "vi": "Bác tìm kính trước đã, không lại nhận nhầm tên sách.",
-      "en": "Let me find my glasses or I will mistake the book titles.",
-      "estSec": 3.5,
+      "vi": "Kính đâu rồi? À, đang đeo đây.",
+      "en": "Where are my glasses? Ah, I am wearing them.",
+      "estSec": 2,
       "nl_intentional": []
     },
     {
@@ -1405,8 +1405,8 @@
       "speaker": "n03_bac_truc",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Quen nhau rồi, cháu cần tìm sách cứ nhờ bác tìm cùng.",
-      "en": "We know each other now. Ask me and I will help find a book.",
+      "vi": "Nhớ mặt cháu rồi. Cần tìm sách thì gọi, bác tìm cùng.",
+      "en": "I know your face now. Need a book? Call me and I will help find it.",
       "estSec": 3.5,
       "nl_intentional": []
     },
@@ -1438,9 +1438,9 @@
       "speaker": "n03_bac_truc",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Thân rồi, lúc rảnh cháu sang ngồi đọc với bác nhé.",
-      "en": "We are close now. Come sit and read with me when you can.",
-      "estSec": 3.3,
+      "vi": "Cứ ghé đọc với bác. Giờ có cháu, sạp đỡ vắng.",
+      "en": "Come read with me. The stall feels less empty with you here.",
+      "estSec": 3,
       "nl_intentional": []
     },
     {
@@ -1471,8 +1471,8 @@
       "speaker": "n03_bac_truc",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Cháu là tri kỷ của bác, bác dành riêng cháu tấm bản đồ vẽ tay.",
-      "en": "You are my kindred spirit. I have set aside a hand-drawn map for you.",
+      "vi": "Cháu hiểu ý bác. Tấm đánh dấu sách này bác làm riêng cho cháu.",
+      "en": "You understand me. I made this bookmark just for you.",
       "estSec": 4.1,
       "nl_intentional": []
     },
@@ -1746,9 +1746,9 @@
       "speaker": "n04_chi_mai",
       "voiceRole": "f_adult",
       "emotion": "warm",
-      "vi": "Vừa làm ca cảng hả? Em đứng nghỉ nghe một đoạn cho nhẹ người.",
-      "en": "Back from a port shift? Rest and listen for a little while.",
-      "estSec": 4.1,
+      "vi": "Ca cảng ồn lắm hả? Chị chơi nhỏ cho em nghe đoạn này.",
+      "en": "Was the port shift noisy? I will play this passage softly for you.",
+      "estSec": 3.5,
       "nl_intentional": []
     },
     {
@@ -1757,9 +1757,9 @@
       "speaker": "n04_chi_mai",
       "voiceRole": "f_adult",
       "emotion": "neutral",
-      "vi": "Giao hàng xong thì dựng xe gọn đã, chị chừa lối bên kia.",
-      "en": "Finished deliveries? Park neatly first. I have left space over there.",
-      "estSec": 3.7,
+      "vi": "Giao xong rồi, em nghe thử tiếng đàn có át tiếng phố không?",
+      "en": "Deliveries finished? Can you tell whether the instrument is audible over the street?",
+      "estSec": 3.9,
       "nl_intentional": []
     },
     {
@@ -1768,9 +1768,9 @@
       "speaker": "n04_chi_mai",
       "voiceRole": "f_adult",
       "emotion": "warm",
-      "vi": "Mới làm bếp về à? Nghe nhạc một lát cho đỡ mỏi vai nhé.",
-      "en": "Just back from the kitchen? Listen for a bit and rest your shoulders.",
-      "estSec": 3.7,
+      "vi": "Vừa làm bếp về mà chân còn giữ nhịp được không?",
+      "en": "Can you still keep time on your feet after that kitchen shift?",
+      "estSec": 3.1,
       "nl_intentional": []
     },
     {
@@ -1911,9 +1911,9 @@
       "speaker": "n04_chi_mai",
       "voiceRole": "f_adult",
       "emotion": "warm",
-      "vi": "Quen nhau rồi, em cần thử chỗ đứng cứ nhờ chị xem giúp.",
-      "en": "We know each other now. Ask me to check your performance spot.",
-      "estSec": 3.7,
+      "vi": "Em quen chỗ rồi, cần thử đứng đâu chị xem giúp.",
+      "en": "You know the spot now. Ask and I will help you find where to stand.",
+      "estSec": 3.1,
       "nl_intentional": []
     },
     {
@@ -1944,9 +1944,9 @@
       "speaker": "n04_chi_mai",
       "voiceRole": "f_adult",
       "emotion": "warm",
-      "vi": "Thân nhau rồi, hôm rảnh em đến ngồi nghe chị tập nhé.",
-      "en": "We are close now. Come listen to me practise when you are free.",
-      "estSec": 3.5,
+      "vi": "Chị tập mà thiếu em nghe thấy vắng. Rảnh tới ngồi cùng nhé.",
+      "en": "Practice feels quieter without you listening. Come sit with me when you can.",
+      "estSec": 3.9,
       "nl_intentional": []
     },
     {
@@ -1977,8 +1977,8 @@
       "speaker": "n04_chi_mai",
       "voiceRole": "f_adult",
       "emotion": "warm",
-      "vi": "Em là tri kỷ của chị, chị dành một giai điệu riêng cho em.",
-      "en": "You are my kindred spirit. I will dedicate a tune to you.",
+      "vi": "Có em nghe quen rồi, chị muốn dành riêng em một giai điệu.",
+      "en": "I have grown used to you listening. I want to dedicate a tune to you.",
       "estSec": 3.9,
       "nl_intentional": []
     },
@@ -2252,9 +2252,9 @@
       "speaker": "n05_co_ba",
       "voiceRole": "f_middle",
       "emotion": "warm",
-      "vi": "Cháu vừa xong ca cảng à? Nghỉ chân rồi ăn bát nóng đi.",
-      "en": "Finished a port shift? Rest your feet and have a hot bowl.",
-      "estSec": 3.6,
+      "vi": "Về từ cảng thì ngồi sát quầy, cô chan cháu bát nóng.",
+      "en": "Back from the port? Sit by the counter and I will ladle you a hot bowl.",
+      "estSec": 3.5,
       "nl_intentional": []
     },
     {
@@ -2263,9 +2263,9 @@
       "speaker": "n05_co_ba",
       "voiceRole": "f_middle",
       "emotion": "neutral",
-      "vi": "Giao hàng về chắc mỏi tay, cháu đặt túi ở ghế trống kia.",
-      "en": "Back from deliveries? Put your bag on that empty chair and rest your hands.",
-      "estSec": 3.7,
+      "vi": "Giao hàng nhiều chắc lỡ bữa, cháu ăn gì chưa?",
+      "en": "Deliveries can make you miss a meal. Have you eaten?",
+      "estSec": 3,
       "nl_intentional": []
     },
     {
@@ -2274,9 +2274,9 @@
       "speaker": "n05_co_ba",
       "voiceRole": "f_middle",
       "emotion": "warm",
-      "vi": "Vừa phụ bếp xong hả? Cháu kể cô nghe hôm nay làm món gì.",
-      "en": "Back from the kitchen? Tell me what you cooked today.",
-      "estSec": 3.7,
+      "vi": "Phụ bếp xong rồi à? Cháu thử đoán cô nêm thứ gì.",
+      "en": "Finished your kitchen shift? Try guessing what I used to season this.",
+      "estSec": 3.2,
       "nl_intentional": []
     },
     {
@@ -2417,9 +2417,9 @@
       "speaker": "n05_co_ba",
       "voiceRole": "f_middle",
       "emotion": "warm",
-      "vi": "Quen nhau rồi, cháu cần chỉ cách nêm cứ hỏi cô nhé.",
-      "en": "We know each other now. Ask if you need help seasoning the broth.",
-      "estSec": 3.4,
+      "vi": "Ăn quen quán rồi, cháu muốn học nêm thì cô chỉ.",
+      "en": "You know the stall now. If you want to learn seasoning, I will show you.",
+      "estSec": 3.1,
       "nl_intentional": []
     },
     {
@@ -2450,9 +2450,9 @@
       "speaker": "n05_co_ba",
       "voiceRole": "f_middle",
       "emotion": "warm",
-      "vi": "Thân nhau thế này, rảnh cháu sang ngồi ăn cùng cô nhé.",
-      "en": "We are close now. Come share a meal with me when you are free.",
-      "estSec": 3.6,
+      "vi": "Cô quen có cháu ở đây rồi. Rảnh sang ăn cùng cô nhé.",
+      "en": "I have grown used to having you here. Come share a meal when you can.",
+      "estSec": 3.5,
       "nl_intentional": []
     },
     {
@@ -2483,9 +2483,9 @@
       "speaker": "n05_co_ba",
       "voiceRole": "f_middle",
       "emotion": "warm",
-      "vi": "Cháu là tri kỷ của cô, cô dành cháu bát nêm theo ý cháu.",
-      "en": "You are my kindred spirit. I will season a bowl just the way you like.",
-      "estSec": 3.7,
+      "vi": "Cô nhớ vị cháu thích. Bát này để riêng cho người bạn thân của cô.",
+      "en": "I remember how you like it. This bowl is for my dear friend.",
+      "estSec": 4.3,
       "nl_intentional": []
     },
     {
@@ -2758,9 +2758,9 @@
       "speaker": "n06_anh_phuc",
       "voiceRole": "m_adult",
       "emotion": "neutral",
-      "vi": "Em vừa xong ca cảng à? Để găng khô rồi hãy cầm máy.",
-      "en": "Finished at the port? Let your gloves dry before handling the camera.",
-      "estSec": 3.4,
+      "vi": "Ca cảng có ánh đèn gì hay? Em kể, anh thử hình dung góc máy.",
+      "en": "What did the port lights look like on your shift? Tell me and I will imagine an angle.",
+      "estSec": 4,
       "nl_intentional": []
     },
     {
@@ -2769,9 +2769,9 @@
       "speaker": "n06_anh_phuc",
       "voiceRole": "m_adult",
       "emotion": "warm",
-      "vi": "Giao hàng cả buổi chắc mỏi vai, em đặt túi nghỉ chút đã.",
-      "en": "Delivering all day must tire your shoulders. Put the bag down and rest.",
-      "estSec": 3.7,
+      "vi": "Lúc giao hàng em thấy góc phố nào đáng chụp nhất?",
+      "en": "Which street corner caught your eye while you were delivering?",
+      "estSec": 3.3,
       "nl_intentional": []
     },
     {
@@ -2780,9 +2780,9 @@
       "speaker": "n06_anh_phuc",
       "voiceRole": "m_adult",
       "emotion": "neutral",
-      "vi": "Mới làm bếp về thì rửa tay nhé, máy ảnh sợ dầu lắm.",
-      "en": "Back from cooking? Wash your hands; cameras do not like grease.",
-      "estSec": 3.4,
+      "vi": "Từ bếp ra nhớ rửa tay, ống kính rất dễ bám dầu.",
+      "en": "Wash your hands after the kitchen shift; the lens picks up grease.",
+      "estSec": 3.1,
       "nl_intentional": []
     },
     {
@@ -2923,9 +2923,9 @@
       "speaker": "n06_anh_phuc",
       "voiceRole": "m_adult",
       "emotion": "warm",
-      "vi": "Quen nhau rồi, cần xem ảnh cứ nhờ anh góp ý nhé.",
-      "en": "We know each other now. Ask me for feedback on your photos.",
-      "estSec": 3.2,
+      "vi": "Ảnh lần trước em đưa anh vẫn nhớ. Cần góp ý cứ hỏi.",
+      "en": "I remember the photo you showed me. Ask whenever you want feedback.",
+      "estSec": 3.4,
       "nl_intentional": []
     },
     {
@@ -2956,9 +2956,9 @@
       "speaker": "n06_anh_phuc",
       "voiceRole": "m_adult",
       "emotion": "warm",
-      "vi": "Thân rồi, hôm rảnh mình gặp nhau đi chụp quanh Nhà hát nhé.",
-      "en": "We are close now. Let’s meet for a photo walk around the theatre.",
-      "estSec": 3.9,
+      "vi": "Em quen nhìn ảnh cùng anh rồi. Hôm rảnh đi chụp Nhà hát nhé.",
+      "en": "We have got used to looking at photos together. Let’s photograph the theatre when we can.",
+      "estSec": 4,
       "nl_intentional": []
     },
     {
@@ -2989,9 +2989,9 @@
       "speaker": "n06_anh_phuc",
       "voiceRole": "m_adult",
       "emotion": "warm",
-      "vi": "Em thành tri kỷ của anh rồi, tấm ảnh này anh dành riêng em.",
-      "en": "You are my kindred spirit now. This photograph is just for you.",
-      "estSec": 3.9,
+      "vi": "Tấm này anh dành cho em. Có em bên cạnh, anh dám bước vào ảnh rồi.",
+      "en": "This photo is yours. With you beside me, I am ready to step into the frame.",
+      "estSec": 4.4,
       "nl_intentional": []
     },
     {
@@ -3264,9 +3264,9 @@
       "speaker": "n07_bac_toan",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Vừa làm cảng về, cháu ngồi nghỉ rồi hãy lấy xe.",
-      "en": "Back from a port shift? Rest before collecting your bike.",
-      "estSec": 3.1,
+      "vi": "Ca cảng về thấy chiếc nào là xe cháu? Bác dẫn ra.",
+      "en": "Back from the port? Show me which bike is yours and I will lead you to it.",
+      "estSec": 3.3,
       "nl_intentional": []
     },
     {
@@ -3275,9 +3275,9 @@
       "speaker": "n07_bac_toan",
       "voiceRole": "m_elder",
       "emotion": "neutral",
-      "vi": "Cháu giao hàng xong rồi à? Nhớ kiểm tra túi treo trên xe.",
-      "en": "Finished delivering? Check the bag hanging on your bike.",
-      "estSec": 3.8,
+      "vi": "Đơn giao hôm nay có đưa cháu qua phố cũ không?",
+      "en": "Did today’s delivery take you through the old quarter?",
+      "estSec": 3.1,
       "nl_intentional": []
     },
     {
@@ -3286,9 +3286,9 @@
       "speaker": "n07_bac_toan",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Vừa ở bếp ra mà tay còn ấm, cháu ăn gì chưa?",
-      "en": "Your hands are still warm from the kitchen. Have you eaten?",
-      "estSec": 2.9,
+      "vi": "Ở bếp cả buổi, cháu đã kịp ngồi xuống ăn chưa?",
+      "en": "After all that time in the kitchen, have you had a chance to eat?",
+      "estSec": 3.1,
       "nl_intentional": []
     },
     {
@@ -3462,9 +3462,9 @@
       "speaker": "n07_bac_toan",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Thân nhau rồi, rảnh cháu ngồi đây nghe bác kể chuyện phố nhé.",
-      "en": "We are close now. Come sit and hear a street story when you are free.",
-      "estSec": 4.1,
+      "vi": "Cháu ở đây nghe bác kể mãi, thành người nhà rồi. Rảnh cứ ngồi cùng.",
+      "en": "You have listened so often you feel like family. Sit with me when you have time.",
+      "estSec": 4.5,
       "nl_intentional": []
     },
     {
@@ -3495,9 +3495,9 @@
       "speaker": "n07_bac_toan",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Cháu là tri kỷ của bác, chiếc vé cũ này bác dành tặng cháu.",
-      "en": "You are my kindred spirit. I am giving you this old ticket.",
-      "estSec": 3.9,
+      "vi": "Bác quý cháu như người nhà. Bác dành cháu chỗ ngồi cạnh sổ xe.",
+      "en": "You are dear to me like family. I saved you a seat beside my parking log.",
+      "estSec": 4.1,
       "nl_intentional": []
     },
     {
@@ -3770,9 +3770,9 @@
       "speaker": "n08_minh",
       "voiceRole": "m_young",
       "emotion": "warm",
-      "vi": "Bạn vừa xong việc ở cảng à? Nghỉ đã rồi tính tiếp.",
-      "en": "Finished at the port? Rest before deciding what to do next.",
-      "estSec": 3.3,
+      "vi": "Sau ca cảng bạn có muốn kể mình nghe đường đến đó không?",
+      "en": "After your port shift, would you tell me the way there?",
+      "estSec": 3.7,
       "nl_intentional": []
     },
     {
@@ -3781,9 +3781,9 @@
       "speaker": "n08_minh",
       "voiceRole": "m_young",
       "emotion": "neutral",
-      "vi": "Giao hàng xong rồi, bạn còn nhớ đường đến Nhà hát không?",
-      "en": "Finished your deliveries? Do you remember the way to the theatre?",
-      "estSec": 3.7,
+      "vi": "Đơn giao vừa rồi có địa chỉ nào khiến bạn phải dừng xem bản đồ không?",
+      "en": "Did any address on that delivery make you stop to check the map?",
+      "estSec": 4.6,
       "nl_intentional": []
     },
     {
@@ -3792,9 +3792,9 @@
       "speaker": "n08_minh",
       "voiceRole": "m_young",
       "emotion": "warm",
-      "vi": "Sau ca bếp, bạn muốn đi dạo hay ngồi nghỉ một chút?",
-      "en": "After your kitchen shift, would you like a walk or a rest?",
-      "estSec": 3.4,
+      "vi": "Ca bếp hôm nay dạy bạn được món nào mới?",
+      "en": "Did you learn a new dish during your kitchen shift today?",
+      "estSec": 2.7,
       "nl_intentional": []
     },
     {
@@ -3935,9 +3935,9 @@
       "speaker": "n08_minh",
       "voiceRole": "m_young",
       "emotion": "warm",
-      "vi": "Mình quen nhau rồi, cần tìm đường bạn cứ nhờ mình nhé.",
-      "en": "We know each other now. Ask me whenever you need directions.",
-      "estSec": 3.6,
+      "vi": "Bạn đã quen đường hơn rồi. Gặp ngã rẽ lạ, mình giúp bạn xem nhé.",
+      "en": "You know the route better now. I can help with any unfamiliar turns.",
+      "estSec": 4.3,
       "nl_intentional": []
     },
     {
@@ -3968,9 +3968,9 @@
       "speaker": "n08_minh",
       "voiceRole": "m_young",
       "emotion": "warm",
-      "vi": "Chúng ta thân rồi, cuối buổi bạn có muốn gặp mình đi bộ không?",
-      "en": "We are close now. Would you like to meet for a walk later?",
-      "estSec": 4.1,
+      "vi": "Mình thích những buổi đi cùng bạn. Cuối buổi gặp nhau đi bộ nhé?",
+      "en": "I enjoy our walks together. Would you meet me for one later?",
+      "estSec": 4.3,
       "nl_intentional": []
     },
     {
@@ -4001,9 +4001,9 @@
       "speaker": "n08_minh",
       "voiceRole": "m_young",
       "emotion": "warm",
-      "vi": "Bạn là tri kỷ của mình, tấm bản đồ này mình ghi riêng cho bạn.",
-      "en": "You are my kindred spirit. I marked this map just for you.",
-      "estSec": 4.1,
+      "vi": "Có bạn cùng tìm đường, mình tự tin hơn. Đây là bản đồ mình ghi cho bạn.",
+      "en": "Finding routes with you makes me more confident. I marked this map for you.",
+      "estSec": 4.7,
       "nl_intentional": []
     },
     {
@@ -4276,9 +4276,9 @@
       "speaker": "n09_co_nu",
       "voiceRole": "f_middle",
       "emotion": "warm",
-      "vi": "Xong ca cảng rồi à? Cháu ngồi xuống ăn trước đã.",
-      "en": "Finished your port shift? Sit down and eat first.",
-      "estSec": 3.2,
+      "vi": "Làm cảng về, cháu chọn bàn rồi cô chan nước dùng cho.",
+      "en": "Back from the port? Choose a table and I will ladle the broth.",
+      "estSec": 3.5,
       "nl_intentional": []
     },
     {
@@ -4287,9 +4287,9 @@
       "speaker": "n09_co_nu",
       "voiceRole": "f_middle",
       "emotion": "neutral",
-      "vi": "Cháu giao hàng về, dựng xe gọn rồi vào rửa tay nhé.",
-      "en": "Back from deliveries? Park neatly and wash your hands before coming in.",
-      "estSec": 3.4,
+      "vi": "Chuyến giao hàng có qua quán Cô Ba không, cháu có gặp cô ấy?",
+      "en": "Did your delivery take you past Ba’s stall? Did you see her?",
+      "estSec": 4,
       "nl_intentional": []
     },
     {
@@ -4298,9 +4298,9 @@
       "speaker": "n09_co_nu",
       "voiceRole": "f_middle",
       "emotion": "warm",
-      "vi": "Vừa phụ bếp xong thì cháu kể cô nghe mình đã học được gì.",
-      "en": "After your kitchen shift, tell me what you learned.",
-      "estSec": 3.8,
+      "vi": "Ca bếp vừa rồi cháu thử canh lửa thế nào, kể cô nghe.",
+      "en": "How did you manage the heat during your kitchen shift? Tell me.",
+      "estSec": 3.5,
       "nl_intentional": []
     },
     {
@@ -4441,9 +4441,9 @@
       "speaker": "n09_co_nu",
       "voiceRole": "f_middle",
       "emotion": "warm",
-      "vi": "Quen nhau rồi, cháu cần tập nấu cứ nhờ cô chỉ thêm.",
-      "en": "We know each other now. Ask me whenever you want more cooking practice.",
-      "estSec": 3.4,
+      "vi": "Cô nhớ cách cháu trụng bánh rồi. Muốn tập tiếp cứ gọi cô.",
+      "en": "I remember how you blanch the noodles. Call me when you want to practise more.",
+      "estSec": 3.8,
       "nl_intentional": []
     },
     {
@@ -4474,9 +4474,9 @@
       "speaker": "n09_co_nu",
       "voiceRole": "f_middle",
       "emotion": "warm",
-      "vi": "Thân rồi, lúc rảnh cháu sang ăn cùng cô sau buổi bán nhé.",
-      "en": "We are close now. Come share a meal after service when you have time.",
-      "estSec": 3.8,
+      "vi": "Có cháu ghé, cô thấy quán vui hơn. Rảnh sang ăn cùng cô nhé.",
+      "en": "The stall is livelier when you visit. Come share a meal when you can.",
+      "estSec": 4,
       "nl_intentional": []
     },
     {
@@ -4507,9 +4507,9 @@
       "speaker": "n09_co_nu",
       "voiceRole": "f_middle",
       "emotion": "warm",
-      "vi": "Cháu là tri kỷ của cô, cô nấu riêng cháu bát theo khẩu vị.",
-      "en": "You are my kindred spirit. I will make a bowl to your taste.",
-      "estSec": 3.9,
+      "vi": "Cô nhớ khẩu vị cháu rồi. Bát riêu này cô nấu riêng cho cháu.",
+      "en": "I remember your taste. I made this bowl of crab noodle soup just for you.",
+      "estSec": 4,
       "nl_intentional": []
     },
     {
@@ -4782,9 +4782,9 @@
       "speaker": "n10_bac_tu",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Cháu từ ca cảng về à? Bác chờ cháu nghỉ chân đã.",
-      "en": "Back from a port shift? I will wait while you rest your feet.",
-      "estSec": 3.2,
+      "vi": "Ca ở cảng xong, cháu có muốn ngắm phố một đoạn cho thư thả?",
+      "en": "Port shift over? Would you like a leisurely look at the streets?",
+      "estSec": 3.9,
       "nl_intentional": []
     },
     {
@@ -4793,8 +4793,8 @@
       "speaker": "n10_bac_tu",
       "voiceRole": "m_elder",
       "emotion": "neutral",
-      "vi": "Giao hàng xong, cháu xếp túi gọn để khỏi vướng bánh xe.",
-      "en": "Finished delivering? Keep your bag away from the wheel.",
+      "vi": "Vừa giao hàng qua đâu, cháu có thấy đoạn đường nào đông?",
+      "en": "Where did you deliver? Did you see any busy stretches?",
       "estSec": 3.7,
       "nl_intentional": []
     },
@@ -4804,9 +4804,9 @@
       "speaker": "n10_bac_tu",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Vừa làm bếp hả? Cháu có muốn ngồi nghỉ cho nguội bớt không?",
-      "en": "Been cooking? Would you like to sit and cool down?",
-      "estSec": 3.9,
+      "vi": "Ca bếp nóng lắm nhỉ? Cháu chọn chỗ râm ngồi nghỉ.",
+      "en": "Was the kitchen shift hot? Pick a shady place to rest.",
+      "estSec": 3.3,
       "nl_intentional": []
     },
     {
@@ -4947,9 +4947,9 @@
       "speaker": "n10_bac_tu",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Quen nhau rồi, cháu cần bác chỉ đường cứ hỏi nhé.",
-      "en": "We know each other now. Ask whenever you need directions.",
-      "estSec": 3.3,
+      "vi": "Bác quen mặt cháu rồi. Muốn biết lối nào, bác chỉ cho.",
+      "en": "I know your face now. Tell me where you need to go and I will help.",
+      "estSec": 3.6,
       "nl_intentional": []
     },
     {
@@ -4980,9 +4980,9 @@
       "speaker": "n10_bac_tu",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Thân rồi, chiều rảnh cháu ngồi cùng bác kể chuyện phố nhé.",
-      "en": "We are close now. Sit with me and share street stories on a free afternoon.",
-      "estSec": 3.9,
+      "vi": "Bác thích nghe cháu kể chuyện đường. Rảnh ngồi cạnh bác nhé.",
+      "en": "I enjoy hearing your street stories. Sit with me when you have time.",
+      "estSec": 4,
       "nl_intentional": []
     },
     {
@@ -5013,9 +5013,9 @@
       "speaker": "n10_bac_tu",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Cháu là tri kỷ của bác, chiếc chuông này bác dành tặng cháu.",
-      "en": "You are my kindred spirit. This bell is a gift for you.",
-      "estSec": 4,
+      "vi": "Bác tin cháu giữ giúp chiếc khăn này. Có cháu đi cùng, đường vui hơn.",
+      "en": "I trust you with this handkerchief. The road is more enjoyable with you along.",
+      "estSec": 4.6,
       "nl_intentional": []
     },
     {
@@ -5288,9 +5288,9 @@
       "speaker": "n11_bac_nghiem",
       "voiceRole": "m_middle",
       "emotion": "neutral",
-      "vi": "Cháu xong ca cảng à? Rửa tay rồi hãy cầm phong bì.",
-      "en": "Finished at the port? Wash your hands before handling the envelopes.",
-      "estSec": 3.3,
+      "vi": "Ca cảng có gửi thư về nhà không? Bác giúp cháu xem địa chỉ.",
+      "en": "Sending a letter home after your port shift? I can help check the address.",
+      "estSec": 3.9,
       "nl_intentional": []
     },
     {
@@ -5299,9 +5299,9 @@
       "speaker": "n11_bac_nghiem",
       "voiceRole": "m_middle",
       "emotion": "neutral",
-      "vi": "Giao hàng về rồi, cháu kiểm tra xem còn biên nhận nào trong túi.",
-      "en": "Back from deliveries? Check your bag for any remaining receipts.",
-      "estSec": 4.3,
+      "vi": "Đơn vừa giao có địa chỉ nào khó đọc không? Đưa bác xem.",
+      "en": "Was an address on that delivery hard to read? Show me.",
+      "estSec": 3.7,
       "nl_intentional": []
     },
     {
@@ -5310,9 +5310,9 @@
       "speaker": "n11_bac_nghiem",
       "voiceRole": "m_middle",
       "emotion": "neutral",
-      "vi": "Vừa ở bếp sang thì đợi tay khô, giấy dễ dính dầu lắm.",
-      "en": "Just come from the kitchen? Make sure your hands are dry; paper picks up grease.",
-      "estSec": 3.5,
+      "vi": "Ca bếp bận thế, cháu có kịp gửi lá thư định gửi không?",
+      "en": "After that busy kitchen shift, did you have time to send your letter?",
+      "estSec": 3.6,
       "nl_intentional": []
     },
     {
@@ -5453,8 +5453,8 @@
       "speaker": "n11_bac_nghiem",
       "voiceRole": "m_middle",
       "emotion": "warm",
-      "vi": "Quen rồi, địa chỉ nào khó đọc cháu cứ nhờ bác xem giúp.",
-      "en": "We know each other now. Ask me to check any hard-to-read address.",
+      "vi": "Cháu quen quầy rồi. Địa chỉ khó đọc cứ đưa bác xem cùng.",
+      "en": "You know the counter now. Bring me any address that is hard to read.",
       "estSec": 3.7,
       "nl_intentional": []
     },
@@ -5486,9 +5486,9 @@
       "speaker": "n11_bac_nghiem",
       "voiceRole": "m_middle",
       "emotion": "warm",
-      "vi": "Thân nhau rồi, lúc rảnh cháu ghé uống trà cùng bác nhé.",
-      "en": "We are close now. Come have tea with me when you have time.",
-      "estSec": 3.7,
+      "vi": "Bác yên tâm nhờ cháu việc nhỏ rồi. Rảnh ghé uống trà nhé.",
+      "en": "I trust you with small errands now. Come have tea when you can.",
+      "estSec": 3.8,
       "nl_intentional": []
     },
     {
@@ -5519,9 +5519,9 @@
       "speaker": "n11_bac_nghiem",
       "voiceRole": "m_middle",
       "emotion": "warm",
-      "vi": "Cháu là tri kỷ của bác, bác dành tặng cháu con tem cũ này.",
-      "en": "You are my kindred spirit. This old stamp is a gift for you.",
-      "estSec": 3.9,
+      "vi": "Gặp cháu là bác yên tâm. Chiếc bút này bác dành cho cháu.",
+      "en": "Seeing you puts me at ease. I saved this pen for you.",
+      "estSec": 3.8,
       "nl_intentional": []
     },
     {
@@ -5794,9 +5794,9 @@
       "speaker": "n12_chi_hong",
       "voiceRole": "f_adult",
       "emotion": "warm",
-      "vi": "Em vừa làm cảng về hả? Chị để sẵn ghế cho nghỉ.",
-      "en": "Back from the port? I will set out a chair for you.",
-      "estSec": 3.1,
+      "vi": "Xong ca cảng, em thử cốc nước ấm chị vừa rót nhé.",
+      "en": "Finished at the port? Try the warm water I just poured.",
+      "estSec": 3.3,
       "nl_intentional": []
     },
     {
@@ -5805,9 +5805,9 @@
       "speaker": "n12_chi_hong",
       "voiceRole": "f_adult",
       "emotion": "neutral",
-      "vi": "Giao hàng xong thì dựng xe gọn trước cửa rồi vào nhé.",
-      "en": "Finished delivering? Park neatly outside before coming in.",
-      "estSec": 3.5,
+      "vi": "Đơn giao cuối có gần quán không? Em ghé lại đúng lúc chị pha.",
+      "en": "Was your last delivery near the cafe? You arrived just as I brewed a pot.",
+      "estSec": 4.1,
       "nl_intentional": []
     },
     {
@@ -5816,9 +5816,9 @@
       "speaker": "n12_chi_hong",
       "voiceRole": "f_adult",
       "emotion": "warm",
-      "vi": "Vừa phụ bếp à? Chị có nước lọc ở bàn trong đấy.",
-      "en": "Just finished in the kitchen? There is water on the inside table.",
-      "estSec": 3.1,
+      "vi": "Mới làm bếp xong, em kể chị hôm nay thử được món gì.",
+      "en": "After your kitchen shift, tell me what dish you tried today.",
+      "estSec": 3.5,
       "nl_intentional": []
     },
     {
@@ -5992,8 +5992,8 @@
       "speaker": "n12_chi_hong",
       "voiceRole": "f_adult",
       "emotion": "warm",
-      "vi": "Thân nhau rồi, lúc rảnh em ghé quán ngồi chuyện với chị nhé.",
-      "en": "We are close now. Come sit and talk at the cafe when you have time.",
+      "vi": "Có em ngồi đây, chị kể chuyện đổi nghề dễ hơn. Rảnh ghé nhé.",
+      "en": "It is easier to talk about changing careers with you here. Come by when you can.",
       "estSec": 4,
       "nl_intentional": []
     },
@@ -6025,8 +6025,8 @@
       "speaker": "n12_chi_hong",
       "voiceRole": "f_adult",
       "emotion": "warm",
-      "vi": "Em là tri kỷ của chị, chị pha riêng cốc đúng vị em thích.",
-      "en": "You are my kindred spirit. I will make a cup just the way you like it.",
+      "vi": "Chị nhớ rõ vị em thích rồi. Cốc này chị pha riêng cho em.",
+      "en": "I know exactly how you like it now. I made this cup just for you.",
       "estSec": 3.8,
       "nl_intentional": []
     },
@@ -6300,9 +6300,9 @@
       "speaker": "n13_anh_quang",
       "voiceRole": "m_adult",
       "emotion": "warm",
-      "vi": "Xong ca cảng rồi à? Em có muốn ngồi nghỉ ở ghế kia?",
-      "en": "Finished at the port? Would you like to rest in that chair?",
-      "estSec": 3.4,
+      "vi": "Ca cảng hôm nay thế nào? Anh tò mò cách mọi người chia việc.",
+      "en": "How was the port shift? I am curious how the team divides its work.",
+      "estSec": 4,
       "nl_intentional": []
     },
     {
@@ -6311,9 +6311,9 @@
       "speaker": "n13_anh_quang",
       "voiceRole": "m_adult",
       "emotion": "neutral",
-      "vi": "Vừa giao hàng xong thì em kiểm tra lại túi trước nhé.",
-      "en": "After your deliveries, check your bag before leaving.",
-      "estSec": 3.5,
+      "vi": "Vừa giao hàng qua khu này à? Có quán nào em thấy đông khách?",
+      "en": "Did you deliver nearby? Did you notice any busy shops?",
+      "estSec": 4,
       "nl_intentional": []
     },
     {
@@ -6322,9 +6322,9 @@
       "speaker": "n13_anh_quang",
       "voiceRole": "m_adult",
       "emotion": "warm",
-      "vi": "Em mới làm bếp về, chắc cần uống nước cho đỡ khát.",
-      "en": "Back from the kitchen? You probably need some water.",
-      "estSec": 3.3,
+      "vi": "Từ bếp ra chắc em hiểu chuyện sắp thứ tự việc hơn anh rồi.",
+      "en": "After that kitchen shift, you probably know more about ordering tasks than I do.",
+      "estSec": 3.9,
       "nl_intentional": []
     },
     {
@@ -6355,9 +6355,9 @@
       "speaker": "n13_anh_quang",
       "voiceRole": "m_adult",
       "emotion": "warm",
-      "vi": "Bạn bè hỏi chỗ mua đồ phù hợp, anh sẽ nhớ giới thiệu quán em.",
-      "en": "When friends ask for a suitable shop, I will remember to mention yours.",
-      "estSec": 4.1,
+      "vi": "Khi nào em có quán, anh sẽ giới thiệu với người cần mua đồ phù hợp.",
+      "en": "If you open a shop, I will mention it to people looking for suitable things.",
+      "estSec": 4.5,
       "nl_intentional": []
     },
     {
@@ -6465,9 +6465,9 @@
       "speaker": "n13_anh_quang",
       "voiceRole": "m_adult",
       "emotion": "warm",
-      "vi": "Quen nhau rồi, cần tìm khách phù hợp anh có thể giới thiệu giúp.",
-      "en": "We know each other now. I can help introduce suitable customers.",
-      "estSec": 4.3,
+      "vi": "Giờ biết em cần gì rồi, anh sẽ giới thiệu khách phù hợp giúp.",
+      "en": "Now that I know what you need, I can introduce suitable customers.",
+      "estSec": 4.1,
       "nl_intentional": []
     },
     {
@@ -6498,9 +6498,9 @@
       "speaker": "n13_anh_quang",
       "voiceRole": "m_adult",
       "emotion": "warm",
-      "vi": "Thân rồi, lúc rảnh mình gặp nhau ở quán Chị Hồng nhé.",
-      "en": "We are close now. Let’s meet at Hồng’s cafe when we have time.",
-      "estSec": 3.5,
+      "vi": "Anh quý mấy lần mình ngồi nói chuyện. Lúc rảnh gặp ở quán nhé.",
+      "en": "I value our conversations. Let’s meet at the cafe when we have time.",
+      "estSec": 4.1,
       "nl_intentional": []
     },
     {
@@ -6509,9 +6509,9 @@
       "speaker": "n13_anh_quang",
       "voiceRole": "m_adult",
       "emotion": "neutral",
-      "vi": "Anh nhắn em khi nghe người quen tìm món quán em có.",
-      "en": "I will message you when a friend is looking for something your shop offers.",
-      "estSec": 3.4,
+      "vi": "Nếu em mở quán, anh nhắn khi có người quen cần món quán bán.",
+      "en": "If you open a shop, I will message you when a friend needs something you sell.",
+      "estSec": 4,
       "nl_intentional": []
     },
     {
@@ -6531,9 +6531,9 @@
       "speaker": "n13_anh_quang",
       "voiceRole": "m_adult",
       "emotion": "warm",
-      "vi": "Em là tri kỷ của anh, anh dành riêng em cuốn sổ này.",
-      "en": "You are my kindred spirit. I saved this notebook for you.",
-      "estSec": 3.5,
+      "vi": "Em hiểu cách anh sắp việc rồi. Anh dành cuốn sổ này cho em.",
+      "en": "You understand how I organise things now. I saved this notebook for you.",
+      "estSec": 3.9,
       "nl_intentional": []
     },
     {
@@ -6806,9 +6806,9 @@
       "speaker": "n14_co_dieu",
       "voiceRole": "f_middle",
       "emotion": "warm",
-      "vi": "Vừa xong ca cảng à? Cháu ngồi nghỉ rồi hãy xem tiếp.",
-      "en": "Finished at the port? Rest before looking around.",
-      "estSec": 3.5,
+      "vi": "Ca cảng vừa rồi, cháu thấy điều gì muốn ghi lại?",
+      "en": "What did you notice on your port shift that you would like to record?",
+      "estSec": 3.2,
       "nl_intentional": []
     },
     {
@@ -6817,9 +6817,9 @@
       "speaker": "n14_co_dieu",
       "voiceRole": "f_middle",
       "emotion": "neutral",
-      "vi": "Giao hàng xong rồi thì cháu để túi gọn, mình đi xem nhé.",
-      "en": "Finished delivering? Put your bag away neatly and we can look around.",
-      "estSec": 3.7,
+      "vi": "Lúc giao hàng qua phố cổ, cháu có nhận ra chi tiết mới nào?",
+      "en": "Did you notice anything new in the old quarter while delivering?",
+      "estSec": 3.9,
       "nl_intentional": []
     },
     {
@@ -6828,9 +6828,9 @@
       "speaker": "n14_co_dieu",
       "voiceRole": "f_middle",
       "emotion": "warm",
-      "vi": "Vừa làm bếp sang, cháu uống nước trước cho đỡ khát.",
-      "en": "Just come from the kitchen? Have some water first.",
-      "estSec": 3.4,
+      "vi": "Ca bếp dạy cháu cách nào để giải thích một việc thật ngắn?",
+      "en": "Did your kitchen shift teach you a concise way to explain a task?",
+      "estSec": 3.9,
       "nl_intentional": []
     },
     {
@@ -6971,9 +6971,9 @@
       "speaker": "n14_co_dieu",
       "voiceRole": "f_middle",
       "emotion": "warm",
-      "vi": "Quen nhau rồi, cần tập lời giới thiệu cháu cứ nhờ cô nghe thử.",
-      "en": "We know each other now. Ask me to listen when you practise an introduction.",
-      "estSec": 4.1,
+      "vi": "Cô quen cách cháu kể rồi. Muốn tập giới thiệu, cô nghe giúp.",
+      "en": "I know your storytelling style now. I can listen while you practise an introduction.",
+      "estSec": 4,
       "nl_intentional": []
     },
     {
@@ -7004,9 +7004,9 @@
       "speaker": "n14_co_dieu",
       "voiceRole": "f_middle",
       "emotion": "warm",
-      "vi": "Thân rồi, hôm rảnh cháu ghé cùng cô đi một vòng phố cổ nhé.",
-      "en": "We are close now. Join me for an old-quarter walk when you are free.",
-      "estSec": 3.9,
+      "vi": "Cô thích nghe cháu để ý những điều nhỏ. Rảnh cùng cô dạo phố cổ nhé.",
+      "en": "I like the small things you notice. Walk through the old quarter with me when you can.",
+      "estSec": 4.5,
       "nl_intentional": []
     },
     {
@@ -7037,9 +7037,9 @@
       "speaker": "n14_co_dieu",
       "voiceRole": "f_middle",
       "emotion": "warm",
-      "vi": "Cháu là tri kỷ của cô, cuốn sổ này cô dành riêng cháu.",
-      "en": "You are my kindred spirit. I saved this notebook especially for you.",
-      "estSec": 3.6,
+      "vi": "Cháu đã thành người cô tin để cùng kể chuyện phố. Cuốn sổ này cho cháu.",
+      "en": "I trust you to share the neighbourhood stories with me. This notebook is yours.",
+      "estSec": 4.7,
       "nl_intentional": []
     },
     {
@@ -7312,9 +7312,9 @@
       "speaker": "n15_ong_son",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Cháu vừa xong ca cảng thì nghỉ tay trước khi xem máy.",
-      "en": "After a port shift, rest your hands before examining the mechanism.",
-      "estSec": 3.5,
+      "vi": "Tay vừa làm ca cảng còn mỏi không? Bác để kính lúp gần hơn.",
+      "en": "Are your hands tired after the port shift? I will move the magnifier closer.",
+      "estSec": 3.9,
       "nl_intentional": []
     },
     {
@@ -7323,9 +7323,9 @@
       "speaker": "n15_ong_son",
       "voiceRole": "m_elder",
       "emotion": "neutral",
-      "vi": "Giao hàng về à? Cháu đặt túi xa mép bàn giúp bác.",
-      "en": "Back from deliveries? Please keep your bag away from the table edge.",
-      "estSec": 3.3,
+      "vi": "Đơn giao xong, cháu còn nghe tiếng đồng hồ lúc phố đông không?",
+      "en": "After delivering, can you still hear the clock over the busy street?",
+      "estSec": 4.1,
       "nl_intentional": []
     },
     {
@@ -7334,9 +7334,9 @@
       "speaker": "n15_ong_son",
       "voiceRole": "m_elder",
       "emotion": "neutral",
-      "vi": "Mới phụ bếp xong thì rửa tay nhé, đồ máy nhỏ dễ bám dầu.",
-      "en": "Back from the kitchen? Wash your hands; small parts pick up grease.",
-      "estSec": 3.7,
+      "vi": "Ở bếp cả buổi hẳn cháu biết kiên nhẫn với việc nhỏ.",
+      "en": "A kitchen shift must have taught you patience with small tasks.",
+      "estSec": 3.4,
       "nl_intentional": []
     },
     {
@@ -7477,9 +7477,9 @@
       "speaker": "n15_ong_son",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Quen nhau rồi, đồ cần kiểm tra cháu cứ nhờ bác xem.",
-      "en": "We know each other now. Ask me to check any item that needs a look.",
-      "estSec": 3.4,
+      "vi": "Bác quen tay cháu giữ đồ rồi. Cần kiểm máy cứ mang qua.",
+      "en": "I know how carefully you handle things. Bring any mechanism you need checked.",
+      "estSec": 3.7,
       "nl_intentional": []
     },
     {
@@ -7510,9 +7510,9 @@
       "speaker": "n15_ong_son",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Thân rồi, hôm rảnh cháu ghé tiệm ngồi nghe bác kể chuyện nhé.",
-      "en": "We are close now. Visit the shop for a story when you have time.",
-      "estSec": 4.1,
+      "vi": "Có cháu ngồi nghe, chuyện cũ dễ kể hơn. Rảnh ghé tiệm nhé.",
+      "en": "Old stories are easier to tell with you listening. Visit the shop when you can.",
+      "estSec": 3.9,
       "nl_intentional": []
     },
     {
@@ -7543,9 +7543,9 @@
       "speaker": "n15_ong_son",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Cháu là tri kỷ của bác, bác dành tặng cháu chiếc đồng hồ này.",
-      "en": "You are my kindred spirit. I am giving you this watch.",
-      "estSec": 4.1,
+      "vi": "Bác tin cháu giữ được thứ mỏng manh. Hộp nhỏ này dành riêng cháu.",
+      "en": "I trust you with fragile things. This little box is especially for you.",
+      "estSec": 4.3,
       "nl_intentional": []
     },
     {
@@ -7818,9 +7818,9 @@
       "speaker": "n16_hieu",
       "voiceRole": "m_young",
       "emotion": "warm",
-      "vi": "Vừa xong ca cảng à? Bạn nghỉ chân rồi mình nói chuyện.",
-      "en": "Finished at the port? Rest your feet and we can talk.",
-      "estSec": 3.6,
+      "vi": "Ca cảng có phải phối hợp nhiều không? Kể mình học cách chia lượt.",
+      "en": "Did the port shift involve teamwork? Tell me how you took turns.",
+      "estSec": 4.3,
       "nl_intentional": []
     },
     {
@@ -7829,9 +7829,9 @@
       "speaker": "n16_hieu",
       "voiceRole": "m_young",
       "emotion": "cheerful",
-      "vi": "Bạn cũng vừa giao hàng về hả? Đơn hôm nay có khó tìm không?",
+      "vi": "Bạn cũng vừa giao hàng à? Đơn hôm nay có khó tìm không?",
       "en": "Back from deliveries too? Was the address hard to find today?",
-      "estSec": 3.9,
+      "estSec": 3.7,
       "nl_intentional": []
     },
     {
@@ -7840,8 +7840,8 @@
       "speaker": "n16_hieu",
       "voiceRole": "m_young",
       "emotion": "teasing",
-      "vi": "Sau ca bếp mà bạn còn năng lượng thế, uống nước đã nào.",
-      "en": "You still have energy after a kitchen shift! Have some water first.",
+      "vi": "Ở bếp xong mà bạn còn nhanh thế, cho mình xin bí quyết.",
+      "en": "Still that quick after a kitchen shift? Tell me your secret.",
       "estSec": 3.7,
       "nl_intentional": []
     },
@@ -7983,9 +7983,9 @@
       "speaker": "n16_hieu",
       "voiceRole": "m_young",
       "emotion": "warm",
-      "vi": "Quen nhau rồi, cần kiểm lại đường giao cứ nhờ mình xem cùng.",
-      "en": "We know each other now. Ask me to check a delivery route with you.",
-      "estSec": 4,
+      "vi": "Mình quen cách bạn chọn đường rồi. Cần kiểm tuyến, gọi mình nhé.",
+      "en": "I know how you choose routes now. Call me if you want a route checked.",
+      "estSec": 4.3,
       "nl_intentional": []
     },
     {
@@ -8016,8 +8016,8 @@
       "speaker": "n16_hieu",
       "voiceRole": "m_young",
       "emotion": "warm",
-      "vi": "Thân rồi, lúc rảnh mình gặp nhau thử chuyến tiếp sức nhé.",
-      "en": "We are close now. Let’s meet for a relay run when we are free.",
+      "vi": "Có bạn chạy cùng vui hơn hẳn. Rảnh mình thử tiếp sức nhé.",
+      "en": "It is much more fun riding with you. Let’s try a relay when we can.",
       "estSec": 3.8,
       "nl_intentional": []
     },
@@ -8049,9 +8049,9 @@
       "speaker": "n16_hieu",
       "voiceRole": "m_young",
       "emotion": "warm",
-      "vi": "Bạn là tri kỷ của mình, chiếc bình này mình chọn riêng bạn.",
-      "en": "You are my kindred spirit. I chose this bottle especially for you.",
-      "estSec": 3.9,
+      "vi": "Giao chặng khó cho bạn, mình yên tâm. Bình nước này mình chọn riêng.",
+      "en": "I trust you with the tricky leg. I chose this water bottle just for you.",
+      "estSec": 4.5,
       "nl_intentional": []
     },
     {
@@ -8324,9 +8324,9 @@
       "speaker": "n17_chi_lan",
       "voiceRole": "f_adult",
       "emotion": "neutral",
-      "vi": "Vừa xong ca cảng à? Đồ bảo hộ cần rộng vừa để dễ làm việc.",
-      "en": "Finished at the port? Protective clothing needs room for movement.",
-      "estSec": 3.9,
+      "vi": "Đồ bảo hộ sau ca cảng có chỗ nào kéo vai không? Chị xem giúp.",
+      "en": "Did your protective clothing pull at the shoulders during the port shift? I can check.",
+      "estSec": 4.1,
       "nl_intentional": []
     },
     {
@@ -8335,9 +8335,9 @@
       "speaker": "n17_chi_lan",
       "voiceRole": "f_adult",
       "emotion": "neutral",
-      "vi": "Giao hàng nhiều thì túi áo nên đóng chắc, khỏi rơi đồ.",
-      "en": "For delivery work, pockets should close securely so things do not fall out.",
-      "estSec": 3.6,
+      "vi": "Đi giao hàng, em thấy túi áo đóng vậy đã chắc chưa?",
+      "en": "Did those pockets stay secure while you were delivering?",
+      "estSec": 3.4,
       "nl_intentional": []
     },
     {
@@ -8346,8 +8346,8 @@
       "speaker": "n17_chi_lan",
       "voiceRole": "f_adult",
       "emotion": "warm",
-      "vi": "Sau ca bếp, chị xem giúp đường may tạp dề có bị lỏng không.",
-      "en": "After your kitchen shift, I can check whether the apron seam is loose.",
+      "vi": "Tạp dề sau ca bếp có đường chỉ nào lỏng không, chị xem cho.",
+      "en": "Did any stitches on your apron loosen in the kitchen? Let me look.",
       "estSec": 3.9,
       "nl_intentional": []
     },
@@ -8522,9 +8522,9 @@
       "speaker": "n17_chi_lan",
       "voiceRole": "f_adult",
       "emotion": "warm",
-      "vi": "Thân rồi, hôm rảnh em ghé tiệm uống trà với chị nhé.",
-      "en": "We are close now. Come have tea at the shop when you are free.",
-      "estSec": 3.5,
+      "vi": "Chị quen nghe em kể chuyện làm việc rồi. Rảnh ghé tiệm uống trà nhé.",
+      "en": "I have grown used to your work stories. Come have tea at the shop when you can.",
+      "estSec": 4.5,
       "nl_intentional": []
     },
     {
@@ -8555,9 +8555,9 @@
       "speaker": "n17_chi_lan",
       "voiceRole": "f_adult",
       "emotion": "warm",
-      "vi": "Em là tri kỷ của chị, chiếc khăn này chị may riêng cho em.",
-      "en": "You are my kindred spirit. I made this scarf just for you.",
-      "estSec": 3.9,
+      "vi": "Đường may hợp ý em là chị vui. Chiếc khăn này chị may riêng đấy.",
+      "en": "It makes me happy when the stitching suits you. I made this scarf just for you.",
+      "estSec": 4.3,
       "nl_intentional": []
     },
     {
@@ -8830,9 +8830,9 @@
       "speaker": "n18_chu_tam",
       "voiceRole": "m_middle",
       "emotion": "warm",
-      "vi": "Vừa tan ca cảng à? Cháu nghỉ chân rồi chú đưa về.",
-      "en": "Finished at the port? Rest your feet, then I can take you home.",
-      "estSec": 3.3,
+      "vi": "Ca cảng xong thì báo chú điểm về, chú chọn chỗ đón an toàn.",
+      "en": "After your port shift, tell me where you are going and I will find a safe pickup spot.",
+      "estSec": 3.9,
       "nl_intentional": []
     },
     {
@@ -8841,9 +8841,9 @@
       "speaker": "n18_chu_tam",
       "voiceRole": "m_middle",
       "emotion": "neutral",
-      "vi": "Giao hàng xong hả? Buộc túi chắc rồi hãy khởi hành.",
-      "en": "Finished delivering? Secure your bag before setting off.",
-      "estSec": 3.4,
+      "vi": "Vừa giao hàng, cháu thấy đầu cầu có đông xe không?",
+      "en": "You have just delivered nearby. Is traffic busy at the bridge?",
+      "estSec": 3.3,
       "nl_intentional": []
     },
     {
@@ -8852,9 +8852,9 @@
       "speaker": "n18_chu_tam",
       "voiceRole": "m_middle",
       "emotion": "warm",
-      "vi": "Cháu từ bếp ra chắc khát, uống chút nước trước đã.",
-      "en": "Just out of the kitchen? Have some water first.",
-      "estSec": 3.3,
+      "vi": "Ca bếp làm cháu đứng lâu, lên xe cứ thong thả kẻo mỏi.",
+      "en": "You stood a long time in the kitchen. Take your time getting on the bike.",
+      "estSec": 3.6,
       "nl_intentional": []
     },
     {
@@ -8995,9 +8995,9 @@
       "speaker": "n18_chu_tam",
       "voiceRole": "m_middle",
       "emotion": "warm",
-      "vi": "Quen nhau rồi, cháu cần tin phố cứ hỏi chú nhé.",
-      "en": "We know each other now. Ask me for neighbourhood news anytime.",
-      "estSec": 3.1,
+      "vi": "Chú quen đường cháu hay đi rồi. Có tin phố chú sẽ chỉ ngay.",
+      "en": "I know your usual routes now. I will pass along neighbourhood news.",
+      "estSec": 3.9,
       "nl_intentional": []
     },
     {
@@ -9028,9 +9028,9 @@
       "speaker": "n18_chu_tam",
       "voiceRole": "m_middle",
       "emotion": "warm",
-      "vi": "Thân rồi, lúc rảnh cháu ghé đầu cầu uống nước với chú.",
-      "en": "We are close now. Come have a drink with me near the bridge when you are free.",
-      "estSec": 3.6,
+      "vi": "Ngồi nói chuyện với cháu thành quen rồi. Rảnh ghé đầu cầu uống nước nhé.",
+      "en": "I have grown used to our talks. Come have a drink by the bridge when you can.",
+      "estSec": 4.8,
       "nl_intentional": []
     },
     {
@@ -9061,9 +9061,9 @@
       "speaker": "n18_chu_tam",
       "voiceRole": "m_middle",
       "emotion": "warm",
-      "vi": "Cháu là tri kỷ của chú, chiếc khăn này chú chọn riêng cháu.",
-      "en": "You are my kindred spirit. I chose this handkerchief just for you.",
-      "estSec": 3.9,
+      "vi": "Đường nào cháu cũng hỏi chú trước, chú quý lắm. Khăn này dành cháu.",
+      "en": "It means a lot that you ask me about routes. This handkerchief is for you.",
+      "estSec": 4.5,
       "nl_intentional": []
     },
     {
@@ -9336,9 +9336,9 @@
       "speaker": "n19_vy",
       "voiceRole": "f_young",
       "emotion": "neutral",
-      "vi": "Bạn vừa làm cảng về à? Rửa tay rồi mình xem ảnh cùng.",
-      "en": "Finished at the port? Wash your hands and we can look at the photos.",
-      "estSec": 3.5,
+      "vi": "Ca cảng có khoảnh khắc nào bạn muốn giữ lại bằng ảnh không?",
+      "en": "Was there a moment on your port shift you would like to keep in a photo?",
+      "estSec": 3.9,
       "nl_intentional": []
     },
     {
@@ -9347,8 +9347,8 @@
       "speaker": "n19_vy",
       "voiceRole": "f_young",
       "emotion": "neutral",
-      "vi": "Giao hàng xong rồi hả? Bạn cứ để túi xuống trước khi cầm máy.",
-      "en": "Finished delivering? Put your bag down before handling the camera.",
+      "vi": "Lúc giao hàng bạn thấy góc nào có ánh sáng đẹp, chỉ mình với.",
+      "en": "Did you see any good light while delivering? Show me the spot.",
       "estSec": 4.1,
       "nl_intentional": []
     },
@@ -9358,9 +9358,9 @@
       "speaker": "n19_vy",
       "voiceRole": "f_young",
       "emotion": "warm",
-      "vi": "Vừa phụ bếp xong thì uống nước đã, mình còn thời gian xem ảnh.",
-      "en": "Just finished in the kitchen? Have some water; we have time to review photos.",
-      "estSec": 4.1,
+      "vi": "Ca bếp vừa rồi có món nào bạn muốn chụp trước khi ăn?",
+      "en": "Was there a dish from your kitchen shift you would like to photograph?",
+      "estSec": 3.5,
       "nl_intentional": []
     },
     {
@@ -9501,9 +9501,9 @@
       "speaker": "n19_vy",
       "voiceRole": "f_young",
       "emotion": "warm",
-      "vi": "Quen nhau rồi, cần xem góc ảnh cứ nhờ mình góp ý nhé.",
-      "en": "We know each other now. Ask me for feedback on a camera angle.",
-      "estSec": 3.5,
+      "vi": "Mình nhớ góc bạn thích rồi. Cần góp ý ảnh cứ đưa mình xem.",
+      "en": "I remember the angles you like. Show me any photo you want feedback on.",
+      "estSec": 3.9,
       "nl_intentional": []
     },
     {
@@ -9534,9 +9534,9 @@
       "speaker": "n19_vy",
       "voiceRole": "f_young",
       "emotion": "warm",
-      "vi": "Thân rồi, hôm rảnh mình gặp nhau đi chụp phố nhé.",
-      "en": "We are close now. Let’s meet for a photo walk when we are free.",
-      "estSec": 3.3,
+      "vi": "Mình thích xem ảnh cùng bạn. Hôm rảnh đi chụp phố nhé.",
+      "en": "I enjoy looking at photos with you. Let’s photograph the streets when we can.",
+      "estSec": 3.6,
       "nl_intentional": []
     },
     {
@@ -9567,9 +9567,9 @@
       "speaker": "n19_vy",
       "voiceRole": "f_young",
       "emotion": "warm",
-      "vi": "Bạn là tri kỷ của mình, tấm ảnh này mình dành riêng bạn.",
-      "en": "You are my kindred spirit. This photo is just for you.",
-      "estSec": 3.7,
+      "vi": "Bạn làm mình dám thử góc mới. Tấm ảnh này mình dành riêng bạn.",
+      "en": "You helped me try a new angle. This photo is just for you.",
+      "estSec": 4.1,
       "nl_intentional": []
     },
     {
@@ -9842,9 +9842,9 @@
       "speaker": "n20_ba_quynh",
       "voiceRole": "f_elder",
       "emotion": "warm",
-      "vi": "Cháu vừa xong ca cảng à? Ngồi nghỉ rồi mình hẵng xem nhà.",
-      "en": "Finished at the port? Rest before we view the apartment.",
-      "estSec": 3.8,
+      "vi": "Ca cảng xong, cháu muốn xem căn phòng đón ánh sáng ra sao không?",
+      "en": "After your port shift, would you like to see how the room catches light?",
+      "estSec": 4.3,
       "nl_intentional": []
     },
     {
@@ -9853,9 +9853,9 @@
       "speaker": "n20_ba_quynh",
       "voiceRole": "f_elder",
       "emotion": "neutral",
-      "vi": "Giao hàng xong thì cháu đặt túi gọn, mình xem từng phòng nhé.",
-      "en": "Finished delivering? Put your bag down neatly and we will see the rooms.",
-      "estSec": 4.1,
+      "vi": "Giao hàng nhiều, cháu muốn chỗ để túi gần cửa không?",
+      "en": "After making deliveries, would you like a place near the door for your bag?",
+      "estSec": 3.5,
       "nl_intentional": []
     },
     {
@@ -9864,9 +9864,9 @@
       "speaker": "n20_ba_quynh",
       "voiceRole": "f_elder",
       "emotion": "warm",
-      "vi": "Cháu mới làm bếp về, bác lấy nước cho uống trước.",
-      "en": "Back from the kitchen? I will get you some water first.",
-      "estSec": 3.3,
+      "vi": "Ca bếp xong, cháu thử xem gian này có đủ chỗ đặt đồ nấu không.",
+      "en": "After your kitchen shift, see if this room has enough space for cooking things.",
+      "estSec": 4.1,
       "nl_intentional": []
     },
     {
@@ -10007,9 +10007,9 @@
       "speaker": "n20_ba_quynh",
       "voiceRole": "f_elder",
       "emotion": "warm",
-      "vi": "Quen nhau rồi, cần xem lại phòng nào cháu cứ nhờ bác dẫn.",
-      "en": "We know each other now. Ask me to show you a room again whenever needed.",
-      "estSec": 3.8,
+      "vi": "Bác nhớ điều cháu cần ở một căn nhà rồi. Muốn xem lại cứ gọi bác.",
+      "en": "I remember what you need in a home. Ask if you want to see a room again.",
+      "estSec": 4.3,
       "nl_intentional": []
     },
     {
@@ -10040,9 +10040,9 @@
       "speaker": "n20_ba_quynh",
       "voiceRole": "f_elder",
       "emotion": "warm",
-      "vi": "Thân rồi, lúc rảnh cháu sang uống trà và ngắm cửa sổ với bác.",
-      "en": "We are close now. Come have tea and look out the window with me.",
-      "estSec": 4.1,
+      "vi": "Bác quen có cháu nghe chuyện nhà rồi. Rảnh sang uống trà cùng bác nhé.",
+      "en": "I have grown used to sharing home stories with you. Come have tea when you can.",
+      "estSec": 4.7,
       "nl_intentional": []
     },
     {
@@ -10073,9 +10073,9 @@
       "speaker": "n20_ba_quynh",
       "voiceRole": "f_elder",
       "emotion": "warm",
-      "vi": "Cháu là tri kỷ của bác, chậu cây này bác dành riêng cháu.",
-      "en": "You are my kindred spirit. I chose this plant especially for you.",
-      "estSec": 3.8,
+      "vi": "Có cháu chọn cùng, căn phòng ấm hẳn. Chậu cây này bác dành cháu.",
+      "en": "The room feels warmer when you help choose. This plant is for you.",
+      "estSec": 4.3,
       "nl_intentional": []
     },
     {
@@ -10095,9 +10095,9 @@
       "speaker": "n20_ba_quynh",
       "voiceRole": "f_elder",
       "emotion": "warm",
-      "vi": "Bác giữ viên ngói cũ này làm kỷ niệm và muốn tặng cháu.",
-      "en": "I kept this old roof tile as a keepsake and want you to have it.",
-      "estSec": 3.7,
+      "vi": "Chiếc khăn lau cửa sổ này bác để riêng cho cháu dùng.",
+      "en": "I have set aside this window cloth for you to use.",
+      "estSec": 3.5,
       "nl_intentional": []
     },
     {

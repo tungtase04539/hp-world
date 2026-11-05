@@ -18,12 +18,12 @@
   "voiceRole": "m_elder",
   "accent": "hp",
   "personality": {
-    "vi": "Bác Trực điềm đạm, nhớ mặt người ham đọc và thích hỏi ngược để cháu tự kể. Bác nhẹ tay với sách cũ, vui tính vừa phải.",
-    "en": "Trực is patient, remembers keen readers and likes to draw their stories out with a question. He handles old books gently."
+    "vi": "Bác Trực nói ngắn, có chút hài khô và thường giúp bằng việc làm. Bác cẩn thận với sách cũ, nhớ mặt người hay ghé sạp.",
+    "en": "Trực speaks briefly, with dry humour, and usually helps through actions. He handles old books carefully and remembers regular visitors."
   },
   "bio": {
-    "vi": "Bác trông sạp sách cũ cạnh Nhà hát lớn, góp những mẩu chuyện phố cho Sổ Hải Phòng. Trang giấy cũ thường gợi bác nhớ người từng ghé.",
-    "en": "Trực tends a second-hand bookstall beside Nhà hát lớn and contributes street stories to the Hải Phòng notebook. Old pages remind him of visitors."
+    "vi": "Bác từng làm ca ở cảng, nay trông sạp sách cũ cạnh Nhà hát lớn. Bác góp những chuyện phố còn nhớ cho Sổ Hải Phòng.",
+    "en": "Trực once worked port shifts and now tends a second-hand bookstall beside Nhà hát lớn. He contributes remembered street stories to the Hải Phòng notebook."
   },
   "legacyHint": "js/shared/quest3_catalog.js: truc_so",
   "hours": "08–20",
@@ -148,8 +148,8 @@
   "lines": [
     {
       "id": "n03_bac_truc.d01",
-      "vi": "Cháu tới sớm nhỉ, bác vừa mở tấm phủ chồng sách.",
-      "en": "You are early. I have just uncovered the books.",
+      "vi": "Cháu đấy à? Bác vừa mở sạp.",
+      "en": "There you are. I have just opened the stall.",
       "voiceRole": "m_elder",
       "emotion": "warm",
       "ctx": {
@@ -157,12 +157,12 @@
         "period": "sang"
       },
       "nl_intentional": [],
-      "estSec": 3.2
+      "estSec": 1.8
     },
     {
       "id": "n03_bac_truc.d02",
-      "vi": "Trưa rồi, cháu tránh nắng cạnh kệ này một lát đi.",
-      "en": "It is midday. Rest in the shade beside this shelf.",
+      "vi": "Trưa nắng. Ngồi cạnh kệ đi cháu.",
+      "en": "The midday sun is strong. Sit beside the shelf.",
       "voiceRole": "m_elder",
       "emotion": "warm",
       "ctx": {
@@ -170,12 +170,12 @@
         "period": "trua"
       },
       "nl_intentional": [],
-      "estSec": 3.3
+      "estSec": 2.1
     },
     {
       "id": "n03_bac_truc.d03",
-      "vi": "Chiều nay cháu muốn xem sách ảnh hay truyện ngắn?",
-      "en": "Would you like picture books or short stories this afternoon?",
+      "vi": "Chiều nay đọc ảnh hay truyện, cháu?",
+      "en": "Pictures or stories this afternoon?",
       "voiceRole": "m_elder",
       "emotion": "neutral",
       "ctx": {
@@ -183,7 +183,7 @@
         "period": "chieu"
       },
       "nl_intentional": [],
-      "estSec": 3.3
+      "estSec": 2.3
     },
     {
       "id": "n03_bac_truc.d04",
@@ -200,15 +200,15 @@
     },
     {
       "id": "n03_bac_truc.d05",
-      "vi": "Bác phủ sách lại đây, cháu về thong thả nhé.",
-      "en": "I am covering the books now. Take care on your way home.",
+      "vi": "Bác phủ sách đây. Cháu về thong thả.",
+      "en": "I am covering the books. Take care on your way.",
       "voiceRole": "m_elder",
       "emotion": "warm",
       "ctx": {
         "kind": "bye"
       },
       "nl_intentional": [],
-      "estSec": 2.9
+      "estSec": 2.4
     },
     {
       "id": "n03_bac_truc.d06",
@@ -260,8 +260,8 @@
     },
     {
       "id": "n03_bac_truc.d10",
-      "vi": "Khách kia đang tìm đường, để bác chỉ phía Nhà hát cho họ.",
-      "en": "That visitor is looking for directions. I will point out the theatre.",
+      "vi": "Khách lạc à? Để bác chỉ phía Nhà hát.",
+      "en": "A visitor is lost? I will point out the theatre.",
       "voiceRole": "m_elder",
       "emotion": "warm",
       "ctx": {
@@ -269,7 +269,7 @@
         "event": "khach_lac"
       },
       "nl_intentional": [],
-      "estSec": 3.8
+      "estSec": 2.5
     },
     {
       "id": "n03_bac_truc.d11",
@@ -286,7 +286,7 @@
     },
     {
       "id": "n03_bac_truc.d12",
-      "vi": "Cuốn này gáy yếu, cháu đỡ mặt bìa lúc giở nhé.",
+      "vi": "Gáy yếu. Đỡ bìa lúc giở, cháu nhé.",
       "en": "The spine is fragile. Support the cover when you open it.",
       "voiceRole": "m_elder",
       "emotion": "neutral",
@@ -294,36 +294,36 @@
         "kind": "work"
       },
       "nl_intentional": [],
-      "estSec": 3.1
+      "estSec": 2.3
     },
     {
       "id": "n03_bac_truc.d13",
-      "vi": "Bác xếp sách theo khổ để chồng không đổ sang bên.",
-      "en": "I sort books by size so the stacks do not topple.",
+      "vi": "Xếp cùng khổ, chồng sách đỡ đổ.",
+      "en": "Stack books of the same size and they are less likely to fall.",
       "voiceRole": "m_elder",
       "emotion": "neutral",
       "ctx": {
         "kind": "work"
       },
       "nl_intentional": [],
-      "estSec": 3.3
+      "estSec": 2.1
     },
     {
       "id": "n03_bac_truc.d14",
-      "vi": "Chuyện cũ bác ghi lại cho Sổ Hải Phòng, cháu muốn xem không?",
-      "en": "I write down old stories for the Hải Phòng notebook. Want a look?",
+      "vi": "Bác ghi chuyện cũ cho Sổ. Cháu xem không?",
+      "en": "I write old stories for the notebook. Want a look?",
       "voiceRole": "m_elder",
       "emotion": "warm",
       "ctx": {
         "kind": "work"
       },
       "nl_intentional": [],
-      "estSec": 4
+      "estSec": 2.7
     },
     {
       "id": "n03_bac_truc.d15",
-      "vi": "Mưa tới rồi, bác chuyển chồng giấy vào sâu dưới mái.",
-      "en": "It is raining. I will move the papers farther under the awning.",
+      "vi": "Mưa rồi. Bác chuyển giấy vào sâu dưới mái.",
+      "en": "It is raining. I will move the paper farther under the awning.",
       "voiceRole": "m_elder",
       "emotion": "neutral",
       "ctx": {
@@ -331,7 +331,7 @@
         "weather": "mua"
       },
       "nl_intentional": [],
-      "estSec": 3.5
+      "estSec": 2.8
     },
     {
       "id": "n03_bac_truc.d16",
@@ -354,15 +354,16 @@
       "emotion": "neutral",
       "ctx": {
         "kind": "weather",
-        "weather": "nang"
+        "weather": "nang",
+        "period": "sang"
       },
       "nl_intentional": [],
       "estSec": 3.3
     },
     {
       "id": "n03_bac_truc.d18",
-      "vi": "Trời lạnh, bác ôm bình trà cho ấm tay trước khi giở sách.",
-      "en": "It is cold. I will warm my hands on the tea flask before opening a book.",
+      "vi": "Lạnh tay quá. Bác ôm bình trà một lát.",
+      "en": "My hands are cold. I will hold the tea flask for a moment.",
       "voiceRole": "m_elder",
       "emotion": "neutral",
       "ctx": {
@@ -370,12 +371,12 @@
         "weather": "lanh"
       },
       "nl_intentional": [],
-      "estSec": 3.8
+      "estSec": 2.5
     },
     {
       "id": "n03_bac_truc.d19",
-      "vi": "Vừa từ ca cảng về, cháu ngồi nghỉ rồi xem sách cũng được.",
-      "en": "Back from the port? Rest before browsing the books.",
+      "vi": "Ca cảng xong? Găng để ngoài, giấy sợ bụi.",
+      "en": "Port shift finished? Leave the gloves outside; the paper picks up dust.",
       "voiceRole": "m_elder",
       "emotion": "warm",
       "ctx": {
@@ -383,12 +384,12 @@
         "after": "cang"
       },
       "nl_intentional": [],
-      "estSec": 3.8
+      "estSec": 2.7
     },
     {
       "id": "n03_bac_truc.d20",
-      "vi": "Giao hàng xong rồi à? Cháu để túi tránh xa chồng giấy nhé.",
-      "en": "Deliveries finished? Keep your bag clear of the paper stacks.",
+      "vi": "Đơn giao xong rồi à? Kể bác nghe phố nào cháu vừa qua.",
+      "en": "Deliveries done? Tell me which street you just came from.",
       "voiceRole": "m_elder",
       "emotion": "neutral",
       "ctx": {
@@ -396,12 +397,12 @@
         "after": "giao_hang"
       },
       "nl_intentional": [],
-      "estSec": 3.9
+      "estSec": 3.6
     },
     {
       "id": "n03_bac_truc.d21",
-      "vi": "Cháu vừa làm bếp thì rửa tay đã, giấy cũ dễ dính dầu.",
-      "en": "You have been cooking. Wash your hands first; old paper picks up grease.",
+      "vi": "Mới ở bếp sang? Lau tay rồi giở sách.",
+      "en": "Just from the kitchen? Wipe your hands before opening a book.",
       "voiceRole": "m_elder",
       "emotion": "neutral",
       "ctx": {
@@ -409,19 +410,19 @@
         "after": "am_thuc"
       },
       "nl_intentional": [],
-      "estSec": 3.5
+      "estSec": 2.5
     },
     {
       "id": "n03_bac_truc.d22",
-      "vi": "Bác kẹp tờ giấy vào trang đang đọc, khỏi phải gập góc.",
-      "en": "I mark my place with a slip of paper instead of folding a corner.",
+      "vi": "Kẹp giấy vào trang. Đừng gập góc sách.",
+      "en": "Use a slip of paper as a bookmark. Do not fold the page.",
       "voiceRole": "m_elder",
       "emotion": "neutral",
       "ctx": {
         "kind": "smalltalk"
       },
       "nl_intentional": [],
-      "estSec": 3.6
+      "estSec": 2.5
     },
     {
       "id": "n03_bac_truc.d23",
@@ -449,15 +450,15 @@
     },
     {
       "id": "n03_bac_truc.d25",
-      "vi": "Cháu đọc chậm cũng được, bác không giục đâu.",
-      "en": "Read as slowly as you like. I will not hurry you.",
+      "vi": "Cứ đọc. Bác không giục.",
+      "en": "Keep reading. I am not in a hurry.",
       "voiceRole": "m_elder",
       "emotion": "warm",
       "ctx": {
         "kind": "smalltalk"
       },
       "nl_intentional": [],
-      "estSec": 2.9
+      "estSec": 1.5
     },
     {
       "id": "n03_bac_truc.d26",
@@ -473,15 +474,15 @@
     },
     {
       "id": "n03_bac_truc.d27",
-      "vi": "Có hôm sạp yên, bác nghe rõ cả tiếng lật giấy.",
-      "en": "On quiet days I can hear the pages turning.",
+      "vi": "Sạp yên. Nghe rõ cả tiếng giấy.",
+      "en": "The stall is quiet. I can hear the pages.",
       "voiceRole": "m_elder",
       "emotion": "calm",
       "ctx": {
         "kind": "smalltalk"
       },
       "nl_intentional": [],
-      "estSec": 3.1
+      "estSec": 2.1
     },
     {
       "id": "n03_bac_truc.d28",
@@ -509,15 +510,15 @@
     },
     {
       "id": "n03_bac_truc.d30",
-      "vi": "Bác tìm kính trước đã, không lại nhận nhầm tên sách.",
-      "en": "Let me find my glasses or I will mistake the book titles.",
+      "vi": "Kính đâu rồi? À, đang đeo đây.",
+      "en": "Where are my glasses? Ah, I am wearing them.",
       "voiceRole": "m_elder",
       "emotion": "teasing",
       "ctx": {
         "kind": "smalltalk"
       },
       "nl_intentional": [],
-      "estSec": 3.5
+      "estSec": 2
     }
   ],
   "relLines": {
@@ -565,8 +566,8 @@
     "quen": [
       {
         "id": "n03_bac_truc.r04",
-        "vi": "Quen nhau rồi, cháu cần tìm sách cứ nhờ bác tìm cùng.",
-        "en": "We know each other now. Ask me and I will help find a book.",
+        "vi": "Nhớ mặt cháu rồi. Cần tìm sách thì gọi, bác tìm cùng.",
+        "en": "I know your face now. Need a book? Call me and I will help find it.",
         "voiceRole": "m_elder",
         "emotion": "warm",
         "ctx": {
@@ -606,8 +607,8 @@
     "than": [
       {
         "id": "n03_bac_truc.r07",
-        "vi": "Thân rồi, lúc rảnh cháu sang ngồi đọc với bác nhé.",
-        "en": "We are close now. Come sit and read with me when you can.",
+        "vi": "Cứ ghé đọc với bác. Giờ có cháu, sạp đỡ vắng.",
+        "en": "Come read with me. The stall feels less empty with you here.",
         "voiceRole": "m_elder",
         "emotion": "warm",
         "ctx": {
@@ -615,7 +616,7 @@
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 3.3
+        "estSec": 3
       },
       {
         "id": "n03_bac_truc.r08",
@@ -647,8 +648,8 @@
     "tri_ky": [
       {
         "id": "n03_bac_truc.r10",
-        "vi": "Cháu là tri kỷ của bác, bác dành riêng cháu tấm bản đồ vẽ tay.",
-        "en": "You are my kindred spirit. I have set aside a hand-drawn map for you.",
+        "vi": "Cháu hiểu ý bác. Tấm đánh dấu sách này bác làm riêng cho cháu.",
+        "en": "You understand me. I made this bookmark just for you.",
         "voiceRole": "m_elder",
         "emotion": "warm",
         "ctx": {
@@ -744,8 +745,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2369,
-    "estSec": 158,
+    "viChars": 2096,
+    "estSec": 139.6,
     "writtenBy": "G13a1"
   }
 }

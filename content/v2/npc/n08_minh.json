@@ -355,7 +355,8 @@
       "emotion": "neutral",
       "ctx": {
         "kind": "weather",
-        "weather": "nang"
+        "weather": "nang",
+        "period": "chieu"
       },
       "nl_intentional": [],
       "estSec": 3.7
@@ -375,8 +376,8 @@
     },
     {
       "id": "n08_minh.d19",
-      "vi": "Bạn vừa xong việc ở cảng à? Nghỉ đã rồi tính tiếp.",
-      "en": "Finished at the port? Rest before deciding what to do next.",
+      "vi": "Sau ca cảng bạn có muốn kể mình nghe đường đến đó không?",
+      "en": "After your port shift, would you tell me the way there?",
       "voiceRole": "m_young",
       "emotion": "warm",
       "ctx": {
@@ -384,12 +385,12 @@
         "after": "cang"
       },
       "nl_intentional": [],
-      "estSec": 3.3
+      "estSec": 3.7
     },
     {
       "id": "n08_minh.d20",
-      "vi": "Giao hàng xong rồi, bạn còn nhớ đường đến Nhà hát không?",
-      "en": "Finished your deliveries? Do you remember the way to the theatre?",
+      "vi": "Đơn giao vừa rồi có địa chỉ nào khiến bạn phải dừng xem bản đồ không?",
+      "en": "Did any address on that delivery make you stop to check the map?",
       "voiceRole": "m_young",
       "emotion": "neutral",
       "ctx": {
@@ -397,12 +398,12 @@
         "after": "giao_hang"
       },
       "nl_intentional": [],
-      "estSec": 3.7
+      "estSec": 4.6
     },
     {
       "id": "n08_minh.d21",
-      "vi": "Sau ca bếp, bạn muốn đi dạo hay ngồi nghỉ một chút?",
-      "en": "After your kitchen shift, would you like a walk or a rest?",
+      "vi": "Ca bếp hôm nay dạy bạn được món nào mới?",
+      "en": "Did you learn a new dish during your kitchen shift today?",
       "voiceRole": "m_young",
       "emotion": "warm",
       "ctx": {
@@ -410,7 +411,7 @@
         "after": "am_thuc"
       },
       "nl_intentional": [],
-      "estSec": 3.4
+      "estSec": 2.7
     },
     {
       "id": "n08_minh.d22",
@@ -566,8 +567,8 @@
     "quen": [
       {
         "id": "n08_minh.r04",
-        "vi": "Mình quen nhau rồi, cần tìm đường bạn cứ nhờ mình nhé.",
-        "en": "We know each other now. Ask me whenever you need directions.",
+        "vi": "Bạn đã quen đường hơn rồi. Gặp ngã rẽ lạ, mình giúp bạn xem nhé.",
+        "en": "You know the route better now. I can help with any unfamiliar turns.",
         "voiceRole": "m_young",
         "emotion": "warm",
         "ctx": {
@@ -575,7 +576,7 @@
           "rel": "quen"
         },
         "nl_intentional": [],
-        "estSec": 3.6
+        "estSec": 4.3
       },
       {
         "id": "n08_minh.r05",
@@ -607,8 +608,8 @@
     "than": [
       {
         "id": "n08_minh.r07",
-        "vi": "Chúng ta thân rồi, cuối buổi bạn có muốn gặp mình đi bộ không?",
-        "en": "We are close now. Would you like to meet for a walk later?",
+        "vi": "Mình thích những buổi đi cùng bạn. Cuối buổi gặp nhau đi bộ nhé?",
+        "en": "I enjoy our walks together. Would you meet me for one later?",
         "voiceRole": "m_young",
         "emotion": "warm",
         "ctx": {
@@ -616,7 +617,7 @@
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 4.1
+        "estSec": 4.3
       },
       {
         "id": "n08_minh.r08",
@@ -648,8 +649,8 @@
     "tri_ky": [
       {
         "id": "n08_minh.r10",
-        "vi": "Bạn là tri kỷ của mình, tấm bản đồ này mình ghi riêng cho bạn.",
-        "en": "You are my kindred spirit. I marked this map just for you.",
+        "vi": "Có bạn cùng tìm đường, mình tự tin hơn. Đây là bản đồ mình ghi cho bạn.",
+        "en": "Finding routes with you makes me more confident. I marked this map for you.",
         "voiceRole": "m_young",
         "emotion": "warm",
         "ctx": {
@@ -657,7 +658,7 @@
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 4.1
+        "estSec": 4.7
       },
       {
         "id": "n08_minh.r11",
@@ -745,8 +746,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2448,
-    "estSec": 163.2,
+    "viChars": 2477,
+    "estSec": 165.3,
     "writtenBy": "G13a1"
   }
 }

@@ -376,7 +376,8 @@
       "emotion": "neutral",
       "ctx": {
         "kind": "weather",
-        "weather": "nang"
+        "weather": "nang",
+        "period": "sang"
       },
       "nl_intentional": [],
       "estSec": 3.6
@@ -396,8 +397,8 @@
     },
     {
       "id": "n11_bac_nghiem.d19",
-      "vi": "Cháu xong ca cảng à? Rửa tay rồi hãy cầm phong bì.",
-      "en": "Finished at the port? Wash your hands before handling the envelopes.",
+      "vi": "Ca cảng có gửi thư về nhà không? Bác giúp cháu xem địa chỉ.",
+      "en": "Sending a letter home after your port shift? I can help check the address.",
       "voiceRole": "m_middle",
       "emotion": "neutral",
       "ctx": {
@@ -405,12 +406,12 @@
         "after": "cang"
       },
       "nl_intentional": [],
-      "estSec": 3.3
+      "estSec": 3.9
     },
     {
       "id": "n11_bac_nghiem.d20",
-      "vi": "Giao hàng về rồi, cháu kiểm tra xem còn biên nhận nào trong túi.",
-      "en": "Back from deliveries? Check your bag for any remaining receipts.",
+      "vi": "Đơn vừa giao có địa chỉ nào khó đọc không? Đưa bác xem.",
+      "en": "Was an address on that delivery hard to read? Show me.",
       "voiceRole": "m_middle",
       "emotion": "neutral",
       "ctx": {
@@ -418,12 +419,12 @@
         "after": "giao_hang"
       },
       "nl_intentional": [],
-      "estSec": 4.3
+      "estSec": 3.7
     },
     {
       "id": "n11_bac_nghiem.d21",
-      "vi": "Vừa ở bếp sang thì đợi tay khô, giấy dễ dính dầu lắm.",
-      "en": "Just come from the kitchen? Make sure your hands are dry; paper picks up grease.",
+      "vi": "Ca bếp bận thế, cháu có kịp gửi lá thư định gửi không?",
+      "en": "After that busy kitchen shift, did you have time to send your letter?",
       "voiceRole": "m_middle",
       "emotion": "neutral",
       "ctx": {
@@ -431,7 +432,7 @@
         "after": "am_thuc"
       },
       "nl_intentional": [],
-      "estSec": 3.5
+      "estSec": 3.6
     },
     {
       "id": "n11_bac_nghiem.d22",
@@ -587,8 +588,8 @@
     "quen": [
       {
         "id": "n11_bac_nghiem.r04",
-        "vi": "Quen rồi, địa chỉ nào khó đọc cháu cứ nhờ bác xem giúp.",
-        "en": "We know each other now. Ask me to check any hard-to-read address.",
+        "vi": "Cháu quen quầy rồi. Địa chỉ khó đọc cứ đưa bác xem cùng.",
+        "en": "You know the counter now. Bring me any address that is hard to read.",
         "voiceRole": "m_middle",
         "emotion": "warm",
         "ctx": {
@@ -628,8 +629,8 @@
     "than": [
       {
         "id": "n11_bac_nghiem.r07",
-        "vi": "Thân nhau rồi, lúc rảnh cháu ghé uống trà cùng bác nhé.",
-        "en": "We are close now. Come have tea with me when you have time.",
+        "vi": "Bác yên tâm nhờ cháu việc nhỏ rồi. Rảnh ghé uống trà nhé.",
+        "en": "I trust you with small errands now. Come have tea when you can.",
         "voiceRole": "m_middle",
         "emotion": "warm",
         "ctx": {
@@ -637,7 +638,7 @@
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 3.7
+        "estSec": 3.8
       },
       {
         "id": "n11_bac_nghiem.r08",
@@ -669,8 +670,8 @@
     "tri_ky": [
       {
         "id": "n11_bac_nghiem.r10",
-        "vi": "Cháu là tri kỷ của bác, bác dành tặng cháu con tem cũ này.",
-        "en": "You are my kindred spirit. This old stamp is a gift for you.",
+        "vi": "Gặp cháu là bác yên tâm. Chiếc bút này bác dành cho cháu.",
+        "en": "Seeing you puts me at ease. I saved this pen for you.",
         "voiceRole": "m_middle",
         "emotion": "warm",
         "ctx": {
@@ -678,7 +679,7 @@
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.9
+        "estSec": 3.8
       },
       {
         "id": "n11_bac_nghiem.r11",
@@ -766,8 +767,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2443,
-    "estSec": 162.9,
+    "viChars": 2446,
+    "estSec": 163,
     "writtenBy": "G13a1"
   }
 }

@@ -349,7 +349,8 @@
       "emotion": "neutral",
       "ctx": {
         "kind": "weather",
-        "weather": "nang"
+        "weather": "nang",
+        "period": "sang"
       },
       "nl_intentional": [],
       "estSec": 3
@@ -369,8 +370,8 @@
     },
     {
       "id": "n02_chi_thao.d19",
-      "vi": "Ca cảng xong rồi à? Ngồi nghỉ một lát rồi hãy chọn hoa.",
-      "en": "Done at the port? Rest a moment before choosing flowers.",
+      "vi": "Găng tay ca cảng còn bụi kìa, để chị giữ bó hoa cho.",
+      "en": "Your port gloves are still dusty. Let me hold the bouquet for you.",
       "voiceRole": "f_adult",
       "emotion": "warm",
       "ctx": {
@@ -378,12 +379,12 @@
         "after": "cang"
       },
       "nl_intentional": [],
-      "estSec": 3.7
+      "estSec": 3.5
     },
     {
       "id": "n02_chi_thao.d20",
-      "vi": "Em giao hàng về đấy à? Để túi xuống chỗ khô này đã.",
-      "en": "Back from deliveries? Put your bag down in this dry spot.",
+      "vi": "Vừa giao hàng à? Bó hoa này gói phẳng, dễ đặt trong túi hơn.",
+      "en": "Finished delivering? I can wrap this bouquet flat so it fits in your bag.",
       "voiceRole": "f_adult",
       "emotion": "warm",
       "ctx": {
@@ -391,12 +392,12 @@
         "after": "giao_hang"
       },
       "nl_intentional": [],
-      "estSec": 3.4
+      "estSec": 4
     },
     {
       "id": "n02_chi_thao.d21",
-      "vi": "Vừa làm bếp hả? Rửa tay xong chị đưa em xem cành mới.",
-      "en": "Been cooking? Wash your hands and I will show you the new stems.",
+      "vi": "Em làm bếp xong thì rửa tay nhé, lát chị đưa cành mới.",
+      "en": "Wash up after your kitchen shift and I will show you the fresh stems.",
       "voiceRole": "f_adult",
       "emotion": "neutral",
       "ctx": {
@@ -404,7 +405,7 @@
         "after": "am_thuc"
       },
       "nl_intentional": [],
-      "estSec": 3.5
+      "estSec": 3.6
     },
     {
       "id": "n02_chi_thao.d22",
@@ -601,8 +602,8 @@
     "than": [
       {
         "id": "n02_chi_thao.r07",
-        "vi": "Thân nhau thế này, rảnh thì sang đây ngồi uống trà với chị.",
-        "en": "We are close now. Come have tea with me when you are free.",
+        "vi": "Em ghé đều thế, chị để sẵn ấm trà. Lát rảnh ngồi với chị nhé.",
+        "en": "You visit so often I have tea ready. Sit with me when you have time.",
         "voiceRole": "f_adult",
         "emotion": "warm",
         "ctx": {
@@ -610,7 +611,7 @@
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 3.9
+        "estSec": 4.1
       },
       {
         "id": "n02_chi_thao.r08",
@@ -642,8 +643,8 @@
     "tri_ky": [
       {
         "id": "n02_chi_thao.r10",
-        "vi": "Em thành tri kỷ của chị rồi, bó hoa này chị chọn riêng cho em.",
-        "en": "You are my kindred spirit now. I chose this bouquet just for you.",
+        "vi": "Bó này chị lựa riêng cho em. Hiếm ai hiểu tính chị bằng em.",
+        "en": "I chose this bouquet for you. Few people know me as well as you do.",
         "voiceRole": "f_adult",
         "emotion": "warm",
         "ctx": {
@@ -651,7 +652,7 @@
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 4.1
+        "estSec": 3.9
       },
       {
         "id": "n02_chi_thao.r11",
@@ -739,8 +740,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2417,
-    "estSec": 161,
+    "viChars": 2423,
+    "estSec": 161.5,
     "writtenBy": "G13a1"
   }
 }

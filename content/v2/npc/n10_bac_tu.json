@@ -348,7 +348,8 @@
       "emotion": "neutral",
       "ctx": {
         "kind": "weather",
-        "weather": "nang"
+        "weather": "nang",
+        "period": "sang"
       },
       "nl_intentional": [],
       "estSec": 3.2
@@ -368,8 +369,8 @@
     },
     {
       "id": "n10_bac_tu.d19",
-      "vi": "Cháu từ ca cảng về à? Bác chờ cháu nghỉ chân đã.",
-      "en": "Back from a port shift? I will wait while you rest your feet.",
+      "vi": "Ca ở cảng xong, cháu có muốn ngắm phố một đoạn cho thư thả?",
+      "en": "Port shift over? Would you like a leisurely look at the streets?",
       "voiceRole": "m_elder",
       "emotion": "warm",
       "ctx": {
@@ -377,12 +378,12 @@
         "after": "cang"
       },
       "nl_intentional": [],
-      "estSec": 3.2
+      "estSec": 3.9
     },
     {
       "id": "n10_bac_tu.d20",
-      "vi": "Giao hàng xong, cháu xếp túi gọn để khỏi vướng bánh xe.",
-      "en": "Finished delivering? Keep your bag away from the wheel.",
+      "vi": "Vừa giao hàng qua đâu, cháu có thấy đoạn đường nào đông?",
+      "en": "Where did you deliver? Did you see any busy stretches?",
       "voiceRole": "m_elder",
       "emotion": "neutral",
       "ctx": {
@@ -394,8 +395,8 @@
     },
     {
       "id": "n10_bac_tu.d21",
-      "vi": "Vừa làm bếp hả? Cháu có muốn ngồi nghỉ cho nguội bớt không?",
-      "en": "Been cooking? Would you like to sit and cool down?",
+      "vi": "Ca bếp nóng lắm nhỉ? Cháu chọn chỗ râm ngồi nghỉ.",
+      "en": "Was the kitchen shift hot? Pick a shady place to rest.",
       "voiceRole": "m_elder",
       "emotion": "warm",
       "ctx": {
@@ -403,7 +404,7 @@
         "after": "am_thuc"
       },
       "nl_intentional": [],
-      "estSec": 3.9
+      "estSec": 3.3
     },
     {
       "id": "n10_bac_tu.d22",
@@ -559,8 +560,8 @@
     "quen": [
       {
         "id": "n10_bac_tu.r04",
-        "vi": "Quen nhau rồi, cháu cần bác chỉ đường cứ hỏi nhé.",
-        "en": "We know each other now. Ask whenever you need directions.",
+        "vi": "Bác quen mặt cháu rồi. Muốn biết lối nào, bác chỉ cho.",
+        "en": "I know your face now. Tell me where you need to go and I will help.",
         "voiceRole": "m_elder",
         "emotion": "warm",
         "ctx": {
@@ -568,7 +569,7 @@
           "rel": "quen"
         },
         "nl_intentional": [],
-        "estSec": 3.3
+        "estSec": 3.6
       },
       {
         "id": "n10_bac_tu.r05",
@@ -600,8 +601,8 @@
     "than": [
       {
         "id": "n10_bac_tu.r07",
-        "vi": "Thân rồi, chiều rảnh cháu ngồi cùng bác kể chuyện phố nhé.",
-        "en": "We are close now. Sit with me and share street stories on a free afternoon.",
+        "vi": "Bác thích nghe cháu kể chuyện đường. Rảnh ngồi cạnh bác nhé.",
+        "en": "I enjoy hearing your street stories. Sit with me when you have time.",
         "voiceRole": "m_elder",
         "emotion": "warm",
         "ctx": {
@@ -609,7 +610,7 @@
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 3.9
+        "estSec": 4
       },
       {
         "id": "n10_bac_tu.r08",
@@ -641,8 +642,8 @@
     "tri_ky": [
       {
         "id": "n10_bac_tu.r10",
-        "vi": "Cháu là tri kỷ của bác, chiếc chuông này bác dành tặng cháu.",
-        "en": "You are my kindred spirit. This bell is a gift for you.",
+        "vi": "Bác tin cháu giữ giúp chiếc khăn này. Có cháu đi cùng, đường vui hơn.",
+        "en": "I trust you with this handkerchief. The road is more enjoyable with you along.",
         "voiceRole": "m_elder",
         "emotion": "warm",
         "ctx": {
@@ -650,7 +651,7 @@
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 4
+        "estSec": 4.6
       },
       {
         "id": "n10_bac_tu.r11",
@@ -738,8 +739,9 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2412,
-    "estSec": 160.9,
+    "viChars": 2430,
+    "estSec": 162,
     "writtenBy": "G13a1"
-  }
+  },
+  "legacyHint": "js/npcs.js: NPC_DATA[id=xichlo]"
 }

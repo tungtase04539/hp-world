@@ -375,7 +375,8 @@
       "emotion": "warm",
       "ctx": {
         "kind": "weather",
-        "weather": "nang"
+        "weather": "nang",
+        "period": "sang"
       },
       "nl_intentional": [],
       "estSec": 3.6
@@ -395,8 +396,8 @@
     },
     {
       "id": "n14_co_dieu.d19",
-      "vi": "Vừa xong ca cảng à? Cháu ngồi nghỉ rồi hãy xem tiếp.",
-      "en": "Finished at the port? Rest before looking around.",
+      "vi": "Ca cảng vừa rồi, cháu thấy điều gì muốn ghi lại?",
+      "en": "What did you notice on your port shift that you would like to record?",
       "voiceRole": "f_middle",
       "emotion": "warm",
       "ctx": {
@@ -404,12 +405,12 @@
         "after": "cang"
       },
       "nl_intentional": [],
-      "estSec": 3.5
+      "estSec": 3.2
     },
     {
       "id": "n14_co_dieu.d20",
-      "vi": "Giao hàng xong rồi thì cháu để túi gọn, mình đi xem nhé.",
-      "en": "Finished delivering? Put your bag away neatly and we can look around.",
+      "vi": "Lúc giao hàng qua phố cổ, cháu có nhận ra chi tiết mới nào?",
+      "en": "Did you notice anything new in the old quarter while delivering?",
       "voiceRole": "f_middle",
       "emotion": "neutral",
       "ctx": {
@@ -417,12 +418,12 @@
         "after": "giao_hang"
       },
       "nl_intentional": [],
-      "estSec": 3.7
+      "estSec": 3.9
     },
     {
       "id": "n14_co_dieu.d21",
-      "vi": "Vừa làm bếp sang, cháu uống nước trước cho đỡ khát.",
-      "en": "Just come from the kitchen? Have some water first.",
+      "vi": "Ca bếp dạy cháu cách nào để giải thích một việc thật ngắn?",
+      "en": "Did your kitchen shift teach you a concise way to explain a task?",
       "voiceRole": "f_middle",
       "emotion": "warm",
       "ctx": {
@@ -430,7 +431,7 @@
         "after": "am_thuc"
       },
       "nl_intentional": [],
-      "estSec": 3.4
+      "estSec": 3.9
     },
     {
       "id": "n14_co_dieu.d22",
@@ -586,8 +587,8 @@
     "quen": [
       {
         "id": "n14_co_dieu.r04",
-        "vi": "Quen nhau rồi, cần tập lời giới thiệu cháu cứ nhờ cô nghe thử.",
-        "en": "We know each other now. Ask me to listen when you practise an introduction.",
+        "vi": "Cô quen cách cháu kể rồi. Muốn tập giới thiệu, cô nghe giúp.",
+        "en": "I know your storytelling style now. I can listen while you practise an introduction.",
         "voiceRole": "f_middle",
         "emotion": "warm",
         "ctx": {
@@ -595,7 +596,7 @@
           "rel": "quen"
         },
         "nl_intentional": [],
-        "estSec": 4.1
+        "estSec": 4
       },
       {
         "id": "n14_co_dieu.r05",
@@ -627,8 +628,8 @@
     "than": [
       {
         "id": "n14_co_dieu.r07",
-        "vi": "Thân rồi, hôm rảnh cháu ghé cùng cô đi một vòng phố cổ nhé.",
-        "en": "We are close now. Join me for an old-quarter walk when you are free.",
+        "vi": "Cô thích nghe cháu để ý những điều nhỏ. Rảnh cùng cô dạo phố cổ nhé.",
+        "en": "I like the small things you notice. Walk through the old quarter with me when you can.",
         "voiceRole": "f_middle",
         "emotion": "warm",
         "ctx": {
@@ -636,7 +637,7 @@
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 3.9
+        "estSec": 4.5
       },
       {
         "id": "n14_co_dieu.r08",
@@ -668,8 +669,8 @@
     "tri_ky": [
       {
         "id": "n14_co_dieu.r10",
-        "vi": "Cháu là tri kỷ của cô, cuốn sổ này cô dành riêng cháu.",
-        "en": "You are my kindred spirit. I saved this notebook especially for you.",
+        "vi": "Cháu đã thành người cô tin để cùng kể chuyện phố. Cuốn sổ này cho cháu.",
+        "en": "I trust you to share the neighbourhood stories with me. This notebook is yours.",
         "voiceRole": "f_middle",
         "emotion": "warm",
         "ctx": {
@@ -677,7 +678,7 @@
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.6
+        "estSec": 4.7
       },
       {
         "id": "n14_co_dieu.r11",
@@ -765,8 +766,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2491,
-    "estSec": 166.1,
+    "viChars": 2521,
+    "estSec": 168.1,
     "writtenBy": "G13a1"
   }
 }

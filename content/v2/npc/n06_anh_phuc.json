@@ -355,7 +355,8 @@
       "emotion": "neutral",
       "ctx": {
         "kind": "weather",
-        "weather": "nang"
+        "weather": "nang",
+        "period": "sang"
       },
       "nl_intentional": [],
       "estSec": 3.4
@@ -375,8 +376,8 @@
     },
     {
       "id": "n06_anh_phuc.d19",
-      "vi": "Em vừa xong ca cảng à? Để găng khô rồi hãy cầm máy.",
-      "en": "Finished at the port? Let your gloves dry before handling the camera.",
+      "vi": "Ca cảng có ánh đèn gì hay? Em kể, anh thử hình dung góc máy.",
+      "en": "What did the port lights look like on your shift? Tell me and I will imagine an angle.",
       "voiceRole": "m_adult",
       "emotion": "neutral",
       "ctx": {
@@ -384,12 +385,12 @@
         "after": "cang"
       },
       "nl_intentional": [],
-      "estSec": 3.4
+      "estSec": 4
     },
     {
       "id": "n06_anh_phuc.d20",
-      "vi": "Giao hàng cả buổi chắc mỏi vai, em đặt túi nghỉ chút đã.",
-      "en": "Delivering all day must tire your shoulders. Put the bag down and rest.",
+      "vi": "Lúc giao hàng em thấy góc phố nào đáng chụp nhất?",
+      "en": "Which street corner caught your eye while you were delivering?",
       "voiceRole": "m_adult",
       "emotion": "warm",
       "ctx": {
@@ -397,12 +398,12 @@
         "after": "giao_hang"
       },
       "nl_intentional": [],
-      "estSec": 3.7
+      "estSec": 3.3
     },
     {
       "id": "n06_anh_phuc.d21",
-      "vi": "Mới làm bếp về thì rửa tay nhé, máy ảnh sợ dầu lắm.",
-      "en": "Back from cooking? Wash your hands; cameras do not like grease.",
+      "vi": "Từ bếp ra nhớ rửa tay, ống kính rất dễ bám dầu.",
+      "en": "Wash your hands after the kitchen shift; the lens picks up grease.",
       "voiceRole": "m_adult",
       "emotion": "neutral",
       "ctx": {
@@ -410,7 +411,7 @@
         "after": "am_thuc"
       },
       "nl_intentional": [],
-      "estSec": 3.4
+      "estSec": 3.1
     },
     {
       "id": "n06_anh_phuc.d22",
@@ -566,8 +567,8 @@
     "quen": [
       {
         "id": "n06_anh_phuc.r04",
-        "vi": "Quen nhau rồi, cần xem ảnh cứ nhờ anh góp ý nhé.",
-        "en": "We know each other now. Ask me for feedback on your photos.",
+        "vi": "Ảnh lần trước em đưa anh vẫn nhớ. Cần góp ý cứ hỏi.",
+        "en": "I remember the photo you showed me. Ask whenever you want feedback.",
         "voiceRole": "m_adult",
         "emotion": "warm",
         "ctx": {
@@ -575,7 +576,7 @@
           "rel": "quen"
         },
         "nl_intentional": [],
-        "estSec": 3.2
+        "estSec": 3.4
       },
       {
         "id": "n06_anh_phuc.r05",
@@ -607,8 +608,8 @@
     "than": [
       {
         "id": "n06_anh_phuc.r07",
-        "vi": "Thân rồi, hôm rảnh mình gặp nhau đi chụp quanh Nhà hát nhé.",
-        "en": "We are close now. Let’s meet for a photo walk around the theatre.",
+        "vi": "Em quen nhìn ảnh cùng anh rồi. Hôm rảnh đi chụp Nhà hát nhé.",
+        "en": "We have got used to looking at photos together. Let’s photograph the theatre when we can.",
         "voiceRole": "m_adult",
         "emotion": "warm",
         "ctx": {
@@ -616,7 +617,7 @@
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 3.9
+        "estSec": 4
       },
       {
         "id": "n06_anh_phuc.r08",
@@ -648,8 +649,8 @@
     "tri_ky": [
       {
         "id": "n06_anh_phuc.r10",
-        "vi": "Em thành tri kỷ của anh rồi, tấm ảnh này anh dành riêng em.",
-        "en": "You are my kindred spirit now. This photograph is just for you.",
+        "vi": "Tấm này anh dành cho em. Có em bên cạnh, anh dám bước vào ảnh rồi.",
+        "en": "This photo is yours. With you beside me, I am ready to step into the frame.",
         "voiceRole": "m_adult",
         "emotion": "warm",
         "ctx": {
@@ -657,7 +658,7 @@
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.9
+        "estSec": 4.4
       },
       {
         "id": "n06_anh_phuc.r11",
@@ -745,8 +746,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2410,
-    "estSec": 160.6,
+    "viChars": 2419,
+    "estSec": 161.3,
     "writtenBy": "G13a1"
   }
 }

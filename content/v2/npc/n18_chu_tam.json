@@ -349,7 +349,8 @@
       "emotion": "neutral",
       "ctx": {
         "kind": "weather",
-        "weather": "nang"
+        "weather": "nang",
+        "period": "sang"
       },
       "nl_intentional": [],
       "estSec": 3.1
@@ -369,8 +370,8 @@
     },
     {
       "id": "n18_chu_tam.d19",
-      "vi": "Vừa tan ca cảng à? Cháu nghỉ chân rồi chú đưa về.",
-      "en": "Finished at the port? Rest your feet, then I can take you home.",
+      "vi": "Ca cảng xong thì báo chú điểm về, chú chọn chỗ đón an toàn.",
+      "en": "After your port shift, tell me where you are going and I will find a safe pickup spot.",
       "voiceRole": "m_middle",
       "emotion": "warm",
       "ctx": {
@@ -378,12 +379,12 @@
         "after": "cang"
       },
       "nl_intentional": [],
-      "estSec": 3.3
+      "estSec": 3.9
     },
     {
       "id": "n18_chu_tam.d20",
-      "vi": "Giao hàng xong hả? Buộc túi chắc rồi hãy khởi hành.",
-      "en": "Finished delivering? Secure your bag before setting off.",
+      "vi": "Vừa giao hàng, cháu thấy đầu cầu có đông xe không?",
+      "en": "You have just delivered nearby. Is traffic busy at the bridge?",
       "voiceRole": "m_middle",
       "emotion": "neutral",
       "ctx": {
@@ -391,12 +392,12 @@
         "after": "giao_hang"
       },
       "nl_intentional": [],
-      "estSec": 3.4
+      "estSec": 3.3
     },
     {
       "id": "n18_chu_tam.d21",
-      "vi": "Cháu từ bếp ra chắc khát, uống chút nước trước đã.",
-      "en": "Just out of the kitchen? Have some water first.",
+      "vi": "Ca bếp làm cháu đứng lâu, lên xe cứ thong thả kẻo mỏi.",
+      "en": "You stood a long time in the kitchen. Take your time getting on the bike.",
       "voiceRole": "m_middle",
       "emotion": "warm",
       "ctx": {
@@ -404,7 +405,7 @@
         "after": "am_thuc"
       },
       "nl_intentional": [],
-      "estSec": 3.3
+      "estSec": 3.6
     },
     {
       "id": "n18_chu_tam.d22",
@@ -560,8 +561,8 @@
     "quen": [
       {
         "id": "n18_chu_tam.r04",
-        "vi": "Quen nhau rồi, cháu cần tin phố cứ hỏi chú nhé.",
-        "en": "We know each other now. Ask me for neighbourhood news anytime.",
+        "vi": "Chú quen đường cháu hay đi rồi. Có tin phố chú sẽ chỉ ngay.",
+        "en": "I know your usual routes now. I will pass along neighbourhood news.",
         "voiceRole": "m_middle",
         "emotion": "warm",
         "ctx": {
@@ -569,7 +570,7 @@
           "rel": "quen"
         },
         "nl_intentional": [],
-        "estSec": 3.1
+        "estSec": 3.9
       },
       {
         "id": "n18_chu_tam.r05",
@@ -601,8 +602,8 @@
     "than": [
       {
         "id": "n18_chu_tam.r07",
-        "vi": "Thân rồi, lúc rảnh cháu ghé đầu cầu uống nước với chú.",
-        "en": "We are close now. Come have a drink with me near the bridge when you are free.",
+        "vi": "Ngồi nói chuyện với cháu thành quen rồi. Rảnh ghé đầu cầu uống nước nhé.",
+        "en": "I have grown used to our talks. Come have a drink by the bridge when you can.",
         "voiceRole": "m_middle",
         "emotion": "warm",
         "ctx": {
@@ -610,7 +611,7 @@
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 3.6
+        "estSec": 4.8
       },
       {
         "id": "n18_chu_tam.r08",
@@ -642,8 +643,8 @@
     "tri_ky": [
       {
         "id": "n18_chu_tam.r10",
-        "vi": "Cháu là tri kỷ của chú, chiếc khăn này chú chọn riêng cháu.",
-        "en": "You are my kindred spirit. I chose this handkerchief just for you.",
+        "vi": "Đường nào cháu cũng hỏi chú trước, chú quý lắm. Khăn này dành cháu.",
+        "en": "It means a lot that you ask me about routes. This handkerchief is for you.",
         "voiceRole": "m_middle",
         "emotion": "warm",
         "ctx": {
@@ -651,7 +652,7 @@
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.9
+        "estSec": 4.5
       },
       {
         "id": "n18_chu_tam.r11",
@@ -739,8 +740,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2350,
-    "estSec": 156.5,
+    "viChars": 2401,
+    "estSec": 159.9,
     "writtenBy": "G13a1"
   }
 }

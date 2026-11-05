@@ -355,7 +355,8 @@
       "emotion": "neutral",
       "ctx": {
         "kind": "weather",
-        "weather": "nang"
+        "weather": "nang",
+        "period": "sang"
       },
       "nl_intentional": [],
       "estSec": 3.1
@@ -375,8 +376,8 @@
     },
     {
       "id": "n12_chi_hong.d19",
-      "vi": "Em vừa làm cảng về hả? Chị để sẵn ghế cho nghỉ.",
-      "en": "Back from the port? I will set out a chair for you.",
+      "vi": "Xong ca cảng, em thử cốc nước ấm chị vừa rót nhé.",
+      "en": "Finished at the port? Try the warm water I just poured.",
       "voiceRole": "f_adult",
       "emotion": "warm",
       "ctx": {
@@ -384,12 +385,12 @@
         "after": "cang"
       },
       "nl_intentional": [],
-      "estSec": 3.1
+      "estSec": 3.3
     },
     {
       "id": "n12_chi_hong.d20",
-      "vi": "Giao hàng xong thì dựng xe gọn trước cửa rồi vào nhé.",
-      "en": "Finished delivering? Park neatly outside before coming in.",
+      "vi": "Đơn giao cuối có gần quán không? Em ghé lại đúng lúc chị pha.",
+      "en": "Was your last delivery near the cafe? You arrived just as I brewed a pot.",
       "voiceRole": "f_adult",
       "emotion": "neutral",
       "ctx": {
@@ -397,12 +398,12 @@
         "after": "giao_hang"
       },
       "nl_intentional": [],
-      "estSec": 3.5
+      "estSec": 4.1
     },
     {
       "id": "n12_chi_hong.d21",
-      "vi": "Vừa phụ bếp à? Chị có nước lọc ở bàn trong đấy.",
-      "en": "Just finished in the kitchen? There is water on the inside table.",
+      "vi": "Mới làm bếp xong, em kể chị hôm nay thử được món gì.",
+      "en": "After your kitchen shift, tell me what dish you tried today.",
       "voiceRole": "f_adult",
       "emotion": "warm",
       "ctx": {
@@ -410,7 +411,7 @@
         "after": "am_thuc"
       },
       "nl_intentional": [],
-      "estSec": 3.1
+      "estSec": 3.5
     },
     {
       "id": "n12_chi_hong.d22",
@@ -607,8 +608,8 @@
     "than": [
       {
         "id": "n12_chi_hong.r07",
-        "vi": "Thân nhau rồi, lúc rảnh em ghé quán ngồi chuyện với chị nhé.",
-        "en": "We are close now. Come sit and talk at the cafe when you have time.",
+        "vi": "Có em ngồi đây, chị kể chuyện đổi nghề dễ hơn. Rảnh ghé nhé.",
+        "en": "It is easier to talk about changing careers with you here. Come by when you can.",
         "voiceRole": "f_adult",
         "emotion": "warm",
         "ctx": {
@@ -648,8 +649,8 @@
     "tri_ky": [
       {
         "id": "n12_chi_hong.r10",
-        "vi": "Em là tri kỷ của chị, chị pha riêng cốc đúng vị em thích.",
-        "en": "You are my kindred spirit. I will make a cup just the way you like it.",
+        "vi": "Chị nhớ rõ vị em thích rồi. Cốc này chị pha riêng cho em.",
+        "en": "I know exactly how you like it now. I made this cup just for you.",
         "voiceRole": "f_adult",
         "emotion": "warm",
         "ctx": {
@@ -745,8 +746,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2396,
-    "estSec": 159.9,
+    "viChars": 2411,
+    "estSec": 161.1,
     "writtenBy": "G13a1"
   }
 }

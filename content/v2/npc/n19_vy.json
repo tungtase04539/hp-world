@@ -362,7 +362,8 @@
       "emotion": "neutral",
       "ctx": {
         "kind": "weather",
-        "weather": "nang"
+        "weather": "nang",
+        "period": "sang"
       },
       "nl_intentional": [],
       "estSec": 3.5
@@ -382,8 +383,8 @@
     },
     {
       "id": "n19_vy.d19",
-      "vi": "Bạn vừa làm cảng về à? Rửa tay rồi mình xem ảnh cùng.",
-      "en": "Finished at the port? Wash your hands and we can look at the photos.",
+      "vi": "Ca cảng có khoảnh khắc nào bạn muốn giữ lại bằng ảnh không?",
+      "en": "Was there a moment on your port shift you would like to keep in a photo?",
       "voiceRole": "f_young",
       "emotion": "neutral",
       "ctx": {
@@ -391,12 +392,12 @@
         "after": "cang"
       },
       "nl_intentional": [],
-      "estSec": 3.5
+      "estSec": 3.9
     },
     {
       "id": "n19_vy.d20",
-      "vi": "Giao hàng xong rồi hả? Bạn cứ để túi xuống trước khi cầm máy.",
-      "en": "Finished delivering? Put your bag down before handling the camera.",
+      "vi": "Lúc giao hàng bạn thấy góc nào có ánh sáng đẹp, chỉ mình với.",
+      "en": "Did you see any good light while delivering? Show me the spot.",
       "voiceRole": "f_young",
       "emotion": "neutral",
       "ctx": {
@@ -408,8 +409,8 @@
     },
     {
       "id": "n19_vy.d21",
-      "vi": "Vừa phụ bếp xong thì uống nước đã, mình còn thời gian xem ảnh.",
-      "en": "Just finished in the kitchen? Have some water; we have time to review photos.",
+      "vi": "Ca bếp vừa rồi có món nào bạn muốn chụp trước khi ăn?",
+      "en": "Was there a dish from your kitchen shift you would like to photograph?",
       "voiceRole": "f_young",
       "emotion": "warm",
       "ctx": {
@@ -417,7 +418,7 @@
         "after": "am_thuc"
       },
       "nl_intentional": [],
-      "estSec": 4.1
+      "estSec": 3.5
     },
     {
       "id": "n19_vy.d22",
@@ -573,8 +574,8 @@
     "quen": [
       {
         "id": "n19_vy.r04",
-        "vi": "Quen nhau rồi, cần xem góc ảnh cứ nhờ mình góp ý nhé.",
-        "en": "We know each other now. Ask me for feedback on a camera angle.",
+        "vi": "Mình nhớ góc bạn thích rồi. Cần góp ý ảnh cứ đưa mình xem.",
+        "en": "I remember the angles you like. Show me any photo you want feedback on.",
         "voiceRole": "f_young",
         "emotion": "warm",
         "ctx": {
@@ -582,7 +583,7 @@
           "rel": "quen"
         },
         "nl_intentional": [],
-        "estSec": 3.5
+        "estSec": 3.9
       },
       {
         "id": "n19_vy.r05",
@@ -614,8 +615,8 @@
     "than": [
       {
         "id": "n19_vy.r07",
-        "vi": "Thân rồi, hôm rảnh mình gặp nhau đi chụp phố nhé.",
-        "en": "We are close now. Let’s meet for a photo walk when we are free.",
+        "vi": "Mình thích xem ảnh cùng bạn. Hôm rảnh đi chụp phố nhé.",
+        "en": "I enjoy looking at photos with you. Let’s photograph the streets when we can.",
         "voiceRole": "f_young",
         "emotion": "warm",
         "ctx": {
@@ -623,7 +624,7 @@
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 3.3
+        "estSec": 3.6
       },
       {
         "id": "n19_vy.r08",
@@ -655,8 +656,8 @@
     "tri_ky": [
       {
         "id": "n19_vy.r10",
-        "vi": "Bạn là tri kỷ của mình, tấm ảnh này mình dành riêng bạn.",
-        "en": "You are my kindred spirit. This photo is just for you.",
+        "vi": "Bạn làm mình dám thử góc mới. Tấm ảnh này mình dành riêng bạn.",
+        "en": "You helped me try a new angle. This photo is just for you.",
         "voiceRole": "f_young",
         "emotion": "warm",
         "ctx": {
@@ -664,7 +665,7 @@
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.7
+        "estSec": 4.1
       },
       {
         "id": "n19_vy.r11",
@@ -752,8 +753,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2433,
-    "estSec": 162.1,
+    "viChars": 2446,
+    "estSec": 163,
     "writtenBy": "G13a1"
   }
 }

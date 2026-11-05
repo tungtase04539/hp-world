@@ -361,7 +361,8 @@
       "emotion": "neutral",
       "ctx": {
         "kind": "weather",
-        "weather": "nang"
+        "weather": "nang",
+        "period": "sang"
       },
       "nl_intentional": [],
       "estSec": 3.6
@@ -381,8 +382,8 @@
     },
     {
       "id": "n15_ong_son.d19",
-      "vi": "Cháu vừa xong ca cảng thì nghỉ tay trước khi xem máy.",
-      "en": "After a port shift, rest your hands before examining the mechanism.",
+      "vi": "Tay vừa làm ca cảng còn mỏi không? Bác để kính lúp gần hơn.",
+      "en": "Are your hands tired after the port shift? I will move the magnifier closer.",
       "voiceRole": "m_elder",
       "emotion": "warm",
       "ctx": {
@@ -390,12 +391,12 @@
         "after": "cang"
       },
       "nl_intentional": [],
-      "estSec": 3.5
+      "estSec": 3.9
     },
     {
       "id": "n15_ong_son.d20",
-      "vi": "Giao hàng về à? Cháu đặt túi xa mép bàn giúp bác.",
-      "en": "Back from deliveries? Please keep your bag away from the table edge.",
+      "vi": "Đơn giao xong, cháu còn nghe tiếng đồng hồ lúc phố đông không?",
+      "en": "After delivering, can you still hear the clock over the busy street?",
       "voiceRole": "m_elder",
       "emotion": "neutral",
       "ctx": {
@@ -403,12 +404,12 @@
         "after": "giao_hang"
       },
       "nl_intentional": [],
-      "estSec": 3.3
+      "estSec": 4.1
     },
     {
       "id": "n15_ong_son.d21",
-      "vi": "Mới phụ bếp xong thì rửa tay nhé, đồ máy nhỏ dễ bám dầu.",
-      "en": "Back from the kitchen? Wash your hands; small parts pick up grease.",
+      "vi": "Ở bếp cả buổi hẳn cháu biết kiên nhẫn với việc nhỏ.",
+      "en": "A kitchen shift must have taught you patience with small tasks.",
       "voiceRole": "m_elder",
       "emotion": "neutral",
       "ctx": {
@@ -416,7 +417,7 @@
         "after": "am_thuc"
       },
       "nl_intentional": [],
-      "estSec": 3.7
+      "estSec": 3.4
     },
     {
       "id": "n15_ong_son.d22",
@@ -572,8 +573,8 @@
     "quen": [
       {
         "id": "n15_ong_son.r04",
-        "vi": "Quen nhau rồi, đồ cần kiểm tra cháu cứ nhờ bác xem.",
-        "en": "We know each other now. Ask me to check any item that needs a look.",
+        "vi": "Bác quen tay cháu giữ đồ rồi. Cần kiểm máy cứ mang qua.",
+        "en": "I know how carefully you handle things. Bring any mechanism you need checked.",
         "voiceRole": "m_elder",
         "emotion": "warm",
         "ctx": {
@@ -581,7 +582,7 @@
           "rel": "quen"
         },
         "nl_intentional": [],
-        "estSec": 3.4
+        "estSec": 3.7
       },
       {
         "id": "n15_ong_son.r05",
@@ -613,8 +614,8 @@
     "than": [
       {
         "id": "n15_ong_son.r07",
-        "vi": "Thân rồi, hôm rảnh cháu ghé tiệm ngồi nghe bác kể chuyện nhé.",
-        "en": "We are close now. Visit the shop for a story when you have time.",
+        "vi": "Có cháu ngồi nghe, chuyện cũ dễ kể hơn. Rảnh ghé tiệm nhé.",
+        "en": "Old stories are easier to tell with you listening. Visit the shop when you can.",
         "voiceRole": "m_elder",
         "emotion": "warm",
         "ctx": {
@@ -622,7 +623,7 @@
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 4.1
+        "estSec": 3.9
       },
       {
         "id": "n15_ong_son.r08",
@@ -654,8 +655,8 @@
     "tri_ky": [
       {
         "id": "n15_ong_son.r10",
-        "vi": "Cháu là tri kỷ của bác, bác dành tặng cháu chiếc đồng hồ này.",
-        "en": "You are my kindred spirit. I am giving you this watch.",
+        "vi": "Bác tin cháu giữ được thứ mỏng manh. Hộp nhỏ này dành riêng cháu.",
+        "en": "I trust you with fragile things. This little box is especially for you.",
         "voiceRole": "m_elder",
         "emotion": "warm",
         "ctx": {
@@ -663,7 +664,7 @@
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 4.1
+        "estSec": 4.3
       },
       {
         "id": "n15_ong_son.r11",
@@ -751,8 +752,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2443,
-    "estSec": 162.6,
+    "viChars": 2462,
+    "estSec": 163.8,
     "writtenBy": "G13a1"
   }
 }

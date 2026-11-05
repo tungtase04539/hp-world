@@ -376,7 +376,8 @@
       "emotion": "neutral",
       "ctx": {
         "kind": "weather",
-        "weather": "nang"
+        "weather": "nang",
+        "period": "chieu"
       },
       "nl_intentional": [],
       "estSec": 3.7
@@ -396,8 +397,8 @@
     },
     {
       "id": "n04_chi_mai.d19",
-      "vi": "Vừa làm ca cảng hả? Em đứng nghỉ nghe một đoạn cho nhẹ người.",
-      "en": "Back from a port shift? Rest and listen for a little while.",
+      "vi": "Ca cảng ồn lắm hả? Chị chơi nhỏ cho em nghe đoạn này.",
+      "en": "Was the port shift noisy? I will play this passage softly for you.",
       "voiceRole": "f_adult",
       "emotion": "warm",
       "ctx": {
@@ -405,12 +406,12 @@
         "after": "cang"
       },
       "nl_intentional": [],
-      "estSec": 4.1
+      "estSec": 3.5
     },
     {
       "id": "n04_chi_mai.d20",
-      "vi": "Giao hàng xong thì dựng xe gọn đã, chị chừa lối bên kia.",
-      "en": "Finished deliveries? Park neatly first. I have left space over there.",
+      "vi": "Giao xong rồi, em nghe thử tiếng đàn có át tiếng phố không?",
+      "en": "Deliveries finished? Can you tell whether the instrument is audible over the street?",
       "voiceRole": "f_adult",
       "emotion": "neutral",
       "ctx": {
@@ -418,12 +419,12 @@
         "after": "giao_hang"
       },
       "nl_intentional": [],
-      "estSec": 3.7
+      "estSec": 3.9
     },
     {
       "id": "n04_chi_mai.d21",
-      "vi": "Mới làm bếp về à? Nghe nhạc một lát cho đỡ mỏi vai nhé.",
-      "en": "Just back from the kitchen? Listen for a bit and rest your shoulders.",
+      "vi": "Vừa làm bếp về mà chân còn giữ nhịp được không?",
+      "en": "Can you still keep time on your feet after that kitchen shift?",
       "voiceRole": "f_adult",
       "emotion": "warm",
       "ctx": {
@@ -431,7 +432,7 @@
         "after": "am_thuc"
       },
       "nl_intentional": [],
-      "estSec": 3.7
+      "estSec": 3.1
     },
     {
       "id": "n04_chi_mai.d22",
@@ -587,8 +588,8 @@
     "quen": [
       {
         "id": "n04_chi_mai.r04",
-        "vi": "Quen nhau rồi, em cần thử chỗ đứng cứ nhờ chị xem giúp.",
-        "en": "We know each other now. Ask me to check your performance spot.",
+        "vi": "Em quen chỗ rồi, cần thử đứng đâu chị xem giúp.",
+        "en": "You know the spot now. Ask and I will help you find where to stand.",
         "voiceRole": "f_adult",
         "emotion": "warm",
         "ctx": {
@@ -596,7 +597,7 @@
           "rel": "quen"
         },
         "nl_intentional": [],
-        "estSec": 3.7
+        "estSec": 3.1
       },
       {
         "id": "n04_chi_mai.r05",
@@ -628,8 +629,8 @@
     "than": [
       {
         "id": "n04_chi_mai.r07",
-        "vi": "Thân nhau rồi, hôm rảnh em đến ngồi nghe chị tập nhé.",
-        "en": "We are close now. Come listen to me practise when you are free.",
+        "vi": "Chị tập mà thiếu em nghe thấy vắng. Rảnh tới ngồi cùng nhé.",
+        "en": "Practice feels quieter without you listening. Come sit with me when you can.",
         "voiceRole": "f_adult",
         "emotion": "warm",
         "ctx": {
@@ -637,7 +638,7 @@
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 3.5
+        "estSec": 3.9
       },
       {
         "id": "n04_chi_mai.r08",
@@ -669,8 +670,8 @@
     "tri_ky": [
       {
         "id": "n04_chi_mai.r10",
-        "vi": "Em là tri kỷ của chị, chị dành một giai điệu riêng cho em.",
-        "en": "You are my kindred spirit. I will dedicate a tune to you.",
+        "vi": "Có em nghe quen rồi, chị muốn dành riêng em một giai điệu.",
+        "en": "I have grown used to you listening. I want to dedicate a tune to you.",
         "voiceRole": "f_adult",
         "emotion": "warm",
         "ctx": {
@@ -766,8 +767,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2440,
-    "estSec": 162.7,
+    "viChars": 2425,
+    "estSec": 161.5,
     "writtenBy": "G13a1"
   }
 }

@@ -162,8 +162,8 @@
     }
   ],
   "offHoursSign": {
-    "vi": "Quán nghỉ sau 14 giờ, mai bán từ 5 giờ.",
-    "en": "Closed after 14:00. Back tomorrow at 5."
+    "vi": "Quán mở từ 5 giờ đến 14 giờ.",
+    "en": "Open from 5 to 14:00."
   },
   "lines": [
     {
@@ -374,7 +374,8 @@
       "emotion": "neutral",
       "ctx": {
         "kind": "weather",
-        "weather": "nang"
+        "weather": "nang",
+        "period": "sang"
       },
       "nl_intentional": [],
       "estSec": 2.8
@@ -394,8 +395,8 @@
     },
     {
       "id": "n05_co_ba.d19",
-      "vi": "Cháu vừa xong ca cảng à? Nghỉ chân rồi ăn bát nóng đi.",
-      "en": "Finished a port shift? Rest your feet and have a hot bowl.",
+      "vi": "Về từ cảng thì ngồi sát quầy, cô chan cháu bát nóng.",
+      "en": "Back from the port? Sit by the counter and I will ladle you a hot bowl.",
       "voiceRole": "f_middle",
       "emotion": "warm",
       "ctx": {
@@ -403,12 +404,12 @@
         "after": "cang"
       },
       "nl_intentional": [],
-      "estSec": 3.6
+      "estSec": 3.5
     },
     {
       "id": "n05_co_ba.d20",
-      "vi": "Giao hàng về chắc mỏi tay, cháu đặt túi ở ghế trống kia.",
-      "en": "Back from deliveries? Put your bag on that empty chair and rest your hands.",
+      "vi": "Giao hàng nhiều chắc lỡ bữa, cháu ăn gì chưa?",
+      "en": "Deliveries can make you miss a meal. Have you eaten?",
       "voiceRole": "f_middle",
       "emotion": "neutral",
       "ctx": {
@@ -416,12 +417,12 @@
         "after": "giao_hang"
       },
       "nl_intentional": [],
-      "estSec": 3.7
+      "estSec": 3
     },
     {
       "id": "n05_co_ba.d21",
-      "vi": "Vừa phụ bếp xong hả? Cháu kể cô nghe hôm nay làm món gì.",
-      "en": "Back from the kitchen? Tell me what you cooked today.",
+      "vi": "Phụ bếp xong rồi à? Cháu thử đoán cô nêm thứ gì.",
+      "en": "Finished your kitchen shift? Try guessing what I used to season this.",
       "voiceRole": "f_middle",
       "emotion": "warm",
       "ctx": {
@@ -429,7 +430,7 @@
         "after": "am_thuc"
       },
       "nl_intentional": [],
-      "estSec": 3.7
+      "estSec": 3.2
     },
     {
       "id": "n05_co_ba.d22",
@@ -585,8 +586,8 @@
     "quen": [
       {
         "id": "n05_co_ba.r04",
-        "vi": "Quen nhau rồi, cháu cần chỉ cách nêm cứ hỏi cô nhé.",
-        "en": "We know each other now. Ask if you need help seasoning the broth.",
+        "vi": "Ăn quen quán rồi, cháu muốn học nêm thì cô chỉ.",
+        "en": "You know the stall now. If you want to learn seasoning, I will show you.",
         "voiceRole": "f_middle",
         "emotion": "warm",
         "ctx": {
@@ -594,7 +595,7 @@
           "rel": "quen"
         },
         "nl_intentional": [],
-        "estSec": 3.4
+        "estSec": 3.1
       },
       {
         "id": "n05_co_ba.r05",
@@ -626,8 +627,8 @@
     "than": [
       {
         "id": "n05_co_ba.r07",
-        "vi": "Thân nhau thế này, rảnh cháu sang ngồi ăn cùng cô nhé.",
-        "en": "We are close now. Come share a meal with me when you are free.",
+        "vi": "Cô quen có cháu ở đây rồi. Rảnh sang ăn cùng cô nhé.",
+        "en": "I have grown used to having you here. Come share a meal when you can.",
         "voiceRole": "f_middle",
         "emotion": "warm",
         "ctx": {
@@ -635,7 +636,7 @@
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 3.6
+        "estSec": 3.5
       },
       {
         "id": "n05_co_ba.r08",
@@ -667,8 +668,8 @@
     "tri_ky": [
       {
         "id": "n05_co_ba.r10",
-        "vi": "Cháu là tri kỷ của cô, cô dành cháu bát nêm theo ý cháu.",
-        "en": "You are my kindred spirit. I will season a bowl just the way you like.",
+        "vi": "Cô nhớ vị cháu thích. Bát này để riêng cho người bạn thân của cô.",
+        "en": "I remember how you like it. This bowl is for my dear friend.",
         "voiceRole": "f_middle",
         "emotion": "warm",
         "ctx": {
@@ -676,7 +677,7 @@
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.7
+        "estSec": 4.3
       },
       {
         "id": "n05_co_ba.r11",
@@ -764,8 +765,9 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2372,
-    "estSec": 158.3,
+    "viChars": 2354,
+    "estSec": 157.2,
     "writtenBy": "G13a1"
-  }
+  },
+  "legacyHint": "js/npcs.js: NPC_DATA[id=coba] (v2 changes dish)"
 }

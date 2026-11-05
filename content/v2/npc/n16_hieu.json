@@ -349,7 +349,8 @@
       "emotion": "neutral",
       "ctx": {
         "kind": "weather",
-        "weather": "nang"
+        "weather": "nang",
+        "period": "sang"
       },
       "nl_intentional": [],
       "estSec": 3.3
@@ -369,8 +370,8 @@
     },
     {
       "id": "n16_hieu.d19",
-      "vi": "Vừa xong ca cảng à? Bạn nghỉ chân rồi mình nói chuyện.",
-      "en": "Finished at the port? Rest your feet and we can talk.",
+      "vi": "Ca cảng có phải phối hợp nhiều không? Kể mình học cách chia lượt.",
+      "en": "Did the port shift involve teamwork? Tell me how you took turns.",
       "voiceRole": "m_young",
       "emotion": "warm",
       "ctx": {
@@ -378,11 +379,11 @@
         "after": "cang"
       },
       "nl_intentional": [],
-      "estSec": 3.6
+      "estSec": 4.3
     },
     {
       "id": "n16_hieu.d20",
-      "vi": "Bạn cũng vừa giao hàng về hả? Đơn hôm nay có khó tìm không?",
+      "vi": "Bạn cũng vừa giao hàng à? Đơn hôm nay có khó tìm không?",
       "en": "Back from deliveries too? Was the address hard to find today?",
       "voiceRole": "m_young",
       "emotion": "cheerful",
@@ -391,12 +392,12 @@
         "after": "giao_hang"
       },
       "nl_intentional": [],
-      "estSec": 3.9
+      "estSec": 3.7
     },
     {
       "id": "n16_hieu.d21",
-      "vi": "Sau ca bếp mà bạn còn năng lượng thế, uống nước đã nào.",
-      "en": "You still have energy after a kitchen shift! Have some water first.",
+      "vi": "Ở bếp xong mà bạn còn nhanh thế, cho mình xin bí quyết.",
+      "en": "Still that quick after a kitchen shift? Tell me your secret.",
       "voiceRole": "m_young",
       "emotion": "teasing",
       "ctx": {
@@ -560,8 +561,8 @@
     "quen": [
       {
         "id": "n16_hieu.r04",
-        "vi": "Quen nhau rồi, cần kiểm lại đường giao cứ nhờ mình xem cùng.",
-        "en": "We know each other now. Ask me to check a delivery route with you.",
+        "vi": "Mình quen cách bạn chọn đường rồi. Cần kiểm tuyến, gọi mình nhé.",
+        "en": "I know how you choose routes now. Call me if you want a route checked.",
         "voiceRole": "m_young",
         "emotion": "warm",
         "ctx": {
@@ -569,7 +570,7 @@
           "rel": "quen"
         },
         "nl_intentional": [],
-        "estSec": 4
+        "estSec": 4.3
       },
       {
         "id": "n16_hieu.r05",
@@ -601,8 +602,8 @@
     "than": [
       {
         "id": "n16_hieu.r07",
-        "vi": "Thân rồi, lúc rảnh mình gặp nhau thử chuyến tiếp sức nhé.",
-        "en": "We are close now. Let’s meet for a relay run when we are free.",
+        "vi": "Có bạn chạy cùng vui hơn hẳn. Rảnh mình thử tiếp sức nhé.",
+        "en": "It is much more fun riding with you. Let’s try a relay when we can.",
         "voiceRole": "m_young",
         "emotion": "warm",
         "ctx": {
@@ -642,8 +643,8 @@
     "tri_ky": [
       {
         "id": "n16_hieu.r10",
-        "vi": "Bạn là tri kỷ của mình, chiếc bình này mình chọn riêng bạn.",
-        "en": "You are my kindred spirit. I chose this bottle especially for you.",
+        "vi": "Giao chặng khó cho bạn, mình yên tâm. Bình nước này mình chọn riêng.",
+        "en": "I trust you with the tricky leg. I chose this water bottle just for you.",
         "voiceRole": "m_young",
         "emotion": "warm",
         "ctx": {
@@ -651,7 +652,7 @@
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.9
+        "estSec": 4.5
       },
       {
         "id": "n16_hieu.r11",
@@ -739,8 +740,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2425,
-    "estSec": 161.7,
+    "viChars": 2445,
+    "estSec": 163.1,
     "writtenBy": "G13a1"
   }
 }

@@ -374,7 +374,8 @@
       "emotion": "neutral",
       "ctx": {
         "kind": "weather",
-        "weather": "nang"
+        "weather": "nang",
+        "period": "sang"
       },
       "nl_intentional": [],
       "estSec": 3
@@ -394,8 +395,8 @@
     },
     {
       "id": "n13_anh_quang.d19",
-      "vi": "Xong ca cảng rồi à? Em có muốn ngồi nghỉ ở ghế kia?",
-      "en": "Finished at the port? Would you like to rest in that chair?",
+      "vi": "Ca cảng hôm nay thế nào? Anh tò mò cách mọi người chia việc.",
+      "en": "How was the port shift? I am curious how the team divides its work.",
       "voiceRole": "m_adult",
       "emotion": "warm",
       "ctx": {
@@ -403,12 +404,12 @@
         "after": "cang"
       },
       "nl_intentional": [],
-      "estSec": 3.4
+      "estSec": 4
     },
     {
       "id": "n13_anh_quang.d20",
-      "vi": "Vừa giao hàng xong thì em kiểm tra lại túi trước nhé.",
-      "en": "After your deliveries, check your bag before leaving.",
+      "vi": "Vừa giao hàng qua khu này à? Có quán nào em thấy đông khách?",
+      "en": "Did you deliver nearby? Did you notice any busy shops?",
       "voiceRole": "m_adult",
       "emotion": "neutral",
       "ctx": {
@@ -416,12 +417,12 @@
         "after": "giao_hang"
       },
       "nl_intentional": [],
-      "estSec": 3.5
+      "estSec": 4
     },
     {
       "id": "n13_anh_quang.d21",
-      "vi": "Em mới làm bếp về, chắc cần uống nước cho đỡ khát.",
-      "en": "Back from the kitchen? You probably need some water.",
+      "vi": "Từ bếp ra chắc em hiểu chuyện sắp thứ tự việc hơn anh rồi.",
+      "en": "After that kitchen shift, you probably know more about ordering tasks than I do.",
       "voiceRole": "m_adult",
       "emotion": "warm",
       "ctx": {
@@ -429,7 +430,7 @@
         "after": "am_thuc"
       },
       "nl_intentional": [],
-      "estSec": 3.3
+      "estSec": 3.9
     },
     {
       "id": "n13_anh_quang.d22",
@@ -457,15 +458,15 @@
     },
     {
       "id": "n13_anh_quang.d24",
-      "vi": "Bạn bè hỏi chỗ mua đồ phù hợp, anh sẽ nhớ giới thiệu quán em.",
-      "en": "When friends ask for a suitable shop, I will remember to mention yours.",
+      "vi": "Khi nào em có quán, anh sẽ giới thiệu với người cần mua đồ phù hợp.",
+      "en": "If you open a shop, I will mention it to people looking for suitable things.",
       "voiceRole": "m_adult",
       "emotion": "warm",
       "ctx": {
         "kind": "smalltalk"
       },
       "nl_intentional": [],
-      "estSec": 4.1
+      "estSec": 4.5
     },
     {
       "id": "n13_anh_quang.d25",
@@ -585,8 +586,8 @@
     "quen": [
       {
         "id": "n13_anh_quang.r04",
-        "vi": "Quen nhau rồi, cần tìm khách phù hợp anh có thể giới thiệu giúp.",
-        "en": "We know each other now. I can help introduce suitable customers.",
+        "vi": "Giờ biết em cần gì rồi, anh sẽ giới thiệu khách phù hợp giúp.",
+        "en": "Now that I know what you need, I can introduce suitable customers.",
         "voiceRole": "m_adult",
         "emotion": "warm",
         "ctx": {
@@ -594,7 +595,7 @@
           "rel": "quen"
         },
         "nl_intentional": [],
-        "estSec": 4.3
+        "estSec": 4.1
       },
       {
         "id": "n13_anh_quang.r05",
@@ -626,8 +627,8 @@
     "than": [
       {
         "id": "n13_anh_quang.r07",
-        "vi": "Thân rồi, lúc rảnh mình gặp nhau ở quán Chị Hồng nhé.",
-        "en": "We are close now. Let’s meet at Hồng’s cafe when we have time.",
+        "vi": "Anh quý mấy lần mình ngồi nói chuyện. Lúc rảnh gặp ở quán nhé.",
+        "en": "I value our conversations. Let’s meet at the cafe when we have time.",
         "voiceRole": "m_adult",
         "emotion": "warm",
         "ctx": {
@@ -635,12 +636,12 @@
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 3.5
+        "estSec": 4.1
       },
       {
         "id": "n13_anh_quang.r08",
-        "vi": "Anh nhắn em khi nghe người quen tìm món quán em có.",
-        "en": "I will message you when a friend is looking for something your shop offers.",
+        "vi": "Nếu em mở quán, anh nhắn khi có người quen cần món quán bán.",
+        "en": "If you open a shop, I will message you when a friend needs something you sell.",
         "voiceRole": "m_adult",
         "emotion": "neutral",
         "ctx": {
@@ -648,7 +649,7 @@
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 3.4
+        "estSec": 4
       },
       {
         "id": "n13_anh_quang.r09",
@@ -667,8 +668,8 @@
     "tri_ky": [
       {
         "id": "n13_anh_quang.r10",
-        "vi": "Em là tri kỷ của anh, anh dành riêng em cuốn sổ này.",
-        "en": "You are my kindred spirit. I saved this notebook for you.",
+        "vi": "Em hiểu cách anh sắp việc rồi. Anh dành cuốn sổ này cho em.",
+        "en": "You understand how I organise things now. I saved this notebook for you.",
         "voiceRole": "m_adult",
         "emotion": "warm",
         "ctx": {
@@ -676,7 +677,7 @@
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.5
+        "estSec": 3.9
       },
       {
         "id": "n13_anh_quang.r11",
@@ -764,8 +765,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2325,
-    "estSec": 155,
+    "viChars": 2377,
+    "estSec": 158.5,
     "writtenBy": "G13a1"
   }
 }

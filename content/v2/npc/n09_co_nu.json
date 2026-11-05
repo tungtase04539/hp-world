@@ -169,8 +169,8 @@
     }
   ],
   "offHoursSign": {
-    "vi": "Quán nghỉ sau 13 giờ, mai bán từ 5 giờ.",
-    "en": "Closed after 13:00. Back tomorrow at 5."
+    "vi": "Quán mở từ 5 giờ đến 13 giờ.",
+    "en": "Open from 5 to 13:00."
   },
   "lines": [
     {
@@ -381,7 +381,8 @@
       "emotion": "neutral",
       "ctx": {
         "kind": "weather",
-        "weather": "nang"
+        "weather": "nang",
+        "period": "sang"
       },
       "nl_intentional": [],
       "estSec": 3.5
@@ -401,8 +402,8 @@
     },
     {
       "id": "n09_co_nu.d19",
-      "vi": "Xong ca cảng rồi à? Cháu ngồi xuống ăn trước đã.",
-      "en": "Finished your port shift? Sit down and eat first.",
+      "vi": "Làm cảng về, cháu chọn bàn rồi cô chan nước dùng cho.",
+      "en": "Back from the port? Choose a table and I will ladle the broth.",
       "voiceRole": "f_middle",
       "emotion": "warm",
       "ctx": {
@@ -410,12 +411,12 @@
         "after": "cang"
       },
       "nl_intentional": [],
-      "estSec": 3.2
+      "estSec": 3.5
     },
     {
       "id": "n09_co_nu.d20",
-      "vi": "Cháu giao hàng về, dựng xe gọn rồi vào rửa tay nhé.",
-      "en": "Back from deliveries? Park neatly and wash your hands before coming in.",
+      "vi": "Chuyến giao hàng có qua quán Cô Ba không, cháu có gặp cô ấy?",
+      "en": "Did your delivery take you past Ba’s stall? Did you see her?",
       "voiceRole": "f_middle",
       "emotion": "neutral",
       "ctx": {
@@ -423,12 +424,12 @@
         "after": "giao_hang"
       },
       "nl_intentional": [],
-      "estSec": 3.4
+      "estSec": 4
     },
     {
       "id": "n09_co_nu.d21",
-      "vi": "Vừa phụ bếp xong thì cháu kể cô nghe mình đã học được gì.",
-      "en": "After your kitchen shift, tell me what you learned.",
+      "vi": "Ca bếp vừa rồi cháu thử canh lửa thế nào, kể cô nghe.",
+      "en": "How did you manage the heat during your kitchen shift? Tell me.",
       "voiceRole": "f_middle",
       "emotion": "warm",
       "ctx": {
@@ -436,7 +437,7 @@
         "after": "am_thuc"
       },
       "nl_intentional": [],
-      "estSec": 3.8
+      "estSec": 3.5
     },
     {
       "id": "n09_co_nu.d22",
@@ -592,8 +593,8 @@
     "quen": [
       {
         "id": "n09_co_nu.r04",
-        "vi": "Quen nhau rồi, cháu cần tập nấu cứ nhờ cô chỉ thêm.",
-        "en": "We know each other now. Ask me whenever you want more cooking practice.",
+        "vi": "Cô nhớ cách cháu trụng bánh rồi. Muốn tập tiếp cứ gọi cô.",
+        "en": "I remember how you blanch the noodles. Call me when you want to practise more.",
         "voiceRole": "f_middle",
         "emotion": "warm",
         "ctx": {
@@ -601,7 +602,7 @@
           "rel": "quen"
         },
         "nl_intentional": [],
-        "estSec": 3.4
+        "estSec": 3.8
       },
       {
         "id": "n09_co_nu.r05",
@@ -633,8 +634,8 @@
     "than": [
       {
         "id": "n09_co_nu.r07",
-        "vi": "Thân rồi, lúc rảnh cháu sang ăn cùng cô sau buổi bán nhé.",
-        "en": "We are close now. Come share a meal after service when you have time.",
+        "vi": "Có cháu ghé, cô thấy quán vui hơn. Rảnh sang ăn cùng cô nhé.",
+        "en": "The stall is livelier when you visit. Come share a meal when you can.",
         "voiceRole": "f_middle",
         "emotion": "warm",
         "ctx": {
@@ -642,7 +643,7 @@
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 3.8
+        "estSec": 4
       },
       {
         "id": "n09_co_nu.r08",
@@ -674,8 +675,8 @@
     "tri_ky": [
       {
         "id": "n09_co_nu.r10",
-        "vi": "Cháu là tri kỷ của cô, cô nấu riêng cháu bát theo khẩu vị.",
-        "en": "You are my kindred spirit. I will make a bowl to your taste.",
+        "vi": "Cô nhớ khẩu vị cháu rồi. Bát riêu này cô nấu riêng cho cháu.",
+        "en": "I remember your taste. I made this bowl of crab noodle soup just for you.",
         "voiceRole": "f_middle",
         "emotion": "warm",
         "ctx": {
@@ -683,7 +684,7 @@
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.9
+        "estSec": 4
       },
       {
         "id": "n09_co_nu.r11",
@@ -771,8 +772,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2284,
-    "estSec": 152.4,
+    "viChars": 2305,
+    "estSec": 153.7,
     "writtenBy": "G13a1"
   }
 }

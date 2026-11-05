@@ -348,7 +348,8 @@
       "emotion": "neutral",
       "ctx": {
         "kind": "weather",
-        "weather": "nang"
+        "weather": "nang",
+        "period": "sang"
       },
       "nl_intentional": [],
       "estSec": 4
@@ -368,8 +369,8 @@
     },
     {
       "id": "n20_ba_quynh.d19",
-      "vi": "Cháu vừa xong ca cảng à? Ngồi nghỉ rồi mình hẵng xem nhà.",
-      "en": "Finished at the port? Rest before we view the apartment.",
+      "vi": "Ca cảng xong, cháu muốn xem căn phòng đón ánh sáng ra sao không?",
+      "en": "After your port shift, would you like to see how the room catches light?",
       "voiceRole": "f_elder",
       "emotion": "warm",
       "ctx": {
@@ -377,12 +378,12 @@
         "after": "cang"
       },
       "nl_intentional": [],
-      "estSec": 3.8
+      "estSec": 4.3
     },
     {
       "id": "n20_ba_quynh.d20",
-      "vi": "Giao hàng xong thì cháu đặt túi gọn, mình xem từng phòng nhé.",
-      "en": "Finished delivering? Put your bag down neatly and we will see the rooms.",
+      "vi": "Giao hàng nhiều, cháu muốn chỗ để túi gần cửa không?",
+      "en": "After making deliveries, would you like a place near the door for your bag?",
       "voiceRole": "f_elder",
       "emotion": "neutral",
       "ctx": {
@@ -390,12 +391,12 @@
         "after": "giao_hang"
       },
       "nl_intentional": [],
-      "estSec": 4.1
+      "estSec": 3.5
     },
     {
       "id": "n20_ba_quynh.d21",
-      "vi": "Cháu mới làm bếp về, bác lấy nước cho uống trước.",
-      "en": "Back from the kitchen? I will get you some water first.",
+      "vi": "Ca bếp xong, cháu thử xem gian này có đủ chỗ đặt đồ nấu không.",
+      "en": "After your kitchen shift, see if this room has enough space for cooking things.",
       "voiceRole": "f_elder",
       "emotion": "warm",
       "ctx": {
@@ -403,7 +404,7 @@
         "after": "am_thuc"
       },
       "nl_intentional": [],
-      "estSec": 3.3
+      "estSec": 4.1
     },
     {
       "id": "n20_ba_quynh.d22",
@@ -559,8 +560,8 @@
     "quen": [
       {
         "id": "n20_ba_quynh.r04",
-        "vi": "Quen nhau rồi, cần xem lại phòng nào cháu cứ nhờ bác dẫn.",
-        "en": "We know each other now. Ask me to show you a room again whenever needed.",
+        "vi": "Bác nhớ điều cháu cần ở một căn nhà rồi. Muốn xem lại cứ gọi bác.",
+        "en": "I remember what you need in a home. Ask if you want to see a room again.",
         "voiceRole": "f_elder",
         "emotion": "warm",
         "ctx": {
@@ -568,7 +569,7 @@
           "rel": "quen"
         },
         "nl_intentional": [],
-        "estSec": 3.8
+        "estSec": 4.3
       },
       {
         "id": "n20_ba_quynh.r05",
@@ -600,8 +601,8 @@
     "than": [
       {
         "id": "n20_ba_quynh.r07",
-        "vi": "Thân rồi, lúc rảnh cháu sang uống trà và ngắm cửa sổ với bác.",
-        "en": "We are close now. Come have tea and look out the window with me.",
+        "vi": "Bác quen có cháu nghe chuyện nhà rồi. Rảnh sang uống trà cùng bác nhé.",
+        "en": "I have grown used to sharing home stories with you. Come have tea when you can.",
         "voiceRole": "f_elder",
         "emotion": "warm",
         "ctx": {
@@ -609,7 +610,7 @@
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 4.1
+        "estSec": 4.7
       },
       {
         "id": "n20_ba_quynh.r08",
@@ -641,8 +642,8 @@
     "tri_ky": [
       {
         "id": "n20_ba_quynh.r10",
-        "vi": "Cháu là tri kỷ của bác, chậu cây này bác dành riêng cháu.",
-        "en": "You are my kindred spirit. I chose this plant especially for you.",
+        "vi": "Có cháu chọn cùng, căn phòng ấm hẳn. Chậu cây này bác dành cháu.",
+        "en": "The room feels warmer when you help choose. This plant is for you.",
         "voiceRole": "f_elder",
         "emotion": "warm",
         "ctx": {
@@ -650,7 +651,7 @@
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.8
+        "estSec": 4.3
       },
       {
         "id": "n20_ba_quynh.r11",
@@ -667,8 +668,8 @@
       },
       {
         "id": "n20_ba_quynh.r12",
-        "vi": "Bác giữ viên ngói cũ này làm kỷ niệm và muốn tặng cháu.",
-        "en": "I kept this old roof tile as a keepsake and want you to have it.",
+        "vi": "Chiếc khăn lau cửa sổ này bác để riêng cho cháu dùng.",
+        "en": "I have set aside this window cloth for you to use.",
         "voiceRole": "f_elder",
         "emotion": "warm",
         "ctx": {
@@ -676,7 +677,7 @@
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.7
+        "estSec": 3.5
       }
     ]
   },
@@ -738,8 +739,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2478,
-    "estSec": 165.2,
+    "viChars": 2511,
+    "estSec": 167.3,
     "writtenBy": "G13a1"
   }
 }
