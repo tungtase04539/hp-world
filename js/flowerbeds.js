@@ -11,6 +11,40 @@ const fract = x => x - Math.floor(x);
 const noise = (i, salt = 0) => fract(Math.sin(i * 127.1 + salt * 311.7) * 43758.5453);
 const triangles = g => (g.index ? g.index.count : g.attributes.position.count) / 3;
 
+// Linear RGB response measured from visible near cards in each concentric
+// cell, T1/T3 at 10:00 and 21:00. Same light/tone-map as the game, fixed 46 m
+// view; fit albedo only, preserving the day texture in emissiveMap.
+// See docs/ASSET1F_REPORT.md and the CPU strip calibration in evidence.
+const CANOPY_RESPONSE = Object.freeze([
+  [ // T0/T1: day, night
+    [[0.346532, 0.915668, 0.596973], [0.362662, 0.528227, 0.310382], [0.393373, 0.390613, 0.752303]],
+    [[0.696587, 3.027882, 2.268499], [0.684819, 1.52284, 1.001589], [0.701071, 0.929578, 2.460541]]
+  ],
+  [ // T2/T3: day, night
+    [[0.567688, 0.644125, 0.696913], [0.59335, 0.538974, 0.476284], [0.594516, 0.486989, 0.880963]],
+    [[1.28048, 2.111948, 3.261554], [1.388831, 1.677822, 2.185015], [1.335016, 1.317338, 3.906493]]
+  ]
+]);
+export function deriveFlowerbedColour(rgba, tier, palette, night = 0) {
+  if (rgba.length % 4 || !Number.isInteger(tier) || tier < 0 || tier > 3 || !Number.isFinite(night) || night < 0 || night > 1 || !Number.isInteger(palette) || palette < 0 || palette > 2) throw new Error('Invalid flowerbed colour sample');
+  const sum = [0, 0, 0]; let n = 0;
+  for (let i = 0; i < rgba.length; i += 4) {
+    if (rgba[i + 3] < .32 * 255) continue;
+    for (let k = 0; k < 3; k++) {
+      const c = rgba[i + k] / 255;
+      sum[k] += c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
+    }
+    n++;
+  }
+  return sum.map((v, k) => n ? v / n * (CANOPY_RESPONSE[tier < 2 ? 0 : 1][0][palette][k] * (1 - night) + CANOPY_RESPONSE[tier < 2 ? 0 : 1][1][palette][k] * night) : 0);
+}
+
+// Share the game's dusk factor without making the Node geometry fixtures
+// load the GLB worker. The existing landmark materials use the same binding.
+const BED_NIGHT = { value: 0 };
+let bedNightSource;
+if (typeof Worker !== 'undefined') import('./daynight.js').then(({ NIGHT_U }) => { bedNightSource = NIGHT_U; });
+
 function leaf(c, x, y, size, angle, light = false) {
   c.save(); c.translate(x, y); c.rotate(angle);
   c.fillStyle = light ? '#71904a' : '#37572e';
@@ -92,21 +126,27 @@ export function flowerbedTextures(canvasFactory = () => document.createElement('
     c.fillStyle = '#aaa899'; c.beginPath(); c.arc(128, 128, 126, 0, TAU); c.fill();
     c.save(); c.beginPath(); c.arc(128, 128, 116, 0, TAU); c.clip(); c.drawImage(foliage.image, 12, 12, 232, 232); c.restore();
     c.strokeStyle = '#586f39'; c.lineWidth = 10; c.beginPath(); c.arc(128, 128, 111, 0, TAU); c.stroke();
-    // Sample the actual near-card canopy over its foliage ground, in linear
-    // light. The far texture uses the same palette/coverage instead of red dots.
+    // Measure only texels that survive the near-card alpha test. The measured
+    // per-tier response includes overlap, lit card faces and tone mapping;
+    // transparent texels are not another layer of foliage on every card.
     const canopy = flowers.image.getContext('2d');
-    const groundPixels = foliage.image.getContext('2d').getImageData(0, 0, 256, 256).data, green = new THREE.Color(0, 0, 0);
-    for (let i = 0; i < groundPixels.length; i += 4) green.add(new THREE.Color().setRGB(groundPixels[i] / 255, groundPixels[i + 1] / 255, groundPixels[i + 2] / 255, THREE.SRGBColorSpace));
-    green.multiplyScalar(4 / groundPixels.length);
-    for (const [style, radius] of [[0, 107], [1, 71], [2, 36]]) {
+    for (const [style, radius] of [[0, 107], [1, 65], [2, 33]]) {
       const pixels = canopy.getImageData(Math.floor(style * 256 / 3), 128, 85, 128).data;
-      const sum = [0, 0, 0]; let n = 0;
-      for (let i = 0; i < pixels.length; i += 4) {
-        const a = pixels[i + 3] / 255, color = new THREE.Color().setRGB(pixels[i] / 255, pixels[i + 1] / 255, pixels[i + 2] / 255, THREE.SRGBColorSpace);
-        sum[0] += color.r * a + green.r * (1 - a); sum[1] += color.g * a + green.g * (1 - a); sum[2] += color.b * a + green.b * (1 - a); n++;
-      }
-      c.fillStyle = '#' + new THREE.Color(sum[0] / n, sum[1] / n, sum[2] / n).getHexString();
+      const rgb = deriveFlowerbedColour(pixels, tier, style);
+      c.fillStyle = '#' + new THREE.Color(...rgb).getHexString();
       c.beginPath(); c.arc(128, 128, radius, 0, TAU); c.fill();
+      // Each light/dark pair averages to the cell mean in linear light. Keep
+      // leaf/bloom variation when cards minify; verify clipping/quantisation by render.
+      c.save(); c.beginPath(); c.arc(128, 128, radius, 0, TAU); c.clip();
+      for (let y = 0; y < 256; y += 4) for (let x = 0; x < 256; x += 8) {
+        const sign = noise(x + y * 32, style + 20) < .5 ? -1 : 1;
+        for (let k = 0; k < 2; k++) {
+          const gain = 1 + (k ? -sign : sign) * .45;
+          c.fillStyle = '#' + new THREE.Color(...rgb.map(v => v * gain)).getHexString();
+          c.fillRect(x + 4 * k, y, 4, 4);
+        }
+      }
+      c.restore();
     }
   }, canvasFactory);
   const planterTop = canvasTexture('planter_top', c => {
@@ -152,23 +192,45 @@ function flowerGeometry() {
   g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); return g;
 }
 
-function bedMaterial(map, { far = false, flowers = false, metric = false, emissive = 0 } = {}) {
+function bedMaterial(map, { far = false, flowers = false, metric = false, emissive = 0, foliage = false, ground = false, nightGain } = {}) {
   const m = new THREE.MeshLambertMaterial({ map, side: flowers ? THREE.DoubleSide : THREE.FrontSide, alphaTest: flowers || far ? .32 : 0,
     emissive: 0xffffff, emissiveMap: map, emissiveIntensity: emissive });
   m.onBeforeCompile = sh => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 iBedCenter;\nattribute float iPalette;\nvarying float vBedDistance;');
-    sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBedDistance = distance(cameraPosition.xz, iBedCenter.xz);');
+    sh.uniforms.uBedNight = BED_NIGHT;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 iBedCenter;\nattribute float iPalette;\nvarying float vBedDistance;\nvarying float vBedPalette;');
+    sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBedDistance = distance(cameraPosition.xz, iBedCenter.xz); vBedPalette = iPalette;');
     if (flowers) sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv.x = (vMapUv.x + iPalette) / 3.0;\nvEmissiveMapUv.x = (vEmissiveMapUv.x + iPalette) / 3.0;');
     if (metric) sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv *= vec2(length(instanceMatrix[0].xyz) * 1.31, .45);\nvEmissiveMapUv = vMapUv;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vBedDistance;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vBedDistance;\nvarying float vBedPalette;\nuniform float uBedNight;');
+    if (foliage || flowers || ground) {
+      // Lift foliage albedo at night; petals receive a neutral lift. Ground palette 1
+      // is real soil, and planter proxies/stone receive no lift.
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        float bedVegetation = ${flowers || foliage ? '1.0' : '1.0 - step(0.5, vBedPalette)'};
+        vec3 bedLift = diffuseColor.g > diffuseColor.r ? vec3(0.0, 0.18, 0.0) : vec3(0.18);
+        diffuseColor.rgb = min(vec3(1.0), diffuseColor.rgb + bedLift * uBedNight * bedVegetation);`);
+    }
+    if (far && nightGain) {
+      sh.uniforms.uBedNightGain = { value: nightGain };
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uBedNightGain[3];');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        vec2 bedUv = vec2(vMapUv.x * 2.0 - vBedPalette, vMapUv.y);
+        float bedRadius = length((bedUv - 0.5) * 256.0);
+        int bedCell = bedRadius < 33.0 ? 2 : bedRadius < 65.0 ? 1 : 0;
+        if (vBedPalette < 0.5 && bedRadius < 107.0) diffuseColor.rgb *= mix(vec3(1.0), uBedNightGain[bedCell], uBedNight);
+        else if (vBedPalette < 0.5 && bedRadius < 116.0) diffuseColor.g += 0.18 * uBedNight;`);
+    }
+    // Every card already stores the canopy's up normal. Keep that normal on
+    // both faces; DoubleSide's default flip would turn half the canopy down.
+    if (flowers) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal *= faceDirection;');
     // Hạt cố định trên màn hình, không clock/random mỗi khung: fade bù nhau, kể cả reduced-motion.
     sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', `#include <alphatest_fragment>
       float bedFade = smoothstep(${FLOWERBED_LOD.start}.0, ${FLOWERBED_LOD.end}.0, vBedDistance);
-      vec2 bedPixel = mod(floor(gl_FragCoord.xy), 4.0);
-      float bedDither = (mod(bedPixel.x + bedPixel.y * 2.0, 4.0) * 4.0 + mod(bedPixel.y + bedPixel.x * 2.0, 4.0) + 0.5) / 16.0;
+      vec2 bedPixel = floor(gl_FragCoord.xy);
+      float bedDither = fract(52.9829189 * fract(dot(bedPixel, vec2(0.06711056, 0.00583715))));
       if (${far ? 'bedDither >= bedFade' : 'bedDither < bedFade'}) discard;`);
   };
-  m.customProgramCacheKey = () => 'flowerbeds-v2-' + Number(far) + '-' + Number(flowers) + '-' + Number(metric);
+  m.customProgramCacheKey = () => 'flowerbeds-v3-' + Number(far) + '-' + Number(flowers) + '-' + Number(metric) + '-' + Number(foliage) + '-' + Number(ground);
   return m;
 }
 
@@ -190,10 +252,11 @@ export function buildFlowerBeds({ beds = [], tier = TIER, canvasFactory, scene }
     shrub: new THREE.SphereGeometry(1, hi ? 24 : 16, hi ? 8 : 6),
     impostor: new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2),
   };
+  const nightGain = [0, 1, 2].map(style => new THREE.Vector3(...CANOPY_RESPONSE[hi ? 1 : 0][1][style].map((v, k) => v / CANOPY_RESPONSE[hi ? 1 : 0][0][style][k])));
   const materials = {
-    kerb: bedMaterial(textures.stone, { metric: true, emissive: .025 }), soil: bedMaterial(groundAtlas, { emissive: .015 }), hedge: bedMaterial(textures.foliage, { metric: true, emissive: .015 }),
+    kerb: bedMaterial(textures.stone, { metric: true, emissive: .025 }), soil: bedMaterial(groundAtlas, { emissive: .015, ground: true }), hedge: bedMaterial(textures.foliage, { metric: true, emissive: .015, foliage: true }),
     flowers: bedMaterial(textures.flowers, { flowers: true, emissive: .065 }),
-    shrub: bedMaterial(textures.foliage, { emissive: .015 }), impostor: bedMaterial(topAtlas, { far: true, emissive: .065 }),
+    shrub: bedMaterial(textures.foliage, { emissive: .015 }), impostor: bedMaterial(topAtlas, { far: true, emissive: .065, nightGain }),
   };
   const farCompile = materials.impostor.onBeforeCompile;
   materials.impostor.onBeforeCompile = sh => {
@@ -252,6 +315,7 @@ export function buildFlowerBeds({ beds = [], tier = TIER, canvasFactory, scene }
   const mask = new Int8Array(beds.length).fill(-1);
   function update(camera) {
     // onBeforeRender nhận cả camera QA/ảnh; không cần sửa vòng lặp main.js.
+    BED_NIGHT.value = bedNightSource?.value || 0;
     const cp = camera.position;
     if (cp.x === lastX && cp.z === lastZ) return;
     lastX = cp.x; lastZ = cp.z; let changed = false;
