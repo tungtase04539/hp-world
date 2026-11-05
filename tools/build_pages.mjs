@@ -40,6 +40,7 @@ import { isAllowedSignText } from './pano_loop/sign_generic.mjs';
 import { assertProductionState } from './audio_production_gate.mjs';
 import { checkReleaseAssetRefs } from './release_asset_refs.mjs';
 import { brandHead } from './ui3_brand_head.mjs';
+import { scanBrandText, validateAllowlist } from './ci_brand_grep.mjs';
 
 export const DEFAULT_OUT = 'C:/Users/Admin/hp-world-work/pages/dist';
 export function siteNetworkSource(file, src, site) {
@@ -73,6 +74,8 @@ export function globToRegExp(glob) {
   return new RegExp('^(?:' + parts.join('|') + ')$', 'i');   // không phân biệt hoa thường: Windows + chặn .MD/.JPG
 }
 const isExact = (glob) => !/[*?{]/.test(glob);
+const isExactSourcePath = (p) => typeof p === 'string' && p === p.trim() &&
+  !/[\\*?{}\0\r\n]/.test(p) && p.split('/').every(part => part && part !== '.' && part !== '..');
 
 // ---------- Danh sách cấm CỨNG (manifest không gỡ được) ----------
 // exceptExactIncludes: một tệp ghi ĐÍCH DANH (không ký tự đại diện) trong "include" được miễn — dành cho tệp tools/ mà game
@@ -81,6 +84,7 @@ export const HARD_DENY = [
   { glob: 'audit/**', why: 'ảnh Google Street View/Earth (chỉ đối chiếu nội bộ)' },
   { glob: 'server/**', why: 'máy chủ multiplayer' },
   { glob: 'docs/**', why: 'tài liệu nội bộ' },
+  { glob: 'tests/**', why: 'fixture và mã kiểm thử chỉ dành cho dev/QA' },
   { glob: '**/.claude/**', why: 'cấu hình Claude' },
   { glob: '**/node_modules/**', why: 'node_modules' },
   { glob: '**/.git/**', why: 'git' },
@@ -116,8 +120,41 @@ export function compileRules(manifest) {
     (r.tokens || []).map((t) => ({ text: String(t.text || ''), maxHits: Number.isInteger(t.maxHits) ? t.maxHits : 0 })).filter((t) => t.text)]));
   const authenticationAllowed = new Map((manifest.authenticationAllowed || []).map((r) => [r.path,
     (r.tokens || []).map((t) => ({ text: String(t.text || ''), maxHits: Number.isInteger(t.maxHits) ? t.maxHits : 0 })).filter((t) => t.text)]));
-  const signTextAllowed = new Set((manifest.signTextAllowed || []).map(normSign));
-  return { include, exclude, deny, exact, limits, provenanceAck, authenticationAllowed, signTextAllowed, signBaseline: new Map() };
+  const signTextAllowed = new Set(), signTextScoped = new Map();
+  for (const entry of manifest.signTextAllowed || []) {
+    if (typeof entry === 'string') { signTextAllowed.add(normSign(entry)); continue; }
+    if (!entry || !isExactSourcePath(entry.path) || typeof entry.text !== 'string' || !normSign(entry.text) ||
+        typeof entry.reason !== 'string' || !entry.reason.trim()) throw new Error('signTextAllowed: object entry requires an exact path, text and non-empty reason');
+    if (/^(?:js\/(?:shopsigns|world)\.js$|js\/lm(?:\/|$))/i.test(entry.path)) throw new Error('signTextAllowed: forbidden sign-producer path ' + entry.path);
+    if (!signTextScoped.has(entry.path)) signTextScoped.set(entry.path, new Set());
+    signTextScoped.get(entry.path).add(normSign(entry.text));
+  }
+  const qaOnlyStrip = new Map();
+  for (const entry of manifest.qaOnlyStrip || []) {
+    if (!entry || !isExactSourcePath(entry.path) || typeof entry.find !== 'string' || !entry.find.trim() ||
+        typeof entry.replace !== 'string' || typeof entry.reason !== 'string' || !entry.reason.trim()) throw new Error('qaOnlyStrip: requires an exact path, find, replace and non-empty reason');
+    if (/['"`]|import/i.test(entry.replace)) throw new Error('qaOnlyStrip: replacement cannot contain quotes or import: ' + entry.path);
+    if (!qaOnlyStrip.has(entry.path)) qaOnlyStrip.set(entry.path, []);
+    qaOnlyStrip.get(entry.path).push({...entry});
+  }
+  return { include, exclude, deny, exact, limits, provenanceAck, authenticationAllowed, signTextAllowed, signTextScoped, qaOnlyStrip, signBaseline: new Map() };
+}
+
+// Exact QA blocks are removed before any minification or site-source rewrite.
+// A changed source must update its reviewed manifest entry, never silently pass.
+export function qaOnlySource(file, source, rules) {
+  const edits = (rules.qaOnlyStrip.get(file) || []).map(entry => {
+    const at = source.indexOf(entry.find);
+    if (at < 0 || source.indexOf(entry.find, at + 1) >= 0) throw new Error(`${file}: qaOnlyStrip find must occur exactly once in original source`);
+    return {...entry, at};
+  }).sort((a, b) => b.at - a.at);
+  let next = source.length;
+  for (const {at, ...entry} of edits) {
+    if (at + entry.find.length > next) throw new Error(`${file}: qaOnlyStrip entries overlap in original source`);
+    source = source.slice(0, at) + entry.replace + source.slice(at + entry.find.length);
+    next = at;
+  }
+  return source;
 }
 
 // Lý do cấm (chuỗi) hoặc null.
@@ -226,18 +263,19 @@ export function signCallLiterals(src, shipped = null) {
   }
   return out;
 }
-const signOk = (t, rules) => isAllowedSignText(t) || (rules.signTextAllowed || new Set()).has(t);
-const signCallOk = (t, rules) => signOk(t, rules) || signOk(t.toLocaleUpperCase('vi'), rules);
+const globalSignOk = (t, rules) => isAllowedSignText(t) || rules.signTextAllowed?.has(t);
+const signOk = (p, t, rules) => globalSignOk(t, rules) || rules.signTextScoped?.get(p)?.has(t);
+const signCallOk = (p, t, rules) => signOk(p, t, rules) || globalSignOk(t.toLocaleUpperCase('vi'), rules);
 // Chuỗi giống chữ biển chưa duyệt của MỘT tệp → { known: [chuỗi có trong baseline], fresh: [chuỗi mới] } (không trùng)
 export function signFindings(p, src, rules, shipped = null) {
   const base = (rules.signBaseline || new Map()).get(p) || new Set();
   const known = new Set(), fresh = new Set();
   for (const t of signLikeLiterals(src, shipped)) {
-    if (signOk(t, rules)) continue;
+    if (signOk(p, t, rules)) continue;
     (base.has(signHash(t)) ? known : fresh).add(t);
   }
   for (const t of signCallLiterals(src, shipped)) {
-    if (known.has(t) || signCallOk(t, rules)) continue;
+    if (known.has(t) || signCallOk(p, t, rules)) continue;
     (base.has(signHash(t)) ? known : fresh).add(t);
   }
   return { known: [...known], fresh: [...fresh] };
@@ -408,19 +446,32 @@ export function checkRefs(files, all) {
     if (r === '.' || r.endsWith('/')) r = path.posix.join(r, 'index.html');
     return { path: path.posix.normalize(r).replace(/^\/+/, '') };
   };
+  const specsByFile = new Map();
+  const specsFor = (p, src) => {
+    if (!specsByFile.has(p)) {
+      if (p.endsWith('.html')) { const h = htmlRefs(src); specsByFile.set(p, [...h.attrs.map(x => [x, true]), ...h.modules.map(x => [x, false])]); }
+      else specsByFile.set(p, jsRefs(src).map(x => [x, false]));
+    }
+    return specsByFile.get(p);
+  };
+  const isTestPath = p => /^tests(?:\/|$)/i.test(p || '');
+  // Inspect every shipped module, including modules unreachable from HTML.
+  // An exact include of the target cannot authorize a QA fixture reference.
+  for (const [p, src] of files) for (const [spec, attr] of specsFor(p, src)) {
+    const r = resolve(p, spec, attr);
+    if (isTestPath(r?.path)) missing.push(`${p} → ${spec} (${r.path}) tham chiếu tests/ bị CẤM trong bản phát hành`);
+  }
   const queue = [...files.keys()].filter((p) => p.endsWith('.html'));
   for (const p of queue) reached.add(p);
   while (queue.length) {
     const p = queue.shift();
     const src = files.get(p);
     if (src == null) continue;
-    let specs;
-    if (p.endsWith('.html')) { const h = htmlRefs(src); specs = [...h.attrs.map((x) => [x, true]), ...h.modules.map((x) => [x, false])]; }
-    else specs = jsRefs(src).map((x) => [x, false]);
-    for (const [spec, attr] of specs) {
+    for (const [spec, attr] of specsFor(p, src)) {
       const r = resolve(p, spec, attr);
       if (!r) continue;
       if (r.bad) { missing.push(`${p}: ${r.bad}`); continue; }
+      if (isTestPath(r.path)) continue; // already refused above, even if its target exists
       if (!all.has(r.path)) { missing.push(`${p} → ${spec} (${r.path}) không có trong bản dựng`); continue; }
       if (!reached.has(r.path)) { reached.add(r.path); if (files.has(r.path)) queue.push(r.path); }
     }
@@ -619,6 +670,16 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   if (signBaseline === null) signBaseline = byPath.has(SIGN_BASELINE_PATH) ? JSON.parse(show(SIGN_BASELINE_PATH)) : { files: {} };
   rules.signBaseline = parseSignBaseline(signBaseline);
   const errors = [];
+  // Brand policy and source come from the selected commit, never the working
+  // tree. Minimal repositories with no policy get zero exceptions.
+  let brandAllow = [];
+  const brandSeen = new Set(), brandFiles = new Set();
+  try {
+    const allowPath = 'tools/data/brand_grep_allow.json', baselinePath = 'tools/data/brand_grep_baseline.json';
+    brandAllow = validateAllowlist(byPath.has(allowPath) ? JSON.parse(show(allowPath)) : []);
+    const baseline = byPath.has(baselinePath) ? JSON.parse(show(baselinePath)) : {version: 1, hits: []};
+    if (baseline.version !== 1 || !Array.isArray(baseline.hits) || baseline.hits.length) throw new Error('Retired baseline must contain zero entries');
+  } catch (err) { errors.push('brand: ' + err.message); }
   let releaseBans = new Map(), releaseUrls = [], skippedRelease = [];
   try {
     let releaseRead = show;
@@ -656,6 +717,9 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   // tệp NHỊ PHÂN (phông, PNG…) → kind 'bin': chép NGUYÊN BYTE từ blob git, không qua chuỗi UTF-8 (trước 22/10/2026 mọi tệp
   // không phải GLB là 'code' → toString('utf8') + Buffer.from() thay byte lạ bằng U+FFFD: woff2/PNG trên site hỏng, ~1,8× cỡ)
   const plan = files.map((p) => ({ path: p, oid: byPath.get(p).oid, size: byPath.get(p).size, kind: BINARY_EXT.test(p) ? 'bin' : 'code' }));
+  for (const file of rules.qaOnlyStrip.keys()) {
+    if (!plan.some(e => e.path === file && e.kind === 'code')) errors.push(`${file}: qaOnlyStrip target is not a selected code file`);
+  }
 
   // 2. GLB từ ASSETS_SHA
   const assetsJs = show('js/assets.js');
@@ -784,6 +848,20 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
       // tệp xử lý như văn bản phải là UTF-8 hợp lệ — nếu không, Buffer.from(src) khi ghi sẽ làm HỎNG byte (nhị phân lọt lưới)
       if (!Buffer.from(src, 'utf8').equals(raw)) { errors.push(`${e.path}: không phải UTF-8 hợp lệ (tệp nhị phân?) — thêm đuôi vào BINARY_EXT trong tools/build_pages.mjs để chép nguyên byte`); continue; }
     }
+    // ASSET1 scans js/**/*.js, including comments and identifiers. Preserve its
+    // coverage and inspect committed source before QA/site/release transforms.
+    if (e.kind === 'code' && /^js\/.+\.js$/.test(e.path)) {
+      brandFiles.add(e.path);
+      try {
+        const scan = scanBrandText(e.path, src, brandAllow);
+        for (const hit of scan.hits) for (const token of hit.matches) errors.push(`brand: ${hit.file}:${hit.line}: ${token}`);
+        for (const entry of scan.seen) brandSeen.add(entry);
+      } catch (err) { errors.push('brand: ' + err.message); }
+    }
+    if (e.kind === 'code') {
+      try { src = qaOnlySource(e.path, src, rules); }
+      catch (err) { errors.push(err.message); continue; }
+    }
     src = siteNetworkSource(e.path, src, site);
     // 4. mã: GỠ CHÚ THÍCH (esbuild) — bản phát hành là e.content; lưới nội dung chạy trên bản đã gỡ (lib/: gỡ cả giấy phép)
     let check = src;
@@ -808,6 +886,9 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
     if (c.provenance) { provenance.push(e.path); provenanceHits[e.path] = c.provenance; }
     if (c.signKnown) signKnown[e.path] = c.signKnown;
     if (/\.(js|html)$/.test(e.path)) signLiterals[e.path] = signFindings(e.path, orig, { ...rules, signBaseline: new Map() }, e.kind === 'code' ? check : null).fresh;
+  }
+  for (const entry of brandAllow) {
+    if (brandFiles.has(entry.file) && !brandSeen.has(entry)) errors.push(`brand: ${entry.file}: stale allowlist entry ${entry.token} (${entry.line_sha256 || 'whole file'})`);
   }
   // giới hạn + cấm trên TOÀN BỘ đầu ra (sau khi gỡ chú thích — cỡ tệp là cỡ phát hành)
   errors.push(...checkOutput(plan, rules, releaseBans));

@@ -17,6 +17,45 @@ const MANIFEST = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/pages_manifes
 const rules = compileRules(MANIFEST);
 const MiB = 1024 * 1024;
 
+// REL2: exact self-made activities3d PNGs; every admitted byte is pinned.
+const ACTIVITY_PNGS = new Map([
+  ["assets/uikit/activities/fish/fish-ca-doi-256.png",{"bytes": 19019,"size": [256,256],"sha256": "58eaef5ae421a3cbb16d7b9ace233c0fc5d932bd5248b322fac33ddbd4d549e9"}],
+  ["assets/uikit/activities/fish/fish-ca-ro-phi-256.png",{"bytes": 23997,"size": [256,256],"sha256": "d8e646b72e52ae6d6a13e5c4a57a03e21795772bd85fd20045459f3e7a16f341"}],
+  ["assets/uikit/activities/fish/fish-ca-chep-256.png",{"bytes": 18497,"size": [256,256],"sha256": "0d479e332b4a5ce8c8c1361d7923cb72fa11bfd82c95b2fbf29ce9263f892358"}],
+  ["assets/uikit/activities/fish/fish-ca-bong-256.png",{"bytes": 15552,"size": [256,256],"sha256": "436cc91773b3f888d500c052ef929aabab06b4793486cca8610ab624df27f865"}],
+  ["assets/uikit/activities/kite-canh-en-512.png",{"bytes": 48862,"size": [512,512],"sha256": "8092dea96906de85c1d00d71c13ab7f3ba8e76fdf0fb8ffbdc098b9dd8ccb8c9"}],
+  ["assets/uikit/activities/kite-canh-en-256.png",{"bytes": 21522,"size": [256,256],"sha256": "6e12017a3bf3d6509e7d08137d69a82c226d375ce27e4fa81a09d41b5f03bb06"}],
+  ["assets/uikit/activities/kite-canh-phuong-512.png",{"bytes": 91772,"size": [512,512],"sha256": "9d0dc8170393eb0b2ec3ff72e266357f21f8e4fdb7c8191945e49d2be3934741"}],
+  ["assets/uikit/activities/kite-canh-phuong-256.png",{"bytes": 35770,"size": [256,256],"sha256": "5e495f3f242424223a0eba169bec4b08d93a55a8358a334628d2fe0223cb434a"}]
+]);
+function checkedActivityPng(file, bytes, rules) {
+  const record = ACTIVITY_PNGS.get(file);
+  if (!record) return false;
+  assert.ok(rules.exact.has(file.toLowerCase()), file + ': activity PNG needs an exact include');
+  assert.equal(bytes.length, record.bytes, file);
+  assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', file);
+  assert.deepEqual([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], record.size, file);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), record.sha256, file);
+  return true;
+}
+// REL2 activity PNG guard end.
+
+test('REL2 approved activity PNGs have exact includes, provenance, dimensions and immutable bytes', () => {
+  const provenance = fs.readFileSync(path.join(ROOT, 'assets/uikit/activities/PROVENANCE.md'), 'utf8');
+  assert.match(provenance, /self-made.*Source: activities3d/);
+  const tracked = execFileSync('git', ['-C', ROOT, 'ls-files', '-z'], {encoding: 'utf8'}).split('\0').filter(Boolean);
+  const selected = new Set(selectFiles(tracked, rules).files);
+  for (const file of ACTIVITY_PNGS.keys()) {
+    const bytes = fs.readFileSync(path.join(ROOT, file));
+    assert.equal(checkedActivityPng(file, bytes, rules), true);
+    assert.ok(selected.has(file), file);
+    assert.ok(MANIFEST.include.find(e => e.glob === file)?.why.includes('assets/uikit/activities/PROVENANCE.md'), file);
+    const altered = Buffer.from(bytes); altered[altered.length - 1] ^= 1;
+    assert.throws(() => checkedActivityPng(file, altered, rules), {code: 'ERR_ASSERTION'}, 'changed artwork must not inherit the approved hash');
+  }
+  assert.equal(checkedActivityPng('assets/unapproved.png', Buffer.alloc(24), rules), false);
+});
+
 test('quest release compression preserves the public ESM API and practice observations', async () => {
   const file = 'js/shared/tutorial3_practice.js';
   const source = fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -293,6 +332,7 @@ test('kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GL
           assert.deepEqual([shipped.readUInt32BE(16), shipped.readUInt32BE(20)], facadePngs.get(x), x);
           continue;
         }
+        if (checkedActivityPng(x, shipped, rules)) continue;
         assert.ok(/^assets\/icons\/[^/]+\.png$/.test(x), `PNG ngoài atlas/biểu tượng: ${x}`);
         assert.ok(shipped.equals(fs.readFileSync(path.join(tmp, path.basename(x)))), `${x} không phải bản tools/gen_icons.mjs sinh ra`);
       }

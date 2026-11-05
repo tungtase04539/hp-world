@@ -13,7 +13,7 @@ let sharp;
 try { sharp = require('sharp'); }
 catch { sharp = createRequire(new URL('../server/package.json', import.meta.url))('sharp'); }
 const DEFAULT_DIR = fileURLToPath(new URL('../assets/facades/', import.meta.url));
-const PROVENANCE = { tool: null, terms: null, inputs: null, googleInputs: null, status: 'chờ chủ dự án ghi nguồn (31/10)' };
+const PROVENANCE = { tool: null, terms: null, inputs: null, mapImageryInputs: null, status: 'chờ chủ dự án ghi nguồn (31/10)' };
 
 function rectFor(manifest, tier, name, cell, MOD) {
   const idx = MOD[name];

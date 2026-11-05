@@ -401,10 +401,10 @@
     }
   },
   "provenance": {
-    "tool": null,
-    "terms": null,
-    "inputs": null,
-    "googleInputs": null,
-    "status": "chờ chủ dự án ghi nguồn (31/10)"
+    "tool": "OpenAI Images API via tools/ai/oa_image.mjs (model gpt-image-2.5-sunburst; batch imga 24/10/2026, commit 47ec9431)",
+    "terms": "OpenAI usage terms; outputs owned by the user (project owner)",
+    "inputs": "text prompts only, no reference images; prompts and usage logged outside the repo (hp-world-work/imga/A_prompts.jsonl, hp-world-work/openai/spend.jsonl)",
+    "mapImageryInputs": false,
+    "status": "ghi nguồn: chủ dự án 04/11/2026"
   }
 }
