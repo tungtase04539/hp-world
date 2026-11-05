@@ -39,14 +39,14 @@ const capture=async(control,code)=>{assert.ok(control,'solo PC binding control e
 test('F1 solo PC: all six bindings apply, persist across input reload, reject conflicts and reset',async()=>{
  const f=await fixture();try{
   let m=f.mount();const next={forward:'KeyI',back:'KeyK',left:'KeyJ',right:'KeyL',jump:'KeyU',interact:'KeyO'};
-  for(const [action,code]of Object.entries(next)){const control=m.inputs.find(n=>n.dataset.binding===action);assert.ok(control?.attributes['aria-label'],action+' has an accessible control');control.onfocus?.();assert.ok(m.host.querySelectorAll('p').some(n=>/phím|key/i.test(n.textContent||'')),'visible capture help');await capture(control,code);assert.equal(control.value,code);}
+  for(const [action,code]of Object.entries(next)){const control=m.inputs.find(n=>n.dataset.binding===action);assert.ok(control?.attributes['aria-label'],action+' has an accessible control');control.onfocus?.();assert.ok(m.host.querySelectorAll('p').some(n=>/phím|key/i.test(n.textContent||'')),'visible capture help');await capture(control,code);assert.equal(control.value,code.replace(/^Key/,''));}
   assert.deepEqual(f.saved().keys,next);
   const control=m.inputs.find(n=>n.dataset.binding==='forward'),before=f.writeCount();
-  for(const code of ['KeyK','F12']){await capture(control,code);assert.equal(control.value,'KeyI');assert.equal(f.writeCount(),before);assert.ok(m.host.querySelectorAll('p').some(n=>n.attributes.role==='status'&&n.textContent),'visible validation message');}
-  await capture(control,'Escape');assert.equal(control.value,'KeyI');assert.equal(f.writeCount(),before);
+  for(const code of ['KeyK','F12']){await capture(control,code);assert.equal(control.value,'I');assert.equal(f.writeCount(),before);assert.ok(m.host.querySelectorAll('p').some(n=>n.attributes.role==='status'&&n.textContent),'visible validation message');}
+  await capture(control,'Escape');assert.equal(control.value,'I');assert.equal(f.writeCount(),before);
   await f.reload();m=f.mount();
   for(const [action,code]of Object.entries(next)){
-   assert.equal(m.inputs.find(n=>n.dataset.binding===action).value,code);f.fire('keydown',code);
+   assert.equal(m.inputs.find(n=>n.dataset.binding===action).value,code.replace(/^Key/,''));f.fire('keydown',code);
    if(action==='jump')assert.equal(f.input.consumeJump(),true);else if(action==='interact')assert.equal(f.input.consumeInteract(),true);else assert.equal(f.input.input[['left','right'].includes(action)?'right':'forward'],['back','left'].includes(action)?-1:1,action);
    f.fire('keyup',code);f.fire('keydown',defaults[action]);
    if(action==='jump')assert.equal(f.input.consumeJump(),false);else if(action==='interact')assert.equal(f.input.consumeInteract(),false);else assert.equal(f.input.input[['left','right'].includes(action)?'right':'forward'],0,action+' old key released');f.fire('keyup',defaults[action]);

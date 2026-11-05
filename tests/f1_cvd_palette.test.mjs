@@ -178,14 +178,14 @@ test('F1b map cues distinguish food/jobs, route/player and destination/pin witho
   assert.match(source,/o\.fillStyle=sem\('teal'\)/);
   const paths={},start=source.indexOf('function point('),end=source.indexOf('\nfunction ',start+1);
   const point=vm.runInNewContext(source.slice(start,end)+';point',{palette:()=>({card:'#fff'}),mapLabel(){}});
-  for(const shape of ['circle','square','diamond','pin']){
+  for(const shape of ['circle','square','diamond','pin','triangle']){
     const calls=[];
     const ctx=Object.fromEntries(['beginPath','arc','rect','moveTo','lineTo','closePath','fill','stroke'].map(name=>[name,(...args)=>calls.push([name,...args])]));
     point(ctx,20,30,'#123456','',7,null,false,shape);
     assert.equal(ctx.fillStyle,'#123456');assert.ok(calls.some(([name])=>name==='fill'));
     paths[shape]=calls;
   }
-  assert.equal(new Set(Object.values(paths).map(p=>JSON.stringify(p))).size,4,'four distinct drawn paths');
+  assert.equal(new Set(Object.values(paths).map(p=>JSON.stringify(p))).size,5,'five distinct drawn paths');
   assert.ok(paths.square.some(([name])=>name==='rect'));
   assert.equal(paths.diamond.filter(([name])=>name==='lineTo').length,3);
   const routeStart=source.indexOf('function drawRoute('),routeEnd=source.indexOf('\nfunction ',routeStart+1),dashes=[];

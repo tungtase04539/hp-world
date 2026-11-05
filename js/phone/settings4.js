@@ -8,6 +8,8 @@ import { readLeanPreferences, saveLeanPreferences } from '../ui/lean-hud-state.j
 
 const KEY = 'hp3d.ui3.display';
 let dispose = () => {};
+// Readable key caption; the raw KeyboardEvent.code stays what is stored.
+const keyLabel=c=>/^Key[A-Z]$/.test(c)?c.slice(3):/^Digitd$/.test(c)?c.slice(5):({ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Space:'Cách'})[c]||c;
 const DEFAULT_KEYS = Object.freeze({forward:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',jump:'Space',interact:'KeyE'});
 const colorMode = value => ['normal','red-green','blue-yellow'].includes(value) ? value : 'normal';
 const cameraSensitivity = value => Math.max(.2, Math.min(3, Number.isFinite(Number(value)) ? Number(value) : 1));
@@ -90,19 +92,19 @@ export function mountSettings(target, ctx) {
       const inputs = {};
       for (const [id,vi,english] of [['forward','Đi tới','Forward'],['back','Đi lùi','Back'],['left','Sang trái','Left'],['right','Sang phải','Right'],['jump','Nhảy','Jump'],['interact','Tương tác','Interact']]) {
         const label=node(controls,'label',null,'a4-audio-row');node(label,'span',tr(vi,english));
-        const input=node(label,'input',null,'a4-binding');input.type='text';input.readOnly=true;input.value=keys[id];input.dataset.binding=id;input.setAttribute('aria-label',tr(vi,english));
+        const input=node(label,'input',null,'a4-binding');input.type='text';input.readOnly=true;input.value=keyLabel(keys[id]);input.dataset.binding=id;input.setAttribute('aria-label',tr(vi,english));
         input.style.setProperty('font-family','var(--font-data)');input.style.setProperty('text-align','center');
         input.onfocus=()=>{help.textContent=tr('Nhấn phím cho: ','Press a key for: ')+tr(vi,english)+tr(' · Esc để huỷ',' · Esc to cancel');};
         input.onkeydown=e=>{
           e.preventDefault();e.stopPropagation();
-          if(e.code==='Escape'){input.value=keys[id];help.textContent=tr('Đã huỷ đổi phím.','Key change cancelled.');input.blur();return;}
+          if(e.code==='Escape'){input.value=keyLabel(keys[id]);help.textContent=tr('Đã huỷ đổi phím.','Key change cancelled.');input.blur();return;}
           const next={...keys,[id]:e.code};
-          if(!saveBindings(next)){input.value=keys[id];help.textContent=tr('Phím không hợp lệ hoặc đã dùng. Chọn chữ, số, mũi tên, Space hoặc Enter.','Invalid or duplicate key. Choose a letter, digit, arrow, Space or Enter.');return;}
-          keys=next;input.value=e.code;help.textContent=tr('Đã lưu phím: ','Key saved: ')+e.code;
+          if(!saveBindings(next)){input.value=keyLabel(keys[id]);help.textContent=tr('Phím không hợp lệ hoặc đã dùng. Chọn chữ, số, mũi tên, Space hoặc Enter.','Invalid or duplicate key. Choose a letter, digit, arrow, Space or Enter.');return;}
+          keys=next;input.value=keyLabel(e.code);help.textContent=tr('Đã lưu phím: ','Key saved: ')+keyLabel(e.code);
         };
         inputs[id]=input;
       }
-      const reset=action(controls,tr('Mặc định','Defaults'),()=>{if(saveBindings({})){keys={...DEFAULT_KEYS};for(const id of Object.keys(inputs))inputs[id].value=keys[id];help.textContent=tr('Đã khôi phục phím mặc định.','Default keys restored.');}},'keyboard');reset.dataset.bindingsReset='';
+      const reset=action(controls,tr('Mặc định','Defaults'),()=>{if(saveBindings({})){keys={...DEFAULT_KEYS};for(const id of Object.keys(inputs))inputs[id].value=keyLabel(keys[id]);help.textContent=tr('Đã khôi phục phím mặc định.','Default keys restored.');}},'keyboard');reset.dataset.bindingsReset='';
       const label=node(controls,'label',null,'a4-audio-row');node(label,'span',tr('Độ nhạy máy ảnh','Camera sensitivity'));
       const slider=node(label,'input');slider.type='range';slider.min=.2;slider.max=3;slider.step=.1;slider.value=ctx.game?.cam?.sensitivity||1;slider.dataset.cameraSensitivity='';slider.setAttribute('aria-label',tr('Độ nhạy máy ảnh','Camera sensitivity'));
       const output=node(label,'output',Math.round(slider.value*100)+'%');

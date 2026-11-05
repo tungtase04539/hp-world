@@ -24,7 +24,7 @@ const $ = (id) => document.getElementById(id);
 const LAYER_LABELS = { landmarks: 'Địa danh', quests: 'Nhiệm vụ', jobs: 'Việc làm', friends: 'Bạn bè', parking: 'Bãi xe', food: 'Ăn uống', collectibles: 'Sưu tầm' };
 const LAYER_EN={landmarks:'Landmarks',quests:'Quests',jobs:'Jobs',friends:'Friends',parking:'Parking',food:'Food',collectibles:'Collections'};
 const EXPERIENCE_KINDS={cafe:['Cà phê','Coffee'],chess:['Cờ tướng','Xiangqi'],exercise:['Thể dục','Exercise'],shuttle:['Đá cầu','Shuttlecock'],fish:['Câu cá','Fishing'],kite:['Thả diều','Kites'],checkin:['Check-in','Check-in'],quan:['Mở quán','Food stall'],shipper:['Giao hàng','Delivery'],photographer:['Thợ ảnh','Photographer'],musician:['Nhạc công','Musician'],guide:['Hướng dẫn','Guide'],quancoc:['Quán cóc','Tea stall'],shop:['Cửa hàng','Shop'],mall:['TT thương mại','Shopping centre']};
-const state = { style: 'clean', night: false, northUp: false, arrows: true, fog: true, layers: Object.fromEntries(Object.keys(LAYER_LABELS).map((k) => [k, true])), metres: 420, center: { x: 0, z: 0 }, open: false, destination: null, route: null, mode: 'walk', markers: [], pins: [], points: new Map(), custom: new Map(), visited: new Set(), speeds: { ...SPEED }, world: null, provider: null, social: null, big: null, mini: null, overlay: null };
+const state = { style: 'clean', night: false, paletteMode: 'normal', northUp: false, arrows: true, fog: true, layers: Object.fromEntries(Object.keys(LAYER_LABELS).map((k) => [k, true])), metres: 420, center: { x: 0, z: 0 }, open: false, destination: null, route: null, mode: 'walk', markers: [], pins: [], points: new Map(), custom: new Map(), visited: new Set(), speeds: { ...SPEED }, world: null, provider: null, social: null, big: null, mini: null, overlay: null };
 state.layers.experience = true;
 state.experience = [];
 state.experienceKind = 'all';
@@ -132,6 +132,7 @@ function mapLabel(text,x,y,kind='point',place){
 function point(o,x,y,color,text,radius=6,labels=null,forceLabel=false,shape='circle'){
   o.fillStyle=color;o.beginPath();
   if(shape==='square')o.rect(x-radius,y-radius,radius*2,radius*2);
+  else if(shape==='triangle'){o.moveTo(x,y-radius-2);o.lineTo(x+radius+2,y+radius);o.lineTo(x-radius-2,y+radius);o.closePath();}
   else if(shape==='diamond'){o.moveTo(x,y-radius-2);o.lineTo(x+radius+2,y);o.lineTo(x,y+radius+2);o.lineTo(x-radius-2,y);o.closePath();}
   else if(shape==='pin'){o.arc(x,y-radius*.45,radius*.7,Math.PI*.15,Math.PI*.85,true);o.lineTo(x,y+radius);o.closePath();}
   else o.arc(x,y,radius,0,Math.PI*2);
@@ -167,7 +168,7 @@ function drawDynamic(o, w, h, cx, cz, metres, yaw, northUp, large) {
   drawFog(o, w, h, cx, cz, ppm, yaw, northUp);
   drawRoute(o, w, h, cx, cz, ppm, yaw, northUp);
   drawLabels(o, w, h, cx, cz, ppm, yaw, northUp, state.style, state.night, large, state.layers, quests.discovered,labels,mapLabel);
-  if (state.layers.quests) for (const lm of LANDMARKS) if (Math.hypot(lm.x, lm.z) < LIMIT && !quests.discovered.has(lm.id)) { const [x,y] = plot(lm.x,lm.z); if (x>=0&&x<w&&y>=0&&y<h) point(o,x,y,sem('sun'),'',large?4:3); }
+  if (state.layers.quests) for (const lm of LANDMARKS) if (Math.hypot(lm.x, lm.z) < LIMIT && !quests.discovered.has(lm.id)) { const [x,y] = plot(lm.x,lm.z); if (x>=0&&x<w&&y>=0&&y<h) point(o,x,y,sem('sun'),'',large?4:3,null,false,state.colorVision?'triangle':'circle'); }
   if (state.layers.jobs || state.layers.food) for (const n of NPC_DATA) {
     const food = /quán|bánh|ăn|phở|cà phê/i.test(n.name?.vi || ''); if (!((food && state.layers.food) || (!food && state.layers.jobs))) continue;
     const [x,y]=plot(n.x,n.z);if(x<0||x>=w||y<0||y>=h)continue;
@@ -185,7 +186,7 @@ function drawDynamic(o, w, h, cx, cz, metres, yaw, northUp, large) {
   }
   for (const pin of state.pins) { const [x,y]=plot(pin.x,pin.z); if(x>=-10&&x<w+10&&y>=-10&&y<h+10) point(o,x,y,pin.color||sem('accent'),large&&labels.showMinor?pin.note:'',7,labels,false,'pin'); }
   for (const p of state.points.values()) if (p.found && state.layers[p.layer] === true) { const [x,y]=plot(p.x,p.z); if(x>=0&&x<w&&y>=0&&y<h) point(o,x,y,sem('accent'),large&&labels.showMinor?p.label:'',5,labels); }
-  if(state.layers.experience) for(const s of state.experience) if(state.experienceKind==='all'||state.experienceKind===s.kind){const [x,y]=plot(s.x,s.z);if(x>=0&&x<w&&y>=0&&y<h){point(o,x,y,sem('sun'),large&&labels.showMinor?(lang==='en'?s.name.en:s.name.vi):'',large?9:7,labels);}}
+  if(state.layers.experience) for(const s of state.experience) if(state.experienceKind==='all'||state.experienceKind===s.kind){const [x,y]=plot(s.x,s.z);if(x>=0&&x<w&&y>=0&&y<h){point(o,x,y,sem('sun'),large&&labels.showMinor?(lang==='en'?s.name.en:s.name.vi):'',large?9:7,labels,false,state.colorVision?'triangle':'circle');}}
   for (const [id, layer] of state.custom) if (state.layers[id]) { try { layer.draw({ ctx:o, width:w, height:h, project:plot, metres, center:{x:cx,z:cz}, large }); } catch(e) { console.warn('[map2] layer',id,e); } }
   if (state.destination) { const [x,y]=plot(state.destination.x,state.destination.z); if(x>=0&&x<w&&y>=0&&y<h){if(destinationPlace&&destinationLabelVisible)mapLabel(state.destination.label,x,y,'landmark',destinationPlace);else point(o,x,y,sem('accent'),destinationLabelVisible?state.destination.label:'',9,labels,true,'diamond');} else if (!large) { const ex=Math.min(w-12,Math.max(12,x)),ey=Math.min(h-12,Math.max(12,y)); point(o,ex,ey,sem('accent'),'',6,null,false,'diamond'); } }
   const p=pos(), [px,py]=plot(p.x,p.z); o.save(); o.translate(px,py); o.rotate(northUp?Math.PI-p.yaw:0); o.fillStyle=sem('teal'); o.strokeStyle=palette().card; o.lineWidth=2; o.beginPath(); o.moveTo(0,-10); o.lineTo(7,8); o.lineTo(0,4); o.lineTo(-7,8); o.closePath(); o.fill(); o.stroke(); o.restore();
@@ -256,7 +257,7 @@ function showPlace(item) { const box=$('map2Place');box.replaceChildren();box.hi
 function refreshLegend() {
   const legend=$('map2Legend');if(!legend)return;
   legend.setAttribute('aria-label',local('Ký hiệu bản đồ','Map symbols'));
-  const entries=[['food','Ăn uống · tròn','Food · circle'],['jobs','Việc làm · vuông','Jobs · square'],['quests','Nhiệm vụ / trải nghiệm · tròn','Quests / experiences · circle'],['parking','Bãi xe · chấm nhỏ','Parking · small dot'],['route','Tuyến đường · nét đứt','Route · dash'],['player','Bạn · mũi tên','You · arrow'],['destination','Điểm đến · thoi','Destination · diamond'],['pin','Ghim · giọt nước','Pin · teardrop']];
+  const entries=[['food','Ăn uống · tròn','Food · circle'],['jobs','Việc làm · vuông','Jobs · square'],['quests','Nhiệm vụ · tam giác','Quests · triangle'],['parking','Bãi xe · chấm nhỏ','Parking · small dot'],['route','Tuyến đường · nét đứt','Route · dash'],['player','Bạn · mũi tên','You · arrow'],['destination','Điểm đến · thoi','Destination · diamond'],['pin','Ghim · giọt nước','Pin · teardrop']];
   legend.replaceChildren();
   for(const [role,vi,en] of entries){
     const item=document.createElement('li'),symbol=document.createElement('span');

@@ -247,13 +247,13 @@ html[data-pc-subtitle='large'] :is(.subtitle,.npcSubtitle,[data-subtitle]){font-
 #phone #map2 #map2ExtraControls button{width:48px;height:48px;padding:0}
 
 /* A readable key and shapes remain useful even without a colour distinction. */
-#map2Legend{list-style:none;display:none;gap:8px;margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--line);color:var(--ink);font:500 13px/20px var(--font-ui)}
+#map2Legend{list-style:none;display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;margin:8px 0 0;padding:8px 0 0;border-top:1px solid var(--line);color:var(--ink);font:500 12px/16px var(--font-ui)}
 html:is([data-pc-color='red-green'],[data-pc-color='blue-yellow']) #map2Legend{display:grid}
-#map2Legend li{display:flex;align-items:center;gap:10px}
+#map2Legend li{display:flex;align-items:center;gap:6px;min-width:0}
 .map2-key{display:inline-block;flex:none;width:16px;height:16px;border:1px solid var(--ink-2)}
 .map2-key-food{background:var(--map-sun-ink);border-radius:50%}
 .map2-key-jobs{background:var(--map-teal)}
-.map2-key-quests{background:var(--map-sun);border-radius:50%}
+.map2-key-quests{background:var(--map-sun);clip-path:polygon(50% 0,100% 100%,0 100%);border:0}
 .map2-key-parking{width:10px;height:10px;margin:3px;background:var(--map-ink-2);border-radius:50%}
 .map2-key-route{width:24px;height:5px;background:var(--map-route);border:0;border-radius:3px}
 html:is([data-pc-color='red-green'],[data-pc-color='blue-yellow']) .map2-key-route{background:repeating-linear-gradient(90deg,var(--map-route) 0 7px,var(--card) 7px 10px)}
