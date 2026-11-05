@@ -1,3 +1,4 @@
+import {v2bus} from './v2/bus.js';
 import { LIFE_POINTS,DRINKS,LAP_POINTS,near,morning } from '../../../js/shared/life.js';
 import { newGame,play,expire,chooseMove } from '../../../js/shared/xiangqi.js';
 import { vnHour } from '../../../js/game_time.js';
@@ -28,6 +29,7 @@ export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seat
     if(b.matchId!==undefined&&(typeof b.matchId!=='string'||!/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(b.matchId)))fail('bad_request',400);
     if(b.npc!==undefined&&typeof b.npc!=='boolean'||b.level!==undefined&&![1,2,3].includes(b.level)||b.clock!==undefined&&![0,180000,300000].includes(b.clock))fail('bad_request',400);
     const point=LIFE_POINTS.find(p=>p.id===b.point);
+    let fresh=false;
     return db.tx(async q=>{
       // One bounded, HTTP-only critical section. No database work enters the simulation tick.
       await q.query('SELECT pg_advisory_xact_lock($1)',[72420160]);
@@ -161,8 +163,8 @@ export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seat
       const achievements=(await q.query('SELECT achievement,value FROM life_achievements WHERE account_id=$1',[id])).rows;
       const result={ok:true,serverAt:t,hour:hour(),point:point.id,players:room.players.length,you:room.players.indexOf(id),seat:room.seats?.indexOf(id)??-1,npc:room.seats?.[1]==='npc',game:room.game,tournamentWinner:room.tournamentWinner,flight:room.flight,hits:room.hits,progress:p,achievements};
       if(b.action!=='poll')await q.query('INSERT INTO life_receipts(account_id,request_id,intent,result) VALUES($1,$2,$3,$4)',[id,b.requestId,intent,result]);
-      return result;
-    });
+      fresh=true;return result;
+    }).then(result=>{if(fresh&&b.action==='drink')v2bus.emit('v2.legacy.life.drink',{accountId:id,pointId:point.id,itemId:b.item,amount:DRINKS.find(d=>d.id===b.item).price,requestId:b.requestId});return result;});
   }
   return {command,observe,async erase(q,id){
     walkers.delete(id);

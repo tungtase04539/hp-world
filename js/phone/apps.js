@@ -15,6 +15,7 @@ import {getCallHistory,rememberCall,configurePhoneCalls} from './call-history.js
 import { mountSettings, unmountSettings, restoreDisplay } from './settings4.js';
 import { mountGuide, createCameraLauncher } from './system4.js';
 import { registerPhoneWardrobe } from './wardrobe.js';
+import { ACTION, CAPS } from '../shared/protocol.js';
 
 import {resolveIconName as icon} from '../ui3/icon.js';
 const add = (host, tag, text, cls) => { const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;host.append(e);return e; };
@@ -120,8 +121,35 @@ function contacts(host,ctx,onlineFriends=null) {
   }
 }
 let disposeQuests=()=>{},questsHost,questsContext;
+const v2Installs=new WeakMap();
 function questsApp(host,ctx,params){disposeQuests();questsHost=host;questsContext=ctx;disposeQuests=mountQuests(host,ctx,params);}
-export function installPhoneApps() {
+export function installPhoneApps(game) {
+  if(game){
+    if(!game.v2?.getV2Enabled?.())return;
+    if(v2Installs.has(game))return v2Installs.get(game);
+    const install=import('./v2_apps.js').then(({V2_APPS})=>{
+      if(!game.v2.getV2Enabled())return;
+      const social=game.net?.social;
+      const announce=({caps=CAPS.SOCIAL1|CAPS.SNAP2|CAPS.CHANNELS|CAPS.RIDE|CAPS.QUEST3}={})=>{if(game.v2.getV2Enabled())social?.action(ACTION.CAPS,0,caps|CAPS.V2);};
+      social?.on('enabled',announce);if(social?.enabled())announce();
+      for(const row of V2_APPS){
+        let generation=0,dispose=()=>{};
+        registerPhoneApp({id:row.id,title:row.title,icon:icon(row.icon),accent:row.accent,solo:row.soloOk,order:30+V2_APPS.indexOf(row),
+          mount(host,ctx,params){
+            const epoch=++generation;host.replaceChildren();
+            const pending=()=>{if(epoch!==generation)return;host.replaceChildren();add(host,'h2',tr(ctx,'Sắp mở','Coming soon'));};
+            import(new URL('../../'+row.module,import.meta.url).href).then(module=>{
+              if(epoch!==generation||!game.v2.getV2Enabled())return;
+              if(typeof module.mount!=='function'){pending();return;}
+              const cleanup=module.mount(host,ctx,params);dispose=typeof cleanup==='function'?cleanup:()=>module.unmount?.();
+            }).catch(pending);
+          },
+          unmount(){generation++;dispose();dispose=()=>{};},
+        });
+      }
+    });
+    v2Installs.set(game,install);return install;
+  }
   let postcardGame;
   installPostcard(() => postcardGame?.net?.status?.().account || '', () => postcardGame);
   restoreDisplay();

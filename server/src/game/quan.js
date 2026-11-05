@@ -1,3 +1,4 @@
+import {v2bus} from './v2/bus.js';
 import {placeById} from '../../../js/shared/interior.js';
 import {DISHES,dish,cleanQuanName,inQuanZone,QUAN_ZONE,QUAN_DAILY_CAP,QUAN_INGREDIENT_PRICE,QUAN_NPC_INTERVAL_MS,QUAN_VERSION,vnDay} from '../../../js/shared/quan.js';
 import {ledger} from './quest3_store.js';
@@ -37,6 +38,7 @@ export function createQuan({db,position,now=Date.now}={}){
   if(Object.keys(b).some(k=>!['requestId','kind',...fields[b.kind],...(b.kind==='open'?['mode','facade']:[])].includes(k))||fields[b.kind].some(k=>!Object.hasOwn(b,k)))fail('bad_request');
   if(b.kind==='buy'&&(typeof b.sellerId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(b.sellerId)||!Number.isInteger(b.quantity)||b.quantity<1||b.quantity>3||b.sellerId===id))fail('bad_request');
   const intent=Object.fromEntries(Object.entries(b).filter(([k])=>k!=='requestId').sort(([a],[c])=>a.localeCompare(c)));
+  let recorded=false;
   return db.tx(async q=>{
    for(const account of [...new Set([id,...(b.kind==='buy'?[b.sellerId]:[])])].sort()){
     if(!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[account]))fail('not_eligible',403);
@@ -112,8 +114,8 @@ export function createQuan({db,position,now=Date.now}={}){
    }
    if(fresh&&me?.open&&new Date(me.updated_at)>cutoff&&b.kind!=='close'&&b.kind!=='open')await q.query('UPDATE player_quan SET updated_at=$2 WHERE account_id=$1 AND open',[id,new Date(time)]);
    await q.query('INSERT INTO player_quan_receipts(account_id,request_id,intent,result) VALUES($1,$2,$3,$4)',[id,b.requestId,intent,result]);
-   return result;
-  });
+   recorded=true;return result;
+  }).then(result=>{if(recorded&&b.kind==='buy')v2bus.emit('v2.legacy.quan.sale',{accountId:b.sellerId,buyerId:id,dishId:result.dishId,quantity:b.quantity,amount:result.cost,requestId:b.requestId});return result;});
  }
  return {state,command};
 }

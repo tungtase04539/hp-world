@@ -37,6 +37,8 @@ import { createTutorial3Ride } from './tutorial3_ride.js';
 import { canPlay, chatModeFor } from '../../../js/shared/safety.js';
 import { presetId } from '../../../js/shared/quickchat.js';
 import { followVerdict } from '../../../js/shared/channels.js';
+import { parseBool } from './v2/registry.js';
+import { V2_PUSH_EVENT, V2_PUSH_CODES } from '../../../js/shared/v2/push_wire.js';
 const ACTION_NAMES = Object.fromEntries(Object.entries(ACTION).map(([name, value]) => [value, name.toLowerCase()]));
 
 // EVENT ACTION_RESULT args[1] — the constant lives in js/shared/protocol.js since the integration (re-exported here)
@@ -54,6 +56,7 @@ export const GW = Object.freeze({
 export function register(app) {
   const log = app.log.child({ mod: 'gateway' });
   const { config, metrics } = app;
+  const v2Enabled = (config.v2?.enabled ?? parseBool(process.env.V2_ENABLED)) === true;
   const canAdmitBand = band => canPlay(band) && (!config.demo?.public || ['16-17', '18+'].includes(band));
   // Đợt 2 D2-7: the 'channels' service lives here (this module owns the connection lifecycle that assigns channels);
   // main.js keeps its fixed feature list, so the service is created from this register().
@@ -813,7 +816,7 @@ export function register(app) {
       // server may send the social events (TRUST now, FRIEND/BENCH by the later WPs through the bus).
       case ACTION.CAPS: {
         if (!(m.arg & CAPS.SOCIAL1)) { actionResult(s, m.reqId, ACTION_RESULT.INVALID); return; }
-        s.caps = (m.arg >>> 0) & (CAPS.SOCIAL1 | CAPS.SNAP2 | CAPS.CHANNELS | CAPS.RIDE | (questEnabled() ? CAPS.QUEST3 : 0));
+        s.caps = (m.arg >>> 0) & (CAPS.SOCIAL1 | CAPS.SNAP2 | CAPS.CHANNELS | CAPS.RIDE | (questEnabled() ? CAPS.QUEST3 : 0) | (v2Enabled ? CAPS.V2 : 0));
         actionResult(s, m.reqId, ACTION_RESULT.OK);
         if (s.caps & CAPS.QUEST3) {
           const capsConn = s.conn;
@@ -1298,6 +1301,17 @@ export function register(app) {
   // owner broadcast (admin page) → S2C CHAT on the SYSTEM channel from netId 0; restart notice → SYSTEM RESTART_IN
   app.bus.on('admin:broadcast', ({ text, ref } = {}) => { if (S && text) S.broadcastChat(text, CHANNEL.SYSTEM, ref >>> 0); });
   app.bus.on('admin:restart', ({ seconds } = {}) => { if (S) S.broadcastSystem(SYS.RESTART_IN, Math.max(0, Math.round(Number(seconds) || 0))); });
+  if (v2Enabled) app.bus.on(V2_PUSH_EVENT, message => {
+    try {
+      if (!S || !message || message.caps !== CAPS.V2 || !Object.values(V2_PUSH_CODES).includes(message.type)) return;
+      const { target, type, args } = message;
+      if (!Array.isArray(args) || args.length > 8 || !Array.from(args).every(n => Number.isInteger(n) && n >= -0x80000000 && n <= 0x7fffffff)) return;
+      if (!target || Object.keys(target).length !== 1) return;
+      const recipients = typeof target.accountId === 'string' ? [S.get(target.accountId)]
+        : /^K[1-8]$/.test(target.area) ? [...S.active].filter(s => s.area === target.area) : [];
+      for (const s of recipients) if (s?.state === 'active' && s.conn && (s.caps & CAPS.V2)) send(s.conn, encodeEvent(w, type, args));
+    } catch (err) { try { log.warn('v2 push dropped', { err }); } catch {} }
+  });
   // shutdown: tell clients to come back after a short randomised backoff
   app.onStop(() => {
     if (!S) return;

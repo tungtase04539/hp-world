@@ -429,3 +429,46 @@ The hyphenated app ID follows the actual phone validator; BUILD_PLAN's npc_conta
 | Purchased-home unpaid utilities | Charge available funds, retain ownership, create no debt |
 
 Owner counts, thresholds, fares, caps and migration ownership remain unchanged. S1 service composition and the legacy correspondence limitation above must remain visible in downstream planning.
+
+
+## Hooks (G0b)
+
+G0bFFU integration, 2026-11-05. These are the implemented bindings, with the remaining integration limits stated explicitly. Part 1 EVENT/CAPS values, all shared rule modules and the registry implementations are unchanged.
+
+| Hook | Site | Binding / disabled behavior |
+|---|---|---|
+| Server composition | server/src/main.js:71, :122 | Import registry and append `game/v2` after `admin/tombstone-purge`; disabled register makes zero app calls. |
+| Gateway | server/src/game/gateway.js:59, :819, :1304 | Resolve the documented `config.v2?.enabled ?? parseBool(process.env.V2_ENABLED)` decision once, strict true. Only then subscribe to `V2_PUSH_EVENT` and negotiate CAPS.V2. Disabled subscriptions/old capability mask are unchanged. |
+| Ledger | server/src/game/quest3_store.js:38 | The app-less hook observes the registry-bound singleton through `v2bus.size()>0` (enabled registry installs the 17 push subscriptions). It never re-reads env. This honours config overrides and shutdown. First enabled v2-kind call lazily reads economy.json through fs/readFileSync + URL. |
+| Client boot | js/main.js:903 | Exactly three lines after registerQuanPhone. The existing `params.get('v2') === '1'` bootstrap check avoids fetching the accessor's module while off. Dynamically call `init(gameCtx)` and retain its exact `getV2Enabled` function in `gameCtx.v2`, preserving any v2 options. No second URL parser in the phone/photo hooks. |
+| Phone | js/phone/apps.js:126 | No-argument install retains the old registrations. After enabled init, `installPhoneApps(gameCtx)` dynamically imports V2_APPS once per context; modules load only on mount. The existing phone mount/unmount convention is `mount(host,ctx,params)`, optional returned cleanup or module.unmount. Missing modules use Sắp mở / Coming soon; stale imports cannot replace the next screen. |
+| Client CAPS | js/phone/apps.js:133 | Use public net.social on/action API. OR CAPS.V2 into the legacy enabled event's caps on each connection; late installation advertises the integrated client's existing SOCIAL1/SNAP2/CHANNELS/RIDE/QUEST3 bits plus V2. Disabled init creates no listener/action. |
+| Photo | js/ui/photo4.js:106, :112 | Snapshot the exact G0c detail fields before toBlob, then dispatch once immediately after rememberPhoto accepts the Blob. Use its photoId, freeze detail/position/camera/tags, and recheck the resolved flag. Null/empty/hidden/obsolete captures emit nothing. No upload, new account field or extra pose/filter schema is introduced. |
+| Protocol note | js/shared/protocol.js:227 | STATS 0x85 reuses STAT.HUNGER / STAT.STAMINA for Bụng no / Sức. PROTO_VERSION, codecs and all opcodes are unchanged. |
+
+`v2push` envelopes require CAPS.V2=32, one target selector, a code in V2_PUSH_CODES and at most eight dense signed int32 args. Invalid kind, fraction, overflow, sparse array, wrong caps or ambiguous target is dropped. Exceptions are caught and warned. Only active connections with negotiated V2 receive frames; attach/RESUME already clears caps. Account targets use sessions.get(accountId).
+
+**Area limitation:** filtering compares an explicitly assigned `session.area` with the target K1–K8. The current sessions have no authoritative K1–K8 producer and the G0 places table has null positions. Therefore real unassigned sessions receive no area pushes. Tests assign this field only to prove filtering and non-broadcast; they do not claim a shipped area classifier. G0/G15/R1 must supply the authoritative assignment contract before area-dependent features enable. No mapping from the unrelated legacy spawn indices is invented.
+
+The already reserved, non-enumerable EVENT constants remain: V2_SHIFT_DONE=64, V2_SHOP_SALE=65, V2_TILL_FILLED=66, V2_LOT_CHANGED=67, V2_QUEUE_OFFER=68, V2_SO_SEEN=69, V2_SO_CONFIRMED=70, V2_RELATIONSHIP_GAIN=71, V2_STREET_START=72, V2_STREET_END=73, V2_REP_UPDATED=74, V2_CUP_UPDATED=75, V2_NEEDS_BUFF=76, V2_SERVICE_DONE=77, V2_FLEET_CHANGED=78, V2_HOME_CHANGED=79, V2_STORY_PROGRESS=80. Old own codes are 1–20; no collision. The six legacy facts remain internal and have no push code.
+
+| Ledger source | Disabled | Enabled |
+|---|---|---|
+| house_buy, front_buy, shop_upgrade, fleet_buy | Nonzero integer within ±1,500,000 | Debit through -50,000,000; positive values retain the 1,500,000 ceiling |
+| front_refund | Same old ±1,500,000 validation, reference ignored | Positive integer through 50,000,000, flow refund, exact canonical durable reference required even below 1.5M |
+| All existing/other sources | Nonzero integer within ±1,500,000 | Exactly the old rule |
+
+Refund reference is exactly `{lotId,purchaseKey}` with a valid lot ID of at most 96 ASCII characters and `purchase:<lotId>:<positive canonical safe-integer serial>`. The only refund key is `refund:<purchaseKey>`. Under the caller's account lock, read the persisted original `front_buy` row for the same account and exact negative amount. Missing/wrong account, lot, serial, amount, source, flow, extra fields and alternate refund keys fail before money is written (`refund_mismatch`; invalid numeric range `bad_amount`). An existing canonical refund must also match account/source/amount, otherwise `idempotency_conflict`. Same-key same-body replay returns `already:true` without a second aggregate. The original wallet SQL, 0..2,000,000,000 bound, economy_daily aggregation and deferEconomy are byte-identical. A full wallet rejects the write and leaves the original purchase receipt available for a later retry; G8 still owns persisting pending settlement/lot state atomically.
+
+| Legacy fact | Success site | Commit/replay boundary |
+|---|---|---|
+| v2.legacy.life.drink | server/src/game/life.js:167 | Fresh drink receipt; emit in the resolved db.tx continuation |
+| v2.legacy.life2.checkin | server/src/game/life2.js:84 | Fresh stamp receipt; resolved db.tx continuation |
+| v2.legacy.quan.sale | server/src/game/quan.js:118 | Fresh buyer receipt; seller/buyer, dish, quantity and cost; resolved db.tx continuation |
+| v2.legacy.interiors.enter | server/src/game/interiors.js:123 | Newly inserted presence; resolved db.tx continuation; same-room lease renewal does not emit |
+| v2.legacy.jobs3.shift_paid | server/src/game/jobs3.js:161 | After payment/XP db.tx, before the existing onFinished callback; done-contract replay is excluded |
+| v2.legacy.economy.purchase | server/src/game/economy.js:111 | Fresh buy receipt with the committed debit amount; resolved db.tx continuation |
+
+Each module adds one singleton import and one emit site. Success markers cross the transaction boundary without modifying the returned value. Failed/rolled-back transactions and receipt replays emit nothing. The singleton itself handles off/no-op and subscriber exception isolation. No emit is placed in beforeCommit. Catalog gaps remain for general activity, fishing/kite result, interior meal/buy/play and spin notifications; G0b does not emit invented names or misuse the six facts for those actions.
+
+Proofs: server/test/v2_g0b_hooks.test.js checks full FEATURES routes, per-event subscriptions, timer registrations and bytes with env unset/0, config precedence, account/CAPS/int32 delivery, RESUME, ledger bounds/refund rejection and all six real-DB rollback/after-commit/off-on-return cases. tests/v2/g0b_client_hooks.test.mjs pins legacy enumeration/wire bytes and phone snapshots, scans the guarded imports, executes phone/CAPS/lazy-mount behavior and the actual rendered photo handler. Static-import grep has no v2/v2_apps match in main/apps/photo. The one-browser three-load smoke records identical base/off JS request sets, zero v2 requests while off, and both registry.js and v2_apps.js while on. Full results, inherited test failures and the pending real-GPU screenshot review are recorded in docs/G0b_REPORT.md; this section is not a claim that the remaining area/catalog gaps are complete.

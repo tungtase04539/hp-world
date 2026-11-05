@@ -1,3 +1,4 @@
+import {v2bus} from './v2/bus.js';
 import { randomInt } from 'node:crypto';
 import { CATALOG, CLOTHES, TIERS, THEMES, SPIN_PRICE, ECONOMY_VERSION, DEMO_TITLE, itemById, drawPrize, vnDay } from '../../../js/shared/economy.js';
 const fail = (code, status = 400) => { throw Object.assign(new Error(code), { status }); };
@@ -38,6 +39,7 @@ export function createEconomy({ db, now = Date.now, random = () => randomInt(100
   }
   async function transact(account, b) {
     validate(b);
+    let purchasedAmount;
     return db.tx(async q => {
       await lock(q, account);
       const intent = { action: b.action, item: b.item };
@@ -104,8 +106,9 @@ export function createEconomy({ db, now = Date.now, random = () => randomInt(100
       const balance = await q.one('SELECT balance FROM wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1', [account]);
       result.balance = Number(balance?.balance ?? 0);
       await q.query('INSERT INTO economy_receipts(account_id,request_id,intent,result) VALUES($1,$2,$3,$4)', [account,b.requestId,intent,result]);
+      if(b.action==='buy')purchasedAmount=-amount;
       return result;
-    });
+    }).then(result=>{if(purchasedAmount!==undefined)v2bus.emit('v2.legacy.economy.purchase',{accountId:account,itemId:b.item,amount:purchasedAmount,requestId:b.requestId});return result;});
   }
   async function vehicle(account, id) {
     if (!itemById(id) || itemById(id).kind !== 'vehicle') fail('bad_item');

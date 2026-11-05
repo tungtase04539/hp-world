@@ -1,3 +1,4 @@
+import {v2bus} from './v2/bus.js';
 // Jobs are paid only for server-issued routes and server-verified work.
 import { randomUUID } from 'node:crypto';
 import { JOB_IDS, jobAvailable, jobLevel, jobVariant, jobWage } from '../../../js/shared/jobs3.js';
@@ -157,6 +158,7 @@ export function createJobs3({ db, store = db && createQuest3Store(db), config = 
       if(db.talentHooks)await db.talentHooks.jobFinished(q,account,offerId);
       return paid;
     });
+    v2bus.emit('v2.legacy.jobs3.shift_paid',{accountId:account,offerId,jobId:row.job_id,amount:wage,xp});
     await onFinished(account, { offerId, jobId: row.job_id, wage }, ctx);
     return { offerId, finished: true, revision: Number(result.revision), wage, cost: pay.cost, xp, level: result.level, balanceVersion: pay.balanceVersion };
   }
