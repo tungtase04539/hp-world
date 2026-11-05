@@ -100,7 +100,7 @@ export function register(app) {
       const world = questWorld();
       const facts = world?.verifiedContext?.(s) ?? {};
       return { canPlay: !blocked.blocked, dailyLimitReached: blocked.blocked, age: s.ageBand,
-        sessionId: s.id, gameHour: vnHour(now()), position: { x: s.entity.x, z: s.entity.z },
+        sessionId: s.id, gameHour: W?.activityHour ? W.activityHour(now()) : vnHour(now()), position: { x: s.entity.x, z: s.entity.z },
         accountCreatedAt: s.accountCreatedMs || now(), jobIdleMs: now() - (s.questJobActionAt ?? 0) < 5000 ? s.questJobIdleMs : now() - s.lastActiveMs,
         cameraYaw: facts.cameraYaw,
         vehicle: s.entity.mode, orders: facts.orders, pickups: facts.pickups,
