@@ -1,0 +1,604 @@
+{
+  "version": 1,
+  "owner": "G0",
+  "schema": {
+    "slotCount": "number >= 0",
+    "rows": "array",
+    "satietyProposal": "object"
+  },
+  "rowOwners": {
+    "slots": "G0",
+    "seedRows": "G0",
+    "remainingDetails": "G4",
+    "texts": "G13d"
+  },
+  "slotCount": 30,
+  "rows": [
+    {
+      "id": "banh_da_cua",
+      "slot": 1,
+      "name": {
+        "vi": "Bánh đa cua",
+        "en": "Crab rice-noodle soup"
+      },
+      "jobId": "banh_da_cua",
+      "soId": "so.am_thuc.mon01",
+      "priceBand": [
+        15000,
+        45000
+      ],
+      "priceSource": "economy.living.meal",
+      "satiety": {
+        "normal": 45,
+        "highQuality": 60
+      },
+      "sangKhoai": true,
+      "buffRef": "needs.buff",
+      "owner": "G0",
+      "interimFile": "content/v2/so/am_thuc.json"
+    },
+    {
+      "id": "nem_cua_be",
+      "slot": 2,
+      "name": {
+        "vi": "Nem cua bể",
+        "en": "Crab spring rolls"
+      },
+      "jobId": "nem_cua_be",
+      "soId": "so.am_thuc.mon02",
+      "priceBand": [
+        15000,
+        45000
+      ],
+      "priceSource": "economy.living.meal",
+      "satiety": {
+        "normal": 45,
+        "highQuality": 60
+      },
+      "sangKhoai": true,
+      "buffRef": "needs.buff",
+      "owner": "G0",
+      "interimFile": "content/v2/so/am_thuc.json"
+    },
+    {
+      "id": "banh_mi_que",
+      "slot": 3,
+      "name": {
+        "vi": "Bánh mì que",
+        "en": "Slender filled breadsticks"
+      },
+      "jobId": "banh_mi_que",
+      "soId": "so.am_thuc.mon03",
+      "priceBand": [
+        5000,
+        10000
+      ],
+      "priceSource": "G0 proposal",
+      "satiety": {
+        "normal": 20,
+        "highQuality": 30
+      },
+      "sangKhoai": true,
+      "buffRef": "needs.buff",
+      "owner": "G0",
+      "interimFile": "content/v2/so/am_thuc.json"
+    },
+    {
+      "id": "bun_ca_cay",
+      "slot": 4,
+      "name": {
+        "vi": "Bún cá cay",
+        "en": "Spicy fish noodle soup"
+      },
+      "jobId": "phu_bep",
+      "soId": "so.am_thuc.mon04",
+      "priceBand": [
+        15000,
+        45000
+      ],
+      "priceSource": "economy.living.meal",
+      "satiety": {
+        "normal": 45,
+        "highQuality": 60
+      },
+      "sangKhoai": true,
+      "buffRef": "needs.buff",
+      "owner": "G0",
+      "interimFile": "content/v2/so/am_thuc.json"
+    },
+    {
+      "id": "tra_da",
+      "slot": 5,
+      "name": {
+        "vi": "Trà đá",
+        "en": "Iced tea"
+      },
+      "jobId": "tra_da",
+      "soId": "so.am_thuc.mon05",
+      "priceBand": [
+        3000,
+        3000
+      ],
+      "priceSource": "economy.living.tea",
+      "satiety": {
+        "normal": 0,
+        "highQuality": 0
+      },
+      "sangKhoai": false,
+      "buffRef": "needs.buff",
+      "owner": "G0",
+      "interimFile": "content/v2/so/am_thuc.json"
+    },
+    {
+      "id": "ca_phe",
+      "slot": 6,
+      "name": {
+        "vi": "Cà phê phin",
+        "en": "Filter-drip coffee"
+      },
+      "jobId": "ca_phe",
+      "soId": "so.am_thuc.mon06",
+      "priceBand": [
+        15000,
+        20000
+      ],
+      "priceSource": "economy.living.coffee",
+      "satiety": {
+        "normal": 0,
+        "highQuality": 0
+      },
+      "sangKhoai": false,
+      "buffRef": "needs.buff",
+      "owner": "G0",
+      "interimFile": "content/v2/so/am_thuc.json"
+    },
+    {
+      "id": "bac_xiu",
+      "slot": 7,
+      "name": {
+        "vi": "Bạc xỉu",
+        "en": "Milk-forward coffee"
+      },
+      "jobId": "ca_phe",
+      "soId": "so.am_thuc.mon07",
+      "priceBand": [
+        15000,
+        20000
+      ],
+      "priceSource": "economy.living.coffee",
+      "satiety": {
+        "normal": 0,
+        "highQuality": 0
+      },
+      "sangKhoai": false,
+      "buffRef": "needs.buff",
+      "owner": "G0",
+      "interimFile": "content/v2/so/am_thuc.json"
+    },
+    {
+      "id": "ca_phe_muoi",
+      "slot": 8,
+      "name": {
+        "vi": "Cà phê muối",
+        "en": "Salted cream coffee"
+      },
+      "jobId": "ca_phe",
+      "soId": "so.am_thuc.mon08",
+      "priceBand": [
+        15000,
+        20000
+      ],
+      "priceSource": "economy.living.coffee",
+      "satiety": {
+        "normal": 0,
+        "highQuality": 0
+      },
+      "sangKhoai": false,
+      "buffRef": "needs.buff",
+      "owner": "G0",
+      "interimFile": "content/v2/so/am_thuc.json"
+    },
+    {
+      "id": "xoi",
+      "slot": 9,
+      "name": {
+        "vi": "Xôi sáng",
+        "en": "Morning sticky rice"
+      },
+      "jobId": "phu_bep",
+      "soId": "so.am_thuc.mon09",
+      "priceBand": [
+        15000,
+        45000
+      ],
+      "priceSource": "economy.living.meal",
+      "satiety": {
+        "normal": 45,
+        "highQuality": 60
+      },
+      "sangKhoai": true,
+      "buffRef": "needs.buff",
+      "owner": "G0",
+      "interimFile": "content/v2/so/am_thuc.json"
+    },
+    {
+      "id": "com_ben",
+      "slot": 10,
+      "name": {
+        "vi": "Cơm bến sông",
+        "en": "Riverside meal"
+      },
+      "jobId": "phu_bep",
+      "soId": "so.am_thuc.mon10",
+      "priceBand": [
+        15000,
+        45000
+      ],
+      "priceSource": "economy.living.meal",
+      "satiety": {
+        "normal": 45,
+        "highQuality": 60
+      },
+      "sangKhoai": true,
+      "buffRef": "needs.buff",
+      "owner": "G0",
+      "interimFile": "content/v2/so/am_thuc.json"
+    },
+    {
+      "id": "com_ca",
+      "slot": 11,
+      "name": {
+        "vi": "Cơm ca cảng",
+        "en": "Port shift meal"
+      },
+      "jobId": "phu_bep",
+      "soId": "so.am_thuc.mon11",
+      "priceBand": [
+        15000,
+        45000
+      ],
+      "priceSource": "economy.living.meal",
+      "satiety": {
+        "normal": 45,
+        "highQuality": 60
+      },
+      "sangKhoai": true,
+      "buffRef": "needs.buff",
+      "owner": "G0",
+      "interimFile": "content/v2/so/am_thuc.json"
+    },
+    {
+      "id": "com_phuong",
+      "slot": 12,
+      "name": {
+        "vi": "Cơm bình dân",
+        "en": "Everyday rice plate"
+      },
+      "jobId": "phu_bep",
+      "soId": "so.am_thuc.mon12",
+      "priceBand": [
+        15000,
+        45000
+      ],
+      "priceSource": "economy.living.meal",
+      "satiety": {
+        "normal": 45,
+        "highQuality": 60
+      },
+      "sangKhoai": true,
+      "buffRef": "needs.buff",
+      "owner": "G0",
+      "interimFile": "content/v2/so/am_thuc.json"
+    },
+    {
+      "id": "dish_slot_13",
+      "slot": 13,
+      "name": {
+        "vi": "Bánh cuốn",
+        "en": "Steamed rice rolls"
+      },
+      "jobId": "phu_bep",
+      "soId": "so.am_thuc.mon13",
+      "priceBand": null,
+      "priceSource": null,
+      "satiety": null,
+      "sangKhoai": false,
+      "buffRef": "needs.buff",
+      "owner": "G4",
+      "interimFile": "content/v2/so/am_thuc.json"
+    },
+    {
+      "id": "dish_slot_14",
+      "slot": 14,
+      "name": {
+        "vi": "Bún riêu",
+        "en": "Crab and tomato noodle soup"
+      },
+      "jobId": "phu_bep",
+      "soId": "so.am_thuc.mon14",
+      "priceBand": null,
+      "priceSource": null,
+      "satiety": null,
+      "sangKhoai": false,
+      "buffRef": "needs.buff",
+      "owner": "G4",
+      "interimFile": "content/v2/so/am_thuc.json"
+    },
+    {
+      "id": "dish_slot_15",
+      "slot": 15,
+      "name": {
+        "vi": "Bún ốc",
+        "en": "Snail noodle soup"
+      },
+      "jobId": "phu_bep",
+      "soId": "so.am_thuc.mon15",
+      "priceBand": null,
+      "priceSource": null,
+      "satiety": null,
+      "sangKhoai": false,
+      "buffRef": "needs.buff",
+      "owner": "G4",
+      "interimFile": "content/v2/so/am_thuc.json"
+    },
+    {
+      "id": "dish_slot_16",
+      "slot": 16,
+      "name": {
+        "vi": "Phở bò",
+        "en": "Beef noodle soup"
+      },
+      "jobId": "phu_bep",
+      "soId": "so.am_thuc.mon16",
+      "priceBand": null,
+      "priceSource": null,
+      "satiety": null,
+      "sangKhoai": false,
+      "buffRef": "needs.buff",
+      "owner": "G4",
+      "interimFile": "content/v2/so/am_thuc.json"
+    },
+    {
+      "id": "dish_slot_17",
+      "slot": 17,
+      "name": {
+        "vi": "Phở gà",
+        "en": "Chicken noodle soup"
+      },
+      "jobId": "phu_bep",
+      "soId": "so.am_thuc.mon17",
+      "priceBand": null,
+      "priceSource": null,
+      "satiety": null,
+      "sangKhoai": false,
+      "buffRef": "needs.buff",
+      "owner": "G4",
+      "interimFile": "content/v2/so/am_thuc.json"
+    },
+    {
+      "id": "dish_slot_18",
+      "slot": 18,
+      "name": {
+        "vi": "Bánh đa trộn",
+        "en": "Mixed rice noodles"
+      },
+      "jobId": "phu_bep",
+      "soId": "so.am_thuc.mon18",
+      "priceBand": null,
+      "priceSource": null,
+      "satiety": null,
+      "sangKhoai": false,
+      "buffRef": "needs.buff",
+      "owner": "G4",
+      "interimFile": "content/v2/so/am_thuc.json"
+    },
+    {
+      "id": "dish_slot_19",
+      "slot": 19,
+      "name": {
+        "vi": "Bún chả",
+        "en": "Grilled pork with rice noodles"
+      },
+      "jobId": "phu_bep",
+      "soId": "so.am_thuc.mon19",
+      "priceBand": null,
+      "priceSource": null,
+      "satiety": null,
+      "sangKhoai": false,
+      "buffRef": "needs.buff",
+      "owner": "G4",
+      "interimFile": "content/v2/so/am_thuc.json"
+    },
+    {
+      "id": "dish_slot_20",
+      "slot": 20,
+      "name": {
+        "vi": "Bún đậu",
+        "en": "Rice noodles with tofu"
+      },
+      "jobId": "phu_bep",
+      "soId": "so.am_thuc.mon20",
+      "priceBand": null,
+      "priceSource": null,
+      "satiety": null,
+      "sangKhoai": false,
+      "buffRef": "needs.buff",
+      "owner": "G4",
+      "interimFile": "content/v2/so/am_thuc.json"
+    },
+    {
+      "id": "dish_slot_21",
+      "slot": 21,
+      "name": {
+        "vi": "Bánh bèo Hải Phòng",
+        "en": "Hải Phòng steamed rice cakes"
+      },
+      "jobId": "phu_bep",
+      "soId": "so.am_thuc.mon21",
+      "priceBand": null,
+      "priceSource": null,
+      "satiety": null,
+      "sangKhoai": false,
+      "buffRef": "needs.buff",
+      "owner": "G4",
+      "interimFile": "content/v2/so/am_thuc.json"
+    },
+    {
+      "id": "dish_slot_22",
+      "slot": 22,
+      "name": {
+        "vi": "Sủi dìn",
+        "en": "Ginger syrup rice balls"
+      },
+      "jobId": "phu_bep",
+      "soId": "so.am_thuc.mon22",
+      "priceBand": null,
+      "priceSource": null,
+      "satiety": null,
+      "sangKhoai": false,
+      "buffRef": "needs.buff",
+      "owner": "G4",
+      "interimFile": "content/v2/so/am_thuc.json"
+    },
+    {
+      "id": "dish_slot_23",
+      "slot": 23,
+      "name": {
+        "vi": "Chè đỗ đen",
+        "en": "Black bean sweet soup"
+      },
+      "jobId": "phu_bep",
+      "soId": "so.am_thuc.mon23",
+      "priceBand": null,
+      "priceSource": null,
+      "satiety": null,
+      "sangKhoai": false,
+      "buffRef": "needs.buff",
+      "owner": "G4",
+      "interimFile": "content/v2/so/am_thuc.json"
+    },
+    {
+      "id": "dish_slot_24",
+      "slot": 24,
+      "name": {
+        "vi": "Chè đỗ xanh",
+        "en": "Mung bean sweet soup"
+      },
+      "jobId": "phu_bep",
+      "soId": "so.am_thuc.mon24",
+      "priceBand": null,
+      "priceSource": null,
+      "satiety": null,
+      "sangKhoai": false,
+      "buffRef": "needs.buff",
+      "owner": "G4",
+      "interimFile": "content/v2/so/am_thuc.json"
+    },
+    {
+      "id": "dish_slot_25",
+      "slot": 25,
+      "name": {
+        "vi": "Bánh đúc lạc",
+        "en": "Peanut rice-flour cake"
+      },
+      "jobId": "phu_bep",
+      "soId": "so.am_thuc.mon25",
+      "priceBand": null,
+      "priceSource": null,
+      "satiety": null,
+      "sangKhoai": false,
+      "buffRef": "needs.buff",
+      "owner": "G4",
+      "interimFile": "content/v2/so/am_thuc.json"
+    },
+    {
+      "id": "dish_slot_26",
+      "slot": 26,
+      "name": {
+        "vi": "Bánh rán nhân đỗ",
+        "en": "Fried mung bean cakes"
+      },
+      "jobId": "phu_bep",
+      "soId": "so.am_thuc.mon26",
+      "priceBand": null,
+      "priceSource": null,
+      "satiety": null,
+      "sangKhoai": false,
+      "buffRef": "needs.buff",
+      "owner": "G4",
+      "interimFile": "content/v2/so/am_thuc.json"
+    },
+    {
+      "id": "dish_slot_27",
+      "slot": 27,
+      "name": {
+        "vi": "Cháo cá",
+        "en": "Fish rice porridge"
+      },
+      "jobId": "phu_bep",
+      "soId": "so.am_thuc.mon27",
+      "priceBand": null,
+      "priceSource": null,
+      "satiety": null,
+      "sangKhoai": false,
+      "buffRef": "needs.buff",
+      "owner": "G4",
+      "interimFile": "content/v2/so/am_thuc.json"
+    },
+    {
+      "id": "dish_slot_28",
+      "slot": 28,
+      "name": {
+        "vi": "Cháo sườn",
+        "en": "Pork rib rice porridge"
+      },
+      "jobId": "phu_bep",
+      "soId": "so.am_thuc.mon28",
+      "priceBand": null,
+      "priceSource": null,
+      "satiety": null,
+      "sangKhoai": false,
+      "buffRef": "needs.buff",
+      "owner": "G4",
+      "interimFile": "content/v2/so/am_thuc.json"
+    },
+    {
+      "id": "dish_slot_29",
+      "slot": 29,
+      "name": {
+        "vi": "Bánh gối",
+        "en": "Fried savory pastries"
+      },
+      "jobId": "phu_bep",
+      "soId": "so.am_thuc.mon29",
+      "priceBand": null,
+      "priceSource": null,
+      "satiety": null,
+      "sangKhoai": false,
+      "buffRef": "needs.buff",
+      "owner": "G4",
+      "interimFile": "content/v2/so/am_thuc.json"
+    },
+    {
+      "id": "dish_slot_30",
+      "slot": 30,
+      "name": {
+        "vi": "Miến gà",
+        "en": "Chicken glass noodle soup"
+      },
+      "jobId": "phu_bep",
+      "soId": "so.am_thuc.mon30",
+      "priceBand": null,
+      "priceSource": null,
+      "satiety": null,
+      "sangKhoai": false,
+      "buffRef": "needs.buff",
+      "owner": "G4",
+      "interimFile": "content/v2/so/am_thuc.json"
+    }
+  ],
+  "satietyProposal": {
+    "vi": "Độ no là đề xuất G0; món chất lượng cao no lâu hơn.",
+    "en": "Satiety is a G0 proposal; high-quality dishes keep players full longer."
+  }
+}

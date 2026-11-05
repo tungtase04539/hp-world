@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "owner": "G0",
+  "schema": {
+    "zones": "array",
+    "special": "array",
+    "cartHotspotTarget": "number >= 0",
+    "cartHotspots": "array",
+    "interiors": "array"
+  },
+  "rowOwners": {
+    "zones": "G0",
+    "special": "G23",
+    "interiors": "G23",
+    "cartHotspots": "G8/D7"
+  },
+  "zones": [
+    {
+      "id": "K1",
+      "name": {
+        "vi": "Nhà hát – Quán hoa",
+        "en": "Nhà hát – Quán hoa"
+      },
+      "pos": null
+    },
+    {
+      "id": "K2",
+      "name": {
+        "vi": "Phố cổ Hoàng Văn Thụ",
+        "en": "Phố cổ Hoàng Văn Thụ"
+      },
+      "pos": null
+    },
+    {
+      "id": "K3",
+      "name": {
+        "vi": "Tam Bạc – Chợ Sắt",
+        "en": "Tam Bạc – Chợ Sắt"
+      },
+      "pos": null
+    },
+    {
+      "id": "K4",
+      "name": {
+        "vi": "Bến Bính – sông Cấm",
+        "en": "Bến Bính – sông Cấm"
+      },
+      "pos": null
+    },
+    {
+      "id": "K5",
+      "name": {
+        "vi": "Ga – Lương Khánh Thiện",
+        "en": "Ga – Lương Khánh Thiện"
+      },
+      "pos": null
+    },
+    {
+      "id": "K6",
+      "name": {
+        "vi": "Cảng Hoàng Diệu",
+        "en": "Cảng Hoàng Diệu"
+      },
+      "pos": null
+    },
+    {
+      "id": "K7",
+      "name": {
+        "vi": "Hàng Kênh – Dư Hàng",
+        "en": "Hàng Kênh – Dư Hàng"
+      },
+      "pos": null
+    },
+    {
+      "id": "K8",
+      "name": {
+        "vi": "Việt Tiệp",
+        "en": "Việt Tiệp"
+      },
+      "pos": null
+    }
+  ],
+  "special": [
+    {
+      "id": "cho_sat_hall",
+      "name": {
+        "vi": "Chợ Sắt",
+        "en": "Chợ Sắt"
+      },
+      "stallTarget": 150,
+      "approximate": true,
+      "pos": null,
+      "owner": "G23"
+    },
+    {
+      "id": "nha_hat_lobby",
+      "name": {
+        "vi": "Sảnh Nhà hát",
+        "en": "Theatre lobby"
+      },
+      "pos": null,
+      "owner": "G23"
+    },
+    {
+      "id": "nha_hat_stage",
+      "name": {
+        "vi": "Sân khấu Nhà hát",
+        "en": "Theatre stage"
+      },
+      "pos": null,
+      "owner": "G23"
+    }
+  ],
+  "cartHotspotTarget": 40,
+  "cartHotspots": [],
+  "interiors": []
+}

@@ -2,6 +2,8 @@
 
 Version 1. Owner: G0. Binding inputs: owner-approved `GDD.md`, `OWNER_DECISIONS_GAMEPLAY.md` (#1–30, Q1–12, N1–3), BUILD_PLAN §0 and G0, supplied read-only in `/work/attach/gameplay-v2/`. This is an additive contract layer. Nothing in the live game imports it. G0b will wire it; this package writes no player data and performs no migration.
 
+**G0a2 completion note (2026-11-05):** the S1 description above is retained as history. Session 2 now supplies the remaining modules and tables, disabled registries, and forward migration 220 for the existing migration runner. No live import or feature wiring is added. The service-payment composition conflict recorded below still prevents an unconditional G0a GO.
+
 ## Units and authority
 
 Money is integer game đ, never real currency. Durations are real seconds unless named minutes or game hours; instants are injected UTC milliseconds. A VN day is a UTC+7 calendar date `YYYY-MM-DD`. Day played means at least 10 played minutes on that date. Runtime callers must accumulate verified minutes and split intervals at VN-day and origin-expiry boundaries. Account age is elapsed real milliseconds, not days played. `minutesWorkedToday` is minutes in THIS job, never all jobs combined.
@@ -96,7 +98,7 @@ The implemented real-customer +20% food/+10% ride premium occupies the quality a
 | flowers | `js/quests.js` pickedIdx/flowerIdx 0–9 and legacy count fallback; `js/world.js` flowerSpots limit 10; `js/shared/badges.js` BADGE_LIMITS.flowers. Targets so.rare.flower_0…9. Online local evidence remains seen/pending validation. |
 | titles | `js/shared/content4.js` CONTENT4_COSMETICS: 30 d4_title_N plus lamplighter; `content/dot3q/d4.json` and collections.json confirm rewards; `js/ui/photo4.js` renders titles. Also `js/shared/economy.js` DEMO_TITLE and `js/shared/badges.js` BADGES. All retained as titles/badges AND mapped to so.stories.title_*. |
 
-The GDD's “30 titles” is an overview count: live data has 31 D4 titles, the demo title and six badges. No legacy progress is dropped. The mappings define permanent keys; Session 2 so_index will supply entries.
+The GDD's “30 titles” is an overview count: live data has 31 D4 titles, the demo title and six badges. No legacy progress is dropped. The mappings define permanent keys; Session 2 so_index now supplies all entries (G0a2).
 
 ### `jobs_api.js`, `index.js`, harness
 
@@ -154,9 +156,9 @@ Living averages are the whole cost model; no separate food/rent/fuel charge. Pas
 
 Run `node --test tests/v2/*.test.mjs` and `node tools/economy_sim_v2.mjs`. Regression suites and old D1 sim remain unchanged. No runtime code is loaded by the game, so diag/waterbfs and screenshots are not applicable to S1. The report records import-grep and additions-only proof.
 
-## Session 2 pending
+## Complete (G0a2)
 
-Exactly these files/work remain; no runtime registry or migration is shipped in S1:
+The following Session 2 deliverables are implemented and tested. S1 shipped no runtime registry or migration; these are new in G0a2:
 
 1. `js/shared/v2/npc.js`, `so.js`, `events.js`, `rep.js`, `bus_events.js`, and their `index.js` re-exports.
 2. `content/v2/foods.json`, `recipes.json`, `fish.json`, `places.json`, `npc_index.json`, `events.json`, `so_index.json`, `transit.json`, `objects.json` (80 NPC rows, 23 kept NPC mappings).
@@ -166,3 +168,198 @@ Exactly these files/work remain; no runtime registry or migration is shipped in 
 6. `KNOWLEDGE.md` section `## G0a (2026-11-05)` in Session 2 only.
 
 G0b existing-file wiring is a separate later package and is not Session 2 work.
+
+## S1 follow-up additions and remaining conflict
+
+No pre-existing S1 export changes behavior. `RULE_TABLE_SCHEMAS` and `validateRuleTable(name,table)` in `index.js` add nested schemas for all seven S1 tables, including required fields, arrays, enums, nullable values, finite ranges and unique row IDs. An adapter should validate tables before using the existing rules. Unknown fields fail validation; later package detail tables remain separate. `validateOwnershipState(state)` adds account, lot, queue, offer and ledger preflight without changing the reducers.
+
+`rentalAvailable(rentals,buyer,nowMs)` checks a buyer's active `[from,until)` lease across all sellers, independent of VN midnight. `settleService(tables,state,request)` is an immutable atomic transition, returning `{ok:true,state,payment,replayed}` or a typed error. State is `{accounts:{id:{wallet,till,earnedPassive:{[vnDay]:amount},shopLevel,shops,fleet}},log:[],rentals:[],receipts:{}}`; shops/fleet use `passiveCap`'s existing account shape. Request contains `requestId,buyer,seller,kind,now,sameDevice` and the existing `servicePay` arguments. Trusted host evidence supplies duration, quality, prices, route verification and device relationship. Replay identity excludes the newly observed `now`, so a later retry returns the original receipt. A changed transaction body conflicts. Payment, pair log, passive earned counter and rental lease change together; insufficient funds changes nothing. Collecting a till never resets `earnedPassive[day]`. The authority adapter must persist the whole transition and deliver the buyer effect once inside its real transaction; this pure function is not a database lock or a wired G11 adapter.
+
+`livingFallback(houses,{wallet,houseId,hold='rent',playedDays=0,minutes=0,shopCost=0})` quotes an affordable rental downgrade, or the free ward bed, and closes a shop when its supplied open-day fee cannot be paid. It returns `{wallet,houseId,hold,housePaid,shopPaid,shopOpen,downgraded}`. Purchased homes and inventory are retained; unpaid utilities create no debt. The host records a quote once per qualifying day. The utility policy is a G0 proposal.
+
+The simulator additionally exports `queueSim(tables,ladder,seed,{observe}?)`. The optional observer receives each day's actions and compact queue/lot snapshot. A reduced 8-account, 2-zone, 70-day trace is replayed against the actual ownership reducers, including release, accept, decline and offer. Default simulation bytes and RNG consumption are unchanged.
+
+**Contract conflict — service premium:** S1 `servicePay` uses `quality * (1 + realBonus)` before the .8–1.25 clamp. This exceeds the *same unmodified quality* NPC comparison at quality 1, but suppresses the explicit food +20% / ride +10% premium at quality 1.25. Both issues were disclosed in `G0a_REPORT.md`. Changing this export is prohibited by the G0a2 preservation rule; its behavior and owner numbers remain unchanged. The atomic wrapper does not resolve or conceal that semantic conflict. A follow-up contract decision is required before G0a can receive GO.
+
+## Session 2 pure APIs
+
+All functions below are frozen exports with injected inputs, no storage, clock sampling, network or browser access. Structured failures are `{ok:false,code}`; successful structured outputs are deeply frozen. `index.js` re-exports all five new modules. The existing purity scan discovers every file under `js/shared/v2/`. `loadTables(rootURL?,names?)` adds an optional filename list while preserving the original seven-table default.
+
+### NPCs and relationships — `npc.js`
+
+`npcId(interimId)` returns `npc.<interimId>` for `nNN_<slug>` IDs, using the existing NPC validator. `fromInterimNpc(profile)` converts `hp.v2.interim.npc/1`, and `validateNpc(row)` returns true or an error. The row keeps all authored fields, including row/zone/name/role/hours/schedule, voice and relationship lines, gifts, likes/dislikes, biography, personality and metadata. Original ID/format/job/role values are retained in `interimId`, `interimFormat`, `interimJobLink`, `interimRoleTag`. `jobLink` is canonical or null; `roleTag` is canonical when it names a job, otherwise unchanged. Known NPC references become canonical IDs while retaining `interimNpc`.
+
+`INTERIM_JOB_IDS` is the frozen job map. Exact S1 IDs map to themselves; `huong_dan_vien → huong_dan`, `xe_tai_cang → xe_tai`. Missing jobLink becomes null. Unknown non-null job links return `unmapped_job_link`; the generator stops instead of silently dropping them. All 80 current profiles map successfully.
+
+`legacyRefs:[{file,id,kind}]` parses each retained profile's `legacyHint`; `legacyIds` is the unique ID list. Direct NPC IDs and `STORY_ROLES` keys have kind `npc`; `occupations[20]` and `[39]` have kind `voice_role`. In particular Bà Năm's legacy reference is role `39`, not an invented stable NPC entity ID. Every reference is checked against the named source file. Consumers must inspect `legacyRefs.kind`; `legacyIds` is not an entity-only alias map. G12 owns later reference reassignment and removal of out-of-area fishermen/Cát Bà NPCs.
+
+`homeAnchor` is the first home place, falling back to the first schedule place; `workAnchor` is the first work place with the same fallback. Both preserve semantic place fields and have `pos:null`. `lookKitId:null` reserves D4 output. `scheduleBlockAt(npc,gameHourFloat)` wraps modulo 24 and returns one block. Blocks use `[from,to)`, including a midnight-crossing block; validation proves exactly 24-hour coverage with no overlap or gap. Use `gameHourFloat(nowMs)` from the shared clock. Walking, interpolation and physical positions are G12.
+
+`REL_LEVELS` is `[{id,min}]`: la/0, biet_mat/20, quen/60, than/140, tri_ky/260. `relLevel(points)` returns the ID. `relGain(state,{kind,npcId,gameDay,vnDay,liked}) → {state,gained}` accepts `{}` initially and stores `{npcs:{[id]:{points,talkDays,purchaseDays,giftDays}}}`. Game-day keys are signed integers, matching the clock even before its epoch; gift days are valid VN calendar dates. Historical counters are retained so retries or out-of-order days cannot reopen caps. Talk +2 once/game day, purchase +1 at most 3/game day, favour +10, liked gift +6 once/VN day, help +8. Disliked gift adds zero and consumes that day's gift slot (proposal). No absence decay. Talk/gift retries are idempotent; purchase/favour/help receipt idempotency belongs to the authority adapter. Gift purchases must be verified from shop receipts by that adapter.
+
+`relUnlocks(level)` returns cumulative flags: quen adds `.05` discount, streetNews and favours; than adds personalStory, meetings and phoneMessages; tri_ky adds title, personalItemOrDish and shopHelper.
+
+### Sổ — `so.js`
+
+`SO_PAGE_IDS` in `ids.js` is the single namespace map, preserving S1 exports:
+
+| Interim page | Canonical slug | Completion quota | Additional rule |
+|---|---|---:|---|
+| dia_danh | landmarks | 27 | 23 in play area, 4 waiting |
+| cong_trinh | cong_trinh | 40 | Proximity/reading |
+| chuyen_cu | stories | 60 | Story evidence |
+| am_thuc | am_thuc | 30 | All 3 stamps per dish |
+| ca | ca | 16 | 4 rare, weight records; sea gated by Q9 |
+| dieu | dieu | 18 | 8 models + 10 flight feats |
+| do_hiem | rare | 30 | Rare finds |
+| anh | photos | 60 | Separate album capacity 100 |
+
+`SO_PAGES` contains those quotas, localized titles and unlock kinds; total **281**, not the rounded “~290” overview. `SO_STATES=['seen_unconfirmed','confirmed']`, `FOOD_STAMPS=['tim','nem','hoc']`.
+
+`validateSoEntry(entry)` validates `{id,page,state,seenAt,confirmedAt?,stamps?}` with UTC millisecond timestamps; food stamp values are confirmation timestamps. `importSeen({entries},ids,now)` accepts only string IDs, returns only the entry-state whitelist, and never imports money/items or downgrades a confirmation. Valid unknown content IDs remain visible pending entries. `confirmEntry(state,id,{serverConfirmed:true,kind,atMs,stamp?})` requires authority-validated proof; the boolean itself is not authentication. Imported marks are confirmed on the next server proximity pass. Food stamps require proximity/find→tim, taste→nem, cook→hoc; an arbitrary stamp attached to a different proof kind fails. A food entry contributes to completion only when all three stamps are confirmed. Existing confirmation timestamps are retained on retry.
+
+`fromInterimSo(pageFile)` returns converted rows and preserves authored fields. Example: cc01 becomes `so.stories.cc01`, retaining `interimPage:'chuyen_cu'` and `interimId:'cc01'`. The root index selects metadata plus `interimFile`; authored prose remains owned by G13d. Absent interim pages need no fabricated content: quotas remain in `SO_PAGES`, and tables can load independently of the interim files.
+
+`soProgress(state,index) → {pages:{[slug]:{confirmed,total,pct}},overall:{confirmed,total,pct}}`. Percent is 0–100, not a fraction. Only server-confirmed complete entries count. Index rows may supply `progressKey` to deduplicate evidence, `aliases` for later canonical correspondence, or `countsTowardProgress:false` for supplemental entries. Photo/check-in records for the same exact legacy venue share one progressKey, while both permanent source IDs remain stored. Overall percent uses total confirmed / 281, not the unweighted mean of pages.
+
+**Legacy-counting proposal and limit:** the required index retains 89 legacy rows alongside 194 authored rows, so raw row count is not the quota. There are 98 story rows including 38 legacy titles and 40 rare rows including 10 flowers. Current progress saturates at each GDD quota and never drops an entry. This is a disclosed G0 proposal, not a resolved semantic correspondence between old titles/flowers and new G13 entries. G16 must review aliases/supplemental membership before enabling the collector board; the current percent must not be presented as proof that all new authored entries were completed.
+
+### Street events — `events.js`
+
+`validateStreetEvent(type)` validates `{id,title,zoneWeights,durationGameHours:[1,3],jobModifiers:[{jobId,add}],effects}`; IDs are lowercase underscore slugs. Effects are booleans only. `zoneEventsForDay(table,zone,gameDay,seed)` returns 1–2 occurrences `{id,type,zone,gameDay,startHour,endHour,durationGameHours}`. Zones are K1–K8, day is the signed shared-clock day, seed a finite number or string. The deterministic string hash seeds the harness-compatible LCG constants 1664525/1013904223. Weighted selection follows zone affinities. One event uses the full day; two use separate 12-hour intervals. Integer starts and durations 1–3 guarantee no overlap and no crossing into the next day. It samples no ambient randomness.
+
+`activeEvents(table,zone,nowMs,seed)` uses `gameTime` and `gameHourFloat` and half-open intervals. Online and solo must pass the same table/seed/clock to see the same schedule. Scheduling persistence/broadcast is G15; this function creates no timer.
+
+`eventModifiers(table,occurrences,jobId)` returns numeric additive fractions, deduplicating occurrence IDs. Feed them into the existing `shiftPay(...,{modifiers:[...hour,...weather,...event]})`; the sole +35% cap stays in `econ.js`. No event multiplies final pay separately. Tàu vào gives +.20 to boc_xep/lai_cau/xe_tai. Other positive job effects use provisional +.10. Relationship/reputation effects remain flags; any actual relationship help uses `relGain` +8 after verified participation.
+
+### Reputation and weekly cups — `rep.js`
+
+`BOARDS` has exactly job_skill, busy_shop, nice_home, collector, strongest_club. `BOARD_SCHEMA` describes their fields. No board measures wallet or money. `jobBoardScore(shifts)` takes oldest-to-newest records with `{valid,quality,abnormal?,flags?}` and returns `{meanQuality,shiftCount,sampleCount}`: mean of the last 20 valid, non-abnormal, unflagged shifts; count is all valid shifts, zero mean if empty.
+
+`shopBoardCount(visits,{weekKey}) → {customers,weighted,players,npcs}` takes one shop's verified receipt rows `{id,weekKey,kind:'player'|'npc',quality,customerId?,ownerId?,trust?,sameDevice?}`. Receipt IDs deduplicate; player visits require trust≥1, explicit sameDevice:false, no self-purchase, and at most 2 visits/customer/week. NPC visits count. `weighted` sums quality (.8–1.25); player count is counted visits, not unique identities. Multiplication by quality is a G0 scoring proposal, never a payout.
+
+`voteAllowed(votes,voter,targetOwner,weekKey,{trust,sameDevice})` allows at most 3 counted votes by a voter/week, trust≥1, no self-vote and explicit sameDevice:false. Votes carry `{voter,target,weekKey,counted?}`; false means invalidated. Host owns receipt uniqueness and real device evidence.
+
+`weekKey(nowMs)` is the VN Monday's ISO date (proposal). Additive `clock.vnWeekday(nowMs)` returns JS weekday 0=Sunday through 6=Saturday in VN time. `WEEKLY_CUPS` is the table argument for `cupForDay(table,vnWeekday)` and `cupReward(table,kind)`:
+
+| VN days | Kind | Score |
+|---|---|---|
+| Mon–Tue | job | Best contest-shift quality; rotation bánh đa cua / giao hàng / chụp ảnh / lái cẩu |
+| Wed–Thu | fishing | Sum of 3 heaviest fish in the window |
+| Fri–Sat | chess | Group knockout |
+| Sun | delivery_relay | Total time and quality across 4 legs |
+
+G17 selects the rotation member for the week; a weekday alone does not identify a rotation index. Divisions retain existing `CLUB_BRACKETS` IDs/labels rookie/Tân binh, skilled/Thạo nghề, expert/Cao thủ. Ranked entry requires the Google link. Closed-circuit racing remains separate. `CUP_REWARD_SCHEMA` permits exactly `{decoration:string|null,title:string|null,reputationPoints:integer}`; additional fields are rejected. Current assets are null pending G17 and points=25 is a proposal. There is no money key. Strongest Hội keeps cumulative reputation forever, with a 4-week form view; the existing 2-week decoration-drop season does not reset ranks.
+
+## Bus catalog and isolated server composition
+
+`BUS_EVENTS` in `bus_events.js` is the single deeply frozen catalog. Each row contains exact `fields`, a valid `sample`, `push` target category or null, and optional legacy source. `validateBusEvent(kind,payload)` returns true or a typed error without throwing. Kind syntax is `^[a-z0-9]+(\.[a-z0-9_]+)+$`; unknown kinds and extra payload keys fail. IDs are opaque game IDs; no display names, chat, email or other personal text. Amounts/counters are nonnegative safe integers, quality .8–1.25. Consumers still validate authority, table membership and receipts.
+
+| Kind | Exact payload fields | Push |
+|---|---|---|
+| v2.legacy.life.drink | accountId, pointId, itemId, amount, requestId | — |
+| v2.legacy.life2.checkin | accountId, pointId, requestId | — |
+| v2.legacy.quan.sale | accountId (seller), buyerId, dishId, quantity, amount, requestId | — |
+| v2.legacy.interiors.enter | accountId, locationId | — |
+| v2.legacy.jobs3.shift_paid | accountId, offerId, jobId, amount, xp | — |
+| v2.legacy.economy.purchase | accountId, itemId, amount, requestId | — |
+| v2.shift.done | accountId, shiftId, jobId, quality, valid, amount | account |
+| v2.shop.sale | accountId, shopId, receiptId, quality, amount | account |
+| v2.till.filled | accountId, shopId, amount | account |
+| v2.lot.changed | area, lotId, occupied | area |
+| v2.queue.offer | accountId, lotId, expiresAt | account |
+| v2.so.seen / v2.so.confirmed | accountId, entryId | account |
+| v2.relationship.gain | accountId, npcId, gained, points, level | account |
+| v2.street.start | area, eventId, typeId, gameDay, startHour, endHour | area |
+| v2.street.end | area, eventId | area |
+| v2.rep.updated | accountId, board, revision | account |
+| v2.cup.updated | accountId, kind, weekKey, revision | account |
+| v2.needs.buff | accountId, buff, expiresAt | account |
+| v2.service.done | accountId, receiptId, counted | account |
+| v2.fleet.changed | accountId, vehicleId, revision | account |
+| v2.home.changed | accountId, homeId, revision | account |
+| v2.story.progress | accountId, chapterId, stepId | account |
+
+Legacy source facts, read-only in G0a2: life.js drink uses `id,point.id,item.id,item.price,b.requestId`; life2.js stamp uses `id,point.id,b.requestId`; quan.js buy uses seller `b.sellerId`, buyer `id`, `d.id,b.quantity,cost,b.requestId`; interiors.js command join uses `id,place.id`; jobs3.js successful finish uses `account,offerId,row.job_id,wage,xp`; economy.js buy uses `account,b.item,-amount,b.requestId`. G0b adds hooks after successful commit and excludes receipt replays. No hook has been added here.
+
+`server/src/game/v2/bus.js`: `createV2Bus({validate=validateBusEvent,log}={}) → {emit,on,size}`. `emit(kind,payload)` synchronously returns boolean, drops invalid events and logs each invalid kind once; validator/logger/subscriber exceptions cannot break other subscribers. Each subscriber gets an independent clone. `on(kind,fn)` returns idempotent off; `size()` counts subscriptions. No timers.
+
+`push.js`: frozen `PUSH_KINDS` derives from the catalog; `createV2Push({bus,send}) → {stop}` subscribes only to push kinds and calls `send({accountId}|{area},kind,payload)`. Stop is idempotent and removes all its subscriptions. Missing injected dependencies throw a programmer-facing TypeError at construction, not during rule validation.
+
+`registry.js`: `async register(app,opts={})`; enable decision is `opts.enabled ?? app.config?.v2?.enabled ?? parseBool(process.env.V2_ENABLED)`. Only boolean true enables; env parser accepts trimmed 1/true/yes/on case-insensitively, default false. Disabled registration makes zero app calls and no database access, routes, timers or bus subscriptions. Enabled registration creates the isolated bus/push, calls only `app.provide('v2bus',bus)` and `app.onStop(stop)`. `opts.send` defaults to a no-op; G0b injects the actual gateway sender. `opts.log` is optional.
+
+Composition clarification: registry imports its two new sibling modules; those import only shared v2 contracts. No new module imports an existing server runtime module, and no existing server module imports this directory. A literal reading of “all three import only shared and node built-ins” conflicts with composing the separately requested bus/push factories; this narrowly scoped sibling dependency is disclosed for review.
+
+## Migration 220 and reserved ownership
+
+`220_v2_core.sql` creates exactly two tables, using the runner's search_path in either public or game. No existing table is altered and no account data is inserted. RLS is enabled on both new tables; `protectGameSchema` additionally forces RLS and supplies game.server_only policies and permissions. Public mode retains the ordinary table-owner bypass, tested with a non-superuser owner; forcing public RLS without a policy would block that owner.
+
+| Table | Columns |
+|---|---|
+| v2_account | account_id UUID PK/FK accounts(id) ON DELETE CASCADE; origin nullable text constrained to sinh_vien/dan_chai/van_phong/tho_cang/bep_que/tai_xe; v2_started_at nullable timestamptz; flags JSONB NOT NULL default object, object CHECK |
+| v2_day | account_id UUID FK CASCADE; vn_day date; played_s integer≥0 default0; open_shop boolean defaultfalse; u18_boost_s integer≥0 default0; PK(account_id,vn_day) |
+
+`played_s/60` feeds `isDayPlayed` and the existing minutes-based boost rules; `open_shop` supplies the N3 open-day fact; `u18_boost_s` records consumed boosted seconds. Flags never substitute for feature-owned state. Migrations are forward-only and checksummed; rerunning the runner applies zero new files. Prefix `v2_` avoids existing economy/talent table-count contracts.
+
+Reserved map: **220 G0; 221 G2; 222 G7; 223 G8; 224 G9; 225 G10; 226 G11; 227 G12; 228 G16; 229 G17; 230 G15; 231 G18; 232 G19; 233–236 G21; 237–239 spare.** 220 does not own job XP, houses, lots/queues/tills, fleet, needs state, passive/services, relationships, Sổ state, reputation/cups, street schedules, story progress or talent tables.
+
+## Session 2 tables and downstream rows
+
+All nine tables retain the S1 envelope. The envelope scanner now checks all 16 root tables; nested rule invariants and cross-table references are checked in the new tests. No G13 source or content test changes.
+
+| Table | G0 contents | Later row owners |
+|---|---|---|
+| foods.json | 30 numbered slots; G13 names/IDs when present; 12 named seed foods/drinks, price bands and satiety proposals, high-quality sangKhoai eligibility, needs.buff reference | G4 remaining detail; G13d prose |
+| recipes.json | 8 seed recipes covering all 6 food jobs and coffee variants; cost=floor(seed sale price × imported shops.ingredientsFraction); reference retained | G4 ingredients/steps/remaining recipes, currently empty |
+| fish.json | 16 river slots, 4 rare; 4 existing FISH IDs/names/prices; G13 Sổ links and water kinds; no sea rows | G6 weights/catch rules/new prices, null until supplied; G13d prose |
+| places.json | 8 GDD zone names; Chợ Sắt hall ~150 stalls; Nhà hát lobby/stage; cart hotspot target40 | G23 interiors; G8/D7 cart positions; pos:null and empty arrays |
+| npc_index.json | 80 converted profiles, 8×10, 23 retained; no D4 look kit | G13a authored profiles, G12 runtime, D4 looks |
+| events.json | 12 GDD types, affinities, duration/count bounds, additive job effects and flags | G15 2–3 variants/type and positions; empty |
+| so_index.json | 8 page quotas; 89 legacy metadata rows +194 current interim metadata rows | G13d prose; G16 missing canonical/alias rows and confirmation |
+| transit.json | loops 01/02/03, fare7000, ~24 stops; Bến Bính ferry fare5000, ownerReview:true | G15/D7 stops/route positions; ferry path needs owner review; empty |
+| objects.json | bench16→60, tea8→30 at3000, vending20 at8000–12000, fuel4, bus stops~24, ferry1, taps10 free, boards8, additional chess2/court1 | G15/D7/D2 placement maps; zero position rows; effects point to needs.json |
+
+NPC index is generated, never hand-edited: `node tools/v2/gen_npc_index.mjs`; `--check` compares exact bytes. It stops unless all 80 valid profiles exist and roster invariants hold. `generateNpcIndex(rootURL?)` and `serializeNpcIndex(rootURL?)` are exported for tests. All other tables are independent JSON inputs at runtime; optional interim sources are not filesystem dependencies of shared functions.
+
+## Client registry and future phone modules
+
+`js/v2/registry.js` exports `isV2Enabled({search='',buildFlag=false}={})`: true for boolean buildFlag or query v2=1; default false. It never reads ambient location. `createV2Registry() → {registerSolo,solo,features}` owns a private adapter map. `registerSolo(feature,adapter)` takes an object and checks a supplied `.store` with existing `assertSoloStore`; duplicate/invalid registrations return typed errors. `solo(feature)` returns the registered shallow-frozen adapter or null; `features()` returns a frozen sorted list. Nothing registers itself on import.
+
+`js/phone/v2_apps.js` exports frozen `V2_APPS`; each row has `{id,title:{vi,en},icon,accent,module,owner,soloOk}`. Icons reuse the live phone icon vocabulary. Missing modules are future G0b pending screens, with no eager import here.
+
+| ID | Exact module | Owner | Solo |
+|---|---|---|---|
+| jobs4 | js/phone/jobs4.js | G2 | yes |
+| shop4 | js/phone/shop4.js | G8 | yes |
+| fleet | js/phone/fleet.js | G9 | yes |
+| house | js/phone/house.js | G7 | yes |
+| so | js/phone/so.js | G16 | yes |
+| album | js/phone/album.js | G16 | yes |
+| rep | js/phone/rep.js | G17 | no |
+| origin | js/phone/origin.js | G18 | yes |
+| npc-contacts | js/phone/npc_contacts.js | G12 | yes |
+
+The hyphenated app ID follows the actual phone validator; BUILD_PLAN's npc_contacts spelling is a module basename only. The new house module is distinct from the existing house-view art helper. Tests import live PHONE_APPS/PHONE_REDIRECTS to prove no collision.
+
+## Proposals, not owner numbers — G0a2 additions
+
+| Proposal | Value / limit |
+|---|---|
+| Disliked gift | 0 points; consumes one gift slot for that NPC/VN day |
+| Relationship counter history | Retain per-day keys to make old retries safe; host may compact only behind a durable replay boundary |
+| Legacy photo convergence | checkins/spot evidence for the same exact venue shares one completion key; both IDs persist |
+| Legacy excess/quota policy | Confirmed distinct keys capped at the GDD page quota; unresolved legacy/authored correspondence remains a G16 review item |
+| Event affinity | weight1 for listed zones (or all8 for rain/breakdown), weight0 elsewhere |
+| Event timing | Uniform count1–2, duration1–3 integer hours, non-overlapping half-day partitions when count2; named morning/night variants are G15 |
+| Non-port event pay | +.10 per listed job; port arrival +.20 is the GDD value; all share the existing +.35 cap |
+| Food bands not specified per dish | Meal seeds use existing economy.living.meal 15000–45000; breadsticks5000–10000; tea/coffee reuse their binding economy bands |
+| Satiety | Seed meals45 normal/60 high quality; breadsticks20/30; drinks0/0; high-quality meal eligibility references needs.buff |
+| Recipe seed quote | Lower end of sale band; ingredient cost derived from shops.ingredientsFraction, never a second fraction constant |
+| Bus headway | 30 game minutes per loop; stops/paths still empty |
+| Shop quality weight | Sum each eligible visit's quality (.8–1.25) |
+| VN week | Monday start, key is that Monday's ISO date |
+| Cup reputation reward | 25; decoration/title assets null pending G17; no money field |
+| Bus schema | Versioned v2 dotted kinds, exact scalar payload fields, opaque IDs≤160 characters; synchronous subscribers |
+| Purchased-home unpaid utilities | Charge available funds, retain ownership, create no debt |
+
+Owner counts, thresholds, fares, caps and migration ownership remain unchanged. S1 service composition and the legacy correspondence limitation above must remain visible in downstream planning.

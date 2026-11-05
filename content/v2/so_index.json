@@ -1,0 +1,3546 @@
+{
+  "version": 1,
+  "owner": "G0",
+  "schema": {
+    "pages": "array",
+    "rows": "array",
+    "legacyProgressPolicy": "object"
+  },
+  "rowOwners": {
+    "pages": "G0",
+    "legacyRows": "G0",
+    "rows": "G13d/G16"
+  },
+  "pages": [
+    {
+      "id": "landmarks",
+      "interimPage": "dia_danh",
+      "total": 27,
+      "title": {
+        "vi": "Địa danh",
+        "en": "Landmarks"
+      },
+      "unlockKinds": [
+        "proximity"
+      ],
+      "playArea": 23,
+      "waiting": 4
+    },
+    {
+      "id": "cong_trinh",
+      "interimPage": "cong_trinh",
+      "total": 40,
+      "title": {
+        "vi": "Công trình",
+        "en": "Buildings"
+      },
+      "unlockKinds": [
+        "proximity"
+      ]
+    },
+    {
+      "id": "stories",
+      "interimPage": "chuyen_cu",
+      "total": 60,
+      "title": {
+        "vi": "Chuyện cũ",
+        "en": "Local stories"
+      },
+      "unlockKinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "am_thuc",
+      "interimPage": "am_thuc",
+      "total": 30,
+      "title": {
+        "vi": "Ẩm thực",
+        "en": "Food"
+      },
+      "unlockKinds": [
+        "find",
+        "taste",
+        "cook"
+      ],
+      "stamps": [
+        "tim",
+        "nem",
+        "hoc"
+      ]
+    },
+    {
+      "id": "ca",
+      "interimPage": "ca",
+      "total": 16,
+      "title": {
+        "vi": "Cá",
+        "en": "Fish"
+      },
+      "unlockKinds": [
+        "catch"
+      ],
+      "rare": 4,
+      "weightRecords": true,
+      "seaGated": true
+    },
+    {
+      "id": "dieu",
+      "interimPage": "dieu",
+      "total": 18,
+      "title": {
+        "vi": "Diều",
+        "en": "Kites"
+      },
+      "unlockKinds": [
+        "model",
+        "flight_feat"
+      ],
+      "models": 8,
+      "flightFeats": 10
+    },
+    {
+      "id": "rare",
+      "interimPage": "do_hiem",
+      "total": 30,
+      "title": {
+        "vi": "Đồ hiếm",
+        "en": "Rare finds"
+      },
+      "unlockKinds": [
+        "find"
+      ]
+    },
+    {
+      "id": "photos",
+      "interimPage": "anh",
+      "total": 60,
+      "title": {
+        "vi": "Ảnh",
+        "en": "Photos"
+      },
+      "unlockKinds": [
+        "photo"
+      ],
+      "albumCapacity": 100
+    }
+  ],
+  "rows": [
+    {
+      "id": "so.landmarks.passport_station",
+      "page": "landmarks",
+      "legacySource": "passport",
+      "legacyId": "station",
+      "progressKey": "so.landmarks.passport_station",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.landmarks.passport_opera",
+      "page": "landmarks",
+      "legacySource": "passport",
+      "legacyId": "opera",
+      "progressKey": "so.landmarks.passport_opera",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.landmarks.passport_quanhoa",
+      "page": "landmarks",
+      "legacySource": "passport",
+      "legacyId": "quanhoa",
+      "progressKey": "so.landmarks.passport_quanhoa",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.landmarks.passport_lechan",
+      "page": "landmarks",
+      "legacySource": "passport",
+      "legacyId": "lechan",
+      "progressKey": "so.landmarks.passport_lechan",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.landmarks.passport_lake",
+      "page": "landmarks",
+      "legacySource": "passport",
+      "legacyId": "lake",
+      "progressKey": "so.landmarks.passport_lake",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.landmarks.passport_market",
+      "page": "landmarks",
+      "legacySource": "passport",
+      "legacyId": "market",
+      "progressKey": "so.landmarks.passport_market",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.landmarks.passport_cathedral",
+      "page": "landmarks",
+      "legacySource": "passport",
+      "legacyId": "cathedral",
+      "progressKey": "so.landmarks.passport_cathedral",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.landmarks.passport_postoffice",
+      "page": "landmarks",
+      "legacySource": "passport",
+      "legacyId": "postoffice",
+      "progressKey": "so.landmarks.passport_postoffice",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.landmarks.passport_museum",
+      "page": "landmarks",
+      "legacySource": "passport",
+      "legacyId": "museum",
+      "progressKey": "so.landmarks.passport_museum",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.landmarks.passport_bridge",
+      "page": "landmarks",
+      "legacySource": "passport",
+      "legacyId": "bridge",
+      "progressKey": "so.landmarks.passport_bridge",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.landmarks.passport_port",
+      "page": "landmarks",
+      "legacySource": "passport",
+      "legacyId": "port",
+      "progressKey": "so.landmarks.passport_port",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.landmarks.passport_dennghe",
+      "page": "landmarks",
+      "legacySource": "passport",
+      "legacyId": "dennghe",
+      "progressKey": "so.landmarks.passport_dennghe",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.landmarks.passport_dinhhk",
+      "page": "landmarks",
+      "legacySource": "passport",
+      "legacyId": "dinhhk",
+      "progressKey": "so.landmarks.passport_dinhhk",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.landmarks.passport_chuahang",
+      "page": "landmarks",
+      "legacySource": "passport",
+      "legacyId": "chuahang",
+      "progressKey": "so.landmarks.passport_chuahang",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.landmarks.tour_opera",
+      "page": "landmarks",
+      "legacySource": "tour",
+      "legacyId": "stamp.opera",
+      "progressKey": "so.landmarks.tour_opera",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.landmarks.tour_breakfast",
+      "page": "landmarks",
+      "legacySource": "tour",
+      "legacyId": "stamp.breakfast",
+      "progressKey": "so.landmarks.tour_breakfast",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.landmarks.tour_quanhoa",
+      "page": "landmarks",
+      "legacySource": "tour",
+      "legacyId": "stamp.quanhoa",
+      "progressKey": "so.landmarks.tour_quanhoa",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.landmarks.tour_lechan",
+      "page": "landmarks",
+      "legacySource": "tour",
+      "legacyId": "stamp.lechan",
+      "progressKey": "so.landmarks.tour_lechan",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.landmarks.tour_tambac",
+      "page": "landmarks",
+      "legacySource": "tour",
+      "legacyId": "stamp.tambac",
+      "progressKey": "so.landmarks.tour_tambac",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.landmarks.tour_chosat",
+      "page": "landmarks",
+      "legacySource": "tour",
+      "legacyId": "stamp.chosat",
+      "progressKey": "so.landmarks.tour_chosat",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.landmarks.tour_port",
+      "page": "landmarks",
+      "legacySource": "tour",
+      "legacyId": "stamp.port",
+      "progressKey": "so.landmarks.tour_port",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.photos.checkin_opera",
+      "page": "photos",
+      "legacySource": "checkins",
+      "legacyId": "opera",
+      "progressKey": "so.photos.venue_opera",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.photos.checkin_phuong",
+      "page": "photos",
+      "legacySource": "checkins",
+      "legacyId": "phuong",
+      "progressKey": "so.photos.venue_phuong",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.photos.checkin_hvt",
+      "page": "photos",
+      "legacySource": "checkins",
+      "legacyId": "hvt",
+      "progressKey": "so.photos.venue_hvt",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.photos.checkin_tam_bac_night",
+      "page": "photos",
+      "legacySource": "checkins",
+      "legacyId": "tam_bac_night",
+      "progressKey": "so.photos.venue_tam_bac_night",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.photos.checkin_river_port",
+      "page": "photos",
+      "legacySource": "checkins",
+      "legacyId": "river_port",
+      "progressKey": "so.photos.venue_river_port",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.photos.checkin_lechan",
+      "page": "photos",
+      "legacySource": "checkins",
+      "legacyId": "lechan",
+      "progressKey": "so.photos.venue_lechan",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.photos.checkin_market",
+      "page": "photos",
+      "legacySource": "checkins",
+      "legacyId": "market",
+      "progressKey": "so.photos.venue_market",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.photos.checkin_postoffice",
+      "page": "photos",
+      "legacySource": "checkins",
+      "legacyId": "postoffice",
+      "progressKey": "so.photos.venue_postoffice",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.photos.checkin_museum",
+      "page": "photos",
+      "legacySource": "checkins",
+      "legacyId": "museum",
+      "progressKey": "so.photos.venue_museum",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.photos.checkin_binh_bridge",
+      "page": "photos",
+      "legacySource": "checkins",
+      "legacyId": "binh_bridge",
+      "progressKey": "so.photos.venue_binh_bridge",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.photos.spot_opera",
+      "page": "photos",
+      "legacySource": "photoSpots",
+      "legacyId": "opera",
+      "progressKey": "so.photos.venue_opera",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.photos.spot_phuong",
+      "page": "photos",
+      "legacySource": "photoSpots",
+      "legacyId": "phuong",
+      "progressKey": "so.photos.venue_phuong",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.photos.spot_hvt",
+      "page": "photos",
+      "legacySource": "photoSpots",
+      "legacyId": "hvt",
+      "progressKey": "so.photos.venue_hvt",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.photos.spot_tam_bac_night",
+      "page": "photos",
+      "legacySource": "photoSpots",
+      "legacyId": "tam_bac_night",
+      "progressKey": "so.photos.venue_tam_bac_night",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.photos.spot_river_port",
+      "page": "photos",
+      "legacySource": "photoSpots",
+      "legacyId": "river_port",
+      "progressKey": "so.photos.venue_river_port",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.photos.spot_lechan",
+      "page": "photos",
+      "legacySource": "photoSpots",
+      "legacyId": "lechan",
+      "progressKey": "so.photos.venue_lechan",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.photos.spot_market",
+      "page": "photos",
+      "legacySource": "photoSpots",
+      "legacyId": "market",
+      "progressKey": "so.photos.venue_market",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.photos.spot_postoffice",
+      "page": "photos",
+      "legacySource": "photoSpots",
+      "legacyId": "postoffice",
+      "progressKey": "so.photos.venue_postoffice",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.photos.spot_museum",
+      "page": "photos",
+      "legacySource": "photoSpots",
+      "legacyId": "museum",
+      "progressKey": "so.photos.venue_museum",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.photos.spot_binh_bridge",
+      "page": "photos",
+      "legacySource": "photoSpots",
+      "legacyId": "binh_bridge",
+      "progressKey": "so.photos.venue_binh_bridge",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.rare.flower_0",
+      "page": "rare",
+      "legacySource": "flowers",
+      "legacyId": "0",
+      "progressKey": "so.rare.flower_0",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.rare.flower_1",
+      "page": "rare",
+      "legacySource": "flowers",
+      "legacyId": "1",
+      "progressKey": "so.rare.flower_1",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.rare.flower_2",
+      "page": "rare",
+      "legacySource": "flowers",
+      "legacyId": "2",
+      "progressKey": "so.rare.flower_2",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.rare.flower_3",
+      "page": "rare",
+      "legacySource": "flowers",
+      "legacyId": "3",
+      "progressKey": "so.rare.flower_3",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.rare.flower_4",
+      "page": "rare",
+      "legacySource": "flowers",
+      "legacyId": "4",
+      "progressKey": "so.rare.flower_4",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.rare.flower_5",
+      "page": "rare",
+      "legacySource": "flowers",
+      "legacyId": "5",
+      "progressKey": "so.rare.flower_5",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.rare.flower_6",
+      "page": "rare",
+      "legacySource": "flowers",
+      "legacyId": "6",
+      "progressKey": "so.rare.flower_6",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.rare.flower_7",
+      "page": "rare",
+      "legacySource": "flowers",
+      "legacyId": "7",
+      "progressKey": "so.rare.flower_7",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.rare.flower_8",
+      "page": "rare",
+      "legacySource": "flowers",
+      "legacyId": "8",
+      "progressKey": "so.rare.flower_8",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.rare.flower_9",
+      "page": "rare",
+      "legacySource": "flowers",
+      "legacyId": "9",
+      "progressKey": "so.rare.flower_9",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_lamplighter",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_lamplighter",
+      "progressKey": "so.stories.title_d4_title_lamplighter",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_1",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_1",
+      "progressKey": "so.stories.title_d4_title_1",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_2",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_2",
+      "progressKey": "so.stories.title_d4_title_2",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_3",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_3",
+      "progressKey": "so.stories.title_d4_title_3",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_4",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_4",
+      "progressKey": "so.stories.title_d4_title_4",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_5",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_5",
+      "progressKey": "so.stories.title_d4_title_5",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_6",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_6",
+      "progressKey": "so.stories.title_d4_title_6",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_7",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_7",
+      "progressKey": "so.stories.title_d4_title_7",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_8",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_8",
+      "progressKey": "so.stories.title_d4_title_8",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_9",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_9",
+      "progressKey": "so.stories.title_d4_title_9",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_10",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_10",
+      "progressKey": "so.stories.title_d4_title_10",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_11",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_11",
+      "progressKey": "so.stories.title_d4_title_11",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_12",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_12",
+      "progressKey": "so.stories.title_d4_title_12",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_13",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_13",
+      "progressKey": "so.stories.title_d4_title_13",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_14",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_14",
+      "progressKey": "so.stories.title_d4_title_14",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_15",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_15",
+      "progressKey": "so.stories.title_d4_title_15",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_16",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_16",
+      "progressKey": "so.stories.title_d4_title_16",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_17",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_17",
+      "progressKey": "so.stories.title_d4_title_17",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_18",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_18",
+      "progressKey": "so.stories.title_d4_title_18",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_19",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_19",
+      "progressKey": "so.stories.title_d4_title_19",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_20",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_20",
+      "progressKey": "so.stories.title_d4_title_20",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_21",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_21",
+      "progressKey": "so.stories.title_d4_title_21",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_22",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_22",
+      "progressKey": "so.stories.title_d4_title_22",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_23",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_23",
+      "progressKey": "so.stories.title_d4_title_23",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_24",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_24",
+      "progressKey": "so.stories.title_d4_title_24",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_25",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_25",
+      "progressKey": "so.stories.title_d4_title_25",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_26",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_26",
+      "progressKey": "so.stories.title_d4_title_26",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_27",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_27",
+      "progressKey": "so.stories.title_d4_title_27",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_28",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_28",
+      "progressKey": "so.stories.title_d4_title_28",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_29",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_29",
+      "progressKey": "so.stories.title_d4_title_29",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_d4_title_30",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "d4_title_30",
+      "progressKey": "so.stories.title_d4_title_30",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_demo_pioneer",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "demo_pioneer",
+      "progressKey": "so.stories.title_demo_pioneer",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_hoa_5",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "hoa_5",
+      "progressKey": "so.stories.title_hoa_5",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_hoa_10",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "hoa_10",
+      "progressKey": "so.stories.title_hoa_10",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_an_ngon",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "an_ngon",
+      "progressKey": "so.stories.title_an_ngon",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_dia_danh_5",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "dia_danh_5",
+      "progressKey": "so.stories.title_dia_danh_5",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_dia_danh_15",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "dia_danh_15",
+      "progressKey": "so.stories.title_dia_danh_15",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.stories.title_tron_ven",
+      "page": "stories",
+      "legacySource": "titles",
+      "legacyId": "tron_ven",
+      "progressKey": "so.stories.title_tron_ven",
+      "countsTowardProgress": true,
+      "owner": "G0",
+      "unlockKind": "legacy_confirmation"
+    },
+    {
+      "id": "so.cong_trinh.ct01",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "Nhà hát lớn",
+        "en": "Hải Phòng Opera House"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct01",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct02",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "Quán hoa",
+        "en": "Quán hoa flower kiosks"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct02",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct03",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "tượng đài Lê Chân",
+        "en": "Lê Chân monument"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct03",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct04",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "Đền Nghè",
+        "en": "The place of worship at Đền Nghè"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct04",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct05",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "Rạp Tháng Tám",
+        "en": "The Rạp Tháng Tám theater"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct05",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct06",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "trường Ngô Quyền",
+        "en": "Ngô Quyền school"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct06",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct07",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "Quảng trường Nhà hát lớn",
+        "en": "Public square by Nhà hát lớn"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct07",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct08",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "Nhà thờ chính tòa",
+        "en": "Hải Phòng Cathedral"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct08",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct09",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "Bảo tàng",
+        "en": "Hải Phòng Museum"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct09",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct10",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "Ngân hàng Nhà nước",
+        "en": "State Bank building"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct10",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct11",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "Bưu điện",
+        "en": "Central post office"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct11",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct12",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "UBND",
+        "en": "People’s Committee building"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct12",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct13",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "cầu Hoàng Văn Thụ",
+        "en": "The Hoàng Văn Thụ Bridge"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct13",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct14",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "Cổng Bưu điện",
+        "en": "Entrance to the central post office"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct14",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct15",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "Chợ Sắt",
+        "en": "The market at Chợ Sắt"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct15",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct16",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "Bờ kè hồ Tam Bạc",
+        "en": "Embankment at Tam Bạc Lake"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct16",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct17",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "Bờ kè sông Tam Bạc",
+        "en": "Embankment on the Tam Bạc River"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct17",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct18",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "Đền Tam Kỳ",
+        "en": "The place of worship at Đền Tam Kỳ"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct18",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct19",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "trường Trần Phú",
+        "en": "The school named Trần Phú"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct19",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct20",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "cầu Tam Bạc",
+        "en": "Tam Bạc Bridge"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct20",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct21",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "bến Bính",
+        "en": "Bính landing"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct21",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct22",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "cầu Bính",
+        "en": "Bính Bridge"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct22",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct23",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "bến đò bến Bính",
+        "en": "Ferry landing at bến Bính"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct23",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct24",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "Bến Bính bên sông Cấm",
+        "en": "Bính landing on the Cấm River"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct24",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct25",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "Ga Hải Phòng",
+        "en": "Hải Phòng railway station"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct25",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct26",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "Dãy phố Lương Khánh Thiện",
+        "en": "The street row on Lương Khánh Thiện"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct26",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct27",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "Nhà Kèn",
+        "en": "Nhà Kèn bandstand"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct27",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct28",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "Cổng Ga Hải Phòng",
+        "en": "Entrance to Ga Hải Phòng"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct28",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct29",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "Cảng Hoàng Diệu",
+        "en": "The port of Cảng Hoàng Diệu"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct29",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct30",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "cầu cảng Hoàng Diệu",
+        "en": "The quay at Hoàng Diệu"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct30",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct31",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "kho bãi Cảng Hoàng Diệu",
+        "en": "Warehouses at Hoàng Diệu Port"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct31",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct32",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "cổng cảng Hoàng Diệu",
+        "en": "Hoàng Diệu Port gate"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct32",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct33",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "Đình Hàng Kênh",
+        "en": "The communal house of Đình Hàng Kênh"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct33",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct34",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "Chùa Dư Hàng",
+        "en": "The pagoda of Chùa Dư Hàng"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct34",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct35",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "Cổng Đình Hàng Kênh",
+        "en": "The entrance gate of Đình Hàng Kênh"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct35",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct36",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "Cổng Chùa Dư Hàng",
+        "en": "The entrance gate of Chùa Dư Hàng"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct36",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct37",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "bệnh viện Việt Tiệp",
+        "en": "Việt Tiệp Friendship Hospital"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct37",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct38",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "Cổng bệnh viện Việt Tiệp",
+        "en": "Entrance to Việt Tiệp Hospital"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct38",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct39",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "Dãy phố Nhà Thương",
+        "en": "Street row along Nhà Thương"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct39",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.cong_trinh.ct40",
+      "page": "cong_trinh",
+      "title": {
+        "vi": "Dãy nhà bệnh viện Việt Tiệp",
+        "en": "Hospital buildings at Việt Tiệp"
+      },
+      "interimFile": "content/v2/so/cong_trinh.json",
+      "interimId": "ct40",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "place"
+    },
+    {
+      "id": "so.stories.cc01",
+      "page": "stories",
+      "title": {
+        "vi": "Dấu xưa bên Nhà hát",
+        "en": "Old traces near the theater"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc01",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "board"
+    },
+    {
+      "id": "so.stories.cc02",
+      "page": "stories",
+      "title": {
+        "vi": "Mùa hoa đỏ",
+        "en": "The season of red flowers"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc02",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "board"
+    },
+    {
+      "id": "so.stories.cc03",
+      "page": "stories",
+      "title": {
+        "vi": "Dấu trang gấp vội",
+        "en": "The hastily folded bookmark"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc03",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc04",
+      "page": "stories",
+      "title": {
+        "vi": "Chiếc ô ở mái hiên",
+        "en": "The umbrella under the awning"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc04",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc05",
+      "page": "stories",
+      "title": {
+        "vi": "Vòng xe nhường đường",
+        "en": "The ride that made room"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc05",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc06",
+      "page": "stories",
+      "title": {
+        "vi": "Bó hoa chờ nắng",
+        "en": "Flowers waiting for sun"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc06",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc07",
+      "page": "stories",
+      "title": {
+        "vi": "Ghế trống cạnh bát nóng",
+        "en": "An empty stool beside a hot bowl"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc07",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc08",
+      "page": "stories",
+      "title": {
+        "vi": "Tờ chỉ đường không tên",
+        "en": "The unsigned directions"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc08",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc09",
+      "page": "stories",
+      "title": {
+        "vi": "Dãy phố nhiều lớp",
+        "en": "A street of many layers"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc09",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "board"
+    },
+    {
+      "id": "so.stories.cc10",
+      "page": "stories",
+      "title": {
+        "vi": "Đường đi của lá thư",
+        "en": "The journey of a letter"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc10",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "board"
+    },
+    {
+      "id": "so.stories.cc11",
+      "page": "stories",
+      "title": {
+        "vi": "Phong bì để trống",
+        "en": "The blank envelope"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc11",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc12",
+      "page": "stories",
+      "title": {
+        "vi": "Chiếc kim đứng yên",
+        "en": "The motionless hand"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc12",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc13",
+      "page": "stories",
+      "title": {
+        "vi": "Bóng mái qua ô cửa",
+        "en": "A roofline through an opening"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc13",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc14",
+      "page": "stories",
+      "title": {
+        "vi": "Khung cửa mở hé",
+        "en": "The partly open window"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc14",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc15",
+      "page": "stories",
+      "title": {
+        "vi": "Bàn sát cửa sổ",
+        "en": "The window table"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc15",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc16",
+      "page": "stories",
+      "title": {
+        "vi": "Chỗ rẽ có biển",
+        "en": "The sign at the turn"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc16",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc17",
+      "page": "stories",
+      "title": {
+        "vi": "Dòng Tam Bạc và chợ",
+        "en": "The Tam Bạc and its market"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc17",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "board"
+    },
+    {
+      "id": "so.stories.cc18",
+      "page": "stories",
+      "title": {
+        "vi": "Một buổi đi chợ",
+        "en": "A trip to market"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc18",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "board"
+    },
+    {
+      "id": "so.stories.cc19",
+      "page": "stories",
+      "title": {
+        "vi": "Tấm lót cốc ven hồ",
+        "en": "The lakeside coaster"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc19",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc20",
+      "page": "stories",
+      "title": {
+        "vi": "Đoạn dây được cuộn",
+        "en": "The line wound up"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc20",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc21",
+      "page": "stories",
+      "title": {
+        "vi": "Bánh xe bên chợ",
+        "en": "The wheel by the market"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc21",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc22",
+      "page": "stories",
+      "title": {
+        "vi": "Túi hàng khô",
+        "en": "The dry-goods bag"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc22",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc23",
+      "page": "stories",
+      "title": {
+        "vi": "Rổ cá không chồng",
+        "en": "The fish baskets kept apart"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc23",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc24",
+      "page": "stories",
+      "title": {
+        "vi": "Nước cờ chờ bạn",
+        "en": "A move waiting for a friend"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc24",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc25",
+      "page": "stories",
+      "title": {
+        "vi": "Sông Cấm và bến",
+        "en": "The Cấm River and its landing"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc25",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "board"
+    },
+    {
+      "id": "so.stories.cc26",
+      "page": "stories",
+      "title": {
+        "vi": "Qua sông an toàn",
+        "en": "Crossing the river safely"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc26",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "board"
+    },
+    {
+      "id": "so.stories.cc27",
+      "page": "stories",
+      "title": {
+        "vi": "Áo phao vừa tay",
+        "en": "A life jacket within reach"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc27",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc28",
+      "page": "stories",
+      "title": {
+        "vi": "Mắt lưới lệch",
+        "en": "The uneven mesh"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc28",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc29",
+      "page": "stories",
+      "title": {
+        "vi": "Chỗ đặt cặp lồng",
+        "en": "A place for the lunch carrier"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc29",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc30",
+      "page": "stories",
+      "title": {
+        "vi": "Miếng gỗ chờ khô",
+        "en": "The plank left to dry"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc30",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc31",
+      "page": "stories",
+      "title": {
+        "vi": "Tấm giấy có đường kẻ",
+        "en": "The sheet with lines"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc31",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc32",
+      "page": "stories",
+      "title": {
+        "vi": "Chậu cây sát mép",
+        "en": "The pot by the edge"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc32",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc33",
+      "page": "stories",
+      "title": {
+        "vi": "Đường ray tới thành phố",
+        "en": "Rails into the city"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc33",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "board"
+    },
+    {
+      "id": "so.stories.cc34",
+      "page": "stories",
+      "title": {
+        "vi": "Túi hành lý có quai",
+        "en": "The bag with a handle"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc34",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc35",
+      "page": "stories",
+      "title": {
+        "vi": "Con đường tránh vội",
+        "en": "A route without rushing"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc35",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc36",
+      "page": "stories",
+      "title": {
+        "vi": "Chìa khoá trên quầy",
+        "en": "The key on the counter"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc36",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc37",
+      "page": "stories",
+      "title": {
+        "vi": "Khoảng nghỉ của người nghe",
+        "en": "A pause for listeners"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc37",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc38",
+      "page": "stories",
+      "title": {
+        "vi": "Giọt cuối trong phin",
+        "en": "The last drip"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc38",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc39",
+      "page": "stories",
+      "title": {
+        "vi": "Ổ khoá và mảnh vải",
+        "en": "The lock and the cloth"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc39",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc40",
+      "page": "stories",
+      "title": {
+        "vi": "Thành phố và cảng",
+        "en": "The city and its port"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc40",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "board"
+    },
+    {
+      "id": "so.stories.cc41",
+      "page": "stories",
+      "title": {
+        "vi": "Đôi găng vừa vặn",
+        "en": "Gloves that fit"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc41",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc42",
+      "page": "stories",
+      "title": {
+        "vi": "Lối đi cạnh cổng",
+        "en": "The path beside the gate"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc42",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc43",
+      "page": "stories",
+      "title": {
+        "vi": "Tín hiệu trước khi nâng",
+        "en": "A signal before lifting"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc43",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc44",
+      "page": "stories",
+      "title": {
+        "vi": "Nắp hộp cơm",
+        "en": "The lunchbox lid"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc44",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc45",
+      "page": "stories",
+      "title": {
+        "vi": "Bảng việc đã xoá",
+        "en": "The wiped work board"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc45",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc46",
+      "page": "stories",
+      "title": {
+        "vi": "Bóng cần cẩu cuối buổi",
+        "en": "A crane shadow at day’s end"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc46",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc47",
+      "page": "stories",
+      "title": {
+        "vi": "Đình và chùa trong phố",
+        "en": "A communal house and pagoda"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc47",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "board"
+    },
+    {
+      "id": "so.stories.cc48",
+      "page": "stories",
+      "title": {
+        "vi": "Góc nem chưa kín",
+        "en": "The roll with an open corner"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc48",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc49",
+      "page": "stories",
+      "title": {
+        "vi": "Bậc cửa cần thông",
+        "en": "Keeping the entrance clear"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc49",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc50",
+      "page": "stories",
+      "title": {
+        "vi": "Nút buộc trên cánh",
+        "en": "A knot on the wing"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc50",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc51",
+      "page": "stories",
+      "title": {
+        "vi": "Tờ giấy thiếu góc",
+        "en": "The note missing a corner"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc51",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc52",
+      "page": "stories",
+      "title": {
+        "vi": "Gói xôi còn ấm",
+        "en": "A warm sticky-rice parcel"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc52",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc53",
+      "page": "stories",
+      "title": {
+        "vi": "Nhịp bước dưới hàng cây",
+        "en": "Steps beneath the trees"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc53",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc54",
+      "page": "stories",
+      "title": {
+        "vi": "Một khu phố quanh bệnh viện",
+        "en": "A neighborhood around a hospital"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc54",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "board"
+    },
+    {
+      "id": "so.stories.cc55",
+      "page": "stories",
+      "title": {
+        "vi": "Bát canh được san",
+        "en": "The soup shared out"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc55",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc56",
+      "page": "stories",
+      "title": {
+        "vi": "Ly nước sau ca",
+        "en": "Water after a shift"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc56",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc57",
+      "page": "stories",
+      "title": {
+        "vi": "Bảng tin ngay ngắn",
+        "en": "A tidy notice board"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc57",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc58",
+      "page": "stories",
+      "title": {
+        "vi": "Bóng đèn chưa sáng",
+        "en": "The light that stayed dark"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc58",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc59",
+      "page": "stories",
+      "title": {
+        "vi": "Bó rau được buộc lại",
+        "en": "The retied greens"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc59",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.stories.cc60",
+      "page": "stories",
+      "title": {
+        "vi": "Cánh cửa lồng để hé",
+        "en": "The open cage door"
+      },
+      "interimFile": "content/v2/so/chuyen_cu.json",
+      "interimId": "cc60",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "npc_than"
+    },
+    {
+      "id": "so.am_thuc.mon01",
+      "page": "am_thuc",
+      "title": {
+        "vi": "Món phố: Bánh đa cua",
+        "en": "Street food: Crab rice-noodle soup"
+      },
+      "interimFile": "content/v2/so/am_thuc.json",
+      "interimId": "mon01",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.am_thuc.mon02",
+      "page": "am_thuc",
+      "title": {
+        "vi": "Món phố: Nem cua bể",
+        "en": "Street food: Crab spring rolls"
+      },
+      "interimFile": "content/v2/so/am_thuc.json",
+      "interimId": "mon02",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.am_thuc.mon03",
+      "page": "am_thuc",
+      "title": {
+        "vi": "Món phố: Bánh mì que",
+        "en": "Street food: Slender filled breadsticks"
+      },
+      "interimFile": "content/v2/so/am_thuc.json",
+      "interimId": "mon03",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.am_thuc.mon04",
+      "page": "am_thuc",
+      "title": {
+        "vi": "Món phố: Bún cá cay",
+        "en": "Street food: Spicy fish noodle soup"
+      },
+      "interimFile": "content/v2/so/am_thuc.json",
+      "interimId": "mon04",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.am_thuc.mon05",
+      "page": "am_thuc",
+      "title": {
+        "vi": "Món phố: Trà đá",
+        "en": "Street food: Iced tea"
+      },
+      "interimFile": "content/v2/so/am_thuc.json",
+      "interimId": "mon05",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.am_thuc.mon06",
+      "page": "am_thuc",
+      "title": {
+        "vi": "Món phố: Cà phê phin",
+        "en": "Street food: Filter-drip coffee"
+      },
+      "interimFile": "content/v2/so/am_thuc.json",
+      "interimId": "mon06",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.am_thuc.mon07",
+      "page": "am_thuc",
+      "title": {
+        "vi": "Món phố: Bạc xỉu",
+        "en": "Street food: Milk-forward coffee"
+      },
+      "interimFile": "content/v2/so/am_thuc.json",
+      "interimId": "mon07",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.am_thuc.mon08",
+      "page": "am_thuc",
+      "title": {
+        "vi": "Món phố: Cà phê muối",
+        "en": "Street food: Salted cream coffee"
+      },
+      "interimFile": "content/v2/so/am_thuc.json",
+      "interimId": "mon08",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.am_thuc.mon09",
+      "page": "am_thuc",
+      "title": {
+        "vi": "Món phố: Xôi sáng",
+        "en": "Street food: Morning sticky rice"
+      },
+      "interimFile": "content/v2/so/am_thuc.json",
+      "interimId": "mon09",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.am_thuc.mon10",
+      "page": "am_thuc",
+      "title": {
+        "vi": "Món phố: Cơm bến sông",
+        "en": "Street food: Riverside meal"
+      },
+      "interimFile": "content/v2/so/am_thuc.json",
+      "interimId": "mon10",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.am_thuc.mon11",
+      "page": "am_thuc",
+      "title": {
+        "vi": "Món phố: Cơm ca cảng",
+        "en": "Street food: Port shift meal"
+      },
+      "interimFile": "content/v2/so/am_thuc.json",
+      "interimId": "mon11",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.am_thuc.mon12",
+      "page": "am_thuc",
+      "title": {
+        "vi": "Món phố: Cơm bình dân",
+        "en": "Street food: Everyday rice plate"
+      },
+      "interimFile": "content/v2/so/am_thuc.json",
+      "interimId": "mon12",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.am_thuc.mon13",
+      "page": "am_thuc",
+      "title": {
+        "vi": "Món phố: Bánh cuốn",
+        "en": "Street food: Steamed rice rolls"
+      },
+      "interimFile": "content/v2/so/am_thuc.json",
+      "interimId": "mon13",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.am_thuc.mon14",
+      "page": "am_thuc",
+      "title": {
+        "vi": "Món phố: Bún riêu",
+        "en": "Street food: Crab and tomato noodle soup"
+      },
+      "interimFile": "content/v2/so/am_thuc.json",
+      "interimId": "mon14",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.am_thuc.mon15",
+      "page": "am_thuc",
+      "title": {
+        "vi": "Món phố: Bún ốc",
+        "en": "Street food: Snail noodle soup"
+      },
+      "interimFile": "content/v2/so/am_thuc.json",
+      "interimId": "mon15",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.am_thuc.mon16",
+      "page": "am_thuc",
+      "title": {
+        "vi": "Món phố: Phở bò",
+        "en": "Street food: Beef noodle soup"
+      },
+      "interimFile": "content/v2/so/am_thuc.json",
+      "interimId": "mon16",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.am_thuc.mon17",
+      "page": "am_thuc",
+      "title": {
+        "vi": "Món phố: Phở gà",
+        "en": "Street food: Chicken noodle soup"
+      },
+      "interimFile": "content/v2/so/am_thuc.json",
+      "interimId": "mon17",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.am_thuc.mon18",
+      "page": "am_thuc",
+      "title": {
+        "vi": "Món phố: Bánh đa trộn",
+        "en": "Street food: Mixed rice noodles"
+      },
+      "interimFile": "content/v2/so/am_thuc.json",
+      "interimId": "mon18",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.am_thuc.mon19",
+      "page": "am_thuc",
+      "title": {
+        "vi": "Món phố: Bún chả",
+        "en": "Street food: Grilled pork with rice noodles"
+      },
+      "interimFile": "content/v2/so/am_thuc.json",
+      "interimId": "mon19",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.am_thuc.mon20",
+      "page": "am_thuc",
+      "title": {
+        "vi": "Món phố: Bún đậu",
+        "en": "Street food: Rice noodles with tofu"
+      },
+      "interimFile": "content/v2/so/am_thuc.json",
+      "interimId": "mon20",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.am_thuc.mon21",
+      "page": "am_thuc",
+      "title": {
+        "vi": "Món phố: Bánh bèo Hải Phòng",
+        "en": "Street food: Hải Phòng steamed rice cakes"
+      },
+      "interimFile": "content/v2/so/am_thuc.json",
+      "interimId": "mon21",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.am_thuc.mon22",
+      "page": "am_thuc",
+      "title": {
+        "vi": "Món phố: Sủi dìn",
+        "en": "Street food: Ginger syrup rice balls"
+      },
+      "interimFile": "content/v2/so/am_thuc.json",
+      "interimId": "mon22",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.am_thuc.mon23",
+      "page": "am_thuc",
+      "title": {
+        "vi": "Món phố: Chè đỗ đen",
+        "en": "Street food: Black bean sweet soup"
+      },
+      "interimFile": "content/v2/so/am_thuc.json",
+      "interimId": "mon23",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.am_thuc.mon24",
+      "page": "am_thuc",
+      "title": {
+        "vi": "Món phố: Chè đỗ xanh",
+        "en": "Street food: Mung bean sweet soup"
+      },
+      "interimFile": "content/v2/so/am_thuc.json",
+      "interimId": "mon24",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.am_thuc.mon25",
+      "page": "am_thuc",
+      "title": {
+        "vi": "Món phố: Bánh đúc lạc",
+        "en": "Street food: Peanut rice-flour cake"
+      },
+      "interimFile": "content/v2/so/am_thuc.json",
+      "interimId": "mon25",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.am_thuc.mon26",
+      "page": "am_thuc",
+      "title": {
+        "vi": "Món phố: Bánh rán nhân đỗ",
+        "en": "Street food: Fried mung bean cakes"
+      },
+      "interimFile": "content/v2/so/am_thuc.json",
+      "interimId": "mon26",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.am_thuc.mon27",
+      "page": "am_thuc",
+      "title": {
+        "vi": "Món phố: Cháo cá",
+        "en": "Street food: Fish rice porridge"
+      },
+      "interimFile": "content/v2/so/am_thuc.json",
+      "interimId": "mon27",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.am_thuc.mon28",
+      "page": "am_thuc",
+      "title": {
+        "vi": "Món phố: Cháo sườn",
+        "en": "Street food: Pork rib rice porridge"
+      },
+      "interimFile": "content/v2/so/am_thuc.json",
+      "interimId": "mon28",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.am_thuc.mon29",
+      "page": "am_thuc",
+      "title": {
+        "vi": "Món phố: Bánh gối",
+        "en": "Street food: Fried savory pastries"
+      },
+      "interimFile": "content/v2/so/am_thuc.json",
+      "interimId": "mon29",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.am_thuc.mon30",
+      "page": "am_thuc",
+      "title": {
+        "vi": "Món phố: Miến gà",
+        "en": "Street food: Chicken glass noodle soup"
+      },
+      "interimFile": "content/v2/so/am_thuc.json",
+      "interimId": "mon30",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.ca.ca01",
+      "page": "ca",
+      "title": {
+        "vi": "Dáng bạc cửa sông",
+        "en": "Silver at the river mouth"
+      },
+      "interimFile": "content/v2/so/ca.json",
+      "interimId": "ca01",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "fish"
+    },
+    {
+      "id": "so.ca.ca02",
+      "page": "ca",
+      "title": {
+        "vi": "Vệt vây gần bờ",
+        "en": "A fin beside the bank"
+      },
+      "interimFile": "content/v2/so/ca.json",
+      "interimId": "ca02",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "fish"
+    },
+    {
+      "id": "so.ca.ca03",
+      "page": "ca",
+      "title": {
+        "vi": "Vảy chép dưới nước",
+        "en": "Carp scales underwater"
+      },
+      "interimFile": "content/v2/so/ca.json",
+      "interimId": "ca03",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "fish"
+    },
+    {
+      "id": "so.ca.ca04",
+      "page": "ca",
+      "title": {
+        "vi": "Bóng nhỏ đáy sông",
+        "en": "A small shadow on the riverbed"
+      },
+      "interimFile": "content/v2/so/ca.json",
+      "interimId": "ca04",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "fish"
+    },
+    {
+      "id": "so.ca.ca05",
+      "page": "ca",
+      "title": {
+        "vi": "Chiếc vây dựng",
+        "en": "The raised fin"
+      },
+      "interimFile": "content/v2/so/ca.json",
+      "interimId": "ca05",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "fish"
+    },
+    {
+      "id": "so.ca.ca06",
+      "page": "ca",
+      "title": {
+        "vi": "Ngọn cỏ ven nước",
+        "en": "Grass by the water"
+      },
+      "interimFile": "content/v2/so/ca.json",
+      "interimId": "ca06",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "fish"
+    },
+    {
+      "id": "so.ca.ca07",
+      "page": "ca",
+      "title": {
+        "vi": "Lưng xám mặt nước",
+        "en": "A gray back near the surface"
+      },
+      "interimFile": "content/v2/so/ca.json",
+      "interimId": "ca07",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "fish"
+    },
+    {
+      "id": "so.ca.ca08",
+      "page": "ca",
+      "title": {
+        "vi": "Vệt loang của cá mè",
+        "en": "The mottled carp"
+      },
+      "interimFile": "content/v2/so/ca.json",
+      "interimId": "ca08",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "fish"
+    },
+    {
+      "id": "so.ca.ca09",
+      "page": "ca",
+      "title": {
+        "vi": "Hàng vảy trôi",
+        "en": "The scales of a mud carp"
+      },
+      "interimFile": "content/v2/so/ca.json",
+      "interimId": "ca09",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "fish"
+    },
+    {
+      "id": "so.ca.ca10",
+      "page": "ca",
+      "title": {
+        "vi": "Râu cá dưới bóng râm",
+        "en": "Whiskers in the shade"
+      },
+      "interimFile": "content/v2/so/ca.json",
+      "interimId": "ca10",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "fish"
+    },
+    {
+      "id": "so.ca.ca11",
+      "page": "ca",
+      "title": {
+        "vi": "Dáng dài trong lau",
+        "en": "A long shape among the reeds"
+      },
+      "interimFile": "content/v2/so/ca.json",
+      "interimId": "ca11",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "fish"
+    },
+    {
+      "id": "so.ca.ca12",
+      "page": "ca",
+      "title": {
+        "vi": "Vảy nhỏ ánh đồng",
+        "en": "Small coppery scales"
+      },
+      "interimFile": "content/v2/so/ca.json",
+      "interimId": "ca12",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "fish"
+    },
+    {
+      "id": "so.ca.ca13",
+      "page": "ca",
+      "title": {
+        "vi": "Bóng tròn lướt qua",
+        "en": "A rounded flash"
+      },
+      "interimFile": "content/v2/so/ca.json",
+      "interimId": "ca13",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "fish"
+    },
+    {
+      "id": "so.ca.ca14",
+      "page": "ca",
+      "title": {
+        "vi": "Vệt sáng trên mặt hồ",
+        "en": "A flash across the lake"
+      },
+      "interimFile": "content/v2/so/ca.json",
+      "interimId": "ca14",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "fish"
+    },
+    {
+      "id": "so.ca.ca15",
+      "page": "ca",
+      "title": {
+        "vi": "Dáng nhỏ dưới bùn",
+        "en": "A small shape in the mud"
+      },
+      "interimFile": "content/v2/so/ca.json",
+      "interimId": "ca15",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "fish"
+    },
+    {
+      "id": "so.ca.ca16",
+      "page": "ca",
+      "title": {
+        "vi": "Vân trên mình cá",
+        "en": "Patterns on a fish"
+      },
+      "interimFile": "content/v2/so/ca.json",
+      "interimId": "ca16",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "fish"
+    },
+    {
+      "id": "so.dieu.dk01",
+      "page": "dieu",
+      "title": {
+        "vi": "Cánh én đón gió",
+        "en": "A swallow wing meets the wind"
+      },
+      "interimFile": "content/v2/so/dieu.json",
+      "interimId": "dk01",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "make"
+    },
+    {
+      "id": "so.dieu.dk02",
+      "page": "dieu",
+      "title": {
+        "vi": "Sắc phượng trên cao",
+        "en": "Flamboyant colors aloft"
+      },
+      "interimFile": "content/v2/so/dieu.json",
+      "interimId": "dk02",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.dieu.dk03",
+      "page": "dieu",
+      "title": {
+        "vi": "Ngôi sao màu nắng",
+        "en": "A sun-colored star"
+      },
+      "interimFile": "content/v2/so/dieu.json",
+      "interimId": "dk03",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "make"
+    },
+    {
+      "id": "so.dieu.dk04",
+      "page": "dieu",
+      "title": {
+        "vi": "Nếp giấy dòng sông",
+        "en": "River folds"
+      },
+      "interimFile": "content/v2/so/dieu.json",
+      "interimId": "dk04",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.dieu.dk05",
+      "page": "dieu",
+      "title": {
+        "vi": "Một vệt hoa đỏ",
+        "en": "A streak of red blossom"
+      },
+      "interimFile": "content/v2/so/dieu.json",
+      "interimId": "dk05",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "make"
+    },
+    {
+      "id": "so.dieu.dk06",
+      "page": "dieu",
+      "title": {
+        "vi": "Chiếc lá nghiêng",
+        "en": "The tilted leaf"
+      },
+      "interimFile": "content/v2/so/dieu.json",
+      "interimId": "dk06",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.dieu.dk07",
+      "page": "dieu",
+      "title": {
+        "vi": "Dải mây mỏng",
+        "en": "A thin band of cloud"
+      },
+      "interimFile": "content/v2/so/dieu.json",
+      "interimId": "dk07",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "make"
+    },
+    {
+      "id": "so.dieu.dk08",
+      "page": "dieu",
+      "title": {
+        "vi": "Khoang giấy nhỏ",
+        "en": "A little paper boat"
+      },
+      "interimFile": "content/v2/so/dieu.json",
+      "interimId": "dk08",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "buy"
+    },
+    {
+      "id": "so.dieu.dt01",
+      "page": "dieu",
+      "title": {
+        "vi": "Đón được luồng gió",
+        "en": "Catching the breeze"
+      },
+      "interimFile": "content/v2/so/dieu.json",
+      "interimId": "dt01",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "fly"
+    },
+    {
+      "id": "so.dieu.dt02",
+      "page": "dieu",
+      "title": {
+        "vi": "Nét bay êm",
+        "en": "A smooth flight"
+      },
+      "interimFile": "content/v2/so/dieu.json",
+      "interimId": "dt02",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "fly"
+    },
+    {
+      "id": "so.dieu.dt03",
+      "page": "dieu",
+      "title": {
+        "vi": "Lượn mà không vội",
+        "en": "An unhurried turn"
+      },
+      "interimFile": "content/v2/so/dieu.json",
+      "interimId": "dt03",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "fly"
+    },
+    {
+      "id": "so.dieu.dt04",
+      "page": "dieu",
+      "title": {
+        "vi": "Lắng nghe dây",
+        "en": "Listening to the line"
+      },
+      "interimFile": "content/v2/so/dieu.json",
+      "interimId": "dt04",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "fly"
+    },
+    {
+      "id": "so.dieu.dt05",
+      "page": "dieu",
+      "title": {
+        "vi": "Bay cùng bạn",
+        "en": "Flying with a friend"
+      },
+      "interimFile": "content/v2/so/dieu.json",
+      "interimId": "dt05",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "fly"
+    },
+    {
+      "id": "so.dieu.dt06",
+      "page": "dieu",
+      "title": {
+        "vi": "Gió chiều dịu",
+        "en": "A gentle afternoon wind"
+      },
+      "interimFile": "content/v2/so/dieu.json",
+      "interimId": "dt06",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "fly"
+    },
+    {
+      "id": "so.dieu.dt07",
+      "page": "dieu",
+      "title": {
+        "vi": "Đường đuôi thẳng",
+        "en": "A straight trail"
+      },
+      "interimFile": "content/v2/so/dieu.json",
+      "interimId": "dt07",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "fly"
+    },
+    {
+      "id": "so.dieu.dt08",
+      "page": "dieu",
+      "title": {
+        "vi": "Đổi dáng trên trời",
+        "en": "Different shapes in the sky"
+      },
+      "interimFile": "content/v2/so/dieu.json",
+      "interimId": "dt08",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "fly"
+    },
+    {
+      "id": "so.dieu.dt09",
+      "page": "dieu",
+      "title": {
+        "vi": "Thu dây gọn ghẽ",
+        "en": "Bringing the line home"
+      },
+      "interimFile": "content/v2/so/dieu.json",
+      "interimId": "dt09",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "fly"
+    },
+    {
+      "id": "so.dieu.dt10",
+      "page": "dieu",
+      "title": {
+        "vi": "Chọn khoảng trời thoáng",
+        "en": "Choosing open sky"
+      },
+      "interimFile": "content/v2/so/dieu.json",
+      "interimId": "dt10",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "fly"
+    },
+    {
+      "id": "so.rare.r01_thu_cu_that_lac",
+      "page": "rare",
+      "title": {
+        "vi": "Nếp gấp của lá thư",
+        "en": "The folds of a letter"
+      },
+      "interimFile": "content/v2/so/do_hiem.json",
+      "interimId": "r01_thu_cu_that_lac",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "side_story"
+    },
+    {
+      "id": "so.rare.r02_tem_buu_dien_cu",
+      "page": "rare",
+      "title": {
+        "vi": "Một góc phong bì",
+        "en": "A corner of an envelope"
+      },
+      "interimFile": "content/v2/so/do_hiem.json",
+      "interimId": "r02_tem_buu_dien_cu",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "job"
+    },
+    {
+      "id": "so.rare.r03_dong_ho_qua_quyt",
+      "page": "rare",
+      "title": {
+        "vi": "Mặt số trong lòng bàn tay",
+        "en": "A dial in the palm"
+      },
+      "interimFile": "content/v2/so/do_hiem.json",
+      "interimId": "r03_dong_ho_qua_quyt",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "side_story"
+    },
+    {
+      "id": "so.rare.r04_hai_do_cu",
+      "page": "rare",
+      "title": {
+        "vi": "Những nét tìm đường",
+        "en": "Lines for finding a way"
+      },
+      "interimFile": "content/v2/so/do_hiem.json",
+      "interimId": "r04_hai_do_cu",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "side_story"
+    },
+    {
+      "id": "so.rare.r05_chia_khoa_co",
+      "page": "rare",
+      "title": {
+        "vi": "Răng chìa đã mòn",
+        "en": "Worn key teeth"
+      },
+      "interimFile": "content/v2/so/do_hiem.json",
+      "interimId": "r05_chia_khoa_co",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "side_story"
+    },
+    {
+      "id": "so.rare.r06_ve_tau_cu",
+      "page": "rare",
+      "title": {
+        "vi": "Tấm vé gấp đôi",
+        "en": "The folded ticket"
+      },
+      "interimFile": "content/v2/so/do_hiem.json",
+      "interimId": "r06_ve_tau_cu",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "side_story"
+    },
+    {
+      "id": "so.rare.r07_quan_co_sut",
+      "page": "rare",
+      "title": {
+        "vi": "Một góc bàn cờ",
+        "en": "A corner of the board"
+      },
+      "interimFile": "content/v2/so/do_hiem.json",
+      "interimId": "r07_quan_co_sut",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "side_story"
+    },
+    {
+      "id": "so.rare.r08_anh_cuoi_den_trang",
+      "page": "rare",
+      "title": {
+        "vi": "Khung ảnh không lời",
+        "en": "A frame without words"
+      },
+      "interimFile": "content/v2/so/do_hiem.json",
+      "interimId": "r08_anh_cuoi_den_trang",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "side_story"
+    },
+    {
+      "id": "so.rare.r09_canh_hoa_ep",
+      "page": "rare",
+      "title": {
+        "vi": "Màu hoa còn lại",
+        "en": "The color a flower leaves"
+      },
+      "interimFile": "content/v2/so/do_hiem.json",
+      "interimId": "r09_canh_hoa_ep",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "side_story"
+    },
+    {
+      "id": "so.rare.r10_mo_neo_nho",
+      "page": "rare",
+      "title": {
+        "vi": "Mỏ neo trên giá",
+        "en": "An anchor on the shelf"
+      },
+      "interimFile": "content/v2/so/do_hiem.json",
+      "interimId": "r10_mo_neo_nho",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "job"
+    },
+    {
+      "id": "so.rare.r11_phao_luoi_go",
+      "page": "rare",
+      "title": {
+        "vi": "Mảnh gỗ theo lưới",
+        "en": "Wood that traveled with a net"
+      },
+      "interimFile": "content/v2/so/do_hiem.json",
+      "interimId": "r11_phao_luoi_go",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "side_story"
+    },
+    {
+      "id": "so.rare.r12_bua_dong_thuyen",
+      "page": "rare",
+      "title": {
+        "vi": "Cán búa của người thợ",
+        "en": "A craftsperson’s hammer handle"
+      },
+      "interimFile": "content/v2/so/do_hiem.json",
+      "interimId": "r12_bua_dong_thuyen",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "side_story"
+    },
+    {
+      "id": "so.rare.r13_the_cong_cang_cu",
+      "page": "rare",
+      "title": {
+        "vi": "Tấm thẻ đã nghỉ việc",
+        "en": "A retired access card"
+      },
+      "interimFile": "content/v2/so/do_hiem.json",
+      "interimId": "r13_the_cong_cang_cu",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "side_story"
+    },
+    {
+      "id": "so.rare.r14_moc_cau_mo_hinh",
+      "page": "rare",
+      "title": {
+        "vi": "Móc cẩu nằm gọn",
+        "en": "A crane hook in miniature"
+      },
+      "interimFile": "content/v2/so/do_hiem.json",
+      "interimId": "r14_moc_cau_mo_hinh",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "job"
+    },
+    {
+      "id": "so.rare.r15_kinh_han_cu",
+      "page": "rare",
+      "title": {
+        "vi": "Cặp kính của xưởng",
+        "en": "Goggles from the workshop"
+      },
+      "interimFile": "content/v2/so/do_hiem.json",
+      "interimId": "r15_kinh_han_cu",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "job"
+    },
+    {
+      "id": "so.rare.r16_cap_long_com_ca",
+      "page": "rare",
+      "title": {
+        "vi": "Bữa ăn mang theo",
+        "en": "A meal to carry"
+      },
+      "interimFile": "content/v2/so/do_hiem.json",
+      "interimId": "r16_cap_long_com_ca",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "side_story"
+    },
+    {
+      "id": "so.rare.r17_den_bao_cau_cang",
+      "page": "rare",
+      "title": {
+        "vi": "Ánh đèn ở cầu cảng",
+        "en": "A light at the quay"
+      },
+      "interimFile": "content/v2/so/do_hiem.json",
+      "interimId": "r17_den_bao_cau_cang",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "side_story"
+    },
+    {
+      "id": "so.rare.r18_khung_dieu_tre",
+      "page": "rare",
+      "title": {
+        "vi": "Những thanh tre cong",
+        "en": "Curved cane strips"
+      },
+      "interimFile": "content/v2/so/do_hiem.json",
+      "interimId": "r18_khung_dieu_tre",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "side_story"
+    },
+    {
+      "id": "so.rare.r19_dui_trong_le",
+      "page": "rare",
+      "title": {
+        "vi": "Thanh dùi bên đình",
+        "en": "A drumstick by the communal house"
+      },
+      "interimFile": "content/v2/so/do_hiem.json",
+      "interimId": "r19_dui_trong_le",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "side_story"
+    },
+    {
+      "id": "so.rare.r20_qua_cau_long_ga",
+      "page": "rare",
+      "title": {
+        "vi": "Chùm lông trong gió",
+        "en": "Feathers in the breeze"
+      },
+      "interimFile": "content/v2/so/do_hiem.json",
+      "interimId": "r20_qua_cau_long_ga",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "event"
+    },
+    {
+      "id": "so.rare.r21_so_chep_tay_bep",
+      "page": "rare",
+      "title": {
+        "vi": "Trang giấy cạnh bếp",
+        "en": "Pages beside the kitchen"
+      },
+      "interimFile": "content/v2/so/do_hiem.json",
+      "interimId": "r21_so_chep_tay_bep",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "side_story"
+    },
+    {
+      "id": "so.rare.r22_mam_go_ban_xoi",
+      "page": "rare",
+      "title": {
+        "vi": "Mặt mâm buổi sớm",
+        "en": "The morning tray"
+      },
+      "interimFile": "content/v2/so/do_hiem.json",
+      "interimId": "r22_mam_go_ban_xoi",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "side_story"
+    },
+    {
+      "id": "so.rare.r23_long_chim_tre",
+      "page": "rare",
+      "title": {
+        "vi": "Nan tre đan thưa",
+        "en": "Slender cane bars"
+      },
+      "interimFile": "content/v2/so/do_hiem.json",
+      "interimId": "r23_long_chim_tre",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "side_story"
+    },
+    {
+      "id": "so.rare.r24_dia_than_cu",
+      "page": "rare",
+      "title": {
+        "vi": "Vòng rãnh im lặng",
+        "en": "Silent grooves"
+      },
+      "interimFile": "content/v2/so/do_hiem.json",
+      "interimId": "r24_dia_than_cu",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "side_story"
+    },
+    {
+      "id": "so.rare.r25_chuong_xich_lo",
+      "page": "rare",
+      "title": {
+        "vi": "Tiếng chuông để nhớ",
+        "en": "A bell to remember"
+      },
+      "interimFile": "content/v2/so/do_hiem.json",
+      "interimId": "r25_chuong_xich_lo",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "side_story"
+    },
+    {
+      "id": "so.rare.r26_ve_xem_hat_cu",
+      "page": "rare",
+      "title": {
+        "vi": "Mẩu vé trước giờ diễn",
+        "en": "A ticket before the show"
+      },
+      "interimFile": "content/v2/so/do_hiem.json",
+      "interimId": "r26_ve_xem_hat_cu",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "side_story"
+    },
+    {
+      "id": "so.rare.r27_ban_do_ve_tay",
+      "page": "rare",
+      "title": {
+        "vi": "Nét bút qua phố",
+        "en": "A pen line through the streets"
+      },
+      "interimFile": "content/v2/so/do_hiem.json",
+      "interimId": "r27_ban_do_ve_tay",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "so"
+    },
+    {
+      "id": "so.rare.r28_bien_go_quan_cu",
+      "page": "rare",
+      "title": {
+        "vi": "Tấm biển chờ nét vẽ",
+        "en": "A sign awaiting a brush"
+      },
+      "interimFile": "content/v2/so/do_hiem.json",
+      "interimId": "r28_bien_go_quan_cu",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "side_story"
+    },
+    {
+      "id": "so.rare.r29_noi_dat_bep_phuong",
+      "page": "rare",
+      "title": {
+        "vi": "Chiếc nồi giữ hơi ấm",
+        "en": "The pot that holds warmth"
+      },
+      "interimFile": "content/v2/so/do_hiem.json",
+      "interimId": "r29_noi_dat_bep_phuong",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "side_story"
+    },
+    {
+      "id": "so.rare.r30_ngoi_mai_cu",
+      "page": "rare",
+      "title": {
+        "vi": "Màu ngói qua năm tháng",
+        "en": "A tile weathered by time"
+      },
+      "interimFile": "content/v2/so/do_hiem.json",
+      "interimId": "r30_ngoi_mai_cu",
+      "countsTowardProgress": true,
+      "owner": "G13d/G16",
+      "unlockKind": "side_story"
+    }
+  ],
+  "legacyProgressPolicy": {
+    "vi": "Giữ mọi dấu cũ; hai nguồn ảnh cùng địa điểm tính một mục. Tỷ lệ mỗi trang tối đa 100%; G16 hoàn thiện ánh xạ nội dung trước khi nối vào game.",
+    "en": "Preserve all legacy marks; photo evidence at the same venue counts once. Page progress is capped at 100%; G16 completes content correspondence before live integration."
+  }
+}

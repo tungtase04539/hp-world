@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "owner": "G0",
+  "schema": {
+    "rows": "array",
+    "positions": "array"
+  },
+  "rowOwners": {
+    "kinds": "G0",
+    "positions": "G15/D7",
+    "placementMaps": "D7/D2"
+  },
+  "rows": [
+    {
+      "id": "bench",
+      "name": {
+        "vi": "Ghế đá",
+        "en": "Bench"
+      },
+      "existingCount": 16,
+      "targetCount": 60,
+      "price": 0,
+      "effects": [
+        "needs.energyPerMinute.bench"
+      ]
+    },
+    {
+      "id": "tea_stall",
+      "name": {
+        "vi": "Quầy trà đá",
+        "en": "Iced tea stall"
+      },
+      "existingCount": 8,
+      "targetCount": 30,
+      "price": 3000,
+      "effects": [
+        "needs.teaEnergy"
+      ]
+    },
+    {
+      "id": "vending",
+      "name": {
+        "vi": "Máy bán nước",
+        "en": "Drink vending machine"
+      },
+      "targetCount": 20,
+      "priceBand": [
+        8000,
+        12000
+      ],
+      "effects": []
+    },
+    {
+      "id": "fuel",
+      "name": {
+        "vi": "Trạm xăng",
+        "en": "Fuel station"
+      },
+      "targetCount": 4,
+      "priceRef": "economy.living.fuelPerKm",
+      "effects": []
+    },
+    {
+      "id": "bus_stop",
+      "name": {
+        "vi": "Điểm xe buýt",
+        "en": "Bus stop"
+      },
+      "targetCount": 24,
+      "approximate": true,
+      "price": 7000,
+      "routeRef": "transit.routes",
+      "effects": []
+    },
+    {
+      "id": "ferry",
+      "name": {
+        "vi": "Đò Bến Bính",
+        "en": "Bến Bính ferry"
+      },
+      "targetCount": 1,
+      "price": 5000,
+      "routeRef": "transit.ferry",
+      "ownerReview": true,
+      "effects": []
+    },
+    {
+      "id": "public_tap",
+      "name": {
+        "vi": "Vòi nước công cộng",
+        "en": "Public water tap"
+      },
+      "targetCount": 10,
+      "price": 0,
+      "effects": []
+    },
+    {
+      "id": "ward_board",
+      "name": {
+        "vi": "Bảng tin phường",
+        "en": "Ward noticeboard"
+      },
+      "targetCount": 8,
+      "perZone": 1,
+      "price": 0,
+      "effects": []
+    },
+    {
+      "id": "chess_table",
+      "name": {
+        "vi": "Bàn cờ tướng",
+        "en": "Xiangqi table"
+      },
+      "additionalCount": 2,
+      "price": 0,
+      "effects": []
+    },
+    {
+      "id": "court",
+      "name": {
+        "vi": "Sân đá cầu",
+        "en": "Shuttlecock court"
+      },
+      "additionalCount": 1,
+      "price": 0,
+      "effects": []
+    }
+  ],
+  "positions": []
+}

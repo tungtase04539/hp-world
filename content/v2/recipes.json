@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "owner": "G0",
+  "schema": {
+    "ingredientFractionRef": "string",
+    "rows": "array",
+    "remainingRows": "array"
+  },
+  "rowOwners": {
+    "seedCostRules": "G0",
+    "ingredients": "G4",
+    "steps": "G4",
+    "remainingRows": "G4"
+  },
+  "ingredientFractionRef": "shops.ingredientsFraction",
+  "rows": [
+    {
+      "id": "recipe_banh_da_cua",
+      "foodId": "banh_da_cua",
+      "jobId": "banh_da_cua",
+      "salePrice": 15000,
+      "ingredientCost": 5250,
+      "ingredientFractionRef": "shops.ingredientsFraction",
+      "learnEntry": "so.am_thuc.mon01",
+      "ingredients": [],
+      "steps": [],
+      "owner": "G4"
+    },
+    {
+      "id": "recipe_nem_cua_be",
+      "foodId": "nem_cua_be",
+      "jobId": "nem_cua_be",
+      "salePrice": 15000,
+      "ingredientCost": 5250,
+      "ingredientFractionRef": "shops.ingredientsFraction",
+      "learnEntry": "so.am_thuc.mon02",
+      "ingredients": [],
+      "steps": [],
+      "owner": "G4"
+    },
+    {
+      "id": "recipe_banh_mi_que",
+      "foodId": "banh_mi_que",
+      "jobId": "banh_mi_que",
+      "salePrice": 5000,
+      "ingredientCost": 1750,
+      "ingredientFractionRef": "shops.ingredientsFraction",
+      "learnEntry": "so.am_thuc.mon03",
+      "ingredients": [],
+      "steps": [],
+      "owner": "G4"
+    },
+    {
+      "id": "recipe_bun_ca_cay",
+      "foodId": "bun_ca_cay",
+      "jobId": "phu_bep",
+      "salePrice": 15000,
+      "ingredientCost": 5250,
+      "ingredientFractionRef": "shops.ingredientsFraction",
+      "learnEntry": "so.am_thuc.mon04",
+      "ingredients": [],
+      "steps": [],
+      "owner": "G4"
+    },
+    {
+      "id": "recipe_tra_da",
+      "foodId": "tra_da",
+      "jobId": "tra_da",
+      "salePrice": 3000,
+      "ingredientCost": 1050,
+      "ingredientFractionRef": "shops.ingredientsFraction",
+      "learnEntry": "so.am_thuc.mon05",
+      "ingredients": [],
+      "steps": [],
+      "owner": "G4"
+    },
+    {
+      "id": "recipe_ca_phe",
+      "foodId": "ca_phe",
+      "jobId": "ca_phe",
+      "salePrice": 15000,
+      "ingredientCost": 5250,
+      "ingredientFractionRef": "shops.ingredientsFraction",
+      "learnEntry": "so.am_thuc.mon06",
+      "ingredients": [],
+      "steps": [],
+      "owner": "G4"
+    },
+    {
+      "id": "recipe_bac_xiu",
+      "foodId": "bac_xiu",
+      "jobId": "ca_phe",
+      "salePrice": 15000,
+      "ingredientCost": 5250,
+      "ingredientFractionRef": "shops.ingredientsFraction",
+      "learnEntry": "so.am_thuc.mon07",
+      "ingredients": [],
+      "steps": [],
+      "owner": "G4"
+    },
+    {
+      "id": "recipe_ca_phe_muoi",
+      "foodId": "ca_phe_muoi",
+      "jobId": "ca_phe",
+      "salePrice": 15000,
+      "ingredientCost": 5250,
+      "ingredientFractionRef": "shops.ingredientsFraction",
+      "learnEntry": "so.am_thuc.mon08",
+      "ingredients": [],
+      "steps": [],
+      "owner": "G4"
+    }
+  ],
+  "remainingRows": []
+}

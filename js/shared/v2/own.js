@@ -190,3 +190,53 @@ export const passiveCap = ruleFunction((table, account, day) => {
   for(const vehicle of account.fleet) if(vehicle.npcDriver===true && vehicle.active!==false) cap+=table.fleet.rows.find(r=>r.id===vehicle.kind)?.passivePerDay||0;
   return integer(cap) ? Math.min(table.shops.passiveTotal,cap) : 0;
 });
+
+/** Additive preflight for authority/solo adapters; does not change S1 reducers. */
+export const validateOwnershipState = ruleFunction(state => {
+  if (!validState(state) || typeof state.solo !== 'boolean' || typeof state.N3_requireOpenDay !== 'boolean' ||
+    !Array.isArray(state.mail) || !state.lastInactivity) return ruleError('invalid_state');
+  for (const [id,a] of Object.entries(state.accounts)) {
+    if (!idOk(id) || !a || !integer(a.wallet) || a.wallet>state.rules.economy.walletCap ||
+      !Array.isArray(a.storage) || a.pendingCredit!==undefined&&!integer(a.pendingCredit) ||
+      a.lastPlayedDay!==undefined&&dayIndex(a.lastPlayedDay)===null) return ruleError('invalid_account');
+  }
+  for (const [id,l] of Object.entries(state.lots)) {
+    if (!l || id!==l.id || !lotOk(id) || !['front','stall','cart','hq'].includes(l.kind) ||
+      !integer(l.till) || !integer(l.purchasePrice) || !Array.isArray(l.stock) || !Array.isArray(l.decor) ||
+      typeof l.open!=='boolean' || l.holder!==null&&!Object.hasOwn(state.accounts,l.holder) ||
+      l.holder!==null&&!['buy','rent'].includes(l.hold)) return ruleError('invalid_lot');
+  }
+  for (const [zone,q] of Object.entries(state.queues)) {
+    if (!queueKind(state,zone) || !Array.isArray(q) || new Set(q.map(e=>e?.accountId)).size!==q.length ||
+      q.some(e=>!e || !Object.hasOwn(state.accounts,e.accountId) || !idOk(e.deviceId) || !Number.isFinite(e.joinedAt))) return ruleError('invalid_queue');
+  }
+  for (const [id,o] of Object.entries(state.offers)) {
+    if (!o || id!==o.lotId || !Object.hasOwn(state.lots,id) || !Object.hasOwn(state.accounts,o.accountId) ||
+      !Number.isFinite(o.offeredAt) || !Number.isFinite(o.expiresAt) || o.expiresAt<=o.offeredAt ||
+      !state.queues[o.zone]?.some(e=>e.accountId===o.accountId)) return ruleError('invalid_offer');
+  }
+  if (state.ledger.some(e=>!e || typeof e.key!=='string' || !Number.isSafeInteger(e.amount) ||
+    !Object.hasOwn(state.accounts,e.accountId))) return ruleError('invalid_ledger');
+  return true;
+});
+
+/** GDD 6.4: choose an affordable rental, then close a shop whose daily fee cannot be paid.
+ * A quote only: the host records it once per qualifying VN day; inventory is never removed.
+ */
+export const livingFallback = ruleFunction((houses,{wallet,houseId,hold='rent',playedDays=0,minutes=0,shopCost=0}={}) => {
+  if (!integer(wallet) || !integer(shopCost) || !integer(playedDays) || !Number.isFinite(minutes) || minutes<0 ||
+    !Array.isArray(houses?.rows) || !houses.rows.some(r=>r.id===houseId) || !['buy','rent'].includes(hold)) return ruleError('invalid_living');
+  let id=houseId, cost=houseDailyCost(houses,id,{hold,playedDays,minutes});
+  if (!integer(cost)) return ruleError('invalid_living');
+  if (cost>wallet && hold==='rent') {
+    const candidates=houses.rows.filter(r=>integer(r.rentPerPlayedDay)&&r.rentPerPlayedDay<cost)
+      .map(r=>({id:r.id,cost:houseDailyCost(houses,r.id,{hold:'rent',playedDays,minutes})}))
+      .filter(r=>integer(r.cost)&&r.cost<=wallet).sort((a,b)=>b.cost-a.cost);
+    if (!candidates.length) return ruleError('missing_safety_net');
+    ({id,cost}=candidates[0]);
+  }
+  // Purchased housing is retained; an unpaid utility charge creates no debt.
+  const housePaid=Math.min(wallet,cost), left=wallet-housePaid;
+  const shopOpen=left>=shopCost, shopPaid=shopOpen?shopCost:0;
+  return freezeData({wallet:left-shopPaid,houseId:id,hold,housePaid,shopPaid,shopOpen,downgraded:id!==houseId});
+});

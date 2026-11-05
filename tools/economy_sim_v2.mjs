@@ -86,7 +86,7 @@ function ladder(t,p,queued,horizon=120) {
   }
   return {totalCost:items.reduce((s,i)=>s+i.cost,0),items,finishDay,eligibilityDay,day120,minimum:round(minimum),fallbacks,totals:Object.fromEntries(Object.entries(totals).map(([k,v])=>[k,round(v)])),passiveRatio:round(totals.passive/totals.active),livingRatio:round(totals.living/totals.active),daily,purchased};
 }
-function queueSim(t,results,seed) {
+export function queueSim(t,results,seed,{observe}={}) {
   const sim=t.shops.simulation,random=rng(seed),zones=Object.keys(t.shops.counts.frontsByZone),players=[],queues=Object.fromEntries(zones.map(z=>[z,[]])),lots=[],waits=[],declines=[];
   for(const zone of zones)for(let n=0;n<t.shops.counts.frontsByZone[zone];n++)lots.push({id:`lot.${zone}.sim_${n}`,zone,holder:null,offer:null,absentFrom:null});
   for(let i=0;i<sim.queuePlayers;i++) {
@@ -98,33 +98,36 @@ function queueSim(t,results,seed) {
   const fail=msg=>{throw Error('queue_invariant:'+msg);};
   const back=(lot,day,reason)=>{const offer=lot.offer,q=queues[lot.zone],i=q.indexOf(offer.player);if(i<0)fail('missing_decliner');q.splice(i,1);q.push(offer.player);if(q.at(-1)!==offer.player)fail('decliner_not_back');declines.push({day,zone:lot.zone,reason});lot.offer=null;};
   for(let day=1;day<=sim.queueDays;day++) {
-    for(const p of players)if(p.eligible===day){p.joined=day;for(const z of p.zones)queues[z].push(p);}
+    const actions=[];
+    for(const p of players)if(p.eligible===day){p.joined=day;for(const z of p.zones){queues[z].push(p);actions.push({kind:'join',account:p.id,zone:z});}}
     for(const lot of lots)if(lot.holder) {
       const p=lot.holder,prob=1-(1-sim.absenceProbability14Days[p.profile])**(1/14);
       if(lot.absentFrom===null&&random()<prob)lot.absentFrom=day;
-      if(lot.absentFrom!==null&&day-lot.absentFrom>=14){p.holder=null;lot.holder=null;lot.absentFrom=null;}
+      if(lot.absentFrom!==null&&day-lot.absentFrom>=14){actions.push({kind:'release',account:p.id,lot:lot.id});p.holder=null;lot.holder=null;lot.absentFrom=null;}
     }
     for(const lot of lots)if(lot.offer) {
-      if(day>=lot.offer.expires){expired++;back(lot,day,'expired');}
+      if(day>=lot.offer.expires){actions.push({kind:'decline',account:lot.offer.player.id,lot:lot.id});expired++;back(lot,day,'expired');}
       else if(day>=lot.offer.respondAt) {
         const p=lot.offer.player;
         if(random()<sim.acceptance) {
+          actions.push({kind:'accept',account:p.id,lot:lot.id});
           if(p.holder)fail('second_front');p.holder=lot.id;lot.holder=p;
           waits.push({zone:lot.zone,days:day-p.joined});p.obtained=true;accepted++;
           for(const z of zones)queues[z]=queues[z].filter(q=>q!==p);
           for(const other of lots)if(other.offer?.player===p)other.offer=null;
-        }else back(lot,day,'declined');
+        }else {actions.push({kind:'decline',account:p.id,lot:lot.id});back(lot,day,'declined');}
       }
     }
     for(const lot of lots)if(!lot.holder&&!lot.offer) {
       const p=queues[lot.zone].find(p=>!p.holder&&!lots.some(l=>l.offer?.player===p));
-      if(p)lot.offer={player:p,start:day,expires:day+3,respondAt:day+1+Math.floor(random()*4)};
+      if(p){lot.offer={player:p,start:day,expires:day+3,respondAt:day+1+Math.floor(random()*4)};actions.push({kind:'offer',lot:lot.id});}
     }
     const held=lots.filter(l=>l.holder).map(l=>l.holder.id);
     if(new Set(held).size!==held.length)fail('duplicate_holder');
     for(const lot of lots)if(lot.offer&&(day>=lot.offer.expires||lot.offer.expires-lot.offer.start!==3))fail('offer_expiry');
     for(const z of zones)if(new Set(queues[z].map(p=>p.id)).size!==queues[z].length)fail('duplicate_queue');
     checks++;
+    if(observe)observe({day,actions,queues:Object.fromEntries(zones.map(z=>[z,queues[z].map(p=>p.id)])),lots:lots.map(l=>({id:l.id,holder:l.holder?.id??null,offer:l.offer?{accountId:l.offer.player.id,offeredDay:l.offer.start,expiresDay:l.offer.expires}:null}))});
   }
   const stats=values=>{const a=values.sort((a,b)=>a-b);return {served:a.length,mean:a.length?round(a.reduce((x,y)=>x+y,0)/a.length):null,median:a.length?a[Math.floor((a.length-1)/2)]:null,p90:a.length?a[Math.ceil(a.length*.9)-1]:null};};
   return {players:players.length,fronts:lots.length,days:sim.queueDays,checks,accepted,expired,declines:declines.length,overall:stats(waits.map(w=>w.days)),zones:Object.fromEntries(zones.map(z=>[z,stats(waits.filter(w=>w.zone===z).map(w=>w.days))])),unserved:players.filter(p=>!p.obtained).length,stillWaiting:players.filter(p=>p.joined!==null&&!p.obtained).length,assumptions:{mix:sim.profileMix,absenceProbability14Days:sim.absenceProbability14Days,acceptance:sim.acceptance,responseDelayDays:[1,4],rejoinAfterReclaim:false},pass:true};
