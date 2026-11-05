@@ -1,0 +1,446 @@
+{
+  "schema": "hp.gfx.kitvariant/1",
+  "family": "fr_shop",
+  "familyNo": 2,
+  "source": {
+    "file": "fr_shop.json",
+    "sha256": "875d5e5c3637d28f1abc431abc7d30d81e1aa38b82ee48d509f7e34b3bda0459"
+  },
+  "generated": true,
+  "rngMode": "seq",
+  "params": {
+    "floors": {
+      "type": "choice",
+      "values": [
+        1,
+        2,
+        3
+      ],
+      "weights": [
+        0.08,
+        0.55,
+        0.37
+      ]
+    },
+    "groundH": {
+      "type": "range",
+      "min": 4,
+      "max": 4.8,
+      "mode": 4.3,
+      "q": 0.1,
+      "sig": false
+    },
+    "storeyH": {
+      "type": "range",
+      "min": 3.6,
+      "max": 4.2,
+      "mode": 3.8,
+      "q": 0.1,
+      "sig": false
+    },
+    "bayW": {
+      "type": "range",
+      "min": 3.4,
+      "max": 4.3,
+      "mode": 3.8,
+      "q": 0.1,
+      "sigBucket": 0.3
+    },
+    "groundUse": {
+      "type": "choice",
+      "values": [
+        "shop",
+        "home",
+        "cafe",
+        "vacant"
+      ],
+      "weights": [
+        0.5,
+        0.25,
+        0.15,
+        0.1
+      ]
+    },
+    "groundArch": {
+      "type": "choice",
+      "values": [
+        "flat_lintel",
+        "segmental",
+        "round"
+      ],
+      "weights": [
+        0.4,
+        0.4,
+        0.2
+      ]
+    },
+    "front": {
+      "type": "choice",
+      "values": [
+        "wood_green",
+        "arch_shutter",
+        "open"
+      ],
+      "weights": [
+        0.35,
+        0.35,
+        0.3
+      ],
+      "tex": {
+        "wood_green": "fs_front_wood_green",
+        "arch_shutter": "fs_front_arch_shutter",
+        "open": "fs_front_open"
+      }
+    },
+    "paint": {
+      "type": "choice",
+      "values": [
+        "p.fr_yellow",
+        "p.fr_yellow_aged",
+        "p.fr_peel",
+        "p.fr_cream",
+        "p.fr_ochre",
+        "p.fr_greyblue"
+      ],
+      "weights": [
+        0.25,
+        0.25,
+        0.1,
+        0.18,
+        0.12,
+        0.1
+      ]
+    },
+    "trimSet": {
+      "type": "choice",
+      "values": [
+        "fs_trim_a",
+        "fs_trim_b",
+        "fs_trim_c"
+      ],
+      "weights": [
+        0.45,
+        0.3,
+        0.25
+      ]
+    },
+    "hueJit": {
+      "type": "range",
+      "min": -6,
+      "max": 6,
+      "mode": 0,
+      "q": 1,
+      "sigBucket": 4
+    },
+    "valJit": {
+      "type": "range",
+      "min": -0.08,
+      "max": 0.08,
+      "mode": 0,
+      "q": 0.01,
+      "sigBucket": 0.05
+    },
+    "age": {
+      "type": "choice",
+      "values": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "weights": [
+        0.05,
+        0.3,
+        0.45,
+        0.2
+      ]
+    },
+    "shutter": {
+      "type": "choice",
+      "values": [
+        "green",
+        "bluegrey",
+        "brown",
+        "mint"
+      ],
+      "weights": [
+        0.45,
+        0.2,
+        0.15,
+        0.2
+      ],
+      "note": "selects atlas fs_windows_<shutter>"
+    },
+    "winCell": {
+      "type": "choice",
+      "values": [
+        "closed",
+        "open",
+        "half",
+        "arch_closed",
+        "arch_open",
+        "pediment",
+        "transom",
+        "segmental"
+      ],
+      "weights": [
+        0.2,
+        0.15,
+        0.15,
+        0.12,
+        0.08,
+        0.12,
+        0.1,
+        0.08
+      ]
+    },
+    "winMix": {
+      "type": "bool",
+      "p": 0.35,
+      "note": "true → each bay re-draws open/closed/half state (lived-in look, signature ignores per-bay state)"
+    },
+    "balcony": {
+      "type": "choice",
+      "values": [
+        "none",
+        "continuous",
+        "per_bay",
+        "balconette",
+        "centre_only"
+      ],
+      "weights": [
+        0.15,
+        0.3,
+        0.25,
+        0.2,
+        0.1
+      ],
+      "when": {
+        "floors": [
+          2,
+          3
+        ]
+      }
+    },
+    "railing": {
+      "type": "choice",
+      "values": [
+        "fs_railing_a/scroll_rosette",
+        "fs_railing_a/arcade_circles",
+        "fs_railing_a/palmette",
+        "fs_railing_a/fleur_spear",
+        "fs_railing_b/circles_black",
+        "fs_railing_b/lyre_grey",
+        "fs_railing_b/bombe_black",
+        "fs_railing_b/rosette_band"
+      ],
+      "weights": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "consoles": {
+      "type": "bool",
+      "p": 0.7,
+      "when": {
+        "balcony": [
+          "continuous",
+          "per_bay",
+          "centre_only"
+        ]
+      }
+    },
+    "pilasters": {
+      "type": "choice",
+      "values": [
+        "none",
+        "flat",
+        "rusticated",
+        "capital"
+      ],
+      "weights": [
+        0.2,
+        0.35,
+        0.2,
+        0.25
+      ]
+    },
+    "cornice": {
+      "type": "choice",
+      "values": [
+        "cornice_dentil",
+        "cornice_modillion",
+        "string_course"
+      ],
+      "weights": [
+        0.4,
+        0.35,
+        0.25
+      ]
+    },
+    "parapet": {
+      "type": "choice",
+      "values": [
+        "parapet_blind",
+        "solid_cartouche",
+        "low_tile_eave",
+        "pediment_centre"
+      ],
+      "weights": [
+        0.35,
+        0.25,
+        0.25,
+        0.15
+      ]
+    },
+    "roof": {
+      "type": "choice",
+      "values": [
+        "roof_marseille_aged",
+        "roof_marseille_new",
+        "roof_ton_rust",
+        "roof_flat_concrete"
+      ],
+      "weights": [
+        0.5,
+        0.2,
+        0.2,
+        0.1
+      ]
+    },
+    "retrofit": {
+      "type": "choice",
+      "values": [
+        "none",
+        "added_floor",
+        "tin_awning",
+        "ac_cluster",
+        "closed_balcony"
+      ],
+      "weights": [
+        0.4,
+        0.18,
+        0.17,
+        0.15,
+        0.1
+      ],
+      "note": "later Vietnamese alterations: extra modern storey set back 1 m, tin awning over shop, AC units, balcony closed with glass/tôn"
+    },
+    "ac": {
+      "type": "choice",
+      "values": [
+        0,
+        1,
+        2
+      ],
+      "weights": [
+        0.4,
+        0.4,
+        0.2
+      ]
+    },
+    "balconyClutter": {
+      "type": "choice",
+      "values": [
+        "none",
+        "plants",
+        "laundry",
+        "birdcage",
+        "flags_none"
+      ],
+      "weights": [
+        0.35,
+        0.3,
+        0.15,
+        0.1,
+        0.1
+      ],
+      "note": "flags_none = festive flag bracket without flag (flag is an XD3 prop placed on holidays)"
+    }
+  },
+  "sigKeys": [
+    "floors",
+    "bayW",
+    "groundUse",
+    "groundArch",
+    "front",
+    "paint",
+    "trimSet",
+    "hueJit",
+    "valJit",
+    "age",
+    "shutter",
+    "winCell",
+    "winMix",
+    "balcony",
+    "railing",
+    "consoles",
+    "pilasters",
+    "cornice",
+    "parapet",
+    "roof",
+    "retrofit",
+    "ac",
+    "balconyClutter"
+  ],
+  "neighbour": {
+    "keys": [
+      "floors",
+      "paint",
+      "shutter",
+      "winCell",
+      "balcony",
+      "railing",
+      "pilasters",
+      "cornice",
+      "parapet",
+      "groundArch",
+      "retrofit"
+    ],
+    "minDistance": 4,
+    "tries": 12,
+    "force": []
+  },
+  "typingHints": {
+    "rb": {
+      "style": [
+        "OLD",
+        "TUBE",
+        "CIVIC"
+      ],
+      "when": "district mask XD7 \"phố cổ thời Pháp\" (Điện Biên Phủ, Hoàng Văn Thụ, Minh Khai, Tam Bạc, Lý Thường Kiệt, Quang Trung…) AND (STYLE.OLD or roof HIP_TILE) AND floors ≤ 3 → fr_shop; elsewhere 0"
+    },
+    "footprint": {
+      "frontage": [
+        3.4,
+        24
+      ],
+      "depth": [
+        8,
+        30
+      ],
+      "note": "frontage split into bays of bayW; ≥ 3 bays → symmetric composition (centre bay may get a pediment)"
+    }
+  },
+  "unmapped": [],
+  "neighbourKeys": [
+    "floors",
+    "paint",
+    "shutter",
+    "winCell",
+    "balcony",
+    "railing",
+    "pilasters",
+    "cornice",
+    "parapet",
+    "groundArch",
+    "retrofit"
+  ],
+  "minNeighbourDistance": 4
+}

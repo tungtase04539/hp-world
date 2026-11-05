@@ -1,0 +1,70 @@
+{
+ "generated": "2026-11-05T05:40:05.801Z",
+ "families": {
+  "tube_old": {
+   "fam": "tube_old",
+   "buildings": 2869,
+   "identicalWithin60m": 0,
+   "adjacentBelowMinDistance": 0,
+   "forced": 0,
+   "uniqueSigShare": 1,
+   "keyTupleIdenticalWithin60m": 0,
+   "uniqueKeyTupleShare": 0.997,
+   "streetEntropyNorm": 1,
+   "sigCombinations": 2782459330560000
+  },
+  "tube_90s": {
+   "fam": "tube_90s",
+   "buildings": 2607,
+   "identicalWithin60m": 0,
+   "adjacentBelowMinDistance": 0,
+   "forced": 0,
+   "uniqueSigShare": 1,
+   "keyTupleIdenticalWithin60m": 0,
+   "uniqueKeyTupleShare": 1,
+   "streetEntropyNorm": 1,
+   "sigCombinations": 220150628352000
+  },
+  "tube_new": {
+   "fam": "tube_new",
+   "buildings": 2303,
+   "identicalWithin60m": 0,
+   "adjacentBelowMinDistance": 0,
+   "forced": 0,
+   "uniqueSigShare": 1,
+   "keyTupleIdenticalWithin60m": 0,
+   "uniqueKeyTupleShare": 0.999,
+   "streetEntropyNorm": 1,
+   "sigCombinations": 917294284800
+  },
+  "fr_shop": {
+   "fam": "fr_shop",
+   "buildings": 1650,
+   "identicalWithin60m": 0,
+   "adjacentBelowMinDistance": 0,
+   "forced": 0,
+   "uniqueSigShare": 1,
+   "keyTupleIdenticalWithin60m": 0,
+   "uniqueKeyTupleShare": 0.999,
+   "streetEntropyNorm": 1,
+   "sigCombinations": 36691771392000
+  },
+  "fr_villa": {
+   "fam": "fr_villa",
+   "buildings": 650,
+   "identicalWithin60m": 0,
+   "adjacentBelowMinDistance": 0,
+   "forced": 0,
+   "uniqueSigShare": 1,
+   "keyTupleIdenticalWithin60m": 0,
+   "uniqueKeyTupleShare": 1,
+   "streetEntropyNorm": 1,
+   "sigCombinations": 386983526400000
+  }
+ },
+ "images": {
+  "listed": 95,
+  "missing": 0
+ },
+ "errors": []
+}

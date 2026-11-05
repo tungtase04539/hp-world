@@ -1,0 +1,439 @@
+{
+  "schema": "hp.gfx.kitvariant/1",
+  "family": "tube_90s",
+  "familyNo": 1,
+  "source": {
+    "file": "tube_90s.json",
+    "sha256": "ba29a6049bf78075e51dc963b0d0466690ec535d144acd829bac4f58c59a71fb"
+  },
+  "generated": true,
+  "rngMode": "seq",
+  "params": {
+    "floors": {
+      "type": "choice",
+      "values": [
+        3,
+        4,
+        5
+      ],
+      "weights": [
+        0.12,
+        0.55,
+        0.33
+      ]
+    },
+    "groundH": {
+      "type": "range",
+      "min": 3.6,
+      "max": 4.4,
+      "mode": 3.9,
+      "q": 0.1,
+      "sig": false
+    },
+    "storeyH": {
+      "type": "range",
+      "min": 3.2,
+      "max": 3.6,
+      "mode": 3.3,
+      "q": 0.1,
+      "sig": false
+    },
+    "groundUse": {
+      "type": "choice",
+      "values": [
+        "home",
+        "shop",
+        "vacant"
+      ],
+      "weights": [
+        0.45,
+        0.5,
+        0.05
+      ]
+    },
+    "front": {
+      "type": "choice",
+      "values": [
+        "shutter_grey",
+        "shutter_white",
+        "open_shop",
+        "gate_blue"
+      ],
+      "weights": [
+        0.35,
+        0.25,
+        0.3,
+        0.1
+      ],
+      "tex": {
+        "shutter_grey": "t9_front_shutter_grey",
+        "shutter_white": "t9_front_shutter_white",
+        "open_shop": "t9_front_open",
+        "gate_blue": "to_front_gate_blue"
+      }
+    },
+    "paint": {
+      "type": "choice",
+      "values": [
+        "p.tile_cream",
+        "p.tile_pink",
+        "p.brick",
+        "p.tile_white",
+        "p.salmon",
+        "p.wash",
+        "p.granito",
+        "p.cream",
+        "p.ochre",
+        "p.mint"
+      ],
+      "weights": [
+        14,
+        10,
+        12,
+        9,
+        14,
+        6,
+        4,
+        10,
+        10,
+        8
+      ]
+    },
+    "paint2": {
+      "type": "choice",
+      "values": [
+        "same",
+        "p.mosaic",
+        "p.wash",
+        "p.brick",
+        "p.tile_cream",
+        "p.granito"
+      ],
+      "weights": [
+        0.35,
+        0.15,
+        0.15,
+        0.15,
+        0.1,
+        0.1
+      ],
+      "note": "secondary facade material: columns, ground floor, parapet band"
+    },
+    "hueJit": {
+      "type": "range",
+      "min": -6,
+      "max": 6,
+      "mode": 0,
+      "q": 1,
+      "sigBucket": 4
+    },
+    "valJit": {
+      "type": "range",
+      "min": -0.08,
+      "max": 0.08,
+      "mode": 0,
+      "q": 0.01,
+      "sigBucket": 0.05
+    },
+    "age": {
+      "type": "choice",
+      "values": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "weights": [
+        0.1,
+        0.45,
+        0.35,
+        0.1
+      ]
+    },
+    "upperLayout": {
+      "type": "perFloor",
+      "keep": 0.6,
+      "of": {
+        "type": "choice",
+        "values": [
+          "balc_full",
+          "balc_full_curved",
+          "balc_door_win",
+          "oriel",
+          "win2"
+        ],
+        "weights": [
+          0.35,
+          0.15,
+          0.25,
+          0.1,
+          0.15
+        ]
+      }
+    },
+    "win": {
+      "type": "choice",
+      "values": [
+        "t9_windows_a/alu_blue",
+        "t9_windows_a/alu_green",
+        "t9_windows_a/alu_bronze",
+        "t9_windows_a/grille_sun",
+        "t9_windows_a/grille_circles",
+        "t9_windows_a/arch_colour",
+        "t9_windows_a/wood_tall",
+        "t9_windows_a/awning_curve"
+      ],
+      "weights": [
+        16,
+        14,
+        10,
+        12,
+        10,
+        8,
+        6,
+        6
+      ]
+    },
+    "balcDoor": {
+      "type": "choice",
+      "values": [
+        "t9_windows_b/wood_glass_blue",
+        "t9_windows_b/alu_slide",
+        "t9_windows_b/steel_grille_white",
+        "t9_windows_b/fold_curtain",
+        "t9_windows_b/wood_louvre",
+        "t9_windows_b/alu_green_transom"
+      ],
+      "weights": [
+        0.2,
+        0.2,
+        0.2,
+        0.15,
+        0.1,
+        0.15
+      ]
+    },
+    "railing": {
+      "type": "choice",
+      "values": [
+        "t9_railings/inox_tube",
+        "t9_railings/bottle_balustrade",
+        "t9_railings/iron_scroll",
+        "t9_railings/flat_wave"
+      ],
+      "weights": [
+        0.35,
+        0.3,
+        0.2,
+        0.15
+      ]
+    },
+    "balconyDepth": {
+      "type": "range",
+      "min": 0.9,
+      "max": 1.3,
+      "mode": 1.1,
+      "q": 0.1,
+      "sigBucket": 0.2
+    },
+    "columns": {
+      "type": "choice",
+      "values": [
+        "none",
+        "flush_tile",
+        "proud"
+      ],
+      "weights": [
+        0.3,
+        0.4,
+        0.3
+      ],
+      "note": "facade pilasters at both lot edges, proud = 0.15 m out"
+    },
+    "topper": {
+      "type": "choice",
+      "values": [
+        "flat_parapet",
+        "balustrade",
+        "tum_ton_red",
+        "tum_ton_blue",
+        "mini_mansard",
+        "pergola"
+      ],
+      "weights": [
+        0.25,
+        0.2,
+        0.15,
+        0.1,
+        0.2,
+        0.1
+      ],
+      "note": "tum = stair-head room on the roof (set back 1.5–3 m) with its own small roof"
+    },
+    "flatRoof": {
+      "type": "choice",
+      "values": [
+        "roof_flat_concrete",
+        "roof_nem_tiles"
+      ],
+      "weights": [
+        0.5,
+        0.5
+      ]
+    },
+    "clutterTank": {
+      "type": "choice",
+      "values": [
+        "tank_h_inox",
+        "tank_v_inox",
+        "tank_plastic",
+        "two_tanks"
+      ],
+      "weights": [
+        0.45,
+        0.25,
+        0.1,
+        0.2
+      ]
+    },
+    "clutterSolar": {
+      "type": "bool",
+      "p": 0.35
+    },
+    "clutterAntenna": {
+      "type": "bool",
+      "p": 0.3
+    },
+    "clutterPots": {
+      "type": "bool",
+      "p": 0.45
+    },
+    "balconyClutter": {
+      "type": "choice",
+      "values": [
+        "none",
+        "plants",
+        "laundry",
+        "birdcage",
+        "plants+laundry",
+        "cage_extension"
+      ],
+      "weights": [
+        0.2,
+        0.25,
+        0.2,
+        0.1,
+        0.15,
+        0.1
+      ],
+      "note": "cage_extension = steel mesh cage closing the balcony (chuồng cọp nhỏ)"
+    },
+    "ac": {
+      "type": "choice",
+      "values": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "weights": [
+        0.2,
+        0.4,
+        0.3,
+        0.1
+      ]
+    },
+    "awning": {
+      "type": "choice",
+      "values": [
+        "none",
+        "canvas",
+        "tin",
+        "polycarb"
+      ],
+      "weights": [
+        0.35,
+        0.3,
+        0.2,
+        0.15
+      ],
+      "when": {
+        "groundUse": "shop"
+      }
+    }
+  },
+  "sigKeys": [
+    "floors",
+    "groundUse",
+    "front",
+    "paint",
+    "paint2",
+    "hueJit",
+    "valJit",
+    "age",
+    "upperLayout",
+    "win",
+    "balcDoor",
+    "railing",
+    "balconyDepth",
+    "columns",
+    "topper",
+    "flatRoof",
+    "clutterTank",
+    "clutterSolar",
+    "clutterAntenna",
+    "clutterPots",
+    "balconyClutter",
+    "ac",
+    "awning"
+  ],
+  "neighbour": {
+    "keys": [
+      "floors",
+      "paint",
+      "paint2",
+      "upperLayout",
+      "win",
+      "railing",
+      "topper",
+      "front",
+      "columns",
+      "balcDoor"
+    ],
+    "minDistance": 4,
+    "tries": 12,
+    "force": []
+  },
+  "typingHints": {
+    "rb": {
+      "style": [
+        "TUBE"
+      ],
+      "when": "STYLE.TUBE floors 4–5 → 75 % tube_90s / 25 % tube_new; floors 3 → see tube_old split; FPV win glass_curtain → tube_new"
+    },
+    "footprint": {
+      "frontage": [
+        3.2,
+        7
+      ],
+      "depth": [
+        8,
+        30
+      ]
+    }
+  },
+  "unmapped": [],
+  "neighbourKeys": [
+    "floors",
+    "paint",
+    "paint2",
+    "upperLayout",
+    "win",
+    "railing",
+    "topper",
+    "front",
+    "columns",
+    "balcDoor"
+  ],
+  "minNeighbourDistance": 4
+}

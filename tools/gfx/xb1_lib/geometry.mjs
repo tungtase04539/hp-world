@@ -1,0 +1,14 @@
+import {centroid,areaOf} from '../../../js/gfx/kits/signature.js';
+export {centroid,areaOf};
+const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+export function hull(P){const points=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const chain=list=>{const h=[];for(const p of list){while(h.length>1&&cross(h[h.length-2],h[h.length-1],p)<=0)h.pop();h.push(p);}return h;};return [...chain(points).slice(0,-1),...chain(points.slice().reverse()).slice(0,-1)];}
+export function shape(P){const H=hull(P);let width=Infinity,best=Infinity,longSide=0;for(let i=0;i<H.length;i++){const a=H[i],b=H[(i+1)%H.length],len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!len)continue;const u=[(b[0]-a[0])/len,(b[1]-a[1])/len],xs=H.map(p=>p[0]*u[0]+p[1]*u[1]),ys=H.map(p=>-p[0]*u[1]+p[1]*u[0]),w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys);width=Math.min(width,h);if(w*h<best){best=w*h;longSide=Math.max(w,h);}}
+ const area=areaOf(P),[cx,cz]=centroid(P);return {area,width:Number.isFinite(width)?width:0,rectFill:best>0?Math.min(1,area/best):0,longSide,cx,cz};}
+export function inside(p,P){let yes=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if(((a[1]>p[1])!==(b[1]>p[1]))&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])yes=!yes;}return yes;}
+export function bounds(P){return [Math.min(...P.map(p=>p[0])),Math.min(...P.map(p=>p[1])),Math.max(...P.map(p=>p[0])),Math.max(...P.map(p=>p[1]))];}
+const overlaps=(a,b)=>a[0]<=b[2]&&a[2]>=b[0]&&a[1]<=b[3]&&a[3]>=b[1];
+function signed(P){let a=0;for(let i=0;i<P.length;i++){const b=P[(i+1)%P.length];a+=P[i][0]*b[1]-b[0]*P[i][1];}return a;}
+function triangles(P){const pts=signed(P)<0?P.slice().reverse():P.slice(),out=[];let guard=pts.length**2;while(pts.length>3&&guard--){let removed=false;for(let i=0;i<pts.length;i++){const a=pts[(i+pts.length-1)%pts.length],b=pts[i],c=pts[(i+1)%pts.length];if(cross(a,b,c)<=1e-9)continue;const contains=pts.some(p=>p!==a&&p!==b&&p!==c&&cross(a,b,p)>1e-9&&cross(b,c,p)>1e-9&&cross(c,a,p)>1e-9);if(contains)continue;out.push([a,b,c]);pts.splice(i,1);removed=true;break;}if(!removed)break;}if(pts.length===3)out.push(pts);return out;}
+function convexClip(subject,clip){let out=subject.slice();for(let i=0;i<clip.length;i++){const a=clip[i],b=clip[(i+1)%clip.length],input=out;out=[];for(let j=0;j<input.length;j++){const p=input[j],q=input[(j+1)%input.length],cp=cross(a,b,p),cq=cross(a,b,q);if(cp>=-1e-9)out.push(p);if((cp>0)!==(cq>0)){const t=cp/(cp-cq);out.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])]);}}}return out;}
+export function overlapArea(P,Q){let total=0;for(const a of triangles(P))for(const b of triangles(Q))total+=areaOf(convexClip(a,b));return total;}
+export function landmarkTest(P,LM){const b=bounds(P),c=centroid(P),area=areaOf(P);for(const [key,Q]of Object.entries(LM)){if(!overlaps(b,bounds(Q)))continue;if(inside(c,Q)||overlapArea(P,Q)>area*.5)return key;}return null;}

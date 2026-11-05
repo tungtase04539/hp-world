@@ -1,0 +1,1823 @@
+{
+  "schema": "hp.gfx.typerules/1",
+  "frenchQuarterStreets": {
+    "placeholder": "XD7",
+    "names": [
+      "Điện Biên Phủ",
+      "Hoàng Văn Thụ",
+      "Minh Khai",
+      "Tam Bạc",
+      "Lý Thường Kiệt",
+      "Quang Trung"
+    ]
+  },
+  "portRegion": {
+    "placeholder": "XD7: approximate Hoàng Diệu around LM.port, 400 m",
+    "polygon": [
+      [
+        1563,
+        -1050
+      ],
+      [
+        1532.552,
+        -896.927
+      ],
+      [
+        1445.843,
+        -767.157
+      ],
+      [
+        1316.073,
+        -680.448
+      ],
+      [
+        1163,
+        -650
+      ],
+      [
+        1009.927,
+        -680.448
+      ],
+      [
+        880.157,
+        -767.157
+      ],
+      [
+        793.448,
+        -896.927
+      ],
+      [
+        763,
+        -1050
+      ],
+      [
+        793.448,
+        -1203.073
+      ],
+      [
+        880.157,
+        -1332.843
+      ],
+      [
+        1009.927,
+        -1419.552
+      ],
+      [
+        1163,
+        -1450
+      ],
+      [
+        1316.073,
+        -1419.552
+      ],
+      [
+        1445.843,
+        -1332.843
+      ],
+      [
+        1532.552,
+        -1203.073
+      ]
+    ]
+  },
+  "legacyByFamily": {
+    "tube": {
+      "type": "shophouse",
+      "cityxCode": 0
+    },
+    "fr_shop": {
+      "type": "shophouse",
+      "cityxCode": 0
+    },
+    "fr_villa": {
+      "type": "shophouse",
+      "cityxCode": 0
+    },
+    "collective_old": {
+      "type": "apartment",
+      "cityxCode": 2
+    },
+    "highrise_new": {
+      "type": "office",
+      "cityxCode": 3
+    },
+    "port_warehouse": {
+      "type": "warehouse",
+      "cityxCode": 5
+    },
+    "civic": {
+      "type": "civic",
+      "cityxCode": 6
+    },
+    "market": {
+      "type": "mall",
+      "cityxCode": 7
+    },
+    "temple": {
+      "type": "civic",
+      "cityxCode": 6
+    },
+    "f10_suburban": {
+      "type": "shophouse",
+      "cityxCode": 0
+    },
+    "f11_estate": {
+      "type": "shophouse",
+      "cityxCode": 0
+    },
+    "f12_roadside": {
+      "type": "shophouse",
+      "cityxCode": 0
+    },
+    "landmark": {
+      "type": "civic",
+      "cityxCode": 6
+    }
+  },
+  "rules": [
+    {
+      "id": "landmark",
+      "when": {
+        "eq": [
+          "lm",
+          true
+        ]
+      },
+      "then": {
+        "family": "landmark"
+      },
+      "source": "civic.json#typing.excluded"
+    },
+    {
+      "id": "rb_civic",
+      "when": {
+        "eq": [
+          "rb.styleName",
+          "CIVIC"
+        ]
+      },
+      "then": {
+        "family": "civic",
+        "sub": "civic.office"
+      },
+      "source": "civic.json#typing.rb"
+    },
+    {
+      "id": "ov_religious",
+      "when": {
+        "eq": [
+          "tags.subtype",
+          "religious"
+        ]
+      },
+      "then": {
+        "family": "temple"
+      },
+      "source": "temple.json#typing.osm"
+    },
+    {
+      "id": "ov_school",
+      "when": {
+        "or": [
+          {
+            "in": [
+              "tags.class",
+              [
+                "school",
+                "university",
+                "kindergarten",
+                "college"
+              ]
+            ]
+          },
+          {
+            "eq": [
+              "tags.subtype",
+              "education"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "civic",
+        "sub": "civic.school"
+      },
+      "source": "civic.json#typing.osm"
+    },
+    {
+      "id": "ov_hospital",
+      "when": {
+        "or": [
+          {
+            "in": [
+              "tags.class",
+              [
+                "hospital",
+                "clinic"
+              ]
+            ]
+          },
+          {
+            "eq": [
+              "tags.subtype",
+              "medical"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "civic",
+        "sub": "civic.hospital"
+      },
+      "source": "civic.json#typing.osm"
+    },
+    {
+      "id": "ov_civic",
+      "when": {
+        "or": [
+          {
+            "eq": [
+              "tags.subtype",
+              "civic"
+            ]
+          },
+          {
+            "in": [
+              "tags.class",
+              [
+                "public",
+                "library",
+                "shelter"
+              ]
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "civic",
+        "sub": "civic.office"
+      },
+      "source": "civic.json#typing.osm"
+    },
+    {
+      "id": "ov_market",
+      "when": {
+        "or": [
+          {
+            "in": [
+              "tags.class",
+              [
+                "marketplace",
+                "market"
+              ]
+            ]
+          },
+          {
+            "re": [
+              "tags.name",
+              "^Chợ "
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "market"
+      },
+      "source": "market.json#typing.osm"
+    },
+    {
+      "id": "cityx_mall",
+      "when": {
+        "eq": [
+          "id",
+          "8a915d1a-881d-43a3-8b96-dfe6e931709e"
+        ]
+      },
+      "then": {
+        "family": "market",
+        "sub": "market.mall",
+        "legacyCityxCode": 7
+      },
+      "source": "market.json#styles.trade"
+    },
+    {
+      "id": "ov_office_hotel",
+      "when": {
+        "in": [
+          "tags.class",
+          [
+            "hotel",
+            "office",
+            "commercial"
+          ]
+        ]
+      },
+      "then": {
+        "family": "highrise_new",
+        "sub": "highrise_new.office"
+      },
+      "source": "highrise_new.json#maps_from"
+    },
+    {
+      "id": "ov_apartments_high",
+      "when": {
+        "and": [
+          {
+            "eq": [
+              "tags.class",
+              "apartments"
+            ]
+          },
+          {
+            "or": [
+              {
+                "gte": [
+                  "floors",
+                  8
+                ]
+              },
+              {
+                "gte": [
+                  "height",
+                  24
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "highrise_new",
+        "sub": "highrise_new.apartment"
+      },
+      "source": "highrise_new.json#maps_from"
+    },
+    {
+      "id": "ov_apartments",
+      "when": {
+        "eq": [
+          "tags.class",
+          "apartments"
+        ]
+      },
+      "then": {
+        "family": "collective_old"
+      },
+      "source": "collective_old.json#maps_from"
+    },
+    {
+      "id": "osm_school",
+      "when": {
+        "or": [
+          {
+            "re": [
+              "tags.class",
+              "^(school|college|kindergarten|university|education)$"
+            ]
+          },
+          {
+            "re": [
+              "tags.subtype",
+              "^(school|college|kindergarten|university|education)$"
+            ]
+          },
+          {
+            "re": [
+              "tags.amenity",
+              "^(school|college|kindergarten|university|education)$"
+            ]
+          },
+          {
+            "re": [
+              "tags.building",
+              "^(school|college|kindergarten|university|education)$"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "civic",
+        "sub": "civic.school"
+      },
+      "source": "civic.json#typing.osm"
+    },
+    {
+      "id": "osm_hospital",
+      "when": {
+        "or": [
+          {
+            "re": [
+              "tags.class",
+              "^(hospital|clinic|healthcare|medical)$"
+            ]
+          },
+          {
+            "re": [
+              "tags.subtype",
+              "^(hospital|clinic|healthcare|medical)$"
+            ]
+          },
+          {
+            "re": [
+              "tags.amenity",
+              "^(hospital|clinic|healthcare|medical)$"
+            ]
+          },
+          {
+            "re": [
+              "tags.building",
+              "^(hospital|clinic|healthcare|medical)$"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "civic",
+        "sub": "civic.hospital"
+      },
+      "source": "civic.json#typing.osm"
+    },
+    {
+      "id": "osm_civic",
+      "when": {
+        "or": [
+          {
+            "re": [
+              "tags.class",
+              "^(government|townhall|courthouse|police|post_office|public|civic)$"
+            ]
+          },
+          {
+            "re": [
+              "tags.subtype",
+              "^(government|townhall|courthouse|police|post_office|public|civic)$"
+            ]
+          },
+          {
+            "re": [
+              "tags.amenity",
+              "^(government|townhall|courthouse|police|post_office|public|civic)$"
+            ]
+          },
+          {
+            "re": [
+              "tags.building",
+              "^(government|townhall|courthouse|police|post_office|public|civic)$"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "civic",
+        "sub": "civic.office"
+      },
+      "source": "civic.json#typing.osm"
+    },
+    {
+      "id": "osm_market",
+      "when": {
+        "or": [
+          {
+            "re": [
+              "tags.class",
+              "^(marketplace|market)$"
+            ]
+          },
+          {
+            "re": [
+              "tags.subtype",
+              "^(marketplace|market)$"
+            ]
+          },
+          {
+            "re": [
+              "tags.amenity",
+              "^(marketplace|market)$"
+            ]
+          },
+          {
+            "re": [
+              "tags.building",
+              "^(marketplace|market)$"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "market"
+      },
+      "source": "market.json#typing.osm"
+    },
+    {
+      "id": "osm_retail_market",
+      "when": {
+        "and": [
+          {
+            "eq": [
+              "tags.building",
+              "retail"
+            ]
+          },
+          {
+            "re": [
+              "tags.name",
+              "Chợ"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "market"
+      },
+      "source": "market.json#typing.osm"
+    },
+    {
+      "id": "osm_temple",
+      "when": {
+        "or": [
+          {
+            "re": [
+              "tags.class",
+              "^(place_of_worship|temple|shrine|religious)$"
+            ]
+          },
+          {
+            "re": [
+              "tags.subtype",
+              "^(place_of_worship|temple|shrine|religious)$"
+            ]
+          },
+          {
+            "re": [
+              "tags.amenity",
+              "^(place_of_worship|temple|shrine|religious)$"
+            ]
+          },
+          {
+            "re": [
+              "tags.building",
+              "^(place_of_worship|temple|shrine|religious)$"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "temple"
+      },
+      "source": "temple.json#typing.osm"
+    },
+    {
+      "id": "osm_petrol",
+      "when": {
+        "eq": [
+          "tags.amenity",
+          "fuel"
+        ]
+      },
+      "then": {
+        "family": "f12_roadside",
+        "sub": "f12_roadside.petrol"
+      },
+      "source": "f12_roadside.json#footprintRule"
+    },
+    {
+      "id": "osm_site",
+      "when": {
+        "or": [
+          {
+            "eq": [
+              "landuse",
+              "construction"
+            ]
+          },
+          {
+            "or": [
+              {
+                "re": [
+                  "tags.class",
+                  "^construction$"
+                ]
+              },
+              {
+                "re": [
+                  "tags.subtype",
+                  "^construction$"
+                ]
+              },
+              {
+                "re": [
+                  "tags.amenity",
+                  "^construction$"
+                ]
+              },
+              {
+                "re": [
+                  "tags.building",
+                  "^construction$"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "f12_roadside",
+        "sub": "f12_roadside.site"
+      },
+      "source": "f12_roadside.json#footprintRule"
+    },
+    {
+      "id": "osm_kiosk",
+      "when": {
+        "or": [
+          {
+            "re": [
+              "tags.class",
+              "^(kiosk|newsagent|lottery)$"
+            ]
+          },
+          {
+            "re": [
+              "tags.subtype",
+              "^(kiosk|newsagent|lottery)$"
+            ]
+          },
+          {
+            "re": [
+              "tags.amenity",
+              "^(kiosk|newsagent|lottery)$"
+            ]
+          },
+          {
+            "re": [
+              "tags.building",
+              "^(kiosk|newsagent|lottery)$"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "f12_roadside",
+        "sub": "f12_roadside.kiosk"
+      },
+      "source": "f12_roadside.json#footprintRule"
+    },
+    {
+      "id": "osm_warehouse",
+      "when": {
+        "or": [
+          {
+            "re": [
+              "tags.class",
+              "^(industrial|warehouse|manufacturing|shed)$"
+            ]
+          },
+          {
+            "re": [
+              "tags.subtype",
+              "^(industrial|warehouse|manufacturing|shed)$"
+            ]
+          },
+          {
+            "re": [
+              "tags.amenity",
+              "^(industrial|warehouse|manufacturing|shed)$"
+            ]
+          },
+          {
+            "re": [
+              "tags.building",
+              "^(industrial|warehouse|manufacturing|shed)$"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "port_warehouse"
+      },
+      "source": "port_warehouse.json#maps_from"
+    },
+    {
+      "id": "osm_temporary",
+      "when": {
+        "in": [
+          "tags.building",
+          [
+            "hut",
+            "roof",
+            "container"
+          ]
+        ]
+      },
+      "then": {
+        "family": "f12_roadside",
+        "sub": "f12_roadside.temporary"
+      },
+      "source": "f12_roadside.json#footprintRule"
+    },
+    {
+      "id": "osm_highrise",
+      "when": {
+        "and": [
+          {
+            "or": [
+              {
+                "re": [
+                  "tags.class",
+                  "^(apartments|office|hotel)$"
+                ]
+              },
+              {
+                "re": [
+                  "tags.subtype",
+                  "^(apartments|office|hotel)$"
+                ]
+              },
+              {
+                "re": [
+                  "tags.amenity",
+                  "^(apartments|office|hotel)$"
+                ]
+              },
+              {
+                "re": [
+                  "tags.building",
+                  "^(apartments|office|hotel)$"
+                ]
+              }
+            ]
+          },
+          {
+            "or": [
+              {
+                "gte": [
+                  "height",
+                  24
+                ]
+              },
+              {
+                "gte": [
+                  "floors",
+                  8
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "highrise_new"
+      },
+      "source": "highrise_new.json#maps_from"
+    },
+    {
+      "id": "osm_suburban",
+      "when": {
+        "and": [
+          {
+            "or": [
+              {
+                "re": [
+                  "tags.class",
+                  "^(house|detached|bungalow)$"
+                ]
+              },
+              {
+                "re": [
+                  "tags.subtype",
+                  "^(house|detached|bungalow)$"
+                ]
+              },
+              {
+                "re": [
+                  "tags.amenity",
+                  "^(house|detached|bungalow)$"
+                ]
+              },
+              {
+                "re": [
+                  "tags.building",
+                  "^(house|detached|bungalow)$"
+                ]
+              }
+            ]
+          },
+          {
+            "lte": [
+              "floors",
+              1
+            ]
+          },
+          {
+            "in": [
+              "src",
+              [
+                "hlod",
+                "ring"
+              ]
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "f10_suburban"
+      },
+      "source": "f10_suburban.json#footprintRule"
+    },
+    {
+      "id": "ring_estate_tag",
+      "when": {
+        "and": [
+          {
+            "in": [
+              "src",
+              [
+                "hlod",
+                "ring"
+              ]
+            ]
+          },
+          {
+            "in": [
+              "tags.building",
+              [
+                "villa",
+                "detached"
+              ]
+            ]
+          },
+          {
+            "gt": [
+              "floors",
+              1
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "f11_estate"
+      },
+      "source": "f11_estate.json#footprintRule"
+    },
+    {
+      "id": "fp_tube_old",
+      "when": {
+        "eq": [
+          "rb.fp.style",
+          "tube_old"
+        ]
+      },
+      "then": {
+        "family": "tube",
+        "kit": "tube_old"
+      },
+      "source": "tube_old.json#rb"
+    },
+    {
+      "id": "fp_colonial",
+      "when": {
+        "eq": [
+          "rb.fp.style",
+          "colonial"
+        ]
+      },
+      "then": {
+        "family": "fr_shop"
+      },
+      "source": "fr_shop.json#rb"
+    },
+    {
+      "id": "fp_neoclassical",
+      "when": {
+        "eq": [
+          "rb.fp.style",
+          "neoclassical"
+        ]
+      },
+      "then": {
+        "family": "fr_villa"
+      },
+      "source": "fr_villa.json#rb"
+    },
+    {
+      "id": "fp_villa",
+      "when": {
+        "eq": [
+          "rb.fp.style",
+          "villa"
+        ]
+      },
+      "then": {
+        "family": "fr_villa"
+      },
+      "source": "fr_villa.json#rb"
+    },
+    {
+      "id": "fp_apartment",
+      "when": {
+        "eq": [
+          "rb.fp.style",
+          "apartment"
+        ]
+      },
+      "then": {
+        "family": "collective_old"
+      },
+      "source": "collective_old.json#maps_from"
+    },
+    {
+      "id": "fp_glass_narrow",
+      "when": {
+        "and": [
+          {
+            "eq": [
+              "rb.fp.style",
+              "glass_office"
+            ]
+          },
+          {
+            "lte": [
+              "floors",
+              6
+            ]
+          },
+          {
+            "lte": [
+              "legacyFrontage",
+              12
+            ]
+          },
+          {
+            "lt": [
+              "area",
+              450
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "tube",
+        "kit": "tube_new"
+      },
+      "source": "tube_new.json#rb"
+    },
+    {
+      "id": "fp_glass_office",
+      "when": {
+        "eq": [
+          "rb.fp.style",
+          "glass_office"
+        ]
+      },
+      "then": {
+        "family": "highrise_new"
+      },
+      "source": "highrise_new.json#maps_from"
+    },
+    {
+      "id": "fp_hotel_tower",
+      "when": {
+        "eq": [
+          "rb.fp.style",
+          "hotel_tower"
+        ]
+      },
+      "then": {
+        "family": "highrise_new"
+      },
+      "source": "highrise_new.json#maps_from"
+    },
+    {
+      "id": "fp_civic",
+      "when": {
+        "eq": [
+          "rb.fp.style",
+          "civic"
+        ]
+      },
+      "then": {
+        "family": "civic"
+      },
+      "source": "civic.json#typing.rb"
+    },
+    {
+      "id": "fp_temple",
+      "when": {
+        "eq": [
+          "rb.fp.style",
+          "temple"
+        ]
+      },
+      "then": {
+        "family": "temple"
+      },
+      "source": "temple.json#typing.rb"
+    },
+    {
+      "id": "fp_market",
+      "when": {
+        "eq": [
+          "rb.fp.style",
+          "market"
+        ]
+      },
+      "then": {
+        "family": "market"
+      },
+      "source": "market.json#typing.rb"
+    },
+    {
+      "id": "fp_construction",
+      "when": {
+        "and": [
+          {
+            "eq": [
+              "rb.fp.style",
+              "construction"
+            ]
+          },
+          {
+            "lte": [
+              "floors",
+              8
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "f12_roadside",
+        "sub": "f12_roadside.site"
+      },
+      "source": "f12_roadside.json#footprintRule"
+    },
+    {
+      "id": "fp_shed",
+      "when": {
+        "and": [
+          {
+            "eq": [
+              "rb.fp.style",
+              "shed"
+            ]
+          },
+          {
+            "lte": [
+              "floors",
+              2
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "port_warehouse"
+      },
+      "source": "port_warehouse.json#maps_from"
+    },
+    {
+      "id": "fp_tube_modern",
+      "when": {
+        "and": [
+          {
+            "eq": [
+              "rb.fp.style",
+              "tube"
+            ]
+          },
+          {
+            "eq": [
+              "rb.fp.windows",
+              "glass_curtain"
+            ]
+          },
+          {
+            "eq": [
+              "rb.fp.age",
+              "new"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "tube",
+        "kit": "tube_new"
+      },
+      "source": "tube_new.json#rb"
+    },
+    {
+      "id": "fp_tube",
+      "when": {
+        "eq": [
+          "rb.fp.style",
+          "tube"
+        ]
+      },
+      "then": {
+        "family": "tube"
+      },
+      "source": "tube_old.json#rb"
+    },
+    {
+      "id": "hero_pagoda",
+      "when": {
+        "eq": [
+          "rb.heroProgName",
+          "PAGODA"
+        ]
+      },
+      "then": {
+        "family": "temple"
+      },
+      "source": "temple.json#typing.rb"
+    },
+    {
+      "id": "hero_petrol",
+      "when": {
+        "eq": [
+          "rb.heroProgName",
+          "PETROL"
+        ]
+      },
+      "then": {
+        "family": "f12_roadside",
+        "sub": "f12_roadside.petrol"
+      },
+      "source": "f12_roadside.json#footprintRule"
+    },
+    {
+      "id": "hero_market",
+      "when": {
+        "eq": [
+          "rb.heroProgName",
+          "MARKET"
+        ]
+      },
+      "then": {
+        "family": "market"
+      },
+      "source": "market.json#typing.rb"
+    },
+    {
+      "id": "hero_school",
+      "when": {
+        "eq": [
+          "rb.heroProgName",
+          "SCHOOL"
+        ]
+      },
+      "then": {
+        "family": "civic",
+        "sub": "civic.school"
+      },
+      "source": "civic.json#typing.rb"
+    },
+    {
+      "id": "hero_site",
+      "when": {
+        "eq": [
+          "rb.heroProgName",
+          "SITE"
+        ]
+      },
+      "then": {
+        "family": "f12_roadside",
+        "sub": "f12_roadside.site"
+      },
+      "source": "f12_roadside.json#footprintRule"
+    },
+    {
+      "id": "hero_tall",
+      "when": {
+        "and": [
+          {
+            "in": [
+              "rb.heroProgName",
+              [
+                "BANK",
+                "OFFICE",
+                "HOTEL"
+              ]
+            ]
+          },
+          {
+            "gte": [
+              "floors",
+              7
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "highrise_new"
+      },
+      "source": "highrise_new.json#maps_from"
+    },
+    {
+      "id": "hero_office",
+      "when": {
+        "in": [
+          "rb.heroProgName",
+          [
+            "BANK",
+            "OFFICE",
+            "HOTEL"
+          ]
+        ]
+      },
+      "then": {
+        "family": "civic",
+        "sub": "civic.office"
+      },
+      "source": "civic.json#typing.rb"
+    },
+    {
+      "id": "rb_french_shop",
+      "when": {
+        "and": [
+          {
+            "eq": [
+              "frenchQuarter",
+              true
+            ]
+          },
+          {
+            "lte": [
+              "floors",
+              3
+            ]
+          },
+          {
+            "or": [
+              {
+                "eq": [
+                  "rb.styleName",
+                  "OLD"
+                ]
+              },
+              {
+                "eq": [
+                  "rb.roofName",
+                  "HIP_TILE"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "fr_shop"
+      },
+      "source": "fr_shop.json#rb.when"
+    },
+    {
+      "id": "rb_old",
+      "when": {
+        "eq": [
+          "rb.styleName",
+          "OLD"
+        ]
+      },
+      "then": {
+        "family": "tube",
+        "kit": "tube_old"
+      },
+      "source": "tube_old.json#rb.when"
+    },
+    {
+      "id": "rb_office",
+      "when": {
+        "and": [
+          {
+            "eq": [
+              "rb.useName",
+              "office"
+            ]
+          },
+          {
+            "not": {
+              "in": [
+                "rb.styleName",
+                [
+                  "TUBE",
+                  "OLD"
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "then": {
+        "family": "civic",
+        "sub": "civic.office"
+      },
+      "source": "civic.json#typing.rb"
+    },
+    {
+      "id": "rb_villa",
+      "when": {
+        "eq": [
+          "rb.styleName",
+          "VILLA"
+        ]
+      },
+      "then": {
+        "family": "fr_villa"
+      },
+      "source": "fr_villa.json#rb"
+    },
+    {
+      "id": "rb_ktt",
+      "when": {
+        "eq": [
+          "rb.styleName",
+          "KTT"
+        ]
+      },
+      "then": {
+        "family": "collective_old"
+      },
+      "source": "collective_old.json#maps_from"
+    },
+    {
+      "id": "rb_glass",
+      "when": {
+        "eq": [
+          "rb.styleName",
+          "GLASS"
+        ]
+      },
+      "then": {
+        "family": "highrise_new"
+      },
+      "source": "highrise_new.json#maps_from"
+    },
+    {
+      "id": "rb_shed",
+      "when": {
+        "eq": [
+          "rb.styleName",
+          "SHED"
+        ]
+      },
+      "then": {
+        "family": "port_warehouse"
+      },
+      "source": "port_warehouse.json#maps_from"
+    },
+    {
+      "id": "rb_tube",
+      "when": {
+        "eq": [
+          "rb.styleName",
+          "TUBE"
+        ]
+      },
+      "then": {
+        "family": "tube"
+      },
+      "source": "tube_90s.json#rb.when"
+    },
+    {
+      "id": "tiny_sidewalk",
+      "when": {
+        "and": [
+          {
+            "lte": [
+              "area",
+              15
+            ]
+          },
+          {
+            "in": [
+              "landuse",
+              [
+                "sidewalk",
+                "plaza"
+              ]
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "f12_roadside",
+        "sub": "f12_roadside.kiosk"
+      },
+      "source": "f12_roadside.json#footprintRule"
+    },
+    {
+      "id": "tiny_backyard",
+      "when": {
+        "and": [
+          {
+            "lte": [
+              "area",
+              40
+            ]
+          },
+          {
+            "eq": [
+              "ring",
+              "ringB"
+            ]
+          },
+          {
+            "eq": [
+              "landuse",
+              "backyard"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "f12_roadside",
+        "sub": "f12_roadside.temporary"
+      },
+      "source": "f12_roadside.json#footprintRule"
+    },
+    {
+      "id": "suburban",
+      "when": {
+        "and": [
+          {
+            "lte": [
+              "area",
+              180
+            ]
+          },
+          {
+            "or": [
+              {
+                "eq": [
+                  "ring",
+                  "ringB"
+                ]
+              },
+              {
+                "eq": [
+                  "landuse",
+                  "residential-village"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "f10_suburban"
+      },
+      "source": "f10_suburban.json#footprintRule"
+    },
+    {
+      "id": "estate_row",
+      "when": {
+        "and": [
+          {
+            "in": [
+              "ring",
+              [
+                "ringA",
+                "ringB"
+              ]
+            ]
+          },
+          {
+            "gte": [
+              "rowInfo.count",
+              4
+            ]
+          },
+          {
+            "lte": [
+              "rowInfo.widthSD",
+              0.6
+            ]
+          },
+          {
+            "between": [
+              "rowInfo.depth",
+              [
+                12,
+                24
+              ]
+            ]
+          },
+          {
+            "eq": [
+              "landuse",
+              "residential"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "f11_estate"
+      },
+      "source": "f11_estate.json#footprintRule"
+    },
+    {
+      "id": "untagged_tall",
+      "when": {
+        "or": [
+          {
+            "gte": [
+              "floors",
+              8
+            ]
+          },
+          {
+            "gte": [
+              "height",
+              24
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "highrise_new",
+        "sub": "highrise_new.apartment"
+      },
+      "source": "highrise_new.json#maps_from"
+    },
+    {
+      "id": "e6_tube",
+      "when": {
+        "or": [
+          {
+            "lte": [
+              "area",
+              250
+            ]
+          },
+          {
+            "lte": [
+              "width",
+              8
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "tube"
+      },
+      "source": "E6.md item 4"
+    },
+    {
+      "id": "e6_mid_office",
+      "when": {
+        "and": [
+          {
+            "and": [
+              {
+                "gte": [
+                  "area",
+                  250
+                ]
+              },
+              {
+                "lt": [
+                  "area",
+                  1200
+                ]
+              }
+            ]
+          },
+          {
+            "gte": [
+              "width",
+              10
+            ]
+          },
+          {
+            "in": [
+              "streetClass",
+              [
+                "p",
+                "s"
+              ]
+            ]
+          },
+          {
+            "lte": [
+              "frontDistance",
+              15
+            ]
+          },
+          {
+            "share": {
+              "p": 0.35,
+              "salt": "e6-office"
+            }
+          }
+        ]
+      },
+      "then": {
+        "family": "highrise_new",
+        "sub": "highrise_new.office"
+      },
+      "source": "E6.md item 4"
+    },
+    {
+      "id": "e6_mid_apartment",
+      "when": {
+        "and": [
+          {
+            "and": [
+              {
+                "gte": [
+                  "area",
+                  250
+                ]
+              },
+              {
+                "lt": [
+                  "area",
+                  1200
+                ]
+              }
+            ]
+          },
+          {
+            "gte": [
+              "width",
+              10
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "collective_old"
+      },
+      "source": "E6.md item 4"
+    },
+    {
+      "id": "e6_large_warehouse",
+      "when": {
+        "and": [
+          {
+            "gte": [
+              "area",
+              1200
+            ]
+          },
+          {
+            "gte": [
+              "rectFill",
+              0.85
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "port_warehouse"
+      },
+      "source": "E6.md item 4"
+    },
+    {
+      "id": "e6_large_apartment",
+      "when": {
+        "gte": [
+          "area",
+          1200
+        ]
+      },
+      "then": {
+        "family": "collective_old"
+      },
+      "source": "E6.md item 4"
+    },
+    {
+      "id": "civic_guess",
+      "when": {
+        "and": [
+          {
+            "gte": [
+              "area",
+              900
+            ]
+          },
+          {
+            "gte": [
+              "rectFill",
+              0.8
+            ]
+          },
+          {
+            "gte": [
+              "longSide",
+              30
+            ]
+          },
+          {
+            "gte": [
+              "frontDistance",
+              6
+            ]
+          },
+          {
+            "eq": [
+              "civicGuessAllowed",
+              true
+            ]
+          }
+        ]
+      },
+      "then": {
+        "family": "civic",
+        "sub": "civic.office"
+      },
+      "source": "civic.json#typing.untagged"
+    },
+    {
+      "id": "fallback",
+      "when": {},
+      "then": {
+        "family": "tube"
+      },
+      "source": "tube_90s.json#rb.when"
+    }
+  ],
+  "tubeGenerations": [
+    {
+      "id": "tube_gen_modern",
+      "when": {
+        "eq": [
+          "legacyRSName",
+          "MODERN"
+        ]
+      },
+      "then": {
+        "kit": "tube_new"
+      },
+      "source": "tube_new.json#rb.when"
+    },
+    {
+      "id": "tube_gen_tall",
+      "when": {
+        "gte": [
+          "resolvedFloors",
+          6
+        ]
+      },
+      "then": {
+        "kit": "tube_new"
+      },
+      "source": "tube_new.json#rb.when"
+    },
+    {
+      "id": "tube_gen_mid_90s",
+      "when": {
+        "and": [
+          {
+            "gte": [
+              "resolvedFloors",
+              4
+            ]
+          },
+          {
+            "share": {
+              "p": 0.75,
+              "salt": "tube-generation"
+            }
+          }
+        ]
+      },
+      "then": {
+        "kit": "tube_90s"
+      },
+      "source": "tube_90s.json#rb.when"
+    },
+    {
+      "id": "tube_gen_mid_new",
+      "when": {
+        "gte": [
+          "resolvedFloors",
+          4
+        ]
+      },
+      "then": {
+        "kit": "tube_new"
+      },
+      "source": "tube_new.json#rb.when"
+    },
+    {
+      "id": "tube_gen_low_old",
+      "when": {
+        "share": {
+          "p": 0.55,
+          "salt": "tube-generation"
+        }
+      },
+      "then": {
+        "kit": "tube_old"
+      },
+      "source": "tube_old.json#rb.when"
+    },
+    {
+      "id": "tube_gen_low_90s",
+      "when": {},
+      "then": {
+        "kit": "tube_90s"
+      },
+      "source": "tube_old.json#rb.when"
+    }
+  ]
+}
