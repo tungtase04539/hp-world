@@ -1,0 +1,772 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n14_co_dieu",
+  "row": 14,
+  "name": {
+    "vi": "Cô Diệu",
+    "en": "Diệu"
+  },
+  "zone": "K2",
+  "kept": false,
+  "role": {
+    "vi": "Hướng dẫn viên Bảo tàng, dẫn nghề phố cổ",
+    "en": "Museum guide and old-quarter guiding mentor"
+  },
+  "roleTag": "huong_dan_bao_tang",
+  "jobLink": "huong_dan_vien",
+  "gender": "f",
+  "ageBand": "middle",
+  "voiceRole": "f_middle",
+  "accent": "hp",
+  "personality": {
+    "vi": "Cô Diệu rõ ràng, kiên nhẫn và thích nghe khách tự quan sát. Khi chưa chắc điều gì, cô nói sẽ tìm hiểu thay vì đoán.",
+    "en": "Diệu is clear and patient, and likes hearing visitors’ observations. When unsure, she offers to check rather than guessing."
+  },
+  "bio": {
+    "vi": "Cô hướng dẫn khách ở Bảo tàng trong khu phố cổ và giúp người mới thử nghề dẫn tour. Cô coi trọng việc nói đúng điều mình biết.",
+    "en": "Diệu guides visitors at the museum in the old quarter and helps newcomers try guiding. She values saying only what she knows to be true."
+  },
+  "hours": "08–17",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 7,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K2",
+        "label": {
+          "vi": "Nhà của Cô Diệu",
+          "en": "Diệu’s home"
+        }
+      }
+    },
+    {
+      "from": 7,
+      "to": 8,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K2",
+        "label": {
+          "vi": "Đường tới Bảo tàng",
+          "en": "Street to the museum"
+        }
+      }
+    },
+    {
+      "from": 8,
+      "to": 17,
+      "activity": "work",
+      "place": {
+        "kind": "landmark",
+        "zone": "K2",
+        "near": "Bảo tàng",
+        "label": {
+          "vi": "Điểm hướng dẫn Bảo tàng",
+          "en": "Museum guide station"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 17,
+      "to": 18,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K2",
+        "label": {
+          "vi": "Đường tới Bảo tàng",
+          "en": "Street to the museum"
+        }
+      }
+    },
+    {
+      "from": 18,
+      "to": 19,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K2",
+        "label": {
+          "vi": "Nhà của Cô Diệu",
+          "en": "Diệu’s home"
+        }
+      }
+    },
+    {
+      "from": 19,
+      "to": 23,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K2",
+        "label": {
+          "vi": "Nhà của Cô Diệu",
+          "en": "Diệu’s home"
+        }
+      }
+    },
+    {
+      "from": 23,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K2",
+        "label": {
+          "vi": "Nhà của Cô Diệu",
+          "en": "Diệu’s home"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "so_ghi_chep",
+      "giftKind": "stationery",
+      "vi": "sổ ghi chép",
+      "en": "notebook"
+    },
+    {
+      "tag": "sach_anh",
+      "giftKind": "book",
+      "vi": "sách ảnh kiến trúc",
+      "en": "architecture photo book"
+    },
+    {
+      "tag": "tra_nhai",
+      "giftKind": "tea",
+      "vi": "trà nhài",
+      "en": "jasmine tea"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "do_de_vo",
+      "giftKind": "household",
+      "vi": "đồ trang trí dễ vỡ",
+      "en": "fragile ornament"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n15_ong_son",
+      "vi": "Biết Ông Sơn qua chuyện phố cũ",
+      "en": "Knows Sơn through old street stories"
+    },
+    {
+      "npc": "n08_minh",
+      "vi": "Gặp Minh khi trao đổi việc dẫn khách",
+      "en": "Met Minh while discussing guiding"
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Điểm hướng dẫn nghỉ, trở lại lúc 8 giờ.",
+    "en": "Guide station closed. Back at 8."
+  },
+  "lines": [
+    {
+      "id": "n14_co_dieu.d01",
+      "vi": "Chào cháu, sáng nay cháu muốn tìm hiểu gian nào trước?",
+      "en": "Good morning. Which gallery would you like to explore first?",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n14_co_dieu.d02",
+      "vi": "Trưa rồi, cháu nghỉ ở ghế trước khi đi tiếp nhé.",
+      "en": "It is lunchtime. Rest on the bench before continuing.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n14_co_dieu.d03",
+      "vi": "Chiều nay cô đang xem lại ghi chú cho lượt hướng dẫn.",
+      "en": "This afternoon I am reviewing my notes for a guided visit.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n14_co_dieu.d04",
+      "vi": "Cháu cứ hỏi, điều nào chưa rõ cô sẽ tìm hiểu thêm.",
+      "en": "Go ahead and ask. If I am unsure, I will find out more.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n14_co_dieu.d05",
+      "vi": "Cô dọn tài liệu rồi nghỉ, cháu đi đường cẩn thận.",
+      "en": "I am putting the materials away. Take care on your way.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n14_co_dieu.d06",
+      "vi": "Lần khác ghé, mình sẽ xem tiếp khu trưng bày.",
+      "en": "Come back another time and we can see more of the displays.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n14_co_dieu.d07",
+      "vi": "Bảo tàng ở khu phố cổ, cháu nhìn biển công trình để tìm lối vào.",
+      "en": "The museum is in the old quarter. Look at the building sign for the entrance.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4.3
+    },
+    {
+      "id": "n14_co_dieu.d08",
+      "vi": "Quanh Bưu điện buổi sáng thường có nhiều người qua lại.",
+      "en": "The post office area often has many people passing through in the morning.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n14_co_dieu.d09",
+      "vi": "Đầu cầu Hoàng Văn Thụ đông xe giờ tan tầm, cháu quan sát kỹ.",
+      "en": "The approach to cầu Hoàng Văn Thụ is busy after work. Watch carefully.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4
+    },
+    {
+      "id": "n14_co_dieu.d10",
+      "vi": "Khách đang tìm lối vào, cô đưa họ tới bảng chỉ dẫn.",
+      "en": "A visitor is looking for the entrance. I will take them to the signs.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "khach_lac"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n14_co_dieu.d11",
+      "vi": "Mưa rào đến rồi, cô mời đoàn khách đứng vào trong mái.",
+      "en": "A sudden shower! I will invite the visitors under the awning.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n14_co_dieu.d12",
+      "vi": "Khi hướng dẫn, cô để khách nhìn hiện vật trước rồi mới giải thích.",
+      "en": "When guiding, I let visitors look at an object before I explain it.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 4.4
+    },
+    {
+      "id": "n14_co_dieu.d13",
+      "vi": "Nói điều chưa chắc thành sự thật là không được, cháu nhớ nhé.",
+      "en": "Do not present something uncertain as fact. Remember that.",
+      "voiceRole": "f_middle",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n14_co_dieu.d14",
+      "vi": "Cháu tập giới thiệu một điểm quen thuộc bằng lời của mình đi.",
+      "en": "Try introducing a familiar place in your own words.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n14_co_dieu.d15",
+      "vi": "Mưa tạt tới cửa, cô chuyển tài liệu vào chỗ khô.",
+      "en": "Rain is blowing through the door. I will move the notes somewhere dry.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n14_co_dieu.d16",
+      "vi": "Ô ướt có thể để ở góc này, khỏi nhỏ nước lên lối đi.",
+      "en": "You can leave a wet umbrella here so it does not drip on the walkway.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n14_co_dieu.d17",
+      "vi": "Nắng ngoài sân gắt, cháu nghỉ trong bóng râm một chút.",
+      "en": "The sun is strong in the courtyard. Rest in the shade for a moment.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n14_co_dieu.d18",
+      "vi": "Trời lạnh, cô mang khăn mỏng lúc đi giữa các gian.",
+      "en": "It is cold, so I bring a light scarf when walking between galleries.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "lanh"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n14_co_dieu.d19",
+      "vi": "Vừa xong ca cảng à? Cháu ngồi nghỉ rồi hãy xem tiếp.",
+      "en": "Finished at the port? Rest before looking around.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n14_co_dieu.d20",
+      "vi": "Giao hàng xong rồi thì cháu để túi gọn, mình đi xem nhé.",
+      "en": "Finished delivering? Put your bag away neatly and we can look around.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n14_co_dieu.d21",
+      "vi": "Vừa làm bếp sang, cháu uống nước trước cho đỡ khát.",
+      "en": "Just come from the kitchen? Have some water first.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n14_co_dieu.d22",
+      "vi": "Ông Sơn sửa đồng hồ ở phố cổ, ông ấy nhớ nhiều chuyện phố.",
+      "en": "Sơn repairs clocks in the old quarter and remembers many street stories.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n14_co_dieu.d23",
+      "vi": "Cô ghi lại câu hỏi của khách, tối về tra thêm tài liệu.",
+      "en": "I note visitors’ questions and check my references later.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n14_co_dieu.d24",
+      "vi": "Cháu để ý màu tường trước, mỗi người thấy một điều khác nhau.",
+      "en": "Look at the wall colour first. Everyone notices something different.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n14_co_dieu.d25",
+      "vi": "Gian này cần giữ lối đi thông, cô đứng sát vào đây nhé.",
+      "en": "We need to keep this gallery clear. I will stand over here.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n14_co_dieu.d26",
+      "vi": "Có hiện vật nào cháu thích thì kể cô nghe lý do.",
+      "en": "Tell me why you like an object if one catches your eye.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n14_co_dieu.d27",
+      "vi": "Cô hay tập nói ngắn để khách còn thời gian tự xem.",
+      "en": "I practise speaking briefly so visitors have time to look for themselves.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n14_co_dieu.d28",
+      "vi": "Minh cũng dẫn khách, hôm gặp cậu ấy cô hỏi thêm lối đi.",
+      "en": "Minh guides visitors too. When we meet, I ask him about routes.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n14_co_dieu.d29",
+      "vi": "Tờ ghi chú bị gập góc, cô vuốt phẳng cho dễ đọc.",
+      "en": "This note has a folded corner. I will smooth it so it is easier to read.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n14_co_dieu.d30",
+      "vi": "Cháu cứ xem từ từ, mình không phải đi hết mọi gian ngay.",
+      "en": "Take your time. We do not have to see every gallery at once.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n14_co_dieu.r01",
+        "vi": "Cô nhớ cháu rồi, lần trước cháu dừng khá lâu ở gian này.",
+        "en": "I remember you. You spent some time in this gallery last visit.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n14_co_dieu.r02",
+        "vi": "Cháu có còn câu hỏi nào về buổi xem trước không?",
+        "en": "Do you have any questions left from your previous visit?",
+        "voiceRole": "f_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      },
+      {
+        "id": "n14_co_dieu.r03",
+        "vi": "Cô thấy cháu hay ghi lại những điều mình quan sát.",
+        "en": "I notice you write down the things you observe.",
+        "voiceRole": "f_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      }
+    ],
+    "quen": [
+      {
+        "id": "n14_co_dieu.r04",
+        "vi": "Quen nhau rồi, cần tập lời giới thiệu cháu cứ nhờ cô nghe thử.",
+        "en": "We know each other now. Ask me to listen when you practise an introduction.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 4.1
+      },
+      {
+        "id": "n14_co_dieu.r05",
+        "vi": "Cháu giữ giúp cô tập giấy, cô xếp lại ghế cạnh lối đi.",
+        "en": "Hold my papers while I move the chair away from the walkway.",
+        "voiceRole": "f_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      },
+      {
+        "id": "n14_co_dieu.r06",
+        "vi": "Nếu cháu chưa tìm thấy bảng chỉ dẫn, cô sẽ đưa tới tận nơi.",
+        "en": "If you cannot find a sign, I will take you there.",
+        "voiceRole": "f_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      }
+    ],
+    "than": [
+      {
+        "id": "n14_co_dieu.r07",
+        "vi": "Thân rồi, hôm rảnh cháu ghé cùng cô đi một vòng phố cổ nhé.",
+        "en": "We are close now. Join me for an old-quarter walk when you are free.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      },
+      {
+        "id": "n14_co_dieu.r08",
+        "vi": "Cô nhắn cháu khi tìm được thông tin cho câu hỏi hôm trước.",
+        "en": "I will message you when I find information for your earlier question.",
+        "voiceRole": "f_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      },
+      {
+        "id": "n14_co_dieu.r09",
+        "vi": "Mình có thể ngồi ở ghế ngoài sân và kể nhau nghe điều đã thấy.",
+        "en": "We can sit on the courtyard bench and share what we noticed.",
+        "voiceRole": "f_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 4.1
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n14_co_dieu.r10",
+        "vi": "Cháu là tri kỷ của cô, cuốn sổ này cô dành riêng cháu.",
+        "en": "You are my kindred spirit. I saved this notebook especially for you.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      },
+      {
+        "id": "n14_co_dieu.r11",
+        "vi": "Nếu cháu mở quán, cô sang giúp giới thiệu quán với người ghé khu.",
+        "en": "If you open a shop, I can help introduce it to neighbourhood visitors.",
+        "voiceRole": "f_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 4.3
+      },
+      {
+        "id": "n14_co_dieu.r12",
+        "vi": "Cô giữ cho cháu một tấm ảnh phố để ghi lại góc mình thích.",
+        "en": "I kept a street photograph for you to remember a favourite corner.",
+        "voiceRole": "f_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n14_co_dieu.g01",
+        "vi": "Cô rất thích món này, cảm ơn cháu đã lựa kỹ.",
+        "en": "I like this very much. Thank you for choosing so carefully.",
+        "voiceRole": "f_middle",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n14_co_dieu.g02",
+        "vi": "Cô để món quà vào túi, lát nghỉ sẽ lấy ra xem.",
+        "en": "I will put the gift in my bag and look at it on my break.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n14_co_dieu.g03",
+        "vi": "Cảm ơn cháu đã mang tới, cô quý sự chu đáo ấy.",
+        "en": "Thank you for bringing it. I appreciate the thought.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n14_co_dieu.g04",
+        "vi": "Cô không quen dùng món này, nhưng rất cảm ơn cháu.",
+        "en": "I do not usually use this, but thank you very much.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2491,
+    "estSec": 166.1,
+    "writtenBy": "G13a1"
+  }
+}

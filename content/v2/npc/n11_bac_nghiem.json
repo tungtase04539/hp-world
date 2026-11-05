@@ -1,0 +1,773 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n11_bac_nghiem",
+  "row": 11,
+  "name": {
+    "vi": "Bác Nghiêm",
+    "en": "Nghiêm"
+  },
+  "zone": "K2",
+  "kept": true,
+  "role": {
+    "vi": "Nhân viên Bưu điện trung tâm",
+    "en": "Central post office worker"
+  },
+  "roleTag": "nhan_vien_buu_dien",
+  "jobLink": "giao_hang",
+  "gender": "m",
+  "ageBand": "middle",
+  "voiceRole": "m_middle",
+  "accent": "hp",
+  "personality": {
+    "vi": "Bác Nghiêm cẩn thận với từng địa chỉ và nói rõ ràng, gọn gàng. Bác nghiêm lúc giao việc nhưng kiên nhẫn với người lần đầu nhận đơn.",
+    "en": "Nghiêm handles addresses carefully and speaks clearly. He is firm about deliveries but patient with people taking their first order."
+  },
+  "bio": {
+    "vi": "Bác làm ở Bưu điện trung tâm và chỉ người mới cách nhận đơn giao hàng đầu tiên. Một bức thư cũ thất lạc khiến bác muốn tìm hiểu thêm.",
+    "en": "Nghiêm works at the central post office and helps newcomers take their first delivery. A lost old letter has caught his attention."
+  },
+  "legacyHint": "js/shared/quest3_catalog.js: nghiem_buu",
+  "hours": "07–17",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 6,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K2",
+        "label": {
+          "vi": "Nhà của Bác Nghiêm",
+          "en": "Nghiêm’s home"
+        }
+      }
+    },
+    {
+      "from": 6,
+      "to": 7,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K2",
+        "label": {
+          "vi": "Đường tới Bưu điện",
+          "en": "Street to the post office"
+        }
+      }
+    },
+    {
+      "from": 7,
+      "to": 17,
+      "activity": "work",
+      "place": {
+        "kind": "work",
+        "zone": "K2",
+        "near": "Bưu điện",
+        "label": {
+          "vi": "Quầy Bưu điện",
+          "en": "Post office counter"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 17,
+      "to": 18,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K2",
+        "label": {
+          "vi": "Đường tới Bưu điện",
+          "en": "Street to the post office"
+        }
+      }
+    },
+    {
+      "from": 18,
+      "to": 19,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K2",
+        "label": {
+          "vi": "Nhà của Bác Nghiêm",
+          "en": "Nghiêm’s home"
+        }
+      }
+    },
+    {
+      "from": 19,
+      "to": 23,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K2",
+        "label": {
+          "vi": "Nhà của Bác Nghiêm",
+          "en": "Nghiêm’s home"
+        }
+      }
+    },
+    {
+      "from": 23,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K2",
+        "label": {
+          "vi": "Nhà của Bác Nghiêm",
+          "en": "Nghiêm’s home"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "so_dia_chi",
+      "giftKind": "stationery",
+      "vi": "sổ ghi địa chỉ",
+      "en": "address notebook"
+    },
+    {
+      "tag": "but_muc",
+      "giftKind": "stationery",
+      "vi": "bút mực",
+      "en": "ink pen"
+    },
+    {
+      "tag": "tra_xanh",
+      "giftKind": "tea",
+      "vi": "trà xanh",
+      "en": "green tea"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "giay_thom",
+      "giftKind": "stationery",
+      "vi": "giấy thơm mùi nồng",
+      "en": "strongly scented paper"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n16_hieu",
+      "vi": "Gặp Hiếu khi bạn ấy nhận hàng",
+      "en": "Meets Hiếu when he collects parcels"
+    },
+    {
+      "npc": "n18_chu_tam",
+      "vi": "Biết Chú Tâm hay đón khách gần cầu",
+      "en": "Knows Tâm picks up passengers near the bridge"
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Quầy Bưu điện nghỉ, mở từ 7 giờ.",
+    "en": "Post office counter closed. Back at 7."
+  },
+  "lines": [
+    {
+      "id": "n11_bac_nghiem.d01",
+      "vi": "Sáng rồi, cháu tới nhận thư hay cần gửi hàng?",
+      "en": "Good morning. Are you collecting a letter or sending a parcel?",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n11_bac_nghiem.d02",
+      "vi": "Trưa nay quầy vẫn mở, cháu cứ đặt gói hàng xuống đây.",
+      "en": "The counter is open at lunch. Put your parcel here.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n11_bac_nghiem.d03",
+      "vi": "Chiều rồi, bác đang xếp những thư chưa chuyển vào khay.",
+      "en": "It is afternoon. I am sorting the letters yet to go into trays.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n11_bac_nghiem.d04",
+      "vi": "Chào cháu, đợi bác kiểm lại địa chỉ trước khi nhận nhé.",
+      "en": "Hello. Let me check the address before accepting it.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n11_bac_nghiem.d05",
+      "vi": "Bác đóng quầy đây, cháu giữ biên nhận cho kỹ.",
+      "en": "I am closing the counter. Keep your receipt safe.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n11_bac_nghiem.d06",
+      "vi": "Hôm khác ghé nhé, bác còn mấy gói cần xếp lại.",
+      "en": "Come back another day. I have a few parcels left to sort.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n11_bac_nghiem.d07",
+      "vi": "Bưu điện ở khu phố cổ, cháu nhìn biển công trình để tìm đúng cửa.",
+      "en": "The post office is in the old quarter. Look at the building sign for the right door.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4.3
+    },
+    {
+      "id": "n11_bac_nghiem.d08",
+      "vi": "Đầu giờ làm quầy hay có khách chờ, cháu chuẩn bị địa chỉ trước.",
+      "en": "The counter is often busy at opening. Have the address ready.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4.2
+    },
+    {
+      "id": "n11_bac_nghiem.d09",
+      "vi": "Qua cầu Hoàng Văn Thụ thì để ý xe ở đầu cầu, nhất là giờ đông.",
+      "en": "Watch for vehicles at cầu Hoàng Văn Thụ, especially during busy hours.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n11_bac_nghiem.d10",
+      "vi": "Mưa rào tới, bác chuyển túi thư tránh xa cửa mở.",
+      "en": "A shower is coming. I will move the mailbag away from the open door.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n11_bac_nghiem.d11",
+      "vi": "Khách đang lạc đường, bác chỉ họ lối ra phía Bưu điện.",
+      "en": "A visitor is lost. I will point them toward the post office exit.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "khach_lac"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n11_bac_nghiem.d12",
+      "vi": "Nhận đơn đầu tiên thì đọc kỹ nơi giao trước khi rời quầy.",
+      "en": "For your first delivery, read the destination carefully before leaving.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n11_bac_nghiem.d13",
+      "vi": "Bác xếp thư theo địa chỉ, không để lẫn phong bì chưa ghi rõ.",
+      "en": "I sort letters by address and separate any envelopes that are unclear.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 4
+    },
+    {
+      "id": "n11_bac_nghiem.d14",
+      "vi": "Gói mỏng để lên trên, khỏi bị những kiện nặng đè.",
+      "en": "Put flat parcels on top so the heavier ones do not crush them.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n11_bac_nghiem.d15",
+      "vi": "Trời mưa, cháu bọc kín thư trước khi ra khỏi mái nhé.",
+      "en": "It is raining. Wrap the letter securely before leaving the shelter.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n11_bac_nghiem.d16",
+      "vi": "Phong bì bị mưa làm ẩm, bác để riêng cho khô.",
+      "en": "The envelope got damp in the rain. I will set it aside to dry.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n11_bac_nghiem.d17",
+      "vi": "Nắng chiếu vào quầy, bác kéo rèm để giấy khỏi bạc màu.",
+      "en": "Sunlight is falling on the counter. I will draw the shade to protect the paper.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n11_bac_nghiem.d18",
+      "vi": "Lạnh quá, bác uống ngụm nước ấm rồi tiếp tục xếp thư.",
+      "en": "It is cold. I will sip some warm water and continue sorting.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "lanh"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n11_bac_nghiem.d19",
+      "vi": "Cháu xong ca cảng à? Rửa tay rồi hãy cầm phong bì.",
+      "en": "Finished at the port? Wash your hands before handling the envelopes.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n11_bac_nghiem.d20",
+      "vi": "Giao hàng về rồi, cháu kiểm tra xem còn biên nhận nào trong túi.",
+      "en": "Back from deliveries? Check your bag for any remaining receipts.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 4.3
+    },
+    {
+      "id": "n11_bac_nghiem.d21",
+      "vi": "Vừa ở bếp sang thì đợi tay khô, giấy dễ dính dầu lắm.",
+      "en": "Just come from the kitchen? Make sure your hands are dry; paper picks up grease.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n11_bac_nghiem.d22",
+      "vi": "Hiếu đến nhận hàng nhanh, bác vẫn nhắc bạn ấy xem địa chỉ.",
+      "en": "Hiếu collects parcels quickly. I still remind him to check the address.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n11_bac_nghiem.d23",
+      "vi": "Con dấu này để trên khay, dùng xong bác đậy nắp ngay.",
+      "en": "The stamp sits on this tray. I cap it as soon as I am done.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n11_bac_nghiem.d24",
+      "vi": "Cháu muốn viết địa chỉ rõ thì dùng bút này cũng được.",
+      "en": "You can use this pen if you want to write the address clearly.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n11_bac_nghiem.d25",
+      "vi": "Có lá thư cũ bác chưa biết vì sao lại nằm lẫn trong khay.",
+      "en": "There is an old letter in the tray, and I do not know how it got there.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n11_bac_nghiem.d26",
+      "vi": "Bác để tem gọn một chỗ, tìm khỏi phải lật cả bàn.",
+      "en": "I keep stamps in one place so I do not have to search the whole desk.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n11_bac_nghiem.d27",
+      "vi": "Người gửi đang đứng đợi, bác xử lý xong việc này đã nhé.",
+      "en": "The sender is waiting. Let me finish this first.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n11_bac_nghiem.d28",
+      "vi": "Cháu kiểm lại tên đường trên giấy, đừng đoán khi chữ mờ.",
+      "en": "Check the street name on the paper. Do not guess if the writing is faint.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n11_bac_nghiem.d29",
+      "vi": "Bưu điện hôm yên ắng nghe rõ tiếng giấy sột soạt.",
+      "en": "On a quiet day at the post office, you can hear the paper rustle.",
+      "voiceRole": "m_middle",
+      "emotion": "calm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n11_bac_nghiem.d30",
+      "vi": "Bác cất gói này vào ngăn khô để chờ người tới nhận.",
+      "en": "I will keep this parcel in a dry compartment until it is collected.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n11_bac_nghiem.r01",
+        "vi": "Bác nhớ cháu rồi, hôm trước cháu tới hỏi về đơn đầu tiên.",
+        "en": "I remember you. You asked about a first delivery last time.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.8
+      },
+      {
+        "id": "n11_bac_nghiem.r02",
+        "vi": "Cháu còn giữ tờ ghi địa chỉ bác đưa không?",
+        "en": "Do you still have the address note I gave you?",
+        "voiceRole": "m_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      },
+      {
+        "id": "n11_bac_nghiem.r03",
+        "vi": "Lần này cháu tự đọc địa chỉ, bác kiểm lại cùng.",
+        "en": "Read the address yourself this time; I will check it with you.",
+        "voiceRole": "m_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "quen": [
+      {
+        "id": "n11_bac_nghiem.r04",
+        "vi": "Quen rồi, địa chỉ nào khó đọc cháu cứ nhờ bác xem giúp.",
+        "en": "We know each other now. Ask me to check any hard-to-read address.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n11_bac_nghiem.r05",
+        "vi": "Cháu giúp bác giữ khay thư, bác lấy nhãn mới.",
+        "en": "Hold the mail tray while I get a fresh label.",
+        "voiceRole": "m_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n11_bac_nghiem.r06",
+        "vi": "Nếu quầy đông, bác giúp cháu tìm đúng chỗ đặt hàng.",
+        "en": "If the counter is busy, I will help you find where to put the parcel.",
+        "voiceRole": "m_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      }
+    ],
+    "than": [
+      {
+        "id": "n11_bac_nghiem.r07",
+        "vi": "Thân nhau rồi, lúc rảnh cháu ghé uống trà cùng bác nhé.",
+        "en": "We are close now. Come have tea with me when you have time.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n11_bac_nghiem.r08",
+        "vi": "Bác muốn nhờ cháu xem cùng lá thư cũ thất lạc, ghé quầy nhé.",
+        "en": "I would like you to look at a lost old letter with me. Come by the counter.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 4
+      },
+      {
+        "id": "n11_bac_nghiem.r09",
+        "vi": "Bác nhắn cháu nếu tìm được điều gì thêm về phong bì ấy.",
+        "en": "I will message you if I learn anything more about that envelope.",
+        "voiceRole": "m_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n11_bac_nghiem.r10",
+        "vi": "Cháu là tri kỷ của bác, bác dành tặng cháu con tem cũ này.",
+        "en": "You are my kindred spirit. This old stamp is a gift for you.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      },
+      {
+        "id": "n11_bac_nghiem.r11",
+        "vi": "Nếu cháu mở quán, bác qua giúp sắp chỗ nhận hàng gọn gàng.",
+        "en": "If you open a shop, I can help organise a place for deliveries.",
+        "voiceRole": "m_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      },
+      {
+        "id": "n11_bac_nghiem.r12",
+        "vi": "Bác giữ cho cháu cuốn sổ nhỏ để ghi những địa chỉ cần nhớ.",
+        "en": "I have saved a small notebook for addresses you want to remember.",
+        "voiceRole": "m_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n11_bac_nghiem.g01",
+        "vi": "Món này hợp với bác lắm, cảm ơn cháu chu đáo.",
+        "en": "This suits me very well. Thank you for being thoughtful.",
+        "voiceRole": "m_middle",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n11_bac_nghiem.g02",
+        "vi": "Bác sẽ đặt ở ngăn bàn, lúc làm việc lấy ra dùng.",
+        "en": "I will keep it in my desk drawer for work.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n11_bac_nghiem.g03",
+        "vi": "Cảm ơn cháu, bác vui vì cháu đã nghĩ tới bác.",
+        "en": "Thank you. I am glad you thought of me.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n11_bac_nghiem.g04",
+        "vi": "Bác không dùng quen món này, nhưng rất quý lòng cháu.",
+        "en": "I am not used to this, but I appreciate your kindness.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2443,
+    "estSec": 162.9,
+    "writtenBy": "G13a1"
+  }
+}

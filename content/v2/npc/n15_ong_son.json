@@ -1,0 +1,758 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n15_ong_son",
+  "row": 15,
+  "name": {
+    "vi": "Ông Sơn",
+    "en": "Sơn"
+  },
+  "zone": "K2",
+  "kept": false,
+  "role": {
+    "vi": "Thợ sửa đồng hồ phố cổ",
+    "en": "Old-quarter clock and watch repairer"
+  },
+  "roleTag": "sua_dong_ho",
+  "gender": "m",
+  "ageBand": "elder",
+  "voiceRole": "m_elder",
+  "accent": "hp",
+  "personality": {
+    "vi": "Ông Sơn trầm tĩnh, cẩn thận và thường nghe tiếng máy trước khi mở nắp. Ông kể chuyện phố bằng những điều còn nhớ rõ.",
+    "en": "Sơn is quiet and meticulous, often listening to a mechanism before opening it. He tells street stories only as far as he remembers clearly."
+  },
+  "bio": {
+    "vi": "Ông sửa đồng hồ trong khu phố cổ và thích nghe chuyện những dãy phố quanh mình. Một chiếc đồng hồ quả quýt cũ khiến ông muốn lần lại câu chuyện của nó.",
+    "en": "Sơn repairs clocks and watches in the old quarter and likes hearing about its streets. An old pocket watch makes him want to trace its story."
+  },
+  "hours": "08–19",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 7,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K2",
+        "label": {
+          "vi": "Nhà của Ông Sơn",
+          "en": "Sơn’s home"
+        }
+      }
+    },
+    {
+      "from": 7,
+      "to": 8,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K2",
+        "label": {
+          "vi": "Đường tới tiệm đồng hồ",
+          "en": "Street to the clock shop"
+        }
+      }
+    },
+    {
+      "from": 8,
+      "to": 19,
+      "activity": "work",
+      "place": {
+        "kind": "work",
+        "zone": "K2",
+        "near": "Bảo tàng",
+        "label": {
+          "vi": "Tiệm sửa đồng hồ",
+          "en": "Clock repair shop"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 19,
+      "to": 20,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K2",
+        "label": {
+          "vi": "Đường tới tiệm đồng hồ",
+          "en": "Street to the clock shop"
+        }
+      }
+    },
+    {
+      "from": 20,
+      "to": 23,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K2",
+        "label": {
+          "vi": "Nhà của Ông Sơn",
+          "en": "Sơn’s home"
+        }
+      }
+    },
+    {
+      "from": 23,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K2",
+        "label": {
+          "vi": "Nhà của Ông Sơn",
+          "en": "Sơn’s home"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "kinh_lup",
+      "giftKind": "tool",
+      "vi": "kính lúp nhỏ",
+      "en": "small magnifying glass"
+    },
+    {
+      "tag": "khan_mem",
+      "giftKind": "household",
+      "vi": "khăn mềm",
+      "en": "soft cloth"
+    },
+    {
+      "tag": "tra_man",
+      "giftKind": "tea",
+      "vi": "trà mạn",
+      "en": "loose-leaf tea"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "do_choi_on",
+      "giftKind": "toy",
+      "vi": "đồ chơi phát tiếng ồn",
+      "en": "noisy toy"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n14_co_dieu",
+      "vi": "Gặp Cô Diệu khi trò chuyện về phố cổ",
+      "en": "Meets Diệu to talk about the old quarter"
+    },
+    {
+      "npc": "n49_ong_luan",
+      "vi": "Quen Ông Luận qua nghề sửa đồ",
+      "en": "Knows Luận through repair work"
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Tiệm đồng hồ nghỉ, mở lại lúc 8 giờ.",
+    "en": "Clock repair shop closed. Back at 8."
+  },
+  "lines": [
+    {
+      "id": "n15_ong_son.d01",
+      "vi": "Sáng rồi, cháu để đồng hồ lên tấm khăn này nhé.",
+      "en": "Good morning. Put the watch on this cloth.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n15_ong_son.d02",
+      "vi": "Trưa nay tiệm yên, bác nghe rõ tiếng máy đang chạy.",
+      "en": "The shop is quiet at lunch. I can hear the mechanism ticking.",
+      "voiceRole": "m_elder",
+      "emotion": "calm",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n15_ong_son.d03",
+      "vi": "Chiều rồi, bác đang tìm chiếc vít nhỏ vừa tháo ra.",
+      "en": "It is afternoon. I am looking for the tiny screw I just removed.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n15_ong_son.d04",
+      "vi": "Tối đến sớm quá, bác bật thêm đèn trước khi sửa tiếp.",
+      "en": "Evening came quickly. I will turn on another light before continuing.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n15_ong_son.d05",
+      "vi": "Bác đóng hộp dụng cụ đây, cháu cầm đồ cẩn thận nhé.",
+      "en": "I am closing the toolbox. Carry your things carefully.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n15_ong_son.d06",
+      "vi": "Hôm khác cháu ghé, bác kể tiếp chuyện dãy phố cũ.",
+      "en": "Come back another day and I will tell you more about the old street.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n15_ong_son.d07",
+      "vi": "Bảo tàng ở trong khu phố cổ, cháu nhìn bảng chỉ dẫn để tới cửa.",
+      "en": "The museum is in the old quarter. Follow the signs to the entrance.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4.2
+    },
+    {
+      "id": "n15_ong_son.d08",
+      "vi": "Gần giờ tan tầm đầu cầu Hoàng Văn Thụ thường đông xe.",
+      "en": "The approach to cầu Hoàng Văn Thụ is often busy after work.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n15_ong_son.d09",
+      "vi": "Muốn gửi thư, cháu tìm quầy ở Bưu điện trong khu này.",
+      "en": "To send a letter, find the counter at the post office in this area.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n15_ong_son.d10",
+      "vi": "Mất điện rồi, bác ngừng sửa chi tiết nhỏ đến khi đủ sáng.",
+      "en": "The power is out. I will stop working on small parts until there is enough light.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mat_dien"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n15_ong_son.d11",
+      "vi": "Mưa rào tới, bác đóng cửa sổ để bàn làm việc khỏi ướt.",
+      "en": "A sudden shower! I will close the window to keep the workbench dry.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n15_ong_son.d12",
+      "vi": "Bác đặt từng con vít vào khay riêng để khỏi thất lạc.",
+      "en": "I put each screw in a separate tray so it does not get lost.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n15_ong_son.d13",
+      "vi": "Trước khi mở nắp, bác nghe xem máy còn chạy đều không.",
+      "en": "Before opening the case, I listen to see whether the mechanism runs evenly.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n15_ong_son.d14",
+      "vi": "Mặt kính xước nhẹ, bác lau thử trước khi xem kỹ hơn.",
+      "en": "The glass is lightly scratched. I will wipe it before looking closer.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n15_ong_son.d15",
+      "vi": "Mưa thấm vào dây đồng hồ, cháu để khô rồi hãy cất.",
+      "en": "Rain has soaked the watch strap. Let it dry before putting it away.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n15_ong_son.d16",
+      "vi": "Bàn gần cửa bị hắt nước, bác chuyển khay dụng cụ vào trong.",
+      "en": "Rain is blowing onto the table. I will move the tool tray inside.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n15_ong_son.d17",
+      "vi": "Nắng rọi đúng mặt bàn, bác xoay ghế cho khỏi chói mắt.",
+      "en": "The sun is on the workbench. I will turn my chair to avoid the glare.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n15_ong_son.d18",
+      "vi": "Lạnh làm tay cứng, bác xoa ấm rồi mới cầm chi tiết nhỏ.",
+      "en": "Cold stiffens my hands. I warm them before handling small parts.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "lanh"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n15_ong_son.d19",
+      "vi": "Cháu vừa xong ca cảng thì nghỉ tay trước khi xem máy.",
+      "en": "After a port shift, rest your hands before examining the mechanism.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n15_ong_son.d20",
+      "vi": "Giao hàng về à? Cháu đặt túi xa mép bàn giúp bác.",
+      "en": "Back from deliveries? Please keep your bag away from the table edge.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n15_ong_son.d21",
+      "vi": "Mới phụ bếp xong thì rửa tay nhé, đồ máy nhỏ dễ bám dầu.",
+      "en": "Back from the kitchen? Wash your hands; small parts pick up grease.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n15_ong_son.d22",
+      "vi": "Cô Diệu hay hỏi bác những điều bác còn nhớ về phố cổ.",
+      "en": "Diệu often asks me what I still remember about the old quarter.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n15_ong_son.d23",
+      "vi": "Chiếc đồng hồ quả quýt này có vết mòn ở nắp.",
+      "en": "This pocket watch has a worn mark on its case.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n15_ong_son.d24",
+      "vi": "Bác để kính lúp cạnh khăn, lúc tìm không phải lục cả bàn.",
+      "en": "I keep my magnifier beside the cloth so I do not search the whole table.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n15_ong_son.d25",
+      "vi": "Có tiếng máy đều đều cũng đủ làm căn phòng bớt vắng.",
+      "en": "The steady ticking makes the room feel less empty.",
+      "voiceRole": "m_elder",
+      "emotion": "calm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n15_ong_son.d26",
+      "vi": "Cháu đừng vội xoay núm, để bác xem cơ cấu trước.",
+      "en": "Do not turn the crown yet. Let me inspect the mechanism first.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n15_ong_son.d27",
+      "vi": "Bác nhớ dãy phố có nhiều cửa sổ, mỗi nhà một kiểu.",
+      "en": "I remember a street with many windows, each house a little different.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n15_ong_son.d28",
+      "vi": "Mỗi món đồ cũ đều có người từng giữ, nghĩ thế bác sửa nhẹ tay.",
+      "en": "Someone once cared for each old object, so I handle repairs gently.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n15_ong_son.d29",
+      "vi": "Ông Luận cũng sửa đồ, gặp nhau bác hay hỏi chuyện dụng cụ.",
+      "en": "Luận repairs things too. We often talk about tools when we meet.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n15_ong_son.d30",
+      "vi": "Bác đeo kính lên rồi mới thấy nó vẫn đang nằm trên mũi.",
+      "en": "I went to put on my glasses and found they were already on my nose.",
+      "voiceRole": "m_elder",
+      "emotion": "teasing",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n15_ong_son.r01",
+        "vi": "Bác nhớ cháu rồi, hôm trước cháu hỏi về đồng hồ quả quýt.",
+        "en": "I remember you. You asked about the pocket watch last time.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.8
+      },
+      {
+        "id": "n15_ong_son.r02",
+        "vi": "Cháu thích nghe tiếng máy hay thích nhìn kim chạy hơn?",
+        "en": "Do you prefer listening to the ticking or watching the hands move?",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      },
+      {
+        "id": "n15_ong_son.r03",
+        "vi": "Lần này bác để cháu xem khay chi tiết từ gần hơn.",
+        "en": "This time I will let you see the parts tray up close.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      }
+    ],
+    "quen": [
+      {
+        "id": "n15_ong_son.r04",
+        "vi": "Quen nhau rồi, đồ cần kiểm tra cháu cứ nhờ bác xem.",
+        "en": "We know each other now. Ask me to check any item that needs a look.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      },
+      {
+        "id": "n15_ong_son.r05",
+        "vi": "Nếu cháu sửa đồng hồ, bác bớt cho cháu một chút.",
+        "en": "If you have a watch repaired, I will give you a small discount.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      },
+      {
+        "id": "n15_ong_son.r06",
+        "vi": "Cháu giữ giúp bác tấm khăn, bác đặt kính lúp lên bàn.",
+        "en": "Hold the cloth while I set the magnifier on the table.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      }
+    ],
+    "than": [
+      {
+        "id": "n15_ong_son.r07",
+        "vi": "Thân rồi, hôm rảnh cháu ghé tiệm ngồi nghe bác kể chuyện nhé.",
+        "en": "We are close now. Visit the shop for a story when you have time.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 4.1
+      },
+      {
+        "id": "n15_ong_son.r08",
+        "vi": "Bác muốn nhờ cháu xem cùng chiếc đồng hồ quả quýt cũ này.",
+        "en": "I would like you to look at this old pocket watch with me.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.8
+      },
+      {
+        "id": "n15_ong_son.r09",
+        "vi": "Bác nhắn cháu nếu tìm được thêm điều gì về chiếc đồng hồ.",
+        "en": "I will message you if I learn anything more about the watch.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.8
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n15_ong_son.r10",
+        "vi": "Cháu là tri kỷ của bác, bác dành tặng cháu chiếc đồng hồ này.",
+        "en": "You are my kindred spirit. I am giving you this watch.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 4.1
+      },
+      {
+        "id": "n15_ong_son.r11",
+        "vi": "Nếu cháu mở quán, bác sang giúp xem chiếc đồng hồ treo tường.",
+        "en": "If you open a shop, I can help check the wall clock.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 4.1
+      },
+      {
+        "id": "n15_ong_son.r12",
+        "vi": "Bác dành một miếng khăn mềm cho cháu lau đồ cũ.",
+        "en": "I saved a soft cloth for you to clean old objects.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n15_ong_son.g01",
+        "vi": "Món này hợp tay bác, cảm ơn cháu đã để ý.",
+        "en": "This is just right for me. Thank you for noticing.",
+        "voiceRole": "m_elder",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n15_ong_son.g02",
+        "vi": "Bác sẽ cất món quà cạnh hộp dụng cụ cho dễ tìm.",
+        "en": "I will keep your gift by the toolbox so it is easy to find.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n15_ong_son.g03",
+        "vi": "Cảm ơn cháu, bác vui vì cháu còn nhớ tới bác.",
+        "en": "Thank you. I am glad you remembered me.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n15_ong_son.g04",
+        "vi": "Bác không quen món này, nhưng bác rất trân trọng lòng cháu.",
+        "en": "I am not used to this, but I truly appreciate your kindness.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2443,
+    "estSec": 162.6,
+    "writtenBy": "G13a1"
+  }
+}
