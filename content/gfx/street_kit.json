@@ -1,0 +1,6323 @@
+{
+ "version": 1,
+ "package": "XD3",
+ "units": "m, deg",
+ "frame_doc": "Part {t:b|c|p|cone|pyr|qcyl|blob|hemi, p centre, s size, m material class, c colour token}. b=[w,h,d], c=[rTop,rBottom,h] (seg default 8), p=[w,h] faces +z, cone=[R,rise] radial UV, pyr=[S,rise], qcyl=[W,R] quarter cylinder axis X, blob=[sx,sy,sz] squashed icosphere 20 tris, hemi=[r]. Flags: yRel (y relative to anchor height), face (sign atlas region), card (xd3_c_* layer), billboard (y|cross), emissiveNight, cloth/sag (vertex sag in shader), taper [x,z] top scale.",
+ "material_classes": {
+  "concrete": {
+   "rough": 0.9,
+   "metal": 0,
+   "tex": [
+    "xd3_t_pole_concrete",
+    "xd3_t_pole_paperscars"
+   ],
+   "wet": "porous",
+   "note": "poles, bases; paperscars as layer 2 by height mask 0.4-2.4 m"
+  },
+  "metal_paint": {
+   "rough": 0.6,
+   "metal": 0.35,
+   "tex": [
+    "xd3_t_sign_frame_steel",
+    "xd3_t_kiosk_panel",
+    "xd3_t_ton_blue"
+   ],
+   "wet": "sealed",
+   "note": "crossarms, frames, brackets, kiosks, painted tôn"
+  },
+  "metal_rust": {
+   "rough": 0.75,
+   "metal": 0.4,
+   "tex": [
+    "xd3_t_ton_rusty",
+    "xd3_t_sign_tin_old"
+   ],
+   "wet": "sealed"
+  },
+  "inox": {
+   "rough": 0.35,
+   "metal": 0.9,
+   "tex": [
+    "xd3_t_inox"
+   ],
+   "wet": "sealed",
+   "tierFallback": "T1: rough 0.5 metal 0.6, no env"
+  },
+  "plastic": {
+   "rough": 0.5,
+   "metal": 0,
+   "tex": [
+    "xd3_t_plastic_stool",
+    "xd3_t_meterbox_grey"
+   ],
+   "wet": "sealed",
+   "note": "vertex/instance colour tints the neutral map"
+  },
+  "fabric": {
+   "rough": 0.95,
+   "metal": 0,
+   "tex": [
+    "xd3_t_canvas_plain",
+    "xd3_t_canvas_stripe_red",
+    "xd3_t_canvas_stripe_green",
+    "xd3_t_canvas_stripe_blue",
+    "xd3_t_banner_red"
+   ],
+   "wet": "absorbent",
+   "transl": 0.25,
+   "doubleSide": true
+  },
+  "tarp": {
+   "rough": 0.65,
+   "metal": 0,
+   "tex": [
+    "xd3_t_tarp_blue",
+    "xd3_t_tarp_orange",
+    "xd3_t_tarp_stripe"
+   ],
+   "wet": "sealed",
+   "transl": 0.3,
+   "doubleSide": true
+  },
+  "umbrella": {
+   "rough": 0.9,
+   "metal": 0,
+   "tex": [
+    "xd3_c_umb_red",
+    "xd3_c_umb_blue",
+    "xd3_c_umb_greenyellow",
+    "xd3_c_umb_square_orange"
+   ],
+   "wet": "absorbent",
+   "transl": 0.35,
+   "doubleSide": true,
+   "note": "radial top-down UV, array layer = variant"
+  },
+  "translucent": {
+   "rough": 0.35,
+   "metal": 0,
+   "tex": [
+    "xd3_t_polycarb_clear"
+   ],
+   "opacity": 0.55,
+   "wet": "sealed",
+   "tierFallback": "T1: opaque, colour #CFD8C8"
+  },
+  "sign": {
+   "rough": 0.45,
+   "metal": 0,
+   "tex": [
+    "xd3_t_sign_alu",
+    "xd3_t_sign_flex",
+    "xd3_t_sign_tin_old",
+    "xd3_t_sign_acrylic"
+   ],
+   "wet": "sealed",
+   "note": "substrate × sign atlas (canvas lettering, generic words) × emissive at night for lightbox"
+  },
+  "wood": {
+   "rough": 0.82,
+   "metal": 0,
+   "tex": [
+    "xd3_t_wood_cart"
+   ],
+   "wet": "absorbent"
+  },
+  "bamboo": {
+   "rough": 0.8,
+   "metal": 0,
+   "tex": [
+    "xd3_t_bamboo_weave"
+   ],
+   "wet": "absorbent"
+  },
+  "rubber": {
+   "rough": 0.85,
+   "metal": 0,
+   "tex": [
+    "xd3_t_cable_strip"
+   ],
+   "wet": "sealed",
+   "note": "cables, tyres"
+  },
+  "glass": {
+   "rough": 0.08,
+   "metal": 0,
+   "opacity": 0.3,
+   "wet": "sealed",
+   "tierFallback": "T<=1 opaque tint g.tint"
+  },
+  "card": {
+   "rough": 0.8,
+   "metal": 0,
+   "alphaTest": 0.5,
+   "note": "alpha-tested cards (xd3_c_*): far LOD + clutter; one array texture, layer per card"
+  },
+  "emit": {
+   "emissive": true,
+   "note": "bulbs, LED strips, lightbox faces at night (XD1 lamp catalogue intensity classes)"
+  },
+  "decal": {
+   "decal": true,
+   "alphaBlend": true,
+   "depthWrite": false,
+   "polygonOffset": -2,
+   "tex": [
+    "xd3_d_oil_drips",
+    "xd3_d_quan_spill",
+    "xd3_d_food_grease",
+    "xd3_d_wet_wash",
+    "xd3_d_market_litter",
+    "xd3_d_pole_base"
+   ]
+  }
+ },
+ "colours": {
+  "s.concrete": "#9E9A92",
+  "s.concrete_dark": "#7D7A73",
+  "s.steel_grey": "#5C6166",
+  "s.steel_dark": "#33373A",
+  "s.galv": "#A8ADAD",
+  "s.insulator": "#D8D6CE",
+  "s.meter": "#C9CBC6",
+  "s.cable": "#1C1D1F",
+  "s.cable_grey": "#3A3C3F",
+  "s.telecom_box": "#B9BCB6",
+  "s.lamp_head": "#7F868C",
+  "s.kiosk_green": "#7FA58E",
+  "s.kiosk_blue": "#6E93AE",
+  "s.bin_green": "#2F7A4E",
+  "s.bin_orange": "#D87A2C",
+  "s.tyre": "#202022",
+  "s.tarp_blue": "#2C6FB8",
+  "s.tarp_orange": "#D9772E",
+  "s.canvas": "#E4D6B8",
+  "s.ton_rust": "#8E5A3A",
+  "s.ton_blue": "#4F78A0",
+  "s.ton_red": "#A44A3A",
+  "s.ton_green": "#4E7D5E",
+  "s.wood_cart": "#6E8F86",
+  "s.styro": "#EEEDE6",
+  "s.ac_white": "#E6E3DA",
+  "s.bamboo": "#C9A86A",
+  "s.glass_cart": "#CFE3E6",
+  "s.flag_red": "#C8202A",
+  "s.flag_star": "#F5D11E",
+  "p.red": "#D23A2A",
+  "p.blue": "#2F6FB0",
+  "p.green": "#3B8E5A",
+  "p.white": "#ECE8E0",
+  "p.yellow": "#E9B53A",
+  "p.pink": "#E79AA0",
+  "m.inox": "#C9CED1",
+  "m.alu": "#BFC4C6",
+  "m.black": "#2B2B2B",
+  "wd.mid": "#9A6A42",
+  "wd.light": "#C99A66",
+  "fb.phuong": "#CF2B1B",
+  "fb.teal": "#1B7A80",
+  "fb.sun": "#F6B93B",
+  "fb.cream": "#FFF6E6",
+  "fb.indigo": "#34507A",
+  "fb.olive": "#7C8450",
+  "l.sodium": "#FFB46B",
+  "l.led": "#E8F1FF",
+  "l.warm": "#FFD9A0",
+  "l.tube": "#E8F4FF",
+  "l.amber": "#FFB347"
+ },
+ "items": [
+  {
+   "id": "pole_round_85",
+   "cat": "pole",
+   "place": "pole",
+   "desc": "Round spun-concrete pole 8.5 m, 2 crossarms",
+   "tris_lod0": 224,
+   "lod": {
+    "lod1": "round shaft seg 6 + arms",
+    "lod2": "xd3_c_pole_top_round card"
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      4.25,
+      0
+     ],
+     "s": [
+      0.1,
+      0.175,
+      8.5
+     ],
+     "m": "concrete",
+     "c": "s.concrete",
+     "seg": 10
+    },
+    {
+     "t": "b",
+     "p": [
+      0.1,
+      7.95,
+      0
+     ],
+     "s": [
+      1.6,
+      0.08,
+      0.08
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_dark"
+    },
+    {
+     "t": "c",
+     "p": [
+      -0.55,
+      8.08,
+      0
+     ],
+     "s": [
+      0.035,
+      0.05,
+      0.16
+     ],
+     "m": "plastic",
+     "c": "s.insulator",
+     "seg": 6
+    },
+    {
+     "t": "c",
+     "p": [
+      0.1,
+      8.08,
+      0
+     ],
+     "s": [
+      0.035,
+      0.05,
+      0.16
+     ],
+     "m": "plastic",
+     "c": "s.insulator",
+     "seg": 6
+    },
+    {
+     "t": "c",
+     "p": [
+      0.75,
+      8.08,
+      0
+     ],
+     "s": [
+      0.035,
+      0.05,
+      0.16
+     ],
+     "m": "plastic",
+     "c": "s.insulator",
+     "seg": 6
+    },
+    {
+     "t": "b",
+     "p": [
+      0.05,
+      7.1,
+      0
+     ],
+     "s": [
+      1.1,
+      0.07,
+      0.07
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_dark"
+    },
+    {
+     "t": "c",
+     "p": [
+      -0.35,
+      7.22,
+      0
+     ],
+     "s": [
+      0.035,
+      0.05,
+      0.16
+     ],
+     "m": "plastic",
+     "c": "s.insulator",
+     "seg": 6
+    },
+    {
+     "t": "c",
+     "p": [
+      0.45,
+      7.22,
+      0
+     ],
+     "s": [
+      0.035,
+      0.05,
+      0.16
+     ],
+     "m": "plastic",
+     "c": "s.insulator",
+     "seg": 6
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.12,
+      0
+     ],
+     "s": [
+      0.2,
+      0.22,
+      0.24
+     ],
+     "m": "concrete",
+     "c": "s.concrete_dark",
+     "seg": 10
+    }
+   ]
+  },
+  {
+   "id": "pole_round_10",
+   "cat": "pole",
+   "place": "pole",
+   "desc": "Round pole 10 m (arterials)",
+   "tris_lod0": 224,
+   "lod": {
+    "lod1": "seg 6",
+    "lod2": "xd3_c_pole_top_round"
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      5,
+      0
+     ],
+     "s": [
+      0.1,
+      0.175,
+      10
+     ],
+     "m": "concrete",
+     "c": "s.concrete",
+     "seg": 10
+    },
+    {
+     "t": "b",
+     "p": [
+      0.1,
+      9.45,
+      0
+     ],
+     "s": [
+      1.6,
+      0.08,
+      0.08
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_dark"
+    },
+    {
+     "t": "c",
+     "p": [
+      -0.55,
+      9.58,
+      0
+     ],
+     "s": [
+      0.035,
+      0.05,
+      0.16
+     ],
+     "m": "plastic",
+     "c": "s.insulator",
+     "seg": 6
+    },
+    {
+     "t": "c",
+     "p": [
+      0.1,
+      9.58,
+      0
+     ],
+     "s": [
+      0.035,
+      0.05,
+      0.16
+     ],
+     "m": "plastic",
+     "c": "s.insulator",
+     "seg": 6
+    },
+    {
+     "t": "c",
+     "p": [
+      0.75,
+      9.58,
+      0
+     ],
+     "s": [
+      0.035,
+      0.05,
+      0.16
+     ],
+     "m": "plastic",
+     "c": "s.insulator",
+     "seg": 6
+    },
+    {
+     "t": "b",
+     "p": [
+      0.05,
+      8.6,
+      0
+     ],
+     "s": [
+      1.1,
+      0.07,
+      0.07
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_dark"
+    },
+    {
+     "t": "c",
+     "p": [
+      -0.35,
+      8.72,
+      0
+     ],
+     "s": [
+      0.035,
+      0.05,
+      0.16
+     ],
+     "m": "plastic",
+     "c": "s.insulator",
+     "seg": 6
+    },
+    {
+     "t": "c",
+     "p": [
+      0.45,
+      8.72,
+      0
+     ],
+     "s": [
+      0.035,
+      0.05,
+      0.16
+     ],
+     "m": "plastic",
+     "c": "s.insulator",
+     "seg": 6
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.12,
+      0
+     ],
+     "s": [
+      0.2,
+      0.22,
+      0.24
+     ],
+     "m": "concrete",
+     "c": "s.concrete_dark",
+     "seg": 10
+    }
+   ]
+  },
+  {
+   "id": "pole_round_12",
+   "cat": "pole",
+   "place": "pole",
+   "desc": "Round pole 12 m (MV lines, P class)",
+   "tris_lod0": 224,
+   "lod": {
+    "lod1": "seg 6",
+    "lod2": "xd3_c_pole_top_round"
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      6,
+      0
+     ],
+     "s": [
+      0.1,
+      0.175,
+      12
+     ],
+     "m": "concrete",
+     "c": "s.concrete",
+     "seg": 10
+    },
+    {
+     "t": "b",
+     "p": [
+      0.1,
+      11.45,
+      0
+     ],
+     "s": [
+      1.6,
+      0.08,
+      0.08
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_dark"
+    },
+    {
+     "t": "c",
+     "p": [
+      -0.55,
+      11.58,
+      0
+     ],
+     "s": [
+      0.035,
+      0.05,
+      0.16
+     ],
+     "m": "plastic",
+     "c": "s.insulator",
+     "seg": 6
+    },
+    {
+     "t": "c",
+     "p": [
+      0.1,
+      11.58,
+      0
+     ],
+     "s": [
+      0.035,
+      0.05,
+      0.16
+     ],
+     "m": "plastic",
+     "c": "s.insulator",
+     "seg": 6
+    },
+    {
+     "t": "c",
+     "p": [
+      0.75,
+      11.58,
+      0
+     ],
+     "s": [
+      0.035,
+      0.05,
+      0.16
+     ],
+     "m": "plastic",
+     "c": "s.insulator",
+     "seg": 6
+    },
+    {
+     "t": "b",
+     "p": [
+      0.05,
+      10.6,
+      0
+     ],
+     "s": [
+      1.1,
+      0.07,
+      0.07
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_dark"
+    },
+    {
+     "t": "c",
+     "p": [
+      -0.35,
+      10.72,
+      0
+     ],
+     "s": [
+      0.035,
+      0.05,
+      0.16
+     ],
+     "m": "plastic",
+     "c": "s.insulator",
+     "seg": 6
+    },
+    {
+     "t": "c",
+     "p": [
+      0.45,
+      10.72,
+      0
+     ],
+     "s": [
+      0.035,
+      0.05,
+      0.16
+     ],
+     "m": "plastic",
+     "c": "s.insulator",
+     "seg": 6
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.12,
+      0
+     ],
+     "s": [
+      0.2,
+      0.22,
+      0.24
+     ],
+     "m": "concrete",
+     "c": "s.concrete_dark",
+     "seg": 10
+    }
+   ]
+  },
+  {
+   "id": "pole_square_85",
+   "cat": "pole",
+   "place": "pole",
+   "desc": "Square tapered concrete pole 8.5 m",
+   "tris_lod0": 108,
+   "lod": {
+    "lod1": "box shaft",
+    "lod2": "xd3_c_pole_top_square"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      4.25,
+      0
+     ],
+     "s": [
+      0.2,
+      8.5,
+      0.2
+     ],
+     "m": "concrete",
+     "c": "s.concrete",
+     "taper": [
+      0.14,
+      0.14
+     ]
+    },
+    {
+     "t": "b",
+     "p": [
+      0.1,
+      8,
+      0
+     ],
+     "s": [
+      1.6,
+      0.08,
+      0.08
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_dark"
+    },
+    {
+     "t": "c",
+     "p": [
+      -0.55,
+      8.12,
+      0
+     ],
+     "s": [
+      0.035,
+      0.05,
+      0.16
+     ],
+     "m": "plastic",
+     "c": "s.insulator",
+     "seg": 6
+    },
+    {
+     "t": "c",
+     "p": [
+      0.1,
+      8.12,
+      0
+     ],
+     "s": [
+      0.035,
+      0.05,
+      0.16
+     ],
+     "m": "plastic",
+     "c": "s.insulator",
+     "seg": 6
+    },
+    {
+     "t": "c",
+     "p": [
+      0.75,
+      8.12,
+      0
+     ],
+     "s": [
+      0.035,
+      0.05,
+      0.16
+     ],
+     "m": "plastic",
+     "c": "s.insulator",
+     "seg": 6
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      7,
+      0
+     ],
+     "s": [
+      1,
+      0.07,
+      0.07
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_dark"
+    }
+   ]
+  },
+  {
+   "id": "pole_h_75",
+   "cat": "pole",
+   "place": "pole",
+   "desc": "H-section concrete pole 7.5 m (alleys, LV only)",
+   "tris_lod0": 96,
+   "lod": {
+    "lod1": "single box",
+    "lod2": "xd3_c_pole_top_square"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      3.75,
+      -0.09
+     ],
+     "s": [
+      0.22,
+      7.5,
+      0.05
+     ],
+     "m": "concrete",
+     "c": "s.concrete",
+     "taper": [
+      0.14,
+      1
+     ]
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      3.75,
+      0.09
+     ],
+     "s": [
+      0.22,
+      7.5,
+      0.05
+     ],
+     "m": "concrete",
+     "c": "s.concrete",
+     "taper": [
+      0.14,
+      1
+     ]
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      3.75,
+      0
+     ],
+     "s": [
+      0.06,
+      7.5,
+      0.14
+     ],
+     "m": "concrete",
+     "c": "s.concrete_dark"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      7.1,
+      0
+     ],
+     "s": [
+      0.9,
+      0.06,
+      0.06
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_dark"
+    },
+    {
+     "t": "c",
+     "p": [
+      -0.3,
+      7.2,
+      0
+     ],
+     "s": [
+      0.035,
+      0.05,
+      0.16
+     ],
+     "m": "plastic",
+     "c": "s.insulator",
+     "seg": 6
+    },
+    {
+     "t": "c",
+     "p": [
+      0.3,
+      7.2,
+      0
+     ],
+     "s": [
+      0.035,
+      0.05,
+      0.16
+     ],
+     "m": "plastic",
+     "c": "s.insulator",
+     "seg": 6
+    }
+   ]
+  },
+  {
+   "id": "pole_twin_trafo",
+   "cat": "pole",
+   "place": "pole",
+   "desc": "Twin pole with hanging transformer platform",
+   "tris_lod0": 320,
+   "lod": {
+    "lod1": "merged boxes",
+    "lod2": "xd3_c_pole_top_square ×2"
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      -1.1,
+      5,
+      0
+     ],
+     "s": [
+      0.11,
+      0.19,
+      10
+     ],
+     "m": "concrete",
+     "c": "s.concrete",
+     "seg": 10
+    },
+    {
+     "t": "c",
+     "p": [
+      1.1,
+      5,
+      0
+     ],
+     "s": [
+      0.11,
+      0.19,
+      10
+     ],
+     "m": "concrete",
+     "c": "s.concrete",
+     "seg": 10
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      3.6,
+      0
+     ],
+     "s": [
+      2.6,
+      0.08,
+      0.9
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_dark"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      3.65,
+      0
+     ],
+     "s": [
+      2.4,
+      0.04,
+      0.8
+     ],
+     "m": "metal_paint",
+     "c": "s.galv"
+    },
+    {
+     "t": "c",
+     "p": [
+      -0.7,
+      4.3,
+      0
+     ],
+     "s": [
+      0.26,
+      0.26,
+      1.2
+     ],
+     "m": "metal_paint",
+     "c": "s.galv",
+     "seg": 10
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      4.3,
+      0
+     ],
+     "s": [
+      0.26,
+      0.26,
+      1.2
+     ],
+     "m": "metal_paint",
+     "c": "s.galv",
+     "seg": 10
+    },
+    {
+     "t": "c",
+     "p": [
+      0.7,
+      4.3,
+      0
+     ],
+     "s": [
+      0.26,
+      0.26,
+      1.2
+     ],
+     "m": "metal_paint",
+     "c": "s.galv",
+     "seg": 10
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      9.45,
+      0
+     ],
+     "s": [
+      2.8,
+      0.1,
+      0.1
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_dark"
+    },
+    {
+     "t": "c",
+     "p": [
+      -0.9,
+      9.58,
+      0
+     ],
+     "s": [
+      0.035,
+      0.05,
+      0.16
+     ],
+     "m": "plastic",
+     "c": "s.insulator",
+     "seg": 6
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      9.58,
+      0
+     ],
+     "s": [
+      0.035,
+      0.05,
+      0.16
+     ],
+     "m": "plastic",
+     "c": "s.insulator",
+     "seg": 6
+    },
+    {
+     "t": "c",
+     "p": [
+      0.9,
+      9.58,
+      0
+     ],
+     "s": [
+      0.035,
+      0.05,
+      0.16
+     ],
+     "m": "plastic",
+     "c": "s.insulator",
+     "seg": 6
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      1.6,
+      0.35
+     ],
+     "s": [
+      0.8,
+      1.2,
+      0.5
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_grey"
+    }
+   ]
+  },
+  {
+   "id": "pole_round_10_lamp",
+   "cat": "pole",
+   "place": "pole",
+   "desc": "Assembled example: 10 m pole + LED arm + 6 meters + telecom box",
+   "tris_lod0": 382,
+   "lod": {
+    "lod1": "sum of parts LOD1",
+    "lod2": "card"
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      5,
+      0
+     ],
+     "s": [
+      0.1,
+      0.175,
+      10
+     ],
+     "m": "concrete",
+     "c": "s.concrete",
+     "seg": 10
+    },
+    {
+     "t": "b",
+     "p": [
+      0.1,
+      9.45,
+      0
+     ],
+     "s": [
+      1.6,
+      0.08,
+      0.08
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_dark"
+    },
+    {
+     "t": "c",
+     "p": [
+      -0.55,
+      9.58,
+      0
+     ],
+     "s": [
+      0.035,
+      0.05,
+      0.16
+     ],
+     "m": "plastic",
+     "c": "s.insulator",
+     "seg": 6
+    },
+    {
+     "t": "c",
+     "p": [
+      0.1,
+      9.58,
+      0
+     ],
+     "s": [
+      0.035,
+      0.05,
+      0.16
+     ],
+     "m": "plastic",
+     "c": "s.insulator",
+     "seg": 6
+    },
+    {
+     "t": "c",
+     "p": [
+      0.75,
+      9.58,
+      0
+     ],
+     "s": [
+      0.035,
+      0.05,
+      0.16
+     ],
+     "m": "plastic",
+     "c": "s.insulator",
+     "seg": 6
+    },
+    {
+     "t": "b",
+     "p": [
+      0.05,
+      8.6,
+      0
+     ],
+     "s": [
+      1.1,
+      0.07,
+      0.07
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_dark"
+    },
+    {
+     "t": "c",
+     "p": [
+      -0.35,
+      8.72,
+      0
+     ],
+     "s": [
+      0.035,
+      0.05,
+      0.16
+     ],
+     "m": "plastic",
+     "c": "s.insulator",
+     "seg": 6
+    },
+    {
+     "t": "c",
+     "p": [
+      0.45,
+      8.72,
+      0
+     ],
+     "s": [
+      0.035,
+      0.05,
+      0.16
+     ],
+     "m": "plastic",
+     "c": "s.insulator",
+     "seg": 6
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.12,
+      0
+     ],
+     "s": [
+      0.2,
+      0.22,
+      0.24
+     ],
+     "m": "concrete",
+     "c": "s.concrete_dark",
+     "seg": 10
+    },
+    {
+     "t": "b",
+     "p": [
+      0.9,
+      8.2,
+      0
+     ],
+     "s": [
+      1.8,
+      0.06,
+      0.06
+     ],
+     "m": "metal_paint",
+     "c": "s.galv",
+     "rz": 8
+    },
+    {
+     "t": "b",
+     "p": [
+      1.9,
+      8.4,
+      0
+     ],
+     "s": [
+      0.55,
+      0.12,
+      0.24
+     ],
+     "m": "metal_paint",
+     "c": "s.lamp_head",
+     "rz": -6
+    },
+    {
+     "t": "p",
+     "p": [
+      1.9,
+      8.335,
+      0
+     ],
+     "s": [
+      0.42,
+      0.18
+     ],
+     "m": "emit",
+     "c": "l.led",
+     "rx": 90
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      2.56,
+      0.2
+     ],
+     "s": [
+      0.81,
+      0.05,
+      0.05
+     ],
+     "m": "metal_paint",
+     "c": "s.galv"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      2.16,
+      0.2
+     ],
+     "s": [
+      0.81,
+      0.05,
+      0.05
+     ],
+     "m": "metal_paint",
+     "c": "s.galv"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.25,
+      2.38,
+      0.27
+     ],
+     "s": [
+      0.22,
+      0.32,
+      0.12
+     ],
+     "m": "plastic",
+     "c": "s.meter"
+    },
+    {
+     "t": "p",
+     "p": [
+      -0.25,
+      2.42,
+      0.331
+     ],
+     "s": [
+      0.1,
+      0.08
+     ],
+     "m": "glass",
+     "c": "g.tint"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.25,
+      2.74,
+      0.27
+     ],
+     "s": [
+      0.22,
+      0.32,
+      0.12
+     ],
+     "m": "plastic",
+     "c": "s.meter"
+    },
+    {
+     "t": "p",
+     "p": [
+      -0.25,
+      2.78,
+      0.331
+     ],
+     "s": [
+      0.1,
+      0.08
+     ],
+     "m": "glass",
+     "c": "g.tint"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      2.38,
+      0.27
+     ],
+     "s": [
+      0.22,
+      0.32,
+      0.12
+     ],
+     "m": "plastic",
+     "c": "s.meter"
+    },
+    {
+     "t": "p",
+     "p": [
+      0,
+      2.42,
+      0.331
+     ],
+     "s": [
+      0.1,
+      0.08
+     ],
+     "m": "glass",
+     "c": "g.tint"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      2.74,
+      0.27
+     ],
+     "s": [
+      0.22,
+      0.32,
+      0.12
+     ],
+     "m": "plastic",
+     "c": "s.meter"
+    },
+    {
+     "t": "p",
+     "p": [
+      0,
+      2.78,
+      0.331
+     ],
+     "s": [
+      0.1,
+      0.08
+     ],
+     "m": "glass",
+     "c": "g.tint"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.25,
+      2.38,
+      0.27
+     ],
+     "s": [
+      0.22,
+      0.32,
+      0.12
+     ],
+     "m": "plastic",
+     "c": "s.meter"
+    },
+    {
+     "t": "p",
+     "p": [
+      0.25,
+      2.42,
+      0.331
+     ],
+     "s": [
+      0.1,
+      0.08
+     ],
+     "m": "glass",
+     "c": "g.tint"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.25,
+      2.74,
+      0.27
+     ],
+     "s": [
+      0.22,
+      0.32,
+      0.12
+     ],
+     "m": "plastic",
+     "c": "s.meter"
+    },
+    {
+     "t": "p",
+     "p": [
+      0.25,
+      2.78,
+      0.331
+     ],
+     "s": [
+      0.1,
+      0.08
+     ],
+     "m": "glass",
+     "c": "g.tint"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      3.3,
+      0.22
+     ],
+     "s": [
+      0.3,
+      0.4,
+      0.12
+     ],
+     "m": "plastic",
+     "c": "s.telecom_box"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      3.05,
+      0.2
+     ],
+     "s": [
+      0.06,
+      0.2,
+      0.06
+     ],
+     "m": "rubber",
+     "c": "s.cable"
+    }
+   ]
+  },
+  {
+   "id": "meter_cluster_3x2",
+   "cat": "pole",
+   "place": "pole",
+   "desc": "Meter box cluster 6 (3×2)",
+   "tris_lod0": 108,
+   "lod": {
+    "lod1": "xd3_c_meterbox_cluster card",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      2.56,
+      0.2
+     ],
+     "s": [
+      0.81,
+      0.05,
+      0.05
+     ],
+     "m": "metal_paint",
+     "c": "s.galv"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      2.16,
+      0.2
+     ],
+     "s": [
+      0.81,
+      0.05,
+      0.05
+     ],
+     "m": "metal_paint",
+     "c": "s.galv"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.25,
+      2.38,
+      0.27
+     ],
+     "s": [
+      0.22,
+      0.32,
+      0.12
+     ],
+     "m": "plastic",
+     "c": "s.meter"
+    },
+    {
+     "t": "p",
+     "p": [
+      -0.25,
+      2.42,
+      0.331
+     ],
+     "s": [
+      0.1,
+      0.08
+     ],
+     "m": "glass",
+     "c": "g.tint"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.25,
+      2.74,
+      0.27
+     ],
+     "s": [
+      0.22,
+      0.32,
+      0.12
+     ],
+     "m": "plastic",
+     "c": "s.meter"
+    },
+    {
+     "t": "p",
+     "p": [
+      -0.25,
+      2.78,
+      0.331
+     ],
+     "s": [
+      0.1,
+      0.08
+     ],
+     "m": "glass",
+     "c": "g.tint"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      2.38,
+      0.27
+     ],
+     "s": [
+      0.22,
+      0.32,
+      0.12
+     ],
+     "m": "plastic",
+     "c": "s.meter"
+    },
+    {
+     "t": "p",
+     "p": [
+      0,
+      2.42,
+      0.331
+     ],
+     "s": [
+      0.1,
+      0.08
+     ],
+     "m": "glass",
+     "c": "g.tint"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      2.74,
+      0.27
+     ],
+     "s": [
+      0.22,
+      0.32,
+      0.12
+     ],
+     "m": "plastic",
+     "c": "s.meter"
+    },
+    {
+     "t": "p",
+     "p": [
+      0,
+      2.78,
+      0.331
+     ],
+     "s": [
+      0.1,
+      0.08
+     ],
+     "m": "glass",
+     "c": "g.tint"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.25,
+      2.38,
+      0.27
+     ],
+     "s": [
+      0.22,
+      0.32,
+      0.12
+     ],
+     "m": "plastic",
+     "c": "s.meter"
+    },
+    {
+     "t": "p",
+     "p": [
+      0.25,
+      2.42,
+      0.331
+     ],
+     "s": [
+      0.1,
+      0.08
+     ],
+     "m": "glass",
+     "c": "g.tint"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.25,
+      2.74,
+      0.27
+     ],
+     "s": [
+      0.22,
+      0.32,
+      0.12
+     ],
+     "m": "plastic",
+     "c": "s.meter"
+    },
+    {
+     "t": "p",
+     "p": [
+      0.25,
+      2.78,
+      0.331
+     ],
+     "s": [
+      0.1,
+      0.08
+     ],
+     "m": "glass",
+     "c": "g.tint"
+    }
+   ]
+  },
+  {
+   "id": "meter_cluster_4x3",
+   "cat": "pole",
+   "place": "pole",
+   "desc": "Meter box cluster 12 (4×3)",
+   "tris_lod0": 192,
+   "lod": {
+    "lod1": "card",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      2.74,
+      0.2
+     ],
+     "s": [
+      1.06,
+      0.05,
+      0.05
+     ],
+     "m": "metal_paint",
+     "c": "s.galv"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      2.16,
+      0.2
+     ],
+     "s": [
+      1.06,
+      0.05,
+      0.05
+     ],
+     "m": "metal_paint",
+     "c": "s.galv"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.375,
+      2.38,
+      0.27
+     ],
+     "s": [
+      0.22,
+      0.32,
+      0.12
+     ],
+     "m": "plastic",
+     "c": "s.meter"
+    },
+    {
+     "t": "p",
+     "p": [
+      -0.375,
+      2.42,
+      0.331
+     ],
+     "s": [
+      0.1,
+      0.08
+     ],
+     "m": "glass",
+     "c": "g.tint"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.375,
+      2.74,
+      0.27
+     ],
+     "s": [
+      0.22,
+      0.32,
+      0.12
+     ],
+     "m": "plastic",
+     "c": "s.meter"
+    },
+    {
+     "t": "p",
+     "p": [
+      -0.375,
+      2.78,
+      0.331
+     ],
+     "s": [
+      0.1,
+      0.08
+     ],
+     "m": "glass",
+     "c": "g.tint"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.375,
+      3.1,
+      0.27
+     ],
+     "s": [
+      0.22,
+      0.32,
+      0.12
+     ],
+     "m": "plastic",
+     "c": "s.meter"
+    },
+    {
+     "t": "p",
+     "p": [
+      -0.375,
+      3.14,
+      0.331
+     ],
+     "s": [
+      0.1,
+      0.08
+     ],
+     "m": "glass",
+     "c": "g.tint"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.125,
+      2.38,
+      0.27
+     ],
+     "s": [
+      0.22,
+      0.32,
+      0.12
+     ],
+     "m": "plastic",
+     "c": "s.meter"
+    },
+    {
+     "t": "p",
+     "p": [
+      -0.125,
+      2.42,
+      0.331
+     ],
+     "s": [
+      0.1,
+      0.08
+     ],
+     "m": "glass",
+     "c": "g.tint"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.125,
+      2.74,
+      0.27
+     ],
+     "s": [
+      0.22,
+      0.32,
+      0.12
+     ],
+     "m": "plastic",
+     "c": "s.meter"
+    },
+    {
+     "t": "p",
+     "p": [
+      -0.125,
+      2.78,
+      0.331
+     ],
+     "s": [
+      0.1,
+      0.08
+     ],
+     "m": "glass",
+     "c": "g.tint"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.125,
+      3.1,
+      0.27
+     ],
+     "s": [
+      0.22,
+      0.32,
+      0.12
+     ],
+     "m": "plastic",
+     "c": "s.meter"
+    },
+    {
+     "t": "p",
+     "p": [
+      -0.125,
+      3.14,
+      0.331
+     ],
+     "s": [
+      0.1,
+      0.08
+     ],
+     "m": "glass",
+     "c": "g.tint"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.125,
+      2.38,
+      0.27
+     ],
+     "s": [
+      0.22,
+      0.32,
+      0.12
+     ],
+     "m": "plastic",
+     "c": "s.meter"
+    },
+    {
+     "t": "p",
+     "p": [
+      0.125,
+      2.42,
+      0.331
+     ],
+     "s": [
+      0.1,
+      0.08
+     ],
+     "m": "glass",
+     "c": "g.tint"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.125,
+      2.74,
+      0.27
+     ],
+     "s": [
+      0.22,
+      0.32,
+      0.12
+     ],
+     "m": "plastic",
+     "c": "s.meter"
+    },
+    {
+     "t": "p",
+     "p": [
+      0.125,
+      2.78,
+      0.331
+     ],
+     "s": [
+      0.1,
+      0.08
+     ],
+     "m": "glass",
+     "c": "g.tint"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.125,
+      3.1,
+      0.27
+     ],
+     "s": [
+      0.22,
+      0.32,
+      0.12
+     ],
+     "m": "plastic",
+     "c": "s.meter"
+    },
+    {
+     "t": "p",
+     "p": [
+      0.125,
+      3.14,
+      0.331
+     ],
+     "s": [
+      0.1,
+      0.08
+     ],
+     "m": "glass",
+     "c": "g.tint"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.375,
+      2.38,
+      0.27
+     ],
+     "s": [
+      0.22,
+      0.32,
+      0.12
+     ],
+     "m": "plastic",
+     "c": "s.meter"
+    },
+    {
+     "t": "p",
+     "p": [
+      0.375,
+      2.42,
+      0.331
+     ],
+     "s": [
+      0.1,
+      0.08
+     ],
+     "m": "glass",
+     "c": "g.tint"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.375,
+      2.74,
+      0.27
+     ],
+     "s": [
+      0.22,
+      0.32,
+      0.12
+     ],
+     "m": "plastic",
+     "c": "s.meter"
+    },
+    {
+     "t": "p",
+     "p": [
+      0.375,
+      2.78,
+      0.331
+     ],
+     "s": [
+      0.1,
+      0.08
+     ],
+     "m": "glass",
+     "c": "g.tint"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.375,
+      3.1,
+      0.27
+     ],
+     "s": [
+      0.22,
+      0.32,
+      0.12
+     ],
+     "m": "plastic",
+     "c": "s.meter"
+    },
+    {
+     "t": "p",
+     "p": [
+      0.375,
+      3.14,
+      0.331
+     ],
+     "s": [
+      0.1,
+      0.08
+     ],
+     "m": "glass",
+     "c": "g.tint"
+    }
+   ]
+  },
+  {
+   "id": "meter_cluster_2x1",
+   "cat": "pole",
+   "place": "pole",
+   "desc": "Meter box pair",
+   "tris_lod0": 52,
+   "lod": {
+    "lod1": "card",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      2.38,
+      0.2
+     ],
+     "s": [
+      0.56,
+      0.05,
+      0.05
+     ],
+     "m": "metal_paint",
+     "c": "s.galv"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      2.16,
+      0.2
+     ],
+     "s": [
+      0.56,
+      0.05,
+      0.05
+     ],
+     "m": "metal_paint",
+     "c": "s.galv"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.125,
+      2.38,
+      0.27
+     ],
+     "s": [
+      0.22,
+      0.32,
+      0.12
+     ],
+     "m": "plastic",
+     "c": "s.meter"
+    },
+    {
+     "t": "p",
+     "p": [
+      -0.125,
+      2.42,
+      0.331
+     ],
+     "s": [
+      0.1,
+      0.08
+     ],
+     "m": "glass",
+     "c": "g.tint"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.125,
+      2.38,
+      0.27
+     ],
+     "s": [
+      0.22,
+      0.32,
+      0.12
+     ],
+     "m": "plastic",
+     "c": "s.meter"
+    },
+    {
+     "t": "p",
+     "p": [
+      0.125,
+      2.42,
+      0.331
+     ],
+     "s": [
+      0.1,
+      0.08
+     ],
+     "m": "glass",
+     "c": "g.tint"
+    }
+   ]
+  },
+  {
+   "id": "telecom_box",
+   "cat": "pole",
+   "place": "pole",
+   "desc": "Telecom/fibre splice box + cable tail",
+   "tris_lod0": 24,
+   "lod": {
+    "lod1": "box",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      3.3,
+      0.22
+     ],
+     "s": [
+      0.3,
+      0.4,
+      0.12
+     ],
+     "m": "plastic",
+     "c": "s.telecom_box"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      3.05,
+      0.2
+     ],
+     "s": [
+      0.06,
+      0.2,
+      0.06
+     ],
+     "m": "rubber",
+     "c": "s.cable"
+    }
+   ]
+  },
+  {
+   "id": "lamp_arm_led",
+   "cat": "pole",
+   "place": "pole",
+   "desc": "Lamp arm 1.8 m, LED head (4000-5000 K)",
+   "tris_lod0": 26,
+   "lod": {
+    "lod1": "arm + head boxes",
+    "lod2": "emissive sprite at night"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.9,
+      7.7,
+      0
+     ],
+     "s": [
+      1.8,
+      0.06,
+      0.06
+     ],
+     "m": "metal_paint",
+     "c": "s.galv",
+     "rz": 8
+    },
+    {
+     "t": "b",
+     "p": [
+      1.9,
+      7.9,
+      0
+     ],
+     "s": [
+      0.55,
+      0.12,
+      0.24
+     ],
+     "m": "metal_paint",
+     "c": "s.lamp_head",
+     "rz": -6
+    },
+    {
+     "t": "p",
+     "p": [
+      1.9,
+      7.835,
+      0
+     ],
+     "s": [
+      0.42,
+      0.18
+     ],
+     "m": "emit",
+     "c": "l.led",
+     "rx": 90
+    }
+   ]
+  },
+  {
+   "id": "lamp_arm_sodium",
+   "cat": "pole",
+   "place": "pole",
+   "desc": "Lamp arm 1.8 m, sodium head (~2000 K)",
+   "tris_lod0": 26,
+   "lod": {
+    "lod1": "same",
+    "lod2": "emissive sprite at night"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.9,
+      7.7,
+      0
+     ],
+     "s": [
+      1.8,
+      0.06,
+      0.06
+     ],
+     "m": "metal_paint",
+     "c": "s.galv",
+     "rz": 8
+    },
+    {
+     "t": "b",
+     "p": [
+      1.9,
+      7.9,
+      0
+     ],
+     "s": [
+      0.55,
+      0.12,
+      0.24
+     ],
+     "m": "metal_paint",
+     "c": "s.lamp_head",
+     "rz": -6
+    },
+    {
+     "t": "p",
+     "p": [
+      1.9,
+      7.835,
+      0
+     ],
+     "s": [
+      0.42,
+      0.18
+     ],
+     "m": "emit",
+     "c": "l.sodium",
+     "rx": 90
+    }
+   ]
+  },
+  {
+   "id": "sign_band",
+   "cat": "sign",
+   "place": "wall",
+   "desc": "Horizontal band sign over the shop bay (biển ngang)",
+   "tris_lod0": 14,
+   "lod": {
+    "lod1": "baked into XB2 facade card",
+    "lod2": "colour block"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      2,
+      3.1,
+      0.06
+     ],
+     "s": [
+      4,
+      0.9,
+      0.08
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_dark"
+    },
+    {
+     "t": "p",
+     "p": [
+      2,
+      3.1,
+      0.101
+     ],
+     "s": [
+      3.94,
+      0.84
+     ],
+     "m": "sign",
+     "c": "p.white",
+     "face": "band"
+    }
+   ]
+  },
+  {
+   "id": "sign_blade",
+   "cat": "sign",
+   "place": "wall",
+   "desc": "Vertical blade sign perpendicular to facade (biển dọc)",
+   "tris_lod0": 36,
+   "lod": {
+    "lod1": "single box",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      4.6,
+      0.6
+     ],
+     "s": [
+      0.12,
+      2.4,
+      0.6
+     ],
+     "m": "sign",
+     "c": "p.white",
+     "face": "blade",
+     "ry": 0
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      5.65,
+      0.3
+     ],
+     "s": [
+      0.05,
+      0.05,
+      0.6
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_dark"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      3.55,
+      0.3
+     ],
+     "s": [
+      0.05,
+      0.05,
+      0.6
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_dark"
+    }
+   ]
+  },
+  {
+   "id": "sign_lightbox",
+   "cat": "sign",
+   "place": "wall",
+   "desc": "Lightbox (hộp đèn) with LED border",
+   "tris_lod0": 26,
+   "lod": {
+    "lod1": "box + emissive",
+    "lod2": "emissive quad at night"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      1.5,
+      3,
+      0.11
+     ],
+     "s": [
+      3,
+      0.8,
+      0.18
+     ],
+     "m": "metal_paint",
+     "c": "m.alu"
+    },
+    {
+     "t": "p",
+     "p": [
+      1.5,
+      3,
+      0.201
+     ],
+     "s": [
+      2.92,
+      0.72
+     ],
+     "m": "sign",
+     "c": "p.white",
+     "face": "lightbox",
+     "emissiveNight": true
+    },
+    {
+     "t": "b",
+     "p": [
+      1.5,
+      2.58,
+      0.2
+     ],
+     "s": [
+      3,
+      0.03,
+      0.03
+     ],
+     "m": "emit",
+     "c": "l.warm",
+     "ledBorder": true
+    }
+   ]
+  },
+  {
+   "id": "sign_banner",
+   "cat": "sign",
+   "place": "wall",
+   "desc": "Cloth banner tied across facade (băng rôn)",
+   "tris_lod0": 34,
+   "lod": {
+    "lod1": "plane",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      2.5,
+      4.2,
+      0.06
+     ],
+     "s": [
+      5,
+      0.7
+     ],
+     "m": "fabric",
+     "c": "fb.phuong",
+     "face": "banner",
+     "sag": 0.04
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      4.2,
+      0.05
+     ],
+     "s": [
+      0.01,
+      0.01,
+      0.8
+     ],
+     "m": "rubber",
+     "c": "s.cable",
+     "seg": 4
+    },
+    {
+     "t": "c",
+     "p": [
+      5,
+      4.2,
+      0.05
+     ],
+     "s": [
+      0.01,
+      0.01,
+      0.8
+     ],
+     "m": "rubber",
+     "c": "s.cable",
+     "seg": 4
+    }
+   ]
+  },
+  {
+   "id": "sign_standee",
+   "cat": "sign",
+   "place": "floor",
+   "desc": "A-frame standee on pavement",
+   "tris_lod0": 24,
+   "lod": {
+    "lod1": "plane pair",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.55,
+      -0.12
+     ],
+     "s": [
+      0.6,
+      1.1,
+      0.03
+     ],
+     "m": "sign",
+     "c": "p.white",
+     "face": "standee",
+     "rx": -10
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.55,
+      0.12
+     ],
+     "s": [
+      0.6,
+      1.1,
+      0.03
+     ],
+     "m": "sign",
+     "c": "p.white",
+     "face": "standee",
+     "rx": 10
+    }
+   ]
+  },
+  {
+   "id": "sign_cube",
+   "cat": "sign",
+   "place": "floor",
+   "desc": "Small standing lightbox at the door",
+   "tris_lod0": 24,
+   "lod": {
+    "lod1": "box",
+    "lod2": "emissive point at night"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.3,
+      0
+     ],
+     "s": [
+      0.3,
+      0.6,
+      0.3
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_dark"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.9,
+      0
+     ],
+     "s": [
+      0.21,
+      0.6,
+      0.6
+     ],
+     "m": "sign",
+     "c": "p.white",
+     "face": "cube",
+     "emissiveNight": true
+    }
+   ]
+  },
+  {
+   "id": "awn_canvas_fixed",
+   "cat": "awning",
+   "place": "wall",
+   "desc": "Fixed canvas awning with scalloped valance",
+   "tris_lod0": 40,
+   "lod": {
+    "lod1": "plane + valance, no arms",
+    "lod2": "baked into facade card"
+   },
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      1.75,
+      3.117,
+      0.7
+     ],
+     "s": [
+      3.5,
+      1.51
+     ],
+     "m": "fabric",
+     "c": "fb.phuong",
+     "rx": -68,
+     "cloth": true
+    },
+    {
+     "t": "p",
+     "p": [
+      1.75,
+      2.734,
+      1.4
+     ],
+     "s": [
+      3.5,
+      0.2
+     ],
+     "m": "fabric",
+     "c": "fb.phuong",
+     "valance": "scallop"
+    },
+    {
+     "t": "b",
+     "p": [
+      1.75,
+      3.4,
+      0.03
+     ],
+     "s": [
+      3.5,
+      0.05,
+      0.05
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_dark"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.05,
+      3.117,
+      0.7
+     ],
+     "s": [
+      0.03,
+      0.03,
+      1.51
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_dark",
+     "rx": 22
+    },
+    {
+     "t": "b",
+     "p": [
+      3.45,
+      3.117,
+      0.7
+     ],
+     "s": [
+      0.03,
+      0.03,
+      1.51
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_dark",
+     "rx": 22
+    }
+   ]
+  },
+  {
+   "id": "awn_canvas_retract",
+   "cat": "awning",
+   "place": "wall",
+   "desc": "Retractable canvas awning on folding arms",
+   "tris_lod0": 50,
+   "lod": {
+    "lod1": "plane",
+    "lod2": "card"
+   },
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      2,
+      3.066,
+      1.1
+     ],
+     "s": [
+      4,
+      2.249
+     ],
+     "m": "fabric",
+     "c": "fb.teal",
+     "rx": -78,
+     "cloth": true
+    },
+    {
+     "t": "b",
+     "p": [
+      2,
+      3.38,
+      0.1
+     ],
+     "s": [
+      4,
+      0.14,
+      0.16
+     ],
+     "m": "metal_paint",
+     "c": "m.alu"
+    },
+    {
+     "t": "b",
+     "p": [
+      2,
+      2.832,
+      2.2
+     ],
+     "s": [
+      4,
+      0.06,
+      0.06
+     ],
+     "m": "metal_paint",
+     "c": "m.alu"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.4,
+      2.966,
+      1.1
+     ],
+     "s": [
+      0.04,
+      0.04,
+      2.2
+     ],
+     "m": "metal_paint",
+     "c": "m.alu",
+     "rx": 18
+    },
+    {
+     "t": "b",
+     "p": [
+      3.6,
+      2.966,
+      1.1
+     ],
+     "s": [
+      0.04,
+      0.04,
+      2.2
+     ],
+     "m": "metal_paint",
+     "c": "m.alu",
+     "rx": 18
+    }
+   ]
+  },
+  {
+   "id": "awn_ton",
+   "cat": "awning",
+   "place": "wall",
+   "desc": "Corrugated tôn lean-to on brackets",
+   "tris_lod0": 48,
+   "lod": {
+    "lod1": "flat plane + normal map",
+    "lod2": "card"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      1.75,
+      3.109,
+      0.9
+     ],
+     "s": [
+      3.5,
+      0.02,
+      1.84
+     ],
+     "m": "metal_rust",
+     "c": "s.ton_rust",
+     "rx": 12,
+     "corrugated": 0.075
+    },
+    {
+     "t": "b",
+     "p": [
+      0.1,
+      2.959,
+      0.9
+     ],
+     "s": [
+      0.04,
+      0.04,
+      1.62
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_dark",
+     "rx": 22
+    },
+    {
+     "t": "b",
+     "p": [
+      1.75,
+      2.959,
+      0.9
+     ],
+     "s": [
+      0.04,
+      0.04,
+      1.62
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_dark",
+     "rx": 22
+    },
+    {
+     "t": "b",
+     "p": [
+      3.4,
+      2.959,
+      0.9
+     ],
+     "s": [
+      0.04,
+      0.04,
+      1.62
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_dark",
+     "rx": 22
+    }
+   ]
+  },
+  {
+   "id": "awn_polycarb",
+   "cat": "awning",
+   "place": "wall",
+   "desc": "Translucent polycarbonate lean-to",
+   "tris_lod0": 48,
+   "lod": {
+    "lod1": "plane",
+    "lod2": "card"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      1.75,
+      3.109,
+      0.9
+     ],
+     "s": [
+      3.5,
+      0.02,
+      1.84
+     ],
+     "m": "translucent",
+     "c": "s.styro",
+     "rx": 12,
+     "corrugated": 0.075
+    },
+    {
+     "t": "b",
+     "p": [
+      0.1,
+      2.959,
+      0.9
+     ],
+     "s": [
+      0.04,
+      0.04,
+      1.62
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_dark",
+     "rx": 22
+    },
+    {
+     "t": "b",
+     "p": [
+      1.75,
+      2.959,
+      0.9
+     ],
+     "s": [
+      0.04,
+      0.04,
+      1.62
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_dark",
+     "rx": 22
+    },
+    {
+     "t": "b",
+     "p": [
+      3.4,
+      2.959,
+      0.9
+     ],
+     "s": [
+      0.04,
+      0.04,
+      1.62
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_dark",
+     "rx": 22
+    }
+   ]
+  },
+  {
+   "id": "awn_tarp_tied",
+   "cat": "awning",
+   "place": "wall",
+   "desc": "Tarp from facade to kerb-side posts (quán/chợ)",
+   "tris_lod0": 50,
+   "lod": {
+    "lod1": "plane",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      2,
+      2.875,
+      1.3
+     ],
+     "s": [
+      4,
+      2.639
+     ],
+     "m": "tarp",
+     "c": "s.tarp_blue",
+     "rx": -80.18069936124209,
+     "cloth": true,
+     "sag": 0.12
+    },
+    {
+     "t": "c",
+     "p": [
+      0.1,
+      1.325,
+      2.6
+     ],
+     "s": [
+      0.02,
+      0.02,
+      2.65
+     ],
+     "m": "metal_paint",
+     "c": "s.galv",
+     "seg": 6
+    },
+    {
+     "t": "c",
+     "p": [
+      3.9,
+      1.325,
+      2.6
+     ],
+     "s": [
+      0.02,
+      0.02,
+      2.65
+     ],
+     "m": "metal_paint",
+     "c": "s.galv",
+     "seg": 6
+    }
+   ]
+  },
+  {
+   "id": "awn_dome_french",
+   "cat": "awning",
+   "place": "wall",
+   "desc": "Quarter-barrel canvas for French shophouse arches",
+   "tris_lod0": 34,
+   "lod": {
+    "lod1": "seg 4",
+    "lod2": "card"
+   },
+   "parts": [
+    {
+     "t": "qcyl",
+     "p": [
+      1.1,
+      3.25,
+      0
+     ],
+     "s": [
+      2.2,
+      0.9
+     ],
+     "m": "fabric",
+     "c": "fb.olive",
+     "seg": 8,
+     "note": "quarter cylinder axis X, radius D"
+    },
+    {
+     "t": "p",
+     "p": [
+      1.1,
+      2.74,
+      0.9
+     ],
+     "s": [
+      2.2,
+      0.12
+     ],
+     "m": "fabric",
+     "c": "fb.olive",
+     "valance": "straight"
+    }
+   ]
+  },
+  {
+   "id": "umb_round_24",
+   "cat": "umbrella",
+   "place": "floor",
+   "desc": "Round market umbrella Ø2.4 m on tyre base",
+   "tris_lod0": 128,
+   "lod": {
+    "lod1": "cone seg 8 + stick",
+    "lod2": "cross card none; far = coloured disc"
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      1.2,
+      0
+     ],
+     "s": [
+      0.02,
+      0.02,
+      2.4
+     ],
+     "m": "metal_paint",
+     "c": "s.galv",
+     "seg": 6,
+     "rz": 0
+    },
+    {
+     "t": "cone",
+     "p": [
+      0,
+      2.4,
+      0
+     ],
+     "s": [
+      1.2,
+      0.35
+     ],
+     "seg": 16,
+     "m": "umbrella",
+     "c": "p.red",
+     "rz": 0,
+     "panels": 8
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.1,
+      0
+     ],
+     "s": [
+      0.28,
+      0.28,
+      0.2
+     ],
+     "m": "rubber",
+     "c": "s.tyre",
+     "seg": 10
+    }
+   ]
+  },
+  {
+   "id": "umb_round_30",
+   "cat": "umbrella",
+   "place": "floor",
+   "desc": "Round umbrella Ø3.0 m on bucket base",
+   "tris_lod0": 128,
+   "lod": {
+    "lod1": "cone seg 8",
+    "lod2": "disc"
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      1.3,
+      0
+     ],
+     "s": [
+      0.02,
+      0.02,
+      2.6
+     ],
+     "m": "metal_paint",
+     "c": "s.galv",
+     "seg": 6,
+     "rz": 0
+    },
+    {
+     "t": "cone",
+     "p": [
+      0,
+      2.6,
+      0
+     ],
+     "s": [
+      1.5,
+      0.35
+     ],
+     "seg": 16,
+     "m": "umbrella",
+     "c": "p.red",
+     "rz": 0,
+     "panels": 8
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.17,
+      0
+     ],
+     "s": [
+      0.17,
+      0.14,
+      0.34
+     ],
+     "m": "plastic",
+     "c": "p.blue",
+     "seg": 10
+    }
+   ]
+  },
+  {
+   "id": "umb_round_20_tilt",
+   "cat": "umbrella",
+   "place": "floor",
+   "desc": "Tilted Ø2.0 m umbrella (sun-side)",
+   "tris_lod0": 128,
+   "lod": {
+    "lod1": "cone seg 8",
+    "lod2": "disc"
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      1.1,
+      0
+     ],
+     "s": [
+      0.02,
+      0.02,
+      2.2
+     ],
+     "m": "metal_paint",
+     "c": "s.galv",
+     "seg": 6,
+     "rz": 14
+    },
+    {
+     "t": "cone",
+     "p": [
+      0,
+      2.2,
+      0
+     ],
+     "s": [
+      1,
+      0.35
+     ],
+     "seg": 16,
+     "m": "umbrella",
+     "c": "p.red",
+     "rz": 14,
+     "panels": 8
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.1,
+      0
+     ],
+     "s": [
+      0.28,
+      0.28,
+      0.2
+     ],
+     "m": "rubber",
+     "c": "s.tyre",
+     "seg": 10
+    }
+   ]
+  },
+  {
+   "id": "umb_square_25",
+   "cat": "umbrella",
+   "place": "floor",
+   "desc": "Square 2.5 m umbrella",
+   "tris_lod0": 88,
+   "lod": {
+    "lod1": "pyramid",
+    "lod2": "disc"
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      1.25,
+      0
+     ],
+     "s": [
+      0.025,
+      0.025,
+      2.5
+     ],
+     "m": "metal_paint",
+     "c": "s.galv",
+     "seg": 6
+    },
+    {
+     "t": "pyr",
+     "p": [
+      0,
+      2.5,
+      0
+     ],
+     "s": [
+      2.5,
+      0.4
+     ],
+     "m": "umbrella",
+     "c": "s.tarp_orange"
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.06,
+      0
+     ],
+     "s": [
+      0.3,
+      0.3,
+      0.12
+     ],
+     "m": "concrete",
+     "c": "s.concrete_dark",
+     "seg": 8
+    }
+   ]
+  },
+  {
+   "id": "stool_low_red",
+   "cat": "quan",
+   "place": "floor",
+   "desc": "Low plastic stool 0.28 m (red)",
+   "tris_lod0": 60,
+   "lod": {
+    "lod1": "box 0.27×0.28",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.265,
+      0
+     ],
+     "s": [
+      0.27,
+      0.03,
+      0.27
+     ],
+     "m": "plastic",
+     "c": "p.red"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.105,
+      0.125,
+      -0.105
+     ],
+     "s": [
+      0.035,
+      0.25,
+      0.035
+     ],
+     "m": "plastic",
+     "c": "p.red"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.105,
+      0.125,
+      0.105
+     ],
+     "s": [
+      0.035,
+      0.25,
+      0.035
+     ],
+     "m": "plastic",
+     "c": "p.red"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.105,
+      0.125,
+      -0.105
+     ],
+     "s": [
+      0.035,
+      0.25,
+      0.035
+     ],
+     "m": "plastic",
+     "c": "p.red"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.105,
+      0.125,
+      0.105
+     ],
+     "s": [
+      0.035,
+      0.25,
+      0.035
+     ],
+     "m": "plastic",
+     "c": "p.red"
+    }
+   ]
+  },
+  {
+   "id": "stool_low_blue",
+   "cat": "quan",
+   "place": "floor",
+   "desc": "Low plastic stool 0.28 m (blue)",
+   "tris_lod0": 60,
+   "lod": {
+    "lod1": "box",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.265,
+      0
+     ],
+     "s": [
+      0.27,
+      0.03,
+      0.27
+     ],
+     "m": "plastic",
+     "c": "p.blue"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.105,
+      0.125,
+      -0.105
+     ],
+     "s": [
+      0.035,
+      0.25,
+      0.035
+     ],
+     "m": "plastic",
+     "c": "p.blue"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.105,
+      0.125,
+      0.105
+     ],
+     "s": [
+      0.035,
+      0.25,
+      0.035
+     ],
+     "m": "plastic",
+     "c": "p.blue"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.105,
+      0.125,
+      -0.105
+     ],
+     "s": [
+      0.035,
+      0.25,
+      0.035
+     ],
+     "m": "plastic",
+     "c": "p.blue"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.105,
+      0.125,
+      0.105
+     ],
+     "s": [
+      0.035,
+      0.25,
+      0.035
+     ],
+     "m": "plastic",
+     "c": "p.blue"
+    }
+   ]
+  },
+  {
+   "id": "stool_mid_red",
+   "cat": "quan",
+   "place": "floor",
+   "desc": "Mid stool 0.42 m",
+   "tris_lod0": 60,
+   "lod": {
+    "lod1": "box",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.405,
+      0
+     ],
+     "s": [
+      0.3,
+      0.03,
+      0.3
+     ],
+     "m": "plastic",
+     "c": "p.red"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.12,
+      0.195,
+      -0.12
+     ],
+     "s": [
+      0.035,
+      0.39,
+      0.035
+     ],
+     "m": "plastic",
+     "c": "p.red"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.12,
+      0.195,
+      0.12
+     ],
+     "s": [
+      0.035,
+      0.39,
+      0.035
+     ],
+     "m": "plastic",
+     "c": "p.red"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.12,
+      0.195,
+      -0.12
+     ],
+     "s": [
+      0.035,
+      0.39,
+      0.035
+     ],
+     "m": "plastic",
+     "c": "p.red"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.12,
+      0.195,
+      0.12
+     ],
+     "s": [
+      0.035,
+      0.39,
+      0.035
+     ],
+     "m": "plastic",
+     "c": "p.red"
+    }
+   ]
+  },
+  {
+   "id": "chair_lowback_blue",
+   "cat": "quan",
+   "place": "floor",
+   "desc": "Low plastic chair with back (cafe)",
+   "tris_lod0": 72,
+   "lod": {
+    "lod1": "two boxes",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.335,
+      0
+     ],
+     "s": [
+      0.36,
+      0.03,
+      0.36
+     ],
+     "m": "plastic",
+     "c": "p.blue"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.15,
+      0.16,
+      -0.15
+     ],
+     "s": [
+      0.035,
+      0.32,
+      0.035
+     ],
+     "m": "plastic",
+     "c": "p.blue"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.15,
+      0.16,
+      0.15
+     ],
+     "s": [
+      0.035,
+      0.32,
+      0.035
+     ],
+     "m": "plastic",
+     "c": "p.blue"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.15,
+      0.16,
+      -0.15
+     ],
+     "s": [
+      0.035,
+      0.32,
+      0.035
+     ],
+     "m": "plastic",
+     "c": "p.blue"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.15,
+      0.16,
+      0.15
+     ],
+     "s": [
+      0.035,
+      0.32,
+      0.035
+     ],
+     "m": "plastic",
+     "c": "p.blue"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.55,
+      -0.17
+     ],
+     "s": [
+      0.34,
+      0.36,
+      0.03
+     ],
+     "m": "plastic",
+     "c": "p.blue",
+     "rx": -8
+    }
+   ]
+  },
+  {
+   "id": "table_low_blue",
+   "cat": "quan",
+   "place": "floor",
+   "desc": "Low plastic table 0.6×0.4×0.45",
+   "tris_lod0": 60,
+   "lod": {
+    "lod1": "box",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.435,
+      0
+     ],
+     "s": [
+      0.6,
+      0.03,
+      0.4
+     ],
+     "m": "plastic",
+     "c": "p.blue"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.26,
+      0.21,
+      -0.16
+     ],
+     "s": [
+      0.04,
+      0.42,
+      0.04
+     ],
+     "m": "plastic",
+     "c": "p.blue"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.26,
+      0.21,
+      0.16
+     ],
+     "s": [
+      0.04,
+      0.42,
+      0.04
+     ],
+     "m": "plastic",
+     "c": "p.blue"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.26,
+      0.21,
+      -0.16
+     ],
+     "s": [
+      0.04,
+      0.42,
+      0.04
+     ],
+     "m": "plastic",
+     "c": "p.blue"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.26,
+      0.21,
+      0.16
+     ],
+     "s": [
+      0.04,
+      0.42,
+      0.04
+     ],
+     "m": "plastic",
+     "c": "p.blue"
+    }
+   ]
+  },
+  {
+   "id": "table_mid_inox",
+   "cat": "quan",
+   "place": "floor",
+   "desc": "Stainless table 0.8×0.5×0.6 (phở/bún)",
+   "tris_lod0": 60,
+   "lod": {
+    "lod1": "box",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.585,
+      0
+     ],
+     "s": [
+      0.8,
+      0.03,
+      0.5
+     ],
+     "m": "inox",
+     "c": "m.inox"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.36,
+      0.285,
+      -0.21
+     ],
+     "s": [
+      0.04,
+      0.57,
+      0.04
+     ],
+     "m": "inox",
+     "c": "m.inox"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.36,
+      0.285,
+      0.21
+     ],
+     "s": [
+      0.04,
+      0.57,
+      0.04
+     ],
+     "m": "inox",
+     "c": "m.inox"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.36,
+      0.285,
+      -0.21
+     ],
+     "s": [
+      0.04,
+      0.57,
+      0.04
+     ],
+     "m": "inox",
+     "c": "m.inox"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.36,
+      0.285,
+      0.21
+     ],
+     "s": [
+      0.04,
+      0.57,
+      0.04
+     ],
+     "m": "inox",
+     "c": "m.inox"
+    }
+   ]
+  },
+  {
+   "id": "bench_wood",
+   "cat": "quan",
+   "place": "floor",
+   "desc": "Low wooden bench 1.4 m",
+   "tris_lod0": 36,
+   "lod": {
+    "lod1": "box",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.36,
+      0
+     ],
+     "s": [
+      1.4,
+      0.04,
+      0.26
+     ],
+     "m": "wood",
+     "c": "wd.mid"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.6,
+      0.17,
+      0
+     ],
+     "s": [
+      0.05,
+      0.34,
+      0.22
+     ],
+     "m": "wood",
+     "c": "wd.mid"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.6,
+      0.17,
+      0
+     ],
+     "s": [
+      0.05,
+      0.34,
+      0.22
+     ],
+     "m": "wood",
+     "c": "wd.mid"
+    }
+   ]
+  },
+  {
+   "id": "tea_kit",
+   "cat": "quan",
+   "place": "surface",
+   "desc": "Tea kit: kettle, 3 glasses, snack jar, lighter tray",
+   "tris_lod0": 180,
+   "lod": {
+    "lod1": "2 boxes",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      -0.15,
+      0.1,
+      0
+     ],
+     "s": [
+      0.07,
+      0.085,
+      0.2
+     ],
+     "m": "inox",
+     "c": "m.inox",
+     "seg": 10
+    },
+    {
+     "t": "c",
+     "p": [
+      -0.15,
+      0.22,
+      0
+     ],
+     "s": [
+      0.02,
+      0.03,
+      0.04
+     ],
+     "m": "inox",
+     "c": "m.inox",
+     "seg": 6
+    },
+    {
+     "t": "c",
+     "p": [
+      0.02,
+      0.05,
+      0.08
+     ],
+     "s": [
+      0.03,
+      0.025,
+      0.1
+     ],
+     "m": "glass",
+     "c": "g.tint",
+     "seg": 6
+    },
+    {
+     "t": "c",
+     "p": [
+      0.1,
+      0.05,
+      0.08
+     ],
+     "s": [
+      0.03,
+      0.025,
+      0.1
+     ],
+     "m": "glass",
+     "c": "g.tint",
+     "seg": 6
+    },
+    {
+     "t": "c",
+     "p": [
+      0.18,
+      0.05,
+      0.08
+     ],
+     "s": [
+      0.03,
+      0.025,
+      0.1
+     ],
+     "m": "glass",
+     "c": "g.tint",
+     "seg": 6
+    },
+    {
+     "t": "c",
+     "p": [
+      0.12,
+      0.08,
+      -0.08
+     ],
+     "s": [
+      0.06,
+      0.06,
+      0.16
+     ],
+     "m": "glass",
+     "c": "g.clear",
+     "seg": 8,
+     "jar": true
+    },
+    {
+     "t": "b",
+     "p": [
+      0.2,
+      0.02,
+      -0.1
+     ],
+     "s": [
+      0.12,
+      0.04,
+      0.08
+     ],
+     "m": "plastic",
+     "c": "p.yellow"
+    }
+   ]
+  },
+  {
+   "id": "ice_box",
+   "cat": "quan",
+   "place": "floor",
+   "desc": "Styrofoam ice box",
+   "tris_lod0": 24,
+   "lod": {
+    "lod1": "box",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.22,
+      0
+     ],
+     "s": [
+      0.6,
+      0.44,
+      0.4
+     ],
+     "m": "plastic",
+     "c": "s.styro"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.46,
+      0
+     ],
+     "s": [
+      0.62,
+      0.04,
+      0.42
+     ],
+     "m": "plastic",
+     "c": "s.styro"
+    }
+   ]
+  },
+  {
+   "id": "stools_stack",
+   "cat": "quan",
+   "place": "floor",
+   "desc": "Stacked stools (closed hours / far)",
+   "tris_lod0": 2,
+   "lod": {
+    "lod1": "card",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      0,
+      0.75,
+      0
+     ],
+     "s": [
+      0.42,
+      1.5
+     ],
+     "m": "card",
+     "c": "card",
+     "card": "xd3_c_stools_stack",
+     "billboard": "y"
+    }
+   ]
+  },
+  {
+   "id": "cart_glass",
+   "cat": "cart",
+   "place": "floor",
+   "desc": "Glass food cart (bánh mì / xôi)",
+   "tris_lod0": 168,
+   "lod": {
+    "lod1": "xd3_c_cart_glass_front on box",
+    "lod2": "card"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.55,
+      0
+     ],
+     "s": [
+      1.2,
+      0.5,
+      0.6
+     ],
+     "m": "wood",
+     "c": "s.wood_cart"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.82,
+      0
+     ],
+     "s": [
+      1.24,
+      0.04,
+      0.64
+     ],
+     "m": "inox",
+     "c": "m.inox"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      1.12,
+      0
+     ],
+     "s": [
+      1.1,
+      0.56,
+      0.5
+     ],
+     "m": "glass",
+     "c": "g.clear",
+     "frame": "m.alu"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      1.42,
+      0
+     ],
+     "s": [
+      1.16,
+      0.04,
+      0.56
+     ],
+     "m": "metal_paint",
+     "c": "m.alu"
+    },
+    {
+     "t": "c",
+     "p": [
+      -0.45,
+      0.22,
+      0
+     ],
+     "s": [
+      0.22,
+      0.22,
+      0.05
+     ],
+     "m": "rubber",
+     "c": "s.tyre",
+     "rx": 90,
+     "seg": 12
+    },
+    {
+     "t": "c",
+     "p": [
+      0.45,
+      0.22,
+      0
+     ],
+     "s": [
+      0.22,
+      0.22,
+      0.05
+     ],
+     "m": "rubber",
+     "c": "s.tyre",
+     "rx": 90,
+     "seg": 12
+    },
+    {
+     "t": "b",
+     "p": [
+      0.72,
+      0.85,
+      0
+     ],
+     "s": [
+      0.3,
+      0.03,
+      0.03
+     ],
+     "m": "metal_paint",
+     "c": "s.galv"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      1.6,
+      0
+     ],
+     "s": [
+      1,
+      0.25,
+      0.03
+     ],
+     "m": "sign",
+     "c": "p.yellow",
+     "face": "cart"
+    }
+   ]
+  },
+  {
+   "id": "cart_fruit",
+   "cat": "cart",
+   "place": "floor",
+   "desc": "Fruit cart with two trays",
+   "tris_lod0": 64,
+   "lod": {
+    "lod1": "box + tray cards",
+    "lod2": "card"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.7,
+      0
+     ],
+     "s": [
+      1.4,
+      0.06,
+      0.8
+     ],
+     "m": "wood",
+     "c": "wd.light"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.62,
+      0.35,
+      -0.32
+     ],
+     "s": [
+      0.04,
+      0.7,
+      0.04
+     ],
+     "m": "metal_paint",
+     "c": "s.galv"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.62,
+      0.35,
+      0.32
+     ],
+     "s": [
+      0.04,
+      0.7,
+      0.04
+     ],
+     "m": "metal_paint",
+     "c": "s.galv"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.62,
+      0.35,
+      -0.32
+     ],
+     "s": [
+      0.04,
+      0.7,
+      0.04
+     ],
+     "m": "metal_paint",
+     "c": "s.galv"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.62,
+      0.35,
+      0.32
+     ],
+     "s": [
+      0.04,
+      0.7,
+      0.04
+     ],
+     "m": "metal_paint",
+     "c": "s.galv"
+    },
+    {
+     "t": "p",
+     "p": [
+      -0.35,
+      0.74,
+      0
+     ],
+     "s": [
+      0.62,
+      0.62
+     ],
+     "m": "card",
+     "c": "card",
+     "rx": -90,
+     "card": "xd3_c_fruit_tray"
+    },
+    {
+     "t": "p",
+     "p": [
+      0.35,
+      0.74,
+      0
+     ],
+     "s": [
+      0.62,
+      0.62
+     ],
+     "m": "card",
+     "c": "card",
+     "rx": -90,
+     "card": "xd3_c_fruit_tray"
+    }
+   ]
+  },
+  {
+   "id": "ganh",
+   "cat": "cart",
+   "place": "floor",
+   "desc": "Shoulder-pole baskets set down (gánh)",
+   "tris_lod0": 94,
+   "lod": {
+    "lod1": "2 cylinders seg 6",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      -0.55,
+      0.18,
+      0
+     ],
+     "s": [
+      0.26,
+      0.2,
+      0.36
+     ],
+     "m": "bamboo",
+     "c": "s.bamboo",
+     "seg": 10
+    },
+    {
+     "t": "c",
+     "p": [
+      0.55,
+      0.18,
+      0
+     ],
+     "s": [
+      0.26,
+      0.2,
+      0.36
+     ],
+     "m": "bamboo",
+     "c": "s.bamboo",
+     "seg": 10
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.45,
+      0.05
+     ],
+     "s": [
+      1.6,
+      0.04,
+      0.05
+     ],
+     "m": "bamboo",
+     "c": "s.bamboo",
+     "rz": 4
+    },
+    {
+     "t": "p",
+     "p": [
+      -0.55,
+      0.37,
+      0
+     ],
+     "s": [
+      0.5,
+      0.5
+     ],
+     "m": "card",
+     "c": "card",
+     "rx": -90,
+     "card": "xd3_c_veg_tray"
+    }
+   ]
+  },
+  {
+   "id": "stall_table_umb",
+   "cat": "cart",
+   "place": "floor",
+   "desc": "Market trestle stall 1.8×1.2 + umbrella",
+   "tris_lod0": 152,
+   "lod": {
+    "lod1": "box + cone",
+    "lod2": "disc"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.72,
+      0
+     ],
+     "s": [
+      1.8,
+      0.04,
+      1.2
+     ],
+     "m": "wood",
+     "c": "wd.mid"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.8,
+      0.35,
+      -0.5
+     ],
+     "s": [
+      0.05,
+      0.7,
+      0.05
+     ],
+     "m": "metal_paint",
+     "c": "s.galv"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.8,
+      0.35,
+      0.5
+     ],
+     "s": [
+      0.05,
+      0.7,
+      0.05
+     ],
+     "m": "metal_paint",
+     "c": "s.galv"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.8,
+      0.35,
+      -0.5
+     ],
+     "s": [
+      0.05,
+      0.7,
+      0.05
+     ],
+     "m": "metal_paint",
+     "c": "s.galv"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.8,
+      0.35,
+      0.5
+     ],
+     "s": [
+      0.05,
+      0.7,
+      0.05
+     ],
+     "m": "metal_paint",
+     "c": "s.galv"
+    },
+    {
+     "t": "p",
+     "p": [
+      -0.45,
+      0.75,
+      0
+     ],
+     "s": [
+      0.85,
+      1.1
+     ],
+     "m": "card",
+     "c": "card",
+     "rx": -90,
+     "card": "xd3_c_veg_tray"
+    },
+    {
+     "t": "p",
+     "p": [
+      0.45,
+      0.75,
+      0
+     ],
+     "s": [
+      0.85,
+      1.1
+     ],
+     "m": "card",
+     "c": "card",
+     "rx": -90,
+     "card": "xd3_c_fruit_tray"
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      1.15,
+      0
+     ],
+     "s": [
+      0.02,
+      0.02,
+      2.3
+     ],
+     "m": "metal_paint",
+     "c": "s.galv",
+     "seg": 6,
+     "rz": 0
+    },
+    {
+     "t": "cone",
+     "p": [
+      0,
+      2.3,
+      0
+     ],
+     "s": [
+      1.3,
+      0.35
+     ],
+     "seg": 16,
+     "m": "umbrella",
+     "c": "p.red",
+     "rz": 0,
+     "panels": 8
+    }
+   ]
+  },
+  {
+   "id": "stall_table",
+   "cat": "cart",
+   "place": "floor",
+   "desc": "Market trestle stall without umbrella (under awning/tarp)",
+   "tris_lod0": 64,
+   "lod": {
+    "lod1": "box",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.72,
+      0
+     ],
+     "s": [
+      1.8,
+      0.04,
+      1.2
+     ],
+     "m": "wood",
+     "c": "wd.mid"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.8,
+      0.35,
+      -0.5
+     ],
+     "s": [
+      0.05,
+      0.7,
+      0.05
+     ],
+     "m": "metal_paint",
+     "c": "s.galv"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.8,
+      0.35,
+      0.5
+     ],
+     "s": [
+      0.05,
+      0.7,
+      0.05
+     ],
+     "m": "metal_paint",
+     "c": "s.galv"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.8,
+      0.35,
+      -0.5
+     ],
+     "s": [
+      0.05,
+      0.7,
+      0.05
+     ],
+     "m": "metal_paint",
+     "c": "s.galv"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.8,
+      0.35,
+      0.5
+     ],
+     "s": [
+      0.05,
+      0.7,
+      0.05
+     ],
+     "m": "metal_paint",
+     "c": "s.galv"
+    },
+    {
+     "t": "p",
+     "p": [
+      -0.45,
+      0.75,
+      0
+     ],
+     "s": [
+      0.85,
+      1.1
+     ],
+     "m": "card",
+     "c": "card",
+     "rx": -90,
+     "card": "xd3_c_veg_tray"
+    },
+    {
+     "t": "p",
+     "p": [
+      0.45,
+      0.75,
+      0
+     ],
+     "s": [
+      0.85,
+      1.1
+     ],
+     "m": "card",
+     "c": "card",
+     "rx": -90,
+     "card": "xd3_c_fruit_tray"
+    }
+   ]
+  },
+  {
+   "id": "seafood_basins",
+   "cat": "cart",
+   "place": "floor",
+   "desc": "Seafood basins pair (port market)",
+   "tris_lod0": 100,
+   "lod": {
+    "lod1": "cyl seg 6",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      -0.35,
+      0.12,
+      0
+     ],
+     "s": [
+      0.32,
+      0.27,
+      0.24
+     ],
+     "m": "plastic",
+     "c": "p.blue",
+     "seg": 12
+    },
+    {
+     "t": "c",
+     "p": [
+      0.35,
+      0.12,
+      0
+     ],
+     "s": [
+      0.32,
+      0.27,
+      0.24
+     ],
+     "m": "plastic",
+     "c": "p.blue",
+     "seg": 12
+    },
+    {
+     "t": "p",
+     "p": [
+      -0.35,
+      0.245,
+      0
+     ],
+     "s": [
+      0.6,
+      0.6
+     ],
+     "m": "card",
+     "c": "card",
+     "rx": -90,
+     "card": "xd3_c_seafood_tray"
+    },
+    {
+     "t": "p",
+     "p": [
+      0.35,
+      0.245,
+      0
+     ],
+     "s": [
+      0.6,
+      0.6
+     ],
+     "m": "card",
+     "c": "card",
+     "rx": -90,
+     "card": "xd3_c_seafood_tray"
+    }
+   ]
+  },
+  {
+   "id": "cart_sugarcane",
+   "cat": "cart",
+   "place": "floor",
+   "desc": "Sugarcane juice cart",
+   "tris_lod0": 164,
+   "lod": {
+    "lod1": "boxes",
+    "lod2": "card"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.5,
+      0
+     ],
+     "s": [
+      1.3,
+      0.6,
+      0.7
+     ],
+     "m": "inox",
+     "c": "m.inox"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.3,
+      1.05,
+      0
+     ],
+     "s": [
+      0.4,
+      0.5,
+      0.4
+     ],
+     "m": "metal_paint",
+     "c": "s.kiosk_green"
+    },
+    {
+     "t": "c",
+     "p": [
+      -0.3,
+      1.05,
+      0.22
+     ],
+     "s": [
+      0.12,
+      0.12,
+      0.05
+     ],
+     "m": "metal_paint",
+     "c": "s.galv",
+     "rx": 90
+    },
+    {
+     "t": "c",
+     "p": [
+      -0.5,
+      0.2,
+      0.36
+     ],
+     "s": [
+      0.2,
+      0.2,
+      0.05
+     ],
+     "m": "rubber",
+     "c": "s.tyre",
+     "rx": 90,
+     "seg": 12
+    },
+    {
+     "t": "c",
+     "p": [
+      0.5,
+      0.2,
+      0.36
+     ],
+     "s": [
+      0.2,
+      0.2,
+      0.05
+     ],
+     "m": "rubber",
+     "c": "s.tyre",
+     "rx": 90,
+     "seg": 12
+    },
+    {
+     "t": "b",
+     "p": [
+      0.4,
+      0.9,
+      0
+     ],
+     "s": [
+      0.5,
+      0.2,
+      0.5
+     ],
+     "m": "plastic",
+     "c": "s.styro"
+    }
+   ]
+  },
+  {
+   "id": "kiosk_steel",
+   "cat": "cart",
+   "place": "floor",
+   "desc": "Steel kiosk 1.6×1.2×2.3",
+   "tris_lod0": 48,
+   "lod": {
+    "lod1": "box + roof",
+    "lod2": "box"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      1.15,
+      -0.02
+     ],
+     "s": [
+      1.6,
+      2.3,
+      1.16
+     ],
+     "m": "metal_paint",
+     "c": "s.kiosk_green",
+     "opening": {
+      "face": "+z",
+      "y0": 0.9,
+      "y1": 1.9,
+      "inset": 0.1
+     }
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      2.35,
+      0.1
+     ],
+     "s": [
+      1.9,
+      0.06,
+      1.6
+     ],
+     "m": "metal_paint",
+     "c": "s.kiosk_green"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.9,
+      0.68
+     ],
+     "s": [
+      1.5,
+      0.04,
+      0.3
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_grey"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      2.12,
+      0.61
+     ],
+     "s": [
+      1.5,
+      0.3,
+      0.02
+     ],
+     "m": "sign",
+     "c": "p.white",
+     "face": "kiosk"
+    }
+   ]
+  },
+  {
+   "id": "bin_240",
+   "cat": "clutter",
+   "place": "floor",
+   "desc": "Green wheelie bin 240 L",
+   "tris_lod0": 88,
+   "lod": {
+    "lod1": "box",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.535,
+      0
+     ],
+     "s": [
+      0.58,
+      1.07,
+      0.725
+     ],
+     "m": "plastic",
+     "c": "s.bin_green",
+     "taper": [
+      0.9,
+      0.9
+     ]
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      1.09,
+      0
+     ],
+     "s": [
+      0.62,
+      0.04,
+      0.754
+     ],
+     "m": "plastic",
+     "c": "s.bin_green"
+    },
+    {
+     "t": "c",
+     "p": [
+      -0.29,
+      0.1,
+      -0.348
+     ],
+     "s": [
+      0.1,
+      0.1,
+      0.05
+     ],
+     "m": "rubber",
+     "c": "s.tyre",
+     "rz": 90,
+     "seg": 8
+    },
+    {
+     "t": "c",
+     "p": [
+      0.29,
+      0.1,
+      -0.348
+     ],
+     "s": [
+      0.1,
+      0.1,
+      0.05
+     ],
+     "m": "rubber",
+     "c": "s.tyre",
+     "rz": 90,
+     "seg": 8
+    }
+   ]
+  },
+  {
+   "id": "bin_120",
+   "cat": "clutter",
+   "place": "floor",
+   "desc": "Wheelie bin 120 L",
+   "tris_lod0": 88,
+   "lod": {
+    "lod1": "box",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.465,
+      0
+     ],
+     "s": [
+      0.48,
+      0.93,
+      0.6
+     ],
+     "m": "plastic",
+     "c": "s.bin_green",
+     "taper": [
+      0.9,
+      0.9
+     ]
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.95,
+      0
+     ],
+     "s": [
+      0.52,
+      0.04,
+      0.624
+     ],
+     "m": "plastic",
+     "c": "s.bin_green"
+    },
+    {
+     "t": "c",
+     "p": [
+      -0.24,
+      0.1,
+      -0.288
+     ],
+     "s": [
+      0.1,
+      0.1,
+      0.05
+     ],
+     "m": "rubber",
+     "c": "s.tyre",
+     "rz": 90,
+     "seg": 8
+    },
+    {
+     "t": "c",
+     "p": [
+      0.24,
+      0.1,
+      -0.288
+     ],
+     "s": [
+      0.1,
+      0.1,
+      0.05
+     ],
+     "m": "rubber",
+     "c": "s.tyre",
+     "rz": 90,
+     "seg": 8
+    }
+   ]
+  },
+  {
+   "id": "bin_pedal",
+   "cat": "clutter",
+   "place": "floor",
+   "desc": "Stainless pedal bin at shop door",
+   "tris_lod0": 40,
+   "lod": {
+    "lod1": "cyl seg 6",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.3,
+      0
+     ],
+     "s": [
+      0.14,
+      0.13,
+      0.6
+     ],
+     "m": "inox",
+     "c": "m.inox",
+     "seg": 10
+    }
+   ]
+  },
+  {
+   "id": "trash_bags",
+   "cat": "clutter",
+   "place": "floor",
+   "desc": "Trash bag pile (evening collection)",
+   "tris_lod0": 128,
+   "lod": {
+    "lod1": "1 blob",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "blob",
+     "p": [
+      -0.2,
+      0.22,
+      -0.2
+     ],
+     "s": [
+      0.5,
+      0.45,
+      0.42
+     ],
+     "m": "plastic",
+     "c": "s.tarp_blue",
+     "note": "squashed icosphere, 20 tris"
+    },
+    {
+     "t": "blob",
+     "p": [
+      0.25,
+      0.22,
+      -0.2
+     ],
+     "s": [
+      0.5,
+      0.45,
+      0.42
+     ],
+     "m": "plastic",
+     "c": "m.black",
+     "note": "squashed icosphere, 20 tris"
+    },
+    {
+     "t": "blob",
+     "p": [
+      -0.2,
+      0.22,
+      0.2
+     ],
+     "s": [
+      0.5,
+      0.45,
+      0.42
+     ],
+     "m": "plastic",
+     "c": "s.tarp_blue",
+     "note": "squashed icosphere, 20 tris"
+    },
+    {
+     "t": "blob",
+     "p": [
+      0.25,
+      0.22,
+      0.2
+     ],
+     "s": [
+      0.5,
+      0.45,
+      0.42
+     ],
+     "m": "plastic",
+     "c": "m.black",
+     "note": "squashed icosphere, 20 tris"
+    }
+   ]
+  },
+  {
+   "id": "plant_styro",
+   "cat": "clutter",
+   "place": "floor",
+   "desc": "Styrofoam box planter",
+   "tris_lod0": 14,
+   "lod": {
+    "lod1": "box + card",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.15,
+      0
+     ],
+     "s": [
+      0.6,
+      0.3,
+      0.4
+     ],
+     "m": "plastic",
+     "c": "s.styro"
+    },
+    {
+     "t": "p",
+     "p": [
+      0,
+      0.55,
+      0
+     ],
+     "s": [
+      0.7,
+      0.6
+     ],
+     "m": "card",
+     "c": "card",
+     "card": "xd3_c_balcony_plants",
+     "billboard": "cross"
+    }
+   ]
+  },
+  {
+   "id": "water_jugs",
+   "cat": "clutter",
+   "place": "floor",
+   "desc": "20 L water jug stack",
+   "tris_lod0": 128,
+   "lod": {
+    "lod1": "box",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      -0.3,
+      0.24,
+      0
+     ],
+     "s": [
+      0.13,
+      0.13,
+      0.48
+     ],
+     "m": "glass",
+     "c": "g.tint",
+     "seg": 8
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.24,
+      0
+     ],
+     "s": [
+      0.13,
+      0.13,
+      0.48
+     ],
+     "m": "glass",
+     "c": "g.tint",
+     "seg": 8
+    },
+    {
+     "t": "c",
+     "p": [
+      0.3,
+      0.24,
+      0
+     ],
+     "s": [
+      0.13,
+      0.13,
+      0.48
+     ],
+     "m": "glass",
+     "c": "g.tint",
+     "seg": 8
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.72,
+      0
+     ],
+     "s": [
+      0.13,
+      0.13,
+      0.48
+     ],
+     "m": "glass",
+     "c": "g.tint",
+     "seg": 8
+    }
+   ]
+  },
+  {
+   "id": "tyre_stack",
+   "cat": "clutter",
+   "place": "floor",
+   "desc": "Tyre stack (repair shop)",
+   "tris_lod0": 192,
+   "lod": {
+    "lod1": "cyl",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.05,
+      0
+     ],
+     "s": [
+      0.28,
+      0.28,
+      0.1
+     ],
+     "m": "rubber",
+     "c": "s.tyre",
+     "seg": 12,
+     "hole": 0.15
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.15,
+      0
+     ],
+     "s": [
+      0.28,
+      0.28,
+      0.1
+     ],
+     "m": "rubber",
+     "c": "s.tyre",
+     "seg": 12,
+     "hole": 0.15
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.25,
+      0
+     ],
+     "s": [
+      0.28,
+      0.28,
+      0.1
+     ],
+     "m": "rubber",
+     "c": "s.tyre",
+     "seg": 12,
+     "hole": 0.15
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.35,
+      0
+     ],
+     "s": [
+      0.28,
+      0.28,
+      0.1
+     ],
+     "m": "rubber",
+     "c": "s.tyre",
+     "seg": 12,
+     "hole": 0.15
+    }
+   ]
+  },
+  {
+   "id": "compressor",
+   "cat": "clutter",
+   "place": "floor",
+   "desc": "Air compressor (repair shop)",
+   "tris_lod0": 84,
+   "lod": {
+    "lod1": "box",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.3,
+      0
+     ],
+     "s": [
+      0.18,
+      0.18,
+      0.6
+     ],
+     "m": "metal_paint",
+     "c": "p.red",
+     "rz": 90,
+     "seg": 10
+    },
+    {
+     "t": "b",
+     "p": [
+      0.05,
+      0.55,
+      0
+     ],
+     "s": [
+      0.3,
+      0.2,
+      0.25
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_dark"
+    },
+    {
+     "t": "c",
+     "p": [
+      0.3,
+      0.06,
+      0
+     ],
+     "s": [
+      0.06,
+      0.06,
+      0.04
+     ],
+     "m": "rubber",
+     "c": "s.tyre",
+     "rx": 90
+    }
+   ]
+  },
+  {
+   "id": "carton_stack",
+   "cat": "clutter",
+   "place": "floor",
+   "desc": "Carton stack (plain, unlabelled)",
+   "tris_lod0": 24,
+   "lod": {
+    "lod1": "box",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.2,
+      0
+     ],
+     "s": [
+      0.5,
+      0.4,
+      0.4
+     ],
+     "m": "card",
+     "c": "wd.light"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.05,
+      0.6,
+      0
+     ],
+     "s": [
+      0.45,
+      0.4,
+      0.36
+     ],
+     "m": "card",
+     "c": "wd.light",
+     "ry": 7
+    }
+   ]
+  },
+  {
+   "id": "burn_bin",
+   "cat": "clutter",
+   "place": "floor",
+   "desc": "Steel offering-burning bucket (days 1/15 lunar, dusk)",
+   "tris_lod0": 40,
+   "lod": {
+    "lod1": "cyl",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.3,
+      0
+     ],
+     "s": [
+      0.22,
+      0.2,
+      0.6
+     ],
+     "m": "metal_rust",
+     "c": "s.ton_rust",
+     "seg": 10
+    }
+   ]
+  },
+  {
+   "id": "bollard",
+   "cat": "clutter",
+   "place": "floor",
+   "desc": "Concrete bollard",
+   "tris_lod0": 32,
+   "lod": {
+    "lod1": "cyl seg 6",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.4,
+      0
+     ],
+     "s": [
+      0.08,
+      0.09,
+      0.8
+     ],
+     "m": "concrete",
+     "c": "s.concrete",
+     "seg": 8
+    }
+   ]
+  },
+  {
+   "id": "helmet_rack",
+   "cat": "clutter",
+   "place": "floor",
+   "desc": "Helmet stand (parking attendant)",
+   "tris_lod0": 112,
+   "lod": {
+    "lod1": "cyl",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.6,
+      0
+     ],
+     "s": [
+      0.02,
+      0.02,
+      1.2
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_dark",
+     "seg": 4
+    },
+    {
+     "t": "hemi",
+     "p": [
+      -0.12,
+      0.6,
+      0.12
+     ],
+     "s": [
+      0.13
+     ],
+     "m": "plastic",
+     "c": "p.red"
+    },
+    {
+     "t": "hemi",
+     "p": [
+      0,
+      0.82,
+      0.12
+     ],
+     "s": [
+      0.13
+     ],
+     "m": "plastic",
+     "c": "p.white"
+    },
+    {
+     "t": "hemi",
+     "p": [
+      0.12,
+      1.04,
+      0.12
+     ],
+     "s": [
+      0.13
+     ],
+     "m": "plastic",
+     "c": "m.black"
+    }
+   ]
+  },
+  {
+   "id": "goods_shelf",
+   "cat": "clutter",
+   "place": "floor",
+   "desc": "Spill-out goods display (card)",
+   "tris_lod0": 14,
+   "lod": {
+    "lod1": "card",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      0,
+      0.55,
+      0
+     ],
+     "s": [
+      1.8,
+      1
+     ],
+     "m": "card",
+     "c": "card",
+     "card": "xd3_c_goods_shelf"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.05,
+      -0.15
+     ],
+     "s": [
+      1.8,
+      0.1,
+      0.4
+     ],
+     "m": "wood",
+     "c": "wd.mid"
+    }
+   ]
+  },
+  {
+   "id": "flower_buckets",
+   "cat": "clutter",
+   "place": "floor",
+   "desc": "Flower buckets row (card)",
+   "tris_lod0": 2,
+   "lod": {
+    "lod1": "card",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      0,
+      0.5,
+      0
+     ],
+     "s": [
+      1.8,
+      1
+     ],
+     "m": "card",
+     "c": "card",
+     "card": "xd3_c_flower_buckets"
+    }
+   ]
+  },
+  {
+   "id": "ac_unit",
+   "cat": "facade",
+   "place": "wall",
+   "desc": "AC outdoor unit 0.8×0.55×0.28 on brackets",
+   "tris_lod0": 36,
+   "lod": {
+    "lod1": "box + front card",
+    "lod2": "baked into XB2 card"
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0,
+      3.2,
+      0.2
+     ],
+     "s": [
+      0.8,
+      0.55,
+      0.28
+     ],
+     "m": "plastic",
+     "c": "s.ac_white",
+     "frontCard": "xd3_c_ac_unit"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.3,
+      2.9,
+      0.2
+     ],
+     "s": [
+      0.04,
+      0.04,
+      0.4
+     ],
+     "m": "metal_paint",
+     "c": "s.galv"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.3,
+      2.9,
+      0.2
+     ],
+     "s": [
+      0.04,
+      0.04,
+      0.4
+     ],
+     "m": "metal_paint",
+     "c": "s.galv"
+    }
+   ]
+  },
+  {
+   "id": "laundry_line",
+   "cat": "facade",
+   "place": "wallY",
+   "desc": "Laundry line 2 m (card)",
+   "tris_lod0": 18,
+   "lod": {
+    "lod1": "card",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      1,
+      0,
+      0.35
+     ],
+     "s": [
+      0.006,
+      0.006,
+      2
+     ],
+     "m": "rubber",
+     "c": "s.cable",
+     "rz": 90,
+     "seg": 4,
+     "yRel": true
+    },
+    {
+     "t": "p",
+     "p": [
+      1,
+      -0.4,
+      0.35
+     ],
+     "s": [
+      2,
+      0.8
+     ],
+     "m": "card",
+     "c": "card",
+     "card": "xd3_c_laundry_line",
+     "yRel": true
+    }
+   ]
+  },
+  {
+   "id": "bird_cage",
+   "cat": "facade",
+   "place": "wallY",
+   "desc": "Hanging bird cage (card)",
+   "tris_lod0": 18,
+   "lod": {
+    "lod1": "card",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      0,
+      -0.3,
+      0.3
+     ],
+     "s": [
+      0.3,
+      0.55
+     ],
+     "m": "card",
+     "c": "card",
+     "card": "xd3_c_bird_cage",
+     "billboard": "y",
+     "yRel": true
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.05,
+      0.3
+     ],
+     "s": [
+      0.004,
+      0.004,
+      0.15
+     ],
+     "m": "metal_paint",
+     "c": "s.steel_dark",
+     "seg": 4,
+     "yRel": true
+    }
+   ]
+  },
+  {
+   "id": "balcony_plants",
+   "cat": "facade",
+   "place": "wallY",
+   "desc": "Balcony plant row (card)",
+   "tris_lod0": 2,
+   "lod": {
+    "lod1": "card",
+    "lod2": "baked"
+   },
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      1,
+      0.3,
+      0.12
+     ],
+     "s": [
+      2,
+      0.6
+     ],
+     "m": "card",
+     "c": "card",
+     "card": "xd3_c_balcony_plants",
+     "yRel": true
+    }
+   ]
+  },
+  {
+   "id": "flag_holder",
+   "cat": "facade",
+   "place": "wallY",
+   "desc": "Holiday flag on a facade holder (event-driven)",
+   "tris_lod0": 18,
+   "lod": {
+    "lod1": "plane",
+    "lod2": "none"
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0.4,
+      0,
+      0.35
+     ],
+     "s": [
+      0.012,
+      0.012,
+      1.2
+     ],
+     "m": "metal_paint",
+     "c": "s.galv",
+     "rz": -55,
+     "seg": 4,
+     "yRel": true
+    },
+    {
+     "t": "p",
+     "p": [
+      0.7,
+      0.1,
+      0.65
+     ],
+     "s": [
+      0.9,
+      0.6
+     ],
+     "m": "fabric",
+     "c": "s.flag_red",
+     "rz": -10,
+     "flag": "national",
+     "events": "holiday_calendar",
+     "yRel": true
+    }
+   ]
+  },
+  {
+   "id": "inox_tank",
+   "cat": "facade",
+   "place": "wallY",
+   "desc": "Stainless water tank on stand (shared with XD2 roofs)",
+   "tris_lod0": 60,
+   "lod": {
+    "lod1": "cyl seg 6",
+    "lod2": "card xd3_c_inox_tank"
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.6,
+      0
+     ],
+     "s": [
+      0.45,
+      0.45,
+      1.4
+     ],
+     "m": "inox",
+     "c": "m.inox",
+     "rz": 90,
+     "seg": 12,
+     "yRel": true
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.15,
+      0
+     ],
+     "s": [
+      1.2,
+      0.3,
+      0.7
+     ],
+     "m": "metal_paint",
+     "c": "s.galv",
+     "yRel": true
+    }
+   ]
+  }
+ ],
+ "bike_row": {
+  "pitch_m": {
+   "dist": "triangular",
+   "min": 0.68,
+   "mode": 0.76,
+   "max": 0.95
+  },
+  "row_depth_m": 1.9,
+  "angle_to_kerb_deg": {
+   "dist": "mix",
+   "values": [
+    [
+     90,
+     0.7
+    ],
+    [
+     75,
+     0.2
+    ],
+    [
+     60,
+     0.1
+    ]
+   ]
+  },
+  "yaw_jitter_deg": 7,
+  "lateral_jitter_m": 0.12,
+  "facing": {
+   "toward_facade": 0.55,
+   "toward_kerb": 0.45,
+   "rule": "same facing within a run of 4-12, then may flip"
+  },
+  "type_mix": {
+   "scooter": 0.52,
+   "underbone": 0.3,
+   "manual_sport": 0.08,
+   "ebike": 0.07,
+   "bicycle": 0.03
+  },
+  "colour_source": "vehicle kit liveries (D7/XD1 paint tokens), never brand liveries",
+  "extras": {
+   "helmet_on_mirror": 0.3,
+   "helmet_on_seat": 0.12,
+   "raincoat_on_seat_when_wet": 0.25,
+   "cover_cloth_night": 0.04,
+   "kickstand_side_lean_deg": 9
+  },
+  "gaps": {
+   "every_n": [
+    6,
+    14
+   ],
+   "gap_m": [
+    0.9,
+    1.4
+   ],
+   "at_doorway": "keep 1.2 m centred on any XD2 door anchor that is not an open shop bay",
+   "at_pole": 0.4,
+   "at_tree": 0.5
+  },
+  "lod": {
+   "near": "vehicle kit LOD0 ≤ 40 m (T3) / 25 m (T2M)",
+   "mid": "vehicle kit far LOD instanced",
+   "far": "row card strip (baked from far LOD by XB5) > 120 m; none on T1 > 80 m"
+  }
+ },
+ "wires": {
+  "strand_diam_m": {
+   "power_lv": [
+    0.012,
+    0.02
+   ],
+   "telecom": [
+    0.006,
+    0.012
+   ],
+   "fibre_drop": [
+    0.004,
+    0.006
+   ],
+   "coax": [
+    0.007,
+    0.007
+   ]
+  },
+  "sag": {
+   "formula": "y(t) = yA + (yB-yA)·t − s·L·4·t·(1−t)",
+   "s_ratio": {
+    "power_lv": [
+     0.025,
+     0.04
+    ],
+    "telecom": [
+     0.035,
+     0.07
+    ],
+    "loose": [
+     0.08,
+     0.14
+    ]
+   }
+  },
+  "bundle": {
+   "core_twist_m": 0.6,
+   "spread_m": [
+    0.05,
+    0.35
+   ],
+   "loose_strand_prob": 0.18,
+   "droop_strand_prob": 0.08,
+   "droop_extra_m": [
+    0.3,
+    1.2
+   ]
+  },
+  "attach": {
+   "power_y_from_top": [
+    0.35,
+    1.4
+   ],
+   "telecom_y": [
+    5.2,
+    6.8
+   ],
+   "drop_to_facade_prob": 0.35,
+   "drop_attach_y": [
+    3,
+    5.5
+   ]
+  },
+  "coils": {
+   "prob_per_pole_by_class": "street_rules.wires[class].coil_prob",
+   "size_m": [
+    0.4,
+    0.9
+   ],
+   "card": "xd3_c_wire_coil",
+   "tangle_card": "xd3_c_wire_tangle",
+   "tangle_len_m": [
+    0.8,
+    3
+   ]
+  },
+  "cross_spans": {
+   "per_100m_by_class": "street_rules.wires[class].cross_per_100m",
+   "min_clearance_m": 5.5,
+   "carriage_clearance_m": 6
+  },
+  "render": {
+   "near": "camera-facing ribbon, 4 segments per metre near, 1 per 2 m far; per-strand width = max(diam, 1.0 px at distance) + alpha = diam/pixelWidth (coverage fade, no shimmer)",
+   "batch": "one mesh per 300 m cell per profile",
+   "far": "beyond 120 m (T3) / 80 m (T2M) / 50 m (T1): bundle collapsed to 1 ribbon with tangle_card texture and alpha ≤ 0.6; beyond 250 m none"
+  }
+ },
+ "source": {
+  "package": "XD3",
+  "generated": "2026-11-05",
+  "sha256": {
+   "street_kit.json": "1979ee48daba85e54f7f211618e1f15ec2a0be2b4960cc2174994572d4a4302f",
+   "street_rules.json": "b6677af83283c7bd8976662f2aebd9f7f2e1c9f5b180b5d2d28a9414a56895f8",
+   "sign_system.json": "4d39a43d40e2def2f2aed18f7e54e86484ab5c394fc303612a6dff639026edd1"
+  }
+ }
+}

@@ -1,0 +1,1738 @@
+{
+ "version": 1,
+ "classes": {
+  "P": {
+   "name": "arterial (primary/trunk, 4+ lanes)",
+   "osm": [
+    "trunk",
+    "primary"
+   ],
+   "game_code": "p",
+   "sidewalk_m": [
+    4,
+    8
+   ],
+   "walk_lane_m": 1.5,
+   "poles": {
+    "spacing_m": [
+     30,
+     40
+    ],
+    "side": "both",
+    "types": {
+     "pole_round_12": 0.4,
+     "pole_round_10": 0.5,
+     "pole_twin_trafo": 0.1
+    },
+    "lamp": {
+     "lamp_arm_led": 0.8,
+     "lamp_arm_sodium": 0.2
+    }
+   },
+   "wires": {
+    "strands": [
+     5,
+     10
+    ],
+    "coil_prob": 0.25,
+    "cross_per_100m": 0.4,
+    "drop_to_facade": 0.25
+   },
+   "density": 1,
+   "signs": 1,
+   "awnings": 0.6,
+   "umbrellas": 0.2,
+   "quan": 0.4,
+   "bikes": 0.9,
+   "clutter": 0.6
+  },
+  "S": {
+   "name": "secondary (2-4 lanes)",
+   "osm": [
+    "secondary"
+   ],
+   "game_code": "s",
+   "sidewalk_m": [
+    3,
+    5
+   ],
+   "walk_lane_m": 1.2,
+   "poles": {
+    "spacing_m": [
+     28,
+     36
+    ],
+    "side": "both|alternating",
+    "types": {
+     "pole_round_10": 0.5,
+     "pole_round_85": 0.3,
+     "pole_square_85": 0.15,
+     "pole_twin_trafo": 0.05
+    },
+    "lamp": {
+     "lamp_arm_led": 0.7,
+     "lamp_arm_sodium": 0.3
+    }
+   },
+   "wires": {
+    "strands": [
+     8,
+     14
+    ],
+    "coil_prob": 0.4,
+    "cross_per_100m": 0.8,
+    "drop_to_facade": 0.4
+   },
+   "density": 1,
+   "signs": 1,
+   "awnings": 0.8,
+   "umbrellas": 0.5,
+   "quan": 0.8,
+   "bikes": 1,
+   "clutter": 0.8
+  },
+  "T": {
+   "name": "tertiary (old core streets, 2 lanes)",
+   "osm": [
+    "tertiary"
+   ],
+   "game_code": "t",
+   "sidewalk_m": [
+    2,
+    4
+   ],
+   "walk_lane_m": 1,
+   "poles": {
+    "spacing_m": [
+     25,
+     32
+    ],
+    "side": "one|alternating",
+    "types": {
+     "pole_round_85": 0.5,
+     "pole_square_85": 0.35,
+     "pole_twin_trafo": 0.05,
+     "pole_round_10": 0.1
+    },
+    "lamp": {
+     "lamp_arm_led": 0.5,
+     "lamp_arm_sodium": 0.5
+    }
+   },
+   "wires": {
+    "strands": [
+     12,
+     20
+    ],
+    "coil_prob": 0.6,
+    "cross_per_100m": 1.5,
+    "drop_to_facade": 0.6
+   },
+   "density": 1,
+   "signs": 1,
+   "awnings": 1,
+   "umbrellas": 0.8,
+   "quan": 1,
+   "bikes": 1,
+   "clutter": 1
+  },
+  "R": {
+   "name": "residential street with kerb",
+   "osm": [
+    "residential",
+    "unclassified",
+    "living_street"
+   ],
+   "game_code": "r",
+   "sidewalk_m": [
+    1.2,
+    3
+   ],
+   "walk_lane_m": 0,
+   "poles": {
+    "spacing_m": [
+     25,
+     30
+    ],
+    "side": "one",
+    "types": {
+     "pole_round_85": 0.4,
+     "pole_square_85": 0.3,
+     "pole_h_75": 0.3
+    },
+    "lamp": {
+     "lamp_arm_led": 0.6,
+     "lamp_arm_sodium": 0.4
+    }
+   },
+   "wires": {
+    "strands": [
+     8,
+     18
+    ],
+    "coil_prob": 0.5,
+    "cross_per_100m": 2,
+    "drop_to_facade": 0.8
+   },
+   "density": 0.8,
+   "signs": 0.6,
+   "awnings": 0.7,
+   "umbrellas": 0.5,
+   "quan": 0.8,
+   "bikes": 0.8,
+   "clutter": 1
+  },
+  "H": {
+   "name": "vehicle alley (ngõ/hẻm, 2-4 m, no kerb)",
+   "osm": [
+    "service",
+    "alley"
+   ],
+   "game_code": "h",
+   "sidewalk_m": [
+    0,
+    0
+   ],
+   "walk_lane_m": 1.6,
+   "poles": {
+    "spacing_m": [
+     20,
+     30
+    ],
+    "side": "one",
+    "types": {
+     "pole_h_75": 0.7,
+     "pole_square_85": 0.3
+    },
+    "lamp": {
+     "lamp_arm_led": 0.8,
+     "lamp_arm_sodium": 0.2
+    },
+    "note": "poles stand in the facade zone (≤ 0.4 m from the wall); lamp arm shortened to 1.0 m"
+   },
+   "wires": {
+    "strands": [
+     5,
+     12
+    ],
+    "coil_prob": 0.4,
+    "cross_per_100m": 3,
+    "drop_to_facade": 0.9
+   },
+   "density": 0.5,
+   "signs": 0.3,
+   "awnings": 0.3,
+   "umbrellas": 0.1,
+   "quan": 0.3,
+   "bikes": 0.5,
+   "clutter": 0.7,
+   "note": "items only in the facade zone (≤ 0.6 m deep); keep ≥ 1.6 m clear lane for vehicles"
+  },
+  "W": {
+   "name": "walk alley (< 2 m)",
+   "osm": [
+    "footway",
+    "path",
+    "pedestrian(narrow)"
+   ],
+   "game_code": "w",
+   "sidewalk_m": [
+    0,
+    0
+   ],
+   "walk_lane_m": 1,
+   "poles": {
+    "spacing_m": [
+     25,
+     35
+    ],
+    "side": "one",
+    "types": {
+     "pole_h_75": 1
+    },
+    "lamp": {
+     "lamp_arm_led": 1
+    }
+   },
+   "wires": {
+    "strands": [
+     3,
+     8
+    ],
+    "coil_prob": 0.3,
+    "cross_per_100m": 4,
+    "drop_to_facade": 1
+   },
+   "density": 0.2,
+   "signs": 0.1,
+   "awnings": 0.1,
+   "umbrellas": 0,
+   "quan": 0.05,
+   "bikes": 0.2,
+   "clutter": 0.5
+  }
+ },
+ "overlays": {
+  "MARKET": {
+   "when": "within 120 m of a market LM / evidence scene market / stalls ≥ 3 (viewev)",
+   "mult": {
+    "umbrellas": 3,
+    "quan": 1.3,
+    "bikes": 1.3,
+    "clutter": 1.5,
+    "stalls": 4
+   },
+   "force_use": "sap_cho on ≥ 50 % of free kerb metres 05-11h",
+   "tarp_tied": 0.5,
+   "decals": {
+    "xd3_d_market_litter": 0.6,
+    "xd3_d_wet_wash": 0.4
+   }
+  },
+  "WATERFRONT": {
+   "when": "sidewalk side faces water ≤ 25 m (Tam Bạc, lake)",
+   "mult": {
+    "signs": 0,
+    "awnings": 0,
+    "bikes": 0.3,
+    "quan": 1.5,
+    "umbrellas": 1.2
+   },
+   "note": "quán cóc along the railing, facing water; no wires on the water side"
+  },
+  "PORT": {
+   "when": "district = port / XD2 family warehouse dominant",
+   "mult": {
+    "quan": 0.4,
+    "umbrellas": 0.2,
+    "bikes": 0.4,
+    "signs": 0.3
+   },
+   "poles_extra": "pole_twin_trafo 0.2",
+   "clutter_extra": [
+    "tyre_stack",
+    "carton_stack"
+   ]
+  },
+  "PARK_EDGE": {
+   "when": "park/garden behind the frontage",
+   "mult": {
+    "signs": 0,
+    "awnings": 0,
+    "bikes": 0.3,
+    "clutter": 0.3
+   },
+   "items": {
+    "cart_sugarcane": 0.3,
+    "cart_fruit": 0.3,
+    "umb_round_24": 0.2
+   },
+   "note": "carts at park gates, kerb side only"
+  },
+  "LANDMARK": {
+   "when": "within LM keep-clear radius (Nhà hát square, Cầu Đất axis views, procedural landmark front)",
+   "mult": {
+    "wires": 0.3,
+    "signs": 0.5,
+    "umbrellas": 0.3,
+    "quan": 0.3,
+    "bikes": 0.5,
+    "clutter": 0.3
+   },
+   "note": "keep landmark silhouettes readable; wires never cross a landmark facade view cone (XB5 checks against LM camera spots)"
+  }
+ },
+ "families": {
+  "tube_house_g1": {
+   "note": "old 2-3 floors, 3-4 m frontage",
+   "mult": {
+    "signs": 1,
+    "awnings": 1.1,
+    "clutter": 1.2,
+    "ac": 0.8,
+    "laundry": 1.2
+   },
+   "awning_types": {
+    "awn_ton": 0.4,
+    "awn_canvas_fixed": 0.3,
+    "awn_tarp_tied": 0.2,
+    "awn_polycarb": 0.1
+   },
+   "sign_age": [
+    0.4,
+    1
+   ],
+   "sign_substrate_bias": {
+    "xd3_t_sign_tin_old": 2
+   }
+  },
+  "tube_house_g2": {
+   "note": "1990-2005, 4-5 floors",
+   "mult": {
+    "signs": 1,
+    "awnings": 1,
+    "ac": 1.2,
+    "laundry": 1
+   },
+   "awning_types": {
+    "awn_canvas_fixed": 0.35,
+    "awn_ton": 0.25,
+    "awn_polycarb": 0.25,
+    "awn_canvas_retract": 0.15
+   },
+   "sign_age": [
+    0.2,
+    0.7
+   ]
+  },
+  "tube_house_g3": {
+   "note": "2005+, 5-7 floors, glass/tiles",
+   "mult": {
+    "signs": 1.1,
+    "awnings": 0.8,
+    "ac": 1.5,
+    "laundry": 0.6
+   },
+   "awning_types": {
+    "awn_canvas_retract": 0.5,
+    "awn_polycarb": 0.3,
+    "awn_canvas_fixed": 0.2
+   },
+   "sign_age": [
+    0,
+    0.4
+   ],
+   "frame_bias": {
+    "lightbox": 1.5
+   }
+  },
+  "french_shophouse": {
+   "note": "arched bays, shutters",
+   "mult": {
+    "signs": 0.9,
+    "awnings": 1,
+    "ac": 0.7,
+    "laundry": 0.6
+   },
+   "awning_types": {
+    "awn_dome_french": 0.5,
+    "awn_canvas_fixed": 0.4,
+    "awn_canvas_retract": 0.1
+   },
+   "sign_age": [
+    0.3,
+    0.9
+   ],
+   "frame_bias": {
+    "blade": 1.8,
+    "band": 0.8
+   },
+   "rule": "band sign must fit inside the arch spring line (sign top ≤ arch impost − 0.1 m)"
+  },
+  "french_villa": {
+   "note": "detached behind wall/gate",
+   "mult": {
+    "signs": 0.15,
+    "awnings": 0.1,
+    "quan": 0.3,
+    "bikes": 0.4,
+    "clutter": 0.3,
+    "ac": 0.6
+   },
+   "rule": "dress only the gate: sign_band or plate on the gate pier when ground-floor use ≠ residential; cafe use → umbrellas inside the yard not on the sidewalk"
+  },
+  "collective": {
+   "note": "old 4-5 floor blocks, ground-floor extensions",
+   "mult": {
+    "signs": 0.9,
+    "awnings": 1.3,
+    "clutter": 1.6,
+    "laundry": 2,
+    "ac": 1.2,
+    "cages": 1
+   },
+   "awning_types": {
+    "awn_ton": 0.45,
+    "awn_tarp_tied": 0.3,
+    "awn_polycarb": 0.25
+   },
+   "sign_age": [
+    0.4,
+    1
+   ],
+   "rule": "ground-floor extension zone 0-3 m in front of the block counts as frontage; bird cages and laundry on 30-60 % of balconies"
+  },
+  "highrise": {
+   "note": "podium shops/lobby",
+   "mult": {
+    "signs": 0.8,
+    "awnings": 0.3,
+    "quan": 0.5,
+    "bikes": 0.4,
+    "clutter": 0.4,
+    "laundry": 0.1
+   },
+   "frame_bias": {
+    "lightbox": 2,
+    "band": 1
+   },
+   "rule": "sign height scaled ×1.3; kiosk_steel 0.2 per lobby; bollards in front of lobby"
+  },
+  "warehouse": {
+   "note": "port sheds + yards",
+   "mult": {
+    "signs": 0.2,
+    "awnings": 0.2,
+    "quan": 0.3,
+    "bikes": 0.3,
+    "clutter": 0.8,
+    "ac": 0.1
+   },
+   "items": {
+    "tyre_stack": 0.3,
+    "carton_stack": 0.3
+   },
+   "rule": "gate sign only (band on gate frame); no umbrellas"
+  },
+  "civic": {
+   "note": "school/hospital/office",
+   "mult": {
+    "signs": 0.2,
+    "awnings": 0,
+    "quan": 0.6,
+    "bikes": 1.2,
+    "clutter": 0.4
+   },
+   "rule": "one gate sign (band, white_blue/navy_white, generic institution word); quán cóc and carts only outside the gate 07-08 and 11-12h (schools)"
+  },
+  "market_hall": {
+   "note": "covered market",
+   "overlay": "MARKET",
+   "mult": {
+    "umbrellas": 2,
+    "quan": 1.2,
+    "bikes": 1.5
+   },
+   "rule": "perimeter stalls along all street faces; bike row on the kerb side with attendant (helmet_rack)"
+  },
+  "pagoda": {
+   "note": "small temple",
+   "mult": {
+    "signs": 0,
+    "awnings": 0,
+    "quan": 0.4,
+    "bikes": 0.6,
+    "clutter": 0.4
+   },
+   "items": {
+    "burn_bin": 0.6,
+    "flower_buckets": 0.4
+   },
+   "rule": "flower/incense sellers outside the gate on lunar 1st/15th (calendar), no wires across the gate axis"
+  },
+  "single_storey": {
+   "note": "suburban 1-floor",
+   "mult": {
+    "signs": 0.7,
+    "awnings": 1.3,
+    "quan": 1.2,
+    "clutter": 1.2
+   },
+   "awning_types": {
+    "awn_ton": 0.5,
+    "awn_tarp_tied": 0.4,
+    "awn_canvas_fixed": 0.1
+   },
+   "sign_age": [
+    0.3,
+    1
+   ]
+  },
+  "new_townhouse": {
+   "note": "planned estates",
+   "mult": {
+    "signs": 0.8,
+    "awnings": 0.6,
+    "wires": 0.3,
+    "quan": 0.5,
+    "clutter": 0.5
+   },
+   "awning_types": {
+    "awn_canvas_retract": 0.7,
+    "awn_polycarb": 0.3
+   },
+   "sign_age": [
+    0,
+    0.3
+   ],
+   "frame_bias": {
+    "lightbox": 1.5
+   },
+   "rule": "estates have underground cables: wires ×0.3, only telecom drops"
+  },
+  "kiosk_temp": {
+   "note": "petrol/kiosk/temporary/site",
+   "mult": {
+    "signs": 0.6,
+    "awnings": 0.5,
+    "quan": 0.8
+   },
+   "items": {
+    "kiosk_steel": 0.6
+   }
+  }
+ },
+ "ground_uses": {
+  "food": {
+   "shop_types": [
+    "pho",
+    "bun",
+    "banh_da_cua",
+    "com",
+    "quan_an",
+    "hai_san",
+    "nuong",
+    "lau",
+    "banh_mi"
+   ],
+   "sign": 0.95,
+   "awning": 0.8,
+   "seating": 0.9,
+   "bikes": 1.3,
+   "spill_depth_m": [
+    1.2,
+    3
+   ],
+   "decals": {
+    "xd3_d_quan_spill": 0.5,
+    "xd3_d_food_grease": 0.3
+   }
+  },
+  "cafe": {
+   "shop_types": [
+    "ca_phe",
+    "tra_sua",
+    "giai_khat",
+    "che",
+    "banh"
+   ],
+   "sign": 0.95,
+   "awning": 0.85,
+   "seating": 0.9,
+   "bikes": 1.4,
+   "spill_depth_m": [
+    1,
+    2.5
+   ],
+   "decals": {
+    "xd3_d_quan_spill": 0.4
+   }
+  },
+  "tea": {
+   "shop_types": [
+    "tra"
+   ],
+   "sign": 0.3,
+   "awning": 0.4,
+   "seating": 1,
+   "bikes": 0.8,
+   "spill_depth_m": [
+    1,
+    2
+   ],
+   "note": "often no shop at all: tea stall at a pole/tree, under an umbrella",
+   "decals": {
+    "xd3_d_quan_spill": 0.7
+   }
+  },
+  "drink_night": {
+   "shop_types": [
+    "bia",
+    "karaoke",
+    "bia_billiard"
+   ],
+   "sign": 1,
+   "awning": 0.6,
+   "seating": 0.7,
+   "bikes": 1.5,
+   "spill_depth_m": [
+    1,
+    3
+   ]
+  },
+  "retail": {
+   "shop_types": [
+    "thoi_trang",
+    "giay_dep",
+    "chan_ga",
+    "noi_that",
+    "nha_sach",
+    "tiem_anh",
+    "cua_hang",
+    "vang_bac",
+    "kinh_mat",
+    "do_tho",
+    "hoa_tuoi",
+    "may_do",
+    "giat_la"
+   ],
+   "sign": 1,
+   "awning": 0.6,
+   "seating": 0,
+   "bikes": 1,
+   "spill_depth_m": [
+    0,
+    1.2
+   ]
+  },
+  "grocery": {
+   "shop_types": [
+    "tap_hoa",
+    "sieu_thi"
+   ],
+   "sign": 1,
+   "awning": 0.7,
+   "seating": 0.1,
+   "bikes": 1.1,
+   "spill_depth_m": [
+    0.6,
+    1.5
+   ]
+  },
+  "tech": {
+   "shop_types": [
+    "dien_thoai",
+    "may_tinh",
+    "dien_may",
+    "dien_nuoc"
+   ],
+   "sign": 1,
+   "awning": 0.5,
+   "seating": 0,
+   "bikes": 1,
+   "spill_depth_m": [
+    0,
+    1
+   ]
+  },
+  "moto": {
+   "shop_types": [
+    "sua_xe",
+    "xe_may",
+    "lop_xe"
+   ],
+   "sign": 0.8,
+   "awning": 0.7,
+   "seating": 0.2,
+   "bikes": 1.6,
+   "spill_depth_m": [
+    1,
+    3
+   ],
+   "note": "sua_xe: work area on the sidewalk with bikes being repaired (bike instance with no rider, lifted stand)",
+   "decals": {
+    "xd3_d_oil_drips": 0.8
+   }
+  },
+  "beauty": {
+   "shop_types": [
+    "salon",
+    "spa",
+    "nail"
+   ],
+   "sign": 1,
+   "awning": 0.5,
+   "seating": 0.1,
+   "bikes": 1,
+   "spill_depth_m": [
+    0,
+    0.8
+   ]
+  },
+  "health": {
+   "shop_types": [
+    "nha_thuoc",
+    "phong_kham",
+    "nha_khoa"
+   ],
+   "sign": 1,
+   "awning": 0.3,
+   "seating": 0,
+   "bikes": 0.9,
+   "spill_depth_m": [
+    0,
+    0.6
+   ]
+  },
+  "office": {
+   "shop_types": [
+    "ngan_hang",
+    "van_phong",
+    "ngoai_ngu",
+    "khach_san"
+   ],
+   "sign": 0.9,
+   "awning": 0.2,
+   "seating": 0,
+   "bikes": 0.8,
+   "spill_depth_m": [
+    0,
+    0.4
+   ],
+   "note": "keep frontage tidy; bollards/plant_styro only"
+  },
+  "market": {
+   "shop_types": [
+    "sap_cho"
+   ],
+   "sign": 0,
+   "awning": 0.5,
+   "seating": 0.3,
+   "bikes": 1.4,
+   "spill_depth_m": [
+    1.5,
+    3.5
+   ]
+  },
+  "residential": {
+   "shop_types": [],
+   "sign": 0,
+   "awning": 0.25,
+   "seating": 0.1,
+   "bikes": 0.6,
+   "spill_depth_m": [
+    0,
+    0.8
+   ],
+   "items": {
+    "plant_styro": 0.3,
+    "bin_120": 0.15,
+    "burn_bin": 0.05
+   },
+   "note": "family bikes parked inside at night (bikes × residential curve inverted: sidewalk rows 07-21h only)"
+  },
+  "gated": {
+   "shop_types": [],
+   "sign": 0,
+   "awning": 0,
+   "seating": 0,
+   "bikes": 0.2,
+   "spill_depth_m": [
+    0,
+    0
+   ]
+  },
+  "vacant": {
+   "shop_types": [],
+   "sign": 0.05,
+   "awning": 0.1,
+   "seating": 0,
+   "bikes": 0.3,
+   "spill_depth_m": [
+    0,
+    0
+   ],
+   "note": "shutter closed; 5 % carry a faded blank band sign; banner \"CHO THUÊ\" (generic for rent) 10 %"
+  }
+ },
+ "use_mix": {
+  "default_by_class": {
+   "P": {
+    "food": 0.12,
+    "cafe": 0.14,
+    "retail": 0.2,
+    "grocery": 0.06,
+    "tech": 0.1,
+    "moto": 0.05,
+    "beauty": 0.06,
+    "health": 0.06,
+    "office": 0.12,
+    "drink_night": 0.04,
+    "residential": 0.03,
+    "vacant": 0.02
+   },
+   "S": {
+    "food": 0.16,
+    "cafe": 0.14,
+    "retail": 0.18,
+    "grocery": 0.08,
+    "tech": 0.08,
+    "moto": 0.06,
+    "beauty": 0.06,
+    "health": 0.05,
+    "office": 0.06,
+    "drink_night": 0.05,
+    "tea": 0.02,
+    "residential": 0.04,
+    "vacant": 0.02
+   },
+   "T": {
+    "food": 0.18,
+    "cafe": 0.12,
+    "retail": 0.16,
+    "grocery": 0.1,
+    "tech": 0.06,
+    "moto": 0.07,
+    "beauty": 0.06,
+    "health": 0.04,
+    "office": 0.03,
+    "drink_night": 0.05,
+    "tea": 0.04,
+    "residential": 0.07,
+    "vacant": 0.02
+   },
+   "R": {
+    "food": 0.1,
+    "cafe": 0.08,
+    "retail": 0.06,
+    "grocery": 0.1,
+    "tech": 0.02,
+    "moto": 0.06,
+    "beauty": 0.04,
+    "health": 0.02,
+    "tea": 0.06,
+    "drink_night": 0.03,
+    "residential": 0.41,
+    "vacant": 0.02
+   },
+   "H": {
+    "food": 0.04,
+    "cafe": 0.03,
+    "grocery": 0.06,
+    "moto": 0.02,
+    "tea": 0.05,
+    "residential": 0.78,
+    "vacant": 0.02
+   },
+   "W": {
+    "grocery": 0.03,
+    "tea": 0.02,
+    "residential": 0.95
+   }
+  },
+  "family_override": {
+   "french_villa": {
+    "residential": 0.5,
+    "cafe": 0.2,
+    "office": 0.2,
+    "gated": 0.1
+   },
+   "highrise": {
+    "office": 0.35,
+    "retail": 0.2,
+    "cafe": 0.15,
+    "food": 0.1,
+    "health": 0.05,
+    "grocery": 0.1,
+    "beauty": 0.05
+   },
+   "warehouse": {
+    "gated": 0.7,
+    "moto": 0.1,
+    "retail": 0.1,
+    "tech": 0.1
+   },
+   "civic": {
+    "gated": 1
+   },
+   "pagoda": {
+    "gated": 1
+   },
+   "market_hall": {
+    "market": 1
+   }
+  },
+  "neighbour_rule": "same shop_type not on adjacent bays (≥ 2 bays apart) except clusters listed in CLUSTERS; same palette not on adjacent bays",
+  "clusters": {
+   "Hàng/street themes": "XB5 may set a street theme (e.g. \"phố đồ thờ\", \"phố may đo\", \"phố hoa\") on ≤ 1 street per 600 m: 40 % of bays take the theme type — themes are generic trades, never real street brands"
+  }
+ },
+ "hours": {
+  "breakfast_lunch": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0.1,
+   0.6,
+   1,
+   0.9,
+   0.6,
+   0.4,
+   0.7,
+   0.9,
+   0.6,
+   0.3,
+   0.2,
+   0.2,
+   0.2,
+   0.1,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "lunch_dinner": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0.1,
+   0.2,
+   0.2,
+   0.3,
+   0.5,
+   0.9,
+   1,
+   0.6,
+   0.3,
+   0.3,
+   0.4,
+   0.7,
+   0.9,
+   0.8,
+   0.5,
+   0.3,
+   0.1,
+   0
+  ],
+  "dinner_late": [
+   0.3,
+   0.1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0.1,
+   0.3,
+   0.4,
+   0.2,
+   0.1,
+   0.1,
+   0.3,
+   0.6,
+   0.9,
+   1,
+   1,
+   0.9,
+   0.7,
+   0.5
+  ],
+  "cafe": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0.2,
+   0.7,
+   1,
+   0.9,
+   0.7,
+   0.5,
+   0.4,
+   0.4,
+   0.5,
+   0.6,
+   0.6,
+   0.6,
+   0.5,
+   0.6,
+   0.7,
+   0.7,
+   0.5,
+   0.3,
+   0.1
+  ],
+  "tea": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0.1,
+   0.4,
+   0.6,
+   0.6,
+   0.6,
+   0.6,
+   0.5,
+   0.5,
+   0.6,
+   0.7,
+   0.8,
+   0.9,
+   0.9,
+   0.8,
+   0.8,
+   0.7,
+   0.6,
+   0.4,
+   0.2
+  ],
+  "afternoon_evening": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0.1,
+   0.2,
+   0.3,
+   0.3,
+   0.3,
+   0.4,
+   0.5,
+   0.7,
+   0.8,
+   0.9,
+   0.9,
+   1,
+   1,
+   0.9,
+   0.7,
+   0.4,
+   0.1
+  ],
+  "shop_day": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0.1,
+   0.5,
+   0.9,
+   1,
+   1,
+   0.9,
+   0.7,
+   0.8,
+   0.9,
+   1,
+   1,
+   0.9,
+   0.6,
+   0.4,
+   0.2,
+   0,
+   0,
+   0
+  ],
+  "shop_long": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0.2,
+   0.6,
+   0.8,
+   0.9,
+   0.9,
+   0.9,
+   0.8,
+   0.7,
+   0.8,
+   0.9,
+   0.9,
+   1,
+   1,
+   1,
+   0.9,
+   0.8,
+   0.6,
+   0.3,
+   0.1
+  ],
+  "shop_evening": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0.1,
+   0.4,
+   0.6,
+   0.7,
+   0.7,
+   0.6,
+   0.6,
+   0.7,
+   0.8,
+   0.9,
+   1,
+   1,
+   1,
+   1,
+   0.8,
+   0.4,
+   0.1
+  ],
+  "office": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0.4,
+   1,
+   1,
+   1,
+   0.8,
+   0.5,
+   0.9,
+   1,
+   1,
+   0.9,
+   0.5,
+   0.1,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "morning_market": [
+   0,
+   0,
+   0,
+   0,
+   0.3,
+   0.8,
+   1,
+   1,
+   0.9,
+   0.8,
+   0.6,
+   0.4,
+   0.2,
+   0.1,
+   0.1,
+   0.2,
+   0.4,
+   0.5,
+   0.4,
+   0.2,
+   0.1,
+   0,
+   0,
+   0
+  ],
+  "always": [
+   0.6,
+   0.5,
+   0.5,
+   0.5,
+   0.5,
+   0.6,
+   0.7,
+   0.8,
+   0.8,
+   0.8,
+   0.8,
+   0.8,
+   0.8,
+   0.8,
+   0.8,
+   0.8,
+   0.8,
+   0.9,
+   1,
+   1,
+   1,
+   0.9,
+   0.8,
+   0.7
+  ],
+  "residential": [
+   0.9,
+   0.9,
+   0.9,
+   0.9,
+   0.9,
+   0.8,
+   0.6,
+   0.4,
+   0.3,
+   0.3,
+   0.3,
+   0.4,
+   0.6,
+   0.5,
+   0.4,
+   0.4,
+   0.5,
+   0.7,
+   0.9,
+   1,
+   1,
+   1,
+   1,
+   0.9
+  ]
+ },
+ "quan_sets": {
+  "tra_da": {
+   "footprint_m": [
+    2,
+    1.4
+   ],
+   "items": [
+    [
+     "bench_wood",
+     [
+      0,
+      0,
+      0.3
+     ],
+     0
+    ],
+    [
+     "table_low_blue",
+     [
+      0,
+      0,
+      0.75
+     ],
+     0
+    ],
+    [
+     "tea_kit",
+     "on:table_low_blue",
+     0
+    ],
+    [
+     "stool_low_red",
+     [
+      -0.55,
+      0,
+      1.15
+     ],
+     0
+    ],
+    [
+     "stool_low_blue",
+     [
+      0,
+      0,
+      1.25
+     ],
+     0
+    ],
+    [
+     "stool_low_red",
+     [
+      0.55,
+      0,
+      1.15
+     ],
+     0
+    ]
+   ],
+   "extra": {
+    "ice_box": 0.6,
+    "umb_round_20_tilt": 0.35
+   },
+   "anchor_pref": [
+    "pole",
+    "tree",
+    "corner",
+    "facade"
+   ],
+   "people_slots": 4
+  },
+  "food_inox": {
+   "footprint_m": [
+    1.6,
+    1.4
+   ],
+   "items": [
+    [
+     "table_mid_inox",
+     [
+      0,
+      0,
+      0.7
+     ],
+     0
+    ],
+    [
+     "stool_mid_red",
+     [
+      -0.5,
+      0,
+      0.3
+     ],
+     0
+    ],
+    [
+     "stool_mid_red",
+     [
+      0.5,
+      0,
+      0.3
+     ],
+     0
+    ],
+    [
+     "stool_mid_red",
+     [
+      -0.5,
+      0,
+      1.1
+     ],
+     0
+    ],
+    [
+     "stool_mid_red",
+     [
+      0.5,
+      0,
+      1.1
+     ],
+     0
+    ]
+   ],
+   "repeat": [
+    1,
+    4
+   ],
+   "repeat_pitch_m": 1.7,
+   "people_slots": 4
+  },
+  "nhau": {
+   "footprint_m": [
+    1.5,
+    1.5
+   ],
+   "items": [
+    [
+     "table_low_blue",
+     [
+      0,
+      0,
+      0.75
+     ],
+     0
+    ],
+    [
+     "stool_low_red",
+     [
+      -0.45,
+      0,
+      0.75
+     ],
+     90
+    ],
+    [
+     "stool_low_red",
+     [
+      0.45,
+      0,
+      0.75
+     ],
+     90
+    ],
+    [
+     "stool_low_red",
+     [
+      0,
+      0,
+      0.25
+     ],
+     0
+    ],
+    [
+     "stool_low_red",
+     [
+      0,
+      0,
+      1.25
+     ],
+     0
+    ]
+   ],
+   "repeat": [
+    1,
+    6
+   ],
+   "repeat_pitch_m": 1.6,
+   "extra": {
+    "ice_box": 0.5,
+    "carton_stack": 0.2
+   },
+   "people_slots": 4,
+   "note": "evening: tables extend from facade toward kerb; may cover the whole sidewalk on R/T after 18h except a 0.8 m gap per 10 m"
+  },
+  "cafe_lowback": {
+   "footprint_m": [
+    1.4,
+    1.2
+   ],
+   "items": [
+    [
+     "table_low_blue",
+     [
+      0,
+      0,
+      0.6
+     ],
+     0
+    ],
+    [
+     "chair_lowback_blue",
+     [
+      -0.45,
+      0,
+      0.6
+     ],
+     90
+    ],
+    [
+     "chair_lowback_blue",
+     [
+      0.45,
+      0,
+      0.6
+     ],
+     -90
+    ]
+   ],
+   "repeat": [
+    1,
+    5
+   ],
+   "repeat_pitch_m": 1.5,
+   "layout": "facing the street in a row along the facade (cafe-watching rows), 1 row on narrow, 2 rows on ≥ 3.5 m sidewalks",
+   "people_slots": 2
+  }
+ },
+ "zones": {
+  "doc": "Sidewalk cross-section measured from the facade line (0) to the kerb (Wsw). Alleys (H/W) have only the facade zone.",
+  "facade": {
+   "from": 0,
+   "to": [
+    0.6,
+    1
+   ],
+   "holds": [
+    "signs (wall)",
+    "awnings (wall, above 2.6 m)",
+    "goods_shelf",
+    "plant_styro",
+    "bin_pedal",
+    "sign_cube",
+    "chairs of cafe rows"
+   ],
+   "rule": "never in front of an XD2 door anchor (clear 1.2 m) unless the bay is an open shop front"
+  },
+  "spill": {
+   "from": "facade.to",
+   "to": "Wsw − kerb.depth − walk_lane",
+   "holds": [
+    "quán sets",
+    "stalls",
+    "carts",
+    "parked bikes (row)",
+    "repair work area"
+   ],
+   "rule": "depth from GROUND_USES.spill_depth_m clamped to available"
+  },
+  "walk": {
+   "width": "STREET_CLASSES[c].walk_lane_m",
+   "position": "kerb side of spill on P/S; may be absent on R (pedestrians use the carriage edge, as observed)",
+   "rule": "continuous on P/S/T; on R at least one 0.8 m gap every 10 m"
+  },
+  "kerb": {
+   "from": "Wsw − 0.7",
+   "to": "Wsw",
+   "holds": [
+    "poles (axis at 0.35 m from kerb edge)",
+    "trees (XD4)",
+    "bins",
+    "umbrellas (canopy may overhang carriage ≤ 0.3 m above 2.2 m)",
+    "bollards",
+    "bike rows on narrow sidewalks"
+   ],
+   "rule": "nothing below 2.6 m may cross the kerb line (clearance.onCarriage)"
+  }
+ },
+ "passes": [
+  [
+   "1 poles",
+   "Walk each street side in arc length; place poles at spacing ~ U(spacing_m) with ±2 m jitter, snapping away from doors (≥ 0.6 m), junction corners (≥ 3 m from the tangent point) and pano spots (CLEAR.PANO_R). Core: snap to evidence poles (PROPS_EVIDENCE / viewev L.poles) within 6 m first. Type by class weights; lamp arm on every pole on P/S, every 2nd on T/R, every 3rd on H."
+  ],
+  [
+   "2 wires",
+   "Between consecutive poles on a side: one bundle with strands ~ U(class.strands) (×family.wires, ×overlay). Cross-street spans per 100 m from class. Facade drops: drop_to_facade probability per bay, from the nearest pole to an XD2 meter anchor (or y 3-5.5 m on the bay edge). Coils at poles with coil_prob; tangle card within 0-3 m of each pole on T/R/H. Meter clusters on 1 of 2 poles on T/R/H, 1 of 4 on P/S, size by count of drops served."
+  ],
+  [
+   "3 facade",
+   "Per XD2 bay with ground-floor use U (from XB1/XD2, else USE_MIX): pick shop_type from GROUND_USES[U].shop_types (neighbour rule), frame from SHOP_TYPES.frames × family frame_bias, palette (neighbour rule), substrate × family sign_substrate_bias, words (primary; secondary with p 0.5), age = family.sign_age. Awning with p = GROUND_USES[U].awning × class.awnings × family.mult.awnings, type from family.awning_types, width = bay width − 0.1, depth = min(U(0.8,2.4), Wsw − 0.6). AC units, laundry, bird cages, plants: per upper-floor bay slot from XD2 anchors with family rates (ac 0.35, laundry 0.25, plants 0.3, cage 0.06 base)."
+  ],
+  [
+   "4 kerb",
+   "Bins 1 per 60-90 m per side (P/S/T), umbrellas by class × overlay (market: every 2.5-3.5 m), bollards in front of office/bank/highrise lobbies (pitch 1.5 m), carts at corners/park gates (≤ 1 per 40 m)."
+  ],
+  [
+   "5 seating",
+   "Quán sets from GROUND_USES[U].seating × class.quan × HOURS[shop.hours][h] ≥ seeded threshold; set type from SHOP_TYPES.quan; tea stalls also at free poles/trees/corners (class.quan × 0.15 per pole). Closed hours → stools_stack card at the facade (p 0.5) or nothing."
+  ],
+  [
+   "6 bikes",
+   "Rows in the spill zone (or kerb zone if spill < 1.9 m) where bikes_per_m(class, U, hour) > 0: count = floor(len × density × EV_BIKE_ROW-calibrated factor); gaps per BIKE_ROW.gaps; skip pole/tree/umbrella discs; open-front shops keep their door bay half clear (kerb-side half only)."
+  ],
+  [
+   "7 clutter",
+   "Spill items of the shop type (SHOP_TYPES.spill), residential items, family items, overlay extras; trash_bags 18-21 h at 1 per 50 m on P/S/T; burn_bin on lunar 1/15 dusk."
+  ],
+  [
+   "8 decals",
+   "Ground decals: pole_base at every pole (p 0.7), oil drips under bike rows (1 per 4 m), shop-type decals, market litter/wash. Decals are flat, batched per cell (one draw), alpha-blended over XB6 sidewalk."
+  ]
+ ],
+ "bikes_per_m": {
+  "P": 0.6,
+  "S": 0.9,
+  "T": 1.1,
+  "R": 0.8,
+  "H": 0.35,
+  "W": 0.1,
+  "note": "peak row = pitch 0.76 → 1.3/m max. Matches the existing EV_BIKE_ROW 0.5 calibration at T activity ~0.45. Night (22-05): × 0.15 except drink_night/always uses."
+ },
+ "caps": {
+  "draw_calls_street_share": {
+   "T3": 0.15,
+   "T2": 0.15,
+   "T2M": 0.15,
+   "T1": 0.15,
+   "T0": 0.1,
+   "note": "share of §3 call ceiling (initial allocation, rebalanced by XH0)"
+  },
+  "instances": {
+   "T3": {
+    "poles": "all",
+    "wire_strands_near": 20,
+    "signs": "all",
+    "awnings": "all",
+    "umbrellas": 120,
+    "quan_items": 600,
+    "bikes_near": 1500,
+    "bikes_mid": 4000,
+    "clutter": 800,
+    "decals": 600,
+    "facade_clutter": 1500
+   },
+   "T2": {
+    "poles": "all",
+    "wire_strands_near": 16,
+    "signs": "all",
+    "awnings": "all",
+    "umbrellas": 100,
+    "quan_items": 450,
+    "bikes_near": 1000,
+    "bikes_mid": 3000,
+    "clutter": 600,
+    "decals": 450,
+    "facade_clutter": 1100
+   },
+   "T2M": {
+    "poles": "all",
+    "wire_strands_near": 10,
+    "signs": "all (LOD1 baked beyond 40 m)",
+    "awnings": "all",
+    "umbrellas": 60,
+    "quan_items": 220,
+    "bikes_near": 300,
+    "bikes_mid": 1200,
+    "clutter": 250,
+    "decals": 200,
+    "facade_clutter": 500
+   },
+   "T1": {
+    "poles": "all",
+    "wire_strands_near": 6,
+    "signs": "near 25 m only, rest baked",
+    "awnings": "all (planes)",
+    "umbrellas": 40,
+    "quan_items": 120,
+    "bikes_near": 150,
+    "bikes_mid": 600,
+    "clutter": 120,
+    "decals": 80,
+    "facade_clutter": 250
+   },
+   "T0": {
+    "poles": "all (LOD1)",
+    "wire_strands_near": 3,
+    "signs": "baked only",
+    "awnings": "planes",
+    "umbrellas": 20,
+    "quan_items": 0,
+    "bikes_near": 0,
+    "bikes_mid": 300,
+    "clutter": 0,
+    "decals": 0,
+    "facade_clutter": 0
+   }
+  },
+  "lod_radius_m": {
+   "T3": [
+    60,
+    160,
+    300
+   ],
+   "T2": [
+    50,
+    140,
+    260
+   ],
+   "T2M": [
+    30,
+    100,
+    200
+   ],
+   "T1": [
+    20,
+    70,
+    150
+   ],
+   "T0": [
+    0,
+    50,
+    120
+   ],
+   "note": "[LOD0, LOD1, cull] for street items; wires/poles use WIRES.render; signs follow building LOD (XB2) beyond LOD0"
+  },
+  "batching": "one BatchedMesh (or merged fallback) per material class per cell: concrete, metal_paint, metal_rust, inox, plastic, fabric, tarp, umbrella, sign, card, rubber(wires), glass(T≥2), emit(night) → ≤ 13 calls/cell; instanced bikes via vehicle kit (2 calls); decals 1 call"
+ },
+ "seed": {
+  "scheme": "h = hash32(XB1 building signature or street-side id, bay/slot index, pass id, \"xd3\")  → sfc32 stream; never Math.random",
+  "determinism": "same roadnet + footprints + profile → same placement (profile only trims, never reorders)"
+ },
+ "source": {
+  "package": "XD3",
+  "generated": "2026-11-05",
+  "sha256": {
+   "street_kit.json": "1979ee48daba85e54f7f211618e1f15ec2a0be2b4960cc2174994572d4a4302f",
+   "street_rules.json": "b6677af83283c7bd8976662f2aebd9f7f2e1c9f5b180b5d2d28a9414a56895f8",
+   "sign_system.json": "4d39a43d40e2def2f2aed18f7e54e86484ab5c394fc303612a6dff639026edd1"
+  }
+ }
+}
