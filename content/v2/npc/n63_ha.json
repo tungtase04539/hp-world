@@ -1,0 +1,774 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n63_ha",
+  "row": 63,
+  "name": {
+    "vi": "Hà",
+    "en": "Hà"
+  },
+  "zone": "K7",
+  "kept": false,
+  "role": {
+    "vi": "Thợ làm diều",
+    "en": "Kite maker"
+  },
+  "roleTag": "lam_dieu",
+  "gender": "f",
+  "ageBand": "young",
+  "voiceRole": "f_young",
+  "accent": "hp",
+  "personality": {
+    "vi": "Hà hoạt bát, thích thử lại những chỗ chưa vừa ý và kể chuyện bằng ví dụ cụ thể. Cô nàng vui vẻ nhận góp ý về chiếc diều mới.",
+    "en": "Hà is lively and likes to revisit details that are not quite right. She uses concrete examples and welcomes suggestions for a new kite."
+  },
+  "bio": {
+    "vi": "Hà làm diều ở khu Hàng Kênh, gần nhà người thân. Chiếc khung tre đầu tiên khiến cô muốn nhớ lại lúc mình bắt đầu làm diều.",
+    "en": "Hà makes kites in Hàng Kênh, near her relatives. Her first cane frame makes her want to remember how she started making kites."
+  },
+  "hours": "08–18",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 6,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 6,
+      "to": 7,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 7,
+      "to": 8,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K7",
+        "label": {
+          "vi": "Đường trong khu",
+          "en": "Neighborhood street"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 8,
+      "to": 18,
+      "activity": "work",
+      "place": {
+        "kind": "work",
+        "zone": "K7",
+        "label": {
+          "vi": "Góc làm diều",
+          "en": "Kite making corner"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 18,
+      "to": 20,
+      "activity": "leisure",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 20,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "giay_mau",
+      "giftKind": "craft",
+      "vi": "giấy màu",
+      "en": "colored paper"
+    },
+    {
+      "tag": "cuon_chi",
+      "giftKind": "craft",
+      "vi": "cuộn chỉ",
+      "en": "spool of thread"
+    },
+    {
+      "tag": "so_ve",
+      "giftKind": "stationery",
+      "vi": "sổ vẽ",
+      "en": "sketchbook"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "nuoc_ngot",
+      "giftKind": "drink",
+      "vi": "nước ngọt có ga",
+      "en": "fizzy drink"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n65_my",
+      "vi": "Cùng tham gia hoạt động vui chơi trong khu.",
+      "en": "They join neighborhood activities together."
+    },
+    {
+      "npc": "n64_bac_bang",
+      "vi": "Thường ghé tạp hoá mua vật dụng.",
+      "en": "She buys supplies at his shop."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Hà nghỉ tay, sáng mai lại làm diều.",
+    "en": "Hà is away and returns to kite making in the morning."
+  },
+  "lines": [
+    {
+      "id": "n63_ha.d01",
+      "vi": "Chào cậu, tớ đang lựa giấy cho con diều mới.",
+      "en": "Hello! I am choosing paper for a new kite.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n63_ha.d02",
+      "vi": "Tới giờ nghỉ rồi à? Ngồi tránh nắng cạnh bàn nhé.",
+      "en": "On a break? Sit by the table out of the sun.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n63_ha.d03",
+      "vi": "Chiều nay cậu rảnh không, ghé xem khung diều đi.",
+      "en": "Free this afternoon? Come see the kite frame.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n63_ha.d04",
+      "vi": "À, gặp cậu rồi! Tớ vừa tìm được cuộn chỉ bị giấu dưới giấy.",
+      "en": "There you are! I found my spool of thread under the paper.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n63_ha.d05",
+      "vi": "Tớ cất kéo đây, cậu về cẩn thận nhé.",
+      "en": "I am putting the scissors away. Take care on your way home.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.4
+    },
+    {
+      "id": "n63_ha.d06",
+      "vi": "Hẹn gặp lại, mai tớ mang bản vẽ ra cho cậu xem.",
+      "en": "See you again. I will bring the sketch for you to see tomorrow.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n63_ha.d07",
+      "vi": "Đầu ngõ có Bác Bằng bán đồ lặt vặt, cần giấy thì thử hỏi bác.",
+      "en": "Bác Bằng sells supplies at the lane entrance. Ask if he has paper.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n63_ha.d08",
+      "vi": "Lúc có lễ ở đình, khoảng sân đông người, mình tránh vướng lối nhé.",
+      "en": "The courtyard is busy during a gathering. Let us keep the path clear.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4.4
+    },
+    {
+      "id": "n63_ha.d09",
+      "vi": "Muốn vận động thì hỏi Mỹ, bạn ấy hay tập ở khu này.",
+      "en": "Ask Mỹ if you want to exercise. She often practices nearby.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n63_ha.d10",
+      "vi": "Có lễ ở đình, tớ cất diều gọn để mọi người đi lại.",
+      "en": "There is a gathering at the communal house. I will put the kite away.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "le_den_dinh"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n63_ha.d11",
+      "vi": "Ôi, mưa rào đến rồi! Giúp tớ đưa giấy vào trong với.",
+      "en": "Oh, a shower! Could you help me bring the paper inside?",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n63_ha.d12",
+      "vi": "Thanh tre cong đều thì khung mới cân, tớ đang nắn từng chút.",
+      "en": "An even curve helps balance the frame. I am adjusting it bit by bit.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 4
+    },
+    {
+      "id": "n63_ha.d13",
+      "vi": "Cậu xem đuôi diều này dài vừa chưa, tớ còn sửa được.",
+      "en": "Does this kite tail look right? I can still adjust it.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n63_ha.d14",
+      "vi": "Tớ thử buộc dây ở đây, rồi kiểm lại nút thắt.",
+      "en": "I will tie the line here and check the knot again.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n63_ha.d15",
+      "vi": "Giấy khô hẳn tớ mới dán lên, không thì dễ nhăn.",
+      "en": "I wait until the paper is completely dry before pasting it on.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n63_ha.d16",
+      "vi": "Trời mưa nên hôm nay tớ ngồi trong làm khung.",
+      "en": "Since it is raining, I am making frames indoors today.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n63_ha.d17",
+      "vi": "Mưa vừa tạt vào bàn, tớ lau khô rồi mới trải giấy.",
+      "en": "Rain reached the table. I will dry it before laying out the paper.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n63_ha.d18",
+      "vi": "Gió nổi lên rồi, giấy mỏng phải chặn mép lại.",
+      "en": "The wind is picking up. I need to hold down the thin paper.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n63_ha.d19",
+      "vi": "Nắng lên làm màu giấy nhìn tươi hẳn.",
+      "en": "The sunshine makes the paper colors look brighter.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.4
+    },
+    {
+      "id": "n63_ha.d20",
+      "vi": "Giao xong rồi à? Ngồi đây tớ rót nước cho.",
+      "en": "Finished your delivery? Sit down and I will get you some water.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n63_ha.d21",
+      "vi": "Đi ca cảng về, tay cậu chắc cần nghỉ trước khi thử gấp giấy.",
+      "en": "After a port shift, your hands could use a rest before folding paper.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 4
+    },
+    {
+      "id": "n63_ha.d22",
+      "vi": "Bếp vừa xong à? Tớ dành chỗ cho cậu ngồi nghỉ chân.",
+      "en": "Done in the kitchen? I saved you a seat to rest your feet.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n63_ha.d23",
+      "vi": "Mỹ bảo sẽ ghé xem mẫu diều khi bạn ấy tập xong.",
+      "en": "Mỹ said she would see the kite design after practice.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n63_ha.d24",
+      "vi": "Tớ vẽ nháp trước để khỏi quên ý tưởng giữa chừng.",
+      "en": "I sketch first so I do not lose an idea halfway through.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n63_ha.d25",
+      "vi": "Cuộn giấy nhỏ này còn đủ làm một mảng cánh.",
+      "en": "This little roll of paper is enough for part of a wing.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n63_ha.d26",
+      "vi": "Hôm nào có giải diều khu, tớ muốn mang mẫu mới ra thử.",
+      "en": "I would like to try my new design at a neighborhood kite contest.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n63_ha.d27",
+      "vi": "Bàn hơi bừa nhưng tớ biết kéo đang nằm ở đâu.",
+      "en": "The table is messy, but I know where the scissors are.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n63_ha.d28",
+      "vi": "Cậu thích màu nào? Tớ đang phân vân giữa mấy tờ giấy.",
+      "en": "Which color do you like? I cannot choose between these sheets.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n63_ha.d29",
+      "vi": "Khung tre cũ vẫn nằm trong góc, tớ chưa nỡ bỏ.",
+      "en": "My old cane frame is still in the corner. I cannot bear to throw it away.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n63_ha.d30",
+      "vi": "Làm xong một đoạn, tớ hay lùi lại ngắm cho rõ.",
+      "en": "After finishing a section, I like to step back and look at it.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n63_ha.r01",
+        "vi": "A, tớ nhớ cậu rồi, người đã xem bản vẽ ở bàn này!",
+        "en": "Oh, I remember you! You looked at the sketch on this table.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n63_ha.r02",
+        "vi": "Lần sau tới cứ gọi tớ, có thể tớ đang tìm chỉ ở góc trong.",
+        "en": "Call out next time. I might be looking for thread in the back.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      },
+      {
+        "id": "n63_ha.r03",
+        "vi": "Tớ nhớ cậu chịu đứng xem tớ sửa khung rất lâu.",
+        "en": "I remember you patiently watched me adjust the frame.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "quen": [
+      {
+        "id": "n63_ha.r04",
+        "vi": "Quen nhau rồi, cần mượn kéo cắt giấy thì cứ bảo tớ.",
+        "en": "Now that we know each other, just ask if you need scissors for paper.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      },
+      {
+        "id": "n63_ha.r05",
+        "vi": "Tớ giúp cậu giữ mép giấy, gấp sẽ dễ hơn.",
+        "en": "I can hold the edge of the paper while you fold it.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n63_ha.r06",
+        "vi": "Cần hỏi chuyện giải diều, tớ hỏi người trong khu giúp cậu.",
+        "en": "If you want to know about the kite contest, I can ask around.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      }
+    ],
+    "than": [
+      {
+        "id": "n63_ha.r07",
+        "vi": "Mình thân nhau rồi, chiều rảnh cậu nhắn tớ ra ngồi nhé.",
+        "en": "We are close now. Message me when you are free to sit and talk.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n63_ha.r08",
+        "vi": "Tớ muốn cho cậu xem khung diều đầu tiên của tớ, hôm nào ghé nhé.",
+        "en": "I would like to show you my first kite frame. Come by sometime.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 4.3
+      },
+      {
+        "id": "n63_ha.r09",
+        "vi": "Có bản vẽ mới tớ sẽ nhắn, cậu góp ý giúp tớ nhé.",
+        "en": "I will message you when I have a new sketch. I would love your thoughts.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n63_ha.r10",
+        "vi": "Tớ làm riêng một chiếc diều nhỏ tặng người bạn thân nhất đấy.",
+        "en": "I made a little kite especially for my closest friend.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 4.1
+      },
+      {
+        "id": "n63_ha.r11",
+        "vi": "Nếu cửa hàng cậu cần sắp đồ trang trí, tớ sang phụ nhé.",
+        "en": "If your shop needs its decorations arranged, I can help.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n63_ha.r12",
+        "vi": "Có cậu ở cạnh, tớ dám đưa bản nháp ra cho người khác xem hơn.",
+        "en": "With you around, I feel braver about showing people my sketches.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 4.1
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n63_ha.g01",
+        "vi": "Màu giấy này đẹp quá, tớ nghĩ ra cách dùng rồi!",
+        "en": "This paper is lovely. I already know how to use it!",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n63_ha.g02",
+        "vi": "Cuộn chỉ vừa tay thật, cảm ơn cậu nhiều.",
+        "en": "This thread is just right. Thanks so much.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n63_ha.g03",
+        "vi": "Bất ngờ thật, tớ cảm ơn cậu nhé.",
+        "en": "What a surprise. Thank you!",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.1
+      },
+      {
+        "id": "n63_ha.g04",
+        "vi": "Để tớ cất vào ngăn riêng, quà của cậu mà.",
+        "en": "I will keep it in a special drawer. It is your gift, after all.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n63_ha.g05",
+        "vi": "Tớ ít dùng món này, nhưng cảm ơn cậu đã nhớ tới tớ.",
+        "en": "I do not use this much, but thanks for thinking of me.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 47,
+    "viChars": 2336,
+    "estSec": 156,
+    "writtenBy": "G13a4"
+  }
+}
