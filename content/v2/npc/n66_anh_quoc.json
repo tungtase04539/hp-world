@@ -1,0 +1,761 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n66_anh_quoc",
+  "row": 66,
+  "name": {
+    "vi": "Anh Quốc",
+    "en": "Quốc"
+  },
+  "zone": "K7",
+  "kept": false,
+  "role": {
+    "vi": "Chủ xưởng sửa ô tô",
+    "en": "Car repair shop owner"
+  },
+  "roleTag": "sua_o_to",
+  "jobLink": "sua_xe",
+  "gender": "m",
+  "ageBand": "adult",
+  "voiceRole": "m_adult",
+  "accent": "hp",
+  "personality": {
+    "vi": "Anh Quốc nói rõ ràng, không đoán bệnh xe khi chưa kiểm tra. Anh kiên nhẫn chỉ việc và luôn ưu tiên giữ khu xưởng an toàn.",
+    "en": "Quốc explains things plainly and does not guess at a vehicle problem before checking. He teaches patiently and puts workshop safety first."
+  },
+  "bio": {
+    "vi": "Anh Quốc trông xưởng sửa ô tô và xe tải ở Hàng Kênh. Người nhà biết anh thường ghi lại các việc còn dở để hôm sau kiểm tra tiếp.",
+    "en": "Quốc runs a car and truck repair shop in Hàng Kênh. His family knows he writes down unfinished jobs to check again the next day."
+  },
+  "hours": "07–19",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 6,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 6,
+      "to": 7,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K7",
+        "label": {
+          "vi": "Đường trong khu",
+          "en": "Neighborhood street"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 7,
+      "to": 19,
+      "activity": "work",
+      "place": {
+        "kind": "work",
+        "zone": "K7",
+        "label": {
+          "vi": "Xưởng sửa ô tô",
+          "en": "Car repair workshop"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 19,
+      "to": 20,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 20,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "gang_tay_vai",
+      "giftKind": "clothing",
+      "vi": "găng tay vải",
+      "en": "cloth work gloves"
+    },
+    {
+      "tag": "so_cong_viec",
+      "giftKind": "stationery",
+      "vi": "sổ ghi việc",
+      "en": "work notebook"
+    },
+    {
+      "tag": "tra_xanh",
+      "giftKind": "tea",
+      "vi": "trà xanh",
+      "en": "green tea"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "nuoc_qua_ngot",
+      "giftKind": "drink",
+      "vi": "nước ngọt quá ngọt",
+      "en": "overly sweet drink"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n27_chu_dung",
+      "vi": "Quen trao đổi chuyện sửa xe.",
+      "en": "They exchange repair tips."
+    },
+    {
+      "npc": "n64_bac_bang",
+      "vi": "Hay ghé tạp hoá đầu ngõ.",
+      "en": "He visits the lane entrance grocery."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Xưởng nghỉ, mở lại sáng mai.",
+    "en": "The workshop is closed and reopens in the morning."
+  },
+  "lines": [
+    {
+      "id": "n66_anh_quoc.d01",
+      "vi": "Chào em, anh đang dọn lối vào xưởng.",
+      "en": "Hello. I am clearing the workshop entrance.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.4
+    },
+    {
+      "id": "n66_anh_quoc.d02",
+      "vi": "Giữa trưa rồi, em vào chỗ râm ngồi nghỉ.",
+      "en": "It is midday. Come and rest in the shade.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n66_anh_quoc.d03",
+      "vi": "Chiều nay em qua xưởng, xe có gì cần xem không?",
+      "en": "You are here this afternoon. Does your vehicle need a look?",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n66_anh_quoc.d04",
+      "vi": "Anh sắp thu đồ rồi, em cần hỏi gì cứ nói.",
+      "en": "I am about to put the tools away. What did you want to ask?",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n66_anh_quoc.d05",
+      "vi": "Ra khỏi xưởng nhớ nhìn xe ngoài ngõ nhé.",
+      "en": "Watch for vehicles in the lane when you leave the workshop.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n66_anh_quoc.d06",
+      "vi": "Anh ghi lại việc còn dở, mình gặp lại sau.",
+      "en": "I will note the unfinished work. See you later.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n66_anh_quoc.d07",
+      "vi": "Đầu ngõ có tạp hoá Bác Bằng, bác ấy biết tin trong khu.",
+      "en": "Bác Bằng runs the grocery at the lane entrance and knows local news.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n66_anh_quoc.d08",
+      "vi": "Giờ tan tầm lối vào khu hay đông xe, em đi chậm.",
+      "en": "The neighborhood entrance gets busy at rush hour. Go slowly.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n66_anh_quoc.d09",
+      "vi": "Khi có lễ ở đình, để xe gọn và chừa đường cho khách đi bộ.",
+      "en": "During a gathering at the communal house, park neatly and leave room for pedestrians.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n66_anh_quoc.d10",
+      "vi": "Xe chết máy rồi à? Để anh xem ở chỗ dừng an toàn.",
+      "en": "Has the vehicle stalled? I will take a look once it is stopped safely.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "xe_chet_may"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n66_anh_quoc.d11",
+      "vi": "Ngoài ngõ đang ùn xe, chờ dòng xe thưa rồi hãy ra.",
+      "en": "Traffic is backed up outside. Wait for a gap before leaving.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "ket_xe"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n66_anh_quoc.d12",
+      "vi": "Anh kiểm tra trước rồi mới nói rõ việc cần sửa.",
+      "en": "I will inspect it first, then explain what needs fixing.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n66_anh_quoc.d13",
+      "vi": "Dụng cụ dùng xong phải cất, để lối đi không vướng.",
+      "en": "Tools go back after use so the walkway stays clear.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n66_anh_quoc.d14",
+      "vi": "Xe tải vào xưởng cần người quan sát, mình giữ khoảng cách.",
+      "en": "When a truck enters the workshop, a spotter helps everyone keep clear.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n66_anh_quoc.d15",
+      "vi": "Muốn học nghề thì cứ hỏi, anh chỉ từng việc vừa sức.",
+      "en": "If you want to learn, ask me. I will show you tasks suited to your experience.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n66_anh_quoc.d16",
+      "vi": "Mưa hắt vào cửa, anh chuyển thùng dụng cụ ra chỗ khô.",
+      "en": "Rain is blowing through the door. I will move the toolbox somewhere dry.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n66_anh_quoc.d17",
+      "vi": "Mặt đường ướt, em đừng vội đưa xe ra ngoài.",
+      "en": "The road is wet. Take your time bringing the vehicle out.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n66_anh_quoc.d18",
+      "vi": "Xưởng nóng quá, anh mở cửa cho thoáng và nghỉ uống nước.",
+      "en": "It is hot in here. I will open the door and take a water break.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nong"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n66_anh_quoc.d19",
+      "vi": "Gió làm tấm bạt rung mạnh, anh buộc gọn lại.",
+      "en": "The wind is shaking the cover. I will secure it.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n66_anh_quoc.d20",
+      "vi": "Vừa giao hàng xong, em kiểm lại chỗ dựng xe rồi nghỉ.",
+      "en": "Finished delivering? Check where you parked, then take a break.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n66_anh_quoc.d21",
+      "vi": "Ca cảng vừa xong à? Để đồ bảo hộ gọn rồi ngồi uống nước.",
+      "en": "Finished at the port? Put your safety gear away and have some water.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n66_anh_quoc.d22",
+      "vi": "Em đứng bếp về chắc mỏi, chiếc ghế cạnh cửa còn trống.",
+      "en": "After a kitchen shift you must be tired. The chair by the door is free.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n66_anh_quoc.d23",
+      "vi": "Anh thích nghe tiếng động cơ đều sau khi kiểm tra xong.",
+      "en": "I like hearing an engine run smoothly after an inspection.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n66_anh_quoc.d24",
+      "vi": "Cuốn sổ này giúp anh nhớ xe nào đang chờ xem lại.",
+      "en": "This notebook helps me remember which vehicles need another look.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n66_anh_quoc.d25",
+      "vi": "Bác Bằng vừa gửi lời hỏi thăm lúc anh qua đầu ngõ.",
+      "en": "Bác Bằng sent his regards when I passed the lane entrance.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n66_anh_quoc.d26",
+      "vi": "Xưởng gọn thì khách bước vào cũng yên tâm hơn.",
+      "en": "A tidy workshop helps visitors feel at ease.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n66_anh_quoc.d27",
+      "vi": "Có chỗ nào anh nói chưa rõ, em hỏi lại nhé.",
+      "en": "If anything I said was unclear, please ask again.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n66_anh_quoc.d28",
+      "vi": "Anh để riêng chiếc khăn sạch cho người cần lau tay.",
+      "en": "I keep a clean cloth aside for anyone who needs to wipe their hands.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n66_anh_quoc.d29",
+      "vi": "Hôm đông việc, anh vẫn kiểm từng món trước khi bàn giao.",
+      "en": "Even on busy days, I check each job before handing it back.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n66_anh_quoc.d30",
+      "vi": "Cửa xưởng rộng nhưng anh không để đồ chắn lối.",
+      "en": "The workshop door is wide, but I still keep the entrance clear.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n66_anh_quoc.r01",
+        "vi": "Anh nhớ em rồi, lần trước mình nói chuyện cạnh cửa xưởng.",
+        "en": "I remember you. We talked by the workshop door last time.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.8
+      },
+      {
+        "id": "n66_anh_quoc.r02",
+        "vi": "Lúc ghé xưởng, em cứ gọi anh trước nhé.",
+        "en": "Call out when you come to the workshop.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      },
+      {
+        "id": "n66_anh_quoc.r03",
+        "vi": "Anh nhận ra chiếc túi em hay mang theo rồi.",
+        "en": "I recognize the bag you usually carry.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "quen": [
+      {
+        "id": "n66_anh_quoc.r04",
+        "vi": "Quen nhau rồi, anh xem giúp em chỗ xe cần kiểm tra.",
+        "en": "Now that we know each other, I can help check the vehicle.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      },
+      {
+        "id": "n66_anh_quoc.r05",
+        "vi": "Cần giữ cửa xưởng khi em dắt xe, cứ bảo anh.",
+        "en": "Ask me if you need the workshop door held open.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n66_anh_quoc.r06",
+        "vi": "Anh có thể giúp em hỏi Chú Dũng chuyện sửa xe máy.",
+        "en": "I can help you ask Chú Dũng about motorcycle repairs.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      }
+    ],
+    "than": [
+      {
+        "id": "n66_anh_quoc.r07",
+        "vi": "Mình thân rồi, lúc rảnh em nhắn anh ra đầu ngõ uống nước.",
+        "en": "We are close now. Message me when you have time for a drink by the lane.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.8
+      },
+      {
+        "id": "n66_anh_quoc.r08",
+        "vi": "Xưởng vắng thì em ghé, anh kể chuyện học nghề hồi trước.",
+        "en": "Come by when it is quiet and I will tell you about learning the trade.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n66_anh_quoc.r09",
+        "vi": "Có việc muốn hỏi về xe, em nhắn anh lúc tiện.",
+        "en": "If you have a question about a vehicle, message me when convenient.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n66_anh_quoc.r10",
+        "vi": "Anh coi em là bạn thật sự, có việc cứ tìm nhau.",
+        "en": "I consider you a true friend. Come to me if you need anything.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n66_anh_quoc.r11",
+        "vi": "Quán em cần sắp lại kệ, anh có thể sang giúp.",
+        "en": "If your shop needs shelves rearranged, I can come help.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n66_anh_quoc.r12",
+        "vi": "Cuốn sổ nhỏ này anh để riêng cho bạn cùng nghề như em.",
+        "en": "I have set this little notebook aside for a fellow worker like you.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n66_anh_quoc.g01",
+        "vi": "Đôi găng vừa tay quá, anh cảm ơn em.",
+        "en": "These gloves fit well. Thank you.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.4
+      },
+      {
+        "id": "n66_anh_quoc.g02",
+        "vi": "Có sổ mới rồi, anh ghi việc xưởng cho khỏi sót.",
+        "en": "A new notebook will help me keep track of the workshop jobs.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n66_anh_quoc.g03",
+        "vi": "Em chu đáo thật, anh nhận nhé.",
+        "en": "That is thoughtful of you. Thank you.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2
+      },
+      {
+        "id": "n66_anh_quoc.g04",
+        "vi": "Để anh cất món này ở ngăn sạch, cảm ơn em.",
+        "en": "I will keep this in a clean drawer. Thank you.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n66_anh_quoc.g05",
+        "vi": "Anh ít dùng thứ này, nhưng cảm ơn em đã nghĩ tới anh.",
+        "en": "I do not use this often, but thank you for thinking of me.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 47,
+    "viChars": 2264,
+    "estSec": 150.8,
+    "writtenBy": "G13a4"
+  }
+}

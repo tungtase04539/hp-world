@@ -1,0 +1,816 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n67_chi_tra",
+  "row": 67,
+  "name": {
+    "vi": "Chị Trà",
+    "en": "Trà"
+  },
+  "zone": "K7",
+  "kept": false,
+  "role": {
+    "vi": "Cô giáo, khách quen quán nem",
+    "en": "Teacher and regular at the nem stall"
+  },
+  "roleTag": "co_giao",
+  "gender": "f",
+  "ageBand": "adult",
+  "voiceRole": "f_adult",
+  "accent": "hp",
+  "personality": {
+    "vi": "Chị Trà chu đáo, hay hỏi lại để hiểu người đối diện. Chị nói nhẹ nhàng nhưng rõ ràng, không biến cuộc trò chuyện thành một bài giảng.",
+    "en": "Trà is thoughtful and asks follow-up questions to understand people. She speaks gently and clearly without turning conversation into a lecture."
+  },
+  "bio": {
+    "vi": "Chị là cô giáo sống ở khu Hàng Kênh, thường dành thời gian rảnh cho người nhà. Chị quen quán nem Cô Kim và từng hỏi đặt cỗ cho buổi gặp mặt.",
+    "en": "Trà is a teacher living in Hàng Kênh who spends her free time with family. She knows Cô Kim and has asked about nem for a gathering."
+  },
+  "hours": "06–07, 17–21",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 5,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 6,
+      "to": 7,
+      "activity": "work",
+      "place": {
+        "kind": "school",
+        "zone": "K7",
+        "label": {
+          "vi": "Góc chuẩn bị bài",
+          "en": "Lesson preparation corner"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 7,
+      "to": 12,
+      "activity": "leisure",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 12,
+      "to": 13,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 13,
+      "to": 16,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 16,
+      "to": 17,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K7",
+        "label": {
+          "vi": "Đường trong khu",
+          "en": "Neighborhood street"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 17,
+      "to": 21,
+      "activity": "work",
+      "place": {
+        "kind": "school",
+        "zone": "K7",
+        "label": {
+          "vi": "Góc chuẩn bị bài",
+          "en": "Lesson preparation corner"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 21,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "so_tay",
+      "giftKind": "stationery",
+      "vi": "sổ tay bìa mềm",
+      "en": "softcover notebook"
+    },
+    {
+      "tag": "but_chi",
+      "giftKind": "stationery",
+      "vi": "bút chì",
+      "en": "pencils"
+    },
+    {
+      "tag": "tra_cuc",
+      "giftKind": "tea",
+      "vi": "trà hoa cúc",
+      "en": "chrysanthemum tea"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "keo_qua_ngot",
+      "giftKind": "sweet",
+      "vi": "kẹo quá ngọt",
+      "en": "overly sweet candy"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n61_co_kim",
+      "vi": "Khách quen, có hỏi đặt cỗ nem.",
+      "en": "A regular who has asked about ordering nem."
+    },
+    {
+      "npc": "n64_bac_bang",
+      "vi": "Hay gặp ở tạp hoá đầu ngõ.",
+      "en": "They often meet at the lane grocery."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Chị Trà nghỉ, chiều sẽ trở lại.",
+    "en": "Trà is away and returns in the afternoon."
+  },
+  "lines": [
+    {
+      "id": "n67_chi_tra.d01",
+      "vi": "Chào em, chị vừa xếp sách xong trước khi ra ngoài.",
+      "en": "Hello. I have just put my books in order before heading out.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n67_chi_tra.d02",
+      "vi": "Chiều rồi, em ngồi một lát với chị không?",
+      "en": "It is afternoon. Would you like to sit with me a moment?",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n67_chi_tra.d03",
+      "vi": "Em ghé đúng lúc chị đang nghỉ giữa chồng giấy.",
+      "en": "You caught me taking a break from this stack of papers.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n67_chi_tra.d04",
+      "vi": "À, gặp em rồi. Hôm nay đường trong ngõ có đông không?",
+      "en": "There you are. Was the lane busy today?",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n67_chi_tra.d05",
+      "vi": "Chị cất sách đây, em về để ý chỗ đường ướt nhé.",
+      "en": "I am putting my books away. Watch the wet road on your way home.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n67_chi_tra.d06",
+      "vi": "Hôm khác kể tiếp chuyện của em cho chị nghe nhé.",
+      "en": "Tell me the rest of your story another day.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n67_chi_tra.d07",
+      "vi": "Muốn hỏi tin trong khu, Bác Bằng thường ở quầy đầu ngõ.",
+      "en": "For local news, Bác Bằng is usually at the lane entrance shop.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n67_chi_tra.d08",
+      "vi": "Gần giờ tan tầm, em để ý xe qua chỗ ngoặt đầu ngõ.",
+      "en": "Near rush hour, watch for vehicles at the bend in the lane.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n67_chi_tra.d09",
+      "vi": "Nếu định ghé quán nem, hỏi Cô Kim trước khi đặt cỗ nhé.",
+      "en": "If you want nem for a gathering, ask Cô Kim about an order.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n67_chi_tra.d10",
+      "vi": "Hôm có lễ ở đình, chị dặn mọi người giữ lối đi thông.",
+      "en": "On gathering days, I remind everyone to keep the path clear.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "le_den_dinh"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n67_chi_tra.d11",
+      "vi": "Có khách hỏi đường sang đình, chị vừa chỉ lối dễ đi.",
+      "en": "A visitor asked the way to the communal house. I pointed out an easy route.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "khach_lac"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n67_chi_tra.d12",
+      "vi": "Chị xem lại bài trước, chỗ nào khó thì tìm cách giải thích khác.",
+      "en": "I review the lesson first and find another way to explain difficult parts.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 4.3
+    },
+    {
+      "id": "n67_chi_tra.d13",
+      "vi": "Mỗi người hiểu theo một nhịp, chị không muốn ai phải ngại hỏi.",
+      "en": "Everyone learns at a different pace. I do not want anyone afraid to ask.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n67_chi_tra.d14",
+      "vi": "Giấy đã sửa xong chị xếp riêng để khỏi lẫn vào bản nháp.",
+      "en": "I keep the reviewed papers separate from the drafts.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n67_chi_tra.d15",
+      "vi": "Chị ghi điều cần chuẩn bị vào sổ, mai đỡ quên.",
+      "en": "I note what I need to prepare so I do not forget tomorrow.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n67_chi_tra.d16",
+      "vi": "Mưa hắt qua cửa, để chị chuyển chồng giấy vào sâu hơn.",
+      "en": "Rain is blowing through the door. I will move the papers farther inside.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n67_chi_tra.d17",
+      "vi": "Cơn mưa còn lâu tạnh, em ngồi tránh ướt ở đây đi.",
+      "en": "The rain may take a while. Sit here where it is dry.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n67_chi_tra.d18",
+      "vi": "Gió lật trang sách mãi, chị chặn bằng chiếc bút chì.",
+      "en": "The wind keeps turning the pages. I will hold them with a pencil.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n67_chi_tra.d19",
+      "vi": "Trời se lạnh, chị pha ấm trà cho dễ ấm tay.",
+      "en": "It is chilly. I will make some tea to warm my hands.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "lanh"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n67_chi_tra.d20",
+      "vi": "Vừa giao xong à? Em nghỉ vai trước khi mang túi tiếp.",
+      "en": "Finished a delivery? Rest your shoulders before carrying the bag again.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n67_chi_tra.d21",
+      "vi": "Đi ca cảng về, em ngồi xuống uống nước với chị.",
+      "en": "Back from a port shift? Sit and have some water with me.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n67_chi_tra.d22",
+      "vi": "Em vừa tan bếp, chắc đôi chân cần nghỉ một chút.",
+      "en": "You have just left the kitchen. Your feet could use a rest.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n67_chi_tra.d23",
+      "vi": "Chị hỏi Cô Kim về mâm nem cho buổi gặp mặt của khu.",
+      "en": "I asked Cô Kim about nem for a neighborhood gathering.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n67_chi_tra.d24",
+      "vi": "Một cuốn sổ gọn giúp chị nhớ những điều cần hỏi lại.",
+      "en": "A small notebook helps me remember what I need to ask about.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n67_chi_tra.d25",
+      "vi": "Em thích đọc trong yên tĩnh hay có tiếng phố bên ngoài?",
+      "en": "Do you like reading in silence or with the street sounds outside?",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n67_chi_tra.d26",
+      "vi": "Bác Bằng vừa kể tin ở đầu ngõ, chị nghe rồi hỏi thêm.",
+      "en": "Bác Bằng shared some lane news. I listened and asked a little more.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n67_chi_tra.d27",
+      "vi": "Chị thích lúc giấy bút đã xếp gọn, bàn nhìn rộng hẳn.",
+      "en": "I like how much bigger the desk looks once the papers are tidy.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n67_chi_tra.d28",
+      "vi": "Nhiều hôm chị chỉ muốn ngồi nghe mọi người kể chuyện.",
+      "en": "Some days I just want to sit and listen to people talk.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n67_chi_tra.d29",
+      "vi": "Chiếc kẹp giấy này chị tìm mãi mới thấy dưới cuốn sổ.",
+      "en": "I finally found this paper clip under the notebook.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n67_chi_tra.d30",
+      "vi": "Nếu em bận thì mình nói chuyện lúc khác cũng được.",
+      "en": "If you are busy, we can talk another time.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n67_chi_tra.r01",
+        "vi": "Chị nhớ em rồi, hôm trước mình gặp nhau ở đầu ngõ.",
+        "en": "I remember you. We met at the lane entrance the other day.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n67_chi_tra.r02",
+        "vi": "Lần sau ghé, cứ gọi chị khi thấy cửa mở nhé.",
+        "en": "Call out next time you see the door open.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n67_chi_tra.r03",
+        "vi": "Em hay hỏi kỹ trước khi làm, chị nhớ điều ấy.",
+        "en": "I remember how carefully you ask questions before starting.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "quen": [
+      {
+        "id": "n67_chi_tra.r04",
+        "vi": "Quen nhau rồi, cần mượn bút ghi việc thì chị có đây.",
+        "en": "Now that we know each other, you can borrow a pen to make a note.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n67_chi_tra.r05",
+        "vi": "Chị giữ giúp em chỗ ngồi trong lúc em lấy nước.",
+        "en": "I can save your seat while you get some water.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n67_chi_tra.r06",
+        "vi": "Muốn hỏi Cô Kim về cỗ nem, chị hỏi giúp khi gặp cô.",
+        "en": "I can ask Cô Kim about the nem order when I see her.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      }
+    ],
+    "than": [
+      {
+        "id": "n67_chi_tra.r07",
+        "vi": "Chị quý em lắm, hôm rảnh nhắn chị ra quán ngồi nhé.",
+        "en": "You are dear to me. Message me when you are free to sit at the stall.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      },
+      {
+        "id": "n67_chi_tra.r08",
+        "vi": "Tối nào bớt bận, mình gặp nhau uống trà và kể chuyện.",
+        "en": "On a quieter evening, let us meet for tea and conversation.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n67_chi_tra.r09",
+        "vi": "Nếu cần người nghe, em nhắn chị khi tiện nhé.",
+        "en": "If you need someone to listen, message me when convenient.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n67_chi_tra.r10",
+        "vi": "Em là người bạn chị tin, có chuyện chị muốn kể cùng.",
+        "en": "You are a friend I trust, someone I can share things with.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n67_chi_tra.r11",
+        "vi": "Cửa hàng em cần viết bảng rõ ràng, chị sang giúp.",
+        "en": "If your shop needs a clear sign written, I can help.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n67_chi_tra.r12",
+        "vi": "Quyển sổ nhỏ này chị dành tặng người bạn rất quý.",
+        "en": "I have saved this little notebook for a dear friend.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n67_chi_tra.g01",
+        "vi": "Sổ này vừa túi xách, chị dùng ghi bài được rồi.",
+        "en": "This notebook fits my bag. I can use it for lesson notes.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n67_chi_tra.g02",
+        "vi": "Trà hoa cúc thơm thật, chị cảm ơn em.",
+        "en": "The chrysanthemum tea smells wonderful. Thank you.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n67_chi_tra.g03",
+        "vi": "Em nhớ tới chị thế này là quý rồi, cảm ơn nhé.",
+        "en": "It is kind of you to think of me. Thank you.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n67_chi_tra.g04",
+        "vi": "Chị để món quà cạnh bàn để lát xem kỹ hơn.",
+        "en": "I will leave your gift by the desk and look at it properly later.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n67_chi_tra.g05",
+        "vi": "Món này chị ít dùng, nhưng chị rất cảm ơn tấm lòng của em.",
+        "en": "I do not use this much, but I really appreciate the thought.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 47,
+    "viChars": 2362,
+    "estSec": 157.4,
+    "writtenBy": "G13a4"
+  }
+}
