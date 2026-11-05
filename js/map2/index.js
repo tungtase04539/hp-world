@@ -33,7 +33,7 @@ export function openExperienceLayer() { state.layers.experience = true; state.ex
 const saveKey = 'hp3d.map2.v1';
 const reroutePolicy = createReroutePolicy();
 function save() { try { localStorage.setItem(saveKey, JSON.stringify({ pins: state.pins, visited: [...state.visited], style: state.style, night: state.night, northUp: state.northUp, arrows: state.arrows, fog: state.fog })); } catch {} }
-function load() { try { const o = JSON.parse(localStorage.getItem(saveKey) || '{}'); state.pins = Array.isArray(o.pins) ? o.pins.filter(validPoint).slice(0, 12).map((p)=>({id:String(p.id||'').slice(0,40),x:p.x,z:p.z,color:/^#[0-9a-f]{6}$/i.test(p.color)?p.color:palette().accent,note:String(p.note||'').slice(0,80)})) : []; state.visited = new Set(Array.isArray(o.visited) ? o.visited.filter((n) => Number.isInteger(n)).slice(0, 1000) : []); if (['clean', 'paper'].includes(o.style)) state.style = o.style; for (const k of ['night', 'northUp', 'arrows', 'fog']) if (typeof o[k] === 'boolean') state[k] = o[k]; } catch {} }
+function load() { try { const o = JSON.parse(localStorage.getItem(saveKey) || '{}'); state.pins = Array.isArray(o.pins) ? o.pins.filter(validPoint).slice(0, 12).map((p)=>({id:String(p.id||'').slice(0,40),x:p.x,z:p.z,color:p.color===''?'':/^#[0-9a-f]{6}$/i.test(p.color)?p.color:palette().accent,note:String(p.note||'').slice(0,80)})) : []; state.visited = new Set(Array.isArray(o.visited) ? o.visited.filter((n) => Number.isInteger(n)).slice(0, 1000) : []); if (['clean', 'paper'].includes(o.style)) state.style = o.style; for (const k of ['night', 'northUp', 'arrows', 'fog']) if (typeof o[k] === 'boolean') state[k] = o[k]; } catch {} }
 const pos = () => state.provider?.() || { x: 0, z: 0, yaw: Math.PI, speed: 0, type: null };
 const modeOf = (p) => p.type === 'boat' ? 'boat' : p.type ? 'drive' : 'walk';
 const routeSpeed = p => state.preferredMode ? state.speeds[state.mode==='drive'?'motorbike':state.mode] : (state.speeds[p.type]||state.speeds.walk);
@@ -308,7 +308,8 @@ function buildUI() {
   window.addEventListener('resize',updateFilterFade);
   root.addEventListener('click',relabelMap);relabelMap();
 }
-function addPin(p) { const note=prompt(local('Ghi chú ghim (tối đa 80 ký tự, để trống nếu không cần):','Pin note (up to 80 characters, optional):'),'');if(note===null)return;if(state.pins.length>=12)state.pins.shift();state.pins.push({id:Date.now().toString(36),x:Math.round(p.x),z:Math.round(p.z),color:palette().accent,note:String(note).slice(0,80)});save();refreshPins();drawLarge(); }
+// Empty colour follows the live palette; explicit colours from older pins remain overrides.
+function addPin(p) { const note=prompt(local('Ghi chú ghim (tối đa 80 ký tự, để trống nếu không cần):','Pin note (up to 80 characters, optional):'),'');if(note===null)return;if(state.pins.length>=12)state.pins.shift();state.pins.push({id:Date.now().toString(36),x:Math.round(p.x),z:Math.round(p.z),color:'',note:String(note).slice(0,80)});save();refreshPins();drawLarge(); }
 export function initMinimap({ world, provider, social }={}) { state.world=world;state.provider=provider;state.social=social;state.mini=$('minimap');mapGeometry=createMapGeometry(drawLarge);load();buildUI();mapGeometry.observe(state.mini);mapGeometry.observe($('map2Canvas')); }
 export function drawMinimap(px,pz,yaw,markers=[]) {
   if(!state.mini)return;state.markers=markers||[];const p=pos(),v=Math.abs(Number(p.speed)||0),metres=v>7?540:v>3?440:360;
