@@ -260,7 +260,7 @@
       "vi": "Khu mất điện, ông ghi nhận tin và hỏi Hậu xem tình hình.",
       "en": "The power is out. I will note the report and ask Hậu about the situation.",
       "voiceRole": "m_elder",
-      "emotion": "neutral",
+      "emotion": "calm",
       "ctx": {
         "kind": "event",
         "event": "mat_dien"

@@ -260,7 +260,7 @@
       "vi": "Khu vừa mất điện, mình hỏi rõ vị trí trước khi tới kiểm tra.",
       "en": "The power has gone out. I will confirm the location before checking.",
       "voiceRole": "m_adult",
-      "emotion": "neutral",
+      "emotion": "calm",
       "ctx": {
         "kind": "event",
         "event": "mat_dien"

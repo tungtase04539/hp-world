@@ -220,7 +220,8 @@
       "ctx": {
         "kind": "greet",
         "period": "trua",
-        "place": "home"
+        "place": "home",
+        "rel": "than"
       },
       "nl_intentional": [],
       "estSec": 3.1
@@ -316,7 +317,7 @@
       "vi": "Mưa rào tới rồi, bà che mâm xôi vào dưới mái.",
       "en": "A shower is coming. I will move the sticky rice tray under cover.",
       "voiceRole": "f_elder",
-      "emotion": "neutral",
+      "emotion": "surprised",
       "ctx": {
         "kind": "event",
         "event": "mua_rao"

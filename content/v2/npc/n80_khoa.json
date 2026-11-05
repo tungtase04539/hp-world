@@ -260,7 +260,7 @@
       "vi": "Khu trọ mất điện, mình cất sách rồi chờ có thông tin.",
       "en": "The boarding house has lost power. I will put my books away and wait for news.",
       "voiceRole": "m_young",
-      "emotion": "neutral",
+      "emotion": "calm",
       "ctx": {
         "kind": "event",
         "event": "mat_dien"

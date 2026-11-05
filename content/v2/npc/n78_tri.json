@@ -260,7 +260,7 @@
       "vi": "Xe chết máy à? Mình cùng đứng ở chỗ an toàn rồi gọi người giúp.",
       "en": "A vehicle stalled? Let us stand somewhere safe and call for help.",
       "voiceRole": "m_young",
-      "emotion": "neutral",
+      "emotion": "calm",
       "ctx": {
         "kind": "event",
         "event": "xe_chet_may"

@@ -317,7 +317,7 @@
       "vi": "Khu mất điện rồi, chị kiểm lại bếp và nhường lối cho khách.",
       "en": "The power is out. I will check the kitchen and keep the way clear for customers.",
       "voiceRole": "f_adult",
-      "emotion": "neutral",
+      "emotion": "firm",
       "ctx": {
         "kind": "event",
         "event": "mat_dien"

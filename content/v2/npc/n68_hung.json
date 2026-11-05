@@ -194,7 +194,8 @@
       "ctx": {
         "kind": "greet",
         "period": "sang",
-        "place": "home"
+        "place": "home",
+        "rel": "than"
       },
       "nl_intentional": [],
       "estSec": 3.4
@@ -316,7 +317,7 @@
       "vi": "Mưa rào rồi, mình gom quân cờ vào hộp trước.",
       "en": "A shower is coming. I will gather the pieces into their box.",
       "voiceRole": "m_adult",
-      "emotion": "neutral",
+      "emotion": "surprised",
       "ctx": {
         "kind": "event",
         "event": "mua_rao"

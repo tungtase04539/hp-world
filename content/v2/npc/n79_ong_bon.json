@@ -316,7 +316,7 @@
       "vi": "Chim vừa sổng, cháu đứng yên để nó đỡ sợ nhé.",
       "en": "The bird got loose. Please stand still so it is less frightened.",
       "voiceRole": "m_elder",
-      "emotion": "neutral",
+      "emotion": "calm",
       "ctx": {
         "kind": "event",
         "event": "chim_song_long"

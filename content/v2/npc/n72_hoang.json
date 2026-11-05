@@ -276,7 +276,7 @@
       "vi": "Khu có thông báo mất điện, mình đợi hướng dẫn của nơi làm.",
       "en": "There is a local power outage. I will wait for instructions at work.",
       "voiceRole": "m_young",
-      "emotion": "neutral",
+      "emotion": "calm",
       "ctx": {
         "kind": "event",
         "event": "mat_dien"

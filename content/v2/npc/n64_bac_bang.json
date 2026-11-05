@@ -259,7 +259,7 @@
       "vi": "Nghe nói chim sổng lồng, bác hỏi lại người quanh đây đã.",
       "en": "I heard a bird got loose. Let me check with the neighbors first.",
       "voiceRole": "m_elder",
-      "emotion": "neutral",
+      "emotion": "worried",
       "ctx": {
         "kind": "event",
         "event": "chim_song_long"

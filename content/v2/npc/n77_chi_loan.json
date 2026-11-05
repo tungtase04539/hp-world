@@ -260,7 +260,7 @@
       "vi": "Khu mất điện, chị tạm ngồi chờ thông báo ở chỗ sáng.",
       "en": "The neighborhood has lost power. I will wait somewhere bright for news.",
       "voiceRole": "f_adult",
-      "emotion": "neutral",
+      "emotion": "calm",
       "ctx": {
         "kind": "event",
         "event": "mat_dien"

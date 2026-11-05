@@ -343,7 +343,7 @@
       "vi": "Chim sổng à? Mình dừng lại, để ông chủ lồng quan sát.",
       "en": "A bird got loose? I will stop and let its owner see where it went.",
       "voiceRole": "m_young",
-      "emotion": "neutral",
+      "emotion": "calm",
       "ctx": {
         "kind": "event",
         "event": "chim_song_long"

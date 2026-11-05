@@ -287,7 +287,7 @@
       "vi": "Ôi, mưa rào đến rồi! Giúp tớ đưa giấy vào trong với.",
       "en": "Oh, a shower! Could you help me bring the paper inside?",
       "voiceRole": "f_young",
-      "emotion": "neutral",
+      "emotion": "surprised",
       "ctx": {
         "kind": "event",
         "event": "mua_rao"

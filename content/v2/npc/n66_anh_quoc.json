@@ -261,7 +261,7 @@
       "vi": "Xe chết máy rồi à? Để anh xem ở chỗ dừng an toàn.",
       "en": "Has the vehicle stalled? I will take a look once it is stopped safely.",
       "voiceRole": "m_adult",
-      "emotion": "neutral",
+      "emotion": "firm",
       "ctx": {
         "kind": "event",
         "event": "xe_chet_may"

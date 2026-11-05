@@ -274,7 +274,7 @@
       "vi": "Có khách tìm đường, ông vừa chỉ họ lối sang Chùa Dư Hàng.",
       "en": "A visitor was lost, so I pointed out the way to Chùa Dư Hàng.",
       "voiceRole": "m_elder",
-      "emotion": "neutral",
+      "emotion": "warm",
       "ctx": {
         "kind": "event",
         "event": "khach_lac"

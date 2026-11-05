@@ -329,7 +329,7 @@
       "vi": "Có khách hỏi đường sang đình, chị vừa chỉ lối dễ đi.",
       "en": "A visitor asked the way to the communal house. I pointed out an easy route.",
       "voiceRole": "f_adult",
-      "emotion": "neutral",
+      "emotion": "warm",
       "ctx": {
         "kind": "event",
         "event": "khach_lac"

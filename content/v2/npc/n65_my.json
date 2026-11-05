@@ -329,7 +329,7 @@
       "vi": "Mưa ập xuống rồi, mình cất cầu và vào mái che thôi.",
       "en": "The shower is here. Let us put the shuttlecock away and find cover.",
       "voiceRole": "f_young",
-      "emotion": "neutral",
+      "emotion": "surprised",
       "ctx": {
         "kind": "event",
         "event": "mua_rao"

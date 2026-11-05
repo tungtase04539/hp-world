@@ -220,7 +220,8 @@
       "ctx": {
         "kind": "greet",
         "period": "trua",
-        "place": "home"
+        "place": "home",
+        "rel": "than"
       },
       "nl_intentional": [],
       "estSec": 3.1
@@ -316,7 +317,7 @@
       "vi": "Mưa rào bất chợt, cô đưa rau vào dưới mái trước.",
       "en": "A sudden shower. I will bring the vegetables under cover first.",
       "voiceRole": "f_middle",
-      "emotion": "neutral",
+      "emotion": "surprised",
       "ctx": {
         "kind": "event",
         "event": "mua_rao"
