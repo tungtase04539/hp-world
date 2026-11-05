@@ -1,0 +1,29 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,readdirSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+const root=new URL('../../',import.meta.url),g4='js/shared/v2/jobs/food/';
+function files(dir){return readdirSync(new URL(dir,root),{withFileTypes:true}).flatMap(e=>e.isDirectory()?files(dir+e.name+'/'):e.isFile()?[dir+e.name]:[]);}
+
+test('G4a flag-off has no imports from existing client/server/entry paths',()=>{
+ for(const p of [...files('js/'),...files('server/src/'),'index.html']){
+  if(p.startsWith(g4)||!/\.(?:js|mjs|html)$/.test(p))continue;
+  const text=readFileSync(new URL(p,root),'utf8');
+  assert.doesNotMatch(text,/(?:import\s*(?:\([^)]*|[^;\n]*)|export[^;\n]*from\s*)['"][^'"]*(?:jobs\/food\/|jobs_food\.json|G4_FOOD_CONTRACTS)/,p);
+ }
+});
+
+test('G4a importing rules adds no globals, timers or listeners',()=>{
+ const code=`
+ const names=Reflect.ownKeys(globalThis),calls=[];
+ for(const k of ['setTimeout','setInterval','setImmediate','addEventListener'])globalThis[k]=()=>{calls.push(k);throw Error(k)};
+ const eventAdd=EventTarget.prototype.addEventListener;EventTarget.prototype.addEventListener=()=>{calls.push('event');throw Error('event')};
+ const before=Reflect.ownKeys(globalThis);
+ for(const name of ['catalog','recipes','common'])await import('./${g4}'+name+'.js');
+ EventTarget.prototype.addEventListener=eventAdd;
+ if(calls.length||JSON.stringify(before)!==JSON.stringify(Reflect.ownKeys(globalThis)))throw Error('import side effects: '+calls);
+ console.log('PASS no G4 import side effects');`;
+ const r=spawnSync(process.execPath,['--input-type=module','-e',code],{cwd:fileURLToPath(root),encoding:'utf8',timeout:15000});
+ assert.equal(r.status,0,r.stderr);assert.match(r.stdout,/PASS no G4 import side effects/);
+});

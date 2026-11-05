@@ -291,7 +291,7 @@
       "interimFile": "content/v2/so/am_thuc.json"
     },
     {
-      "id": "dish_slot_13",
+      "id": "banh_cuon",
       "slot": 13,
       "name": {
         "vi": "Bánh cuốn",
@@ -299,16 +299,22 @@
       },
       "jobId": "phu_bep",
       "soId": "so.am_thuc.mon13",
-      "priceBand": null,
-      "priceSource": null,
-      "satiety": null,
-      "sangKhoai": false,
+      "priceBand": [
+        15000,
+        45000
+      ],
+      "priceSource": "economy.living.meal",
+      "satiety": {
+        "normal": 45,
+        "highQuality": 60
+      },
+      "sangKhoai": true,
       "buffRef": "needs.buff",
       "owner": "G4",
       "interimFile": "content/v2/so/am_thuc.json"
     },
     {
-      "id": "dish_slot_14",
+      "id": "bun_rieu",
       "slot": 14,
       "name": {
         "vi": "Bún riêu",
@@ -316,16 +322,22 @@
       },
       "jobId": "phu_bep",
       "soId": "so.am_thuc.mon14",
-      "priceBand": null,
-      "priceSource": null,
-      "satiety": null,
-      "sangKhoai": false,
+      "priceBand": [
+        15000,
+        45000
+      ],
+      "priceSource": "economy.living.meal",
+      "satiety": {
+        "normal": 45,
+        "highQuality": 60
+      },
+      "sangKhoai": true,
       "buffRef": "needs.buff",
       "owner": "G4",
       "interimFile": "content/v2/so/am_thuc.json"
     },
     {
-      "id": "dish_slot_15",
+      "id": "bun_oc",
       "slot": 15,
       "name": {
         "vi": "Bún ốc",
@@ -333,16 +345,22 @@
       },
       "jobId": "phu_bep",
       "soId": "so.am_thuc.mon15",
-      "priceBand": null,
-      "priceSource": null,
-      "satiety": null,
-      "sangKhoai": false,
+      "priceBand": [
+        15000,
+        45000
+      ],
+      "priceSource": "economy.living.meal",
+      "satiety": {
+        "normal": 45,
+        "highQuality": 60
+      },
+      "sangKhoai": true,
       "buffRef": "needs.buff",
       "owner": "G4",
       "interimFile": "content/v2/so/am_thuc.json"
     },
     {
-      "id": "dish_slot_16",
+      "id": "pho_bo",
       "slot": 16,
       "name": {
         "vi": "Phở bò",
@@ -350,16 +368,22 @@
       },
       "jobId": "phu_bep",
       "soId": "so.am_thuc.mon16",
-      "priceBand": null,
-      "priceSource": null,
-      "satiety": null,
-      "sangKhoai": false,
+      "priceBand": [
+        15000,
+        45000
+      ],
+      "priceSource": "economy.living.meal",
+      "satiety": {
+        "normal": 45,
+        "highQuality": 60
+      },
+      "sangKhoai": true,
       "buffRef": "needs.buff",
       "owner": "G4",
       "interimFile": "content/v2/so/am_thuc.json"
     },
     {
-      "id": "dish_slot_17",
+      "id": "pho_ga",
       "slot": 17,
       "name": {
         "vi": "Phở gà",
@@ -367,16 +391,22 @@
       },
       "jobId": "phu_bep",
       "soId": "so.am_thuc.mon17",
-      "priceBand": null,
-      "priceSource": null,
-      "satiety": null,
-      "sangKhoai": false,
+      "priceBand": [
+        15000,
+        45000
+      ],
+      "priceSource": "economy.living.meal",
+      "satiety": {
+        "normal": 45,
+        "highQuality": 60
+      },
+      "sangKhoai": true,
       "buffRef": "needs.buff",
       "owner": "G4",
       "interimFile": "content/v2/so/am_thuc.json"
     },
     {
-      "id": "dish_slot_18",
+      "id": "banh_da_tron",
       "slot": 18,
       "name": {
         "vi": "Bánh đa trộn",
@@ -384,16 +414,22 @@
       },
       "jobId": "phu_bep",
       "soId": "so.am_thuc.mon18",
-      "priceBand": null,
-      "priceSource": null,
-      "satiety": null,
+      "priceBand": [
+        15000,
+        45000
+      ],
+      "priceSource": "economy.living.meal",
+      "satiety": {
+        "normal": 45,
+        "highQuality": 60
+      },
       "sangKhoai": false,
       "buffRef": "needs.buff",
       "owner": "G4",
       "interimFile": "content/v2/so/am_thuc.json"
     },
     {
-      "id": "dish_slot_19",
+      "id": "bun_cha",
       "slot": 19,
       "name": {
         "vi": "Bún chả",
@@ -401,16 +437,22 @@
       },
       "jobId": "phu_bep",
       "soId": "so.am_thuc.mon19",
-      "priceBand": null,
-      "priceSource": null,
-      "satiety": null,
-      "sangKhoai": false,
+      "priceBand": [
+        15000,
+        45000
+      ],
+      "priceSource": "economy.living.meal",
+      "satiety": {
+        "normal": 45,
+        "highQuality": 60
+      },
+      "sangKhoai": true,
       "buffRef": "needs.buff",
       "owner": "G4",
       "interimFile": "content/v2/so/am_thuc.json"
     },
     {
-      "id": "dish_slot_20",
+      "id": "bun_dau",
       "slot": 20,
       "name": {
         "vi": "Bún đậu",
@@ -418,16 +460,22 @@
       },
       "jobId": "phu_bep",
       "soId": "so.am_thuc.mon20",
-      "priceBand": null,
-      "priceSource": null,
-      "satiety": null,
+      "priceBand": [
+        15000,
+        45000
+      ],
+      "priceSource": "economy.living.meal",
+      "satiety": {
+        "normal": 45,
+        "highQuality": 60
+      },
       "sangKhoai": false,
       "buffRef": "needs.buff",
       "owner": "G4",
       "interimFile": "content/v2/so/am_thuc.json"
     },
     {
-      "id": "dish_slot_21",
+      "id": "banh_beo",
       "slot": 21,
       "name": {
         "vi": "Bánh bèo Hải Phòng",
@@ -435,16 +483,22 @@
       },
       "jobId": "phu_bep",
       "soId": "so.am_thuc.mon21",
-      "priceBand": null,
-      "priceSource": null,
-      "satiety": null,
-      "sangKhoai": false,
+      "priceBand": [
+        15000,
+        45000
+      ],
+      "priceSource": "economy.living.meal",
+      "satiety": {
+        "normal": 45,
+        "highQuality": 60
+      },
+      "sangKhoai": true,
       "buffRef": "needs.buff",
       "owner": "G4",
       "interimFile": "content/v2/so/am_thuc.json"
     },
     {
-      "id": "dish_slot_22",
+      "id": "sui_din",
       "slot": 22,
       "name": {
         "vi": "Sủi dìn",
@@ -452,16 +506,22 @@
       },
       "jobId": "phu_bep",
       "soId": "so.am_thuc.mon22",
-      "priceBand": null,
-      "priceSource": null,
-      "satiety": null,
-      "sangKhoai": false,
+      "priceBand": [
+        15000,
+        45000
+      ],
+      "priceSource": "economy.living.meal",
+      "satiety": {
+        "normal": 45,
+        "highQuality": 60
+      },
+      "sangKhoai": true,
       "buffRef": "needs.buff",
       "owner": "G4",
       "interimFile": "content/v2/so/am_thuc.json"
     },
     {
-      "id": "dish_slot_23",
+      "id": "che_do_den",
       "slot": 23,
       "name": {
         "vi": "Chè đỗ đen",
@@ -469,16 +529,22 @@
       },
       "jobId": "phu_bep",
       "soId": "so.am_thuc.mon23",
-      "priceBand": null,
-      "priceSource": null,
-      "satiety": null,
+      "priceBand": [
+        15000,
+        45000
+      ],
+      "priceSource": "economy.living.meal",
+      "satiety": {
+        "normal": 45,
+        "highQuality": 60
+      },
       "sangKhoai": false,
       "buffRef": "needs.buff",
       "owner": "G4",
       "interimFile": "content/v2/so/am_thuc.json"
     },
     {
-      "id": "dish_slot_24",
+      "id": "che_do_xanh",
       "slot": 24,
       "name": {
         "vi": "Chè đỗ xanh",
@@ -486,16 +552,22 @@
       },
       "jobId": "phu_bep",
       "soId": "so.am_thuc.mon24",
-      "priceBand": null,
-      "priceSource": null,
-      "satiety": null,
+      "priceBand": [
+        15000,
+        45000
+      ],
+      "priceSource": "economy.living.meal",
+      "satiety": {
+        "normal": 45,
+        "highQuality": 60
+      },
       "sangKhoai": false,
       "buffRef": "needs.buff",
       "owner": "G4",
       "interimFile": "content/v2/so/am_thuc.json"
     },
     {
-      "id": "dish_slot_25",
+      "id": "banh_duc_lac",
       "slot": 25,
       "name": {
         "vi": "Bánh đúc lạc",
@@ -503,16 +575,22 @@
       },
       "jobId": "phu_bep",
       "soId": "so.am_thuc.mon25",
-      "priceBand": null,
-      "priceSource": null,
-      "satiety": null,
+      "priceBand": [
+        15000,
+        45000
+      ],
+      "priceSource": "economy.living.meal",
+      "satiety": {
+        "normal": 45,
+        "highQuality": 60
+      },
       "sangKhoai": false,
       "buffRef": "needs.buff",
       "owner": "G4",
       "interimFile": "content/v2/so/am_thuc.json"
     },
     {
-      "id": "dish_slot_26",
+      "id": "banh_ran",
       "slot": 26,
       "name": {
         "vi": "Bánh rán nhân đỗ",
@@ -520,16 +598,22 @@
       },
       "jobId": "phu_bep",
       "soId": "so.am_thuc.mon26",
-      "priceBand": null,
-      "priceSource": null,
-      "satiety": null,
-      "sangKhoai": false,
+      "priceBand": [
+        15000,
+        45000
+      ],
+      "priceSource": "economy.living.meal",
+      "satiety": {
+        "normal": 45,
+        "highQuality": 60
+      },
+      "sangKhoai": true,
       "buffRef": "needs.buff",
       "owner": "G4",
       "interimFile": "content/v2/so/am_thuc.json"
     },
     {
-      "id": "dish_slot_27",
+      "id": "chao_ca",
       "slot": 27,
       "name": {
         "vi": "Cháo cá",
@@ -537,16 +621,22 @@
       },
       "jobId": "phu_bep",
       "soId": "so.am_thuc.mon27",
-      "priceBand": null,
-      "priceSource": null,
-      "satiety": null,
-      "sangKhoai": false,
+      "priceBand": [
+        15000,
+        45000
+      ],
+      "priceSource": "economy.living.meal",
+      "satiety": {
+        "normal": 45,
+        "highQuality": 60
+      },
+      "sangKhoai": true,
       "buffRef": "needs.buff",
       "owner": "G4",
       "interimFile": "content/v2/so/am_thuc.json"
     },
     {
-      "id": "dish_slot_28",
+      "id": "chao_suon",
       "slot": 28,
       "name": {
         "vi": "Cháo sườn",
@@ -554,16 +644,22 @@
       },
       "jobId": "phu_bep",
       "soId": "so.am_thuc.mon28",
-      "priceBand": null,
-      "priceSource": null,
-      "satiety": null,
-      "sangKhoai": false,
+      "priceBand": [
+        15000,
+        45000
+      ],
+      "priceSource": "economy.living.meal",
+      "satiety": {
+        "normal": 45,
+        "highQuality": 60
+      },
+      "sangKhoai": true,
       "buffRef": "needs.buff",
       "owner": "G4",
       "interimFile": "content/v2/so/am_thuc.json"
     },
     {
-      "id": "dish_slot_29",
+      "id": "banh_goi",
       "slot": 29,
       "name": {
         "vi": "Bánh gối",
@@ -571,16 +667,22 @@
       },
       "jobId": "phu_bep",
       "soId": "so.am_thuc.mon29",
-      "priceBand": null,
-      "priceSource": null,
-      "satiety": null,
-      "sangKhoai": false,
+      "priceBand": [
+        15000,
+        45000
+      ],
+      "priceSource": "economy.living.meal",
+      "satiety": {
+        "normal": 45,
+        "highQuality": 60
+      },
+      "sangKhoai": true,
       "buffRef": "needs.buff",
       "owner": "G4",
       "interimFile": "content/v2/so/am_thuc.json"
     },
     {
-      "id": "dish_slot_30",
+      "id": "mien_ga",
       "slot": 30,
       "name": {
         "vi": "Miến gà",
@@ -588,10 +690,16 @@
       },
       "jobId": "phu_bep",
       "soId": "so.am_thuc.mon30",
-      "priceBand": null,
-      "priceSource": null,
-      "satiety": null,
-      "sangKhoai": false,
+      "priceBand": [
+        15000,
+        45000
+      ],
+      "priceSource": "economy.living.meal",
+      "satiety": {
+        "normal": 45,
+        "highQuality": 60
+      },
+      "sangKhoai": true,
       "buffRef": "needs.buff",
       "owner": "G4",
       "interimFile": "content/v2/so/am_thuc.json"
