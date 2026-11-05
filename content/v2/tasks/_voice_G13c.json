@@ -5,7 +5,8 @@
     "content/v2/tasks/viec_pho_K1.json",
     "content/v2/tasks/viec_pho_K2.json",
     "content/v2/tasks/viec_pho_K3.json",
-    "content/v2/tasks/viec_pho_K4.json"
+    "content/v2/tasks/viec_pho_K4.json",
+    "content/v2/tasks/viec_pho_K5.json"
   ],
   "lines": [
     {
@@ -1414,6 +1415,314 @@
       "vi": "Bà thấy rồi, để bà xoay chậu một chút.",
       "en": "I can see it now. I will turn the pot a little.",
       "estSec": 2.5,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K5_01.o1",
+      "file": "content/v2/tasks/viec_pho_K5.json",
+      "speaker": "n41_co_man",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "vi": "Cháu nhắn chị Bình là quầy ga đã nhận giấy giao hàng nhé.",
+      "en": "Please tell Bình the station counter has received the delivery sheet.",
+      "estSec": 3.8,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K5_01.o2",
+      "file": "content/v2/tasks/viec_pho_K5.json",
+      "speaker": "n41_co_man",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "vi": "Chị ấy đang sắp xếp lượt nhận quanh ga.",
+      "en": "She is arranging collection shifts around the station.",
+      "estSec": 2.6,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K5_01.p1",
+      "file": "content/v2/tasks/viec_pho_K5.json",
+      "speaker": "n41_co_man",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "vi": "Chỉ cần nhắn đã nhận giấy, không đọc thông tin riêng.",
+      "en": "Just say the sheet arrived; do not read out private information.",
+      "estSec": 3.5,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K5_01.d1",
+      "file": "content/v2/tasks/viec_pho_K5.json",
+      "speaker": "n41_co_man",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "vi": "Chị Bình nắm được rồi, cô cảm ơn cháu.",
+      "en": "Bình knows now. Thank you.",
+      "estSec": 2.5,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K5_02.o1",
+      "file": "content/v2/tasks/viec_pho_K5.json",
+      "speaker": "n41_co_man",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "vi": "Cô muốn xem khoảng chờ cạnh quầy có thoáng không.",
+      "en": "I want to check whether there is enough room beside the counter.",
+      "estSec": 3.3,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K5_02.o2",
+      "file": "content/v2/tasks/viec_pho_K5.json",
+      "speaker": "n41_co_man",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "vi": "Cháu chụp lúc vắng người, không chụp nhãn hành lý nhé.",
+      "en": "Please photograph it when it is empty, without showing luggage labels.",
+      "estSec": 3.6,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K5_02.p1",
+      "file": "content/v2/tasks/viec_pho_K5.json",
+      "speaker": "n41_co_man",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "vi": "Đứng ngoài lối xếp hàng để khách vẫn đi được.",
+      "en": "Stay outside the queueing path so passengers can still pass.",
+      "estSec": 3,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K5_02.d1",
+      "file": "content/v2/tasks/viec_pho_K5.json",
+      "speaker": "n41_co_man",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "vi": "Nhìn rõ rồi, cô sẽ dời chiếc ghế vào trong.",
+      "en": "I can see it clearly. I will move the chair farther in.",
+      "estSec": 2.9,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K5_03.o1",
+      "file": "content/v2/tasks/viec_pho_K5.json",
+      "speaker": "n43_chi_binh",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "vi": "Em nhận một ca giao hàng quanh Ga Hải Phòng nhé.",
+      "en": "Could you take a delivery shift near Ga Hải Phòng?",
+      "estSec": 3.2,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K5_03.o2",
+      "file": "content/v2/tasks/viec_pho_K5.json",
+      "speaker": "n43_chi_binh",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "vi": "Xe thuê dùng được, nhớ kiểm mũ và phanh trước.",
+      "en": "A rented vehicle is fine. Check your helmet and brakes first.",
+      "estSec": 3.1,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K5_03.p1",
+      "file": "content/v2/tasks/viec_pho_K5.json",
+      "speaker": "n43_chi_binh",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "vi": "Cần xem địa chỉ thì dừng xe ở chỗ hợp lệ.",
+      "en": "If you need to check an address, stop somewhere permitted.",
+      "estSec": 2.7,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K5_03.d1",
+      "file": "content/v2/tasks/viec_pho_K5.json",
+      "speaker": "n43_chi_binh",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "vi": "Lượt giao đã xong, chị ghi nhận rồi.",
+      "en": "The delivery shift is complete. I have noted it.",
+      "estSec": 2.4,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K5_04.o1",
+      "file": "content/v2/tasks/viec_pho_K5.json",
+      "speaker": "n44_chu_lam",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "vi": "Cháu thử một ca xe ôm quanh khu ga nhé.",
+      "en": "Could you take a motorbike-taxi shift around the station?",
+      "estSec": 2.6,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K5_04.o2",
+      "file": "content/v2/tasks/viec_pho_K5.json",
+      "speaker": "n44_chu_lam",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "vi": "Đón ở điểm được phép, đừng dừng chắn cổng.",
+      "en": "Pick up at a permitted spot; do not block the gate.",
+      "estSec": 2.8,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K5_04.p1",
+      "file": "content/v2/tasks/viec_pho_K5.json",
+      "speaker": "n44_chu_lam",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "vi": "Mời khách đội mũ rồi mới bắt đầu đi.",
+      "en": "Ask the passenger to put on a helmet before setting off.",
+      "estSec": 2.4,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K5_04.d1",
+      "file": "content/v2/tasks/viec_pho_K5.json",
+      "speaker": "n44_chu_lam",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "vi": "Đưa khách tới nơi an toàn là chú yên tâm.",
+      "en": "I am glad the passenger arrived safely.",
+      "estSec": 2.7,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K5_05.o1",
+      "file": "content/v2/tasks/viec_pho_K5.json",
+      "speaker": "n47_kien",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "vi": "Bạn chơi thử cùng mình một ca gần Nhà Kèn nhé.",
+      "en": "Would you play a practice set with me near Nhà Kèn?",
+      "estSec": 3.1,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K5_05.o2",
+      "file": "content/v2/tasks/viec_pho_K5.json",
+      "speaker": "n47_kien",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "vi": "Mình muốn nghe nhịp khi đứng ngoài trời.",
+      "en": "I want to hear the rhythm while playing outside.",
+      "estSec": 2.7,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K5_05.p1",
+      "file": "content/v2/tasks/viec_pho_K5.json",
+      "speaker": "n47_kien",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "vi": "Chừa lối cho người đi bộ, mình đứng gọn bên này.",
+      "en": "Leave the path clear for walkers; let us stand over here.",
+      "estSec": 3.2,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K5_05.d1",
+      "file": "content/v2/tasks/viec_pho_K5.json",
+      "speaker": "n47_kien",
+      "voiceRole": "m_young",
+      "emotion": "cheerful",
+      "vi": "Nghe rõ hơn rồi, mình có chỗ để tập tiếp.",
+      "en": "I can hear it more clearly now. I have a spot to keep practising.",
+      "estSec": 2.7,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K5_06.o1",
+      "file": "content/v2/tasks/viec_pho_K5.json",
+      "speaker": "n48_co_oanh",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "vi": "Phụ cô một ca cà phê ở vỉa hè ga nhé.",
+      "en": "Could you help with a coffee shift by the station?",
+      "estSec": 2.5,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K5_06.o2",
+      "file": "content/v2/tasks/viec_pho_K5.json",
+      "speaker": "n48_co_oanh",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "vi": "Phin sạch ở khay trong, nước nóng đặt riêng.",
+      "en": "Clean filters are on the inside tray. Hot water is kept separately.",
+      "estSec": 2.9,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K5_06.p1",
+      "file": "content/v2/tasks/viec_pho_K5.json",
+      "speaker": "n48_co_oanh",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "vi": "Bê cốc chậm thôi, chừa đường cho khách đi tàu.",
+      "en": "Carry the cups slowly and leave room for passengers walking past.",
+      "estSec": 3.1,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K5_06.d1",
+      "file": "content/v2/tasks/viec_pho_K5.json",
+      "speaker": "n48_co_oanh",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "vi": "Quầy đã gọn, cô chuẩn bị lượt tiếp dễ hơn.",
+      "en": "The counter is tidy, so the next round will be easier to prepare.",
+      "estSec": 2.8,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K5_07.o1",
+      "file": "content/v2/tasks/viec_pho_K5.json",
+      "speaker": "n49_ong_luan",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Cháu chụp giúp ông khay dụng cụ trên bàn nhé.",
+      "en": "Could you photograph the tool tray on my bench?",
+      "estSec": 3,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K5_07.o2",
+      "file": "content/v2/tasks/viec_pho_K5.json",
+      "speaker": "n49_ong_luan",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Ông muốn xem khoảng trống trước khi xếp lại.",
+      "en": "I want to see the available space before rearranging it.",
+      "estSec": 2.9,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K5_07.p1",
+      "file": "content/v2/tasks/viec_pho_K5.json",
+      "speaker": "n49_ong_luan",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Đứng phía ngoài bàn, đừng cầm chìa của khách.",
+      "en": "Stay on the outside of the bench and do not handle customers’ keys.",
+      "estSec": 3,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K5_07.d1",
+      "file": "content/v2/tasks/viec_pho_K5.json",
+      "speaker": "n49_ong_luan",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "vi": "Ảnh đủ rõ, ông biết chỗ đặt khay nhỏ rồi.",
+      "en": "The picture is clear. I know where to put the small tray now.",
+      "estSec": 2.7,
       "nl_intentional": []
     }
   ]
