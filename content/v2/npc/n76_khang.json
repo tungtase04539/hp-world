@@ -209,8 +209,8 @@
     }
   ],
   "offHoursSign": {
-    "vi": "Khang nghỉ chạy, chiều lại ra đường tập.",
-    "en": "Khang is resting and returns to his route in the afternoon."
+    "vi": "Khang chạy buổi sáng sớm và chiều tối.",
+    "en": "Khang runs early in the morning and in the late afternoon and evening."
   },
   "lines": [
     {

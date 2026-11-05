@@ -195,8 +195,8 @@
     }
   ],
   "offHoursSign": {
-    "vi": "Chị Trà nghỉ, chiều sẽ trở lại.",
-    "en": "Trà is away and returns in the afternoon."
+    "vi": "Chị Trà có mặt sáng sớm và chiều tối.",
+    "en": "Trà is available early in the morning and in the late afternoon and evening."
   },
   "lines": [
     {

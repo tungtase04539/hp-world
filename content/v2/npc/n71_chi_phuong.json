@@ -196,8 +196,8 @@
     }
   ],
   "offHoursSign": {
-    "vi": "Quán nghỉ giữa bữa, chiều mở lại.",
-    "en": "Closed between meals. The stall reopens in the afternoon."
+    "vi": "Quán nghỉ, bán vào bữa trưa và chiều tối.",
+    "en": "The stall is closed. Meals are served at lunch and in the evening."
   },
   "lines": [
     {

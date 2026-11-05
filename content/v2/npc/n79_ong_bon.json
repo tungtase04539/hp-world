@@ -195,8 +195,8 @@
     }
   ],
   "offHoursSign": {
-    "vi": "Ông đang nghỉ, chiều lại chăm chim.",
-    "en": "The birds are resting. Their keeper returns in the afternoon."
+    "vi": "Ông chăm chim buổi sáng và buổi chiều.",
+    "en": "The keeper tends the birds in the morning and afternoon."
   },
   "lines": [
     {
