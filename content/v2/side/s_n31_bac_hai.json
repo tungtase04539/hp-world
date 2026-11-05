@@ -265,12 +265,11 @@
         "kind": "transit"
       },
       "hours": {
-        "from": 15,
-        "to": 16
+        "from": 8,
+        "to": 18
       },
       "cast": [
-        "n31_bac_hai",
-        "n38_ngoc"
+        "n31_bac_hai"
       ],
       "playMin": 5,
       "talkMin": 0.9,
@@ -312,8 +311,8 @@
           "type": "line",
           "line": {
             "id": "s_n31_bac_hai.s2.l03",
-            "vi": "Ngọc đứng trên bờ chụp lại lối cho bác nhé.",
-            "en": "Ngọc, please stay on shore and photograph the path for me.",
+            "vi": "Ngọc đã chụp lối này từ phía trong hàng chờ.",
+            "en": "Ngọc photographed this path from inside the waiting area earlier.",
             "voiceRole": "m_elder",
             "emotion": "neutral",
             "ctx": {
@@ -328,16 +327,16 @@
           "type": "line",
           "line": {
             "id": "s_n31_bac_hai.s2.l04",
-            "vi": "Cháu sẽ chụp từ phía trong hàng chờ.",
-            "en": "I will take it from inside the waiting area.",
-            "voiceRole": "f_young",
-            "emotion": "warm",
+            "vi": "Bác giữ tấm ảnh đó để xem lại sau chuyến đò.",
+            "en": "I will keep that photo to review after the ferry trip.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
             "ctx": {
               "kind": "side"
             },
             "nl_intentional": [],
-            "estSec": 2.4,
-            "speaker": "n38_ngoc"
+            "estSec": 2.9,
+            "speaker": "n31_bac_hai"
           }
         },
         {
@@ -439,16 +438,16 @@
           "type": "line",
           "line": {
             "id": "s_n31_bac_hai.s2.l10",
-            "vi": "Cháu đỡ phải nhắc họ đứng lùi nhiều lần.",
-            "en": "You had to remind them to stand back less often.",
-            "voiceRole": "f_young",
-            "emotion": "warm",
+            "vi": "Nhờ thế bác không phải nhắc khách đứng lùi nhiều lần.",
+            "en": "That meant I did not have to remind passengers to stand back as often.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
             "ctx": {
               "kind": "side"
             },
             "nl_intentional": [],
-            "estSec": 2.7,
-            "speaker": "n38_ngoc"
+            "estSec": 3.5,
+            "speaker": "n31_bac_hai"
           }
         },
         {
@@ -720,8 +719,8 @@
   "estMin": 13.6,
   "meta": {
     "voicedLines": 35,
-    "viChars": 1520,
-    "estSec": 101.5,
+    "viChars": 1542,
+    "estSec": 102.8,
     "writtenBy": "G13c"
   }
 }

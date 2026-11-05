@@ -265,12 +265,11 @@
         "kind": "eatery"
       },
       "hours": {
-        "from": 6,
-        "to": 7
+        "from": 5,
+        "to": 9
       },
       "cast": [
-        "n69_ba_sen",
-        "n70_cu_thinh"
+        "n69_ba_sen"
       ],
       "playMin": 6,
       "talkMin": 0.9,
@@ -328,8 +327,8 @@
           "type": "line",
           "line": {
             "id": "s_n69_ba_sen.s2.l04",
-            "vi": "Cụ Thịnh ngồi ngoài nhìn giúp lối đi.",
-            "en": "Thịnh will sit outside and watch the path.",
+            "vi": "Cụ Thịnh đã chỉ chỗ cần giữ lối trống.",
+            "en": "Thịnh already pointed out where the path needs to stay clear.",
             "voiceRole": "f_elder",
             "emotion": "neutral",
             "ctx": {
@@ -407,16 +406,16 @@
           "type": "line",
           "line": {
             "id": "s_n69_ba_sen.s2.l08",
-            "vi": "Người chờ mua vẫn đứng gọn ngoài lối.",
-            "en": "Customers can wait neatly outside the path.",
-            "voiceRole": "m_elder",
-            "emotion": "warm",
+            "vi": "Người chờ mua đã có chỗ đứng ngoài lối.",
+            "en": "Customers now have somewhere to wait outside the path.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
             "ctx": {
               "kind": "side"
             },
             "nl_intentional": [],
-            "estSec": 2.5,
-            "speaker": "n70_cu_thinh"
+            "estSec": 2.6,
+            "speaker": "n69_ba_sen"
           }
         },
         {
@@ -717,8 +716,8 @@
   "estMin": 14.6,
   "meta": {
     "voicedLines": 35,
-    "viChars": 1480,
-    "estSec": 98.7,
+    "viChars": 1483,
+    "estSec": 98.8,
     "writtenBy": "G13c"
   }
 }

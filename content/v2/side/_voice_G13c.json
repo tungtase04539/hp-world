@@ -5979,20 +5979,20 @@
       "speaker": "n31_bac_hai",
       "voiceRole": "m_elder",
       "emotion": "neutral",
-      "vi": "Ngọc đứng trên bờ chụp lại lối cho bác nhé.",
-      "en": "Ngọc, please stay on shore and photograph the path for me.",
+      "vi": "Ngọc đã chụp lối này từ phía trong hàng chờ.",
+      "en": "Ngọc photographed this path from inside the waiting area earlier.",
       "estSec": 2.9,
       "nl_intentional": []
     },
     {
       "lineId": "s_n31_bac_hai.s2.l04",
       "file": "content/v2/side/s_n31_bac_hai.json",
-      "speaker": "n38_ngoc",
-      "voiceRole": "f_young",
-      "emotion": "warm",
-      "vi": "Cháu sẽ chụp từ phía trong hàng chờ.",
-      "en": "I will take it from inside the waiting area.",
-      "estSec": 2.4,
+      "speaker": "n31_bac_hai",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Bác giữ tấm ảnh đó để xem lại sau chuyến đò.",
+      "en": "I will keep that photo to review after the ferry trip.",
+      "estSec": 2.9,
       "nl_intentional": []
     },
     {
@@ -6053,12 +6053,12 @@
     {
       "lineId": "s_n31_bac_hai.s2.l10",
       "file": "content/v2/side/s_n31_bac_hai.json",
-      "speaker": "n38_ngoc",
-      "voiceRole": "f_young",
-      "emotion": "warm",
-      "vi": "Cháu đỡ phải nhắc họ đứng lùi nhiều lần.",
-      "en": "You had to remind them to stand back less often.",
-      "estSec": 2.7,
+      "speaker": "n31_bac_hai",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Nhờ thế bác không phải nhắc khách đứng lùi nhiều lần.",
+      "en": "That meant I did not have to remind passengers to stand back as often.",
+      "estSec": 3.5,
       "nl_intentional": []
     },
     {
@@ -12920,8 +12920,8 @@
       "speaker": "n69_ba_sen",
       "voiceRole": "f_elder",
       "emotion": "neutral",
-      "vi": "Cụ Thịnh ngồi ngoài nhìn giúp lối đi.",
-      "en": "Thịnh will sit outside and watch the path.",
+      "vi": "Cụ Thịnh đã chỉ chỗ cần giữ lối trống.",
+      "en": "Thịnh already pointed out where the path needs to stay clear.",
       "estSec": 2.5,
       "nl_intentional": []
     },
@@ -12961,12 +12961,12 @@
     {
       "lineId": "s_n69_ba_sen.s2.l08",
       "file": "content/v2/side/s_n69_ba_sen.json",
-      "speaker": "n70_cu_thinh",
-      "voiceRole": "m_elder",
-      "emotion": "warm",
-      "vi": "Người chờ mua vẫn đứng gọn ngoài lối.",
-      "en": "Customers can wait neatly outside the path.",
-      "estSec": 2.5,
+      "speaker": "n69_ba_sen",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "vi": "Người chờ mua đã có chỗ đứng ngoài lối.",
+      "en": "Customers now have somewhere to wait outside the path.",
+      "estSec": 2.6,
       "nl_intentional": []
     },
     {

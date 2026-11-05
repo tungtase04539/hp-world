@@ -241,6 +241,7 @@ function checkStory(story, name, schema, state) {
     assert.equal(scene.place.zone, story.zone);
     assert.ok(scene.hours, `${scene.id}: hours needed to keep cast schedules`);
     scene.cast.forEach(npc => checkHours(scene.hours, npc));
+    assert.ok(scene.estMin <= slots(scene.hours).length * 5, `${scene.id}: scene exceeds its game-clock window`);
     if (scene.weather) assert.ok(scene.beats.some(beat => beat.type === 'note'), `${scene.id}: missing weather fallback note`);
     let lineNumber = 0;
     let choiceNumber = 0;
