@@ -21,14 +21,14 @@
       "typeId": "tau_vao",
       "lead": { "vi": "Tàu vào cảng", "en": "Ship arriving at port" },
       "tail": { "vi": "{zone} · còn {hours} giờ phố", "en": "{zone} · {hours}h left (game time)" },
-      "benefit": { "vi": "Bốc xếp, cẩu, tải: hệ số +20%", "en": "Cargo, crane, truck: +20% modifier" }
+      "benefit": { "vi": "Bốc xếp, cẩu, tải: được thưởng thêm", "en": "Cargo, crane, truck: pay bonus" }
     },
     {
       "id": "tau_vao.2",
       "typeId": "tau_vao",
       "lead": { "vi": "Cảng đón tàu", "en": "A ship reaches the port" },
       "tail": { "vi": "{zone} · còn {hours} giờ phố", "en": "{zone} · {hours}h left (game time)" },
-      "benefit": { "vi": "Hệ số +20%: cẩu, tải, bốc xếp", "en": "+20% modifier: crane, truck, cargo" }
+      "benefit": { "vi": "Thưởng thêm: cẩu, tải, bốc xếp", "en": "Pay bonus: crane, truck, cargo" }
     },
     {
       "id": "xe_chet_may.1",
@@ -131,14 +131,14 @@
     {
       "id": "le_den_dinh.1",
       "typeId": "le_den_dinh",
-      "lead": { "vi": "Lễ ở đền, đình", "en": "Temple or đình festival" },
+      "lead": { "vi": "Lễ ở đền, đình", "en": "Temple or communal festival" },
       "tail": { "vi": "{zone} · còn {hours} giờ phố", "en": "{zone} · {hours}h left (game time)" },
       "benefit": { "vi": "Hướng dẫn, ẩm thực, ảnh", "en": "Guides, food and photography" }
     },
     {
       "id": "le_den_dinh.2",
       "typeId": "le_den_dinh",
-      "lead": { "vi": "Ngày lễ đền, đình", "en": "Festival at a temple or đình" },
+      "lead": { "vi": "Ngày lễ đền, đình", "en": "Communal-house festival" },
       "tail": { "vi": "{zone} · còn {hours} giờ phố", "en": "{zone} · {hours}h left (game time)" },
       "benefit": { "vi": "Dẫn khách, món phố, chụp ảnh", "en": "Guiding, street food and photography" }
     },
@@ -166,7 +166,7 @@
     {
       "id": "dem_nhac.2",
       "typeId": "dem_nhac",
-      "lead": { "vi": "Đêm nhạc ở Nhà hát", "en": "Theatre music night" },
+      "lead": { "vi": "Đêm nhạc ở Nhà hát", "en": "Opera House music night" },
       "tail": { "vi": "{zone} · còn {hours} giờ phố", "en": "{zone} · {hours}h left (game time)" },
       "benefit": { "vi": "Nghệ sĩ và hàng quán gần đó", "en": "Performers and nearby stalls" }
     }
@@ -234,7 +234,7 @@
       "title": { "vi": "Bảng tin phường", "en": "Ward noticeboard" },
       "events": { "vi": "Biến cố phố", "en": "Street events" },
       "jobs": { "vi": "Việc làm", "en": "Jobs" },
-      "so": { "vi": "Sổ", "en": "Journal" },
+      "so": { "vi": "Sổ tay", "en": "Journal" },
       "unavailable": { "vi": "Nội dung tạm chưa có", "en": "Content unavailable" }
     },
     "errors": {
