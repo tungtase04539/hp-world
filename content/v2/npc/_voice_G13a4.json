@@ -6641,9 +6641,9 @@
       "speaker": "n73_ong_trung",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Ông có vài chuyện cũ của khu muốn cùng cháu xem lại.",
-      "en": "There are some old neighborhood memories I would like to revisit with you.",
-      "estSec": 3.5,
+      "vi": "Ông muốn kể cháu nghe chuyện mọi người cùng lo việc chung trong khu.",
+      "en": "I would like to tell you how neighbors look after the neighborhood together.",
+      "estSec": 4.5,
       "nl_intentional": []
     },
     {

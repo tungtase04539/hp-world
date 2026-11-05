@@ -22,8 +22,8 @@
     "en": "Ông Trung is orderly and patient, listening to both sides before sharing news. He makes clear requests without treating community work as an excuse to order people about."
   },
   "bio": {
-    "vi": "Ông phụ trách việc chung trong khu Việt Tiệp; người nhà giúp ông giữ những tờ ghi chú khỏi thất lạc. Ông muốn cùng người tin cậy nhìn lại chuyện của khu phố.",
-    "en": "He coordinates neighborhood matters in Việt Tiệp, with family helping him keep track of his notes. He would like to revisit local memories with someone he trusts."
+    "vi": "Ông phụ trách việc chung trong khu Việt Tiệp; người nhà giúp ông giữ những tờ ghi chú khỏi thất lạc. Ông muốn kể người thân quen nghe về những việc chung của khu.",
+    "en": "He coordinates neighborhood matters in Việt Tiệp, with family helping him keep track of his notes. He wants to tell someone close about the neighborhood’s shared work."
   },
   "hours": "07–20",
   "schedule": [
@@ -616,8 +616,8 @@
       },
       {
         "id": "n73_ong_trung.r08",
-        "vi": "Ông có vài chuyện cũ của khu muốn cùng cháu xem lại.",
-        "en": "There are some old neighborhood memories I would like to revisit with you.",
+        "vi": "Ông muốn kể cháu nghe chuyện mọi người cùng lo việc chung trong khu.",
+        "en": "I would like to tell you how neighbors look after the neighborhood together.",
         "voiceRole": "m_elder",
         "emotion": "warm",
         "ctx": {
@@ -625,7 +625,7 @@
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 3.5
+        "estSec": 4.5
       },
       {
         "id": "n73_ong_trung.r09",
@@ -753,8 +753,8 @@
   },
   "meta": {
     "lineCount": 47,
-    "viChars": 2340,
-    "estSec": 156.1,
+    "viChars": 2356,
+    "estSec": 157.1,
     "writtenBy": "G13a4"
   }
 }
