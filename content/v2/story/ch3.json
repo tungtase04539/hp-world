@@ -1,0 +1,1996 @@
+{
+  "format": "hp.v2.interim.story/1",
+  "id": "ch3",
+  "chapter": 3,
+  "origin": null,
+  "title": {
+    "vi": "Giữ chữ tín",
+    "en": "Keeping Your Word"
+  },
+  "turn": {
+    "vi": "Một đơn gặp trục trặc vì mưa, bạn chọn cách sửa sai và lấy lại lòng tin.",
+    "en": "Rain disrupts an order, and you choose how to make amends and regain trust."
+  },
+  "requires": [
+    {
+      "kind": "rel_count",
+      "level": "quen",
+      "count": 3
+    },
+    {
+      "kind": "quality_shifts",
+      "min": 1,
+      "count": 10
+    }
+  ],
+  "unlocks": {
+    "zones": [
+      "K7",
+      "K8"
+    ],
+    "systems": [
+      "personal_stories",
+      "rep_boards"
+    ],
+    "talentBranch": [
+      "Dân phố cổ"
+    ]
+  },
+  "estMin": 31,
+  "scenes": [
+    {
+      "id": "ch3.s01",
+      "title": {
+        "vi": "Một lời nhờ rõ ràng",
+        "en": "A Clear Request"
+      },
+      "place": {
+        "zone": "K7",
+        "near": "Đình Hàng Kênh",
+        "kind": "street"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n64_bac_bang",
+        "n01_linh",
+        "n08_minh",
+        "n22_chu_loc",
+        "n12_chi_hong",
+        "n51_chu_thang",
+        "n09_co_nu",
+        "n44_chu_lam"
+      ],
+      "playMin": 4,
+      "talkMin": 1.1,
+      "estMin": 5.1,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s01.l001",
+            "vi": "Bác Bằng đây. Có mấy gói hàng cần chuyển qua khu Việt Tiệp.",
+            "en": "I am Bác Bằng. A few parcels need to go to the Việt Tiệp neighborhood.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n64_bac_bang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s01.l002",
+            "vi": "Mình ghi tên người nhận cùng bạn nhé. Việc của bạn vẫn theo nghề bạn chọn.",
+            "en": "Let us note the recipient. Your work still follows the trade you chose.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 4.9,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s01.l003",
+            "vi": "Chị Phương chờ nguyên liệu cho quán cơm, đã hẹn trước rồi.",
+            "en": "Chị Phương is expecting ingredients for her eatery. We arranged it earlier.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n64_bac_bang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s01.l004",
+            "vi": "Đơn này phải tới đúng người, không chỉ tới đúng phố.",
+            "en": "This order needs to reach the right person, not just the right street.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s01.l005",
+            "vi": "Nhãn trên thùng ghi rõ rồi, cháu kiểm tra cùng bác.",
+            "en": "The label is on the box. Check it with me.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n64_bac_bang"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n64_bac_bang",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "note",
+          "text": {
+            "vi": "Người hướng dẫn gửi tin thoại.",
+            "en": "Your guide sends a voice message."
+          }
+        },
+        {
+          "type": "by_origin",
+          "variants": {
+            "sinh_vien": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch3.s01.l006",
+                  "vi": "Nghe Linh nói bạn nhận việc cho khu Việt Tiệp.",
+                  "en": "Linh told me you took a job for the Việt Tiệp neighborhood.",
+                  "voiceRole": "m_young",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.1,
+                  "speaker": "n08_minh"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch3.s01.l007",
+                  "vi": "Xác nhận người nhận trước khi rời chỗ làm nhé.",
+                  "en": "Confirm the recipient before leaving the workplace.",
+                  "voiceRole": "m_young",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.1,
+                  "speaker": "n08_minh"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch3.s01.l008",
+                  "vi": "Nếu có gì lệch, báo sớm để mọi người cùng tính.",
+                  "en": "If something goes wrong, tell everyone early so you can plan together.",
+                  "voiceRole": "m_young",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.1,
+                  "speaker": "n08_minh"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch3.s01.l009",
+                  "vi": "Bạn không cần tự giải quyết mọi việc trong im lặng.",
+                  "en": "You do not have to solve everything in silence.",
+                  "voiceRole": "m_young",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.4,
+                  "speaker": "n08_minh"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch3.s01.l010",
+                  "vi": "Mình tin bạn sẽ nói rõ chuyện đã xảy ra.",
+                  "en": "I trust you to explain what happened.",
+                  "voiceRole": "m_young",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.7,
+                  "speaker": "n08_minh"
+                }
+              }
+            ],
+            "dan_chai": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch3.s01.l011",
+                  "vi": "Linh bảo cháu đang nhận việc cho bên Việt Tiệp.",
+                  "en": "Linh says you are taking work for the Việt Tiệp area.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.1,
+                  "speaker": "n22_chu_loc"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch3.s01.l012",
+                  "vi": "Xem lại tên người nhận trước khi rời chỗ.",
+                  "en": "Check the recipient's name before leaving.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.7,
+                  "speaker": "n22_chu_loc"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch3.s01.l013",
+                  "vi": "Có gì sai thì nói sớm để còn sửa.",
+                  "en": "If anything goes wrong, speak up early so it can be fixed.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.2,
+                  "speaker": "n22_chu_loc"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch3.s01.l014",
+                  "vi": "Một người không cần gánh hết phần của cả nhóm.",
+                  "en": "One person does not need to carry the whole team's burden.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.1,
+                  "speaker": "n22_chu_loc"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch3.s01.l015",
+                  "vi": "Chú tin cháu biết nói thật.",
+                  "en": "I trust you to be honest.",
+                  "voiceRole": "m_middle",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 1.8,
+                  "speaker": "n22_chu_loc"
+                }
+              }
+            ],
+            "van_phong": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch3.s01.l016",
+                  "vi": "Linh kể em nhận đơn qua khu Việt Tiệp.",
+                  "en": "Linh told me you accepted an order for the Việt Tiệp area.",
+                  "voiceRole": "f_adult",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.5,
+                  "speaker": "n12_chi_hong"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch3.s01.l017",
+                  "vi": "Kiểm tra tên người nhận cùng Bác Bằng trước nhé.",
+                  "en": "Check the recipient with Bác Bằng first.",
+                  "voiceRole": "f_adult",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.2,
+                  "speaker": "n12_chi_hong"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch3.s01.l018",
+                  "vi": "Nếu có trục trặc, báo lại ngay khi biết.",
+                  "en": "If there is a problem, report it as soon as you know.",
+                  "voiceRole": "f_adult",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.7,
+                  "speaker": "n12_chi_hong"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch3.s01.l019",
+                  "vi": "Một cuộc trao đổi rõ ràng đỡ mất công đoán nhau.",
+                  "en": "A clear conversation saves everyone from guessing.",
+                  "voiceRole": "f_adult",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.2,
+                  "speaker": "n12_chi_hong"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch3.s01.l020",
+                  "vi": "Chị tin em sẽ thu xếp công bằng cho khách.",
+                  "en": "I trust you to make fair arrangements for the customer.",
+                  "voiceRole": "f_adult",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.8,
+                  "speaker": "n12_chi_hong"
+                }
+              }
+            ],
+            "tho_cang": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch3.s01.l021",
+                  "vi": "Linh nói cháu đang nhận việc cho khu Việt Tiệp.",
+                  "en": "Linh says you are taking a job for the Việt Tiệp area.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.1,
+                  "speaker": "n51_chu_thang"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch3.s01.l022",
+                  "vi": "Xem nhãn và người nhận trước khi hàng đi.",
+                  "en": "Check the label and the recipient before the goods move.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.7,
+                  "speaker": "n51_chu_thang"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch3.s01.l023",
+                  "vi": "Có gì không ổn phải báo tổ, đừng giấu.",
+                  "en": "Tell the team if something is wrong. Do not hide it.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.5,
+                  "speaker": "n51_chu_thang"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch3.s01.l024",
+                  "vi": "Báo sớm thì cả nhóm còn kịp hỗ trợ.",
+                  "en": "If you speak up early, the whole team can help.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.3,
+                  "speaker": "n51_chu_thang"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch3.s01.l025",
+                  "vi": "Chú tin cháu nhận việc là làm cho rõ.",
+                  "en": "I trust you to see the job through properly.",
+                  "voiceRole": "m_middle",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.5,
+                  "speaker": "n51_chu_thang"
+                }
+              }
+            ],
+            "bep_que": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch3.s01.l026",
+                  "vi": "Linh bảo cháu giúp đưa nguyên liệu cho Chị Phương.",
+                  "en": "Linh says you are helping get ingredients to Chị Phương.",
+                  "voiceRole": "f_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.3,
+                  "speaker": "n09_co_nu"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch3.s01.l027",
+                  "vi": "Xem tên người nhận và chỗ đặt hàng cho kỹ.",
+                  "en": "Check the recipient and where the order belongs.",
+                  "voiceRole": "f_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.8,
+                  "speaker": "n09_co_nu"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch3.s01.l028",
+                  "vi": "Nếu có trục trặc thì nói với bếp ngay.",
+                  "en": "If something goes wrong, tell the kitchen right away.",
+                  "voiceRole": "f_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.5,
+                  "speaker": "n09_co_nu"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch3.s01.l029",
+                  "vi": "Đừng để người ta chờ mà không biết chuyện.",
+                  "en": "Do not leave people waiting without knowing why.",
+                  "voiceRole": "f_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.8,
+                  "speaker": "n09_co_nu"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch3.s01.l030",
+                  "vi": "Cô tin cháu biết giữ lời với khách.",
+                  "en": "I trust you to keep your word to the customer.",
+                  "voiceRole": "f_middle",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.3,
+                  "speaker": "n09_co_nu"
+                }
+              }
+            ],
+            "tai_xe": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch3.s01.l031",
+                  "vi": "Linh nói cháu có đơn qua khu Việt Tiệp.",
+                  "en": "Linh says you have an order for the Việt Tiệp area.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.6,
+                  "speaker": "n44_chu_lam"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch3.s01.l032",
+                  "vi": "Xem tên người nhận trước khi khởi hành.",
+                  "en": "Check the recipient's name before setting off.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.6,
+                  "speaker": "n44_chu_lam"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch3.s01.l033",
+                  "vi": "Đường có chuyện thì dừng an toàn rồi báo.",
+                  "en": "If something happens on the road, stop safely and report it.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.7,
+                  "speaker": "n44_chu_lam"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch3.s01.l034",
+                  "vi": "Người chờ biết tình hình sẽ dễ tính tiếp hơn.",
+                  "en": "People waiting can plan better when they know what is happening.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3,
+                  "speaker": "n44_chu_lam"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch3.s01.l035",
+                  "vi": "Chú tin cháu sẽ nói rõ, không để khách đoán.",
+                  "en": "I trust you to explain rather than leave the customer guessing.",
+                  "voiceRole": "m_middle",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.9,
+                  "speaker": "n44_chu_lam"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s01.l036",
+            "vi": "Mình chụp lại nhãn trước khi đi, nếu cần còn đối chiếu.",
+            "en": "Let us photograph the label before leaving so we can check it later.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s01.l037",
+            "vi": "Được đấy. Bác giữ bản ghi ở quầy.",
+            "en": "Good idea. I will keep the written record at the shop.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.2,
+            "speaker": "n64_bac_bang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s01.l038",
+            "vi": "Qua khu Việt Tiệp thôi, mình đi cùng đoạn đầu.",
+            "en": "Let us head to Việt Tiệp. I will come along for the first stretch.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "subject": {
+              "vi": "Nhãn trên thùng hàng",
+              "en": "The label on the box"
+            },
+            "kind": "photo"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K8",
+            "near": "khu dân cư quanh bệnh viện Việt Tiệp",
+            "kind": "go"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch3.s02",
+      "title": {
+        "vi": "Nhãn gặp mưa",
+        "en": "A Label in the Rain"
+      },
+      "place": {
+        "zone": "K8",
+        "near": "khu dân cư quanh bệnh viện Việt Tiệp",
+        "kind": "street"
+      },
+      "hours": {
+        "from": 10,
+        "to": 13
+      },
+      "cast": [
+        "n71_chi_phuong",
+        "n01_linh"
+      ],
+      "playMin": 5,
+      "talkMin": 1.2,
+      "estMin": 6.2,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s02.l001",
+            "vi": "Chị Phương đây. Chị đang chờ gói nguyên liệu từ Bác Bằng.",
+            "en": "I am Chị Phương. I am waiting for ingredients from Bác Bằng.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s02.l002",
+            "vi": "Mình vừa qua đây, để kiểm lại nhãn cùng bạn.",
+            "en": "We just got here. Let us check the label together.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s02.l003",
+            "vi": "Chị còn chuẩn bị bàn ăn, có gì cứ báo chị.",
+            "en": "I am still setting the tables. Let me know if you need anything.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s02.l004",
+            "vi": "Mây kéo tới nhanh quá. Mình đưa đồ vào dưới hiên trước.",
+            "en": "Those clouds came quickly. Let us get the goods under the awning first.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s02.l005",
+            "vi": "Hiên còn rộng, để thùng phía trong cho khỏi chắn đường.",
+            "en": "There is room under the awning. Put the box inside, clear of the path.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "event": "mua_rao",
+            "kind": "event"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s02.l006",
+            "vi": "Mưa làm nhòe nhãn mất rồi. Hai gói trông giống nhau quá.",
+            "en": "The rain blurred the labels. The two parcels look so alike now.",
+            "voiceRole": "f_young",
+            "emotion": "worried",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s02.l007",
+            "vi": "Gói này không phải loại chị chờ. Chắc có chỗ nhầm.",
+            "en": "This is not the one I was expecting. Something must have been mixed up.",
+            "voiceRole": "f_adult",
+            "emotion": "worried",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s02.l008",
+            "vi": "Không ai cố ý cả. Mình báo lại trước rồi tìm đúng gói.",
+            "en": "Nobody meant for this to happen. Let us report it and find the right parcel.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s02.l009",
+            "vi": "Chị chưa mở gói đâu, để riêng cho người nhận thật.",
+            "en": "I have not opened it. I will set it aside for its intended recipient.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s02.l010",
+            "vi": "Ảnh nhãn mình chụp lúc trước vẫn còn trong máy.",
+            "en": "We still have the picture of the label on the phone.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s02.l011",
+            "vi": "Chị cần biết liệu bếp có phải đổi thứ tự chuẩn bị không.",
+            "en": "I need to know whether the kitchen should change its preparation order.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s02.l012",
+            "vi": "Mình không đoán thời gian giao. Để hỏi lại đã.",
+            "en": "Let us not guess the delivery time. We should ask first.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s02.l013",
+            "vi": "Ừ, nói thật tình hình giúp chị thu xếp hơn.",
+            "en": "Yes. Knowing the truth helps me make arrangements.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s02.l014",
+            "vi": "Ông Trung ở gần đây, có thể giúp mình tìm đúng người.",
+            "en": "Ông Trung is nearby. He may help us find the right recipient.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s02.l015",
+            "vi": "Chị đợi ở quán, hai bạn cứ kiểm tra cẩn thận.",
+            "en": "I will wait at the eatery. Take care while you check.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n71_chi_phuong",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K8",
+            "near": "khu dân cư quanh bệnh viện Việt Tiệp",
+            "kind": "go"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch3.s03",
+      "title": {
+        "vi": "Nói thật rồi chọn cách sửa",
+        "en": "Explain and Choose a Repair"
+      },
+      "place": {
+        "zone": "K8",
+        "near": "khu dân cư quanh bệnh viện Việt Tiệp",
+        "kind": "street"
+      },
+      "hours": {
+        "from": 10,
+        "to": 13
+      },
+      "cast": [
+        "n73_ong_trung",
+        "n01_linh",
+        "n71_chi_phuong"
+      ],
+      "playMin": 3.5,
+      "talkMin": 1.2,
+      "estMin": 4.7,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s03.l001",
+            "vi": "Ông Trung đây. Tôi nghe nói có gói hàng giao nhầm.",
+            "en": "I am Ông Trung. I hear a parcel reached the wrong person.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s03.l002",
+            "vi": "Nhãn bị mưa làm nhòe. Bọn cháu có ảnh trước lúc đi.",
+            "en": "The rain blurred the label. We have a picture from before we left.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s03.l003",
+            "vi": "Đưa tôi xem. Mình đối chiếu với sổ của Bác Bằng.",
+            "en": "Let me see. We can compare it with Bác Bằng's record.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s03.l004",
+            "vi": "Tôi muốn biết gói đúng có thể tìm ở đâu trước đã.",
+            "en": "First I would like to know where we might find the right parcel.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s03.l005",
+            "vi": "Hai bên nhận nhầm đều ở quanh khu này, tôi liên hệ giúp.",
+            "en": "Both mistaken recipients are in this neighborhood. I will help contact them.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s03.l006",
+            "vi": "Bạn chọn cách sửa sai nhé. Mình sẽ làm cùng.",
+            "en": "Choose how to make amends. I will help you.",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s03.l007",
+            "vi": "Chị cần lời hẹn thật, không cần một lời hứa cho đẹp.",
+            "en": "I need a promise you can keep, not one that merely sounds nice.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s03.l008",
+            "vi": "Mình có thể ghi lại nhãn hoặc thu xếp giờ giao mới.",
+            "en": "We can rewrite the labels or arrange a new delivery time.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s03.l009",
+            "vi": "Cách nào cũng báo đủ cho người đang chờ.",
+            "en": "Either way, we will keep the people waiting informed.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n73_ong_trung",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "choice",
+          "id": "ch3.s03.c1",
+          "options": [
+            {
+              "id": "ch3.s03.c1.a",
+              "text": {
+                "vi": "Mình ghi lại nhãn và kiểm từng gói.",
+                "en": "I will rewrite the labels and check each parcel."
+              },
+              "effects": [
+                {
+                  "kind": "flag",
+                  "id": "f_ch3_ghi_lai"
+                }
+              ],
+              "reply": {
+                "id": "ch3.s03.l010",
+                "vi": "Được, chị cùng đối chiếu từng gói với ảnh.",
+                "en": "All right. I will check each parcel against the picture with you.",
+                "voiceRole": "f_adult",
+                "emotion": "warm",
+                "ctx": {
+                  "kind": "story"
+                },
+                "nl_intentional": [],
+                "estSec": 2.8,
+                "speaker": "n71_chi_phuong"
+              }
+            },
+            {
+              "id": "ch3.s03.c1.b",
+              "text": {
+                "vi": "Mình hẹn lại giờ giao với từng người.",
+                "en": "I will arrange a new delivery time with each person."
+              },
+              "effects": [
+                {
+                  "kind": "flag",
+                  "id": "f_ch3_hen_lai"
+                }
+              ],
+              "reply": {
+                "id": "ch3.s03.l011",
+                "vi": "Ừ, chị sẽ điều chỉnh việc bếp theo giờ đã hẹn.",
+                "en": "All right. I will adjust the kitchen work to the agreed time.",
+                "voiceRole": "f_adult",
+                "emotion": "warm",
+                "ctx": {
+                  "kind": "story"
+                },
+                "nl_intentional": [],
+                "estSec": 3.1,
+                "speaker": "n71_chi_phuong"
+              }
+            }
+          ]
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s03.l012",
+            "vi": "Tôi sẽ báo hai bên, không nói thay điều mình chưa chắc.",
+            "en": "I will notify both sides without claiming anything uncertain.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s03.l013",
+            "vi": "Mình ghi cách bạn chọn lại để khỏi quên giữa chừng.",
+            "en": "I will note your choice so we do not forget halfway through.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s03.l014",
+            "vi": "Gói đang nhầm cứ để khô ráo ở đây.",
+            "en": "The mistaken parcel can stay dry here for now.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s03.l015",
+            "vi": "Bác Bằng đồng ý kiểm lại danh sách cùng mình.",
+            "en": "Bác Bằng agreed to check the list with us.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s03.l016",
+            "vi": "Vậy bắt đầu từ việc mình vừa hẹn thôi.",
+            "en": "Then let us start with what we just agreed.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K8",
+            "near": "khu dân cư quanh bệnh viện Việt Tiệp",
+            "kind": "go"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch3.s04",
+      "title": {
+        "vi": "Làm cho đến nơi",
+        "en": "Seeing It Through"
+      },
+      "place": {
+        "zone": "K8",
+        "near": "khu dân cư quanh bệnh viện Việt Tiệp",
+        "kind": "work"
+      },
+      "hours": {
+        "from": 10,
+        "to": 13
+      },
+      "cast": [
+        "n71_chi_phuong",
+        "n01_linh",
+        "n73_ong_trung"
+      ],
+      "playMin": 8.5,
+      "talkMin": 1.3,
+      "estMin": 9.8,
+      "beats": [
+        {
+          "type": "if",
+          "flag": "f_ch3_ghi_lai",
+          "then": [
+            {
+              "type": "line",
+              "line": {
+                "id": "ch3.s04.l001",
+                "vi": "Nhãn mới khô rồi, chị đọc tên còn em so ảnh nhé.",
+                "en": "The new labels are dry. I will read the names while you check the picture.",
+                "voiceRole": "f_adult",
+                "emotion": "warm",
+                "ctx": {
+                  "kind": "story"
+                },
+                "nl_intentional": [],
+                "estSec": 3.2,
+                "speaker": "n71_chi_phuong"
+              }
+            },
+            {
+              "type": "line",
+              "line": {
+                "id": "ch3.s04.l002",
+                "vi": "Từng gói có dấu rõ rồi, lần này mình đối chiếu từng người.",
+                "en": "Each parcel is marked clearly now. Let us check them against each recipient.",
+                "voiceRole": "f_young",
+                "emotion": "neutral",
+                "ctx": {
+                  "kind": "story"
+                },
+                "nl_intentional": [],
+                "estSec": 3.9,
+                "speaker": "n01_linh"
+              }
+            }
+          ],
+          "else": [
+            {
+              "type": "line",
+              "line": {
+                "id": "ch3.s04.l003",
+                "vi": "Chị đã đổi thứ tự việc bếp theo giờ mình vừa hẹn.",
+                "en": "I have changed the kitchen schedule to match the time we agreed.",
+                "voiceRole": "f_adult",
+                "emotion": "warm",
+                "ctx": {
+                  "kind": "story"
+                },
+                "nl_intentional": [],
+                "estSec": 3.3,
+                "speaker": "n71_chi_phuong"
+              }
+            },
+            {
+              "type": "line",
+              "line": {
+                "id": "ch3.s04.l004",
+                "vi": "Mình báo từng người rồi, giờ giữ đúng lời hẹn nhé.",
+                "en": "We have informed everyone. Now let us keep those appointments.",
+                "voiceRole": "f_young",
+                "emotion": "neutral",
+                "ctx": {
+                  "kind": "story"
+                },
+                "nl_intentional": [],
+                "estSec": 3.3,
+                "speaker": "n01_linh"
+              }
+            }
+          ]
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s04.l005",
+            "vi": "Gói còn nguyên, người nhận đã xác nhận tên.",
+            "en": "The parcel is intact, and the recipient has confirmed the name.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s04.l006",
+            "vi": "Nguyên liệu của chị đúng rồi. Cảm ơn mọi người kiểm lại.",
+            "en": "These are my ingredients. Thank you all for checking.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s04.l007",
+            "vi": "Mưa tạnh rồi, nhưng mình vẫn bọc nhãn cho khô.",
+            "en": "The rain has stopped, but let us still cover the labels to keep them dry.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s04.l008",
+            "vi": "Tôi nhắn Bác Bằng biết hàng đã tới đúng chỗ.",
+            "en": "I will let Bác Bằng know the goods reached the right place.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s04.l009",
+            "vi": "Có thay đổi mà báo ngay, chị còn xoay việc được.",
+            "en": "When changes are reported promptly, I can still adjust my work.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n71_chi_phuong",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "job": "giao_hang",
+            "rank": "tho",
+            "anyJob": true,
+            "kind": "job"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s04.l010",
+            "vi": "Phần việc còn lại đã xong. Bạn ghé hỏi chị ấy một câu nhé.",
+            "en": "The remaining work is done. Go check in with her.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s04.l011",
+            "vi": "Lúc đầu chị lo, giờ nhìn đủ nguyên liệu thì yên tâm.",
+            "en": "I was worried at first. Seeing all the ingredients now is reassuring.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s04.l012",
+            "vi": "Bên nhận gói kia cũng đã báo lại, không thiếu thứ gì.",
+            "en": "The other recipient has checked in too. Nothing is missing.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s04.l013",
+            "vi": "May có ảnh và sổ ghi, chứ đoán màu túi chắc nhầm tiếp.",
+            "en": "Good thing we had the picture and record. Guessing by bag color would not help.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s04.l014",
+            "vi": "Chị không cần ai nhận hết lỗi thay cơn mưa.",
+            "en": "I do not need anyone to take all the blame for the rain.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s04.l015",
+            "vi": "Điều chị nhớ là bạn quay lại, nói rõ và làm tiếp.",
+            "en": "What I will remember is that you came back, explained, and followed through.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s04.l016",
+            "vi": "Người chờ khác cũng biết mình đã sửa ra sao.",
+            "en": "The other person waiting knows how we fixed it too.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s04.l017",
+            "vi": "Mình báo nốt cho Bác Bằng rồi nghỉ một lát.",
+            "en": "Let us update Bác Bằng and take a short break.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s04.l018",
+            "vi": "Khi rảnh quay lại ăn cơm nhé, chị còn ở đây.",
+            "en": "Come back for a meal when you have time. I will be here.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n71_chi_phuong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s04.l019",
+            "vi": "Tôi về kiểm tra việc khu phố trước đây.",
+            "en": "I will go check on neighborhood matters now.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K7",
+            "near": "Đình Hàng Kênh",
+            "kind": "go"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch3.s05",
+      "title": {
+        "vi": "Lời hẹn lần sau",
+        "en": "An Invitation to Return"
+      },
+      "place": {
+        "zone": "K7",
+        "near": "Đình Hàng Kênh",
+        "kind": "street"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n64_bac_bang",
+        "n01_linh"
+      ],
+      "playMin": 4,
+      "talkMin": 1.2,
+      "estMin": 5.2,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s05.l001",
+            "vi": "Bác nhận được tin rồi. Hàng về đúng người cả nhé.",
+            "en": "I received the message. Every parcel reached the right person.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n64_bac_bang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s05.l002",
+            "vi": "Bác giữ bản ghi cẩn thận nên mình đối chiếu được.",
+            "en": "Your careful record helped us check, Bác.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s05.l003",
+            "vi": "Còn cháu chịu quay lại, thế mới tìm được chỗ nhầm.",
+            "en": "And you came back. That is how we found the mix-up.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n64_bac_bang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s05.l004",
+            "vi": "Lúc nhãn nhòe mình cũng đứng ngẩn ra mất một lúc.",
+            "en": "I froze for a moment when the label blurred.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s05.l005",
+            "vi": "Mưa tới nhanh, không phải chuyện ai sắp đặt.",
+            "en": "The rain came quickly. Nobody arranged for that to happen.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n64_bac_bang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s05.l006",
+            "vi": "Bạn hỏi người chờ trước khi tự hứa, mình thấy tốt.",
+            "en": "You asked the person waiting before making a promise. That was good.",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s05.l007",
+            "vi": "Lần sau có đơn phù hợp, bác vẫn muốn nhờ cháu.",
+            "en": "When there is a suitable order, I would like your help again.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n64_bac_bang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s05.l008",
+            "vi": "Nghe chưa? Khách không cần một ngày lúc nào cũng suôn sẻ.",
+            "en": "Hear that? Customers do not need every day to go perfectly.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s05.l009",
+            "vi": "Bác cần biết có chuyện thì tìm cháu ở đâu.",
+            "en": "I need to know where to find you if something happens.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n64_bac_bang"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n64_bac_bang",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s05.l010",
+            "vi": "Bảng danh tiếng ở khu cũng ghi nhận việc mọi người làm.",
+            "en": "The neighborhood reputation boards also record people's work.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s05.l011",
+            "vi": "Còn chuyện riêng thì để lúc thân quen rồi hẵng kể.",
+            "en": "As for personal stories, we can share those when we know each other better.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n64_bac_bang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s05.l012",
+            "vi": "Mình không mở chuyện của ai thay họ đâu.",
+            "en": "I will not open someone's story on their behalf.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s05.l013",
+            "vi": "Cháu ghé bất cứ khi nào thấy quầy mở.",
+            "en": "Drop by whenever you see the shop open.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n64_bac_bang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s05.l014",
+            "vi": "Đi ăn chút gì đi, từ nãy bạn chạy quanh cả khu rồi.",
+            "en": "Let us eat something. You have been all around the neighborhood.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch3.s05.l015",
+            "vi": "Để bác dọn chỗ cho hai người qua nhé.",
+            "en": "Let me clear a path for you two.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n64_bac_bang"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K7",
+            "near": "Đình Hàng Kênh",
+            "kind": "eat"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K7",
+            "near": "Đình Hàng Kênh",
+            "kind": "go"
+          }
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "voicedLines": 103,
+    "viChars": 4813,
+    "estSec": 320.9,
+    "writtenBy": "G13b"
+  }
+}

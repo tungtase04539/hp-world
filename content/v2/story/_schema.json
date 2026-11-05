@@ -1,0 +1,1141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "text": {
+      "type": "object",
+      "properties": {
+        "vi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "vi",
+        "en"
+      ],
+      "additionalProperties": false
+    },
+    "hours": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 23
+        },
+        "to": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    "place": {
+      "type": "object",
+      "properties": {
+        "zone": {
+          "type": "string",
+          "enum": [
+            "K1",
+            "K2",
+            "K3",
+            "K4",
+            "K5",
+            "K6",
+            "K7",
+            "K8"
+          ]
+        },
+        "near": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "home",
+            "work",
+            "street",
+            "market",
+            "eatery",
+            "cafe",
+            "landmark",
+            "park",
+            "river",
+            "port",
+            "station",
+            "school",
+            "hospital",
+            "transit"
+          ]
+        }
+      },
+      "required": [
+        "zone",
+        "near",
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "line": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "vi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "voiceRole": {
+          "type": "string",
+          "enum": [
+            "f_teen",
+            "f_young",
+            "f_adult",
+            "f_middle",
+            "f_elder",
+            "m_teen",
+            "m_young",
+            "m_adult",
+            "m_middle",
+            "m_elder"
+          ]
+        },
+        "emotion": {
+          "type": "string",
+          "enum": [
+            "neutral",
+            "warm",
+            "cheerful",
+            "tired",
+            "worried",
+            "proud",
+            "teasing",
+            "sad",
+            "surprised",
+            "firm",
+            "calm"
+          ]
+        },
+        "ctx": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "story"
+            },
+            "period": {
+              "type": "string",
+              "enum": [
+                "sang_som",
+                "sang",
+                "trua",
+                "chieu",
+                "toi",
+                "dem"
+              ]
+            },
+            "weather": {
+              "type": "string",
+              "enum": [
+                "nang",
+                "nong",
+                "mua",
+                "lanh",
+                "gio",
+                "suong_mu"
+              ]
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        "nl_intentional": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "minItems": 0,
+          "maxItems": 1
+        },
+        "estSec": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "speaker": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        }
+      },
+      "required": [
+        "id",
+        "vi",
+        "en",
+        "voiceRole",
+        "emotion",
+        "ctx",
+        "nl_intentional",
+        "estSec",
+        "speaker"
+      ],
+      "additionalProperties": false
+    },
+    "step": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "go",
+            "talk",
+            "job",
+            "eat",
+            "rent",
+            "buy",
+            "ride",
+            "so",
+            "photo",
+            "event",
+            "wait",
+            "fish",
+            "gift",
+            "group"
+          ]
+        },
+        "zone": {
+          "type": "string",
+          "enum": [
+            "K1",
+            "K2",
+            "K3",
+            "K4",
+            "K5",
+            "K6",
+            "K7",
+            "K8"
+          ]
+        },
+        "near": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "npc": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "job": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "rank": {
+          "type": "string",
+          "enum": [
+            "hoc_viec",
+            "tho",
+            "tho_ca",
+            "chu"
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "anyJob": {
+          "type": "boolean"
+        },
+        "what": {
+          "type": "string",
+          "enum": [
+            "room",
+            "cart",
+            "stall",
+            "front",
+            "vehicle",
+            "gift",
+            "ingredient",
+            "decor",
+            "bus",
+            "ferry",
+            "xe_om"
+          ]
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "dia_danh",
+            "cong_trinh",
+            "chuyen_cu",
+            "am_thuc",
+            "ca",
+            "dieu",
+            "do_hiem",
+            "anh"
+          ]
+        },
+        "subject": {
+          "$ref": "#/$defs/text"
+        },
+        "hours": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "event": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "players": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 4
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "effect": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "flag",
+            "rel",
+            "regular",
+            "helper",
+            "unlock_side",
+            "item"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "npc": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "delta": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "option": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "text": {
+          "$ref": "#/$defs/text"
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/effect"
+          },
+          "minItems": 1,
+          "maxItems": 10
+        },
+        "reply": {
+          "$ref": "#/$defs/line"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "effects",
+        "reply"
+      ],
+      "additionalProperties": false
+    },
+    "variants": {
+      "type": "object",
+      "properties": {
+        "sinh_vien": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/beat"
+          },
+          "minItems": 1,
+          "maxItems": 6
+        },
+        "dan_chai": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/beat"
+          },
+          "minItems": 1,
+          "maxItems": 6
+        },
+        "van_phong": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/beat"
+          },
+          "minItems": 1,
+          "maxItems": 6
+        },
+        "tho_cang": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/beat"
+          },
+          "minItems": 1,
+          "maxItems": 6
+        },
+        "bep_que": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/beat"
+          },
+          "minItems": 1,
+          "maxItems": 6
+        },
+        "tai_xe": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/beat"
+          },
+          "minItems": 1,
+          "maxItems": 6
+        }
+      },
+      "required": [
+        "sinh_vien",
+        "dan_chai",
+        "van_phong",
+        "tho_cang",
+        "bep_que",
+        "tai_xe"
+      ],
+      "additionalProperties": false
+    },
+    "beat": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "line",
+            "note",
+            "step",
+            "choice",
+            "if",
+            "by_origin"
+          ]
+        },
+        "line": {
+          "$ref": "#/$defs/line"
+        },
+        "text": {
+          "$ref": "#/$defs/text"
+        },
+        "step": {
+          "$ref": "#/$defs/step"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/option"
+          },
+          "minItems": 2,
+          "maxItems": 3
+        },
+        "flag": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "then": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/beat"
+          },
+          "minItems": 0,
+          "maxItems": 6
+        },
+        "else": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/beat"
+          },
+          "minItems": 0,
+          "maxItems": 6
+        },
+        "variants": {
+          "$ref": "#/$defs/variants"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "scene": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "place": {
+          "$ref": "#/$defs/place"
+        },
+        "hours": {
+          "$ref": "#/$defs/hours"
+        },
+        "weather": {
+          "type": "string",
+          "enum": [
+            "nang",
+            "nong",
+            "mua",
+            "lanh",
+            "gio",
+            "suong_mu"
+          ]
+        },
+        "cast": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "minItems": 1,
+          "maxItems": 80
+        },
+        "playMin": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "talkMin": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "estMin": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 120
+        },
+        "beats": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/beat"
+          },
+          "minItems": 1,
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "place",
+        "cast",
+        "playMin",
+        "talkMin",
+        "estMin",
+        "beats"
+      ],
+      "additionalProperties": false
+    },
+    "requirement": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "chapter_done",
+            "rank",
+            "rel_count",
+            "quality_shifts",
+            "owns",
+            "reputation",
+            "shop_level",
+            "any"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "rank": {
+          "type": "string",
+          "enum": [
+            "hoc_viec",
+            "tho",
+            "tho_ca",
+            "chu"
+          ]
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "cang",
+              "am_thuc",
+              "van_tai",
+              "dich_vu"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 4
+        },
+        "level": {
+          "type": "string",
+          "enum": [
+            "la",
+            "biet_mat",
+            "quen",
+            "than",
+            "tri_ky"
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "min": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "what": {
+          "type": "string",
+          "enum": [
+            "cart",
+            "stall",
+            "front"
+          ]
+        },
+        "of": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/requirement"
+          },
+          "minItems": 1,
+          "maxItems": 10
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "unlocks": {
+      "type": "object",
+      "properties": {
+        "zones": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "K1",
+              "K2",
+              "K3",
+              "K4",
+              "K5",
+              "K6",
+              "K7",
+              "K8"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 8
+        },
+        "systems": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "minItems": 0,
+          "maxItems": 30
+        },
+        "talentBranch": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "minItems": 0,
+          "maxItems": 8
+        }
+      },
+      "required": [
+        "zones",
+        "systems",
+        "talentBranch"
+      ],
+      "additionalProperties": false
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "voicedLines": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "viChars": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "estSec": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "writtenBy": {
+          "const": "G13b"
+        }
+      },
+      "required": [
+        "voicedLines",
+        "viChars",
+        "estSec",
+        "writtenBy"
+      ],
+      "additionalProperties": false
+    },
+    "chapter": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "hp.v2.interim.story/1"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "chapter": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "origin": {
+          "enum": [
+            "sinh_vien",
+            "dan_chai",
+            "van_phong",
+            "tho_cang",
+            "bep_que",
+            "tai_xe",
+            null
+          ]
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "turn": {
+          "$ref": "#/$defs/text"
+        },
+        "requires": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/requirement"
+          },
+          "minItems": 0,
+          "maxItems": 10
+        },
+        "unlocks": {
+          "$ref": "#/$defs/unlocks"
+        },
+        "estMin": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "scenes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/scene"
+          },
+          "minItems": 3,
+          "maxItems": 5
+        },
+        "meta": {
+          "$ref": "#/$defs/meta"
+        }
+      },
+      "required": [
+        "format",
+        "id",
+        "chapter",
+        "origin",
+        "title",
+        "turn",
+        "requires",
+        "unlocks",
+        "estMin",
+        "scenes",
+        "meta"
+      ],
+      "additionalProperties": false
+    },
+    "indexChapter": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "chapter": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "origin": {
+          "enum": [
+            "sinh_vien",
+            "dan_chai",
+            "van_phong",
+            "tho_cang",
+            "bep_que",
+            "tai_xe",
+            null
+          ]
+        },
+        "estMin": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      },
+      "required": [
+        "id",
+        "file",
+        "chapter",
+        "origin",
+        "estMin"
+      ],
+      "additionalProperties": false
+    },
+    "flag": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "setIn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "vi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "id",
+        "setIn",
+        "vi",
+        "en"
+      ],
+      "additionalProperties": false
+    },
+    "pathMin": {
+      "type": "object",
+      "properties": {
+        "sinh_vien": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "dan_chai": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "van_phong": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "tho_cang": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "bep_que": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "tai_xe": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      },
+      "required": [
+        "sinh_vien",
+        "dan_chai",
+        "van_phong",
+        "tho_cang",
+        "bep_que",
+        "tai_xe"
+      ],
+      "additionalProperties": false
+    },
+    "totals": {
+      "type": "object",
+      "properties": {
+        "voicedLines": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "estSec": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "pathMin": {
+          "$ref": "#/$defs/pathMin"
+        }
+      },
+      "required": [
+        "voicedLines",
+        "estSec",
+        "pathMin"
+      ],
+      "additionalProperties": false
+    },
+    "index": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "hp.v2.interim.story_index/1"
+        },
+        "chapters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/indexChapter"
+          },
+          "minItems": 12,
+          "maxItems": 12
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/flag"
+          },
+          "minItems": 0,
+          "maxItems": 100
+        },
+        "totals": {
+          "$ref": "#/$defs/totals"
+        }
+      },
+      "required": [
+        "format",
+        "chapters",
+        "flags",
+        "totals"
+      ],
+      "additionalProperties": false
+    },
+    "voiceLine": {
+      "type": "object",
+      "properties": {
+        "lineId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "speaker": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "voiceRole": {
+          "type": "string",
+          "enum": [
+            "f_teen",
+            "f_young",
+            "f_adult",
+            "f_middle",
+            "f_elder",
+            "m_teen",
+            "m_young",
+            "m_adult",
+            "m_middle",
+            "m_elder"
+          ]
+        },
+        "emotion": {
+          "type": "string",
+          "enum": [
+            "neutral",
+            "warm",
+            "cheerful",
+            "tired",
+            "worried",
+            "proud",
+            "teasing",
+            "sad",
+            "surprised",
+            "firm",
+            "calm"
+          ]
+        },
+        "vi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "estSec": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "nl_intentional": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "minItems": 0,
+          "maxItems": 1
+        }
+      },
+      "required": [
+        "lineId",
+        "file",
+        "speaker",
+        "voiceRole",
+        "emotion",
+        "vi",
+        "en",
+        "estSec",
+        "nl_intentional"
+      ],
+      "additionalProperties": false
+    },
+    "voice": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "hp.v2.interim.voice/1"
+        },
+        "job": {
+          "const": "G13b"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "minItems": 12,
+          "maxItems": 12
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/voiceLine"
+          },
+          "minItems": 1,
+          "maxItems": 1000
+        }
+      },
+      "required": [
+        "format",
+        "job",
+        "files",
+        "lines"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,223 @@
+{
+  "format": "hp.v2.interim.story_index/1",
+  "chapters": [
+    {
+      "id": "ch0_sinh_vien",
+      "file": "content/v2/story/ch0_sinh_vien.json",
+      "chapter": 0,
+      "origin": "sinh_vien",
+      "estMin": 21.9
+    },
+    {
+      "id": "ch0_dan_chai",
+      "file": "content/v2/story/ch0_dan_chai.json",
+      "chapter": 0,
+      "origin": "dan_chai",
+      "estMin": 21.7
+    },
+    {
+      "id": "ch0_van_phong",
+      "file": "content/v2/story/ch0_van_phong.json",
+      "chapter": 0,
+      "origin": "van_phong",
+      "estMin": 22
+    },
+    {
+      "id": "ch0_tho_cang",
+      "file": "content/v2/story/ch0_tho_cang.json",
+      "chapter": 0,
+      "origin": "tho_cang",
+      "estMin": 21.9
+    },
+    {
+      "id": "ch0_bep_que",
+      "file": "content/v2/story/ch0_bep_que.json",
+      "chapter": 0,
+      "origin": "bep_que",
+      "estMin": 21.9
+    },
+    {
+      "id": "ch0_tai_xe",
+      "file": "content/v2/story/ch0_tai_xe.json",
+      "chapter": 0,
+      "origin": "tai_xe",
+      "estMin": 21.9
+    },
+    {
+      "id": "ch1",
+      "file": "content/v2/story/ch1.json",
+      "chapter": 1,
+      "origin": null,
+      "estMin": 27.5
+    },
+    {
+      "id": "ch2",
+      "file": "content/v2/story/ch2.json",
+      "chapter": 2,
+      "origin": null,
+      "estMin": 33
+    },
+    {
+      "id": "ch3",
+      "file": "content/v2/story/ch3.json",
+      "chapter": 3,
+      "origin": null,
+      "estMin": 31
+    },
+    {
+      "id": "ch4",
+      "file": "content/v2/story/ch4.json",
+      "chapter": 4,
+      "origin": null,
+      "estMin": 35.6
+    },
+    {
+      "id": "ch5",
+      "file": "content/v2/story/ch5.json",
+      "chapter": 5,
+      "origin": null,
+      "estMin": 35.5
+    },
+    {
+      "id": "ch6",
+      "file": "content/v2/story/ch6.json",
+      "chapter": 6,
+      "origin": null,
+      "estMin": 36.2
+    }
+  ],
+  "flags": [
+    {
+      "id": "f_ch0_sinh_vien_giao_te",
+      "setIn": "ch0_sinh_vien.s03.c1.a",
+      "vi": "Mình thử Giao tế.",
+      "en": "I will try People Skills."
+    },
+    {
+      "id": "f_ch0_sinh_vien_nghe_si",
+      "setIn": "ch0_sinh_vien.s03.c1.b",
+      "vi": "Mình thử Nghệ sĩ đường phố.",
+      "en": "I will try Street Artist."
+    },
+    {
+      "id": "f_ch0_dan_chai_song_nuoc",
+      "setIn": "ch0_dan_chai.s03.c1.a",
+      "vi": "Cháu thử Sông nước.",
+      "en": "I will try River Life."
+    },
+    {
+      "id": "f_ch0_dan_chai_giao_te",
+      "setIn": "ch0_dan_chai.s03.c1.b",
+      "vi": "Cháu thử Giao tế.",
+      "en": "I will try People Skills."
+    },
+    {
+      "id": "f_ch0_van_phong_buon_ban",
+      "setIn": "ch0_van_phong.s03.c1.a",
+      "vi": "Em thử Buôn bán.",
+      "en": "I will try Trade."
+    },
+    {
+      "id": "f_ch0_van_phong_giao_te",
+      "setIn": "ch0_van_phong.s03.c1.b",
+      "vi": "Em thử Giao tế.",
+      "en": "I will try People Skills."
+    },
+    {
+      "id": "f_ch0_tho_cang_tay_lai",
+      "setIn": "ch0_tho_cang.s03.c1.a",
+      "vi": "Cháu thử Tay lái.",
+      "en": "I will try Driving."
+    },
+    {
+      "id": "f_ch0_tho_cang_giao_te",
+      "setIn": "ch0_tho_cang.s03.c1.b",
+      "vi": "Cháu thử Giao tế.",
+      "en": "I will try People Skills."
+    },
+    {
+      "id": "f_ch0_bep_que_bep",
+      "setIn": "ch0_bep_que.s03.c1.a",
+      "vi": "Cháu thử Bếp và khéo tay.",
+      "en": "I will try Cooking and Craft."
+    },
+    {
+      "id": "f_ch0_bep_que_giao_te",
+      "setIn": "ch0_bep_que.s03.c1.b",
+      "vi": "Cháu thử Giao tế.",
+      "en": "I will try People Skills."
+    },
+    {
+      "id": "f_ch0_tai_xe_tay_lai",
+      "setIn": "ch0_tai_xe.s03.c1.a",
+      "vi": "Cháu thử Tay lái.",
+      "en": "I will try Driving."
+    },
+    {
+      "id": "f_ch0_tai_xe_giao_te",
+      "setIn": "ch0_tai_xe.s03.c1.b",
+      "vi": "Cháu thử Giao tế.",
+      "en": "I will try People Skills."
+    },
+    {
+      "id": "f_ch1_xe_rieng",
+      "setIn": "ch1.s04.c1.a",
+      "vi": "Mình ghi là xe máy riêng.",
+      "en": "I will write down my own motorbike."
+    },
+    {
+      "id": "f_ch1_chu_dong",
+      "setIn": "ch1.s04.c1.b",
+      "vi": "Mình ghi là đi lại chủ động.",
+      "en": "I will write down independent travel."
+    },
+    {
+      "id": "f_ch3_ghi_lai",
+      "setIn": "ch3.s03.c1.a",
+      "vi": "Mình ghi lại nhãn và kiểm từng gói.",
+      "en": "I will rewrite the labels and check each parcel."
+    },
+    {
+      "id": "f_ch3_hen_lai",
+      "setIn": "ch3.s03.c1.b",
+      "vi": "Mình hẹn lại giờ giao với từng người.",
+      "en": "I will arrange a new delivery time with each person."
+    },
+    {
+      "id": "f_ch4_tin_hieu",
+      "setIn": "ch4.s05.c1.a",
+      "vi": "Nghe tín hiệu khi cảng đông.",
+      "en": "Hearing the signals in a busy port."
+    },
+    {
+      "id": "f_ch4_diem_gap",
+      "setIn": "ch4.s05.c1.b",
+      "vi": "Nhớ điểm gặp của từng nhóm.",
+      "en": "Remembering each team’s meeting point."
+    },
+    {
+      "id": "f_ch6_giay_nhan",
+      "setIn": "ch6.s04.c1.a",
+      "vi": "Mình mang giấy viết lời nhắn.",
+      "en": "I will bring paper for notes."
+    },
+    {
+      "id": "f_ch6_nuoc_uong",
+      "setIn": "ch6.s04.c1.b",
+      "vi": "Mình mang nước uống.",
+      "en": "I will bring drinking water."
+    }
+  ],
+  "totals": {
+    "voicedLines": 820,
+    "estSec": 2589.7,
+    "pathMin": {
+      "sinh_vien": 220.7,
+      "dan_chai": 220.5,
+      "van_phong": 220.8,
+      "tho_cang": 220.7,
+      "bep_que": 220.7,
+      "tai_xe": 220.7
+    }
+  }
+}

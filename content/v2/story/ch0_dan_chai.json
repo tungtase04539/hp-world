@@ -1,0 +1,744 @@
+{
+  "format": "hp.v2.interim.story/1",
+  "id": "ch0_dan_chai",
+  "chapter": 0,
+  "origin": "dan_chai",
+  "title": {
+    "vi": "Chuyến xe đến phố",
+    "en": "The Journey into Town"
+  },
+  "turn": {
+    "vi": "Chú Lộc đón bạn bên sông, cùng thử một ca và thu xếp chỗ ở.",
+    "en": "Chú Lộc meets you by the river, helps you try a shift, and arranges a place to stay."
+  },
+  "requires": [],
+  "unlocks": {
+    "zones": [
+      "K3",
+      "K1"
+    ],
+    "systems": [
+      "appearance",
+      "phone",
+      "job_shift",
+      "room",
+      "needs",
+      "talent_trial"
+    ],
+    "talentBranch": [
+      "chọn nhánh thử"
+    ]
+  },
+  "estMin": 21.7,
+  "scenes": [
+    {
+      "id": "ch0_dan_chai.s01",
+      "title": {
+        "vi": "Đến bên dòng sông",
+        "en": "Arrival by the River"
+      },
+      "place": {
+        "zone": "K3",
+        "near": "sông Tam Bạc",
+        "kind": "river"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n22_chu_loc",
+        "n25_bao"
+      ],
+      "playMin": 4.5,
+      "talkMin": 0.7,
+      "estMin": 5.2,
+      "beats": [
+        {
+          "type": "note",
+          "text": {
+            "vi": "Bạn rời thuyền và đi dọc sông Tam Bạc.",
+            "en": "You leave the boat and walk beside sông Tam Bạc."
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_dan_chai.s01.l001",
+            "vi": "Đến rồi à? Chú Lộc đây. Để cần câu sát vào bờ.",
+            "en": "You made it? I am Chú Lộc. Keep the rod close to the bank.",
+            "voiceRole": "m_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n22_chu_loc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_dan_chai.s01.l002",
+            "vi": "Mồi còn trong túi chứ? Buộc lại cho khỏi rơi.",
+            "en": "Is the bait still in your bag? Tie it shut so none falls out.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n22_chu_loc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_dan_chai.s01.l003",
+            "vi": "Nước sông hôm nay trôi chậm, đứng vững rồi hãy nhìn.",
+            "en": "The river is moving slowly today. Find your footing before you look out.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n22_chu_loc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_dan_chai.s01.l004",
+            "vi": "Tí nữa mình thử việc. Không phải vội.",
+            "en": "We will try a job shortly. There is no rush.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n22_chu_loc"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K3",
+            "near": "sông Tam Bạc",
+            "kind": "go"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n22_chu_loc",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_dan_chai.s01.l005",
+            "vi": "Cần tre của bạn gọn ghê. Đi đường có vướng không?",
+            "en": "That cane rod is compact. Was it awkward on the way here?",
+            "voiceRole": "m_young",
+            "emotion": "cheerful",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_dan_chai.s01.l006",
+            "vi": "Tớ đang phụ sạp cá, lát rảnh sẽ ra bờ sông.",
+            "en": "I am helping at the fish stall. I will come by the river later.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_dan_chai.s01.l007",
+            "vi": "Bảo biết chỗ đặt giỏ cho khỏi chắn lối.",
+            "en": "Bảo knows where to put a basket without blocking the path.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n22_chu_loc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_dan_chai.s01.l008",
+            "vi": "Để tớ dọn khoảng này, bạn cứ đứng phía trong.",
+            "en": "I will clear this space. Stay on the inside of the path.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_dan_chai.s01.l009",
+            "vi": "Điện thoại cất kỹ, tay còn phải giữ đồ.",
+            "en": "Put your phone away securely. You will need your hands for your things.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n22_chu_loc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_dan_chai.s01.l010",
+            "vi": "Lát làm xong kể tớ nghe chuyến đi thế nào.",
+            "en": "Tell me about the trip when you are done working.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n25_bao",
+            "kind": "talk"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch0_dan_chai.s02",
+      "title": {
+        "vi": "Buộc chắc đầu dây",
+        "en": "Tie the Line Securely"
+      },
+      "place": {
+        "zone": "K3",
+        "near": "hồ Tam Bạc",
+        "kind": "river"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n33_co_hoa",
+        "n31_bac_hai",
+        "n22_chu_loc"
+      ],
+      "playMin": 9,
+      "talkMin": 0.7,
+      "estMin": 9.7,
+      "beats": [
+        {
+          "type": "note",
+          "text": {
+            "vi": "Cô Hoà và Bác Hải gọi từ bến Bính.",
+            "en": "Cô Hoà and Bác Hải call from the river landing at bến Bính."
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_dan_chai.s02.l001",
+            "vi": "Cô Hoà đây. Dây chài phải xem nút trước khi dùng.",
+            "en": "It is Cô Hoà. Check the knot in the net line before using it.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_dan_chai.s02.l002",
+            "vi": "Bác Hải ở bến. Gần nước thì cháu chọn chỗ đứng chắc.",
+            "en": "Bác Hải here at the landing. Choose firm footing near the water.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_dan_chai.s02.l003",
+            "vi": "Chào hai người. Cháu ấy đang chuẩn bị ca đầu.",
+            "en": "Hello, both of you. Our newcomer is getting ready for a first shift.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n22_chu_loc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_dan_chai.s02.l004",
+            "vi": "Đồ vướng dây thì gỡ trên bờ, đừng cúi với.",
+            "en": "If something catches the line, untangle it on shore. Do not lean out.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_dan_chai.s02.l005",
+            "vi": "Nghề sông là một cách thử. Cháu chọn nghề khác cũng được.",
+            "en": "River work is one option. You can choose a different job too.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n22_chu_loc"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n22_chu_loc",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "job": "ngu_dan_song",
+            "rank": "hoc_viec",
+            "anyJob": true,
+            "kind": "job"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_dan_chai.s02.l006",
+            "vi": "Bác nghe rồi. Làm xong cứ cất cần cho gọn.",
+            "en": "I heard you finished. Put the rod away neatly now.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_dan_chai.s02.l007",
+            "vi": "Nút ấy chặt rồi. Mình nhặt mồi rơi lên nữa.",
+            "en": "That knot is secure. Let us pick up the bait that fell too.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n22_chu_loc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_dan_chai.s02.l008",
+            "vi": "Dây để khô bớt rồi cuộn, lần sau dễ gỡ.",
+            "en": "Let the line dry a little before coiling it. It will be easier next time.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n33_co_hoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_dan_chai.s02.l009",
+            "vi": "Ca đầu biết nhìn quanh là tốt.",
+            "en": "Looking around carefully is a good start.",
+            "voiceRole": "m_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2,
+            "speaker": "n22_chu_loc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_dan_chai.s02.l010",
+            "vi": "Khi qua bến, gặp bác thì gọi một tiếng.",
+            "en": "When you visit the landing, give me a call if you see me.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K3",
+            "near": "hồ Tam Bạc",
+            "kind": "go"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch0_dan_chai.s03",
+      "title": {
+        "vi": "Nghỉ trước đã",
+        "en": "Rest First"
+      },
+      "place": {
+        "zone": "K3",
+        "near": "Chợ Sắt",
+        "kind": "eatery"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n22_chu_loc"
+      ],
+      "playMin": 6,
+      "talkMin": 0.8,
+      "estMin": 6.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_dan_chai.s03.l001",
+            "vi": "Phòng trọ ba ngày đầu miễn phí. Mình đến nhận phòng.",
+            "en": "The room is free for the first three days. Let us check in.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n22_chu_loc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_dan_chai.s03.l002",
+            "vi": "Cần tre để sát tường, đừng chắn cửa.",
+            "en": "Stand the rod against the wall, clear of the door.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n22_chu_loc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_dan_chai.s03.l003",
+            "vi": "Xong rồi ăn một bữa ở gần chợ.",
+            "en": "Then we will have a meal near the market.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2,
+            "speaker": "n22_chu_loc"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "what": "room",
+            "kind": "rent"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K3",
+            "near": "Chợ Sắt",
+            "kind": "eat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_dan_chai.s03.l004",
+            "vi": "Ăn chậm thôi, bát còn nóng.",
+            "en": "Eat slowly. The bowl is still hot.",
+            "voiceRole": "m_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 1.8,
+            "speaker": "n22_chu_loc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_dan_chai.s03.l005",
+            "vi": "Buổi chiều muốn ngủ thì cứ ngủ. Sông không chạy mất.",
+            "en": "Sleep this afternoon if you want. The river is not going anywhere.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n22_chu_loc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_dan_chai.s03.l006",
+            "vi": "Điện thoại có số chú. Cần thì gọi.",
+            "en": "My number is on your phone. Call if you need me.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n22_chu_loc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_dan_chai.s03.l007",
+            "vi": "Có nhánh thiên phú để thử, không buộc làm mãi.",
+            "en": "There is a talent branch to try. You are not tied to it forever.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n22_chu_loc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_dan_chai.s03.l008",
+            "vi": "Cháu thích thử giao tiếp hay công việc sông nước?",
+            "en": "Would you rather try meeting people or work around the river?",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n22_chu_loc"
+          }
+        },
+        {
+          "type": "choice",
+          "id": "ch0_dan_chai.s03.c1",
+          "options": [
+            {
+              "id": "ch0_dan_chai.s03.c1.a",
+              "text": {
+                "vi": "Cháu thử Sông nước.",
+                "en": "I will try River Life."
+              },
+              "effects": [
+                {
+                  "kind": "flag",
+                  "id": "f_ch0_dan_chai_song_nuoc"
+                }
+              ],
+              "reply": {
+                "id": "ch0_dan_chai.s03.l009",
+                "vi": "Được, cứ quen mặt nước từng chút một.",
+                "en": "All right. Get to know the water a little at a time.",
+                "voiceRole": "m_middle",
+                "emotion": "warm",
+                "ctx": {
+                  "kind": "story"
+                },
+                "nl_intentional": [],
+                "estSec": 2.5,
+                "speaker": "n22_chu_loc"
+              }
+            },
+            {
+              "id": "ch0_dan_chai.s03.c1.b",
+              "text": {
+                "vi": "Cháu thử Giao tế.",
+                "en": "I will try People Skills."
+              },
+              "effects": [
+                {
+                  "kind": "flag",
+                  "id": "f_ch0_dan_chai_giao_te"
+                }
+              ],
+              "reply": {
+                "id": "ch0_dan_chai.s03.l010",
+                "vi": "Ừ, gặp người ta thì cứ hỏi điều mình cần.",
+                "en": "Good. Ask people what you need to know.",
+                "voiceRole": "m_middle",
+                "emotion": "warm",
+                "ctx": {
+                  "kind": "story"
+                },
+                "nl_intentional": [],
+                "estSec": 2.7,
+                "speaker": "n22_chu_loc"
+              }
+            }
+          ]
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n22_chu_loc",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K3",
+            "near": "Chợ Sắt",
+            "kind": "go"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_dan_chai.s03.l011",
+            "vi": "Linh hay giúp người mới. Hôm khác chú giới thiệu.",
+            "en": "Linh often helps newcomers. I will introduce you another day.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n22_chu_loc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_dan_chai.s03.l012",
+            "vi": "Để chú mang cái giỏ ra phía cửa cho.",
+            "en": "Let me move the basket nearer the door for you.",
+            "voiceRole": "m_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n22_chu_loc"
+          }
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "voicedLines": 32,
+    "viChars": 1364,
+    "estSec": 91.4,
+    "writtenBy": "G13b"
+  }
+}
