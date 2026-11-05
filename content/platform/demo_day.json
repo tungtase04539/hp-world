@@ -5,20 +5,20 @@
       "kind": "announcement",
       "id": "announcement.welcome",
       "vi": "Chào bạn đến với Phố Cảng! Bạn có thể đọc Hỏi đáp và Lỗi đã biết tại đây, rồi dùng Góp ý / Báo lỗi trong game để kể lại trải nghiệm của mình. Cảm ơn bạn đã ghé chơi.",
-      "en": "Welcome to Phố Cảng! Read the FAQ and Known issues here, and use Feedback / Report bug in the game to tell us about your experience. Thank you for stopping by.",
+      "en": "Welcome to Port City! Read the FAQ and Known issues here, and use Feedback / Report bug in the game to tell us about your experience. Thank you for stopping by.",
       "active": false
     },
     {
       "kind": "whats_new",
       "id": "whats_new.demo_launch",
       "vi": "Phố Cảng chào bạn trong buổi chơi thử. Bạn có thể đi dạo, mở Ví & cửa hàng để xem trang phục; khi chơi online, bạn còn có thể lập Hội và mời bạn bè vào nhóm. Nút Góp ý / Báo lỗi giúp bạn gửi lại điều muốn góp ý khi đang online.",
-      "en": "Welcome to the Phố Cảng demo. Take a walk and browse outfits in Wallet & shop; while online, you can also start a club and invite friends to a party. Use Feedback / Report bug while online to share your thoughts.",
+      "en": "Welcome to the Port City demo. Take a walk and browse outfits in Wallet & shop; while online, you can also start a club and invite friends to a party. Use Feedback / Report bug while online to share your thoughts.",
       "active": true
     },
     {
       "kind": "faq",
       "id": "faq.controls",
-      "vi": "Hỏi: Bạn điều khiển nhân vật thế nào? Đáp: Mặc định, dùng WASD hoặc phím mũi tên để di chuyển, phím cách để nhảy và E để tương tác. Khi dùng cảm ứng, bạn có cần điều khiển và nút trên màn hình. Bạn có thể đổi phím trong phần cài đặt điều khiển.",
+      "vi": "Hỏi: Bạn điều khiển nhân vật thế nào? Đáp: Mặc định, dùng WASD hoặc phím mũi tên để di chuyển, phím cách để nhảy và E để tương tác. Khi dùng cảm ứng, màn hình có cần điều khiển ảo và các nút bấm. Bạn có thể đổi phím trong phần cài đặt điều khiển.",
       "en": "Q: How do you control your character? A: By default, use WASD or the arrow keys to move, Space to jump and E to interact. Touch controls provide an on-screen joystick and buttons. You can change key bindings in the control settings.",
       "active": true
     },
@@ -39,8 +39,8 @@
     {
       "kind": "faq",
       "id": "faq.saving",
-      "vi": "Hỏi: Bạn giữ nhân vật khi đổi thiết bị thế nào? Đáp: Nhân vật và đồ online được lưu theo tài khoản trên máy chủ. Bạn có thể chơi khách rồi liên kết Google để dùng cùng nhân vật khi đổi thiết bị. Hãy liên kết trước khi xoá dữ liệu trình duyệt; khách chưa liên kết có thể mất quyền truy cập. Tiền và đồ của các tài khoản khác nhau không tự gộp lại.",
-      "en": "Q: How do you keep your character when changing devices? A: Your online character and items are saved to your account on the server. You can start as a guest and link Google to use the same character on another device. Link before clearing browser data, as an unlinked guest may lose access. Money and items from separate accounts are not automatically merged.",
+      "vi": "Hỏi: Bạn giữ nhân vật khi đổi thiết bị thế nào? Đáp: Nhân vật và đồ online được lưu theo tài khoản trên máy chủ. Bạn có thể chơi khách rồi liên kết Google để dùng cùng nhân vật khi đổi thiết bị. Hãy liên kết trước khi xoá dữ liệu trình duyệt, nếu không khách có thể mất quyền truy cập. Các tài khoản khác nhau không tự gộp tiền và đồ.",
+      "en": "Q: How do you keep your character when changing devices? A: Your online character and items are saved to your account on the server. You can start as a guest and link Google to use the same character on another device. Link before clearing browser data, or a guest may lose access. Separate accounts are not merged.",
       "active": true
     },
     {
@@ -67,8 +67,8 @@
     {
       "kind": "faq",
       "id": "faq.wheel",
-      "vi": "Hỏi: Vòng quay có tỉ lệ và bảo hiểm thế nào? Đáp: Bạn có 1 lượt miễn phí mỗi ngày, dùng chung các chủ đề; lượt trả phí giá 60.000 tiền trong game. Tỉ lệ cơ bản là 98% thường và 2% hiếm. Với từng chủ đề, nếu 49 lượt liên tiếp chưa ra hiếm thì lượt thứ 50 chắc chắn ra hiếm; ra hiếm đặt lại bộ đếm. Món trùng đổi thành tiền trong game theo mức ghi trên vòng quay.",
-      "en": "Q: What are the wheel odds and guarantee? A: You get 1 free spin per day, shared across themes. A paid spin costs 60,000 in-game money. Base odds are 98% common and 2% rare. Each theme tracks its own streak: after 49 consecutive spins without a rare item, spin 50 guarantees one. A rare result resets that counter. Duplicates convert to in-game money at the amount shown on the wheel.",
+      "vi": "Hỏi: Vòng quay có tỉ lệ và bảo hiểm thế nào? Đáp: Bạn có 1 lượt miễn phí mỗi ngày, dùng chung các chủ đề; lượt trả phí giá 60.000 tiền trong game. Tỉ lệ cơ bản là 98% thường và 2% hiếm. Với từng chủ đề, nếu 49 lượt liên tiếp chưa ra hiếm thì lượt thứ 50 chắc chắn ra hiếm; ra hiếm đặt lại bộ đếm. Món trùng đổi thành tiền trong game.",
+      "en": "Q: What are the wheel odds and guarantee? A: You get 1 free spin per day, shared across themes. A paid spin costs 60,000 in-game money. Base odds are 98% common and 2% rare. Each theme tracks its own streak: after 49 consecutive spins without a rare item, spin 50 guarantees one. A rare result resets that counter. Duplicates convert to in-game money.",
       "active": true
     },
     {
@@ -95,8 +95,8 @@
     {
       "kind": "faq",
       "id": "faq.mic",
-      "vi": "Hỏi: Bạn bật mic thế nào? Đáp: Khi tài khoản đủ điều kiện về tuổi, mức tin cậy và dịch vụ giọng nói sẵn sàng, chọn Bật mic rồi cấp quyền trình duyệt; giữ V hoặc nút nói để phát giọng. Bạn từ 16–17 tuổi tự bật Mic xung quanh trong bảng mic. Với người từ 18 tuổi đủ điều kiện, tuỳ chọn xung quanh được chọn sẵn, nhưng vẫn cần chủ động bật mic và cấp quyền.",
-      "en": "Q: How do you enable voice? A: Once your account meets the age and trust requirements and voice service is available, choose Enable microphone and grant browser permission. Hold V or the talk button to speak. Players aged 16–17 turn on Nearby voice themselves in the voice panel. For eligible players aged 18 and over, Nearby voice is preselected, but microphone capture still needs your action and permission.",
+      "vi": "Hỏi: Bạn bật mic thế nào? Đáp: Khi tài khoản đủ điều kiện về tuổi, mức tin cậy và dịch vụ giọng nói sẵn sàng, chọn Bật mic rồi cấp quyền trình duyệt; giữ V hoặc nút nói để phát giọng. Từ 16–17 tuổi, bạn tự bật Mic xung quanh trong bảng mic; từ 18 tuổi, tuỳ chọn này được chọn sẵn nhưng vẫn cần bạn bật mic và cấp quyền.",
+      "en": "Q: How do you enable voice? A: Once your account meets the age and trust requirements and voice service is available, choose Enable microphone and grant browser permission. Hold V or the talk button to speak. At 16–17 you turn on Nearby voice yourself in the voice panel; at 18 and over it is preselected, but you still enable the microphone and grant permission.",
       "active": true
     },
     {
@@ -116,8 +116,8 @@
     {
       "kind": "faq",
       "id": "faq.feedback",
-      "vi": "Hỏi: Bạn góp ý hoặc báo lỗi ở đâu? Đáp: Khi online, mở Góp ý / Báo lỗi, chọn loại, viết mô tả và bước tái hiện nếu có. Bạn có thể chọn kèm ảnh màn hình game. Lần gửi còn kèm vị trí, hướng nhìn và thông tin chẩn đoán để tìm lỗi. Nếu ảnh không chụp được, bỏ chọn ảnh để gửi phần mô tả.",
-      "en": "Q: Where can you share feedback or report a bug? A: While online, open Feedback / Report bug, choose a category and describe what happened, including steps to reproduce it if possible. You can include a game screenshot. The submission also includes your position, viewing direction and diagnostic information to help investigate. If capture fails, uncheck the image option to send your description.",
+      "vi": "Hỏi: Bạn góp ý hoặc báo lỗi ở đâu? Đáp: Khi online, mở Góp ý / Báo lỗi, chọn loại, viết mô tả và bước tái hiện nếu có. Bạn có thể chọn kèm ảnh màn hình game. Lần gửi còn kèm vị trí, hướng nhìn và thông tin chẩn đoán. Nếu ảnh không chụp được, bỏ chọn ảnh để gửi mô tả.",
+      "en": "Q: Where can you share feedback or report a bug? A: While online, open Feedback / Report bug, choose a category and describe what happened, including steps to reproduce it if possible. You can include a game screenshot. The submission also includes your position, viewing direction and diagnostics. If capture fails, uncheck the image option to send your description.",
       "active": true
     },
     {

@@ -79,6 +79,8 @@ export async function importPack({ db, putContent, pack, apply = false }) {
     assert.ok(entry.kind !== 'announcement' || entry.active === false, 'announcement phải tắt');
     await putContent(entry.kind, entry.id, { vi: entry.vi, en: entry.en, active: entry.active });
     written++;
+    // updated_at xếp thứ tự hiển thị: chờ đồng hồ DB nhích để các dòng không trùng mốc thời gian.
+    await new Promise(resolve => setTimeout(resolve, 5));
   }
   return { planned, written };
 }
