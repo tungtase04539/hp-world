@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>G3c — sân kiểm thử cẩu, không phải màn game đã tích hợp</title>
+<script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Arial,sans-serif;background:#182b32;color:#f4efdf}*{box-sizing:border-box}
+#stage-label{height:32px;padding:6px 12px;background:#20343b;font-size:13px;position:relative;z-index:2}#app{height:calc(100% - 32px);width:100%}
+[data-component="MiniGameFrame"]{display:flex;flex-direction:column;gap:4px}[data-component="MiniGameFrame"]>h2{margin:0;font-size:20px}
+.qa-header{display:flex;gap:16px;min-height:30px;font-size:13px;justify-content:flex-end}.qa-body{flex:1;min-height:0}.qa-footer{display:flex;justify-content:flex-end;height:44px;gap:12px;font-size:12px;align-items:center}
+.qa-footer button{min-height:44px;min-width:64px} [data-component="QualityMeter"]{font-variant-numeric:tabular-nums}
+</style>
+<div id="stage-label">SÂN KIỂM THỬ G3c · cổng render G14 giả lập · chưa nối game / trả công</div>
+<main id="app"></main>
+<script type="module">
+import * as THREE from 'three';
+import {mountCrane} from '/js/jobs4/port/crane.js';
+import {cranePlugin} from '/js/shared/v2/jobs/port/crane.js';
+import {PORT_DESIGN as design} from '/js/shared/v2/jobs/port/design.js';
+const jobsTable=await fetch('/content/v2/jobs.json').then(r=>r.json());
+const fixture=await fetch('/tests/v2/fixtures/g3c_controls.json').then(r=>r.json());
+const nightFixture=await fetch('/tests/v2/fixtures/g3c_night_controls.json').then(r=>r.json());
+const app=document.getElementById('app'),scene=new THREE.Scene(),camera3D=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,300);
+const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.outputColorSpace=THREE.SRGBColorSpace;
+// Existing-world lighting stand-in, measured separately from the job's zero-light delta.
+const ambient=new THREE.AmbientLight(0xffffff,2),sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(12,35,20);scene.add(ambient,sun);
+const life={input:0,released:0,camera:0,restored:0,cancel:[],warehouse:0}, clock={nowMs:()=>now};let now=200,mount,task,config={},lastSnapshot;
+const renderElement=(component,tag='div')=>{const e=document.createElement(tag);e.dataset.component=component;return e;};
+function update(el,p){
+ if(el.dataset.component==='MiniGameFrame')el.querySelector('h2').textContent=p.title;
+ if(el.dataset.component==='ShiftTimer')el.textContent='Còn '+Math.ceil(p.remainingS)+' s';
+ if(el.dataset.component==='QualityMeter'){el.textContent=p.label+' · '+p.quality.toFixed(3);el.setAttribute('role','progressbar');el.setAttribute('aria-valuenow',p.quality);}
+}
+const kit={ensureCss(){},update,render:{
+ ShiftTimer(p){const e=renderElement('ShiftTimer','span');update(e,p);return e;},
+ QualityMeter(p){const e=renderElement('QualityMeter','span');update(e,p);return e;},
+ MiniGameFrame({title,header,body}){const e=renderElement('MiniGameFrame','section'),h=document.createElement('h2'),footer=document.createElement('footer'),leave=document.createElement('button');
+ h.textContent=title;header.classList.add('qa-header');body.classList.add('qa-body');footer.className='qa-footer';leave.dataset.action='leave';leave.textContent='Bỏ ca';footer.append('W/S xe con · A/D ray · R/F nâng/hạ · Shift tinh · Space khoá · Tab góc nhìn',leave);e.append(h,header,body,footer);return e;}
+}};
+const input={acquire(){life.input++;return {release(){life.released++;}};}};
+const camera={camera:camera3D,acquire(){life.camera++;const p=camera3D.position.clone(),q=camera3D.quaternion.clone();return {release(){life.restored++;camera3D.position.copy(p);camera3D.quaternion.copy(q);}};},
+ setView({mode,position,target,fov,pitchDeg,yawDeg}){camera3D.position.fromArray(position);camera3D.fov=fov;if(mode==='cab')camera3D.rotation.set(pitchDeg*Math.PI/180,(yawDeg??0)*Math.PI/180,0,'YXZ');else camera3D.lookAt(...target);camera3D.updateProjectionMatrix();camera3D.updateMatrixWorld();}
+};
+function draw(){if(!mount)return;mount.update({nowMs:now,reducedMotion:config.reduced});renderer.render(scene,camera3D);}
+function resize(){mount?.resize({width:innerWidth,height:innerHeight});const bounds=(mount?.root.querySelector('[data-port-slot="stage"]')??app).getBoundingClientRect();renderer.setSize(Math.max(1,bounds.width),Math.max(1,bounds.height),false);camera3D.aspect=renderer.domElement.width/renderer.domElement.height;camera3D.updateProjectionMatrix();draw();}
+function setup(c={}){
+ mount?.dispose();renderer.domElement.remove();now=200;config=c;
+ const profile=c.profile??'T1',rank=c.rank??'hoc_viec',ctx={jobsTable,shiftMinutes:8,...(rank==='hoc_viec'?fixture.context:{}),gameHour:c.hour??(rank==='tho_ca'?21:12)};
+ if(c.trace==='night'){Object.assign(ctx,structuredClone(nightFixture.context));if(c.size)ctx.scenario.orders[0].size=c.size;}
+ else if(c.size)ctx.scenario={orders:[{id:'box_1',size:c.size,from:[0,0,0],to:[8,0,0],loaded:true,yaw:0,targetYaw:0}]};
+ task=cranePlugin.makeTask(731,rank,ctx);scene.background=new THREE.Color(task.gameHour>=18?'#152831':'#8faeb6');ambient.intensity=task.gameHour>=18?1.7:2;sun.intensity=task.gameHour>=18?.5:2;
+ mount=mountCrane({enabled:true,task,profile,root:app,kit,scene,camera,input,clock,design,host:{submit:{shiftId:'qa-g3c',taskId:'qa-task',revision:1,reqId:'qa-g3c'},cancel:r=>{life.cancel.push(r);return {ok:true};},offerWarehouse:()=>life.warehouse++,result:result=>window.g3cResult=result}});
+ mount.root.querySelector('[data-port-slot="stage"]').prepend(renderer.domElement);resize();
+ if(c.outside&&!c.trace&&mount.snapshot().view!=='outside'){now++;mount.record({atMs:now,kind:'tap',payload:{c:'camera',id:'toggle'}});pump(now+10);}
+ draw();return snapshot();
+}
+function pump(atMs){now=atMs;let limit=100000;do{mount.update({nowMs:now,reducedMotion:config.reduced});}while((!mount.snapshot().replay.caughtUp||mount.snapshot().replay.queued)&&--limit);if(!limit)throw Error('replay backlog');draw();}
+function feed(mode,until=480000){
+ for(const raw of (mode==='night'?nightFixture.raw:fixture[mode])){if(raw.atMs>until)break;now=raw.atMs;const r=mount.record(raw);if(!r.ok)throw Error('trace input '+r.code+' '+JSON.stringify(raw));}
+ pump(until);return snapshot();
+}
+function control(raw){now=raw.atMs;const r=mount.record(raw);if(!r.ok)throw Error(r.code+' '+JSON.stringify(raw));return r;}
+function snapshot(){
+ const m=mount?.snapshot();const buttons=[...app.querySelectorAll('button,input')].filter(e=>getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0).map(e=>{const r=e.getBoundingClientRect();return {id:e.dataset.crane??e.dataset.action,text:e.textContent,w:r.width,h:r.height,left:r.left,top:r.top};});
+ const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info'),gpu=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
+ const out={state:m?{...m.state,cues:undefined,boxes:m.state.boxes}:null,recorder:m?{held:m.recorder.held,events:m.recorder.events.length,bytes:m.recorder.bytes,incomplete:m.recorder.incomplete}:null,
+  counts:m?.props,renderer:{calls:renderer.info.render.calls,tris:renderer.info.render.triangles},tier:config.profile==='T0'?0:1,gpu,profile:config.profile??'T1',baseEnvironmentLights:2,
+  layout:mount?.root.dataset.layout,camera:mount?.root.dataset.camera,motion:mount?.root.dataset.motion,buttons,css:document.querySelectorAll('link[data-port-css]').length,life:structuredClone(life),disposed:m?.disposed};
+ lastSnapshot=out;return out;
+}
+window.addEventListener('resize',resize);
+window.g3cQA={setup,feed,control,pump,snapshot,resize,task:()=>task,signal:kind=>mount.showSignal({kind,atMs:now}),weather:()=>mount.setWeather({kind:'thunderstorm'}),
+ dispose(){mount?.dispose();return snapshot();},disabled(){const before=app.childElementCount;mountCrane({enabled:false,root:app,kit});return {before,after:app.childElementCount};},
+ frame(){draw();return snapshot();},shutdown(){mount?.dispose();renderer.dispose();renderer.forceContextLoss();return lastSnapshot;},events:()=>mount.snapshot().recorder.events};
+setup({profile:'T1',rank:'hoc_viec',outside:true});
+</script>
+</html>

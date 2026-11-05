@@ -1,0 +1,79 @@
+{
+  "context": {
+    "shiftMinutes": 8,
+    "gameHour": 21,
+    "scenario": {
+      "ropeM": 31.358999999999998,
+      "orders": [
+        {
+          "id": "box_1",
+          "size": "c40",
+          "from": [
+            0,
+            0,
+            0
+          ],
+          "to": [
+            8,
+            0,
+            0
+          ],
+          "loaded": true,
+          "yaw": 0,
+          "targetYaw": 0
+        }
+      ]
+    }
+  },
+  "raw": [
+    {
+      "atMs": 200,
+      "kind": "tap",
+      "payload": {
+        "c": "command",
+        "id": "box_1"
+      }
+    },
+    {
+      "atMs": 201,
+      "kind": "ax",
+      "payload": {
+        "c": "hoist",
+        "v": 1
+      }
+    },
+    {
+      "atMs": 601,
+      "kind": "ax",
+      "payload": {
+        "c": "hoist",
+        "v": 0
+      }
+    },
+    {
+      "atMs": 731,
+      "kind": "tap",
+      "payload": {
+        "c": "lock",
+        "id": "box_1"
+      }
+    },
+    {
+      "atMs": 751,
+      "kind": "ax",
+      "payload": {
+        "c": "hoist",
+        "v": -1
+      }
+    },
+    {
+      "atMs": 5001,
+      "kind": "ax",
+      "payload": {
+        "c": "hoist",
+        "v": 0
+      }
+    }
+  ],
+  "untilMs": 5100
+}

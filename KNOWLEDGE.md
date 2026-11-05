@@ -11613,3 +11613,11 @@ node --test --test-concurrency=1 --test-reporter=tap "tests/pages/*.test.mjs" "t
 - fixedStep dùng 1/120s, tối đa30 bước/lượt và accumulator0,25s; timeline/event chờ được giữ ngoài accumulator. Khoảng tick nửa mở: input đúng biên vào tick kế. Submit chờ cả caughtUp và queued===0, kể cả release cuối đúng biên ca.
 - Frame chỉ thêm slot D5 quanh cổng render/update G14; kit-port double có props chặt được ghi rõ, không coi là kit thật. CSS lazy/refcount, lease input/camera được giải phóng kể cả lỗi. Props chung chỉ ISO/casting/quay/fender, không cẩu/tàu/xe kéo. Sàn box trên trailer y=1,39m, deck1,33m; socket dùng ISO chính xác. Material factory giữ seam cho I1/XB3, dispose chỉ tài nguyên sở hữu.
 - Budget common được TRỪ trong budget toàn scene của consumer; không cấp thêm quota. H1 kiểm GPU thật; CPU SwiftShader chỉ chứng minh hành vi/số lượng. G6g chờ settlement G3f và mixed tables G3g; G3a không có trả tiền/migration. Kết quả và giới hạn nghiệm thu ở `docs/G3a_REPORT.md`.
+
+
+## G3c (2026-11-05)
+
+- `lai_cau` G3c dùng task bất biến theo seed/rank, RTG apprentice 20ft rỗng với predictor 0,8 s và STS loaded 20/40ft cho ca nâng hạ. `stepCrane` là semi-implicit Euler 1/120 s với rope biến thiên, inertia gantry/trolley, hoist loaded/unloaded, damping 0,02/s, gust seed và guard rope/sway/numerical; scoring chỉ từ motion replay/interlock.
+- Lock kiểm bốn casting/yaw; landing kiểm offset/yaw/contact speed; replay bắt buried source, occupied target, swept collision, mid-air release, forged log và group-round guard. `replayCraneTrack` cung cấp track/milestone/interlock cho G3f.
+- Mount và props giữ frame/lease/material boundary của G3a: CSS lazy/refcount, blur/cancel/dispose release, camera cab/outside, touch/fine/reduced motion, thunderstorm cancellation trước warehouse offer. T0 bỏ rope/overlay mesh; stage chứng minh D5 counts, không phải GPU performance.
+- G3c targeted 19/19; V2 cuối 280 pass/2 fail kế thừa/2 skip. Root suite một lượt có 5 fail kế thừa và 1 TODO lỗi, đã đối chiếu từng tên trên base. Sửa cuối milestone floor/cab opening/source stack có regression test; ảnh trước sửa còn overlap và thiếu network trace đầu boot, các lần thử shooter trước phiên hoàn thành khiến gate một session chưa đạt. STATUS PARTIAL, không nhận visual cuối là GO; xem `docs/G3c_REPORT.md` và `/work/evidence/g3c/`.
