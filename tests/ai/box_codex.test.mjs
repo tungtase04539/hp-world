@@ -1374,3 +1374,12 @@ test('importPatch assets/uikit/activities/: chặn lách bằng mã hoá patch, 
     + txt('meta.json', ['{"a":1}']), { tag: 'ui1' });
   assert.equal(ok.r.reject, undefined, ok.r.reject); assert.equal(ok.r.files_changed, 3);
 });
+
+// 05/11: thư mục đính kèm "primer" ⇒ task.md mở đầu bằng lời nhắc đọc PROJECT_PRIMER.md; không có ⇒ task giữ nguyên.
+import { primerNote } from '../../tools/ai/box_codex.mjs';
+test('primerNote: chỉ khi có thư mục đính kèm tên primer', () => {
+  assert.match(primerNote(['/srv/hp/work/box-attach/gameplay-v2', '/srv/hp/work/box-attach/primer']), /\/work\/attach\/primer\/PROJECT_PRIMER\.md/);
+  assert.match(primerNote(['C:/Users/Admin/hp-world-work/box-attach/primer/']), /BEFORE ANYTHING ELSE/);
+  assert.equal(primerNote(['/srv/hp/work/box-attach/primer-old', '/x/primers']), '');
+  assert.equal(primerNote([]), '');
+});

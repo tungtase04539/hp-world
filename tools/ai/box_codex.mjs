@@ -477,7 +477,12 @@ export function packAssets({ repo, baseSha, mode, outFile, maxMb = 2048, assetsS
 }
 // /work (tmpfs) phải chứa: cây giải nén + kho .git (~2,2 × base.tar) + đính kèm + asset giải nén + 128 MB cho tác tử.
 // --deps: node_modules giải nén (cỡ tmpfs đã làm tròn trang 4 KiB, từ manifest của bộ dựng) cũng nằm trong /work.
-export const workNeedMb = ({ inMb, attachMb = 0, assetsMb = 0, depsMb = 0 }) => Math.ceil(inMb * 2.2 + attachMb + assetsMb + depsMb + 128);
+// 05/11: thư mục đính kèm tên "primer" (box-attach/primer: bản đồ dự án do Codex viết, vpssync tự đính kèm) ⇒ nhắc tác tử đọc trước tiên,
+// thay cho 10–20 phút tự dò mã ở đầu mỗi lượt hộp.
+export const primerNote = (attachDirs = []) => attachDirs.some((d) => path.basename(String(d).replace(/[\\/]+$/, '')) === 'primer')
+  ? 'BEFORE ANYTHING ELSE: read /work/attach/primer/PROJECT_PRIMER.md (project primer: code map, run/test commands, v2 contracts, known traps). Use it instead of broad code exploration; where it differs from the task below, the task wins.\n\n'
+  : '';
+export const workNeedMb =({ inMb, attachMb = 0, assetsMb = 0, depsMb = 0 }) => Math.ceil(inMb * 2.2 + attachMb + assetsMb + depsMb + 128);
 // Mọi tmpfs (/work, /tmp, /home/agent, /out) + Chromium + Codex chung MỘT cgroup (--memory-swap = --memory). Có asset (⇒ có Chrome chạy
 // game) thì --memory phải đủ: /work cần dùng + 2 GiB (/tmp + /home) + dự trữ Chrome (lite 2 GiB, full 4 GiB — SwiftShader giữ texture
 // trên CPU ở tier ≥ 2). Trước vá #7: --assets full --memory 4g qua cổng với /work ~1,9 GB.
@@ -896,7 +901,7 @@ async function main() {
   const runDir = path.join(WORK, `${new Date().toISOString().replace(/[:.]/g, '-')}-${tag}`).replace(/\\/g, '/');
   const inDir = `${runDir}/in`, outDir = `${runDir}/out`;
   fs.mkdirSync(inDir, { recursive: true });
-  fs.writeFileSync(`${inDir}/task.md`, task);
+  fs.writeFileSync(`${inDir}/task.md`, primerNote(args('attach')) + task);
   const meta = { repo, base: baseSha, tag, model, effort, key: active ? active.id : null, pool: pool.map((k) => k.id) };
   const writeMeta = (extra = {}) => fs.writeFileSync(`${runDir}/meta.json`, JSON.stringify({ ...meta, ...extra })); // do máy chủ ghi, ngoài /out — chỉ id khoá
   writeMeta();
