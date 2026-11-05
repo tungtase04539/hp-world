@@ -388,8 +388,8 @@
     },
     {
       "id": "n57_tung.d20",
-      "vi": "Bữa bếp ca bạn phụ nấu ngon thật, mình ăn hết rồi.",
-      "en": "The shift meal you helped cook was delicious. I finished it.",
+      "vi": "Vừa xong ca bếp à? Mình chừa chỗ cho bạn ngồi nghỉ.",
+      "en": "Finished a kitchen shift? I will save you a place to rest.",
       "voiceRole": "m_young",
       "emotion": "cheerful",
       "ctx": {
@@ -397,7 +397,7 @@
         "after": "phu_bep"
       },
       "nl_intentional": [],
-      "estSec": 3.3
+      "estSec": 3.4
     },
     {
       "id": "n57_tung.d21",
@@ -745,8 +745,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2185,
-    "estSec": 145.8,
+    "viChars": 2186,
+    "estSec": 145.9,
     "writtenBy": "G13a3"
   }
 }

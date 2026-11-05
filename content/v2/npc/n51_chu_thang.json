@@ -411,8 +411,8 @@
     },
     {
       "id": "n51_chu_thang.d20",
-      "vi": "Nấu xong bữa cho cả tổ à? Chú giữ chỗ cho cháu ngồi.",
-      "en": "Cooked for the crew? I will save you a seat.",
+      "vi": "Vừa xong ca bếp à? Sang đây ngồi nghỉ cùng cả tổ.",
+      "en": "Finished a kitchen shift? Come rest with the crew.",
       "voiceRole": "m_middle",
       "emotion": "warm",
       "ctx": {
@@ -420,7 +420,7 @@
         "after": "phu_bep"
       },
       "nl_intentional": [],
-      "estSec": 3.5
+      "estSec": 3.3
     },
     {
       "id": "n51_chu_thang.d21",
@@ -768,8 +768,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2122,
-    "estSec": 141.7,
+    "viChars": 2119,
+    "estSec": 141.5,
     "writtenBy": "G13a3"
   }
 }

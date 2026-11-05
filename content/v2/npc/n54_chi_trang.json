@@ -276,15 +276,15 @@
     },
     {
       "id": "n54_chi_trang.d09",
-      "vi": "Bến Bính ở khu sông bên cạnh có người lái đò.",
-      "en": "At bến Bính in the neighbouring river area, you can meet a boat operator.",
+      "vi": "Cần hỏi việc phối hợp khi tàu cập, em tìm Chú Thắng ở tổ.",
+      "en": "For arrival coordination, find Chú Thắng with the loading crew.",
       "voiceRole": "f_adult",
       "emotion": "neutral",
       "ctx": {
         "kind": "tip"
       },
       "nl_intentional": [],
-      "estSec": 3
+      "estSec": 3.8
     },
     {
       "id": "n54_chi_trang.d10",
@@ -415,8 +415,8 @@
     },
     {
       "id": "n54_chi_trang.d20",
-      "vi": "Bữa cơm ca em phụ chuẩn bị làm cả tổ vui đấy.",
-      "en": "The shift meal you helped prepare made the crew happy.",
+      "vi": "Vừa xong ca bếp à? Em nghỉ trước khi nhận thêm việc.",
+      "en": "Finished a kitchen shift? Rest before taking on more work.",
       "voiceRole": "f_adult",
       "emotion": "warm",
       "ctx": {
@@ -424,7 +424,7 @@
         "after": "phu_bep"
       },
       "nl_intentional": [],
-      "estSec": 3
+      "estSec": 3.5
     },
     {
       "id": "n54_chi_trang.d21",
@@ -772,8 +772,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2122,
-    "estSec": 141.5,
+    "viChars": 2141,
+    "estSec": 142.8,
     "writtenBy": "G13a3"
   }
 }

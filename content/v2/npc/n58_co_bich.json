@@ -392,8 +392,8 @@
     },
     {
       "id": "n58_co_bich.d20",
-      "vi": "Bữa cơm ca cháu phụ nấu đã sẵn sàng cho các tổ.",
-      "en": "The shift meal you helped cook is ready for the crews.",
+      "vi": "Cháu vừa xong ca bếp, cô chừa ghế để nghỉ một lát.",
+      "en": "You finished a kitchen shift. I will save you a seat to rest.",
       "voiceRole": "f_middle",
       "emotion": "warm",
       "ctx": {
@@ -401,12 +401,12 @@
         "after": "phu_bep"
       },
       "nl_intentional": [],
-      "estSec": 3.1
+      "estSec": 3.3
     },
     {
       "id": "n58_co_bich.d21",
-      "vi": "Chuyến xe vừa về, cháu báo điểm nhận cho đúng người.",
-      "en": "Your vehicle is back. Report the pickup point to the right person.",
+      "vi": "Xong chuyến giao rồi, cháu nghỉ ngoài lối xe hàng nhé.",
+      "en": "Finished your delivery? Rest clear of the cargo-vehicle route.",
       "voiceRole": "f_middle",
       "emotion": "neutral",
       "ctx": {
@@ -414,7 +414,7 @@
         "after": "giao_hang"
       },
       "nl_intentional": [],
-      "estSec": 3.5
+      "estSec": 3.6
     },
     {
       "id": "n58_co_bich.d22",
@@ -749,8 +749,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2128,
-    "estSec": 141.8,
+    "viChars": 2133,
+    "estSec": 142.1,
     "writtenBy": "G13a3"
   }
 }

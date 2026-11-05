@@ -414,8 +414,8 @@
     },
     {
       "id": "n49_ong_luan.d21",
-      "vi": "Giao hàng xong mà xe kêu lạ, cháu dừng lại ông xem.",
-      "en": "If your bike sounds odd after deliveries, stop and I will have a look.",
+      "vi": "Giao hàng xong, nếu xe kêu lạ cháu dừng cho ông xem.",
+      "en": "After deliveries, stop and let me check if your bike sounds odd.",
       "voiceRole": "m_elder",
       "emotion": "neutral",
       "ctx": {
@@ -423,7 +423,7 @@
         "after": "giao_hang"
       },
       "nl_intentional": [],
-      "estSec": 3.4
+      "estSec": 3.5
     },
     {
       "id": "n49_ong_luan.d22",
@@ -758,8 +758,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2097,
-    "estSec": 139.6,
+    "viChars": 2098,
+    "estSec": 139.7,
     "writtenBy": "G13a3"
   }
 }

@@ -388,8 +388,8 @@
     },
     {
       "id": "n53_anh_manh.d20",
-      "vi": "Bữa cơm em phụ nấu thơm quá, lát bàn giao anh xuống ăn.",
-      "en": "The meal you helped cook smells lovely. I will eat after handover.",
+      "vi": "Em vừa xong ca bếp à? Bàn giao xong anh mời ngồi nghỉ.",
+      "en": "Finished a kitchen shift? After handover, come sit and rest.",
       "voiceRole": "m_adult",
       "emotion": "neutral",
       "ctx": {
@@ -397,12 +397,12 @@
         "after": "phu_bep"
       },
       "nl_intentional": [],
-      "estSec": 3.7
+      "estSec": 3.6
     },
     {
       "id": "n53_anh_manh.d21",
-      "vi": "Em mới giao hàng tới à? Đỗ ngoài khu cẩu đang làm.",
-      "en": "Just delivered something? Park outside the active crane area.",
+      "vi": "Giao hàng xong rồi à? Nếu vào đây, tránh lối cẩu nhé.",
+      "en": "Finished delivering? If you come in, keep clear of the crane route.",
       "voiceRole": "m_adult",
       "emotion": "firm",
       "ctx": {
@@ -410,7 +410,7 @@
         "after": "giao_hang"
       },
       "nl_intentional": [],
-      "estSec": 3.3
+      "estSec": 3.5
     },
     {
       "id": "n53_anh_manh.d22",
@@ -661,8 +661,8 @@
       },
       {
         "id": "n53_anh_manh.r11",
-        "vi": "Anh để dành mô hình móc cẩu nhỏ cho bạn tri kỷ.",
-        "en": "I have saved a small model crane hook for my closest friend.",
+        "vi": "Anh tặng em tấm ảnh cần cẩu lúc trời hửng sáng.",
+        "en": "I would like you to have a photograph of the crane at dawn.",
         "voiceRole": "m_adult",
         "emotion": "warm",
         "ctx": {
@@ -745,8 +745,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2152,
-    "estSec": 143.4,
+    "viChars": 2154,
+    "estSec": 143.5,
     "writtenBy": "G13a3"
   }
 }

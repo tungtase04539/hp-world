@@ -4298,9 +4298,9 @@
       "speaker": "n49_ong_luan",
       "voiceRole": "m_elder",
       "emotion": "neutral",
-      "vi": "Giao hàng xong mà xe kêu lạ, cháu dừng lại ông xem.",
-      "en": "If your bike sounds odd after deliveries, stop and I will have a look.",
-      "estSec": 3.4,
+      "vi": "Giao hàng xong, nếu xe kêu lạ cháu dừng cho ông xem.",
+      "en": "After deliveries, stop and let me check if your bike sounds odd.",
+      "estSec": 3.5,
       "nl_intentional": []
     },
     {
@@ -5299,9 +5299,9 @@
       "speaker": "n51_chu_thang",
       "voiceRole": "m_middle",
       "emotion": "warm",
-      "vi": "Nấu xong bữa cho cả tổ à? Chú giữ chỗ cho cháu ngồi.",
-      "en": "Cooked for the crew? I will save you a seat.",
-      "estSec": 3.5,
+      "vi": "Vừa xong ca bếp à? Sang đây ngồi nghỉ cùng cả tổ.",
+      "en": "Finished a kitchen shift? Come rest with the crew.",
+      "estSec": 3.3,
       "nl_intentional": []
     },
     {
@@ -5805,8 +5805,8 @@
       "speaker": "n52_bac_bay",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Cơm ca vừa nấu xong à? Người trực sau sẽ vui đấy.",
-      "en": "Have you finished preparing the shift meal? The next guard will be pleased.",
+      "vi": "Cháu vừa làm bếp xong? Bác chừa ghế cho cháu nghỉ.",
+      "en": "Finished working in a kitchen? I will save you a stool to rest.",
       "estSec": 3.3,
       "nl_intentional": []
     },
@@ -6311,9 +6311,9 @@
       "speaker": "n53_anh_manh",
       "voiceRole": "m_adult",
       "emotion": "neutral",
-      "vi": "Bữa cơm em phụ nấu thơm quá, lát bàn giao anh xuống ăn.",
-      "en": "The meal you helped cook smells lovely. I will eat after handover.",
-      "estSec": 3.7,
+      "vi": "Em vừa xong ca bếp à? Bàn giao xong anh mời ngồi nghỉ.",
+      "en": "Finished a kitchen shift? After handover, come sit and rest.",
+      "estSec": 3.6,
       "nl_intentional": []
     },
     {
@@ -6322,9 +6322,9 @@
       "speaker": "n53_anh_manh",
       "voiceRole": "m_adult",
       "emotion": "firm",
-      "vi": "Em mới giao hàng tới à? Đỗ ngoài khu cẩu đang làm.",
-      "en": "Just delivered something? Park outside the active crane area.",
-      "estSec": 3.3,
+      "vi": "Giao hàng xong rồi à? Nếu vào đây, tránh lối cẩu nhé.",
+      "en": "Finished delivering? If you come in, keep clear of the crane route.",
+      "estSec": 3.5,
       "nl_intentional": []
     },
     {
@@ -6542,8 +6542,8 @@
       "speaker": "n53_anh_manh",
       "voiceRole": "m_adult",
       "emotion": "warm",
-      "vi": "Anh để dành mô hình móc cẩu nhỏ cho bạn tri kỷ.",
-      "en": "I have saved a small model crane hook for my closest friend.",
+      "vi": "Anh tặng em tấm ảnh cần cẩu lúc trời hửng sáng.",
+      "en": "I would like you to have a photograph of the crane at dawn.",
       "estSec": 3.1,
       "nl_intentional": []
     },
@@ -6696,9 +6696,9 @@
       "speaker": "n54_chi_trang",
       "voiceRole": "f_adult",
       "emotion": "neutral",
-      "vi": "Bến Bính ở khu sông bên cạnh có người lái đò.",
-      "en": "At bến Bính in the neighbouring river area, you can meet a boat operator.",
-      "estSec": 3,
+      "vi": "Cần hỏi việc phối hợp khi tàu cập, em tìm Chú Thắng ở tổ.",
+      "en": "For arrival coordination, find Chú Thắng with the loading crew.",
+      "estSec": 3.8,
       "nl_intentional": []
     },
     {
@@ -6817,9 +6817,9 @@
       "speaker": "n54_chi_trang",
       "voiceRole": "f_adult",
       "emotion": "warm",
-      "vi": "Bữa cơm ca em phụ chuẩn bị làm cả tổ vui đấy.",
-      "en": "The shift meal you helped prepare made the crew happy.",
-      "estSec": 3,
+      "vi": "Vừa xong ca bếp à? Em nghỉ trước khi nhận thêm việc.",
+      "en": "Finished a kitchen shift? Rest before taking on more work.",
+      "estSec": 3.5,
       "nl_intentional": []
     },
     {
@@ -7323,9 +7323,9 @@
       "speaker": "n55_anh_vinh",
       "voiceRole": "m_adult",
       "emotion": "warm",
-      "vi": "Em phụ nấu cơm ca, anh cảm ơn bữa ăn nóng.",
-      "en": "You helped cook the shift meal. Thank you for the hot food.",
-      "estSec": 2.8,
+      "vi": "Xong việc bếp, em có kịp ngồi nghỉ chút nào không?",
+      "en": "After the kitchen shift, did you get a chance to sit and rest?",
+      "estSec": 3.3,
       "nl_intentional": []
     },
     {
@@ -7334,9 +7334,9 @@
       "speaker": "n55_anh_vinh",
       "voiceRole": "m_adult",
       "emotion": "neutral",
-      "vi": "Em vừa giao đồ tới cảng, để ở điểm nhận quy định.",
-      "en": "Just delivered supplies to the port? Leave them at the designated pickup point.",
-      "estSec": 3.3,
+      "vi": "Xong chuyến giao rồi, em nghỉ ngoài lối xe hàng nhé.",
+      "en": "Finished a delivery? Rest clear of the cargo-vehicle route.",
+      "estSec": 3.5,
       "nl_intentional": []
     },
     {
@@ -8335,9 +8335,9 @@
       "speaker": "n57_tung",
       "voiceRole": "m_young",
       "emotion": "cheerful",
-      "vi": "Bữa bếp ca bạn phụ nấu ngon thật, mình ăn hết rồi.",
-      "en": "The shift meal you helped cook was delicious. I finished it.",
-      "estSec": 3.3,
+      "vi": "Vừa xong ca bếp à? Mình chừa chỗ cho bạn ngồi nghỉ.",
+      "en": "Finished a kitchen shift? I will save you a place to rest.",
+      "estSec": 3.4,
       "nl_intentional": []
     },
     {
@@ -8841,9 +8841,9 @@
       "speaker": "n58_co_bich",
       "voiceRole": "f_middle",
       "emotion": "warm",
-      "vi": "Bữa cơm ca cháu phụ nấu đã sẵn sàng cho các tổ.",
-      "en": "The shift meal you helped cook is ready for the crews.",
-      "estSec": 3.1,
+      "vi": "Cháu vừa xong ca bếp, cô chừa ghế để nghỉ một lát.",
+      "en": "You finished a kitchen shift. I will save you a seat to rest.",
+      "estSec": 3.3,
       "nl_intentional": []
     },
     {
@@ -8852,9 +8852,9 @@
       "speaker": "n58_co_bich",
       "voiceRole": "f_middle",
       "emotion": "neutral",
-      "vi": "Chuyến xe vừa về, cháu báo điểm nhận cho đúng người.",
-      "en": "Your vehicle is back. Report the pickup point to the right person.",
-      "estSec": 3.5,
+      "vi": "Xong chuyến giao rồi, cháu nghỉ ngoài lối xe hàng nhé.",
+      "en": "Finished your delivery? Rest clear of the cargo-vehicle route.",
+      "estSec": 3.6,
       "nl_intentional": []
     },
     {
@@ -9853,9 +9853,9 @@
       "speaker": "n60_sang",
       "voiceRole": "m_young",
       "emotion": "warm",
-      "vi": "Bữa cơm bạn phụ nấu giúp mình ấm bụng trước ca.",
-      "en": "The meal you helped cook warmed me up before the shift.",
-      "estSec": 3.1,
+      "vi": "Bạn vừa xong ca bếp, kịp ăn gì trước khi nghỉ chưa?",
+      "en": "Finished a kitchen shift? Did you get to eat before resting?",
+      "estSec": 3.4,
       "nl_intentional": []
     },
     {

@@ -430,8 +430,8 @@
     },
     {
       "id": "n60_sang.d20",
-      "vi": "Bữa cơm bạn phụ nấu giúp mình ấm bụng trước ca.",
-      "en": "The meal you helped cook warmed me up before the shift.",
+      "vi": "Bạn vừa xong ca bếp, kịp ăn gì trước khi nghỉ chưa?",
+      "en": "Finished a kitchen shift? Did you get to eat before resting?",
       "voiceRole": "m_young",
       "emotion": "warm",
       "ctx": {
@@ -439,7 +439,7 @@
         "after": "phu_bep"
       },
       "nl_intentional": [],
-      "estSec": 3.1
+      "estSec": 3.4
     },
     {
       "id": "n60_sang.d21",
@@ -787,8 +787,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2166,
-    "estSec": 144.6,
+    "viChars": 2170,
+    "estSec": 144.9,
     "writtenBy": "G13a3"
   }
 }

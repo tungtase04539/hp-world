@@ -401,8 +401,8 @@
     },
     {
       "id": "n55_anh_vinh.d20",
-      "vi": "Em phụ nấu cơm ca, anh cảm ơn bữa ăn nóng.",
-      "en": "You helped cook the shift meal. Thank you for the hot food.",
+      "vi": "Xong việc bếp, em có kịp ngồi nghỉ chút nào không?",
+      "en": "After the kitchen shift, did you get a chance to sit and rest?",
       "voiceRole": "m_adult",
       "emotion": "warm",
       "ctx": {
@@ -410,12 +410,12 @@
         "after": "phu_bep"
       },
       "nl_intentional": [],
-      "estSec": 2.8
+      "estSec": 3.3
     },
     {
       "id": "n55_anh_vinh.d21",
-      "vi": "Em vừa giao đồ tới cảng, để ở điểm nhận quy định.",
-      "en": "Just delivered supplies to the port? Leave them at the designated pickup point.",
+      "vi": "Xong chuyến giao rồi, em nghỉ ngoài lối xe hàng nhé.",
+      "en": "Finished a delivery? Rest clear of the cargo-vehicle route.",
       "voiceRole": "m_adult",
       "emotion": "neutral",
       "ctx": {
@@ -423,7 +423,7 @@
         "after": "giao_hang"
       },
       "nl_intentional": [],
-      "estSec": 3.3
+      "estSec": 3.5
     },
     {
       "id": "n55_anh_vinh.d22",
@@ -758,8 +758,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2133,
-    "estSec": 142.1,
+    "viChars": 2144,
+    "estSec": 142.8,
     "writtenBy": "G13a3"
   }
 }

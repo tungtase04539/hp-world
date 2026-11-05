@@ -415,8 +415,8 @@
     },
     {
       "id": "n52_bac_bay.d20",
-      "vi": "Cơm ca vừa nấu xong à? Người trực sau sẽ vui đấy.",
-      "en": "Have you finished preparing the shift meal? The next guard will be pleased.",
+      "vi": "Cháu vừa làm bếp xong? Bác chừa ghế cho cháu nghỉ.",
+      "en": "Finished working in a kitchen? I will save you a stool to rest.",
       "voiceRole": "m_elder",
       "emotion": "warm",
       "ctx": {
@@ -772,7 +772,7 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2156,
+    "viChars": 2157,
     "estSec": 143.5,
     "writtenBy": "G13a3"
   }
