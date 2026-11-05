@@ -203,3 +203,13 @@ A tests/v2/g11_ui.test.mjs
 Các mục migration/passive/engine/solo-UI đã commit riêng với trailer yêu cầu; checkpoint được giữ nguyên trong lịch sử, không squash/amend. Không còn code chưa kiểm chứng. Bằng chứng bao gồm red-on-base, focused final, full suite nguyên log, rerun base, proof migration pin, premium/property metrics và audit phạm vi. Chưa bật feature hoặc cung cấp effect production; đây là phần tích hợp I1 đã được giao riêng, không phải cổng G11 còn thiếu.
 
 STATUS: GO
+
+## G11FU (2026-11-06) — lượt đầu CHƯA làm được, xếp lại thành G11FUFU
+
+Lượt G11FU chạy nhầm trên cây không có G11 (HEAD `main`, không phải `noibo`), nên Task 1 (thưởng chủ quán = `floor(npc*(1+bonus))`, đúng +20% ăn / +10% xe ở q=1 và q=1.25) và Task 2 (thưởng xe nằm trong soft cap/dailyCap) CHƯA được làm; chạy test cho 0 test nên không phải bằng chứng. Hai việc này chuyển sang G11FUFU (`phaseD/jobs/G11FU-FOLLOWUP.md`).
+
+Câu hỏi cho chủ G0: khoản thưởng đang gộp vào chất lượng của `servicePay` (ăn ×1,2, xe ×1,1 rồi kẹp chất lượng) nên bỏ để thành thưởng tường minh trên khoản trả NPC? Hợp đồng G0 và G11 phải khớp thế nào ở q=1,25 và dưới trần lương để thưởng chỉ tính một lần? Tệp G0 nằm ngoài phạm vi.
+
+### Left for I1 (bổ sung)
+
+- I1/G14: nạp stylesheet định nghĩa `pc-btn` cùng `css/v2/services.css`, kiểm một lần nút phụ và nút vô hiệu dưới `data-theme` tối. Chỉ là ghi chú bàn giao, chưa kiểm CSS.
