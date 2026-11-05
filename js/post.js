@@ -278,6 +278,33 @@ const COMP_FS = /* glsl */`
 
 const COPY_FS = /* glsl */`uniform sampler2D tColor; varying vec2 vUv; void main(){ gl_FragColor = texture2D(tColor, vUv); }`;
 
+// X0d: only selected when the caller supplies a dynres pool. Base sources above stay untouched.
+const SCALED_SAMPLE = /* glsl */`
+  uniform vec2 uUvScale, uSourceTexel;
+  vec4 x0dSample(sampler2D tex, vec2 uv) {
+    return textureLod(tex, clamp(uv * uUvScale, uSourceTexel * .5, uUvScale - uSourceTexel * .5), 0.0);
+  }
+`;
+const SCALED_COMP_SAMPLE = /* glsl */`
+  uniform vec2 uUvScale, uSourceTexel, uAoUvScale, uAoSourceTexel;
+  vec4 x0dSample(sampler2D tex, vec2 uv) {
+    bool halfSize = any(lessThan(vec2(textureSize(tex, 0)) * uSourceTexel, vec2(.75)));
+    vec2 scale = halfSize ? uAoUvScale : uUvScale;
+    vec2 texel = halfSize ? uAoSourceTexel : uSourceTexel;
+    return textureLod(tex, clamp(uv * scale, texel * .5, scale - texel * .5), 0.0);
+  }
+`;
+// Wrap our own sources at their sampling boundary; these are not Three chunk patches.
+const SCALED_READS = /* glsl */`
+#undef texture2D
+#define texture2D x0dSample
+#define HP_TEX0 x0dSample
+`;
+const AO_SCALED_FS = SCALED_SAMPLE + SCALED_READS + AO_FS.slice(TEX0.length);
+const BLUR_SCALED_FS = SCALED_SAMPLE + SCALED_READS + BLUR_FS.slice(TEX0.length);
+const COMP_SCALED_FS = SCALED_COMP_SAMPLE + SCALED_READS + COMP_FS;
+const COPY_SCALED_FS = SCALED_SAMPLE + SCALED_READS + COPY_FS;
+
 function sm(fs, uniforms, defines) {
   return new THREE.ShaderMaterial({ uniforms, defines: defines || {}, vertexShader: VS, fragmentShader: fs, depthTest: false, depthWrite: false });
 }
@@ -294,7 +321,7 @@ export const AO = {
 };
 
 export class SceneAOPass extends Pass {
-  constructor(scene, camera, { samples = 4, ao = true, aoSamples = 10 } = {}) {
+  constructor(scene, camera, { samples = 4, ao = true, aoSamples = 10, dynres = null } = {}) {
     super();
     this.scene = scene; this.camera = camera;
     this.needsSwap = true;
@@ -317,8 +344,23 @@ export class SceneAOPass extends Pass {
     this.copyMat = sm(COPY_FS, { tColor: { value: this.sceneRT.texture } });
     this.quad = new FullScreenQuad(this.copyMat);
     this._clear = new THREE.Color();
+    if (dynres) {
+      this.dynres = dynres;
+      const variants = { aoMat: AO_SCALED_FS, blurMat: BLUR_SCALED_FS, compMat: COMP_SCALED_FS, copyMat: COPY_SCALED_FS };
+      for (const [name, source] of Object.entries(variants)) {
+        const material = this[name];
+        material.name = 'X0d:' + name;
+        material.fragmentShader = source;
+        material.uniforms.uUvScale = { value: new THREE.Vector2(1, 1) };
+        material.uniforms.uSourceTexel = { value: new THREE.Vector2(1, 1) };
+      }
+      this.compMat.uniforms.uAoUvScale = { value: new THREE.Vector2(1, 1) };
+      this.compMat.uniforms.uAoSourceTexel = { value: new THREE.Vector2(1, 1) };
+      dynres.attach({ sceneRT: this.sceneRT, aoRT: this.aoRT, blurRT: this.blurRT }, this);
+    }
   }
   setSize(w, h) {
+    if (this.dynres) { this.dynres.resize(w, h); return; }
     this.sceneRT.setSize(w, h);
     const hw = Math.max(1, Math.ceil(w / 2)), hh = Math.max(1, Math.ceil(h / 2));
     this.aoRT.setSize(hw, hh); this.blurRT.setSize(hw, hh);

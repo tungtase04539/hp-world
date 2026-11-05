@@ -3,7 +3,7 @@ import { loadTimeMode, saveTimeMode } from './game_time.js';
 import { markBootNavigation } from './boot_session.js';
 const KEY = 'hp3d.graphics.v1';
 const DEFAULTS = Object.freeze({ quality: 'auto', view: 'auto', shadows: true, npc: 'normal', weather: true, fps: 'auto', battery: false, data: false });
-const OPTIONS = { quality: ['auto', 'low', 'medium', 'high'], view: ['auto', 'near', 'normal', 'far'], npc: ['low', 'normal', 'high'], fps: ['auto', '30', '60'] };
+const OPTIONS = { quality: ['auto', 'low', 'medium', 'high'], view: ['auto', 'near', 'normal', 'far'], npc: ['low', 'normal', 'high'], fps: ['auto', '30', '60', '120'] };
 
 export function loadGraphicsSettings() {
   let saved = {};
