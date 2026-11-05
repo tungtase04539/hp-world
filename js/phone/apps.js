@@ -129,7 +129,7 @@ export function installPhoneApps(v2) {
       if(!v2.getV2Enabled())return;
       for(const [index,app] of V2_APPS.entries()){
         let generation=0,dispose=()=>{};
-        const pending=(host,ctx)=>{host.replaceChildren();add(host,'h2',name({vi:'Sắp mở',en:'Coming soon'},ctx.lang));};
+        const pending=(host,ctx)=>{host.replaceChildren();add(host,'h2',name({vi:'Sắp mở',en:'Coming soon'},ctx.lang));add(host,'p',ctx.lang==='en'?'This feature opens soon.':'Tính năng này sẽ mở sớm.','phoneMuted');};
         registerPhoneApp({id:app.id,title:app.title,icon:icon(app.icon),accent:app.accent,order:100+index,solo:app.soloOk,
           mount(host,ctx,params){
             const epoch=++generation;dispose();dispose=()=>{};pending(host,ctx);

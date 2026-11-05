@@ -123,5 +123,8 @@ test('G0b hp-photo-shot carries one frozen capture snapshot and accepted identit
       assert.equal(shots().length, 1, kind);
     }
     assert.equal(state.clicks, 1);
+    const broken = capture(true); broken.ctx.pState = undefined; broken.fire();
+    await broken.complete(blob); // a v2 hook error must never block saving the photo
+    assert.equal(shots().length, 1); assert.equal(broken.clicks, 1);
   } finally { globalThis.window = previousWindow; }
 });
