@@ -1,0 +1,728 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n16_hieu",
+  "owner": "n16_hieu",
+  "zone": "K2",
+  "title": {
+    "vi": "Đổi lượt không đổi đường",
+    "en": "A Relay Without a Rush"
+  },
+  "premise": {
+    "vi": "Hiếu muốn thử giao tiếp sức với bạn, nhưng chưa biết chia điểm nhận thế nào cho gọn.",
+    "en": "Hiếu wants to try a delivery relay with you, but has not settled on a clear handover point."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n16_hieu",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n16_hieu.s1",
+      "title": {
+        "vi": "Bàn chỗ chuyển lượt",
+        "en": "Choosing a Handover"
+      },
+      "place": {
+        "zone": "K2",
+        "near": "Bưu điện",
+        "kind": "street"
+      },
+      "hours": {
+        "from": 8,
+        "to": 17
+      },
+      "cast": [
+        "n16_hieu",
+        "n43_chi_binh"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s1.l01",
+            "vi": "Mình muốn thử giao tiếp sức, không phải đua xe đâu nhé.",
+            "en": "I want to try a delivery relay, not a road race.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n16_hieu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s1.l02",
+            "vi": "Hai người đổi lượt thì phải biết gặp ở chỗ nào.",
+            "en": "If two people swap shifts, they need a clear place to meet.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n16_hieu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s1.l03",
+            "vi": "Chị Bình vừa mang phiếu điều phối từ khu ga sang.",
+            "en": "Bình has brought the dispatch sheet over from the station area.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n16_hieu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s1.l04",
+            "vi": "Chỗ đổi lượt cần đủ rộng để dừng xe an toàn.",
+            "en": "The handover spot needs enough room to park safely.",
+            "voiceRole": "f_adult",
+            "emotion": "firm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n43_chi_binh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s1.l05",
+            "vi": "Mình định hẹn ngay trước cửa, chắc không ổn.",
+            "en": "I was going to meet at the door, but that probably will not work.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n16_hieu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s1.l06",
+            "vi": "Bạn chụp lối bên cạnh cho mình nhìn thử nhé.",
+            "en": "Could you photograph the side path so I can take a look?",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n16_hieu"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Khoảng dừng bên Bưu điện",
+              "en": "The stopping area beside Bưu điện"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n43_chi_binh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s1.l07",
+            "vi": "Trong ảnh thấy rõ khoảng chừa cho người đi bộ.",
+            "en": "The photo shows the space left for pedestrians.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n16_hieu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s1.l08",
+            "vi": "Đừng chọn chỗ chắn cửa hay chắn xe khác.",
+            "en": "Do not choose a place that blocks the door or other vehicles.",
+            "voiceRole": "f_adult",
+            "emotion": "firm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n43_chi_binh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s1.l09",
+            "vi": "Vậy mình chọn sát mép trong, nếu nơi đó được phép dừng.",
+            "en": "Then let us use the inside edge, if stopping is permitted there.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n16_hieu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s1.l10",
+            "vi": "Tới nơi mà chỗ đã kín thì tìm chỗ hợp lệ khác.",
+            "en": "If it is full when we arrive, we will find another permitted spot.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n16_hieu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s1.l11",
+            "vi": "Bạn nhận một ca giao bình thường cùng mình nhé.",
+            "en": "Would you take a regular delivery shift with me?",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n16_hieu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s1.l12",
+            "vi": "Xong rồi mình mới xem cách chia lượt có tiện không.",
+            "en": "Afterwards we can see whether the handover arrangement works.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n16_hieu"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n16_hieu.s2",
+      "title": {
+        "vi": "Một lượt giao bình thường",
+        "en": "An Ordinary Delivery Shift"
+      },
+      "place": {
+        "zone": "K2",
+        "near": "Bưu điện",
+        "kind": "street"
+      },
+      "hours": {
+        "from": 8,
+        "to": 17
+      },
+      "cast": [
+        "n16_hieu",
+        "n43_chi_binh"
+      ],
+      "playMin": 6,
+      "talkMin": 0.9,
+      "estMin": 6.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s2.l01",
+            "vi": "Mình kiểm mũ và gói hàng trước đã.",
+            "en": "Let us check our helmets and packages first.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n16_hieu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s2.l02",
+            "vi": "Không cần đuổi theo nhau trên đường.",
+            "en": "There is no need to chase each other on the road.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n16_hieu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s2.l03",
+            "vi": "Mỗi người nhận lượt qua hệ thống như mọi khi.",
+            "en": "Each of us takes a shift through the system as usual.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n16_hieu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s2.l04",
+            "vi": "Chị Bình sẽ chờ ở chỗ dừng hợp lệ đã chọn.",
+            "en": "Bình will wait at the permitted stopping place we chose.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n16_hieu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s2.l05",
+            "vi": "Có gì cần xem trên điện thoại thì dừng hẳn xe.",
+            "en": "If you need to check your phone, stop the vehicle completely.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n16_hieu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s2.l06",
+            "vi": "Mình thử làm gọn, không cần làm nhanh.",
+            "en": "Let us try to be organised, not fast.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n16_hieu"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "job",
+            "job": "giao_hang",
+            "rank": "hoc_viec"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K2",
+            "near": "Bưu điện"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s2.l07",
+            "vi": "Mình về rồi, đường vòng thêm một chút mà dễ dừng hơn.",
+            "en": "I am back. The route was a little longer but easier to stop on.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n16_hieu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s2.l08",
+            "vi": "Chị ghi nhận điểm đổi lượt trong phiếu này nhé.",
+            "en": "I will note the handover point on this sheet.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n43_chi_binh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s2.l09",
+            "vi": "Tốt, lần sau mình khỏi phải gọi khi đang đi.",
+            "en": "Good. Next time we will not have to call while travelling.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n16_hieu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s2.l10",
+            "vi": "Phiếu không cần ghi nội dung hay địa chỉ riêng của khách.",
+            "en": "The sheet does not need customers’ private addresses or package contents.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n16_hieu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s2.l11",
+            "vi": "Bạn có thấy chỗ dừng dễ nhận ra không?",
+            "en": "Was the stopping place easy for you to recognise?",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n16_hieu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s2.l12",
+            "vi": "Nếu ảnh đủ rõ, mình giữ làm dấu cho nhóm.",
+            "en": "If the photo is clear enough, we can keep it as a reference for the team.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n16_hieu"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n16_hieu.s3",
+      "title": {
+        "vi": "Nhường nhau một lượt",
+        "en": "Passing the Next Shift Along"
+      },
+      "place": {
+        "zone": "K2",
+        "near": "Bưu điện",
+        "kind": "street"
+      },
+      "hours": {
+        "from": 8,
+        "to": 17
+      },
+      "cast": [
+        "n16_hieu"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s3.l01",
+            "vi": "Mở lại ảnh cho mình nhìn chỗ đổi lượt với.",
+            "en": "Could you open the photo of the handover spot again?",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n16_hieu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s3.l02",
+            "vi": "Đúng rồi, bên này có khoảng để mọi người đi qua.",
+            "en": "That is it. There is room on this side for people to pass.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n16_hieu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s3.l03",
+            "vi": "Chị Bình vừa đánh dấu lối vào trên phiếu.",
+            "en": "Bình has marked the entrance on the sheet.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n16_hieu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s3.l04",
+            "vi": "Mình từng nghĩ tiếp sức là ai về trước thì thắng.",
+            "en": "I used to think a relay was about who finished first.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n16_hieu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s3.l05",
+            "vi": "Nhưng giao đủ và đổi lượt rõ ràng mới đỡ rối.",
+            "en": "But clear handovers and completed deliveries make things less confusing.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n16_hieu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s3.l06",
+            "vi": "Lần sau mình có thể rủ thêm người mới thử lượt đầu.",
+            "en": "Next time we can invite someone new to try the first shift.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n16_hieu"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "anh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n16_hieu"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K2",
+            "near": "Bưu điện"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s3.l07",
+            "vi": "Mình sẽ đứng đợi ở chỗ được phép, không chen vào cửa.",
+            "en": "I will wait where stopping is allowed, without crowding the doorway.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n16_hieu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s3.l08",
+            "vi": "Bạn làm lượt nào cũng được, mình đổi phần còn lại.",
+            "en": "Take whichever shift suits you; I will take the other one.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n16_hieu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s3.l09",
+            "vi": "Cứ giao đúng rồi về, không ai phải phóng nhanh.",
+            "en": "Make the delivery and come back; nobody needs to speed.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n16_hieu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s3.l10",
+            "vi": "Có bạn thử cùng nên mình bớt đoán mò.",
+            "en": "Trying it with you saved me a lot of guesswork.",
+            "voiceRole": "m_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n16_hieu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n16_hieu.s3.l11",
+            "vi": "Hôm nào rảnh mình tập đổi lượt tiếp nhé.",
+            "en": "Let us practise another handover when we are free.",
+            "voiceRole": "m_young",
+            "emotion": "cheerful",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n16_hieu"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n16_hieu",
+        "delta": 10
+      }
+    ]
+  },
+  "estMin": 14.6,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1592,
+    "estSec": 106,
+    "writtenBy": "G13c"
+  }
+}

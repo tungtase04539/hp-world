@@ -1,0 +1,560 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "hp.v2.interim.tasks/1"
+    },
+    "zone": {
+      "type": "string",
+      "enum": [
+        "K1",
+        "K2",
+        "K3",
+        "K4",
+        "K5",
+        "K6",
+        "K7",
+        "K8"
+      ]
+    },
+    "templates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/template"
+      },
+      "minItems": 1,
+      "maxItems": 8
+    }
+  },
+  "required": [
+    "format",
+    "zone",
+    "templates"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "bilingual": {
+      "type": "object",
+      "properties": {
+        "vi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "vi",
+        "en"
+      ],
+      "additionalProperties": false
+    },
+    "hours": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "to": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    "effect": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "flag",
+            "rel",
+            "regular",
+            "helper",
+            "unlock_side",
+            "item"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "npc": {
+          "type": "string",
+          "pattern": "^n[0-9]{2}_[a-z_]+$"
+        },
+        "delta": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "step": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "go",
+            "talk",
+            "job",
+            "eat",
+            "rent",
+            "buy",
+            "ride",
+            "so",
+            "photo",
+            "event",
+            "wait",
+            "fish",
+            "gift",
+            "group"
+          ]
+        },
+        "zone": {
+          "type": "string",
+          "enum": [
+            "K1",
+            "K2",
+            "K3",
+            "K4",
+            "K5",
+            "K6",
+            "K7",
+            "K8"
+          ]
+        },
+        "near": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "npc": {
+          "type": "string",
+          "pattern": "^n[0-9]{2}_[a-z_]+$"
+        },
+        "job": {
+          "type": "string",
+          "enum": [
+            "boc_xep",
+            "lai_cau",
+            "hoa_tieu",
+            "tho_han",
+            "phu_bep",
+            "banh_da_cua",
+            "nem_cua_be",
+            "banh_mi_que",
+            "tra_da",
+            "ca_phe",
+            "xe_om",
+            "giao_hang",
+            "taxi",
+            "xe_tai_cang",
+            "chup_anh",
+            "huong_dan_vien",
+            "sua_xe",
+            "ban_hang_cho",
+            "ngu_dan_song",
+            "nghe_si"
+          ]
+        },
+        "rank": {
+          "type": "string",
+          "enum": [
+            "hoc_viec",
+            "tho",
+            "tho_ca",
+            "chu"
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99
+        },
+        "anyJob": {
+          "type": "boolean"
+        },
+        "what": {
+          "type": "string",
+          "enum": [
+            "room",
+            "cart",
+            "stall",
+            "front",
+            "vehicle",
+            "gift",
+            "ingredient",
+            "decor",
+            "bus",
+            "ferry",
+            "xe_om"
+          ]
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "dia_danh",
+            "cong_trinh",
+            "chuyen_cu",
+            "am_thuc",
+            "ca",
+            "dieu",
+            "do_hiem",
+            "anh"
+          ]
+        },
+        "subject": {
+          "type": "object",
+          "properties": {
+            "vi": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "en": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "required": [
+            "vi",
+            "en"
+          ],
+          "additionalProperties": false
+        },
+        "hours": {},
+        "event": {
+          "type": "string",
+          "enum": [
+            "mua_rao",
+            "tau_vao",
+            "xe_chet_may",
+            "khach_lac",
+            "dam_cuoi",
+            "cho_phien",
+            "ca_ve_ben",
+            "ket_xe",
+            "mat_dien",
+            "le_den_dinh",
+            "chim_song_long",
+            "dem_nhac"
+          ]
+        },
+        "players": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 4
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "line": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "vi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "voiceRole": {
+          "type": "string",
+          "enum": [
+            "f_teen",
+            "f_young",
+            "f_adult",
+            "f_middle",
+            "f_elder",
+            "m_teen",
+            "m_young",
+            "m_adult",
+            "m_middle",
+            "m_elder"
+          ]
+        },
+        "emotion": {
+          "type": "string",
+          "enum": [
+            "neutral",
+            "warm",
+            "cheerful",
+            "tired",
+            "worried",
+            "proud",
+            "teasing",
+            "sad",
+            "surprised",
+            "firm",
+            "calm"
+          ]
+        },
+        "ctx": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "task"
+            },
+            "period": {
+              "type": "string",
+              "enum": [
+                "sang_som",
+                "sang",
+                "trua",
+                "chieu",
+                "toi",
+                "dem"
+              ]
+            },
+            "weather": {
+              "type": "string",
+              "enum": [
+                "nang",
+                "nong",
+                "mua",
+                "lanh",
+                "gio",
+                "suong_mu"
+              ]
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        "nl_intentional": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30
+          },
+          "minItems": 0,
+          "maxItems": 1
+        },
+        "estSec": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "speaker": {
+          "type": "string",
+          "pattern": "^n[0-9]{2}_[a-z_]+$"
+        }
+      },
+      "required": [
+        "id",
+        "vi",
+        "en",
+        "voiceRole",
+        "emotion",
+        "ctx",
+        "nl_intentional",
+        "estSec",
+        "speaker"
+      ],
+      "additionalProperties": false
+    },
+    "template": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "zone": {
+          "type": "string",
+          "enum": [
+            "K1",
+            "K2",
+            "K3",
+            "K4",
+            "K5",
+            "K6",
+            "K7",
+            "K8"
+          ]
+        },
+        "giver": {
+          "type": "string",
+          "pattern": "^n[0-9]{2}_[a-z_]+$"
+        },
+        "title": {
+          "type": "object",
+          "properties": {
+            "vi": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50
+            },
+            "en": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          "required": [
+            "vi",
+            "en"
+          ],
+          "additionalProperties": false
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "deliver",
+            "fetch",
+            "help",
+            "find",
+            "photo",
+            "carry",
+            "cook",
+            "repair",
+            "guide",
+            "fish",
+            "tidy",
+            "message"
+          ]
+        },
+        "hours": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 24
+            },
+            "to": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 24
+            }
+          },
+          "required": [
+            "from",
+            "to"
+          ],
+          "additionalProperties": false
+        },
+        "weather": {
+          "type": "string",
+          "enum": [
+            "nang",
+            "nong",
+            "mua",
+            "lanh",
+            "gio",
+            "suong_mu"
+          ]
+        },
+        "needsVehicle": {
+          "type": "boolean"
+        },
+        "estMin": {
+          "type": "number",
+          "minimum": 3,
+          "maximum": 8
+        },
+        "payMinutes": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 8
+        },
+        "rel": {
+          "const": 10
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/step"
+          },
+          "minItems": 1,
+          "maxItems": 4
+        },
+        "lines": {
+          "type": "object",
+          "properties": {
+            "offer": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/line"
+              },
+              "minItems": 1,
+              "maxItems": 2
+            },
+            "progress": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/line"
+              },
+              "minItems": 0,
+              "maxItems": 1
+            },
+            "done": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/line"
+              },
+              "minItems": 1,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "offer",
+            "progress",
+            "done"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "zone",
+        "giver",
+        "title",
+        "kind",
+        "needsVehicle",
+        "estMin",
+        "payMinutes",
+        "rel",
+        "steps",
+        "lines"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

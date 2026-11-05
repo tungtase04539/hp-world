@@ -1,0 +1,728 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n45_anh_dat",
+  "owner": "n45_anh_dat",
+  "zone": "K5",
+  "title": {
+    "vi": "Điểm đón có ánh đèn",
+    "en": "A Lit Pickup Point"
+  },
+  "premise": {
+    "vi": "Anh Đạt muốn tìm điểm hẹn rõ ràng cho khách taxi đêm ở khu ga.",
+    "en": "Đạt wants a clear meeting point for night taxi passengers around the station."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n45_anh_dat",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n45_anh_dat.s1",
+      "title": {
+        "vi": "Một góc chờ dễ nhận",
+        "en": "An Easy Place to Wait"
+      },
+      "place": {
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "kind": "station"
+      },
+      "hours": {
+        "from": 18,
+        "to": 21
+      },
+      "cast": [
+        "n45_anh_dat",
+        "n46_chi_hue"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s1.l01",
+            "vi": "Có khách xuống tàu tối, nhìn quanh khó thấy xe.",
+            "en": "Some passengers arriving at night have trouble spotting their taxi.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n45_anh_dat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s1.l02",
+            "vi": "Anh không muốn dừng chắn ngay trước cổng ga.",
+            "en": "I do not want to stop right in front of the station gate.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n45_anh_dat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s1.l03",
+            "vi": "Mình tìm điểm đón được phép và có đèn nhé.",
+            "en": "Let us find a permitted pickup point with a light.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n45_anh_dat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s1.l04",
+            "vi": "Chị Huệ thường chỉ khách trọ đi từ ga về đây.",
+            "en": "Huệ often directs her guests from the station to the guesthouse.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n45_anh_dat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s1.l05",
+            "vi": "Từ cửa nhà nghỉ nhìn thấy bên quầy sáng này.",
+            "en": "You can see this lit side near the counter from the guesthouse door.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s1.l06",
+            "vi": "Em chụp lối chờ, tránh mặt hành khách nhé.",
+            "en": "Could you photograph the waiting path without showing passengers’ faces?",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n45_anh_dat"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Lối chờ có đèn gần Ga Hải Phòng",
+              "en": "The lit waiting path near Ga Hải Phòng"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s1.l07",
+            "vi": "Ảnh cho thấy khách có chỗ đứng khỏi làn xe.",
+            "en": "The photo shows passengers can wait away from the vehicle lane.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n45_anh_dat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s1.l08",
+            "vi": "Chị Huệ, phía ấy có che cửa nhà nghỉ không?",
+            "en": "Huệ, does that side block your guesthouse door?",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n45_anh_dat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s1.l09",
+            "vi": "Không, nếu xe đón ở điểm cho phép phía ngoài.",
+            "en": "No, provided vehicles pick up at the permitted point outside.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s1.l10",
+            "vi": "Anh sẽ kiểm quy định điểm dừng trước mỗi lượt.",
+            "en": "I will check the stopping rules before each pickup.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n45_anh_dat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s1.l11",
+            "vi": "Em thử một ca taxi, mình xem hướng dẫn có rõ không.",
+            "en": "Take a taxi shift so we can see whether the directions are clear.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n45_anh_dat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s1.l12",
+            "vi": "Đang lái thì không xem điện thoại nhé.",
+            "en": "Do not check your phone while driving.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n45_anh_dat"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n45_anh_dat.s2",
+      "title": {
+        "vi": "Một lượt đón đêm",
+        "en": "A Night Pickup"
+      },
+      "place": {
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "kind": "station"
+      },
+      "hours": {
+        "from": 18,
+        "to": 21
+      },
+      "cast": [
+        "n45_anh_dat",
+        "n46_chi_hue"
+      ],
+      "playMin": 6,
+      "talkMin": 0.8,
+      "estMin": 6.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s2.l01",
+            "vi": "Kiểm đèn và phanh trước khi xe rời chỗ.",
+            "en": "Check the lights and brakes before the vehicle moves.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n45_anh_dat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s2.l02",
+            "vi": "Khách chờ phía trong, mình đến điểm dừng cho phép.",
+            "en": "The passenger waits inside while we go to the permitted stop.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n45_anh_dat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s2.l03",
+            "vi": "Cần xem tin nhắn thì dừng hẳn mới xem.",
+            "en": "If you need to check a message, stop completely first.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n45_anh_dat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s2.l04",
+            "vi": "Anh sẽ đợi ở lối an toàn cùng chị Huệ.",
+            "en": "I will wait on the safe path with Huệ.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n45_anh_dat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s2.l05",
+            "vi": "Em nhận lượt học việc theo hướng dẫn của ca.",
+            "en": "Take the apprentice shift and follow its instructions.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n45_anh_dat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s2.l06",
+            "vi": "Đi đều là được, không cần đuổi theo giờ tàu.",
+            "en": "Drive steadily. There is no need to race the train schedule.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n45_anh_dat"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "job",
+            "job": "taxi",
+            "rank": "hoc_viec"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K5",
+            "near": "Ga Hải Phòng"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s2.l07",
+            "vi": "Khách nhận ra điểm đón nhờ mốc đèn bên quầy.",
+            "en": "The passenger recognised the pickup point by the light near the counter.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n45_anh_dat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s2.l08",
+            "vi": "Đường vào nhà nghỉ của chị vẫn thông.",
+            "en": "The way into my guesthouse stayed clear.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s2.l09",
+            "vi": "Thế thì lời chỉ dẫn này dùng được rồi.",
+            "en": "Then these directions should work.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n45_anh_dat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s2.l10",
+            "vi": "Anh sẽ nói cả chỗ chờ lẫn chỗ xe dừng.",
+            "en": "I will describe both where to wait and where the vehicle stops.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n45_anh_dat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s2.l11",
+            "vi": "Nếu điểm dừng kín, phải chọn chỗ hợp lệ khác.",
+            "en": "If the stop is full, we must choose another permitted place.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n45_anh_dat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s2.l12",
+            "vi": "Mình xem lại ảnh trước khi anh ghi chú nhé.",
+            "en": "Let us look at the picture before I make a note.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n45_anh_dat"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n45_anh_dat.s3",
+      "title": {
+        "vi": "Một lời chỉ đủ rõ",
+        "en": "Directions That Are Clear Enough"
+      },
+      "place": {
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "kind": "station"
+      },
+      "hours": {
+        "from": 18,
+        "to": 21
+      },
+      "cast": [
+        "n45_anh_dat"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s3.l01",
+            "vi": "Em mở ảnh khu chờ cho anh xem lại.",
+            "en": "Please open the waiting-area photo for me.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n45_anh_dat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s3.l02",
+            "vi": "Anh chỉ giữ ảnh lối đi, không giữ mặt hay tên khách.",
+            "en": "I will keep a picture of the path, not a passenger’s face or name.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n45_anh_dat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s3.l03",
+            "vi": "Chị Huệ nói khách trọ cũng hay hỏi mốc gần ga.",
+            "en": "Huệ says her guests often ask for a landmark near the station too.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n45_anh_dat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s3.l04",
+            "vi": "Anh sẽ gửi lời chỉ ngắn khi xe đã dừng an toàn.",
+            "en": "I will send brief directions once the vehicle is safely stopped.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n45_anh_dat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s3.l05",
+            "vi": "Không phải ai xuống tàu cũng quen con đường này.",
+            "en": "Not everyone arriving by train knows this street.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n45_anh_dat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s3.l06",
+            "vi": "Có chỗ sáng để chờ thì ai cũng đỡ phải tìm vội.",
+            "en": "A lit waiting place means nobody has to search in a hurry.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n45_anh_dat"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "anh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n45_anh_dat"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K5",
+            "near": "Ga Hải Phòng"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s3.l07",
+            "vi": "Lần tới anh sẽ hẹn theo mốc vừa kiểm tra.",
+            "en": "Next time I will use the landmark we checked.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n45_anh_dat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s3.l08",
+            "vi": "Chị Huệ cũng có thể chỉ khách đi theo lối này.",
+            "en": "Huệ can also direct guests along this path.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n45_anh_dat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s3.l09",
+            "vi": "Nếu đèn tắt, anh chọn điểm sáng hợp lệ khác.",
+            "en": "If the light is off, I will choose another lit, permitted point.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n45_anh_dat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s3.l10",
+            "vi": "Cảm ơn em đã thử lượt đón không vội.",
+            "en": "Thank you for trying the pickup without rushing.",
+            "voiceRole": "m_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n45_anh_dat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n45_anh_dat.s3.l11",
+            "vi": "Chạy đêm mà cả người đón lẫn khách yên tâm là tốt.",
+            "en": "A night shift is better when both driver and passenger feel at ease.",
+            "voiceRole": "m_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n45_anh_dat"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n45_anh_dat",
+        "delta": 10
+      }
+    ]
+  },
+  "estMin": 14.5,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1519,
+    "estSec": 101,
+    "writtenBy": "G13c"
+  }
+}

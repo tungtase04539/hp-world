@@ -1,0 +1,732 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n47_kien",
+  "owner": "n47_kien",
+  "zone": "K5",
+  "title": {
+    "vi": "Đĩa trong chiếc hộp mỏng",
+    "en": "A Record in a Thin Case"
+  },
+  "premise": {
+    "vi": "Kiên muốn chọn một cách giữ nhịp tập ở Nhà Kèn và tìm thấy chiếc đĩa cũ của mình.",
+    "en": "Kiên wants a way to remember a practice rhythm at Nhà Kèn and finds an old record of his own."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n47_kien",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n47_kien.s1",
+      "title": {
+        "vi": "Chiếc hộp chưa có chỗ",
+        "en": "A Case Without a Home"
+      },
+      "place": {
+        "zone": "K5",
+        "near": "Nhà Kèn",
+        "kind": "landmark"
+      },
+      "hours": {
+        "from": 17,
+        "to": 21
+      },
+      "cast": [
+        "n47_kien",
+        "n04_chi_mai"
+      ],
+      "playMin": 3,
+      "talkMin": 1,
+      "estMin": 4,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s1.l01",
+            "vi": "Mình tìm thấy chiếc đĩa cũ trong hộp đồ tập.",
+            "en": "I found an old record in my practice box.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n47_kien"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s1.l02",
+            "vi": "Đây là bản ghi nhạc không lời do nhóm mình tự chơi.",
+            "en": "It is an instrumental recording my group made ourselves.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n47_kien"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s1.l03",
+            "vi": "Mình không viết lời hát hay chép giai điệu ra đây đâu.",
+            "en": "I will not write any lyrics or copy a melody here.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n47_kien"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s1.l04",
+            "vi": "Chị Mai ghé nghe thử, mình nhờ chị giữ hộ vỏ.",
+            "en": "Mai stopped by to listen, so I asked her to hold the sleeve.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n47_kien"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s1.l05",
+            "vi": "Vỏ mỏng thế này thì em nên để tránh vật nặng.",
+            "en": "With such a thin sleeve, keep it away from heavy things.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s1.l06",
+            "vi": "Bạn chụp chiếc hộp đặt trên ghế cho mình xem nhé.",
+            "en": "Could you photograph the case on the bench for me?",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n47_kien"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Hộp đĩa trên ghế cạnh Nhà Kèn",
+              "en": "A record case on the bench beside Nhà Kèn"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s1.l07",
+            "vi": "Góc ghế này bị nắng chiếu, mình chuyển vào chỗ mát.",
+            "en": "This corner of the bench gets sun. I will move it into the shade.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n47_kien"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s1.l08",
+            "vi": "Đĩa cũ làm mình nhớ buổi tập khi cả nhóm chưa đều nhịp.",
+            "en": "The old record reminds me of a rehearsal when our group was not in time yet.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n47_kien"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s1.l09",
+            "vi": "Nghe lại để nhớ cách tập, không phải để chê nhau.",
+            "en": "Listen back to remember how you practised, not to criticise each other.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s1.l10",
+            "vi": "Ừ, mình muốn giữ cái cảm giác mọi người chịu chờ nhau.",
+            "en": "Yes. I want to remember how everyone waited for one another.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n47_kien"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s1.l11",
+            "vi": "Bạn chơi thử cùng mình một lượt ở Nhà Kèn nhé.",
+            "en": "Would you play a practice set with me at Nhà Kèn?",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n47_kien"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s1.l12",
+            "vi": "Mình đứng gọn, không chắn lối đi của khách.",
+            "en": "We will stand neatly and keep the path clear.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n47_kien"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n47_kien.s2",
+      "title": {
+        "vi": "Để người sau bắt nhịp",
+        "en": "Letting the Next Player Join"
+      },
+      "place": {
+        "zone": "K5",
+        "near": "Nhà Kèn",
+        "kind": "landmark"
+      },
+      "hours": {
+        "from": 17,
+        "to": 21
+      },
+      "cast": [
+        "n47_kien",
+        "n04_chi_mai"
+      ],
+      "playMin": 6,
+      "talkMin": 0.9,
+      "estMin": 6.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s2.l01",
+            "vi": "Mình thử chừa một khoảng trước lượt tiếp theo.",
+            "en": "Let us leave a little space before the next turn.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n47_kien"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s2.l02",
+            "vi": "Ai vào chậm thì cả nhóm nghe nhau rồi điều chỉnh.",
+            "en": "If someone comes in late, the group can listen and adjust.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n47_kien"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s2.l03",
+            "vi": "Chị Mai đứng bên ngoài xem mình có chắn đường không.",
+            "en": "Mai will stand outside and check that we are not blocking the path.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n47_kien"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s2.l04",
+            "vi": "Mọi người đi được, cứ giữ chỗ gọn như thế.",
+            "en": "People can pass. Keep your space tidy like that.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s2.l05",
+            "vi": "Bạn nhận một ca nghệ sĩ, mình tập cùng nhé.",
+            "en": "Take a street-artist shift and I will practise with you.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n47_kien"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s2.l06",
+            "vi": "Không cần chơi to để lấp khoảng ngừng.",
+            "en": "There is no need to play loudly to fill a pause.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n47_kien"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "job",
+            "job": "nghe_si",
+            "rank": "hoc_viec"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K5",
+            "near": "Nhà Kèn"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s2.l07",
+            "vi": "Đoạn nghỉ giúp mình nghe rõ lượt của bạn.",
+            "en": "The pause helped me hear your turn clearly.",
+            "voiceRole": "m_young",
+            "emotion": "cheerful",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n47_kien"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s2.l08",
+            "vi": "Mình thường sợ im một chút thì khán giả bỏ đi.",
+            "en": "I used to worry listeners would leave if we paused.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n47_kien"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s2.l09",
+            "vi": "Để người chơi kịp nghe nhau còn quan trọng hơn vội.",
+            "en": "Giving players time to hear each other matters more than rushing.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s2.l10",
+            "vi": "Mình sẽ ghi chú khoảng nghỉ bằng lời của mình.",
+            "en": "I will describe the pause in my own practice notes.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n47_kien"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s2.l11",
+            "vi": "Chiếc đĩa vẫn nằm trong hộp, không bị nắng chiếu.",
+            "en": "The record stayed in its case, out of the sun.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n47_kien"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s2.l12",
+            "vi": "Bạn cùng mình cất nó vào chỗ khô nhé.",
+            "en": "Help me put it somewhere dry.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n47_kien"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n47_kien.s3",
+      "title": {
+        "vi": "Một bản ghi được trao",
+        "en": "A Recording Given Freely"
+      },
+      "place": {
+        "zone": "K5",
+        "near": "Nhà Kèn",
+        "kind": "landmark"
+      },
+      "hours": {
+        "from": 17,
+        "to": 21
+      },
+      "cast": [
+        "n47_kien"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s3.l01",
+            "vi": "Mình đã hỏi những người cùng ghi bản nhạc này.",
+            "en": "I asked the other people who made this recording.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n47_kien"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s3.l02",
+            "vi": "Cả nhóm đồng ý để mình tặng bạn chiếc đĩa.",
+            "en": "The whole group agreed that I could give you the record.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n47_kien"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s3.l03",
+            "vi": "Mỗi người còn giữ bản ghi riêng của nhóm.",
+            "en": "Each of us still has our own copy of the group recording.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n47_kien"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s3.l04",
+            "vi": "Bạn mở ảnh chiếc hộp để mình nhớ cách đặt nhé.",
+            "en": "Open the photo of the case so I can remember how it was stored.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n47_kien"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s3.l05",
+            "vi": "Mình sẽ dùng hộp cứng hơn cho đồ tập còn lại.",
+            "en": "I will use a sturdier case for the rest of my practice gear.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n47_kien"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s3.l06",
+            "vi": "Đĩa này để trong Sổ, không cần phát nhạc ở phố.",
+            "en": "Keep this record in your journal; there is no need to play music in the street.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n47_kien"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "anh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n47_kien"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K5",
+            "near": "Nhà Kèn"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s3.l07",
+            "vi": "Mình gửi bạn chiếc đĩa như lời cảm ơn buổi tập.",
+            "en": "Please keep the record as thanks for practising with me.",
+            "voiceRole": "m_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n47_kien"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s3.l08",
+            "vi": "Chị Mai đã giúp mình tìm chỗ đứng gọn cho buổi sau.",
+            "en": "Mai helped me find a tidy place to stand next time.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n47_kien"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s3.l09",
+            "vi": "Mình sẽ chừa khoảng để người mới bắt nhịp cùng.",
+            "en": "I will leave space for newcomers to find the rhythm.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n47_kien"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s3.l10",
+            "vi": "Không cần ai phải giống hệt bản ghi cũ.",
+            "en": "Nobody has to sound exactly like the old recording.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n47_kien"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n47_kien.s3.l11",
+            "vi": "Có bạn chơi cùng, mình bớt ngại những khoảng im.",
+            "en": "Playing with you made me less afraid of the quiet moments.",
+            "voiceRole": "m_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n47_kien"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n47_kien",
+        "delta": 10
+      },
+      {
+        "kind": "item",
+        "id": "r24_dia_than_cu"
+      }
+    ]
+  },
+  "estMin": 14.7,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1625,
+    "estSec": 108.6,
+    "writtenBy": "G13c"
+  }
+}

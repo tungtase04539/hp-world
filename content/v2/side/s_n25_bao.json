@@ -1,0 +1,721 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n25_bao",
+  "owner": "n25_bao",
+  "zone": "K3",
+  "title": {
+    "vi": "Lượt câu trước sáng",
+    "en": "Fishing Before Daybreak"
+  },
+  "premise": {
+    "vi": "Bảo rủ bạn ra sông Tam Bạc khi trời còn tối và muốn tìm một chỗ câu cùng nhau.",
+    "en": "Bảo invites you to sông Tam Bạc before dawn and wants to find a place to fish together."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n25_bao",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n25_bao.s1",
+      "title": {
+        "vi": "Chỗ đứng trên bờ",
+        "en": "A Place on the Bank"
+      },
+      "place": {
+        "zone": "K3",
+        "near": "sông Tam Bạc",
+        "kind": "river"
+      },
+      "hours": {
+        "from": 4,
+        "to": 6
+      },
+      "cast": [
+        "n25_bao",
+        "n22_chu_loc"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s1.l01",
+            "vi": "Mình hẹn bạn lúc trời còn tối, lát nữa phải về phụ sạp.",
+            "en": "I asked you to meet while it is still dark; I have to help at the stall later.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s1.l02",
+            "vi": "Mình muốn thử câu cùng người khác thay vì ngồi một mình.",
+            "en": "I want to try fishing with someone instead of sitting alone.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s1.l03",
+            "vi": "Chú Lộc bảo cứ tìm chỗ đứng chắc trước.",
+            "en": "Lộc says we should find firm footing first.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s1.l04",
+            "vi": "Đúng, nhìn bờ rồi mới tính chỗ thả cần.",
+            "en": "Right. Check the bank before choosing where to cast.",
+            "voiceRole": "m_middle",
+            "emotion": "calm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n22_chu_loc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s1.l05",
+            "vi": "Đèn ở lối đi đủ sáng, mình không xuống sát nước.",
+            "en": "The path light is bright enough. We will not go down close to the water.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s1.l06",
+            "vi": "Bạn nhìn giúp mình khoảng cách giữa hai chỗ nhé.",
+            "en": "Could you help me check the space between our two places?",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K3",
+            "near": "sông Tam Bạc"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n22_chu_loc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s1.l07",
+            "vi": "Hai người cách nhau thế này thì đưa cần không vướng.",
+            "en": "With this space between us, our rods will not get tangled.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s1.l08",
+            "vi": "Giữ lối đi cho người khác nữa.",
+            "en": "Leave the path clear for other people too.",
+            "voiceRole": "m_middle",
+            "emotion": "calm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2,
+            "speaker": "n22_chu_loc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s1.l09",
+            "vi": "Ừ, mình để túi đồ vào phía trong.",
+            "en": "Right. I will put the gear bag farther in.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.2,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s1.l10",
+            "vi": "Bạn chưa có cần thì dùng đồ thuê cũng được.",
+            "en": "If you do not have a rod, rented gear is fine.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s1.l11",
+            "vi": "Mình không cần thi xem ai câu được trước.",
+            "en": "We do not need to compete to see who catches something first.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s1.l12",
+            "vi": "Chỉ cần ngồi cùng một lượt rồi nói chuyện.",
+            "en": "We can just sit for a turn and talk.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n25_bao"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n25_bao.s2",
+      "title": {
+        "vi": "Một lượt trên sông",
+        "en": "A Turn at the River"
+      },
+      "place": {
+        "zone": "K3",
+        "near": "sông Tam Bạc",
+        "kind": "river"
+      },
+      "hours": {
+        "from": 4,
+        "to": 7
+      },
+      "cast": [
+        "n25_bao",
+        "n22_chu_loc"
+      ],
+      "playMin": 6,
+      "talkMin": 0.8,
+      "estMin": 6.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s2.l01",
+            "vi": "Mình kiểm tra dây câu trước khi đưa cần ra.",
+            "en": "I will check the line before moving the rod out.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s2.l02",
+            "vi": "Đứng trên phần bờ khô, không bước xuống nước.",
+            "en": "Stay on the dry bank; do not step into the water.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s2.l03",
+            "vi": "Chú Lộc sẽ chỉ mình cách giữ khoảng trống.",
+            "en": "Lộc will show us how to leave enough room.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s2.l04",
+            "vi": "Đợi người cạnh mình hạ cần rồi hãy xoay.",
+            "en": "Wait until the person beside you lowers their rod before turning.",
+            "voiceRole": "m_middle",
+            "emotion": "calm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n22_chu_loc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s2.l05",
+            "vi": "Bạn thử câu một lượt, rồi nhận ca nghề sông nhé.",
+            "en": "Try fishing for a turn, then take a river-fishing shift.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s2.l06",
+            "vi": "Mình sẽ xếp gọn đồ ở bờ trong lúc bạn làm.",
+            "en": "I will keep the gear tidy on the bank while you work.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "fish",
+            "count": 1
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "job",
+            "job": "ngu_dan_song",
+            "rank": "hoc_viec"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s2.l07",
+            "vi": "Cần không vướng nhau, chỗ này ổn thật.",
+            "en": "The rods did not get tangled. This spot works well.",
+            "voiceRole": "m_young",
+            "emotion": "cheerful",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s2.l08",
+            "vi": "Trời bắt đầu sáng, mặt nước nhìn rõ hơn rồi.",
+            "en": "Daylight is starting to make the water easier to see.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s2.l09",
+            "vi": "Thu dây gọn trước khi rời chỗ.",
+            "en": "Wind up the line neatly before leaving.",
+            "voiceRole": "m_middle",
+            "emotion": "calm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2,
+            "speaker": "n22_chu_loc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s2.l10",
+            "vi": "Chú Lộc nói ít mà để ý kỹ ghê.",
+            "en": "Lộc says little, but he notices everything.",
+            "voiceRole": "m_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s2.l11",
+            "vi": "Mình từng tưởng đi câu phải có chuyện để kể suốt.",
+            "en": "I used to think we had to keep talking the whole time.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s2.l12",
+            "vi": "Ngồi yên một chút cũng thấy dễ chịu nhỉ.",
+            "en": "Sitting quietly for a while feels good too.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n25_bao"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n25_bao.s3",
+      "title": {
+        "vi": "Hẹn lúc sạp vãn",
+        "en": "A Plan After the Stall"
+      },
+      "place": {
+        "zone": "K3",
+        "near": "sông Tam Bạc",
+        "kind": "river"
+      },
+      "hours": {
+        "from": 4,
+        "to": 10
+      },
+      "cast": [
+        "n25_bao",
+        "n22_chu_loc"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s3.l01",
+            "vi": "Mình sắp phải quay về phụ sạp cá rồi.",
+            "en": "I need to get back to help at the fish stall soon.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s3.l02",
+            "vi": "Trước khi đi, chụp bờ sông từ lối an toàn nhé.",
+            "en": "Before we go, let us photograph the riverbank from the safe path.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s3.l03",
+            "vi": "Mình muốn nhớ chỗ hai người ngồi không chắn đường.",
+            "en": "I want to remember where we sat without blocking the path.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s3.l04",
+            "vi": "Cháu chụp mặt sông thôi, khỏi chụp người lạ.",
+            "en": "Photograph the river; there is no need to include strangers.",
+            "voiceRole": "m_middle",
+            "emotion": "calm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n22_chu_loc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s3.l05",
+            "vi": "Bạn giúp mình kiểm lại túi đồ một lượt.",
+            "en": "Could you help me check the gear bag once more?",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s3.l06",
+            "vi": "Dây thừa và mồi gói lại, không để trên bờ.",
+            "en": "We will pack away the spare line and bait, not leave them on the bank.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Bờ sông Tam Bạc từ lối đi",
+              "en": "The bank of sông Tam Bạc from the path"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n25_bao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s3.l07",
+            "vi": "Gọn rồi, người đến sau vẫn có đường đi.",
+            "en": "All tidy. The next people will still have a clear path.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s3.l08",
+            "vi": "Mình sẽ để riêng khoảng thời gian câu trước khi mở sạp.",
+            "en": "I will set aside some fishing time before helping at the stall.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s3.l09",
+            "vi": "Bạn rảnh thì mình lại ngồi chỗ sáng đèn này.",
+            "en": "When you are free, we can sit at this lit spot again.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s3.l10",
+            "vi": "Cảm ơn chú Lộc đã chỉ cách chọn bờ chắc.",
+            "en": "Thanks, Lộc, for showing us how to choose firm ground.",
+            "voiceRole": "m_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n25_bao"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n25_bao.s3.l11",
+            "vi": "Và cảm ơn bạn đã dậy sớm đi cùng mình.",
+            "en": "And thank you for getting up early to come with me.",
+            "voiceRole": "m_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n25_bao"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n25_bao",
+        "delta": 10
+      }
+    ]
+  },
+  "estMin": 14.5,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1491,
+    "estSec": 99.5,
+    "writtenBy": "G13c"
+  }
+}

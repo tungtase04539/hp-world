@@ -1,0 +1,735 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n15_ong_son",
+  "owner": "n15_ong_son",
+  "zone": "K2",
+  "title": {
+    "vi": "Chiếc đồng hồ chưa ra phố",
+    "en": "The Watch That Stayed Inside"
+  },
+  "premise": {
+    "vi": "Ông Sơn muốn sửa lại một chiếc đồng hồ của mình, nhưng cứ để nó nằm sau những món khách gửi.",
+    "en": "Sơn wants to mend a watch of his own, but it keeps getting put behind his customers’ repairs."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n15_ong_son",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n15_ong_son.s1",
+      "title": {
+        "vi": "Dưới tấm khăn mềm",
+        "en": "Under a Soft Cloth"
+      },
+      "place": {
+        "zone": "K2",
+        "near": "phố Hoàng Văn Thụ",
+        "kind": "work"
+      },
+      "hours": {
+        "from": 9,
+        "to": 17
+      },
+      "cast": [
+        "n15_ong_son",
+        "n20_ba_quynh"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s1.l01",
+            "vi": "Đồng hồ của khách xếp bên trái, cháu đừng đụng vào.",
+            "en": "The customers’ watches are on the left. Please do not touch them.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n15_ong_son"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s1.l02",
+            "vi": "Chiếc quả quýt dưới khăn kia là của ông.",
+            "en": "The pocket watch under that cloth is mine.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n15_ong_son"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s1.l03",
+            "vi": "Ông định lau và chỉnh lại từ lâu mà chưa làm.",
+            "en": "I have meant to clean and adjust it for a long time.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n15_ong_son"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s1.l04",
+            "vi": "Bà Quỳnh ghé đúng lúc ông vừa mở hộp.",
+            "en": "Quỳnh stopped by just as I opened the box.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n15_ong_son"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s1.l05",
+            "vi": "Ông cứ nhận đồ của người khác trước, rồi quên phần mình.",
+            "en": "You always take care of other people’s things first and forget your own.",
+            "voiceRole": "f_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s1.l06",
+            "vi": "Cháu chụp mặt số giúp ông trước khi ông tháo nhé.",
+            "en": "Could you photograph the dial before I take it apart?",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n15_ong_son"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Mặt đồng hồ quả quýt trên khăn",
+              "en": "The pocket-watch face on a cloth"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s1.l07",
+            "vi": "Ảnh rõ vết xước nhỏ ở cạnh số rồi.",
+            "en": "The photo shows the little scratch beside the numbers.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n15_ong_son"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s1.l08",
+            "vi": "Vết ấy do ông đặt đồng hồ xuống bàn mà quên lót.",
+            "en": "I made that scratch by setting it on the table without a cloth.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n15_ong_son"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s1.l09",
+            "vi": "Đừng cố xoá hết, để lại cũng nhận ra chiếc của ông.",
+            "en": "You need not erase every mark. It helps you recognise your watch.",
+            "voiceRole": "f_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s1.l10",
+            "vi": "Ừ, ông chỉ cần kim chạy đều và nắp đóng chắc.",
+            "en": "True. I only need the hands to run steadily and the lid to close.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n15_ong_son"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s1.l11",
+            "vi": "Để ông tự làm phần máy, cháu đứng phía ngoài bàn nhé.",
+            "en": "I will handle the mechanism. Please stay on the other side of the bench.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n15_ong_son"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s1.l12",
+            "vi": "Lát nữa cháu xem giúp ông ánh sáng ở cửa có đủ không.",
+            "en": "Afterwards, could you check whether the light by the door is good enough?",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n15_ong_son"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n15_ong_son.s2",
+      "title": {
+        "vi": "Xem rõ từng nét",
+        "en": "Seeing the Small Marks"
+      },
+      "place": {
+        "zone": "K2",
+        "near": "phố Hoàng Văn Thụ",
+        "kind": "street"
+      },
+      "hours": {
+        "from": 9,
+        "to": 17
+      },
+      "cast": [
+        "n15_ong_son",
+        "n20_ba_quynh"
+      ],
+      "playMin": 3.5,
+      "talkMin": 0.9,
+      "estMin": 4.4,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s2.l01",
+            "vi": "Ông đặt tấm bìa trắng cạnh cửa, nhìn mặt số rõ hơn.",
+            "en": "I put a white card by the door so the dial is easier to see.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n15_ong_son"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s2.l02",
+            "vi": "Chỗ này vẫn chừa lối cho người đi bộ.",
+            "en": "There is still room here for people to pass.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n15_ong_son"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s2.l03",
+            "vi": "Nắp đồng hồ còn giữ được chốt, may quá.",
+            "en": "The watch lid can still hold its clasp. That is a relief.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n15_ong_son"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s2.l04",
+            "vi": "Bà đưa khăn, ông lau phần vỏ bên ngoài thôi.",
+            "en": "Here is the cloth. Just wipe the outside of the case.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s2.l05",
+            "vi": "Cháu chụp lại mặt số dưới ánh sáng này nhé.",
+            "en": "Could you take another picture of the dial in this light?",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n15_ong_son"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s2.l06",
+            "vi": "Ông muốn so với ảnh lúc chưa lau.",
+            "en": "I want to compare it with the photograph from before.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.2,
+            "speaker": "n15_ong_son"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K2",
+            "near": "phố Hoàng Văn Thụ"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Mặt số dưới ánh sáng cửa tiệm",
+              "en": "The watch dial in the light by the shop door"
+            }
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s2.l07",
+            "vi": "Chữ số đã nhìn rõ mà vết xước vẫn còn.",
+            "en": "The numbers are clear now, and the scratch is still there.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n15_ong_son"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s2.l08",
+            "vi": "Có gì phải giấu đâu, nó theo ông nhiều năm rồi.",
+            "en": "There is no need to hide it. It has been with you for years.",
+            "voiceRole": "f_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s2.l09",
+            "vi": "Ông từng mang đồng hồ theo để nhớ giờ đóng cửa.",
+            "en": "I used to carry the watch to remember when to close the shop.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n15_ong_son"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s2.l10",
+            "vi": "Sau này có đồng hồ trên tường nên ông cất nó đi.",
+            "en": "Later I had a clock on the wall, so I put it away.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n15_ong_son"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s2.l11",
+            "vi": "Cất lâu quá, ông quên mất cảm giác cầm nó.",
+            "en": "I put it away so long that I forgot what it felt like to hold.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n15_ong_son"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s2.l12",
+            "vi": "Để ông đóng nắp rồi cùng xem lại hai bức ảnh.",
+            "en": "Let me close the lid, then we can look at both photos.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n15_ong_son"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n15_ong_son.s3",
+      "title": {
+        "vi": "Một chiếc đi tiếp",
+        "en": "A Watch Goes Out Again"
+      },
+      "place": {
+        "zone": "K2",
+        "near": "phố Hoàng Văn Thụ",
+        "kind": "work"
+      },
+      "hours": {
+        "from": 9,
+        "to": 17
+      },
+      "cast": [
+        "n15_ong_son",
+        "n20_ba_quynh"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s3.l01",
+            "vi": "Cháu mở album cho ông so hai tấm ảnh nhé.",
+            "en": "Could you open the album so I can compare the two pictures?",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n15_ong_son"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s3.l02",
+            "vi": "Bên trong ông đã chỉnh lại, giờ kim chạy đều.",
+            "en": "I have adjusted the inside, and the hands are running steadily.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n15_ong_son"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s3.l03",
+            "vi": "Ông Sơn, nắp mở nhẹ thế là được rồi.",
+            "en": "Sơn, the lid opens smoothly now.",
+            "voiceRole": "f_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s3.l04",
+            "vi": "Ông không cần thêm một chiếc đồng hồ nằm trên kệ.",
+            "en": "I do not need another watch sitting on the shelf.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n15_ong_son"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s3.l05",
+            "vi": "Ông muốn nó được mang ra ngoài, thấy phố lại.",
+            "en": "I would like it to go outside and see the streets again.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n15_ong_son"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s3.l06",
+            "vi": "Cháu cầm thử, cầm ở mép vỏ cho chắc.",
+            "en": "Try holding it securely by the edge of the case.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n15_ong_son"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "anh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n15_ong_son"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K2",
+            "near": "phố Hoàng Văn Thụ"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s3.l07",
+            "vi": "Nếu cháu thích, ông tặng chiếc này cho cháu.",
+            "en": "If you would like it, I want you to have this watch.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n15_ong_son"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s3.l08",
+            "vi": "Đây là đồng hồ riêng của ông, không phải đồ khách gửi.",
+            "en": "It is my own watch, not one a customer left for repair.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n15_ong_son"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s3.l09",
+            "vi": "Ông giữ ảnh mặt số làm dấu nhớ cũng đủ rồi.",
+            "en": "Keeping the photo of its face is enough of a reminder for me.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n15_ong_son"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s3.l10",
+            "vi": "Từ nay ông sẽ dành chỗ trên bàn cho đồ của mình nữa.",
+            "en": "From now on I will make room on the bench for my own things too.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n15_ong_son"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n15_ong_son.s3.l11",
+            "vi": "Cảm ơn cháu đã giúp ông nhìn kỹ lại.",
+            "en": "Thank you for helping me take another look.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n15_ong_son"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n15_ong_son",
+        "delta": 10
+      },
+      {
+        "kind": "item",
+        "id": "r03_dong_ho_qua_quyt"
+      }
+    ]
+  },
+  "estMin": 12.1,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1557,
+    "estSec": 103.8,
+    "writtenBy": "G13c"
+  }
+}

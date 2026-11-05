@@ -1,0 +1,726 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n31_bac_hai",
+  "owner": "n31_bac_hai",
+  "zone": "K4",
+  "title": {
+    "vi": "Một chuyến đò dễ tìm",
+    "en": "A Ferry That Is Easy to Find"
+  },
+  "premise": {
+    "vi": "Bác Hải muốn người mới đến bến biết chờ đò ở đâu mà không đứng sát mép nước.",
+    "en": "Hải wants newcomers to know where to wait for the ferry without crowding the water’s edge."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n31_bac_hai",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n31_bac_hai.s1",
+      "title": {
+        "vi": "Khách hỏi chỗ chờ",
+        "en": "A Passenger Asks Where to Wait"
+      },
+      "place": {
+        "zone": "K4",
+        "near": "bến đò",
+        "kind": "transit"
+      },
+      "hours": {
+        "from": 15,
+        "to": 16
+      },
+      "cast": [
+        "n31_bac_hai",
+        "n38_ngoc"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s1.l01",
+            "vi": "Có người mới đến bến cứ hỏi bác đứng chờ chỗ nào.",
+            "en": "New passengers keep asking me where to wait at the landing.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s1.l02",
+            "vi": "Bác chỉ bằng tay, nhưng lúc đông khó nhìn thấy.",
+            "en": "I point the way, but it is hard to see when it is busy.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s1.l03",
+            "vi": "Bác muốn chọn một mốc rõ trên lối dành cho khách.",
+            "en": "I want to choose a clear landmark on the passenger path.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s1.l04",
+            "vi": "Ngọc đang chụp ảnh bên bờ, bác nhờ nhìn giúp.",
+            "en": "Ngọc is taking photographs on shore, so I asked her to look.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s1.l05",
+            "vi": "Từ phía trong, chiếc ghế chờ này dễ nhận ra.",
+            "en": "From farther inside, this waiting bench is easy to recognise.",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s1.l06",
+            "vi": "Cháu chụp ghế và lối vào cho bác xem nhé.",
+            "en": "Could you photograph the bench and entrance for me?",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Ghế chờ và lối vào bến đò",
+              "en": "The waiting bench and entrance at the ferry landing"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n38_ngoc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s1.l07",
+            "vi": "Ảnh thấy ghế nhưng không thấy rõ lối rẽ.",
+            "en": "The picture shows the bench, but not the turn clearly.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s1.l08",
+            "vi": "Cháu đứng xa vào phía trong thêm sẽ thấy cả hai.",
+            "en": "If you stand farther inside, you can see both.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s1.l09",
+            "vi": "Mình không cần ra mép bến để chụp đâu.",
+            "en": "We do not need to go near the edge to take the picture.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s1.l10",
+            "vi": "Bác muốn thử chỉ đường như với người đến lần đầu.",
+            "en": "I want to try giving directions as if to a first-time visitor.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s1.l11",
+            "vi": "Cháu đi từ lối vào đến ghế chờ giúp bác nhé.",
+            "en": "Could you walk from the entrance to the waiting bench?",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s1.l12",
+            "vi": "Đò đến thì cứ chờ người lái báo lên.",
+            "en": "When the ferry arrives, wait for the operator to say it is time to board.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n31_bac_hai"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n31_bac_hai.s2",
+      "title": {
+        "vi": "Đi theo lối khách",
+        "en": "Following the Passenger Path"
+      },
+      "place": {
+        "zone": "K4",
+        "near": "bến đò",
+        "kind": "transit"
+      },
+      "hours": {
+        "from": 8,
+        "to": 18
+      },
+      "cast": [
+        "n31_bac_hai"
+      ],
+      "playMin": 5,
+      "talkMin": 0.9,
+      "estMin": 5.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s2.l01",
+            "vi": "Từ đây nhìn thấy ghế chờ sau lối rẽ rồi.",
+            "en": "From here you can see the waiting bench after the turn.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s2.l02",
+            "vi": "Bác sẽ nói mốc này trước, không bảo khách tự tìm.",
+            "en": "I will mention that landmark first instead of telling people to find it themselves.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s2.l03",
+            "vi": "Ngọc đã chụp lối này từ phía trong hàng chờ.",
+            "en": "Ngọc photographed this path from inside the waiting area earlier.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s2.l04",
+            "vi": "Bác giữ tấm ảnh đó để xem lại sau chuyến đò.",
+            "en": "I will keep that photo to review after the ferry trip.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s2.l05",
+            "vi": "Cháu thử đi một chuyến đò bình thường với bác.",
+            "en": "Please take an ordinary ferry trip with me.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s2.l06",
+            "vi": "Mặc đồ nổi theo hướng dẫn và ngồi yên khi đò chạy.",
+            "en": "Use the flotation equipment as instructed and stay seated while we travel.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K4",
+            "near": "bến đò"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "ride",
+            "what": "ferry"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s2.l07",
+            "vi": "Chuyến vừa rồi khách có đủ chỗ chờ trên bờ.",
+            "en": "On that trip, passengers had enough room to wait on shore.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s2.l08",
+            "vi": "Lúc xuống cũng đợi đò cập hẳn mới bước.",
+            "en": "They waited until the ferry was fully alongside before getting off too.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s2.l09",
+            "vi": "Bác thấy chỉ ghế chờ trước là mọi người hiểu nhanh.",
+            "en": "I noticed people understood quickly when I mentioned the bench first.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s2.l10",
+            "vi": "Nhờ thế bác không phải nhắc khách đứng lùi nhiều lần.",
+            "en": "That meant I did not have to remind passengers to stand back as often.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s2.l11",
+            "vi": "Ừ, lời chỉ rõ giúp bác rảnh tay trông bến.",
+            "en": "Yes. Clear directions leave me free to watch the landing.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s2.l12",
+            "vi": "Mình xem lại ảnh trước khi bác ghi mốc nhé.",
+            "en": "Let us look at the photo before I note the landmark.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n31_bac_hai"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n31_bac_hai.s3",
+      "title": {
+        "vi": "Một mốc dễ nhớ",
+        "en": "An Easy Landmark"
+      },
+      "place": {
+        "zone": "K4",
+        "near": "bến đò",
+        "kind": "transit"
+      },
+      "hours": {
+        "from": 8,
+        "to": 16
+      },
+      "cast": [
+        "n31_bac_hai"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s3.l01",
+            "vi": "Ảnh lối vào lần này thấy cả ghế và ngã rẽ.",
+            "en": "This entrance photo shows both the bench and the turn.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s3.l02",
+            "vi": "Cháu mở album cho bác đối chiếu hai tấm nhé.",
+            "en": "Please open the album so I can compare the two pictures.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s3.l03",
+            "vi": "Bác sẽ ghi lời chỉ thật ngắn để nhớ.",
+            "en": "I will write down short directions to remember them.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s3.l04",
+            "vi": "Không cần ghi gì về chuyến riêng của khách.",
+            "en": "There is no need to record any passenger’s private journey.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s3.l05",
+            "vi": "Ngọc còn một tấm ảnh chụp từ lối chờ.",
+            "en": "Ngọc has another photograph taken from the waiting path.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s3.l06",
+            "vi": "Cả hai tấm đều chụp trên bờ an toàn.",
+            "en": "Both pictures were taken safely from shore.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "anh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K4",
+            "near": "bến đò"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s3.l07",
+            "vi": "Từ nay bác sẽ chỉ ghế chờ trước khi nói đến đò.",
+            "en": "From now on I will point out the waiting bench before talking about the ferry.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s3.l08",
+            "vi": "Người mới có chỗ đứng, bác cũng dễ nhìn cả bến.",
+            "en": "Newcomers have somewhere to stand, and I can keep an eye on the landing.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s3.l09",
+            "vi": "Nếu lối thay đổi, bác sẽ chỉ lại theo chỗ mới.",
+            "en": "If the path changes, I will give directions for the new layout.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s3.l10",
+            "vi": "Cảm ơn Ngọc đã chọn góc chụp không vướng ai.",
+            "en": "Thank you, Ngọc, for choosing a photo angle that did not get in anyone’s way.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n31_bac_hai.s3.l11",
+            "vi": "Cảm ơn cháu đã thử đi như một người khách mới.",
+            "en": "Thank you for trying the route as a new passenger.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n31_bac_hai"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n31_bac_hai",
+        "delta": 10
+      }
+    ]
+  },
+  "estMin": 13.6,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1542,
+    "estSec": 102.8,
+    "writtenBy": "G13c"
+  }
+}

@@ -1,0 +1,734 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n37_ong_khai",
+  "owner": "n37_ong_khai",
+  "zone": "K4",
+  "title": {
+    "vi": "Đường vẽ trên hải đồ",
+    "en": "A Route on an Old Chart"
+  },
+  "premise": {
+    "vi": "Ông Khải muốn nhìn lại tấm hải đồ cũ cùng người biết sông, nhưng chưa tìm được cách kể dễ hiểu.",
+    "en": "Khải wants to revisit an old nautical chart with someone who knows the river, but is unsure how to explain it."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n37_ong_khai",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n37_ong_khai.s1",
+      "title": {
+        "vi": "Tấm giấy đã cuộn",
+        "en": "A Rolled-Up Sheet"
+      },
+      "place": {
+        "zone": "K4",
+        "near": "bến Bính",
+        "kind": "river"
+      },
+      "hours": {
+        "from": 8,
+        "to": 16
+      },
+      "cast": [
+        "n37_ong_khai",
+        "n31_bac_hai"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s1.l01",
+            "vi": "Ông còn giữ một tấm hải đồ cũ trong ống giấy.",
+            "en": "I still have an old nautical chart in a paper tube.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n37_ong_khai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s1.l02",
+            "vi": "Nó chỉ để nhớ chuyến tàu xưa, không dùng dẫn đường.",
+            "en": "It is a memory of an old ship, not something to navigate by.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n37_ong_khai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s1.l03",
+            "vi": "Đường nước đổi, đồ cũ không thay được thông tin hiện hành.",
+            "en": "Waterways change. Old materials cannot replace current information.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n37_ong_khai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s1.l04",
+            "vi": "Bác Hải sang chơi, ông nhờ bác ấy giữ mép giấy.",
+            "en": "Hải came by, so I asked him to hold the edge of the paper.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n37_ong_khai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s1.l05",
+            "vi": "Tôi giữ góc này, gió từ sông đang thổi lên.",
+            "en": "I will hold this corner. The wind is coming off the river.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s1.l06",
+            "vi": "Cháu chụp tấm cuộn bên ngoài trước khi mở nhé.",
+            "en": "Could you photograph the rolled chart before we open it?",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n37_ong_khai"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Ống giấy đựng hải đồ cũ",
+              "en": "A paper tube holding an old nautical chart"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s1.l07",
+            "vi": "Ống giấy hơi sờn nhưng vẫn giữ tấm bên trong khô.",
+            "en": "The tube is a little worn, but it kept the chart dry.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n37_ong_khai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s1.l08",
+            "vi": "Ông từng mang nó theo để đối chiếu khi còn đi tàu.",
+            "en": "I once carried it as a reference while working aboard a ship.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n37_ong_khai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s1.l09",
+            "vi": "Giờ đọc như một kỷ vật thì khác hẳn nhìn để làm việc.",
+            "en": "Reading it as a keepsake is different from using it at work.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s1.l10",
+            "vi": "Ừ, ông muốn kể cảm giác nhìn sông chứ không dạy tuyến tàu.",
+            "en": "Yes. I want to talk about seeing the river, not teach a route.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n37_ong_khai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s1.l11",
+            "vi": "Mình chọn bàn trong hiên cho giấy khỏi bay nhé.",
+            "en": "Let us choose a table under the awning so the paper will not blow away.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n37_ong_khai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s1.l12",
+            "vi": "Cháu giúp ông dọn chỗ rồi cùng xem.",
+            "en": "Please help me clear a space and look at it with me.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n37_ong_khai"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n37_ong_khai.s2",
+      "title": {
+        "vi": "Những nét không phải chỉ đường",
+        "en": "Lines That Are Not Directions"
+      },
+      "place": {
+        "zone": "K4",
+        "near": "bến Bính",
+        "kind": "work"
+      },
+      "hours": {
+        "from": 8,
+        "to": 16
+      },
+      "cast": [
+        "n37_ong_khai",
+        "n31_bac_hai"
+      ],
+      "playMin": 3.5,
+      "talkMin": 0.9,
+      "estMin": 4.4,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s2.l01",
+            "vi": "Ông trải giấy trên bàn khô, đặt vật chặn ở hai đầu.",
+            "en": "I will spread the paper on the dry table and weight both ends.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n37_ong_khai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s2.l02",
+            "vi": "Nét bút chì này là dấu ông tự ghi hồi đi tàu.",
+            "en": "This pencil mark is a note I made while working aboard.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n37_ong_khai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s2.l03",
+            "vi": "Nó không nói tuyến hiện nay thế nào đâu nhé.",
+            "en": "It does not tell you what the route is like today.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n37_ong_khai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s2.l04",
+            "vi": "Tôi nhìn thấy góc giấy ông từng gập lại.",
+            "en": "I can see the corner of the paper you used to fold.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s2.l05",
+            "vi": "Đúng, góc ấy để ông mở nhanh khi cần đối chiếu.",
+            "en": "Yes. That fold helped me open it quickly for reference.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n37_ong_khai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s2.l06",
+            "vi": "Cháu chụp phần mép giấy, đừng dùng ảnh làm bản đồ đi lại.",
+            "en": "Photograph the edge of the paper, but do not use the picture as a navigation map.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n37_ong_khai"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K4",
+            "near": "bến Bính"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Mép hải đồ cũ trên bàn",
+              "en": "The edge of an old chart on a table"
+            }
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s2.l07",
+            "vi": "Ông nhớ những lúc cùng tổ kiểm tra giấy tờ trước ca.",
+            "en": "I remember checking documents with the crew before a shift.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n37_ong_khai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s2.l08",
+            "vi": "Trên tàu ai cũng phải nghe người phụ trách và giữ an toàn.",
+            "en": "Everyone aboard had to listen to the person in charge and stay safe.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n37_ong_khai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s2.l09",
+            "vi": "Nghe ông kể, tôi nhớ tiếng gọi nhau lúc cập bến.",
+            "en": "Hearing you, I remember people calling to each other when we came alongside.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n31_bac_hai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s2.l10",
+            "vi": "Chi tiết ấy ông chưa từng kể với cháu.",
+            "en": "I have never told you that detail before.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n37_ong_khai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s2.l11",
+            "vi": "Ông sẽ ghi lại kỷ niệm, không ghi thành chỉ dẫn.",
+            "en": "I will write down the memory, not turn it into directions.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n37_ong_khai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s2.l12",
+            "vi": "Giờ mình cuộn nhẹ, đừng gập thêm mép cũ.",
+            "en": "Now let us roll it gently without folding the old edge again.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n37_ong_khai"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n37_ong_khai.s3",
+      "title": {
+        "vi": "Cất chuyện, không cất đường",
+        "en": "Keeping the Memory, Not a Route"
+      },
+      "place": {
+        "zone": "K4",
+        "near": "bến Bính",
+        "kind": "river"
+      },
+      "hours": {
+        "from": 8,
+        "to": 16
+      },
+      "cast": [
+        "n37_ong_khai"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s3.l01",
+            "vi": "Ông đã chép một đoạn nhớ về người cùng ca.",
+            "en": "I have written down a memory of the people on my shift.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n37_ong_khai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s3.l02",
+            "vi": "Không có tên tuyến hay hướng đi trong đoạn đó.",
+            "en": "There is no route name or direction in that account.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n37_ong_khai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s3.l03",
+            "vi": "Cháu mở ảnh mép giấy để ông nhìn lại nhé.",
+            "en": "Please open the photo of the paper edge so I can see it again.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n37_ong_khai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s3.l04",
+            "vi": "Bác Hải bảo có thể giữ chuyện tàu mà không phải nhớ hết tọa độ.",
+            "en": "Hải says we can keep the ship story without remembering every coordinate.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 4.2,
+            "speaker": "n37_ong_khai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s3.l05",
+            "vi": "Ông thấy thế nhẹ lòng hơn nhiều.",
+            "en": "That makes me feel much more at ease.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.1,
+            "speaker": "n37_ong_khai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s3.l06",
+            "vi": "Ống giấy đã khô, tấm đồ cuộn vừa bên trong.",
+            "en": "The tube is dry, and the chart fits inside it.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n37_ong_khai"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "anh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n37_ong_khai"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K4",
+            "near": "bến Bính"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s3.l07",
+            "vi": "Ông gửi cháu tấm hải đồ này để giữ trong Sổ.",
+            "en": "I would like you to keep this chart in your journal.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n37_ong_khai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s3.l08",
+            "vi": "Đây chỉ là kỷ vật; đừng dùng nó để đi thuyền.",
+            "en": "It is only a keepsake. Do not use it to navigate a boat.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n37_ong_khai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s3.l09",
+            "vi": "Ông giữ bản chép câu chuyện và ảnh tấm giấy.",
+            "en": "I will keep my written memory and the photograph.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n37_ong_khai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s3.l10",
+            "vi": "Có người nghe, ông thấy chuyến tàu cũ gần lại.",
+            "en": "Having someone listen makes the old ship feel closer.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n37_ong_khai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n37_ong_khai.s3.l11",
+            "vi": "Cảm ơn cháu và bác Hải đã giúp ông mở cuộn giấy.",
+            "en": "Thank you and Hải for helping me open the roll.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n37_ong_khai"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n37_ong_khai",
+        "delta": 10
+      },
+      {
+        "kind": "item",
+        "id": "r04_hai_do_cu"
+      }
+    ]
+  },
+  "estMin": 12.1,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1644,
+    "estSec": 109.6,
+    "writtenBy": "G13c"
+  }
+}
