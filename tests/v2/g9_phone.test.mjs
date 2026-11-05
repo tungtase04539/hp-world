@@ -38,15 +38,15 @@ test('G9 garage opens Fleet only after the resolved v2 flag; all legacy garage c
   } finally { app.unmount(); v2.init({ v2: { search: '' } }); }
 });
 
-test('G9 fleet phone entry mounts the existing localized pending screen while its server contracts are missing', async () => {
+test('G9FU fleet phone entry mounts the real localized fleet app in the phone shell frame', async () => {
   const url = new URL('../../js/phone/apps.js', import.meta.url);
   const phone = phoneInstaller(fs.readFileSync(url, 'utf8'), url, resolveIconName);
   try {
     v2.init({ v2: { search: '?v2=1' } }); await phone.install(v2);
     const app = phone.apps.get('fleet'); assert.ok(app); assert.equal(app.solo, true);
-    for (const [lang, title] of [['vi', 'Sắp mở'], ['en', 'Coming soon']]) {
+    for (const [lang, title] of [['vi', 'Đội xe'], ['en', 'Fleet']]) {
       const host = phone.host(); app.mount(host, { lang }); await flush(); await flush();
-      assert.equal(host.children[0].textContent, title); app.unmount();
+      assert.ok(host.children[0].textContent.startsWith(title)); assert.match(host.children[0].className, /u3-apps4/); app.unmount();
     }
   } finally { v2.init({ v2: { search: '' } }); }
 });
