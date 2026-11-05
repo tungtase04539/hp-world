@@ -1,3 +1,4 @@
+import { gfx2On, applyRoadSurfaces } from './gfx/surfaces/road.js';
 import { WEATHER_WET_U, WEATHER_SURFACE_U } from './weather.js';
 // roadtex.js — VẬT LIỆU MẶT ĐƯỜNG (Đợt 3 WP6): 1 DataArrayTexture thủ tục (10 lớp) + 1 MeshPhongMaterial có shader
 // vạch kẻ cho TOÀN BỘ mạng đường (roadnet.js): nhựa, bê tông ngõ, 4 kiểu vỉa hè (theo SIDEWALK_BY_ROAD), bó vỉa, nắp
@@ -601,5 +602,6 @@ export function makeRoadMaterial(THREE, opt = {}) {
   mat.userData.genMs = genMs;   // thời gian main thread (worker: chỉ dựng placeholder)
   mat.userData.viaWorker = viaWorker;
   mat.userData.tex = tex;
+  if (gfx2On('surfaces')) applyRoadSurfaces(mat, { THREE });
   return mat;
 }

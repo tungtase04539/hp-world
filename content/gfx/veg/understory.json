@@ -1,0 +1,348 @@
+{
+ "_source": "XD4 2026-11-05",
+ "package": "XD4",
+ "author": "Claude Design",
+ "date": "2026-11-05",
+ "consumer": "XB6 (js/gfx/veg/*), XB3 (material classes), X0e (texproc/KTX2), XB5 (park dressing placement), X0c (C7 golden scene)",
+ "shrubs": [
+  {
+   "id": "ixora",
+   "vi": "hoa trang (mẫu đơn đỏ)",
+   "img": "xd4_shrub_ixora",
+   "h": [
+    0.8,
+    1.2
+   ],
+   "w": [
+    0.8,
+    1.4
+   ],
+   "shape": "clipped ball / low hedge",
+   "flowerMonths": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "use": [
+    "median",
+    "park_border",
+    "civic_yard"
+   ],
+   "weight": 0.24
+  },
+  {
+   "id": "duranta",
+   "vi": "chuỗi ngọc vàng",
+   "img": "xd4_shrub_duranta",
+   "h": [
+    0.5,
+    0.8
+   ],
+   "w": [
+    0.6,
+    3.0
+   ],
+   "shape": "clipped low hedge / box",
+   "use": [
+    "median",
+    "park_border",
+    "traffic_island"
+   ],
+   "weight": 0.2
+  },
+  {
+   "id": "hibiscus",
+   "vi": "dâm bụt",
+   "img": "xd4_shrub_hibiscus",
+   "h": [
+    1.2,
+    1.8
+   ],
+   "w": [
+    1.0,
+    1.6
+   ],
+   "shape": "loose",
+   "flowerMonths": "all (peak 4-10)",
+   "use": [
+    "house_front",
+    "fence_line",
+    "park"
+   ],
+   "weight": 0.12
+  },
+  {
+   "id": "bougain",
+   "vi": "hoa giấy",
+   "img": "xd4_shrub_bougain",
+   "h": [
+    1.0,
+    2.0
+   ],
+   "w": [
+    1.0,
+    2.5
+   ],
+   "shape": "cascading over walls/fences/balconies",
+   "flowerMonths": "all (peak 1-5)",
+   "use": [
+    "house_wall",
+    "balcony",
+    "gate",
+    "park_arch"
+   ],
+   "weight": 0.14
+  },
+  {
+   "id": "cuphea",
+   "vi": "cẩm tú mai",
+   "img": "xd4_shrub_cuphea",
+   "h": [
+    0.3,
+    0.5
+   ],
+   "w": [
+    0.4,
+    0.8
+   ],
+   "shape": "low mound edging",
+   "use": [
+    "park_border",
+    "median_edge"
+   ],
+   "weight": 0.1
+  },
+  {
+   "id": "croton",
+   "vi": "cô tòng / lá màu",
+   "img": "xd4_shrub_croton",
+   "h": [
+    0.6,
+    1.0
+   ],
+   "w": [
+    0.5,
+    0.9
+   ],
+   "shape": "upright clump",
+   "use": [
+    "civic_yard",
+    "temple_yard",
+    "pot"
+   ],
+   "weight": 0.08
+  },
+  {
+   "id": "oleander",
+   "vi": "trúc đào",
+   "img": "xd4_shrub_oleander",
+   "h": [
+    1.5,
+    2.2
+   ],
+   "w": [
+    1.0,
+    1.8
+   ],
+   "shape": "upright multi-stem",
+   "use": [
+    "median_wide",
+    "riverside"
+   ],
+   "weight": 0.07
+  },
+  {
+   "id": "ophiopogon",
+   "vi": "cỏ lan chi",
+   "img": "xd4_shrub_ophiopogon",
+   "h": [
+    0.25,
+    0.4
+   ],
+   "w": [
+    0.3,
+    0.5
+   ],
+   "shape": "grass clump edging",
+   "use": [
+    "tree_pit",
+    "park_border"
+   ],
+   "weight": 0.05
+  }
+ ],
+ "ground": [
+  {
+   "id": "lawn",
+   "img": "xd4_grass_lawn",
+   "token": "ground.grass",
+   "tileM": 2.0,
+   "use": "park lawns, median lawns"
+  },
+  {
+   "id": "lawn_worn",
+   "img": "xd4_grass_worn",
+   "token": "ground.grass+ground.soil",
+   "tileM": 3.0,
+   "use": "path edges, under benches, desire lines (mask from path proximity)"
+  },
+  {
+   "id": "pit_soil",
+   "img": "xd4_soil_pit",
+   "token": "ground.soil",
+   "tileM": 1.0,
+   "use": "tree pits"
+  },
+  {
+   "id": "litter",
+   "img": "xd4_litter",
+   "token": "ground.soil (dry leaves)",
+   "tileM": 1.5,
+   "use": "under dense crowns in parks, blend by litter channel"
+  },
+  {
+   "id": "arachis",
+   "img": "xd4_groundcover_arachis",
+   "token": "ground.grass (groundcover)",
+   "tileM": 1.0,
+   "use": "tree pits on main streets, median strips"
+  },
+  {
+   "id": "gravel",
+   "img": "xd4_gravel",
+   "token": "ground.gravel",
+   "tileM": 1.0,
+   "use": "park paths secondary"
+  },
+  {
+   "id": "mulch",
+   "img": "xd4_mulch_bark",
+   "token": "ground.soil (mulch)",
+   "tileM": 1.0,
+   "use": "new planting beds"
+  },
+  {
+   "id": "flowerbed_vinca",
+   "img": "xd4_flowerbed_vinca",
+   "tileM": 1.0,
+   "use": "park beds Mar-Nov"
+  },
+  {
+   "id": "flowerbed_tet",
+   "img": "xd4_flowerbed_tet",
+   "tileM": 1.0,
+   "use": "park beds Tết window (seasons.json tet)"
+  },
+  {
+   "id": "hedge_surface",
+   "img": "xd4_hedge_surface",
+   "tileM": 1.0,
+   "use": "topi pads, clipped hedges (box geometry with rounded top)"
+  },
+  {
+   "id": "moss",
+   "img": "xd4_moss_kerb",
+   "tileM": 0.5,
+   "use": "decal blend on kerbs/pit edges under trees (damp, north side)"
+  }
+ ],
+ "grass": {
+  "cards": [
+   "xd4_grass_tufts",
+   "xd4_weed_tufts"
+  ],
+  "tiers": {
+   "T3": {
+    "radius": 30,
+    "density_per_m2": 22,
+    "fade": 6
+   },
+   "T2": {
+    "radius": 22,
+    "density_per_m2": 14,
+    "fade": 5
+   },
+   "T2M": null,
+   "T1": null,
+   "T0": null
+  },
+  "where": "lawn + lawn_worn polygons (claim 'park'), tree-pit edges (weed tufts, 2-6 per pit), kerb gaps (weed tufts, 0.05/m along old streets)",
+  "geom": "crossed 2-quad tufts h 0.15-0.35 m, instanced in 8 m cells around camera, 1 call; bend with wind (amp 0.05) + player push radius 0.6 m (T3)",
+  "colour": "tint by ground albedo below (sample lawn tile at root) so tufts match the ground texture; dry tip share 0.15 Dec-Mar (dry season), 0.05 May-Sep"
+ },
+ "litter": {
+  "decals": {
+   "fall_bang_red": {
+    "size": [
+     1.6,
+     2.4
+    ]
+   },
+   "fall_phuong": {
+    "size": [
+     1.2,
+     2.0
+    ]
+   },
+   "fall_leaflets": {
+    "size": [
+     1.2,
+     2.0
+    ]
+   },
+   "fall_banglang": {
+    "size": [
+     1.0,
+     1.6
+    ]
+   },
+   "fall_pods": {
+    "size": [
+     1.2,
+     1.8
+    ]
+   }
+  },
+  "placement": "per tree: n = round(litter * 6) decals in the crown footprint (radius 0.9 R), biased 60 % toward the kerb/gutter side; plus gutter strips: along kerb lines under crowns 1 decal / 3 m * litter",
+  "render": "one instanced decal mesh per cell (polygonOffset, depthWrite false), atlas of the 5 decal images; T1 = 50 % count; fades on wet with XD6 (wet darken)",
+  "sweep": "street sweepers: litter on carriageway/sidewalk decays 0.4 per in-game morning 05:00-06:00 (visual only); parks keep it"
+ },
+ "treePits": [
+  {
+   "id": "pit_granite",
+   "desc": "square pit 1.2 x 1.2 m, granite kerb ring 0.12 m wide, soil or arachis inside",
+   "parts": "4 kerb boxes 1.2x0.15x0.12 (ground.kerb_granite), soil plane",
+   "use": "main streets"
+  },
+  {
+   "id": "pit_grate",
+   "desc": "1.2 m cast-iron grate (xd4_grate_iron, alpha-tested) over soil",
+   "use": "plazas, Nhà hát square, renewed pavements"
+  },
+  {
+   "id": "pit_brick",
+   "desc": "brick edging + ophiopogon tufts",
+   "use": "older streets"
+  },
+  {
+   "id": "pit_bare",
+   "desc": "irregular broken paving around root flare, packed soil, roots lifting pavers (+0.03..0.08 m tilt)",
+   "use": "old streets, 40 % of old big trees"
+  },
+  {
+   "id": "pit_planter_bench",
+   "desc": "raised round tiled planter 0.45 m high, r = trunk + 0.9 m, doubles as seat",
+   "use": "parks, school yards"
+  }
+ ],
+ "shrubRender": {
+  "LOD0": "3-5 crossed cards (shrub image quadrant) + 1 horizontal top card, wind amp 0.05",
+  "IMP": "single camera-facing card > 40 m (T3) / 25 m (T2M/T1)",
+  "calls": "all shrubs share one atlas + one InstancedMesh (1 call)",
+  "density": "medians: ixora/duranta every 0.9-1.4 m as hedge runs; park borders as continuous clipped strips"
+ }
+}

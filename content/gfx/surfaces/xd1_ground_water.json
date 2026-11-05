@@ -1,0 +1,498 @@
+{
+ "_source": "XD1 2026-11-05",
+ "materials": [
+{
+      "id": "ground.asphalt_new",
+      "class": "ground",
+      "desc": "New asphalt, dark, fine aggregate",
+      "albedo_srgb": {
+        "dark": "#1E1F21",
+        "typ": "#2B2C2E",
+        "light": "#3A3B3D"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0137,
+        "typ": 0.0251,
+        "light": 0.0436
+      },
+      "roughness": [
+        0.8,
+        0.92
+      ],
+      "metalness": 0,
+      "normalStrength": 0.7,
+      "wet": {
+        "dark": 0.55,
+        "rough": 0.12,
+        "puddle": true,
+        "porous": 0.4
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 4
+    },
+{
+      "id": "ground.asphalt_old",
+      "class": "ground",
+      "desc": "Worn asphalt, grey, exposed aggregate, cracks",
+      "albedo_srgb": {
+        "dark": "#3B3B3A",
+        "typ": "#55554F",
+        "light": "#706F68"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0436,
+        "typ": 0.0899,
+        "light": 0.1582
+      },
+      "roughness": [
+        0.85,
+        0.96
+      ],
+      "metalness": 0,
+      "normalStrength": 1,
+      "wet": {
+        "dark": 0.55,
+        "rough": 0.15,
+        "puddle": true,
+        "porous": 0.5
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 4
+    },
+{
+      "id": "ground.paver_concrete",
+      "class": "ground",
+      "desc": "Concrete pavers (square/hex), sidewalk",
+      "albedo_srgb": {
+        "dark": "#6E6A62",
+        "typ": "#9B958A",
+        "light": "#B9B3A6"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.145,
+        "typ": 0.303,
+        "light": 0.4531
+      },
+      "roughness": [
+        0.82,
+        0.95
+      ],
+      "metalness": 0,
+      "normalStrength": 1,
+      "wet": {
+        "dark": 0.62,
+        "rough": 0.3,
+        "puddle": true,
+        "porous": 0.6
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 2
+    },
+{
+      "id": "ground.paver_terracotta",
+      "class": "ground",
+      "desc": "Red/terracotta sidewalk tile, worn",
+      "albedo_srgb": {
+        "dark": "#6C3B2B",
+        "typ": "#94553D",
+        "light": "#B27458"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0649,
+        "typ": 0.1313,
+        "light": 0.2266
+      },
+      "roughness": [
+        0.7,
+        0.9
+      ],
+      "metalness": 0,
+      "normalStrength": 0.9,
+      "wet": {
+        "dark": 0.65,
+        "rough": 0.25,
+        "puddle": true,
+        "porous": 0.5
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 2
+    },
+{
+      "id": "ground.stone_paving",
+      "class": "ground",
+      "desc": "Light granite square paving (civic squares)",
+      "albedo_srgb": {
+        "dark": "#8C877E",
+        "typ": "#B5AFA4",
+        "light": "#D1CBC0"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.2441,
+        "typ": 0.4316,
+        "light": 0.6007
+      },
+      "roughness": [
+        0.7,
+        0.88
+      ],
+      "metalness": 0,
+      "normalStrength": 0.8,
+      "wet": {
+        "dark": 0.68,
+        "rough": 0.2,
+        "puddle": true,
+        "porous": 0.3
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 3
+    },
+{
+      "id": "ground.kerb_granite",
+      "class": "ground",
+      "desc": "Granite kerb stone",
+      "albedo_srgb": {
+        "dark": "#6A6863",
+        "typ": "#8E8B84",
+        "light": "#ABA79F"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.1386,
+        "typ": 0.2588,
+        "light": 0.388
+      },
+      "roughness": [
+        0.65,
+        0.85
+      ],
+      "metalness": 0,
+      "normalStrength": 0.9,
+      "wet": {
+        "dark": 0.7,
+        "rough": 0.25,
+        "puddle": false,
+        "porous": 0.3
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 1
+    },
+{
+      "id": "ground.embankment_stone",
+      "class": "ground",
+      "desc": "Kè stone (river embankment), algae near waterline",
+      "albedo_srgb": {
+        "dark": "#4E4B44",
+        "typ": "#6F6B62",
+        "light": "#8E897E"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0707,
+        "typ": 0.1478,
+        "light": 0.2515
+      },
+      "roughness": [
+        0.8,
+        0.95
+      ],
+      "metalness": 0,
+      "normalStrength": 1.2,
+      "wet": {
+        "dark": 0.6,
+        "rough": 0.2,
+        "puddle": false,
+        "porous": 0.6
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 3
+    },
+{
+      "id": "ground.soil",
+      "class": "ground",
+      "desc": "Compacted soil / dirt verge",
+      "albedo_srgb": {
+        "dark": "#4A3A2A",
+        "typ": "#6B5440",
+        "light": "#8A7058"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0465,
+        "typ": 0.0984,
+        "light": 0.177
+      },
+      "roughness": [
+        0.88,
+        1
+      ],
+      "metalness": 0,
+      "normalStrength": 1,
+      "wet": {
+        "dark": 0.55,
+        "rough": 0.35,
+        "puddle": true,
+        "porous": 0.9
+      },
+      "texelsPerMetre_T3": 128,
+      "tileMetres": 4
+    },
+{
+      "id": "ground.grass",
+      "class": "ground",
+      "desc": "Park lawn / verge grass (tropical, mid green)",
+      "albedo_srgb": {
+        "dark": "#3A5226",
+        "typ": "#58743A",
+        "light": "#7A9452"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0708,
+        "typ": 0.1487,
+        "light": 0.2592
+      },
+      "roughness": [
+        0.85,
+        0.98
+      ],
+      "metalness": 0,
+      "normalStrength": 0.8,
+      "wet": {
+        "dark": 0.75,
+        "rough": 0.5,
+        "puddle": false,
+        "porous": 0.9
+      },
+      "texelsPerMetre_T3": 128,
+      "tileMetres": 4
+    },
+{
+      "id": "ground.gravel",
+      "class": "ground",
+      "desc": "Gravel / port yard ballast",
+      "albedo_srgb": {
+        "dark": "#5C5953",
+        "typ": "#7F7B73",
+        "light": "#A19C92"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.1004,
+        "typ": 0.1992,
+        "light": 0.3343
+      },
+      "roughness": [
+        0.88,
+        1
+      ],
+      "metalness": 0,
+      "normalStrength": 1.3,
+      "wet": {
+        "dark": 0.62,
+        "rough": 0.4,
+        "puddle": false,
+        "porous": 0.9
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 2
+    },
+{
+      "id": "ground.concrete_yard",
+      "class": "ground",
+      "desc": "Port/yard concrete slab, oil stains, rail inset",
+      "albedo_srgb": {
+        "dark": "#5E5D59",
+        "typ": "#85837D",
+        "light": "#A6A39C"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.1093,
+        "typ": 0.227,
+        "light": 0.367
+      },
+      "roughness": [
+        0.8,
+        0.95
+      ],
+      "metalness": 0,
+      "normalStrength": 0.7,
+      "wet": {
+        "dark": 0.62,
+        "rough": 0.18,
+        "puddle": true,
+        "porous": 0.5
+      },
+      "texelsPerMetre_T3": 128,
+      "tileMetres": 4
+    },
+{
+      "id": "veg.bark",
+      "class": "veg",
+      "desc": "Tree bark (phượng/bàng/xà cừ), grey-brown",
+      "albedo_srgb": {
+        "dark": "#3A332C",
+        "typ": "#5A5047",
+        "light": "#7A6F63"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0345,
+        "typ": 0.0836,
+        "light": 0.1641
+      },
+      "roughness": [
+        0.85,
+        1
+      ],
+      "metalness": 0,
+      "normalStrength": 1.3,
+      "wet": {
+        "dark": 0.6,
+        "rough": 0.5,
+        "puddle": false,
+        "porous": 0.8
+      },
+      "texelsPerMetre_T3": 256,
+      "tileMetres": 1
+    },
+{
+      "id": "veg.leaf_green",
+      "class": "veg",
+      "desc": "Leaf albedo (translucency see SPEC §4)",
+      "albedo_srgb": {
+        "dark": "#2D4A1E",
+        "typ": "#4A6E2C",
+        "light": "#6E8F44"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0555,
+        "typ": 0.1279,
+        "light": 0.2338
+      },
+      "roughness": [
+        0.55,
+        0.75
+      ],
+      "metalness": 0,
+      "normalStrength": 0.5,
+      "wet": {
+        "dark": 0.85,
+        "rough": 0.3,
+        "puddle": false,
+        "porous": 0
+      },
+      "texelsPerMetre_T3": 0,
+      "tileMetres": 0
+    },
+{
+      "id": "veg.flower_phuong",
+      "class": "veg",
+      "desc": "Phượng blossom red",
+      "albedo_srgb": {
+        "dark": "#8E1A12",
+        "typ": "#C7281A",
+        "light": "#E2452C"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0653,
+        "typ": 0.1373,
+        "light": 0.2061
+      },
+      "roughness": [
+        0.55,
+        0.7
+      ],
+      "metalness": 0,
+      "normalStrength": 0.3,
+      "wet": {
+        "dark": 0.85,
+        "rough": 0.3,
+        "puddle": false,
+        "porous": 0
+      },
+      "texelsPerMetre_T3": 0,
+      "tileMetres": 0
+    },
+{
+      "id": "veg.leaf_bang_red",
+      "class": "veg",
+      "desc": "Bàng winter leaf red/orange",
+      "albedo_srgb": {
+        "dark": "#7A2416",
+        "typ": "#B0432A",
+        "light": "#D06A3A"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0545,
+        "typ": 0.1341,
+        "light": 0.2402
+      },
+      "roughness": [
+        0.55,
+        0.75
+      ],
+      "metalness": 0,
+      "normalStrength": 0.5,
+      "wet": {
+        "dark": 0.85,
+        "rough": 0.3,
+        "puddle": false,
+        "porous": 0
+      },
+      "texelsPerMetre_T3": 0,
+      "tileMetres": 0
+    },
+{
+      "id": "water.river_cam",
+      "class": "water",
+      "desc": "Cấm river: silty brown-green (absorption colour, not albedo)",
+      "albedo_srgb": {
+        "dark": "#3A3A26",
+        "typ": "#5A5634",
+        "light": "#7A7446"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0406,
+        "typ": 0.0908,
+        "light": 0.1707
+      },
+      "roughness": [
+        0.02,
+        0.08
+      ],
+      "metalness": 0,
+      "normalStrength": 0.3,
+      "wet": {
+        "dark": 1,
+        "rough": 0.02,
+        "puddle": false,
+        "porous": 0
+      },
+      "texelsPerMetre_T3": 0,
+      "tileMetres": 0
+    },
+{
+      "id": "water.tambac_lake",
+      "class": "water",
+      "desc": "Tam Bạc / lakes: green-brown, calmer",
+      "albedo_srgb": {
+        "dark": "#2E3A28",
+        "typ": "#46553A",
+        "light": "#62704E"
+      },
+      "albedo_lum_linear": {
+        "dark": 0.0376,
+        "typ": 0.081,
+        "light": 0.1473
+      },
+      "roughness": [
+        0.01,
+        0.05
+      ],
+      "metalness": 0,
+      "normalStrength": 0.2,
+      "wet": {
+        "dark": 1,
+        "rough": 0.01,
+        "puddle": false,
+        "porous": 0
+      },
+      "texelsPerMetre_T3": 0,
+      "tileMetres": 0
+    }
+ ]
+}
