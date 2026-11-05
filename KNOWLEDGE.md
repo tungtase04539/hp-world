@@ -2018,6 +2018,18 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 ## 8e. Sổ sai lầm & cách chặn tái diễn (từ 2026-11-05)
 
+**6 NGUYÊN TẮC rút từ 27 mục bên dưới (đêm 05–06/11) — đọc trước mọi thao tác trên dây chuyền:**
+1. **Sửa một lỗi ⇒ quét CẢ LOẠI lỗi đó ngay.** (G15v thiếu RAM ⇒ quét ra thêm 5 việc; G16 ← "G0" ⇒ quét ra XB10b.) Không quét = chắc chắn còn.
+2. **Thao tác tay ⇒ chạy `phaseD/selfcheck.mjs` rồi mới báo xong.** 4/5 sự cố tối 05/11 do chính thao tác tay để lại trạng thái lệch (#17–19, #23).
+3. **Công cụ tự động mới ⇒ thử trên TOÀN BỘ dữ liệu thật đang có trước khi bật** (mọi bản nháp, mọi hàng, mọi kiểu ghi), không chỉ một mẫu đẹp
+   (#26 nhiều dòng ARGS, #24 NO-GO lọt cổng, #27 tên phụ thuộc).
+4. **Đo KẾT QUẢ, không đo dấu hiệu gián tiếp.** Tiến triển = tệp lớn thêm / dòng nhật ký mới, không phải giờ sửa tệp (#25); "dùng được" = tài khoản còn
+   hạn mức tuần, không phải "sắp hồi 5 giờ" (#21); chỗ trống = ô VÀ bộ nhớ (#27).
+5. **Con số trong hướng giải quyết của Opus phải đối chiếu mã/hằng số thật trên noibo và tự cộng lại sau khi áp quyết định** (#24 G15 152≠151,
+   G5 1,2× slack). Đề cho tác tử phải phân biệt "đã có trên noibo" với "gói phía trên đã hứa" (SPECFIX_G5d).
+6. **Mọi tên/định dạng đi qua ranh giới giữa hai thành phần phải được kiểm ở ranh giới** (specq kiểm bản nháp, depsweep kiểm tên phụ thuộc,
+   overflow đọc WAIT_LOG bản chuẩn trên VPS) — không tin rằng bên kia viết đúng.
+
 Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phương án sửa để sau không bị lặp lại, có note lại vào kiến thức". Quy tắc: mỗi lỗi vận hành
 ⇒ (1) sửa gốc, (2) lỗi IM LẶNG thì thêm cơ chế tự phát hiện, (3) ghi một mục ở đây trong CÙNG commit. Bộ canh nền: `hp-world-work/phaseD/stallwatch.mjs`
 (5 phút: tiến trình nền chết, việc đủ điều kiện mà không chạy, VPS còn chỗ mà không mở hộp, soát mồ côi, việc xong chưa soát ⇒ dòng `STALL …`).
