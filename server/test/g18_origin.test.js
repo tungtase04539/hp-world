@@ -220,9 +220,10 @@ test('G18 origin HTTP: exact 200/400/404/409 shapes, auth/age guards and lazy bu
   assert.deepEqual(await request('POST', '/v1/origin/choose', { origin: 'bep_que', reqId: 1 }), { status: 409, body: { error: 'already_chosen' } });
   assert.deepEqual(await request('GET', '/v1/origin', null, ''), { status: 401, body: { error: 'unauthorized' } });
   assert.deepEqual(await request('GET', '/v1/origin', null, 'bad'), { status: 401, body: { error: 'unauthorized' } });
-  for (const change of [{ canPlay: false }, { dailyLimitReached: true }]) {
-    context = { ...ctx, ...change }; assert.equal((await request('GET', '/v1/origin')).status, 403);
-  }
+  context = { ...ctx, canPlay: false }; assert.equal((await request('GET', '/v1/origin')).status, 403);
+  context = { ...ctx, dailyLimitReached: true };
+  assert.deepEqual((await request('GET', '/v1/origin')).body, chosen.body);
+  assert.equal((await request('POST', '/v1/origin/choose', { origin: 'tai_xe', reqId: 65535 })).status, 403);
   context = ctx;
   await db.query("UPDATE accounts SET age_band='u12' WHERE id=$1", [id]);
   assert.equal((await request('GET', '/v1/origin')).status, 403);

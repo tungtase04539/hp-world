@@ -267,7 +267,7 @@ export async function registerOrigin(app) {
   retry = app.timers.after(0, startup);
   const daily = app.timers.every(86400000, 'v2_origin_days', () => { attach(); return svc.rollDays(); });
   app.onStop(() => { stopped = true; retry?.(); daily(); for (const stop of off) stop(); });
-  async function identity(req) {
+  async function identity(req, { readOnly = false } = {}) {
     if (app.config.quest3?.enabled !== true) throw httpError(404, 'unsupported');
     const h = req.headers.authorization ?? '', token = h.startsWith('Bearer ') ? h.slice(7).trim() : '';
     if (!token || token.length > 4096 || !app.has('auth')) throw httpError(401, 'unauthorized');
@@ -279,7 +279,8 @@ export async function registerOrigin(app) {
     if (!app.has('quest3Authority')) throw httpError(503, 'service_unavailable');
     const ctx = await app.get('quest3Authority').context(claims.sub);
     if (!ctx) throw httpError(503, 'service_unavailable');
-    if (!playable(ctx)) throw httpError(403, 'not_eligible');
+    // đọc trạng thái nguồn gốc không bị chặn bởi giới hạn giờ chơi/ngày (như quest3); chọn nguồn gốc thì có
+    if (!(readOnly ? (ctx.canPlay === true || ctx.dailyLimitReached === true) && ctx.age !== 'u12' && !(typeof ctx.age === 'number' && ctx.age < 12) : playable(ctx))) throw httpError(403, 'not_eligible');
     return { account: claims.sub, ctx };
   }
   async function safely(fn) {
@@ -292,7 +293,7 @@ export async function registerOrigin(app) {
     }
   }
   app.http.get('/v1/origin', req => safely(async () => {
-    const { account } = await identity(req);
+    const { account } = await identity(req, { readOnly: true });
     return publicService.state(account);
   }));
   app.http.post('/v1/origin/choose', req => safely(async () => {
