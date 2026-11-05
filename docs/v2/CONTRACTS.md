@@ -286,7 +286,71 @@ Legacy source facts, read-only in G0a2: life.js drink uses `id,point.id,item.id,
 
 `push.js`: frozen `PUSH_KINDS` derives from the catalog; `createV2Push({bus,send}) → {stop}` subscribes only to push kinds and calls `send({accountId}|{area},kind,payload)`. Stop is idempotent and removes all its subscriptions. Missing injected dependencies throw a programmer-facing TypeError at construction, not during rule validation.
 
-`registry.js`: `async register(app,opts={})`; enable decision is `opts.enabled ?? app.config?.v2?.enabled ?? parseBool(process.env.V2_ENABLED)`. Only boolean true enables; env parser accepts trimmed 1/true/yes/on case-insensitively, default false. Disabled registration makes zero app calls and no database access, routes, timers or bus subscriptions. Enabled registration creates the isolated bus/push, calls only `app.provide('v2bus',bus)` and `app.onStop(stop)`. `opts.send` defaults to a no-op; G0b injects the actual gateway sender. `opts.log` is optional.
+`registry.js`: `async register(app,opts={})`; enable decision is `opts.enabled ?? app.config?.v2?.enabled ?? parseBool(process.env.V2_ENABLED)`. Only boolean true enables; env parser accepts trimmed 1/true/yes/on case-insensitively, default false. Disabled registration makes zero app calls and no database access, routes, timers or bus subscriptions. Enabled registration binds the module singleton, installs push subscriptions and calls `app.provide('v2bus',v2bus)` and `app.onStop(stop)`. `opts.send` defaults to `createAppV2Send(app)`, which emits the numeric `v2push` envelope below; G0b owns the gateway subscriber. `opts.log` is optional.
+
+**G0c lifecycle (G0bF part 1):** the factory APIs above remain supported. The registry provides the exported module singleton `v2bus` from `server/src/game/v2/bus.js`. Its identity is stable across imports and app restarts. Before enabled registration and after stop, `emit` returns false without validating, cloning, logging or delivering; `on` returns an inert disposer and `size` is zero. Environment opt-in alone does not activate an imported module. Registration resolves the flag with the existing precedence, binds a fresh factory bus, installs push subscriptions and provides that same singleton. `bindV2Bus(options)` is a registry lifecycle function returning an idempotent release; a second active app fails with `v2bus_already_bound` rather than taking over listeners. Stop removes push listeners and unbinds; subscribers from the previous app are never copied into a new binding. A failed registration also releases its binding. Factory instances remain independent and enabled for explicit use/tests.
+
+The default `send` is `createAppV2Send(app)` from `push.js`, which converts validated events with `js/shared/v2/push_wire.js` and emits **`app.bus.emit('v2push', message)`**. An explicit `opts.send(target,kind,payload)` retains the original callback API and replaces the default adapter. No `app.bus` subscription, gateway, route, timer or database access is added by this contract package.
+
+### G0c push wire contract
+
+`V2_PUSH_EVENT='v2push'`; `toV2Push(kind,payload)` returns the deeply frozen internal envelope `{target:{accountId}|{area},type,args,caps:CAPS.V2}`, or null for an invalid/non-push/unrepresentable event. `V2_PUSH_CODES` maps the exact dotted string kinds to numeric EVENT codes. `CAPS.V2=32` (bit 5) and EVENT 64–80 are reserved in `js/shared/protocol.js`. Both additions are non-enumerable, preserving legacy enum snapshots and all old codes/bit values. The encoder remains the existing `encodeEvent(writer,type,args)` with at most eight signed int32 args.
+
+The envelope target is server-internal. The gateway must deliver account pushes only to that account's current connection, area pushes only to current sessions in the specified K1–K8 area, and neither to a connection without negotiated CAPS.V2. The resolved server v2 flag must gate both subscription and capability negotiation; attach/RESUME clears this bit just like the existing connection caps. No account ID, opaque resource ID or text is packed into an integer, hashed or broadcast as payload. Client code advertises this bit only after enabled init. These gateway/client hooks belong to G0b and are **not implemented by part 1**.
+
+Frames are resource invalidations with optional numeric hints, not sufficient evidence to apply a state transition or reward. Consumers reload the corresponding authoritative resource, also after reconnect; IDs and receipt details come from that resource. No new HTTP URL or client consumer is defined here. In particular zero-arg Sổ/story frames invalidate the whole corresponding view. Quality is a display hint rounded to thousandths; authority retains the unrounded value. Other single-word numbers must fit int32 exactly; overflow is rejected, never wrapped or silently clamped.
+
+| Dotted kind | EVENT constant / code | Exact args |
+|---|---|---|
+| v2.shift.done | V2_SHIFT_DONE / 64 | [round(quality×1000), valid ? 1 : 0, amount] |
+| v2.shop.sale | V2_SHOP_SALE / 65 | [round(quality×1000), amount] |
+| v2.till.filled | V2_TILL_FILLED / 66 | [amount] |
+| v2.lot.changed | V2_LOT_CHANGED / 67 | [areaNumber, occupied ? 1 : 0] |
+| v2.queue.offer | V2_QUEUE_OFFER / 68 | [expiresLow, expiresHigh] |
+| v2.so.seen | V2_SO_SEEN / 69 | [] |
+| v2.so.confirmed | V2_SO_CONFIRMED / 70 | [] |
+| v2.relationship.gain | V2_RELATIONSHIP_GAIN / 71 | [gained, points, relationshipLevel] |
+| v2.street.start | V2_STREET_START / 72 | [areaNumber, gameDay, startHour, endHour] |
+| v2.street.end | V2_STREET_END / 73 | [areaNumber] |
+| v2.rep.updated | V2_REP_UPDATED / 74 | [board, revision] |
+| v2.cup.updated | V2_CUP_UPDATED / 75 | [cupKind, YYYYMMDD of weekKey, revision] |
+| v2.needs.buff | V2_NEEDS_BUFF / 76 | [1, expiresLow, expiresHigh] (1 = sang_khoai) |
+| v2.service.done | V2_SERVICE_DONE / 77 | [counted ? 1 : 0] |
+| v2.fleet.changed | V2_FLEET_CHANGED / 78 | [revision] |
+| v2.home.changed | V2_HOME_CHANGED / 79 | [revision] |
+| v2.story.progress | V2_STORY_PROGRESS / 80 | [] |
+
+areaNumber is 1–8 for K1–K8; relationshipLevel is 0–4 for la/biet_mat/quen/than/tri_ky. Boards are 1–5 for job_skill/busy_shop/nice_home/collector/strongest_club; cups are 1–4 for job/fishing/chess/delivery_relay. Deadline input is a nonnegative safe integer in UTC milliseconds, encoded as `low = expiresAt | 0`, `high = floor(expiresAt / 4294967296)`; decode with `(low >>> 0) + high * 4294967296`. This preserves millisecond precision through Number.MAX_SAFE_INTEGER without a 2038/uint32 wrap. The six legacy fact kinds have no push code.
+
+### G0c `hp-photo-shot` contract (producer hook reserved for G0b)
+
+Dispatch `window.dispatchEvent(new CustomEvent('hp-photo-shot',{detail}))` once for a successful v2 capture. The producer is `js/ui/photo4.js`, after a nonempty PNG Blob is accepted by `rememberPhoto`. Use that function's returned `photoId`, not a second identity. Do not emit for null Blob, a hidden/aborted capture, an obsolete generation, preview thumbnails, re-downloads or group-upload retries. Gate the new event with the client registry's resolved accessor. Existing photo behavior and the `hp3d:photo-taken` event remain available independently.
+
+`detail` has these exact keys (no optional missing keys):
+
+| Key | Type / meaning |
+|---|---|
+| version | literal 1 |
+| photoId | UUID string from the accepted session-local photo record |
+| blob | nonempty Blob, type image/png; local pixels, never a URL or a data URL |
+| capturedAtMs | nonnegative safe integer UTC milliseconds at the rendered capture |
+| width, height | positive integer canvas pixel dimensions |
+| position | copied `{x,y,z}` finite world coordinates of the avatar at capture |
+| camera | copied `{x,y,z,qx,qy,qz,qw,fov}` from the photo camera, finite values; normalized quaternion; vertical fov in degrees, 0 < fov < 180 |
+| landmarkId | existing legacy photo landmark ID string, or null when unspecified |
+| tags | copied array of unique strings; currently [] or ['tour'] |
+
+Snapshot metadata in the rendered handler **before** asynchronous `toBlob`; later avatar/camera motion must not change it. Freeze the detail, position, camera and tags; Blob contents are already immutable. Consumers must not revoke producer URLs or retain full-resolution blobs indefinitely. This is a local capture notification, not trusted position, ownership or quest evidence. Server confirmation still requires its own verified state. The event does not upload or persist anything automatically. Part 1 documents this schema only; no producer/listener is wired yet.
+
+### G0c durable lot-refund reference (ledger hook reserved for G0b)
+
+Extend the existing positional API additively as `ledger(q,accountId,key,source,amount,jobId='none',flow='grant',reference=null)`. Only the future enabled `front_refund` path consumes `reference={lotId,purchaseKey}`. It must validate a durable original debit, including refunds below the legacy 1.5M limit. A boolean such as `alreadyRefunded`, an in-memory reducer receipt or a caller-supplied original amount is not proof.
+
+The exact keys match `own.js`'s purchase/refund identity: purchase **`purchase:<lotId>:<claimSerial>`**, refund **`refund:<purchaseKey>`**. Example: `purchase:lot.k1.a:42` → `refund:purchase:lot.k1.a:42`. For the persisted adapter, lotId follows `validId('lot',...)` and is at most 96 ASCII characters; claimSerial is a positive safe integer written in canonical decimal without leading zeros. Both keys fit the existing KEY alphabet and 160-character ledger limit. G8 must persist and increment the lot's claimSerial transactionally across release/reclaim/restart; never reset it to reuse an old purchase identity. The pure ownership reducer's existing purchaseKey is unchanged.
+
+Under the existing account row lock and within the same transaction, the ledger adapter must require source `front_refund`, flow `refund`, positive integer amount ≤50M, an exact reference/key match, and a persisted `wallet_ledger` row at `purchaseKey` with the same account, source `front_buy`, and negative amount exactly `-amount`. The key must embed the supplied lotId and canonical serial. No referenced row, a rental/zero-price holding, wrong account/source/lot/amount, extra reference fields or an arbitrary new refund key fails before writing money. Refunds are the full original purchase debit, as in `own.js`; partial refund splitting is unsupported.
+
+The existing unique idempotency key enforces one canonical refund for the original debit. Retry returns the existing row only after checking its account/source/amount; a changed body conflicts. Never generate a new refund key from the refund requestId. Account deletion removes both rows via existing FKs. This requires no new table or changed old migration. Keep the 2-billion wallet cap; if the full refund cannot fit, retain the entitlement/pending settlement transactionally and retry later rather than discarding it. Other large debit kinds still follow economy.ledger.kinds. While v2 is disabled, the old validation and byte-level behavior remain the implementation requirement. Part 1 supplies the contract; `quest3_store.ledger` is not yet extended.
 
 Composition clarification: registry imports its two new sibling modules; those import only shared v2 contracts. No new module imports an existing server runtime module, and no existing server module imports this directory. A literal reading of “all three import only shared and node built-ins” conflicts with composing the separately requested bus/push factories; this narrowly scoped sibling dependency is disclosed for review.
 
@@ -323,7 +387,9 @@ NPC index is generated, never hand-edited: `node tools/v2/gen_npc_index.mjs`; `-
 
 ## Client registry and future phone modules
 
-`js/v2/registry.js` exports `isV2Enabled({search='',buildFlag=false}={})`: true for boolean buildFlag or query v2=1; default false. It never reads ambient location. `createV2Registry() → {registerSolo,solo,features}` owns a private adapter map. `registerSolo(feature,adapter)` takes an object and checks a supplied `.store` with existing `assertSoloStore`; duplicate/invalid registrations return typed errors. `solo(feature)` returns the registered shallow-frozen adapter or null; `features()` returns a frozen sorted list. Nothing registers itself on import.
+`js/v2/registry.js` exports `isV2Enabled({search='',buildFlag=false}={})`: true for boolean buildFlag or query v2=1; default false. It never reads ambient location. `createV2Registry() → {init,enabled,registerSolo,solo,features}` owns a private adapter map. `registerSolo(feature,adapter)` takes an object and checks a supplied `.store` with existing `assertSoloStore`; duplicate/invalid registrations return typed errors. `solo(feature)` returns the registered shallow-frozen adapter or null; `features()` returns a frozen sorted list. Nothing registers itself on import.
+
+**G0c lifecycle:** each factory instance exposes `init(gameCtx)` and `enabled()`. Module exports `init(gameCtx)` and `getV2Enabled()` use a single module registry, initially disabled. Init returns that registry and resolves `{search:gameCtx?.v2?.search ?? globalThis.location?.search ?? '', buildFlag:gameCtx?.v2?.buildFlag ?? false}` through the unchanged pure parser. Supplying search `''` suppresses the ambient query. Accessors return the saved boolean without re-reading the URL or context; an explicit re-init updates it. No context mutation, host service, adapter activation, feature import, storage, route, subscription or timer occurs. Isolated factory init never changes the module decision. Reading the module or accessor before init needs no browser globals. G0b owns calling init from the actual game boot and using the resolved decision in hooks.
 
 `js/phone/v2_apps.js` exports frozen `V2_APPS`; each row has `{id,title:{vi,en},icon,accent,module,owner,soloOk}`. Icons reuse the live phone icon vocabulary. Missing modules are future G0b pending screens, with no eager import here.
 
