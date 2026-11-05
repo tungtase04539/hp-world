@@ -1,6 +1,8 @@
 import {assertSoloStore,ruleError} from '../shared/v2/index.js';
 
-export const isV2Enabled=Object.freeze(({search='',buildFlag=false}={})=>{
+export const isV2Enabled=Object.freeze((opts={})=>{
+  if(!opts||typeof opts!=='object')return false;
+  const {search='',buildFlag=false}=opts;
   if(buildFlag===true)return true;
   if(typeof search!=='string')return false;
   return new URLSearchParams(search.startsWith('?')?search.slice(1):search).get('v2')==='1';

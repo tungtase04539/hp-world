@@ -71,7 +71,7 @@ export const fromInterimSo = ruleFunction(file => {
   const ids=new Set(),rows=[];
   for(const entry of file.entries){
     const id=`so.${SO_PAGE_IDS[file.page]}.${entry.id}`;
-    if(!validEntryId(id)||ids.has(id))return ruleError('invalid_interim_so_id');ids.add(id);
+    if(typeof entry.id!=='string'||!/^[a-z][a-z0-9_]*$/.test(entry.id)||!validEntryId(id)||ids.has(id))return ruleError('invalid_interim_so_id');ids.add(id);
     rows.push({...structuredClone(entry),id,page:SO_PAGE_IDS[file.page],interimPage:file.page,interimId:entry.id,countsTowardProgress:true});
   }
   return freezeData(rows);

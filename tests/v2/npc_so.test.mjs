@@ -20,6 +20,7 @@ test('80 interim NPCs convert losslessly, legacy references exist, schedules cov
  }
  assert.equal(ids.size,80);assert.equal(kept,23);assert.equal(serializeNpcIndex(),fs.readFileSync(new URL('content/v2/npc_index.json',root),'utf8'));assert.deepEqual(generateNpcIndex(),tables.npc_index);
  const bad=structuredClone(tables.npc_index.rows[0]);bad.schedule[0].to=7;assert.equal(validateNpc(bad).code,'schedule_coverage');
+ const invalidAnchor=structuredClone(tables.npc_index.rows[0]);invalidAnchor.homeAnchor=1;assert.equal(validateNpc(invalidAnchor).code,'invalid_npc_anchors');
  assert.equal(fromInterimNpc({format:'unknown'}).ok,false);assert.equal(npcId('bad').ok,false);
 });
 test('relationship thresholds, day caps, no absence decay, gift replay and unlocks',()=>{
@@ -33,6 +34,9 @@ test('relationship thresholds, day caps, no absence decay, gift replay and unloc
  assert.equal(gain('favour'),10);assert.equal(gain('help'),8);const before=state.npcs[id].points;assert.equal(gain('talk',{gameDay:100000}),2);assert.equal(state.npcs[id].points,before+2);
  assert.equal(gain('talk'),0);assert.equal(relUnlocks('quen').discount,.05);assert.equal(relUnlocks('quen').personalStory,false);assert.ok(relUnlocks('than').phoneMessages);assert.ok(relUnlocks('tri_ky').shopHelper);assert.equal(relLevel(-1).ok,false);
  assert.equal(relGain({},null).ok,false);assert.equal(relGain({}, {...base,gameDay:NaN}).ok,false);
+  assert.equal(relGain({}, {...base,gameDay:-1}).gained,2);
+  assert.equal(relGain({}, {...base,kind:'gift',liked:true,vnDay:'2026-02-31'}).ok,false);
+  for(const field of ['talkDays','purchaseDays','giftDays']){const bad=structuredClone(state);bad.npcs[id][field]=[];assert.equal(relGain(bad,base).ok,false);}
 });
 test('Sổ fixed counts, every legacy target and every authored index entry survive conversion',()=>{
  assert.deepEqual(SO_PAGES.map(p=>p.total),[27,40,60,30,16,18,30,60]);assert.equal(SO_PAGES.reduce((s,p)=>s+p.total,0),281);

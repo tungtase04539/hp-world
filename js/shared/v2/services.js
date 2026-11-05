@@ -30,7 +30,7 @@ export const servicePay = ruleFunction((table, kind, args = {}) => {
 const money = n => Number.isSafeInteger(n) && n >= 0;
 const accountKey = s => typeof s === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(s) && !['__proto__','constructor','prototype'].includes(s);
 export const rentalAvailable = ruleFunction((rentals, buyer, now) => {
-  if (!Array.isArray(rentals) || !accountKey(buyer) || typeof vnDay(now) !== 'string' ||
+  if (!Array.isArray(rentals) || !accountKey(buyer) || !Number.isSafeInteger(now) || now<0 || typeof vnDay(now) !== 'string' ||
     rentals.some(r => !r || !accountKey(r.buyer) || !Number.isFinite(r.from) || !Number.isFinite(r.until) || r.until <= r.from)) return false;
   return !rentals.some(r => r.buyer === buyer && r.from <= now && now < r.until);
 });
@@ -44,17 +44,17 @@ export const settleService = ruleFunction((tables, state, request) => {
   const {requestId, buyer, seller, kind, now, sameDevice, ...args} = request || {};
   const day = vnDay(now);
   if (!accountKey(requestId) || !accountKey(buyer) || !accountKey(seller) || buyer === seller ||
-    typeof day !== 'string' || typeof sameDevice !== 'boolean' || !state?.accounts ||
+    typeof day !== 'string' || !Number.isSafeInteger(now) || now<0 || typeof sameDevice !== 'boolean' || !state?.accounts ||
     !Array.isArray(state.log) || !Array.isArray(state.rentals) || !state.receipts ||
     !Object.hasOwn(state.accounts,buyer) || !Object.hasOwn(state.accounts,seller)) return ruleError('invalid_service_state');
   const a = state.accounts[buyer], b = state.accounts[seller];
-  if (![a.wallet,b.wallet,b.till].every(money) || !b.earnedPassive ||
+  if (![a.wallet,b.wallet,b.till,tables?.economy?.walletCap].every(money) || a.wallet>tables.economy.walletCap || b.wallet>tables.economy.walletCap || !b.earnedPassive ||
     Object.values(b.earnedPassive).some(n=>!money(n))) return ruleError('invalid_service_state');
   // Fixed order makes replay independent of property insertion order.
-  const fingerprint = JSON.stringify(Object.keys(request).sort().map(k=>[k,request[k]]));
+  const fingerprint = JSON.stringify(Object.keys(request).filter(k=>k!=='now').sort().map(k=>[k,request[k]]));
   if (Object.hasOwn(state.receipts,requestId)) {
     const old = state.receipts[requestId];
-    return old.fingerprint === fingerprint ? freezeData({ok:true,state,payment:old.payment,replayed:true}) : ruleError('idempotency_conflict');
+    return old.fingerprint === fingerprint ? freezeData({ok:true,state:structuredClone(state),payment:structuredClone(old.payment),replayed:true}) : ruleError('idempotency_conflict');
   }
   if (kind === 'fleet_rental' && !rentalAvailable(state.rentals,buyer,now)) return ruleError('rental_active');
   const cap = passiveCap(tables,b,day), earned = b.earnedPassive[day] || 0;
@@ -62,6 +62,7 @@ export const settleService = ruleFunction((tables, state, request) => {
     realCustomer:true,allowed:pairAllowed(state.log,buyer,seller,kind,day,sameDevice),
     remainingPassive:Math.max(0,cap-earned),tillRoom:Math.max(0,cap-b.till)});
   if (payment.ok === false) return payment;
+  if (![payment.buyerPays,payment.sellerGets,payment.intoTill,b.till+payment.intoTill,earned+payment.intoTill].every(money)) return ruleError('invalid_service_payment');
   if (a.wallet < payment.buyerPays) return ruleError('insufficient_funds');
   const activePay = payment.sellerGets-payment.intoTill;
   if (!money(activePay) || !money(b.wallet+activePay) || b.wallet+activePay > tables.economy.walletCap) return ruleError('wallet_full');
@@ -73,7 +74,7 @@ export const settleService = ruleFunction((tables, state, request) => {
   next.log.push({buyer,seller,kind,vnDay:day,counted:payment.counted,requestId});
   if (kind === 'fleet_rental') {
     const hours = tables.economy.services.find(r=>r.id===kind).rentalHours;
-    if (!Number.isFinite(hours) || hours <= 0) return ruleError('invalid_rental');
+    if (!Number.isFinite(hours) || hours <= 0 || !Number.isSafeInteger(now+hours*3600000)) return ruleError('invalid_rental');
     next.rentals.push({buyer,seller,from:now,until:now+hours*3600000,requestId});
   }
   next.receipts[requestId] = {fingerprint,payment};

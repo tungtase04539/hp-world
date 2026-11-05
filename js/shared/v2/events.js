@@ -16,7 +16,7 @@ function randomFor(seed,zone,day){
   return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};
 }
 export const zoneEventsForDay = ruleFunction((table,zone,gameDay,seed) => {
-  if(!/^K[1-8]$/.test(zone)||!Number.isSafeInteger(gameDay)||gameDay<0||!['string','number'].includes(typeof seed)||(typeof seed==='number'&&!Number.isFinite(seed))||!Array.isArray(table?.rows)||!table.rows.length||table.rows.some(r=>validateStreetEvent(r)!==true))return ruleError('invalid_event_schedule');
+  if(!/^K[1-8]$/.test(zone)||!Number.isSafeInteger(gameDay)||!['string','number'].includes(typeof seed)||(typeof seed==='number'&&!Number.isFinite(seed))||!Array.isArray(table?.rows)||!table.rows.length||table.rows.some(r=>validateStreetEvent(r)!==true)||new Set(table.rows.map(r=>r.id)).size!==table.rows.length)return ruleError('invalid_event_schedule');
   const rng=randomFor(seed,zone,gameDay),pool=table.rows.filter(r=>r.zoneWeights[zone]>0),sum=pool.reduce((s,r)=>s+r.zoneWeights[zone],0);
   if(!sum||!Number.isFinite(sum))return ruleError('empty_event_affinity');
   const count=1+Math.floor(rng()*2),span=24/count,result=[];

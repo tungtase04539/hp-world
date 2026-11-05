@@ -57,7 +57,7 @@
         "en": "Fuel station"
       },
       "targetCount": 4,
-      "priceRef": "economy.living.fuel",
+      "priceRef": "economy.living.fuelPerKm",
       "effects": []
     },
     {

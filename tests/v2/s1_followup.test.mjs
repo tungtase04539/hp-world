@@ -39,12 +39,16 @@ test('rental lease excludes another seller across VN midnight; receipt and payme
   const first=settleService(t,initial,r);assert.equal(first.ok,true);assert.equal(initial.accounts.a.wallet,1000000);
   assert.equal(first.state.accounts.a.wallet,975000);assert.equal(first.state.accounts.b.till,15000);
   assert.deepEqual(settleService(t,first.state,r).state,first.state);
+  const replayState=structuredClone(first.state),replay=settleService(t,replayState,{...r,now:now+86400000});
+  assert.equal(replay.replayed,true);assert.deepEqual(replay.state,first.state);assert.equal(Object.isFrozen(replayState),false);
   assert.equal(settleService(t,first.state,{...r,quotedPrice:26000}).code,'idempotency_conflict');
   assert.equal(settleService(t,first.state,request('r2',now+120000,'c')).code,'rental_active');
   assert.equal(rentalAvailable(first.state.rentals,'a',now+86400000-1),false);
   assert.equal(settleService(t,first.state,request('r3',now+86400000,'c')).ok,true);
   const broke=state();broke.accounts.a.wallet=1;
   assert.equal(settleService(t,broke,r).code,'insufficient_funds');assert.deepEqual(broke.receipts,{});assert.deepEqual(broke.rentals,[]);
+  const malformed=structuredClone(t);delete malformed.economy.services.find(s=>s.id==='fleet_rental').buyerMin;
+  assert.equal(settleService(malformed,state(),r).code,'invalid_service_payment');
 });
 test('collecting repeatedly never resets passive day budget and same-device still delivers effect',()=>{
   let s=state();const day=api.vnDay(start);s.accounts.b.earnedPassive[day]=325000;

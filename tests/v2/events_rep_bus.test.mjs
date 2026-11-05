@@ -17,10 +17,12 @@ test('street schedule agrees online and solo across seeds, zones, days, interval
   }
  }
  assert.ok(signatures.size>1000);assert.equal(zoneEventsForDay(tables.events,'K9',0,1).ok,false);assert.equal(validateStreetEvent({}).ok,false);
+ assert.ok(Array.isArray(zoneEventsForDay(tables.events,'K1',-1,1)));
+ assert.deepEqual(activeEvents(tables.events,'K1',V2_CLOCK_EPOCH_MS-1000,1),zoneEventsForDay(tables.events,'K1',-1,1).filter(e=>e.startHour<=24-24/GAME_DAY_S&&24-24/GAME_DAY_S<e.endHour));
 });
 test('event, hour and weather bonuses share the real additive shiftPay cap',()=>{
  const modifiers=eventModifiers(tables.events,[{id:'k6.0.0',type:'tau_vao'},{id:'k6.0.0',type:'tau_vao'}],'boc_xep');assert.deepEqual(modifiers,[.2]);
- const args={rank:'hoc_viec',seconds:600,quality:1};assert.equal(shiftPay(tables.economy,{...args,modifiers:[...modifiers,.1,.25]}),shiftPay(tables.economy,{...args,modifiers:[.35]}));
+ const args={rank:'hoc_viec',seconds:600,quality:1,dailyCap:tables.economy.dailyCaps.first};const capped=shiftPay(tables.economy,{...args,modifiers:[...modifiers,.1,.25]});assert.equal(capped,43875);assert.equal(capped,shiftPay(tables.economy,{...args,modifiers:[.35]}));
  assert.equal(eventModifiers(tables.events,[{id:'bad',type:'missing'}],'boc_xep').ok,false);
 });
 test('five reputation boards and nonfinancial cup rewards; job score excludes abnormal shifts',()=>{

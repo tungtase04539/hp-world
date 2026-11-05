@@ -1,7 +1,7 @@
 import { freezeData, ruleError, ruleFunction } from './econ.js';
 import { validId } from './ids.js';
 
-const samples={account:'account-a',id:'receipt-1',job:'giao_hang',npc:'npc.n01_linh',so:'so.landmarks.passport_opera',lot:'lot.k1.a',zone:'K1',amount:1000,integer:1,quality:1,boolean:true,day:'2026-11-05',level:'quen',state:'confirmed',board:'job_skill',cup:'job',buff:'sang_khoai'};
+const samples={account:'account-a',id:'receipt-1',job:'giao_hang',npc:'npc.n01_linh',so:'so.landmarks.passport_opera',lot:'lot.k1.a',zone:'K1',amount:1000,integer:1,game_day:0,quality:1,boolean:true,day:'2026-11-05',level:'quen',state:'confirmed',board:'job_skill',cup:'job',buff:'sang_khoai'};
 const row=(fields,push=null,source=null)=>({fields,sample:Object.fromEntries(Object.entries(fields).map(([k,type])=>[k,k==='endHour'?2:samples[type]])),push,source});
 /** Exact payload keys; opaque game IDs and numeric facts only. Legacy hooks run after commit, once per receipt. */
 export const BUS_EVENTS = freezeData({
@@ -19,7 +19,7 @@ export const BUS_EVENTS = freezeData({
   'v2.so.seen':row({accountId:'account',entryId:'so'},'account'),
   'v2.so.confirmed':row({accountId:'account',entryId:'so'},'account'),
   'v2.relationship.gain':row({accountId:'account',npcId:'npc',gained:'integer',points:'integer',level:'level'},'account'),
-  'v2.street.start':row({area:'zone',eventId:'id',typeId:'id',gameDay:'integer',startHour:'integer',endHour:'integer'},'area'),
+  'v2.street.start':row({area:'zone',eventId:'id',typeId:'id',gameDay:'game_day',startHour:'integer',endHour:'integer'},'area'),
   'v2.street.end':row({area:'zone',eventId:'id'},'area'),
   'v2.rep.updated':row({accountId:'account',board:'board',revision:'integer'},'account'),
   'v2.cup.updated':row({accountId:'account',kind:'cup',weekKey:'day',revision:'integer'},'account'),
@@ -35,6 +35,7 @@ function field(type,v){
   if(['job','npc','so','lot'].includes(type))return validId(type,v);
   if(type==='zone')return typeof v==='string'&&/^K[1-8]$/.test(v);
   if(type==='amount'||type==='integer')return Number.isSafeInteger(v)&&v>=0;
+  if(type==='game_day')return Number.isSafeInteger(v);
   if(type==='quality')return Number.isFinite(v)&&v>=.8&&v<=1.25;
   if(type==='boolean')return typeof v==='boolean';
   if(type==='day')return typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&new Date(`${v}T00:00:00Z`).toISOString().slice(0,10)===v;

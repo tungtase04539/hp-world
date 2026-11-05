@@ -13,6 +13,7 @@ test('all nine S2 envelopes, localized text, finite numbers, no brands or emoji'
   for(const k of Object.keys(table))if(!['version','owner','schema','rowOwners'].includes(k))assert.ok(table.schema[k],`${name}.${k}`);
   assert.deepEqual(brandHits(JSON.stringify(table)),[],name);assert.doesNotMatch(JSON.stringify(table),/\p{Extended_Pictographic}/u);
   walk(table,v=>{if(typeof v==='number')assert.ok(Number.isFinite(v));if(v&&typeof v==='object'&&('vi'in v||'en'in v)){assert.equal(typeof v.vi,'string');assert.ok(v.vi.trim());assert.equal(typeof v.en,'string');assert.ok(v.en.trim());}});
+  walk({...table,schema:null},v=>{if(v&&typeof v==='object')for(const [key,ref]of Object.entries(v))if(key.endsWith('Ref')&&typeof ref==='string'){let value=t;for(const p of ref.split('.'))value=value?.[p];assert.notEqual(value,undefined,`${name}.${key}: ${ref}`);}});
  }
 });
 test('foods, recipe reference costs, fish slots, ownership and empty placements',()=>{

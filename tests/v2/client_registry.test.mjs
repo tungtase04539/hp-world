@@ -15,6 +15,7 @@ test('nine phone contracts use existing icons, exact owners and paths without li
 });
 test('client opt-in is pure and defaults false; registry enforces SoloStore and isolates instances',()=>{
  assert.equal(isV2Enabled(),false);assert.equal(isV2Enabled({search:'?v2=1'}),true);assert.equal(isV2Enabled({search:'?x=2&v2=1&y=3'}),true);assert.equal(isV2Enabled({search:'?v2=true'}),false);assert.equal(isV2Enabled({search:'?v2=0',buildFlag:true}),true);assert.equal(isV2Enabled({buildFlag:'true'}),false);
+ assert.equal(isV2Enabled(null),false);assert.equal(isV2Enabled({search:null}),false);
  const a=createV2Registry(),b=createV2Registry(),store=createMemorySoloStore();assert.equal(a.solo('jobs'),null);assert.equal(a.registerSolo('jobs',{store:{}}).code,'invalid_solo_store');assert.equal(a.registerSolo('jobs',{store}),true);assert.equal(a.registerSolo('jobs',{store}).code,'solo_feature_registered');assert.deepEqual(a.features(),['jobs']);assert.deepEqual(b.features(),[]);
  a.solo('jobs').store.tx(s=>s.set('receipt',{value:1}));assert.deepEqual(store.get('receipt'),{value:1});assert.equal(a.registerSolo('bad feature',{}).ok,false);assert.ok(Object.isFrozen(a.features()));
 });
