@@ -52,7 +52,7 @@ const rail = RAIL.map((r) => ({ ...r, box: bounds(r.pts) }));
 let colors, paletteKey='';
 export function refreshPalette(){
  const css=getComputedStyle(document.documentElement),value=n=>css.getPropertyValue('--'+n).trim();
- const names=['bg','bg-deep','card','glass-solid','ink','ink-2','accent','on-accent','teal','teal-soft','green','green-soft','sun','sun-ink','fill-quiet','line','map-land','map-water','map-water-edge','map-park','map-park-soft','map-building','map-building-alt','map-road-casing','map-road','map-route','map-label-water','label-size','font-ui','label-line'];
+ const names=['bg','bg-deep','card','glass-solid','ink','ink-2','accent','on-accent','teal','teal-soft','green','green-soft','sun','sun-ink','fill-quiet','line','map-land','map-water','map-water-edge','map-park','map-park-soft','map-building','map-building-alt','map-road-casing','map-road','map-route','map-label-water','label-size','font-ui','label-line','map-accent','map-teal','map-sun','map-sun-ink','map-ink-2','map-green'];
  const next=Object.fromEntries(names.map(n=>[n,value(n)])),key=names.map(n=>next[n]).join('|');
  // Theme phase/source/tier events can arrive without any palette change. Keep
  // already-painted tiles in that case; only a real token change invalidates it.
@@ -142,7 +142,7 @@ export function drawLabels(o, w, h, cx, cz, ppm, yaw, northUp, style, night, lar
     if (Math.hypot(lm.x, lm.z) > 1600) continue;
     const [x, y] = plot(lm.x, lm.z); if (x < -30 || y < -30 || x > w + 30 || y > h + 30) continue;
     const found = discovered?.has(lm.id), name = lm.name[lang] || lm.name.vi;
-    if(!large){o.fillStyle = found ? p.green : p.accent; o.beginPath(); o.arc(x, y, 4, 0, Math.PI * 2); o.fill();}
+    if(!large){o.fillStyle = found ? (p['map-green']||p.green) : (p['map-accent']||p.accent); o.beginPath(); o.arc(x, y, 4, 0, Math.PI * 2); o.fill();}
 
     if (large && labels.claim(name,x,y+12,12,`lm:${lm.id}`,{height:68})) label?.(name,x,y,'landmark',lm);
   }

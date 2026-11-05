@@ -1,3 +1,4 @@
+import { saveBindings } from '../input.js';
 import { appBody, node, group, action, toggle, choices } from './apps4-ui.js';
 import { audioSettings, setDucking } from '../audio.js';
 import { loadTimeMode, saveTimeMode } from '../game_time.js';
@@ -7,10 +8,27 @@ import { readLeanPreferences, saveLeanPreferences } from '../ui/lean-hud-state.j
 
 const KEY = 'hp3d.ui3.display';
 let dispose = () => {};
+const DEFAULT_KEYS = Object.freeze({forward:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',jump:'Space',interact:'KeyE'});
+const colorMode = value => ['normal','red-green','blue-yellow'].includes(value) ? value : 'normal';
+const cameraSensitivity = value => Math.max(.2, Math.min(3, Number.isFinite(Number(value)) ? Number(value) : 1));
+function storedKeys() {
+  const saved = read().keys;
+  const keys = { ...DEFAULT_KEYS, ...(saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {}) };
+  return Object.keys(keys).length === 6 && Object.values(keys).every(v => /^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Space|Enter)$/.test(v)) && new Set(Object.values(keys)).size === 6 ? keys : { ...DEFAULT_KEYS };
+}
+// Host boot hook: applyStoredCamera(cam), after creating gameCtx. No global camera lookup.
+export function applyStoredCamera(cam) {
+  if (!cam) return;
+  const value = read();
+  if (typeof value.cameraSensitivity === 'number' && Number.isFinite(value.cameraSensitivity)) cam.sensitivity = cameraSensitivity(value.cameraSensitivity);
+  if (typeof value.invertCamera === 'boolean') cam.invert = value.invertCamera;
+}
 function read() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
 function save(patch) { const value = { ...read(), ...patch }; try { localStorage.setItem(KEY, JSON.stringify(value)); } catch {} return value; }
 export function restoreDisplay() {
   const value = read();
+  document.documentElement.dataset.pcColor = colorMode(value.colorVision);
+  document.documentElement.dataset.pcSubtitle = value.largeSubtitles === true ? 'large' : 'normal';
   if (value.solid) window.hp3dTheme?.setSolid(true);
   if (value.reduceMotion) document.documentElement.dataset.pcMotion = 'reduce';
   if (value.textScale >= 1 && value.textScale <= 1.5) document.documentElement.style.setProperty('--pc-size-text-scale', value.textScale);
@@ -20,6 +38,7 @@ export function mountSettings(target, ctx) {
   unmountSettings();
   const host = appBody(target, 'settings'), en = ctx.lang === 'en', tr = (vi, english) => en ? english : vi;
   const theme = window.hp3dTheme;
+  if (ctx.solo) applyStoredCamera(ctx.game?.cam);
   const appearance = group(host, tr('Giao diện', 'Appearance'));
   appearance.classList.remove('a4-group');
   const modes = choices(appearance, tr('Giao diện', 'Appearance'), [
@@ -58,11 +77,38 @@ export function mountSettings(target, ctx) {
   if(touch){
     row(controls,tr('Hướng dẫn cảm ứng','Touch guide'),tr('Kéo cần để đi, vuốt nửa phải để nhìn quanh','Drag the stick to walk; swipe on the right to look around'),()=>ctx.openApp('guide',{section:'controls'}),'guide');
     const sensitivity=node(controls,'label',null,'a4-audio-row');node(sensitivity,'span',tr('Độ nhạy vuốt máy ảnh','Camera swipe sensitivity'));
-    const slider=node(sensitivity,'input');slider.type='range';slider.min=.25;slider.max=2;slider.step=.05;slider.value=ctx.game.cam?.sensitivity||1;
+    const slider=node(sensitivity,'input');slider.type='range';slider.min=.25;slider.max=2;slider.step=.05;slider.value=Math.max(.25,Math.min(2,ctx.game.cam?.sensitivity||1));slider.dataset.cameraSensitivity='';slider.setAttribute('aria-label',tr('Độ nhạy vuốt máy ảnh','Camera swipe sensitivity'));
     const output=node(sensitivity,'output',Math.round(slider.value*100)+'%');
-    slider.oninput=()=>{if(ctx.game.cam)ctx.game.cam.sensitivity=Number(slider.value);output.textContent=Math.round(slider.value*100)+'%';};
+    slider.oninput=()=>{if(ctx.game.cam)ctx.game.cam.sensitivity=Number(slider.value);save({cameraSensitivity:cameraSensitivity(slider.value)});output.textContent=Math.round(slider.value*100)+'%';};
   }else{
-    const keys=row(controls,tr('Hướng dẫn phím','Keyboard guide'),null,() => ctx.openApp('guide', { section: 'controls' }),'keyboard');const caps=node(keys,'span',null,'a4-keycaps');for(const key of ['WASD','E','P'])node(caps,'kbd',key);
+    const guide=row(controls,tr('Hướng dẫn phím','Keyboard guide'),null,() => ctx.openApp('guide', { section: 'controls' }),'keyboard');
+    if (!ctx.solo) { const caps=node(guide,'span',null,'a4-keycaps');for(const key of ['WASD','E','P'])node(caps,'kbd',key); }
+    else {
+      let keys = storedKeys();
+      const help = node(controls,'p',tr('Chọn một phím rồi nhấn phím mới. Esc để huỷ.','Choose a key, then press its replacement. Esc cancels.'),'a4-note');
+      help.setAttribute('role','status');help.setAttribute('aria-live','polite');
+      const inputs = {};
+      for (const [id,vi,english] of [['forward','Đi tới','Forward'],['back','Đi lùi','Back'],['left','Sang trái','Left'],['right','Sang phải','Right'],['jump','Nhảy','Jump'],['interact','Tương tác','Interact']]) {
+        const label=node(controls,'label',null,'a4-audio-row');node(label,'span',tr(vi,english));
+        const input=node(label,'input',null,'a4-binding');input.type='text';input.readOnly=true;input.value=keys[id];input.dataset.binding=id;input.setAttribute('aria-label',tr(vi,english));
+        input.style.setProperty('font-family','var(--font-data)');input.style.setProperty('text-align','center');
+        input.onfocus=()=>{help.textContent=tr('Nhấn phím cho: ','Press a key for: ')+tr(vi,english)+tr(' · Esc để huỷ',' · Esc to cancel');};
+        input.onkeydown=e=>{
+          e.preventDefault();e.stopPropagation();
+          if(e.code==='Escape'){input.value=keys[id];help.textContent=tr('Đã huỷ đổi phím.','Key change cancelled.');input.blur();return;}
+          const next={...keys,[id]:e.code};
+          if(!saveBindings(next)){input.value=keys[id];help.textContent=tr('Phím không hợp lệ hoặc đã dùng. Chọn chữ, số, mũi tên, Space hoặc Enter.','Invalid or duplicate key. Choose a letter, digit, arrow, Space or Enter.');return;}
+          keys=next;input.value=e.code;help.textContent=tr('Đã lưu phím: ','Key saved: ')+e.code;
+        };
+        inputs[id]=input;
+      }
+      const reset=action(controls,tr('Mặc định','Defaults'),()=>{if(saveBindings({})){keys={...DEFAULT_KEYS};for(const id of Object.keys(inputs))inputs[id].value=keys[id];help.textContent=tr('Đã khôi phục phím mặc định.','Default keys restored.');}},'keyboard');reset.dataset.bindingsReset='';
+      const label=node(controls,'label',null,'a4-audio-row');node(label,'span',tr('Độ nhạy máy ảnh','Camera sensitivity'));
+      const slider=node(label,'input');slider.type='range';slider.min=.2;slider.max=3;slider.step=.1;slider.value=ctx.game?.cam?.sensitivity||1;slider.dataset.cameraSensitivity='';slider.setAttribute('aria-label',tr('Độ nhạy máy ảnh','Camera sensitivity'));
+      const output=node(label,'output',Math.round(slider.value*100)+'%');
+      slider.oninput=()=>{const sensitivity=cameraSensitivity(slider.value);if(ctx.game?.cam)ctx.game.cam.sensitivity=sensitivity;save({cameraSensitivity:sensitivity});output.textContent=Math.round(sensitivity*100)+'%';};
+      toggle(controls,tr('Đảo trục máy ảnh','Invert camera'),ctx.game?.cam?.invert===true,checked=>{if(ctx.game?.cam)ctx.game.cam.invert=checked;save({invertCamera:checked});}).dataset.invertCamera='';
+    }
   }
   toggle(controls, tr('Chỉ dẫn nhập môn', 'Tutorial hints'), ctx.game?.coach?.enabled !== false, value => ctx.game?.coach?.setEnabled(value)).dataset.coach = 'settings.coach';
   for (const [key, vi, english] of [['signs','Biển Trải nghiệm trong phố','Experience signs in the city'],['toasts','Gợi ý Trải nghiệm gần bạn','Nearby experience tips']]) toggle(controls, tr(vi, english), experienceOptions()[key], value => setExperienceOption(key, value));
@@ -82,6 +128,14 @@ export function mountSettings(target, ctx) {
   toggle(display, tr('Giảm hiệu ứng', 'Reduce motion'), !!value.reduceMotion || ctx.game?.cam?.reduceMotion === true, checked => {
     save({ reduceMotion: checked }); if (ctx.game?.cam) ctx.game.cam.reduceMotion = checked; document.documentElement.dataset.pcMotion = checked ? 'reduce' : 'normal';
   },tr('Bớt chuyển động, rung và nháy sáng','Fewer movements, vibrations and flashes'));
+  if (ctx.solo) {
+    const label=node(display,'label',null,'u3-toggle a4-toggle a4-color-row');
+    const words=node(label,'span',null,'u3-toggle-text');node(words,'span',tr('Chế độ màu','Color vision'),'u3-toggle-name');
+    const color=node(label,'select',null,'pc-input');color.dataset.colorVision='';color.setAttribute('aria-label',tr('Chế độ màu','Color vision'));
+    for(const [id,vi,english]of [['normal','Bình thường','Normal'],['red-green','Đỏ-lục','Red-green'],['blue-yellow','Xanh-vàng','Blue-yellow']]){const option=node(color,'option',tr(vi,english));option.value=id;}
+    color.value=colorMode(value.colorVision);color.onchange=()=>{const mode=colorMode(color.value);color.value=mode;save({colorVision:mode});document.documentElement.dataset.pcColor=mode;};
+    toggle(display,tr('Phụ đề to, nền tối','Large subtitles with dark background'),value.largeSubtitles===true,checked=>{save({largeSubtitles:checked});document.documentElement.dataset.pcSubtitle=checked?'large':'normal';}).dataset.largeSubtitles='';
+  }
   toggle(display, tr('Nền đặc thay kính mờ', 'Solid panels instead of glass'), !!value.solid, checked => { save({ solid: checked }); theme?.setSolid(checked); },tr('Dễ đọc, nhẹ máy hơn','Easier to read and lighter to render'));
 
   const clock = group(host, tr('Giờ trong phố', 'City clock'));

@@ -1,3 +1,58 @@
+/* Map aliases resolve to the theme tokens in normal mode. */
+:root {
+  --map-accent: var(--accent);
+  --map-teal: var(--teal);
+  --map-sun: var(--sun);
+  --map-sun-ink: var(--sun-ink);
+  --map-ink-2: var(--ink-2);
+  --map-green: var(--green);
+}
+/* Seven semantic colours; CVD modes never recolour the rest of the UI. */
+html[data-pc-color='red-green'] {
+  --map-accent: #360303;
+  --map-teal: #2185b2;
+  --map-sun: #a87c03;
+  --map-sun-ink: #753c01;
+  --map-ink-2: #474a55;
+  --map-green: #668a7c;
+  --map-route: #010737;
+}
+html[data-pc-color='red-green'][data-theme='night'] {
+  --map-accent: #836846;
+  --map-teal: #34f1fc;
+  --map-sun: #f2edd2;
+  --map-sun-ink: #bd9506;
+  --map-ink-2: #7c8cff;
+  --map-green: #5fa194;
+  --map-route: #fefd1b;
+}
+html[data-pc-color='blue-yellow'] {
+  --map-accent: #db1429;
+  --map-teal: #1d8a8c;
+  --map-sun: #9d7b5e;
+  --map-sun-ink: #7d3b08;
+  --map-ink-2: #514a52;
+  --map-green: #7a8830;
+  --map-route: #044c54;
+}
+html[data-pc-color='blue-yellow'][data-theme='night'] {
+  --map-accent: #f79d24;
+  --map-teal: #54d8c9;
+  --map-sun: #c6e71d;
+  --map-sun-ink: #969833;
+  --map-ink-2: #a99cff;
+  --map-green: #169060;
+  --map-route: #fce4b6;
+}
+html[data-pc-subtitle='large'] :is(.subtitle,.npcSubtitle,[data-subtitle]){font-size:1.4em!important;background:#092a2ef2!important;padding:.3em .6em}
+
+/* Solo settings share the phone row typography and keyboard focus treatment. */
+#phone .u3-apps4-settings .a4-binding{flex:0 1 124px;width:124px;min-width:0;min-height:44px;margin-left:auto;padding:6px 12px;border:1px solid var(--ink-2);border-bottom-width:3px;border-radius:var(--radius-key);background:var(--card);color:var(--ink);font:700 16px/20px var(--font-data);text-align:center;cursor:pointer;box-shadow:var(--rim-hi)}
+#phone .u3-apps4-settings .a4-binding:focus-visible{outline:2px solid var(--accent);outline-offset:3px;box-shadow:var(--focus-ring)}
+#phone .u3-apps4-settings .a4-color-row{gap:var(--space-3);flex-wrap:wrap}
+#phone .u3-apps4-settings .a4-color-row .u3-toggle-text{flex:1 1 110px}
+#phone .u3-apps4-settings .a4-color-row select{flex:0 1 152px;min-width:0;width:152px;max-width:100%;min-height:44px;font:600 var(--body-s-size)/var(--body-s-line) var(--font-ui)}
+
 #minimap { cursor:pointer; pointer-events:auto; touch-action:manipulation; border:2px solid #f7e4c6; border-radius:14px; box-shadow:0 6px 22px #0925359c; }
 #minimap:focus-visible { outline:3px solid #e45b3e; }
 #map2[hidden] { display:none; }
@@ -190,6 +245,21 @@
 [data-theme=night] #phone #map2 .map2-poi-friends{color:var(--bg)}
 #map2ExtraControls{display:flex;gap:var(--space-2);margin-top:var(--space-3)}
 #phone #map2 #map2ExtraControls button{width:48px;height:48px;padding:0}
+
+/* A readable key and shapes remain useful even without a colour distinction. */
+#map2Legend{list-style:none;display:none;gap:8px;margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--line);color:var(--ink);font:500 13px/20px var(--font-ui)}
+html:is([data-pc-color='red-green'],[data-pc-color='blue-yellow']) #map2Legend{display:grid}
+#map2Legend li{display:flex;align-items:center;gap:10px}
+.map2-key{display:inline-block;flex:none;width:16px;height:16px;border:1px solid var(--ink-2)}
+.map2-key-food{background:var(--map-sun-ink);border-radius:50%}
+.map2-key-jobs{background:var(--map-teal)}
+.map2-key-quests{background:var(--map-sun);border-radius:50%}
+.map2-key-parking{width:10px;height:10px;margin:3px;background:var(--map-ink-2);border-radius:50%}
+.map2-key-route{width:24px;height:5px;background:var(--map-route);border:0;border-radius:3px}
+html:is([data-pc-color='red-green'],[data-pc-color='blue-yellow']) .map2-key-route{background:repeating-linear-gradient(90deg,var(--map-route) 0 7px,var(--card) 7px 10px)}
+.map2-key-player{background:var(--map-teal);border:0;clip-path:polygon(50% 0,100% 100%,50% 76%,0 100%)}
+.map2-key-destination{width:12px;height:12px;margin:2px;transform:rotate(45deg);background:var(--map-accent)}
+.map2-key-pin{width:14px;height:18px;background:var(--map-accent);border:0;clip-path:polygon(50% 100%,6% 42%,6% 20%,26% 0,74% 0,94% 20%,94% 42%)}
 
 /* J11 — portrait controls leave a readable map between filters and place sheet. */
 #phone.phoneNative[data-phone-layout=portrait] #map2Top{top:var(--space-2);left:var(--space-3);right:var(--space-3)}

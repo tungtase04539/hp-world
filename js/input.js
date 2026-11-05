@@ -20,6 +20,22 @@ export function setBindings(next = {}) {
   if (Object.values(merged).some(v=>typeof v!=='string'||!(/^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Space|Enter)$/.test(v))) || new Set(Object.values(merged)).size!==Object.values(merged).length) return false;
   bindings=merged;releaseKeys();return true;
 }
+// Local solo preferences share the display record; account hydration still calls setBindings directly.
+export function saveBindings(next = {}) {
+  if (!next || typeof next !== 'object' || Array.isArray(next) || Object.keys(next).some(k => !(k in DEFAULT_BINDINGS)) || !setBindings(next)) return false;
+  try {
+    const value = JSON.parse(localStorage.getItem('hp3d.ui3.display')) || {};
+    localStorage.setItem('hp3d.ui3.display', JSON.stringify({ ...value, keys: { ...bindings } }));
+  } catch {}
+  return true;
+}
+export function loadSavedBindings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('hp3d.ui3.display'))?.keys;
+    if (saved && typeof saved === 'object' && !Array.isArray(saved) && Object.keys(saved).every(k => k in DEFAULT_BINDINGS) && setBindings(saved)) return;
+  } catch {}
+  setBindings();
+}
 let joyX = 0, joyY = 0;      // trục joystick (x phải +, y lên +)
 let throttle = 0;            // thanh ga/phanh khi lái xe (lên +, xuống −)
 let autoRun = false;         // tự chạy: thả tay vẫn tiến đều
@@ -99,6 +115,9 @@ export function releaseKeys() {
   recompute();
   input.jump = false; input.interact = false; vehicleInteract = false;
 }
+
+// Run after the input state used by releaseKeys has been initialized.
+loadSavedBindings();
 
 export function initInput() {
   window.addEventListener('keydown',hideTouchUIOnPCInput,{capture:true});
