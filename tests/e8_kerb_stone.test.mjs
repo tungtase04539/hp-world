@@ -13,10 +13,11 @@ function compile(path) {
   return { material, shader, textures };
 }
 
+// Hash vertex/fragment = lambert r186 + patch A15F (X0a nâng three r160→r186; khóa chương trình giữ nguyên).
 test('E8: slab cỏ giữ nguyên byte shader và khóa chương trình của A15F', () => {
   const { material, shader } = compile(false);
-  assert.equal(sha(shader.vertexShader), '18e17759e57d20476fdfe6352e5ca0f6eff1430a6383ac6d5e9595a494ec4fa4');
-  assert.equal(sha(shader.fragmentShader), '47baf3096ec1ea825f93bf3743c6503e5a03532cc97e1fe719c08212bd23d44c');
+  assert.equal(sha(shader.vertexShader), '69a7d9b1080bb1825f196dd08eef327f5051d685df6b1519d26c90b07f23160b');
+  assert.equal(sha(shader.fragmentShader), 'd46845311b55fac151ca1a15036092f8b95f9f5eb4486c4bbc2bbaac92bd975b');
   assert.equal(sha(material.customProgramCacheKey()), '387ae29b15e8807a7b186adcac40227e29aafb2bd92d3e8330d47f6f3304da47');
 });
 

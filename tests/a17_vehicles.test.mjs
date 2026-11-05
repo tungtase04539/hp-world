@@ -77,7 +77,7 @@ const BASE = {
     ["// bit 0/1/4", "function bikeWheel(", "7fc85162bc948978e8a3ca74249dfec240885c4ac379c9a7849fd8da0170ec1e"],
     ["export const BIKE_TYPES", "export function motorbikeGeometry(", "36de3c10eda2e366c4102847428ff9515805c7ec09ca2db404bf4592e1488f7e"],
     ["export function riderContacts(", "// mặt cắt thân (", "1caf59df928a08a6faa0490fed3c645ed40c8d8e9de14822ff127adbefd9f780"],
-    ["// LOD XA ô tô:", "  else if (ch < 6.5", "0de8c3d275b556a75d894ff0a8dcd615e8b73d807eafd3c26d916b1e7eef2e5c"],
+    ["// LOD XA ô tô:", "  else if (ch < 6.5", "0bae6be342bec858f2da6903122a7a9b1e9b73b6f0c830654e3ced5cc1d63f73"],
     ["  else if (ch < 7.5)", "  vKitLamp =", "954996599288e2351be1df493e348517402b7c234a1a7c67de9302f340d024c4"],
     ["  float m = step(1.5, aKit.w);", "const GL_LAMP =", "2cb5894ecc0865530ccd3ca6437332690f4fb8493c7bf95df68aa1591ee28984"],
     ["const _mats =", "  m.customProgramCacheKey =", "fbeb09bfa1e394401651f71c7441558c829d9f37020c090d48692c33dca54599"],
