@@ -8,6 +8,8 @@ export const triangleCount = g => (g.index ? g.index.count : g.attributes.positi
 export const materialKey = p => p.m==='emit'||p.emissiveNight ? 'emit' : 'opaque';
 export const isShaft = p => p.m==='concrete' && ((p.t==='c'&&p.s[2]>5)||(p.t==='b'&&p.s[1]>5));
 const RAD=Math.PI/180;
+// Dirty-street tint (art review XB5F): meter boxes and pole shafts were cleaner than the facades.
+const GRIME = Object.freeze({'s.meter':.72,'s.telecom_box':.8,'s.concrete':.9,'s.concrete_dark':.92,'s.galv':.9});
 export function colour(token) {
  const hex=STREET_KIT.colours[token]||STREET_KIT.colours[COLOUR_ALIASES[token]];
  if(!hex)throw new Error(`Unresolved colour ${token}`);
@@ -73,6 +75,7 @@ function primitive(p,lod) {
  if(p.streetTurn)g.rotateY(-Math.PI/2);
  g.computeVertexNormals();g.clearGroups();
  const c=colour(p.c),col=new Float32Array(a.count*3);
+ c.multiplyScalar(GRIME[p.c]||1);
  for(let i=0;i<a.count;i++)col.set([c.r,c.g,c.b],i*3);
  g.setAttribute('color',new THREE.BufferAttribute(col,3));
  const mi=MATERIAL_CLASSES.indexOf(p.card||p.billboard?'card':p.face?'sign':p.m);
@@ -158,6 +161,10 @@ export function buildItemGeometry(item, lod=0, opts={}) {
  let g;
  if(entries.length){g=mergeGeometries(entries.map(e=>e.g),false);entries.forEach(e=>e.g.dispose());}
  else {g=new THREE.BufferGeometry();for(const [name,size]of [['position',3],['normal',3],['color',3],['aMat',1],['uv',2]])g.setAttribute(name,new THREE.Float32BufferAttribute([],size));}
+ if(item.id.startsWith('meter_cluster')){ // 30% smaller about its own centre
+  g.computeBoundingBox();const m=g.boundingBox.getCenter(new THREE.Vector3());
+  g.translate(-m.x,-m.y,-m.z);g.scale(.7,.7,.7);g.translate(m.x,m.y,m.z);
+ }
  g.computeBoundingBox();g.computeBoundingSphere();
  g.userData={item:item.id,lod,triangles:triangleCount(g)};return g;
 }
