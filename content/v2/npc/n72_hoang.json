@@ -660,8 +660,8 @@
     "tri_ky": [
       {
         "id": "n72_hoang.r10",
-        "vi": "Bạn là người mình yên tâm tìm đến sau một ca dài.",
-        "en": "You are someone I can turn to after a long shift.",
+        "vi": "Bạn là người bạn đồng hành sau ca mình luôn yên tâm gặp.",
+        "en": "You are my trusted after-shift companion now.",
         "voiceRole": "m_young",
         "emotion": "warm",
         "ctx": {
@@ -669,7 +669,7 @@
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.3
+        "estSec": 3.7
       },
       {
         "id": "n72_hoang.r11",
@@ -769,8 +769,8 @@
   },
   "meta": {
     "lineCount": 47,
-    "viChars": 2348,
-    "estSec": 156.1,
+    "viChars": 2355,
+    "estSec": 156.5,
     "writtenBy": "G13a4"
   }
 }

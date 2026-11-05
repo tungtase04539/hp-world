@@ -644,8 +644,8 @@
     "tri_ky": [
       {
         "id": "n74_hau.r10",
-        "vi": "Bạn là người mình tin để cùng lo việc cho khu.",
-        "en": "You are someone I trust to help the neighborhood.",
+        "vi": "Mình coi bạn là đồng đội giữ khu phố an toàn rồi.",
+        "en": "I consider you a trusted teammate in keeping the neighborhood safe.",
         "voiceRole": "m_adult",
         "emotion": "warm",
         "ctx": {
@@ -653,7 +653,7 @@
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.1
+        "estSec": 3.3
       },
       {
         "id": "n74_hau.r11",
@@ -753,8 +753,8 @@
   },
   "meta": {
     "lineCount": 47,
-    "viChars": 2350,
-    "estSec": 156.4,
+    "viChars": 2353,
+    "estSec": 156.6,
     "writtenBy": "G13a4"
   }
 }

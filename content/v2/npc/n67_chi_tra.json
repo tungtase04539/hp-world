@@ -700,8 +700,8 @@
     "tri_ky": [
       {
         "id": "n67_chi_tra.r10",
-        "vi": "Em là người bạn chị tin, có chuyện chị muốn kể cùng.",
-        "en": "You are a friend I trust, someone I can share things with.",
+        "vi": "Em là người bạn chị tin, chị để riêng phần trà thơm cho em.",
+        "en": "You are a friend I trust. I saved this fragrant tea for you.",
         "voiceRole": "f_adult",
         "emotion": "warm",
         "ctx": {
@@ -709,7 +709,7 @@
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.5
+        "estSec": 3.9
       },
       {
         "id": "n67_chi_tra.r11",
@@ -809,8 +809,8 @@
   },
   "meta": {
     "lineCount": 47,
-    "viChars": 2362,
-    "estSec": 157.4,
+    "viChars": 2369,
+    "estSec": 157.8,
     "writtenBy": "G13a4"
   }
 }

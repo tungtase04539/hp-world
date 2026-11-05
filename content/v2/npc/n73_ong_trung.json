@@ -644,8 +644,8 @@
     "tri_ky": [
       {
         "id": "n73_ong_trung.r10",
-        "vi": "Cháu là người bạn ông tin cậy mỗi khi khu có việc.",
-        "en": "You are the friend I trust when the neighborhood needs something.",
+        "vi": "Cháu là người bạn cùng lo việc phố mà ông tin cậy.",
+        "en": "You are my trusted companion in neighborhood work.",
         "voiceRole": "m_elder",
         "emotion": "warm",
         "ctx": {

@@ -998,9 +998,9 @@
       "speaker": "n62_ong_nam_dinh",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Có chuyện khu phố cần hỏi, người bạn già này vẫn sẵn lòng.",
-      "en": "If you need to ask about the neighborhood, this old friend is here.",
-      "estSec": 3.9,
+      "vi": "Ông gọi cháu là bạn sân đình, có chuyện cứ hỏi ông.",
+      "en": "I call you my courtyard friend. Ask me whenever you need something.",
+      "estSec": 3.4,
       "nl_intentional": []
     },
     {
@@ -1515,9 +1515,9 @@
       "speaker": "n63_ha",
       "voiceRole": "f_young",
       "emotion": "warm",
-      "vi": "Có cậu ở cạnh, tớ dám đưa bản nháp ra cho người khác xem hơn.",
-      "en": "With you around, I feel braver about showing people my sketches.",
-      "estSec": 4.1,
+      "vi": "Tớ để riêng bản vẽ diều này cho cậu giữ làm kỷ niệm.",
+      "en": "I saved this kite sketch for you to keep as a memento.",
+      "estSec": 3.5,
       "nl_intentional": []
     },
     {
@@ -2032,9 +2032,9 @@
       "speaker": "n64_bac_bang",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Cháu cần rà lại danh sách hàng, bác ngồi xem cùng.",
-      "en": "I can look through your stock list with you.",
-      "estSec": 3.3,
+      "vi": "Danh sách hàng quán cháu, bác ngồi rà cùng cho.",
+      "en": "I can help review the stock list for your shop.",
+      "estSec": 3.1,
       "nl_intentional": []
     },
     {
@@ -3044,9 +3044,9 @@
       "speaker": "n66_anh_quoc",
       "voiceRole": "m_adult",
       "emotion": "warm",
-      "vi": "Anh coi em là bạn thật sự, có việc cứ tìm nhau.",
-      "en": "I consider you a true friend. Come to me if you need anything.",
-      "estSec": 3.1,
+      "vi": "Từ nay anh gọi em là bạn đồng hành của xưởng.",
+      "en": "From now on, you are the workshop’s trusted companion.",
+      "estSec": 3,
       "nl_intentional": []
     },
     {
@@ -3561,9 +3561,9 @@
       "speaker": "n67_chi_tra",
       "voiceRole": "f_adult",
       "emotion": "warm",
-      "vi": "Em là người bạn chị tin, có chuyện chị muốn kể cùng.",
-      "en": "You are a friend I trust, someone I can share things with.",
-      "estSec": 3.5,
+      "vi": "Em là người bạn chị tin, chị để riêng phần trà thơm cho em.",
+      "en": "You are a friend I trust. I saved this fragrant tea for you.",
+      "estSec": 3.9,
       "nl_intentional": []
     },
     {
@@ -5112,9 +5112,9 @@
       "speaker": "n70_cu_thinh",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Cháu là người bạn cụ tin để gửi những chuyện đã nhớ lâu.",
-      "en": "You are the friend I trust with memories I have kept for years.",
-      "estSec": 3.7,
+      "vi": "Từ nay cụ gọi cháu là người bạn kể chuyện của cụ.",
+      "en": "From now on, you are my trusted storytelling companion.",
+      "estSec": 3.3,
       "nl_intentional": []
     },
     {
@@ -6146,9 +6146,9 @@
       "speaker": "n72_hoang",
       "voiceRole": "m_young",
       "emotion": "warm",
-      "vi": "Bạn là người mình yên tâm tìm đến sau một ca dài.",
-      "en": "You are someone I can turn to after a long shift.",
-      "estSec": 3.3,
+      "vi": "Bạn là người bạn đồng hành sau ca mình luôn yên tâm gặp.",
+      "en": "You are my trusted after-shift companion now.",
+      "estSec": 3.7,
       "nl_intentional": []
     },
     {
@@ -6663,8 +6663,8 @@
       "speaker": "n73_ong_trung",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Cháu là người bạn ông tin cậy mỗi khi khu có việc.",
-      "en": "You are the friend I trust when the neighborhood needs something.",
+      "vi": "Cháu là người bạn cùng lo việc phố mà ông tin cậy.",
+      "en": "You are my trusted companion in neighborhood work.",
       "estSec": 3.3,
       "nl_intentional": []
     },
@@ -7180,9 +7180,9 @@
       "speaker": "n74_hau",
       "voiceRole": "m_adult",
       "emotion": "warm",
-      "vi": "Bạn là người mình tin để cùng lo việc cho khu.",
-      "en": "You are someone I trust to help the neighborhood.",
-      "estSec": 3.1,
+      "vi": "Mình coi bạn là đồng đội giữ khu phố an toàn rồi.",
+      "en": "I consider you a trusted teammate in keeping the neighborhood safe.",
+      "estSec": 3.3,
       "nl_intentional": []
     },
     {
@@ -8214,9 +8214,9 @@
       "speaker": "n76_khang",
       "voiceRole": "m_young",
       "emotion": "warm",
-      "vi": "Bạn là người đồng hành mình tin, nhanh chậm đều chờ nhau.",
-      "en": "You are a running partner I trust. We wait for each other at any pace.",
-      "estSec": 3.8,
+      "vi": "Bạn là người bạn cùng đường mình tin, nhanh chậm đều chờ nhau.",
+      "en": "You are my trusted companion on the road. We wait for each other at any pace.",
+      "estSec": 4.1,
       "nl_intentional": []
     },
     {
@@ -8731,9 +8731,9 @@
       "speaker": "n77_chi_loan",
       "voiceRole": "f_adult",
       "emotion": "warm",
-      "vi": "Em là người bạn chị tin để hỏi ý mỗi khi đổi quầy.",
-      "en": "You are the friend I trust for advice when rearranging the shop.",
-      "estSec": 3.3,
+      "vi": "Chị tin em lắm, mảnh vải này chị giữ riêng để tặng em.",
+      "en": "I trust you so much. I saved this piece of fabric just for you.",
+      "estSec": 3.6,
       "nl_intentional": []
     },
     {
@@ -9765,9 +9765,9 @@
       "speaker": "n79_ong_bon",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Cháu là người bạn ông tin khi muốn kể chuyện những con chim.",
-      "en": "You are the friend I trust with stories about the birds.",
-      "estSec": 4,
+      "vi": "Cháu là người bạn thân của góc chim này rồi đấy.",
+      "en": "You have become a dear friend of this bird corner.",
+      "estSec": 3.2,
       "nl_intentional": []
     },
     {
@@ -10282,9 +10282,9 @@
       "speaker": "n80_khoa",
       "voiceRole": "m_young",
       "emotion": "warm",
-      "vi": "Bạn là người mình thật sự tin tưởng ở dãy trọ.",
-      "en": "You are someone I truly trust at the boarding house.",
-      "estSec": 3.1,
+      "vi": "Bạn là người bạn dãy trọ mình thật sự tin tưởng rồi.",
+      "en": "You are the boarding-house friend I truly trust.",
+      "estSec": 3.5,
       "nl_intentional": []
     },
     {

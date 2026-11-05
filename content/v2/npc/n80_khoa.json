@@ -644,8 +644,8 @@
     "tri_ky": [
       {
         "id": "n80_khoa.r10",
-        "vi": "Bạn là người mình thật sự tin tưởng ở dãy trọ.",
-        "en": "You are someone I truly trust at the boarding house.",
+        "vi": "Bạn là người bạn dãy trọ mình thật sự tin tưởng rồi.",
+        "en": "You are the boarding-house friend I truly trust.",
         "voiceRole": "m_young",
         "emotion": "warm",
         "ctx": {
@@ -653,7 +653,7 @@
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.1
+        "estSec": 3.5
       },
       {
         "id": "n80_khoa.r11",
@@ -753,8 +753,8 @@
   },
   "meta": {
     "lineCount": 47,
-    "viChars": 2305,
-    "estSec": 153.7,
+    "viChars": 2311,
+    "estSec": 154.1,
     "writtenBy": "G13a4"
   }
 }

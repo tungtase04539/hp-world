@@ -700,8 +700,8 @@
     "tri_ky": [
       {
         "id": "n79_ong_bon.r10",
-        "vi": "Cháu là người bạn ông tin khi muốn kể chuyện những con chim.",
-        "en": "You are the friend I trust with stories about the birds.",
+        "vi": "Cháu là người bạn thân của góc chim này rồi đấy.",
+        "en": "You have become a dear friend of this bird corner.",
         "voiceRole": "m_elder",
         "emotion": "warm",
         "ctx": {
@@ -709,7 +709,7 @@
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 4
+        "estSec": 3.2
       },
       {
         "id": "n79_ong_bon.r11",
@@ -809,8 +809,8 @@
   },
   "meta": {
     "lineCount": 47,
-    "viChars": 2290,
-    "estSec": 152.6,
+    "viChars": 2278,
+    "estSec": 151.8,
     "writtenBy": "G13a4"
   }
 }

@@ -671,8 +671,8 @@
       },
       {
         "id": "n62_ong_nam_dinh.r12",
-        "vi": "Có chuyện khu phố cần hỏi, người bạn già này vẫn sẵn lòng.",
-        "en": "If you need to ask about the neighborhood, this old friend is here.",
+        "vi": "Ông gọi cháu là bạn sân đình, có chuyện cứ hỏi ông.",
+        "en": "I call you my courtyard friend. Ask me whenever you need something.",
         "voiceRole": "m_elder",
         "emotion": "warm",
         "ctx": {
@@ -680,7 +680,7 @@
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.9
+        "estSec": 3.4
       }
     ]
   },
@@ -754,8 +754,8 @@
   },
   "meta": {
     "lineCount": 47,
-    "viChars": 2347,
-    "estSec": 156.5,
+    "viChars": 2340,
+    "estSec": 156,
     "writtenBy": "G13a4"
   }
 }

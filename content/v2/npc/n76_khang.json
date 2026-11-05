@@ -714,8 +714,8 @@
     "tri_ky": [
       {
         "id": "n76_khang.r10",
-        "vi": "Bạn là người đồng hành mình tin, nhanh chậm đều chờ nhau.",
-        "en": "You are a running partner I trust. We wait for each other at any pace.",
+        "vi": "Bạn là người bạn cùng đường mình tin, nhanh chậm đều chờ nhau.",
+        "en": "You are my trusted companion on the road. We wait for each other at any pace.",
         "voiceRole": "m_young",
         "emotion": "warm",
         "ctx": {
@@ -723,7 +723,7 @@
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.8
+        "estSec": 4.1
       },
       {
         "id": "n76_khang.r11",
@@ -823,8 +823,8 @@
   },
   "meta": {
     "lineCount": 47,
-    "viChars": 2329,
-    "estSec": 155.1,
+    "viChars": 2334,
+    "estSec": 155.4,
     "writtenBy": "G13a4"
   }
 }

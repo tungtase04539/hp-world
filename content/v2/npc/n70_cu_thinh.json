@@ -716,8 +716,8 @@
     "tri_ky": [
       {
         "id": "n70_cu_thinh.r10",
-        "vi": "Cháu là người bạn cụ tin để gửi những chuyện đã nhớ lâu.",
-        "en": "You are the friend I trust with memories I have kept for years.",
+        "vi": "Từ nay cụ gọi cháu là người bạn kể chuyện của cụ.",
+        "en": "From now on, you are my trusted storytelling companion.",
         "voiceRole": "m_elder",
         "emotion": "warm",
         "ctx": {
@@ -725,7 +725,7 @@
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.7
+        "estSec": 3.3
       },
       {
         "id": "n70_cu_thinh.r11",
@@ -825,8 +825,8 @@
   },
   "meta": {
     "lineCount": 47,
-    "viChars": 2283,
-    "estSec": 152.2,
+    "viChars": 2276,
+    "estSec": 151.8,
     "writtenBy": "G13a4"
   }
 }

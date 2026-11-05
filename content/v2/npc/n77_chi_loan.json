@@ -644,8 +644,8 @@
     "tri_ky": [
       {
         "id": "n77_chi_loan.r10",
-        "vi": "Em là người bạn chị tin để hỏi ý mỗi khi đổi quầy.",
-        "en": "You are the friend I trust for advice when rearranging the shop.",
+        "vi": "Chị tin em lắm, mảnh vải này chị giữ riêng để tặng em.",
+        "en": "I trust you so much. I saved this piece of fabric just for you.",
         "voiceRole": "f_adult",
         "emotion": "warm",
         "ctx": {
@@ -653,7 +653,7 @@
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.3
+        "estSec": 3.6
       },
       {
         "id": "n77_chi_loan.r11",
@@ -753,8 +753,8 @@
   },
   "meta": {
     "lineCount": 47,
-    "viChars": 2225,
-    "estSec": 148.2,
+    "viChars": 2229,
+    "estSec": 148.5,
     "writtenBy": "G13a4"
   }
 }

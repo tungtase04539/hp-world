@@ -684,8 +684,8 @@
       },
       {
         "id": "n63_ha.r12",
-        "vi": "Có cậu ở cạnh, tớ dám đưa bản nháp ra cho người khác xem hơn.",
-        "en": "With you around, I feel braver about showing people my sketches.",
+        "vi": "Tớ để riêng bản vẽ diều này cho cậu giữ làm kỷ niệm.",
+        "en": "I saved this kite sketch for you to keep as a memento.",
         "voiceRole": "f_young",
         "emotion": "warm",
         "ctx": {
@@ -693,7 +693,7 @@
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 4.1
+        "estSec": 3.5
       }
     ]
   },
@@ -767,8 +767,8 @@
   },
   "meta": {
     "lineCount": 47,
-    "viChars": 2336,
-    "estSec": 156,
+    "viChars": 2327,
+    "estSec": 155.4,
     "writtenBy": "G13a4"
   }
 }

@@ -645,8 +645,8 @@
     "tri_ky": [
       {
         "id": "n66_anh_quoc.r10",
-        "vi": "Anh coi em là bạn thật sự, có việc cứ tìm nhau.",
-        "en": "I consider you a true friend. Come to me if you need anything.",
+        "vi": "Từ nay anh gọi em là bạn đồng hành của xưởng.",
+        "en": "From now on, you are the workshop’s trusted companion.",
         "voiceRole": "m_adult",
         "emotion": "warm",
         "ctx": {
@@ -654,7 +654,7 @@
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.1
+        "estSec": 3
       },
       {
         "id": "n66_anh_quoc.r11",
@@ -754,8 +754,8 @@
   },
   "meta": {
     "lineCount": 47,
-    "viChars": 2264,
-    "estSec": 150.8,
+    "viChars": 2262,
+    "estSec": 150.7,
     "writtenBy": "G13a4"
   }
 }

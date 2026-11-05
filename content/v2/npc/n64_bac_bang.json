@@ -656,8 +656,8 @@
       },
       {
         "id": "n64_bac_bang.r12",
-        "vi": "Cháu cần rà lại danh sách hàng, bác ngồi xem cùng.",
-        "en": "I can look through your stock list with you.",
+        "vi": "Danh sách hàng quán cháu, bác ngồi rà cùng cho.",
+        "en": "I can help review the stock list for your shop.",
         "voiceRole": "m_elder",
         "emotion": "warm",
         "ctx": {
@@ -665,7 +665,7 @@
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.3
+        "estSec": 3.1
       }
     ]
   },
@@ -739,8 +739,8 @@
   },
   "meta": {
     "lineCount": 47,
-    "viChars": 2291,
-    "estSec": 152.6,
+    "viChars": 2288,
+    "estSec": 152.4,
     "writtenBy": "G13a4"
   }
 }
