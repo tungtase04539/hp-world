@@ -53,7 +53,7 @@ test('production pin drawing follows live palette changes while preserving expli
     state: h.state, updateFilterFade() {}, createLabelPlacer: () => ({}), portraitLabelExclusions: () => [],
     worldToScreen: (x, z) => [x, z], drawFog() {}, drawRoute() {}, drawLabels() {}, mapLabel() {},
     quests: { discovered: new Set() }, LANDMARKS: [], NPC_DATA: [],
-    pos: () => ({ x: 0, z: 0, yaw: 0 }), palette: () => ({ accent }),
+    pos: () => ({ x: 0, z: 0, yaw: 0 }), palette: () => ({ accent }), sem: n => ({ accent })[n],
     point: (_o, _x, _y, color) => painted.push(color),
   });
   const draw = vm.runInContext(region('function drawDynamic(', 'function drawCanvas(') + ';drawDynamic', ctx);
