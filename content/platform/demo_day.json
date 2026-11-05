@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "kind": "announcement",
+      "id": "announcement.welcome",
+      "vi": "Chào bạn đến với Phố Cảng! Bạn có thể đọc Hỏi đáp và Lỗi đã biết tại đây, rồi dùng Góp ý / Báo lỗi trong game để kể lại trải nghiệm của mình. Cảm ơn bạn đã ghé chơi.",
+      "en": "Welcome to Port City! Read the FAQ and Known issues here, and use Feedback / Report bug in the game to tell us about your experience. Thank you for stopping by.",
+      "active": false
+    },
+    {
+      "kind": "whats_new",
+      "id": "whats_new.demo_launch",
+      "vi": "Phố Cảng chào bạn trong buổi chơi thử. Bạn có thể đi dạo, mở Ví & cửa hàng để xem trang phục; khi chơi online, bạn còn có thể lập Hội và mời bạn bè vào nhóm. Nút Góp ý / Báo lỗi giúp bạn gửi lại điều muốn góp ý khi đang online.",
+      "en": "Welcome to the Port City demo. Take a walk and browse outfits in Wallet & shop; while online, you can also start a club and invite friends to a party. Use Feedback / Report bug while online to share your thoughts.",
+      "active": true
+    },
+    {
+      "kind": "faq",
+      "id": "faq.controls",
+      "vi": "Hỏi: Bạn điều khiển nhân vật thế nào? Đáp: Mặc định, dùng WASD hoặc phím mũi tên để di chuyển, phím cách để nhảy và E để tương tác. Khi dùng cảm ứng, màn hình có cần điều khiển ảo và các nút bấm. Bạn có thể đổi phím trong phần cài đặt điều khiển.",
+      "en": "Q: How do you control your character? A: By default, use WASD or the arrow keys to move, Space to jump and E to interact. Touch controls provide an on-screen joystick and buttons. You can change key bindings in the control settings.",
+      "active": true
+    },
+    {
+      "kind": "faq",
+      "id": "faq.age16",
+      "vi": "Hỏi: Bạn cần đủ tuổi nào để đăng ký? Đáp: Demo dành cho bạn từ 16 tuổi. Bước đăng ký kiểm tra năm sinh theo cách thận trọng vì chưa biết ngày sinh. Máy chủ lưu nhóm tuổi, không lưu năm sinh bạn đã khai.",
+      "en": "Q: How old do you need to be to register? A: The demo is for ages 16 and over. Registration checks your birth year conservatively because your birthday is unknown. The server stores your age band, not the birth year you entered.",
+      "active": true
+    },
+    {
+      "kind": "faq",
+      "id": "faq.solo_online",
+      "vi": "Hỏi: Chơi một mình khác online thế nào? Đáp: Chơi một mình không kết nối máy chủ game; đồ mua trong cửa hàng được lưu trên trình duyệt của bạn. Online kết nối máy chủ để chơi cùng người khác và dùng nhóm bạn. Vòng quay chủ đề và gara trong Ví & cửa hàng cần chế độ online.",
+      "en": "Q: What is the difference between solo and online play? A: Solo play has no game-server connection and keeps shop purchases in your browser; online play connects you to the server to play with others and use parties. The theme wheel and garage in Wallet & shop require online play.",
+      "active": true
+    },
+    {
+      "kind": "faq",
+      "id": "faq.saving",
+      "vi": "Hỏi: Bạn giữ nhân vật khi đổi thiết bị thế nào? Đáp: Nhân vật và đồ online được lưu theo tài khoản trên máy chủ. Bạn có thể chơi khách rồi liên kết Google để dùng cùng nhân vật khi đổi thiết bị. Hãy liên kết trước khi xoá dữ liệu trình duyệt, nếu không khách có thể mất quyền truy cập. Các tài khoản khác nhau không tự gộp tiền và đồ.",
+      "en": "Q: How do you keep your character when changing devices? A: Your online character and items are saved to your account on the server. You can start as a guest and link Google to use the same character on another device. Link before clearing browser data, or a guest may lose access. Separate accounts are not merged.",
+      "active": true
+    },
+    {
+      "kind": "faq",
+      "id": "faq.guest_chat",
+      "vi": "Hỏi: Vì sao bạn chỉ gửi được câu nói nhanh? Đáp: Khách chưa liên kết dùng câu nói nhanh và chưa có mic. Liên kết Google không mở ngay mọi quyền trò chuyện; quyền còn phụ thuộc nhóm tuổi, mức tin cậy và tình trạng kiểm duyệt của tài khoản.",
+      "en": "Q: Why can you only send quick phrases? A: Unlinked guests use quick phrases and have no microphone access. Linking Google does not immediately unlock every chat permission; your age band, trust level and account moderation status also matter.",
+      "active": true
+    },
+    {
+      "kind": "faq",
+      "id": "faq.economy",
+      "vi": "Hỏi: Bạn tích luỹ tiền nhanh đến đâu? Đáp: Hoàn thành hợp đồng nghề để nhận tiền trong game. Lương phụ thuộc hợp đồng, thời gian làm nghề và số tiền đã kiếm trong ngày. Bạn có thể xem giá trước khi mua ở Ví & cửa hàng; thời gian đủ tiền còn tuỳ cách chơi và khoản bạn đã chi.",
+      "en": "Q: How quickly can you build up your savings? A: Complete job contracts to earn in-game money. Pay depends on the contract, time spent working and earnings that day. Check prices in Wallet & shop before buying; how soon you can afford something also depends on how you play and what you spend.",
+      "active": true
+    },
+    {
+      "kind": "faq",
+      "id": "faq.spend4",
+      "vi": "Hỏi: Bạn có những cách tiêu tiền nào? Đáp: Khi online, bạn có thể mua thẳng trang phục rồi mặc từ tủ đồ, mua hoặc thuê xe, quay chủ đề và nâng tầng xe đã sở hữu trong gara. Các lựa chọn này chỉ dùng tiền trong game. Bạn không thể dùng tiền thật để mua số dư hay đổi số dư ra tiền thật.",
+      "en": "Q: What can you spend your money on? A: Online, you can buy outfits to wear from your wardrobe, buy or rent vehicles, spin a theme wheel and upgrade owned vehicles in the garage. These options use only in-game money. There are no real-money top-ups or cash withdrawals.",
+      "active": true
+    },
+    {
+      "kind": "faq",
+      "id": "faq.wheel",
+      "vi": "Hỏi: Vòng quay có tỉ lệ và bảo hiểm thế nào? Đáp: Bạn có 1 lượt miễn phí mỗi ngày, dùng chung các chủ đề; lượt trả phí giá 60.000 tiền trong game. Tỉ lệ cơ bản là 98% thường và 2% hiếm. Với từng chủ đề, nếu 49 lượt liên tiếp chưa ra hiếm thì lượt thứ 50 chắc chắn ra hiếm; ra hiếm đặt lại bộ đếm. Món trùng đổi thành tiền trong game.",
+      "en": "Q: What are the wheel odds and guarantee? A: You get 1 free spin per day, shared across themes. A paid spin costs 60,000 in-game money. Base odds are 98% common and 2% rare. Each theme tracks its own streak: after 49 consecutive spins without a rare item, spin 50 guarantees one. A rare result resets that counter. Duplicates convert to in-game money.",
+      "active": true
+    },
+    {
+      "kind": "faq",
+      "id": "faq.garage",
+      "vi": "Hỏi: Thuê xe và nâng tầng khác nhau thế nào? Đáp: Bạn có thể thuê xe trong 24 giờ hoặc mua để sở hữu. Gara chỉ cho nâng tầng xe đã mua; các tầng thay đổi sơn, ánh kim và đèn, còn tốc độ theo loại xe. Hãy xem giá mua, thuê và nâng tầng ngay trong gara trước khi chọn.",
+      "en": "Q: How do vehicle rentals and upgrades differ? A: You can rent a vehicle for 24 hours or buy it to own. Garage upgrades are for purchased vehicles and change paint, metallic finish and lights; speed depends on the vehicle type. Check the purchase, rental and upgrade prices in the garage before choosing.",
+      "active": true
+    },
+    {
+      "kind": "faq",
+      "id": "faq.club",
+      "vi": "Hỏi: Bạn bắt đầu tham gia Hội thế nào? Đáp: Mở Hội để lập hội, xin vào một hội hoặc nhận lời mời đang có. Trong Đồ hội, bạn dùng công trạng để đổi món đã đủ điều kiện cấp hội. Đồ hội gắn với tài khoản và không trao đổi được.",
+      "en": "Q: How do you get started with clubs? A: Open Club to create one, apply to join or accept an invitation. In the Club shop, spend merit on items unlocked at your club level; these items are bound to your account and cannot be traded.",
+      "active": true
+    },
+    {
+      "kind": "faq",
+      "id": "faq.group_join",
+      "vi": "Hỏi: Bạn lập nhóm và đến chỗ bạn bè thế nào? Đáp: Trong Nhóm bạn, mời người đã kết bạn và để họ chọn Nhận lời; nhóm có tối đa 4 người. Màn này hiện chưa có nút đến chỗ bạn. Bạn có thể chọn Ven hồ Tam Bạc hoặc Quảng trường Nhà hát để mở bản đồ tới điểm hẹn.",
+      "en": "Q: How do you form a party and meet your friends? A: In Friends party, invite someone on your friends list and have them choose Accept. A party holds up to 4 people. This screen currently has no button to travel directly to a friend. Choose Tam Bạc lakeside or Opera square to open the map to a meeting point.",
+      "active": true
+    },
+    {
+      "kind": "faq",
+      "id": "faq.mic",
+      "vi": "Hỏi: Bạn bật mic thế nào? Đáp: Khi tài khoản đủ điều kiện về tuổi, mức tin cậy và dịch vụ giọng nói sẵn sàng, chọn Bật mic rồi cấp quyền trình duyệt; giữ V hoặc nút nói để phát giọng. Từ 16–17 tuổi, bạn tự bật Mic xung quanh trong bảng mic; từ 18 tuổi, tuỳ chọn này được chọn sẵn nhưng vẫn cần bạn bật mic và cấp quyền.",
+      "en": "Q: How do you enable voice? A: Once your account meets the age and trust requirements and voice service is available, choose Enable microphone and grant browser permission. Hold V or the talk button to speak. At 16–17 you turn on Nearby voice yourself in the voice panel; at 18 and over it is preselected, but you still enable the microphone and grant permission.",
+      "active": true
+    },
+    {
+      "kind": "faq",
+      "id": "faq.metrics_consent",
+      "vi": "Hỏi: Bạn có phải bật số liệu chi tiết để chơi không? Đáp: Không. Lựa chọn này mặc định tắt và cần bạn đồng ý riêng. Khi bật, game ghi vị trí và sự kiện chơi, không quay video màn hình hay ghi nội dung chat hoặc giọng. Bạn có thể tắt tại Góp ý rồi Cài đặt dữ liệu; máy này dừng thu ngay và máy chủ xoá phiên chi tiết khi xác nhận yêu cầu thành công.",
+      "en": "Q: Do you need detailed analytics enabled to play? A: No. It is off by default and requires separate consent. When enabled, the game records positions and gameplay events, not screen video, chat text or voice. Disable it through Feedback, then Data settings: collection stops on this device immediately, and the server deletes detailed sessions when the request succeeds.",
+      "active": true
+    },
+    {
+      "kind": "faq",
+      "id": "faq.report_block",
+      "vi": "Hỏi: Bạn báo cáo hoặc chặn người chơi thế nào? Đáp: Chạm tên người chơi trong khung chat để mở menu, chọn Báo cáo và lý do phù hợp, hoặc chọn Chặn. Bạn cũng có nút Chặn tại Bạn bè và riêng tư trong Nhóm bạn. Báo cáo giúp gửi sự việc để xem xét; chặn giúp ẩn tin nhắn của người đó khỏi khung chat của bạn.",
+      "en": "Q: How do you report or block a player? A: Select their name in chat to open the menu, then choose Report and a suitable reason, or Block. There is also a Block button under Friends and privacy in Friends party. Reporting submits an incident for review; blocking hides that person's messages from your chat.",
+      "active": true
+    },
+    {
+      "kind": "faq",
+      "id": "faq.feedback",
+      "vi": "Hỏi: Bạn góp ý hoặc báo lỗi ở đâu? Đáp: Khi online, mở Góp ý / Báo lỗi, chọn loại, viết mô tả và bước tái hiện nếu có. Bạn có thể chọn kèm ảnh màn hình game. Lần gửi còn kèm vị trí, hướng nhìn và thông tin chẩn đoán. Nếu ảnh không chụp được, bỏ chọn ảnh để gửi mô tả.",
+      "en": "Q: Where can you share feedback or report a bug? A: While online, open Feedback / Report bug, choose a category and describe what happened, including steps to reproduce it if possible. You can include a game screenshot. The submission also includes your position, viewing direction and diagnostics. If capture fails, uncheck the image option to send your description.",
+      "active": true
+    },
+    {
+      "kind": "known_issue",
+      "id": "known_issue.graphics_lite",
+      "vi": "Trên vài điện thoại, game bắt đầu ở mức đồ hoạ nhẹ nên hình ảnh ít hiệu ứng hơn. Bạn có thể đổi Chất lượng trong cài đặt đồ hoạ; thay đổi này sẽ tải lại game. Nếu bạn gặp tải lại hoặc gián đoạn khi tăng chất lượng, hãy quay về mức Thấp.",
+      "en": "Some phones start with lighter graphics and fewer visual effects. You can change Quality in the graphics settings; doing so reloads the game. If raising quality causes reloads or interruptions, return to Low.",
+      "active": true
+    },
+    {
+      "kind": "known_issue",
+      "id": "known_issue.outer_areas",
+      "vi": "Một số khu vực xa trung tâm được thể hiện bằng khối nhà và địa hình đơn giản hơn. Hình dáng nhà và cầu ở xa còn có phần xấp xỉ; bạn đừng coi cảnh trong game là bản đo đạc chính xác từng công trình.",
+      "en": "Some areas away from the centre use simpler buildings and terrain. Distant buildings and bridges include approximations, so please do not treat the game scenery as an exact survey of each structure.",
+      "active": true
+    },
+    {
+      "kind": "known_issue",
+      "id": "known_issue.feedback_image",
+      "vi": "Ảnh đính kèm góp ý có thể không chụp được. Khi đó nội dung bạn đã viết vẫn còn trong bảng góp ý; bạn có thể thử chụp lại hoặc bỏ chọn Kèm ảnh màn hình game để gửi mô tả. Đóng rồi mở bảng vẫn giữ bản nháp trong lần chơi hiện tại.",
+      "en": "A feedback screenshot may fail to capture. Your written description stays in the feedback form, so you can retry or uncheck Include game screenshot to send the text. Closing and reopening the form keeps the draft during the current play session.",
+      "active": true
+    },
+    {
+      "kind": "known_issue",
+      "id": "known_issue.feedback_retry",
+      "vi": "Nếu gửi góp ý bị mất phản hồi, game có thể chưa biết máy chủ đã nhận hay chưa. Bạn sẽ thấy lựa chọn Gửi lại (có thể trùng). Hãy đọc trạng thái trước khi quyết định gửi lại, vì lần gửi thêm có thể tạo một góp ý trùng nội dung.",
+      "en": "If a feedback request loses its response, the game may not know whether the server received it. You will see Send again (may duplicate). Read the status before deciding to retry, as another submission may create a duplicate.",
+      "active": true
+    }
+  ]
+}
