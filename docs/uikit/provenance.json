@@ -335,18 +335,10 @@
     {
       "id": "C_job_taxi",
       "title": "Taxi",
-      "file": "C:\\Users\\Admin\\hp-world-work\\imgc\\final\\C\\C_job_taxi.png",
-      "origin": "CDE",
-      "prompt": "Original contemporary Vietnamese port-city art. Cohesive refined semi-realistic stylized 3D aesthetic, natural proportions, warm cream, deep navy, sea teal and restrained flame-flower red palette, soft diffuse lighting, clean readable silhouettes. Entirely invented designs and fictional people, no resemblance to existing characters, no brands, logos, signatures or watermarks. One premium UI profession icon: invented compact passenger car and a location pin. Centered isolated, thick clear silhouette, generous 12 percent safe margin, no lettering or numbers. True transparent background.",
-      "model": "gpt-image-2.5-sunburst",
-      "sha256": "66a8b7e571206e5dbca50a6d25a7cbb625c470da5dbec2a21da271d9bcd88790",
-      "alphaBox": [
-        66,
-        83,
-        953,
-        930
-      ],
-      "review": "See docs/uikit/REVIEW.md; resized alpha checked, originals retained externally."
+      "file": "C:/Users/Admin/hp-world-work/design/asset-fix/A4/svg/job_taxi_color.svg",
+      "origin": "Claude Design, Phố Cảng, self-made, 31/10/2026",
+      "sha256": "e5e688bdda39c49a8443a04aa74ed7f27cac714f56c46c3ccba39408749164d3",
+      "tool": "tools/uikit_taxi_art.mjs"
     },
     {
       "id": "C_job_quancoc",
@@ -915,33 +907,57 @@
     },
     {
       "path": "assets/uikit/art/C_job_taxi-128.png",
-      "bytes": 21789,
-      "sha256": "acf31c980078fb0ffa20095f4622235fd258d54621e5a5cd95fc788ad7ede74d"
+      "bytes": 4151,
+      "sha256": "784e1755d01930e44b25747baa59d90fb33d3b2f1f364b5e166aee3c36aaf841",
+      "source": {
+        "path": "C:/Users/Admin/hp-world-work/design/asset-fix/A4/svg/job_taxi_color.svg",
+        "sha256": "e5e688bdda39c49a8443a04aa74ed7f27cac714f56c46c3ccba39408749164d3"
+      }
     },
     {
       "path": "assets/uikit/art/C_job_taxi-128.webp",
-      "bytes": 16054,
-      "sha256": "a208414f1e0838eeef61a5d5109442126d1c49b69e308c45f1a2509d72fbe053"
+      "bytes": 3196,
+      "sha256": "36e41849ecc9aad327f4016c1241183836814927253b87c4749b5088608df9e1",
+      "source": {
+        "path": "C:/Users/Admin/hp-world-work/design/asset-fix/A4/svg/job_taxi_color.svg",
+        "sha256": "e5e688bdda39c49a8443a04aa74ed7f27cac714f56c46c3ccba39408749164d3"
+      }
     },
     {
       "path": "assets/uikit/art/C_job_taxi-256.png",
-      "bytes": 70283,
-      "sha256": "e6e78dd9a57f56c1b4f92b1362a05074be2054303f969f5030e1ca43644f7af8"
+      "bytes": 8075,
+      "sha256": "f7d4cc0c146650adc37a5f40c74a3237fac9f9c358f6c99042e7f1f459f8aff7",
+      "source": {
+        "path": "C:/Users/Admin/hp-world-work/design/asset-fix/A4/svg/job_taxi_color.svg",
+        "sha256": "e5e688bdda39c49a8443a04aa74ed7f27cac714f56c46c3ccba39408749164d3"
+      }
     },
     {
       "path": "assets/uikit/art/C_job_taxi-256.webp",
-      "bytes": 49090,
-      "sha256": "945f3d7fa3cd9f11bf20086d0a921b2104a9326dc2a683b9914571f6dd80c12b"
+      "bytes": 5782,
+      "sha256": "a786354e92239d2c6b2db9efff18ced63714f36c617e67b8aae3ac4d1765b0b7",
+      "source": {
+        "path": "C:/Users/Admin/hp-world-work/design/asset-fix/A4/svg/job_taxi_color.svg",
+        "sha256": "e5e688bdda39c49a8443a04aa74ed7f27cac714f56c46c3ccba39408749164d3"
+      }
     },
     {
       "path": "assets/uikit/art/C_job_taxi-64.png",
-      "bytes": 6815,
-      "sha256": "17ed351df22e14901720cfd009f8251739021f725120c8e05492b1fdad235c99"
+      "bytes": 2239,
+      "sha256": "bde8158a7c81eb13409cf600c2da724ad51d8d1d7af92a49cea0a457bcd9eb84",
+      "source": {
+        "path": "C:/Users/Admin/hp-world-work/design/asset-fix/A4/svg/job_taxi_color.svg",
+        "sha256": "e5e688bdda39c49a8443a04aa74ed7f27cac714f56c46c3ccba39408749164d3"
+      }
     },
     {
       "path": "assets/uikit/art/C_job_taxi-64.webp",
-      "bytes": 5378,
-      "sha256": "0e50cccc3a529aaba5fec37fb6541f61d07782ce164f9eb636430848616eb501"
+      "bytes": 1754,
+      "sha256": "d561e176654fa1ffcf8b53742eaeea0a4e7ca703d176788139b6c8d2d6ec7e76",
+      "source": {
+        "path": "C:/Users/Admin/hp-world-work/design/asset-fix/A4/svg/job_taxi_color.svg",
+        "sha256": "e5e688bdda39c49a8443a04aa74ed7f27cac714f56c46c3ccba39408749164d3"
+      }
     },
     {
       "path": "assets/uikit/art/C_job_xeom-128.png",

@@ -7,6 +7,7 @@ import { readGlb, writeGlb, replaceImages, viewBytes, imageBytes } from '../tool
 import { VARIANTS, PALETTE, getSharp, deltaE2000, rgbToLab, labToRgb, dilateIslands, resizeRgba, recolourShirt, shirtMask, uvMasks, meanLab, triangles, rebuildVariant, sha256 } from '../tools/npc4_lite_rebuild.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
+await import('./net/register.mjs');
 const sourceDir = process.env.A2_SOURCE_DIR ?? '/work/attach/A2-in/src/assets';
 const liteDir = process.env.A2_LITE_SOURCE_DIR ?? '/work/evidence/a2/baseline-lite';
 const outputDir = process.env.A2_OUTPUT_DIR ?? '/work/evidence/out-assets';
@@ -189,6 +190,66 @@ function hsvAt(rgba, i) {
   const h = !d ? 0 : v === r ? 60 * ((g - b) / d % 6) : v === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4);
   return [(h + 360) % 360, v ? d / v : 0, v / 255];
 }
+
+// Independent anatomical oracle: retain the original UVs and weights, but
+// classify only the requested bones as head for the existing UV rasterizer.
+// Skin colour comes from the source texture, never from the recolour mask.
+async function sourceSkinRegion(source, width, height, bonePattern, rgba) {
+  const json = structuredClone(source.json);
+  for (const node of json.nodes) node.name = bonePattern.test(node.name || '') ? 'head' : 'other';
+  const weighted = (await uvMasks({...source, json}, 1, width, height)).skin;
+  return Uint8Array.from(weighted, (v, i) => {
+    const [h, s, value] = hsvAt(rgba, i);
+    return v && h >= 12 && h <= 42 && s >= .15 && s <= .5 && value >= .2 ? 1 : 0;
+  });
+}
+function tealRegion(rgba, region, width) {
+  const teal = Uint8Array.from(region, (v, i) => {
+    if (!v) return 0;
+    const [, a, b] = rgbToLab(...rgba.subarray(4 * i, 4 * i + 3)), hue = (Math.atan2(b, a) * 180 / Math.PI + 360) % 360;
+    return hue >= 150 && hue <= 170 ? 1 : 0;
+  });
+  const visited = new Uint8Array(region.length), islands = [], height = region.length / width;
+  for (let i = 0; i < teal.length; i++) if (teal[i] && !visited[i]) {
+    const queue = [i]; visited[i] = 1;
+    for (let at = 0; at < queue.length; at++) {
+      const p = queue[at], x = p % width, y = Math.floor(p / width);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const n = p + dy * width + dx;
+        if (x + dx < 0 || x + dx >= width || y + dy < 0 || y + dy >= height || !teal[n] || visited[n]) continue;
+        visited[n] = 1; queue.push(n);
+      }
+    }
+    islands.push(queue.length);
+  }
+  const total = region.reduce((s, n) => s + n, 0), count = teal.reduce((s, n) => s + n, 0);
+  return {total, count, percent: 100 * count / total, islands, mask: teal};
+}
+
+test('ASSET1 P2 source chest/neck skin has <=0.05% teal and face has no teal islands >=4 pixels', {skip: !hasOutputs}, async t => {
+  const sharp = getSharp(), results = [], failures = [];
+  const evidence = process.env.A2_REGION_DIR; if (evidence) fs.mkdirSync(evidence, {recursive: true});
+  for (const tier of ['assets', 'assets_lite']) for (const face of [0, 1]) {
+    const name = `npc4_P2_l2_f${face}.glb`, source = readGlb(blob(path.join(sourceDir, name))), output = readGlb(blob(path.join(outputDir, tier, name)));
+    const decoded = await sharp(imageBytes(output, 1)).ensureAlpha().raw().toBuffer({resolveWithObject: true});
+    const {width, height} = decoded.info;
+    const original = await sharp(imageBytes(source, 1)).resize(width, height, {kernel: 'lanczos3'}).ensureAlpha().raw().toBuffer();
+    for (const [region, bones] of [['chest-neck', /spine|chest|neck/i], ['face', /head/i]]) {
+      const mask = await sourceSkinRegion(source, width, height, bones, original), metric = tealRegion(decoded.data, mask, width);
+      assert.ok(metric.total > (region === 'face' ? 1000 : 200), `${tier} f${face} ${region}: meaningful source region`);
+      const row = {tier, face, region, width, height, ...metric}; delete row.mask; results.push(row); t.diagnostic(JSON.stringify(row));
+      if (region === 'chest-neck' && metric.percent > .05) failures.push(row);
+      if (region === 'face' && metric.islands.some(n => n >= 4)) failures.push(row);
+      if (evidence) {
+        const image = data => sharp(Buffer.from(data), {raw: {width, height, channels: 1}}).png();
+        await image(Uint8Array.from(mask, v => v * 255)).toFile(path.join(evidence, `${tier}-f${face}-${region}.png`));
+        await image(Uint8Array.from(metric.mask, v => v * 255)).toFile(path.join(evidence, `${tier}-f${face}-${region}-teal.png`));
+      }
+    }
+  }
+  if (evidence) fs.writeFileSync(path.join(evidence, 'metrics.json'), JSON.stringify(results, null, 2));
+  assert.deepEqual(failures, []);
+});
 
 test('l2 outputs leave ≤0.2% residual source-orange and preserve skin at mean ΔE2000 ≤1', { skip: !hasOutputs }, async t => {
   const sharp = getSharp(), failures = [];

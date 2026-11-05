@@ -50,3 +50,7 @@
 #tour-postcard-reason{display:flex;align-items:center;justify-content:center;gap:var(--space-1)}
 #tour-postcard-reason>svg{flex:none}
 #phone .tour-stamp.collected h3,#phone .tour-stamp.is-next h3{font-weight:700}
+#phone .tour-stamp-image{display:block;float:none;flex:none;width:64px;height:64px;max-width:100%;object-fit:contain;filter:none;opacity:1}
+#phone .tour-stamp-image.is-uncollected{filter:grayscale(1);opacity:.62}
+#phone .tour-selected-title>.tour-stamp-image{width:72px;height:72px;max-width:none}
+#phone .tour-art:has(.tour-stamp-image){padding:4px}

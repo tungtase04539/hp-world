@@ -109,6 +109,33 @@ test('TIER 1 actual exported statue plus module stays within 7000 triangles', {s
   assert.ok(nodeFixture(moduleCode).triangles+entry.triangles<=7000);
 });
 
+test('ASSET1 MR JPEG reduces bytes while preserving every channel and the other maps', {skip:skipAssets}, async t => {
+  const require=(await import('node:module')).createRequire(new URL('../server/package.json',import.meta.url)),sharp=require('sharp');
+  const source=await readGLB(sourcePath),manifest=JSON.parse(fs.readFileSync(path.join(assetRoot,'MANIFEST.json')));
+  const material=source.json.materials[0],mr=source.json.textures[material.pbrMetallicRoughness.metallicRoughnessTexture.index].source;
+  const albedo=source.json.textures[material.pbrMetallicRoughness.baseColorTexture.index].source,normal=source.json.textures[material.normalTexture.index].source;
+  for(const entry of manifest){
+    const glb=await readGLB(gunzipSync(fs.readFileSync(path.join(assetRoot,entry.path+'.gz')))),lite=entry.path.startsWith('assets_lite/'),size=lite?1024:2048;
+    assert.equal((await sharp(glb.images[mr].bytes).metadata()).format,'jpeg');
+    const resized=()=>sharp(source.images[mr].bytes).resize({width:size,height:size,fit:'inside',kernel:'lanczos3'});
+    const lossless=await resized().png({compressionLevel:9,adaptiveFiltering:true}).toBuffer();
+    const input=await sharp(lossless).removeAlpha().raw().toBuffer(),output=await sharp(glb.images[mr].bytes).removeAlpha().raw().toBuffer(),errors=[0,0,0];
+    assert.equal(input.length,output.length);
+    for(let i=0;i<input.length;i++)errors[i%3]+=(input[i]-output[i])**2;
+    const psnr=errors.map(e=>e?10*Math.log10(255**2/(e/(input.length/3))):Infinity);
+    assert.ok(psnr.every(v=>v>=38),JSON.stringify(psnr));
+    const textureBytes=glb.images.reduce((n,i)=>n+i.bytes.length,0);
+    if(lite){assert.ok(glb.bytes.length<=950000,entry.path+': '+glb.bytes.length);assert.ok(textureBytes<=850000);}
+    else assert.ok(glb.images[mr].bytes.length<=lossless.length*.5);
+    for(let i=0;i<source.images.length;i++)if(i!==mr){
+      const pipeline=sharp(source.images[i].bytes).resize({width:size,height:size,fit:'inside',kernel:'lanczos3'});
+      const expected=await (i===albedo||i===normal?pipeline.jpeg({quality:i===normal?98:90,chromaSubsampling:'4:4:4',mozjpeg:false}):pipeline.png({compressionLevel:9,adaptiveFiltering:true})).toBuffer();
+      assert.deepEqual(glb.images[i].bytes,expected,'albedo/normal/emissive encoding unchanged');
+    }
+    t.diagnostic(JSON.stringify({path:entry.path,bytes:glb.bytes.length,textureBytes,mrBytes:glb.images[mr].bytes.length,losslessBytes:lossless.length,psnr}));
+  }
+});
+
 test('night lighting: one shadowless warm spot, no daytime emission change, late GLB registration', () => {
   for(const tier of [0,1,3]){
     const result=nodeFixture(`

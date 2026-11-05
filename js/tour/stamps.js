@@ -1,6 +1,7 @@
 import {registerPhoneApp,notify} from '../phone/registry.js';
 import {createStampBook} from './progress.js';
 import {icon} from '../ui3/icon.js';
+import {cdeImage} from '../ui/cde_art.js';
 import {stampSelection} from '../phone/quest-model.js';
 import {openDialog} from '../ui/port-kit.js';
 const tr=(vi,en)=>document.documentElement.lang==='en'?en:vi;
@@ -15,6 +16,8 @@ export function installTourStamps(game){
  async function getBook(){const [s]=await load();return book??=createStampBook({ids:new Set(s.stamps.map(x=>x.id)),storage:localStorage,owner,remote:(id,account)=>game.net.tourStamps(id,account),emit:detail=>{if(!disposed)window.dispatchEvent(new CustomEvent('hp3d:stamp-added',{detail}));}});}
  game.readTourStamps=async()=> (await getBook()).read();
  const stampIcons={theatre:'opera',bowl:'bowl',roofs:'temple',statue:'statue',lake:'waves',waves:'waves',cart:'market',market:'market',port:'port',crane:'port'};
+ const stampArt={'stamp.opera':'opera','stamp.quanhoa':'quanhoa','stamp.lechan':'lechan','stamp.tambac':'lake','stamp.chosat':'market','stamp.port':'port'};
+ const drawing=(stamp,owned,size)=>{const image=cdeImage('stamp',stampArt[stamp.id]);if(!image)return icon(stampIcons[stamp.shape]||'stamp',{size});image.className='tour-stamp-image '+(owned?'is-collected':'is-uncollected');image.width=image.height=64;return image;};
  async function render(){const target=host,revision=++view;if(!target)return;target.replaceChildren();target.classList.add('tour-book');el(target,'p',tr('Đang mở sổ…','Opening your album…'),'tour-status');
   try{const [catalog,facts]=await load(),stamps=await(await getBook()).read();if(disposed||host!==target||revision!==view)return;target.replaceChildren();
    const heading=el(target,'div',undefined,'tour-book-summary'),intro=el(heading,'div');
@@ -26,7 +29,7 @@ export function installTourStamps(game){
    const next=catalog.stamps.find(s=>!stamps.includes(s.id));
    for(const s of [...catalog.stamps].sort((a,b)=>(a.displayOrder||0)-(b.displayOrder||0))){const owned=stamps.includes(s.id),card=el(grid,'article',undefined,'tour-stamp'+(owned?' collected':'')+(s===next?' is-next':''));card.dataset.stamp=s.id;
     card.dataset.order=String(s.displayOrder);const ready=!owned&&pendingManual.get(viewOwner)?.has(s.id);
-    const art=el(card,'button',undefined,'tour-art'+(ready?' is-ready':''));art.type='button';art.dataset.order=String(s.displayOrder);art.setAttribute('aria-pressed',String(chosen===s));art.setAttribute('aria-label',text(s.name)+' · '+(ready?tr('Đóng tem','Stamp'):owned?tr('Đã đóng tem','Stamped'):tr('Chưa ghé','To visit')));art.append(icon(stampIcons[s.shape]||'stamp',{size:40}));
+    const art=el(card,'button',undefined,'tour-art'+(ready?' is-ready':''));art.type='button';art.dataset.order=String(s.displayOrder);art.setAttribute('aria-pressed',String(chosen===s));art.setAttribute('aria-label',text(s.name)+' · '+(ready?tr('Đóng tem','Stamp'):owned?tr('Đã đóng tem','Stamped'):tr('Chưa ghé','To visit')));art.append(drawing(s,owned,40));
     if(ready){el(art,'span',tr('Đóng tem','Stamp'));art.onclick=()=>owner()===viewOwner?stamp({detail:{id:s.id}},true):render();}
     else art.onclick=()=>{selected=s.id;render().then(()=>host?.querySelector(`[data-stamp="${s.id}"] button`)?.focus());};
     if(owned){const mark=el(art,'span',undefined,'tour-stamp-check');mark.append(icon('check',{size:16}));const postmark=el(art,'span',undefined,'tour-postmark');postmark.setAttribute('aria-hidden','true');postmark.append(icon('stamp',{size:22}));}
@@ -34,7 +37,7 @@ export function installTourStamps(game){
     el(card,'h3',text(s.name));
    }
    const brand=el(grid,'div',undefined,'tour-brand');brand.setAttribute('aria-hidden','true');const mark=el(brand,'img');mark.src='assets/brand/mark-64.webp';mark.alt='';mark.width=40;mark.height=40;el(brand,'strong','Phố Cảng');
-   if(chosen){const detail=el(target,'section',undefined,'tour-selected');detail.setAttribute('aria-label',text(chosen.name));const title=el(detail,'div',undefined,'tour-selected-title');title.append(icon(stampIcons[chosen.shape]||'stamp',{size:44}));const copy=el(title,'div');el(copy,'h2',text(chosen.name));el(copy,'p',text(chosen.caption));const state=el(copy,'small',stamps.includes(chosen.id)?tr('Đã đóng tem','Stamped'):chosen.returnToOpera?tr('Về Nhà hát để đóng','Return to the Opera House to stamp'):tr('Chưa có dấu tem','Not stamped yet'),'tour-state');
+   if(chosen){const detail=el(target,'section',undefined,'tour-selected');detail.setAttribute('aria-label',text(chosen.name));const title=el(detail,'div',undefined,'tour-selected-title');title.append(drawing(chosen,stamps.includes(chosen.id),44));const copy=el(title,'div');el(copy,'h2',text(chosen.name));el(copy,'p',text(chosen.caption));const state=el(copy,'small',stamps.includes(chosen.id)?tr('Đã đóng tem','Stamped'):chosen.returnToOpera?tr('Về Nhà hát để đóng','Return to the Opera House to stamp'):tr('Chưa có dấu tem','Not stamped yet'),'tour-state');
     if(stamps.includes(chosen.id))state.prepend(icon('check',{size:16}));
     const fact=facts.facts.find(f=>f.landmarkId===chosen.landmarkId);if(fact){const aside=el(detail,'aside',undefined,'tour-book-fact');aside.append(icon('lightbulb-stamps',{size:24}));const words=el(aside,'div');el(words,'strong',tr('Bạn có biết?','Did you know?'));el(words,'p',text(fact.text));}
    }

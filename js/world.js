@@ -2625,10 +2625,10 @@ const lmTower = (x, z, ry, W, D, FL, FH, wallMat, name) => {
   }
 }
 
-// === (12) NGÂN HÀNG PHẠM NGŨ LÃO + TT ĐIỆN MÁY ĐIỆN MÁY (ĐIỀU HÒA/THIẾT BỊ NHÀ BẾP)
+// === (12) NGÂN HÀNG PHẠM NGŨ LÃO + TRUNG TÂM ĐIỆN MÁY (ĐIỀU HÒA/THIẾT BỊ NHÀ BẾP)
 //     (pano_024: NGÂN HÀNG h0 v6+v7 + ĐIỆN MÁY h180 v6+v7 = 4 fix sev3, score 3.6-3.9;
 //     audit_024: NGÂN HÀNG "5T W15 kính, xanh lá, ATM, biển lớn" h0; ĐIỆN MÁY "4T W12 đỏ,
-//     biển ĐIỀU HÒA/THIẾT BỊ NHÀ BẾP/TRUNG TÂM ĐIỆN MÁY ĐIỆN MÁY ĐC 10-12-14 PNL" h270.
+//     biển ĐIỀU HÒA/THIẾT BỊ NHÀ BẾP/TRUNG TÂM ĐIỆN MÁY ĐC 10-12-14 PNL" h270.
 //     Phố Phạm Ngũ Lão chạy chéo ĐB (u≈(0.639,0.770), lớp 't'): NGÂN HÀNG bờ ĐÔNG-BẮC
 //     (515.7,63.0) H024=27 ≈ h0; ĐIỆN MÁY bờ TÂY-NAM (496.2,76.6) H024=270) ===
 {
@@ -2904,7 +2904,7 @@ const lmTower = (x, z, ry, W, D, FL, FH, wallMat, name) => {
 // === (7) ĐIỆN MÁY + ĐÔNG DƯƠNG HOTEL — bờ TÂY Hồ Sen đoạn bắc (gần Ga)
 //     (pano_325 h270 sev3 "ĐIỆN MÁY 4T rộng ~40m" + pano_326 h270 "ĐIỆN MÁY–LP BUILDING
 //     6T, NGÂN HÀNG, ĐÔNG DƯƠNG HOTEL"; ảnh thật pano_325_h270: biển xanh lá lớn logo 4 màu,
-//     dải logo ĐIỆN MÁY ĐIỆN MÁY ĐIỆN THOẠI vàng trên nóc, kính trệt; tháp hotel kính xanh sau.
+//     dải biển ĐIỆN MÁY / ĐIỆN THOẠI vàng trên nóc, kính trệt; tháp khách sạn kính xanh sau.
 //     TRONG vành 830m — FEATURED_CLEAR phải đuổi shophouse hiện hữu) ===
 {
   const bx = -109, bz = 793;                     // khối ĐIỆN MÁY
@@ -4170,7 +4170,7 @@ const bcPalm = (parent, lx, lz, h = 9) => {   // Đợt 3 WP4: cau vua instanced
       const p = new THREE.Mesh(new THREE.BoxGeometry(0.6, 2.2, 0.6), mat(0xf2f0ea));
       p.position.set(-46, gy + 1.1, pz); fg.add(p);
     }
-    const bb = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.5), bcSign('CÔNG TY VẬN TẢI BIỂN', '#915237', '#f6e7c1', 50));
+    const bb = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.5), bcSign('CÔNG TY VẬN TẢI BIỂN', '#000000', '#ffffff', 50));
     bb.position.set(-45.7, gy + 1.6, -851); bb.rotation.y = Math.PI / 2; fg.add(bb); // bảng đỏ trên rào
     for (const [px, pz, ph] of [[-43, -856, 9], [-43, -830, 10]]) {
       const pg = new THREE.Group(); pg.position.set(px, gy, pz);
@@ -4930,7 +4930,7 @@ const dgRail = (ax, az, bx, bz, h, kind, colHex) => {
     'lkt_thiendiabao', 'ĐỒ THỜ', '#b71c1c', '#ffe082');
 }
 
-// === (11) CỤM ĐIỆN MÁY ĐIỀU HÒA/ĐIỆN MÁY ĐIỆN MÁY + ĐIỆN LẠNH ĐIỆN LẠNH — pano_091 &
+// === (11) CỤM ĐIỆN MÁY, ĐIỀU HÒA VÀ ĐIỆN LẠNH — pano_091 &
 //     pano_444 TRÙNG TỌA ĐỘ (966.6,-309.7) → 1 block ăn điểm 2 pano. Fix h0 sev3
 //     (444 landmark "khối ĐIỆN MÁY/ĐIỀU HÒA/ĐIỆN MÁY 3T rộng ~30m"; 091 house "dãy Cảnh
 //     Loan-ĐIỀU HÒA-ĐIỆN MÁY-ĐIỆN LẠNH 3T") + h270 fix "mặt tiền điện máy phía phải". Ảnh:
@@ -7339,7 +7339,7 @@ const dlUmb = (x, z, hex) => {
 //     (pano_160 = 2.0đ h0 sev3 "Manoir 4T trắng ~40m sảnh vòm con tiện" — ảnh
 //     160_h000: trắng 3-4T, vòm arc trung tâm chữ 'Manoir Des Arts Hotel',
 //     FANTASY xanh-đen mép trái; pano_155 = 2.3đ h0 sev3 ×2 "LEGEND canopy kính
-//     xanh cong" + "Tiến Phát Mobile mart 3T biển điện thoại". Tim ĐBP z=-457.2@x176,
+//     xanh cong" + "cửa hàng điện thoại 3T". Tim ĐBP z=-457.2@x176,
 //     z=-453.7@x414. Bearing: Manoir 360→0✓, FANTASY 312→315✓, LEGEND 338 (mép
 //     trái khung h0 như ảnh), Tiến Phát 19→0✓. Manoir W36 né FANTASY (khe 3m)) ===
 {
@@ -7381,7 +7381,7 @@ const dlUmb = (x, z, hex) => {
     s.position.set(0, 6.9, 5.05); g.add(s);
     g.name = 'dl_legend_club'; dlDone(g, 407, -467, 7.5, 10);
   }
-  // Tiến Phát Mobile mart 3T đen kính + logo điện thoại + LED đỏ
+  // Cửa hàng điện thoại 3T kính đen + hình điện thoại + LED đỏ
   if (dlOK(420, -466)) {
     const g = dlBlock(420, -466, 0, 10, 9.9, 9, dlFacade('#3a3d40', '#1d1f22', 3, 3), 'dl_tienphat');
     const s = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.2), dlSign('ĐIỆN THOẠI', '#2a2d31', '#f4f2ec', 40));
@@ -10199,7 +10199,7 @@ const cbWallRun = (pts0, tex, name) => {
   }
 }
 
-// === cb12: LTT TÂY khuôn viên — NGÂN HÀNG biệt thự sân cau (pano_526) + NGÂN HÀNG/NGÂN HÀNG (pano_525/524) ===
+// === cb12: LTT TÂY khuôn viên — NGÂN HÀNG biệt thự sân cau (pano_526) + CỤM NGÂN HÀNG (pano_525/524) ===
 {
   // NGÂN HÀNG biệt thự 2T có sân + rào trắng + cau (468,-281) mặt ĐÔNG ra LTT
   const bx = 468, bz = -281, ry = Math.PI / 2;
@@ -10208,7 +10208,7 @@ const cbWallRun = (pts0, tex, name) => {
     const W = 14, D = 12, H = 2 * 3.6;
     const body = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), cbFacade('#f2f0ea', '#8090a0', 4, 2)); body.position.y = H / 2; g.add(body);
     const roof = new THREE.Mesh(new THREE.BoxGeometry(W + 1, 0.8, D + 1), mat(0x866050)); roof.position.y = H + 0.4; g.add(roof);
-    // biển MB xanh trước sân + cau
+    // biển ATM xanh trước sân + cau
     const s = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2), cbSign('ATM', '#365169', '#f6e7c1', 60)); s.position.set(0, 2, D / 2 + 3.4); g.add(s);
     for (const dxp of [-4, 4]) veg.plantLocal(g, dxp, D / 2 + 2.6, 'cau', { h: 7 });   // Đợt 3 WP4: cau instanced
     // rào sắt trắng
@@ -10216,7 +10216,7 @@ const cbWallRun = (pts0, tex, name) => {
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.name = 'cb_bank_villa'; scene.add(g);
     addCollider(bx, bz, W * 0.55); FEATURED_CLEAR.push([bx, bz, W / 2 + 10]);
   }
-  // NGÂN HÀNG/NGÂN HÀNG khối 6T thảm đỏ (466,-385) mặt ĐÔNG
+  // Cụm ngân hàng khối 6T thảm đỏ (466,-385) mặt ĐÔNG
   const g2 = cbTower(466, -385, Math.PI / 2, 20, 14, 6, 3.4, mat(0xf0efe8), 'cb_bank_10216');
   if (g2) {
     const s1 = new THREE.Mesh(new THREE.PlaneGeometry(8, 1.3), cbSign('NGÂN HÀNG', '#a55d3f')); s1.position.set(-4, 6 * 3.4 - 1.6, 14 / 2 + 0.12); g2.add(s1);
@@ -14032,8 +14032,8 @@ const w2Umb = (x, z, hex) => {
 
 // ============================================================================
 // (11) GIÀY DÉP / ĐIỆN THOẠI — bờ NAM Tô Hiệu đối diện Ban CHQS (pano_464 h180 sev3):
-//     GIÀY DÉP (trắng + billboard cam GIÀY DÉPsHunter) / ĐIỆN THOẠI (đen + billboard
-//     ĐIỆN THOẠI 16 PRO + điện thoại) / Đức Anh Mart / Mobile Phúc Hưng. ry=-2.938. ===
+//     cửa hàng GIÀY DÉP (trắng + biển cam) / ĐIỆN THOẠI (đen + biển hình điện thoại)
+//     / TẠP HÓA / cửa hàng sửa điện thoại. ry=-2.938. ===
 {
   const px = -310.5, pz = 738.2, ux = 0.980, uz = -0.198, nx = 0.198, nz = 0.980, ry = -2.938;
   w2Row(px, pz, ux, uz, nx, nz, 4.5, ry, [
@@ -14042,7 +14042,7 @@ const w2Umb = (x, z, hex) => {
     { a: 11, W: 5, FL: 2, D: 8, wallHex: 0xece7db, name: 'SIÊU THỊ', bg: '#c01822', fg: '#ffffff', px: 32, id: 'ducanh' },
     { a: 17, W: 5, FL: 2, D: 8, wallHex: 0xe6c84a, name: 'ĐIỆN THOẠI', bg: '#c01822', fg: '#ffffff', px: 28, id: 'phuchung' },
   ]);
-  // billboard cam GIÀY DÉPsHunter trên nóc GIÀY DÉP + billboard ĐIỆN THOẠI 16 PRO trên ĐIỆN THOẠI
+  // Biển cam trên nóc cửa hàng giày dép + biển hình điện thoại trên cửa hàng bên cạnh
   { const bx = px + ux * -10 + nx * (4.5 + 2 + 5), bz = pz + uz * -10 + nz * (4.5 + 2 + 5);
     if (w2OK(bx, bz)) { const y = groundHeight(bx, bz); const bb = new THREE.Mesh(new THREE.PlaneGeometry(10, 3), w2Sign("GIÀY DÉP", '#e8541f', '#ffffff', 24)); bb.position.set(bx, y + 8.6, bz); bb.rotation.y = ry; scene.add(bb); } }
   { const hx = px + ux * 3 + nx * (4.5 + 2 + 5), hz = pz + uz * 3 + nz * (4.5 + 2 + 5);
@@ -16374,7 +16374,7 @@ const s2bRow = (cx, cz, nx, nz, side, hw, D, lots, name) => {
   ], 's2b_catcut148_b');
 }
 
-// === (S2B-7) DƯ HÀNG 106-131 (CHỢ CỘT ĐÈN) — NHÀ THUỐC NHÀ THUỐC + TẠP HÓA ===
+// === (S2B-7) DƯ HÀNG 106-131 (CHỢ CỘT ĐÈN) — NHÀ THUỐC + TẠP HÓA ===
 //     pano_187: nút chợ Cột Đèn; NHÀ THUỐC biển xanh dương lớn 4T, tạp hóa
 //     Hằng Tú, cafe 106, cấp-4 mái tôn sọc xanh. Phố Dư Hàng (road t).
 {

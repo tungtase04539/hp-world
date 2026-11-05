@@ -330,7 +330,7 @@ function fpRenderStyle(D, e, fl, fL, area) {
 const fpPanel = (D, e) => D.fp.size[e] === FPV.size.multi || (D.fp.size[e] === FPV.size.banner && D.fp.span[e] >= 2 && D.fp.span[e] !== 255);
 // sửa hồi quy W4 (pano_046/161/515): bảng lớn TỪNG BAY (mỗi bay 1 ô PANEL chữ cửa hàng ngẫu nhiên, tầng 1-2) là kiểu phố NHÀ ỐNG
 // buôn bán (464/023 — nhiều hộ, mỗi hộ 1 biển). Toà ngân hàng/văn phòng/thương mại/thuộc địa/công sở quan sát "multi/banner" =
-// MỘT dải biển của MỘT chủ (BIDV 046, ngân hàng 161 "trắng sọc xanh", toà thương mại 515) → ra chồng "NHÀ NGHỈ/NHA KHOA/CẦM ĐỒ".
+// MỘT dải biển của MỘT chủ (ngân hàng pano_046, ngân hàng 161 "trắng sọc xanh", toà thương mại 515) → ra chồng "NHÀ NGHỈ/NHA KHOA/CẦM ĐỒ".
 // Chỉ chế độ 3 khi ảnh nói nhà ống (tube/tube_old) VÀ kiểu dựng là nhà ống (TUBE/OLD/MODERN); còn lại = chế độ 2 (dải biển trệt màu thật)
 const fpPanelOK = (D, e, rs) => fpPanel(D, e) && (D.fp.style[e] === FPV.st.tube || D.fp.style[e] === FPV.st.tube_old)
   && (rs === STYLE.TUBE || rs === STYLE.OLD || rs === RS.MODERN);

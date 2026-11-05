@@ -357,7 +357,7 @@ function rasterUp(m, yMin, S) {
 const SYS_RE = /^(rd_|tr_hptrees|de_|street_curbs|cloverleaf)/;
 const TREE_RE = /tree|palm|trunk|leaf|canopy|banyan|xacu|foliage|hedge|bougain|cay_|_cay\b|stake/;
 // Tên KHÔNG-PHẢI-NHÀ loại MẠNH (đồ phố/kết cấu nhẹ): không bao giờ là nhà dù khối to — đài phun cb_dbp_fountain_nan
-// 96 ô/6.1 m, giàn hoa cb_garden_pergola 64 ô/4.9 m, giàn giáo w5_summo_scaffold 8 m, dãy cột đèn w3_199_lamppost 94 ô.
+// 96 ô/6.1 m, giàn hoa cb_garden_pergola 64 ô/4.9 m, giàn giáo w5 8 m, dãy cột đèn w3_199_lamppost 94 ô.
 const PROP_RE = /pergola|fountain|fence|pillar|lancan|kerb|curb|promenade|lamppost|globe|stall|kiosk|umbrella|tarp|scaffold|dirt|sanbong/;
 // Tên KHÔNG-PHẢI-NHÀ loại YẾU (không gian mở/tường): các từ này CŨNG nằm trong tên nhà thật — 'TƯỜNG TÂY' (tiệm cưới),
 // 'tường hông', 'curtainwall', 'shpplaza', 'lienke' (liền kề), 'AnAn' — nên chỉ phủ quyết khi khối THẤP/MỎNG/THƯA
@@ -548,7 +548,7 @@ function commitSink(sink, THREE, realScene, realFC, colliders, opts) {
   const heroP = (b) => { const r = heroOfPoly(D, b); return heroProg(r.hi); };
   // phản biện W5-A: KHÔNG gỡ nhà ô (a) CHÙA/đền (tên hoặc chương trình nhà thật = chùa: kit chùa fabric không dựng lại được mái
   // nhiều tầng ở khổ 2.190 m² — pano_276 tx_chua_hbt thành hội trường thuộc địa vàng), (b) loại 'heritage', (c) phủ nhà hero
-  // ≥ 1.500 m² (chợ Con, khối VIB/kinh158 2.321 m² lấp sân trước) — trừ khi có trong HERO_ALLOW (đã đối chiếu vệ tinh + pano)
+  // ≥ 1.500 m² (chợ Con, khối ngân hàng/kinh158 2.321 m² lấp sân trước) — trừ khi có trong HERO_ALLOW (đã đối chiếu vệ tinh + pano)
   const HERO_ALLOW = new Set([]);
   // diện tích (xấp xỉ, m²) mỗi nhà thật bị các nhà ô DANH TÍNH còn giữ đè lên — nhà hero mà nhà ô KHÁC (giữ lại) vẫn đè
   // > 15% thì citygen sẽ giết nó theo claim 'cell' ⇒ gỡ nhà ô này chỉ để lại khoảng trống (phản biện r3: pano_510/235 văn phòng
@@ -566,8 +566,8 @@ function commitSink(sink, THREE, realScene, realFC, colliders, opts) {
       if (!heroB(b)) continue;
       hit += cnt; seen.add(b); area += heroB(b); maxFl = Math.max(maxFl, D.floors[b]);
     }
-    // TÊN nhà ô nói công năng (vib/bidv → ngân hàng, chicucthue → công sở, chua → chùa…): chỉ gỡ khi ảnh xác nhận CÙNG họ công
-    // trình trong 45 m (nhà thật đó sẽ dựng thay) — pano_418 'baoviet' (ngân hàng kính xanh) KHÔNG bị thay bằng công sở trắng
+    // TÊN nhà ô nói công năng (bank → ngân hàng, chicucthue → công sở, chua → chùa…): chỉ gỡ khi ảnh xác nhận CÙNG họ công
+    // trình trong 45 m (nhà thật đó sẽ dựng thay) — ngân hàng kính xanh pano_418 KHÔNG bị thay bằng công sở trắng
     // của chi cục thuế bên cạnh; tên không nói gì → cần ≥ 50% khối đặc nằm trên nhà hero
     const np = heroProgOfName(it.name);
     const fam = np ? heroFamily(np) : 0, famNear = np ? heroesNear(it.cx, it.cz, 45).some((q) => heroFamily(heroProg(q)) === fam) : false;

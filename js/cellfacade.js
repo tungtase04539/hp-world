@@ -1,11 +1,11 @@
 // cellfacade.js — W3-C FACADES (Đợt 3 wave 3, AUDIT3 FP-3 "palette guard"): BẢO VỆ BẢNG MÀU cho nhà ô dựng tay GIỮ LẠI.
 // Kiểm toán 120 pano: các "khối một màu" (UBND xanh hoàng gia pano_138, khối xanh nguyên chất 147/418, tường xanh than gần
-// đen VIB 157 h180, BIDV đỏ 046) đều là MẢNG TƯỜNG/KÍNH LỚN của nhà ô (world.js khối cells) tô màu thương hiệu/kính tối
+// đen ngân hàng 157 h180, ngân hàng đỏ 046) đều là MẢNG TƯỜNG/KÍNH LỚN của nhà ô (world.js khối cells) tô màu thương hiệu/kính tối
 // đặc trên cả mặt nhà. Dò bằng tia (tools pickprobe W3-C): mesh gộp màu đỉnh 0,02/0,02/0,02 và 0,02/0,11/0,39 (tuyến tính).
 // Luật: CHỈ mesh màu đặc (không texture, không màu đỉnh, không trong suốt) có hộp bao thế giới ≥ 3,5 m ngang × 2,5 m cao
 // (mảng tường/kính — không đụng biển, cột, viền, chi tiết nhỏ) → HSL (sRGB) kẹp THEO SẮC ĐỘ (sMaxOf): vàng đất/cam (h 15-65°,
 // tường ochre đặc trưng HP — pano thật bão hoà ~0,6) ≤ 0,62; đỏ ≤ 0,40; xanh dương/lá/tím (tường màu thương hiệu: UBND xanh
-// hoàng gia 138, TPBank tím 354, BaoViet 418) ≤ 0,32; độ sáng 0,30..0,90. (Bản đầu kẹp mọi sắc ≤ 0,40: tường ochre nhạt
+// hoàng gia 138, ngân hàng tím 354, công sở 418) ≤ 0,32; độ sáng 0,30..0,90. (Bản đầu kẹp mọi sắc ≤ 0,40: tường ochre nhạt
 // thành be, xanh hoàng gia vẫn còn xanh đậm.)
 // Màu thương hiệu/biển vẫn giữ ở chi tiết nhỏ (biển, dải fascia). Material được NHÂN BẢN 1 lần cho mỗi material gốc
 // (cache) → freezeStatic vẫn gộp theo material như cũ (+ tối đa vài material). Xác định, không ngẫu nhiên.
@@ -15,7 +15,7 @@ const L_MIN = 0.3, L_MAX = 0.9;
 // trần bão hoà theo sắc độ h (0..1): ấm (vàng đất/cam) 0,62 — đỏ 0,40 — lạnh (xanh/tím) 0,32
 const sMaxOf = (h) => { const d = h * 360; return d >= 15 && d <= 65 ? 0.62 : (d < 15 || d >= 330) ? 0.4 : 0.32; };
 // tường LẠNH (xanh dương/lá/tím) BÃO HOÀ (s > 0,45 = màu thương hiệu sơn cả mặt nhà) → nâng sáng tối thiểu 0,58: chỉ kẹp bão
-// hoà thì xanh hoàng gia/xanh than (l ~0,4) vẫn ra "khối xanh than" ở mặt khuất nắng (pano_138 UBND, 418 BaoViet — đo after6:
+// hoà thì xanh hoàng gia/xanh than (l ~0,4) vẫn ra "khối xanh than" ở mặt khuất nắng (pano_138 UBND, 418 công sở — đo after6:
 // tường render (31,39,51)). Nhà sơn xanh ở HP là xanh NHẠT ngả xám; xanh đậm chỉ ở biển/kính. Nâng sáng mà giữ bão hoà 0,32
 // thì ánh trời/tone map lại ra "xanh hoàng gia" (smoke7 138 h90) → tường được nâng còn bão hoà ≤ 0,22.
 const COOL_LIFT = 0.58, COOL_SAT = 0.22;
@@ -26,6 +26,12 @@ const sCapOf = (h, s0) => (isCoolBrand(h, s0) ? COOL_SAT : sMaxOf(h));
 // mảng LỚN xám-xanh/xanh than TỐI, ít bão hoà (0x2c3e50, 0x33475a… — "tháp kính"/"đế kính" dựng tay, pano_230 h0/h90, 395)
 // = KÍNH: thành vật liệu kính nhà ô (applyCellGlass: đố theo toạ độ thế giới + phản trời), sáng 0,5 — không còn "khối đen"
 const isDarkGlass = (h, s0, l) => { const d = h * 360; return d >= 180 && d <= 250 && s0 >= 0.15 && s0 <= 0.45 && l < 0.38; };
+// Sun-faded ochre, cream, ivory, stone, blush, jade, young green and terracotta.
+// Two neighbouring source colours need not collapse onto the same capped hue.
+export const FACADE_PALETTE = Object.freeze([
+  '#d8b86b', '#d9c979', '#ead9a5', '#f0e7cd', '#a0abb8', '#a69cb0', '#cda6ad', '#cda6a3',
+  '#9fc8bd', '#9bc4c5', '#b7ca91', '#afc5a0', '#b27759', '#ba817a', '#b9b2a1', '#bbb5c2',
+]);
 function guarded(q, THREE) {
   if (_cache.has(q)) return _cache.get(q);
   let out = q;
@@ -41,13 +47,15 @@ function guarded(q, THREE) {
     _cache.set(q, out);
     return out;
   }
-  const s = Math.min(_hsl.s, sCapOf(_hsl.h, _hsl.s)), l = Math.min(L_MAX, Math.max(L_MIN, coolLift(_hsl.h, _hsl.s, _hsl.l)));
-  if (Math.abs(s - _hsl.s) > 0.04 || Math.abs(l - _hsl.l) > 0.04) {
-    out = q.clone();
-    out.color.setHSL(_hsl.h, s, l, THREE.SRGBColorSpace);
-    out.name = (q.name || 'cellmat') + '_pg';
-    out.userData = { ...q.userData, paletteGuard: true };
-  }
+  const source = q.color.getHex(), h = _hsl.h, s0 = _hsl.s, l0 = _hsl.l;
+  let hash = Math.imul(source ^ (source >>> 11), 0x45d9f3b); hash ^= hash >>> 16;
+  const swatch = new THREE.Color(FACADE_PALETTE[(hash >>> 0) % FACADE_PALETTE.length]).getHSL({}, THREE.SRGBColorSpace);
+  const s = Math.min(swatch.s, sMaxOf(swatch.h), sCapOf(h, s0));
+  const l = Math.min(L_MAX, Math.max(L_MIN, coolLift(h, s0, l0 + .12)));
+  out = q.clone();
+  out.color.setHSL(swatch.h, s, l, THREE.SRGBColorSpace);
+  out.name = (q.name || 'cellmat') + '_pg';
+  out.userData = { ...q.userData, paletteGuard: true, facadeSource: source };
   _cache.set(q, out);
   return out;
 }
@@ -66,7 +74,7 @@ export function cellCanvasFx(t) {
   // dải dài RẤT tối (mặt "biển" phủ cả nhà) — trừ BIỂN CÓ CHỮ (t.userData.signTexts, cellsink runDraw): biển đen chữ vàng là
   // thật, sáng ×1,7 thành xám bạc (phản biện W3-C)
   if (ar > 2.6 || ar < 1 / 2.6) return L < 0.14 && !t.userData.signTexts ? { filter: 'brightness(1.7) saturate(0.85)' } : null;
-  // mặt tiền 1 màu BÃO HOÀ (xanh hoàng gia UBND pano_138, đỏ BIDV 046): giảm bão hoà — màu thương hiệu chỉ hợp ở biển
+  // mặt tiền 1 màu BÃO HOÀ (xanh hoàng gia UBND pano_138, đỏ ngân hàng 046): giảm bão hoà — màu thương hiệu chỉ hợp ở biển
   // (sắc LẠNH — lam ≥ đỏ — sáng thêm như coolLift: xanh thương hiệu thành xanh nhạt, không thành xanh than)
   // W4-C: nền XÁM THAN 0,22-0,32 KHÔNG có chữ biển cũng sáng ×1,4 (mặt tiền nhà ô than chì sẫm hơn ảnh thật). LƯU Ý: khối
   // 'NHÀ THUỐC' pano_395 h90/h180 KHÔNG được nâng — texture có signTexts (biển thật) nên quy tắc bỏ qua (phản biện W4-C).
@@ -101,7 +109,7 @@ export function guardCellPalette(kept, THREE) {
 }
 
 // ---- KÍNH NHÀ Ô (sharedMats.window — world.js) ----
-// Mảng kính dựng tay (dải kính băng tầng lmTower, khối "pod"/"crown", kính trệt, cả mặt kính VIB pano_157 h180) là HỘP màu đặc
+// Mảng kính dựng tay (dải kính băng tầng lmTower, khối "pod"/"crown", kính trệt, cả mặt kính ngân hàng pano_157 h180) là HỘP màu đặc
 // không UV → "khối xanh phẳng" (pano_157/386/418/354). Lưới ĐỐ KÍNH theo toạ độ THẾ GIỚI (mesh gộp mất uv, vẫn đúng sau
 // freezeStatic): đố đứng mỗi 1,6 m, thanh ngang theo sàn 3,3 m từ đỉnh tầng trệt (y 5,9 = LAND_H 2 + 3,9; dưới y 5,5 không có
 // — kính trệt cửa hàng), từng ô kính sáng/tối khác nhau (phản chiếu không đều), mép mờ dần khi lưới nhỏ hơn pixel (xa: không
@@ -135,7 +143,7 @@ float hpFrame = 0.0, hpPane = 0.5;
     hpFrame = max(lu, lv) * fade;
     hpPane = fract(sin(dot(floor(cu), vec2(12.9898, 78.233))) * 43758.5453);
     diffuseColor.rgb *= mix(1.0, 0.86 + 0.28 * hpPane, fade);
-    // W4-C (AUDIT4 "khối kính trơn" 157 h180 VIB, 235, 395): tầng trên = DẢI SPANDREL đục dưới mỗi băng kính (đọc ra từng
+    // W4-C (AUDIT4 "khối kính trơn" 157 h180 ngân hàng, 235, 395): tầng trên = DẢI SPANDREL đục dưới mỗi băng kính (đọc ra từng
     // sàn) + kính sáng dần lên đỉnh ô (phản trời); TRỆT (≤ 3,6 m trên mặt phố LAND_H 2) = mặt kính cửa hàng/sảnh: nội thất
     // ẤM sáng, thanh ngang 2,7 m, chân kính tối — thay mảng xanh đặc tới tận đất.
     float yRel = vHpW.y - 2.0;
@@ -199,7 +207,7 @@ function _guardRGB(c, sCap = 1, lMin = L_MIN, lMax = L_MAX, wall = true) {
 }
 const _css = (a) => `rgb(${Math.round(a[0])},${Math.round(a[1])},${Math.round(a[2])})`;
 const _mix = (a, b, t) => _css([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]);
-// kính thật: xám-xanh dương/xanh lục nhạt — sắc 165-235° giữ bão hoà ≤0,3; sắc khác (tím TPBank pano_354, đỏ, vàng) ≤0,08
+// kính thật: xám-xanh dương/xanh lục nhạt — sắc 165-235° giữ bão hoà ≤0,3; sắc khác (tím ngân hàng pano_354, đỏ, vàng) ≤0,08
 function _glassCap(Wc) {
   const mx = Math.max(Wc[0], Wc[1], Wc[2]), mn = Math.min(Wc[0], Wc[1], Wc[2]); if (mx === mn) return 0.3;
   const d = mx - mn, h = 60 * (mx === Wc[0] ? ((Wc[1] - Wc[2]) / d + 6) % 6 : mx === Wc[1] ? (Wc[2] - Wc[0]) / d + 2 : (Wc[0] - Wc[1]) / d + 4);
@@ -208,7 +216,7 @@ function _glassCap(Wc) {
 function _look(B, Wc) {
   const lum = (0.2126 * Wc[0] + 0.7152 * Wc[1] + 0.0722 * Wc[2]) / 255;
   const shutter = Wc[0] > Wc[2] + 18 && lum < 0.55, light = lum > 0.62;
-  return { shutter, light, frame: light ? _css(Wc) : _mix(B, WHITE, 0.38), mull: light ? _css(Wc) : _mix(FRAME_D, B, 0.35), glassTop: light ? [93, 117, 132] : _guardRGB(Wc, _glassCap(Wc), 0.12, 0.6, false) };   // kính: không mang màu tím/xanh đậm của winCss (TPBank 354)
+  return { shutter, light, frame: light ? _css(Wc) : _mix(B, WHITE, 0.38), mull: light ? _css(Wc) : _mix(FRAME_D, B, 0.35), glassTop: light ? [93, 117, 132] : _guardRGB(Wc, _glassCap(Wc), 0.12, 0.6, false) };   // kính: không mang màu tím/xanh đậm của winCss (ngân hàng 354)
 }
 function _glass(g, L, x0, y0, ww, wh) {
   const gr = g.createLinearGradient(0, y0, 0, y0 + wh);

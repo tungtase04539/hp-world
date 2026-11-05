@@ -4,7 +4,7 @@ import { CHAT } from '../shared/constants.js';
 export const CHAT_MAX = 140;
 
 // Enter mới gửi; đang soạn (cờ chat.js tự theo dõi hoặc ev.isComposing) thì hoãn.
-// keyCode 229 KHÔNG tự chặn: nhiều bàn phím Android (Laban Key, Samsung, đôi khi Gboard) báo 229 cho MỌI phím, kể cả Enter.
+// keyCode 229 KHÔNG tự chặn: nhiều bàn phím Android (hệ thống hoặc cài thêm) báo 229 cho MỌI phím, kể cả Enter.
 export function submitAllowed(ev, composing = false) {
   if (!ev || composing || ev.isComposing) return false;
   return ev.key === 'Enter' || ev.keyCode === 13;

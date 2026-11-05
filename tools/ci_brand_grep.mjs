@@ -7,7 +7,6 @@ import { BRAND_MAP, BRAND_WATCH } from '../js/brands.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const extra = JSON.parse(fs.readFileSync(new URL('./data/brand_denylist_extra.json', import.meta.url), 'utf8'));
-const baseline = JSON.parse(fs.readFileSync(new URL('./data/brand_grep_baseline.json', import.meta.url), 'utf8'));
 // Tên loại do chính runtime sinh ra luôn hợp lệ (kể cả từ món ăn trùng một nhánh regex).
 const generics = new Set(BRAND_MAP.map(([, replacement]) => replacement.trim().toUpperCase()).filter(Boolean));
 const word = /[\p{L}\p{M}\p{N}]/u;
@@ -45,36 +44,179 @@ export function brandHits(text) {
   }
   return [...hits.values()].sort((a, b) => a.index - b.index);
 }
-export function scanBrands(scanRoot = root) {
-  // Baseline chỉ được giữ duy nhất safety-net A6. Muốn mở rộng phải đổi tool, không lén thêm JSON.
-  if (baseline.version !== 1 || baseline.hits.length > 1 || baseline.hits.some(b => b.file !== 'js/world.js' || b.reason !== 'chờ A6' ||
-    createHash('sha256').update(b.text).digest('hex') !== 'b98bb1cdc0a9a86249d59c98d871a96f74c749802130796ba0af5105221da678')) {
-    throw new Error('Baseline chỉ được thu nhỏ; chỉ dòng safety-net A6 được chấp nhận');
+
+// ASSET1 staged context scanner; integrated into ci_brand_grep after base tests.
+export const COMMON_BRANDS = Object.freeze(['shell', 'sharp', 'seven', 'canon', 'bamboo', 'citizen', 'apple', 'cola']);
+const LEADING_SHORT_BRANDS = new Set(BRAND_MAP.map(([re]) => /^\^\\s\*([A-Z]{1,3})\(\?=/.exec(re.source)?.[1]).filter(Boolean));
+const idChar = /[\p{L}\p{M}\p{N}_$]/u;
+const exprKeywords = new Set(['return', 'throw', 'case', 'delete', 'void', 'typeof', 'new', 'in', 'of', 'yield', 'await', 'else', 'do', 'instanceof']);
+const controlKeywords = new Set(['if', 'while', 'for', 'with', 'switch', 'catch']);
+
+// Only lexical context is needed: keep regex character classes/escapes opaque,
+// and recurse into template expressions instead of treating their code as text.
+export function lexJavaScript(source) {
+  const spans = []; let i = 0;
+  const emit = (kind, start, end, literal = false) => { if (end > start) spans.push({ kind, start, end, literal }); };
+  function quoted(quote) {
+    const start = i++;
+    while (i < source.length) {
+      if (source[i] === '\\') { i += 2; continue; }
+      if (source[i++] === quote) { emit('string', start, i, true); return; }
+    }
+    throw new Error(`Unterminated string at ${start}`);
   }
-  const hits = [], waiting = [], seen = new Set();
+  function template() {
+    let start = i++; let interpolated = false;
+    while (i < source.length) {
+      if (source[i] === '\\') { i += 2; continue; }
+      if (source[i] === '`') { i++; emit('template', start, i, !interpolated); return; }
+      if (source[i] === '$' && source[i + 1] === '{') {
+        emit('template', start, i); i += 2; interpolated = true; code(true); start = i; continue;
+      }
+      i++;
+    }
+    throw new Error(`Unterminated template at ${start}`);
+  }
+  function regexEnd(start) {
+    let inClass = false;
+    for (let j = start + 1; j < source.length; j++) {
+      const c = source[j];
+      if (c === '\n' || c === '\r') return -1;
+      if (c === '\\') { j++; continue; }
+      if (c === '[') inClass = true;
+      if (c === ']') inClass = false;
+      if (c === '/' && !inClass) { j++; while (/[a-z]/i.test(source[j] || '') && j < source.length) j++; return j; }
+    }
+    return -1;
+  }
+  function code(expression = false) {
+    let start = i, braces = 0, canRegex = true, previous = ''; const parens = [];
+    const flush = () => emit('code', start, i);
+    while (i < source.length) {
+      const c = source[i], next = source[i + 1];
+      if (/\s/.test(c)) { i++; continue; }
+      if (c === '/' && (next === '/' || next === '*')) {
+        flush(); const at = i; i += 2;
+        if (next === '/') { while (i < source.length && source[i] !== '\n') i++; }
+        else { const end = source.indexOf('*/', i); if (end < 0) throw new Error(`Unterminated comment at ${at}`); i = end + 2; }
+        emit('comment', at, i); start = i; continue;
+      }
+      if (c === '"' || c === "'") { flush(); quoted(c); start = i; canRegex = false; previous = ''; continue; }
+      if (c === '`') { flush(); template(); start = i; canRegex = false; previous = ''; continue; }
+      if (c === '/' && canRegex) {
+        const end = regexEnd(i);
+        if (end >= 0) { flush(); emit('regex', i, end); i = start = end; canRegex = false; previous = ''; continue; }
+      }
+      if (idChar.test(c)) {
+        const at = i++; while (i < source.length && idChar.test(source[i])) i++;
+        previous = source.slice(at, i); canRegex = exprKeywords.has(previous); continue;
+      }
+      if (c === '(') { parens.push(controlKeywords.has(previous)); canRegex = true; }
+      else if (c === ')') canRegex = !!parens.pop();
+      else if (c === '{') { braces++; canRegex = true; }
+      else if (c === '}') {
+        if (expression && braces === 0) { flush(); i++; return; }
+        braces--; canRegex = true;
+      } else if (c === ']' || c === '.') canRegex = false;
+      else if ((c === '+' || c === '-') && next === c) { i++; }
+      else canRegex = true;
+      previous = ''; i++;
+    }
+    flush(); if (expression) throw new Error('Unterminated template expression');
+  }
+  code(); return { spans, state: 'code' };
+}
+
+export function contextHits(source, findHits) {
+  source = source.normalize('NFC');
+  const { spans, state } = lexJavaScript(source), hits = [], skipped = [];
+  for (const span of spans) {
+    const value = source.slice(span.start, span.end);
+    const literal = span.literal ? value.slice(1, -1) : value;
+    if (span.literal && literal.length >= 256 && /^[A-Za-z0-9+/=]+$/.test(literal)) { skipped.push({ index: span.start, length: literal.length }); continue; }
+    const commonHits = [...value.matchAll(new RegExp(COMMON_BRANDS.join('|'), 'gi'))].map(m => ({index: m.index, text: m[0]}));
+    const shortHits = span.kind === 'code' || span.kind === 'regex' ? [] : [...value.matchAll(/(?<![\p{L}\p{M}\p{N}_$])[A-Z0-9]{1,3}(?![\p{L}\p{M}\p{N}_$])/gu)]
+      .filter(m => LEADING_SHORT_BRANDS.has(m[0])).flatMap(m => findHits(m[0]).map(h => ({...h, index: m.index + h.index})));
+    const candidates = new Map([...findHits(value), ...commonHits, ...shortHits].map(h => [h.index + ':' + h.text, h]));
+    for (const hit of candidates.values()) {
+      const token = hit.text.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+      const common = COMMON_BRANDS.includes(token.toLowerCase());
+      const textContext = ['string', 'template', 'comment'].includes(span.kind);
+      if (token.length <= 3 && (!textContext || token !== token.toUpperCase())) continue;
+      if (common) {
+        if (!textContext) continue;
+        const offset = hit.index + hit.text.indexOf(token), end = offset + token.length;
+        if (idChar.test(value[offset - 1] || '') || idChar.test(value[end] || '')) continue;
+        const titleName = span.literal && literal.trim().split(/\s+/).length <= 4 && /^[\p{Lu}][\p{L}\p{M}\p{N}]*(?: [\p{Lu}][\p{L}\p{M}\p{N}]*){0,3}$/u.test(literal);
+        if (token !== token.toUpperCase() && !titleName) continue;
+      }
+      hits.push({ ...hit, token, index: span.start + hit.index, context: span.kind });
+    }
+  }
+  return { hits, skipped, state };
+}
+
+const WHOLE_FILE_ALLOW = new Map([
+  ['js/shared/textfilter.js', 'detection'], ['js/brand.js', 'platform'], ['js/brand_config.js', 'platform'],
+  ['js/shared/inapp.js', 'platform'], ['js/shared/address_street_names.js', 'street'], ['js/mapdata.js', 'street'],
+]);
+export const lineHash = text => createHash('sha256').update(text.normalize('NFC')).digest('hex');
+export function validateAllowlist(entries) {
+  if (!Array.isArray(entries)) throw new Error('Allowlist must be an array');
+  for (const e of entries) {
+    if (!e || ['file', 'token', 'category', 'reason'].some(k => typeof e[k] !== 'string' || !e[k].trim())) throw new Error('Allowlist requires file, token, category and reason');
+    if (!['detection', 'platform', 'street'].includes(e.category)) throw new Error('Unknown allowlist category: ' + e.category);
+    if (!/^js\/(?:[\w.-]+\/)*[\w.-]+\.js$/.test(e.file) || e.file.includes('..') || /^(js\/(world|shopsigns)\.js|js\/lm\/)/.test(e.file)) throw new Error('Forbidden allowlist file: ' + e.file);
+    if (e.line_sha256 !== undefined && !/^[0-9a-f]{64}$/.test(e.line_sha256)) throw new Error('Invalid line_sha256: ' + e.file);
+    if (!e.line_sha256 && WHOLE_FILE_ALLOW.get(e.file) !== e.category) throw new Error('Mixed file requires line_sha256: ' + e.file);
+  }
+  return entries;
+}
+export function scanBrands(scanRoot = root, options = {}) {
+  const baseline = options.baseline ?? JSON.parse(fs.readFileSync(new URL('./data/brand_grep_baseline.json', import.meta.url), 'utf8'));
+  if (baseline.version !== 1 || !Array.isArray(baseline.hits) || baseline.hits.length) throw new Error('Retired baseline must contain zero entries');
+  const allow = validateAllowlist(options.allowlist ?? JSON.parse(fs.readFileSync(new URL('./data/brand_grep_allow.json', import.meta.url), 'utf8')));
+  const hits = [], allowed = [], skipped = [], seen = new Set(), files = [];
   const dir = path.join(scanRoot, 'js');
   for (const file of fs.readdirSync(dir, { recursive: true }).filter(f => f.endsWith('.js')).sort()) {
     const rel = 'js/' + file.split(path.sep).join('/');
+    const source = fs.readFileSync(path.join(dir, file), 'utf8').normalize('NFC');
+    let scan; try { scan = contextHits(source, brandHits); } catch (error) { throw new Error(`${rel}: ${error.message}`); }
+    files.push({ file: rel, state: scan.state });
     if (rel === 'js/brands.js' || rel === 'js/shopsigns.js') continue;
-    const lines = fs.readFileSync(path.join(dir, file), 'utf8').split(/\r?\n/);
-    lines.forEach((text, i) => {
-      const words = brandHits(text); if (!words.length) return;
-      const hit = { file: rel, line: i + 1, text, matches: [...new Set(words.map(w => w.text.trim()))] };
-      const exempt = baseline.hits.find(b => b.file === rel && b.text === text && !seen.has(b));
-      if (exempt) { seen.add(exempt); waiting.push(hit); } else hits.push(hit);
-    });
+    const lines = source.split(/\r?\n/), starts = [0];
+    for (let i = 0; i < source.length; i++) if (source[i] === '\n') starts.push(i + 1);
+    const lineAt = index => { let lo = 0, hi = starts.length; while (lo + 1 < hi) { const m = (lo + hi) >> 1; if (starts[m] <= index) lo = m; else hi = m; } return lo + 1; };
+    skipped.push(...scan.skipped.map(s => ({ file: rel, line: lineAt(s.index), length: s.length })));
+    const perLine = new Map();
+    for (const h of scan.hits) {
+      const line = lineAt(h.index), text = lines[line - 1];
+      const exemptions = allow.filter(e => e.file === rel && e.token.toLowerCase() === h.token.toLowerCase() && (!e.line_sha256 || e.line_sha256 === lineHash(text)));
+      if (exemptions.length) { for (const e of exemptions) seen.add(e); allowed.push({ file: rel, line, token: h.token }); continue; }
+      if (!perLine.has(line)) perLine.set(line, { file: rel, line, text, matches: [] });
+      const hit = perLine.get(line); if (!hit.matches.includes(h.token)) hit.matches.push(h.token);
+    }
+    hits.push(...perLine.values());
   }
-  return { hits, waiting, stale: baseline.hits.filter(b => !seen.has(b)), sources: { map: BRAND_MAP.length, watch: BRAND_WATCH.length, extra: extra.names.length } };
+  return { hits, waiting: [], allowed, skipped, files, commonWords: COMMON_BRANDS,
+    stale: allow.filter(e => fs.existsSync(path.join(scanRoot, e.file)) && !seen.has(e)),
+    sources: { map: BRAND_MAP.length, watch: BRAND_WATCH.length, extra: extra.names.length } };
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  const at = process.argv.indexOf('--root');
-  const result = scanBrands(at < 0 ? root : path.resolve(process.argv[at + 1]));
-  if (process.argv.includes('--json')) console.log(JSON.stringify(result, null, 2));
-  else {
-    for (const h of result.waiting) console.log(`${h.file}:${h.line}: chờ A6 (baseline nguyên văn)`);
-    for (const h of result.hits) console.error(`${h.file}:${h.line}: ${h.matches.join(' | ')}`);
-    for (const b of result.stale) console.error(`${b.file}: baseline không còn khớp; hãy xoá mục đã xử lý`);
-    console.log(`brand-grep: ${result.hits.length} dòng còn tên, ${result.waiting.length} chờ A6; ${result.sources.map} regex + ${result.sources.watch} watch + ${result.sources.extra} extra`);
-  }
-  process.exitCode = result.hits.length || result.stale.length ? 1 : 0;
+  try {
+    const option = key => { const at = process.argv.indexOf(key); if (at < 0) return undefined; if (!process.argv[at + 1]) throw new Error('Missing ' + key); return process.argv[at + 1]; };
+    const allow = option('--allow'), baselineFile = option('--baseline');
+    const result = scanBrands(path.resolve(option('--root') || root), {
+      ...(allow ? { allowlist: JSON.parse(fs.readFileSync(allow, 'utf8')) } : {}),
+      ...(baselineFile ? { baseline: JSON.parse(fs.readFileSync(baselineFile, 'utf8')) } : {}),
+    });
+    if (process.argv.includes('--json')) console.log(JSON.stringify(result, null, 2));
+    else {
+      for (const h of result.hits) console.error(`${h.file}:${h.line}: ${h.matches.join(' | ')}`);
+      for (const e of result.stale) console.error(`${e.file}: stale allowlist entry ${e.token} (${e.line_sha256 || 'whole file'})`);
+      console.log(`brand-grep: ${result.hits.length} hits, ${result.allowed.length} allowed, ${result.stale.length} stale; common words: ${COMMON_BRANDS.join(', ')}`);
+      for (const s of result.skipped) console.log(`encoded literal: ${s.file}:${s.line} (${s.length} chars)`);
+    }
+    process.exitCode = result.hits.length || result.stale.length ? 1 : 0;
+  } catch (error) { console.error('brand-grep: ' + error.message); process.exitCode = 1; }
 }
