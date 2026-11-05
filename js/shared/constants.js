@@ -9,8 +9,8 @@
 // main.js:  const WALK = 3.0, RUN = 7.0, GRAV = 26, JUMP = 6.5;
 // vehicles.js TEMPLATES (XE V2, chủ dự án 24/10/2026 — "chậm, an toàn"): xe đạp 18 km/h, xích lô 12, xe máy 40, ô tô 50,
 // thuyền 25 (m/s làm tròn 2 số lẻ, khớp chữ số trong TEMPLATES — server/test/shared_constants_drift.test.js)
-export const SPEED = Object.freeze({ walk: 3.0, run: 7.0, moto: 11.11, cyclo: 3.33, boat: 6.94, bike: 5, car: 13.89 });
-export const ACCEL = Object.freeze({ moto: 3.2, cyclo: 0.9, boat: 1.2, bike: 1.3, car: 2.6 });   // vehicles.js TEMPLATES accel (m/s²)
+export const SPEED = Object.freeze({ walk: 3.0, run: 7.0, moto: 11.11, cyclo: 3.33, boat: 6.94, bike: 5, car: 13.89, ba_gac: 11.1, small_truck: 13.89, container_tractor: 13.89 });
+export const ACCEL = Object.freeze({ moto: 3.2, cyclo: 0.9, boat: 1.2, bike: 1.3, car: 2.6, ba_gac: 1.4, small_truck: 1.6, container_tractor: 0.9 });   // vehicles.js TEMPLATES accel (m/s²)
 export const JUMP_V = 6.5;            // m/s initial vertical speed
 export const GRAVITY = 26;            // m/s²
 export const JUMP_APEX = (JUMP_V * JUMP_V) / (2 * GRAVITY);   // ≈ 0.81 m
@@ -47,6 +47,8 @@ export const MODE_MOUNTED = Object.freeze([false, false, false, false, true, tru
 // seats for passengers per vehicle kind (driver not counted) — chủ dự án 24/10/2026
 export const SEATS = Object.freeze({ bike: 0, motorbike: 1, cyclo: 1, car: 3, boat: 3 });
 export const VMODE_KIND = Object.freeze(['', '', '', '', 'motorbike', 'cyclo', 'boat', '', '', '', '', '', 'car', 'bike', '', '']);
+export const V2_WIRE_KIND = Object.freeze({ ba_gac: 'motorbike', small_truck: 'car', container_tractor: 'car' });
+export const wireKindOf = (t) => V2_WIRE_KIND[t] || t;
 // A passenger (MODE.PILLION) entity's flags carry its seat: CARGO = bit 0, HORN = bit 1 (server-set, game/gateway.js).
 export const seatFlags = (seat) => ((seat & 1) ? 8 : 0) | ((seat & 2) ? 1 : 0);
 export const seatOfFlags = (flags) => ((flags & 8) ? 1 : 0) | ((flags & 1) ? 2 : 0);

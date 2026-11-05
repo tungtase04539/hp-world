@@ -297,6 +297,11 @@ const TEMPLATES = {
   bike: { maker: makeBike, speed: 5, accel: 1.3, brake: 4, rev: 1.0, wb: 1.05, steer: 0.6, yawCap: 2.5, nameKey: 'vBike', land: true, r: 0.6 },
   car: { maker: makeCar, speed: 13.89, accel: 2.6, brake: 6.5, rev: 3, wb: 2.6, steer: 0.41, yawCap: 1.2, nameKey: 'vCar', land: true, r: 1.25 },
 };
+const V2_TEMPLATES = new Map();
+export function registerVehicleTemplate(type, tpl) {
+  if (typeof type !== 'string' || !type || type in TEMPLATES || V2_TEMPLATES.has(type) || typeof tpl?.maker !== 'function') return false;
+  V2_TEMPLATES.set(type, tpl); return true;
+}
 export function createVehicles(scene, groundHeight, waterHeight, spawns, resolveCollisions, opts = {}) {
   const R = opts.playRadius || Infinity;
   // phương tiện ngoài vùng chơi (thuyền Bến Nghiêng Đồ Sơn cách 20 km) không dựng — không tới được
@@ -386,7 +391,7 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
       stepFeel(st, { vel: v.vel, accel, steer: turnInput, wet: _envWet, hF, hR }, step);
       // Xe máy: mô hình nghiêng dẫn lái (đánh lái nghịch + trần gia tốc ngang). Xích lô: lái xe đạp cũ.
       // XE V2: xe đạp cũng nghiêng dẫn lái; ô tô = Ackermann đơn giản trong vehfeel (FEEL.car, không nghiêng)
-      yaw = v.type === 'motorbike' || v.type === 'bike' || v.type === 'car' ? st.yawRate : legacyYaw(v, turnInput);
+      yaw = v.type === 'motorbike' || v.type === 'bike' || v.type === 'car' || v.v2kind ? st.yawRate : legacyYaw(v, turnInput);
     } else {
       stepFeel(st, {
         vel: v.vel, accel, steer: turnInput, wet: _envWet,
@@ -413,7 +418,7 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
           // HVT chỗ dốc xoắn gặp nhịp chính (−48, −905), lùi–tiến nhiều lần → bị đẩy ra ngoài mép, rơi 14,5 m xuống đất dưới
           // vòng xoắn và kẹt luôn): đẩy mà rơi xuống tầng thấp hơn → về chỗ cũ, dừng xe
           if (v.mounted && blockedAt(v, v.pos.x, v.pos.z)) { v.pos.x = ox; v.pos.z = oz; v.vel = 0; break; }
-          v.vel *= 0.4; break;
+          v.v2onBump?.(Math.abs(v.vel)); v.vel *= 0.4; break;
         }
       }
     }
@@ -433,11 +438,12 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
     v.mesh.position.copy(v.pos);
     if (v.crank) v.crank.rotation.x = (v.crankA = ((v.crankA || 0) + v.vel * step / 0.34 * 0.5) % (Math.PI * 2));   // giò đạp (líp ~2:1)
     if (v.type === 'car') syncCar(v);
+    v.v2after?.(v, step);
   }
 
   // Gọi/sinh thêm một phương tiện tại chỗ (nút "gọi xe máy")
   function spawn(type, x, z, heading = 0) {
-    const t = TEMPLATES[type];
+    const t = TEMPLATES[type] || V2_TEMPLATES.get(type);
     if (!t) return null;
     const built = t.maker(scene);
     const y = t.land ? groundHeight(x, z) : waterLevelAt(x, z) + 0.1;
@@ -448,7 +454,7 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
     const v = {
       ...t, type, x, z, heading, ...built,
       pos: new THREE.Vector3(x, y, z), vel: 0, mounted: false,
-      feel: createFeel(feelTypeOf(type)), pitch: 0, lean: 0, heave: 0,
+      feel: createFeel(t.feel || feelTypeOf(type)), pitch: 0, lean: 0, heave: 0,
     };
     vehicles.push(v);
     if (type === 'car') syncCar(v);

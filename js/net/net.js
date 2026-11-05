@@ -33,7 +33,7 @@ import { presetId } from '../shared/quickchat.js';
 import { emit as hookEmit } from '../gamehooks.js';
 import { PROTO_VERSION, SYS, EVENT, CHANNEL, ACTION, ACTION_RESULT, SANCTION_KIND, CLOSE, SNAP_FLAG, PLAYTIME_KIND, CHAT_MODE, CHAT_CODE, KICK_REASON, CAPS, TRUST_CAP_BIT, WEATHER, FRIEND_KIND } from '../shared/protocol.js';
 import { AGE_BANDS } from '../shared/safety.js';
-import { MODE, SFLAG, STATE_HZ_MOVING, STATE_HZ_IDLE, REJOIN_SNAP_M, REJOIN_KEEP_M } from '../shared/constants.js';
+import { MODE, SFLAG, STATE_HZ_MOVING, STATE_HZ_IDLE, REJOIN_SNAP_M, REJOIN_KEEP_M, wireKindOf } from '../shared/constants.js';
 import { qaAllowed } from '../qagate.js';
 import { packState } from '../shared/quant.js';
 import { dayTAt } from '../shared/clock.js';
@@ -1681,7 +1681,7 @@ function build(deps) {
       x: p.x, z: p.z, y: v ? v.pos.y : ps.pos.y,
       yaw: v ? v.heading : ps.yaw,
       vx, vz,
-      state: packState(mode, (busy || ps.phoneOpen ? SFLAG.BUSY : 0) | (ps.phoneOpen && mode <= MODE.SIT ? SFLAG.HORN : 0) | (v && (v.type === 'car' || v.type === 'bike') ? SFLAG.CARGO : 0)),
+      state: packState(mode, (busy || ps.phoneOpen ? SFLAG.BUSY : 0) | (ps.phoneOpen && mode <= MODE.SIT ? SFLAG.HORN : 0) | (v && (wireKindOf(v.type) === 'car' || v.type === 'bike') ? SFLAG.CARGO : 0)),
       corrEpoch, vehicleRef: vehicleRef(v),
     };
     wpost({ t: 'state', s: st });
