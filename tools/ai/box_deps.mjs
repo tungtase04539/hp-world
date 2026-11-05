@@ -192,7 +192,8 @@ export function ensureDepsInfra(proxyImage = 'hp-box:proxy1') {
   const ok = (a) => { const r = dk(a); if (r.status !== 0) throw new Error(`docker ${a.slice(0, 3).join(' ')}: ${String(r.stderr).trim().slice(-300)}`); return r.stdout.trim(); };
   let n = dk(['network', 'inspect', DEPS_NET, '--format', NET_FMT]);
   if (n.status !== 0) { ok(['network', 'create', '--internal', '--label', 'hp-box=1', '--label', 'hp-box.role=deps-net', '-o', 'com.docker.network.bridge.inhibit_ipv4=true', DEPS_NET]); n = dk(['network', 'inspect', DEPS_NET, '--format', NET_FMT]); }
-  if (!/^true 1 true \[\{"Subnet":"[0-9./]+"\}\]$/.test(n.stdout.trim())) throw new Error(`${DEPS_NET} tồn tại nhưng không đúng cấu hình (${n.stdout.trim()}) — dừng, không tự sửa`);
+  // Docker 29 (VPS2 Ubuntu 24.04, 05/11): IPAM in thêm "IPRange":"","Gateway":"" rỗng — chấp nhận như box_codex ensureNetwork.
+  if (!/^true 1 true \[\{"Subnet":"[0-9./]+"(,"IPRange":"","Gateway":"")?\}\]$/.test(n.stdout.trim())) throw new Error(`${DEPS_NET} tồn tại nhưng không đúng cấu hình (${n.stdout.trim()}) — dừng, không tự sửa`);
   const pimgId = ok(['image', 'inspect', proxyImage, '--format', '{{.Id}}']);
   const c = dk(['container', 'inspect', DEPS_PROXY, '--format', '{{.State.Running}} {{.Image}} {{index .Config.Labels "hp-box"}} {{range .Config.Env}}{{if eq (index (split . "=") 0) "BOX_ALLOW"}}{{.}}{{end}}{{end}}']);
   if (c.status === 0) {
