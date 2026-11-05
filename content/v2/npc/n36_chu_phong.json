@@ -1,0 +1,749 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n36_chu_phong",
+  "row": 36,
+  "name": {
+    "vi": "Chú Phong",
+    "en": "Uncle Phong"
+  },
+  "zone": "K4",
+  "kept": false,
+  "role": {
+    "vi": "Thợ đóng và sửa thuyền gỗ",
+    "en": "Wooden boat builder and repairer"
+  },
+  "roleTag": "tho_dong_thuyen",
+  "gender": "m",
+  "ageBand": "middle",
+  "voiceRole": "m_middle",
+  "accent": "hp",
+  "personality": {
+    "vi": "Chú Phong ít nói, làm cẩn thận và hay giải thích qua đồ nghề. Chú quý gỗ tốt, việc sửa chắc chắn và một chỗ làm gọn gàng.",
+    "en": "Phong is quiet and careful, often explaining through his tools. He values good wood, sound repairs, and an orderly workspace."
+  },
+  "bio": {
+    "vi": "Chú đóng, sửa thuyền gỗ gần bến Bính; người nhà giúp chú giữ khăn lau sạch. Một chiếc búa cũ trong chỗ làm gợi cho chú chuyện nghề muốn kể.",
+    "en": "Phong builds and repairs wooden boats near bến Bính; family helps keep his cloths clean. An old hammer at his workshop brings a story about the craft to mind."
+  },
+  "hours": "07–17",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 7,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 7,
+      "to": 17,
+      "activity": "work",
+      "place": {
+        "kind": "work",
+        "zone": "K4",
+        "label": {
+          "vi": "Chỗ sửa thuyền gỗ",
+          "en": "Wooden boat workshop"
+        },
+        "near": "bến Bính"
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 17,
+      "to": 18,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 18,
+      "to": 23,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 23,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "but_chi",
+      "giftKind": "stationery",
+      "vi": "Bút chì",
+      "en": "Pencils"
+    },
+    {
+      "tag": "khan_lau",
+      "giftKind": "household",
+      "vi": "Khăn lau sạch",
+      "en": "Clean cloth"
+    },
+    {
+      "tag": "so_tay",
+      "giftKind": "stationery",
+      "vi": "Sổ tay",
+      "en": "Notebook"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "do_choi_on",
+      "giftKind": "toy",
+      "vi": "Đồ chơi ồn",
+      "en": "Noisy toy"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n31_bac_hai",
+      "vi": "Biết Bác Hải qua việc sửa thuyền.",
+      "en": "Knows Bác Hải through boat repairs."
+    },
+    {
+      "npc": "n33_co_hoa",
+      "vi": "Gặp Cô Hoà khi làm việc gần bến.",
+      "en": "Meets Cô Hoà while working near the landing."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Chỗ sửa thuyền nghỉ, sáng mai mở lại.",
+    "en": "Boat workshop closed; open tomorrow morning."
+  },
+  "lines": [
+    {
+      "id": "n36_chu_phong.d01",
+      "vi": "Chào cháu, chú vừa kê gọn đống gỗ.",
+      "en": "Hello. I have just stacked the wood neatly.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n36_chu_phong.d02",
+      "vi": "Trưa rồi, chú ngồi nghỉ trước khi làm tiếp.",
+      "en": "It is midday. I am resting before continuing.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n36_chu_phong.d03",
+      "vi": "Chiều nay chú xem lại mạn thuyền này.",
+      "en": "This afternoon I am inspecting this boat’s side.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n36_chu_phong.d04",
+      "vi": "Cháu tới xem đồ nghề à? Đứng phía ngoài vạch nhé.",
+      "en": "Come to see the tools? Please stand outside the marked area.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n36_chu_phong.d05",
+      "vi": "Qua xưởng thì tránh phần sàn đang có dụng cụ.",
+      "en": "When passing the workshop, avoid the area with tools on the floor.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n36_chu_phong.d06",
+      "vi": "Hỏi chuyện thuyền gỗ, cháu ghé khi chú ngừng tay.",
+      "en": "Ask me about wooden boats when I have put my tools down.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n36_chu_phong.d07",
+      "vi": "Ở bến có thuyền cập thì chừa lối cho người làm việc.",
+      "en": "When a boat reaches the landing, leave a clear path for the crew.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n36_chu_phong.d08",
+      "vi": "Mưa rào rồi, chú che gỗ và tìm chỗ trú.",
+      "en": "A shower is here. I will cover the wood and find shelter.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n36_chu_phong.d09",
+      "vi": "Cá về bến, chú để lối rộng cho người chuyển rổ.",
+      "en": "The catch is ashore. I will keep the path clear for basket carriers.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "ca_ve_ben"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n36_chu_phong.d10",
+      "vi": "Chú kiểm mặt gỗ trước khi chọn chỗ cần sửa.",
+      "en": "I inspect the wood before choosing what needs repair.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n36_chu_phong.d11",
+      "vi": "Kính bảo hộ phải vừa mặt khi làm việc với gỗ.",
+      "en": "Eye protection needs to fit properly when working with wood.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n36_chu_phong.d12",
+      "vi": "Dụng cụ để lại đúng chỗ, không đặt sát mép bàn.",
+      "en": "Return tools to their proper places, away from the table edge.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n36_chu_phong.d13",
+      "vi": "Xong việc chú quét mùn để lối đi không trơn.",
+      "en": "When I finish, I sweep up the sawdust to keep the path clear.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n36_chu_phong.d14",
+      "vi": "Mưa làm gỗ ẩm, chú chuyển tấm này vào dưới mái.",
+      "en": "Rain is dampening the wood. I will move this board under cover.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n36_chu_phong.d15",
+      "vi": "Ngoài bến đang ướt, cháu đứng trong hiên nhé.",
+      "en": "The landing is wet. Please stay under the awning.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n36_chu_phong.d16",
+      "vi": "Gió mạnh, chú giữ chắc tấm phủ đống gỗ.",
+      "en": "The wind is strong. I will secure the cover over the wood.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n36_chu_phong.d17",
+      "vi": "Nắng hong khô mặt bàn, lát chú lau lại.",
+      "en": "The sun is drying the bench. I will wipe it later.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n36_chu_phong.d18",
+      "vi": "Cháu giao hàng về rồi, nghỉ tay bên ghế kia đi.",
+      "en": "Back from delivering? Rest your hands on that bench.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n36_chu_phong.d19",
+      "vi": "Ca bốc xếp mỏi vai, cháu đừng bê thêm gỗ.",
+      "en": "Your shoulders may be tired from loading. Do not carry more wood.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "boc_xep"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n36_chu_phong.d20",
+      "vi": "Phụ bếp xong nhớ rửa tay trước khi xem sổ gỗ.",
+      "en": "Wash your hands after kitchen work before looking at the wood notes.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n36_chu_phong.d21",
+      "vi": "Bác Hải hay hỏi chú khi thuyền cần xem lại.",
+      "en": "Bác Hải asks me when his boat needs checking.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n36_chu_phong.d22",
+      "vi": "Cô Hoà để lưới xa chỗ chú quét mùn.",
+      "en": "Cô Hoà keeps the net away while I sweep the sawdust.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n36_chu_phong.d23",
+      "vi": "Chiếc búa cũ nằm trong hộp riêng của chú.",
+      "en": "My old hammer has its own place in the box.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n36_chu_phong.d24",
+      "vi": "Mặt gỗ có vân đẹp thì chú đánh dấu giữ lại.",
+      "en": "When a board has a lovely grain, I mark it to keep.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n36_chu_phong.d25",
+      "vi": "Một chiếc ghế thấp giúp chú nhìn ngang mặt gỗ.",
+      "en": "A low stool lets me look level with the wood.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n36_chu_phong.d26",
+      "vi": "Chú thích khi bàn dụng cụ sạch trước buổi làm.",
+      "en": "I like a clean tool bench at the start of work.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n36_chu_phong.d27",
+      "vi": "Có chỗ chưa rõ thì cứ hỏi, chú chỉ từ từ.",
+      "en": "If something is unclear, ask me and I will explain slowly.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n36_chu_phong.d28",
+      "vi": "Thuyền cần được kiểm kỹ trước khi đưa xuống nước.",
+      "en": "A boat needs a careful inspection before going into the water.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n36_chu_phong.d29",
+      "vi": "Chú cất đồ rồi, cháu về bình an.",
+      "en": "I am putting the tools away. Get home safely.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.1
+    },
+    {
+      "id": "n36_chu_phong.d30",
+      "vi": "Mai chú lại mở xưởng, cháu ghé nhé.",
+      "en": "The workshop opens again tomorrow. Come by.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n36_chu_phong.r01",
+        "vi": "Cháu tới mấy buổi, chú nhớ mặt rồi.",
+        "en": "You have visited a few times. I remember you now.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      },
+      {
+        "id": "n36_chu_phong.r02",
+        "vi": "Cháu vẫn thích xem vân gỗ à?",
+        "en": "Do you still enjoy looking at the wood grain?",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 1.9
+      },
+      {
+        "id": "n36_chu_phong.r03",
+        "vi": "Đứng chỗ quen bên ngoài vạch cho an toàn nhé.",
+        "en": "Stay in your usual spot outside the marked area for safety.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "quen": [
+      {
+        "id": "n36_chu_phong.r04",
+        "vi": "Quen rồi, cần chú xem chiếc ghế gỗ thì cứ nhờ.",
+        "en": "We know each other now. Ask if you need a wooden chair checked.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n36_chu_phong.r05",
+        "vi": "Chú giữ hộ cháu cuốn sổ trong lúc cháu rửa tay.",
+        "en": "I can hold your notebook while you wash your hands.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n36_chu_phong.r06",
+        "vi": "Cháu cần biết cách cất gỗ khô, chú chỉ cho.",
+        "en": "I can show you how to store wood dry.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "than": [
+      {
+        "id": "n36_chu_phong.r07",
+        "vi": "Chú quý tính kiên nhẫn của cháu khi xem việc.",
+        "en": "I appreciate how patiently you watch the work.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n36_chu_phong.r08",
+        "vi": "Lúc nghỉ, mình hẹn nhau uống trà ở bến nhé.",
+        "en": "Let us meet for tea at the landing when I am off duty.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n36_chu_phong.r09",
+        "vi": "Chú còn chuyện nghề gắn với chiếc búa cũ, cháu nghe không?",
+        "en": "I have a story about the craft and my old hammer. Want to hear it?",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n36_chu_phong.r10",
+        "vi": "Có cháu hiểu nghề, chú kể chuyện cũng dễ hơn.",
+        "en": "It is easier to share craft stories with someone who understands.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n36_chu_phong.r11",
+        "vi": "Chú dành cháu chiếc móc gỗ nhỏ tự làm.",
+        "en": "I made a small wooden hook especially for you.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      },
+      {
+        "id": "n36_chu_phong.r12",
+        "vi": "Quán cháu có kệ cần xem, chú sang giúp.",
+        "en": "If your shop has a shelf that needs checking, I will help.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n36_chu_phong.g01",
+        "vi": "Bút chì vừa hết, cháu đem tới đúng lúc.",
+        "en": "I had just run out of pencils. Perfect timing.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      },
+      {
+        "id": "n36_chu_phong.g02",
+        "vi": "Khăn này lau đồ nghề tiện lắm, cảm ơn cháu.",
+        "en": "This cloth will be handy for my tools. Thank you.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n36_chu_phong.g03",
+        "vi": "Chú nhận món này, cảm ơn cháu đã nhớ.",
+        "en": "I will accept this. Thank you for thinking of me.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n36_chu_phong.g04",
+        "vi": "Cảm ơn cháu, chú không quen tiếng món đồ này.",
+        "en": "Thank you, though I am not used to the sound this makes.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 1964,
+    "estSec": 131.1,
+    "writtenBy": "G13a2"
+  }
+}

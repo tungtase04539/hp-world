@@ -1,0 +1,750 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n40_ba_nam",
+  "row": 40,
+  "name": {
+    "vi": "Bà Năm",
+    "en": "Năm"
+  },
+  "zone": "K4",
+  "kept": true,
+  "role": {
+    "vi": "Trồng hoa cây cảnh ven sông",
+    "en": "Riverside flower and plant grower"
+  },
+  "roleTag": "trong_cay_canh",
+  "gender": "f",
+  "ageBand": "elder",
+  "voiceRole": "f_elder",
+  "accent": "hp",
+  "personality": {
+    "vi": "Bà Năm dịu dàng, kỹ tính với cây và nói bằng những điều nhìn thấy mỗi ngày. Bà nhớ sở thích của người ghé mà không ép ai nhận quà.",
+    "en": "Năm is gentle and attentive to plants, speaking of things she observes each day. She remembers visitors’ tastes without pressing gifts on them."
+  },
+  "bio": {
+    "vi": "Bà trồng hoa và cây cảnh ven sông Cấm, người nhà giúp bà chuyển chậu nhẹ. Bà thích tìm cây hợp chỗ ở của từng người và chỉ cách chăm vừa sức.",
+    "en": "Năm grows flowers and ornamental plants by the sông Cấm; family helps move light pots. She likes finding plants suited to each home and explaining simple care."
+  },
+  "legacyHint": "js/npc_talk_data.js: occupations[39] (gardener role)",
+  "hours": "06–17",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 6,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 6,
+      "to": 17,
+      "activity": "work",
+      "place": {
+        "kind": "river",
+        "zone": "K4",
+        "label": {
+          "vi": "Góc cây cảnh ven sông",
+          "en": "Riverside plant corner"
+        },
+        "near": "sông Cấm"
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 17,
+      "to": 18,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 18,
+      "to": 23,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 23,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "hat_giong_hoa",
+      "giftKind": "plant",
+      "vi": "Hạt giống hoa",
+      "en": "Flower seeds"
+    },
+    {
+      "tag": "chau_nho",
+      "giftKind": "household",
+      "vi": "Chậu cây nhỏ",
+      "en": "Small plant pot"
+    },
+    {
+      "tag": "tra_cuc",
+      "giftKind": "tea",
+      "vi": "Trà cúc",
+      "en": "Chrysanthemum tea"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "hoa_nhua",
+      "giftKind": "flower",
+      "vi": "Hoa nhựa",
+      "en": "Plastic flowers"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n31_bac_hai",
+      "vi": "Hay gặp Bác Hải khi mang cây qua bến.",
+      "en": "Meets Bác Hải while bringing plants past the landing."
+    },
+    {
+      "npc": "n38_ngoc",
+      "vi": "Gặp Ngọc khi bạn ấy chụp ven sông.",
+      "en": "Meets Ngọc while she photographs the riverside."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Góc cây nghỉ rồi, sáng mai bà lại chăm.",
+    "en": "Plant corner closed; back to tend it tomorrow morning."
+  },
+  "lines": [
+    {
+      "id": "n40_ba_nam.d01",
+      "vi": "Chào cháu, sáng nay lá mới vừa mở.",
+      "en": "Hello. A new leaf has just opened this morning.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n40_ba_nam.d02",
+      "vi": "Cháu ghé xem cây à? Đi theo lối giữa hai chậu nhé.",
+      "en": "Come to see the plants? Use the path between the pots.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n40_ba_nam.d03",
+      "vi": "Trưa nắng, bà đưa cây nhỏ vào chỗ râm.",
+      "en": "It is sunny at noon. I am moving the small plants into shade.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n40_ba_nam.d04",
+      "vi": "Chiều rồi, bà nhặt lá khô trước khi về.",
+      "en": "It is afternoon. I am gathering dry leaves before going home.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n40_ba_nam.d05",
+      "vi": "Cây để trong nhà thì chọn chỗ có ánh sáng phù hợp.",
+      "en": "For a houseplant, choose a spot with suitable light.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n40_ba_nam.d06",
+      "vi": "Lối ven bến đông hàng, cháu đặt chậu tránh đường đi.",
+      "en": "The landing path gets busy. Keep pots out of the way.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n40_ba_nam.d07",
+      "vi": "Muốn hỏi tin bến, cháu tìm Bác Hải khi bác nghỉ.",
+      "en": "For landing news, find Bác Hải when he is resting.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n40_ba_nam.d08",
+      "vi": "Mưa rào tới, bà chuyển chậu nhẹ vào mái hiên.",
+      "en": "A shower is coming. I will move the light pots under cover.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n40_ba_nam.d09",
+      "vi": "Cá về bến, bà dời chậu nhỏ để lối rộng.",
+      "en": "The catch is ashore. I will move the small pot to clear the path.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "ca_ve_ben"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n40_ba_nam.d10",
+      "vi": "Bà xem đất trước rồi mới tưới thêm nước.",
+      "en": "I check the soil before adding more water.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n40_ba_nam.d11",
+      "vi": "Chậu nặng thì bà nhờ người giúp chuyển.",
+      "en": "For a heavy pot, I ask someone to help move it.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n40_ba_nam.d12",
+      "vi": "Bà đặt cây vừa tầm sáng, không để sát lối đi.",
+      "en": "I place plants where the light suits them, away from the path.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n40_ba_nam.d13",
+      "vi": "Lá khô bà gom riêng vào chiếc giỏ này.",
+      "en": "I collect dry leaves separately in this basket.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n40_ba_nam.d14",
+      "vi": "Mưa làm đất ướt rồi, bà chưa tưới thêm.",
+      "en": "The rain has wet the soil, so I will not water it again yet.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n40_ba_nam.d15",
+      "vi": "Nền ướt, cháu đừng vội bê chậu ra ngoài.",
+      "en": "The ground is wet. Do not rush to carry the pot outside.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n40_ba_nam.d16",
+      "vi": "Gió làm cành nghiêng, bà đưa chậu vào chỗ khuất.",
+      "en": "The wind is bending the branch. I will move the pot to shelter.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n40_ba_nam.d17",
+      "vi": "Nắng vừa lên, chồi non nhìn xanh mướt.",
+      "en": "The sun has just come out and the new shoot looks so green.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n40_ba_nam.d18",
+      "vi": "Giao hàng xong cháu ngồi nghỉ, đừng vội bê cây.",
+      "en": "Rest after your delivery; do not rush to carry a plant.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n40_ba_nam.d19",
+      "vi": "Bốc xếp về mỏi tay, bà để giỏ xuống cho cháu.",
+      "en": "Your arms may be tired after loading. I will set the basket down.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "boc_xep"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n40_ba_nam.d20",
+      "vi": "Phụ bếp xong, cháu rửa tay rồi hãy sờ lá non.",
+      "en": "Wash your hands after kitchen work before touching the new leaves.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n40_ba_nam.d21",
+      "vi": "Ngọc hay đứng xa lối bến khi chụp ảnh cây.",
+      "en": "Ngọc keeps clear of the landing path when photographing plants.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n40_ba_nam.d22",
+      "vi": "Bác Hải ghé qua thường hỏi chậu hoa có cần tránh gió.",
+      "en": "When Bác Hải passes, he asks if the flowers need shelter from wind.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n40_ba_nam.d23",
+      "vi": "Hạt nhỏ bà cất trong túi giấy có ghi tên.",
+      "en": "I keep the small seeds in a labeled paper packet.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n40_ba_nam.d24",
+      "vi": "Chậu này có lỗ thoát nước ở phía dưới.",
+      "en": "This pot has a drainage hole underneath.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n40_ba_nam.d25",
+      "vi": "Bà thích nhìn lá mới hơn là vội cắt cành.",
+      "en": "I would rather watch new leaves than rush to trim a branch.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n40_ba_nam.d26",
+      "vi": "Cháu chọn cây theo chỗ ở, không cần chọn chậu to.",
+      "en": "Choose a plant for your space; the pot need not be large.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n40_ba_nam.d27",
+      "vi": "Bình tưới nhỏ giúp bà đưa nước đúng chỗ.",
+      "en": "A small watering can helps me put water where it is needed.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n40_ba_nam.d28",
+      "vi": "Chiếc giỏ trống này bà dùng đựng lá rụng.",
+      "en": "I use this empty basket for fallen leaves.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n40_ba_nam.d29",
+      "vi": "Bà cất bình tưới đây, cháu về bình an.",
+      "en": "I am putting the watering can away. Get home safely.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n40_ba_nam.d30",
+      "vi": "Mai ghé thăm chồi mới nhé cháu.",
+      "en": "Come see the new shoot tomorrow.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.1
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n40_ba_nam.r01",
+        "vi": "Cháu hay dừng xem cây, bà nhớ mặt rồi.",
+        "en": "You often stop to look at the plants. I remember you.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      },
+      {
+        "id": "n40_ba_nam.r02",
+        "vi": "Hôm nay cháu muốn xem chiếc lá mới không?",
+        "en": "Would you like to see the new leaf today?",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n40_ba_nam.r03",
+        "vi": "Bà nhớ cháu thích chậu nhỏ hơn chậu lớn.",
+        "en": "I remember you prefer small pots to large ones.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "quen": [
+      {
+        "id": "n40_ba_nam.r04",
+        "vi": "Quen rồi, cháu cần chọn cây hợp nhà cứ nhờ bà.",
+        "en": "We know each other now. Ask me to help choose a plant for your home.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n40_ba_nam.r05",
+        "vi": "Bà bớt cháu chút tiền chậu cây này.",
+        "en": "I will take a little off this plant pot for you.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      },
+      {
+        "id": "n40_ba_nam.r06",
+        "vi": "Cháu gửi chậu ở hiên một lát, bà trông giúp.",
+        "en": "Leave your pot under the awning for a while; I will watch it.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "than": [
+      {
+        "id": "n40_ba_nam.r07",
+        "vi": "Bà vui vì cháu nhớ ghé thăm cây cùng bà.",
+        "en": "I am happy you remember to visit the plants with me.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n40_ba_nam.r08",
+        "vi": "Khi rảnh, mình hẹn uống trà cạnh góc cây nhé.",
+        "en": "Let us meet for tea by the plant corner when we are free.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n40_ba_nam.r09",
+        "vi": "Cây ở nhà có gì lạ, cháu nhắn bà hỏi nhé.",
+        "en": "Message me if you have a question about your plant at home.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n40_ba_nam.r10",
+        "vi": "Cháu hiểu cây cần gì, bà yên tâm tặng chồi mới.",
+        "en": "You understand what plants need. I am happy to give you a new shoot.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n40_ba_nam.r11",
+        "vi": "Bà dành cháu chậu cây nhỏ hợp góc cửa sổ.",
+        "en": "I have a little plant for your windowsill, just for you.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n40_ba_nam.r12",
+        "vi": "Quán cháu cần người tưới cây, bà sang giúp.",
+        "en": "If your shop needs its plants watered, I will come help.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n40_ba_nam.g01",
+        "vi": "Hạt giống này bà muốn gieo thử, cảm ơn cháu.",
+        "en": "I have wanted to try these seeds. Thank you.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n40_ba_nam.g02",
+        "vi": "Chậu nhỏ xinh quá, bà tìm cây hợp để trồng.",
+        "en": "What a lovely little pot. I will find a plant for it.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n40_ba_nam.g03",
+        "vi": "Cháu còn nhớ tới góc cây, bà cảm ơn.",
+        "en": "Thank you for remembering my plant corner.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.4
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n40_ba_nam.g04",
+        "vi": "Hoa đẹp, nhưng bà thích chăm cây thật hơn.",
+        "en": "The flowers are lovely, though I prefer tending real plants.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 1939,
+    "estSec": 129,
+    "writtenBy": "G13a2"
+  }
+}

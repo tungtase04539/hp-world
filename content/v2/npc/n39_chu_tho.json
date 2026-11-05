@@ -1,0 +1,750 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n39_chu_tho",
+  "row": 39,
+  "name": {
+    "vi": "Chú Thọ",
+    "en": "Uncle Thọ"
+  },
+  "zone": "K4",
+  "kept": false,
+  "role": {
+    "vi": "Chủ kho hàng bến, tổ chức bốc xếp nhỏ",
+    "en": "Landing warehouse owner coordinating small loads"
+  },
+  "roleTag": "chu_kho_hang",
+  "jobLink": "boc_xep",
+  "gender": "m",
+  "ageBand": "middle",
+  "voiceRole": "m_middle",
+  "accent": "hp",
+  "personality": {
+    "vi": "Chú Thọ thực tế, rõ ràng và luôn kiểm lối đi trước khi giao việc. Chú thích người làm hỏi lại khi kiện hàng quá nặng.",
+    "en": "Thọ is practical and clear, checking walkways before assigning work. He encourages workers to speak up when a load is too heavy."
+  },
+  "bio": {
+    "vi": "Chú trông kho hàng nhỏ gần bến Bính và phối hợp các việc bốc xếp ở bờ. Người nhà giúp chú giữ sổ khô; chú đặt sự an toàn trước tốc độ.",
+    "en": "Thọ runs a small warehouse near bến Bính and coordinates shore-side loading. Family helps keep his records dry; he puts safety before speed."
+  },
+  "hours": "05–14",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 5,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 5,
+      "to": 14,
+      "activity": "work",
+      "place": {
+        "kind": "work",
+        "zone": "K4",
+        "label": {
+          "vi": "Kho hàng bến",
+          "en": "Landing warehouse"
+        },
+        "near": "bến Bính"
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 14,
+      "to": 15,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 15,
+      "to": 21,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 21,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "gang_tay_vai",
+      "giftKind": "clothing",
+      "vi": "Găng tay vải",
+      "en": "Cloth gloves"
+    },
+    {
+      "tag": "so_tay",
+      "giftKind": "stationery",
+      "vi": "Sổ tay",
+      "en": "Notebook"
+    },
+    {
+      "tag": "tra_man",
+      "giftKind": "tea",
+      "vi": "Trà mạn",
+      "en": "Loose-leaf tea"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "hop_mong",
+      "giftKind": "household",
+      "vi": "Hộp giấy quá mỏng",
+      "en": "Very thin cardboard box"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n31_bac_hai",
+      "vi": "Biết Bác Hải qua công việc ở bến.",
+      "en": "Knows Bác Hải through work at the landing."
+    },
+    {
+      "npc": "n32_anh_cuong",
+      "vi": "Gặp Anh Cường khi tàu làm việc gần bến.",
+      "en": "Meets Anh Cường when vessels work near the landing."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Kho nghỉ nhận hàng; sáng mai mở lại.",
+    "en": "Warehouse closed for deliveries; open tomorrow morning."
+  },
+  "lines": [
+    {
+      "id": "n39_chu_tho.d01",
+      "vi": "Cháu đến sớm, chú đang kiểm lối kho.",
+      "en": "You are early. I am checking the warehouse path.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 2.4
+    },
+    {
+      "id": "n39_chu_tho.d02",
+      "vi": "Chào cháu, để túi ngoài lối đi nhé.",
+      "en": "Hello. Please keep your bag out of the walkway.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n39_chu_tho.d03",
+      "vi": "Trưa rồi, chú sắp ghi xong lượt hàng.",
+      "en": "It is noon. I am nearly done recording the loads.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n39_chu_tho.d04",
+      "vi": "Sáng nay cháu hỏi việc bốc xếp à?",
+      "en": "Are you asking about loading work this morning?",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.2
+    },
+    {
+      "id": "n39_chu_tho.d05",
+      "vi": "Lối kho và bến cần để trống cho người mang hàng.",
+      "en": "The warehouse and landing paths must stay clear for carriers.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n39_chu_tho.d06",
+      "vi": "Việc bốc xếp thì hỏi chú trước khi vào khu làm hàng.",
+      "en": "Ask me about loading before entering the work area.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n39_chu_tho.d07",
+      "vi": "Kiện nặng nên nhờ người và dụng cụ phù hợp, đừng cố sức.",
+      "en": "For a heavy load, ask for help and suitable equipment. Do not strain.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n39_chu_tho.d08",
+      "vi": "Cá về bến, chú nhường đường để người chuyển rổ.",
+      "en": "The catch is ashore. I am leaving room for the baskets.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "ca_ve_ben"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n39_chu_tho.d09",
+      "vi": "Mưa rào tới, chú chuyển giấy tờ vào trong kho.",
+      "en": "A shower is coming. I will move the paperwork inside.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n39_chu_tho.d10",
+      "vi": "Trước ca, chú kiểm găng và chỗ đặt hàng.",
+      "en": "Before a shift I check the gloves and loading area.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n39_chu_tho.d11",
+      "vi": "Mọi người thống nhất cách bê trước khi nhấc kiện.",
+      "en": "Everyone agrees how to carry a load before lifting it.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n39_chu_tho.d12",
+      "vi": "Hàng xếp gọn, không chặn cửa và lối thoát.",
+      "en": "Stack goods neatly without blocking doors or exits.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n39_chu_tho.d13",
+      "vi": "Xong lượt hàng, chú đối chiếu lại sổ.",
+      "en": "After each load I check the register.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n39_chu_tho.d14",
+      "vi": "Nền kho ướt mưa, chú đặt dấu nhắc và lau khô.",
+      "en": "Rain wet the warehouse floor. I will mark it and dry it.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n39_chu_tho.d15",
+      "vi": "Mưa lớn thì đợi trong kho, đừng bê hàng qua nền trơn.",
+      "en": "Wait inside during heavy rain. Do not carry loads across a slippery floor.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n39_chu_tho.d16",
+      "vi": "Gió thổi giấy bay, chú kẹp sổ lại.",
+      "en": "The wind is blowing the papers around. I will clip them together.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n39_chu_tho.d17",
+      "vi": "Nắng lên, chú mở chỗ thoáng cho sàn khô.",
+      "en": "The sun is out. I will air the floor so it dries.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n39_chu_tho.d18",
+      "vi": "Cháu giao hàng xong, để chú kiểm phiếu cùng.",
+      "en": "Finished delivering? I will check the slip with you.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n39_chu_tho.d19",
+      "vi": "Bốc xếp hết ca rồi thì uống nước và nghỉ vai.",
+      "en": "After a loading shift, drink water and rest your shoulders.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "boc_xep"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n39_chu_tho.d20",
+      "vi": "Phụ bếp xong, cháu rửa tay rồi hẵng xem sổ.",
+      "en": "Wash your hands after kitchen work before looking at the register.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n39_chu_tho.d21",
+      "vi": "Bác Hải luôn để ý người đứng gần mép bến.",
+      "en": "Bác Hải keeps an eye on anyone near the landing edge.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n39_chu_tho.d22",
+      "vi": "Anh Cường nhắc đội kiểm thiết bị trước ca.",
+      "en": "Anh Cường reminds the team to check equipment before the shift.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n39_chu_tho.d23",
+      "vi": "Chú để bút ở chỗ ai trực kho cũng thấy.",
+      "en": "I leave the pen where anyone on warehouse duty can find it.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n39_chu_tho.d24",
+      "vi": "Một kiện ghi chưa rõ thì chú hỏi lại người gửi.",
+      "en": "If a label is unclear, I ask the sender to clarify.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n39_chu_tho.d25",
+      "vi": "Chiếc ghế này để người chờ nghỉ chân.",
+      "en": "This chair is for people waiting to take a rest.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n39_chu_tho.d26",
+      "vi": "Chú xếp dây buộc vào hộp, khỏi vướng chân.",
+      "en": "I put the ties in a box so no one trips.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n39_chu_tho.d27",
+      "vi": "Làm đều tay quan trọng hơn chạy cho nhanh.",
+      "en": "Steady work matters more than rushing.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n39_chu_tho.d28",
+      "vi": "Chú thích lúc bàn giao xong, sổ sách đều khớp.",
+      "en": "I like it when a handover is complete and the records match.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n39_chu_tho.d29",
+      "vi": "Chú đóng kho đây, cháu về cẩn thận.",
+      "en": "I am closing the warehouse. Take care.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n39_chu_tho.d30",
+      "vi": "Mai cần hỏi việc, cháu lại tới bàn kho.",
+      "en": "If you need to ask about work, come to the warehouse desk tomorrow.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n39_chu_tho.r01",
+        "vi": "Cháu hỏi việc mấy bận, chú nhớ rồi.",
+        "en": "You have asked about work several times. I remember you.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      },
+      {
+        "id": "n39_chu_tho.r02",
+        "vi": "Hôm nay cháu lại qua xem kho à?",
+        "en": "Have you come by to see the warehouse again today?",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.1
+      },
+      {
+        "id": "n39_chu_tho.r03",
+        "vi": "Ghế đợi vẫn ở chỗ cũ cho cháu ngồi.",
+        "en": "The waiting chair is in its usual place for you.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      }
+    ],
+    "quen": [
+      {
+        "id": "n39_chu_tho.r04",
+        "vi": "Quen rồi, cháu cần kiểm túi hàng thì nhờ chú.",
+        "en": "We know each other now. Ask me to help check your bag of goods.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n39_chu_tho.r05",
+        "vi": "Chú giữ chỗ khô cho túi của cháu.",
+        "en": "I will keep a dry place for your bag.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.2
+      },
+      {
+        "id": "n39_chu_tho.r06",
+        "vi": "Gặp kiện khó bê, cháu cứ gọi chú tìm người phụ.",
+        "en": "If a load is hard to carry, call me and I will find help.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "than": [
+      {
+        "id": "n39_chu_tho.r07",
+        "vi": "Chú quý cách cháu làm việc chắc chắn, không vội.",
+        "en": "I value how steadily you work without rushing.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      },
+      {
+        "id": "n39_chu_tho.r08",
+        "vi": "Hết ca mình hẹn uống trà ngoài khu làm hàng.",
+        "en": "After the shift, let us meet for tea outside the work area.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n39_chu_tho.r09",
+        "vi": "Cháu nhắn chú trước nếu cần hỏi chuyện kho.",
+        "en": "Message me first if you have a warehouse question.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n39_chu_tho.r10",
+        "vi": "Có cháu cùng để ý lối đi, chú yên tâm hơn.",
+        "en": "I feel more at ease with you watching the paths too.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      },
+      {
+        "id": "n39_chu_tho.r11",
+        "vi": "Chú dành cháu đôi găng vải vừa tay.",
+        "en": "I have set aside a pair of cloth gloves for you.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      },
+      {
+        "id": "n39_chu_tho.r12",
+        "vi": "Quán cháu cần sắp hàng nhẹ, chú sang phụ.",
+        "en": "If your shop needs light stock arranged, I will help.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n39_chu_tho.g01",
+        "vi": "Găng sạch thế này chú dùng được, cảm ơn cháu.",
+        "en": "These clean gloves will be useful. Thank you.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n39_chu_tho.g02",
+        "vi": "Sổ mới để ghi lượt hàng tiện quá.",
+        "en": "A new notebook will be handy for recording loads.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.2
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n39_chu_tho.g03",
+        "vi": "Chú cảm ơn, cháu đã nhớ tới chú.",
+        "en": "Thank you for thinking of me.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.1
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n39_chu_tho.g04",
+        "vi": "Cảm ơn cháu, hộp này hơi mỏng với đồ chú cất.",
+        "en": "Thank you, though this box is too thin for what I store.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 1906,
+    "estSec": 127,
+    "writtenBy": "G13a2"
+  }
+}

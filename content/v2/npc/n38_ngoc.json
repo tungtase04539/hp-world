@@ -1,0 +1,765 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n38_ngoc",
+  "row": 38,
+  "name": {
+    "vi": "Ngọc",
+    "en": "Ngọc"
+  },
+  "zone": "K4",
+  "kept": false,
+  "role": {
+    "vi": "Nhiếp ảnh tự do chụp hoàng hôn",
+    "en": "Freelance photographer of sunsets"
+  },
+  "roleTag": "nhiep_anh_tu_do",
+  "jobLink": "chup_anh",
+  "gender": "f",
+  "ageBand": "young",
+  "voiceRole": "f_young",
+  "accent": "hp",
+  "personality": {
+    "vi": "Ngọc quan sát ánh sáng rất kỹ, nói vui nhưng tôn trọng người được chụp. Bạn ấy luôn hỏi trước và không chiếm lối đi để lấy góc ảnh.",
+    "en": "Ngọc watches the light closely and speaks cheerfully while respecting her subjects. She asks permission and never blocks a path for a photograph."
+  },
+  "bio": {
+    "vi": "Ngọc chụp ảnh tự do quanh sông Cấm và hay tìm ánh chiều. Người nhà giúp bạn cất ảnh khô ráo; bạn muốn chia sẻ một chuyện về ảnh chụp con sông.",
+    "en": "Ngọc works as a freelance photographer around the sông Cấm, looking for afternoon light. Family helps keep her prints dry; she has a river photograph story to share."
+  },
+  "hours": "15–20",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 7,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 7,
+      "to": 14,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 14,
+      "to": 15,
+      "activity": "commute",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 15,
+      "to": 20,
+      "activity": "work",
+      "place": {
+        "kind": "river",
+        "zone": "K4",
+        "label": {
+          "vi": "Góc chụp ven sông",
+          "en": "Riverside photography spot"
+        },
+        "near": "sông Cấm"
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 20,
+      "to": 23,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 23,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "so_anh",
+      "giftKind": "book",
+      "vi": "Sổ ảnh",
+      "en": "Photo album"
+    },
+    {
+      "tag": "khan_kinh",
+      "giftKind": "household",
+      "vi": "Khăn lau kính",
+      "en": "Lens cloth"
+    },
+    {
+      "tag": "but_chi",
+      "giftKind": "stationery",
+      "vi": "Bút chì",
+      "en": "Pencils"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "hoa_mui_nong",
+      "giftKind": "flower",
+      "vi": "Hoa mùi nồng",
+      "en": "Strongly scented flowers"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n31_bac_hai",
+      "vi": "Gặp Bác Hải khi tìm góc chụp ở bến.",
+      "en": "Meets Bác Hải while looking for landing photographs."
+    },
+    {
+      "npc": "n06_anh_phuc",
+      "vi": "Trao đổi với Anh Phúc về nghề ảnh.",
+      "en": "Discusses photography with Anh Phúc."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Ngọc nghỉ chụp; chiều lại ra bờ sông.",
+    "en": "Ngọc is off duty; back by the river this afternoon."
+  },
+  "lines": [
+    {
+      "id": "n38_ngoc.d01",
+      "vi": "Chiều rồi, bạn ra sông ngắm ánh sáng à?",
+      "en": "Good afternoon! Have you come to watch the light on the river?",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n38_ngoc.d02",
+      "vi": "Tối xuống nhanh, mình cất máy trước khi trời tối hẳn.",
+      "en": "Evening is coming quickly. I will put the camera away before dark.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n38_ngoc.d03",
+      "vi": "Sáng ở nhà mình đang chọn lại ảnh, bạn xem không?",
+      "en": "I am choosing photographs at home this morning. Want to see?",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang",
+        "place": "home"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n38_ngoc.d04",
+      "vi": "Chào bạn, mình vừa tìm được chỗ đứng không vướng ai.",
+      "en": "Hello. I have found a spot that does not block anyone.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n38_ngoc.d05",
+      "vi": "Muốn chụp bến, bạn chọn lối công cộng và tránh mép nước.",
+      "en": "For landing photographs, use the public path and stay back from the water.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n38_ngoc.d06",
+      "vi": "Nếu có tàu vào, đừng đứng chắn chỗ đội bến làm việc.",
+      "en": "When a ship arrives, do not block the landing crew’s work area.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n38_ngoc.d07",
+      "vi": "Mưa đến thì cất máy trước, bậc bến dễ trơn.",
+      "en": "When rain comes, put the camera away first; the steps get slippery.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n38_ngoc.d08",
+      "vi": "Tàu vào rồi, mình ngắm từ xa để không vướng đội bến.",
+      "en": "A vessel is arriving. I will watch from a distance to stay clear of the crew.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "tau_vao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n38_ngoc.d09",
+      "vi": "Mưa rào tới, mình cho máy vào túi rồi trú hiên.",
+      "en": "A shower is coming. I will bag the camera and find shelter.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n38_ngoc.d10",
+      "vi": "Trước khi chụp người, mình luôn xin phép.",
+      "en": "I always ask permission before photographing someone.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n38_ngoc.d11",
+      "vi": "Mình lau kính máy bằng khăn khô, không dùng tay.",
+      "en": "I clean the camera lens with a dry cloth, not my fingers.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n38_ngoc.d12",
+      "vi": "Góc này đẹp nhưng lối hẹp, mình đổi chỗ đứng.",
+      "en": "The view is good, but the path is narrow. I will move.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n38_ngoc.d13",
+      "vi": "Chụp xong mình xem lại ảnh trước khi cất máy.",
+      "en": "After a photo, I review it before putting the camera away.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n38_ngoc.d14",
+      "vi": "Mưa tạt lên túi máy, mình đưa vào sâu dưới mái.",
+      "en": "Rain is hitting the camera bag. I will move farther under cover.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n38_ngoc.d15",
+      "vi": "Đường ướt rồi, bạn cất máy và bước chậm nhé.",
+      "en": "The path is wet. Put your camera away and walk carefully.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n38_ngoc.d16",
+      "vi": "Gió sông mạnh làm quai túi đập vào tay.",
+      "en": "The river wind is blowing my bag strap against my arm.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n38_ngoc.d17",
+      "vi": "Nắng chiều phản trên nước, màu ảnh ấm hẳn.",
+      "en": "Afternoon sun reflects on the water and warms the picture.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n38_ngoc.d18",
+      "vi": "Giao hàng xong, bạn đứng nghỉ rồi hãy xem ảnh.",
+      "en": "Finished delivering? Rest before looking at the photos.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n38_ngoc.d19",
+      "vi": "Bốc xếp về mỏi tay thì mình giữ hộ tập ảnh nhé.",
+      "en": "Your arms may be tired after loading. I can hold the prints.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "boc_xep"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n38_ngoc.d20",
+      "vi": "Phụ bếp xong, bạn rửa tay trước khi cầm ảnh nhé.",
+      "en": "Wash your hands after kitchen work before touching the prints.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n38_ngoc.d21",
+      "vi": "Bác Hải nhắc mình chọn chỗ đứng xa lối đò.",
+      "en": "Bác Hải reminds me to stand away from the ferry path.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n38_ngoc.d22",
+      "vi": "Anh Phúc góp ý cách nhìn ánh sáng rất dễ hiểu.",
+      "en": "Anh Phúc gives clear advice on observing light.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n38_ngoc.d23",
+      "vi": "Mặt sông đổi màu từng chút khi trời chiều xuống.",
+      "en": "The river changes color a little at a time as evening approaches.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n38_ngoc.d24",
+      "vi": "Một tấm ảnh mờ cũng giúp mình biết lần sau cần sửa gì.",
+      "en": "Even a blurry photo can teach me what to change next time.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n38_ngoc.d25",
+      "vi": "Mình để tấm ảnh vào bìa giấy cho khỏi cong.",
+      "en": "I put the print in a paper sleeve to keep it flat.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n38_ngoc.d26",
+      "vi": "Bạn thích ảnh có nhiều nước hay nhiều trời hơn?",
+      "en": "Do you prefer more water or more sky in the picture?",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n38_ngoc.d27",
+      "vi": "Mình đợi người qua hết rồi mới chụp góc này.",
+      "en": "I will wait until people have passed before photographing this view.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n38_ngoc.d28",
+      "vi": "Màu trời hôm nay nhạt, mình lại thấy dịu mắt.",
+      "en": "The sky is pale today. I find it soothing.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n38_ngoc.d29",
+      "vi": "Mình cất máy đây, bạn về cẩn thận.",
+      "en": "I am putting my camera away. Take care on your way.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n38_ngoc.d30",
+      "vi": "Chiều khác gặp bạn bên sông nhé.",
+      "en": "See you by the river another afternoon.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.1
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n38_ngoc.r01",
+        "vi": "Gặp mấy buổi rồi, mình nhớ bạn thích xem ảnh sông.",
+        "en": "We have met a few times. I remember you like river pictures.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n38_ngoc.r02",
+        "vi": "Bạn muốn xem ảnh mình vừa chọn không?",
+        "en": "Would you like to see the photo I just chose?",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      },
+      {
+        "id": "n38_ngoc.r03",
+        "vi": "Chỗ này vẫn là góc bạn thích đứng nhỉ.",
+        "en": "This is still your favorite place to stand, is it not?",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      }
+    ],
+    "quen": [
+      {
+        "id": "n38_ngoc.r04",
+        "vi": "Quen nhau rồi, mình chụp giúp bạn nếu bạn muốn.",
+        "en": "Now we know each other, I can take your photo if you like.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n38_ngoc.r05",
+        "vi": "Mình giữ hộ bạn túi đồ khi bạn xem ảnh.",
+        "en": "I can hold your bag while you look at the prints.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      },
+      {
+        "id": "n38_ngoc.r06",
+        "vi": "Cần chọn góc chụp an toàn, cứ hỏi mình.",
+        "en": "Ask me if you need help choosing a safe viewpoint.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      }
+    ],
+    "than": [
+      {
+        "id": "n38_ngoc.r07",
+        "vi": "Mình vui vì có bạn chịu ngồi xem từng tấm ảnh.",
+        "en": "I am glad you take time to look at each picture with me.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n38_ngoc.r08",
+        "vi": "Khi rảnh, mình hẹn nhau ngắm chiều ở bờ sông.",
+        "en": "When we are free, let us meet to watch the afternoon by the river.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n38_ngoc.r09",
+        "vi": "Mình có chuyện về tấm ảnh sông muốn kể bạn nghe.",
+        "en": "I have a story about a river photograph I would like to share.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n38_ngoc.r10",
+        "vi": "Bạn nhìn ra điều mình suýt bỏ qua trong khung hình.",
+        "en": "You notice things in the frame I almost missed.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      },
+      {
+        "id": "n38_ngoc.r11",
+        "vi": "Mình in riêng tặng bạn một tấm ảnh mặt sông.",
+        "en": "I will print a special river photograph for you.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n38_ngoc.r12",
+        "vi": "Quán bạn cần ảnh trang trí, mình giúp chọn góc.",
+        "en": "If your shop needs a decorative photo, I can help choose one.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n38_ngoc.g01",
+        "vi": "Khăn lau kính đúng lúc quá, cảm ơn bạn.",
+        "en": "A lens cloth is just what I needed. Thanks.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      },
+      {
+        "id": "n38_ngoc.g02",
+        "vi": "Sổ ảnh này giữ giấy phẳng đẹp thật.",
+        "en": "This album will keep prints nice and flat.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n38_ngoc.g03",
+        "vi": "Cảm ơn bạn, mình sẽ giữ món quà này.",
+        "en": "Thank you. I will keep your gift safe.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.4
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n38_ngoc.g04",
+        "vi": "Hoa đẹp, chỉ là mùi hơi nồng với mình.",
+        "en": "The flowers are lovely, though the scent is a bit strong for me.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2049,
+    "estSec": 136.4,
+    "writtenBy": "G13a2"
+  }
+}
