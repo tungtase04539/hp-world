@@ -1,3 +1,4 @@
+import {v2bus} from './v2/bus.js';
 import {placeById} from '../../../js/shared/interior.js';
 import {DISHES,dish,cleanQuanName,inQuanZone,QUAN_ZONE,QUAN_DAILY_CAP,QUAN_INGREDIENT_PRICE,QUAN_NPC_INTERVAL_MS,QUAN_VERSION,vnDay} from '../../../js/shared/quan.js';
 import {ledger} from './quest3_store.js';
@@ -37,7 +38,8 @@ export function createQuan({db,position,now=Date.now}={}){
   if(Object.keys(b).some(k=>!['requestId','kind',...fields[b.kind],...(b.kind==='open'?['mode','facade']:[])].includes(k))||fields[b.kind].some(k=>!Object.hasOwn(b,k)))fail('bad_request');
   if(b.kind==='buy'&&(typeof b.sellerId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(b.sellerId)||!Number.isInteger(b.quantity)||b.quantity<1||b.quantity>3||b.sellerId===id))fail('bad_request');
   const intent=Object.fromEntries(Object.entries(b).filter(([k])=>k!=='requestId').sort(([a],[c])=>a.localeCompare(c)));
-  return db.tx(async q=>{
+  let v2event=null;
+  const committed=await db.tx(async q=>{
    for(const account of [...new Set([id,...(b.kind==='buy'?[b.sellerId]:[])])].sort()){
     if(!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[account]))fail('not_eligible',403);
    }
@@ -105,6 +107,7 @@ export function createQuan({db,position,now=Date.now}={}){
     await q.query('UPDATE player_quan SET stock=stock-$2 WHERE account_id=$1',[b.sellerId,b.quantity]);
     await q.query('INSERT INTO player_quan_daily(account_id,day,earned) VALUES($1,$2,$3) ON CONFLICT(account_id,day) DO UPDATE SET earned=player_quan_daily.earned+$3',[b.sellerId,day,cost]);
     await q.query('INSERT INTO player_quan_food(account_id,dish_id,quantity) VALUES($1,$2,$3) ON CONFLICT(account_id,dish_id) DO UPDATE SET quantity=player_quan_food.quantity+$3',[id,d.id,b.quantity]);result.dishId=d.id;result.cost=cost;
+    if(v2bus.enabled)v2event={accountId:b.sellerId,buyerId:id,dishId:d.id,quantity:b.quantity,amount:cost,requestId:b.requestId};
    }else if(b.kind==='eat'){
     if(!dish(b.dishId))fail('bad_request');
     const ate=await q.query('UPDATE player_quan_food SET quantity=quantity-1 WHERE account_id=$1 AND dish_id=$2 AND quantity>0 RETURNING quantity',[id,b.dishId]);
@@ -114,6 +117,8 @@ export function createQuan({db,position,now=Date.now}={}){
    await q.query('INSERT INTO player_quan_receipts(account_id,request_id,intent,result) VALUES($1,$2,$3,$4)',[id,b.requestId,intent,result]);
    return result;
   });
+  if(v2event)v2bus.emit('v2.legacy.quan.sale',v2event);
+  return committed;
  }
  return {state,command};
 }

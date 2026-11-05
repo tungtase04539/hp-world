@@ -1,6 +1,7 @@
 // Transactional Đợt 3 persistence. All account mutations take the account row lock first.
 // The HTTP/WS engine supplies verified events; this layer never accepts client claims as facts.
 import { JOB_IDS, PASSPORT_IDS, STARTER_ITEMS, REWARD_ENTITLEMENTS, TUTORIAL_STEPS } from '../../../js/shared/quest3.js';
+import {v2bus} from './v2/bus.js';
 
 const ID = /^[a-z0-9_.]{1,96}$/;
 const KEY = /^[a-z0-9_.:-]{1,160}$/;
@@ -30,10 +31,25 @@ export function deferEconomy(q,job,flow,source,amount,transactions=1){
  prior.transactions+=transactions;prior.amount+=amount;q.economy.set(key,prior);return true;
 }
 
-export async function ledger(q, accountId, key, source, amount, jobId = 'none', flow = 'grant') {
+export async function ledger(q, accountId, key, source, amount, jobId = 'none', flow = 'grant', reference = null) {
   assert(typeof key === 'string' && KEY.test(key), 'bad_idempotency_key');
   assert(typeof source === 'string' && ID.test(source), 'bad_source');
-  assert(int(amount, -1_500_000, 1_500_000) && amount !== 0, 'bad_amount');
+  let limit=1_500_000;
+  if(v2bus.enabled){
+    if(['house_buy','front_buy','shop_upgrade','fleet_buy'].includes(source)){
+      assert(flow==='expense'&&amount<0,'bad_flow');limit=50_000_000;
+      if(source==='front_buy')assert(/^v2:front_buy:lot\.(?:k[1-8]|ring_[ab])\.[a-z0-9_]+:[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(key)&&KEY.test(key.replace('v2:front_buy:','v2:front_refund:')),'bad_purchase_key');
+    }else if(source==='front_refund'){
+      assert(flow==='refund'&&int(amount,1,50_000_000),'bad_amount');
+      assert(plain(reference)&&Object.keys(reference).length===1&&Object.hasOwn(reference,'purchaseKey')&&typeof reference.purchaseKey==='string'&&
+        /^v2:front_buy:lot\.(?:k[1-8]|ring_[ab])\.[a-z0-9_]+:[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(reference.purchaseKey)&&
+        key===reference.purchaseKey.replace('v2:front_buy:','v2:front_refund:'),'bad_refund_reference');
+      const purchase=await q.one('SELECT account_id,source,amount FROM wallet_ledger WHERE idempotency_key=$1',[reference.purchaseKey]);
+      assert(purchase?.account_id===accountId&&purchase.source==='front_buy'&&purchase.amount===-amount,'bad_refund_reference');
+      limit=50_000_000;
+    }
+  }
+  assert(int(amount, -limit, limit) && amount !== 0, 'bad_amount');
   const row = await q.one(`WITH prior AS MATERIALIZED (
       SELECT account_id,amount,balance,balance_version FROM wallet_ledger WHERE idempotency_key=$2
     ), last AS MATERIALIZED (

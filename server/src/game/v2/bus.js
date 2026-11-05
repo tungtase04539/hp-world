@@ -1,5 +1,22 @@
 import {BUS_EVENTS,validateBusEvent} from '../../../../js/shared/v2/bus_events.js';
 
+let binding=null;
+const offNothing=Object.freeze(()=>{});
+// Stable import for legacy hooks. Only enabled registry registration binds it.
+export const v2bus=Object.freeze({
+  get enabled(){return binding!==null;},
+  emit(kind,payload){return binding?.emit(kind,payload)??false;},
+  on(kind,fn){return binding?.on(kind,fn)??offNothing;},
+  size(){return binding?.size()??0;},
+});
+
+export function bindV2Bus(options={}) {
+  if(binding)throw new Error('v2 bus already registered');
+  const bus=createV2Bus(options);
+  binding=bus;
+  return ()=>{if(binding===bus)binding=null;};
+}
+
 export function createV2Bus({validate=validateBusEvent,log}={}) {
   const listeners=new Map(),invalidLogged=new Set();
   function warn(kind,code){

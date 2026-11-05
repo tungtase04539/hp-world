@@ -225,7 +225,7 @@ function build(deps) {
   // Gửi CAPS sau READY và sau MỖI RESUMED. Máy chủ đặt lại caps mỗi lần gắn kết nối → hỏi lại theo connEpoch.
   // §2.2: client Đợt 2 nói đủ 3 bit (SOCIAL1|SNAP2|CHANNELS = 7); máy chủ Đợt 1 trả OK và bỏ qua bit lạ.
   // D3-10 opts the integrated UI in. Existing clients keep the exact legacy CAPS byte.
-  const CAPS_ALL = CAPS.SOCIAL1 | CAPS.SNAP2 | CAPS.CHANNELS | CAPS.RIDE | (deps.quest3 === true ? CAPS.QUEST3 : 0);
+  const CAPS_ALL = CAPS.SOCIAL1 | CAPS.SNAP2 | CAPS.CHANNELS | CAPS.RIDE | (deps.quest3 === true ? CAPS.QUEST3 : 0) | (deps.v2 === true ? CAPS.V2 : 0);
   let qEnabled = false, qState = null, qRevision = -1, qRequest = 1, qSyncSeq = 0;
   async function qFetch(path, method = 'GET', body) {
     if ((!qEnabled && !['/v1/resident','/v1/resident/cohort','/v1/tour/stamps'].includes(path)) || mode !== 'online' || conn !== 'live') return { ok: false, error: 'unsupported' };
@@ -1350,6 +1350,9 @@ function build(deps) {
   }
 
   function onEvent(type, a) {
+    if(deps.v2===true&&Number.isInteger(type)&&type>=EVENT.V2_SHIFT_DONE&&type<=EVENT.V2_STORY_PROGRESS){
+      sEmit('v2push',{type,args:a.slice()});return;
+    }
     switch (type) {
       case EVENT.ACTION_RESULT: {
         const p = pendingAct.get(a[0]);

@@ -220,6 +220,8 @@ const _n1Preload = preloadN1({ gender: appearance.gender, lite: TIER <= 1, costu
 // hình → không import, không socket, KHÔNG có request mạng mới nào (MP2 SPEC §1.3). Mọi lời gọi `net.*` không ném lỗi.
 // NET_DEFAULT_ON PHẢI = (DEFAULT_SERVER trong js/net/config.js khác rỗng) — tools/qa/mp2_c1_unit.mjs báo đỏ khi lệch.
 const NET_DEFAULT_ON = false;
+const v2Registry = params.get('v2') === '1' ? await import('./v2/registry.js') : null;
+if(v2Registry)v2Registry.init({search:params.toString()});
 let net = null;
 let trafficClockMs = Date.now();
 setTrafficClock(() => trafficClockMs);
@@ -232,7 +234,7 @@ setTrafficClock(() => trafficClockMs);
       const cfg = resolveServer();
       if (cfg) {
         net = createNet({ cfg, ui, tier: TIER, i18n: { t, tf, onLangChange }, input: { input, releaseKeys, onChatKey },
-          audioGesture: () => audio.initAudio(), quest3: true });
+          audioGesture: () => audio.initAudio(), quest3: true, v2: v2Registry?.getV2Enabled() === true });
       }
     } catch (e) { console.warn('[net] không nạp được multiplayer — chơi một mình:', e); net = null; }
   }
@@ -898,6 +900,11 @@ initPhone({ game: gameCtx, keys: releaseKeys });
 initTourCamera({ cine, camera, renderer, scene, tier: TIER, releaseKeys, account: () => net?.hudIdentity().playerId || 'device' });
 installTourStamps(gameCtx);
 installPhoneApps();
+if(v2Registry){
+  gameCtx.v2=v2Registry.init({...gameCtx,search:params.toString()});
+  const {registerV2PhoneApps}=await import('./phone/v2_pending.js');
+  registerV2PhoneApps(registerPhoneApp);
+}
 registerWallet(registerPhoneApp);
 registerQuanPhone(registerPhoneApp);
 registerTalentPhone(registerPhoneApp,{chapterTitles:Object.fromEntries((quest3Content?.main?.quests||[]).filter(q=>/^story\.[1-6]\.3$/.test(q.id)).map(q=>[Number(q.id.split('.')[1]),q.title])),soloCatalog:{apiVersion:1,catalogVersion:'talent-1',nodes:[...nodesA,...nodesB],branches:talentBranchDefinitions,roles:TALENT_BRANCHES.map(id=>({id,title:talentRoleTitles[id]}))}});

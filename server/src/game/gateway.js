@@ -86,6 +86,19 @@ export function register(app) {
   const social = () => (app.has('social') ? app.get('social') : null);
   const questWorld = () => app.has('quest3World') ? app.get('quest3World') : null;
   const questEnabled = () => config.quest3?.enabled === true && app.has('quest3');
+  const v2Enabled = () => app.has('v2bus') && app.get('v2bus').enabled === true;
+  if(v2Enabled())app.onStop(app.bus.on('v2push',({target,type,args}={})=>{
+    if(!v2Enabled()||!S||!target||Object.keys(target).length!==1||!Number.isInteger(type)||type<EVENT.V2_SHIFT_DONE||type>EVENT.V2_STORY_PROGRESS||!Array.isArray(args)||args.length>8||!args.every(n=>Number.isInteger(n)&&n>=-2147483648&&n<=2147483647))return;
+    const eligible=s=>s?.state==='active'&&s.conn&&(s.caps&CAPS.V2);
+    if(typeof target.accountId==='string'){
+      const s=S.byAccount.get(target.accountId);
+      if(eligible(s))send(s.conn,encodeEvent(w,type,args));
+    }else if(/^K[1-8]$/.test(target.area)&&app.has('v2areas')){
+      // G15 supplies authoritative K1–K8 geometry; legacy spawn areas differ.
+      const areas=app.get('v2areas');
+      for(const s of S.active)if(eligible(s)&&s.entity&&areas.areaOf(s.entity.x,s.entity.z)===target.area)send(s.conn,encodeEvent(w,type,args));
+    }
+  }));
   const ridingTutorial = s => app.has('tutorial3Ride') && app.get('tutorial3Ride').active(s);
   // A live session and the validated world service are the only sources of quest facts.
   // Missing map/action adapters fail closed until the D3-10 integration supplies them.
@@ -813,7 +826,7 @@ export function register(app) {
       // server may send the social events (TRUST now, FRIEND/BENCH by the later WPs through the bus).
       case ACTION.CAPS: {
         if (!(m.arg & CAPS.SOCIAL1)) { actionResult(s, m.reqId, ACTION_RESULT.INVALID); return; }
-        s.caps = (m.arg >>> 0) & (CAPS.SOCIAL1 | CAPS.SNAP2 | CAPS.CHANNELS | CAPS.RIDE | (questEnabled() ? CAPS.QUEST3 : 0));
+        s.caps = (m.arg >>> 0) & (CAPS.SOCIAL1 | CAPS.SNAP2 | CAPS.CHANNELS | CAPS.RIDE | (questEnabled() ? CAPS.QUEST3 : 0) | (v2Enabled() ? CAPS.V2 : 0));
         actionResult(s, m.reqId, ACTION_RESULT.OK);
         if (s.caps & CAPS.QUEST3) {
           const capsConn = s.conn;

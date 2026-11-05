@@ -246,6 +246,13 @@ export async function startServer({ config, env, envFile, overrides, log, featur
     if (supabaseConfig) app.provide('supabaseConfig', supabaseConfig);
     if (supabaseVerify) app.provide('supabaseVerify', supabaseVerify);
 
+    // Default-off registration; legacy hooks share its inert module binding.
+    if ((config.v2?.enabled ?? /^(1|true|yes|on)$/i.test((env?.V2_ENABLED ?? process.env.V2_ENABLED ?? '').trim())) === true) {
+      const v2 = await import('./game/v2/registry.js');
+      await v2.register(app, {enabled:true,log});
+      undo.push(stopHooks.at(-1));
+    }
+
     for (const [name, mod] of features) {
       if (typeof mod.register !== 'function') throw new Error(`feature ${name} has no register(app)`);
       await mod.register(app);

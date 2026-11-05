@@ -1,3 +1,4 @@
+import {v2bus} from './v2/bus.js';
 import {randomInt} from 'node:crypto';
 import {FISH,GEAR,FISH_DAILY_CAP,FISHING_SPOTS,KITE_FIELDS,CHECKINS,MARKET,near,kiteWeatherOk,biteDelayMs,pickFish} from '../../../js/shared/life2.js';
 import {ledger} from './quest3_store.js';
@@ -20,7 +21,8 @@ export function createLife2({db,position,now=Date.now,hour=()=>9,weather=()=>({w
  ]);return {items:items.rows,stamps:stamps.rows.map(x=>x.stamp_id),cast,nearbyKites:kites.rows,nearbyCasts:casts.rows};}
  async function command(id,b){
   if(!b||!keyOk(b.requestId)||typeof b.action!=='string'||typeof b.item!=='string'||b.item.length>80)fail('bad_request');
-  return db.tx(async q=>{
+  let v2event=null;
+  const committed=await db.tx(async q=>{
    if(!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[id]))fail('not_eligible',403);
    const intent={action:b.action,item:b.item,...(b.action==='kite'?{kiteId:b.kiteId,line:b.line}:{})};
    const old=await q.one('SELECT intent,result FROM life2_receipts WHERE account_id=$1 AND request_id=$2',[id,b.requestId]);
@@ -71,6 +73,7 @@ export function createLife2({db,position,now=Date.now,hour=()=>9,weather=()=>({w
     const gameHour=hour();
     if(point.night&&gameHour>=6&&gameHour<18)fail('night_required',409);
     await q.query('INSERT INTO life2_stamps(account_id,stamp_id) VALUES($1,$2) ON CONFLICT DO NOTHING',[id,point.id]);
+    if(v2bus.enabled)v2event={accountId:id,pointId:point.id,requestId:b.requestId};
    }else if(b.action==='kite'){
     if(!kiteSpotNear(pos,b.item))fail('kite_field_required',409);
     const sky=weather();if(!kiteSkyOk(sky))fail('kite_weather_required',409);
@@ -80,6 +83,8 @@ export function createLife2({db,position,now=Date.now,hour=()=>9,weather=()=>({w
    }else fail('bad_action');
    if(b.action!=='kite')await q.query('INSERT INTO life2_receipts(account_id,request_id,intent,result) VALUES($1,$2,$3,$4)',[id,b.requestId,intent,result]);return result;
   });
+  if(v2event)v2bus.emit('v2.legacy.life2.checkin',v2event);
+  return committed;
  }
  // QUAN calls this inside its own idempotent transaction; never consume from an HTTP client.
  async function consumeFish(q,id,fishId,quantity=1){

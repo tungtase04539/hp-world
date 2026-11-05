@@ -356,6 +356,7 @@ export function loadConfig({ env = process.env, envFile = DEFAULT_ENV_FILE, over
       demoStart: g.str('DEMO_START', ''),
       demoEnd: g.str('DEMO_END', ''),
     },
+    v2: { enabled: g.bool('V2_ENABLED', false) },
     quest3: {
       enabled: g.bool('QUEST3_ENABLED', false),
       tradeP2P: false, // Đợt 3 jobs never use the legacy GIVE switch, including quán cóc.

@@ -90,6 +90,8 @@ export function createPhotoMode({ ctx, entitlements, lang }) {
   });
   const offRender=on('rendered',()=>{
     if(!active||!pending)return;pending=false;const epoch=generation,photoLandmark=landmarkId,tags=tourTag?['tour']:[];
+    const shot=ctx.v2?.getEnabled()?Object.freeze({version:1,shotId:crypto.randomUUID(),atMs:Date.now(),x:ctx.pState.pos.x,z:ctx.pState.pos.z,landmarkId:photoLandmark??null,tags:Object.freeze([...tags])}):null;
+    let shotPublished=false;
     void audioEvent('job.photo.shutter');
     try {
       const source=ctx.renderer.domElement,canvas=document.createElement('canvas');canvas.width=source.width;canvas.height=source.height;
@@ -105,6 +107,10 @@ export function createPhotoMode({ ctx, entitlements, lang }) {
       if(frame&&entitlements().includes(frame)){g.strokeStyle=color(frame==='d4_frame_leaf'?'green':'sun');g.lineWidth=Math.max(4,margin*.3);g.strokeRect(margin*.5,margin*.5,canvas.width-margin,canvas.height-margin);if(frame==='d4_frame_window'){g.beginPath();g.moveTo(canvas.width/2,margin*.5);g.lineTo(canvas.width/2,margin*2);g.stroke();}if(frame==='d4_frame_notebook'){g.setLineDash([6,8]);g.strokeRect(margin,margin,canvas.width-2*margin,canvas.height-2*margin);}}
       const capture=groupCapture;
       canvas.toBlob(async blob=>{if(!blob||!active||generation!==epoch)return;rememberPhoto(blob,{tags,landmarkId:photoLandmark});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`Pho-Cang-${new Date().toISOString().replace(/[:.]/g,'-')}.png`;a.click();ctx.resident?.signal('photo:saved');gallery.push({url,name:a.download});while(gallery.length>8)URL.revokeObjectURL(gallery.shift().url);root.querySelector('.a4-photo-library')?.setAttribute('aria-label',tr('Thư viện, '+gallery.length+' ảnh','Library, '+gallery.length+' photos'));status.textContent=tr('Ảnh đã lưu.','Photo saved.');
+        if(shot&&!shotPublished&&ctx.v2?.getEnabled()){
+          shotPublished=true;
+          window.dispatchEvent(new CustomEvent('hp-photo-shot',{detail:Object.freeze({...shot,blob})}));
+        }
         if(capture)try {
           const thumb=document.createElement('canvas');thumb.width=384;thumb.height=216;thumb.getContext('2d').drawImage(canvas,0,0,384,216);
           const result=await ctx.net.platform('photos','POST',{image:thumb.toDataURL('image/webp',.7),groupCapture:capture});

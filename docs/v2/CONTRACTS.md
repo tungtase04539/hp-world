@@ -363,3 +363,161 @@ The hyphenated app ID follows the actual phone validator; BUILD_PLAN's npc_conta
 | Purchased-home unpaid utilities | Charge available funds, retain ownership, create no debt |
 
 Owner counts, thresholds, fares, caps and migration ownership remain unchanged. S1 service composition and the legacy correspondence limitation above must remain visible in downstream planning.
+
+## G0c binding contracts (2026-11-05, G0bF)
+
+This section supersedes the isolated-registry composition notes above. No feature
+routes, tables or timers are introduced by these bindings.
+
+### Server singleton and transport
+
+`bus.js` exports a stable frozen `v2bus` with `{emit,on,size,enabled}`. Before an
+enabled registration and after stop, `enabled` is false, `emit` returns false
+without validation/cloning/logging, `on` returns a no-op unsubscribe, and `size`
+is zero. `createV2Bus` still creates an independent, active bus for isolated
+consumers/tests. `bindV2Bus({log})` is the registry lifecycle primitive: it binds a
+fresh factory bus and returns its idempotent unbind function. A second concurrent
+binding throws `v2 bus already registered`; one live app is supported per process.
+An old stop/unbind cannot disable a later registration.
+
+`register(app,opts)` keeps the existing flag precedence and disabled zero-call
+contract. When enabled it provides **the same `v2bus` object** to
+`app.provide('v2bus',v2bus)`. Stop unsubscribes push and releases the binding.
+Registration failure also cleans it up. Explicit `opts.send(target,kind,payload)`
+remains compatible. The default sender now emits **`app.bus.emit('v2push',
+{target,type,args})`**. `target` is exactly `{accountId}` or `{area:'K1'…'K8'}`;
+`type` and `args` come from `encodeV2Push`. No raw payload or kind string crosses
+this app-bus transport boundary. `V2_PUSH_EVENT` exports the name.
+
+`CAPS.V2 = 32`. Protocol EVENT codes 64–80 are reserved as below; existing codes
+and protocol version remain unchanged. Gateway delivery requires both resolved
+server enablement and the recipient connection's negotiated V2 bit, reset on
+attach/resume like other CAPS. Account pushes go only to that account; area
+pushes go only to sessions in that area. No broadcast fallback is permitted.
+
+These are **refresh hints**, not authoritative feature snapshots. A consumer
+refreshes its feature state on receipt; string IDs stay in the server bus and
+feature snapshots, never hashed/coerced into int32. Duplicate/coalesced hints
+must be harmless. There is no new snapshot endpoint in G0c.
+
+`W(n)` below is two signed int32 words `[n|0, floor(n/4294967296)]`, decoded by
+`(lo >>> 0) + hi * 4294967296`. It preserves every safe integer, including signed
+game days and millisecond timestamps beyond 2038. `Q` is rounded quality×1000
+for display only. Boolean arguments are 0/1. Enum indices are zero-based in the
+listed order. Every packet has at most eight int32 arguments.
+
+| Kind / EVENT suffix | Code | args |
+|---|---:|---|
+| v2.shift.done / V2_SHIFT_DONE | 64 | valid, Q, W(amount) |
+| v2.shop.sale / V2_SHOP_SALE | 65 | Q, W(amount) |
+| v2.till.filled / V2_TILL_FILLED | 66 | W(amount) |
+| v2.lot.changed / V2_LOT_CHANGED | 67 | area number 1–8, occupied |
+| v2.queue.offer / V2_QUEUE_OFFER | 68 | W(expiresAt) |
+| v2.so.seen / V2_SO_SEEN | 69 | empty |
+| v2.so.confirmed / V2_SO_CONFIRMED | 70 | empty |
+| v2.relationship.gain / V2_RELATIONSHIP_GAIN | 71 | W(gained), W(points), level index |
+| v2.street.start / V2_STREET_START | 72 | area number, W(gameDay), startHour, endHour |
+| v2.street.end / V2_STREET_END | 73 | area number |
+| v2.rep.updated / V2_REP_UPDATED | 74 | board index, W(revision) |
+| v2.cup.updated / V2_CUP_UPDATED | 75 | kind index, weekKey as YYYYMMDD, W(revision) |
+| v2.needs.buff / V2_NEEDS_BUFF | 76 | buff index 0 (sang_khoai), W(expiresAt) |
+| v2.service.done / V2_SERVICE_DONE | 77 | counted |
+| v2.fleet.changed / V2_FLEET_CHANGED | 78 | W(revision) |
+| v2.home.changed / V2_HOME_CHANGED | 79 | W(revision) |
+| v2.story.progress / V2_STORY_PROGRESS | 80 | empty |
+
+Level indices: la/biet_mat/quen/than/tri_ky. Board indices:
+job_skill/busy_shop/nice_home/collector/strongest_club. Cup indices:
+job/fishing/chess/delivery_relay. `js/shared/v2/push_events.js` exports frozen
+`V2_PUSH_CODES` and `encodeV2Push(kind,payload) → {type,args}|null`; invalid or
+non-push kinds return null. It samples no clock and performs no I/O.
+
+### Client initialization
+
+`init(gameCtx={})` in `js/v2/registry.js` resolves opt-in from the explicit
+`gameCtx.search` and `gameCtx.buildFlag` with the unchanged `isV2Enabled` rule,
+and returns the module's registry. `getV2Enabled()` returns the resolved boolean,
+initially false. The host supplies `location.search`; neither import nor init
+reads ambient browser globals. Reinitializing resolves the supplied flags again.
+Factory registries also expose `init`/`getEnabled`, with independent state and
+unchanged solo-adapter APIs. Initialization creates no feature side effects.
+
+### Photo notification
+
+The photo host may dispatch `window`'s **`hp-photo-shot` CustomEvent** once after a
+successful PNG `toBlob` and local save, only while client v2 is resolved enabled.
+A failed/null blob, cancelled generation or duplicate callback emits nothing.
+`detail` is `{version:1,shotId,atMs,x,z,landmarkId,tags,blob}`:
+
+- `shotId`: fresh UUID for this capture, not an account ID or filename.
+- `atMs`: nonnegative safe integer UTC milliseconds captured at shutter render.
+- `x,z`: finite player world coordinates in metres at that same render.
+- `landmarkId`: selected legacy landmark ID string, or null when absent. This is
+  a claim for later proximity validation, not a server confirmation.
+- `tags`: a copied array containing only `tour` when the existing tour tag applies,
+  otherwise empty. Future tags require an additive contract revision.
+- `blob`: the successful local `Blob` with MIME `image/png`, identical to the saved
+  capture. It is not an object URL, base64 payload or uploaded account photograph.
+
+The detail object/tags are frozen. Consumers must manage their own storage and
+object URLs; this notification grants no rewards, confirms no Sổ entry and sends
+nothing to the server. Existing tour storage and group upload stay independent.
+
+### Durable lot refund reference
+
+The planned eighth optional parameter to `quest3_store.ledger(q,accountId,key,
+source,amount,jobId='none',flow='grant',reference=null)` for `front_refund` is
+**`{purchaseKey}`**, with no in-memory receipt objects. The durable key grammar is:
+
+- Original purchase source `front_buy`, negative amount, key
+  `v2:front_buy:<lotId>:<purchaseUUID>`.
+- Refund source `front_refund`, positive amount, key
+  `v2:front_refund:<lotId>:<purchaseUUID>`; `reference.purchaseKey` must be the
+  exact corresponding purchase key.
+- `lotId` satisfies the existing lot grammar and is not `lot.hq.*`; UUID is a
+  lowercase canonical UUID. The entire key must satisfy the existing 160-character
+  limit. A purchase must also leave room for its derived refund key (purchase key
+  ≤157 characters, refund key ≤160), checked before debit. Account identity comes
+  from the durable ledger row, not the key string.
+
+With v2 enabled, the adapter must read the original committed `wallet_ledger` row
+in the account transaction and require the same account, source `front_buy`,
+negative original debit, and refund amount **exactly** its negation, ≤50M. The
+refund key is derived from the original key; callers cannot choose another key
+to claim a second refund. The unique idempotency key survives restart, and a retry
+must return the recorded receipt without adding money or aggregates. Missing,
+cross-account, mismatched-amount, wrong-source and invented references fail closed.
+The caller holds the account lock, as for every ledger mutation. Purchase, wallet,
+lot ownership and refund transitions remain the feature adapter's transaction.
+No migration or alternate receipt table is required. With v2 off the old ledger
+bounds/behavior must remain exactly as before; G0c defines this contract, not the
+live ledger implementation.
+
+## G0bF live wiring and remaining area dependency
+
+The fix round wires the six legacy producers listed above after `db.tx` resolves;
+receipt replays and rollback do not emit. `interiors.enter` only emits for a new
+room entry, not a renewed lease in the same room. A notification is best effort;
+this bus is not a durable outbox and is not a source of exactly-once rewards.
+`quest3_store.ledger` now implements the reference contract above and the 50M
+negative-only bounds for house_buy/front_buy/shop_upgrade/fleet_buy when enabled.
+All other sources retain 1.5M; wallet remains bounded at 2 billion.
+
+Server config reads `V2_ENABLED`, default false; main dynamically registers v2
+before legacy features. The gateway negotiates CAPS.V2 only when that registry
+is active, and unsubscribes its app-bus handler on stop. Area pushes additionally
+require a server service `app.provide('v2areas',{areaOf(x,z)})`; this synchronous
+trusted provider must return the canonical K1–K8 ID or null from accepted world
+coordinates. It must not use client claims or the unrelated nearestSpawn index.
+**No such provider is shipped here:** `content/v2/places.json` has null positions
+for every zone, and the original G0b specification is absent from this box.
+Without a provider, area pushes are dropped, never broadcast. Account pushes
+work without it. This is an explicit remaining integration dependency for G15/D7.
+
+Client main dynamically imports the registry only for `?v2=1`, calls its init,
+and places the resolved registry at `gameCtx.v2`. Net opts into CAPS.V2 only for
+that resolved flag and emits `net.social.on('v2push', handler)` with `{type,args}`
+for the refresh hints. Pending phone apps register locally from `V2_APPS`, keep
+the solo policy, and issue no fetch for absent feature modules. Owners replace
+those IDs with their real controllers when ready. Photo emits the specified
+`hp-photo-shot` after local save; it does not add an upload.
