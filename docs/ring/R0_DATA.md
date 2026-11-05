@@ -121,3 +121,63 @@ Tier 2 is optional and runs only with `--tier2`. Missing informational analysis 
 - `directed`: SCCs within the largest undirected motor component, respecting ow=1/2; records node count, largest SCC and share. Iterative graph traversals avoid stack limits. Road preview is a 20 m raster with the largest undirected component white and other components coloured.
 
 PNG previews live in the evidence directory, not the repository payload. They are data diagnostics, with no game rendering or performance claim.
+
+
+## R0b
+
+Offline data only. No runtime imports, v2 rows, placement maps or binding budget changes. Read all committed logicals through `readRing(dir, logical)` from `tools/data/ring_common.mjs`; resolve parts using MANIFEST. The bundle is external: Claude copies `/work/evidence/r0/bundle/` to `C:/Users/Admin/hp-world-work/ring-data/R0/` (out of git) for XB8c/R1/R2.
+
+### Schemas and provenance
+
+| Logical / file | Schema | Contents |
+| --- | --- | --- |
+| buildings / bundle/buildings_A.json.gz + buildings_B.json.gz | hp.ring.buildings/1 | {schema,ring,buildings:[record]}; one id-sorted record per owned footprint. JSON array has one record per line for bounded streaming. |
+| buildings_summary / buildings_summary.json | hp.ring.buildings_summary/1 | ownership counts; rings; sectors with count, footprintArea, flags, eligible counts/area, families, topRules, joins; full ring rules; tagRules; amenities; crossCheck. |
+| poi_candidates / poi_candidates.json | hp.ring.poi/1 | markets, fronts, busStops, destinations, counts, network, diagnostics and documented selection rules. |
+| budget_estimate / budget_estimate.json | hp.ring.budget/1 | calibration, features, predictions, caps, totals, growth, proposal, combinedResident and crossRingAdjacent. |
+| sector_stats / sector_stats.json.gz | hp.ring.sector_stats/1 | {schema,stats}; each row retains all R0a stats and adds ring, buildings, poiCandidates, cost. |
+| MANIFEST.json | hp.ring.manifest/1 | Unchanged R0a run/entries; runs.R0b and owner:R0b entries. Data locations repo or bundle. Bundle paths are relative to the evidence root; on the host resolve basename(path) under the copied external R0 folder. |
+
+
+Bundle record: `{id,seed16,sector,zone,fp,area,width,floors,height,cls,sub,family,kit,xsub,rule,code,rs,kitted,streetClass,streetKey,frontEdge,frontage,frontDistance,landuse,amenity,flags}`. `fp` is the first WKT outer ring projected in metres and rounded to 0.01 m, with its closing duplicate removed; MULTIPOLYGON semantics deliberately match XB1 readCSV. Geometry metrics use unrounded footprints. `frontDistance:null` means no road within XB1's 30 m search (Infinity in memory). `zone` is ring_a/ring_b. No bundle record has a name key. `cls/sub` are source categories, `xsub` is XB1's subtype, `code/rs` are its legacy adapter outputs. Source names are never written. UUIDs, not seed16, are identities.
+
+The in-memory XB1 authoring record is `{src:'ring',id,seed16,footprint,area,width,rectFill,longSide,cx,cz,ring,floors,height,tags,rb:null,frenchQuarter:false,lm,landuse,rowInfo,civicGuessAllowed,edgeRoles,front,frontEdge,frontage,frontDistance,along,streetKey,streetName,streetClass,roadId}`. tags keeps class/subtype/building and a joined amenity; tags.name exists only in memory for classification and market detection. Call the shared `prepare(records, loadKits())`; no classifier files are copied or changed. Roads are ROADS_DT plus all R0a pieces, with alleys mapped to h. Smallest containing landuse wins; approved amenity polygon at the centroid wins over approved amenity node inside the footprint. Landmarks use LM_POLY.
+
+### Ownership, context and flags
+
+Centroid radius must be >1750 m and its 450 m cell must exist in sectors; coreOwned is radius <=1750 and outside is no sector. Ring follows the sector centre's A/B assignment, not a fresh radial cut. This preserves complete boundary squares, including footprint centroids beyond 10000 m. No flags remove an owned building.
+
+Pass 1 streams the complete CSV and keeps only fields read by the civic rank and rowContexts, dropping footprints. Compute both once over the union of A and B. Write id→{civicGuessAllowed,rowInfo} to temporary context.json.gz. Pass 2 streams again in a fresh process for A, then another for B, attaches this context and classifies bounded batches. Each heavy child has a 2560 MiB heap cap. The record set contains ring buildings only: 300 m cells crossing r=1750 see no core RB records; core/CITYX rank their own sets. Market detection retains only source IDs between steps, never source names.
+
+Flags: terrainWet=groundHeightNoDeck(cx,cz)<1; osmWet=centroid in OSM water with holes, excluding wetland; sliver=minimum caliper width<2.5; inCityx=current cityxInBounds; outsideWorld=centroid outside WORLD; lm=landmarkTest. Budget eligible counts exclude terrainWet, osmWet and sliver. Front candidates also exclude lm.
+
+### Candidate and estimate contracts
+
+Candidate IDs are kind:sha256(sorted distinct source IDs joined by comma)[0:12]. Market IDs use raw IDs from src.osm and src.buildings; destination kinds are destination_<kind> with sourceIds; gap source identity is wayId:section:along. All candidates carry sector, ring A/B and zone ring_a/ring_b. Markets cluster source positions transitively within 80 m; area is exact polygon union of available outer polygons/footprints, node-only clusters have zero area. Stalls=floor(area/9), capped at 300. Only R0a market names are copied. Front points come from the selected footprint edge; eligibility and score are stored in the tool; keep <=8 per sector with >=60 m spacing. The sector is the front point's cell, which may differ from the building centroid's cell.
+
+Stops merge OSM kinds within 30 m and snap to p/s/t pieces within 40 m; failed snaps remain flagged with snap:null. pt_station sets hub:true. Gap phase restarts at 500 m on each p/s graph section (500,1000,...), and omits locations within 250 m of any OSM stop source. Short graph sections therefore do not receive synthetic gap stops; this is not a claim of network-wide stop coverage. Candidate stops/positions require G15/D7 review, particularly bridges absent from rendered pieces.
+
+Destinations use industrial/port >=2 ha and the public transport/civic/harbour kinds in the task. Company-bearing kinds always have name:null; near is a R0a place name within 2 km. Largest undirected motor component uses p/s/t/r, ranks by length then smallest node ID; its share matches validation_osm. Snap uses its nearest node. Directed Dijkstra respects ow=0/1/2. routeM excludes connector distances and is null when unreachable; crowM is from (0,0) to the original destination point. Connectivity is not proof of a physically drivable route.
+
+Calibrate on CITYX squares wholly outside r=1850, using the same prepared features as prediction. Deterministic NNLS enumerates feasible active sets with scaled columns: buildings, footprintArea, motorLength, alleyLength, intercept. Land area is a 5 m centre raster of non-water inside 1600<=r<=10000, not a fitted predictor. R² and leave-one-tile-out absolute percentage errors accompany each model. The download model is shared across tiers because the downloaded cell is shared; resident bytes/triangles are tier-specific. Resident checks use k nearest centres including self, ties by key; report each ring and combined seam. Adjacent pairs include shared edges and corners.
+
+Ring A per-cell triangles/bytes use the heaviest current cityxTileCost at that tier. Ring B uses min(current CITYX p50, cityxBudget metric/cells). Tier-zero adjacent cap follows cityxBudget(0).triangles. These are proposals, never a runtime LIMITS or binding-row edit. Estimate from the current CITYX look. XB2 kits and XB8 LOD change the per-building cost; XB8c re-measures with real kit cells and owns the binding row in js/gfx/budget.js.
+
+### Rebuild and handover
+
+`node tools/data/ring_build_final.mjs --attach /work/attach/R0-ov --j9f /work/attach/J9F-in --ring tools/data/ring --out tools/data/ring --bundle /work/evidence/r0/bundle`
+
+Optional paths: --tmp (default /work/tmp/r0b), --evidence (default /work/evidence/r0/build). --out may differ from --ring; only R0b data and the merged MANIFEST are written there, so R0a references still resolve against the original --ring directory until the consumer overlays the outputs. Every R0a read uses readRing. Rebuild removes its own prior entries/run and stale payload variants, retaining R0a objects exactly. Missing/changed attachments or required R0a data stop publication. For repeated builds use a separate --out and --bundle, compare with b_audit.mjs --mode determinism, then remove the temporary copy.
+
+`R0_OV=/work/attach/R0-ov R0_J9F=/work/attach/J9F-in R0B_BUNDLE=/work/evidence/r0/bundle node --test tests/ring_prep_*.test.mjs`
+
+Without these variables the tests do not access attachments or the external bundle. Hash decompressed payload content, normalizing CRLF text; gzip header bytes may differ across operating systems. All writer text uses LF. Every JSON >1 MiB is gzip; all committed additions must fit 4 MiB, external bundle <=120 MB. Timing/RSS live only in evidence and are excluded from deterministic data.
+
+| Consumer | Reads | Use |
+| --- | --- | --- |
+| XB8c | buildings_summary; budget_estimate; external buildings_A/B bundle | Counts, typing, proposed caps, real kit/LOD re-measurement and binding budget row |
+| XD7 | sector_stats.json.gz | Per-sector source table for district mix; no placement authored here |
+| R1/R2 | R0a roads/graph/water/terrain; poi_candidates; sector_stats; external bundle | Ring generation and v2 lots, review flags and complete-square fringes |
+| G8 / D7 | poi_candidates.markets/fronts | Market/front lots and cart-hotspot source candidates |
+| G15 / D7 | poi_candidates.busStops/destinations | Stop/position/long-haul planning; review unsnapped and unreachable rows |
+| H5 | sector_stats, buildings_summary and external bundle | Coverage/outsideWorld and horizon handover; no runtime horizon change |
