@@ -394,7 +394,8 @@ test('complete G13c coverage, distribution, and target totals', () => {
   assert.ok(stories.filter(({ data }) => data.scenes.some(scene => scene.cast.some(npc => npc !== data.owner))).length >= 20);
   const activities = new Set();
   for (const { data } of stories) for (const scene of data.scenes) for (const beat of scene.beats) if (beat.type === 'step') {
-    activities.add(beat.step.kind === 'job' ? beat.step.job : beat.step.kind);
+    if (beat.step.kind === 'job') activities.add(beat.step.job);
+    else if (['photo', 'fish', 'eat', 'gift', 'so', 'ride'].includes(beat.step.kind)) activities.add(beat.step.kind);
   }
   assert.ok(activities.size >= 14, `only ${activities.size} activities`);
   const sideVoice = readJson(new URL('_voice_G13c.json', sideDir));
