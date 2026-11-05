@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "owner": "G0",
+  "schema": {
+    "places": "array",
+    "types": "array",
+    "upgrades": "array",
+    "helperWage": "number >= 0",
+    "helperLimits": "array",
+    "priceBand": "array",
+    "ingredientsFraction": "number >= 0",
+    "passiveByLevel": "array",
+    "passiveTotal": "number >= 0",
+    "limits": "object",
+    "queue": "object",
+    "inactivity": "object",
+    "cart": "object",
+    "counts": "object",
+    "lots": "array",
+    "simulation": "object"
+  },
+  "rowOwners": {
+    "places": "G0",
+    "types": "G0",
+    "upgrades": "G0",
+    "lots": "G8/R1",
+    "simulation": "G0"
+  },
+  "places": [
+    {
+      "id": "cart",
+      "buy": 300000,
+      "rentPerOpenDay": null,
+      "boughtFeePerOpenDay": 5000,
+      "customersPerGameHour": 4,
+      "maxLevel": 2
+    },
+    {
+      "id": "stall",
+      "buy": null,
+      "rentPerOpenDay": 30000,
+      "boughtFeePerOpenDay": null,
+      "customersPerGameHour": 8,
+      "maxLevel": 3
+    },
+    {
+      "id": "front",
+      "buy": 30000000,
+      "rentPerOpenDay": 80000,
+      "boughtFeePerOpenDay": 25000,
+      "customersPerGameHour": 16,
+      "maxLevel": 4
+    }
+  ],
+  "types": [
+    {
+      "id": "banh_da_cua",
+      "name": {
+        "vi": "Bánh đa cua",
+        "en": "Crab noodles"
+      }
+    },
+    {
+      "id": "nem_hai_san",
+      "name": {
+        "vi": "Nem và hải sản",
+        "en": "Rolls and seafood"
+      }
+    },
+    {
+      "id": "banh_mi",
+      "name": {
+        "vi": "Bánh mì",
+        "en": "Bread"
+      }
+    },
+    {
+      "id": "tra_da",
+      "name": {
+        "vi": "Trà đá",
+        "en": "Iced tea"
+      }
+    },
+    {
+      "id": "ca_phe",
+      "name": {
+        "vi": "Cà phê",
+        "en": "Coffee"
+      }
+    },
+    {
+      "id": "tap_hoa",
+      "name": {
+        "vi": "Tạp hoá",
+        "en": "Groceries"
+      }
+    },
+    {
+      "id": "sua_xe",
+      "name": {
+        "vi": "Sửa xe",
+        "en": "Repairs"
+      }
+    },
+    {
+      "id": "chup_anh",
+      "name": {
+        "vi": "Chụp ảnh",
+        "en": "Photos"
+      }
+    },
+    {
+      "id": "sap_cho",
+      "name": {
+        "vi": "Sạp chợ",
+        "en": "Market stall"
+      }
+    },
+    {
+      "id": "quan_ao",
+      "name": {
+        "vi": "Quần áo",
+        "en": "Clothing"
+      }
+    }
+  ],
+  "upgrades": [
+    {
+      "level": 2,
+      "price": 2500000
+    },
+    {
+      "level": 3,
+      "price": 7000000
+    },
+    {
+      "level": 4,
+      "price": 15000000
+    }
+  ],
+  "helperWage": 40000,
+  "helperLimits": [
+    2,
+    2,
+    3,
+    3
+  ],
+  "priceBand": [
+    0.8,
+    1.2
+  ],
+  "ingredientsFraction": 0.35,
+  "passiveByLevel": [
+    60000,
+    120000,
+    200000,
+    300000
+  ],
+  "passiveTotal": 350000,
+  "limits": {
+    "front": 1,
+    "stall": 1,
+    "cart": 2
+  },
+  "queue": {
+    "maxZones": 2,
+    "offerDays": 3,
+    "stallZone": "cho_sat",
+    "stallRequiresRank": false
+  },
+  "inactivity": {
+    "closeDays": 3,
+    "reclaimDays": 14,
+    "mailDays": [
+      7,
+      12
+    ],
+    "N3_requireOpenDay": true
+  },
+  "cart": {
+    "spacingM": 15,
+    "hotspotLimit": 3,
+    "hotspotCount": 40
+  },
+  "counts": {
+    "frontsByZone": {
+      "k1": 15,
+      "k2": 15,
+      "k3": 15,
+      "k4": 15,
+      "k5": 15,
+      "k6": 15,
+      "k7": 15,
+      "k8": 15
+    },
+    "stalls": 150
+  },
+  "lots": [],
+  "simulation": {
+    "fleetExpansion": 5000000,
+    "furnitureUnits": 12,
+    "furnitureUnitPrice": 2000000,
+    "queuePlayers": 1000,
+    "queueDays": 400,
+    "profileMix": [
+      0.3,
+      0.45,
+      0.25
+    ],
+    "acceptance": 0.8,
+    "absenceProbability14Days": {
+      "it": 0.12,
+      "vua": 0.08,
+      "cham": 0.05
+    }
+  }
+}

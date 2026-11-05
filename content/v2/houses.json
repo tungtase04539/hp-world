@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "owner": "G0",
+  "schema": {
+    "homesExclusive": "boolean",
+    "oldApartmentBoughtFree": "boolean",
+    "rows": "array"
+  },
+  "rowOwners": {
+    "rows": "G0",
+    "furniture": "G7"
+  },
+  "homesExclusive": false,
+  "oldApartmentBoughtFree": true,
+  "rows": [
+    {
+      "id": "ward_bed",
+      "name": {
+        "vi": "Nhà trọ phường",
+        "en": "Ward bed"
+      },
+      "buy": 0,
+      "rentPerPlayedDay": 0,
+      "utilities": 0,
+      "freePlayedDays": 0,
+      "slots": 0,
+      "guests": 0,
+      "photos": 0,
+      "cabinet": 0
+    },
+    {
+      "id": "room",
+      "name": {
+        "vi": "Phòng trọ",
+        "en": "Room"
+      },
+      "buy": null,
+      "rentPerPlayedDay": 15000,
+      "utilities": 0,
+      "freePlayedDays": 3,
+      "slots": 12,
+      "guests": 0,
+      "photos": 0,
+      "cabinet": 0
+    },
+    {
+      "id": "apartment",
+      "name": {
+        "vi": "Căn hộ",
+        "en": "Apartment"
+      },
+      "buy": 12000000,
+      "rentPerPlayedDay": 45000,
+      "utilities": 10000,
+      "freePlayedDays": 0,
+      "slots": 32,
+      "guests": 8,
+      "photos": 6,
+      "cabinet": 10
+    },
+    {
+      "id": "townhouse",
+      "name": {
+        "vi": "Nhà phố",
+        "en": "Townhouse"
+      },
+      "buy": 45000000,
+      "rentPerPlayedDay": null,
+      "utilities": 20000,
+      "freePlayedDays": 0,
+      "slots": 80,
+      "guests": 12,
+      "photos": 12,
+      "cabinet": 30
+    }
+  ]
+}

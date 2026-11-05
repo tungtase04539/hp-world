@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "owner": "G0",
+  "schema": {
+    "rows": "array"
+  },
+  "rowOwners": {
+    "rows": "G0"
+  },
+  "rows": [
+    {
+      "id": "hoc_viec",
+      "name": {
+        "vi": "Học việc",
+        "en": "Apprentice"
+      },
+      "minLevel": 1,
+      "maxLevel": 3,
+      "requiresVenue": false
+    },
+    {
+      "id": "tho",
+      "name": {
+        "vi": "Thợ",
+        "en": "Worker"
+      },
+      "minLevel": 4,
+      "maxLevel": 6,
+      "requiresVenue": false
+    },
+    {
+      "id": "tho_ca",
+      "name": {
+        "vi": "Thợ cả",
+        "en": "Foreperson"
+      },
+      "minLevel": 7,
+      "maxLevel": 10,
+      "requiresVenue": false
+    },
+    {
+      "id": "chu",
+      "name": {
+        "vi": "Chủ",
+        "en": "Owner"
+      },
+      "minLevel": 10,
+      "maxLevel": 10,
+      "requiresVenue": true
+    }
+  ]
+}

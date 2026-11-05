@@ -1,0 +1,267 @@
+{
+  "version": 1,
+  "owner": "G0",
+  "schema": {
+    "startMoney": "number >= 0",
+    "walletCap": "number >= 0",
+    "rates": "object",
+    "livingPerHour": "object",
+    "quality": "object",
+    "modifierCap": "number >= 0",
+    "peakBonus": "number >= 0",
+    "nightBonus": "number >= 0",
+    "groupMoney": "array",
+    "xpPerMinute": "number >= 0",
+    "u18": "object",
+    "origin": "object",
+    "dailyCaps": "object",
+    "decay": "array",
+    "softCapFactor": "number >= 0",
+    "afkMs": "number >= 0",
+    "ledger": "object",
+    "living": "object",
+    "services": "array",
+    "origins": "array"
+  },
+  "rowOwners": {
+    "rates": "G0",
+    "living": "G0",
+    "services": "G0",
+    "origins": "G0"
+  },
+  "startMoney": 150000,
+  "walletCap": 2000000000,
+  "rates": {
+    "hoc_viec": 195000,
+    "tho": 255000,
+    "tho_ca": 320000,
+    "chu": 380000
+  },
+  "livingPerHour": {
+    "hoc_viec": 35000,
+    "tho": 45000,
+    "tho_ca": 55000,
+    "chu": 65000
+  },
+  "quality": {
+    "min": 0.8,
+    "max": 1.25
+  },
+  "modifierCap": 0.35,
+  "peakBonus": 0.1,
+  "nightBonus": 0.15,
+  "groupMoney": [
+    0,
+    0,
+    0.1,
+    0.15,
+    0.2
+  ],
+  "xpPerMinute": 2.5,
+  "u18": {
+    "firstMinutes": 30,
+    "xpBonus": 0.5,
+    "dailyLimitMinutes": 60
+  },
+  "origin": {
+    "firstPlayedHours": 10,
+    "xpBonus": 0.1
+  },
+  "dailyCaps": {
+    "first": 1500000,
+    "later": 3500000,
+    "firstAgeHours": 72
+  },
+  "decay": [
+    {
+      "minutes": 150,
+      "factor": 0.7
+    },
+    {
+      "minutes": 240,
+      "factor": 0.4
+    }
+  ],
+  "softCapFactor": 0.5,
+  "afkMs": 300000,
+  "ledger": {
+    "defaultCredit": 1500000,
+    "defaultDebit": 1500000,
+    "kinds": {
+      "house_buy": {
+        "direction": "debit",
+        "limit": 50000000,
+        "recordedPurchaseOnly": false,
+        "once": false
+      },
+      "front_buy": {
+        "direction": "debit",
+        "limit": 50000000,
+        "recordedPurchaseOnly": false,
+        "once": false
+      },
+      "shop_upgrade": {
+        "direction": "debit",
+        "limit": 50000000,
+        "recordedPurchaseOnly": false,
+        "once": false
+      },
+      "fleet_buy": {
+        "direction": "debit",
+        "limit": 50000000,
+        "recordedPurchaseOnly": false,
+        "once": false
+      },
+      "front_refund": {
+        "direction": "credit",
+        "limit": 50000000,
+        "recordedPurchaseOnly": true,
+        "once": true
+      }
+    }
+  },
+  "living": {
+    "meal": [
+      15000,
+      45000
+    ],
+    "tea": 3000,
+    "coffee": [
+      15000,
+      20000
+    ],
+    "fuelPerKm": {
+      "motorbike": 1000,
+      "car": 2500,
+      "small_truck": 4000
+    },
+    "busFare": 7000,
+    "repair": [
+      0,
+      60000
+    ],
+    "freeMeal": 0,
+    "publicWater": 0
+  },
+  "services": [
+    {
+      "id": "eat",
+      "pairCap": 2,
+      "buyerMin": 15000,
+      "buyerMax": 45000,
+      "realBonus": 0.2,
+      "intoTill": true
+    },
+    {
+      "id": "ride",
+      "pairCap": 3,
+      "buyerMin": 0,
+      "buyerMax": 40000,
+      "realBonus": 0.1,
+      "intoTill": false
+    },
+    {
+      "id": "repair",
+      "pairCap": 3,
+      "buyerMin": 0,
+      "buyerMax": 60000,
+      "realBonus": 0,
+      "intoTill": false
+    },
+    {
+      "id": "photo",
+      "pairCap": 2,
+      "buyerMin": 20000,
+      "buyerMax": 60000,
+      "realBonus": 0,
+      "intoTill": false
+    },
+    {
+      "id": "tour",
+      "pairCap": 2,
+      "buyerMin": 0,
+      "buyerMax": 0,
+      "realBonus": 0,
+      "intoTill": false
+    },
+    {
+      "id": "fleet_rental",
+      "pairCap": 1,
+      "buyerMin": 25000,
+      "buyerMax": 25000,
+      "realBonus": 0,
+      "intoTill": true,
+      "tillPayment": 15000,
+      "rentalHours": 24
+    }
+  ],
+  "origins": [
+    {
+      "id": "sinh_vien",
+      "name": {
+        "vi": "Sinh viên",
+        "en": "Student"
+      },
+      "groups": [
+        "service"
+      ],
+      "startMoney": 150000
+    },
+    {
+      "id": "dan_chai",
+      "name": {
+        "vi": "Dân chài",
+        "en": "Fishing family"
+      },
+      "groups": [
+        "service"
+      ],
+      "startMoney": 150000
+    },
+    {
+      "id": "van_phong",
+      "name": {
+        "vi": "Dân văn phòng",
+        "en": "Office worker"
+      },
+      "groups": [
+        "service",
+        "food"
+      ],
+      "startMoney": 150000
+    },
+    {
+      "id": "tho_cang",
+      "name": {
+        "vi": "Thợ cảng",
+        "en": "Port worker"
+      },
+      "groups": [
+        "port"
+      ],
+      "startMoney": 150000
+    },
+    {
+      "id": "bep_que",
+      "name": {
+        "vi": "Người bếp quê",
+        "en": "Home cook"
+      },
+      "groups": [
+        "food"
+      ],
+      "startMoney": 150000
+    },
+    {
+      "id": "tai_xe",
+      "name": {
+        "vi": "Tài xế",
+        "en": "Driver"
+      },
+      "groups": [
+        "transport"
+      ],
+      "startMoney": 150000
+    }
+  ]
+}

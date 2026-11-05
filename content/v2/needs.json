@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "owner": "G0",
+  "schema": {
+    "min": "number >= 0",
+    "max": "number >= 0",
+    "lowThreshold": "number >= 0",
+    "moveMul": "number >= 0",
+    "heavyTaskMul": "number >= 0",
+    "hungerGameDays": "number >= 0",
+    "idleHungerMul": "number >= 0",
+    "energyPerMinute": "object",
+    "teaEnergy": "number >= 0",
+    "sleepFullSeconds": "number >= 0",
+    "buff": "object"
+  },
+  "rowOwners": {
+    "rules": "G0"
+  },
+  "min": 0,
+  "max": 100,
+  "lowThreshold": 30,
+  "moveMul": 0.9,
+  "heavyTaskMul": 0.9,
+  "hungerGameDays": 1.5,
+  "idleHungerMul": 0.5,
+  "energyPerMinute": {
+    "heavy": -1,
+    "running": -0.5,
+    "bench": 5
+  },
+  "teaEnergy": 15,
+  "sleepFullSeconds": 180,
+  "buff": {
+    "qualityMul": 1.05,
+    "gameHours": 1
+  }
+}
