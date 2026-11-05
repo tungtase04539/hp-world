@@ -11046,3 +11046,10 @@ CITYX dùng lưới 450 m; cờ URL `cityx=1` mới bật. `js/cityx_policy.js` 
 - G13a1 có 20 hồ sơ, 600 câu thường, 240 câu quan hệ, 80 câu quà; 920 câu, 3209.6 giây ước tính.
 - `content/v2/npc/_voice_G13a1.json` xuất mỗi câu đúng một lần, gắn id nhân vật, tệp nguồn và bản sao các trường giọng; sinh lại sau mỗi lần đổi nội dung.
 - Giữ bảng id NPC cố định; id thoại theo `<npc_id>.dNN`, `.rNN`, `.gNN`; đối tượng thoại giữ nguyên trường của schema, không thêm speaker trong hồ sơ. `estSec = Math.max(1, Math.round([...vi].length / 15 * 10) / 10)`.
+
+## G13a2 (2026-11-05)
+
+- Hồ sơ dùng `hp.v2.interim.npc/1`; schema tại `content/v2/npc/_schema.json`, kiểm thử tại `tests/v2/content_npc.test.mjs`.
+- Đã viết 20 hồ sơ, 600 câu thường ngày, 240 câu quan hệ và 80 câu quà; tổng 920 câu.
+- `content/v2/npc/_voice_G13a2.json` xuất mỗi câu có giọng đúng một lần kèm tệp, người nói, vai giọng và dữ liệu thoại; sinh lại sau khi đổi nội dung.
+- Giữ nguyên id NPC theo bảng chung, id câu dạng `<npc_id>.dNN`, `.rNN`, `.gNN`; mỗi câu giữ đúng line object và `estSec = Math.max(1, Math.round([...vi].length / 15 * 10) / 10)`.

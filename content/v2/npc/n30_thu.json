@@ -1,0 +1,764 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n30_thu",
+  "row": 30,
+  "name": {
+    "vi": "Thu",
+    "en": "Thu"
+  },
+  "zone": "K3",
+  "kept": false,
+  "role": {
+    "vi": "Con gái chủ quán, học vẽ biển",
+    "en": "Stall owner’s daughter learning to paint signs"
+  },
+  "roleTag": "hoc_ve_bien",
+  "gender": "f",
+  "ageBand": "teen",
+  "voiceRole": "f_teen",
+  "accent": "hp",
+  "personality": {
+    "vi": "Thu tò mò, chăm quan sát màu sắc và hơi ngại lúc mới gặp. Khi nói về nét vẽ, bạn ấy hào hứng nhưng vẫn thích nghe góp ý.",
+    "en": "Thu is curious, observant about color, and a little shy at first. She becomes animated about painting and welcomes thoughtful feedback."
+  },
+  "bio": {
+    "vi": "Thu là con gái chủ quán, đang học vẽ và tập làm biển trang trí. Bạn giữ một tấm biển gỗ quán cũ; có chuyện quanh tấm biển ấy bạn muốn chia sẻ.",
+    "en": "Thu is a stall owner’s daughter learning to paint decorative signs. She has kept an old wooden shop sign, and wants to share a story about it."
+  },
+  "hours": "15–20",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 7,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 7,
+      "to": 14,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 14,
+      "to": 15,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K3",
+        "label": {
+          "vi": "Đường trong khu",
+          "en": "Neighborhood street"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 15,
+      "to": 20,
+      "activity": "work",
+      "place": {
+        "kind": "work",
+        "zone": "K3",
+        "label": {
+          "vi": "Góc vẽ bên quán",
+          "en": "Painting corner by the stall"
+        },
+        "near": "hồ Tam Bạc"
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 20,
+      "to": 22,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 22,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "but_mau",
+      "giftKind": "stationery",
+      "vi": "Bút màu",
+      "en": "Colored pencils"
+    },
+    {
+      "tag": "so_ve",
+      "giftKind": "stationery",
+      "vi": "Sổ vẽ",
+      "en": "Sketchbook"
+    },
+    {
+      "tag": "hoa_cuc",
+      "giftKind": "flower",
+      "vi": "Hoa cúc",
+      "en": "Chrysanthemums"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "son_mui_gat",
+      "giftKind": "craft",
+      "vi": "Màu vẽ mùi gắt",
+      "en": "Strong-smelling paint"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n29_ong_mui",
+      "vi": "Gặp Ông Mùi khi ngồi vẽ ven hồ.",
+      "en": "Meets Ông Mùi while sketching by the lake."
+    },
+    {
+      "npc": "n21_chi_yen",
+      "vi": "Quen Chị Yến qua những buổi ghé quán trà.",
+      "en": "Knows Chị Yến from visiting her tea stall."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Thu đang nghỉ; nhận vẽ từ ba giờ chiều.",
+    "en": "Thu is away; painting again from three in the afternoon."
+  },
+  "lines": [
+    {
+      "id": "n30_thu.d01",
+      "vi": "Chào bạn, chiều nay mình đang thử màu biển.",
+      "en": "Hello! I am trying out colors for a sign this afternoon.",
+      "voiceRole": "f_teen",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n30_thu.d02",
+      "vi": "Tối rồi, mình bật đèn để nhìn rõ nét vẽ.",
+      "en": "It is evening. I will turn on the light to see the brushstrokes.",
+      "voiceRole": "f_teen",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n30_thu.d03",
+      "vi": "Sáng nay mình tập phác nét ở nhà, bạn xem không?",
+      "en": "I practiced sketching at home this morning. Want to see?",
+      "voiceRole": "f_teen",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang",
+        "place": "home"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n30_thu.d04",
+      "vi": "Bạn ghé đúng lúc mình vừa rửa xong bút.",
+      "en": "You came just as I finished washing my brushes.",
+      "voiceRole": "f_teen",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n30_thu.d05",
+      "vi": "Muốn ngắm hồ yên hơn, bạn tránh lúc cửa chợ đông.",
+      "en": "For a quieter lake view, avoid the busy market entrance.",
+      "voiceRole": "f_teen",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n30_thu.d06",
+      "vi": "Chọn màu biển thì thử trên giấy trước khi vẽ gỗ.",
+      "en": "Try sign colors on paper before painting the wood.",
+      "voiceRole": "f_teen",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n30_thu.d07",
+      "vi": "Trời mưa, giấy vẽ để sâu trong mái hiên sẽ khô hơn.",
+      "en": "In rain, drawing paper stays drier farther under the awning.",
+      "voiceRole": "f_teen",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n30_thu.d08",
+      "vi": "Hôm chợ phiên, mình thấy nhiều màu túi vải đẹp.",
+      "en": "On market days I see so many colorful cloth bags.",
+      "voiceRole": "f_teen",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "cho_phien"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n30_thu.d09",
+      "vi": "Mưa rào rồi, mình mang sổ phác vào trong.",
+      "en": "A shower is here. I will bring my sketchbook inside.",
+      "voiceRole": "f_teen",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n30_thu.d10",
+      "vi": "Mình đo khoảng chữ trước để biển dễ đọc.",
+      "en": "I space the letters first so the sign will be readable.",
+      "voiceRole": "f_teen",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n30_thu.d11",
+      "vi": "Nét nền khô rồi mình mới thêm màu khác.",
+      "en": "I let the background dry before adding another color.",
+      "voiceRole": "f_teen",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n30_thu.d12",
+      "vi": "Cọ này mình rửa riêng để màu không lẫn.",
+      "en": "I wash this brush separately so the colors do not mix.",
+      "voiceRole": "f_teen",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n30_thu.d13",
+      "vi": "Vẽ biển cho quán, mình hỏi ý người dùng trước.",
+      "en": "When painting a shop sign, I ask the owner what they want first.",
+      "voiceRole": "f_teen",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n30_thu.d14",
+      "vi": "Mưa làm mặt gỗ ẩm, mình chờ khô mới vẽ.",
+      "en": "The rain has dampened the wood. I will wait for it to dry.",
+      "voiceRole": "f_teen",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n30_thu.d15",
+      "vi": "Bạn để tranh tránh vệt nước ở cửa nhé.",
+      "en": "Keep the picture away from the water by the door.",
+      "voiceRole": "f_teen",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n30_thu.d16",
+      "vi": "Gió làm trang sổ lật liên tục, mình kẹp lại.",
+      "en": "The breeze keeps turning the pages. I will clip them down.",
+      "voiceRole": "f_teen",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n30_thu.d17",
+      "vi": "Nắng chiều làm màu vàng trông sáng hẳn lên.",
+      "en": "The afternoon sun makes the yellow look much brighter.",
+      "voiceRole": "f_teen",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n30_thu.d18",
+      "vi": "Bạn vừa giao hàng à? Đặt túi xa chỗ màu ướt nhé.",
+      "en": "Back from a delivery? Put your bag away from the wet paint.",
+      "voiceRole": "f_teen",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n30_thu.d19",
+      "vi": "Bốc xếp xong chắc tay mỏi, ngồi xem tranh nghỉ nhé.",
+      "en": "Your hands must be tired after loading. Sit and look at the sketches.",
+      "voiceRole": "f_teen",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "boc_xep"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n30_thu.d20",
+      "vi": "Bạn phụ bếp về rồi à? Rửa tay trước khi xem sổ nhé.",
+      "en": "Back from the kitchen? Wash your hands before looking at the book.",
+      "voiceRole": "f_teen",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n30_thu.d21",
+      "vi": "Ông Mùi ngồi cờ bên hồ, mình thích vẽ bàn tay ông.",
+      "en": "Ông Mùi plays chess by the lake. I like sketching his hands.",
+      "voiceRole": "f_teen",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n30_thu.d22",
+      "vi": "Mẹ nhắc mình đậy hộp màu sau khi dùng.",
+      "en": "My mother reminds me to close the paint box after using it.",
+      "voiceRole": "f_teen",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n30_thu.d23",
+      "vi": "Mặt biển gỗ cũ sờ nhẵn ở một góc.",
+      "en": "One corner of the old wooden sign feels smooth.",
+      "voiceRole": "f_teen",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.2
+    },
+    {
+      "id": "n30_thu.d24",
+      "vi": "Chị Yến cho mình ngồi nhờ lúc chờ màu khô.",
+      "en": "Chị Yến lets me sit at her stall while the paint dries.",
+      "voiceRole": "f_teen",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n30_thu.d25",
+      "vi": "Mình thích màu xanh hơi xám của mặt nước.",
+      "en": "I like the slightly gray blue of the water.",
+      "voiceRole": "f_teen",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n30_thu.d26",
+      "vi": "Bản phác này chưa vừa ý, mình thử nét khác.",
+      "en": "This sketch is not quite right. I will try another line.",
+      "voiceRole": "f_teen",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n30_thu.d27",
+      "vi": "Bạn góp ý giúp mình xem chữ có dễ đọc không.",
+      "en": "Could you tell me whether the lettering is easy to read?",
+      "voiceRole": "f_teen",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n30_thu.d28",
+      "vi": "Cái kẹp gỗ giữ giấy tốt hơn mình tưởng.",
+      "en": "This wooden clip holds the paper better than I expected.",
+      "voiceRole": "f_teen",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n30_thu.d29",
+      "vi": "Mình rửa cọ rồi về, gặp bạn sau nhé.",
+      "en": "I am washing my brushes before heading home. See you.",
+      "voiceRole": "f_teen",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.4
+    },
+    {
+      "id": "n30_thu.d30",
+      "vi": "Mai chiều mình vẽ tiếp, bạn ghé xem nhé.",
+      "en": "I will paint again tomorrow afternoon. Come take a look.",
+      "voiceRole": "f_teen",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n30_thu.r01",
+        "vi": "Gặp bạn mấy lần rồi, mình bớt ngại hẳn.",
+        "en": "We have met a few times now; I feel much less shy.",
+        "voiceRole": "f_teen",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      },
+      {
+        "id": "n30_thu.r02",
+        "vi": "Bạn có thể xem trang phác mới của mình.",
+        "en": "You can look at my newest sketch.",
+        "voiceRole": "f_teen",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      },
+      {
+        "id": "n30_thu.r03",
+        "vi": "Lần trước bạn thích màu xanh này phải không?",
+        "en": "You liked this blue last time, did you not?",
+        "voiceRole": "f_teen",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "quen": [
+      {
+        "id": "n30_thu.r04",
+        "vi": "Quen rồi, bạn cần phác ý tưởng biển cứ nhờ mình.",
+        "en": "Now that we know each other, ask me to sketch a sign idea.",
+        "voiceRole": "f_teen",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      },
+      {
+        "id": "n30_thu.r05",
+        "vi": "Mình giữ giúp bạn tập giấy khi bạn rửa tay.",
+        "en": "I will hold your papers while you wash your hands.",
+        "voiceRole": "f_teen",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n30_thu.r06",
+        "vi": "Bạn muốn thử bút màu thì mình lấy cho.",
+        "en": "If you want to try the colored pencils, I will get them.",
+        "voiceRole": "f_teen",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      }
+    ],
+    "than": [
+      {
+        "id": "n30_thu.r07",
+        "vi": "Có bạn nghe mình kể chuyện vẽ, mình vui lắm.",
+        "en": "I am happy to have you listen to my painting stories.",
+        "voiceRole": "f_teen",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n30_thu.r08",
+        "vi": "Hôm nào rảnh, mình hẹn nhau ngồi vẽ ven hồ.",
+        "en": "Let us meet to sketch by the lake when we are free.",
+        "voiceRole": "f_teen",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n30_thu.r09",
+        "vi": "Mình muốn kể bạn nghe chuyện tấm biển gỗ cũ ở quán.",
+        "en": "I would like to tell you about the old wooden sign at the stall.",
+        "voiceRole": "f_teen",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n30_thu.r10",
+        "vi": "Bạn hiểu nét vẽ của mình hơn cả mình tưởng.",
+        "en": "You understand my drawings better than I expected.",
+        "voiceRole": "f_teen",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n30_thu.r11",
+        "vi": "Mình vẽ riêng cho bạn một tấm biển nhỏ nhé.",
+        "en": "I will paint a little sign especially for you.",
+        "voiceRole": "f_teen",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n30_thu.r12",
+        "vi": "Quán bạn cần trang trí, mình ghé giúp chọn màu.",
+        "en": "If your shop needs decorating, I can help choose colors.",
+        "voiceRole": "f_teen",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n30_thu.g01",
+        "vi": "Sổ vẽ mới này đẹp quá, cảm ơn bạn!",
+        "en": "This new sketchbook is lovely. Thank you!",
+        "voiceRole": "f_teen",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      },
+      {
+        "id": "n30_thu.g02",
+        "vi": "Bút màu đúng loại mình thích, vui thật.",
+        "en": "These are the colored pencils I like. How lovely.",
+        "voiceRole": "f_teen",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n30_thu.g03",
+        "vi": "Cảm ơn bạn đã nhớ tới mình.",
+        "en": "Thank you for thinking of me.",
+        "voiceRole": "f_teen",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 1.8
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n30_thu.g04",
+        "vi": "Cảm ơn bạn, nhưng màu này có mùi hơi gắt.",
+        "en": "Thank you, though this paint smells a bit strong.",
+        "voiceRole": "f_teen",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 1953,
+    "estSec": 130.2,
+    "writtenBy": "G13a2"
+  }
+}

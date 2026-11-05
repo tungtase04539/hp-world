@@ -1,0 +1,751 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n37_ong_khai",
+  "row": 37,
+  "name": {
+    "vi": "Ông Khải",
+    "en": "Khải"
+  },
+  "zone": "K4",
+  "kept": true,
+  "role": {
+    "vi": "Thuyền trưởng về hưu",
+    "en": "Retired ship captain"
+  },
+  "roleTag": "thuyen_truong_huu",
+  "gender": "m",
+  "ageBand": "elder",
+  "voiceRole": "m_elder",
+  "accent": "hp",
+  "personality": {
+    "vi": "Ông Khải điềm tĩnh, nhớ những chi tiết nhỏ trên tàu và kể chuyện chậm rãi. Ông luôn nhắc người trẻ tôn trọng nước và giữ an toàn.",
+    "en": "Khải is calm, remembers small details aboard ship, and tells stories slowly. He reminds younger people to respect the water and stay safe."
+  },
+  "bio": {
+    "vi": "Ông từng làm thuyền trưởng, nay thường ngồi gần bến Bính; người nhà giữ giúp ông một túi giấy cũ. Ký ức về con tàu cũ và tấm hải đồ vẫn khiến ông muốn kể.",
+    "en": "A retired captain, Khải often sits near bến Bính; family helps keep a bag of old papers. Memories of a former ship and an old chart still invite a story."
+  },
+  "legacyHint": "js/npc_talk_data.js: STORY_ROLES.captain; occupations[20]",
+  "hours": "06–18",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 6,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 6,
+      "to": 18,
+      "activity": "work",
+      "place": {
+        "kind": "river",
+        "zone": "K4",
+        "label": {
+          "vi": "Ghế ven bến",
+          "en": "Bench by the landing"
+        },
+        "near": "bến Bính"
+      },
+      "rain": "shelter",
+      "note": "Ăn và nghỉ ngắn tại chỗ trong ca."
+    },
+    {
+      "from": 18,
+      "to": 19,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 19,
+      "to": 23,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 23,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "so_tay",
+      "giftKind": "stationery",
+      "vi": "Sổ tay",
+      "en": "Notebook"
+    },
+    {
+      "tag": "tra_man",
+      "giftKind": "tea",
+      "vi": "Trà mạn",
+      "en": "Loose-leaf tea"
+    },
+    {
+      "tag": "sach_song",
+      "giftKind": "book",
+      "vi": "Sách chuyện sông",
+      "en": "Book of river stories"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "den_chop",
+      "giftKind": "household",
+      "vi": "Đèn nhấp nháy",
+      "en": "Flashing light"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n31_bac_hai",
+      "vi": "Gặp Bác Hải khi ngồi ven bến.",
+      "en": "Meets Bác Hải while sitting by the landing."
+    },
+    {
+      "npc": "n36_chu_phong",
+      "vi": "Quen Chú Phong qua chuyện thuyền gỗ.",
+      "en": "Knows Chú Phong through wooden boats."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Ông về nghỉ; ra bến từ sáu giờ sáng.",
+    "en": "Away resting; back at the landing from six in the morning."
+  },
+  "lines": [
+    {
+      "id": "n37_ong_khai.d01",
+      "vi": "Chào cháu, sáng nay bến còn yên.",
+      "en": "Hello. The landing is quiet this morning.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 2.1
+    },
+    {
+      "id": "n37_ong_khai.d02",
+      "vi": "Cháu ngồi phía trong nhé, mép bến còn ẩm.",
+      "en": "Sit on the inside; the landing edge is still damp.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n37_ong_khai.d03",
+      "vi": "Trưa rồi, ông nhường cháu chỗ râm này.",
+      "en": "It is midday. Take this shaded seat.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n37_ong_khai.d04",
+      "vi": "Chiều xuống, nhìn mặt sông từ ghế này dễ chịu.",
+      "en": "The river is pleasant to watch from this seat in the afternoon.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n37_ong_khai.d05",
+      "vi": "Muốn nghe chuyện bến, hỏi Bác Hải khi bác rảnh.",
+      "en": "For landing news, ask Bác Hải when he is free.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n37_ong_khai.d06",
+      "vi": "Có tàu vào thì đứng xa khu làm việc trên bờ.",
+      "en": "When a ship arrives, stay clear of the shore work area.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n37_ong_khai.d07",
+      "vi": "Bến đông, cháu nhường đường cho người đang mang đồ.",
+      "en": "When the landing is busy, give way to people carrying things.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n37_ong_khai.d08",
+      "vi": "Tàu vào rồi, mọi người đang phối hợp ở phía bến.",
+      "en": "A ship is arriving. The teams are coordinating at the landing.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "tau_vao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n37_ong_khai.d09",
+      "vi": "Mưa rào tới, mình vào dưới mái ngồi chờ.",
+      "en": "A shower is coming. Let us sit under the shelter.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n37_ong_khai.d10",
+      "vi": "Ông xếp lại mấy tờ giấy để khỏi nhàu.",
+      "en": "I am arranging these papers so they do not crease.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n37_ong_khai.d11",
+      "vi": "Ông kiểm kính trước khi đọc dòng chữ nhỏ.",
+      "en": "I check my glasses before reading small print.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n37_ong_khai.d12",
+      "vi": "Ngày còn đi tàu, ông luôn kiểm áo phao trước ca.",
+      "en": "When I sailed, I always checked life jackets before a shift.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n37_ong_khai.d13",
+      "vi": "Ông giữ sổ trên bàn khô, không để gần nước.",
+      "en": "I keep my notebook on a dry table, away from water.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n37_ong_khai.d14",
+      "vi": "Mưa làm ghế ướt, ông lau rồi cháu hãy ngồi.",
+      "en": "The seat is wet from rain. Let me wipe it before you sit.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n37_ong_khai.d15",
+      "vi": "Mưa lớn thì chờ trong hiên, đừng vội xuống bến.",
+      "en": "In heavy rain, wait under cover instead of hurrying down to the landing.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n37_ong_khai.d16",
+      "vi": "Gió sông lật giấy, ông dùng kẹp giữ lại.",
+      "en": "The river wind is lifting the papers. I will clip them down.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n37_ong_khai.d17",
+      "vi": "Nắng chiếu lên mặt nước, ông xoay ghế cho đỡ chói.",
+      "en": "The sun reflects off the water. I will turn my chair to avoid the glare.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n37_ong_khai.d18",
+      "vi": "Giao hàng xong, cháu ngồi uống nước đã.",
+      "en": "Finished delivering? Sit and have some water.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n37_ong_khai.d19",
+      "vi": "Sau ca bốc xếp, cháu nhớ để vai nghỉ.",
+      "en": "After loading, give your shoulders a rest.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "boc_xep"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n37_ong_khai.d20",
+      "vi": "Phụ bếp về rồi à? Có khăn sạch ở cạnh ghế.",
+      "en": "Back from the kitchen? There is a clean cloth by the seat.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n37_ong_khai.d21",
+      "vi": "Bác Hải lúc nào cũng để mắt tới lối xuống đò.",
+      "en": "Bác Hải always keeps an eye on the way down to the ferry.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n37_ong_khai.d22",
+      "vi": "Chú Phong giữ đồ nghề ngay ngắn, ông rất thích.",
+      "en": "I admire how neatly Chú Phong keeps his tools.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n37_ong_khai.d23",
+      "vi": "Con tàu cũ vẫn hiện trong trí ông qua những chi tiết nhỏ.",
+      "en": "The old ship stays in my mind through little details.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n37_ong_khai.d24",
+      "vi": "Tờ giấy này gấp nhiều lần, ông mở thật nhẹ.",
+      "en": "This paper has been folded many times. I open it gently.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n37_ong_khai.d25",
+      "vi": "Có những câu chuyện phải ngồi yên mới nhớ ra.",
+      "en": "Some stories come back only when I sit quietly.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n37_ong_khai.d26",
+      "vi": "Ông thích nghe tiếng nước vỗ nhẹ phía dưới bến.",
+      "en": "I like the soft sound of water against the landing.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n37_ong_khai.d27",
+      "vi": "Chiếc bút chì ngắn vẫn còn viết được vài dòng.",
+      "en": "This short pencil can still write a few lines.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n37_ong_khai.d28",
+      "vi": "Cháu muốn hỏi gì cứ hỏi, ông không vội.",
+      "en": "Ask whatever you like. I am in no hurry.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n37_ong_khai.d29",
+      "vi": "Ông về nghỉ đây, cháu đi cẩn thận.",
+      "en": "I am heading home to rest. Take care.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n37_ong_khai.d30",
+      "vi": "Mai trời thuận, ông lại ngồi ở bến này.",
+      "en": "If the weather is kind, I will sit here again tomorrow.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n37_ong_khai.r01",
+        "vi": "Cháu đã ghé vài bận, ông nhớ gương mặt rồi.",
+        "en": "You have visited a few times; I remember your face.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n37_ong_khai.r02",
+        "vi": "Hôm nay cháu lại ngồi nghe chuyện sông à?",
+        "en": "Are you here to listen to river stories again today?",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n37_ong_khai.r03",
+        "vi": "Ông để chỗ quen trên ghế cho cháu.",
+        "en": "I have saved your usual seat on the bench.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      }
+    ],
+    "quen": [
+      {
+        "id": "n37_ong_khai.r04",
+        "vi": "Quen rồi, cháu cần ông chỉ lối bến cứ hỏi.",
+        "en": "We know each other now. Ask if you need directions around the landing.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      },
+      {
+        "id": "n37_ong_khai.r05",
+        "vi": "Ông giữ giúp túi trong lúc cháu xếp áo.",
+        "en": "I can hold your bag while you fold your coat.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      },
+      {
+        "id": "n37_ong_khai.r06",
+        "vi": "Cháu muốn xem sổ cũ, ông tìm hộ khi rảnh.",
+        "en": "If you want to see the old notebook, I will find it when I can.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "than": [
+      {
+        "id": "n37_ong_khai.r07",
+        "vi": "Ông quý người chịu ngồi nghe chuyện tàu không vội.",
+        "en": "I value someone willing to listen patiently to ship stories.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n37_ong_khai.r08",
+        "vi": "Rảnh thì hẹn ông uống trà phía trong bến nhé.",
+        "en": "Meet me for tea inside the landing when you have time.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n37_ong_khai.r09",
+        "vi": "Ông muốn kể cháu nghe chuyện con tàu cũ và tấm hải đồ.",
+        "en": "I want to tell you about the old ship and its chart.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n37_ong_khai.r10",
+        "vi": "Cháu nghe cả những đoạn ông ngập ngừng, ông quý lắm.",
+        "en": "You listen even when I hesitate. That means a great deal.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n37_ong_khai.r11",
+        "vi": "Ông dành cháu chiếc kẹp giấy bằng gỗ nhỏ.",
+        "en": "I have a little wooden paper clip set aside for you.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n37_ong_khai.r12",
+        "vi": "Quán cháu cần trông ghế lúc vắng người, ông giúp.",
+        "en": "If your shop needs someone to watch the seats, I can help.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n37_ong_khai.g01",
+        "vi": "Trà thơm dịu, ông cảm ơn cháu.",
+        "en": "This tea smells gentle. Thank you.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2
+      },
+      {
+        "id": "n37_ong_khai.g02",
+        "vi": "Cuốn sổ này hợp để ghi chuyện sông.",
+        "en": "This notebook is perfect for river stories.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n37_ong_khai.g03",
+        "vi": "Ông cảm ơn, cháu nhớ tới ông là quý rồi.",
+        "en": "Thank you. Your thoughtfulness means a lot.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n37_ong_khai.g04",
+        "vi": "Cảm ơn cháu, đèn chớp làm mắt ông khó chịu.",
+        "en": "Thank you, but the flashing light bothers my eyes.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 1975,
+    "estSec": 131.7,
+    "writtenBy": "G13a2"
+  }
+}

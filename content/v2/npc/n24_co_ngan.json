@@ -1,0 +1,764 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n24_co_ngan",
+  "row": 24,
+  "name": {
+    "vi": "Cô Ngân",
+    "en": "Ngân"
+  },
+  "zone": "K3",
+  "kept": false,
+  "role": {
+    "vi": "Bán hàng khô ở Chợ Sắt",
+    "en": "Dried-goods seller at Chợ Sắt"
+  },
+  "roleTag": "sap_hang_kho",
+  "jobLink": "ban_hang_cho",
+  "gender": "f",
+  "ageBand": "middle",
+  "voiceRole": "f_middle",
+  "accent": "hp",
+  "personality": {
+    "vi": "Cô Ngân nói chắc, tính sổ cẩn thận và kiên nhẫn với người mới. Cô thích hàng sạch, bao gói gọn và lời hứa rõ ràng.",
+    "en": "Ngân speaks firmly, keeps careful accounts, and is patient with beginners. She likes clean goods, tidy packages, and clear promises."
+  },
+  "bio": {
+    "vi": "Cô trông sạp hàng khô ở Chợ Sắt và dạy người mới cách bán hàng chợ. Người nhà giúp cô chuyển đồ nhẹ khi dọn sạp; cô luôn dành chỗ cho lối đi.",
+    "en": "Ngân runs a dried-goods stall at Chợ Sắt and teaches newcomers market selling. Family helps carry light things when she packs up; she always leaves a clear path."
+  },
+  "hours": "04–14",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 4,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 4,
+      "to": 14,
+      "activity": "work",
+      "place": {
+        "kind": "market",
+        "zone": "K3",
+        "label": {
+          "vi": "Sạp hàng khô",
+          "en": "Dried-goods stall"
+        },
+        "near": "Chợ Sắt"
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 14,
+      "to": 15,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 15,
+      "to": 18,
+      "activity": "errand",
+      "place": {
+        "kind": "street",
+        "zone": "K3",
+        "label": {
+          "vi": "Đường trong khu",
+          "en": "Neighborhood street"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 18,
+      "to": 21,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 21,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "hop_thiec",
+      "giftKind": "household",
+      "vi": "Hộp thiếc sạch",
+      "en": "Clean tin"
+    },
+    {
+      "tag": "tra_cuc",
+      "giftKind": "tea",
+      "vi": "Trà cúc",
+      "en": "Chrysanthemum tea"
+    },
+    {
+      "tag": "but_chi",
+      "giftKind": "stationery",
+      "vi": "Bút chì",
+      "en": "Pencils"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "hoa_thom_gat",
+      "giftKind": "flower",
+      "vi": "Hoa mùi quá nồng",
+      "en": "Strongly scented flowers"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n23_co_thoa",
+      "vi": "Quen Cô Thoa khi cùng bán cạnh chợ.",
+      "en": "Knows Cô Thoa from selling by the market."
+    },
+    {
+      "npc": "n26_di_hanh",
+      "vi": "Trao đổi với Dì Hạnh về sạp chợ.",
+      "en": "Discusses market stalls with Dì Hạnh."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Sạp nghỉ, mở lại lúc bốn giờ sáng.",
+    "en": "Stall closed. Open again at four in the morning."
+  },
+  "lines": [
+    {
+      "id": "n24_co_ngan.d01",
+      "vi": "Chào cháu, cô mới mở sạp hàng khô.",
+      "en": "Hello. I have just opened the dried-goods stall.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n24_co_ngan.d02",
+      "vi": "Sáng nay cháu muốn xem loại nào?",
+      "en": "What would you like to see this morning?",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.1
+    },
+    {
+      "id": "n24_co_ngan.d03",
+      "vi": "Gần trưa rồi, cô sắp thu mấy bao phía ngoài.",
+      "en": "Nearly midday. I am about to bring in the outer sacks.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n24_co_ngan.d04",
+      "vi": "Cháu đến đúng lúc cô đang sắp lại hàng.",
+      "en": "You arrived just as I was rearranging the goods.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n24_co_ngan.d05",
+      "vi": "Đầu buổi, lối quanh sạp đông người chở hàng.",
+      "en": "Early on, people carrying stock fill the paths around the stalls.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n24_co_ngan.d06",
+      "vi": "Tìm sạp khô thì hỏi dãy trong Chợ Sắt trước.",
+      "en": "For dried-goods stalls, ask around the inner rows of Chợ Sắt first.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n24_co_ngan.d07",
+      "vi": "Để túi gọn sát người, qua chỗ đông dễ hơn.",
+      "en": "Keep your bag close; it is easier to pass through a crowd.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n24_co_ngan.d08",
+      "vi": "Hôm nay có chợ phiên, cô xếp hàng gọn thêm.",
+      "en": "It is market day, so I am keeping the stock extra tidy.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "cho_phien"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n24_co_ngan.d09",
+      "vi": "Mưa rào rồi, cô kéo hàng khô vào dưới mái.",
+      "en": "A shower is here. I will move the dried goods under cover.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n24_co_ngan.d10",
+      "vi": "Hàng khô cần đậy kín để khỏi hút ẩm.",
+      "en": "Dried goods need a tight cover to stay dry.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.4
+    },
+    {
+      "id": "n24_co_ngan.d11",
+      "vi": "Cháu cân xong thì nói rõ với khách món đã chọn.",
+      "en": "After weighing, tell the customer clearly what they chose.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n24_co_ngan.d12",
+      "vi": "Cô kiểm từng túi trước khi bày ra bàn.",
+      "en": "I check every bag before putting it on display.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n24_co_ngan.d13",
+      "vi": "Bán hàng chợ phải chừa lối đi cho người khác.",
+      "en": "Market sellers need to leave room for others to pass.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n24_co_ngan.d14",
+      "vi": "Mưa hắt vào sạp, cô phủ thêm tấm bạt sạch.",
+      "en": "Rain is blowing onto the stall. I will add a clean cover.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n24_co_ngan.d15",
+      "vi": "Trời mưa, bao giấy nên để cách mép bàn.",
+      "en": "On rainy days, keep paper bags away from the table edge.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n24_co_ngan.d16",
+      "vi": "Gió lùa làm nhãn bay, cô kẹp lại đã.",
+      "en": "The draft is blowing the labels around. I will clip them down.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 2.4
+    },
+    {
+      "id": "n24_co_ngan.d17",
+      "vi": "Nắng hong khô nền, bày bao hàng đỡ lo ẩm.",
+      "en": "The sun is drying the floor, so the sacks are less likely to get damp.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n24_co_ngan.d18",
+      "vi": "Cháu giao hàng xong, nhớ đối chiếu túi trước khi cất.",
+      "en": "Finished delivering? Check the bags before putting them away.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n24_co_ngan.d19",
+      "vi": "Vừa bốc xếp về thì nghỉ tay rồi hẵng bê thêm.",
+      "en": "Rest your hands after loading before carrying anything else.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "boc_xep"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n24_co_ngan.d20",
+      "vi": "Phụ bếp xong, cháu ghé xem hàng khô cô mới xếp.",
+      "en": "After your kitchen shift, come see the dried goods I have arranged.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n24_co_ngan.d21",
+      "vi": "Cô để bút chì ở đây, hết giấy còn ghi tiếp được.",
+      "en": "I keep a pencil here so I can keep my notes going.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n24_co_ngan.d22",
+      "vi": "Dì Hạnh hay kiểm tra lối giữa các sạp có thoáng không.",
+      "en": "Dì Hạnh checks whether the paths between stalls are clear.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n24_co_ngan.d23",
+      "vi": "Cô Thoa đẩy xe khéo, chẳng làm vướng lối ai.",
+      "en": "Cô Thoa handles her cart neatly without blocking anyone.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n24_co_ngan.d24",
+      "vi": "Cái hộp này đựng dây buộc, tìm là thấy ngay.",
+      "en": "This tin holds string, so I can find it quickly.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n24_co_ngan.d25",
+      "vi": "Khách hỏi chưa rõ thì cô hỏi lại, khỏi chọn nhầm.",
+      "en": "If I am unsure what a customer wants, I ask again.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n24_co_ngan.d26",
+      "vi": "Hàng mới về cô xếp sau, hàng cũ dùng trước.",
+      "en": "I put new stock behind the old and use the older stock first.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n24_co_ngan.d27",
+      "vi": "Cô thích nghe tiếng kéo cửa sạp mỗi sáng.",
+      "en": "I like the sound of the stall opening each morning.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n24_co_ngan.d28",
+      "vi": "Hôm nay túi vải của cháu đựng vừa khéo đấy.",
+      "en": "Your cloth bag is just the right size today.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n24_co_ngan.d29",
+      "vi": "Cô thu sạp đây, cháu về cẩn thận.",
+      "en": "I am closing the stall. Take care on your way.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.2
+    },
+    {
+      "id": "n24_co_ngan.d30",
+      "vi": "Khi nào muốn học bán hàng thì lại ghé cô.",
+      "en": "Come back whenever you want to learn about selling.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n24_co_ngan.r01",
+        "vi": "Cháu ghé đều, cô nhớ mặt rồi đấy.",
+        "en": "You visit often enough that I remember your face.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.2
+      },
+      {
+        "id": "n24_co_ngan.r02",
+        "vi": "Cô để sẵn chỗ đứng cạnh cân cho cháu xem.",
+        "en": "There is room beside the scales if you want to watch.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n24_co_ngan.r03",
+        "vi": "Hôm nay cháu muốn học cách gói hàng không?",
+        "en": "Would you like to learn how to wrap goods today?",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      }
+    ],
+    "quen": [
+      {
+        "id": "n24_co_ngan.r04",
+        "vi": "Quen nhau rồi, cô bớt cháu chút tiền hàng.",
+        "en": "Now we know each other, I will take a little off your purchase.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      },
+      {
+        "id": "n24_co_ngan.r05",
+        "vi": "Cần chọn bao sạch thì nhờ cô lấy hộ.",
+        "en": "Ask me if you need help choosing a clean bag.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.4
+      },
+      {
+        "id": "n24_co_ngan.r06",
+        "vi": "Cháu gửi đồ nhẹ ở sạp, lát quay lại lấy cũng được.",
+        "en": "You may leave a small item at the stall and collect it later.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      }
+    ],
+    "than": [
+      {
+        "id": "n24_co_ngan.r07",
+        "vi": "Cô quý tính cẩn thận của cháu, nói chuyện cũng gần hơn rồi.",
+        "en": "I value your care, and our talks feel closer now.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      },
+      {
+        "id": "n24_co_ngan.r08",
+        "vi": "Rảnh thì hẹn cô uống trà sau buổi chợ.",
+        "en": "Let us meet for tea after the market when you are free.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      },
+      {
+        "id": "n24_co_ngan.r09",
+        "vi": "Cần hỏi chuyện sắp sạp, cháu cứ nhắn cô.",
+        "en": "Message me if you have questions about setting up a stall.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n24_co_ngan.r10",
+        "vi": "Cô tin cháu giữ được nếp gọn gàng của sạp.",
+        "en": "I trust you to keep the stall as tidy as I do.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      },
+      {
+        "id": "n24_co_ngan.r11",
+        "vi": "Cô tặng cháu cuốn sổ ghi hàng bìa vải.",
+        "en": "I have a clothbound stock notebook for you.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      },
+      {
+        "id": "n24_co_ngan.r12",
+        "vi": "Quán cháu cần sắp hàng, cô sang giúp một buổi.",
+        "en": "If your shop needs arranging, I will come help.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n24_co_ngan.g01",
+        "vi": "Hộp kín thế này giữ đồ khô tốt lắm, cảm ơn cháu.",
+        "en": "A tight tin is useful for keeping things dry. Thank you.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      },
+      {
+        "id": "n24_co_ngan.g02",
+        "vi": "Bút chì vừa hết thì cháu mang tới, khéo quá.",
+        "en": "I had just run out of pencils. How thoughtful.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n24_co_ngan.g03",
+        "vi": "Cô nhận nhé, cảm ơn cháu đã để ý.",
+        "en": "I will accept it. Thank you for thinking of me.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.2
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n24_co_ngan.g04",
+        "vi": "Tấm lòng cháu quý lắm, chỉ là mùi này hơi gắt.",
+        "en": "Your kindness means a lot, though the scent is rather strong.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 1951,
+    "estSec": 129.7,
+    "writtenBy": "G13a2"
+  }
+}
