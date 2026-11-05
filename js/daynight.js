@@ -538,6 +538,7 @@ export function createDayNight(scene, world) {
     get mode() { return mode; },
     useGameClock,
     get gameClock() { return gameClock; },
+    get clockOverridden() { return manualTime || tp.t != null; },
     clockNow() { const ms = wallNow(); return Number.isFinite(ms) ? ms : Date.now(); },
     setMode(value) {
       if (mode === 'pho') return;

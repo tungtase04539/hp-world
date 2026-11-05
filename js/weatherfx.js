@@ -179,7 +179,7 @@ export function createWeather(scene, world, dayNight, net, footprints) {
     },
     dispose(){pendingClock=null;scene.remove(rain);geo.dispose();mat.dispose();tex.dispose();}
   };
-  function now(){return net?.weatherClock?.()?.now || (net?.online || dayNight.mode==='vietnam' ? Date.now() : anchor+performance.now());}
+  function now(){return net?.weatherClock?.()?.now || (net?.online || (dayNight.mode==='vietnam'||dayNight.mode==='pho') ? Date.now() : anchor+performance.now());}
   // Replay once during world construction, before Start, not on first gameplay frame.
   schedule.sample(Math.max(WEATHER_EPOCH,now()));
   return api;

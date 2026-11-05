@@ -44,7 +44,7 @@ export const STEPS=Object.freeze([
   step('cafe-drink',4,1,'Gọi một cốc trà cho mát nhé.','life.cafe.drink','life:drink'),
   step('check-in',4,1,'Check-in một góc phố mình vừa ghé.','life.checkin','life:checkin'),
   step('photo',4,1,'Mở chế độ ảnh, lưu một tấm kỷ niệm.','app.photo','photo:saved','tonghop'),
-  step('clock',4,.5,'Xem giờ Việt Nam và trời hôm nay.','hud.top','hud:top'),
+  step('clock',4,.5,'Xem giờ trong phố và trời hôm nay.','hud.top','hud:top'),
   step('landmark',4,1,'Đọc bảng địa danh ngay gần mình.','world.landmark','landmark:read','tonghop',{world:true,key:'E',legacy:'T13'}),
   step('passport',4,.5,'Mở Sổ tay xem dấu hộ chiếu vừa nhận.','app.quests','app:quests','tonghop',{legacy:'T13'}),
   step('cohort',5,1,'Tìm bạn đồng khoá. Vắng bạn thì tập cùng Linh.','social.cohort','social:cohort','tonghop',{online:true}),

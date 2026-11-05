@@ -46,19 +46,22 @@ export function mountSettings(target, ctx) {
   let clockTimer;
   if (pho) {
     const city = node(host, 'div', null, 'a4-card'); city.dataset.phoClock = '';
-    const row = node(city, 'div'); row.style.cssText = 'display:flex;align-items:center;gap:var(--space-3);min-height:88px';
-    const well = node(row, 'div'); well.style.cssText = 'display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:var(--radius-key);background:var(--sun-soft);color:var(--sun-ink)'; well.append(icon('clock'));
+    const row = node(city, 'div'); row.style.cssText = 'display:flex;align-items:center;gap:var(--space-3)';
+    const well = node(row, 'div'); well.style.cssText = 'display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:var(--radius-key)'; well.dataset.phoClockWell = ''; well.append(icon('clock'));
     const copy = node(row, 'div'); copy.style.cssText = 'flex:1;min-width:0';
     const heading = node(copy, 'div'); heading.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)';
     const title = node(heading, 'strong'); title.style.cssText = 'font-size:16px;line-height:22px;font-weight:600';
     const value = node(heading, 'span'); value.dataset.phoClockValue = ''; value.style.cssText = 'font-family:var(--font-data);font-size:22px';
     const line2 = node(copy, 'p', null, 'a4-note'); line2.dataset.phoClockLine2 = '';
-    const more = node(city, 'button', tr('Giờ phố là gì?', 'What is city time?'), 'u3-button a4-inline-link'); more.type = 'button'; more.setAttribute('aria-expanded', 'false');
+    const more = node(city, 'button', tr('Giờ phố là gì?', 'What is city time?'), 'u3-button a4-inline-link'); more.type = 'button'; more.style.marginTop = 'var(--space-2)'; more.setAttribute('aria-expanded', 'false');
     const info = node(city, 'p', null, 'a4-note'); info.id = 'settingsPhoClockInfo'; info.hidden = true; more.setAttribute('aria-controls', info.id);
     more.onclick = () => { info.hidden = !info.hidden; more.setAttribute('aria-expanded', String(!info.hidden)); };
     const refresh = () => {
       const text = phoClockCopy(ctx.game.dayNight.clockNow(), ctx.game.dayNight.gameClock, { lang: ctx.lang, solo: ctx.solo });
-      title.textContent = text.title; value.textContent = text.value; line2.textContent = text.line2; info.textContent = text.info;
+      const preview = ctx.game.dayNight.clockOverridden, hours = ctx.game.dayNight.hours, hh = Math.floor(hours) % 24, mm = Math.floor((hours - Math.floor(hours)) * 60);
+      title.textContent = text.title; info.textContent = text.info;
+      value.textContent = preview ? `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}` : text.value;
+      line2.textContent = preview ? tr('Giờ xem thử (QA), không theo giờ phố thật', 'Preview time (QA), not real city time') : text.line2;
     };
     refresh(); clockTimer = setInterval(refresh, 1000);
   }
@@ -72,7 +75,7 @@ export function mountSettings(target, ctx) {
   const note = node(appearance, 'p', null, 'a4-note');
   const sync = () => {
     for (const input of modes.querySelectorAll('input')) input.checked = input.value === theme?.getMode();
-    note.textContent = (pho ? tr('Tự đổi lúc 18:00 và 05:30 giờ phố. Bây giờ đang là ', 'Changes at 18:00 and 05:30 city time. Currently ') : tr('Tự đổi lúc 18:00 và 05:30 giờ game. Bây giờ đang là ', 'Changes at 18:00 and 05:30 game time. Currently ')) + (theme?.getTheme() === 'night' ? tr('Đêm.', 'Night.') : tr('Ngày.', 'Day.'));
+    note.textContent = (pho ? tr('Giao diện tự đổi quanh lúc trời tối và trời sáng. Bây giờ đang là ', 'Theme switches around dusk and dawn. Currently ') : tr('Tự đổi lúc 18:00 và 05:30 giờ game. Bây giờ đang là ', 'Changes at 18:00 and 05:30 game time. Currently ')) + (theme?.getTheme() === 'night' ? tr('Đêm.', 'Night.') : tr('Ngày.', 'Day.'));
   };
   sync(); window.addEventListener('hp3d:theme-change', sync);
   ctx.shell?.setHeader?.({action:{label:tr('Cẩm nang · điều khiển','Guide · controls'),icon:'guide',onClick:()=>ctx.openApp('guide',{section:'controls'})}});
