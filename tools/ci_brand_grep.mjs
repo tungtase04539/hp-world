@@ -172,6 +172,27 @@ export function validateAllowlist(entries) {
   }
   return entries;
 }
+// Pure per-file scan; callers supply the same validated allowlist used by the CLI.
+export function scanBrandText(rel, text, allow = []) {
+  const hits = [], allowed = [], skipped = [], seen = new Set();
+  const source = text.normalize('NFC');
+  let scan; try { scan = contextHits(source, brandHits); } catch (error) { throw new Error(`${rel}: ${error.message}`); }
+  if (rel === 'js/brands.js' || rel === 'js/shopsigns.js') return { hits, allowed, skipped, seen, state: scan.state };
+  const lines = source.split(/\r?\n/), starts = [0];
+  for (let i = 0; i < source.length; i++) if (source[i] === '\n') starts.push(i + 1);
+  const lineAt = index => { let lo = 0, hi = starts.length; while (lo + 1 < hi) { const m = (lo + hi) >> 1; if (starts[m] <= index) lo = m; else hi = m; } return lo + 1; };
+  skipped.push(...scan.skipped.map(s => ({ file: rel, line: lineAt(s.index), length: s.length })));
+  const perLine = new Map();
+  for (const h of scan.hits) {
+    const line = lineAt(h.index), text = lines[line - 1];
+    const exemptions = allow.filter(e => e.file === rel && e.token.toLowerCase() === h.token.toLowerCase() && (!e.line_sha256 || e.line_sha256 === lineHash(text)));
+    if (exemptions.length) { for (const e of exemptions) seen.add(e); allowed.push({ file: rel, line, token: h.token }); continue; }
+    if (!perLine.has(line)) perLine.set(line, { file: rel, line, text, matches: [] });
+    const hit = perLine.get(line); if (!hit.matches.includes(h.token)) hit.matches.push(h.token);
+  }
+  hits.push(...perLine.values());
+  return { hits, allowed, skipped, seen, state: scan.state };
+}
 export function scanBrands(scanRoot = root, options = {}) {
   const baseline = options.baseline ?? JSON.parse(fs.readFileSync(new URL('./data/brand_grep_baseline.json', import.meta.url), 'utf8'));
   if (baseline.version !== 1 || !Array.isArray(baseline.hits) || baseline.hits.length) throw new Error('Retired baseline must contain zero entries');
@@ -180,23 +201,10 @@ export function scanBrands(scanRoot = root, options = {}) {
   const dir = path.join(scanRoot, 'js');
   for (const file of fs.readdirSync(dir, { recursive: true }).filter(f => f.endsWith('.js')).sort()) {
     const rel = 'js/' + file.split(path.sep).join('/');
-    const source = fs.readFileSync(path.join(dir, file), 'utf8').normalize('NFC');
-    let scan; try { scan = contextHits(source, brandHits); } catch (error) { throw new Error(`${rel}: ${error.message}`); }
+    const scan = scanBrandText(rel, fs.readFileSync(path.join(dir, file), 'utf8'), allow);
     files.push({ file: rel, state: scan.state });
-    if (rel === 'js/brands.js' || rel === 'js/shopsigns.js') continue;
-    const lines = source.split(/\r?\n/), starts = [0];
-    for (let i = 0; i < source.length; i++) if (source[i] === '\n') starts.push(i + 1);
-    const lineAt = index => { let lo = 0, hi = starts.length; while (lo + 1 < hi) { const m = (lo + hi) >> 1; if (starts[m] <= index) lo = m; else hi = m; } return lo + 1; };
-    skipped.push(...scan.skipped.map(s => ({ file: rel, line: lineAt(s.index), length: s.length })));
-    const perLine = new Map();
-    for (const h of scan.hits) {
-      const line = lineAt(h.index), text = lines[line - 1];
-      const exemptions = allow.filter(e => e.file === rel && e.token.toLowerCase() === h.token.toLowerCase() && (!e.line_sha256 || e.line_sha256 === lineHash(text)));
-      if (exemptions.length) { for (const e of exemptions) seen.add(e); allowed.push({ file: rel, line, token: h.token }); continue; }
-      if (!perLine.has(line)) perLine.set(line, { file: rel, line, text, matches: [] });
-      const hit = perLine.get(line); if (!hit.matches.includes(h.token)) hit.matches.push(h.token);
-    }
-    hits.push(...perLine.values());
+    hits.push(...scan.hits); allowed.push(...scan.allowed); skipped.push(...scan.skipped);
+    for (const entry of scan.seen) seen.add(entry);
   }
   return { hits, waiting: [], allowed, skipped, files, commonWords: COMMON_BRANDS,
     stale: allow.filter(e => fs.existsSync(path.join(scanRoot, e.file)) && !seen.has(e)),

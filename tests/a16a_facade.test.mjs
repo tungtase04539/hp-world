@@ -126,10 +126,11 @@ test('29 cell IDs/order and all old tile pixels survive lossless packing at both
 
 test('provenance fields exist and can later receive the owner record', () => {
   assert.ok(manifest.provenance && typeof manifest.provenance === 'object');
-  for (const key of ['tool', 'terms', 'inputs', 'googleInputs', 'status']) assert.ok(Object.hasOwn(manifest.provenance, key), key);
+  for (const key of ['tool', 'terms', 'inputs', 'mapImageryInputs', 'status']) assert.ok(Object.hasOwn(manifest.provenance, key), key);
   assert.equal(typeof manifest.provenance.status, 'string');
   assert.ok(manifest.provenance.status.trim());
-  assert.ok(manifest.provenance.googleInputs === null || typeof manifest.provenance.googleInputs === 'boolean');
+  assert.ok(manifest.provenance.mapImageryInputs === null || typeof manifest.provenance.mapImageryInputs === 'boolean');
+  assert.ok(!Object.hasOwn(manifest.provenance, 'googleInputs'));
 });
 
 test('packed loader and legacy grid produce byte-identical runtime colour, classes and glass', async () => {

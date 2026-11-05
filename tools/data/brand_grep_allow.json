@@ -404,5 +404,12 @@
     "category": "platform",
     "reason": "Platform detection or installation instructions",
     "line_sha256": "d46e43f0261bb6a9952e9489182f5cf61b025e7e78ecaf9f676ed2889f7cc6a9"
+  },
+  {
+    "file": "js/gfx/bench.js",
+    "token": "iphone",
+    "category": "platform",
+    "reason": "Neutral device name in benchmark platform detection; only the original detection line is allowed",
+    "line_sha256": "0f357df82e971e4ed4cb3201ef79414a636fa2c2840640fab9e6baa1e995ac4a"
   }
 ]

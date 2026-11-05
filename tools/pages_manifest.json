@@ -2,6 +2,66 @@
   "_doc": "Danh sách CHO PHÉP của bản dựng Cloudflare Pages (tools/build_pages.mjs). Chỉ tệp khớp 'include' mới được chép; mọi tệp ra cũng phải KHÔNG khớp 'deny' (cộng danh sách cấm cứng trong build_pages.mjs) — khớp là TỪ CHỐI dựng. Glob: ** = nhiều cấp thư mục, * = trong một tên, ? = một ký tự. Đo tập tệp thật: node tools/qa/pages_net.mjs (KNOWLEDGE §9).",
   "include": [
     {
+      "glob": "assets/uikit/activities/icons/*.svg",
+      "why": "Fishing float, reel and rod UI icons; self-made source: assets/uikit/activities/PROVENANCE.md"
+    },
+    {
+      "glob": "assets/uikit/activities/fish/fish-ca-doi-256.png",
+      "why": "Original activities3d UI artwork; self-made source: assets/uikit/activities/PROVENANCE.md"
+    },
+    {
+      "glob": "assets/uikit/activities/fish/fish-ca-ro-phi-256.png",
+      "why": "Original activities3d UI artwork; self-made source: assets/uikit/activities/PROVENANCE.md"
+    },
+    {
+      "glob": "assets/uikit/activities/fish/fish-ca-chep-256.png",
+      "why": "Original activities3d UI artwork; self-made source: assets/uikit/activities/PROVENANCE.md"
+    },
+    {
+      "glob": "assets/uikit/activities/fish/fish-ca-bong-256.png",
+      "why": "Original activities3d UI artwork; self-made source: assets/uikit/activities/PROVENANCE.md"
+    },
+    {
+      "glob": "assets/uikit/activities/ic-cuon-day-24.svg",
+      "why": "Original activities3d UI artwork; self-made source: assets/uikit/activities/PROVENANCE.md"
+    },
+    {
+      "glob": "assets/uikit/activities/ic-day-dieu-24.svg",
+      "why": "Original activities3d UI artwork; self-made source: assets/uikit/activities/PROVENANCE.md"
+    },
+    {
+      "glob": "assets/uikit/activities/ic-do-cao-24.svg",
+      "why": "Original activities3d UI artwork; self-made source: assets/uikit/activities/PROVENANCE.md"
+    },
+    {
+      "glob": "assets/uikit/activities/ic-gio-24.svg",
+      "why": "Original activities3d UI artwork; self-made source: assets/uikit/activities/PROVENANCE.md"
+    },
+    {
+      "glob": "assets/uikit/activities/ic-tha-day-24.svg",
+      "why": "Original activities3d UI artwork; self-made source: assets/uikit/activities/PROVENANCE.md"
+    },
+    {
+      "glob": "assets/uikit/activities/ic-tha-dieu-24.svg",
+      "why": "Original activities3d UI artwork; self-made source: assets/uikit/activities/PROVENANCE.md"
+    },
+    {
+      "glob": "assets/uikit/activities/kite-canh-en-512.png",
+      "why": "Original activities3d kite skin; self-made source: assets/uikit/activities/PROVENANCE.md; js/hobby/kite_mesh.js original-skins record and docs/J12b_REPORT.md"
+    },
+    {
+      "glob": "assets/uikit/activities/kite-canh-en-256.png",
+      "why": "Original activities3d kite skin; self-made source: assets/uikit/activities/PROVENANCE.md; js/hobby/kite_mesh.js original-skins record and docs/J12b_REPORT.md"
+    },
+    {
+      "glob": "assets/uikit/activities/kite-canh-phuong-512.png",
+      "why": "Original activities3d kite skin; self-made source: assets/uikit/activities/PROVENANCE.md; js/hobby/kite_mesh.js original-skins record and docs/J12b_REPORT.md"
+    },
+    {
+      "glob": "assets/uikit/activities/kite-canh-phuong-256.png",
+      "why": "Original activities3d kite skin; self-made source: assets/uikit/activities/PROVENANCE.md; js/hobby/kite_mesh.js original-skins record and docs/J12b_REPORT.md"
+    },
+    {
       "glob": "assets/brand/ui3-out/hero-day.webp",
       "why": "UI3 owner-approved original design art; docs/brand/ui3-out-art.json provenance"
     },
@@ -1759,6 +1819,14 @@
     }
   ],
   "_provenanceDoc": "Chủ dự án 21/10/2026: GIỮ dữ liệu dẫn xuất từ pano (số tầng, màu tường, cây, vật thể theo góc nhìn — sự kiện, không phải ảnh; các tệp js/facade_evidence.js, props_evidence.js, treemap.js, sidewalks.js, panoclear.js, panosides.js, housemap.js, world.js…) nhưng KHÔNG phát hành ghi chú nguồn: tools/build_pages.mjs GỠ MỌI CHÚ THÍCH (esbuild; lib/ giữ chú thích giấy phép) rồi TỪ CHỐI dựng nếu còn chữ \"audit/\", \"Street View\", \"Google\" ở bất kỳ tệp phát hành nào (C:/Users: CONTENT_DENY). Ngoại lệ duy nhất: cụm chữ ĐÍCH DANH dưới đây (tokens: text + maxHits; mỗi lần nhắc phải nằm trong một cụm, số lần ≤ maxHits). Chỉ thêm khi chủ dự án duyệt; không bao giờ thêm ghi chú nguồn Street View/Google Earth. KNOWLEDGE §9.",
+  "qaOnlyStrip": [
+    {
+      "path": "js/act3d/seat.js",
+      "find": "{if(!qaAllowed()||!qa)return;module=await import('../../tests/fixtures/j13a_standing_adapter.mjs');loadedModules.add('/tests/fixtures/j13a_standing_adapter.mjs');}",
+      "replace": "{return;}",
+      "reason": "The standing adapter is a localhost QA fixture; release disables only that branch while dev retains its qaAllowed/qa guards"
+    }
+  ],
   "signTextAllowed": [
     "CA PHE",
     "TAP HOA",
@@ -2148,9 +2216,39 @@
     "PLAY NOW",
     "HẢI PHÒNG · A CITY OF EVERYDAY ENCOUNTERS",
     "VÀO PHỐ",
-    "ENTER THE CITY"
+    "ENTER THE CITY",
+    {
+      "path": "js/act3d/chess-set-data.js",
+      "text": "M13 0C15 -12 14 -24 10 -34C8 -40 6 -46 3 -50L4 -56L-1 -51C-6 -50 -11 -47 -15 -42C-19 -37 -22 -32 -23 -27C-24 -24 -22 -21 -19 -21L-13 -22C-10 -22 -8 -24 -6 -26C-4 -20 -6 -12 -12 -6C-14 -4 -15 -2 -14 0Z",
+      "reason": "SVG path data for a chess piece outline, not text"
+    },
+    {
+      "path": "js/act3d/textures.js",
+      "text": "帥將仕士相象俥車炮砲傌馬兵卒",
+      "reason": "The CJK xiangqi glyph list for the font preload"
+    },
+    {
+      "path": "js/guide.js",
+      "text": "100 CC0 SFX",
+      "reason": "The count label of the CC0 credits list"
+    },
+    {
+      "path": "js/guide.js",
+      "text": "100 CC0 SFX #2",
+      "reason": "The count label of the CC0 credits list"
+    },
+    {
+      "path": "js/act3d/chess-pieces.js",
+      "text": "L4 -56L0 -55L-2 -49",
+      "reason": "ACT1F SVG path replacement data for the chess knight outline"
+    },
+    {
+      "path": "js/act3d/chess-pieces.js",
+      "text": "L-24 -25L-22 -21L-14 -21L-14 -24L-9 -24",
+      "reason": "ACT1F SVG path replacement data for the chess knight outline"
+    }
   ],
-  "_signTextAllowedDoc": "Cụm chữ IN HOA (giống chữ biển) mà chủ dự án duyệt là từ chung / khẩu hiệu / địa danh công cộng, ngoài bảng tools/pano_loop/sign_generic.mjs. Mỗi chuỗi in hoa có dấu (hoặc có khoảng trắng) trong .js/.html phát hành phải là từ chung (sign_generic.mjs), có ở đây, hoặc có băm trong tools/pages_sign_baseline.json (đã biết, chờ gỡ); chuỗi MỚI khác → build_pages TỪ CHỐI. KHÔNG BAO GIỜ thêm tên cửa hàng/người thật. 22/10/2026 (js/opera_banners.js, chủ dự án \"sửa chuẩn\" băng rôn Nhà hát): 2 dòng băng ngang + 2 băng dọc (' | ' = xuống dòng) là KHẨU HIỆU CÔNG CỘNG phi thời hạn (chào mừng ngày giải phóng Hải Phòng 13/5/1955, khẩu hiệu Đảng/Nhà nước), \"NHÀ HÁT THÀNH PHỐ\" = biển attic chính thức của công trình. 23/10/2026 (LMPROC đợt 2, địa danh tự dựng js/lm/): \"NGÂN HÀNG NHÀ NƯỚC\" = chữ nổi diềm hiên trụ sở NHNN chi nhánh Hải Phòng (nhnn.js), \"CHÙA DƯ HÀNG\" = biển tên trên vòm tam quan (chuahang.js) — tên chính thức công trình công cộng.",
+  "_signTextAllowedDoc": "Cụm chữ IN HOA (giống chữ biển) mà chủ dự án duyệt là từ chung / khẩu hiệu / địa danh công cộng, ngoài bảng tools/pano_loop/sign_generic.mjs. Mỗi chuỗi in hoa có dấu (hoặc có khoảng trắng) trong .js/.html phát hành phải là từ chung (sign_generic.mjs), có ở đây, hoặc có băm trong tools/pages_sign_baseline.json (đã biết, chờ gỡ); chuỗi MỚI khác → build_pages TỪ CHỐI. KHÔNG BAO GIỜ thêm tên cửa hàng/người thật. 22/10/2026 (js/opera_banners.js, chủ dự án \"sửa chuẩn\" băng rôn Nhà hát): 2 dòng băng ngang + 2 băng dọc (' | ' = xuống dòng) là KHẨU HIỆU CÔNG CỘNG phi thời hạn (chào mừng ngày giải phóng Hải Phòng 13/5/1955, khẩu hiệu Đảng/Nhà nước), \"NHÀ HÁT THÀNH PHỐ\" = biển attic chính thức của công trình. 23/10/2026 (LMPROC đợt 2, địa danh tự dựng js/lm/): \"NGÂN HÀNG NHÀ NƯỚC\" = chữ nổi diềm hiên trụ sở NHNN chi nhánh Hải Phòng (nhnn.js), \"CHÙA DƯ HÀNG\" = biển tên trên vòm tam quan (chuahang.js) — tên chính thức công trình công cộng. Object entries {path, text, reason} allow only that exact source path and normalized literal, require a reason, and never apply to shop-sign producers.",
   "limits": {
     "maxFileBytes": 26214400,
     "maxFiles": 20000
