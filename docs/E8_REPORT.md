@@ -21,7 +21,7 @@ Repo được nhập phẳng thành `c25f7bc26a65e7ac4b6a4ff46d6edb878ee6ab6b`, 
 
 Chỉ nhánh `path` dùng `grassKerbStone = vec3(0.620, 0.600, 0.550)` (linear RGB) trong bó 0,18 m + `fwidth` AA; khóa cache path đổi theo shader. Không thêm texture, material, mesh, uniform hay draw; ngoài bó và trên mặt đứng màu đầu vào giữ nguyên. Nhánh slab cỏ giữ nguyên byte cả shader vertex/fragment và cache key, gồm đá tối `(0.305,0.292,0.262)`, giảm bão hòa 12% và fade 0,75 m. Chỉ sửa pin L148/L150 của test A15.
 
-Test E8 bó đá: bản nhập 1 đạt/1 trượt; cuối 2/2 đạt. Với A15: 18/18 đạt. Hash và phép tính coverage chạy từ biểu thức shader kiểm biên AA, nhiều màu lát và mặt đứng; pixel TIER3 đo thực trên cùng cảnh/camera: ROI lát `[130,250,380,70]` (26.600 pixel) và cỏ `[240,170,160,20]` (3.200 pixel) trùng byte với màu đá cũ. Tương phản trung vị 480 mẫu tăng 1,0585:1→1,5334:1. Không suy ngưỡng E8 khi thiếu spec gốc; chi tiết và mọi mẫu nằm `kerb_metrics.json`, `quality/kerb_samples.json`.
+Test E8 bó đá: bản nhập 1 đạt/1 trượt; cuối 2/2 đạt. Với A15: 18/18 đạt. Hash và phép tính coverage chạy từ biểu thức shader kiểm biên AA, nhiều màu lát và mặt đứng; pixel TIER3 đo thực trên cùng cảnh/camera: ROI lát `[130,250,380,70]` (26.600 pixel) và cỏ `[240,170,160,20]` (3.200 pixel) trùng byte với màu đá cũ. Tương phản trung vị 480 mẫu tăng 1,0585:1→1,5334:1 với màu 0.62 (quá sáng, vượt trần 0.45 của spec E8); vòng sửa hạ màu bó xuống vec3(0.450, 0.435, 0.400) (ước tính trung vị ≈1,3, chưa đo lại bằng ảnh). Không suy ngưỡng E8 khi thiếu spec gốc; chi tiết và mọi mẫu nằm `kerb_metrics.json`, `quality/kerb_samples.json`.
 
 ## Item 3 — giữ Android tier của E8
 
@@ -92,4 +92,4 @@ Commit từng item ngay sau test riêng: `24f318a` — “E8: làm rõ bó đá 
 
 Phần mã item1/2 đã hoàn thành, test mới đỏ/xanh thực trên bản nhập, ngân sách/calls đạt, item3 nguyên byte. Tuy nhiên **chưa đủ chứng cứ GO toàn E8**: thiếu đặc tả gốc để xác nhận camera/ROI/visual bar và allowed-files nguyên văn; không có object3c347219 để chạy đối chứng bắt buộc; J5 không chạy được do thiếu audit fixture; năm lượt TIER3 còn lỗi asset đã ghi. Không biến DOM shim thành kết quả Node trực tiếp, không waive các gate thiếu và không nhận reduced gate là full suite. Host cần chạy test mới/tier trên 3c347219, J5 với fixture đầy đủ, full suite và xác nhận ảnh theo spec gốc; không có phần triển khai mã chủ động bỏ dở trong lượt này.
 
-STATUS: NO-GO
+STATUS: CODE XONG item 1-2 (vòng sửa: màu bó hạ về ≤0.45); cổng host (full suite, j5 có fixture, tier) do Claude chạy

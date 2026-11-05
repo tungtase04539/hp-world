@@ -178,7 +178,7 @@ float grassAA = max(fwidth(grassD), 0.0001);
 vec3 grassStone = vec3(0.305, 0.292, 0.262);
 ${path ? `// Chỉ bó đá 18 cm trên mặt lát; giữ nguyên màu và vân gạch ngoài vùng AA của bó.
 // E8: đá sáng trung tính (linear RGB), tách khỏi màu đá của slab cỏ.
-vec3 grassKerbStone = vec3(0.620, 0.600, 0.550);
+vec3 grassKerbStone = vec3(0.450, 0.435, 0.400);
 float grassKerb = (1.0 - smoothstep(0.18 - grassAA, 0.18 + grassAA, grassD)) * vGrassTop;
 diffuseColor.rgb = mix(diffuseColor.rgb, grassKerbStone, grassKerb);` : `// Cỏ bớt bão hoà 12%; bó vỉa 18 cm trên slab cao 12 cm có sẵn.
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))), 0.12);

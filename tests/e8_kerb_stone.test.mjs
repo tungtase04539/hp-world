@@ -26,7 +26,7 @@ test('E8: bó đá sáng riêng trên path, chỉ một mix trong 18 cm + AA', (
   const stone = fragment.match(/vec3 grassKerbStone = vec3\(([\d., ]+)\);/);
   assert.ok(stone, 'path phải có màu grassKerbStone riêng, không dùng đá tối của slab cỏ');
   const rgb = stone[1].split(',').map(Number);
-  assert.ok(rgb.every(c => Number.isFinite(c) && c > .305 && c < 1));
+  assert.ok(rgb.every(c => Number.isFinite(c) && c > .305 && c <= .45));
   assert.ok(Math.max(...rgb) - Math.min(...rgb) < .1, 'đá sáng trung tính, không ngả xanh cỏ');
   assert.deepEqual(fragment.match(/diffuseColor\.rgb\s*=[^;]+;/g), ['diffuseColor.rgb = mix(diffuseColor.rgb, grassKerbStone, grassKerb);']);
   assert.match(fragment, /grassAA = max\(fwidth\(grassD\), 0\.0001\)/);
