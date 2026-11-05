@@ -6,7 +6,8 @@
     "content/v2/tasks/viec_pho_K2.json",
     "content/v2/tasks/viec_pho_K3.json",
     "content/v2/tasks/viec_pho_K4.json",
-    "content/v2/tasks/viec_pho_K5.json"
+    "content/v2/tasks/viec_pho_K5.json",
+    "content/v2/tasks/viec_pho_K6.json"
   ],
   "lines": [
     {
@@ -1723,6 +1724,314 @@
       "vi": "Ảnh đủ rõ, ông biết chỗ đặt khay nhỏ rồi.",
       "en": "The picture is clear. I know where to put the small tray now.",
       "estSec": 2.7,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K6_01.o1",
+      "file": "content/v2/tasks/viec_pho_K6.json",
+      "speaker": "n58_co_bich",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "vi": "Cháu báo bác Bảy cô đã cập nhật bảng ca nhé.",
+      "en": "Please tell Bảy that I have updated the shift board.",
+      "estSec": 2.9,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K6_01.o2",
+      "file": "content/v2/tasks/viec_pho_K6.json",
+      "speaker": "n58_co_bich",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "vi": "Chỉ nhắn tình trạng bảng, không mang thông tin riêng ra ngoài.",
+      "en": "Just pass on the update; do not take private information outside.",
+      "estSec": 4.1,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K6_01.p1",
+      "file": "content/v2/tasks/viec_pho_K6.json",
+      "speaker": "n58_co_bich",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "vi": "Gặp bác ở cổng cảng thì nói bảng mới đã sẵn sàng.",
+      "en": "When you meet him at the port gate, say the new board is ready.",
+      "estSec": 3.3,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K6_01.d1",
+      "file": "content/v2/tasks/viec_pho_K6.json",
+      "speaker": "n58_co_bich",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "vi": "Bác Bảy nhận tin rồi, cô cảm ơn cháu.",
+      "en": "Bảy has the message. Thank you.",
+      "estSec": 2.5,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K6_02.o1",
+      "file": "content/v2/tasks/viec_pho_K6.json",
+      "speaker": "n58_co_bich",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "vi": "Cháu chụp lối vào khu chờ để cô xem có thông không.",
+      "en": "Could you photograph the waiting-area entrance so I can check it is clear?",
+      "estSec": 3.4,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K6_02.o2",
+      "file": "content/v2/tasks/viec_pho_K6.json",
+      "speaker": "n58_co_bich",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "vi": "Chỉ đứng ở khu được phép, không chụp giấy tờ hay người.",
+      "en": "Stay in the permitted area and do not photograph people or documents.",
+      "estSec": 3.7,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K6_02.p1",
+      "file": "content/v2/tasks/viec_pho_K6.json",
+      "speaker": "n58_co_bich",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "vi": "Đừng bước vào đường xe, giữ khoảng an toàn.",
+      "en": "Stay out of the vehicle lane and keep a safe distance.",
+      "estSec": 2.9,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K6_02.d1",
+      "file": "content/v2/tasks/viec_pho_K6.json",
+      "speaker": "n58_co_bich",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "vi": "Cô nhìn rõ lối rồi, cảm ơn cháu báo giúp.",
+      "en": "I can see the entrance clearly now. Thank you.",
+      "estSec": 2.7,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K6_03.o1",
+      "file": "content/v2/tasks/viec_pho_K6.json",
+      "speaker": "n51_chu_thang",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "vi": "Vào ca bốc xếp học việc với tổ chú nhé.",
+      "en": "Join my team for an apprentice loading shift.",
+      "estSec": 2.6,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K6_03.o2",
+      "file": "content/v2/tasks/viec_pho_K6.json",
+      "speaker": "n51_chu_thang",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "vi": "Mũ, găng và hướng dẫn đều có sẵn tại ca.",
+      "en": "The shift provides a helmet, gloves and safety instructions.",
+      "estSec": 2.7,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K6_03.p1",
+      "file": "content/v2/tasks/viec_pho_K6.json",
+      "speaker": "n51_chu_thang",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "vi": "Không đứng dưới hàng nâng; nghe tín hiệu của tổ.",
+      "en": "Never stand under a lifted load. Follow the team’s signals.",
+      "estSec": 3.2,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K6_03.d1",
+      "file": "content/v2/tasks/viec_pho_K6.json",
+      "speaker": "n51_chu_thang",
+      "voiceRole": "m_middle",
+      "emotion": "proud",
+      "vi": "Ca xong an toàn, làm tốt lắm.",
+      "en": "The shift ended safely. Well done.",
+      "estSec": 1.9,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K6_04.o1",
+      "file": "content/v2/tasks/viec_pho_K6.json",
+      "speaker": "n52_bac_bay",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Cháu nhắn chị Duyên bác đã để khay rỗng ở chỗ nhận.",
+      "en": "Please tell Duyên I left the empty tray at the collection point.",
+      "estSec": 3.4,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K6_04.o2",
+      "file": "content/v2/tasks/viec_pho_K6.json",
+      "speaker": "n52_bac_bay",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Đi theo lối dành cho người, đừng cắt qua đường xe hàng.",
+      "en": "Use the pedestrian route; do not cross the cargo-vehicle lane.",
+      "estSec": 3.7,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K6_04.p1",
+      "file": "content/v2/tasks/viec_pho_K6.json",
+      "speaker": "n52_bac_bay",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Gặp chị Duyên ở bếp ca thì chuyển lời hộ bác.",
+      "en": "Please pass the message to Duyên at the shift kitchen.",
+      "estSec": 3,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K6_04.d1",
+      "file": "content/v2/tasks/viec_pho_K6.json",
+      "speaker": "n52_bac_bay",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "vi": "Chị ấy nhận được lời rồi, bác cảm ơn cháu.",
+      "en": "She has the message. Thank you.",
+      "estSec": 2.8,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K6_05.o1",
+      "file": "content/v2/tasks/viec_pho_K6.json",
+      "speaker": "n55_anh_vinh",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "vi": "Em chụp giúp anh giá đồ bảo hộ ngoài khu hàn nhé.",
+      "en": "Could you photograph the safety-gear rack outside the welding area?",
+      "estSec": 3.3,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K6_05.o2",
+      "file": "content/v2/tasks/viec_pho_K6.json",
+      "speaker": "n55_anh_vinh",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "vi": "Anh muốn xem còn đủ chỗ treo kính và găng không.",
+      "en": "I want to see whether there is room to hang goggles and gloves.",
+      "estSec": 3.2,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K6_05.p1",
+      "file": "content/v2/tasks/viec_pho_K6.json",
+      "speaker": "n55_anh_vinh",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "vi": "Đứng ngoài vạch an toàn, không nhìn vào hồ quang.",
+      "en": "Stay behind the safety line and do not look at the welding arc.",
+      "estSec": 3.3,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K6_05.d1",
+      "file": "content/v2/tasks/viec_pho_K6.json",
+      "speaker": "n55_anh_vinh",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "vi": "Thấy khoảng trống rồi, anh sẽ xếp đồ sau ca.",
+      "en": "I can see the space now. I will put the gear away after the shift.",
+      "estSec": 2.9,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K6_06.o1",
+      "file": "content/v2/tasks/viec_pho_K6.json",
+      "speaker": "n56_chi_duyen",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "vi": "Em phụ chị một ca chuẩn bị cơm cho tổ nhé.",
+      "en": "Could you help prepare meals for the crew for one shift?",
+      "estSec": 2.8,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K6_06.o2",
+      "file": "content/v2/tasks/viec_pho_K6.json",
+      "speaker": "n56_chi_duyen",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "vi": "Rửa tay và để riêng khay sạch trước khi chia phần.",
+      "en": "Wash your hands and set out clean trays before portioning.",
+      "estSec": 3.3,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K6_06.p1",
+      "file": "content/v2/tasks/viec_pho_K6.json",
+      "speaker": "n56_chi_duyen",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "vi": "Cặp lồng còn nóng, đợi nguội bớt rồi cầm.",
+      "en": "The food carrier is hot. Let it cool a little before handling it.",
+      "estSec": 2.7,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K6_06.d1",
+      "file": "content/v2/tasks/viec_pho_K6.json",
+      "speaker": "n56_chi_duyen",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "vi": "Khay đã sẵn, chị có thời gian dọn nồi gọn lại.",
+      "en": "The trays are ready, so I have time to tidy the pots.",
+      "estSec": 3.1,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K6_07.o1",
+      "file": "content/v2/tasks/viec_pho_K6.json",
+      "speaker": "n59_ong_long",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Cháu chụp mặt sông từ lối công cộng cho ông xem nhé.",
+      "en": "Could you photograph the river from the public path for me?",
+      "estSec": 3.5,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K6_07.o2",
+      "file": "content/v2/tasks/viec_pho_K6.json",
+      "speaker": "n59_ong_long",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Không vào cầu cảng hay khu đang làm hàng.",
+      "en": "Do not enter the quay or the active cargo area.",
+      "estSec": 2.7,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K6_07.p1",
+      "file": "content/v2/tasks/viec_pho_K6.json",
+      "speaker": "n59_ong_long",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Giữ khoảng cách với mép nước và lối xe.",
+      "en": "Keep away from the water’s edge and the vehicle route.",
+      "estSec": 2.6,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K6_07.d1",
+      "file": "content/v2/tasks/viec_pho_K6.json",
+      "speaker": "n59_ong_long",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "vi": "Ánh nước lên đẹp, ông nhớ được buổi ngồi bên bờ.",
+      "en": "The light on the water is lovely. It reminds me of sitting by the bank.",
+      "estSec": 3.2,
       "nl_intentional": []
     }
   ]
