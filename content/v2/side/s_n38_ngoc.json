@@ -1,0 +1,728 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n38_ngoc",
+  "owner": "n38_ngoc",
+  "zone": "K4",
+  "title": {
+    "vi": "Khi nắng chạm mặt sông",
+    "en": "When the Light Reaches the River"
+  },
+  "premise": {
+    "vi": "Ngọc muốn chụp một góc sông Cấm lúc chiều xuống mà vẫn giữ được lối đi cho mọi người.",
+    "en": "Ngọc wants an afternoon photograph of sông Cấm while keeping the path clear for everyone."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n38_ngoc",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n38_ngoc.s1",
+      "title": {
+        "vi": "Góc nhìn từ lối đi",
+        "en": "A View from the Path"
+      },
+      "place": {
+        "zone": "K4",
+        "near": "sông Cấm",
+        "kind": "river"
+      },
+      "hours": {
+        "from": 15,
+        "to": 17
+      },
+      "cast": [
+        "n38_ngoc",
+        "n40_ba_nam"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s1.l01",
+            "vi": "Mình thích lúc ánh chiều chạm xuống mặt sông.",
+            "en": "I like the moment afternoon light reaches the river.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s1.l02",
+            "vi": "Nhưng đứng sát mép nước thì không an toàn.",
+            "en": "But standing close to the water’s edge is not safe.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s1.l03",
+            "vi": "Mình muốn tìm một góc trên lối đi chắc chắn.",
+            "en": "I want to find an angle from a firm path.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s1.l04",
+            "vi": "Bà Năm đang chăm cây gần đây, mình hỏi bà nhé.",
+            "en": "Năm is tending plants nearby. Let us ask her.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s1.l05",
+            "vi": "Chỗ cạnh bồn cây này rộng, cháu đừng giẫm lên luống.",
+            "en": "There is room beside this planter. Please do not step into the bed.",
+            "voiceRole": "f_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n40_ba_nam"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s1.l06",
+            "vi": "Bạn thử chụp từ đó để mình xem đường chân trời.",
+            "en": "Could you take a picture from there so I can see the horizon?",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Mặt sông nhìn cạnh bồn cây",
+              "en": "The river seen beside the planter"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n40_ba_nam"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s1.l07",
+            "vi": "Khung này có mặt nước mà vẫn thấy lối đi.",
+            "en": "This frame includes the water while still showing the path.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s1.l08",
+            "vi": "Mình từng mải nhìn máy mà quên ngó phía sau.",
+            "en": "I once got so focused on the camera that I forgot to check behind me.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s1.l09",
+            "vi": "Trước lúc lùi, cứ quay lại nhìn đường đã.",
+            "en": "Before stepping back, turn around and check the path.",
+            "voiceRole": "f_elder",
+            "emotion": "calm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n40_ba_nam"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s1.l10",
+            "vi": "Vâng, cháu sẽ đứng cố định rồi đổi góc máy.",
+            "en": "I will stay in place and adjust the camera angle instead.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s1.l11",
+            "vi": "Bạn nhận một ca chụp ảnh cùng mình nhé.",
+            "en": "Would you take a photography shift with me?",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s1.l12",
+            "vi": "Mình muốn thử vài khung mà không chụp mặt người lạ.",
+            "en": "I want to try a few frames without photographing strangers’ faces.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n38_ngoc"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n38_ngoc.s2",
+      "title": {
+        "vi": "Tìm ánh sáng vừa đủ",
+        "en": "Finding Enough Light"
+      },
+      "place": {
+        "zone": "K4",
+        "near": "sông Cấm",
+        "kind": "river"
+      },
+      "hours": {
+        "from": 15,
+        "to": 17
+      },
+      "cast": [
+        "n38_ngoc",
+        "n40_ba_nam"
+      ],
+      "playMin": 6,
+      "talkMin": 0.9,
+      "estMin": 6.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s2.l01",
+            "vi": "Mặt nước đang sáng ở khoảng giữa khung.",
+            "en": "The water is bright in the middle of the frame.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s2.l02",
+            "vi": "Mình để bầu trời có chỗ thở, không cần ôm hết bờ.",
+            "en": "I will leave room for the sky instead of trying to fit the entire bank.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s2.l03",
+            "vi": "Bạn cứ làm ca chụp ảnh như bình thường.",
+            "en": "Please take the photography shift as usual.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s2.l04",
+            "vi": "Bà Năm sẽ báo nếu có người cần đi qua chỗ mình đứng.",
+            "en": "Năm will let us know if anyone needs to pass.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s2.l05",
+            "vi": "Có người qua thì mình hạ máy và nhường đường.",
+            "en": "If someone passes, we will lower the cameras and make room.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s2.l06",
+            "vi": "Không phải bức nào cũng cần nắng thật rực.",
+            "en": "Not every picture needs intensely bright sunshine.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "job",
+            "job": "chup_anh",
+            "rank": "hoc_viec"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K4",
+            "near": "sông Cấm"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s2.l07",
+            "vi": "Ảnh của bạn giữ được cả đường phản sáng trên nước.",
+            "en": "Your picture caught the reflection across the water.",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s2.l08",
+            "vi": "Góc này không phải bước lùi ra gần mép bờ.",
+            "en": "This angle did not require stepping back toward the edge.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s2.l09",
+            "vi": "Cây của bà vẫn nguyên, cảm ơn hai cháu.",
+            "en": "My plants are undisturbed. Thank you both.",
+            "voiceRole": "f_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n40_ba_nam"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s2.l10",
+            "vi": "Mình thích có người xem ảnh trước khi chọn.",
+            "en": "I like having someone look at the pictures before I choose.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s2.l11",
+            "vi": "Có tấm trời nhạt, nhưng vệt nước lại rất rõ.",
+            "en": "In one the sky is pale, but the line on the water is clear.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s2.l12",
+            "vi": "Mình xem lại album để chọn tấm giữ cho bản thân nhé.",
+            "en": "Let us look through the album and choose one to keep.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n38_ngoc"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n38_ngoc.s3",
+      "title": {
+        "vi": "Chọn một tấm vừa ý",
+        "en": "Choosing One to Keep"
+      },
+      "place": {
+        "zone": "K4",
+        "near": "sông Cấm",
+        "kind": "river"
+      },
+      "hours": {
+        "from": 15,
+        "to": 17
+      },
+      "cast": [
+        "n38_ngoc"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s3.l01",
+            "vi": "Tấm này có chỗ sáng nhỏ cạnh tán cây.",
+            "en": "This one has a little patch of light beside the tree canopy.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s3.l02",
+            "vi": "Tấm kia thấy mặt sông rộng hơn một chút.",
+            "en": "The other shows a slightly wider stretch of river.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s3.l03",
+            "vi": "Bạn mở album, mình đặt hai ảnh cạnh nhau nhé.",
+            "en": "Open the album and let us put the two images side by side.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s3.l04",
+            "vi": "Bà Năm bảo góc thứ hai vẫn để đủ lối đi.",
+            "en": "Năm says the second angle still leaves enough room on the path.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s3.l05",
+            "vi": "Mình sẽ ghi lại chỗ đứng từ phía lối công cộng.",
+            "en": "I will note where to stand from the public path.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s3.l06",
+            "vi": "Nếu lối thay đổi thì lần sau mình tìm lại, không cố đứng đúng chỗ.",
+            "en": "If the path changes, I will look again rather than insist on the same spot.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 4.4,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "anh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n38_ngoc"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K4",
+            "near": "sông Cấm"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s3.l07",
+            "vi": "Mình chọn tấm có khoảng trời rộng này.",
+            "en": "I choose the one with more room for the sky.",
+            "voiceRole": "f_young",
+            "emotion": "cheerful",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s3.l08",
+            "vi": "Lần sau mình sẽ kiểm tra lối phía sau trước khi giơ máy.",
+            "en": "Next time I will check the path behind me before raising the camera.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s3.l09",
+            "vi": "Bà Năm còn muốn xem ảnh cạnh bồn cây nữa.",
+            "en": "Năm would also like to see the photograph by the planter.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s3.l10",
+            "vi": "Mình chỉ đưa ảnh không có mặt người lạ.",
+            "en": "I will show her only pictures without strangers’ faces.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n38_ngoc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n38_ngoc.s3.l11",
+            "vi": "Cảm ơn bạn đã tìm góc sông cùng mình.",
+            "en": "Thank you for finding this view of the river with me.",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n38_ngoc"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n38_ngoc",
+        "delta": 10
+      }
+    ]
+  },
+  "estMin": 14.6,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1557,
+    "estSec": 103.8,
+    "writtenBy": "G13c"
+  }
+}
