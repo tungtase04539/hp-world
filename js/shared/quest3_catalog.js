@@ -5,7 +5,7 @@ export const JOB_IDS = Object.freeze(['shipper', 'xeom', 'taxi', 'quancoc', 'gui
 export const STARTER_ITEMS = Object.freeze(['starter_jacket', 'starter_helmet', 'starter_bag', 'starter_ticket']);
 export const TUTORIAL_IDS = Object.freeze(Array.from({ length: 14 }, (_, i) => `T${i}`));
 export const QUEST_KINDS = Object.freeze(['tutorial', 'main', 'side', 'daily', 'weekly', 'job', 'season', 'achievement', 'collection']);
-export const STEP_KINDS = Object.freeze(['goto', 'talk', 'deliver', 'collect', 'ride', 'photo', 'wait', 'interact', 'consume', 'emote', 'sit', 'job', 'choice', 'quiz', 'intro', 'stamp', 'fact', 'postcard', 'event']);
+export const STEP_KINDS = Object.freeze(['goto', 'talk', 'deliver', 'collect', 'ride', 'photo', 'wait', 'interact', 'consume', 'emote', 'sit', 'job', 'choice', 'quiz', 'intro', 'stamp', 'fact', 'postcard', 'event', 'job_rank', 'own', 'buy', 'npc_level', 'quality_streak', 'v2_bus']);
 export const QUEST_STATUSES = Object.freeze(['draft', 'reviewed', 'live', 'retired']);
 export const PROGRESS_STATUSES = Object.freeze(['locked', 'active', 'done', 'claimed', 'skipped']);
 export const REPEAT_MODES = Object.freeze(['once', 'daily', 'weekly', 'cooldown']);

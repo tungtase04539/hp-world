@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "owner": "G18",
+  "schema": {
+    "rows": "array of origin narrative metadata; economy owns groups, money and XP"
+  },
+  "rows": [
+    {
+      "id": "sinh_vien",
+      "mentor": "n08_minh",
+      "startZone": "K1",
+      "startPlace": {
+        "vi": "Nhà hát – Quán hoa",
+        "en": "Nhà hát – Quán hoa"
+      },
+      "suggestedJobs": [
+        "huong_dan",
+        "chup_anh"
+      ],
+      "hook": {
+        "vi": "Năm cuối, máy ảnh cũ và cả thành phố để khám phá.",
+        "en": "An old camera and a whole city to discover."
+      },
+      "knownNpcs": [
+        "n80_khoa",
+        "n06_anh_phuc",
+        "n03_bac_truc"
+      ],
+      "items": [
+        {
+          "id": "origin.camera_old",
+          "count": 1
+        }
+      ],
+      "chapter": "ch0_sinh_vien"
+    },
+    {
+      "id": "dan_chai",
+      "mentor": "n22_chu_loc",
+      "startZone": "K3",
+      "startPlace": {
+        "vi": "Tam Bạc – Chợ Sắt",
+        "en": "Tam Bạc – Chợ Sắt"
+      },
+      "suggestedJobs": [
+        "ngu_dan_song"
+      ],
+      "hook": {
+        "vi": "Lớn lên bên sông Tam Bạc, quen nước quen gió.",
+        "en": "At home with the river and its changing winds."
+      },
+      "knownNpcs": [
+        "n33_co_hoa",
+        "n31_bac_hai",
+        "n25_bao"
+      ],
+      "items": [
+        {
+          "id": "origin.bamboo_rod",
+          "count": 1
+        },
+        {
+          "id": "origin.bait",
+          "count": 10
+        }
+      ],
+      "chapter": "ch0_dan_chai"
+    },
+    {
+      "id": "van_phong",
+      "mentor": "n12_chi_hong",
+      "startZone": "K2",
+      "startPlace": {
+        "vi": "Phố cổ Hoàng Văn Thụ",
+        "en": "Phố cổ Hoàng Văn Thụ"
+      },
+      "suggestedJobs": [
+        "ban_hang_cho",
+        "ca_phe"
+      ],
+      "hook": {
+        "vi": "Bỏ bàn giấy, muốn tự làm một thứ của riêng mình.",
+        "en": "Leaving the desk to build something of your own."
+      },
+      "knownNpcs": [
+        "n13_anh_quang",
+        "n20_ba_quynh",
+        "n17_chi_lan"
+      ],
+      "items": [
+        {
+          "id": "origin.bicycle",
+          "count": 1
+        }
+      ],
+      "chapter": "ch0_van_phong"
+    },
+    {
+      "id": "tho_cang",
+      "mentor": "n51_chu_thang",
+      "startZone": "K6",
+      "startPlace": {
+        "vi": "Cảng Hoàng Diệu",
+        "en": "Cảng Hoàng Diệu"
+      },
+      "suggestedJobs": [
+        "boc_xep"
+      ],
+      "hook": {
+        "vi": "Đôi tay quen hàng nặng, tai quen còi tàu.",
+        "en": "Hands used to heavy work and ears tuned to ships."
+      },
+      "knownNpcs": [
+        "n53_anh_manh",
+        "n56_chi_duyen",
+        "n52_bac_bay"
+      ],
+      "items": [
+        {
+          "id": "origin.hardhat_gloves",
+          "count": 1
+        }
+      ],
+      "chapter": "ch0_tho_cang"
+    },
+    {
+      "id": "bep_que",
+      "mentor": "n09_co_nu",
+      "startZone": "K1",
+      "startPlace": {
+        "vi": "Nhà hát – Quán hoa",
+        "en": "Nhà hát – Quán hoa"
+      },
+      "suggestedJobs": [
+        "phu_bep",
+        "banh_da_cua"
+      ],
+      "hook": {
+        "vi": "Mang theo con dao bếp và công thức của mẹ.",
+        "en": "A kitchen knife and recipes from home."
+      },
+      "knownNpcs": [
+        "n05_co_ba",
+        "n28_chi_nga",
+        "n61_co_kim"
+      ],
+      "items": [
+        {
+          "id": "origin.knife_roll",
+          "count": 1
+        }
+      ],
+      "chapter": "ch0_bep_que"
+    },
+    {
+      "id": "tai_xe",
+      "mentor": "n44_chu_lam",
+      "startZone": "K5",
+      "startPlace": {
+        "vi": "Ga – Lương Khánh Thiện",
+        "en": "Ga – Lương Khánh Thiện"
+      },
+      "suggestedJobs": [
+        "xe_om",
+        "giao_hang"
+      ],
+      "hook": {
+        "vi": "Thuộc đường hơn thuộc tên phố.",
+        "en": "You know the turns before you know the street names."
+      },
+      "knownNpcs": [
+        "n43_chi_binh",
+        "n42_anh_hien",
+        "n45_anh_dat"
+      ],
+      "items": [
+        {
+          "id": "origin.rental_motorbike_3d",
+          "count": 1
+        }
+      ],
+      "chapter": "ch0_tai_xe"
+    }
+  ]
+}
