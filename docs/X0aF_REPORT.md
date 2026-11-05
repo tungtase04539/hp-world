@@ -362,4 +362,12 @@ Source fence xác nhận runtime/API/hook/test/vendor/QA không đổi so input;
 
 **Giữ PARTIAL**: không có ảnh r160 gốc/ancestor độc lập để xác nhận phép đối chứng gốc; 3 raw outlier,4 gateFAIL do camera và diag thiếu herokit keep vẫn giữ nguyên. Tour đủ ảnh nhưng6góc không rõ địa danh, chưa đạt visual toàn bộ. CPU/lite không thay cho real-GPU absolutes. Không sửa lại trạng thái hoặc số đếm của whole-suite lịch sử.
 
+### Theo dõi X0aFFUFU (05/11/2026)
+
+Diag exit1 vì thiếu committed `audit/herokit_keep_v1.json` là **lỗi nền có sẵn trước X0aF**, đã ghi ở baseline trong `docs/X0a_REPORT.md` và `docs/gfx/X0a_HANDOFF.md`; vẫn giữ exit1. Sáu tour view id chưa rõ là **market, port, thcsnq, thcstp, rap78, bvviettiep**. Không dùng các góc đó làm visual acceptance; chỉ re-aim nếu host dùng tour làm bằng chứng hình ảnh.
+
+Lượt đo/QA tiếp theo được ghi riêng tại `docs/X0aFFUFU_REPORT.md`; `docs/gfx/X0aFFUFU_HANDOFF.md` và `tools/qa/gfx/x0a_pairs.mjs` chuẩn bị đo first parent X0a thật trên host dưới gpulock. Ma trận96cặp và phone trên đây vẫn là kết quả lịch sử protocolX0aF-2/r160 tái dựng, phone vẫn **raw-only** vì chưa có noise cùng protocol/ẩn NPC; không đổi số hoặc gán lại PASS bằng ảnh của protocol mới.
+
+X0aFFUFU đã đo noise mới cùng r186/r186: **4/4lake T1/T3×10h/21h và1/1phone844×390/NPCẩn đềuΔEmean/p95=0/0**, cùng camera/projection. Nguồn drift là gravity vẫn chạy khi perfstatic và camera nội suy; protocolQA mới khóa pose/projection, giữ số trước/sau. Đây là noise calibration CPU của protocolX0aFFUFU-3; real r160/GPU vẫn **NOT RUN**, không thay kết luận96cặp ở trên. Manifest mới: `docs/gfx/X0aFFUFU_measurements.json`.
+
 STATUS: PARTIAL
