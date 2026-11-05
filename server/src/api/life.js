@@ -3,9 +3,10 @@ import { httpError } from '../http/router.js';
 import { isUuid } from '../chat/util.js';
 import { createKeyedLimiter } from '../game/ratelimit.js';
 import { BENCHES } from '../../../js/shared/benches.js';
+import { vnHour } from '../../../js/game_time.js';
 export function register(app) {
   const limiter=createKeyedLimiter({rate:4,burst:12,max:20000});
-  const life=createLife({db:app.db,now:Date.now,tournaments:()=>app.has('clubs')?app.get('clubs').tournaments:null,seated:(id,point)=>{
+  const life=createLife({db:app.db,now:Date.now,hour:()=>app.has('v2bus')?app.get('worldclock').gameHour(app.nowMs()):vnHour(Date.now()),tournaments:()=>app.has('clubs')?app.get('clubs').tournaments:null,seated:(id,point)=>{
     const s=app.get('sessions').byAccount.get(id),seat=app.get('benches').seatOf(s);return seat&&BENCHES[seat.i]?.id===point;
   },position:id=>{
     const s=app.get('sessions').byAccount.get(id);
