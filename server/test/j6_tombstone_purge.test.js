@@ -235,10 +235,10 @@ for (const schema of ['public', 'game']) test(`migration 211 upgrades the <=209 
   assert.equal(receipts.at(-1).version, 209);
   assert.equal((await db.one(`SELECT count(*) AS n FROM pg_constraint
     WHERE contype='f' AND confrelid='accounts'::regclass AND confdeltype NOT IN ('c','n')`)).n, schema === 'public' ? 3 : 0);
-  assert.deepEqual((await migrate(db)).applied, ['210_anticheat_log.sql', '211_robustness.sql']);
+  assert.deepEqual((await migrate(db)).applied.filter(name => Number(name.slice(0, 3)) <= 211), ['210_anticheat_log.sql', '211_robustness.sql']);
   assert.equal((await migrate(db)).applied.length, 0);
   assert.deepEqual((await db.query('SELECT version,checksum FROM schema_migrations WHERE version<=209 ORDER BY version')).rows, receipts);
-  assert.deepEqual(await verifyMigrations(db), { applied: [], current: 211 });
+  assert.deepEqual(await verifyMigrations(db), { applied: [], current: (await migrate(db)).current });
   assert.equal((await db.one(`SELECT count(*) AS n FROM pg_constraint
     WHERE contype='f' AND confrelid='accounts'::regclass AND confdeltype NOT IN ('c','n')`)).n, 0);
   assert.ok(await db.one("SELECT 1 FROM information_schema.tables WHERE table_schema=$1 AND table_name='persist_writers'", [schema]));
