@@ -1,0 +1,100 @@
+/* D5 T-WHEEL-LEVER; all text is HTML/canvas and every action has a word. */
+.pc-port.pc-pilot { --pilot-bottom-inset:max(0px,calc(var(--pc-port-safe-bottom) - 12px),env(safe-area-inset-bottom,0px)); }
+.pc-port.pc-pilot .pc-port-body { position:absolute; inset:0; height:auto; pointer-events:none; }
+.pc-port.pc-pilot .pc-port-stage { background:var(--pc-port-stage,#3b5862); }
+.pc-port.pc-pilot .pc-port-stage>canvas:not(.pc-pilot-map) { position:absolute; inset:0; width:100%; height:100%; }
+.pc-port.pc-pilot .pc-port-header,.pc-port.pc-pilot h2,.pc-port.pc-pilot footer { position:relative; z-index:4; }
+.pc-port.pc-pilot .pc-port-step { top:22px; z-index:4; padding:6px 10px; border-radius:16px; background:var(--pc-port-surface); max-width:42%; text-align:center; }
+.pc-port.pc-pilot .pc-port-controls { inset:0; display:block; pointer-events:none; }
+.pc-port.pc-pilot .pc-pilot-console { position:absolute; inset:0; bottom:var(--pilot-bottom-inset); }
+.pc-port.pc-pilot .pc-pilot-console>* { pointer-events:auto; }
+.pc-port.pc-pilot button,.pc-port.pc-pilot input { box-sizing:border-box; font:inherit; }
+.pc-port.pc-pilot button { min-width:48px; min-height:48px; border:2px solid var(--pc-port-line); border-radius:14px; background:var(--pc-port-surface); color:var(--pc-port-ink); padding:8px 12px; touch-action:manipulation; }
+.pc-port.pc-pilot button:focus-visible,.pc-port.pc-pilot input:focus-visible { outline:3px solid var(--sun,#d49b27); outline-offset:3px; }
+.pc-port.pc-pilot button:disabled { opacity:.65; cursor:default; }
+.pc-port.pc-pilot .pc-pilot-secondary { min-width:44px; min-height:44px; }
+.pc-port.pc-pilot .pc-pilot-status { position:absolute; top:112px; left:12px; margin:0; padding:6px 10px; max-width:calc(100% - 224px); background:var(--pc-port-surface); color:var(--pc-port-ink); border-radius:8px; font-size:13px; }
+.pc-port.pc-pilot .pc-port-gauges { top:160px; right:24px; width:220px; padding:8px; box-sizing:border-box; background:var(--pc-port-surface); border-radius:14px; }
+.pc-port.pc-pilot .pc-pilot-readout { white-space:pre-line; font-variant-numeric:tabular-nums; font-size:13px; line-height:1.5; }
+.pc-port.pc-pilot .pc-pilot-map { display:block; width:100%; height:140px; border-radius:8px; }
+.pc-port.pc-pilot .pc-pilot-map[data-kind="radar"] { border-radius:50%; }
+.pc-port.pc-pilot[data-radar="true"] .pc-port-gauges { top:96px; width:236px; }
+.pc-port.pc-pilot .pc-pilot-map[data-kind="radar"] { width:220px; height:220px; }
+.pc-port.pc-pilot[data-map="expanded"] .pc-pilot-map { height:220px; }
+.pc-port.pc-pilot .pc-pilot-range { position:absolute; display:flex; flex-direction:column; gap:8px; padding:10px; box-sizing:border-box; background:var(--pc-port-surface); border-radius:14px; color:var(--pc-port-ink); }
+.pc-port.pc-pilot .pc-pilot-range input { min-height:48px; min-width:44px; width:100%; accent-color:var(--teal,#1b7a80); touch-action:none; }
+.pc-port.pc-pilot .pc-pilot-rudder { left:24px; bottom:48px; width:230px; height:88px; box-sizing:border-box; gap:2px; }
+.pc-port.pc-pilot .pc-pilot-telegraph { right:24px; bottom:100px; width:80px; height:200px; box-sizing:border-box; }
+.pc-port.pc-pilot .pc-pilot-telegraph input { writing-mode:vertical-lr; direction:rtl; width:48px; height:136px; }
+.pc-port.pc-pilot [data-pilot-action="centre"] { position:absolute; left:270px; bottom:56px; }
+.pc-port.pc-pilot [data-pilot-action="camera"] { position:absolute; right:114px; bottom:48px; }
+.pc-port.pc-pilot [data-pilot-action="map"] { position:absolute; right:114px; bottom:104px; }
+.pc-port.pc-pilot [data-pilot-action="radio_open"] { position:absolute; right:114px; bottom:160px; }
+.pc-port.pc-pilot [data-pilot-action="tug_port"] { position:absolute; left:24px; bottom:148px; }
+.pc-port.pc-pilot [data-pilot-action="tug_stbd"] { position:absolute; left:182px; bottom:148px; }
+.pc-port.pc-pilot [data-pilot-action="board"],.pc-port.pc-pilot [data-pilot-action="bridge"],.pc-port.pc-pilot [data-pilot-action="finish"] { position:absolute; left:50%; bottom:48px; transform:translateX(-50%); }
+.pc-port.pc-pilot .pc-pilot-prompt { position:absolute; left:24px; top:158px; width:min(420px,55%); margin:0; padding:8px; background:var(--pc-port-surface); border-radius:10px; }
+.pc-port.pc-pilot .pc-pilot-radio,.pc-port.pc-pilot .pc-pilot-buoy-choices { position:absolute; left:24px; top:210px; width:min(430px,55%); display:grid; gap:8px; }
+.pc-port.pc-pilot .pc-pilot-ladder-ring { position:absolute; left:50%; top:62%; transform:translateX(-50%); width:160px; height:160px; display:grid; place-items:center; text-align:center; border:8px double var(--sun,#e8b13a); border-radius:50%; background:transparent; white-space:nowrap; color:#fff; text-shadow:0 1px 3px #10252f; box-shadow:0 0 0 calc((1 - var(--pilot-ring,0)) * 28px) #e8b13a55; }
+.pc-port.pc-pilot .pc-port-hint { display:none; }
+.pc-port.pc-pilot .pc-pilot-tug_x { left:24px; bottom:56px; width:180px; }
+.pc-port.pc-pilot .pc-pilot-tug_z { left:220px; bottom:56px; width:180px; }
+.pc-port.pc-pilot .pc-pilot-force { right:24px; bottom:56px; width:180px; }
+.pc-port.pc-pilot [data-pilot-action="order"] { position:absolute; left:50%; bottom:170px; transform:translateX(-50%); }
+.pc-port.pc-pilot[data-role="tau_keo"] [data-pilot-action="camera"] { right:254px; bottom:170px; }
+.pc-port.pc-pilot[data-role="tau_keo"] [data-pilot-action="map"] { right:254px; bottom:226px; }
+.pc-port.pc-pilot [hidden] { display:none!important; }
+.pc-port.pc-pilot[data-layout="port"] .pc-port-step { top:58px; left:50%; padding:5px; max-width:160px; font-size:13px; }
+.pc-port.pc-pilot[data-layout="port"] .pc-pilot-status { top:112px; max-width:calc(100% - 24px); }
+.pc-port.pc-pilot[data-layout="port"] .pc-port-gauges { top:auto; bottom:calc(316px + var(--pilot-bottom-inset)); left:12px; right:12px; width:auto; min-height:52px; display:flex; gap:8px; }
+.pc-port.pc-pilot[data-layout="port"] .pc-pilot-map { width:112px; height:80px; flex:none; }
+.pc-port.pc-pilot[data-layout="port"] .pc-pilot-readout { font-size:12px; }
+.pc-port.pc-pilot[data-layout="port"][data-radar="true"] .pc-port-gauges { top:auto; bottom:calc(324px + var(--pilot-bottom-inset)); width:auto; }
+.pc-port.pc-pilot[data-layout="port"] .pc-pilot-map[data-kind="radar"] { width:160px; height:160px; }
+.pc-port.pc-pilot[data-layout="port"][data-radio-active="true"] .pc-port-gauges { visibility:hidden; }
+.pc-port.pc-pilot[data-layout="port"] .pc-pilot-rudder { left:24px; bottom:60px; }
+.pc-port.pc-pilot[data-layout="port"] .pc-pilot-telegraph { right:20px; bottom:104px; width:64px; }
+.pc-port.pc-pilot[data-layout="port"] [data-pilot-action="centre"] { left:24px; bottom:8px; padding:4px; }
+.pc-port.pc-pilot[data-layout="port"] [data-pilot-action="camera"] { right:18px; bottom:22px; width:60px; font-size:12px; padding:4px; }
+.pc-port.pc-pilot[data-layout="port"] [data-pilot-action="radio_open"] { right:86px; bottom:22px; width:68px; font-size:12px; padding:4px; }
+.pc-port.pc-pilot[data-layout="port"] [data-pilot-action="map"] { left:24px; bottom:164px; font-size:12px; padding:4px; }
+.pc-port.pc-pilot[data-layout="port"] [data-pilot-action="tug_port"] { left:24px; bottom:220px; font-size:12px; }
+.pc-port.pc-pilot[data-layout="port"] [data-pilot-action="tug_stbd"] { left:166px; bottom:220px; font-size:12px; }
+.pc-port.pc-pilot[data-layout="port"] .pc-pilot-prompt { top:156px; left:12px; width:calc(100% - 40px); }
+.pc-port.pc-pilot[data-layout="port"] .pc-pilot-radio,.pc-port.pc-pilot[data-layout="port"] .pc-pilot-buoy-choices { top:208px; left:12px; width:calc(100% - 24px); }
+.pc-port.pc-pilot[data-layout="port"] .pc-pilot-ladder-ring { top:52%; }
+.pc-port.pc-pilot[data-layout="port"] .pc-pilot-tug_x { left:12px; bottom:110px; width:152px; }
+.pc-port.pc-pilot[data-layout="port"] .pc-pilot-tug_z { left:188px; bottom:110px; width:152px; }
+.pc-port.pc-pilot[data-layout="port"] .pc-pilot-force { left:12px; bottom:8px; width:176px; }
+.pc-port.pc-pilot[data-layout="port"] [data-pilot-action="order"] { bottom:220px; }
+.pc-port.pc-pilot[data-layout="port"][data-role="tau_keo"] [data-pilot-action="map"] { left:auto; right:86px; bottom:22px; width:80px; }
+.pc-port.pc-pilot[data-layout="port"][data-role="tau_keo"] [data-pilot-action="camera"] { right:18px; bottom:22px; }
+.pc-port.pc-pilot[data-layout="land"] .pc-port-step { top:10px; }
+.pc-port.pc-pilot[data-layout="land"] .pc-pilot-status { top:104px; max-width:200px; font-size:12px; }
+.pc-port.pc-pilot[data-layout="land"] .pc-port-gauges { top:70px; right:12px; width:132px; padding:4px; }
+.pc-port.pc-pilot[data-layout="land"] .pc-pilot-map { height:40px; }
+.pc-port.pc-pilot[data-layout="land"] .pc-pilot-readout { font-size:10px; line-height:1.2; }
+.pc-port.pc-pilot[data-layout="land"][data-radar="true"] .pc-port-gauges { top:70px; right:104px; width:176px; }
+.pc-port.pc-pilot[data-layout="land"] .pc-pilot-map[data-kind="radar"] { width:160px; height:160px; }
+.pc-port.pc-pilot[data-layout="land"][data-radar="true"] .pc-pilot-readout { position:absolute; right:184px; top:8px; width:132px; padding:6px; background:var(--pc-port-surface); border-radius:8px; }
+.pc-port.pc-pilot[data-layout="land"][data-radar="true"] .pc-port-feedback { left:45%; top:44%; }
+.pc-port.pc-pilot[data-layout="land"][data-radio-active="true"] .pc-port-gauges { visibility:hidden; }
+.pc-port.pc-pilot[data-layout="land"] .pc-pilot-rudder { left:24px; bottom:32px; width:260px; }
+.pc-port.pc-pilot[data-layout="land"] .pc-pilot-telegraph { right:16px; bottom:14px; height:190px; width:64px; }
+.pc-port.pc-pilot[data-layout="land"] [data-pilot-action="centre"] { left:300px; bottom:40px; }
+.pc-port.pc-pilot[data-layout="land"] [data-pilot-action="camera"] { right:96px; bottom:14px; font-size:12px; }
+.pc-port.pc-pilot[data-layout="land"] [data-pilot-action="map"] { right:96px; bottom:66px; font-size:12px; }
+.pc-port.pc-pilot[data-layout="land"] [data-pilot-action="radio_open"] { right:96px; bottom:118px; font-size:12px; }
+.pc-port.pc-pilot[data-layout="land"] [data-pilot-action="tug_port"] { left:24px; bottom:132px; }
+.pc-port.pc-pilot[data-layout="land"] [data-pilot-action="tug_stbd"] { left:182px; bottom:132px; }
+.pc-port.pc-pilot[data-layout="land"] .pc-pilot-prompt { top:56px; left:244px; width:390px; font-size:13px; }
+.pc-port.pc-pilot[data-layout="land"] .pc-pilot-radio,.pc-port.pc-pilot[data-layout="land"] .pc-pilot-buoy-choices { top:102px; left:244px; width:390px; }
+.pc-port.pc-pilot[data-layout="land"] .pc-pilot-radio button { font-size:12px; padding:4px; }
+.pc-port.pc-pilot[data-layout="land"] .pc-pilot-ladder-ring { top:110px; width:100px; height:100px; font-size:13px; }
+.pc-port.pc-pilot[data-layout="land"] .pc-pilot-tug_x { left:16px; bottom:16px; width:176px; }
+.pc-port.pc-pilot[data-layout="land"] .pc-pilot-tug_z { left:212px; bottom:16px; width:176px; }
+.pc-port.pc-pilot[data-layout="land"] .pc-pilot-force { right:16px; bottom:16px; width:176px; }
+.pc-port.pc-pilot[data-layout="land"][data-role="tau_keo"] .pc-port-gauges { top:108px; left:12px; right:auto; width:176px; }
+.pc-port.pc-pilot[data-layout="land"][data-role="tau_keo"] [data-pilot-action="camera"] { right:16px; bottom:152px; }
+.pc-port.pc-pilot[data-layout="land"][data-role="tau_keo"] [data-pilot-action="map"] { right:16px; bottom:208px; }
+.pc-port.pc-pilot[data-motion="reduced"] .pc-pilot-ladder-ring { box-shadow:none; }
