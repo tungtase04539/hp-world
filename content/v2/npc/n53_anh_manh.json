@@ -388,16 +388,16 @@
     },
     {
       "id": "n53_anh_manh.d20",
-      "vi": "Cơm bếp ca thơm rồi, lát bàn giao anh sẽ xuống ăn.",
-      "en": "The shift meal smells good. I will eat after handover.",
+      "vi": "Bữa cơm em phụ nấu thơm quá, lát bàn giao anh xuống ăn.",
+      "en": "The meal you helped cook smells lovely. I will eat after handover.",
       "voiceRole": "m_adult",
       "emotion": "neutral",
       "ctx": {
         "kind": "after_job",
-        "after": "am_thuc"
+        "after": "phu_bep"
       },
       "nl_intentional": [],
-      "estSec": 3.3
+      "estSec": 3.7
     },
     {
       "id": "n53_anh_manh.d21",
@@ -407,7 +407,7 @@
       "emotion": "firm",
       "ctx": {
         "kind": "after_job",
-        "after": "van_tai"
+        "after": "giao_hang"
       },
       "nl_intentional": [],
       "estSec": 3.3
@@ -745,8 +745,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2132,
-    "estSec": 142,
+    "viChars": 2137,
+    "estSec": 142.4,
     "writtenBy": "G13a3"
   }
 }

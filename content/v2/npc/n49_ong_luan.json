@@ -388,8 +388,8 @@
     },
     {
       "id": "n49_ong_luan.d19",
-      "vi": "Vừa làm ở cảng về, cháu rửa tay rồi cầm chìa cho khỏi trơn.",
-      "en": "Back from port work? Wash your hands before handling the slippery key.",
+      "vi": "Vừa làm ở cảng về, cháu rửa và lau khô tay trước khi cầm chìa.",
+      "en": "Back from port work? Wash and dry your hands before handling the key.",
       "voiceRole": "m_elder",
       "emotion": "neutral",
       "ctx": {
@@ -397,7 +397,7 @@
         "after": "cang"
       },
       "nl_intentional": [],
-      "estSec": 3.9
+      "estSec": 4.1
     },
     {
       "id": "n49_ong_luan.d20",
@@ -407,7 +407,7 @@
       "emotion": "warm",
       "ctx": {
         "kind": "after_job",
-        "after": "am_thuc"
+        "after": "phu_bep"
       },
       "nl_intentional": [],
       "estSec": 3.2
@@ -420,7 +420,7 @@
       "emotion": "neutral",
       "ctx": {
         "kind": "after_job",
-        "after": "van_tai"
+        "after": "giao_hang"
       },
       "nl_intentional": [],
       "estSec": 3.4
@@ -758,8 +758,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2082,
-    "estSec": 138.5,
+    "viChars": 2085,
+    "estSec": 138.7,
     "writtenBy": "G13a3"
   }
 }

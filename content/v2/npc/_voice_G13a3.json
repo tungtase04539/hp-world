@@ -4276,9 +4276,9 @@
       "speaker": "n49_ong_luan",
       "voiceRole": "m_elder",
       "emotion": "neutral",
-      "vi": "Vừa làm ở cảng về, cháu rửa tay rồi cầm chìa cho khỏi trơn.",
-      "en": "Back from port work? Wash your hands before handling the slippery key.",
-      "estSec": 3.9,
+      "vi": "Vừa làm ở cảng về, cháu rửa và lau khô tay trước khi cầm chìa.",
+      "en": "Back from port work? Wash and dry your hands before handling the key.",
+      "estSec": 4.1,
       "nl_intentional": []
     },
     {
@@ -6311,9 +6311,9 @@
       "speaker": "n53_anh_manh",
       "voiceRole": "m_adult",
       "emotion": "neutral",
-      "vi": "Cơm bếp ca thơm rồi, lát bàn giao anh sẽ xuống ăn.",
-      "en": "The shift meal smells good. I will eat after handover.",
-      "estSec": 3.3,
+      "vi": "Bữa cơm em phụ nấu thơm quá, lát bàn giao anh xuống ăn.",
+      "en": "The meal you helped cook smells lovely. I will eat after handover.",
+      "estSec": 3.7,
       "nl_intentional": []
     },
     {
