@@ -1,8 +1,10 @@
 # G0a2 — shared gameplay v2 contracts, host run 2026-11-05
 
-Session 2 implementation is present and the v2 suite passes. **The package remains PARTIAL:** the inherited service-payment composition conflict cannot be corrected without changing an existing S1 export, which this task explicitly forbids. All owner numbers and existing S1 behavior are preserved. The legacy Sổ completion policy and the narrow server sibling-import interpretation are also disclosed below for review. Nothing is wired into the live client/server feature paths.
+Session 2 implementation is present and all 76 v2 tests pass. **The package remains PARTIAL:** the inherited service-payment composition conflict requires changing an existing S1 export, which this task explicitly forbids; the full server run has one V8 process failure not reproduced on base; and noibo advanced during the run, so the literal moving-ref diff gate is unmet. All owner numbers and existing S1 behavior are preserved. The legacy Sổ completion policy and the narrow server sibling-import interpretation are also disclosed below for review. Nothing is wired into the live client/server feature paths.
 
 Base: `noibo` / `4799cf586be7c7782ae3fa7d2f0424d43607a29a`; branch `fix/G0a2`; worktree `C:/Users/Admin/hp-world-work/phaseD/jobs/wt/G0a2`. The required S1 report, contracts, barrel and harness exist. S1 report ends PARTIAL, not GO; its simulator exits 0, with all a/a2/b/c/d/e/f/g/h model gates passing. No honest S1 sim FAIL was hidden or retuned.
+
+During this run, other lanes advanced `noibo` through E2bF, XB1 and E3 to `2d566f624b249120221f32f2a4d386676c917f84`. The pinned launch base remains the merge base and the untouched regression baseline. The final audit records both comparisons: G0a2 has 41 allowlisted paths against the launch base; the literal noibo comparison at audit also contains upstream-only files and changes absent from this branch. This moving-ref acceptance condition is not claimed as passed. No unrelated merge or history rewrite was performed.
 
 Read-only inputs: `C:/Users/Admin/hp-world-work/box-attach/gameplay-v2/{GDD,BUILD_PLAN,OWNER_DECISIONS_GAMEPLAY}.md`. Evidence: `C:/Users/Admin/hp-world-work/jobs-out/G0a2/evidence/g0a2/`. Root has no package manifest; `npm ci --no-audit --no-fund` installed the existing server and tools/qa lockfiles without changing either. No dependency was added.
 
@@ -104,7 +106,23 @@ The full suite exposed four sites in the tombstone file, not only the advertised
 
 ## Regression and simulator evidence
 
-**Draft at implementation checkpoint:** v2 suite76/76 pass; full client/server comparison still running. Final totals and per-name comparison will replace this paragraph before handoff.
+V2 suite: **76/76 pass**, including unchanged S1 and G13 tests and both PGlite schema modes (`v2_final.txt`). Final client suite: **1686 tests, 1645 pass, 24 fail, 16 skip, 1 TODO**. Every final failing name matches the dedicated launch-base rerun; no final client failure is new. `client_comparison.json` records each name and its base evidence, not just file totals.
+
+| Final client failing file | Failures | Base comparison / cause |
+|---|---:|---|
+| tests/a12_n2_split.test.mjs |15|All names inherited; missing A12 source attachments |
+| tests/a3_n1_shoes.test.mjs |4|All names inherited; A3 source/design fixture environment absent |
+| tests/d9_identity.test.mjs |1|Inherited DOM stub flexShrink failure |
+| tests/j5_fidelity.test.mjs |1|Inherited module/fixture resolution failure |
+| tests/ld_queue_frontage.test.mjs |1|Inherited PGlite loader substring failure; failed child required watchdog termination |
+| tests/ld_queue_server.test.mjs |1|Inherited PGlite loader substring failure; failed child required watchdog termination |
+| tests/preship_fixset.test.mjs |1|Inherited PGlite loader substring failure |
+
+The first full client attempt had one additional timing assertion in j13b_adapter. It passed on the base, so it was not labelled inherited. Five paired isolated base/final runs all passed (10 runs of the 17-test file), and the final complete client suite passed that test. Both the initial failure and the subsequent results are retained in tests_first.txt, client_comparison_first.json and timing_pairs.json.
+
+Final server suite: **1444 tests, 1437 pass, 1 fail, 6 skip**. The sole failure is the process for `test/gw_busy_mount.test.js`, which aborts with `Check failed: jit_page_->allocations_.erase(addr) == 1` in Node/V8 native code. Three paired isolated runs of that unchanged test file all pass on both the launch base and the final tree (6 runs, 3 tests each). The final full-run failure is therefore **not established as inherited**, and the clean/no-new-failure server gate remains unmet. It is retained in server_final.txt, server_comparison.json and server_native_pairs.json; isolated passes do not erase it.
+
+The specifically adapted migration-version files pass together: 28 tests, 27 pass, 1 skip, 0 fail (migration_assertions_final.txt), and their tests also pass in the final full server run. Earlier server attempts contained the now-fixed latest-version assertions, native V8 failures in other files, and one evidence-preloader rejection of a legacy hard-coded listener port. The final preload remaps those ports into the allowed range. These earlier attempts remain archived as server_before_assertions.txt and server_pre_rls.txt, rather than being represented as final-tree results.
 
 Both v2 simulator runs exit0 with identical SHA-256:
 
@@ -124,7 +142,7 @@ Values are in CONTRACTS, explicitly separate from owner numbers: disliked gift0 
 
 ## Contract conflicts and source disagreements
 
-1. **Blocking S1 service semantics:** GDD food+20% / ride+10% and the stricter same-unmodified-quality NPC upper bound cannot both be represented by the existing premium-in-quality implementation. At the quality ceiling it also suppresses the stated premium. S1 disclosed this; the task says stop an item that requires changing an existing export, so servicePay remains untouched. The new atomic transition addresses concurrency/accounting only. No owner number was changed.
+1. **Blocking S1 service semantics:** GDD food +20% / ride +10% and the stricter same-unmodified-quality NPC upper bound cannot both be represented by the existing premium-in-quality implementation. A 300-second chu shift with dailyCap=1500000 pays NPC 31,666 at quality 1, while eat pays 38,000 and ride 34,833. At quality 1.25 all three pay 39,583, suppressing both stated premiums. Exact reproducible values are in service_conflict.json. S1 disclosed this; the task says stop an item that requires changing an existing export, so servicePay remains untouched. The new atomic transition addresses concurrency/accounting only. No owner number was changed.
 2. **Sổ legacy correspondence:** the requested legacy targets plus all G13 rows exceed the story/rare completion quotas. No semantic mapping from legacy costume titles/flowers to the new authored entries was supplied. All records are retained, progress supports aliases/supplemental rows and currently caps per-page percentages. That cap is provisional and requires G16 review before collector ranking; it does not establish that every new authored entry is complete.
 3. **Server import wording:** registry composes its two new sibling factories. This conflicts with a literal “all three import only shared/node built-ins”; no existing server module is imported. The narrow sibling exception is disclosed, with an isolation test; no live importer exists.
 4. **Migration-test allowance:** four one-line fixes are needed in the advertised tombstone file rather than1–3; two in shutdown. Only latest-version assertions changed, per the stated precedent. See exact sites above.
@@ -133,12 +151,205 @@ Values are in CONTRACTS, explicitly separate from owner numbers: disliked gift0 
 7. **Phone app naming/ownership:** actual validator requires npc-contacts; future file remains npc_contacts.js. Explicit task pairs override BUILD_PLAN's older npc_contacts app spelling and house-view helper reference; new house.js remains G7-owned.
 8. **Content scope/counts:** detailed page quotas total281, overriding the rounded~290 overview; retained38 live title/badge targets rather than dropping extras to match “30 titles.” G13 role references20/39 are voice roles, not fabricated stable entity IDs. No coordinates, authored prose or later-owned rows were invented.
 9. **Host adaptation:** no root npm manifest; installed existing server/tools QA dependencies. Detached base preserves noibo while allowing its existing checkout elsewhere. No other worktree/container was touched; no push or deployment.
+10. **Commit encoding:** the first commit eac7a6aa lost Vietnamese diacritics through the PowerShell stdin encoding. Its intended subject was “G0a2: bổ sung giao dịch dịch vụ, kiểm schema và đối chiếu hàng chờ”. Subsequent messages use UTF-8 files; every commit has the required co-author. The first commit was not amended because history rewriting is prohibited.
 
 ## Isolation and final diff
 
-The required live-import grep returns no rows. Final allowlist audit, append-only KNOWLEDGE check, generated-output hashes, evidence size and base removal are recorded in `final_audit.json` before handoff.
+The required live-import grep returns no rows. The 41-path pinned-base allowlist passes; KNOWLEDGE retains its entire original byte prefix and adds exactly one G0a section; every commit has the required co-author. Final evidence size and successful removal of the dedicated G0a2-base worktree are recorded in final_audit.json. The literal noibo comparison is separately disclosed below. No deployment, push or change to another worktree/container occurred.
 
-<!-- FINAL_DIFF -->
+<!-- FINAL_DIFF_BEGIN -->
+
+Against the pinned launch base `4799cf586be7c7782ae3fa7d2f0424d43607a29a` (the actual G0a2 changes):
+
+```text
+M	KNOWLEDGE.md
+A	content/v2/events.json
+A	content/v2/fish.json
+A	content/v2/foods.json
+A	content/v2/npc_index.json
+A	content/v2/objects.json
+A	content/v2/places.json
+A	content/v2/recipes.json
+A	content/v2/so_index.json
+A	content/v2/transit.json
+A	docs/G0a2_REPORT.md
+M	docs/v2/CONTRACTS.md
+A	js/phone/v2_apps.js
+A	js/shared/v2/bus_events.js
+M	js/shared/v2/clock.js
+A	js/shared/v2/events.js
+M	js/shared/v2/ids.js
+M	js/shared/v2/index.js
+A	js/shared/v2/npc.js
+M	js/shared/v2/own.js
+A	js/shared/v2/rep.js
+M	js/shared/v2/services.js
+A	js/shared/v2/so.js
+A	js/v2/registry.js
+A	server/src/db/migrations/220_v2_core.sql
+A	server/src/game/v2/bus.js
+A	server/src/game/v2/push.js
+A	server/src/game/v2/registry.js
+M	server/test/j6_shutdown_spool.test.js
+M	server/test/j6_tombstone_purge.test.js
+A	tests/v2/client_registry.test.mjs
+A	tests/v2/content_tables.test.mjs
+M	tests/v2/contracts.test.mjs
+A	tests/v2/events_rep_bus.test.mjs
+M	tests/v2/harness.mjs
+A	tests/v2/migration_220.test.mjs
+A	tests/v2/npc_so.test.mjs
+A	tests/v2/s1_followup.test.mjs
+A	tests/v2/server_registry.test.mjs
+M	tools/economy_sim_v2.mjs
+A	tools/v2/gen_npc_index.mjs
+```
+
+Literal `git diff --name-status noibo` at audit (`2d566f624b249120221f32f2a4d386676c917f84`):
+
+```text
+M	KNOWLEDGE.md
+D	content/gfx/kits/civic.json
+D	content/gfx/kits/collective_old.json
+D	content/gfx/kits/f10_suburban.json
+D	content/gfx/kits/f11_estate.json
+D	content/gfx/kits/f12_roadside.json
+D	content/gfx/kits/fr_shop.json
+D	content/gfx/kits/fr_villa.json
+D	content/gfx/kits/highrise_new.json
+D	content/gfx/kits/index.json
+D	content/gfx/kits/market.json
+D	content/gfx/kits/port_warehouse.json
+D	content/gfx/kits/temple.json
+D	content/gfx/kits/tube_90s.json
+D	content/gfx/kits/tube_new.json
+D	content/gfx/kits/tube_old.json
+D	content/gfx/kits/variant/civic.json
+D	content/gfx/kits/variant/collective_old.json
+D	content/gfx/kits/variant/f10_suburban.json
+D	content/gfx/kits/variant/f11_estate.json
+D	content/gfx/kits/variant/f12_roadside.json
+D	content/gfx/kits/variant/fr_shop.json
+D	content/gfx/kits/variant/fr_villa.json
+D	content/gfx/kits/variant/highrise_new.json
+D	content/gfx/kits/variant/market.json
+D	content/gfx/kits/variant/paints.json
+D	content/gfx/kits/variant/port_warehouse.json
+D	content/gfx/kits/variant/temple.json
+D	content/gfx/kits/variant/tube_90s.json
+D	content/gfx/kits/variant/tube_new.json
+D	content/gfx/kits/variant/tube_old.json
+D	content/gfx/type_rules.json
+A	content/v2/events.json
+A	content/v2/fish.json
+A	content/v2/foods.json
+A	content/v2/npc_index.json
+A	content/v2/objects.json
+A	content/v2/places.json
+A	content/v2/recipes.json
+A	content/v2/so_index.json
+A	content/v2/transit.json
+D	docs/E2b_REPORT.md
+D	docs/E3_REPORT.md
+A	docs/G0a2_REPORT.md
+D	docs/XB1_REPORT.md
+D	docs/gfx/XB1_TYPING.md
+M	docs/v2/CONTRACTS.md
+D	js/gfx/kits/grammar.js
+D	js/gfx/kits/signature.js
+D	js/gfx/kits/types.js
+D	js/gfx/kits/variant.js
+A	js/phone/v2_apps.js
+A	js/shared/v2/bus_events.js
+M	js/shared/v2/clock.js
+A	js/shared/v2/events.js
+M	js/shared/v2/ids.js
+M	js/shared/v2/index.js
+A	js/shared/v2/npc.js
+M	js/shared/v2/own.js
+A	js/shared/v2/rep.js
+M	js/shared/v2/services.js
+A	js/shared/v2/so.js
+A	js/v2/registry.js
+A	server/src/db/migrations/220_v2_core.sql
+A	server/src/game/v2/bus.js
+A	server/src/game/v2/push.js
+A	server/src/game/v2/registry.js
+M	server/test/j6_shutdown_spool.test.js
+M	server/test/j6_tombstone_purge.test.js
+D	tests/fixtures/gfx_xb1/f123_report.json
+D	tests/fixtures/gfx_xb1/f456_ref_report.json
+D	tests/fixtures/gfx_xb1/source_reader.mjs
+D	tests/fixtures/gfx_xb1/variant_ref.mjs
+D	tests/fixtures/gfx_xb1/worker.mjs
+D	tests/gfx_xb1_gate.test.mjs
+D	tests/gfx_xb1_kits.test.mjs
+D	tests/gfx_xb1_types.test.mjs
+D	tests/gfx_xb1_variant.test.mjs
+D	tests/net/traffic_cd12c_base_tables.json
+D	tests/net/traffic_cd12c_mapdata_scope.test.mjs
+D	tests/net/traffic_cd12c_outer_mesh.json
+D	tests/net/traffic_cd12c_overlap.test.mjs
+D	tests/net/traffic_cd12c_ref42_stop.test.mjs
+D	tests/net/traffic_cd12d_fixture.mjs
+D	tests/net/traffic_cd12d_pedestrian.test.mjs
+A	tests/v2/client_registry.test.mjs
+A	tests/v2/content_tables.test.mjs
+M	tests/v2/contracts.test.mjs
+A	tests/v2/events_rep_bus.test.mjs
+M	tests/v2/harness.mjs
+A	tests/v2/migration_220.test.mjs
+A	tests/v2/npc_so.test.mjs
+A	tests/v2/s1_followup.test.mjs
+A	tests/v2/server_registry.test.mjs
+M	tools/economy_sim_v2.mjs
+D	tools/gfx/kits_normalize.mjs
+D	tools/gfx/type_buildings.mjs
+D	tools/gfx/xb1_lib/acceptance.mjs
+D	tools/gfx/xb1_lib/assign_worker.mjs
+D	tools/gfx/xb1_lib/assignment.mjs
+D	tools/gfx/xb1_lib/colour.mjs
+D	tools/gfx/xb1_lib/data.mjs
+D	tools/gfx/xb1_lib/geometry.mjs
+D	tools/gfx/xb1_lib/paint_source.json
+D	tools/gfx/xb1_lib/report.mjs
+M	tools/qa/cd10/target_graph.mjs
+D	tools/qa/cd12c/attempt_overlap.mjs
+D	tools/qa/cd12c/base_tables.mjs
+D	tools/qa/cd12c/cityx_compare.py
+D	tools/qa/cd12c/cityx_junctions.mjs
+D	tools/qa/cd12c/diagnosis.mjs
+D	tools/qa/cd12c/final_checks.py
+D	tools/qa/cd12c/overlap.mjs
+D	tools/qa/cd12c/package.py
+D	tools/qa/cd12c/probe.py
+D	tools/qa/cd12c/quiet_cityx.py
+D	tools/qa/cd12c/ref42_measure.mjs
+D	tools/qa/cd12c/renumber.mjs
+D	tools/qa/cd12c/report.py
+D	tools/qa/cd12c/reproduce.py
+D	tools/qa/cd12c/scope.mjs
+D	tools/qa/cd12c/shot_pairs.py
+D	tools/qa/cd12d/attribution.mjs
+D	tools/qa/cd12d/baseline.py
+D	tools/qa/cd12d/census.mjs
+D	tools/qa/cd12d/check_diagnosis.py
+D	tools/qa/cd12d/diagnosis.py
+D	tools/qa/cd12d/geometry.mjs
+D	tools/qa/cd12d/observed_invariants.py
+D	tools/qa/cd12d/package.py
+D	tools/qa/cd12d/probes.py
+D	tools/qa/cd12d/queue_wait.mjs
+D	tools/qa/cd12d/report.py
+D	tools/qa/cd12d/reproduce.py
+D	tools/qa/cd12d/stalls.mjs
+D	tools/qa/cd12d/validate.py
+A	tools/v2/gen_npc_index.mjs
+```
+
+The additional D rows above are files introduced on noibo after this branch was cut, not deletions made by G0a2. The unrelated M row for tools/qa/cd10/target_graph.mjs likewise reflects an upstream edit; that file is unchanged from the launch base here. No upstream catch-up merge or history rewrite was performed. The literal moving-ref allowlist gate therefore remains unmet; the pinned-base allowlist passes.
+
+<!-- FINAL_DIFF_END -->
 
 ## Review order
 
@@ -148,4 +359,4 @@ The required live-import grep returns no rows. Final allowlist audit, append-onl
 4. `server/src/db/migrations/220_v2_core.sql`, isolated server registry, and phone declarations.
 5. `tests/v2/` and evidence comparison: migration modes, inherited failures, generator/simulation parity.
 
-STATUS: PARTIAL: session 2 implementation and v2 tests complete / service contract decision unresolved; final regression comparison pending
+STATUS: PARTIAL: session 2 contracts, 9 tables, registries, migration 220, 76 v2 tests and docs complete / S1 service semantics unresolved; final server V8 crash not reproduced on base; moving-noibo diff gate unmet
