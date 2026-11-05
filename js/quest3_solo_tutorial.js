@@ -25,25 +25,39 @@ const upgradeStory = data => {
   return {...data,quests,onboarding:{...data.onboarding,step:null,finished:true,starterGranted:true},entitlements:[...new Set([...data.entitlements,...STARTER_ITEMS])]};
 };
 
-export function createTutorialSolo({ questFactory, storage = globalThis.localStorage ?? memoryStorage(), onQuota = () => {}, now = Date.now, returning = false, savedPosition = null } = {}) {
-  let state;
+export function createTutorialSolo({ questFactory, storage, onStorageError, onQuota = () => {}, now = Date.now, returning = false, savedPosition = null } = {}) {
+  if (storage === undefined) {
+    try { storage = globalThis.localStorage ?? memoryStorage(); }
+    catch (error) {
+      if (typeof onStorageError !== 'function') throw error;
+      storage = onStorageError(error);
+    }
+  }
+  let state, v2Provider;
   try { state = storage.getItem(SOLO_SAVE_KEY) ? unpack(storage.getItem(SOLO_SAVE_KEY)) : fresh({ returning, savedPosition }); }
   catch (e) { let backup = null; try { backup = storage.getItem(SOLO_SAVE_KEY); } catch (_) {} onQuota({ reason: 'corrupt', backup }); state = fresh({ returning, savedPosition }); }
   state = upgradeStory(state);
   function save(next) {
     const value = pack({ ...next, updatedAt: now() });
     try { storage.setItem(SOLO_SAVE_KEY, value); state = unpack(value); return { ok: true, state }; }
-    catch (e) { onQuota({ reason: 'quota', backup: value }); return { ok: false, reason: 'quota', backup: value, state }; }
+    catch (e) {
+      onQuota({ reason: 'quota', backup: value });
+      // Opt-in solo sessions remain playable when browser storage is blocked.
+      // The old no-provider quota result remains exactly the same.
+      if (v2Provider) { storage = memoryStorage(); storage.setItem(SOLO_SAVE_KEY, value); state = unpack(value); return { ok: true, state, memoryOnly: true }; }
+      return { ok: false, reason: 'quota', backup: value, state };
+    }
   }
   function finish(next, rewards) {
     const entitlements = [...new Set([...state.entitlements, ...rewards.filter(r => r.type === 'entitlement' && STARTER_ITEMS.includes(r.id)).map(r => r.id)])];
     return save({ ...state, onboarding: next, entitlements });
   }
-  const options = { getState: () => state, save, now };
+  const options = { getState: () => state, save, now, getV2: () => v2Provider };
   let quests = questFactory?.(options);
   let loading;
   const api = {
     ...quests,
+    useV2(provider) { v2Provider = provider; provider?.attach?.(api); return api; },
     async enableQuests() {
       if (!quests) await (loading ??= import('./quest3_solo.js').then(m => { quests = m.createQuestMethods(options); Object.assign(api, quests); }).catch(e => { loading = null; throw e; }));
     },
