@@ -111,13 +111,19 @@ try {
       const {truePeakDb,spectralCentroid,normalizeTo,fadeEdges}=await import('/tools/audio/synth_common.mjs');
       const decoder=new OfflineAudioContext(1,1,48000),results=[];
       for(const bitrate of [48000,40000]){
-        let samples=Float32Array.from(pcm),encoded,after,channels,sampleRate;
+        let samples=Float32Array.from(pcm),encoded,after,channels,sampleRate,decodedSamples;
         let extraLimiterGainReductionDb=0;const attempts=[];
         for(let attempt=1;attempt<=4;attempt++){
           encoded=await encodePCM(samples,bitrate);
           const decoded=await decoder.decodeAudioData(encoded.bytes.buffer.slice(0));
           channels=decoded.numberOfChannels;sampleRate=decoded.sampleRate;
-          const data=decoded.getChannelData(0);after={...measure(data),truePeakDb:truePeakDb(data),centroid:spectralCentroid(data)};
+          const data=decoded.getChannelData(0);decodedSamples=data;
+          after={...measure(data),truePeakDb:truePeakDb(data),centroid:spectralCentroid(data)};
+          if(kind==='scooter'){
+            const active=data.subarray(.24*48000,data.length-.28*48000);let peak=0,energy=0;
+            for(const x of active){peak=Math.max(peak,Math.abs(x));energy+=x*x;}
+            after.crestDb=20*Math.log10(peak/Math.sqrt(energy/active.length));
+          }
           const accepted=channels===1&&sampleRate===48000&&Number.isFinite(after.lufs)&&Math.abs(after.lufs-targetLufs)<=.3&&after.truePeakDb<=-1&&after.trailingMs<=50;
           attempts.push({attempt,...after,channels,sampleRate,accepted});
           if(accepted)break;
@@ -136,11 +142,14 @@ try {
         }
         const bounds=kind==='gull'?[2.5,6]:[4,8];
         if(after.duration<bounds[0]||after.duration>bounds[1])throw Error('Decoded duration out of range');
+        const band=kind==='gull'?[1200,3500]:[250,1400];
+        if(after.centroid<band[0]||after.centroid>band[1])throw Error(`Decoded centroid out of range: ${after.centroid} Hz`);
+        if(kind==='scooter'&&after.crestDb>12)throw Error(`Decoded scooter crest too high: ${after.crestDb} dB`);
         // Repeat the accepted encoding in this same session. Container serial is
         // fixed by the existing mux, so byte equality is meaningful here only.
         const repeated=await encodePCM(samples,bitrate);
         const encodedBytesIdentical=encoded.bytes.length===repeated.bytes.length&&encoded.bytes.every((v,i)=>v===repeated.bytes[i]);
-        results.push({bitrate,bytes:Array.from(encoded.bytes),after,channels,sampleRate,preSkip:encoded.preSkip,
+        results.push({bitrate,bytes:Array.from(encoded.bytes),decodedPcm:Array.from(decodedSamples),after,channels,sampleRate,preSkip:encoded.preSkip,
           payloadKbps:encoded.payloadBytes*8/(encoded.encodedSamples/48000)/1000,attempts,extraLimiterGainReductionDb,encodedBytesIdentical});
       }
       return results;
@@ -151,6 +160,10 @@ try {
     for(const [index,r] of result.entries()){
       const tier=index===0?'full':'lite',rel=`${index===0?'assets':'assets_lite'}/audio/ambience/${item.id}.ogg`;
       const bytes=Buffer.from(r.bytes),sha256=sha(bytes);
+      // Keep the actual decoded PCM for Node-only F4F envelope/Doppler checks;
+      // no second Chromium session is needed to inspect the delivered audio.
+      fs.mkdirSync(path.join(evidence,'decoded-wav',tier),{recursive:true});
+      fs.writeFileSync(path.join(evidence,'decoded-wav',tier,item.id+'.wav'),wavMono(Float32Array.from(r.decodedPcm)));
       if(!dryRun){fs.mkdirSync(path.dirname(path.join(out,rel)),{recursive:true});fs.writeFileSync(path.join(out,rel+'.gz'),gzipSync(bytes,{level:9}));}
       row[tier]={path:rel,bytes:bytes.length,sha256};
       records.push({id:item.id,path:rel,bytes:bytes.length,sha256,sources:[],

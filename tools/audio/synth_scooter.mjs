@@ -33,30 +33,38 @@ export function render({variant=1,seed=SEEDS[variant],sampleRate=48000}={}) {
   };
   const padSeconds=.16,pad=Math.ceil(padSeconds*sampleRate),source=new Float32Array(length+pad+4);
   const exhaust1=biquad('peaking',variant===1?205:240,1.25,8),exhaust2=biquad('peaking',variant===1?365:430,1.6,6);
-  const bodyLP=onePole('lp',850),dc=biquad('hp',80,.707);
+  const bodyLP=onePole('lp',850),dc=biquad('hp',110,.707);
   const loadBody=biquad('bp',variant===1?440:555,.95);
   const tickBand=biquad('bp',2220,.85),roadHP=biquad('hp',650,.7),roadLP=biquad('lp',2600,.7);
-  let nextFire=0,age=1,cycleAmplitude=1,cycleJitter=1,burstNoise=0;
-  const smoothNoise=onePole('lp',2400);
+  let nextFire=0,age=1,cycleAmplitude=1,cycleJitter=1,burstNoise=0,cycleDamping=1,cycleSeconds=.024;
+  const smoothNoise=onePole('lp',2400),bodyDC=biquad('hp',20,.707);
+  const bodySoftClip=variant===1?.32:.20;
   for(let i=0;i<source.length;i++){
     const t=i/sampleRate-padSeconds,rpm=rpmAt(t),load=loadAt(t);
     if(i>=nextFire){
       age=0;cycleJitter=1+(random()*2-1)*.02;cycleAmplitude=.94+.12*random();
-      nextFire=i+sampleRate/(rpm/120)*cycleJitter;
+      cycleDamping=.9+.2*random();
+      const cycleSamples=Math.ceil(sampleRate/(rpm/120)*cycleJitter);
+      cycleSeconds=cycleSamples/sampleRate;nextFire=i+cycleSamples;
     }
-    // Pressure rises in 0.22 ms; load shortens the 2.2 ms decay to 1.54 ms.
-    // A low exhaust ring follows each individual pressure pulse.
-    const pulse=(1-Math.exp(-age/.00022))*Math.exp(-age/(.0022-.0007*load));
+    // Broader combustion and its damped exhaust ring overlap the body between
+    // firings. Each burst draws its own +/-10% decay, independently of jitter.
+    const pulse=(1-Math.exp(-age/.0006))*Math.exp(-age/((.006-.001*load)*cycleDamping));
     burstNoise=smoothNoise(random()*2-1);
-    const combustion=cycleAmplitude*(pulse*(1+.17*burstNoise)+.12*Math.sin(2*Math.PI*180*age)*Math.exp(-age/.006));
+    const combustion=cycleAmplitude*(pulse*(1+.17*burstNoise)+.18*Math.sin(2*Math.PI*180*age)*Math.exp(-age/(.009*cycleDamping)));
     const body=exhaust2(exhaust1(dc(combustion)));
     const dull=bodyLP(body),brightMix=variant===1?.30:.10+.68*load;
-    const shaped=.72*dull+(body-dull)*brightMix+loadBody(body)*(variant===1?1.5:.3+4.5*load**2);
-    // Valve band RMS is checked independently in the build diagnostics; gain
-    // leaves substantially more than the requested 15 dB below the engine body.
+    const shaped=.72*dull+(body-dull)*brightMix+loadBody(body)*(variant===1?6:.8+12*load**2);
+    // Firing and crank partials sit below the exhaust modes. Phase completes
+    // a whole cycle at each firing, so the low body has no reset discontinuity.
+    const phase=2*Math.PI*age/cycleSeconds;
+    const lowBody=.06*Math.sin(phase)+.04*Math.sin(2*phase+.35);
+    const roundedBody=bodySoftClip*Math.tanh((shaped+lowBody)/bodySoftClip);
+    // Valve band RMS is checked independently in the build diagnostics;
+    // it remains at least 15 dB below the engine body after soft clipping.
     const tick=.025*tickBand((random()*2-1)*Math.exp(-age/.0014));
     const road=roadLP(roadHP(random()*2-1))*.013*(speedAt(t)/9.7)**1.4;
-    source[i]=(.29+.19*load)*shaped+tick+road;
+    source[i]=(.29+.19*load)*bodyDC(roundedBody)+tick+road;
     age+=1/sampleRate;
   }
   const samples=new Float32Array(length);let airState=0;
@@ -79,6 +87,9 @@ export function render({variant=1,seed=SEEDS[variant],sampleRate=48000}={}) {
     dopplerApproach:dopplerAt(duration*.15),dopplerRecede:dopplerAt(duration*.85),
     dopplerRatio:dopplerAt(duration*.15)/dopplerAt(duration*.85),
     speedOfSound:343,cycleJitterPercent:2,firingDivisor:120,tickGain:.025,
+    burstDampingPercent:10,pressureAttackSeconds:.0006,pressureDecaySeconds:[.005,.006],
+    lowBodyFiringMultiples:[1,2],lowBodyGains:[.06,.04],bodySoftClip,
+    combustionHighpassHz:110,postClipHighpassHz:20,
     exhaustModesHz:variant===1?[205,365,440]:[240,430,555],
     levelFloor:.035,dryGain:.8,airLowpassHzAtDistanceZero:8500,airDistanceScaleMetres:24,
     model:'110–125 cc four-stroke; combustion pulses, load, road noise; cubic fractional propagation delay',

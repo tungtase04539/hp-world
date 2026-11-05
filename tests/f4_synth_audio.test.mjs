@@ -18,7 +18,53 @@ const cases = [
 const results = new Map();
 const rms = samples => Math.sqrt(samples.reduce((sum, x) => sum + x*x, 0) / samples.length);
 const maxAbs = samples => samples.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
-const median = values => [...values].sort((a,b) => a-b)[Math.floor(values.length/2)];
+const median = values => {
+  const sorted=[...values].sort((a,b) => a-b),mid=Math.floor(sorted.length/2);
+  return sorted.length%2?sorted[mid]:(sorted[mid-1]+sorted[mid])/2;
+};
+// Measured from F4 / box base 65a696d, seeds 1301/1302, before this repair.
+// Use the same contiguous active interval for both revisions: exclude only the
+// authored 240/280 ms edge fades, retaining the entire approach and departure.
+const F4_SCOOTER_CREST_DB = Object.freeze({1:18.578392198266883,2:19.14848876192713});
+function activeCrestDb(samples) {
+  const active=samples.subarray(.24*SR,samples.length-.28*SR);
+  return 20*Math.log10(maxAbs(active)/rms(active));
+}
+
+function callEnvelope(samples,call) {
+  // 4 ms centred RMS every millisecond; 9 ms smoothing rejects the carrier
+  // and throat flutter so noise cannot masquerade as distinct phrase shapes.
+  const levels=[];
+  for(let ms=0;ms<=Math.floor(call.duration*1000);ms++) {
+    const center=Math.round((call.start+ms/1000)*SR);
+    levels.push(rms(samples.subarray(Math.max(0,center-96),center+96)));
+  }
+  return levels.map((_,i) => {
+    const from=Math.max(0,i-4),to=Math.min(levels.length,i+5);
+    return levels.slice(from,to).reduce((a,b) => a+b,0)/(to-from);
+  });
+}
+function alignedEnvelopeCorrelation(a,b) {
+  // Remove amplitude and duration differences, then search +/-5/127 of the
+  // call for the best lag. Merely moving or shortening a copy must still fail.
+  const resample=values => Array.from({length:128},(_,i) => {
+    const at=i*(values.length-1)/127,j=Math.floor(at);
+    return values[j]+((values[j+1]??values[j])-values[j])*(at-j);
+  });
+  const x=resample(a),y=resample(b);let best=-1;
+  for(let lag=-5;lag<=5;lag++) {
+    const count=128-Math.abs(lag),ix=Math.max(0,lag),iy=Math.max(0,-lag);
+    const meanX=x.slice(ix,ix+count).reduce((s,v) => s+v,0)/count;
+    const meanY=y.slice(iy,iy+count).reduce((s,v) => s+v,0)/count;
+    let cross=0,xx=0,yy=0;
+    for(let i=0;i<count;i++) {
+      const u=x[ix+i]-meanX,v=y[iy+i]-meanY;
+      cross+=u*v;xx+=u*u;yy+=v*v;
+    }
+    best=Math.max(best,cross/Math.sqrt(xx*yy));
+  }
+  return best;
+}
 
 // Ten-millisecond RMS with hysteresis, a 60 ms release dwell, and no metadata input.
 function detectCalls(samples) {
@@ -169,6 +215,71 @@ for (const entry of cases) test(`F4 ${entry.kind} ${entry.variant}: PCM, edges, 
   assert.equal(normalized.limiterGainReductionDb,0,'these targets require gain only');
   diagnostics.normalized = {target,lufs:loudness(normalized.samples),truePeakDb:truePeakDb(normalized.samples),limiterGainReductionDb:normalized.limiterGainReductionDb};
   t.diagnostic(JSON.stringify(diagnostics));
+});
+
+test('F4F gull calls vary in pitch or length and in aligned RMS envelope', t => {
+  const medians=[];
+  for(const variant of [1,2]) {
+    const {samples,meta}=results.get(`gull${variant}`),envelopes=meta.calls.map(c => callEnvelope(samples,c));
+    const peakHz=meta.calls.map(call => {
+      let loudest=0,at=0;
+      for(let i=Math.ceil(call.start*SR);i+2400<(call.start+call.duration)*SR;i+=240) {
+        const level=rms(samples.subarray(i,i+2400));if(level>loudest){loudest=level;at=i;}
+      }
+      const power=spectrum(samples,at/SR,(at+2400)/SR,4096);let peak=0;
+      for(let k=Math.ceil(600*4096/SR);k<=Math.floor(3000*4096/SR);k++)if(power[k]>(power[peak]||0))peak=k;
+      return peak*SR/4096;
+    });
+    medians.push(median(peakHz));
+    const spread=values => Math.max(...values)/Math.min(...values)-1;
+    const peakSpread=spread(peakHz),durationSpread=spread(detectCalls(samples).map(([a,b]) => b-a));
+    assert.ok(peakSpread>=.04||durationSpread>=.04,`gull ${variant}: f0 ${peakSpread}, duration ${durationSpread}`);
+    const correlations=[];
+    for(let i=0;i<envelopes.length;i++)for(let j=i+1;j<envelopes.length;j++) {
+      const value=alignedEnvelopeCorrelation(envelopes[i],envelopes[j]);
+      assert.ok(value<.98,`gull ${variant} calls ${i}/${j}: envelope correlation ${value}`);
+      correlations.push({i,j,value});
+    }
+    t.diagnostic(JSON.stringify({variant,peakHz,peakSpread,durationSpread,correlations}));
+  }
+  assert.ok(Math.abs(medians[1]/medians[0]-1)>=.08,`PCM kee median gap ${medians[1]/medians[0]-1}`);
+});
+
+test('F4F every gull call has a soft attack of at least 12 ms', t => {
+  // Calibrate the PCM envelope observer with two otherwise identical attacks.
+  // Its smoothing must not turn a 3 ms click into a passing 12 ms rise.
+  const controlRise=attack => {
+    const samples=Float32Array.from({length:SR*.15},(_,i) =>
+      Math.sin(2*Math.PI*2000*i/SR)*(.5-.5*Math.cos(Math.PI*Math.min(1,i/SR/attack))));
+    const env=callEnvelope(samples,{start:0,duration:.12}),peak=Math.max(...env);
+    return env.findIndex(x => x>=peak*.9)-env.findIndex(x => x>=peak*.1);
+  };
+  assert.ok(controlRise(.003)<12);assert.ok(controlRise(.028)>=12);
+  for(const variant of [1,2]) {
+    const {samples,meta}=results.get(`gull${variant}`),times=[];
+    for(const [index,call] of meta.calls.entries()) {
+      assert.ok(call.attackSeconds>=.015&&call.attackSeconds<=.030,`attack gate ${call.attackSeconds}`);
+      const envelope=callEnvelope(samples,call),peak=Math.max(...envelope);
+      const t10=envelope.findIndex(x => x>=peak*.1),t90=envelope.findIndex(x => x>=peak*.9);
+      assert.ok(t10>=0&&t90-t10>=12,`gull ${variant} call ${index}: rise ${t90-t10} ms`);
+      // Also inspect the first attack itself: a long later swell must not hide
+      // a hard initial transient in the full-call 10%-90% measurement.
+      const onset=envelope.slice(0,Math.ceil(call.attackSeconds*1000)+1),onsetPeak=Math.max(...onset);
+      const onset10=onset.findIndex(x => x>=onsetPeak*.1),onset90=onset.findIndex(x => x>=onsetPeak*.9);
+      assert.ok(onset90-onset10>=12,`gull ${variant} call ${index}: onset rise ${onset90-onset10} ms`);
+      times.push({call:index,attackMs:call.attackSeconds*1000,riseMs:t90-t10,onsetRiseMs:onset90-onset10});
+    }
+    t.diagnostic(JSON.stringify({variant,times}));
+  }
+});
+
+test('F4F scooters reduce active crest by >=4 dB and remain <=12 dB', t => {
+  for(const variant of [1,2]) {
+    const crestDb=activeCrestDb(results.get(`scooter${variant}`).samples),beforeDb=F4_SCOOTER_CREST_DB[variant];
+    assert.ok(crestDb<=beforeDb-4,`scooter ${variant}: ${crestDb} dB vs F4 ${beforeDb} dB`);
+    assert.ok(crestDb<=12,`scooter ${variant}: active crest ${crestDb} dB`);
+    t.diagnostic(JSON.stringify({variant,beforeDb,crestDb,reductionDb:beforeDb-crestDb}));
+  }
 });
 
 test('F4 variants have different patterns and >=1.5 dB timbral distance', t => {
