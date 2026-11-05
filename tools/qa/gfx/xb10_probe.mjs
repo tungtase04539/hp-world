@@ -1,0 +1,229 @@
+#!/usr/bin/env node
+/** CPU evidence probe; one browser, sequential contexts. No performance verdict in the box. */
+import fs from 'node:fs';
+import path from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {gzipSync} from 'node:zlib';
+import {makePlan,parseArgs,virtualClockInit,startServer} from './golden.mjs';
+import {canvasScreenshot} from './clip.mjs';
+import {comparePng,decodePng,pixelStats} from './png.mjs';
+import {loadScenes} from './golden_lib.mjs';
+import {enterSolo} from './perf_gate_lib.mjs';
+import {goldenViews,configureSession,applyGoldenCell,readPins,pinIssues,collectWindow,evaluateWindow,flagsSuffix,treeIdentity,sha256,COUNT_KEYS,loadAllocationCatalog} from './xb10_perf_golden.mjs';
+
+const standard=JSON.parse(fs.readFileSync(new URL('../views_std.json',import.meta.url)));
+const sourceScenes=JSON.parse(fs.readFileSync(new URL('./golden_scenes.json',import.meta.url)));
+const csv=v=>Array.isArray(v)?v:String(v).split(',').filter(Boolean);
+export function probePlan(options={}) {
+  const modes=csv(options.mode??'counts');if(!modes.length||new Set(modes).size!==modes.length||modes.some(m=>!['parity','counts','combined'].includes(m)))throw Error('Invalid --mode list');
+  const profiles=csv(options.profiles??'T3,T2M,T1');if(!profiles.length||new Set(profiles).size!==profiles.length||profiles.some(p=>!['T0','T1','T2M','T2','T3'].includes(p)))throw Error('Invalid profiles');
+  const flags=flagsSuffix(options.flags??'gfx2=1').slice(1);if(modes.some(m=>m!=='parity')&&(new URLSearchParams(flags).get('gfx2')==='0'||!flags))throw Error('Counts/combined require an explicit enabled gfx2 flag');
+  const selection=options.cells??'main-walk-high';let cells=goldenViews(sourceScenes,'pc',selection);
+  if(options.limit!==undefined){const n=Number(options.limit);if(!Number.isInteger(n)||n<1)throw Error('Invalid --limit');cells=cells.slice(0,n);}
+  return {modes,parity:{profiles:['T1','T3'],views:structuredClone(standard),flags:'gfx2=0'},counts:{profiles,flags,selection,cells,smoke:!!options.smoke},combined:{profile:'T1',flags,durationMs:60000},seed:314159};
+}
+export function validateProbeChecks(result) {
+  const required=['singleLibrary','patch','exposure','solar'],issues=[];
+  if(result?.schema!=='hp-xb10-probe-checks/1'||!Array.isArray(result?.checks))issues.push('Expected hp-xb10-probe-checks/1');
+  const checks=Array.isArray(result?.checks)?result.checks:[];
+  if(checks.some(c=>!c||typeof c.id!=='string')||new Set(checks.map(c=>c?.id)).size!==checks.length)issues.push('Invalid/duplicate check IDs');
+  for(const id of required){const c=checks.find(c=>c?.id===id);if(!c||c.pass!==true||!c.evidence||typeof c.evidence!=='object'||!Object.keys(c.evidence).length)issues.push('Missing/failed required check: '+id);}
+  return {valid:issues.length===0,issues,checks};
+}
+export function parityClockInit({seed=314159,virtualSource}) {
+  const native=window.__xb10NativeClock={now:performance.now.bind(performance),date:Date.now.bind(Date),raf:requestAnimationFrame.bind(window),cancel:cancelAnimationFrame.bind(window),parityActive:true,clockFrozen:false,clocks:new Set(),clockPatches:[]};
+  (0,eval)('('+virtualSource+')')({seed});
+  let hp;
+  Object.defineProperty(window,'__hp',{configurable:true,get:()=>hp,set(value){
+    hp=value;
+    for(const type of ['Timer','Clock']){const proto=value?.THREE?.[type]?.prototype;
+    if(native.parityActive&&proto&&!native.clockPatches.some(p=>p.proto===proto)){native.clockPatches.push({proto,getDelta:proto.getDelta});native.clockFrozen=true;
+      // Freeze image dt at its initial zero, while the golden scheduling clock can stream.
+      // Do not set perfstatic: its boot-time traffic freeze cannot be released for counts.
+      proto.getDelta=function(){native.clocks.add(this);return 0;};
+    }
+    }
+  }});
+}
+export function restoreParityClockInPage() {
+  __hp.golden?.release();const native=window.__xb10NativeClock,clock=window.__goldenClock;
+  clock?.resume();Object.defineProperty(performance,'now',{configurable:true,value:native.now});Date.now=native.date;
+  window.requestAnimationFrame=native.raf;window.cancelAnimationFrame=native.cancel;
+  for(const patch of native.clockPatches)patch.proto.getDelta=patch.getDelta;
+  for(const instance of native.clocks){if(typeof instance.reset==='function')instance.reset();else instance.start();}
+  native.parityActive=false;native.clockFrozen=false;delete window.__goldenClock;
+  __hp.gfx?.stats?.stop();__hp.traffic?.setEnabled?.(true);__hp.aerialOff();
+  return {perfStatic:!!__hp.perfStatic,clockFrozen:native.clockFrozen,imageClock:!!window.__goldenClock,goldenHook:!!__hp.golden};
+}
+// Capture actual submitted and linked GLSL, not Three's cache key.
+function programSourcesInit() {
+  const shaders=new WeakMap(),linked=new WeakMap();window.__xb10LinkedSources=linked;
+  for(const ctor of [window.WebGLRenderingContext,window.WebGL2RenderingContext]){
+    if(!ctor)continue;const p=ctor.prototype,source=p.shaderSource,link=p.linkProgram;
+    p.shaderSource=function(shader,text){shaders.set(shader,String(text));return source.call(this,shader,text);};
+    p.linkProgram=function(program){const value=link.call(this,program),sources={vertex:[],fragment:[]};for(const shader of this.getAttachedShaders(program)||[]){const text=shaders.get(shader)??this.getShaderSource(shader);sources[this.getShaderParameter(shader,this.SHADER_TYPE)===this.VERTEX_SHADER?'vertex':'fragment'].push(text);}linked.set(program,sources);return value;};
+  }
+}
+async function sources(page) {
+  const programs=await page.evaluate(()=>{
+    const h=__hp,gl=h.renderer.getContext();return (h.renderer.info.programs||[]).map(p=>{
+      const saved=window.__xb10LinkedSources?.get(p.program);if(saved)return saved;
+      const stages={vertex:[],fragment:[]};for(const shader of gl.getAttachedShaders(p.program)||[]){const text=gl.getShaderSource(shader);stages[gl.getShaderParameter(shader,gl.SHADER_TYPE)===gl.VERTEX_SHADER?'vertex':'fragment'].push(text);}return stages;
+    });
+  });
+  if(!programs.length||programs.some(p=>!p.vertex.length||!p.fragment.length||[...p.vertex,...p.fragment].some(v=>typeof v!=='string'||!v.length)))throw Error('Actual linked program GLSL unavailable');
+  return [...new Map(programs.map(p=>{const source={vertex:p.vertex.slice().sort(),fragment:p.fragment.slice().sort()},hash=sha256(JSON.stringify(source));return [hash,{sha256:hash,vertexSha256:source.vertex.map(sha256),fragmentSha256:source.fragment.map(sha256),...source}];})).values()].sort((a,b)=>a.sha256.localeCompare(b.sha256));
+}
+export async function standardView(page,view,index,{parity=false}={}) {
+  return page.evaluate(async({view,index,parity})=>{
+    const h=__hp;if(parity)__goldenClock.beginShot(60000+index*10000);
+    h.setTime(view.time??.55);h.weather.force('clear',true);h.world.trees.setDate(10,4);h.camOcclusion(false);
+    if(view.kind==='aerial')h.aerial(view.x,view.z,view.half||400);
+    else{h.aerialOff();if(parity){Object.assign(h.camera,window.__xb10StandardLens);h.camera.updateProjectionMatrix();}h.teleport(view.X??view.x,view.Z??view.z,view.kind==='pano'?-view.h*Math.PI/180:view.yaw??0,view.pitch??.02,view.dist??.1);}
+    h.player.group.visible=false;
+    if(parity){
+      const normal=h.camera.clone(),wanted=(h._aerialCam||h.camera).clone(),anchor=h.pState.pos.clone();wanted.updateMatrixWorld(true);
+      const eye=wanted.position.toArray(),direction=wanted.getWorldDirection(new h.THREE.Vector3()),ground=h.gh(eye[0],eye[2]);
+      const mins=Math.round((view.time??.55)*1440),hour=`${Math.floor(mins/60)}:${String(mins%60).padStart(2,'0')}`;
+      const camera={lm:'opera',dx:eye[0],dz:eye[2],eyeAboveGround:eye[1]-ground,yaw:Math.atan2(direction.x,direction.z),pitch:wanted.isOrthographicCamera?.3:Math.atan2(-direction.y,Math.hypot(direction.x,direction.z)),fov:wanted.fov??60};
+      // The existing golden apply path warms queues and resets atlas allocation at EACH view.
+      // Restore the native standard projection/anchor afterwards, including orthographic aerials.
+      const condition={hour,weather:'clear',date:'2026-10-04'},id='S'+index;
+      h.golden.load({schema:'hp-golden-scenes/1',scenes:[{id,conditions:{main:condition},cameras:{walk:camera}}]});
+      // Orbit/aerial anchors differ from their eyes. Warm the actual standard
+      // anchor/projection, so restoring them cannot create a dt=0 handoff.
+      const restores=[],wrap=(object,key,make)=>{if(typeof object?.[key]!=='function')return;const original=object[key];object[key]=make(original);restores.push(()=>{object[key]=original;});};
+      wrap(h,'teleport',fn=>(_x,_z,...args)=>fn.call(h,anchor.x,anchor.z,...args));
+      wrap(h.cityx,'update',fn=>(position,_camera,...args)=>fn.call(h.cityx,position,wanted,...args));
+      wrap(h.horizonCity,'update',fn=>(_camera,...args)=>fn.call(h.horizonCity,wanted,...args));
+      wrap(h.world.shopSignAtlas,'update',fn=>(renderer,_camera,...args)=>fn.call(h.world.shopSignAtlas,renderer,wanted,...args));
+      try{await h.golden.apply(id,'main','walk');}finally{for(const restore of restores.reverse())restore();}
+      h.teleport(anchor.x,anchor.z,view.kind==='pano'?-view.h*Math.PI/180:view.yaw??0,view.pitch??.02,view.dist??.1);
+      h.camera.copy(normal);
+      if(view.kind==='aerial')h.aerial(view.x,view.z,view.half||400);else h._aerialCam=wanted;
+      const settle=await h.golden.settle({minFrames:6,timeoutMs:90000});return {...settle,standardCamera:{eye:wanted.position.toArray(),projection:wanted.projectionMatrix.toArray(),matrix:wanted.matrixWorld.toArray(),orthographic:!!wanted.isOrthographicCamera}};
+    }
+    await new Promise((resolve,reject)=>{let off=()=>{};const timer=setTimeout(()=>{off();reject(Error('Warmup rendered-frame deadline'));},120000);off=h.hooks.on('rendered',()=>{off();clearTimeout(timer);resolve();});});
+    return {settled:true};
+  },{view,index,parity});
+}
+async function releaseParityClock(page) {
+  const state=await page.evaluate(restoreParityClockInPage);
+  await page.waitForTimeout(1800);
+  return state;
+}
+
+export async function runProbe(options={}) {
+  const plan=probePlan(options),base=path.resolve(options.base??'.'),final=path.resolve(options.final??'.'),out=path.resolve(options.out??'/work/evidence/xb10a/probe');
+  if(process.env.HPW_QA_EXTRA)throw Error('Remove inherited HPW_QA_EXTRA before probing');
+  for(const dir of ['parity','counts','combined'])fs.mkdirSync(path.join(out,dir),{recursive:true});
+  const catalog=loadAllocationCatalog(options.catalog,path.join(out,'counts'));
+  const roots={base,final},identities={base:treeIdentity(base),final:treeIdentity(final)},servers={},sessions=[],baselines=new Map();
+  const result={schema:'hp-xb10-probe/1',plan,identities,software:true,browserProcesses:0,sessions,parity:{schema:'hp-xb10-parity/1',comparisons:[],pass:null},counts:{schema:'hp-xb10-counts/1',smoke:plan.counts.smoke,acceptanceEligible:!plan.counts.smoke,records:[],pass:null},combined:{schema:'hp-xb10-combined/1',pass:null},fatal:null};
+  let browser;
+  const save=()=>{
+    for(const mode of ['parity','counts','combined'])fs.writeFileSync(path.join(out,mode,'comparison.json'),JSON.stringify(result[mode],null,2)+'\n');
+    fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(result,null,2)+'\n');
+  };
+  const profileTier={T3:3,T2:2,T2M:1,T1:1,T0:0};
+  async function boot(tree,profile,flags,{parity=false}={}) {
+    const key=`${tree}|${profile}|${flags}`;if(sessions.some(s=>s.key===key))throw Error('Duplicate boot '+key);
+    const session={key,tree,profile,flags,parity,sourceIdentity:identities[tree],errors:[],consoleErrors:[],httpErrors:[],requestFailures:[],bootStartedAt:new Date().toISOString(),closed:false};sessions.push(session);save();
+    const ctx=await browser.newContext({viewport:{width:320,height:180},deviceScaleFactor:1,serviceWorkers:'block'});let page;
+    try{
+      if(parity){await ctx.addInitScript(parityClockInit,{seed:314159,virtualSource:virtualClockInit.toString()});await ctx.addInitScript(programSourcesInit);}
+      else await ctx.addInitScript(seed=>{let state=seed>>>0;Math.random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};try{localStorage.setItem('hp3d.coach.enabled','false');}catch{}},314159);
+      page=await ctx.newPage();page.setDefaultTimeout(180000);
+      page.on('pageerror',e=>session.errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&session.consoleErrors.length<200)session.consoleErrors.push(m.text().slice(0,500));});
+      page.on('response',r=>{if(r.status()>=400)session.httpErrors.push({path:new URL(r.url()).pathname,status:r.status()});});page.on('requestfailed',r=>session.requestFailures.push({path:new URL(r.url()).pathname,error:r.failure()?.errorText}));
+      const params=new URLSearchParams({qa:'1',server:'off',aq:'0',qaTier:String(profileTier[profile]),qaProfile:profile,time:'17:20',timefreeze:'1',weather:'clear',cityx:'1',assetsrc:'local'});
+      const url=`http://127.0.0.1:${servers[tree].port}/index.html?${params}${flagsSuffix(flags)}`;session.url=url;console.log('Boot '+key);save();
+      await page.goto(url,{waitUntil:'domcontentloaded',timeout:300000});await enterSolo(page);
+      await page.evaluate(async()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();(await import('/js/ui3/activity-overlay.js')).closeActivity();(await import('/js/phone/registry.js')).closePhone();(await import('/js/ui.js')).closeDialogue();document.querySelector('[data-coach="resident.later"]')?.click();for(const id of ['hud','dialogue','prompt','toast','banner','touchControls','gpuWarn','minimap','demoToolbar']){const el=document.getElementById(id);if(el)el.style.display='none';}const rt=__hp.post?.scenePass?.sceneRT;if(rt?.samples){rt.samples=0;rt.dispose();}window.__xb10StandardLens={fov:__hp.camera.fov,near:__hp.camera.near,far:__hp.camera.far};__hp.pinQuality(true);});
+      await page.addStyleTag({content:'body>*:not(#scene),body>*:not(#scene) *{visibility:hidden!important} #minimap{display:none!important}'});
+      Object.assign(session,await page.evaluate(async profile=>{const h=__hp,{resolveProfile}=await import('/js/gfx/bench.js');return {tier:h.tier,gpu:h.gpu,...resolveProfile(h,profile),gfxKeys:Object.keys(h.gfx||{}),street:h.gfx?.street?.stats?.()??null};},profile));
+      session.flagsModulePresent=fs.existsSync(path.join(roots[tree],'js/gfx/flags.js'));session.softwareOverrides={viewport:{width:320,height:180},dpr:1,msaa:0};
+      if(parity){
+        const json=await loadScenes(path.join(roots[tree],'tools/qa/gfx/golden_scenes.json'));
+        // Reuse the golden plan, clock and runtime image hook, with the existing screenshot helper.
+        const p=makePlan(json,{...parseArgs(['--tree',roots[tree],'--render','pc','--label','before','--flags','gfx2=0','--plan']),port:servers[tree].port});
+        await page.evaluate(async data=>{await import('/js/gfx/golden_hook.js');__hp.golden.load(data);__goldenClock.beginShot(60000);await __hp.golden.apply('C1','main','walk');return __hp.golden.settle();},p.data);
+      }else await configureSession(page,{profile,software:true});
+      session.readyAt=new Date().toISOString();save();return {page,ctx,session,close:async()=>{try{await ctx.close();}catch(e){session.cleanupError=String(e);}finally{session.closed=true;save();}}};
+    }catch(e){session.error=String(e.stack||e);await ctx.close().catch(error=>{session.cleanupError=String(error);});session.closed=true;save();throw e;}
+  }
+  const countCells=profile=>goldenViews(sourceScenes,['T1','T2M','T0'].includes(profile)?'phone':'pc',plan.counts.selection).slice(0,plan.counts.cells.length);
+  async function countSession(g,profile,{baselineOnly=false}={}) {
+    for(const cell of countCells(profile)){
+      const record={key:`${g.session.key}|${cell.id}`,cell:cell.id,profile,flags:g.session.flags,baselineOnly,identity:identities.final,expectedPins:cell.pins,pose:cell.pose,catalog,rows:[],errors:[]};result.counts.records.push(record);save();
+      try{
+        await applyGoldenCell(g.page,cell);await g.page.waitForTimeout(1800);
+        const m=await collectWindow(g.page),pins=await readPins(g.page);m.memoryAudit={...m.memoryAudit,assetFallback:servers.final.assetFallback,fullAssetsRequired:profileTier[profile]>=2,assetsSha:identities.final.assetsSha};
+        Object.assign(record,{window:m.w,bytes:m.bytes,memoryAudit:m.memoryAudit,pins,completed:m.completed,elapsedMs:m.elapsedMs,settleMs:1800,gpu:m.gpu,tier:m.tier,profileSource:m.profileSource});
+        record.errors.push(...pinIssues(pins,cell));if(m.profile!==profile||m.tier!==profileTier[profile]||m.w.n<60||m.completed<60)record.errors.push('Profile/tier/completed rendered-frame mismatch');
+        const baselineKey=`${profile}|${cell.id}`;
+        if(baselineOnly)baselines.set(baselineKey,{key:record.key,programs:m.w.programs,profile,flags:'gfx2=0',source:'same-profile flag-off, real-clock completed window',history:plan.modes.includes('parity')&&['T1','T3'].includes(profile)?'views_std/24':'golden-only'});
+        record.baseline=baselines.get(baselineKey)??null;
+        const checked=evaluateWindow(profile,m.w,m.bytes,record.baseline,{software:true,memoryAudit:m.memoryAudit,catalog,profileSource:m.profileSource});Object.assign(record,{evaluation:checked.evaluation,rows:checked.rows,correctedWindow:checked.corrected,estimateSources:checked.sources,frameProxy:checked.frameProxy,countMeasured:checked.countMeasured,countPass:checked.countPass});
+        if(!checked.countMeasured||record.errors.length)throw Error(record.errors.join('; ')||'Applicable count/memory rows are UNMEASURED');
+        console.log(JSON.stringify({counts:cell.id,profile,baselineOnly,frames:m.w.n,rows:record.rows.filter(r=>COUNT_KEYS.includes(r.key)).map(r=>[r.key,r.value,r.status])}));save();
+      }catch(e){record.error=String(e.stack||e);save();}
+    }
+  }
+  async function paritySession(g,profile,tree) {
+    const allSources=new Map();
+    for(const [index,view]of plan.parity.views.entries()){
+      const dir=path.join(out,'parity'),file=`${profile}-${view.id}.png`,basePath=path.join(dir,'.base-'+file);
+      const settle=await standardView(g.page,view,index,{parity:true});
+      const programs=await sources(g.page);for(const p of programs)allSources.set(p.sha256,p);
+      const png=await canvasScreenshot(g.page),decoded=decodePng(png),hashes=programs.map(p=>p.sha256);
+      const row={profile,view:view.id,tree,sourceSet:hashes,rgbaSha256:sha256(decoded.data),width:decoded.width,height:decoded.height,settle,pixelStats:pixelStats(decoded),pass:false};
+      const meta=path.join(dir,'.base-'+file+'.json');
+      if(tree==='base'){fs.writeFileSync(basePath,png);fs.writeFileSync(meta,JSON.stringify(row));}
+      else{
+        const before=JSON.parse(fs.readFileSync(meta)),comparison=comparePng(fs.readFileSync(basePath),png),programsEqual=JSON.stringify(before.sourceSet)===JSON.stringify(hashes);
+        Object.assign(row,{base:before,rgba:comparison,programSourcesEqual:programsEqual,deltaE:comparison.identical?0:null,pass:comparison.identical&&programsEqual&&settle.settled===true&&before.settle.settled===true});
+        if(!row.pass){fs.mkdirSync(path.join(dir,'failures'),{recursive:true});fs.renameSync(basePath,path.join(dir,'failures','base-'+file));fs.writeFileSync(path.join(dir,'failures','final-'+file),png);}else fs.unlinkSync(basePath);
+        fs.unlinkSync(meta);result.parity.comparisons.push(row);save();
+      }
+      console.log(JSON.stringify({parity:profile,tree,view:view.id,settled:settle.settled,programs:hashes.length,...(tree==='final'?{pass:row.pass,diffPixels:row.rgba.diffPixels}:{})}));
+    }
+    fs.writeFileSync(path.join(out,'parity',`${tree}-${profile}-sources.json.gz`),gzipSync(JSON.stringify({schema:'hp-xb10-program-sources/1',tree,profile,programs:[...allSources.values()]})));
+  }
+  async function combined(g) {
+    let start=Date.now();const drive={startedAt:null,requestedMs:60000,samples:[],frames:0};result.combined.drive=drive;save();
+    try{
+      await g.page.evaluate(()=>{window.__xb10CellRelease?.();__hp.aerialOff();const v=__hp.vehicles.find(v=>v.land);if(!v)throw Error('No land vehicle for combined drive');__hp.teleport(v.pos.x,v.pos.z,0,.25,12);__hp.mount(v);if(!__hp.pState.mounted)throw Error('Drive mount rejected');window.__xb10DriveFrames=0;window.__xb10DriveOff=__hp.hooks.on('rendered',()=>window.__xb10DriveFrames++);});
+      await g.page.keyboard.down('ArrowUp');
+      start=Date.now();drive.startedAt=new Date(start).toISOString();
+      while(Date.now()-start<60000){await g.page.waitForTimeout(Math.min(1000,60000-(Date.now()-start)));drive.samples.push(await g.page.evaluate(()=>({at:performance.now(),position:__hp.pState.pos.toArray(),mounted:!!__hp.pState.mounted,frames:window.__xb10DriveFrames})));save();}
+    }catch(e){drive.error=String(e.stack||e);}
+    finally{await g.page.keyboard.up('ArrowUp').catch(()=>{});await g.page.evaluate(()=>{window.__xb10DriveOff?.();}).catch(()=>{});drive.elapsedMs=Date.now()-start;drive.frames=drive.samples.at(-1)?.frames??0;}
+    if(options.checks){const file=fs.realpathSync(path.resolve(final,options.checks));if(!file.startsWith(fs.realpathSync(final)+path.sep))throw Error('Checks module must be inside final repository');const module=await import(pathToFileURL(file));if(typeof module.probeChecks!=='function')throw Error('Checks module must export probeChecks({page,profile})');try{result.combined.result=await module.probeChecks({page:g.page,profile:'T1'});}catch(e){result.combined.checkError=String(e.stack||e);}}
+    const checked=validateProbeChecks(result.combined.result);result.combined.validation=checked;result.combined.pass=!drive.error&&drive.elapsedMs>=60000&&drive.frames>0&&checked.valid;save();
+  }
+  save();
+  try{
+    const {chromium}=await import(process.env.PW_PATH||'/usr/local/lib/node_modules/playwright-core/index.mjs');
+    for(const [tree,root]of Object.entries(roots)){const port=tree==='base'?18270:18271;servers[tree]={...await startServer(root,port,{env:'box'}),port};}
+    browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium',headless:true,timeout:180000,args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-networking','--disable-component-update','--disable-sync','--mute-audio','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});result.browserProcesses=1;result.chromium=browser.version();save();
+    if(plan.modes.includes('parity'))for(const profile of plan.parity.profiles)for(const tree of ['base','final']){
+      const g=await boot(tree,profile,'gfx2=0',{parity:true});try{await paritySession(g,profile,tree);if(tree==='final'&&plan.modes.includes('counts')&&plan.counts.profiles.includes(profile)){g.session.countClockReset=await releaseParityClock(g.page);await configureSession(g.page,{profile,software:true});await countSession(g,profile,{baselineOnly:true});}}finally{await g.close();}
+    }
+    if(plan.modes.includes('parity'))result.parity.pass=result.parity.comparisons.length===48&&result.parity.comparisons.every(r=>r.pass);
+    if(plan.modes.includes('counts'))for(const profile of plan.counts.profiles){
+      if(!countCells(profile).every(c=>baselines.has(`${profile}|${c.id}`))){const g=await boot('final',profile,'gfx2=0');try{await countSession(g,profile,{baselineOnly:true});}finally{await g.close();}}
+      const g=await boot('final',profile,plan.counts.flags);try{
+        if(plan.modes.includes('parity')&&['T1','T3'].includes(profile))for(const [i,v]of plan.parity.views.entries())await standardView(g.page,v,i);
+        await countSession(g,profile);if(plan.modes.includes('combined')&&profile==='T1')await combined(g);
+      }finally{await g.close();}
+    }
+    if(plan.modes.includes('combined')&&result.combined.pass===null){const g=await boot('final','T1',plan.combined.flags);try{await combined(g);}finally{await g.close();}}
+    if(plan.modes.includes('counts')){const records=result.counts.records.filter(r=>!r.baselineOnly);result.counts.schemaValid=records.length===plan.counts.profiles.length*plan.counts.cells.length&&result.counts.records.every(r=>r.countMeasured&&!r.error);result.counts.budgetPass=records.every(r=>r.countPass);result.counts.pass=result.counts.schemaValid&&(plan.counts.smoke||result.counts.budgetPass);result.counts.acceptance=plan.counts.smoke?'SMOKE-NOT-ACCEPTANCE':'BOX-COUNTS-ONLY';}
+    result.pass=plan.modes.every(m=>result[m].pass===true);save();
+  }catch(e){result.fatal=String(e.stack||e);result.pass=false;save();}
+  finally{if(browser)await browser.close();for(const [tree,server]of Object.entries(servers)){result[tree+'Server']={assetFallback:server.assetFallback,notFound:server.notFound};await server.close();}result.closed=true;save();}
+  return result;
+}
+async function main(argv){const options={};for(let i=0;i<argv.length;i++){const k=argv[i].replace(/^--/,'');if(k==='smoke'){options.smoke=true;continue;}if(!['mode','base','final','profiles','flags','cells','limit','checks','catalog','out'].includes(k)||!argv[i+1]||argv[i+1].startsWith('--'))throw Error('Unknown/missing option '+argv[i]);options[k]=argv[++i];}const result=await runProbe(options);console.log(JSON.stringify({pass:result.pass,fatal:result.fatal,browserProcesses:result.browserProcesses,parity:result.parity.pass,counts:result.counts.pass,combined:result.combined.pass}));if(!result.pass)process.exitCode=1;}
+if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url)main(process.argv.slice(2)).catch(e=>{console.error(e.stack||e);process.exitCode=1;});

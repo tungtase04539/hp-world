@@ -7,6 +7,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { openGame } from '../launch.mjs';
 import { abba,CSV_HEADER,csvRow,validRow,pairedSummary,compareD13,d13Views,staticServer,enterSolo } from './perf_gate_lib.mjs';
+import { runGoldenPerf,flagsSuffix } from './xb10_perf_golden.mjs';
+if(process.argv[process.argv.indexOf('--views')+1]==='golden')await runGoldenPerf();else{
 const argv=process.argv.slice(2),has=k=>argv.includes('--'+k),arg=(k,d)=>{const i=argv.indexOf('--'+k);return i<0?d:argv[i+1];},args=k=>argv.flatMap((a,i)=>a==='--'+k?[argv[i+1]]:[]);
 const software=has('software'),pairs=+arg('pairs','5'),tier=+arg('tier','2'),targetFps=+arg('targetFps','60'),oledCare=arg('oled-care','unknown');
 if(!Number.isInteger(pairs)||pairs<(software?1:5))throw new RangeError('--pairs must be >=5 (>=1 for software smoke)');
@@ -22,11 +24,7 @@ if(phone?.method==='device-lan'){
 const vp=args('viewport');if(!vp.length)vp.push(phone?`${phone.viewport.width}x${phone.viewport.height}`:'1280x720');
 const viewports=vp.map(s=>{const m=/^(\d+)x(\d+)$/.exec(s);if(!m)throw new RangeError('viewport must be WxH');return {width:+m[1],height:+m[2]};});
 let views;const viewArg=arg('views','d13'),std=JSON.parse(fs.readFileSync(new URL('../views_std.json',import.meta.url)));
-if(viewArg==='std')views=std;else if(viewArg==='d13')views=d13Views(std);else if(viewArg==='golden'){
-  const file=path.join(roots.A,'tools/qa/gfx/golden_scenes.json');if(!fs.existsSync(file))throw new Error('golden scenes are not installed; supply --views <file>');
-  const data=JSON.parse(fs.readFileSync(file)),list=Array.isArray(data)?data:data.scenes;
-  views=list.flatMap(s=>['walk','high'].map(camera=>({id:`${s.id}_${camera}`,kind:'golden',camera:s.cameras[camera],conditions:s.conditions.main})));
-}else views=JSON.parse(fs.readFileSync(viewArg));
+if(viewArg==='std')views=std;else if(viewArg==='d13')views=d13Views(std);else views=JSON.parse(fs.readFileSync(viewArg));
 if(!Array.isArray(views)||!views.length)throw new Error('No views');if(has('limit'))views=views.slice(0,+arg('limit'));
 const profile=arg('profile',null),hide=arg('hide-sys',null);
 const servers={},rows=[],summary={schema:5,software,method:phone?'emulation':software?'software':'host',phone:phoneId,oledCare,viewport:vp,tier,profile,targetFps,pairs,order:abba(pairs),rows:0,framesPerView:60,errors:[],timingVerdict:null,renderSideDelta:hide?{subsystem:hide,label:'render-side delta; simulation CPU stays'}:null};
@@ -36,7 +34,7 @@ async function launch(side,viewport){
   console.log(`Boot ${side} ${viewport.width}x${viewport.height}`);
   const g=await openGame({port:servers[side].port,quality:null,software,viewport,mobile:!!phone,deviceScaleFactor:phone?.deviceScaleFactor??1,start:false,pin:false,blockServiceWorkers:true,seed:314159,
     chromeArgs:['--no-sandbox','--disable-dev-shm-usage',...(software?[]:['--disable-gpu-vsync','--disable-frame-rate-limit'])],
-    extra:`&qaTier=${tier}&time=10&timefreeze=1&weather=clear&traffic=off&aq=0${profile?'&qaProfile='+profile:''}`,
+    extra:`&qaTier=${tier}&time=10&timefreeze=1&weather=clear&traffic=off&aq=0${profile?'&qaProfile='+profile:''}${flagsSuffix(arg(side==='A'?'flags-a':'flags-b',''))}`,
     beforeNavigate:phone?async page=>{const cdp=await page.context().newCDPSession(page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:phone.cpuThrottle});}:null});
   if(!g.hpReadyMs){await g.close();throw new Error(`${side}: game not ready`);}await enterSolo(g.pg);
   await g.pg.evaluate(async({profile,targetFps})=>{const h=__hp;const b=h.gfx?.budget;if(!b)throw new Error('Root does not contain X0b harness');const {resolveProfile}=await import('/js/gfx/bench.js');const p=resolveProfile(h,profile).profile;b.budgetFor(p,{targetFps});h.gfx.stats.start();h.pinQuality(true);},{profile,targetFps});return g;
@@ -82,3 +80,4 @@ try {
   if(has('compare-d13')){const comparison=compareD13(rows,fs.readFileSync(arg('compare-d13'),'utf8'),tier);fs.writeFileSync(path.join(out,'d13_ratios.json'),JSON.stringify(comparison,null,2));console.log(JSON.stringify({d13Ratios:comparison}));}
   save();const stats=pairedSummary(rows);console.log(JSON.stringify({rows:rows.length,invalidRows:stats.invalidRows,pairedCounts:Object.fromEntries(Object.entries(stats.overall).filter(([k])=>!k.startsWith('frame_')&&!k.startsWith('cpu_')&&!k.startsWith('gpu_'))),...(stats.invalidRows?{note:'Schema/count smoke: no timing verdict'}:{paired:stats})}));
 }catch(error){summary.fatal=String(error.stack||error);save();throw error;}finally{for(const s of Object.values(servers))await s.close();}
+}
