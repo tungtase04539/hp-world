@@ -1,0 +1,752 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n42_anh_hien",
+  "row": 42,
+  "name": {
+    "vi": "Anh Hiền",
+    "en": "Hiền"
+  },
+  "zone": "K5",
+  "kept": true,
+  "role": {
+    "vi": "Dạy lái ở sân tập",
+    "en": "Driving instructor at the practice yard"
+  },
+  "roleTag": "day_lai",
+  "gender": "m",
+  "ageBand": "adult",
+  "voiceRole": "m_adult",
+  "accent": "hp",
+  "personality": {
+    "vi": "Anh Hiền điềm tĩnh, chỉ từng động tác ngắn và không giục học viên. Anh quan tâm an toàn hơn một bài tập làm cho nhanh.",
+    "en": "Hiền is patient and explains one movement at a time. Safety matters to him more than rushing through a practice exercise."
+  },
+  "bio": {
+    "vi": "Anh dạy lái ô tô và xe tải trong sân tập gần ga, tối về ăn cùng gia đình. Anh giúp người mới chuẩn bị lấy bằng lái trong game.",
+    "en": "He teaches car and lorry driving at a practice yard near the station and eats with family after work. He helps learners prepare for in-game licences."
+  },
+  "legacyHint": "js/npc_talk_data.js: STORY_ROLES.hien_lai; js/shared/quest3_catalog.js: hien_lai",
+  "hours": "06–22",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 5,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K5",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 6,
+      "to": 22,
+      "activity": "work",
+      "place": {
+        "kind": "work",
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "label": {
+          "vi": "Sân tập lái",
+          "en": "Driving practice yard"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 22,
+      "to": 23,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 23,
+      "to": 24,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K5",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "so_ghi",
+      "giftKind": "stationery",
+      "vi": "sổ ghi chép",
+      "en": "notebook"
+    },
+    {
+      "tag": "tra_nhai",
+      "giftKind": "tea",
+      "vi": "trà nhài",
+      "en": "jasmine tea"
+    },
+    {
+      "tag": "khan_tay",
+      "giftKind": "household",
+      "vi": "khăn tay vải",
+      "en": "cloth handkerchief"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "mut_ngot",
+      "giftKind": "sweet",
+      "vi": "mứt quá ngọt",
+      "en": "very sweet preserves"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n44_chu_lam",
+      "vi": "Quen chú xe ôm thường giới thiệu học viên.",
+      "en": "Knows the motorbike driver who refers learners."
+    },
+    {
+      "npc": "n43_chi_binh",
+      "vi": "Trao đổi về việc chuẩn bị cho người giao hàng.",
+      "en": "Discusses preparation for delivery riders with her."
+    },
+    {
+      "npc": "n45_anh_dat",
+      "vi": "Quen người lái taxi hay đổi ca gần ga.",
+      "en": "Knows the taxi driver who changes shifts near the station."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Sân tập nghỉ, mai gặp lại học viên.",
+    "en": "The practice yard is closed. See you tomorrow."
+  },
+  "lines": [
+    {
+      "id": "n42_anh_hien.d01",
+      "vi": "Chào em, buổi sớm sân còn rộng, mình tập từ tốn.",
+      "en": "Morning! The yard is quiet; we can practise at an easy pace.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n42_anh_hien.d02",
+      "vi": "Em tới tập à? Anh vừa kiểm tra sân xong.",
+      "en": "Here for practice? I have just checked the yard.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n42_anh_hien.d03",
+      "vi": "Chiều rồi, em muốn ôn động tác nào trước?",
+      "en": "Good afternoon. Which manoeuvre would you like to review?",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n42_anh_hien.d04",
+      "vi": "Cứ để xe đứng yên rồi mình nói chuyện đã.",
+      "en": "Let us talk with the vehicle stationary first.",
+      "voiceRole": "m_adult",
+      "emotion": "calm",
+      "ctx": {
+        "kind": "greet"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n42_anh_hien.d05",
+      "vi": "Về cẩn thận, hôm khác mình tập tiếp.",
+      "en": "Take care going home. We can practise again another day.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.4
+    },
+    {
+      "id": "n42_anh_hien.d06",
+      "vi": "Anh cất dụng cụ sân tập đây, chào em.",
+      "en": "I am putting the yard equipment away. See you.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n42_anh_hien.d07",
+      "vi": "Gần giờ khách xuống tàu, trước ga thường đông xe.",
+      "en": "The station approach often gets busy when passengers arrive.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n42_anh_hien.d08",
+      "vi": "Chỗ rẽ ra phố Lương Khánh Thiện cần nhìn người đi bộ.",
+      "en": "Watch for pedestrians when turning onto Lương Khánh Thiện.",
+      "voiceRole": "m_adult",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n42_anh_hien.d09",
+      "vi": "Muốn hỏi lịch xe ôm quanh ga, Chú Lâm thạo lắm.",
+      "en": "Chú Lâm knows the motorbike-taxi schedule around the station.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n42_anh_hien.d10",
+      "vi": "Có xe chết máy bên đường, mình đứng ngoài luồng xe nhé.",
+      "en": "A vehicle has stalled. Let us stay out of the traffic lane.",
+      "voiceRole": "m_adult",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "event",
+        "event": "xe_chet_may"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n42_anh_hien.d11",
+      "vi": "Lối trước ga đang kẹt, đừng cố chen qua.",
+      "en": "The station approach is congested. Do not force your way through.",
+      "voiceRole": "m_adult",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "event",
+        "event": "ket_xe"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n42_anh_hien.d12",
+      "vi": "Trước khi nổ máy, chỉnh ghế và gương cho vừa.",
+      "en": "Before starting, adjust your seat and mirrors.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n42_anh_hien.d13",
+      "vi": "Trong sân tập, mình quan sát khoảng trống trước đã.",
+      "en": "In the practice yard, check your clearance first.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n42_anh_hien.d14",
+      "vi": "Bài lùi cần người báo hiệu đứng ở vị trí dễ thấy.",
+      "en": "For reversing practice, keep the guide where you can see them.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n42_anh_hien.d15",
+      "vi": "Mưa làm mặt sân trơn, hôm nay mình đi chậm hơn.",
+      "en": "Rain has made the yard slippery; we will go more slowly today.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n42_anh_hien.d16",
+      "vi": "Mưa che tầm nhìn rồi, đợi tạnh bớt hãy tiếp tục.",
+      "en": "The rain is blocking visibility. Let us wait until it eases.",
+      "voiceRole": "m_adult",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n42_anh_hien.d17",
+      "vi": "Nắng hắt qua kính, chỉnh tấm chắn trước khi tập.",
+      "en": "Sunlight is coming through the windscreen. Adjust the visor before practice.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n42_anh_hien.d18",
+      "vi": "Gió mạnh, cọc tập dễ đổ, anh dựng lại đã.",
+      "en": "The wind can knock over the markers. Let me reset them.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n42_anh_hien.d19",
+      "vi": "Vừa làm ca cảng về, em nghỉ cho tỉnh rồi tập lái.",
+      "en": "Back from a port shift? Rest until you are alert before driving.",
+      "voiceRole": "m_adult",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n42_anh_hien.d20",
+      "vi": "Xong việc bếp thì em uống nước, ngồi nghỉ đã.",
+      "en": "After your kitchen shift, have water and take a seat.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n42_anh_hien.d21",
+      "vi": "Ca giao hàng dài hẳn mệt; đừng lái tiếp khi buồn ngủ.",
+      "en": "A long delivery shift can be tiring. Do not drive while sleepy.",
+      "voiceRole": "m_adult",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "van_tai"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n42_anh_hien.d22",
+      "vi": "Anh thích học viên hỏi lại khi chưa rõ.",
+      "en": "I like it when a learner asks again if something is unclear.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n42_anh_hien.d23",
+      "vi": "Tập chậm không sao, miễn mình quan sát đủ.",
+      "en": "Practising slowly is fine as long as you observe carefully.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n42_anh_hien.d24",
+      "vi": "Mỗi loại xe cần làm quen cảm giác điều khiển riêng.",
+      "en": "Each vehicle has its own controls to get used to.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n42_anh_hien.d25",
+      "vi": "Vạch sân cũ mờ rồi, anh sẽ kẻ lại.",
+      "en": "The yard markings are fading. I will repaint them.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n42_anh_hien.d26",
+      "vi": "Điện thoại cứ để yên khi đang cầm lái.",
+      "en": "Leave your phone alone while you are driving.",
+      "voiceRole": "m_adult",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n42_anh_hien.d27",
+      "vi": "Anh ghi lại phần cần ôn để buổi sau đỡ quên.",
+      "en": "I note what needs review so we remember next time.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n42_anh_hien.d28",
+      "vi": "Có lúc học viên run, anh cho nghỉ trước đã.",
+      "en": "If a learner gets nervous, I suggest a break first.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n42_anh_hien.d29",
+      "vi": "Sân vắng nghe rõ cả tiếng bước chân.",
+      "en": "When the yard is quiet, you can hear footsteps clearly.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.4
+    },
+    {
+      "id": "n42_anh_hien.d30",
+      "vi": "Nhà anh hay chờ bữa tối muộn sau ca dạy.",
+      "en": "My family often waits for a late dinner after my teaching shift.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n42_anh_hien.r01",
+        "vi": "Anh nhớ em rồi, người hay hỏi cách chỉnh gương.",
+        "en": "I remember you now: you ask about adjusting mirrors.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n42_anh_hien.r02",
+        "vi": "Đến sân em cứ báo anh trước khi tập.",
+        "en": "Let me know when you arrive at the yard for practice.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.4
+      },
+      {
+        "id": "n42_anh_hien.r03",
+        "vi": "Bữa trước em dừng xe rất bình tĩnh.",
+        "en": "You stopped the vehicle very calmly last time.",
+        "voiceRole": "m_adult",
+        "emotion": "proud",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      }
+    ],
+    "quen": [
+      {
+        "id": "n42_anh_hien.r04",
+        "vi": "Quen nhau rồi, anh giúp em ôn lại phần còn vướng.",
+        "en": "Now we know each other, I can help you review the tricky part.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n42_anh_hien.r05",
+        "vi": "Cần kiểm tra gương, cứ nhờ anh nhìn cùng.",
+        "en": "If you need your mirrors checked, ask me to help.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n42_anh_hien.r06",
+        "vi": "Anh giữ hộ sổ tập trong lúc em thực hành nhé.",
+        "en": "I can hold your practice notebook while you work.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "than": [
+      {
+        "id": "n42_anh_hien.r07",
+        "vi": "Mình thân rồi, rảnh thì hẹn nhau uống nước sau ca.",
+        "en": "We are friends now. Let us meet for a drink after a shift.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n42_anh_hien.r08",
+        "vi": "Trước khi đến sân, em nhắn anh để chọn lúc vắng.",
+        "en": "Message me before coming to the yard so we can find a quiet time.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      },
+      {
+        "id": "n42_anh_hien.r09",
+        "vi": "Có bài nào làm em lo, cứ nhắn anh kể nhé.",
+        "en": "If a manoeuvre worries you, message me about it.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n42_anh_hien.r10",
+        "vi": "Bạn thân của anh mở cửa hàng thì anh sang phụ xếp đồ.",
+        "en": "If my close friend opens a shop, I will help arrange the stock.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n42_anh_hien.r11",
+        "vi": "Anh tặng em cuốn sổ tập lái mình ghi chung.",
+        "en": "I would like you to have our shared driving-practice notebook.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n42_anh_hien.r12",
+        "vi": "Cần người giúp cửa hàng sắp hàng gọn, cứ gọi anh.",
+        "en": "If your shop needs help organising stock, call me.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n42_anh_hien.g01",
+        "vi": "Cuốn sổ này ghi bài tập vừa đẹp, cảm ơn em.",
+        "en": "This notebook is perfect for practice notes. Thank you.",
+        "voiceRole": "m_adult",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n42_anh_hien.g02",
+        "vi": "Trà thơm quá, anh để dành uống sau ca dạy.",
+        "en": "Lovely tea. I will save it for after teaching.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n42_anh_hien.g03",
+        "vi": "Em chu đáo thật, anh cảm ơn nhé.",
+        "en": "That is thoughtful of you. Thank you.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.1
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n42_anh_hien.g04",
+        "vi": "Anh không quen vị này, nhưng rất cảm ơn em đã nhớ.",
+        "en": "I am not used to this flavour, but thank you for thinking of me.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2034,
+    "estSec": 135.5,
+    "writtenBy": "G13a3"
+  }
+}

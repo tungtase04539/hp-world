@@ -11023,3 +11023,10 @@ CITYX dùng lưới 450 m; cờ URL `cityx=1` mới bật. `js/cityx_policy.js` 
 - Chuyển bốn bộ DS từ `21e7b5c2`: 108 test, 106 pass/2 skip PRODUCT có `owner decision`. LIFE2 cập nhật nghiêm ngặt hợp đồng đã công bố: tên Chợ Sắt, 125 bờ với tọa độ đứng/thả chính xác, mưa≤0,15 không chặn giờ/gió. Hai bất đồng giữ assertion: tên đồng hình Unicode và timestamp NaN của engine cờ cũ. Bộ mục tiêu F5 cộng shared_grid_quant: 190 test, 188 pass/2 skip, 0 fail; xem `docs/F5_REPORT.md` và `/work/evidence/f5/` cho full suite, số assertion và lỗi kế thừa.
 - Với Node 24 và register bắt buộc, PGlite có thể chọn nhánh browser vì `window` tồn tại rồi lỗi do thiếu `location.pathname`; hai test hàng đợi báo lỗi nhưng kẹt tiến trình. F5 chỉ dùng watchdog ngoài repo cho child đã lỗi, sau 120 giây TAP đứng, giống nhau ở base/final; không sửa preload ngoài phạm vi, không coi các case sau boot kẹt đã được kiểm. Không suy kết quả full suite xanh từ cổng mục tiêu F5.
 - Chốt full F5: 1.691 test, 1.589 pass/84 fail kế thừa/17 skip/1 TODO; so theo tên với base 1.539 test không có pass→fail hoặc mất test. A7/ACT chuyển đỏ→xanh, không giảm assertion. Báo cáo `STATUS: GO` cho phạm vi F5; full còn lỗi kế thừa như bảng owner trong báo cáo.
+
+## G13a3 (2026-11-05)
+
+- Hồ sơ NPC dùng định dạng tạm `hp.v2.interim.npc/1`; schema ở `content/v2/npc/_schema.json`, kiểm thử ở `tests/v2/content_npc.test.mjs`. Bộ G0 sẽ chuyển đổi, không coi đây là hợp đồng cuối.
+- Hiện có 5/20 hồ sơ G13a3, mỗi hồ sơ 30 câu ngày, 12 câu quan hệ, 4 câu quà: 230 câu. Xuất giọng `content/v2/npc/_voice_G13a3.json` tạo từ toàn bộ câu trong hồ sơ bằng script ngoài repo; phải xuất lại sau mỗi thay đổi nội dung.
+- Giữ ID NPC và giờ/khu/giọng đúng bảng chung; ID câu dùng `<npc_id>.dNN`, `.rNN`, `.gNN`. Mỗi câu có VI/EN, voiceRole, emotion, ctx, nl_intentional và estSec; không có speaker trong hồ sơ.
+- Thời lượng câu: `Math.max(1, Math.round([...vi].length / 15 * 10) / 10)`; metadata cộng số ký tự Unicode và thời lượng đã làm tròn. Không thêm tiền/XP hay tên thương hiệu vào lời.
