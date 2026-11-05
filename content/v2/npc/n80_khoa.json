@@ -1,0 +1,760 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n80_khoa",
+  "row": 80,
+  "name": {
+    "vi": "Khoa",
+    "en": "Khoa"
+  },
+  "zone": "K8",
+  "kept": false,
+  "role": {
+    "vi": "Sinh viên ở cùng dãy trọ",
+    "en": "Student in the same boarding house"
+  },
+  "roleTag": "sinh_vien",
+  "gender": "m",
+  "ageBand": "young",
+  "voiceRole": "m_young",
+  "accent": "neutral",
+  "personality": {
+    "vi": "Khoa điềm tĩnh, tò mò và nói giọng phổ thông. Cậu hay chia sẻ cách sắp xếp việc học, lắng nghe trước khi góp ý.",
+    "en": "Khoa is calm and curious, with a neutral accent. He shares ways to organize his studies and listens before offering advice."
+  },
+  "bio": {
+    "vi": "Khoa là sinh viên ở dãy trọ khu Việt Tiệp và học ở K1. Cậu giữ liên lạc với gia đình; người chơi xuất thân Sinh viên đã quen Khoa từ trước.",
+    "en": "Khoa studies in K1 and lives in a boarding house in Việt Tiệp. He stays in touch with family; players from the student origin already know him."
+  },
+  "hours": "07–23",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 6,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K8",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 6,
+      "to": 7,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K8",
+        "label": {
+          "vi": "Đường trong khu",
+          "en": "Neighborhood street"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 7,
+      "to": 15,
+      "activity": "work",
+      "place": {
+        "kind": "school",
+        "zone": "K1",
+        "label": {
+          "vi": "Góc học ở khu trung tâm",
+          "en": "Study area in the city center"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 15,
+      "to": 23,
+      "activity": "work",
+      "place": {
+        "kind": "home",
+        "zone": "K8",
+        "label": {
+          "vi": "Dãy trọ Việt Tiệp",
+          "en": "Việt Tiệp boarding house"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 23,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K8",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "so_tay",
+      "giftKind": "stationery",
+      "vi": "sổ tay",
+      "en": "notebook"
+    },
+    {
+      "tag": "but_chi",
+      "giftKind": "stationery",
+      "vi": "bút chì",
+      "en": "pencils"
+    },
+    {
+      "tag": "sach_anh",
+      "giftKind": "book",
+      "vi": "sách ảnh thành phố",
+      "en": "city photo book"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "nuoc_qua_ngot",
+      "giftKind": "drink",
+      "vi": "nước quá ngọt",
+      "en": "overly sweet drink"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n08_minh",
+      "vi": "Biết Minh qua những người bạn sinh viên.",
+      "en": "He knows Minh through student friends."
+    },
+    {
+      "npc": "n06_anh_phuc",
+      "vi": "Từng hỏi Anh Phúc về việc chụp ảnh.",
+      "en": "He has asked Anh Phúc about photography."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Khoa đang nghỉ, sáng mai gặp lại.",
+    "en": "Khoa is resting. See you in the morning."
+  },
+  "lines": [
+    {
+      "id": "n80_khoa.d01",
+      "vi": "Chào bạn, mình vừa tìm được chỗ ngồi học yên tĩnh.",
+      "en": "Hello. I have just found a quiet place to study.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n80_khoa.d02",
+      "vi": "Nghỉ trưa rồi, bạn đã uống nước chưa?",
+      "en": "It is lunchtime. Have you had some water?",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n80_khoa.d03",
+      "vi": "Bạn về dãy trọ rồi à? Mình vừa sắp lại bàn.",
+      "en": "Back at the boarding house? I have just tidied my desk.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n80_khoa.d04",
+      "vi": "Chào bạn, tối nay mình đang đọc nốt mấy trang sách.",
+      "en": "Hello. I am finishing a few pages of a book tonight.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n80_khoa.d05",
+      "vi": "Mình đi cất sách, bạn về phòng cẩn thận.",
+      "en": "I am putting my books away. Take care getting back to your room.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n80_khoa.d06",
+      "vi": "Hẹn gặp lại, khi nào rảnh mình nói chuyện tiếp.",
+      "en": "See you again. We can talk more when we have time.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n80_khoa.d07",
+      "vi": "Buổi sáng đường ra khỏi khu có người đi làm, bạn chú ý xe.",
+      "en": "People head to work in the morning. Watch for traffic leaving the neighborhood.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n80_khoa.d08",
+      "vi": "Muốn hỏi việc chung khu trọ, bạn có thể tìm Ông Trung.",
+      "en": "You can ask Ông Trung about neighborhood matters near the boarding house.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n80_khoa.d09",
+      "vi": "Quán cơm Chị Phương mở bữa trưa và bữa tối, bạn thử ghé.",
+      "en": "Chị Phương's rice stall opens for lunch and dinner. You could stop by.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n80_khoa.d10",
+      "vi": "Khu trọ mất điện, mình cất sách rồi chờ có thông tin.",
+      "en": "The boarding house has lost power. I will put my books away and wait for news.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mat_dien"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n80_khoa.d11",
+      "vi": "Có khách hỏi đường trong khu, mình chỉ họ tới chỗ dễ nhận ra.",
+      "en": "A visitor asked for directions. I pointed them toward an easy landmark.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "khach_lac"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n80_khoa.d12",
+      "vi": "Mình chia phần đọc thành những đoạn nhỏ để dễ theo dõi.",
+      "en": "I divide my reading into small sections to make it easier to follow.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n80_khoa.d13",
+      "vi": "Việc nào chưa rõ mình ghi lại, lúc gặp người biết sẽ hỏi.",
+      "en": "I write down what I do not understand so I can ask someone later.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n80_khoa.d14",
+      "vi": "Bàn học gọn giúp mình tìm tài liệu nhanh hơn.",
+      "en": "A tidy desk helps me find my study materials faster.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n80_khoa.d15",
+      "vi": "Mình nghỉ mắt một lát rồi mới đọc tiếp.",
+      "en": "I will rest my eyes for a moment before reading more.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n80_khoa.d16",
+      "vi": "Mưa hắt qua cửa sổ, mình chuyển sách khỏi bậu cửa.",
+      "en": "Rain is blowing through the window. I will move the books off the sill.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n80_khoa.d17",
+      "vi": "Mưa chưa ngớt, bạn có thể chờ dưới mái hiên.",
+      "en": "The rain has not eased. You can wait under the porch roof.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n80_khoa.d18",
+      "vi": "Nắng chiếu vào bàn, mình kéo ghế tránh chói.",
+      "en": "The sun is shining on the desk. I will move my chair out of the glare.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n80_khoa.d19",
+      "vi": "Gió thổi bay giấy nháp, mình đặt sách lên giữ lại.",
+      "en": "The wind is blowing my notes around. I will hold them down with a book.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n80_khoa.d20",
+      "vi": "Bạn giao hàng xong rồi à? Đặt túi xuống nghỉ vai trước.",
+      "en": "Finished delivering? Put your bag down and rest your shoulders.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n80_khoa.d21",
+      "vi": "Sau ca cảng, bạn nhớ uống nước trước khi làm việc khác.",
+      "en": "After your port shift, drink some water before starting something else.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n80_khoa.d22",
+      "vi": "Vừa đứng bếp xong thì bạn ngồi nghỉ một chút đi.",
+      "en": "You have just finished cooking. Sit and rest for a moment.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n80_khoa.d23",
+      "vi": "Mình vẫn gọi về nhà khi có thời gian rảnh.",
+      "en": "I call home when I have some free time.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n80_khoa.d24",
+      "vi": "Minh từng kể mình nghe về những tuyến đi bộ quanh trung tâm.",
+      "en": "Minh once told me about walking routes around the center.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 4
+    },
+    {
+      "id": "n80_khoa.d25",
+      "vi": "Nếu bạn thích chụp ảnh, Anh Phúc có thể chia sẻ kinh nghiệm.",
+      "en": "If you like photography, Anh Phúc can share some experience.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 4
+    },
+    {
+      "id": "n80_khoa.d26",
+      "vi": "Dãy trọ yên hơn vào tối muộn, mình thường đọc lúc đó.",
+      "en": "The boarding house is quieter late at night. I often read then.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n80_khoa.d27",
+      "vi": "Mình để giày sát cửa để lối đi chung không bị vướng.",
+      "en": "I keep my shoes by the door so the shared walkway stays clear.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n80_khoa.d28",
+      "vi": "Bạn muốn ngồi đây hay ra hiên? Mình đều thấy ổn.",
+      "en": "Would you rather sit here or on the porch? Either works for me.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n80_khoa.d29",
+      "vi": "Có món gì cần nhờ ở dãy trọ, bạn cứ nói rõ với mình.",
+      "en": "If you need help with something at the boarding house, tell me what it is.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n80_khoa.d30",
+      "vi": "Mình thích xem ảnh những góc phố từng đi qua.",
+      "en": "I like looking at photos of streets I have walked along.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n80_khoa.r01",
+        "vi": "Mình nhớ bạn rồi, lần trước gặp nhau ở dãy trọ.",
+        "en": "I remember you from our meeting at the boarding house.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n80_khoa.r02",
+        "vi": "Khi gặp ở cầu thang, bạn cứ chào mình.",
+        "en": "Say hello when you see me on the stairs.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      },
+      {
+        "id": "n80_khoa.r03",
+        "vi": "Mình nhận ra chiếc sổ bạn thường mang theo.",
+        "en": "I recognize the notebook you usually carry.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "quen": [
+      {
+        "id": "n80_khoa.r04",
+        "vi": "Quen nhau rồi, nếu thiếu giấy ghi chú mình chia cho bạn.",
+        "en": "Now that we know each other, I can share some note paper.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n80_khoa.r05",
+        "vi": "Bạn cần giữ cửa khi mang đồ, mình giúp được.",
+        "en": "I can hold the door when you are carrying things.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n80_khoa.r06",
+        "vi": "Mình hỏi giúp bạn về chuyện sinh hoạt chung ở dãy trọ.",
+        "en": "I can help ask about shared arrangements at the boarding house.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      }
+    ],
+    "than": [
+      {
+        "id": "n80_khoa.r07",
+        "vi": "Chúng ta thân rồi, lúc rảnh bạn nhắn mình ra hiên ngồi.",
+        "en": "We are close now. Message me when you have time to sit on the porch.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n80_khoa.r08",
+        "vi": "Mình muốn kể bạn nghe chuyện những ngày ở dãy trọ này.",
+        "en": "I would like to tell you about my days at this boarding house.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      },
+      {
+        "id": "n80_khoa.r09",
+        "vi": "Có quyển sách hay mình sẽ nhắn bạn cùng xem.",
+        "en": "I will message you if I find a book we could read together.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n80_khoa.r10",
+        "vi": "Bạn là người mình thật sự tin tưởng ở dãy trọ.",
+        "en": "You are someone I truly trust at the boarding house.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n80_khoa.r11",
+        "vi": "Nếu cửa hàng bạn cần xếp sách hoặc ghi chép, mình giúp nhé.",
+        "en": "If your shop needs help arranging books or keeping notes, I can help.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      },
+      {
+        "id": "n80_khoa.r12",
+        "vi": "Mình giữ quyển sổ này cho người bạn đã cùng chia sẻ nhiều chuyện.",
+        "en": "I have kept this notebook for a friend who has shared so much with me.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 4.3
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n80_khoa.g01",
+        "vi": "Sổ này đúng lúc mình cần, cảm ơn bạn.",
+        "en": "This notebook came just when I needed one. Thank you.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      },
+      {
+        "id": "n80_khoa.g02",
+        "vi": "Sách ảnh đẹp quá, mình muốn xem từng trang.",
+        "en": "What a lovely photo book. I want to look at every page.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n80_khoa.g03",
+        "vi": "Cảm ơn bạn đã nghĩ đến mình.",
+        "en": "Thank you for thinking of me.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 1.9
+      },
+      {
+        "id": "n80_khoa.g04",
+        "vi": "Mình sẽ để món này ở chỗ an toàn, cảm ơn bạn.",
+        "en": "I will keep this somewhere safe. Thank you.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n80_khoa.g05",
+        "vi": "Mình ít dùng thứ này, nhưng rất cảm ơn bạn.",
+        "en": "I do not use this much, but I really appreciate it.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 47,
+    "viChars": 2305,
+    "estSec": 153.7,
+    "writtenBy": "G13a4"
+  }
+}
