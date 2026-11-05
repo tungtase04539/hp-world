@@ -1,0 +1,730 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n50_xuan",
+  "owner": "n50_xuan",
+  "zone": "K5",
+  "title": {
+    "vi": "Tấm vé gấp trong sách",
+    "en": "A Ticket Folded in a Book"
+  },
+  "premise": {
+    "vi": "Xuân hay đi tàu và muốn giữ lại một kỷ niệm về những lần trở về thăm quê.",
+    "en": "Xuân often travels by train and wants to preserve a memory of returning home."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n50_xuan",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n50_xuan.s1",
+      "title": {
+        "vi": "Trang sách kẹp vé",
+        "en": "A Ticket Between Pages"
+      },
+      "place": {
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "kind": "station"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n50_xuan",
+        "n41_co_man"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s1.l01",
+            "vi": "Mình tìm thấy tấm vé cũ trong cuốn sách mang theo.",
+            "en": "I found an old ticket in the book I carry with me.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n50_xuan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s1.l02",
+            "vi": "Mình đi tàu thăm quê nên thường giữ lại giấy làm dấu.",
+            "en": "I travel by train to visit home, and I often keep a paper reminder.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n50_xuan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s1.l03",
+            "vi": "Tấm này bị gấp ở góc, chữ vẫn còn mờ mờ.",
+            "en": "This one is folded at the corner, and the print is faint.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n50_xuan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s1.l04",
+            "vi": "Cô Mận đang ở quầy, mình muốn hỏi cách giữ giấy khô.",
+            "en": "Mận is at the counter. I want to ask how to keep the paper dry.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n50_xuan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s1.l05",
+            "vi": "Cứ để trong bìa sạch, tránh kẹp sát bình nước.",
+            "en": "Keep it in a clean sleeve, away from a water bottle.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n41_co_man"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s1.l06",
+            "vi": "Bạn chụp bìa sách giúp mình, không chụp thông tin vé.",
+            "en": "Could you photograph the book cover without showing the ticket details?",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n50_xuan"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Bìa sách cạnh túi vải ở ga",
+              "en": "A book cover beside a cloth bag at the station"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n41_co_man"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s1.l07",
+            "vi": "Mình sẽ để sách ở ngăn ngoài, vé ở bìa riêng.",
+            "en": "I will keep the book in the outer pocket and the ticket in its own sleeve.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n50_xuan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s1.l08",
+            "vi": "Mỗi lần về quê, mình thích nhìn cảnh qua cửa sổ.",
+            "en": "Whenever I travel home, I like watching the view through the window.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n50_xuan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s1.l09",
+            "vi": "Có chuyến mình mải nhìn đến quên mở sách.",
+            "en": "On some trips I watch so intently that I forget to open my book.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n50_xuan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s1.l10",
+            "vi": "Nhớ ăn trước khi đi nếu chuyến dài nhé.",
+            "en": "Remember to eat before you travel if the journey is long.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n41_co_man"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s1.l11",
+            "vi": "Cảm ơn cô, mình sẽ dành thời gian ăn tử tế.",
+            "en": "Thank you. I will make time for a proper meal.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n50_xuan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s1.l12",
+            "vi": "Bạn ngồi cùng mình một lúc trước khi ra ga nhé.",
+            "en": "Would you sit with me for a while before I go to the station?",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n50_xuan"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n50_xuan.s2",
+      "title": {
+        "vi": "Một bữa trước chuyến đi",
+        "en": "A Meal Before the Journey"
+      },
+      "place": {
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "kind": "eatery"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n50_xuan"
+      ],
+      "playMin": 3.5,
+      "talkMin": 0.9,
+      "estMin": 4.4,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s2.l01",
+            "vi": "Mình chọn chỗ ngồi không chắn lối người mang đồ.",
+            "en": "I will choose a seat that does not block people carrying things.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n50_xuan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s2.l02",
+            "vi": "Bạn ăn cùng mình nhé, mình còn thời gian.",
+            "en": "Have a meal with me. I still have time.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n50_xuan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s2.l03",
+            "vi": "Ở quê mình có một con đường nhỏ ra bến nước.",
+            "en": "Back home there is a small road leading to the water.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n50_xuan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s2.l04",
+            "vi": "Mỗi lần về, mình đi chậm một đoạn đường ấy.",
+            "en": "Whenever I return, I walk slowly along part of that road.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n50_xuan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s2.l05",
+            "vi": "Mình không nhớ mọi chuyến đi, chỉ nhớ vài chi tiết.",
+            "en": "I do not remember every trip, only a few details.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n50_xuan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s2.l06",
+            "vi": "Tấm vé cũ nhắc mình đã từng có lúc ngồi nhìn rất lâu.",
+            "en": "The old ticket reminds me of a time I sat watching for a long while.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n50_xuan"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "eat",
+            "zone": "K5",
+            "near": "Ga Hải Phòng"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n50_xuan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s2.l07",
+            "vi": "Ăn chậm thế này dễ chịu hơn vừa đi vừa cầm bát.",
+            "en": "Eating slowly is nicer than carrying a bowl while walking.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n50_xuan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s2.l08",
+            "vi": "Mình sẽ cất tấm vé khi tay đã khô.",
+            "en": "I will put the ticket away once my hands are dry.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n50_xuan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s2.l09",
+            "vi": "Bạn mở một trang chuyện cũ trong Sổ cho mình xem nhé.",
+            "en": "Could you show me an old-story page in your journal?",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n50_xuan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s2.l10",
+            "vi": "Mình muốn ghi lại điều nhớ mà không cần địa chỉ riêng.",
+            "en": "I want to record what I remember without including a private address.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n50_xuan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s2.l11",
+            "vi": "Cô Mận nói giấy để trong bìa sẽ ít nhàu hơn.",
+            "en": "Mận says paper will crease less in a sleeve.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n50_xuan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s2.l12",
+            "vi": "Mình có một bìa sạch vừa với tấm này.",
+            "en": "I have a clean sleeve that fits this ticket.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n50_xuan"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n50_xuan.s3",
+      "title": {
+        "vi": "Giữ lại một chuyến",
+        "en": "Keeping One Journey"
+      },
+      "place": {
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "kind": "station"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n50_xuan"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s3.l01",
+            "vi": "Mình vừa hỏi cô Mận cách để bìa không bị gập.",
+            "en": "I just asked Mận how to keep the sleeve from bending.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n50_xuan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s3.l02",
+            "vi": "Cô bảo đặt giữa hai trang bìa cứng trong túi.",
+            "en": "She suggested placing it between two stiff covers in the bag.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n50_xuan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s3.l03",
+            "vi": "Bạn mở trang chuyện cũ giúp mình nhé.",
+            "en": "Please open an old-story page for me.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n50_xuan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s3.l04",
+            "vi": "Mình sẽ kể về cảnh nhìn qua cửa, không nêu ai khác.",
+            "en": "I will describe the view from the window without identifying anyone else.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n50_xuan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s3.l05",
+            "vi": "Tấm vé này là của mình và không dùng đi tàu nữa.",
+            "en": "This ticket is mine and cannot be used for travel anymore.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n50_xuan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s3.l06",
+            "vi": "Mình đã che những thông tin riêng trên đó.",
+            "en": "I have covered the private information on it.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n50_xuan"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "chuyen_cu"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n50_xuan"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K5",
+            "near": "Ga Hải Phòng"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s3.l07",
+            "vi": "Mình tặng bạn tấm vé cũ để giữ cùng câu chuyện.",
+            "en": "Please keep the old ticket with the story.",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n50_xuan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s3.l08",
+            "vi": "Mình giữ trang ghi chép và sẽ viết thêm sau chuyến tới.",
+            "en": "I will keep the written page and add to it after my next trip.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n50_xuan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s3.l09",
+            "vi": "Không cần ghi đủ mọi nơi mình từng qua.",
+            "en": "There is no need to record every place I have travelled through.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n50_xuan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s3.l10",
+            "vi": "Chỉ một khoảnh khắc nhìn ra cửa cũng đủ nhớ.",
+            "en": "Even one moment looking out the window is enough to remember.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n50_xuan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n50_xuan.s3.l11",
+            "vi": "Cảm ơn bạn đã ngồi ăn và nghe mình kể.",
+            "en": "Thank you for sharing a meal and listening.",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n50_xuan"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n50_xuan",
+        "delta": 10
+      },
+      {
+        "kind": "item",
+        "id": "r06_ve_tau_cu"
+      }
+    ]
+  },
+  "estMin": 12.1,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1597,
+    "estSec": 106.3,
+    "writtenBy": "G13c"
+  }
+}

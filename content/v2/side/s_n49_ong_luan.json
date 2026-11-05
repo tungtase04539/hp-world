@@ -1,0 +1,731 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n49_ong_luan",
+  "owner": "n49_ong_luan",
+  "zone": "K5",
+  "title": {
+    "vi": "Chìa khóa không mở cửa",
+    "en": "A Key with No Door to Open"
+  },
+  "premise": {
+    "vi": "Ông Luận tìm thấy chìa khóa cũ của mình trong khay sửa và muốn tách nó khỏi đồ khách.",
+    "en": "Luận finds an old key of his own in the repair tray and wants to separate it from customers’ belongings."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n49_ong_luan",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n49_ong_luan.s1",
+      "title": {
+        "vi": "Khay có hai ngăn",
+        "en": "A Tray with Two Compartments"
+      },
+      "place": {
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "kind": "work"
+      },
+      "hours": {
+        "from": 8,
+        "to": 17
+      },
+      "cast": [
+        "n49_ong_luan",
+        "n44_chu_lam"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s1.l01",
+            "vi": "Chiếc chìa này là của ông, không phải khách gửi.",
+            "en": "This key belongs to me, not a customer.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s1.l02",
+            "vi": "Nó từng mở chiếc hộp đồ nghề cũ của ông.",
+            "en": "It used to open my old toolbox.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s1.l03",
+            "vi": "Chiếc hộp đã thay khóa, chìa này chỉ còn để nhớ.",
+            "en": "The box has a different lock now. This key is only a keepsake.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s1.l04",
+            "vi": "Chú Lâm ghé nghỉ, ông nhờ chú nhìn khay giúp.",
+            "en": "Lâm stopped to rest, so I asked him to look at the tray.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s1.l05",
+            "vi": "Chìa khách gửi nên để riêng và có nhãn kín.",
+            "en": "Customers’ keys should be kept separately with private labels.",
+            "voiceRole": "m_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n44_chu_lam"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s1.l06",
+            "vi": "Cháu chụp khay trống, đừng chụp chìa khách nhé.",
+            "en": "Could you photograph the empty tray, not the customers’ keys?",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Khay trống trên bàn sửa khóa",
+              "en": "An empty tray on the locksmith’s bench"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n44_chu_lam"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s1.l07",
+            "vi": "Ông thấy ngăn bên phải đủ đặt hộp đồ riêng.",
+            "en": "I can see the right compartment has room for my personal box.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s1.l08",
+            "vi": "Đồ của khách ông vẫn giữ chỗ có khóa.",
+            "en": "I will keep customers’ belongings in the locked space as before.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s1.l09",
+            "vi": "Thế thì ai đến lấy cũng không nhìn thấy đồ người khác.",
+            "en": "That way anyone collecting an item will not see someone else’s.",
+            "voiceRole": "m_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n44_chu_lam"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s1.l10",
+            "vi": "Chìa này đi cùng ông từ hồi còn sửa xe đạp nhiều.",
+            "en": "This key has been with me since I repaired bicycles more often.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s1.l11",
+            "vi": "Ông định để nó làm dấu cho hộp dụng cụ nghỉ dùng.",
+            "en": "I thought of keeping it as a marker for the retired toolbox.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s1.l12",
+            "vi": "Cháu thử một ca sửa xe, xem cách xếp dụng cụ nhé.",
+            "en": "Try a repair shift and notice how the tools are arranged.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n49_ong_luan"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n49_ong_luan.s2",
+      "title": {
+        "vi": "Sắp đồ sau ca",
+        "en": "Putting Tools Away"
+      },
+      "place": {
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "kind": "work"
+      },
+      "hours": {
+        "from": 8,
+        "to": 17
+      },
+      "cast": [
+        "n49_ong_luan",
+        "n44_chu_lam"
+      ],
+      "playMin": 6,
+      "talkMin": 0.9,
+      "estMin": 6.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s2.l01",
+            "vi": "Ca học việc có người hướng dẫn, cháu cứ hỏi khi chưa rõ.",
+            "en": "The apprentice shift has a supervisor. Ask whenever something is unclear.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s2.l02",
+            "vi": "Cháu nhớ cố định xe, ngắt máy rồi mới kiểm tra.",
+            "en": "Remember to secure the vehicle and switch it off before inspecting it.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s2.l03",
+            "vi": "Đồ khách nhận sửa không chụp hay mang đi riêng.",
+            "en": "Do not photograph or take away items customers left for repair.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s2.l04",
+            "vi": "Ông sẽ dọn chiếc hộp của ông trong lúc cháu làm.",
+            "en": "I will tidy my own box while you work.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s2.l05",
+            "vi": "Chú Lâm giữ giúp ông lối vào tiệm.",
+            "en": "Lâm will help keep my shop entrance clear.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s2.l06",
+            "vi": "Xong ca, cháu về kể ông nghe nhé.",
+            "en": "Come back and tell me about it after the shift.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.2,
+            "speaker": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "job",
+            "job": "sua_xe",
+            "rank": "hoc_viec"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s2.l07",
+            "vi": "Dụng cụ có chỗ cố định thì cuối ca dễ kiểm.",
+            "en": "When tools have fixed places, they are easier to check at the end of a shift.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s2.l08",
+            "vi": "Ông đã đặt chìa cũ vào hộp riêng rồi.",
+            "en": "I have put the old key in my personal box.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s2.l09",
+            "vi": "Khay trống vẫn để dành cho đồ đang sửa.",
+            "en": "The empty tray remains available for work in progress.",
+            "voiceRole": "m_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n44_chu_lam"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s2.l10",
+            "vi": "Đúng, không phải nhấc vật nhớ ra mỗi khi nhận khách.",
+            "en": "Right. I will not have to move a keepsake whenever a customer comes.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s2.l11",
+            "vi": "Chiếc hộp cũ này từng theo ông đi sửa xe quanh ga.",
+            "en": "That old toolbox used to go with me on bicycle repairs around the station.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s2.l12",
+            "vi": "Ông muốn ghi lại chuyện hộp chứ không ghi thông tin khách.",
+            "en": "I want to record the story of the box, not customers’ information.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n49_ong_luan"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n49_ong_luan.s3",
+      "title": {
+        "vi": "Một vật nhớ trong Sổ",
+        "en": "A Keepsake in the Journal"
+      },
+      "place": {
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "kind": "work"
+      },
+      "hours": {
+        "from": 8,
+        "to": 17
+      },
+      "cast": [
+        "n49_ong_luan"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s3.l01",
+            "vi": "Ông đã ghi vài dòng về chiếc hộp riêng của mình.",
+            "en": "I have written a few lines about my own toolbox.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s3.l02",
+            "vi": "Chìa cũ không mở được khóa hiện tại nữa.",
+            "en": "The old key no longer opens its current lock.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s3.l03",
+            "vi": "Cháu mở trang chuyện cũ cho ông xem cách cất nhé.",
+            "en": "Please open an old-story page so I can see how memories are kept.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s3.l04",
+            "vi": "Chú Lâm bảo vật nhớ cũng cần một chỗ tử tế.",
+            "en": "Lâm says a keepsake deserves a proper place too.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s3.l05",
+            "vi": "Ông thấy để trong Sổ thì không lẫn với chìa khách.",
+            "en": "Kept in the journal, it cannot get mixed with customers’ keys.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s3.l06",
+            "vi": "Chiếc hộp của ông giờ có khóa khác rồi.",
+            "en": "My toolbox already has a different lock now.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "chuyen_cu"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K5",
+            "near": "Ga Hải Phòng"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s3.l07",
+            "vi": "Ông tặng cháu chìa cũ này làm kỷ niệm nhé.",
+            "en": "I would like you to have this old key as a keepsake.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s3.l08",
+            "vi": "Nó không phải chìa nhà hay đồ của khách.",
+            "en": "It is not a house key or a customer’s property.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s3.l09",
+            "vi": "Ông vẫn giữ câu chuyện cái hộp ở bên bàn sửa.",
+            "en": "I will keep the toolbox story by my repair bench.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s3.l10",
+            "vi": "Từ nay khay đồ làm việc không còn vật để lẫn.",
+            "en": "From now on the working tray will not have a keepsake mixed in.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n49_ong_luan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n49_ong_luan.s3.l11",
+            "vi": "Cảm ơn cháu đã giúp ông sắp xếp kỹ.",
+            "en": "Thank you for helping me organise it carefully.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n49_ong_luan"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n49_ong_luan",
+        "delta": 10
+      },
+      {
+        "kind": "item",
+        "id": "r05_chia_khoa_co"
+      }
+    ]
+  },
+  "estMin": 14.6,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1572,
+    "estSec": 105.1,
+    "writtenBy": "G13c"
+  }
+}
