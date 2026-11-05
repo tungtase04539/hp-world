@@ -11,7 +11,7 @@
       "startZone": "K1",
       "startPlace": {
         "vi": "Nhà hát – Quán hoa",
-        "en": "Nhà hát – Quán hoa"
+        "en": "Nhà hát – Quán hoa (opera house and flower pavilion)"
       },
       "suggestedJobs": [
         "huong_dan",
@@ -40,7 +40,7 @@
       "startZone": "K3",
       "startPlace": {
         "vi": "Tam Bạc – Chợ Sắt",
-        "en": "Tam Bạc – Chợ Sắt"
+        "en": "Tam Bạc – Chợ Sắt (riverside and market)"
       },
       "suggestedJobs": [
         "ngu_dan_song"
@@ -101,7 +101,7 @@
       "startZone": "K6",
       "startPlace": {
         "vi": "Cảng Hoàng Diệu",
-        "en": "Cảng Hoàng Diệu"
+        "en": "Cảng Hoàng Diệu (port)"
       },
       "suggestedJobs": [
         "boc_xep"
@@ -129,7 +129,7 @@
       "startZone": "K1",
       "startPlace": {
         "vi": "Nhà hát – Quán hoa",
-        "en": "Nhà hát – Quán hoa"
+        "en": "Nhà hát – Quán hoa (opera house and flower pavilion)"
       },
       "suggestedJobs": [
         "phu_bep",

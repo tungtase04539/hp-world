@@ -6,8 +6,9 @@ import { evalRequirement, chapterGates, requirementFact, factMet, stateEventForS
 import { originRow, bonusGroups, originBonusActive, starterItems, knownNpcs } from '../../js/shared/v2/story/origins.js';
 import { validFact, factMatchesEvent, validateQuest, advance, eligible, dialogueNodeAllowed } from '../../js/shared/quest3.js';
 import { STEP_KINDS } from '../../js/shared/quest3_catalog.js';
-import { BUS_EVENTS } from '../../js/shared/v2/bus_events.js';
-import { shiftPay, dailyCap, jobXp } from '../../js/shared/v2/econ.js';
+import { BUS_EVENTS, validateBusEvent } from '../../js/shared/v2/bus_events.js';
+import { LEGACY_MAPS } from '../../js/shared/v2/ids.js';
+import { shiftPay, dailyCap, jobXp, rankOf } from '../../js/shared/v2/econ.js';
 
 const read = path => JSON.parse(fs.readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8'));
 const tables = { ...loadTables(), origins: read('content/v2/origin/origins.json') };
@@ -151,6 +152,56 @@ test('bus facts validate exact G0 payloads, normalize jobs3 IDs, and consume onl
     assert.equal(factMatchesEvent(step.fact,{kind:'v2_bus',fact:step.fact}),false);
     for(const [kind,row] of Object.entries(BUS_EVENTS)) assert.equal(busEventForStep(step,kind,row.sample,facts,tables),null);
   }
+});
+test('G18c Sổ contract: derive fact.category from the confirmed entryId before quest3 advance', () => {
+  // The wire payload has no category; these are G16 page namespaces, not labels.
+  assert.deepEqual(BUS_EVENTS['v2.so.confirmed'].fields, {accountId:'account',entryId:'so'});
+  const pages = [
+    ['dia_danh','landmarks'], ['cong_trinh','cong_trinh'], ['chuyen_cu','stories'],
+    ['am_thuc','am_thuc'], ['ca','ca'], ['dieu','dieu'], ['do_hiem','rare'], ['anh','photos'],
+  ];
+  for (const [category,page] of pages) {
+    const step = {kind:'v2_bus',fact:{bus:'v2.so.confirmed',category}};
+    const payload = {accountId:'account-a',entryId:`so.${page}.probe`};
+    assert.equal(validateBusEvent('v2.so.confirmed',payload),true);
+    const event = busEventForStep(step,'v2.so.confirmed',payload,{},tables);
+    assert.deepEqual(event, {kind:'v2_bus',fact:{bus:'v2.so.confirmed',category,entryId:payload.entryId}});
+    assert.equal(run(step,event).progress.status,'done',category);
+    // Passing the bus payload straight through cannot prove the requested page.
+    const raw = {kind:'v2_bus',fact:{bus:'v2.so.confirmed',...payload}};
+    assert.equal(run(step,raw).events.length,0,category);
+    const {category: omitted, ...withoutCategory} = event.fact;
+    assert.equal(run(step,{...event,fact:withoutCategory}).events.length,0);
+    const other = pages.find(([id]) => id !== category)[0];
+    assert.equal(run(step,{...event,fact:{...event.fact,category:other}}).events.length,0);
+    assert.equal(busEventForStep({...step,fact:{...step.fact,category:other}},'v2.so.confirmed',payload,{},tables),null);
+    assert.equal(busEventForStep(step,'v2.so.seen',payload,{},tables),null);
+    assert.equal(busEventForStep(step,'v2.so.confirmed',{...payload,entryId:`so.${page}_extra.probe`},{},tables),null);
+  }
+});
+test('G18c jobs3 contract: normalize every LEGACY_MAPS.jobs ID and use the canonical trusted rank', () => {
+  const bus = 'v2.legacy.jobs3.shift_paid';
+  const rank = rankOf(4);
+  assert.equal(rank,'tho');
+  for (const [legacyId,jobId] of Object.entries(LEGACY_MAPS.jobs)) {
+    const step = {kind:'job',fact:{jobIds:[jobId],rank}};
+    const payload = {...BUS_EVENTS[bus].sample,jobId:legacyId};
+    const facts = {...unknown(),ranks:{[jobId]:rank}};
+    if (legacyId !== jobId) facts.ranks[legacyId] = 'hoc_viec';
+    const event = busEventForStep(step,bus,payload,facts,tables);
+    assert.deepEqual(event,{kind:'job',fact:{bus,jobId,rank}},legacyId);
+    assert.equal(run(step,event).progress.status,'done',legacyId);
+    assert.equal(run(step,{kind:'job',fact:{bus,jobId:legacyId}}).events.length,0);
+    if (legacyId !== jobId) {
+      assert.equal(run(step,{kind:'job',fact:{bus,jobId:legacyId,rank}}).events.length,0);
+      assert.equal(busEventForStep(step,bus,payload,{ranks:{[legacyId]:rank}},tables),null);
+    }
+    assert.equal(busEventForStep(step,bus,payload,{ranks:{[jobId]:'hoc_viec'}},tables),null);
+  }
+  const anyJob = {kind:'job',fact:{anyJob:true}};
+  // A canonical-only v2 ID is not a jobs3 alias, even if it exists in the job table.
+  for (const jobId of ['boc_xep','invented'])
+    assert.equal(busEventForStep(anyJob,bus,{...BUS_EVENTS[bus].sample,jobId},{},tables),null);
 });
 test('fact validation is additive, forbids tour fact keys, and checks anyOf branches', () => {
   assert.deepEqual(STEP_KINDS.slice(-6),['job_rank','own','buy','npc_level','quality_streak','v2_bus']);
