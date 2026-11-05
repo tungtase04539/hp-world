@@ -74,6 +74,11 @@ test('G9 remote bikes, far bikes and cars batch all tiers with exact colour/mate
     assert.equal(style.data.stride, 32);
     for (let i = 0; i < 4; i++) {
       const row = economy.TIERS[i], colour = new THREE.Color(row.color), emission = new THREE.Color(row.emissive);
+      if (i === 0) {   // tầng 0 giữ sơn riêng của người chơi (BIKE_PAINT), cờ kiểu -1
+        const legacy = new THREE.Color(decodeAppearance(economy.withVehicleTier(encodeAppearance({ shirt: 3, paint: 5 }), 0)).paint);
+        for (const [value, expected] of [[mesh.instanceColor.getX(i), legacy.r], [mesh.instanceColor.getY(i), legacy.g], [mesh.instanceColor.getZ(i), legacy.b], [style.getX(i), -1]]) assert.ok(Math.abs(value - expected) < 1e-6, `legacy ${car}/${far} ${value} vs ${expected}`);
+        continue;
+      }
       for (const [value, expected] of [[mesh.instanceColor.getX(i), colour.r], [mesh.instanceColor.getY(i), colour.g], [mesh.instanceColor.getZ(i), colour.b],
         [style.getX(i), row.metalness], [style.getY(i), emission.r], [style.getZ(i), emission.g], [style.getW(i), emission.b]]) assert.ok(Math.abs(value - expected) < 1e-6);
     }

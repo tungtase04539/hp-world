@@ -566,10 +566,10 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
             if (gc.n < gc.cap) {
               const o = gc.n * STRIDE, ar = gc.arr || (gc.arr = gc.sets[gc.k].ib.array);
               for (let j = 0; j < 16; j++) ar[o + j] = _m4.elements[j];
-              const paint = v2 ? tierColours[a.app.vehicleTier] : a.paint;
+              const paint = v2 && a.app.vehicleTier > 0 ? tierColours[a.app.vehicleTier] : a.paint;
               ar[o + 16] = paint.r; ar[o + 17] = paint.g; ar[o + 18] = paint.b;
               for (let j = 19; j < 28; j++) ar[o + j] = 0;
-              writeVehicleStyle(ar, o, a.app.vehicleTier);
+              writeVehicleStyle(ar, o, a.app.vehicleTier > 0 ? a.app.vehicleTier : -1);
               gc.n++;
             }
           } else {
@@ -633,14 +633,14 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
         arr[o + 4] = (-ch * sl - shh * sp * cl) * sx; arr[o + 5] = cp * cl * sx; arr[o + 6] = (shh * sl - ch * sp * cl) * sx; arr[o + 7] = 0;
         arr[o + 8] = shh * cp * sx; arr[o + 9] = sp * sx; arr[o + 10] = ch * cp * sx; arr[o + 11] = 0;
         arr[o + 12] = ax; arr[o + 13] = py + lh; arr[o + 14] = az; arr[o + 15] = 1;
-        const pc = g.walk ? a.shirt : v2 && m === MODE.MOTO ? tierColours[a.app.vehicleTier] : a.paint;
+        const pc = g.walk ? a.shirt : v2 && m === MODE.MOTO && a.app.vehicleTier > 0 ? tierColours[a.app.vehicleTier] : a.paint;
         arr[o + 16] = pc.r; arr[o + 17] = pc.g; arr[o + 18] = pc.b;
         arr[o + 19] = a.shirt.r; arr[o + 20] = a.shirt.g; arr[o + 21] = a.shirt.b;
         arr[o + 22] = sh2.r; arr[o + 23] = sh2.g; arr[o + 24] = sh2.b;
         if (a.pose) { arr[o + 25] = a.poseT % 600; arr[o + 26] = kitPoseWalk(a.pose, a.poseW); }   // D1-24 (models_kit kitEmotePose)
         else { arr[o + 25] = walk ? a.wph : 0; arr[o + 26] = walk ? a.wamp : 0; }
         arr[o + 27] = opt;
-        writeVehicleStyle(arr, o, m === MODE.MOTO ? a.app.vehicleTier : -1);
+        writeVehicleStyle(arr, o, m === MODE.MOTO && a.app.vehicleTier > 0 ? a.app.vehicleTier : -1);
         // A Meshy avatar is absent until its template is ready.  Drawing
         // the old instanced body here caused the visible "old model -> Meshy"
         // swap on slow connections.  A failed first load explicitly opts into

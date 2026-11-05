@@ -11422,3 +11422,9 @@ node --test --test-concurrency=1 --test-reporter=tap "tests/pages/*.test.mjs" "t
 - Gara chỉ thêm nút Đội xe/Fleet sau cờ để mở entry fleet có sẵn; vì core bị chặn, entry vẫn là màn Sắp mở/Coming soon của G0. DOM-stub kiểm mount và vi/en; không nhận đây là app fleet đầy đủ. js/economy.js đã truyền approved.tier nên không cần sửa.
 - G0 ledger KEY chỉ chấp nhận chữ thường trong khi requestId đề G9 chấp nhận chữ hoa: không lower-case ID làm đụng key; cần G0 chốt encoding/hợp đồng. Nghề transport dùng venueKind=fleet, rankOf level10 không venue vẫn tho_ca; fallback licence level10 đã được đề cho phép khi nối core sau.
 - Node test mới7client+3server đạt; peer WS kiểm VIP tier2, rental reset0, chống spoof và off-path. Decoder tắt cờ khớp base cho256giá trị b3; catalog/protocol/G0 giữ byte. Diag trên base này đòi browser và còn thiếu audit/herokit_keep_v1.json; không nhận gate diag sạch hoặc đo GPU từ các test Node. Full client2105/base2098 và server1452/base1449 so từng tên: chỉ thêm7+3 test đạt;3 lỗi client và1 lỗi probe server kế thừa giữ nguyên. G5 cần shared công thức xe; G11/I1 chưa được gọi hook rental chưa tồn tại.
+
+### G9 rà soát (05/11): sơn tầng 0 + ghi chú tương thích
+- Người chơi từ xa ở tầng xe 0 GIỮ sơn riêng (BIKE_PAINT) và cờ kiểu −1; chỉ tầng > 0 mới ghi màu/độ bóng/phát sáng theo TIERS (js/net/remote_avatars.js).
+- Khi cờ máy chủ v2 bật, bit 6–7 của b3 mang tầng xe: máy khách cũ (không giải mã v2) đọc `g(3)%12` sẽ thấy màu xe người đã duyệt tầng đổi; admission xoá bit này trên ngoại hình cũ. Chỉ xảy ra khi bật cờ.
+- Shader tầng chưa từng biên dịch trên GPU thật (hộp không có GPU): kiểm bằng G9FU/T3 trước khi bật ?v2=1 cho người chơi.
+- tools/diag.mjs phải chạy phía máy chủ trước phát hành (trong hộp không mở được trình duyệt).
