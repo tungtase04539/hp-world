@@ -2055,6 +2055,9 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     sớm bằng dòng `FU_NONBLOCKING <tag>FU <lý do>`; test `phaseD/tests/depsd_fu.test.mjs`. Dừng việc hộp đang chạy: kill -9 PID node box_codex rồi
     `docker rm -f` ⇒ rc=137, advwatch bỏ qua (rc>1); xếp lại = đổi `.done/.rc/.log` thành `.killed-*`, chép `.done` thành `.job` (box_codex từ chối
     nếu nhánh `box/<tag>` đã có — dừng sớm thì chưa có).
+18. **Giữ việc bằng cách đổi WAIT_LOG trên VPS nhưng bộ cân tải đọc bản `.sent` cũ ở laptop** (05/11 G11: overflow chuyển VPS2→VPS1 với
+    `WAIT_LOG` cũ ⇒ chạy sớm, phải dừng). Chặn: `phaseD/box/overflow.mjs` đọc WAIT_LOG từ bản `.job` TRÊN VPS (chuẩn), không chuyển nếu chưa
+    thoả, và ghi WAIT_LOG đó vào việc đích; khi giữ việc bằng tay vẫn sửa CẢ hai nơi (VPS `.job` + laptop `.sent`/`.moved-*`).
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
