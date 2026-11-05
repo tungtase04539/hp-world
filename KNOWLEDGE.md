@@ -2079,6 +2079,9 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     Chặn: advwatch giữ MODEL/CODEX và lấy `.done` MỚI NHẤT của tag; hostq khi `cx_off` chuyển MỌI việc không phải x20 (kể cả không ghi MODEL ⇒
     gpt-6.1-sol) sang x20. Thêm: x20 trả "Selected model is at capacity" (server_overloaded) ⇒ `oa_codex_retry` chờ 5 phút rồi nối phiên
     (trước bỏ việc sau 17 phút, rc=1, không STATUS).
+24. **Hướng giải quyết của Opus tự mâu thuẫn số đếm** (06/11 APPROACH_G15: áp quyết định tuyến 03 ⇒ 23 điểm dừng nhưng vẫn ghi tổng 152, đúng là
+    151); bản nháp Codex báo NO-GO đúng, nhưng `approach_ok.sh` cho qua mọi `rc=0` kể cả NO-GO. Chặn: cổng chỉ qua khi `STATUS: GO` hoặc Opus ghi
+    `SPEC_RESOLVED <ID>` sau khi sửa; người viết hướng giải quyết phải tự cộng lại mọi tổng/số đếm sau khi áp quyết định của chủ dự án.
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
