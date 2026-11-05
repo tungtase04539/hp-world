@@ -55,4 +55,30 @@ node tools/qa/gpulock.mjs run -- node tools/qa/g0b_boot_smoke.mjs . /path/to/opt
 
 Phải giữ `boot_smoke.json`, log, source và ảnh của lượt GPU, xác nhận `hardwareRequested=true`, RAM đủ, renderer thật, 9 route/màn chờ và session live. Lệnh này chưa được chạy trên GPU trong hộp; khóa GPU không tự cung cấp phần cứng.
 
-STATUS: PARTIAL — còn lượt GPU thật; smoke online CPU và hai bộ test nghiệm thu đã đạt.
+## G0bFFUFUFUFU — kiểm tra điều kiện GPU trong hộp, 2026-11-05
+
+Baseline lượt tiếp nối là `7597379f9247e2f341bf216b3c40ba7abc9d75e6` (`base`, bản sao riêng đã có G0bFFUFUFU và G20), trạng thái Git đầu lượt sạch. Lượt này chỉ cập nhật báo cáo và KNOWLEDGE; mã smoke và runtime giữ nguyên.
+
+Hộp vẫn không được cấp GPU thật: không có `/dev/dri`, `/dev/nvidia0`, `/dev/nvidiactl` hoặc `nvidia-smi`. Có `card0` trong sysfs nhưng không có thiết bị render truy cập được trong container. Giới hạn RAM cgroup là **6442450944 byte (6 GiB)**, đủ điều kiện RAM. Node **24.21.0**, Chromium **156.0.8078.73**, phụ thuộc server và asset lite có sẵn.
+
+Đã chạy probe WebGL2 trên trang trống, giữ khóa bằng chính `gpulock.mjs` và dùng các cờ Chromium của nhánh smoke `--gpu` trên Linux:
+
+```sh
+node tools/qa/gpulock.mjs run -- node /work/evidence/g0bffufufufu/renderer_probe.mjs
+```
+
+Renderer thực trả về là `ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)`, `hardwareAvailable=false`. Probe đóng browser khi xong; không tải thế giới. **Không chạy lượt smoke `online --gpu` trong hộp** vì không có GPU thật, theo nhánh bàn giao host của yêu cầu. Chưa có `hardwareRequested`, `__hp.tier` hoặc `__hp.gpu` của một lượt online GPU mới; các giá trị `__hp.tier=1` / `__hp.gpu=SwiftShader` ở phần trước là bằng chứng online CPU lịch sử. Probe renderer không thay thế phép đo các trường `__hp` trong game, không xác nhận lại 9 launcher hoặc phiên online.
+
+| Kiểm tra trên baseline hiện tại | Kết quả | Bằng chứng dưới `/work/evidence/g0bffufufufu/` |
+|---|---|---|
+| `node --test tests/v2/*.test.mjs` | **147/147**, exit 0; không fail/skip/cancelled/TODO | `v2.log`, `test_results.json` |
+| `node --test --test-concurrency=1 server/test/v2_g0b_hooks.test.js` | **7/7**, exit 0; không fail/skip/cancelled/TODO | `server_hooks.log`, `test_results.json` |
+| Điều kiện GPU/RAM | RAM đủ; renderer vẫn là SwiftShader | `environment.json`, `renderer_probe.json`, `renderer_probe.log` |
+
+Mốc 113 ca trong yêu cầu thuộc lượt trước; baseline hiện tại đã có thêm **34 ca G20**, nên toàn bộ glob nay có 147 ca. Không sửa hoặc loại test để khớp số cũ. Hai tiến trình Node đều exit 0; bộ tổng hợp bằng chứng ban đầu đọc nhầm định dạng mặc định `spec` thành TAP, đã sửa bộ đọc ngoài repo và lấy lại số đếm từ chính log gốc, không chạy lại hoặc thay nội dung log.
+
+**Bàn giao host:** chạy lệnh `online --gpu` ở trên trên máy có GPU thật và giới hạn RAM ít nhất 6 GiB, với `PW_PATH`, `CHROME_PATH`, phụ thuộc server và asset lite phù hợp. Giữ log, source smoke, `boot_smoke.json` và ảnh; chỉ đổi STATUS khi lượt này exit 0, `hardwareRequested=true`, renderer phần cứng, có `__hp.tier` + `__hp.gpu` thực, đủ 9 route qua launcher trong phiên online live và `openPhone('rep')=true`. Không suy hiệu năng GPU từ probe hộp.
+
+Bằng chứng mới được lưu riêng tại `/work/evidence/g0bffufufufu/`, gồm môi trường, source probe, log thô, số đếm/hash, bản báo cáo trước/sau và chứng cứ phạm vi thay đổi; không phụ thuộc thư mục bằng chứng lịch sử của lượt trước.
+
+STATUS: PARTIAL — hộp chỉ có SwiftShader; lượt online GPU thật chuyển cho host. Kiểm thử hiện tại: v2 147/147, server hooks 7/7.
