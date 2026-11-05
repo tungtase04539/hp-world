@@ -67,7 +67,9 @@ node tools/qa/gfx/xb10_probe.mjs --mode parity,counts \
 `runProbe(options)` accepts the same camel-free option names as the CLI, with
 `mode`/`profiles` either CSV strings or arrays. Modes are `parity`, `counts` and
 `combined`; one Chromium process serves the entire requested list. Contexts are
-sequential, with one boot per tree/profile/flag, teleporting between cells. The
+sequential, teleporting between cells. Parity boots base, final-control and final
+at each profile; the latter two use the same final root, URL, seed and view order
+in separate fresh contexts. Counts retain one boot per tree/profile/flag. The
 final T1-on counts session also serves combined checks. CPU Chromium uses the
 system paths and SwiftShader arguments from `/opt/box/game-shot.mjs`, service
 workers blocked, 320×180 DPR1 and logged MSAA disablement. This CPU footprint
@@ -83,8 +85,41 @@ Actual GLSL submitted to linked WebGL programs supplies the SHA256 set, never
 `program.cacheKey`. Each comparison retains source-set and decoded RGBA hashes,
 size, settle and pixel difference. Exact RGBA equality implies deltaE 0 in this
 comparison; it is not a display colour measurement. Compressed source records
-are `*-sources.json.gz`. Base PNGs are retained only until their final comparison;
-passing pairs are removed, failure pairs remain under `parity/failures/`.
+are `*-sources.json.gz`, including the control boots. Reference PNGs are retained
+until their final comparison; passing captures are removed. A failed comparison
+retains base, control and final PNGs under `parity/failures/`.
+
+`parity/comparison.json` contains `selfControl` (`hp-xb10-self-parity/1`): final
+source identity, the two boot roles, and all 48 T1/T3 view comparisons. Each entry
+retains both capture records, decoded RGBA differences, actual GLSL-source-set
+equality, settle status and `deltaE` (0 only for exact RGBA). The ordinary
+`comparisons[]` still records base versus final in `rgba`, `programSourcesEqual`
+and `deltaE`; `baseVsFinalPass`/`baseVsFinalStatus` report its independent verdict.
+The `selfControl` summary on that row and `label` describe the control outcome.
+Any pixel or program-source mismatch between final-tree boots receives
+`NONDETERMINISTIC-CONTROL`, and the affected profile/view is listed separately in
+`nondeterministicViews`. Missing or unsettled controls are
+`UNMEASURED-CONTROL`/`UNSETTLED-CONTROL`. None of these labels can pass parity,
+even if base versus final happened to agree. A deterministic control leaves the
+base/final comparison labelled `PASS` or `FAIL`. No tolerance is applied.
+
+The parity settle gate combines the existing stream/sign-fade/final-shadow gate
+with **8 consecutive completed rendered frames** of unchanged atlas and stream
+state. It checks atlas drawn count, pending and still-schedulable jobs, resident
+counts, slot owners, ready/born attributes, CITYX keys/residency, horizon draws,
+programs and render counts. Landmark, asset, sign, CITYX/handoff and horizon
+queues must be empty, and `fabricAtlasInfo()` must confirm the facade worker
+has installed its atlas. Changes or new work reset the consecutive-frame count.
+`settle.atlasStream` retains frame samples, the final snapshot and scheduling
+clock; an empty in-flight queue or stable total draw count alone is insufficient.
+Its `signPixels` records required sign IDs, slots and SHA256 of their readable
+CPU cell pixels while the clock is held. `drawn` is cumulative since atlas
+creation, including boot and previous views: a different total alone does not
+prove that currently rendered sign pixels differ. Pixel hashes are diagnostic;
+the parity verdict still compares the exact decoded canvas RGBA and GLSL sets.
+The virtual clock is held only after both gates succeed (or the deadline fails).
+Two matching boots are a reproducibility control for that run, not a guarantee
+about every future boot or hardware renderer.
 
 Only parity uses frozen visual phases. Before a reused off session provides count
 baselines, the image hook is released, native clocks/rAF restored and stats
@@ -123,6 +158,28 @@ separately labelled. A missing applicable count value fails even a smoke run.
 their `FAIL` rows and emits `SMOKE-NOT-ACCEPTANCE`. XB10b/XB10c must use strict
 counts; no exit code can convert a smoke result into a budget PASS. Record actual
 flag/module state: pre-X0d builds do not establish combined integration.
+
+For each completed window, `memoryAudit.unknownTextureDetails[]` names the
+unknown textures alongside the existing `unknownTextureIds` and raw
+`unknownTextures` count. Details include UUID, texture name, scene/material
+`reference`, readable width/height/depth, source UUID/label, image type,
+format/type and gfx2 tag. `sourceLabel` uses a readable image URL, authored source
+label or texture name; the reference can identify an unnamed released canvas.
+Unavailable dimensions/labels remain `null`. `rawBytes:0` is the estimator's
+unknown sentinel, never a claim of zero allocation or an inferred replacement
+size. `unknownTextureCountMatches` compares the audit's unique texture count
+against the completed raw scan; a mismatch remains visible for follow-up.
+These fields are retained in probe `counts/comparison.json` and golden
+`windows.json`. XB10b must supply allocation provenance and sizes through the
+catalog below, using the UUIDs of the measured run; UUIDs need not persist across
+boots. Naming an unknown texture does not make its memory rows measured.
+
+The XB10aFUFU box audit identified `hp-tree-leaves`, referenced by
+`tree_pits.material.map`. The tree atlas deliberately clears `texture.image`
+after upload (`js/trees.js`); its readable dimensions are consequently null in
+the audit. XB10b must attach the allocation provenance/catalog entry for the
+measured tier and source, rather than interpreting the unknown sentinel as an
+empty allocation.
 
 Both golden performance and the probe accept optional `--catalog <json>`
 (`runProbe({catalog})` also accepts the parsed object). This is explicit input,

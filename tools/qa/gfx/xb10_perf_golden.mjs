@@ -105,9 +105,20 @@ export function pinIssues(pins,cell) {
   return issues;
 }
 
+// Metadata only: null dimensions stay unknown, and no allocation is inferred
+// from a released canvas, texture name, URL or material reference.
+export function describeUnknownTexture(texture,reference=null) {
+  const read=(o,k)=>{try{return o?.[k]??null;}catch{return null;}},text=v=>typeof v==='string'&&v.length?v:null;
+  const source=read(texture,'source'),image=read(texture,'image')??read(source,'data'),data=read(texture,'userData');
+  const dimension=k=>{const v=read(image,k)??read(data,k);return typeof v==='number'&&Number.isFinite(v)&&v>=0?v:null;};
+  return {uuid:text(read(texture,'uuid')),name:text(read(texture,'name')),reference,rawBytes:0,
+    width:dimension('width'),height:dimension('height'),depth:dimension('depth'),
+    sourceUuid:text(read(source,'uuid')),sourceLabel:text(read(image,'currentSrc'))??text(read(image,'src'))??text(read(data,'sourceLabel'))??text(read(data,'source'))??text(read(texture,'name')),
+    imageType:text(read(read(image,'constructor'),'name')),format:read(texture,'format'),type:read(texture,'type'),gfx2:read(data,'gfx2')===true};
+}
 // Browser function kept self-contained so CLI regression tests can use a mocked launcher.
 export async function collectWindow(page,{frames=60,deadlineMs=1200000}={}) {
-  return page.evaluate(async function collectWindowInPage({frames,deadlineMs}) {
+  return page.evaluate(async function collectWindowInPage({frames,deadlineMs,describeSource}) {
     const h=__hp,s=h.gfx.stats,start=performance.now();let completed=0,off=()=>{},timer;
     const tick=setInterval(()=>s.bytes(),25);
     try{
@@ -123,22 +134,25 @@ export async function collectWindow(page,{frames=60,deadlineMs=1200000}={}) {
       Object.assign(w,bytes); // The raw count window includes the completed memory scan.
       // Bounded, cooperative audit of compressed array allocations; raw bytes stay intact.
       const {textureBytes}=await import('/js/gfx/stats.js');
-      const seen=new Set(),stack=[h.scene,h.post?.composer?.readBuffer,h.post?.composer?.writeBuffer,h.post?.scenePass],compressedArrayTextures=[],unknownTextureIds=[];
+      const describe=(0,eval)('('+describeSource+')');
+      const seen=new Set(),stack=[{value:h.scene,reference:'scene'},{value:h.post?.composer?.readBuffer,reference:'post.composer.readBuffer'},{value:h.post?.composer?.writeBuffer,reference:'post.composer.writeBuffer'},{value:h.post?.scenePass,reference:'post.scenePass'}],compressedArrayTextures=[],unknownTextureIds=[],unknownTextureDetails=[];
       let steps=0;while(stack.length){
         if(performance.now()>=until)throw Error('Texture audit deadline exceeded');
-        const o=stack.pop();if(!o||typeof o!=='object'||seen.has(o))continue;seen.add(o);
-        if(o.isTexture){const rawBytes=textureBytes(o);if(!rawBytes)unknownTextureIds.push(o.uuid);if(o.isCompressedArrayTexture)compressedArrayTextures.push({uuid:o.uuid,name:o.name,width:o.image?.width,height:o.image?.height,depth:o.image?.depth,rawBytes,mipBytes:(o.mipmaps||[]).map(m=>m.data?.byteLength??0),gfx2:!!o.userData?.gfx2});continue;}
+        const {value:o,reference}=stack.pop();if(!o||typeof o!=='object'||seen.has(o))continue;seen.add(o);
+        if(o.isTexture){const rawBytes=textureBytes(o);if(!rawBytes){unknownTextureIds.push(o.uuid);unknownTextureDetails.push(describe(o,reference));}if(o.isCompressedArrayTexture)compressedArrayTextures.push({uuid:o.uuid,name:o.name,width:o.image?.width,height:o.image?.height,depth:o.image?.depth,rawBytes,mipBytes:(o.mipmaps||[]).map(m=>m.data?.byteLength??0),gfx2:!!o.userData?.gfx2});continue;}
         if(o.isWebGLRenderTarget||o.isRenderTarget)continue;
         if(o.isBufferGeometry||o.isBufferAttribute||ArrayBuffer.isView(o)||o instanceof ArrayBuffer)continue;
-        if(o.isObject3D)stack.push(o.children,o.material,o.skeleton?.boneTexture,o.shadow?.map,o.background,o.environment);
-        else if(Array.isArray(o))stack.push(...o);
-        else for(const k in o)if(!['parent','renderer','scene','camera','userData'].includes(k)&&o[k]&&typeof o[k]==='object')stack.push(o[k]);
+        const push=(value,key)=>{if(value&&typeof value==='object')stack.push({value,reference:reference+key});};
+        if(o.isObject3D){const label=o.name?'('+o.name+')':'';for(const k of ['children','material','background','environment'])push(o[k],label+'.'+k);push(o.skeleton?.boneTexture,label+'.skeleton.boneTexture');push(o.shadow?.map,label+'.shadow.map');push(o.shadow?.mapPass,label+'.shadow.mapPass');}
+        else if(Array.isArray(o))o.forEach((value,i)=>push(value,'['+i+']'));
+        else for(const k in o)if(!['parent','renderer','scene','camera','userData'].includes(k))push(o[k],'.'+k);
         if(++steps%64===0)await new Promise(r=>setTimeout(r,0));
       }
       const {resolveProfile}=await import('/js/gfx/bench.js');
-      return {w,bytes,completed,elapsedMs,tier:h.tier,gpu:h.gpu,...resolveProfile(h,new URLSearchParams(location.search).get('qaProfile')),memoryAudit:{bytesAtWindowCutoff,compressedArrayTextures,unknownTextureIds,unknownTextures:bytes.unknownTextures},programs:h.renderer.info.programs?.length??null};
+      unknownTextureDetails.sort((a,b)=>String(a.uuid).localeCompare(String(b.uuid)));unknownTextureIds.sort();
+      return {w,bytes,completed,elapsedMs,tier:h.tier,gpu:h.gpu,...resolveProfile(h,new URLSearchParams(location.search).get('qaProfile')),memoryAudit:{bytesAtWindowCutoff,compressedArrayTextures,unknownTextureIds,unknownTextureDetails,unknownTextures:bytes.unknownTextures,unknownTextureCountMatches:unknownTextureDetails.length===bytes.unknownTextures},programs:h.renderer.info.programs?.length??null};
     }finally{off();clearTimeout(timer);clearInterval(tick);}
-  },{frames,deadlineMs});
+  },{frames,deadlineMs,describeSource:describeUnknownTexture.toString()});
 }
 export function evaluateWindow(profile,window,bytes,baseline,{software=false,targetFps=60,memoryAudit={},catalog=null,profileSource}={}) {
   const raw={...window},corrected={...window,...bytes,programsBase:baseline?.programs},sources={counts:'__hp.gfx.stats.window p95, all passes',memory:'cooperative stats.bytes estimate',baseline:baseline?.source??'same-profile gfx2=0'};
