@@ -1,0 +1,734 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n79_ong_bon",
+  "owner": "n79_ong_bon",
+  "zone": "K8",
+  "title": {
+    "vi": "Chiếc lồng đã nghỉ",
+    "en": "The Retired Birdcage"
+  },
+  "premise": {
+    "vi": "Ông Bổn muốn tìm một chỗ cất lồng tre cũ và sắp lại góc chăm chim của mình.",
+    "en": "Bổn wants to store an old cage and reorganise his bird-care corner."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n79_ong_bon",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n79_ong_bon.s1",
+      "title": {
+        "vi": "Lồng trống trên kệ",
+        "en": "An Empty Cage on the Shelf"
+      },
+      "place": {
+        "zone": "K8",
+        "near": "khu dân cư quanh bệnh viện Việt Tiệp",
+        "kind": "home"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n79_ong_bon",
+        "n73_ong_trung"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s1.l01",
+            "vi": "Chiếc lồng tre này đã trống từ lâu rồi.",
+            "en": "This old birdcage has been empty for a long time.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n79_ong_bon"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s1.l02",
+            "vi": "Ông không dùng nó nuôi chim nữa vì nan đã cũ.",
+            "en": "I no longer house a bird in it because the ribs are old.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n79_ong_bon"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s1.l03",
+            "vi": "Ông muốn để riêng, khỏi nhầm với lồng đang dùng.",
+            "en": "I want to keep it separate from the cage currently in use.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n79_ong_bon"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s1.l04",
+            "vi": "Ông Trung sang thăm, ông nhờ nhìn hộ cái kệ.",
+            "en": "Trung came to visit, so I asked him to look at the shelf.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n79_ong_bon"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s1.l05",
+            "vi": "Lồng trống để cao vừa tay, không cản cửa sổ.",
+            "en": "Put the empty cage within easy reach, without blocking the window.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s1.l06",
+            "vi": "Cháu chụp kệ trống cho ông xem khoảng đặt nhé.",
+            "en": "Could you photograph the empty shelf so I can see the space?",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n79_ong_bon"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Kệ trống cạnh cửa sổ",
+              "en": "An empty shelf beside the window"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s1.l07",
+            "vi": "Kệ này khô, nhưng phải để cách xa lồng đang dùng.",
+            "en": "This shelf is dry, but it needs to be away from the cage in use.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n79_ong_bon"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s1.l08",
+            "vi": "Chim cần chỗ yên và nước sạch mỗi ngày.",
+            "en": "A bird needs a quiet place and clean water every day.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n79_ong_bon"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s1.l09",
+            "vi": "Ông tự kiểm chốt cửa lồng và chăm con chim của mình.",
+            "en": "I check the cage latch and care for my own bird.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n79_ong_bon"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s1.l10",
+            "vi": "Tôi sẽ không mở lồng hay làm chim hoảng.",
+            "en": "I will not open the cage or frighten the bird.",
+            "voiceRole": "m_elder",
+            "emotion": "calm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s1.l11",
+            "vi": "Ông muốn kể vì sao giữ chiếc lồng cũ.",
+            "en": "I want to explain why I kept the old cage.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n79_ong_bon"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s1.l12",
+            "vi": "Cháu giúp ông nhìn lại góc kệ trước nhé.",
+            "en": "Please help me look over the shelf corner first.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n79_ong_bon"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n79_ong_bon.s2",
+      "title": {
+        "vi": "Một góc yên tĩnh",
+        "en": "A Quiet Corner"
+      },
+      "place": {
+        "zone": "K8",
+        "near": "khu dân cư quanh bệnh viện Việt Tiệp",
+        "kind": "home"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n79_ong_bon",
+        "n73_ong_trung"
+      ],
+      "playMin": 3.5,
+      "talkMin": 0.9,
+      "estMin": 4.4,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s2.l01",
+            "vi": "Mình đi chậm để không làm chim giật mình.",
+            "en": "Let us move slowly so the bird is not startled.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n79_ong_bon"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s2.l02",
+            "vi": "Chiếc lồng cũ đã vệ sinh và không có chim bên trong.",
+            "en": "The old cage is clean and has no bird inside.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n79_ong_bon"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s2.l03",
+            "vi": "Ông đặt nó lên kệ, cháu không cần chạm vào.",
+            "en": "I will put it on the shelf; you do not need to touch it.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n79_ong_bon"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s2.l04",
+            "vi": "Trung giúp ông nhìn lối vào từ ngoài cửa.",
+            "en": "Trung will check the entrance from the doorway.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n79_ong_bon"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s2.l05",
+            "vi": "Chỗ này không vướng ai, cửa sổ vẫn mở được.",
+            "en": "This spot is out of the way, and the window can still open.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s2.l06",
+            "vi": "Cháu chụp chiếc lồng trống từ xa cho ông xem nhé.",
+            "en": "Could you photograph the empty cage from a distance?",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n79_ong_bon"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K8",
+            "near": "khu dân cư quanh bệnh viện Việt Tiệp"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Lồng chim trống trên kệ",
+              "en": "An empty birdcage on a shelf"
+            }
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s2.l07",
+            "vi": "Trong ảnh thấy nan lồng đã cũ, không nên dùng lại.",
+            "en": "The photo shows the worn ribs. It should not be used again.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n79_ong_bon"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s2.l08",
+            "vi": "Ông từng tự chọn chiếc lồng này khi bắt đầu chăm chim.",
+            "en": "I chose this cage when I first began caring for birds.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n79_ong_bon"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s2.l09",
+            "vi": "Giờ ông chú ý chỗ ở phù hợp hơn và kiểm mỗi ngày.",
+            "en": "Now I pay more attention to suitable housing and check it every day.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n79_ong_bon"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s2.l10",
+            "vi": "Vật cũ có thể giữ chuyện, không cần dùng mãi.",
+            "en": "An old object can hold a memory without being used forever.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n73_ong_trung"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s2.l11",
+            "vi": "Ông thích câu ấy, nghe đúng với chiếc lồng này.",
+            "en": "I like that. It suits this cage.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n79_ong_bon"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s2.l12",
+            "vi": "Cháu mở lại ảnh kệ lúc trống cho ông so nhé.",
+            "en": "Please open the photo of the empty shelf so I can compare.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n79_ong_bon"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n79_ong_bon.s3",
+      "title": {
+        "vi": "Một vật để ngắm",
+        "en": "An Object to Look At"
+      },
+      "place": {
+        "zone": "K8",
+        "near": "khu dân cư quanh bệnh viện Việt Tiệp",
+        "kind": "home"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n79_ong_bon"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s3.l01",
+            "vi": "Ông đã tìm được chỗ riêng cho đồ chăm chim hiện tại.",
+            "en": "I have found a separate place for the current bird-care supplies.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n79_ong_bon"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s3.l02",
+            "vi": "Lồng cũ để trống và không còn cần ở kệ này.",
+            "en": "The old cage is empty and no longer needs to stay on this shelf.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n79_ong_bon"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s3.l03",
+            "vi": "Cháu mở ảnh giúp ông nhìn lại góc phòng.",
+            "en": "Please open the photo so I can see the room corner again.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n79_ong_bon"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s3.l04",
+            "vi": "Ông sẽ giữ ảnh cùng lời ghi về những ngày chăm chim.",
+            "en": "I will keep the picture with my notes about caring for birds.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n79_ong_bon"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s3.l05",
+            "vi": "Cửa lồng đang dùng vẫn do ông tự kiểm mỗi ngày.",
+            "en": "I will continue checking the current cage door myself every day.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n79_ong_bon"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s3.l06",
+            "vi": "Không ai cần mở lồng để xem kỷ vật cũ.",
+            "en": "There is no need to open a cage to look at the old keepsake.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n79_ong_bon"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "anh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n79_ong_bon"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K8",
+            "near": "khu dân cư quanh bệnh viện Việt Tiệp"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s3.l07",
+            "vi": "Ông tặng cháu chiếc lồng tre trống này.",
+            "en": "Please keep this empty old cage as a memento.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n79_ong_bon"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s3.l08",
+            "vi": "Nó chỉ để trưng bày, không dùng nuôi chim.",
+            "en": "It is only for display, not for housing a bird.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n79_ong_bon"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s3.l09",
+            "vi": "Ông giữ góc hiện tại yên và có nước sạch.",
+            "en": "I will keep the current bird’s area quiet and its water clean.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n79_ong_bon"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s3.l10",
+            "vi": "Cảm ơn ông Trung đã giúp nhìn lối cửa.",
+            "en": "Thank you, Trung, for checking the doorway.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n79_ong_bon"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n79_ong_bon.s3.l11",
+            "vi": "Cảm ơn cháu đã đi nhẹ và để chim yên.",
+            "en": "Thank you for moving gently and leaving the bird undisturbed.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n79_ong_bon"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n79_ong_bon",
+        "delta": 10
+      },
+      {
+        "kind": "item",
+        "id": "r23_long_chim_tre"
+      }
+    ]
+  },
+  "estMin": 12.1,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1550,
+    "estSec": 103.5,
+    "writtenBy": "G13c"
+  }
+}
