@@ -9,12 +9,12 @@
 }
 /* Seven semantic colours; CVD modes never recolour the rest of the UI. */
 html[data-pc-color='red-green'] {
-  --map-accent: #360303;
-  --map-teal: #2185b2;
-  --map-sun: #a87c03;
-  --map-sun-ink: #753c01;
-  --map-ink-2: #474a55;
-  --map-green: #668a7c;
+  --map-accent: #2b060a;
+  --map-teal: #0086d6;
+  --map-sun: #977003;
+  --map-sun-ink: #623300;
+  --map-ink-2: #43506d;
+  --map-green: #5c7c70;
   --map-route: #010737;
 }
 html[data-pc-color='red-green'][data-theme='night'] {
@@ -27,22 +27,22 @@ html[data-pc-color='red-green'][data-theme='night'] {
   --map-route: #fefd1b;
 }
 html[data-pc-color='blue-yellow'] {
-  --map-accent: #db1429;
-  --map-teal: #1d8a8c;
-  --map-sun: #9d7b5e;
-  --map-sun-ink: #7d3b08;
-  --map-ink-2: #514a52;
+  --map-accent: #dd0c2d;
+  --map-teal: #088b8d;
+  --map-sun: #8d6f55;
+  --map-sun-ink: #822e00;
+  --map-ink-2: #4f4951;
   --map-green: #7a8830;
   --map-route: #044c54;
 }
 html[data-pc-color='blue-yellow'][data-theme='night'] {
-  --map-accent: #f79d24;
-  --map-teal: #54d8c9;
-  --map-sun: #c6e71d;
-  --map-sun-ink: #969833;
-  --map-ink-2: #a99cff;
-  --map-green: #169060;
-  --map-route: #fce4b6;
+  --map-accent: #f58504;
+  --map-teal: #2ad7c9;
+  --map-sun: #d9c86a;
+  --map-sun-ink: #828b27;
+  --map-ink-2: #a19af8;
+  --map-green: #1d9064;
+  --map-route: #e9ffff;
 }
 html[data-pc-subtitle='large'] :is(.subtitle,.npcSubtitle,[data-subtitle]){font-size:1.4em!important;background:#092a2ef2!important;padding:.3em .6em}
 
@@ -246,6 +246,9 @@ html[data-pc-subtitle='large'] :is(.subtitle,.npcSubtitle,[data-subtitle]){font-
 #map2ExtraControls{display:flex;gap:var(--space-2);margin-top:var(--space-3)}
 #phone #map2 #map2ExtraControls button{width:48px;height:48px;padding:0}
 
+/* Keep the scrollable layer key above the measured place sheet, even in a short tray. */
+#phone #map2 #map2LayerPanel{--map2-layer-top:min(var(--map2-layer-anchor,132px),max(8px,calc(100% - var(--map2-sheet-height,0px) - 200px)));z-index:6;top:var(--map2-layer-top);max-height:max(0px,calc(100% - var(--map2-sheet-height,0px) - var(--map2-layer-top) - 8px));box-sizing:border-box;overflow:auto;overscroll-behavior:contain}
+
 /* A readable key and shapes remain useful even without a colour distinction. */
 #map2Legend{list-style:none;display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;margin:8px 0 0;padding:8px 0 0;border-top:1px solid var(--line);color:var(--ink);font:500 12px/16px var(--font-ui)}
 html:is([data-pc-color='red-green'],[data-pc-color='blue-yellow']) #map2Legend{display:grid}
@@ -273,3 +276,9 @@ html:is([data-pc-color='red-green'],[data-pc-color='blue-yellow']) .map2-key-rou
 #phone.phoneNative[data-phone-layout=portrait] #map2Filters svg{display:block;width:16px;height:16px;flex:none}
 #phone.phoneNative[data-phone-layout=portrait] #map2Actions{top:108px;right:var(--space-3)}
 #phone.phoneNative[data-phone-layout=portrait] #map2Actions button{width:44px;height:44px}
+#phone.phoneNative[data-phone-layout=portrait] #map2LayerPanel{--map2-layer-anchor:108px}
+
+/* F1bFUFU review: the layer panel scrolls, so fade its lower edge and keep rows whole. */
+#phone.phoneNative[data-phone-layout=portrait] #map2LayerPanel{scroll-snap-type:y proximity;scroll-padding-block:8px;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent);padding-bottom:calc(var(--space-3) + 14px)}
+#phone.phoneNative[data-phone-layout=portrait] #map2Legend{grid-template-columns:minmax(0,1fr)}
+#phone.phoneNative[data-phone-layout=portrait] #map2Legend li{scroll-snap-align:start}

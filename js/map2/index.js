@@ -10,7 +10,7 @@ import { waterSD } from '../terrain.js';
 import { buildRoadGraph } from '../roadgraph.js';
 import { groundHeightNoDeck } from '../world.js';
 import * as THREE from 'three';
-import { LIMIT, SPEED, validPoint, search, route, worldToScreen, screenToWorld, zoomBy, distanceToPolyline, createReroutePolicy, nearestExperience } from './core.js';
+import { LIMIT, SPEED, validPoint, search, route, worldToScreen, screenToWorld, zoomBy, fitRouteBounds, distanceToPolyline, createReroutePolicy, nearestExperience } from './core.js';
 import { openPhone, notify } from '../phone/registry.js';
 import { drawBase, drawLabels, palette, refreshPalette, portraitLabelExclusions } from './render.js';
 import { lang, onLangChange } from '../i18n.js';
@@ -66,7 +66,14 @@ function makeRoute() {
   if (state.mode==='boat' && (waterSD(p.x,p.z)>-.5 || waterSD(state.destination.x,state.destination.z)>-.5)) { state.route=null; if($('map2Status'))$('map2Status').textContent=local('Thuyền cần điểm đến trên mặt nước','Boat destinations must be on water'); return; }
   const graph = state.mode === 'boat' ? waterGraph() : (roadGraph ||= buildRoadGraph(state.world?.trafficRoads?.() || ROADS_DT, { radius: LIMIT, margin: 50, includeFootways: true }));
   state.route = route(graph, p, state.destination, state.mode);
+  fitDestination();
   if ($('map2Status')) $('map2Status').textContent = state.route ? local('Đang chỉ đường','Following route') : local('Không tìm được tuyến phù hợp','No suitable route found');
+}
+function fitDestination() {
+  if(!state.open || !state.route?.points?.length || !state.big?.closest('#phone.phoneNative[data-phone-layout=portrait]:not([hidden])'))return;
+  const {width,height}=mapGeometry.get($('map2Canvas'));
+  const fit=fitRouteBounds(state.route.points,width,height,{top:140,right:80,bottom:sheetHeight+24,left:80});
+  if(fit){state.center=fit.center;state.metres=fit.metres;}
 }
 export function addPoint(point) {
   if (!validPoint(point) || !point.id) return false;
@@ -81,7 +88,7 @@ export function unregisterLayer(id) { delete state.layers[id]; const ok = state.
 export function setDestination(p) { if (!validPoint(p)) return false; state.destination = { x: p.x, z: p.z, label: String(p.label || local('Điểm đến','Destination')).slice(0, 80),id:p.id,kind:p.kind }; reroutePolicy.reset(); makeRoute(); drawLarge(); if(state.route)coachEvent('map:destination');return true; }
 export function setTravelSpeed(kind, metresPerSecond) { if (!(kind in SPEED) || !Number.isFinite(metresPerSecond) || metresPerSecond<.5 || metresPerSecond>60) return false; state.speeds[kind]=metresPerSecond;state._etaKey=null;drawLarge();return true; }
 export function clearDestination() { state.destination = null; state.route = null; reroutePolicy.reset(); drawLarge(); }
-export function openMap() { if (!state.big) return; if(!state.big.closest('#phone')){openPhone('maps');return;} state.open = true; state.big.hidden = false; state.center = { x: pos().x, z: pos().z }; refreshExperienceList();drawLarge(); receivePins(); }
+export function openMap() { if (!state.big) return; if(!state.big.closest('#phone')){openPhone('maps');return;} state.open = true; state.big.hidden = false; state.center = { x: pos().x, z: pos().z }; fitDestination();refreshExperienceList();drawLarge(); receivePins(); }
 export function hudMapStatus() {const p=pos();return {nearPin:state.pins.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<60)};}
 export function closeMap() { if (!state.big) return; state.open = false; state.big.hidden = true; state.stampView=(state.stampView||0)+1; }
 export function mountMap(container,ctx) {
@@ -98,7 +105,7 @@ export function previewRoute(destination) {
 }
 function fitCanvas(canvas, w, h) { const dpr = Math.min(TIER<=1?1:2, window.devicePixelRatio || 1); if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); } const o = canvas.getContext('2d'); o.setTransform(dpr, 0, 0, dpr, 0, 0); return o; }
 let labelPool=[],labelCount=0,largeLabels=false;
-let mapGeometry;
+let mapGeometry,sheetHeight=0;
 const labelMetrics=new Map();
 function measureLabel(o,text){
  const p=palette(),key=p.labelFont+':'+text;
@@ -306,7 +313,7 @@ function buildUI() {
   const extraControls=document.createElement('div');extraControls.id='map2ExtraControls';extraControls.append($('map2Zoom'),$('map2Expand'));$('map2LayerPanel').append(extraControls);
   const legend=document.createElement('ul');legend.id='map2Legend';legend.className='map2Legend';$('map2LayerPanel').append(legend);
   $('map2Canvas').setAttribute('aria-describedby','map2Legend');$('minimap')?.setAttribute('aria-describedby','map2Legend');
-  new ResizeObserver(entries=>{const e=entries[0],height=Math.ceil(e.borderBoxSize?.[0]?.blockSize??e.borderBoxSize?.blockSize??e.target.offsetHeight);domStyle(root,'--map2-sheet-height',height+'px');}).observe($('map2Sheet'));
+  new ResizeObserver(entries=>{const e=entries[0],height=Math.ceil(e.borderBoxSize?.[0]?.blockSize??e.borderBoxSize?.blockSize??e.target.offsetHeight);if(height===sheetHeight)return;sheetHeight=height;domStyle(root,'--map2-sheet-height',height+'px');fitDestination();drawLarge();}).observe($('map2Sheet'));
   $('map2RouteAction').replaceChildren(icon('close-map',{size:20}));$('map2RouteAction').setAttribute('aria-label',local('Đóng thẻ địa điểm','Close place card'));
  const experience=document.createElement('div');experience.id='map2Experience';root.querySelector('#map2Details').prepend(experience);refreshControls();refreshExperienceList();refreshPins();
   const sheet=$('map2Sheet'),handle=$('map2SheetHandle');const expandSheet=expanded=>{sheet.classList.toggle('expanded',expanded);handle.setAttribute('aria-expanded',String(expanded));};
@@ -343,7 +350,7 @@ function buildUI() {
 }
 // Empty colour follows the live palette; explicit colours from older pins remain overrides.
 function addPin(p) { const note=prompt(local('Ghi chú ghim (tối đa 80 ký tự, để trống nếu không cần):','Pin note (up to 80 characters, optional):'),'');if(note===null)return;if(state.pins.length>=12)state.pins.shift();state.pins.push({id:Date.now().toString(36),x:Math.round(p.x),z:Math.round(p.z),color:'',note:String(note).slice(0,80)});save();refreshPins();drawLarge(); }
-export function initMinimap({ world, provider, social }={}) { state.world=world;state.provider=provider;state.social=social;state.mini=$('minimap');mapGeometry=createMapGeometry(drawLarge);load();buildUI();mapGeometry.observe(state.mini);mapGeometry.observe($('map2Canvas')); }
+export function initMinimap({ world, provider, social }={}) { state.world=world;state.provider=provider;state.social=social;state.mini=$('minimap');mapGeometry=createMapGeometry(()=>{fitDestination();drawLarge();});load();buildUI();mapGeometry.observe(state.mini);mapGeometry.observe($('map2Canvas')); }
 export function drawMinimap(px,pz,yaw,markers=[]) {
   if ((document.documentElement.dataset.pcColor || 'normal') !== state.paletteMode) syncMapPalette();
   if(!state.mini)return;state.markers=markers||[];const p=pos(),v=Math.abs(Number(p.speed)||0),metres=v>7?540:v>3?440:360;
