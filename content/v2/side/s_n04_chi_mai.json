@@ -1,0 +1,731 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n04_chi_mai",
+  "owner": "n04_chi_mai",
+  "zone": "K1",
+  "title": {
+    "vi": "Khoảng trống trước giờ diễn",
+    "en": "Room Before the Performance"
+  },
+  "premise": {
+    "vi": "Chị Mai muốn tìm một chỗ diễn gần Nhà hát mà khán giả dừng lại không làm vướng người đi bộ.",
+    "en": "Mai wants a spot near the theatre where listeners can stop without blocking the pavement."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n04_chi_mai",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n04_chi_mai.s1",
+      "title": {
+        "vi": "Một khoảng trên vỉa hè",
+        "en": "A Space on the Pavement"
+      },
+      "place": {
+        "zone": "K1",
+        "near": "Nhà hát lớn",
+        "kind": "street"
+      },
+      "hours": {
+        "from": 18,
+        "to": 21
+      },
+      "cast": [
+        "n04_chi_mai",
+        "n06_anh_phuc"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s1.l01",
+            "vi": "Chỗ này nghe tiếng nhạc rõ, nhưng người qua lại hơi đông.",
+            "en": "The music carries well here, but there are quite a few people passing.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s1.l02",
+            "vi": "Chị không muốn khán giả đứng tràn xuống lòng đường.",
+            "en": "I do not want listeners spilling into the road.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s1.l03",
+            "vi": "Anh Phúc đến rồi, xem giúp chị khoảng này với.",
+            "en": "Phúc is here. Could you look at this space for me?",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s1.l04",
+            "vi": "Đứng lùi vào phía trong sẽ chừa được lối đi.",
+            "en": "Standing farther in would leave a clear path.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n06_anh_phuc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s1.l05",
+            "vi": "Nhưng liệu người phía sau có còn nhìn thấy không?",
+            "en": "But will the people behind still be able to see?",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s1.l06",
+            "vi": "Em chụp một khung rộng cho chị xem nhé.",
+            "en": "Could you take a wide photo so I can see?",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Vỉa hè trước Nhà hát lớn",
+              "en": "The pavement in front of Nhà hát lớn"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n06_anh_phuc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s1.l07",
+            "vi": "Ảnh này thấy cả mép vỉa hè và lối đi.",
+            "en": "The picture shows the edge of the pavement and the walkway.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s1.l08",
+            "vi": "Chị dịch về chỗ gần bậc thềm một chút được không?",
+            "en": "Could you move a little closer to the steps?",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n06_anh_phuc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s1.l09",
+            "vi": "Được, miễn không chắn cửa ra vào.",
+            "en": "Yes, as long as we do not block the entrance.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.2,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s1.l10",
+            "vi": "Nhìn thế này chị yên tâm hơn rồi.",
+            "en": "I feel better seeing it laid out like this.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.2,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s1.l11",
+            "vi": "Chị thử một đoạn không lời trước nhé.",
+            "en": "I will try a short instrumental piece first.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s1.l12",
+            "vi": "Nếu lối bị hẹp, mình dừng lại chỉnh tiếp.",
+            "en": "If the path gets narrow, we can stop and adjust.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n04_chi_mai"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n04_chi_mai.s2",
+      "title": {
+        "vi": "Nghe giữa tiếng phố",
+        "en": "Listening to the Street"
+      },
+      "place": {
+        "zone": "K1",
+        "near": "Nhà hát lớn",
+        "kind": "street"
+      },
+      "hours": {
+        "from": 18,
+        "to": 21
+      },
+      "cast": [
+        "n04_chi_mai",
+        "n06_anh_phuc"
+      ],
+      "playMin": 6,
+      "talkMin": 0.9,
+      "estMin": 6.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s2.l01",
+            "vi": "Âm thanh ngoài phố khác hẳn lúc chị tập một mình.",
+            "en": "Playing outside sounds quite different from practising alone.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s2.l02",
+            "vi": "Có lúc xe qua, một nhịp nhỏ cũng chìm mất.",
+            "en": "When traffic passes, a quiet beat can disappear.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s2.l03",
+            "vi": "Em thử chơi cùng chị một ca nhé.",
+            "en": "Would you play a shift with me?",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.1,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s2.l04",
+            "vi": "Mình giữ nhịp vừa phải, không cần át tiếng phố.",
+            "en": "Let us keep a gentle rhythm, not try to drown out the street.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s2.l05",
+            "vi": "Anh Phúc sẽ đứng phía trong xem mọi người đi có tiện không.",
+            "en": "Phúc will stand inside the path and see if people can pass.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s2.l06",
+            "vi": "Xong lượt này chị muốn nghe nhận xét thật của em.",
+            "en": "After this set, I would like your honest thoughts.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K1",
+            "near": "Nhà hát lớn"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "job",
+            "job": "nghe_si",
+            "rank": "hoc_viec"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s2.l07",
+            "vi": "Đoạn chậm vừa rồi nghe rõ từng nhịp.",
+            "en": "I could hear each beat in that slower section.",
+            "voiceRole": "m_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n06_anh_phuc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s2.l08",
+            "vi": "Ừ, chị cứ tưởng phải chơi lớn hơn mới đủ.",
+            "en": "Yes, I thought I had to play louder for it to work.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s2.l09",
+            "vi": "Mấy người dừng lại vẫn đứng được gọn trong này.",
+            "en": "The people who stopped could still stand neatly inside this space.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n06_anh_phuc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s2.l10",
+            "vi": "Thế là mình không cần chọn giữa nghe rõ và lối thông.",
+            "en": "So we do not have to choose between being heard and keeping the path clear.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s2.l11",
+            "vi": "Chị sẽ đặt chỗ đứng sát hơn vào phía trong.",
+            "en": "I will set up a little farther in.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s2.l12",
+            "vi": "Cảm ơn em đã chịu thử từ đầu đến cuối.",
+            "en": "Thank you for trying the whole set with me.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n04_chi_mai"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n04_chi_mai.s3",
+      "title": {
+        "vi": "Để dành một khoảng nghe",
+        "en": "A Little Room to Listen"
+      },
+      "place": {
+        "zone": "K1",
+        "near": "Nhà hát lớn",
+        "kind": "street"
+      },
+      "hours": {
+        "from": 18,
+        "to": 21
+      },
+      "cast": [
+        "n04_chi_mai",
+        "n06_anh_phuc"
+      ],
+      "playMin": 3.5,
+      "talkMin": 0.8,
+      "estMin": 4.3,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s3.l01",
+            "vi": "Lúc tập, chị thích nhất khoảng ngừng sau đoạn chậm.",
+            "en": "My favourite part was the pause after the slow passage.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s3.l02",
+            "vi": "Ngừng một chút mà vẫn nghe được nhịp chân ngoài phố.",
+            "en": "A brief pause lets us hear footsteps on the street.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s3.l03",
+            "vi": "Anh Phúc, tấm ảnh lúc nãy còn trong máy không?",
+            "en": "Phúc, is the photo from earlier still on your camera?",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s3.l04",
+            "vi": "Còn. Em mở album xem lại bố cục nhé.",
+            "en": "It is. You can open the album and look at the framing.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n06_anh_phuc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s3.l05",
+            "vi": "Chị muốn nhớ chỗ đứng này cho lần diễn sau.",
+            "en": "I want to remember where we stood for the next performance.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s3.l06",
+            "vi": "Chụp thêm lúc vỉa hè đã thông thoáng nữa nhé.",
+            "en": "Please take another photo now the pavement is clear.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "anh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Khoảng trống cạnh Nhà hát lớn",
+              "en": "The clear space beside Nhà hát lớn"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n06_anh_phuc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s3.l07",
+            "vi": "Hai góc ảnh khác nhau thật, xem lại mới rõ.",
+            "en": "The two views really are different. It is clear when you compare them.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s3.l08",
+            "vi": "Lần tới chị sẽ thử đúng khoảng này trước.",
+            "en": "Next time I will try this spot first.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s3.l09",
+            "vi": "Người đến nghe có thể đứng lại, người vội vẫn đi tiếp.",
+            "en": "People can stop to listen while others carry on.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n04_chi_mai"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s3.l10",
+            "vi": "Anh gửi chị một bản ảnh để kẹp vào sổ tập nhé.",
+            "en": "I will give you a copy to keep in your practice notebook.",
+            "voiceRole": "m_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n06_anh_phuc"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n04_chi_mai.s3.l11",
+            "vi": "Ừ, cảm ơn Phúc. Cảm ơn em đã chơi cùng chị.",
+            "en": "Thanks, Phúc. And thank you for playing with me.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n04_chi_mai"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n04_chi_mai",
+        "delta": 10
+      }
+    ]
+  },
+  "estMin": 15.1,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1552,
+    "estSec": 103.6,
+    "writtenBy": "G13c"
+  }
+}
