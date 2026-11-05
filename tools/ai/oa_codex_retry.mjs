@@ -22,6 +22,13 @@ const MODEL = val('model', 'gpt-6.1-sol');
 // Windows: so đường dẫn không phân biệt hoa/thường, nhận cả dạng Git Bash /c/… (phản biện 05/11: 'c:/Users/Admin/.codex-hp' bị coi là x20).
 const normHome = (p) => path.resolve(String(p).replace(/^\/([a-zA-Z])\//, '$1:/')).toLowerCase();
 const DIRECT = !!process.env.HP_CODEX_HOME && normHome(process.env.HP_CODEX_HOME) !== normHome('C:/Users/Admin/.codex-hp');
+// Trần số lượt x20 cùng lúc do bộ điều tốc phaseD/x20_pace.mjs ghi (chia đều 100 % hạn mức tuần); tệp cũ hơn 40 phút / không có ⇒ 1.
+const x20Cap = () => { try { const p = JSON.parse(fs.readFileSync('C:/Users/Admin/hp-world-work/phaseD/x20_pace.json', 'utf8'));
+  return Date.now() - Date.parse(p.at) < 40 * 60000 && Number.isInteger(p.cap) ? p.cap : 1; } catch { return 1; } };
+// Lượt x20 đang chạy = tệp <pid>.run của wrapper còn sống (mọi model; running() chỉ đếm theo một model).
+const X20_RUNS = 'C:/Users/Admin/hp-world-work/phaseD/x20_runs';
+const x20Running = () => { try { return fs.readdirSync(X20_RUNS).filter((f) => { const pid = Number(f.replace(/\.run$/, ''));
+  if (!pid) return false; try { process.kill(pid, 0); return true; } catch { fs.rmSync(`${X20_RUNS}/${f}`, { force: true }); return false; } }).length; } catch { return 0; } };
 function running() {
   try {
     const out = execFileSync('powershell', ['-NoProfile', '-Command',
@@ -74,7 +81,7 @@ for (let attempt = 0; attempt <= RETRIES; attempt++) {
   for (;;) {
     // 05/11: làn x20 (HP_CODEX_HOME khác .codex-hp = tài khoản ChatGPT Pro của chủ dự án, đăng nhập trực tiếp) KHÔNG chuyển sang 9Router/
     // provider và KHÔNG bị lanes.official=false chặn: chạy đúng MODEL trên tài khoản đó, chỉ giữ cổng số tác tử đồng thời.
-    if (DIRECT) { if (running() < MAX) break; await sleep(60000); continue; }
+    if (DIRECT) { if (x20Running() < Math.min(MAX, x20Cap())) break; await sleep(60000); continue; }
     // 25/10 chủ dự án: luồng cục bộ "uy tín" ⇒ ƯU TIÊN cx trước (đỡ tiền API), đầy/hỏng mới dùng luồng chính thức.
     if (!MODEL.startsWith('cx/') && !MODEL.includes('@') && !cxFailed && process.env.HPW_NO_CX !== '1' && lanes().cx_off !== true && countModel('cx') < CX_MAX && await cxUp()) { useModel = 'cx/' + (lanes().cx_model || MODEL); break; }
     // các provider khác trong providers.json (theo thứ tự, mỗi cái tối đa "max"), chỉ provider có map model này và đang sống
@@ -105,7 +112,9 @@ ${fs.readFileSync(taskFile, 'utf8')}`, 'utf8');
     args = withModel([...base], useModel); args[args.indexOf('--task-file') + 1] = cont;
     const ti = args.indexOf('--tag'); if (ti >= 0) args[ti + 1] = `${tag}-cont${runs}`;
   }
+  if (DIRECT) { fs.mkdirSync(X20_RUNS, { recursive: true }); fs.writeFileSync(`${X20_RUNS}/${process.pid}.run`, tag); }
   const r = spawnSync(process.execPath, ['tools/ai/oa_codex.mjs', ...args], { encoding: 'utf8', windowsHide: true, maxBuffer: 64 << 20 });
+  if (DIRECT) fs.rmSync(`${X20_RUNS}/${process.pid}.run`, { force: true });
   runs++;
   const line = (r.stdout || '').trim().split('\n').pop() || '{}';
   try { last = JSON.parse(line); } catch { last = { ok: false, raw: line.slice(0, 400) }; }

@@ -1339,6 +1339,9 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
     ("hit your usage limit"/429) ⇒ chờ 15 phút rồi nối phiên, không tính lần thử. Hạn mức: một cửa sổ TUẦN (rate_limits.primary, 10080 phút,
     đọc trong sessions/*.jsonl); đo đầu: 1 việc gpt-6-astra max ≈ 1 % tuần / 22 phút ⇒ chia đều 100 %/tuần chỉ ≈ 5–7 giờ-việc/ngày — dành
     cho việc cần máy thật (GPU/Chrome) hoặc đường găng, không đổ cả loạt việc vào. Tên tệp việc host phải là `<số>-<ID>.job` (advwatch).
+    Bộ điều tốc `hp-world-work/phaseD/x20_pace.mjs` (nền, 10 phút): so used_percent với đường thẳng tới reset ⇒ `phaseD/x20_pace.json` cap
+    0–3 (vượt kế hoạch > 3 điểm ⇒ 0; chậm ≥ 6 ⇒ 2, ≥ 15 ⇒ 3 + dòng X20_BEHIND); oa_codex_retry DIRECT chỉ mở lượt khi số lượt x20 đang chạy
+    (tệp `phaseD/x20_runs/<pid>.run`, mọi model) < cap (tệp cũ > 40 phút ⇒ 1). Chủ dự án 05/11: không dùng ultra trên x20.
     04/11: nhãn 'unavailable' sau 429 KẸT và bộ chọn sticky của nhánh hp (src/sse/handlers/chat.js) LOẠI tài khoản 'unavailable' ⇒ 4 tài khoản đã reset ngồi không cả buổi
     (cx_quota báo "lỗi: unavailable" như bị thu hồi). Phân biệt bằng DB 9Router (C:/Users/Admin/AppData/Roaming/9router/db/data.sqlite, cột data): errorCode 429/"usage limit"
     = kẹt, 401/"invalidated oauth token" = thu hồi thật. `tools/ai/cx_unstick.mjs [--dry-run] [--loop 5]` gỡ nhãn cho tài khoản 429 đã hết modelLock và còn hạn mức
