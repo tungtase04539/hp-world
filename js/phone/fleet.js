@@ -1,5 +1,6 @@
 import {createSoloFleet} from '../v2/solo/fleet.js';
 import {validateFleetIntent} from '../shared/v2/fleet.js';
+import {loadApps4Style} from './apps4-ui.js';
 
 export const TEXT = Object.freeze({
   title: {vi: 'Đội xe', en: 'Fleet'}, loading: {vi: 'Đang tải đội xe…', en: 'Loading fleet…'},
@@ -67,7 +68,8 @@ async function client(ctx, params) {
 export function mount(host, ctx, params = {}) {
   const lang = ctx.lang === 'en' ? 'en' : 'vi', t = key => TEXT[key]?.[lang] ?? TEXT.failed[lang];
   const money = amount => new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'vi-VN').format(amount) + ' đ';
-  const root = node(host, 'section', null, 'pc-kit pc-fleet');
+  loadApps4Style();
+  const root = node(host, 'section', null, 'pc-kit pc-fleet u3-apps4 u3-apps4-fleet');
   root.dataset.app = 'fleet';
   for (const type of ['keydown','keyup','pointerdown','pointerup','click','wheel']) root.addEventListener(type, event => event.stopPropagation());
   if (!ctx.shell) node(root, 'h2', t('title'));
@@ -140,7 +142,7 @@ export function mount(host, ctx, params = {}) {
     if (!state.vehicles.length) node(content, 'p', t('empty'));
     for (const v of state.vehicles) {
       const row = node(content, 'article', null, 'pc-card'), kind = state.catalog.find(row => row.id === v.kind);
-      node(row, 'h4', `${kind?.name[lang] ?? v.kind} · ${v.id.slice('vehicle.'.length)} · ${state.tiers[v.tier][lang]}`);
+      node(row, 'h4', `${kind?.name[lang] ?? v.kind} · ${state.tiers[v.tier][lang]}`);
       node(row, 'p', v.slot === null ? t('stored') : `${t('slots')} ${v.slot}`);
       if (v.driverUntil !== null) {
         node(row, 'p', `${t('driver')}: ${new Date(v.driverUntil).toLocaleString(lang === 'en' ? 'en-GB' : 'vi-VN')}`);
