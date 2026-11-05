@@ -81,14 +81,24 @@ test('REL1 worker moduleURL rewrites transitive Three.js addon imports', async (
       visited.add(url);
       const source = await (blobs.get(url) ?? fetchSource(url));
       for (const { spec } of worker.workerImportSpecifiers(source)) {
-        assert.ok(spec.startsWith(origin) || blobs.has(spec), `${released ? 'release' : 'source'} ${url}: unresolved ${spec}`);
-        await visit(spec);
+        // HTTP modules have a base URL, so native relative imports such as
+        // three.module.js -> ./three.core.js resolve without worker rewriting.
+        // Blob modules have no hierarchical base and must still contain only
+        // absolute HTTP or captured Blob imports. Bare imports never resolve.
+        const relative = /^(?:\.\.?\/|\/)/.test(spec);
+        const httpParent = url.startsWith(origin);
+        assert.ok(spec.startsWith(origin) || blobs.has(spec) || (httpParent && relative),
+          `${released ? 'release' : 'source'} ${url}: unresolved ${spec}`);
+        const resolved = relative ? new URL(spec, url).href : spec;
+        assert.ok(resolved.startsWith(origin) || blobs.has(resolved), `${url}: foreign import ${resolved}`);
+        await visit(resolved);
       }
     };
     // The banner painter imports BufferGeometryUtils, whose own bare 'three'
     // must be rewritten too; workers have no document import map.
     await visit(await moduleURL(origin + 'js/opera_banners.js'));
     assert.ok(visited.has(origin + 'lib/three.module.js'));
+    assert.ok(visited.has(origin + 'lib/three.core.js'), 'HTTP-relative split core is traversed');
     assert.ok(blobs.size >= 2, 'The addon must also become a rewritten Blob');
   }
 });

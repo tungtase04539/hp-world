@@ -124,7 +124,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
     mesh.name = 'mp_' + key;
     const sets = [];
     for (let k = 0; k < NSET; k++) {
-      const ib = new THREE.InstancedInterleavedBuffer(new Float32Array(cap * STRIDE), STRIDE, 1);
+      const ib = new THREE.InstancedInterleavedBuffer(new Float32Array(cap * STRIDE), STRIDE, 1); ib.hpUpdateRange = { start: 0, count: 0 };
       ib.setUsage(THREE.DynamicDrawUsage);
       const at = (size, off) => new THREE.InterleavedBufferAttribute(ib, size, off);
       sets.push({ ib, mat: at(16, 0), col: at(3, 16), sh: at(3, 19), sh2: at(3, 22), ph: at(1, 25), wk: at(1, 26), opt: at(1, 27) });
@@ -189,7 +189,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   const shGeo = contactShadowGeometry(1, 1, 1);
   const shSets = [];
   for (let k = 0; k < NSET; k++) {
-    const ib = new THREE.InstancedInterleavedBuffer(new Float32Array(CAP * SH_STRIDE), SH_STRIDE, 1);
+    const ib = new THREE.InstancedInterleavedBuffer(new Float32Array(CAP * SH_STRIDE), SH_STRIDE, 1); ib.hpUpdateRange = { start: 0, count: 0 };
     ib.setUsage(THREE.DynamicDrawUsage);
     shSets.push({ ib, mat: new THREE.InterleavedBufferAttribute(ib, 16, 0), a: new THREE.InterleavedBufferAttribute(ib, 1, 16) });
   }
@@ -800,11 +800,10 @@ function sortTagScore(arr, n) {
   }
 }
 
-// tải 1 đoạn bộ đệm instance KHÔNG cấp phát: _updateRange của three r160 (renderer tự đặt lại count = −1 sau khi tải) thay
-// vì addUpdateRange (đẩy 1 đối tượng {start, count} mỗi khung); bản three không có _updateRange → addUpdateRange
+// Tải một đoạn instance bằng updateRanges công khai; tái dùng range cấp sẵn sau mỗi upload.
 function markRange(ib, n) {
-  const u = ib._updateRange;
-  if (u) { u.offset = 0; u.count = n; } else { ib.clearUpdateRanges(); ib.addUpdateRange(0, n); }
+  const u = ib.hpUpdateRange;
+  u.count = n; ib.updateRanges.length = 0; ib.updateRanges.push(u);
   ib.needsUpdate = true;
 }
 

@@ -12,7 +12,7 @@
 // chi tiết mịn. Lớp URB đổi theo khoảng cách/mật độ/độ phủ: sát tường bê tông ố → sân bê tông → bãi trống (đất + cỏ dại)
 // → "phố xa" (màu đỉnh khử bão hoà + loang). 170 m cuối trước ±LOCAL_HALF hoà dần về màu đỉnh (= tấm thô bên ngoài, không
 // có đường nối). Lớp NAT/nước/bờ: giữ màu đỉnh vertexHC (cát, đáy, đồi...).
-// Không có texture (WebGL1, chưa xong worker, trình duyệt thiếu DecompressionStream) → màu đỉnh như cũ (uLuOn = 0).
+// Không có texture (chưa xong worker, trình duyệt thiếu DecompressionStream) → màu đỉnh như cũ (uLuOn = 0).
 // HỢP ĐỒNG LỚP: chỉ số trong LU_META.classes (tools/gen_landuse.mjs) = các hằng C_* trong GLSL dưới đây.
 import { LU_META, LU_CLS } from './landuse_data.js';
 import { claimsAll } from './claims.js';
@@ -186,7 +186,6 @@ float grassCover = smoothstep(0.18 - grassAA, 0.93 + grassAA, grassD) * vGrassTo
 diffuseColor.rgb = mix(grassStone, diffuseColor.rgb, grassCover);`}`);
   };
   material.customProgramCacheKey = () => priorKey + (path ? '-e8-edges-path' : '-a15f-edges-grass');
-  material.extensions = { ...material.extensions, derivatives: true };
   material.userData.grassEdges = true; material.needsUpdate = true;
 }
 
@@ -684,9 +683,8 @@ const MAIN = /* glsl */`
   }
 `;
 
-// WebGL1 (không RG8 / sampler2DArray): giữ màu đỉnh — material vẫn hợp lệ.
+// WebGL2 hỗ trợ RG8 / sampler2DArray.
 function patch(sh, renderer, uni) {
-  if (renderer && renderer.capabilities && renderer.capabilities.isWebGL2 === false) return false;
   Object.assign(sh.uniforms, uni);
   sh.vertexShader = sh.vertexShader
     .replace('#include <common>', '#include <common>\nvarying vec3 vLuW;')
@@ -738,7 +736,7 @@ export function makeGroundSystem(THREE, opt = {}) {
     const m = new THREE.MeshLambertMaterial({ vertexColors: true });
     if (opt.lite) m.defines = { LU_LITE: '' };
     if (mo.polygonOffset) { m.polygonOffset = true; m.polygonOffsetFactor = mo.polygonOffset[0]; m.polygonOffsetUnits = mo.polygonOffset[1]; }
-    m.onBeforeCompile = (sh, renderer) => { m.userData.webgl1 = !patch(sh, renderer, uniforms); };
+    m.onBeforeCompile = (sh, renderer) => { patch(sh, renderer, uniforms); };
     m.customProgramCacheKey = () => key;
     m.name = 'landuse_ground';
     m.onBeforeRender = (_renderer, scene) => {

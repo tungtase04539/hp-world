@@ -11,7 +11,7 @@
 // Thứ tự 255>191>128>64>0 có chủ ý: biên tường↔giữ-màu (khung, song sắt — phổ biến nhất) khi mipmap trộn chỉ đi qua
 // vùng "kính", KHÔNG đi qua vùng biển/chữ → mép cửa sổ ở xa không bị nhuộm màu biển hiệu.
 export const ATLAS_N = 8;
-// W3-C: atlas CAO hơn rộng — 8 cột × 12 hàng ô (2048×3072 / LITE 1024×1536; WebGL2 mip NPOT ổn, WebGL1 citygen tự tắt mip).
+// W3-C: atlas CAO hơn rộng — 8 cột × 12 hàng ô (2048×3072 / LITE 1024×1536; WebGL2 mip NPOT ổn).
 // Ô vẫn 256 px (128 LITE) → mọi ô cũ giữ nguyên độ phân giải; 96 chỗ (63 cũ + ô mới W3-C).
 export const ATLAS_ROWS = 14;   // W4-C: 12 → 14 (95 ô cũ + 10 ô W4-C = 105; còn 7 chỗ) — 2048×3584 / LITE 1024×1792
                                 // W5-A: + H_SIGN, H_FLUTE = 107 ô; W5-B: + G_HOME2, D_AWN3, D_MISC, D_CAGE = 111 ô (còn 1 chỗ)

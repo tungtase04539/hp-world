@@ -137,20 +137,6 @@ function glslFloatArr(name, names) {
   const v = names.map((n) => { if (!(n in MOD)) throw new Error('citygen: thiếu mô-đun atlas ' + n); return MOD[n].toFixed(1); });
   return `const float ${name}[${v.length}] = float[${v.length}](${v.join(',')});`;
 }
-// WebGL1 (GLSL ES 1.0 không có mảng const khởi tạo): mảng → HÀM chuỗi if; mã thân shader viết NAME[i] được đổi
-// thành NAME(i) bằng gl1Idx() (chỉ số không chứa '[' lồng nhau).
-function glslFloatFn(name, names) {
-  const v = names.map((n) => { if (!(n in MOD)) throw new Error('citygen: thiếu mô-đun atlas ' + n); return MOD[n].toFixed(1); });
-  let s = `float ${name}(int i){`;
-  for (let k = 0; k < v.length - 1; k++) s += `if(i==${k})return ${v[k]};`;
-  return s + `return ${v[v.length - 1]};}`;
-}
-function glslVec3Fn(name, hexes) {
-  const v = hexes.map((h) => { const c = new THREE.Color().setHex(h); return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`; });
-  let s = `vec3 ${name}(int i){`;
-  for (let k = 0; k < v.length - 1; k++) s += `if(i==${k})return ${v[k]};`;
-  return s + `return ${v[v.length - 1]};}`;
-}
 // W5-B: độ sáng nội thất BAN NGÀY theo mô-đun trệt (mặt kính sáng rõ, cửa hàng mở sáng nhẹ, còn lại 0)
 const DAYLIT_GLASS = ['G_GLASS', 'G_SHOW', 'G_STORE0', 'G_STORE1', 'G_STORE2', 'G_SHOP3', 'G_ELEC', 'G_LOBBY'];
 const DAYLIT_OPEN = ['G_SHOP0', 'G_SHOP1', 'G_SHOP2', 'G_OPEN0', 'G_OPEN1', 'G_OPEN2', 'G_FOOD', 'G_HARD', 'G_MOTO', 'G_HOME2', 'G_HOME1'];   // W5-fix: + G_HOME1 (097)
@@ -158,8 +144,6 @@ function dayLitGlsl() {
   const t = (names) => names.filter((k) => MOD[k] !== undefined).map((k) => `abs(m - ${MOD[k]}.0) < 0.5`).join(' || ') || 'false';
   return `float dayLitOf(float m){ if (${t(DAYLIT_GLASS)}) return 0.2; if (${t(DAYLIT_OPEN)}) return 0.3; return 0.0; }`;   // SỬA HỒI QUY W5: mở 0,14 → 0,3 (097 h90/336 h0-h90: cửa mở trong bóng râm = 'lỗ đen'; chỉ nâng texel tối, tắt khi đêm)
 }
-const GL1_ARR = /\b(U\d+|G\d+|FG\d+|FU\d+|GH|SD|BK|PT|XP|SIGNC|WALLP)\[([^[\]]*)\]/g;
-const gl1Idx = (src) => src.replace(GL1_ARR, '$1($2)');
 // KIỂU DỰNG (render style) = 4 bit thấp aFac.z của tường. 0..6 = STYLE dữ liệu (TUBE 0, OLD 1, KTT 2, GLASS 3, VILLA 4,
 // SHED 5, CIVIC 6); 7.. thêm ở W3-C, quyết định LÚC CHẠY trong renderStyles() từ bằng chứng pano (js/facade_evidence.js) +
 // vùng + luật sửa dữ liệu (kho tôn ≥3 tầng, lô kính hẹp, tháp ≥9 tầng). Bit 4-5 = TUỔI (lớp phong hoá 0..3), bit 6 = nhà
@@ -276,16 +260,14 @@ const FG_WORD_GLSL = (() => {
 })();
 // WP7-B B5: chữ theo MÔ-ĐUN trệt m (SIGN_WORD_BY_MOD) khi không có ngành ảnh; mq theo hạt giống nhà / bay-nhà của dãy gộp (wSeed).
 // Chạy TRƯỚC FG_WORD (ngành ảnh thắng). BẢNG TRA không rẽ nhánh (perf: chuỗi if + toán tử ?: lồng làm biên dịch shader 890M chậm thêm
-// ~0,2 s): MWB[ô] = vị trí đầu trong WL (−1 = mô-đun không có bảng), MWC[ô] = số chữ. GL2 mảng const; GL1 hàm if (không mảng const).
-const MOD_WORD_DEFS = (gl1) => {   // LƯỜI: MOD chỉ có sau buildFacadeAtlas(layoutOnly) trong makeMaterial
+// ~0,2 s): MWB[ô] = vị trí đầu trong WL (−1 = mô-đun không có bảng), MWC[ô] = số chữ. WebGL2 dùng mảng const.
+const MOD_WORD_DEFS = () => {   // LƯỜI: MOD chỉ có sau buildFacadeAtlas(layoutOnly) trong makeMaterial
   const nC = Object.keys(MOD).length, B = new Array(nC).fill(-1), C = new Array(nC).fill(0), WL = [];
   for (const [k, L] of Object.entries(SIGN_WORD_BY_MOD)) { if (!(k in MOD)) continue; B[MOD[k]] = WL.length; C[MOD[k]] = L.length; WL.push(...L); }
   const f1 = (v) => v.toFixed(1);
-  if (!gl1) return `const float MWB_[${nC}] = float[${nC}](${B.map(f1).join(',')});\nconst float MWC_[${nC}] = float[${nC}](${C.map(f1).join(',')});\n`
+  return `const float MWB_[${nC}] = float[${nC}](${B.map(f1).join(',')});\nconst float MWC_[${nC}] = float[${nC}](${C.map(f1).join(',')});\n`
     + `const float WL_[${WL.length}] = float[${WL.length}](${WL.map(f1).join(',')});\n`
     + 'float MWB(int i){ return MWB_[i]; } float MWC(int i){ return MWC_[i]; } float WLw(int i){ return WL_[i]; }';
-  const fn = (name, arr, skip) => { let t = `float ${name}(int i){`; arr.forEach((v, k) => { if (v !== skip) t += `if(i==${k})return ${f1(v)};`; }); return t + `return ${f1(skip)};}`; };
-  return fn('MWB', B, -1) + '\n' + fn('MWC', C, 0) + '\n' + fn('WLw', WL, -99);
 };
 const MOD_WORD_GLSL = `{ int mi = int(m + 0.5); float mb = MWB(mi);
       if (mb > -0.5) { float mc = MWC(mi), mq = h21(vec2(wSeed * 7.9 + 0.37, 6.1)), mw = WLw(int(mb + min(floor(mq * mc), mc - 1.0)));
@@ -351,7 +333,7 @@ function fpBuild(D, b, rs) {
   const oldish = rs === STYLE.OLD || rs === RS.COL;
   let gs = 0;
   // rc 3 (USE_HOME / khuôn viên có tường) trên CIVIC/GLASS/SHED = trệt KHÔNG biển (G_CIVIC/G_WARE) — bộ FG không được đè
-  // (lớp lỗi pano_224/225: biển quán sau tường mỏ neo). gs = 0 ⇒ JS + GL2 + GL1 cùng về luật cũ (khớp bit)
+  // (lớp lỗi pano_224/225: biển quán sau tường mỏ neo). gs = 0 ⇒ JS + WebGL2 cùng về luật cũ (khớp bit)
   const useI = D.info ? (D.info[b] >> INFO.USE_SHIFT) & 3 : -1, pkI = D.info ? (D.info[b] >> INFO.PK_SHIFT) & 3 : 0;
   const noSignRc3 = NOSIGN_ST(rs) && (useI === INFO.USE_HOME || (pkI && useI !== INFO.USE_SHOP));
   if (rs !== RS.CONS && rs !== RS.HOTEL && !noSignRc3) {   // tích hợp W4: khách sạn giữ sảnh G_LOBBY (FIXED_G), không bộ FG
@@ -397,9 +379,9 @@ const pidx = (h, n) => Math.floor(((h >>> 8) * n) / 16777216);
 // W3-A r3: rc 3 (INFO USE_HOME) trên công sở/kính/kho (CIVIC 6, GLASS 3, SHED 5) = khối trong KHUÔN VIÊN có tường rào (dữ liệu
 // chỉ ghi USE_HOME cho các kiểu này với nhà cbIn sau tường mỏ neo Hải quân — process_buildings) → trệt KHÔNG biển: G_CIVIC
 // (song sắt + chân đá) / G_WARE, thay vì bộ nhà ở GH (G_SHUT0/G_GATE/G_SHUT1 có dải biển — pano_224/225 h270 hiện "BÁNH MÌ",
-// "SỬA XE MÁY" ngay sau tường). JS + GL2 + GL1 cùng luật (khớp bit với hộp biển 3D).
+// "SỬA XE MÁY" ngay sau tường). JS + WebGL2 cùng luật (khớp bit với hộp biển 3D).
 const NOSIGN_ST = (st) => st === 6 || st === 3 || st === 5 || st === RS.HOTEL;   // W4-C: + khách sạn
-// W4-C: kiểu KHÔNG có bay "nhà ở" (đang xây, khách sạn: sảnh/kính liền) — JS, GL2, GL1 cùng luật
+// W4-C: kiểu KHÔNG có bay "nhà ở" (đang xây, khách sạn: sảnh/kính liền) — JS, WebGL2 cùng luật
 const NOHOME_ST = (st) => st === RS.CONS || st === RS.HOTEL;
 function groundModule(s8, bay, wide, rc, st, fg = 0) {
   const gk = wide ? ihash(s8 * 977 + bay, 101) : s8;
@@ -410,52 +392,32 @@ function groundModule(s8, bay, wide, rc, st, fg = 0) {
   const set = SETS['G' + Math.min(NRS - 1, st)];
   return FIXED_G(st) ? set[0] : set[pidx(g1, set.length)];
 }
-// WebGL1 (GLSL ES 1.0 không có uint/phép bit): BẢNG TRA tính sẵn bằng CHÍNH ihash JS — texel (s8 0..255, bay 0..127 +
-// 128·wide) = g1>>>8 (24 bit ở RGB) + hạng "nhà ở" ở A (c = ngưỡng HOME_THR nhỏ nhất mà g2>>>8 lọt dưới; nhà ở ⇔
-// min(3,rc) ≥ c) → mô-đun trệt của nhánh GL1 khớp groundModule() (trừ bay ≥ 128 quấn vòng — mặt tiền > 500 m — và
-// sai số làm tròn float ~1e-6 ở pidx). 256² RGBA8 = 256 KB, ~3 ms, CHỈ dựng khi renderer là WebGL1.
-let _gmodTex = null;
-function gmodTexture() {
-  if (_gmodTex) return _gmodTex;
-  const S = 256, d = new Uint8Array(S * S * 4);
-  for (let w = 0; w < 2; w++) for (let bay = 0; bay < 128; bay++) for (let s8 = 0; s8 < 256; s8++) {
-    const gk = w ? ihash(s8 * 977 + bay, 101) : s8;
-    const g1 = ihash(gk, bay * 2 + 1) >>> 8, g2 = ihash(gk, bay * 2 + 2) >>> 8;
-    const o = ((bay + 128 * w) * S + s8) * 4;
-    d[o] = g1 >>> 16; d[o + 1] = (g1 >>> 8) & 255; d[o + 2] = g1 & 255;
-    d[o + 3] = g2 < HOME_THR[0] ? 0 : g2 < HOME_THR[1] ? 1 : g2 < HOME_THR[2] ? 2 : 3;
-  }
-  const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat, THREE.UnsignedByteType);
-  t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.NoColorSpace;
-  t.name = 'fabric_gmod_gl1'; t.needsUpdate = true;
-  return (_gmodTex = t);
-}
 // Atlas vẽ trong WORKER (facade_atlas_worker.js): luồng chính chỉ đăng ký thứ tự ô (MOD → shader). W3-C: material dùng
 // texture CHỜ nhỏ 4×4 xám; ảnh atlas về (~0,1-0,3 s, thường trước khung hình đầu) thì tạo DataTexture ĐÚNG kích thước và
 // THAY material.map (cùng "có map" → không đổi program). Sau upload GPU bản CPU (24 MB ở 2048×3072) được thả (onUpdate);
 // mất ngữ cảnh WebGL → map về texture chờ, khôi phục → vẽ lại atlas. Worker lỗi/không hỗ trợ → vẽ đồng bộ.
-// WebGL1: atlas NPOT (2048×3072) không mip được ở GL1 → tắt mip, lọc tuyến tính (cờ m.userData.webgl1 do onBeforeCompile đặt).
+// WebGL2 giữ mipmap cho atlas NPOT (2048×3072).
 let _atlasTex = null, _phTex = null, _glassTex = null, _phGlassTex = null, _atlasGen = 0;
 const _glassUniform = { value: null };
-function atlasTexture(data, size, hgt, gl1) {
+function atlasTexture(data, size, hgt) {
   const tex = new THREE.DataTexture(data, size, hgt, THREE.RGBAFormat, THREE.UnsignedByteType);
-  tex.colorSpace = THREE.SRGBColorSpace; tex.generateMipmaps = !gl1;
-  tex.minFilter = gl1 ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter;
+  tex.colorSpace = THREE.SRGBColorSpace; tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter;
   tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.anisotropy = LITE_FAB ? 4 : 8;
   tex.name = 'fabric_atlas';
   tex.onUpdate = () => { tex.image.data = null; };   // thả bản CPU sau upload (khôi phục ngữ cảnh: vẽ lại, xem startAtlas)
   tex.needsUpdate = true;
   return tex;
 }
-function glassTexture(data, size, hgt, gl1) {
+function glassTexture(data, size, hgt) {
   // Alpha stores category IDs, not coverage. Filtering 128 (KEEP) with 255
   // (WALL) produces 191 (GLASS), creating false emissive window edges.
   // A separate one-channel membership texture can be filtered and mipmapped
   // without ever inventing glass between two non-glass texels.
   const membership = glassMembership(data);
-  const tex = new THREE.DataTexture(membership, size, hgt, gl1 ? THREE.LuminanceFormat : THREE.RedFormat, THREE.UnsignedByteType);
-  tex.colorSpace = THREE.NoColorSpace; tex.generateMipmaps = !gl1;
-  tex.minFilter = gl1 ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter;
+  const tex = new THREE.DataTexture(membership, size, hgt, THREE.RedFormat, THREE.UnsignedByteType);
+  tex.colorSpace = THREE.NoColorSpace; tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter;
   tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.anisotropy = LITE_FAB ? 4 : 8;
   tex.name = 'fabric_glass_membership';
   tex.onUpdate = () => { tex.image.data = null; };
@@ -468,9 +430,9 @@ function startAtlas(size, m) {
   const done = (data, ms, how) => {
     if (gen !== _atlasGen) return;
     const old = _atlasTex, oldGlass = _glassTex;
-    _glassTex = glassTexture(data, size, hgt, !!m.userData.webgl1);
+    _glassTex = glassTexture(data, size, hgt);
     _glassUniform.value = _glassTex;
-    _atlasTex = atlasTexture(data, size, hgt, !!m.userData.webgl1);
+    _atlasTex = atlasTexture(data, size, hgt);
     m.map = _atlasTex;
     if (old) old.dispose();
     if (oldGlass) oldGlass.dispose();
@@ -538,7 +500,6 @@ function makeMaterial() {
   const setsGlsl = Object.entries(SETS).map(([k, v]) => glslFloatArr(k, v)).join('\n');
   const n = (k) => SETS[k].length + '.0';
   const ni = (k) => SETS[k].length + 'u';
-  const setsGlsl1 = Object.entries(SETS).map(([k, v]) => glslFloatFn(k, v)).join('\n');
   // HASH NGUYÊN (uint) cho mô-đun TẦNG TRỆT: JS (groundModule) tính RA ĐÚNG Y HỆT → biết bay nào có biển để dựng hộp biển
   // 3D (hash float GPU/JS lệch nhau do float32/FMA; số nguyên thì không).
   const GL2_GROUND = `uint ihash(uint a, uint b){ uint h = (a * 0x9E3779B1u) ^ ((b + 0x7F4A7C15u) * 0x85EBCA6Bu); h ^= h >> 15u; h *= 0xC2B2AE35u; h ^= h >> 13u; return h; }
@@ -552,35 +513,13 @@ ${pickChainFP('pickFGi', 'FG', 'uint h', (s) => `pidx(h, ${ni(s)})`, N_FG)}`;
         bool home = st != ${RS.CONS} && st != ${RS.HOTEL} && (g2 >> 8u) < thr;
         m = home ? (rc > 2.5 && (st == 6 || st == 3 || st == 5) ? (st == 5 ? ${MOD.G_WARE}.0 : ${MOD.G_CIVIC}.0) : GH[pidx(g1, ${ni('GH')})]) : pickGi(st, g1);
         if (fpG > 0.5) m = pickFGi(int(fpG + 0.5), g1);`;
-  // GL1: u1 = (g1>>>8)/2^24 từ bảng tra (RGB 24 bit, NEAREST), pidx(g1,n) = int(u1·n)
-  const GL1_GROUND = `uniform sampler2D uGMod;
-${pickChain('pickGi', 'G', 'float u', (s) => `int(u * ${n(s)})`)}
-${pickChainFP('pickFGi', 'FG', 'float u', (s) => `int(u * ${n(s)})`, N_FG)}`;
-  const GL1_GROUND_MAIN = `        vec4 gm = texture2D(uGMod, (vec2(vFac.x, mod(max(bay, 0.0), 128.0) + 128.0 * wide) + 0.5) / 256.0);
-        vec3 gb = floor(gm.rgb * 255.0 + 0.5);
-        float u1 = (gb.r * 65536.0 + gb.g * 256.0 + gb.b) / 16777216.0;
-        float rcI = rc > 2.5 ? 3.0 : rc > 1.5 ? 2.0 : (rc > 0.5 ? 1.0 : 0.0);
-        bool home = st != ${RS.CONS} && st != ${RS.HOTEL} && rcI >= floor(gm.a * 255.0 + 0.5);
-        m = home ? (rcI > 2.5 && (st == 6 || st == 3 || st == 5) ? (st == 5 ? ${MOD.G_WARE}.0 : ${MOD.G_CIVIC}.0) : GH[int(u1 * ${n('GH')})]) : pickGi(st, u1);
-        if (fpG > 0.5) m = pickFGi(int(fpG + 0.5), u1);`;
-  // WebGL1 (three r160 tự lùi về WebGL1 khi máy không có WebGL2 — vd GPU/driver bị chặn WebGL2): GLSL ES 1.0 không có
-  // uint/phép bit, textureGrad, mảng const. Nhánh GL1 cùng thuật toán: mảng → hàm if (gl1Idx), hash nguyên → bảng tra
-  // gmodTexture(), textureGrad → texture2DGradEXT (GL_EXT_shader_texture_lod; thiếu thì texture2D — viền mô-đun hơi lộ),
-  // dFdx → GL_OES_standard_derivatives. Hai cờ dưới chỉ có tác dụng ở WebGL1 (three bỏ qua ở WebGL2, không đổi khoá program).
-  m.extensions = { derivatives: true, shaderTextureLOD: true };
   // WP7-B B3 — NGUỒN LỐM ĐỐM CHÍNH (pano_106 h090, cả SwiftShader lẫn GPU): aFac/aFp là số NGUYÊN nhưng tới fragment qua NỘI SUY
   // phối cảnh ⇒ 64 có thể thành 63,99998 ⇒ floor(kf/64), floor(z/16), mod(z,8)… LẬT từng pixel (cấp đường rc 1 ↔ 0 = bộ tường hông
   // lộ XP ↔ SD, tuổi, chế độ biển, bộ trệt vân tay) ⇒ tường nhiễu muối tiêu. Làm tròn MỘT lần ở đầu khối (vFacR/vFpR).
   const RND = (src) => (B3 ? 'vec4 vFacR = floor(vFac + 0.5), vFpR = floor(vFp + 0.5);\n' + src.replace(/\bvFac\./g, 'vFacR.').replace(/\bvFp\./g, 'vFpR.') : src);
   m.onBeforeCompile = (sh, renderer) => {
-    const gl1 = !!(renderer && renderer.capabilities && renderer.capabilities.isWebGL2 === false);
-    const X = gl1 ? gl1Idx : (s) => s;
+    const X = (s) => s;
     sh.uniforms.uGlassMap = _glassUniform;
-    if (gl1) {
-      sh.uniforms.uGMod = { value: gmodTexture() }; m.userData.webgl1 = true;
-      if (_atlasTex && _atlasTex.generateMipmaps) { _atlasTex.generateMipmaps = false; _atlasTex.minFilter = THREE.LinearFilter; }   // NPOT ở GL1
-      for (const tex of [_phGlassTex, _glassTex]) if (tex) { tex.format = THREE.LuminanceFormat; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true; }
-    }
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec4 aFac;\nattribute vec4 aFp;\nvarying vec4 vFac;\nvarying vec4 vFp;\nvarying vec2 vFUv;')
       .replace('#include <uv_vertex>', '#include <uv_vertex>\nvFac = aFac; vFp = aFp; vFUv = uv;');
@@ -589,18 +528,18 @@ ${pickChainFP('pickFGi', 'FG', 'float u', (s) => `int(u * ${n(s)})`, N_FG)}`;
 varying vec4 vFac; varying vec4 vFp; varying vec2 vFUv;
 uniform sampler2D uGlassMap;
 float fabGlass = 0.0;
-${gl1 ? setsGlsl1 : setsGlsl}
-${gl1 ? glslVec3Fn('SIGNC', SIGN_HEX) : glslVec3Arr('SIGNC', SIGN_HEX)}
-${gl1 ? glslVec3Fn('WALLP', WALL_PALETTE) : glslVec3Arr('WALLP', WALL_PALETTE)}
+${setsGlsl}
+${glslVec3Arr('SIGNC', SIGN_HEX)}
+${glslVec3Arr('WALLP', WALL_PALETTE)}
 float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vnz(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
 ${pickChain('pickU', 'U', 'float r', (s) => `int(r * ${n(s)})`)}
 ${pickChainFP('pickFU', 'FU', 'float r', (s) => `int(r * ${n(s)})`, N_FU)}
-${gl1 ? GL1_GROUND : GL2_GROUND}
+${GL2_GROUND}
 float hat(float a, float c, float w){ return max(0.0, 1.0 - abs(a - c) / w); }
 ${dayLitGlsl()}
-${B5 ? MOD_WORD_DEFS(gl1) : ''}`))
+${B5 ? MOD_WORD_DEFS() : ''}`))
       .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>
 float fabLod = 0.0;   // WP7-B B3: log2(vết, texel ô) của lần lấy mẫu gần nhất (sau trần MGP)
 vec4 fabSample(float m, vec2 f, vec2 gx, vec2 gy){
@@ -615,17 +554,9 @@ vec4 fabSample(float m, vec2 f, vec2 gx, vec2 gy){
   vec2 gxa = gxp / vec2(${size}.0, ${HGT}.0), gya = gyp / vec2(${size}.0, ${HGT}.0);
   fabGlass = 0.0;
   if (${UPPER_GLSL} || ((${DETAIL_GLASS_GLSL}) && emissive.r > 0.0)) {
-${gl1 ? `#ifdef GL_EXT_shader_texture_lod
-    fabGlass = texture2DGradEXT(uGlassMap, auv, gxa, gya).r;
-#else
-    fabGlass = texture2D(uGlassMap, auv).r;
-#endif` : '    fabGlass = textureGrad(uGlassMap, auv, gxa, gya).r;'}
+    fabGlass = textureGrad(uGlassMap, auv, gxa, gya).r;
   }
-${gl1 ? `#ifdef GL_EXT_shader_texture_lod
-  return texture2DGradEXT(map, auv, gxa, gya);
-#else
-  return texture2D(map, auv);
-#endif` : '  return textureGrad(map, auv, gxa, gya);'}
+  return textureGrad(map, auv, gxa, gya);
 }`)
       .replace('#include <map_fragment>', X(RND(`
 vec3 fabGlow = vec3(0.0);
@@ -655,7 +586,7 @@ float fabAO = 1.0;
   bool fpSign = fpMode > 1.5 && fpMode < 3.5;
   vec2 q = vFUv;
   vec2 f; float m; vec2 dq = vec2(1.0);
-  vec3 tint = vColor;
+  vec3 tint = vColor.rgb;
   float wSeed = 0.0;   // WP7-B B5: hạt giống chữ biển = nhà (dãy gộp: bay-nhà bs)
   float isG = 0.0, signSeed = 0.0, litP = 0.58, hh = 0.0, fu = 0.0, cellKey = 0.0, roofVar = 1.0, pnl = 0.0, wallTop = 0.0, glassK = 0.0;
   if (kind <= 3) {
@@ -690,7 +621,7 @@ float fabAO = 1.0;
       else m = (st == 1 && h21(vec2(bs * 7.1, 3.3)) < 0.5) ? ${MOD.P_BALU}.0 : ${MOD.P_PLAIN}.0;
     } else if (kind == 1) {
       if (fl < 0.5) {
-${gl1 ? GL1_GROUND_MAIN : GL2_GROUND_MAIN}
+${GL2_GROUND_MAIN}
         isG = 1.0; signSeed = h21(vec2(bs * 17.3 + bay * 3.1, 2.9)); litP = home ? 0.45 : 0.25; wSeed = bs;
       }
       else {

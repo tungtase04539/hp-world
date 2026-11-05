@@ -279,7 +279,7 @@ diffuseColor.a = vSignFade;`).replace('#include <emissivemap_fragment>', `totalE
       }
       if (renderer) {
         source.image.data = pixels; source.image.width = w; source.image.height = h; offset.set(x, y);
-        renderer.copyTextureToTexture(offset, source, texture, level);
+        renderer.copyTextureToTexture(source, texture, null, offset, 0, level);
         stats.lastUploadBytes += pixels.length; stats.uploadBytes += pixels.length;
       }
     }

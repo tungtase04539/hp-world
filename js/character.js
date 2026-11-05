@@ -13,38 +13,13 @@ import { wearsHelmet } from './shared/helmets.js';
 // call + 1 bóng tròn mỗi nhân vật (trước: ~25 mesh capsule + ~25 Lambert riêng/người, dáng chibi).
 // API giữ nguyên: { group, legL, legR, armL, armR, head, torso, blob, walkT, animate(dt, speedRatio, time, speedMs), sit(on) }
 // — legL/armL/... là Bone (Object3D) nên mã cũ gán .rotation vẫn chạy. Quy ước: nhìn +Z; xoay X DƯƠNG đưa chi về SAU.
-// WEBGL1: chunk skinning của three r160 dùng textureSize()/texelFetch() (chỉ GLSL ES 3.0) → trên WebGL1 cả program màu
-// lẫn program bóng KHÔNG biên dịch, người chơi/NPC biến mất (phản biện W2-C). Thay chunk bằng bản texture2D với cỡ
-// texture xương CỐ ĐỊNH: mọi nhân vật đúng 11 xương → Skeleton.computeBoneTexture() = 8×8 (11·4 texel, làm tròn bội 4).
-// texture2D chạy cả WebGL2 (three #define texture2D texture) → 1 đường code cho mọi máy. Bóng: customDepthMaterial cùng vá.
-const NBONE = 11, BONE_TEX = Math.max(4, Math.ceil(Math.sqrt(NBONE * 4) / 4) * 4);
-const SKIN_PARS = /* glsl */`
-#ifdef USE_SKINNING
-  uniform mat4 bindMatrix;
-  uniform mat4 bindMatrixInverse;
-  uniform highp sampler2D boneTexture;
-  mat4 getBoneMatrix( const in float i ) {
-    float j = i * 4.0, d = 1.0 / ${BONE_TEX}.0;
-    float x = mod( j, ${BONE_TEX}.0 ), y = d * ( floor( j / ${BONE_TEX}.0 ) + 0.5 );
-    vec4 v1 = texture2D( boneTexture, vec2( d * ( x + 0.5 ), y ) );
-    vec4 v2 = texture2D( boneTexture, vec2( d * ( x + 1.5 ), y ) );
-    vec4 v3 = texture2D( boneTexture, vec2( d * ( x + 2.5 ), y ) );
-    vec4 v4 = texture2D( boneTexture, vec2( d * ( x + 3.5 ), y ) );
-    return mat4( v1, v2, v3, v4 );
-  }
-#endif
-`;
-const skinGL1 = (m, key) => {
-  m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <skinning_pars_vertex>', SKIN_PARS); };
-  m.customProgramCacheKey = () => 'hp_hum_skin_v1|' + key;
-  return m;
-};
+// WebGL2 dùng chunk skinning chuẩn với texelFetch từ boneTexture.
 let _mat = null, _depth = null;
 // LITE (TIER ≤ 1): Lambert như kit người/xe (rẻ hơn, cùng kiểu ánh sáng); TIER ≥ 2: Standard (IBL trời daynight)
-const mat = () => (_mat || (_mat = skinGL1(TIER >= 2
+const mat = () => (_mat || (_mat = TIER >= 2
   ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0, envMapIntensity: 0.7, name: 'hp_humanoid' })
-  : new THREE.MeshLambertMaterial({ vertexColors: true, name: 'hp_humanoid' }), TIER >= 2 ? 'std' : 'lam')));
-const depthMat = () => (_depth || (_depth = skinGL1(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), 'depth')));
+  : new THREE.MeshLambertMaterial({ vertexColors: true, name: 'hp_humanoid' })));
+const depthMat = () => (_depth || (_depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking })));
 const v = (a, b) => new THREE.Vector3(a[0] - (b ? b[0] : 0), a[1] - (b ? b[1] : 0), a[2] - (b ? b[2] : 0));
 
 export function makeHumanoid(scheme = {}) {
@@ -63,7 +38,7 @@ export function makeHumanoid(scheme = {}) {
     legL: [SK.hipX, SK.hipY, 0], legR: [-SK.hipX, SK.hipY, 0], shinL: [SK.knX, SK.knY, SK.knZ], shinR: [-SK.knX, SK.knY, SK.knZ],
   };
   const parent = { torso: 'hips', head: 'torso', armL: 'torso', armR: 'torso', foreL: 'armL', foreR: 'armR', legL: 'hips', legR: 'hips', shinL: 'legL', shinR: 'legR' };
-  const order = ['hips', 'torso', 'head', 'armL', 'armR', 'foreL', 'foreR', 'legL', 'legR', 'shinL', 'shinR'];   // = chỉ số xương trong models_kit (NBONE)
+  const order = ['hips', 'torso', 'head', 'armL', 'armR', 'foreL', 'foreR', 'legL', 'legR', 'shinL', 'shinR'];   // = chỉ số 11 xương trong models_kit
   const B = {};
   for (const k of order) {
     const b = new THREE.Bone(); b.name = k;

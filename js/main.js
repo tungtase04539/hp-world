@@ -90,18 +90,18 @@ const perfStatic = qaAllowed() && params.get('qa') === '1' && params.get('perfst
 const isTouchDevice = HAS_TOUCH;
 const WEAK_GPU = TIER <= 1;
 const canvas = document.getElementById('scene');
-// Máy/trình duyệt không có WebGL (máy văn phòng cũ, driver lỗi, chế độ tiết kiệm) — trước đây
+// Máy/trình duyệt không có WebGL2 (máy văn phòng cũ, driver lỗi, chế độ tiết kiệm) — trước đây
 // người chơi chỉ thấy MÀN ĐEN không lời giải thích. Kiểm trên canvas TẠM: gọi getContext trên canvas game
 // là WebGLRenderer nhận lại context cũ và MẤT HẾT attribute (powerPreference/antialias — đo được).
 const _probe = document.createElement('canvas');
-const _probeGL = _probe.getContext('webgl2') || _probe.getContext('webgl');
+const _probeGL = _probe.getContext('webgl2');
 if (!_probeGL) {
   document.body.innerHTML = '<div style="font:16px/1.6 system-ui;padding:32px;max-width:640px;margin:auto;color:#eee;background:#1a1a1f;height:100vh">'
-    + '<h2>😕 Trình duyệt chưa bật WebGL</h2>'
-    + '<p>Phố Cảng cần WebGL để dựng hình. Thử: cập nhật trình duyệt, bật “tăng tốc phần cứng” '
+    + '<h2>Trình duyệt không hỗ trợ WebGL2</h2>'
+    + '<p>Phố Cảng cần WebGL2 để dựng hình. Thử: cập nhật trình duyệt, bật “tăng tốc phần cứng” '
     + '(Cài đặt → Hệ thống), hoặc mở bằng Chrome/Edge/Safari bản mới.</p>'
-    + '<p style="opacity:.7">Browser does not support WebGL. Please update your browser or enable hardware acceleration.</p></div>';
-  throw new Error('WebGL không khả dụng');
+    + '<p style="opacity:.7">Browser does not support WebGL2. Please update your browser or enable hardware acceleration.</p></div>';
+  throw new Error('WebGL2 không khả dụng');
 }
 _probeGL.getExtension('WEBGL_lose_context')?.loseContext();
 // Đợt 3 WP5: hậu kỳ (TIER ≥ 2) có MSAA RIÊNG ở RT cảnh (SceneAOPass) → canvas KHÔNG antialias (trước: MSAA canvas
@@ -123,7 +123,7 @@ renderer.toneMappingExposure = 0.92;
 attachSkyRenderer(renderer);                      // daynight.js: nướng PMREM bầu trời (thay RoomEnvironment cũ)
 // bóng đổ thời gian thực (chỉ tắt trên máy yếu — KHÔNG theo cảm ứng)
 renderer.shadowMap.enabled = !WEAK_GPU && GRAPHICS.shadows;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 
 const scene = new THREE.Scene();
 // far 3200 (TIER 2/3): sương exp2 (daynight.js) ở 2600 m đã 99% — xa hơn chỉ tốn cull/vẽ thừa; LITE giữ 6000 rồi tự
@@ -942,7 +942,7 @@ const quest3Ready = new Promise(resolve => { quest3Go = resolve; }).then(() => i
 }).catch(error => { console.warn('[quest3 init]', error); ui.toast(tx({ vi: 'Nhiệm vụ tạm nghỉ', en: 'Quests temporarily unavailable' })); });
 
 // ============ Vòng lặp chính ============
-const clock = new THREE.Clock();
+const clock = new THREE.Timer(); let clockStarted = false;
 let time = 0, clockUITimer = 0, minimapTimer = 1, interactTimer = 1, shadowTimer = 0;
 // bóng đổ render theo nhịp riêng (xem cuối animate) — tắt autoUpdate mỗi khung
 if (renderer.shadowMap.enabled) renderer.shadowMap.autoUpdate = false;
@@ -1142,6 +1142,8 @@ function animate(ts) {
   if (!frameDue(_frameState, ts ?? performance.now(), FRAME_CAP, REFRESH_HZ)) return;
   gfxPerfFrameBegin(ts);
   pumpAssetUploads(started ? 0 : 32);         // hiện model GLB đã tải: 1 texture/khung (chưa Bắt đầu: ngân sách 32 ms/khung — W2-F)
+  if (!clockStarted) { clock.reset(); clockStarted = true; }
+  clock.update();
   const rawDt = Math.min(clock.getDelta(), 0.25);
   const dt = Math.min(rawDt, 0.05);
   if (gameCtx.interior?.active || gameCtx.home?.active) {

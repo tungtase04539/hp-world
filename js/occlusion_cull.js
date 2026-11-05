@@ -6,7 +6,7 @@ import {withBuildRandom} from './spatial_cull.js';
 export function installOcclusionProbe(scene, renderer, groundHeight = () => 0) {
   const requested = new URLSearchParams(globalThis.location?.search || '').get('d13occ') === '1';
   const gl=renderer.getContext();
-  const stats={requested,supported:!!renderer.capabilities.isWebGL2,enabled:false,candidates:0,queries:0,hidden:0,invalidations:0};
+  const stats={requested,supported:true,enabled:false,candidates:0,queries:0,hidden:0,invalidations:0};
   if (!requested || !stats.supported) return {stats:()=>({...stats}),dispose(){}};
   return withBuildRandom(()=>{
   const queryScene=new THREE.Scene(),geo=new THREE.BoxGeometry(1,1,1);

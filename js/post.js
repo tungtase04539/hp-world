@@ -70,7 +70,7 @@ function installUnlitDisplayReferred() {
   for (const id of ['basic', 'dashed', 'points', 'sprite']) {
     const L = THREE.ShaderLib[id];
     if (!L || L.fragmentShader.indexOf('#include <opaque_fragment>') < 0 || L.fragmentShader.indexOf('#include <common>') < 0) {
-      console.warn('[post] ShaderLib.' + id + ' khác r160 — bỏ qua hiển thị-theo-màn-hình'); continue;
+      console.warn('[post] ShaderLib.' + id + ' khác r186 — bỏ qua hiển thị-theo-màn-hình'); continue;
     }
     L.fragmentShader = L.fragmentShader.replace('#include <common>', '#include <common>' + UNLIT_DECL)
       .replace('#include <opaque_fragment>', 'outgoingLight *= HP_UNLIT_K;\n\t#include <opaque_fragment>');
@@ -79,9 +79,26 @@ function installUnlitDisplayReferred() {
 
 // Gọi 1 lần ở đầu main.js (TRƯỚC khi tạo bất kỳ material/compile nào). Đổi GRADE sau đó chỉ có tác dụng với FinalPass
 // (setGrade) — các shader vẽ thẳng đã biên dịch giữ hằng số cũ (đường vẽ thẳng chỉ là TIER ≤ 1/ảnh chụp vệ tinh).
+// r186 also gives Lambert/Phong scene.environment diffuse irradiance. Our
+// authored hemisphere already supplies that sky fill (r160 only gave IBL to
+// Standard). The extra term is (albedo / PI) * (PI * Lenv * envMapIntensity),
+// i.e. albedo * Lenv * envMapIntensity. Restore the r160 material contract;
+// do not rescale the lights/exposure or remove Standard's environment lighting.
+function installR160DiffuseEnvironment() {
+  const C = THREE.ShaderChunk;
+  const added = '#if defined( STANDARD ) || defined( LAMBERT ) || defined( PHONG )';
+  const original = '#if defined( STANDARD )';
+  if (C.lights_fragment_maps.includes(added)) {
+    C.lights_fragment_maps = C.lights_fragment_maps.replace(added, original);
+  } else if (!C.lights_fragment_maps.includes(original)) {
+    throw new Error('[post] unknown diffuse environment shader contract');
+  }
+}
+
 export function installToneMapping(renderer) {
   if (_origChunk === null) _origChunk = THREE.ShaderChunk.tonemapping_pars_fragment;
   installUnlitDisplayReferred();
+  installR160DiffuseEnvironment();
   if (_origChunk.indexOf(_STUB) < 0) { console.warn('[post] không tìm thấy stub CustomToneMapping (đổi bản three?)'); return; }
   THREE.ShaderChunk.tonemapping_pars_fragment = _origChunk.replace(_STUB, gradeGLSL(GRADE));
   renderer.toneMapping = THREE.CustomToneMapping;
