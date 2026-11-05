@@ -145,9 +145,9 @@ test('A15F shader: lát chỉ nhận bó đá, fade mềm chỉ ở cỏ, AA the
       assert.doesNotMatch(sh.fragmentShader, /grassTint|grassCover|0\.93|0\.2126/);
       // Chỉ một phép đổi màu: đá xám trong bó 18 cm + vùng AA. Không cho
       // một tên màu xanh mới hay band khử bão hoà né kiểm grassTint ở trên.
-      assert.deepEqual(fragment.match(/diffuseColor\.rgb\s*=[^;]+;/g), ['diffuseColor.rgb = mix(diffuseColor.rgb, grassStone, grassKerb);']);
+      assert.deepEqual(fragment.match(/diffuseColor\.rgb\s*=[^;]+;/g), ['diffuseColor.rgb = mix(diffuseColor.rgb, grassKerbStone, grassKerb);']);
       assert.match(fragment, /grassKerb = \(1\.0 - smoothstep\(0\.18 - grassAA, 0\.18 \+ grassAA, grassD\)\) \* vGrassTop/);
-      assert.match(fragment, /grassStone = vec3\(0\.305, 0\.292, 0\.262\)/);
+      assert.match(fragment, /grassKerbStone = vec3\(0.450, 0.435, 0.400\)/);
     } else {
       assert.match(fragment, /grassCover = smoothstep\(0\.18 - grassAA, 0\.93 \+ grassAA, grassD\) \* vGrassTop/);
       assert.match(fragment, /diffuseColor\.rgb = mix\(grassStone, diffuseColor\.rgb, grassCover\)/);

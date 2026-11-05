@@ -88,6 +88,9 @@ export const TIER = (() => {
   // iOS: mặc định LITE như bản workers.dev chạy mượt; chọn Vừa/Cao trong cài đặt đồ hoạ vẫn được tôn trọng ở trên.
   if (IS_IOS) return 1;
   if (RE_WEAK.test(GPU_NAME)) return 1;
+  // Chủ dự án 04/11: Android Adreno/Mali/Immortalis hoặc GPU chưa rõ mặc định Nhẹ; lựa chọn rõ ràng ở trên vẫn thắng.
+  if (/Android/i.test(navigator.userAgent) && (/Adreno|Mali|Immortalis/i.test(GPU_NAME)
+    || (!RE_WEAK.test(GPU_NAME) && !RE_DGPU.test(GPU_NAME) && !RE_MODERN_MOBILE.test(GPU_NAME)))) return 1;
   if (RE_DGPU.test(GPU_NAME)) return 3;
   if (RE_MODERN_MOBILE.test(GPU_NAME)) return 2;
   if (CORES <= 4 || MEM <= 4) return 1;

@@ -37,7 +37,7 @@ test('an explicit graphics choice on iOS is respected', async () => {
   assert.equal((await tierFor({ ua: IPHONE, touch: 5, search: '?quality=full' })).tier, 3);
 });
 
-test('Mac Safari and modern Android keep their GPU-based tier (touch is not weakness)', async () => {
+test('Mac Safari keeps its tier; modern Android defaults to LITE (owner 04/11)', async () => {
   assert.deepEqual(await tierFor({ ua: IPAD_DESKTOP_UA, touch: 0 }), { tier: 2, ios: false });
-  assert.deepEqual(await tierFor({ ua: ANDROID, touch: 5, renderer: 'Adreno (TM) 750' }), { tier: 2, ios: false });
+  assert.deepEqual(await tierFor({ ua: ANDROID, touch: 5, renderer: 'Adreno (TM) 750' }), { tier: 1, ios: false });
 });
