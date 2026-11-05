@@ -7,10 +7,14 @@
 // Service 'worldclock': { dayEpoch, dayLength, now(), dayT(now?), weather(now?), world(now?) → WORLD message object }
 import { dayTAt } from '../../../js/shared/clock.js';
 import { WEATHER } from '../../../js/shared/protocol.js';
+import { gameHourFloat } from '../../../js/shared/v2/clock.js';
+import { vnHour } from '../../../js/game_time.js';
 
 export function register(app) {
   const { dayEpoch, dayLength } = app.config;
   const dayMs = dayLength * 1000;
+  const phoActive = () => app.has('v2bus');
+  const gameHour = (now = app.nowMs()) => gameHourFloat(now);
   const entryAt = (now) => {
     const day = Math.floor((now - dayEpoch) / dayMs);
     return {
@@ -22,6 +26,9 @@ export function register(app) {
     dayEpoch,
     dayLength,
     now: app.nowMs,
+    phoActive: phoActive,
+    gameHour: gameHour,
+    activityHour: (now = app.nowMs()) => phoActive() ? gameHour(now) : vnHour(now),
     dayT: (now = app.nowMs()) => dayTAt(now, dayEpoch, dayLength),
     weather: (now = app.nowMs()) => {
       const w = entryAt(now);

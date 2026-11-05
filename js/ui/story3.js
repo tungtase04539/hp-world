@@ -45,7 +45,7 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     const b=document.createElement('button');b.type='button';b.className='pc-btn';b.textContent=lang()==='en'?'See Try-it spots':'Xem chỗ Trải nghiệm';b.onclick=experience;host.append(b);
   }});
   const jumpToHour = hour => {
-    saveTimeMode('fast');
+    if(ctx.dayNight.mode!=='pho')saveTimeMode('fast');
     ctx.weather?.releaseSoloClock();
     ctx.dayNight.t = hour / 24;
     render();

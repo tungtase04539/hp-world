@@ -1,0 +1,91 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {loadTables,seededRandom} from './harness.mjs';
+import {settleRequest,settleWithOwnerBonus} from '../../server/src/game/services.js';
+import {servicePay,SERVICE_PAIR_CAPS,serviceTable} from '../../js/shared/v2/services.js';
+import {shiftPay,dailyCap} from '../../js/shared/v2/econ.js';
+import {passiveCap} from '../../js/shared/v2/own.js';
+import {vnDay} from '../../js/shared/v2/clock.js';
+const tables=loadTables(),rows=serviceTable(tables.economy),jobs={eat:'phu_bep',ride:'xe_om',repair:'sua_xe',photo:'chup_anh',tour:'huong_dan',fleet_rental:'taxi'};
+const epoch=Date.parse('2026-11-05T08:00:00Z');
+const account=wallet=>({wallet,till:0,earnedPassive:{},shopLevel:4,shops:[{place:'front',open:true}],fleet:[{kind:'car',npcDriver:true},{kind:'car',npcDriver:true}]});
+function request(kind,{now=epoch,quality=1,seconds=300,...extra}={}){
+ return settleRequest({tables,order:{id:'order_0001',buyer_id:'A',seller_id:'B',kind,job_id:jobs[kind],quoted_price:rows.find(r=>r.id===kind).buyerMin,price_factor:1,created_at:now-900000},verify:{seconds,quality,routeVerified:true,hasVenue:true},now,sameDevice:false,level:10,earnedToday:0,minutesWorkedToday:0,sellerCreatedAt:now-10*86400000,...extra});
+}
+test('G11 owner decision: customer bonus remains above quality 1.25, NPC work unchanged',()=>{
+ const values={};
+ for(const kind of ['eat','ride']){
+  const req=request(kind,{quality:tables.economy.quality.max});
+  const npcArgs={rank:req.sellerRank,seconds:req.seconds,quality:tables.economy.quality.max,modifiers:[],groupRealPlayers:1,minutesWorkedToday:0,earnedToday:0,dailyCap:req.dailyCap};
+  const npc=shiftPay(tables.economy,npcArgs),state={accounts:{A:account(100000),B:account(0)},log:[],rentals:[],receipts:{}};
+  const result=settleWithOwnerBonus(tables,state,req);assert.equal(result.ok,true);
+  const bonus=rows.find(r=>r.id===kind).realBonus;
+  assert.equal(result.payment.sellerGets,Math.floor(npc*(1+bonus)));
+  assert.equal(shiftPay(tables.economy,npcArgs),npc);
+  values[kind]={npc,customer:result.payment.sellerGets};
+ }
+ console.log('G11 premium values '+JSON.stringify(values));
+});
+test('G11 property: 2000 seeded sequences, up to 40 steps, at least 3 VN days, P1-P5 with approved premium bound',()=>{
+ const seed=20261105,rng=seededRandom(seed),maxRatio=Object.fromEntries(rows.map(r=>[r.id,0])),start=performance.now();
+ let settlements=0,replays=0,collects=0;
+ for(let sequence=0;sequence<2000;sequence++){
+  try{
+   let state={accounts:Object.fromEntries(['A','B','C'].map(id=>[id,account(sequence%13===0?0:sequence%17===0?tables.economy.walletCap:Math.floor(rng()*tables.economy.walletCap))])),log:[],rentals:[],receipts:{}};
+   for(const a of Object.values(state.accounts)){a.shopLevel=1+Math.floor(rng()*4);a.shops=[{place:['cart','stall','front'][Math.floor(rng()*3)],open:true}];a.fleet=rng()<.5?[]:[{kind:tables.fleet.rows[Math.floor(rng()*tables.fleet.rows.length)].id,npcDriver:true}];}
+   const wages={},minutes={},credits={},pairs={},bounds={A:0,B:0,C:0},paid={A:0,B:0,C:0};
+   for(let step=0;step<(sequence%50===0?40:24);step++){
+    const now=epoch+Math.floor(step/8)*86400000+(step%8)*120000,day=vnDay(now),row=rows[(step+sequence)%rows.length],kind=row.id;
+    const buyer=['A','B','C'][step%3],seller=['A','B','C'][(step%3+1+(step%2))%3],key=seller+day,jobKey=key+jobs[kind];
+    const earnedToday=sequence%5===0?dailyCap(tables.economy,10*86400000):(wages[key]||0),minutesWorkedToday=(minutes[jobKey]||0)+(sequence%7===0?240:0);
+    const quality=.5+rng()*1.5,seconds=Math.floor(rng()*901),sameDevice=rng()<.2,routeVerified=rng()<.8;
+    const quote=Math.floor(row.buyerMin+rng()*(row.buyerMax-row.buyerMin+1)),priceFactor=.8+rng()*.4;
+    const order={id:`s${sequence}_${step}`,buyer_id:buyer,seller_id:seller,kind,job_id:jobs[kind],quoted_price:quote,price_factor:priceFactor,created_at:now-Math.floor(rng()*901000)};
+    const verify={seconds,quality,routeVerified,hasVenue:rng()<.5,modifiers:[rng()*.2],afkMs:rng()<.02?300000:0};
+    const req=settleRequest({tables,order,verify,now,sameDevice,level:1+Math.floor(rng()*10),earnedToday,minutesWorkedToday,sellerCreatedAt:now-10*86400000});
+    const cap=passiveCap(tables,state.accounts[seller],day),room=Math.max(0,Math.min(cap-(state.accounts[seller].earnedPassive[day]||0),cap-state.accounts[seller].till));
+    // P1 fixes seller evidence and counted; neither customer identity, funds nor price sets wages.
+    const common={...req,realCustomer:true,allowed:true,sameDevice:false,routeVerified:true,remainingPassive:room,tillRoom:room};
+    const fixed=servicePay(tables.economy,kind,common).sellerGets;
+    for(const [otherBuyer,buyerWallet,quotedPrice,factor] of [['A',0,row.buyerMin,.8],['C',tables.economy.walletCap,row.buyerMax,1.2]]){
+     assert.equal(servicePay(tables.economy,kind,{...common,buyer:otherBuyer,buyerWallet,quotedPrice,priceFactor:factor}).sellerGets,fixed);
+    }
+    // Also exercise the persisted transition with different successful buyers:
+    // isolate pair/lease history so counted and every seller input stay fixed.
+    if(step<6){
+     let reference;
+     for(const [customer,price,factor] of [['proof_a',row.buyerMin,.8],['proof_c',row.buyerMax,1.2]]){
+      const proofState={accounts:{[customer]:account(tables.economy.walletCap),[seller]:structuredClone(state.accounts[seller])},log:[],rentals:[],receipts:{}};
+      const proofReq=settleRequest({tables,order:{...order,buyer_id:customer,quoted_price:price,price_factor:factor},verify,now,sameDevice:false,level:10,earnedToday,minutesWorkedToday,sellerCreatedAt:now-10*86400000});
+      const proof=settleWithOwnerBonus(tables,proofState,proofReq);
+      const observable=proof.ok?{sellerGets:proof.payment.sellerGets,counted:proof.payment.counted}:{code:proof.code};
+      if(reference)assert.deepEqual(observable,reference,'P1 transition independent of customer/quote');reference=observable;
+     }
+    }
+    const before=structuredClone(state),r=settleWithOwnerBonus(tables,state,req);
+    if(!r.ok){assert.deepEqual(state,before);assert.ok(['insufficient_funds','wallet_full','rental_active'].includes(r.code),r.code);continue;}
+    settlements++;const p=r.payment;
+    const npc=shiftPay(tables.economy,{...req,rank:req.sellerRank,quality:tables.economy.quality.max});
+    const bound=kind==='fleet_rental'?row.tillPayment:Math.floor(npc*(1+row.realBonus));
+    assert.ok(p.sellerGets<=bound,`P2 ${kind}: ${p.sellerGets}>${bound}`);
+    if(npc>0&&kind!=='fleet_rental')maxRatio[kind]=Math.max(maxRatio[kind],p.sellerGets/npc);
+    if(kind==='fleet_rental')maxRatio[kind]=Math.max(maxRatio[kind],p.sellerGets/row.tillPayment);
+    if(p.counted&&earnedToday>=req.dailyCap&&['repair','photo','tour'].includes(kind))assert.equal(p.sellerGets,shiftPay(tables.economy,{...req,rank:req.sellerRank}));
+    if(sameDevice){assert.equal(p.sellerGets,0);assert.equal(p.buyerEffect,true);}
+    assert.equal(p.buyerEffect,true);
+    paid[seller]+=p.sellerGets;bounds[seller]+=bound;wages[key]=(wages[key]||0)+p.sellerGets-p.intoTill;
+    if(p.counted)minutes[jobKey]=(minutes[jobKey]||0)+req.seconds/60;
+    credits[key]=(credits[key]||0)+p.intoTill;assert.ok(credits[key]<=cap);
+    state=r.state;
+    for(const [id,a] of Object.entries(state.accounts)){assert.ok(a.wallet>=0&&a.wallet<=tables.economy.walletCap);assert.ok(a.till<=passiveCap(tables,a,day));assert.ok((a.earnedPassive[day]||0)<=passiveCap(tables,a,day));}
+    const pairKey=[buyer,seller,kind,day].join(':');if(p.counted)pairs[pairKey]=(pairs[pairKey]||0)+1;assert.ok((pairs[pairKey]||0)<=SERVICE_PAIR_CAPS[kind]);
+    for(const id of ['A','B','C'])assert.ok(state.rentals.filter(x=>x.buyer===id&&x.from<=now&&now<x.until).length<=1);
+    if(rng()<.25){const old=structuredClone(state),again=settleWithOwnerBonus(tables,state,{...req,now:now+1000});assert.equal(again.replayed,true);assert.deepEqual(again.payment,p);assert.deepEqual(again.state,old);replays++;}
+    if(rng()<.2){state=structuredClone(state);const a=state.accounts[seller],earned=a.earnedPassive[day]||0,oldRoom=Math.max(0,cap-earned);if(a.wallet+a.till<=tables.economy.walletCap){a.wallet+=a.till;a.till=0;collects++;assert.equal(a.earnedPassive[day]||0,earned);assert.ok(Math.max(0,Math.min(cap-earned,cap-a.till))<=oldRoom);}}
+   }
+   assert.ok(paid.A+paid.B<=bounds.A+bounds.B,'P5 collusion bound');
+  }catch(e){e.message+=` (seed=${seed}, sequence=${sequence})`;throw e;}
+ }
+ const runtimeMs=Math.round(performance.now()-start);assert.ok(runtimeMs<90000,`runtime ${runtimeMs}`);
+ console.log('G11 property metrics '+JSON.stringify({seed,sequences:2000,stepsPerSequence:'24 or 40',minVnDays:3,maxVnDays:5,settlements,replays,collects,runtimeMs,maxSellerToNpcRatio:maxRatio}));
+});

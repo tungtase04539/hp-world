@@ -353,7 +353,12 @@ export function initLife(ctx) {
         if(reduce){const opacity=String(phase>.18&&phase<.82?.35:1);if(views.exercise.opacity!==opacity){views.exercise.opacity=opacity;pulse.style.setProperty('--pulse-opacity',opacity);}}
         const text=feedbackNow?.text||(!running?tr('Vào nhóm để bắt đầu','Join to begin'):tr('Bấm khi vòng chạm viền','Tap at the rim'));
         if(fb.textContent!==text){fb.textContent=text;fb.className='act-life-feedback'+(feedbackNow?' is-'+feedbackNow.kind:'');}
+        if(ctx.dayNight.mode === 'pho' && ctx.dayNight.gameClock){
+          const h=ctx.dayNight.activityHour(t),mins=morning(h)?Math.ceil(ctx.dayNight.gameClock.realMsUntilGameHour(t,7)/60000):0;
+          const timeText=mins?tr('Còn ','')+mins+tr(' phút',' min left'):tr('Tập 05:00–07:00 giờ phố','05:00–07:00 city time');if(time.textContent!==timeText)time.textContent=timeText;
+        }else{
         const h=ctx.dayNight.activityHour(t),mins=morning(h)?Math.ceil((7-h)*60):0,timeText=mins?tr('Còn ','')+mins+tr(' phút',' min left'):tr('Tập 05:00–07:00 giờ VN','05:00–07:00 VN time');if(time.textContent!==timeText)time.textContent=timeText;
+        }
       }
       if(views.shuttle){
         const {ball,ring,turn,fb,seats,path,s,positions}=views.shuttle,f=s?.flight,n=seats.length;

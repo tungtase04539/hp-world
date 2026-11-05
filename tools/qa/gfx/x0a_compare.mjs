@@ -36,12 +36,16 @@ export function conditions(a,b){
   if(v.boot.renderSetup?.canvasAntialias||v.boot.renderSetup?.sceneSamples!==0)errors.push(name+' MSAA not zero');
  }
  if(a&&b){
-  for(const k of ['protocol','tier','seed'])if(a.boot[k]!==b.boot[k])errors.push(k+' differs');
+  for(const k of ['protocol','tier','seed','rendererMode','assetMode','cameraPose','hideNPCs','gpu','glRenderer','toolSHA256'])if(a.boot[k]!==b.boot[k])errors.push(k+' differs');
   for(const k of ['width','height','pixelRatio'])if(a.boot.renderSetup?.[k]!==b.boot.renderSetup?.[k])errors.push(k+' differs');
   if(Math.abs(a.snapshot.hour-b.snapshot.hour)>1e-9||Math.abs(a.snapshot.hour-a.hour)>1e-9)errors.push('hour differs');
   if(Math.abs(a.snapshot.exposure-b.snapshot.exposure)>1e-9)errors.push('exposure differs');
   if(a.snapshot.tone!==b.snapshot.tone||a.snapshot.output!==b.snapshot.output)errors.push('tone/output differs');
-  if(a.snapshot.camera.some((v,i)=>Math.abs(v-b.snapshot.camera[i])>1e-6))errors.push('camera differs');
+  for(const k of ['camera','projection']){
+   if(k==='projection'&&!a.snapshot[k]&&!b.snapshot[k]&&a.boot.protocol!=='X0aFFUFU-3')continue;
+   const x=a.snapshot[k],y=b.snapshot[k];
+   if(!Array.isArray(x)||!Array.isArray(y)||x.length!==16||y.length!==16||x.some((v,i)=>!Number.isFinite(v)||!Number.isFinite(y[i])||Math.abs(v-y[i])>1e-6))errors.push(k+' differs');
+  }
   for(const k of ['state','cloud','precipitation','wetness','wind','fog'])if(a.snapshot.weather[k]!==b.snapshot.weather[k])errors.push('weather '+k+' differs');
  }
  return errors;
