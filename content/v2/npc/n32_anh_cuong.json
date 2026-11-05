@@ -1,0 +1,749 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n32_anh_cuong",
+  "row": 32,
+  "name": {
+    "vi": "Anh Cường",
+    "en": "Cường"
+  },
+  "zone": "K4",
+  "kept": false,
+  "role": {
+    "vi": "Thuyền trưởng tàu kéo",
+    "en": "Tugboat captain"
+  },
+  "roleTag": "thuyen_truong_tau_keo",
+  "gender": "m",
+  "ageBand": "adult",
+  "voiceRole": "m_adult",
+  "accent": "hp",
+  "personality": {
+    "vi": "Anh Cường điềm tĩnh, nói ngắn và coi trọng phối hợp. Trước mỗi ca anh nghe rõ hiệu lệnh, không để ai làm việc khi chưa an toàn.",
+    "en": "Cường is calm, concise, and values coordination. Before every shift he listens for clear instructions and will not rush unsafe work."
+  },
+  "bio": {
+    "vi": "Anh chỉ huy tàu kéo ở khu bến Bính, phối hợp với hoa tiêu khi tàu làm việc. Người nhà biết anh luôn kiểm áo phao trước ca; anh quý sự rõ ràng trên sông.",
+    "en": "Cường captains a tugboat around bến Bính and coordinates with pilots during operations. His family knows he checks life jackets before every shift."
+  },
+  "hours": "06–18",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 6,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 6,
+      "to": 18,
+      "activity": "work",
+      "place": {
+        "kind": "river",
+        "zone": "K4",
+        "label": {
+          "vi": "Điểm neo tàu kéo",
+          "en": "Tugboat berth"
+        },
+        "near": "sông Cấm"
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 18,
+      "to": 19,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 19,
+      "to": 23,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 23,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "so_tay",
+      "giftKind": "stationery",
+      "vi": "Sổ tay",
+      "en": "Notebook"
+    },
+    {
+      "tag": "tra_xanh",
+      "giftKind": "tea",
+      "vi": "Trà xanh",
+      "en": "Green tea"
+    },
+    {
+      "tag": "khan_vai",
+      "giftKind": "clothing",
+      "vi": "Khăn vải",
+      "en": "Cloth towel"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "den_chop",
+      "giftKind": "household",
+      "vi": "Đèn nhấp nháy",
+      "en": "Flashing light"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n31_bac_hai",
+      "vi": "Gặp Bác Hải khi tàu làm việc gần bến.",
+      "en": "Meets Bác Hải while working near the landing."
+    },
+    {
+      "npc": "n54_chi_trang",
+      "vi": "Phối hợp với Chị Trang trong việc hoa tiêu.",
+      "en": "Coordinates with Chị Trang on pilotage."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Tàu đang nghỉ ca; sáng mai gặp lại.",
+    "en": "Tug off shift; back tomorrow morning."
+  },
+  "lines": [
+    {
+      "id": "n32_anh_cuong.d01",
+      "vi": "Sớm rồi, em đứng phía trong dây chắn nhé.",
+      "en": "Good morning. Please stand behind the barrier.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n32_anh_cuong.d02",
+      "vi": "Chào em, tàu đang neo yên ở bến.",
+      "en": "Hello. The tug is safely moored at the berth.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.1
+    },
+    {
+      "id": "n32_anh_cuong.d03",
+      "vi": "Giữa trưa, anh kiểm lại áo phao trên tàu.",
+      "en": "At midday I am checking the life jackets on board.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n32_anh_cuong.d04",
+      "vi": "Chiều nay anh còn ở bến, em cứ hỏi.",
+      "en": "I am at the landing this afternoon. Feel free to ask.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n32_anh_cuong.d05",
+      "vi": "Khi tàu vào, để trống khu vực có người làm việc.",
+      "en": "When a vessel arrives, keep clear of the work area.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n32_anh_cuong.d06",
+      "vi": "Muốn xem tàu kéo, đứng ở lối công cộng trên bờ.",
+      "en": "To watch a tug, use the public path on shore.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n32_anh_cuong.d07",
+      "vi": "Sương che mặt sông thì người ở bến đi chậm hơn.",
+      "en": "When mist covers the river, people at the landing move more slowly.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n32_anh_cuong.d08",
+      "vi": "Có tàu vào, đội mình chờ hiệu lệnh phối hợp.",
+      "en": "A vessel is arriving. Our team is waiting for coordination instructions.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "tau_vao"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n32_anh_cuong.d09",
+      "vi": "Mưa rào đến, anh đưa em vào chỗ trú đã.",
+      "en": "A shower is coming. Let me show you to shelter.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n32_anh_cuong.d10",
+      "vi": "Tín hiệu chưa rõ thì anh hỏi lại hoa tiêu.",
+      "en": "If a signal is unclear, I ask the pilot to repeat it.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n32_anh_cuong.d11",
+      "vi": "Mọi người mặc áo phao đúng cỡ trước khi lên tàu.",
+      "en": "Everyone wears a correctly fitted life jacket before boarding.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n32_anh_cuong.d12",
+      "vi": "Dây làm việc có khu vực riêng, khách đừng đứng gần.",
+      "en": "Working lines have a restricted area. Visitors must keep clear.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n32_anh_cuong.d13",
+      "vi": "Anh rà lại thiết bị với đội trước khi rời bến.",
+      "en": "I check the equipment with the crew before leaving the berth.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n32_anh_cuong.d14",
+      "vi": "Mưa làm mặt bến trơn, em cứ vịn lan can.",
+      "en": "Rain makes the landing slippery. Hold the rail.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n32_anh_cuong.d15",
+      "vi": "Chưa nhìn rõ vì mưa thì anh chờ an toàn mới làm tiếp.",
+      "en": "If rain limits visibility, I wait until it is safe to continue.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n32_anh_cuong.d16",
+      "vi": "Gió mạnh, anh báo đội kiểm lại khu vực neo.",
+      "en": "The wind is strong. I will ask the crew to check the mooring area.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n32_anh_cuong.d17",
+      "vi": "Nắng lên, áo phao ướt cần hong đúng chỗ.",
+      "en": "The sun is out. Wet life jackets need to dry in the proper place.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n32_anh_cuong.d18",
+      "vi": "Giao hàng xong em nghỉ trước khi qua lối bến.",
+      "en": "Rest after your delivery before heading along the landing.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n32_anh_cuong.d19",
+      "vi": "Vừa bốc xếp thì uống nước, đừng vội mang thêm đồ.",
+      "en": "Have water after loading; do not rush to carry more.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "boc_xep"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n32_anh_cuong.d20",
+      "vi": "Phụ bếp xong nhớ giữ tay khô khi cầm lan can.",
+      "en": "After kitchen work, dry your hands before holding the rail.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n32_anh_cuong.d21",
+      "vi": "Chị Trang luôn xác nhận lại hiệu lệnh với đội.",
+      "en": "Chị Trang always confirms instructions with the team.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n32_anh_cuong.d22",
+      "vi": "Bác Hải hay nhắc khách đứng xa mép bến.",
+      "en": "Bác Hải reminds passengers to stay back from the edge.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n32_anh_cuong.d23",
+      "vi": "Anh thích lúc tàu đã neo yên và mọi người đều nghỉ.",
+      "en": "I like the moment the tug is moored and everyone can rest.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n32_anh_cuong.d24",
+      "vi": "Cuốn sổ này để ghi những điều cần kiểm trong ca.",
+      "en": "I use this notebook for things to check during a shift.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n32_anh_cuong.d25",
+      "vi": "Mỗi người nắm phần việc của mình thì phối hợp dễ hơn.",
+      "en": "Coordination is easier when everyone knows their part.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n32_anh_cuong.d26",
+      "vi": "Nước sông hôm nay phản chiếu ánh trời nhạt.",
+      "en": "The river reflects a pale sky today.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n32_anh_cuong.d27",
+      "vi": "Anh để đèn ở đúng chỗ để ai cần cũng tìm được.",
+      "en": "I keep the light in its proper place so anyone can find it.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n32_anh_cuong.d28",
+      "vi": "Tàu nghỉ rồi, anh tranh thủ xem lại dây buộc.",
+      "en": "The tug is resting, so I am checking the ties.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n32_anh_cuong.d29",
+      "vi": "Anh hết ca rồi, em về cẩn thận.",
+      "en": "My shift is over. Take care on your way home.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.1
+    },
+    {
+      "id": "n32_anh_cuong.d30",
+      "vi": "Hẹn gặp em khi bến yên hơn nhé.",
+      "en": "See you when the landing is quieter.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.1
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n32_anh_cuong.r01",
+        "vi": "Em ghé bến nhiều, anh nhớ mặt rồi.",
+        "en": "You visit the landing often; I remember you now.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      },
+      {
+        "id": "n32_anh_cuong.r02",
+        "vi": "Hôm nay em lại muốn ngắm tàu từ bờ à?",
+        "en": "Would you like to watch the tug from shore again today?",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      },
+      {
+        "id": "n32_anh_cuong.r03",
+        "vi": "Anh để ghế chờ ở chỗ em vẫn ngồi.",
+        "en": "I have put a chair in your usual waiting spot.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.2
+      }
+    ],
+    "quen": [
+      {
+        "id": "n32_anh_cuong.r04",
+        "vi": "Quen nhau rồi, cần xem đường vào bến cứ nhờ anh.",
+        "en": "Now we know each other, ask me about the way into the landing.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      },
+      {
+        "id": "n32_anh_cuong.r05",
+        "vi": "Anh giữ hộ em chiếc túi lúc em chỉnh áo phao.",
+        "en": "I will hold your bag while you adjust your life jacket.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n32_anh_cuong.r06",
+        "vi": "Nếu muốn hỏi về ca tàu kéo, em cứ hỏi anh.",
+        "en": "Ask me if you want to know about tug shifts.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      }
+    ],
+    "than": [
+      {
+        "id": "n32_anh_cuong.r07",
+        "vi": "Nói chuyện với em sau ca làm anh thấy nhẹ người.",
+        "en": "Talking with you after a shift helps me unwind.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      },
+      {
+        "id": "n32_anh_cuong.r08",
+        "vi": "Mình hẹn nhau uống nước ở bờ khi anh nghỉ nhé.",
+        "en": "Let us meet for a drink on shore when I am off duty.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n32_anh_cuong.r09",
+        "vi": "Em nhắn anh trước nếu định ghé bến.",
+        "en": "Message me first if you plan to visit the landing.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n32_anh_cuong.r10",
+        "vi": "Anh tin em luôn để ý an toàn cho mọi người.",
+        "en": "I trust you to look out for everyone’s safety.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n32_anh_cuong.r11",
+        "vi": "Anh dành em nút dây nhỏ làm kỷ niệm.",
+        "en": "I made a small rope knot for you as a keepsake.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.4
+      },
+      {
+        "id": "n32_anh_cuong.r12",
+        "vi": "Quán em cần người kê kệ, anh qua phụ.",
+        "en": "If your shop needs a shelf positioned, I will help.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n32_anh_cuong.g01",
+        "vi": "Sổ mới để ghi việc ca rất tiện, cảm ơn em.",
+        "en": "A new shift notebook will be handy. Thank you.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      },
+      {
+        "id": "n32_anh_cuong.g02",
+        "vi": "Trà này thơm nhẹ, anh để dành lúc nghỉ.",
+        "en": "This tea smells gentle. I will save it for a break.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n32_anh_cuong.g03",
+        "vi": "Anh cảm ơn em, món quà chu đáo quá.",
+        "en": "Thank you. That is a thoughtful gift.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n32_anh_cuong.g04",
+        "vi": "Cảm ơn em, đèn nhấp nháy làm anh hơi khó nhìn.",
+        "en": "Thank you, but flashing lights are hard on my eyes.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 1955,
+    "estSec": 130.5,
+    "writtenBy": "G13a2"
+  }
+}

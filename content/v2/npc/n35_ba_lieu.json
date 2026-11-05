@@ -1,0 +1,750 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n35_ba_lieu",
+  "row": 35,
+  "name": {
+    "vi": "Bà Liễu",
+    "en": "Liễu"
+  },
+  "zone": "K4",
+  "kept": false,
+  "role": {
+    "vi": "Bán cơm ở bến sông",
+    "en": "Riverside meal seller"
+  },
+  "roleTag": "ban_com_ben",
+  "jobLink": "phu_bep",
+  "gender": "f",
+  "ageBand": "elder",
+  "voiceRole": "f_elder",
+  "accent": "hp",
+  "personality": {
+    "vi": "Bà Liễu hiền mà nhanh nhẹn, luôn hỏi khách đã ăn chưa. Bà kể chuyện ngày trước thong thả và để mọi người ăn cho yên.",
+    "en": "Liễu is kind and brisk, always asking whether visitors have eaten. She tells old stories gently and gives people space to enjoy their meal."
+  },
+  "bio": {
+    "vi": "Bà bán cơm gần bến Bính, người nhà giúp bà rửa nồi sau buổi bán. Bà còn nhớ cảnh người mua bán trên sông ngày xưa, kể bằng những điều mình thấy.",
+    "en": "Liễu serves meals near bến Bính; family helps wash the pots after service. She remembers seeing river trade in the old days and tells it in her own words."
+  },
+  "hours": "05–14",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 5,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 5,
+      "to": 14,
+      "activity": "work",
+      "place": {
+        "kind": "eatery",
+        "zone": "K4",
+        "label": {
+          "vi": "Quán cơm ven bến",
+          "en": "Meal stall by the landing"
+        },
+        "near": "bến Bính"
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 14,
+      "to": 15,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 15,
+      "to": 20,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 20,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K4",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "gao_nep",
+      "giftKind": "food",
+      "vi": "Gạo nếp",
+      "en": "Sticky rice"
+    },
+    {
+      "tag": "tra_cuc",
+      "giftKind": "tea",
+      "vi": "Trà cúc",
+      "en": "Chrysanthemum tea"
+    },
+    {
+      "tag": "khan_bep",
+      "giftKind": "household",
+      "vi": "Khăn bếp sạch",
+      "en": "Clean kitchen cloth"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "keo_qua_ngot",
+      "giftKind": "sweet",
+      "vi": "Kẹo quá ngọt",
+      "en": "Very sweet candy"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n31_bac_hai",
+      "vi": "Biết Bác Hải qua những buổi bán cơm ở bến.",
+      "en": "Knows Bác Hải from serving meals at the landing."
+    },
+    {
+      "npc": "n33_co_hoa",
+      "vi": "Hay gặp Cô Hoà sau buổi vá lưới.",
+      "en": "Often sees Cô Hoà after net mending."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Bà thu nồi rồi, sáng mai lại bán.",
+    "en": "The pots are put away; open again tomorrow morning."
+  },
+  "lines": [
+    {
+      "id": "n35_ba_lieu.d01",
+      "vi": "Chào cháu, nồi cơm vừa chín tới.",
+      "en": "Hello. The rice has just finished cooking.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 2.1
+    },
+    {
+      "id": "n35_ba_lieu.d02",
+      "vi": "Sáng nay cháu ăn gì chưa? Ngồi vào trong nhé.",
+      "en": "Have you eaten this morning? Come sit inside.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n35_ba_lieu.d03",
+      "vi": "Trưa rồi, bà còn chỗ ngồi phía mát.",
+      "en": "It is noon. I still have a seat in the shade.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n35_ba_lieu.d04",
+      "vi": "Cháu ghé bến à? Bà đang dọn bát sạch.",
+      "en": "Visiting the landing? I am setting out clean bowls.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n35_ba_lieu.d05",
+      "vi": "Buổi sáng ở bến đông người mang hàng, cháu tránh lối khiêng.",
+      "en": "In the morning, keep clear of the carrying path at the busy landing.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4
+    },
+    {
+      "id": "n35_ba_lieu.d06",
+      "vi": "Muốn ngồi chờ đò thì ghế phía trong đỡ vướng lối.",
+      "en": "For the ferry wait, the inside bench is out of the way.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n35_ba_lieu.d07",
+      "vi": "Hỏi tin bến thì cháu gặp Bác Hải lúc bác nghỉ.",
+      "en": "For landing news, ask Bác Hải when he is taking a break.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n35_ba_lieu.d08",
+      "vi": "Cá về bến, bà chừa lối cho mọi người chuyển rổ.",
+      "en": "The catch is ashore. I am leaving room for the baskets.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "ca_ve_ben"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n35_ba_lieu.d09",
+      "vi": "Mưa rào tới, cháu mang ghế vào hiên giúp bà.",
+      "en": "A shower is coming. Please help me bring the stool under cover.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n35_ba_lieu.d10",
+      "vi": "Bà dùng muôi sạch cho từng nồi thức ăn.",
+      "en": "I use a clean ladle for each pot of food.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n35_ba_lieu.d11",
+      "vi": "Cơm nóng, cháu để bát xuống bàn rồi hãy ăn.",
+      "en": "The rice is hot. Put the bowl on the table before eating.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n35_ba_lieu.d12",
+      "vi": "Bà đậy nồi lại để thức ăn khỏi bụi.",
+      "en": "I cover the pots to keep dust off the food.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n35_ba_lieu.d13",
+      "vi": "Bán xong bà lau mặt bàn và rửa nồi.",
+      "en": "After service I wipe the table and wash the pots.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n35_ba_lieu.d14",
+      "vi": "Mưa hắt vào bàn, bà kéo khay bát vào trong.",
+      "en": "Rain is reaching the table. I will bring the bowls inside.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n35_ba_lieu.d15",
+      "vi": "Áo mưa ướt cháu treo riêng, kẻo nhỏ vào cơm.",
+      "en": "Hang your wet raincoat separately so it does not drip on the food.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n35_ba_lieu.d16",
+      "vi": "Gió thổi tấm khăn bàn, bà kẹp lại cho gọn.",
+      "en": "The wind is lifting the tablecloth. I will clip it down.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n35_ba_lieu.d17",
+      "vi": "Nắng lên bà hong chiếc rổ cho khô.",
+      "en": "When the sun comes out, I dry the basket.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n35_ba_lieu.d18",
+      "vi": "Giao hàng xong, cháu uống nước rồi hãy ăn.",
+      "en": "After your delivery, have some water before eating.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n35_ba_lieu.d19",
+      "vi": "Bốc xếp mỏi tay thì ngồi nghỉ, bà bê bát ra.",
+      "en": "If your arms are tired from loading, rest while I bring your bowl.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "boc_xep"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n35_ba_lieu.d20",
+      "vi": "Cháu phụ bếp xong à? Qua đây rửa tay nhé.",
+      "en": "Finished helping in the kitchen? Come wash your hands here.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n35_ba_lieu.d21",
+      "vi": "Cô Hoà ngồi ăn chậm, bà để bát canh bên cạnh.",
+      "en": "Cô Hoà eats slowly. I leave the soup beside her.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n35_ba_lieu.d22",
+      "vi": "Bác Hải ghé mua cơm sau khi đò đã neo.",
+      "en": "Bác Hải stops for a meal once the ferry is moored.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n35_ba_lieu.d23",
+      "vi": "Bà thích nghe tiếng nắp nồi khẽ rung khi cơm chín.",
+      "en": "I like the soft rattle of the pot lid when the rice is ready.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n35_ba_lieu.d24",
+      "vi": "Chiếc rổ này để riêng rau đã rửa.",
+      "en": "This basket is just for washed greens.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.2
+    },
+    {
+      "id": "n35_ba_lieu.d25",
+      "vi": "Ngày xưa bà thấy người mua bán qua lại trên sông.",
+      "en": "Long ago I saw people trading as they passed along the river.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n35_ba_lieu.d26",
+      "vi": "Khách ăn xong cứ đặt bát vào khay này.",
+      "en": "When you finish, place the bowl on this tray.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n35_ba_lieu.d27",
+      "vi": "Bà nếm trước để nồi canh không quá mặn.",
+      "en": "I taste the soup first so it is not too salty.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n35_ba_lieu.d28",
+      "vi": "Có chỗ ngồi râm, cháu cứ nghỉ thêm một lát.",
+      "en": "There is a shaded seat. Stay and rest a little longer.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n35_ba_lieu.d29",
+      "vi": "Bà dọn bếp đây, cháu về cẩn thận.",
+      "en": "I am clearing the kitchen. Take care on your way.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.2
+    },
+    {
+      "id": "n35_ba_lieu.d30",
+      "vi": "Mai ra bến, cháu nhớ ghé ăn nhé.",
+      "en": "When you visit the landing tomorrow, stop for a meal.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.1
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n35_ba_lieu.r01",
+        "vi": "Cháu ghé ăn vài bận, bà nhớ mặt rồi.",
+        "en": "You have eaten here a few times. I remember you now.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.4
+      },
+      {
+        "id": "n35_ba_lieu.r02",
+        "vi": "Bà để ghế quen ở chỗ mát cho cháu.",
+        "en": "Your usual seat is in the shade.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      },
+      {
+        "id": "n35_ba_lieu.r03",
+        "vi": "Hôm nay cháu muốn bát canh nhạt như trước không?",
+        "en": "Would you like mild soup as before today?",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      }
+    ],
+    "quen": [
+      {
+        "id": "n35_ba_lieu.r04",
+        "vi": "Quen rồi, bà bớt cháu chút tiền cơm.",
+        "en": "We know each other now. I will take a little off your meal.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.4
+      },
+      {
+        "id": "n35_ba_lieu.r05",
+        "vi": "Cháu nhờ bà giữ túi lúc rửa tay cũng được.",
+        "en": "You may ask me to hold your bag while you wash your hands.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      },
+      {
+        "id": "n35_ba_lieu.r06",
+        "vi": "Bà múc giúp cháu bát canh rồi hãy ngồi.",
+        "en": "Let me serve you some soup before you sit down.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      }
+    ],
+    "than": [
+      {
+        "id": "n35_ba_lieu.r07",
+        "vi": "Bà quý lúc cháu ngồi ăn thong thả và kể chuyện.",
+        "en": "I treasure our unhurried meals and conversations.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n35_ba_lieu.r08",
+        "vi": "Rảnh thì hẹn bà ngồi uống trà sau buổi bán.",
+        "en": "Meet me for tea after service when you have time.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n35_ba_lieu.r09",
+        "vi": "Cháu nhắn trước, bà dành chỗ ngồi trong hiên.",
+        "en": "Message me beforehand and I will save you a seat under the awning.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n35_ba_lieu.r10",
+        "vi": "Bà coi cháu như người nhà ghé bếp.",
+        "en": "You feel like family visiting my kitchen.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      },
+      {
+        "id": "n35_ba_lieu.r11",
+        "vi": "Bà dành cháu bát cơm bến theo vị cháu thích.",
+        "en": "I will make you a special riverside meal to your taste.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n35_ba_lieu.r12",
+        "vi": "Quán cháu cần rửa bát, bà sang phụ một lát.",
+        "en": "If your shop needs dishes washed, I will come help for a while.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n35_ba_lieu.g01",
+        "vi": "Gạo nếp này thơm, bà cảm ơn cháu.",
+        "en": "This sticky rice smells lovely. Thank you.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.2
+      },
+      {
+        "id": "n35_ba_lieu.g02",
+        "vi": "Khăn bếp sạch thì bà dùng được ngay.",
+        "en": "A clean kitchen cloth is useful right away.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.4
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n35_ba_lieu.g03",
+        "vi": "Bà cảm ơn, cháu chu đáo quá.",
+        "en": "Thank you. That is very thoughtful.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 1.9
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n35_ba_lieu.g04",
+        "vi": "Bà cảm ơn, kẹo này hơi ngọt với bà.",
+        "en": "Thank you, though the candy is a bit sweet for me.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 1860,
+    "estSec": 123.9,
+    "writtenBy": "G13a2"
+  }
+}
