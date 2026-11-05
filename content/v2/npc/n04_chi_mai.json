@@ -1,0 +1,773 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n04_chi_mai",
+  "row": 4,
+  "name": {
+    "vi": "Chị Mai",
+    "en": "Mai"
+  },
+  "zone": "K1",
+  "kept": true,
+  "role": {
+    "vi": "Nghệ sĩ đường phố, biểu diễn đêm nhạc Nhà hát",
+    "en": "Street performer at the theatre music night"
+  },
+  "roleTag": "nghe_si_duong_pho",
+  "jobLink": "nghe_si",
+  "gender": "f",
+  "ageBand": "adult",
+  "voiceRole": "f_adult",
+  "accent": "hp",
+  "personality": {
+    "vi": "Chị Mai hoạt bát và cẩn thận với người nghe. Chị nói ngắn, thích rủ mọi người cùng thử nhưng không ép ai đứng trước đám đông.",
+    "en": "Mai is lively and considerate of her listeners. She speaks directly and invites people to try things without pushing them onstage."
+  },
+  "bio": {
+    "vi": "Chị biểu diễn đường phố quanh Nhà hát lớn và dẫn người mới thử nghề nghệ sĩ. Chị đang chuẩn bị cho một đêm nhạc ở đây.",
+    "en": "Mai performs near Nhà hát lớn and introduces newcomers to street performance. She is preparing for a music night nearby."
+  },
+  "legacyHint": "js/shared/quest3_catalog.js: mai_nhac",
+  "hours": "17–23",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 1,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K1",
+        "label": {
+          "vi": "Nhà của Chị Mai",
+          "en": "Mai’s home"
+        }
+      }
+    },
+    {
+      "from": 1,
+      "to": 9,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K1",
+        "label": {
+          "vi": "Nhà của Chị Mai",
+          "en": "Mai’s home"
+        }
+      }
+    },
+    {
+      "from": 9,
+      "to": 12,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K1",
+        "label": {
+          "vi": "Nhà của Chị Mai",
+          "en": "Mai’s home"
+        }
+      }
+    },
+    {
+      "from": 12,
+      "to": 16,
+      "activity": "leisure",
+      "place": {
+        "kind": "street",
+        "zone": "K1",
+        "label": {
+          "vi": "Phố quanh Nhà hát lớn",
+          "en": "Street near Nhà hát lớn"
+        }
+      }
+    },
+    {
+      "from": 16,
+      "to": 17,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K1",
+        "label": {
+          "vi": "Phố quanh Nhà hát lớn",
+          "en": "Street near Nhà hát lớn"
+        }
+      }
+    },
+    {
+      "from": 17,
+      "to": 23,
+      "activity": "work",
+      "place": {
+        "kind": "landmark",
+        "zone": "K1",
+        "near": "Nhà hát lớn",
+        "label": {
+          "vi": "Chỗ biểu diễn của Chị Mai",
+          "en": "Mai’s performance spot"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 23,
+      "to": 24,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K1",
+        "label": {
+          "vi": "Phố quanh Nhà hát lớn",
+          "en": "Street near Nhà hát lớn"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "day_dan",
+      "giftKind": "music",
+      "vi": "dây đàn",
+      "en": "instrument strings"
+    },
+    {
+      "tag": "so_nhac",
+      "giftKind": "stationery",
+      "vi": "sổ chép nhạc",
+      "en": "music notebook"
+    },
+    {
+      "tag": "tra_bac_ha",
+      "giftKind": "tea",
+      "vi": "trà bạc hà",
+      "en": "mint tea"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "tui_thom",
+      "giftKind": "household",
+      "vi": "túi thơm nồng",
+      "en": "strongly scented sachet"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n01_linh",
+      "vi": "Linh thường đi qua chỗ biểu diễn",
+      "en": "Linh often passes the performance spot"
+    },
+    {
+      "npc": "n47_kien",
+      "vi": "Quen Kiên qua những buổi nhạc",
+      "en": "Knows Kiên through music sessions"
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Chị Mai biểu diễn từ 17 giờ.",
+    "en": "Mai performs from 17:00."
+  },
+  "lines": [
+    {
+      "id": "n04_chi_mai.d01",
+      "vi": "Chiều rồi, em tới đúng lúc chị đang dựng chỗ diễn.",
+      "en": "Good afternoon. You are here while I set up my spot.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n04_chi_mai.d02",
+      "vi": "Tối nay em đi nghe nhạc hay chỉ ngang qua đây?",
+      "en": "Are you here for music tonight or just passing through?",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n04_chi_mai.d03",
+      "vi": "Chào em, đứng bên này nghe thử tiếng đàn nhé.",
+      "en": "Hello! Stand here and have a listen to the instrument.",
+      "voiceRole": "f_adult",
+      "emotion": "cheerful",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n04_chi_mai.d04",
+      "vi": "Muộn rồi mà em vẫn còn dạo quanh Nhà hát à?",
+      "en": "Still strolling around the theatre this late?",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "dem"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n04_chi_mai.d05",
+      "vi": "Chị cất đàn đây, em về nhớ nhìn đường nhé.",
+      "en": "I am packing my instrument away. Watch your way home.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n04_chi_mai.d06",
+      "vi": "Hẹn em dịp khác, để chị dọn gọn chỗ đứng đã.",
+      "en": "See you another time. I need to tidy the performance spot.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n04_chi_mai.d07",
+      "vi": "Trước Nhà hát lớn có đêm nhạc thì người xem hay đứng thành vòng.",
+      "en": "At a music night outside Nhà hát lớn, people often stand in a circle.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4.3
+    },
+    {
+      "id": "n04_chi_mai.d08",
+      "vi": "Em muốn ngắm hoa trước buổi diễn thì Quán hoa ngay gần đây.",
+      "en": "Quán hoa is nearby if you want to see flowers before the show.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n04_chi_mai.d09",
+      "vi": "Lối ra Nhà hát lúc đông dễ vướng, mình đứng né sang bên nhé.",
+      "en": "The theatre exit gets crowded. Let’s stand to one side.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4
+    },
+    {
+      "id": "n04_chi_mai.d10",
+      "vi": "Đêm nhạc sắp bắt đầu, chị thử âm lượng cho vừa tai người nghe.",
+      "en": "The music night is starting. I will check the volume for the listeners.",
+      "voiceRole": "f_adult",
+      "emotion": "cheerful",
+      "ctx": {
+        "kind": "event",
+        "event": "dem_nhac"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n04_chi_mai.d11",
+      "vi": "Mưa rào bất ngờ, chị cất đàn vào chỗ có mái trước đã.",
+      "en": "A sudden shower! I will put my instrument under cover first.",
+      "voiceRole": "f_adult",
+      "emotion": "worried",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n04_chi_mai.d12",
+      "vi": "Chị thử dây đàn từng chút để tiếng không bị chênh.",
+      "en": "I tune the strings a little at a time so they sound right.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n04_chi_mai.d13",
+      "vi": "Em muốn thử biểu diễn thì bắt đầu bằng một đoạn ngắn cũng được.",
+      "en": "If you want to perform, a short piece is a good start.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 4.2
+    },
+    {
+      "id": "n04_chi_mai.d14",
+      "vi": "Chị chừa lối cho người đi bộ rồi mới đặt chỗ diễn.",
+      "en": "I leave room for pedestrians before setting up to perform.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n04_chi_mai.d15",
+      "vi": "Trời mưa thì chị lau khô hộp đàn, không để nước ngấm.",
+      "en": "When it rains, I dry the instrument case so water cannot seep in.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n04_chi_mai.d16",
+      "vi": "Mưa còn lất phất, chị đợi dưới mái trước khi mở hộp.",
+      "en": "The drizzle is still falling. I will wait under cover before opening the case.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n04_chi_mai.d17",
+      "vi": "Nắng cuối ngày chiếu vào mắt, chị xoay ghế lệch đi chút.",
+      "en": "The late sun is in my eyes, so I will turn the chair a little.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n04_chi_mai.d18",
+      "vi": "Trời lạnh thì tay dễ cứng, chị xoa tay trước khi chơi.",
+      "en": "Cold makes my hands stiff. I warm them before playing.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "lanh"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n04_chi_mai.d19",
+      "vi": "Vừa làm ca cảng hả? Em đứng nghỉ nghe một đoạn cho nhẹ người.",
+      "en": "Back from a port shift? Rest and listen for a little while.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n04_chi_mai.d20",
+      "vi": "Giao hàng xong thì dựng xe gọn đã, chị chừa lối bên kia.",
+      "en": "Finished deliveries? Park neatly first. I have left space over there.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n04_chi_mai.d21",
+      "vi": "Mới làm bếp về à? Nghe nhạc một lát cho đỡ mỏi vai nhé.",
+      "en": "Just back from the kitchen? Listen for a bit and rest your shoulders.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n04_chi_mai.d22",
+      "vi": "Chị hay thử âm nhỏ trước, nghe rõ rồi mới tăng lên.",
+      "en": "I start quietly and turn up only when I can hear clearly.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n04_chi_mai.d23",
+      "vi": "Có người nghe chăm chú là chị tự nhiên chơi tập trung hơn.",
+      "en": "An attentive listener helps me concentrate on playing.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n04_chi_mai.d24",
+      "vi": "Hộp đựng phụ kiện ở cạnh chân ghế, em coi chừng vấp nhé.",
+      "en": "The accessory case is beside the chair. Mind your step.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n04_chi_mai.d25",
+      "vi": "Kiên hay để ý nhịp, lần nào gặp chị cũng hỏi bạn ấy một câu.",
+      "en": "Kiên has an ear for rhythm. I always ask for a thought when we meet.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 4
+    },
+    {
+      "id": "n04_chi_mai.d26",
+      "vi": "Không cần biết chơi đàn mới được ngồi nghe đâu em.",
+      "en": "You do not need to play an instrument to sit and listen.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n04_chi_mai.d27",
+      "vi": "Chị nhớ mang khăn lau rồi, hôm nay không phải tìm nữa.",
+      "en": "I remembered my cleaning cloth today. No searching for it.",
+      "voiceRole": "f_adult",
+      "emotion": "teasing",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n04_chi_mai.d28",
+      "vi": "Đoạn này chị còn tập, chơi chậm cho khỏi vấp tay.",
+      "en": "I am still practising this part, so I play it slowly.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n04_chi_mai.d29",
+      "vi": "Có chỗ ngồi trống bên mép vòng, em sang đó dễ nghe hơn.",
+      "en": "There is a free seat at the edge of the circle. You will hear better there.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n04_chi_mai.d30",
+      "vi": "Chị để hộp đàn sát ghế cho người qua lại khỏi vướng.",
+      "en": "I keep the case close to my chair so passersby have room.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n04_chi_mai.r01",
+        "vi": "Chị nhận ra em rồi, dạo này em hay ghé lúc chị lên dây.",
+        "en": "I recognise you now. You often arrive while I tune up.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n04_chi_mai.r02",
+        "vi": "Em thích ngồi nghe gần hay đứng phía ngoài cho thoáng?",
+        "en": "Do you like listening up close or standing farther back?",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      },
+      {
+        "id": "n04_chi_mai.r03",
+        "vi": "Có đoạn nào nghe chưa rõ thì bảo chị điều chỉnh nhé.",
+        "en": "Tell me if any part is hard to hear and I will adjust.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      }
+    ],
+    "quen": [
+      {
+        "id": "n04_chi_mai.r04",
+        "vi": "Quen nhau rồi, em cần thử chỗ đứng cứ nhờ chị xem giúp.",
+        "en": "We know each other now. Ask me to check your performance spot.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n04_chi_mai.r05",
+        "vi": "Em giữ hộ chị cái hộp một chút, chị chỉnh lại chân ghế.",
+        "en": "Hold my case for a moment while I adjust the chair legs.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n04_chi_mai.r06",
+        "vi": "Chị có khăn khô, em cần lau hộp đàn thì cứ mượn.",
+        "en": "I have a dry cloth if you need to wipe an instrument case.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      }
+    ],
+    "than": [
+      {
+        "id": "n04_chi_mai.r07",
+        "vi": "Thân nhau rồi, hôm rảnh em đến ngồi nghe chị tập nhé.",
+        "en": "We are close now. Come listen to me practise when you are free.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n04_chi_mai.r08",
+        "vi": "Chị muốn kể em chuyện chị chuẩn bị đêm nhạc, ghé sớm nhé.",
+        "en": "I want to tell you about preparing for the music night. Come early.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.8
+      },
+      {
+        "id": "n04_chi_mai.r09",
+        "vi": "Có buổi tập phù hợp, chị nhắn để em cùng tới.",
+        "en": "I will message you when there is a practice session you can join.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n04_chi_mai.r10",
+        "vi": "Em là tri kỷ của chị, chị dành một giai điệu riêng cho em.",
+        "en": "You are my kindred spirit. I will dedicate a tune to you.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      },
+      {
+        "id": "n04_chi_mai.r11",
+        "vi": "Nếu em mở quán, chị ghé phụ sắp chỗ cho một buổi nhạc nhỏ.",
+        "en": "If you open a shop, I can help set up a small music evening there.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      },
+      {
+        "id": "n04_chi_mai.r12",
+        "vi": "Chị giữ một chiếc dây đàn làm kỷ niệm buổi mình chơi cùng.",
+        "en": "I will keep an instrument string as a memory of playing together.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n04_chi_mai.g01",
+        "vi": "Món này đúng ý chị, cảm ơn em đã để tâm nhé.",
+        "en": "This is just my sort of thing. Thank you for noticing.",
+        "voiceRole": "f_adult",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n04_chi_mai.g02",
+        "vi": "Để chị cất cẩn thận, lúc tập sẽ dùng tới.",
+        "en": "I will put it away carefully and use it when I practise.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n04_chi_mai.g03",
+        "vi": "Cảm ơn em, mang quà tới đây làm chị bất ngờ đấy.",
+        "en": "Thank you. You surprised me by bringing a gift.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n04_chi_mai.g04",
+        "vi": "Chị không hợp món này lắm, nhưng rất quý lời em gửi gắm.",
+        "en": "It is not quite my taste, but I appreciate the thought behind it.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2440,
+    "estSec": 162.7,
+    "writtenBy": "G13a1"
+  }
+}

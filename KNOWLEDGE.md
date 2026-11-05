@@ -11023,3 +11023,10 @@ CITYX dùng lưới 450 m; cờ URL `cityx=1` mới bật. `js/cityx_policy.js` 
 - Chuyển bốn bộ DS từ `21e7b5c2`: 108 test, 106 pass/2 skip PRODUCT có `owner decision`. LIFE2 cập nhật nghiêm ngặt hợp đồng đã công bố: tên Chợ Sắt, 125 bờ với tọa độ đứng/thả chính xác, mưa≤0,15 không chặn giờ/gió. Hai bất đồng giữ assertion: tên đồng hình Unicode và timestamp NaN của engine cờ cũ. Bộ mục tiêu F5 cộng shared_grid_quant: 190 test, 188 pass/2 skip, 0 fail; xem `docs/F5_REPORT.md` và `/work/evidence/f5/` cho full suite, số assertion và lỗi kế thừa.
 - Với Node 24 và register bắt buộc, PGlite có thể chọn nhánh browser vì `window` tồn tại rồi lỗi do thiếu `location.pathname`; hai test hàng đợi báo lỗi nhưng kẹt tiến trình. F5 chỉ dùng watchdog ngoài repo cho child đã lỗi, sau 120 giây TAP đứng, giống nhau ở base/final; không sửa preload ngoài phạm vi, không coi các case sau boot kẹt đã được kiểm. Không suy kết quả full suite xanh từ cổng mục tiêu F5.
 - Chốt full F5: 1.691 test, 1.589 pass/84 fail kế thừa/17 skip/1 TODO; so theo tên với base 1.539 test không có pass→fail hoặc mất test. A7/ACT chuyển đỏ→xanh, không giảm assertion. Báo cáo `STATUS: GO` cho phạm vi F5; full còn lỗi kế thừa như bảng owner trong báo cáo.
+
+## G13a1 (2026-11-05)
+
+- Hồ sơ dùng định dạng tạm `hp.v2.interim.npc/1`; schema ở `content/v2/npc/_schema.json`, kiểm bằng `node --test tests/v2/content_npc.test.mjs`.
+- G13a1 có 5 hồ sơ, 150 câu thường, 60 câu quan hệ, 20 câu quà; 230 câu, 799.9 giây ước tính.
+- `content/v2/npc/_voice_G13a1.json` xuất mỗi câu đúng một lần, gắn id nhân vật, tệp nguồn và bản sao các trường giọng; sinh lại sau mỗi lần đổi nội dung.
+- Giữ bảng id NPC cố định; id thoại theo `<npc_id>.dNN`, `.rNN`, `.gNN`; đối tượng thoại giữ nguyên trường của schema, không thêm speaker trong hồ sơ. `estSec = Math.max(1, Math.round([...vi].length / 15 * 10) / 10)`.
