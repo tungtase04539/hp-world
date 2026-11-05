@@ -8,7 +8,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { installToneMapping, SceneAOPass, FinalPass, AO as AO_CFG, GRADE, timePass } from './post.js';
 import { buildWorld, groundHeight, groundHeightNoDeck, landAt, WORLD_BOUNDS, EXTRAS, BUILD_RADIUS, texCacheStats, surfaceY, footSurfaceY, spawnY } from './world.js';
-import { IS_MOBILE, HAS_TOUCH, TIER, GPU_NAME, QUALITY_PREF, GRAPHICS, setQualityPref, IGPU_ON_BIG_MACHINE, GFX, SOFTWARE_GL } from './device.js';
+import { IS_MOBILE, IS_IOS, HAS_TOUCH, TIER, GPU_NAME, QUALITY_PREF, GRAPHICS, setQualityPref, IGPU_ON_BIG_MACHINE, GFX, SOFTWARE_GL } from './device.js';
 import { frameDue } from './frame_cap.js';
 import { createTraffic } from './traffic.js';
 import { makeN1Player, preloadN1, waitForN1 } from './n1_character.js';
@@ -79,9 +79,11 @@ import { qaAllowed } from './qagate.js';
 import { installGfxPerf, gfxPerfFrameBegin } from './gfx/perf_entry.js';
 import { PUBLIC_SOLO_SITE } from './site_mode.js';
 import { bootSession } from './boot_session.js';
+import { initGfx2 } from './gfx/index.js';
 
 // QA measurement only: opt in from startup; public hosts cannot freeze gameplay.
 const params = new URLSearchParams(location.search);
+const _gfx = initGfx2({ params, device: { TIER, IS_MOBILE, IS_IOS, GPU_NAME, SOFTWARE_GL, GFX }, graphics: GRAPHICS, bootLite: () => bootSession().recover().lite });
 const perfStatic = qaAllowed() && params.get('qa') === '1' && params.get('perfstatic') === '1';
 
 // ============ Khởi tạo đồ họa ============
@@ -106,7 +108,7 @@ if (!_probeGL) {
 _probeGL.getExtension('WEBGL_lose_context')?.loseContext();
 // Đợt 3 WP5: hậu kỳ (TIER ≥ 2) có MSAA RIÊNG ở RT cảnh (SceneAOPass) → canvas KHÔNG antialias (trước: MSAA canvas
 // + 2 RT composer ×4 = phí 3 lần, kiểm toán §3 #39). TIER ≤ 1 vẫn không MSAA như cũ.
-const usePost = GFX.post;
+const usePost = _gfx.core || GFX.post;
 const renderer = new THREE.WebGLRenderer({
   canvas, antialias: false,
   powerPreference: 'high-performance',            // LƯU Ý: Windows KHÔNG đổi được card bằng cờ này — xem device.js IGPU_ON_BIG_MACHINE
@@ -114,7 +116,7 @@ const renderer = new THREE.WebGLRenderer({
 // KHỞI ĐỘNG theo tier: TIER 3 (GPU rời) 1.5 rồi autoQuality nâng dần tới 2; TIER 2 (iGPU) bắt đầu 1.0 và
 // autoQuality nâng tới 1.5 nếu giữ được nhịp (đo 2026-09-05: Radeon 890M + bóng + bloom ở 1.25 = p50 52 ms).
 // Máy yếu ghim 1.0.
-renderer.setPixelRatio(TIER >= 3 ? Math.min(window.devicePixelRatio || 1, 1.5) : 1);
+renderer.setPixelRatio(_gfx.core ? _gfx.canvasPixelRatio() : TIER >= 3 ? Math.min(window.devicePixelRatio || 1, 1.5) : 1);
 renderer.setSize(window.innerWidth, window.innerHeight);
 // TONE MAPPING + GRADE DÙNG CHUNG mọi đường vẽ: CustomToneMapping = ACES của three r160 + grade nhẹ (post.js GRADE).
 // PHẢI cài trước khi bất kỳ shader nào biên dịch. Phơi sáng do daynight.js ghi mỗi khung (thích nghi ngày/đêm).
@@ -141,17 +143,20 @@ let composer = null, bloomPass = null, scenePass = null, finalPass = null, _bloo
 const cine = initCinematic({ renderer, camera });   // chế độ đạo diễn (trailer/cutscene) — off mặc định
 if (usePost) {
   composer = new EffectComposer(renderer);          // RT composer KHÔNG MSAA (MSAA nằm ở RT cảnh)
-  scenePass = new SceneAOPass(scene, camera, { samples: GFX.msaa, ao: GFX.ao, aoSamples: GFX.aoSamples });
+  scenePass = new SceneAOPass(scene, camera, _gfx.core ? _gfx.sceneOpts() : { samples: GFX.msaa, ao: GFX.ao, aoSamples: GFX.aoSamples });
   composer.addPass(scenePass);
+  if (!_gfx.core || ['T3','T2'].includes(_gfx.profile.id)) {
   bloomPass = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.15, 0.5, 0.9);   // threshold 0.9: chỉ đèn/emissive
   bloomPass.enabled = false;                        // ban ngày tắt hẳn (trước: chạy cả ngày ở cường độ 0.025)
   composer.addPass(bloomPass);
-  finalPass = new FinalPass();
+  }
+  finalPass = _gfx.core ? _gfx.createFinalPass() : new FinalPass();
   composer.addPass(finalPass);
 }
 // composer.setSize/setPixelRatio đưa MỌI pass về full-res — TIER 2 phải đặt lại bloom nửa độ phân giải SAU đó
 // (bug cũ: setPR của autoQuality làm mất bloom nửa phân giải, kiểm toán §3 #39).
 function resizePost() {
+  if (_gfx.core) return _gfx.resize({ renderer, composer, scenePass, finalPass, bloomPass });
   if (!composer) return;
   composer.setSize(window.innerWidth, window.innerHeight);
   if (bloomPass && TIER < 3) {
@@ -983,6 +988,7 @@ let REFRESH_HZ = 60;
   requestAnimationFrame(probe);
 }
 function setPR(v) {
+  if (_gfx.core) return _gfx.resize();
   renderer.setPixelRatio(v);
   if (composer) { composer.setPixelRatio(v); resizePost(); }
 }
@@ -1047,7 +1053,7 @@ let _ctxLost = false;
 let FRAME_CAP = 60;
 const _frameState = { lastTs: null, credit: 0 };
 function updateFrameCap() {
-  FRAME_CAP = GRAPHICS.battery || GRAPHICS.fps === '30' || (GRAPHICS.fps === 'auto' && IS_MOBILE) ? 30 : 60;
+  FRAME_CAP = _gfx.core ? _gfx.frameCap(GRAPHICS, REFRESH_HZ) : GRAPHICS.battery || GRAPHICS.fps === '30' || (GRAPHICS.fps === 'auto' && IS_MOBILE) ? 30 : 60;
   _frameState.lastTs = null;
   _frameState.credit = 0;
 }
@@ -1140,6 +1146,7 @@ function animate(ts) {
   requestAnimationFrame(animate);
   if (_ctxLost) return;                       // GPU đang mất ngữ cảnh: vẽ lúc này chỉ gây lỗi tràn console
   if (!frameDue(_frameState, ts ?? performance.now(), FRAME_CAP, REFRESH_HZ)) return;
+  _gfx.frameBegin(ts);
   gfxPerfFrameBegin(ts);
   pumpAssetUploads(started ? 0 : 32);         // hiện model GLB đã tải: 1 texture/khung (chưa Bắt đầu: ngân sách 32 ms/khung — W2-F)
   if (!clockStarted) { clock.reset(); clockStarted = true; }
@@ -1261,6 +1268,7 @@ function animate(ts) {
     const weatherState = weather.update();
     weather.visuals(camera);
     const sky = dayNight.update(sceneDt, pState.pos, camera);   // camera: hộp bóng bám hướng nhìn
+    _gfx.look(sky, weatherState);
     world.lechanLighting?.update(sky.night, weatherState?.precipitation || 0);
     traffic.setNight(sky.night);   // đèn xe máy/ô tô tự sáng về đêm
     npc4?.setNight?.(sky.night);   // xa cùng tông ngày/đêm với xe và cảnh
@@ -1298,7 +1306,7 @@ function animate(ts) {
     const dPort = Math.hypot(pState.pos.x - world.portAnchor[0], pState.pos.z - world.portAnchor[1]);
     audio.tryHorn(time, 1 - Math.min(1, Math.max(0, (dPort - 70) / 180)));
 
-    if (!_qPinned) autoQuality();   // __hp.pinQuality(): QA/đo A/B giữ nguyên nấc chất lượng (máy bận ≠ GPU yếu)
+    if (!_gfx.core && !_qPinned) autoQuality();   // __hp.pinQuality(): QA/đo A/B giữ nguyên nấc chất lượng (máy bận ≠ GPU yếu)
     // tâm culling: người chơi — hoặc TÂM KHUNG ẢNH ở chế độ vệ tinh (trước: prop/cây quanh ảnh vệ tinh biến mất vì
     // cull bám người chơi, kiểm toán §3 #22)
     const _ae = window.__hp && window.__hp._aerialArea;
@@ -1373,6 +1381,7 @@ function animate(ts) {
   const _f0 = _firstFrameAt ? 0 : performance.now();
   if (composer) { scenePass.camera = rcam; composer.render(); }
   else renderer.render(scene, rcam);
+  _gfx.frameEnd();
   gamehooks.emit('rendered');
   if (started) bootSession().frame(!document.hidden);
   if (!_firstFrameAt) { _firstFrameAt = performance.now(); _T.firstRenderMs = Math.round(_firstFrameAt - _f0); }
@@ -1572,6 +1581,7 @@ window.__hp = {
 // thêm gì. __hp.net (đã có) giữ nguyên. Playwright dùng đúng các móc này: camYaw/camDist/input/vehicle/audio/hooks.
 window.__hp.horizonCity = horizonCity;
 installGfxPerf({ renderer, scene, hooks: gamehooks, hp: window.__hp });
+_gfx.install({ renderer, scene, camera, composer, scenePass, finalPass, hp: window.__hp });
 if (qaAllowed()) {
   Object.defineProperty(window.__hp,'experience',{get:()=>gameCtx.experience});
   window.__hp.camYaw = () => cam.yaw;
@@ -1667,7 +1677,7 @@ const _warmup = warmupScene({
   },
 });
 animate();
-_warmup.then(result => {
+(_gfx.core ? _warmup.then(async result => { await _gfx.warm(renderer, camera, scenePass?.sceneRT); return result; }) : _warmup).then(result => {
   _warmOwners = result.retained;
   _T.compileSyncMs = Math.round(result.stats.compileSyncMs);
   _T.compileDoneAt = Math.round(performance.now());
