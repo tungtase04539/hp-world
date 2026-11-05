@@ -1,0 +1,803 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n69_ba_sen",
+  "row": 69,
+  "name": {
+    "vi": "Bà Sen",
+    "en": "Bà Sen"
+  },
+  "zone": "K7",
+  "kept": false,
+  "role": {
+    "vi": "Người bán xôi sáng",
+    "en": "Morning sticky rice seller"
+  },
+  "roleTag": "ban_xoi",
+  "gender": "f",
+  "ageBand": "elder",
+  "voiceRole": "f_elder",
+  "accent": "hp",
+  "personality": {
+    "vi": "Bà Sen tháo vát, nói chậm và hay nhớ người ghé mua xôi. Bà không thúc khách, thích kể những chuyện vụn vặt của buổi chợ sớm.",
+    "en": "Bà Sen is resourceful and speaks slowly, remembering the people who visit her stall. She does not rush customers and enjoys small stories from the early market."
+  },
+  "bio": {
+    "vi": "Bà bán xôi buổi sáng ở Hàng Kênh, người nhà giúp bà thu dọn sau buổi bán. Chiếc mâm gỗ cũ gợi bà nhớ những ngày chợ sớm và việc làm xôi.",
+    "en": "She sells sticky rice in Hàng Kênh each morning, with family helping her pack up afterward. An old wooden tray reminds her of early markets and making xôi."
+  },
+  "hours": "04–09",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 3,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 3,
+      "to": 4,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 4,
+      "to": 9,
+      "activity": "work",
+      "place": {
+        "kind": "eatery",
+        "zone": "K7",
+        "label": {
+          "vi": "Gánh xôi buổi sáng",
+          "en": "Morning sticky rice stall"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 9,
+      "to": 11,
+      "activity": "errand",
+      "place": {
+        "kind": "street",
+        "zone": "K7",
+        "label": {
+          "vi": "Đường trong khu",
+          "en": "Neighborhood street"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 11,
+      "to": 12,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 12,
+      "to": 14,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 14,
+      "to": 20,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 20,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "gao_nep",
+      "giftKind": "food",
+      "vi": "gạo nếp",
+      "en": "glutinous rice"
+    },
+    {
+      "tag": "dau_xanh",
+      "giftKind": "food",
+      "vi": "đậu xanh",
+      "en": "mung beans"
+    },
+    {
+      "tag": "tra_nhai",
+      "giftKind": "tea",
+      "vi": "trà nhài",
+      "en": "jasmine tea"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "keo_cung",
+      "giftKind": "sweet",
+      "vi": "kẹo cứng",
+      "en": "hard candy"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n64_bac_bang",
+      "vi": "Hay gặp bác khi mở hàng sớm.",
+      "en": "They meet while opening their stalls early."
+    },
+    {
+      "npc": "n61_co_kim",
+      "vi": "Quen qua chuyện bếp núc trong khu.",
+      "en": "They know each other through neighborhood cooking."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Xôi hết buổi sáng, mai bà lại bán.",
+    "en": "The morning stall is closed. Bà Sen returns tomorrow."
+  },
+  "lines": [
+    {
+      "id": "n69_ba_sen.d01",
+      "vi": "Chào cháu, nồi xôi vừa thơm lên đây.",
+      "en": "Hello. The sticky rice is just beginning to smell wonderful.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 2.4
+    },
+    {
+      "id": "n69_ba_sen.d02",
+      "vi": "Cháu ghé buổi sáng à? Bà đang xới mẻ cuối.",
+      "en": "Stopping by this morning? I am serving the last batch.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n69_ba_sen.d03",
+      "vi": "Cháu tới nhà đúng lúc bà vừa nghỉ sau buổi bán.",
+      "en": "You have come by my home while I am resting after the morning stall.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua",
+        "place": "home"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n69_ba_sen.d04",
+      "vi": "Sớm thế này cháu đã ra ngõ, ngồi cạnh mâm cho ấm.",
+      "en": "Out in the lane so early? Sit near the tray and warm up.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n69_ba_sen.d05",
+      "vi": "Bà gói đồ về đây, cháu đi thong thả.",
+      "en": "I am packing up now. Take care on your way.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.4
+    },
+    {
+      "id": "n69_ba_sen.d06",
+      "vi": "Mai có qua chợ sớm thì ghé hỏi thăm bà.",
+      "en": "If you pass the early market tomorrow, come say hello.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n69_ba_sen.d07",
+      "vi": "Sáng sớm hàng quán bắt đầu dọn ra, cháu chừa lối gánh hàng.",
+      "en": "Stalls set up early. Leave room for people carrying their goods.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n69_ba_sen.d08",
+      "vi": "Muốn hỏi tin đầu ngõ, cháu ghé quầy Bác Bằng.",
+      "en": "For news at the lane entrance, visit Bác Bằng's shop.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n69_ba_sen.d09",
+      "vi": "Gần cổng đình lúc có lễ đông người, cháu đi sát bên.",
+      "en": "The communal house entrance gets busy during gatherings. Keep to the side.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n69_ba_sen.d10",
+      "vi": "Chợ phiên sáng đông hơn, bà xếp gánh gọn cho khách qua.",
+      "en": "The morning market is busier. I will keep my stall clear of the path.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "cho_phien"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n69_ba_sen.d11",
+      "vi": "Mưa rào tới rồi, bà che mâm xôi vào dưới mái.",
+      "en": "A shower is coming. I will move the sticky rice tray under cover.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n69_ba_sen.d12",
+      "vi": "Gạo nếp cần chuẩn bị sạch, bà làm trước khi đồ xôi.",
+      "en": "The glutinous rice needs preparing and cleaning before steaming.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n69_ba_sen.d13",
+      "vi": "Xôi còn nóng, bà xới nhẹ để hạt không bị nát.",
+      "en": "The sticky rice is hot. I serve it gently to keep the grains intact.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n69_ba_sen.d14",
+      "vi": "Cháu muốn học thì đứng cạnh xem bà xếp từng thứ nhé.",
+      "en": "If you want to learn, stand beside me and watch how I arrange things.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n69_ba_sen.d15",
+      "vi": "Bà lau mâm sạch rồi mới đặt phần xôi lên.",
+      "en": "I wipe the tray clean before placing the sticky rice on it.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n69_ba_sen.d16",
+      "vi": "Mưa hắt vào gánh, bà kéo khăn che phần đồ khô.",
+      "en": "Rain is blowing onto the stall. I will cover the dry things.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n69_ba_sen.d17",
+      "vi": "Đường chợ ướt rồi, cháu bước chậm kẻo trượt.",
+      "en": "The market path is wet. Walk slowly so you do not slip.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n69_ba_sen.d18",
+      "vi": "Sáng lạnh, bà giữ nồi xôi dưới mái cho khỏi nguội nhanh.",
+      "en": "It is cold this morning. I keep the pot under cover so it stays warm.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "lanh"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n69_ba_sen.d19",
+      "vi": "Gió làm tờ giấy gói bay, bà chặn góc lại.",
+      "en": "The wind is lifting the wrapping paper. I will hold down the corner.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n69_ba_sen.d20",
+      "vi": "Cháu giao hàng sớm, ngồi nghỉ rồi hãy ăn nhé.",
+      "en": "You have been delivering early. Sit and rest before eating.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n69_ba_sen.d21",
+      "vi": "Vừa tan ca cảng à? Bà để ghế cho cháu ngồi.",
+      "en": "Back from a port shift? I will bring you a chair.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n69_ba_sen.d22",
+      "vi": "Cháu đứng bếp xong chắc mỏi, uống nước trước đã.",
+      "en": "You must be tired from cooking. Have some water first.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n69_ba_sen.d23",
+      "vi": "Bác Bằng mở quầy đầu ngõ, sáng nào bà cũng hay gặp.",
+      "en": "Bác Bằng opens the grocery at the lane entrance. I often see him in the morning.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n69_ba_sen.d24",
+      "vi": "Mâm gỗ này dùng đã lâu, bà giữ cẩn thận lắm.",
+      "en": "I have used this wooden tray for a long time and take good care of it.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n69_ba_sen.d25",
+      "vi": "Chợ sớm có tiếng người chào nhau, nghe vui tai.",
+      "en": "I like hearing people greet one another at the early market.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n69_ba_sen.d26",
+      "vi": "Người nhà giúp bà gói đồ khi buổi bán đã xong.",
+      "en": "My family helps me pack things once the morning selling is done.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n69_ba_sen.d27",
+      "vi": "Cháu thích xôi mềm hay rời hạt? Bà hỏi để nhớ.",
+      "en": "Do you prefer soft or separate grains of sticky rice? I will remember.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n69_ba_sen.d28",
+      "vi": "Bà để chiếc khăn sạch riêng để phủ mâm.",
+      "en": "I keep a clean cloth aside to cover the tray.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n69_ba_sen.d29",
+      "vi": "Hôm vắng khách, bà có thời gian lau kỹ chiếc muôi.",
+      "en": "On quiet days I have time to clean the serving spoon carefully.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n69_ba_sen.d30",
+      "vi": "Có người ghé chỉ để chào, bà vẫn thấy vui.",
+      "en": "Even when someone stops only to say hello, it makes me happy.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n69_ba_sen.r01",
+        "vi": "Bà nhớ cháu rồi, lần trước cháu ghé lúc trời còn sớm.",
+        "en": "I remember you visiting when it was still early.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n69_ba_sen.r02",
+        "vi": "Lần sau ngang gánh, cháu cứ chào bà một tiếng.",
+        "en": "Say hello next time you pass my stall.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n69_ba_sen.r03",
+        "vi": "Bà nhận ra cháu hay đứng chờ ở góc mái che.",
+        "en": "I recognize you from the corner under the awning.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "quen": [
+      {
+        "id": "n69_ba_sen.r04",
+        "vi": "Quen nhau rồi, bà bớt chút tiền phần xôi cho cháu.",
+        "en": "Now that we know each other, I can give you a small discount on xôi.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n69_ba_sen.r05",
+        "vi": "Túi cháu nặng thì bà giữ ghế để cháu ngồi nghỉ.",
+        "en": "If your bag is heavy, I can save a chair for you.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n69_ba_sen.r06",
+        "vi": "Cần hỏi chuyện chợ sớm, bà hỏi người quen giúp.",
+        "en": "If you want to know about the early market, I can ask around.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "than": [
+      {
+        "id": "n69_ba_sen.r07",
+        "vi": "Bà quý cháu rồi, rảnh thì nhắn bà ngồi uống trà nhé.",
+        "en": "You are dear to me. Message me when you have time for tea.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n69_ba_sen.r08",
+        "vi": "Bà muốn kể cháu nghe chuyện chiếc mâm gỗ và buổi chợ xưa.",
+        "en": "I would like to tell you about the wooden tray and the old early market.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.8
+      },
+      {
+        "id": "n69_ba_sen.r09",
+        "vi": "Hôm nào tiện, cháu ghé nhà mình ngồi một lát.",
+        "en": "Come by my home for a visit when you have time.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n69_ba_sen.r10",
+        "vi": "Cháu là người bạn bà quý, bà để phần xôi ấm cho cháu.",
+        "en": "You are a dear friend. I saved you some warm sticky rice.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n69_ba_sen.r11",
+        "vi": "Quán cháu cần người xếp bát, bà có thể sang phụ.",
+        "en": "If your shop needs bowls arranged, I can come help.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      },
+      {
+        "id": "n69_ba_sen.r12",
+        "vi": "Bà gói riêng phần xôi này cho người hay ngồi nghe chuyện chợ.",
+        "en": "I wrapped this sticky rice for the friend who listens to my market stories.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 4.1
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n69_ba_sen.g01",
+        "vi": "Gạo nếp thơm quá, bà cảm ơn cháu nhiều.",
+        "en": "The glutinous rice smells lovely. Thank you very much.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      },
+      {
+        "id": "n69_ba_sen.g02",
+        "vi": "Đậu xanh này bà để dành nấu, cháu chu đáo quá.",
+        "en": "I will save these mung beans for cooking. That is thoughtful of you.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n69_ba_sen.g03",
+        "vi": "Bà nhận tấm lòng của cháu, quý lắm.",
+        "en": "It is kind of you to think of me.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      },
+      {
+        "id": "n69_ba_sen.g04",
+        "vi": "Món quà này bà cất ở nhà cho cẩn thận.",
+        "en": "I will keep this gift safe at home.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n69_ba_sen.g05",
+        "vi": "Bà ít dùng thứ này, nhưng cảm ơn cháu đã nhớ bà.",
+        "en": "I do not use this much, but thank you for remembering me.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 47,
+    "viChars": 2190,
+    "estSec": 145.9,
+    "writtenBy": "G13a4"
+  }
+}
