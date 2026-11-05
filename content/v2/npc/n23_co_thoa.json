@@ -1,0 +1,751 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n23_co_thoa",
+  "row": 23,
+  "name": {
+    "vi": "Cô Thoa",
+    "en": "Thoa"
+  },
+  "zone": "K3",
+  "kept": true,
+  "role": {
+    "vi": "Bán hàng bằng xe đẩy cạnh Chợ Sắt",
+    "en": "Cart vendor beside Chợ Sắt"
+  },
+  "roleTag": "ban_hang_xe_day",
+  "jobLink": "ban_hang_cho",
+  "gender": "f",
+  "ageBand": "middle",
+  "voiceRole": "f_middle",
+  "accent": "hp",
+  "personality": {
+    "vi": "Cô Thoa xởi lởi và khéo xoay xở với chiếc xe đẩy. Cô thích chỉ cách sắp xếp gọn, nhưng để người học tự thử trước.",
+    "en": "Thoa is warm and resourceful with her pushcart. She enjoys showing people how to arrange things, but lets them try first."
+  },
+  "bio": {
+    "vi": "Cô đẩy xe bán hàng cạnh Chợ Sắt, người nhà có khi giúp cô lau tấm bạt. Chuyến đi cùng khách ngày trước vẫn khiến cô muốn nhắc lại một chuyện nhỏ.",
+    "en": "Thoa runs a cart beside Chợ Sắt; family sometimes helps clean its cover. An old outing with visitors still brings a small story to mind."
+  },
+  "legacyHint": "js/shared/quest3_catalog.js: tour_thoa",
+  "hours": "05–17",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 5,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 5,
+      "to": 17,
+      "activity": "work",
+      "place": {
+        "kind": "market",
+        "zone": "K3",
+        "label": {
+          "vi": "Xe đẩy cạnh chợ",
+          "en": "Cart beside the market"
+        },
+        "near": "Chợ Sắt"
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 17,
+      "to": 18,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 18,
+      "to": 21,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 21,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "hat_giong",
+      "giftKind": "plant",
+      "vi": "Hạt giống hoa",
+      "en": "Flower seeds"
+    },
+    {
+      "tag": "tra_nhai",
+      "giftKind": "tea",
+      "vi": "Trà nhài",
+      "en": "Jasmine tea"
+    },
+    {
+      "tag": "khan_lau",
+      "giftKind": "household",
+      "vi": "Khăn lau mềm",
+      "en": "Soft cleaning cloth"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "tui_nhua_mong",
+      "giftKind": "household",
+      "vi": "Túi nhựa mỏng",
+      "en": "Thin plastic bags"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n21_chi_yen",
+      "vi": "Hay ghé uống trà ở quán Chị Yến.",
+      "en": "Stops for tea at Chị Yến’s stall."
+    },
+    {
+      "npc": "n24_co_ngan",
+      "vi": "Quen Cô Ngân khi cùng bán gần chợ.",
+      "en": "Knows Cô Ngân from selling near the market."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Xe nghỉ bán; sáng mai cô lại đẩy ra.",
+    "en": "The cart is closed; back tomorrow morning."
+  },
+  "lines": [
+    {
+      "id": "n23_co_thoa.d01",
+      "vi": "Sớm thế cháu đã ra chợ rồi à?",
+      "en": "You are at the market early today!",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 1.9
+    },
+    {
+      "id": "n23_co_thoa.d02",
+      "vi": "Chào cháu, tránh chiếc bánh xe bên này nhé.",
+      "en": "Hello. Watch out for this wheel.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n23_co_thoa.d03",
+      "vi": "Giữa trưa mà cháu vẫn đi bộ à? Nghỉ chút đi.",
+      "en": "Walking at midday? Take a little break.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n23_co_thoa.d04",
+      "vi": "Chiều nay xe cô vẫn còn chỗ đứng trong hiên.",
+      "en": "There is still room for my cart under the awning this afternoon.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n23_co_thoa.d05",
+      "vi": "Lối vào Chợ Sắt thường đông khi người ta bày sạp.",
+      "en": "The entrance to Chợ Sắt gets busy as stalls open.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n23_co_thoa.d06",
+      "vi": "Muốn tập dựng xe, chọn chỗ phẳng rồi khoá bánh.",
+      "en": "To set up a cart, find level ground and lock its wheels.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n23_co_thoa.d07",
+      "vi": "Qua chợ sau cơn mưa thì để ý nền gạch ướt.",
+      "en": "After rain, watch for wet paving around the market.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n23_co_thoa.d08",
+      "vi": "Chợ phiên đông rồi, cô né xe sang một bên.",
+      "en": "The market is busy today; I will move my cart aside.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "cho_phien"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n23_co_thoa.d09",
+      "vi": "Mưa rào đến, cô che hàng rồi lùi vào hiên.",
+      "en": "A shower is coming. I will cover the goods and move under the awning.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n23_co_thoa.d10",
+      "vi": "Hàng nặng cô xếp thấp để xe khỏi chòng chành.",
+      "en": "I put heavy goods low so the cart stays steady.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n23_co_thoa.d11",
+      "vi": "Cái bạt này phải buộc gọn, kẻo vướng khách đi.",
+      "en": "I tie this cover neatly so it stays out of customers’ way.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n23_co_thoa.d12",
+      "vi": "Xe đứng chắc rồi mới bày khay lên mặt bàn.",
+      "en": "I make sure the cart is steady before setting out trays.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n23_co_thoa.d13",
+      "vi": "Cô lau tay nắm mỗi khi dọn xe về.",
+      "en": "I wipe the handle whenever I pack up the cart.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.2
+    },
+    {
+      "id": "n23_co_thoa.d14",
+      "vi": "Mưa thấm mép bạt rồi, đưa góc này vào trong nào.",
+      "en": "Rain is reaching the cover. Let us tuck this corner in.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n23_co_thoa.d15",
+      "vi": "Mưa dai thật, cô chờ tạnh mới đẩy xe về.",
+      "en": "This rain is lingering. I will wait for it to stop before taking the cart home.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n23_co_thoa.d16",
+      "vi": "Gió mạnh làm bạt phập phồng, cô kiểm tra dây buộc.",
+      "en": "The wind is flapping the cover. I will check its ties.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n23_co_thoa.d17",
+      "vi": "Có nắng thì cô hong giẻ lau cho khô.",
+      "en": "When the sun comes out, I dry my cleaning cloth.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.4
+    },
+    {
+      "id": "n23_co_thoa.d18",
+      "vi": "Cháu giao xong hàng rồi? Để cô nhường lối xe.",
+      "en": "Finished your delivery? I will clear a path for your bike.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n23_co_thoa.d19",
+      "vi": "Bốc hàng xong mà vai mỏi thì ngồi ghế này nghỉ đi.",
+      "en": "If your shoulders ache after loading, rest on this stool.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "boc_xep"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n23_co_thoa.d20",
+      "vi": "Phụ bếp về hẳn đói bụng, nhớ ăn chút gì nhé.",
+      "en": "You must be hungry after kitchen work. Remember to eat.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n23_co_thoa.d21",
+      "vi": "Chiếc chuông nhỏ trên xe giúp cô tìm chìa khoá.",
+      "en": "The little bell on my cart helps me find the key.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n23_co_thoa.d22",
+      "vi": "Chị Yến hay nhắc cô uống nước khi mải bán.",
+      "en": "Chị Yến reminds me to drink water when I get busy.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n23_co_thoa.d23",
+      "vi": "Cô Ngân xếp hàng khô ngay ngắn nhìn thích mắt.",
+      "en": "Cô Ngân arranges her dried goods so neatly.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n23_co_thoa.d24",
+      "vi": "Cô giữ một góc xe trống để đặt đồ khách nhờ.",
+      "en": "I keep one corner of the cart free for things customers ask me to hold.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n23_co_thoa.d25",
+      "vi": "Bánh xe bên trái vừa được tra dầu, chạy êm hẳn.",
+      "en": "The left wheel was just oiled; it rolls much more smoothly now.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n23_co_thoa.d26",
+      "vi": "Khách hỏi đường, cô chỉ lối vòng qua ven hồ.",
+      "en": "When visitors ask, I point out the path around the lake.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n23_co_thoa.d27",
+      "vi": "Tấm bạt cũ còn tốt, vá lại là dùng tiếp được.",
+      "en": "The old cover is still good; a patch will let me keep using it.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n23_co_thoa.d28",
+      "vi": "Cô thích nghe tiếng chợ rộn lên khi mọi người mở hàng.",
+      "en": "I enjoy hearing the market come alive as everyone opens up.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n23_co_thoa.d29",
+      "vi": "Cô đẩy xe về đây, cháu đi thong thả nhé.",
+      "en": "I am taking the cart home. Take care on your way.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n23_co_thoa.d30",
+      "vi": "Mai gặp lại cháu ở góc chợ này.",
+      "en": "See you at this market corner tomorrow.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.1
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n23_co_thoa.r01",
+        "vi": "Nhìn cháu là cô nhớ mấy lần mình gặp ở chợ.",
+        "en": "Seeing you reminds me of our market visits.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n23_co_thoa.r02",
+        "vi": "Hôm nay cháu không mang túi vải à?",
+        "en": "No cloth bag with you today?",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      },
+      {
+        "id": "n23_co_thoa.r03",
+        "vi": "Cô để ghế thấp đây, cháu ngồi được.",
+        "en": "I have put a low stool here for you.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      }
+    ],
+    "quen": [
+      {
+        "id": "n23_co_thoa.r04",
+        "vi": "Quen mặt rồi, cô giúp cháu dựng thử xe nhé.",
+        "en": "We know each other now. I can help you set up a cart.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n23_co_thoa.r05",
+        "vi": "Cô bớt chút tiền hàng cho người quen như cháu.",
+        "en": "I will take a little off the goods for a familiar face.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n23_co_thoa.r06",
+        "vi": "Cần buộc bạt, cứ gọi cô sang giữ một đầu.",
+        "en": "If you need to tie a cover, call me to hold one end.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "than": [
+      {
+        "id": "n23_co_thoa.r07",
+        "vi": "Cô thấy mình thân nhau từ những buổi ở góc chợ.",
+        "en": "Those market visits have made us close.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n23_co_thoa.r08",
+        "vi": "Hôm nào rảnh, cháu hẹn cô ra ghế ven hồ.",
+        "en": "When you have time, meet me on the lakeside bench.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n23_co_thoa.r09",
+        "vi": "Có chuyện chuyến đi cũ cô muốn kể cháu nghe, ghé lúc vắng nhé.",
+        "en": "I would like to tell you about an old outing. Come by when it is quiet.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 4.1
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n23_co_thoa.r10",
+        "vi": "Góc chợ này có cháu, cô thấy như có thêm người nhà.",
+        "en": "With you here, this market corner feels like family.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      },
+      {
+        "id": "n23_co_thoa.r11",
+        "vi": "Cô giữ riêng cho cháu chiếc khăn buộc tay xe.",
+        "en": "I have kept a handle cloth especially for you.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n23_co_thoa.r12",
+        "vi": "Quán cháu bày hàng cần thêm tay, cô sang phụ.",
+        "en": "If your shop needs help arranging goods, I will come by.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n23_co_thoa.g01",
+        "vi": "Khăn mềm thế này lau xe tiện lắm, cô cảm ơn.",
+        "en": "This soft cloth will be useful for the cart. Thank you.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n23_co_thoa.g02",
+        "vi": "Cháu chọn đúng thứ cô thích, vui quá.",
+        "en": "You picked something I really like. How lovely.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n23_co_thoa.g03",
+        "vi": "Cảm ơn cháu đã nhớ đến cô.",
+        "en": "Thank you for thinking of me.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 1.7
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n23_co_thoa.g04",
+        "vi": "Cô cảm ơn, nhưng món này cô ít dùng lắm.",
+        "en": "Thank you, though I do not use this much.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 1980,
+    "estSec": 131.9,
+    "writtenBy": "G13a2"
+  }
+}

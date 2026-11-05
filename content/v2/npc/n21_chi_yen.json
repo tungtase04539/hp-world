@@ -1,0 +1,723 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n21_chi_yen",
+  "row": 21,
+  "name": {
+    "vi": "Chị Yến",
+    "en": "Yến"
+  },
+  "zone": "K3",
+  "kept": true,
+  "role": {
+    "vi": "Chủ quán trà ven hồ Tam Bạc",
+    "en": "Tea stall owner by hồ Tam Bạc"
+  },
+  "roleTag": "chu_quan_tra",
+  "jobLink": "tra_da",
+  "gender": "f",
+  "ageBand": "adult",
+  "voiceRole": "f_adult",
+  "accent": "hp",
+  "personality": {
+    "vi": "Chị Yến nhanh nhẹn, hay hỏi thăm nhưng không kể hộ chuyện riêng của khách. Chị nhớ ai thích ngồi phía hồ và nói chuyện rành rọt.",
+    "en": "Yến is lively and attentive, but never shares a customer’s private business. She remembers who likes the lakeside seats and speaks plainly."
+  },
+  "bio": {
+    "vi": "Chị bán trà ven hồ Tam Bạc, vừa trông quán vừa nghe tin sinh hoạt quanh chợ. Người nhà thỉnh thoảng ghé phụ chị xếp ghế; có chuyện ở góc chợ chị vẫn muốn kể thêm.",
+    "en": "Yến serves tea by hồ Tam Bạc and hears neighborhood news as she works. Family sometimes helps arrange the seats; a story from the market corner remains on her mind."
+  },
+  "legacyHint": "js/npc_talk_data.js: STORY_ROLES.yen_tra; js/shared/quest3_catalog.js: yen_tra",
+  "hours": "06–23",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 6,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 6,
+      "to": 23,
+      "activity": "work",
+      "place": {
+        "kind": "cafe",
+        "zone": "K3",
+        "label": {
+          "vi": "Quán trà ven hồ",
+          "en": "Lakeside tea stall"
+        },
+        "near": "hồ Tam Bạc"
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 23,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "tra_sen",
+      "giftKind": "tea",
+      "vi": "Trà sen",
+      "en": "Lotus tea"
+    },
+    {
+      "tag": "cam_tuoi",
+      "giftKind": "fruit",
+      "vi": "Cam tươi",
+      "en": "Fresh oranges"
+    },
+    {
+      "tag": "so_tay",
+      "giftKind": "stationery",
+      "vi": "Sổ tay nhỏ",
+      "en": "Small notebook"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "tra_qua_dam",
+      "giftKind": "tea",
+      "vi": "Trà quá đậm",
+      "en": "Very strong tea"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n23_co_thoa",
+      "vi": "Hay nghe Cô Thoa kể chuyện xe đẩy.",
+      "en": "Hears Cô Thoa talk about her cart."
+    },
+    {
+      "npc": "n29_ong_mui",
+      "vi": "Biết Ông Mùi qua những buổi ngồi ven hồ.",
+      "en": "Knows Ông Mùi from afternoons by the lake."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Quán nghỉ rồi, sáng mở lại lúc sáu giờ.",
+    "en": "Closed for the night; open again at six."
+  },
+  "lines": [
+    {
+      "id": "n21_chi_yen.d01",
+      "vi": "Chào em, ấm nước vừa sôi rồi đây.",
+      "en": "Morning! The kettle has just boiled.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 2.2
+    },
+    {
+      "id": "n21_chi_yen.d02",
+      "vi": "Qua quán chị à? Ghế cạnh hồ còn trống.",
+      "en": "Stopping by? There is a free seat by the lake.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n21_chi_yen.d03",
+      "vi": "Chiều nay em đi chợ hay đi dạo hồ?",
+      "en": "Are you heading to the market or walking by the lake this afternoon?",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n21_chi_yen.d04",
+      "vi": "Tối rồi, ngồi nghỉ chân một lát đi em.",
+      "en": "It is evening; take a seat and rest a while.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n21_chi_yen.d05",
+      "vi": "Sáng có chợ phiên, lối vào chợ đông hơn ven hồ đấy.",
+      "en": "On market mornings the entrance is busier than the lakeside path.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n21_chi_yen.d06",
+      "vi": "Muốn nghe tin khu chợ thì ghé chị lúc bớt khách.",
+      "en": "Ask me for market news when the stall is quieter.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n21_chi_yen.d07",
+      "vi": "Trời mưa, mái hiên phía quán che được đoạn ghế này.",
+      "en": "When it rains, the awning covers these seats.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n21_chi_yen.d08",
+      "vi": "Chợ phiên mở rồi, mấy người bán đang bày hàng.",
+      "en": "The market is on; vendors are laying out their wares.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "cho_phien"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n21_chi_yen.d09",
+      "vi": "Mưa rào tới nhanh thật, chị kéo ghế vào hiên đã.",
+      "en": "That shower came quickly. I will bring the chairs under cover.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n21_chi_yen.d10",
+      "vi": "Chị tráng ấm trước, trà sẽ thơm dịu hơn.",
+      "en": "I rinse the pot first for a gentler brew.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n21_chi_yen.d11",
+      "vi": "Cốc vừa rửa để úp ráo trên khay này.",
+      "en": "I leave the washed cups upside down to dry on this tray.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.4
+    },
+    {
+      "id": "n21_chi_yen.d12",
+      "vi": "Chị chừa lối giữa bàn cho khách đi lại.",
+      "en": "I leave a path between the tables for customers.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n21_chi_yen.d13",
+      "vi": "Nước còn nóng, em cầm quai cốc cho chắc.",
+      "en": "The drink is hot; hold the cup by its handle.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n21_chi_yen.d14",
+      "vi": "Mưa tạt vào bàn rồi, chị chuyển ấm sâu vào trong.",
+      "en": "Rain is reaching the table; I will move the pot farther in.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n21_chi_yen.d15",
+      "vi": "Áo ướt thì treo ngoài mép hiên cho chóng ráo.",
+      "en": "Hang your wet coat by the edge of the awning to dry.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n21_chi_yen.d16",
+      "vi": "Gió hồ nổi lên, chị lấy vật chặn mấy tờ giấy.",
+      "en": "The lake breeze is picking up; I will weigh down the papers.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n21_chi_yen.d17",
+      "vi": "Nắng chiếu mặt hồ, nhìn từ ghế này dịu mắt hơn.",
+      "en": "The sun is on the lake; this seat is easier on the eyes.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n21_chi_yen.d18",
+      "vi": "Giao hàng xong rồi à? Ngồi thở đã rồi hãy đi tiếp.",
+      "en": "Finished your delivery? Catch your breath before moving on.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n21_chi_yen.d19",
+      "vi": "Ca bốc xếp chắc mỏi tay, chị rót em cốc nước.",
+      "en": "Your arms must be tired after loading. Let me pour you some water.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "boc_xep"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n21_chi_yen.d20",
+      "vi": "Vừa phụ bếp xong hả? Ở đây có chỗ rửa tay.",
+      "en": "Done helping in the kitchen? There is somewhere to wash your hands.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n21_chi_yen.d21",
+      "vi": "Bàn sát hồ có vết xước hình vòng tròn, chị nhớ mãi.",
+      "en": "There is a circular scratch on the lakeside table. I always notice it.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n21_chi_yen.d22",
+      "vi": "Cô Thoa vừa đẩy xe qua, bánh xe kêu lộc cộc vui tai.",
+      "en": "Cô Thoa just wheeled her cart past. Its wheels make a cheerful rattle.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n21_chi_yen.d23",
+      "vi": "Ông Mùi hay nhìn bàn cờ lâu hơn nhìn cốc trà.",
+      "en": "Ông Mùi usually studies the chessboard longer than his tea.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n21_chi_yen.d24",
+      "vi": "Có khách để quên khăn, chị cất ở ngăn này.",
+      "en": "A customer left a scarf. I have put it in this drawer.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n21_chi_yen.d25",
+      "vi": "Mấy chiếc ghế thấp dễ chuyển khi quán đông.",
+      "en": "The little stools are easy to move when the stall is busy.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n21_chi_yen.d26",
+      "vi": "Mùi trà mới pha làm chị tỉnh cả buổi.",
+      "en": "The smell of fresh tea keeps me awake all afternoon.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n21_chi_yen.d27",
+      "vi": "Mặt hồ hôm nay lăn tăn, ngồi đây nhìn thích thật.",
+      "en": "The lake is rippling today. It is lovely to sit and watch.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n21_chi_yen.d28",
+      "vi": "Chị ghi tin vào sổ để khỏi nhầm lời người ta.",
+      "en": "I write news down so I do not mix up what people said.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n21_chi_yen.d29",
+      "vi": "Em về cẩn thận, khi nào rảnh lại ghé.",
+      "en": "Take care on your way home. Come by when you can.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n21_chi_yen.d30",
+      "vi": "Chị dọn bàn đây, hẹn em bữa khác.",
+      "en": "I am clearing the table now. See you another time.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.2
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n21_chi_yen.r01",
+        "vi": "Mấy bận gặp rồi, chị nhớ mặt em đấy.",
+        "en": "We have met a few times now; I remember you.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.4
+      },
+      {
+        "id": "n21_chi_yen.r02",
+        "vi": "Hôm nay em chọn chỗ quen hay đổi sang phía hồ?",
+        "en": "Your usual seat today, or one by the lake?",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n21_chi_yen.r03",
+        "vi": "Em ghé đúng lúc chị đang rót trà mới.",
+        "en": "You arrived just as I was pouring fresh tea.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      }
+    ],
+    "quen": [
+      {
+        "id": "n21_chi_yen.r04",
+        "vi": "Quen nhau rồi, chị bớt cho em chút tiền trà.",
+        "en": "We know each other now; I will take a little off your tea.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n21_chi_yen.r05",
+        "vi": "Em nhờ chị giữ hộ chiếc ghế này cũng được.",
+        "en": "You can ask me to save this chair for you.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      },
+      {
+        "id": "n21_chi_yen.r06",
+        "vi": "Có tin ở chợ, chị sẽ nhắc em khi ghé.",
+        "en": "If there is market news, I will tell you when you visit.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      }
+    ],
+    "than": [
+      {
+        "id": "n21_chi_yen.r07",
+        "vi": "Giờ chị coi em như người quen thân rồi.",
+        "en": "I think of you as a close friend now.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      },
+      {
+        "id": "n21_chi_yen.r08",
+        "vi": "Rảnh thì hẹn nhau ngồi bên hồ, chị mang trà ra.",
+        "en": "Let us meet by the lake sometime; I will bring tea.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n21_chi_yen.r09",
+        "vi": "Chị muốn kể em nghe chuyện cũ ở góc chợ, hôm nào ngồi lại nhé.",
+        "en": "I want to tell you about the old market corner. Stay for a chat sometime.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 4.1
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n21_chi_yen.r10",
+        "vi": "Có em nghe chuyện, quán chị thành chỗ hẹn thân tình.",
+        "en": "With you here to listen, this stall feels like our meeting place.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n21_chi_yen.r11",
+        "vi": "Chị pha riêng cho em ấm trà sen thật nhẹ.",
+        "en": "I will brew you a special, gentle pot of lotus tea.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n21_chi_yen.r12",
+        "vi": "Quán em cần người phụ xếp cốc thì gọi chị một tiếng.",
+        "en": "If your shop needs help arranging cups, give me a call.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n21_chi_yen.g01",
+        "vi": "Trà sen thơm thế, chị cảm ơn em nhiều.",
+        "en": "Lotus tea smells lovely. Thank you so much.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      },
+      {
+        "id": "n21_chi_yen.g02",
+        "vi": "Món này hợp góc quán chị quá, em tinh ý thật.",
+        "en": "This suits my little stall. That was thoughtful.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n21_chi_yen.g03",
+        "vi": "Chị nhận tấm lòng của em, để chị tìm chỗ cất.",
+        "en": "Thank you for thinking of me. I will find a place for it.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n21_chi_yen.g04",
+        "vi": "Cảm ơn em, món này hơi đậm vị với chị.",
+        "en": "Thank you. This is a little strong for my taste.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2000,
+    "estSec": 133.5,
+    "writtenBy": "G13a2"
+  }
+}
