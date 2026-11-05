@@ -1,0 +1,3298 @@
+{
+  "schema": "X0aFFUFU-measurements-v1",
+  "created": "2026-11-05T20:20:01.190538+00:00",
+  "status": "PARTIAL",
+  "inputSnapshot": "9c08ba44bb88d11aa1cc5f523c404fb566fa5fe1",
+  "qaCommit": "5a6fdae7bcc8401e6a8cf5a92ace227e43af610e",
+  "sourceChecks": {
+    "js/main.js": {
+      "before": "2343bde180bc16c6e3c8a62bc74cb63c6e62084ab5a291933a23cbd9fdbbcc7e",
+      "after": "2343bde180bc16c6e3c8a62bc74cb63c6e62084ab5a291933a23cbd9fdbbcc7e",
+      "unchanged": true
+    },
+    "js/post.js": {
+      "before": "2cfaa9af595f007af3ce6212d219eabb8fba7b209ed93ab7693184b7f86379f5",
+      "after": "2cfaa9af595f007af3ce6212d219eabb8fba7b209ed93ab7693184b7f86379f5",
+      "unchanged": true
+    },
+    "js/device.js": {
+      "before": "30d2824490222e8a17e37357132a77090b31fc12fce3dbcc2854cc8e7763c4db",
+      "after": "30d2824490222e8a17e37357132a77090b31fc12fce3dbcc2854cc8e7763c4db",
+      "unchanged": true
+    },
+    "js/mapdata.js": {
+      "before": "d46ee4661d6eda89176df0f5f1d8015a1a04d9375938c6fe9b23c0d9d61d9fe0",
+      "after": "d46ee4661d6eda89176df0f5f1d8015a1a04d9375938c6fe9b23c0d9d61d9fe0",
+      "unchanged": true
+    },
+    "js/shared/chess_rules.js": {
+      "before": "923bf78e0efaa08ff578f6f2ec954e531553917e64937046914470ae87eab5c2",
+      "after": "923bf78e0efaa08ff578f6f2ec954e531553917e64937046914470ae87eab5c2",
+      "unchanged": true
+    },
+    "tools/qa/launch.mjs": {
+      "before": "bdbb37de86f5aa57071e573c417fd17cac7b73557f11f4ec98fb3c422afb80b9",
+      "after": "bdbb37de86f5aa57071e573c417fd17cac7b73557f11f4ec98fb3c422afb80b9",
+      "unchanged": true
+    },
+    "tools/qa/gpulock.mjs": {
+      "before": "24481fb8318942b55fd684cdace68b31d466e4a43e37c807eb1d5ec932dd89d8",
+      "after": "24481fb8318942b55fd684cdace68b31d466e4a43e37c807eb1d5ec932dd89d8",
+      "unchanged": true
+    },
+    "tools/qa/views_std.json": {
+      "before": "4cf5a76dd2a910680b54f7043b7d6181ba8c97e30dfefdcd2114006b4255399c",
+      "after": "4cf5a76dd2a910680b54f7043b7d6181ba8c97e30dfefdcd2114006b4255399c",
+      "unchanged": true
+    },
+    "docs/gfx/X0a_migration.json": {
+      "before": "7de9246c7bdc4eb9cd6bf2aa25a317b713e9aeae0652998abfe35d7c2f4a4f3e",
+      "after": "7de9246c7bdc4eb9cd6bf2aa25a317b713e9aeae0652998abfe35d7c2f4a4f3e",
+      "unchanged": true
+    },
+    "docs/gfx/X0aF_measurements.json": {
+      "before": "5e48a0aebabad1b1239694213f26f6a8b6ce2205ff609b946664947e46995b7f",
+      "after": "5e48a0aebabad1b1239694213f26f6a8b6ce2205ff609b946664947e46995b7f",
+      "unchanged": true
+    },
+    "lib/three.module.js": {
+      "before": "9052042d676cb0fdc1ddfefe193053f34b7ac0513a616fdac4535d49987812ea",
+      "after": "9052042d676cb0fdc1ddfefe193053f34b7ac0513a616fdac4535d49987812ea",
+      "unchanged": true
+    },
+    "lib/three.core.js": {
+      "before": "53f3a931c33474f07d5b45c352a044e13824cd2f5c712a5a4e96f2b3128ab88b",
+      "after": "53f3a931c33474f07d5b45c352a044e13824cd2f5c712a5a4e96f2b3128ab88b",
+      "unchanged": true
+    }
+  },
+  "realR160": {
+    "status": "NOT RUN",
+    "merge": null,
+    "firstParent": null,
+    "reason": "Flattened input history; actual X0a merge/ancestor not supplied. No reverse-hunk reconstruction.",
+    "gpuStatus": "NOT RUN: host work under gpulock",
+    "handoff": "docs/gfx/X0aFFUFU_HANDOFF.md",
+    "runner": "tools/qa/gfx/x0a_pairs.mjs",
+    "historical96Pairs": "docs/gfx/X0aF_measurements.json (unmodified, reconstructed r160, protocol X0aF-2)"
+  },
+  "protocol": "X0aFFUFU-3",
+  "noise": {
+    "expectedNoisePairs": 5,
+    "measuredNoisePairs": 5,
+    "missing": [],
+    "pass": true,
+    "limits": {
+      "noiseMeanStrictlyLessThan": 1
+    },
+    "rows": [
+      {
+        "kind": "lake",
+        "tier": 1,
+        "hour": 10,
+        "view": "cam_high_lake",
+        "role": "same-version r186/r186 noise; not r160 parity",
+        "mean": 0,
+        "p95": 0,
+        "max": 0,
+        "width": 640,
+        "height": 360,
+        "conditions": [],
+        "noisePass": true,
+        "cameraMaxDiff": 0,
+        "projectionMaxDiff": 0,
+        "captureSHA256": "17694ddabcd938d3b05b281b8789047388a8849a9174ba3c7f8365dc518455ea",
+        "files": [
+          "locked-a-t1/t1-h10-cam_high_lake.png",
+          "locked-b-t1/t1-h10-cam_high_lake.png"
+        ],
+        "poseBeforeLock": [
+          {
+            "player": [
+              -500,
+              -3,
+              230
+            ],
+            "vy": 0,
+            "camera": [
+              -0.7373937155412453,
+              0,
+              -0.675463180551151,
+              0,
+              -0.29380320310090174,
+              0.9004471023526769,
+              0.3207408513306624,
+              0,
+              0.608218863673207,
+              0.43496553411123023,
+              -0.6639840344521886,
+              0,
+              -427.01373635921516,
+              51.39815628412668,
+              150.32191586573737,
+              1
+            ],
+            "projection": [
+              0.9742785792574936,
+              0,
+              0,
+              0,
+              0,
+              1.7320508075688774,
+              0,
+              0,
+              0,
+              0,
+              -1.0000073182721538,
+              -1,
+              0,
+              0,
+              -0.6586444938493663,
+              0
+            ]
+          },
+          {
+            "player": [
+              -500,
+              -3,
+              230
+            ],
+            "vy": 0,
+            "camera": [
+              -0.7373937155412453,
+              0,
+              -0.675463180551151,
+              0,
+              -0.29380320310090174,
+              0.9004471023526769,
+              0.3207408513306624,
+              0,
+              0.608218863673207,
+              0.43496553411123023,
+              -0.6639840344521886,
+              0,
+              -427.01373635921516,
+              51.408196292141525,
+              150.32191586573737,
+              1
+            ],
+            "projection": [
+              0.9742785792574935,
+              0,
+              0,
+              0,
+              0,
+              1.7320508075688774,
+              0,
+              0,
+              0,
+              0,
+              -1.0000073197595731,
+              -1,
+              0,
+              0,
+              -0.6587783616026723,
+              0
+            ]
+          }
+        ],
+        "canonical": [
+          {
+            "player": [
+              -500,
+              0,
+              230
+            ],
+            "position": [
+              -427.01373635921516,
+              54.39586409334763,
+              150.32191586573737
+            ],
+            "quaternion": [
+              -0.08084432039151886,
+              0.9085462085587764,
+              0.20794384983474504,
+              0.35322420371459645
+            ],
+            "matrixWorld": [
+              -0.7373937155412453,
+              0,
+              -0.675463180551151,
+              0,
+              -0.29380320310090174,
+              0.9004471023526769,
+              0.3207408513306624,
+              0,
+              0.608218863673207,
+              0.43496553411123023,
+              -0.6639840344521886,
+              0,
+              -427.01373635921516,
+              54.39586409334763,
+              150.32191586573737,
+              1
+            ],
+            "projection": [
+              0.9742785792574936,
+              0,
+              0,
+              0,
+              0,
+              1.7320508075688774,
+              0,
+              0,
+              0,
+              0,
+              -1.0000077623803632,
+              -1,
+              0,
+              0,
+              -0.6986142326888122,
+              0
+            ],
+            "clip": {
+              "near": 0.34930576062231755,
+              "far": 90000
+            },
+            "surfaceY": -3
+          },
+          {
+            "player": [
+              -500,
+              0,
+              230
+            ],
+            "position": [
+              -427.01373635921516,
+              54.39586409334763,
+              150.32191586573737
+            ],
+            "quaternion": [
+              -0.08084432039151886,
+              0.9085462085587764,
+              0.20794384983474504,
+              0.35322420371459645
+            ],
+            "matrixWorld": [
+              -0.7373937155412453,
+              0,
+              -0.675463180551151,
+              0,
+              -0.29380320310090174,
+              0.9004471023526769,
+              0.3207408513306624,
+              0,
+              0.608218863673207,
+              0.43496553411123023,
+              -0.6639840344521886,
+              0,
+              -427.01373635921516,
+              54.39586409334763,
+              150.32191586573737,
+              1
+            ],
+            "projection": [
+              0.9742785792574936,
+              0,
+              0,
+              0,
+              0,
+              1.7320508075688774,
+              0,
+              0,
+              0,
+              0,
+              -1.0000077623803632,
+              -1,
+              0,
+              0,
+              -0.6986142326888122,
+              0
+            ],
+            "clip": {
+              "near": 0.34930576062231755,
+              "far": 90000
+            },
+            "surfaceY": -3
+          }
+        ],
+        "npcVisibility": [
+          {
+            "hidden": false,
+            "objects": [],
+            "rootVisible": true
+          },
+          {
+            "hidden": false,
+            "objects": [],
+            "rootVisible": true
+          }
+        ]
+      },
+      {
+        "kind": "lake",
+        "tier": 1,
+        "hour": 21,
+        "view": "cam_high_lake",
+        "role": "same-version r186/r186 noise; not r160 parity",
+        "mean": 0,
+        "p95": 0,
+        "max": 0,
+        "width": 640,
+        "height": 360,
+        "conditions": [],
+        "noisePass": true,
+        "cameraMaxDiff": 0,
+        "projectionMaxDiff": 0,
+        "captureSHA256": "17694ddabcd938d3b05b281b8789047388a8849a9174ba3c7f8365dc518455ea",
+        "files": [
+          "locked-a-t1/t1-h21-cam_high_lake.png",
+          "locked-b-t1/t1-h21-cam_high_lake.png"
+        ],
+        "poseBeforeLock": [
+          {
+            "player": [
+              -500,
+              -0.65,
+              230
+            ],
+            "vy": -5.2,
+            "camera": [
+              -0.7373937155412453,
+              0,
+              -0.675463180551151,
+              0,
+              -0.29380320310090174,
+              0.9004471023526769,
+              0.3207408513306624,
+              0,
+              0.608218863673207,
+              0.43496553411123023,
+              -0.6639840344521886,
+              0,
+              -427.01373635921516,
+              53.96877684552376,
+              150.32191586573737,
+              1
+            ],
+            "projection": [
+              0.9742785792574936,
+              0,
+              0,
+              0,
+              0,
+              1.7320508075688774,
+              0,
+              0,
+              0,
+              0,
+              -1.0000076991076892,
+              -1,
+              0,
+              0,
+              -0.6929196920283794,
+              0
+            ]
+          },
+          {
+            "player": [
+              -500,
+              -0.7594246401108361,
+              230
+            ],
+            "vy": -5.699200000464916,
+            "camera": [
+              -0.7373937155412453,
+              0,
+              -0.675463180551151,
+              0,
+              -0.29380320310090174,
+              0.9004471023526769,
+              0.3207408513306624,
+              0,
+              0.608218863673207,
+              0.43496553411123023,
+              -0.6639840344521886,
+              0,
+              -427.01373635921516,
+              53.89038058201614,
+              150.32191586573737,
+              1
+            ],
+            "projection": [
+              0.9742785792574935,
+              0,
+              0,
+              0,
+              0,
+              1.7320508075688774,
+              0,
+              0,
+              0,
+              0,
+              -1.0000076874933386,
+              -1,
+              0,
+              0,
+              -0.6918744004732489,
+              0
+            ]
+          }
+        ],
+        "canonical": [
+          {
+            "player": [
+              -500,
+              0,
+              230
+            ],
+            "position": [
+              -427.01373635921516,
+              54.39586409334763,
+              150.32191586573737
+            ],
+            "quaternion": [
+              -0.08084432039151886,
+              0.9085462085587764,
+              0.20794384983474504,
+              0.35322420371459645
+            ],
+            "matrixWorld": [
+              -0.7373937155412453,
+              0,
+              -0.675463180551151,
+              0,
+              -0.29380320310090174,
+              0.9004471023526769,
+              0.3207408513306624,
+              0,
+              0.608218863673207,
+              0.43496553411123023,
+              -0.6639840344521886,
+              0,
+              -427.01373635921516,
+              54.39586409334763,
+              150.32191586573737,
+              1
+            ],
+            "projection": [
+              0.9742785792574936,
+              0,
+              0,
+              0,
+              0,
+              1.7320508075688774,
+              0,
+              0,
+              0,
+              0,
+              -1.0000077623803632,
+              -1,
+              0,
+              0,
+              -0.6986142326888122,
+              0
+            ],
+            "clip": {
+              "near": 0.34930576062231755,
+              "far": 90000
+            },
+            "surfaceY": -3
+          },
+          {
+            "player": [
+              -500,
+              0,
+              230
+            ],
+            "position": [
+              -427.01373635921516,
+              54.39586409334763,
+              150.32191586573737
+            ],
+            "quaternion": [
+              -0.08084432039151886,
+              0.9085462085587764,
+              0.20794384983474504,
+              0.35322420371459645
+            ],
+            "matrixWorld": [
+              -0.7373937155412453,
+              0,
+              -0.675463180551151,
+              0,
+              -0.29380320310090174,
+              0.9004471023526769,
+              0.3207408513306624,
+              0,
+              0.608218863673207,
+              0.43496553411123023,
+              -0.6639840344521886,
+              0,
+              -427.01373635921516,
+              54.39586409334763,
+              150.32191586573737,
+              1
+            ],
+            "projection": [
+              0.9742785792574936,
+              0,
+              0,
+              0,
+              0,
+              1.7320508075688774,
+              0,
+              0,
+              0,
+              0,
+              -1.0000077623803632,
+              -1,
+              0,
+              0,
+              -0.6986142326888122,
+              0
+            ],
+            "clip": {
+              "near": 0.34930576062231755,
+              "far": 90000
+            },
+            "surfaceY": -3
+          }
+        ],
+        "npcVisibility": [
+          {
+            "hidden": false,
+            "objects": [],
+            "rootVisible": true
+          },
+          {
+            "hidden": false,
+            "objects": [],
+            "rootVisible": true
+          }
+        ]
+      },
+      {
+        "kind": "lake",
+        "tier": 3,
+        "hour": 10,
+        "view": "cam_high_lake",
+        "role": "same-version r186/r186 noise; not r160 parity",
+        "mean": 0,
+        "p95": 0,
+        "max": 0,
+        "width": 640,
+        "height": 360,
+        "conditions": [],
+        "noisePass": true,
+        "cameraMaxDiff": 0,
+        "projectionMaxDiff": 0,
+        "captureSHA256": "17694ddabcd938d3b05b281b8789047388a8849a9174ba3c7f8365dc518455ea",
+        "files": [
+          "locked-a-t3/t3-h10-cam_high_lake.png",
+          "locked-b-t3/t3-h10-cam_high_lake.png"
+        ],
+        "poseBeforeLock": [
+          {
+            "player": [
+              -500,
+              -2.9250000000000003,
+              230
+            ],
+            "vy": -11.700000000000001,
+            "camera": [
+              -0.7373937155412453,
+              0,
+              -0.675463180551151,
+              0,
+              -0.29380320310090174,
+              0.9004471023526769,
+              0.3207408513306624,
+              0,
+              0.608218863673207,
+              0.43496553411123023,
+              -0.6639840344521886,
+              0,
+              -427.01373635921516,
+              52.08640985623289,
+              150.32191586573737,
+              1
+            ],
+            "projection": [
+              0.9742785792574936,
+              0,
+              0,
+              0,
+              0,
+              1.7320508075688774,
+              0,
+              0,
+              0,
+              0,
+              -1.0001875175797732,
+              -1,
+              0,
+              0,
+              -0.6000562552739319,
+              0
+            ]
+          },
+          {
+            "player": [
+              -500,
+              -3,
+              230
+            ],
+            "vy": 0,
+            "camera": [
+              -0.7373937155412453,
+              0,
+              -0.675463180551151,
+              0,
+              -0.29380320310090174,
+              0.9004471023526769,
+              0.3207408513306624,
+              0,
+              0.608218863673207,
+              0.43496553411123023,
+              -0.6639840344521886,
+              0,
+              -427.01373635921516,
+              51.60385248018917,
+              150.32191586573737,
+              1
+            ],
+            "projection": [
+              0.9742785792574936,
+              0,
+              0,
+              0,
+              0,
+              1.7320508075688774,
+              0,
+              0,
+              0,
+              0,
+              -1.0001875175797732,
+              -1,
+              0,
+              0,
+              -0.6000562552739319,
+              0
+            ]
+          }
+        ],
+        "canonical": [
+          {
+            "player": [
+              -500,
+              0,
+              230
+            ],
+            "position": [
+              -427.01373635921516,
+              54.39586409334763,
+              150.32191586573737
+            ],
+            "quaternion": [
+              -0.08084432039151886,
+              0.9085462085587764,
+              0.20794384983474504,
+              0.35322420371459645
+            ],
+            "matrixWorld": [
+              -0.7373937155412453,
+              0,
+              -0.675463180551151,
+              0,
+              -0.29380320310090174,
+              0.9004471023526769,
+              0.3207408513306624,
+              0,
+              0.608218863673207,
+              0.43496553411123023,
+              -0.6639840344521886,
+              0,
+              -427.01373635921516,
+              54.39586409334763,
+              150.32191586573737,
+              1
+            ],
+            "projection": [
+              0.9742785792574936,
+              0,
+              0,
+              0,
+              0,
+              1.7320508075688774,
+              0,
+              0,
+              0,
+              0,
+              -1.0001875175797732,
+              -1,
+              0,
+              0,
+              -0.6000562552739319,
+              0
+            ],
+            "clip": {
+              "near": 0.3,
+              "far": 3200
+            },
+            "surfaceY": -3
+          },
+          {
+            "player": [
+              -500,
+              0,
+              230
+            ],
+            "position": [
+              -427.01373635921516,
+              54.39586409334763,
+              150.32191586573737
+            ],
+            "quaternion": [
+              -0.08084432039151886,
+              0.9085462085587764,
+              0.20794384983474504,
+              0.35322420371459645
+            ],
+            "matrixWorld": [
+              -0.7373937155412453,
+              0,
+              -0.675463180551151,
+              0,
+              -0.29380320310090174,
+              0.9004471023526769,
+              0.3207408513306624,
+              0,
+              0.608218863673207,
+              0.43496553411123023,
+              -0.6639840344521886,
+              0,
+              -427.01373635921516,
+              54.39586409334763,
+              150.32191586573737,
+              1
+            ],
+            "projection": [
+              0.9742785792574936,
+              0,
+              0,
+              0,
+              0,
+              1.7320508075688774,
+              0,
+              0,
+              0,
+              0,
+              -1.0001875175797732,
+              -1,
+              0,
+              0,
+              -0.6000562552739319,
+              0
+            ],
+            "clip": {
+              "near": 0.3,
+              "far": 3200
+            },
+            "surfaceY": -3
+          }
+        ],
+        "npcVisibility": [
+          {
+            "hidden": false,
+            "objects": [],
+            "rootVisible": true
+          },
+          {
+            "hidden": false,
+            "objects": [],
+            "rootVisible": true
+          }
+        ]
+      },
+      {
+        "kind": "lake",
+        "tier": 3,
+        "hour": 21,
+        "view": "cam_high_lake",
+        "role": "same-version r186/r186 noise; not r160 parity",
+        "mean": 0,
+        "p95": 0,
+        "max": 0,
+        "width": 640,
+        "height": 360,
+        "conditions": [],
+        "noisePass": true,
+        "cameraMaxDiff": 0,
+        "projectionMaxDiff": 0,
+        "captureSHA256": "17694ddabcd938d3b05b281b8789047388a8849a9174ba3c7f8365dc518455ea",
+        "files": [
+          "locked-a-t3/t3-h21-cam_high_lake.png",
+          "locked-b-t3/t3-h21-cam_high_lake.png"
+        ],
+        "poseBeforeLock": [
+          {
+            "player": [
+              -500,
+              -0.39,
+              230
+            ],
+            "vy": -3.9000000000000004,
+            "camera": [
+              -0.7373937155412453,
+              0,
+              -0.675463180551151,
+              0,
+              -0.29380320310090174,
+              0.9004471023526769,
+              0.3207408513306624,
+              0,
+              0.608218863673207,
+              0.43496553411123023,
+              -0.6639840344521886,
+              0,
+              -427.01373635921516,
+              54.15203760993455,
+              150.32191586573737,
+              1
+            ],
+            "projection": [
+              0.9742785792574936,
+              0,
+              0,
+              0,
+              0,
+              1.7320508075688774,
+              0,
+              0,
+              0,
+              0,
+              -1.0001875175797732,
+              -1,
+              0,
+              0,
+              -0.6000562552739319,
+              0
+            ]
+          },
+          {
+            "player": [
+              -500,
+              -0.39,
+              230
+            ],
+            "vy": -3.9000000000000004,
+            "camera": [
+              -0.7373937155412453,
+              0,
+              -0.675463180551151,
+              0,
+              -0.29380320310090174,
+              0.9004471023526769,
+              0.3207408513306624,
+              0,
+              0.608218863673207,
+              0.43496553411123023,
+              -0.6639840344521886,
+              0,
+              -427.01373635921516,
+              54.15203760993455,
+              150.32191586573737,
+              1
+            ],
+            "projection": [
+              0.9742785792574936,
+              0,
+              0,
+              0,
+              0,
+              1.7320508075688774,
+              0,
+              0,
+              0,
+              0,
+              -1.0001875175797732,
+              -1,
+              0,
+              0,
+              -0.6000562552739319,
+              0
+            ]
+          }
+        ],
+        "canonical": [
+          {
+            "player": [
+              -500,
+              0,
+              230
+            ],
+            "position": [
+              -427.01373635921516,
+              54.39586409334763,
+              150.32191586573737
+            ],
+            "quaternion": [
+              -0.08084432039151886,
+              0.9085462085587764,
+              0.20794384983474504,
+              0.35322420371459645
+            ],
+            "matrixWorld": [
+              -0.7373937155412453,
+              0,
+              -0.675463180551151,
+              0,
+              -0.29380320310090174,
+              0.9004471023526769,
+              0.3207408513306624,
+              0,
+              0.608218863673207,
+              0.43496553411123023,
+              -0.6639840344521886,
+              0,
+              -427.01373635921516,
+              54.39586409334763,
+              150.32191586573737,
+              1
+            ],
+            "projection": [
+              0.9742785792574936,
+              0,
+              0,
+              0,
+              0,
+              1.7320508075688774,
+              0,
+              0,
+              0,
+              0,
+              -1.0001875175797732,
+              -1,
+              0,
+              0,
+              -0.6000562552739319,
+              0
+            ],
+            "clip": {
+              "near": 0.3,
+              "far": 3200
+            },
+            "surfaceY": -3
+          },
+          {
+            "player": [
+              -500,
+              0,
+              230
+            ],
+            "position": [
+              -427.01373635921516,
+              54.39586409334763,
+              150.32191586573737
+            ],
+            "quaternion": [
+              -0.08084432039151886,
+              0.9085462085587764,
+              0.20794384983474504,
+              0.35322420371459645
+            ],
+            "matrixWorld": [
+              -0.7373937155412453,
+              0,
+              -0.675463180551151,
+              0,
+              -0.29380320310090174,
+              0.9004471023526769,
+              0.3207408513306624,
+              0,
+              0.608218863673207,
+              0.43496553411123023,
+              -0.6639840344521886,
+              0,
+              -427.01373635921516,
+              54.39586409334763,
+              150.32191586573737,
+              1
+            ],
+            "projection": [
+              0.9742785792574936,
+              0,
+              0,
+              0,
+              0,
+              1.7320508075688774,
+              0,
+              0,
+              0,
+              0,
+              -1.0001875175797732,
+              -1,
+              0,
+              0,
+              -0.6000562552739319,
+              0
+            ],
+            "clip": {
+              "near": 0.3,
+              "far": 3200
+            },
+            "surfaceY": -3
+          }
+        ],
+        "npcVisibility": [
+          {
+            "hidden": false,
+            "objects": [],
+            "rootVisible": true
+          },
+          {
+            "hidden": false,
+            "objects": [],
+            "rootVisible": true
+          }
+        ]
+      },
+      {
+        "kind": "phone",
+        "tier": 1,
+        "hour": 21,
+        "view": "cam_spawn",
+        "role": "same-version r186/r186 noise; not r160 parity",
+        "mean": 0,
+        "p95": 0,
+        "max": 0,
+        "width": 844,
+        "height": 390,
+        "conditions": [],
+        "noisePass": true,
+        "cameraMaxDiff": 0,
+        "projectionMaxDiff": 0,
+        "captureSHA256": "17694ddabcd938d3b05b281b8789047388a8849a9174ba3c7f8365dc518455ea",
+        "files": [
+          "phone-a-t1/t1-h21-cam_spawn.png",
+          "phone-b-t1/t1-h21-cam_spawn.png"
+        ],
+        "poseBeforeLock": [
+          {
+            "player": [
+              0,
+              2,
+              60
+            ],
+            "vy": 0,
+            "camera": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0.9928086358538663,
+              -0.11971220728891935,
+              0,
+              0,
+              0.11971220728891935,
+              0.9928086358538663,
+              0,
+              0,
+              5.636546487467033,
+              71.9137036302464,
+              1
+            ],
+            "projection": [
+              0.8003552309856189,
+              0,
+              0,
+              0,
+              0,
+              1.7320508075688774,
+              0,
+              0,
+              0,
+              0,
+              -1.000006666688889,
+              -1,
+              0,
+              0,
+              -0.6000020000066667,
+              0
+            ]
+          },
+          {
+            "player": [
+              0,
+              2,
+              60
+            ],
+            "vy": 0,
+            "camera": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0.9928086358538663,
+              -0.11971220728891935,
+              0,
+              0,
+              0.11971220728891935,
+              0.9928086358538663,
+              0,
+              0,
+              5.636546487467033,
+              71.9137036302464,
+              1
+            ],
+            "projection": [
+              0.8003552309856189,
+              0,
+              0,
+              0,
+              0,
+              1.7320508075688774,
+              0,
+              0,
+              0,
+              0,
+              -1.000006666688889,
+              -1,
+              0,
+              0,
+              -0.6000020000066667,
+              0
+            ]
+          }
+        ],
+        "canonical": [
+          {
+            "player": [
+              0,
+              2,
+              60
+            ],
+            "position": [
+              0,
+              5.636546487467033,
+              71.9137036302464
+            ],
+            "quaternion": [
+              -0.05996400647944459,
+              0,
+              0,
+              0.9982005399352042
+            ],
+            "matrixWorld": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0.9928086358538663,
+              -0.11971220728891935,
+              0,
+              0,
+              0.11971220728891935,
+              0.9928086358538663,
+              0,
+              0,
+              5.636546487467033,
+              71.9137036302464,
+              1
+            ],
+            "projection": [
+              0.8003552309856189,
+              0,
+              0,
+              0,
+              0,
+              1.7320508075688774,
+              0,
+              0,
+              0,
+              0,
+              -1.000006666688889,
+              -1,
+              0,
+              0,
+              -0.6000020000066667,
+              0
+            ],
+            "clip": {
+              "near": 0.3,
+              "far": 90000
+            },
+            "surfaceY": 2
+          },
+          {
+            "player": [
+              0,
+              2,
+              60
+            ],
+            "position": [
+              0,
+              5.636546487467033,
+              71.9137036302464
+            ],
+            "quaternion": [
+              -0.05996400647944459,
+              0,
+              0,
+              0.9982005399352042
+            ],
+            "matrixWorld": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0.9928086358538663,
+              -0.11971220728891935,
+              0,
+              0,
+              0.11971220728891935,
+              0.9928086358538663,
+              0,
+              0,
+              5.636546487467033,
+              71.9137036302464,
+              1
+            ],
+            "projection": [
+              0.8003552309856189,
+              0,
+              0,
+              0,
+              0,
+              1.7320508075688774,
+              0,
+              0,
+              0,
+              0,
+              -1.000006666688889,
+              -1,
+              0,
+              0,
+              -0.6000020000066667,
+              0
+            ],
+            "clip": {
+              "near": 0.3,
+              "far": 90000
+            },
+            "surfaceY": 2
+          }
+        ],
+        "npcVisibility": [
+          {
+            "hidden": true,
+            "objects": [
+              "props_people",
+              "props_people_far",
+              "npc4_local",
+              "named:tour_bay:Group",
+              "named:tour_bay:Sprite",
+              "named:tour_thoa:Group",
+              "named:tour_thoa:Sprite",
+              "named:tour_lam:Group",
+              "named:tour_lam:Sprite",
+              "named:tour_minh:Group",
+              "named:tour_minh:Sprite",
+              "named:tour_hong:Group",
+              "named:tour_hong:Sprite",
+              "named:tour_nu:Group",
+              "named:tour_nu:Sprite",
+              "named:tour_toan:Group",
+              "named:tour_toan:Sprite",
+              "named:linh_toi:Group",
+              "named:linh_toi:Sprite",
+              "named:linh_toi:Sprite",
+              "named:linh_sang:Group",
+              "named:linh_sang:Sprite",
+              "named:linh_sang:Sprite",
+              "named:mai_nhac:Group",
+              "named:mai_nhac:Sprite",
+              "named:mai_nhac:Sprite",
+              "named:phuc_anh:Group",
+              "named:phuc_anh:Sprite",
+              "named:phuc_anh:Sprite",
+              "named:binh_giao:Group",
+              "named:binh_giao:Sprite",
+              "named:binh_giao:Sprite",
+              "named:hien_lai:Group",
+              "named:hien_lai:Sprite",
+              "named:hien_lai:Sprite",
+              "named:yen_tra:Group",
+              "named:yen_tra:Sprite",
+              "named:yen_tra:Sprite",
+              "named:truc_so:Group",
+              "named:truc_so:Sprite",
+              "named:truc_so:Sprite",
+              "named:loc_ho:Group",
+              "named:loc_ho:Sprite",
+              "named:loc_ho:Sprite",
+              "named:thao_hoa:Group",
+              "named:thao_hoa:Sprite",
+              "named:thao_hoa:Sprite",
+              "named:nghiem_buu:Group",
+              "named:nghiem_buu:Sprite",
+              "named:nghiem_buu:Sprite",
+              "named:man_ga:Group",
+              "named:man_ga:Sprite",
+              "named:man_ga:Sprite",
+              "named:florist:Group",
+              "named:florist:Sprite",
+              "named:captain:Group",
+              "named:captain:Sprite",
+              "named:xichlo:Group",
+              "named:xichlo:Sprite",
+              "named:coba:Group",
+              "named:coba:Sprite",
+              "named:guide:Group",
+              "named:guide:Sprite"
+            ],
+            "rootVisible": false
+          },
+          {
+            "hidden": true,
+            "objects": [
+              "props_people",
+              "props_people_far",
+              "npc4_local",
+              "named:tour_bay:Group",
+              "named:tour_bay:Sprite",
+              "named:tour_thoa:Group",
+              "named:tour_thoa:Sprite",
+              "named:tour_lam:Group",
+              "named:tour_lam:Sprite",
+              "named:tour_minh:Group",
+              "named:tour_minh:Sprite",
+              "named:tour_hong:Group",
+              "named:tour_hong:Sprite",
+              "named:tour_nu:Group",
+              "named:tour_nu:Sprite",
+              "named:tour_toan:Group",
+              "named:tour_toan:Sprite",
+              "named:linh_toi:Group",
+              "named:linh_toi:Sprite",
+              "named:linh_toi:Sprite",
+              "named:linh_sang:Group",
+              "named:linh_sang:Sprite",
+              "named:linh_sang:Sprite",
+              "named:mai_nhac:Group",
+              "named:mai_nhac:Sprite",
+              "named:mai_nhac:Sprite",
+              "named:phuc_anh:Group",
+              "named:phuc_anh:Sprite",
+              "named:phuc_anh:Sprite",
+              "named:binh_giao:Group",
+              "named:binh_giao:Sprite",
+              "named:binh_giao:Sprite",
+              "named:hien_lai:Group",
+              "named:hien_lai:Sprite",
+              "named:hien_lai:Sprite",
+              "named:yen_tra:Group",
+              "named:yen_tra:Sprite",
+              "named:yen_tra:Sprite",
+              "named:truc_so:Group",
+              "named:truc_so:Sprite",
+              "named:truc_so:Sprite",
+              "named:loc_ho:Group",
+              "named:loc_ho:Sprite",
+              "named:loc_ho:Sprite",
+              "named:thao_hoa:Group",
+              "named:thao_hoa:Sprite",
+              "named:thao_hoa:Sprite",
+              "named:nghiem_buu:Group",
+              "named:nghiem_buu:Sprite",
+              "named:nghiem_buu:Sprite",
+              "named:man_ga:Group",
+              "named:man_ga:Sprite",
+              "named:man_ga:Sprite",
+              "named:florist:Group",
+              "named:florist:Sprite",
+              "named:captain:Group",
+              "named:captain:Sprite",
+              "named:xichlo:Group",
+              "named:xichlo:Sprite",
+              "named:coba:Group",
+              "named:coba:Sprite",
+              "named:guide:Group",
+              "named:guide:Sprite"
+            ],
+            "rootVisible": false
+          }
+        ]
+      }
+    ]
+  },
+  "boots": [
+    {
+      "name": "locked-a-t1",
+      "complete": true,
+      "compileClean": true,
+      "revision": "186",
+      "tier": 1,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "toolSHA256": "17694ddabcd938d3b05b281b8789047388a8849a9174ba3c7f8365dc518455ea",
+      "views": 2,
+      "pageerrors": 0,
+      "consoleErrors": 0,
+      "httpErrors": [],
+      "requestFailures": [
+        {
+          "url": "http://127.0.0.1:8178/assets_lite/lechan.glb",
+          "error": "net::ERR_ABORTED"
+        }
+      ],
+      "finalAssetErrors": [],
+      "servedAssets": {
+        "/assets/brand/mark-128.webp": {
+          "path": "assets/brand/mark-128.webp",
+          "bytes": 20362
+        },
+        "/assets/fonts/be-vietnam-pro-latin-400-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-400-normal.woff2",
+          "bytes": 21168
+        },
+        "/assets/fonts/be-vietnam-pro-vietnamese-400-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-vietnamese-400-normal.woff2",
+          "bytes": 11532
+        },
+        "/assets/brand/ui3-out/hero-day.webp": {
+          "path": "assets/brand/ui3-out/hero-day.webp",
+          "bytes": 338184
+        },
+        "/assets/ui3/icons.svg": {
+          "path": "assets/ui3/icons.svg",
+          "bytes": 48821
+        },
+        "/assets/fonts/baloo-2-latin-800-normal.woff2": {
+          "path": "assets/fonts/baloo-2-latin-800-normal.woff2",
+          "bytes": 18632
+        },
+        "/assets/fonts/be-vietnam-pro-latin-700-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-700-normal.woff2",
+          "bytes": 22152
+        },
+        "/assets/fonts/saira-condensed-latin-700-normal.woff2": {
+          "path": "assets/fonts/saira-condensed-latin-700-normal.woff2",
+          "bytes": 17808
+        },
+        "/assets/fonts/baloo-2-latin-700-normal.woff2": {
+          "path": "assets/fonts/baloo-2-latin-700-normal.woff2",
+          "bytes": 19436
+        },
+        "/assets/fonts/be-vietnam-pro-latin-600-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-600-normal.woff2",
+          "bytes": 22032
+        },
+        "/assets/fonts/baloo-2-vietnamese-800-normal.woff2": {
+          "path": "assets/fonts/baloo-2-vietnamese-800-normal.woff2",
+          "bytes": 4796
+        },
+        "/assets/fonts/be-vietnam-pro-latin-ext-400-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-ext-400-normal.woff2",
+          "bytes": 13056
+        },
+        "/assets/fonts/saira-condensed-vietnamese-700-normal.woff2": {
+          "path": "assets/fonts/saira-condensed-vietnamese-700-normal.woff2",
+          "bytes": 6892
+        },
+        "/assets/fonts/be-vietnam-pro-vietnamese-700-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-vietnamese-700-normal.woff2",
+          "bytes": 12468
+        },
+        "/assets/fonts/baloo-2-vietnamese-700-normal.woff2": {
+          "path": "assets/fonts/baloo-2-vietnamese-700-normal.woff2",
+          "bytes": 5412
+        },
+        "/assets/fonts/baloo-2-latin-ext-700-normal.woff2": {
+          "path": "assets/fonts/baloo-2-latin-ext-700-normal.woff2",
+          "bytes": 16036
+        },
+        "/assets/fonts/be-vietnam-pro-latin-ext-700-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-ext-700-normal.woff2",
+          "bytes": 13852
+        },
+        "/assets/fonts/be-vietnam-pro-latin-ext-600-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-ext-600-normal.woff2",
+          "bytes": 13608
+        },
+        "/assets/fonts/be-vietnam-pro-vietnamese-600-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-vietnamese-600-normal.woff2",
+          "bytes": 12176
+        },
+        "/assets/fonts/baloo-2-latin-ext-800-normal.woff2": {
+          "path": "assets/fonts/baloo-2-latin-ext-800-normal.woff2",
+          "bytes": 15068
+        },
+        "/assets/fonts/be-vietnam-pro-latin-500-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-500-normal.woff2",
+          "bytes": 21892
+        },
+        "/assets/fonts/be-vietnam-pro-vietnamese-500-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-vietnamese-500-normal.woff2",
+          "bytes": 12172
+        },
+        "/assets/brand/favicon.ico": {
+          "path": "assets/brand/favicon.ico",
+          "bytes": 8947
+        },
+        "/assets_lite/lechan.glb": {
+          "path": "assets_lite/lechan.glb",
+          "bytes": 554348
+        },
+        "/assets_lite/N1_Nam.glb": {
+          "path": "assets_lite/N1_Nam.glb",
+          "bytes": 5933100
+        },
+        "/assets/facades/manifest.json": {
+          "path": "assets/facades/manifest.json",
+          "bytes": 7718
+        },
+        "/assets/facades/lite.png": {
+          "path": "assets/facades/lite.png",
+          "bytes": 638628
+        },
+        "/assets/facades/lite-mask.png": {
+          "path": "assets/facades/lite-mask.png",
+          "bytes": 27185
+        },
+        "/assets/nhahat_portrait.jpg": {
+          "path": "assets/nhahat_portrait.jpg",
+          "bytes": 77230
+        },
+        "/assets_lite/horizon/land.png": {
+          "path": "assets_lite/horizon/land.png",
+          "bytes": 2189633
+        },
+        "/assets_lite/horizon/classes.png": {
+          "path": "assets_lite/horizon/classes.png",
+          "bytes": 1133666
+        },
+        "/assets_lite/npc4_P1_l0_f0.glb": {
+          "path": "assets_lite/npc4_P1_l0_f0.glb",
+          "bytes": 1033004
+        },
+        "/assets_lite/npc4_P2_l0_f0.glb": {
+          "path": "assets_lite/npc4_P2_l0_f0.glb",
+          "bytes": 1352216
+        },
+        "/assets/uikit/activities/pins/pin-cau-ca-day-24.svg": {
+          "path": "assets/uikit/activities/pins/pin-cau-ca-day-24.svg",
+          "bytes": 444
+        },
+        "/assets/uikit/activities/pins/pin-cau-ca-day-48.svg": {
+          "path": "assets/uikit/activities/pins/pin-cau-ca-day-48.svg",
+          "bytes": 444
+        },
+        "/assets/uikit/activities/pins/pin-cau-ca-night-24.svg": {
+          "path": "assets/uikit/activities/pins/pin-cau-ca-night-24.svg",
+          "bytes": 444
+        },
+        "/assets/uikit/activities/pins/pin-cau-ca-night-48.svg": {
+          "path": "assets/uikit/activities/pins/pin-cau-ca-night-48.svg",
+          "bytes": 444
+        },
+        "/assets/fonts/noto-serif-tc-chess-900.woff2": {
+          "path": "assets/fonts/noto-serif-tc-chess-900.woff2",
+          "bytes": 3588
+        },
+        "/assets_lite/npc4_P3_l1_f0.glb": {
+          "path": "assets_lite/npc4_P3_l1_f0.glb",
+          "bytes": 558424
+        },
+        "/assets_lite/audio/ambience/ambience-street.ogg": {
+          "path": "assets_lite/audio/ambience/ambience-street.ogg",
+          "bytes": 212039
+        },
+        "/assets/fonts/saira-condensed-latin-600-normal.woff2": {
+          "path": "assets/fonts/saira-condensed-latin-600-normal.woff2",
+          "bytes": 17980
+        },
+        "/assets/brand/apple-touch.png": {
+          "path": "assets/brand/apple-touch.png",
+          "bytes": 27736
+        },
+        "/assets_lite/horizon/-2_0.bin.gz": {
+          "path": "assets_lite/horizon/-2_0.bin.gz",
+          "bytes": 123876
+        },
+        "/assets_lite/horizon/-2_-1.bin.gz": {
+          "path": "assets_lite/horizon/-2_-1.bin.gz",
+          "bytes": 82659
+        },
+        "/assets_lite/horizon/-1_1.bin.gz": {
+          "path": "assets_lite/horizon/-1_1.bin.gz",
+          "bytes": 146225
+        },
+        "/assets_lite/horizon/0_1.bin.gz": {
+          "path": "assets_lite/horizon/0_1.bin.gz",
+          "bytes": 140560
+        },
+        "/assets_lite/horizon/-1_-2.bin.gz": {
+          "path": "assets_lite/horizon/-1_-2.bin.gz",
+          "bytes": 18753
+        },
+        "/assets_lite/horizon/-2_1.bin.gz": {
+          "path": "assets_lite/horizon/-2_1.bin.gz",
+          "bytes": 275256
+        },
+        "/assets_lite/horizon/0_-2.bin.gz": {
+          "path": "assets_lite/horizon/0_-2.bin.gz",
+          "bytes": 4622
+        },
+        "/assets_lite/horizon/1_0.bin.gz": {
+          "path": "assets_lite/horizon/1_0.bin.gz",
+          "bytes": 96114
+        },
+        "/assets_lite/horizon/-2_-2.bin.gz": {
+          "path": "assets_lite/horizon/-2_-2.bin.gz",
+          "bytes": 40115
+        },
+        "/assets_lite/horizon/1_-1.bin.gz": {
+          "path": "assets_lite/horizon/1_-1.bin.gz",
+          "bytes": 131622
+        },
+        "/assets_lite/horizon/-3_0.bin.gz": {
+          "path": "assets_lite/horizon/-3_0.bin.gz",
+          "bytes": 191686
+        },
+        "/assets_lite/horizon/-3_-1.bin.gz": {
+          "path": "assets_lite/horizon/-3_-1.bin.gz",
+          "bytes": 91119
+        },
+        "/assets_lite/horizon/-1_2.bin.gz": {
+          "path": "assets_lite/horizon/-1_2.bin.gz",
+          "bytes": 223332
+        },
+        "/assets_lite/horizon/1_1.bin.gz": {
+          "path": "assets_lite/horizon/1_1.bin.gz",
+          "bytes": 184247
+        },
+        "/assets_lite/horizon/-3_1.bin.gz": {
+          "path": "assets_lite/horizon/-3_1.bin.gz",
+          "bytes": 133074
+        },
+        "/assets_lite/horizon/0_2.bin.gz": {
+          "path": "assets_lite/horizon/0_2.bin.gz",
+          "bytes": 197451
+        },
+        "/assets_lite/horizon/1_-2.bin.gz": {
+          "path": "assets_lite/horizon/1_-2.bin.gz",
+          "bytes": 42225
+        },
+        "/assets_lite/horizon/-2_2.bin.gz": {
+          "path": "assets_lite/horizon/-2_2.bin.gz",
+          "bytes": 184679
+        },
+        "/assets_lite/horizon/-3_-2.bin.gz": {
+          "path": "assets_lite/horizon/-3_-2.bin.gz",
+          "bytes": 152945
+        },
+        "/assets_lite/horizon/-1_-3.bin.gz": {
+          "path": "assets_lite/horizon/-1_-3.bin.gz",
+          "bytes": 23881
+        },
+        "/assets_lite/horizon/0_-3.bin.gz": {
+          "path": "assets_lite/horizon/0_-3.bin.gz",
+          "bytes": 31614
+        },
+        "/assets_lite/horizon/-2_-3.bin.gz": {
+          "path": "assets_lite/horizon/-2_-3.bin.gz",
+          "bytes": 39286
+        },
+        "/assets_lite/horizon/2_0.bin.gz": {
+          "path": "assets_lite/horizon/2_0.bin.gz",
+          "bytes": 153731
+        },
+        "/assets_lite/horizon/2_-1.bin.gz": {
+          "path": "assets_lite/horizon/2_-1.bin.gz",
+          "bytes": 185910
+        },
+        "/assets/fonts/saira-condensed-latin-ext-600-normal.woff2": {
+          "path": "assets/fonts/saira-condensed-latin-ext-600-normal.woff2",
+          "bytes": 14736
+        }
+      }
+    },
+    {
+      "name": "locked-b-t1",
+      "complete": true,
+      "compileClean": true,
+      "revision": "186",
+      "tier": 1,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "toolSHA256": "17694ddabcd938d3b05b281b8789047388a8849a9174ba3c7f8365dc518455ea",
+      "views": 2,
+      "pageerrors": 0,
+      "consoleErrors": 0,
+      "httpErrors": [],
+      "requestFailures": [
+        {
+          "url": "http://127.0.0.1:8178/assets_lite/lechan.glb",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets_lite/N1_Nam.glb",
+          "error": "net::ERR_ABORTED"
+        }
+      ],
+      "finalAssetErrors": [],
+      "servedAssets": {
+        "/assets/brand/mark-128.webp": {
+          "path": "assets/brand/mark-128.webp",
+          "bytes": 20362
+        },
+        "/assets/fonts/be-vietnam-pro-latin-400-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-400-normal.woff2",
+          "bytes": 21168
+        },
+        "/assets/fonts/be-vietnam-pro-vietnamese-400-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-vietnamese-400-normal.woff2",
+          "bytes": 11532
+        },
+        "/assets/brand/ui3-out/hero-day.webp": {
+          "path": "assets/brand/ui3-out/hero-day.webp",
+          "bytes": 338184
+        },
+        "/assets/ui3/icons.svg": {
+          "path": "assets/ui3/icons.svg",
+          "bytes": 48821
+        },
+        "/assets/fonts/baloo-2-latin-800-normal.woff2": {
+          "path": "assets/fonts/baloo-2-latin-800-normal.woff2",
+          "bytes": 18632
+        },
+        "/assets/fonts/be-vietnam-pro-latin-700-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-700-normal.woff2",
+          "bytes": 22152
+        },
+        "/assets/fonts/saira-condensed-latin-700-normal.woff2": {
+          "path": "assets/fonts/saira-condensed-latin-700-normal.woff2",
+          "bytes": 17808
+        },
+        "/assets/fonts/baloo-2-latin-700-normal.woff2": {
+          "path": "assets/fonts/baloo-2-latin-700-normal.woff2",
+          "bytes": 19436
+        },
+        "/assets/fonts/be-vietnam-pro-latin-600-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-600-normal.woff2",
+          "bytes": 22032
+        },
+        "/assets/fonts/baloo-2-vietnamese-800-normal.woff2": {
+          "path": "assets/fonts/baloo-2-vietnamese-800-normal.woff2",
+          "bytes": 4796
+        },
+        "/assets/fonts/be-vietnam-pro-latin-ext-400-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-ext-400-normal.woff2",
+          "bytes": 13056
+        },
+        "/assets/fonts/saira-condensed-vietnamese-700-normal.woff2": {
+          "path": "assets/fonts/saira-condensed-vietnamese-700-normal.woff2",
+          "bytes": 6892
+        },
+        "/assets/fonts/be-vietnam-pro-vietnamese-700-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-vietnamese-700-normal.woff2",
+          "bytes": 12468
+        },
+        "/assets/fonts/baloo-2-vietnamese-700-normal.woff2": {
+          "path": "assets/fonts/baloo-2-vietnamese-700-normal.woff2",
+          "bytes": 5412
+        },
+        "/assets/fonts/baloo-2-latin-ext-700-normal.woff2": {
+          "path": "assets/fonts/baloo-2-latin-ext-700-normal.woff2",
+          "bytes": 16036
+        },
+        "/assets/fonts/be-vietnam-pro-latin-ext-700-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-ext-700-normal.woff2",
+          "bytes": 13852
+        },
+        "/assets/fonts/be-vietnam-pro-latin-ext-600-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-ext-600-normal.woff2",
+          "bytes": 13608
+        },
+        "/assets/fonts/be-vietnam-pro-vietnamese-600-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-vietnamese-600-normal.woff2",
+          "bytes": 12176
+        },
+        "/assets/fonts/baloo-2-latin-ext-800-normal.woff2": {
+          "path": "assets/fonts/baloo-2-latin-ext-800-normal.woff2",
+          "bytes": 15068
+        },
+        "/assets/fonts/be-vietnam-pro-latin-500-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-500-normal.woff2",
+          "bytes": 21892
+        },
+        "/assets/fonts/be-vietnam-pro-vietnamese-500-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-vietnamese-500-normal.woff2",
+          "bytes": 12172
+        },
+        "/assets/brand/favicon.ico": {
+          "path": "assets/brand/favicon.ico",
+          "bytes": 8947
+        },
+        "/assets_lite/lechan.glb": {
+          "path": "assets_lite/lechan.glb",
+          "bytes": 554348
+        },
+        "/assets_lite/N1_Nam.glb": {
+          "path": "assets_lite/N1_Nam.glb",
+          "bytes": 5933100
+        },
+        "/assets/facades/manifest.json": {
+          "path": "assets/facades/manifest.json",
+          "bytes": 7718
+        },
+        "/assets/facades/lite.png": {
+          "path": "assets/facades/lite.png",
+          "bytes": 638628
+        },
+        "/assets/facades/lite-mask.png": {
+          "path": "assets/facades/lite-mask.png",
+          "bytes": 27185
+        },
+        "/assets/nhahat_portrait.jpg": {
+          "path": "assets/nhahat_portrait.jpg",
+          "bytes": 77230
+        },
+        "/assets_lite/horizon/land.png": {
+          "path": "assets_lite/horizon/land.png",
+          "bytes": 2189633
+        },
+        "/assets_lite/horizon/classes.png": {
+          "path": "assets_lite/horizon/classes.png",
+          "bytes": 1133666
+        },
+        "/assets_lite/npc4_P1_l0_f0.glb": {
+          "path": "assets_lite/npc4_P1_l0_f0.glb",
+          "bytes": 1033004
+        },
+        "/assets_lite/npc4_P2_l0_f0.glb": {
+          "path": "assets_lite/npc4_P2_l0_f0.glb",
+          "bytes": 1352216
+        },
+        "/assets/uikit/activities/pins/pin-cau-ca-day-24.svg": {
+          "path": "assets/uikit/activities/pins/pin-cau-ca-day-24.svg",
+          "bytes": 444
+        },
+        "/assets/uikit/activities/pins/pin-cau-ca-day-48.svg": {
+          "path": "assets/uikit/activities/pins/pin-cau-ca-day-48.svg",
+          "bytes": 444
+        },
+        "/assets/uikit/activities/pins/pin-cau-ca-night-24.svg": {
+          "path": "assets/uikit/activities/pins/pin-cau-ca-night-24.svg",
+          "bytes": 444
+        },
+        "/assets/uikit/activities/pins/pin-cau-ca-night-48.svg": {
+          "path": "assets/uikit/activities/pins/pin-cau-ca-night-48.svg",
+          "bytes": 444
+        },
+        "/assets/fonts/noto-serif-tc-chess-900.woff2": {
+          "path": "assets/fonts/noto-serif-tc-chess-900.woff2",
+          "bytes": 3588
+        },
+        "/assets_lite/npc4_P2_l0_f1.glb": {
+          "path": "assets_lite/npc4_P2_l0_f1.glb",
+          "bytes": 1352216
+        },
+        "/assets/fonts/saira-condensed-latin-600-normal.woff2": {
+          "path": "assets/fonts/saira-condensed-latin-600-normal.woff2",
+          "bytes": 17980
+        },
+        "/assets_lite/audio/ambience/ambience-street.ogg": {
+          "path": "assets_lite/audio/ambience/ambience-street.ogg",
+          "bytes": 212039
+        },
+        "/assets/brand/apple-touch.png": {
+          "path": "assets/brand/apple-touch.png",
+          "bytes": 27736
+        },
+        "/assets_lite/npc4_P3_l1_f0.glb": {
+          "path": "assets_lite/npc4_P3_l1_f0.glb",
+          "bytes": 558424
+        },
+        "/assets_lite/horizon/0_1.bin.gz": {
+          "path": "assets_lite/horizon/0_1.bin.gz",
+          "bytes": 140560
+        },
+        "/assets_lite/horizon/-1_1.bin.gz": {
+          "path": "assets_lite/horizon/-1_1.bin.gz",
+          "bytes": 146225
+        },
+        "/assets_lite/horizon/1_0.bin.gz": {
+          "path": "assets_lite/horizon/1_0.bin.gz",
+          "bytes": 96114
+        },
+        "/assets_lite/horizon/-2_0.bin.gz": {
+          "path": "assets_lite/horizon/-2_0.bin.gz",
+          "bytes": 123876
+        },
+        "/assets_lite/horizon/1_-1.bin.gz": {
+          "path": "assets_lite/horizon/1_-1.bin.gz",
+          "bytes": 131622
+        },
+        "/assets_lite/horizon/-2_-1.bin.gz": {
+          "path": "assets_lite/horizon/-2_-1.bin.gz",
+          "bytes": 82659
+        },
+        "/assets_lite/horizon/0_-2.bin.gz": {
+          "path": "assets_lite/horizon/0_-2.bin.gz",
+          "bytes": 4622
+        },
+        "/assets_lite/horizon/-1_-2.bin.gz": {
+          "path": "assets_lite/horizon/-1_-2.bin.gz",
+          "bytes": 18753
+        },
+        "/assets_lite/horizon/1_1.bin.gz": {
+          "path": "assets_lite/horizon/1_1.bin.gz",
+          "bytes": 184247
+        },
+        "/assets_lite/horizon/-2_1.bin.gz": {
+          "path": "assets_lite/horizon/-2_1.bin.gz",
+          "bytes": 275256
+        },
+        "/assets_lite/horizon/1_-2.bin.gz": {
+          "path": "assets_lite/horizon/1_-2.bin.gz",
+          "bytes": 42225
+        },
+        "/assets_lite/horizon/-2_-2.bin.gz": {
+          "path": "assets_lite/horizon/-2_-2.bin.gz",
+          "bytes": 40115
+        },
+        "/assets_lite/horizon/0_2.bin.gz": {
+          "path": "assets_lite/horizon/0_2.bin.gz",
+          "bytes": 197451
+        },
+        "/assets_lite/horizon/-1_2.bin.gz": {
+          "path": "assets_lite/horizon/-1_2.bin.gz",
+          "bytes": 223332
+        },
+        "/assets_lite/horizon/2_0.bin.gz": {
+          "path": "assets_lite/horizon/2_0.bin.gz",
+          "bytes": 153731
+        },
+        "/assets_lite/horizon/-3_0.bin.gz": {
+          "path": "assets_lite/horizon/-3_0.bin.gz",
+          "bytes": 191686
+        },
+        "/assets_lite/horizon/2_-1.bin.gz": {
+          "path": "assets_lite/horizon/2_-1.bin.gz",
+          "bytes": 185910
+        },
+        "/assets_lite/horizon/-3_-1.bin.gz": {
+          "path": "assets_lite/horizon/-3_-1.bin.gz",
+          "bytes": 91119
+        },
+        "/assets_lite/horizon/0_-3.bin.gz": {
+          "path": "assets_lite/horizon/0_-3.bin.gz",
+          "bytes": 31614
+        },
+        "/assets_lite/horizon/-1_-3.bin.gz": {
+          "path": "assets_lite/horizon/-1_-3.bin.gz",
+          "bytes": 23881
+        },
+        "/assets_lite/horizon/1_2.bin.gz": {
+          "path": "assets_lite/horizon/1_2.bin.gz",
+          "bytes": 188240
+        },
+        "/assets_lite/horizon/-2_2.bin.gz": {
+          "path": "assets_lite/horizon/-2_2.bin.gz",
+          "bytes": 184679
+        },
+        "/assets_lite/horizon/2_1.bin.gz": {
+          "path": "assets_lite/horizon/2_1.bin.gz",
+          "bytes": 152652
+        },
+        "/assets_lite/horizon/-3_1.bin.gz": {
+          "path": "assets_lite/horizon/-3_1.bin.gz",
+          "bytes": 133074
+        },
+        "/assets/fonts/saira-condensed-latin-ext-600-normal.woff2": {
+          "path": "assets/fonts/saira-condensed-latin-ext-600-normal.woff2",
+          "bytes": 14736
+        },
+        "/assets_lite/horizon/-3_-2.bin.gz": {
+          "path": "assets_lite/horizon/-3_-2.bin.gz",
+          "bytes": 152945
+        },
+        "/assets_lite/horizon/-2_-3.bin.gz": {
+          "path": "assets_lite/horizon/-2_-3.bin.gz",
+          "bytes": 39286
+        }
+      }
+    },
+    {
+      "name": "locked-a-t3",
+      "complete": true,
+      "compileClean": true,
+      "revision": "186",
+      "tier": 3,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "toolSHA256": "17694ddabcd938d3b05b281b8789047388a8849a9174ba3c7f8365dc518455ea",
+      "views": 2,
+      "pageerrors": 0,
+      "consoleErrors": 10,
+      "httpErrors": [
+        {
+          "url": "http://127.0.0.1:8178/assets/n2s/N1_body_male.glb",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/horizon/land.png?v=6fc748d06e09e28d3bfd5fd3ca66cc2aaec644ae",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/horizon/land.png?v=6fc748d06e09e28d3bfd5fd3ca66cc2aaec644ae",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/audio/ambience/ambience-street.ogg?v=f3bcfce565dd95d99d62a9ca0d1edff65f5939f4c9dd6499777e59945a902d9b",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/audio/ambience/ambience-street.ogg?v=f3bcfce565dd95d99d62a9ca0d1edff65f5939f4c9dd6499777e59945a902d9b",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/horizon/land.png?v=6fc748d06e09e28d3bfd5fd3ca66cc2aaec644ae",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/audio/voice/hp_voice_073.ogg?v=b6fb4b21cdd3f09ba06671047892573c4f96d8200278e719c6e8f6728cfab0c9",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/audio/voice/hp_voice_073.ogg?v=b6fb4b21cdd3f09ba06671047892573c4f96d8200278e719c6e8f6728cfab0c9",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/audio/ambience/ambience-street.ogg?v=f3bcfce565dd95d99d62a9ca0d1edff65f5939f4c9dd6499777e59945a902d9b",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/audio/ambience/ambience-street.ogg?v=f3bcfce565dd95d99d62a9ca0d1edff65f5939f4c9dd6499777e59945a902d9b",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/audio/sfx/sfx-impact-car.ogg?v=559c17c1a29889776de88f8da6f4b777a7dd41caec055f3c0ae07da75b2290b9",
+          "status": 404
+        }
+      ],
+      "requestFailures": [
+        {
+          "url": "http://127.0.0.1:8178/assets/n2s/N1_body_male.glb",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/N1_Nam.glb",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/audio/ambience/ambience-street.ogg?v=f3bcfce565dd95d99d62a9ca0d1edff65f5939f4c9dd6499777e59945a902d9b",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/audio/ambience/ambience-street.ogg?v=f3bcfce565dd95d99d62a9ca0d1edff65f5939f4c9dd6499777e59945a902d9b",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets_lite/lechan.glb",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/audio/voice/hp_voice_073.ogg?v=b6fb4b21cdd3f09ba06671047892573c4f96d8200278e719c6e8f6728cfab0c9",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/audio/voice/hp_voice_073.ogg?v=b6fb4b21cdd3f09ba06671047892573c4f96d8200278e719c6e8f6728cfab0c9",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/audio/ambience/ambience-street.ogg?v=f3bcfce565dd95d99d62a9ca0d1edff65f5939f4c9dd6499777e59945a902d9b",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/audio/ambience/ambience-street.ogg?v=f3bcfce565dd95d99d62a9ca0d1edff65f5939f4c9dd6499777e59945a902d9b",
+          "error": "net::ERR_ABORTED"
+        }
+      ],
+      "finalAssetErrors": [
+        {
+          "url": "assets/n2s/N1_body_male.glb",
+          "started": 1793909124970,
+          "done": 1793909125014,
+          "bytes": 0,
+          "error": "HTTP 404"
+        }
+      ],
+      "servedAssets": {
+        "/assets/brand/mark-128.webp": {
+          "path": "assets/brand/mark-128.webp",
+          "bytes": 20362
+        },
+        "/assets/fonts/be-vietnam-pro-latin-400-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-400-normal.woff2",
+          "bytes": 21168
+        },
+        "/assets/fonts/be-vietnam-pro-vietnamese-400-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-vietnamese-400-normal.woff2",
+          "bytes": 11532
+        },
+        "/assets/brand/ui3-out/hero-day.webp": {
+          "path": "assets/brand/ui3-out/hero-day.webp",
+          "bytes": 338184
+        },
+        "/assets/ui3/icons.svg": {
+          "path": "assets/ui3/icons.svg",
+          "bytes": 48821
+        },
+        "/assets/fonts/baloo-2-latin-800-normal.woff2": {
+          "path": "assets/fonts/baloo-2-latin-800-normal.woff2",
+          "bytes": 18632
+        },
+        "/assets/fonts/be-vietnam-pro-latin-700-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-700-normal.woff2",
+          "bytes": 22152
+        },
+        "/assets/fonts/saira-condensed-latin-700-normal.woff2": {
+          "path": "assets/fonts/saira-condensed-latin-700-normal.woff2",
+          "bytes": 17808
+        },
+        "/assets/fonts/baloo-2-latin-700-normal.woff2": {
+          "path": "assets/fonts/baloo-2-latin-700-normal.woff2",
+          "bytes": 19436
+        },
+        "/assets/fonts/be-vietnam-pro-latin-600-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-600-normal.woff2",
+          "bytes": 22032
+        },
+        "/assets/fonts/baloo-2-vietnamese-800-normal.woff2": {
+          "path": "assets/fonts/baloo-2-vietnamese-800-normal.woff2",
+          "bytes": 4796
+        },
+        "/assets/fonts/be-vietnam-pro-latin-ext-400-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-ext-400-normal.woff2",
+          "bytes": 13056
+        },
+        "/assets/fonts/saira-condensed-vietnamese-700-normal.woff2": {
+          "path": "assets/fonts/saira-condensed-vietnamese-700-normal.woff2",
+          "bytes": 6892
+        },
+        "/assets/fonts/be-vietnam-pro-vietnamese-700-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-vietnamese-700-normal.woff2",
+          "bytes": 12468
+        },
+        "/assets/fonts/baloo-2-vietnamese-700-normal.woff2": {
+          "path": "assets/fonts/baloo-2-vietnamese-700-normal.woff2",
+          "bytes": 5412
+        },
+        "/assets/fonts/baloo-2-latin-ext-700-normal.woff2": {
+          "path": "assets/fonts/baloo-2-latin-ext-700-normal.woff2",
+          "bytes": 16036
+        },
+        "/assets/fonts/be-vietnam-pro-latin-ext-700-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-ext-700-normal.woff2",
+          "bytes": 13852
+        },
+        "/assets/fonts/be-vietnam-pro-latin-ext-600-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-ext-600-normal.woff2",
+          "bytes": 13608
+        },
+        "/assets/fonts/be-vietnam-pro-vietnamese-600-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-vietnamese-600-normal.woff2",
+          "bytes": 12176
+        },
+        "/assets/fonts/baloo-2-latin-ext-800-normal.woff2": {
+          "path": "assets/fonts/baloo-2-latin-ext-800-normal.woff2",
+          "bytes": 15068
+        },
+        "/assets/fonts/be-vietnam-pro-latin-500-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-500-normal.woff2",
+          "bytes": 21892
+        },
+        "/assets/fonts/be-vietnam-pro-vietnamese-500-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-vietnamese-500-normal.woff2",
+          "bytes": 12172
+        },
+        "/assets/brand/favicon.ico": {
+          "path": "assets/brand/favicon.ico",
+          "bytes": 8947
+        },
+        "/assets/lechan.glb": {
+          "path": "assets_lite/lechan.glb",
+          "bytes": 554348
+        },
+        "/assets/N1_Nam.glb": {
+          "path": "assets_lite/N1_Nam.glb",
+          "bytes": 5933100
+        },
+        "/assets/facades/manifest.json": {
+          "path": "assets/facades/manifest.json",
+          "bytes": 7718
+        },
+        "/assets/facades/full.png": {
+          "path": "assets/facades/full.png",
+          "bytes": 2091104
+        },
+        "/assets/facades/full-mask.png": {
+          "path": "assets/facades/full-mask.png",
+          "bytes": 77833
+        },
+        "/assets/nhahat_portrait.jpg": {
+          "path": "assets/nhahat_portrait.jpg",
+          "bytes": 77230
+        },
+        "/assets_lite/npc4_P1_l0_f0.glb": {
+          "path": "assets_lite/npc4_P1_l0_f0.glb",
+          "bytes": 1033004
+        },
+        "/assets_lite/npc4_P2_l0_f0.glb": {
+          "path": "assets_lite/npc4_P2_l0_f0.glb",
+          "bytes": 1352216
+        },
+        "/assets/uikit/activities/pins/pin-cau-ca-day-24.svg": {
+          "path": "assets/uikit/activities/pins/pin-cau-ca-day-24.svg",
+          "bytes": 444
+        },
+        "/assets/uikit/activities/pins/pin-cau-ca-day-48.svg": {
+          "path": "assets/uikit/activities/pins/pin-cau-ca-day-48.svg",
+          "bytes": 444
+        },
+        "/assets/uikit/activities/pins/pin-cau-ca-night-24.svg": {
+          "path": "assets/uikit/activities/pins/pin-cau-ca-night-24.svg",
+          "bytes": 444
+        },
+        "/assets/uikit/activities/pins/pin-cau-ca-night-48.svg": {
+          "path": "assets/uikit/activities/pins/pin-cau-ca-night-48.svg",
+          "bytes": 444
+        },
+        "/assets/fonts/noto-serif-tc-chess-900.woff2": {
+          "path": "assets/fonts/noto-serif-tc-chess-900.woff2",
+          "bytes": 3588
+        },
+        "/assets/fonts/saira-condensed-latin-600-normal.woff2": {
+          "path": "assets/fonts/saira-condensed-latin-600-normal.woff2",
+          "bytes": 17980
+        },
+        "/assets/brand/apple-touch.png": {
+          "path": "assets/brand/apple-touch.png",
+          "bytes": 27736
+        },
+        "/assets_lite/npc4_P2_l1_f0.glb": {
+          "path": "assets_lite/npc4_P2_l1_f0.glb",
+          "bytes": 759568
+        },
+        "/assets_lite/lechan.glb": {
+          "path": "assets_lite/lechan.glb",
+          "bytes": 554348
+        },
+        "/assets_lite/npc4_P4_l0_f0.glb": {
+          "path": "assets_lite/npc4_P4_l0_f0.glb",
+          "bytes": 1054676
+        },
+        "/assets_lite/npc4_P6_l0_f0.glb": {
+          "path": "assets_lite/npc4_P6_l0_f0.glb",
+          "bytes": 1171408
+        },
+        "/assets/fonts/saira-condensed-latin-ext-600-normal.woff2": {
+          "path": "assets/fonts/saira-condensed-latin-ext-600-normal.woff2",
+          "bytes": 14736
+        },
+        "/assets_lite/npc4_P3_l0_f0.glb": {
+          "path": "assets_lite/npc4_P3_l0_f0.glb",
+          "bytes": 1129164
+        }
+      }
+    },
+    {
+      "name": "locked-b-t3",
+      "complete": true,
+      "compileClean": true,
+      "revision": "186",
+      "tier": 3,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "toolSHA256": "17694ddabcd938d3b05b281b8789047388a8849a9174ba3c7f8365dc518455ea",
+      "views": 2,
+      "pageerrors": 0,
+      "consoleErrors": 10,
+      "httpErrors": [
+        {
+          "url": "http://127.0.0.1:8178/assets/n2s/N1_body_male.glb",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/horizon/land.png?v=6fc748d06e09e28d3bfd5fd3ca66cc2aaec644ae",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/horizon/land.png?v=6fc748d06e09e28d3bfd5fd3ca66cc2aaec644ae",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/audio/ambience/ambience-street.ogg?v=f3bcfce565dd95d99d62a9ca0d1edff65f5939f4c9dd6499777e59945a902d9b",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/audio/ambience/ambience-street.ogg?v=f3bcfce565dd95d99d62a9ca0d1edff65f5939f4c9dd6499777e59945a902d9b",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/horizon/land.png?v=6fc748d06e09e28d3bfd5fd3ca66cc2aaec644ae",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/audio/voice/hp_voice_069.ogg?v=1c4c6e6031cd72fa18052ac53f5e80d28cd40974a8644c672724fdcaf904515d",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/audio/voice/hp_voice_069.ogg?v=1c4c6e6031cd72fa18052ac53f5e80d28cd40974a8644c672724fdcaf904515d",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/audio/ambience/ambience-street.ogg?v=f3bcfce565dd95d99d62a9ca0d1edff65f5939f4c9dd6499777e59945a902d9b",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/audio/ambience/ambience-street.ogg?v=f3bcfce565dd95d99d62a9ca0d1edff65f5939f4c9dd6499777e59945a902d9b",
+          "status": 404
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/audio/sfx/sfx-impact-car.ogg?v=559c17c1a29889776de88f8da6f4b777a7dd41caec055f3c0ae07da75b2290b9",
+          "status": 404
+        }
+      ],
+      "requestFailures": [
+        {
+          "url": "http://127.0.0.1:8178/assets/n2s/N1_body_male.glb",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/lechan.glb",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/audio/ambience/ambience-street.ogg?v=f3bcfce565dd95d99d62a9ca0d1edff65f5939f4c9dd6499777e59945a902d9b",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/audio/ambience/ambience-street.ogg?v=f3bcfce565dd95d99d62a9ca0d1edff65f5939f4c9dd6499777e59945a902d9b",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/audio/voice/hp_voice_069.ogg?v=1c4c6e6031cd72fa18052ac53f5e80d28cd40974a8644c672724fdcaf904515d",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/audio/voice/hp_voice_069.ogg?v=1c4c6e6031cd72fa18052ac53f5e80d28cd40974a8644c672724fdcaf904515d",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/audio/ambience/ambience-street.ogg?v=f3bcfce565dd95d99d62a9ca0d1edff65f5939f4c9dd6499777e59945a902d9b",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets/audio/ambience/ambience-street.ogg?v=f3bcfce565dd95d99d62a9ca0d1edff65f5939f4c9dd6499777e59945a902d9b",
+          "error": "net::ERR_ABORTED"
+        }
+      ],
+      "finalAssetErrors": [
+        {
+          "url": "assets/n2s/N1_body_male.glb",
+          "started": 1793909299013,
+          "done": 1793909299022,
+          "bytes": 0,
+          "error": "HTTP 404"
+        }
+      ],
+      "servedAssets": {
+        "/assets/brand/mark-128.webp": {
+          "path": "assets/brand/mark-128.webp",
+          "bytes": 20362
+        },
+        "/assets/fonts/be-vietnam-pro-latin-400-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-400-normal.woff2",
+          "bytes": 21168
+        },
+        "/assets/fonts/be-vietnam-pro-vietnamese-400-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-vietnamese-400-normal.woff2",
+          "bytes": 11532
+        },
+        "/assets/brand/ui3-out/hero-day.webp": {
+          "path": "assets/brand/ui3-out/hero-day.webp",
+          "bytes": 338184
+        },
+        "/assets/ui3/icons.svg": {
+          "path": "assets/ui3/icons.svg",
+          "bytes": 48821
+        },
+        "/assets/fonts/baloo-2-latin-800-normal.woff2": {
+          "path": "assets/fonts/baloo-2-latin-800-normal.woff2",
+          "bytes": 18632
+        },
+        "/assets/fonts/be-vietnam-pro-latin-700-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-700-normal.woff2",
+          "bytes": 22152
+        },
+        "/assets/fonts/saira-condensed-latin-700-normal.woff2": {
+          "path": "assets/fonts/saira-condensed-latin-700-normal.woff2",
+          "bytes": 17808
+        },
+        "/assets/fonts/baloo-2-latin-700-normal.woff2": {
+          "path": "assets/fonts/baloo-2-latin-700-normal.woff2",
+          "bytes": 19436
+        },
+        "/assets/fonts/be-vietnam-pro-latin-600-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-600-normal.woff2",
+          "bytes": 22032
+        },
+        "/assets/fonts/baloo-2-vietnamese-800-normal.woff2": {
+          "path": "assets/fonts/baloo-2-vietnamese-800-normal.woff2",
+          "bytes": 4796
+        },
+        "/assets/fonts/be-vietnam-pro-latin-ext-400-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-ext-400-normal.woff2",
+          "bytes": 13056
+        },
+        "/assets/fonts/saira-condensed-vietnamese-700-normal.woff2": {
+          "path": "assets/fonts/saira-condensed-vietnamese-700-normal.woff2",
+          "bytes": 6892
+        },
+        "/assets/fonts/be-vietnam-pro-vietnamese-700-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-vietnamese-700-normal.woff2",
+          "bytes": 12468
+        },
+        "/assets/fonts/baloo-2-vietnamese-700-normal.woff2": {
+          "path": "assets/fonts/baloo-2-vietnamese-700-normal.woff2",
+          "bytes": 5412
+        },
+        "/assets/fonts/baloo-2-latin-ext-700-normal.woff2": {
+          "path": "assets/fonts/baloo-2-latin-ext-700-normal.woff2",
+          "bytes": 16036
+        },
+        "/assets/fonts/be-vietnam-pro-latin-ext-700-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-ext-700-normal.woff2",
+          "bytes": 13852
+        },
+        "/assets/fonts/be-vietnam-pro-latin-ext-600-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-ext-600-normal.woff2",
+          "bytes": 13608
+        },
+        "/assets/fonts/be-vietnam-pro-vietnamese-600-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-vietnamese-600-normal.woff2",
+          "bytes": 12176
+        },
+        "/assets/fonts/baloo-2-latin-ext-800-normal.woff2": {
+          "path": "assets/fonts/baloo-2-latin-ext-800-normal.woff2",
+          "bytes": 15068
+        },
+        "/assets/fonts/be-vietnam-pro-latin-500-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-500-normal.woff2",
+          "bytes": 21892
+        },
+        "/assets/fonts/be-vietnam-pro-vietnamese-500-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-vietnamese-500-normal.woff2",
+          "bytes": 12172
+        },
+        "/assets/brand/favicon.ico": {
+          "path": "assets/brand/favicon.ico",
+          "bytes": 8947
+        },
+        "/assets/lechan.glb": {
+          "path": "assets_lite/lechan.glb",
+          "bytes": 554348
+        },
+        "/assets/N1_Nam.glb": {
+          "path": "assets_lite/N1_Nam.glb",
+          "bytes": 5933100
+        },
+        "/assets/facades/manifest.json": {
+          "path": "assets/facades/manifest.json",
+          "bytes": 7718
+        },
+        "/assets/facades/full.png": {
+          "path": "assets/facades/full.png",
+          "bytes": 2091104
+        },
+        "/assets/facades/full-mask.png": {
+          "path": "assets/facades/full-mask.png",
+          "bytes": 77833
+        },
+        "/assets/nhahat_portrait.jpg": {
+          "path": "assets/nhahat_portrait.jpg",
+          "bytes": 77230
+        },
+        "/assets_lite/npc4_P1_l0_f0.glb": {
+          "path": "assets_lite/npc4_P1_l0_f0.glb",
+          "bytes": 1033004
+        },
+        "/assets_lite/npc4_P2_l0_f0.glb": {
+          "path": "assets_lite/npc4_P2_l0_f0.glb",
+          "bytes": 1352216
+        },
+        "/assets/uikit/activities/pins/pin-cau-ca-day-24.svg": {
+          "path": "assets/uikit/activities/pins/pin-cau-ca-day-24.svg",
+          "bytes": 444
+        },
+        "/assets/uikit/activities/pins/pin-cau-ca-day-48.svg": {
+          "path": "assets/uikit/activities/pins/pin-cau-ca-day-48.svg",
+          "bytes": 444
+        },
+        "/assets/uikit/activities/pins/pin-cau-ca-night-24.svg": {
+          "path": "assets/uikit/activities/pins/pin-cau-ca-night-24.svg",
+          "bytes": 444
+        },
+        "/assets/uikit/activities/pins/pin-cau-ca-night-48.svg": {
+          "path": "assets/uikit/activities/pins/pin-cau-ca-night-48.svg",
+          "bytes": 444
+        },
+        "/assets/fonts/noto-serif-tc-chess-900.woff2": {
+          "path": "assets/fonts/noto-serif-tc-chess-900.woff2",
+          "bytes": 3588
+        },
+        "/assets/fonts/saira-condensed-latin-600-normal.woff2": {
+          "path": "assets/fonts/saira-condensed-latin-600-normal.woff2",
+          "bytes": 17980
+        },
+        "/assets/brand/apple-touch.png": {
+          "path": "assets/brand/apple-touch.png",
+          "bytes": 27736
+        },
+        "/assets_lite/npc4_P2_l1_f0.glb": {
+          "path": "assets_lite/npc4_P2_l1_f0.glb",
+          "bytes": 759568
+        },
+        "/assets_lite/lechan.glb": {
+          "path": "assets_lite/lechan.glb",
+          "bytes": 554348
+        },
+        "/assets_lite/npc4_P4_l0_f0.glb": {
+          "path": "assets_lite/npc4_P4_l0_f0.glb",
+          "bytes": 1054676
+        },
+        "/assets_lite/npc4_P6_l0_f0.glb": {
+          "path": "assets_lite/npc4_P6_l0_f0.glb",
+          "bytes": 1171408
+        },
+        "/assets/fonts/saira-condensed-latin-ext-600-normal.woff2": {
+          "path": "assets/fonts/saira-condensed-latin-ext-600-normal.woff2",
+          "bytes": 14736
+        },
+        "/assets_lite/npc4_P3_l0_f0.glb": {
+          "path": "assets_lite/npc4_P3_l0_f0.glb",
+          "bytes": 1129164
+        }
+      }
+    },
+    {
+      "name": "phone-a-t1",
+      "complete": true,
+      "compileClean": true,
+      "revision": "186",
+      "tier": 1,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "toolSHA256": "17694ddabcd938d3b05b281b8789047388a8849a9174ba3c7f8365dc518455ea",
+      "views": 1,
+      "pageerrors": 0,
+      "consoleErrors": 0,
+      "httpErrors": [],
+      "requestFailures": [
+        {
+          "url": "http://127.0.0.1:8178/assets_lite/N1_Nam.glb",
+          "error": "net::ERR_ABORTED"
+        }
+      ],
+      "finalAssetErrors": [],
+      "servedAssets": {
+        "/assets/brand/mark-128.webp": {
+          "path": "assets/brand/mark-128.webp",
+          "bytes": 20362
+        },
+        "/assets/fonts/be-vietnam-pro-latin-400-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-400-normal.woff2",
+          "bytes": 21168
+        },
+        "/assets/fonts/be-vietnam-pro-vietnamese-400-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-vietnamese-400-normal.woff2",
+          "bytes": 11532
+        },
+        "/assets/brand/ui3-out/hero-day.webp": {
+          "path": "assets/brand/ui3-out/hero-day.webp",
+          "bytes": 338184
+        },
+        "/assets/ui3/icons.svg": {
+          "path": "assets/ui3/icons.svg",
+          "bytes": 48821
+        },
+        "/assets/fonts/baloo-2-latin-800-normal.woff2": {
+          "path": "assets/fonts/baloo-2-latin-800-normal.woff2",
+          "bytes": 18632
+        },
+        "/assets/fonts/be-vietnam-pro-latin-600-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-600-normal.woff2",
+          "bytes": 22032
+        },
+        "/assets/fonts/be-vietnam-pro-latin-700-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-700-normal.woff2",
+          "bytes": 22152
+        },
+        "/assets/fonts/be-vietnam-pro-latin-ext-400-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-ext-400-normal.woff2",
+          "bytes": 13056
+        },
+        "/assets/fonts/baloo-2-latin-700-normal.woff2": {
+          "path": "assets/fonts/baloo-2-latin-700-normal.woff2",
+          "bytes": 19436
+        },
+        "/assets/fonts/saira-condensed-latin-700-normal.woff2": {
+          "path": "assets/fonts/saira-condensed-latin-700-normal.woff2",
+          "bytes": 17808
+        },
+        "/assets/fonts/baloo-2-vietnamese-800-normal.woff2": {
+          "path": "assets/fonts/baloo-2-vietnamese-800-normal.woff2",
+          "bytes": 4796
+        },
+        "/assets/fonts/be-vietnam-pro-vietnamese-600-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-vietnamese-600-normal.woff2",
+          "bytes": 12176
+        },
+        "/assets/fonts/be-vietnam-pro-latin-ext-600-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-ext-600-normal.woff2",
+          "bytes": 13608
+        },
+        "/assets/fonts/be-vietnam-pro-vietnamese-700-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-vietnamese-700-normal.woff2",
+          "bytes": 12468
+        },
+        "/assets/fonts/baloo-2-vietnamese-700-normal.woff2": {
+          "path": "assets/fonts/baloo-2-vietnamese-700-normal.woff2",
+          "bytes": 5412
+        },
+        "/assets/fonts/baloo-2-latin-ext-700-normal.woff2": {
+          "path": "assets/fonts/baloo-2-latin-ext-700-normal.woff2",
+          "bytes": 16036
+        },
+        "/assets/fonts/be-vietnam-pro-latin-ext-700-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-ext-700-normal.woff2",
+          "bytes": 13852
+        },
+        "/assets/fonts/baloo-2-latin-ext-800-normal.woff2": {
+          "path": "assets/fonts/baloo-2-latin-ext-800-normal.woff2",
+          "bytes": 15068
+        },
+        "/assets/fonts/be-vietnam-pro-latin-500-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-500-normal.woff2",
+          "bytes": 21892
+        },
+        "/assets/fonts/be-vietnam-pro-vietnamese-500-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-vietnamese-500-normal.woff2",
+          "bytes": 12172
+        },
+        "/assets/brand/favicon.ico": {
+          "path": "assets/brand/favicon.ico",
+          "bytes": 8947
+        },
+        "/assets_lite/lechan.glb": {
+          "path": "assets_lite/lechan.glb",
+          "bytes": 554348
+        },
+        "/assets_lite/N1_Nam.glb": {
+          "path": "assets_lite/N1_Nam.glb",
+          "bytes": 5933100
+        },
+        "/assets/facades/manifest.json": {
+          "path": "assets/facades/manifest.json",
+          "bytes": 7718
+        },
+        "/assets/facades/lite.png": {
+          "path": "assets/facades/lite.png",
+          "bytes": 638628
+        },
+        "/assets/facades/lite-mask.png": {
+          "path": "assets/facades/lite-mask.png",
+          "bytes": 27185
+        },
+        "/assets/nhahat_portrait.jpg": {
+          "path": "assets/nhahat_portrait.jpg",
+          "bytes": 77230
+        },
+        "/assets_lite/horizon/land.png": {
+          "path": "assets_lite/horizon/land.png",
+          "bytes": 2189633
+        },
+        "/assets/brand/ui3-out/hero-night.webp": {
+          "path": "assets/brand/ui3-out/hero-night.webp",
+          "bytes": 240488
+        },
+        "/assets_lite/horizon/classes.png": {
+          "path": "assets_lite/horizon/classes.png",
+          "bytes": 1133666
+        },
+        "/assets_lite/npc4_P1_l0_f0.glb": {
+          "path": "assets_lite/npc4_P1_l0_f0.glb",
+          "bytes": 1033004
+        },
+        "/assets_lite/npc4_P2_l0_f0.glb": {
+          "path": "assets_lite/npc4_P2_l0_f0.glb",
+          "bytes": 1352216
+        },
+        "/assets/uikit/activities/pins/pin-cau-ca-day-24.svg": {
+          "path": "assets/uikit/activities/pins/pin-cau-ca-day-24.svg",
+          "bytes": 444
+        },
+        "/assets/uikit/activities/pins/pin-cau-ca-day-48.svg": {
+          "path": "assets/uikit/activities/pins/pin-cau-ca-day-48.svg",
+          "bytes": 444
+        },
+        "/assets/uikit/activities/pins/pin-cau-ca-night-24.svg": {
+          "path": "assets/uikit/activities/pins/pin-cau-ca-night-24.svg",
+          "bytes": 444
+        },
+        "/assets/uikit/activities/pins/pin-cau-ca-night-48.svg": {
+          "path": "assets/uikit/activities/pins/pin-cau-ca-night-48.svg",
+          "bytes": 444
+        },
+        "/assets/fonts/noto-serif-tc-chess-900.woff2": {
+          "path": "assets/fonts/noto-serif-tc-chess-900.woff2",
+          "bytes": 3588
+        },
+        "/assets_lite/npc4_P6_l2_f0.glb": {
+          "path": "assets_lite/npc4_P6_l2_f0.glb",
+          "bytes": 643484
+        },
+        "/assets_lite/audio/ambience/ambience-street.ogg": {
+          "path": "assets_lite/audio/ambience/ambience-street.ogg",
+          "bytes": 212039
+        },
+        "/assets/fonts/saira-condensed-latin-600-normal.woff2": {
+          "path": "assets/fonts/saira-condensed-latin-600-normal.woff2",
+          "bytes": 17980
+        },
+        "/assets/fonts/saira-condensed-vietnamese-600-normal.woff2": {
+          "path": "assets/fonts/saira-condensed-vietnamese-600-normal.woff2",
+          "bytes": 6996
+        },
+        "/assets/brand/apple-touch.png": {
+          "path": "assets/brand/apple-touch.png",
+          "bytes": 27736
+        },
+        "/assets_lite/npc4_P3_l1_f0.glb": {
+          "path": "assets_lite/npc4_P3_l1_f0.glb",
+          "bytes": 558424
+        },
+        "/assets_lite/npc4_P6_l0_f0.glb": {
+          "path": "assets_lite/npc4_P6_l0_f0.glb",
+          "bytes": 1171408
+        },
+        "/assets_lite/horizon/-1_1.bin.gz": {
+          "path": "assets_lite/horizon/-1_1.bin.gz",
+          "bytes": 146225
+        },
+        "/assets_lite/horizon/0_1.bin.gz": {
+          "path": "assets_lite/horizon/0_1.bin.gz",
+          "bytes": 140560
+        },
+        "/assets_lite/horizon/-2_0.bin.gz": {
+          "path": "assets_lite/horizon/-2_0.bin.gz",
+          "bytes": 123876
+        },
+        "/assets_lite/horizon/1_0.bin.gz": {
+          "path": "assets_lite/horizon/1_0.bin.gz",
+          "bytes": 96114
+        },
+        "/assets_lite/horizon/-2_-1.bin.gz": {
+          "path": "assets_lite/horizon/-2_-1.bin.gz",
+          "bytes": 82659
+        },
+        "/assets_lite/horizon/1_-1.bin.gz": {
+          "path": "assets_lite/horizon/1_-1.bin.gz",
+          "bytes": 131622
+        },
+        "/assets_lite/horizon/-1_-2.bin.gz": {
+          "path": "assets_lite/horizon/-1_-2.bin.gz",
+          "bytes": 18753
+        },
+        "/assets_lite/horizon/0_-2.bin.gz": {
+          "path": "assets_lite/horizon/0_-2.bin.gz",
+          "bytes": 4622
+        },
+        "/assets_lite/horizon/-2_1.bin.gz": {
+          "path": "assets_lite/horizon/-2_1.bin.gz",
+          "bytes": 275256
+        },
+        "/assets_lite/horizon/1_1.bin.gz": {
+          "path": "assets_lite/horizon/1_1.bin.gz",
+          "bytes": 184247
+        },
+        "/assets_lite/horizon/-2_-2.bin.gz": {
+          "path": "assets_lite/horizon/-2_-2.bin.gz",
+          "bytes": 40115
+        },
+        "/assets_lite/horizon/1_-2.bin.gz": {
+          "path": "assets_lite/horizon/1_-2.bin.gz",
+          "bytes": 42225
+        },
+        "/assets_lite/horizon/-1_2.bin.gz": {
+          "path": "assets_lite/horizon/-1_2.bin.gz",
+          "bytes": 223332
+        },
+        "/assets_lite/horizon/0_2.bin.gz": {
+          "path": "assets_lite/horizon/0_2.bin.gz",
+          "bytes": 197451
+        },
+        "/assets_lite/horizon/-3_0.bin.gz": {
+          "path": "assets_lite/horizon/-3_0.bin.gz",
+          "bytes": 191686
+        },
+        "/assets_lite/horizon/2_0.bin.gz": {
+          "path": "assets_lite/horizon/2_0.bin.gz",
+          "bytes": 153731
+        },
+        "/assets_lite/horizon/-3_-1.bin.gz": {
+          "path": "assets_lite/horizon/-3_-1.bin.gz",
+          "bytes": 91119
+        },
+        "/assets_lite/horizon/2_-1.bin.gz": {
+          "path": "assets_lite/horizon/2_-1.bin.gz",
+          "bytes": 185910
+        },
+        "/assets_lite/horizon/-1_-3.bin.gz": {
+          "path": "assets_lite/horizon/-1_-3.bin.gz",
+          "bytes": 23881
+        },
+        "/assets_lite/horizon/0_-3.bin.gz": {
+          "path": "assets_lite/horizon/0_-3.bin.gz",
+          "bytes": 31614
+        },
+        "/assets_lite/horizon/-2_2.bin.gz": {
+          "path": "assets_lite/horizon/-2_2.bin.gz",
+          "bytes": 184679
+        },
+        "/assets_lite/horizon/1_2.bin.gz": {
+          "path": "assets_lite/horizon/1_2.bin.gz",
+          "bytes": 188240
+        },
+        "/assets_lite/horizon/-3_1.bin.gz": {
+          "path": "assets_lite/horizon/-3_1.bin.gz",
+          "bytes": 133074
+        },
+        "/assets_lite/horizon/2_1.bin.gz": {
+          "path": "assets_lite/horizon/2_1.bin.gz",
+          "bytes": 152652
+        },
+        "/assets_lite/npc4_P6_l1_f0.glb": {
+          "path": "assets_lite/npc4_P6_l1_f0.glb",
+          "bytes": 652232
+        },
+        "/assets_lite/npc4_P3_l2_f0.glb": {
+          "path": "assets_lite/npc4_P3_l2_f0.glb",
+          "bytes": 553300
+        },
+        "/assets/fonts/saira-condensed-latin-ext-600-normal.woff2": {
+          "path": "assets/fonts/saira-condensed-latin-ext-600-normal.woff2",
+          "bytes": 14736
+        },
+        "/assets_lite/npc4_P4_l0_f0.glb": {
+          "path": "assets_lite/npc4_P4_l0_f0.glb",
+          "bytes": 1054676
+        },
+        "/assets_lite/npc4_P3_l0_f0.glb": {
+          "path": "assets_lite/npc4_P3_l0_f0.glb",
+          "bytes": 1129164
+        }
+      }
+    },
+    {
+      "name": "phone-b-t1",
+      "complete": true,
+      "compileClean": true,
+      "revision": "186",
+      "tier": 1,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "toolSHA256": "17694ddabcd938d3b05b281b8789047388a8849a9174ba3c7f8365dc518455ea",
+      "views": 1,
+      "pageerrors": 0,
+      "consoleErrors": 0,
+      "httpErrors": [],
+      "requestFailures": [
+        {
+          "url": "http://127.0.0.1:8178/assets_lite/lechan.glb",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://127.0.0.1:8178/assets_lite/N1_Nam.glb",
+          "error": "net::ERR_ABORTED"
+        }
+      ],
+      "finalAssetErrors": [],
+      "servedAssets": {
+        "/assets/brand/mark-128.webp": {
+          "path": "assets/brand/mark-128.webp",
+          "bytes": 20362
+        },
+        "/assets/fonts/be-vietnam-pro-latin-400-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-400-normal.woff2",
+          "bytes": 21168
+        },
+        "/assets/fonts/be-vietnam-pro-vietnamese-400-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-vietnamese-400-normal.woff2",
+          "bytes": 11532
+        },
+        "/assets/brand/ui3-out/hero-day.webp": {
+          "path": "assets/brand/ui3-out/hero-day.webp",
+          "bytes": 338184
+        },
+        "/assets/ui3/icons.svg": {
+          "path": "assets/ui3/icons.svg",
+          "bytes": 48821
+        },
+        "/assets/fonts/baloo-2-latin-800-normal.woff2": {
+          "path": "assets/fonts/baloo-2-latin-800-normal.woff2",
+          "bytes": 18632
+        },
+        "/assets/fonts/be-vietnam-pro-latin-600-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-600-normal.woff2",
+          "bytes": 22032
+        },
+        "/assets/fonts/be-vietnam-pro-latin-700-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-700-normal.woff2",
+          "bytes": 22152
+        },
+        "/assets/fonts/be-vietnam-pro-latin-ext-400-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-ext-400-normal.woff2",
+          "bytes": 13056
+        },
+        "/assets/fonts/baloo-2-latin-700-normal.woff2": {
+          "path": "assets/fonts/baloo-2-latin-700-normal.woff2",
+          "bytes": 19436
+        },
+        "/assets/fonts/saira-condensed-latin-700-normal.woff2": {
+          "path": "assets/fonts/saira-condensed-latin-700-normal.woff2",
+          "bytes": 17808
+        },
+        "/assets/fonts/baloo-2-vietnamese-800-normal.woff2": {
+          "path": "assets/fonts/baloo-2-vietnamese-800-normal.woff2",
+          "bytes": 4796
+        },
+        "/assets/fonts/be-vietnam-pro-vietnamese-600-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-vietnamese-600-normal.woff2",
+          "bytes": 12176
+        },
+        "/assets/fonts/be-vietnam-pro-latin-ext-600-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-ext-600-normal.woff2",
+          "bytes": 13608
+        },
+        "/assets/fonts/be-vietnam-pro-vietnamese-700-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-vietnamese-700-normal.woff2",
+          "bytes": 12468
+        },
+        "/assets/fonts/baloo-2-vietnamese-700-normal.woff2": {
+          "path": "assets/fonts/baloo-2-vietnamese-700-normal.woff2",
+          "bytes": 5412
+        },
+        "/assets/fonts/baloo-2-latin-ext-700-normal.woff2": {
+          "path": "assets/fonts/baloo-2-latin-ext-700-normal.woff2",
+          "bytes": 16036
+        },
+        "/assets/fonts/be-vietnam-pro-latin-ext-700-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-ext-700-normal.woff2",
+          "bytes": 13852
+        },
+        "/assets/fonts/baloo-2-latin-ext-800-normal.woff2": {
+          "path": "assets/fonts/baloo-2-latin-ext-800-normal.woff2",
+          "bytes": 15068
+        },
+        "/assets/fonts/be-vietnam-pro-latin-500-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-latin-500-normal.woff2",
+          "bytes": 21892
+        },
+        "/assets/fonts/be-vietnam-pro-vietnamese-500-normal.woff2": {
+          "path": "assets/fonts/be-vietnam-pro-vietnamese-500-normal.woff2",
+          "bytes": 12172
+        },
+        "/assets/brand/favicon.ico": {
+          "path": "assets/brand/favicon.ico",
+          "bytes": 8947
+        },
+        "/assets_lite/lechan.glb": {
+          "path": "assets_lite/lechan.glb",
+          "bytes": 554348
+        },
+        "/assets_lite/N1_Nam.glb": {
+          "path": "assets_lite/N1_Nam.glb",
+          "bytes": 5933100
+        },
+        "/assets/facades/manifest.json": {
+          "path": "assets/facades/manifest.json",
+          "bytes": 7718
+        },
+        "/assets/facades/lite.png": {
+          "path": "assets/facades/lite.png",
+          "bytes": 638628
+        },
+        "/assets/facades/lite-mask.png": {
+          "path": "assets/facades/lite-mask.png",
+          "bytes": 27185
+        },
+        "/assets/nhahat_portrait.jpg": {
+          "path": "assets/nhahat_portrait.jpg",
+          "bytes": 77230
+        },
+        "/assets_lite/horizon/land.png": {
+          "path": "assets_lite/horizon/land.png",
+          "bytes": 2189633
+        },
+        "/assets/brand/ui3-out/hero-night.webp": {
+          "path": "assets/brand/ui3-out/hero-night.webp",
+          "bytes": 240488
+        },
+        "/assets_lite/horizon/classes.png": {
+          "path": "assets_lite/horizon/classes.png",
+          "bytes": 1133666
+        },
+        "/assets_lite/npc4_P1_l0_f0.glb": {
+          "path": "assets_lite/npc4_P1_l0_f0.glb",
+          "bytes": 1033004
+        },
+        "/assets_lite/npc4_P2_l0_f0.glb": {
+          "path": "assets_lite/npc4_P2_l0_f0.glb",
+          "bytes": 1352216
+        },
+        "/assets/uikit/activities/pins/pin-cau-ca-day-24.svg": {
+          "path": "assets/uikit/activities/pins/pin-cau-ca-day-24.svg",
+          "bytes": 444
+        },
+        "/assets/uikit/activities/pins/pin-cau-ca-day-48.svg": {
+          "path": "assets/uikit/activities/pins/pin-cau-ca-day-48.svg",
+          "bytes": 444
+        },
+        "/assets/uikit/activities/pins/pin-cau-ca-night-24.svg": {
+          "path": "assets/uikit/activities/pins/pin-cau-ca-night-24.svg",
+          "bytes": 444
+        },
+        "/assets/uikit/activities/pins/pin-cau-ca-night-48.svg": {
+          "path": "assets/uikit/activities/pins/pin-cau-ca-night-48.svg",
+          "bytes": 444
+        },
+        "/assets/fonts/noto-serif-tc-chess-900.woff2": {
+          "path": "assets/fonts/noto-serif-tc-chess-900.woff2",
+          "bytes": 3588
+        },
+        "/assets_lite/npc4_P6_l2_f0.glb": {
+          "path": "assets_lite/npc4_P6_l2_f0.glb",
+          "bytes": 643484
+        },
+        "/assets_lite/audio/ambience/ambience-street.ogg": {
+          "path": "assets_lite/audio/ambience/ambience-street.ogg",
+          "bytes": 212039
+        },
+        "/assets/fonts/saira-condensed-latin-600-normal.woff2": {
+          "path": "assets/fonts/saira-condensed-latin-600-normal.woff2",
+          "bytes": 17980
+        },
+        "/assets/fonts/saira-condensed-vietnamese-600-normal.woff2": {
+          "path": "assets/fonts/saira-condensed-vietnamese-600-normal.woff2",
+          "bytes": 6996
+        },
+        "/assets/brand/apple-touch.png": {
+          "path": "assets/brand/apple-touch.png",
+          "bytes": 27736
+        },
+        "/assets_lite/npc4_P3_l1_f0.glb": {
+          "path": "assets_lite/npc4_P3_l1_f0.glb",
+          "bytes": 558424
+        },
+        "/assets_lite/audio/voice/hp_voice_073.ogg": {
+          "path": "assets_lite/audio/voice/hp_voice_073.ogg",
+          "bytes": 7357
+        },
+        "/assets_lite/npc4_P6_l0_f0.glb": {
+          "path": "assets_lite/npc4_P6_l0_f0.glb",
+          "bytes": 1171408
+        },
+        "/assets_lite/horizon/-1_1.bin.gz": {
+          "path": "assets_lite/horizon/-1_1.bin.gz",
+          "bytes": 146225
+        },
+        "/assets_lite/horizon/0_1.bin.gz": {
+          "path": "assets_lite/horizon/0_1.bin.gz",
+          "bytes": 140560
+        },
+        "/assets_lite/horizon/-2_0.bin.gz": {
+          "path": "assets_lite/horizon/-2_0.bin.gz",
+          "bytes": 123876
+        },
+        "/assets_lite/horizon/1_0.bin.gz": {
+          "path": "assets_lite/horizon/1_0.bin.gz",
+          "bytes": 96114
+        },
+        "/assets_lite/horizon/-2_-1.bin.gz": {
+          "path": "assets_lite/horizon/-2_-1.bin.gz",
+          "bytes": 82659
+        },
+        "/assets_lite/horizon/1_-1.bin.gz": {
+          "path": "assets_lite/horizon/1_-1.bin.gz",
+          "bytes": 131622
+        },
+        "/assets_lite/horizon/-1_-2.bin.gz": {
+          "path": "assets_lite/horizon/-1_-2.bin.gz",
+          "bytes": 18753
+        },
+        "/assets_lite/horizon/0_-2.bin.gz": {
+          "path": "assets_lite/horizon/0_-2.bin.gz",
+          "bytes": 4622
+        },
+        "/assets_lite/horizon/-2_1.bin.gz": {
+          "path": "assets_lite/horizon/-2_1.bin.gz",
+          "bytes": 275256
+        },
+        "/assets_lite/horizon/1_1.bin.gz": {
+          "path": "assets_lite/horizon/1_1.bin.gz",
+          "bytes": 184247
+        },
+        "/assets_lite/horizon/-2_-2.bin.gz": {
+          "path": "assets_lite/horizon/-2_-2.bin.gz",
+          "bytes": 40115
+        },
+        "/assets_lite/horizon/1_-2.bin.gz": {
+          "path": "assets_lite/horizon/1_-2.bin.gz",
+          "bytes": 42225
+        },
+        "/assets_lite/horizon/-1_2.bin.gz": {
+          "path": "assets_lite/horizon/-1_2.bin.gz",
+          "bytes": 223332
+        },
+        "/assets_lite/horizon/0_2.bin.gz": {
+          "path": "assets_lite/horizon/0_2.bin.gz",
+          "bytes": 197451
+        },
+        "/assets_lite/horizon/-3_0.bin.gz": {
+          "path": "assets_lite/horizon/-3_0.bin.gz",
+          "bytes": 191686
+        },
+        "/assets_lite/horizon/2_0.bin.gz": {
+          "path": "assets_lite/horizon/2_0.bin.gz",
+          "bytes": 153731
+        },
+        "/assets_lite/horizon/-3_-1.bin.gz": {
+          "path": "assets_lite/horizon/-3_-1.bin.gz",
+          "bytes": 91119
+        },
+        "/assets_lite/horizon/2_-1.bin.gz": {
+          "path": "assets_lite/horizon/2_-1.bin.gz",
+          "bytes": 185910
+        },
+        "/assets_lite/horizon/-1_-3.bin.gz": {
+          "path": "assets_lite/horizon/-1_-3.bin.gz",
+          "bytes": 23881
+        },
+        "/assets_lite/horizon/0_-3.bin.gz": {
+          "path": "assets_lite/horizon/0_-3.bin.gz",
+          "bytes": 31614
+        },
+        "/assets_lite/horizon/-2_2.bin.gz": {
+          "path": "assets_lite/horizon/-2_2.bin.gz",
+          "bytes": 184679
+        },
+        "/assets_lite/horizon/1_2.bin.gz": {
+          "path": "assets_lite/horizon/1_2.bin.gz",
+          "bytes": 188240
+        },
+        "/assets_lite/horizon/-3_1.bin.gz": {
+          "path": "assets_lite/horizon/-3_1.bin.gz",
+          "bytes": 133074
+        },
+        "/assets_lite/horizon/2_1.bin.gz": {
+          "path": "assets_lite/horizon/2_1.bin.gz",
+          "bytes": 152652
+        },
+        "/assets/fonts/saira-condensed-latin-ext-600-normal.woff2": {
+          "path": "assets/fonts/saira-condensed-latin-ext-600-normal.woff2",
+          "bytes": 14736
+        },
+        "/assets_lite/npc4_P6_l1_f0.glb": {
+          "path": "assets_lite/npc4_P6_l1_f0.glb",
+          "bytes": 652232
+        },
+        "/assets_lite/npc4_P3_l2_f0.glb": {
+          "path": "assets_lite/npc4_P3_l2_f0.glb",
+          "bytes": 553300
+        },
+        "/assets_lite/npc4_P4_l0_f0.glb": {
+          "path": "assets_lite/npc4_P4_l0_f0.glb",
+          "bytes": 1054676
+        },
+        "/assets_lite/npc4_P3_l0_f0.glb": {
+          "path": "assets_lite/npc4_P3_l0_f0.glb",
+          "bytes": 1129164
+        }
+      }
+    }
+  ],
+  "phoneHistorical": {
+    "mean": 0.04368954658672531,
+    "p95": 0,
+    "status": "RAW-ONLY",
+    "reason": "No compatible r160/r160 phone noise with the historical X0aF-2/NPC-visible fixture; new r186/r186 noise cannot qualify it."
+  },
+  "diag": {
+    "rerun": false,
+    "historicalExit": 1,
+    "classification": "PRE-EXISTING missing committed audit/herokit_keep_v1.json",
+    "source": "docs/X0a_REPORT.md baseline diag and docs/gfx/X0a_HANDOFF.md"
+  },
+  "tour": {
+    "rerun": false,
+    "usedAsVisualEvidence": false,
+    "unclearViewIds": [
+      "market",
+      "port",
+      "thcsnq",
+      "thcstp",
+      "rap78",
+      "bvviettiep"
+    ],
+    "reAimWhen": "Only if tour is used for visual acceptance; preserve old images."
+  },
+  "scopeFence": "/work/evidence/x0affufu/scope-fence.json",
+  "evidence": "/work/evidence/x0affufu/",
+  "smoke": "/work/evidence/shots/x0affufu-entry/summary.json",
+  "limits": [
+    "SwiftShader CPU; no performance claims",
+    "No new r160/candidate pairs or real GPU results",
+    "Full assets absent; resource errors are preserved separately",
+    "Same-version noise does not replace the historical 96-pair matrix",
+    "Host GPU branch is prepared, not executed in box"
+  ],
+  "excludedAttempts": [
+    {
+      "directory": "pilot-async-pose-t1",
+      "images": 2,
+      "usedInNoiseOrParity": false,
+      "reason": "Async import after teleport let physics move the saved canonical pose; retained as invalid pilot evidence."
+    }
+  ],
+  "runs": "/work/evidence/x0affufu/measurement-runs.json",
+  "imageReview": "/work/evidence/x0affufu/image-review.json",
+  "qaChecks": {
+    "command": "node --test --test-concurrency=1 tests/gfx_x0affufu_qa.test.mjs",
+    "tests": 4,
+    "pass": 4,
+    "fail": 0,
+    "skip": 0,
+    "tap": "/work/evidence/x0affufu/qa-tests.tap",
+    "captureSHA256": "17694ddabcd938d3b05b281b8789047388a8849a9174ba3c7f8365dc518455ea"
+  }
+}
