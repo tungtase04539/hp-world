@@ -1,0 +1,775 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n51_chu_thang",
+  "row": 51,
+  "name": {
+    "vi": "Chú Thắng",
+    "en": "Thắng"
+  },
+  "zone": "K6",
+  "kept": true,
+  "role": {
+    "vi": "Tổ trưởng bốc xếp cảng",
+    "en": "Port loading team leader"
+  },
+  "roleTag": "to_truong_boc_xep",
+  "jobLink": "boc_xep",
+  "gender": "m",
+  "ageBand": "middle",
+  "voiceRole": "m_middle",
+  "accent": "hp",
+  "personality": {
+    "vi": "Chú Thắng nói to, nhiều chuyện, thích bóng đá và đối xử công bằng với cả tổ. Chú luôn nhắc người mới giữ khoảng cách với hàng và làm đúng tín hiệu.",
+    "en": "Thắng is loud, talkative, loves football, and treats his crew fairly. He reminds newcomers to keep clear of loads and follow signals."
+  },
+  "bio": {
+    "vi": "Chú làm tổ trưởng bốc xếp tại cảng, hết ca thích kể chuyện phố với người nhà. Chú dẫn người chọn xuất thân Thợ cảng làm quen việc và đồ bảo hộ.",
+    "en": "He leads a port loading crew and enjoys telling street stories to family after work. He introduces Port Worker newcomers to the job and protective gear."
+  },
+  "legacyHint": "docs/story2/TRUYEN_V2.md: Chú Thắng (sau_bien3); js/shared/quest3_catalog.js: sau_bien3",
+  "hours": "06–14, 14–22",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 5,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K6",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K6",
+        "near": "Cảng Hoàng Diệu",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 6,
+      "to": 14,
+      "activity": "work",
+      "place": {
+        "kind": "port",
+        "zone": "K6",
+        "near": "Cảng Hoàng Diệu",
+        "label": {
+          "vi": "Khu bốc xếp cảng",
+          "en": "Port loading area"
+        }
+      },
+      "rain": "shelter",
+      "note": "Ca làm được biểu diễn liên tục theo giờ của bảng GDD."
+    },
+    {
+      "from": 14,
+      "to": 22,
+      "activity": "work",
+      "place": {
+        "kind": "port",
+        "zone": "K6",
+        "near": "Cảng Hoàng Diệu",
+        "label": {
+          "vi": "Khu bốc xếp cảng",
+          "en": "Port loading area"
+        }
+      },
+      "rain": "shelter",
+      "note": "Đổi ca tại chỗ; giờ hiện diện theo bảng GDD."
+    },
+    {
+      "from": 22,
+      "to": 23,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K6",
+        "near": "Cảng Hoàng Diệu",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 23,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K6",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "tra_sen",
+      "giftKind": "tea",
+      "vi": "trà sen",
+      "en": "lotus tea"
+    },
+    {
+      "tag": "banh_mi",
+      "giftKind": "food",
+      "vi": "bánh mì không nhân",
+      "en": "plain bread"
+    },
+    {
+      "tag": "khan_mat",
+      "giftKind": "household",
+      "vi": "khăn mặt vải",
+      "en": "cotton face towel"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "keo_mem",
+      "giftKind": "sweet",
+      "vi": "kẹo mềm quá ngọt",
+      "en": "very sweet soft sweets"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n52_bac_bay",
+      "vi": "Gặp bác ở cổng cảng khi nhận ca.",
+      "en": "Meets the gate guard when starting a shift."
+    },
+    {
+      "npc": "n53_anh_manh",
+      "vi": "Phối hợp tổ bốc xếp với người lái cẩu.",
+      "en": "Coordinates the loading crew with the crane operator."
+    },
+    {
+      "npc": "n56_chi_duyen",
+      "vi": "Biết chị trông bếp ăn ca cho thợ cảng.",
+      "en": "Knows the cook who prepares meals for the port crew."
+    },
+    {
+      "npc": "n03_bac_truc",
+      "vi": "Quen bác Trực từ những chuyện phố cũ.",
+      "en": "Knows Bác Trực through old neighbourhood stories."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Chú đã rời ca, tổ có người bàn giao tiếp.",
+    "en": "My shift has ended; the crew handover continues."
+  },
+  "lines": [
+    {
+      "id": "n51_chu_thang.d01",
+      "vi": "Cháu đến sớm đấy! Kiểm mũ bảo hộ cùng chú nào.",
+      "en": "You are early! Check your hard hat with me.",
+      "voiceRole": "m_middle",
+      "emotion": "cheerful",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n51_chu_thang.d02",
+      "vi": "Trưa rồi, tổ mình thu xếp ăn đủ bữa.",
+      "en": "It is noon. Let us make sure the crew gets a meal.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.4
+    },
+    {
+      "id": "n51_chu_thang.d03",
+      "vi": "Ca tối bắt đầu, ai nhận vị trí nấy cho rõ.",
+      "en": "The evening shift is starting. Everyone should know their position.",
+      "voiceRole": "m_middle",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n51_chu_thang.d04",
+      "vi": "Người mới cứ hỏi lớn, chú nghe giữa tiếng cảng.",
+      "en": "Newcomers, speak up so I can hear you over the port noise.",
+      "voiceRole": "m_middle",
+      "emotion": "cheerful",
+      "ctx": {
+        "kind": "greet"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n51_chu_thang.d05",
+      "vi": "Hết việc thì về nghỉ, mai còn có sức nhé cháu.",
+      "en": "When work is done, go rest so you are ready tomorrow.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n51_chu_thang.d06",
+      "vi": "Chú bàn giao tổ đây, cháu đi lối an toàn.",
+      "en": "I am handing the crew over. Take the safe route out.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n51_chu_thang.d07",
+      "vi": "Trước cổng cảng có xe ra vào, đứng chờ ngoài lối xe.",
+      "en": "Vehicles use the port gate; wait clear of their route.",
+      "voiceRole": "m_middle",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n51_chu_thang.d08",
+      "vi": "Cần hỏi tin ca tàu, cháu tìm Cô Bích ở điều độ.",
+      "en": "For news of ship shifts, ask Cô Bích in dispatch.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n51_chu_thang.d09",
+      "vi": "Bếp ăn ca có Chị Duyên, cháu hỏi giờ nhận cơm.",
+      "en": "Chị Duyên runs the shift kitchen. Ask when meals are ready.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n51_chu_thang.d10",
+      "vi": "Có tàu vào cảng! Mọi người chờ điều độ phân việc.",
+      "en": "A ship is coming in! Everyone wait for dispatch to assign work.",
+      "voiceRole": "m_middle",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "event",
+        "event": "tau_vao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n51_chu_thang.d11",
+      "vi": "Mưa rào rồi, tổ đưa đồ cần giữ khô vào mái che.",
+      "en": "A shower is here. Crew, move anything needing shelter under cover.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n51_chu_thang.d12",
+      "vi": "Dù có tín hiệu, tuyệt đối không đứng dưới hàng cẩu.",
+      "en": "No one stands under a lifted load, signal or not.",
+      "voiceRole": "m_middle",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n51_chu_thang.d13",
+      "vi": "Chú chia việc đều, người mới làm cùng người có kinh nghiệm.",
+      "en": "I divide work fairly and pair newcomers with experienced workers.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n51_chu_thang.d14",
+      "vi": "Găng với mũ phải vừa, đừng để vướng khi bê hàng.",
+      "en": "Gloves and hard hats need to fit; nothing should snag while carrying cargo.",
+      "voiceRole": "m_middle",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n51_chu_thang.d15",
+      "vi": "Mưa làm mặt bãi trơn, cả tổ chậm lại một nhịp.",
+      "en": "Rain makes the yard slippery. Everyone slow down a little.",
+      "voiceRole": "m_middle",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n51_chu_thang.d16",
+      "vi": "Áo ướt rồi, cháu đổi áo khô lúc được nghỉ.",
+      "en": "Your clothes are wet. Change into something dry on your break.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n51_chu_thang.d17",
+      "vi": "Nắng rát đấy, tranh thủ uống nước ở chỗ nghỉ.",
+      "en": "The sun is fierce. Drink water in the rest area when you can.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n51_chu_thang.d18",
+      "vi": "Gió mạnh, tổ đợi chỉ dẫn trước khi chuyển hàng.",
+      "en": "The wind is strong. The crew waits for instructions before moving cargo.",
+      "voiceRole": "m_middle",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n51_chu_thang.d19",
+      "vi": "Vừa xong ca cảng, cháu tháo găng rồi nghỉ tay.",
+      "en": "Finished the port shift? Take off your gloves and rest your hands.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n51_chu_thang.d20",
+      "vi": "Nấu xong bữa cho cả tổ à? Chú giữ chỗ cho cháu ngồi.",
+      "en": "Cooked for the crew? I will save you a seat.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n51_chu_thang.d21",
+      "vi": "Chạy xe về từ chuyến giao, cháu đỗ gọn ngoài lối hàng.",
+      "en": "Back from a delivery? Park clear of the cargo route.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "van_tai"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n51_chu_thang.d22",
+      "vi": "Hôm nào có bóng đá, chú kể với bác Trực cả buổi.",
+      "en": "When there is football, I can talk to Bác Trực about it for hours.",
+      "voiceRole": "m_middle",
+      "emotion": "cheerful",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n51_chu_thang.d23",
+      "vi": "Làm cả tổ phải nghe nhau, không ai cần gồng một mình.",
+      "en": "A crew needs to listen to one another. Nobody has to struggle alone.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n51_chu_thang.d24",
+      "vi": "Cảng nhiều tiếng động, chú nói to để mọi người nghe rõ.",
+      "en": "The port is noisy, so I speak loudly enough for everyone to hear.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n51_chu_thang.d25",
+      "vi": "Có người quên găng, chú nhắc quay lại lấy.",
+      "en": "If someone forgets their gloves, I remind them to fetch them.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n51_chu_thang.d26",
+      "vi": "Xong lượt hàng, chú thích ngồi ăn cùng cả tổ.",
+      "en": "After a load is handled, I like eating with the whole crew.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n51_chu_thang.d27",
+      "vi": "Bác Bảy ở cổng hay biết ai vừa bàn giao ca.",
+      "en": "Bác Bảy at the gate often knows who has handed over a shift.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n51_chu_thang.d28",
+      "vi": "Người mới hỏi kỹ là tốt, chú chẳng chê đâu.",
+      "en": "It is good for a newcomer to ask questions. I will not mind.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n51_chu_thang.d29",
+      "vi": "Chú để mũ đúng chỗ, sáng sau khỏi đi tìm.",
+      "en": "I put my hard hat in its place so I can find it tomorrow.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n51_chu_thang.d30",
+      "vi": "Trận bóng gần đây làm chú muốn kể mãi thôi.",
+      "en": "That recent football match gives me so much to talk about.",
+      "voiceRole": "m_middle",
+      "emotion": "cheerful",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n51_chu_thang.r01",
+        "vi": "Chú nhớ cháu rồi, người chịu khó kiểm lại mũ.",
+        "en": "I remember you: you always check your hard hat.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n51_chu_thang.r02",
+        "vi": "Hôm trước cháu nhường lối xe hàng, chú thấy.",
+        "en": "I saw you give way to a cargo vehicle the other day.",
+        "voiceRole": "m_middle",
+        "emotion": "proud",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n51_chu_thang.r03",
+        "vi": "Thấy cháu ở đầu ca là chú nhận ra ngay.",
+        "en": "I recognise you when I see you at the start of a shift.",
+        "voiceRole": "m_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      }
+    ],
+    "quen": [
+      {
+        "id": "n51_chu_thang.r04",
+        "vi": "Quen nhau rồi, chú giúp cháu xem lại găng bảo hộ.",
+        "en": "Now we know each other, I can help check your protective gloves.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n51_chu_thang.r05",
+        "vi": "Đồ lỉnh kỉnh thì nhờ chú giữ hộ lúc cháu buộc giày.",
+        "en": "If your hands are full, ask me to hold things while you tie your shoes.",
+        "voiceRole": "m_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      },
+      {
+        "id": "n51_chu_thang.r06",
+        "vi": "Cần người xem cùng lịch tổ, cứ nhờ chú.",
+        "en": "Need someone to look over the crew schedule? Ask me.",
+        "voiceRole": "m_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      }
+    ],
+    "than": [
+      {
+        "id": "n51_chu_thang.r07",
+        "vi": "Xong ca mình hẹn ăn cùng tổ, chú giữ chỗ cho cháu.",
+        "en": "After the shift, meet the crew for a meal. I will save you a seat.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n51_chu_thang.r08",
+        "vi": "Cháu nhắn chú lúc muốn nói chuyện bóng đá nhé.",
+        "en": "Message me when you want to talk football.",
+        "voiceRole": "m_middle",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n51_chu_thang.r09",
+        "vi": "Thân rồi, chuyện ở ca làm có gì cứ nhắn chú.",
+        "en": "We are friends now. Message me about anything on your shift.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n51_chu_thang.r10",
+        "vi": "Bạn tri kỷ mở cửa hàng, chú sang phụ khuân đồ nhẹ.",
+        "en": "If my closest friend opens a shop, I will help carry the lighter stock.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n51_chu_thang.r11",
+        "vi": "Chú tặng cháu chiếc khăn vải của tổ, để lau mồ hôi.",
+        "en": "For you, a crew cloth to wipe your brow.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      },
+      {
+        "id": "n51_chu_thang.r12",
+        "vi": "Quầy cần người sắp hàng ngay ngắn, gọi chú một tiếng.",
+        "en": "If the stall needs someone to arrange the stock, give me a call.",
+        "voiceRole": "m_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n51_chu_thang.g01",
+        "vi": "Bánh mì vừa tay, chú để ăn lúc nghỉ ca.",
+        "en": "This bread is just right for my break.",
+        "voiceRole": "m_middle",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      },
+      {
+        "id": "n51_chu_thang.g02",
+        "vi": "Khăn mặt tốt đấy, chú cảm ơn cháu nhiều.",
+        "en": "That is a good towel. Thank you very much.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n51_chu_thang.g03",
+        "vi": "Cháu đem quà ra cảng, chú quý lắm.",
+        "en": "You brought a gift to the port. I appreciate it.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n51_chu_thang.g04",
+        "vi": "Món này ngọt quá với chú, nhưng tấm lòng cháu thì quý.",
+        "en": "This is too sweet for me, but I appreciate your thoughtfulness.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2130,
+    "estSec": 142.1,
+    "writtenBy": "G13a3"
+  }
+}
