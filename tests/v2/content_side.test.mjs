@@ -360,6 +360,7 @@ function checkTaskFile(zoneFile, name, schema, state) {
     kinds.add(task.kind);
     task.steps.forEach(step => {
       checkStep(step);
+      if (step.kind === 'talk') checkHours(task.hours, step.npc);
       if (step.kind === 'job') assert.ok(step.anyJob === true || step.rank === 'hoc_viec');
       assert.ok(!['rent', 'buy'].includes(step.kind), `${task.id}: beginner requires purchase`);
     });

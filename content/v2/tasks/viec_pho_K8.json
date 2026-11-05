@@ -368,7 +368,7 @@
       },
       "kind": "message",
       "hours": {
-        "from": 6,
+        "from": 7,
         "to": 9
       },
       "needsVehicle": false,
