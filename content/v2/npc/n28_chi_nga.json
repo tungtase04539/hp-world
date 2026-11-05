@@ -75,14 +75,14 @@
       "to": 15,
       "activity": "commute",
       "place": {
-        "kind": "home",
+        "kind": "street",
         "zone": "K3",
         "label": {
-          "vi": "Nhà riêng",
-          "en": "Home"
+          "vi": "Đường trong khu",
+          "en": "Neighborhood street"
         }
       },
-      "rain": "indoors"
+      "rain": "shelter"
     },
     {
       "from": 15,
@@ -155,8 +155,8 @@
     }
   ],
   "offHoursSign": {
-    "vi": "Xe nghỉ bán, chiều lại mở.",
-    "en": "Cart closed; open again this afternoon."
+    "vi": "Xe nghỉ bán; mở lại lúc ba giờ chiều.",
+    "en": "Cart closed; open again at three in the afternoon."
   },
   "lines": [
     {

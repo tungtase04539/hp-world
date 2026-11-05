@@ -54,7 +54,8 @@
         },
         "near": "Chợ Sắt"
       },
-      "rain": "indoors"
+      "rain": "indoors",
+      "note": "Ăn và nghỉ ngắn tại chỗ trong ca."
     },
     {
       "from": 18,
@@ -140,8 +141,8 @@
     }
   ],
   "offHoursSign": {
-    "vi": "Bàn quản lý đã nghỉ, sáng mai mở lại.",
-    "en": "Management desk closed; open again tomorrow morning."
+    "vi": "Bàn quản lý nghỉ, mở lại lúc năm giờ sáng.",
+    "en": "Management desk closed; open again at five in the morning."
   },
   "lines": [
     {

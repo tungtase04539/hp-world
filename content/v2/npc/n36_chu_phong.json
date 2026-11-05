@@ -140,8 +140,8 @@
     }
   ],
   "offHoursSign": {
-    "vi": "Chỗ sửa thuyền nghỉ, sáng mai mở lại.",
-    "en": "Boat workshop closed; open tomorrow morning."
+    "vi": "Chỗ sửa thuyền nghỉ, mở lại lúc bảy giờ sáng.",
+    "en": "Boat workshop closed; open again at 7 in the morning."
   },
   "lines": [
     {

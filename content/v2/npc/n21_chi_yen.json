@@ -56,7 +56,8 @@
         },
         "near": "hồ Tam Bạc"
       },
-      "rain": "shelter"
+      "rain": "shelter",
+      "note": "Ăn và nghỉ ngắn tại chỗ trong ca."
     },
     {
       "from": 23,
@@ -114,8 +115,8 @@
     }
   ],
   "offHoursSign": {
-    "vi": "Quán nghỉ rồi, sáng mở lại lúc sáu giờ.",
-    "en": "Closed for the night; open again at six."
+    "vi": "Quán đang nghỉ, mở lại lúc sáu giờ sáng.",
+    "en": "The stall is closed; open again at six in the morning."
   },
   "lines": [
     {

@@ -141,8 +141,8 @@
     }
   ],
   "offHoursSign": {
-    "vi": "Kho nghỉ nhận hàng; sáng mai mở lại.",
-    "en": "Warehouse closed for deliveries; open tomorrow morning."
+    "vi": "Kho nghỉ nhận hàng; mở lại lúc năm giờ sáng.",
+    "en": "Warehouse closed for deliveries; open again at five in the morning."
   },
   "lines": [
     {

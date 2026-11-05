@@ -76,14 +76,14 @@
       "to": 18,
       "activity": "errand",
       "place": {
-        "kind": "home",
+        "kind": "street",
         "zone": "K3",
         "label": {
-          "vi": "Nhà riêng",
-          "en": "Home"
+          "vi": "Đường trong khu",
+          "en": "Neighborhood street"
         }
       },
-      "rain": "indoors"
+      "rain": "shelter"
     },
     {
       "from": 18,
@@ -155,7 +155,7 @@
     }
   ],
   "offHoursSign": {
-    "vi": "Sạp nghỉ, mai mở lúc bốn giờ sáng.",
+    "vi": "Sạp nghỉ, mở lại lúc bốn giờ sáng.",
     "en": "Stall closed. Open again at four in the morning."
   },
   "lines": [

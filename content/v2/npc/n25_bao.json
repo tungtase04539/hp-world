@@ -103,14 +103,15 @@
       "to": 22,
       "activity": "leisure",
       "place": {
-        "kind": "home",
+        "kind": "river",
         "zone": "K3",
         "label": {
-          "vi": "Nhà riêng",
-          "en": "Home"
-        }
+          "vi": "Bờ sông",
+          "en": "Riverbank"
+        },
+        "near": "sông Tam Bạc"
       },
-      "rain": "indoors"
+      "rain": "shelter"
     },
     {
       "from": 22,
@@ -168,8 +169,8 @@
     }
   ],
   "offHoursSign": {
-    "vi": "Sạp nghỉ trưa, sáng mai lại có người phụ.",
-    "en": "Closed after the morning shift; back tomorrow."
+    "vi": "Sạp đang nghỉ; mở lại lúc bốn giờ sáng.",
+    "en": "The stall is closed; open again at four in the morning."
   },
   "lines": [
     {

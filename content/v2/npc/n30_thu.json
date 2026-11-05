@@ -60,14 +60,14 @@
       "to": 15,
       "activity": "commute",
       "place": {
-        "kind": "home",
+        "kind": "street",
         "zone": "K3",
         "label": {
-          "vi": "Nhà riêng",
-          "en": "Home"
+          "vi": "Đường trong khu",
+          "en": "Neighborhood street"
         }
       },
-      "rain": "indoors"
+      "rain": "shelter"
     },
     {
       "from": 15,
@@ -154,8 +154,8 @@
     }
   ],
   "offHoursSign": {
-    "vi": "Thu đang nghỉ; chiều lại nhận vẽ.",
-    "en": "Thu is away; painting again this afternoon."
+    "vi": "Thu đang nghỉ; nhận vẽ từ ba giờ chiều.",
+    "en": "Thu is away; painting again from three in the afternoon."
   },
   "lines": [
     {

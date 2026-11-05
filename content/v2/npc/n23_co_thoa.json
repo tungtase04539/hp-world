@@ -56,7 +56,8 @@
         },
         "near": "Chợ Sắt"
       },
-      "rain": "shelter"
+      "rain": "shelter",
+      "note": "Ăn và nghỉ ngắn tại chỗ trong ca."
     },
     {
       "from": 17,
@@ -142,8 +143,8 @@
     }
   ],
   "offHoursSign": {
-    "vi": "Xe nghỉ bán; sáng mai cô lại đẩy ra.",
-    "en": "The cart is closed; back tomorrow morning."
+    "vi": "Xe nghỉ bán; mở lại lúc năm giờ sáng.",
+    "en": "The cart is closed; open again at five in the morning."
   },
   "lines": [
     {

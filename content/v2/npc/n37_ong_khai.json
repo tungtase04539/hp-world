@@ -55,7 +55,8 @@
         },
         "near": "bến Bính"
       },
-      "rain": "shelter"
+      "rain": "shelter",
+      "note": "Ăn và nghỉ ngắn tại chỗ trong ca."
     },
     {
       "from": 18,
@@ -141,8 +142,8 @@
     }
   ],
   "offHoursSign": {
-    "vi": "Ông về nghỉ; sáng mai lại ra bến.",
-    "en": "Away resting; back at the landing tomorrow morning."
+    "vi": "Ông về nghỉ; ra bến từ sáu giờ sáng.",
+    "en": "Away resting; back at the landing from six in the morning."
   },
   "lines": [
     {

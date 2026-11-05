@@ -54,7 +54,8 @@
         },
         "near": "sông Cấm"
       },
-      "rain": "shelter"
+      "rain": "shelter",
+      "note": "Ăn và nghỉ ngắn tại chỗ trong ca."
     },
     {
       "from": 18,
@@ -140,8 +141,8 @@
     }
   ],
   "offHoursSign": {
-    "vi": "Tàu đang nghỉ ca; sáng mai gặp lại.",
-    "en": "Tug off shift; back tomorrow morning."
+    "vi": "Tàu nghỉ ca; bắt đầu lại lúc sáu giờ sáng.",
+    "en": "Tug off shift; back from six in the morning."
   },
   "lines": [
     {

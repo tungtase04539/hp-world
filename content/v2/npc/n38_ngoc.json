@@ -61,14 +61,14 @@
       "to": 15,
       "activity": "commute",
       "place": {
-        "kind": "home",
+        "kind": "street",
         "zone": "K4",
         "label": {
-          "vi": "Nhà riêng",
-          "en": "Home"
+          "vi": "Đường trong khu",
+          "en": "Neighborhood street"
         }
       },
-      "rain": "indoors"
+      "rain": "shelter"
     },
     {
       "from": 15,
@@ -155,8 +155,8 @@
     }
   ],
   "offHoursSign": {
-    "vi": "Ngọc nghỉ chụp; chiều lại ra bờ sông.",
-    "en": "Ngọc is off duty; back by the river this afternoon."
+    "vi": "Ngọc nghỉ chụp; ra sông từ ba giờ chiều.",
+    "en": "Ngọc is off duty; back by the river from three in the afternoon."
   },
   "lines": [
     {

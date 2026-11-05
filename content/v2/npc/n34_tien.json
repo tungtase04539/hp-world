@@ -90,14 +90,14 @@
       "to": 18,
       "activity": "commute",
       "place": {
-        "kind": "home",
+        "kind": "street",
         "zone": "K4",
         "label": {
-          "vi": "Nhà riêng",
-          "en": "Home"
+          "vi": "Đường trong khu",
+          "en": "Neighborhood street"
         }
       },
-      "rain": "indoors"
+      "rain": "shelter"
     },
     {
       "from": 18,
