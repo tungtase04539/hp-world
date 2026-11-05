@@ -77,3 +77,6 @@ export const validateRuleTable=ruleFunction((name,table)=>{
 });
 export * from './npc.js';
 export * from './so.js';
+export * from './events.js';
+export * from './rep.js';
+export * from './bus_events.js';

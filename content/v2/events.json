@@ -1,0 +1,505 @@
+{
+  "version": 1,
+  "owner": "G0",
+  "schema": {
+    "perZonePerGameDay": "array",
+    "durationGameHours": "array",
+    "modifierCapRef": "string",
+    "rows": "array",
+    "variants": "array",
+    "positions": "array",
+    "variantsPerType": "array"
+  },
+  "rowOwners": {
+    "types": "G0",
+    "variants": "G15",
+    "positions": "G15/D7"
+  },
+  "perZonePerGameDay": [
+    1,
+    2
+  ],
+  "durationGameHours": [
+    1,
+    3
+  ],
+  "modifierCapRef": "economy.modifierCap",
+  "rows": [
+    {
+      "id": "mua_rao",
+      "title": {
+        "vi": "Mưa rào bất chợt",
+        "en": "Sudden shower"
+      },
+      "zoneWeights": {
+        "K1": 1,
+        "K2": 1,
+        "K3": 1,
+        "K4": 1,
+        "K5": 1,
+        "K6": 1,
+        "K7": 1,
+        "K8": 1
+      },
+      "durationGameHours": [
+        1,
+        3
+      ],
+      "jobModifiers": [
+        {
+          "jobId": "xe_om",
+          "add": 0.1
+        },
+        {
+          "jobId": "giao_hang",
+          "add": 0.1
+        }
+      ],
+      "modifierSource": "G0 proposal",
+      "effects": {
+        "relationship": false,
+        "reputation": false,
+        "shelter": true,
+        "shopDemand": true
+      },
+      "pos": null
+    },
+    {
+      "id": "tau_vao",
+      "title": {
+        "vi": "Tàu vào cảng",
+        "en": "Ship arrival"
+      },
+      "zoneWeights": {
+        "K1": 0,
+        "K2": 0,
+        "K3": 0,
+        "K4": 0,
+        "K5": 0,
+        "K6": 1,
+        "K7": 0,
+        "K8": 0
+      },
+      "durationGameHours": [
+        1,
+        3
+      ],
+      "jobModifiers": [
+        {
+          "jobId": "boc_xep",
+          "add": 0.2
+        },
+        {
+          "jobId": "lai_cau",
+          "add": 0.2
+        },
+        {
+          "jobId": "xe_tai",
+          "add": 0.2
+        }
+      ],
+      "modifierSource": "GDD 10.2",
+      "effects": {
+        "relationship": false,
+        "reputation": false
+      },
+      "pos": null
+    },
+    {
+      "id": "xe_chet_may",
+      "title": {
+        "vi": "Xe chết máy giữa đường",
+        "en": "Vehicle breakdown"
+      },
+      "zoneWeights": {
+        "K1": 1,
+        "K2": 1,
+        "K3": 1,
+        "K4": 1,
+        "K5": 1,
+        "K6": 1,
+        "K7": 1,
+        "K8": 1
+      },
+      "durationGameHours": [
+        1,
+        3
+      ],
+      "jobModifiers": [
+        {
+          "jobId": "sua_xe",
+          "add": 0.1
+        }
+      ],
+      "modifierSource": "G0 proposal",
+      "effects": {
+        "relationship": true,
+        "reputation": false
+      },
+      "pos": null
+    },
+    {
+      "id": "khach_lac",
+      "title": {
+        "vi": "Khách du lịch lạc đường",
+        "en": "Lost visitor"
+      },
+      "zoneWeights": {
+        "K1": 1,
+        "K2": 1,
+        "K3": 0,
+        "K4": 0,
+        "K5": 0,
+        "K6": 0,
+        "K7": 0,
+        "K8": 0
+      },
+      "durationGameHours": [
+        1,
+        3
+      ],
+      "jobModifiers": [
+        {
+          "jobId": "huong_dan",
+          "add": 0.1
+        },
+        {
+          "jobId": "xe_om",
+          "add": 0.1
+        }
+      ],
+      "modifierSource": "G0 proposal",
+      "effects": {
+        "relationship": false,
+        "reputation": false
+      },
+      "pos": null
+    },
+    {
+      "id": "dam_cuoi",
+      "title": {
+        "vi": "Đám cưới đi qua",
+        "en": "Wedding procession"
+      },
+      "zoneWeights": {
+        "K1": 0,
+        "K2": 1,
+        "K3": 0,
+        "K4": 0,
+        "K5": 0,
+        "K6": 0,
+        "K7": 1,
+        "K8": 0
+      },
+      "durationGameHours": [
+        1,
+        3
+      ],
+      "jobModifiers": [
+        {
+          "jobId": "chup_anh",
+          "add": 0.1
+        },
+        {
+          "jobId": "nem_cua_be",
+          "add": 0.1
+        }
+      ],
+      "modifierSource": "G0 proposal",
+      "effects": {
+        "relationship": false,
+        "reputation": false,
+        "shopDemand": true
+      },
+      "pos": null
+    },
+    {
+      "id": "cho_phien",
+      "title": {
+        "vi": "Chợ phiên sáng",
+        "en": "Morning market"
+      },
+      "zoneWeights": {
+        "K1": 0,
+        "K2": 0,
+        "K3": 1,
+        "K4": 0,
+        "K5": 0,
+        "K6": 0,
+        "K7": 0,
+        "K8": 0
+      },
+      "durationGameHours": [
+        1,
+        3
+      ],
+      "jobModifiers": [
+        {
+          "jobId": "ban_hang_cho",
+          "add": 0.1
+        },
+        {
+          "jobId": "phu_bep",
+          "add": 0.1
+        },
+        {
+          "jobId": "banh_da_cua",
+          "add": 0.1
+        },
+        {
+          "jobId": "nem_cua_be",
+          "add": 0.1
+        },
+        {
+          "jobId": "banh_mi_que",
+          "add": 0.1
+        },
+        {
+          "jobId": "tra_da",
+          "add": 0.1
+        },
+        {
+          "jobId": "ca_phe",
+          "add": 0.1
+        }
+      ],
+      "modifierSource": "G0 proposal",
+      "effects": {
+        "relationship": false,
+        "reputation": false
+      },
+      "pos": null
+    },
+    {
+      "id": "ca_ve_ben",
+      "title": {
+        "vi": "Cá về bến",
+        "en": "Fish landing"
+      },
+      "zoneWeights": {
+        "K1": 0,
+        "K2": 0,
+        "K3": 1,
+        "K4": 1,
+        "K5": 0,
+        "K6": 0,
+        "K7": 0,
+        "K8": 0
+      },
+      "durationGameHours": [
+        1,
+        3
+      ],
+      "jobModifiers": [
+        {
+          "jobId": "ngu_dan_song",
+          "add": 0.1
+        }
+      ],
+      "modifierSource": "G0 proposal",
+      "effects": {
+        "relationship": false,
+        "reputation": false,
+        "shopDemand": true
+      },
+      "pos": null
+    },
+    {
+      "id": "ket_xe",
+      "title": {
+        "vi": "Kẹt xe giờ tan tầm",
+        "en": "Rush-hour traffic"
+      },
+      "zoneWeights": {
+        "K1": 0,
+        "K2": 1,
+        "K3": 0,
+        "K4": 0,
+        "K5": 1,
+        "K6": 0,
+        "K7": 0,
+        "K8": 0
+      },
+      "durationGameHours": [
+        1,
+        3
+      ],
+      "jobModifiers": [
+        {
+          "jobId": "xe_om",
+          "add": 0.1
+        }
+      ],
+      "modifierSource": "G0 proposal",
+      "effects": {
+        "relationship": false,
+        "reputation": false,
+        "taxiDelay": true
+      },
+      "pos": null
+    },
+    {
+      "id": "mat_dien",
+      "title": {
+        "vi": "Mất điện khu phố",
+        "en": "Neighbourhood power cut"
+      },
+      "zoneWeights": {
+        "K1": 0,
+        "K2": 0,
+        "K3": 0,
+        "K4": 0,
+        "K5": 0,
+        "K6": 0,
+        "K7": 1,
+        "K8": 1
+      },
+      "durationGameHours": [
+        1,
+        3
+      ],
+      "jobModifiers": [
+        {
+          "jobId": "ca_phe",
+          "add": 0.1
+        }
+      ],
+      "modifierSource": "G0 proposal",
+      "effects": {
+        "relationship": false,
+        "reputation": false,
+        "candleDecor": true
+      },
+      "pos": null
+    },
+    {
+      "id": "le_den_dinh",
+      "title": {
+        "vi": "Lễ ở đền, đình",
+        "en": "Temple festival"
+      },
+      "zoneWeights": {
+        "K1": 1,
+        "K2": 0,
+        "K3": 0,
+        "K4": 0,
+        "K5": 0,
+        "K6": 0,
+        "K7": 1,
+        "K8": 0
+      },
+      "durationGameHours": [
+        1,
+        3
+      ],
+      "jobModifiers": [
+        {
+          "jobId": "huong_dan",
+          "add": 0.1
+        },
+        {
+          "jobId": "chup_anh",
+          "add": 0.1
+        },
+        {
+          "jobId": "phu_bep",
+          "add": 0.1
+        },
+        {
+          "jobId": "banh_da_cua",
+          "add": 0.1
+        },
+        {
+          "jobId": "nem_cua_be",
+          "add": 0.1
+        },
+        {
+          "jobId": "banh_mi_que",
+          "add": 0.1
+        },
+        {
+          "jobId": "tra_da",
+          "add": 0.1
+        },
+        {
+          "jobId": "ca_phe",
+          "add": 0.1
+        }
+      ],
+      "modifierSource": "G0 proposal",
+      "effects": {
+        "relationship": false,
+        "reputation": false
+      },
+      "pos": null
+    },
+    {
+      "id": "chim_song_long",
+      "title": {
+        "vi": "Chim sổng lồng, mèo trèo cây",
+        "en": "Escaped bird or stranded cat"
+      },
+      "zoneWeights": {
+        "K1": 0,
+        "K2": 0,
+        "K3": 0,
+        "K4": 0,
+        "K5": 0,
+        "K6": 0,
+        "K7": 0,
+        "K8": 1
+      },
+      "durationGameHours": [
+        1,
+        3
+      ],
+      "jobModifiers": [],
+      "modifierSource": "G0 proposal",
+      "effects": {
+        "relationship": true,
+        "reputation": false
+      },
+      "pos": null
+    },
+    {
+      "id": "dem_nhac",
+      "title": {
+        "vi": "Đêm nhạc Nhà hát",
+        "en": "Theatre music night"
+      },
+      "zoneWeights": {
+        "K1": 1,
+        "K2": 0,
+        "K3": 0,
+        "K4": 0,
+        "K5": 0,
+        "K6": 0,
+        "K7": 0,
+        "K8": 0
+      },
+      "durationGameHours": [
+        1,
+        3
+      ],
+      "jobModifiers": [
+        {
+          "jobId": "nghe_si",
+          "add": 0.1
+        }
+      ],
+      "modifierSource": "G0 proposal",
+      "effects": {
+        "relationship": false,
+        "reputation": false,
+        "shopDemand": true
+      },
+      "pos": null
+    }
+  ],
+  "variants": [],
+  "positions": [],
+  "variantsPerType": [
+    2,
+    3
+  ]
+}

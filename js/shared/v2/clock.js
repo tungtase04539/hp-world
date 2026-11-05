@@ -21,3 +21,7 @@ export const realMsUntilGameHour = Object.freeze((ms, h) => {
 });
 export const vnDay = Object.freeze(ms => validTime(ms) ? new Date(ms + 7 * 3600000).toISOString().slice(0, 10) : error());
 export const isDayPlayed = Object.freeze(minutes => Number.isFinite(minutes) && minutes >= 10);
+export const vnWeekday = Object.freeze(nowMs => {
+  if (!validTime(nowMs)) return error();
+  return new Date(`${vnDay(nowMs)}T00:00:00Z`).getUTCDay();
+});
