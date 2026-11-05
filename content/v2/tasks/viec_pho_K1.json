@@ -280,8 +280,8 @@
       "zone": "K1",
       "giver": "n03_bac_truc",
       "title": {
-        "vi": "Tìm trang chuyện phố",
-        "en": "Find a Street Story"
+        "vi": "Tìm nhãn sách cũ",
+        "en": "Find an Old Book Label"
       },
       "kind": "find",
       "hours": {
@@ -294,64 +294,66 @@
       "rel": 10,
       "steps": [
         {
-          "kind": "so",
-          "category": "chuyen_cu"
+          "kind": "photo",
+          "subject": {
+            "vi": "Nhãn sách ở sạp gần Nhà hát lớn",
+            "en": "A book label at the stall near Nhà hát lớn"
+          }
         },
         {
-          "kind": "go",
-          "zone": "K1",
-          "near": "Nhà hát lớn"
+          "kind": "talk",
+          "npc": "n03_bac_truc"
         }
       ],
       "lines": {
         "offer": [
           {
             "id": "vp_K1_04.o1",
-            "vi": "Cháu xem Sổ có trang chuyện cũ nào nhắc đến góc phố này không.",
-            "en": "Could you look in your journal for an old story about this corner?",
+            "vi": "Cháu xem giúp bác nhãn cuốn sách ở kệ ngoài nhé.",
+            "en": "Could you look at the label on the book on the outside shelf?",
             "voiceRole": "m_elder",
             "emotion": "neutral",
             "ctx": {
               "kind": "task"
             },
             "nl_intentional": [],
-            "estSec": 4.1,
+            "estSec": 3.2,
             "speaker": "n03_bac_truc"
           },
           {
             "id": "vp_K1_04.o2",
-            "vi": "Bác muốn ghi lại đầu mục để tìm tiếp trong chồng sách.",
-            "en": "I want to note the heading so I can look through my books.",
+            "vi": "Bác muốn ghi tên sách trước khi xếp lại vào sạp.",
+            "en": "I want to note the title before putting the book away.",
             "voiceRole": "m_elder",
             "emotion": "neutral",
             "ctx": {
               "kind": "task"
             },
             "nl_intentional": [],
-            "estSec": 3.6,
+            "estSec": 3.2,
             "speaker": "n03_bac_truc"
           }
         ],
         "progress": [
           {
             "id": "vp_K1_04.p1",
-            "vi": "Cứ đọc kỹ tên trang, bác chờ ở sạp sách.",
-            "en": "Take your time with the page title. I will wait at the bookstall.",
+            "vi": "Cháu chụp rõ cái nhãn, bác chờ ngay cạnh kệ.",
+            "en": "Please photograph the label clearly. I will wait beside the shelf.",
             "voiceRole": "m_elder",
             "emotion": "neutral",
             "ctx": {
               "kind": "task"
             },
             "nl_intentional": [],
-            "estSec": 2.7,
+            "estSec": 2.9,
             "speaker": "n03_bac_truc"
           }
         ],
         "done": [
           {
             "id": "vp_K1_04.d1",
-            "vi": "Bác ghi lại rồi. Cháu tìm hộ thế là quý lắm.",
-            "en": "I have noted it down. That was a kind help.",
+            "vi": "Bác ghi được tên rồi, cảm ơn cháu tìm giúp.",
+            "en": "I have written down the title. Thank you for finding it.",
             "voiceRole": "m_elder",
             "emotion": "warm",
             "ctx": {

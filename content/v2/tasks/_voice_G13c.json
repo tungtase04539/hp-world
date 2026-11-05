@@ -143,9 +143,9 @@
       "speaker": "n03_bac_truc",
       "voiceRole": "m_elder",
       "emotion": "neutral",
-      "vi": "Cháu xem Sổ có trang chuyện cũ nào nhắc đến góc phố này không.",
-      "en": "Could you look in your journal for an old story about this corner?",
-      "estSec": 4.1,
+      "vi": "Cháu xem giúp bác nhãn cuốn sách ở kệ ngoài nhé.",
+      "en": "Could you look at the label on the book on the outside shelf?",
+      "estSec": 3.2,
       "nl_intentional": []
     },
     {
@@ -154,9 +154,9 @@
       "speaker": "n03_bac_truc",
       "voiceRole": "m_elder",
       "emotion": "neutral",
-      "vi": "Bác muốn ghi lại đầu mục để tìm tiếp trong chồng sách.",
-      "en": "I want to note the heading so I can look through my books.",
-      "estSec": 3.6,
+      "vi": "Bác muốn ghi tên sách trước khi xếp lại vào sạp.",
+      "en": "I want to note the title before putting the book away.",
+      "estSec": 3.2,
       "nl_intentional": []
     },
     {
@@ -165,9 +165,9 @@
       "speaker": "n03_bac_truc",
       "voiceRole": "m_elder",
       "emotion": "neutral",
-      "vi": "Cứ đọc kỹ tên trang, bác chờ ở sạp sách.",
-      "en": "Take your time with the page title. I will wait at the bookstall.",
-      "estSec": 2.7,
+      "vi": "Cháu chụp rõ cái nhãn, bác chờ ngay cạnh kệ.",
+      "en": "Please photograph the label clearly. I will wait beside the shelf.",
+      "estSec": 2.9,
       "nl_intentional": []
     },
     {
@@ -176,8 +176,8 @@
       "speaker": "n03_bac_truc",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Bác ghi lại rồi. Cháu tìm hộ thế là quý lắm.",
-      "en": "I have noted it down. That was a kind help.",
+      "vi": "Bác ghi được tên rồi, cảm ơn cháu tìm giúp.",
+      "en": "I have written down the title. Thank you for finding it.",
       "estSec": 2.9,
       "nl_intentional": []
     },
