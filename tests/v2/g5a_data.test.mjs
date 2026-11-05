@@ -10,7 +10,8 @@ import { ROADS_DT } from '../../js/mapdata.js';
 import { loadTables } from './harness.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const input = '/work/attach/G5a-in';
+const input = process.env.HPW_G5A_ATTACH || '/work/attach/G5a-in';
+const skip = fs.existsSync(input) ? false : 'inputs absent (set HPW_G5A_ATTACH)';
 const hash = b => crypto.createHash('sha256').update(b).digest('hex');
 const read = p => JSON.parse(fs.readFileSync(p, 'utf8'));
 const table = () => loadTables(undefined, ['jobs_transport']).jobs_transport;
@@ -27,7 +28,7 @@ function segmentDistance(p, a, b) {
   return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dz);
 }
 
-test('G5a regression: generator --check verifies the actual generated owner G5 table without writing', () => {
+test('G5a regression: generator --check verifies the actual generated owner G5 table without writing', { skip }, () => {
   run(['--out-root', root, '--check']);
   const output = path.join(root, 'content/v2/jobs_transport.json');
   const before = fs.readFileSync(output), stat = fs.statSync(output);
@@ -47,7 +48,7 @@ test('G5a regression: generator --check verifies the actual generated owner G5 t
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('G5a table owns exactly four jobs, all 23 patched stops and 120 source door frames', () => {
+test('G5a table owns exactly four jobs, all 23 patched stops and 120 source door frames', { skip }, () => {
   const t = table();
   assert.equal(t.version, 1); assert.equal(t.owner, 'G5');
   assert.deepEqual(Object.keys(t.rowOwners).sort(), [...jobs].sort());
@@ -132,7 +133,7 @@ test('G5a directed road simplification preserves endpoints, every shared junctio
   assert.deepEqual(synthetic.segments[0].points[1], [1, .1]);
 });
 
-test('G5a provenance verifies every attachment hash, map blob, four layout parses, defaults and D5 extraction', () => {
+test('G5a provenance verifies every attachment hash, map blob, four layout parses, defaults and D5 extraction', { skip }, () => {
   const t = table(), d5 = read(`${input}/d5/data/minigames.json`);
   for (const [p, h] of Object.entries(t.provenance.inputs)) assert.equal(h, hash(fs.readFileSync(`${input}/${p}`)), p);
   const map = fs.readFileSync(path.join(root, 'js/mapdata.js'));

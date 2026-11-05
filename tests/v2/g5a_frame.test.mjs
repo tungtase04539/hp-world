@@ -124,9 +124,9 @@ test('G5a camera fit honours aspect and mount failure rolls back already acquire
   assert.equal([...broken.doc.listeners.values()].reduce((n, v) => n + v.size, 0), 0);
 });
 
-test('G5a flag-off parity: existing runtime bytes, imports, vehicle creation and ride lifecycle equal archive root', async () => {
+test('G5a flag-off parity: existing runtime bytes, imports, vehicle creation and ride lifecycle equal archive root', { skip: fs.existsSync(process.env.HPW_G5A_BASE || '/work/base') ? false : 'inputs absent (set HPW_G5A_BASE)' }, async () => {
   await import('../../js/shared/v2/jobs/transport/common.js');
-  const base = '/work/base/';
+  const base = (process.env.HPW_G5A_BASE || '/work/base').replace(/\/?$/, '/');
   const tracked = ['index.html', 'js/main.js', 'js/vehicles.js', 'js/shared/constants.js', 'js/ride.js', 'js/input.js', 'js/v2/registry.js', 'js/phone/apps.js'];
   for (const f of tracked) assert.deepEqual(fs.readFileSync(new URL(`../../${f}`, import.meta.url)), fs.readFileSync(`${base}${f}`), f);
   assert.doesNotMatch(fs.readFileSync(new URL('../../js/main.js', import.meta.url), 'utf8'), /(?:jobs4\/transport|jobs\/transport|vehicle_kit)/);
