@@ -1,5 +1,5 @@
 import {SERVICE_PAIR_CAPS,serviceTable,servicePay,pairAllowed,rentalAvailable,settleService} from '../../../js/shared/v2/services.js';
-import {rankOf,dailyCap,ledgerLimit,freezeData,ruleError} from '../../../js/shared/v2/econ.js';
+import {rankOf,shiftPay,dailyCap,ledgerLimit,freezeData,ruleError} from '../../../js/shared/v2/econ.js';
 import {passiveCap} from '../../../js/shared/v2/own.js';
 import {vnDay} from '../../../js/shared/v2/clock.js';
 import {BUS_EVENTS,validateBusEvent} from '../../../js/shared/v2/bus_events.js';
@@ -35,25 +35,30 @@ export function settleRequest({tables,order,verify,now,sameDevice,level=1,earned
   };
 }
 
-/** Owner decision 05/11 21:17: multiply G0's capped result by the listed real
- * customer bonus. G0 itself is preserved. Recheck passive room and wallet after
- * the addition; replay returns the final stored payment without multiplying again.
+/** Apply the real-customer bonus once to same-quality NPC pay. Ride's daily
+ * soft cap bounds the final wage; eat still shares passive room. Replay returns
+ * the final stored payment without applying the bonus again.
  */
 export function settleWithOwnerBonus(tables,state,request){
-  const result=settleService(tables,state,request);
+  const bonus=tables.economy.services.find(r=>r.id===request?.kind)?.realBonus||0;
+  // Strip G0's quality premium in a local table view so its initial wallet
+  // check uses NPC pay as well; only the final payment may fill the wallet.
+  const npcTables=bonus?{...tables,economy:{...tables.economy,services:tables.economy.services.map(r=>r.id===request.kind?{...r,realBonus:0}:r)}}:tables;
+  const result=settleService(npcTables,state,request);
   if(!result.ok||result.replayed||!result.payment.counted)return result;
-  const bonus=serviceTable(tables.economy).find(r=>r.id===request.kind)?.realBonus||0;
   if(!bonus)return result;
   const old=result.payment,before=state.accounts[request.seller],day=vnDay(request.now);
-  let sellerGets=Math.floor(old.sellerGets*(1+bonus));
+  const npc=shiftPay(tables.economy,{...request,rank:request.sellerRank});
+  let sellerGets=Math.floor(npc*(1+bonus));
+  if(request.kind==='ride'&&request.earnedToday>=request.dailyCap)sellerGets=Math.min(sellerGets,npc);
   if(old.intoTill||request.kind==='eat'){
     const cap=passiveCap(tables,before,day);
     sellerGets=Math.max(0,Math.min(sellerGets,cap-(before.earnedPassive[day]||0),cap-before.till));
   }
-  const intoTill=request.kind==='eat'?sellerGets:old.intoTill,extra=sellerGets-old.sellerGets;
+  const intoTill=request.kind==='eat'?sellerGets:old.intoTill;
   const next=structuredClone(result.state),seller=next.accounts[request.seller];
-  if(intoTill>old.intoTill){seller.till+=intoTill-old.intoTill;seller.earnedPassive[day]+=intoTill-old.intoTill;}
-  else seller.wallet+=extra;
+  seller.till+=intoTill-old.intoTill;seller.earnedPassive[day]+=intoTill-old.intoTill;
+  seller.wallet+=(sellerGets-intoTill)-(old.sellerGets-old.intoTill);
   if(seller.wallet>tables.economy.walletCap)return ruleError('wallet_full');
   const payment={...old,sellerGets,intoTill};next.receipts[request.requestId].payment=payment;
   return freezeData({...result,state:next,payment});

@@ -12,21 +12,31 @@ const account=wallet=>({wallet,till:0,earnedPassive:{},shopLevel:4,shops:[{place
 function request(kind,{now=epoch,quality=1,seconds=300,...extra}={}){
  return settleRequest({tables,order:{id:'order_0001',buyer_id:'A',seller_id:'B',kind,job_id:jobs[kind],quoted_price:rows.find(r=>r.id===kind).buyerMin,price_factor:1,created_at:now-900000},verify:{seconds,quality,routeVerified:true,hasVenue:true},now,sameDevice:false,level:10,earnedToday:0,minutesWorkedToday:0,sellerCreatedAt:now-10*86400000,...extra});
 }
-test('G11 owner decision: customer bonus remains above quality 1.25, NPC work unchanged',()=>{
+test('G11FUFU bonus: same-quality NPC +20% eat / +10% ride at q=1 and q=1.25',()=>{
  const values={};
- for(const kind of ['eat','ride']){
-  const req=request(kind,{quality:tables.economy.quality.max});
-  const npcArgs={rank:req.sellerRank,seconds:req.seconds,quality:tables.economy.quality.max,modifiers:[],groupRealPlayers:1,minutesWorkedToday:0,earnedToday:0,dailyCap:req.dailyCap};
+ for(const quality of [1,tables.economy.quality.max])for(const kind of ['eat','ride']){
+  const req=request(kind,{quality});
+  const npcArgs={...req,rank:req.sellerRank};
   const npc=shiftPay(tables.economy,npcArgs),state={accounts:{A:account(100000),B:account(0)},log:[],rentals:[],receipts:{}};
   const result=settleWithOwnerBonus(tables,state,req);assert.equal(result.ok,true);
   const bonus=rows.find(r=>r.id===kind).realBonus;
   assert.equal(result.payment.sellerGets,Math.floor(npc*(1+bonus)));
   assert.equal(shiftPay(tables.economy,npcArgs),npc);
-  values[kind]={npc,customer:result.payment.sellerGets};
+  values[`${kind}:${quality}`]={npc,customer:result.payment.sellerGets};
  }
  console.log('G11 premium values '+JSON.stringify(values));
 });
-test('G11 property: 2000 seeded sequences, up to 40 steps, at least 3 VN days, P1-P5 with approved premium bound',()=>{
+test('G11FUFU ride bonus just under dailyCap stays within floor(shiftPay*1.1)',()=>{
+ const cap=dailyCap(tables.economy,10*86400000);
+ for(const earnedToday of [cap-1,Math.floor(cap*.9),Math.floor(cap/2)]){
+  const req=request('ride',{earnedToday}),pay=shiftPay(tables.economy,{...req,rank:req.sellerRank});
+  const state={accounts:{A:account(100000),B:account(0)},log:[],rentals:[],receipts:{}};
+  const result=settleWithOwnerBonus(tables,state,req);assert.equal(result.ok,true);
+  assert.ok(result.payment.sellerGets<=Math.floor(pay*1.1),`earned ${earnedToday}`);
+  assert.ok(result.payment.sellerGets>=Math.min(pay,Math.floor(pay*1.1)));
+ }
+});
+test('G11 property: 2000 seeded sequences, up to 40 steps, at least 3 VN days, P1-P5 with same-quality NPC and capped ride bounds',()=>{
  const seed=20261105,rng=seededRandom(seed),maxRatio=Object.fromEntries(rows.map(r=>[r.id,0])),start=performance.now();
  let settlements=0,replays=0,collects=0;
  for(let sequence=0;sequence<2000;sequence++){
@@ -65,12 +75,14 @@ test('G11 property: 2000 seeded sequences, up to 40 steps, at least 3 VN days, P
     const before=structuredClone(state),r=settleWithOwnerBonus(tables,state,req);
     if(!r.ok){assert.deepEqual(state,before);assert.ok(['insufficient_funds','wallet_full','rental_active'].includes(r.code),r.code);continue;}
     settlements++;const p=r.payment;
-    const npc=shiftPay(tables.economy,{...req,rank:req.sellerRank,quality:tables.economy.quality.max});
-    const bound=kind==='fleet_rental'?row.tillPayment:Math.floor(npc*(1+row.realBonus));
+    const npc=shiftPay(tables.economy,{...req,rank:req.sellerRank});
+    let bound=kind==='fleet_rental'?row.tillPayment:Math.floor(npc*(1+row.realBonus));
+    if(kind==='ride'&&earnedToday>=req.dailyCap)bound=npc;
+    if(row.intoTill)bound=Math.min(bound,room);
     assert.ok(p.sellerGets<=bound,`P2 ${kind}: ${p.sellerGets}>${bound}`);
     if(npc>0&&kind!=='fleet_rental')maxRatio[kind]=Math.max(maxRatio[kind],p.sellerGets/npc);
     if(kind==='fleet_rental')maxRatio[kind]=Math.max(maxRatio[kind],p.sellerGets/row.tillPayment);
-    if(p.counted&&earnedToday>=req.dailyCap&&['repair','photo','tour'].includes(kind))assert.equal(p.sellerGets,shiftPay(tables.economy,{...req,rank:req.sellerRank}));
+    if(p.counted&&earnedToday>=req.dailyCap&&['ride','repair','photo','tour'].includes(kind))assert.equal(p.sellerGets,npc);
     if(sameDevice){assert.equal(p.sellerGets,0);assert.equal(p.buyerEffect,true);}
     assert.equal(p.buyerEffect,true);
     paid[seller]+=p.sellerGets;bounds[seller]+=bound;wages[key]=(wages[key]||0)+p.sellerGets-p.intoTill;
