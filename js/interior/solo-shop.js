@@ -1,8 +1,10 @@
 import {CLOTHES} from '../shared/economy.js';
 import {FURNITURE} from '../shared/home.js';
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))||fallback;}catch{return fallback;}};
+let soloFundsBridge=null;
+export function attachSoloFunds(bridge){soloFundsBridge=bridge;}
 // QUAN is the sole solo balance. Import the old interior balance once, never mint a second grant.
-export function readSoloFunds(){const q=read('hp3d.quan.solo.v1',{});q.balance??=read('hp3d.interior.solo.v1',{}).balance??150000;return q;}
+export function readSoloFunds(){if(soloFundsBridge)return soloFundsBridge.readFunds();const q=read('hp3d.quan.solo.v1',{});q.balance??=read('hp3d.interior.solo.v1',{}).balance??150000;return q;}
 export function createSoloShop(){
  const key='hp3d.economy.solo.v1';
  return {economyAccountId:()=> 'solo',async economy(method,body){
