@@ -1,0 +1,509 @@
+{
+  "schema": "hp-golden-scenes/1",
+  "boot": {
+    "seed": 314159,
+    "params": {
+      "qa": "1",
+      "server": "off",
+      "aq": "0",
+      "timefreeze": "1",
+      "cityx": "1",
+      "assetsrc": "local",
+      "time": "17:20",
+      "weather": "clear",
+      "date": "2026-10-04",
+      "perfstatic": "1"
+    }
+  },
+  "renders": {
+    "pc": {
+      "width": 1280,
+      "height": 720,
+      "dpr": 1,
+      "mobile": false,
+      "touch": false,
+      "params": {
+        "qaTier": "3"
+      },
+      "box": {
+        "width": 640,
+        "height": 360,
+        "dpr": 1
+      }
+    },
+    "phone": {
+      "width": 390,
+      "height": 844,
+      "dpr": 3,
+      "mobile": true,
+      "touch": true,
+      "params": {
+        "qaTier": "1",
+        "qaProfile": "T2M"
+      },
+      "box": {
+        "width": 390,
+        "height": 844,
+        "dpr": 1
+      }
+    }
+  },
+  "scenes": [
+    {
+      "id": "C1",
+      "name": "Quảng trường Nhà hát lớn",
+      "place": "Nhà hát lớn và quảng trường",
+      "anchor": {
+        "lm": "opera"
+      },
+      "conditions": {
+        "main": {
+          "hour": "17:20",
+          "weather": "clear",
+          "date": "2026-10-04",
+          "label": "Nắng cuối chiều"
+        },
+        "variant": {
+          "hour": "21:00",
+          "weather": "clear",
+          "date": "2026-10-04",
+          "label": "Đêm quang"
+        }
+      },
+      "cameras": {
+        "walk": {
+          "lm": "opera",
+          "dx": -10.7,
+          "dz": 66.6,
+          "eyeAboveGround": 1.6,
+          "yaw": 3.141592653589793,
+          "pitch": 0,
+          "fov": 62,
+          "note": "Sidewalk view north toward the opera facade."
+        },
+        "bike": {
+          "lm": "opera",
+          "dx": -10.7,
+          "dz": 56.6,
+          "targetAboveGround": 2.2,
+          "yaw": 3.141592653589793,
+          "pitch": 0.3,
+          "dist": 10,
+          "fov": 62,
+          "note": "Road follow pose across the opera square."
+        },
+        "high": {
+          "lm": "opera",
+          "dx": 30,
+          "dz": 126,
+          "eyeAboveGround": 65,
+          "yaw": 3.38,
+          "pitch": 0.5,
+          "fov": 62,
+          "note": "Opera roof and square in one oblique view."
+        }
+      }
+    },
+    {
+      "id": "C2",
+      "name": "Phố Cầu Đất",
+      "place": "Dãy nhà ống và biển cửa hàng",
+      "anchor": {
+        "lm": "opera",
+        "road": "Phố Cầu Đất"
+      },
+      "conditions": {
+        "main": {
+          "hour": "12:00",
+          "weather": "clear",
+          "date": "2026-10-04",
+          "label": "Nắng gắt giữa trưa"
+        },
+        "variant": {
+          "hour": "19:30",
+          "weather": "clear",
+          "date": "2026-10-04",
+          "label": "Biển cửa hàng ban đêm"
+        }
+      },
+      "cameras": {
+        "walk": {
+          "lm": "opera",
+          "dx": 22,
+          "dz": 204,
+          "eyeAboveGround": 1.6,
+          "yaw": 0.61,
+          "pitch": 0,
+          "fov": 62,
+          "note": "Sidewalk view along the tube-house street."
+        },
+        "bike": {
+          "lm": "opera",
+          "dx": 26,
+          "dz": 213,
+          "targetAboveGround": 2.2,
+          "yaw": 0.61,
+          "pitch": 0.3,
+          "dist": 10,
+          "fov": 62,
+          "note": "Follow the southeast road tangent past shop fronts."
+        },
+        "high": {
+          "lm": "opera",
+          "dx": 0,
+          "dz": 191,
+          "eyeAboveGround": 55,
+          "yaw": 0.61,
+          "pitch": 0.48,
+          "fov": 62,
+          "note": "Look southeast along the narrow street corridor."
+        }
+      }
+    },
+    {
+      "id": "C3",
+      "name": "Phố quanh Chợ Sắt",
+      "place": "Chợ Sắt và phố ven chợ",
+      "anchor": {
+        "lm": "market"
+      },
+      "conditions": {
+        "main": {
+          "hour": "07:00",
+          "weather": "cloudy",
+          "date": "2026-10-04",
+          "label": "Sáng nhiều mây"
+        },
+        "variant": {
+          "hour": "07:00",
+          "weather": "drizzle",
+          "date": "2026-10-04",
+          "label": "Sáng mưa phùn"
+        }
+      },
+      "cameras": {
+        "walk": {
+          "lm": "market",
+          "dx": -38.8,
+          "dz": -59.4,
+          "eyeAboveGround": 1.6,
+          "yaw": 2.33,
+          "pitch": 0,
+          "fov": 62,
+          "note": "Look along the market-side road toward the southeast."
+        },
+        "bike": {
+          "lm": "market",
+          "dx": -27.604468,
+          "dz": -62.425756,
+          "targetAboveGround": 2.2,
+          "yaw": 2.33,
+          "pitch": 0.3,
+          "dist": 10,
+          "fov": 62,
+          "note": "Follow the road edge beside the market."
+        },
+        "high": {
+          "lm": "market",
+          "dx": -109,
+          "dz": -110,
+          "eyeAboveGround": 65,
+          "yaw": 0.84,
+          "pitch": 0.5,
+          "fov": 62,
+          "note": "Include the market roof and its surrounding streets."
+        }
+      }
+    },
+    {
+      "id": "C4",
+      "name": "Hồ và sông Tam Bạc",
+      "place": "Phố ven nước Tam Bạc",
+      "anchor": {
+        "lm": "lake",
+        "road": "Phố Tam Bạc"
+      },
+      "conditions": {
+        "main": {
+          "hour": "05:45",
+          "weather": "fog",
+          "date": "2026-10-04",
+          "label": "Sương sớm ven sông"
+        },
+        "variant": {
+          "hour": "18:15",
+          "weather": "clear",
+          "date": "2026-10-04",
+          "label": "Hoàng hôn trên mặt nước"
+        }
+      },
+      "cameras": {
+        "walk": {
+          "lm": "lake",
+          "dx": -187,
+          "dz": 29,
+          "eyeAboveGround": 1.6,
+          "yaw": 0,
+          "pitch": 0,
+          "fov": 62,
+          "note": "Waterside sidewalk looking south between tree trunks."
+        },
+        "bike": {
+          "lm": "lake",
+          "dx": -180,
+          "dz": 36,
+          "targetAboveGround": 2.2,
+          "yaw": 0,
+          "pitch": 0.3,
+          "dist": 10,
+          "fov": 62,
+          "note": "Follow the riverside road toward the lake edge."
+        },
+        "high": {
+          "lm": "lake",
+          "dx": -218,
+          "dz": 116,
+          "eyeAboveGround": 70,
+          "yaw": 2.02,
+          "pitch": 0.48,
+          "fov": 62,
+          "note": "Look east across the riverbank toward the lake."
+        }
+      }
+    },
+    {
+      "id": "C5",
+      "name": "Phố Điện Biên Phủ",
+      "place": "Nhà phố và biệt thự cũ",
+      "anchor": {
+        "lm": "museum",
+        "road": "Phố Điện Biên Phủ"
+      },
+      "conditions": {
+        "main": {
+          "hour": "20:30",
+          "weather": "showers",
+          "date": "2026-10-04",
+          "label": "Mưa rào đêm, đường ướt"
+        },
+        "variant": {
+          "hour": "10:00",
+          "weather": "cloudy",
+          "date": "2026-10-04",
+          "label": "Sau mưa, độ ướt 0,6",
+          "wetness": 0.6
+        }
+      },
+      "cameras": {
+        "walk": {
+          "lm": "museum",
+          "dx": 39,
+          "dz": 42,
+          "eyeAboveGround": 1.6,
+          "yaw": 1.56,
+          "pitch": 0,
+          "fov": 62,
+          "note": "Look east along the old shophouse facades."
+        },
+        "bike": {
+          "lm": "museum",
+          "dx": 49,
+          "dz": 35,
+          "targetAboveGround": 2.2,
+          "yaw": 1.56,
+          "pitch": 0.3,
+          "dist": 10,
+          "fov": 62,
+          "note": "Follow the straight road to show rain and paving."
+        },
+        "high": {
+          "lm": "museum",
+          "dx": -31,
+          "dz": -28,
+          "eyeAboveGround": 60,
+          "yaw": 1.05,
+          "pitch": 0.5,
+          "fov": 62,
+          "note": "Look obliquely along the street beside the museum."
+        }
+      }
+    },
+    {
+      "id": "C6",
+      "name": "Cảng Hoàng Diệu",
+      "place": "Phố Hoàng Diệu hướng về cảng",
+      "anchor": {
+        "lm": "port",
+        "road": "Phố Hoàng Diệu"
+      },
+      "conditions": {
+        "main": {
+          "hour": "17:40",
+          "weather": "clear",
+          "date": "2026-10-04",
+          "label": "Nắng chiều tại cảng"
+        },
+        "variant": {
+          "hour": "22:00",
+          "weather": "clear",
+          "date": "2026-10-04",
+          "label": "Đèn cảng ban đêm"
+        }
+      },
+      "cameras": {
+        "walk": {
+          "lm": "port",
+          "dx": -483,
+          "dz": 158,
+          "eyeAboveGround": 1.6,
+          "yaw": 1.73,
+          "pitch": 0,
+          "fov": 62,
+          "note": "Northern sidewalk looking east along the port approach."
+        },
+        "bike": {
+          "lm": "port",
+          "dx": -473,
+          "dz": 165,
+          "targetAboveGround": 2.2,
+          "yaw": 1.73,
+          "pitch": 0.3,
+          "dist": 10,
+          "fov": 62,
+          "note": "Follow the road toward the port anchor."
+        },
+        "high": {
+          "lm": "port",
+          "dx": -213,
+          "dz": 200,
+          "eyeAboveGround": 75,
+          "yaw": 2.33,
+          "pitch": 0.42,
+          "fov": 62,
+          "note": "Look northeast toward the approved port location."
+        }
+      }
+    },
+    {
+      "id": "C7",
+      "name": "Vườn hoa và tượng Lê Chân",
+      "place": "Vườn hoa trung tâm",
+      "anchor": {
+        "lm": "lechan"
+      },
+      "conditions": {
+        "main": {
+          "hour": "08:30",
+          "weather": "clear",
+          "date": "2026-06-10",
+          "label": "Phượng mùa hè"
+        },
+        "variant": {
+          "hour": "08:30",
+          "weather": "clear",
+          "date": "2026-12-15",
+          "label": "Vườn hoa mùa đông"
+        }
+      },
+      "cameras": {
+        "walk": {
+          "lm": "lechan",
+          "dx": -1,
+          "dz": -36,
+          "eyeAboveGround": 1.6,
+          "yaw": 0,
+          "pitch": 0,
+          "fov": 62,
+          "note": "Face the statue across the garden from its north edge."
+        },
+        "bike": {
+          "lm": "lechan",
+          "dx": 6,
+          "dz": -45,
+          "targetAboveGround": 2.2,
+          "yaw": 1.55,
+          "pitch": 0.3,
+          "dist": 10,
+          "fov": 62,
+          "note": "Road follow pose west of the near tree canopy."
+        },
+        "high": {
+          "lm": "lechan",
+          "dx": -41,
+          "dz": -101,
+          "eyeAboveGround": 55,
+          "yaw": 0.4,
+          "pitch": 0.5,
+          "fov": 62,
+          "note": "Include the statue and the surrounding central garden."
+        }
+      }
+    },
+    {
+      "id": "C8",
+      "name": "Khu tập thể và toàn cảnh lõi đô thị",
+      "place": "Khối tập thể bên phố Nguyễn Đức Cảnh; góc cao hướng ra vành đô thị",
+      "anchor": {
+        "lm": "quanhoa",
+        "style": "KTT",
+        "subjectOffset": [
+          -62.2125,
+          91.325
+        ]
+      },
+      "conditions": {
+        "main": {
+          "hour": "15:30",
+          "weather": "cloudy",
+          "date": "2026-10-04",
+          "label": "Mây chiều trên khu tập thể"
+        },
+        "variant": {
+          "hour": "18:00",
+          "weather": "clear",
+          "date": "2026-10-04",
+          "label": "Toàn cảnh hoàng hôn"
+        }
+      },
+      "cameras": {
+        "walk": {
+          "lm": "quanhoa",
+          "dx": -65,
+          "dz": 70,
+          "eyeAboveGround": 1.6,
+          "yaw": 0.15,
+          "pitch": 0,
+          "fov": 62,
+          "note": "Face the nearest visible multi-storey KTT block to Quan Hoa."
+        },
+        "bike": {
+          "lm": "quanhoa",
+          "dx": -63,
+          "dz": 63,
+          "targetAboveGround": 2.2,
+          "yaw": 1.34,
+          "pitch": 0.3,
+          "dist": 10,
+          "fov": 62,
+          "note": "Follow the street in front of the collective block."
+        },
+        "high": {
+          "lm": "quanhoa",
+          "dx": -63,
+          "dz": 63,
+          "eyeAboveGround": 300,
+          "yaw": 1.3,
+          "pitch": 0.14,
+          "fov": 62,
+          "note": "Look east from 300 m to include core, CITYX ring and horizon."
+        }
+      }
+    }
+  ],
+  "clips": {
+    "seconds": 10,
+    "fps": 30,
+    "radius": 35,
+    "height": 45
+  }
+}
