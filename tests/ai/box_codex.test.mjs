@@ -483,7 +483,7 @@ test('#7/#8 game-shot: chặn service worker; GLB mà lần tải cuối trong _
 
 // ---- 31/10 KHO NHIỀU KHOÁ (tools/ai/box_keys.mjs): đọc kho, chọn khoá, đổi nóng, quét rò rỉ mọi khoá ----
 import { loadPool, keyId, readHolders, writeHolder, chooseKey, queryUsage, queryAll, createKeyWatcher, settle, fakeUsageServer, pidAlive, keysTable, redactKeys,
-  reserveKey, withInuseLock, parseProbe, FAIL_PROBE_SH } from '../../tools/ai/box_keys.mjs';
+  reserveKey, withInuseLock, parseProbe, FAIL_PROBE_SH, WAKE_SH } from '../../tools/ai/box_keys.mjs';
 import http from 'http';
 import { redactOut } from '../../tools/ai/box_codex.mjs';
 
@@ -787,6 +787,151 @@ echo "CODE=$CODE N=$N"
   assert.match(r.stdout, /CODE=0 N=5/, `${r.stdout}\n${r.stderr}\n${blog}`);
   assert.equal((blog.match(/resume under new key failed .*fresh session/g) || []).length, 2, blog);
   assert.ok(!blog.includes('non-transient failure, not resuming'), blog);
+});
+
+// ---- 05/11: nạp lại ĐÚNG khoá đang dùng ⇒ máy chủ đánh thức hộp (WAKE_SH), hộp nối lại trên chính khoá ấy (+ vá phản biện cùng ngày) ----
+const tick5 = async (w) => { await new Promise((r) => setTimeout(r, 5)); await w.tick(); };
+test('đánh thức: khoá đang dùng XÁC NHẬN cạn, không khoá khác ⇒ chờ; nạp lại đúng khoá ⇒ wake (lỗi thì thử lại), không đổi khoá, nhật ký chỉ id', async () => {
+  const bal = new Map([[KA, 40], [KB, 0.2]]); const srv = await fakeUsageServer(bal); const ws = [];
+  const pool = [{ id: keyId(KA), key: KA }, { id: keyId(KB), key: KB }]; const logs = []; const calls = []; let wakeCode = 1;
+  let f = { quota: 0, transient: 0, qkid: null };
+  const wake = async () => { calls.push(Date.now()); return { code: wakeCode }; };
+  try {
+    // nhịp thử lại 1 giờ: hết khoá ⇒ chờ, chưa hỏi lại nên chưa đánh thức
+    const w = mkW(srv.base, pool, tdir('boxwake-'), { log: (m) => logs.push(m), failures: async () => f, wake }); ws.push(w);
+    bal.set(KA, 0.3); f = { quota: 1, transient: 0, qkid: keyId(KA) }; await w.tick(); // A cạn (xác nhận), B cũng cạn ⇒ không đổi được
+    assert.equal(w.swaps.length, 0); assert.match(logs.at(-1), /no live key/); assert.ok(w.exhausted.has(keyId(KA)));
+    bal.set(KA, 1400); await w.tick(); assert.equal(calls.length, 0);
+    w.stop(); w.release();
+    // nhịp thử lại 1 ms: cùng tình huống, rồi chủ dự án nạp lại ĐÚNG khoá A
+    f = { quota: 0, transient: 0, qkid: null }; bal.set(KA, 40);
+    const w2 = mkW(srv.base, pool, tdir('boxwake2-'), { log: (m) => logs.push(m), failures: async () => f, wake, pollMs: 1 }); ws.push(w2);
+    bal.set(KA, 0.3); f = { quota: 1, transient: 0, qkid: keyId(KA) }; await w2.tick();
+    assert.match(logs.at(-1), /no live key/); assert.equal(calls.length, 0);
+    bal.set(KA, 1400); await tick5(w2); // lần đánh thức đầu LỖI ⇒ giữ việc chờ
+    assert.equal(calls.length, 1); assert.equal(w2.wakes.length, 0); assert.ok(!w2.exhausted.has(keyId(KA)));
+    assert.match(logs.at(-1), /healthy again \(remaining 1400\.00\) but box wake FAILED \(docker exec 1\); will retry/);
+    wakeCode = 0; await tick5(w2); // nhịp sau: hỏi /usage lại, đánh thức được
+    assert.equal(calls.length, 2); assert.equal(w2.wakes.length, 1); assert.equal(w2.wakes[0].id, keyId(KA)); assert.equal(w2.wakes[0].remaining, 1400);
+    assert.equal(logs.at(-1), `key swap retry cancelled: ${keyId(KA)} healthy again (remaining 1400.00), box woken to resume on it`);
+    await tick5(w2); assert.equal(calls.length, 2); // hết việc chờ ⇒ không đánh thức lặp
+    assert.equal(w2.swaps.length, 0); assert.equal(w2.active.id, keyId(KA));
+    assert.ok(!JSON.stringify([logs, w2.wakes, w2.acct]).includes('sk-test'), 'không văn bản khoá trong nhật ký/sổ');
+  } finally { for (const w of ws) { w.stop(); w.release(); } await srv.close(); }
+});
+
+test('đánh thức (vá phản biện): cạn do nhịp hỏi /usage mà hộp CHƯA lỗi ⇒ nạp lại thì huỷ chờ, KHÔNG đánh thức (tránh tín hiệu cũ)', async () => {
+  const bal = new Map([[KA, 40], [KB, 0.2]]); const srv = await fakeUsageServer(bal); const ws = [];
+  const pool = [{ id: keyId(KA), key: KA }, { id: keyId(KB), key: KB }]; const logs = []; let calls = 0;
+  try {
+    const w = mkW(srv.base, pool, tdir('boxwake3-'), { log: (m) => logs.push(m), failures: async () => ({ quota: 0, transient: 0, qkid: null }),
+      wake: async () => { calls++; return { code: 0 }; }, pollMs: 1 }); ws.push(w);
+    bal.set(KA, 1.2); await tick5(w); // nhịp hỏi thấy A dưới --swap-usd, không khoá khác ⇒ chờ (xác nhận)
+    assert.match(logs.at(-1), /no live key for [0-9a-f]{8} \(usage: remaining 1\.20 < 1\.5\)/);
+    bal.set(KA, 1400); await tick5(w);
+    assert.equal(calls, 0); assert.match(logs.at(-1), /healthy again \(remaining 1400\.00\); box has not failed since, no wake needed/);
+    await tick5(w); assert.equal(calls, 0); assert.equal(w.wakes.length, 0);
+  } finally { for (const w of ws) { w.stop(); w.release(); } await srv.close(); }
+});
+
+test('đánh thức (vá phản biện): cạn xác nhận do nhịp hỏi, rồi hộp báo quota ĐÚNG lúc vừa nạp ⇒ vẫn đánh thức (không hạ xuống "chưa xác nhận"); sổ không âm', async () => {
+  const bal = new Map([[KA, 40], [KB, 0.2]]); const srv = await fakeUsageServer(bal); const ws = [];
+  const pool = [{ id: keyId(KA), key: KA }, { id: keyId(KB), key: KB }]; const logs = []; let calls = 0; let f = { quota: 0, transient: 0, qkid: null };
+  try {
+    const w = mkW(srv.base, pool, tdir('boxwake4-'), { log: (m) => logs.push(m), failures: async () => f, wake: async () => { calls++; return { code: 0 }; }, pollMs: 1 }); ws.push(w);
+    bal.set(KA, 0.3); await tick5(w); assert.match(logs.at(-1), /no live key/); // xác nhận qua nhịp hỏi
+    bal.set(KA, 1400); f = { quota: 1, transient: 0, qkid: keyId(KA) }; await w.tick(); // dòng quota tới cùng nhịp với lần nạp
+    assert.equal(calls, 1); assert.equal(w.wakes.length, 1); assert.equal(w.swaps.length, 0);
+    assert.ok(!logs.some((l) => /unconfirmed/.test(l)), logs.join('\n'));
+    bal.set(KA, 1390); const { usd } = await settle(w.acct, pool, (k) => queryUsage(k, srv.base));
+    assert.equal(w.acct[keyId(KA)].spent_before, 49.7); assert.equal(w.acct[keyId(KA)].start, 1400); assert.equal(usd, 59.7); // (50 − 0,3) + (1400 − 1390)
+  } finally { for (const w of ws) { w.stop(); w.release(); } await srv.close(); }
+});
+
+test('đánh thức (vá phản biện): khoá cạn TRƯỚC đó (không phải khoá hiện tại) được nạp ⇒ dùng lại (B → A), sổ không âm', async () => {
+  const bal = new Map([[KA, 50], [KB, 30]]); const srv = await fakeUsageServer(bal); const ws = [];
+  const pool = [{ id: keyId(KA), key: KA }, { id: keyId(KB), key: KB }]; const logs = []; let f = { quota: 0, transient: 0, qkid: null };
+  try {
+    const w = mkW(srv.base, pool, tdir('boxwake5-'), { log: (m) => logs.push(m), failures: async () => f, pollMs: 1 }); ws.push(w);
+    bal.set(KA, 0.3); f = { quota: 1, transient: 0, qkid: keyId(KA) }; await w.tick(); // A cạn ⇒ B
+    assert.deepEqual(w.swaps.map((s) => [s.from, s.to]), [[keyId(KA), keyId(KB)]]);
+    bal.set(KB, 0.4); f = { quota: 2, transient: 0, qkid: keyId(KB) }; await w.tick(); // B cạn, A vẫn cạn ⇒ chờ
+    assert.match(logs.at(-1), /no live key/);
+    bal.set(KA, 1400); await tick5(w); // chủ dự án nạp A ⇒ lần thử lại nhận A trở lại
+    assert.deepEqual(w.swaps.map((s) => [s.from, s.to]), [[keyId(KA), keyId(KB)], [keyId(KB), keyId(KA)]]); assert.equal(w.active.id, keyId(KA));
+    assert.ok(logs.some((l) => l === `key ${keyId(KA)} topped up (remaining 1400.00), eligible again`));
+    bal.set(KA, 1395); const { usd } = await settle(w.acct, pool, (k) => queryUsage(k, srv.base));
+    assert.equal(w.acct[keyId(KA)].usd, 54.7); assert.equal(w.acct[keyId(KB)].usd, 29.6); assert.equal(usd, 84.3);
+  } finally { for (const w of ws) { w.stop(); w.release(); } await srv.close(); }
+});
+
+test('WAKE_SH: ghi số qua stdin, thay nguyên tử, không để lại tệp tạm; stdin rỗng ⇒ không đổi', { skip: !GITBASH && 'không có bash' }, () => {
+  const d = tdir('boxwakesh-').replace(/\\/g, '/'); const sh = WAKE_SH.split('/run/boxkey').join(d);
+  let r = spawnSync(GITBASH, ['-c', sh], { input: '1730791234567', encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr); assert.equal(fs.readFileSync(path.join(d, 'wake'), 'utf8'), '1730791234567');
+  assert.deepEqual(fs.readdirSync(d), ['wake']);
+  r = spawnSync(GITBASH, ['-c', sh], { input: '', encoding: 'utf8' });
+  assert.notEqual(r.status, 0); assert.equal(fs.readFileSync(path.join(d, 'wake'), 'utf8'), '1730791234567');
+});
+
+// Khung chạy vòng nối lại của run.sh với run_codex giả (như #5): lần chạy đầu trượt trên keyA (err: quota = hết tiền, transient = 503), các lần
+// sau thành công. wakeAt: 'run' = máy chủ đánh thức khi Codex còn chạy; số N = đánh thức sau N giây (trong lúc hộp chờ); null = không đánh thức.
+const runWakeLoop = (name, { wakeAt = null, resumeWait = 30, err = 'quota', base = 1 } = {}) => {
+  const sh = fs.readFileSync(new URL('../../tools/ai/box/run.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const a = sh.indexOf('\nTRANSIENT='), b = sh.indexOf('\ncheckpoint()'), c = sh.indexOf('  ATT=0; WAITED=0'), e = sh.indexOf('\n  done\n', c);
+  assert.ok(a > 0 && b > a && c > b && e > c);
+  const d = tdir(name).replace(/\\/g, '/');
+  const wakeCmd = wakeAt === 'run' ? 'printf 1730791234567 > "$WAKEF"' : wakeAt ? `( sleep ${wakeAt}; printf 1730791234567 > "$WAKEF" ) &` : ':';
+  const errLine = err === 'quota' ? '{"type":"error","message":"unexpected status 403 Forbidden: INSUFFICIENT_BALANCE"}'
+    : '{"type":"error","message":"unexpected status 503 Service Unavailable"}';
+  const harness = `set -u
+OUT=${d}/out; W=${d}/w; mkdir -p "$OUT" "$W"; : > "$OUT/codex.jsonl"; : > "$OUT/codex.err"
+log() { echo "[box] $*" >> "$OUT/box.log"; }
+T=1800; START=$(date +%s); BOX_RESUME_WAIT_SEC=${resumeWait}; BOX_RESUME_BASE_SEC=${base}; BOX_KEY_POLL_SEC=1
+RESUME_WAIT=${resumeWait}; RESUME_BASE=${base}
+${sh.slice(a + 1, b)}
+KEYF=${d}/key; WAKEF=${d}/wake; APINEW_KEY=keyA
+checkpoint() { :; }
+N=0; KEYS=
+run_codex() { N=$((N + 1)); KEYS="$KEYS $APINEW_KEY/$1"
+  if [ "$N" = 1 ]; then
+    ${wakeCmd}
+    echo '${errLine}' >> "$OUT/codex.jsonl"; return 1
+  fi
+  return 0; }
+${sh.slice(c, e + 7)}
+wait
+echo "CODE=$CODE N=$N KEYS=$KEYS"
+`;
+  fs.writeFileSync(`${d}/h.sh`, harness);
+  const t0 = Date.now(); const r = spawnSync(GITBASH, [`${d}/h.sh`], { encoding: 'utf8', timeout: 60000 });
+  return { out: `${r.stdout}${r.stderr}`, blog: fs.readFileSync(`${d}/out/box.log`, 'utf8'), secs: (Date.now() - t0) / 1000 };
+};
+
+test('run.sh đánh thức: hết tiền, máy chủ đánh thức khi hộp đang chờ ⇒ nối lại phiên trên CÙNG khoá, không chờ hết ngân sách', { skip: !GITBASH && 'không có bash' }, () => {
+  const { out, blog, secs } = runWakeLoop('boxwakeA-', { wakeAt: 2 });
+  assert.match(out, /CODE=0 N=2 KEYS= keyA\/0 keyA\/1/, out + blog);
+  assert.match(blog, /quota failure, waiting up to \d+s for a new key/);
+  assert.match(blog, /quota failure, key [0-9a-f]{8} topped up \(host wake\), resuming/);
+  assert.ok(!/no new key within/.test(blog), blog); assert.ok(secs < 20, `chờ ${secs}s`);
+});
+
+test('run.sh đánh thức: không đánh thức ⇒ như cũ (hết ngân sách chờ thì dừng); đánh thức khi Codex còn chạy rồi hết tiền ⇒ nối lại ngay, không chờ', { skip: !GITBASH && 'không có bash' }, () => {
+  const none = runWakeLoop('boxwakeB-', { resumeWait: 3 });
+  assert.match(none.out, /CODE=1 N=1 /, none.out + none.blog); assert.match(none.blog, /quota failure, no new key within 3s/);
+  const early = runWakeLoop('boxwakeC-', { wakeAt: 'run' });
+  assert.match(early.out, /CODE=0 N=2 KEYS= keyA\/0 keyA\/1/, early.out + early.blog);
+  assert.match(early.blog, /key [0-9a-f]{8} topped up \(host wake\), resume now/); assert.ok(!/waiting up to/.test(early.blog), early.blog);
+});
+
+test('run.sh đánh thức (vá phản biện): tín hiệu cũ rồi lỗi TẠM THỜI ⇒ vẫn chờ lùi đủ; đánh thức MỚI trong lúc chờ lùi ⇒ rút ngắn', { skip: !GITBASH && 'không có bash' }, () => {
+  const stale = runWakeLoop('boxwakeD-', { wakeAt: 'run', err: 'transient', base: 3 });
+  assert.match(stale.out, /CODE=0 N=2 KEYS= keyA\/0 keyA\/1/, stale.out + stale.blog);
+  assert.match(stale.blog, /transient failure, resume 1 after 3s/); assert.ok(!/resume now|cut short/.test(stale.blog), stale.blog);
+  assert.ok(stale.secs >= 3, `chờ ${stale.secs}s`);
+  const fresh = runWakeLoop('boxwakeE-', { wakeAt: 2, err: 'transient', base: 30, resumeWait: 120 });
+  assert.match(fresh.out, /CODE=0 N=2 KEYS= keyA\/0 keyA\/1/, fresh.out + fresh.blog);
+  assert.match(fresh.blog, /transient wait cut short: key [0-9a-f]{8} topped up \(host wake\)/); assert.ok(fresh.secs < 20, `chờ ${fresh.secs}s`);
 });
 
 // ---- 31/10 --deps: phụ thuộc npm TIN CẬY dựng trên máy chủ (box_deps.mjs), giải trong hộp; patch chạm node_modules / chép blob phụ thuộc ⇒ từ chối ----

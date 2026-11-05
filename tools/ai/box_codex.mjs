@@ -49,7 +49,7 @@ import zlib from 'zlib';
 import { spawn, spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { guardText } from './ds_min.mjs';
-import { loadPool, keyId, keyTexts, queryUsage, queryAll, readHolders, chooseKey, reserveKey, keysTable, createKeyWatcher, settle, deliverKey, probeFailures,
+import { loadPool, keyId, keyTexts, queryUsage, queryAll, readHolders, chooseKey, reserveKey, keysTable, createKeyWatcher, settle, deliverKey, wakeBox, probeFailures,
   fakeUsageServer, dropHolder, redactKeys, INUSE_DIR, KEYS_DIR } from './box_keys.mjs';
 import { DEPS_MODES, readDepsManifests, builderImage, nodeVersionOfImage, ensureDeps, pruneDepsCache, depOidSet, depsPathDenied, SHORT_NAME_83 } from './box_deps.mjs';
 
@@ -1017,7 +1017,7 @@ async function main() {
     return f; };
   const watcher = active ? createKeyWatcher({ active, startStat: startStats.get(active.id), tag, est: estUsd, minUsd, swapUsd, holdersDir: inuseDir,
     pollMs: keysPollSec * 1000, failPollMs: dryKeyswap ? 1000 : 20000, pool: () => (dryKeyswap ? pool : loadPool().pool),
-    usage: (k) => queryUsage(k, usageBase, { timeoutMs: 15000 }), deliver: (k) => deliverKey(name, k), failures,
+    usage: (k) => queryUsage(k, usageBase, { timeoutMs: 15000 }), deliver: (k) => deliverKey(name, k), wake: () => wakeBox(name), failures,
     log: (m) => { const s = redactKeys(m, secrets); keyEvents.push(`${new Date().toISOString()} ${s}`); console.error(`box_codex: ${s}`); } }) : null;
   if (watcher) { releaseHolder = () => watcher.release(); heldId = null; }
   const t0 = Date.now();
@@ -1100,7 +1100,7 @@ async function main() {
   fs.mkdirSync(path.dirname(SPEND), { recursive: true });
   if (dryKeyswap) { // máy chủ kiểm, CHỈ bằng id: hộp đã chạy với khoá B, đã commit, không văn bản khoá nào trong nhật ký/meta/tóm tắt
     const blog = readUntrusted(`${outDir}/box.log`, 8 << 20); const [A, B, C] = pool;
-    writeMeta({ keys: watcher.acct, key_swaps: watcher.swaps, key_events: keyEvents });
+    writeMeta({ keys: watcher.acct, key_swaps: watcher.swaps, key_wakes: watcher.wakes, key_events: keyEvents });
     const scan = []; const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (e.isFile() && fs.statSync(f).size < 64 << 20) scan.push(f); } };
     walk(runDir);
     const texts = scan.map((f) => fs.readFileSync(f, 'latin1')).concat([JSON.stringify(summary), keyEvents.join('\n')]);
@@ -1112,7 +1112,7 @@ async function main() {
       fresh_fallback: (blog.match(/\] resume under new key failed .*fresh session/g) || []).length === 2,
       no_key_text: !texts.some((t) => secrets.some((k) => t.includes(k))) && keyLeaks.length === 0, files_scanned: scan.length };
     summary.ok = summary.ok && ['swapped', 'confirmed', 'quota_seen', 'started_c', 'committed_c', 'kept_work', 'fresh_fallback', 'no_key_text'].every((k) => summary.dry_keyswap[k] === true);
-  } else writeMeta({ keys: watcher ? watcher.acct : null, key_swaps: watcher ? watcher.swaps : [], key_events: keyEvents });
+  } else writeMeta({ keys: watcher ? watcher.acct : null, key_swaps: watcher ? watcher.swaps : [], key_wakes: watcher ? watcher.wakes : [], key_events: keyEvents });
   if (!dry) fs.appendFileSync(SPEND, JSON.stringify({ at: new Date().toISOString(), tag, model, usd, keys: watcher ? Object.fromEntries(Object.entries(watcher.acct).map(([id, a]) => [id, a.usd ?? null])) : null, key_swaps: watcher ? watcher.swaps.length : 0, minutes, branch, files_changed: summary.files_changed, code: summary.code }) + '\n');
   console.log(JSON.stringify(summary, null, 1));
   process.exitCode = summary.ok ? 0 : 1;

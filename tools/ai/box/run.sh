@@ -142,11 +142,17 @@ left() { echo $(( T - ($(date +%s) - START) )); }
 # Đổi khoá nóng (box_codex/box_keys.mjs): máy chủ ghi khoá mới vào /run/boxkey/key (tmpfs của root, qua stdin docker exec). Trước MỖI lần
 # (khởi) chạy Codex: lấy APINEW_KEY từ tệp đó nếu có, không thì giữ env. Chỉ ghi id = 8 hex đầu sha256(khoá), không bao giờ ghi khoá.
 KEYF=/run/boxkey/key
+# 05/11: khoá ĐANG DÙNG được nạp lại (cùng khoá ⇒ id không đổi) thì máy chủ "đánh thức" hộp: ghi một số mới vào WAKEF (cùng tmpfs của
+# root, tác tử đọc được, không ghi được). Mốc WAKE0 lấy lúc BẮT ĐẦU mỗi lần chạy Codex ⇒ lần đánh thức tới khi Codex còn chạy, hay giữa
+# lúc Codex thoát và lúc bắt đầu chờ, vẫn được tính. Trước đây hộp chỉ chờ id khoá ĐỔI ⇒ nạp lại đúng khoá thì chờ hết ngân sách rồi dừng.
+WAKEF=/run/boxkey/wake
 KP=${BOX_KEY_POLL_SEC:-5}
 kid() { printf '%s' "$1" | sha256sum | cut -c1-8; }
 load_key() { if [ -s "$KEYF" ]; then APINEW_KEY=$(cat "$KEYF"); export APINEW_KEY; fi; CUR_KID=$(kid "${APINEW_KEY:-}"); }
 file_kid() { if [ -s "$KEYF" ]; then kid "$(cat "$KEYF")"; else echo "$CUR_KID"; fi; }
-wait_key() { E=$(( $(date +%s) + $1 )); while [ "$(date +%s)" -lt "$E" ]; do [ "$(file_kid)" != "$CUR_KID" ] && return 0; sleep "$KP"; done; return 1; }
+wake_val() { V=$(head -c 32 "$WAKEF" 2>/dev/null | tr -cd 0-9); echo "${V:-0}"; }
+woken() { [ "$(wake_val)" != "$WAKE0" ]; }
+wait_key() { E=$(( $(date +%s) + $1 )); while [ "$(date +%s)" -lt "$E" ]; do [ "$(file_kid)" != "$CUR_KID" ] && return 0; woken && return 0; sleep "$KP"; done; return 1; }
 # Lưu mọi thay đổi chưa commit trước khi mở phiên Codex MỚI (đổi khoá mà không nối được phiên cũ) — phiên mới đọc git log để làm tiếp.
 checkpoint() { ( cd "$W" && git -c core.hooksPath=/dev/null add -A -- . "$ADD_EXCL" && git -c core.hooksPath=/dev/null commit -q --no-verify -m "box: lưu tạm trước phiên mới (đổi khoá)" ) >/dev/null 2>&1 || true; }
 # Chạy khô kiểu nối lại (box_codex --dry-resume): lần đầu giả 429, lần nối lại commit một tệp — thử vòng nối mà không gọi relay.
@@ -257,6 +263,7 @@ else
   ATT=0; WAITED=0; MODE=0; FRESH_KID=; SWAPPED=0   # FRESH_KID: khoá đã được mở phiên mới (mỗi khoá tối đa một lần)
   while :; do
     load_key
+    WAKE0=$(wake_val)   # mốc đánh thức của lần chạy này
     log "codex start key $CUR_KID (attempt $ATT, mode $MODE)"
     N0=$(wc -l < "$OUT/codex.jsonl"); E0=$(wc -c < "$OUT/codex.err")
     run_codex "$MODE"; CODE=$?
@@ -274,17 +281,22 @@ else
     log "api failure class=$CLS key $CUR_KID (attempt $ATT)"   # máy chủ đếm dòng này (box_keys.mjs FAIL_PROBE_SH)
     if [ "$ATT" -ge 10 ]; then log "$CLS failure, no attempts left"; break; fi
     if [ "$(file_kid)" != "$CUR_KID" ]; then :   # máy chủ đã đổi khoá trước đó ⇒ nối lại ngay
+    elif [ "$CLS" = quota ] && woken; then log "key $CUR_KID topped up (host wake), resume now"   # nạp lại khi Codex còn chạy, rồi lỗi hết tiền
     elif [ "$CLS" = quota ]; then
       B=$((RESUME_WAIT - WAITED)); L=$(( $(left) - 600 )); [ "$L" -lt "$B" ] && B=$L
       if [ "$B" -le 0 ]; then log "quota failure, no budget left to wait for a new key (waited ${WAITED}s, left $(left)s)"; break; fi
       log "quota failure, waiting up to ${B}s for a new key"
       S0=$(date +%s); wait_key "$B"; WAITED=$((WAITED + $(date +%s) - S0))
-      if [ "$(file_kid)" = "$CUR_KID" ]; then log "quota failure, no new key within ${B}s"; break; fi
+      if [ "$(file_kid)" = "$CUR_KID" ]; then
+        if woken; then log "quota failure, key $CUR_KID topped up (host wake), resuming"; else log "quota failure, no new key within ${B}s"; break; fi
+      fi
     else
       D=$((RESUME_BASE << (ATT < 3 ? ATT : 3))); [ "$D" -gt 900 ] && D=900
       if [ $((WAITED + D)) -gt "$RESUME_WAIT" ] || [ $(( $(left) - D )) -lt 600 ]; then log "transient failure, no budget left to resume (waited ${WAITED}s, left $(left)s)"; break; fi
       log "transient failure, resume $((ATT + 1)) after ${D}s"
-      S0=$(date +%s); wait_key "$D"; WAITED=$((WAITED + $(date +%s) - S0))   # khoá đổi trong lúc chờ ⇒ nối lại sớm
+      WAKE0=$(wake_val)   # đánh thức tới TRƯỚC lỗi tạm thời này (tín hiệu cũ) không được rút ngắn lần chờ lùi
+      S0=$(date +%s); wait_key "$D"; WAITED=$((WAITED + $(date +%s) - S0))   # khoá đổi hoặc được nạp lại trong lúc chờ ⇒ nối lại sớm
+      [ "$(file_kid)" = "$CUR_KID" ] && woken && log "transient wait cut short: key $CUR_KID topped up (host wake)"
     fi
     NK=$(file_kid)
     if [ "$NK" != "$CUR_KID" ]; then log "key changed $CUR_KID -> $NK"; SWAPPED=1; else SWAPPED=0; fi

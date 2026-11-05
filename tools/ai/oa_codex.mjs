@@ -14,7 +14,7 @@ import { spawn, spawnSync, execFileSync } from 'child_process';
 import { guardText } from './ds_min.mjs';
 
 const CODEX = 'C:/Users/Admin/AppData/Roaming/npm/node_modules/@openai/codex/node_modules/@openai/codex-win32-x64/vendor/x86_64-pc-windows-msvc/bin/codex.exe';
-const HOME = 'C:/Users/Admin/.codex-hp';
+const HOME = process.env.HP_CODEX_HOME || 'C:/Users/Admin/.codex-hp';   // 05/11: HP_CODEX_HOME=C:/Users/Admin/.codex-x20 = làn x20 (ChatGPT Pro của chủ dự án, đăng nhập trực tiếp)
 const WORK = 'C:/Users/Admin/hp-world-work/openai';
 function arg(n, d) { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : d; }
 

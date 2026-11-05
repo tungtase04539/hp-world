@@ -1332,6 +1332,13 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
     giới hạn bởi HẠN MỨC chứ không phải số việc: n tài khoản ≈ n × 25 phút việc mỗi 5h. oa_codex_retry: trần việc cx = Σ%5h còn / 120 (lanes.json cx_job_pct), lượt bị ngắt vì CẠN
     hạn mức không tính vào --retries (tối đa HPW_CX_QUOTA_WAITS=40), chờ reset rồi nối phiên (đề nối phiên bỏ qua kiểm "HEAD phải là <base>"). advwatch: việc host xong mà
     KHÔNG có dòng STATUS ⇒ không soát bản dở, tự xếp lượt làm tiếp <ID>c (nền fix/<ID>, ORIG_BASE để soát cả chuỗi).
+    05/11 làn x20 (tài khoản ChatGPT Pro của chủ dự án, đăng nhập TRỰC TIẾP, KHÔNG qua 9Router): CODEX_HOME `C:/Users/Admin/.codex-x20` (config
+    `cli_auth_credentials_store="file"`, `forced_login_method="chatgpt"`; chủ dự án tự `codex login`). hostq: tệp việc `CODEX=x20` ⇒ HP_CODEX_HOME;
+    oa_codex.mjs dùng HP_CODEX_HOME. oa_codex_retry nhánh DIRECT (HP_CODEX_HOME khác .codex-hp, so không phân biệt hoa/thường, nhận /c/…):
+    KHÔNG lái sang cx/ hay providers, KHÔNG bị lanes.official=false chặn — trước bản vá, việc x20 bị lái sang 9Router. Chạm hạn mức ChatGPT
+    ("hit your usage limit"/429) ⇒ chờ 15 phút rồi nối phiên, không tính lần thử. Hạn mức: một cửa sổ TUẦN (rate_limits.primary, 10080 phút,
+    đọc trong sessions/*.jsonl); đo đầu: 1 việc gpt-6-astra max ≈ 1 % tuần / 22 phút ⇒ chia đều 100 %/tuần chỉ ≈ 5–7 giờ-việc/ngày — dành
+    cho việc cần máy thật (GPU/Chrome) hoặc đường găng, không đổ cả loạt việc vào. Tên tệp việc host phải là `<số>-<ID>.job` (advwatch).
     04/11: nhãn 'unavailable' sau 429 KẸT và bộ chọn sticky của nhánh hp (src/sse/handlers/chat.js) LOẠI tài khoản 'unavailable' ⇒ 4 tài khoản đã reset ngồi không cả buổi
     (cx_quota báo "lỗi: unavailable" như bị thu hồi). Phân biệt bằng DB 9Router (C:/Users/Admin/AppData/Roaming/9router/db/data.sqlite, cột data): errorCode 429/"usage limit"
     = kẹt, 401/"invalidated oauth token" = thu hồi thật. `tools/ai/cx_unstick.mjs [--dry-run] [--loop 5]` gỡ nhãn cho tài khoản 429 đã hết modelLock và còn hạn mức
@@ -1597,7 +1604,16 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
         không thì giữ env; ghi `codex start key <id> (attempt N, mode M)`. Phân loại lỗi CHỈ trên phần lỗi của lần chạy đó (dòng error/
         turn.failed mới + phần codex.err mới — trước đây đuôi codex.err tích luỹ làm lỗi cũ khớp lại): `QUOTA` xét TRƯỚC `TRANSIENT`.
         Lỗi quota ⇒ chờ (trong ngân sách `--resume-wait-min`, chừa 10 phút) tới khi id khoá trong tệp đổi rồi nối lại; lỗi tạm thời ⇒ chờ lùi
-        như cũ nhưng khoá đổi giữa chừng thì nối lại ngay; máy chủ đổi khoá TRƯỚC khi hộp lỗi ⇒ lần lỗi kế tiếp nối lại không chờ. Nối lại dưới
+        như cũ nhưng khoá đổi giữa chừng thì nối lại ngay; máy chủ đổi khoá TRƯỚC khi hộp lỗi ⇒ lần lỗi kế tiếp nối lại không chờ.
+        Đánh thức khi nạp lại ĐÚNG khoá đang dùng (05/11): trước đây chỉ id khoá ĐỔI mới gỡ được vòng chờ ⇒ chủ dự án nạp thêm vào chính khoá
+        đó thì máy chủ chỉ ghi "healthy again", hộp chờ hết ngân sách (60 phút) rồi dừng. Nay khi khoá đã XÁC NHẬN cạn (việc chờ đổi khoá còn
+        treo) mà /usage báo khoẻ lại, `createKeyWatcher` gọi `wake()` = `wakeBox`: `docker exec -i -u 0 … WAKE_SH` ghi một số (ms) qua stdin
+        vào `/run/boxkey/wake` (mv nguyên tử, cùng tmpfs của root, tác tử chỉ đọc được). run.sh lấy mốc `WAKE0` lúc BẮT ĐẦU mỗi lần chạy Codex;
+        `wait_key` trả về khi id khoá đổi HOẶC số đánh thức khác mốc ⇒ nối lại phiên (mode 1) trên chính khoá ấy ("topped up (host wake)").
+        Đánh thức tới khi Codex còn chạy cũng được tính (nối lại ngay, không chờ). Đánh thức lỗi ⇒ giữ việc chờ, thử lại theo nhịp 3 phút.
+        Ghi vào meta.json `key_wakes`. Không đánh thức cho tín hiệu quota CHƯA xác nhận (vd giới hạn ngày còn số dư) — hộp vẫn chờ khoá mới
+        như cũ, tránh vòng nối lại vô ích. Đổi run.sh ⇒ hp-box:2 tự dựng lại ở lần chạy hộp kế (nhãn nguồn) — dựng trước khi bỏ tạm dừng hàng.
+        Nối lại dưới
         khoá MỚI mà trượt vì lỗi không tạm thời (vd relay khác tài khoản thượng nguồn không giải được reasoning mã hoá của phiên cũ) ⇒
         `checkpoint` (commit mọi thay đổi chưa commit, "box: lưu tạm trước phiên mới (đổi khoá)") rồi mở PHIÊN MỚI (`codex exec`, mode 2) với
         lời dặn đọc `git log $BASE..HEAD`/git status/ghi chú/`/work/evidence` rồi làm tiếp + đề gốc. Repo /work/repo không bao giờ bị đặt lại

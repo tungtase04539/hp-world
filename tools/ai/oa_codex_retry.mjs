@@ -19,6 +19,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Đếm tác tử oa_codex đang chạy CÙNG model (trừ chính lượt này chưa khởi động). Mỗi model có hạn mức TPM riêng
 // (25/10/2026: header x-ratelimit-limit-tokens = 4.000.000 cho cả gpt-6.1-sol lẫn gpt-6-sol) ⇒ cổng tính theo model.
 const MODEL = val('model', 'gpt-6.1-sol');
+// Windows: so đường dẫn không phân biệt hoa/thường, nhận cả dạng Git Bash /c/… (phản biện 05/11: 'c:/Users/Admin/.codex-hp' bị coi là x20).
+const normHome = (p) => path.resolve(String(p).replace(/^\/([a-zA-Z])\//, '$1:/')).toLowerCase();
+const DIRECT = !!process.env.HP_CODEX_HOME && normHome(process.env.HP_CODEX_HOME) !== normHome('C:/Users/Admin/.codex-hp');
 function running() {
   try {
     const out = execFileSync('powershell', ['-NoProfile', '-Command',
@@ -69,6 +72,9 @@ let last = null, runs = 0, quotaWaits = 0;
 for (let attempt = 0; attempt <= RETRIES; attempt++) {
   useModel = MODEL;
   for (;;) {
+    // 05/11: làn x20 (HP_CODEX_HOME khác .codex-hp = tài khoản ChatGPT Pro của chủ dự án, đăng nhập trực tiếp) KHÔNG chuyển sang 9Router/
+    // provider và KHÔNG bị lanes.official=false chặn: chạy đúng MODEL trên tài khoản đó, chỉ giữ cổng số tác tử đồng thời.
+    if (DIRECT) { if (running() < MAX) break; await sleep(60000); continue; }
     // 25/10 chủ dự án: luồng cục bộ "uy tín" ⇒ ƯU TIÊN cx trước (đỡ tiền API), đầy/hỏng mới dùng luồng chính thức.
     if (!MODEL.startsWith('cx/') && !MODEL.includes('@') && !cxFailed && process.env.HPW_NO_CX !== '1' && lanes().cx_off !== true && countModel('cx') < CX_MAX && await cxUp()) { useModel = 'cx/' + (lanes().cx_model || MODEL); break; }
     // các provider khác trong providers.json (theo thứ tự, mỗi cái tối đa "max"), chỉ provider có map model này và đang sống
@@ -104,6 +110,12 @@ ${fs.readFileSync(taskFile, 'utf8')}`, 'utf8');
   const line = (r.stdout || '').trim().split('\n').pop() || '{}';
   try { last = JSON.parse(line); } catch { last = { ok: false, raw: line.slice(0, 400) }; }
   if (last.ok) break;
+  // 05/11: làn x20 chạm hạn mức ChatGPT (Codex in "You've hit your usage limit … try again at …", hoặc 429 hết lượt thử) ⇒ chờ 15 phút rồi
+  // nối phiên (lượt tiếp đọc trạng thái); không tính là lần thử, tối đa QUOTA_WAITS lần — trước đây việc bị bỏ dở giữa chừng.
+  if (DIRECT && quotaWaits < QUOTA_WAITS) {
+    let tail = String(last.stderrTail || ''); try { tail += fs.readFileSync(`${last.out}.jsonl`, 'utf8').slice(-6000); } catch {}
+    if (/hit your usage limit|usage[_ ]limit|\b429\b/i.test(tail)) { quotaWaits++; attempt--; console.error(`[oa_codex_retry] ${tag}: x20 chạm hạn mức ChatGPT (lần ${quotaWaits}) — chờ 15 phút rồi nối phiên`); await sleep(15 * 60000 + Math.floor(Math.random() * 60000)); continue; }
+  }
   if (useModel.startsWith('cx/') && quotaWaits < QUOTA_WAITS && await cxDrained(last)) { quotaWaits++; attempt--; console.error(`[oa_codex_retry] ${tag}: cạn hạn mức 9Router (lần ${quotaWaits}) — chờ tài khoản reset rồi nối phiên`); continue; }
   // Lượt qua bộ chuyển tiếp cục bộ hỏng → lượt sau dùng model chính thức (không tính là lỗi việc).
   if (useModel !== MODEL && useModel !== lanes().overflow_model) { if (useModel.includes('@')) failedProv.add(useModel.split('@')[1]); else if (lanes().official !== false) cxFailed = true; continue; }

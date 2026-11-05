@@ -165,6 +165,9 @@ export function keysTable(pool, stats, holders) {
 // KHÔNG có CAP_CHOWN/CAP_DAC_OVERRIDE (--cap-drop ALL) nên không chown được cho uid tác tử — tệp để 0644 (tác tử đọc được, như env của
 // nó, nhưng KHÔNG sửa/thay được tệp hay thư mục). mv trong cùng tmpfs = thay nguyên tử.
 export const DELIVER_SH = 'umask 022; cat > /run/boxkey/new && test -s /run/boxkey/new && mv -f /run/boxkey/new /run/boxkey/key';
+// 05/11: đánh thức hộp khi khoá ĐANG DÙNG được nạp lại (id không đổi nên run.sh không thấy qua /run/boxkey/key): số mới (chỉ chữ số) qua
+// stdin vào /run/boxkey/wake, thay nguyên tử như khoá. run.sh so với mốc lấy lúc bắt đầu lần chạy Codex hiện tại ⇒ nối lại phiên ngay.
+export const WAKE_SH = 'umask 022; cat > /run/boxkey/wake.new && test -s /run/boxkey/wake.new && mv -f /run/boxkey/wake.new /run/boxkey/wake';
 export function dockerExec(name, cmdArgs, { input = null, user = null, timeoutMs = 30000 } = {}) {
   return new Promise((resolve) => {
     const a = ['exec', ...(input != null ? ['-i'] : []), ...(user ? ['-u', user] : []), name, ...cmdArgs];
@@ -177,6 +180,7 @@ export function dockerExec(name, cmdArgs, { input = null, user = null, timeoutMs
   });
 }
 export const deliverKey = (name, key) => dockerExec(name, ['sh', '-c', DELIVER_SH], { input: key, user: '0' });
+export const wakeBox = (name, stamp = String(Date.now())) => dockerExec(name, ['sh', '-c', WAKE_SH], { input: stamp, user: '0' });
 // Số dòng lỗi API hộp đã báo (run.sh ghi "[box hh:mm:ss] api failure class=quota|transient key <id> …") + id khoá của dòng quota MỚI
 // nhất. Đọc dưới uid tác tử (chủ của /out); dữ liệu KHÔNG tin cậy (tác tử ghi được box.log) — chỉ nhận đúng hai số nguyên + 8 hex, và
 // máy chủ chỉ coi đó là LÝ DO ĐỂ HỎI /usage, không bao giờ là lý do đủ để giao khoá mới (xem createKeyWatcher).
@@ -197,22 +201,38 @@ export async function probeFailures(name, user) {
 // Luật đổi (vá phản biện 31/10): chỉ /usage (máy chủ tin cậy) XÁC NHẬN được khoá cạn — chết, hoặc remaining < swapUsd. Tín hiệu quota từ
 // box.log (hộp ghi được) chỉ là lý do để hỏi: dòng nêu id khác khoá hiện tại ⇒ bỏ (dòng cũ của khoá trước); /usage không xác nhận ⇒ cho
 // TỐI ĐA MỘT lần đổi không xác nhận mỗi lượt (vd giới hạn ngày mà remaining vẫn còn), khoá cũ KHÔNG bị loại; mọi tín hiệu bị từ chối ghi
-// nhật ký theo id. Lần thử lại (hết khoá/giao lỗi) hỏi /usage lại trước khi đổi.
-export function createKeyWatcher({ active, startStat, pool, usage, deliver, failures, holdersDir = INUSE_DIR, tag = '', est = 15,
-  minUsd = 2, swapUsd = 1.5, pollMs = 180000, failPollMs = 20000, maxSwaps = 20, maxUnconfirmed = 1, log = () => {} }) {
+// nhật ký theo id. Lần thử lại (hết khoá/giao lỗi) hỏi /usage lại trước khi đổi. Khoá đang dùng đã XÁC NHẬN cạn rồi khoẻ lại (chủ dự án nạp
+// thêm vào đúng khoá đó) ⇒ wake() đánh thức hộp để nối lại trên chính khoá ấy (05/11); đánh thức lỗi ⇒ giữ việc chờ, thử lại theo nhịp.
+export function createKeyWatcher({ active, startStat, pool, usage, deliver, wake = async () => ({ code: 0 }), failures, holdersDir = INUSE_DIR, tag = '',
+  est = 15, minUsd = 2, swapUsd = 1.5, pollMs = 180000, failPollMs = 20000, maxSwaps = 20, maxUnconfirmed = 1, log = () => {} }) {
   const s0 = typeof startStat?.remaining === 'number' ? startStat.remaining : null;
   const acct = { [active.id]: { start: s0, end: null, last: s0, from: new Date().toISOString(), to: null } };
-  const swaps = [], exhausted = new Set(), delivered = [];
+  const swaps = [], exhausted = new Set(), delivered = [], wakes = [];
   let cur = active, stopped = false, busy = false, lastFail = { quota: 0, transient: 0 }, lastPoll = 0, lastRetry = 0, noKeyLogged = false;
-  let pending = null, unconfirmed = 0;
+  let pending = null, unconfirmed = 0, failsBefore = 0;   // failsBefore: số lỗi hộp đã báo TRƯỚC nhịp hiện tại
   writeHolder(holdersDir, cur.id, { tag, est }); // box_codex đã giữ chỗ lúc chọn (reserveKey) — ghi lại cùng tệp, vô hại
   const note = (stat) => { if (stat && typeof stat.remaining === 'number') acct[cur.id].last = stat.remaining; };
   const verdict = (stat) => (!stat ? null : stat.dead ? 'key dead' : typeof stat.remaining === 'number' && stat.remaining < swapUsd ? `remaining ${stat.remaining.toFixed(2)} < ${swapUsd}` : null);
+  // 05/11: khoá được NẠP LẠI giữa lượt ⇒ khép đoạn đã tiêu trước khi nạp (start − lần đo lúc cạn) rồi mở đoạn mới từ số dư mới, để settle
+  // không ghi số âm (start 40, cạn 0,3, nạp lên 1400, cuối 1390 ⇒ 39,7 + 10, không phải −1350). Không có lần đo lúc cạn ⇒ usd không chính xác.
+  const topup = (id, now) => {
+    const a = acct[id]; if (!a || typeof now !== 'number') return;
+    if (typeof a.start === 'number' && typeof a.at_swap === 'number') a.spent_before = +((a.spent_before || 0) + Math.max(0, a.start - a.at_swap)).toFixed(4);
+    else a.spent_inexact = true;
+    a.start = now; a.last = now; a.topups = (a.topups || 0) + 1; delete a.at_swap;
+  };
+  // Việc chờ: KHÔNG để tín hiệu chưa xác nhận hạ một lần cạn ĐÃ xác nhận xuống (phản biện 05/11); fails = mốc số lỗi hộp lúc bắt đầu chờ.
+  const setPending = (reason, confirmed) => { pending = { reason, confirmed: confirmed || !!pending?.confirmed, fails: pending ? pending.fails : failsBefore }; };
   const trySwap = async (reason, stat, confirmed) => {
     note(stat); if (stat && typeof stat.remaining === 'number') acct[cur.id].at_swap = stat.remaining;
     if (swaps.length >= maxSwaps) { if (!noKeyLogged) log(`key swap: refused, ${maxSwaps} swaps already (${reason})`); noKeyLogged = true; pending = null; return false; }
     if (!confirmed && unconfirmed >= maxUnconfirmed) { log(`key swap refused for ${cur.id}: ${reason}; ${maxUnconfirmed} unconfirmed swap(s) already used this run`); pending = null; return false; }
     if (confirmed) exhausted.add(cur.id);
+    for (const id of [...exhausted]) { // khoá đã cạn TRƯỚC đó trong lượt mà chủ dự án nạp thêm ⇒ dùng lại được
+      if (id === cur.id) continue; const k = pool().find((x) => x.id === id); if (!k) continue;
+      const s = await usage(k.key);
+      if (s && !s.dead && typeof s.remaining === 'number' && s.remaining >= minUsd) { exhausted.delete(id); topup(id, s.remaining); log(`key ${id} topped up (remaining ${s.remaining.toFixed(2)}), eligible again`); }
+    }
     const excl = new Set([...exhausted, cur.id]);
     const cands = pool().filter((k) => !excl.has(k.id));
     const stats = new Map(); for (const k of cands) stats.set(k.id, await usage(k.key));
@@ -221,10 +241,10 @@ export function createKeyWatcher({ active, startStat, pool, usage, deliver, fail
       if (!p.reject) writeHolder(holdersDir, p.id, { tag, est });
       return p;
     });
-    if (pick.reject) { pending = { reason, confirmed }; lastRetry = Date.now(); if (!noKeyLogged) log(`key swap: no live key for ${cur.id} (${reason}); ${pick.reject}`); noKeyLogged = true; return false; }
+    if (pick.reject) { setPending(reason, confirmed); lastRetry = Date.now(); if (!noKeyLogged) log(`key swap: no live key for ${cur.id} (${reason}); ${pick.reject}`); noKeyLogged = true; return false; }
     if (!delivered.some((k) => k.id === pick.id)) delivered.push({ id: pick.id, key: pick.key }); // kể cả khi giao lỗi: có thể đã tới hộp
     const r = await deliver(pick.key);
-    if (r.code !== 0) { dropHolder(holdersDir, pick.id); pending = { reason, confirmed }; log(`key swap ${cur.id} -> ${pick.id} FAILED to deliver (docker exec ${r.code}); will retry`); noKeyLogged = true; lastRetry = Date.now(); return false; }
+    if (r.code !== 0) { dropHolder(holdersDir, pick.id); setPending(reason, confirmed); log(`key swap ${cur.id} -> ${pick.id} FAILED to deliver (docker exec ${r.code}); will retry`); noKeyLogged = true; lastRetry = Date.now(); return false; }
     const at = new Date().toISOString();
     acct[cur.id].to = at;
     if (!acct[pick.id]) acct[pick.id] = { start: pick.remaining, end: null, last: pick.remaining, from: at, to: null };
@@ -236,22 +256,44 @@ export function createKeyWatcher({ active, startStat, pool, usage, deliver, fail
     cur = { id: pick.id, key: pick.key }; noKeyLogged = false; pending = null;
     return true;
   };
+  // Khoá hiện tại đã XÁC NHẬN cạn (pending.confirmed) nay /usage báo khoẻ (nạp lại đúng khoá): khép đoạn tiêu một lần, rồi đánh thức hộp
+  // CHỈ khi hộp đã báo lỗi kể từ lúc bắt đầu chờ (không thì hộp vẫn đang chạy; đánh thức lúc đó thành tín hiệu cũ, lần lỗi sau bỏ qua chờ).
+  const recovered = async (stat) => {
+    const rem = stat.remaining.toFixed(2);
+    if (!pending.topped) { exhausted.delete(cur.id); topup(cur.id, stat.remaining); pending.topped = true; }
+    if (lastFail.quota + lastFail.transient <= pending.fails) {
+      log(`key swap retry cancelled: ${cur.id} healthy again (remaining ${rem}); box has not failed since, no wake needed`); pending = null; noKeyLogged = false; return;
+    }
+    const r = await wake();
+    if (r && r.code === 0) {
+      wakes.push({ at: new Date().toISOString(), id: cur.id, remaining: stat.remaining });
+      log(`key swap retry cancelled: ${cur.id} healthy again (remaining ${rem}), box woken to resume on it`); pending = null; noKeyLogged = false;
+    } else { log(`key ${cur.id} healthy again (remaining ${rem}) but box wake FAILED (docker exec ${r ? r.code : '?'}); will retry`); lastRetry = Date.now(); }
+  };
   const tick = async () => {
     if (stopped || busy) return; busy = true;
     try {
+      failsBefore = lastFail.quota + lastFail.transient;
       const f = await failures();
-      let reason = null, stat = null, confirmed = true;
+      let reason = null, stat = null, confirmed = true, recover = null;
+      // hộp vừa báo lỗi trên khoá ĐÃ xác nhận cạn mà /usage nay khoẻ ⇒ đã nạp lại: đánh thức, không hạ xuống "chưa xác nhận"
+      const healthyAgain = (st) => !!pending?.confirmed && !verdict(st) && typeof st?.remaining === 'number';
       if (f) {
         if (f.quota > lastFail.quota) {
           if (f.qkid && f.qkid !== cur.id) log(`box quota signal names ${f.qkid}, not current key ${cur.id}: ignored (stale line from a previous key)`);
           else {
             stat = await usage(cur.key); note(stat); const v = verdict(stat);
             if (v) reason = `box: quota/auth failure, ${v}`;
+            else if (healthyAgain(stat)) recover = stat;
             else { reason = `box: quota/auth failure, unconfirmed (${typeof stat.remaining === 'number' ? `remaining ${stat.remaining.toFixed(2)}` : 'usage unmeasured'})`; confirmed = false; }
           }
-        } else if (f.transient > lastFail.transient) { stat = await usage(cur.key); note(stat); const v = verdict(stat); if (v) reason = `box: api failure, ${v}`; }
+        } else if (f.transient > lastFail.transient) {
+          stat = await usage(cur.key); note(stat); const v = verdict(stat);
+          if (v) reason = `box: api failure, ${v}`; else if (healthyAgain(stat)) recover = stat;
+        }
         lastFail = f;
       }
+      if (recover) { await recovered(recover); return; }
       if (!reason && Date.now() - lastPoll >= pollMs) {
         lastPoll = Date.now(); stat = await usage(cur.key); note(stat); const v = verdict(stat);
         if (v) { reason = `usage: ${v}`; confirmed = true; }
@@ -260,7 +302,7 @@ export function createKeyWatcher({ active, startStat, pool, usage, deliver, fail
         if (pending.confirmed) { // khoá còn cạn không? (chủ dự án có thể đã nạp thêm)
           stat = await usage(cur.key); note(stat); const v = verdict(stat);
           if (v || typeof stat.remaining !== 'number') { reason = `retry: ${pending.reason}`; confirmed = true; }
-          else { log(`key swap retry cancelled: ${cur.id} healthy again (remaining ${stat.remaining.toFixed(2)})`); exhausted.delete(cur.id); pending = null; noKeyLogged = false; }
+          else await recovered(stat);
         } else { reason = `retry: ${pending.reason}`; confirmed = false; }
       }
       if (reason) await trySwap(reason, stat, confirmed);
@@ -270,7 +312,7 @@ export function createKeyWatcher({ active, startStat, pool, usage, deliver, fail
   lastPoll = Date.now();
   const timer = setInterval(tick, Math.max(200, Math.min(pollMs, failPollMs)));
   return {
-    get active() { return cur; }, swaps, acct, exhausted, delivered, tick,
+    get active() { return cur; }, swaps, wakes, acct, exhausted, delivered, tick,
     stop() { stopped = true; clearInterval(timer); },
     release() { dropHolder(holdersDir, cur.id); },
   };
@@ -286,7 +328,7 @@ export async function settle(acct, pool, usage) {
     if (s && typeof s.remaining === 'number' && !(s.dead && (s.status === 401 || s.status === 403))) a.end = s.remaining; // hết hạn theo ngày mà relay vẫn trả số dư: số đo thật
     else if (s && s.dead) { const m = typeof a.last === 'number' ? a.last : typeof a.at_swap === 'number' ? a.at_swap : null; a.end = m; a.end_dead = true; }
     else a.end = null;
-    if (typeof a.start === 'number' && typeof a.end === 'number') { a.usd = +(a.start - a.end).toFixed(4); usd += a.usd; } else { a.usd = null; exact = false; }
+    if (typeof a.start === 'number' && typeof a.end === 'number' && !a.spent_inexact) { a.usd = +(a.start - a.end + (a.spent_before || 0)).toFixed(4); usd += a.usd; } else { a.usd = null; exact = false; }
   }
   return { usd: exact ? +usd.toFixed(4) : null };
 }

@@ -13,12 +13,14 @@ const KEY = fs.readFileSync('C:/Users/Admin/.openai/key', 'utf8').trim();
 const LEDGER = 'C:/Users/Admin/hp-world-work/openai/spend.jsonl';
 function arg(n, d) { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : d; }
 const costOf = (u) => (u ? ((u.output_tokens || 0) * 30 + ((u.input_tokens_details && u.input_tokens_details.text_tokens) || u.input_tokens || 0) * 5) / 1e6 : 0.045);
+// 05/11: trần CHUNG do Claude đặt (chủ dự án: "vẫn phải tiết kiệm chi phí gpt image") — luôn thắng --cap-usd của từng lần chạy.
+const CAPF = 'C:/Users/Admin/hp-world-work/openai/global_cap_usd.txt', FILE_CAP = fs.existsSync(CAPF) ? Number(fs.readFileSync(CAPF, 'utf8').trim()) || Infinity : Infinity;
 const spentSoFar = () => (fs.existsSync(LEDGER) ? fs.readFileSync(LEDGER, 'utf8').split('\n').filter(Boolean).reduce((s, l) => { try { return s + costOf(JSON.parse(l).usage); } catch { return s; } }, 0) : 0);
 
 const inFile = arg('in'), out = arg('out');
 if (!inFile || !out) { console.error('oa_image_bulk: cần --in và --out'); process.exit(2); }
 fs.mkdirSync(out, { recursive: true });
-const rpm = Number(arg('rpm', '140')), conc = Number(arg('conc', '40')), cap = Number(arg('cap-usd', '40')), model = arg('model', 'gpt-image-2.5-sunburst');
+const rpm = Number(arg('rpm', '140')), conc = Number(arg('conc', '40')), cap = Math.min(Number(arg('cap-usd', '40')), FILE_CAP), model = arg('model', 'gpt-image-2.5-sunburst');
 const jobs = fs.readFileSync(inFile, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)).filter((j) => !fs.existsSync(path.join(out, `${j.id}.png`)));
 let spent = spentSoFar(), done = 0, failed = 0, refused = 0;
 const t0 = Date.now(); const starts = [];
