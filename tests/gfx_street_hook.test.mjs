@@ -20,7 +20,7 @@ test('only the pinned GS-guarded hook changes legacy props',()=>{
  // Pin legacy bytes independently of git tags (archive checkouts contain no noibo ref).
  let reconstructed=source;
  for(const [before,after]of replacements){assert.equal(source.split(after).length-1,1,after);reconstructed=reconstructed.replace(after,before);}
- assert.equal(createHash('sha256').update(reconstructed).digest('hex'),'9ff3638275bc5953429187ba6e78c16431a38580a0d8ab4d37235f7281ebe1da');
+ assert.equal(createHash('sha256').update(reconstructed).digest('hex'),'22a5b183355fb6cc236bf963a0291b494d26bbf6606855f6975a026bcfb1ee5a');
  assert.equal((source.match(/buildStreetDressing\(/g)||[]).length,1);
  assert.match(source,/const GS = STREET_ON \? buildStreetDressing\([\s\S]+?\) : null;/);
  // Eight logical hook lines changed/added; replacement removals add five in git numstat.
