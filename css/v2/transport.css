@@ -1,0 +1,48 @@
+/* G5 positions the injected G14 Elements; all selectors are scoped to G5. */
+.g5t-frame.g5t-frame {
+  --g5t-safe-top: env(safe-area-inset-top, 0px);
+  --g5t-safe-right: env(safe-area-inset-right, 0px);
+  --g5t-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --g5t-safe-left: env(safe-area-inset-left, 0px);
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0;
+  border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  pointer-events: none; color: var(--ink); font-family: var(--font-ui);
+}
+.g5t-frame .g5t-layer { position: static; padding: 0; border: 0; background: transparent; pointer-events: none; }
+.g5t-frame .g5t-slot, .g5t-frame .g5t-action {
+  position: absolute; box-sizing: border-box; margin: 0; overflow: hidden;
+}
+.g5t-frame .g5t-jobChip, .g5t-frame .g5t-step, .g5t-frame .g5t-gaugeSide,
+.g5t-frame .g5t-hint, .g5t-frame .g5t-leave, .g5t-frame .g5t-action {
+  background: var(--glass-solid); border: 1px solid var(--line); color: var(--ink);
+  border-radius: var(--radius-key); box-shadow: var(--shadow-1);
+}
+.g5t-frame[data-glass="blur"] .g5t-jobChip, .g5t-frame[data-glass="blur"] .g5t-step,
+.g5t-frame[data-glass="blur"] .g5t-hint, .g5t-frame[data-glass="blur"] .g5t-gaugeSide {
+  background: var(--glass); backdrop-filter: blur(12px);
+}
+.g5t-frame .g5t-jobChip { display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 13px; font-weight: 600; }
+.g5t-frame .g5t-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g5t-frame .g5t-rank { color: var(--ink-2); font-size: 12px; white-space: nowrap; }
+.g5t-frame .g5t-step { display: flex; align-items: center; justify-content: center; padding: 0 8px; font: 600 20px/1.2 var(--font-data); font-variant-numeric: tabular-nums; }
+.g5t-frame .g5t-hint { display: flex; align-items: center; justify-content: center; padding: 0 12px; font-size: 13px; line-height: 18px; text-align: center; }
+.g5t-frame .g5t-gaugeSide { padding: 10px 12px; font-size: 13px; line-height: 20px; }
+.g5t-frame .g5t-timer, .g5t-frame .g5t-quality { overflow: visible; font-variant-numeric: tabular-nums; }
+.g5t-frame .g5t-action, .g5t-frame .g5t-leave {
+  pointer-events: auto; cursor: pointer; touch-action: manipulation; font: 600 12px/14px var(--font-ui);
+  padding: 2px; white-space: normal; overflow-wrap: normal;
+}
+.g5t-frame .g5t-C1 { background: var(--accent); color: var(--on-accent); border-color: var(--accent); border-radius: 50%; }
+.g5t-frame .g5t-C2 { border-radius: 50%; display: grid; place-items: center; }
+.g5t-frame .g5t-action:disabled { opacity: .55; cursor: default; }
+.g5t-frame .g5t-action:focus-visible, .g5t-frame .g5t-leave:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.g5t-frame .g5t-keycaps { display: flex; justify-content: center; align-items: center; gap: 12px; font-size: 12px; color: var(--ink); }
+.g5t-frame .g5t-key { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; background: var(--glass-solid); border-radius: 6px; padding-right: 4px; }
+.g5t-frame .g5t-keycap { padding: 3px 6px; background: var(--fill-quiet); border: 1px solid var(--line); border-radius: 6px; font: 600 13px/18px var(--font-data); }
+.g5t-frame .g5t-slot[hidden], .g5t-frame .g5t-action[hidden] { display: none; }
+.g5t-frame.g5t-frame[hidden] { display: none; }
+.g5t-frame[data-glass="solid"] .g5t-slot, .g5t-frame[data-glass="solid"] .g5t-action { backdrop-filter: none; box-shadow: none; }
+.g5t-frame[data-motion="reduced"] .g5t-slot, .g5t-frame[data-motion="reduced"] .g5t-action { animation: none; transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .g5t-frame .g5t-slot, .g5t-frame .g5t-action { animation: none; transition: none; }
+}
