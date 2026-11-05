@@ -16,7 +16,7 @@ const save=(name,value)=>fs.writeFileSync(path.join(out,name),JSON.stringify(val
 const fixtures=JSON.parse(fs.readFileSync(path.join(root,'tests/v2/fixtures/g3d_traces.json'),'utf8')).profiles;
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.json':'application/json','.css':'text/css','.glb':'model/gltf-binary','.png':'image/png','.woff2':'font/woff2','.svg':'image/svg+xml','.ico':'image/x-icon','.jpg':'image/jpeg','.ogg':'audio/ogg','.mp3':'audio/mpeg','.wasm':'application/wasm'};
 const server=http.createServer((req,res)=>{
-  let rel;try{rel=decodeURIComponent(new URL(req.url,'http://local').pathname);}catch{res.writeHead(400).end();return;}
+  let rel;try{rel=decodeURIComponent(req.url.split('?')[0].split('#')[0]);}catch{res.writeHead(400).end();return;}
   const file=path.resolve(root,'.'+(rel==='/'?'/index.html':rel));
   if(!file.startsWith(root+path.sep)||rel.includes('\0')){res.writeHead(403).end();return;}
   fs.stat(file,(error,st)=>{if(error||!st.isFile()){res.writeHead(404).end();return;}

@@ -6,6 +6,9 @@ import { createPilotRuntime, pilotCueProvider, pilotPushPoint } from '../../shar
 
 const styles=new WeakMap(), noop=Object.freeze(()=>{});
 const idle=Object.freeze({update:noop,resize:noop,dispose:noop,snapshot:Object.freeze(()=>null)});
+const fmt=(n,d)=>Number(n).toFixed(d).replace('.',',');
+const fine=()=>{try{return globalThis.matchMedia?.('(pointer:fine)')?.matches!==false;}catch{return true;}};
+const hint=(text,key)=>fine()?`${text} · ${key}`:text;
 const telegraphs=['astern','stop','slow','half','full'];
 const leverWords=['Lùi chậm','Dừng máy','Tới chậm','Tới vừa','Tới hết'];
 function css(doc) {
@@ -101,16 +104,16 @@ export const mountPilot = Object.freeze((options={}) => {
       forceRange=range('Lực đẩy','force',steering);
       orderButton=button('Xác nhận lệnh đẩy','order',steering);
     } else if(task.effectiveRank!=='hoc_viec') {
-      rudder=range('Dải bánh lái · A / D','rudder',steering);
-      const mid=button('Giữa · X','centre',steering);mid.classList.add('pc-pilot-secondary');
+      rudder=range(hint('Dải bánh lái','A / D'),'rudder',steering);
+      const mid=button(hint('Giữa','X'),'centre',steering);mid.classList.add('pc-pilot-secondary');
       lever=range('Tay chuông','telegraph',steering,0,4,1);lever.value='1';lever.setAttribute('aria-description','W / S: lên hoặc xuống một nấc');
-      for(const [c,text] of [['tug_port','Kéo trái · Q'],['tug_stbd','Kéo phải · E']]) {
+      for(const [c,text] of [['tug_port',hint('Kéo trái','Q')],['tug_stbd',hint('Kéo phải','E')]]) {
         const b=button(text,c,steering);b.dataset.pilotHold=c;
       }
     }
-    const cam=button('Góc nhìn · Tab','camera');cam.classList.add('pc-pilot-secondary');
-    const zoom=button('Bản đồ · M','map');zoom.classList.add('pc-pilot-secondary');
-    radioOpen=button('Bộ đàm · R','radio_open');radioOpen.classList.add('pc-pilot-secondary');
+    const cam=button(hint('Góc nhìn','Tab'),'camera');cam.classList.add('pc-pilot-secondary');
+    const zoom=button(hint('Bản đồ','M'),'map');zoom.classList.add('pc-pilot-secondary');
+    radioOpen=button(hint('Bộ đàm','R'),'radio_open');radioOpen.classList.add('pc-pilot-secondary');
     listen(originalControls,'click',e=>{
       const n=e.target.closest?.('[data-pilot-action]');if(!n||disposed)return;
       const c=n.dataset.pilotAction;
@@ -231,7 +234,7 @@ export const mountPilot = Object.freeze((options={}) => {
     if(ladder) {
       const target=task.ladder.firstPeakAtMs+s.ladderIndex*task.ladder.periodMs;
       ring.style.setProperty('--pilot-ring',String(Math.max(0,Math.min(1,1-Math.abs(target-atMs)/task.ladder.periodMs))));
-      ring.textContent=`Leo khi vòng khép · ${Math.max(0,(target-atMs)/1000).toFixed(1)} s`;
+      ring.textContent=`Leo khi vòng khép · ${fmt(Math.max(0,(target-atMs)/1000),1)} s`;
     }
     for(const n of [rudder,lever])if(n){n.parentNode.hidden=!helm;n.disabled=!helm;}
     if(rudder)rudder.value=String(s.input.rudder);
@@ -250,14 +253,14 @@ export const mountPilot = Object.freeze((options={}) => {
     prompt.hidden=!prompt.textContent;
     const speed=Math.hypot(s.ship.vx,s.ship.vz),distance=Math.hypot(task.berth.position.x-s.ship.x,task.berth.position.z-s.ship.z);
     const actualStep=task.physics.telegraphTargetsMs.reduce((best,v,i)=>Math.abs(v-s.ship.speedMs)<Math.abs(task.physics.telegraphTargetsMs[best]-s.ship.speedMs)?i:best,0);
-    readout.textContent=`Lệnh ${s.ship.commandRudderDeg.toFixed(0)}° ◇ · Thực ${s.ship.rudderDeg.toFixed(0)}° ◆\n${leverWords[s.input.telegraph]} ◇ · ${leverWords[actualStep]} ◆\n${speed.toFixed(2)} m/s · Còn ${distance.toFixed(1)} m\nlệch ${(Math.abs(s.ship.yawRad)*180/Math.PI).toFixed(1)}°`;
+    readout.textContent=`Lệnh ${fmt(s.ship.commandRudderDeg,0)}° ◇ · Thực ${fmt(s.ship.rudderDeg,0)}° ◆\n${leverWords[s.input.telegraph]} ◇ · ${leverWords[actualStep]} ◆\n${fmt(speed,2)} m/s · Còn ${fmt(distance,0)} m\nlệch ${fmt(Math.abs(s.ship.yawRad)*180/Math.PI,1)}°`;
     if(task.role==='tau_keo') {
       const order=task.pushOrders[s.orderIndex],point=pilotPushPoint(task,s,order);
       prompt.hidden=false;prompt.textContent=order?`Lệnh ${s.orderIndex+1}/${task.pushOrders.length}: đẩy ${order.side==='port'?'mạn trái':'mạn phải'} · lực ${Math.abs(order.force)*100}% · vòng 1,5 m`:'Đã xong các lệnh đẩy.';
       orderButton.disabled=!order||atMs<order.cueAtMs||s.forceSeconds<order.holdS;
       const bow={x:s.tug.x+Math.sin(s.tug.yawRad)*task.tug.LOA/2,z:s.tug.z+Math.cos(s.tug.yawRad)*task.tug.LOA/2};
       const gap=Math.hypot(bow.x-point.x,bow.z-point.z);
-      readout.textContent=`Lệnh ${Math.abs(order?.force??0)*100}% ◇ · Thực ${Math.abs(s.appliedForce)*100}% ◆\nCòn ${gap.toFixed(2)} m đến vòng 1,5 m\nĐẩy đúng ${s.correctSeconds.toFixed(1)} s`;
+      readout.textContent=`Lệnh ${Math.abs(order?.force??0)*100}% ◇ · Thực ${Math.abs(s.appliedForce)*100}% ◆\nCòn ${fmt(gap,2)} m đến vòng 1,5 m\nĐẩy đúng ${fmt(s.correctSeconds,1)} s`;
     }
     if(s.beats.length>lastBeat){const b=s.beats.at(-1);frame.showFeedback(b.grade,{atMs});lastBeat=s.beats.length;}
     if(s.phase!==lastPhase){lastPhase=s.phase;view(ladder||boat?'cam.ladder_qte':'cam.ship_chase');host.actor?.pose?.(s.phase,{heavyTaskMul:needsEffects.heavyTaskMul ?? 1});}

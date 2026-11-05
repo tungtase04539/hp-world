@@ -35,7 +35,7 @@
 .pc-port.pc-pilot [data-pilot-action="board"],.pc-port.pc-pilot [data-pilot-action="bridge"],.pc-port.pc-pilot [data-pilot-action="finish"] { position:absolute; left:50%; bottom:48px; transform:translateX(-50%); }
 .pc-port.pc-pilot .pc-pilot-prompt { position:absolute; left:24px; top:158px; width:min(420px,55%); margin:0; padding:8px; background:var(--pc-port-surface); border-radius:10px; }
 .pc-port.pc-pilot .pc-pilot-radio,.pc-port.pc-pilot .pc-pilot-buoy-choices { position:absolute; left:24px; top:210px; width:min(430px,55%); display:grid; gap:8px; }
-.pc-port.pc-pilot .pc-pilot-ladder-ring { position:absolute; left:50%; top:38%; transform:translateX(-50%); width:160px; height:160px; display:grid; place-items:center; text-align:center; border:8px double var(--sun,#e8b13a); border-radius:50%; background:#f3efdf33; color:#fff; text-shadow:0 1px 3px #10252f; box-shadow:0 0 0 calc((1 - var(--pilot-ring,0)) * 28px) #e8b13a55; }
+.pc-port.pc-pilot .pc-pilot-ladder-ring { position:absolute; left:50%; top:62%; transform:translateX(-50%); width:160px; height:160px; display:grid; place-items:center; text-align:center; border:8px double var(--sun,#e8b13a); border-radius:50%; background:transparent; white-space:nowrap; color:#fff; text-shadow:0 1px 3px #10252f; box-shadow:0 0 0 calc((1 - var(--pilot-ring,0)) * 28px) #e8b13a55; }
 .pc-port.pc-pilot .pc-port-hint { display:none; }
 .pc-port.pc-pilot .pc-pilot-tug_x { left:24px; bottom:56px; width:180px; }
 .pc-port.pc-pilot .pc-pilot-tug_z { left:220px; bottom:56px; width:180px; }
@@ -62,7 +62,7 @@
 .pc-port.pc-pilot[data-layout="port"] [data-pilot-action="tug_stbd"] { left:166px; bottom:220px; font-size:12px; }
 .pc-port.pc-pilot[data-layout="port"] .pc-pilot-prompt { top:156px; left:12px; width:calc(100% - 40px); }
 .pc-port.pc-pilot[data-layout="port"] .pc-pilot-radio,.pc-port.pc-pilot[data-layout="port"] .pc-pilot-buoy-choices { top:208px; left:12px; width:calc(100% - 24px); }
-.pc-port.pc-pilot[data-layout="port"] .pc-pilot-ladder-ring { top:28%; }
+.pc-port.pc-pilot[data-layout="port"] .pc-pilot-ladder-ring { top:52%; }
 .pc-port.pc-pilot[data-layout="port"] .pc-pilot-tug_x { left:12px; bottom:110px; width:152px; }
 .pc-port.pc-pilot[data-layout="port"] .pc-pilot-tug_z { left:188px; bottom:110px; width:152px; }
 .pc-port.pc-pilot[data-layout="port"] .pc-pilot-force { left:12px; bottom:8px; width:176px; }
