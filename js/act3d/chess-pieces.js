@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import data from './chess-set-data.js';
+import {createChessOutlines} from './chess-outline.js';
 export const apiVersion=1;
 const TYPES=['p','n','b','r','q','k'];
 const TYPE_INDEX={p:0,n:1,b:2,r:3,q:4,k:5};
@@ -123,8 +124,14 @@ function makeGeometry(kind,tier) {
     }
   }
   if(kind==='n'){
-    const e=spec.extrude;
-    const g=new THREE.ExtrudeGeometry(knightShape(e.pathMm),{depth:e.depthM,bevelEnabled:true,bevelSize:e.bevelM,bevelThickness:e.bevelM,bevelSegments:[1,1,2,3][tier],curveSegments:[3,5,8,12][tier],steps:1});
+    const headStart=parts.length,e=spec.extrude;
+    // Preserve the reference's hooked muzzle and upright ear at a steep seat
+    // angle. Flat steps replace the rounded lip; the ear has a small chamfer.
+    // TIER0 keeps the original authored path and geometry.
+    const headPath=tier===0?e.pathMm:e.pathMm
+      .replace('L4 -56L-1 -51','L4 -56L0 -55L-2 -49')
+      .replace('C-24 -24 -22 -21 -19 -21L-13 -22','L-24 -25L-22 -21L-14 -21L-14 -24L-9 -24');
+    const g=new THREE.ExtrudeGeometry(knightShape(headPath),{depth:e.depthM,bevelEnabled:true,bevelSize:e.bevelM,bevelThickness:e.bevelM,bevelSegments:[1,1,2,3][tier],curveSegments:[3,5,8,12][tier],steps:1});
     g.computeBoundingBox();
     // Source path is 56mm + bevel above a 21mm base (78.8mm). Preserve its
     // outline and normalize vertical height to the owner's 75mm overall spec.
@@ -136,6 +143,16 @@ function makeGeometry(kind,tier) {
       eye.translate(-.009,.021+.040*sy,z);parts.push(finishPart(eye,.22));
       const points=[];for(let j=0;j<=6;j++){const t=j/6;points.push([.003+.009*Math.sin(t*Math.PI*.6),.021+(.047-.041*t)*sy,z]);}
       const mane=strip(points,.00042);if(face<0){const a=mane.attributes.position;for(let v=0;v<a.count;v+=3){for(let k=0;k<3;k++){const tmp=a.array[(v+1)*3+k];a.array[(v+1)*3+k]=a.array[(v+2)*3+k];a.array[(v+2)*3+k]=tmp;}}mane.computeVertexNormals();}parts.push(finishPart(mane,.42));
+    }
+    // A broader head and half the former twist retain a readable muzzle/ear.
+    // Transform the head, eyes and mane together.
+    if(tier>0)for(let j=headStart;j<parts.length;j++){
+      const g=parts[j],a=g.attributes.position;
+      for(let i=0;i<a.count;i++){
+        const t=Math.max(0,Math.min(1,(a.getY(i)-.021)/.054));
+        a.setZ(i,a.getZ(i)*.5*(1-.25*t));a.setX(i,a.getX(i)+.01*t);
+      }
+      g.rotateY(Math.PI/18);g.computeVertexNormals();
     }
   }
   if(kind==='b'){
@@ -190,7 +207,22 @@ export function createPieceSet({tier=2,capacity=32}={}) {
     shader.fragmentShader='uniform float chessNight; varying float vChessDark;\n'+shader.fragmentShader;
     shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=1.0-.4*vChessDark;\nfloat chessRim=smoothstep(.55,.95,1.0-max(dot(normal,normalize(vViewPosition)),0.0));\ntotalEmissiveRadiance+=chessNight*(vChessDark*vec3(.27,.18,.108)*chessRim+(1.0-vChessDark)*vec3(.08,.06,.035));');
   };
-  material.customProgramCacheKey=()=> 'chess-night-rim-v3';
+  const nightCompile=material.onBeforeCompile;
+  material.onBeforeCompile=shader=>{
+    nightCompile(shader);
+    if(tier>0){
+      shader.vertexShader='varying float vChessHeight;\n'+shader.vertexShader;
+      shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvChessHeight=position.y;');
+      shader.fragmentShader='varying float vChessHeight;\n'+shader.fragmentShader;
+      // A small base shadow in the existing pass. Exactly identity in daylight
+      // and on dark wood, including the unchanged dark grazing rim.
+      shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_end>',
+        '#include <lights_fragment_end>\nfloat chessBaseShade=1.0-.12*(1.0-vChessDark)*chessNight*(1.0-smoothstep(.004,.032,vChessHeight));\nreflectedLight.directDiffuse*=chessBaseShade;\nreflectedLight.indirectDiffuse*=chessBaseShade;\ntotalEmissiveRadiance*=chessBaseShade;');
+    }
+    shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_begin>',
+      'float chessUp=max(inverseTransformDirection(normal,viewMatrix).y,0.0);\ntotalEmissiveRadiance*=1.0-(1.0-vChessDark)*chessNight*(.6-.6*chessUp);\n#include <lights_fragment_begin>');
+  };
+  material.customProgramCacheKey=()=> 'chess-night-rim-v5-'+(tier>0?1:0);
   const object3d=new THREE.Group();object3d.name='Bộ cờ vua gỗ';
   const meshes=[],owners=[],free=[],freeCount=new Uint8Array(6).fill(20),dirty=new Uint8Array(6),colourDirty=new Uint8Array(6),reach=new Float64Array(6);
   const slotType=new Int8Array(capacity).fill(-1),slotInstance=new Int16Array(capacity).fill(-1),poses=new Float32Array(capacity*16);
@@ -205,6 +237,8 @@ export function createPieceSet({tier=2,capacity=32}={}) {
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(60),3);mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
     meshes.push(mesh);object3d.add(mesh);owners.push(new Int16Array(20).fill(-1));free.push(new Int16Array(20));for(let i=0;i<20;i++)free[t][i]=19-i;
   }
+  const outline=tier>0?createChessOutlines(meshes,nightLight,{darkOnly:tier<3}):null;
+  if(outline)for(const mesh of outline.meshes)object3d.add(mesh);
   // @frame
   function growBounds(t,x,y,z,scale) { meshes[t].boundingSphere.radius=Math.max(meshes[t].boundingSphere.radius,Math.hypot(x,y,z)+reach[t]*scale); }
   function setKind(slot,kind,side) {
@@ -233,6 +267,7 @@ export function createPieceSet({tier=2,capacity=32}={}) {
   function commit() {
     if(disposed)return;
     for(let t=0;t<6;t++){if(dirty[t]){meshes[t].instanceMatrix.needsUpdate=true;dirty[t]=0;}if(colourDirty[t]){meshes[t].instanceColor.needsUpdate=true;colourDirty[t]=0;}}
+    if(outline)outline.sync();
   }
   // @frame
   function baseYaw(kind,side) { return kind==='n'?(side==='dark'||side==='black'?Math.PI/2:-Math.PI/2):0; }
@@ -241,7 +276,7 @@ export function createPieceSet({tier=2,capacity=32}={}) {
   // @frame
   function radiusOf(kind) { return RADII[TYPE_INDEX[kind]]||0; }
   // @frame
-  function setNight(u) { nightLight.value=Math.max(0,Math.min(1,u));material.emissive.setRGB(.34,.26,.18);material.emissiveIntensity=nightLight.value*.15; }
-  function dispose(){if(disposed)return;disposed=true;for(const mesh of meshes)mesh.dispose();material.dispose();object3d.clear();}
+  function setNight(u) { nightLight.value=Math.max(0,Math.min(1,u));material.emissive.setRGB(.34,.26,.18);material.emissiveIntensity=nightLight.value*.15;if(outline)for(let i=0;i<6;i++)outline.meshes[i].visible=nightLight.value>0; }
+  function dispose(){if(disposed)return;disposed=true;for(const mesh of meshes)mesh.dispose();if(outline){for(const mesh of outline.meshes)mesh.dispose();outline.material.dispose();}material.dispose();object3d.clear();}
   return {apiVersion:1,object3d,style:'standing',capacity,setKind,setPose,baseYaw,heightOf,radiusOf,commit,setNight,dispose};
 }

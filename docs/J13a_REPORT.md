@@ -567,6 +567,8 @@ Bảng sau lấy giá trị thấp nhất giữa **cả hai bàn**; RGB là medi
 | landscape-t1 | Q | 4.97 | 3.79 | 6.94 | 49,41,36 | 1.01 |
 | landscape-t1 | K | 5.67 | 4.12 | 6.94 | 49,41,36 | 1.10 |
 
+ACT1 supersedes this historical CPU/box table for acceptance; the real RTX 4060 smoothstep baseline and final values are in the ACT1 section.
+
 Trong toàn bộ 168 mẫu khai cuộc + fixture sáu loại, median toàn silhouette trên ô tối nằm trong **1.001–1.175:1**; trên ô sáng nhỏ nhất **2.660:1**. Viền trên ô tối nhỏ nhất3.08:1. Điều này cho thấy thân quân đã tối và phân biệt tốt trên ô sáng, nhưng không chứng minh gate cũ3:1 trên ô tối.
 
 Ví dụ giới hạn số học, Tốt PC Nhà hát: ô tối L=.02708, ô sáng L=.20365. Để cùng một tone thân đạt 3:1 với ô tối, L thân phải≥.18125 (nhánh tối hơn đòi L<0); để tone tối đó đạt 2:1 trên ô sáng, L thân phải≤.07682. Hai khoảng không giao nhau. Đây là giải thích giới hạn của **median toàn mask**, không phải lý do đổi cách đo rồi báo GO. `singleBodyToneBounds` trong JSON ghi đủ các cặp ô. Không làm sáng ô tối hoặc thêm quầng quanh quân để vượt phép đo.
@@ -663,3 +665,75 @@ Phần J13cF được bắt đầu ghi 22:33 UTC và chốt 23:09 UTC, trước 
 - Tồn đọng (FOLLOWUP): quân sáng ban đêm phẳng một tông, hai Mã chưa đủ khối.
 
 STATUS: GO (gate F1 được định nghĩa lại như trên; median toàn silhouette/ô tối không khả thi).
+
+## ACT1 - real GPU outline and night look (2026-11-04)
+
+J13cF --gpu retains the box default and measures full assets on RTX4060.
+Base smoothstep passes240/240 contrasts, but the dotted outline and flat light
+pieces fail the new continuity/gradient gates. Six shared-instance geometric
+outlines at TIER>=1 use welded normals and1.5 raster px; indexed hulls reduce
+duplicate vertex work. Body geometry stays within11000/70000 triangles and
+authored chess-set-data.js is byte-identical. Airborne capture shares the same
+stream. TIER0 remains6 draws/10560 triangles. Light-only normal shading preserves
+dark/day emission. A thinner tapered Knight head turns20 degrees, tested on both
+facings at68/71 degrees. Chess AO lease.3->.12 restores exactly on exit/change.
+
+| Revision/device/table | Rim/dark min/median | Silhouette/light min/median | Light/dark body min/median | Dark RGB | Continuity min / gap | Light gradient min |
+| --- | --- | --- | --- | --- | --- | --- |
+| base/portrait-t1/opera | 6.811/7.669 | 4.446/4.506 | 6.869/7.028 | 48,40,36 | 0.220 / 104 | 0.978 |
+| base/portrait-t1/lake | 6.811/7.669 | 4.446/4.506 | 6.869/7.028 | 48,40,36 | 0.220 / 104 | 0.978 |
+| base/landscape-t1/opera | 7.090/7.951 | 4.406/4.466 | 6.927/7.087 | 48,40,36 | 0.234 / 67 | 0.988 |
+| base/landscape-t1/lake | 7.090/7.951 | 4.406/4.466 | 6.927/7.087 | 48,40,36 | 0.234 / 67 | 0.988 |
+| base/pc-t3/opera | 4.637/7.176 | 3.078/3.253 | 6.792/6.936 | 47,39,36 | 0.381 / 46 | 1.036 |
+| base/pc-t3/lake | 4.336/6.715 | 3.701/3.904 | 6.792/6.936 | 47,39,36 | 0.373 / 46 | 1.036 |
+| final/portrait-t1/opera | 6.781/7.772 | 4.385/4.506 | 6.593/6.869 | 48,40,36 | 0.995 / 1 | 1.322 |
+| final/portrait-t1/lake | 6.781/7.772 | 4.385/4.506 | 6.593/6.869 | 48,40,36 | 0.995 / 1 | 1.322 |
+| final/landscape-t1/opera | 7.054/8.137 | 4.446/4.506 | 6.716/6.873 | 48,40,36 | 0.981 / 2 | 1.366 |
+| final/landscape-t1/lake | 7.054/8.137 | 4.446/4.506 | 6.716/6.873 | 48,40,36 | 0.981 / 2 | 1.366 |
+| final/pc-t3/opera | 6.433/7.709 | 3.483/3.628 | 6.358/6.663 | 48,40,36 | 1.000 / 0 | 1.384 |
+| final/pc-t3/lake | 5.941/7.161 | 4.123/4.296 | 6.358/6.663 | 48,40,36 | 1.000 / 0 | 1.384 |
+
+Captured rows retain captureZ.35, Queen2mm inset, zero outside-frame/slab vertices
+in all device/table runs; landscape status is visible and Xiangqi labels unchanged.
+
+| Revision/device/table | Pitch | FOV | Distance m | Projected width px | Projected height px | Top reserve | Bottom reserve |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| base/portrait-t1/opera | 78 | 90.521 | 0.863 | 358.800 | 431.761 | 80 | 168 |
+| base/portrait-t1/lake | 78 | 90.521 | 0.863 | 358.800 | 431.761 | 80 | 168 |
+| base/landscape-t1/opera | 71 | 42.000 | 1.451 | 257.024 | 301.000 | 20 | 20 |
+| base/landscape-t1/lake | 71 | 42.000 | 1.451 | 257.024 | 301.000 | 20 | 20 |
+| base/pc-t3/opera | 68 | 40.000 | 1.536 | 477.493 | 544.000 | 20 | 20 |
+| base/pc-t3/lake | 68 | 40.000 | 1.536 | 477.493 | 544.000 | 20 | 20 |
+| final/portrait-t1/opera | 78 | 90.521 | 0.863 | 358.800 | 431.761 | 80 | 168 |
+| final/portrait-t1/lake | 78 | 90.521 | 0.863 | 358.800 | 431.761 | 80 | 168 |
+| final/landscape-t1/opera | 71 | 42.000 | 1.451 | 257.024 | 301.000 | 20 | 20 |
+| final/landscape-t1/lake | 71 | 42.000 | 1.451 | 257.024 | 301.000 | 20 | 20 |
+| final/pc-t3/opera | 68 | 40.000 | 1.536 | 477.493 | 544.000 | 20 | 20 |
+| final/pc-t3/lake | 68 | 40.000 | 1.536 | 477.493 | 544.000 | 20 | 20 |
+
+
+| Tier | Rendered piece draws/triangles |
+| --- | --- |
+| 0 | 6/10560 |
+| 1 | 12/35744 |
+| 2 | 12/75872 |
+| 3 | 12/105376 |
+
+| Device | Fresh AB/BA pairs | Paired median FPS change % | Paired median p95 change % |
+| --- | --- | --- | --- |
+| portrait | 5 | -5.080 | 3.650 |
+| pc | 5 | 4.403 | -3.497 |
+
+FPS gates remain -2% / +5%; the complete paired rows and unsuccessful earlier
+batches stay in the host report and evidence. The measured Knight fill reduction
+does not settle the artistic concern: at the steep seat angle its narrow head
+still reads like a blade, weaker than the authored horse reference.
+
+Red: act1-red-complete.log. Green: ACT1/required regression/full logs in the host
+report; perft and allocation guards retained. j13b child count6->12 above TIER0;
+j13c_materials expected AO multiplier.3->.12 only. Full body bounds unchanged.
+Sheets: quality/*-dark-on-dark/light-crop-1x/4x, *-knights-10/21,
+*-light-on-dark-crop, pc-*-ao, *-captures[-day], *-xiangqi-10/21,
+reference-chess. Lossless native crops and4x nearest-neighbour zooms are linked
+in C:/Users/Admin/hp-world-work/jobs-out/ACT1/ACT1_REPORT.md, including every square-colour metric, Knight fill, AO cell and FPS pair.
+Current numeric audit: FPS portrait.

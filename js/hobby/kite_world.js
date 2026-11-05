@@ -115,6 +115,12 @@ export async function createKiteWorld(game,options={}){
     if(kite)kite.night.value=NIGHT_U.value;
     if(!qaFrozen){modelTime+=dt;session.update(dt,time,pad.steer||game.input.right,pad.pay-pad.reel||game.input.forward);}
     else if(session.active()||session.returning()){if(session.active())game.player.setHold?.(session.hold);getHand(hand);draw(session.state,session.wind,hand,time,session.active()?1:kite.material.opacity);}
+    // Main solves its orbit before the simulation advances the held avatar.
+    // Recheck the updated subjects without spending a second angular correction.
+    if(session.active()&&session.state.mode==='launch'&&game.isTouch?.()&&game.camera.aspect<1)
+      framing.protect(game.camera,session.state.x,session.state.y,session.state.z,
+        game.pState.pos.x,game.pState.pos.y,game.pState.pos.z,
+        game.pState.pos.x,game.pState.pos.y+1.8,game.pState.pos.z);
     updateRemote();
   }
   // @endframe
@@ -125,19 +131,25 @@ export async function createKiteWorld(game,options={}){
     if(session.restoring()||restorePending){
       // qb must be independent of the destination: Three mutates the destination before reading qb.
       restoreTarget.copy(camera.quaternion);
-      const angle=restoreLook.angleTo(restoreTarget),step=Math.min(cap,Math.max(0,dt)*Math.PI*2);
+      const angle=restoreLook.angleTo(restoreTarget),step=Math.min(game.isTouch?.()&&camera.aspect<1?Math.PI/30:cap,Math.max(0,dt)*Math.PI*2);
       camera.quaternion.slerpQuaternions(restoreLook,restoreTarget,angle>0?Math.min(1,step/angle):1);
       restoreLook.copy(camera.quaternion);camera.updateMatrixWorld();
+      // At low refresh rates the restored orbit can outrun the six-degree aim.
+      // Keep the avatar visible by translation while that angular lag drains.
+      if(game.isTouch?.()&&camera.aspect<1){
+        const p=game.pState.pos;
+        framing.protect(camera,p.x,p.y,p.z,p.x,p.y,p.z,p.x,p.y+1.8,p.z);
+      }
       if(!session.restoring()&&angle<=step+1e-8)restorePending=false;
       return;
     }
     if(!session.active()&&!session.returning())return;
     const cam=game.cam,s=session.state,ease=1-Math.exp(-dt*5),touch=game.isTouch?.();
     cameraAge+=dt;
-    const launch=s.mode==='launch',portrait=touch&&camera.aspect<1,launchPortrait=launch&&portrait;
-    framing.begin(camera,launchPortrait);
+    const launch=s.mode==='launch',portrait=touch&&camera.aspect<1,launchPortrait=launch&&portrait,launchDamped=launch&&(portrait||!touch);
+    framing.begin(camera,launchDamped);
     // A recent drag still owns normal flight, but launch must fit immediately.
-    if(!launchPortrait&&performance.now()-game.cam.lastDrag<1500){camera.fov=kiteFov;camera.updateProjectionMatrix();framing.reset(camera);return;}
+    if(!launchDamped&&performance.now()-game.cam.lastDrag<1500){camera.fov=kiteFov;camera.updateProjectionMatrix();framing.reset(camera);return;}
     cameraSide=kiteCameraSide(s.phi,cameraSide);
     // Simulation phi increases counterclockwise from +X; camera yaw runs clockwise from +Z.
     const axis=Math.atan2(s.x-session.anchor.x,s.z-session.anchor.z)+Math.PI;
@@ -153,11 +165,10 @@ export async function createKiteWorld(game,options={}){
       if(Number.isFinite(yaw))break;
     }
     if(!Number.isFinite(yaw))yaw=kiteCameraYaw(session.anchor.x,session.anchor.z,requested,boom*Math.cos(pitch),trunkNear,s.x,s.z,s.y,camera.position.y);
-    const frameCap=portrait&&!session.returning()?(launch?8:6)*Math.PI/180:cap;
-    // Keep the launch at the position the player is already seeing. Moving the
-    // orbit endpoint and rotating the view in the same frame creates parallax
-    // that can throw the kite across a narrow portrait lens.
-    const orbitAge=Math.max(0,cameraAge-.4),orbitEase=launchPortrait?ease*(1-(1+14*orbitAge)*Math.exp(-14*orbitAge)):ease;
+    const frameCap=launch&&!touch?7.5*Math.PI/180:portrait&&!session.returning()?6*Math.PI/180:cap;
+    // Start the orbit gently at launch. A delayed, faster handoff makes its
+    // angular error add to the framing spring and saturate the final cap.
+    const orbitAge=Math.max(0,cameraAge),orbitEase=launchDamped?ease*(1-(1+5*orbitAge)*Math.exp(-5*orbitAge)):ease;
     cam.dist+=(boom-cam.dist)*orbitEase;cam.pitch+=(pitch-cam.pitch)*orbitEase;
     cam.yaw+=Math.max(-frameCap,Math.min(frameCap,Math.atan2(Math.sin(yaw-cam.yaw),Math.cos(yaw-cam.yaw))*orbitEase));
     head.set(game.pState.pos.x,game.pState.pos.y+2.2,game.pState.pos.z);
@@ -197,7 +208,7 @@ export async function createKiteWorld(game,options={}){
     // Launch damping starts at the displayed quaternion and follows the solved
     // safe aim. Projection safety never spends a second rotation correction.
     framing.aim(camera);
-    framing.apply(camera,dt,frameCap,launchPortrait,
+    framing.apply(camera,dt,frameCap,launchDamped,
       launchPortrait?s.x:NaN,launchPortrait?s.y:NaN,launchPortrait?s.z:NaN,
       launchPortrait?game.pState.pos.x:NaN,launchPortrait?game.pState.pos.y:NaN,launchPortrait?game.pState.pos.z:NaN,
       launchPortrait?game.pState.pos.x:NaN,launchPortrait?game.pState.pos.y+1.8:NaN,launchPortrait?game.pState.pos.z:NaN);

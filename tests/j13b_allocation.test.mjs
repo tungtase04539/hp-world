@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 test('frame helpers have no allocating syntax',()=>{
   let checked=0;
-  for(const file of ['chess-game.js','chess-pieces.js']){
+  for(const file of ['chess-game.js','chess-pieces.js','chess-outline.js']){
     const source=readFileSync(new URL('../js/act3d/'+file,import.meta.url),'utf8');
     for(const match of source.matchAll(/\/\/ @frame\s*function\s+(\w+)\([^)]*\)\s*\{/g)){
       let at=match.index+match[0].length,depth=1,end=at;while(depth&&end<source.length){if(source[end]==='{')depth++;if(source[end]==='}')depth--;end++;}

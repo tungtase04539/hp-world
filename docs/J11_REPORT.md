@@ -336,3 +336,21 @@ Hai khác biệt cấu trúc nguồn cần nêu rõ:
 Tự phê bình: hàng chip hiện rõ icon và nhịp8px, nhưng phải cuộn mới thấy đủ năm lựa chọn; fade gợi ý điều đó. Túi cá nguyên hàng cân với gear và không còn khoảng trống cụt. Pill top đẹp hơn trong ảnh idle, nhưng vẫn sai khi HUD thức; khoảng tới biên mái bảo thủ chỉ khoảng1px. Hero56 khá nhỏ và dòng hướng chỉ cách fade1,19px, chưa thoáng. Khối vàng trống trên title có sẵn và ngoài phạm vi vẫn làm màn đầu kém hoàn thiện. Không coi screenshot idle đẹp là đủ để duyệt.
 
 STATUS: NO-GO: F3 vẫn va HUD mở rộng; thiếu đối chứng3df64070; literal observer/scope và diff PC từng vùng cần được xử lý/xác nhận trước nhập.
+
+## ACT1 - coach motion and fish bag (2026-11-04)
+
+RTX4060,390x844 DPR3 TIER1,10/21h: idle plus held walk/run all have zero overlaps,
+no pair below8px,250x54 pill, two14/20px lines and44x44 close. The previous
+58->164 movement crossed the awake HUD on18 frames. Keeping top at
+--lean-top +104px gives zero positional changes or intermediate overlaps in
+touch/release/touch traces, normal and reduced motion. PC/landscape unchanged.
+No top transition is needed; shared motion tokens120/220/400ms and
+cubic-bezier(.2,.8,.2,1) are untouched. j11_phone_fit locks the fixed position;
+red act1-red-complete.log, green ao-coach-commit-green.log.
+
+The legacy fish panel is reachable: Activities' Do cau & ban ca passes
+commerce:true, bypassing the world-fishing redirect and mounting hobby-fish-grid.
+Both day/night show a340px bag inside the340px sidebar as one full-width row.
+life2.js and act-hobby.css are unchanged. Screenshots: quality/coach-*,
+base/final-coach-transition, fish-bag-10/21, reference-coach-day/night.
+Complete endpoint/intermediate geometry and inherited test names: C:/Users/Admin/hp-world-work/jobs-out/ACT1/ACT1_REPORT.md.
