@@ -49,7 +49,7 @@ export async function capture(root=path.resolve('.')){
  }
  const edges=graph.edges.map((e,id)=>({id,ri:e.ri,osmId:e.osmId,L:e.L,hw:e.hw,oneway:e.oneway,a:e.a,b:e.b,points:Array.from(e.xs,(x,i)=>[x,e.zs[i]])}));
  const tables={schema:1,mapdataFileSHA256:sha(fs.readFileSync(path.join(root,'js/mapdata.js'))),exports,entries,
-  buildingsFileSHA256:sha(fs.readFileSync(path.join(root,'js/buildings_real.js'))),tiles:tileHashes(net),
+  buildingsFileSHA256:sha(Buffer.from(fs.readFileSync(path.join(root,'js/buildings_real.js'),'latin1').split('\r\n').join('\n'),'latin1')),tiles:tileHashes(net),
   signalLines:objectHash(net.signalLines),poles:objectHash(net.signals),si,stops:controlTables(graph,jc),edges};
  return {tables,net,graph,jc,data};
 }
