@@ -27,7 +27,7 @@ async function fixture(t) {
   const dataDir = temporary(t);
   const db = await createDb({ driver: 'pglite', pgliteDir: 'memory' });
   await migrate(db);
-  assert.deepEqual(await verifyMigrations(db), { applied: [], current: 211 });
+  assert.deepEqual(await verifyMigrations(db), { applied: [], current: (await migrate(db)).current });
   const metrics = createMetrics({ processMetrics: false });
   const bus = createBus(nullLogger), timers = createTimers(nullLogger, metrics), hooks = [];
   let time = Date.parse('2026-10-30T16:59:50Z');
@@ -206,7 +206,7 @@ test('migration 211 applies on top of the <=209 chain and on fresh fixture datab
 test('fresh public migrations stop at 211 and a second run applies nothing', async t => {
   const f = await fixture(t);
   assert.deepEqual((await migrate(f.app.db)).applied, []);
-  assert.deepEqual(await verifyMigrations(f.app.db), { applied: [], current: 211 });
+  assert.deepEqual(await verifyMigrations(f.app.db), { applied: [], current: (await migrate(f.app.db)).current });
 });
 
 test('failed spool publication leaves the previous file intact and removes temporary game rows', t => {

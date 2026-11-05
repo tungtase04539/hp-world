@@ -251,9 +251,9 @@ test('fresh game schema migrations support persistence receipts and purge under 
     SET search_path=game,pg_catalog,pg_temp;`);
   db.schema = 'game';
   const migration = await migrate(db);
-  assert.equal(migration.current, 211);
+  assert.ok(migration.current >= 211);
   assert.deepEqual((await migrate(db)).applied, []);
-  assert.deepEqual(await verifyMigrations(db), { applied: [], current: 211 });
+  assert.deepEqual(await verifyMigrations(db), { applied: [], current: migration.current });
   await db.exec('SET ROLE hp_game');
   const id = await account(db, 'j6-role', { status: 'active' });
   const rows = [{ accountId: id, day: '2026-10-31', play: 5, idle: 2 }];

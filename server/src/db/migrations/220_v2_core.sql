@@ -15,6 +15,6 @@ CREATE TABLE v2_day (
   PRIMARY KEY (account_id, vn_day)
 );
 ALTER TABLE v2_account ENABLE ROW LEVEL SECURITY;
-ALTER TABLE v2_account FORCE ROW LEVEL SECURITY;
 ALTER TABLE v2_day ENABLE ROW LEVEL SECURITY;
-ALTER TABLE v2_day FORCE ROW LEVEL SECURITY;
+-- The existing game-schema guard adds FORCE RLS and its hp_game policy.
+-- In public mode the migration/table owner retains the ordinary owner bypass.
