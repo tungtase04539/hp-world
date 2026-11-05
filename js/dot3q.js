@@ -27,12 +27,20 @@ export function tutorialFromSnapshot(row) {
   for (let i = 0; i < 14; i++) if (row.skipped & (1 << i)) skipped.push(`T${i}`);
   return { step: row.finished ? null : `T${row.step ?? 0}`, skipped, finished: row.finished === true, starterGranted: !!row.starter_granted_at };
 }
+// G0b's boot import is asynchronous. Prefer its saved decision when ready;
+// otherwise use the same query expression, plus the documented build flag.
+// This is the only fallback parser and imports none of the opt-in graph.
+export function clientV2Enabled(ctx) {
+  if (typeof ctx.v2?.getV2Enabled === 'function') return ctx.v2.getV2Enabled();
+  const params = new URLSearchParams(ctx.v2?.search ?? globalThis.location?.search ?? '');
+  return ctx.v2?.buildFlag === true || params.get('v2') === '1';
+}
 export async function init(ctx) {
   if (!ctx.quest3Content) throw new Error('quest_content_unavailable');
   const initResident=ctx.scene&&ctx.camera&&ctx.renderer?(await import('./coach/runtime.js')).initResident:null;
   const online = !!ctx.net?.online, qnet = online ? ctx.net.quest3 : null;
-  let resident;
-  let started, paused, choice = !ctx.story30 && !!ctx.returning;
+  let resident, v2Enabled = false, v2Loading, v2Content, v2Origin, firstHour, v2Scene;
+  let started, paused, destroyed = false, choice = !ctx.story30 && !!ctx.returning;
   let offers = [], loading;
   let backup, data, busy;
   const entered = new Map();
@@ -41,14 +49,65 @@ export async function init(ctx) {
   const menu = document.createElement('section'); menu.className = 'dot3q-menu pc-kit pc-panel pc-glass'; menu.hidden = true; host.appendChild(menu);
   const notice = document.createElement('p'); notice.setAttribute('role', 'status'); menu.appendChild(notice);
   const actions = document.createElement('div'); menu.appendChild(actions);
+  let soloStorageDenied = false;
   const solo = !online ? createTutorialSolo({ returning: ctx.returning, savedPosition: ctx.returning ? ctx.pState.pos : null,
+    onStorageError(error) {
+      // Some browsers deny the localStorage property itself. Only the opt-in
+      // session can recover here; useV2 will enable the save's memory fallback.
+      if (!clientV2Enabled(ctx)) throw error;
+      soloStorageDenied = true;
+      return { getItem() { throw error; }, setItem() { throw error; } };
+    },
     onQuota(info) { backup = info.backup; ctx.ui.toast(copy('Chưa lưu được tiến độ. Hãy tải bản lưu.', 'Progress could not be saved. Download a backup.')); } }) : null;
   if (solo?.state.updatedAt) choice = false;
   try { paused = localStorage.getItem(HINTS_KEY) === 'off'; } catch (_) {}
   let onboarding;
   const tutorial = () => online ? onboarding : solo.state.onboarding;
   const playLandmarks = ctx.signs.map(s => s.lm);
-  const catalog = () => online ? data?.catalog ?? [] : Object.values(ctx.quest3Content).flatMap(x => x.quests ?? []);
+  const catalog = () => {
+    const rows = online ? data?.catalog ?? [] : Object.values(ctx.quest3Content).flatMap(x => x.quests ?? []);
+    return v2Enabled ? rows.filter(q => !q.id.startsWith('daily.')) : rows;
+  };
+  const progress = () => online ? data?.progress ?? [] : Object.values(solo.state.quests);
+  async function prepareV2Story() {
+    if (!v2Enabled) return null;
+    return v2Loading ??= (async () => {
+      // Merge after the legacy files, so a newly-created v2 container cannot
+      // make openStory mistake an unloaded legacy file for an existing one.
+      const names = ['dialogues', ...(!online ? ['main', 'side', 'daily', 'weekly', 'season', 'collections'] : [])];
+      const entries = await Promise.all(names.filter(name => !ctx.quest3Content[name]).map(async name => {
+        const r = await fetch(`./content/dot3q/${name}.json`, { signal: AbortSignal.timeout(5000) });
+        if (!r.ok) throw new Error('quest_content_unavailable');
+        return [name, await r.json()];
+      }));
+      Object.assign(ctx.quest3Content, Object.fromEntries(entries));
+      if (destroyed) return null;
+      const { loadV2Story } = await import('./v2/story_content.js');
+      v2Content = await loadV2Story({ content: ctx.quest3Content });
+      if (destroyed) return null;
+      if (solo) {
+        const { createSoloOrigin } = await import('./v2/solo/origin.js');
+        v2Origin = createSoloOrigin({ getState: () => solo.state, save: solo.save, tables: v2Content.tables });
+        solo.useV2(v2Origin); await solo.enableQuests();
+        if (destroyed) return null;
+        // Some G0b snapshots expose only the module accessor. Do not create an
+        // unrelated registry or re-init the existing one to obtain its map.
+        ctx.v2?.registerSolo?.('origin', v2Origin);
+        const visibility = () => v2Origin.tick({ visible: document.visibilityState !== 'hidden', running: started });
+        const flush = () => v2Origin.flush();
+        document.addEventListener('visibilitychange', visibility); window.addEventListener('pagehide', flush);
+        off.push(() => { document.removeEventListener('visibilitychange', visibility); window.removeEventListener('pagehide', flush); flush(); });
+        visibility();
+      } else {
+        const { onlineOrigin } = await import('./v2/origin.js'); v2Origin = await onlineOrigin(ctx);
+      }
+      if (destroyed) return null;
+      ctx.v2Origin = v2Origin; ctx.v2StoryData = v2Content;
+      return v2Content;
+    })().catch(error => { v2Loading = null; throw error; });
+  }
+  const v2BookData = () => ({ catalog: catalog(), progress: progress(), chapters: v2Content?.chapters ?? [], sides: v2Content?.sides ?? [],
+    gates: solo ? v2Origin?.v2State().v2Gates ?? {} : data?.v2Gates ?? {}, origin: v2Origin?.state()?.origin ?? null, gameHour: Math.floor(ctx.dayNight.hours) });
   let book, story, photo;
   async function openPhoto(options={}) {
     try {
@@ -64,12 +123,22 @@ export async function init(ctx) {
         photo = createPhotoMode({ ctx, lang: () => lang, entitlements: () => online ? (data?.entitlements ?? []).map(x => typeof x === 'string' ? x : x.item_id) : solo.state.entitlements });
       }
       const tourPhoto=ctx.tourPhoto;
-      menu.hidden = true; book?.hide(); story?.hide({keepTour:!!tourPhoto}); photo.show({...tourPhoto,...options});
+      menu.hidden = true; book?.hide(); v2Scene?.hide(); story?.hide({keepTour:!!tourPhoto}); photo.show({...tourPhoto,...options});
     } catch (_) { ctx.ui.toast(copy('Chưa mở được chế độ ảnh, bạn thử lại nhé.','Could not open photography. Please try again.')); }
   }
   ctx.openPhoto = openPhoto;
   async function openStory(id,compact=false) {
     try {
+      if (v2Enabled && (typeof id !== 'string' || /^(v2story|v2side|v2vp)\./.test(id))) {
+        if (typeof id !== 'string') return openBook();
+        await prepareV2Story();
+        if (destroyed) return;
+        if (online && qnet?.enabled()) { const [state, content] = await Promise.all([qnet.sync(), qnet.catalog()]); if (state?.ok && content?.ok) data = { ...state.data, catalog: content.data.quests }; }
+        const { createV2StoryView } = await import('./v2/story_book.js');
+        v2Scene ??= createV2StoryView({ ctx, host, solo, qnet, catalog, progress, origin: () => v2Origin,
+          receive: state => { data = { ...state, catalog: state.catalog ?? data?.catalog }; }, refresh: render, lang: () => lang });
+        menu.hidden = true; panel.hide(); book?.hide(); story?.hide(); v2Scene.show(id); return;
+      }
       const names = ['dialogues', ...(!online ? ['main','side','daily','weekly','season','collections'] : [])];
       const entries = await Promise.all(names.filter(name => !ctx.quest3Content[name]).map(async name => {
         const response = await fetch(`./content/dot3q/${name}.json`, { signal: AbortSignal.timeout(5000) });
@@ -88,13 +157,21 @@ export async function init(ctx) {
           progress: () => online ? data?.progress ?? [] : Object.values(solo.state.quests),
           receive: state => { data = { ...state, catalog: state.catalog ?? data?.catalog }; }, refresh: render, lang: () => lang });
       }
-      menu.hidden = true; panel.hide(); book?.hide(); story.show(typeof id==='string'?id:undefined,compact);
+      menu.hidden = true; panel.hide(); book?.hide(); v2Scene?.hide(); story.show(typeof id==='string'?id:undefined,compact);
     } catch (_) { unavailable(); }
   }
   const { createPracticeUI } = await import('./ui/tutorial3_practice.js');
   const practice = createPracticeUI({ ctx, solo, online, qnet, tutorial, render, openBook, openMenu });
   async function openBook() {
     try {
+      if (v2Enabled) {
+        await prepareV2Story();
+        if (destroyed) return;
+        if (online && qnet?.enabled()) { const [state, content] = await Promise.all([qnet.sync(), qnet.catalog()]); if (state?.ok && content?.ok) data = { ...state.data, catalog: content.data.quests }; }
+        const { createStoryBook } = await import('./v2/story_book.js');
+        book ??= createStoryBook({ host, lang, onClose: render, onOpen: openStory });
+        menu.hidden = true; panel.hide(); story?.hide(); v2Scene?.hide(); book.render(v2BookData()); book.show(); return;
+      }
       story?.hide();
       await solo?.enableQuests();
       const { createQuestBook, questAction, storyPlayable } = await import('./ui/questbook3.js');
@@ -130,6 +207,7 @@ export async function init(ctx) {
   const off = [];
   function prefs(value) { paused = value; try { localStorage.setItem(HINTS_KEY, value ? 'off' : 'on'); } catch (_) {} }
   function openMenu() {
+    if (v2Enabled) { openBook(); return; }
     menu.hidden = false; panel.hide(); book?.hide(); story?.hide(); renderMenu();
     if (online && qnet?.enabled() && !loading) {
       loading = true;
@@ -216,13 +294,13 @@ export async function init(ctx) {
     if (!started) return;
     if (online) onboarding = tutorialFromSnapshot(data?.onboarding);
     const t = tutorial();
-    book?.render(bookData());
-    story?.render();
+    book?.render(v2Enabled ? v2BookData() : bookData());
+    story?.render(); v2Scene?.render();
     const items = online ? (data?.entitlements ?? []).map(x => typeof x === 'string' ? x : x.item_id) : solo.state.entitlements;
     const stamps = online ? (data?.stamps ?? []).map(x => typeof x === 'string' ? x : x.landmark_id) : solo.state.passport;
     setQuest3Entitlements(items, stamps);
     panel.render(t, ctx.quest3Content.tutorial);
-    if(resident || ctx.story30)panel.hide();
+    if(resident || ctx.story30 || v2Enabled)panel.hide();
     practice.controls(panel.element);
     if (paused || choice || !menu.hidden || story && !story.element.hidden || online && !qnet?.enabled()) panel.hide();
 
@@ -261,13 +339,15 @@ export async function init(ctx) {
   let sample = 0;
   off.push(on('frame', dt => {
     if (!started) return;
+    if (v2Enabled && solo && v2Origin) v2Origin.tick({ visible: document.visibilityState !== 'hidden', running: true });
     // Sample region/practice state at 10 Hz; UI renders only on state changes.
     // Pass accumulated time so the existing 0.5 s practice cadence stays intact.
     sample += dt;
     if (sample < .1) return;
-    if (!ctx.story30 && !choice && !paused && !tutorial().finished) practice.tick(sample);
+    if (!v2Enabled && !ctx.story30 && !choice && !paused && !tutorial().finished) practice.tick(sample);
     sample = 0;
-    story?.tick();
+    story?.tick(); v2Scene?.tick();
+    if (v2Enabled && solo && v2Origin?.advanceFacts(catalog().filter(q => q.v2)).length) render();
     if (online) return;
     const pos = ctx.pState.pos;
     for (const lm of playLandmarks) {
@@ -278,18 +358,20 @@ export async function init(ctx) {
   }));
   onLangChange(() => { deskX = Infinity; launcher.title = copy('Menu nhiệm vụ', 'Quest menu'); book?.setLanguage(lang); panel.setLanguage(lang); render(); if (!menu.hidden) renderMenu(); });
   launcher.title = copy('Menu nhiệm vụ', 'Quest menu'); launcher.setAttribute('aria-label', launcher.title);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape'&&!ctx.photoMode) { menu.hidden = true; book?.hide(); story?.hide({keepTour:!!ctx.tourQuest}); render(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape'&&!ctx.photoMode) { menu.hidden = true; book?.hide(); v2Scene?.hide(); story?.hide({keepTour:!!ctx.tourQuest}); render(); } });
   return Object.freeze({
     phoneSnapshot: () => bookData(false),
     start() {
       if (started) return; started = true; host.hidden = false;
-      if(initResident){resident=initResident(ctx,{legacy:tutorial(),storyMode:true});resident.start();}
-      else if (!online && solo.state.onboarding.spawnAtStation && !solo.state.updatedAt) {
+      v2Enabled = clientV2Enabled(ctx);
+      if (v2Enabled) { choice = false; ctx.prepareV2Story = prepareV2Story; ctx.openV2Book = openBook; }
+      if(initResident && !soloStorageDenied){resident=initResident(ctx,{legacy:tutorial(),storyMode:true});resident.start();}
+      else if (!v2Enabled && !online && solo.state.onboarding.spawnAtStation && !solo.state.updatedAt) {
         const station = ctx.signs.find(s => s.lm.id === 'station')?.lm;
         if (station) { const point = ctx.world.findFree?.(station.x - 5, station.z + 5, .6, 15) ?? [station.x - 5, station.z + 5]; ctx.place(point[0], point[1], 0); solo.save(solo.state); }
       }
       const resume = solo?.state.tutorialPosition;
-      if (solo?.state.onboarding.spawnAtStation && !tutorial().finished && Number.isFinite(resume?.x) && Number.isFinite(resume?.z)) {
+      if (!v2Enabled && solo?.state.onboarding.spawnAtStation && !tutorial().finished && Number.isFinite(resume?.x) && Number.isFinite(resume?.z)) {
         const point = ctx.world.findFree?.(resume.x, resume.z, .6, 15) ?? [resume.x, resume.z]; ctx.place(point[0], point[1], 0);
       }
       const storyResume = solo?.state.storyPosition;
@@ -298,8 +380,18 @@ export async function init(ctx) {
         ctx.place(point[0], point[1], 0);
       }
       render(); if (choice) openMenu();
-      if (ctx.story30) openStory(ctx.returning?undefined:'story.1.1',true);
+      if (v2Enabled) (async () => {
+        await prepareV2Story();
+        if (destroyed) return;
+        const { startFirstHour } = await import('./v2/origin.js');
+        if (destroyed) return;
+        firstHour = await startFirstHour(ctx, { v2: true, online, origin: v2Origin, tables: v2Content.tables, onboarding: tutorial(), lang,
+          openStory, onChosen: render });
+        if (destroyed) { firstHour.destroy(); return; }
+        render();
+      })().catch(unavailable);
+      else if (ctx.story30) openStory(ctx.returning?undefined:'story.1.1',true);
     },
-    destroy() { resident?.destroy();for (const fn of off) fn(); story?.destroy(); photo?.destroy(); host.remove(); launcher.remove(); },
+    destroy() { destroyed = true; started = false; firstHour?.destroy(); v2Scene?.destroy(); resident?.destroy();for (const fn of off) fn(); story?.destroy(); photo?.destroy(); host.remove(); launcher.remove(); },
   });
 }
