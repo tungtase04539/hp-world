@@ -2087,6 +2087,9 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     đối chiếu hằng số thật trên noibo (git grep) trước khi chốt.
 25. **Đo "tiến trình còn chạy" bằng giờ sửa tệp trên Windows là SAI**: tệp đang mở (phiên Codex .jsonl) lớn lên mà giờ sửa đứng yên hàng chục
     phút ⇒ selfcheck báo nhầm "x20 treo 21 phút". Chặn: so TỔNG KÍCH THƯỚC giữa các lần đo (`phaseD/selfcheck.state.json`).
+26. **Bản nháp hộp xin `--memory 5g` cho việc `--assets lite --deps`** ⇒ box_codex từ chối ngay (cần ≥ 5248 MB), G15v rc=2; thêm 5 việc G3g,
+    G15a, G15b, G6g, XB8b1 cùng lỗi trong hàng. Chặn: specq tự nâng `--memory 6g` + `NEED_MB=6144`; RULES_SPEC ghi mức sàn. Xếp lại việc rc=2:
+    đổi `.done/.rc/.log` thành `.failed-*` ở CẢ VPS lẫn laptop (laptop còn `.done` cũ thì vpssync không kéo kết quả mới).
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
