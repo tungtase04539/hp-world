@@ -2090,6 +2090,10 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
 26. **Bản nháp hộp xin `--memory 5g` cho việc `--assets lite --deps`** ⇒ box_codex từ chối ngay (cần ≥ 5248 MB), G15v rc=2; thêm 5 việc G3g,
     G15a, G15b, G6g, XB8b1 cùng lỗi trong hàng. Chặn: specq tự nâng `--memory 6g` + `NEED_MB=6144`; RULES_SPEC ghi mức sàn. Xếp lại việc rc=2:
     đổi `.done/.rc/.log` thành `.failed-*` ở CẢ VPS lẫn laptop (laptop còn `.done` cũ thì vpssync không kéo kết quả mới).
+27. **Hai lỗi xếp lịch làm việc đứng vô hạn** (06/11 02:15): (a) phụ thuộc mang tên KHÔNG BAO GIỜ gộp — G16a/b ← "G0" (G0 đã tách
+    G0a/G0a2/G0b), XB10b ← "XB5F-FOLLOWUP" (tên tệp ghi chú). Chặn: specq từ chối tên không có thật; `phaseD/depsweep.mjs` quét deps.json, selfcheck
+    gọi nó. (b) bộ cân tải chỉ đếm Ô, không đếm BỘ NHỚ ⇒ G5a chờ 17 phút trên VPS2 (còn ô, hết RAM) trong khi VPS1 trống 3 ô. Chặn: overflow tính
+    chỗ trống = min(ô, ngân sách BUDGET_MB còn lại / NEED_MB việc kế tiếp).
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
