@@ -1,0 +1,517 @@
+{
+  "schema": "hp.gfx.kitvariant/1",
+  "family": "tube_old",
+  "familyNo": 1,
+  "source": {
+    "file": "tube_old.json",
+    "sha256": "aff42e75b68ac0fefd42b836bfd8b2fa0bbe4f6143e2471f6b2f877f097692f6"
+  },
+  "generated": true,
+  "rngMode": "seq",
+  "params": {
+    "floors": {
+      "type": "choice",
+      "values": [
+        1,
+        2,
+        3
+      ],
+      "weights": [
+        0.12,
+        0.46,
+        0.42
+      ]
+    },
+    "groundH": {
+      "type": "range",
+      "min": 3.3,
+      "max": 4,
+      "mode": 3.5,
+      "q": 0.1,
+      "sig": false
+    },
+    "storeyH": {
+      "type": "range",
+      "min": 2.9,
+      "max": 3.4,
+      "mode": 3.1,
+      "q": 0.1,
+      "sig": false
+    },
+    "groundUse": {
+      "type": "choice",
+      "values": [
+        "home",
+        "shop",
+        "vacant"
+      ],
+      "weights": [
+        0.55,
+        0.4,
+        0.05
+      ]
+    },
+    "front": {
+      "type": "choice",
+      "values": [
+        "gate_blue",
+        "gate_rust",
+        "wood",
+        "open_home"
+      ],
+      "weights": [
+        0.3,
+        0.25,
+        0.2,
+        0.25
+      ],
+      "tex": {
+        "gate_blue": "to_front_gate_blue",
+        "gate_rust": "to_front_gate_rust",
+        "wood": "to_front_wood",
+        "open_home": "to_front_open"
+      }
+    },
+    "paint": {
+      "type": "choice",
+      "values": [
+        "p.cream",
+        "p.ochre",
+        "p.mint",
+        "p.sky",
+        "p.pink",
+        "p.raw",
+        "p.peel"
+      ],
+      "weights": [
+        0.2,
+        0.18,
+        0.15,
+        0.14,
+        0.13,
+        0.08,
+        0.12
+      ]
+    },
+    "hueJit": {
+      "type": "range",
+      "min": -6,
+      "max": 6,
+      "mode": 0,
+      "q": 1,
+      "sigBucket": 4
+    },
+    "valJit": {
+      "type": "range",
+      "min": -0.08,
+      "max": 0.08,
+      "mode": 0,
+      "q": 0.01,
+      "sigBucket": 0.05
+    },
+    "age": {
+      "type": "choice",
+      "values": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "weights": [
+        0.05,
+        0.3,
+        0.45,
+        0.2
+      ]
+    },
+    "upperLayout": {
+      "type": "perFloor",
+      "keep": 0.45,
+      "of": {
+        "type": "choice",
+        "values": [
+          "win1",
+          "win2",
+          "door_balc",
+          "door_win",
+          "loggia"
+        ],
+        "weights": [
+          0.25,
+          0.2,
+          0.3,
+          0.15,
+          0.1
+        ]
+      }
+    },
+    "win": {
+      "type": "choice",
+      "values": [
+        "to_windows_a/louvre_green_closed",
+        "to_windows_a/louvre_green_half",
+        "to_windows_a/louvre_blue_closed",
+        "to_windows_a/louvre_brown_closed",
+        "to_windows_a/grille_bars",
+        "to_windows_a/grille_diamond",
+        "to_windows_a/casement_panes",
+        "to_windows_b/louvre_palegreen",
+        "to_windows_b/louvre_paleblue",
+        "to_windows_b/louvre_cream",
+        "to_windows_b/grille_curtain",
+        "to_windows_b/bars_plastic",
+        "to_windows_b/tall_narrow"
+      ],
+      "weights": [
+        10,
+        8,
+        9,
+        7,
+        9,
+        6,
+        5,
+        8,
+        8,
+        6,
+        7,
+        5,
+        4
+      ]
+    },
+    "win2": {
+      "type": "choice",
+      "values": [
+        "same",
+        "to_windows_a/vent_bars",
+        "to_windows_b/frosted_small",
+        "to_windows_b/arch_bars",
+        "to_windows_a/boarded"
+      ],
+      "weights": [
+        0.55,
+        0.15,
+        0.15,
+        0.1,
+        0.05
+      ],
+      "note": "second/smaller opening (stair/WC window) — \"same\" reuses win"
+    },
+    "door": {
+      "type": "choice",
+      "values": [
+        "to_doors/wood_louvre_green",
+        "to_doors/steel_grille",
+        "to_doors/balcony_louvre_blue",
+        "to_doors/plank_weathered"
+      ],
+      "weights": [
+        0.35,
+        0.25,
+        0.3,
+        0.1
+      ]
+    },
+    "balcony": {
+      "type": "choice",
+      "values": [
+        "none",
+        "slab",
+        "slab_roofed"
+      ],
+      "weights": [
+        0.35,
+        0.5,
+        0.15
+      ],
+      "when": {
+        "floors": [
+          2,
+          3
+        ]
+      }
+    },
+    "balconyDepth": {
+      "type": "range",
+      "min": 0.6,
+      "max": 1.1,
+      "mode": 0.8,
+      "q": 0.1,
+      "sigBucket": 0.2,
+      "when": {
+        "balcony": [
+          "slab",
+          "slab_roofed"
+        ]
+      }
+    },
+    "railing": {
+      "type": "choice",
+      "values": [
+        "to_railings/bars_green",
+        "to_railings/diamond_grey",
+        "to_railings/circles_brown",
+        "to_railings/tube_white"
+      ],
+      "weights": [
+        0.3,
+        0.25,
+        0.25,
+        0.2
+      ],
+      "when": {
+        "balcony": [
+          "slab",
+          "slab_roofed"
+        ]
+      }
+    },
+    "hood": {
+      "type": "choice",
+      "values": [
+        "none",
+        "window_hood",
+        "tin"
+      ],
+      "weights": [
+        0.4,
+        0.4,
+        0.2
+      ]
+    },
+    "parapet": {
+      "type": "choice",
+      "values": [
+        "none",
+        "plain",
+        "stepped",
+        "breeze"
+      ],
+      "weights": [
+        0.3,
+        0.3,
+        0.2,
+        0.2
+      ]
+    },
+    "roof": {
+      "type": "choice",
+      "values": [
+        "flat",
+        "shed_ton",
+        "gable_ton",
+        "flat_shed"
+      ],
+      "weights": [
+        0.3,
+        0.3,
+        0.15,
+        0.25
+      ],
+      "note": "flat_shed = flat roof + tôn lean-to shed on the rear half (very common)"
+    },
+    "shedRoof": {
+      "type": "choice",
+      "values": [
+        "roof_ton_rust",
+        "roof_ton_blue",
+        "roof_ton_red",
+        "roof_fibrecement"
+      ],
+      "weights": [
+        0.4,
+        0.2,
+        0.2,
+        0.2
+      ],
+      "when": {
+        "roof": [
+          "shed_ton",
+          "gable_ton",
+          "flat_shed"
+        ]
+      }
+    },
+    "flatRoof": {
+      "type": "choice",
+      "values": [
+        "roof_flat_concrete",
+        "roof_nem_tiles"
+      ],
+      "weights": [
+        0.55,
+        0.45
+      ],
+      "when": {
+        "roof": [
+          "flat",
+          "flat_shed"
+        ]
+      }
+    },
+    "clutterTank": {
+      "type": "choice",
+      "values": [
+        "none",
+        "tank_h_inox",
+        "tank_v_inox",
+        "tank_plastic"
+      ],
+      "weights": [
+        0.3,
+        0.35,
+        0.15,
+        0.2
+      ]
+    },
+    "clutterSolar": {
+      "type": "bool",
+      "p": 0.12
+    },
+    "clutterAntenna": {
+      "type": "bool",
+      "p": 0.35
+    },
+    "clutterPots": {
+      "type": "bool",
+      "p": 0.35
+    },
+    "balconyClutter": {
+      "type": "choice",
+      "values": [
+        "none",
+        "plants",
+        "laundry",
+        "birdcage",
+        "plants+laundry"
+      ],
+      "weights": [
+        0.3,
+        0.25,
+        0.2,
+        0.1,
+        0.15
+      ]
+    },
+    "ac": {
+      "type": "choice",
+      "values": [
+        0,
+        1,
+        2
+      ],
+      "weights": [
+        0.4,
+        0.45,
+        0.15
+      ]
+    },
+    "awning": {
+      "type": "choice",
+      "values": [
+        "none",
+        "canvas",
+        "tin"
+      ],
+      "weights": [
+        0.45,
+        0.3,
+        0.25
+      ],
+      "when": {
+        "groundUse": "shop"
+      }
+    },
+    "trimSet": {
+      "type": "choice",
+      "values": [
+        "to_trim_a",
+        "to_trim_b"
+      ],
+      "weights": [
+        0.6,
+        0.4
+      ],
+      "sig": false,
+      "note": "forced to_trim_b when age ≥ 2 (assembler rule)"
+    }
+  },
+  "sigKeys": [
+    "floors",
+    "groundUse",
+    "front",
+    "paint",
+    "hueJit",
+    "valJit",
+    "age",
+    "upperLayout",
+    "win",
+    "win2",
+    "door",
+    "balcony",
+    "balconyDepth",
+    "railing",
+    "hood",
+    "parapet",
+    "roof",
+    "shedRoof",
+    "flatRoof",
+    "clutterTank",
+    "clutterSolar",
+    "clutterAntenna",
+    "clutterPots",
+    "balconyClutter",
+    "ac",
+    "awning"
+  ],
+  "neighbour": {
+    "keys": [
+      "floors",
+      "paint",
+      "upperLayout",
+      "win",
+      "balcony",
+      "railing",
+      "roof",
+      "front",
+      "parapet",
+      "hood"
+    ],
+    "minDistance": 4,
+    "tries": 12,
+    "force": []
+  },
+  "typingHints": {
+    "rb": {
+      "style": [
+        "OLD",
+        "TUBE"
+      ],
+      "when": "STYLE.OLD → tube_old; STYLE.TUBE with floors ≤ 3 and roof GABLE_TON/SHED_TON → 55 % tube_old, 45 % tube_90s (seeded); never for footprints wider than 6.5 m (split into lots first, E3 parcels)"
+    },
+    "footprint": {
+      "frontage": [
+        2.8,
+        6.5
+      ],
+      "depth": [
+        6,
+        30
+      ],
+      "note": "kit fills the real footprint; depth > 14 m → rear block steps down 1 floor (rear courtyard light well 2–3 m)"
+    }
+  },
+  "unmapped": [],
+  "neighbourKeys": [
+    "floors",
+    "paint",
+    "upperLayout",
+    "win",
+    "balcony",
+    "railing",
+    "roof",
+    "front",
+    "parapet",
+    "hood"
+  ],
+  "minNeighbourDistance": 4
+}

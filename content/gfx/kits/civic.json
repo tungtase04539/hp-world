@@ -1,0 +1,2630 @@
+{
+ "schema": "xd2-kit/1",
+ "units": "metres, degrees, sRGB hex; y up; +z = street side",
+ "partSchema": "{t:'b'|'c'|'p'|'x', p:[x,y,z] centre, s:[w,h,d]|[rTop,rBottom,h]|[w,h], m: material class, c: token, rx/ry/rz, tier:'T>=2'|'T>=2M'|..., note}",
+ "rng": "mulberry32(hash(footprintId) ^ hash(family) ^ salt[param]) — each param draws from its own salted stream so adding a param never reshuffles others (XB1 variant.js)",
+ "tierNames": {
+  "T3": "discrete GPU",
+  "T2": "desktop iGPU",
+  "T2M": "modern phone",
+  "T1": "weak phone/iGPU",
+  "T0": "software GL"
+ },
+ "lodRadius": {
+  "T3": [
+   90,
+   450
+  ],
+  "T2": [
+   70,
+   400
+  ],
+  "T2M": [
+   40,
+   300
+  ],
+  "T1": [
+   25,
+   250
+  ],
+  "T0": [
+   0,
+   180
+  ]
+ },
+ "classes": [
+  "stucco",
+  "concrete",
+  "stone",
+  "ceramic",
+  "brick",
+  "roofTile",
+  "roofMetal",
+  "roofFlat",
+  "metal",
+  "wood",
+  "lacquer",
+  "fabric",
+  "translucent",
+  "glass",
+  "emit",
+  "facadeCard",
+  "cutout",
+  "paver"
+ ],
+ "family": "civic",
+ "vi": "Công trình công cộng (trường, bệnh viện, cơ quan)",
+ "en": "Civic: school / hospital / office",
+ "familyIndex": 7,
+ "consumers": [
+  "XB1 (typing: RB STYLE CIVIC + use office/school/hospital tags)",
+  "XB2 (assembler, LOD1 cards)",
+  "XB3 (material tokens)",
+  "XB8 (CITYX/HLOD colours)",
+  "R1/R2 rings"
+ ],
+ "typing": {
+  "rb": "STYLE CIVIC (265 in core) → civic; RB use=office on non-TUBE/OLD → civic.office; style_civic_french_villa → civic.style=fr",
+  "osm": {
+   "amenity=school|college|kindergarten|university": "school",
+   "amenity=hospital|clinic|healthcare=*": "hospital",
+   "office=government|amenity=townhall|courthouse|police|post_office|building=public|civic|government": "office"
+  },
+  "untagged": "never chosen for untagged Overture rows unless footprint ≥ 900 m², rectangular (area/bbox ≥ 0.8), long side ≥ 30 m AND a gate/forecourt gap ≥ 6 m on the street side (XB1 rule civic_guess, weight ≤ 3 % of a cell)",
+  "excluded": "footprints owned by js/lm/* landmarks (registry) are never kitted"
+ },
+ "styles": {
+  "fr": {
+   "vi": "Thời Pháp (vàng)",
+   "era": "1890–1954",
+   "share": {
+    "core": 0.25,
+    "ringA": 0.05,
+    "ringB": 0
+   },
+   "floors": {
+    "dist": "w",
+    "v": {
+     "1": 0.12,
+     "2": 0.6,
+     "3": 0.28
+    }
+   },
+   "floorH": {
+    "ground": {
+     "dist": "u",
+     "v": [
+      4.8,
+      5.4
+     ],
+     "step": 0.1
+    },
+    "upper": {
+     "dist": "u",
+     "v": [
+      4.2,
+      4.8
+     ],
+     "step": 0.1
+    }
+   },
+   "plinthH": {
+    "dist": "u",
+    "v": [
+     0.6,
+     1.1
+    ],
+    "step": 0.05
+   },
+   "bay": {
+    "dist": "u",
+    "v": [
+     3.6,
+     4.5
+    ],
+    "step": 0.05
+   },
+   "wall": {
+    "dist": "w",
+    "v": {
+     "civ.wall.ochre": 0.5,
+     "civ.wall.ochre_aged": 0.32,
+     "civ.wall.cream": 0.18
+    }
+   },
+   "trimColour": {
+    "dist": "w",
+    "v": {
+     "#F1EAD6": 0.7,
+     "#E9DCAE": 0.3
+    }
+   },
+   "shutter": {
+    "dist": "w",
+    "v": {
+     "#3F6A4E": 0.5,
+     "#2E5240": 0.2,
+     "#4C6E7A": 0.15,
+     "#7A4B2E": 0.15
+    }
+   },
+   "roof": {
+    "dist": "w",
+    "v": {
+     "hipTileFR": 0.6,
+     "flatBalustrade": 0.4
+    }
+   },
+   "roofTile": {
+    "dist": "w",
+    "v": {
+     "civ.roof.tile_fr": 1
+    }
+   },
+   "windows": "civ.atlas.win_colonial",
+   "winKind": {
+    "dist": "w",
+    "v": {
+     "fr_tall_shutter": 0.55,
+     "fr_arch": 0.25,
+     "fr_tall_juliet": 0.2
+    }
+   },
+   "pavilion": {
+    "p": 0.7,
+    "bays": {
+     "dist": "w",
+     "v": {
+      "1": 0.3,
+      "3": 0.7
+     }
+    },
+    "proj": {
+     "dist": "u",
+     "v": [
+      0.6,
+      1.2
+     ],
+     "step": 0.1
+    },
+    "extraH": {
+     "dist": "u",
+     "v": [
+      0.8,
+      1.6
+     ],
+     "step": 0.1
+    },
+    "top": {
+     "dist": "w",
+     "v": {
+      "pediment": 0.5,
+      "attic_balustrade": 0.3,
+      "segmental": 0.2
+     }
+    }
+   },
+   "cornerPavilions": {
+    "p": 0.3,
+    "minBays": 9
+   },
+   "loggia": {
+    "p": 0.45,
+    "arches": "one per bay, ground floor only, depth 2.4–3.0 m"
+   },
+   "cornice": "cornice_fr every roof line + string course at each floor",
+   "rustication": {
+    "p": 0.5,
+    "zone": "ground floor"
+   }
+  },
+  "xhcn": {
+   "vi": "Hiện đại XHCN (1960–1990)",
+   "era": "1960–1995",
+   "share": {
+    "core": 0.45,
+    "ringA": 0.5,
+    "ringB": 0.45
+   },
+   "floors": {
+    "dist": "w",
+    "v": {
+     "2": 0.12,
+     "3": 0.33,
+     "4": 0.35,
+     "5": 0.2
+    }
+   },
+   "floorH": {
+    "ground": {
+     "dist": "u",
+     "v": [
+      3.6,
+      4.2
+     ],
+     "step": 0.1
+    },
+    "upper": {
+     "dist": "u",
+     "v": [
+      3.5,
+      3.9
+     ],
+     "step": 0.1
+    }
+   },
+   "plinthH": {
+    "dist": "u",
+    "v": [
+     0.3,
+     0.6
+    ],
+    "step": 0.05
+   },
+   "bay": {
+    "dist": "u",
+    "v": [
+     3.3,
+     3.9
+    ],
+    "step": 0.1
+   },
+   "wall": {
+    "dist": "w",
+    "v": {
+     "civ.wall.cream": 0.36,
+     "civ.wall.ochre": 0.24,
+     "civ.wall.paleblue": 0.2,
+     "civ.wall.mint": 0.12,
+     "civ.concrete.precast": 0.08
+    }
+   },
+   "trimColour": {
+    "dist": "w",
+    "v": {
+     "#E8E2D2": 0.6,
+     "#BFC3BD": 0.4
+    }
+   },
+   "roof": {
+    "dist": "w",
+    "v": {
+     "flatParapet": 0.62,
+     "flatParapet_tonAddon": 0.28,
+     "lowHipTon": 0.1
+    }
+   },
+   "windows": "civ.atlas.win_socialist",
+   "winKind": {
+    "dist": "w",
+    "v": {
+     "soc_grille": 0.45,
+     "soc_louvre": 0.3,
+     "soc_hood": 0.25
+    }
+   },
+   "gallery": {
+    "p": {
+     "school": 0.85,
+     "hospital": 0.45,
+     "office": 0.35
+    },
+    "side": {
+     "dist": "w",
+     "v": {
+      "front": 0.6,
+      "back": 0.4
+     }
+    },
+    "depth": {
+     "dist": "u",
+     "v": [
+      1.8,
+      2.4
+     ],
+     "step": 0.1
+    },
+    "parapet": {
+     "dist": "w",
+     "v": {
+      "solid": 0.35,
+      "breeze_geo": 0.35,
+      "breeze_circle": 0.2,
+      "rail_steel": 0.1
+     }
+    }
+   },
+   "fins": {
+    "p": {
+     "school": 0.15,
+     "hospital": 0.2,
+     "office": 0.55
+    },
+    "every": {
+     "dist": "w",
+     "v": {
+      "1": 0.5,
+      "0.5": 0.5
+     }
+    },
+    "depth": {
+     "dist": "u",
+     "v": [
+      0.45,
+      0.8
+     ],
+     "step": 0.05
+    }
+   },
+   "stairTower": {
+    "p": 0.7,
+    "pos": {
+     "dist": "w",
+     "v": {
+      "end": 0.55,
+      "centre": 0.45
+     }
+    },
+    "claustra": {
+     "dist": "w",
+     "v": {
+      "civ.vent.geo": 0.6,
+      "civ.vent.circle": 0.4
+     }
+    }
+   },
+   "porch": {
+    "p": 0.6
+   },
+   "repaint": {
+    "p": 0.35,
+    "note": "ground floor repainted in a second wall token (patch band 0–1.6 m) — common real-world look"
+   }
+  },
+  "moi": {
+   "vi": "Đổi mới / hiện nay",
+   "era": "1995–2026",
+   "share": {
+    "core": 0.3,
+    "ringA": 0.45,
+    "ringB": 0.55
+   },
+   "floors": {
+    "dist": "w",
+    "v": {
+     "3": 0.2,
+     "4": 0.28,
+     "5": 0.24,
+     "6": 0.14,
+     "7": 0.07,
+     "8": 0.04,
+     "9": 0.03
+    }
+   },
+   "floorH": {
+    "ground": {
+     "dist": "u",
+     "v": [
+      3.9,
+      4.5
+     ],
+     "step": 0.1
+    },
+    "upper": {
+     "dist": "u",
+     "v": [
+      3.6,
+      3.9
+     ],
+     "step": 0.1
+    }
+   },
+   "plinthH": {
+    "dist": "u",
+    "v": [
+     0.45,
+     0.9
+    ],
+    "step": 0.05
+   },
+   "bay": {
+    "dist": "u",
+    "v": [
+     3.6,
+     4.2
+    ],
+    "step": 0.1
+   },
+   "wall": {
+    "dist": "w",
+    "v": {
+     "civ.clad.ceramic_white": 0.32,
+     "civ.wall.cream": 0.22,
+     "civ.clad.terracotta": 0.14,
+     "civ.wall.paleblue": 0.14,
+     "civ.wall.mint": 0.08,
+     "civ.clad.acp": 0.1
+    }
+   },
+   "accent": {
+    "dist": "w",
+    "v": {
+     "#B23A2A": 0.4,
+     "#1F5E8C": 0.25,
+     "#2F7D5B": 0.15,
+     "#D9A441": 0.2
+    }
+   },
+   "roof": {
+    "dist": "w",
+    "v": {
+     "crownHipRed": 0.45,
+     "fullHipRed": 0.2,
+     "flatACP": 0.35
+    }
+   },
+   "windows": "civ.atlas.win_contemporary",
+   "winKind": {
+    "dist": "w",
+    "v": {
+     "moi_alu": 0.45,
+     "moi_curtain": 0.2,
+     "moi_louvre": 0.2,
+     "moi_grille": 0.15
+    }
+   },
+   "entrance": {
+    "p": 0.85,
+    "columns": {
+     "dist": "w",
+     "v": {
+      "2": 0.3,
+      "4": 0.6,
+      "6": 0.1
+     }
+    },
+    "floorsTall": {
+     "dist": "w",
+     "v": {
+      "1": 0.3,
+      "2": 0.6,
+      "3": 0.1
+     }
+    },
+    "clad": {
+     "dist": "w",
+     "v": {
+      "civ.stone.granite_red": 0.55,
+      "civ.stone.granite_grey": 0.3,
+      "civ.clad.ceramic_white": 0.15
+     }
+    }
+   }
+  }
+ },
+ "programmes": {
+  "school": {
+   "vi": "Trường học",
+   "share": 0.45,
+   "plan": {
+    "dist": "w",
+    "v": {
+     "bar": 0.45,
+     "L": 0.3,
+     "U": 0.2,
+     "two_bars": 0.05
+    }
+   },
+   "depth": {
+    "dist": "u",
+    "v": [
+     7.2,
+     9
+    ],
+    "step": 0.3
+   },
+   "barLen": {
+    "dist": "u",
+    "v": [
+     30,
+     72
+    ],
+    "step": 3
+   },
+   "styleMix": {
+    "fr": 0.12,
+    "xhcn": 0.5,
+    "moi": 0.38
+   },
+   "classroom": "one classroom = 3 structural bays (9.9–10.8 m) × depth; toilet block 1 bay at an end; stair every ≤ 30 m",
+   "yard": "forecourt ≥ 12 m deep where the parcel allows: brick or concrete paving, flagpole on axis, 2–4 shade trees (veg package: phượng/bàng/xà cừ)",
+   "fence": "gate_civic + fence_steel along street",
+   "sign": "sign_band over main entrance (generic word rendered by game: \"Trường\"); plaque slot at gate"
+  },
+  "hospital": {
+   "vi": "Bệnh viện / trạm y tế",
+   "share": 0.2,
+   "plan": {
+    "dist": "w",
+    "v": {
+     "bar": 0.3,
+     "T": 0.25,
+     "H": 0.2,
+     "two_blocks_link": 0.25
+    }
+   },
+   "depth": {
+    "dist": "u",
+    "v": [
+     12,
+     18
+    ],
+    "step": 0.5
+   },
+   "barLen": {
+    "dist": "u",
+    "v": [
+     24,
+     80
+    ],
+    "step": 3
+   },
+   "styleMix": {
+    "fr": 0.15,
+    "xhcn": 0.4,
+    "moi": 0.45
+   },
+   "features": [
+    "emergency canopy at one end (canopy_er), lit 24 h",
+    "ramp + steps at entrance",
+    "link_bridge between blocks at floor 2–3 when two_blocks_link",
+    "roof: many AC condensers + 2–4 inox tanks",
+    "generic medical plus mark (white plus on teal 0x1B7A80) — no red-cross emblem"
+   ],
+   "wallBias": {
+    "civ.wall.mint": 2,
+    "civ.wall.paleblue": 1.6,
+    "civ.clad.ceramic_white": 1.5
+   },
+   "sign": "sign_band (game renders generic \"Bệnh viện\"/\"Trạm y tế\")"
+  },
+  "office": {
+   "vi": "Cơ quan / uỷ ban / bưu cục",
+   "share": 0.35,
+   "plan": {
+    "dist": "w",
+    "v": {
+     "bar": 0.55,
+     "L": 0.25,
+     "courtyard": 0.2
+    }
+   },
+   "depth": {
+    "dist": "u",
+    "v": [
+     10,
+     14
+    ],
+    "step": 0.5
+   },
+   "barLen": {
+    "dist": "u",
+    "v": [
+     18,
+     60
+    ],
+    "step": 3
+   },
+   "styleMix": {
+    "fr": 0.32,
+    "xhcn": 0.4,
+    "moi": 0.28
+   },
+   "features": [
+    "gate with guard booth",
+    "flagpole on axis (1, sometimes 2)",
+    "forecourt with ornamental pots + 1–2 trees",
+    "plaque slot at gate (blank, game renders generic word)"
+   ]
+  }
+ },
+ "grammar": {
+  "vertical": [
+   "plinth (plinthH, washed stone / granite)",
+   "ground (floorH.ground)",
+   "typical floors × (floors-1) (floorH.upper)",
+   "top: cornice | parapet 0.9–1.2 m | eave",
+   "roof"
+  ],
+  "horizontal": "E · [B]×k · C · [B]×k · E — symmetric about C when the style is fr or the programme is office (p 0.8); asymmetric stair position allowed for xhcn school/hospital",
+  "bayTokens": {
+   "E": "end bay (solid or stair)",
+   "B": "typical bay: 1 window (fr: 1 tall window; xhcn: 1–2 windows; moi: 1 window or curtain)",
+   "C": "centre bay group: entrance (1–3 bays), pavilion/porch",
+   "S": "stair bay (claustra or glass strip)",
+   "G": "gallery bay (corridor + parapet)"
+  },
+  "fit": "bay count = floor((facadeLen - 2·E) / bay); leftover spread equally into E bays (E width 1.2–3.0 m); facades shorter than 3 bays fall back to a single-bay grammar with centre door",
+  "sides": "street side gets full grammar; side/back walls get B bays with windows at 60 % density (xhcn gallery may sit on back side); party walls blank (civ.wall.* + decal damp)"
+ },
+ "modules": [
+  {
+   "id": "win_fr_tall",
+   "vi": "Cửa sổ cao chớp xanh",
+   "dims": [
+    1.3,
+    2.7,
+    0.35
+   ],
+   "tris": {
+    "T3": 180,
+    "T2M": 70,
+    "T1": 24
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.65,
+      1.35,
+      -0.15
+     ],
+     "s": [
+      1.1,
+      2.5,
+      0.05
+     ],
+     "m": "glass",
+     "c": "civ.glass.dark"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.65,
+      2.75,
+      0.04
+     ],
+     "s": [
+      1.6,
+      0.12,
+      0.08
+     ],
+     "m": "stucco",
+     "c": "trim"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.65,
+      -0.04,
+      0.06
+     ],
+     "s": [
+      1.5,
+      0.08,
+      0.16
+     ],
+     "m": "stucco",
+     "c": "trim"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.03,
+      1.35,
+      0.03
+     ],
+     "s": [
+      0.1,
+      2.7,
+      0.06
+     ],
+     "m": "stucco",
+     "c": "trim"
+    },
+    {
+     "t": "b",
+     "p": [
+      1.27,
+      1.35,
+      0.03
+     ],
+     "s": [
+      0.1,
+      2.7,
+      0.06
+     ],
+     "m": "stucco",
+     "c": "trim"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.3,
+      1.35,
+      0.04
+     ],
+     "s": [
+      0.58,
+      2.5,
+      0.04
+     ],
+     "m": "wood",
+     "c": "shutter",
+     "ry": -70,
+     "note": "open shutter leaf L; closed state = in-plane at x 0.38",
+     "tier": "T>=2M"
+    },
+    {
+     "t": "b",
+     "p": [
+      1.6,
+      1.35,
+      0.04
+     ],
+     "s": [
+      0.58,
+      2.5,
+      0.04
+     ],
+     "m": "wood",
+     "c": "shutter",
+     "ry": 70,
+     "tier": "T>=2M"
+    }
+   ],
+   "inset": 0.3,
+   "atlasCell": "civ.atlas.win_colonial#0",
+   "states": {
+    "shutters": {
+     "dist": "w",
+     "v": {
+      "open": 0.55,
+      "closed": 0.3,
+      "half": 0.15
+     }
+    }
+   }
+  },
+  {
+   "id": "win_fr_arch",
+   "vi": "Cửa vòm kính quạt",
+   "dims": [
+    1.4,
+    3,
+    0.35
+   ],
+   "tris": {
+    "T3": 260,
+    "T2M": 90,
+    "T1": 24
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.7,
+      1.3,
+      -0.15
+     ],
+     "s": [
+      1.1,
+      2.6,
+      0.05
+     ],
+     "m": "glass",
+     "c": "civ.glass.dark"
+    },
+    {
+     "t": "c",
+     "p": [
+      0.7,
+      2.6,
+      0.03
+     ],
+     "s": [
+      0.66,
+      0.66,
+      0.08
+     ],
+     "m": "stucco",
+     "c": "trim",
+     "rx": 90,
+     "arc": 180,
+     "note": "half-ring surround"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.7,
+      3,
+      0.06
+     ],
+     "s": [
+      0.24,
+      0.3,
+      0.1
+     ],
+     "m": "stucco",
+     "c": "trim",
+     "note": "keystone"
+    }
+   ],
+   "inset": 0.3,
+   "atlasCell": "civ.atlas.win_colonial#2"
+  },
+  {
+   "id": "win_fr_juliet",
+   "vi": "Cửa cao + lan can sắt",
+   "dims": [
+    1.3,
+    2.9,
+    0.45
+   ],
+   "tris": {
+    "T3": 320,
+    "T2M": 110,
+    "T1": 30
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.65,
+      1.4,
+      -0.15
+     ],
+     "s": [
+      1.1,
+      2.6,
+      0.05
+     ],
+     "m": "glass",
+     "c": "civ.glass.dark"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.65,
+      0.5,
+      0.2
+     ],
+     "s": [
+      1.4,
+      1,
+      0.03
+     ],
+     "m": "metal",
+     "c": "civ.metal.iron",
+     "note": "cast iron rail; LOD0 alpha-cut from atlas",
+     "tier": "T>=2M"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.65,
+      0.02,
+      0.18
+     ],
+     "s": [
+      1.5,
+      0.08,
+      0.38
+     ],
+     "m": "stone",
+     "c": "trim"
+    }
+   ],
+   "inset": 0.3,
+   "atlasCell": "civ.atlas.win_colonial#5"
+  },
+  {
+   "id": "door_fr_double",
+   "vi": "Cửa gỗ đôi + ô kính quạt",
+   "dims": [
+    1.8,
+    3.8,
+    0.4
+   ],
+   "tris": {
+    "T3": 220,
+    "T2M": 80,
+    "T1": 24
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.9,
+      1.5,
+      -0.2
+     ],
+     "s": [
+      1.6,
+      3,
+      0.08
+     ],
+     "m": "wood",
+     "c": "shutter"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.9,
+      3.4,
+      -0.18
+     ],
+     "s": [
+      1.6,
+      0.6,
+      0.04
+     ],
+     "m": "glass",
+     "c": "civ.glass.dark"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.9,
+      3.8,
+      0.05
+     ],
+     "s": [
+      2.2,
+      0.2,
+      0.12
+     ],
+     "m": "stucco",
+     "c": "trim"
+    }
+   ],
+   "atlasCell": "civ.atlas.doors#0"
+  },
+  {
+   "id": "loggia_arch",
+   "vi": "Hành lang vòm tầng trệt (1 gian)",
+   "dims": [
+    4,
+    5,
+    2.8
+   ],
+   "tris": {
+    "T3": 420,
+    "T2M": 160,
+    "T1": 40
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.3,
+      1.9,
+      1.4
+     ],
+     "s": [
+      0.6,
+      3.8,
+      0.6
+     ],
+     "m": "stucco",
+     "c": "wall"
+    },
+    {
+     "t": "b",
+     "p": [
+      2,
+      4.5,
+      2.5
+     ],
+     "s": [
+      4,
+      1,
+      0.5
+     ],
+     "m": "stucco",
+     "c": "wall"
+    },
+    {
+     "t": "c",
+     "p": [
+      2,
+      3.8,
+      2.6
+     ],
+     "s": [
+      1.4,
+      1.4,
+      0.4
+     ],
+     "m": "stucco",
+     "c": "trim",
+     "rx": 90,
+     "arc": 180,
+     "note": "arch soffit"
+    },
+    {
+     "t": "b",
+     "p": [
+      2,
+      0.05,
+      1.4
+     ],
+     "s": [
+      4,
+      0.1,
+      2.8
+     ],
+     "m": "stone",
+     "c": "civ.floor.cementtile"
+    }
+   ],
+   "repeat": "bay",
+   "note": "wall plane recessed 2.8 m behind; arcade carries the facade line"
+  },
+  {
+   "id": "cornice_fr",
+   "vi": "Phào mái (1 m)",
+   "dims": [
+    1,
+    0.7,
+    0.6
+   ],
+   "tris": {
+    "T3": 24,
+    "T2M": 12,
+    "T1": 4
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.5,
+      0.1,
+      0.1
+     ],
+     "s": [
+      1,
+      0.2,
+      0.2
+     ],
+     "m": "stucco",
+     "c": "trim"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.5,
+      0.35,
+      0.25
+     ],
+     "s": [
+      1,
+      0.3,
+      0.5
+     ],
+     "m": "stucco",
+     "c": "trim",
+     "note": "dentil band = trim sheet strip 1"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.5,
+      0.62,
+      0.32
+     ],
+     "s": [
+      1,
+      0.16,
+      0.64
+     ],
+     "m": "stucco",
+     "c": "trim"
+    }
+   ],
+   "repeat": "x",
+   "trim": "civ.trim.colonial#0"
+  },
+  {
+   "id": "string_course",
+   "vi": "Gờ ngang tầng (1 m)",
+   "dims": [
+    1,
+    0.25,
+    0.12
+   ],
+   "tris": {
+    "T3": 12,
+    "T2M": 6,
+    "T1": 2
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.5,
+      0.12,
+      0.06
+     ],
+     "s": [
+      1,
+      0.25,
+      0.12
+     ],
+     "m": "stucco",
+     "c": "trim"
+    }
+   ],
+   "repeat": "x",
+   "trim": "civ.trim.colonial#1"
+  },
+  {
+   "id": "balustrade_fr",
+   "vi": "Lan can con tiện (1 m)",
+   "dims": [
+    1,
+    1,
+    0.3
+   ],
+   "tris": {
+    "T3": 140,
+    "T2M": 24,
+    "T1": 4
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.5,
+      0.06,
+      0
+     ],
+     "s": [
+      1,
+      0.12,
+      0.3
+     ],
+     "m": "stucco",
+     "c": "trim"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.5,
+      0.94,
+      0
+     ],
+     "s": [
+      1,
+      0.12,
+      0.34
+     ],
+     "m": "stucco",
+     "c": "trim"
+    },
+    {
+     "t": "c",
+     "p": [
+      0.15,
+      0.5,
+      0
+     ],
+     "s": [
+      0.07,
+      0.09,
+      0.76
+     ],
+     "m": "stucco",
+     "c": "trim",
+     "tier": "T>=2"
+    },
+    {
+     "t": "c",
+     "p": [
+      0.4,
+      0.5,
+      0
+     ],
+     "s": [
+      0.07,
+      0.09,
+      0.76
+     ],
+     "m": "stucco",
+     "c": "trim",
+     "tier": "T>=2"
+    },
+    {
+     "t": "c",
+     "p": [
+      0.65,
+      0.5,
+      0
+     ],
+     "s": [
+      0.07,
+      0.09,
+      0.76
+     ],
+     "m": "stucco",
+     "c": "trim",
+     "tier": "T>=2"
+    },
+    {
+     "t": "c",
+     "p": [
+      0.9,
+      0.5,
+      0
+     ],
+     "s": [
+      0.07,
+      0.09,
+      0.76
+     ],
+     "m": "stucco",
+     "c": "trim",
+     "tier": "T>=2"
+    }
+   ],
+   "repeat": "x",
+   "T1": "balusters replaced by one alpha-cut plane from trim strip 2",
+   "trim": "civ.trim.colonial#2"
+  },
+  {
+   "id": "pediment_fr",
+   "vi": "Trán tam giác / vòm (pavilion)",
+   "dims": [
+    6,
+    1.8,
+    0.5
+   ],
+   "tris": {
+    "T3": 90,
+    "T2M": 40,
+    "T1": 12
+   },
+   "parts": [
+    {
+     "t": "x",
+     "fn": "gableRoof",
+     "args": {
+      "pitch": 0.3,
+      "note": "triangle fill + raking cornice"
+     },
+     "m": "stucco",
+     "c": "trim"
+    },
+    {
+     "t": "p",
+     "p": [
+      3,
+      0.8,
+      0.26
+     ],
+     "s": [
+      2,
+      0.9
+     ],
+     "m": "stucco",
+     "c": "tmp.relief",
+     "note": "blank relief medallion; never text"
+    }
+   ],
+   "variants": [
+    "triangle",
+    "segmental",
+    "attic_balustrade"
+   ]
+  },
+  {
+   "id": "pilaster_fr",
+   "vi": "Trụ áp tường",
+   "dims": [
+    0.6,
+    1,
+    0.12
+   ],
+   "tris": {
+    "T3": 12,
+    "T2M": 6,
+    "T1": 0
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.3,
+      0.5,
+      0.06
+     ],
+     "s": [
+      0.6,
+      1,
+      0.12
+     ],
+     "m": "stucco",
+     "c": "trim"
+    }
+   ],
+   "repeat": "y",
+   "T1": "baked into LOD1 card only"
+  },
+  {
+   "id": "steps_fr",
+   "vi": "Bậc tam cấp đá",
+   "dims": [
+    4,
+    1,
+    2
+   ],
+   "tris": {
+    "T3": 60,
+    "T2M": 30,
+    "T1": 12
+   },
+   "parts": [
+    {
+     "t": "x",
+     "fn": "steps",
+     "args": {
+      "n": "round(plinthH/0.16)",
+      "rise": 0.16,
+      "tread": 0.32
+     },
+     "m": "stone",
+     "c": "civ.stone.granite_grey"
+    }
+   ]
+  },
+  {
+   "id": "win_soc_grille",
+   "vi": "Cửa sổ khung thép + song sắt",
+   "dims": [
+    1.6,
+    1.6,
+    0.25
+   ],
+   "tris": {
+    "T3": 150,
+    "T2M": 50,
+    "T1": 20
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.8,
+      0.8,
+      -0.12
+     ],
+     "s": [
+      1.5,
+      1.5,
+      0.04
+     ],
+     "m": "glass",
+     "c": "civ.glass.green"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.8,
+      0.8,
+      0.02
+     ],
+     "s": [
+      1.5,
+      1.5,
+      0.02
+     ],
+     "m": "metal",
+     "c": "civ.metal.green",
+     "note": "grille alpha-cut",
+     "tier": "T>=2M"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.8,
+      -0.05,
+      0.08
+     ],
+     "s": [
+      1.8,
+      0.1,
+      0.2
+     ],
+     "m": "concrete",
+     "c": "trim"
+    }
+   ],
+   "atlasCell": "civ.atlas.win_socialist#0",
+   "clutter": {
+    "acUnit": 0.25,
+    "plantPot": 0.1
+   }
+  },
+  {
+   "id": "win_soc_louvre",
+   "vi": "Cửa chớp kính lá sách",
+   "dims": [
+    1.4,
+    1.4,
+    0.2
+   ],
+   "tris": {
+    "T3": 110,
+    "T2M": 40,
+    "T1": 16
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.7,
+      0.7,
+      -0.1
+     ],
+     "s": [
+      1.3,
+      1.3,
+      0.04
+     ],
+     "m": "glass",
+     "c": "civ.glass.green"
+    }
+   ],
+   "atlasCell": "civ.atlas.win_socialist#1"
+  },
+  {
+   "id": "win_soc_hood",
+   "vi": "Cửa sổ + ô văng che nắng",
+   "dims": [
+    1.8,
+    2,
+    0.8
+   ],
+   "tris": {
+    "T3": 130,
+    "T2M": 50,
+    "T1": 18
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.8,
+      0.7,
+      -0.12
+     ],
+     "s": [
+      1.5,
+      1.4,
+      0.04
+     ],
+     "m": "glass",
+     "c": "civ.glass.green"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.9,
+      1.75,
+      0.35
+     ],
+     "s": [
+      1.8,
+      0.1,
+      0.7
+     ],
+     "m": "concrete",
+     "c": "civ.concrete.precast"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.05,
+      0.9,
+      0.35
+     ],
+     "s": [
+      0.1,
+      1.8,
+      0.7
+     ],
+     "m": "concrete",
+     "c": "civ.concrete.precast"
+    },
+    {
+     "t": "b",
+     "p": [
+      1.75,
+      0.9,
+      0.35
+     ],
+     "s": [
+      0.1,
+      1.8,
+      0.7
+     ],
+     "m": "concrete",
+     "c": "civ.concrete.precast"
+    }
+   ],
+   "atlasCell": "civ.atlas.win_socialist#4"
+  },
+  {
+   "id": "gallery_bay",
+   "vi": "Hành lang ngoài (1 gian/tầng)",
+   "dims": [
+    3.6,
+    3.6,
+    2.2
+   ],
+   "tris": {
+    "T3": 160,
+    "T2M": 60,
+    "T1": 16
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      1.8,
+      0,
+      1.1
+     ],
+     "s": [
+      3.6,
+      0.18,
+      2.2
+     ],
+     "m": "concrete",
+     "c": "civ.floor.terrazzo",
+     "note": "slab; top face terrazzo"
+    },
+    {
+     "t": "b",
+     "p": [
+      1.8,
+      0.55,
+      2.15
+     ],
+     "s": [
+      3.6,
+      0.9,
+      0.12
+     ],
+     "m": "concrete",
+     "c": "parapet",
+     "note": "parapet: solid wall token OR breeze panel (alpha from civ.vent.*) by gallery.parapet"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.1,
+      1.8,
+      2.1
+     ],
+     "s": [
+      0.25,
+      3.6,
+      0.25
+     ],
+     "m": "concrete",
+     "c": "wall",
+     "note": "column every bay"
+    }
+   ],
+   "repeat": "bay",
+   "clutter": {
+    "flowerPots": 0.35,
+    "laundry": 0.05,
+    "shoeRack": 0.1,
+    "bench": 0.08
+   },
+   "night": "gallery lamp (emit, 3000K) one per 2 bays"
+  },
+  {
+   "id": "fin_soc",
+   "vi": "Lam đứng bê tông",
+   "dims": [
+    0.12,
+    3.6,
+    0.7
+   ],
+   "tris": {
+    "T3": 12,
+    "T2M": 6,
+    "T1": 0
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.06,
+      1.8,
+      0.35
+     ],
+     "s": [
+      0.12,
+      3.6,
+      0.7
+     ],
+     "m": "concrete",
+     "c": "civ.concrete.board"
+    }
+   ],
+   "repeat": "y",
+   "T1": "card only"
+  },
+  {
+   "id": "stair_tower",
+   "vi": "Tháp thang + ô thoáng",
+   "dims": [
+    3.6,
+    3.6,
+    0.3
+   ],
+   "tris": {
+    "T3": 90,
+    "T2M": 30,
+    "T1": 10
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      1.8,
+      1.8,
+      0.15
+     ],
+     "s": [
+      1.2,
+      3.4,
+      0.3
+     ],
+     "m": "concrete",
+     "c": "vent",
+     "note": "claustra strip, alpha from civ.vent.*; at night inner stair lamp shows through (emit behind, 30 %)"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.3,
+      1.8,
+      0.15
+     ],
+     "s": [
+      0.6,
+      3.6,
+      0.3
+     ],
+     "m": "stucco",
+     "c": "wall"
+    },
+    {
+     "t": "b",
+     "p": [
+      3.3,
+      1.8,
+      0.15
+     ],
+     "s": [
+      0.6,
+      3.6,
+      0.3
+     ],
+     "m": "stucco",
+     "c": "wall"
+    }
+   ],
+   "repeat": "floor",
+   "projection": {
+    "dist": "u",
+    "v": [
+     0.3,
+     1.2
+    ],
+    "step": 0.1
+   }
+  },
+  {
+   "id": "porch_soc",
+   "vi": "Sảnh 2 cột + mái bằng",
+   "dims": [
+    5.4,
+    3.9,
+    3
+   ],
+   "tris": {
+    "T3": 96,
+    "T2M": 40,
+    "T1": 14
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.3,
+      1.8,
+      2.7
+     ],
+     "s": [
+      0.4,
+      3.6,
+      0.4
+     ],
+     "m": "stone",
+     "c": "civ.stone.washed"
+    },
+    {
+     "t": "b",
+     "p": [
+      5.1,
+      1.8,
+      2.7
+     ],
+     "s": [
+      0.4,
+      3.6,
+      0.4
+     ],
+     "m": "stone",
+     "c": "civ.stone.washed"
+    },
+    {
+     "t": "b",
+     "p": [
+      2.7,
+      3.75,
+      1.5
+     ],
+     "s": [
+      5.4,
+      0.3,
+      3
+     ],
+     "m": "concrete",
+     "c": "trim"
+    }
+   ]
+  },
+  {
+   "id": "win_moi_alu",
+   "vi": "Cửa sổ nhôm kính xanh",
+   "dims": [
+    1.6,
+    1.8,
+    0.2
+   ],
+   "tris": {
+    "T3": 60,
+    "T2M": 24,
+    "T1": 8
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.8,
+      0.9,
+      -0.1
+     ],
+     "s": [
+      1.5,
+      1.7,
+      0.04
+     ],
+     "m": "glass",
+     "c": "civ.glass.blue"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.8,
+      0.9,
+      -0.08
+     ],
+     "s": [
+      0.05,
+      1.7,
+      0.06
+     ],
+     "m": "metal",
+     "c": "civ.metal.alu"
+    }
+   ],
+   "atlasCell": "civ.atlas.win_contemporary#0",
+   "clutter": {
+    "acUnit": 0.3
+   }
+  },
+  {
+   "id": "curtain_moi",
+   "vi": "Vách kính (1 gian/tầng)",
+   "dims": [
+    3.9,
+    3.7,
+    0.15
+   ],
+   "tris": {
+    "T3": 40,
+    "T2M": 16,
+    "T1": 4
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      1.95,
+      1.85,
+      0
+     ],
+     "s": [
+      3.9,
+      3.7,
+      0.06
+     ],
+     "m": "glass",
+     "c": "civ.glass.blue"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      1.85,
+      0.05
+     ],
+     "s": [
+      0.06,
+      3.7,
+      0.12
+     ],
+     "m": "metal",
+     "c": "civ.metal.alu"
+    },
+    {
+     "t": "b",
+     "p": [
+      1.3,
+      1.85,
+      0.05
+     ],
+     "s": [
+      0.06,
+      3.7,
+      0.12
+     ],
+     "m": "metal",
+     "c": "civ.metal.alu"
+    },
+    {
+     "t": "b",
+     "p": [
+      2.6,
+      1.85,
+      0.05
+     ],
+     "s": [
+      0.06,
+      3.7,
+      0.12
+     ],
+     "m": "metal",
+     "c": "civ.metal.alu"
+    },
+    {
+     "t": "b",
+     "p": [
+      3.9,
+      1.85,
+      0.05
+     ],
+     "s": [
+      0.06,
+      3.7,
+      0.12
+     ],
+     "m": "metal",
+     "c": "civ.metal.alu"
+    }
+   ],
+   "repeat": "bay",
+   "atlasCell": "civ.atlas.win_contemporary#1"
+  },
+  {
+   "id": "louvre_moi",
+   "vi": "Lam nhôm che nắng",
+   "dims": [
+    3.9,
+    0.8,
+    0.5
+   ],
+   "tris": {
+    "T3": 48,
+    "T2M": 12,
+    "T1": 4
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      1.95,
+      0.4,
+      0.25
+     ],
+     "s": [
+      3.9,
+      0.8,
+      0.04
+     ],
+     "m": "metal",
+     "c": "civ.metal.alu",
+     "note": "6 blades on T>=2; one plane with alpha on T1"
+    }
+   ]
+  },
+  {
+   "id": "entrance_moi",
+   "vi": "Sảnh cột cao + ô văng",
+   "dims": [
+    8,
+    8,
+    4
+   ],
+   "tris": {
+    "T3": 520,
+    "T2M": 200,
+    "T1": 70
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.5,
+      3.9,
+      3.5
+     ],
+     "s": [
+      0.7,
+      7.8,
+      0.7
+     ],
+     "m": "stone",
+     "c": "entranceClad"
+    },
+    {
+     "t": "b",
+     "p": [
+      2.8,
+      3.9,
+      3.5
+     ],
+     "s": [
+      0.7,
+      7.8,
+      0.7
+     ],
+     "m": "stone",
+     "c": "entranceClad"
+    },
+    {
+     "t": "b",
+     "p": [
+      5.2,
+      3.9,
+      3.5
+     ],
+     "s": [
+      0.7,
+      7.8,
+      0.7
+     ],
+     "m": "stone",
+     "c": "entranceClad"
+    },
+    {
+     "t": "b",
+     "p": [
+      7.5,
+      3.9,
+      3.5
+     ],
+     "s": [
+      0.7,
+      7.8,
+      0.7
+     ],
+     "m": "stone",
+     "c": "entranceClad"
+    },
+    {
+     "t": "b",
+     "p": [
+      4,
+      7.95,
+      2
+     ],
+     "s": [
+      8.6,
+      0.5,
+      4.4
+     ],
+     "m": "metal",
+     "c": "civ.clad.acp"
+    },
+    {
+     "t": "b",
+     "p": [
+      4,
+      2,
+      0.1
+     ],
+     "s": [
+      4,
+      3.2,
+      0.1
+     ],
+     "m": "glass",
+     "c": "civ.glass.blue",
+     "note": "glass door set, atlas doors#2"
+    },
+    {
+     "t": "b",
+     "p": [
+      4,
+      6.6,
+      0.25
+     ],
+     "s": [
+      4.5,
+      0.9,
+      0.1
+     ],
+     "m": "emit",
+     "c": "signBand",
+     "note": "SIGN SLOT civic.band — game draws generic word; no text in textures"
+    }
+   ],
+   "columns": "entrance.columns"
+  },
+  {
+   "id": "roof_crown_hip",
+   "vi": "Mái ngói đỏ trên khối giữa",
+   "dims": [
+    12,
+    3,
+    12
+   ],
+   "tris": {
+    "T3": 320,
+    "T2M": 120,
+    "T1": 24
+   },
+   "parts": [
+    {
+     "t": "x",
+     "fn": "hipRoof",
+     "args": {
+      "pitch": 0.55,
+      "over": 0.8,
+      "matKey": "roofTile",
+      "token": "civ.roof.tile_red"
+     },
+     "m": "roofTile",
+     "c": "civ.roof.tile_red"
+    },
+    {
+     "t": "b",
+     "p": [
+      6,
+      0.3,
+      6
+     ],
+     "s": [
+      12.4,
+      0.6,
+      12.4
+     ],
+     "m": "stucco",
+     "c": "accent",
+     "note": "eave fascia band (trim contemporary #5)"
+    }
+   ]
+  },
+  {
+   "id": "canopy_er",
+   "vi": "Mái đón cấp cứu",
+   "dims": [
+    9,
+    4.2,
+    7
+   ],
+   "tris": {
+    "T3": 140,
+    "T2M": 60,
+    "T1": 16
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      4.5,
+      4,
+      3.5
+     ],
+     "s": [
+      9,
+      0.35,
+      7
+     ],
+     "m": "metal",
+     "c": "civ.clad.acp"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.3,
+      2,
+      6.7
+     ],
+     "s": [
+      0.3,
+      4,
+      0.3
+     ],
+     "m": "metal",
+     "c": "civ.metal.alu"
+    },
+    {
+     "t": "b",
+     "p": [
+      8.7,
+      2,
+      6.7
+     ],
+     "s": [
+      0.3,
+      4,
+      0.3
+     ],
+     "m": "metal",
+     "c": "civ.metal.alu"
+    },
+    {
+     "t": "b",
+     "p": [
+      4.5,
+      3.8,
+      6.98
+     ],
+     "s": [
+      9,
+      0.35,
+      0.05
+     ],
+     "m": "emit",
+     "c": "signBand",
+     "note": "SIGN SLOT civic.er (teal panel + white plus mark, generic)"
+    }
+   ],
+   "night": "canopy downlights always on; emissive band 24 h"
+  },
+  {
+   "id": "link_bridge",
+   "vi": "Cầu nối giữa hai khối",
+   "dims": [
+    3,
+    3.4,
+    "gap"
+   ],
+   "tris": {
+    "T3": 80,
+    "T2M": 30,
+    "T1": 10
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      1.5,
+      1.7,
+      0
+     ],
+     "s": [
+      3,
+      3.4,
+      1
+     ],
+     "m": "stucco",
+     "c": "wall",
+     "note": "stretched along z to the gap; window band each side from win_moi_alu"
+    }
+   ]
+  },
+  {
+   "id": "gate_civic",
+   "vi": "Cổng + trụ + chòi bảo vệ",
+   "dims": [
+    12,
+    2.6,
+    3.2
+   ],
+   "tris": {
+    "T3": 380,
+    "T2M": 150,
+    "T1": 50
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.4,
+      1.3,
+      0
+     ],
+     "s": [
+      0.8,
+      2.6,
+      0.8
+     ],
+     "m": "stucco",
+     "c": "wall"
+    },
+    {
+     "t": "b",
+     "p": [
+      11.6,
+      1.3,
+      0
+     ],
+     "s": [
+      0.8,
+      2.6,
+      0.8
+     ],
+     "m": "stucco",
+     "c": "wall"
+    },
+    {
+     "t": "b",
+     "p": [
+      6,
+      0.95,
+      0
+     ],
+     "s": [
+      9.6,
+      1.9,
+      0.06
+     ],
+     "m": "metal",
+     "c": "gateLeaf",
+     "note": "sliding gate, atlas doors#4; open 70 % daytime"
+    },
+    {
+     "t": "b",
+     "p": [
+      -1.6,
+      1.25,
+      -1.6
+     ],
+     "s": [
+      2.2,
+      2.5,
+      2.2
+     ],
+     "m": "stucco",
+     "c": "wall",
+     "note": "guard booth with 1 window, tôn roof"
+    },
+    {
+     "t": "p",
+     "p": [
+      0.4,
+      1.9,
+      0.41
+     ],
+     "s": [
+      0.6,
+      0.4
+     ],
+     "m": "emit",
+     "c": "plaque",
+     "note": "SIGN SLOT civic.plaque"
+    }
+   ],
+   "fence": "fence_steel 1.8–2.2 m on 0.4 m plinth, piers every 3.0–4.5 m (js/lm/kit.js ironFence with pierColor=wall)"
+  },
+  {
+   "id": "flagpole",
+   "vi": "Cột cờ",
+   "dims": [
+    0.2,
+    9,
+    0.2
+   ],
+   "tris": {
+    "T3": 60,
+    "T2M": 24,
+    "T1": 12
+   },
+   "parts": [
+    {
+     "t": "x",
+     "fn": "flagpole",
+     "args": {
+      "h": {
+       "dist": "u",
+       "v": [
+        7,
+        11
+       ],
+       "step": 0.5
+      }
+     },
+     "m": "metal",
+     "c": "civ.metal.alu"
+    }
+   ],
+   "anchor": "axis of forecourt"
+  },
+  {
+   "id": "ac_condenser",
+   "vi": "Cục nóng điều hoà",
+   "dims": [
+    0.8,
+    0.55,
+    0.3
+   ],
+   "tris": {
+    "T3": 28,
+    "T2M": 12,
+    "T1": 6
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      0.4,
+      0.28,
+      0.15
+     ],
+     "s": [
+      0.8,
+      0.55,
+      0.3
+     ],
+     "m": "metal",
+     "c": "civ.metal.ac"
+    }
+   ],
+   "place": "below window sill or on roof; rust decal below 40 %"
+  },
+  {
+   "id": "downpipe",
+   "vi": "Ống thoát nước mưa",
+   "dims": [
+    0.1,
+    1,
+    0.1
+   ],
+   "tris": {
+    "T3": 8,
+    "T2M": 4,
+    "T1": 0
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0.05,
+      0.5,
+      0.05
+     ],
+     "s": [
+      0.05,
+      0.05,
+      1
+     ],
+     "m": "metal",
+     "c": "civ.metal.pipe"
+    }
+   ],
+   "repeat": "y",
+   "every": "one per 2–4 bays on side/back walls; front: at E bays"
+  }
+ ],
+ "roofClutter": {
+  "items": {
+   "inoxTank": {
+    "dims": [
+     1.1,
+     1.4,
+     1.1
+    ],
+    "perRoof": {
+     "dist": "w",
+     "v": {
+      "0": 0.2,
+      "1": 0.35,
+      "2": 0.3,
+      "4": 0.15
+     }
+    }
+   },
+   "acCondenser": {
+    "perRoof100m2": {
+     "dist": "u",
+     "v": [
+      0,
+      3
+     ]
+    }
+   },
+   "antennaMast": {
+    "p": 0.35
+   },
+   "lightningRod": {
+    "p": 0.8
+   },
+   "tonShed": {
+    "p": {
+     "xhcn": 0.28,
+     "moi": 0.08,
+     "fr": 0
+    },
+    "note": "tôn add-on room 3–6 m × 3–8 m on flat roof, mkt.roof.tole_* tokens"
+   },
+   "solarHeater": {
+    "p": 0.1
+   },
+   "waterproofPatch": {
+    "p": 0.6,
+    "note": "roofFlat decal"
+   }
+  },
+  "tier": "T1: only tanks + tôn shed; T2M: + AC; T>=2: all"
+ },
+ "shopfrontSlot": "none (D3-K: civic ground floors never take a player shop; kiosk rows on the fence line are street-package items)",
+ "age": {
+  "dist": {
+   "dist": "n",
+   "v": [
+    0.45,
+    0.2,
+    0.05,
+    0.95
+   ]
+  },
+  "byStyle": {
+   "fr": 0.15,
+   "xhcn": 0.2,
+   "moi": -0.25
+  },
+  "drives": [
+   "wall token *_aged swap above 0.6",
+   "decal streak density",
+   "damp base height 0.4–1.2 m",
+   "moss on cornice tops",
+   "rust under railings"
+  ]
+ },
+ "night": {
+  "office": {
+   "warm": 3500,
+   "lit": [
+    [
+     "18:00",
+     0.18
+    ],
+    [
+     "20:00",
+     0.08
+    ],
+    [
+     "22:00",
+     0.03
+    ]
+   ],
+   "floodlight": {
+    "fr": 0.45,
+    "xhcn": 0.1,
+    "moi": 0.3,
+    "hours": "18:30–23:00",
+    "colour": "warm 3000K uplights at plinth"
+   }
+  },
+  "school": {
+   "lit": [
+    [
+     "18:00",
+     0.25
+    ],
+    [
+     "21:30",
+     0.02
+    ]
+   ],
+   "galleries": {
+    "lit": 0.7,
+    "until": "21:30"
+   }
+  },
+  "hospital": {
+   "cool": 5000,
+   "lit": [
+    [
+     "00:00",
+     0.45
+    ],
+    [
+     "18:00",
+     0.65
+    ],
+    [
+     "22:00",
+     0.5
+    ]
+   ],
+   "always": [
+    "canopy_er",
+    "stair towers",
+    "corridor bands"
+   ]
+  },
+  "windowMask": "per-window hash(buildingSeed, floor, bay) < lit(t) → emissive; curtain_moi lights in 2 m segments; never the same pattern on two adjacent buildings (seed salt)"
+ },
+ "signature": [
+  "style",
+  "programme",
+  "floors",
+  "bayW (0.1)",
+  "wall",
+  "roof",
+  "winKind",
+  "pavilion|gallery|entrance",
+  "age (0.2 bucket)",
+  "accent"
+ ],
+ "lod": {
+  "LOD1": "per style × wall token × winKind card set baked by tools/gfx/bake_kit_cards.mjs: one 4 m × floorH bay card + E/C bay cards + plinth strip; galleries bake as depth-parallax cards (height channel: slab edge 0.5, recess 0)",
+  "LOD2": {
+   "fr": {
+    "wall": "#D8B46A",
+    "roof": "#9A5A40"
+   },
+   "xhcn": {
+    "wall": "#D9D2BC",
+    "roof": "#6E6A62"
+   },
+   "moi": {
+    "wall": "#E6E2DA",
+    "roof": "#A8483A"
+   }
+  },
+  "T1": "LOD0 radius 25 m: only plinth, entrance, gate, cornice; windows as card insets (no shutter leaves, no balusters)"
+ },
+ "budgets": {
+  "LOD0trisPerBuilding": {
+   "T3": 18000,
+   "T2M": 7000,
+   "T1": 3500,
+   "note": "reference: 40 m × 4 floors; scale linearly with facade length, cap ×2"
+  },
+  "classesUsed": [
+   "stucco",
+   "concrete",
+   "stone",
+   "ceramic",
+   "metal",
+   "glass",
+   "roofTile",
+   "roofFlat",
+   "emit",
+   "wood"
+  ]
+ }
+}

@@ -1,0 +1,415 @@
+{
+ "generated": "2026-11-05T05:06:25.495Z",
+ "samples": {
+  "4": [
+   {
+    "seed": 11,
+    "file": "assets/elev_f4_s11.svg",
+    "tris": {
+     "FULL": 4342,
+     "MOBILE": 4272,
+     "LITE": 1446
+    },
+    "subtype": "section",
+    "floors": 5,
+    "H": 3.2,
+    "bayW": 3.6,
+    "ext": 0.53,
+    "paint": "#B9CDBE",
+    "parapetType": "solid",
+    "hood": false,
+    "roofShelter": "full",
+    "age": 2,
+    "flats": 7
+   },
+   {
+    "seed": 23,
+    "file": "assets/elev_f4_s23.svg",
+    "tris": {
+     "FULL": 2080,
+     "MOBILE": 2080,
+     "LITE": 776
+    },
+    "subtype": "section",
+    "floors": 3,
+    "H": 3.2,
+    "bayW": 3.3,
+    "ext": 0.66,
+    "paint": "#E6DDCB",
+    "parapetType": "solid",
+    "hood": false,
+    "roofShelter": "none",
+    "age": 1,
+    "flats": 6
+   },
+   {
+    "seed": 37,
+    "file": "assets/elev_f4_s37.svg",
+    "tris": {
+     "FULL": 5042,
+     "MOBILE": 4982,
+     "LITE": 2214
+    },
+    "subtype": "section",
+    "floors": 6,
+    "H": 3,
+    "bayW": 3.6,
+    "ext": 0.74,
+    "paint": "#B9CDBE",
+    "parapetType": "solid",
+    "hood": false,
+    "roofShelter": "full",
+    "age": 2,
+    "flats": 5
+   },
+   {
+    "seed": 52,
+    "file": "assets/elev_f4_s52.svg",
+    "tris": {
+     "FULL": 1988,
+     "MOBILE": 1948,
+     "LITE": 924
+    },
+    "subtype": "section",
+    "floors": 3,
+    "H": 3.2,
+    "bayW": 3.6,
+    "ext": 0.3,
+    "paint": "#E6DDCB",
+    "parapetType": "rail_orig",
+    "hood": false,
+    "roofShelter": "partial",
+    "age": 3,
+    "flats": 7
+   },
+   {
+    "seed": 68,
+    "file": "assets/elev_f4_s68.svg",
+    "tris": {
+     "FULL": 3452,
+     "MOBILE": 3442,
+     "LITE": 1400
+    },
+    "subtype": "section",
+    "floors": 4,
+    "H": 3,
+    "bayW": 3.6,
+    "ext": 0.67,
+    "paint": "#D9A88E",
+    "parapetType": "rail_orig",
+    "hood": false,
+    "roofShelter": "none",
+    "age": 2,
+    "flats": 7
+   },
+   {
+    "seed": 91,
+    "file": "assets/elev_f4_s91.svg",
+    "tris": {
+     "FULL": 2672,
+     "MOBILE": 2612,
+     "LITE": 908
+    },
+    "subtype": "gallery",
+    "floors": 3,
+    "H": 3.3,
+    "bayW": 3.3,
+    "ext": 0.62,
+    "paint": "#CFC9BC",
+    "parapetType": "solid",
+    "hood": false,
+    "roofShelter": "none",
+    "age": 2,
+    "flats": 13
+   }
+  ],
+  "5": [
+   {
+    "seed": 5,
+    "file": "assets/elev_f5_s5.svg",
+    "tris": {
+     "FULL": 10028,
+     "MOBILE": 876,
+     "LITE": 816
+    },
+    "subtype": "office",
+    "floors": 20,
+    "podium": 2,
+    "facade": "CW",
+    "wallMat": "f5.mosaic",
+    "glassMat": "f5.glass_neutral",
+    "crown": "sloped_glass",
+    "corner": "glazed",
+    "setback": 5.7,
+    "heightM": 84.4,
+    "modulesPerFloor": 21
+   },
+   {
+    "seed": 17,
+    "file": "assets/elev_f5_s17.svg",
+    "tris": {
+     "FULL": 5560,
+     "MOBILE": 480,
+     "LITE": 450
+    },
+    "subtype": "office",
+    "floors": 11,
+    "podium": 1,
+    "facade": "CW",
+    "wallMat": "f5.granite",
+    "glassMat": "f5.glass_neutral",
+    "crown": "sloped_glass",
+    "corner": "solid",
+    "setback": 0,
+    "heightM": 50.8,
+    "modulesPerFloor": 21
+   },
+   {
+    "seed": 29,
+    "file": "assets/elev_f5_s29.svg",
+    "tris": {
+     "FULL": 2620,
+     "MOBILE": 2580,
+     "LITE": 1794
+    },
+    "subtype": "apartment",
+    "floors": 10,
+    "podium": 1,
+    "facade": "APT_PUNCH",
+    "wallMat": "f5.render",
+    "glassMat": "f5.glass_blue",
+    "crown": "fins",
+    "corner": "solid",
+    "setback": 5.1,
+    "heightM": 41.3,
+    "modulesPerFloor": 8
+   },
+   {
+    "seed": 44,
+    "file": "assets/elev_f5_s44.svg",
+    "tris": {
+     "FULL": 4222,
+     "MOBILE": 534,
+     "LITE": 414
+    },
+    "subtype": "hotel",
+    "floors": 11,
+    "podium": 4,
+    "facade": "CW",
+    "wallMat": "f5.render",
+    "glassMat": "f5.glass_blue",
+    "crown": "flat_parapet",
+    "corner": "solid",
+    "setback": 4.2,
+    "heightM": 45.2,
+    "modulesPerFloor": 21
+   },
+   {
+    "seed": 63,
+    "file": "assets/elev_f5_s63.svg",
+    "tris": {
+     "FULL": 2890,
+     "MOBILE": 2850,
+     "LITE": 1542
+    },
+    "subtype": "apartment",
+    "floors": 10,
+    "podium": 1,
+    "facade": "APT_PUNCH",
+    "wallMat": "f5.granite",
+    "glassMat": "f5.glass_neutral",
+    "crown": "flat_parapet",
+    "corner": "solid",
+    "setback": 4.7,
+    "heightM": 35.5,
+    "modulesPerFloor": 7
+   },
+   {
+    "seed": 88,
+    "file": "assets/elev_f5_s88.svg",
+    "tris": {
+     "FULL": 3420,
+     "MOBILE": 3300,
+     "LITE": 3210
+    },
+    "subtype": "hotel",
+    "floors": 18,
+    "podium": 3,
+    "facade": "FRAME_GRID",
+    "wallMat": "f5.render",
+    "glassMat": "f5.glass_blue",
+    "crown": "flat_parapet",
+    "corner": "chamfer",
+    "setback": 0,
+    "heightM": 67.5,
+    "modulesPerFloor": 8
+   }
+  ],
+  "6": [
+   {
+    "seed": 3,
+    "file": "assets/elev_f6_s3.svg",
+    "tris": {
+     "FULL": 516,
+     "MOBILE": 276,
+     "LITE": 268
+    },
+    "subtype": "brick_store",
+    "eave": 6.1,
+    "bayL": 6,
+    "cladMat": "f6.brick",
+    "roofForm": "monitor",
+    "doors": 2,
+    "dock": true,
+    "annex": true,
+    "yard": false,
+    "yardTris": {
+     "FULL": 0,
+     "MOBILE": 0,
+     "LITE": 0
+    }
+   },
+   {
+    "seed": 14,
+    "file": "assets/elev_f6_s14.svg",
+    "tris": {
+     "FULL": 912,
+     "MOBILE": 648,
+     "LITE": 528
+    },
+    "subtype": "portal_shed",
+    "eave": 8.7,
+    "bayL": 7.5,
+    "cladMat": "f6.trap",
+    "roofForm": "gable",
+    "doors": 2,
+    "dock": true,
+    "annex": false,
+    "yard": true,
+    "yardTris": {
+     "FULL": 972,
+     "MOBILE": 108,
+     "LITE": 36
+    }
+   },
+   {
+    "seed": 27,
+    "file": "assets/elev_f6_s27.svg",
+    "tris": {
+     "FULL": 1152,
+     "MOBILE": 840,
+     "LITE": 608
+    },
+    "subtype": "portal_shed",
+    "eave": 7.1,
+    "bayL": 6,
+    "cladMat": "f6.block",
+    "roofForm": "gable",
+    "doors": 4,
+    "dock": true,
+    "annex": false,
+    "yard": true,
+    "yardTris": {
+     "FULL": 972,
+     "MOBILE": 108,
+     "LITE": 36
+    }
+   },
+   {
+    "seed": 40,
+    "file": "assets/elev_f6_s40.svg",
+    "tris": {
+     "FULL": 1168,
+     "MOBILE": 856,
+     "LITE": 624
+    },
+    "subtype": "old_shed",
+    "eave": 7.4,
+    "bayL": 6,
+    "cladMat": "f6.corr_rust",
+    "roofForm": "gable",
+    "doors": 4,
+    "dock": true,
+    "annex": true,
+    "yard": false,
+    "yardTris": {
+     "FULL": 0,
+     "MOBILE": 0,
+     "LITE": 0
+    }
+   },
+   {
+    "seed": 58,
+    "file": "assets/elev_f6_s58.svg",
+    "tris": {
+     "FULL": 588,
+     "MOBILE": 348,
+     "LITE": 116
+    },
+    "subtype": "old_shed",
+    "eave": 6.9,
+    "bayL": 7.5,
+    "cladMat": "f6.block",
+    "roofForm": "gable",
+    "doors": 4,
+    "dock": false,
+    "annex": false,
+    "yard": true,
+    "yardTris": {
+     "FULL": 1188,
+     "MOBILE": 132,
+     "LITE": 48
+    }
+   },
+   {
+    "seed": 77,
+    "file": "assets/elev_f6_s77.svg",
+    "tris": {
+     "FULL": 554,
+     "MOBILE": 302,
+     "LITE": 126
+    },
+    "subtype": "portal_shed",
+    "eave": 7.2,
+    "bayL": 7.5,
+    "cladMat": "f6.trap",
+    "roofForm": "mono",
+    "doors": 3,
+    "dock": false,
+    "annex": true,
+    "yard": true,
+    "yardTris": {
+     "FULL": 1188,
+     "MOBILE": 132,
+     "LITE": 48
+    }
+   }
+  ]
+ },
+ "repetition": {
+  "4": {
+   "buildings": 400,
+   "distinct": 400,
+   "identicalWithin60m_beforeReroll": 0,
+   "identicalAdjacent": 0,
+   "adjacentPairsHammingLt3_beforeReroll": 17,
+   "note": "XB1 re-roll removes the low-Hamming pairs; identical counts must be 0 after re-roll"
+  },
+  "5": {
+   "buildings": 400,
+   "distinct": 400,
+   "identicalWithin60m_beforeReroll": 0,
+   "identicalAdjacent": 0,
+   "adjacentPairsHammingLt3_beforeReroll": 11,
+   "note": "XB1 re-roll removes the low-Hamming pairs; identical counts must be 0 after re-roll"
+  },
+  "6": {
+   "buildings": 400,
+   "distinct": 400,
+   "identicalWithin60m_beforeReroll": 0,
+   "identicalAdjacent": 0,
+   "adjacentPairsHammingLt3_beforeReroll": 14,
+   "note": "XB1 re-roll removes the low-Hamming pairs; identical counts must be 0 after re-roll"
+  }
+ }
+}

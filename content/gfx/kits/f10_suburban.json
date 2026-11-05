@@ -1,0 +1,1998 @@
+{
+ "family": "f10_suburban",
+ "familyNo": 10,
+ "nameVi": "Nhà cấp 4 / ngoại ô",
+ "version": 1,
+ "units": "m",
+ "scope": "single-storey (occasionally 1 + roof-room) detached or semi-attached houses of ring B (6–10 km), village edges, older peri-urban lanes; also back-lane fill in ring A",
+ "footprintRule": "XB1: untagged Overture with area ≤ 180 m² AND (ring B OR landuse residential-village) OR tag building=house|bungalow|hut|detached with levels ≤ 1; area ≤ 40 m² → extension/shed sub-kit",
+ "archetypes": {
+  "A_3gian": {
+   "w": 0.1,
+   "vi": "nhà 3 gian truyền thống",
+   "frontage": {
+    "d": "uni",
+    "a": 8.5,
+    "b": 13
+   },
+   "depth": {
+    "d": "uni",
+    "a": 5.5,
+    "b": 7.5
+   },
+   "bays": {
+    "d": "choice",
+    "v": [
+     3,
+     5
+    ],
+    "w": [
+     0.75,
+     0.25
+    ]
+   },
+   "bayWidth": {
+    "d": "uni",
+    "a": 2.5,
+    "b": 3.2
+   },
+   "roof": {
+    "form": "gable",
+    "pitch": {
+     "d": "uni",
+     "a": 28,
+     "b": 35
+    },
+    "mat": {
+     "d": "choice",
+     "v": [
+      "f10.roof_tile",
+      "f10.roof_fish",
+      "f10.ton_rust",
+      "f10.fibro"
+     ],
+     "w": [
+      0.55,
+      0.15,
+      0.2,
+      0.1
+     ]
+    }
+   },
+   "verandah": {
+    "p": 1,
+    "depth": {
+     "d": "uni",
+     "a": 1.3,
+     "b": 1.9
+    },
+    "columns": {
+     "d": "choice",
+     "v": [
+      "round_wood",
+      "square_brick",
+      "round_concrete"
+     ],
+     "w": [
+      0.35,
+      0.4,
+      0.25
+     ]
+    }
+   },
+   "yard": {
+    "p": 0.95,
+    "depth": {
+     "d": "uni",
+     "a": 5,
+     "b": 10
+    },
+    "floor": {
+     "d": "choice",
+     "v": [
+      "f10.yard_terracotta",
+      "f10.yard_cement"
+     ],
+     "w": [
+      0.55,
+      0.45
+     ]
+    }
+   },
+   "plinth": {
+    "d": "uni",
+    "a": 0.35,
+    "b": 0.6
+   }
+  },
+  "B_cap4_ngoi": {
+   "w": 0.22,
+   "vi": "cấp 4 mái ngói",
+   "frontage": {
+    "d": "uni",
+    "a": 5,
+    "b": 9.5
+   },
+   "depth": {
+    "d": "uni",
+    "a": 7,
+    "b": 12
+   },
+   "bays": {
+    "d": "int",
+    "a": 2,
+    "b": 3
+   },
+   "roof": {
+    "form": {
+     "d": "choice",
+     "v": [
+      "gable",
+      "hip",
+      "gable_front"
+     ],
+     "w": [
+      0.55,
+      0.25,
+      0.2
+     ]
+    },
+    "pitch": {
+     "d": "uni",
+     "a": 24,
+     "b": 32
+    },
+    "mat": {
+     "d": "choice",
+     "v": [
+      "f10.roof_tile",
+      "f10.fibro"
+     ],
+     "w": [
+      0.85,
+      0.15
+     ]
+    }
+   },
+   "verandah": {
+    "p": 0.45,
+    "depth": {
+     "d": "uni",
+     "a": 1,
+     "b": 1.6
+    },
+    "columns": {
+     "d": "choice",
+     "v": [
+      "square_brick",
+      "round_concrete",
+      "steel_pipe"
+     ],
+     "w": [
+      0.5,
+      0.3,
+      0.2
+     ]
+    }
+   },
+   "yard": {
+    "p": 0.8,
+    "depth": {
+     "d": "uni",
+     "a": 3,
+     "b": 8
+    }
+   },
+   "plinth": {
+    "d": "uni",
+    "a": 0.3,
+    "b": 0.5
+   }
+  },
+  "C_cap4_ton": {
+   "w": 0.26,
+   "vi": "cấp 4 mái tôn tường chắn",
+   "frontage": {
+    "d": "uni",
+    "a": 4.5,
+    "b": 9
+   },
+   "depth": {
+    "d": "uni",
+    "a": 8,
+    "b": 14
+   },
+   "bays": {
+    "d": "int",
+    "a": 1,
+    "b": 3
+   },
+   "roof": {
+    "form": {
+     "d": "choice",
+     "v": [
+      "mono_back",
+      "gable_side",
+      "gable_front"
+     ],
+     "w": [
+      0.45,
+      0.35,
+      0.2
+     ]
+    },
+    "pitch": {
+     "d": "uni",
+     "a": 8,
+     "b": 16
+    },
+    "mat": {
+     "d": "choice",
+     "v": [
+      "f10.ton",
+      "f10.ton_blue",
+      "f10.ton_red",
+      "f10.ton_rust",
+      "f10.fibro"
+     ],
+     "w": [
+      0.35,
+      0.2,
+      0.15,
+      0.2,
+      0.1
+     ]
+    }
+   },
+   "parapet": {
+    "p": 0.75,
+    "h": {
+     "d": "uni",
+     "a": 0.6,
+     "b": 1.6
+    },
+    "shape": {
+     "d": "choice",
+     "v": [
+      "flat",
+      "stepped",
+      "pediment_tri",
+      "arched"
+     ],
+     "w": [
+      0.45,
+      0.2,
+      0.2,
+      0.15
+     ]
+    },
+    "note": "false front hides the tôn roof — the most common peri-urban look"
+   },
+   "yard": {
+    "p": 0.6,
+    "depth": {
+     "d": "uni",
+     "a": 2,
+     "b": 6
+    }
+   },
+   "plinth": {
+    "d": "uni",
+    "a": 0.25,
+    "b": 0.6
+   }
+  },
+  "D_mai_bang": {
+   "w": 0.18,
+   "vi": "mái bằng bê tông",
+   "frontage": {
+    "d": "uni",
+    "a": 4.5,
+    "b": 9
+   },
+   "depth": {
+    "d": "uni",
+    "a": 8,
+    "b": 13
+   },
+   "bays": {
+    "d": "int",
+    "a": 1,
+    "b": 3
+   },
+   "roof": {
+    "form": "flat",
+    "slab": 0.12,
+    "parapet": {
+     "d": "uni",
+     "a": 0.5,
+     "b": 1
+    },
+    "mat": "f11.roof_flat"
+   },
+   "roofShed": {
+    "p": 0.45,
+    "posts": {
+     "d": "uni",
+     "a": 2,
+     "b": 2.6
+    },
+    "cover": {
+     "d": "uni",
+     "a": 0.6,
+     "b": 1
+    },
+    "form": {
+     "d": "choice",
+     "v": [
+      "mono",
+      "gable"
+     ],
+     "w": [
+      0.6,
+      0.4
+     ]
+    },
+    "mat": {
+     "d": "choice",
+     "v": [
+      "f10.ton",
+      "f10.ton_blue",
+      "f10.ton_rust"
+     ],
+     "w": [
+      0.5,
+      0.25,
+      0.25
+     ]
+    }
+   },
+   "stairHead": {
+    "p": 0.35,
+    "w": {
+     "d": "uni",
+     "a": 2.4,
+     "b": 3.2
+    },
+    "d": {
+     "d": "uni",
+     "a": 3,
+     "b": 4.5
+    },
+    "h": {
+     "d": "uni",
+     "a": 2.6,
+     "b": 3
+    }
+   },
+   "yard": {
+    "p": 0.55,
+    "depth": {
+     "d": "uni",
+     "a": 2,
+     "b": 6
+    }
+   },
+   "plinth": {
+    "d": "uni",
+    "a": 0.3,
+    "b": 0.6
+   }
+  },
+  "E_ong_shop": {
+   "w": 0.16,
+   "vi": "nhà ống 1 tầng mặt đường (bán hàng)",
+   "frontage": {
+    "d": "uni",
+    "a": 3.5,
+    "b": 5.5
+   },
+   "depth": {
+    "d": "uni",
+    "a": 10,
+    "b": 20
+   },
+   "bays": 1,
+   "roof": {
+    "form": {
+     "d": "choice",
+     "v": [
+      "mono_back",
+      "flat"
+     ],
+     "w": [
+      0.65,
+      0.35
+     ]
+    },
+    "pitch": {
+     "d": "uni",
+     "a": 6,
+     "b": 12
+    },
+    "mat": {
+     "d": "choice",
+     "v": [
+      "f10.ton",
+      "f10.ton_rust",
+      "f10.ton_blue"
+     ],
+     "w": [
+      0.5,
+      0.3,
+      0.2
+     ]
+    }
+   },
+   "parapet": {
+    "p": 1,
+    "h": {
+     "d": "uni",
+     "a": 0.9,
+     "b": 1.8
+    },
+    "shape": {
+     "d": "choice",
+     "v": [
+      "flat",
+      "stepped",
+      "sign_band"
+     ],
+     "w": [
+      0.35,
+      0.15,
+      0.5
+     ]
+    }
+   },
+   "shopSlot": {
+    "p": 0.85
+   },
+   "yard": {
+    "p": 0
+   },
+   "plinth": {
+    "d": "uni",
+    "a": 0.15,
+    "b": 0.35
+   }
+  },
+  "F_L_extension": {
+   "w": 0.08,
+   "vi": "cấp 4 + chái/bếp/công trình phụ",
+   "base": {
+    "d": "choice",
+    "v": [
+     "B_cap4_ngoi",
+     "C_cap4_ton"
+    ],
+    "w": [
+     0.5,
+     0.5
+    ]
+   },
+   "ext": {
+    "side": {
+     "d": "choice",
+     "v": [
+      "left",
+      "right",
+      "back"
+     ],
+     "w": [
+      0.35,
+      0.35,
+      0.3
+     ]
+    },
+    "w": {
+     "d": "uni",
+     "a": 2.2,
+     "b": 4
+    },
+    "d": {
+     "d": "uni",
+     "a": 3,
+     "b": 6
+    },
+    "roof": "mono lean-to",
+    "mat": {
+     "d": "choice",
+     "v": [
+      "f10.ton_rust",
+      "f10.ton",
+      "f10.fibro"
+     ],
+     "w": [
+      0.45,
+      0.35,
+      0.2
+     ]
+    },
+    "wall": {
+     "d": "choice",
+     "v": [
+      "f10.brick",
+      "f10.render"
+     ],
+     "w": [
+      0.6,
+      0.4
+     ]
+    }
+   }
+  }
+ },
+ "contextWeights": {
+  "ringB_village": {
+   "A_3gian": 0.16,
+   "B_cap4_ngoi": 0.26,
+   "C_cap4_ton": 0.24,
+   "D_mai_bang": 0.14,
+   "E_ong_shop": 0.08,
+   "F_L_extension": 0.12
+  },
+  "ringB_roadside": {
+   "A_3gian": 0.04,
+   "B_cap4_ngoi": 0.1,
+   "C_cap4_ton": 0.24,
+   "D_mai_bang": 0.2,
+   "E_ong_shop": 0.38,
+   "F_L_extension": 0.04
+  },
+  "ringA_backlane": {
+   "A_3gian": 0.02,
+   "B_cap4_ngoi": 0.18,
+   "C_cap4_ton": 0.36,
+   "D_mai_bang": 0.3,
+   "E_ong_shop": 0.1,
+   "F_L_extension": 0.04
+  }
+ },
+ "params": {
+  "eaveHeight": {
+   "d": "norm",
+   "mu": 3.2,
+   "sd": 0.2,
+   "a": 2.8,
+   "b": 3.7
+  },
+  "wallThickness": {
+   "d": "choice",
+   "v": [
+    0.22,
+    0.11
+   ],
+   "w": [
+    0.8,
+    0.2
+   ]
+  },
+  "wallFront": {
+   "d": "choice",
+   "v": [
+    "f10.limewash",
+    "f10.limewash_y",
+    "f10.limewash_b",
+    "f10.render",
+    "f10.ceramic",
+    "f10.brick"
+   ],
+   "w": [
+    0.38,
+    0.14,
+    0.08,
+    0.14,
+    0.14,
+    0.12
+   ]
+  },
+  "wallSide": {
+   "d": "choice",
+   "v": [
+    "same",
+    "f10.render",
+    "f10.brick"
+   ],
+   "w": [
+    0.45,
+    0.3,
+    0.25
+   ]
+  },
+  "paint": {
+   "d": "choice",
+   "v": [
+    "#E9D9A0",
+    "#DDBB72",
+    "#BFD6DE",
+    "#C7DDC4",
+    "#E8C6C0",
+    "#EEEBE2",
+    "#C9D59A",
+    "#EFE3C6",
+    "#D7C6E0"
+   ],
+   "w": [
+    0.22,
+    0.1,
+    0.12,
+    0.1,
+    0.07,
+    0.15,
+    0.06,
+    0.13,
+    0.05
+   ]
+  },
+  "paintFade": {
+   "d": "uni",
+   "a": 0,
+   "b": 0.35
+  },
+  "age": {
+   "d": "norm",
+   "mu": 0.55,
+   "sd": 0.2,
+   "a": 0.1,
+   "b": 1
+  },
+  "moss": {
+   "d": "uni",
+   "a": 0,
+   "b": 1
+  },
+  "dampBand": {
+   "d": "uni",
+   "a": 0.2,
+   "b": 0.9
+  },
+  "door": {
+   "d": "choice",
+   "v": [
+    "fold_green",
+    "fold_brown",
+    "steel_blue",
+    "steel_grille",
+    "roller",
+    "plank"
+   ],
+   "w": [
+    0.18,
+    0.18,
+    0.2,
+    0.2,
+    0.14,
+    0.1
+   ]
+  },
+  "window": {
+   "d": "choice",
+   "v": [
+    "louvre_green",
+    "louvre_blue",
+    "bars_casement",
+    "grille_glass",
+    "alu_slide",
+    "casement_panes"
+   ],
+   "w": [
+    0.17,
+    0.12,
+    0.2,
+    0.2,
+    0.18,
+    0.13
+   ]
+  },
+  "windowsPerBay": {
+   "d": "choice",
+   "v": [
+    0,
+    1,
+    2
+   ],
+   "w": [
+    0.25,
+    0.6,
+    0.15
+   ]
+  },
+  "sillHeight": {
+   "d": "uni",
+   "a": 0.8,
+   "b": 1.1
+  },
+  "ventBlocks": {
+   "d": "bool",
+   "p": 0.35
+  },
+  "fence": {
+   "d": "choice",
+   "v": [
+    "none",
+    "gate_green",
+    "gate_bars",
+    "gate_slide",
+    "low_wall_breeze",
+    "wall_glass",
+    "bamboo",
+    "hedge"
+   ],
+   "w": [
+    0.15,
+    0.17,
+    0.15,
+    0.1,
+    0.15,
+    0.1,
+    0.06,
+    0.12
+   ]
+  },
+  "fenceHeight": {
+   "d": "uni",
+   "a": 1.1,
+   "b": 2
+  },
+  "roofTintTon": {
+   "d": "choice",
+   "v": [
+    "#3E6FA8",
+    "#A8443A",
+    "#3F7A5A",
+    "#8A9096",
+    "#B8643F",
+    "#5C6E8A"
+   ],
+   "w": [
+    0.3,
+    0.25,
+    0.15,
+    0.12,
+    0.1,
+    0.08
+   ]
+  },
+  "yardClutter": {
+   "d": "bag",
+   "items": {
+    "water_jar": 0.4,
+    "clothes_rack": 0.55,
+    "moto_shed": 0.35,
+    "pots": 0.6,
+    "firewood": 0.12,
+    "well": 0.08,
+    "chicken_coop": 0.1,
+    "banana_clump": 0.45,
+    "areca_palm": 0.25
+   },
+   "note": "each item an independent Bernoulli; meshes from XD3 / veg (XB6)"
+  },
+  "roofClutter": {
+   "d": "bag",
+   "items": {
+    "inox_tank_v": 0.35,
+    "plastic_tank": 0.12,
+    "solar_heater": 0.18,
+    "antenna_yagi": 0.22,
+    "sat_dish": 0.15,
+    "pots": 0.2
+   },
+   "note": "pitched roofs: only antenna/solar; flat: all"
+  },
+  "nightOccupancy": {
+   "d": "uni",
+   "a": 0.5,
+   "b": 0.95
+  }
+ },
+ "modules": {
+  "wall_bay": {
+   "vi": "gian tường",
+   "size": [
+    "bayWidth",
+    "eaveHeight",
+    "wallThickness"
+   ],
+   "tri": {
+    "lod0": 36,
+    "lite": 12
+   },
+   "parts": [
+    {
+     "t": "b",
+     "p": [
+      "w/2",
+      "h/2",
+      "-t/2"
+     ],
+     "s": [
+      "w",
+      "h",
+      "t"
+     ],
+     "m": "wallFront",
+     "c": "paint"
+    }
+   ],
+   "note": "openings are cut as quads around atlas cells (no CSG); window/door module replaces the hole"
+  },
+  "door": {
+   "size": [
+    1.8,
+    2.4,
+    0.22
+   ],
+   "tri": {
+    "lod0": 60,
+    "lite": 14
+   },
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      0.9,
+      1.2,
+      -0.06
+     ],
+     "s": [
+      1.8,
+      2.4
+     ],
+     "m": "f10.doors",
+     "c": "atlas:door"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.9,
+      2.5,
+      0.02
+     ],
+     "s": [
+      2,
+      0.2,
+      0.04
+     ],
+     "m": "f10.render",
+     "c": "paint",
+     "note": "lintel band"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.9,
+      -0.08,
+      0.15
+     ],
+     "s": [
+      2.2,
+      0.16,
+      0.5
+     ],
+     "m": "f10.yard_cement",
+     "c": "k.concrete",
+     "note": "step; repeated per 0.16 of plinth"
+    }
+   ]
+  },
+  "window": {
+   "size": [
+    1.2,
+    1.4,
+    0.22
+   ],
+   "tri": {
+    "lod0": 52,
+    "lite": 10
+   },
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      0.6,
+      0.7,
+      -0.05
+     ],
+     "s": [
+      1.2,
+      1.4
+     ],
+     "m": "f10.windows",
+     "c": "atlas:window"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.6,
+      -0.04,
+      0.04
+     ],
+     "s": [
+      1.4,
+      0.08,
+      0.12
+     ],
+     "m": "f10.render",
+     "c": "k.offwhite",
+     "note": "sill"
+    },
+    {
+     "t": "b",
+     "p": 0.5,
+     "s": [
+      1.5,
+      0.06,
+      0.4
+     ],
+     "m": "x.matte",
+     "c": "k.concrete",
+     "note": "rain hood (ô văng)"
+    }
+   ]
+  },
+  "vent_band": {
+   "size": [
+    1,
+    0.2,
+    0.22
+   ],
+   "tri": {
+    "lod0": 12,
+    "lite": 4
+   },
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      0.5,
+      0.1,
+      0
+     ],
+     "s": [
+      1,
+      0.2
+     ],
+     "m": "f10.breeze",
+     "c": "paint"
+    }
+   ],
+   "note": "row of breeze blocks under the eave, lengths 0.6–3 m"
+  },
+  "column": {
+   "variants": {
+    "round_wood": {
+     "t": "c",
+     "p": [
+      0,
+      "h/2",
+      0
+     ],
+     "s": [
+      0.11,
+      0.12,
+      "h"
+     ],
+     "m": "x.matte",
+     "c": "k.wood_dark"
+    },
+    "square_brick": {
+     "t": "b",
+     "p": [
+      0,
+      "h/2",
+      0
+     ],
+     "s": [
+      0.25,
+      "h",
+      0.25
+     ],
+     "m": "f10.limewash",
+     "c": "paint"
+    },
+    "round_concrete": {
+     "t": "c",
+     "p": [
+      0,
+      "h/2",
+      0
+     ],
+     "s": [
+      0.13,
+      0.13,
+      "h"
+     ],
+     "m": "f10.render",
+     "c": "paint"
+    },
+    "steel_pipe": {
+     "t": "c",
+     "p": [
+      0,
+      "h/2",
+      0
+     ],
+     "s": [
+      0.05,
+      0.05,
+      "h"
+     ],
+     "m": "x.metal",
+     "c": "k.iron_dark"
+    }
+   },
+   "tri": {
+    "lod0": 48,
+    "lite": 12
+   },
+   "spacing": "one per bay boundary, verandah front edge"
+  },
+  "verandah": {
+   "note": "floor slab = plinth top + 0; roof = continuation of main roof at same pitch (tile) OR separate tôn lean-to at 8–12° (C/D); fascia from f10.trim strip 3; beam 0.2×0.3",
+   "tri": {
+    "lod0": 120,
+    "lite": 30
+   }
+  },
+  "parapet": {
+   "note": "front false wall: w = frontage, h = parapet.h; shapes: flat (coping strip), stepped (2–3 steps of 0.2–0.35 m), pediment_tri (centre peak +0.4–0.8 m), arched (segmental arch +0.3–0.6 m), sign_band (flat with a 0.8–1.0 m recessed panel = D3-K sign anchor). Optional relief: 1–3 horizontal bands, a small date-plaque blank rectangle (no numbers).",
+   "tri": {
+    "lod0": 80,
+    "lite": 20
+   }
+  },
+  "gable_end": {
+   "note": "triangle wall at gable; options: plain, round vent (0.4 m breeze), brick exposed",
+   "tri": {
+    "lod0": 20,
+    "lite": 6
+   }
+  },
+  "ridge": {
+   "note": "tile roofs: half-round ridge row from f10.trim strip 1 (as a 0.25 m tube of 6 sides T≥2, 3 sides T1); tôn: strip 2 cap; ends: plain or upturned clay tip (A_3gian 40 %)",
+   "tri": {
+    "lod0": 60,
+    "lite": 12
+   }
+  },
+  "eave": {
+   "note": "overhang 0.3–0.6 m (tile), 0.15–0.4 (tôn); gutter p 0.35 (strip 4) with downpipe at one end (Ø0.09)",
+   "tri": {
+    "lod0": 40,
+    "lite": 8
+   }
+  },
+  "gate": {
+   "size": [
+    3,
+    2,
+    0.08
+   ],
+   "tri": {
+    "lod0": 60,
+    "lite": 14
+   },
+   "parts": [
+    {
+     "t": "p",
+     "p": [
+      1.5,
+      1,
+      0
+     ],
+     "s": [
+      3,
+      2
+     ],
+     "m": "f10.gates",
+     "c": "atlas:gate"
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.15,
+      1.1,
+      0
+     ],
+     "s": [
+      0.3,
+      2.2,
+      0.3
+     ],
+     "m": "f10.render",
+     "c": "paint",
+     "note": "gate pier"
+    },
+    {
+     "t": "b",
+     "p": [
+      3.15,
+      1.1,
+      0
+     ],
+     "s": [
+      0.3,
+      2.2,
+      0.3
+     ],
+     "m": "f10.render",
+     "c": "paint"
+    }
+   ]
+  },
+  "fence_run": {
+   "note": "run along plot frontage minus gate; types map to f10.gates cells 4,5,6 or hedge (f11.hedge box 0.5 deep); top 0.1 coping; pillars every 2.5–3.5 m",
+   "tri": {
+    "lod0": 30,
+    "lite": 8,
+    "per": "per 3 m"
+   }
+  },
+  "moto_shed": {
+   "note": "lean-to tôn 2.5–4 × 2–3 m on 4 steel pipes, h 2.3–2.6, one side on house wall",
+   "tri": {
+    "lod0": 90,
+    "lite": 20
+   }
+  }
+ },
+ "shopSlot": {
+  "applies": [
+   "E_ong_shop",
+   "C_cap4_ton(roadside 30 %)",
+   "D_mai_bang(roadside 25 %)"
+  ],
+  "bayWidth": [
+   3,
+   6
+  ],
+  "height": [
+   3,
+   3.6
+  ],
+  "note": "D3-K plug-in; shutter = f12.shutter tinted; sign anchor on parapet sign_band; low eave so sign height 3.0–3.9 m (D3-K must accept 3.0 m slot top for this family)"
+ },
+ "lod": {
+  "LOD0": "modules as above; T1 drops vent bands, gutters, roof clutter except 1 tank, yard clutter ≤ 2 items; tile roof = textured planes (no per-tile geometry on any tier)",
+  "LOD0_budget_tris": {
+   "T3": 3500,
+   "T2": 3000,
+   "T2M": 1600,
+   "T1": 1000
+  },
+  "LOD1": "XB2 card: walls as quads + roof as 2–4 quads with baked cards; ≤ 40 tris",
+  "LOD2": "box + roof prism + roof colour",
+  "batchClasses": [
+   "plaster",
+   "brick",
+   "tile_wall",
+   "alpha_cut",
+   "roof_tile",
+   "sheet_metal",
+   "ground",
+   "atlas",
+   "trim",
+   "matte",
+   "metal"
+  ]
+ },
+ "night": {
+  "windowLit": "nightOccupancy × (0.75 at 19–22h, 0.35 at 22–23h, 0.08 at 23–05h, 0.4 at 05–06h)",
+  "colours": {
+   "l.cfl": 0.45,
+   "l.warm": 0.35,
+   "l.tube": 0.2
+  },
+  "porchLamp": {
+   "p": 0.55,
+   "colour": "l.warm|l.cfl",
+   "note": "one bulb under verandah/eave, emit + light-grid point 4 m"
+  },
+  "tvFlicker": {
+   "p": 0.15,
+   "note": "blue-white modulated window, 0.5–2 Hz noise"
+  },
+  "shopSlot": "D3-K rules"
+ },
+ "signature": [
+  "archetype",
+  "frontage(0.5 m bins)",
+  "roof.form",
+  "roof.mat",
+  "roofTintTon",
+  "parapet.shape",
+  "wallFront",
+  "paint",
+  "door",
+  "window",
+  "fence",
+  "verandah",
+  "roofClutter set"
+ ],
+ "materials": {
+  "f10.limewash": {
+   "class": "plaster",
+   "img": "f10_wall_limewash_pale",
+   "tile": 2,
+   "tint": true,
+   "rough": [
+    0.85,
+    0.95
+   ],
+   "metal": 0,
+   "nrm": 0.35,
+   "wet": "porous"
+  },
+  "f10.limewash_y": {
+   "class": "plaster",
+   "img": "f10_wall_limewash_yellow",
+   "tile": 2,
+   "tint": false,
+   "rough": [
+    0.85,
+    0.95
+   ],
+   "metal": 0,
+   "nrm": 0.35,
+   "wet": "porous"
+  },
+  "f10.limewash_b": {
+   "class": "plaster",
+   "img": "f10_wall_limewash_blue",
+   "tile": 2,
+   "tint": false,
+   "rough": [
+    0.85,
+    0.95
+   ],
+   "metal": 0,
+   "nrm": 0.35,
+   "wet": "porous"
+  },
+  "f10.render": {
+   "class": "plaster",
+   "img": "f10_wall_render_raw",
+   "tile": 2,
+   "tint": true,
+   "rough": [
+    0.88,
+    0.97
+   ],
+   "metal": 0,
+   "nrm": 0.5,
+   "wet": "porous"
+  },
+  "f10.brick": {
+   "class": "brick",
+   "img": "f10_wall_brick_exposed",
+   "tile": 2,
+   "tint": false,
+   "rough": [
+    0.8,
+    0.95
+   ],
+   "metal": 0,
+   "nrm": 0.9,
+   "wet": "porous"
+  },
+  "f10.ceramic": {
+   "class": "tile_wall",
+   "img": "f10_wall_ceramic_front",
+   "tile": 1,
+   "tint": false,
+   "rough": [
+    0.25,
+    0.45
+   ],
+   "metal": 0,
+   "nrm": 0.5,
+   "wet": "sealed"
+  },
+  "f10.breeze": {
+   "class": "alpha_cut",
+   "img": "f10_wall_breeze_block",
+   "tile": 1,
+   "tint": true,
+   "rough": [
+    0.85,
+    0.95
+   ],
+   "metal": 0,
+   "nrm": 0.6,
+   "wet": "porous",
+   "alpha": "lum<0.08 → cut"
+  },
+  "f10.roof_tile": {
+   "class": "roof_tile",
+   "img": "f10_roof_tile_interlocking_old",
+   "tile": 2,
+   "tint": false,
+   "rough": [
+    0.75,
+    0.9
+   ],
+   "metal": 0,
+   "nrm": 1,
+   "wet": "porous"
+  },
+  "f10.roof_fish": {
+   "class": "roof_tile",
+   "img": "f10_roof_tile_fishscale",
+   "tile": 1,
+   "tint": false,
+   "rough": [
+    0.8,
+    0.92
+   ],
+   "metal": 0,
+   "nrm": 0.9,
+   "wet": "porous"
+  },
+  "f10.ton_rust": {
+   "class": "sheet_metal",
+   "img": "f10_roof_ton_rusty",
+   "tile": 2,
+   "tint": false,
+   "rough": [
+    0.45,
+    0.85
+   ],
+   "metal": [
+    0.2,
+    0.6
+   ],
+   "nrm": 1,
+   "wet": "metal",
+   "note": "metalness high where lum of grey zinc, low on rust (derive from saturation)"
+  },
+  "f10.ton_blue": {
+   "class": "sheet_metal",
+   "img": "f10_roof_ton_painted_blue",
+   "tile": 2,
+   "tint": false,
+   "rough": [
+    0.45,
+    0.6
+   ],
+   "metal": 0.15,
+   "nrm": 0.8,
+   "wet": "metal"
+  },
+  "f10.ton_red": {
+   "class": "sheet_metal",
+   "img": "f10_roof_ton_painted_red",
+   "tile": 2,
+   "tint": false,
+   "rough": [
+    0.5,
+    0.65
+   ],
+   "metal": 0.15,
+   "nrm": 0.8,
+   "wet": "metal"
+  },
+  "f10.ton": {
+   "class": "sheet_metal",
+   "img": "f10_roof_ton_neutral",
+   "tile": 2,
+   "tint": true,
+   "rough": [
+    0.4,
+    0.55
+   ],
+   "metal": 0.15,
+   "nrm": 0.8,
+   "wet": "metal"
+  },
+  "f10.fibro": {
+   "class": "sheet_metal",
+   "img": "f10_roof_fibrocement",
+   "tile": 2,
+   "tint": false,
+   "rough": [
+    0.85,
+    0.95
+   ],
+   "metal": 0,
+   "nrm": 1,
+   "wet": "porous"
+  },
+  "f10.yard_cement": {
+   "class": "ground",
+   "img": "f10_ground_yard_cement",
+   "tile": 4,
+   "tint": false,
+   "rough": [
+    0.8,
+    0.92
+   ],
+   "metal": 0,
+   "nrm": 0.4,
+   "wet": "porous_puddle"
+  },
+  "f10.yard_terracotta": {
+   "class": "ground",
+   "img": "f10_ground_yard_terracotta",
+   "tile": 2,
+   "tint": false,
+   "rough": [
+    0.75,
+    0.9
+   ],
+   "metal": 0,
+   "nrm": 0.6,
+   "wet": "porous_puddle"
+  },
+  "f10.garden": {
+   "class": "ground",
+   "img": "f10_ground_garden_soil",
+   "tile": 4,
+   "tint": false,
+   "rough": [
+    0.9,
+    1
+   ],
+   "metal": 0,
+   "nrm": 0.6,
+   "wet": "porous_puddle"
+  },
+  "f10.doors": {
+   "class": "atlas",
+   "img": "f10_atlas_doors",
+   "grid": [
+    3,
+    2
+   ],
+   "tint": false,
+   "rough": [
+    0.55,
+    0.8
+   ],
+   "metal": 0,
+   "nrm": 0.4,
+   "wet": "sealed"
+  },
+  "f10.windows": {
+   "class": "atlas",
+   "img": "f10_atlas_windows",
+   "grid": [
+    4,
+    2
+   ],
+   "tint": false,
+   "rough": [
+    0.4,
+    0.8
+   ],
+   "metal": 0,
+   "nrm": 0.4,
+   "wet": "sealed",
+   "glassMask": "cells 4,6,7: lum-blue → glass flag"
+  },
+  "f10.gates": {
+   "class": "atlas",
+   "img": "f10_atlas_gates_fences",
+   "grid": [
+    3,
+    2
+   ],
+   "tint": false,
+   "rough": [
+    0.45,
+    0.85
+   ],
+   "metal": [
+    0,
+    0.4
+   ],
+   "nrm": 0.5,
+   "wet": "metal"
+  },
+  "f10.trim": {
+   "class": "trim",
+   "img": "f10_trim_roof_edges",
+   "strips": 6,
+   "tint": false,
+   "rough": [
+    0.6,
+    0.9
+   ],
+   "metal": 0,
+   "nrm": 0.6,
+   "wet": "porous"
+  },
+  "f10.grime": {
+   "class": "decal",
+   "img": "f10_decal_wall_grime",
+   "alpha": "1 − lum (white = transparent)",
+   "note": "multiplied over walls, strength = age param"
+  },
+  "f11.roof_flat": {
+   "class": "ground",
+   "img": "f11_roof_flat_membrane",
+   "tile": 4,
+   "tint": false,
+   "rough": [
+    0.7,
+    0.9
+   ],
+   "metal": 0,
+   "nrm": 0.3,
+   "wet": "porous_puddle"
+  },
+  "f11.hedge": {
+   "class": "foliage",
+   "img": "f11_hedge_clipped",
+   "tile": 1,
+   "tint": false,
+   "rough": [
+    0.7,
+    0.9
+   ],
+   "metal": 0,
+   "nrm": 1,
+   "wet": "foliage"
+  },
+  "f12.shutter": {
+   "class": "sheet_metal",
+   "img": "f12_kiosk_roller_shutter",
+   "tile": 1,
+   "tint": true,
+   "rough": [
+    0.4,
+    0.6
+   ],
+   "metal": 0.5,
+   "nrm": 0.8,
+   "wet": "metal"
+  },
+  "x.matte": {
+   "class": "matte"
+  },
+  "x.metal": {
+   "class": "metal",
+   "rough": 0.42,
+   "metal": 0.55
+  },
+  "x.inox": {
+   "class": "metal",
+   "rough": 0.22,
+   "metal": 0.95
+  },
+  "x.glass": {
+   "class": "glass",
+   "rough": 0.06,
+   "note": "T≤1 opaque tint g.dark"
+  },
+  "x.plastic": {
+   "class": "plastic",
+   "rough": 0.45
+  },
+  "x.emit": {
+   "class": "emit"
+  }
+ },
+ "colours": {
+  "k.white": "#EEEBE2",
+  "k.offwhite": "#E6E1D3",
+  "k.concrete": "#A9A59C",
+  "k.concrete_dark": "#7E7B74",
+  "k.inox": "#C9CED1",
+  "k.alu": "#BFC4C6",
+  "k.iron_dark": "#2E3133",
+  "k.iron_green": "#2F5E4F",
+  "k.wood_dark": "#5E3B26",
+  "k.wood_mid": "#8F6440",
+  "k.glass": "#6F8A93",
+  "k.glass_dark": "#2C3A40",
+  "k.tank_blue": "#3E6FA8",
+  "k.tank_inox": "#D3D7DA",
+  "k.solar_glass": "#1F2E3A",
+  "k.plastic_blue": "#2F6FB0",
+  "k.plastic_red": "#C8372A",
+  "k.yellow_safety": "#E9B92C",
+  "k.black": "#1E1F20",
+  "k.red_white_a": "#C8372A",
+  "k.green_net": "#3E9A4A",
+  "k.crane_yellow": "#E2A21F",
+  "l.warm": "#FFC07A",
+  "l.cfl": "#F4F1E6",
+  "l.tube": "#E8F4FF",
+  "l.led_cool": "#EAF2FF",
+  "l.sodium": "#FFAA55"
+ },
+ "roofClutter": {
+  "inox_tank_h": {
+   "note": "horizontal stainless water tank 1000–2000 L on steel cradle",
+   "size": [
+    1.9,
+    1.35,
+    1
+   ],
+   "tri": {
+    "lod0": 420,
+    "lite": 120
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.85,
+      0
+     ],
+     "s": [
+      0.48,
+      0.48,
+      1.8
+     ],
+     "m": "x.inox",
+     "c": "k.tank_inox",
+     "rz": 90
+    },
+    {
+     "t": "b",
+     "p": [
+      -0.6,
+      0.3,
+      0
+     ],
+     "s": [
+      0.08,
+      0.6,
+      0.9
+     ],
+     "m": "x.metal",
+     "c": "k.iron_dark"
+    },
+    {
+     "t": "b",
+     "p": [
+      0.6,
+      0.3,
+      0
+     ],
+     "s": [
+      0.08,
+      0.6,
+      0.9
+     ],
+     "m": "x.metal",
+     "c": "k.iron_dark"
+    },
+    {
+     "t": "c",
+     "p": [
+      0.95,
+      0.85,
+      0
+     ],
+     "s": [
+      0.05,
+      0.05,
+      0.12
+     ],
+     "m": "x.inox",
+     "c": "k.inox",
+     "rz": 90
+    }
+   ]
+  },
+  "inox_tank_v": {
+   "note": "vertical stainless tank 1000–1500 L",
+   "size": [
+    1,
+    1.7,
+    1
+   ],
+   "tri": {
+    "lod0": 260,
+    "lite": 80
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.95,
+      0
+     ],
+     "s": [
+      0.48,
+      0.48,
+      1.5
+     ],
+     "m": "x.inox",
+     "c": "k.tank_inox"
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      1.72,
+      0
+     ],
+     "s": [
+      0.12,
+      0.48,
+      0.06
+     ],
+     "m": "x.inox",
+     "c": "k.tank_inox"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.1,
+      0
+     ],
+     "s": [
+      0.9,
+      0.2,
+      0.9
+     ],
+     "m": "x.metal",
+     "c": "k.iron_dark"
+    }
+   ]
+  },
+  "plastic_tank": {
+   "note": "blue plastic tank 500–1000 L",
+   "size": [
+    0.95,
+    1.2,
+    0.95
+   ],
+   "tri": {
+    "lod0": 220,
+    "lite": 70
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.6,
+      0
+     ],
+     "s": [
+      0.42,
+      0.46,
+      1.2
+     ],
+     "m": "x.plastic",
+     "c": "k.tank_blue"
+    },
+    {
+     "t": "c",
+     "p": [
+      0,
+      1.22,
+      0
+     ],
+     "s": [
+      0.18,
+      0.18,
+      0.06
+     ],
+     "m": "x.plastic",
+     "c": "k.tank_blue"
+    }
+   ]
+  },
+  "solar_heater": {
+   "note": "evacuated-tube solar water heater, 15–20 tubes, tilted 20° toward south",
+   "size": [
+    1.9,
+    1.5,
+    1.8
+   ],
+   "tri": {
+    "lod0": 520,
+    "lite": 60
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      1.25,
+      -0.6
+     ],
+     "s": [
+      0.2,
+      0.2,
+      1.8
+     ],
+     "m": "x.inox",
+     "c": "k.tank_inox",
+     "rz": 90
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.75,
+      0.1
+     ],
+     "s": [
+      1.8,
+      0.04,
+      1.6
+     ],
+     "m": "x.glass",
+     "c": "k.solar_glass",
+     "rx": -20,
+     "note": "tube field as one textured plane on T≤1"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.4,
+      0.2
+     ],
+     "s": [
+      1.8,
+      0.05,
+      0.05
+     ],
+     "m": "x.metal",
+     "c": "k.alu"
+    }
+   ]
+  },
+  "antenna_yagi": {
+   "note": "old TV yagi antenna on 3–5 m steel pole + guy wire",
+   "size": [
+    1.2,
+    4,
+    0.3
+   ],
+   "tri": {
+    "lod0": 160,
+    "lite": 30
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      2,
+      0
+     ],
+     "s": [
+      0.02,
+      0.025,
+      4
+     ],
+     "m": "x.metal",
+     "c": "k.alu"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      3.8,
+      0
+     ],
+     "s": [
+      1.2,
+      0.02,
+      0.02
+     ],
+     "m": "x.metal",
+     "c": "k.alu"
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      3.6,
+      0
+     ],
+     "s": [
+      0.9,
+      0.02,
+      0.02
+     ],
+     "m": "x.metal",
+     "c": "k.alu"
+    }
+   ]
+  },
+  "sat_dish": {
+   "note": "small satellite dish 0.6 m on wall bracket",
+   "size": [
+    0.6,
+    0.7,
+    0.5
+   ],
+   "tri": {
+    "lod0": 120,
+    "lite": 24
+   },
+   "parts": [
+    {
+     "t": "c",
+     "p": [
+      0,
+      0.4,
+      0
+     ],
+     "s": [
+      0.3,
+      0.05,
+      0.12
+     ],
+     "m": "x.plastic",
+     "c": "k.offwhite",
+     "rx": 60
+    },
+    {
+     "t": "b",
+     "p": [
+      0,
+      0.15,
+      -0.15
+     ],
+     "s": [
+      0.05,
+      0.3,
+      0.3
+     ],
+     "m": "x.metal",
+     "c": "k.iron_dark"
+    }
+   ]
+  },
+  "ton_shed": {
+   "note": "tôn heat-shield shed over flat roof (mái tôn chống nóng): steel posts 2.0–2.6 m, mono or gable tôn roof covering 60–100 % of roof",
+   "paramRef": "roofShed",
+   "tri": {
+    "lod0": 300,
+    "lite": 60
+   }
+  },
+  "stair_head": {
+   "note": "stair head box (tum) 2.4–3.2 × 3–5 m, h 2.7–3.0, door + small window, own mini roof",
+   "paramRef": "stairHead",
+   "tri": {
+    "lod0": 380,
+    "lite": 90
+   }
+  },
+  "clothes_rack": {
+   "note": "laundry lines between two steel pipes 2–4 m, hanging clothes cards (XD3 laundry atlas)",
+   "size": [
+    3,
+    1.8,
+    0.1
+   ],
+   "tri": {
+    "lod0": 120,
+    "lite": 0
+   }
+  },
+  "pots": {
+   "note": "cluster of 3–8 potted plants / foam boxes of herbs (XD3 plants)",
+   "size": [
+    1.5,
+    0.6,
+    0.8
+   ],
+   "tri": {
+    "lod0": 240,
+    "lite": 0
+   }
+  },
+  "ac_outdoor": {
+   "note": "AC outdoor unit 0.8×0.55×0.28 on bracket (XD3 facade clutter owns the mesh)",
+   "ref": "XD3.ac_unit"
+  }
+ },
+ "provenance": "XD2-F10-12 (Claude Design 05/11/2026); textures: img/index.json (gpt-image-2.5-sunburst medium, prompts in hp-world-work/openai/spend.jsonl)"
+}

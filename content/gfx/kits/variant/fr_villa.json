@@ -1,0 +1,473 @@
+{
+  "schema": "hp.gfx.kitvariant/1",
+  "family": "fr_villa",
+  "familyNo": 3,
+  "source": {
+    "file": "fr_villa.json",
+    "sha256": "aa8e1d04523e762e0e3c58c97eb5c3208c10429426a26c3e7ccb24507db1cda4"
+  },
+  "generated": true,
+  "rngMode": "seq",
+  "params": {
+    "plan": {
+      "type": "choice",
+      "values": [
+        "block",
+        "avant_corps",
+        "L",
+        "T",
+        "tower_corner"
+      ],
+      "weights": [
+        0.25,
+        0.25,
+        0.2,
+        0.15,
+        0.15
+      ],
+      "note": "massing composition applied to the real footprint polygon (see SPEC §3)"
+    },
+    "floors": {
+      "type": "choice",
+      "values": [
+        1,
+        2,
+        3
+      ],
+      "weights": [
+        0.2,
+        0.65,
+        0.15
+      ]
+    },
+    "attic": {
+      "type": "choice",
+      "values": [
+        "none",
+        "dormers",
+        "oculus_gable",
+        "mansard"
+      ],
+      "weights": [
+        0.35,
+        0.3,
+        0.2,
+        0.15
+      ]
+    },
+    "groundH": {
+      "type": "range",
+      "min": 3.8,
+      "max": 4.6,
+      "mode": 4.2,
+      "q": 0.1,
+      "sig": false
+    },
+    "storeyH": {
+      "type": "range",
+      "min": 3.6,
+      "max": 4.2,
+      "mode": 3.8,
+      "q": 0.1,
+      "sig": false
+    },
+    "plinthH": {
+      "type": "range",
+      "min": 0.4,
+      "max": 1.2,
+      "mode": 0.7,
+      "q": 0.1,
+      "sigBucket": 0.4
+    },
+    "use": {
+      "type": "choice",
+      "values": [
+        "residence",
+        "office",
+        "cafe_garden",
+        "vacant_shuttered"
+      ],
+      "weights": [
+        0.5,
+        0.2,
+        0.2,
+        0.1
+      ]
+    },
+    "paint": {
+      "type": "choice",
+      "values": [
+        "p.v_yellow",
+        "p.v_cream",
+        "p.v_pink",
+        "p.v_crepi",
+        "p.v_crepi_grey",
+        "p.fr_yellow_aged"
+      ],
+      "weights": [
+        0.3,
+        0.2,
+        0.12,
+        0.15,
+        0.1,
+        0.13
+      ]
+    },
+    "trimSet": {
+      "type": "choice",
+      "values": [
+        "fv_trim_a",
+        "fv_trim_b"
+      ],
+      "weights": [
+        0.6,
+        0.4
+      ]
+    },
+    "hueJit": {
+      "type": "range",
+      "min": -6,
+      "max": 6,
+      "mode": 0,
+      "q": 1,
+      "sigBucket": 4
+    },
+    "valJit": {
+      "type": "range",
+      "min": -0.08,
+      "max": 0.08,
+      "mode": 0,
+      "q": 0.01,
+      "sigBucket": 0.05
+    },
+    "age": {
+      "type": "choice",
+      "values": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "weights": [
+        0.1,
+        0.35,
+        0.35,
+        0.2
+      ]
+    },
+    "roof": {
+      "type": "choice",
+      "values": [
+        "hip",
+        "hip_tall",
+        "cross_gable",
+        "half_hip",
+        "hip_flared"
+      ],
+      "weights": [
+        0.3,
+        0.15,
+        0.2,
+        0.15,
+        0.2
+      ]
+    },
+    "roofPitch": {
+      "type": "range",
+      "min": 28,
+      "max": 45,
+      "mode": 35,
+      "q": 1,
+      "sigBucket": 6
+    },
+    "roofTex": {
+      "type": "choice",
+      "values": [
+        "roof_marseille_aged",
+        "roof_marseille_new"
+      ],
+      "weights": [
+        0.7,
+        0.3
+      ]
+    },
+    "eave": {
+      "type": "choice",
+      "values": [
+        "boxed",
+        "rafter_ends",
+        "brackets"
+      ],
+      "weights": [
+        0.35,
+        0.35,
+        0.3
+      ]
+    },
+    "veranda": {
+      "type": "choice",
+      "values": [
+        "none",
+        "arcade_front",
+        "loggia_side",
+        "porch_columns",
+        "wrap"
+      ],
+      "weights": [
+        0.2,
+        0.3,
+        0.15,
+        0.25,
+        0.1
+      ]
+    },
+    "arch": {
+      "type": "choice",
+      "values": [
+        "round",
+        "segmental",
+        "flat"
+      ],
+      "weights": [
+        0.45,
+        0.35,
+        0.2
+      ]
+    },
+    "shutterSet": {
+      "type": "choice",
+      "values": [
+        "fv_windows_a",
+        "fv_windows_b"
+      ],
+      "weights": [
+        0.6,
+        0.4
+      ]
+    },
+    "winCell": {
+      "type": "choice",
+      "values": [
+        "arch_closed",
+        "arch_open",
+        "bifora",
+        "balconette",
+        "canopy",
+        "bay"
+      ],
+      "weights": [
+        0.25,
+        0.2,
+        0.15,
+        0.15,
+        0.15,
+        0.1
+      ]
+    },
+    "quoins": {
+      "type": "bool",
+      "p": 0.55
+    },
+    "chimney": {
+      "type": "choice",
+      "values": [
+        0,
+        1,
+        2
+      ],
+      "weights": [
+        0.4,
+        0.45,
+        0.15
+      ]
+    },
+    "upperBalcony": {
+      "type": "choice",
+      "values": [
+        "none",
+        "over_porch",
+        "corner"
+      ],
+      "weights": [
+        0.4,
+        0.4,
+        0.2
+      ],
+      "when": {
+        "floors": [
+          2,
+          3
+        ]
+      }
+    },
+    "entry": {
+      "type": "choice",
+      "values": [
+        "fv_doors_gates/entry_arch",
+        "fv_doors_gates/entry_panel"
+      ],
+      "weights": [
+        0.55,
+        0.45
+      ]
+    },
+    "stairs": {
+      "type": "choice",
+      "values": [
+        "straight",
+        "double_side",
+        "none"
+      ],
+      "weights": [
+        0.5,
+        0.3,
+        0.2
+      ]
+    },
+    "fence": {
+      "type": "choice",
+      "values": [
+        "fv_fence_balustrade/wall_railing",
+        "fv_fence_balustrade/spear_fence",
+        "fv_fence_balustrade/glazed_openwork",
+        "fv_fence_balustrade/balustrade",
+        "solid_wall"
+      ],
+      "weights": [
+        0.35,
+        0.25,
+        0.15,
+        0.1,
+        0.15
+      ]
+    },
+    "gate": {
+      "type": "choice",
+      "values": [
+        "fv_doors_gates/gate_double",
+        "fv_doors_gates/gate_single",
+        "both"
+      ],
+      "weights": [
+        0.45,
+        0.2,
+        0.35
+      ]
+    },
+    "garden": {
+      "type": "choice",
+      "values": [
+        "frangipani",
+        "mango",
+        "palms",
+        "paved_parking",
+        "overgrown"
+      ],
+      "weights": [
+        0.25,
+        0.2,
+        0.15,
+        0.25,
+        0.15
+      ],
+      "note": "tree species/props placed by XB6 vegetation from this tag"
+    },
+    "ac": {
+      "type": "choice",
+      "values": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "weights": [
+        0.3,
+        0.35,
+        0.25,
+        0.1
+      ]
+    }
+  },
+  "sigKeys": [
+    "plan",
+    "floors",
+    "attic",
+    "plinthH",
+    "use",
+    "paint",
+    "trimSet",
+    "hueJit",
+    "valJit",
+    "age",
+    "roof",
+    "roofPitch",
+    "roofTex",
+    "eave",
+    "veranda",
+    "arch",
+    "shutterSet",
+    "winCell",
+    "quoins",
+    "chimney",
+    "upperBalcony",
+    "entry",
+    "stairs",
+    "fence",
+    "gate",
+    "garden",
+    "ac"
+  ],
+  "neighbour": {
+    "keys": [
+      "plan",
+      "floors",
+      "attic",
+      "paint",
+      "roof",
+      "veranda",
+      "arch",
+      "winCell",
+      "fence",
+      "shutterSet",
+      "quoins"
+    ],
+    "minDistance": 5,
+    "tries": 12,
+    "force": []
+  },
+  "typingHints": {
+    "rb": {
+      "style": [
+        "VILLA",
+        "CIVIC(style_civic_french_villa)"
+      ],
+      "when": "STYLE.VILLA → fr_villa (239 core buildings); CIVIC flagged style_civic_french_villa → fr_villa with use office (sign plate anchor)"
+    },
+    "footprint": {
+      "frontage": [
+        8,
+        30
+      ],
+      "depth": [
+        8,
+        25
+      ],
+      "note": "villa sits inside its lot; garden setback from the street = lot depth − footprint depth (clamped 2–10 m), boundary wall + gate generated on the lot street edge"
+    }
+  },
+  "unmapped": [],
+  "neighbourKeys": [
+    "plan",
+    "floors",
+    "attic",
+    "paint",
+    "roof",
+    "veranda",
+    "arch",
+    "winCell",
+    "fence",
+    "shutterSet",
+    "quoins"
+  ],
+  "minNeighbourDistance": 5
+}

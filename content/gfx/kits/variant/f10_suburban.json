@@ -1,0 +1,2866 @@
+{
+  "schema": "hp.gfx.kitvariant/1",
+  "family": "f10_suburban",
+  "familyNo": 10,
+  "source": {
+    "file": "f10_suburban.json",
+    "sha256": "37d4255190412de395274d6f82b3fe464e9557b5b9b12f0c5eeafb003a5105b4"
+  },
+  "generated": true,
+  "rngMode": "salted",
+  "params": {
+    "context": {
+      "type": "choice",
+      "values": [
+        "default"
+      ],
+      "weights": [
+        1
+      ],
+      "ctxOnly": true,
+      "default": "default",
+      "sig": false
+    },
+    "archetype": {
+      "type": "choice",
+      "values": [
+        "A_3gian",
+        "B_cap4_ngoi",
+        "C_cap4_ton",
+        "D_mai_bang",
+        "E_ong_shop",
+        "F_L_extension"
+      ],
+      "weights": [
+        0.1,
+        0.22,
+        0.26,
+        0.18,
+        0.16,
+        0.08
+      ],
+      "weightsKey": "context",
+      "weightsBy": {
+        "ringB_village": [
+          0.16,
+          0.26,
+          0.24,
+          0.14,
+          0.08,
+          0.12
+        ],
+        "ringB_roadside": [
+          0.04,
+          0.1,
+          0.24,
+          0.2,
+          0.38,
+          0.04
+        ],
+        "ringA_backlane": [
+          0.02,
+          0.18,
+          0.36,
+          0.3,
+          0.1,
+          0.04
+        ]
+      },
+      "sig": true
+    },
+    "frontage": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "range",
+          "min": 8.5,
+          "max": 13,
+          "q": 0.01
+        },
+        "B_cap4_ngoi": {
+          "type": "range",
+          "min": 5,
+          "max": 9.5,
+          "q": 0.01
+        },
+        "C_cap4_ton": {
+          "type": "range",
+          "min": 4.5,
+          "max": 9,
+          "q": 0.01
+        },
+        "D_mai_bang": {
+          "type": "range",
+          "min": 4.5,
+          "max": 9,
+          "q": 0.01
+        },
+        "E_ong_shop": {
+          "type": "range",
+          "min": 3.5,
+          "max": 5.5,
+          "q": 0.01
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sigBucket": 0.5,
+      "sig": true
+    },
+    "depth": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "range",
+          "min": 5.5,
+          "max": 7.5,
+          "q": 0.01
+        },
+        "B_cap4_ngoi": {
+          "type": "range",
+          "min": 7,
+          "max": 12,
+          "q": 0.01
+        },
+        "C_cap4_ton": {
+          "type": "range",
+          "min": 8,
+          "max": 14,
+          "q": 0.01
+        },
+        "D_mai_bang": {
+          "type": "range",
+          "min": 8,
+          "max": 13,
+          "q": 0.01
+        },
+        "E_ong_shop": {
+          "type": "range",
+          "min": 10,
+          "max": 20,
+          "q": 0.01
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "bays": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "choice",
+          "values": [
+            3,
+            5
+          ],
+          "weights": [
+            0.75,
+            0.25
+          ]
+        },
+        "B_cap4_ngoi": {
+          "type": "int",
+          "min": 2,
+          "max": 3
+        },
+        "C_cap4_ton": {
+          "type": "int",
+          "min": 1,
+          "max": 3
+        },
+        "D_mai_bang": {
+          "type": "int",
+          "min": 1,
+          "max": 3
+        },
+        "E_ong_shop": {
+          "type": "choice",
+          "values": [
+            1
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "bayWidth": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "range",
+          "min": 2.5,
+          "max": 3.2,
+          "q": 0.01
+        },
+        "B_cap4_ngoi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "C_cap4_ton": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "D_mai_bang": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "E_ong_shop": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "roof.form": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "choice",
+          "values": [
+            "gable"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "B_cap4_ngoi": {
+          "type": "choice",
+          "values": [
+            "gable",
+            "hip",
+            "gable_front"
+          ],
+          "weights": [
+            0.55,
+            0.25,
+            0.2
+          ]
+        },
+        "C_cap4_ton": {
+          "type": "choice",
+          "values": [
+            "mono_back",
+            "gable_side",
+            "gable_front"
+          ],
+          "weights": [
+            0.45,
+            0.35,
+            0.2
+          ]
+        },
+        "D_mai_bang": {
+          "type": "choice",
+          "values": [
+            "flat"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "E_ong_shop": {
+          "type": "choice",
+          "values": [
+            "mono_back",
+            "flat"
+          ],
+          "weights": [
+            0.65,
+            0.35
+          ]
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": true
+    },
+    "roof.pitch": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "range",
+          "min": 28,
+          "max": 35,
+          "q": 0.01
+        },
+        "B_cap4_ngoi": {
+          "type": "range",
+          "min": 24,
+          "max": 32,
+          "q": 0.01
+        },
+        "C_cap4_ton": {
+          "type": "range",
+          "min": 8,
+          "max": 16,
+          "q": 0.01
+        },
+        "D_mai_bang": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "E_ong_shop": {
+          "type": "range",
+          "min": 6,
+          "max": 12,
+          "q": 0.01
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "roof.mat": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "choice",
+          "values": [
+            "f10.roof_tile",
+            "f10.roof_fish",
+            "f10.ton_rust",
+            "f10.fibro"
+          ],
+          "weights": [
+            0.55,
+            0.15,
+            0.2,
+            0.1
+          ]
+        },
+        "B_cap4_ngoi": {
+          "type": "choice",
+          "values": [
+            "f10.roof_tile",
+            "f10.fibro"
+          ],
+          "weights": [
+            0.85,
+            0.15
+          ]
+        },
+        "C_cap4_ton": {
+          "type": "choice",
+          "values": [
+            "f10.ton",
+            "f10.ton_blue",
+            "f10.ton_red",
+            "f10.ton_rust",
+            "f10.fibro"
+          ],
+          "weights": [
+            0.35,
+            0.2,
+            0.15,
+            0.2,
+            0.1
+          ]
+        },
+        "D_mai_bang": {
+          "type": "choice",
+          "values": [
+            "f11.roof_flat"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "E_ong_shop": {
+          "type": "choice",
+          "values": [
+            "f10.ton",
+            "f10.ton_rust",
+            "f10.ton_blue"
+          ],
+          "weights": [
+            0.5,
+            0.3,
+            0.2
+          ]
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": true
+    },
+    "verandah": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "bool",
+          "p": 1
+        },
+        "B_cap4_ngoi": {
+          "type": "bool",
+          "p": 0.45
+        },
+        "C_cap4_ton": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "D_mai_bang": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "E_ong_shop": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": true
+    },
+    "verandah.depth": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "range",
+          "min": 1.3,
+          "max": 1.9,
+          "q": 0.01
+        },
+        "B_cap4_ngoi": {
+          "type": "range",
+          "min": 1,
+          "max": 1.6,
+          "q": 0.01
+        },
+        "C_cap4_ton": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "D_mai_bang": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "E_ong_shop": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "verandah.columns": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "choice",
+          "values": [
+            "round_wood",
+            "square_brick",
+            "round_concrete"
+          ],
+          "weights": [
+            0.35,
+            0.4,
+            0.25
+          ]
+        },
+        "B_cap4_ngoi": {
+          "type": "choice",
+          "values": [
+            "square_brick",
+            "round_concrete",
+            "steel_pipe"
+          ],
+          "weights": [
+            0.5,
+            0.3,
+            0.2
+          ]
+        },
+        "C_cap4_ton": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "D_mai_bang": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "E_ong_shop": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "yard": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "bool",
+          "p": 0.95
+        },
+        "B_cap4_ngoi": {
+          "type": "bool",
+          "p": 0.8
+        },
+        "C_cap4_ton": {
+          "type": "bool",
+          "p": 0.6
+        },
+        "D_mai_bang": {
+          "type": "bool",
+          "p": 0.55
+        },
+        "E_ong_shop": {
+          "type": "bool",
+          "p": 0
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "yard.depth": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "range",
+          "min": 5,
+          "max": 10,
+          "q": 0.01
+        },
+        "B_cap4_ngoi": {
+          "type": "range",
+          "min": 3,
+          "max": 8,
+          "q": 0.01
+        },
+        "C_cap4_ton": {
+          "type": "range",
+          "min": 2,
+          "max": 6,
+          "q": 0.01
+        },
+        "D_mai_bang": {
+          "type": "range",
+          "min": 2,
+          "max": 6,
+          "q": 0.01
+        },
+        "E_ong_shop": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "yard.floor": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "choice",
+          "values": [
+            "f10.yard_terracotta",
+            "f10.yard_cement"
+          ],
+          "weights": [
+            0.55,
+            0.45
+          ]
+        },
+        "B_cap4_ngoi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "C_cap4_ton": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "D_mai_bang": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "E_ong_shop": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "plinth": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "range",
+          "min": 0.35,
+          "max": 0.6,
+          "q": 0.01
+        },
+        "B_cap4_ngoi": {
+          "type": "range",
+          "min": 0.3,
+          "max": 0.5,
+          "q": 0.01
+        },
+        "C_cap4_ton": {
+          "type": "range",
+          "min": 0.25,
+          "max": 0.6,
+          "q": 0.01
+        },
+        "D_mai_bang": {
+          "type": "range",
+          "min": 0.3,
+          "max": 0.6,
+          "q": 0.01
+        },
+        "E_ong_shop": {
+          "type": "range",
+          "min": 0.15,
+          "max": 0.35,
+          "q": 0.01
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "parapet": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "B_cap4_ngoi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "C_cap4_ton": {
+          "type": "bool",
+          "p": 0.75
+        },
+        "D_mai_bang": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "E_ong_shop": {
+          "type": "bool",
+          "p": 1
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "parapet.h": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "B_cap4_ngoi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "C_cap4_ton": {
+          "type": "range",
+          "min": 0.6,
+          "max": 1.6,
+          "q": 0.01
+        },
+        "D_mai_bang": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "E_ong_shop": {
+          "type": "range",
+          "min": 0.9,
+          "max": 1.8,
+          "q": 0.01
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "parapet.shape": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "B_cap4_ngoi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "C_cap4_ton": {
+          "type": "choice",
+          "values": [
+            "flat",
+            "stepped",
+            "pediment_tri",
+            "arched"
+          ],
+          "weights": [
+            0.45,
+            0.2,
+            0.2,
+            0.15
+          ]
+        },
+        "D_mai_bang": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "E_ong_shop": {
+          "type": "choice",
+          "values": [
+            "flat",
+            "stepped",
+            "sign_band"
+          ],
+          "weights": [
+            0.35,
+            0.15,
+            0.5
+          ]
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": true
+    },
+    "roof.slab": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "B_cap4_ngoi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "C_cap4_ton": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "D_mai_bang": {
+          "type": "choice",
+          "values": [
+            0.12
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "E_ong_shop": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "roof.parapet": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "B_cap4_ngoi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "C_cap4_ton": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "D_mai_bang": {
+          "type": "range",
+          "min": 0.5,
+          "max": 1,
+          "q": 0.01
+        },
+        "E_ong_shop": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "roofShed": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "B_cap4_ngoi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "C_cap4_ton": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "D_mai_bang": {
+          "type": "bool",
+          "p": 0.45
+        },
+        "E_ong_shop": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "roofShed.posts": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "B_cap4_ngoi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "C_cap4_ton": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "D_mai_bang": {
+          "type": "range",
+          "min": 2,
+          "max": 2.6,
+          "q": 0.01
+        },
+        "E_ong_shop": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "roofShed.cover": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "B_cap4_ngoi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "C_cap4_ton": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "D_mai_bang": {
+          "type": "range",
+          "min": 0.6,
+          "max": 1,
+          "q": 0.01
+        },
+        "E_ong_shop": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "roofShed.form": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "B_cap4_ngoi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "C_cap4_ton": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "D_mai_bang": {
+          "type": "choice",
+          "values": [
+            "mono",
+            "gable"
+          ],
+          "weights": [
+            0.6,
+            0.4
+          ]
+        },
+        "E_ong_shop": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "roofShed.mat": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "B_cap4_ngoi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "C_cap4_ton": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "D_mai_bang": {
+          "type": "choice",
+          "values": [
+            "f10.ton",
+            "f10.ton_blue",
+            "f10.ton_rust"
+          ],
+          "weights": [
+            0.5,
+            0.25,
+            0.25
+          ]
+        },
+        "E_ong_shop": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "stairHead": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "B_cap4_ngoi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "C_cap4_ton": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "D_mai_bang": {
+          "type": "bool",
+          "p": 0.35
+        },
+        "E_ong_shop": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "stairHead.w": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "B_cap4_ngoi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "C_cap4_ton": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "D_mai_bang": {
+          "type": "range",
+          "min": 2.4,
+          "max": 3.2,
+          "q": 0.01
+        },
+        "E_ong_shop": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "stairHead.d": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "B_cap4_ngoi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "C_cap4_ton": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "D_mai_bang": {
+          "type": "range",
+          "min": 3,
+          "max": 4.5,
+          "q": 0.01
+        },
+        "E_ong_shop": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "stairHead.h": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "B_cap4_ngoi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "C_cap4_ton": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "D_mai_bang": {
+          "type": "range",
+          "min": 2.6,
+          "max": 3,
+          "q": 0.01
+        },
+        "E_ong_shop": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "shopSlot": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "B_cap4_ngoi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "C_cap4_ton": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "D_mai_bang": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "E_ong_shop": {
+          "type": "bool",
+          "p": 0.85
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "base": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "B_cap4_ngoi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "C_cap4_ton": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "D_mai_bang": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "E_ong_shop": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            "B_cap4_ngoi",
+            "C_cap4_ton"
+          ],
+          "weights": [
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "sig": false
+    },
+    "ext.side": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "B_cap4_ngoi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "C_cap4_ton": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "D_mai_bang": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "E_ong_shop": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            "left",
+            "right",
+            "back"
+          ],
+          "weights": [
+            0.35,
+            0.35,
+            0.3
+          ]
+        }
+      },
+      "sig": false
+    },
+    "ext.w": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "B_cap4_ngoi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "C_cap4_ton": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "D_mai_bang": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "E_ong_shop": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "F_L_extension": {
+          "type": "range",
+          "min": 2.2,
+          "max": 4,
+          "q": 0.01
+        }
+      },
+      "sig": false
+    },
+    "ext.d": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "B_cap4_ngoi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "C_cap4_ton": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "D_mai_bang": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "E_ong_shop": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "F_L_extension": {
+          "type": "range",
+          "min": 3,
+          "max": 6,
+          "q": 0.01
+        }
+      },
+      "sig": false
+    },
+    "ext.roof": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "B_cap4_ngoi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "C_cap4_ton": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "D_mai_bang": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "E_ong_shop": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            "mono lean-to"
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "ext.mat": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "B_cap4_ngoi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "C_cap4_ton": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "D_mai_bang": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "E_ong_shop": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            "f10.ton_rust",
+            "f10.ton",
+            "f10.fibro"
+          ],
+          "weights": [
+            0.45,
+            0.35,
+            0.2
+          ]
+        }
+      },
+      "sig": false
+    },
+    "ext.wall": {
+      "type": "switch",
+      "key": "archetype",
+      "cases": {
+        "A_3gian": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "B_cap4_ngoi": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "C_cap4_ton": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "D_mai_bang": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "E_ong_shop": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "F_L_extension": {
+          "type": "choice",
+          "values": [
+            "f10.brick",
+            "f10.render"
+          ],
+          "weights": [
+            0.6,
+            0.4
+          ]
+        }
+      },
+      "sig": false
+    },
+    "eaveHeight": {
+      "type": "normal",
+      "mu": 3.2,
+      "sd": 0.2,
+      "min": 2.8,
+      "max": 3.7,
+      "q": 0.01,
+      "sig": false
+    },
+    "wallThickness": {
+      "type": "choice",
+      "values": [
+        0.22,
+        0.11
+      ],
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "sig": false
+    },
+    "wallFront": {
+      "type": "choice",
+      "values": [
+        "f10.limewash",
+        "f10.limewash_y",
+        "f10.limewash_b",
+        "f10.render",
+        "f10.ceramic",
+        "f10.brick"
+      ],
+      "weights": [
+        0.38,
+        0.14,
+        0.08,
+        0.14,
+        0.14,
+        0.12
+      ],
+      "sig": true
+    },
+    "wallSide": {
+      "type": "choice",
+      "values": [
+        "same",
+        "f10.render",
+        "f10.brick"
+      ],
+      "weights": [
+        0.45,
+        0.3,
+        0.25
+      ],
+      "sig": false
+    },
+    "paint": {
+      "type": "choice",
+      "values": [
+        "#E9D9A0",
+        "#DDBB72",
+        "#BFD6DE",
+        "#C7DDC4",
+        "#E8C6C0",
+        "#EEEBE2",
+        "#C9D59A",
+        "#EFE3C6",
+        "#D7C6E0"
+      ],
+      "weights": [
+        0.22,
+        0.1,
+        0.12,
+        0.1,
+        0.07,
+        0.15,
+        0.06,
+        0.13,
+        0.05
+      ],
+      "sig": true
+    },
+    "paintFade": {
+      "type": "range",
+      "min": 0,
+      "max": 0.35,
+      "q": 0.01,
+      "sig": false
+    },
+    "age": {
+      "type": "normal",
+      "mu": 0.55,
+      "sd": 0.2,
+      "min": 0.1,
+      "max": 1,
+      "q": 0.01,
+      "sig": false
+    },
+    "moss": {
+      "type": "range",
+      "min": 0,
+      "max": 1,
+      "q": 0.01,
+      "sig": false
+    },
+    "dampBand": {
+      "type": "range",
+      "min": 0.2,
+      "max": 0.9,
+      "q": 0.01,
+      "sig": false
+    },
+    "door": {
+      "type": "choice",
+      "values": [
+        "fold_green",
+        "fold_brown",
+        "steel_blue",
+        "steel_grille",
+        "roller",
+        "plank"
+      ],
+      "weights": [
+        0.18,
+        0.18,
+        0.2,
+        0.2,
+        0.14,
+        0.1
+      ],
+      "sig": true
+    },
+    "window": {
+      "type": "choice",
+      "values": [
+        "louvre_green",
+        "louvre_blue",
+        "bars_casement",
+        "grille_glass",
+        "alu_slide",
+        "casement_panes"
+      ],
+      "weights": [
+        0.17,
+        0.12,
+        0.2,
+        0.2,
+        0.18,
+        0.13
+      ],
+      "sig": true
+    },
+    "windowsPerBay": {
+      "type": "choice",
+      "values": [
+        0,
+        1,
+        2
+      ],
+      "weights": [
+        0.25,
+        0.6,
+        0.15
+      ],
+      "sig": false
+    },
+    "sillHeight": {
+      "type": "range",
+      "min": 0.8,
+      "max": 1.1,
+      "q": 0.01,
+      "sig": false
+    },
+    "ventBlocks": {
+      "type": "bool",
+      "p": 0.35,
+      "sig": false
+    },
+    "fence": {
+      "type": "choice",
+      "values": [
+        "none",
+        "gate_green",
+        "gate_bars",
+        "gate_slide",
+        "low_wall_breeze",
+        "wall_glass",
+        "bamboo",
+        "hedge"
+      ],
+      "weights": [
+        0.15,
+        0.17,
+        0.15,
+        0.1,
+        0.15,
+        0.1,
+        0.06,
+        0.12
+      ],
+      "sig": true
+    },
+    "fenceHeight": {
+      "type": "range",
+      "min": 1.1,
+      "max": 2,
+      "q": 0.01,
+      "sig": false
+    },
+    "roofTintTon": {
+      "type": "choice",
+      "values": [
+        "#3E6FA8",
+        "#A8443A",
+        "#3F7A5A",
+        "#8A9096",
+        "#B8643F",
+        "#5C6E8A"
+      ],
+      "weights": [
+        0.3,
+        0.25,
+        0.15,
+        0.12,
+        0.1,
+        0.08
+      ],
+      "sig": true
+    },
+    "yardClutter.water_jar": {
+      "type": "bool",
+      "p": 0.4,
+      "sig": false
+    },
+    "yardClutter.clothes_rack": {
+      "type": "bool",
+      "p": 0.55,
+      "sig": false
+    },
+    "yardClutter.moto_shed": {
+      "type": "bool",
+      "p": 0.35,
+      "sig": false
+    },
+    "yardClutter.pots": {
+      "type": "bool",
+      "p": 0.6,
+      "sig": false
+    },
+    "yardClutter.firewood": {
+      "type": "bool",
+      "p": 0.12,
+      "sig": false
+    },
+    "yardClutter.well": {
+      "type": "bool",
+      "p": 0.08,
+      "sig": false
+    },
+    "yardClutter.chicken_coop": {
+      "type": "bool",
+      "p": 0.1,
+      "sig": false
+    },
+    "yardClutter.banana_clump": {
+      "type": "bool",
+      "p": 0.45,
+      "sig": false
+    },
+    "yardClutter.areca_palm": {
+      "type": "bool",
+      "p": 0.25,
+      "sig": false
+    },
+    "roofClutter.inox_tank_v": {
+      "type": "bool",
+      "p": 0.35,
+      "sig": true
+    },
+    "roofClutter.plastic_tank": {
+      "type": "bool",
+      "p": 0.12,
+      "sig": true
+    },
+    "roofClutter.solar_heater": {
+      "type": "bool",
+      "p": 0.18,
+      "sig": true
+    },
+    "roofClutter.antenna_yagi": {
+      "type": "bool",
+      "p": 0.22,
+      "sig": true
+    },
+    "roofClutter.sat_dish": {
+      "type": "bool",
+      "p": 0.15,
+      "sig": true
+    },
+    "roofClutter.pots": {
+      "type": "bool",
+      "p": 0.2,
+      "sig": true
+    },
+    "nightOccupancy": {
+      "type": "range",
+      "min": 0.5,
+      "max": 0.95,
+      "q": 0.01,
+      "sig": false
+    }
+  },
+  "sigKeys": [
+    "archetype",
+    "frontage",
+    "roof.form",
+    "roof.mat",
+    "roofTintTon",
+    "parapet.shape",
+    "wallFront",
+    "paint",
+    "door",
+    "window",
+    "fence",
+    "verandah",
+    "roofClutter.inox_tank_v",
+    "roofClutter.plastic_tank",
+    "roofClutter.solar_heater",
+    "roofClutter.antenna_yagi",
+    "roofClutter.sat_dish",
+    "roofClutter.pots"
+  ],
+  "neighbour": {
+    "keys": [
+      "archetype",
+      "frontage",
+      "roof.form",
+      "roof.mat",
+      "roofTintTon",
+      "parapet.shape",
+      "wallFront",
+      "paint",
+      "door",
+      "window",
+      "fence",
+      "verandah",
+      "roofClutter.inox_tank_v",
+      "roofClutter.plastic_tank",
+      "roofClutter.solar_heater",
+      "roofClutter.antenna_yagi",
+      "roofClutter.sat_dish",
+      "roofClutter.pots"
+    ],
+    "minDistance": 1,
+    "tries": 8,
+    "force": [
+      "paint"
+    ]
+  },
+  "typingHints": {
+    "footprintRule": "XB1: untagged Overture with area ≤ 180 m² AND (ring B OR landuse residential-village) OR tag building=house|bungalow|hut|detached with levels ≤ 1; area ≤ 40 m² → extension/shed sub-kit"
+  },
+  "unmapped": [],
+  "paramSources": {
+    "context": "contextWeights",
+    "archetype": "archetypes",
+    "frontage": {
+      "A_3gian": "archetypes.A_3gian.frontage",
+      "B_cap4_ngoi": "archetypes.B_cap4_ngoi.frontage",
+      "C_cap4_ton": "archetypes.C_cap4_ton.frontage",
+      "D_mai_bang": "archetypes.D_mai_bang.frontage",
+      "E_ong_shop": "archetypes.E_ong_shop.frontage",
+      "F_L_extension": null
+    },
+    "depth": {
+      "A_3gian": "archetypes.A_3gian.depth",
+      "B_cap4_ngoi": "archetypes.B_cap4_ngoi.depth",
+      "C_cap4_ton": "archetypes.C_cap4_ton.depth",
+      "D_mai_bang": "archetypes.D_mai_bang.depth",
+      "E_ong_shop": "archetypes.E_ong_shop.depth",
+      "F_L_extension": null
+    },
+    "bays": {
+      "A_3gian": "archetypes.A_3gian.bays",
+      "B_cap4_ngoi": "archetypes.B_cap4_ngoi.bays",
+      "C_cap4_ton": "archetypes.C_cap4_ton.bays",
+      "D_mai_bang": "archetypes.D_mai_bang.bays",
+      "E_ong_shop": "archetypes.E_ong_shop.bays",
+      "F_L_extension": null
+    },
+    "bayWidth": {
+      "A_3gian": "archetypes.A_3gian.bayWidth",
+      "B_cap4_ngoi": null,
+      "C_cap4_ton": null,
+      "D_mai_bang": null,
+      "E_ong_shop": null,
+      "F_L_extension": null
+    },
+    "roof.form": {
+      "A_3gian": "archetypes.A_3gian.roof.form",
+      "B_cap4_ngoi": "archetypes.B_cap4_ngoi.roof.form",
+      "C_cap4_ton": "archetypes.C_cap4_ton.roof.form",
+      "D_mai_bang": "archetypes.D_mai_bang.roof.form",
+      "E_ong_shop": "archetypes.E_ong_shop.roof.form",
+      "F_L_extension": null
+    },
+    "roof.pitch": {
+      "A_3gian": "archetypes.A_3gian.roof.pitch",
+      "B_cap4_ngoi": "archetypes.B_cap4_ngoi.roof.pitch",
+      "C_cap4_ton": "archetypes.C_cap4_ton.roof.pitch",
+      "D_mai_bang": null,
+      "E_ong_shop": "archetypes.E_ong_shop.roof.pitch",
+      "F_L_extension": null
+    },
+    "roof.mat": {
+      "A_3gian": "archetypes.A_3gian.roof.mat",
+      "B_cap4_ngoi": "archetypes.B_cap4_ngoi.roof.mat",
+      "C_cap4_ton": "archetypes.C_cap4_ton.roof.mat",
+      "D_mai_bang": "archetypes.D_mai_bang.roof.mat",
+      "E_ong_shop": "archetypes.E_ong_shop.roof.mat",
+      "F_L_extension": null
+    },
+    "verandah": {
+      "A_3gian": "archetypes.A_3gian.verandah",
+      "B_cap4_ngoi": "archetypes.B_cap4_ngoi.verandah",
+      "C_cap4_ton": null,
+      "D_mai_bang": null,
+      "E_ong_shop": null,
+      "F_L_extension": null
+    },
+    "verandah.depth": {
+      "A_3gian": "archetypes.A_3gian.verandah.depth",
+      "B_cap4_ngoi": "archetypes.B_cap4_ngoi.verandah.depth",
+      "C_cap4_ton": null,
+      "D_mai_bang": null,
+      "E_ong_shop": null,
+      "F_L_extension": null
+    },
+    "verandah.columns": {
+      "A_3gian": "archetypes.A_3gian.verandah.columns",
+      "B_cap4_ngoi": "archetypes.B_cap4_ngoi.verandah.columns",
+      "C_cap4_ton": null,
+      "D_mai_bang": null,
+      "E_ong_shop": null,
+      "F_L_extension": null
+    },
+    "yard": {
+      "A_3gian": "archetypes.A_3gian.yard",
+      "B_cap4_ngoi": "archetypes.B_cap4_ngoi.yard",
+      "C_cap4_ton": "archetypes.C_cap4_ton.yard",
+      "D_mai_bang": "archetypes.D_mai_bang.yard",
+      "E_ong_shop": "archetypes.E_ong_shop.yard",
+      "F_L_extension": null
+    },
+    "yard.depth": {
+      "A_3gian": "archetypes.A_3gian.yard.depth",
+      "B_cap4_ngoi": "archetypes.B_cap4_ngoi.yard.depth",
+      "C_cap4_ton": "archetypes.C_cap4_ton.yard.depth",
+      "D_mai_bang": "archetypes.D_mai_bang.yard.depth",
+      "E_ong_shop": null,
+      "F_L_extension": null
+    },
+    "yard.floor": {
+      "A_3gian": "archetypes.A_3gian.yard.floor",
+      "B_cap4_ngoi": null,
+      "C_cap4_ton": null,
+      "D_mai_bang": null,
+      "E_ong_shop": null,
+      "F_L_extension": null
+    },
+    "plinth": {
+      "A_3gian": "archetypes.A_3gian.plinth",
+      "B_cap4_ngoi": "archetypes.B_cap4_ngoi.plinth",
+      "C_cap4_ton": "archetypes.C_cap4_ton.plinth",
+      "D_mai_bang": "archetypes.D_mai_bang.plinth",
+      "E_ong_shop": "archetypes.E_ong_shop.plinth",
+      "F_L_extension": null
+    },
+    "parapet": {
+      "A_3gian": null,
+      "B_cap4_ngoi": null,
+      "C_cap4_ton": "archetypes.C_cap4_ton.parapet",
+      "D_mai_bang": null,
+      "E_ong_shop": "archetypes.E_ong_shop.parapet",
+      "F_L_extension": null
+    },
+    "parapet.h": {
+      "A_3gian": null,
+      "B_cap4_ngoi": null,
+      "C_cap4_ton": "archetypes.C_cap4_ton.parapet.h",
+      "D_mai_bang": null,
+      "E_ong_shop": "archetypes.E_ong_shop.parapet.h",
+      "F_L_extension": null
+    },
+    "parapet.shape": {
+      "A_3gian": null,
+      "B_cap4_ngoi": null,
+      "C_cap4_ton": "archetypes.C_cap4_ton.parapet.shape",
+      "D_mai_bang": null,
+      "E_ong_shop": "archetypes.E_ong_shop.parapet.shape",
+      "F_L_extension": null
+    },
+    "roof.slab": {
+      "A_3gian": null,
+      "B_cap4_ngoi": null,
+      "C_cap4_ton": null,
+      "D_mai_bang": "archetypes.D_mai_bang.roof.slab",
+      "E_ong_shop": null,
+      "F_L_extension": null
+    },
+    "roof.parapet": {
+      "A_3gian": null,
+      "B_cap4_ngoi": null,
+      "C_cap4_ton": null,
+      "D_mai_bang": "archetypes.D_mai_bang.roof.parapet",
+      "E_ong_shop": null,
+      "F_L_extension": null
+    },
+    "roofShed": {
+      "A_3gian": null,
+      "B_cap4_ngoi": null,
+      "C_cap4_ton": null,
+      "D_mai_bang": "archetypes.D_mai_bang.roofShed",
+      "E_ong_shop": null,
+      "F_L_extension": null
+    },
+    "roofShed.posts": {
+      "A_3gian": null,
+      "B_cap4_ngoi": null,
+      "C_cap4_ton": null,
+      "D_mai_bang": "archetypes.D_mai_bang.roofShed.posts",
+      "E_ong_shop": null,
+      "F_L_extension": null
+    },
+    "roofShed.cover": {
+      "A_3gian": null,
+      "B_cap4_ngoi": null,
+      "C_cap4_ton": null,
+      "D_mai_bang": "archetypes.D_mai_bang.roofShed.cover",
+      "E_ong_shop": null,
+      "F_L_extension": null
+    },
+    "roofShed.form": {
+      "A_3gian": null,
+      "B_cap4_ngoi": null,
+      "C_cap4_ton": null,
+      "D_mai_bang": "archetypes.D_mai_bang.roofShed.form",
+      "E_ong_shop": null,
+      "F_L_extension": null
+    },
+    "roofShed.mat": {
+      "A_3gian": null,
+      "B_cap4_ngoi": null,
+      "C_cap4_ton": null,
+      "D_mai_bang": "archetypes.D_mai_bang.roofShed.mat",
+      "E_ong_shop": null,
+      "F_L_extension": null
+    },
+    "stairHead": {
+      "A_3gian": null,
+      "B_cap4_ngoi": null,
+      "C_cap4_ton": null,
+      "D_mai_bang": "archetypes.D_mai_bang.stairHead",
+      "E_ong_shop": null,
+      "F_L_extension": null
+    },
+    "stairHead.w": {
+      "A_3gian": null,
+      "B_cap4_ngoi": null,
+      "C_cap4_ton": null,
+      "D_mai_bang": "archetypes.D_mai_bang.stairHead.w",
+      "E_ong_shop": null,
+      "F_L_extension": null
+    },
+    "stairHead.d": {
+      "A_3gian": null,
+      "B_cap4_ngoi": null,
+      "C_cap4_ton": null,
+      "D_mai_bang": "archetypes.D_mai_bang.stairHead.d",
+      "E_ong_shop": null,
+      "F_L_extension": null
+    },
+    "stairHead.h": {
+      "A_3gian": null,
+      "B_cap4_ngoi": null,
+      "C_cap4_ton": null,
+      "D_mai_bang": "archetypes.D_mai_bang.stairHead.h",
+      "E_ong_shop": null,
+      "F_L_extension": null
+    },
+    "shopSlot": {
+      "A_3gian": null,
+      "B_cap4_ngoi": null,
+      "C_cap4_ton": null,
+      "D_mai_bang": null,
+      "E_ong_shop": "archetypes.E_ong_shop.shopSlot",
+      "F_L_extension": null
+    },
+    "base": {
+      "A_3gian": null,
+      "B_cap4_ngoi": null,
+      "C_cap4_ton": null,
+      "D_mai_bang": null,
+      "E_ong_shop": null,
+      "F_L_extension": "archetypes.F_L_extension.base"
+    },
+    "ext.side": {
+      "A_3gian": null,
+      "B_cap4_ngoi": null,
+      "C_cap4_ton": null,
+      "D_mai_bang": null,
+      "E_ong_shop": null,
+      "F_L_extension": "archetypes.F_L_extension.ext.side"
+    },
+    "ext.w": {
+      "A_3gian": null,
+      "B_cap4_ngoi": null,
+      "C_cap4_ton": null,
+      "D_mai_bang": null,
+      "E_ong_shop": null,
+      "F_L_extension": "archetypes.F_L_extension.ext.w"
+    },
+    "ext.d": {
+      "A_3gian": null,
+      "B_cap4_ngoi": null,
+      "C_cap4_ton": null,
+      "D_mai_bang": null,
+      "E_ong_shop": null,
+      "F_L_extension": "archetypes.F_L_extension.ext.d"
+    },
+    "ext.roof": {
+      "A_3gian": null,
+      "B_cap4_ngoi": null,
+      "C_cap4_ton": null,
+      "D_mai_bang": null,
+      "E_ong_shop": null,
+      "F_L_extension": "archetypes.F_L_extension.ext.roof"
+    },
+    "ext.mat": {
+      "A_3gian": null,
+      "B_cap4_ngoi": null,
+      "C_cap4_ton": null,
+      "D_mai_bang": null,
+      "E_ong_shop": null,
+      "F_L_extension": "archetypes.F_L_extension.ext.mat"
+    },
+    "ext.wall": {
+      "A_3gian": null,
+      "B_cap4_ngoi": null,
+      "C_cap4_ton": null,
+      "D_mai_bang": null,
+      "E_ong_shop": null,
+      "F_L_extension": "archetypes.F_L_extension.ext.wall"
+    },
+    "eaveHeight": "params.eaveHeight",
+    "wallThickness": "params.wallThickness",
+    "wallFront": "params.wallFront",
+    "wallSide": "params.wallSide",
+    "paint": "params.paint",
+    "paintFade": "params.paintFade",
+    "age": "params.age",
+    "moss": "params.moss",
+    "dampBand": "params.dampBand",
+    "door": "params.door",
+    "window": "params.window",
+    "windowsPerBay": "params.windowsPerBay",
+    "sillHeight": "params.sillHeight",
+    "ventBlocks": "params.ventBlocks",
+    "fence": "params.fence",
+    "fenceHeight": "params.fenceHeight",
+    "roofTintTon": "params.roofTintTon",
+    "yardClutter.water_jar": "params.yardClutter.items.water_jar",
+    "yardClutter.clothes_rack": "params.yardClutter.items.clothes_rack",
+    "yardClutter.moto_shed": "params.yardClutter.items.moto_shed",
+    "yardClutter.pots": "params.yardClutter.items.pots",
+    "yardClutter.firewood": "params.yardClutter.items.firewood",
+    "yardClutter.well": "params.yardClutter.items.well",
+    "yardClutter.chicken_coop": "params.yardClutter.items.chicken_coop",
+    "yardClutter.banana_clump": "params.yardClutter.items.banana_clump",
+    "yardClutter.areca_palm": "params.yardClutter.items.areca_palm",
+    "roofClutter.inox_tank_v": "params.roofClutter.items.inox_tank_v",
+    "roofClutter.plastic_tank": "params.roofClutter.items.plastic_tank",
+    "roofClutter.solar_heater": "params.roofClutter.items.solar_heater",
+    "roofClutter.antenna_yagi": "params.roofClutter.items.antenna_yagi",
+    "roofClutter.sat_dish": "params.roofClutter.items.sat_dish",
+    "roofClutter.pots": "params.roofClutter.items.pots",
+    "nightOccupancy": "params.nightOccupancy"
+  },
+  "declaredAliases": {},
+  "signatureSources": {
+    "archetype": "archetype",
+    "frontage": "frontage(0.5 m bins)",
+    "roof.form": "roof.form",
+    "roof.mat": "roof.mat",
+    "roofTintTon": "roofTintTon",
+    "parapet.shape": "parapet.shape",
+    "wallFront": "wallFront",
+    "paint": "paint",
+    "door": "door",
+    "window": "window",
+    "fence": "fence",
+    "verandah": "verandah",
+    "roofClutter.inox_tank_v": "roofClutter set",
+    "roofClutter.plastic_tank": "roofClutter set",
+    "roofClutter.solar_heater": "roofClutter set",
+    "roofClutter.antenna_yagi": "roofClutter set",
+    "roofClutter.sat_dish": "roofClutter set",
+    "roofClutter.pots": "roofClutter set"
+  }
+}

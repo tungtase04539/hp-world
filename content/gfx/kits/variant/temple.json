@@ -1,0 +1,1429 @@
+{
+  "schema": "hp.gfx.kitvariant/1",
+  "family": "temple",
+  "familyNo": 9,
+  "source": {
+    "file": "temple.json",
+    "sha256": "f71847b152b35a1112fa79aeeacdf6ee6a977eff0d45a9b1b3713ec6f9288944"
+  },
+  "generated": true,
+  "rngMode": "salted",
+  "params": {
+    "ring": {
+      "type": "choice",
+      "values": [
+        "core"
+      ],
+      "weights": [
+        1
+      ],
+      "ctxOnly": true,
+      "default": "core",
+      "sig": false
+    },
+    "style": {
+      "type": "choice",
+      "values": [
+        "mieu",
+        "dinh",
+        "chua",
+        "modern"
+      ],
+      "weights": [
+        0.4,
+        0.15,
+        0.3,
+        0.15
+      ],
+      "weightsKey": "ring",
+      "weightsBy": {
+        "core": [
+          0.4,
+          0.15,
+          0.3,
+          0.15
+        ],
+        "ringA": [
+          0.35,
+          0.25,
+          0.3,
+          0.1
+        ],
+        "ringB": [
+          0.25,
+          0.4,
+          0.3,
+          0.05
+        ]
+      },
+      "sig": true
+    },
+    "hall.bays": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "mieu": {
+          "type": "choice",
+          "values": [
+            1,
+            3
+          ],
+          "weights": [
+            0.7,
+            0.3
+          ]
+        },
+        "dinh": {
+          "type": "choice",
+          "values": [
+            3,
+            5
+          ],
+          "weights": [
+            0.55,
+            0.45
+          ]
+        },
+        "chua": {
+          "type": "choice",
+          "values": [
+            3,
+            5
+          ],
+          "weights": [
+            0.6,
+            0.4
+          ]
+        },
+        "modern": {
+          "type": "choice",
+          "values": [
+            3,
+            5
+          ],
+          "weights": [
+            0.4,
+            0.6
+          ]
+        }
+      },
+      "sig": true
+    },
+    "hall.bayW": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "mieu": {
+          "type": "range",
+          "min": 2.4,
+          "max": 3.2,
+          "q": 0.1
+        },
+        "dinh": {
+          "type": "range",
+          "min": 2.9,
+          "max": 3.6,
+          "q": 0.1
+        },
+        "chua": {
+          "type": "range",
+          "min": 3,
+          "max": 3.6,
+          "q": 0.1
+        },
+        "modern": {
+          "type": "range",
+          "min": 3.3,
+          "max": 4.2,
+          "q": 0.1
+        }
+      },
+      "sig": false
+    },
+    "hall.depth": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "mieu": {
+          "type": "range",
+          "min": 3,
+          "max": 5,
+          "q": 0.2
+        },
+        "dinh": {
+          "type": "range",
+          "min": 7.5,
+          "max": 11,
+          "q": 0.5
+        },
+        "chua": {
+          "type": "range",
+          "min": 8,
+          "max": 12,
+          "q": 0.5
+        },
+        "modern": {
+          "type": "range",
+          "min": 10,
+          "max": 16,
+          "q": 0.5
+        }
+      },
+      "sig": false
+    },
+    "hall.colH": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "mieu": {
+          "type": "range",
+          "min": 2.4,
+          "max": 3,
+          "q": 0.1
+        },
+        "dinh": {
+          "type": "range",
+          "min": 3,
+          "max": 3.8,
+          "q": 0.1
+        },
+        "chua": {
+          "type": "range",
+          "min": 3,
+          "max": 3.6,
+          "q": 0.1
+        },
+        "modern": {
+          "type": "range",
+          "min": 3.6,
+          "max": 4.8,
+          "q": 0.1
+        }
+      },
+      "sig": false
+    },
+    "roof": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "mieu": {
+          "type": "choice",
+          "values": [
+            "single",
+            "double"
+          ],
+          "weights": [
+            0.85,
+            0.15
+          ]
+        },
+        "dinh": {
+          "type": "choice",
+          "values": [
+            "single",
+            "double"
+          ],
+          "weights": [
+            0.8,
+            0.2
+          ]
+        },
+        "chua": {
+          "type": "choice",
+          "values": [
+            "single",
+            "double"
+          ],
+          "weights": [
+            0.45,
+            0.55
+          ]
+        },
+        "modern": {
+          "type": "choice",
+          "values": [
+            "double",
+            "triple"
+          ],
+          "weights": [
+            0.7,
+            0.3
+          ]
+        }
+      },
+      "sig": true
+    },
+    "wall": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "mieu": {
+          "type": "choice",
+          "values": [
+            "tmp.wall.white",
+            "tmp.wall.yellow",
+            "tmp.wall.brick"
+          ],
+          "weights": [
+            0.5,
+            0.35,
+            0.15
+          ]
+        },
+        "dinh": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "chua": {
+          "type": "choice",
+          "values": [
+            "tmp.wall.yellow",
+            "tmp.wall.white",
+            "tmp.wall.brick"
+          ],
+          "weights": [
+            0.65,
+            0.2,
+            0.15
+          ]
+        },
+        "modern": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": true
+    },
+    "yard": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "mieu": {
+          "type": "range",
+          "min": 2,
+          "max": 6,
+          "q": 0.5
+        },
+        "dinh": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "chua": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "modern": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "tree": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "mieu": {
+          "type": "bool",
+          "p": 0.75
+        },
+        "dinh": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "chua": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "modern": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "tree.kind": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "mieu": {
+          "type": "choice",
+          "values": [
+            "banyan",
+            "frangipani",
+            "bodhi"
+          ],
+          "weights": [
+            0.5,
+            0.3,
+            0.2
+          ]
+        },
+        "dinh": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "chua": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "modern": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "hall.colR": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "mieu": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "dinh": {
+          "type": "range",
+          "min": 0.18,
+          "max": 0.26,
+          "q": 0.01
+        },
+        "chua": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "modern": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "plan": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "mieu": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "dinh": {
+          "type": "choice",
+          "values": [
+            "nhat",
+            "dinh",
+            "cong"
+          ],
+          "weights": [
+            0.45,
+            0.4,
+            0.15
+          ]
+        },
+        "chua": {
+          "type": "choice",
+          "values": [
+            "dinh",
+            "cong",
+            "nhat"
+          ],
+          "weights": [
+            0.55,
+            0.25,
+            0.2
+          ]
+        },
+        "modern": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": true
+    },
+    "front": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "mieu": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "dinh": {
+          "type": "choice",
+          "values": [
+            "open_columns",
+            "panel_doors",
+            "low_wall_lattice"
+          ],
+          "weights": [
+            0.35,
+            0.5,
+            0.15
+          ]
+        },
+        "chua": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "modern": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "gate": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "mieu": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "dinh": {
+          "type": "choice",
+          "values": [
+            "nghimon2",
+            "nghimon4",
+            "none"
+          ],
+          "weights": [
+            0.45,
+            0.35,
+            0.2
+          ]
+        },
+        "chua": {
+          "type": "choice",
+          "values": [
+            "tamquan",
+            "nghimon2",
+            "none"
+          ],
+          "weights": [
+            0.65,
+            0.25,
+            0.1
+          ]
+        },
+        "modern": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": true
+    },
+    "pond": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "mieu": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "dinh": {
+          "type": "bool",
+          "p": 0.45
+        },
+        "chua": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "modern": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "stupas": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "mieu": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "dinh": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "chua": {
+          "type": "choice",
+          "values": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "weights": [
+            0.25,
+            0.3,
+            0.25,
+            0.2
+          ]
+        },
+        "modern": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": true
+    },
+    "bell": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "mieu": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "dinh": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "chua": {
+          "type": "bool",
+          "p": 0.45
+        },
+        "modern": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "garden": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "mieu": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "dinh": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "chua": {
+          "type": "bool",
+          "p": 0.6
+        },
+        "modern": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "sig": false
+    },
+    "floors": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "mieu": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "dinh": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "chua": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "modern": {
+          "type": "choice",
+          "values": [
+            1,
+            2
+          ],
+          "weights": [
+            0.6,
+            0.4
+          ]
+        }
+      },
+      "sig": false
+    },
+    "roofToken": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "mieu": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "dinh": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "chua": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "modern": {
+          "type": "choice",
+          "values": [
+            "tmp.roof.glazed_green",
+            "tmp.roof.glazed_yellow",
+            "tmp.roof.scale"
+          ],
+          "weights": [
+            0.45,
+            0.3,
+            0.25
+          ]
+        }
+      },
+      "sig": true
+    },
+    "column": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "mieu": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "dinh": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "chua": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "modern": {
+          "type": "choice",
+          "values": [
+            "tmp.concrete.red",
+            "tmp.wood.lacquer"
+          ],
+          "weights": [
+            0.7,
+            0.3
+          ]
+        }
+      },
+      "sig": false
+    },
+    "statue": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "mieu": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "dinh": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "chua": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "modern": {
+          "type": "bool",
+          "p": 0.5
+        }
+      },
+      "sig": false
+    },
+    "lanterns": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "mieu": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "dinh": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "chua": {
+          "type": "choice",
+          "values": [
+            null
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "modern": {
+          "type": "bool",
+          "p": 0.85
+        }
+      },
+      "sig": false
+    },
+    "over": {
+      "type": "range",
+      "min": 0.8,
+      "max": 1.4,
+      "q": 0.1,
+      "sig": false
+    },
+    "lift.mieu": {
+      "type": "range",
+      "min": 0.4,
+      "max": 0.7,
+      "q": 0.01,
+      "sig": false
+    },
+    "lift.dinh": {
+      "type": "range",
+      "min": 0.7,
+      "max": 1.2,
+      "q": 0.01,
+      "sig": false
+    },
+    "lift.chua": {
+      "type": "range",
+      "min": 0.6,
+      "max": 1,
+      "q": 0.01,
+      "sig": false
+    },
+    "lift.modern": {
+      "type": "range",
+      "min": 0.9,
+      "max": 1.4,
+      "q": 0.01,
+      "sig": false
+    },
+    "flare": {
+      "type": "range",
+      "min": 0.4,
+      "max": 0.8,
+      "q": 0.01,
+      "sigBucket": 0.1,
+      "sig": true
+    },
+    "sag": {
+      "type": "range",
+      "min": 0.1,
+      "max": 0.25,
+      "q": 0.01,
+      "sig": false
+    },
+    "ridgeK": {
+      "type": "range",
+      "min": 0.35,
+      "max": 0.6,
+      "q": 0.01,
+      "sig": false
+    },
+    "token": {
+      "type": "choice",
+      "values": [
+        "tmp.roof.muihai",
+        "tmp.roof.scale",
+        "tmp.roof.glazed_green",
+        "tmp.roof.glazed_yellow"
+      ],
+      "weights": [
+        0.55,
+        0.3,
+        0.1,
+        0.05
+      ],
+      "sig": true
+    },
+    "ridge.ornament": {
+      "type": "choice",
+      "values": [
+        "pearl",
+        "lotus",
+        "gourd",
+        "none"
+      ],
+      "weights": [
+        0.4,
+        0.2,
+        0.15,
+        0.25
+      ],
+      "sig": false
+    },
+    "ridge.ends": {
+      "type": "choice",
+      "values": [
+        "curl_leaf",
+        "fishtail",
+        "plain"
+      ],
+      "weights": [
+        0.45,
+        0.25,
+        0.3
+      ],
+      "sig": false
+    },
+    "ridge.corner": {
+      "type": "choice",
+      "values": [
+        "leaf_curl",
+        "tall_curl",
+        "plain"
+      ],
+      "weights": [
+        0.55,
+        0.3,
+        0.15
+      ],
+      "sig": false
+    },
+    "age": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "mieu": {
+          "type": "normal",
+          "mu": 0.7,
+          "sd": 0.2,
+          "min": 0.2,
+          "max": 1,
+          "q": 0.01
+        },
+        "dinh": {
+          "type": "normal",
+          "mu": 0.75,
+          "sd": 0.2,
+          "min": 0.25,
+          "max": 1,
+          "q": 0.01
+        },
+        "chua": {
+          "type": "normal",
+          "mu": 0.65,
+          "sd": 0.2,
+          "min": 0.15000000000000002,
+          "max": 1,
+          "q": 0.01
+        },
+        "modern": {
+          "type": "normal",
+          "mu": 0.14999999999999997,
+          "sd": 0.2,
+          "min": 0,
+          "max": 0.53,
+          "q": 0.01
+        }
+      },
+      "sigBucket": 0.2,
+      "sig": true
+    },
+    "lift": {
+      "type": "switch",
+      "key": "style",
+      "cases": {
+        "mieu": {
+          "type": "range",
+          "min": 0.4,
+          "max": 0.7,
+          "q": 0.01
+        },
+        "dinh": {
+          "type": "range",
+          "min": 0.7,
+          "max": 1.2,
+          "q": 0.01
+        },
+        "chua": {
+          "type": "range",
+          "min": 0.6,
+          "max": 1,
+          "q": 0.01
+        },
+        "modern": {
+          "type": "range",
+          "min": 0.9,
+          "max": 1.4,
+          "q": 0.01
+        }
+      },
+      "sigBucket": 0.1,
+      "sig": true
+    },
+    "axisSkewOn": {
+      "type": "bool",
+      "p": 0.1,
+      "when": {
+        "style": [
+          "chua",
+          "dinh"
+        ]
+      },
+      "sig": false
+    },
+    "axisSkew": {
+      "type": "range",
+      "min": 3,
+      "max": 12,
+      "q": 0.1,
+      "when": {
+        "axisSkewOn": true
+      },
+      "sig": true
+    }
+  },
+  "sigKeys": [
+    "style",
+    "plan",
+    "hall.bays",
+    "roof",
+    "roofToken",
+    "token",
+    "lift",
+    "flare",
+    "gate",
+    "stupas",
+    "wall",
+    "axisSkew",
+    "age"
+  ],
+  "neighbour": {
+    "keys": [
+      "style",
+      "plan",
+      "hall.bays",
+      "roof",
+      "roofToken",
+      "token",
+      "lift",
+      "flare",
+      "gate",
+      "stupas",
+      "wall",
+      "axisSkew",
+      "age"
+    ],
+    "minDistance": 1,
+    "tries": 12,
+    "force": []
+  },
+  "typingHints": {
+    "typing": {
+      "osm": {
+        "amenity=place_of_worship + religion=buddhist": "chua",
+        "historic=temple|building=shrine": "mieu",
+        "name prefix Đình": "dinh",
+        "name prefix Đền|Miếu|Phủ": "mieu (or dinh if area ≥ 150 m²)"
+      },
+      "rb": "none in core except via OSM tags; ring B villages: 1 dinh per village centre (XD7)",
+      "excluded": "all js/lm/* registry footprints (chuahang, dinhhk, dentamky, dennghe, …) — generic kit is never placed there"
+    }
+  },
+  "unmapped": [],
+  "paramSources": {
+    "ring": "styles.*.share",
+    "style": "styles",
+    "hall.bays": {
+      "mieu": "styles.mieu.hall.bays",
+      "dinh": "styles.dinh.hall.bays",
+      "chua": "styles.chua.hall.bays",
+      "modern": "styles.modern.hall.bays"
+    },
+    "hall.bayW": {
+      "mieu": "styles.mieu.hall.bayW",
+      "dinh": "styles.dinh.hall.bayW",
+      "chua": "styles.chua.hall.bayW",
+      "modern": "styles.modern.hall.bayW"
+    },
+    "hall.depth": {
+      "mieu": "styles.mieu.hall.depth",
+      "dinh": "styles.dinh.hall.depth",
+      "chua": "styles.chua.hall.depth",
+      "modern": "styles.modern.hall.depth"
+    },
+    "hall.colH": {
+      "mieu": "styles.mieu.hall.colH",
+      "dinh": "styles.dinh.hall.colH",
+      "chua": "styles.chua.hall.colH",
+      "modern": "styles.modern.hall.colH"
+    },
+    "roof": {
+      "mieu": "styles.mieu.roof",
+      "dinh": "styles.dinh.roof",
+      "chua": "styles.chua.roof",
+      "modern": "styles.modern.roof"
+    },
+    "wall": {
+      "mieu": "styles.mieu.wall",
+      "dinh": null,
+      "chua": "styles.chua.wall",
+      "modern": null
+    },
+    "yard": {
+      "mieu": "styles.mieu.yard",
+      "dinh": null,
+      "chua": null,
+      "modern": null
+    },
+    "tree": {
+      "mieu": "styles.mieu.tree",
+      "dinh": null,
+      "chua": null,
+      "modern": null
+    },
+    "tree.kind": {
+      "mieu": "styles.mieu.tree.kind",
+      "dinh": null,
+      "chua": null,
+      "modern": null
+    },
+    "hall.colR": {
+      "mieu": null,
+      "dinh": "styles.dinh.hall.colR",
+      "chua": null,
+      "modern": null
+    },
+    "plan": {
+      "mieu": null,
+      "dinh": "styles.dinh.plan",
+      "chua": "styles.chua.plan",
+      "modern": null
+    },
+    "front": {
+      "mieu": null,
+      "dinh": "styles.dinh.front",
+      "chua": null,
+      "modern": null
+    },
+    "gate": {
+      "mieu": null,
+      "dinh": "styles.dinh.gate",
+      "chua": "styles.chua.gate",
+      "modern": null
+    },
+    "pond": {
+      "mieu": null,
+      "dinh": "styles.dinh.pond",
+      "chua": null,
+      "modern": null
+    },
+    "stupas": {
+      "mieu": null,
+      "dinh": null,
+      "chua": "styles.chua.stupas",
+      "modern": null
+    },
+    "bell": {
+      "mieu": null,
+      "dinh": null,
+      "chua": "styles.chua.bell",
+      "modern": null
+    },
+    "garden": {
+      "mieu": null,
+      "dinh": null,
+      "chua": "styles.chua.garden",
+      "modern": null
+    },
+    "floors": {
+      "mieu": null,
+      "dinh": null,
+      "chua": null,
+      "modern": "styles.modern.floors"
+    },
+    "roofToken": {
+      "mieu": null,
+      "dinh": null,
+      "chua": null,
+      "modern": "styles.modern.roofToken"
+    },
+    "column": {
+      "mieu": null,
+      "dinh": null,
+      "chua": null,
+      "modern": "styles.modern.column"
+    },
+    "statue": {
+      "mieu": null,
+      "dinh": null,
+      "chua": null,
+      "modern": "styles.modern.statue"
+    },
+    "lanterns": {
+      "mieu": null,
+      "dinh": null,
+      "chua": null,
+      "modern": "styles.modern.lanterns"
+    },
+    "over": "roofParams.over",
+    "lift.mieu": "roofParams.lift.mieu",
+    "lift.dinh": "roofParams.lift.dinh",
+    "lift.chua": "roofParams.lift.chua",
+    "lift.modern": "roofParams.lift.modern",
+    "flare": "roofParams.flare",
+    "sag": "roofParams.sag",
+    "ridgeK": "roofParams.ridgeK",
+    "token": "roofParams.token",
+    "ridge.ornament": "roofParams.ridge.ornament",
+    "ridge.ends": "roofParams.ridge.ends",
+    "ridge.corner": "roofParams.ridge.corner",
+    "age": {
+      "mieu": "age.dist",
+      "dinh": "age.dist",
+      "chua": "age.dist",
+      "modern": "age.dist"
+    },
+    "lift": "roofParams.lift",
+    "axisSkewOn": "compounds.axis",
+    "axisSkew": "compounds.axis"
+  },
+  "declaredAliases": {},
+  "signatureSources": {
+    "style": "style",
+    "plan": "plan",
+    "hall.bays": "hall bays",
+    "roof": "roof tiers",
+    "roofToken": "roof token",
+    "token": "roof token",
+    "lift": "lift/flare buckets (0.1)",
+    "flare": "lift/flare buckets (0.1)",
+    "gate": "gate type",
+    "stupas": "stupas",
+    "wall": "wall token",
+    "axisSkew": "axis skew",
+    "age": "age bucket"
+  }
+}
