@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { startServer, FEATURES } from '../src/main.js';
 import { testConfig } from './helpers/client.mjs';
 import { nullLogger } from '../src/log.js';
-import { Writer, encodeHello, encodeReady, encodeAction, decodeS2C } from '../../js/shared/codec.js';
+import { Writer, encodeHello, encodeReady, encodeAction, encodeEvent, decodeS2C } from '../../js/shared/codec.js';
 import { ACTION, CAPS, EVENT, S2C } from '../../js/shared/protocol.js';
 import { v2bus } from '../src/game/v2/bus.js';
 import { BUS_EVENTS } from '../../js/shared/v2/bus_events.js';
@@ -79,6 +79,35 @@ test('G0b ledger keeps legacy amount edges, SQL wallet bounds and disabled large
     }
     assert.equal(tableReads, 1, 'load lazily once for the first enabled v2 kind');
   } finally { await db.close(); }
+});
+
+test('G0b resolved enabled implies v2bus.size()>0 and v2 ledger limits only until stop', async () => {
+  const db = await createDb({ driver: 'pglite' });
+  const previous = process.env.V2_ENABLED;
+  try {
+    await migrate(db);
+    assert.equal(v2bus.size(), 0);
+    for (const [env, enabled] of [['1', false], ['0', true], ['1', false]]) {
+      process.env.V2_ENABLED = env;
+      const id = await funded(db), stop = await enableV2(enabled);
+      try {
+        // Pin the current lifecycle dependency, including config overriding env.
+        assert.equal(v2bus.size() > 0, enabled, 'enabled registration installs push listeners');
+        if (enabled) {
+          assert.equal((await walletCall(db, id, 'lifecycle:large:' + id, 'house_buy', -50_000_000)).balance, 50_000_000);
+          await assert.rejects(walletCall(db, id, 'lifecycle:over:' + id, 'house_buy', -50_000_001), /bad_amount/);
+        } else {
+          await assert.rejects(walletCall(db, id, 'lifecycle:large:' + id, 'house_buy', -1_500_001), /bad_amount/);
+          assert.equal((await walletCall(db, id, 'lifecycle:edge:' + id, 'house_buy', -1_500_000)).already, false);
+        }
+      } finally { stop(); }
+      assert.equal(v2bus.size(), 0, 'stop removes the listeners used by the ledger gate');
+      await assert.rejects(walletCall(db, id, 'lifecycle:stopped:' + id, 'house_buy', -1_500_001), /bad_amount/);
+    }
+  } finally {
+    if (previous === undefined) delete process.env.V2_ENABLED; else process.env.V2_ENABLED = previous;
+    await db.close();
+  }
 });
 
 test('G0b front_refund validates durable canonical same-account lot purchase, once, with strict replay and pending cap retry', async () => {
@@ -222,6 +251,52 @@ test('G0b enabled v2push targets one capable account or exact area; malformed fr
     assert.equal(v2bus.emit('v2.till.filled', { accountId: b.id, shopId: 'stall-1', amount: 7 }), true);
     assert.equal(b.events().at(-1).type, EVENT.V2_TILL_FILLED);
   } finally { await run.app.stop('g0b-test'); }
+});
+
+test('G0b area v2.lot.changed uses injected live session.area for K1-K8 and fails closed without membership', async () => {
+  const run = await boot(true);
+  try {
+    const member = await connect(run.app, CAPS.SOCIAL1 | CAPS.V2);
+    const elsewhere = await connect(run.app, CAPS.SOCIAL1 | CAPS.V2);
+    const unassigned = await connect(run.app, CAPS.SOCIAL1 | CAPS.V2);
+    const legacy = await connect(run.app);
+    const clients = [member, elsewhere, unassigned, legacy];
+    const clear = () => { for (const client of clients) client.bytes.length = 0; };
+    const emitLot = (area, occupied) => assert.equal(v2bus.emit('v2.lot.changed', {
+      area, lotId: 'lot.' + area.toLowerCase() + '.fixture', occupied,
+    }), true);
+
+    // No production authority assigns v2 membership yet. Never infer it from spawn/position.
+    for (const client of clients) assert.equal(client.session.area, undefined);
+    clear(); emitLot('K1', true);
+    for (const client of clients) assert.deepEqual(client.events(), []);
+
+    for (let n = 1; n <= 8; n++) {
+      // Test-only authority fixture; this is not a gameplay membership implementation.
+      member.session.area = 'K' + n;
+      elsewhere.session.area = 'K' + (n % 8 + 1);
+      legacy.session.area = member.session.area;
+      const occupied = n % 2 === 1;
+      clear(); emitLot(member.session.area, occupied);
+      assert.deepEqual(member.events().map(frame => [frame.type, frame.args]), [[EVENT.V2_LOT_CHANGED, [n, Number(occupied)]]]);
+      assert.deepEqual(member.bytes.filter(frame => frame[0] === S2C.EVENT), [
+        Uint8Array.from(encodeEvent(new Writer(64), EVENT.V2_LOT_CHANGED, [n, Number(occupied)])),
+      ]);
+      for (const client of [elsewhere, unassigned, legacy]) assert.deepEqual(client.events(), []);
+    }
+
+    member.session.area = 'K1';
+    clear(); emitLot('K8', true); // Changing membership immediately drops the previous area.
+    for (const client of clients) assert.deepEqual(client.events(), []);
+    for (const invalid of ['k8', ' K8', 'K9', '', undefined]) {
+      member.session.area = invalid;
+      clear(); emitLot('K8', false);
+      for (const client of clients) assert.deepEqual(client.events(), []);
+    }
+    delete member.session.area;
+    clear(); emitLot('K8', true);
+    for (const client of clients) assert.deepEqual(client.events(), []);
+  } finally { await run.app.stop('g0b-area-test'); }
 });
 
 test('G0b six legacy modules emit exactly once AFTER commit, never on replay/rollback/off; return values agree', async () => {
