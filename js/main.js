@@ -75,6 +75,7 @@ import { installDemoDiagnostics } from './demo_diagnostics.js';
 import { initDot2Early, initDot2 } from './dot2.js';
 import { questNpcPublicPoints } from './quest_mapbridge.js';
 import { qaAllowed } from './qagate.js';
+import { installGfxPerf, gfxPerfFrameBegin } from './gfx/perf_entry.js';
 import { PUBLIC_SOLO_SITE } from './site_mode.js';
 import { bootSession } from './boot_session.js';
 
@@ -1133,6 +1134,7 @@ function animate(ts) {
   requestAnimationFrame(animate);
   if (_ctxLost) return;                       // GPU đang mất ngữ cảnh: vẽ lúc này chỉ gây lỗi tràn console
   if (!frameDue(_frameState, ts ?? performance.now(), FRAME_CAP, REFRESH_HZ)) return;
+  gfxPerfFrameBegin(ts);
   pumpAssetUploads(started ? 0 : 32);         // hiện model GLB đã tải: 1 texture/khung (chưa Bắt đầu: ngân sách 32 ms/khung — W2-F)
   const rawDt = Math.min(clock.getDelta(), 0.25);
   const dt = Math.min(rawDt, 0.05);
@@ -1562,6 +1564,7 @@ window.__hp = {
 // thêm gì. __hp.net (đã có) giữ nguyên. Playwright dùng đúng các móc này: camYaw/camDist/input/vehicle/audio/hooks.
 const horizonCity = createHorizonCity(scene,world);
 window.__hp.horizonCity = horizonCity;
+installGfxPerf({ renderer, scene, hooks: gamehooks, hp: window.__hp });
 if (qaAllowed()) {
   Object.defineProperty(window.__hp,'experience',{get:()=>gameCtx.experience});
   window.__hp.camYaw = () => cam.yaw;
