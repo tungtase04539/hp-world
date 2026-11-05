@@ -10964,3 +10964,10 @@ CITYX dùng lưới 450 m; cờ URL `cityx=1` mới bật. `js/cityx_policy.js` 
 - Phố Ga: BASE b13 T1/T3 đều tối đa 60,05 giây; hai test nhánh thật đã đạt BASE tại 59,95/60 giây. Không tái hiện 85 giây hoặc hai lượt chờ cộng quá 61 giây ở court này; không đổi timeout, không nhận item 2 đã sửa.
 - Sidecar phân biệt thời hạn retry replan với cả đợt đứng yên có replan, ghi nguyên nhân mỗi lượt >60 giây. TRAFFIC-CD9#4 giao E1b; runtime cuối giữ nguyên replan và toàn bộ traffic.js của BASE. Xem docs/E1a_REPORT.md và raw evidence.
 - Chốt nghiệm thu từ raw: 36 ô headline và 54 ô harness final khớp CD9; safety 0. Strict 126/126; whole suite 2329 đạt, 59 lỗi kế thừa, 0 lỗi mới. CPU pooled T1 +2.56%, T2 +0.48% (4 cặp mỗi tier), gate hộp tạm thời. NO-GO vì không có repair item 1 được giữ; sai lệch một lần 5 job BASE ban đầu được ghi riêng, sau đó khóa slot thứ năm.
+
+## E1aF — cô lập RNG chưa đủ giữ floor (2026-11-05)
+
+- Trace caller/ID/time/value chứng minh lời gọi RNG lệch đầu của counterfactual không cô lập là quyết định sau giải phóng walker: Centre T3 seed3 draw34.820 lúc244,70s của585 thay512 lúc244,95s;585 được giải phóng218s. Không chỉ đếm số dòng rnd trong mã.
+- Stream riêng theo audioId + tái dùng slot sinh tránh dịch RNG trực tiếp. Nhưng walker tiếp tục đi còn tạo pedestrian reservation ở nút khác: seed3 bike1471 đổi unsigYield→ped649s, RNG lệch662,70s. Ưu tiên vỉa và bỏ zebra chưa đủ; phải xét cả miệng đường và tương tác vật lý. Không được bỏ kiểm va chạm/nhường đường để làm đẹp trace.
+- Bản cuối thử thêm quay lại cùng vỉa tại miệng đường giữ trọn353.628draw seed3 và trạng thái mọi agent chưa cô lập trong900s, nhưng seed1/2 vẫn lệch, D3s CentreT3 mean2,30→2,7667 (>10%). Revert toàn bộ runtime40029a6; js bằng BASE23efe05. Giữ test đỏ trong cây theo yêu cầu E1aF; không đổi expected/skip để che lỗi.
+- Phố Ga b13 hai tier vẫn60,05s, chưa tái hiện85s. Sidecar host tools/qa/cd10/e1af_court_trace.mjs giữ identity,v,roundWaitAt,osmId qua cả hai lần dừng; timeout60s nguyên trạng. Chi tiết, các đo đang hoàn tất và giới hạn trong docs/E1aF_REPORT.md; verdict NO-GO.
