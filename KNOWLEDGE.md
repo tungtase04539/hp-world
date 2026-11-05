@@ -11039,3 +11039,10 @@ CITYX dùng lưới 450 m; cờ URL `cityx=1` mới bật. `js/cityx_policy.js` 
 - Node bench (`d63fd0a`): seed12345,300phiên,30s,action-ms4000,3lượt OFF/ON xen kẽ; suite base tạm SIGSTOP trong lúc đo rồi SIGCONT. Median tick p50/p95/p99 OFF1.249/3.314/4.770ms, ON1.297/2.625/5.098ms; p95 delta−0.689ms, ratio0.792 (đạt cả +1ms và1.25×). CPU một lõi26.5→68.1%,RSS942→732MiB; không suy ON nhanh hơn/tốn ít RAM hơn từ mẫu nhiễu Xeon E5-2695v2 chia sẻ. Snapshot p50/p95/max62/134/473→62/143/473B; DB logical0→550576B, physical0→1646592B; gzip70485B. Bench chốt CCU trước shutdown, drain đủN tài khoản; lượt dở trước sửa giữ riêng, không tính median.
 - Catalog OPS1 giữ nguyên SHA256 `a5ec1a75be901c96bf88cba8a4008d1a303b0dde0f63bc1812af75258bb23aeb`. Ba kind `anticheat_db_quota`, `anticheat_storage_quota`, `anticheat_backlog` xuất nguyên triple qua `ANTICHEAT_ALERT_KINDS`, tạm fold về `ops`; Claude bổ sung catalog sau OPS1.
 - Collector vẫn mặc định **OFF**. GO port không cho phép bật: còn Supabase staging/private policy thật, đồng ý cho dữ liệu chi tiết, scoring trên người có nhãn/reaction cues, tải mạng/soak24h, ngân sách30ngày so6GiB. Không Docker/Supabase thật/gpulock trong hộp; admin Chromium CPU11/11,0JS. Chi tiết số đo, giới hạn, full-suite comparison và trạng thái ở `docs/F2_REPORT.md`; evidence `/work/evidence/f2`.
+
+## G13a1 (2026-11-05)
+
+- Hồ sơ dùng định dạng tạm `hp.v2.interim.npc/1`; schema ở `content/v2/npc/_schema.json`, kiểm bằng `node --test tests/v2/content_npc.test.mjs`.
+- G13a1 có 20 hồ sơ, 600 câu thường, 240 câu quan hệ, 80 câu quà; 920 câu, 3209.6 giây ước tính.
+- `content/v2/npc/_voice_G13a1.json` xuất mỗi câu đúng một lần, gắn id nhân vật, tệp nguồn và bản sao các trường giọng; sinh lại sau mỗi lần đổi nội dung.
+- Giữ bảng id NPC cố định; id thoại theo `<npc_id>.dNN`, `.rNN`, `.gNN`; đối tượng thoại giữ nguyên trường của schema, không thêm speaker trong hồ sơ. `estSec = Math.max(1, Math.round([...vi].length / 15 * 10) / 10)`.

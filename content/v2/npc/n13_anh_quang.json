@@ -1,0 +1,772 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n13_anh_quang",
+  "row": 13,
+  "name": {
+    "vi": "Anh Quang",
+    "en": "Quang"
+  },
+  "zone": "K2",
+  "kept": false,
+  "role": {
+    "vi": "Nhân viên văn phòng, khách cà phê quen",
+    "en": "Office worker and cafe regular"
+  },
+  "roleTag": "nhan_vien_van_phong",
+  "gender": "m",
+  "ageBand": "adult",
+  "voiceRole": "m_adult",
+  "accent": "hp",
+  "personality": {
+    "vi": "Anh Quang nói chuyện từ tốn, hay sắp xếp việc theo thứ tự và để ý nhu cầu của người quen. Anh thích giới thiệu đúng người cần gặp.",
+    "en": "Quang speaks thoughtfully, likes ordering tasks and notices what acquaintances need. He enjoys introducing people who can help each other."
+  },
+  "bio": {
+    "vi": "Anh làm văn phòng ở khu phố cổ và thường ghé quán cà phê của Chị Hồng. Gặp cửa hàng phù hợp, anh sẵn lòng giới thiệu cho người quen.",
+    "en": "Quang works in an office in the old quarter and often visits Hồng’s cafe. When a shop suits someone he knows, he is happy to recommend it."
+  },
+  "hours": "07–18",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 6,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K2",
+        "label": {
+          "vi": "Nhà của Anh Quang",
+          "en": "Quang’s home"
+        }
+      }
+    },
+    {
+      "from": 6,
+      "to": 7,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K2",
+        "label": {
+          "vi": "Phố tới văn phòng",
+          "en": "Street to the office"
+        }
+      }
+    },
+    {
+      "from": 7,
+      "to": 18,
+      "activity": "work",
+      "place": {
+        "kind": "work",
+        "zone": "K2",
+        "near": "Bưu điện",
+        "label": {
+          "vi": "Văn phòng khu phố cổ",
+          "en": "Office in the old quarter"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 18,
+      "to": 19,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K2",
+        "label": {
+          "vi": "Phố tới văn phòng",
+          "en": "Street to the office"
+        }
+      }
+    },
+    {
+      "from": 19,
+      "to": 20,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K2",
+        "label": {
+          "vi": "Nhà của Anh Quang",
+          "en": "Quang’s home"
+        }
+      }
+    },
+    {
+      "from": 20,
+      "to": 23,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K2",
+        "label": {
+          "vi": "Nhà của Anh Quang",
+          "en": "Quang’s home"
+        }
+      }
+    },
+    {
+      "from": 23,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K2",
+        "label": {
+          "vi": "Nhà của Anh Quang",
+          "en": "Quang’s home"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "so_cong_viec",
+      "giftKind": "stationery",
+      "vi": "sổ ghi việc",
+      "en": "work notebook"
+    },
+    {
+      "tag": "ca_phe_hat",
+      "giftKind": "coffee",
+      "vi": "cà phê hạt",
+      "en": "coffee beans"
+    },
+    {
+      "tag": "tra_sen",
+      "giftKind": "tea",
+      "vi": "trà sen",
+      "en": "lotus tea"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "but_mui_nong",
+      "giftKind": "stationery",
+      "vi": "bút có mùi nồng",
+      "en": "strongly scented pen"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n12_chi_hong",
+      "vi": "Khách quen quán Chị Hồng",
+      "en": "A regular at Hồng’s cafe"
+    },
+    {
+      "npc": "n17_chi_lan",
+      "vi": "Biết Chị Lan qua tiệm may",
+      "en": "Knows Lan through the tailor shop"
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Văn phòng nghỉ, trở lại lúc 7 giờ.",
+    "en": "Office closed. Back at 7."
+  },
+  "lines": [
+    {
+      "id": "n13_anh_quang.d01",
+      "vi": "Chào em, sáng nay anh đang sắp lại tập giấy trên bàn.",
+      "en": "Morning. I am sorting the papers on my desk.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n13_anh_quang.d02",
+      "vi": "Trưa rồi, em đã tìm được chỗ ngồi nghỉ chưa?",
+      "en": "It is lunchtime. Have you found somewhere to sit and rest?",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n13_anh_quang.d03",
+      "vi": "Chiều nay anh còn vài việc, nhưng vẫn nghe em nói được.",
+      "en": "I have a few things left this afternoon, but I can listen.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n13_anh_quang.d04",
+      "vi": "Em tới đúng lúc anh vừa xếp xong giấy tờ đấy.",
+      "en": "You arrived just as I finished sorting my paperwork.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n13_anh_quang.d05",
+      "vi": "Anh về trước, em đi chậm ở đoạn đông người nhé.",
+      "en": "I am heading home. Take care on the busy stretch.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n13_anh_quang.d06",
+      "vi": "Để hôm khác nói tiếp, anh cần khóa ngăn bàn đã.",
+      "en": "Let’s continue another day. I need to lock my desk drawer.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n13_anh_quang.d07",
+      "vi": "Buổi sáng quanh Bưu điện thường đông, nên để sẵn địa chỉ trong túi.",
+      "en": "The post office area gets busy in the morning. Keep your address ready.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4.5
+    },
+    {
+      "id": "n13_anh_quang.d08",
+      "vi": "Muốn ngồi uống cà phê, em hỏi đường tới quán Chị Hồng.",
+      "en": "For a coffee break, ask for directions to Hồng’s cafe.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n13_anh_quang.d09",
+      "vi": "Lúc tan tầm đầu cầu Hoàng Văn Thụ thường có nhiều xe.",
+      "en": "The approach to cầu Hoàng Văn Thụ often has heavy traffic after work.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n13_anh_quang.d10",
+      "vi": "Đường đang kẹt, anh đợi thưa xe mới rời văn phòng.",
+      "en": "Traffic is backed up. I will wait for a gap before leaving the office.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "ket_xe"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n13_anh_quang.d11",
+      "vi": "Mưa rào tới nhanh, anh đóng cửa sổ phía bàn giấy.",
+      "en": "The shower came quickly. I will close the window by the desk.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n13_anh_quang.d12",
+      "vi": "Anh chia giấy tờ thành từng tập để dễ kiểm lại.",
+      "en": "I sort paperwork into separate folders so it is easier to check.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n13_anh_quang.d13",
+      "vi": "Có việc chưa rõ, anh ghi câu hỏi trước khi gửi đi.",
+      "en": "When something is unclear, I write down my questions before sending it.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n13_anh_quang.d14",
+      "vi": "Hết lượt họp, anh xem lại các đầu việc cho khỏi sót.",
+      "en": "After a meeting, I review the tasks so nothing is missed.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n13_anh_quang.d15",
+      "vi": "Mưa tạt vào cửa, anh chuyển tập hồ sơ sang bàn trong.",
+      "en": "Rain is blowing through the doorway. I will move the files to the inside table.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n13_anh_quang.d16",
+      "vi": "Ô em ướt, cứ để ở góc cửa cho ráo trước đã.",
+      "en": "Your umbrella is wet. Leave it by the door to drain.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n13_anh_quang.d17",
+      "vi": "Nắng lên, anh kéo rèm cho khỏi chói màn hình.",
+      "en": "The sun is out. I will draw the curtain to keep glare off the screen.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n13_anh_quang.d18",
+      "vi": "Trời lạnh, anh mang nước ấm tới bàn làm việc.",
+      "en": "It is cold. I brought warm water to my desk.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "lanh"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n13_anh_quang.d19",
+      "vi": "Ca cảng hôm nay thế nào? Anh tò mò cách mọi người chia việc.",
+      "en": "How was the port shift? I am curious how the team divides its work.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 4
+    },
+    {
+      "id": "n13_anh_quang.d20",
+      "vi": "Vừa giao hàng qua khu này à? Có quán nào em thấy đông khách?",
+      "en": "Did you deliver nearby? Did you notice any busy shops?",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 4
+    },
+    {
+      "id": "n13_anh_quang.d21",
+      "vi": "Từ bếp ra chắc em hiểu chuyện sắp thứ tự việc hơn anh rồi.",
+      "en": "After that kitchen shift, you probably know more about ordering tasks than I do.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n13_anh_quang.d22",
+      "vi": "Anh hay ghé quán Chị Hồng để đổi không khí sau buổi làm.",
+      "en": "I often visit Hồng’s cafe for a change of scene after work.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n13_anh_quang.d23",
+      "vi": "Chị Lan sửa lại áo rất gọn, anh từng mang áo qua nhờ chị.",
+      "en": "Lan does neat repairs. I have taken a shirt to her before.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n13_anh_quang.d24",
+      "vi": "Khi nào em có quán, anh sẽ giới thiệu với người cần mua đồ phù hợp.",
+      "en": "If you open a shop, I will mention it to people looking for suitable things.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 4.5
+    },
+    {
+      "id": "n13_anh_quang.d25",
+      "vi": "Tờ ghi chú này có góc gấp, anh để riêng khỏi lẫn hồ sơ.",
+      "en": "This note has a folded corner. I will keep it apart from the files.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n13_anh_quang.d26",
+      "vi": "Anh thích bàn gọn để lúc tìm bút không phải lục lọi.",
+      "en": "I like a tidy desk so I do not have to hunt for a pen.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n13_anh_quang.d27",
+      "vi": "Em cần đi trước thì cứ đi, anh không giữ chân đâu.",
+      "en": "Go ahead if you need to. I will not keep you.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n13_anh_quang.d28",
+      "vi": "Có hôm anh uống cà phê nguội vì mải xem lại giấy.",
+      "en": "Some days my coffee goes cold while I am checking papers.",
+      "voiceRole": "m_adult",
+      "emotion": "teasing",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n13_anh_quang.d29",
+      "vi": "Chị Hồng ghi việc lên giấy, anh cũng quen làm như vậy.",
+      "en": "Hồng writes her tasks on paper. I do the same.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n13_anh_quang.d30",
+      "vi": "Nếu cần gặp người trong khu, anh thử hỏi giúp em.",
+      "en": "If you need to meet someone in the neighbourhood, I can ask around.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n13_anh_quang.r01",
+        "vi": "Anh nhớ em rồi, hình như mình gặp ở quán Chị Hồng.",
+        "en": "I remember you. I think we met at Hồng’s cafe.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n13_anh_quang.r02",
+        "vi": "Lần trước em nói đang thử công việc mới, tiến triển sao rồi?",
+        "en": "You mentioned trying a new job. How is it going?",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 4
+      },
+      {
+        "id": "n13_anh_quang.r03",
+        "vi": "Em vẫn hay ngồi gần cửa quán cà phê phải không?",
+        "en": "You still like the table near the cafe door, right?",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "quen": [
+      {
+        "id": "n13_anh_quang.r04",
+        "vi": "Giờ biết em cần gì rồi, anh sẽ giới thiệu khách phù hợp giúp.",
+        "en": "Now that I know what you need, I can introduce suitable customers.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 4.1
+      },
+      {
+        "id": "n13_anh_quang.r05",
+        "vi": "Em xem giúp anh dòng địa chỉ này, chữ viết hơi nhỏ.",
+        "en": "Could you check this address for me? The writing is small.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      },
+      {
+        "id": "n13_anh_quang.r06",
+        "vi": "Cần ghi chép thì cứ mượn bút của anh một lát.",
+        "en": "Borrow my pen for a moment if you need to write something down.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "than": [
+      {
+        "id": "n13_anh_quang.r07",
+        "vi": "Anh quý mấy lần mình ngồi nói chuyện. Lúc rảnh gặp ở quán nhé.",
+        "en": "I value our conversations. Let’s meet at the cafe when we have time.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 4.1
+      },
+      {
+        "id": "n13_anh_quang.r08",
+        "vi": "Nếu em mở quán, anh nhắn khi có người quen cần món quán bán.",
+        "en": "If you open a shop, I will message you when a friend needs something you sell.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 4
+      },
+      {
+        "id": "n13_anh_quang.r09",
+        "vi": "Anh muốn nghe em kể thêm về việc mở cửa hàng.",
+        "en": "I would like to hear more about your plans for a shop.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n13_anh_quang.r10",
+        "vi": "Em hiểu cách anh sắp việc rồi. Anh dành cuốn sổ này cho em.",
+        "en": "You understand how I organise things now. I saved this notebook for you.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      },
+      {
+        "id": "n13_anh_quang.r11",
+        "vi": "Nếu em mở quán, anh qua giúp giới thiệu khách quen.",
+        "en": "If you open a shop, I can help introduce some regular customers.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      },
+      {
+        "id": "n13_anh_quang.r12",
+        "vi": "Cần người xem lại bảng việc, em cứ gọi anh sang.",
+        "en": "If you need someone to review your task list, call me over.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n13_anh_quang.g01",
+        "vi": "Em chọn khéo quá, đúng thứ anh thường dùng.",
+        "en": "You chose well. This is just what I usually use.",
+        "voiceRole": "m_adult",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n13_anh_quang.g02",
+        "vi": "Anh sẽ đặt món này ở bàn, cảm ơn em nhé.",
+        "en": "I will put this on my desk. Thank you.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n13_anh_quang.g03",
+        "vi": "Cảm ơn em đã dành công mang món quà tới.",
+        "en": "Thank you for taking the trouble to bring a gift.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n13_anh_quang.g04",
+        "vi": "Món này không hợp anh lắm, nhưng anh quý lòng em.",
+        "en": "This is not quite my taste, but I appreciate the thought.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2377,
+    "estSec": 158.5,
+    "writtenBy": "G13a1"
+  }
+}
