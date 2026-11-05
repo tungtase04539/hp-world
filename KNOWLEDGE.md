@@ -2049,6 +2049,12 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
 14. **Bộ canh mới báo nhầm** (log chỉ có giờ:phút không ngày; tệp args có tiền tố `auto-`). Chặn: thử trên dữ liệu thật; chỉ xét sự kiện từ lúc khởi động.
 15. **Test để timer chạy khi assertion trượt** ⇒ tiến trình `node --test` treo vô hạn. Chặn: dừng watcher/timer trong `finally`.
 16. **Ước năng lực x20 từ MỘT mốc đo** (1 %/22 phút) lệch ~2× (thật ~1,5 %/giờ-việc). Chặn: ước từ cửa sổ ≥ 1 giờ; `phaseD/costwatch.mjs` đo trung bình 24 giờ.
+17. **Gộp một phần + việc tiếp nối (FU) mà depsd vẫn mở khoá gói sau** (05/11 G0bF: gộp Phần 1, Phần 2 sang G0bFFU; depsd ghi DEPS_OK cho 10 gói,
+    G2/G10/G20/G18b/G18c đã chạy 1–3 phút thiếu móc ⇒ dừng đúng PID + `docker rm -f hp-box-<tag>`, xếp lại `WAIT_LOG='^NOIBO_MERGED G0bFFU '`).
+    Chặn: `phaseD/depsd.mjs` coi phụ thuộc `<tag>` CHƯA đủ khi còn việc `<tag>FU` (mọi hàng) chưa gộp, ghi `DEPS_WAIT_FU`; soát (advreview) chỉ thả
+    sớm bằng dòng `FU_NONBLOCKING <tag>FU <lý do>`; test `phaseD/tests/depsd_fu.test.mjs`. Dừng việc hộp đang chạy: kill -9 PID node box_codex rồi
+    `docker rm -f` ⇒ rc=137, advwatch bỏ qua (rc>1); xếp lại = đổi `.done/.rc/.log` thành `.killed-*`, chép `.done` thành `.job` (box_codex từ chối
+    nếu nhánh `box/<tag>` đã có — dừng sớm thì chưa có).
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
