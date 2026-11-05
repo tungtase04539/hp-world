@@ -65,6 +65,7 @@
 .pc-port.pc-pilot[data-layout="port"] .pc-pilot-status { top:108px; left:12px; max-width:244px; box-sizing:border-box; font-size:12px; line-height:18px; }
 .pc-port.pc-pilot[data-layout="port"] .pc-pilot-map { top:100px; }
 .pc-port.pc-pilot[data-layout="port"] .pc-pilot-readout { top:204px; left:12px; right:12px; }
+.pc-port.pc-pilot[data-layout="land"] .pc-pilot-readout { right:auto; width:360px; max-width:calc(100% - 388px); overflow:hidden; text-overflow:ellipsis; }
 .pc-port.pc-pilot[data-layout="port"] .pc-port-feedback { top:168px; left:12px; max-width:220px; }
 .pc-port.pc-pilot[data-layout="port"] .pc-pilot-rudder { left:12px; bottom:72px; width:238px; }
 .pc-port.pc-pilot[data-layout="port"] .pc-pilot-telegraph { left:12px; right:auto; bottom:168px; width:180px; }
