@@ -28,6 +28,7 @@ import * as validate from './game/validate.js';
 import * as aoi from './game/aoi.js';
 import * as encoder from './game/encoder.js';
 import * as session from './game/session.js';
+import * as anticheat from './game/anticheat.js';
 import { setFootprints } from './game/spawn.js';
 import * as playtime from './game/playtime.js';
 import * as trust from './social/trust.js';
@@ -78,6 +79,7 @@ export const FEATURES = Object.freeze([
   ['game/aoi', aoi],
   ['game/encoder', encoder],
   ['game/session', session],
+  ['game/anticheat', anticheat],
   ['game/playtime', playtime],
   ['social/trust', trust],
   ['game/resume', resume],

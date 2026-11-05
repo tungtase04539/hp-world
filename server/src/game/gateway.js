@@ -37,6 +37,7 @@ import { createTutorial3Ride } from './tutorial3_ride.js';
 import { canPlay, chatModeFor } from '../../../js/shared/safety.js';
 import { presetId } from '../../../js/shared/quickchat.js';
 import { followVerdict } from '../../../js/shared/channels.js';
+const ACTION_NAMES = Object.fromEntries(Object.entries(ACTION).map(([name, value]) => [value, name.toLowerCase()]));
 
 // EVENT ACTION_RESULT args[1] — the constant lives in js/shared/protocol.js since the integration (re-exported here)
 export { ACTION_RESULT };
@@ -201,10 +202,12 @@ export function register(app) {
 
   function bad(conn) {
     decErr.inc();
+    if (conn.data?.session && app.has('anticheat')) app.get('anticheat').recordViolation(conn.data.session, 'payload_invalid', { reason: 'decode' });
     if (++conn.data.bad >= RATE.BAD_MSG_CLOSE) conn.close(CLOSE.POLICY, 'malformed');
   }
   function rateDrop(conn, s) {
     mRate.inc();
+    if (app.has('anticheat')) app.get('anticheat').recordViolation(s, 'rate_limit', { reason: 'token_bucket' });
     const t = performance.now();
     if (t - s.rateDropT > 10000) { s.rateDropT = t; s.rateDrops = 0; }
     if (++s.rateDrops > 500) {
@@ -324,6 +327,7 @@ export function register(app) {
           const old = s.conn;
           S.unsetActive(s);
           old.data.session = null; old.data.kicked = true;
+          if (app.has('anticheat')) app.get('anticheat').recordViolation(s, 'multiple_connection', { reason: 'resume_replace' });
           old.send(encodeSystem(w, SYS.DUPLICATE_SESSION, 0));
           old.close(CLOSE.DUPLICATE, 'duplicate');
         }
@@ -588,6 +592,7 @@ export function register(app) {
         S.unsetActive(s);
         s.conn = null;
         old.data.session = null; old.data.kicked = true;
+        if (app.has('anticheat')) app.get('anticheat').recordViolation(s, 'multiple_connection', { reason: 'takeover' });
         old.send(encodeSystem(w, SYS.DUPLICATE_SESSION, 0));
         old.close(CLOSE.DUPLICATE, 'duplicate');
       }
@@ -725,6 +730,7 @@ export function register(app) {
       if (moved) { s.lastActiveMs = t; s._activeAt.x = m.x; s._activeAt.z = m.z; S.recordActivity?.(s, t); }
       s.dirty = true;
       s.lastAcceptT = t;
+      if (app.has('anticheat')) app.get('anticheat').recordPosition(s, { at: t, x: e.x, z: e.z, mode: e.mode, speed: spd, zone: e.cell });
       if(!ridingTutorial(s)&&app.has('talentGroupWorld'))app.get('talentGroupWorld').observeState(s);
       // D1-7: after every ACCEPTED STATE (entity already updated) — the emote-loop and bench walk-away checks listen
       // here. The service skips the fan-out entirely while no WP registered a state handler.
@@ -738,6 +744,11 @@ export function register(app) {
       return;
     }
     mViol.inc(1, { reason: MV_NAMES[r.violation] || String(r.violation) });
+    if (app.has('anticheat')) app.get('anticheat').recordViolation(s, MV_NAMES[r.violation] || String(r.violation), {
+      reason: MV_NAMES[r.violation] || String(r.violation), fromX: s.entity.x, fromZ: s.entity.z, toX: m.x, toZ: m.z,
+      claimedSpeed: Math.hypot(m.vx,m.vz), limit: s.v.mc.lastLimit, distance: s.v.mc.lastDist, dtS: s.v.mc.lastDt,
+      points: s.v.points, epoch: s.corrEpoch, mode: m.mode, hard: r.hard, sequence: m.seq,
+    });
     if (r.kick) {
       mKick.inc(1, { reason: 'cheat' });
       log.info('kicked for movement violations', { account: s.accountId, netId: s.netId, reason: MV_NAMES[r.violation] });
@@ -772,16 +783,24 @@ export function register(app) {
     });
   }
 
-  function actionResult(s, reqId, code) { if (s.conn) send(s.conn, encodeEvent(w, EVENT.ACTION_RESULT, [reqId, code])); }
+  function emitActionResult(s, reqId, code, action) {
+    if (app.has('anticheat') && code === ACTION_RESULT.OK) app.get('anticheat').recordAction(s, ACTION_NAMES[action?.type] || String(action?.type || 'unknown'), code, { requestId: reqId, objectId: action?.target == null ? null : String(action.target), zone: String(s.entity?.cell ?? '') });
+    if (app.has('anticheat') && code === ACTION_RESULT.INVALID) app.get('anticheat').recordViolation(s, 'action_invalid', { reason: String(code) });
+    if (app.has('anticheat') && code === ACTION_RESULT.RATE) app.get('anticheat').recordViolation(s, 'rate_limit', { reason: 'action' });
+    if (s.conn) send(s.conn, encodeEvent(w, EVENT.ACTION_RESULT, [reqId, code]));
+  }
   // D1-7: a social handler's answer is the ACTION_RESULT code. A throw / rejection / non-integer answer fails closed
   // (INVALID); the reply is skipped if the session lost its connection meanwhile.
   function runSocialAction(s, m, fn) {
     Promise.resolve().then(() => fn(s, m)).then(
-      (code) => { if (s.conn) actionResult(s, m.reqId, Number.isInteger(code) ? code : ACTION_RESULT.INVALID); },
-      (e) => { log.warn('social action failed', { type: m.type, err: e.message }); if (s.conn) actionResult(s, m.reqId, ACTION_RESULT.INVALID); });
+      (code) => { if (s.conn) emitActionResult(s, m.reqId, Number.isInteger(code) ? code : ACTION_RESULT.INVALID, m); },
+      (e) => { log.warn('social action failed', { type: m.type, err: e.message }); if (s.conn) emitActionResult(s, m.reqId, ACTION_RESULT.INVALID, m); });
   }
   const socialHandlerFor = (type) => { const soc = social(); return soc ? soc.handlerFor(type) : null; };
   function onAction(conn, s, m) {
+    // Capture this request, including across async handlers; a later request on
+    // the same session must never change the action attached to this result.
+    const actionResult = (session, reqId, code) => emitActionResult(session, reqId, code, m);
     if (s.state !== 'active') return;
     if (!s.bAction.take(performance.now())) { rateDrop(conn, s); return; }
     if (m.type === ACTION.JOB_INTENT) { s.questJobIdleMs = now() - s.lastActiveMs; s.questJobActionAt = now(); }

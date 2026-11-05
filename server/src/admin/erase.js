@@ -168,6 +168,7 @@ export async function eraseAccount(app, accountId, { actor = 'owner' } = {}) {
         idle_seconds = 0, last_play_at = NULL, friend_seq = 0, show_area = true, show_online = true, tea_invites = true,
         badges_imported_at = NULL WHERE id = $1`, [accountId]);
     if (app.config?.db?.schema === 'game') await q.query('INSERT INTO auth_deletions(account_id) VALUES($1) ON CONFLICT DO NOTHING',[accountId]);
+    if (app.has('anticheat')) await app.get('anticheat').erase(q, accountId);
     await q.query(`UPDATE deletion_requests SET status = 'done', done_at = now(), done_by = $2
         WHERE account_id = $1 AND status = 'pending'`, [accountId, actor]);
     return o;
