@@ -3,15 +3,18 @@ import {httpError} from '../http/router.js';
 import {isUuid} from '../chat/util.js';
 import {createKeyedLimiter} from '../game/ratelimit.js';
 import {createWeatherSchedule} from '../../../js/weather.js';
+import * as gameClock from '../../../js/shared/v2/clock.js';
 export function register(app){
  const limiter=createKeyedLimiter({rate:3,burst:12,max:20000});
  const weather=createWeatherSchedule({dayEpoch:app.config.dayEpoch,dayLength:app.config.dayLength});
+ let phoSchedule;
+ const phoActive=()=>app.has('v2bus');
  const life2=createLife2({db:app.db,position:id=>{
   const s=app.has('sessions')?app.get('sessions').byAccount.get(id):null,t=app.nowMs();
   if(!s?.entity||s.state!=='active'||s.v?.pending||!Number.isFinite(s.lastAcceptT))return null;
   return {x:s.entity.x,z:s.entity.z,mode:s.entity.mode,age:t-s.lastAcceptT};
- },now:()=>Date.now(),hour:()=>app.has('worldclock')?app.get('worldclock').dayT(app.nowMs())*24:9,
- weather:()=>weather.sample(app.nowMs())});
+ },now:()=>Date.now(),hour:()=>phoActive()?app.get('worldclock').gameHour(app.nowMs()):app.has('worldclock')?app.get('worldclock').dayT(app.nowMs())*24:9,
+ weather:()=>phoActive()?(phoSchedule??=createWeatherSchedule({timeMode:'pho',gameClock})).sample(app.nowMs()):weather.sample(app.nowMs())});
  app.provide('life2',life2);
  async function account(req){
   const token=/^Bearer (.{1,4096})$/.exec(req.headers.authorization||'')?.[1];

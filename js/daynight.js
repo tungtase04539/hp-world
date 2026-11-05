@@ -5,7 +5,7 @@ import { GFX } from './device.js';
 import { weatherSky, sunDirection, sunIrradiance, sunTransmittance, skyIrradiance, skyRadiance, skyK, cloudSun, skyGLSL, elevDeg } from './skymodel.js';
 import { setGlbLighting } from './assets.js';
 import { SIDEWALK_TOP } from './xsection.js';
-import { loadTimeMode, vnDayT } from './game_time.js';
+import { loadTimeMode, vnDayT, gameClockRequested, loadGameClock, loadedGameClock } from './game_time.js';
 import { LM } from './mapdata.js';
 import { groundHeight } from './terrain.js';
 
@@ -380,6 +380,7 @@ export function createDayNight(scene, world) {
   let manualTime = false; // QA __hp.setTime preview, cleared by an explicit mode change.
   let frozen = tp.freeze;
   let _sync = null;   // MP-2: {t, at, len} — đích ngày/đêm của máy chủ (syncTo)
+  let gameClock = null;
   let _cloudT = 0;
   const CLOUD_STILL = typeof navigator !== 'undefined' && navigator.webdriver === true;
   let aerial = null, nearView = false;
@@ -511,19 +512,35 @@ export function createDayNight(scene, world) {
     scene.fog.density = fogDensity();
   }
 
+  function useGameClock(clock) {
+    if (!clock || !['gameHourFloat', 'gameTime', 'realMsUntilGameHour'].every(key => typeof clock[key] === 'function') || !Number.isFinite(clock.GAME_DAY_S) || clock.GAME_DAY_S <= 0) return false;
+    if (gameClock) return true;
+    gameClock = clock; mode = 'pho'; _sync = null; _envT = -1;
+    if (tp.t == null && !manualTime) {
+      const ms = wallNow();
+      if (Number.isFinite(ms)) dayT = clock.gameHourFloat(ms) / 24;
+    }
+    return true;
+  }
+  const readyClock = loadedGameClock();
+  if (readyClock) useGameClock(readyClock);
   applySky();
   updateFog(0);
   bakeEnv();
   const lampPools = buildLampPools(scene, world);   // vũng sáng đèn dựng tay (W2-F) — 1 lần, sau freezeStatic
   if (lampPools) console.info('[daynight] vũng sáng đèn dựng tay:', lampPools.n);
 
-  return {
+  const api = {
     sun, hemi, skyDome,
     setWeather(w) { weather = w; },
     get t() { return dayT; },
     set t(v) { manualTime = true; dayT = ((v % 1) + 1) % 1; applySky(); updateFog(0); _envT = -1; },
     get mode() { return mode; },
+    useGameClock,
+    get gameClock() { return gameClock; },
+    clockNow() { const ms = wallNow(); return Number.isFinite(ms) ? ms : Date.now(); },
     setMode(value) {
+      if (mode === 'pho') return;
       if (value !== 'vietnam' && value !== 'fast') return;
       mode = value;
       manualTime = false;
@@ -549,7 +566,7 @@ export function createDayNight(scene, world) {
     get clearAirFogDensity() { return LIGHT.fogDensity * (nearView ? LIGHT.fogNearView : 1); },
     get hours() { return dayT * 24; },
     // Event schedule is independent of personal rendering speed or QA sun position.
-    activityHour(now = Date.now()) { return vnHour(now); },
+    activityHour(now = Date.now()) { return mode === 'pho' ? gameClock.gameHourFloat(now) : vnHour(now); },
     get frozen() { return frozen; },
     set frozen(v) { frozen = !!v; },
     get clockString() {
@@ -584,7 +601,12 @@ export function createDayNight(scene, world) {
     LIGHT,
     bakeEnv,
     update(dt, playerPos, camera) {
-      if (!frozen && mode === 'vietnam' && tp.t == null && !manualTime) {
+      if (!frozen && mode === 'pho') {
+        if (tp.t == null && !manualTime) {
+          const ms = wallNow();
+          if (Number.isFinite(ms)) dayT = gameClock.gameHourFloat(ms) / 24;
+        } else dayT = (dayT + dt / gameClock.GAME_DAY_S) % 1;
+      } else if (!frozen && mode === 'vietnam' && tp.t == null && !manualTime) {
         const ms = wallNow();
         if (Number.isFinite(ms)) dayT = vnDayT(ms);
       } else if (!frozen && (mode === 'fast' || tp.t != null)) dayT = (dayT + dt / DAY_LENGTH) % 1;
@@ -643,4 +665,6 @@ export function createDayNight(scene, world) {
       return out;
     },
   };
+  if (!readyClock && gameClockRequested()) loadGameClock().then(clock => clock && api.useGameClock(clock));
+  return api;
 }

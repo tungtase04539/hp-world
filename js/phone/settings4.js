@@ -1,7 +1,8 @@
 import { saveBindings } from '../input.js';
 import { appBody, node, group, action, toggle, choices } from './apps4-ui.js';
 import { audioSettings, setDucking } from '../audio.js';
-import { loadTimeMode, saveTimeMode } from '../game_time.js';
+import { loadTimeMode, saveTimeMode, phoClockCopy } from '../game_time.js';
+import { icon } from '../ui3/icon.js';
 import { experienceOptions, setExperienceOption } from '../discover.js';
 import { setLang } from '../i18n.js';
 import { readLeanPreferences, saveLeanPreferences } from '../ui/lean-hud-state.js';
@@ -41,17 +42,37 @@ export function mountSettings(target, ctx) {
   const host = appBody(target, 'settings'), en = ctx.lang === 'en', tr = (vi, english) => en ? english : vi;
   const theme = window.hp3dTheme;
   if (ctx.solo) applyStoredCamera(ctx.game?.cam);
+  const pho = ctx.game?.dayNight?.mode === 'pho';
+  let clockTimer;
+  if (pho) {
+    const city = node(host, 'div', null, 'a4-card'); city.dataset.phoClock = '';
+    const row = node(city, 'div'); row.style.cssText = 'display:flex;align-items:center;gap:var(--space-3);min-height:88px';
+    const well = node(row, 'div'); well.style.cssText = 'display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:var(--radius-key);background:var(--sun-soft);color:var(--sun-ink)'; well.append(icon('clock'));
+    const copy = node(row, 'div'); copy.style.cssText = 'flex:1;min-width:0';
+    const heading = node(copy, 'div'); heading.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)';
+    const title = node(heading, 'strong'); title.style.cssText = 'font-size:16px;line-height:22px;font-weight:600';
+    const value = node(heading, 'span'); value.dataset.phoClockValue = ''; value.style.cssText = 'font-family:var(--font-data);font-size:22px';
+    const line2 = node(copy, 'p', null, 'a4-note'); line2.dataset.phoClockLine2 = '';
+    const more = node(city, 'button', tr('Giờ phố là gì?', 'What is city time?'), 'u3-button a4-inline-link'); more.type = 'button'; more.setAttribute('aria-expanded', 'false');
+    const info = node(city, 'p', null, 'a4-note'); info.id = 'settingsPhoClockInfo'; info.hidden = true; more.setAttribute('aria-controls', info.id);
+    more.onclick = () => { info.hidden = !info.hidden; more.setAttribute('aria-expanded', String(!info.hidden)); };
+    const refresh = () => {
+      const text = phoClockCopy(ctx.game.dayNight.clockNow(), ctx.game.dayNight.gameClock, { lang: ctx.lang, solo: ctx.solo });
+      title.textContent = text.title; value.textContent = text.value; line2.textContent = text.line2; info.textContent = text.info;
+    };
+    refresh(); clockTimer = setInterval(refresh, 1000);
+  }
   const appearance = group(host, tr('Giao diện', 'Appearance'));
   appearance.classList.remove('a4-group');
   const modes = choices(appearance, tr('Giao diện', 'Appearance'), [
-    ['auto', tr('Tự động theo giờ game', 'Game clock'), 'theme-auto'],
+    ['auto', tr(pho ? 'Tự động theo giờ phố' : 'Tự động theo giờ game', pho ? 'City time' : 'Game clock'), 'theme-auto'],
     ['day', tr('Ngày', 'Day'), 'sun-settings'], ['night', tr('Đêm', 'Night'), 'moon-settings'],
   ], theme?.getMode() || 'auto', mode => theme?.setMode(mode));
   modes.classList.add('a4-theme-choices');
   const note = node(appearance, 'p', null, 'a4-note');
   const sync = () => {
     for (const input of modes.querySelectorAll('input')) input.checked = input.value === theme?.getMode();
-    note.textContent = tr('Tự đổi lúc 18:00 và 05:30 giờ game. Bây giờ đang là ', 'Changes at 18:00 and 05:30 game time. Currently ') + (theme?.getTheme() === 'night' ? tr('Đêm.', 'Night.') : tr('Ngày.', 'Day.'));
+    note.textContent = (pho ? tr('Tự đổi lúc 18:00 và 05:30 giờ phố. Bây giờ đang là ', 'Changes at 18:00 and 05:30 city time. Currently ') : tr('Tự đổi lúc 18:00 và 05:30 giờ game. Bây giờ đang là ', 'Changes at 18:00 and 05:30 game time. Currently ')) + (theme?.getTheme() === 'night' ? tr('Đêm.', 'Night.') : tr('Ngày.', 'Day.'));
   };
   sync(); window.addEventListener('hp3d:theme-change', sync);
   ctx.shell?.setHeader?.({action:{label:tr('Cẩm nang · điều khiển','Guide · controls'),icon:'guide',onClick:()=>ctx.openApp('guide',{section:'controls'})}});
@@ -140,11 +161,13 @@ export function mountSettings(target, ctx) {
   }
   toggle(display, tr('Nền đặc thay kính mờ', 'Solid panels instead of glass'), !!value.solid, checked => { save({ solid: checked }); theme?.setSolid(checked); },tr('Dễ đọc, nhẹ máy hơn','Easier to read and lighter to render'));
 
+  if (!pho) {
   const clock = group(host, tr('Giờ trong phố', 'City clock'));
   const timeLabel = node(clock, 'label', tr('Chế độ giờ', 'Clock mode'), 'pc-field'), time = node(timeLabel, 'select', null, 'pc-input');
   for (const [id, vi, english] of [['vietnam','Giờ Việt Nam','Vietnam time'],['fast','Giờ game tăng tốc','Fast game time']]) { const option = node(time, 'option', tr(vi, english)); option.value = id; }
   time.value = loadTimeMode(); time.onchange = () => saveTimeMode(time.value);
   node(clock, 'p', tr('Giờ nhiệm vụ trực tuyến luôn theo giờ Việt Nam.', 'Online quest times always follow Vietnam time.'), 'a4-note');
+  }
 
   const account = group(host, tr('Tài khoản', 'Account'));
   const accountButton = document.getElementById('accountBtn');
@@ -171,5 +194,5 @@ export function mountSettings(target, ctx) {
   mic.onkeydown = event => { if ([' ', 'Enter'].includes(event.key)) { event.preventDefault(); void start(); } };
   mic.onkeyup = event => { if ([' ', 'Enter'].includes(event.key)) { event.preventDefault(); stop(); } };
   node(host,'p',tr('Phố Cảng · bản chơi thử · Cài đặt tự lưu','Phố Cảng · preview · Settings save automatically'),'a4-settings-footer');
-  dispose = () => { stop(); window.removeEventListener('hp3d:theme-change', sync); };
+  dispose = () => { if (clockTimer != null) clearInterval(clockTimer); stop(); window.removeEventListener('hp3d:theme-change', sync); };
 }
