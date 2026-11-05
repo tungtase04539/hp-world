@@ -23,3 +23,21 @@ export function createV2Bus({validate=validateBusEvent,log}={}) {
     size(){let n=0;for(const set of listeners.values())n+=set.size;return n;},
   });
 }
+
+// Stable import for legacy hooks. Only register(app)'s resolved flag can bind it;
+// importing this module (even with V2_ENABLED set) never enables delivery.
+let boundBus = null;
+const offUnbound = Object.freeze(() => {});
+export const v2bus = Object.freeze({
+  emit(kind, payload) { return boundBus?.emit(kind, payload) ?? false; },
+  on(kind, fn) { return boundBus?.on(kind, fn) ?? offUnbound; },
+  size() { return boundBus?.size() ?? 0; },
+});
+
+/** Registry lifecycle only. A second app must not steal the process singleton. */
+export function bindV2Bus(options) {
+  if (boundBus) throw new Error('v2bus_already_bound');
+  const bus = createV2Bus(options);
+  boundBus = bus;
+  return () => { if (boundBus === bus) boundBus = null; };
+}
