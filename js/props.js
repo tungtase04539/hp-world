@@ -18,6 +18,7 @@
 //
 // API: buildProps(ctx) → { stats, update(cam), meshes, cableMeshes, parkedCars, cullStats } — gọi 1 lần trong buildWorld (SAU khi cây/công trình đã có collider để
 //      né), trước freezeStatic. ctx xem chú thích ở buildProps.
+import { STREET_ON, buildStreetDressing } from './gfx/street/index.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ROAD_HW, SIDEWALK_W, ROAD_TOP, SIDEWALK_TOP, curbLine, facadeLine, parkingLine, furnitureLine, roadHW, sidewalkW } from './xsection.js';
@@ -1125,6 +1126,7 @@ export function buildProps(ctx) {
   // chân cột/đèn/tủ/cờ/kính đèn theo mặt đang vẽ (dây điện bên dưới neo vào đỉnh cột → phải gán TRƯỚC 6.3)
   groundAll([poleI, poleLampI, trafoI, cobraI, ornI, glassI, cabI, flagI, kioskI]);
   const tPoles = performance.now();
+  const GS = STREET_ON ? buildStreetDressing({ SL, poleI, poleLampI, trafoI, spans, glassI }, ctx) : null;
 
   // ---------------------------------------------------------------------------------------------------------------
   // 6.3 DÂY ĐIỆN: mỗi nhịp 6-30 sợi võng ngẫu nhiên + dây vào nhà 2 bên + cuộn rối gần cột; 1 LineSegments
@@ -1142,7 +1144,7 @@ export function buildProps(ctx) {
     }
   };
   let nCables = 0;
-  for (const [A, B] of spans) {
+  for (const [A, B] of (GS ? [] : spans)) {
     const arr = cableArr;
     const hs = hash3(A.x, A.z, 33);
     const yA = A.y, yB = B.y;
@@ -1165,7 +1167,7 @@ export function buildProps(ctx) {
     }
   }
   // dây vào nhà (2 bên phố) + cuộn rối quanh cột
-  for (const P of [...poleI, ...poleLampI, ...trafoI]) {
+  for (const P of (GS ? [] : [...poleI, ...poleLampI, ...trafoI])) {
     const arr = cableArr;
     const S = P.S, nxA = -S.nx, nzA = -S.nz, y0 = P.y;
     const nDrop = P.tangle >= 2 ? 4 + ((hash3(P.x, P.z, 41) * 5) | 0) : 1 + ((hash3(P.x, P.z, 41) * 3) | 0);
@@ -2045,7 +2047,7 @@ export function buildProps(ctx) {
   // (đèn gang 3 cầu vườn hoa / 2 cầu ven hồ / 5 cầu quảng trường Nhà hát + trạm biến áp kiốt — vài trăm instance);
   // cọc băng rôn = cọc dây đèn (scale y)
   for (const p of LIFE.posts) posts.push(p);
-  const furnNear = [tag(poleI, 0), tag(poleLampI, 1), tag(trafoI, 2), tag(cobraI, 3), tag(posts, 4)].flat();
+  const furnNear = [tag(GS ? [] : poleI, 0), tag(GS ? [] : poleLampI, 1), tag(GS ? [] : trafoI, 2), tag(cobraI, 3), tag(posts, 4)].flat();
   const postGeo = () => mergeParts([finish(cyl(0.07, 0.09, 3.6, 6, 0, 1.8, 0), 0x5a5f66)]);
   inst('props_furniture', variants([modelPole(), modelPoleLamp(), modelTransformer(), modelCobra(), postGeo()]), matPole, furnNear, { rMax: NEAR_POLE, color: poleTint });
   const furn2 = [...ornI.map((o) => ({ ...o, v: o.globes === 2 ? 1 : o.globes === 5 ? 2 : 0 })), ...kioskI.map((k) => ({ ...k, v: 3 }))];
@@ -2056,7 +2058,7 @@ export function buildProps(ctx) {
   // KÍNH ĐÈN / CẦU ĐÈN / BÓNG ĐÈN DÂY (1 draw call, không đổ bóng)
   const glowList = [
     ...glassI.filter((g) => g.reach === LAMP_REACH).map((g) => ({ ...g, v: 0 })),
-    ...glassI.filter((g) => g.reach !== LAMP_REACH).map((g) => ({ ...g, v: 1 })),
+    ...(GS ? [] : glassI.filter((g) => g.reach !== LAMP_REACH)).map((g) => ({ ...g, v: 1 })),
     ...ornI.filter((o) => o.globes !== 2 && o.globes !== 5).map((o) => ({ x: o.x, z: o.z, y: o.y, heading: o.heading, v: 2 })),
     ...bulbs.map((b) => ({ ...b, v: 3 })),
   ];
@@ -2163,6 +2165,7 @@ export function buildProps(ctx) {
   // 6.9 CẬP NHẬT MỖI KHUNG: cull theo camera (scene.onBeforeRender), dây điện theo ô, vũng sáng đêm, thời gian người đi
   // ---------------------------------------------------------------------------------------------------------------
   const update = (camera) => {
+    if (GS) GS.update(camera);
     // freezeStatic gán castShadow cho MỌI mesh không trong suốt → trả lại ý định của ta (LOD xa/kính/cờ không đổ bóng).
     // Gán MỖI khung (20 phép gán): freezeStatic có thể chạy SAU khung đầu (khởi động bất đồng bộ / làm nóng shader).
     for (const m of meshes) m.castShadow = m.userData.propCast;
@@ -2210,5 +2213,5 @@ export function buildProps(ctx) {
   // parkedCars: ô tô đỗ {x,z,heading,len,hw,…} (tâm ở curbLine − 0,95; phố r: curbLine − 0,05) — cho WP8 giao thông né
   // làn đỗ (xe chạy cách bó vỉa ≥ 1,9 m nơi có xe đỗ) mà không phải đọc lại collider
   // stalls (W3-E): hàng chợ lấn dải lòng đường sát bó vỉa {x,z,heading,len,hw} — traffic.js lách như ô tô đỗ
-  return { stats, update, meshes, cableMeshes, parkedCars: allCars, stalls: LIFE.stallsRoad, cullStats: () => CULL.map((t) => [t.mesh.name, t.mesh.count, t.n]) };
+  return { stats, update, meshes, cableMeshes, gfxStreet: GS, parkedCars: allCars, stalls: LIFE.stallsRoad, cullStats: () => CULL.map((t) => [t.mesh.name, t.mesh.count, t.n]) };
 }
