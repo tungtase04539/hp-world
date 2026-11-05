@@ -1,0 +1,21 @@
+import {assertSoloStore,ruleError} from '../shared/v2/index.js';
+
+export const isV2Enabled=Object.freeze(({search='',buildFlag=false}={})=>{
+  if(buildFlag===true)return true;
+  if(typeof search!=='string')return false;
+  return new URLSearchParams(search.startsWith('?')?search.slice(1):search).get('v2')==='1';
+});
+/** Adapters are objects; a supplied .store must implement the existing get/set/tx SoloStore. */
+export const createV2Registry=Object.freeze(()=>{
+  const adapters=new Map();
+  return Object.freeze({
+    registerSolo(feature,adapter){
+      if(typeof feature!=='string'||!/^[a-z][a-z0-9_.-]*$/.test(feature)||!adapter||typeof adapter!=='object'||Array.isArray(adapter))return ruleError('invalid_solo_adapter');
+      if(Object.hasOwn(adapter,'store')&&assertSoloStore(adapter.store)!==true)return ruleError('invalid_solo_store');
+      if(adapters.has(feature))return ruleError('solo_feature_registered');
+      adapters.set(feature,Object.freeze({...adapter}));return true;
+    },
+    solo(feature){return adapters.get(feature)||null;},
+    features(){return Object.freeze([...adapters.keys()].sort());},
+  });
+});
