@@ -11053,3 +11053,5 @@ CITYX dùng lưới 450 m; cờ URL `cityx=1` mới bật. `js/cityx_policy.js` 
 - Vòng sửa chữ cuối: biên tập VI/EN cho 176/194 body, bỏ câu kết mẫu; tổng 79.858 ký tự VI. Tách câu theo `. ! ? …`, chuẩn NFC/hoa-thường/khoảng trắng: VI không còn câu lặp, EN chỉ một câu sự kiện lặp 2 lần.
 - Giữ cờ `fiction: true` hiện có cho 48 chuyện `ke`; bỏ disclaimer khỏi body hai ngôn ngữ. `_schema.json` giải thích hư cấu tại một chỗ và ràng buộc `ke` phải có cờ/người kể/thoại, facts rỗng; `su` có facts và không có cờ. G0/UI đọc cờ để hiện chú thích chung, chưa sửa converter/UI.
 - Giữ mọi trường entry ngoài body: 76 facts/certainty, ID/khu/liên kết/legacy/cá hiếm và 48 tellLine. Voice export nguyên byte, 159,7 giây. Test thêm trần câu lặp 2 lần, cấm câu kết mẫu, kiểm schema hư cấu, ngưỡng 60–80k VI và sàn thoại; `node --test tests/v2/*.test.mjs` đạt 10/10. Báo cáo: `jobs-out/G13dF/G13dF_REPORT.md`, bằng chứng `/work/evidence/G13dF/`.
+
+- Việc cho G0/converter: mọi mục `ke` có `fiction:true` phải hiện MỘT chú thích cố định "chuyện kể, không phải sự thật lịch sử" (đầu trang chuyện cũ hoặc trên từng mục); hiện chưa có mã UI nào đọc cờ này.
