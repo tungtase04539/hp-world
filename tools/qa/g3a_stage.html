@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>G3a · Sân thử hợp đồng</title>
+<link rel="icon" href="/assets/brand/favicon.ico">
+<script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>
+<style>
+  html,body{margin:0;width:100%;height:100%;font-family:sans-serif;background:#dde4df;color:#213b41}
+  #host{position:absolute;inset:30px 0 0} #test-label{position:absolute;top:0;left:0;right:0;margin:0;height:30px;padding:5px 12px;box-sizing:border-box;background:#24454f;color:#fff;font-size:12px;z-index:5}
+  .v2k-test-frame{display:flex;flex-direction:column}.v2k-test-title{margin:0;font-size:18px}.v2k-test-header{display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:1}
+  .v2k-test-footer{position:absolute;bottom:12px;right:12px;z-index:3}.v2k-test-leave{min-height:44px;min-width:64px;border:1px solid currentColor;border-radius:8px;background:#f1ebdd;color:#263e46}
+  .v2k-test-quality,.v2k-test-timer{background:#f3eee2;color:#263e46;border-radius:8px;padding:5px;font-size:12px;min-width:78px}
+  .v2k-test-quality-bar{height:6px;background:#4f7a4a;margin-top:4px}.pc-port .pc-port-gauges{padding:8px;box-sizing:border-box;background:var(--pc-port-surface);border:1px solid currentColor;border-radius:8px;font-size:12px}
+  .pc-port .pc-port-controls{right:92px}.pc-port .pc-port-controls button{background:#f3eee2;color:#24454f;border:2px solid currentColor;border-radius:12px;padding:8px 14px}
+  .pc-port .pc-port-controls input{width:120px;min-height:48px}.pc-port .pc-port-body{min-height:0}.pc-port .pc-port-hint{background:var(--pc-port-surface);padding:4px;border-radius:6px;font-size:12px}
+</style>
+<p id="test-label">SÂN THỬ G3a · Frame thật + props chung · Double cổng G14 (G3h kiểm kit thật)</p>
+<main id="host"></main>
+<script type="module">
+import * as THREE from 'three';
+import { createPortFrame } from '/js/jobs4/port/frame.js';
+import { createPortProps } from '/js/jobs4/port/props.js';
+import { PORT_DESIGN } from '/js/shared/v2/jobs/port/design.js';
+import { createRecorder, fixedStep, validatePortEvents } from '/js/shared/v2/jobs/port/common.js';
+const host=document.querySelector('#host');
+let frame, props, renderer, scene, camera, start=performance.now(), simulatedMs=null, recorder, driver;
+const life={inputAcquired:0,inputReleased:0,cameraAcquired:0,cameraReleased:0,holdsReleased:0,mounts:0,disposals:0,cancel:[],renderCalls:[],raw:[]};
+const now=()=>simulatedMs??performance.now()-start;
+const keys=(p,want)=>{if(Object.keys(p).sort().join(',')!==want.sort().join(','))throw Error('G14 port props mismatch');};
+const element=(tag,cls)=>{const e=document.createElement(tag);e.className=cls;return e;};
+const kit={render:{
+ ShiftTimer(p){keys(p,['remainingS']);const e=element('div','v2k-test-timer');e.dataset.component='ShiftTimer';kit.update(e,p);life.renderCalls.push('ShiftTimer');return e;},
+ QualityMeter(p){keys(p,['quality','estimate','label']);const e=element('div','v2k-test-quality');e.dataset.component='QualityMeter';e.setAttribute('role','progressbar');e.setAttribute('aria-valuemin','.8');e.setAttribute('aria-valuemax','1.25');const word=element('div','v2k-test-quality-word'),bar=element('div','v2k-test-quality-bar');e.append(word,bar);kit.update(e,p);life.renderCalls.push('QualityMeter');return e;},
+ MiniGameFrame(p){keys(p,['title','header','body']);if(!(p.header instanceof HTMLElement&&p.body instanceof HTMLElement))throw Error('G14 slots must be Elements');
+  const e=element('section','v2k-test-frame'),title=element('h1','v2k-test-title'),h=element('header','v2k-test-header'),footer=element('footer','v2k-test-footer'),leave=element('button','v2k-test-leave');
+  title.textContent=p.title;leave.textContent='Bỏ ca';leave.type='button';leave.dataset.action='leave';footer.append(leave);h.append(title,p.header);e.append(h,p.body,footer);e.dataset.component='MiniGameFrame';life.renderCalls.push('MiniGameFrame');return e;}
+},update(e,p){
+ if(e.dataset.component==='ShiftTimer'){keys(p,['remainingS']);const s=Math.ceil(p.remainingS);e.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')+' còn lại'+(s<=60?' · Sắp hết giờ':'');}
+ else if(e.dataset.component==='QualityMeter'){keys(p,['quality','estimate','label']);e.setAttribute('aria-valuenow',p.quality);e.children[0].textContent=p.label+' · '+(p.quality>=1.15?'Rất khéo':p.quality>=1.05?'Khéo':p.quality>=.9?'Ổn':'Tạm được');e.children[1].style.width=((p.quality-.8)/.45*100)+'%';}
+ else if(e.dataset.component==='MiniGameFrame'){keys(p,['title']);e.querySelector('h1').textContent=p.title;}else throw Error('unknown kit component');
+},ensureCss(){/* This explicitly labelled double owns no production kit stylesheet. */}};
+const baseTask={durationMs:480000,controls:{keys:['lift'],axes:['move_x'],taps:{},pointer:{c:'aim',hold:'lift',bounds:[-200,-200,200,200]}},cues:[]};
+const initDriver=()=>fixedStep({initialState:{v:0,x:0,y:0,count:0,distance:0},applyInput:(s,e)=>({...s,v:e.kind==='ax'?e.payload.v:s.v,x:e.kind==='pt'?e.payload.x:s.x,y:e.kind==='pt'?e.payload.y:s.y,count:s.count+1}),step:(s,h)=>({...s,distance:s.distance+s.v*h})});
+function accept(raw){life.raw.push(raw);const r=recorder.record(raw);if(r.ok){frame.showFeedback('good',{text:'Đã ghi input',atMs:raw.atMs});}return r;}
+function draw(){if(!renderer||!scene||!camera)return;renderer.render(scene,camera);}
+// The stage owns one renderer for the whole session. Frame/props disposal still
+// releases all of their resources; a consumer-owned renderer outlives remounts.
+function dispose(){if(!frame)return;frame.dispose();props.dispose();renderer?.domElement.remove();frame=null;props=null;scene=null;camera=null;life.disposals++;}
+function shutdown(){dispose();renderer?.dispose();renderer?.forceContextLoss();renderer=null;window.removeEventListener('resize',resize);}
+function mount({profile='T1',hour=12,reduced=false,empty=false}={}){
+ dispose();start=performance.now();simulatedMs=null;driver=initDriver();recorder=createRecorder({task:baseTask,onEvent:e=>driver.enqueue([e])});
+ frame=createPortFrame({enabled:true,root:host,kit,profile,clock:{nowMs:now},
+  input:{acquire(){life.inputAcquired++;return{releaseHolds(){life.holdsReleased++;},release(){life.inputReleased++;}};}},
+  camera:{acquire(){life.cameraAcquired++;return{release(){life.cameraReleased++;}};}},
+  onEvent(e){if(e.type==='release_holds')recorder.releaseAll(e.atMs);},onCancel(reason){life.cancel.push(reason);}});
+ frame.update({title:'Cảng · Khung dùng chung',remainingS:480,quality:1.05,step:empty?'Khung trống':'ISO 20 / 40 feet',gameHour:hour,reducedMotion:reduced});
+ props=createPortProps({profile});
+ const stage=frame.root.querySelector('[data-port-slot=stage]'),gauges=frame.root.querySelector('[data-port-slot=gauges]'),controls=frame.root.querySelector('[data-port-slot=controls]');
+ gauges.textContent='D5 · 0 đèn / 0 hạt · Ô nhập cm';
+ const button=element('button','pc-port-demo-hold');button.type='button';button.textContent='Giữ thử';button.setAttribute('aria-label','Giữ thử input');controls.append(button);
+ button.addEventListener('pointerdown',e=>{button.setPointerCapture?.(e.pointerId);accept({atMs:now(),kind:'kd',payload:{c:'lift'}});});
+ button.addEventListener('pointerup',()=>{if(recorder.snapshot().held.some(h=>h.payload.c==='lift'))accept({atMs:now(),kind:'ku',payload:{c:'lift'}});});
+ const axis=element('input','pc-port-demo-axis');axis.type='range';axis.min=-1;axis.max=1;axis.step=.01;axis.value=0;axis.setAttribute('aria-label','Trục thử');controls.append(axis);
+ axis.addEventListener('input',()=>accept({atMs:now(),kind:'ax',payload:{c:'move_x',v:+axis.value}}));
+ stage.addEventListener('pointermove',e=>{if(e.buttons){const r=stage.getBoundingClientRect();accept({atMs:now(),kind:'pt',payload:{x:(e.clientX-r.left)/r.width*400-200,y:(e.clientY-r.top)/r.height*400-200}});}});
+ if(!empty){
+  scene=new THREE.Scene();scene.background=new THREE.Color(hour>=18?'#243b4b':'#aec4c7');
+  // Existing world ambient illumination is modelled by one fixture-only hemisphere;
+  // job delta lights are zero. No job light/shadow/reflection pipeline is introduced.
+  const ambient=new THREE.HemisphereLight(hour>=18?0xbdd3e8:0xfff0db,0x30424a,hour>=18?2:3);ambient.name='fixture-world-ambient';scene.add(ambient);
+  props.quay({lengthM:36,widthM:12});
+  props.container({size:'c20',instances:[{position:[-4,0,0],colour:'port.ctr_red'},{position:[-4,2.591,0],colour:'port.ctr_green'}]});
+  props.container({size:'c40',instances:[{position:[2,0,0],colour:'port.ctr_blue'}]});scene.add(props.root);
+  renderer??=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setPixelRatio(1);stage.append(renderer.domElement);
+  camera=new THREE.PerspectiveCamera(45,(stage.clientWidth||640)/(stage.clientHeight||360),.1,200);camera.position.set(26,21,30);camera.lookAt(0,1,0);
+ }
+ life.mounts++;return snapshot();
+}
+function resize(){frame?.resize();if(renderer&&frame&&camera){const stage=frame.root.querySelector('[data-port-slot=stage]'),w=stage.clientWidth,h=stage.clientHeight,scale=Math.min(1,640/w,360/h);renderer.setSize(Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),false);camera.aspect=w/h;camera.updateProjectionMatrix();draw();}}
+window.addEventListener('resize',resize);
+function snapshot(){const buttons=frame?[...frame.root.querySelectorAll('button')].map(b=>({label:b.textContent,w:b.getBoundingClientRect().width,h:b.getBoundingClientRect().height})):[];
+ return{life:{...life,raw:undefined},frame:frame?{layout:frame.root.dataset.layout,theme:frame.root.dataset.theme,motion:frame.root.dataset.motion,profile:frame.root.dataset.profile,overlay:frame.root.dataset.overlay}:null,
+ css:document.querySelectorAll('link[data-port-css]').length,buttons,counts:props?.stats()??null,renderer:renderer&&scene?{calls:renderer.info.render.calls,tris:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures}:null,
+ fixtureAmbientLights:scene?1:0,gpu:renderer?renderer.getContext().getParameter(renderer.getContext().getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL??renderer.getContext().RENDERER):null,
+ inputs:recorder?.snapshot(),canvas:renderer?{width:renderer.domElement.width,height:renderer.domElement.height}:null};}
+async function trace(fixture){
+ const rawStart=life.raw.length,recorded=[];driver=initDriver();recorder=createRecorder({task:fixture.task,submit:fixture.submit,onEvent:e=>{recorded.push(e);driver.enqueue([e]);}});
+ const controls=frame.root.querySelector('[data-port-slot=controls]');
+ const binding=e=>accept({atMs:simulatedMs,kind:e.type==='keydown'?'kd':'ku',payload:{c:e.code}});
+ controls.addEventListener('keydown',binding);controls.addEventListener('keyup',binding);
+ const axis=controls.querySelector('input'),surface=frame.root.querySelector('[data-port-slot=stage]');
+ for(const input of fixture.raw){simulatedMs=input.atMs;
+  if(input.kind==='kd'||input.kind==='ku')controls.dispatchEvent(new KeyboardEvent(input.kind==='kd'?'keydown':'keyup',{code:input.payload.c}));
+  else if(input.kind==='ax'){axis.value=input.payload.v;axis.dispatchEvent(new Event('input'));}
+  else if(input.kind==='pt'){const r=surface.getBoundingClientRect();surface.dispatchEvent(new PointerEvent('pointermove',{buttons:1,pointerId:7,clientX:r.left+(input.payload.x+200)/400*r.width,clientY:r.top+(input.payload.y+200)/400*r.height}));}
+  else throw Error('trace fixture contains unbound UI kind');
+ }
+ controls.removeEventListener('keydown',binding);controls.removeEventListener('keyup',binding);
+ driver.drainTo(480000+1000/120);while(!driver.snapshot().caughtUp)driver.advance(0);
+ const replay=initDriver();replay.enqueue(recorded);replay.drainTo(480000+1000/120);while(!replay.snapshot().caughtUp)replay.advance(0);
+ simulatedMs=480100;
+ return{raw:life.raw.slice(rawStart),recorded,body:recorder.body(),validation:validatePortEvents(recorded,fixture.task,{submit:fixture.submit}),live:driver.snapshot(),replay:replay.snapshot()};
+}
+window.g3aTest=Object.freeze({mount,resize,dispose,shutdown,snapshot,trace,feedback:()=>frame.showFeedback('perfect'),result:()=>frame.setEstimate(1.25,{authoritative:true}),disabled(){const before=host.childElementCount;const f=createPortFrame({enabled:false,root:host,kit});f.dispose();return{before,after:host.childElementCount};}});
+mount({empty:true});
+</script>
+</html>

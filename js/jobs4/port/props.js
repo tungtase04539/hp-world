@@ -1,0 +1,152 @@
+// Only shared ISO boxes, casting attachment points, quay and fenders. Metres, +Z long axis.
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { PORT_DESIGN } from '../../shared/v2/jobs/port/design.js';
+import { freezeData } from '../../shared/v2/econ.js';
+
+const finite = Number.isFinite;
+const pos3 = v => Array.isArray(v) && v.length === 3 && v.every(finite);
+export const createPortProps = Object.freeze(({ profile = 'T1', design = PORT_DESIGN, materialFactory,
+  canvasFactory, remainingBudget } = {}) => {
+  if (!design.budgets.classes.profiles.includes(profile)) throw TypeError('invalid_profile');
+  const root = new THREE.Group(); root.name = 'port-common';
+  const geometries = new Set(), meshes = new Set(), materials = new Map(), ownedMaterials = new Set(), textures = new Set();
+  const cap = design.budgets.classes.outdoor, ceiling = Object.fromEntries(Object.keys(cap).map(k => [k, Math.min(cap[k][profile], remainingBudget?.[k] ?? Infinity)]));
+  let disposed = false, atlas;
+  const used = { calls: 0, tris: 0, texMiB: 0, particles: 0, lights: 0 };
+  const ensure = () => { if (disposed) throw Error('disposed'); };
+  const afford = (calls, tris, texture = 0) => used.calls + calls <= ceiling.calls && used.tris + tris <= ceiling.tris && used.texMiB + texture <= ceiling.texMiB;
+  const add = (group, calls, tris) => { root.add(group); used.calls += calls; used.tris += tris; return group; };
+  const keep = g => { geometries.add(g); return g; };
+  const whiteVertices = g => {
+    // Instance colours multiply vertex colours. Supply white explicitly rather than
+    // relying on an absent attribute's renderer-dependent default.
+    const colours = new Float32Array(g.attributes.position.count * 3); colours.fill(1);
+    g.setAttribute('color', new THREE.BufferAttribute(colours, 3)); return g;
+  };
+  const material = (id, map = null) => {
+    if (materials.has(id)) return materials.get(id);
+    const token = design.materials[id];
+    if (!token) throw Error('missing_material:' + id);
+    const offered = materialFactory?.({ id, profile, token, vertexColors: true, map });
+    if (materialFactory && !offered?.material?.isMaterial) throw TypeError('invalid_material_factory');
+    const m = offered?.material ?? new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, map,
+      roughness: (token.roughness[0] + token.roughness[1]) / 2, metalness: token.metalness });
+    if (!m?.isMaterial) throw TypeError('invalid_material_factory');
+    if (!offered || offered.owned === true) ownedMaterials.add(m);
+    materials.set(id, m); return m;
+  };
+  const textureMiB = design.tuning.props.atlasSizePx ** 2 * 4 * 4 / 3 / 1048576;
+  const wearAtlas = () => {
+    if (atlas) return atlas;
+    const canvas = canvasFactory ? canvasFactory() : globalThis.document?.createElement?.('canvas');
+    if (!canvas?.getContext) return null;
+    const size = design.tuning.props.atlasSizePx;
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    ctx.fillStyle = '#eee8dc'; ctx.fillRect(0, 0, size, size);
+    // Original albedo stripes and two small wear patches; no downloaded/reference raster.
+    for (let x = 0; x < size; x += 8) { ctx.fillStyle = x % 16 ? '#d0cbc0' : '#faf5eb'; ctx.fillRect(x, 0, 2, size); }
+    ctx.fillStyle = '#9d8b77'; ctx.fillRect(18, 84, 4, 27); ctx.fillRect(88, 30, 14, 5);
+    ctx.strokeStyle = '#7d7a72'; ctx.lineWidth = 2;
+    for (const x of [12, 44, 82, 114]) { ctx.beginPath(); ctx.moveTo(x, 4); ctx.lineTo(x, 124); ctx.stroke(); }
+    for (const x of [0, size - 8]) for (const y of [0, size - 8]) { ctx.fillStyle = '#5c5c55'; ctx.fillRect(x, y, 8, 8); }
+    atlas = new THREE.CanvasTexture(canvas); atlas.colorSpace = THREE.SRGBColorSpace;
+    atlas.name = 'port-original-wear'; textures.add(atlas); used.texMiB += textureMiB; return atlas;
+  };
+  const dim = size => {
+    const dims = design.props.iso[size];
+    if (!dims || typeof dims !== 'object') throw TypeError('invalid_container_size');
+    return dims;
+  };
+  const castingSockets = (size = 'c20', { floor = [0, 0, 0] } = {}) => {
+    ensure(); if (!pos3(floor)) throw TypeError('invalid_floor');
+    const d = dim(size), [length, width] = d.castings;
+    const bottom = [], top = [];
+    for (const z of [-length / 2, length / 2]) for (const x of [-width / 2, width / 2]) {
+      bottom.push([x + floor[0], floor[1], z + floor[2]]); top.push([x + floor[0], floor[1] + d.H, z + floor[2]]);
+    }
+    return freezeData({ size, floor: [...floor], bottom, top });
+  };
+  const truckSlot = (slotId = '40ft') => {
+    ensure(); const row = design.vehicles.vehicles.skeletal_trailer_40.containerSlots.find(s => s.id === slotId);
+    if (!row) throw TypeError('invalid_truck_slot');
+    const size = slotId === '40ft' ? 'c40' : 'c20';
+    return freezeData({ ...castingSockets(size, { floor: row.centre }), deckY: design.vehicles.vehicles.skeletal_trailer_40.dims.deckY });
+  };
+  const container = ({ size = 'c20', instances = [{ position: [0, 0, 0] }] } = {}) => {
+    ensure(); const d = dim(size);
+    if (!Array.isArray(instances) || !instances.length || instances.length > design.tuning.props.maxInstancesPerBatch ||
+        instances.some(i => !pos3(i.position) || (i.yaw !== undefined && !finite(i.yaw)) || (i.colour !== undefined && !design.props.container.palette.some(([k]) => k === i.colour)))) throw TypeError('invalid_instances');
+    const group = new THREE.Group(); group.name = 'port-container-' + size;
+    const row = design.props.props[size === 'c20' ? 'container_20' : 'container_40'];
+    if (12 > row.tris[profile]) throw Error('prop_budget');
+    const texture = !atlas && !materialFactory && (canvasFactory || globalThis.document?.createElement) ? textureMiB : 0;
+    if (!afford(1, instances.length * 12, texture)) { group.userData.cut = 'scene_budget'; return group; }
+    const geometry = keep(whiteVertices(new THREE.BoxGeometry(d.W, d.H, d.L))); geometry.translate(0, d.H / 2, 0);
+    const points = geometry.attributes.position;
+    for (let i = 0; i < points.count; i++) if (Math.abs(points.getY(i)) < 1e-6) points.setY(i, 0);
+    const mat = material('prop.container_paint', materialFactory ? null : wearAtlas());
+    const mesh = new THREE.InstancedMesh(geometry, mat, instances.length); mesh.name = 'iso-shells';
+    meshes.add(mesh);
+    const matrix = new THREE.Matrix4(), q = new THREE.Quaternion(), scale = new THREE.Vector3(1, 1, 1);
+    instances.forEach((i, n) => {
+      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), i.yaw ?? 0);
+      matrix.compose(new THREE.Vector3(...i.position), q, scale); mesh.setMatrixAt(n, matrix);
+      mesh.setColorAt(n, new THREE.Color(design.props.colours[i.colour ?? design.props.container.palette[n % design.props.container.palette.length][0]]));
+      const sockets = castingSockets(size);
+      const attach = new THREE.Group(); attach.name = 'castings-' + n; attach.position.fromArray(i.position); attach.quaternion.copy(q);
+      for (const side of ['bottom', 'top']) sockets[side].forEach((p, index) => { const point = new THREE.Object3D(); point.name = 'casting-' + side + '-' + (index + 1); point.position.fromArray(p); attach.add(point); });
+      group.add(attach);
+    });
+    mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.computeBoundingSphere(); group.add(mesh); group.userData.dimensions = { ...d }; group.userData.trisPerInstance = 12;
+    return add(group, 1, 12 * instances.length);
+  };
+  const fenders = ({ positions = [[0, -0.7, 0]] } = {}) => {
+    ensure(); if (!Array.isArray(positions) || positions.some(p => !pos3(p))) throw TypeError('invalid_positions');
+    const group = new THREE.Group(); group.name = 'port-fenders';
+    const seg = design.tuning.props.fenderSegments[profile], tris = 4 * seg * positions.length;
+    if (!positions.length || !afford(1, tris)) { group.userData.cut = 'scene_budget'; return group; }
+    const geometry = keep(whiteVertices(new THREE.CylinderGeometry(0.5, 0.5, 2, seg, 1)));
+    const mesh = new THREE.InstancedMesh(geometry, material('veh.rubber'), positions.length), matrix = new THREE.Matrix4();
+    meshes.add(mesh);
+    positions.forEach((p, i) => { matrix.makeTranslation(...p); mesh.setMatrixAt(i, matrix); mesh.setColorAt(i, new THREE.Color(design.props.colours['port.fender_black'])); });
+    mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; mesh.computeBoundingSphere(); group.add(mesh);
+    return add(group, 1, tris);
+  };
+  const quay = ({ lengthM = design.tuning.props.quayDefaultLengthM, widthM = design.tuning.props.quayWidthM,
+    withFenders = true, alreadyPresent = false } = {}) => {
+    ensure(); if (!finite(lengthM) || lengthM <= 0 || lengthM > 240 || !finite(widthM) || widthM <= 0) throw TypeError('invalid_quay');
+    const group = new THREE.Group(); group.name = 'port-quay';
+    if (alreadyPresent) { group.userData.cut = 'existing_quay'; return group; }
+    const positions = [];
+    if (withFenders) for (let x = 6; x < lengthM; x += 12) positions.push([x - lengthM / 2, -0.7, -widthM / 2]);
+    const tri = 24 + positions.length * 4 * design.tuning.props.fenderSegments[profile];
+    if (tri > design.props.props.quay.tris[profile] || !afford(1 + (positions.length ? 1 : 0), tri)) { group.userData.cut = 'scene_budget'; return group; }
+    const slab = new THREE.BoxGeometry(lengthM, design.tuning.props.quayDepthM, widthM); slab.translate(0, -design.tuning.props.quayDepthM / 2, 0);
+    const edge = new THREE.BoxGeometry(lengthM, 0.012, 0.2); edge.translate(0, 0.006, -widthM / 2 + 0.4);
+    for (const [g, col] of [[slab, design.materials['ground.concrete_yard'].albedo_srgb.typ], [edge, design.props.colours['port.quay_edge']]]) {
+      const colour = new THREE.Color(col), values = [];
+      for (let i = 0; i < g.attributes.position.count; i++) values.push(colour.r, colour.g, colour.b);
+      g.setAttribute('color', new THREE.Float32BufferAttribute(values, 3));
+    }
+    const merged = keep(mergeGeometries([slab, edge])); slab.dispose(); edge.dispose();
+    group.add(new THREE.Mesh(merged, material('ground.concrete_yard'))); add(group, 1, 24);
+    if (positions.length) { const f = fenders({ positions }); group.add(f); }
+    group.userData.tris = tri; return group;
+  };
+  const stats = () => freezeData({ profile, ...used, remaining: Object.fromEntries(Object.entries(ceiling).map(([k, v]) => [k, v - used[k]])),
+    geometries: geometries.size, ownedMaterials: ownedMaterials.size, textures: textures.size, disposed });
+  const dispose = () => {
+    if (disposed) return; disposed = true;
+    root.removeFromParent(); root.clear();
+    for (const m of meshes) m.dispose();
+    for (const g of geometries) g.dispose(); for (const m of ownedMaterials) m.dispose(); for (const t of textures) t.dispose();
+    meshes.clear(); geometries.clear(); ownedMaterials.clear(); materials.clear(); textures.clear();
+    for (const k of Object.keys(used)) used[k] = 0;
+  };
+  return Object.freeze({ root, container: Object.freeze(container), quay: Object.freeze(quay), fenders: Object.freeze(fenders),
+    castingSockets: Object.freeze(castingSockets), truckSlot: Object.freeze(truckSlot), stats: Object.freeze(stats), dispose: Object.freeze(dispose) });
+});
