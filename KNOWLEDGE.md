@@ -2314,6 +2314,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-11-05 G9FUFUFU:** thêm smoke Fleet Chromium thật và runner `tools/qa/g9_phone.mjs` bắt buộc `CHROME_PATH` (thiếu/sai trả exit1 trước import Playwright). Phone4/4 test,0skip; VI/EN × ngày/đêm ×390×540/960×540 đủ8/8,808 mẫu contrast≥5,615632,0JS/0requestfail; đã xem8PNG. Hộp thiếu GPU, Lê Chân full/lite và herokit fixture: T3/diag PARTIAL, `jobs-out/G9FU/summary.json.hardwareProof=false`. Lệnh host qua gpulock, bốn ảnh dưới `jobs-out/G9FU/gpu/`, diag và bước ghi nhận sau xem ảnh ở `docs/G9FU_GPU.md`; chi tiết `docs/G9FUFUFU_REPORT.md`. Không sửa mã game hay các hợp đồng G9.
+
 - **2026-11-05 G0bFFUFUFU:** purity shared v2 quét đệ quy bằng Dirent, chỉ đọc tệp `.js/.mjs`, giữ regex/frozen exports: v2 113/113, server hooks 7/7, không skip. Smoke `online` dựng dịch vụ dev HTTP/WS + PGlite memory thật, kiểm client live và server active/CAPS.V2 cho từng tile: 9/9 app qua launcher, `openPhone('rep')=true`, bỏ mount context giả. Tier1/SwiftShader, 6 GiB; live diag exit1 chỉ thiếu keep fixture có sẵn. Có `online --gpu` qua gpulock và gate RAM/renderer; vẫn cần lượt GPU thật trên host. Chi tiết `docs/G0bFFUFUFU_REPORT.md`.
 - **2026-11-05 G0bFFUFU:** test giả `session.area` khoá `v2.lot.changed` qua bus/push/gateway đủ K1–K8, phiên không có khu và CAPS; G15/R1 vẫn phải cấp membership quyền uy. Test ledger ghim `enabled ⇒ v2bus.size()>0 ⇒ giới hạn v2`, cả config override env và stop; `isEnabled()` chỉ là đề xuất cho hợp đồng G0 sau. G0c ưu tiên: `hp-photo-shot` có Blob + photoId; câu cá/diều/bữa ăn/arcade/quay chưa có tên fact trong catalog. Server7/7; v2 112/113 (lỗi purity story/ có sẵn). Smoke v2 cuối exit0 trong6GiB, rep chỉ kiểm bằng mount online giả. Ảnh/log và giới hạn ở `docs/G0bFFUFU_REPORT.md`.
 
@@ -11532,6 +11534,12 @@ node --test --test-concurrency=1 --test-reporter=tap "tests/pages/*.test.mjs" "t
 - Client legacy không bật v2 có thể đổi màu xe khi server bật v2: admission xoá bits6–7 của b3 cũ; legacy decoder lấy toàn byte modulo12 nên mất phần đóng góp của hai bit này. Không xem đây là paint parity của client legacy khi server flag đổi.
 - Hộp không có /dev/dri. T3 shader compile/hình/draw calls trên GPU thật và tools/diag.mjs còn cần chạy trên host trước release; không suy perf từ SwiftShader. Hướng dẫn/báo cáo ở docs/G9FU_REPORT.md.
 - Kiểm cuối G9FU: toàn bộ v2 180/180, server economy8/8 và G0b+N1 10/10, net remote/tier/xe/wallet19/19, không skip. Schema public/game và server_only policy đủ8bảng đạt; requestId từ chối cả newline cuối chuỗi. Chromium app VI/EN0JS/0requestfail, đã xem ảnh và thử ambiguous-commit/remount/same-key replay. Lệnh host GPU cụ thể ở `docs/G9FU_GPU.md`; phần shader phần cứng và diag vẫn chưa chạy trong hộp.
+## G9FUFUFU (2026-11-05)
+
+- Base được gửi chỉ có hai test DOM G9 phone, chưa có smoke/runner G9. Fixture mới dùng app Fleet/CSS và SoloStore/wallet/reducer production; runner QA yêu cầu đường dẫn Chrome tường minh và không skip. Bộ test Node thông thường giữ ENV skip rõ nếu CHROME_PATH không có.
+- Chromium156:4/4 test,0skip,8/8 tổ hợp VI/EN×ngày/đêm×390/960px; năm trạng thái/ngữ cảnh,808 mẫu gồm disabled/select/text trong phần cuộn, min contrast5,615632.0pageerror/consoleerror/requestfail,đã xem8ảnh. Bằng chứng ở `/work/evidence/G9FUFUFU/`.
+- Không có thiết bị GPU, Lê Chân GLB hoặc herokit fixture; không chạy launcher/diag GPU trong hộp. Summary giữ hardwareProof=false/PARTIAL. `docs/G9FU_GPU.md` lưu lệnh host, driver áo trắng shirt11, output `jobs-out/G9FU/gpu/`, kiểm lỗi/draw calls/pixel và chốt sau xem4ảnh+diag. Syntax driver đạt, phần cứng chưa xác nhận. Báo cáo `docs/G9FUFUFU_REPORT.md`.
+
 ## G16b (2026-11-05)
 
 - Dữ liệu Sổ độc lập gồm 60 đề ảnh (10 ID venue cũ + 50 ID mới), 6 mẫu diều sưu tầm và 3 tên danh hiệu; không móc vào runtime. Tỷ lệ Diều vẫn 18, gồm 8 mẫu và 10 thành tích cũ; 6 mẫu thêm không tự tăng mẫu số. Mốc địa danh 8/16/24 là đề xuất của approach, không phải số chủ dự án chốt.

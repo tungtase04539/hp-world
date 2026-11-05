@@ -1,27 +1,91 @@
-# G9FU — bàn giao T3 trên GPU thật
+# G9FU — bàn giao T3 trên GPU thật (G9FUFUFU)
 
-Hộp G9FU không có `/dev/dri`; không chạy phép đo GPU. `phone-shots/common.mjs` cũng không được gửi (đã tìm dưới tools/qa và attach); không đoán API hay dựng lại helper bị thiếu. Host có bộ phone-shots gốc nên dùng helper đó cho thao tác mở/chụp trang của cùng fixture nếu cần ghép vào lô QA chung. Lệnh độc lập dưới đây dùng các helper **có thật trong base** `pw.mjs` và `gpulock.mjs`, để reviewer có thể chạy ngay mà không phụ thuộc API phone-shots bị thiếu.
+G9FUFUFU, 2026-11-05: hộp vẫn không có `/dev/dri`, `/dev/nvidia0` hay `/dev/nvidiactl`; thiếu cả `assets/lechan.glb`, `assets_lite/lechan.glb` và `audit/herokit_keep_v1.json`. T3 và diag **PARTIAL**, `jobs-out/G9FU/summary.json.hardwareProof=false`. Không tạo bốn frame phần cứng giả từ SwiftShader. Bằng chứng kiểm môi trường ở `/work/evidence/G9FUFUFU/`. Báo cáo G9FU cũ vẫn là lịch sử riêng.
 
-Chạy tại gốc repo bằng Bash/Git Bash, với `PW_PATH` và `CHROME_PATH` trỏ tới bản cài **đã có** trên host. Không dùng SwiftShader. Lệnh trích driver từ chính tài liệu này, rồi giữ GPU lock cho toàn lượt:
+Lệnh độc lập dưới đây dùng các helper có trong base (`pw.mjs`, `gpulock.mjs`), không cần `phone-shots/common.mjs`. Cần chạy trên host có GPU, đủ assets full và fixture herokit gốc. Smoke điện thoại là DOM-only, không thay bằng chứng T3.
+
+Chạy tại gốc repo bằng Git Bash trên host Windows (diag dùng `launch.mjs`/ANGLE d3d11 của host). `CHROME_PATH` bắt buộc trỏ tới Chrome đã cài; `pw.mjs` dùng `PW_PATH` đã cấu hình hoặc bản Playwright có sẵn trong checkout. Không cài thêm gói, không dùng SwiftShader. Lệnh trích driver từ chính tài liệu này và giữ GPU lock cho cả bốn ảnh:
 
 ```sh
-mkdir -p jobs-out/G9FU
+set -e
+export CHROME_PATH='C:/Program Files/Google/Chrome/Application/chrome.exe'
+mkdir -p jobs-out/G9FU/gpu
+node --input-type=module <<'INPUTS'
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+for (const file of [process.env.CHROME_PATH, 'assets/lechan.glb', 'audit/herokit_keep_v1.json']) {
+  assert.ok(file && fs.existsSync(file), 'Missing host input: ' + file);
+}
+INPUTS
 node --input-type=module <<'EXTRACT'
 import fs from 'node:fs';
 const doc = fs.readFileSync('docs/G9FU_GPU.md', 'utf8');
 const marker = '<!-- G9FU_HOST_DRIVER -->';
 const fence = String.fromCharCode(96).repeat(3);
 const source = doc.slice(doc.lastIndexOf(marker)).split(fence + 'js\n')[1].split(fence)[0];
-fs.writeFileSync('jobs-out/G9FU/driver.mjs', source);
+fs.writeFileSync('jobs-out/G9FU/gpu/driver.mjs', source);
 EXTRACT
-node tools/qa/gpulock.mjs run --gpu dgpu -- node jobs-out/G9FU/driver.mjs
+node tools/qa/gpulock.mjs run --gpu dgpu -- node jobs-out/G9FU/gpu/driver.mjs > jobs-out/G9FU/gpu/driver.log 2>&1
 ```
 
-Kỳ vọng:4frame `tier0-v2off.png`, `tier0-v2on.png`, `tier2-v2off.png`, `tier2-v2on.png` trong jobs-out/G9FU. Mỗi frame có2remote rider, trái là tier0; phải tier2 khi v2 bật. URL on có `?v2=1`, qaTier0 dùng Lambert/STD off, qaTier2 dùng Standard/STD on. Off là cả hai tier0 làm đối chứng. Ghi renderer thật, TIER/STD, shader/page/console/request errors và `renderer.info.render.calls` của **toàn scene trong một render()**. Mỗi cặp on/off phải bằng draw calls, không có lỗi compile/link, nửa trái bằng pixel đối chứng, nửa phải khác rõ về sơn/ánh kim/emissive. Xem cả4ảnh; khác pixel nửa phải chỉ là cổng máy, không thay đánh giá bằng mắt. Driver không đo FPS.
+Kỳ vọng: bốn frame `tier0-v2off.png`, `tier0-v2on.png`, `tier2-v2off.png`, `tier2-v2on.png` trong `jobs-out/G9FU/gpu/`. Mỗi frame có hai remote rider mặc áo trắng (shirt 11), trái là tier0; phải tier2 khi v2 bật. URL on có `?v2=1`, qaTier0 dùng Lambert/STD off, qaTier2 dùng Standard/STD on. Off là cả hai tier0 làm đối chứng. Ghi renderer thật, TIER/STD, shader/page/console/request errors và `renderer.info.render.calls` của toàn scene trong một render(). Mỗi cặp on/off phải bằng draw calls, không có lỗi compile/link, nửa trái bằng pixel đối chứng, nửa phải khác rõ về sơn/ánh kim/emissive. Xem cả bốn ảnh, kiểm áo vẫn trắng và màu xe đúng; khác pixel chỉ là cổng máy. Driver không đo FPS và giữ `hardwareProof=false` tới khi đã xem ảnh và chạy diag.
 
 Đây là cảnh cô lập dùng chính createRemoteAvatars, không phải full-world hay xác nhận hai kết nối WebSocket thật. Wire đã có test riêng. Host cần thêm hai client game với tài khoản/xe đã commit nếu muốn nghiệm thu luồng mạng trọn vẹn. Khi có phone-shots/common.mjs gốc, giữ cùng renderer/camera/appearance/clock này khi dùng helper; không nhận ảnh màn tiêu đề là ảnh remote riders.
 
-Sau đó chạy `node tools/diag.mjs --port <cổng-game-tĩnh-của-host>` trên host và giữ log cùng jobs-out/G9FU trước release. Không chạy tools/qa/launch.mjs trong hộp để suy hiệu năng.
+Mở máy chủ tĩnh ở một terminal riêng, tại gốc repo (Linux dùng `python3` nếu không có alias `python`):
+
+```sh
+python -m http.server 8177 --bind 127.0.0.1
+```
+
+Ở terminal QA, chạy diag full qua cùng GPU lock, lưu cả exit code; lệnh này không nuốt lỗi diag:
+
+```sh
+node --input-type=module <<'DIAG'
+import fs from 'node:fs';
+import {spawnSync} from 'node:child_process';
+const out = 'jobs-out/G9FU/gpu';
+const log = fs.openSync(out + '/diag.log', 'w');
+try {
+  const run = spawnSync(process.execPath, ['tools/qa/gpulock.mjs', 'run', '--gpu', 'dgpu', '--', process.execPath,
+    'tools/diag.mjs', '--port', '8177', '--quality', 'full'], {stdio: ['ignore', log, log]});
+  fs.writeFileSync(out + '/diag-result.json', JSON.stringify({exitCode: run.status, signal: run.signal,
+    error: run.error?.message ?? null, completedAt: new Date().toISOString()}, null, 2) + '\n');
+  process.exitCode = run.status ?? 1;
+} finally {fs.closeSync(log);}
+DIAG
+```
+
+Sau khi đã mở và kiểm cả bốn PNG, áo trắng/màu xe đạt và diag exit0, lệnh sau chốt bằng chứng thật vào summary chung. Không chạy bước này khi thiếu ảnh hoặc chưa xem ảnh:
+
+```sh
+node --input-type=module <<'REVIEW'
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const file = 'jobs-out/G9FU/summary.json', out = 'jobs-out/G9FU/gpu';
+const gpu = JSON.parse(fs.readFileSync(out + '/summary.json'));
+const diag = JSON.parse(fs.readFileSync(out + '/diag-result.json'));
+const names = [0, 2].flatMap(t => ['off', 'on'].map(v => `tier${t}-v2${v}`));
+assert.equal(gpu.status, 'AWAITING_VISUAL_REVIEW'); assert.deepEqual(gpu.failures, []);
+assert.deepEqual(gpu.records.map(r => r.name), names);
+assert.equal(diag.exitCode, 0); assert.equal(diag.error, null);
+for (const name of names) assert.ok(fs.statSync(out + '/' + name + '.png').size > 0);
+const summary = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : {};
+summary.gpu = {...gpu, status: 'PASS', hardwareProof: true, diag,
+  visualReview: {whiteShirts: true, bikeColours: true, inspectedFrames: names, reviewedAt: new Date().toISOString()}};
+summary.hardwareProof = true;
+summary.status = summary.phone?.status === 'PASS' ? 'PASS' : 'PARTIAL';
+fs.writeFileSync(file, JSON.stringify(summary, null, 2) + '\n');
+REVIEW
+```
+
+Với `CHROME_PATH` đã export ở trên, smoke điện thoại bắt buộc chạy bằng `node tools/qa/g9_phone.mjs jobs-out/G9FU/phone`, hoặc qua tệp test:
+
+```sh
+G9_PHONE_OUT=jobs-out/G9FU/phone node --test --test-concurrency=1 tests/v2/g9_phone.test.mjs
+```
+
+Runner thoát1 nếu thiếu/sai `CHROME_PATH`; bộ Node thông thường ghi ENV skip rõ nếu không có biến này. Tám tổ hợp: VI/EN × ngày/đêm × viewport 390×540/960×540, dùng CSS/app/SoloStore/wallet/reducer thật. Không suy hiệu năng từ smoke này.
 
 <!-- G9FU_HOST_DRIVER -->
 ```js
@@ -30,7 +94,10 @@ import path from 'node:path';
 import http from 'node:http';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
-const root = process.cwd(), out = path.join(root, 'jobs-out/G9FU');
+const root = process.cwd(), out = path.join(root, 'jobs-out/G9FU/gpu');
+fs.mkdirSync(out, {recursive:true});
+const executablePath=process.env.CHROME_PATH;
+assert.ok(executablePath && fs.existsSync(executablePath), 'CHROME_PATH must point to installed Chrome');
 const fromRoot = p => pathToFileURL(path.join(root, p)).href;
 const {PW_URL} = await import(fromRoot('tools/qa/pw.mjs'));
 const {gpuChromeArgs} = await import(fromRoot('tools/qa/gpulock.mjs'));
@@ -56,7 +123,7 @@ const errors=[];
 renderer.debug.onShaderError=(gl,p,vs,fs)=>errors.push({program:gl.getProgramInfoLog(p),vertex:gl.getShaderInfoLog(vs),fragment:gl.getShaderInfoLog(fs)});
 const ra = createRemoteAvatars({scene,camera,tier:TIER,surfaceY:()=>0,v2:on});
 for (let i=0;i<2;i++)ra.enter(i+1,{x:i?2:-2,z:0,y:0,yaw:0,spd:0,state:packState(MODE.MOTO,0)},
-  withVehicleTier(encodeAppearance({seed:17,paint:7}),on&&i?2:0),0);
+  withVehicleTier(encodeAppearance({seed:17,shirt:11,paint:7}),on&&i?2:0),0);
 for(let i=0;i<30;i++){ra.frame(1/60,200+i*16.7,camera.position);renderer.render(scene,camera);}
 const gl=renderer.getContext(),dbg=gl.getExtension('WEBGL_debug_renderer_info');
 window.result={on,tier:TIER,std:TIER>=2,gpu:GPU_NAME,renderer:dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),calls:renderer.info.render.calls,errors,stats:ra.stats()};
@@ -75,8 +142,8 @@ const server = http.createServer((req,res)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const base='http://127.0.0.1:'+server.address().port+'/__g9fu';
 let browser; const records=[]; const failures=[];
+const save=status=>fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({status,hardwareProof:false,records,failures},null,2)+'\n');
 try {
-  const executablePath=process.env.CHROME_PATH || (process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':'/usr/bin/chromium');
   browser=await chromium.launch({executablePath,args:[...(process.platform==='win32'?['--use-angle=d3d11']:['--use-angle=gl']),
     '--enable-gpu','--ignore-gpu-blocklist',...gpuChromeArgs()]});
   for(const tier of [0,2])for(const on of [false,true]){
@@ -97,9 +164,10 @@ try {
       return {left:hash(0,480),right:hash(480,480)};
     });
     records.push({name,...result,signatures,pageErrors:errors,requests});
-    fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({records,failures},null,2));
-    if(/swiftshader|llvmpipe|software|basic render/i.test(result.renderer))failures.push(name+': software renderer');
+    if(/swiftshader|llvmpipe|lavapipe|softpipe|software|basic render/i.test(result.renderer))failures.push(name+': software renderer');
     if(result.tier!==tier || errors.length || requests.length || result.errors.length)failures.push(name+': tier/errors');
+    if(!(result.calls>0) || result.stats.drawn!==2)failures.push(name+': empty/missing riders');
+    save('RUNNING');
     await page.evaluate(()=>window.release());await context.close();
   }
   for(const tier of [0,2]){
@@ -108,7 +176,8 @@ try {
     if(off.signatures.left!==on.signatures.left)failures.push('tier'+tier+': tier0 changed');
     if(off.signatures.right===on.signatures.right)failures.push('tier'+tier+': tier2 invisible');
   }
-  fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({records,failures},null,2));
+  save(failures.length?'FAIL':'AWAITING_VISUAL_REVIEW');
   assert.deepEqual(failures,[]);
-}finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
+}catch(error){failures.push(error.message);save('FAIL');throw error;}
+finally{try{await browser?.close();}finally{await new Promise(resolve=>server.close(resolve));}}
 ```

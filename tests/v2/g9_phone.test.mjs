@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import { El, makeDocument, makeStorage } from '../net/dom_stub.mjs';
 import { phoneInstaller } from './fixtures/g0b_runtime.mjs';
 import { resolveIconName } from '../../js/ui3/icon.js';
@@ -49,4 +51,22 @@ test('G9FU fleet phone entry mounts the real localized fleet app in the phone sh
       assert.ok(host.children[0].textContent.startsWith(title)); assert.match(host.children[0].className, /u3-apps4/); app.unmount();
     }
   } finally { v2.init({ v2: { search: '' } }); }
+});
+
+test('G9 phone QA runner fails loudly without CHROME_PATH before loading Playwright', () => {
+  const env = {...process.env, PW_PATH: '/missing-g9-playwright/index.mjs'};
+  delete env.CHROME_PATH;
+  const result = spawnSync(process.execPath, [fileURLToPath(new URL('../../tools/qa/g9_phone.mjs', import.meta.url))], {env, encoding: 'utf8'});
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /requires CHROME_PATH/);
+  assert.doesNotMatch(result.stdout + result.stderr, /SKIP|ERR_MODULE_NOT_FOUND/);
+});
+
+test('G9 real Chromium phone smoke: 8 VI/EN, day/night, width combinations keep contrast >= 4.5', {
+  skip: process.env.CHROME_PATH ? false : 'ENV: CHROME_PATH unavailable; node tools/qa/g9_phone.mjs requires it for mandatory QA',
+}, async () => {
+  const {runPhoneSmoke} = await import('../../tools/qa/g9_phone.mjs');
+  const result = await runPhoneSmoke();
+  assert.equal(result.status, 'PASS'); assert.equal(result.records.length, 8);
+  assert.ok(result.records.every(row => row.status === 'PASS' && row.contrast.every(a => a.checked > 0 && a.min >= 4.5)));
 });

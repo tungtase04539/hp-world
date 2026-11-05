@@ -1,0 +1,259 @@
+{
+  "job": "G9FUFUFU",
+  "recordedAt": "2026-11-05T20:42:50.524Z",
+  "baseline": "4f3400c13e426a620382d892b8b2a51e0201b618",
+  "status": "PARTIAL",
+  "hardwareProof": false,
+  "gpu": {
+    "status": "PARTIAL",
+    "hardwareProof": false,
+    "executed": false,
+    "records": [],
+    "expectedFrames": [
+      "gpu/tier0-v2off.png",
+      "gpu/tier0-v2on.png",
+      "gpu/tier2-v2off.png",
+      "gpu/tier2-v2on.png"
+    ],
+    "missingDevices": [
+      "/dev/dri",
+      "/dev/nvidia0",
+      "/dev/nvidiactl"
+    ],
+    "missingInputs": [
+      "assets/lechan.glb",
+      "assets_lite/lechan.glb",
+      "audit/herokit_keep_v1.json"
+    ],
+    "diag": {
+      "status": "NOT_RUN",
+      "reason": "No GPU, full/lite Le Chan GLB or herokit fixture; host launch.mjs is required."
+    },
+    "hostCommands": "docs/G9FU_GPU.md",
+    "driverSyntax": "PASS",
+    "visualReview": null
+  },
+  "phone": {
+    "status": "PASS",
+    "command": "CHROME_PATH=/usr/bin/chromium G9_PHONE_OUT=/work/evidence/G9FUFUFU/phone node --test --test-reporter=tap --test-concurrency=1 tests/v2/g9_phone.test.mjs",
+    "browser": "156.0.8078.73",
+    "chromePath": "/usr/bin/chromium",
+    "tests": {
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    "combinations": 8,
+    "contrastThreshold": 4.5,
+    "minContrast": 5.615632711440831,
+    "records": [
+      {
+        "name": "390-vi-day",
+        "status": "PASS",
+        "viewport": {
+          "width": 390,
+          "height": 540
+        },
+        "lang": "vi",
+        "theme": "day",
+        "minContrast": 5.829445571457787,
+        "textSamples": 101,
+        "states": [
+          "unlicensed",
+          "licensed",
+          "stored",
+          "hired",
+          "collected"
+        ],
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0,
+        "screenshot": "/work/evidence/G9FUFUFU/phone/390-vi-day.png",
+        "visuallyInspected": true
+      },
+      {
+        "name": "390-vi-night",
+        "status": "PASS",
+        "viewport": {
+          "width": 390,
+          "height": 540
+        },
+        "lang": "vi",
+        "theme": "night",
+        "minContrast": 5.615632711440831,
+        "textSamples": 101,
+        "states": [
+          "unlicensed",
+          "licensed",
+          "stored",
+          "hired",
+          "collected"
+        ],
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0,
+        "screenshot": "/work/evidence/G9FUFUFU/phone/390-vi-night.png",
+        "visuallyInspected": true
+      },
+      {
+        "name": "390-en-day",
+        "status": "PASS",
+        "viewport": {
+          "width": 390,
+          "height": 540
+        },
+        "lang": "en",
+        "theme": "day",
+        "minContrast": 5.829445571457787,
+        "textSamples": 101,
+        "states": [
+          "unlicensed",
+          "licensed",
+          "stored",
+          "hired",
+          "collected"
+        ],
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0,
+        "screenshot": "/work/evidence/G9FUFUFU/phone/390-en-day.png",
+        "visuallyInspected": true
+      },
+      {
+        "name": "390-en-night",
+        "status": "PASS",
+        "viewport": {
+          "width": 390,
+          "height": 540
+        },
+        "lang": "en",
+        "theme": "night",
+        "minContrast": 5.615632711440831,
+        "textSamples": 101,
+        "states": [
+          "unlicensed",
+          "licensed",
+          "stored",
+          "hired",
+          "collected"
+        ],
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0,
+        "screenshot": "/work/evidence/G9FUFUFU/phone/390-en-night.png",
+        "visuallyInspected": true
+      },
+      {
+        "name": "960-vi-day",
+        "status": "PASS",
+        "viewport": {
+          "width": 960,
+          "height": 540
+        },
+        "lang": "vi",
+        "theme": "day",
+        "minContrast": 5.829445571457787,
+        "textSamples": 101,
+        "states": [
+          "unlicensed",
+          "licensed",
+          "stored",
+          "hired",
+          "collected"
+        ],
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0,
+        "screenshot": "/work/evidence/G9FUFUFU/phone/960-vi-day.png",
+        "visuallyInspected": true
+      },
+      {
+        "name": "960-vi-night",
+        "status": "PASS",
+        "viewport": {
+          "width": 960,
+          "height": 540
+        },
+        "lang": "vi",
+        "theme": "night",
+        "minContrast": 5.615632711440831,
+        "textSamples": 101,
+        "states": [
+          "unlicensed",
+          "licensed",
+          "stored",
+          "hired",
+          "collected"
+        ],
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0,
+        "screenshot": "/work/evidence/G9FUFUFU/phone/960-vi-night.png",
+        "visuallyInspected": true
+      },
+      {
+        "name": "960-en-day",
+        "status": "PASS",
+        "viewport": {
+          "width": 960,
+          "height": 540
+        },
+        "lang": "en",
+        "theme": "day",
+        "minContrast": 5.829445571457787,
+        "textSamples": 101,
+        "states": [
+          "unlicensed",
+          "licensed",
+          "stored",
+          "hired",
+          "collected"
+        ],
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0,
+        "screenshot": "/work/evidence/G9FUFUFU/phone/960-en-day.png",
+        "visuallyInspected": true
+      },
+      {
+        "name": "960-en-night",
+        "status": "PASS",
+        "viewport": {
+          "width": 960,
+          "height": 540
+        },
+        "lang": "en",
+        "theme": "night",
+        "minContrast": 5.615632711440831,
+        "textSamples": 101,
+        "states": [
+          "unlicensed",
+          "licensed",
+          "stored",
+          "hired",
+          "collected"
+        ],
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0,
+        "screenshot": "/work/evidence/G9FUFUFU/phone/960-en-night.png",
+        "visuallyInspected": true
+      }
+    ],
+    "evidence": "/work/evidence/G9FUFUFU/phone/summary.json",
+    "log": "/work/evidence/G9FUFUFU/phone-test-pass.tap",
+    "scope": "Isolated production Fleet app/CSS with real local SoloStore, wallet and fleet reducer; DOM-only, no world or online claim."
+  },
+  "runner": {
+    "path": "tools/qa/g9_phone.mjs",
+    "missingChromePath": "exit 1 before Playwright resolution; regression test passed",
+    "invalidChromePath": "rejected by absolute-file/executable validation"
+  },
+  "evidence": "/work/evidence/G9FUFUFU",
+  "sourceHashes": {
+    "tools/qa/g9_phone.mjs": "79d6b0e34e08d5d2f498bf1ae4c8fd4e3e5c2adc69c184280807ee87f0cd0a42",
+    "tools/qa/g9_phone.html": "cf50b492825bbc70a238f702b52e1d6869dec4a8842b70c3f705971befb05221",
+    "tests/v2/g9_phone.test.mjs": "74c7cfad0342f537c7f8afa68975bb24a144ecf59c21a23586ea7b49b30eafc7",
+    "docs/G9FU_GPU.md": "f207a80f3a0d86c9cb84b56a68b21056dbad439e92f99da6fba7680185430e98"
+  }
+}

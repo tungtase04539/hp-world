@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi" data-theme="day" data-glass="solid">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/ui3/tokens.css">
+<link rel="stylesheet" href="/css/ui3/fonts.css">
+<link rel="stylesheet" href="/css/ui3/components.css">
+<link rel="stylesheet" href="/css/phone.css">
+<link rel="stylesheet" href="/css/ui3/apps4.css" data-apps4-css>
+<style>body{margin:0;background:var(--bg-deep)}.phoneHeading{grid-column:2}</style>
+<script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>
+<section id="phone" aria-label="Fleet QA">
+  <div class="phoneShell">
+    <header class="phoneAppHeader"><div class="phoneHeading"><h1 id="phoneTitle"></h1></div></header>
+    <main id="phoneScreen"></main>
+  </div>
+</section>
+<script type="module">
+// Isolated app fixture: production CSS, local store, wallet and fleet reducer.
+// It does not boot the world or claim an online/hardware result.
+import {mount, TEXT} from '/js/phone/fleet.js';
+import {createLocalSoloStore} from '/js/v2/solo/store.js';
+import {createSoloWallet, applyInternal} from '/js/v2/solo/wallet.js';
+import {createSoloFleet} from '/js/v2/solo/fleet.js';
+const params = new URLSearchParams(location.search);
+const lang = params.get('lang') === 'en' ? 'en' : 'vi';
+document.documentElement.lang = lang;
+document.documentElement.dataset.theme = params.get('theme') === 'night' ? 'night' : 'day';
+document.getElementById('phoneTitle').textContent = TEXT.title[lang];
+const tables = Object.fromEntries(await Promise.all(['economy', 'fleet', 'shops', 'jobs'].map(async name => {
+  const response = await fetch('/content/v2/' + name + '.json');
+  if (!response.ok) throw Error('Missing table: ' + name);
+  return [name, await response.json()];
+})));
+let at = Date.UTC(2026, 10, 5, 17);
+const store = createLocalSoloStore({storage: localStorage});
+const wallet = createSoloWallet({store, tables, now: () => at});
+const seeded = applyInternal(wallet, {kind: 'solo_merge', key: 'merge:g9-phone', balance: 50000000, pendingCredit: 0, inputs: []});
+if (!seeded.ok) throw Error('Wallet fixture: ' + seeded.code);
+const fleet = createSoloFleet({store, wallet, tables, now: () => at, transportLevel: () => 10});
+const api = {account: 'g9-phone', current: () => true,
+  state: () => ({ok: true, data: fleet.state()}),
+  transact: body => {const result = fleet.transact(body); return result.ok ? {ok: true, data: result} : {...result, error: result.code};}};
+const dispose = mount(document.getElementById('phoneScreen'), {lang, solo: true, shell: {}}, {api});
+window.g9Phone = {fleet, store, wallet, dispose, advance: ms => {at += ms;}};
+</script>
+</html>
