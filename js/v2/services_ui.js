@@ -17,7 +17,7 @@ export function promptModel(kind,{quote={},seller={},lang='vi',solo=false}={}){
   let title,facts,limitLine,primary;
   if(kind==='eat'){
     title=en?`Eat at ${name}'s shop`:`Ăn ở quán của ${name}`;
-    facts=[`${localized(d.dish,lang)} · ${price}`,en?`Fullness +${number(d.satiety)}`:`No +${number(d.satiety)}`,en?'Refreshed after a good meal':'Sảng khoái nếu món ngon'];
+    facts=[`${localized(d.dish,lang)} · ${price}`,en?`Fullness +${number(d.satiety)}`:`Bụng no +${number(d.satiety)}`,en?'Refreshed after a good meal':'Sảng khoái nếu món ngon'];
     limitLine=en?`${left} / ${cap} visits left at this shop today`:`Hôm nay còn ${left} / ${cap} lần với quán này`;primary=en?`Order · ${price}`:`Gọi món · ${price}`;
   }else if(kind==='ride'){
     const vehicle=localized(d.rideType,lang)||(en?'motorbike': 'xe ôm');

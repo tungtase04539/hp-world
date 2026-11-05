@@ -9,7 +9,7 @@ import {loadTables} from './harness.mjs';
 const tables=loadTables();
 const fine='Bạn trả cho hệ thống; người bán được hệ thống trả lương ca. Không chuyển tiền giữa người chơi.';
 const samples=[
- ['eat','Tùng',38000,1,{dish:'Bánh đa cua',satiety:45},'Ăn ở quán của Tùng',['Bánh đa cua · 38.000 đ','No +45','Sảng khoái nếu món ngon'],'Hôm nay còn 1 / 2 lần với quán này','Gọi món · 38.000 đ','Đã ăn · Bụng no +45'],
+ ['eat','Tùng',38000,1,{dish:'Bánh đa cua',satiety:45},'Ăn ở quán của Tùng',['Bánh đa cua · 38.000 đ','Bụng no +45','Sảng khoái nếu món ngon'],'Hôm nay còn 1 / 2 lần với quán này','Gọi món · 38.000 đ','Đã ăn · Bụng no +45'],
  ['ride','Hà',18000,2,{destination:'Chợ Sắt',distanceKm:1.2},'Đi xe ôm của Hà',['Đến: Chợ Sắt · 1,2 km','Cước 18.000 đ'],'Hôm nay còn 2 / 3 chuyến với Hà','Lên xe · 18.000 đ','Đã tới Chợ Sắt'],
  ['repair','Long',24000,3,{vehicle:'Xe máy',wear:42},'Sửa xe ở chỗ Long',['Xe máy · hao mòn 42 → 100','24.000 đ'],'Còn 3 / 3 lần hôm nay','Sửa · 24.000 đ','Xe đã sửa xong'],
  ['photo','Vy',40000,2,{},'Chụp ảnh với Vy',['Ảnh đặt riêng · 40.000 đ'],'Còn 2 / 2 lần hôm nay','Đặt chụp · 40.000 đ','Ảnh đã vào album'],

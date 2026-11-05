@@ -1,6 +1,6 @@
 # G11 — két thụ động chung và dịch vụ qua hệ thống (2026-11-05)
 
-Base: `22defda7c9cf4ad847a5cd2bab2ab479b4faa2c1`. Đọc primer trước, toàn bộ `docs/v2/CONTRACTS.md`, các module/bảng G0 và phần input được chỉ định. `git log --oneline -3 -- server/src/game/jobs4 server/src/game/shop4.js server/src/game/fleet.js` không có kết quả: G2/G8/G9 chưa có trên base. Không sửa hợp đồng G0 hoặc đường chạy mặc định, không cài phụ thuộc, không mạng, không trình duyệt, không tác tử con, không push/deploy.
+Base: `22defda7c9cf4ad847a5cd2bab2ab479b4faa2c1` (ảnh chụp nội bộ của hộp; base thật trên máy chủ = `13a02b36`, noibo). Đọc primer trước, toàn bộ `docs/v2/CONTRACTS.md`, các module/bảng G0 và phần input được chỉ định. `git log --oneline -3 -- server/src/game/jobs4 server/src/game/shop4.js server/src/game/fleet.js` không có kết quả: G2/G8/G9 chưa có trên base. Không sửa hợp đồng G0 hoặc đường chạy mặc định, không cài phụ thuộc, không mạng, không trình duyệt, không tác tử con, không push/deploy.
 
 Đã hoàn tất G11 và đối chiếu toàn bộ lỗi suite theo đúng tên test với base: 32 kiểm thử mới đạt, không có lỗi mới chặn nghiệm thu. Các lỗi kế thừa và exception migration 220 được ghi riêng bên dưới. Bằng chứng thô và kết quả đối chiếu nằm tại `/work/evidence/g11/`, khoảng 1,1 MB, dưới giới hạn 20 MB.
 
