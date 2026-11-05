@@ -79,6 +79,7 @@ import { makeRoadMaterial } from './roadtex.js';
 import { ROAD_MARK_EVIDENCE, ROAD_MARK_LABELS, ROAD_MARK_DEFAULT, OSM_SIGNALS, OSM_CROSSINGS, ROAD_PAVE_EVIDENCE } from './roadmarks.js';
 import { ROAD_W as XS_ROAD_W, roadHW as XS_HW, facadeLine as XS_FL, sidewalkW as XS_SW, SIDEWALK_W, SIDEWALK_TOP } from './xsection.js';   // W3-A: XS_HW(way) = nửa lòng RIÊNG từng phố
 import { CB_WALLS, cbFitFence } from './anchorwalls.js';   // W3-A r2: tường mỏ neo Hải quân dùng chung với process_buildings
+import { dietOn, applyDiet, dietTick } from './gfx/diet/index.js';
 
 // Thế giới dựng từ dữ liệu OpenStreetMap thật của Hải Phòng (tỉ lệ 1:10,
 // trung tâm phóng đại 2.2x). Mọi con phố trung tâm là phố thật.
@@ -22538,9 +22539,11 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
   const FAR_HIDE = 350, FAR_HIDE_RMAX = 10, FAR_HIDE_RTINY = 0.6;
   let _farHideAt = -1e9;
   world.farHideList = [];
+  const _diet = dietOn();
   world.updateFarHide = (px, pz) => {
     signalViewer.x = px; signalViewer.z = pz;
     const now = performance.now();
+    if (_diet) dietTick(px, pz, now);
     if (now - _farHideAt < 500) return;
     _farHideAt = now;
     const L = world.farHideList, R2 = FAR_HIDE * FAR_HIDE;
@@ -22732,6 +22735,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       });
       console.log('[world] ẩn xa >' + FAR_HIDE + ' m:', L.length, 'mesh lẻ nhỏ');
     }
+    if (dietOn()) applyDiet({ scene, THREE, mergeGeometries, T: LITE ? 220 : 450, LITE, farHideList: world.farHideList, shadowOn });
     scene.traverse((o) => {
       if (o === scene || o.userData.dyn) return;
       let p = o.parent;
