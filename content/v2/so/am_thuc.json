@@ -1,0 +1,1997 @@
+{
+  "format": "hp.v2.interim.so/1",
+  "page": "am_thuc",
+  "entries": [
+    {
+      "id": "mon01",
+      "title": {
+        "vi": "Món phố: Bánh đa cua",
+        "en": "Street food: Crab rice-noodle soup"
+      },
+      "body": {
+        "vi": "Sợi bánh đa đỏ nằm trong nước dùng với riêu cua và rau xanh. Nước dùng đậm vị cua, sợi bánh mềm dai và rau giữ chút tươi. Mỗi quầy có cách nêm riêng, nên người ăn có thể hỏi trước để chọn hương vị hợp mình.",
+        "en": "Red rice noodles sit in broth with crab curds and greens. The broth tastes deeply of crab, the noodles are tender and springy, and the greens stay fresh. Each stall seasons it differently, so diners can ask first and choose the flavor they prefer."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "buy"
+      },
+      "name": {
+        "vi": "Bánh đa cua",
+        "en": "Crab rice-noodle soup"
+      },
+      "seller": "n09_co_nu",
+      "teacher": "n09_co_nu",
+      "mealTime": "sang",
+      "jobLink": "banh_da_cua",
+      "find": {
+        "vi": "Ghé quán Cô Nụ gần Nhà hát lớn vào buổi sáng. Khi quầy mở, hỏi người bán trước rồi chọn chỗ ngồi gọn gàng.",
+        "en": "Visit Cô Nụ’s stall near Nhà hát lớn in the morning. When the stall is open, ask the seller and find a suitable place to sit."
+      },
+      "taste": {
+        "vi": "Nước dùng đậm vị cua, sợi bánh mềm dai và rau giữ chút tươi. Nếm chậm để nhận ra từng phần trong món.",
+        "en": "The broth tastes deeply of crab, the noodles are tender and springy, and the greens stay fresh. Taste slowly to notice each part of the dish."
+      },
+      "learn": {
+        "vi": "Cô Nụ chú ý lọc cua và giữ cho riêu nổi thành tảng. Người học thử từng công đoạn bằng dụng cụ sạch.",
+        "en": "Cô Nụ pays attention to straining the crab and letting the curds form. The learner tries each step with clean utensils."
+      },
+      "ingredients": [
+        {
+          "vi": "bánh đa đỏ",
+          "en": "red rice noodles"
+        },
+        {
+          "vi": "cua đồng",
+          "en": "field crab"
+        },
+        {
+          "vi": "rau xanh",
+          "en": "leafy greens"
+        },
+        {
+          "vi": "hành",
+          "en": "scallions"
+        }
+      ],
+      "steps": [
+        {
+          "vi": "Làm sạch và lọc cua lấy nước",
+          "en": "Clean and strain the crab for the broth"
+        },
+        {
+          "vi": "Đun nhẹ để riêu kết lại",
+          "en": "Simmer gently until the crab curds form"
+        },
+        {
+          "vi": "Trụng bánh đa, xếp rau rồi chan nước",
+          "en": "Blanch the noodles, add greens and ladle over the broth"
+        }
+      ]
+    },
+    {
+      "id": "mon02",
+      "title": {
+        "vi": "Món phố: Nem cua bể",
+        "en": "Street food: Crab spring rolls"
+      },
+      "body": {
+        "vi": "Miếng nem vuông bọc nhân cua trong lớp vỏ rán vàng. Vỏ giòn tách khỏi phần nhân mềm, thơm vị cua và rau. Một phần vừa dọn ra đem theo mùi bếp ấm, hợp với lúc người đi phố muốn ngồi nghỉ.",
+        "en": "Square crab-filled rolls have a golden fried wrapper. The crisp wrapper gives way to a soft filling fragrant with crab and vegetables. A freshly served portion carries the warmth of the kitchen, welcome when a walker wants a rest."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "buy"
+      },
+      "name": {
+        "vi": "Nem cua bể",
+        "en": "Crab spring rolls"
+      },
+      "seller": "n61_co_kim",
+      "teacher": "n61_co_kim",
+      "mealTime": "chieu",
+      "jobLink": "nem_cua_be",
+      "find": {
+        "vi": "Tìm quán nem của Cô Kim ở khu Hàng Kênh khi quán đang mở. Nhìn xem món đã dọn chưa và chờ đến lượt gọi.",
+        "en": "Look for Cô Kim’s crab roll stall in Hàng Kênh while it is open. Check whether the dish is ready and wait your turn to order."
+      },
+      "taste": {
+        "vi": "Vỏ giòn tách khỏi phần nhân mềm, thơm vị cua và rau. Cảm nhận thay đổi khi các thành phần gặp nhau.",
+        "en": "The crisp wrapper gives way to a soft filling fragrant with crab and vegetables. Notice how the flavors change when the ingredients meet."
+      },
+      "learn": {
+        "vi": "Cô Kim hướng dẫn gói vuông tay và giữ nhân gọn bên trong. Quan sát kỹ rồi làm thử sẽ dễ nhớ hơn.",
+        "en": "Cô Kim teaches a neat square fold that keeps the filling inside. Watching closely before trying makes it easier to remember."
+      },
+      "ingredients": [
+        {
+          "vi": "thịt cua",
+          "en": "crab meat"
+        },
+        {
+          "vi": "thịt lợn xay",
+          "en": "ground pork"
+        },
+        {
+          "vi": "miến",
+          "en": "glass noodles"
+        },
+        {
+          "vi": "bánh đa nem",
+          "en": "rice-paper wrappers"
+        }
+      ],
+      "steps": [
+        {
+          "vi": "Sơ chế cua và trộn cùng thịt với miến",
+          "en": "Prepare the crab and mix with pork and glass noodles"
+        },
+        {
+          "vi": "Gấp nhân trong vỏ thành miếng vuông",
+          "en": "Fold the filling into square wrappers"
+        },
+        {
+          "vi": "Rán chín vàng và để ráo dầu",
+          "en": "Fry until cooked and golden, then drain"
+        }
+      ]
+    },
+    {
+      "id": "mon03",
+      "title": {
+        "vi": "Món phố: Bánh mì que",
+        "en": "Street food: Slender filled breadsticks"
+      },
+      "body": {
+        "vi": "Chiếc bánh thon có lớp vỏ giòn, bên trong phết nhân mềm. Vỏ nóng giòn đi cùng vị béo của nhân và chút cay tùy chọn. Sổ ghi lại những nét dễ nhận ra; cách bày và gia vị vẫn tùy bàn tay người nấu.",
+        "en": "The slim breadstick has a crisp crust and a soft spread inside. A hot crisp crust meets a rich filling and optional heat. The journal records the recognizable details; presentation and seasoning remain up to the cook."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "buy"
+      },
+      "name": {
+        "vi": "Bánh mì que",
+        "en": "Slender filled breadsticks"
+      },
+      "seller": "n28_chi_nga",
+      "teacher": "n28_chi_nga",
+      "mealTime": "toi",
+      "jobLink": "banh_mi_que",
+      "find": {
+        "vi": "Buổi chiều tối, tìm xe bánh của Chị Nga quanh Chợ Sắt. Người bán có thể chỉ cách dùng theo phần đang chuẩn bị.",
+        "en": "In the evening, find Chị Nga’s bread cart around Chợ Sắt. The seller can explain how the available portion is served."
+      },
+      "taste": {
+        "vi": "Vỏ nóng giòn đi cùng vị béo của nhân và chút cay tùy chọn. Ăn lúc vừa phục vụ sẽ cảm nhận rõ kết cấu.",
+        "en": "A hot crisp crust meets a rich filling and optional heat. Enjoy it freshly served to appreciate its texture."
+      },
+      "learn": {
+        "vi": "Chị Nga chỉ cách trở bánh đều và phết nhân vừa tay. Mỗi lượt tập là dịp sửa lại đôi tay cho khéo.",
+        "en": "Chị Nga shows how to turn the bread evenly and spread the filling lightly. Each practice is a chance to make your hands more skillful."
+      },
+      "ingredients": [
+        {
+          "vi": "que bánh mì chưa phết nhân",
+          "en": "unfilled slender breadsticks"
+        },
+        {
+          "vi": "pa tê",
+          "en": "savory meat spread"
+        },
+        {
+          "vi": "tương ớt",
+          "en": "chili sauce"
+        }
+      ],
+      "steps": [
+        {
+          "vi": "Làm nóng bánh và trở đều cho giòn",
+          "en": "Warm and turn the bread evenly until crisp"
+        },
+        {
+          "vi": "Rạch bánh rồi phết nhân vào trong",
+          "en": "Open the bread and spread the filling inside"
+        },
+        {
+          "vi": "Thêm tương theo ý khách và gói gọn",
+          "en": "Add sauce to taste and wrap neatly"
+        }
+      ]
+    },
+    {
+      "id": "mon04",
+      "title": {
+        "vi": "Món phố: Bún cá cay",
+        "en": "Street food: Spicy fish noodle soup"
+      },
+      "body": {
+        "vi": "Bát bún có cá, rau và nước dùng thơm, thêm vị cay theo ý người ăn. Cá đậm đà, nước dùng có vị chua nhẹ và ớt làm đầu lưỡi ấm lên. Người bán chuẩn bị gọn gàng để khách có thể thong thả thưởng thức khi món còn ngon.",
+        "en": "A bowl of rice noodles holds fish, greens and fragrant broth, with optional heat. Savory fish and gently sour broth meet a warming hint of chili. The seller prepares it neatly so guests can enjoy it at their leisure while it is at its best."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "buy"
+      },
+      "name": {
+        "vi": "Bún cá cay",
+        "en": "Spicy fish noodle soup"
+      },
+      "seller": "n05_co_ba",
+      "teacher": "n05_co_ba",
+      "mealTime": "sang",
+      "jobLink": "phu_bep",
+      "find": {
+        "vi": "Quán vỉa hè của Cô Ba ở K1 thường dọn bún vào buổi sáng. Hãy ghé khi quầy đang phục vụ và hỏi món trước khi gọi.",
+        "en": "Cô Ba’s K1 sidewalk stall usually serves the noodles in the morning. Visit while the stall is serving and ask about the dish before ordering."
+      },
+      "taste": {
+        "vi": "Cá đậm đà, nước dùng có vị chua nhẹ và ớt làm đầu lưỡi ấm lên. Mỗi người có thể chọn vị đậm nhạt phù hợp.",
+        "en": "Savory fish and gently sour broth meet a warming hint of chili. Each diner can choose a stronger or milder taste."
+      },
+      "learn": {
+        "vi": "Cô Ba dạy sơ chế cá sạch và nấu chín trước khi xếp bát. Làm gọn bàn bếp cũng là một phần của buổi học.",
+        "en": "Cô Ba teaches careful cleaning and cooking of the fish before assembling a bowl. Keeping the work surface tidy is part of the lesson."
+      },
+      "ingredients": [
+        {
+          "vi": "bún",
+          "en": "rice vermicelli"
+        },
+        {
+          "vi": "cá",
+          "en": "fish"
+        },
+        {
+          "vi": "rau cần",
+          "en": "water celery"
+        },
+        {
+          "vi": "cà chua",
+          "en": "tomato"
+        },
+        {
+          "vi": "ớt",
+          "en": "chili"
+        }
+      ],
+      "steps": [
+        {
+          "vi": "Làm sạch cá, nấu chín rồi gỡ miếng",
+          "en": "Clean and cook the fish, then separate it into pieces"
+        },
+        {
+          "vi": "Nấu nước dùng cùng cà chua và nêm vừa",
+          "en": "Simmer broth with tomato and season to taste"
+        },
+        {
+          "vi": "Trụng bún với rau, xếp cá và chan nước",
+          "en": "Blanch noodles and greens, add fish and ladle in broth"
+        }
+      ]
+    },
+    {
+      "id": "mon05",
+      "title": {
+        "vi": "Món phố: Trà đá",
+        "en": "Street food: Iced tea"
+      },
+      "body": {
+        "vi": "Cốc trà trong có đá, đặt cạnh chiếc ghế thấp bên hồ. Vị trà hơi chát rồi dịu, đá làm ngụm nước mát hơn. Điều làm món quen thuộc không chỉ là nguyên liệu mà còn là nhịp dọn hàng mỗi ngày.",
+        "en": "A clear glass of tea and ice sits beside a low stool by the lake. The tea starts slightly astringent, then softens as the ice cools each sip. What makes it familiar is not only the ingredients but also the daily rhythm of setting up."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "buy"
+      },
+      "name": {
+        "vi": "Trà đá",
+        "en": "Iced tea"
+      },
+      "seller": "n21_chi_yen",
+      "teacher": "n21_chi_yen",
+      "mealTime": "any",
+      "jobLink": "tra_da",
+      "find": {
+        "vi": "Quầy trà của Chị Yến ở ven hồ Tam Bạc có chỗ nghỉ chân. Chọn lúc thuận đường để tìm món, đừng chắn lối người khác.",
+        "en": "Chị Yến’s tea stall by Tam Bạc Lake offers a place to rest. Look for it at a convenient time without blocking the way for others."
+      },
+      "taste": {
+        "vi": "Vị trà hơi chát rồi dịu, đá làm ngụm nước mát hơn. Hương thơm còn lại dễ khiến người ta nhớ món.",
+        "en": "The tea starts slightly astringent, then softens as the ice cools each sip. The lingering aroma can make the dish memorable."
+      },
+      "learn": {
+        "vi": "Chị Yến nhắc giữ ấm sạch và pha trà đừng quá gắt. Cứ hỏi lại khi chưa rõ, rồi mới chuyển sang bước sau.",
+        "en": "Chị Yến suggests a clean teapot and tea that is not brewed too strongly. Ask again if anything is unclear before moving to the next step."
+      },
+      "ingredients": [
+        {
+          "vi": "trà khô",
+          "en": "loose tea"
+        },
+        {
+          "vi": "nước sạch",
+          "en": "clean water"
+        },
+        {
+          "vi": "đá viên",
+          "en": "ice"
+        }
+      ],
+      "steps": [
+        {
+          "vi": "Tráng ấm sạch trước khi pha",
+          "en": "Rinse a clean teapot before brewing"
+        },
+        {
+          "vi": "Ủ trà với nước nóng cho thơm",
+          "en": "Steep the tea in hot water until fragrant"
+        },
+        {
+          "vi": "Rót trà qua đá vào cốc sạch",
+          "en": "Pour the tea over ice into a clean glass"
+        }
+      ]
+    },
+    {
+      "id": "mon06",
+      "title": {
+        "vi": "Món phố: Cà phê phin",
+        "en": "Street food: Filter-drip coffee"
+      },
+      "body": {
+        "vi": "Giọt cà phê chậm rơi qua phin xuống chiếc cốc nhỏ. Mùi rang rõ, vị đắng có thể dịu đi khi thêm sữa. Tùy khẩu vị, khách có thể hỏi thêm về cách phục vụ trước khi chọn một phần.",
+        "en": "Coffee drips slowly through a filter into a small cup. The roasted aroma is distinct, and milk can soften the bitter taste. Depending on their tastes, guests can ask how it is served before choosing a portion."
+      },
+      "zone": "K5",
+      "unlock": {
+        "how": "buy"
+      },
+      "name": {
+        "vi": "Cà phê phin",
+        "en": "Filter-drip coffee"
+      },
+      "seller": "n48_co_oanh",
+      "teacher": "n48_co_oanh",
+      "mealTime": "sang",
+      "jobLink": "ca_phe",
+      "find": {
+        "vi": "Buổi sáng gần ga, tìm quầy cà phê phin của Cô Oanh. Hỏi quầy về phần còn trong ngày rồi tìm một góc nghỉ chân.",
+        "en": "In the morning near the station, find Cô Oanh’s filter-coffee stall. Ask what is available that day, then find a place to take a break."
+      },
+      "taste": {
+        "vi": "Mùi rang rõ, vị đắng có thể dịu đi khi thêm sữa. Một lần nếm giúp người mới hiểu món hơn.",
+        "en": "The roasted aroma is distinct, and milk can soften the bitter taste. A taste helps newcomers get to know the dish."
+      },
+      "learn": {
+        "vi": "Cô Oanh cho người học quan sát lúc bột nở trước khi chế tiếp. Tập từ tốn để nhìn ra thay đổi của nguyên liệu.",
+        "en": "Cô Oanh asks learners to watch the grounds bloom before adding more water. Practice patiently to notice how the ingredients change."
+      },
+      "ingredients": [
+        {
+          "vi": "cà phê xay",
+          "en": "ground coffee"
+        },
+        {
+          "vi": "nước nóng",
+          "en": "hot water"
+        },
+        {
+          "vi": "sữa đặc",
+          "en": "condensed milk"
+        }
+      ],
+      "steps": [
+        {
+          "vi": "Cho cà phê vào phin sạch",
+          "en": "Put ground coffee in a clean filter"
+        },
+        {
+          "vi": "Chế ít nước cho bột nở rồi rót tiếp",
+          "en": "Add a little water to bloom the grounds, then pour more"
+        },
+        {
+          "vi": "Chờ cà phê nhỏ và thêm sữa nếu muốn",
+          "en": "Let the coffee drip and add milk if desired"
+        }
+      ]
+    },
+    {
+      "id": "mon07",
+      "title": {
+        "vi": "Món phố: Bạc xỉu",
+        "en": "Street food: Milk-forward coffee"
+      },
+      "body": {
+        "vi": "Ly sữa pha cùng cà phê có màu nhạt, dùng nóng hoặc với đá. Sữa béo ngọt làm vị cà phê trở nên nhẹ nhàng. Mỗi quầy có cách nêm riêng, nên người ăn có thể hỏi trước để chọn hương vị hợp mình.",
+        "en": "A milk-forward coffee has a pale color and can be served hot or iced. Sweet creamy milk makes the coffee taste gentle. Each stall seasons it differently, so diners can ask first and choose the flavor they prefer."
+      },
+      "zone": "K2",
+      "unlock": {
+        "how": "buy"
+      },
+      "name": {
+        "vi": "Bạc xỉu",
+        "en": "Milk-forward coffee"
+      },
+      "seller": "n12_chi_hong",
+      "teacher": "n12_chi_hong",
+      "mealTime": "sang",
+      "jobLink": "ca_phe",
+      "find": {
+        "vi": "Tìm món ở quán cà phê nhỏ của Chị Hồng trong khu phố cổ. Khi quầy mở, hỏi người bán trước rồi chọn chỗ ngồi gọn gàng.",
+        "en": "Find the drink at Chị Hồng’s small coffee shop in the old quarter. When the stall is open, ask the seller and find a suitable place to sit."
+      },
+      "taste": {
+        "vi": "Sữa béo ngọt làm vị cà phê trở nên nhẹ nhàng. Nếm chậm để nhận ra từng phần trong món.",
+        "en": "Sweet creamy milk makes the coffee taste gentle. Taste slowly to notice each part of the dish."
+      },
+      "learn": {
+        "vi": "Chị Hồng hướng dẫn pha phần sữa rồi điều chỉnh cà phê theo khẩu vị. Người học thử từng công đoạn bằng dụng cụ sạch.",
+        "en": "Chị Hồng teaches learners to prepare the milk and adjust the coffee to taste. The learner tries each step with clean utensils."
+      },
+      "ingredients": [
+        {
+          "vi": "cà phê",
+          "en": "coffee"
+        },
+        {
+          "vi": "sữa tươi",
+          "en": "fresh milk"
+        },
+        {
+          "vi": "sữa đặc",
+          "en": "condensed milk"
+        },
+        {
+          "vi": "đá sạch",
+          "en": "clean ice"
+        }
+      ],
+      "steps": [
+        {
+          "vi": "Pha cà phê bằng dụng cụ sạch",
+          "en": "Brew coffee with clean equipment"
+        },
+        {
+          "vi": "Khuấy sữa tươi cùng sữa đặc",
+          "en": "Stir fresh milk and condensed milk together"
+        },
+        {
+          "vi": "Rót cà phê vào sữa, thêm đá nếu thích",
+          "en": "Pour the coffee into the milk and add ice if desired"
+        }
+      ]
+    },
+    {
+      "id": "mon08",
+      "title": {
+        "vi": "Món phố: Cà phê muối",
+        "en": "Street food: Salted cream coffee"
+      },
+      "body": {
+        "vi": "Lớp kem sữa mặn nhẹ nằm phía trên ly cà phê. Vị mặn thoảng qua giúp lớp sữa nổi bật cạnh vị cà phê đậm. Một phần vừa dọn ra đem theo mùi bếp ấm, hợp với lúc người đi phố muốn ngồi nghỉ.",
+        "en": "A lightly salted milk cream sits over a glass of coffee. A touch of salt brings out the creamy layer beside strong coffee. A freshly served portion carries the warmth of the kitchen, welcome when a walker wants a rest."
+      },
+      "zone": "K2",
+      "unlock": {
+        "how": "buy"
+      },
+      "name": {
+        "vi": "Cà phê muối",
+        "en": "Salted cream coffee"
+      },
+      "seller": "n12_chi_hong",
+      "teacher": "n12_chi_hong",
+      "mealTime": "chieu",
+      "jobLink": "ca_phe",
+      "find": {
+        "vi": "Ở quán Chị Hồng, hỏi món cà phê có lớp kem mặn dịu. Nhìn xem món đã dọn chưa và chờ đến lượt gọi.",
+        "en": "At Chị Hồng’s shop, ask for coffee with a gently salted cream topping. Check whether the dish is ready and wait your turn to order."
+      },
+      "taste": {
+        "vi": "Vị mặn thoảng qua giúp lớp sữa nổi bật cạnh vị cà phê đậm. Cảm nhận thay đổi khi các thành phần gặp nhau.",
+        "en": "A touch of salt brings out the creamy layer beside strong coffee. Notice how the flavors change when the ingredients meet."
+      },
+      "learn": {
+        "vi": "Chị Hồng nhắc nếm phần kem trước để vị mặn chỉ vừa đủ. Quan sát kỹ rồi làm thử sẽ dễ nhớ hơn.",
+        "en": "Chị Hồng suggests tasting the cream first so the salt remains subtle. Watching closely before trying makes it easier to remember."
+      },
+      "ingredients": [
+        {
+          "vi": "cà phê pha",
+          "en": "brewed coffee"
+        },
+        {
+          "vi": "kem sữa",
+          "en": "milk cream"
+        },
+        {
+          "vi": "muối",
+          "en": "salt"
+        }
+      ],
+      "steps": [
+        {
+          "vi": "Pha cà phê và chuẩn bị cốc sạch",
+          "en": "Brew the coffee and prepare a clean glass"
+        },
+        {
+          "vi": "Đánh kem sữa với chút muối cho quyện",
+          "en": "Whip milk cream with a little salt until combined"
+        },
+        {
+          "vi": "Rót kem lên cà phê rồi phục vụ",
+          "en": "Pour the cream over the coffee and serve"
+        }
+      ]
+    },
+    {
+      "id": "mon09",
+      "title": {
+        "vi": "Món phố: Xôi sáng",
+        "en": "Street food: Morning sticky rice"
+      },
+      "body": {
+        "vi": "Phần xôi nóng được gói gọn, có thêm thức ăn kèm tùy cách bán. Hạt nếp dẻo thơm, phần ăn kèm thêm vị mặn hoặc bùi. Sổ ghi lại những nét dễ nhận ra; cách bày và gia vị vẫn tùy bàn tay người nấu.",
+        "en": "A warm portion of sticky rice is wrapped neatly with toppings according to the stall. Fragrant sticky rice is chewy, with savory or nutty accompaniments. The journal records the recognizable details; presentation and seasoning remain up to the cook."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "buy"
+      },
+      "name": {
+        "vi": "Xôi sáng",
+        "en": "Morning sticky rice"
+      },
+      "seller": "n69_ba_sen",
+      "teacher": "n69_ba_sen",
+      "mealTime": "sang",
+      "jobLink": "phu_bep",
+      "find": {
+        "vi": "Bà Sen dọn mâm xôi sớm trong khu Hàng Kênh. Người bán có thể chỉ cách dùng theo phần đang chuẩn bị.",
+        "en": "Bà Sen sets out her sticky-rice tray early in Hàng Kênh. The seller can explain how the available portion is served."
+      },
+      "taste": {
+        "vi": "Hạt nếp dẻo thơm, phần ăn kèm thêm vị mặn hoặc bùi. Ăn lúc vừa phục vụ sẽ cảm nhận rõ kết cấu.",
+        "en": "Fragrant sticky rice is chewy, with savory or nutty accompaniments. Enjoy it freshly served to appreciate its texture."
+      },
+      "learn": {
+        "vi": "Bà Sen chỉ cách đồ nếp chín đều và giữ phần gói gọn gàng. Mỗi lượt tập là dịp sửa lại đôi tay cho khéo.",
+        "en": "Bà Sen shows how to steam the rice evenly and wrap each serving neatly. Each practice is a chance to make your hands more skillful."
+      },
+      "ingredients": [
+        {
+          "vi": "gạo nếp",
+          "en": "glutinous rice"
+        },
+        {
+          "vi": "đỗ xanh",
+          "en": "mung beans"
+        },
+        {
+          "vi": "hành phi",
+          "en": "fried shallots"
+        }
+      ],
+      "steps": [
+        {
+          "vi": "Vo ngâm nếp và chuẩn bị đỗ",
+          "en": "Wash and soak the rice and prepare the beans"
+        },
+        {
+          "vi": "Đồ nếp với đỗ đến khi chín mềm",
+          "en": "Steam the rice and beans until tender"
+        },
+        {
+          "vi": "Xới xôi và rắc hành trước khi gói",
+          "en": "Fluff the rice and add fried shallots before wrapping"
+        }
+      ]
+    },
+    {
+      "id": "mon10",
+      "title": {
+        "vi": "Món phố: Cơm bến sông",
+        "en": "Street food: Riverside meal"
+      },
+      "body": {
+        "vi": "Đĩa cơm có món mặn và rau, bày gọn cho người ghé bến. Cơm mềm đi cùng rau thanh và món mặn nêm vừa. Người bán chuẩn bị gọn gàng để khách có thể thong thả thưởng thức khi món còn ngon.",
+        "en": "A plate of rice, a savory dish and vegetables is set out for visitors to the landing. Soft rice accompanies mild vegetables and a gently seasoned savory dish. The seller prepares it neatly so guests can enjoy it at their leisure while it is at its best."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "buy"
+      },
+      "name": {
+        "vi": "Cơm bến sông",
+        "en": "Riverside meal"
+      },
+      "seller": "n35_ba_lieu",
+      "teacher": "n35_ba_lieu",
+      "mealTime": "trua",
+      "jobLink": "phu_bep",
+      "find": {
+        "vi": "Tìm bữa cơm của Bà Liễu quanh bến Bính vào buổi trưa. Hãy ghé khi quầy đang phục vụ và hỏi món trước khi gọi.",
+        "en": "Look for Bà Liễu’s meal near bến Bính at lunchtime. Visit while the stall is serving and ask about the dish before ordering."
+      },
+      "taste": {
+        "vi": "Cơm mềm đi cùng rau thanh và món mặn nêm vừa. Mỗi người có thể chọn vị đậm nhạt phù hợp.",
+        "en": "Soft rice accompanies mild vegetables and a gently seasoned savory dish. Each diner can choose a stronger or milder taste."
+      },
+      "learn": {
+        "vi": "Bà Liễu dạy sắp món nóng riêng và giữ rau tươi. Làm gọn bàn bếp cũng là một phần của buổi học.",
+        "en": "Bà Liễu teaches keeping hot dishes separate and greens fresh. Keeping the work surface tidy is part of the lesson."
+      },
+      "ingredients": [
+        {
+          "vi": "gạo",
+          "en": "rice"
+        },
+        {
+          "vi": "cá nấu chín",
+          "en": "cooked fish"
+        },
+        {
+          "vi": "rau theo mùa",
+          "en": "seasonal greens"
+        }
+      ],
+      "steps": [
+        {
+          "vi": "Nấu cơm và làm sạch rau",
+          "en": "Cook the rice and wash the greens"
+        },
+        {
+          "vi": "Nấu chín món cá, chế biến rau riêng",
+          "en": "Cook the fish thoroughly and prepare the vegetables separately"
+        },
+        {
+          "vi": "Xới cơm rồi bày thức ăn gọn trên đĩa",
+          "en": "Serve the rice and arrange the food neatly"
+        }
+      ]
+    },
+    {
+      "id": "mon11",
+      "title": {
+        "vi": "Món phố: Cơm ca cảng",
+        "en": "Street food: Port shift meal"
+      },
+      "body": {
+        "vi": "Suất cơm ca có cơm, thức ăn nóng và rau để người làm nghỉ giữa việc. Món mặn chắc vị, rau giúp bữa cơm nhẹ và cân bằng hơn. Điều làm món quen thuộc không chỉ là nguyên liệu mà còn là nhịp dọn hàng mỗi ngày.",
+        "en": "A shift meal has rice, hot food and vegetables for workers taking a break. A well-seasoned main dish and vegetables make a satisfying balanced meal. What makes it familiar is not only the ingredients but also the daily rhythm of setting up."
+      },
+      "zone": "K6",
+      "unlock": {
+        "how": "buy"
+      },
+      "name": {
+        "vi": "Cơm ca cảng",
+        "en": "Port shift meal"
+      },
+      "seller": "n56_chi_duyen",
+      "teacher": "n56_chi_duyen",
+      "mealTime": "trua",
+      "jobLink": "phu_bep",
+      "find": {
+        "vi": "Trong bếp ăn ca ở Cảng Hoàng Diệu, hỏi Chị Duyên về suất cơm. Chọn lúc thuận đường để tìm món, đừng chắn lối người khác.",
+        "en": "At the Cảng Hoàng Diệu shift kitchen, ask Chị Duyên about the meal. Look for it at a convenient time without blocking the way for others."
+      },
+      "taste": {
+        "vi": "Món mặn chắc vị, rau giúp bữa cơm nhẹ và cân bằng hơn. Hương thơm còn lại dễ khiến người ta nhớ món.",
+        "en": "A well-seasoned main dish and vegetables make a satisfying balanced meal. The lingering aroma can make the dish memorable."
+      },
+      "learn": {
+        "vi": "Chị Duyên hướng dẫn chia suất đều, giữ dụng cụ và thức ăn sạch. Cứ hỏi lại khi chưa rõ, rồi mới chuyển sang bước sau.",
+        "en": "Chị Duyên teaches even portions and clean utensils and food. Ask again if anything is unclear before moving to the next step."
+      },
+      "ingredients": [
+        {
+          "vi": "cơm",
+          "en": "cooked rice"
+        },
+        {
+          "vi": "thịt lợn",
+          "en": "pork"
+        },
+        {
+          "vi": "rau luộc",
+          "en": "cooked greens"
+        },
+        {
+          "vi": "canh rau",
+          "en": "vegetable soup"
+        }
+      ],
+      "steps": [
+        {
+          "vi": "Chuẩn bị cơm và rửa rau cẩn thận",
+          "en": "Prepare rice and wash the greens carefully"
+        },
+        {
+          "vi": "Nấu chín thịt, luộc rau và làm canh",
+          "en": "Cook the pork thoroughly, boil greens and make soup"
+        },
+        {
+          "vi": "Chia thức ăn nóng vào suất sạch",
+          "en": "Divide the hot food into clean servings"
+        }
+      ]
+    },
+    {
+      "id": "mon12",
+      "title": {
+        "vi": "Món phố: Cơm bình dân",
+        "en": "Street food: Everyday rice plate"
+      },
+      "body": {
+        "vi": "Khay cơm đơn giản có món ăn thay đổi theo bữa và rau theo mùa. Cơm ấm, canh dịu và món mặn gợi cảm giác như bữa ở nhà. Tùy khẩu vị, khách có thể hỏi thêm về cách phục vụ trước khi chọn một phần.",
+        "en": "A simple rice plate has dishes that change with the meal and seasonal vegetables. Warm rice, mild soup and a savory dish feel like a meal at home. Depending on their tastes, guests can ask how it is served before choosing a portion."
+      },
+      "zone": "K8",
+      "unlock": {
+        "how": "buy"
+      },
+      "name": {
+        "vi": "Cơm bình dân",
+        "en": "Everyday rice plate"
+      },
+      "seller": "n71_chi_phuong",
+      "teacher": "n71_chi_phuong",
+      "mealTime": "trua",
+      "jobLink": "phu_bep",
+      "find": {
+        "vi": "Quán cơm của Chị Phương ở khu Việt Tiệp đón khách trưa và tối. Hỏi quầy về phần còn trong ngày rồi tìm một góc nghỉ chân.",
+        "en": "Chị Phương’s Việt Tiệp rice stall welcomes diners at lunch and dinner. Ask what is available that day, then find a place to take a break."
+      },
+      "taste": {
+        "vi": "Cơm ấm, canh dịu và món mặn gợi cảm giác như bữa ở nhà. Một lần nếm giúp người mới hiểu món hơn.",
+        "en": "Warm rice, mild soup and a savory dish feel like a meal at home. A taste helps newcomers get to know the dish."
+      },
+      "learn": {
+        "vi": "Chị Phương dạy nấu vừa đủ cho từng lượt khách và giữ bếp sạch. Tập từ tốn để nhìn ra thay đổi của nguyên liệu.",
+        "en": "Chị Phương teaches preparing food for each sitting and keeping the kitchen clean. Practice patiently to notice how the ingredients change."
+      },
+      "ingredients": [
+        {
+          "vi": "gạo trắng",
+          "en": "white rice"
+        },
+        {
+          "vi": "đậu phụ",
+          "en": "tofu"
+        },
+        {
+          "vi": "rau cải",
+          "en": "leafy mustard greens"
+        },
+        {
+          "vi": "cà chua chín",
+          "en": "ripe tomatoes"
+        }
+      ],
+      "steps": [
+        {
+          "vi": "Nấu cơm và nhặt rau",
+          "en": "Cook the rice and prepare the greens"
+        },
+        {
+          "vi": "Nấu đậu với cà chua, làm rau chín",
+          "en": "Cook tofu with tomatoes and prepare the greens"
+        },
+        {
+          "vi": "Bày cơm với món nóng và canh",
+          "en": "Serve rice with the hot dish and soup"
+        }
+      ]
+    },
+    {
+      "id": "mon13",
+      "title": {
+        "vi": "Món phố: Bánh cuốn",
+        "en": "Street food: Steamed rice rolls"
+      },
+      "body": {
+        "vi": "Lớp bánh bột gạo mỏng cuộn nhân, rắc hành thơm trên mặt. Bánh mềm mịn, nhân thơm và nước chấm làm vị thêm đậm. Mỗi quầy có cách nêm riêng, nên người ăn có thể hỏi trước để chọn hương vị hợp mình.",
+        "en": "Thin steamed rice sheets wrap a filling beneath fragrant fried shallots. The rolls are soft and smooth; a fragrant filling and dipping sauce deepen the flavor. Each stall seasons it differently, so diners can ask first and choose the flavor they prefer."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "buy"
+      },
+      "name": {
+        "vi": "Bánh cuốn",
+        "en": "Steamed rice rolls"
+      },
+      "seller": null,
+      "teacher": "n23_co_thoa",
+      "mealTime": "sang",
+      "jobLink": "phu_bep",
+      "find": {
+        "vi": "Ở khu chợ, tìm hàng bánh cuốn dọn lúc sáng sớm. Khi quầy mở, hỏi người bán trước rồi chọn chỗ ngồi gọn gàng.",
+        "en": "Around the market, look for a rice-roll stall setting up early. When the stall is open, ask the seller and find a suitable place to sit."
+      },
+      "taste": {
+        "vi": "Bánh mềm mịn, nhân thơm và nước chấm làm vị thêm đậm. Nếm chậm để nhận ra từng phần trong món.",
+        "en": "The rolls are soft and smooth; a fragrant filling and dipping sauce deepen the flavor. Taste slowly to notice each part of the dish."
+      },
+      "learn": {
+        "vi": "Cô Thoa chỉ cách tráng lớp bột mỏng rồi cuộn khi còn ấm. Người học thử từng công đoạn bằng dụng cụ sạch.",
+        "en": "Cô Thoa shows how to steam a thin sheet and roll it while warm. The learner tries each step with clean utensils."
+      },
+      "ingredients": [
+        {
+          "vi": "bột gạo",
+          "en": "rice flour"
+        },
+        {
+          "vi": "thịt băm",
+          "en": "minced pork"
+        },
+        {
+          "vi": "mộc nhĩ",
+          "en": "wood ear mushrooms"
+        },
+        {
+          "vi": "hành khô",
+          "en": "shallots"
+        }
+      ],
+      "steps": [
+        {
+          "vi": "Pha bột và làm chín nhân thịt với mộc nhĩ",
+          "en": "Mix the batter and cook the pork and mushroom filling"
+        },
+        {
+          "vi": "Tráng bột mỏng trên mặt hấp",
+          "en": "Steam a thin layer of batter"
+        },
+        {
+          "vi": "Cuộn nhân vào bánh, rắc hành và dùng với nước chấm",
+          "en": "Roll the filling in the sheets, add shallots and serve with dipping sauce"
+        }
+      ]
+    },
+    {
+      "id": "mon14",
+      "title": {
+        "vi": "Món phố: Bún riêu",
+        "en": "Street food: Crab and tomato noodle soup"
+      },
+      "body": {
+        "vi": "Bún trắng gặp nước riêu và cà chua trong một bát nóng. Vị cua hòa cùng chút chua của cà chua, rau làm bát thêm tươi. Một phần vừa dọn ra đem theo mùi bếp ấm, hợp với lúc người đi phố muốn ngồi nghỉ.",
+        "en": "White rice noodles meet crab broth and tomato in a warm bowl. Crab and a little tomato tang meet fresh greens in the bowl. A freshly served portion carries the warmth of the kitchen, welcome when a walker wants a rest."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "buy"
+      },
+      "name": {
+        "vi": "Bún riêu",
+        "en": "Crab and tomato noodle soup"
+      },
+      "seller": null,
+      "teacher": "n09_co_nu",
+      "mealTime": "sang",
+      "jobLink": "phu_bep",
+      "find": {
+        "vi": "Các hàng bún sáng ở trung tâm có thể dọn món riêu nóng. Nhìn xem món đã dọn chưa và chờ đến lượt gọi.",
+        "en": "Morning noodle stalls in the center may serve a hot bowl of crab broth. Check whether the dish is ready and wait your turn to order."
+      },
+      "taste": {
+        "vi": "Vị cua hòa cùng chút chua của cà chua, rau làm bát thêm tươi. Cảm nhận thay đổi khi các thành phần gặp nhau.",
+        "en": "Crab and a little tomato tang meet fresh greens in the bowl. Notice how the flavors change when the ingredients meet."
+      },
+      "learn": {
+        "vi": "Cô Nụ nhắc làm nước riêu nhẹ tay để phần cua không vụn. Quan sát kỹ rồi làm thử sẽ dễ nhớ hơn.",
+        "en": "Cô Nụ suggests handling the broth gently so the crab curds stay together. Watching closely before trying makes it easier to remember."
+      },
+      "ingredients": [
+        {
+          "vi": "bún tươi",
+          "en": "fresh rice noodles"
+        },
+        {
+          "vi": "cua xay",
+          "en": "ground crab"
+        },
+        {
+          "vi": "cà chua",
+          "en": "tomatoes"
+        },
+        {
+          "vi": "rau sống sạch",
+          "en": "clean fresh greens"
+        }
+      ],
+      "steps": [
+        {
+          "vi": "Lọc cua và nấu nước riêu cho chín",
+          "en": "Strain the crab and cook the broth thoroughly"
+        },
+        {
+          "vi": "Nấu cà chua mềm trong nước dùng",
+          "en": "Simmer tomatoes in the broth until soft"
+        },
+        {
+          "vi": "Trụng bún rồi chan riêu, dùng với rau",
+          "en": "Blanch the noodles, add broth and serve with greens"
+        }
+      ]
+    },
+    {
+      "id": "mon15",
+      "title": {
+        "vi": "Món phố: Bún ốc",
+        "en": "Street food: Snail noodle soup"
+      },
+      "body": {
+        "vi": "Ốc đã làm sạch được xếp cùng bún và nước dùng có cà chua. Ốc dai nhẹ, nước thanh chua và rau thơm tạo mùi dễ chịu. Sổ ghi lại những nét dễ nhận ra; cách bày và gia vị vẫn tùy bàn tay người nấu.",
+        "en": "Cleaned snails are served with noodles in a tomato broth. The snails have a gentle chew, while tart broth and herbs give a fresh aroma. The journal records the recognizable details; presentation and seasoning remain up to the cook."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "buy"
+      },
+      "name": {
+        "vi": "Bún ốc",
+        "en": "Snail noodle soup"
+      },
+      "seller": null,
+      "teacher": "n05_co_ba",
+      "mealTime": "trua",
+      "jobLink": "phu_bep",
+      "find": {
+        "vi": "Tìm một hàng bún gần trung tâm có nồi nước dùng cà chua. Người bán có thể chỉ cách dùng theo phần đang chuẩn bị.",
+        "en": "Near the center, look for a noodle stall with a pot of tomato broth. The seller can explain how the available portion is served."
+      },
+      "taste": {
+        "vi": "Ốc dai nhẹ, nước thanh chua và rau thơm tạo mùi dễ chịu. Ăn lúc vừa phục vụ sẽ cảm nhận rõ kết cấu.",
+        "en": "The snails have a gentle chew, while tart broth and herbs give a fresh aroma. Enjoy it freshly served to appreciate its texture."
+      },
+      "learn": {
+        "vi": "Cô Ba chú trọng làm sạch ốc và nấu chín kỹ trước khi bày. Mỗi lượt tập là dịp sửa lại đôi tay cho khéo.",
+        "en": "Cô Ba emphasizes cleaning the snails and cooking them thoroughly before serving. Each practice is a chance to make your hands more skillful."
+      },
+      "ingredients": [
+        {
+          "vi": "ốc",
+          "en": "snails"
+        },
+        {
+          "vi": "bún sợi",
+          "en": "rice vermicelli"
+        },
+        {
+          "vi": "cà chua đỏ",
+          "en": "red tomatoes"
+        },
+        {
+          "vi": "rau thơm",
+          "en": "fresh herbs"
+        }
+      ],
+      "steps": [
+        {
+          "vi": "Làm sạch ốc và nấu chín kỹ",
+          "en": "Clean the snails and cook them thoroughly"
+        },
+        {
+          "vi": "Nấu nước dùng cùng cà chua",
+          "en": "Simmer the broth with tomatoes"
+        },
+        {
+          "vi": "Trụng bún, thêm ốc rồi chan nước",
+          "en": "Blanch the noodles, add snails and ladle in the broth"
+        }
+      ]
+    },
+    {
+      "id": "mon16",
+      "title": {
+        "vi": "Món phố: Phở bò",
+        "en": "Street food: Beef noodle soup"
+      },
+      "body": {
+        "vi": "Bát phở nóng có bánh phở, thịt bò và hành trên mặt nước dùng. Nước dùng thơm, bánh mềm và thịt tạo vị đậm vừa. Người bán chuẩn bị gọn gàng để khách có thể thong thả thưởng thức khi món còn ngon.",
+        "en": "A hot bowl of flat rice noodles has beef and scallions in broth. Fragrant broth, soft noodles and beef make a gently savory bowl. The seller prepares it neatly so guests can enjoy it at their leisure while it is at its best."
+      },
+      "zone": "K5",
+      "unlock": {
+        "how": "buy"
+      },
+      "name": {
+        "vi": "Phở bò",
+        "en": "Beef noodle soup"
+      },
+      "seller": null,
+      "teacher": "n71_chi_phuong",
+      "mealTime": "sang",
+      "jobLink": "phu_bep",
+      "find": {
+        "vi": "Quanh ga, tìm hàng phở mở sớm cho người đi đường. Hãy ghé khi quầy đang phục vụ và hỏi món trước khi gọi.",
+        "en": "Around the station, look for an early noodle stall serving travelers. Visit while the stall is serving and ask about the dish before ordering."
+      },
+      "taste": {
+        "vi": "Nước dùng thơm, bánh mềm và thịt tạo vị đậm vừa. Mỗi người có thể chọn vị đậm nhạt phù hợp.",
+        "en": "Fragrant broth, soft noodles and beef make a gently savory bowl. Each diner can choose a stronger or milder taste."
+      },
+      "learn": {
+        "vi": "Chị Phương chú ý làm nước dùng trong và thịt chín phù hợp. Làm gọn bàn bếp cũng là một phần của buổi học.",
+        "en": "Chị Phương pays attention to clear broth and properly cooked beef. Keeping the work surface tidy is part of the lesson."
+      },
+      "ingredients": [
+        {
+          "vi": "bánh phở",
+          "en": "flat rice noodles"
+        },
+        {
+          "vi": "thịt bò",
+          "en": "beef"
+        },
+        {
+          "vi": "hành lá",
+          "en": "scallions"
+        },
+        {
+          "vi": "nước dùng",
+          "en": "broth"
+        }
+      ],
+      "steps": [
+        {
+          "vi": "Chuẩn bị nước dùng và rửa hành",
+          "en": "Prepare the broth and wash the scallions"
+        },
+        {
+          "vi": "Làm chín thịt bò trong nước dùng",
+          "en": "Cook the beef in the broth"
+        },
+        {
+          "vi": "Trụng bánh phở rồi xếp thịt, hành và chan nước",
+          "en": "Blanch the noodles, arrange beef and scallions, and ladle in broth"
+        }
+      ]
+    },
+    {
+      "id": "mon17",
+      "title": {
+        "vi": "Món phố: Phở gà",
+        "en": "Street food: Chicken noodle soup"
+      },
+      "body": {
+        "vi": "Sợi phở trắng nằm dưới thịt gà xé và phần hành xanh. Thịt gà mềm, nước dùng thơm thanh và hành làm bát dậy mùi. Điều làm món quen thuộc không chỉ là nguyên liệu mà còn là nhịp dọn hàng mỗi ngày.",
+        "en": "White flat noodles sit beneath shredded chicken and green scallions. Tender chicken and light fragrant broth are lifted by scallions. What makes it familiar is not only the ingredients but also the daily rhythm of setting up."
+      },
+      "zone": "K5",
+      "unlock": {
+        "how": "buy"
+      },
+      "name": {
+        "vi": "Phở gà",
+        "en": "Chicken noodle soup"
+      },
+      "seller": null,
+      "teacher": "n56_chi_duyen",
+      "mealTime": "sang",
+      "jobLink": "phu_bep",
+      "find": {
+        "vi": "Một quầy ăn sáng gần Ga Hải Phòng có thể dọn phở gà. Chọn lúc thuận đường để tìm món, đừng chắn lối người khác.",
+        "en": "A breakfast stall near Ga Hải Phòng may serve chicken noodle soup. Look for it at a convenient time without blocking the way for others."
+      },
+      "taste": {
+        "vi": "Thịt gà mềm, nước dùng thơm thanh và hành làm bát dậy mùi. Hương thơm còn lại dễ khiến người ta nhớ món.",
+        "en": "Tender chicken and light fragrant broth are lifted by scallions. The lingering aroma can make the dish memorable."
+      },
+      "learn": {
+        "vi": "Chị Duyên hướng dẫn nấu gà chín kỹ và gỡ thịt gọn. Cứ hỏi lại khi chưa rõ, rồi mới chuyển sang bước sau.",
+        "en": "Chị Duyên teaches cooking chicken thoroughly and neatly separating the meat. Ask again if anything is unclear before moving to the next step."
+      },
+      "ingredients": [
+        {
+          "vi": "gà",
+          "en": "chicken"
+        },
+        {
+          "vi": "bánh phở tươi",
+          "en": "fresh flat rice noodles"
+        },
+        {
+          "vi": "hành xanh",
+          "en": "green scallions"
+        },
+        {
+          "vi": "gừng",
+          "en": "ginger"
+        }
+      ],
+      "steps": [
+        {
+          "vi": "Rửa và nấu gà chín cùng gừng",
+          "en": "Wash and thoroughly cook the chicken with ginger"
+        },
+        {
+          "vi": "Gỡ thịt, giữ nước dùng nóng",
+          "en": "Separate the meat and keep the broth hot"
+        },
+        {
+          "vi": "Trụng phở, thêm gà và hành rồi chan nước",
+          "en": "Blanch the noodles, add chicken and scallions, and pour in broth"
+        }
+      ]
+    },
+    {
+      "id": "mon18",
+      "title": {
+        "vi": "Món phố: Bánh đa trộn",
+        "en": "Street food: Mixed rice noodles"
+      },
+      "body": {
+        "vi": "Bánh đa được trộn với rau và thức ăn kèm thay vì chan đầy nước. Sợi dai thấm nước trộn, rau tươi làm từng đũa nhẹ hơn. Tùy khẩu vị, khách có thể hỏi thêm về cách phục vụ trước khi chọn một phần.",
+        "en": "Rice noodles are mixed with greens and toppings instead of being submerged in broth. Chewy noodles take up the dressing while fresh greens lighten each bite. Depending on their tastes, guests can ask how it is served before choosing a portion."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "buy"
+      },
+      "name": {
+        "vi": "Bánh đa trộn",
+        "en": "Mixed rice noodles"
+      },
+      "seller": null,
+      "teacher": "n09_co_nu",
+      "mealTime": "trua",
+      "jobLink": "phu_bep",
+      "find": {
+        "vi": "Hỏi một hàng bánh đa ở trung tâm về món trộn buổi trưa. Hỏi quầy về phần còn trong ngày rồi tìm một góc nghỉ chân.",
+        "en": "Ask a central rice-noodle stall about its mixed version at lunchtime. Ask what is available that day, then find a place to take a break."
+      },
+      "taste": {
+        "vi": "Sợi dai thấm nước trộn, rau tươi làm từng đũa nhẹ hơn. Một lần nếm giúp người mới hiểu món hơn.",
+        "en": "Chewy noodles take up the dressing while fresh greens lighten each bite. A taste helps newcomers get to know the dish."
+      },
+      "learn": {
+        "vi": "Cô Nụ chỉ cách để bánh ráo rồi trộn nhẹ cho sợi không nát. Tập từ tốn để nhìn ra thay đổi của nguyên liệu.",
+        "en": "Cô Nụ shows how to drain the noodles and toss gently without breaking them. Practice patiently to notice how the ingredients change."
+      },
+      "ingredients": [
+        {
+          "vi": "bánh đa",
+          "en": "rice noodles"
+        },
+        {
+          "vi": "rau xà lách",
+          "en": "lettuce"
+        },
+        {
+          "vi": "thịt chín",
+          "en": "cooked meat"
+        },
+        {
+          "vi": "hành phi thơm",
+          "en": "fried shallots"
+        }
+      ],
+      "steps": [
+        {
+          "vi": "Trụng bánh đa rồi để ráo",
+          "en": "Blanch the noodles and drain them"
+        },
+        {
+          "vi": "Chuẩn bị rau sạch và thịt đã nấu chín",
+          "en": "Prepare clean greens and cooked meat"
+        },
+        {
+          "vi": "Trộn nhẹ với nước dùng làm sốt, rắc hành",
+          "en": "Toss gently with broth as a dressing and add shallots"
+        }
+      ]
+    },
+    {
+      "id": "mon19",
+      "title": {
+        "vi": "Món phố: Bún chả",
+        "en": "Street food: Grilled pork with rice noodles"
+      },
+      "body": {
+        "vi": "Bún, thịt nướng và rau được bày cạnh bát nước chấm. Mùi thịt nướng gặp vị chua ngọt nhẹ và rau thơm. Mỗi quầy có cách nêm riêng, nên người ăn có thể hỏi trước để chọn hương vị hợp mình.",
+        "en": "Rice noodles, grilled pork and greens are served beside dipping sauce. The aroma of grilled pork meets a gently sweet-sour sauce and herbs. Each stall seasons it differently, so diners can ask first and choose the flavor they prefer."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "buy"
+      },
+      "name": {
+        "vi": "Bún chả",
+        "en": "Grilled pork with rice noodles"
+      },
+      "seller": null,
+      "teacher": "n71_chi_phuong",
+      "mealTime": "trua",
+      "jobLink": "phu_bep",
+      "find": {
+        "vi": "Gần khu chợ, tìm hàng có thịt nướng và bún vào giữa ngày. Khi quầy mở, hỏi người bán trước rồi chọn chỗ ngồi gọn gàng.",
+        "en": "Near the market, look at midday for grilled pork served with noodles. When the stall is open, ask the seller and find a suitable place to sit."
+      },
+      "taste": {
+        "vi": "Mùi thịt nướng gặp vị chua ngọt nhẹ và rau thơm. Nếm chậm để nhận ra từng phần trong món.",
+        "en": "The aroma of grilled pork meets a gently sweet-sour sauce and herbs. Taste slowly to notice each part of the dish."
+      },
+      "learn": {
+        "vi": "Chị Phương dạy nướng thịt chín đều, không để cháy. Người học thử từng công đoạn bằng dụng cụ sạch.",
+        "en": "Chị Phương teaches grilling pork thoroughly and evenly without burning it. The learner tries each step with clean utensils."
+      },
+      "ingredients": [
+        {
+          "vi": "thịt lợn thái",
+          "en": "sliced pork"
+        },
+        {
+          "vi": "bún trắng",
+          "en": "rice vermicelli"
+        },
+        {
+          "vi": "rau thơm sạch",
+          "en": "clean herbs"
+        },
+        {
+          "vi": "nước chấm",
+          "en": "dipping sauce"
+        }
+      ],
+      "steps": [
+        {
+          "vi": "Ướp thịt và chuẩn bị rau sạch",
+          "en": "Season the pork and prepare clean herbs"
+        },
+        {
+          "vi": "Nướng thịt đến khi chín đều",
+          "en": "Grill the pork until cooked through"
+        },
+        {
+          "vi": "Bày bún, rau và thịt với nước chấm",
+          "en": "Serve noodles, herbs and pork with dipping sauce"
+        }
+      ]
+    },
+    {
+      "id": "mon20",
+      "title": {
+        "vi": "Món phố: Bún đậu",
+        "en": "Street food: Rice noodles with tofu"
+      },
+      "body": {
+        "vi": "Mẹt bún có đậu rán và rau, thêm nước chấm tùy người ăn. Đậu vàng mềm bên trong, bún dịu và rau tạo độ tươi. Một phần vừa dọn ra đem theo mùi bếp ấm, hợp với lúc người đi phố muốn ngồi nghỉ.",
+        "en": "A tray of rice noodles comes with fried tofu, greens and a choice of dipping sauce. Golden tofu is soft inside; mild noodles and greens add freshness. A freshly served portion carries the warmth of the kitchen, welcome when a walker wants a rest."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "buy"
+      },
+      "name": {
+        "vi": "Bún đậu",
+        "en": "Rice noodles with tofu"
+      },
+      "seller": null,
+      "teacher": "n23_co_thoa",
+      "mealTime": "trua",
+      "jobLink": "phu_bep",
+      "find": {
+        "vi": "Dọc khu Chợ Sắt, tìm quầy bày bún cùng đậu và rau. Nhìn xem món đã dọn chưa và chờ đến lượt gọi.",
+        "en": "Around Chợ Sắt, look for a stall serving noodles with tofu and greens. Check whether the dish is ready and wait your turn to order."
+      },
+      "taste": {
+        "vi": "Đậu vàng mềm bên trong, bún dịu và rau tạo độ tươi. Cảm nhận thay đổi khi các thành phần gặp nhau.",
+        "en": "Golden tofu is soft inside; mild noodles and greens add freshness. Notice how the flavors change when the ingredients meet."
+      },
+      "learn": {
+        "vi": "Cô Thoa hướng dẫn rán đậu an toàn và xếp rau ráo nước. Quan sát kỹ rồi làm thử sẽ dễ nhớ hơn.",
+        "en": "Cô Thoa teaches safe tofu frying and arranging well-drained greens. Watching closely before trying makes it easier to remember."
+      },
+      "ingredients": [
+        {
+          "vi": "bún lá",
+          "en": "pressed rice noodles"
+        },
+        {
+          "vi": "đậu phụ trắng",
+          "en": "white tofu"
+        },
+        {
+          "vi": "rau sống",
+          "en": "fresh greens"
+        },
+        {
+          "vi": "nước chấm pha",
+          "en": "prepared dipping sauce"
+        }
+      ],
+      "steps": [
+        {
+          "vi": "Rửa rau và để ráo",
+          "en": "Wash the greens and let them drain"
+        },
+        {
+          "vi": "Rán đậu chín vàng cẩn thận",
+          "en": "Carefully fry the tofu until golden"
+        },
+        {
+          "vi": "Bày bún, đậu và rau kèm nước chấm",
+          "en": "Arrange noodles, tofu and greens with dipping sauce"
+        }
+      ]
+    },
+    {
+      "id": "mon21",
+      "title": {
+        "vi": "Món phố: Bánh bèo Hải Phòng",
+        "en": "Street food: Hải Phòng steamed rice cakes"
+      },
+      "body": {
+        "vi": "Bánh bột gạo hấp có nhân mặn, đặt trong lớp lá gói. Bột mềm quyện nhân thơm, dùng nóng với nước chấm dịu. Sổ ghi lại những nét dễ nhận ra; cách bày và gia vị vẫn tùy bàn tay người nấu.",
+        "en": "Steamed rice-flour cakes with a savory filling rest in leaf wrappers. Soft rice cake meets a fragrant filling, served warm with mild dipping sauce. The journal records the recognizable details; presentation and seasoning remain up to the cook."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "buy"
+      },
+      "name": {
+        "vi": "Bánh bèo Hải Phòng",
+        "en": "Hải Phòng steamed rice cakes"
+      },
+      "seller": null,
+      "teacher": "n23_co_thoa",
+      "mealTime": "chieu",
+      "jobLink": "phu_bep",
+      "find": {
+        "vi": "Ở những xe quà gần Chợ Sắt, hỏi món bánh hấp gói lá. Người bán có thể chỉ cách dùng theo phần đang chuẩn bị.",
+        "en": "At snack carts near Chợ Sắt, ask for leaf-wrapped steamed cakes. The seller can explain how the available portion is served."
+      },
+      "taste": {
+        "vi": "Bột mềm quyện nhân thơm, dùng nóng với nước chấm dịu. Ăn lúc vừa phục vụ sẽ cảm nhận rõ kết cấu.",
+        "en": "Soft rice cake meets a fragrant filling, served warm with mild dipping sauce. Enjoy it freshly served to appreciate its texture."
+      },
+      "learn": {
+        "vi": "Cô Thoa chỉ cách gói lá giữ nhân và hấp bánh chín. Mỗi lượt tập là dịp sửa lại đôi tay cho khéo.",
+        "en": "Cô Thoa shows how to fold the leaves around the filling and steam the cakes through. Each practice is a chance to make your hands more skillful."
+      },
+      "ingredients": [
+        {
+          "vi": "bột gạo xay",
+          "en": "ground rice flour"
+        },
+        {
+          "vi": "thịt lợn băm",
+          "en": "minced pork"
+        },
+        {
+          "vi": "mộc nhĩ thái",
+          "en": "chopped wood ear mushrooms"
+        },
+        {
+          "vi": "lá gói sạch",
+          "en": "clean wrapping leaves"
+        }
+      ],
+      "steps": [
+        {
+          "vi": "Trộn nhân và nấu chín thịt với mộc nhĩ",
+          "en": "Mix the filling and cook the pork with mushrooms"
+        },
+        {
+          "vi": "Đặt bột và nhân vào lá sạch",
+          "en": "Place batter and filling inside clean leaves"
+        },
+        {
+          "vi": "Gói lại rồi hấp đến khi bánh chín",
+          "en": "Fold and steam until the cakes are cooked"
+        }
+      ]
+    },
+    {
+      "id": "mon22",
+      "title": {
+        "vi": "Món phố: Sủi dìn",
+        "en": "Street food: Ginger syrup rice balls"
+      },
+      "body": {
+        "vi": "Những viên bột nếp nhân vừng nằm trong bát nước gừng nóng. Vỏ mềm, nhân thơm bùi và nước gừng làm ấm miệng. Người bán chuẩn bị gọn gàng để khách có thể thong thả thưởng thức khi món còn ngon.",
+        "en": "Glutinous rice balls filled with sesame sit in warm ginger syrup. Soft wrappers and nutty filling meet ginger syrup that warms the mouth. The seller prepares it neatly so guests can enjoy it at their leisure while it is at its best."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "buy"
+      },
+      "name": {
+        "vi": "Sủi dìn",
+        "en": "Ginger syrup rice balls"
+      },
+      "seller": null,
+      "teacher": "n23_co_thoa",
+      "mealTime": "toi",
+      "jobLink": "phu_bep",
+      "find": {
+        "vi": "Chiều tối, tìm xe quà nóng quanh khu chợ và hỏi sủi dìn. Hãy ghé khi quầy đang phục vụ và hỏi món trước khi gọi.",
+        "en": "In the evening, look for a hot snack cart around the market and ask for sủi dìn. Visit while the stall is serving and ask about the dish before ordering."
+      },
+      "taste": {
+        "vi": "Vỏ mềm, nhân thơm bùi và nước gừng làm ấm miệng. Mỗi người có thể chọn vị đậm nhạt phù hợp.",
+        "en": "Soft wrappers and nutty filling meet ginger syrup that warms the mouth. Each diner can choose a stronger or milder taste."
+      },
+      "learn": {
+        "vi": "Cô Thoa hướng dẫn bọc kín nhân trước khi thả viên bột vào nồi. Làm gọn bàn bếp cũng là một phần của buổi học.",
+        "en": "Cô Thoa teaches sealing the filling inside each ball before cooking. Keeping the work surface tidy is part of the lesson."
+      },
+      "ingredients": [
+        {
+          "vi": "bột nếp",
+          "en": "glutinous rice flour"
+        },
+        {
+          "vi": "vừng đen",
+          "en": "black sesame"
+        },
+        {
+          "vi": "gừng tươi",
+          "en": "fresh ginger"
+        },
+        {
+          "vi": "đường",
+          "en": "sugar"
+        }
+      ],
+      "steps": [
+        {
+          "vi": "Nhào bột và làm nhân vừng",
+          "en": "Knead the dough and prepare the sesame filling"
+        },
+        {
+          "vi": "Bọc nhân, vo viên rồi luộc chín",
+          "en": "Enclose the filling, roll into balls and cook through"
+        },
+        {
+          "vi": "Nấu nước gừng và múc cùng viên bánh",
+          "en": "Make ginger syrup and serve it with the rice balls"
+        }
+      ]
+    },
+    {
+      "id": "mon23",
+      "title": {
+        "vi": "Món phố: Chè đỗ đen",
+        "en": "Street food: Black bean sweet soup"
+      },
+      "body": {
+        "vi": "Cốc chè đỗ đen có hạt đỗ nấu mềm trong nước ngọt dịu. Hạt đỗ bùi, nước chè thanh và có thể thêm đá mát. Điều làm món quen thuộc không chỉ là nguyên liệu mà còn là nhịp dọn hàng mỗi ngày.",
+        "en": "A glass of black bean sweet soup has tender beans in lightly sweetened liquid. The beans are nutty, the syrup mild, and ice can make the dessert refreshing. What makes it familiar is not only the ingredients but also the daily rhythm of setting up."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "buy"
+      },
+      "name": {
+        "vi": "Chè đỗ đen",
+        "en": "Black bean sweet soup"
+      },
+      "seller": null,
+      "teacher": "n21_chi_yen",
+      "mealTime": "chieu",
+      "jobLink": "phu_bep",
+      "find": {
+        "vi": "Tìm quầy chè hoặc quầy nước quanh hồ Tam Bạc vào buổi chiều. Chọn lúc thuận đường để tìm món, đừng chắn lối người khác.",
+        "en": "Look for a dessert or drinks stall around Tam Bạc Lake in the afternoon. Look for it at a convenient time without blocking the way for others."
+      },
+      "taste": {
+        "vi": "Hạt đỗ bùi, nước chè thanh và có thể thêm đá mát. Hương thơm còn lại dễ khiến người ta nhớ món.",
+        "en": "The beans are nutty, the syrup mild, and ice can make the dessert refreshing. The lingering aroma can make the dish memorable."
+      },
+      "learn": {
+        "vi": "Chị Yến chỉ cách nấu đỗ mềm trước khi thêm vị ngọt. Cứ hỏi lại khi chưa rõ, rồi mới chuyển sang bước sau.",
+        "en": "Chị Yến teaches cooking the beans until tender before sweetening them. Ask again if anything is unclear before moving to the next step."
+      },
+      "ingredients": [
+        {
+          "vi": "đỗ đen",
+          "en": "black beans"
+        },
+        {
+          "vi": "đường cát",
+          "en": "granulated sugar"
+        },
+        {
+          "vi": "nước lọc",
+          "en": "filtered water"
+        },
+        {
+          "vi": "đá uống",
+          "en": "drinking ice"
+        }
+      ],
+      "steps": [
+        {
+          "vi": "Nhặt rửa và ngâm đỗ",
+          "en": "Sort, wash and soak the beans"
+        },
+        {
+          "vi": "Nấu đỗ mềm rồi thêm đường vừa miệng",
+          "en": "Cook the beans until tender and sweeten to taste"
+        },
+        {
+          "vi": "Múc ra cốc, thêm đá nếu muốn",
+          "en": "Ladle into a glass and add ice if desired"
+        }
+      ]
+    },
+    {
+      "id": "mon24",
+      "title": {
+        "vi": "Món phố: Chè đỗ xanh",
+        "en": "Street food: Mung bean sweet soup"
+      },
+      "body": {
+        "vi": "Bát chè vàng nhạt có đỗ xanh nấu mềm, ăn ấm hay mát đều được. Đỗ bùi, vị ngọt dịu và kết cấu sánh tạo cảm giác nhẹ nhàng. Tùy khẩu vị, khách có thể hỏi thêm về cách phục vụ trước khi chọn một phần.",
+        "en": "A pale golden mung bean dessert can be eaten warm or cool. Nutty beans, gentle sweetness and a soft texture make a mild dessert. Depending on their tastes, guests can ask how it is served before choosing a portion."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "buy"
+      },
+      "name": {
+        "vi": "Chè đỗ xanh",
+        "en": "Mung bean sweet soup"
+      },
+      "seller": null,
+      "teacher": "n69_ba_sen",
+      "mealTime": "chieu",
+      "jobLink": "phu_bep",
+      "find": {
+        "vi": "Ở khu Hàng Kênh, hỏi quầy quà về chè đỗ xanh trong ngày. Hỏi quầy về phần còn trong ngày rồi tìm một góc nghỉ chân.",
+        "en": "In Hàng Kênh, ask a snack stall whether mung bean dessert is available. Ask what is available that day, then find a place to take a break."
+      },
+      "taste": {
+        "vi": "Đỗ bùi, vị ngọt dịu và kết cấu sánh tạo cảm giác nhẹ nhàng. Một lần nếm giúp người mới hiểu món hơn.",
+        "en": "Nutty beans, gentle sweetness and a soft texture make a mild dessert. A taste helps newcomers get to know the dish."
+      },
+      "learn": {
+        "vi": "Bà Sen hướng dẫn canh nồi để đỗ mềm mà không bén đáy. Tập từ tốn để nhìn ra thay đổi của nguyên liệu.",
+        "en": "Bà Sen shows how to watch the pot so the beans soften without catching. Practice patiently to notice how the ingredients change."
+      },
+      "ingredients": [
+        {
+          "vi": "đỗ xanh đã đãi",
+          "en": "hulled mung beans"
+        },
+        {
+          "vi": "đường trắng",
+          "en": "white sugar"
+        },
+        {
+          "vi": "nước uống",
+          "en": "drinking water"
+        }
+      ],
+      "steps": [
+        {
+          "vi": "Rửa và ngâm đỗ xanh",
+          "en": "Wash and soak the mung beans"
+        },
+        {
+          "vi": "Nấu đỗ mềm, khuấy nhẹ để không bén",
+          "en": "Cook until tender, stirring gently to prevent sticking"
+        },
+        {
+          "vi": "Thêm đường rồi múc chè ra bát",
+          "en": "Add sugar and serve the dessert in a bowl"
+        }
+      ]
+    },
+    {
+      "id": "mon25",
+      "title": {
+        "vi": "Món phố: Bánh đúc lạc",
+        "en": "Street food: Peanut rice-flour cake"
+      },
+      "body": {
+        "vi": "Miếng bánh đúc mềm có lạc, thường được cắt vừa miệng. Bánh dịu, lạc bùi và nước chấm tạo thêm vị mặn. Mỗi quầy có cách nêm riêng, nên người ăn có thể hỏi trước để chọn hương vị hợp mình.",
+        "en": "Soft rice-flour cake with peanuts is cut into bite-sized pieces. The cake is mild, the peanuts nutty, and dipping sauce adds savoriness. Each stall seasons it differently, so diners can ask first and choose the flavor they prefer."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "buy"
+      },
+      "name": {
+        "vi": "Bánh đúc lạc",
+        "en": "Peanut rice-flour cake"
+      },
+      "seller": null,
+      "teacher": "n23_co_thoa",
+      "mealTime": "chieu",
+      "jobLink": "phu_bep",
+      "find": {
+        "vi": "Xe quà gần chợ có thể bày bánh đúc vào buổi chiều. Khi quầy mở, hỏi người bán trước rồi chọn chỗ ngồi gọn gàng.",
+        "en": "A snack cart near the market may offer rice-flour cake in the afternoon. When the stall is open, ask the seller and find a suitable place to sit."
+      },
+      "taste": {
+        "vi": "Bánh dịu, lạc bùi và nước chấm tạo thêm vị mặn. Nếm chậm để nhận ra từng phần trong món.",
+        "en": "The cake is mild, the peanuts nutty, and dipping sauce adds savoriness. Taste slowly to notice each part of the dish."
+      },
+      "learn": {
+        "vi": "Cô Thoa dạy khuấy bột đều tay và chờ bánh nguội bớt. Người học thử từng công đoạn bằng dụng cụ sạch.",
+        "en": "Cô Thoa teaches steady stirring and letting the cake cool before cutting. The learner tries each step with clean utensils."
+      },
+      "ingredients": [
+        {
+          "vi": "bột gạo mịn",
+          "en": "fine rice flour"
+        },
+        {
+          "vi": "lạc",
+          "en": "peanuts"
+        },
+        {
+          "vi": "nước nấu",
+          "en": "cooking water"
+        },
+        {
+          "vi": "tương chấm",
+          "en": "dipping sauce"
+        }
+      ],
+      "steps": [
+        {
+          "vi": "Làm sạch và nấu chín lạc",
+          "en": "Clean and cook the peanuts thoroughly"
+        },
+        {
+          "vi": "Khuấy bột với nước, cho lạc vào và nấu chín",
+          "en": "Stir flour with water, add peanuts and cook through"
+        },
+        {
+          "vi": "Để bánh nguội bớt rồi cắt, dùng với tương",
+          "en": "Let the cake cool, cut it and serve with sauce"
+        }
+      ]
+    },
+    {
+      "id": "mon26",
+      "title": {
+        "vi": "Món phố: Bánh rán nhân đỗ",
+        "en": "Street food: Fried mung bean cakes"
+      },
+      "body": {
+        "vi": "Chiếc bánh tròn vỏ vàng bọc phần nhân đỗ ngọt. Vỏ giòn nhẹ, bên trong dẻo và thơm mùi đỗ. Một phần vừa dọn ra đem theo mùi bếp ấm, hợp với lúc người đi phố muốn ngồi nghỉ.",
+        "en": "A round golden fried cake holds a sweet mung bean filling. The outside is lightly crisp, with a chewy, bean-scented center. A freshly served portion carries the warmth of the kitchen, welcome when a walker wants a rest."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "buy"
+      },
+      "name": {
+        "vi": "Bánh rán nhân đỗ",
+        "en": "Fried mung bean cakes"
+      },
+      "seller": null,
+      "teacher": "n23_co_thoa",
+      "mealTime": "chieu",
+      "jobLink": "phu_bep",
+      "find": {
+        "vi": "Tìm xe bánh rán ở lối đi chợ vào buổi chiều. Nhìn xem món đã dọn chưa và chờ đến lượt gọi.",
+        "en": "Look for a fried-cake cart on the market approach in the afternoon. Check whether the dish is ready and wait your turn to order."
+      },
+      "taste": {
+        "vi": "Vỏ giòn nhẹ, bên trong dẻo và thơm mùi đỗ. Cảm nhận thay đổi khi các thành phần gặp nhau.",
+        "en": "The outside is lightly crisp, with a chewy, bean-scented center. Notice how the flavors change when the ingredients meet."
+      },
+      "learn": {
+        "vi": "Cô Thoa nhắc bọc nhân kín và rán từ tốn cho bánh chín. Quan sát kỹ rồi làm thử sẽ dễ nhớ hơn.",
+        "en": "Cô Thoa suggests sealing the filling and frying patiently until cooked. Watching closely before trying makes it easier to remember."
+      },
+      "ingredients": [
+        {
+          "vi": "bột nếp mịn",
+          "en": "fine glutinous rice flour"
+        },
+        {
+          "vi": "đỗ xanh nấu chín",
+          "en": "cooked mung beans"
+        },
+        {
+          "vi": "đường vàng",
+          "en": "sugar"
+        },
+        {
+          "vi": "dầu ăn",
+          "en": "cooking oil"
+        }
+      ],
+      "steps": [
+        {
+          "vi": "Nhào bột, làm nhân đỗ đã nấu chín",
+          "en": "Knead the dough and prepare the cooked bean filling"
+        },
+        {
+          "vi": "Bọc kín nhân trong vỏ bánh",
+          "en": "Seal the filling inside the dough"
+        },
+        {
+          "vi": "Rán bánh chín vàng rồi để ráo",
+          "en": "Fry the cakes until cooked and golden, then drain"
+        }
+      ]
+    },
+    {
+      "id": "mon27",
+      "title": {
+        "vi": "Món phố: Cháo cá",
+        "en": "Street food: Fish rice porridge"
+      },
+      "body": {
+        "vi": "Bát cháo có cá đã gỡ xương, thêm hành cho thơm. Cháo mềm ấm, cá ngọt nhẹ và hành thêm mùi thơm. Sổ ghi lại những nét dễ nhận ra; cách bày và gia vị vẫn tùy bàn tay người nấu.",
+        "en": "A bowl of rice porridge contains deboned fish and fragrant scallions. Warm soft porridge meets mildly sweet fish and aromatic scallions. The journal records the recognizable details; presentation and seasoning remain up to the cook."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "buy"
+      },
+      "name": {
+        "vi": "Cháo cá",
+        "en": "Fish rice porridge"
+      },
+      "seller": null,
+      "teacher": "n35_ba_lieu",
+      "mealTime": "sang",
+      "jobLink": "phu_bep",
+      "find": {
+        "vi": "Quanh bến sông, hỏi quầy cơm sáng có nấu cháo cá không. Người bán có thể chỉ cách dùng theo phần đang chuẩn bị.",
+        "en": "Around the landing, ask a breakfast stall whether fish porridge is available. The seller can explain how the available portion is served."
+      },
+      "taste": {
+        "vi": "Cháo mềm ấm, cá ngọt nhẹ và hành thêm mùi thơm. Ăn lúc vừa phục vụ sẽ cảm nhận rõ kết cấu.",
+        "en": "Warm soft porridge meets mildly sweet fish and aromatic scallions. Enjoy it freshly served to appreciate its texture."
+      },
+      "learn": {
+        "vi": "Bà Liễu dạy gỡ hết xương và nấu cá chín trước khi múc. Mỗi lượt tập là dịp sửa lại đôi tay cho khéo.",
+        "en": "Bà Liễu teaches removing all bones and cooking the fish through before serving. Each practice is a chance to make your hands more skillful."
+      },
+      "ingredients": [
+        {
+          "vi": "gạo tẻ",
+          "en": "plain rice"
+        },
+        {
+          "vi": "thịt cá sạch xương",
+          "en": "deboned fish"
+        },
+        {
+          "vi": "hành thái",
+          "en": "chopped scallions"
+        },
+        {
+          "vi": "gừng thái",
+          "en": "sliced ginger"
+        }
+      ],
+      "steps": [
+        {
+          "vi": "Nấu gạo thành cháo mềm",
+          "en": "Cook the rice into a soft porridge"
+        },
+        {
+          "vi": "Làm sạch cá, nấu chín và gỡ hết xương",
+          "en": "Clean and cook the fish, then remove all bones"
+        },
+        {
+          "vi": "Cho cá vào cháo, thêm gừng và hành",
+          "en": "Add the fish to the porridge with ginger and scallions"
+        }
+      ]
+    },
+    {
+      "id": "mon28",
+      "title": {
+        "vi": "Món phố: Cháo sườn",
+        "en": "Street food: Pork rib rice porridge"
+      },
+      "body": {
+        "vi": "Cháo gạo mịn ăn cùng sườn nấu mềm, dọn trong bát nóng. Cháo sánh dịu, thịt mềm và nước nấu mang vị ngọt tự nhiên. Người bán chuẩn bị gọn gàng để khách có thể thong thả thưởng thức khi món còn ngon.",
+        "en": "Smooth rice porridge is served hot with tender pork ribs. The mild thick porridge and tender pork have a naturally savory sweetness. The seller prepares it neatly so guests can enjoy it at their leisure while it is at its best."
+      },
+      "zone": "K5",
+      "unlock": {
+        "how": "buy"
+      },
+      "name": {
+        "vi": "Cháo sườn",
+        "en": "Pork rib rice porridge"
+      },
+      "seller": null,
+      "teacher": "n71_chi_phuong",
+      "mealTime": "sang",
+      "jobLink": "phu_bep",
+      "find": {
+        "vi": "Gần ga có những quầy ăn sáng; hỏi món cháo sườn nóng. Hãy ghé khi quầy đang phục vụ và hỏi món trước khi gọi.",
+        "en": "Breakfast stalls near the station are a place to ask for hot pork porridge. Visit while the stall is serving and ask about the dish before ordering."
+      },
+      "taste": {
+        "vi": "Cháo sánh dịu, thịt mềm và nước nấu mang vị ngọt tự nhiên. Mỗi người có thể chọn vị đậm nhạt phù hợp.",
+        "en": "The mild thick porridge and tender pork have a naturally savory sweetness. Each diner can choose a stronger or milder taste."
+      },
+      "learn": {
+        "vi": "Chị Phương nhắc nấu sườn chín mềm và khuấy cháo đều. Làm gọn bàn bếp cũng là một phần của buổi học.",
+        "en": "Chị Phương suggests cooking the ribs until tender and stirring evenly. Keeping the work surface tidy is part of the lesson."
+      },
+      "ingredients": [
+        {
+          "vi": "gạo xay",
+          "en": "ground rice"
+        },
+        {
+          "vi": "sườn lợn",
+          "en": "pork ribs"
+        },
+        {
+          "vi": "hành khô phi",
+          "en": "fried shallots"
+        },
+        {
+          "vi": "nước dùng sườn",
+          "en": "pork broth"
+        }
+      ],
+      "steps": [
+        {
+          "vi": "Làm sạch sườn và nấu chín mềm",
+          "en": "Clean the ribs and cook until tender"
+        },
+        {
+          "vi": "Khuấy gạo xay trong nước dùng đến khi chín",
+          "en": "Stir ground rice into broth and cook through"
+        },
+        {
+          "vi": "Múc cháo với sườn và rắc hành",
+          "en": "Serve porridge with ribs and fried shallots"
+        }
+      ]
+    },
+    {
+      "id": "mon29",
+      "title": {
+        "vi": "Món phố: Bánh gối",
+        "en": "Street food: Fried savory pastries"
+      },
+      "body": {
+        "vi": "Bánh gấp hình nửa vầng có lớp vỏ vàng và nhân mặn. Vỏ giòn bao lấy nhân mềm, nước chấm và rau làm món đỡ ngấy. Điều làm món quen thuộc không chỉ là nguyên liệu mà còn là nhịp dọn hàng mỗi ngày.",
+        "en": "Half-moon pastries have golden crusts and savory fillings. Crisp pastry surrounds a soft filling; dipping sauce and greens cut the richness. What makes it familiar is not only the ingredients but also the daily rhythm of setting up."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "buy"
+      },
+      "name": {
+        "vi": "Bánh gối",
+        "en": "Fried savory pastries"
+      },
+      "seller": null,
+      "teacher": "n23_co_thoa",
+      "mealTime": "chieu",
+      "jobLink": "phu_bep",
+      "find": {
+        "vi": "Xe quà chiều gần Chợ Sắt có thể bày bánh gối mới rán. Chọn lúc thuận đường để tìm món, đừng chắn lối người khác.",
+        "en": "An afternoon snack cart near Chợ Sắt may offer freshly fried pastries. Look for it at a convenient time without blocking the way for others."
+      },
+      "taste": {
+        "vi": "Vỏ giòn bao lấy nhân mềm, nước chấm và rau làm món đỡ ngấy. Hương thơm còn lại dễ khiến người ta nhớ món.",
+        "en": "Crisp pastry surrounds a soft filling; dipping sauce and greens cut the richness. The lingering aroma can make the dish memorable."
+      },
+      "learn": {
+        "vi": "Cô Thoa chỉ cách miết mép bánh kín và rán cho nhân chín. Cứ hỏi lại khi chưa rõ, rồi mới chuyển sang bước sau.",
+        "en": "Cô Thoa shows how to seal the pastry and fry until the filling is cooked. Ask again if anything is unclear before moving to the next step."
+      },
+      "ingredients": [
+        {
+          "vi": "vỏ bánh bột mì",
+          "en": "wheat pastry wrappers"
+        },
+        {
+          "vi": "thịt xay",
+          "en": "ground meat"
+        },
+        {
+          "vi": "miến ngâm",
+          "en": "soaked glass noodles"
+        },
+        {
+          "vi": "rau ăn kèm",
+          "en": "side greens"
+        }
+      ],
+      "steps": [
+        {
+          "vi": "Làm chín nhân thịt với miến",
+          "en": "Cook the meat and glass noodle filling"
+        },
+        {
+          "vi": "Gấp vỏ quanh nhân và miết kín mép",
+          "en": "Fold wrappers around the filling and seal the edges"
+        },
+        {
+          "vi": "Rán vàng, để ráo và dùng với rau sạch",
+          "en": "Fry until golden, drain and serve with clean greens"
+        }
+      ]
+    },
+    {
+      "id": "mon30",
+      "title": {
+        "vi": "Món phố: Miến gà",
+        "en": "Street food: Chicken glass noodle soup"
+      },
+      "body": {
+        "vi": "Sợi miến trong đi cùng thịt gà và hành trong nước dùng nóng. Miến mềm dai, nước thơm và thịt gà làm bát có vị ngọt dịu. Tùy khẩu vị, khách có thể hỏi thêm về cách phục vụ trước khi chọn một phần.",
+        "en": "Translucent glass noodles accompany chicken and scallions in hot broth. Springy glass noodles, fragrant broth and chicken give the bowl a mild savory sweetness. Depending on their tastes, guests can ask how it is served before choosing a portion."
+      },
+      "zone": "K5",
+      "unlock": {
+        "how": "buy"
+      },
+      "name": {
+        "vi": "Miến gà",
+        "en": "Chicken glass noodle soup"
+      },
+      "seller": null,
+      "teacher": "n56_chi_duyen",
+      "mealTime": "trua",
+      "jobLink": "phu_bep",
+      "find": {
+        "vi": "Một hàng ăn gần Ga Hải Phòng có thể phục vụ miến gà buổi trưa. Hỏi quầy về phần còn trong ngày rồi tìm một góc nghỉ chân.",
+        "en": "A stall near Ga Hải Phòng may serve chicken glass noodles at lunch. Ask what is available that day, then find a place to take a break."
+      },
+      "taste": {
+        "vi": "Miến mềm dai, nước thơm và thịt gà làm bát có vị ngọt dịu. Một lần nếm giúp người mới hiểu món hơn.",
+        "en": "Springy glass noodles, fragrant broth and chicken give the bowl a mild savory sweetness. A taste helps newcomers get to know the dish."
+      },
+      "learn": {
+        "vi": "Chị Duyên dạy canh miến vừa mềm và giữ thịt gà chín kỹ. Tập từ tốn để nhìn ra thay đổi của nguyên liệu.",
+        "en": "Chị Duyên teaches softening noodles without overcooking and cooking chicken thoroughly. Practice patiently to notice how the ingredients change."
+      },
+      "ingredients": [
+        {
+          "vi": "miến khô",
+          "en": "dried glass noodles"
+        },
+        {
+          "vi": "thịt gà",
+          "en": "chicken meat"
+        },
+        {
+          "vi": "hành tươi",
+          "en": "fresh scallions"
+        },
+        {
+          "vi": "nước luộc gà",
+          "en": "chicken broth"
+        }
+      ],
+      "steps": [
+        {
+          "vi": "Nấu gà chín và giữ nước dùng",
+          "en": "Cook the chicken thoroughly and keep the broth"
+        },
+        {
+          "vi": "Ngâm rồi trụng miến cho mềm",
+          "en": "Soak and blanch the glass noodles until soft"
+        },
+        {
+          "vi": "Xếp gà, hành lên miến và chan nước",
+          "en": "Arrange chicken and scallions over the noodles and add broth"
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "count": 30,
+    "viChars": 19615,
+    "writtenBy": "G13d"
+  }
+}

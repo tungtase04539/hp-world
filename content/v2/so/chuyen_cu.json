@@ -1,0 +1,2195 @@
+{
+  "format": "hp.v2.interim.so/1",
+  "page": "chuyen_cu",
+  "entries": [
+    {
+      "id": "cc01",
+      "title": {
+        "vi": "Dấu xưa bên Nhà hát",
+        "en": "Old traces near the theater"
+      },
+      "body": {
+        "vi": "Theo truyền thuyết địa phương, nữ tướng Lê Chân có công khai mở vùng đất gắn với Hải Phòng ngày nay. Tượng đài Lê Chân và Đền Nghè là những nơi gắn với việc tưởng nhớ bà. Nhà hát lớn nằm ở khu trung tâm của thành phố. Truyền thuyết được kể là truyền thuyết, không thay cho hồ sơ lịch sử. Khi dẫn khách qua khu trung tâm, người kể có thể dừng lại ở khoảng sân công cộng và nói với giọng tôn trọng.",
+        "en": "In local legend, the female general Lê Chân helped establish the land associated with present-day Hải Phòng. The Lê Chân monument and Đền Nghè are places associated with remembering her. Nhà hát lớn stands in the city center. The legend is presented as legend, not as a substitute for historical records. A guide crossing the center can pause in a public space and speak respectfully."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "board"
+      },
+      "kind": "su",
+      "facts": [
+        {
+          "vi": "Theo truyền thuyết địa phương, nữ tướng Lê Chân có công khai mở vùng đất gắn với Hải Phòng ngày nay.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Tượng đài Lê Chân và Đền Nghè là những nơi gắn với việc tưởng nhớ bà.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Nhà hát lớn nằm ở khu trung tâm của thành phố.",
+          "certainty": "well_known"
+        }
+      ],
+      "guideFact": {
+        "vi": "Truyền thuyết về Lê Chân còn được nhắc ở những nơi tưởng nhớ bà.",
+        "en": "The legend of Lê Chân is still recalled at sites dedicated to her memory."
+      }
+    },
+    {
+      "id": "cc02",
+      "title": {
+        "vi": "Mùa hoa đỏ",
+        "en": "The season of red flowers"
+      },
+      "body": {
+        "vi": "Hoa phượng đỏ là một biểu tượng quen thuộc của Hải Phòng. Phượng thường nở vào mùa hè. Quán hoa nằm ở khu trung tâm thành phố. Màu hoa gợi một cách nhớ thành phố, không phải lời hẹn rằng cây sẽ nở đúng vào ngày người chơi tới. Một người dẫn đường có thể chỉ nói về sắc đỏ rồi nhường khách tự ngắm. Mỗi mùa đem tới một góc nhìn riêng.",
+        "en": "Red flamboyant blossoms are a familiar symbol of Hải Phòng. Flamboyant trees usually bloom in summer. Quán hoa stands in the city center. The flowers offer a way to remember the city, not a promise that the trees will bloom on the day a player visits. A guide can mention the red and let visitors look for themselves. Each season offers a different view."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "board"
+      },
+      "kind": "su",
+      "facts": [
+        {
+          "vi": "Hoa phượng đỏ là một biểu tượng quen thuộc của Hải Phòng.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Phượng thường nở vào mùa hè.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Quán hoa nằm ở khu trung tâm thành phố.",
+          "certainty": "well_known"
+        }
+      ],
+      "guideFact": {
+        "vi": "Sắc phượng đỏ là một cách nhiều người nhận ra Hải Phòng.",
+        "en": "Many people recognize Hải Phòng by the red of its flamboyant flowers."
+      }
+    },
+    {
+      "id": "cc03",
+      "title": {
+        "vi": "Dấu trang gấp vội",
+        "en": "The hastily folded bookmark"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một người đọc quên dấu trang trong cuốn sách đang xem ở sạp. Thay vì kẹp giấy vào đó, người bán gấp một mảnh bìa sạch thành góc nhỏ để giữ chỗ. Hôm sau người đọc trở lại, thấy góc bìa thì mỉm cười và để thêm vài mảnh cho những cuốn khác. Chuyện dừng ở việc giản dị ấy, dành khoảng trống cho người nghe tự hình dung phần còn lại.",
+        "en": "This is an imagined story, not an account of a real event. A reader forgets a bookmark in a book at a stall. Instead of clipping paper to it, the seller folds a clean scrap of card into a small corner marker. The reader returns the next day, smiles at the marker and leaves a few more for other books. The story ends with that simple act, leaving listeners room to imagine the rest."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n03_bac_truc"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n03_bac_truc",
+      "tellLine": {
+        "id": "so_cc03_tell",
+        "vi": "Cháu thấy góc bìa kia không? Có người gấp để giữ chỗ đọc đấy.",
+        "en": "See that folded corner? Someone made it to keep a reader’s place.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 4.1,
+        "speaker": "n03_bac_truc"
+      },
+      "guideFact": {
+        "vi": "Một chuyện bịa về dấu trang làm sạp sách thêm thân thuộc.",
+        "en": "An imagined bookmark story gives a bookstall a welcoming touch."
+      }
+    },
+    {
+      "id": "cc04",
+      "title": {
+        "vi": "Chiếc ô ở mái hiên",
+        "en": "The umbrella under the awning"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Sau cơn mưa, một chiếc ô còn nằm dưới mái hiên gần Nhà hát lớn. Người trông xe dựng ô sát tường và viết mẩu giấy báo đồ để quên, không ghi tên ai. Tới khi khách quay lại tìm, chiếc ô đã khô bớt và lối đi vẫn thông. Đây chỉ là một lát cắt bịa ra, không phải lời kể về một cư dân hay sự kiện cụ thể.",
+        "en": "This is an imagined story, not an account of a real event. After rain, an umbrella is left under an awning near Nhà hát lớn. A parking attendant props it against the wall and writes a lost-property note without naming anyone. By the time its owner returns, it has partly dried and the path remains clear. This is an invented glimpse, not an account of a particular resident or event."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n07_bac_toan"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n07_bac_toan",
+      "tellLine": {
+        "id": "so_cc04_tell",
+        "vi": "Chiếc ô cứ dựng gọn vào tường, rồi người quên sẽ dễ tìm.",
+        "en": "Keep the umbrella neatly against the wall; its owner can find it there.",
+        "voiceRole": "m_elder",
+        "emotion": "calm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7,
+        "speaker": "n07_bac_toan"
+      },
+      "guideFact": {
+        "vi": "Chuyện tưởng tượng về chiếc ô nhắc người nghe chừa lối đi.",
+        "en": "An imagined umbrella story reminds visitors to keep the path clear."
+      }
+    },
+    {
+      "id": "cc05",
+      "title": {
+        "vi": "Vòng xe nhường đường",
+        "en": "The ride that made room"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một người khách định nhờ xe dừng ngay trước lối sang đường để ngắm phố. Người đạp xe chỉ vào chỗ đỗ an toàn ở phía trước, rồi cả hai đi bộ trở lại. Nhờ dừng đúng chỗ, họ có thời gian ngắm hàng cây mà không chắn người qua lại. Không cần một kết thúc lớn; cách những người xa lạ nhường nhau đã làm ngày thường dễ chịu hơn.",
+        "en": "This is an imagined story, not an account of a real event. A passenger asks a cycle rickshaw to stop at a crossing to look at the street. The driver points to a safe stopping place ahead, and they walk back together. Stopping properly gives them time to see the trees without blocking anyone. There is no need for a grand ending; the strangers’ consideration makes an ordinary day gentler."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n10_bac_tu"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n10_bac_tu",
+      "tellLine": {
+        "id": "so_cc05_tell",
+        "vi": "Ngắm phố thì ngắm, cháu nhớ để đường cho người khác đi.",
+        "en": "Enjoy the street, but leave room for other people to pass.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7,
+        "speaker": "n10_bac_tu"
+      },
+      "guideFact": {
+        "vi": "Một chuyến xe tưởng tượng chọn chỗ dừng an toàn để ngắm phố.",
+        "en": "An imagined ride chooses a safe stopping place to view the street."
+      }
+    },
+    {
+      "id": "cc06",
+      "title": {
+        "vi": "Bó hoa chờ nắng",
+        "en": "Flowers waiting for sun"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một người mua muốn chọn hoa nhưng chưa biết mang về bằng cách nào. Người bán gói gốc thật gọn và chừa chỗ để cầm không ép cánh. Người mua đi được vài bước lại quay về cảm ơn vì bó hoa vẫn còn nguyên dáng giữa dòng người. Một việc rất nhỏ cũng đủ thành chuyện để kể, miễn là không nhầm tưởng nó đã thực sự xảy ra.",
+        "en": "This is an imagined story, not an account of a real event. A customer wants flowers but is unsure how to carry them home. The seller wraps the stems neatly and leaves a grip that will not crush the petals. A few steps later, the customer returns to thank the seller: the flowers kept their shape in the crowd. A small act can become a story, as long as no one mistakes it for something that really happened."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n02_chi_thao"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n02_chi_thao",
+      "tellLine": {
+        "id": "so_cc06_tell",
+        "vi": "Em cầm phần gốc nhá, để cánh hoa có chỗ thở.",
+        "en": "Hold the stems so the petals have room to breathe.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9,
+        "speaker": "n02_chi_thao"
+      },
+      "guideFact": {
+        "vi": "Chuyện bó hoa được tưởng tượng từ một lần gói hàng cẩn thận.",
+        "en": "An imagined flower bundle begins with careful wrapping."
+      }
+    },
+    {
+      "id": "cc07",
+      "title": {
+        "vi": "Ghế trống cạnh bát nóng",
+        "en": "An empty stool beside a hot bowl"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một buổi sáng, khách đến cùng lúc và chỉ còn chiếc ghế nhỏ cạnh bàn. Người đang ăn nhích vào, lấy khăn lau phần mặt bàn còn trống rồi mời người đến sau ngồi. Họ không quen nhau, chỉ cùng chờ bát nóng nguội bớt trước khi ăn. Mẩu chuyện không ghi lại danh tính ai, chỉ giữ một khoảnh khắc tưởng tượng của khu phố.",
+        "en": "This is an imagined story, not an account of a real event. One morning several diners arrive together, leaving just a small stool by the table. A diner moves over, wipes the empty space and invites the newcomer to sit. They do not know each other; both simply wait for their hot bowls to cool a little. The tale records no one’s identity, only an imagined neighborhood moment."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n05_co_ba"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n05_co_ba",
+      "tellLine": {
+        "id": "so_cc07_tell",
+        "vi": "Bát còn nóng, em cứ ngồi xuống rồi ăn thong thả.",
+        "en": "The bowl is hot. Sit down and take your time.",
+        "voiceRole": "f_middle",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2,
+        "speaker": "n05_co_ba"
+      },
+      "guideFact": {
+        "vi": "Một chỗ ngồi được chia sẻ là chuyện bịa nhỏ của khu trung tâm.",
+        "en": "A shared seat is a small imagined tale from the center."
+      }
+    },
+    {
+      "id": "cc08",
+      "title": {
+        "vi": "Tờ chỉ đường không tên",
+        "en": "The unsigned directions"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Có người mới đứng giữa hai lối rẽ, tay cầm tờ giấy chưa biết đọc từ đâu. Một người qua đường chỉ lại tên điểm hẹn, rồi vẽ mũi tên trên mặt sau tờ giấy. Cả hai kiểm tra biển phố trước khi chia tay, chẳng ai cần viết tên mình lên đó. Câu chuyện dành cho người đi phố một lời nhắc nhẹ, không ghi nhận một sự kiện có thật.",
+        "en": "This is an imagined story, not an account of a real event. A newcomer stands between two turns with a note they cannot yet make sense of. A passerby points out the meeting place and draws an arrow on the back. They check the street sign together before parting, with no need to write either name. The story offers walkers a gentle reminder; it does not document a real event."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n01_linh"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n01_linh",
+      "tellLine": {
+        "id": "so_cc08_tell",
+        "vi": "Mình xem lại tên phố trước đã, khỏi đi vòng bạn nhỉ.",
+        "en": "Let’s check the street name first, so we don’t take the long way around.",
+        "voiceRole": "f_young",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5,
+        "speaker": "n01_linh"
+      },
+      "guideFact": {
+        "vi": "Chuyện hư cấu về tờ giấy nhắc cách chỉ đường rõ ràng.",
+        "en": "An imagined note illustrates the value of clear directions."
+      }
+    },
+    {
+      "id": "cc09",
+      "title": {
+        "vi": "Dãy phố nhiều lớp",
+        "en": "A street of many layers"
+      },
+      "body": {
+        "vi": "Một số công trình trung tâm Hải Phòng mang dấu ấn kiến trúc thời Pháp. Khu phố cổ có Bưu điện và Bảo tàng. Những công trình trong khu vẫn phục vụ các mục đích khác nhau. Dạo phố không cần đoán tuổi của từng ngôi nhà hay gán cho nó một câu chuyện chưa kiểm chứng. Nhìn từ đường công cộng, người dẫn có thể mời khách so sánh các đường mái và nhịp cửa.",
+        "en": "Some buildings in central Hải Phòng bear traces of French-period architecture. The old quarter includes the post office and the museum. Buildings in the area still serve different purposes. A walk need not guess each building’s age or invent an unverified history. From the public street, a guide can invite visitors to compare rooflines and the rhythm of openings."
+      },
+      "zone": "K2",
+      "unlock": {
+        "how": "board"
+      },
+      "kind": "su",
+      "facts": [
+        {
+          "vi": "Một số công trình trung tâm Hải Phòng mang dấu ấn kiến trúc thời Pháp.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Khu phố cổ có Bưu điện và Bảo tàng.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Những công trình trong khu vẫn phục vụ các mục đích khác nhau.",
+          "certainty": "well_known"
+        }
+      ],
+      "guideFact": {
+        "vi": "Phố trung tâm giữ những công trình mang dấu ấn của nhiều thời kỳ.",
+        "en": "The central streets retain buildings marked by different periods."
+      }
+    },
+    {
+      "id": "cc10",
+      "title": {
+        "vi": "Đường đi của lá thư",
+        "en": "The journey of a letter"
+      },
+      "body": {
+        "vi": "Bưu điện phục vụ việc gửi và nhận thư, bưu phẩm. Địa chỉ trên phong bì giúp phân biệt nơi thư cần đến. Bưu điện trung tâm Hải Phòng nằm trong khu phố cổ. Một bì thư nhỏ có thể gợi người đi phố nghĩ về đường đi của tin nhắn giữa người gửi và người nhận. Đó là suy ngẫm về việc liên lạc, không phải nội dung của một lá thư riêng.",
+        "en": "A post office serves people sending and receiving letters and parcels. An address on an envelope helps identify where a letter should go. Hải Phòng’s central post office is in the old quarter. A small envelope can invite a walker to think about how messages travel from sender to recipient. This is a reflection on communication, not the content of anyone’s private letter."
+      },
+      "zone": "K2",
+      "unlock": {
+        "how": "board"
+      },
+      "kind": "su",
+      "facts": [
+        {
+          "vi": "Bưu điện phục vụ việc gửi và nhận thư, bưu phẩm.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Địa chỉ trên phong bì giúp phân biệt nơi thư cần đến.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Bưu điện trung tâm Hải Phòng nằm trong khu phố cổ.",
+          "certainty": "well_known"
+        }
+      ],
+      "guideFact": {
+        "vi": "Ở Bưu điện, người gửi và người nhận gặp nhau qua những địa chỉ.",
+        "en": "At the post office, senders and recipients meet through their addresses."
+      }
+    },
+    {
+      "id": "cc11",
+      "title": {
+        "vi": "Phong bì để trống",
+        "en": "The blank envelope"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một khách định gửi thư nhưng để trống phần địa chỉ vì sợ viết sai. Người đứng quầy đưa lại bút và nhường khách một góc bàn để kiểm tra từng dòng. Chỉ khi thông tin đã đầy đủ, phong bì mới được nhận, còn nội dung thư vẫn là chuyện riêng. Chuyện dừng ở việc giản dị ấy, dành khoảng trống cho người nghe tự hình dung phần còn lại.",
+        "en": "This is an imagined story, not an account of a real event. A customer wants to send a letter but leaves the address blank for fear of mistakes. The clerk offers a pen and a corner of the counter to check each line. The envelope is accepted only once the details are complete; its contents remain private. The story ends with that simple act, leaving listeners room to imagine the rest."
+      },
+      "zone": "K2",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n11_bac_nghiem"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n11_bac_nghiem",
+      "tellLine": {
+        "id": "so_cc11_tell",
+        "vi": "Em kiểm tra địa chỉ một lượt nhé, thư riêng cứ để kín.",
+        "en": "Check the address once; keep the letter itself private.",
+        "voiceRole": "m_middle",
+        "emotion": "calm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6,
+        "speaker": "n11_bac_nghiem"
+      },
+      "guideFact": {
+        "vi": "Một chuyện bịa ở Bưu điện nhắc sự cẩn thận với địa chỉ.",
+        "en": "An imagined post office tale is about checking an address carefully."
+      }
+    },
+    {
+      "id": "cc12",
+      "title": {
+        "vi": "Chiếc kim đứng yên",
+        "en": "The motionless hand"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một chiếc đồng hồ bàn ngừng chạy đúng lúc người chủ đang chuẩn bị ra ngoài. Người thợ xin xem, đặt nó trên miếng vải và giải thích cần kiểm tra trước khi kết luận. Khách đồng ý quay lại sau, không ai phải đoán hỏng hóc chỉ bằng một cái nhìn. Đây chỉ là một lát cắt bịa ra, không phải lời kể về một cư dân hay sự kiện cụ thể.",
+        "en": "This is an imagined story, not an account of a real event. A table clock stops just as its owner is preparing to go out. The repairer places it on a cloth and explains that it needs checking before any conclusion. The customer agrees to return later; no one has to diagnose it at a glance. This is an invented glimpse, not an account of a particular resident or event."
+      },
+      "zone": "K2",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n15_ong_son"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n15_ong_son",
+      "tellLine": {
+        "id": "so_cc12_tell",
+        "vi": "Đồng hồ đứng rồi thì để bác xem kỹ đã, cháu ạ.",
+        "en": "If the clock has stopped, let me examine it carefully first.",
+        "voiceRole": "m_elder",
+        "emotion": "calm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1,
+        "speaker": "n15_ong_son"
+      },
+      "guideFact": {
+        "vi": "Người thợ trong chuyện tưởng tượng chọn kiểm tra trước khi đoán.",
+        "en": "The repairer in this imagined story examines before guessing."
+      }
+    },
+    {
+      "id": "cc13",
+      "title": {
+        "vi": "Bóng mái qua ô cửa",
+        "en": "A roofline through an opening"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một nhóm khách mải nhìn bản đồ nên đi qua một dãy nhà mà không ngẩng lên. Người dẫn đề nghị cả nhóm dừng ở khoảng vỉa hè rộng, nhìn những đường mái rồi nói điều mình nhận ra. Họ tiếp tục đi khi đã chừa đủ chỗ cho người khác qua. Không cần một kết thúc lớn; cách những người xa lạ nhường nhau đã làm ngày thường dễ chịu hơn.",
+        "en": "This is an imagined story, not an account of a real event. A group is so absorbed in a map that they pass a row of buildings without looking up. Their guide suggests pausing on a wide stretch of sidewalk to notice the rooflines and share what they see. They continue after leaving room for other pedestrians. There is no need for a grand ending; the strangers’ consideration makes an ordinary day gentler."
+      },
+      "zone": "K2",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n14_co_dieu"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n14_co_dieu",
+      "tellLine": {
+        "id": "so_cc13_tell",
+        "vi": "Em ngẩng nhìn mái một chút, rồi mình đi tiếp nhé.",
+        "en": "Look up at the roofline for a moment, then we’ll continue.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3,
+        "speaker": "n14_co_dieu"
+      },
+      "guideFact": {
+        "vi": "Một đoàn khách tưởng tượng học cách nhìn phố mà không chắn đường.",
+        "en": "An imagined group learns to observe the street without blocking it."
+      }
+    },
+    {
+      "id": "cc14",
+      "title": {
+        "vi": "Khung cửa mở hé",
+        "en": "The partly open window"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một người xem nhà để ý chiếc cửa sổ mở hơi khó. Người giới thiệu không vội che đi mà thử chốt cửa, ghi lại chỗ cần sửa và hẹn người thợ xem. Vị khách có thêm thời gian ngắm ánh sáng trong phòng trước khi quyết định có quay lại hay không. Một việc rất nhỏ cũng đủ thành chuyện để kể, miễn là không nhầm tưởng nó đã thực sự xảy ra.",
+        "en": "This is an imagined story, not an account of a real event. Someone viewing an apartment notices a window that is difficult to open. Rather than hiding the problem, the host checks the latch, notes the repair and arranges for a craftsperson to inspect it. The visitor has time to enjoy the light before deciding whether to return. A small act can become a story, as long as no one mistakes it for something that really happened."
+      },
+      "zone": "K2",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n20_ba_quynh"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n20_ba_quynh",
+      "tellLine": {
+        "id": "so_cc14_tell",
+        "vi": "Cửa hơi kẹt thì cứ nói, cháu ạ; mình xem lại chốt.",
+        "en": "If the window sticks, say so; we’ll check the latch.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3,
+        "speaker": "n20_ba_quynh"
+      },
+      "guideFact": {
+        "vi": "Chuyện tưởng tượng về cửa sổ đề cao việc nói rõ điều cần sửa.",
+        "en": "An imagined window story values being clear about a needed repair."
+      }
+    },
+    {
+      "id": "cc15",
+      "title": {
+        "vi": "Bàn sát cửa sổ",
+        "en": "The window table"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một khách cần ngồi đọc giấy tờ nhưng bàn gần cửa sổ đã có người. Chủ quán hỏi người ngồi trước có muốn chuyển sang bàn thoáng hơn không; họ đồng ý sau khi uống xong. Người khách mới chờ và cuối cùng có đủ ánh sáng để đọc mà không làm phiền ai. Mẩu chuyện không ghi lại danh tính ai, chỉ giữ một khoảnh khắc tưởng tượng của khu phố.",
+        "en": "This is an imagined story, not an account of a real event. A customer needs to read papers, but the window table is occupied. The shopkeeper asks the first guest whether they would like a roomier table; they agree after finishing their drink. The newcomer waits and finally has enough light to read without disturbing anyone. The tale records no one’s identity, only an imagined neighborhood moment."
+      },
+      "zone": "K2",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n12_chi_hong"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n12_chi_hong",
+      "tellLine": {
+        "id": "so_cc15_tell",
+        "vi": "Em chờ bàn ấy một chút nhé, khách đang uống dở.",
+        "en": "Give that table a moment; the guest is still finishing their drink.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1,
+        "speaker": "n12_chi_hong"
+      },
+      "guideFact": {
+        "vi": "Một chiếc bàn trong chuyện bịa được nhường bằng lời hỏi lịch sự.",
+        "en": "A table changes hands politely in this imagined café story."
+      }
+    },
+    {
+      "id": "cc16",
+      "title": {
+        "vi": "Chỗ rẽ có biển",
+        "en": "The sign at the turn"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một người đi xe hỏi đường khi đang định rẽ vội. Người được hỏi ra hiệu tìm chỗ dừng an toàn, sau đó cùng đọc biển phố và chỉ hướng bằng lời ngắn gọn. Người đi xe cất điện thoại, đội lại mũ rồi mới tiếp tục hành trình. Câu chuyện dành cho người đi phố một lời nhắc nhẹ, không ghi nhận một sự kiện có thật.",
+        "en": "This is an imagined story, not an account of a real event. A rider asks for directions just as they are about to turn hurriedly. The person asked signals them to stop safely, then reads the street sign with them and gives brief directions. The rider puts the phone away and adjusts their helmet before setting off. The story offers walkers a gentle reminder; it does not document a real event."
+      },
+      "zone": "K2",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n18_chu_tam"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n18_chu_tam",
+      "tellLine": {
+        "id": "so_cc16_tell",
+        "vi": "Dừng chỗ an toàn đã em, rồi chú chỉ đường cho.",
+        "en": "Stop somewhere safe first, and I’ll show you the way.",
+        "voiceRole": "m_middle",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1,
+        "speaker": "n18_chu_tam"
+      },
+      "guideFact": {
+        "vi": "Chuyện chỉ đường tưởng tượng bắt đầu bằng một chỗ dừng an toàn.",
+        "en": "An imagined directions story begins with a safe place to stop."
+      }
+    },
+    {
+      "id": "cc17",
+      "title": {
+        "vi": "Dòng Tam Bạc và chợ",
+        "en": "The Tam Bạc and its market"
+      },
+      "body": {
+        "vi": "Sông Tam Bạc gắn với đời sống và giao thương của Hải Phòng. Chợ Sắt là một địa danh chợ quen thuộc của thành phố. Hồ Tam Bạc nằm trong khu trung tâm. Ba cái tên giúp người mới lần theo một khoảng phố có mặt nước và chợ. Chúng không bắt buộc phải gộp thành một câu chuyện về ngày tháng hay một chuyến hàng cụ thể.",
+        "en": "The Tam Bạc River is connected with daily life and trade in Hải Phòng. Chợ Sắt is a familiar market landmark in the city. Tam Bạc Lake lies in the central area. The three names help newcomers trace an area of water and commerce. They need not be turned into a story about a particular date or shipment."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "board"
+      },
+      "kind": "su",
+      "facts": [
+        {
+          "vi": "Sông Tam Bạc gắn với đời sống và giao thương của Hải Phòng.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Chợ Sắt là một địa danh chợ quen thuộc của thành phố.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Hồ Tam Bạc nằm trong khu trung tâm.",
+          "certainty": "well_known"
+        }
+      ],
+      "guideFact": {
+        "vi": "Khu Tam Bạc có dòng sông, mặt hồ và Chợ Sắt gần nhịp phố.",
+        "en": "The Tam Bạc area brings river, lake and Chợ Sắt into the rhythm of the streets."
+      }
+    },
+    {
+      "id": "cc18",
+      "title": {
+        "vi": "Một buổi đi chợ",
+        "en": "A trip to market"
+      },
+      "body": {
+        "vi": "Chợ là nơi người mua và người bán gặp nhau để trao đổi hàng hóa. Chợ Sắt là tên một khu chợ ở Hải Phòng. Hàng thực phẩm và hàng dùng hằng ngày là những loại hàng thường thấy ở chợ. Khi giới thiệu chợ, người kể nên nói vừa đủ rồi tránh cản lối chuyển hàng. Trang này không khẳng định từng sạp hay mặt hàng sẽ có mặt vào mọi lúc.",
+        "en": "A market is a place where buyers and sellers meet to exchange goods. Chợ Sắt is the name of a market in Hải Phòng. Food and everyday goods are common categories of market wares. When introducing a market, a guide can keep the account short and avoid blocking deliveries. This entry does not claim that a particular stall or item is always present."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "board"
+      },
+      "kind": "su",
+      "facts": [
+        {
+          "vi": "Chợ là nơi người mua và người bán gặp nhau để trao đổi hàng hóa.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Chợ Sắt là tên một khu chợ ở Hải Phòng.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Hàng thực phẩm và hàng dùng hằng ngày là những loại hàng thường thấy ở chợ.",
+          "certainty": "well_known"
+        }
+      ],
+      "guideFact": {
+        "vi": "Chợ Sắt gợi câu chuyện trao đổi và sinh hoạt thường ngày.",
+        "en": "Chợ Sắt evokes everyday trade and neighborhood life."
+      }
+    },
+    {
+      "id": "cc19",
+      "title": {
+        "vi": "Tấm lót cốc ven hồ",
+        "en": "The lakeside coaster"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một khách đặt cốc trà xuống bàn ướt sau cơn mưa. Người bán xé tấm bìa sạch làm miếng lót, còn khách lấy khăn giấy lau phần nước gần mép bàn. Từ đó, buổi ngồi nhìn hồ trở nên thoải mái hơn cho cả người đến sau. Chuyện dừng ở việc giản dị ấy, dành khoảng trống cho người nghe tự hình dung phần còn lại.",
+        "en": "This is an imagined story, not an account of a real event. A customer sets a glass of tea on a rain-wet table. The seller tears a clean piece of card into a coaster, and the guest wipes the water near the edge. The lakeside seat becomes more comfortable for whoever comes next. The story ends with that simple act, leaving listeners room to imagine the rest."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n21_chi_yen"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n21_chi_yen",
+      "tellLine": {
+        "id": "so_cc19_tell",
+        "vi": "Em đặt cốc lên đây, mép bàn vừa dính nước mưa.",
+        "en": "Put your glass here; the edge of the table is wet from rain.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1,
+        "speaker": "n21_chi_yen"
+      },
+      "guideFact": {
+        "vi": "Chuyện tưởng tượng ven hồ bắt đầu từ một miếng lót cốc.",
+        "en": "A lakeside fiction begins with a simple coaster."
+      }
+    },
+    {
+      "id": "cc20",
+      "title": {
+        "vi": "Đoạn dây được cuộn",
+        "en": "The line wound up"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một người mới câu kéo cần lên rồi định bỏ đoạn dây rối lại bên bờ. Người ngồi gần đưa tay chỉ chiếc túi đựng đồ và chờ họ cuộn dây vào. Hai người thu dọn xong mới rời chỗ, không để sợi dây mắc vào lối đi. Đây chỉ là một lát cắt bịa ra, không phải lời kể về một cư dân hay sự kiện cụ thể.",
+        "en": "This is an imagined story, not an account of a real event. A new angler lifts a rod and is about to leave tangled line on the bank. Someone nearby points to a gear bag and waits while the line is wound up. They tidy the spot before leaving, with no loose line across the path. This is an invented glimpse, not an account of a particular resident or event."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n22_chu_loc"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n22_chu_loc",
+      "tellLine": {
+        "id": "so_cc20_tell",
+        "vi": "Cuộn dây lại đã, đừng để vướng chân người đi.",
+        "en": "Wind the line up first; don’t leave it where people walk.",
+        "voiceRole": "m_middle",
+        "emotion": "calm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3,
+        "speaker": "n22_chu_loc"
+      },
+      "guideFact": {
+        "vi": "Một người câu trong chuyện bịa thu dây trước khi rời bờ.",
+        "en": "In this imagined tale, an angler winds up the line before leaving."
+      }
+    },
+    {
+      "id": "cc21",
+      "title": {
+        "vi": "Bánh xe bên chợ",
+        "en": "The wheel by the market"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một xe đẩy dừng ở lối chợ, bánh trước hơi lệch khiến mặt hàng nghiêng. Người bán chuyển đồ xuống chỗ gọn rồi nhờ kiểm tra bánh, không cố đẩy qua đám đông. Khi xe đứng vững, họ mới xếp lại hàng và nhường đường cho khách. Không cần một kết thúc lớn; cách những người xa lạ nhường nhau đã làm ngày thường dễ chịu hơn.",
+        "en": "This is an imagined story, not an account of a real event. A cart stops at the market approach with its front wheel askew and its goods tilting. The seller moves the items aside and asks for the wheel to be checked rather than pushing through the crowd. Once the cart is stable, the goods are put back and the path is cleared. There is no need for a grand ending; the strangers’ consideration makes an ordinary day gentler."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n23_co_thoa"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n23_co_thoa",
+      "tellLine": {
+        "id": "so_cc21_tell",
+        "vi": "Để hàng xuống đã em, bánh xe lệch thì đừng cố đẩy.",
+        "en": "Set the goods down first; don’t force a cart with a crooked wheel.",
+        "voiceRole": "f_middle",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3,
+        "speaker": "n23_co_thoa"
+      },
+      "guideFact": {
+        "vi": "Chuyện xe đẩy hư cấu chọn sửa bánh trước khi đi tiếp.",
+        "en": "A fictional cart story puts checking the wheel before moving on."
+      }
+    },
+    {
+      "id": "cc22",
+      "title": {
+        "vi": "Túi hàng khô",
+        "en": "The dry-goods bag"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một khách muốn gói hàng khô vào túi vừa bị ướt mưa. Người bán đề nghị đổi túi sạch và xếp riêng phần dễ vụn ở phía trên. Khách chờ thêm một lát rồi xách túi về, mấy món bên trong không bị đè lẫn vào nhau. Một việc rất nhỏ cũng đủ thành chuyện để kể, miễn là không nhầm tưởng nó đã thực sự xảy ra.",
+        "en": "This is an imagined story, not an account of a real event. A customer wants dry goods packed in a bag that has just been wet by rain. The seller suggests a clean bag and places fragile pieces separately on top. The customer waits a moment, then carries everything home without the items crushing one another. A small act can become a story, as long as no one mistakes it for something that really happened."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n24_co_ngan"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n24_co_ngan",
+      "tellLine": {
+        "id": "so_cc22_tell",
+        "vi": "Túi ướt rồi, để cô đổi túi sạch cho em.",
+        "en": "That bag is wet; let me find a clean one for you.",
+        "voiceRole": "f_middle",
+        "emotion": "firm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6,
+        "speaker": "n24_co_ngan"
+      },
+      "guideFact": {
+        "vi": "Ở sạp hàng trong chuyện bịa, túi sạch giữ đồ khô ráo.",
+        "en": "At an imagined stall, a clean bag keeps dry goods dry."
+      }
+    },
+    {
+      "id": "cc23",
+      "title": {
+        "vi": "Rổ cá không chồng",
+        "en": "The fish baskets kept apart"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một người phụ sạp định chồng hai chiếc rổ còn đầy để dọn lối. Bạn đứng gần bảo đặt chúng cạnh nhau ở chỗ được phép, rồi cùng lau nước rơi trên nền. Khi đường đi ráo và rổ đã chắc, cả hai tiếp tục việc dọn hàng. Mẩu chuyện không ghi lại danh tính ai, chỉ giữ một khoảnh khắc tưởng tượng của khu phố.",
+        "en": "This is an imagined story, not an account of a real event. A stall helper is about to stack two full baskets to clear the way. A friend suggests placing them side by side where allowed, and they wipe water from the floor together. Once the path is dry and the baskets are stable, they return to setting up. The tale records no one’s identity, only an imagined neighborhood moment."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n25_bao"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n25_bao",
+      "tellLine": {
+        "id": "so_cc23_tell",
+        "vi": "Đặt rổ cạnh nhau nhé, mình lau chỗ nước này trước.",
+        "en": "Set the baskets side by side; let’s wipe this water first.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3,
+        "speaker": "n25_bao"
+      },
+      "guideFact": {
+        "vi": "Chuyện sạp cá tưởng tượng nhắc giữ nền chợ khô ráo.",
+        "en": "An imagined fish-stall story keeps the market floor dry."
+      }
+    },
+    {
+      "id": "cc24",
+      "title": {
+        "vi": "Nước cờ chờ bạn",
+        "en": "A move waiting for a friend"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Hai người đang đánh cờ thì một người nhớ phải về lấy đồ. Người còn lại đặt tờ giấy nhỏ cạnh bàn để ghi bên nào sắp đi, rồi úp hộp quân cho gọn. Khi bạn trở lại, họ tìm lại thế cờ và tiếp tục chỉ để vui cùng nhau. Câu chuyện dành cho người đi phố một lời nhắc nhẹ, không ghi nhận một sự kiện có thật.",
+        "en": "This is an imagined story, not an account of a real event. Two people are playing a board game when one remembers an errand. The other leaves a small note showing whose turn comes next and closes the piece box neatly. When the friend returns, they restore the position and continue just for fun. The story offers walkers a gentle reminder; it does not document a real event."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n29_ong_mui"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n29_ong_mui",
+      "tellLine": {
+        "id": "so_cc24_tell",
+        "vi": "Cháu ghi giúp lượt đi, kẻo lát nữa bác lại nhớ nhầm.",
+        "en": "Note whose turn it is, would you? I might remember it wrong later.",
+        "voiceRole": "m_elder",
+        "emotion": "teasing",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5,
+        "speaker": "n29_ong_mui"
+      },
+      "guideFact": {
+        "vi": "Một ván cờ tưởng tượng được nối lại nhờ mẩu giấy ghi lượt.",
+        "en": "An imagined board game resumes thanks to a note about the next turn."
+      }
+    },
+    {
+      "id": "cc25",
+      "title": {
+        "vi": "Sông Cấm và bến",
+        "en": "The Cấm River and its landing"
+      },
+      "body": {
+        "vi": "Sông Cấm chảy qua khu vực Hải Phòng và gắn với hoạt động cảng. Bến Bính là một khu bến ở Hải Phòng. Cầu Bính bắc qua sông Cấm. Từ nơi công cộng, một người kể có thể chỉ mặt nước, bến và cầu như những dấu giúp định hướng. Việc quan sát cần nhường chỗ cho giao thông và người làm việc trên bến. Không cần đi sát mép nước.",
+        "en": "The Cấm River runs through the Hải Phòng area and is connected with port activity. Bính is a landing area in Hải Phòng. Bính Bridge crosses the Cấm River. From a public place, a guide can point to the water, landing and bridge as landmarks. Looking around must leave room for traffic and people working at the landing. There is no need to approach the water’s edge."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "board"
+      },
+      "kind": "su",
+      "facts": [
+        {
+          "vi": "Sông Cấm chảy qua khu vực Hải Phòng và gắn với hoạt động cảng.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Bến Bính là một khu bến ở Hải Phòng.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Cầu Bính bắc qua sông Cấm.",
+          "certainty": "well_known"
+        }
+      ],
+      "guideFact": {
+        "vi": "Bến Bính và cầu Bính cùng gắn với dòng sông Cấm.",
+        "en": "Bính landing and Bính Bridge are both connected to the Cấm River."
+      }
+    },
+    {
+      "id": "cc26",
+      "title": {
+        "vi": "Qua sông an toàn",
+        "en": "Crossing the river safely"
+      },
+      "body": {
+        "vi": "Bến đò là nơi hành khách lên xuống phương tiện đường thủy. Sông Cấm có cầu bắc qua và có các khu bến. Hành khách cần làm theo hướng dẫn của người vận hành phương tiện. Câu chuyện đi qua sông cũng là câu chuyện chờ đúng chỗ và giữ lối lên xuống thông thoáng. Sổ không đưa ra lịch chạy hay hứa một chuyến đò cụ thể.",
+        "en": "A ferry landing is where passengers board and leave water transport. The Cấm River has bridges and landing areas. Passengers need to follow the vessel operator’s instructions. Crossing a river also means waiting in the right place and keeping boarding routes clear. The journal gives no timetable and promises no particular ferry trip."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "board"
+      },
+      "kind": "su",
+      "facts": [
+        {
+          "vi": "Bến đò là nơi hành khách lên xuống phương tiện đường thủy.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Sông Cấm có cầu bắc qua và có các khu bến.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Hành khách cần làm theo hướng dẫn của người vận hành phương tiện.",
+          "certainty": "well_known"
+        }
+      ],
+      "guideFact": {
+        "vi": "Đi qua bến, hãy để ý lối chờ và hướng dẫn của người phụ trách.",
+        "en": "At a landing, look for the waiting area and the operator’s instructions."
+      }
+    },
+    {
+      "id": "cc27",
+      "title": {
+        "vi": "Áo phao vừa tay",
+        "en": "A life jacket within reach"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một khách xuống bến vội vàng, định bước lên đò trước khi nghe hướng dẫn. Người phụ trách mời khách dừng ở chỗ chờ, chỉ cách mặc áo phao rồi mới sắp lối lên. Chuyến qua sông bắt đầu khi mọi người đã ngồi ổn và nghe rõ lời dặn. Chuyện dừng ở việc giản dị ấy, dành khoảng trống cho người nghe tự hình dung phần còn lại.",
+        "en": "This is an imagined story, not an account of a real event. A passenger hurries to the landing and is about to board before hearing instructions. The operator asks them to wait, shows how to put on a life jacket and then organizes boarding. The crossing begins once everyone is seated and has heard the guidance. The story ends with that simple act, leaving listeners room to imagine the rest."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n31_bac_hai"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n31_bac_hai",
+      "tellLine": {
+        "id": "so_cc27_tell",
+        "vi": "Cháu đợi ở đây, mặc áo phao xong rồi hãy lên đò.",
+        "en": "Wait here and put on a life jacket before boarding.",
+        "voiceRole": "m_elder",
+        "emotion": "firm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2,
+        "speaker": "n31_bac_hai"
+      },
+      "guideFact": {
+        "vi": "Một chuyến đò tưởng tượng bắt đầu bằng việc mặc áo phao.",
+        "en": "An imagined ferry trip starts with putting on a life jacket."
+      }
+    },
+    {
+      "id": "cc28",
+      "title": {
+        "vi": "Mắt lưới lệch",
+        "en": "The uneven mesh"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một người tập vá lưới kéo sợi quá chặt làm mắt lưới bên cạnh bị dúm. Người ngồi cùng gỡ nút, đặt phần lưới lên mặt phẳng và chỉ cách kéo đều tay. Sau vài lần thử, người học tự nhận ra chỗ lệch trước khi buộc lại. Đây chỉ là một lát cắt bịa ra, không phải lời kể về một cư dân hay sự kiện cụ thể.",
+        "en": "This is an imagined story, not an account of a real event. A learner pulls a net repair too tight and bunches the neighboring mesh. A companion undoes the knot, lays the net flat and shows how to pull evenly. After some practice, the learner notices the uneven part before tying it again. This is an invented glimpse, not an account of a particular resident or event."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n33_co_hoa"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n33_co_hoa",
+      "tellLine": {
+        "id": "so_cc28_tell",
+        "vi": "Em nới sợi này ra, mắt lưới bên cạnh đang bị dúm.",
+        "en": "Loosen this strand; it is bunching the mesh beside it.",
+        "voiceRole": "f_middle",
+        "emotion": "calm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3,
+        "speaker": "n33_co_hoa"
+      },
+      "guideFact": {
+        "vi": "Chuyện vá lưới hư cấu chú ý đến một nút buộc vừa tay.",
+        "en": "An imagined net-mending story pays attention to a comfortably tied knot."
+      }
+    },
+    {
+      "id": "cc29",
+      "title": {
+        "vi": "Chỗ đặt cặp lồng",
+        "en": "A place for the lunch carrier"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một người đến ăn cơm mang theo cặp lồng nhưng không tìm được chỗ đặt sạch. Người bán chỉ chiếc bàn trống và lau lại trước khi múc thức ăn. Khách đậy nắp cẩn thận rồi ngồi nghỉ một lát, để lối bến dành cho người qua. Không cần một kết thúc lớn; cách những người xa lạ nhường nhau đã làm ngày thường dễ chịu hơn.",
+        "en": "This is an imagined story, not an account of a real event. A diner arrives with a lunch carrier but cannot find a clean place to set it down. The seller points to an empty table and wipes it before serving. The guest closes the lid carefully and rests awhile, leaving the landing path clear. There is no need for a grand ending; the strangers’ consideration makes an ordinary day gentler."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n35_ba_lieu"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n35_ba_lieu",
+      "tellLine": {
+        "id": "so_cc29_tell",
+        "vi": "Đặt cặp lồng lên bàn này đi cháu, bà vừa lau sạch.",
+        "en": "Put the carrier on this table; I’ve just wiped it clean.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3,
+        "speaker": "n35_ba_lieu"
+      },
+      "guideFact": {
+        "vi": "Một bàn cơm bến tưởng tượng bắt đầu bằng chỗ đặt cặp lồng sạch.",
+        "en": "An imagined landing meal begins with a clean place for a carrier."
+      }
+    },
+    {
+      "id": "cc30",
+      "title": {
+        "vi": "Miếng gỗ chờ khô",
+        "en": "The plank left to dry"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một người tập sửa thuyền muốn lắp ngay tấm gỗ vừa được làm sạch. Người thợ nhờ đặt tấm gỗ ở chỗ phù hợp để kiểm tra và chờ khô, đồng thời dọn dụng cụ khỏi lối đi. Bài học hôm ấy là chậm lại trước khi ghép, không phải làm cho thật nhanh. Một việc rất nhỏ cũng đủ thành chuyện để kể, miễn là không nhầm tưởng nó đã thực sự xảy ra.",
+        "en": "This is an imagined story, not an account of a real event. A boat-repair learner wants to fit a newly cleaned plank immediately. The craftsperson asks them to set it somewhere suitable for inspection and drying, and to clear tools from the path. The lesson is to slow down before fitting, not to rush. A small act can become a story, as long as no one mistakes it for something that really happened."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n36_chu_phong"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n36_chu_phong",
+      "tellLine": {
+        "id": "so_cc30_tell",
+        "vi": "Để tấm gỗ khô và xem lại đã, em đừng vội ghép.",
+        "en": "Let the plank dry and check it again before fitting it.",
+        "voiceRole": "m_middle",
+        "emotion": "calm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1,
+        "speaker": "n36_chu_phong"
+      },
+      "guideFact": {
+        "vi": "Một tấm ván trong chuyện bịa dạy người học đừng vội.",
+        "en": "A plank in an imagined story teaches a learner not to rush."
+      }
+    },
+    {
+      "id": "cc31",
+      "title": {
+        "vi": "Tấm giấy có đường kẻ",
+        "en": "The sheet with lines"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một người trẻ thấy tấm giấy có đường kẻ và tưởng đó là sơ đồ có thể dùng ngay. Người giữ giấy giải thích đây chỉ là kỷ vật để xem, còn việc đi sông cần chỉ dẫn phù hợp và người có trách nhiệm. Cả hai cuộn giấy lại, tránh làm rách mép gấp. Mẩu chuyện không ghi lại danh tính ai, chỉ giữ một khoảnh khắc tưởng tượng của khu phố.",
+        "en": "This is an imagined story, not an account of a real event. A young person sees a sheet covered in lines and assumes it can be used as a current chart. Its keeper explains that it is only a memento; river travel requires suitable guidance and a responsible operator. They roll the paper up without tearing its folds. The tale records no one’s identity, only an imagined neighborhood moment."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n37_ong_khai"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n37_ong_khai",
+      "tellLine": {
+        "id": "so_cc31_tell",
+        "vi": "Giấy này để ngắm thôi cháu, đi sông phải theo chỉ dẫn phù hợp.",
+        "en": "This paper is only for looking at; river travel needs proper guidance.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 4.1,
+        "speaker": "n37_ong_khai"
+      },
+      "guideFact": {
+        "vi": "Chuyện tấm giấy hư cấu phân biệt kỷ vật và chỉ dẫn đi sông.",
+        "en": "An imagined paper chart distinguishes a keepsake from river guidance."
+      }
+    },
+    {
+      "id": "cc32",
+      "title": {
+        "vi": "Chậu cây sát mép",
+        "en": "The pot by the edge"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một chậu cây được đặt quá gần mép lối đi ven sông. Người chủ chuyển chậu vào phía trong sau khi có người nhắc, rồi xoay mặt lá về nơi có ánh sáng. Khách qua lại có thêm khoảng trống, còn cây vẫn được ngắm từ con đường. Câu chuyện dành cho người đi phố một lời nhắc nhẹ, không ghi nhận một sự kiện có thật.",
+        "en": "This is an imagined story, not an account of a real event. A plant pot is placed too close to the edge of a riverside path. After a reminder, its owner moves it inward and turns the leaves toward the light. Passersby gain more room while the plant can still be enjoyed from the path. The story offers walkers a gentle reminder; it does not document a real event."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n40_ba_nam"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n40_ba_nam",
+      "tellLine": {
+        "id": "so_cc32_tell",
+        "vi": "Cháu dịch chậu vào trong một chút, chừa lối cho người ta.",
+        "en": "Move the pot inward a little, so people have room to pass.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.8,
+        "speaker": "n40_ba_nam"
+      },
+      "guideFact": {
+        "vi": "Một chậu cây trong chuyện tưởng tượng được đặt lại cho gọn lối.",
+        "en": "A pot in an imagined story is moved to keep the path clear."
+      }
+    },
+    {
+      "id": "cc33",
+      "title": {
+        "vi": "Đường ray tới thành phố",
+        "en": "Rails into the city"
+      },
+      "body": {
+        "vi": "Ga Hải Phòng là một ga đường sắt của thành phố. Đường sắt kết nối Hải Phòng với Hà Nội. Nhà Kèn cũng nằm trong khu trung tâm Hải Phòng. Một chuyến đi bằng tàu có thể bắt đầu từ việc tìm đúng lối dành cho hành khách. Khi kể về ga, không cần đoán giờ tàu hay bước ra gần đường ray để làm câu chuyện hấp dẫn hơn.",
+        "en": "Ga Hải Phòng is a railway station in the city. The railway connects Hải Phòng with Hà Nội. Nhà Kèn also stands in central Hải Phòng. A train journey can begin with finding the passenger entrance. When talking about the station, there is no need to guess a timetable or approach the tracks to make the story interesting."
+      },
+      "zone": "K5",
+      "unlock": {
+        "how": "board"
+      },
+      "kind": "su",
+      "facts": [
+        {
+          "vi": "Ga Hải Phòng là một ga đường sắt của thành phố.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Đường sắt kết nối Hải Phòng với Hà Nội.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Nhà Kèn cũng nằm trong khu trung tâm Hải Phòng.",
+          "certainty": "well_known"
+        }
+      ],
+      "guideFact": {
+        "vi": "Ga Hải Phòng nối thành phố với tuyến đường sắt đi Hà Nội.",
+        "en": "Ga Hải Phòng connects the city to the railway toward Hà Nội."
+      }
+    },
+    {
+      "id": "cc34",
+      "title": {
+        "vi": "Túi hành lý có quai",
+        "en": "The bag with a handle"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một khách tới ga với túi hành lý có quai bị tuột khỏi tay. Người ở quầy đặt túi lên mặt bàn thấp, giúp luồn lại phần quai rồi chỉ lối ra nhà chờ. Khách tự mang đồ tiếp, thỉnh thoảng nhìn xuống quai để chắc rằng nút buộc vẫn gọn. Không có tên người thật trong chuyện; điều đọng lại là sự quan tâm ở một góc phố.",
+        "en": "This is an imagined story, not an account of a real event. A traveler arrives at the station with a bag whose handle has slipped loose. The person at the counter sets it on a low table, helps thread the handle back and points toward the waiting room. The traveler carries it on, checking that the fastening stays neat. No real person is named in the story; what remains is a moment of care on a street corner."
+      },
+      "zone": "K5",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n41_co_man"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n41_co_man",
+      "tellLine": {
+        "id": "so_cc34_tell",
+        "vi": "Để túi lên bàn, cô giúp em luồn lại quai cho chắc.",
+        "en": "Put the bag on the table; I’ll help secure the handle.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3,
+        "speaker": "n41_co_man"
+      },
+      "guideFact": {
+        "vi": "Ở ga trong chuyện bịa, một chiếc quai được luồn lại cẩn thận.",
+        "en": "In an imagined station tale, a bag handle is carefully rethreaded."
+      }
+    },
+    {
+      "id": "cc35",
+      "title": {
+        "vi": "Con đường tránh vội",
+        "en": "A route without rushing"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một hành khách nhờ người lái xe đưa tới điểm hẹn và bảo đang muộn. Người lái hỏi rõ tên nơi đến trước, chọn chỗ dừng để cài mũ rồi mới đi theo đường phù hợp. Trên xe, khách thôi nhìn đồng hồ và để người lái tập trung vào đường. Chuyện dừng ở việc giản dị ấy, dành khoảng trống cho người nghe tự hình dung phần còn lại.",
+        "en": "This is an imagined story, not an account of a real event. A passenger asks a driver for a ride to a meeting and says they are late. The driver confirms the destination, stops so the passenger can fasten a helmet and chooses a suitable route. During the ride, the passenger stops watching the clock and lets the driver focus. The story ends with that simple act, leaving listeners room to imagine the rest."
+      },
+      "zone": "K5",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n44_chu_lam"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n44_chu_lam",
+      "tellLine": {
+        "id": "so_cc35_tell",
+        "vi": "Muộn thì càng phải đội mũ chắc, em nhé.",
+        "en": "If we’re late, fastening your helmet matters all the more.",
+        "voiceRole": "m_middle",
+        "emotion": "teasing",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6,
+        "speaker": "n44_chu_lam"
+      },
+      "guideFact": {
+        "vi": "Một chuyến xe tưởng tượng ưu tiên mũ bảo hộ và đường đi rõ.",
+        "en": "An imagined ride puts helmets and a clear route first."
+      }
+    },
+    {
+      "id": "cc36",
+      "title": {
+        "vi": "Chìa khoá trên quầy",
+        "en": "The key on the counter"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một khách trọ tìm chìa khoá mãi không thấy sau khi về phòng. Người ở quầy đề nghị khách kiểm tra túi và nơi vừa đặt đồ, đồng thời giữ chìa dự phòng ở chỗ an toàn. Chiếc chìa cuối cùng nằm dưới quyển sổ; khách cất nó vào ngăn riêng. Đây chỉ là một lát cắt bịa ra, không phải lời kể về một cư dân hay sự kiện cụ thể.",
+        "en": "This is an imagined story, not an account of a real event. A lodging guest cannot find their key after returning to the room. The person at the counter suggests checking pockets and recently used surfaces while keeping the spare secure. The key turns up under a notebook, and the guest gives it its own pocket. This is an invented glimpse, not an account of a particular resident or event."
+      },
+      "zone": "K5",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n46_chi_hue"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n46_chi_hue",
+      "tellLine": {
+        "id": "so_cc36_tell",
+        "vi": "Em thử xem dưới cuốn sổ, chìa nhỏ hay bị giấy che.",
+        "en": "Try under the notebook; a small key can hide beneath paper.",
+        "voiceRole": "f_adult",
+        "emotion": "calm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3,
+        "speaker": "n46_chi_hue"
+      },
+      "guideFact": {
+        "vi": "Chuyện tìm chìa hư cấu kết thúc khi chiếc chìa có chỗ riêng.",
+        "en": "An imagined key search ends with a pocket set aside for it."
+      }
+    },
+    {
+      "id": "cc37",
+      "title": {
+        "vi": "Khoảng nghỉ của người nghe",
+        "en": "A pause for listeners"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một nhóm người dừng nghe nhạc ở khoảng trống gần Nhà Kèn. Thấy có người đang đi qua, người chơi nhạc hạ âm lượng và dịch đồ vào gọn. Khán giả đứng thành một khoảng nhỏ, sau đó vỗ tay cho buổi gặp mà không cần lời bài hát nào được kể lại. Không cần một kết thúc lớn; cách những người xa lạ nhường nhau đã làm ngày thường dễ chịu hơn.",
+        "en": "This is an imagined story, not an account of a real event. A group stops to hear music in an open space near Nhà Kèn. Seeing people passing, the musician lowers the volume and moves the equipment in. The listeners form a small group and applaud the gathering, with no song words repeated in the tale. There is no need for a grand ending; the strangers’ consideration makes an ordinary day gentler."
+      },
+      "zone": "K5",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n47_kien"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n47_kien",
+      "tellLine": {
+        "id": "so_cc37_tell",
+        "vi": "Mình dịch vào trong nhé, còn chừa đường cho mọi người.",
+        "en": "Let’s move inward and leave a path for everyone.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6,
+        "speaker": "n47_kien"
+      },
+      "guideFact": {
+        "vi": "Một buổi nghe nhạc tưởng tượng vẫn chừa lối cho người qua.",
+        "en": "An imagined listening session leaves room for passersby."
+      }
+    },
+    {
+      "id": "cc38",
+      "title": {
+        "vi": "Giọt cuối trong phin",
+        "en": "The last drip"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một khách vừa ngồi xuống đã đưa tay nhấc chiếc phin còn đang nhỏ. Người bán nhắc chờ thêm và đặt chiếc đĩa nhỏ bên cạnh để đỡ phin sau đó. Khách ngồi nhìn giọt cuối rơi, rồi mới khuấy cốc theo cách mình thích. Một việc rất nhỏ cũng đủ thành chuyện để kể, miễn là không nhầm tưởng nó đã thực sự xảy ra.",
+        "en": "This is an imagined story, not an account of a real event. A customer sits down and reaches for a filter that is still dripping. The seller suggests waiting and places a small saucer nearby to hold the filter afterward. The guest watches the last drop fall, then stirs the drink to their liking. A small act can become a story, as long as no one mistakes it for something that really happened."
+      },
+      "zone": "K5",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n48_co_oanh"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n48_co_oanh",
+      "tellLine": {
+        "id": "so_cc38_tell",
+        "vi": "Phin còn nhỏ đấy em, chờ giọt cuối rồi hãy nhấc.",
+        "en": "The filter is still dripping; wait for the last drop before lifting it.",
+        "voiceRole": "f_middle",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2,
+        "speaker": "n48_co_oanh"
+      },
+      "guideFact": {
+        "vi": "Một giọt cà phê trong chuyện bịa cho khách thêm phút nghỉ.",
+        "en": "A coffee drip gives an imagined guest another moment of rest."
+      }
+    },
+    {
+      "id": "cc39",
+      "title": {
+        "vi": "Ổ khoá và mảnh vải",
+        "en": "The lock and the cloth"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một người mang ổ khoá tới nhờ xem vì chìa xoay không trơn. Người thợ đặt ổ lên vải, hỏi triệu chứng rồi xem từng phần thay vì bẻ mạnh chiếc chìa. Khách đứng chờ ở ngoài bàn làm việc, nơi không vướng dụng cụ. Mẩu chuyện không ghi lại danh tính ai, chỉ giữ một khoảnh khắc tưởng tượng của khu phố.",
+        "en": "This is an imagined story, not an account of a real event. A customer brings a lock because the key does not turn smoothly. The repairer sets it on cloth, asks about the problem and inspects each part rather than forcing the key. The customer waits beyond the workbench, clear of the tools. The tale records no one’s identity, only an imagined neighborhood moment."
+      },
+      "zone": "K5",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n49_ong_luan"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n49_ong_luan",
+      "tellLine": {
+        "id": "so_cc39_tell",
+        "vi": "Cháu để ổ khoá xuống đây, đừng cố vặn chìa nữa.",
+        "en": "Set the lock down here; don’t force the key any further.",
+        "voiceRole": "m_elder",
+        "emotion": "calm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1,
+        "speaker": "n49_ong_luan"
+      },
+      "guideFact": {
+        "vi": "Người thợ trong chuyện tưởng tượng xem ổ khoá trước khi tác động.",
+        "en": "In the imagined tale, a repairer examines a lock before working on it."
+      }
+    },
+    {
+      "id": "cc40",
+      "title": {
+        "vi": "Thành phố và cảng",
+        "en": "The city and its port"
+      },
+      "body": {
+        "vi": "Hải Phòng là một thành phố cảng ở miền Bắc Việt Nam. Cảng Hoàng Diệu là một khu cảng của thành phố. Công việc cảng liên quan đến việc đưa hàng giữa tàu và bờ. Nhìn từ phía công cộng, khách có thể nhận ra mối liên hệ giữa dòng sông và công việc vận chuyển. Phía trong là nơi làm việc có quy định riêng; không tự ý bước qua cổng.",
+        "en": "Hải Phòng is a port city in northern Vietnam. Cảng Hoàng Diệu is one of the city’s port areas. Port work includes moving cargo between ships and shore. From a public viewpoint, visitors can recognize the connection between the river and transport work. Inside is a workplace with its own rules; do not enter through the gate without permission."
+      },
+      "zone": "K6",
+      "unlock": {
+        "how": "board"
+      },
+      "kind": "su",
+      "facts": [
+        {
+          "vi": "Hải Phòng là một thành phố cảng ở miền Bắc Việt Nam.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Cảng Hoàng Diệu là một khu cảng của thành phố.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Công việc cảng liên quan đến việc đưa hàng giữa tàu và bờ.",
+          "certainty": "well_known"
+        }
+      ],
+      "guideFact": {
+        "vi": "Dòng sông và khu cảng cùng tạo nên một phần nhịp sống Hải Phòng.",
+        "en": "The river and port contribute to the rhythm of life in Hải Phòng."
+      }
+    },
+    {
+      "id": "cc41",
+      "title": {
+        "vi": "Đôi găng vừa vặn",
+        "en": "Gloves that fit"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một người mới nhận găng mà ngón tay còn lỏng, định bắt đầu chuyển hàng ngay. Tổ trưởng yêu cầu đổi đôi vừa tay và kiểm tra mũ trước khi nghe phân công. Những người cùng ca chờ ngoài vùng làm việc, không ai vội bước vào khi chưa được báo. Tình huống nhỏ được đặt ra để người đọc nghĩ về sự tử tế khi đi giữa phố.",
+        "en": "This is an imagined story, not an account of a real event. A newcomer receives loose gloves and is about to move cargo immediately. The team leader asks them to find a fitting pair and check their helmet before the briefing. The rest of the shift waits outside the work area until given the signal. The small imagined situation invites the reader to think about kindness while moving through the city."
+      },
+      "zone": "K6",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n51_chu_thang"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n51_chu_thang",
+      "tellLine": {
+        "id": "so_cc41_tell",
+        "vi": "Găng phải vừa tay, mũ phải chắc rồi mới nhận việc.",
+        "en": "Gloves must fit and your helmet must be secure before work starts.",
+        "voiceRole": "m_middle",
+        "emotion": "firm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3,
+        "speaker": "n51_chu_thang"
+      },
+      "guideFact": {
+        "vi": "Một ca cảng tưởng tượng bắt đầu bằng kiểm tra đồ bảo hộ.",
+        "en": "An imagined port shift starts with checking protective equipment."
+      }
+    },
+    {
+      "id": "cc42",
+      "title": {
+        "vi": "Lối đi cạnh cổng",
+        "en": "The path beside the gate"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một khách chờ người quen đứng gần lối xe vào cảng vì tưởng nơi đó thoáng. Người gác cổng chỉ chỗ chờ bên ngoài và nhắc khách không băng qua đường xe đang chạy. Khi người quen tới, hai người gặp nhau ở vị trí đã được chỉ. Không có tên người thật trong chuyện; điều đọng lại là sự quan tâm ở một góc phố.",
+        "en": "This is an imagined story, not an account of a real event. A visitor waiting for someone stands near the port vehicle entrance, thinking it is a convenient open space. The guard points to an outside waiting place and asks them not to cross active vehicle lanes. The two meet at the designated place. No real person is named in the story; what remains is a moment of care on a street corner."
+      },
+      "zone": "K6",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n52_bac_bay"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n52_bac_bay",
+      "tellLine": {
+        "id": "so_cc42_tell",
+        "vi": "Cháu chờ ở chỗ được chỉ, đừng đứng ngay lối xe vào.",
+        "en": "Wait in the indicated place, not at the vehicle entrance.",
+        "voiceRole": "m_elder",
+        "emotion": "firm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4,
+        "speaker": "n52_bac_bay"
+      },
+      "guideFact": {
+        "vi": "Chuyện cổng cảng hư cấu giữ khách chờ ngoài lối xe chạy.",
+        "en": "An imagined port-gate story keeps a visitor out of vehicle lanes."
+      }
+    },
+    {
+      "id": "cc43",
+      "title": {
+        "vi": "Tín hiệu trước khi nâng",
+        "en": "A signal before lifting"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Trong buổi tập, người vận hành cẩu chưa nhìn rõ tín hiệu từ người phối hợp. Cả nhóm dừng thao tác và thống nhất lại vị trí quan sát trước khi tiếp tục theo hướng dẫn. Hàng chỉ được nâng khi khu vực đã rõ và tín hiệu đã được xác nhận. Chuyện dừng ở việc giản dị ấy, dành khoảng trống cho người nghe tự hình dung phần còn lại.",
+        "en": "This is an imagined story, not an account of a real event. During a practice session, a crane operator cannot see the partner’s signal clearly. The team stops and agrees on viewing positions before continuing under instruction. The load is lifted only after the area is clear and the signal confirmed. The story ends with that simple act, leaving listeners room to imagine the rest."
+      },
+      "zone": "K6",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n53_anh_manh"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n53_anh_manh",
+      "tellLine": {
+        "id": "so_cc43_tell",
+        "vi": "Chưa rõ tín hiệu thì dừng, mình xác nhận lại đã em.",
+        "en": "If the signal isn’t clear, stop and confirm it first.",
+        "voiceRole": "m_adult",
+        "emotion": "firm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4,
+        "speaker": "n53_anh_manh"
+      },
+      "guideFact": {
+        "vi": "Một lần tập cẩu hư cấu coi tín hiệu rõ là điều kiện làm tiếp.",
+        "en": "An imagined crane practice continues only after a clear signal."
+      }
+    },
+    {
+      "id": "cc44",
+      "title": {
+        "vi": "Nắp hộp cơm",
+        "en": "The lunchbox lid"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một suất cơm đã được chia nhưng nắp hộp đặt lệch. Người làm bếp nhắc đậy ngay ngắn và đặt hộp ở khu sạch trước khi chuyển cho người nhận. Khi được hỏi, người nhận xin thêm rau và chờ bếp chuẩn bị gọn gàng. Đây chỉ là một lát cắt bịa ra, không phải lời kể về một cư dân hay sự kiện cụ thể.",
+        "en": "This is an imagined story, not an account of a real event. A prepared shift meal has a lunchbox lid sitting crooked. The cook straightens the lid and places the box in a clean area before handing it over. When asked, the recipient requests more vegetables and waits while the kitchen prepares them neatly. This is an invented glimpse, not an account of a particular resident or event."
+      },
+      "zone": "K6",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n56_chi_duyen"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n56_chi_duyen",
+      "tellLine": {
+        "id": "so_cc44_tell",
+        "vi": "Nắp còn lệch em ạ, để chị đậy lại rồi đưa nhé.",
+        "en": "The lid is crooked; let me close it properly before handing it over.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1,
+        "speaker": "n56_chi_duyen"
+      },
+      "guideFact": {
+        "vi": "Chuyện bếp ca tưởng tượng bắt đầu bằng một chiếc nắp đậy kín.",
+        "en": "An imagined shift-kitchen story starts with a properly closed lid."
+      }
+    },
+    {
+      "id": "cc45",
+      "title": {
+        "vi": "Bảng việc đã xoá",
+        "en": "The wiped work board"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Cuối buổi, một bảng việc còn dòng chữ của lượt trước. Người điều phối kiểm tra thông tin đã bàn giao, lau bảng rồi viết nội dung mới ở phần dễ nhìn. Người nhận việc hỏi lại chỗ chưa rõ thay vì đoán từ dấu phấn còn sót. Không cần một kết thúc lớn; cách những người xa lạ nhường nhau đã làm ngày thường dễ chịu hơn.",
+        "en": "This is an imagined story, not an account of a real event. At the end of a shift, a work board still has writing from the previous round. The coordinator checks the handover, wipes it and writes the new information where it can be seen. The next worker asks about anything unclear rather than guessing from old chalk marks. There is no need for a grand ending; the strangers’ consideration makes an ordinary day gentler."
+      },
+      "zone": "K6",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n58_co_bich"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n58_co_bich",
+      "tellLine": {
+        "id": "so_cc45_tell",
+        "vi": "Dòng cũ đã xoá rồi, em đọc lại phần bàn giao mới nhé.",
+        "en": "The old line is erased; please read the new handover.",
+        "voiceRole": "f_middle",
+        "emotion": "calm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5,
+        "speaker": "n58_co_bich"
+      },
+      "guideFact": {
+        "vi": "Bảng việc trong chuyện bịa được làm rõ trước lượt tiếp theo.",
+        "en": "A board in an imagined story is cleared before the next handover."
+      }
+    },
+    {
+      "id": "cc46",
+      "title": {
+        "vi": "Bóng cần cẩu cuối buổi",
+        "en": "A crane shadow at day’s end"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một người ngồi ở chỗ công cộng nhìn bóng cần cẩu dài ra theo ánh chiều. Người bên cạnh kể về cảm giác hết ca, nhưng không chỉ vào ai đang làm việc hay tiết lộ chuyện riêng. Hai người rời ghế khi trời dịu hơn, nhường chỗ cho khách khác. Một việc rất nhỏ cũng đủ thành chuyện để kể, miễn là không nhầm tưởng nó đã thực sự xảy ra.",
+        "en": "This is an imagined story, not an account of a real event. Someone sits in a public place watching a crane’s shadow lengthen in the afternoon light. A companion talks about the feeling of finishing a shift without pointing out workers or sharing private details. They leave the seat for others as the light softens. A small act can become a story, as long as no one mistakes it for something that really happened."
+      },
+      "zone": "K6",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n59_ong_long"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n59_ong_long",
+      "tellLine": {
+        "id": "so_cc46_tell",
+        "vi": "Bóng cẩu dài ra rồi, cháu cứ ngồi đây mà nhìn từ xa.",
+        "en": "The crane’s shadow is stretching; watch from here at a distance.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5,
+        "speaker": "n59_ong_long"
+      },
+      "guideFact": {
+        "vi": "Một cuộc ngồi ngắm bến tưởng tượng diễn ra ngoài khu làm việc.",
+        "en": "An imagined harbor rest takes place outside the work area."
+      }
+    },
+    {
+      "id": "cc47",
+      "title": {
+        "vi": "Đình và chùa trong phố",
+        "en": "A communal house and pagoda"
+      },
+      "body": {
+        "vi": "Đình Hàng Kênh là một công trình tín ngưỡng ở Hải Phòng. Chùa Dư Hàng là một ngôi chùa của thành phố. Đình và chùa có những chức năng tín ngưỡng khác nhau. Người đi phố có thể bắt đầu bằng việc nhận ra tên và mặt ngoài của từng nơi. Không cần dựng thêm một nghi lễ để câu giới thiệu trở nên đáng nhớ; sự tôn trọng là đủ.",
+        "en": "Đình Hàng Kênh is a religious heritage building in Hải Phòng. Chùa Dư Hàng is a pagoda in the city. Communal houses and pagodas have different religious functions. A walker can start by recognizing each name and exterior. There is no need to invent a ritual to make an introduction memorable; respect is enough."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "board"
+      },
+      "kind": "su",
+      "facts": [
+        {
+          "vi": "Đình Hàng Kênh là một công trình tín ngưỡng ở Hải Phòng.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Chùa Dư Hàng là một ngôi chùa của thành phố.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Đình và chùa có những chức năng tín ngưỡng khác nhau.",
+          "certainty": "well_known"
+        }
+      ],
+      "guideFact": {
+        "vi": "Đình Hàng Kênh và Chùa Dư Hàng là hai địa điểm thờ tự khác nhau.",
+        "en": "Đình Hàng Kênh and Chùa Dư Hàng are distinct places of worship."
+      }
+    },
+    {
+      "id": "cc48",
+      "title": {
+        "vi": "Góc nem chưa kín",
+        "en": "The roll with an open corner"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một người tập gói nem làm phần góc bung ra trước khi đưa vào chảo. Người dạy nhấc miếng nem lên, chỉ chỗ cần gấp lại rồi đưa cho người học thử tiếp. Họ dọn sạch mặt bàn trước khi rán mẻ đã gói kín và nấu chín. Câu chuyện dành cho người đi phố một lời nhắc nhẹ, không ghi nhận một sự kiện có thật.",
+        "en": "This is an imagined story, not an account of a real event. A learner folds a crab roll whose corner comes open before it reaches the pan. The teacher lifts it, points out the fold and lets the learner try again. They clean the work surface before frying the sealed rolls until cooked. The story offers walkers a gentle reminder; it does not document a real event."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n61_co_kim"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n61_co_kim",
+      "tellLine": {
+        "id": "so_cc48_tell",
+        "vi": "Góc này còn hở em ạ, gấp lại cho nhân nằm gọn.",
+        "en": "This corner is open; fold it back so the filling stays inside.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1,
+        "speaker": "n61_co_kim"
+      },
+      "guideFact": {
+        "vi": "Một buổi tập gói nem tưởng tượng chú ý tới góc bánh.",
+        "en": "An imagined crab-roll lesson pays attention to the corners."
+      }
+    },
+    {
+      "id": "cc49",
+      "title": {
+        "vi": "Bậc cửa cần thông",
+        "en": "Keeping the entrance clear"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một nhóm khách dừng ngay ở lối cổng đình để xem bản đồ. Người trông coi nhẹ nhàng chỉ một khoảng trống bên ngoài, nơi mọi người có thể đứng mà không cản khách tới. Cả nhóm cảm ơn rồi tiếp tục ngắm mặt ngoài trong yên lặng. Tình huống nhỏ được đặt ra để người đọc nghĩ về sự tử tế khi đi giữa phố.",
+        "en": "This is an imagined story, not an account of a real event. A group stops at the communal house gate to study a map. The caretaker gently points to an open place outside where they can stand without blocking visitors. The group thanks the caretaker and quietly looks at the exterior. The small imagined situation invites the reader to think about kindness while moving through the city."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n62_ong_nam_dinh"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n62_ong_nam_dinh",
+      "tellLine": {
+        "id": "so_cc49_tell",
+        "vi": "Các cháu đứng gọn bên này, để lối cổng cho khách vào.",
+        "en": "Stand over here, please, and leave the gate clear for visitors.",
+        "voiceRole": "m_elder",
+        "emotion": "calm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5,
+        "speaker": "n62_ong_nam_dinh"
+      },
+      "guideFact": {
+        "vi": "Chuyện bịa ở cổng đình nhắc khách giữ lối vào thông thoáng.",
+        "en": "An imagined gate story reminds visitors to leave the entrance clear."
+      }
+    },
+    {
+      "id": "cc50",
+      "title": {
+        "vi": "Nút buộc trên cánh",
+        "en": "A knot on the wing"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một người học làm diều buộc nút ở mép cánh quá lỏng. Bạn làm diều tháo nút, đưa khung lại và để người học tự buộc lần nữa. Khi cánh giữ được dáng, họ mang diều tới khoảng trống an toàn, xa đường xe và dây điện. Không có tên người thật trong chuyện; điều đọng lại là sự quan tâm ở một góc phố.",
+        "en": "This is an imagined story, not an account of a real event. A kite-making learner ties a knot too loosely at the wing edge. A kite maker unties it, returns the frame and lets the learner try again. Once the wing holds its shape, they take the kite to an open space away from traffic and power lines. No real person is named in the story; what remains is a moment of care on a street corner."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n63_ha"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n63_ha",
+      "tellLine": {
+        "id": "so_cc50_tell",
+        "vi": "Nút này lỏng rồi, cậu thử buộc lại cho cánh đều nhé.",
+        "en": "This knot is loose; try tying it again so the wing sits evenly.",
+        "voiceRole": "f_young",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5,
+        "speaker": "n63_ha"
+      },
+      "guideFact": {
+        "vi": "Nút buộc trong chuyện tưởng tượng dẫn tới một buổi thả diều an toàn.",
+        "en": "A knot in an imagined tale leads to safe kite flying."
+      }
+    },
+    {
+      "id": "cc51",
+      "title": {
+        "vi": "Tờ giấy thiếu góc",
+        "en": "The note missing a corner"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một khách mang danh sách mua đồ bị rách mất góc, đọc không ra dòng cuối. Người bán không tự đoán mà đưa giấy nháp để khách viết lại khi nhớ được. Trong lúc chờ, hai người xếp những món đã chọn gọn về một phía quầy. Chuyện dừng ở việc giản dị ấy, dành khoảng trống cho người nghe tự hình dung phần còn lại.",
+        "en": "This is an imagined story, not an account of a real event. A customer brings a shopping list with a torn corner and cannot read the last line. The seller does not guess, but offers scrap paper so the customer can write it again when remembered. While waiting, they place the selected goods neatly to one side of the counter. The story ends with that simple act, leaving listeners room to imagine the rest."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n64_bac_bang"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n64_bac_bang",
+      "tellLine": {
+        "id": "so_cc51_tell",
+        "vi": "Cháu nhớ lại đã, bác đưa giấy để viết thêm.",
+        "en": "Take your time remembering; here is paper to write it down.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9,
+        "speaker": "n64_bac_bang"
+      },
+      "guideFact": {
+        "vi": "Chuyện ở quầy tạp hoá tưởng tượng không đoán phần giấy bị rách.",
+        "en": "An imagined neighborhood shop does not guess the torn part of a note."
+      }
+    },
+    {
+      "id": "cc52",
+      "title": {
+        "vi": "Gói xôi còn ấm",
+        "en": "A warm sticky-rice parcel"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một khách muốn cầm gói xôi đi ngay nhưng lớp giấy ngoài còn nóng. Người bán đặt gói lên mâm, thêm lớp bọc sạch và chờ khách thử cầm cho vừa tay. Khách rời quầy với gói xôi gọn, không cần ép chặt làm nát phần bên trong. Đây chỉ là một lát cắt bịa ra, không phải lời kể về một cư dân hay sự kiện cụ thể.",
+        "en": "This is an imagined story, not an account of a real event. A customer wants to carry a sticky-rice parcel immediately, but the outer paper is hot. The seller rests it on the tray, adds a clean wrapper and lets the customer test the grip. The guest leaves with a neat parcel without squeezing the rice inside. This is an invented glimpse, not an account of a particular resident or event."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n69_ba_sen"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n69_ba_sen",
+      "tellLine": {
+        "id": "so_cc52_tell",
+        "vi": "Cháu cầm thử lớp ngoài, nóng quá thì bà bọc thêm.",
+        "en": "Try holding the outside; I’ll add a wrapper if it is too hot.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3,
+        "speaker": "n69_ba_sen"
+      },
+      "guideFact": {
+        "vi": "Gói xôi hư cấu được bọc thêm để người mua cầm thoải mái.",
+        "en": "An imagined sticky-rice parcel gets an extra wrapper for comfort."
+      }
+    },
+    {
+      "id": "cc53",
+      "title": {
+        "vi": "Nhịp bước dưới hàng cây",
+        "en": "Steps beneath the trees"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Hai người đi bộ cùng một đoạn nhưng một người muốn dừng buộc lại dây giày. Người còn lại chờ ở chỗ rộng, nhìn tán cây và nhắc bạn không cần vội. Khi đôi giày đã chắc, họ tiếp tục theo nhịp riêng và chào người đi ngược chiều. Không cần một kết thúc lớn; cách những người xa lạ nhường nhau đã làm ngày thường dễ chịu hơn.",
+        "en": "This is an imagined story, not an account of a real event. Two people walk together until one needs to retie a shoelace. The other waits in a wide spot, looks at the trees and tells the friend not to hurry. Once the shoe is secure, they continue at their own pace and greet someone coming the other way. There is no need for a grand ending; the strangers’ consideration makes an ordinary day gentler."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n70_cu_thinh"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n70_cu_thinh",
+      "tellLine": {
+        "id": "so_cc53_tell",
+        "vi": "Cháu buộc dây giày cho chắc, bác đợi ở chỗ rộng này.",
+        "en": "Tie your shoelace securely; I’ll wait here where there is room.",
+        "voiceRole": "m_elder",
+        "emotion": "calm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5,
+        "speaker": "n70_cu_thinh"
+      },
+      "guideFact": {
+        "vi": "Một đoạn đi bộ tưởng tượng chậm lại để chờ người bạn.",
+        "en": "An imagined walk slows down to wait for a companion."
+      }
+    },
+    {
+      "id": "cc54",
+      "title": {
+        "vi": "Một khu phố quanh bệnh viện",
+        "en": "A neighborhood around a hospital"
+      },
+      "body": {
+        "vi": "Bệnh viện Việt Tiệp là một cơ sở chăm sóc sức khỏe ở Hải Phòng. Quanh bệnh viện có khu dân cư và những lối đi của người dân. Lối tiếp cận bệnh viện cần được giữ thông thoáng. Khi kể về khu này, hãy nhìn từ đường công cộng và tôn trọng sự riêng tư của người đến khám. Trang Sổ chỉ ghi mối liên hệ giữa công trình và khu phố, không kể chuyện bệnh án.",
+        "en": "Việt Tiệp Hospital is a health care facility in Hải Phòng. The hospital is surrounded by a residential area and local routes. Access to a hospital needs to be kept clear. When introducing this area, look from the public street and respect the privacy of people seeking care. The journal records the link between building and neighborhood, not anyone’s medical history."
+      },
+      "zone": "K8",
+      "unlock": {
+        "how": "board"
+      },
+      "kind": "su",
+      "facts": [
+        {
+          "vi": "Bệnh viện Việt Tiệp là một cơ sở chăm sóc sức khỏe ở Hải Phòng.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Quanh bệnh viện có khu dân cư và những lối đi của người dân.",
+          "certainty": "well_known"
+        },
+        {
+          "vi": "Lối tiếp cận bệnh viện cần được giữ thông thoáng.",
+          "certainty": "well_known"
+        }
+      ],
+      "guideFact": {
+        "vi": "Khu Việt Tiệp có đời sống khu dân cư quanh một bệnh viện.",
+        "en": "The Việt Tiệp area has a residential neighborhood around a hospital."
+      }
+    },
+    {
+      "id": "cc55",
+      "title": {
+        "vi": "Bát canh được san",
+        "en": "The soup shared out"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một nhóm khách đến quán cơm và muốn chia bát canh cho dễ dùng. Người bán đưa thêm bát sạch, đặt muôi riêng rồi nhường chỗ để họ tự chia. Bàn ăn gọn hơn, ai cũng có phần mà không phải với tay qua người khác. Mẩu chuyện không ghi lại danh tính ai, chỉ giữ một khoảnh khắc tưởng tượng của khu phố.",
+        "en": "This is an imagined story, not an account of a real event. A group at a rice stall wants to share a bowl of soup more easily. The seller brings clean bowls and a separate ladle, then gives them room to serve themselves. The table is tidier and everyone can eat without reaching across another person. The tale records no one’s identity, only an imagined neighborhood moment."
+      },
+      "zone": "K8",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n71_chi_phuong"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n71_chi_phuong",
+      "tellLine": {
+        "id": "so_cc55_tell",
+        "vi": "Để chị lấy thêm bát sạch, em chia canh cho tiện.",
+        "en": "Let me bring clean bowls so you can share the soup easily.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2,
+        "speaker": "n71_chi_phuong"
+      },
+      "guideFact": {
+        "vi": "Chuyện quán cơm bịa ra một cách chia canh gọn gàng.",
+        "en": "An imagined rice-stall story shares soup neatly."
+      }
+    },
+    {
+      "id": "cc56",
+      "title": {
+        "vi": "Ly nước sau ca",
+        "en": "Water after a shift"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một người vừa tan ca đêm ngồi nghỉ ở quầy nước đã mở. Người bán đưa cốc nước và để khách yên một lúc trước khi hỏi có cần gì thêm. Cuộc trò chuyện chỉ xoay quanh trời sớm và đường về, không nhắc đến chuyện riêng của bất kỳ người bệnh nào. Câu chuyện dành cho người đi phố một lời nhắc nhẹ, không ghi nhận một sự kiện có thật.",
+        "en": "This is an imagined story, not an account of a real event. Someone finishing a night shift rests at an open drinks stall. The seller brings water and leaves the guest alone for a moment before asking if anything else is needed. They talk only about the early weather and the way home, never a patient’s private affairs. The story offers walkers a gentle reminder; it does not document a real event."
+      },
+      "zone": "K8",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n72_hoang"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n72_hoang",
+      "tellLine": {
+        "id": "so_cc56_tell",
+        "vi": "Cho mình ngồi nghỉ một lát, trời sớm nay dịu thật.",
+        "en": "I’ll sit for a moment; the early air feels gentle today.",
+        "voiceRole": "m_young",
+        "emotion": "tired",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3,
+        "speaker": "n72_hoang"
+      },
+      "guideFact": {
+        "vi": "Một phút nghỉ sau ca trong chuyện bịa không kể chuyện người bệnh.",
+        "en": "An imagined break after a shift shares no patient information."
+      }
+    },
+    {
+      "id": "cc57",
+      "title": {
+        "vi": "Bảng tin ngay ngắn",
+        "en": "A tidy notice board"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một tờ thông báo bị gió làm bong góc, che mất dòng trên tờ khác. Người phụ trách tháo tờ giấy xuống, hỏi lại nội dung cần giữ rồi ghim ngay ngắn ở chỗ trống. Người đi qua có thể đọc từng tờ mà không cần chạm vào giấy của người khác. Tình huống nhỏ được đặt ra để người đọc nghĩ về sự tử tế khi đi giữa phố.",
+        "en": "This is an imagined story, not an account of a real event. Wind lifts the corner of one notice, covering a line on another. The person responsible removes the sheet, confirms what should remain and pins it neatly in an open space. Passersby can read each notice without touching someone else’s paper. The small imagined situation invites the reader to think about kindness while moving through the city."
+      },
+      "zone": "K8",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n73_ong_trung"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n73_ong_trung",
+      "tellLine": {
+        "id": "so_cc57_tell",
+        "vi": "Cháu giữ góc giấy giúp bác, đừng che tờ bên cạnh.",
+        "en": "Hold that corner, please, without covering the neighboring notice.",
+        "voiceRole": "m_elder",
+        "emotion": "calm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3,
+        "speaker": "n73_ong_trung"
+      },
+      "guideFact": {
+        "vi": "Bảng tin tưởng tượng dễ đọc hơn khi mỗi tờ có chỗ riêng.",
+        "en": "An imagined notice board is easier to read when each sheet has room."
+      }
+    },
+    {
+      "id": "cc58",
+      "title": {
+        "vi": "Bóng đèn chưa sáng",
+        "en": "The light that stayed dark"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một bóng đèn ngoài hành lang không sáng, người ở gần định tự tháo khi chưa hiểu nguyên nhân. Người thợ điện đề nghị tránh chạm vào và để người có chuyên môn kiểm tra sau khi ngắt nguồn an toàn. Mọi người giữ lối đi thông và chờ thông báo. Không có tên người thật trong chuyện; điều đọng lại là sự quan tâm ở một góc phố.",
+        "en": "This is an imagined story, not an account of a real event. A hallway light does not work, and someone nearby is about to remove it without knowing why. An electrician asks them not to touch it and to let a qualified person inspect it after safely isolating power. Everyone keeps the path clear and waits for an update. No real person is named in the story; what remains is a moment of care on a street corner."
+      },
+      "zone": "K8",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n74_hau"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n74_hau",
+      "tellLine": {
+        "id": "so_cc58_tell",
+        "vi": "Đừng chạm vào nhé, để thợ kiểm tra sau khi ngắt điện an toàn.",
+        "en": "Don’t touch it; let a qualified worker check after safely isolating power.",
+        "voiceRole": "m_adult",
+        "emotion": "firm",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 4.1,
+        "speaker": "n74_hau"
+      },
+      "guideFact": {
+        "vi": "Chuyện mất sáng tưởng tượng nhường việc kiểm tra cho thợ điện.",
+        "en": "An imagined failed light is left to a qualified electrician."
+      }
+    },
+    {
+      "id": "cc59",
+      "title": {
+        "vi": "Bó rau được buộc lại",
+        "en": "The retied greens"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một bó rau trên gánh bị tuột dây khi người mua vừa chọn xong. Người bán đặt rau lên mặt sạch, nhặt lá gọn rồi buộc lại bằng dây khác. Người mua đợi dưới mái che, sau đó cầm bó rau đi mà không làm lá rơi đầy lối. Chuyện dừng ở việc giản dị ấy, dành khoảng trống cho người nghe tự hình dung phần còn lại.",
+        "en": "This is an imagined story, not an account of a real event. A bundle of greens comes loose just as a shopper chooses it. The seller sets it on a clean surface, gathers the leaves and ties it with another cord. The shopper waits under shelter, then carries it away without scattering leaves on the path. The story ends with that simple act, leaving listeners room to imagine the rest."
+      },
+      "zone": "K8",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n75_co_dao"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n75_co_dao",
+      "tellLine": {
+        "id": "so_cc59_tell",
+        "vi": "Dây tuột rồi em, đợi cô buộc lại bó rau cho gọn.",
+        "en": "The tie came loose; wait while I make the greens neat again.",
+        "voiceRole": "f_middle",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2,
+        "speaker": "n75_co_dao"
+      },
+      "guideFact": {
+        "vi": "Một bó rau trong chuyện bịa được buộc lại trước khi qua tay.",
+        "en": "A bundle of greens is retied before changing hands in this imagined tale."
+      }
+    },
+    {
+      "id": "cc60",
+      "title": {
+        "vi": "Cánh cửa lồng để hé",
+        "en": "The open cage door"
+      },
+      "body": {
+        "vi": "Đây là chuyện tưởng tượng, không kể một sự kiện có thật. Một người chăm chim phát hiện cửa lồng chưa cài sau lúc dọn. Con chim đang đậu yên gần đó, nên người chăm giữ khoảng cách, mở chỗ cho nó tự trở lại và nhờ mọi người đừng đuổi theo. Khi chim đã an toàn, cửa lồng được kiểm tra lại. Đây chỉ là một lát cắt bịa ra, không phải lời kể về một cư dân hay sự kiện cụ thể.",
+        "en": "This is an imagined story, not an account of a real event. A bird keeper notices an unlatched cage door after cleaning. The bird is perched nearby, so the keeper gives it room to return on its own and asks others not to chase it. Once the bird is safe, the cage door is checked again. This is an invented glimpse, not an account of a particular resident or event."
+      },
+      "zone": "K8",
+      "unlock": {
+        "how": "npc_than",
+        "npc": "n79_ong_bon"
+      },
+      "kind": "ke",
+      "facts": [],
+      "fiction": true,
+      "teller": "n79_ong_bon",
+      "tellLine": {
+        "id": "so_cc60_tell",
+        "vi": "Cháu cứ đứng yên, để con chim có chỗ tự quay lại.",
+        "en": "Please stand still and give the bird room to return on its own.",
+        "voiceRole": "m_elder",
+        "emotion": "worried",
+        "ctx": {
+          "kind": "so"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3,
+        "speaker": "n79_ong_bon"
+      },
+      "guideFact": {
+        "vi": "Chuyện chim sổng tưởng tượng chọn bình tĩnh thay vì đuổi bắt.",
+        "en": "An imagined escaped-bird tale chooses calm rather than pursuit."
+      }
+    }
+  ],
+  "meta": {
+    "count": 60,
+    "viChars": 30483,
+    "writtenBy": "G13d"
+  }
+}

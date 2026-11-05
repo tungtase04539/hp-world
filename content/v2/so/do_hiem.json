@@ -1,0 +1,760 @@
+{
+  "format": "hp.v2.interim.so/1",
+  "page": "do_hiem",
+  "entries": [
+    {
+      "id": "r01_thu_cu_that_lac",
+      "title": {
+        "vi": "Nếp gấp của lá thư",
+        "en": "The folds of a letter"
+      },
+      "body": {
+        "vi": "Bác Nghiêm gắn với một lá thư cũ có mép giấy đã mềm. Phong bì được giữ kín; chỉ dáng chữ ngoài bì và dấu thời gian cho thấy nó từng đi qua nhiều bàn tay.",
+        "en": "Bác Nghiêm is connected to an old letter with softened edges. The envelope remains sealed; only the writing outside and the marks of time suggest it has passed through many hands."
+      },
+      "zone": "K2",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n11_bac_nghiem"
+      },
+      "name": {
+        "vi": "Thư cũ thất lạc",
+        "en": "Lost old letter"
+      },
+      "npc": "n11_bac_nghiem",
+      "display": {
+        "vi": "Phong bì đặt nghiêng, mặt chữ quay vào trong.",
+        "en": "The envelope rests at an angle, its writing turned inward."
+      }
+    },
+    {
+      "id": "r02_tem_buu_dien_cu",
+      "title": {
+        "vi": "Một góc phong bì",
+        "en": "A corner of an envelope"
+      },
+      "body": {
+        "vi": "Con tem cũ gợi đến công việc giao thư mà Bác Nghiêm vẫn trân trọng. Răng giấy không còn đều, còn mảng màu nhạt khiến món đồ bé xíu dễ bị bỏ sót.",
+        "en": "The old stamp recalls the mail delivery work Bác Nghiêm values. Its perforations are uneven and its faded colors make the tiny object easy to overlook."
+      },
+      "zone": "K2",
+      "unlock": {
+        "how": "job",
+        "job": "giao_hang"
+      },
+      "name": {
+        "vi": "Tem bưu điện cũ",
+        "en": "Old postage stamp"
+      },
+      "npc": "n11_bac_nghiem",
+      "display": {
+        "vi": "Con tem nằm trong khung nhỏ, chừa khoảng trống quanh mép.",
+        "en": "The stamp rests in a small frame with space around its edges."
+      }
+    },
+    {
+      "id": "r03_dong_ho_qua_quyt",
+      "title": {
+        "vi": "Mặt số trong lòng bàn tay",
+        "en": "A dial in the palm"
+      },
+      "body": {
+        "vi": "Chiếc đồng hồ quả quýt gắn với Ông Sơn, người thợ sửa đồng hồ ở phố cổ. Vỏ đã có vết xước nhẹ; mặt số nhỏ vẫn gợi cảm giác từng phút được chăm chút.",
+        "en": "This pocket watch is associated with Ông Sơn, the old-quarter watch repairer. Its case bears faint scratches, while its small dial suggests time carefully tended."
+      },
+      "zone": "K2",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n15_ong_son"
+      },
+      "name": {
+        "vi": "Đồng hồ quả quýt",
+        "en": "Pocket watch"
+      },
+      "npc": "n15_ong_son",
+      "display": {
+        "vi": "Đồng hồ đặt mở nắp trên một miếng lót mềm.",
+        "en": "The watch sits open on a soft pad."
+      }
+    },
+    {
+      "id": "r04_hai_do_cu",
+      "title": {
+        "vi": "Những nét tìm đường",
+        "en": "Lines for finding a way"
+      },
+      "body": {
+        "vi": "Tấm hải đồ gắn với Ông Khải, thuyền trưởng đã nghỉ. Các đường kẻ và mép gấp khiến người xem nghĩ tới việc chuẩn bị đường đi, không phải một bản chỉ dẫn dùng để lái tàu.",
+        "en": "The chart is associated with retired captain Ông Khải. Its lines and folds evoke planning a route; it is not a chart to navigate a vessel with."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n37_ong_khai"
+      },
+      "name": {
+        "vi": "Hải đồ cũ",
+        "en": "Old nautical chart"
+      },
+      "npc": "n37_ong_khai",
+      "display": {
+        "vi": "Hải đồ cuộn hờ, lộ một góc nét mực.",
+        "en": "The chart is loosely rolled, showing a corner of ink lines."
+      }
+    },
+    {
+      "id": "r05_chia_khoa_co",
+      "title": {
+        "vi": "Răng chìa đã mòn",
+        "en": "Worn key teeth"
+      },
+      "body": {
+        "vi": "Ông Luận quen nhìn những chiếc chìa bằng con mắt của người thợ khoá. Chiếc này có vòng cầm sẫm màu và răng chìa mòn, nay chỉ là một vật để ngắm.",
+        "en": "Ông Luận looks at keys with a locksmith’s eye. This one has a darkened bow and worn teeth; it is now simply an object to admire."
+      },
+      "zone": "K5",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n49_ong_luan"
+      },
+      "name": {
+        "vi": "Chìa khoá cổ",
+        "en": "Old key"
+      },
+      "npc": "n49_ong_luan",
+      "display": {
+        "vi": "Chìa khoá nằm ngang trên nền vải nhạt.",
+        "en": "The key lies horizontally against pale fabric."
+      }
+    },
+    {
+      "id": "r06_ve_tau_cu",
+      "title": {
+        "vi": "Tấm vé gấp đôi",
+        "en": "The folded ticket"
+      },
+      "body": {
+        "vi": "Tấm vé tàu gắn với Xuân, vị khách thường đi tàu. Mép vé có nếp gấp và màu giấy đã đổi; không cần đọc hành trình để nhận ra nó từng được cất kỹ.",
+        "en": "The train ticket is associated with Xuân, a frequent rail passenger. A fold and discolored paper show that it was kept carefully, even without reading the journey details."
+      },
+      "zone": "K5",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n50_xuan"
+      },
+      "name": {
+        "vi": "Vé tàu cũ",
+        "en": "Old train ticket"
+      },
+      "npc": "n50_xuan",
+      "display": {
+        "vi": "Tấm vé đặt trong túi giấy mở miệng.",
+        "en": "The ticket rests in an open paper sleeve."
+      }
+    },
+    {
+      "id": "r07_quan_co_sut",
+      "title": {
+        "vi": "Một góc bàn cờ",
+        "en": "A corner of the board"
+      },
+      "body": {
+        "vi": "Quân cờ gắn với Ông Mùi, người hay ngồi bên hồ Tam Bạc. Một góc bị sứt làm mặt quân không còn tròn đều, nhưng nét khắc vẫn đủ để nhận ra.",
+        "en": "The piece belongs to the world of Ông Mùi, who often sits by Tam Bạc Lake. A chip interrupts its round edge, but the carved mark remains recognizable."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n29_ong_mui"
+      },
+      "name": {
+        "vi": "Quân cờ tướng sứt góc",
+        "en": "Chipped xiangqi piece"
+      },
+      "npc": "n29_ong_mui",
+      "display": {
+        "vi": "Quân cờ nằm riêng trên giá gỗ thấp.",
+        "en": "The piece sits alone on a low wooden stand."
+      }
+    },
+    {
+      "id": "r08_anh_cuoi_den_trang",
+      "title": {
+        "vi": "Khung ảnh không lời",
+        "en": "A frame without words"
+      },
+      "body": {
+        "vi": "Tấm ảnh cưới đen trắng liên quan tới Vy, người chụp ảnh cưới. Những sắc xám và đường viền cũ đủ gợi sự dịu dàng; danh tính trong ảnh được để riêng tư.",
+        "en": "The black-and-white wedding photograph is connected to Vy, a wedding photographer. Its gray tones and old border suggest tenderness; the people pictured remain private."
+      },
+      "zone": "K2",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n19_vy"
+      },
+      "name": {
+        "vi": "Ảnh cưới đen trắng",
+        "en": "Black-and-white wedding photograph"
+      },
+      "npc": "n19_vy",
+      "display": {
+        "vi": "Khung ảnh tựa nhẹ, mặt kính sạch.",
+        "en": "The frame leans gently behind clean glass."
+      }
+    },
+    {
+      "id": "r09_canh_hoa_ep",
+      "title": {
+        "vi": "Màu hoa còn lại",
+        "en": "The color a flower leaves"
+      },
+      "body": {
+        "vi": "Cánh hoa ép gắn với Chị Thảo ở Quán hoa. Giữa hai lớp giấy mỏng, màu hoa đã dịu đi nhưng đường gân vẫn hiện rõ khi nhìn gần.",
+        "en": "The pressed petal is associated with Chị Thảo at Quán hoa. Between thin sheets of paper, its color has softened but the veins remain visible up close."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n02_chi_thao"
+      },
+      "name": {
+        "vi": "Cánh hoa ép trong sổ",
+        "en": "Pressed flower petal"
+      },
+      "npc": "n02_chi_thao",
+      "display": {
+        "vi": "Cánh hoa được giữ phẳng trong khung mỏng.",
+        "en": "The petal is kept flat in a slim frame."
+      }
+    },
+    {
+      "id": "r10_mo_neo_nho",
+      "title": {
+        "vi": "Mỏ neo trên giá",
+        "en": "An anchor on the shelf"
+      },
+      "body": {
+        "vi": "Mỏ neo thu nhỏ gắn với Anh Cường, người lái tàu kéo. Dáng neo và vòng buộc dây làm món lưu niệm gợi chuyện sông mà không dùng làm dụng cụ thật.",
+        "en": "The miniature anchor is associated with tugboat captain Anh Cường. Its shape and rope loop evoke river work, though it is a souvenir rather than working equipment."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "job",
+        "job": "hoa_tieu"
+      },
+      "name": {
+        "vi": "Mỏ neo nhỏ kỷ niệm",
+        "en": "Small souvenir anchor"
+      },
+      "npc": "n32_anh_cuong",
+      "display": {
+        "vi": "Mỏ neo nhỏ tựa trên giá có chân đỡ.",
+        "en": "The small anchor rests on a supported stand."
+      }
+    },
+    {
+      "id": "r11_phao_luoi_go",
+      "title": {
+        "vi": "Mảnh gỗ theo lưới",
+        "en": "Wood that traveled with a net"
+      },
+      "body": {
+        "vi": "Chiếc phao gỗ gắn với Cô Hoà, người vá lưới ở bến. Mặt gỗ nhẵn ở chỗ cầm và đoạn dây buộc ngắn gợi công việc cần bàn tay kiên nhẫn.",
+        "en": "The wooden float is associated with Cô Hoà, who mends nets at the landing. Its smooth grip and short cord recall work that calls for patient hands."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n33_co_hoa"
+      },
+      "name": {
+        "vi": "Phao lưới gỗ",
+        "en": "Wooden net float"
+      },
+      "npc": "n33_co_hoa",
+      "display": {
+        "vi": "Phao gỗ nằm cùng một đoạn dây cuộn gọn.",
+        "en": "The float lies beside a neatly coiled length of cord."
+      }
+    },
+    {
+      "id": "r12_bua_dong_thuyen",
+      "title": {
+        "vi": "Cán búa của người thợ",
+        "en": "A craftsperson’s hammer handle"
+      },
+      "body": {
+        "vi": "Chiếc búa cũ gắn với Chú Phong, người sửa thuyền gỗ. Cán có dấu thời gian, còn đầu búa được đặt yên để người xem nhớ đến công việc ghép từng tấm ván.",
+        "en": "The old hammer is associated with Chú Phong, who repairs wooden boats. Its aged handle and resting head evoke the work of fitting planks together."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n36_chu_phong"
+      },
+      "name": {
+        "vi": "Búa đóng thuyền cũ",
+        "en": "Old boatbuilding hammer"
+      },
+      "npc": "n36_chu_phong",
+      "display": {
+        "vi": "Búa nằm trên giá, đầu quay vào phía trong.",
+        "en": "The hammer lies on a shelf with its head facing inward."
+      }
+    },
+    {
+      "id": "r13_the_cong_cang_cu",
+      "title": {
+        "vi": "Tấm thẻ đã nghỉ việc",
+        "en": "A retired access card"
+      },
+      "body": {
+        "vi": "Tấm thẻ cổng cảng cũ gắn với Bác Bảy. Nó được giữ như kỷ vật, không còn hiệu lực ra vào; bề mặt bạc màu nhắc đến những ca trực ở cổng.",
+        "en": "The old port card is associated with Bác Bảy. Kept as a memento rather than valid access, its faded surface recalls shifts spent at the gate."
+      },
+      "zone": "K6",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n52_bac_bay"
+      },
+      "name": {
+        "vi": "Thẻ ra vào cổng cảng cũ",
+        "en": "Old port access card"
+      },
+      "npc": "n52_bac_bay",
+      "display": {
+        "vi": "Thẻ đặt trong hộp kính, mặt thông tin được che.",
+        "en": "The card rests under glass with its details covered."
+      }
+    },
+    {
+      "id": "r14_moc_cau_mo_hinh",
+      "title": {
+        "vi": "Móc cẩu nằm gọn",
+        "en": "A crane hook in miniature"
+      },
+      "body": {
+        "vi": "Móc cẩu mô hình gắn với Anh Mạnh, người vận hành cẩu. Dáng cong và phần chốt được thu nhỏ để ngắm, không thay thế thiết bị bảo hộ hay dụng cụ nâng.",
+        "en": "The model crane hook is associated with crane operator Anh Mạnh. Its curved shape and latch are miniatures for display, not lifting gear or safety equipment."
+      },
+      "zone": "K6",
+      "unlock": {
+        "how": "job",
+        "job": "lai_cau"
+      },
+      "name": {
+        "vi": "Móc cẩu mô hình",
+        "en": "Model crane hook"
+      },
+      "npc": "n53_anh_manh",
+      "display": {
+        "vi": "Móc mô hình treo thấp trên khung đứng.",
+        "en": "The model hook hangs low from a standing frame."
+      }
+    },
+    {
+      "id": "r15_kinh_han_cu",
+      "title": {
+        "vi": "Cặp kính của xưởng",
+        "en": "Goggles from the workshop"
+      },
+      "body": {
+        "vi": "Cặp kính cũ gắn với Anh Vinh, người thợ hàn tàu. Mặt kính sẫm và dây đeo đã cũ nhắc đến nghề; món trưng bày này không dùng thay đồ bảo hộ đạt chuẩn.",
+        "en": "The old goggles are associated with ship welder Anh Vinh. Dark lenses and a worn strap recall the trade; this display piece must not replace suitable protective gear."
+      },
+      "zone": "K6",
+      "unlock": {
+        "how": "job",
+        "job": "tho_han"
+      },
+      "name": {
+        "vi": "Kính hàn cũ",
+        "en": "Old welding goggles"
+      },
+      "npc": "n55_anh_vinh",
+      "display": {
+        "vi": "Kính được gấp dây và đặt trên giá.",
+        "en": "The goggles sit on a shelf with their strap folded."
+      }
+    },
+    {
+      "id": "r16_cap_long_com_ca",
+      "title": {
+        "vi": "Bữa ăn mang theo",
+        "en": "A meal to carry"
+      },
+      "body": {
+        "vi": "Cặp lồng gắn với Chị Duyên ở bếp ăn ca cảng. Tay xách và nắp đậy gợi những bữa ăn được chuẩn bị chu đáo cho người đi làm.",
+        "en": "The meal carrier is associated with Chị Duyên at the port shift kitchen. Its handle and lid recall meals thoughtfully prepared for workers."
+      },
+      "zone": "K6",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n56_chi_duyen"
+      },
+      "name": {
+        "vi": "Cặp lồng cơm ca",
+        "en": "Shift meal carrier"
+      },
+      "npc": "n56_chi_duyen",
+      "display": {
+        "vi": "Cặp lồng khép nắp, tay xách dựng lên.",
+        "en": "The carrier is closed with its handle upright."
+      }
+    },
+    {
+      "id": "r17_den_bao_cau_cang",
+      "title": {
+        "vi": "Ánh đèn ở cầu cảng",
+        "en": "A light at the quay"
+      },
+      "body": {
+        "vi": "Chiếc đèn bão gắn với Ông Long, người thợ cảng đã nghỉ. Lớp vỏ và quai xách gợi những ca làm bên nước, khi đồ dùng phải được giữ cẩn thận.",
+        "en": "The storm lantern is associated with retired port worker Ông Long. Its casing and handle evoke shifts beside the water, when equipment needed careful keeping."
+      },
+      "zone": "K6",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n59_ong_long"
+      },
+      "name": {
+        "vi": "Đèn bão cầu cảng",
+        "en": "Harbor storm lantern"
+      },
+      "npc": "n59_ong_long",
+      "display": {
+        "vi": "Đèn đã tắt được đặt chắc trên mặt tủ.",
+        "en": "The unlit lantern sits securely on the cabinet."
+      }
+    },
+    {
+      "id": "r18_khung_dieu_tre",
+      "title": {
+        "vi": "Những thanh tre cong",
+        "en": "Curved cane strips"
+      },
+      "body": {
+        "vi": "Khung diều tre gắn với Hà, người làm diều ở Hàng Kênh. Các mối buộc nhỏ giữ những thanh tre thành dáng cánh trước khi mặt giấy được căng lên.",
+        "en": "The split-cane kite frame is associated with kite maker Hà in Hàng Kênh. Small bindings hold the strips in a wing shape before the paper skin is stretched over them."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n63_ha"
+      },
+      "name": {
+        "vi": "Khung diều tre đầu tiên",
+        "en": "First split-cane kite frame"
+      },
+      "npc": "n63_ha",
+      "display": {
+        "vi": "Khung tre treo nghiêng trên nền vải sáng.",
+        "en": "The cane frame hangs at an angle against pale cloth."
+      }
+    },
+    {
+      "id": "r19_dui_trong_le",
+      "title": {
+        "vi": "Thanh dùi bên đình",
+        "en": "A drumstick by the communal house"
+      },
+      "body": {
+        "vi": "Chiếc dùi trống gắn với Ông Năm Đình, người trông coi Đình Hàng Kênh. Mặt gỗ nhẵn và phần tay cầm cho thấy đây là một vật được giữ gìn.",
+        "en": "The drumstick is associated with Ông Năm Đình, caretaker of Đình Hàng Kênh. Its smooth wood and handle show an object that has been carefully kept."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n62_ong_nam_dinh"
+      },
+      "name": {
+        "vi": "Dùi trống ngày lễ",
+        "en": "Festival drumstick"
+      },
+      "npc": "n62_ong_nam_dinh",
+      "display": {
+        "vi": "Dùi trống đặt ngang trên hai chân đỡ nhỏ.",
+        "en": "The drumstick rests horizontally on two small supports."
+      }
+    },
+    {
+      "id": "r20_qua_cau_long_ga",
+      "title": {
+        "vi": "Chùm lông trong gió",
+        "en": "Feathers in the breeze"
+      },
+      "body": {
+        "vi": "Quả cầu lông gà gắn với Mỹ, người chơi đá cầu của khu. Phần đế nhỏ giữ chùm lông xòe, một dáng quen thuộc trong buổi sinh hoạt thể thao.",
+        "en": "The feather shuttlecock is associated with Mỹ, the neighborhood foot-shuttle player. Its small base holds the spreading feathers, a familiar sight at a sporting gathering."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "event",
+        "event": "cho_phien"
+      },
+      "name": {
+        "vi": "Quả cầu lông gà",
+        "en": "Feather shuttlecock"
+      },
+      "npc": "n65_my",
+      "display": {
+        "vi": "Quả cầu dựng đứng trong ô tủ riêng.",
+        "en": "The shuttlecock stands upright in its own cabinet space."
+      }
+    },
+    {
+      "id": "r21_so_chep_tay_bep",
+      "title": {
+        "vi": "Trang giấy cạnh bếp",
+        "en": "Pages beside the kitchen"
+      },
+      "body": {
+        "vi": "Cuốn sổ gắn với Cô Kim, người bán nem cua bể. Những trang giấy có dấu sử dụng nhắc việc giữ kinh nghiệm bếp núc bằng chữ viết tay, không cần phô bày bí quyết riêng.",
+        "en": "The notebook is associated with Cô Kim, who sells nem cua bể. Its well-used pages recall preserving kitchen experience by hand without exposing private recipes."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n61_co_kim"
+      },
+      "name": {
+        "vi": "Sổ chép tay nhà bếp",
+        "en": "Handwritten kitchen notebook"
+      },
+      "npc": "n61_co_kim",
+      "display": {
+        "vi": "Sổ khép lại, đặt dưới một chặn giấy nhỏ.",
+        "en": "The closed notebook sits beneath a small paperweight."
+      }
+    },
+    {
+      "id": "r22_mam_go_ban_xoi",
+      "title": {
+        "vi": "Mặt mâm buổi sớm",
+        "en": "The morning tray"
+      },
+      "body": {
+        "vi": "Chiếc mâm gỗ gắn với Bà Sen, người bán xôi sáng. Vành mâm thấp và bề mặt đã nhẵn gợi một buổi dọn hàng khi phố còn vắng.",
+        "en": "The wooden tray is associated with Bà Sen, who sells morning sticky rice. Its low rim and smooth surface evoke setting up while the street is still quiet."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n69_ba_sen"
+      },
+      "name": {
+        "vi": "Mâm gỗ bán xôi",
+        "en": "Wooden sticky-rice tray"
+      },
+      "npc": "n69_ba_sen",
+      "display": {
+        "vi": "Mâm được dựng hơi nghiêng để thấy mặt gỗ.",
+        "en": "The tray stands slightly tilted to show its wooden surface."
+      }
+    },
+    {
+      "id": "r23_long_chim_tre",
+      "title": {
+        "vi": "Nan tre đan thưa",
+        "en": "Slender cane bars"
+      },
+      "body": {
+        "vi": "Chiếc lồng tre gắn với Ông Bổn, người nuôi chim cảnh. Nó được trưng bày khi để trống; những nan uốn đều cho thấy sự khéo tay của người làm.",
+        "en": "The split-cane cage is associated with Ông Bổn, who keeps birds. It is displayed empty; the evenly curved bars show the maker’s skill."
+      },
+      "zone": "K8",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n79_ong_bon"
+      },
+      "name": {
+        "vi": "Lồng chim tre",
+        "en": "Split-cane birdcage"
+      },
+      "npc": "n79_ong_bon",
+      "display": {
+        "vi": "Lồng trống treo chắc, cửa khép nhẹ.",
+        "en": "The empty cage hangs securely with its door gently closed."
+      }
+    },
+    {
+      "id": "r24_dia_than_cu",
+      "title": {
+        "vi": "Vòng rãnh im lặng",
+        "en": "Silent grooves"
+      },
+      "body": {
+        "vi": "Chiếc đĩa than gắn với Kiên, nhạc công ở Nhà Kèn. Những vòng rãnh và bìa giấy cũ gợi thú nghe nhạc mà không cần ghi lại lời một bài hát nào.",
+        "en": "The record is associated with Kiên, a musician at Nhà Kèn. Its grooves and worn sleeve evoke listening to music without reproducing any song words."
+      },
+      "zone": "K5",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n47_kien"
+      },
+      "name": {
+        "vi": "Đĩa than cũ",
+        "en": "Old vinyl record"
+      },
+      "npc": "n47_kien",
+      "display": {
+        "vi": "Đĩa đặt trong bìa mở, để lộ một phần vành.",
+        "en": "The record sits in an open sleeve with part of its rim showing."
+      }
+    },
+    {
+      "id": "r25_chuong_xich_lo",
+      "title": {
+        "vi": "Tiếng chuông để nhớ",
+        "en": "A bell to remember"
+      },
+      "body": {
+        "vi": "Chiếc chuông xích lô gắn với Bác Tư. Vỏ chuông tròn và cần gạt nhỏ gợi những vòng xe chậm qua trung tâm, nơi người đi đường vẫn cần được nhường lối.",
+        "en": "The cycle rickshaw bell is associated with Bác Tư. Its round casing and small lever evoke slow trips through the center, where pedestrians still need room to pass."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n10_bac_tu"
+      },
+      "name": {
+        "vi": "Chuông xích lô",
+        "en": "Cycle rickshaw bell"
+      },
+      "npc": "n10_bac_tu",
+      "display": {
+        "vi": "Chuông được cố định trên một đoạn tay lái ngắn.",
+        "en": "The bell is fixed to a short section of handlebar."
+      }
+    },
+    {
+      "id": "r26_ve_xem_hat_cu",
+      "title": {
+        "vi": "Mẩu vé trước giờ diễn",
+        "en": "A ticket before the show"
+      },
+      "body": {
+        "vi": "Tấm vé xem hát gắn với Bác Toàn, người trông xe gần Nhà hát lớn. Giấy vé đã mềm ở mép, một dấu nhỏ của những cuộc hẹn bên khu nhà hát.",
+        "en": "The theater ticket is associated with Bác Toàn, who watches vehicles near Nhà hát lớn. Its softened edges are a small trace of meetings around the theater."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n07_bac_toan"
+      },
+      "name": {
+        "vi": "Vé xem hát cũ",
+        "en": "Old theater ticket"
+      },
+      "npc": "n07_bac_toan",
+      "display": {
+        "vi": "Vé nằm trong khung giấy màu trung tính.",
+        "en": "The ticket rests in a neutral-colored paper frame."
+      }
+    },
+    {
+      "id": "r27_ban_do_ve_tay",
+      "title": {
+        "vi": "Nét bút qua phố",
+        "en": "A pen line through the streets"
+      },
+      "body": {
+        "vi": "Tấm bản đồ vẽ tay gắn với Bác Trực và trang Sổ chuyện cũ. Nét đường giản dị gợi một người kiên nhẫn ghi lại những nơi mình muốn nhớ.",
+        "en": "The hand-drawn map is associated with Bác Trực and the journal’s old stories page. Its simple street lines suggest someone patiently recording places worth remembering."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "so"
+      },
+      "name": {
+        "vi": "Bản đồ phố vẽ tay",
+        "en": "Hand-drawn street map"
+      },
+      "npc": "n03_bac_truc",
+      "display": {
+        "vi": "Bản đồ mở phẳng dưới tấm kính trong.",
+        "en": "The map lies open beneath clear glass."
+      }
+    },
+    {
+      "id": "r28_bien_go_quan_cu",
+      "title": {
+        "vi": "Tấm biển chờ nét vẽ",
+        "en": "A sign awaiting a brush"
+      },
+      "body": {
+        "vi": "Tấm biển gỗ gắn với Thu, người thích vẽ biển quán. Thớ gỗ và các lớp màu cũ kể về một mặt biển đã dùng, không mang tên cơ sở kinh doanh thật.",
+        "en": "The wooden sign is associated with Thu, who likes painting shop signs. Its grain and old layers of color suggest previous use without naming a real business."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n30_thu"
+      },
+      "name": {
+        "vi": "Biển gỗ quán cũ",
+        "en": "Old wooden shop sign"
+      },
+      "npc": "n30_thu",
+      "display": {
+        "vi": "Tấm biển tựa vào vách, để lộ thớ gỗ.",
+        "en": "The sign leans against the wall, showing its grain."
+      }
+    },
+    {
+      "id": "r29_noi_dat_bep_phuong",
+      "title": {
+        "vi": "Chiếc nồi giữ hơi ấm",
+        "en": "The pot that holds warmth"
+      },
+      "body": {
+        "vi": "Chiếc nồi đất gắn với Chị Phương ở quán cơm bình dân. Màu đất ấm và quai nồi giản dị khiến nó hợp với câu chuyện về một bữa cơm được sẻ chia.",
+        "en": "The clay pot is associated with Chị Phương at the affordable meal stall. Its warm earthen color and simple handles suit a story about sharing a meal."
+      },
+      "zone": "K8",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n71_chi_phuong"
+      },
+      "name": {
+        "vi": "Nồi đất của bếp phường",
+        "en": "Community kitchen clay pot"
+      },
+      "npc": "n71_chi_phuong",
+      "display": {
+        "vi": "Nồi sạch được đặt trên tấm lót cách mặt tủ.",
+        "en": "The clean pot rests on a mat above the cabinet surface."
+      }
+    },
+    {
+      "id": "r30_ngoi_mai_cu",
+      "title": {
+        "vi": "Màu ngói qua năm tháng",
+        "en": "A tile weathered by time"
+      },
+      "body": {
+        "vi": "Viên ngói cũ gắn với Bà Quỳnh, người cho thuê và bán căn hộ. Đường cong và lớp màu phai gợi một mái nhà từng được che chở qua nhiều mùa.",
+        "en": "The old tile is associated with Bà Quỳnh, who rents and sells apartments. Its curve and faded color evoke a roof that offered shelter through many seasons."
+      },
+      "zone": "K2",
+      "unlock": {
+        "how": "side_story",
+        "id": "s_n20_ba_quynh"
+      },
+      "name": {
+        "vi": "Viên ngói mái cũ",
+        "en": "Old roof tile"
+      },
+      "npc": "n20_ba_quynh",
+      "display": {
+        "vi": "Viên ngói nằm nghiêng trên chân đỡ thấp.",
+        "en": "The tile rests at an angle on a low support."
+      }
+    }
+  ],
+  "meta": {
+    "count": 30,
+    "viChars": 6424,
+    "writtenBy": "G13d"
+  }
+}

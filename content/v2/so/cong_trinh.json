@@ -1,0 +1,1091 @@
+{
+  "format": "hp.v2.interim.so/1",
+  "page": "cong_trinh",
+  "entries": [
+    {
+      "id": "ct01",
+      "title": {
+        "vi": "Nhà hát lớn",
+        "en": "Hải Phòng Opera House"
+      },
+      "body": {
+        "vi": "Nhà hát lớn là công trình biểu diễn ở trung tâm Hải Phòng. Từ khoảng trống phía trước, thử quan sát mặt đứng rồi lùi lại để thấy công trình trong nhịp đi bộ của phố. Một góc nhìn chậm rãi giúp người đi phố thấy công trình trong đời sống hôm nay, thay vì chỉ lướt qua tên trên bản đồ.",
+        "en": "Nhà hát lớn is a performance building in central Hải Phòng. From the open space in front, study the facade and step back to see the building in the rhythm of the street. A slower view helps a walker see the structure as part of life today instead of merely passing a name on a map."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "place",
+        "near": "Nhà hát lớn"
+      },
+      "near": "Nhà hát lớn",
+      "facts": [
+        {
+          "vi": "Nhà hát lớn là công trình biểu diễn ở trung tâm Hải Phòng.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình Nhà hát lớn",
+        "en": "Architectural print of Hải Phòng Opera House"
+      }
+    },
+    {
+      "id": "ct02",
+      "title": {
+        "vi": "Quán hoa",
+        "en": "Quán hoa flower kiosks"
+      },
+      "body": {
+        "vi": "Quán hoa là cụm quầy hoa quen thuộc ở trung tâm thành phố. Nhìn từ lối đi, để ý mái quầy và khoảng đặt hoa; người qua đường có thể dừng ngắm mà vẫn chừa lối cho khách. Có thể đứng lại một lúc để nhận ra hình dáng chung, rồi tiếp tục chuyến đi mà không làm ảnh hưởng sinh hoạt quanh đó.",
+        "en": "Quán hoa is a familiar group of flower stalls in the city center. From the walkway, notice the kiosk roofs and flower displays; visitors can pause without blocking customers. Pause to notice the overall shape, then continue the walk without disturbing life around it."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "place",
+        "near": "Quán hoa"
+      },
+      "near": "Quán hoa",
+      "facts": [
+        {
+          "vi": "Quán hoa là cụm quầy hoa quen thuộc ở trung tâm thành phố.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình Quán hoa",
+        "en": "Architectural print of Quán hoa flower kiosks"
+      }
+    },
+    {
+      "id": "ct03",
+      "title": {
+        "vi": "tượng đài Lê Chân",
+        "en": "Lê Chân monument"
+      },
+      "body": {
+        "vi": "Tượng đài Lê Chân ở trung tâm Hải Phòng tưởng nhớ nữ tướng Lê Chân. Quan sát tổng thể từ phía ngoài, dành khoảng sân cho mọi người đi lại và giữ thái độ tôn trọng nơi tưởng niệm. Tên địa điểm được giữ nguyên trong Sổ. Mục này giới thiệu dáng vẻ bên ngoài, không thay cho hướng dẫn tại chỗ.",
+        "en": "The Lê Chân monument in central Hải Phòng commemorates the female general Lê Chân. View the monument as a whole from outside, leave room for others and be respectful at the commemorative site. The place name is preserved in the journal. This entry describes the exterior and does not replace local instructions."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "place",
+        "near": "tượng đài Lê Chân"
+      },
+      "near": "tượng đài Lê Chân",
+      "facts": [
+        {
+          "vi": "Tượng đài Lê Chân ở trung tâm Hải Phòng tưởng nhớ nữ tướng Lê Chân.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình tượng đài Lê Chân",
+        "en": "Architectural print of Lê Chân monument"
+      }
+    },
+    {
+      "id": "ct04",
+      "title": {
+        "vi": "Đền Nghè",
+        "en": "The place of worship at Đền Nghè"
+      },
+      "body": {
+        "vi": "Đền Nghè là một địa điểm thờ tự gắn với nữ tướng Lê Chân ở Hải Phòng. Chỉ ngắm cổng và mặt ngoài từ vị trí được phép; nhường lối cho người đến thăm và giữ không gian yên tĩnh. Đường nét công trình trở nên dễ nhớ hơn khi được đặt cạnh nhịp người và khoảng không chung của khu phố.",
+        "en": "Đền Nghè is a place of worship in Hải Phòng associated with the female general Lê Chân. Look only at the gate and exterior from permitted areas; give visitors room and keep the space quiet. The structure’s lines become easier to remember alongside the people and shared spaces of the neighborhood."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "place",
+        "near": "Đền Nghè"
+      },
+      "near": "Đền Nghè",
+      "facts": [
+        {
+          "vi": "Đền Nghè là một địa điểm thờ tự gắn với nữ tướng Lê Chân ở Hải Phòng.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình Đền Nghè",
+        "en": "Architectural print of The place of worship at Đền Nghè"
+      }
+    },
+    {
+      "id": "ct05",
+      "title": {
+        "vi": "Rạp Tháng Tám",
+        "en": "The Rạp Tháng Tám theater"
+      },
+      "body": {
+        "vi": "Rạp Tháng Tám là tên một công trình sinh hoạt văn hóa ở Hải Phòng. Đứng bên ngoài để nhận ra biển tên và hình khối chung; không cần đoán chương trình đang diễn ra bên trong. Không cần biết mọi chi tiết mới có thể bắt đầu quan sát. Một bước dừng ngắn cũng mở ra cách nhìn khác về khu phố.",
+        "en": "Rạp Tháng Tám is the name of a cultural venue in Hải Phòng. From outside, notice the name and overall form without guessing what program may be taking place inside. There is no need to know every detail before looking. A short pause can offer another view of the neighborhood."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "place",
+        "near": "Rạp Tháng Tám"
+      },
+      "near": "Rạp Tháng Tám",
+      "facts": [
+        {
+          "vi": "Rạp Tháng Tám là tên một công trình sinh hoạt văn hóa ở Hải Phòng.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình Rạp Tháng Tám",
+        "en": "Architectural print of The Rạp Tháng Tám theater"
+      }
+    },
+    {
+      "id": "ct06",
+      "title": {
+        "vi": "trường Ngô Quyền",
+        "en": "Ngô Quyền school"
+      },
+      "body": {
+        "vi": "Trường Ngô Quyền là một trường học mang tên vị danh nhân Ngô Quyền. Nhìn cổng trường từ vỉa hè và nhường đường cho học sinh; giờ học là sinh hoạt riêng cần được tôn trọng. Sổ dành chỗ cho cả công trình lẫn khoảng đường dẫn đến đó, nơi mọi người vẫn đi qua với việc riêng của mình.",
+        "en": "Ngô Quyền school is named after the historical figure Ngô Quyền. View the school gate from the sidewalk and give students room; lessons are private and deserve respect. The journal makes room for the structure and its approach, where people continue on their own errands."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "place",
+        "near": "trường Ngô Quyền"
+      },
+      "near": "trường Ngô Quyền",
+      "facts": [
+        {
+          "vi": "Trường Ngô Quyền là một trường học mang tên vị danh nhân Ngô Quyền.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình trường Ngô Quyền",
+        "en": "Architectural print of Ngô Quyền school"
+      }
+    },
+    {
+      "id": "ct07",
+      "title": {
+        "vi": "Quảng trường Nhà hát lớn",
+        "en": "Public square by Nhà hát lớn"
+      },
+      "body": {
+        "vi": "Khoảng quảng trường phía trước Nhà hát lớn là không gian công cộng của khu trung tâm. Thử nhìn công trình từ các mép quảng trường để cảm nhận khoảng mở, luôn giữ lối đi thông thoáng. Mỗi người có thể chọn một góc nhìn khác, miễn là không cản trở lối đi và công việc của người xung quanh.",
+        "en": "The square in front of Nhà hát lớn is a public space in the city center. Look toward the theater from the edges of the square to appreciate the open space, keeping paths clear. Everyone can choose a different viewpoint, provided it does not obstruct the paths or work of others."
+      },
+      "zone": "K1",
+      "unlock": {
+        "how": "place",
+        "near": "Nhà hát lớn"
+      },
+      "near": "Nhà hát lớn",
+      "facts": [
+        {
+          "vi": "Khoảng quảng trường phía trước Nhà hát lớn là không gian công cộng của khu trung tâm.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình Quảng trường Nhà hát lớn",
+        "en": "Architectural print of Public square by Nhà hát lớn"
+      }
+    },
+    {
+      "id": "ct08",
+      "title": {
+        "vi": "Nhà thờ chính tòa",
+        "en": "Hải Phòng Cathedral"
+      },
+      "body": {
+        "vi": "Nhà thờ chính tòa là một công trình tôn giáo tại trung tâm Hải Phòng. Từ bên ngoài, hướng mắt lên mặt đứng và đường mái; giữ yên lặng và nhường lối cho người tới sinh hoạt. Điều đáng giữ lại là cách công trình góp mặt trong một chuyến đi, chứ không phải những chi tiết chưa được kiểm chứng.",
+        "en": "Hải Phòng Cathedral is a religious building in the city center. From outside, look up at the facade and roofline; stay quiet and make room for those attending services. What is worth keeping is how the structure appears on a walk, not details that have not been verified."
+      },
+      "zone": "K2",
+      "unlock": {
+        "how": "place",
+        "near": "Nhà thờ chính tòa"
+      },
+      "near": "Nhà thờ chính tòa",
+      "facts": [
+        {
+          "vi": "Nhà thờ chính tòa là một công trình tôn giáo tại trung tâm Hải Phòng.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình Nhà thờ chính tòa",
+        "en": "Architectural print of Hải Phòng Cathedral"
+      }
+    },
+    {
+      "id": "ct09",
+      "title": {
+        "vi": "Bảo tàng",
+        "en": "Hải Phòng Museum"
+      },
+      "body": {
+        "vi": "Bảo tàng Hải Phòng là nơi giới thiệu các bộ sưu tập về địa phương. Quan sát mặt ngoài và khoảng sân từ nơi được phép; những điều trưng bày bên trong cần xem theo hướng dẫn của bảo tàng. Một góc nhìn chậm rãi giúp người đi phố thấy công trình trong đời sống hôm nay, thay vì chỉ lướt qua tên trên bản đồ.",
+        "en": "Hải Phòng Museum presents collections connected with the locality. View the exterior and grounds from permitted areas; follow the museum’s guidance for anything displayed inside. A slower view helps a walker see the structure as part of life today instead of merely passing a name on a map."
+      },
+      "zone": "K2",
+      "unlock": {
+        "how": "place",
+        "near": "Bảo tàng"
+      },
+      "near": "Bảo tàng",
+      "facts": [
+        {
+          "vi": "Bảo tàng Hải Phòng là nơi giới thiệu các bộ sưu tập về địa phương.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình Bảo tàng",
+        "en": "Architectural print of Hải Phòng Museum"
+      }
+    },
+    {
+      "id": "ct10",
+      "title": {
+        "vi": "Ngân hàng Nhà nước",
+        "en": "State Bank building"
+      },
+      "body": {
+        "vi": "Ngân hàng Nhà nước có công trình làm việc ở khu phố trung tâm Hải Phòng. Ngắm hình khối từ đường công cộng và giữ lối ra vào cho người làm việc; không cần tiến vào khu hạn chế. Có thể đứng lại một lúc để nhận ra hình dáng chung, rồi tiếp tục chuyến đi mà không làm ảnh hưởng sinh hoạt quanh đó.",
+        "en": "The State Bank has a workplace building in central Hải Phòng. Observe the building from the public street and keep the entrance clear; do not enter restricted areas. Pause to notice the overall shape, then continue the walk without disturbing life around it."
+      },
+      "zone": "K2",
+      "unlock": {
+        "how": "place",
+        "near": "Ngân hàng Nhà nước"
+      },
+      "near": "Ngân hàng Nhà nước",
+      "facts": [
+        {
+          "vi": "Ngân hàng Nhà nước có công trình làm việc ở khu phố trung tâm Hải Phòng.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình Ngân hàng Nhà nước",
+        "en": "Architectural print of State Bank building"
+      }
+    },
+    {
+      "id": "ct11",
+      "title": {
+        "vi": "Bưu điện",
+        "en": "Central post office"
+      },
+      "body": {
+        "vi": "Bưu điện ở khu trung tâm là nơi phục vụ việc gửi và nhận bưu phẩm. Nhìn công trình từ phía ngoài rồi để ý nhịp người đến gửi thư; không xem hay chạm bưu phẩm của người khác. Tên địa điểm được giữ nguyên trong Sổ. Mục này giới thiệu dáng vẻ bên ngoài, không thay cho hướng dẫn tại chỗ.",
+        "en": "The central post office serves people sending and receiving mail. Look at the exterior and notice people arriving with mail; do not read or touch anyone else’s post. The place name is preserved in the journal. This entry describes the exterior and does not replace local instructions."
+      },
+      "zone": "K2",
+      "unlock": {
+        "how": "place",
+        "near": "Bưu điện"
+      },
+      "near": "Bưu điện",
+      "facts": [
+        {
+          "vi": "Bưu điện ở khu trung tâm là nơi phục vụ việc gửi và nhận bưu phẩm.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình Bưu điện",
+        "en": "Architectural print of Central post office"
+      }
+    },
+    {
+      "id": "ct12",
+      "title": {
+        "vi": "UBND",
+        "en": "People’s Committee building"
+      },
+      "body": {
+        "vi": "UBND là công trình làm việc của chính quyền tại khu trung tâm. Quan sát từ vỉa hè công cộng, tôn trọng lối vào và không suy đoán hoạt động của những người bên trong. Đường nét công trình trở nên dễ nhớ hơn khi được đặt cạnh nhịp người và khoảng không chung của khu phố.",
+        "en": "The People’s Committee building is a government workplace in the center. Observe from the public sidewalk, respect the entrance and do not speculate about people working inside. The structure’s lines become easier to remember alongside the people and shared spaces of the neighborhood."
+      },
+      "zone": "K2",
+      "unlock": {
+        "how": "place",
+        "near": "UBND"
+      },
+      "near": "UBND",
+      "facts": [
+        {
+          "vi": "UBND là công trình làm việc của chính quyền tại khu trung tâm.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình UBND",
+        "en": "Architectural print of People’s Committee building"
+      }
+    },
+    {
+      "id": "ct13",
+      "title": {
+        "vi": "cầu Hoàng Văn Thụ",
+        "en": "The Hoàng Văn Thụ Bridge"
+      },
+      "body": {
+        "vi": "Cầu Hoàng Văn Thụ là cây cầu bắc qua sông Cấm ở Hải Phòng. Chọn vị trí đứng an toàn ngoài làn xe để nhìn nhịp cầu, không dừng giữa đường chỉ để ngắm cảnh. Không cần biết mọi chi tiết mới có thể bắt đầu quan sát. Một bước dừng ngắn cũng mở ra cách nhìn khác về khu phố.",
+        "en": "Hoàng Văn Thụ Bridge crosses the Cấm River in Hải Phòng. Choose a safe place outside traffic to look at the bridge span; never stop in the roadway for the view. There is no need to know every detail before looking. A short pause can offer another view of the neighborhood."
+      },
+      "zone": "K2",
+      "unlock": {
+        "how": "place",
+        "near": "cầu Hoàng Văn Thụ"
+      },
+      "near": "cầu Hoàng Văn Thụ",
+      "facts": [
+        {
+          "vi": "Cầu Hoàng Văn Thụ là cây cầu bắc qua sông Cấm ở Hải Phòng.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình cầu Hoàng Văn Thụ",
+        "en": "Architectural print of The Hoàng Văn Thụ Bridge"
+      }
+    },
+    {
+      "id": "ct14",
+      "title": {
+        "vi": "Cổng Bưu điện",
+        "en": "Entrance to the central post office"
+      },
+      "body": {
+        "vi": "Cổng Bưu điện đánh dấu lối vào công trình bưu điện khu trung tâm. Quan sát biển tên và khoảng lùi từ vỉa hè; cửa ra vào cần được để trống cho khách và người chuyển thư. Sổ dành chỗ cho cả công trình lẫn khoảng đường dẫn đến đó, nơi mọi người vẫn đi qua với việc riêng của mình.",
+        "en": "The post office entrance marks the way into the central post office. Notice the sign and approach from the sidewalk; leave the entrance clear for customers and mail carriers. The journal makes room for the structure and its approach, where people continue on their own errands."
+      },
+      "zone": "K2",
+      "unlock": {
+        "how": "place",
+        "near": "Bưu điện"
+      },
+      "near": "Bưu điện",
+      "facts": [
+        {
+          "vi": "Cổng Bưu điện đánh dấu lối vào công trình bưu điện khu trung tâm.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình Cổng Bưu điện",
+        "en": "Architectural print of Entrance to the central post office"
+      }
+    },
+    {
+      "id": "ct15",
+      "title": {
+        "vi": "Chợ Sắt",
+        "en": "The market at Chợ Sắt"
+      },
+      "body": {
+        "vi": "Chợ Sắt là một khu chợ quen thuộc gắn với sinh hoạt thương mại của Hải Phòng. Từ lối công cộng, nhìn những hướng người mua đến rồi dành chỗ cho người đang vận chuyển hàng. Mỗi người có thể chọn một góc nhìn khác, miễn là không cản trở lối đi và công việc của người xung quanh.",
+        "en": "Chợ Sắt is a familiar market associated with trade in Hải Phòng. From a public approach, watch the directions shoppers arrive from and give people carrying goods room. Everyone can choose a different viewpoint, provided it does not obstruct the paths or work of others."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "place",
+        "near": "Chợ Sắt"
+      },
+      "near": "Chợ Sắt",
+      "facts": [
+        {
+          "vi": "Chợ Sắt là một khu chợ quen thuộc gắn với sinh hoạt thương mại của Hải Phòng.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình Chợ Sắt",
+        "en": "Architectural print of The market at Chợ Sắt"
+      }
+    },
+    {
+      "id": "ct16",
+      "title": {
+        "vi": "Bờ kè hồ Tam Bạc",
+        "en": "Embankment at Tam Bạc Lake"
+      },
+      "body": {
+        "vi": "Hồ Tam Bạc là mặt nước trong khu trung tâm Hải Phòng. Tản bộ ở phần bờ được phép, nhìn đường kè gặp mặt nước và chú ý người đang nghỉ hoặc đi ngang. Điều đáng giữ lại là cách công trình góp mặt trong một chuyến đi, chứ không phải những chi tiết chưa được kiểm chứng.",
+        "en": "Tam Bạc Lake is a body of water in central Hải Phòng. Walk on permitted parts of the shore, look at the embankment meeting the water and mind people resting or passing. What is worth keeping is how the structure appears on a walk, not details that have not been verified."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "place",
+        "near": "hồ Tam Bạc"
+      },
+      "near": "hồ Tam Bạc",
+      "facts": [
+        {
+          "vi": "Hồ Tam Bạc là mặt nước trong khu trung tâm Hải Phòng.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình Bờ kè hồ Tam Bạc",
+        "en": "Architectural print of Embankment at Tam Bạc Lake"
+      }
+    },
+    {
+      "id": "ct17",
+      "title": {
+        "vi": "Bờ kè sông Tam Bạc",
+        "en": "Embankment on the Tam Bạc River"
+      },
+      "body": {
+        "vi": "Sông Tam Bạc đi qua khu vực trung tâm Hải Phòng. Ở nơi được phép sát bờ, nhìn đường kè dọc mặt nước; tránh mép trơn và giữ khoảng cách với người câu. Một góc nhìn chậm rãi giúp người đi phố thấy công trình trong đời sống hôm nay, thay vì chỉ lướt qua tên trên bản đồ.",
+        "en": "The Tam Bạc River runs through the central area of Hải Phòng. From a permitted place by the bank, look along the embankment; avoid slippery edges and give anglers room. A slower view helps a walker see the structure as part of life today instead of merely passing a name on a map."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "place",
+        "near": "sông Tam Bạc"
+      },
+      "near": "sông Tam Bạc",
+      "facts": [
+        {
+          "vi": "Sông Tam Bạc đi qua khu vực trung tâm Hải Phòng.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình Bờ kè sông Tam Bạc",
+        "en": "Architectural print of Embankment on the Tam Bạc River"
+      }
+    },
+    {
+      "id": "ct18",
+      "title": {
+        "vi": "Đền Tam Kỳ",
+        "en": "The place of worship at Đền Tam Kỳ"
+      },
+      "body": {
+        "vi": "Đền Tam Kỳ là một địa điểm thờ tự trong khu vực Tam Bạc. Chỉ ngắm mặt ngoài và lối cổng, giữ yên tĩnh cho khách đến thăm; Sổ không đặt ra nghi thức riêng. Có thể đứng lại một lúc để nhận ra hình dáng chung, rồi tiếp tục chuyến đi mà không làm ảnh hưởng sinh hoạt quanh đó.",
+        "en": "Đền Tam Kỳ is a place of worship in the Tam Bạc area. Observe only the exterior and gate, staying quiet for visitors; the journal invents no ritual of its own. Pause to notice the overall shape, then continue the walk without disturbing life around it."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "place",
+        "near": "Đền Tam Kỳ"
+      },
+      "near": "Đền Tam Kỳ",
+      "facts": [
+        {
+          "vi": "Đền Tam Kỳ là một địa điểm thờ tự trong khu vực Tam Bạc.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình Đền Tam Kỳ",
+        "en": "Architectural print of The place of worship at Đền Tam Kỳ"
+      }
+    },
+    {
+      "id": "ct19",
+      "title": {
+        "vi": "trường Trần Phú",
+        "en": "The school named Trần Phú"
+      },
+      "body": {
+        "vi": "Trường Trần Phú là một trường học ở Hải Phòng. Nhìn tên trường và cổng từ phần đường dành cho người đi bộ; không làm gián đoạn giờ học hay lối ra vào. Tên địa điểm được giữ nguyên trong Sổ. Mục này giới thiệu dáng vẻ bên ngoài, không thay cho hướng dẫn tại chỗ.",
+        "en": "Trần Phú school is a school in Hải Phòng. Read the school name and view the gate from the pedestrian area without interrupting lessons or access. The place name is preserved in the journal. This entry describes the exterior and does not replace local instructions."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "place",
+        "near": "trường Trần Phú"
+      },
+      "near": "trường Trần Phú",
+      "facts": [
+        {
+          "vi": "Trường Trần Phú là một trường học ở Hải Phòng.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình trường Trần Phú",
+        "en": "Architectural print of The school named Trần Phú"
+      }
+    },
+    {
+      "id": "ct20",
+      "title": {
+        "vi": "cầu Tam Bạc",
+        "en": "Tam Bạc Bridge"
+      },
+      "body": {
+        "vi": "Cầu Tam Bạc là cầu trong khu vực sông Tam Bạc. Từ vị trí an toàn, quan sát cầu nối hai phía bờ và sự thay đổi góc nhìn khi đi dọc sông. Đường nét công trình trở nên dễ nhớ hơn khi được đặt cạnh nhịp người và khoảng không chung của khu phố. Hãy để mọi người cùng sử dụng khoảng đường này.",
+        "en": "Tam Bạc Bridge is a bridge in the Tam Bạc River area. From a safe place, observe the bridge linking the banks and how the view changes along the river. The structure’s lines become easier to remember alongside the people and shared spaces of the neighborhood. Let everyone share this part of the route."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "place",
+        "near": "cầu Tam Bạc"
+      },
+      "near": "cầu Tam Bạc",
+      "facts": [
+        {
+          "vi": "Cầu Tam Bạc là cầu trong khu vực sông Tam Bạc.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình cầu Tam Bạc",
+        "en": "Architectural print of Tam Bạc Bridge"
+      }
+    },
+    {
+      "id": "ct21",
+      "title": {
+        "vi": "bến Bính",
+        "en": "Bính landing"
+      },
+      "body": {
+        "vi": "Bến Bính là khu bến gắn với giao thông đường sông ở Hải Phòng. Quan sát khu lên xuống từ nơi được phép; giữ lối đi cho khách và tuân theo chỉ dẫn an toàn của bến. Không cần biết mọi chi tiết mới có thể bắt đầu quan sát. Một bước dừng ngắn cũng mở ra cách nhìn khác về khu phố.",
+        "en": "Bính landing is associated with river transport in Hải Phòng. Observe the boarding area from a permitted place; keep the route clear and follow landing safety instructions. There is no need to know every detail before looking. A short pause can offer another view of the neighborhood."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "place",
+        "near": "bến Bính"
+      },
+      "near": "bến Bính",
+      "facts": [
+        {
+          "vi": "Bến Bính là khu bến gắn với giao thông đường sông ở Hải Phòng.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình bến Bính",
+        "en": "Architectural print of Bính landing"
+      }
+    },
+    {
+      "id": "ct22",
+      "title": {
+        "vi": "cầu Bính",
+        "en": "Bính Bridge"
+      },
+      "body": {
+        "vi": "Cầu Bính là một cây cầu bắc qua sông Cấm. Nhìn dáng cầu từ vị trí công cộng an toàn bên bờ thay vì đứng ở nơi xe đang lưu thông. Sổ dành chỗ cho cả công trình lẫn khoảng đường dẫn đến đó, nơi mọi người vẫn đi qua với việc riêng của mình. Hãy để mọi người cùng sử dụng khoảng đường này.",
+        "en": "Bính Bridge crosses the Cấm River. View the bridge from a safe public place on the bank rather than standing in moving traffic. The journal makes room for the structure and its approach, where people continue on their own errands. Let everyone share this part of the route."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "place",
+        "near": "cầu Bính"
+      },
+      "near": "cầu Bính",
+      "facts": [
+        {
+          "vi": "Cầu Bính là một cây cầu bắc qua sông Cấm.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình cầu Bính",
+        "en": "Architectural print of Bính Bridge"
+      }
+    },
+    {
+      "id": "ct23",
+      "title": {
+        "vi": "bến đò bến Bính",
+        "en": "Ferry landing at bến Bính"
+      },
+      "body": {
+        "vi": "Bến đò là nơi gắn với việc khách lên xuống phương tiện qua sông. Để ý lối chờ và phần tiếp cận mặt nước từ xa; không bước xuống phương tiện nếu chưa được người phụ trách hướng dẫn. Mỗi người có thể chọn một góc nhìn khác, miễn là không cản trở lối đi và công việc của người xung quanh.",
+        "en": "A ferry landing is a place where passengers board and leave river transport. Notice the waiting approach and water access from a distance; do not board until directed by the person in charge. Everyone can choose a different viewpoint, provided it does not obstruct the paths or work of others."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "place",
+        "near": "bến Bính"
+      },
+      "near": "bến Bính",
+      "facts": [
+        {
+          "vi": "Bến đò là nơi gắn với việc khách lên xuống phương tiện qua sông.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình bến đò bến Bính",
+        "en": "Architectural print of Ferry landing at bến Bính"
+      }
+    },
+    {
+      "id": "ct24",
+      "title": {
+        "vi": "Bến Bính bên sông Cấm",
+        "en": "Bính landing on the Cấm River"
+      },
+      "body": {
+        "vi": "Sông Cấm là con sông gắn với khu bến Bính của Hải Phòng. Từ phía ngoài khu bến, nhìn đường bờ hướng theo dòng sông và chừa chỗ cho người làm việc. Điều đáng giữ lại là cách công trình góp mặt trong một chuyến đi, chứ không phải những chi tiết chưa được kiểm chứng.",
+        "en": "The Cấm River is connected with the bến Bính landing area in Hải Phòng. From outside the landing area, follow the shoreline with your eyes and leave room for people working. What is worth keeping is how the structure appears on a walk, not details that have not been verified."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "place",
+        "near": "bến Bính"
+      },
+      "near": "bến Bính",
+      "facts": [
+        {
+          "vi": "Sông Cấm là con sông gắn với khu bến Bính của Hải Phòng.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình Bến Bính bên sông Cấm",
+        "en": "Architectural print of Bính landing on the Cấm River"
+      }
+    },
+    {
+      "id": "ct25",
+      "title": {
+        "vi": "Ga Hải Phòng",
+        "en": "Hải Phòng railway station"
+      },
+      "body": {
+        "vi": "Ga Hải Phòng là nhà ga đường sắt của thành phố. Quan sát mặt ngoài từ khu vực công cộng, chú ý lối khách ra vào và không đi vào đường tàu. Một góc nhìn chậm rãi giúp người đi phố thấy công trình trong đời sống hôm nay, thay vì chỉ lướt qua tên trên bản đồ.",
+        "en": "Ga Hải Phòng is the city’s railway station. View the exterior from a public area, mind the passenger entrances and stay off the tracks. A slower view helps a walker see the structure as part of life today instead of merely passing a name on a map."
+      },
+      "zone": "K5",
+      "unlock": {
+        "how": "place",
+        "near": "Ga Hải Phòng"
+      },
+      "near": "Ga Hải Phòng",
+      "facts": [
+        {
+          "vi": "Ga Hải Phòng là nhà ga đường sắt của thành phố.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình Ga Hải Phòng",
+        "en": "Architectural print of Hải Phòng railway station"
+      }
+    },
+    {
+      "id": "ct26",
+      "title": {
+        "vi": "Dãy phố Lương Khánh Thiện",
+        "en": "The street row on Lương Khánh Thiện"
+      },
+      "body": {
+        "vi": "Phố Lương Khánh Thiện là một tuyến phố ở khu trung tâm Hải Phòng. Dọc phần đường đi bộ, nhìn nhịp mặt tiền như một dãy phố thay đổi theo thời gian; không nêu tên cửa hàng cụ thể. Có thể đứng lại một lúc để nhận ra hình dáng chung, rồi tiếp tục chuyến đi mà không làm ảnh hưởng sinh hoạt quanh đó.",
+        "en": "Lương Khánh Thiện is a street in central Hải Phòng. From the pedestrian way, notice the rhythm of facades as a street row changing over time; no individual business is named. Pause to notice the overall shape, then continue the walk without disturbing life around it."
+      },
+      "zone": "K5",
+      "unlock": {
+        "how": "place",
+        "near": "phố Lương Khánh Thiện"
+      },
+      "near": "phố Lương Khánh Thiện",
+      "facts": [
+        {
+          "vi": "Phố Lương Khánh Thiện là một tuyến phố ở khu trung tâm Hải Phòng.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình Dãy phố Lương Khánh Thiện",
+        "en": "Architectural print of The street row on Lương Khánh Thiện"
+      }
+    },
+    {
+      "id": "ct27",
+      "title": {
+        "vi": "Nhà Kèn",
+        "en": "Nhà Kèn bandstand"
+      },
+      "body": {
+        "vi": "Nhà Kèn là một công trình quen thuộc trong không gian trung tâm Hải Phòng. Quan sát mái và khoảng trống quanh công trình từ lối đi; để không gian chung cho người khác cùng sử dụng. Tên địa điểm được giữ nguyên trong Sổ. Mục này giới thiệu dáng vẻ bên ngoài, không thay cho hướng dẫn tại chỗ.",
+        "en": "Nhà Kèn is a familiar structure in central Hải Phòng. View its roof and surrounding open space from the path, leaving the shared area available to others. The place name is preserved in the journal. This entry describes the exterior and does not replace local instructions."
+      },
+      "zone": "K5",
+      "unlock": {
+        "how": "place",
+        "near": "Nhà Kèn"
+      },
+      "near": "Nhà Kèn",
+      "facts": [
+        {
+          "vi": "Nhà Kèn là một công trình quen thuộc trong không gian trung tâm Hải Phòng.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình Nhà Kèn",
+        "en": "Architectural print of Nhà Kèn bandstand"
+      }
+    },
+    {
+      "id": "ct28",
+      "title": {
+        "vi": "Cổng Ga Hải Phòng",
+        "en": "Entrance to Ga Hải Phòng"
+      },
+      "body": {
+        "vi": "Cổng Ga Hải Phòng dẫn vào khu phục vụ hành khách đường sắt. Từ ngoài cổng, chú ý hướng khách đi và khu vực chờ; không đứng chắn hành lý hay phương tiện. Đường nét công trình trở nên dễ nhớ hơn khi được đặt cạnh nhịp người và khoảng không chung của khu phố.",
+        "en": "The entrance to Ga Hải Phòng leads to the rail passenger area. From outside the entrance, watch the direction of passenger movement and waiting areas without blocking luggage or vehicles. The structure’s lines become easier to remember alongside the people and shared spaces of the neighborhood."
+      },
+      "zone": "K5",
+      "unlock": {
+        "how": "place",
+        "near": "Ga Hải Phòng"
+      },
+      "near": "Ga Hải Phòng",
+      "facts": [
+        {
+          "vi": "Cổng Ga Hải Phòng dẫn vào khu phục vụ hành khách đường sắt.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình Cổng Ga Hải Phòng",
+        "en": "Architectural print of Entrance to Ga Hải Phòng"
+      }
+    },
+    {
+      "id": "ct29",
+      "title": {
+        "vi": "Cảng Hoàng Diệu",
+        "en": "The port of Cảng Hoàng Diệu"
+      },
+      "body": {
+        "vi": "Cảng Hoàng Diệu là khu cảng gắn với hoạt động bốc xếp hàng ở Hải Phòng. Nhìn từ khu vực công cộng bên ngoài ranh giới cảng; mọi hoạt động trong cảng phải theo hướng dẫn an toàn. Không cần biết mọi chi tiết mới có thể bắt đầu quan sát. Một bước dừng ngắn cũng mở ra cách nhìn khác về khu phố.",
+        "en": "Cảng Hoàng Diệu is a port area associated with cargo handling in Hải Phòng. Look from a public area outside the port boundary; all activity inside follows safety instructions. There is no need to know every detail before looking. A short pause can offer another view of the neighborhood."
+      },
+      "zone": "K6",
+      "unlock": {
+        "how": "place",
+        "near": "Cảng Hoàng Diệu"
+      },
+      "near": "Cảng Hoàng Diệu",
+      "facts": [
+        {
+          "vi": "Cảng Hoàng Diệu là khu cảng gắn với hoạt động bốc xếp hàng ở Hải Phòng.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình Cảng Hoàng Diệu",
+        "en": "Architectural print of The port of Cảng Hoàng Diệu"
+      }
+    },
+    {
+      "id": "ct30",
+      "title": {
+        "vi": "cầu cảng Hoàng Diệu",
+        "en": "The quay at Hoàng Diệu"
+      },
+      "body": {
+        "vi": "Cầu cảng là công trình cho tàu tiếp cận và bốc dỡ hàng. Nhìn về phía cầu cảng từ xa, không tự ý đến mép nước hay bước vào khu đang vận hành. Sổ dành chỗ cho cả công trình lẫn khoảng đường dẫn đến đó, nơi mọi người vẫn đi qua với việc riêng của mình. Hãy để mọi người cùng sử dụng khoảng đường này.",
+        "en": "A quay is a structure where vessels can come alongside for cargo handling. View the quay from a distance; do not approach the water edge or enter an active work area without authorization. The journal makes room for the structure and its approach, where people continue on their own errands. Let everyone share this part of the route."
+      },
+      "zone": "K6",
+      "unlock": {
+        "how": "place",
+        "near": "Cảng Hoàng Diệu"
+      },
+      "near": "Cảng Hoàng Diệu",
+      "facts": [
+        {
+          "vi": "Cầu cảng là công trình cho tàu tiếp cận và bốc dỡ hàng.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình cầu cảng Hoàng Diệu",
+        "en": "Architectural print of The quay at Hoàng Diệu"
+      }
+    },
+    {
+      "id": "ct31",
+      "title": {
+        "vi": "kho bãi Cảng Hoàng Diệu",
+        "en": "Warehouses at Hoàng Diệu Port"
+      },
+      "body": {
+        "vi": "Khu kho bãi phục vụ việc tập kết hàng trong hoạt động cảng. Từ ngoài ranh giới, quan sát các khối công trình phục vụ hàng hóa; không đi theo xe vào lối nội bộ. Mỗi người có thể chọn một góc nhìn khác, miễn là không cản trở lối đi và công việc của người xung quanh.",
+        "en": "Warehouse and storage areas support cargo staging in port operations. From outside the boundary, observe the cargo-related structures; do not follow vehicles into internal routes. Everyone can choose a different viewpoint, provided it does not obstruct the paths or work of others."
+      },
+      "zone": "K6",
+      "unlock": {
+        "how": "place",
+        "near": "Cảng Hoàng Diệu"
+      },
+      "near": "Cảng Hoàng Diệu",
+      "facts": [
+        {
+          "vi": "Khu kho bãi phục vụ việc tập kết hàng trong hoạt động cảng.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình kho bãi Cảng Hoàng Diệu",
+        "en": "Architectural print of Warehouses at Hoàng Diệu Port"
+      }
+    },
+    {
+      "id": "ct32",
+      "title": {
+        "vi": "cổng cảng Hoàng Diệu",
+        "en": "Hoàng Diệu Port gate"
+      },
+      "body": {
+        "vi": "Cổng cảng là lối kiểm soát người và phương tiện ra vào khu làm việc. Đứng ngoài đường xe chạy và không cản lối kiểm soát; việc vào cảng chỉ dành cho người được phép. Điều đáng giữ lại là cách công trình góp mặt trong một chuyến đi, chứ không phải những chi tiết chưa được kiểm chứng.",
+        "en": "The port gate controls people and vehicles entering and leaving the workplace. Stay outside vehicle lanes and do not obstruct access control; only authorized people may enter the port. What is worth keeping is how the structure appears on a walk, not details that have not been verified."
+      },
+      "zone": "K6",
+      "unlock": {
+        "how": "place",
+        "near": "Cảng Hoàng Diệu"
+      },
+      "near": "Cảng Hoàng Diệu",
+      "facts": [
+        {
+          "vi": "Cổng cảng là lối kiểm soát người và phương tiện ra vào khu làm việc.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình cổng cảng Hoàng Diệu",
+        "en": "Architectural print of Hoàng Diệu Port gate"
+      }
+    },
+    {
+      "id": "ct33",
+      "title": {
+        "vi": "Đình Hàng Kênh",
+        "en": "The communal house of Đình Hàng Kênh"
+      },
+      "body": {
+        "vi": "Ở Hải Phòng, Đình Hàng Kênh là công trình tín ngưỡng. Quan sát từ bên ngoài và để ý phần cổng, mái; tôn trọng khách đến thăm và không tự đặt ra nghi thức. Một góc nhìn chậm rãi giúp người đi phố thấy công trình trong đời sống hôm nay, thay vì chỉ lướt qua tên trên bản đồ.",
+        "en": "Đình Hàng Kênh is a religious and community heritage building in Hải Phòng. Observe the gate and roof from outside; respect visitors and do not invent any ritual. A slower view helps a walker see the structure as part of life today instead of merely passing a name on a map."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "place",
+        "near": "Đình Hàng Kênh"
+      },
+      "near": "Đình Hàng Kênh",
+      "facts": [
+        {
+          "vi": "Ở Hải Phòng, Đình Hàng Kênh là công trình tín ngưỡng.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình Đình Hàng Kênh",
+        "en": "Architectural print of The communal house of Đình Hàng Kênh"
+      }
+    },
+    {
+      "id": "ct34",
+      "title": {
+        "vi": "Chùa Dư Hàng",
+        "en": "The pagoda of Chùa Dư Hàng"
+      },
+      "body": {
+        "vi": "Chùa Dư Hàng là một ngôi chùa ở Hải Phòng. Giữ giọng nhỏ khi nhìn mặt ngoài, nhường lối cho người đến chùa và chỉ đứng ở khu vực được phép. Có thể đứng lại một lúc để nhận ra hình dáng chung, rồi tiếp tục chuyến đi mà không làm ảnh hưởng sinh hoạt quanh đó.",
+        "en": "Chùa Dư Hàng is a Buddhist pagoda in Hải Phòng. Keep your voice low while viewing the exterior, give visitors room and stay in permitted areas. Pause to notice the overall shape, then continue the walk without disturbing life around it."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "place",
+        "near": "Chùa Dư Hàng"
+      },
+      "near": "Chùa Dư Hàng",
+      "facts": [
+        {
+          "vi": "Chùa Dư Hàng là một ngôi chùa ở Hải Phòng.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình Chùa Dư Hàng",
+        "en": "Architectural print of The pagoda of Chùa Dư Hàng"
+      }
+    },
+    {
+      "id": "ct35",
+      "title": {
+        "vi": "Cổng Đình Hàng Kênh",
+        "en": "The entrance gate of Đình Hàng Kênh"
+      },
+      "body": {
+        "vi": "Cổng Đình Hàng Kênh là phần tiếp cận công trình đình. Nhìn đường nét cổng từ bên ngoài mà không che lối; ngôn ngữ và cử chỉ ở nơi thờ tự cần chừng mực. Tên địa điểm được giữ nguyên trong Sổ. Mục này giới thiệu dáng vẻ bên ngoài, không thay cho hướng dẫn tại chỗ.",
+        "en": "The gate of Đình Hàng Kênh is part of the approach to the communal house. View the gate’s lines from outside without blocking the entrance; use respectful words and gestures at a place of worship. The place name is preserved in the journal. This entry describes the exterior and does not replace local instructions."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "place",
+        "near": "Đình Hàng Kênh"
+      },
+      "near": "Đình Hàng Kênh",
+      "facts": [
+        {
+          "vi": "Cổng Đình Hàng Kênh là phần tiếp cận công trình đình.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình Cổng Đình Hàng Kênh",
+        "en": "Architectural print of The entrance gate of Đình Hàng Kênh"
+      }
+    },
+    {
+      "id": "ct36",
+      "title": {
+        "vi": "Cổng Chùa Dư Hàng",
+        "en": "The entrance gate of Chùa Dư Hàng"
+      },
+      "body": {
+        "vi": "Cổng Chùa Dư Hàng đánh dấu lối vào khuôn viên chùa. Chọn vị trí bên ngoài để ngắm tổng thể cổng; không gây ồn hoặc tùy tiện đi vào khu không dành cho khách. Đường nét công trình trở nên dễ nhớ hơn khi được đặt cạnh nhịp người và khoảng không chung của khu phố.",
+        "en": "The gate of Chùa Dư Hàng marks the entrance to the pagoda grounds. Choose an exterior spot to view the gate as a whole; avoid noise and do not enter areas closed to visitors. The structure’s lines become easier to remember alongside the people and shared spaces of the neighborhood."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "place",
+        "near": "Chùa Dư Hàng"
+      },
+      "near": "Chùa Dư Hàng",
+      "facts": [
+        {
+          "vi": "Cổng Chùa Dư Hàng đánh dấu lối vào khuôn viên chùa.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình Cổng Chùa Dư Hàng",
+        "en": "Architectural print of The entrance gate of Chùa Dư Hàng"
+      }
+    },
+    {
+      "id": "ct37",
+      "title": {
+        "vi": "bệnh viện Việt Tiệp",
+        "en": "Việt Tiệp Friendship Hospital"
+      },
+      "body": {
+        "vi": "Việt Tiệp là bệnh viện tại thành phố Hải Phòng. Quan sát từ vỉa hè bên ngoài, tránh ghi hình người bệnh và luôn nhường đường cho người cần ra vào. Không cần biết mọi chi tiết mới có thể bắt đầu quan sát. Một bước dừng ngắn cũng mở ra cách nhìn khác về khu phố.",
+        "en": "Việt Tiệp is a hospital in the city of Hải Phòng. Observe from the sidewalk outside, avoid recording patients and always make room for people entering or leaving. There is no need to know every detail before looking. A short pause can offer another view of the neighborhood."
+      },
+      "zone": "K8",
+      "unlock": {
+        "how": "place",
+        "near": "bệnh viện Việt Tiệp"
+      },
+      "near": "bệnh viện Việt Tiệp",
+      "facts": [
+        {
+          "vi": "Việt Tiệp là bệnh viện tại thành phố Hải Phòng.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình bệnh viện Việt Tiệp",
+        "en": "Architectural print of Việt Tiệp Friendship Hospital"
+      }
+    },
+    {
+      "id": "ct38",
+      "title": {
+        "vi": "Cổng bệnh viện Việt Tiệp",
+        "en": "Entrance to Việt Tiệp Hospital"
+      },
+      "body": {
+        "vi": "Cổng bệnh viện Việt Tiệp là lối tiếp cận khu bệnh viện. Chỉ đứng trên vỉa hè được phép, giữ thông lối cho xe và người; sự riêng tư ở đây quan trọng hơn việc ngắm cảnh. Sổ dành chỗ cho cả công trình lẫn khoảng đường dẫn đến đó, nơi mọi người vẫn đi qua với việc riêng của mình.",
+        "en": "The entrance to Việt Tiệp Hospital provides access to the hospital grounds. Stay on permitted sidewalks and keep access clear for vehicles and people; privacy matters more here than sightseeing. The journal makes room for the structure and its approach, where people continue on their own errands."
+      },
+      "zone": "K8",
+      "unlock": {
+        "how": "place",
+        "near": "bệnh viện Việt Tiệp"
+      },
+      "near": "bệnh viện Việt Tiệp",
+      "facts": [
+        {
+          "vi": "Cổng bệnh viện Việt Tiệp là lối tiếp cận khu bệnh viện.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình Cổng bệnh viện Việt Tiệp",
+        "en": "Architectural print of Entrance to Việt Tiệp Hospital"
+      }
+    },
+    {
+      "id": "ct39",
+      "title": {
+        "vi": "Dãy phố Nhà Thương",
+        "en": "Street row along Nhà Thương"
+      },
+      "body": {
+        "vi": "Phố Nhà Thương là một tuyến phố ở Hải Phòng, gần bệnh viện Việt Tiệp. Từ vỉa hè công cộng, nhìn nhịp dãy phố mà không ngắm vào phòng riêng hay cản lối người cần đến bệnh viện. Mỗi người có thể chọn một góc nhìn khác, miễn là không cản trở lối đi và công việc của người xung quanh.",
+        "en": "Nhà Thương is a street in Hải Phòng near Việt Tiệp Hospital. From the public sidewalk, notice the rhythm of the street row without looking into private rooms or blocking hospital visitors. Everyone can choose a different viewpoint, provided it does not obstruct the paths or work of others."
+      },
+      "zone": "K8",
+      "unlock": {
+        "how": "place",
+        "near": "bệnh viện Việt Tiệp"
+      },
+      "near": "bệnh viện Việt Tiệp",
+      "facts": [
+        {
+          "vi": "Phố Nhà Thương là một tuyến phố ở Hải Phòng, gần bệnh viện Việt Tiệp.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình Dãy phố Nhà Thương",
+        "en": "Architectural print of Street row along Nhà Thương"
+      }
+    },
+    {
+      "id": "ct40",
+      "title": {
+        "vi": "Dãy nhà bệnh viện Việt Tiệp",
+        "en": "Hospital buildings at Việt Tiệp"
+      },
+      "body": {
+        "vi": "Bệnh viện Việt Tiệp có các khu nhà phục vụ việc khám chữa bệnh. Quan sát bố cục chung từ phía đường công cộng, không cản lối xe cấp cứu hoặc làm phiền người đến khám. Điều đáng giữ lại là cách công trình góp mặt trong một chuyến đi, chứ không phải những chi tiết chưa được kiểm chứng.",
+        "en": "Việt Tiệp Hospital has buildings for providing medical care. Observe the overall arrangement from the public street without blocking emergency vehicles or disturbing patients. What is worth keeping is how the structure appears on a walk, not details that have not been verified."
+      },
+      "zone": "K8",
+      "unlock": {
+        "how": "place",
+        "near": "bệnh viện Việt Tiệp"
+      },
+      "near": "bệnh viện Việt Tiệp",
+      "facts": [
+        {
+          "vi": "Bệnh viện Việt Tiệp có các khu nhà phục vụ việc khám chữa bệnh.",
+          "certainty": "well_known"
+        }
+      ],
+      "decor": {
+        "vi": "Tranh công trình Dãy nhà bệnh viện Việt Tiệp",
+        "en": "Architectural print of Hospital buildings at Việt Tiệp"
+      }
+    }
+  ],
+  "meta": {
+    "count": 40,
+    "viChars": 15385,
+    "writtenBy": "G13d"
+  }
+}

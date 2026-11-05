@@ -1,0 +1,459 @@
+{
+  "format": "hp.v2.interim.so/1",
+  "page": "ca",
+  "entries": [
+    {
+      "id": "ca01",
+      "title": {
+        "vi": "Dáng bạc cửa sông",
+        "en": "Silver at the river mouth"
+      },
+      "body": {
+        "vi": "Thân cá ánh bạc, dáng thuôn gọn. Ở vùng nước lợ cửa sông, một đàn cá đối lướt qua có thể để lại những vòng sóng nhỏ trên mặt nước.",
+        "en": "Silver scales cover a streamlined body. In the brackish river mouth, a shoal of mullet passing by can leave small rings on the surface."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "fish"
+      },
+      "name": {
+        "vi": "Cá đối",
+        "en": "Mullet"
+      },
+      "legacy": "fish_ca_doi",
+      "rare": false,
+      "water": "cua_song",
+      "bestPeriods": [
+        "sang"
+      ],
+      "bestWeather": [
+        "gio"
+      ]
+    },
+    {
+      "id": "ca02",
+      "title": {
+        "vi": "Vệt vây gần bờ",
+        "en": "A fin beside the bank"
+      },
+      "body": {
+        "vi": "Cá rô phi có thân dẹt và chiếc vây lưng dài. Khi mặt hồ yên, người câu thường nhìn khoảng nước sát bờ trước khi thả mồi.",
+        "en": "Tilapia have flat bodies and long dorsal fins. When the lake is still, an angler often studies the water by the bank before casting."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "fish"
+      },
+      "name": {
+        "vi": "Cá rô phi",
+        "en": "Tilapia"
+      },
+      "legacy": "fish_ca_ro_phi",
+      "rare": false,
+      "water": "ho",
+      "bestPeriods": [
+        "trua"
+      ],
+      "bestWeather": [
+        "nang"
+      ]
+    },
+    {
+      "id": "ca03",
+      "title": {
+        "vi": "Vảy chép dưới nước",
+        "en": "Carp scales underwater"
+      },
+      "body": {
+        "vi": "Những hàng vảy lớn làm cá chép dễ nhận ra khi kéo lên gần mặt nước. Con cá khỏe này gợi người câu giữ cần chắc và kiên nhẫn.",
+        "en": "Rows of large scales make a carp easy to recognize near the surface. This strong fish calls for a steady rod and patience."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "fish"
+      },
+      "name": {
+        "vi": "Cá chép",
+        "en": "Common carp"
+      },
+      "legacy": "fish_ca_chep",
+      "rare": false,
+      "water": "song_tam_bac",
+      "bestPeriods": [
+        "sang_som"
+      ],
+      "bestWeather": [
+        "suong_mu"
+      ]
+    },
+    {
+      "id": "ca04",
+      "title": {
+        "vi": "Bóng nhỏ đáy sông",
+        "en": "A small shadow on the riverbed"
+      },
+      "body": {
+        "vi": "Cá bống có dáng nhỏ, thường ở gần đáy. Giữa vùng cửa sông, màu thân kín đáo khiến nó khó thấy hơn lớp nước phía trên.",
+        "en": "The little goby tends to stay close to the bottom. Its subdued coloring makes it harder to spot beneath the water at the river mouth."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "fish"
+      },
+      "name": {
+        "vi": "Cá bống",
+        "en": "Goby"
+      },
+      "legacy": "fish_ca_bong",
+      "rare": false,
+      "water": "cua_song",
+      "bestPeriods": [
+        "chieu"
+      ],
+      "bestWeather": [
+        "gio"
+      ]
+    },
+    {
+      "id": "ca05",
+      "title": {
+        "vi": "Chiếc vây dựng",
+        "en": "The raised fin"
+      },
+      "body": {
+        "vi": "Cá rô đồng thân chắc, có vây lưng gai. Lúc gỡ cá, người chơi cần nâng nhẹ và để ý phần vây thay vì nắm vội.",
+        "en": "The sturdy climbing perch has a spiny dorsal fin. When unhooking one, lift it gently and mind the fin instead of grabbing hastily."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "fish"
+      },
+      "name": {
+        "vi": "Cá rô đồng",
+        "en": "Climbing perch"
+      },
+      "legacy": null,
+      "rare": false,
+      "water": "ho",
+      "bestPeriods": [
+        "sang"
+      ],
+      "bestWeather": [
+        "nang"
+      ]
+    },
+    {
+      "id": "ca06",
+      "title": {
+        "vi": "Ngọn cỏ ven nước",
+        "en": "Grass by the water"
+      },
+      "body": {
+        "vi": "Cá trắm cỏ có thân dài và lớp vảy rõ. Gặp con cá này trong Sổ là dịp để ý những khoảng bờ có cây cỏ soi xuống nước.",
+        "en": "Grass carp have long bodies and distinct scales. Finding one in the journal invites a closer look at grassy banks reflected in the water."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "fish"
+      },
+      "name": {
+        "vi": "Cá trắm cỏ",
+        "en": "Grass carp"
+      },
+      "legacy": null,
+      "rare": true,
+      "water": "song_tam_bac",
+      "bestPeriods": [
+        "sang_som"
+      ],
+      "bestWeather": [
+        "suong_mu"
+      ]
+    },
+    {
+      "id": "ca07",
+      "title": {
+        "vi": "Lưng xám mặt nước",
+        "en": "A gray back near the surface"
+      },
+      "body": {
+        "vi": "Cá mè trắng có thân dẹt và màu sáng. Mặt nước rộng của sông Cấm làm một lần chờ phao cũng thành lúc nghỉ chân yên tĩnh.",
+        "en": "Silver carp have flat, pale bodies. On the broad Cấm River, waiting for the float can become a quiet pause in the day."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "fish"
+      },
+      "name": {
+        "vi": "Cá mè trắng",
+        "en": "Silver carp"
+      },
+      "legacy": null,
+      "rare": false,
+      "water": "song_cam",
+      "bestPeriods": [
+        "trua"
+      ],
+      "bestWeather": [
+        "nang"
+      ]
+    },
+    {
+      "id": "ca08",
+      "title": {
+        "vi": "Vệt loang của cá mè",
+        "en": "The mottled carp"
+      },
+      "body": {
+        "vi": "Dáng đầu lớn cùng những vệt màu không đều giúp phân biệt cá mè hoa. Trong trò chơi, đây là một mục khó gặp của trang cá.",
+        "en": "A broad head and uneven markings distinguish the bighead carp. In the game, this is one of the less common journal finds."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "fish"
+      },
+      "name": {
+        "vi": "Cá mè hoa",
+        "en": "Bighead carp"
+      },
+      "legacy": null,
+      "rare": true,
+      "water": "song_cam",
+      "bestPeriods": [
+        "chieu"
+      ],
+      "bestWeather": [
+        "gio"
+      ]
+    },
+    {
+      "id": "ca09",
+      "title": {
+        "vi": "Hàng vảy trôi",
+        "en": "The scales of a mud carp"
+      },
+      "body": {
+        "vi": "Cá trôi có thân thuôn và hàng vảy xếp đều. Một buổi mưa nhẹ bên sông Tam Bạc khiến tiếng nước trở thành bạn đồng hành của người câu.",
+        "en": "Mud carp have streamlined bodies and even rows of scales. In light rain beside the Tam Bạc River, the sound of water keeps an angler company."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "fish"
+      },
+      "name": {
+        "vi": "Cá trôi",
+        "en": "Mud carp"
+      },
+      "legacy": null,
+      "rare": false,
+      "water": "song_tam_bac",
+      "bestPeriods": [
+        "sang"
+      ],
+      "bestWeather": [
+        "mua"
+      ]
+    },
+    {
+      "id": "ca10",
+      "title": {
+        "vi": "Râu cá dưới bóng râm",
+        "en": "Whiskers in the shade"
+      },
+      "body": {
+        "vi": "Cá trê có râu và làn da trơn. Nhìn kỹ quanh miệng cá sẽ thấy những sợi râu nhỏ, khác hẳn dáng cá có vảy bên cạnh.",
+        "en": "Catfish have whiskers and smooth skin. Look around the mouth for the fine barbels, quite unlike the scales on neighboring fish."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "fish"
+      },
+      "name": {
+        "vi": "Cá trê",
+        "en": "Walking catfish"
+      },
+      "legacy": null,
+      "rare": false,
+      "water": "ho",
+      "bestPeriods": [
+        "toi"
+      ],
+      "bestWeather": [
+        "mua"
+      ]
+    },
+    {
+      "id": "ca11",
+      "title": {
+        "vi": "Dáng dài trong lau",
+        "en": "A long shape among the reeds"
+      },
+      "body": {
+        "vi": "Cá quả có thân dài và đầu bè. Mục này lưu lại vẻ ngoài đặc trưng của cá nước ngọt, không phải lời hứa về một mẻ câu dễ dàng.",
+        "en": "The snakehead has a long body and a broad head. This entry records its freshwater appearance, not a promise of an easy catch."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "fish"
+      },
+      "name": {
+        "vi": "Cá quả",
+        "en": "Snakehead"
+      },
+      "legacy": null,
+      "rare": true,
+      "water": "song_tam_bac",
+      "bestPeriods": [
+        "chieu"
+      ],
+      "bestWeather": [
+        "nong"
+      ]
+    },
+    {
+      "id": "ca12",
+      "title": {
+        "vi": "Vảy nhỏ ánh đồng",
+        "en": "Small coppery scales"
+      },
+      "body": {
+        "vi": "Cá diếc có dáng dẹt và lớp vảy ánh vàng nâu. Bên hồ, chiếc phao đứng im khá lâu cũng cho người câu cơ hội ngắm bóng cây.",
+        "en": "Crucian carp have flat bodies and golden brown scales. A float resting motionless by the lake gives an angler time to watch the trees reflected there."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "fish"
+      },
+      "name": {
+        "vi": "Cá diếc",
+        "en": "Crucian carp"
+      },
+      "legacy": null,
+      "rare": false,
+      "water": "ho",
+      "bestPeriods": [
+        "sang"
+      ],
+      "bestWeather": [
+        "lanh"
+      ]
+    },
+    {
+      "id": "ca13",
+      "title": {
+        "vi": "Bóng tròn lướt qua",
+        "en": "A rounded flash"
+      },
+      "body": {
+        "vi": "Cá chim trắng nước ngọt có thân dẹt, trông gần như tròn khi nghiêng mình. Tên gọi quen thuộc dễ làm người mới nhầm với cá biển.",
+        "en": "The freshwater pacu has a flat body that looks almost round from the side. Its familiar Vietnamese name can lead newcomers to confuse it with sea fish."
+      },
+      "zone": "K4",
+      "unlock": {
+        "how": "fish"
+      },
+      "name": {
+        "vi": "Cá chim trắng nước ngọt",
+        "en": "Freshwater pacu"
+      },
+      "legacy": null,
+      "rare": false,
+      "water": "song_cam",
+      "bestPeriods": [
+        "trua"
+      ],
+      "bestWeather": [
+        "nong"
+      ]
+    },
+    {
+      "id": "ca14",
+      "title": {
+        "vi": "Vệt sáng trên mặt hồ",
+        "en": "A flash across the lake"
+      },
+      "body": {
+        "vi": "Cá mương nhỏ và thon, ánh bạc khi bắt sáng. Một đàn lướt gần mặt nước trông như những nét ngắn vừa vẽ rồi xóa.",
+        "en": "Sharpbellies are small and slender, flashing silver in the light. A shoal near the surface looks like short strokes appearing and vanishing."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "fish"
+      },
+      "name": {
+        "vi": "Cá mương",
+        "en": "Sharpbelly"
+      },
+      "legacy": null,
+      "rare": false,
+      "water": "ho",
+      "bestPeriods": [
+        "sang"
+      ],
+      "bestWeather": [
+        "nang"
+      ]
+    },
+    {
+      "id": "ca15",
+      "title": {
+        "vi": "Dáng nhỏ dưới bùn",
+        "en": "A small shape in the mud"
+      },
+      "body": {
+        "vi": "Cá chạch đồng có thân dài, nhỏ và sống ở nước ngọt. Trong Sổ, mục khó gặp này dành cho người thích để ý những loài cá sát đáy.",
+        "en": "The pond loach has a small, elongated freshwater body. This uncommon game entry rewards people who notice fish living close to the bottom."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "fish"
+      },
+      "name": {
+        "vi": "Cá chạch đồng",
+        "en": "Pond loach"
+      },
+      "legacy": null,
+      "rare": true,
+      "water": "song_tam_bac",
+      "bestPeriods": [
+        "toi"
+      ],
+      "bestWeather": [
+        "lanh"
+      ]
+    },
+    {
+      "id": "ca16",
+      "title": {
+        "vi": "Vân trên mình cá",
+        "en": "Patterns on a fish"
+      },
+      "body": {
+        "vi": "Cá sặc rằn có thân dẹt với những vệt sẫm trên mình. Màu và hình dáng riêng giúp trang cá thêm đa dạng mà vẫn thuộc nhóm nước ngọt.",
+        "en": "The snakeskin gourami has a flat body with dark markings. Its distinctive shape and color add variety to the freshwater collection."
+      },
+      "zone": "K3",
+      "unlock": {
+        "how": "fish"
+      },
+      "name": {
+        "vi": "Cá sặc rằn",
+        "en": "Snakeskin gourami"
+      },
+      "legacy": null,
+      "rare": false,
+      "water": "ho",
+      "bestPeriods": [
+        "chieu"
+      ],
+      "bestWeather": [
+        "nang"
+      ]
+    }
+  ],
+  "meta": {
+    "count": 16,
+    "viChars": 2353,
+    "writtenBy": "G13d"
+  }
+}
