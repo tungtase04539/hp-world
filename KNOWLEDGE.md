@@ -2065,6 +2065,12 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
 20. **Daemon giữ trạng thái quan trọng CHỈ trong bộ nhớ** (05/11 dailyretro: khởi động lại 23:20 ⇒ báo cáo "gộp 0, STALL 0" thay vì 33/10).
     Chặn: `phaseD/dailyretro.mjs` lưu mốc ở `retro/.off`, thiếu thì tìm chỗ qua nửa đêm trong log. Luật: mọi daemon phaseD có trạng thái cần sống
     qua khởi động lại (con trỏ log, mốc ngày, đã-xử-lý) phải lưu ra tệp hoặc suy lại được từ final_gate.log (như specq/depsd dò dòng đã ghi).
+21. **9Router cạn hạn mức TUẦN (9/9 tài khoản, reset 07–10/11) mà bộ canh im lặng** (05/11 ~23:10–23:55): 6 đặc tả đợt 3 + 2 việc công cụ
+    chờ vô hạn (codex.exe 3–4 s CPU trong 40 phút). q9watch cũ coi tài khoản hết tuần nhưng sắp hồi 5h là "sắp dùng được". Chặn: `phaseD/q9watch.mjs`
+    viết lại — "dùng được" = 5h < 95 % và tuần < 90 %; không còn ⇒ tự `cx_off=true` + `9ROUTER_OUT`/`STALL 9router`; có lại ≥ 30 điểm tuần ⇒
+    `9ROUTER_BACK`. `hostq.sh` thấy `cx_off` ⇒ việc `cx/*` tự chạy x20. `x20_pace.mjs` nhận `phaseD/x20_override.json` {cap, until, ahead}
+    để dồn việc sang x20 khi làn khác chết (vẫn chặn vượt đường thẳng quá `ahead` điểm). Dấu hiệu nhận ra việc host "treo": tệp phiên
+    `.codex-*/sessions/…jsonl` không ghi thêm > 20 phút.
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
