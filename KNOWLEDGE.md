@@ -2016,6 +2016,45 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
   `provenanceAcknowledged` (so khớp CHÍNH XÁC, phân biệt hoa/thường); `privacy.html` chỉ dùng 3 cụm đã duyệt ("tài khoản Google",
   "nút Google", "thư viện đăng nhập của Google") — viết "Tài khoản Google" hoa đầu câu KHÔNG khớp cụm (D2-17).
 
+## 8e. Sổ sai lầm & cách chặn tái diễn (từ 2026-11-05)
+
+Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phương án sửa để sau không bị lặp lại, có note lại vào kiến thức". Quy tắc: mỗi lỗi vận hành
+⇒ (1) sửa gốc, (2) lỗi IM LẶNG thì thêm cơ chế tự phát hiện, (3) ghi một mục ở đây trong CÙNG commit. Bộ canh nền: `hp-world-work/phaseD/stallwatch.mjs`
+(5 phút: tiến trình nền chết, việc đủ điều kiện mà không chạy, VPS còn chỗ mà không mở hộp, soát mồ côi, việc xong chưa soát ⇒ dòng `STALL …`).
+
+1. **Regex trong chuỗi template mất `\`** (depsd `(\S+)` thành `(S+)`): depsd chưa từng ghi DEPS_OK — REL2 kẹt ~3 giờ, G0a2 ~1,5 giờ. Chặn: viết `\\` trong
+   template; thử bộ canh mới với dòng log THẬT trước khi tin; stallwatch "deps" báo sau 10 phút.
+2. **Chú thích `//` / `#` giữa biểu thức nuốt phần sau** (vpssync `REPO` 04/11 ⇒ VPS ngồi không ~9 giờ; box_deps 05/11 nuốt `throw`). Chặn: chú thích luôn ở
+   dòng riêng; sau mỗi lần sửa công cụ chạy `node --check` / `bash -n` + một lần chạy thử.
+3. **Heredoc của công cụ Bash (Claude Code) nuốt `\`** ⇒ ghi regex hỏng vào tệp. Chặn: mã có `\` chỉ sửa bằng Edit/Write, không qua heredoc / `node -e`.
+4. **Công cụ Edit có thể đổi cả tệp LF→CRLF** (box_keys, oa_codex: diff ~600 dòng). Chặn: sau Edit xem `git diff --stat`; HEAD là LF thì chuẩn hoá về LF.
+5. **Làn x20 bị lái sang 9Router** (oa_codex_retry ưu tiên `cx/` + `lanes.official=false`). Chặn: nhánh DIRECT; thêm làn/tài khoản mới ⇒ kiểm lần chạy ĐẦU
+   (đối số `-m` của codex.exe, phiên ghi vào CODEX_HOME nào).
+6. **Tên tệp việc host `40b-…`** không khớp advwatch `^\d+-<ID>\.done$` ⇒ không được soát. Chặn: tệp việc host luôn `<số>-<ID>.job`.
+7. **Khởi động lại advwatch giết lượt soát con nhưng để lại `state/<tag>.running`** ⇒ E3/E8/PERF1F đứng 8 giờ (kéo theo E3b, E15, mở rộng 10 km) và chiếm
+   suất soát. Chặn: KHÔNG khởi động lại advwatch khi đang soát — chạy thêm một bản song song dùng chung state; stallwatch "review-orphan" (tệp args
+   `args/<auto-|twin->?<tag>.json`).
+8. **Docker 29 in IPAM khác** (`IPRange`/`Gateway` rỗng) ⇒ kiểm mạng bằng so nguyên chuỗi hỏng (VPS1 04/11; VPS2 05/11 — G0bF mất một lượt). Chặn:
+   `hpNetOk` (box_deps.mjs: JSON `docker network inspect`, chỉ xét bridge/internal/nhãn/inhibit_ipv4/một subnet/không cổng) + test; **`tools/ai/box_accept.mjs`
+   BẮT BUỘC** sau khi dựng/nâng cấp máy, đổi Docker hay `tools/ai/box*` (ensure, egress-test, dry, dry-deps; 05/11 VPS1 + VPS2 đạt 5/5).
+9. **Trần RAM VPS tính theo mức CẤP** (6 GB × hộp) ⇒ một suất trống dù RAM thật dư (hộp dùng ~1–4 GB). Chặn: BUDGET_MB sát RAM thật (VPS1 29696,
+   VPS2 57344); stallwatch "vps chạy < max mà có việc sẵn sàng".
+10. **Dồn hết việc chờ sang VPS2 ⇒ VPS1 sắp ngồi không.** Chặn: `phaseD/box/overflow.mjs` cân bằng VPS1⇄VPS2, rồi tràn hộp laptop, rồi host 9Router.
+11. **Tràn việc sang host lúc RAM laptop thấp + cờ GPU** ⇒ chặn G0b đường găng (hostq chỉ 1 suất GPU; RAM < NEED+3000). Chặn: chỉ tràn sang host khi
+    laptop ≥ 9 GB trống; việc tràn GPU=0 (Chrome thật luôn qua gpulock).
+12. **Gói thượng nguồn gộp mà thiếu hợp đồng** (G0a2 thiếu v2bus/v2push/registry init ⇒ G0b NO-GO sau 11 phút, ~4 giờ đường găng). Chặn: CỔNG HỢP ĐỒNG —
+    dòng `REQUIRES: <path> :: <regex>` trong đặc tả, depsd kiểm trên noibo trước DEPS_OK, thiếu ⇒ "STALL contract"; gói cung cấp ghi "Provides" + test
+    (`phaseD/jobs/phaseE/RULES_SPEC.md`).
+13. **TaskStop chỉ giết vỏ bash**, vòng lặp con vẫn chạy. Chặn: tìm PID theo tên script, Stop-Process đúng PID.
+14. **Bộ canh mới báo nhầm** (log chỉ có giờ:phút không ngày; tệp args có tiền tố `auto-`). Chặn: thử trên dữ liệu thật; chỉ xét sự kiện từ lúc khởi động.
+15. **Test để timer chạy khi assertion trượt** ⇒ tiến trình `node --test` treo vô hạn. Chặn: dừng watcher/timer trong `finally`.
+16. **Ước năng lực x20 từ MỘT mốc đo** (1 %/22 phút) lệch ~2× (thật ~1,5 %/giờ-việc). Chặn: ước từ cửa sổ ≥ 1 giờ; `phaseD/costwatch.mjs` đo trung bình 24 giờ.
+
+Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
+(AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
+100 s) từ VPS1; systemd `hp-boxq` BUDGET_MB 57344 / CPU_MAX 48 (~9 hộp). Laptop: `phaseD/box/vpssync2.sh` (hàng `queue-vps2/`, dòng nhật ký `(vps2)`),
+advwatch đọc cả queue-vps2, vòng sửa của advreview xếp vào queue-vps2.
+
 ## 9. Deploy
 
 - **CLOUDFLARE (từ 21/10/2026 — repo chuyển RIÊNG TƯ vì `audit/` có 4.408 ảnh Google Street View):** repo riêng tư làm

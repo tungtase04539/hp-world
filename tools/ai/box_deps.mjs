@@ -37,6 +37,17 @@ export const DEPS_REGISTRY = 'https://registry.npmjs.org/';
 export const DEPS_PINNED_TARBALLS = Object.freeze({
   'https://github.com/uNetworking/uWebSockets.js/archive/refs/tags/v20.71.0.tar.gz': 'sha512-7n0nRfAdZVKODssGRteboZwxd3aGTYHN+ZR+BJiCosYDuya7u9kDnLMWPYnKgOfjWpPe1lY07JxYF2iDHFv5IA==',
 });
+// 05/11: kiểm mạng hp-box* bằng JSON của `docker network inspect --format '{{json .}}'` thay vì so nguyên chuỗi — mỗi bản Docker in
+// IPAM.Config khác nhau (Docker 29 thêm IPRange/Gateway rỗng: VPS1 04/11 rồi VPS2 05/11 đều dừng mọi hộp). Chỉ xét các trường quyết định
+// an toàn: bridge, --internal, nhãn hp-box=1, inhibit_ipv4=true, đúng MỘT subnet và KHÔNG có IP cổng/IPRange/AuxAddress.
+export function hpNetOk(json) {
+  let n; try { n = typeof json === 'string' ? JSON.parse(json) : json; } catch { return false; }
+  const cfg = (n && n.IPAM && Array.isArray(n.IPAM.Config)) ? n.IPAM.Config : [];
+  const empty = (v) => v === undefined || v === null || v === '' || (typeof v === 'object' && !Object.keys(v).length);
+  return !!n && n.Driver === 'bridge' && n.Internal === true && !!n.Labels && n.Labels['hp-box'] === '1' && !!n.Options && n.Options['com.docker.network.bridge.inhibit_ipv4'] === 'true'
+    && cfg.length === 1 && /^[0-9.]+\/\d{1,2}$/.test(cfg[0].Subnet || '') && empty(cfg[0].Gateway) && empty(cfg[0].IPRange) && empty(cfg[0].AuxiliaryAddresses);
+}
+export const hpNetSummary = (json) => { try { const n = JSON.parse(json); return JSON.stringify({ Driver: n.Driver, Internal: n.Internal, hpbox: n.Labels && n.Labels['hp-box'], inhibit: n.Options && n.Options['com.docker.network.bridge.inhibit_ipv4'], IPAM: n.IPAM && n.IPAM.Config }); } catch { return String(json).slice(0, 300); } };
 export const DEPS_NET = 'hp-box-deps-net', DEPS_PROXY = 'hp-box-deps-proxy', DEPS_PROXY_PORT = 3128;
 export const DEPS_PROXY_ALLOW = 'registry.npmjs.org:443,github.com:443,codeload.github.com:443'; // github.com/…/archive → 302 codeload
 export const DEPS_MAX_STREAM_MB = 1536; // trần luồng stdout của container dựng (tar + manifest) ghi lên ổ C: (/b của container 2g)
@@ -184,16 +195,14 @@ function ensureBuilderImage(img) {
 }
 
 // ---------- (3) mạng của bộ dựng: --internal + proxy danh sách trắng ----------
-const NET_FMT = '{{.Internal}} {{index .Labels "hp-box"}} {{index .Options "com.docker.network.bridge.inhibit_ipv4"}} {{json .IPAM.Config}}';
 // Mạng hp-box-deps-net (--internal, không IP cổng như hp-box-net) + container hp-box-deps-proxy (ảnh proxy của làn hộp, BOX_ALLOW =
 // DEPS_PROXY_ALLOW). Chỉ tạo/sửa thứ mang nhãn hp-box=1 của chính làn này; lệch cấu hình mà không phải của mình ⇒ dừng, không đụng.
 export function ensureDepsInfra(proxyImage = 'hp-box:proxy1') {
   const dk = (a) => run('docker', a, { encoding: 'utf8' });
   const ok = (a) => { const r = dk(a); if (r.status !== 0) throw new Error(`docker ${a.slice(0, 3).join(' ')}: ${String(r.stderr).trim().slice(-300)}`); return r.stdout.trim(); };
-  let n = dk(['network', 'inspect', DEPS_NET, '--format', NET_FMT]);
-  if (n.status !== 0) { ok(['network', 'create', '--internal', '--label', 'hp-box=1', '--label', 'hp-box.role=deps-net', '-o', 'com.docker.network.bridge.inhibit_ipv4=true', DEPS_NET]); n = dk(['network', 'inspect', DEPS_NET, '--format', NET_FMT]); }
-  // Docker 29 (VPS2 Ubuntu 24.04, 05/11): IPAM in thêm "IPRange":"","Gateway":"" rỗng — chấp nhận như box_codex ensureNetwork.
-  if (!/^true 1 true \[\{"Subnet":"[0-9./]+"(,"IPRange":"","Gateway":"")?\}\]$/.test(n.stdout.trim())) throw new Error(`${DEPS_NET} tồn tại nhưng không đúng cấu hình (${n.stdout.trim()}) — dừng, không tự sửa`);
+  let n = dk(['network', 'inspect', DEPS_NET, '--format', '{{json .}}']);
+  if (n.status !== 0) { ok(['network', 'create', '--internal', '--label', 'hp-box=1', '--label', 'hp-box.role=deps-net', '-o', 'com.docker.network.bridge.inhibit_ipv4=true', DEPS_NET]); n = dk(['network', 'inspect', DEPS_NET, '--format', '{{json .}}']); }
+  if (!hpNetOk(n.stdout)) throw new Error(`${DEPS_NET} tồn tại nhưng không đúng cấu hình (${hpNetSummary(n.stdout)}) — dừng, không tự sửa`);
   const pimgId = ok(['image', 'inspect', proxyImage, '--format', '{{.Id}}']);
   const c = dk(['container', 'inspect', DEPS_PROXY, '--format', '{{.State.Running}} {{.Image}} {{index .Config.Labels "hp-box"}} {{range .Config.Env}}{{if eq (index (split . "=") 0) "BOX_ALLOW"}}{{.}}{{end}}{{end}}']);
   if (c.status === 0) {

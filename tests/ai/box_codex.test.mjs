@@ -934,6 +934,29 @@ test('run.sh đánh thức (vá phản biện): tín hiệu cũ rồi lỗi TẠ
   assert.match(fresh.blog, /transient wait cut short: key [0-9a-f]{8} topped up \(host wake\)/); assert.ok(fresh.secs < 20, `chờ ${fresh.secs}s`);
 });
 
+// ---- 05/11: kiểm mạng hp-box* bằng JSON (hpNetOk) — mỗi bản Docker in IPAM khác nhau (Docker 29: VPS1 04/11, VPS2 05/11 đều dừng mọi hộp) ----
+test('hpNetOk: chấp nhận mọi định dạng Docker hợp lệ, từ chối mọi lệch về an toàn (cổng, internal, nhãn, inhibit, nhiều subnet)', async () => {
+  const { hpNetOk } = await import('../../tools/ai/box_deps.mjs');
+  const base = { Driver: 'bridge', Internal: true, Labels: { 'hp-box': '1', 'hp-box.role': 'deps-net' }, Options: { 'com.docker.network.bridge.inhibit_ipv4': 'true' } };
+  const net = (cfg, extra = {}) => JSON.stringify({ ...base, IPAM: { Driver: 'default', Options: {}, Config: cfg }, ...extra });
+  assert.equal(hpNetOk(net([{ Subnet: '172.18.0.0/16' }])), true, 'Docker 24–28');
+  assert.equal(hpNetOk(net([{ Subnet: '172.19.0.0/16', IPRange: '', Gateway: '' }])), true, 'Docker 29 (VPS1/VPS2)');
+  assert.equal(hpNetOk(net([{ Subnet: '172.19.0.0/16', IPRange: '', Gateway: '', AuxiliaryAddresses: {} }])), true, 'trường rỗng thêm');
+  assert.equal(hpNetOk(net([{ Subnet: '172.19.0.0/16' }], { EnableIPv6: false, Scope: 'local', Created: 'x' })), true, 'trường lạ ngoài IPAM');
+  for (const [why, j] of [
+    ['có IP cổng', net([{ Subnet: '172.19.0.0/16', Gateway: '172.19.0.1' }])],
+    ['IPRange', net([{ Subnet: '172.19.0.0/16', IPRange: '172.19.1.0/24' }])],
+    ['không internal', net([{ Subnet: '172.19.0.0/16' }], { Internal: false })],
+    ['thiếu nhãn', net([{ Subnet: '172.19.0.0/16' }], { Labels: {} })],
+    ['inhibit tắt', net([{ Subnet: '172.19.0.0/16' }], { Options: {} })],
+    ['hai subnet', net([{ Subnet: '172.19.0.0/16' }, { Subnet: '172.20.0.0/16' }])],
+    ['không subnet', net([])],
+    ['driver khác', net([{ Subnet: '172.19.0.0/16' }], { Driver: 'macvlan' })],
+    ['IPv6 subnet', net([{ Subnet: 'fd00::/64' }])],
+    ['không phải JSON', 'true 1 true [{"Subnet":"172.19.0.0/16"}]'],
+  ]) assert.equal(hpNetOk(j), false, why);
+});
+
 // ---- 31/10 --deps: phụ thuộc npm TIN CẬY dựng trên máy chủ (box_deps.mjs), giải trong hộp; patch chạm node_modules / chép blob phụ thuộc ⇒ từ chối ----
 import { depsKey, readDepsManifests, pruneDepsCache, loadCacheEntry, depOidSet, depsPathDenied, builderArgs, builderImage, DEPS_MODES, DEP_OID_MIN_BYTES, EMPTY_BLOB,
   validateDepsManifest, isSemverRange, depsTrust, depsBaseRefReject, splitDepsStream, runCapped, DEPS_NET, DEPS_PROXY, DEPS_PROXY_ALLOW, DEPS_PINNED_TARBALLS, DEPS_TRAILER_LEN } from '../../tools/ai/box_deps.mjs';

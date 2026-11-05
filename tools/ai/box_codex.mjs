@@ -51,7 +51,7 @@ import { fileURLToPath } from 'url';
 import { guardText } from './ds_min.mjs';
 import { loadPool, keyId, keyTexts, queryUsage, queryAll, readHolders, chooseKey, reserveKey, keysTable, createKeyWatcher, settle, deliverKey, wakeBox, probeFailures,
   fakeUsageServer, dropHolder, redactKeys, INUSE_DIR, KEYS_DIR } from './box_keys.mjs';
-import { DEPS_MODES, readDepsManifests, builderImage, nodeVersionOfImage, ensureDeps, pruneDepsCache, depOidSet, depsPathDenied, SHORT_NAME_83 } from './box_deps.mjs';
+import { DEPS_MODES, readDepsManifests, builderImage, nodeVersionOfImage, ensureDeps, pruneDepsCache, depOidSet, depsPathDenied, SHORT_NAME_83, hpNetOk, hpNetSummary } from './box_deps.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BOX_DIR = path.join(HERE, 'box');
@@ -138,12 +138,12 @@ function ensureImage(tag, dockerfile, files, { chromium = false } = {}) {
 }
 // --internal: không có tuyến ra ngoài. inhibit_ipv4: cầu nối trong VM Docker KHÔNG có IP cổng (172.x.0.1) — nếu không, container
 // chạm được mọi dịch vụ nghe 0.0.0.0 trên VM Docker qua IP cổng (đo 31/10: IP cổng trả RST, tức là tới được).
-const NET_FMT = '{{.Internal}} {{index .Labels "hp-box"}} {{index .Options "com.docker.network.bridge.inhibit_ipv4"}} {{json .IPAM.Config}}';
-// Docker 29 (VPS 04/11) in thêm "IPRange":"","Gateway":"" rỗng trong IPAM.Config — vẫn bắt buộc internal + nhãn + inhibit_ipv4 + một subnet.
+// Kiểm bằng hpNetOk (box_deps.mjs): JSON đầy đủ của `docker network inspect`, chỉ xét trường quyết định an toàn — không vỡ khi bản
+// Docker in thêm trường (Docker 29 thêm IPRange/Gateway rỗng: VPS1 04/11, VPS2 05/11).
 function ensureNetwork() {
-  let r = dk(['network', 'inspect', NET, '--format', NET_FMT]);
-  if (r.status !== 0) { dkOk(['network', 'create', '--internal', '--label', 'hp-box=1', '-o', 'com.docker.network.bridge.inhibit_ipv4=true', NET]); r = dk(['network', 'inspect', NET, '--format', NET_FMT]); }
-  if (!/^true 1 true \[\{"Subnet":"[0-9./]+"(,"IPRange":"","Gateway":"")?\}\]$/.test(r.stdout.trim())) throw new Error(`${NET} tồn tại nhưng không đúng cấu hình hp-box (${r.stdout.trim()}) — dừng, không tự sửa`);
+  let r = dk(['network', 'inspect', NET, '--format', '{{json .}}']);
+  if (r.status !== 0) { dkOk(['network', 'create', '--internal', '--label', 'hp-box=1', '-o', 'com.docker.network.bridge.inhibit_ipv4=true', NET]); r = dk(['network', 'inspect', NET, '--format', '{{json .}}']); }
+  if (!hpNetOk(r.stdout)) throw new Error(`${NET} tồn tại nhưng không đúng cấu hình hp-box (${hpNetSummary(r.stdout)}) — dừng, không tự sửa`);
 }
 function ensureProxy() {
   const pimgId = dkOk(['image', 'inspect', PIMG, '--format', '{{.Id}}']);
