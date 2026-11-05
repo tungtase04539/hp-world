@@ -26,6 +26,7 @@ export const CH = {
   FIX: 0, PAINT: 1, TOP: 2, HELM: 3, TOP2: 4, HEAD: 5, TAIL: 6, SKIN: 7, HAIR: 8, BOT: 9, HELM2: 10, BOT2: 11,
   MASK: 12, SKIN2: 13, HAIR2: 14, CARGO: 15, SIGN: 16, SHOE: 17, LOWLEG: 18, FOREARM: 19, BAG: 20, FOREARM2: 21,
   LOWLEG2: 22, AMBER: 23, SHOE2: 24,
+  HEAD_CORE: 25, HEAD_LENS: 26, TAIL_CORE: 27, TAIL_LENS: 28,
 };
 // bit 0/1/4 theo loại; 2-3, 5-11 là của NGƯỜI A/B (dùng chung số bit cho người đi bộ và người lái)
 export const OPT = {
@@ -467,9 +468,10 @@ function bikeApron(rows) {
   const g = loft(secs, { flip: true, shade: [1, 1, 0.9, 0.65, 0.55, 0.65, 0.9, 1] });
   return g;
 }
-function bikeLamp(w, h, x, y, z, tilt) {
-  const g = new THREE.CylinderGeometry(1, 1, 0.035, 8, 1);
-  return g.rotateX(Math.PI / 2).scale(w / 2, h / 2, 1).rotateX(tilt).translate(x, y, z);
+function bikeLamp(K, w, h, x, y, z, tilt, channel = CH.HEAD) {
+  const lamps = new Kit(), facing = channel === CH.HEAD ? 1 : -1;
+  carLamp(lamps, 0, 0, 0, w, h, facing, channel, channel === CH.HEAD ? BK.lens : BK.red, true, true);
+  for (const g of lamps.parts) K.parts.push(g.rotateX(tilt).translate(x, y, z));
 }
 // gương + ghi-đông + tay nắm (grip ở ±gx): cần gương mảnh chếch ra ngoài, mặt gương chữ nhật bo (hình bầu dục dẹt)
 function handlebar(K, hy, hz, gx, my, det) {
@@ -517,8 +519,10 @@ export function motorbikeGeometry(type = 'scooter', { rider = 'none', lo = false
     K.add(seg([-0.12, 0.3, -0.38], [-0.13, 0.36, -0.82], 0.045, 0.04, det > 1 ? 6 : 5), { c: BK.chrome, r: 0.35, m: 1 });   // ống xả (phải)
     K.add(beam([0, 0.27, 0.62], [0, 0.94, 0.52], 0.055, 0.05), { c: BK.dark, r: 0.5 });          // phuộc
     K.add(det > 0 ? bikeShell([[0.63, 1.0, 1.07, 0.13], [0.54, 0.98, 1.12, 0.17], [0.36, 0.97, 1.10, 0.13]]) : slab([[0.36, 0.94], [0.58, 0.98], [0.62, 1.06], [0.52, 1.12], [0.36, 1.1]], 0.34, 0, 0.03), paint);   // ốp đầu
-    K.add(det > 0 ? bikeLamp(0.2, 0.065, 0, 1.035, 0.639, 0.15) : box(0.2, 0.06, 0.04, 0, 1.02, 0.6, 0.15), { c: BK.lens, ch: CH.HEAD, r: 0.1 });         // đèn pha
-    K.add(box(0.16, 0.05, 0.04, 0, 0.66, -0.93), { c: BK.red, ch: CH.TAIL, r: 0.2 });
+    if (det > 0) bikeLamp(K, 0.2, 0.065, 0, 1.035, 0.639, 0.15);
+    else K.add(box(0.2, 0.06, 0.04, 0, 1.02, 0.6, 0.15), { c: BK.lens, ch: CH.HEAD, r: 0.1 });         // đèn pha
+    if (det > 0) bikeLamp(K, 0.16, 0.05, 0, 0.66, -0.93, 0, CH.TAIL);
+    else K.add(box(0.16, 0.05, 0.04, 0, 0.66, -0.93), { c: BK.red, ch: CH.TAIL, r: 0.2 });
     if (det > 0) for (const s of [-1, 1]) K.add(box(0.05, 0.03, 0.03, s * 0.12, 0.69, -0.91), { c: BK.amber, ch: CH.AMBER, r: 0.2 });
     K.add(box(0.3, 0.025, 0.16, 0, 0.83, -0.82), { c: BK.chrome, r: 0.3, m: 1 });                // tay dắt sau
     K.add(box(0.18, 0.12, 0.015, 0, 0.47, -0.9, 0.2), { c: BK.plate, r: 0.6 });                   // biển số
@@ -534,11 +538,13 @@ export function motorbikeGeometry(type = 'scooter', { rider = 'none', lo = false
     K.add(slab([[0.4, 0.58], [0.55, 0.64], [0.74, 0.64], [0.9, 0.52], [0.88, 0.48], [0.74, 0.6], [0.55, 0.6], [0.42, 0.54]], 0.1, 0, 0.01), paint);
     for (const s of [-1, 1]) K.add(seg([s * 0.07, 0.3, 0.63], [s * 0.07, 0.93, 0.5], 0.021, 0.021, 5), { c: BK.chrome, r: 0.25, m: 1 });   // phuộc
     K.add(det > 0 ? bikeShell([[0.61, 0.96, 1.04, 0.105], [0.49, 0.94, 1.09, 0.135], [0.36, 0.94, 1.06, 0.09]]) : slab([[0.36, 0.92], [0.56, 0.96], [0.6, 1.04], [0.48, 1.09], [0.36, 1.06]], 0.27, 0, 0.03), paint);
-    K.add(det > 0 ? bikeLamp(0.15, 0.07, 0, 0.995, 0.619, 0.15) : box(0.15, 0.08, 0.04, 0, 0.99, 0.58, 0.15), { c: BK.lens, ch: CH.HEAD, r: 0.1 });
+    if (det > 0) bikeLamp(K, 0.15, 0.07, 0, 0.995, 0.619, 0.15);
+    else K.add(box(0.15, 0.08, 0.04, 0, 0.99, 0.58, 0.15), { c: BK.lens, ch: CH.HEAD, r: 0.1 });
     K.add(box(0.05, 0.1, 0.6, 0.12, 0.36, -0.32), { c: BK.black, r: 0.6 });                       // hộp xích
     K.add(seg([-0.13, 0.28, -0.1], [-0.14, 0.33, -0.8], 0.042, 0.038, det > 1 ? 6 : 5), { c: BK.chrome, r: 0.3, m: 1 });
     for (const s of [-1, 1]) K.add(seg([s * 0.13, 0.3, -0.6], [s * 0.13, 0.78, -0.48], 0.024, 0.024, 4), { c: BK.black, r: 0.5 });
-    K.add(box(0.14, 0.05, 0.05, 0, 0.77, -0.96), { c: BK.red, ch: CH.TAIL, r: 0.2 });
+    if (det > 0) bikeLamp(K, 0.14, 0.05, 0, 0.77, -0.96, 0, CH.TAIL);
+    else K.add(box(0.14, 0.05, 0.05, 0, 0.77, -0.96), { c: BK.red, ch: CH.TAIL, r: 0.2 });
     if (det > 0) for (const s of [-1, 1]) K.add(box(0.05, 0.03, 0.03, s * 0.13, 0.77, -0.94), { c: BK.amber, ch: CH.AMBER, r: 0.2 });
     K.add(box(0.18, 0.12, 0.015, 0, 0.6, -0.95, 0.15), { c: BK.plate, r: 0.6 });
     K.add(beam([0.2, 0.3, 0.03], [-0.2, 0.3, 0.03], 0.02, 0.02), { c: BK.black, r: 0.5 });       // gác chân
@@ -555,9 +561,11 @@ export function motorbikeGeometry(type = 'scooter', { rider = 'none', lo = false
     K.add(seg([-0.13, 0.34, -0.4], [-0.14, 0.42, -0.9], 0.05, 0.045, det > 1 ? 6 : 5), { c: BK.chrome, r: 0.3, m: 1 });
     K.add(beam([0, 0.3, 0.68], [0, 1.0, 0.58], 0.065, 0.06), { c: BK.dark, r: 0.5 });
     K.add(det > 0 ? bikeShell([[0.67, 1.05, 1.12, 0.155], [0.56, 1.04, 1.18, 0.19], [0.4, 1.02, 1.16, 0.14]]) : slab([[0.4, 1.0], [0.62, 1.04], [0.66, 1.12], [0.55, 1.18], [0.4, 1.16]], 0.38, 0, 0.03), paint);
-    K.add(det > 0 ? bikeLamp(0.26, 0.06, 0, 1.085, 0.679, 0.2) : box(0.26, 0.05, 0.04, 0, 1.08, 0.65, 0.2), { c: BK.lens, ch: CH.HEAD, r: 0.1 });
+    if (det > 0) bikeLamp(K, 0.26, 0.06, 0, 1.085, 0.679, 0.2);
+    else K.add(box(0.26, 0.05, 0.04, 0, 1.08, 0.65, 0.2), { c: BK.lens, ch: CH.HEAD, r: 0.1 });
     K.add(box(0.3, 0.14, 0.012, 0, 1.24, 0.6, -0.45), { c: 0x2a3036, r: 0.08 });                   // kính chắn gió nhỏ
-    K.add(box(0.2, 0.05, 0.04, 0, 0.74, -0.99), { c: BK.red, ch: CH.TAIL, r: 0.2 });
+    if (det > 0) bikeLamp(K, 0.2, 0.05, 0, 0.74, -0.99, 0, CH.TAIL);
+    else K.add(box(0.2, 0.05, 0.04, 0, 0.74, -0.99), { c: BK.red, ch: CH.TAIL, r: 0.2 });
     if (det > 0) for (const s of [-1, 1]) K.add(box(0.05, 0.03, 0.03, s * 0.12, 0.76, -0.97), { c: BK.amber, ch: CH.AMBER, r: 0.2 });
     K.add(box(0.32, 0.025, 0.18, 0, 0.9, -0.86), { c: BK.chrome, r: 0.3, m: 1 });
     K.add(box(0.18, 0.12, 0.015, 0, 0.52, -0.97, 0.2), { c: BK.plate, r: 0.6 });
@@ -822,21 +830,35 @@ function carWheel(K, x, z, R, wdt, sx, { lo = false } = {}) {
     K.add(disc(face, R, z, rr, sx, n), { c: CK.alloy, r: 0.4, m: 1, shade: 0.75 });
   }
 }
-// Thấu kính vát góc và gioăng mảnh, không dùng hộp đèn nhô khỏi thân.
-function carLamp(K, x, y, z, w, h, facing, channel, color) {
-  const outline = [[-0.5, -0.42], [0.32, -0.5], [0.5, -0.22], [0.5, 0.32], [0.3, 0.5], [-0.5, 0.42]];
-  const hL = h * 1.12;   // mặt sáng ~ bằng hộp đèn bản nền (0,32 x h)
-  const outer = outline.map(([u, v]) => [x + u * w, y + v * hL * 1.14, z + facing * 0.022]);
-  const inner = outline.map(([u, v]) => [x + u * w * 0.96, y + v * hL, z + facing * 0.016]);
-  if (facing < 0) { outer.reverse(); inner.reverse(); }
-  for (let i = 0; i < 6; i++) {
-    const j = (i + 1) % 6;
-    K.add(quad(outer[i], outer[j], inner[j], inner[i]), { c: 0x40474b, r: 0.4 });
+// Kính nổi 18 mm trên gioăng; lõi quang học và kính bao dùng hai mức sáng.
+function carLamp(K, x, y, z, w, h, facing, channel, color, compact = false, bike = false) {
+  const outline = compact ? [[-0.5,-0.5],[0.5,-0.5],[0.5,0.5],[-0.5,0.5]]
+    : [[-0.5,-0.42],[0.32,-0.5],[0.5,-0.22],[0.5,0.32],[0.3,0.5],[-0.5,0.42]];
+  const head = channel === CH.HEAD, core = head ? CH.HEAD_CORE : CH.TAIL_CORE, lens = head ? CH.HEAD_LENS : CH.TAIL_LENS;
+  const n = outline.length, hL = h * 1.12;
+  const ring = outline.map(([u,v]) => [x+u*w, y+v*hL*1.14, z+facing*0.022]);
+  const back = outline.map(([u,v]) => [x+u*w*0.96, y+v*hL, z+facing*0.022]);
+  const cover = back.map(([a,b]) => [a,b,z+facing*0.040]);
+  function face(points, ch, c, roughness) {
+    const q = facing > 0 ? points : points.slice().reverse(), g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(q.flat(),3));
+    const ix=[];for(let i=1;i<q.length-1;i++)ix.push(0,i,i+1);g.setIndex(ix);
+    K.add(g,{c,ch,r:roughness});
   }
-  const face = new THREE.BufferGeometry();
-  face.setAttribute('position', new THREE.Float32BufferAttribute(inner.flat(), 3));
-  face.setIndex([0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5]);
-  K.add(face, { c: color, ch: channel, r: 0.16 });
+  // A closed backing gives the gasket a continuous dark edge without another material.
+  face(ring,CH.FIX,0x40474b,0.4);
+  for(let i=0;i<n;i++) {const j=(i+1)%n;face([back[i],back[j],cover[j],cover[i]],lens,color,0.16);}
+  face(cover,lens,color,0.16);
+  const optic = (points) => face(points.map(([u,v])=>[x+u*w,y+v*hL,z+facing*0.041]),core,color,0.16);
+  if(head) {
+    // Six-sided reflector; the broad dim lens remains legible around the bright core.
+    optic(bike ? [[-.23,-.20],[-.11,-.20],[-.06,0],[-.11,.20],[-.23,.20],[-.28,0]]
+      : [[-.23,-.14],[-.13,-.14],[-.09,0],[-.13,.14],[-.23,.14],[-.27,0]]);
+    if(!bike)optic([[.10,.33],[.39,.33],[.39,.35],[.10,.35]]);
+  } else {
+    // A narrow red signature across the cover, with the red lens visible above/below.
+    optic([[-.40,-.10],[.39,-.10],[.39,.10],[-.40,.10]]);
+  }
 }
 // MẶT TRƯỚC/SAU: cụm đèn pha ôm góc (kính trong, kênh HEAD → sáng đêm), lưới tản nhiệt tối + nẹp crôm, hốc gió
 // cản dưới, biển số; đuôi: cụm đèn hậu đỏ 2 tầng, cản sau tối, biển số. wF/wR = nửa rộng mặt mũi/đuôi đang vẽ.
@@ -844,9 +866,9 @@ function carFace(K, T, { lo = false, wN, wT, yF, yR, hF = 0.14, hR = 0.15, grill
   const zF = T.L / 2, zR = -T.L / 2;
   for (const s of [-1, 1]) {
     if (!lo) {
-      carLamp(K, s * (wN - 0.2), yF, zF, 0.32, hF, 1, CH.HEAD, CK.lens);
-      carLamp(K, s * (wT - 0.18), yR, zR, 0.34, hR, -1, CH.TAIL, CK.red);
-      for (const [w, z, y, h, ch, c, dir] of [[wN, zF, yF, hF, CH.HEAD, CK.lens, -1], [wT, zR, yR, hR, CH.TAIL, CK.red, 1]]) {
+      carLamp(K, s * (wN - 0.2), yF, zF, 0.32, hF, 1, CH.HEAD, CK.lens, T === CARS.truck);
+      carLamp(K, s * (wT - 0.18), yR, zR, 0.34, hR, -1, CH.TAIL, CK.red, T === CARS.truck);
+      for (const [w, z, y, h, ch, c, dir] of [[wN, zF, yF, hF, CH.HEAD_LENS, CK.lens, -1], [wT, zR, yR, hR, CH.TAIL_LENS, CK.red, 1]]) {
         const a = [s * (w - 0.025), y - h * 0.36, z + dir * 0.035], b = [s * (w + 0.008), y - h * 0.32, z + dir * 0.18];
         const cc = [b[0], y + h * 0.32, b[2]], d = [a[0], y + h * 0.36, a[2]];
         K.add(s * dir < 0 ? quad(a, b, cc, d) : quad(a, d, cc, b), { c, ch, r: 0.18 });
@@ -860,7 +882,7 @@ function carFace(K, T, { lo = false, wN, wT, yF, yR, hF = 0.14, hR = 0.15, grill
     // đèn hậu
     if (lo) K.add(box(0.32, hR, 0.06, s * (wT - 0.18), yR, zR + 0.01, 0, -s * 0.1, 0), { c: CK.red, ch: CH.TAIL, r: 0.15 });
     if (lo) K.add(box(0.04, hR * 0.9, 0.16, s * (wT - 0.025), yR, zR + 0.1), { c: CK.red, ch: CH.TAIL, r: 0.15 });
-    if (tallRear) K.add(box(0.12, 0.3, 0.05, s * (wT - 0.08), yR - 0.02, zR + 0.012), { c: CK.red, ch: CH.TAIL, r: 0.15 });   // đèn hậu dựng đứng (xe 16 chỗ)
+    if (tallRear) K.add(box(0.12, 0.3, 0.05, s * (wT - 0.08), yR - 0.02, zR + 0.012), { c: CK.red, ch: lo ? CH.TAIL : CH.TAIL_LENS, r: 0.15 });   // đèn hậu dựng đứng (xe 16 chỗ)
   }
   // lưới tản nhiệt + nẹp
   K.add(box((wN - 0.36) * 2, grilleH, 0.05, 0, yF - 0.01, zF + 0.0), { c: 0x141518, r: 0.55 });
@@ -1216,7 +1238,7 @@ const GL_COLOR = /* glsl */`
   else if (ch < 2.5) t = sA;
   else if (ch < 3.5) t = KIT_PICK(uKit_helm, ${PAL.helm.length}, 1.0);
   else if (ch < 4.5) t = sB;
-  else if (ch < 6.5) {}
+  else if (ch < 6.5 || (ch > 24.5 && ch < 28.5)) {}
   else if (ch < 7.5) t = skinA;
   else if (ch < 8.5) t = KIT_PICK(uKit_hair, ${PAL.hair.length}, 3.0);
   else if (ch < 9.5) t = KIT_PICK(uKit_bot, ${PAL.bot.length}, 4.0);
@@ -1238,7 +1260,7 @@ const GL_COLOR = /* glsl */`
 #ifdef USE_COLOR
   vColor.xyz = color * t;
 #endif
-  vKitLamp = kitBit(${OPT.PARKED}.0) > 0.5 ? 0.0 : (ch > 4.5 && ch < 6.5) ? ch - 4.0 : (ch > 15.5 && ch < 16.5) ? 3.0 : (ch > 22.5 && ch < 23.5) ? 4.0 : 0.0;
+  vKitLamp = kitBit(${OPT.PARKED}.0) > 0.5 ? 0.0 : (ch > 4.5 && ch < 6.5) ? ch - 4.0 : (ch > 15.5 && ch < 16.5) ? 3.0 : (ch > 22.5 && ch < 23.5) ? 4.0 : (ch > 24.5 && ch < 28.5) ? ch - 20.0 : 0.0;
   float m = step(1.5, aKit.w);
   vKitRM = vec2(aKit.w - 2.0 * m, m);
 }
@@ -1297,6 +1319,10 @@ const GL_LAMP_SIGN = /* glsl */`
 `;
 const GL_LAMP = /* glsl */`
   if (vKitLamp > 0.5 && vKitLamp < 2.5) totalEmissiveRadiance += (vKitLamp < 1.5 ? vec3(2.6, 2.4, 2.0) : vec3(1.6, 0.05, 0.03)) * uNight;
+  if (vKitLamp > 4.5 && vKitLamp < 5.5) totalEmissiveRadiance += vec3(3.4, 3.2, 2.8) * uNight;
+  if (vKitLamp > 5.5 && vKitLamp < 6.5) totalEmissiveRadiance += vec3(0.025, 0.023, 0.020) * uNight;
+  if (vKitLamp > 6.5 && vKitLamp < 7.5) totalEmissiveRadiance += vec3(2.2, 0.08, 0.04) * uNight;
+  if (vKitLamp > 7.5 && vKitLamp < 8.5) totalEmissiveRadiance += vec3(0.05, 0.002, 0.001) * uNight;
 `;
 const _mats = new Map();
 // opts: { walk: 'none'|'cpu'|'path', shirts: bool, std: bool, name } — cùng tham số → CÙNG vật liệu (cache)
@@ -1323,7 +1349,7 @@ export function kitMaterial({ walk = 'none', shirts = false, std = true, name = 
     fs = fs.replace('#include <emissivemap_fragment>', GL_LAMP_SIGN + '\n#include <emissivemap_fragment>\n' + GL_LAMP);
     sh.fragmentShader = fs;
   };
-  m.customProgramCacheKey = () => 'hp_kit_v2|' + key;
+  m.customProgramCacheKey = () => 'hp_kit_v3|' + key;
   // bóng đổ (props: xe đỗ/người — giao thông không đổ bóng): cùng cổng + dáng
   const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   d.defines = { ...m.defines };
