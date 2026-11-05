@@ -1,0 +1,746 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n16_hieu",
+  "row": 16,
+  "name": {
+    "vi": "Hiếu",
+    "en": "Hiếu"
+  },
+  "zone": "K2",
+  "kept": false,
+  "role": {
+    "vi": "Người giao hàng trẻ, bạn và đối thủ thân thiện",
+    "en": "Young courier and friendly rival"
+  },
+  "roleTag": "nguoi_giao_hang",
+  "jobLink": "giao_hang",
+  "gender": "m",
+  "ageBand": "young",
+  "voiceRole": "m_young",
+  "accent": "hp",
+  "personality": {
+    "vi": "Hiếu nhanh nhẹn, thích thử sức nhưng không hơn thua bằng cách liều. Cậu hay đùa nhẹ và luôn nhường đường khi chạy xe.",
+    "en": "Hiếu is energetic and likes a challenge, but never takes risks to win. He teases gently and gives way on the road."
+  },
+  "bio": {
+    "vi": "Hiếu giao hàng quanh khu phố cổ, thỉnh thoảng gặp người chơi trên đường nhận đơn. Cậu muốn rủ bạn thử một lượt giao hàng tiếp sức.",
+    "en": "Hiếu delivers around the old quarter and sometimes meets the player while collecting orders. He wants to invite a friend to try a delivery relay."
+  },
+  "hours": "07–22",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 6,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K2",
+        "label": {
+          "vi": "Nhà của Hiếu",
+          "en": "Hiếu’s home"
+        }
+      }
+    },
+    {
+      "from": 6,
+      "to": 7,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K2",
+        "label": {
+          "vi": "Đường tới điểm nhận hàng",
+          "en": "Street to the pickup point"
+        }
+      }
+    },
+    {
+      "from": 7,
+      "to": 22,
+      "activity": "work",
+      "place": {
+        "kind": "street",
+        "zone": "K2",
+        "near": "Bưu điện",
+        "label": {
+          "vi": "Điểm nhận hàng",
+          "en": "Parcel pickup point"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 22,
+      "to": 23,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K2",
+        "label": {
+          "vi": "Đường tới điểm nhận hàng",
+          "en": "Street to the pickup point"
+        }
+      }
+    },
+    {
+      "from": 23,
+      "to": 24,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K2",
+        "label": {
+          "vi": "Nhà của Hiếu",
+          "en": "Hiếu’s home"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "binh_nuoc",
+      "giftKind": "household",
+      "vi": "bình nước",
+      "en": "water bottle"
+    },
+    {
+      "tag": "khan_tay",
+      "giftKind": "clothing",
+      "vi": "khăn tay",
+      "en": "handkerchief"
+    },
+    {
+      "tag": "so_nho",
+      "giftKind": "stationery",
+      "vi": "sổ nhỏ",
+      "en": "pocket notebook"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "tui_qua_lon",
+      "giftKind": "household",
+      "vi": "túi xách quá lớn",
+      "en": "oversized bag"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n11_bac_nghiem",
+      "vi": "Nhận thư và hàng ở quầy Bác Nghiêm",
+      "en": "Collects mail and parcels from Nghiêm"
+    },
+    {
+      "npc": "n43_chi_binh",
+      "vi": "Biết Chị Bình qua việc điều phối đơn",
+      "en": "Knows Bình through delivery dispatch"
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Hiếu bắt đầu nhận đơn từ 7 giờ.",
+    "en": "Hiếu takes orders from 7."
+  },
+  "lines": [
+    {
+      "id": "n16_hieu.d01",
+      "vi": "Chào bạn, sáng nay đã xem kỹ điểm nhận hàng chưa?",
+      "en": "Morning! Have you checked the pickup point yet?",
+      "voiceRole": "m_young",
+      "emotion": "cheerful",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n16_hieu.d02",
+      "vi": "Trưa rồi, mình dừng xe uống nước trước khi nhận tiếp.",
+      "en": "It is lunchtime. I am stopping for water before the next order.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n16_hieu.d03",
+      "vi": "Chiều nay đường đông, bạn cứ giữ khoảng cách với xe trước.",
+      "en": "Traffic is busy this afternoon. Keep your distance from the vehicle ahead.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n16_hieu.d04",
+      "vi": "Tối rồi, bạn bật đèn xe trước khi rời chỗ sáng nhé.",
+      "en": "It is evening. Turn on your bike light before leaving this lit area.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n16_hieu.d05",
+      "vi": "Mình giao nốt đơn rồi nghỉ, bạn về cẩn thận.",
+      "en": "I will finish this delivery and rest. Take care on your way.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n16_hieu.d06",
+      "vi": "Hôm khác gặp, mình cùng thử một lộ trình khác nhé.",
+      "en": "See you another day. Let’s try another route together.",
+      "voiceRole": "m_young",
+      "emotion": "cheerful",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n16_hieu.d07",
+      "vi": "Quanh Bưu điện buổi sáng có người nhận hàng, nhớ chừa lối quầy.",
+      "en": "People collect parcels around the post office in the morning. Keep the counter clear.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4.2
+    },
+    {
+      "id": "n16_hieu.d08",
+      "vi": "Đầu cầu Hoàng Văn Thụ dễ đông lúc tan tầm, đi chậm thôi.",
+      "en": "The approach to cầu Hoàng Văn Thụ gets busy after work. Slow down.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n16_hieu.d09",
+      "vi": "Muốn tìm đường nhanh thì hỏi Chú Tâm ở đầu cầu.",
+      "en": "For route advice, ask Tâm near the bridge.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n16_hieu.d10",
+      "vi": "Kẹt xe rồi, mình dừng đúng chỗ chờ chứ không lách vội.",
+      "en": "Traffic is backed up. I will wait in a safe place rather than weave through.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "ket_xe"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n16_hieu.d11",
+      "vi": "Mưa rào đấy, mình che hàng và trú trước khi đi tiếp.",
+      "en": "A sudden shower! Let’s cover the parcels and shelter before continuing.",
+      "voiceRole": "m_young",
+      "emotion": "worried",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n16_hieu.d12",
+      "vi": "Mình kiểm tra tên đường trên đơn trước khi buộc túi.",
+      "en": "I check the street name on the order before tying the bag.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n16_hieu.d13",
+      "vi": "Hàng dễ móp thì mình để riêng, không chèn dưới kiện nặng.",
+      "en": "I separate delicate parcels instead of putting them under heavy ones.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n16_hieu.d14",
+      "vi": "Muốn giao tiếp sức thì mình bàn chỗ chuyển hàng rõ ràng trước.",
+      "en": "For a delivery relay, let’s agree on a clear handoff point first.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n16_hieu.d15",
+      "vi": "Mưa làm đường trơn, mình giữ tay lái chắc và giảm tốc.",
+      "en": "Rain makes the road slippery. I hold the handlebars firmly and slow down.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n16_hieu.d16",
+      "vi": "Túi ngoài bị mưa ướt, để mình thay lớp bọc khô.",
+      "en": "The outer bag got wet in the rain. I will replace it with a dry cover.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n16_hieu.d17",
+      "vi": "Nắng gắt thế này, mình để bình nước ở chỗ dễ lấy.",
+      "en": "In strong sun, I keep my water bottle within easy reach.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n16_hieu.d18",
+      "vi": "Lạnh thì mình kéo kín áo trước lúc ra đường.",
+      "en": "When it is cold, I fasten my jacket before setting out.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "lanh"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n16_hieu.d19",
+      "vi": "Vừa xong ca cảng à? Bạn nghỉ chân rồi mình nói chuyện.",
+      "en": "Finished at the port? Rest your feet and we can talk.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n16_hieu.d20",
+      "vi": "Bạn cũng vừa giao hàng về hả? Đơn hôm nay có khó tìm không?",
+      "en": "Back from deliveries too? Was the address hard to find today?",
+      "voiceRole": "m_young",
+      "emotion": "cheerful",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n16_hieu.d21",
+      "vi": "Sau ca bếp mà bạn còn năng lượng thế, uống nước đã nào.",
+      "en": "You still have energy after a kitchen shift! Have some water first.",
+      "voiceRole": "m_young",
+      "emotion": "teasing",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n16_hieu.d22",
+      "vi": "Bác Nghiêm luôn nhắc mình đọc lại địa chỉ, nhắc đúng thật.",
+      "en": "Nghiêm always tells me to reread the address. He is right.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n16_hieu.d23",
+      "vi": "Mình thích thi tiếp sức, nhưng giao đủ hàng mới quan trọng.",
+      "en": "I like relay challenges, but delivering everything matters most.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n16_hieu.d24",
+      "vi": "Điện thoại có tin thì mình dừng xe hẳn mới xem.",
+      "en": "If a message arrives, I stop completely before checking my phone.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n16_hieu.d25",
+      "vi": "Dây buộc túi hơi lỏng, mình kiểm lại trước khi rời điểm nhận.",
+      "en": "The bag strap is loose. I will check it before leaving the pickup point.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n16_hieu.d26",
+      "vi": "Bạn chọn đường quen trước, lát rảnh mình tìm đường khác.",
+      "en": "Take a familiar route first. We can explore another when we have time.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n16_hieu.d27",
+      "vi": "Mình vừa đếm thiếu một gói, may kiểm lại trước lúc đi.",
+      "en": "I miscounted a parcel. Good thing I checked before leaving.",
+      "voiceRole": "m_young",
+      "emotion": "teasing",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n16_hieu.d28",
+      "vi": "Có người qua đường, mình nhường họ đi hết rồi mới rẽ.",
+      "en": "Someone is crossing. I will let them pass before turning.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n16_hieu.d29",
+      "vi": "Chị Bình biết cách chia đơn, cần hỏi lịch thì gặp chị ấy.",
+      "en": "Bình knows how to dispatch orders. Ask her about the schedule.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n16_hieu.d30",
+      "vi": "Gặp bạn ở đây vui thật, nghỉ một chút rồi mình đi tiếp.",
+      "en": "It is good to see you here. Let’s rest before moving on.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n16_hieu.r01",
+        "vi": "Mình nhớ bạn rồi, từng gặp nhau ở chỗ nhận hàng nhỉ.",
+        "en": "I remember you. We met at the pickup point, right?",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n16_hieu.r02",
+        "vi": "Lần trước bạn tìm được địa chỉ khó đọc chứ?",
+        "en": "Did you find that hard-to-read address last time?",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n16_hieu.r03",
+        "vi": "Mình nhận ra chiếc túi của bạn trước cả khi thấy bạn.",
+        "en": "I recognised your bag before I saw you.",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      }
+    ],
+    "quen": [
+      {
+        "id": "n16_hieu.r04",
+        "vi": "Quen nhau rồi, cần kiểm lại đường giao cứ nhờ mình xem cùng.",
+        "en": "We know each other now. Ask me to check a delivery route with you.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 4
+      },
+      {
+        "id": "n16_hieu.r05",
+        "vi": "Bạn giữ giúp mình túi này, mình buộc lại dây nhé.",
+        "en": "Hold this bag while I retie its strap.",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n16_hieu.r06",
+        "vi": "Nếu bạn bận xếp hàng, mình giúp giữ chỗ nhận đơn.",
+        "en": "If you are busy sorting parcels, I can hold your place at pickup.",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      }
+    ],
+    "than": [
+      {
+        "id": "n16_hieu.r07",
+        "vi": "Thân rồi, lúc rảnh mình gặp nhau thử chuyến tiếp sức nhé.",
+        "en": "We are close now. Let’s meet for a relay run when we are free.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.8
+      },
+      {
+        "id": "n16_hieu.r08",
+        "vi": "Mình muốn bàn với bạn chuyện giao hàng tiếp sức, ghé điểm nhận nhé.",
+        "en": "I want to talk about a delivery relay. Meet me at the pickup point.",
+        "voiceRole": "m_young",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 4.5
+      },
+      {
+        "id": "n16_hieu.r09",
+        "vi": "Mình nhắn khi chọn được chỗ chuyển hàng an toàn.",
+        "en": "I will message you when I find a safe handoff point.",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n16_hieu.r10",
+        "vi": "Bạn là tri kỷ của mình, chiếc bình này mình chọn riêng bạn.",
+        "en": "You are my kindred spirit. I chose this bottle especially for you.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      },
+      {
+        "id": "n16_hieu.r11",
+        "vi": "Nếu bạn mở quán, mình có thể phụ nhận hàng ở cửa.",
+        "en": "If you open a shop, I can help receive deliveries at the door.",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n16_hieu.r12",
+        "vi": "Đội tiếp sức của mình có bạn là mình yên tâm rồi.",
+        "en": "I am glad to have you on our relay team.",
+        "voiceRole": "m_young",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n16_hieu.g01",
+        "vi": "Món này hợp với mình quá, bạn chọn khéo thật.",
+        "en": "This is perfect for me. You chose well.",
+        "voiceRole": "m_young",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n16_hieu.g02",
+        "vi": "Cảm ơn bạn, mình sẽ mang theo mỗi chuyến đi.",
+        "en": "Thank you. I will take it along on my trips.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n16_hieu.g03",
+        "vi": "Bạn mang quà tới à? Mình cảm ơn nhé.",
+        "en": "You brought a gift? Thank you.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.4
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n16_hieu.g04",
+        "vi": "Mình ít dùng món này, nhưng rất cảm ơn bạn đã nghĩ tới.",
+        "en": "I rarely use this, but thank you for thinking of me.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2425,
+    "estSec": 161.7,
+    "writtenBy": "G13a1"
+  }
+}

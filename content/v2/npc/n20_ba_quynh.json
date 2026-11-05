@@ -1,0 +1,745 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n20_ba_quynh",
+  "row": 20,
+  "name": {
+    "vi": "Bà Quỳnh",
+    "en": "Quỳnh"
+  },
+  "zone": "K2",
+  "kept": false,
+  "role": {
+    "vi": "Cho thuê và bán căn hộ",
+    "en": "Apartment rental and sales agent"
+  },
+  "roleTag": "can_ho",
+  "gender": "f",
+  "ageBand": "elder",
+  "voiceRole": "f_elder",
+  "accent": "hp",
+  "personality": {
+    "vi": "Bà Quỳnh từ tốn, thực tế và để người xem nhà hỏi cho rõ trước khi quyết. Bà để ý ánh sáng, chỗ cất đồ và sự riêng tư.",
+    "en": "Quỳnh is patient and practical, giving apartment viewers time to ask questions before deciding. She notices light, storage and privacy."
+  },
+  "bio": {
+    "vi": "Bà giới thiệu căn hộ cho thuê hoặc bán ở khu phố cổ. Bà còn nhớ một căn hộ cũ có cửa sổ nhìn ra sông và muốn kể chuyện về nó.",
+    "en": "Quỳnh shows apartments for rent or sale in the old quarter. She remembers an old apartment with a window facing the river and wants to tell its story."
+  },
+  "hours": "08–20",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 7,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K2",
+        "label": {
+          "vi": "Nhà của Bà Quỳnh",
+          "en": "Quỳnh’s home"
+        }
+      }
+    },
+    {
+      "from": 7,
+      "to": 8,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K2",
+        "label": {
+          "vi": "Đường tới điểm hẹn xem nhà",
+          "en": "Street to the apartment viewing meeting point"
+        }
+      }
+    },
+    {
+      "from": 8,
+      "to": 20,
+      "activity": "work",
+      "place": {
+        "kind": "work",
+        "zone": "K2",
+        "near": "cầu Hoàng Văn Thụ",
+        "label": {
+          "vi": "Điểm hẹn xem căn hộ",
+          "en": "Apartment viewing meeting point"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 20,
+      "to": 21,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K2",
+        "label": {
+          "vi": "Đường tới điểm hẹn xem nhà",
+          "en": "Street to the apartment viewing meeting point"
+        }
+      }
+    },
+    {
+      "from": 21,
+      "to": 24,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K2",
+        "label": {
+          "vi": "Nhà của Bà Quỳnh",
+          "en": "Quỳnh’s home"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "tra_sen",
+      "giftKind": "tea",
+      "vi": "trà sen",
+      "en": "lotus tea"
+    },
+    {
+      "tag": "cay_nho",
+      "giftKind": "plant",
+      "vi": "chậu cây nhỏ",
+      "en": "small potted plant"
+    },
+    {
+      "tag": "khan_mem",
+      "giftKind": "household",
+      "vi": "khăn mềm",
+      "en": "soft cloth"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "do_decor_lon",
+      "giftKind": "household",
+      "vi": "đồ trang trí quá lớn",
+      "en": "oversized ornament"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n12_chi_hong",
+      "vi": "Biết Chị Hồng qua chuyện căn hộ",
+      "en": "Knows Hồng through apartment enquiries"
+    },
+    {
+      "npc": "n17_chi_lan",
+      "vi": "Quen Chị Lan ở khu phố cổ",
+      "en": "Knows Lan in the old quarter"
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Bà Quỳnh nhận hẹn xem nhà từ 8 giờ.",
+    "en": "Quỳnh takes apartment viewing appointments from 8."
+  },
+  "lines": [
+    {
+      "id": "n20_ba_quynh.d01",
+      "vi": "Sáng rồi, cháu hẹn xem căn hộ phải không?",
+      "en": "Good morning. Are you here for an apartment viewing?",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n20_ba_quynh.d02",
+      "vi": "Trưa nắng, cháu đứng vào chỗ râm trước khi mình đi xem.",
+      "en": "It is sunny at midday. Stand in the shade before we go look.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n20_ba_quynh.d03",
+      "vi": "Chiều nay cháu muốn xem cửa sổ hay chỗ để đồ trước?",
+      "en": "This afternoon, would you like to see the window or the storage space first?",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n20_ba_quynh.d04",
+      "vi": "Tối rồi, bác bật đèn để cháu nhìn rõ lối vào.",
+      "en": "It is evening. I will turn on the light so you can see the entrance.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n20_ba_quynh.d05",
+      "vi": "Bác khóa cửa đây, cháu về cẩn thận nhé.",
+      "en": "I am locking up. Take care on your way.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n20_ba_quynh.d06",
+      "vi": "Hôm khác cháu ghé hỏi tiếp, quyết định chỗ ở không cần vội.",
+      "en": "Come back with more questions. There is no need to rush a housing decision.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n20_ba_quynh.d07",
+      "vi": "Đầu cầu Hoàng Văn Thụ thường đông lúc tan tầm, cháu nhìn kỹ khi qua.",
+      "en": "The approach to cầu Hoàng Văn Thụ is busy after work. Look carefully when crossing.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4.5
+    },
+    {
+      "id": "n20_ba_quynh.d08",
+      "vi": "Muốn gửi giấy tờ, cháu tìm Bưu điện trong khu phố cổ.",
+      "en": "To send documents, find the post office in the old quarter.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n20_ba_quynh.d09",
+      "vi": "Quán Chị Hồng ở khu này, cháu có thể ngồi đó nghỉ trước buổi hẹn.",
+      "en": "Hồng’s cafe is nearby if you want to rest before your appointment.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4.3
+    },
+    {
+      "id": "n20_ba_quynh.d10",
+      "vi": "Mưa rào rồi, bác khép cửa sổ để sàn nhà không bị ướt.",
+      "en": "A sudden shower! I will close the window so the floor stays dry.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n20_ba_quynh.d11",
+      "vi": "Mất điện thì bác đợi đủ sáng mới đưa cháu xem từng phòng.",
+      "en": "If the power goes out, I will wait for enough light before showing you the rooms.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mat_dien"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n20_ba_quynh.d12",
+      "vi": "Xem nhà thì cháu thử mở cửa sổ, xem mình có thích ánh sáng không.",
+      "en": "When viewing a home, open the window and see whether you like the light.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 4.3
+    },
+    {
+      "id": "n20_ba_quynh.d13",
+      "vi": "Bác để cháu xem chỗ cất đồ trước, cần hỏi gì cứ hỏi.",
+      "en": "I will show you the storage first. Ask anything you need.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n20_ba_quynh.d14",
+      "vi": "Chỗ ở là riêng của người ở, bác luôn hẹn trước khi đến.",
+      "en": "A home is private. I always arrange a visit in advance.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n20_ba_quynh.d15",
+      "vi": "Mưa tạt qua cửa, bác lau khô bậc để cháu khỏi trượt.",
+      "en": "Rain blew through the doorway. I will dry the step so you do not slip.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n20_ba_quynh.d16",
+      "vi": "Ô cháu ướt rồi, để ở góc này trước khi vào xem nhà.",
+      "en": "Your umbrella is wet. Leave it here before viewing the apartment.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n20_ba_quynh.d17",
+      "vi": "Nắng chiếu vào phòng, cháu thử đứng ở cửa xem có chói không.",
+      "en": "The sun is in the room. Stand by the door and see if it is too bright.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 4
+    },
+    {
+      "id": "n20_ba_quynh.d18",
+      "vi": "Trời lạnh, bác khép bớt cửa để phòng đỡ gió.",
+      "en": "It is cold. I will partly close the door to keep out the breeze.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "lanh"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n20_ba_quynh.d19",
+      "vi": "Cháu vừa xong ca cảng à? Ngồi nghỉ rồi mình hẵng xem nhà.",
+      "en": "Finished at the port? Rest before we view the apartment.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n20_ba_quynh.d20",
+      "vi": "Giao hàng xong thì cháu đặt túi gọn, mình xem từng phòng nhé.",
+      "en": "Finished delivering? Put your bag down neatly and we will see the rooms.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n20_ba_quynh.d21",
+      "vi": "Cháu mới làm bếp về, bác lấy nước cho uống trước.",
+      "en": "Back from the kitchen? I will get you some water first.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n20_ba_quynh.d22",
+      "vi": "Chị Hồng hay hỏi bác chuyện căn hộ cho người mới chuyển tới.",
+      "en": "Hồng often asks me about apartments for people new to the area.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 4
+    },
+    {
+      "id": "n20_ba_quynh.d23",
+      "vi": "Cửa sổ nhìn ra sông khiến bác nhớ một căn hộ cũ.",
+      "en": "A window facing the river reminds me of an old apartment.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n20_ba_quynh.d24",
+      "vi": "Cháu thích căn phòng thoáng hay có góc nhỏ yên tĩnh?",
+      "en": "Do you prefer an airy room or a quiet little corner?",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n20_ba_quynh.d25",
+      "vi": "Bác ghi lại điều cháu cần, lần sau khỏi phải hỏi lại.",
+      "en": "I will write down what you need so I do not have to ask again.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n20_ba_quynh.d26",
+      "vi": "Chìa khóa bác cất theo từng căn, không để lẫn vào nhau.",
+      "en": "I keep each apartment key separate so they do not get mixed up.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n20_ba_quynh.d27",
+      "vi": "Cháu cứ nhìn kỹ ổ cửa, chỗ nào chưa rõ hỏi bác.",
+      "en": "Look closely at the doorway and ask if anything is unclear.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n20_ba_quynh.d28",
+      "vi": "Một chậu cây nhỏ đặt gần cửa sổ có thể làm phòng dễ chịu hơn.",
+      "en": "A small plant by the window can make a room feel welcoming.",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n20_ba_quynh.d29",
+      "vi": "Bác không giục cháu chọn ngay, về nghĩ thêm cũng được.",
+      "en": "I will not rush you into choosing. Go home and think it over.",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n20_ba_quynh.d30",
+      "vi": "Có hôm bác tìm kính rất lâu, hóa ra nó ở trong túi áo.",
+      "en": "Once I spent ages looking for my glasses; they were in my pocket.",
+      "voiceRole": "f_elder",
+      "emotion": "teasing",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n20_ba_quynh.r01",
+        "vi": "Bác nhớ cháu rồi, cháu từng hỏi căn hộ có cửa sổ rộng.",
+        "en": "I remember you. You asked about an apartment with a wide window.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      },
+      {
+        "id": "n20_ba_quynh.r02",
+        "vi": "Cháu vẫn muốn tìm chỗ có ánh sáng dịu phải không?",
+        "en": "Are you still looking for a place with gentle light?",
+        "voiceRole": "f_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n20_ba_quynh.r03",
+        "vi": "Lần trước cháu hỏi chỗ cất đồ, bác đã ghi lại rồi.",
+        "en": "You asked about storage last time. I wrote it down.",
+        "voiceRole": "f_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      }
+    ],
+    "quen": [
+      {
+        "id": "n20_ba_quynh.r04",
+        "vi": "Quen nhau rồi, cần xem lại phòng nào cháu cứ nhờ bác dẫn.",
+        "en": "We know each other now. Ask me to show you a room again whenever needed.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.8
+      },
+      {
+        "id": "n20_ba_quynh.r05",
+        "vi": "Cháu giữ giúp bác tập giấy, bác mở cửa cho mình vào.",
+        "en": "Hold the papers while I open the door for us.",
+        "voiceRole": "f_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n20_ba_quynh.r06",
+        "vi": "Nếu còn phân vân, bác giúp cháu ghi lại các điểm cần hỏi.",
+        "en": "If you are undecided, I can help you list the questions to ask.",
+        "voiceRole": "f_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.8
+      }
+    ],
+    "than": [
+      {
+        "id": "n20_ba_quynh.r07",
+        "vi": "Thân rồi, lúc rảnh cháu sang uống trà và ngắm cửa sổ với bác.",
+        "en": "We are close now. Come have tea and look out the window with me.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 4.1
+      },
+      {
+        "id": "n20_ba_quynh.r08",
+        "vi": "Bác muốn kể cháu nghe về căn hộ cũ có cửa sổ ra sông.",
+        "en": "I want to tell you about an old apartment with a river-facing window.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n20_ba_quynh.r09",
+        "vi": "Bác nhắn cháu khi tìm lại được tờ ghi chép về căn hộ ấy.",
+        "en": "I will message you when I find my notes about that apartment.",
+        "voiceRole": "f_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n20_ba_quynh.r10",
+        "vi": "Cháu là tri kỷ của bác, chậu cây này bác dành riêng cháu.",
+        "en": "You are my kindred spirit. I chose this plant especially for you.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.8
+      },
+      {
+        "id": "n20_ba_quynh.r11",
+        "vi": "Nếu cháu mở quán, bác qua giúp tìm chỗ đặt cây gần cửa.",
+        "en": "If you open a shop, I can help find a place for a plant near the door.",
+        "voiceRole": "f_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n20_ba_quynh.r12",
+        "vi": "Bác giữ viên ngói cũ này làm kỷ niệm và muốn tặng cháu.",
+        "en": "I kept this old roof tile as a keepsake and want you to have it.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n20_ba_quynh.g01",
+        "vi": "Bác thích món này lắm, cảm ơn cháu chọn chu đáo.",
+        "en": "I like this very much. Thank you for choosing so thoughtfully.",
+        "voiceRole": "f_elder",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      },
+      {
+        "id": "n20_ba_quynh.g02",
+        "vi": "Bác sẽ đặt quà ở chỗ có ánh sáng dịu, nhìn là nhớ cháu.",
+        "en": "I will put the gift in gentle light and think of you when I see it.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n20_ba_quynh.g03",
+        "vi": "Cháu ghé thăm đã vui rồi, bác cảm ơn thêm món quà.",
+        "en": "Your visit already makes me happy. Thank you for the gift too.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n20_ba_quynh.g04",
+        "vi": "Món này bác ít dùng, nhưng lòng cháu thì bác rất quý.",
+        "en": "I rarely use this, but I appreciate your kindness very much.",
+        "voiceRole": "f_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2478,
+    "estSec": 165.2,
+    "writtenBy": "G13a1"
+  }
+}

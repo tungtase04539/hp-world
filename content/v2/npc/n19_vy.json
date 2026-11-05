@@ -1,0 +1,759 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n19_vy",
+  "row": 19,
+  "name": {
+    "vi": "Vy",
+    "en": "Vy"
+  },
+  "zone": "K2",
+  "kept": false,
+  "role": {
+    "vi": "Thợ ảnh cưới",
+    "en": "Wedding photographer"
+  },
+  "roleTag": "tho_anh_cuoi",
+  "jobLink": "chup_anh",
+  "gender": "f",
+  "ageBand": "young",
+  "voiceRole": "f_young",
+  "accent": "hp",
+  "personality": {
+    "vi": "Vy tinh ý, vui vẻ và luôn hỏi trước khi chụp người khác. Cô thích bắt những khoảnh khắc tự nhiên hơn là ép ai tạo dáng.",
+    "en": "Vy is observant and cheerful, and always asks before photographing people. She prefers natural moments to forcing anyone to pose."
+  },
+  "bio": {
+    "vi": "Vy chụp ảnh cưới trong khu phố cổ và nhận các đơn ảnh. Một tấm ảnh cưới đen trắng khiến cô muốn tìm hiểu câu chuyện phía sau.",
+    "en": "Vy photographs weddings in the old quarter and takes photo assignments. A black-and-white wedding photograph makes her curious about its story."
+  },
+  "hours": "07–19",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 6,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K2",
+        "label": {
+          "vi": "Nhà của Vy",
+          "en": "Vy’s home"
+        }
+      }
+    },
+    {
+      "from": 6,
+      "to": 7,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K2",
+        "label": {
+          "vi": "Đường tới điểm chụp ảnh",
+          "en": "Street to the photo location"
+        }
+      }
+    },
+    {
+      "from": 7,
+      "to": 19,
+      "activity": "work",
+      "place": {
+        "kind": "street",
+        "zone": "K2",
+        "near": "Bảo tàng",
+        "label": {
+          "vi": "Điểm hẹn chụp ảnh",
+          "en": "Photography meeting point"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 19,
+      "to": 20,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K2",
+        "label": {
+          "vi": "Đường tới điểm chụp ảnh",
+          "en": "Street to the photo location"
+        }
+      }
+    },
+    {
+      "from": 20,
+      "to": 23,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K2",
+        "label": {
+          "vi": "Nhà của Vy",
+          "en": "Vy’s home"
+        }
+      }
+    },
+    {
+      "from": 23,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K2",
+        "label": {
+          "vi": "Nhà của Vy",
+          "en": "Vy’s home"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "anh_in",
+      "giftKind": "photo",
+      "vi": "ảnh in giấy",
+      "en": "printed photograph"
+    },
+    {
+      "tag": "khan_ong_kinh",
+      "giftKind": "tool",
+      "vi": "khăn lau ống kính",
+      "en": "lens cloth"
+    },
+    {
+      "tag": "so_anh",
+      "giftKind": "book",
+      "vi": "sách ảnh",
+      "en": "photography book"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "khung_anh_lon",
+      "giftKind": "household",
+      "vi": "khung ảnh quá lớn",
+      "en": "oversized picture frame"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n06_anh_phuc",
+      "vi": "Quen Anh Phúc qua nghề chụp ảnh",
+      "en": "Knows Phúc through photography"
+    },
+    {
+      "npc": "n17_chi_lan",
+      "vi": "Biết Chị Lan may sửa trang phục",
+      "en": "Knows Lan makes and alters clothes"
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Vy nhận hẹn chụp từ 7 giờ.",
+    "en": "Vy takes photography appointments from 7."
+  },
+  "lines": [
+    {
+      "id": "n19_vy.d01",
+      "vi": "Chào bạn, sáng nay ánh sáng dịu, mình đang chọn góc chụp.",
+      "en": "Morning! The light is soft, so I am choosing a camera angle.",
+      "voiceRole": "f_young",
+      "emotion": "cheerful",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n19_vy.d02",
+      "vi": "Trưa rồi, mình tìm chỗ râm để khách đỡ phải nheo mắt.",
+      "en": "It is midday. I am finding shade so the couple do not have to squint.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n19_vy.d03",
+      "vi": "Chiều nay bạn đi cùng mình xem góc phố này không?",
+      "en": "Would you come look at this street corner with me this afternoon?",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n19_vy.d04",
+      "vi": "Tối xuống rồi, mình cất máy sau lượt chụp cuối nhé.",
+      "en": "It is getting dark. I will pack my camera after the last session.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n19_vy.d05",
+      "vi": "Mình bọc máy lại đây, bạn về nhớ giữ ảnh khô nhé.",
+      "en": "I am wrapping up my camera. Keep your photos dry on the way home.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n19_vy.d06",
+      "vi": "Hôm khác gặp, mình sẽ cho bạn xem tấm đã chọn.",
+      "en": "See you another day. I will show you the picture I chose.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n19_vy.d07",
+      "vi": "Quanh Bảo tàng có những góc dễ nhận ra, hẹn khách ở nơi rộng nhé.",
+      "en": "There are recognisable spots near the museum. Meet clients somewhere spacious.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4.3
+    },
+    {
+      "id": "n19_vy.d08",
+      "vi": "Đầu cầu Hoàng Văn Thụ đông lúc tan tầm, đừng đứng chắn lối.",
+      "en": "The approach to cầu Hoàng Văn Thụ is busy after work. Keep the way clear.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n19_vy.d09",
+      "vi": "Muốn hỏi may sửa đồ chụp, bạn có thể tìm Chị Lan.",
+      "en": "For clothing alterations before a photo session, you can ask Lan.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n19_vy.d10",
+      "vi": "Đám cưới đang đi qua, mình nhường lối rồi xin phép chụp sau.",
+      "en": "A wedding party is passing. Let’s give them room and ask before photographing.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "dam_cuoi"
+      },
+      "nl_intentional": [],
+      "estSec": 4
+    },
+    {
+      "id": "n19_vy.d11",
+      "vi": "Mưa rào đến rồi, mình đưa khách và máy vào mái trước.",
+      "en": "A sudden shower! I will take the clients and camera under cover first.",
+      "voiceRole": "f_young",
+      "emotion": "worried",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n19_vy.d12",
+      "vi": "Mình hỏi người được chụp có thoải mái trước khi bấm máy.",
+      "en": "I ask whether people are comfortable before taking their picture.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n19_vy.d13",
+      "vi": "Ảnh cưới đẹp khi hai người tự nhiên, không cần đứng gượng.",
+      "en": "A wedding photo looks good when the couple are relaxed, not stiff.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n19_vy.d14",
+      "vi": "Bạn thử giữ máy chắc, lấy nét rồi mới bấm nhé.",
+      "en": "Hold the camera steady, focus, then take the picture.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n19_vy.d15",
+      "vi": "Mưa đọng trên hộp máy, mình lau khô trước khi mở.",
+      "en": "Rain has collected on the camera case. I will dry it before opening.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n19_vy.d16",
+      "vi": "Áo khách bị mưa tạt, mình tìm khăn khô cho họ trước.",
+      "en": "The clients’ clothes got wet in the rain. I will find them a dry cloth first.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n19_vy.d17",
+      "vi": "Nắng gắt thì mình xoay hướng chụp để khách dễ mở mắt.",
+      "en": "In strong sun, I change the angle so clients can keep their eyes open.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n19_vy.d18",
+      "vi": "Trời lạnh, mình để khách nghỉ giữa những lượt chụp.",
+      "en": "When it is cold, I let the clients rest between shots.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "lanh"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n19_vy.d19",
+      "vi": "Bạn vừa làm cảng về à? Rửa tay rồi mình xem ảnh cùng.",
+      "en": "Finished at the port? Wash your hands and we can look at the photos.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n19_vy.d20",
+      "vi": "Giao hàng xong rồi hả? Bạn cứ để túi xuống trước khi cầm máy.",
+      "en": "Finished delivering? Put your bag down before handling the camera.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n19_vy.d21",
+      "vi": "Vừa phụ bếp xong thì uống nước đã, mình còn thời gian xem ảnh.",
+      "en": "Just finished in the kitchen? Have some water; we have time to review photos.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n19_vy.d22",
+      "vi": "Anh Phúc hay nhắc mình để ý cả khoảng trống trong khung hình.",
+      "en": "Phúc often reminds me to notice the empty space in a frame too.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n19_vy.d23",
+      "vi": "Tấm ảnh đen trắng này làm mình tò mò về người trong ảnh.",
+      "en": "This black-and-white photo makes me curious about the people in it.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n19_vy.d24",
+      "vi": "Khung hình hơi nghiêng, nhưng nụ cười ấy lại rất tự nhiên.",
+      "en": "The frame is a little tilted, but that smile is so natural.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n19_vy.d25",
+      "vi": "Mình cất thẻ nhớ cẩn thận để khỏi lẫn với thẻ trống.",
+      "en": "I store memory cards carefully so they do not get mixed up with empty ones.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n19_vy.d26",
+      "vi": "Bạn thích nền ít chi tiết hay muốn thấy cả dãy phố?",
+      "en": "Do you prefer a simple background or the whole row of buildings?",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n19_vy.d27",
+      "vi": "Chị Lan sửa trang phục khéo, cần chỉnh áo mình thử hỏi chị.",
+      "en": "Lan does neat alterations. We can ask her if a garment needs adjusting.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n19_vy.d28",
+      "vi": "Mình chờ người đi bộ qua hết rồi mới dựng máy ở chỗ rộng.",
+      "en": "I wait for pedestrians to pass before setting up in a spacious spot.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n19_vy.d29",
+      "vi": "Tấm này mình chụp hơi tối, lần tới đổi góc xem sao.",
+      "en": "I shot this one a little dark. I will try a different angle next time.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n19_vy.d30",
+      "vi": "Có lúc người được chụp cười trước, mình cũng cười theo.",
+      "en": "Sometimes the people I photograph smile first, and I smile too.",
+      "voiceRole": "f_young",
+      "emotion": "cheerful",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n19_vy.r01",
+        "vi": "Mình nhớ bạn rồi, bạn từng hỏi mình về ảnh cưới.",
+        "en": "I remember you. You once asked me about wedding photos.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      },
+      {
+        "id": "n19_vy.r02",
+        "vi": "Bạn đã xem lại những tấm ảnh lần trước chưa?",
+        "en": "Have you looked at the pictures from last time?",
+        "voiceRole": "f_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n19_vy.r03",
+        "vi": "Mình vẫn nhớ bạn thích ánh sáng tự nhiên.",
+        "en": "I remember that you like natural light.",
+        "voiceRole": "f_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "quen": [
+      {
+        "id": "n19_vy.r04",
+        "vi": "Quen nhau rồi, cần xem góc ảnh cứ nhờ mình góp ý nhé.",
+        "en": "We know each other now. Ask me for feedback on a camera angle.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n19_vy.r05",
+        "vi": "Nếu bạn cần in ảnh, mình bớt cho một chút nhé.",
+        "en": "If you need a print, I will give you a small discount.",
+        "voiceRole": "f_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n19_vy.r06",
+        "vi": "Bạn giữ giúp tấm phản sáng, mình chỉnh lại vị trí máy.",
+        "en": "Hold the reflector while I adjust the camera position.",
+        "voiceRole": "f_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      }
+    ],
+    "than": [
+      {
+        "id": "n19_vy.r07",
+        "vi": "Thân rồi, hôm rảnh mình gặp nhau đi chụp phố nhé.",
+        "en": "We are close now. Let’s meet for a photo walk when we are free.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n19_vy.r08",
+        "vi": "Mình muốn nhờ bạn xem tấm ảnh cưới đen trắng này cùng mình.",
+        "en": "I would like you to look at this black-and-white wedding photo with me.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      },
+      {
+        "id": "n19_vy.r09",
+        "vi": "Mình nhắn bạn khi tìm được góc phù hợp cho buổi chụp.",
+        "en": "I will message you when I find a suitable angle for the session.",
+        "voiceRole": "f_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n19_vy.r10",
+        "vi": "Bạn là tri kỷ của mình, tấm ảnh này mình dành riêng bạn.",
+        "en": "You are my kindred spirit. This photo is just for you.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n19_vy.r11",
+        "vi": "Nếu bạn mở quán, mình qua giúp chụp ảnh quầy nhé.",
+        "en": "If you open a shop, I can help photograph the counter.",
+        "voiceRole": "f_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n19_vy.r12",
+        "vi": "Mình muốn chụp chung một tấm, để nhớ những lần đi cùng.",
+        "en": "I would like a photo of us together to remember our walks.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n19_vy.g01",
+        "vi": "Bạn chọn đúng thứ mình thích rồi, cảm ơn nhiều!",
+        "en": "You chose just what I like. Thank you so much!",
+        "voiceRole": "f_young",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n19_vy.g02",
+        "vi": "Món này mình sẽ cất cùng đồ chụp ảnh, rất tiện.",
+        "en": "I will keep this with my camera things. It is very handy.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n19_vy.g03",
+        "vi": "Mình vui vì bạn nhớ tới, cảm ơn món quà nhé.",
+        "en": "I am glad you thought of me. Thank you for the gift.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n19_vy.g04",
+        "vi": "Món này không hợp mình lắm, nhưng mình rất quý lòng bạn.",
+        "en": "This is not quite my taste, but I appreciate the thought.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2433,
+    "estSec": 162.1,
+    "writtenBy": "G13a1"
+  }
+}

@@ -1,0 +1,745 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n17_chi_lan",
+  "row": 17,
+  "name": {
+    "vi": "Chị Lan",
+    "en": "Lan"
+  },
+  "zone": "K2",
+  "kept": false,
+  "role": {
+    "vi": "Thợ may và chủ tiệm may",
+    "en": "Tailor and tailor shop owner"
+  },
+  "roleTag": "tho_may",
+  "gender": "f",
+  "ageBand": "adult",
+  "voiceRole": "f_adult",
+  "accent": "hp",
+  "personality": {
+    "vi": "Chị Lan tỉ mỉ, thẳng thắn khi góp ý và luôn hỏi người mặc muốn cử động thế nào. Chị thích những món đồ dùng được lâu.",
+    "en": "Lan is meticulous and direct with advice. She asks how a wearer needs to move and likes useful things that last."
+  },
+  "bio": {
+    "vi": "Chị nhận may và sửa đồ trong khu phố cổ, trong đó có trang phục nghề. Chị quen Chị Hồng và những khách văn phòng trong khu.",
+    "en": "Lan makes and repairs clothes in the old quarter, including workwear. She knows Hồng and office workers in the neighbourhood."
+  },
+  "hours": "08–20",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 7,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K2",
+        "label": {
+          "vi": "Nhà của Chị Lan",
+          "en": "Lan’s home"
+        }
+      }
+    },
+    {
+      "from": 7,
+      "to": 8,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K2",
+        "label": {
+          "vi": "Đường tới tiệm may",
+          "en": "Street to the tailor shop"
+        }
+      }
+    },
+    {
+      "from": 8,
+      "to": 20,
+      "activity": "work",
+      "place": {
+        "kind": "work",
+        "zone": "K2",
+        "near": "Bưu điện",
+        "label": {
+          "vi": "Tiệm may",
+          "en": "Tailor shop"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 20,
+      "to": 21,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K2",
+        "label": {
+          "vi": "Đường tới tiệm may",
+          "en": "Street to the tailor shop"
+        }
+      }
+    },
+    {
+      "from": 21,
+      "to": 24,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K2",
+        "label": {
+          "vi": "Nhà của Chị Lan",
+          "en": "Lan’s home"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "cuon_chi",
+      "giftKind": "craft",
+      "vi": "cuộn chỉ may",
+      "en": "spool of sewing thread"
+    },
+    {
+      "tag": "thimble",
+      "giftKind": "tool",
+      "vi": "cái đê may",
+      "en": "sewing thimble"
+    },
+    {
+      "tag": "tra_nhai",
+      "giftKind": "tea",
+      "vi": "trà nhài",
+      "en": "jasmine tea"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "vai_kim_tuyen",
+      "giftKind": "craft",
+      "vi": "vải kim tuyến",
+      "en": "glitter fabric"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n12_chi_hong",
+      "vi": "Quen Chị Hồng ở khu phố cổ",
+      "en": "Knows Hồng in the old quarter"
+    },
+    {
+      "npc": "n13_anh_quang",
+      "vi": "Từng sửa áo cho Anh Quang",
+      "en": "Has repaired clothing for Quang"
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Tiệm may nghỉ, mở lại lúc 8 giờ.",
+    "en": "Tailor shop closed. Back at 8."
+  },
+  "lines": [
+    {
+      "id": "n17_chi_lan.d01",
+      "vi": "Sáng rồi, em mang áo cần sửa tới đây à?",
+      "en": "Morning! Have you brought a garment for repair?",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n17_chi_lan.d02",
+      "vi": "Trưa nay chị đang may nốt đường gấu, em ngồi chờ nhé.",
+      "en": "I am finishing a hem at lunchtime. Have a seat while you wait.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n17_chi_lan.d03",
+      "vi": "Chiều rồi, em muốn thử áo trước khi chị chốt đường chỉ không?",
+      "en": "It is afternoon. Would you try the garment before I finish the seam?",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n17_chi_lan.d04",
+      "vi": "Tối đến chị bật thêm đèn, đường chỉ nhỏ dễ nhìn hơn.",
+      "en": "In the evening I turn on another light so I can see the small stitches.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n17_chi_lan.d05",
+      "vi": "Chị cất kim kéo đây, em cầm túi áo cẩn thận nhé.",
+      "en": "I am putting away the needles and scissors. Carry the garment bag carefully.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n17_chi_lan.d06",
+      "vi": "Hôm khác ghé thử lại, chị để mẫu ở ngăn này.",
+      "en": "Come back for another fitting. I will keep the sample in this drawer.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n17_chi_lan.d07",
+      "vi": "Quanh Bưu điện sáng thường đông, em đừng để túi áo chắn lối.",
+      "en": "The post office area gets busy in the morning. Keep your garment bag out of the way.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4
+    },
+    {
+      "id": "n17_chi_lan.d08",
+      "vi": "Quán cà phê của Chị Hồng ở khu này, em hỏi là tới.",
+      "en": "Hồng’s cafe is in this neighbourhood. Ask around and you will find it.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n17_chi_lan.d09",
+      "vi": "Lúc tan tầm đầu cầu Hoàng Văn Thụ nhiều xe, qua đường nhớ nhìn.",
+      "en": "Traffic builds near cầu Hoàng Văn Thụ after work. Look before crossing.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4.2
+    },
+    {
+      "id": "n17_chi_lan.d10",
+      "vi": "Đám cưới đi qua, chị kéo cửa cho khách bên ngoài có chỗ đi.",
+      "en": "A wedding party is passing. I will move the door so there is room outside.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "dam_cuoi"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n17_chi_lan.d11",
+      "vi": "Mất điện rồi, chị dừng may đến khi có đủ ánh sáng.",
+      "en": "The power is out. I will stop sewing until there is enough light.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mat_dien"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n17_chi_lan.d12",
+      "vi": "Áo làm việc cần rộng vừa vai để em cử động thoải mái.",
+      "en": "Workwear needs enough room in the shoulders for comfortable movement.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n17_chi_lan.d13",
+      "vi": "Chị đo lại chiều dài tay áo trước khi cắt vải.",
+      "en": "I measure the sleeve length again before cutting the fabric.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n17_chi_lan.d14",
+      "vi": "Mũi chỉ này phải đều, chị may chậm cho chắc.",
+      "en": "These stitches need to be even, so I sew slowly and securely.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n17_chi_lan.d15",
+      "vi": "Mưa hắt cửa, chị chuyển cuộn vải vào ngăn khô.",
+      "en": "Rain is blowing through the door. I will move the fabric to a dry shelf.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n17_chi_lan.d16",
+      "vi": "Áo em dính mưa, để ráo rồi chị mới đo cho chuẩn.",
+      "en": "Your clothes are wet from the rain. Let them dry before I measure accurately.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n17_chi_lan.d17",
+      "vi": "Nắng chiếu vào bàn, chị kéo rèm để nhìn rõ màu vải.",
+      "en": "Sunlight is on the table. I will draw the curtain to see the fabric colour.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n17_chi_lan.d18",
+      "vi": "Trời lạnh thì em mặc lớp trong trước khi thử áo khoác.",
+      "en": "When it is cold, put on your inner layer before trying the coat.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "lanh"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n17_chi_lan.d19",
+      "vi": "Vừa xong ca cảng à? Đồ bảo hộ cần rộng vừa để dễ làm việc.",
+      "en": "Finished at the port? Protective clothing needs room for movement.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n17_chi_lan.d20",
+      "vi": "Giao hàng nhiều thì túi áo nên đóng chắc, khỏi rơi đồ.",
+      "en": "For delivery work, pockets should close securely so things do not fall out.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n17_chi_lan.d21",
+      "vi": "Sau ca bếp, chị xem giúp đường may tạp dề có bị lỏng không.",
+      "en": "After your kitchen shift, I can check whether the apron seam is loose.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n17_chi_lan.d22",
+      "vi": "Chị Hồng hay ghé hỏi sửa đồ, lúc nào cũng ghi nhớ rất kỹ.",
+      "en": "Hồng often asks about repairs and always keeps careful notes.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n17_chi_lan.d23",
+      "vi": "Anh Quang từng nhờ chị sửa áo, anh ấy thích đường may gọn.",
+      "en": "Quang once asked me to repair a shirt. He likes a neat seam.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n17_chi_lan.d24",
+      "vi": "Em thử giơ tay lên, chị xem vai áo có bị kéo không.",
+      "en": "Raise your arms so I can see whether the shoulders pull.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n17_chi_lan.d25",
+      "vi": "Cuộn chỉ này chị để riêng vì màu gần giống vải.",
+      "en": "I set this thread aside because its colour is close to the fabric.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n17_chi_lan.d26",
+      "vi": "Kéo cất vào hộp sau khi dùng, để bàn trống cho khách.",
+      "en": "I put the scissors back in their box to leave space for customers.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n17_chi_lan.d27",
+      "vi": "Vải thừa chị gấp lại, có khi dùng vá được chỗ nhỏ.",
+      "en": "I fold leftover fabric; it may be useful for a small patch.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n17_chi_lan.d28",
+      "vi": "Em không thích màu này thì mình chọn màu khác, không vội.",
+      "en": "If you do not like this colour, we can choose another. No rush.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n17_chi_lan.d29",
+      "vi": "Chị luồn kim mãi không được, chắc phải lấy kính rồi.",
+      "en": "I cannot thread this needle. Time to find my glasses.",
+      "voiceRole": "f_adult",
+      "emotion": "teasing",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n17_chi_lan.d30",
+      "vi": "Áo xong rồi thì em thử ngồi xuống xem có thoải mái không.",
+      "en": "Once the garment is ready, sit down and see if it feels comfortable.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n17_chi_lan.r01",
+        "vi": "Chị nhớ em rồi, lần trước em hỏi may đồ đi làm.",
+        "en": "I remember you. You asked about work clothes last time.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n17_chi_lan.r02",
+        "vi": "Em vẫn thấy phần vai áo vừa chứ?",
+        "en": "Do the shoulders of the garment still fit comfortably?",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.1
+      },
+      {
+        "id": "n17_chi_lan.r03",
+        "vi": "Chị đã giữ mảnh vải mẫu để em dễ chọn tiếp.",
+        "en": "I kept the fabric sample so you can choose more easily.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "quen": [
+      {
+        "id": "n17_chi_lan.r04",
+        "vi": "Khách quen rồi, chị bớt cho em một chút khi sửa áo nhé.",
+        "en": "You are a regular now. I will give you a small discount on alterations.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n17_chi_lan.r05",
+        "vi": "Em giữ giúp mép vải, chị đánh dấu đường may.",
+        "en": "Hold the edge of the fabric while I mark the seam.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n17_chi_lan.r06",
+        "vi": "Cần cài tạm khuy áo, em cứ ghé chị giúp.",
+        "en": "If you need a button fastened temporarily, stop by and I will help.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "than": [
+      {
+        "id": "n17_chi_lan.r07",
+        "vi": "Thân rồi, hôm rảnh em ghé tiệm uống trà với chị nhé.",
+        "en": "We are close now. Come have tea at the shop when you are free.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n17_chi_lan.r08",
+        "vi": "Chị nhắn khi tìm thấy màu chỉ hợp với mẫu em chọn.",
+        "en": "I will message you when I find thread to match your chosen fabric.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n17_chi_lan.r09",
+        "vi": "Em kể chị nghe công việc cần túi áo ra sao, chị ghi lại.",
+        "en": "Tell me what pockets your work needs and I will note it down.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n17_chi_lan.r10",
+        "vi": "Em là tri kỷ của chị, chiếc khăn này chị may riêng cho em.",
+        "en": "You are my kindred spirit. I made this scarf just for you.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      },
+      {
+        "id": "n17_chi_lan.r11",
+        "vi": "Nếu em mở quán, chị sang phụ sửa tạp dề cho người đứng quầy.",
+        "en": "If you open a shop, I can help mend aprons for the people at the counter.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 4
+      },
+      {
+        "id": "n17_chi_lan.r12",
+        "vi": "Mẫu may này chị để riêng, lúc nào em cần cứ lấy xem.",
+        "en": "I will keep this pattern aside for you to look at whenever you need it.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n17_chi_lan.g01",
+        "vi": "Em chọn đúng món chị thích, cảm ơn nhiều nhé.",
+        "en": "You chose just what I like. Thank you so much.",
+        "voiceRole": "f_adult",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n17_chi_lan.g02",
+        "vi": "Chị cất quà gần bàn may, khi cần sẽ lấy ngay.",
+        "en": "I will keep your gift by the sewing table so it is handy.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n17_chi_lan.g03",
+        "vi": "Cảm ơn em đã ghé mang quà, chị vui lắm.",
+        "en": "Thank you for stopping by with a gift. I am delighted.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n17_chi_lan.g04",
+        "vi": "Chị không hợp món này lắm, nhưng rất quý tấm lòng em.",
+        "en": "This is not quite my taste, but I appreciate the thought.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2345,
+    "estSec": 156.2,
+    "writtenBy": "G13a1"
+  }
+}

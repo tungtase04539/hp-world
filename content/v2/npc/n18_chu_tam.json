@@ -1,0 +1,746 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n18_chu_tam",
+  "row": 18,
+  "name": {
+    "vi": "Chú Tâm",
+    "en": "Tâm"
+  },
+  "zone": "K2",
+  "kept": false,
+  "role": {
+    "vi": "Xe ôm đầu cầu Hoàng Văn Thụ, người biết tin phố",
+    "en": "Motorbike taxi driver near cầu Hoàng Văn Thụ and neighbourhood news source"
+  },
+  "roleTag": "xe_om",
+  "jobLink": "xe_om",
+  "gender": "m",
+  "ageBand": "middle",
+  "voiceRole": "m_middle",
+  "accent": "hp",
+  "personality": {
+    "vi": "Chú Tâm xởi lởi, nhớ đường qua những dấu dễ thấy và kể tin ngắn gọn. Chú ưu tiên đón trả khách ở nơi an toàn.",
+    "en": "Tâm is outgoing, remembers routes by visible landmarks and shares news briefly. He chooses safe places to pick up and drop off passengers."
+  },
+  "bio": {
+    "vi": "Chú chạy xe ôm ở đầu cầu Hoàng Văn Thụ, quen nhiều khách trong khu phố cổ. Ai cần hỏi tin phố thường tìm chú trước khi đi.",
+    "en": "Tâm drives a motorbike taxi near cầu Hoàng Văn Thụ and knows many local passengers. People often ask him for neighbourhood news before setting out."
+  },
+  "hours": "05–22",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 4,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K2",
+        "label": {
+          "vi": "Nhà của Chú Tâm",
+          "en": "Tâm’s home"
+        }
+      }
+    },
+    {
+      "from": 4,
+      "to": 5,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K2",
+        "label": {
+          "vi": "Đường tới đầu cầu",
+          "en": "Street to the bridge approach"
+        }
+      }
+    },
+    {
+      "from": 5,
+      "to": 22,
+      "activity": "work",
+      "place": {
+        "kind": "transit",
+        "zone": "K2",
+        "near": "cầu Hoàng Văn Thụ",
+        "label": {
+          "vi": "Điểm đón xe ôm",
+          "en": "Motorbike taxi pickup point"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 22,
+      "to": 23,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K2",
+        "label": {
+          "vi": "Đường tới đầu cầu",
+          "en": "Street to the bridge approach"
+        }
+      }
+    },
+    {
+      "from": 23,
+      "to": 24,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K2",
+        "label": {
+          "vi": "Nhà của Chú Tâm",
+          "en": "Tâm’s home"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "khan_tay",
+      "giftKind": "clothing",
+      "vi": "khăn tay",
+      "en": "handkerchief"
+    },
+    {
+      "tag": "tra_xanh",
+      "giftKind": "tea",
+      "vi": "trà xanh",
+      "en": "green tea"
+    },
+    {
+      "tag": "binh_nuoc",
+      "giftKind": "household",
+      "vi": "bình nước",
+      "en": "water bottle"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "moc_khoa_to",
+      "giftKind": "craft",
+      "vi": "móc khóa quá to",
+      "en": "oversized key ring"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n16_hieu",
+      "vi": "Gặp Hiếu khi bạn ấy giao hàng qua cầu",
+      "en": "Meets Hiếu on deliveries near the bridge"
+    },
+    {
+      "npc": "n44_chu_lam",
+      "vi": "Quen Chú Lâm qua nghề xe ôm",
+      "en": "Knows Lâm through motorbike taxi work"
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Chú Tâm đón khách từ 5 giờ.",
+    "en": "Tâm takes passengers from 5."
+  },
+  "lines": [
+    {
+      "id": "n18_chu_tam.d01",
+      "vi": "Sớm thế cháu, chú vừa kiểm tra mũ trước khi đón khách.",
+      "en": "You are early. I have just checked the helmets before taking passengers.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n18_chu_tam.d02",
+      "vi": "Chào cháu, sáng nay cần chú chỉ đường qua đâu?",
+      "en": "Morning. Where would you like directions to today?",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n18_chu_tam.d03",
+      "vi": "Chiều rồi, đầu cầu đông xe, mình đứng gọn bên này.",
+      "en": "It is afternoon and the bridge approach is busy. Let’s stand over here.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n18_chu_tam.d04",
+      "vi": "Tối nay cháu nhìn đèn xe rồi hãy qua đường nhé.",
+      "en": "Tonight, watch for vehicle lights before crossing.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n18_chu_tam.d05",
+      "vi": "Chú về đây, cháu nhớ cài quai mũ trước lúc đi.",
+      "en": "I am heading home. Fasten your helmet strap before setting off.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n18_chu_tam.d06",
+      "vi": "Lát khác gặp, chú còn phải dựng xe ngay ngắn.",
+      "en": "See you later. I need to park the bike neatly.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n18_chu_tam.d07",
+      "vi": "Giờ tan tầm đầu cầu Hoàng Văn Thụ thường đông, cháu đi chậm.",
+      "en": "The approach to cầu Hoàng Văn Thụ is busy after work. Take it slow.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4
+    },
+    {
+      "id": "n18_chu_tam.d08",
+      "vi": "Muốn gửi đồ thì tìm Bưu điện trong khu phố cổ.",
+      "en": "To send something, find the post office in the old quarter.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n18_chu_tam.d09",
+      "vi": "Quanh Bảo tàng có bảng chỉ dẫn, nhìn kỹ trước khi rẽ.",
+      "en": "There are signs around the museum. Read them before turning.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n18_chu_tam.d10",
+      "vi": "Kẹt xe đấy, chú đứng chờ ở chỗ an toàn chứ không lấn lối.",
+      "en": "Traffic is backed up. I will wait safely without blocking the way.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "ket_xe"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n18_chu_tam.d11",
+      "vi": "Mưa rào rồi, chú đỗ gọn vào mái và đợi bớt trơn.",
+      "en": "A sudden shower! I will park neatly under cover and wait for a safer road.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n18_chu_tam.d12",
+      "vi": "Chú đưa mũ cho khách, đợi cài quai xong mới chạy.",
+      "en": "I give passengers a helmet and wait until the strap is fastened before riding.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n18_chu_tam.d13",
+      "vi": "Đón khách ở chỗ rộng thì lên xuống đỡ vướng người đi bộ.",
+      "en": "A spacious pickup spot lets passengers get on and off without blocking walkers.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n18_chu_tam.d14",
+      "vi": "Khách nói điểm đến, chú nhắc lại để khỏi nghe nhầm.",
+      "en": "When a passenger gives a destination, I repeat it so I do not mishear.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n18_chu_tam.d15",
+      "vi": "Mưa làm kính mờ, chú lau trước rồi mới đi tiếp.",
+      "en": "Rain has fogged the visor. I will wipe it before riding on.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n18_chu_tam.d16",
+      "vi": "Đường ướt thì phanh sớm hơn, đừng đánh lái gấp cháu nhé.",
+      "en": "On a wet road, brake earlier and avoid sudden turns.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n18_chu_tam.d17",
+      "vi": "Nắng gắt, chú để mũ khách dưới mái cho đỡ nóng.",
+      "en": "In strong sun, I keep the passenger helmet under cover so it stays cooler.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n18_chu_tam.d18",
+      "vi": "Trời lạnh, cháu kéo kín áo trước khi lên xe.",
+      "en": "When it is cold, fasten your jacket before getting on.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "lanh"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n18_chu_tam.d19",
+      "vi": "Vừa tan ca cảng à? Cháu nghỉ chân rồi chú đưa về.",
+      "en": "Finished at the port? Rest your feet, then I can take you home.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n18_chu_tam.d20",
+      "vi": "Giao hàng xong hả? Buộc túi chắc rồi hãy khởi hành.",
+      "en": "Finished delivering? Secure your bag before setting off.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n18_chu_tam.d21",
+      "vi": "Cháu từ bếp ra chắc khát, uống chút nước trước đã.",
+      "en": "Just out of the kitchen? Have some water first.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n18_chu_tam.d22",
+      "vi": "Tin phố hôm nay là phía đầu cầu đang đông, cháu tính đường đi thong thả.",
+      "en": "Neighbourhood news: the bridge approach is busy today. Allow yourself time.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 4.8
+    },
+    {
+      "id": "n18_chu_tam.d23",
+      "vi": "Chú Lâm cũng chạy xe ôm, gặp nhau là hai chú hỏi chuyện đường.",
+      "en": "Lâm drives a motorbike taxi too. We compare road conditions when we meet.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n18_chu_tam.d24",
+      "vi": "Hiếu đi giao hàng hay dừng ở Bưu điện, cháu có thể gặp bạn ấy.",
+      "en": "Hiếu often stops at the post office for deliveries. You may see him there.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n18_chu_tam.d25",
+      "vi": "Mũ khách chú lau khô và để quai ngay ngắn sau mỗi lượt.",
+      "en": "I dry the passenger helmet and arrange its strap after each ride.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n18_chu_tam.d26",
+      "vi": "Có tin nhắn thì chú tấp vào an toàn rồi mới xem.",
+      "en": "If a message arrives, I pull over safely before reading it.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n18_chu_tam.d27",
+      "vi": "Đi đường quen cũng phải nhìn người qua, không được chủ quan.",
+      "en": "Even on a familiar road, watch for people crossing. Never assume it is clear.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 4
+    },
+    {
+      "id": "n18_chu_tam.d28",
+      "vi": "Cháu muốn hỏi đường cứ nói tên chỗ dễ thấy gần đó.",
+      "en": "For directions, tell me a nearby landmark you can recognise.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n18_chu_tam.d29",
+      "vi": "Chú uống ngụm nước rồi hãy nhận khách tiếp.",
+      "en": "I will have some water before taking the next passenger.",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n18_chu_tam.d30",
+      "vi": "Hôm nay chú nhớ mang khăn, khỏi phải lấy tay lau yên.",
+      "en": "I remembered my cloth today, so I do not have to wipe the seat by hand.",
+      "voiceRole": "m_middle",
+      "emotion": "teasing",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n18_chu_tam.r01",
+        "vi": "Chú nhớ cháu rồi, mình từng gặp ở đầu cầu hôm trước.",
+        "en": "I remember you. We met at the bridge approach last time.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n18_chu_tam.r02",
+        "vi": "Cháu đã tìm được lối tới Bưu điện chưa?",
+        "en": "Did you find the way to the post office?",
+        "voiceRole": "m_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      },
+      {
+        "id": "n18_chu_tam.r03",
+        "vi": "Lần này cháu thử nói điểm đến, chú xem có nghe rõ không.",
+        "en": "Tell me the destination this time and I will check that I heard it.",
+        "voiceRole": "m_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      }
+    ],
+    "quen": [
+      {
+        "id": "n18_chu_tam.r04",
+        "vi": "Quen nhau rồi, cháu cần tin phố cứ hỏi chú nhé.",
+        "en": "We know each other now. Ask me for neighbourhood news anytime.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n18_chu_tam.r05",
+        "vi": "Nếu cháu đi xe của chú, chú bớt cho một chút.",
+        "en": "If you ride with me, I will give you a small discount.",
+        "voiceRole": "m_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n18_chu_tam.r06",
+        "vi": "Cháu giữ giúp chú chiếc mũ, chú lau khô yên xe.",
+        "en": "Hold this helmet while I dry the seat.",
+        "voiceRole": "m_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "than": [
+      {
+        "id": "n18_chu_tam.r07",
+        "vi": "Thân rồi, lúc rảnh cháu ghé đầu cầu uống nước với chú.",
+        "en": "We are close now. Come have a drink with me near the bridge when you are free.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      },
+      {
+        "id": "n18_chu_tam.r08",
+        "vi": "Chú nhắn cháu nếu nghe đường quen của cháu đang đông.",
+        "en": "I will message you if I hear your usual route is busy.",
+        "voiceRole": "m_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n18_chu_tam.r09",
+        "vi": "Cháu kể chú nghe lối nào dễ tìm nhất với người mới nhé.",
+        "en": "Tell me which route a newcomer finds easiest to follow.",
+        "voiceRole": "m_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n18_chu_tam.r10",
+        "vi": "Cháu là tri kỷ của chú, chiếc khăn này chú chọn riêng cháu.",
+        "en": "You are my kindred spirit. I chose this handkerchief just for you.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      },
+      {
+        "id": "n18_chu_tam.r11",
+        "vi": "Nếu cháu mở quán, chú giúp chỉ khách chỗ dừng xe an toàn.",
+        "en": "If you open a shop, I can show customers a safe place to stop.",
+        "voiceRole": "m_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.8
+      },
+      {
+        "id": "n18_chu_tam.r12",
+        "vi": "Chỗ ghế dưới mái luôn để cháu ngồi nghỉ khi qua cầu.",
+        "en": "The seat under the awning is always there for you to rest by the bridge.",
+        "voiceRole": "m_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n18_chu_tam.g01",
+        "vi": "Món này chú rất thích, cảm ơn cháu để tâm nhé.",
+        "en": "I really like this. Thank you for noticing.",
+        "voiceRole": "m_middle",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n18_chu_tam.g02",
+        "vi": "Chú sẽ để trong túi xe, khi nghỉ lấy ra dùng.",
+        "en": "I will keep it in the bike bag and use it on my break.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n18_chu_tam.g03",
+        "vi": "Cảm ơn cháu ghé tặng, chú quý lắm.",
+        "en": "Thank you for stopping by with a gift. I appreciate it.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n18_chu_tam.g04",
+        "vi": "Chú không quen dùng món này, nhưng cảm ơn lòng cháu.",
+        "en": "I do not usually use this, but thank you for the thought.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2350,
+    "estSec": 156.5,
+    "writtenBy": "G13a1"
+  }
+}
