@@ -124,6 +124,9 @@ ${fs.readFileSync(taskFile, 'utf8')}`, 'utf8');
   if (DIRECT && quotaWaits < QUOTA_WAITS) {
     let tail = String(last.stderrTail || ''); try { tail += fs.readFileSync(`${last.out}.jsonl`, 'utf8').slice(-6000); } catch {}
     if (/hit your usage limit|usage[_ ]limit|\b429\b/i.test(tail)) { quotaWaits++; attempt--; console.error(`[oa_codex_retry] ${tag}: x20 chạm hạn mức ChatGPT (lần ${quotaWaits}) — chờ 15 phút rồi nối phiên`); await sleep(15 * 60000 + Math.floor(Math.random() * 60000)); continue; }
+    // 06/11: "Selected model is at capacity" (server_overloaded) là lỗi tạm của máy chủ, không phải lỗi việc — SPEC_G4 trên x20 bị bỏ sau 17 phút
+    // vì coi là hỏng. Chờ 5 phút rồi nối phiên (cùng model), tính vào QUOTA_WAITS để không lặp vô hạn.
+    if (/at capacity|server_overloaded|overloaded/i.test(tail)) { quotaWaits++; attempt--; console.error(`[oa_codex_retry] ${tag}: model quá tải tạm thời (lần ${quotaWaits}) — chờ 5 phút rồi nối phiên`); await sleep(5 * 60000 + Math.floor(Math.random() * 60000)); continue; }
   }
   if (useModel.startsWith('cx/') && quotaWaits < QUOTA_WAITS && await cxDrained(last)) { quotaWaits++; attempt--; console.error(`[oa_codex_retry] ${tag}: cạn hạn mức 9Router (lần ${quotaWaits}) — chờ tài khoản reset rồi nối phiên`); continue; }
   // Lượt qua bộ chuyển tiếp cục bộ hỏng → lượt sau dùng model chính thức (không tính là lỗi việc).
