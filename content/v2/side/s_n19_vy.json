@@ -1,0 +1,733 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n19_vy",
+  "owner": "n19_vy",
+  "zone": "K2",
+  "title": {
+    "vi": "Tấm ảnh không để gập",
+    "en": "Keeping the Photograph Flat"
+  },
+  "premise": {
+    "vi": "Vy nhận giữ một tấm ảnh cưới cũ để chuẩn bị buổi chụp mới và muốn trao lại nguyên vẹn.",
+    "en": "Vy is caring for an old wedding photograph while preparing a new shoot, and wants to return it safely."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n19_vy",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n19_vy.s1",
+      "title": {
+        "vi": "Phong bì cứng",
+        "en": "A Stiff Envelope"
+      },
+      "place": {
+        "zone": "K2",
+        "near": "phố Hoàng Văn Thụ",
+        "kind": "work"
+      },
+      "hours": {
+        "from": 9,
+        "to": 17
+      },
+      "cast": [
+        "n19_vy",
+        "n17_chi_lan"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s1.l01",
+            "vi": "Khách nhờ mình xem tấm ảnh cưới đen trắng này.",
+            "en": "A customer asked me to look at this black-and-white wedding photo.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n19_vy"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s1.l02",
+            "vi": "Họ muốn buổi chụp mới có một góc gợi nhớ tấm cũ.",
+            "en": "They want a corner of the new shoot to recall the old picture.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n19_vy"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s1.l03",
+            "vi": "Mình sợ mép ảnh gập thêm khi mang đi.",
+            "en": "I am worried the edge will fold further when I carry it.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n19_vy"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s1.l04",
+            "vi": "Chị Lan mang cho mình một miếng vải sạch rồi.",
+            "en": "Lan brought me a clean piece of fabric.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n19_vy"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s1.l05",
+            "vi": "Lót vải được, nhưng để ảnh phẳng giữa hai tấm bìa nhé.",
+            "en": "The fabric can pad it, but keep the photo flat between two pieces of card.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n17_chi_lan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s1.l06",
+            "vi": "Bạn chụp vỏ phong bì để mình nhớ cách xếp nhé.",
+            "en": "Could you photograph the envelope so I remember how it is packed?",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n19_vy"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Phong bì ảnh đặt giữa hai tấm bìa",
+              "en": "A photo envelope between two pieces of card"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n17_chi_lan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s1.l07",
+            "vi": "Ảnh chụp chỉ cần thấy phong bì, không cần mặt người.",
+            "en": "The photo only needs to show the envelope, not anyone’s face.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n19_vy"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s1.l08",
+            "vi": "Mình để phần ảnh quý ở trong, tránh ánh nắng trực tiếp.",
+            "en": "I will keep the precious picture inside and away from direct sunlight.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n19_vy"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s1.l09",
+            "vi": "Chị để vải thừa ở đây nếu em cần thêm.",
+            "en": "I will leave the spare fabric here if you need it.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n17_chi_lan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s1.l10",
+            "vi": "Cảm ơn chị Lan. Khách đã cho mình xem để làm việc.",
+            "en": "Thanks, Lan. The customers allowed me to view it for this work.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n19_vy"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s1.l11",
+            "vi": "Mình vẫn phải hỏi trước nếu muốn giữ một bản sao.",
+            "en": "I still need to ask before keeping a copy.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n19_vy"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s1.l12",
+            "vi": "Bạn cùng mình tìm ánh sáng cho buổi chụp nhé.",
+            "en": "Could you help me find the light for the new shoot?",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n19_vy"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n19_vy.s2",
+      "title": {
+        "vi": "Ánh sáng cho khung mới",
+        "en": "Light for a New Frame"
+      },
+      "place": {
+        "zone": "K2",
+        "near": "phố Hoàng Văn Thụ",
+        "kind": "street"
+      },
+      "hours": {
+        "from": 9,
+        "to": 17
+      },
+      "cast": [
+        "n19_vy"
+      ],
+      "playMin": 6.5,
+      "talkMin": 0.9,
+      "estMin": 7.4,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s2.l01",
+            "vi": "Tấm cũ có một khoảng sáng ở bên cạnh.",
+            "en": "The old picture has a patch of light at one side.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n19_vy"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s2.l02",
+            "vi": "Mình không cần dựng y hệt, chỉ muốn giữ cảm giác gần gũi.",
+            "en": "I do not need an exact copy. I just want the same sense of closeness.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n19_vy"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s2.l03",
+            "vi": "Bạn chụp thử góc tường này trước khi có khách đến.",
+            "en": "Please photograph this corner of the wall before the customers arrive.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n19_vy"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s2.l04",
+            "vi": "Để đường đi trống, mình đứng gọn vào phía trong.",
+            "en": "Keep the walkway clear. We will stand farther inside.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n19_vy"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s2.l05",
+            "vi": "Sau đó bạn thử một ca chụp ảnh như bình thường.",
+            "en": "Then take a regular photography shift.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n19_vy"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s2.l06",
+            "vi": "Mình sẽ giữ bản gốc trong phong bì suốt lúc đó.",
+            "en": "I will keep the original in its envelope throughout.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n19_vy"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Góc tường có khoảng sáng",
+              "en": "A wall with a patch of light"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "job",
+            "job": "chup_anh",
+            "rank": "hoc_viec"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s2.l07",
+            "vi": "Ánh sáng này mềm hơn mình tưởng.",
+            "en": "The light is softer than I expected.",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.1,
+            "speaker": "n19_vy"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s2.l08",
+            "vi": "Không cần đặt ai sát mép đường để lấy đủ khung.",
+            "en": "We do not need to place anyone by the road to fit the frame.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n19_vy"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s2.l09",
+            "vi": "Mình thích khoảng trống hai người có thể đứng cạnh nhau.",
+            "en": "I like the space where two people can stand together.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n19_vy"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s2.l10",
+            "vi": "Khách xem thử góc này rồi, họ đồng ý dùng nó.",
+            "en": "The customers have seen this spot and agreed to use it.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n19_vy"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s2.l11",
+            "vi": "Mình sẽ trả ảnh gốc ngay sau khi trao đổi xong.",
+            "en": "I will return the original as soon as we finish discussing it.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n19_vy"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s2.l12",
+            "vi": "Bạn giữ giúp mình tấm bìa còn lại nhé.",
+            "en": "Could you hold the other piece of card for me?",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n19_vy"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n19_vy.s3",
+      "title": {
+        "vi": "Một bản được phép giữ",
+        "en": "A Copy They Allowed"
+      },
+      "place": {
+        "zone": "K2",
+        "near": "phố Hoàng Văn Thụ",
+        "kind": "work"
+      },
+      "hours": {
+        "from": 9,
+        "to": 17
+      },
+      "cast": [
+        "n19_vy"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s3.l01",
+            "vi": "Mình đã trao lại ảnh gốc trong phong bì phẳng.",
+            "en": "I returned the original photo in its flat envelope.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n19_vy"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s3.l02",
+            "vi": "Khách nhìn kỹ mép ảnh rồi mới cất đi.",
+            "en": "The customers checked the edge before putting it away.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n19_vy"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s3.l03",
+            "vi": "Họ cho phép mình giữ một bản in để chia sẻ với bạn.",
+            "en": "They gave me permission to keep a print and share it with you.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n19_vy"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s3.l04",
+            "vi": "Không có địa chỉ hay lời nhắn riêng ở mặt sau đâu.",
+            "en": "There is no private address or message on the back.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n19_vy"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s3.l05",
+            "vi": "Bạn mở album xem góc sáng mình chụp lúc nãy nhé.",
+            "en": "Could you open the album and look at the light we photographed?",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n19_vy"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s3.l06",
+            "vi": "Mình muốn đặt hai tấm cạnh nhau một lần.",
+            "en": "I would like to put the two pictures side by side once.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n19_vy"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "anh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n19_vy"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K2",
+            "near": "phố Hoàng Văn Thụ"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s3.l07",
+            "vi": "Không giống hệt, nhưng cả hai đều để người ta đứng gần nhau.",
+            "en": "They are not identical, but both leave room for people to stand close.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 4,
+            "speaker": "n19_vy"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s3.l08",
+            "vi": "Bản in được phép này mình gửi bạn cho Sổ nhé.",
+            "en": "Please keep this authorised print in your journal.",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n19_vy"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s3.l09",
+            "vi": "Mình sẽ dùng phong bì cứng cho những tấm quý từ nay.",
+            "en": "From now on I will use stiff envelopes for precious photographs.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n19_vy"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s3.l10",
+            "vi": "Cảm ơn bạn đã giúp mình lo cả góc chụp lẫn cách cất ảnh.",
+            "en": "Thank you for helping with both the framing and the safe storage.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n19_vy"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n19_vy.s3.l11",
+            "vi": "Giữ được ảnh cũng là giữ lời hứa với khách.",
+            "en": "Keeping a photograph safe is part of keeping a promise to the customer.",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n19_vy"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n19_vy",
+        "delta": 10
+      },
+      {
+        "kind": "item",
+        "id": "r08_anh_cuoi_den_trang"
+      }
+    ]
+  },
+  "estMin": 15.2,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1644,
+    "estSec": 109.6,
+    "writtenBy": "G13c"
+  }
+}
