@@ -1,0 +1,743 @@
+{
+  "format": "hp.v2.interim.story/1",
+  "id": "ch0_bep_que",
+  "chapter": 0,
+  "origin": "bep_que",
+  "title": {
+    "vi": "Chuyến xe đến phố",
+    "en": "The Journey into Town"
+  },
+  "turn": {
+    "vi": "Cô Nụ nhận bạn vào ca bếp đầu tiên rồi giúp tìm phòng.",
+    "en": "Cô Nụ welcomes you to a first kitchen shift and helps find a room."
+  },
+  "requires": [],
+  "unlocks": {
+    "zones": [
+      "K1"
+    ],
+    "systems": [
+      "appearance",
+      "phone",
+      "job_shift",
+      "room",
+      "needs",
+      "talent_trial"
+    ],
+    "talentBranch": [
+      "chọn nhánh thử"
+    ]
+  },
+  "estMin": 21.9,
+  "scenes": [
+    {
+      "id": "ch0_bep_que.s01",
+      "title": {
+        "vi": "Bộ dao theo chuyến xe",
+        "en": "Knives from Home"
+      },
+      "place": {
+        "zone": "K1",
+        "near": "Quán hoa",
+        "kind": "eatery"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n09_co_nu",
+        "n05_co_ba"
+      ],
+      "playMin": 4.5,
+      "talkMin": 0.8,
+      "estMin": 5.3,
+      "beats": [
+        {
+          "type": "note",
+          "text": {
+            "vi": "Bạn xuống xe khách, mang theo bộ dao bếp.",
+            "en": "You get off the coach with your set of kitchen knives."
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_bep_que.s01.l001",
+            "vi": "Cô Nụ đây. Dao bọc kín rồi mới mang qua đường nhé.",
+            "en": "I am Cô Nụ. Keep the knives wrapped when crossing the street.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n09_co_nu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_bep_que.s01.l002",
+            "vi": "Đặt túi xuống ghế trong, đừng để sát bếp nóng.",
+            "en": "Put the bag on the inside chair, away from the hot stove.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n09_co_nu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_bep_que.s01.l003",
+            "vi": "Đi đường xa chắc đói, lát cô lấy bát cho.",
+            "en": "You must be hungry after the trip. I will get you a bowl soon.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n09_co_nu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_bep_que.s01.l004",
+            "vi": "Trước hết rửa tay, xem chỗ để đồ đã.",
+            "en": "First wash your hands and see where everything belongs.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n09_co_nu"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K1",
+            "near": "Quán hoa",
+            "kind": "go"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n09_co_nu",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_bep_que.s01.l005",
+            "vi": "Cô Ba sang thăm Nụ đây. Cháu mang dao gọn thế.",
+            "en": "Cô Ba here, visiting Nụ. You packed your knives neatly.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n05_co_ba"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_bep_que.s01.l006",
+            "vi": "Cô Ba là bạn cũ của cô. Bún cá nhà cô ấy cay vừa ý lắm.",
+            "en": "Cô Ba is an old friend. Her fish noodles have just the right heat.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n09_co_nu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_bep_que.s01.l007",
+            "vi": "Cứ cất dao vào chỗ an toàn rồi ngồi nghỉ chân.",
+            "en": "Put the knives somewhere safe, then sit and rest.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n05_co_ba"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_bep_que.s01.l008",
+            "vi": "Điện thoại có số cô chưa? Cần tìm quán thì gọi.",
+            "en": "Do you have my number on your phone? Call if you need to find the stall.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n09_co_nu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_bep_que.s01.l009",
+            "vi": "Hôm khác rảnh cô chỉ cháu cách nếm nước bún.",
+            "en": "Another day, I can show you how to taste the broth.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n05_co_ba"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_bep_que.s01.l010",
+            "vi": "Ca đầu cô đứng cạnh. Cứ hỏi nếu chưa rõ.",
+            "en": "I will stand nearby for your first shift. Ask if anything is unclear.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n09_co_nu"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n05_co_ba",
+            "kind": "talk"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch0_bep_que.s02",
+      "title": {
+        "vi": "Giữ riêu nguyên miếng",
+        "en": "Keep the Crab Topping Intact"
+      },
+      "place": {
+        "zone": "K1",
+        "near": "Quán hoa",
+        "kind": "eatery"
+      },
+      "hours": {
+        "from": 9,
+        "to": 10
+      },
+      "cast": [
+        "n61_co_kim",
+        "n28_chi_nga",
+        "n09_co_nu"
+      ],
+      "playMin": 9,
+      "talkMin": 0.8,
+      "estMin": 9.8,
+      "beats": [
+        {
+          "type": "note",
+          "text": {
+            "vi": "Cô Kim gọi từ Hàng Kênh; tin thoại của Chị Nga đến từ ca tối.",
+            "en": "Cô Kim calls from Hàng Kênh; Chị Nga has sent a voice message from her evening shift."
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_bep_que.s02.l001",
+            "vi": "Chào cháu, Kim đây. Bộ dao đi đường xa vẫn đủ cả chứ?",
+            "en": "Hello, it is Kim. Did every knife make the journey?",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_bep_que.s02.l002",
+            "vi": "Nga nhắn này: khi nào qua chợ, ghé xe bánh mì của chị.",
+            "en": "A message from Nga: come by my bread cart when you visit the market.",
+            "voiceRole": "f_adult",
+            "emotion": "cheerful",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n28_chi_nga"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_bep_que.s02.l003",
+            "vi": "Nồi riêu để lửa vừa, đừng khuấy mạnh tay.",
+            "en": "Keep the crab topping on a gentle heat. Do not stir hard.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n09_co_nu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_bep_que.s02.l004",
+            "vi": "Dao dùng xong lau sạch, đặt ở chỗ khô.",
+            "en": "Wipe the knives clean after use and keep them dry.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_bep_que.s02.l005",
+            "vi": "Cháu muốn thử nghề khác cũng được, không nhất thiết đứng bếp.",
+            "en": "You can try another job too. You do not have to work in a kitchen.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 4.1,
+            "speaker": "n09_co_nu"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n09_co_nu",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "job": "phu_bep",
+            "rank": "hoc_viec",
+            "anyJob": true,
+            "kind": "job"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_bep_que.s02.l006",
+            "vi": "Được rồi, riêu còn nguyên miếng. Để cô nhấc nồi.",
+            "en": "Good, the crab topping is intact. Let me lift the pot.",
+            "voiceRole": "f_middle",
+            "emotion": "proud",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n09_co_nu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_bep_que.s02.l007",
+            "vi": "Nghe tiếng bát đĩa là biết quán đang bận rồi.",
+            "en": "I can hear the dishes. It sounds busy there.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_bep_que.s02.l008",
+            "vi": "À, bánh mới nướng thì chị gói riêng cho giòn.",
+            "en": "Oh, I pack freshly baked bread separately to keep it crisp.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n28_chi_nga"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_bep_que.s02.l009",
+            "vi": "Xếp lại thớt đi, lát ăn mình tính tiếp.",
+            "en": "Put the boards away. We can talk after a meal.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n09_co_nu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_bep_que.s02.l010",
+            "vi": "Cô về việc đây, gặp cháu ở Hàng Kênh sau.",
+            "en": "I must get back to work. See you in Hàng Kênh later.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n61_co_kim"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K1",
+            "near": "Quán hoa",
+            "kind": "go"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch0_bep_que.s03",
+      "title": {
+        "vi": "Chìa phòng và bát nóng",
+        "en": "A Room Key and a Hot Bowl"
+      },
+      "place": {
+        "zone": "K1",
+        "near": "Nhà hát lớn",
+        "kind": "eatery"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n09_co_nu"
+      ],
+      "playMin": 6,
+      "talkMin": 0.8,
+      "estMin": 6.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_bep_que.s03.l001",
+            "vi": "Cô biết chỗ trọ miễn phí ba ngày đầu, mình nhận phòng.",
+            "en": "I know a room that is free for the first three days. Let us check in.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n09_co_nu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_bep_que.s03.l002",
+            "vi": "Để bộ dao lên kệ chắc chắn, xa mép bàn.",
+            "en": "Put the knives on a sturdy shelf, away from the edge.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n09_co_nu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_bep_que.s03.l003",
+            "vi": "Bát bánh đa cua cô để riêng rồi, lại ăn đi.",
+            "en": "I set aside a bowl of bánh đa cua. Come and eat.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n09_co_nu"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "what": "room",
+            "kind": "rent"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K1",
+            "near": "Nhà hát lớn",
+            "kind": "eat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_bep_que.s03.l004",
+            "vi": "Nếm trước rồi thêm gia vị theo ý cháu.",
+            "en": "Taste it first, then season it as you like.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n09_co_nu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_bep_que.s03.l005",
+            "vi": "Hết bữa thì nghỉ, bếp ngày mai vẫn mở.",
+            "en": "Rest after the meal. The kitchen will be open tomorrow.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n09_co_nu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_bep_que.s03.l006",
+            "vi": "Đường về phòng cứ men theo phía Nhà hát lớn.",
+            "en": "For the way back to your room, head along the Nhà hát lớn side.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n09_co_nu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_bep_que.s03.l007",
+            "vi": "Có nhánh thiên phú để thử, chưa cần chốt ngay.",
+            "en": "There is a talent branch to try. You do not have to settle on one yet.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n09_co_nu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_bep_que.s03.l008",
+            "vi": "Cháu thích thử việc khéo tay hay cách chuyện trò?",
+            "en": "Would you like to try hands-on craft or talking with people?",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n09_co_nu"
+          }
+        },
+        {
+          "type": "choice",
+          "id": "ch0_bep_que.s03.c1",
+          "options": [
+            {
+              "id": "ch0_bep_que.s03.c1.a",
+              "text": {
+                "vi": "Cháu thử Bếp và khéo tay.",
+                "en": "I will try Cooking and Craft."
+              },
+              "effects": [
+                {
+                  "kind": "flag",
+                  "id": "f_ch0_bep_que_bep"
+                }
+              ],
+              "reply": {
+                "id": "ch0_bep_que.s03.l009",
+                "vi": "Thử đi, bắt đầu từ việc xếp dụng cụ cho thuận tay.",
+                "en": "Give it a try. Start by arranging your tools within reach.",
+                "voiceRole": "f_middle",
+                "emotion": "warm",
+                "ctx": {
+                  "kind": "story"
+                },
+                "nl_intentional": [],
+                "estSec": 3.3,
+                "speaker": "n09_co_nu"
+              }
+            },
+            {
+              "id": "ch0_bep_que.s03.c1.b",
+              "text": {
+                "vi": "Cháu thử Giao tế.",
+                "en": "I will try People Skills."
+              },
+              "effects": [
+                {
+                  "kind": "flag",
+                  "id": "f_ch0_bep_que_giao_te"
+                }
+              ],
+              "reply": {
+                "id": "ch0_bep_que.s03.l010",
+                "vi": "Được, hỏi khách ăn thế nào rồi hãy nêm.",
+                "en": "Good. Ask how the customer likes their food before seasoning.",
+                "voiceRole": "f_middle",
+                "emotion": "warm",
+                "ctx": {
+                  "kind": "story"
+                },
+                "nl_intentional": [],
+                "estSec": 2.6,
+                "speaker": "n09_co_nu"
+              }
+            }
+          ]
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n09_co_nu",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K1",
+            "near": "Nhà hát lớn",
+            "kind": "go"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_bep_que.s03.l011",
+            "vi": "Linh hay ở quanh Nhà hát lớn, hôm khác cô giới thiệu.",
+            "en": "Linh is often near Nhà hát lớn. I will introduce you another day.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n09_co_nu"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_bep_que.s03.l012",
+            "vi": "Để cô lấy khăn khô bọc lại cán dao cho cháu.",
+            "en": "Let me get a dry cloth to wrap the knife handles.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n09_co_nu"
+          }
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "voicedLines": 32,
+    "viChars": 1453,
+    "estSec": 96.7,
+    "writtenBy": "G13b"
+  }
+}

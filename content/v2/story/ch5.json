@@ -1,0 +1,2067 @@
+{
+  "format": "hp.v2.interim.story/1",
+  "id": "ch5",
+  "chapter": 5,
+  "origin": null,
+  "title": {
+    "vi": "Mở hàng",
+    "en": "Opening for Business"
+  },
+  "turn": {
+    "vi": "Bạn nhận chỗ kinh doanh đầu tiên, chọn người hỗ trợ và bắt đầu mở hàng.",
+    "en": "You take up your first business place, choose a helper, and open for business."
+  },
+  "requires": [
+    {
+      "kind": "rank",
+      "rank": "tho_ca"
+    },
+    {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "owns",
+          "what": "cart"
+        },
+        {
+          "kind": "owns",
+          "what": "stall"
+        }
+      ]
+    }
+  ],
+  "unlocks": {
+    "zones": [
+      "K1",
+      "K2",
+      "K3",
+      "K4",
+      "K5",
+      "K6",
+      "K7",
+      "K8"
+    ],
+    "systems": [
+      "rank_chu",
+      "shop_helper",
+      "passive_income"
+    ],
+    "talentBranch": [
+      "Bếp & khéo tay"
+    ]
+  },
+  "estMin": 35.5,
+  "scenes": [
+    {
+      "id": "ch5.s01",
+      "title": {
+        "vi": "Chỗ của mình",
+        "en": "A Place of Your Own"
+      },
+      "place": {
+        "zone": "K3",
+        "near": "Chợ Sắt",
+        "kind": "market"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n26_di_hanh",
+        "n01_linh",
+        "n08_minh",
+        "n22_chu_loc",
+        "n12_chi_hong",
+        "n51_chu_thang",
+        "n09_co_nu",
+        "n44_chu_lam"
+      ],
+      "playMin": 4.5,
+      "talkMin": 1.1,
+      "estMin": 5.6,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s01.l001",
+            "vi": "Dì Hạnh đây. Cháu đã có xe đẩy hoặc sạp để mở hàng rồi.",
+            "en": "I am Dì Hạnh. You already have a cart or stall for your business.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n26_di_hanh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s01.l002",
+            "vi": "Mình qua nhận chỗ đã có, không phải nhận thêm chỗ thứ hai.",
+            "en": "Let us take up the place you already have, not acquire a second one.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s01.l003",
+            "vi": "Sạp chợ thì xem chỗ đi chung; xe đẩy cũng phải để gọn.",
+            "en": "For a market stall, check the shared walkway. A cart must be parked neatly too.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n26_di_hanh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s01.l004",
+            "vi": "Bạn mở theo nghề của mình, không cần đổi sang bán món khác.",
+            "en": "Open in your own trade. You do not need to switch to selling something else.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s01.l005",
+            "vi": "Trước khi bày đồ, cháu xem bảng hướng dẫn ở đây.",
+            "en": "Before setting things out, look at the instructions here.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n26_di_hanh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n26_di_hanh",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "note",
+          "text": {
+            "vi": "Người hướng dẫn gửi lời nhắn mừng khai trương.",
+            "en": "Your guide sends a message for the opening."
+          }
+        },
+        {
+          "type": "by_origin",
+          "variants": {
+            "sinh_vien": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch5.s01.l006",
+                  "vi": "Có chỗ riêng rồi, chúc mừng bạn nhé.",
+                  "en": "You have a place of your own. Congratulations!",
+                  "voiceRole": "m_young",
+                  "emotion": "cheerful",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.4,
+                  "speaker": "n08_minh"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch5.s01.l007",
+                  "vi": "Người ghé lần đầu cần biết hỏi ai, bạn ghi rõ nhé.",
+                  "en": "First-time visitors need to know whom to ask. Make that clear.",
+                  "voiceRole": "m_young",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.3,
+                  "speaker": "n08_minh"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch5.s01.l008",
+                  "vi": "Cái máy ảnh cũ cũng có thể ghi lại ngày đầu mở hàng.",
+                  "en": "That old camera could record your first day of business too.",
+                  "voiceRole": "m_young",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.5,
+                  "speaker": "n08_minh"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch5.s01.l009",
+                  "vi": "Mình sẽ ghé khi bạn đã thu xếp xong.",
+                  "en": "I will visit when you have settled in.",
+                  "voiceRole": "m_young",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.4,
+                  "speaker": "n08_minh"
+                }
+              }
+            ],
+            "dan_chai": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch5.s01.l010",
+                  "vi": "Có chỗ mở hàng rồi à? Tốt đấy.",
+                  "en": "You have a place for business now? Good.",
+                  "voiceRole": "m_middle",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2,
+                  "speaker": "n22_chu_loc"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch5.s01.l011",
+                  "vi": "Xếp đồ sao cho còn lối đi, như lúc để giỏ bên sông.",
+                  "en": "Leave a clear path, just as you did with the basket by the river.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.4,
+                  "speaker": "n22_chu_loc"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch5.s01.l012",
+                  "vi": "Việc cần người phụ thì nhờ, đừng ôm hết.",
+                  "en": "Ask for help if the work needs it. Do not take it all on.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.7,
+                  "speaker": "n22_chu_loc"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch5.s01.l013",
+                  "vi": "Bữa nào rảnh chú qua xem.",
+                  "en": "I will come by when I have time.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 1.7,
+                  "speaker": "n22_chu_loc"
+                }
+              }
+            ],
+            "van_phong": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch5.s01.l014",
+                  "vi": "Chúc mừng em có chỗ kinh doanh đầu tiên.",
+                  "en": "Congratulations on your first business place.",
+                  "voiceRole": "f_adult",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.7,
+                  "speaker": "n12_chi_hong"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch5.s01.l015",
+                  "vi": "Chị thường ghi việc cần làm trước giờ mở để khỏi sót.",
+                  "en": "I write down what needs doing before opening so nothing gets missed.",
+                  "voiceRole": "f_adult",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.5,
+                  "speaker": "n12_chi_hong"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch5.s01.l016",
+                  "vi": "Nếu nhờ người phụ, hai bên nên hẹn rõ thời gian.",
+                  "en": "If someone helps, agree on the hours clearly.",
+                  "voiceRole": "f_adult",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.2,
+                  "speaker": "n12_chi_hong"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch5.s01.l017",
+                  "vi": "Em mở quán theo cách hợp với mình nhé.",
+                  "en": "Run your place in the way that suits you.",
+                  "voiceRole": "f_adult",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.5,
+                  "speaker": "n12_chi_hong"
+                }
+              }
+            ],
+            "tho_cang": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch5.s01.l018",
+                  "vi": "Có chỗ làm riêng rồi! Chú mừng cho cháu.",
+                  "en": "You have your own work place now! I am happy for you.",
+                  "voiceRole": "m_middle",
+                  "emotion": "cheerful",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.7,
+                  "speaker": "n51_chu_thang"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch5.s01.l019",
+                  "vi": "Dọn lối đi trước, chỗ hẹp càng phải để ý.",
+                  "en": "Clear the path first. A narrow space needs extra care.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.7,
+                  "speaker": "n51_chu_thang"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch5.s01.l020",
+                  "vi": "Có người phụ thì chia việc rõ như chia ca ở tổ.",
+                  "en": "With a helper, divide the work clearly, just like a team shift.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.1,
+                  "speaker": "n51_chu_thang"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch5.s01.l021",
+                  "vi": "Khi rảnh chú sẽ ghé xem cháu bày hàng.",
+                  "en": "I will come see your setup when I have time.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.5,
+                  "speaker": "n51_chu_thang"
+                }
+              }
+            ],
+            "bep_que": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch5.s01.l022",
+                  "vi": "Cháu có chỗ mở hàng rồi, cô mừng.",
+                  "en": "You have a place to open. I am glad.",
+                  "voiceRole": "f_middle",
+                  "emotion": "warm",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.2,
+                  "speaker": "n09_co_nu"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch5.s01.l023",
+                  "vi": "Bếp hay quầy đều cần mặt bàn sạch và đồ để đúng chỗ.",
+                  "en": "A kitchen or counter needs a clean surface and tools in place.",
+                  "voiceRole": "f_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.5,
+                  "speaker": "n09_co_nu"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch5.s01.l024",
+                  "vi": "Đừng bắt người phụ đoán cháu muốn họ làm gì.",
+                  "en": "Do not make a helper guess what you want them to do.",
+                  "voiceRole": "f_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.9,
+                  "speaker": "n09_co_nu"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch5.s01.l025",
+                  "vi": "Lúc nào ghé được, cô mang lời chúc tới.",
+                  "en": "When I can visit, I will bring my congratulations.",
+                  "voiceRole": "f_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.6,
+                  "speaker": "n09_co_nu"
+                }
+              }
+            ],
+            "tai_xe": [
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch5.s01.l026",
+                  "vi": "Nghe nói cháu có chỗ mở hàng rồi, khá đấy.",
+                  "en": "I hear you have a place to open. Well done.",
+                  "voiceRole": "m_middle",
+                  "emotion": "cheerful",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.8,
+                  "speaker": "n44_chu_lam"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch5.s01.l027",
+                  "vi": "Xe đẩy thì nhớ chừa lối cho người khác qua.",
+                  "en": "If it is a cart, leave room for other people to pass.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.9,
+                  "speaker": "n44_chu_lam"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch5.s01.l028",
+                  "vi": "Nhờ ai phụ cũng nói rõ lúc nào cần họ.",
+                  "en": "Tell a helper clearly when you need them.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 2.5,
+                  "speaker": "n44_chu_lam"
+                }
+              },
+              {
+                "type": "line",
+                "line": {
+                  "id": "ch5.s01.l029",
+                  "vi": "Chú qua sau ca, không chắn cửa hàng của cháu đâu.",
+                  "en": "I will visit after my shift. I will not block your entrance.",
+                  "voiceRole": "m_middle",
+                  "emotion": "neutral",
+                  "ctx": {
+                    "kind": "story"
+                  },
+                  "nl_intentional": [],
+                  "estSec": 3.3,
+                  "speaker": "n44_chu_lam"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s01.l030",
+            "vi": "Nghe người dẫn nhắn chưa? Họ đang chờ xem bạn mở hàng đấy.",
+            "en": "Did you hear your guide? They are looking forward to seeing you open.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s01.l031",
+            "vi": "Cháu cứ kiểm lại phần mình có trước khi mang đồ tới.",
+            "en": "Check the place you have before bringing everything over.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n26_di_hanh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s01.l032",
+            "vi": "Mình đi một vòng xem khách đứng chờ chỗ nào thuận.",
+            "en": "Let us walk around and see where customers can wait comfortably.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s01.l033",
+            "vi": "Để lối giữa thông, người bán bên cạnh cũng còn đi lại.",
+            "en": "Keep the middle clear so neighboring sellers can pass too.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n26_di_hanh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s01.l034",
+            "vi": "Góc nhỏ thôi nhưng đủ để bắt đầu rồi.",
+            "en": "It is a small corner, but it is enough to begin.",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K3",
+            "near": "Chợ Sắt",
+            "kind": "go"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch5.s02",
+      "title": {
+        "vi": "Hàng chờ mặt tiền",
+        "en": "The Street-Front Queue"
+      },
+      "place": {
+        "zone": "K3",
+        "near": "Chợ Sắt",
+        "kind": "market"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n26_di_hanh",
+        "n01_linh",
+        "n23_co_thoa"
+      ],
+      "playMin": 5,
+      "talkMin": 1.5,
+      "estMin": 6.5,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s02.l001",
+            "vi": "Cháu hỏi mặt tiền à? Mỗi mặt tiền chỉ có một chủ.",
+            "en": "You asked about a street front? Each one has only one owner.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n26_di_hanh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s02.l002",
+            "vi": "Nếu chỗ đã có chủ thì mình không nhận chung phải không dì?",
+            "en": "If a place has an owner, we cannot share that same front, right?",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s02.l003",
+            "vi": "Đúng. Cháu có thể đăng ký hàng chờ để được xét khi có chỗ.",
+            "en": "Right. You can join the queue for consideration when a place opens.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n26_di_hanh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s02.l004",
+            "vi": "Không ai hứa ngày tới lượt. Dì sẽ báo theo thứ tự.",
+            "en": "Nobody can promise when your turn comes. I will notify people in order.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n26_di_hanh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s02.l005",
+            "vi": "Trong lúc chờ, xe đẩy hoặc sạp của bạn vẫn hoạt động.",
+            "en": "While waiting, your cart or market stall can keep operating.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s02.l006",
+            "vi": "Chỗ cháu đã có là chỗ bắt đầu, không phải mặt tiền dùng chung.",
+            "en": "The place you already have is your start, not a shared street front.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 4.1,
+            "speaker": "n26_di_hanh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s02.l007",
+            "vi": "Nghe rõ vậy dễ tính đường làm ăn hơn nhiều.",
+            "en": "That makes it much easier to plan.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s02.l008",
+            "vi": "Có thắc mắc thì hỏi dì, đừng nghe tin đoán ngoài chợ.",
+            "en": "Ask me if you have questions. Do not rely on guesses around the market.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n26_di_hanh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n26_di_hanh",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s02.l009",
+            "vi": "Cô Thoa bán xe đẩy gần đây. Chỗ bánh xe cần khoá khi dừng.",
+            "en": "I am Cô Thoa, with a cart nearby. Lock the wheels when parked.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s02.l010",
+            "vi": "Cô xem giúp bạn ấy chỗ nào không cản lối nhé.",
+            "en": "Could you help find a spot that does not block the path?",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s02.l011",
+            "vi": "Sát vạch này được, nhưng vẫn chừa khoảng cho người đi.",
+            "en": "Beside this line works, as long as there is room for people to pass.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s02.l012",
+            "vi": "Nếu là sạp, cháu xem đúng vị trí đã nhận trên bảng.",
+            "en": "For a stall, check the assigned place on the board.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n26_di_hanh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s02.l013",
+            "vi": "Hai cách bắt đầu khác nhau, quyền chọn vẫn là của bạn.",
+            "en": "The two ways to begin are different. The choice is yours.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s02.l014",
+            "vi": "Đồ nặng để thấp, đẩy xe thì nhìn đường phía trước.",
+            "en": "Keep heavy things low, and watch ahead when moving a cart.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s02.l015",
+            "vi": "Dì không đổi chỗ của cháu chỉ vì cháu hỏi về mặt tiền.",
+            "en": "Asking about a street front will not change the place you already have.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n26_di_hanh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s02.l016",
+            "vi": "Tốt rồi, giờ mình tính xem ai có thể phụ.",
+            "en": "Good. Now let us see who might be able to help.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s02.l017",
+            "vi": "Hỏi lịch người ta trước, ai cũng có việc của mình.",
+            "en": "Ask about their schedule first. Everyone has their own work.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s02.l018",
+            "vi": "Dì còn trực ở chợ, lát cần hỏi thì quay lại.",
+            "en": "I will be here at the market. Come back if you need to ask more.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n26_di_hanh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K3",
+            "near": "Chợ Sắt",
+            "kind": "go"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n23_co_thoa",
+            "kind": "talk"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch5.s03",
+      "title": {
+        "vi": "Một người cùng trông hàng",
+        "en": "Someone to Help at the Counter"
+      },
+      "place": {
+        "zone": "K3",
+        "near": "Chợ Sắt",
+        "kind": "market"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n21_chi_yen",
+        "n23_co_thoa",
+        "n24_co_ngan",
+        "n01_linh"
+      ],
+      "playMin": 4,
+      "talkMin": 1.5,
+      "estMin": 5.5,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s03.l001",
+            "vi": "Chị Yến có thể bàn lịch phụ khi quán trà cho phép.",
+            "en": "I am Chị Yến. I can discuss helping when the tea stall schedule allows.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s03.l002",
+            "vi": "Cô Thoa cũng có thể chỉ cách sắp xe và phụ lúc rảnh.",
+            "en": "Cô Thoa can show you how to arrange a cart and help when free.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s03.l003",
+            "vi": "Cô Ngân biết xếp sạp, nhưng phải thống nhất giờ trước.",
+            "en": "Cô Ngân knows how to arrange a stall, but we must agree on the hours first.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n24_co_ngan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s03.l004",
+            "vi": "Bạn chọn người muốn mời phụ nhé. Ai cũng có việc riêng.",
+            "en": "Choose whom you would like to invite as a helper. Everyone has their own work.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s03.l005",
+            "vi": "Chị quen nghe khách hỏi, nhưng vẫn cần biết phần việc cụ thể.",
+            "en": "I am used to hearing customers' questions, but I still need a clear role.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 4.1,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s03.l006",
+            "vi": "Cô không tự ý chuyển đồ của cháu đâu, cứ chỉ rõ chỗ.",
+            "en": "I will not move your things without asking. Show me where they belong.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s03.l007",
+            "vi": "Có bảng hàng thì cô dễ kiểm xem thứ gì cần xếp lại.",
+            "en": "A stock list helps me see what needs putting back.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n24_co_ngan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s03.l008",
+            "vi": "Người bạn chọn là người ưu tiên mời, còn giờ giấc phải thoả thuận.",
+            "en": "Your choice is your preferred helper. You still need to agree on hours.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 4.4,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s03.l009",
+            "vi": "Nếu bận ca trà, chị sẽ nói trước chứ không để bạn chờ.",
+            "en": "If I am busy at the tea stall, I will tell you rather than keep you waiting.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s03.l010",
+            "vi": "Đủ quen và thu xếp được thì mình cùng làm cho thoải mái.",
+            "en": "Once we know each other well and can arrange it, we can work comfortably.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s03.l011",
+            "vi": "Nhờ ai cũng nhớ để họ nghỉ khi đến giờ của họ.",
+            "en": "Whoever helps, let them take their own breaks.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n24_co_ngan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s03.l012",
+            "vi": "Bạn muốn mời ai trước?",
+            "en": "Whom would you like to invite first?",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 1.5,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n01_linh",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "choice",
+          "id": "ch5.s03.c1",
+          "options": [
+            {
+              "id": "ch5.s03.c1.a",
+              "text": {
+                "vi": "Mình mời Chị Yến.",
+                "en": "I would invite Chị Yến."
+              },
+              "effects": [
+                {
+                  "kind": "helper",
+                  "npc": "n21_chi_yen"
+                }
+              ],
+              "reply": {
+                "id": "ch5.s03.l013",
+                "vi": "Chị nhận lời phụ. Mình bàn lịch sao cho hợp quán trà nhé.",
+                "en": "I will help. Let us agree on hours that fit the tea stall.",
+                "voiceRole": "f_adult",
+                "emotion": "warm",
+                "ctx": {
+                  "kind": "story"
+                },
+                "nl_intentional": [],
+                "estSec": 3.8,
+                "speaker": "n21_chi_yen"
+              }
+            },
+            {
+              "id": "ch5.s03.c1.b",
+              "text": {
+                "vi": "Mình mời Cô Thoa.",
+                "en": "I would invite Cô Thoa."
+              },
+              "effects": [
+                {
+                  "kind": "helper",
+                  "npc": "n23_co_thoa"
+                }
+              ],
+              "reply": {
+                "id": "ch5.s03.l014",
+                "vi": "Cô nhận lời phụ, rồi mình chọn giờ không vướng lịch xe.",
+                "en": "I will help. Let us choose hours around my cart schedule.",
+                "voiceRole": "f_middle",
+                "emotion": "warm",
+                "ctx": {
+                  "kind": "story"
+                },
+                "nl_intentional": [],
+                "estSec": 3.7,
+                "speaker": "n23_co_thoa"
+              }
+            },
+            {
+              "id": "ch5.s03.c1.c",
+              "text": {
+                "vi": "Mình mời Cô Ngân.",
+                "en": "I would invite Cô Ngân."
+              },
+              "effects": [
+                {
+                  "kind": "helper",
+                  "npc": "n24_co_ngan"
+                }
+              ],
+              "reply": {
+                "id": "ch5.s03.l015",
+                "vi": "Cô nhận lời phụ. Mình bàn rõ việc với giờ làm nhé.",
+                "en": "I will help. Let us agree on the work and the hours.",
+                "voiceRole": "f_middle",
+                "emotion": "warm",
+                "ctx": {
+                  "kind": "story"
+                },
+                "nl_intentional": [],
+                "estSec": 3.3,
+                "speaker": "n24_co_ngan"
+              }
+            }
+          ]
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s03.l016",
+            "vi": "Mình ghi người đã nhận lời, hai bên bàn tiếp giờ phụ nhé.",
+            "en": "I will note who agreed. You can settle the helping hours together.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s03.l017",
+            "vi": "Cần ly trà lúc sắp hàng thì ghé chỗ chị.",
+            "en": "If you need tea while setting up, stop by my place.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s03.l018",
+            "vi": "Cô đi kiểm lại xe trước. Lát gặp ở chợ.",
+            "en": "I will check my cart first. See you at the market later.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n23_co_thoa"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s03.l019",
+            "vi": "Cô cũng về sạp, kẻo hàng chưa xếp xong.",
+            "en": "I should get back to my stall. The goods are not all arranged yet.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n24_co_ngan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s03.l020",
+            "vi": "Có người hỗ trợ thì phần việc và giờ làm vẫn cần rõ.",
+            "en": "Even with a helper, the work and hours need to be clear.",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K3",
+            "near": "Chợ Sắt",
+            "kind": "go"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch5.s04",
+      "title": {
+        "vi": "Buổi mở hàng đầu",
+        "en": "The First Opening"
+      },
+      "place": {
+        "zone": "K3",
+        "near": "Chợ Sắt",
+        "kind": "market"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n01_linh",
+        "n26_di_hanh"
+      ],
+      "playMin": 10,
+      "talkMin": 1.4,
+      "estMin": 11.4,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s04.l001",
+            "vi": "Trước giờ mở, mình xem lối khách đi vào một lần.",
+            "en": "Before opening, let us check the customer entrance once.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s04.l002",
+            "vi": "Lối chung đã thông. Cháu bày đồ trong phần chỗ của mình.",
+            "en": "The shared path is clear. Set your things within your own space.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n26_di_hanh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s04.l003",
+            "vi": "Bạn có thể tự đứng quầy hoặc thu xếp người phụ theo lịch.",
+            "en": "You can work the counter yourself or arrange a helper's schedule.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s04.l004",
+            "vi": "Ai đến phụ cũng cần biết đồ để đâu và lúc nào nghỉ.",
+            "en": "Anyone helping needs to know where things go and when to rest.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n26_di_hanh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s04.l005",
+            "vi": "Mình ở cạnh lúc bắt đầu, bạn cứ làm theo nghề mình quen.",
+            "en": "I will stay nearby while you start. Work in the trade you know.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s04.l006",
+            "vi": "Lúc đông khách, đừng xếp hàng tràn ra lối đi.",
+            "en": "When it gets busy, do not let the queue spill into the walkway.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n26_di_hanh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n26_di_hanh",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "job": "ban_hang_cho",
+            "rank": "tho_ca",
+            "anyJob": true,
+            "kind": "job"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s04.l007",
+            "vi": "Mở hàng rồi đấy! Bạn có nghe khách hỏi chỗ nào không?",
+            "en": "You are open! Did you hear customers asking where anything is?",
+            "voiceRole": "f_young",
+            "emotion": "cheerful",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s04.l008",
+            "vi": "Tôi thấy lối đi vẫn rộng, cảm ơn cháu để ý.",
+            "en": "The walkway is still clear. Thank you for watching it.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n26_di_hanh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s04.l009",
+            "vi": "Cái bảng nhỏ để trong tầm nhìn, khách khỏi phải tìm.",
+            "en": "Keep the little sign visible so customers do not have to search.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s04.l010",
+            "vi": "Có người giúp thì trao đổi khi họ rảnh, không tự xếp ca hộ.",
+            "en": "If someone helps, talk when they are free. Do not assign their shift for them.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.9,
+            "speaker": "n26_di_hanh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s04.l011",
+            "vi": "Lúc bạn nghỉ ở nhà, chỗ này vẫn có thể bán thêm một ít.",
+            "en": "The place can still make a little while you rest at home.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s04.l012",
+            "vi": "Kho tiền đầy thì phần tích luỹ sẽ dừng, nhớ kiểm tra.",
+            "en": "Accumulation stops when the till is full. Remember to check it.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n26_di_hanh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s04.l013",
+            "vi": "Muốn tự đứng quầy thì bạn quay lại làm ca như vừa rồi.",
+            "en": "If you want to run the counter yourself, come back for a shift like that one.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s04.l014",
+            "vi": "Còn mặt tiền, tên cháu nằm ở hàng chờ khi cháu đăng ký.",
+            "en": "As for a street front, your name joins the queue when you register.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n26_di_hanh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s04.l015",
+            "vi": "Không có lối tắt qua người đã chờ trước đâu.",
+            "en": "There is no shortcut past the people already waiting.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s04.l016",
+            "vi": "Cứ chăm chỗ đang có trước đã. Việc khác tính sau.",
+            "en": "Take care of the place you have first. Other things can wait.",
+            "voiceRole": "f_middle",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n26_di_hanh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s04.l017",
+            "vi": "Mình giúp bạn xem lại đồ trước khi nghỉ.",
+            "en": "I will help you check everything before taking a break.",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K3",
+            "near": "Chợ Sắt",
+            "kind": "go"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch5.s05",
+      "title": {
+        "vi": "Cuối buổi đầu",
+        "en": "The End of Opening Day"
+      },
+      "place": {
+        "zone": "K3",
+        "near": "hồ Tam Bạc",
+        "kind": "park"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n21_chi_yen",
+        "n01_linh"
+      ],
+      "playMin": 5,
+      "talkMin": 1.5,
+      "estMin": 6.5,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s05.l001",
+            "vi": "Chị để sẵn chỗ ngồi. Buổi mở hàng thế nào?",
+            "en": "I saved you a seat. How did opening go?",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s05.l002",
+            "vi": "Đường khách đi thông, đồ được xếp gọn. Bạn ấy tự thu xếp cả.",
+            "en": "The customer path stayed clear and everything was organized. They arranged it themselves.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 4,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s05.l003",
+            "vi": "Thế thì uống nước trước đã, kể tiếp sau.",
+            "en": "Have a drink first, then tell me more.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s05.l004",
+            "vi": "Bạn còn nhớ hôm mình ngồi bên hồ xem ba trang Sổ không?",
+            "en": "Do you remember sitting by this lake to open three journal pages?",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s05.l005",
+            "vi": "Hôm đó chị kể chuyện khách lạc. Bây giờ bạn có chỗ riêng rồi.",
+            "en": "I told you about a lost visitor that day. Now you have a place of your own.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 4.1,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s05.l006",
+            "vi": "Từ xe đẩy hay sạp nhỏ đều có thể học cách làm chủ.",
+            "en": "A cart or a small stall can both teach you how to run a business.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s05.l007",
+            "vi": "Nhớ trao đổi rõ với người mình mời phụ, đừng quên lịch quán họ.",
+            "en": "Speak clearly with the helper you invite, and remember their own work schedule.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 4.2,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s05.l008",
+            "vi": "Khi nghề vững và chỗ này ổn rồi, bạn có thể tính lên Chủ.",
+            "en": "Once your trade is solid and this place is ready, you can aim for Owner.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K3",
+            "near": "hồ Tam Bạc",
+            "kind": "eat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s05.l009",
+            "vi": "Khách quen hỏi thăm thì chị sẽ chỉ họ tới đúng chỗ.",
+            "en": "If a regular asks, I will point them to the right place.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s05.l010",
+            "vi": "Mình cũng muốn có một góc nhỏ đón người mới.",
+            "en": "I would like a little corner to welcome newcomers too.",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s05.l011",
+            "vi": "Góc có bảng tin à? Người lạ tới hỏi đường sẽ tiện đấy.",
+            "en": "A corner with a notice board? That would help newcomers asking directions.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.6,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s05.l012",
+            "vi": "Ừ, ai có chỗ nghỉ hay việc cần tìm thì ghi lời nhắn ở đó.",
+            "en": "Yes. People could leave notes about a place to rest or work to look for.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s05.l013",
+            "vi": "Có người đọc được tin hữu ích thì chị cũng vui.",
+            "en": "I would be glad if someone found a useful note there.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s05.l014",
+            "vi": "Chưa có chỗ đặt bảng, nhưng mình đang nghĩ cách.",
+            "en": "There is nowhere for the board yet, but I am thinking about it.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s05.l015",
+            "vi": "Cứ uống trà đã. Nghĩ ý tưởng cũng cần nghỉ chân.",
+            "en": "Drink your tea first. Ideas need a rest break too.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s05.l016",
+            "vi": "Bạn vừa mở hàng mà mình đã rủ bày thêm bảng rồi.",
+            "en": "You just opened your business and I am already suggesting another board.",
+            "voiceRole": "f_young",
+            "emotion": "teasing",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s05.l017",
+            "vi": "Hai việc khác nhau, nhưng đều cần người chịu khó ghé hỏi.",
+            "en": "They are different things, but both need people willing to stop and ask.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.8,
+            "speaker": "n21_chi_yen"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch5.s05.l018",
+            "vi": "Hôm khác mình cùng xem nhé, giờ để bạn nghỉ.",
+            "en": "We can look into it another day. Rest now.",
+            "voiceRole": "f_young",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n01_linh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n21_chi_yen",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K3",
+            "near": "hồ Tam Bạc",
+            "kind": "go"
+          }
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "voicedLines": 107,
+    "viChars": 5261,
+    "estSec": 350.9,
+    "writtenBy": "G13b"
+  }
+}

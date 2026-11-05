@@ -1,0 +1,737 @@
+{
+  "format": "hp.v2.interim.story/1",
+  "id": "ch0_van_phong",
+  "chapter": 0,
+  "origin": "van_phong",
+  "title": {
+    "vi": "Chuyến xe đến phố",
+    "en": "The Journey into Town"
+  },
+  "turn": {
+    "vi": "Chị Hồng đón bạn cùng chiếc xe đạp và giới thiệu một ca thử việc.",
+    "en": "Chị Hồng welcomes you and your bicycle and introduces a trial shift."
+  },
+  "requires": [],
+  "unlocks": {
+    "zones": [
+      "K2",
+      "K1"
+    ],
+    "systems": [
+      "appearance",
+      "phone",
+      "job_shift",
+      "room",
+      "needs",
+      "talent_trial"
+    ],
+    "talentBranch": [
+      "chọn nhánh thử"
+    ]
+  },
+  "estMin": 22,
+  "scenes": [
+    {
+      "id": "ch0_van_phong.s01",
+      "title": {
+        "vi": "Xe đạp trước quán",
+        "en": "A Bicycle by the Café"
+      },
+      "place": {
+        "zone": "K2",
+        "near": "Bưu điện",
+        "kind": "cafe"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n12_chi_hong",
+        "n13_anh_quang"
+      ],
+      "playMin": 4.5,
+      "talkMin": 0.8,
+      "estMin": 5.3,
+      "beats": [
+        {
+          "type": "note",
+          "text": {
+            "vi": "Bạn xuống xe khách, dắt xe đạp vào phố.",
+            "en": "You get off the coach and wheel your bicycle into town."
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_van_phong.s01.l001",
+            "vi": "Em đến rồi! Dựng xe sát hiên, để lối đi trống.",
+            "en": "You are here! Park your bicycle by the awning and keep the path clear.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n12_chi_hong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_van_phong.s01.l002",
+            "vi": "Chị Hồng đây. Chị từng làm văn phòng trước khi mở quán.",
+            "en": "I am Chị Hồng. I worked in an office before opening my café.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n12_chi_hong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_van_phong.s01.l003",
+            "vi": "Chuyến xe có mệt không? Vào ngồi thở đã.",
+            "en": "Was the coach tiring? Come and sit down for a moment.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n12_chi_hong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_van_phong.s01.l004",
+            "vi": "Điện thoại còn pin thì lưu số chị nhé.",
+            "en": "If your phone has charge, save my number.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n12_chi_hong"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K2",
+            "near": "Bưu điện",
+            "kind": "go"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n12_chi_hong",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_van_phong.s01.l005",
+            "vi": "Chào em, anh Quang hay ghé quán này trước giờ làm.",
+            "en": "Hello. I am Anh Quang. I often stop here before work.",
+            "voiceRole": "m_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n13_anh_quang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_van_phong.s01.l006",
+            "vi": "Bánh xe vừa xuống đường bụi rồi, lau sau cũng được.",
+            "en": "Your wheels are dusty from the trip. Cleaning them can wait.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n13_anh_quang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_van_phong.s01.l007",
+            "vi": "Anh Quang nhớ giúp em chỗ dựng xe với.",
+            "en": "Anh Quang, please help our friend remember where the bicycle is.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n12_chi_hong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_van_phong.s01.l008",
+            "vi": "Ngay cạnh hiên thôi, nhìn từ cửa là thấy.",
+            "en": "It is right by the awning. You can see it from the door.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n13_anh_quang"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_van_phong.s01.l009",
+            "vi": "Hôm nay mình xem việc vừa sức, đừng xếp kín cả ngày.",
+            "en": "Today we will find manageable work. Do not pack the entire day.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n12_chi_hong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_van_phong.s01.l010",
+            "vi": "Anh đi trước đây, làm xong kể anh nghe sau.",
+            "en": "I have to go. Tell me how the shift went later.",
+            "voiceRole": "m_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n13_anh_quang"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n13_anh_quang",
+            "kind": "talk"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch0_van_phong.s02",
+      "title": {
+        "vi": "Tập sắp hàng",
+        "en": "Learning the Counter"
+      },
+      "place": {
+        "zone": "K2",
+        "near": "Hoàng Văn Thụ",
+        "kind": "work"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n17_chi_lan",
+        "n12_chi_hong"
+      ],
+      "playMin": 9,
+      "talkMin": 0.8,
+      "estMin": 9.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_van_phong.s02.l001",
+            "vi": "Chị Lan đây. Túi vải chị may còn dùng được chứ?",
+            "en": "It is Chị Lan. Is the cloth bag I sewed still useful?",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n17_chi_lan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_van_phong.s02.l002",
+            "vi": "Xếp đồ nặng xuống đáy, quai sẽ đỡ bị kéo lệch.",
+            "en": "Put heavy things at the bottom so the handles do not pull unevenly.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n17_chi_lan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_van_phong.s02.l003",
+            "vi": "Em có thể thử bán hàng, hoặc chọn việc khác mình thích.",
+            "en": "You can try selling goods, or choose another job you like.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n12_chi_hong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_van_phong.s02.l004",
+            "vi": "Trước khi bắt đầu, nhìn kỹ chỗ để hàng là được.",
+            "en": "Before starting, take a good look at where everything goes.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n12_chi_hong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_van_phong.s02.l005",
+            "vi": "Cần sửa quai thì mang qua tiệm chị sau.",
+            "en": "Bring the handles to my shop later if they need fixing.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n17_chi_lan"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n17_chi_lan",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "job": "ban_hang_cho",
+            "rank": "hoc_viec",
+            "anyJob": true,
+            "kind": "job"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_van_phong.s02.l006",
+            "vi": "Ca đầu xong rồi. Em thấy phần nào dễ nhất?",
+            "en": "First shift done. Which part felt easiest?",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n12_chi_hong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_van_phong.s02.l007",
+            "vi": "Túi không bị nghiêng nữa rồi. Cầm thử xem.",
+            "en": "The bag is not tipping anymore. Try carrying it.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n17_chi_lan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_van_phong.s02.l008",
+            "vi": "Ghi điều chưa rõ vào điện thoại, mai hỏi tiếp.",
+            "en": "Note anything unclear on your phone and ask tomorrow.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n12_chi_hong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_van_phong.s02.l009",
+            "vi": "Chị về tiệm đây, lúc nào rảnh ghé chơi.",
+            "en": "I am heading back to the shop. Visit when you have time.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n17_chi_lan"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_van_phong.s02.l010",
+            "vi": "Đi làm xong mình phải dành chỗ cho giờ nghỉ nữa.",
+            "en": "After work, we need to make room for a rest too.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n12_chi_hong"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K2",
+            "near": "Hoàng Văn Thụ",
+            "kind": "go"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ch0_van_phong.s03",
+      "title": {
+        "vi": "Một chỗ để về",
+        "en": "A Place to Return To"
+      },
+      "place": {
+        "zone": "K2",
+        "near": "Bưu điện",
+        "kind": "street"
+      },
+      "hours": {
+        "from": 8,
+        "to": 10
+      },
+      "cast": [
+        "n20_ba_quynh",
+        "n12_chi_hong"
+      ],
+      "playMin": 6,
+      "talkMin": 0.9,
+      "estMin": 6.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_van_phong.s03.l001",
+            "vi": "Bà Quỳnh đây. Cháu tìm phòng trọ phải không?",
+            "en": "I am Bà Quỳnh. Are you looking for a room?",
+            "voiceRole": "f_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_van_phong.s03.l002",
+            "vi": "Bà biết chỗ cho người mới ở miễn phí ba ngày đầu.",
+            "en": "I know a room that is free for newcomers for the first three days.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_van_phong.s03.l003",
+            "vi": "Mình nhận phòng trước, lát nữa quay lại ăn.",
+            "en": "Let us check in first and come back for a meal.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n12_chi_hong"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "what": "room",
+            "kind": "rent"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K2",
+            "near": "Bưu điện",
+            "kind": "eat"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_van_phong.s03.l004",
+            "vi": "Chìa đây. Cháu kiểm tra cửa sổ khi vào phòng nhé.",
+            "en": "Here is the key. Check the window when you get to the room.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_van_phong.s03.l005",
+            "vi": "Xe đạp có chỗ để rồi, em khỏi phải dắt suốt.",
+            "en": "There is somewhere for your bicycle, so you need not wheel it everywhere.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n12_chi_hong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_van_phong.s03.l006",
+            "vi": "Thích xem căn hộ thì lúc khác bà kể, chưa cần vội.",
+            "en": "If you want to look at apartments, I can tell you later. There is no rush.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n20_ba_quynh"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_van_phong.s03.l007",
+            "vi": "Có nhánh thiên phú cho em thử trước khi quyết định.",
+            "en": "There is a talent branch to try before you decide.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n12_chi_hong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_van_phong.s03.l008",
+            "vi": "Em muốn thử buôn bán hay giao tiếp với khách?",
+            "en": "Would you rather try trade or talking with customers?",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n12_chi_hong"
+          }
+        },
+        {
+          "type": "choice",
+          "id": "ch0_van_phong.s03.c1",
+          "options": [
+            {
+              "id": "ch0_van_phong.s03.c1.a",
+              "text": {
+                "vi": "Em thử Buôn bán.",
+                "en": "I will try Trade."
+              },
+              "effects": [
+                {
+                  "kind": "flag",
+                  "id": "f_ch0_van_phong_buon_ban"
+                }
+              ],
+              "reply": {
+                "id": "ch0_van_phong.s03.l009",
+                "vi": "Được, mình bắt đầu bằng việc sắp hàng vừa tay.",
+                "en": "All right. Start by arranging the goods within easy reach.",
+                "voiceRole": "f_adult",
+                "emotion": "warm",
+                "ctx": {
+                  "kind": "story"
+                },
+                "nl_intentional": [],
+                "estSec": 3.1,
+                "speaker": "n12_chi_hong"
+              }
+            },
+            {
+              "id": "ch0_van_phong.s03.c1.b",
+              "text": {
+                "vi": "Em thử Giao tế.",
+                "en": "I will try People Skills."
+              },
+              "effects": [
+                {
+                  "kind": "flag",
+                  "id": "f_ch0_van_phong_giao_te"
+                }
+              ],
+              "reply": {
+                "id": "ch0_van_phong.s03.l010",
+                "vi": "Thử hỏi khách cần gì trước, không cần nói nhiều.",
+                "en": "Start by asking what a customer needs. You need not say much.",
+                "voiceRole": "f_adult",
+                "emotion": "warm",
+                "ctx": {
+                  "kind": "story"
+                },
+                "nl_intentional": [],
+                "estSec": 3.2,
+                "speaker": "n12_chi_hong"
+              }
+            }
+          ]
+        },
+        {
+          "type": "step",
+          "step": {
+            "npc": "n12_chi_hong",
+            "kind": "talk"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "zone": "K2",
+            "near": "Bưu điện",
+            "kind": "go"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_van_phong.s03.l011",
+            "vi": "Chị sẽ giới thiệu em với Linh khi hai người gặp nhau.",
+            "en": "I will introduce you to Linh when you meet.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n12_chi_hong"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "ch0_van_phong.s03.l012",
+            "vi": "Ăn xong nhớ nghỉ, việc nhà để mai cũng được.",
+            "en": "Rest after eating. The unpacking can wait until tomorrow.",
+            "voiceRole": "f_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "story"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n20_ba_quynh"
+          }
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "voicedLines": 32,
+    "viChars": 1471,
+    "estSec": 98.1,
+    "writtenBy": "G13b"
+  }
+}

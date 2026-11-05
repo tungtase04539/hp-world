@@ -11053,3 +11053,10 @@ CITYX dùng lưới 450 m; cờ URL `cityx=1` mới bật. `js/cityx_policy.js` 
 - Đã viết 20 hồ sơ, 600 câu thường ngày, 240 câu quan hệ và 80 câu quà; tổng 920 câu.
 - `content/v2/npc/_voice_G13a2.json` xuất mỗi câu có giọng đúng một lần kèm tệp, người nói, vai giọng và dữ liệu thoại; sinh lại sau khi đổi nội dung.
 - Giữ nguyên id NPC theo bảng chung, id câu dạng `<npc_id>.dNN`, `.rNN`, `.gNN`; mỗi câu giữ đúng line object và `estSec = Math.max(1, Math.round([...vi].length / 15 * 10) / 10)`.
+
+## G13b (2026-11-05)
+
+- Truyện chính dùng `hp.v2.interim.story/1` và chỉ mục `hp.v2.interim.story_index/1`; schema ở `content/v2/story/_schema.json`, kiểm bằng `node --test tests/v2/content_story.test.mjs` với `HPW_NO_DEPLOY=1`.
+- Sáu mở đầu theo xuất thân và sáu chương chung gồm 47 cảnh, 820 câu thoại; mỗi lộ trình đi qua 32 cảnh. Thời lượng cảnh/chương là ước tính chơi cộng lời thoại theo nhánh dài nhất, không cộng các lựa chọn loại trừ nhau.
+- `content/v2/story/_voice_G13b.json` liệt kê đúng một bản ghi cho từng câu thoại, giữ nguyên văn bản, vai giọng, cảm xúc, thời lượng và dấu n/l. Script sinh ngoài repo tại `jobs-out/G13b/tools/build.mjs`; tạo lại export sau mọi sửa đổi nội dung.
+- Giữ id chương/cảnh/câu/lựa chọn ổn định, `speaker` đúng bảng NPC, `ctx.kind` là `story`; người chơi không có voice line. `estSec = Math.max(1, Math.round([...vi].length / 15 * 10) / 10)`; cập nhật metadata, index và voice export khi sửa chữ. Dữ liệu là hợp đồng tạm, không tự thêm loại bước hay trường G0.
