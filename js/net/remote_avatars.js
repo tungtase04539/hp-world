@@ -41,6 +41,8 @@ import { createNameTags, cleanName } from './nametags.js';
 import { roleplayOf, outfitById } from '../shared/roleplay.js';
 import { emoteById, EMOTES } from '../shared/emotes.js';
 import { REMOTE_FEEL, createRemoteFeel, reset as resetRemoteFeel, step as stepRemoteFeel, feelEvery } from './remote_feel.js';
+import {TIERS, vehicleTierOf} from '../shared/economy.js';
+import {getV2Enabled} from '../v2/registry.js';
 
 // D1-24: cử chỉ → dáng người trong shader kit (KIT_POSE; 0 = chỉ bong bóng D1-18). Trộn vào/ra 150 ms; cử chỉ một lần hết durMs,
 // cử chỉ lặp tới EMOTE 0; đi > 0,5 m hoặc lên xe → thôi. Chỉ người đi bộ/ngồi (xe máy: mô hình người lái không có dáng).
@@ -62,14 +64,15 @@ const POSE_BLEND = 0.15, POSE_MOVE2 = 0.5 * 0.5;
 //   b5 chiều cao 0,94–1,06          b6 bit 0 quần short · bit 1 áo dài tay   b7 phiên bản (0)
 // ---------------------------------------------------------------------------------------------------------------------
 const SHIRTS = [...SHIRT, ...JACKET];
-export function decodeAppearance(b) {
+export function decodeAppearance(b, {v2 = getV2Enabled()} = {}) {
   const g = (i) => (b && b.length > i ? b[i] | 0 : 0);
   const h = g(1) & 7;
   const rp = roleplayOf(b), o = rp.outfit ? outfitById(rp.outfit) : null;   // D1-18: b4/b7 = trang phục / đồ cầm
   return {
     gender: genderOf(b), seed: g(0), nonla: o ? o.hat === 'nonla' : h === 5, cap: o ? o.hat !== 'none' && o.hat !== 'nonla' : h >= 6,
     hairLong: genderOf(b) === 'female' || !!(g(1) & 8), mask: ((g(1) >> 4) & 3) === 0, bag: !!(g(1) & 64),
-    shirt: o ? o.shirt : SHIRTS[g(2) % SHIRTS.length], paint: BIKE_PAINT[g(3) % BIKE_PAINT.length], scale: 0.94 + (g(5) / 255) * 0.12,
+    shirt: o ? o.shirt : SHIRTS[g(2) % SHIRTS.length], paint: BIKE_PAINT[(v2 ? g(3) & 63 : g(3)) % BIKE_PAINT.length], scale: 0.94 + (g(5) / 255) * 0.12,
+    vehicleTier: v2 ? vehicleTierOf(b) : 0,
     shorts: !!(g(6) & 1), sleeve: !!(g(6) & 2), outfit: rp.outfit, prop: rp.prop,
   };
 }
@@ -108,15 +111,39 @@ const feelTypeOf = (m) => (m === MODE.MOTO ? 'moto' : m === MODE.CYCLO ? 'cyclo'
   : m === VMODE.CAR ? 'car' : m === VMODE.BIKE ? 'bike' : m === MODE.PILLION ? 'moto' : '');
 const _sp = { x: 0, y: 0, z: 0 };
 const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _v1 = new THREE.Vector3(), _one = new THREE.Vector3(1, 1, 1);
+const tierColours = TIERS.map(row => new THREE.Color(row.color));
+const tierStyles = TIERS.map(row => {
+  const c = new THREE.Color(row.emissive);
+  return new THREE.Vector4(c.r, c.g, c.b, row.metalness);
+});
+function tierMaterial(base, std) {
+  const material = base.clone();
+  material.onBeforeCompile = shader => {
+    base.onBeforeCompile(shader);
+    shader.uniforms.uFleetStyles = {value: tierStyles};
+    shader.vertexShader = 'attribute float aFleetTier;\nuniform vec4 uFleetStyles[4];\nvarying vec4 vFleetStyle;\n' + shader.vertexShader;
+    shader.vertexShader = shader.vertexShader.replace('void main() {', `void main() {
+      vFleetStyle = vec4(0.0, 0.0, 0.0, -1.0);
+      if (aFleetTier > 0.0 && abs(aKit.x - 1.0) < 0.5) vFleetStyle = uFleetStyles[int(clamp(aFleetTier, 1.0, 3.0))];`);
+    shader.fragmentShader = 'varying vec4 vFleetStyle;\n' + shader.fragmentShader;
+    if (std) shader.fragmentShader = shader.fragmentShader.replace('float metalnessFactor = vKitRM.y;',
+      'float metalnessFactor = vFleetStyle.w >= 0.0 ? vFleetStyle.w : vKitRM.y;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>',
+      '#include <emissivemap_fragment>\nif (vFleetStyle.w >= 0.0) totalEmissiveRadiance += vFleetStyle.xyz;');
+  };
+  material.customProgramCacheKey = () => base.customProgramCacheKey() + '|fleet_tier_v1';
+  return material;
+}
 
-export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE_TIER, surfaceY = null, declutter = true, wet = 0 } = {}) {
+export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE_TIER, surfaceY = null, declutter = true, wet = 0, v2 = getV2Enabled() } = {}) {
   const sY = surfaceY || (world && world.surfaceY) || worldSurfaceY;
   const fY = (world && world.footSurfaceY) || worldFootSurfaceY;
   const CAP = CAP_BY_TIER(tier);
   // cùng tham số vật liệu với traffic.js → CÙNG đối tượng vật liệu (cache kitMaterial) → 0 chương trình shader mới
   const STD = DEVICE_TIER >= 2;
   const walkMat = kitMaterial({ name: 'traffic_walk', shirts: true, walk: 'cpu', std: STD });
-  const vehMat = kitMaterial({ name: 'veh', shirts: true, std: STD });
+  const baseVehMat = kitMaterial({ name: 'veh', shirts: true, std: STD });
+  const vehMat = v2 ? tierMaterial(baseVehMat, STD) : baseVehMat;
   const meshes = [];
 
   function makeGroup(key, geo, cap, mat, walk) {
@@ -143,6 +170,8 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   function bindSet(g, s) {
     g.mesh.instanceMatrix = s.mat; g.mesh.instanceColor = s.col;
     g.geo.setAttribute('aShirt', s.sh); g.geo.setAttribute('aShirt2', s.sh2); g.geo.setAttribute('aOpt', s.opt);
+    // Reuse unused vehicle aWalk storage: unchanged stride, meshes and draws.
+    if (v2 && !g.walk) g.geo.setAttribute('aFleetTier', s.wk);
     if (g.walk) { g.geo.setAttribute('aPhase', s.ph); g.geo.setAttribute('aWalk', s.wk); }
   }
   const gPed = makeGroup('ped', shared('ped', pedestrianGeometry), CAP, walkMat, true);
@@ -226,7 +255,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   function makeAvatar(netId, appearance) {
     const a = {
       rig: null, n1Near: false, emoteId: 0, emoteUntil: 0,
-      netId, tr: new Track(), app: decodeAppearance(appearance), bytes: appearance, shirt: new THREE.Color(), paint: new THREE.Color(),
+      netId, tr: new Track(), app: decodeAppearance(appearance, {v2}), bytes: appearance, shirt: new THREE.Color(), paint: new THREE.Color(),
       x: 0, y: 0, z: 0, yaw: 0, mode: 0, flags: 0, v: 0, px: NaN, pz: NaN, wph: (netId * 1.618) % 6.283, wamp: 0,
       lean: 0, gy: 0, gx: NaN, gz: NaN, gref: NaN, far: false, d2: 0, sel: false, score: 0, pillion: null, riding: null,
       pitch: 0, heave: 0, feelType: '', rf: null, feelAcc: 0, rank: 0,   // D2-11 VL-H (rf tạo khi lên xe)
@@ -237,7 +266,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
     return a;
   }
   function setLook(a, appearance) {
-    a.app = decodeAppearance(a.bytes = appearance);
+    a.app = decodeAppearance(a.bytes = appearance, {v2});
     if (a.rig) a.rig.setGender(a.app.gender);
     a.shirt.setHex(a.app.shirt); a.paint.setHex(a.app.paint);
     const L = a.app;
@@ -533,8 +562,10 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
             if (gc.n < gc.cap) {
               const o = gc.n * STRIDE, ar = gc.arr || (gc.arr = gc.sets[gc.k].ib.array);
               for (let j = 0; j < 16; j++) ar[o + j] = _m4.elements[j];
-              ar[o + 16] = a.paint.r; ar[o + 17] = a.paint.g; ar[o + 18] = a.paint.b;
+              const paint = v2 && a.app.vehicleTier > 0 ? tierColours[a.app.vehicleTier] : a.paint;
+              ar[o + 16] = paint.r; ar[o + 17] = paint.g; ar[o + 18] = paint.b;
               for (let j = 19; j < 28; j++) ar[o + j] = 0;
+              if (v2) ar[o + 26] = a.app.vehicleTier > 0 ? a.app.vehicleTier : -1;
               gc.n++;
             }
           } else {
@@ -598,12 +629,13 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
         arr[o + 4] = (-ch * sl - shh * sp * cl) * sx; arr[o + 5] = cp * cl * sx; arr[o + 6] = (shh * sl - ch * sp * cl) * sx; arr[o + 7] = 0;
         arr[o + 8] = shh * cp * sx; arr[o + 9] = sp * sx; arr[o + 10] = ch * cp * sx; arr[o + 11] = 0;
         arr[o + 12] = ax; arr[o + 13] = py + lh; arr[o + 14] = az; arr[o + 15] = 1;
-        const pc = g.walk ? a.shirt : a.paint;
+        const pc = g.walk ? a.shirt : v2 && a.app.vehicleTier > 0 ? tierColours[a.app.vehicleTier] : a.paint;
         arr[o + 16] = pc.r; arr[o + 17] = pc.g; arr[o + 18] = pc.b;
         arr[o + 19] = a.shirt.r; arr[o + 20] = a.shirt.g; arr[o + 21] = a.shirt.b;
         arr[o + 22] = sh2.r; arr[o + 23] = sh2.g; arr[o + 24] = sh2.b;
         if (a.pose) { arr[o + 25] = a.poseT % 600; arr[o + 26] = kitPoseWalk(a.pose, a.poseW); }   // D1-24 (models_kit kitEmotePose)
         else { arr[o + 25] = walk ? a.wph : 0; arr[o + 26] = walk ? a.wamp : 0; }
+        if (v2 && !g.walk) arr[o + 26] = a.app.vehicleTier > 0 ? a.app.vehicleTier : -1;
         arr[o + 27] = opt;
         // A Meshy avatar is absent until its template is ready.  Drawing
         // the old instanced body here caused the visible "old model -> Meshy"
@@ -723,6 +755,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
       // dispose sẽ xoá bộ đệm GPU của giao thông. Chỉ trả bộ đệm instance (InstancedMesh.dispose) + đồ của riêng mình.
       for (const g of groups) g.mesh.dispose();
       shMesh.dispose(); shGeo.dispose();
+      if (v2) vehMat.dispose();
       tags.dispose();
       for (const a of list) if (a.rig) { a.rig.disposeN1(); scene.remove(a.rig.group); }
       avatars.clear(); list.length = 0; drawnList.length = 0; cand.length = 0; names.clear(); hidden.clear();

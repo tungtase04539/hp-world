@@ -1,6 +1,7 @@
 import { createEconomy } from '../game/economy.js';
 import { httpError } from '../http/router.js';
 import { isUuid } from '../chat/util.js';
+import {committedVehicleTier} from '../social/appearance.js';
 export function register(app) {
   const economy = createEconomy({ db: app.db, now: () => app.nowMs?.() ?? Date.now(),
     demoStart: Date.parse(app.config.economy?.demoStart ?? '') || 0, demoEnd: Date.parse(app.config.economy?.demoEnd ?? '') || 0 });
@@ -24,7 +25,12 @@ export function register(app) {
   app.http.post('/v1/economy/vehicle', safe(async req => {
     const account=await identity(req);
     if(!req.json || Object.keys(req.json).join(',')!=='item') throw httpError(400,'bad_request');
-    return economy.vehicle(account,req.json.item);
+    const result = await economy.vehicle(account,req.json.item);
+    if (app.has('social')) {
+      const social = app.get('social'), session = social.sessionOf(account);
+      if (committedVehicleTier(app, social, session, result.tier)) session.economyVehicleId = result.id;
+    }
+    return result;
   }), {bodyLimit:256});
   app.http.post('/v1/economy', safe(async req => {
     const account = await identity(req);
@@ -34,6 +40,13 @@ export function register(app) {
       const s = app.get('social').sessionOf(account);
       const current = await app.db.one('SELECT rp_outfit,rp_revision FROM characters WHERE account_id=$1', [account]);
       if (s && current) app.get('emote').committedOutfit(s, current.rp_outfit, current.rp_revision);
+    }
+    if (result.action === 'upgrade' && app.has('social')) {
+      const social = app.get('social'), session = social.sessionOf(account);
+      if (session?.economyVehicleId === result.item) {
+        const current = await economy.vehicle(account, result.item);
+        committedVehicleTier(app, social, session, current.tier);
+      }
     }
     return result;
   }), { bodyLimit: 1024 });

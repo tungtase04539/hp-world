@@ -25,6 +25,15 @@ export const TIERS = [
   { id: 'vip', vi: 'VIP', en: 'VIP', price: 1500000, color: '#e8dfc9', metalness: .8, emissive: '#261408' },
   { id: 'rich', vi: 'Đại gia', en: 'Prestige', price: 6100000, color: '#182c46', metalness: .95, emissive: '#1b1127' },
 ];
+// V2 appearance b3: retain the six paint bits, reserve bits 6-7 for the
+// server-committed cosmetic tier. Never changes movement or ownership.
+export function withVehicleTier(appearance, tier) {
+  const bytes = new Uint8Array(8);
+  if (appearance) bytes.set(Array.from(appearance).slice(0, 8));
+  bytes[3] = (bytes[3] & 63) | ((Number.isInteger(tier) && tier >= 0 && tier <= 3 ? tier : 0) << 6);
+  return bytes;
+}
+export const vehicleTierOf = appearance => ((appearance?.[3] ?? 0) >>> 6) & 3;
 export const VEHICLES = [{ id: 'port_bike', kind: 'vehicle', type: 'motorbike', vi: 'Xe phố', en: 'Port bike', price: 400000, rent: 25000 }, { id: 'port_car', kind: 'vehicle', type: 'car', vi: 'Xe dạo cảng', en: 'Port car', price: 400000, rent: 25000 }];
 export const CATALOG = [...CLOTHES, ...VEHICLES, ...FURNITURE];
 export const itemById = id => CATALOG.find(i => i.id === id);

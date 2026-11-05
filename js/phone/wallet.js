@@ -3,6 +3,7 @@ import { toast } from '../ui/port-kit.js';
 import { icon } from '../ui3/icon.js';
 import { CLOTHES, VEHICLES, TIERS, THEMES, SPIN_PRICE, PITY } from '../shared/economy.js';
 import { FURNITURE } from '../shared/home.js';
+import {getV2Enabled} from '../v2/registry.js';
 const css = new URL('../../css/economy.css',import.meta.url).href;
 const pendingByNet = new WeakMap();
 const el = (tag, cls, text) => {const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
@@ -87,6 +88,7 @@ export function createWalletApp() {
         } else if(page==='furniture') {
           for(const item of FURNITURE){const row=card(item);row.append(el('p','pc-wallet-price',money(item.price)));action(row,state.items.includes(item.id)?tr('Đã sở hữu','Owned'):tr('Mua','Buy'),'buy',item.id,state.items.includes(item.id)||state.balance<item.price);}
         } else if(page==='garage') {
+          if(getV2Enabled())button(content,tr('Đội xe','Fleet'),()=>ctx.openApp?.('fleet'));
           content.append(el('p','',tr('Các tầng chỉ đổi sơn, ánh kim và đèn; tốc độ theo loại xe.','Tiers change paint, metal and lights; speed follows vehicle type.')));
           for(const item of VEHICLES){const v=state.vehicles.find(v=>v.vehicle_id===item.id), row=card(item,'coin-stack');row.append(el('p','',`${money(item.price)} · ${tr('Thuê 24 giờ','24-hour rental')} ${money(item.rent)}`));
             if(!v?.owned){action(row,tr('Mua','Buy'),'buy',item.id,state.balance<item.price);action(row,tr('Thuê','Rent'),'rent',item.id,state.balance<item.rent||new Date(v?.rent_until??0)>new Date());}
