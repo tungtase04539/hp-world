@@ -11068,3 +11068,10 @@ CITYX dùng lưới 450 m; cờ URL `cityx=1` mới bật. `js/cityx_policy.js` 
 - Giữ ID NPC và giờ/khu/giọng đúng bảng chung; ID câu dùng `<npc_id>.dNN`, `.rNN`, `.gNN`. Mỗi câu có VI/EN, voiceRole, emotion, ctx, nl_intentional và estSec; không có speaker trong hồ sơ.
 - Thời lượng câu: `Math.max(1, Math.round([...vi].length / 15 * 10) / 10)`; metadata cộng số ký tự Unicode và thời lượng đã làm tròn. Không thêm tiền/XP hay tên thương hiệu vào lời.
 - Các ca n47, n48, n60 chỉ giao hai `period` khi làm việc; giữ đúng giờ cố định và đánh dấu câu buổi thứ ba ở nhà bằng `ctx.place: home`, không giả tạo giờ làm. Bộ chuyển đổi phải xử lý thời điểm và địa điểm ngoài ca.
+
+## G13a4 (2026-11-05)
+
+- Hồ sơ NPC dùng định dạng tạm `hp.v2.interim.npc/1`; schema ở `content/v2/npc/_schema.json`, test ở `tests/v2/content_npc.test.mjs`. Có 20 hồ sơ, 940 câu lồng tiếng và 45.924 ký tự VI.
+- Mỗi NPC giữ id `nNN_slug`; câu hàng ngày, quan hệ và quà dùng hậu tố `.dNN`, `.rNN`, `.gNN` duy nhất. Mỗi câu có `vi`, `en`, `voiceRole`, `emotion`, `ctx`, `nl_intentional`, `estSec`; không thêm speaker vào hồ sơ NPC.
+- `estSec = Math.max(1, Math.round([...vi].length / 15 * 10) / 10)`. Script ngoài repo xuất toàn bộ câu, đúng giá trị, nguồn và người nói vào `content/v2/npc/_voice_G13a4.json`; sinh lại sau mỗi lần sửa nội dung.
+- Giờ làm của Hùng, Bà Sen, Cụ Thịnh và Cô Đào chỉ chạm hai buổi quy ước; câu buổi thứ ba ghi `ctx.place: "home"`, `ctx.rel: "than"` và diễn ra ngoài giờ làm, không được coi là đủ ba buổi trong ca.

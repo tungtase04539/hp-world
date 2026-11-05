@@ -1,0 +1,781 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n61_co_kim",
+  "row": 61,
+  "name": {
+    "vi": "Cô Kim",
+    "en": "Kim"
+  },
+  "zone": "K7",
+  "kept": false,
+  "role": {
+    "vi": "Chủ quán nem cua bể gia truyền",
+    "en": "Owner of a family crab spring roll stall"
+  },
+  "roleTag": "nem_cua_be",
+  "jobLink": "nem_cua_be",
+  "gender": "f",
+  "ageBand": "middle",
+  "voiceRole": "f_middle",
+  "accent": "hp",
+  "personality": {
+    "vi": "Cô Kim nhanh nhẹn, nói thẳng mà ấm. Cô để ý từng việc nhỏ trong bếp và kiên nhẫn chỉ người mới cách gói nem.",
+    "en": "Kim is brisk and warm, speaking plainly. She notices small details in the kitchen and patiently teaches newcomers how to wrap nem."
+  },
+  "bio": {
+    "vi": "Cô trông quán nem cua bể gia truyền ở Hàng Kênh. Trong nhà còn cuốn sổ chép tay về bếp núc mà cô muốn cùng người thân quen giở xem.",
+    "en": "She runs her family crab spring roll stall in Hàng Kênh. The family keeps a handwritten kitchen notebook she would like to revisit with someone close."
+  },
+  "hours": "09–21",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 6,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong ngõ",
+          "en": "Home in the lane"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 6,
+      "to": 7,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong ngõ",
+          "en": "Home in the lane"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 7,
+      "to": 9,
+      "activity": "errand",
+      "place": {
+        "kind": "street",
+        "zone": "K7",
+        "label": {
+          "vi": "Đầu ngõ Hàng Kênh",
+          "en": "The lane in Hàng Kênh"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 9,
+      "to": 21,
+      "activity": "work",
+      "place": {
+        "kind": "eatery",
+        "zone": "K7",
+        "label": {
+          "vi": "Quán nem gia đình",
+          "en": "Family spring roll stall"
+        }
+      },
+      "rain": "indoors",
+      "note": "Ăn tại quán trong giờ mở."
+    },
+    {
+      "from": 21,
+      "to": 22,
+      "activity": "leisure",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong ngõ",
+          "en": "Home in the lane"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 22,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong ngõ",
+          "en": "Home in the lane"
+        }
+      },
+      "rain": "home"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "tra_sen",
+      "giftKind": "tea",
+      "vi": "trà sen",
+      "en": "lotus tea"
+    },
+    {
+      "tag": "ro_tre_nho",
+      "giftKind": "household",
+      "vi": "rổ tre nhỏ",
+      "en": "small woven basket"
+    },
+    {
+      "tag": "khan_bep",
+      "giftKind": "household",
+      "vi": "khăn bếp mềm",
+      "en": "soft kitchen towel"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "keo_qua_ngot",
+      "giftKind": "sweet",
+      "vi": "kẹo quá ngọt",
+      "en": "overly sweet candy"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n67_chi_tra",
+      "vi": "Khách quen đặt cỗ nem cho dịp gặp mặt.",
+      "en": "A regular who orders nem for gatherings."
+    },
+    {
+      "npc": "n09_co_nu",
+      "vi": "Có dịp trao đổi chuyện làm bếp.",
+      "en": "They occasionally share kitchen tips."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Quán nghỉ, mở lại lúc 9 giờ sáng.",
+    "en": "Closed. Open again at 9 in the morning."
+  },
+  "lines": [
+    {
+      "id": "n61_co_kim.d01",
+      "vi": "Chào em, cô vừa bày xong mâm rau.",
+      "en": "Hello, I have just set out the herbs.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.2
+    },
+    {
+      "id": "n61_co_kim.d02",
+      "vi": "Tới giờ nghỉ rồi à? Ghé chỗ cô ngồi.",
+      "en": "Taking a break? Have a seat here.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.4
+    },
+    {
+      "id": "n61_co_kim.d03",
+      "vi": "Chiều rồi, em đi qua ngõ có việc à?",
+      "en": "Out in the lane on an errand this afternoon?",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n61_co_kim.d04",
+      "vi": "Tối nay quán còn nóng bếp, em vào đi.",
+      "en": "The stove is still warm tonight. Come in.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n61_co_kim.d05",
+      "vi": "Đi thong thả, nền ngõ còn ướt đấy.",
+      "en": "Take care, the lane is still wet.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n61_co_kim.d06",
+      "vi": "Cô cất mâm đây, hẹn em bữa khác.",
+      "en": "I am putting the trays away. See you another day.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 2.1
+    },
+    {
+      "id": "n61_co_kim.d07",
+      "vi": "Gần bữa trưa ngõ đông người ghé ăn, dựng xe gọn vào nhé.",
+      "en": "The lane gets busy at lunch. Please park neatly.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n61_co_kim.d08",
+      "vi": "Qua Đình Hàng Kênh thì chừa lối trước cổng cho người đi bộ.",
+      "en": "Keep the entrance to Đình Hàng Kênh clear for pedestrians.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n61_co_kim.d09",
+      "vi": "Buổi chiều đầu ngõ dễ gặp Bác Bằng, bác ấy biết tin khu này.",
+      "en": "Try the lane entrance in the afternoon. Bác Bằng knows the local news.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 4
+    },
+    {
+      "id": "n61_co_kim.d10",
+      "vi": "Có lễ ở đình, cô xếp ghế sát quán để lối đi rộng hơn.",
+      "en": "There is a gathering at the communal house. I will move the chairs aside.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "le_den_dinh"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n61_co_kim.d11",
+      "vi": "Mưa rào tới nhanh quá, để cô kéo khay vào dưới mái.",
+      "en": "That shower came quickly. I will bring the tray under cover.",
+      "voiceRole": "f_middle",
+      "emotion": "surprised",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n61_co_kim.d12",
+      "vi": "Nhân cua để ráo thì gói nem mới dễ, em nhìn tay cô này.",
+      "en": "Drain the crab filling first. Watch how I wrap it.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n61_co_kim.d13",
+      "vi": "Cô gấp mép cho kín để nhân không rơi lúc rán.",
+      "en": "I fold the edges shut so the filling stays inside while frying.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n61_co_kim.d14",
+      "vi": "Nem mới rán cần nghỉ một lát, ăn sẽ đỡ nóng miệng.",
+      "en": "Let freshly fried nem cool a moment before eating.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n61_co_kim.d15",
+      "vi": "Mưa dai thế này, cô phủ khăn lên giỏ rau cho khô.",
+      "en": "This rain is lingering. I will cover the herbs with a cloth.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n61_co_kim.d16",
+      "vi": "Trời oi, bình nước mát cô để ngay cạnh ghế.",
+      "en": "It is muggy. I have put cool water by the chairs.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nong"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n61_co_kim.d17",
+      "vi": "Gió lùa qua ngõ làm góc khăn bàn cứ nhấc lên.",
+      "en": "The breeze keeps lifting the corner of the tablecloth.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n61_co_kim.d18",
+      "vi": "Em vừa giao hàng xong à? Đặt túi xuống nghỉ tay đã.",
+      "en": "Finished a delivery? Put your bag down and rest your hands.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n61_co_kim.d19",
+      "vi": "Tan ca cảng rồi thì rửa tay, ngồi ăn cho lại sức.",
+      "en": "After your port shift, wash up and have something to eat.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n61_co_kim.d20",
+      "vi": "Đứng bếp lâu chắc mỏi chân, cô để ghế cho em đây.",
+      "en": "A long cooking shift must tire your feet. Here is a chair.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n61_co_kim.d21",
+      "vi": "Chị Trà có ghé hỏi mâm nem cho buổi gặp mặt ở khu.",
+      "en": "Chị Trà stopped by to ask about nem for a neighborhood gathering.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n61_co_kim.d22",
+      "vi": "Cô thích lúc quán vắng, nghe tiếng dao chạm thớt đều đều.",
+      "en": "I like the quiet hours, when I can hear the knife on the board.",
+      "voiceRole": "f_middle",
+      "emotion": "calm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n61_co_kim.d23",
+      "vi": "Rau thơm rửa xong cứ để ráo, đừng vội xếp vào đĩa.",
+      "en": "Let the washed herbs drain before arranging them on a plate.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n61_co_kim.d24",
+      "vi": "Em thích ngồi cạnh cửa hay phía trong? Chỗ nào cũng được.",
+      "en": "Would you rather sit by the door or farther inside?",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n61_co_kim.d25",
+      "vi": "Đĩa nhỏ này cô dành để thử vị trước khi dọn ra.",
+      "en": "I use this little plate to taste the filling before serving.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n61_co_kim.d26",
+      "vi": "Chút nữa cô lau bàn, em cứ ngồi nốt đã.",
+      "en": "I will wipe the table later. Take your time.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n61_co_kim.d27",
+      "vi": "Sáng có người hỏi đường sang Chùa Dư Hàng, cô chỉ họ rồi.",
+      "en": "Someone asked for directions to Chùa Dư Hàng this morning. I helped them.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n61_co_kim.d28",
+      "vi": "Khăn lót mâm khô rồi, cô xếp gọn vào ngăn này.",
+      "en": "The tray cloths are dry. I will put them in this drawer.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n61_co_kim.d29",
+      "vi": "Muốn xem gói nem thì đứng cạnh đây, cô làm chậm lại.",
+      "en": "Stand here if you want to see the wrapping. I will go slowly.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n61_co_kim.d30",
+      "vi": "Bếp bớt khách rồi, cô tranh thủ uống ngụm nước.",
+      "en": "The rush has eased. Time for a sip of water.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n61_co_kim.r01",
+        "vi": "Cô nhớ mặt em rồi, lần trước em ngồi cạnh cửa nhỉ?",
+        "en": "I remember you now. You sat by the door last time, did you not?",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n61_co_kim.r02",
+        "vi": "Lần sau ghé cứ gọi cô, đừng ngại đứng chờ ngoài ngõ.",
+        "en": "Call out when you come by. No need to wait outside.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n61_co_kim.r03",
+        "vi": "Em có hay ăn kèm rau thơm không? Cô hỏi để nhớ.",
+        "en": "Do you usually like herbs with your food? I will remember.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "quen": [
+      {
+        "id": "n61_co_kim.r04",
+        "vi": "Quen nhau rồi, cô bớt chút tiền cho suất của em nhé.",
+        "en": "We know each other now, so I will give you a little discount.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n61_co_kim.r05",
+        "vi": "Cần chiếc ghế sạch mang sang bàn kia, cô lấy giúp.",
+        "en": "Need a clean chair at that table? I will fetch one.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n61_co_kim.r06",
+        "vi": "Nếu em cần ít rau ăn kèm, cứ nói cô lấy thêm.",
+        "en": "If you need more herbs with your meal, just ask.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "than": [
+      {
+        "id": "n61_co_kim.r07",
+        "vi": "Thân nhau thế này, lúc rảnh em nhắn cô rồi ghé uống nước.",
+        "en": "We have grown close. Message me and stop by for a drink sometime.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.8
+      },
+      {
+        "id": "n61_co_kim.r08",
+        "vi": "Cô có cuốn sổ bếp của nhà, hôm nào rảnh em cùng xem nhé.",
+        "en": "My family has an old kitchen notebook. Come look through it with me sometime.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n61_co_kim.r09",
+        "vi": "Chiều vắng, mình ngồi ở quán nói chuyện một lát nhé.",
+        "en": "When the afternoon is quiet, let us sit and talk at the stall.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n61_co_kim.r10",
+        "vi": "Cô coi em như người nhà rồi, mẻ nem này cô để phần em.",
+        "en": "You are like family to me now. I have saved you some nem.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      },
+      {
+        "id": "n61_co_kim.r11",
+        "vi": "Quán em đông khách thì gọi cô sang phụ xếp bàn.",
+        "en": "Call me when your shop gets busy. I can help set the tables.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n61_co_kim.r12",
+        "vi": "Món nem cô gói riêng cho em, cứ ăn lúc còn ấm.",
+        "en": "I made these nem especially for you. Enjoy them while they are warm.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n61_co_kim.g01",
+        "vi": "Đúng loại trà cô hay pha, cảm ơn em đã nhớ.",
+        "en": "This is the tea I like to brew. Thank you for remembering.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n61_co_kim.g02",
+        "vi": "Rổ nhỏ xinh thế, cô đựng rau thơm vừa khéo.",
+        "en": "What a lovely little basket. It is just right for the herbs.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n61_co_kim.g03",
+        "vi": "Em có lòng quá, cô nhận rồi tìm chỗ cất cẩn thận.",
+        "en": "That is thoughtful of you. I will put it somewhere safe.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n61_co_kim.g04",
+        "vi": "Cảm ơn em, để cô ngắm món này kỹ hơn sau nhé.",
+        "en": "Thank you. I will take a closer look at it later.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n61_co_kim.g05",
+        "vi": "Cô ít dùng món này, nhưng vẫn cảm ơn em đã nghĩ tới cô.",
+        "en": "I do not use this much, but thank you for thinking of me.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 47,
+    "viChars": 2267,
+    "estSec": 151.2,
+    "writtenBy": "G13a4"
+  }
+}

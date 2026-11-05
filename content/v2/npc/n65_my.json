@@ -1,0 +1,816 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n65_my",
+  "row": 65,
+  "name": {
+    "vi": "Mỹ",
+    "en": "Mỹ"
+  },
+  "zone": "K7",
+  "kept": false,
+  "role": {
+    "vi": "Vận động viên đá cầu",
+    "en": "Shuttlecock player"
+  },
+  "roleTag": "da_cau",
+  "gender": "f",
+  "ageBand": "young",
+  "voiceRole": "f_young",
+  "accent": "hp",
+  "personality": {
+    "vi": "Mỹ hiếu động, thích rủ mọi người vận động nhưng không chê ai tập chậm. Cô nói nhanh, hay cười và để ý xem bạn tập đã nghỉ đủ chưa.",
+    "en": "Mỹ is energetic and invites others to play without mocking beginners. She speaks quickly, laughs easily and makes sure her partners take breaks."
+  },
+  "bio": {
+    "vi": "Mỹ tập đá cầu ở khu Hàng Kênh và thường kể chuyện buổi tập cho người nhà. Cô háo hức với giải Hội, nhưng cũng thích những lượt chuyền vui trong ngõ.",
+    "en": "Mỹ practices shuttlecock in Hàng Kênh and tells her family about practice. She looks forward to the Hội tournament but also enjoys casual rallies in the lane."
+  },
+  "hours": "05–08, 16–19",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 4,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 4,
+      "to": 5,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 5,
+      "to": 8,
+      "activity": "work",
+      "place": {
+        "kind": "park",
+        "zone": "K7",
+        "label": {
+          "vi": "Sân tập trong khu",
+          "en": "Neighborhood practice ground"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 8,
+      "to": 12,
+      "activity": "leisure",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 12,
+      "to": 13,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 13,
+      "to": 16,
+      "activity": "leisure",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 16,
+      "to": 19,
+      "activity": "work",
+      "place": {
+        "kind": "park",
+        "zone": "K7",
+        "label": {
+          "vi": "Sân tập trong khu",
+          "en": "Neighborhood practice ground"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 19,
+      "to": 21,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 21,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K7",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "qua_cau",
+      "giftKind": "toy",
+      "vi": "quả cầu lông gà",
+      "en": "feathered shuttlecock"
+    },
+    {
+      "tag": "khan_tap",
+      "giftKind": "clothing",
+      "vi": "khăn tập thấm mồ hôi",
+      "en": "exercise towel"
+    },
+    {
+      "tag": "chuoi_chin",
+      "giftKind": "fruit",
+      "vi": "chuối chín",
+      "en": "ripe bananas"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "keo_deo",
+      "giftKind": "sweet",
+      "vi": "kẹo dẻo quá ngọt",
+      "en": "overly sweet chewy candy"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n63_ha",
+      "vi": "Bạn cùng tham gia hoạt động khu phố.",
+      "en": "They join neighborhood activities together."
+    },
+    {
+      "npc": "n68_hung",
+      "vi": "Biết qua những buổi sinh hoạt Hội.",
+      "en": "They met at community club gatherings."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Mỹ tập buổi sáng sớm và chiều tối.",
+    "en": "Mỹ practices early in the morning and in the late afternoon and evening."
+  },
+  "lines": [
+    {
+      "id": "n65_my.d01",
+      "vi": "Dậy sớm thế, cậu ra sân hít thở cùng tớ à?",
+      "en": "Up early? Want to get some fresh air at the court?",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n65_my.d02",
+      "vi": "Chào cậu, tớ vừa tập chuyền xong một lượt.",
+      "en": "Hello! I have just finished a passing drill.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n65_my.d03",
+      "vi": "Chiều rồi, cậu có muốn thử chuyền cầu không?",
+      "en": "It is afternoon. Want to try a rally?",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n65_my.d04",
+      "vi": "Trời bắt đầu tối, tớ tập nốt đoạn nhẹ thôi.",
+      "en": "It is getting dark. I will finish with some light practice.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n65_my.d05",
+      "vi": "Tớ về giãn chân đây, cậu cũng nhớ nghỉ nhé.",
+      "en": "I am going home to stretch. Remember to rest too.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n65_my.d06",
+      "vi": "Hôm khác mình chơi tiếp, cậu đi cẩn thận.",
+      "en": "Let us play again another day. Take care on your way.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n65_my.d07",
+      "vi": "Sáng sớm sân còn thoáng, nếu tập nhớ để ý người đi qua.",
+      "en": "The court is quieter early. Watch for people passing while you practice.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n65_my.d08",
+      "vi": "Lúc đình đông khách, mình để lối trước cổng thông thoáng.",
+      "en": "When the communal house is busy, keep its entrance clear.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n65_my.d09",
+      "vi": "Muốn tìm hoạt động Hội, hỏi Hùng ở câu lạc bộ cờ nhé.",
+      "en": "Ask Hùng at the chess club about community activities.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n65_my.d10",
+      "vi": "Có lễ phố, tớ dời buổi tập khỏi lối người đi.",
+      "en": "There is a neighborhood gathering, so I am moving practice away from the path.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "le_den_dinh"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n65_my.d11",
+      "vi": "Mưa ập xuống rồi, mình cất cầu và vào mái che thôi.",
+      "en": "The shower is here. Let us put the shuttlecock away and find cover.",
+      "voiceRole": "f_young",
+      "emotion": "surprised",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n65_my.d12",
+      "vi": "Thử chuyền nhẹ trước, chân quen nhịp rồi hãy tăng lực.",
+      "en": "Start with gentle passes and build up once your feet find a rhythm.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n65_my.d13",
+      "vi": "Tớ tập giữ thăng bằng, không cần đá thật mạnh.",
+      "en": "I am practicing balance. There is no need to kick hard.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n65_my.d14",
+      "vi": "Quả cầu bị lệch lông, để tớ sửa lại đã.",
+      "en": "The feathers are uneven. Let me straighten them first.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n65_my.d15",
+      "vi": "Tập xong mình thả lỏng chân một lát cho dễ chịu.",
+      "en": "Let us relax our legs for a moment after practice.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n65_my.d16",
+      "vi": "Sân ướt thế này dễ trượt, tớ chờ khô rồi mới tập.",
+      "en": "The wet court is slippery. I will wait for it to dry.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n65_my.d17",
+      "vi": "Mưa chưa dứt, mình đứng nghỉ dưới mái đã.",
+      "en": "The rain has not stopped. Let us rest under cover.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n65_my.d18",
+      "vi": "Gió thổi lệch đường cầu, tớ phải canh nhẹ chân hơn.",
+      "en": "The wind is pushing the shuttlecock off course. I need a gentler kick.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n65_my.d19",
+      "vi": "Sáng lạnh thật, tớ khởi động kỹ trước khi ra sân.",
+      "en": "It is cold this morning. I will warm up well before playing.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "lanh"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n65_my.d20",
+      "vi": "Cậu vừa giao hàng về, uống nước trước khi thử đá nhé.",
+      "en": "You just finished a delivery. Have some water before trying a kick.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n65_my.d21",
+      "vi": "Tan ca cảng rồi thì nghỉ đã, sân vẫn ở đây mà.",
+      "en": "Rest after your port shift. The court will still be here.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n65_my.d22",
+      "vi": "Đứng bếp cả buổi, cậu thử ngồi duỗi chân cùng tớ.",
+      "en": "After a long cooking shift, sit and stretch your legs with me.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n65_my.d23",
+      "vi": "Hà vừa kể tớ nghe về mẫu diều đang làm dở.",
+      "en": "Hà was telling me about the kite she is making.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n65_my.d24",
+      "vi": "Tớ thích những lượt chuyền qua lại hơn là cứ tính thắng thua.",
+      "en": "I like a good rally more than keeping score.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n65_my.d25",
+      "vi": "Giải Hội làm tớ háo hức, nhưng tập vui vẫn là chính.",
+      "en": "I am excited about the Hội tournament, but practice should be fun.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n65_my.d26",
+      "vi": "Chỗ này đủ rộng để mình đứng cách nhau mà không chắn đường.",
+      "en": "There is enough room here to stand apart without blocking the path.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n65_my.d27",
+      "vi": "Tớ để bình nước cạnh ghế, lúc mệt cứ dừng nhé.",
+      "en": "My water bottle is by the chair. Stop whenever you are tired.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n65_my.d28",
+      "vi": "Mỗi người bắt nhịp một kiểu, cậu thử cách nào thoải mái nhất.",
+      "en": "Everyone finds a different rhythm. Try what feels comfortable.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n65_my.d29",
+      "vi": "Hôm nay tớ tập chuyền bằng chân không thuận, hơi vụng một chút.",
+      "en": "I am practicing with my weaker foot today. It is a little awkward.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 4.2
+    },
+    {
+      "id": "n65_my.d30",
+      "vi": "Cậu thấy quả cầu bay vòng vừa rồi không? Tớ cũng bất ngờ.",
+      "en": "Did you see that curved flight? It surprised me too.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n65_my.r01",
+        "vi": "Tớ nhớ cậu rồi, hôm nọ cậu đứng xem ở mép sân.",
+        "en": "I remember you watching from the edge of the court.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n65_my.r02",
+        "vi": "Lần tới thấy tớ tập thì cứ vẫy tay chào nhé.",
+        "en": "Wave hello next time you see me practicing.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n65_my.r03",
+        "vi": "Cậu hay đứng chỗ râm kia, tớ nhìn là nhận ra.",
+        "en": "You often stand in that shady spot. That is how I recognize you.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "quen": [
+      {
+        "id": "n65_my.r04",
+        "vi": "Quen rồi, cần mượn quả cầu để tập thì tớ cho mượn.",
+        "en": "Now that we know each other, you can borrow my shuttlecock to practice.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n65_my.r05",
+        "vi": "Tớ giữ bình nước giúp cậu lúc cậu tập nhé.",
+        "en": "I can hold your water bottle while you practice.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      },
+      {
+        "id": "n65_my.r06",
+        "vi": "Muốn tìm nhóm chơi, tớ hỏi bạn trong Hội giúp.",
+        "en": "If you want a group to play with, I can ask my club friends.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "than": [
+      {
+        "id": "n65_my.r07",
+        "vi": "Mình thân thật rồi, lúc rảnh nhắn nhau ra sân chơi nhé.",
+        "en": "We have become good friends. Message me when you are free to play.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n65_my.r08",
+        "vi": "Chiều nào thong thả, mình gặp ở sân rồi tập chuyền nhẹ.",
+        "en": "On a free afternoon, let us meet at the court for a gentle rally.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n65_my.r09",
+        "vi": "Có buổi tập chung tớ sẽ nhắn, cậu tới nếu tiện.",
+        "en": "I will message you about group practice. Come if you can.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n65_my.r10",
+        "vi": "Cậu là bạn chuyền cầu ăn ý nhất của tớ rồi đấy.",
+        "en": "You are my favorite rally partner now.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n65_my.r11",
+        "vi": "Quán cậu đông, tớ có thể sang phụ dọn ghế sau buổi tập.",
+        "en": "If your shop is busy, I can help tidy the chairs after practice.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n65_my.r12",
+        "vi": "Tớ giữ một quả cầu đẹp để hai đứa mình cùng chơi.",
+        "en": "I have saved a nice shuttlecock for us to play with.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n65_my.g01",
+        "vi": "Quả cầu lông gà đẹp ghê, tớ đem ra sân sau nhé.",
+        "en": "What a lovely feathered shuttlecock. I will bring it to the court.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n65_my.g02",
+        "vi": "Khăn này mềm quá, tập xong dùng vừa khéo.",
+        "en": "This towel is so soft. It will be handy after practice.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n65_my.g03",
+        "vi": "Ôi, cậu còn nhớ tớ à? Cảm ơn nhiều!",
+        "en": "Oh, you thought of me! Thank you so much.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      },
+      {
+        "id": "n65_my.g04",
+        "vi": "Món này lạ đấy, tớ sẽ tìm chỗ cất cẩn thận.",
+        "en": "This is interesting. I will find a safe place for it.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n65_my.g05",
+        "vi": "Món này không hợp tớ lắm, nhưng tớ quý tấm lòng của cậu.",
+        "en": "This is not quite my thing, but I appreciate the thought.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 47,
+    "viChars": 2285,
+    "estSec": 152.5,
+    "writtenBy": "G13a4"
+  }
+}
