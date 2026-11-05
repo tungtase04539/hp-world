@@ -38,6 +38,32 @@ const H = { base: -0.4, pod: 1.6, b1: 4.4, f1: 10.2, fr: 15.4, corn: 16.0, top: 
 // ---- mặt bằng (khung GLB) ----
 const XW = -25.5, XE = 25.5, ZF = 19.5, ZFC = 17.7, ZB = -22, ZBP = -23, XC = 24.3, PW = 10, PZ0 = 9.5, PZ1 = -12, RB = 7;
 const COURT = [[13, 7], [-13, 7], [-13, -10], [13, -10]];   // giếng trời (đi ngược vòng ngoài ⇒ tường quay VÀO sân)
+// Vòng ngoài dùng chung cho mặt đứng, mái và kế hoạch mép mái (chỉ số 0..15).
+const RING = [
+  [XW, ZF], [XW + PW, ZF], [XW + PW, ZFC], [XE - PW, ZFC], [XE - PW, ZF], [XE, ZF],
+  [XE, PZ0], [XC, PZ0], [XC, PZ1], [XE, PZ1], [XE, ZB],
+  [RB, ZB], [RB, ZBP], [-RB, ZBP], [-RB, ZB], [XW, ZB],
+];
+const KIND = ['pav', 'plain', 'front', 'plain', 'pav', 'pav', 'plain', 'porch', 'plain', 'pav', 'row', 'plain', 'rear', 'plain', 'row', 'side'];
+
+// E8: lan can chạy cả hai mặt bên và vòng qua khối giữa Bến Bính.
+// Phần 10 m dưới attic góc vẫn đặc; không vẽ con tiện xuyên khối attic.
+// Trả bản sao trong khung local, chưa lùi 15 cm, để builder và QA dùng cùng kế hoạch.
+export function roofEdgePlan() {
+  return RING.flatMap((a, idx) => {
+    const b = RING[(idx + 1) % RING.length], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz);
+    const span = idx === 15 ? [PW, L - PW] : idx === 10 ? [PW, L] : idx === 14 ? [0, L - PW]
+      : [2, 7, 11, 12, 13].includes(idx) ? [0, L] : null;
+    const part = (from, to, type) => ({ idx, kind: KIND[idx], type, length: to - from,
+      a: [a[0] + dx * from / L, a[1] + dz * from / L], b: [a[0] + dx * to / L, a[1] + dz * to / L] });
+    if (!span) return [part(0, L, 'parapet')];
+    const [from, to] = span, parts = [];
+    if (from > 0) parts.push(part(0, from, 'parapet'));
+    parts.push(part(from, to, 'balustrade'));
+    if (to < L) parts.push(part(to, L, 'parapet'));
+    return parts;
+  });
+}
 
 // đá xếp khối: hàng 0,45 m, viên 0,9 m so le, sắc độ từng viên, mạch mảnh — tile 3,6 m (512 px)
 let _ashlar = null;
@@ -169,13 +195,8 @@ export default {
     const ASH = 'nn_ashlar';
 
     // vòng ngoài (người ngoài thấy p0 bên TRÁI): +Z trái→phải, +X trước→sau, −Z phải→trái, −X sau→trước
-    const ring = [
-      [XW, ZF], [XW + PW, ZF], [XW + PW, ZFC], [XE - PW, ZFC], [XE - PW, ZF], [XE, ZF],
-      [XE, PZ0], [XC, PZ0], [XC, PZ1], [XE, PZ1], [XE, ZB],
-      [RB, ZB], [RB, ZBP], [-RB, ZBP], [-RB, ZB], [XW, ZB],
-    ];
+    const ring = RING;
     // kiểu mặt từng cạnh: pav (khối góc) · plain (mặt hồi ngắn) · row (hàng gian thường) · front (giữa +Z) · porch (giữa +X) · rear (khối giữa sau)
-    const KIND = ['pav', 'plain', 'front', 'plain', 'pav', 'pav', 'plain', 'porch', 'plain', 'pav', 'row', 'plain', 'rear', 'plain', 'row', 'side'];
 
     // ---- chi tiết nhỏ ----
     const hood = (u, w, v) => {   // mũ cửa tầng 1: gờ ngang + 2 công-xon
@@ -318,9 +339,8 @@ export default {
       B.mat('stucco').color(C.coping); B.box(L / 2, H.top + H.para * 0.95, -0.15, L + 0.4, 0.12, 0.44, { skip: ['bottom'] });
       B.pop();
     };
-    for (let i = 0; i < ring.length; i++) {
-      const a = ring[i], b = ring[(i + 1) % ring.length];
-      if (KIND[i] === 'front' || KIND[i] === 'rear') {
+    for (const { a, b, type } of roofEdgePlan()) {
+      if (type === 'balustrade') {
         const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), ox = dz / L * 0.15, oz = -dx / L * 0.15;   // (ox, oz) = pháp tuyến TRONG × 0,15
         balustrade(B, [[a[0] + ox, a[1] + oz], [b[0] + ox, b[1] + oz]], H.top, { h: 1.0, pitch: 0.3, postEvery: 3.1, rail: 0.26, color: C.trim });
       } else para(a, b);
