@@ -4,9 +4,9 @@ import { gunzipSync } from 'node:zlib';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-let sharp;
-try{sharp=createRequire(import.meta.url)('sharp');}catch{sharp=createRequire(new URL('../../../server/package.json',import.meta.url))('sharp');}
-export async function pngPixels(input){const {data,info}=await sharp(input).ensureAlpha().raw().toBuffer({resolveWithObject:true});return {data,width:info.width,height:info.height};}
+let sharpMod;
+function loadSharp(){if(sharpMod)return sharpMod;try{sharpMod=createRequire(import.meta.url)('sharp');}catch{sharpMod=createRequire(new URL('../../../server/package.json',import.meta.url))('sharp');}return sharpMod;}
+export async function pngPixels(input){const sharp=loadSharp();const {data,info}=await sharp(input).ensureAlpha().raw().toBuffer({resolveWithObject:true});return {data,width:info.width,height:info.height};}
 export async function edgeCrop(A,B,file,size=128){
   const cell=16,cols=Math.ceil(A.width/cell),energy=new Float64Array(cols*Math.ceil(A.height/cell));
   for(let y=0;y<A.height;y++)for(let x=0;x<A.width;x++){
@@ -14,6 +14,7 @@ export async function edgeCrop(A,B,file,size=128){
   }
   let best=0;for(let i=1;i<energy.length;i++)if(energy[i]>energy[best])best=i;
   const width=Math.min(size,A.width),height=Math.min(size,A.height),left=Math.max(0,Math.min(A.width-width,(best%cols)*cell-width/2)),top=Math.max(0,Math.min(A.height-height,Math.floor(best/cols)*cell-height/2));
+  const sharp=loadSharp();
   const inputs=[];for(const [i,image] of [A,B].entries())inputs.push({input:await sharp(image.data,{raw:{width:image.width,height:image.height,channels:4}}).extract({left,top,width,height}).png().toBuffer(),left:i*width,top:0});
   await sharp({create:{width:width*2,height,channels:4,background:{r:0,g:0,b:0,alpha:1}}}).composite(inputs).png().toFile(file);
   return {left,top,width,height,leftPanel:'FXAA on',rightPanel:'FXAA off'};
