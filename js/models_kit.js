@@ -849,7 +849,8 @@ function carLamp(K, x, y, z, w, h, facing, channel, color, compact = false, bike
   face(ring,CH.FIX,0x40474b,0.4);
   for(let i=0;i<n;i++) {const j=(i+1)%n;face([back[i],back[j],cover[j],cover[i]],lens,color,0.16);}
   face(cover,lens,color,0.16);
-  const optic = (points) => face(points.map(([u,v])=>[x+u*w,y+v*hL,z+facing*0.041]),core,color,0.16);
+  // Head reflector is darker than the clear lens so the inner structure reads by day, without glow.
+  const optic = (points) => face(points.map(([u,v])=>[x+u*w,y+v*hL,z+facing*0.041]),core,head?0x7d848a:color,0.16);
   if(head) {
     // Six-sided reflector; the broad dim lens remains legible around the bright core.
     optic(bike ? [[-.23,-.20],[-.11,-.20],[-.06,0],[-.11,.20],[-.23,.20],[-.28,0]]
@@ -1320,9 +1321,9 @@ const GL_LAMP_SIGN = /* glsl */`
 const GL_LAMP = /* glsl */`
   if (vKitLamp > 0.5 && vKitLamp < 2.5) totalEmissiveRadiance += (vKitLamp < 1.5 ? vec3(2.6, 2.4, 2.0) : vec3(1.6, 0.05, 0.03)) * uNight;
   if (vKitLamp > 4.5 && vKitLamp < 5.5) totalEmissiveRadiance += vec3(3.4, 3.2, 2.8) * uNight;
-  if (vKitLamp > 5.5 && vKitLamp < 6.5) totalEmissiveRadiance += vec3(0.025, 0.023, 0.020) * uNight;
+  if (vKitLamp > 5.5 && vKitLamp < 6.5) totalEmissiveRadiance += vec3(0.30, 0.28, 0.24) * uNight;
   if (vKitLamp > 6.5 && vKitLamp < 7.5) totalEmissiveRadiance += vec3(2.2, 0.08, 0.04) * uNight;
-  if (vKitLamp > 7.5 && vKitLamp < 8.5) totalEmissiveRadiance += vec3(0.05, 0.002, 0.001) * uNight;
+  if (vKitLamp > 7.5 && vKitLamp < 8.5) totalEmissiveRadiance += vec3(0.30, 0.010, 0.005) * uNight;
 `;
 const _mats = new Map();
 // opts: { walk: 'none'|'cpu'|'path', shirts: bool, std: bool, name } — cùng tham số → CÙNG vật liệu (cache)
