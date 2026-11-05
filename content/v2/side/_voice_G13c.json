@@ -7530,9 +7530,9 @@
       "speaker": "n38_ngoc",
       "voiceRole": "f_young",
       "emotion": "neutral",
-      "vi": "Bà Năm sẽ báo nếu có người cần đi qua chỗ mình đứng.",
-      "en": "Năm will let us know if anyone needs to pass.",
-      "estSec": 3.5,
+      "vi": "Bà Năm đã nhắc mình để ý người đi ngang.",
+      "en": "Năm reminded us to watch for people passing.",
+      "estSec": 2.7,
       "nl_intentional": []
     },
     {
@@ -7582,12 +7582,12 @@
     {
       "lineId": "s_n38_ngoc.s2.l09",
       "file": "content/v2/side/s_n38_ngoc.json",
-      "speaker": "n40_ba_nam",
-      "voiceRole": "f_elder",
-      "emotion": "warm",
-      "vi": "Cây của bà vẫn nguyên, cảm ơn hai cháu.",
-      "en": "My plants are undisturbed. Thank you both.",
-      "estSec": 2.6,
+      "speaker": "n38_ngoc",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "vi": "Mình đứng ngoài luống nên cây của bà vẫn nguyên.",
+      "en": "We stayed outside the bed, so Năm’s plants are undisturbed.",
+      "estSec": 3.2,
       "nl_intentional": []
     },
     {
@@ -13393,9 +13393,9 @@
       "speaker": "n70_cu_thinh",
       "voiceRole": "m_elder",
       "emotion": "warm",
-      "vi": "Cụ thích lời nhắc giản dị ấy.",
-      "en": "I like that simple reminder.",
-      "estSec": 1.9,
+      "vi": "Chiều gặp lại, cụ muốn kể tiếp lời nhắc ấy.",
+      "en": "See you this afternoon. I would like to share that reminder again.",
+      "estSec": 2.9,
       "nl_intentional": []
     },
     {

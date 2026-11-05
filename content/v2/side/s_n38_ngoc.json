@@ -266,11 +266,10 @@
       },
       "hours": {
         "from": 15,
-        "to": 17
+        "to": 20
       },
       "cast": [
-        "n38_ngoc",
-        "n40_ba_nam"
+        "n38_ngoc"
       ],
       "playMin": 6,
       "talkMin": 0.9,
@@ -328,15 +327,15 @@
           "type": "line",
           "line": {
             "id": "s_n38_ngoc.s2.l04",
-            "vi": "Bà Năm sẽ báo nếu có người cần đi qua chỗ mình đứng.",
-            "en": "Năm will let us know if anyone needs to pass.",
+            "vi": "Bà Năm đã nhắc mình để ý người đi ngang.",
+            "en": "Năm reminded us to watch for people passing.",
             "voiceRole": "f_young",
             "emotion": "neutral",
             "ctx": {
               "kind": "side"
             },
             "nl_intentional": [],
-            "estSec": 3.5,
+            "estSec": 2.7,
             "speaker": "n38_ngoc"
           }
         },
@@ -424,16 +423,16 @@
           "type": "line",
           "line": {
             "id": "s_n38_ngoc.s2.l09",
-            "vi": "Cây của bà vẫn nguyên, cảm ơn hai cháu.",
-            "en": "My plants are undisturbed. Thank you both.",
-            "voiceRole": "f_elder",
-            "emotion": "warm",
+            "vi": "Mình đứng ngoài luống nên cây của bà vẫn nguyên.",
+            "en": "We stayed outside the bed, so Năm’s plants are undisturbed.",
+            "voiceRole": "f_young",
+            "emotion": "neutral",
             "ctx": {
               "kind": "side"
             },
             "nl_intentional": [],
-            "estSec": 2.6,
-            "speaker": "n40_ba_nam"
+            "estSec": 3.2,
+            "speaker": "n38_ngoc"
           }
         },
         {
@@ -499,7 +498,7 @@
       },
       "hours": {
         "from": 15,
-        "to": 17
+        "to": 20
       },
       "cast": [
         "n38_ngoc"
@@ -721,8 +720,8 @@
   "estMin": 14.6,
   "meta": {
     "voicedLines": 35,
-    "viChars": 1557,
-    "estSec": 103.8,
+    "viChars": 1554,
+    "estSec": 103.6,
     "writtenBy": "G13c"
   }
 }

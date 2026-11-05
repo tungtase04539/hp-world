@@ -496,8 +496,8 @@
         "kind": "eatery"
       },
       "hours": {
-        "from": 6,
-        "to": 7
+        "from": 5,
+        "to": 9
       },
       "cast": [
         "n69_ba_sen"

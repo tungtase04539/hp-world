@@ -32,7 +32,7 @@
       },
       "hours": {
         "from": 22,
-        "to": 24
+        "to": 4
       },
       "cast": [
         "n60_sang",
@@ -266,7 +266,7 @@
       },
       "hours": {
         "from": 22,
-        "to": 24
+        "to": 4
       },
       "cast": [
         "n60_sang",
@@ -498,7 +498,7 @@
       },
       "hours": {
         "from": 22,
-        "to": 24
+        "to": 4
       },
       "cast": [
         "n60_sang"

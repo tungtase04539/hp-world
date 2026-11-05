@@ -309,6 +309,21 @@ function checkStory(story, name, schema, state) {
   }
   assert.ok(choices <= 2);
   assert.equal(story.estMin, round1(minutes), story.id);
+  let previousEnd = 0;
+  let firstStart;
+  for (const scene of story.scenes) {
+    let interval;
+    for (let day = 0; day <= 2; day += 1) {
+      const start = scene.hours.from + day * 24;
+      const end = scene.hours.to + day * 24 + (scene.hours.to <= scene.hours.from ? 24 : 0);
+      const candidate = Math.max(previousEnd, start);
+      if (candidate + scene.estMin / 5 <= end + 1e-9) { interval = candidate; break; }
+    }
+    assert.notEqual(interval, undefined, `${scene.id}: no sequential schedule`);
+    firstStart ??= interval;
+    previousEnd = interval + scene.estMin / 5;
+  }
+  assert.ok(previousEnd <= firstStart + 24, `${story.id}: scenes cannot fit in a game day`);
   assert.deepEqual(story.meta, { voicedLines: allLines.length, viChars: allLines.reduce((sum, line) => sum + [...line.vi].length, 0),
     estSec: round1(allLines.reduce((sum, line) => sum + line.estSec, 0)), writtenBy: 'G13c' }, `${story.id}: metadata`);
   assert.deepEqual(story.reward.effects[0], { kind: 'rel', npc: story.owner, delta: 10 });
@@ -338,7 +353,9 @@ function checkTaskFile(zoneFile, name, schema, state) {
     assert.equal(byNpc.get(task.giver)?.[1], task.zone, `${task.id}: giver zone`);
     assert.ok([...task.title.vi].length <= 50 && [...task.title.en].length <= 50);
     assert.equal(task.payMinutes, Math.round(task.estMin));
-    if (task.hours) checkHours(task.hours, task.giver);
+    assert.ok(task.hours, `${task.id}: giver needs a schedule`);
+    checkHours(task.hours, task.giver);
+    assert.ok(task.estMin <= slots(task.hours).length * 5, `${task.id}: task exceeds its game-clock window`);
     givers.add(task.giver);
     kinds.add(task.kind);
     task.steps.forEach(step => {

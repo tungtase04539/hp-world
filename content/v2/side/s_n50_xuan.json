@@ -31,7 +31,7 @@
         "kind": "station"
       },
       "hours": {
-        "from": 8,
+        "from": 7,
         "to": 10
       },
       "cast": [
@@ -265,7 +265,7 @@
         "kind": "eatery"
       },
       "hours": {
-        "from": 8,
+        "from": 7,
         "to": 10
       },
       "cast": [
@@ -496,7 +496,7 @@
         "kind": "station"
       },
       "hours": {
-        "from": 8,
+        "from": 7,
         "to": 10
       },
       "cast": [

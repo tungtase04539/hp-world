@@ -31,7 +31,7 @@
         "kind": "port"
       },
       "hours": {
-        "from": 7,
+        "from": 6,
         "to": 9
       },
       "cast": [
@@ -265,7 +265,7 @@
         "kind": "street"
       },
       "hours": {
-        "from": 7,
+        "from": 6,
         "to": 9
       },
       "cast": [
@@ -500,7 +500,7 @@
         "kind": "street"
       },
       "hours": {
-        "from": 7,
+        "from": 6,
         "to": 9
       },
       "cast": [

@@ -31,8 +31,8 @@
         "kind": "street"
       },
       "hours": {
-        "from": 18,
-        "to": 21
+        "from": 17,
+        "to": 22
       },
       "cast": [
         "n04_chi_mai",
@@ -265,8 +265,8 @@
         "kind": "street"
       },
       "hours": {
-        "from": 18,
-        "to": 21
+        "from": 17,
+        "to": 22
       },
       "cast": [
         "n04_chi_mai",
@@ -498,8 +498,8 @@
         "kind": "street"
       },
       "hours": {
-        "from": 18,
-        "to": 21
+        "from": 17,
+        "to": 22
       },
       "cast": [
         "n04_chi_mai",

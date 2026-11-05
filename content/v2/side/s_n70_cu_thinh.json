@@ -31,7 +31,7 @@
         "kind": "street"
       },
       "hours": {
-        "from": 6,
+        "from": 5,
         "to": 7
       },
       "cast": [
@@ -265,7 +265,7 @@
         "kind": "street"
       },
       "hours": {
-        "from": 6,
+        "from": 5,
         "to": 7
       },
       "cast": [
@@ -473,15 +473,15 @@
           "type": "line",
           "line": {
             "id": "s_n70_cu_thinh.s2.l12",
-            "vi": "Cụ thích lời nhắc giản dị ấy.",
-            "en": "I like that simple reminder.",
+            "vi": "Chiều gặp lại, cụ muốn kể tiếp lời nhắc ấy.",
+            "en": "See you this afternoon. I would like to share that reminder again.",
             "voiceRole": "m_elder",
             "emotion": "warm",
             "ctx": {
               "kind": "side"
             },
             "nl_intentional": [],
-            "estSec": 1.9,
+            "estSec": 2.9,
             "speaker": "n70_cu_thinh"
           }
         }
@@ -499,8 +499,8 @@
         "kind": "street"
       },
       "hours": {
-        "from": 6,
-        "to": 7
+        "from": 16,
+        "to": 18
       },
       "cast": [
         "n70_cu_thinh"
@@ -722,8 +722,8 @@
   "estMin": 12.1,
   "meta": {
     "voicedLines": 35,
-    "viChars": 1468,
-    "estSec": 97.9,
+    "viChars": 1482,
+    "estSec": 98.9,
     "writtenBy": "G13c"
   }
 }
