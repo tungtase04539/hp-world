@@ -489,7 +489,7 @@ export function createTraffic(scene, world, opts = {}) {
       permAt: undefined, permWait: undefined, phase: undefined, playerBlocker: undefined, prev: undefined, prevLat: undefined,
       renderPose: undefined, prevRb: undefined, progressAt: undefined, progressDir: undefined, progressEdge: undefined, progressS: undefined, rb: undefined,
       recoveryAt: undefined, replanAt: undefined, replanRequest: undefined, ringActionAt: undefined, ringFailedAt: undefined, ringNoActionAt: undefined,
-      rollback: undefined, rollbackBlocker: undefined, roundWaitAt: undefined, routeLane: undefined, s: undefined, sc: undefined, shirt: undefined,
+      retire: undefined, rollback: undefined, rollbackBlocker: undefined, roundWaitAt: undefined, routeLane: undefined, s: undefined, sc: undefined, shirt: undefined,
       shirt2: undefined, side: undefined, signalWaiting: undefined, slotBlocker: undefined, stationary: undefined, stopAt: undefined,
       stopDistance: undefined, tangentBucket: undefined, tangentDir: undefined, tangentEdge: undefined, tangentH: undefined, turnGreenAt: undefined, turnGreenWait: undefined, v: undefined,
       vmax: undefined, waitT: undefined, walkV: undefined, wamp: undefined, wph: undefined, x: undefined,
@@ -553,6 +553,8 @@ export function createTraffic(scene, world, opts = {}) {
     hmap = new Map(); wmap = new Map();
     for (const a of agents) {
       if (a.type === 'walk') {
+        const R=a.retire?.anchor;
+        if(R){if(R.inW){const k=hk(R.x,R.z);let l=wmap.get(k);if(!l)wmap.set(k,(l=[]));l.push(a);}continue;}
         const L = edges[a.e].L;
         if (!a.crossing && !(a.s < (a.prev ? a.prevRb : 0) + 2 || (a.next && a.s > L - a.rb - 2))) continue;
         const k = hk(a.x, a.z); let l = wmap.get(k); if (!l) wmap.set(k, (l = [])); l.push(a);
@@ -667,9 +669,10 @@ export function createTraffic(scene, world, opts = {}) {
     for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) {
       const l = wmap.get(hk(a.x + i * HC, a.z + j * HC)); if (!l) continue;
       for (const b of l) {
-        const bx = b.x - a.x, bz = b.z - a.z;
+        const R=b.retire?.anchor;
+        const bx = (R?R.x:b.x) - a.x, bz = (R?R.z:b.z) - a.z;
         const ahead = bx * fx + bz * fz; if (ahead <= 0 || ahead > wLook) continue;
-        const bv = (b.v || 0) * 1.2, ex = bx + Math.sin(b.h) * bv, ez = bz + Math.cos(b.h) * bv;
+        const bh=R?R.h:b.h, bv = (R?0:(b.v || 0)) * 1.2, ex = bx + Math.sin(bh) * bv, ez = bz + Math.cos(bh) * bv;
         const s0 = bx * fz - bz * fx, s1 = ex * fz - ez * fx;   // lệch ngang bây giờ / 1,2 s nữa
         const w = wHalf + 0.45;
         if ((s0 > w && s1 > w) || (s0 < -w && s1 < -w)) continue;   // cả 2 thời điểm cùng ở ngoài một bên
@@ -797,6 +800,60 @@ export function createTraffic(scene, world, opts = {}) {
     a.side=-a.side;a.latCur=-a.latCur;a.prev=null;a.next=null;a.h+=Math.PI;
     return true;
   }
+  // Only impossible signal windows retire a walker. Its frozen shadow remains
+  // in the original population/order and is the only pose vehicles may read.
+  function walkWindow(plan,ph) {
+    const C=plan.C||60,w=plan.walk?.[ph??0];
+    if(!w)return 0;
+    const start=((w[0]%C)+C)%C,end=((w[1]%C)+C)%C;
+    return start<end?end-start:start>end?C-start+end:0;
+  }
+  function retireWait(a,plan) {
+    a.v=0;
+    const now=trafficNow();
+    a.retire??={since:now,anchor:null,end:0,inViewVanishes:0};
+    if(now-a.retire.since<Math.min(plan.C||60,60))return true;
+    const e=edges[a.e];
+    const inW=!!a.crossing||a.s<(a.prev?a.prevRb:0)+2||!!(a.next&&a.s>e.L-a.rb-2);
+    a.retire.anchor={x:a.x,z:a.z,h:a.h,e:a.e,dir:a.dir,s:a.s,inW};
+    a.dir^=1;a.s=Math.max(0,e.L-a.s);
+    a.side=-a.side;a.latCur=-a.latCur;a.prev=null;a.next=null;a.h+=Math.PI;
+    a.retire.end=Math.max(a.s,Math.min(a.s+40,e.L-8));
+    return true;
+  }
+  function retireDormant(a) {
+    recoverySphere.center.set(a.x,(a.y??2)+1,a.z);
+    let outside=hasRecoveryView&&!recoveryFrustum.intersectsSphere(recoverySphere);
+    if(!outside&&fp?.boom) {
+      const dx=a.x-observer.x,dy=(a.y??2)+1-observer.y,dz=a.z-observer.z,d=Math.hypot(dx,dy,dz);
+      outside=d>12&&fp.boom(observer.x,observer.y,observer.z,dx/d,dy/d,dz/d,d,0)<d-4;
+    }
+    if(!outside)a.retire.inViewVanishes++;
+    a.retire.end=-1;a.v=0;a.y=undefined;
+  }
+  function stepRetired(a,dt) {
+    const r=a.retire;
+    if(r.end<0){a.v=0;return;}
+    const s0=a.s;
+    a.v=Math.min(a.walkV,a.lim);a.s=Math.min(r.end,a.s+a.v*dt);
+    place(a,_p);
+    if(fp?.blocked(_p.x,_p.z)){a.s=s0;retireDormant(a);return;}
+    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++) {
+      const list=hmap.get(hk(_p.x+i*HC,_p.z+j*HC));if(!list)continue;
+      for(const b of list) {
+        if(b.kill)continue;
+        const dx=_p.x-b.x,dz=_p.z-b.z,sh=Math.sin(b.h),ch=Math.cos(b.h);
+        const hl=b.type==='car'?2.9:1.05,hw=b.type==='car'?1:.48,m=.8+.3*b.v;
+        if(Math.abs(dx*sh+dz*ch)<hl+m&&Math.abs(dx*ch-dz*sh)<hw+m) {
+          a.s=s0;retireDormant(a);return;
+        }
+      }
+    }
+    const dx=_p.x-a.x,dz=_p.z-a.z;
+    if(dx*dx+dz*dz>1e-6)a.h=Math.atan2(dx,dz);
+    a.x=_p.x;a.z=_p.z;
+    if(a.s>=r.end)retireDormant(a);
+  }
   function stepCrossing(a,dt) {
     if(a.mouthCross) {
       const cr=a.mouthCross;
@@ -819,6 +876,7 @@ export function createTraffic(scene, world, opts = {}) {
       if(margin && a.s>=e.L-margin-.2) {
         const arm=crossArm||c.a,phase=signalState({...c,phase:arm.ph??c.phase}),s=junctionControl.state.get(c.j);
         const clear=c.j.signal ? phase.walk && phase.walkRemaining>=2*margin/a.walkV+1 && !junctionControl.ownersTowards(c,arm) : junctionControl.safeToCross(c,agents);
+        if(!clear&&c.j.signal&&2*margin/a.walkV+1>walkWindow(phase.plan,arm.ph??c.phase))return retireWait(a,phase.plan);
         if(!clear)return courtWait(a,c,true);
         if(junctionControl.walkTurnbackBoxes.has(c.j))a.roundWaitAt=null;
         a.mouthCross={e:a.e,c,margin};s.pedestrians.set(a,arm);
@@ -831,6 +889,7 @@ export function createTraffic(scene, world, opts = {}) {
     if(!a.crossing) {
       const phase=signalState(c), duration=2*Math.abs(a.latCur)/a.walkV;
       const clear=c.j.signal ? phase.walk && phase.walkRemaining>=duration+1 && !junctionControl.ownersTowards(c,c.a) : junctionControl.safeToCross(c,agents);
+      if(!clear&&c.j.signal&&duration+1>walkWindow(phase.plan,c.phase))return retireWait(a,phase.plan);
       if(!clear)return courtWait(a,c,false);
       if(junctionControl.walkTurnbackBoxes.has(c.j))a.roundWaitAt=null;
       offsetPoint(e,a.dir,at,-a.latCur,_q);
@@ -861,6 +920,7 @@ export function createTraffic(scene, world, opts = {}) {
   }
   function stepAgent(a, dt, px, pz) {
     const e = edges[a.e];
+    if (a.retire?.anchor){stepRetired(a,dt);return;}
     if (a.type==='walk' && stepCrossing(a,dt)) return;
     if(a.progressAt==null){a.progressEdge=a.e;a.progressDir=a.dir;a.progressS=a.s;a.progressAt=logicMs;}
     a.stationary=(logicMs-a.progressAt)/1000;
@@ -1093,6 +1153,7 @@ export function createTraffic(scene, world, opts = {}) {
     let ns = 0;
     for (let j = 0; j < agents.length; j++) {
       const a = agents[j];
+      if(a.retire?.end<0)continue;
       const pose=a.type==='walk'?a:advanceTrafficPose(a,dt);
       const d2 = (a.x - px) * (a.x - px) + (a.z - pz) * (a.z - pz);
       if (d2 > DRAW_R2) continue;
@@ -1193,8 +1254,9 @@ export function createTraffic(scene, world, opts = {}) {
     if (logicMs - lastHash > 100) {
       lastHash = logicMs; rebuildHash(); junctionControl.prepare(agents);
       for (const a of agents) {
+        if(a.retire?.end<0)continue;
         a.lim = Math.min(a.type === 'walk' ? a.walkV : followLimit(a, px, pz), avoidPlayer(a, px, pz, playerPos.y));
-        if(!a.next&&edges[a.e].L-a.s<70){
+        if(!a.next&&!a.retire?.anchor&&edges[a.e].L-a.s<70){
           a.next=chooseNext(a);const e=edges[a.e],en=edges[a.next.e];
           a.rb=a.next.radius??Math.max(1.5,Math.min(Math.max(6,Math.abs(a.latCur)+4,Math.abs(latFor(a,en,0,a.next.dir))+4),e.L*.4,en.L*.4));
         }
@@ -1206,7 +1268,8 @@ export function createTraffic(scene, world, opts = {}) {
     for (let i = agents.length - 1; i >= 0 && budget > 0; i--) {
       const a = agents[i];
       const lim = a.type === 'walk' ? RW + 30 : RB + 40;
-      if (a.kill || Math.hypot(a.x - px, a.z - pz) > lim) {
+      const R=a.retire?.anchor;
+      if (a.kill || Math.hypot((R?R.x:a.x) - px, (R?R.z:a.z) - pz) > lim) {
         budget--;
         removeAgent(a);
       }
@@ -1332,7 +1395,7 @@ export function createTraffic(scene, world, opts = {}) {
     setWalkCap(value) {
       walkCap = Number.isFinite(value) ? Math.max(0, Math.min(CAP.walk, value | 0)) : CAP.walk;
       const walkers=agents.filter(a=>a.type==='walk');
-      if(walkers.length>walkCap){walkers.sort((a,b)=>Math.hypot(a.x-bubX,a.z-bubZ)-Math.hypot(b.x-bubX,b.z-bubZ));
+      if(walkers.length>walkCap){walkers.sort((a,b)=>{const A=a.retire?.anchor||a,B=b.retire?.anchor||b;return Math.hypot(A.x-bubX,A.z-bubZ)-Math.hypot(B.x-bubX,B.z-bubZ);});
         for(const a of walkers.slice(walkCap))removeAgent(a);}
       else if (Math.hypot(bubX, bubZ) < PLAY_R) { refreshBubble(bubX, bubZ); rebuildHash(); fill(bubX, bubZ, SPAWN_NEAR); }
       bubAt = -1e9;

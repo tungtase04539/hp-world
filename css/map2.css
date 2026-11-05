@@ -9,12 +9,12 @@
 }
 /* Seven semantic colours; CVD modes never recolour the rest of the UI. */
 html[data-pc-color='red-green'] {
-  --map-accent: #360303;
-  --map-teal: #2185b2;
-  --map-sun: #a87c03;
-  --map-sun-ink: #753c01;
-  --map-ink-2: #474a55;
-  --map-green: #668a7c;
+  --map-accent: #2b060a;
+  --map-teal: #0086d6;
+  --map-sun: #977003;
+  --map-sun-ink: #623300;
+  --map-ink-2: #43506d;
+  --map-green: #5c7c70;
   --map-route: #010737;
 }
 html[data-pc-color='red-green'][data-theme='night'] {
@@ -27,22 +27,22 @@ html[data-pc-color='red-green'][data-theme='night'] {
   --map-route: #fefd1b;
 }
 html[data-pc-color='blue-yellow'] {
-  --map-accent: #db1429;
-  --map-teal: #1d8a8c;
-  --map-sun: #9d7b5e;
-  --map-sun-ink: #7d3b08;
-  --map-ink-2: #514a52;
+  --map-accent: #dd0c2d;
+  --map-teal: #088b8d;
+  --map-sun: #8d6f55;
+  --map-sun-ink: #822e00;
+  --map-ink-2: #4f4951;
   --map-green: #7a8830;
   --map-route: #044c54;
 }
 html[data-pc-color='blue-yellow'][data-theme='night'] {
-  --map-accent: #f79d24;
-  --map-teal: #54d8c9;
-  --map-sun: #c6e71d;
-  --map-sun-ink: #969833;
-  --map-ink-2: #a99cff;
-  --map-green: #169060;
-  --map-route: #fce4b6;
+  --map-accent: #f58504;
+  --map-teal: #2ad7c9;
+  --map-sun: #d9c86a;
+  --map-sun-ink: #828b27;
+  --map-ink-2: #a19af8;
+  --map-green: #1d9064;
+  --map-route: #e9ffff;
 }
 html[data-pc-subtitle='large'] :is(.subtitle,.npcSubtitle,[data-subtitle]){font-size:1.4em!important;background:#092a2ef2!important;padding:.3em .6em}
 
@@ -103,6 +103,7 @@ html[data-pc-subtitle='large'] :is(.subtitle,.npcSubtitle,[data-subtitle]){font-
 #map2LayerPanel{position:absolute;z-index:4;top:61px;right:63px;max-width:min(270px,calc(100% - 85px));max-height:50%;overflow:auto;padding:12px;border-radius:17px;background:#193841ed;box-shadow:0 6px 20px #061d2688}
 #map2LayerPanel[hidden]{display:none}
 #map2Layers{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+#map2Layers .map2LayerChip{white-space:nowrap}
 #map2 .map2LayerChip{border-radius:20px;min-height:40px}
 #map2 .map2LayerChip[aria-pressed=true],#map2Modes button[aria-pressed=true]{background:#f5c777;color:#162b34;border-color:#f5c777}
 #map2Sheet{position:absolute;z-index:3;left:0;right:0;bottom:0;max-height:67%;overflow:auto;padding:0 12px max(10px,env(safe-area-inset-bottom));border-radius:23px 23px 0 0;background:#173b43f2;box-shadow:0 -5px 24px #08232f80}
@@ -246,10 +247,13 @@ html[data-pc-subtitle='large'] :is(.subtitle,.npcSubtitle,[data-subtitle]){font-
 #map2ExtraControls{display:flex;gap:var(--space-2);margin-top:var(--space-3)}
 #phone #map2 #map2ExtraControls button{width:48px;height:48px;padding:0}
 
+/* Keep the scrollable layer key above the measured place sheet, even in a short tray. */
+#phone #map2 #map2LayerPanel{--map2-layer-top:min(var(--map2-layer-anchor,132px),max(8px,calc(100% - var(--map2-sheet-height,0px) - 200px)));z-index:6;top:var(--map2-layer-top);max-height:max(0px,calc(100% - var(--map2-sheet-height,0px) - var(--map2-layer-top) - 8px));box-sizing:border-box;overflow:auto;overscroll-behavior:contain}
+
 /* A readable key and shapes remain useful even without a colour distinction. */
 #map2Legend{list-style:none;display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;margin:8px 0 0;padding:8px 0 0;border-top:1px solid var(--line);color:var(--ink);font:500 12px/16px var(--font-ui)}
 html:is([data-pc-color='red-green'],[data-pc-color='blue-yellow']) #map2Legend{display:grid}
-#map2Legend li{display:flex;align-items:center;gap:6px;min-width:0}
+#map2Legend li{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
 .map2-key{display:inline-block;flex:none;width:16px;height:16px;border:1px solid var(--ink-2)}
 .map2-key-food{background:var(--map-sun-ink);border-radius:50%}
 .map2-key-jobs{background:var(--map-teal)}
@@ -260,6 +264,11 @@ html:is([data-pc-color='red-green'],[data-pc-color='blue-yellow']) .map2-key-rou
 .map2-key-player{background:var(--map-teal);border:0;clip-path:polygon(50% 0,100% 100%,50% 76%,0 100%)}
 .map2-key-destination{width:12px;height:12px;margin:2px;transform:rotate(45deg);background:var(--map-accent)}
 .map2-key-pin{width:14px;height:18px;background:var(--map-accent);border:0;clip-path:polygon(50% 100%,6% 42%,6% 20%,26% 0,74% 0,94% 20%,94% 42%)}
+
+/* F1bFUFUFU review: the panel may overlay the sheet (>=190px = title + 3 chip rows), hides the scale/status pills, and fades/snaps on every layout. */
+#phone #map2 #map2LayerPanel{max-height:max(190px,calc(100% - var(--map2-sheet-height,0px) - var(--map2-layer-top) - 8px));scroll-snap-type:y proximity;scroll-padding-block:8px;-webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent);mask-image:linear-gradient(#000 calc(100% - 14px),transparent);padding-bottom:calc(var(--space-3) + 10px)}
+#phone #map2 #map2Layers .map2LayerChip{scroll-snap-align:start}
+#map2:has(#map2LayerPanel:not([hidden])) :is(#map2Scale,#map2Status){visibility:hidden}
 
 /* J11 — portrait controls leave a readable map between filters and place sheet. */
 #phone.phoneNative[data-phone-layout=portrait] #map2Top{top:var(--space-2);left:var(--space-3);right:var(--space-3)}
@@ -273,3 +282,10 @@ html:is([data-pc-color='red-green'],[data-pc-color='blue-yellow']) .map2-key-rou
 #phone.phoneNative[data-phone-layout=portrait] #map2Filters svg{display:block;width:16px;height:16px;flex:none}
 #phone.phoneNative[data-phone-layout=portrait] #map2Actions{top:108px;right:var(--space-3)}
 #phone.phoneNative[data-phone-layout=portrait] #map2Actions button{width:44px;height:44px}
+#phone.phoneNative[data-phone-layout=portrait] #map2 #map2LayerPanel{--map2-layer-anchor:172px;--map2-layer-top:min(var(--map2-layer-anchor),max(8px,calc(100% - var(--map2-sheet-height,0px) - 96px)))}
+
+/* F1bFUFU review: the layer panel scrolls, so fade its lower edge and keep rows whole. */
+#phone.phoneNative[data-phone-layout=portrait] #map2LayerPanel{scroll-snap-type:y proximity;scroll-padding-block:8px;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent);padding-bottom:calc(var(--space-3) + 14px)}
+#phone.phoneNative[data-phone-layout=portrait] #map2Legend{grid-template-columns:minmax(0,1fr)}
+#phone.phoneNative[data-phone-layout=portrait] :is(#map2Legend li,#map2Layers .map2LayerChip){scroll-snap-align:start}
+

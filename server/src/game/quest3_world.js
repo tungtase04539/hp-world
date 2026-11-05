@@ -9,6 +9,25 @@ import { LM, LM_FACE } from '../../../js/mapdata.js';
 import { inPlayDisc, landOk } from '../../../js/shared/move.js';
 import { PASSPORT_IDS } from '../../../js/shared/quest3_catalog.js';
 import { loadQuest3Content } from './quest3_engine.js';
+import { v2On, registerOrigin, loadOriginTables, loadOriginStory } from './origin.js';
+import { convertChapter, convertSide, convertTasks, contentVersion } from '../../../js/shared/v2/story/convert.js';
+import { LEGACY_SIDE_ARC } from '../../../js/shared/v2/story/side_arcs.js';
+
+// Only register()'s resolved v2 branch calls this loader. Legacy JSON and the
+// disabled quest3Content object are never changed by conversion or import.
+export async function loadV2StoryContent(base) {
+  const [tables, source] = await Promise.all([loadOriginTables(), loadOriginStory()]);
+  const converted = { main: source.chapters.map(row => convertChapter(row, tables)),
+    side: source.sides.map(row => convertSide(row, tables)), daily: source.tasks.map(row => convertTasks(row, tables)) };
+  const content = structuredClone(base);
+  for (const [name, parts] of Object.entries(converted)) {
+    content[name].quests.push(...parts.flatMap(part => part.quests));
+    content.dialogues.dialogues.push(...parts.flatMap(part => part.dialogues));
+  }
+  content.v2 = { version: contentVersion(source), chapters: source.chapters, sides: source.sides,
+    tasks: source.tasks, sideArcs: [LEGACY_SIDE_ARC] };
+  return content;
+}
 
 // The public signs used by landmarks.js. Keep this thin adapter until map2
 // supplies a shared point API; no landmark/world geometry is modified here.
@@ -212,7 +231,9 @@ export function createQuest3World({ content, points, now = Date.now, sessions } 
   function supportsQuest(q) {
     // Advertise only definitions for which this production adapter can emit
     // every required fact. New evidence adapters must opt in when implemented.
-    const supported = (branch, parent) => ['talk', 'goto', 'interact', 'collect', 'deliver', 'photo', 'choice', 'wait', ...TOUR_STEP_KINDS].includes(branch.kind) &&
+    const supported = (branch, parent) => content.v2 && q.v2 && !branch.target && branch.fact &&
+      ['job', 'buy', 'own', 'job_rank', 'npc_level', 'quality_streak', 'v2_bus'].includes(branch.kind) ||
+      ['talk', 'goto', 'interact', 'collect', 'deliver', 'photo', 'choice', 'wait', ...TOUR_STEP_KINDS].includes(branch.kind) &&
       !(branch.kind === 'collect' && (parent.count ?? 1) > 1) && !!targetPoint(branch.target ?? q.giver);
     return Array.isArray(q?.steps) && q.steps.every(step => [step, ...(step.anyOf ?? [])].some(branch => supported(branch, step)));
   }
@@ -221,11 +242,17 @@ export function createQuest3World({ content, points, now = Date.now, sessions } 
 }
 
 export async function register(app) {
-  const content = app.has('quest3Content') ? app.get('quest3Content') : await loadQuest3Content();
+  let content = app.has('quest3Content') ? app.get('quest3Content') : await loadQuest3Content();
+  if (v2On(app) && !content.v2) {
+    const converted = await loadV2StoryContent(content);
+    if (app.has('quest3Content')) Object.assign(content, converted);
+    else content = converted;
+  }
   if (!app.has('quest3Content')) app.provide('quest3Content', content);
   // Existing signs are the official public interaction anchors. The coarse
   // building footprint index overlaps four signs; it is not a sign validator.
   const points = quest3PublicPoints();
   app.provide('quest3World', createQuest3World({ content, points, now: () => app.nowMs(),
     sessions: () => app.has('sessions') ? app.get('sessions') : null }));
+  if (v2On(app)) await registerOrigin(app);
 }

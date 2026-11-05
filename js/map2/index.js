@@ -10,7 +10,7 @@ import { waterSD } from '../terrain.js';
 import { buildRoadGraph } from '../roadgraph.js';
 import { groundHeightNoDeck } from '../world.js';
 import * as THREE from 'three';
-import { LIMIT, SPEED, validPoint, search, route, worldToScreen, screenToWorld, zoomBy, distanceToPolyline, createReroutePolicy, nearestExperience } from './core.js';
+import { LIMIT, SPEED, validPoint, search, route, worldToScreen, screenToWorld, zoomBy, fitRouteBounds, distanceToPolyline, createReroutePolicy, nearestExperience } from './core.js';
 import { openPhone, notify } from '../phone/registry.js';
 import { drawBase, drawLabels, palette, refreshPalette, portraitLabelExclusions } from './render.js';
 import { lang, onLangChange } from '../i18n.js';
@@ -66,7 +66,17 @@ function makeRoute() {
   if (state.mode==='boat' && (waterSD(p.x,p.z)>-.5 || waterSD(state.destination.x,state.destination.z)>-.5)) { state.route=null; if($('map2Status'))$('map2Status').textContent=local('Thuyền cần điểm đến trên mặt nước','Boat destinations must be on water'); return; }
   const graph = state.mode === 'boat' ? waterGraph() : (roadGraph ||= buildRoadGraph(state.world?.trafficRoads?.() || ROADS_DT, { radius: LIMIT, margin: 50, includeFootways: true }));
   state.route = route(graph, p, state.destination, state.mode);
+  fitDestination();
   if ($('map2Status')) $('map2Status').textContent = state.route ? local('Đang chỉ đường','Following route') : local('Không tìm được tuyến phù hợp','No suitable route found');
+}
+function fitDestination() {
+  if(!state.open || !state.route?.points?.length || !state.big?.closest('#phone.phoneNative[data-phone-layout=portrait]:not([hidden])'))return;
+  const {width,height}=mapGeometry.get($('map2Canvas'));
+  const padding={top:Math.min(140,.35*height),right:80,bottom:Math.min(sheetHeight+24,.4*height),left:80};
+  // A short tray prioritises the two endpoints over distant bends; keep the 90m minimum extent.
+  const points=height-padding.top-padding.bottom<120?[state.route.points[0],state.route.points.at(-1)]:state.route.points;
+  const fit=fitRouteBounds(points,width,height,padding);
+  if(fit){state.center=fit.center;state.metres=fit.metres;}
 }
 export function addPoint(point) {
   if (!validPoint(point) || !point.id) return false;
@@ -81,7 +91,7 @@ export function unregisterLayer(id) { delete state.layers[id]; const ok = state.
 export function setDestination(p) { if (!validPoint(p)) return false; state.destination = { x: p.x, z: p.z, label: String(p.label || local('Điểm đến','Destination')).slice(0, 80),id:p.id,kind:p.kind }; reroutePolicy.reset(); makeRoute(); drawLarge(); if(state.route)coachEvent('map:destination');return true; }
 export function setTravelSpeed(kind, metresPerSecond) { if (!(kind in SPEED) || !Number.isFinite(metresPerSecond) || metresPerSecond<.5 || metresPerSecond>60) return false; state.speeds[kind]=metresPerSecond;state._etaKey=null;drawLarge();return true; }
 export function clearDestination() { state.destination = null; state.route = null; reroutePolicy.reset(); drawLarge(); }
-export function openMap() { if (!state.big) return; if(!state.big.closest('#phone')){openPhone('maps');return;} state.open = true; state.big.hidden = false; state.center = { x: pos().x, z: pos().z }; refreshExperienceList();drawLarge(); receivePins(); }
+export function openMap() { if (!state.big) return; if(!state.big.closest('#phone')){openPhone('maps');return;} state.open = true; state.big.hidden = false; state.center = { x: pos().x, z: pos().z }; fitDestination();refreshExperienceList();drawLarge(); receivePins(); }
 export function hudMapStatus() {const p=pos();return {nearPin:state.pins.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<60)};}
 export function closeMap() { if (!state.big) return; state.open = false; state.big.hidden = true; state.stampView=(state.stampView||0)+1; }
 export function mountMap(container,ctx) {
@@ -98,7 +108,7 @@ export function previewRoute(destination) {
 }
 function fitCanvas(canvas, w, h) { const dpr = Math.min(TIER<=1?1:2, window.devicePixelRatio || 1); if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); } const o = canvas.getContext('2d'); o.setTransform(dpr, 0, 0, dpr, 0, 0); return o; }
 let labelPool=[],labelCount=0,largeLabels=false;
-let mapGeometry;
+let mapGeometry,sheetHeight=0;
 const labelMetrics=new Map();
 function measureLabel(o,text){
  const p=palette(),key=p.labelFont+':'+text;
@@ -257,11 +267,12 @@ function showPlace(item) { const box=$('map2Place');box.replaceChildren();box.hi
 function refreshLegend() {
   const legend=$('map2Legend');if(!legend)return;
   legend.setAttribute('aria-label',local('Ký hiệu bản đồ','Map symbols'));
-  const entries=[['food','Ăn uống · tròn','Food · circle'],['jobs','Việc làm · vuông','Jobs · square'],['quests','Nhiệm vụ · tam giác','Quests · triangle'],['parking','Bãi xe · chấm nhỏ','Parking · small dot'],['route','Tuyến đường · nét đứt','Route · dash'],['player','Bạn · mũi tên','You · arrow'],['destination','Điểm đến · thoi','Destination · diamond'],['pin','Ghim · giọt nước','Pin · teardrop']];
+  const entries=[['food','Ăn uống','Food','tròn','circle'],['jobs','Việc làm','Jobs','vuông','square'],['quests','Nhiệm vụ','Quests','tam giác','triangle'],['parking','Bãi xe','Parking','chấm nhỏ','small dot'],['route','Tuyến','Route','nét đứt','dash'],['player','Bạn','You','mũi tên','arrow'],['destination','Điểm đến','Destination','thoi','diamond'],['pin','Ghim','Pin','giọt nước','teardrop']];
   legend.replaceChildren();
-  for(const [role,vi,en] of entries){
+  for(const [role,vi,en,shapeVi,shapeEn] of entries){
     const item=document.createElement('li'),symbol=document.createElement('span');
     symbol.className='map2-key map2-key-'+role;symbol.setAttribute('aria-hidden','true');
+    item.setAttribute('aria-label',local(vi+' · '+shapeVi,en+' · '+shapeEn));
     item.append(symbol,document.createTextNode(local(vi,en)));legend.append(item);
   }
 }
@@ -284,6 +295,15 @@ function relabelMap(){
 
 }
 onLangChange(()=>{relabelMap();refreshControls();refreshPins();drawLarge();});
+function toggleLayerPanel() {
+  const panel=$('map2LayerPanel');panel.hidden=!panel.hidden;
+  $('map2LayerButton').setAttribute('aria-expanded',String(!panel.hidden));
+  if(!state.big.closest('#phone[data-phone-layout=desktop]'))return;
+  const sheet=$('map2Sheet'),expanded=panel.hidden&&panel.map2SheetExpanded===true;
+  if(!panel.hidden)panel.map2SheetExpanded=sheet.classList.contains('expanded');
+  sheet.classList.toggle('expanded',expanded);
+  $('map2SheetHandle').setAttribute('aria-expanded',String(expanded));
+}
 function buildUI() {
   const root=document.createElement('section'); root.id='map2'; root.hidden=true; root.setAttribute('aria-label','Bản đồ Hải Phòng'); root.innerHTML=`<div id="map2View"><canvas id="map2Canvas" aria-label="Bản đồ đường phố"></canvas><div id="map2Labels" aria-hidden="true"></div><div id="map2Top"><input id="map2Search" type="search" placeholder="Tìm đường, địa danh, quán ăn" aria-label="Tìm trên bản đồ"><div id="map2Results"></div></div><div id="map2Filters" role="group" aria-label="Lọc bản đồ"></div><div id="map2Actions"><button id="map2Locate" type="button" aria-label="Vị trí tôi">⌖</button><button id="map2LayerButton" type="button" aria-label="Lớp bản đồ" aria-expanded="false">▧</button><button id="map2Zoom" type="button" aria-label="Phóng to">＋</button><button id="map2Expand" type="button" aria-label="Mở bản đồ toàn màn hình">⛶</button></div><div id="map2LayerPanel" hidden><strong>Lớp bản đồ</strong><div id="map2Layers"></div></div><div id="map2Status" role="status"></div><small id="map2Attribution">© OpenStreetMap contributors (ODbL) · Overture Maps Foundation</small><div id="map2Sheet"><button id="map2SheetHandle" type="button" aria-label="Mở rộng thông tin bản đồ" aria-expanded="false"><span></span></button><div id="map2Summary"><div id="map2Info"></div><button id="map2RouteAction" type="button" hidden>Kết thúc</button></div><p id="map2Distance"></p><div id="map2Modes" role="group" aria-label="Cách đi"><button type="button" data-mode="walk">Đi bộ <small></small></button><button type="button" data-mode="drive">Xe máy <small></small></button><button type="button" data-mode="boat">Thuyền <small></small></button></div><div id="map2PrimaryActions"><button id="map2Go" type="button">Chỉ đường</button><button id="map2Ride" type="button">Gọi xe ôm</button></div><div id="map2Details"><div id="map2Place" hidden></div><div id="map2Pins"></div><details id="map2Options"><summary>Tuỳ chọn bản đồ</summary><div id="map2OptionButtons"><button id="map2Style" type="button">Giấy phố Cảng</button><button id="map2Night" type="button">Đêm</button><button id="map2North" type="button">Bắc trên</button><button id="map2Arrow" type="button">Vệt sáng: bật</button><button id="map2Fog" type="button">Sương mù: bật</button><button id="map2Clear" type="button">Kết thúc tuyến</button></div></details></div></div></div>`;
   document.body.append(root); state.big=root;
@@ -306,13 +326,13 @@ function buildUI() {
   const extraControls=document.createElement('div');extraControls.id='map2ExtraControls';extraControls.append($('map2Zoom'),$('map2Expand'));$('map2LayerPanel').append(extraControls);
   const legend=document.createElement('ul');legend.id='map2Legend';legend.className='map2Legend';$('map2LayerPanel').append(legend);
   $('map2Canvas').setAttribute('aria-describedby','map2Legend');$('minimap')?.setAttribute('aria-describedby','map2Legend');
-  new ResizeObserver(entries=>{const e=entries[0],height=Math.ceil(e.borderBoxSize?.[0]?.blockSize??e.borderBoxSize?.blockSize??e.target.offsetHeight);domStyle(root,'--map2-sheet-height',height+'px');}).observe($('map2Sheet'));
+  new ResizeObserver(entries=>{const e=entries[0],height=Math.ceil(e.borderBoxSize?.[0]?.blockSize??e.borderBoxSize?.blockSize??e.target.offsetHeight);if(height===sheetHeight)return;sheetHeight=height;domStyle(root,'--map2-sheet-height',height+'px');fitDestination();drawLarge();}).observe($('map2Sheet'));
   $('map2RouteAction').replaceChildren(icon('close-map',{size:20}));$('map2RouteAction').setAttribute('aria-label',local('Đóng thẻ địa điểm','Close place card'));
  const experience=document.createElement('div');experience.id='map2Experience';root.querySelector('#map2Details').prepend(experience);refreshControls();refreshExperienceList();refreshPins();
-  const sheet=$('map2Sheet'),handle=$('map2SheetHandle');const expandSheet=expanded=>{sheet.classList.toggle('expanded',expanded);handle.setAttribute('aria-expanded',String(expanded));};
+  const sheet=$('map2Sheet'),handle=$('map2SheetHandle');const expandSheet=expanded=>{if(expanded&&!$('map2LayerPanel').hidden&&root.closest('#phone[data-phone-layout=desktop]'))toggleLayerPanel();sheet.classList.toggle('expanded',expanded);handle.setAttribute('aria-expanded',String(expanded));};
   handle.onclick=()=>expandSheet(!sheet.classList.contains('expanded'));
   let startY=null;sheet.addEventListener('touchstart',e=>{startY=e.touches[0]?.clientY??null;},{passive:true});sheet.addEventListener('touchend',e=>{if(startY===null)return;const delta=(e.changedTouches[0]?.clientY??startY)-startY;if(Math.abs(delta)>35)expandSheet(delta<0);startY=null;},{passive:true});
-  $('map2LayerButton').onclick=()=>{const panel=$('map2LayerPanel');panel.hidden=!panel.hidden;$('map2LayerButton').setAttribute('aria-expanded',String(!panel.hidden));};
+  $('map2LayerButton').onclick=toggleLayerPanel;
   $('map2Zoom').onclick=()=>{state.metres=zoomBy(state.metres,1.5);drawLarge();};
   for(const chip of $('map2Modes').querySelectorAll('button'))chip.onclick=()=>{if(chip.getAttribute('aria-disabled')==='true')return;state.preferredMode=chip.dataset.mode;reroutePolicy.reset();makeRoute();drawLarge();};
   $('map2Style').textContent=state.style==='clean'?'Giấy phố Cảng':'Hiện đại sạch';$('map2Night').textContent=state.night?'Ngày':'Đêm';$('map2North').textContent=state.northUp?'Xoay theo hướng':'Bắc trên';$('map2Arrow').textContent=`Vệt sáng: ${state.arrows?'bật':'tắt'}`;$('map2Fog').textContent=`Sương mù: ${state.fog?'bật':'tắt'}`;
@@ -343,7 +363,7 @@ function buildUI() {
 }
 // Empty colour follows the live palette; explicit colours from older pins remain overrides.
 function addPin(p) { const note=prompt(local('Ghi chú ghim (tối đa 80 ký tự, để trống nếu không cần):','Pin note (up to 80 characters, optional):'),'');if(note===null)return;if(state.pins.length>=12)state.pins.shift();state.pins.push({id:Date.now().toString(36),x:Math.round(p.x),z:Math.round(p.z),color:'',note:String(note).slice(0,80)});save();refreshPins();drawLarge(); }
-export function initMinimap({ world, provider, social }={}) { state.world=world;state.provider=provider;state.social=social;state.mini=$('minimap');mapGeometry=createMapGeometry(drawLarge);load();buildUI();mapGeometry.observe(state.mini);mapGeometry.observe($('map2Canvas')); }
+export function initMinimap({ world, provider, social }={}) { state.world=world;state.provider=provider;state.social=social;state.mini=$('minimap');mapGeometry=createMapGeometry(()=>{fitDestination();drawLarge();});load();buildUI();mapGeometry.observe(state.mini);mapGeometry.observe($('map2Canvas')); }
 export function drawMinimap(px,pz,yaw,markers=[]) {
   if ((document.documentElement.dataset.pcColor || 'normal') !== state.paletteMode) syncMapPalette();
   if(!state.mini)return;state.markers=markers||[];const p=pos(),v=Math.abs(Number(p.speed)||0),metres=v>7?540:v>3?440:360;

@@ -33,10 +33,16 @@ test('all seven content envelopes, localized text, ids, ranges and zero placemen
   assert.deepEqual(tables.economy.services.map(r=>r.pairCap),Object.values(api.SERVICE_PAIR_CAPS));
 });
 test('shared modules stay pure, frozen exports and no live imports',()=>{
-  for(const file of fs.readdirSync(new URL('../../js/shared/v2/',import.meta.url))){
-    const source=fs.readFileSync(new URL('../../js/shared/v2/'+file,import.meta.url),'utf8');
-    assert.doesNotMatch(source,/\b(?:document|window|fetch|localStorage)\b|node:|Date\.now|Math\.random/);
+  function scan(dir){
+    for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
+      if(entry.isDirectory())scan(new URL(entry.name+'/',dir));
+      else if(entry.isFile()&&/\.(?:js|mjs)$/.test(entry.name)){
+        const file=new URL(entry.name,dir),source=fs.readFileSync(file,'utf8');
+        assert.doesNotMatch(source,/\b(?:document|window|fetch|localStorage)\b|node:|Date\.now|Math\.random/,file.pathname);
+      }
+    }
   }
+  scan(new URL('../../js/shared/v2/',import.meta.url));
   for(const [key,v]of Object.entries(api))if(v&&(typeof v==='object'||typeof v==='function'))assert.ok(Object.isFrozen(v),key);
 });
 test('one holder, account limits, recorded debit refund exactly once, HQ protected',()=>{

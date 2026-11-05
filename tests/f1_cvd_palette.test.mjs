@@ -139,6 +139,41 @@ test('F1b CVD route is darkest by day and brightest at night in normal vision',(
   }
 });
 
+test('F1bFUFU muted night sun and route remain separated in normal and tritan vision',()=>{
+  const p=tokens('blue-yellow','night');
+  assert.ok(deltaE00(lab(p['--map-sun']),lab('#d9c86a'))<=3,'sun stays near the muted gold target');
+  for(const vision of [null,'tritan']){
+    const distance=deltaE00(lab(p['--map-sun'],vision),lab(p['--map-route'],vision));
+    assert.ok(distance>=20,`${vision||'normal'} sun/route: ${distance}`);
+  }
+});
+
+test('F1bFUFU day CVD swatches have >=3.3 contrast against sampled map pixels',t=>{
+  // Captured from getImageData on the production map and minimap, including
+  // its discovered landmark dot. Capture recipe and coordinates accompany it.
+  const captures=JSON.parse(read('tests/f1_map_pixels.json'));
+  assert.deepEqual(captures.palettes.map(p=>p.mode).sort(),['blue-yellow','red-green']);
+  for(const {mode,samples} of captures.palettes){
+    const p=tokens(mode,'day');
+    const pixel=role=>{
+      const sample=samples[role];
+      assert.ok(sample?.count>0,`${mode}/${role} has actual painted pixels`);
+      assert.equal(sample.rgba[3],255,'opaque map pixel');
+      const hex='#'+sample.rgba.slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join('');
+      assert.equal(hex,p['--'+role].toLowerCase(),`${mode}/${role}: recapture if the palette changes`);
+      return hex;
+    };
+    const land=pixel('map-land');
+    assert.equal(samples['map-land'].canvas,'map2Canvas','land comes from the map itself');
+    const contrasts=ROLES.map(role=>{
+      const ratio=contrast(pixel(role),land);
+      assert.ok(ratio>=3.3,`${mode}/${role} on sampled ${land}: ${ratio.toFixed(4)} < 3.3`);
+      return ratio;
+    });
+    t.diagnostic(`${mode}: sampled ${land}, minimum contrast ${Math.min(...contrasts).toFixed(4)}:1`);
+  }
+});
+
 test('F1b normal mode preserves every root token and aliases track both themes',()=>{
   for(const theme of ['day','night']){
     const base=tokens('normal',theme,read('css/ui3/tokens.css')),current=tokens('normal',theme);

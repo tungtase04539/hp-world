@@ -7,6 +7,8 @@ import assert from 'node:assert/strict';
 import {createDb} from '../../server/src/db/db.js';
 import {migrate,MIGRATIONS_DIR} from '../../server/src/db/migrate.js';
 import {loadTables} from './harness.mjs';
+// Feature migrations merged after 220; retain all core isolation/RLS checks.
+const v2Tables=['v2_account','v2_day','v2_fleet','v2_fleet_receipts','v2_fleet_till','v2_fleet_vehicles','v2_origin','v2_origin_days'];
 for(const schema of ['public','game'])test(`migration 220: ${schema}, twice, prefix isolation, origins, constraints, cascade and RLS`,async t=>{
  const db=await createDb({driver:'pglite',pgliteDir:'memory'});t.after(()=>db.close());
  if(schema==='game'){await db.exec('CREATE SCHEMA game; CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE hp_game; SET search_path=game,pg_catalog,pg_temp;');db.schema='game';}
@@ -15,10 +17,10 @@ for(const schema of ['public','game'])test(`migration 220: ${schema}, twice, pre
  for(const file of fs.readdirSync(MIGRATIONS_DIR))if(/^\d{3}_.*\.sql$/.test(file)&&Number(file.slice(0,3))<220)fs.copyFileSync(path.join(MIGRATIONS_DIR,file),path.join(baseline,file));
  await migrate(db,{dir:baseline});
  const oldNames=(await db.query("SELECT tablename FROM pg_tables WHERE schemaname=$1 ORDER BY tablename",[schema])).rows.map(r=>r.tablename);
- const first=await migrate(db);assert.ok(first.applied.includes('220_v2_core.sql'));assert.equal(first.current,220);assert.deepEqual((await migrate(db)).applied,[]);
+ const first=await migrate(db);assert.ok(first.applied.includes('220_v2_core.sql'));assert.equal(first.current,231);assert.deepEqual((await migrate(db)).applied,[]);
  const finalNames=(await db.query("SELECT tablename FROM pg_tables WHERE schemaname=$1 ORDER BY tablename",[schema])).rows.map(r=>r.tablename);
- assert.deepEqual(finalNames.filter(n=>!oldNames.includes(n)),['v2_account','v2_day']);assert.deepEqual(finalNames.filter(n=>/^(economy|talent)_/.test(n)),oldNames.filter(n=>/^(economy|talent)_/.test(n)));
- const v2=(await db.query("SELECT tablename FROM pg_tables WHERE schemaname=$1 AND tablename LIKE 'v2_%' ORDER BY tablename",[schema])).rows;assert.deepEqual(v2.map(r=>r.tablename),['v2_account','v2_day']);
+ assert.deepEqual(finalNames.filter(n=>!oldNames.includes(n)),v2Tables);assert.deepEqual(finalNames.filter(n=>/^(economy|talent)_/.test(n)),oldNames.filter(n=>/^(economy|talent)_/.test(n)));
+ const v2=(await db.query("SELECT tablename FROM pg_tables WHERE schemaname=$1 AND tablename LIKE 'v2_%' ORDER BY tablename",[schema])).rows;assert.deepEqual(v2.map(r=>r.tablename),v2Tables);
  assert.equal((await db.one("SELECT count(*)::int AS n FROM pg_tables WHERE schemaname=$1 AND tablename LIKE 'economy_%'",[schema])).n,8);
  assert.equal((await db.one("SELECT count(*)::int AS n FROM pg_tables WHERE schemaname=$1 AND (tablename LIKE 'economy_v2%' OR tablename LIKE 'talent_v2%')",[schema])).n,0);
  assert.equal((await db.one("SELECT count(*)::int AS n FROM pg_tables WHERE schemaname=$1 AND tablename LIKE 'v2_%'",[schema==='game'?'public':'game'])).n,0);
@@ -33,7 +35,7 @@ for(const schema of ['public','game'])test(`migration 220: ${schema}, twice, pre
  const security=(await db.query("SELECT c.relname,c.relrowsecurity,c.relforcerowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname=$1 AND c.relname IN ('v2_account','v2_day')",[schema])).rows;
  assert.equal(security.length,2);for(const s of security){assert.equal(s.relrowsecurity,true);assert.equal(s.relforcerowsecurity,schema==='game');}
  assert.equal((await db.one("SELECT count(*)::int AS n FROM pg_constraint WHERE contype='f' AND confrelid='accounts'::regclass AND confdeltype NOT IN ('c','n')")).n,0);
- if(schema==='game'){const policies=(await db.query("SELECT tablename,policyname,roles FROM pg_policies WHERE schemaname='game' AND tablename LIKE 'v2_%'")).rows;assert.equal(policies.length,2);for(const p of policies)assert.equal(p.policyname,'server_only');}
+ if(schema==='game'){const policies=(await db.query("SELECT tablename,policyname,roles FROM pg_policies WHERE schemaname='game' AND tablename LIKE 'v2_%'")).rows;assert.equal(policies.length,v2Tables.length);for(const p of policies)assert.equal(p.policyname,'server_only');}
  if(schema==='public'){await db.exec('CREATE ROLE g0a2_public_owner; ALTER TABLE v2_account OWNER TO g0a2_public_owner; ALTER TABLE v2_day OWNER TO g0a2_public_owner; SET ROLE g0a2_public_owner;');assert.equal((await db.one('SELECT count(*)::int AS n FROM v2_account')).n,1);assert.equal((await db.one('SELECT count(*)::int AS n FROM v2_day')).n,1);await db.exec('RESET ROLE');}
  await db.query('DELETE FROM accounts WHERE id=$1',[id]);for(const name of ['v2_account','v2_day'])assert.equal((await db.one(`SELECT count(*)::int AS n FROM ${name}`)).n,0);
 });

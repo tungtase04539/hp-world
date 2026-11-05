@@ -1,0 +1,35 @@
+{
+  "format": "so16.kites/1",
+  "rows": [
+    {
+      "id": "so.dieu.dkx_canh_cop",
+      "title": {"vi": "Diều cánh cốp", "en": "Classic wing kite"},
+      "body": {"vi": "Đôi cánh mở rộng tạo nên dáng diều cánh cốp. Một nét giản dị để nhận ra mẫu diều này trong bộ sưu tập.", "en": "Broad outstretched wings give this classic wing kite its shape. Its simple outline makes it easy to find in a collection."}
+    },
+    {
+      "id": "so.dieu.dkx_buom",
+      "title": {"vi": "Diều bướm", "en": "Butterfly kite"},
+      "body": {"vi": "Diều bướm đưa dáng đôi cánh vào khoảng trời. Nhìn từ dưới lên, hai bên cánh tạo thành một hình cân xứng.", "en": "The butterfly kite brings a pair of wings into the sky. Viewed from below, its two sides form a balanced shape."}
+    },
+    {
+      "id": "so.dieu.dkx_ca_chep",
+      "title": {"vi": "Diều cá chép", "en": "Carp kite"},
+      "body": {"vi": "Diều cá chép lấy hình một con cá làm chủ thể. Thân và đuôi nối nhau thành một nét dài dễ nhận biết.", "en": "A carp is the subject of this kite. Its body and tail make a long, recognizable outline."}
+    },
+    {
+      "id": "so.dieu.dkx_sao",
+      "title": {"vi": "Diều sáo", "en": "Flute kite"},
+      "body": {"vi": "Diều sáo là mẫu diều mang sáo, khác với diều hình sao cảng. Tên gọi nhắc đến bộ phận gắn trên diều.", "en": "The flute kite carries a flute and is distinct from the star-shaped harbour kite. Its name points to the attachment on the kite."}
+    },
+    {
+      "id": "so.dieu.dkx_con_cua",
+      "title": {"vi": "Diều con cua", "en": "Crab kite"},
+      "body": {"vi": "Diều con cua có dáng cua xòe ngang, mang một hình quen thuộc của vùng nước lên trời.", "en": "The crab kite spreads sideways in the shape of a crab, bringing a familiar waterside form into the sky."}
+    },
+    {
+      "id": "so.dieu.dkx_hai_au",
+      "title": {"vi": "Diều hải âu", "en": "Seagull kite"},
+      "body": {"vi": "Diều hải âu lấy dáng chim dang cánh làm nét chính. Nhìn theo đầu cánh để phân biệt mẫu này trong bộ sưu tập.", "en": "The seagull kite centers on a bird with outstretched wings. Follow the wing tips to pick it out in the collection."}
+    }
+  ]
+}
