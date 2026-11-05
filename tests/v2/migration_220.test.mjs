@@ -8,7 +8,7 @@ import {createDb} from '../../server/src/db/db.js';
 import {migrate,MIGRATIONS_DIR} from '../../server/src/db/migrate.js';
 import {loadTables} from './harness.mjs';
 // Feature migrations merged after 220; retain all core isolation/RLS checks.
-const v2Tables=['v2_account','v2_day','v2_fleet','v2_fleet_receipts','v2_fleet_till','v2_fleet_vehicles','v2_origin','v2_origin_days'];
+const v2Tables=['v2_account','v2_day','v2_fleet','v2_fleet_receipts','v2_fleet_till','v2_fleet_vehicles','v2_needs','v2_needs_cost_days','v2_needs_receipts','v2_origin','v2_origin_days'];
 for(const schema of ['public','game'])test(`migration 220: ${schema}, twice, prefix isolation, origins, constraints, cascade and RLS`,async t=>{
  const db=await createDb({driver:'pglite',pgliteDir:'memory'});t.after(()=>db.close());
  if(schema==='game'){await db.exec('CREATE SCHEMA game; CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE hp_game; SET search_path=game,pg_catalog,pg_temp;');db.schema='game';}
