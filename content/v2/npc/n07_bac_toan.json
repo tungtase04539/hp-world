@@ -1,0 +1,746 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n07_bac_toan",
+  "row": 7,
+  "name": {
+    "vi": "Bác Toàn",
+    "en": "Toàn"
+  },
+  "zone": "K1",
+  "kept": true,
+  "role": {
+    "vi": "Trông xe Nhà hát và kể chuyện phố",
+    "en": "Theatre parking attendant and neighbourhood storyteller"
+  },
+  "roleTag": "trong_xe",
+  "gender": "m",
+  "ageBand": "elder",
+  "voiceRole": "m_elder",
+  "accent": "hp",
+  "personality": {
+    "vi": "Bác Toàn vui vẻ, mắt nhanh tìm chỗ trống và thích kể chuyện phố bằng những chi tiết nhỏ. Bác luôn để lối đi cho người khác.",
+    "en": "Toàn is good-humoured and quick to spot an empty space. He tells street stories through small details and keeps walkways clear."
+  },
+  "bio": {
+    "vi": "Bác trông xe gần Nhà hát lớn, biết nhiều tin phố và từng dẫn khách đi một vòng trung tâm. Bác còn nhớ một chỗ hẹn đầu tiên.",
+    "en": "Toàn watches vehicles near Nhà hát lớn, knows neighbourhood news and once led a tour around the centre. He remembers a first meeting place."
+  },
+  "legacyHint": "js/shared/quest3_catalog.js: tour_toan",
+  "hours": "06–22",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 5,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K1",
+        "label": {
+          "vi": "Nhà của Bác Toàn",
+          "en": "Toàn’s home"
+        }
+      }
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K1",
+        "label": {
+          "vi": "Đường tới bãi xe",
+          "en": "Street to the parking area"
+        }
+      }
+    },
+    {
+      "from": 6,
+      "to": 22,
+      "activity": "work",
+      "place": {
+        "kind": "work",
+        "zone": "K1",
+        "near": "Nhà hát lớn",
+        "label": {
+          "vi": "Chỗ trông xe Nhà hát",
+          "en": "Theatre parking area"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 22,
+      "to": 23,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K1",
+        "label": {
+          "vi": "Đường tới bãi xe",
+          "en": "Street to the parking area"
+        }
+      }
+    },
+    {
+      "from": 23,
+      "to": 24,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K1",
+        "label": {
+          "vi": "Nhà của Bác Toàn",
+          "en": "Toàn’s home"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "tra_man",
+      "giftKind": "tea",
+      "vi": "trà mạn",
+      "en": "loose-leaf tea"
+    },
+    {
+      "tag": "so_tay",
+      "giftKind": "stationery",
+      "vi": "sổ tay nhỏ",
+      "en": "small notebook"
+    },
+    {
+      "tag": "sach_pho",
+      "giftKind": "book",
+      "vi": "sách ảnh phố",
+      "en": "street photography book"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "keo_cung",
+      "giftKind": "sweet",
+      "vi": "kẹo cứng",
+      "en": "hard candy"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n01_linh",
+      "vi": "Biết Linh hay dẫn người mới quanh Nhà hát",
+      "en": "Knows Linh guides newcomers around the theatre"
+    },
+    {
+      "npc": "n10_bac_tu",
+      "vi": "Quen Bác Tư qua những chuyến xích lô",
+      "en": "Knows Tư through his cycle trips"
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Bãi có người trông từ 6 giờ.",
+    "en": "Parking attendant returns at 6."
+  },
+  "lines": [
+    {
+      "id": "n07_bac_toan.d01",
+      "vi": "Sớm thế cháu, bác vừa xếp lại hàng xe sát mép sân.",
+      "en": "You are early. I have just lined the vehicles up by the square.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n07_bac_toan.d02",
+      "vi": "Chào cháu, xe dựng ngay ngắn ở khoảng trống này nhé.",
+      "en": "Hello. Park neatly in this open space.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n07_bac_toan.d03",
+      "vi": "Chiều nay đường hơi đông, cháu dắt xe qua lối rộng kia.",
+      "en": "The street is busy this afternoon. Walk your bike through that wider gap.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n07_bac_toan.d04",
+      "vi": "Tối rồi, cháu nhớ nhìn kỹ đường trước lúc rời bãi.",
+      "en": "It is evening. Look carefully before leaving the parking area.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n07_bac_toan.d05",
+      "vi": "Bác khóa sổ đây, cháu giữ vé xe cẩn thận nhé.",
+      "en": "I am closing the log. Keep your parking ticket safe.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n07_bac_toan.d06",
+      "vi": "Cháu về thong thả, lát nữa bác còn xếp nốt hàng xe.",
+      "en": "Take care on your way. I still have vehicles to straighten.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n07_bac_toan.d07",
+      "vi": "Gần giờ diễn, phía trước Nhà hát lớn thường đông người gửi xe.",
+      "en": "Near showtime, many people park in front of Nhà hát lớn.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n07_bac_toan.d08",
+      "vi": "Muốn tìm Quán hoa thì từ sân Nhà hát nhìn sang dãy quầy hoa.",
+      "en": "From the theatre square, look for the flower stalls to find Quán hoa.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4
+    },
+    {
+      "id": "n07_bac_toan.d09",
+      "vi": "Khi đường đông, dắt xe qua chỗ khuất sẽ dễ quan sát hơn.",
+      "en": "When the street is busy, walking your bike past a blind spot gives a better view.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n07_bac_toan.d10",
+      "vi": "Có đêm nhạc đấy, bác sẽ xếp xe gọn để người nghe có lối.",
+      "en": "There is a music night. I will arrange the bikes so listeners can pass.",
+      "voiceRole": "m_elder",
+      "emotion": "cheerful",
+      "ctx": {
+        "kind": "event",
+        "event": "dem_nhac"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n07_bac_toan.d11",
+      "vi": "Giờ tan tầm đang kẹt, cháu chờ xe thưa rồi hãy ra đường.",
+      "en": "Traffic is backed up after work. Wait for a gap before entering the road.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "ket_xe"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n07_bac_toan.d12",
+      "vi": "Bác xem số vé rồi mới dẫn khách tới đúng hàng xe.",
+      "en": "I check the ticket before leading someone to the right row.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n07_bac_toan.d13",
+      "vi": "Xe dựng sát nhau quá dễ vướng, bác chừa khoảng để dắt ra.",
+      "en": "Bikes packed too tightly get caught. I leave room to wheel them out.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n07_bac_toan.d14",
+      "vi": "Bác ghi hàng xe vào sổ để lát nữa tìm cho nhanh.",
+      "en": "I note the parking row in my book so I can find it later.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n07_bac_toan.d15",
+      "vi": "Mưa xuống, bác lấy tấm phủ che sổ khỏi ướt.",
+      "en": "It is raining. I will cover the logbook to keep it dry.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n07_bac_toan.d16",
+      "vi": "Sân trơn sau mưa, cháu dắt xe chậm kẻo trượt chân.",
+      "en": "The square is slippery after rain. Walk your bike slowly.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n07_bac_toan.d17",
+      "vi": "Nắng rọi vào hàng xe, bác tìm một chỗ râm để đứng.",
+      "en": "The sun is on the parked bikes. I will find a shady place to stand.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n07_bac_toan.d18",
+      "vi": "Trời lạnh, bác mang theo bình trà nóng cho ấm tay.",
+      "en": "It is cold. I brought a flask of hot tea to warm my hands.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "lanh"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n07_bac_toan.d19",
+      "vi": "Vừa làm cảng về, cháu ngồi nghỉ rồi hãy lấy xe.",
+      "en": "Back from a port shift? Rest before collecting your bike.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n07_bac_toan.d20",
+      "vi": "Cháu giao hàng xong rồi à? Nhớ kiểm tra túi treo trên xe.",
+      "en": "Finished delivering? Check the bag hanging on your bike.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n07_bac_toan.d21",
+      "vi": "Vừa ở bếp ra mà tay còn ấm, cháu ăn gì chưa?",
+      "en": "Your hands are still warm from the kitchen. Have you eaten?",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n07_bac_toan.d22",
+      "vi": "Bác Tư đạp xích lô qua đây thường vẫy bác một cái.",
+      "en": "Tư often waves when he pedals his cycle past here.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n07_bac_toan.d23",
+      "vi": "Có người hỏi chuyện phố, bác nhớ chi tiết nhỏ hơn cả tên đường.",
+      "en": "When people ask about the neighbourhood, I remember details better than street names.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 4.2
+    },
+    {
+      "id": "n07_bac_toan.d24",
+      "vi": "Chiếc ghế nhựa này bác kê sát tường, ai mỏi chân cứ ngồi.",
+      "en": "I keep this plastic chair by the wall. Anyone tired can sit.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n07_bac_toan.d25",
+      "vi": "Vé xe cháu cất riêng nhé, tìm lại đỡ mất công.",
+      "en": "Keep your parking ticket separate; it will be easier to find.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n07_bac_toan.d26",
+      "vi": "Bác nghe tiếng xe đến thì ngẩng lên, khỏi để khách đứng chờ.",
+      "en": "When I hear a vehicle arrive, I look up so nobody has to wait.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 4
+    },
+    {
+      "id": "n07_bac_toan.d27",
+      "vi": "Gió làm bay góc giấy, bác chặn bằng cuốn sổ cũ.",
+      "en": "The breeze is lifting the paper, so I hold it down with an old book.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n07_bac_toan.d28",
+      "vi": "Có hôm bác chỉ đường cho khách rồi lại quên uống trà.",
+      "en": "Some days I get busy giving directions and forget my tea.",
+      "voiceRole": "m_elder",
+      "emotion": "teasing",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n07_bac_toan.d29",
+      "vi": "Cháu nhìn xem hàng bên trái còn chỗ không, bác đang ghi sổ.",
+      "en": "Can you see whether the left row has room? I am writing in the log.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n07_bac_toan.d30",
+      "vi": "Nhìn dòng người qua sân, bác đoán buổi diễn sắp tan rồi.",
+      "en": "From the people crossing the square, I think the show is nearly over.",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n07_bac_toan.r01",
+        "vi": "Bác nhận ra cháu rồi, lần trước cháu cũng ghé lúc bác xếp xe.",
+        "en": "I recognise you now. You came by while I was arranging bikes last time.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 4.1
+      },
+      {
+        "id": "n07_bac_toan.r02",
+        "vi": "Bác nhớ cháu thích đứng chỗ thoáng, bên tường còn ghế đấy.",
+        "en": "I remember you like some space. There is a chair by the wall.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      },
+      {
+        "id": "n07_bac_toan.r03",
+        "vi": "Mấy bận gặp nhau, bác thấy cháu hay nhìn quanh sân Nhà hát.",
+        "en": "We have met a few times; you often look around the theatre square.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      }
+    ],
+    "quen": [
+      {
+        "id": "n07_bac_toan.r04",
+        "vi": "Quen mặt rồi, cháu cần hỏi tin phố cứ nhờ bác nhé.",
+        "en": "We know each other now. Ask me for neighbourhood news anytime.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n07_bac_toan.r05",
+        "vi": "Cháu giữ giúp bác cuốn sổ, bác dắt chiếc xe này ra.",
+        "en": "Hold my logbook while I wheel this bike out.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      },
+      {
+        "id": "n07_bac_toan.r06",
+        "vi": "Vé của cháu để bác xem giúp, bác chỉ đúng hàng cho nhanh.",
+        "en": "Let me see your ticket and I will point out the right row.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.8
+      }
+    ],
+    "than": [
+      {
+        "id": "n07_bac_toan.r07",
+        "vi": "Thân nhau rồi, rảnh cháu ngồi đây nghe bác kể chuyện phố nhé.",
+        "en": "We are close now. Come sit and hear a street story when you are free.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 4.1
+      },
+      {
+        "id": "n07_bac_toan.r08",
+        "vi": "Bác muốn kể cháu chuyện chỗ hẹn đầu tiên, lát vắng xe ghé nhé.",
+        "en": "I want to tell you about a first meeting place. Come by when the lot is quiet.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 4.1
+      },
+      {
+        "id": "n07_bac_toan.r09",
+        "vi": "Bác nhắn cháu khi tìm lại được chiếc vé xem hát cũ.",
+        "en": "I will message you if I find the old theatre ticket.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n07_bac_toan.r10",
+        "vi": "Cháu là tri kỷ của bác, chiếc vé cũ này bác dành tặng cháu.",
+        "en": "You are my kindred spirit. I am giving you this old ticket.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      },
+      {
+        "id": "n07_bac_toan.r11",
+        "vi": "Nếu cháu mở quán, bác qua giúp trông cửa lúc cháu bận.",
+        "en": "If you open a shop, I can watch the door while you are busy.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      },
+      {
+        "id": "n07_bac_toan.r12",
+        "vi": "Chỗ ngồi cạnh bác luôn để sẵn cho cháu nghỉ chân.",
+        "en": "There is always a seat beside me when you need a rest.",
+        "voiceRole": "m_elder",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n07_bac_toan.g01",
+        "vi": "Bác thích món này lắm, cảm ơn cháu đã nhớ.",
+        "en": "I really like this. Thank you for remembering.",
+        "voiceRole": "m_elder",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      },
+      {
+        "id": "n07_bac_toan.g02",
+        "vi": "Bác cất vào túi nhé, lát nghỉ sẽ mang ra dùng.",
+        "en": "I will put it in my bag and use it on my break.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n07_bac_toan.g03",
+        "vi": "Cháu chu đáo quá, bác xin nhận và cảm ơn nhé.",
+        "en": "That is thoughtful. I will accept it with thanks.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n07_bac_toan.g04",
+        "vi": "Bác không quen món này, nhưng bác trân trọng lòng cháu.",
+        "en": "I am not used to this, but I appreciate the thought.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2439,
+    "estSec": 162.3,
+    "writtenBy": "G13a1"
+  }
+}

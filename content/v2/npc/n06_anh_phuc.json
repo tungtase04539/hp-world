@@ -1,0 +1,752 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n06_anh_phuc",
+  "row": 6,
+  "name": {
+    "vi": "Anh Phúc",
+    "en": "Phúc"
+  },
+  "zone": "K1",
+  "kept": true,
+  "role": {
+    "vi": "Thợ ảnh ở tiệm nhỏ, hướng dẫn nghề chụp ảnh",
+    "en": "Photographer at a small studio and photography mentor"
+  },
+  "roleTag": "tho_anh",
+  "jobLink": "chup_anh",
+  "gender": "m",
+  "ageBand": "adult",
+  "voiceRole": "m_adult",
+  "accent": "hp",
+  "personality": {
+    "vi": "Anh Phúc tỉ mỉ khi nhìn qua ống kính, vui tính với người quen nhưng hơi ngại đứng vào khung hình. Anh thích chỉ mẹo bằng cách làm mẫu.",
+    "en": "Phúc is meticulous behind the lens, playful with friends and a little shy in front of a camera. He prefers to teach by showing."
+  },
+  "bio": {
+    "vi": "Anh làm ảnh ở một tiệm nhỏ gần Nhà hát lớn và giúp người mới học chụp. Có lần anh khoe chuyện đá cầu thời đi học rồi bị Linh trêu mãi.",
+    "en": "Phúc works at a small studio near Nhà hát lớn and helps beginners learn photography. Linh still teases him about a schooldays shuttlecock boast."
+  },
+  "legacyHint": "js/shared/quest3_catalog.js: phuc_anh",
+  "hours": "08–22",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 7,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K1",
+        "label": {
+          "vi": "Nhà của Anh Phúc",
+          "en": "Phúc’s home"
+        }
+      }
+    },
+    {
+      "from": 7,
+      "to": 8,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K1",
+        "label": {
+          "vi": "Đường tới tiệm ảnh",
+          "en": "Street to the photo studio"
+        }
+      }
+    },
+    {
+      "from": 8,
+      "to": 22,
+      "activity": "work",
+      "place": {
+        "kind": "work",
+        "zone": "K1",
+        "near": "Nhà hát lớn",
+        "label": {
+          "vi": "Tiệm ảnh nhỏ",
+          "en": "Small photo studio"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 22,
+      "to": 23,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K1",
+        "label": {
+          "vi": "Đường tới tiệm ảnh",
+          "en": "Street to the photo studio"
+        }
+      }
+    },
+    {
+      "from": 23,
+      "to": 24,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K1",
+        "label": {
+          "vi": "Nhà của Anh Phúc",
+          "en": "Phúc’s home"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "anh_pho",
+      "giftKind": "photo",
+      "vi": "ảnh phố in giấy",
+      "en": "printed street photograph"
+    },
+    {
+      "tag": "khan_ong_kinh",
+      "giftKind": "tool",
+      "vi": "khăn lau ống kính",
+      "en": "lens cloth"
+    },
+    {
+      "tag": "so_anh",
+      "giftKind": "book",
+      "vi": "sách ảnh",
+      "en": "photography book"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "giay_bong",
+      "giftKind": "stationery",
+      "vi": "giấy gói ánh kim",
+      "en": "metallic wrapping paper"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n01_linh",
+      "vi": "Quen Linh từ trước",
+      "en": "Has known Linh for years"
+    },
+    {
+      "npc": "n02_chi_thao",
+      "vi": "Chụp ảnh hoa cho Chị Thảo",
+      "en": "Photographs flowers for Thảo"
+    },
+    {
+      "npc": "n08_minh",
+      "vi": "Quen Minh qua việc chụp ảnh",
+      "en": "Knows Minh through photography"
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Tiệm ảnh nghỉ, mở lại lúc 8 giờ.",
+    "en": "Photo studio closed. Back at 8."
+  },
+  "lines": [
+    {
+      "id": "n06_anh_phuc.d01",
+      "vi": "Sáng rồi, em mang máy theo không? Anh chỉ thử một góc.",
+      "en": "Morning! Have you brought a camera? I can show you an angle.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n06_anh_phuc.d02",
+      "vi": "Trưa nay ánh sáng gắt, anh đang tìm một khoảng râm.",
+      "en": "The midday light is harsh. I am looking for some shade.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n06_anh_phuc.d03",
+      "vi": "Chiều xuống rồi, em thử nhìn bóng trên mặt đường xem.",
+      "en": "It is afternoon. Look at the shadows on the street.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n06_anh_phuc.d04",
+      "vi": "Tối nay anh còn ở tiệm, cần xem ảnh cứ ghé nhé.",
+      "en": "I am at the studio tonight. Come by if you need to review photos.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n06_anh_phuc.d05",
+      "vi": "Anh cất máy đây, em mang ảnh về xem thong thả nhé.",
+      "en": "I am packing up. Take the photos home and look at your leisure.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n06_anh_phuc.d06",
+      "vi": "Chào em, nhớ đậy nắp ống kính trước khi đi.",
+      "en": "See you. Remember to cap the lens before you leave.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n06_anh_phuc.d07",
+      "vi": "Sáng sớm mặt trước Nhà hát lớn thoáng hơn lúc có buổi diễn.",
+      "en": "The front of Nhà hát lớn is quieter in the morning than at showtime.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n06_anh_phuc.d08",
+      "vi": "Quán hoa ở gần Nhà hát, muốn chụp hoa cứ hỏi người bán trước.",
+      "en": "Quán hoa is near the theatre. Ask the seller before photographing flowers.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n06_anh_phuc.d09",
+      "vi": "Khi khách ra khỏi Nhà hát, em nhường lối rồi hãy chọn góc máy.",
+      "en": "When visitors leave the theatre, let them pass before choosing an angle.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n06_anh_phuc.d10",
+      "vi": "Đoàn đám cưới đang qua, mình đứng gọn để họ có đường đi.",
+      "en": "A wedding party is passing. Let’s stand aside to give them room.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "dam_cuoi"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n06_anh_phuc.d11",
+      "vi": "Mưa rào rồi, anh cho máy vào túi chống ướt trước.",
+      "en": "A sudden shower! I will put the camera in a waterproof bag first.",
+      "voiceRole": "m_adult",
+      "emotion": "worried",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n06_anh_phuc.d12",
+      "vi": "Chụp người thì hỏi họ đồng ý trước, đừng bất ngờ đưa máy lên.",
+      "en": "Ask people before photographing them. Do not raise the camera unexpectedly.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n06_anh_phuc.d13",
+      "vi": "Em giữ máy chắc rồi thử lấy nét vào vật gần mình.",
+      "en": "Hold the camera steady and try focusing on something nearby.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n06_anh_phuc.d14",
+      "vi": "Ảnh tối quá thì đổi vị trí trước, đừng vội xóa nhé.",
+      "en": "If the photo is too dark, change position before deleting it.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n06_anh_phuc.d15",
+      "vi": "Mưa bám ống kính, anh lau bằng khăn khô cho khỏi mờ.",
+      "en": "Rain is on the lens. I will dry it with a cloth so it stays clear.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n06_anh_phuc.d16",
+      "vi": "Mặt đường ướt phản chiếu đẹp đấy, mình đứng dưới mái xem thôi.",
+      "en": "The wet street reflects nicely. Let’s look from under the awning.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n06_anh_phuc.d17",
+      "vi": "Nắng mạnh thì anh tránh để người mẫu phải nheo mắt.",
+      "en": "In strong sun, I try not to make the subject squint.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n06_anh_phuc.d18",
+      "vi": "Lạnh quá, pin máy để trong túi áo sẽ đỡ bị buốt.",
+      "en": "It is cold. Keeping the camera battery in a pocket helps protect it.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "lanh"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n06_anh_phuc.d19",
+      "vi": "Em vừa xong ca cảng à? Để găng khô rồi hãy cầm máy.",
+      "en": "Finished at the port? Let your gloves dry before handling the camera.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n06_anh_phuc.d20",
+      "vi": "Giao hàng cả buổi chắc mỏi vai, em đặt túi nghỉ chút đã.",
+      "en": "Delivering all day must tire your shoulders. Put the bag down and rest.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n06_anh_phuc.d21",
+      "vi": "Mới làm bếp về thì rửa tay nhé, máy ảnh sợ dầu lắm.",
+      "en": "Back from cooking? Wash your hands; cameras do not like grease.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n06_anh_phuc.d22",
+      "vi": "Chị Thảo chọn hoa còn anh chọn góc, thế là ai cũng bận.",
+      "en": "Thảo picks the flowers and I pick the angle. Keeps us both busy.",
+      "voiceRole": "m_adult",
+      "emotion": "teasing",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n06_anh_phuc.d23",
+      "vi": "Anh hay đứng sau máy, nhường em vào khung trước được không?",
+      "en": "I am usually behind the camera. Would you go into the frame first?",
+      "voiceRole": "m_adult",
+      "emotion": "teasing",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n06_anh_phuc.d24",
+      "vi": "Tấm ảnh hơi lệch nhưng nét mặt tự nhiên, anh thích thế.",
+      "en": "The photo is slightly tilted, but the expression is natural. I like it.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n06_anh_phuc.d25",
+      "vi": "Linh nhắc chuyện đá cầu cũ mãi, anh nghe đến thuộc rồi.",
+      "en": "Linh keeps bringing up my old shuttlecock story. I know it by heart now.",
+      "voiceRole": "m_adult",
+      "emotion": "teasing",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n06_anh_phuc.d26",
+      "vi": "Để anh chờ người đi qua rồi mới bấm, khỏi vướng họ.",
+      "en": "I will wait for that passerby before taking the picture.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n06_anh_phuc.d27",
+      "vi": "Máy cũ vẫn chụp được, miễn em giữ nó sạch và ổn định.",
+      "en": "An old camera still works if you keep it clean and steady.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n06_anh_phuc.d28",
+      "vi": "Tấm phản sáng nhỏ này anh gập lại được, mang đi nhẹ lắm.",
+      "en": "This little reflector folds up and is easy to carry.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n06_anh_phuc.d29",
+      "vi": "Ảnh có đẹp không còn tùy người xem thích điều gì nữa.",
+      "en": "A good photo also depends on what the viewer enjoys.",
+      "voiceRole": "m_adult",
+      "emotion": "calm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n06_anh_phuc.d30",
+      "vi": "Em cứ xem lại ảnh trước, chỗ nào chưa ưng mình thử lại.",
+      "en": "Review the photo first. We can try again if you are unhappy with it.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n06_anh_phuc.r01",
+        "vi": "Anh nhớ em rồi, em từng ghé xem ảnh ở cửa tiệm.",
+        "en": "I remember you. You stopped to look at the photos in the window.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n06_anh_phuc.r02",
+        "vi": "Lần này em muốn chụp cảnh hay chụp người?",
+        "en": "Do you want to photograph a scene or a person this time?",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n06_anh_phuc.r03",
+        "vi": "Góc sáng em chọn hôm trước khá thú vị đấy.",
+        "en": "The light you chose last time was interesting.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      }
+    ],
+    "quen": [
+      {
+        "id": "n06_anh_phuc.r04",
+        "vi": "Quen nhau rồi, cần xem ảnh cứ nhờ anh góp ý nhé.",
+        "en": "We know each other now. Ask me for feedback on your photos.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      },
+      {
+        "id": "n06_anh_phuc.r05",
+        "vi": "Anh bớt cho em một chút khi cần in ảnh ở tiệm.",
+        "en": "I will give you a small discount when you need prints at the studio.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n06_anh_phuc.r06",
+        "vi": "Em giúp anh giữ tấm phản sáng, anh chỉnh lại chân máy.",
+        "en": "Hold the reflector while I adjust the tripod.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      }
+    ],
+    "than": [
+      {
+        "id": "n06_anh_phuc.r07",
+        "vi": "Thân rồi, hôm rảnh mình gặp nhau đi chụp quanh Nhà hát nhé.",
+        "en": "We are close now. Let’s meet for a photo walk around the theatre.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      },
+      {
+        "id": "n06_anh_phuc.r08",
+        "vi": "Anh nhắn em khi chọn được góc chụp có bóng cây đẹp.",
+        "en": "I will message you when I find a good angle with tree shadows.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      },
+      {
+        "id": "n06_anh_phuc.r09",
+        "vi": "Em chọn một tấm anh đã chụp rồi kể anh nghe vì sao thích.",
+        "en": "Pick one of my photos and tell me why you like it.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.8
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n06_anh_phuc.r10",
+        "vi": "Em thành tri kỷ của anh rồi, tấm ảnh này anh dành riêng em.",
+        "en": "You are my kindred spirit now. This photograph is just for you.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      },
+      {
+        "id": "n06_anh_phuc.r11",
+        "vi": "Nếu em mở quán, anh qua phụ chụp ảnh góc quầy.",
+        "en": "If you open a shop, I can help photograph the counter.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n06_anh_phuc.r12",
+        "vi": "Lần sau mình cùng vào ảnh, anh hứa không trốn sau máy nữa.",
+        "en": "Next time let’s both be in the picture. I promise not to hide behind the camera.",
+        "voiceRole": "m_adult",
+        "emotion": "teasing",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n06_anh_phuc.g01",
+        "vi": "Đúng thứ anh cần cho tiệm, cảm ơn em nhiều.",
+        "en": "Just what I need for the studio. Thank you.",
+        "voiceRole": "m_adult",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n06_anh_phuc.g02",
+        "vi": "Em chọn món này tinh thật, anh sẽ giữ cẩn thận.",
+        "en": "That is a thoughtful choice. I will look after it.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n06_anh_phuc.g03",
+        "vi": "Cảm ơn em đã nhớ đến anh, món quà dễ thương quá.",
+        "en": "Thank you for thinking of me. That is a lovely gift.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n06_anh_phuc.g04",
+        "vi": "Anh ít dùng món này, nhưng tấm lòng của em thì anh quý.",
+        "en": "I rarely use this, but I appreciate your kindness.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2410,
+    "estSec": 160.6,
+    "writtenBy": "G13a1"
+  }
+}
