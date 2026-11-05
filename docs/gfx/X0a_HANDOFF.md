@@ -2,6 +2,8 @@
 
 STATUS: PARTIAL: vendor r186.1 và migration đã commit; parity chưa đạt/thiếu views, REL1 và mock A6 còn lỗi, chưa đóng compile-clean đủ tour và diag cuối
 
+X0aFFUFUFU: [bàn giao host mới](X0aFFUFUFU_HANDOFF.md) ghi GPU first-parent/phone noise **NOT RUN** trong hộp và bổ sung kế hoạch phone844×390 ẩn NPC. **Không dùng box T3 screenshots làm aesthetics evidence** vì alias full→lite, 404 body N1/horizon land.png/audio. Sáu góc market/port/thcsnq/thcstp/rap78/bvviettiep chỉ re-aim khi dùng tour làm visual evidence. Checkout hộp thiếu runner/tài liệu X0aFFUFU gốc; các mục lịch sử bên dưới được giữ nguyên.
+
 Điểm bắt đầu: vendor r186.1 và các owner commits trên snapshot hộp 4b71b373fe959889c6d2b0e5e2a3195b19636719. Không sửa protected files. Áp vendor trước, rồi manifest từng owner. Không merge như GO trước khi đóng các mục dưới.
 
 ## Parity còn mở

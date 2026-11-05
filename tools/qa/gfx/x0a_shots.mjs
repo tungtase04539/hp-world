@@ -13,12 +13,17 @@ const ablations=arg('ablations','normal').split(','), seed=+arg('seed','160');
 if(![1,3].includes(tier))throw Error('tier must be 1 or 3');
 if(args.includes('--resume'))throw Error('Fresh boots required: resume cannot establish parity');
 fs.mkdirSync(out,{recursive:true});
-const boot={tree,assetTree,tier,seed,views:[],console:[],pageerrors:[],requests:[],servedAssets:{},started:new Date().toISOString(),protocol:'X0aF-2',note:'SwiftShader: colour/composition only. No noise subtraction. MSAA0; clear weather; fixed wall clock; perfstatic; explicit render before canvas read.'};
+const boot={tree,assetTree,tier,seed,views:[],console:[],pageerrors:[],requests:[],servedAssets:{},started:new Date().toISOString(),protocol:'X0aFFUFUFU-1',note:'SwiftShader diagnostic captures only; no GPU/performance or full-asset aesthetics proof. No noise subtraction. MSAA0; clear weather; fixed wall clock; perfstatic; explicit render before canvas read. Degraded capture capabilities cannot pass parity.'};
 const save=()=>fs.writeFileSync(path.join(out,'boot.json'),JSON.stringify(boot,null,2));
 save();
 const mime={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html','.json':'application/json','.wasm':'application/wasm','.css':'text/css','.glb':'model/gltf-binary','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const server=http.createServer((req,res)=>{
  let rel;try{rel=decodeURIComponent(new URL(req.url,'http://local').pathname);}catch{res.writeHead(400).end();return;}
+ // Always serve the measurement helper from this tool, including for older trees.
+ if(rel==='/__x0a_capture.mjs'){
+  res.writeHead(200,{'Content-Type':'text/javascript','Cache-Control':'no-store'});
+  res.end(fs.readFileSync(new URL('./x0a_capture.mjs',import.meta.url),'utf8'));return;
+ }
  let file=path.resolve(tree,'.'+rel+(rel.endsWith('/')?'index.html':''));
  if(!file.startsWith(tree+path.sep)){res.writeHead(403).end();return;}
  if(/^\/assets(?:_lite)?\//.test(rel)){
@@ -124,6 +129,9 @@ try{
    boot.phase='capture';boot.current.ablation=ablation;save();
    const result=await page.evaluate(async({hour,v,ablation})=>{
     __x0aFrames.pause();const hp=__hp,T=await import('/lib/three.module.js'),r=hp.renderer,sc=hp.scene,camera=hp._aerialCam||hp.camera;
+    const {inspectCaptureTree}=await import('/__x0a_capture.mjs');
+    window.__x0aCaptureMessages??=new Set();
+    const captureSupport=await inspectCaptureTree(hp,{revision:T.REVISION,warn:message=>{if(!__x0aCaptureMessages.has(message)){__x0aCaptureMessages.add(message);console.warn(message);}}});
     const savedNow=performance.now.bind(performance);Object.defineProperty(performance,'now',{configurable:true,value:()=>1000000000});
     try{
      // Converge fog exactly; frozen hour still permits camera-dependent lighting/shadow fitting.
@@ -145,7 +153,7 @@ try{
      const render=()=>{r.shadowMap.needsUpdate=true;if(hp.post.composer){hp.post.scenePass.camera=camera;hp.post.composer.render(0);}else r.render(sc,camera);};
      render();render();
      const png=r.domElement.toDataURL('image/png');
-     const snapshot={hour:hp.dayNight.hours,weather:hp.weather.rendered,exposure:r.toneMappingExposure,tone:r.toneMapping,output:r.outputColorSpace,camera:camera.matrixWorld.toArray(),lights:lights.map(({o})=>({type:o.type,color:o.color.toArray(),intensity:o.intensity})),passes:hp.post.composer?.passes.map(p=>({name:p.constructor.name,enabled:p.enabled})),environment:!!sc.environment,lambertMaterials:energies.size,ao:hp.post.scenePass?.aoEnabled??false,bloom:bloom?{enabled:bloom.enabled,strength:bloom.strength,threshold:bloom.threshold}:null};
+     const snapshot={hour:hp.dayNight.hours,weather:hp.weather.rendered,exposure:r.toneMappingExposure,tone:r.toneMapping,output:r.outputColorSpace,camera:camera.matrixWorld.toArray(),projection:camera.projectionMatrix?.toArray()??null,captureSupport,lights:lights.map(({o})=>({type:o.type,color:o.color.toArray(),intensity:o.intensity})),passes:hp.post.composer?.passes.map(p=>({name:p.constructor.name,enabled:p.enabled})),environment:!!sc.environment,lambertMaterials:energies.size,ao:hp.post.scenePass?.aoEnabled??false,bloom:bloom?{enabled:bloom.enabled,strength:bloom.strength,threshold:bloom.threshold}:null};
      for(const {o,intensity}of lights)o.intensity=intensity;if(ablation==='lambert-env-off')for(const [m,old]of energies){m.onBeforeCompile=old.compile;m.customProgramCacheKey=old.key;m.needsUpdate=true;}
      sc.environment=env;r.toneMapping=tone;r.outputColorSpace=space;r.toneMappingExposure=exposure;if(final)final.enabled=oldFinal;
      return {png,snapshot};

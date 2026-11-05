@@ -2,6 +2,8 @@
 
 Trạng thái phiên X0aF ban đầu (lịch sử): PARTIAL — đã đo và sửa nguyên nhân lệch sáng; đang hoàn tất ma trận96cặp, test toàn bộ cây cuối và kiểm điện thoại/tour. Kết luận lần đo sau merge nằm cuối báo cáo.
 
+Ghi chú X0aFFUFUFU: **không dùng ảnh box T3 trong báo cáo này làm bằng chứng thẩm mỹ**: có alias full→lite và 404 body N1, `assets/horizon/land.png`, audio. Các ảnh chỉ là chẩn đoán lịch sử; không chứng minh cảnh full đủ asset. GPU first-parent r160 và phone noise trên host vẫn **NOT RUN trong lượt hộp X0aFFUFUFU**; xem [báo cáo kiểm khô](X0aFFUFUFU_REPORT.md) và [bàn giao host](gfx/X0aFFUFUFU_HANDOFF.md). Không thay số đo hoặc kết luận lịch sử bên dưới.
+
 ## Đầu vào và giới hạn
 
 Đã đọc `docs/X0a_REPORT.md`, `docs/gfx/X0a_HANDOFF.md`, `CLAUDE.md` và các ghi chú liên quan trong `KNOWLEDGE.md`. Snapshot đầu vào của hộp là `f063d0e` (history làm phẳng), theo đề bài tương ứng rv/X0a / da2f13c5. Cây đầu vào sạch. Không push/deploy; không sửa các vùng cấm ACT/hobby/LM/traffic/device/mapdata hoặc file cấu hình bảo vệ. Giữ API host bàn cờ v1 và ba nhãn Hoạt động.
