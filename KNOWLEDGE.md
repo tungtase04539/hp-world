@@ -2075,6 +2075,10 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     đổi model/làn, khởi động lại daemon) chạy `node C:/Users/Admin/hp-world-work/phaseD/selfcheck.mjs` (~80 s) và chỉ báo "xong" khi in
     "✓ dây chuyền nhất quán". Nó kiểm: WAIT_LOG VPS ↔ laptop, con trỏ chép nhật ký VPS, làn host treo (phiên Codex không ghi > 20 phút),
     12 tiến trình thiết yếu. stallwatch chạy bản `--quick` mỗi 30 phút ⇒ `STALL selfcheck …`.
+23. **Việc "chạy tiếp" (HOSTQ_CONTINUE) rơi MODEL/CODEX ⇒ chạy làn mặc định 9Router đang cạn** (06/11 SPEC_G4c treo 70 phút; selfcheck bắt được).
+    Chặn: advwatch giữ MODEL/CODEX và lấy `.done` MỚI NHẤT của tag; hostq khi `cx_off` chuyển MỌI việc không phải x20 (kể cả không ghi MODEL ⇒
+    gpt-6.1-sol) sang x20. Thêm: x20 trả "Selected model is at capacity" (server_overloaded) ⇒ `oa_codex_retry` chờ 5 phút rồi nối phiên
+    (trước bỏ việc sau 17 phút, rc=1, không STATUS).
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
