@@ -1,0 +1,1230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hp.v2.interim.so/1",
+  "title": "Sổ Hải Phòng interim content",
+  "$defs": {
+    "bilingual": {
+      "type": "object",
+      "properties": {
+        "vi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "vi",
+        "en"
+      ],
+      "additionalProperties": false
+    },
+    "storyBody": {
+      "type": "object",
+      "properties": {
+        "vi": {
+          "type": "string",
+          "minLength": 300,
+          "maxLength": 700
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        }
+      },
+      "required": [
+        "vi",
+        "en"
+      ],
+      "additionalProperties": false
+    },
+    "buildingBody": {
+      "type": "object",
+      "properties": {
+        "vi": {
+          "type": "string",
+          "minLength": 250,
+          "maxLength": 600
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3500
+        }
+      },
+      "required": [
+        "vi",
+        "en"
+      ],
+      "additionalProperties": false
+    },
+    "foodBody": {
+      "type": "object",
+      "properties": {
+        "vi": {
+          "type": "string",
+          "minLength": 120,
+          "maxLength": 400
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2500
+        }
+      },
+      "required": [
+        "vi",
+        "en"
+      ],
+      "additionalProperties": false
+    },
+    "fishBody": {
+      "type": "object",
+      "properties": {
+        "vi": {
+          "type": "string",
+          "minLength": 80,
+          "maxLength": 250
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500
+        }
+      },
+      "required": [
+        "vi",
+        "en"
+      ],
+      "additionalProperties": false
+    },
+    "kiteBody": {
+      "type": "object",
+      "properties": {
+        "vi": {
+          "type": "string",
+          "minLength": 80,
+          "maxLength": 250
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500
+        }
+      },
+      "required": [
+        "vi",
+        "en"
+      ],
+      "additionalProperties": false
+    },
+    "rareBody": {
+      "type": "object",
+      "properties": {
+        "vi": {
+          "type": "string",
+          "minLength": 120,
+          "maxLength": 350
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "vi",
+        "en"
+      ],
+      "additionalProperties": false
+    },
+    "stamp": {
+      "type": "object",
+      "properties": {
+        "vi": {
+          "type": "string",
+          "minLength": 60,
+          "maxLength": 200
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "vi",
+        "en"
+      ],
+      "additionalProperties": false
+    },
+    "shortPair": {
+      "type": "object",
+      "properties": {
+        "vi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "vi",
+        "en"
+      ],
+      "additionalProperties": false
+    },
+    "guide": {
+      "type": "object",
+      "properties": {
+        "vi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "vi",
+        "en"
+      ],
+      "additionalProperties": false
+    },
+    "claim": {
+      "type": "object",
+      "properties": {
+        "vi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 700
+        },
+        "certainty": {
+          "enum": [
+            "well_known",
+            "approx"
+          ]
+        }
+      },
+      "required": [
+        "vi",
+        "certainty"
+      ],
+      "additionalProperties": false
+    },
+    "unlock": {
+      "type": "object",
+      "properties": {
+        "how": {
+          "enum": [
+            "place",
+            "npc_than",
+            "job",
+            "board",
+            "side_story",
+            "event",
+            "buy",
+            "make",
+            "fish",
+            "fly",
+            "so"
+          ]
+        },
+        "near": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "npc": {
+          "type": "string",
+          "pattern": "^n[0-9]{2}_[a-z_]+$"
+        },
+        "job": {
+          "enum": [
+            "boc_xep",
+            "lai_cau",
+            "hoa_tieu",
+            "tho_han",
+            "phu_bep",
+            "banh_da_cua",
+            "nem_cua_be",
+            "banh_mi_que",
+            "tra_da",
+            "ca_phe",
+            "xe_om",
+            "giao_hang",
+            "taxi",
+            "xe_tai_cang",
+            "chup_anh",
+            "huong_dan_vien",
+            "sua_xe",
+            "ban_hang_cho",
+            "ngu_dan_song",
+            "nghe_si"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^s_(n[0-9]{2}_[a-z_]+|tuan_dau_linh)$"
+        },
+        "event": {
+          "enum": [
+            "mua_rao",
+            "tau_vao",
+            "xe_chet_may",
+            "khach_lac",
+            "dam_cuoi",
+            "cho_phien",
+            "ca_ve_ben",
+            "ket_xe",
+            "mat_dien",
+            "le_den_dinh",
+            "chim_song_long",
+            "dem_nhac"
+          ]
+        }
+      },
+      "required": [
+        "how"
+      ],
+      "additionalProperties": false
+    },
+    "line": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^so_cc[0-9]{2}_tell$"
+        },
+        "vi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "voiceRole": {
+          "enum": [
+            "f_teen",
+            "f_young",
+            "f_adult",
+            "f_middle",
+            "f_elder",
+            "m_teen",
+            "m_young",
+            "m_adult",
+            "m_middle",
+            "m_elder"
+          ]
+        },
+        "emotion": {
+          "enum": [
+            "neutral",
+            "warm",
+            "cheerful",
+            "tired",
+            "worried",
+            "proud",
+            "teasing",
+            "sad",
+            "surprised",
+            "firm",
+            "calm"
+          ]
+        },
+        "ctx": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "so"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        "nl_intentional": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "minItems": 0,
+          "maxItems": 1
+        },
+        "estSec": {
+          "type": "number",
+          "minimum": 1
+        },
+        "speaker": {
+          "type": "string",
+          "pattern": "^n[0-9]{2}_[a-z_]+$"
+        }
+      },
+      "required": [
+        "id",
+        "vi",
+        "en",
+        "voiceRole",
+        "emotion",
+        "ctx",
+        "nl_intentional",
+        "estSec",
+        "speaker"
+      ],
+      "additionalProperties": false
+    },
+    "chuyenEntry": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^cc[0-9]{2}$"
+        },
+        "title": {
+          "$ref": "#/$defs/bilingual"
+        },
+        "body": {
+          "$ref": "#/$defs/storyBody"
+        },
+        "zone": {
+          "enum": [
+            null,
+            "K1",
+            "K2",
+            "K3",
+            "K4",
+            "K5",
+            "K6",
+            "K7",
+            "K8"
+          ]
+        },
+        "unlock": {
+          "$ref": "#/$defs/unlock"
+        },
+        "kind": {
+          "enum": [
+            "su",
+            "ke"
+          ]
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/claim"
+          },
+          "minItems": 0,
+          "maxItems": 1000
+        },
+        "fiction": {
+          "type": "boolean",
+          "const": true,
+          "description": "Chuyện do dự án tưởng tượng; UI/G0 dùng cờ này để hiện một chú thích chung cho các mục ke."
+        },
+        "teller": {
+          "type": "string",
+          "pattern": "^n[0-9]{2}_[a-z_]+$"
+        },
+        "tellLine": {
+          "$ref": "#/$defs/line"
+        },
+        "guideFact": {
+          "$ref": "#/$defs/guide"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "body",
+        "zone",
+        "unlock",
+        "kind",
+        "facts",
+        "guideFact"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "ke"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "fiction",
+          "teller",
+          "tellLine"
+        ],
+        "properties": {
+          "facts": {
+            "maxItems": 0
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "fiction": false,
+          "facts": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    "congEntry": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^ct[0-9]{2}$"
+        },
+        "title": {
+          "$ref": "#/$defs/bilingual"
+        },
+        "body": {
+          "$ref": "#/$defs/buildingBody"
+        },
+        "zone": {
+          "enum": [
+            null,
+            "K1",
+            "K2",
+            "K3",
+            "K4",
+            "K5",
+            "K6",
+            "K7",
+            "K8"
+          ]
+        },
+        "unlock": {
+          "$ref": "#/$defs/unlock"
+        },
+        "near": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/claim"
+          },
+          "minItems": 1,
+          "maxItems": 1000
+        },
+        "decor": {
+          "$ref": "#/$defs/bilingual"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "body",
+        "zone",
+        "unlock",
+        "near",
+        "facts",
+        "decor"
+      ],
+      "additionalProperties": false
+    },
+    "foodEntry": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^mon[0-9]{2}$"
+        },
+        "title": {
+          "$ref": "#/$defs/bilingual"
+        },
+        "body": {
+          "$ref": "#/$defs/foodBody"
+        },
+        "zone": {
+          "enum": [
+            null,
+            "K1",
+            "K2",
+            "K3",
+            "K4",
+            "K5",
+            "K6",
+            "K7",
+            "K8"
+          ]
+        },
+        "unlock": {
+          "$ref": "#/$defs/unlock"
+        },
+        "name": {
+          "$ref": "#/$defs/bilingual"
+        },
+        "seller": {
+          "enum": [
+            null,
+            "n01_linh",
+            "n02_chi_thao",
+            "n03_bac_truc",
+            "n04_chi_mai",
+            "n05_co_ba",
+            "n06_anh_phuc",
+            "n07_bac_toan",
+            "n08_minh",
+            "n09_co_nu",
+            "n10_bac_tu",
+            "n11_bac_nghiem",
+            "n12_chi_hong",
+            "n13_anh_quang",
+            "n14_co_dieu",
+            "n15_ong_son",
+            "n16_hieu",
+            "n17_chi_lan",
+            "n18_chu_tam",
+            "n19_vy",
+            "n20_ba_quynh",
+            "n21_chi_yen",
+            "n22_chu_loc",
+            "n23_co_thoa",
+            "n24_co_ngan",
+            "n25_bao",
+            "n26_di_hanh",
+            "n27_chu_dung",
+            "n28_chi_nga",
+            "n29_ong_mui",
+            "n30_thu",
+            "n31_bac_hai",
+            "n32_anh_cuong",
+            "n33_co_hoa",
+            "n34_tien",
+            "n35_ba_lieu",
+            "n36_chu_phong",
+            "n37_ong_khai",
+            "n38_ngoc",
+            "n39_chu_tho",
+            "n40_ba_nam",
+            "n41_co_man",
+            "n42_anh_hien",
+            "n43_chi_binh",
+            "n44_chu_lam",
+            "n45_anh_dat",
+            "n46_chi_hue",
+            "n47_kien",
+            "n48_co_oanh",
+            "n49_ong_luan",
+            "n50_xuan",
+            "n51_chu_thang",
+            "n52_bac_bay",
+            "n53_anh_manh",
+            "n54_chi_trang",
+            "n55_anh_vinh",
+            "n56_chi_duyen",
+            "n57_tung",
+            "n58_co_bich",
+            "n59_ong_long",
+            "n60_sang",
+            "n61_co_kim",
+            "n62_ong_nam_dinh",
+            "n63_ha",
+            "n64_bac_bang",
+            "n65_my",
+            "n66_anh_quoc",
+            "n67_chi_tra",
+            "n68_hung",
+            "n69_ba_sen",
+            "n70_cu_thinh",
+            "n71_chi_phuong",
+            "n72_hoang",
+            "n73_ong_trung",
+            "n74_hau",
+            "n75_co_dao",
+            "n76_khang",
+            "n77_chi_loan",
+            "n78_tri",
+            "n79_ong_bon",
+            "n80_khoa"
+          ]
+        },
+        "teacher": {
+          "type": "string",
+          "pattern": "^n[0-9]{2}_[a-z_]+$"
+        },
+        "mealTime": {
+          "enum": [
+            "sang",
+            "trua",
+            "chieu",
+            "toi",
+            "any"
+          ]
+        },
+        "jobLink": {
+          "enum": [
+            "phu_bep",
+            "banh_da_cua",
+            "nem_cua_be",
+            "banh_mi_que",
+            "tra_da",
+            "ca_phe"
+          ]
+        },
+        "find": {
+          "$ref": "#/$defs/stamp"
+        },
+        "taste": {
+          "$ref": "#/$defs/stamp"
+        },
+        "learn": {
+          "$ref": "#/$defs/stamp"
+        },
+        "ingredients": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/bilingual"
+          },
+          "minItems": 3,
+          "maxItems": 8
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/bilingual"
+          },
+          "minItems": 3,
+          "maxItems": 6
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "body",
+        "zone",
+        "unlock",
+        "name",
+        "seller",
+        "teacher",
+        "mealTime",
+        "find",
+        "taste",
+        "learn",
+        "ingredients",
+        "steps"
+      ],
+      "additionalProperties": false
+    },
+    "fishEntry": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^ca[0-9]{2}$"
+        },
+        "title": {
+          "$ref": "#/$defs/bilingual"
+        },
+        "body": {
+          "$ref": "#/$defs/fishBody"
+        },
+        "zone": {
+          "enum": [
+            null,
+            "K1",
+            "K2",
+            "K3",
+            "K4",
+            "K5",
+            "K6",
+            "K7",
+            "K8"
+          ]
+        },
+        "unlock": {
+          "$ref": "#/$defs/unlock"
+        },
+        "name": {
+          "$ref": "#/$defs/bilingual"
+        },
+        "legacy": {
+          "enum": [
+            null,
+            "fish_ca_doi",
+            "fish_ca_ro_phi",
+            "fish_ca_chep",
+            "fish_ca_bong"
+          ]
+        },
+        "rare": {
+          "type": "boolean"
+        },
+        "water": {
+          "enum": [
+            "song_tam_bac",
+            "song_cam",
+            "cua_song",
+            "ho"
+          ]
+        },
+        "bestPeriods": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "sang_som",
+              "sang",
+              "trua",
+              "chieu",
+              "toi",
+              "dem"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 6
+        },
+        "bestWeather": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "nang",
+              "nong",
+              "mua",
+              "lanh",
+              "gio",
+              "suong_mu"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 6
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "body",
+        "zone",
+        "unlock",
+        "name",
+        "legacy",
+        "rare",
+        "water",
+        "bestPeriods",
+        "bestWeather"
+      ],
+      "additionalProperties": false
+    },
+    "kiteEntry": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(dk|dt)[0-9]{2}$"
+        },
+        "title": {
+          "$ref": "#/$defs/bilingual"
+        },
+        "body": {
+          "$ref": "#/$defs/kiteBody"
+        },
+        "zone": {
+          "enum": [
+            null,
+            "K1",
+            "K2",
+            "K3",
+            "K4",
+            "K5",
+            "K6",
+            "K7",
+            "K8"
+          ]
+        },
+        "unlock": {
+          "$ref": "#/$defs/unlock"
+        },
+        "kind": {
+          "enum": [
+            "model",
+            "feat"
+          ]
+        },
+        "legacy": {
+          "enum": [
+            null,
+            "life2_kite_song",
+            "life2_kite_phuong",
+            "life2_kite_sao"
+          ]
+        },
+        "name": {
+          "$ref": "#/$defs/bilingual"
+        },
+        "condition": {
+          "$ref": "#/$defs/bilingual"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "body",
+        "zone",
+        "unlock",
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "rareEntry": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^r[0-9]{2}_[a-z_]+$"
+        },
+        "title": {
+          "$ref": "#/$defs/bilingual"
+        },
+        "body": {
+          "$ref": "#/$defs/rareBody"
+        },
+        "zone": {
+          "enum": [
+            null,
+            "K1",
+            "K2",
+            "K3",
+            "K4",
+            "K5",
+            "K6",
+            "K7",
+            "K8"
+          ]
+        },
+        "unlock": {
+          "$ref": "#/$defs/unlock"
+        },
+        "name": {
+          "$ref": "#/$defs/bilingual"
+        },
+        "npc": {
+          "type": "string",
+          "pattern": "^n[0-9]{2}_[a-z_]+$"
+        },
+        "display": {
+          "$ref": "#/$defs/shortPair"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "body",
+        "zone",
+        "unlock",
+        "name",
+        "npc",
+        "display"
+      ],
+      "additionalProperties": false
+    },
+    "chuyen_cu": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "hp.v2.interim.so/1"
+        },
+        "page": {
+          "const": "chuyen_cu"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/chuyenEntry"
+          },
+          "minItems": 60,
+          "maxItems": 60
+        },
+        "meta": {
+          "type": "object",
+          "properties": {
+            "count": {
+              "const": 60
+            },
+            "viChars": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "writtenBy": {
+              "const": "G13d"
+            }
+          },
+          "required": [
+            "count",
+            "viChars",
+            "writtenBy"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "format",
+        "page",
+        "entries",
+        "meta"
+      ],
+      "additionalProperties": false
+    },
+    "cong_trinh": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "hp.v2.interim.so/1"
+        },
+        "page": {
+          "const": "cong_trinh"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/congEntry"
+          },
+          "minItems": 40,
+          "maxItems": 40
+        },
+        "meta": {
+          "type": "object",
+          "properties": {
+            "count": {
+              "const": 40
+            },
+            "viChars": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "writtenBy": {
+              "const": "G13d"
+            }
+          },
+          "required": [
+            "count",
+            "viChars",
+            "writtenBy"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "format",
+        "page",
+        "entries",
+        "meta"
+      ],
+      "additionalProperties": false
+    },
+    "am_thuc": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "hp.v2.interim.so/1"
+        },
+        "page": {
+          "const": "am_thuc"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/foodEntry"
+          },
+          "minItems": 30,
+          "maxItems": 30
+        },
+        "meta": {
+          "type": "object",
+          "properties": {
+            "count": {
+              "const": 30
+            },
+            "viChars": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "writtenBy": {
+              "const": "G13d"
+            }
+          },
+          "required": [
+            "count",
+            "viChars",
+            "writtenBy"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "format",
+        "page",
+        "entries",
+        "meta"
+      ],
+      "additionalProperties": false
+    },
+    "ca": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "hp.v2.interim.so/1"
+        },
+        "page": {
+          "const": "ca"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fishEntry"
+          },
+          "minItems": 16,
+          "maxItems": 16
+        },
+        "meta": {
+          "type": "object",
+          "properties": {
+            "count": {
+              "const": 16
+            },
+            "viChars": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "writtenBy": {
+              "const": "G13d"
+            }
+          },
+          "required": [
+            "count",
+            "viChars",
+            "writtenBy"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "format",
+        "page",
+        "entries",
+        "meta"
+      ],
+      "additionalProperties": false
+    },
+    "dieu": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "hp.v2.interim.so/1"
+        },
+        "page": {
+          "const": "dieu"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/kiteEntry"
+          },
+          "minItems": 18,
+          "maxItems": 18
+        },
+        "meta": {
+          "type": "object",
+          "properties": {
+            "count": {
+              "const": 18
+            },
+            "viChars": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "writtenBy": {
+              "const": "G13d"
+            }
+          },
+          "required": [
+            "count",
+            "viChars",
+            "writtenBy"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "format",
+        "page",
+        "entries",
+        "meta"
+      ],
+      "additionalProperties": false
+    },
+    "do_hiem": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "hp.v2.interim.so/1"
+        },
+        "page": {
+          "const": "do_hiem"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rareEntry"
+          },
+          "minItems": 30,
+          "maxItems": 30
+        },
+        "meta": {
+          "type": "object",
+          "properties": {
+            "count": {
+              "const": 30
+            },
+            "viChars": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "writtenBy": {
+              "const": "G13d"
+            }
+          },
+          "required": [
+            "count",
+            "viChars",
+            "writtenBy"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "format",
+        "page",
+        "entries",
+        "meta"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

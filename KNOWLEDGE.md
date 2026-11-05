@@ -11082,3 +11082,18 @@ CITYX dùng lưới 450 m; cờ URL `cityx=1` mới bật. `js/cityx_policy.js` 
 - Truyện dùng ID `s_<npc_id>`, cảnh và câu lần lượt `<story>.s1` và `<scene>.l01`; việc dùng `vp_K1_01` và câu `.o1`, `.p1`, `.d1`. ID NPC, khu, nghề, sự kiện và vật phẩm phải theo bảng G13 chung, không tự đặt thêm.
 - Mỗi câu có `id`, `vi`, `en`, `voiceRole`, `emotion`, `ctx`, `nl_intentional`, `estSec`, `speaker`; `estSec = Math.max(1, Math.round([...vi].length / 15 * 10) / 10)`. Giữ phụ đề ngắn, giọng đúng người nói, không thương hiệu hay nội dung sao chép.
 - Sau mọi sửa nội dung, sinh lại `_voice_G13c.json` trong từng thư mục bằng công cụ ngoài repo; mỗi câu giọng xuất đúng một lần, cùng tệp nguồn và metadata, không ghi thêm mã sinh vào repo.
+## G13d (2026-11-05)
+
+- Sổ Hải Phòng dùng định dạng tạm `hp.v2.interim.so/1`: sáu trang ở `content/v2/so/`; schema draft 2020-12 ở `content/v2/so/_schema.json`, kiểm thử Node ở `tests/v2/content_so.test.mjs`. G0/G16 cần chuyển đổi, không coi đây là hợp đồng cuối.
+- Nội dung: 60 chuyện cũ (12 sử, 48 hư cấu), 40 công trình, 30 món, 16 cá, 8 mẫu diều, 10 thành tích bay, 30 đồ hiếm; giữ nguyên id, tên, liên kết NPC và enum đã chốt trong đặc tả G13. Cá chỉ thuộc sông, hồ, cửa sông; không mở câu biển.
+- `content/v2/so/_voice_G13d.json` xuất đúng một bản ghi cho mỗi `tellLine` cùng tệp, người nói, giọng, cảm xúc, hai phụ đề và metadata. Kịch bản sinh ngoài repo tại `jobs-out/G13d/tools/generate.mjs`; sau mỗi sửa nội dung phải xuất lại và chạy test đối chiếu, hoặc dùng công cụ tương đương.
+- Thoại dùng line object chung, `speaker` là NPC trong bảng, `ctx.kind` là `so`, `vi` tối đa 120 ký tự Unicode, `en` tối đa 160; không placeholder/markup, `nl_intentional` ghi đúng từ cố ý hoặc mảng rỗng. Tính `estSec = Math.max(1, Math.round([...vi].length / 15 * 10) / 10)`; không đổi ID khi biên tập.
+- Bản địa hoá tự viết, giữ địa danh thật, không thương hiệu/lời bài hát, không giá tiền hay XP; chuyện `ke` là hư cấu có người kể, `su` và công trình có danh sách sự kiện khái quát. `viChars` là tổng độ dài Unicode của mọi giá trị có khóa `vi` trong `entries`.
+
+## G13dF
+
+- Vòng sửa chữ cuối: biên tập VI/EN cho 176/194 body, bỏ câu kết mẫu; tổng 79.858 ký tự VI. Tách câu theo `. ! ? …`, chuẩn NFC/hoa-thường/khoảng trắng: VI không còn câu lặp, EN chỉ một câu sự kiện lặp 2 lần.
+- Giữ cờ `fiction: true` hiện có cho 48 chuyện `ke`; bỏ disclaimer khỏi body hai ngôn ngữ. `_schema.json` giải thích hư cấu tại một chỗ và ràng buộc `ke` phải có cờ/người kể/thoại, facts rỗng; `su` có facts và không có cờ. G0/UI đọc cờ để hiện chú thích chung, chưa sửa converter/UI.
+- Giữ mọi trường entry ngoài body: 76 facts/certainty, ID/khu/liên kết/legacy/cá hiếm và 48 tellLine. Voice export nguyên byte, 159,7 giây. Test thêm trần câu lặp 2 lần, cấm câu kết mẫu, kiểm schema hư cấu, ngưỡng 60–80k VI và sàn thoại; `node --test tests/v2/*.test.mjs` đạt 10/10. Báo cáo: `jobs-out/G13dF/G13dF_REPORT.md`, bằng chứng `/work/evidence/G13dF/`.
+
+- Việc cho G0/converter: mọi mục `ke` có `fiction:true` phải hiện MỘT chú thích cố định "chuyện kể, không phải sự thật lịch sử" (đầu trang chuyện cũ hoặc trên từng mục); hiện chưa có mã UI nào đọc cờ này.

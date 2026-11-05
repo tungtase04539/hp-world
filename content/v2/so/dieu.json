@@ -1,0 +1,379 @@
+{
+  "format": "hp.v2.interim.so/1",
+  "page": "dieu",
+  "entries": [
+    {
+      "id": "dk01",
+      "title": {
+        "vi": "Cánh én đón gió",
+        "en": "A swallow wing meets the wind"
+      },
+      "body": {
+        "vi": "Dáng diều gợi đôi cánh én dang rộng, thân sẫm có mảng sáng. Hai dải đuôi nối theo đường bay, nhẹ nhàng kéo mắt lên khoảng trời thoáng.",
+        "en": "The kite suggests a swallow with outstretched wings, a dark body and a light patch. Two tails follow its path and draw the eye into the open sky."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "make"
+      },
+      "kind": "model",
+      "legacy": "life2_kite_song",
+      "name": {
+        "vi": "Diều cánh én",
+        "en": "Swallow kite"
+      }
+    },
+    {
+      "id": "dk02",
+      "title": {
+        "vi": "Sắc phượng trên cao",
+        "en": "Flamboyant colors aloft"
+      },
+      "body": {
+        "vi": "Mảng đỏ, xanh và vàng chia trên mặt diều phượng. Dáng hình cân đối có đuôi dài, làm người đứng dưới dễ theo dõi hướng gió đổi.",
+        "en": "Red, green and yellow divide the face of the flamboyant kite. Its balanced shape and long tail make changes in wind direction easy to follow from below."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "buy"
+      },
+      "kind": "model",
+      "legacy": "life2_kite_phuong",
+      "name": {
+        "vi": "Diều phượng",
+        "en": "Flamboyant kite"
+      }
+    },
+    {
+      "id": "dk03",
+      "title": {
+        "vi": "Ngôi sao màu nắng",
+        "en": "A sun-colored star"
+      },
+      "body": {
+        "vi": "Mặt diều hình sao có màu vàng và điểm đỏ, phẳng chứ không gắn sáo. Dải đuôi theo sau làm dáng sao nổi bật giữa nền trời.",
+        "en": "The flat star-shaped kite is yellow with red accents and has no flute. Its trailing tail sets the star apart against the sky."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "make"
+      },
+      "kind": "model",
+      "legacy": "life2_kite_sao",
+      "name": {
+        "vi": "Diều sao cảng",
+        "en": "Harbor star kite"
+      }
+    },
+    {
+      "id": "dk04",
+      "title": {
+        "vi": "Nếp giấy dòng sông",
+        "en": "River folds"
+      },
+      "body": {
+        "vi": "Những dải xanh nhạt uốn qua mặt giấy như dòng nước. Khung tre gọn và hai góc cánh cong tạo cho mẫu này dáng mềm khi nghiêng.",
+        "en": "Pale blue strips bend across the paper like flowing water. A compact split-cane frame and curved wing tips give this kite a soft profile as it tilts."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "buy"
+      },
+      "kind": "model",
+      "legacy": null,
+      "name": {
+        "vi": "Diều nếp sông",
+        "en": "River-fold kite"
+      }
+    },
+    {
+      "id": "dk05",
+      "title": {
+        "vi": "Một vệt hoa đỏ",
+        "en": "A streak of red blossom"
+      },
+      "body": {
+        "vi": "Mặt diều đỏ đất, điểm vài cánh hoa nhỏ vẽ tay. Đuôi vải mảnh buộc gọn vào khung để màu đỏ không bị che khuất khi bay.",
+        "en": "The kite has an earth-red face dotted with small hand-painted petals. A narrow cloth tail is tied neatly to the frame so the red remains visible in flight."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "make"
+      },
+      "kind": "model",
+      "legacy": null,
+      "name": {
+        "vi": "Diều cánh hoa",
+        "en": "Blossom kite"
+      }
+    },
+    {
+      "id": "dk06",
+      "title": {
+        "vi": "Chiếc lá nghiêng",
+        "en": "The tilted leaf"
+      },
+      "body": {
+        "vi": "Khung tre tạo hình chiếc lá rộng, đường gân vẽ bằng nét nâu. Khi gặp gió, phần chóp khẽ chao như lá còn mắc trên cành.",
+        "en": "Split cane shapes a broad leaf, with brown lines for its veins. In the wind, the tip sways like a leaf still caught on a branch."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "buy"
+      },
+      "kind": "model",
+      "legacy": null,
+      "name": {
+        "vi": "Diều lá bàng",
+        "en": "Sea almond leaf kite"
+      }
+    },
+    {
+      "id": "dk07",
+      "title": {
+        "vi": "Dải mây mỏng",
+        "en": "A thin band of cloud"
+      },
+      "body": {
+        "vi": "Mẫu diều dài theo chiều ngang, mặt giấy màu kem có nét xanh nhạt. Đôi đuôi ngắn giúp người thả nhận ra lúc diều lệch sang một bên.",
+        "en": "This wide kite has cream paper crossed by pale blue lines. Its short paired tails help the flyer notice when it tilts to one side."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "make"
+      },
+      "kind": "model",
+      "legacy": null,
+      "name": {
+        "vi": "Diều mây ngang",
+        "en": "Crosswise cloud kite"
+      }
+    },
+    {
+      "id": "dk08",
+      "title": {
+        "vi": "Khoang giấy nhỏ",
+        "en": "A little paper boat"
+      },
+      "body": {
+        "vi": "Những nếp gấp vẽ trên mặt diều gợi một chiếc thuyền giấy. Khung viền chắc và dải đuôi xanh khiến con thuyền như trôi giữa không trung.",
+        "en": "Fold lines drawn across the kite suggest a paper boat. A firm frame and a blue tail make the boat seem to drift through the air."
+      },
+      "zone": "K7",
+      "unlock": {
+        "how": "buy"
+      },
+      "kind": "model",
+      "legacy": null,
+      "name": {
+        "vi": "Diều thuyền giấy",
+        "en": "Paper boat kite"
+      }
+    },
+    {
+      "id": "dt01",
+      "title": {
+        "vi": "Đón được luồng gió",
+        "en": "Catching the breeze"
+      },
+      "body": {
+        "vi": "Bàn tay cảm được lực dây đổi từ chùng sang căng. Cánh diều tìm được gió rồi giữ dáng phía trên khoảng sân trống.",
+        "en": "The hand feels the line change from slack to taut. The kite finds the wind and settles above the open ground."
+      },
+      "zone": null,
+      "unlock": {
+        "how": "fly"
+      },
+      "kind": "feat",
+      "condition": {
+        "vi": "Đưa diều lên ổn định trong khoảng trời thoáng.",
+        "en": "Bring a kite into steady flight in an open space."
+      }
+    },
+    {
+      "id": "dt02",
+      "title": {
+        "vi": "Nét bay êm",
+        "en": "A smooth flight"
+      },
+      "body": {
+        "vi": "Cánh vừa nghiêng, đừng vội giật dây. Nhìn chỗ dây đang căng rồi điều chỉnh từ tốn, đợi cánh trở lại đường bay. Bàn tay yên hơn thì mắt cũng theo được mép diều đang chao.",
+        "en": "When a wing tips, resist a sudden tug. Watch the taut line and adjust gently until the kite returns to its path. A steadier hand lets your eyes follow the swaying edge."
+      },
+      "zone": null,
+      "unlock": {
+        "how": "fly"
+      },
+      "kind": "feat",
+      "condition": {
+        "vi": "Giữ diều bay êm khi hướng gió thay đổi.",
+        "en": "Keep a kite flying smoothly as the wind shifts."
+      }
+    },
+    {
+      "id": "dt03",
+      "title": {
+        "vi": "Lượn mà không vội",
+        "en": "An unhurried turn"
+      },
+      "body": {
+        "vi": "Dải đuôi vẽ một đường cong thoáng qua nền trời. Lực tay đều giúp đường lượn trông tự nhiên thay vì bị giật gấp.",
+        "en": "The tail traces a brief curve across the sky. Even pressure on the line makes the turn look natural rather than jerky."
+      },
+      "zone": null,
+      "unlock": {
+        "how": "fly"
+      },
+      "kind": "feat",
+      "condition": {
+        "vi": "Điều khiển diều đổi hướng mềm mại.",
+        "en": "Guide a kite through a gentle change of direction."
+      }
+    },
+    {
+      "id": "dt04",
+      "title": {
+        "vi": "Lắng nghe dây",
+        "en": "Listening to the line"
+      },
+      "body": {
+        "vi": "Sợi dây rung nhè nhẹ trong tay báo cánh đang chao. Bạn thử nhả hoặc thu từ tốn cho hợp gió, mắt vẫn giữ trên cánh. Khi nhịp rung đổi, bàn tay nhận ra trước cả lúc nhìn dải đuôi.",
+        "en": "A faint vibration in the line tells your hand the kite is swaying. Ease or take in line gently with the wind while watching the wing. Your hand may feel the change before you check the tail."
+      },
+      "zone": null,
+      "unlock": {
+        "how": "fly"
+      },
+      "kind": "feat",
+      "condition": {
+        "vi": "Đưa diều trở lại thế cân bằng sau khi chao.",
+        "en": "Recover a kite into balanced flight after it wobbles."
+      }
+    },
+    {
+      "id": "dt05",
+      "title": {
+        "vi": "Bay cùng bạn",
+        "en": "Flying with a friend"
+      },
+      "body": {
+        "vi": "Hai đường bay cùng chia bầu trời nhưng không cần chạm nhau. Người chơi chú ý khoảng cách dây và nhường nhau chỗ đứng thoáng.",
+        "en": "Two flight paths share the sky without needing to meet. The flyers mind the distance between lines and give each other room on the ground."
+      },
+      "zone": null,
+      "unlock": {
+        "how": "fly"
+      },
+      "kind": "feat",
+      "condition": {
+        "vi": "Bay cạnh diều khác mà giữ khoảng cách an toàn.",
+        "en": "Fly beside another kite while keeping a safe distance."
+      }
+    },
+    {
+      "id": "dt06",
+      "title": {
+        "vi": "Gió chiều dịu",
+        "en": "A gentle afternoon wind"
+      },
+      "body": {
+        "vi": "Gió chiều dịu, cánh diều chỉ nhích chậm. Cứ giữ tay mềm và chờ luồng gió, đừng thúc bằng một cú kéo gấp. Nhìn dải đuôi động nhẹ rồi tới mép cánh, bạn sẽ thấy lúc nên điều chỉnh dây.",
+        "en": "In a gentle afternoon breeze, the kite moves slowly. Keep a soft hand and wait rather than pulling sharply. Watch the tail stir and then the wing edge to judge a line adjustment."
+      },
+      "zone": null,
+      "unlock": {
+        "how": "fly"
+      },
+      "kind": "feat",
+      "condition": {
+        "vi": "Giữ diều trên gió nhẹ một cách đều đặn.",
+        "en": "Keep a kite flying evenly in a light breeze."
+      }
+    },
+    {
+      "id": "dt07",
+      "title": {
+        "vi": "Đường đuôi thẳng",
+        "en": "A straight trail"
+      },
+      "body": {
+        "vi": "Dải đuôi thẳng cho thấy chiếc diều đang tìm được thế cân bằng. Trước lúc thả, dành chút thời gian gỡ các nếp vướng trên vải.",
+        "en": "A straight tail shows that the kite has found its balance. Before launch, take a moment to smooth out any tangles in the cloth."
+      },
+      "zone": null,
+      "unlock": {
+        "how": "fly"
+      },
+      "kind": "feat",
+      "condition": {
+        "vi": "Bay với đuôi diều ổn định, không xoắn.",
+        "en": "Fly with the kite tail steady and untangled."
+      }
+    },
+    {
+      "id": "dt08",
+      "title": {
+        "vi": "Đổi dáng trên trời",
+        "en": "Different shapes in the sky"
+      },
+      "body": {
+        "vi": "Đổi sang khung khác, bạn thử nhìn cánh rộng trước rồi dải đuôi dài phía sau. Cùng một khoảng trời mà dáng nghiêng đã khác. Cầm dây từ tốn để mắt theo kịp đường cong mới ấy.",
+        "en": "With a different frame, watch the broad wing and then the long tail. Its tilt changes even in the same patch of sky. Handle the line gently while your eyes learn the new curve."
+      },
+      "zone": null,
+      "unlock": {
+        "how": "fly"
+      },
+      "kind": "feat",
+      "condition": {
+        "vi": "Thử bay nhiều kiểu diều ở nơi phù hợp.",
+        "en": "Try flying different kite designs in a suitable open place."
+      }
+    },
+    {
+      "id": "dt09",
+      "title": {
+        "vi": "Thu dây gọn ghẽ",
+        "en": "Bringing the line home"
+      },
+      "body": {
+        "vi": "Hạ diều nhẹ xuống khoảng trống rồi mới cuộn dây từng vòng. Gặp chỗ xoắn thì gỡ ngay, đừng cuốn chồng lên. Lúc cất, đầu dây nằm gọn cạnh cuộn, lần sau cầm lên không phải tìm mãi.",
+        "en": "Land the kite gently in an open space, then wind the line in loops. Untwist any snags before winding over them. Leave the end beside the coil so it is easy to find next time."
+      },
+      "zone": null,
+      "unlock": {
+        "how": "fly"
+      },
+      "kind": "feat",
+      "condition": {
+        "vi": "Hạ diều có kiểm soát và cuốn dây gọn.",
+        "en": "Land the kite under control and wind the line neatly."
+      }
+    },
+    {
+      "id": "dt10",
+      "title": {
+        "vi": "Chọn khoảng trời thoáng",
+        "en": "Choosing open sky"
+      },
+      "body": {
+        "vi": "Trước khi thả, nhìn khoảng trống trước sau, tránh xa đường xe và dây điện. Đặt cuộn dây gọn, quay lại xem còn vướng chân ai không. Chỗ đứng đã thoáng rồi mới đưa cánh lên đón gió.",
+        "en": "Before launch, check the space around you, well away from roads and power lines. Set the spool neatly and look for anyone it might obstruct. Raise the kite only when your standing space is clear."
+      },
+      "zone": null,
+      "unlock": {
+        "how": "fly"
+      },
+      "kind": "feat",
+      "condition": {
+        "vi": "Thả diều xa đường xe chạy và đường điện.",
+        "en": "Fly a kite away from traffic and power lines."
+      }
+    }
+  ],
+  "meta": {
+    "count": 18,
+    "viChars": 3314,
+    "writtenBy": "G13d"
+  }
+}
