@@ -460,7 +460,9 @@ async function loadAnticheatAccount(id) {
   } catch (e) { clear(box, h('p', { class: 'muted' }, 'Không tải được.')); fail(e); }
 }
 function drawAnticheatMap(plot, points = []) {
-  const g = plot.getContext('2d'), width = plot.width, height = plot.height;
+  const dpr = window.devicePixelRatio || 1, width = Math.max(320, plot.clientWidth || 900), height = Math.round(width * 500 / 900);
+  plot.width = Math.round(width * dpr); plot.height = Math.round(height * dpr);
+  const g = plot.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const valid = points.filter(p => Number.isFinite(p.x) && Number.isFinite(p.z));
   let minX = -1600, maxX = 1600, minZ = -1600, maxZ = 1600;
   if (valid.length) { minX = Math.min(...valid.map(p => p.x)); maxX = Math.max(...valid.map(p => p.x)); minZ = Math.min(...valid.map(p => p.z)); maxZ = Math.max(...valid.map(p => p.z)); }
@@ -474,7 +476,7 @@ function drawAnticheatMap(plot, points = []) {
   for (let i = 0; i < valid.length; i++) { const a = valid[i - 1], p = valid[i], pixel = xy(p); if (!a || p.at - a.at > 10000 || p.zone !== a.zone || p.epoch !== a.epoch) g.moveTo(...pixel); else g.lineTo(...pixel); }
   g.stroke();
   for (const [p, color] of [[valid[0], '#48de99'], [valid.at(-1), '#ffbc64']]) if (p) { g.fillStyle = color; g.beginPath(); g.arc(...xy(p), 5, 0, Math.PI * 2); g.fill(); }
-  g.fillStyle = '#ffffff'; g.font = '14px sans-serif'; g.fillText(`Bắc ↑ · ${Math.round(width / scale)} m ngang`, 12, 22);
+  g.fillStyle = '#ffffff'; g.font = '13px sans-serif'; g.fillText(`Bắc ↑ · ${Math.round(width / scale)} m ngang`, 12, 22);
 }
 $('#anticheatRefresh').addEventListener('click', () => loaders.anticheat());
 $('#playerSearch').addEventListener('submit', (e) => { e.preventDefault(); searchPlayers(); });
