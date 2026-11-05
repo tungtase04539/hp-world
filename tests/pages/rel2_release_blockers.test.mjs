@@ -232,3 +232,10 @@ test('REL2 R7 guard: an exact include cannot ship a file under tests/', t => {
   const f = qaFixture(t); f.commit();
   assert.ok(f.plan().errors.some(e => /tests\/probe\.mjs: khớp include nhưng bị CẤM/.test(e)), 'R7: tests/ remains forbidden even without a reference');
 });
+
+test('REL2: fishing map pins built by concatenation in js/life2.js are in the release plan', () => {
+  assert.ok(read('js/life2.js').includes("'assets/uikit/activities/pins/pin-cau-ca-'+theme+'-'+size+'.svg'"));
+  const pins = fs.readdirSync(path.join(ROOT, 'assets/uikit/activities/pins')).filter(f => f.endsWith('.svg'));
+  assert.equal(pins.length, 4);
+  for (const f of pins) selectedAsset('assets/uikit/activities/pins/' + f);
+});

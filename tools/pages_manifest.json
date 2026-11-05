@@ -2,6 +2,10 @@
   "_doc": "Danh sách CHO PHÉP của bản dựng Cloudflare Pages (tools/build_pages.mjs). Chỉ tệp khớp 'include' mới được chép; mọi tệp ra cũng phải KHÔNG khớp 'deny' (cộng danh sách cấm cứng trong build_pages.mjs) — khớp là TỪ CHỐI dựng. Glob: ** = nhiều cấp thư mục, * = trong một tên, ? = một ký tự. Đo tập tệp thật: node tools/qa/pages_net.mjs (KNOWLEDGE §9).",
   "include": [
     {
+      "glob": "assets/uikit/activities/pins/*.svg",
+      "why": "Fishing map pins (day/night, 24/48), built in js/life2.js; self-made source: assets/uikit/activities/PROVENANCE.md"
+    },
+    {
       "glob": "assets/uikit/activities/icons/*.svg",
       "why": "Fishing float, reel and rod UI icons; self-made source: assets/uikit/activities/PROVENANCE.md"
     },
