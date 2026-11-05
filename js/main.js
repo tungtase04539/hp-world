@@ -900,6 +900,9 @@ installTourStamps(gameCtx);
 installPhoneApps();
 registerWallet(registerPhoneApp);
 registerQuanPhone(registerPhoneApp);
+if (params.get('v2') === '1') import('./v2/registry.js').then(async m => {
+  m.init(gameCtx); gameCtx.v2=m; await installPhoneApps(m); const {ACTION,CAPS}=await import('./shared/protocol.js'); const advertise=()=>m.getV2Enabled()&&net?.social.action(ACTION.CAPS,0,CAPS.SOCIAL1|CAPS.SNAP2|CAPS.CHANNELS|CAPS.RIDE|(QUEST3_ON?CAPS.QUEST3:0)|CAPS.V2); net?.social.on('enabled',advertise); if(net?.social.enabled())advertise();
+}).catch(e => console.warn('[v2] init failed', e));
 registerTalentPhone(registerPhoneApp,{chapterTitles:Object.fromEntries((quest3Content?.main?.quests||[]).filter(q=>/^story\.[1-6]\.3$/.test(q.id)).map(q=>[Number(q.id.split('.')[1]),q.title])),soloCatalog:{apiVersion:1,catalogVersion:'talent-1',nodes:[...nodesA,...nodesB],branches:talentBranchDefinitions,roles:TALENT_BRANCHES.map(id=>({id,title:talentRoleTitles[id]}))}});
 registerPhoneApp({id:'groups',title:{vi:'Nhóm chuyến đi',en:'Journey groups'},icon:'group-route',order:9,solo:false,mount(host,ctx){
   host.replaceChildren();

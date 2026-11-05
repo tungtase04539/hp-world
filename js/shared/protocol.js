@@ -223,6 +223,8 @@ export const CLOSE = Object.freeze({
 });
 
 // ---- STATS bits (S2C STATS mask) ------------------------------------------------------------------------------------
+// v2 (G0b): STATS 0x85 is reused for Bụng no / Sức via STAT.HUNGER /
+// STAT.STAMINA; no new opcode or protocol version.
 export const STAT = Object.freeze({ HUNGER: 0, THIRST: 1, STAMINA: 2, HEALTH: 3, HEAT: 4, MONEY: 5 });
 export const STAT_COUNT_U8 = 5;   // bits 0..4 carry {value u8, rate i8}; bit 5 carries money as unsigned LEB128
 

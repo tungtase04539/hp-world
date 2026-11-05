@@ -1,6 +1,12 @@
 // Transactional Đợt 3 persistence. All account mutations take the account row lock first.
 // The HTTP/WS engine supplies verified events; this layer never accepts client claims as facts.
 import { JOB_IDS, PASSPORT_IDS, STARTER_ITEMS, REWARD_ENTITLEMENTS, TUTORIAL_STEPS } from '../../../js/shared/quest3.js';
+import fs from 'node:fs';
+import { ledgerLimit } from '../../../js/shared/v2/econ.js';
+import { validId } from '../../../js/shared/v2/ids.js';
+import { v2bus } from './v2/bus.js';
+
+let v2Economy;
 
 const ID = /^[a-z0-9_.]{1,96}$/;
 const KEY = /^[a-z0-9_.:-]{1,160}$/;
@@ -30,10 +36,27 @@ export function deferEconomy(q,job,flow,source,amount,transactions=1){
  prior.transactions+=transactions;prior.amount+=amount;q.economy.set(key,prior);return true;
 }
 
-export async function ledger(q, accountId, key, source, amount, jobId = 'none', flow = 'grant') {
+export async function ledger(q, accountId, key, source, amount, jobId = 'none', flow = 'grant', reference = null) {
   assert(typeof key === 'string' && KEY.test(key), 'bad_idempotency_key');
   assert(typeof source === 'string' && ID.test(source), 'bad_source');
-  assert(int(amount, -1_500_000, 1_500_000) && amount !== 0, 'bad_amount');
+  // The registry-bound singleton is the resolved decision, including config overrides.
+  // Its push listeners exist throughout enabled registration and disappear at stop.
+  const v2Kind = v2bus.size() > 0 && /^(house_buy|front_buy|shop_upgrade|fleet_buy|front_refund)$/.test(source);
+  const policy = v2Kind ? (v2Economy ??= JSON.parse(fs.readFileSync(new URL('../../../content/v2/economy.json', import.meta.url), 'utf8'))).ledger.kinds[source] : null;
+  const limit = policy ? ledgerLimit(v2Economy, source) : 1_500_000;
+  assert(int(amount, policy?.direction === 'debit' ? -limit : -1_500_000, policy?.direction === 'credit' ? limit : 1_500_000) && amount !== 0, 'bad_amount');
+  if (v2Kind && source === 'front_refund') {
+    assert(amount > 0 && flow === 'refund' && plain(reference) && Object.keys(reference).sort().join(',') === 'lotId,purchaseKey' &&
+      typeof reference.lotId === 'string' && reference.lotId.length <= 96 && validId('lot', reference.lotId) &&
+      typeof reference.purchaseKey === 'string' && reference.purchaseKey.startsWith(`purchase:${reference.lotId}:`) &&
+      key === `refund:${reference.purchaseKey}`, 'refund_mismatch');
+    const serial = reference.purchaseKey.slice(`purchase:${reference.lotId}:`.length);
+    assert(/^[1-9][0-9]*$/.test(serial) && Number.isSafeInteger(Number(serial)), 'refund_mismatch');
+    const purchase = await q.one('SELECT account_id,source,amount FROM wallet_ledger WHERE idempotency_key=$1', [reference.purchaseKey]);
+    assert(purchase?.account_id === accountId && purchase.source === 'front_buy' && purchase.amount === -amount, 'refund_mismatch');
+    const refund = await q.one('SELECT account_id,source,amount FROM wallet_ledger WHERE idempotency_key=$1', [key]);
+    if (refund) assert(refund.account_id === accountId && refund.source === source && refund.amount === amount, 'idempotency_conflict');
+  }
   const row = await q.one(`WITH prior AS MATERIALIZED (
       SELECT account_id,amount,balance,balance_version FROM wallet_ledger WHERE idempotency_key=$2
     ), last AS MATERIALIZED (
