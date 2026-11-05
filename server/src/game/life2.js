@@ -1,6 +1,7 @@
 import {randomInt} from 'node:crypto';
 import {FISH,GEAR,FISH_DAILY_CAP,FISHING_SPOTS,KITE_FIELDS,CHECKINS,MARKET,near,kiteWeatherOk,biteDelayMs,pickFish} from '../../../js/shared/life2.js';
 import {ledger} from './quest3_store.js';
+import {v2bus} from './v2/bus.js';
 import {MODE} from '../../../js/shared/constants.js';
 import {kiteSpotNear} from '../../../js/shared/kite_spots.js';import {kiteSkyOk} from '../../../js/shared/kite.js';
 const fail=(message,status=400)=>{throw Object.assign(new Error(message),{status});};
@@ -20,7 +21,7 @@ export function createLife2({db,position,now=Date.now,hour=()=>9,weather=()=>({w
  ]);return {items:items.rows,stamps:stamps.rows.map(x=>x.stamp_id),cast,nearbyKites:kites.rows,nearbyCasts:casts.rows};}
  async function command(id,b){
   if(!b||!keyOk(b.requestId)||typeof b.action!=='string'||typeof b.item!=='string'||b.item.length>80)fail('bad_request');
-  return db.tx(async q=>{
+  let v2Fact; const committed = await db.tx(async q=>{
    if(!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[id]))fail('not_eligible',403);
    const intent={action:b.action,item:b.item,...(b.action==='kite'?{kiteId:b.kiteId,line:b.line}:{})};
    const old=await q.one('SELECT intent,result FROM life2_receipts WHERE account_id=$1 AND request_id=$2',[id,b.requestId]);
@@ -78,8 +79,11 @@ export function createLife2({db,position,now=Date.now,hour=()=>9,weather=()=>({w
     const line=Number(b.line);if(!Number.isFinite(line)||line<3||line>60)fail('bad_line');
     await q.query("INSERT INTO life2_kites(account_id,kite_id,x,z,line,expires_at) VALUES($1,$2,$3,$4,$5,now()+interval '12 seconds') ON CONFLICT(account_id) DO UPDATE SET kite_id=EXCLUDED.kite_id,x=EXCLUDED.x,z=EXCLUDED.z,line=EXCLUDED.line,expires_at=EXCLUDED.expires_at",[id,kite.id,pos.x,pos.z,line]);
    }else fail('bad_action');
-   if(b.action!=='kite')await q.query('INSERT INTO life2_receipts(account_id,request_id,intent,result) VALUES($1,$2,$3,$4)',[id,b.requestId,intent,result]);return result;
+   if(b.action!=='kite')await q.query('INSERT INTO life2_receipts(account_id,request_id,intent,result) VALUES($1,$2,$3,$4)',[id,b.requestId,intent,result]);
+   if(b.action==='stamp')v2Fact={accountId:id,pointId:b.item,requestId:b.requestId};return result;
   });
+  if(v2Fact)v2bus.emit('v2.legacy.life2.checkin',v2Fact);
+  return committed;
  }
  // QUAN calls this inside its own idempotent transaction; never consume from an HTTP client.
  async function consumeFish(q,id,fishId,quantity=1){

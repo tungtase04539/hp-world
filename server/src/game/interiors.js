@@ -1,5 +1,6 @@
 import {placeById,ROOM_CAPACITY,ROOM_LEASE,GOODS,ARCADE} from '../../../js/shared/interior.js';
 import {ledger} from './quest3_store.js';
+import {v2bus} from './v2/bus.js';
 import {randomInt} from 'node:crypto';
 import {createHash} from 'node:crypto';
 import {createClubHeadquarters} from './club_headquarters.js';
@@ -27,7 +28,7 @@ export function createInteriors({db,position,now=Date.now,roll=()=>randomInt(100
  async function command(id,b){
   const fields={join:['location'],leave:[],poll:[],move:['x','z','cell'],buy:['item','requestId'],tour_meal:['item','requestId'],use:['item'],play:['game','requestId'],hq_layout:['layout','requestId'],hq_invite:['target','requestId'],hq_revoke:['target','requestId']};
   if(!b||typeof b!=='object'||Array.isArray(b)||!Object.hasOwn(fields,b.action)||Object.keys(b).some(k=>!['action',...fields[b.action]].includes(k))||fields[b.action].some(k=>!Object.hasOwn(b,k)))fail('bad_request',400);
-  return db.tx(async q=>{
+  let v2Fact; const committed = await db.tx(async q=>{
    for(const target of [...new Set([id,...(b.target?[b.target]:[])])].sort()){
     if(!UUID.test(target))fail('bad_request',400);
     if(!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[target]))fail('not_eligible',403);
@@ -89,6 +90,7 @@ export function createInteriors({db,position,now=Date.now,roll=()=>randomInt(100
     if(!room)room=await q.one('INSERT INTO game.interior_rooms(location,shard,capacity) VALUES($1,$2,$3) RETURNING *',[place.id,rooms.length?Math.max(...rooms.map(r=>r.shard))+1:0,roomCapacity]);
     await q.query('DELETE FROM game.home_presence WHERE account_id=$1',[id]);
     await q.query('INSERT INTO game.interior_presence(account_id,room_id,expires_at) VALUES($1,$2,$3) ON CONFLICT(account_id) DO UPDATE SET room_id=$2,x=2,z=7,cell=0,expires_at=$3',[id,room.id,expiry()]);
+    v2Fact={accountId:id,locationId:place.id};
    }else{
     const p=await presence(q,id);if(b.action==='poll'&&p.location==='quan:'+id)await q.query('UPDATE player_quan SET updated_at=$2 WHERE account_id=$1 AND open',[id,new Date(now())]);const place=await resolve(q,p.location);if(!place)fail('location_closed');
     if(b.action==='move'){
@@ -119,6 +121,8 @@ export function createInteriors({db,position,now=Date.now,roll=()=>randomInt(100
    }
    await q.query('UPDATE game.interior_presence SET expires_at=$2 WHERE account_id=$1',[id,expiry()]);return snapshot(q,id);
   });
+  if(v2Fact)v2bus.emit('v2.legacy.interiors.enter',v2Fact);
+  return committed;
  }
  return {command,presence,snapshot,resolve};
 }

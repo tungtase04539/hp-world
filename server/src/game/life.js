@@ -3,6 +3,7 @@ import { newGame,play,expire,chooseMove } from '../../../js/shared/xiangqi.js';
 import { vnHour } from '../../../js/game_time.js';
 import { createEconomy } from './economy.js';
 import {randomUUID} from 'node:crypto';
+import {v2bus} from './v2/bus.js';
 const fail=(m,status=409)=>{throw Object.assign(new Error(m),{status});};
 export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seated=()=>true,tournaments=()=>null}) {
   const walkers=new Map();
@@ -28,7 +29,7 @@ export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seat
     if(b.matchId!==undefined&&(typeof b.matchId!=='string'||!/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(b.matchId)))fail('bad_request',400);
     if(b.npc!==undefined&&typeof b.npc!=='boolean'||b.level!==undefined&&![1,2,3].includes(b.level)||b.clock!==undefined&&![0,180000,300000].includes(b.clock))fail('bad_request',400);
     const point=LIFE_POINTS.find(p=>p.id===b.point);
-    return db.tx(async q=>{
+    let v2Fact; const committed = await db.tx(async q=>{
       // One bounded, HTTP-only critical section. No database work enters the simulation tick.
       await q.query('SELECT pg_advisory_xact_lock($1)',[72420160]);
       if(!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[id]))fail('not_eligible',403);
@@ -91,6 +92,7 @@ export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seat
         if(point.kind!=='cafe')fail('wrong_activity');member();if(!seated(id,point.id))fail('sit_first');const item=DRINKS.find(d=>d.id===b.item);if(!item)fail('bad_drink',400);
         const balance=await debit(q,id,`life:${id}:${b.requestId}`,'life_drink',item.price);
         p.drink={item:item.id,at:t,balance:Number(balance)};await achieve(q,id,'cafe_regular');
+        v2Fact={accountId:id,pointId:point.id,itemId:item.id,amount:item.price,requestId:b.requestId};
       }else if(b.action==='move'||b.action==='resign') {
         if(point.kind!=='chess'||!room.game||!room.seats?.[1])fail('waiting_opponent');member();
         const seat=room.seats.indexOf(id),s=seat===0?'red':'black';if(seat<0||room.game.winner)fail('game_over');
@@ -163,6 +165,8 @@ export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seat
       if(b.action!=='poll')await q.query('INSERT INTO life_receipts(account_id,request_id,intent,result) VALUES($1,$2,$3,$4)',[id,b.requestId,intent,result]);
       return result;
     });
+    if(v2Fact)v2bus.emit('v2.legacy.life.drink',v2Fact);
+    return committed;
   }
   return {command,observe,async erase(q,id){
     walkers.delete(id);

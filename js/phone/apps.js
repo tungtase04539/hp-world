@@ -121,7 +121,28 @@ function contacts(host,ctx,onlineFriends=null) {
 }
 let disposeQuests=()=>{},questsHost,questsContext;
 function questsApp(host,ctx,params){disposeQuests();questsHost=host;questsContext=ctx;disposeQuests=mountQuests(host,ctx,params);}
-export function installPhoneApps() {
+export function installPhoneApps(v2) {
+  // A second, explicit enabled install adds only declarations; legacy setup runs once.
+  if(v2){
+    if(!v2.getV2Enabled())return Promise.resolve();
+    return import('./v2_apps.js').then(({V2_APPS})=>{
+      if(!v2.getV2Enabled())return;
+      for(const [index,app] of V2_APPS.entries()){
+        let generation=0,dispose=()=>{};
+        const pending=(host,ctx)=>{host.replaceChildren();add(host,'h2',name({vi:'Sắp mở',en:'Coming soon'},ctx.lang));};
+        registerPhoneApp({id:app.id,title:app.title,icon:icon(app.icon),accent:app.accent,order:100+index,solo:app.soloOk,
+          mount(host,ctx,params){
+            const epoch=++generation;dispose();dispose=()=>{};pending(host,ctx);
+            if(!v2.getV2Enabled())return;
+            import(new URL('../../'+app.module,import.meta.url).href).then(module=>{
+              if(epoch!==generation||!v2.getV2Enabled())return;
+              const mount=module.mount??module.default;
+              if(typeof mount==='function'){host.replaceChildren();const cleanup=mount(host,ctx,params);if(typeof cleanup==='function')dispose=cleanup;}
+            }).catch(()=>{if(epoch===generation&&v2.getV2Enabled())pending(host,ctx);});
+          },unmount(){generation++;dispose();dispose=()=>{};}});
+      }
+    });
+  }
   let postcardGame;
   installPostcard(() => postcardGame?.net?.status?.().account || '', () => postcardGame);
   restoreDisplay();

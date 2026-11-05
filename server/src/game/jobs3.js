@@ -2,6 +2,7 @@
 import { randomUUID } from 'node:crypto';
 import { JOB_IDS, jobAvailable, jobLevel, jobVariant, jobWage } from '../../../js/shared/jobs3.js';
 import { createQuest3Store, deferEconomy } from './quest3_store.js';
+import { v2bus } from './v2/bus.js';
 
 const ID = /^[a-z0-9_.:-]{1,160}$/;
 const DEFAULT_COST = Object.freeze({ shipper: 1000, xeom: 2000, taxi: 3000, quancoc: 2000, guide: 0, photographer: 1000, fisher: 2000, musician: 0 });
@@ -157,6 +158,7 @@ export function createJobs3({ db, store = db && createQuest3Store(db), config = 
       if(db.talentHooks)await db.talentHooks.jobFinished(q,account,offerId);
       return paid;
     });
+    v2bus.emit('v2.legacy.jobs3.shift_paid', { accountId: account, offerId, jobId: row.job_id, amount: wage, xp });
     await onFinished(account, { offerId, jobId: row.job_id, wage }, ctx);
     return { offerId, finished: true, revision: Number(result.revision), wage, cost: pay.cost, xp, level: result.level, balanceVersion: pay.balanceVersion };
   }
