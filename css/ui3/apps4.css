@@ -13,6 +13,13 @@
 #phone .u3-apps4 .a4-primary,#phone .u3-apps4 [data-coach="home.enter"],#phone .u3-apps4 [data-coach="quan.open"],#phone .u3-apps4 [data-coach="quan.cook"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent);box-shadow:var(--glow-accent)}
 #phone .u3-apps4 .pc-card,.a4-card,.a4-group{border:1px solid var(--line);border-radius:var(--radius-card);background:var(--card);padding:var(--space-4);box-shadow:var(--shadow-1);min-width:0}
 #phone .u3-apps4 .pc-card{margin:0 0 var(--space-3)}
+/* Fleet values align on a shared edge in both tray sizes and token palettes. */
+.u3-apps4-fleet .a4-fleet-stats{margin:var(--space-3) 0}
+.u3-apps4-fleet .a4-fleet-stat{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:var(--space-1) var(--space-3);padding-block:var(--space-1)}
+.u3-apps4-fleet .a4-fleet-stat dt{color:var(--ink-2);flex:1;min-width:0}
+.u3-apps4-fleet .a4-fleet-stat dd{margin:0 0 0 auto;color:var(--ink);font:var(--data-m-weight) var(--data-m-size)/var(--data-m-line) var(--font-data);font-variant-numeric:tabular-nums;white-space:nowrap}
+#phone .u3-apps4-fleet h4{margin:0 0 var(--space-1);font:600 var(--body-s-size)/var(--body-s-line) var(--font-ui);color:var(--ink)}
+#phone .u3-apps4-fleet .a4-fleet-meta{color:var(--ink-2);font-size:var(--label-size);line-height:var(--label-line);overflow-wrap:anywhere}
 #phone .u3-apps4 .pc-field{display:flex;flex-direction:column;gap:var(--space-2);margin:var(--space-3) 0;color:var(--ink);font-size:var(--body-s-size)}
 #phone .u3-apps4 .pc-input,#phone .u3-apps4 select,#phone .u3-apps4 input:not([type=radio]):not([type=checkbox]):not([type=range]){display:block;min-height:44px;width:100%;max-width:100%;padding:var(--space-2) var(--space-3);border:1px solid var(--ink-2);border-radius:var(--radius-key);background:var(--bg);color:var(--ink);font:inherit}
 .a4-section{display:flex;flex-direction:column;gap:var(--space-2);margin-top:var(--space-2)}

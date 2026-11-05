@@ -23,6 +23,8 @@ Kỳ vọng:4frame `tier0-v2off.png`, `tier0-v2on.png`, `tier2-v2off.png`, `tier
 
 Sau đó chạy `node tools/diag.mjs --port <cổng-game-tĩnh-của-host>` trên host và giữ log cùng jobs-out/G9FU trước release. Không chạy tools/qa/launch.mjs trong hộp để suy hiệu năng.
 
+G9FUFU: driver dưới đây ghi cả lỗi khởi tạo vào `summary.json`, kể cả khi WebGL không tạo được context. `--software-check` chỉ là kiểm chức năng bổ sung trong hộp, lưu riêng vào `jobs-out/G9FU/software/` với `hardwareProof:false`; ảnh này không thay cổng T3 GPU thật. Dùng nguyên mã tier của noibo; `STD` theo `DEVICE_TIER` từ URL `qaTier`, không theo tham số `tier` của remote renderer.
+
 <!-- G9FU_HOST_DRIVER -->
 ```js
 import fs from 'node:fs';
@@ -30,13 +32,18 @@ import path from 'node:path';
 import http from 'node:http';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
-const root = process.cwd(), out = path.join(root, 'jobs-out/G9FU');
+import {createHash} from 'node:crypto';
+const software = process.argv.includes('--software-check');
+const root = process.cwd(), out = path.join(root, 'jobs-out/G9FU', software ? 'software' : '');
+fs.mkdirSync(out, {recursive:true});
+const sourceHashes=Object.fromEntries(['js/net/remote_avatars.js','js/models_kit.js','js/device.js','js/shared/economy.js'].map(file=>[file,createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex')]));
 const fromRoot = p => pathToFileURL(path.join(root, p)).href;
 const {PW_URL} = await import(fromRoot('tools/qa/pw.mjs'));
 const {gpuChromeArgs} = await import(fromRoot('tools/qa/gpulock.mjs'));
 const {chromium} = await import(PW_URL);
 const html = `<!doctype html><html><meta charset="utf-8"><link rel="icon" href="data:,"><style>body{margin:0;overflow:hidden}</style>
 <script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>
+<script>window.addEventListener('error', event => { window.bootError = event.message; });</script>
 <script type="module">
 import * as THREE from 'three';
 import {createRemoteAvatars,encodeAppearance} from '/js/net/remote_avatars.js';
@@ -54,7 +61,7 @@ const renderer = new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:t
 renderer.setPixelRatio(1);renderer.setSize(960,540);document.body.append(renderer.domElement);
 const errors=[];
 renderer.debug.onShaderError=(gl,p,vs,fs)=>errors.push({program:gl.getProgramInfoLog(p),vertex:gl.getShaderInfoLog(vs),fragment:gl.getShaderInfoLog(fs)});
-const ra = createRemoteAvatars({scene,camera,tier:TIER,surfaceY:()=>0,v2:on});
+const ra = createRemoteAvatars({scene,camera,tier:TIER,surfaceY:()=>0});
 for (let i=0;i<2;i++)ra.enter(i+1,{x:i?2:-2,z:0,y:0,yaw:0,spd:0,state:packState(MODE.MOTO,0)},
   withVehicleTier(encodeAppearance({seed:17,paint:7}),on&&i?2:0),0);
 for(let i=0;i<30;i++){ra.frame(1/60,200+i*16.7,camera.position);renderer.render(scene,camera);}
@@ -74,20 +81,29 @@ const server = http.createServer((req,res)=>{
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const base='http://127.0.0.1:'+server.address().port+'/__g9fu';
-let browser; const records=[]; const failures=[];
+let browser, verified=false; const records=[]; const failures=[];
+const save = () => fs.writeFileSync(path.join(out,'summary.json'), JSON.stringify({software,hardwareProof:!software && verified,sourceHashes,records,failures},null,2));
 try {
   const executablePath=process.env.CHROME_PATH || (process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':'/usr/bin/chromium');
-  browser=await chromium.launch({executablePath,args:[...(process.platform==='win32'?['--use-angle=d3d11']:['--use-angle=gl']),
+  browser=await chromium.launch({executablePath,args:['--no-sandbox','--disable-dev-shm-usage',...(software?['--use-angle=swiftshader','--enable-unsafe-swiftshader']:process.platform==='win32'?['--use-angle=d3d11']:['--use-angle=gl']),
     '--enable-gpu','--ignore-gpu-blocklist',...gpuChromeArgs()]});
   for(const tier of [0,2])for(const on of [false,true]){
     const context=await browser.newContext({viewport:{width:960,height:540},deviceScaleFactor:1,serviceWorkers:'block'});
     const page=await context.newPage(),errors=[],requests=[];
     page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
     page.on('requestfailed',r=>requests.push(r.url()));page.on('response',r=>{if(r.status()>=400)requests.push(r.url()+':'+r.status());});
-    await page.goto(base+'?qa=1&qaTier='+tier+'&v2='+(on?'1':'0'));
-    await page.waitForFunction(()=>window.result,null,{timeout:120000});
-    const result=await page.evaluate(()=>window.result);
     const name='tier'+tier+'-v2'+(on?'on':'off');
+    try {
+      await page.goto(base+'?qa=1&qaTier='+tier+'&v2='+(on?'1':'0'));
+      await page.waitForFunction(()=>window.result || window.bootError,null,{timeout:120000});
+      const bootError=await page.evaluate(()=>window.bootError || null);
+      if(bootError)throw Error(bootError);
+    }catch(error){
+      records.push({name,tier,on,bootError:String(error),pageErrors:errors,requests});
+      failures.push(name+': WebGL/fixture initialization failed');save();
+      await context.close();continue;
+    }
+    const result=await page.evaluate(()=>window.result);
     await page.screenshot({path:path.join(out,name+'.png')});
     const signatures=await page.evaluate(()=>{
       const canvas=document.querySelector('canvas'),copy=document.createElement('canvas');copy.width=960;copy.height=540;
@@ -97,18 +113,24 @@ try {
       return {left:hash(0,480),right:hash(480,480)};
     });
     records.push({name,...result,signatures,pageErrors:errors,requests});
-    fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({records,failures},null,2));
-    if(/swiftshader|llvmpipe|software|basic render/i.test(result.renderer))failures.push(name+': software renderer');
-    if(result.tier!==tier || errors.length || requests.length || result.errors.length)failures.push(name+': tier/errors');
+    if(!software && /swiftshader|llvmpipe|software|basic render/i.test(result.renderer))failures.push(name+': software renderer');
+    if(result.tier!==tier)failures.push(name+': tier mismatch');
+    if(errors.length)failures.push(name+': page/console errors');
+    if(requests.length)failures.push(name+': failed requests');
+    if(result.errors.length)failures.push(name+': shader errors');
+    save();
     await page.evaluate(()=>window.release());await context.close();
   }
   for(const tier of [0,2]){
     const [off,on]=records.filter(row=>row.tier===tier);
+    if(!off?.signatures || !on?.signatures)continue;
     if(off.calls!==on.calls)failures.push('tier'+tier+': draw calls increased/changed');
     if(off.signatures.left!==on.signatures.left)failures.push('tier'+tier+': tier0 changed');
     if(off.signatures.right===on.signatures.right)failures.push('tier'+tier+': tier2 invisible');
   }
-  fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({records,failures},null,2));
+  save();
   assert.deepEqual(failures,[]);
-}finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
+  verified=true;save();
+}catch(error){failures.push(String(error));save();throw error;}
+finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
 ```

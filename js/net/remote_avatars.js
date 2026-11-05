@@ -118,6 +118,7 @@ const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Eul
 // One material variant for all tiers; CH.PAINT alone receives the body finish.
 function vehicleTierMaterial(base) {
   const material = base.clone();
+  material.defines = { ...base.defines }; // Material.clone omits KIT_SHIRTS on Lambert/Standard.
   material.onBeforeCompile = shader => {
     base.onBeforeCompile(shader);
     shader.vertexShader = 'attribute vec4 aVehicleStyle;\nvarying vec4 vVehicleStyle;\nvarying float vVehiclePaint;\n' + shader.vertexShader

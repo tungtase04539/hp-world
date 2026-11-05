@@ -21,6 +21,7 @@ Chưa có tank sizes, fuel/wear/repair formulas, report_use, level prices ngoài
 ## Left for I1
 
 - **Wire into FEATURES:** đăng ký `api/fleet.js` (nó cung cấp game service khi cần); không sửa main.js/FEATURES trong lượt này.
+- G9FUFU rà soát trên noibo: chưa có package gameplay nào phụ thuộc route này khi boot; caller online duy nhất là app Fleet mở theo yêu cầu qua `net.fleet`, có màn báo chưa tải được khi nhận 404. Probe server v2 bật vẫn trả GET `/v1/fleet` 404 và không có service `fleet`. Đây chưa phải API live trước I1; xem `docs/G9FUFU_REPORT.md`.
 - G11 thay fallback bằng shared store cho shops/fleet/services, chuyển cả till lẫn earnedPassive cùng account transaction. Hiện chỉ chứng minh cap trong fleet, chưa chứng minh trần chung với G8 đang chạy độc lập.
 - Chưa export rentableVehicles/creditRental: cần hợp đồng lease24h xuyên người bán/ngày và idempotency chung. Không đưa ra hook trả tiền thiếu cổng cap.
 - Nối xe mới/D7, active vehicle/tier của fleet và packaging Pages vào luồng game khi các chủ gói tích hợp. G20 tiếp tục dùng cùng store/wallet cho prefix fleet.

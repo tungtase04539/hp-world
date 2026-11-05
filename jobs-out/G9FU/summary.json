@@ -1,0 +1,83 @@
+{
+  "software": false,
+  "hardwareProof": false,
+  "sourceHashes": {
+    "js/net/remote_avatars.js": "4d9882e8208169aa513ab2216e1e50fee60f9032f45ba4cbecdaa6af0565244c",
+    "js/models_kit.js": "c47aff81867fdf313d58008f2ecde39e6f29371b3883562ce722670b0263c40e",
+    "js/device.js": "30d2824490222e8a17e37357132a77090b31fc12fce3dbcc2854cc8e7763c4db",
+    "js/shared/economy.js": "bcec9389fabafdfaa86568518821ebd1a04c3c55abb393ac41a747e536e45fe4"
+  },
+  "records": [
+    {
+      "name": "tier0-v2off",
+      "tier": 0,
+      "on": false,
+      "bootError": "Error: Uncaught Error: THREE.WebGLRenderer: Error creating WebGL context.",
+      "pageErrors": [
+        "THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .",
+        "THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .",
+        "THREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context.",
+        "Error: THREE.WebGLRenderer: Error creating WebGL context."
+      ],
+      "requests": [
+        "http://127.0.0.1:34905/assets_lite/lechan.glb:404",
+        "http://127.0.0.1:34905/assets_lite/lechan.glb"
+      ]
+    },
+    {
+      "name": "tier0-v2on",
+      "tier": 0,
+      "on": true,
+      "bootError": "Error: Uncaught Error: THREE.WebGLRenderer: Error creating WebGL context.",
+      "pageErrors": [
+        "THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .",
+        "THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .",
+        "THREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context.",
+        "Error: THREE.WebGLRenderer: Error creating WebGL context."
+      ],
+      "requests": [
+        "http://127.0.0.1:34905/assets_lite/lechan.glb:404",
+        "http://127.0.0.1:34905/assets_lite/lechan.glb"
+      ]
+    },
+    {
+      "name": "tier2-v2off",
+      "tier": 2,
+      "on": false,
+      "bootError": "Error: Uncaught Error: THREE.WebGLRenderer: Error creating WebGL context.",
+      "pageErrors": [
+        "THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .",
+        "THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .",
+        "THREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context.",
+        "Error: THREE.WebGLRenderer: Error creating WebGL context."
+      ],
+      "requests": [
+        "http://127.0.0.1:34905/assets/lechan.glb:404",
+        "http://127.0.0.1:34905/assets/lechan.glb"
+      ]
+    },
+    {
+      "name": "tier2-v2on",
+      "tier": 2,
+      "on": true,
+      "bootError": "Error: Uncaught Error: THREE.WebGLRenderer: Error creating WebGL context.",
+      "pageErrors": [
+        "THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .",
+        "THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .",
+        "THREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context.",
+        "Error: THREE.WebGLRenderer: Error creating WebGL context."
+      ],
+      "requests": [
+        "http://127.0.0.1:34905/assets/lechan.glb:404",
+        "http://127.0.0.1:34905/assets/lechan.glb"
+      ]
+    }
+  ],
+  "failures": [
+    "tier0-v2off: WebGL/fixture initialization failed",
+    "tier0-v2on: WebGL/fixture initialization failed",
+    "tier2-v2off: WebGL/fixture initialization failed",
+    "tier2-v2on: WebGL/fixture initialization failed",
+    "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'tier0-v2off: WebGL/fixture initialization failed',\n+   'tier0-v2on: WebGL/fixture initialization failed',\n+   'tier2-v2off: WebGL/fixture initialization failed',\n+   'tier2-v2on: WebGL/fixture initialization failed'\n+ ]\n- []\n"
+  ]
+}
