@@ -27,6 +27,25 @@ for(const [name,make,bike] of cases)test(`E15 ${name}: structured proud head/tai
  assert.deepEqual(g.groups,[]);assert.deepEqual(Object.keys(g.attributes).sort(),['aKit','color','normal','position']);g.dispose();
 });
 function capture(std){const sh={uniforms:{},vertexShader:T.ShaderLib[std?'standard':'lambert'].vertexShader,fragmentShader:T.ShaderLib[std?'standard':'lambert'].fragmentShader};M.kitMaterial({std}).onBeforeCompile(sh);return sh;}
+test('E15FU clear head glass has cool tint, smooth highlights and a separate dark gasket',()=>{
+ for(const [name,make] of cases){
+  const g=make(),p=g.attributes.position,k=g.attributes.aKit,n=g.attributes.normal,c=g.attributes.color;
+  const ids=Array.from({length:k.count},(_,i)=>i).filter(i=>k.getX(i)===M.CH.HEAD_LENS&&n.getZ(i)>.8&&Math.abs(n.getX(i))>.02);
+  assert.ok(ids.length>=4,`${name}: convex lens normals are missing`);
+  for(const i of ids){
+   assert.ok(k.getW(i)<.1,`${name}: glossy glass roughness`);
+   assert.ok(c.getZ(i)>c.getY(i)&&c.getY(i)>c.getX(i),`${name}: blue-grey glass tint`);
+   assert.ok(Math.abs(Math.hypot(n.getX(i),n.getY(i),n.getZ(i))-1)<1e-6,`${name}: unit lens normal`);
+  }
+  const lensY=ids.map(i=>p.getY(i));
+  const lower=ids[lensY.indexOf(Math.min(...lensY))],upper=ids[lensY.indexOf(Math.max(...lensY))];
+  assert.ok(c.getY(upper)>c.getY(lower)+.01,`${name}: day highlight must survive Lambert`);
+  const reflector=Array.from({length:k.count},(_,i)=>i).filter(i=>k.getX(i)===M.CH.HEAD_CORE),want=new T.Color(0x7d848a);
+  for(const i of reflector)for(const [key,value] of [['X',want.r],['Y',want.g],['Z',want.b]])assert.ok(Math.abs(c['get'+key](i)-value)<1e-6,`${name}: reflector albedo must remain fixed`);
+  const dark=Array.from({length:k.count},(_,i)=>i).some(i=>k.getX(i)===M.CH.FIX&&n.getZ(i)>.9&&c.getX(i)<.03&&c.getY(i)<.03&&c.getZ(i)<.04);
+  assert.ok(dark,`${name}: dark front gasket`);g.dispose();
+ }
+});
 test('E15 shader: parked/night gates, core contrast and legacy emission',()=>{
  for(const std of [false,true]){const sh=capture(std),v=sh.vertexShader,f=sh.fragmentShader;
  assert.match(v,/vKitLamp = kitBit\(12\.0\) > 0\.5 \? 0\.0/);
