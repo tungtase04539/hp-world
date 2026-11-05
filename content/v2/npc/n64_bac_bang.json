@@ -219,15 +219,15 @@
     },
     {
       "id": "n64_bac_bang.d08",
-      "vi": "Lối cạnh đình rộng hơn lúc có đông người trước cổng.",
-      "en": "The route beside the communal house is easier when its entrance is crowded.",
+      "vi": "Ngày có lễ ở đình, cháu để xe gọn để mọi người dễ qua.",
+      "en": "During a gathering at the communal house, park neatly so people can pass.",
       "voiceRole": "m_elder",
       "emotion": "neutral",
       "ctx": {
         "kind": "tip"
       },
       "nl_intentional": [],
-      "estSec": 3.5
+      "estSec": 3.6
     },
     {
       "id": "n64_bac_bang.d09",
@@ -739,8 +739,8 @@
   },
   "meta": {
     "lineCount": 47,
-    "viChars": 2289,
-    "estSec": 152.5,
+    "viChars": 2291,
+    "estSec": 152.6,
     "writtenBy": "G13a4"
   }
 }
