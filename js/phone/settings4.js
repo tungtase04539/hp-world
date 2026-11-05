@@ -129,7 +129,9 @@ export function mountSettings(target, ctx) {
     save({ reduceMotion: checked }); if (ctx.game?.cam) ctx.game.cam.reduceMotion = checked; document.documentElement.dataset.pcMotion = checked ? 'reduce' : 'normal';
   },tr('Bớt chuyển động, rung và nháy sáng','Fewer movements, vibrations and flashes'));
   if (ctx.solo) {
-    const label=node(display,'label',tr('Chế độ màu','Color vision'),'pc-field'),color=node(label,'select',null,'pc-input');color.dataset.colorVision='';color.setAttribute('aria-label',tr('Chế độ màu','Color vision'));
+    const label=node(display,'label',null,'u3-toggle a4-toggle a4-color-row');
+    const words=node(label,'span',null,'u3-toggle-text');node(words,'span',tr('Chế độ màu','Color vision'),'u3-toggle-name');
+    const color=node(label,'select',null,'pc-input');color.dataset.colorVision='';color.setAttribute('aria-label',tr('Chế độ màu','Color vision'));
     for(const [id,vi,english]of [['normal','Bình thường','Normal'],['red-green','Đỏ-lục','Red-green'],['blue-yellow','Xanh-vàng','Blue-yellow']]){const option=node(color,'option',tr(vi,english));option.value=id;}
     color.value=colorMode(value.colorVision);color.onchange=()=>{const mode=colorMode(color.value);color.value=mode;save({colorVision:mode});document.documentElement.dataset.pcColor=mode;};
     toggle(display,tr('Phụ đề to, nền tối','Large subtitles with dark background'),value.largeSubtitles===true,checked=>{save({largeSubtitles:checked});document.documentElement.dataset.pcSubtitle=checked?'large':'normal';}).dataset.largeSubtitles='';

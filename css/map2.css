@@ -1,3 +1,60 @@
+/* Semantic map colours. Normal aliases preserve the original day/night tokens. */
+:root {
+  --map-food: var(--sun-ink);
+  --map-jobs: var(--teal);
+  --map-player: var(--teal);
+  --map-destination: var(--accent);
+  --map-pin: var(--accent);
+  --map-guidance: #ffe2a1;
+  --map-guidance-glow: #ffe1a0;
+}
+/* Machado severity 1: each pair >= 20 DeltaE00; each colour vs land >= 15.
+   Six independent roles; no global UI tint and no canvas filter. */
+html[data-pc-color='red-green'] {
+  --map-food: #d6b30b;
+  --map-jobs: #5369cd;
+  --map-route: #163655;
+  --map-player: #898a76;
+  --map-destination: #4b3009;
+  --map-pin: #9ebed9;
+  --map-guidance: var(--map-route);
+  --map-guidance-glow: var(--map-route);
+}
+html[data-pc-color='red-green'][data-theme='night'] {
+  --map-food: #a48417;
+  --map-jobs: #5826dd;
+  --map-route: #e1f8ff;
+  --map-player: #7a7e84;
+  --map-destination: #f4dc86;
+  --map-pin: #849bfa;
+}
+html[data-pc-color='blue-yellow'] {
+  --map-food: #c82c4b;
+  --map-jobs: #338f98;
+  --map-route: #103039;
+  --map-player: #f6a0b8;
+  --map-destination: #38132b;
+  --map-pin: #7cded8;
+  --map-guidance: var(--map-route);
+  --map-guidance-glow: var(--map-route);
+}
+html[data-pc-color='blue-yellow'][data-theme='night'] {
+  --map-food: #f77598;
+  --map-jobs: #18b7c0;
+  --map-route: #dcffff;
+  --map-player: #126060;
+  --map-destination: #fde0cc;
+  --map-pin: #b2223c;
+}
+html[data-pc-subtitle='large'] :is(.subtitle,.npcSubtitle,[data-subtitle]){font-size:1.4em!important;background:#092a2ef2!important;padding:.3em .6em}
+
+/* Solo settings share the phone row typography and keyboard focus treatment. */
+#phone .u3-apps4-settings .a4-binding{flex:0 1 124px;width:124px;min-width:0;min-height:44px;margin-left:auto;padding:6px 12px;border:1px solid var(--ink-2);border-bottom-width:3px;border-radius:var(--radius-key);background:var(--card);color:var(--ink);font:700 16px/20px var(--font-data);text-align:center;cursor:pointer;box-shadow:var(--rim-hi)}
+#phone .u3-apps4-settings .a4-binding:focus-visible{outline:2px solid var(--accent);outline-offset:3px;box-shadow:var(--focus-ring)}
+#phone .u3-apps4-settings .a4-color-row{gap:var(--space-3);flex-wrap:wrap}
+#phone .u3-apps4-settings .a4-color-row .u3-toggle-text{flex:1 1 110px}
+#phone .u3-apps4-settings .a4-color-row select{flex:0 1 152px;min-width:0;width:152px;max-width:100%;min-height:44px;font:600 var(--body-s-size)/var(--body-s-line) var(--font-ui)}
+
 #minimap { cursor:pointer; pointer-events:auto; touch-action:manipulation; border:2px solid #f7e4c6; border-radius:14px; box-shadow:0 6px 22px #0925359c; }
 #minimap:focus-visible { outline:3px solid #e45b3e; }
 #map2[hidden] { display:none; }
@@ -190,6 +247,25 @@
 [data-theme=night] #phone #map2 .map2-poi-friends{color:var(--bg)}
 #map2ExtraControls{display:flex;gap:var(--space-2);margin-top:var(--space-3)}
 #phone #map2 #map2ExtraControls button{width:48px;height:48px;padding:0}
+
+/* A readable key and shapes remain useful even without a colour distinction. */
+#map2Legend{list-style:none;display:grid;gap:8px;margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--line);color:var(--ink);font:500 13px/20px var(--font-ui)}
+#map2Legend li{display:flex;align-items:center;gap:10px}
+.map2-key{display:inline-block;flex:none;width:16px;height:16px;border:1px solid var(--ink-2)}
+.map2-key-food{background:var(--map-food);border-radius:50%}
+.map2-key-jobs{background:var(--map-jobs)}
+.map2-key-route{width:24px;height:5px;background:var(--map-route);border:0;border-radius:3px}
+html:is([data-pc-color='red-green'],[data-pc-color='blue-yellow']) .map2-key-route{background:repeating-linear-gradient(90deg,var(--map-route) 0 7px,var(--card) 7px 10px)}
+.map2-key-player{background:var(--map-player);border:0;clip-path:polygon(50% 0,100% 100%,50% 76%,0 100%)}
+.map2-key-destination{width:12px;height:12px;margin:2px;transform:rotate(45deg);background:var(--map-destination)}
+.map2-key-pin{width:14px;height:18px;background:var(--map-pin);border:0;clip-path:polygon(50% 100%,6% 42%,6% 20%,26% 0,74% 0,94% 20%,94% 42%)}
+#phone #map2 .map2-poi.is-selected::after{content:'';position:absolute;right:-6px;top:-6px;width:12px;height:12px;transform:rotate(45deg);border:2px solid var(--card);background:var(--map-destination)}
+html:is([data-pc-color='red-green'],[data-pc-color='blue-yellow']) #phone #map2 .map2-poi-bowl{background:var(--card);color:var(--map-food);border-color:var(--map-food);box-shadow:var(--shadow-1)}
+html:is([data-pc-color='red-green'],[data-pc-color='blue-yellow']) #phone #map2 .map2-poi-bowl::before{background:var(--map-food)}
+html:is([data-pc-color='red-green'],[data-pc-color='blue-yellow']) #phone #map2 .map2-poi-briefcase{background:var(--card);color:var(--map-jobs);border-color:var(--map-jobs);border-radius:4px;box-shadow:var(--shadow-1)}
+html:is([data-pc-color='red-green'],[data-pc-color='blue-yellow']) #phone #map2 .map2-poi-briefcase::before{background:var(--map-jobs)}
+html:is([data-pc-color='red-green'],[data-pc-color='blue-yellow']) #phone #map2 .map2-poi.is-selected{color:var(--map-destination);border-color:var(--map-destination);background:var(--card);box-shadow:var(--shadow-1)}
+html:is([data-pc-color='red-green'],[data-pc-color='blue-yellow']) #phone #map2 .map2-poi.is-selected::before{background:var(--map-destination)}
 
 /* J11 — portrait controls leave a readable map between filters and place sheet. */
 #phone.phoneNative[data-phone-layout=portrait] #map2Top{top:var(--space-2);left:var(--space-3);right:var(--space-3)}
