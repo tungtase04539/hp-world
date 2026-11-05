@@ -1,0 +1,728 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n46_chi_hue",
+  "owner": "n46_chi_hue",
+  "zone": "K5",
+  "title": {
+    "vi": "Khách trọ không về",
+    "en": "The Lodger Who Did Not Return"
+  },
+  "premise": {
+    "vi": "Chị Huệ còn giữ một túi đồ của khách cũ đã chuyển đi và muốn trả lại đúng người.",
+    "en": "Huệ is holding a former lodger’s bag after they moved away and wants to return it to its owner."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n46_chi_hue",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n46_chi_hue.s1",
+      "title": {
+        "vi": "Túi đồ bên quầy",
+        "en": "A Bag Beside the Desk"
+      },
+      "place": {
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "kind": "home"
+      },
+      "hours": {
+        "from": 8,
+        "to": 13
+      },
+      "cast": [
+        "n46_chi_hue",
+        "n41_co_man"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s1.l01",
+            "vi": "Khách trọ cũ đã chuyển đi, nhưng quên chiếc túi này.",
+            "en": "A former lodger moved away but forgot this bag.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s1.l02",
+            "vi": "Bạn ấy nhắn sẽ nhờ người nhận, rồi chưa quay lại.",
+            "en": "They said someone would collect it, but have not returned yet.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s1.l03",
+            "vi": "Chị không mở túi, chỉ giữ ở quầy cho khô.",
+            "en": "I have not opened the bag. I keep it dry at the desk.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s1.l04",
+            "vi": "Cô Mận ghé đây, chị nhờ cô xem chỗ đặt có gọn không.",
+            "en": "Mận stopped by, so I asked her whether it was stored neatly.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s1.l05",
+            "vi": "Để trên kệ trong là được, đừng chắn cửa nhé.",
+            "en": "The inside shelf is fine; just keep the door clear.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n41_co_man"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s1.l06",
+            "vi": "Em giúp chị nhắn cô Mận rằng túi vẫn ở đây.",
+            "en": "Could you let Mận know the bag is still here?",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n41_co_man"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K5",
+            "near": "Ga Hải Phòng"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s1.l07",
+            "vi": "Cô biết rồi. Chị cứ chờ người nhận xác nhận trước.",
+            "en": "I know now. Wait for the collector to confirm first.",
+            "voiceRole": "f_middle",
+            "emotion": "calm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n41_co_man"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s1.l08",
+            "vi": "Ừ, chị không đưa túi chỉ vì ai đó hỏi.",
+            "en": "Yes. I will not hand it over just because someone asks.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s1.l09",
+            "vi": "Khách nói sẽ gửi lại thông tin nhận qua hệ thống.",
+            "en": "The lodger said they would send the collection details through the system.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s1.l10",
+            "vi": "Chị chỉ lo làm khách phải đi thêm một chuyến.",
+            "en": "I just worry they may have to make another trip.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s1.l11",
+            "vi": "Để chị nhắn lại, hỏi thời gian thuận tiện.",
+            "en": "I will message them and ask what time works.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s1.l12",
+            "vi": "Em giúp chị kiểm lối đến quầy trước nhé.",
+            "en": "Could you check the route to the desk for me first?",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n46_chi_hue"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n46_chi_hue.s2",
+      "title": {
+        "vi": "Một lối vào rõ ràng",
+        "en": "A Clear Way In"
+      },
+      "place": {
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "kind": "home"
+      },
+      "hours": {
+        "from": 8,
+        "to": 13
+      },
+      "cast": [
+        "n46_chi_hue",
+        "n41_co_man"
+      ],
+      "playMin": 3.5,
+      "talkMin": 0.9,
+      "estMin": 4.4,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s2.l01",
+            "vi": "Người nhận cần thấy quầy ngay khi bước vào.",
+            "en": "The collector needs to see the desk as soon as they enter.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s2.l02",
+            "vi": "Chiếc ghế này đang che một góc lối.",
+            "en": "This chair is covering part of the path.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s2.l03",
+            "vi": "Chị sẽ tự kê ghế vào sau kệ.",
+            "en": "I will move it behind the shelf.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 1.9,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s2.l04",
+            "vi": "Em chụp cửa và quầy, đừng chụp giấy của khách.",
+            "en": "Please photograph the door and desk, not any guest papers.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s2.l05",
+            "vi": "Túi vẫn đóng, không cần lấy ra khỏi chỗ cất.",
+            "en": "The bag stays closed; there is no need to take it out.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s2.l06",
+            "vi": "Cô Mận giúp chị nhìn từ ngoài cửa được không?",
+            "en": "Mận, could you look from outside the door?",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Lối vào quầy nhà nghỉ cạnh ga",
+              "en": "The entrance to the guesthouse desk near the station"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n41_co_man"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s2.l07",
+            "vi": "Từ ngoài nhìn vào thấy quầy rồi đấy.",
+            "en": "The desk is visible from outside now.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.4,
+            "speaker": "n41_co_man"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s2.l08",
+            "vi": "Khách vừa nhắn, họ vẫn ở nơi khác và túi là của họ.",
+            "en": "The guest has replied. They are elsewhere and confirm the bag is theirs.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s2.l09",
+            "vi": "Họ sẽ chỉ định người nhận bằng cách đã thống nhất.",
+            "en": "They will designate a collector using the agreed method.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s2.l10",
+            "vi": "May quá, chị không phải đoán chuyện của người ta.",
+            "en": "That is a relief. I do not have to guess what happened.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s2.l11",
+            "vi": "Chị cất ảnh lối vào để gửi khi người nhận hỏi.",
+            "en": "I will keep the entrance photo to send if the collector asks.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s2.l12",
+            "vi": "Lần sau chị sẽ ghi cách liên lạc ngay lúc khách gửi đồ.",
+            "en": "Next time I will note a contact method when a guest leaves something.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.7,
+            "speaker": "n46_chi_hue"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n46_chi_hue.s3",
+      "title": {
+        "vi": "Trả đúng người",
+        "en": "Returned to the Right Person"
+      },
+      "place": {
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "kind": "home"
+      },
+      "hours": {
+        "from": 8,
+        "to": 13
+      },
+      "cast": [
+        "n46_chi_hue",
+        "n41_co_man"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s3.l01",
+            "vi": "Người nhận đã tới và xác nhận theo cách khách chọn.",
+            "en": "The collector arrived and confirmed their identity in the way the guest chose.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s3.l02",
+            "vi": "Chị đã trao túi còn nguyên, không mở ra.",
+            "en": "I handed over the bag unopened.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s3.l03",
+            "vi": "Khách vừa nhắn đã nhận lại đồ của mình.",
+            "en": "The guest has just messaged to say they received it.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s3.l04",
+            "vi": "Thế thì chiếc kệ ấy có thể để trống rồi.",
+            "en": "Then that shelf can be left clear now.",
+            "voiceRole": "f_middle",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n41_co_man"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s3.l05",
+            "vi": "Chị muốn ghi lại quy trình, không ghi nội dung túi.",
+            "en": "I want to note the process, not the contents of the bag.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s3.l06",
+            "vi": "Em mở lại ảnh quầy để chị xem lối vào nhé.",
+            "en": "Please open the desk photo so I can check the entrance again.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "anh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K5",
+            "near": "Ga Hải Phòng"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s3.l07",
+            "vi": "Lối thông rồi, khách mới cũng dễ tìm đến quầy.",
+            "en": "The way is clear, so new guests can find the desk easily too.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s3.l08",
+            "vi": "Chị sẽ hỏi cách trả đồ ngay khi nhận giữ hộ.",
+            "en": "I will ask how to return an item as soon as I agree to hold it.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s3.l09",
+            "vi": "Không cần kể chuyện riêng của người khách cho ai.",
+            "en": "There is no need to tell anyone the guest’s private story.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s3.l10",
+            "vi": "Cảm ơn cô Mận đã nhắc chị chờ xác nhận.",
+            "en": "Thank you, Mận, for reminding me to wait for confirmation.",
+            "voiceRole": "f_adult",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n46_chi_hue"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n46_chi_hue.s3.l11",
+            "vi": "Và cảm ơn em đã giúp chị dọn chỗ đợi.",
+            "en": "And thank you for helping me arrange the waiting space.",
+            "voiceRole": "f_adult",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n46_chi_hue"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n46_chi_hue",
+        "delta": 10
+      }
+    ]
+  },
+  "estMin": 12.1,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1551,
+    "estSec": 103.7,
+    "writtenBy": "G13c"
+  }
+}
