@@ -87,6 +87,7 @@ export function createWalletApp() {
         } else if(page==='furniture') {
           for(const item of FURNITURE){const row=card(item);row.append(el('p','pc-wallet-price',money(item.price)));action(row,state.items.includes(item.id)?tr('Đã sở hữu','Owned'):tr('Mua','Buy'),'buy',item.id,state.items.includes(item.id)||state.balance<item.price);}
         } else if(page==='garage') {
+          if(ctx.game?.v2?.getV2Enabled?.()===true)button(content,tr('Đội xe','Fleet'),()=>ctx.openApp?.('fleet'),'map');
           content.append(el('p','',tr('Các tầng chỉ đổi sơn, ánh kim và đèn; tốc độ theo loại xe.','Tiers change paint, metal and lights; speed follows vehicle type.')));
           for(const item of VEHICLES){const v=state.vehicles.find(v=>v.vehicle_id===item.id), row=card(item,'coin-stack');row.append(el('p','',`${money(item.price)} · ${tr('Thuê 24 giờ','24-hour rental')} ${money(item.rent)}`));
             if(!v?.owned){action(row,tr('Mua','Buy'),'buy',item.id,state.balance<item.price);action(row,tr('Thuê','Rent'),'rent',item.id,state.balance<item.rent||new Date(v?.rent_until??0)>new Date());}
