@@ -118,3 +118,9 @@ test('layer panel scrolls within the space above the same measured bottom sheet'
   const searchStack=Number(css.match(/#phone #map2Top\{z-index:(\d+)/)[1]);
   assert.ok(Number(rule.match(/z-index:(\d+)/)[1])>searchStack,'key remains readable when it opens over search');
 });
+
+test('layer panel keeps >=190px usable height and hides scale/status while open', () => {
+  const css=fs.readFileSync(new URL('../css/map2.css',import.meta.url),'utf8');
+  assert.match(css,/max-height:max\(190px,calc\(100% - var\(--map2-sheet-height,0px\) - var\(--map2-layer-top\) - 8px\)\)/);
+  assert.match(css,/#map2:has\(#map2LayerPanel:not\(\[hidden\]\)\) :is\(#map2Scale,#map2Status\)\{visibility:hidden\}/);
+});

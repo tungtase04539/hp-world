@@ -265,6 +265,11 @@ html:is([data-pc-color='red-green'],[data-pc-color='blue-yellow']) .map2-key-rou
 .map2-key-destination{width:12px;height:12px;margin:2px;transform:rotate(45deg);background:var(--map-accent)}
 .map2-key-pin{width:14px;height:18px;background:var(--map-accent);border:0;clip-path:polygon(50% 100%,6% 42%,6% 20%,26% 0,74% 0,94% 20%,94% 42%)}
 
+/* F1bFUFUFU review: the panel may overlay the sheet (>=190px = title + 3 chip rows), hides the scale/status pills, and fades/snaps on every layout. */
+#phone #map2 #map2LayerPanel{max-height:max(190px,calc(100% - var(--map2-sheet-height,0px) - var(--map2-layer-top) - 8px));scroll-snap-type:y proximity;scroll-padding-block:8px;-webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent);mask-image:linear-gradient(#000 calc(100% - 14px),transparent);padding-bottom:calc(var(--space-3) + 10px)}
+#phone #map2 #map2Layers .map2LayerChip{scroll-snap-align:start}
+#map2:has(#map2LayerPanel:not([hidden])) :is(#map2Scale,#map2Status){visibility:hidden}
+
 /* J11 — portrait controls leave a readable map between filters and place sheet. */
 #phone.phoneNative[data-phone-layout=portrait] #map2Top{top:var(--space-2);left:var(--space-3);right:var(--space-3)}
 #phone.phoneNative[data-phone-layout=portrait] #map2Search{height:44px;min-height:44px;font-size:var(--body-s-size)}
@@ -283,3 +288,4 @@ html:is([data-pc-color='red-green'],[data-pc-color='blue-yellow']) .map2-key-rou
 #phone.phoneNative[data-phone-layout=portrait] #map2LayerPanel{scroll-snap-type:y proximity;scroll-padding-block:8px;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent);padding-bottom:calc(var(--space-3) + 14px)}
 #phone.phoneNative[data-phone-layout=portrait] #map2Legend{grid-template-columns:minmax(0,1fr)}
 #phone.phoneNative[data-phone-layout=portrait] :is(#map2Legend li,#map2Layers .map2LayerChip){scroll-snap-align:start}
+
