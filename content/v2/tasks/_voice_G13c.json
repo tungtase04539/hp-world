@@ -8,7 +8,8 @@
     "content/v2/tasks/viec_pho_K4.json",
     "content/v2/tasks/viec_pho_K5.json",
     "content/v2/tasks/viec_pho_K6.json",
-    "content/v2/tasks/viec_pho_K7.json"
+    "content/v2/tasks/viec_pho_K7.json",
+    "content/v2/tasks/viec_pho_K8.json"
   ],
   "lines": [
     {
@@ -2341,6 +2342,314 @@
       "vi": "Mâm đã gọn, bà đỡ phải với qua nồi nóng.",
       "en": "The tray is tidy, so I no longer have to reach over the hot pot.",
       "estSec": 2.7,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K8_01.o1",
+      "file": "content/v2/tasks/viec_pho_K8.json",
+      "speaker": "n73_ong_trung",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Cháu nhắn chị Phương ông đã ghi lại giờ mở bếp nhé.",
+      "en": "Please tell Phương that I have noted the kitchen’s opening hours.",
+      "estSec": 3.4,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K8_01.o2",
+      "file": "content/v2/tasks/viec_pho_K8.json",
+      "speaker": "n73_ong_trung",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Ai hỏi, ông sẽ chỉ đến quán trong giờ chị ấy phục vụ.",
+      "en": "When someone asks, I can direct them there during serving hours.",
+      "estSec": 3.5,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K8_01.p1",
+      "file": "content/v2/tasks/viec_pho_K8.json",
+      "speaker": "n73_ong_trung",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Cháu gặp chị ấy thì báo ông đã nhận thông tin.",
+      "en": "When you see her, please say I received the information.",
+      "estSec": 3.1,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K8_01.d1",
+      "file": "content/v2/tasks/viec_pho_K8.json",
+      "speaker": "n73_ong_trung",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "vi": "Chị Phương biết rồi, ông cảm ơn cháu.",
+      "en": "Phương knows now. Thank you.",
+      "estSec": 2.5,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K8_02.o1",
+      "file": "content/v2/tasks/viec_pho_K8.json",
+      "speaker": "n73_ong_trung",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Cháu chụp mặt bảng tin trong ngõ giúp ông nhé.",
+      "en": "Could you photograph the notice board in the lane for me?",
+      "estSec": 3.1,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K8_02.o2",
+      "file": "content/v2/tasks/viec_pho_K8.json",
+      "speaker": "n73_ong_trung",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Chỉ chụp phần khung trống, tránh thông tin của cư dân.",
+      "en": "Photograph only the empty frame, not residents’ information.",
+      "estSec": 3.6,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K8_02.p1",
+      "file": "content/v2/tasks/viec_pho_K8.json",
+      "speaker": "n73_ong_trung",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Đứng gọn một bên để xe và người trong ngõ đi qua.",
+      "en": "Stand to one side so people and vehicles can pass.",
+      "estSec": 3.3,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K8_02.d1",
+      "file": "content/v2/tasks/viec_pho_K8.json",
+      "speaker": "n73_ong_trung",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "vi": "Ông thấy góc bị lệch rồi, lát ông chỉnh lại.",
+      "en": "I can see the crooked corner. I will straighten it later.",
+      "estSec": 2.9,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K8_03.o1",
+      "file": "content/v2/tasks/viec_pho_K8.json",
+      "speaker": "n71_chi_phuong",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "vi": "Em phụ chị một ca bếp cơm phường được không?",
+      "en": "Could you help me for a shift at the community kitchen?",
+      "estSec": 2.9,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K8_03.o2",
+      "file": "content/v2/tasks/viec_pho_K8.json",
+      "speaker": "n71_chi_phuong",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "vi": "Bát sạch ở kệ trong, đường bê nồi để trống.",
+      "en": "Clean bowls are on the inside shelf. Keep the route for carrying pots clear.",
+      "estSec": 2.9,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K8_03.p1",
+      "file": "content/v2/tasks/viec_pho_K8.json",
+      "speaker": "n71_chi_phuong",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "vi": "Khi chia cơm nóng, dùng khăn lót và làm thong thả.",
+      "en": "Use a cloth and take your time when serving hot food.",
+      "estSec": 3.3,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K8_03.d1",
+      "file": "content/v2/tasks/viec_pho_K8.json",
+      "speaker": "n71_chi_phuong",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "vi": "Có thêm đôi tay nên bếp đỡ vội, cảm ơn em.",
+      "en": "An extra pair of hands made the kitchen less rushed. Thank you.",
+      "estSec": 2.8,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K8_04.o1",
+      "file": "content/v2/tasks/viec_pho_K8.json",
+      "speaker": "n74_hau",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "vi": "Bạn chụp lối đến tủ điện để mình xem có bị chắn không.",
+      "en": "Could you photograph the path to the electrical cabinet so I can check it is clear?",
+      "estSec": 3.6,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K8_04.o2",
+      "file": "content/v2/tasks/viec_pho_K8.json",
+      "speaker": "n74_hau",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "vi": "Không mở tủ hay chạm dây, mình sẽ xử lý phần điện.",
+      "en": "Do not open the cabinet or touch any wires. I will handle the electrical work.",
+      "estSec": 3.3,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K8_04.p1",
+      "file": "content/v2/tasks/viec_pho_K8.json",
+      "speaker": "n74_hau",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "vi": "Đứng ngoài khoảng an toàn, chỉ cần thấy lối đi.",
+      "en": "Stay at a safe distance. I only need to see the path.",
+      "estSec": 3.1,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K8_04.d1",
+      "file": "content/v2/tasks/viec_pho_K8.json",
+      "speaker": "n74_hau",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "vi": "Mình thấy chỗ vướng rồi, để mình thu xếp.",
+      "en": "I can see the obstruction. I will take care of it.",
+      "estSec": 2.7,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K8_05.o1",
+      "file": "content/v2/tasks/viec_pho_K8.json",
+      "speaker": "n75_co_dao",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "vi": "Cháu báo ông Trung là cô đã để giỏ rau ở điểm hẹn nhé.",
+      "en": "Please tell Trung I left the basket of greens at the agreed spot.",
+      "estSec": 3.6,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K8_05.o2",
+      "file": "content/v2/tasks/viec_pho_K8.json",
+      "speaker": "n75_co_dao",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "vi": "Giỏ có nắp, đặt trên bàn sạch chứ không để dưới đất.",
+      "en": "The covered basket is on a clean table, not on the ground.",
+      "estSec": 3.5,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K8_05.p1",
+      "file": "content/v2/tasks/viec_pho_K8.json",
+      "speaker": "n75_co_dao",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "vi": "Chỉ đường đến bàn giúp ông, không cần mở giỏ.",
+      "en": "Point him toward the table; there is no need to open the basket.",
+      "estSec": 3,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K8_05.d1",
+      "file": "content/v2/tasks/viec_pho_K8.json",
+      "speaker": "n75_co_dao",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "vi": "Ông Trung nhận lời rồi, cô cảm ơn cháu.",
+      "en": "Trung received the message. Thank you.",
+      "estSec": 2.6,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K8_06.o1",
+      "file": "content/v2/tasks/viec_pho_K8.json",
+      "speaker": "n76_khang",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "vi": "Bạn chụp ghế nghỉ cạnh lối đi giúp mình nhé.",
+      "en": "Could you photograph the bench beside the path for me?",
+      "estSec": 2.9,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K8_06.o2",
+      "file": "content/v2/tasks/viec_pho_K8.json",
+      "speaker": "n76_khang",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "vi": "Mình muốn chọn chỗ dừng mà không chắn người khác.",
+      "en": "I want a place to stop without blocking anyone else.",
+      "estSec": 3.3,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K8_06.p1",
+      "file": "content/v2/tasks/viec_pho_K8.json",
+      "speaker": "n76_khang",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "vi": "Nhìn trước sau khi qua ngõ, đừng chạy băng ra đường.",
+      "en": "Look both ways at the lane; do not run straight into the road.",
+      "estSec": 3.5,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K8_06.d1",
+      "file": "content/v2/tasks/viec_pho_K8.json",
+      "speaker": "n76_khang",
+      "voiceRole": "m_young",
+      "emotion": "cheerful",
+      "vi": "Ghế này lùi khỏi lối, mình sẽ nghỉ ở đó.",
+      "en": "That bench is set back from the path. I will rest there.",
+      "estSec": 2.7,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K8_07.o1",
+      "file": "content/v2/tasks/viec_pho_K8.json",
+      "speaker": "n77_chi_loan",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "vi": "Em giúp chị một ca xếp hàng quần áo nhé.",
+      "en": "Could you help me arrange clothing for a shift?",
+      "estSec": 2.7,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K8_07.o2",
+      "file": "content/v2/tasks/viec_pho_K8.json",
+      "speaker": "n77_chi_loan",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "vi": "Giữ lối thử đồ thoáng, giá nặng để chị nhờ người cùng đẩy.",
+      "en": "Keep the fitting area clear. I will ask for help moving the heavy rack.",
+      "estSec": 3.9,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K8_07.p1",
+      "file": "content/v2/tasks/viec_pho_K8.json",
+      "speaker": "n77_chi_loan",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "vi": "Gấp từng chồng vừa tay, đừng với lên giá cao.",
+      "en": "Fold manageable stacks and do not reach up to the high rack.",
+      "estSec": 3,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K8_07.d1",
+      "file": "content/v2/tasks/viec_pho_K8.json",
+      "speaker": "n77_chi_loan",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "vi": "Giá gọn rồi, khách xem đồ cũng dễ hơn.",
+      "en": "The rack is tidy, and customers can browse more easily.",
+      "estSec": 2.5,
       "nl_intentional": []
     }
   ]
