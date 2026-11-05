@@ -26,6 +26,17 @@ export function screenToWorld(sx, sy, cx, cz, ppm, yaw = Math.PI, northUp = fals
 }
 export const zoomBy = (metres, factor) => Math.max(90, Math.min(3200, metres / factor));
 
+// North-up route bounds in the unobscured part of a canvas, in CSS pixels.
+export function fitRouteBounds(points, width, height, padding = {}) {
+  const {top=0,right=0,bottom=0,left=0}=padding;
+  const usableWidth=width-left-right,usableHeight=height-top-bottom;
+  if(!points?.length || usableWidth<=0 || usableHeight<=0)return null;
+  let x0=Infinity,z0=Infinity,x1=-Infinity,z1=-Infinity;
+  for(const [x,z] of points){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);}
+  const metres=Math.max(90,width*(x1-x0)/usableWidth,width*(z1-z0)/usableHeight),ppm=width/metres;
+  return {metres,center:{x:(x0+x1)/2+(right-left)/(2*ppm),z:(z0+z1)/2+(bottom-top)/(2*ppm)}};
+}
+
 // Máy chủ phải kiểm tra lại nhóm tuổi và quan hệ. Hàm thuần này dùng chung test + cổng server.
 export function canShareExact(senderBand, receiverBand, friends, blocked = false) {
   return canShareExactPin(senderBand, receiverBand, friends, blocked);
