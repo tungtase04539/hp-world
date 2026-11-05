@@ -1,0 +1,752 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n56_chi_duyen",
+  "row": 56,
+  "name": {
+    "vi": "Chị Duyên",
+    "en": "Duyên"
+  },
+  "zone": "K6",
+  "kept": false,
+  "role": {
+    "vi": "Bếp ăn ca cảng",
+    "en": "Port shift-kitchen cook"
+  },
+  "roleTag": "bep_an_ca",
+  "jobLink": "phu_bep",
+  "gender": "f",
+  "ageBand": "adult",
+  "voiceRole": "f_adult",
+  "accent": "hp",
+  "personality": {
+    "vi": "Chị Duyên nhanh tay và ấm áp, nhớ ai thích ăn gì nhưng không ép khách. Chị thích dạy bếp tập thể bằng những việc nhỏ, sạch và gọn.",
+    "en": "Duyên is quick and warm, remembering people’s preferences without pressuring them. She teaches communal cooking through small, tidy tasks."
+  },
+  "bio": {
+    "vi": "Chị nấu cơm ca cho thợ cảng, về nhà thường chia bữa tối với gia đình. Những cặp lồng và bữa ăn chung gợi chị nhớ chuyện ở bếp.",
+    "en": "She cooks shift meals for port workers and often shares supper with family. Lunch tins and shared meals remind her of a kitchen story."
+  },
+  "hours": "05–21",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 4,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K6",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 4,
+      "to": 5,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K6",
+        "near": "Cảng Hoàng Diệu",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 5,
+      "to": 21,
+      "activity": "work",
+      "place": {
+        "kind": "eatery",
+        "zone": "K6",
+        "near": "Cảng Hoàng Diệu",
+        "label": {
+          "vi": "Bếp ăn ca cảng",
+          "en": "Port shift kitchen"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 21,
+      "to": 22,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K6",
+        "near": "Cảng Hoàng Diệu",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 22,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K6",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "tra_cuc",
+      "giftKind": "tea",
+      "vi": "trà hoa cúc",
+      "en": "chrysanthemum tea"
+    },
+    {
+      "tag": "khan_bep",
+      "giftKind": "household",
+      "vi": "khăn bếp vải",
+      "en": "cloth kitchen towel"
+    },
+    {
+      "tag": "cam",
+      "giftKind": "fruit",
+      "vi": "cam chín",
+      "en": "ripe oranges"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "keo_ngot",
+      "giftKind": "sweet",
+      "vi": "kẹo quá ngọt",
+      "en": "very sweet sweets"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n51_chu_thang",
+      "vi": "Nấu bữa cho tổ bốc xếp của chú.",
+      "en": "Cooks for his loading crew."
+    },
+    {
+      "npc": "n52_bac_bay",
+      "vi": "Quen bác bảo vệ ghé ăn sau ca cổng.",
+      "en": "Knows the guard who eats after a gate shift."
+    },
+    {
+      "npc": "n53_anh_manh",
+      "vi": "Quen người lái cẩu thường ghé bếp ca.",
+      "en": "Knows the crane operator who visits the shift kitchen."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Bếp đang nghỉ, mai chị lại chuẩn bị cơm ca.",
+    "en": "The kitchen is closed. I will prepare shift meals tomorrow."
+  },
+  "lines": [
+    {
+      "id": "n56_chi_duyen.d01",
+      "vi": "Em đến sớm, giúp chị xếp bát sạch nhé.",
+      "en": "You are early. Help me set out the clean bowls, please.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n56_chi_duyen.d02",
+      "vi": "Trưa rồi, cơm ca vừa xới xong đây.",
+      "en": "It is noon. The shift rice has just been served.",
+      "voiceRole": "f_adult",
+      "emotion": "cheerful",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n56_chi_duyen.d03",
+      "vi": "Ca tối ghé ăn đi em, bếp vẫn còn nóng.",
+      "en": "Come eat on the evening shift; the kitchen is still warm.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n56_chi_duyen.d04",
+      "vi": "Chào em, rửa tay rồi mình vào bếp.",
+      "en": "Hello. Wash your hands before we enter the kitchen.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n56_chi_duyen.d05",
+      "vi": "Ăn xong rồi đi làm cẩn thận nhé em.",
+      "en": "Take care going back to work after your meal.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n56_chi_duyen.d06",
+      "vi": "Chị dọn bếp đây, hôm khác lại ghé ăn.",
+      "en": "I am tidying the kitchen. Come eat another day.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n56_chi_duyen.d07",
+      "vi": "Tổ bốc xếp hay ghé bếp sau khi bàn giao lượt hàng.",
+      "en": "The loading crew often visits the kitchen after handing over a load.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n56_chi_duyen.d08",
+      "vi": "Ngoài cổng cảng có xe lớn, em đi theo lối người đi bộ.",
+      "en": "Large vehicles use the port gate. Follow the pedestrian route.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n56_chi_duyen.d09",
+      "vi": "Muốn biết ca tàu vào, hỏi Cô Bích bên điều độ.",
+      "en": "To find out about incoming ships, ask Cô Bích in dispatch.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n56_chi_duyen.d10",
+      "vi": "Tàu vào rồi, bếp chuẩn bị bữa theo thông tin của tổ.",
+      "en": "A ship is coming in. The kitchen prepares meals from the crew’s information.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "tau_vao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n56_chi_duyen.d11",
+      "vi": "Mưa rào, chị đưa ghế ngoài hiên vào chỗ khô.",
+      "en": "A shower is here. I will bring the porch stools somewhere dry.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n56_chi_duyen.d12",
+      "vi": "Dao dùng xong phải đặt vào chỗ an toàn, em nhé.",
+      "en": "Put knives somewhere safe when you are finished using them.",
+      "voiceRole": "f_adult",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n56_chi_duyen.d13",
+      "vi": "Rau rửa sạch rồi để riêng trước khi chia cho từng nồi.",
+      "en": "Wash the vegetables and keep them separate before dividing them among pots.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n56_chi_duyen.d14",
+      "vi": "Nồi nóng thì báo nhau trước khi nhấc, đừng vội.",
+      "en": "Tell each other before lifting a hot pot. Do not rush.",
+      "voiceRole": "f_adult",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n56_chi_duyen.d15",
+      "vi": "Mưa tạt cửa bếp, chị lau nền cho khỏi trơn.",
+      "en": "Rain is blowing into the kitchen. I will dry the floor so it is not slippery.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n56_chi_duyen.d16",
+      "vi": "Áo em ướt hết rồi, đứng dưới mái cho khô bớt.",
+      "en": "Your clothes are soaked. Stay under the awning for a while.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n56_chi_duyen.d17",
+      "vi": "Nắng nóng, chị để thêm nước lọc ở bàn nghỉ.",
+      "en": "It is sunny and hot. I will put extra drinking water at the rest table.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n56_chi_duyen.d18",
+      "vi": "Gió lùa làm khăn bay, chị kẹp lên giá đã.",
+      "en": "The wind is blowing the towels away. I will clip them to the rack.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n56_chi_duyen.d19",
+      "vi": "Em vừa ở bãi cảng về, rửa tay rồi chị xới cơm.",
+      "en": "Back from the port yard? Wash your hands and I will serve your rice.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n56_chi_duyen.d20",
+      "vi": "Ca bếp của em xong rồi, ngồi xuống ăn cùng chị.",
+      "en": "Your kitchen shift is over. Sit and eat with me.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n56_chi_duyen.d21",
+      "vi": "Em chạy xe cả ca, uống nước trước khi quay lại đường.",
+      "en": "You have been driving all shift. Drink water before returning to the road.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "van_tai"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n56_chi_duyen.d22",
+      "vi": "Chú Thắng hay nhắc cả tổ ăn đủ trước ca tiếp.",
+      "en": "Chú Thắng often reminds the whole crew to eat before their next shift.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n56_chi_duyen.d23",
+      "vi": "Cặp lồng nào cũng cần rửa sạch và để ráo.",
+      "en": "Every lunch tin needs washing and drying.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n56_chi_duyen.d24",
+      "vi": "Chị để rau riêng cho ai muốn tự thêm.",
+      "en": "I put the vegetables separately for anyone who wants to add them.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n56_chi_duyen.d25",
+      "vi": "Món giản dị mà ăn cùng nhau thì ấm bụng.",
+      "en": "A simple meal feels comforting when shared.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n56_chi_duyen.d26",
+      "vi": "Ở nhà chị hay chia trái cây sau bữa cơm.",
+      "en": "At home I often share fruit after a meal.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n56_chi_duyen.d27",
+      "vi": "Bếp tập thể cần người rửa và người nấu cùng nhịp.",
+      "en": "In a communal kitchen, washing and cooking need to work together.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n56_chi_duyen.d28",
+      "vi": "Chị kiểm từng cặp lồng trước khi cất lên giá.",
+      "en": "I check each lunch tin before putting it on the shelf.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n56_chi_duyen.d29",
+      "vi": "Ai ăn xong cứ để bát đúng khay, chị rửa sau.",
+      "en": "When you finish, leave your bowl on the right tray. I will wash it later.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n56_chi_duyen.d30",
+      "vi": "Chỉ cần có chỗ ngồi sạch, bữa nghỉ cũng dễ chịu hơn.",
+      "en": "A clean place to sit makes a meal break more pleasant.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n56_chi_duyen.r01",
+        "vi": "Chị nhớ em rồi, người hay rửa bát giúp trước khi đi.",
+        "en": "I remember you: you often help wash bowls before leaving.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n56_chi_duyen.r02",
+        "vi": "Chị biết em thích ngồi ở đầu bàn gần cửa.",
+        "en": "I know you like the seat at the end of the table near the door.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n56_chi_duyen.r03",
+        "vi": "Em cất dao đúng chỗ, chị mừng đấy.",
+        "en": "You put the knife away properly. I am glad.",
+        "voiceRole": "f_adult",
+        "emotion": "proud",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      }
+    ],
+    "quen": [
+      {
+        "id": "n56_chi_duyen.r04",
+        "vi": "Quen nhau rồi, chị bớt chút tiền bữa cơm cho em.",
+        "en": "Now we know each other, I can take a little off your meal.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      },
+      {
+        "id": "n56_chi_duyen.r05",
+        "vi": "Nếu bận tay, em nhờ chị giữ cặp lồng hộ.",
+        "en": "If your hands are full, ask me to hold your lunch tin.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n56_chi_duyen.r06",
+        "vi": "Chị giúp em xếp rau trước khi vào ca bếp.",
+        "en": "I can help you arrange the vegetables before your kitchen shift.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "than": [
+      {
+        "id": "n56_chi_duyen.r07",
+        "vi": "Rảnh thì hẹn nhau ăn cơm sau lúc bếp bàn giao.",
+        "en": "When we are free, let us meet for a meal after kitchen handover.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n56_chi_duyen.r08",
+        "vi": "Chị muốn kể em nghe chuyện một cặp lồng cơm ca.",
+        "en": "I would like to tell you a story about a shift-meal tin.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n56_chi_duyen.r09",
+        "vi": "Em nhắn trước, chị để dành chỗ ngồi với cả tổ.",
+        "en": "Message me beforehand and I will save you a seat with the crew.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n56_chi_duyen.r10",
+        "vi": "Em mở quán thì chị sang phụ bếp khi rảnh.",
+        "en": "If you open an eatery, I will help in the kitchen when free.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n56_chi_duyen.r11",
+        "vi": "Chị muốn nấu riêng cho bạn tri kỷ món cơm rau nóng.",
+        "en": "I would like to make my closest friend a warm rice-and-vegetable meal.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      },
+      {
+        "id": "n56_chi_duyen.r12",
+        "vi": "Quầy đông khách, cứ gọi chị phụ xếp bát.",
+        "en": "If the counter gets busy, call me to help arrange the bowls.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n56_chi_duyen.g01",
+        "vi": "Khăn bếp mềm quá, chị cảm ơn em nhiều.",
+        "en": "This kitchen towel is so soft. Thank you very much.",
+        "voiceRole": "f_adult",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      },
+      {
+        "id": "n56_chi_duyen.g02",
+        "vi": "Trà hoa cúc này để uống sau bữa tối thật hợp.",
+        "en": "This chrysanthemum tea will be lovely after supper.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n56_chi_duyen.g03",
+        "vi": "Em nhớ tới chị là chị vui rồi, cảm ơn nhé.",
+        "en": "I am happy you thought of me. Thank you.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n56_chi_duyen.g04",
+        "vi": "Chị ít ăn ngọt, nhưng quý tấm lòng của em.",
+        "en": "I do not eat much sweet food, but I appreciate your thought.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2015,
+    "estSec": 134.4,
+    "writtenBy": "G13a3"
+  }
+}
