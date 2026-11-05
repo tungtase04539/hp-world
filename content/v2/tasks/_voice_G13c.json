@@ -1,0 +1,361 @@
+{
+  "format": "hp.v2.interim.voice/1",
+  "job": "G13c",
+  "files": [
+    "content/v2/tasks/viec_pho_K1.json"
+  ],
+  "lines": [
+    {
+      "lineId": "vp_K1_01.o1",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n07_bac_toan",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "vi": "Có khách muốn tìm Quán hoa, cháu dẫn một đoạn được không?",
+      "en": "A visitor is looking for Quán hoa. Could you guide them partway?",
+      "estSec": 3.8,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_01.o2",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n07_bac_toan",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Cứ đi bộ qua phía Nhà hát lớn, đường đó dễ nhận.",
+      "en": "Walk past Nhà hát lớn; that route is easy to recognise.",
+      "estSec": 3.2,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_01.p1",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n07_bac_toan",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Đến gần hàng hoa rồi, cháu chỉ nốt lối vào nhé.",
+      "en": "You are near the flower stalls now. Please point out the entrance.",
+      "estSec": 3.1,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_01.d1",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n07_bac_toan",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "vi": "Khách tìm được chỗ rồi, bác cảm ơn cháu.",
+      "en": "The visitor found it. Thank you.",
+      "estSec": 2.7,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_02.o1",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n07_bac_toan",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Có người để quên chiếc ô gần hiên Nhà hát lớn.",
+      "en": "Someone left an umbrella near the entrance to Nhà hát lớn.",
+      "estSec": 3.1,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_02.o2",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n07_bac_toan",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Cháu xem giúp nó còn ở đó không, chụp cho bác nhìn nhé.",
+      "en": "Could you check whether it is still there and show me a photo?",
+      "estSec": 3.7,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_02.p1",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n07_bac_toan",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Nhìn sát hàng ghế bên hiên, đừng cầm nhầm ô người khác.",
+      "en": "Look by the benches under the awning; please do not take anyone else’s umbrella.",
+      "estSec": 3.7,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_02.d1",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n07_bac_toan",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "vi": "Đúng chiếc ấy rồi, bác sẽ báo người để quên.",
+      "en": "That is the one. I will let its owner know.",
+      "estSec": 2.9,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_03.o1",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n02_chi_thao",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "vi": "Em chụp bó hoa trên kệ cho chị xem với.",
+      "en": "Could you photograph the bunch on the shelf for me?",
+      "estSec": 2.6,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_03.o2",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n02_chi_thao",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "vi": "Chị muốn xem màu giấy gói có hợp với hoa không.",
+      "en": "I want to see whether the wrapping colour suits the flowers.",
+      "estSec": 3.1,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_03.p1",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n02_chi_thao",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "vi": "Đứng lệch sang bên một chút, đừng chắn lối khách.",
+      "en": "Stand a little to one side so customers can get through.",
+      "estSec": 3.3,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_03.d1",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n02_chi_thao",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "vi": "Nhìn qua ảnh dễ chọn hơn thật, cảm ơn em.",
+      "en": "The picture makes it easier to choose. Thanks.",
+      "estSec": 2.7,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_04.o1",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n03_bac_truc",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Cháu xem Sổ có trang chuyện cũ nào nhắc đến góc phố này không.",
+      "en": "Could you look in your journal for an old story about this corner?",
+      "estSec": 4.1,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_04.o2",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n03_bac_truc",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Bác muốn ghi lại đầu mục để tìm tiếp trong chồng sách.",
+      "en": "I want to note the heading so I can look through my books.",
+      "estSec": 3.6,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_04.p1",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n03_bac_truc",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Cứ đọc kỹ tên trang, bác chờ ở sạp sách.",
+      "en": "Take your time with the page title. I will wait at the bookstall.",
+      "estSec": 2.7,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_04.d1",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n03_bac_truc",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "vi": "Bác ghi lại rồi. Cháu tìm hộ thế là quý lắm.",
+      "en": "I have noted it down. That was a kind help.",
+      "estSec": 2.9,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_05.o1",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n04_chi_mai",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "vi": "Em thử chơi cùng chị một ca ở gần Nhà hát lớn nhé?",
+      "en": "Would you join me for a practice set near Nhà hát lớn?",
+      "estSec": 3.3,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_05.o2",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n04_chi_mai",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "vi": "Chị đang tìm nhịp vừa đủ để người đi bộ nghe thoải mái.",
+      "en": "I am looking for a rhythm that is comfortable for passersby.",
+      "estSec": 3.7,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_05.p1",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n04_chi_mai",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "vi": "Giữ lối đi thoáng, mình đứng gọn vào phía này.",
+      "en": "Keep the walkway clear; let us stand over on this side.",
+      "estSec": 3.1,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_05.d1",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n04_chi_mai",
+      "voiceRole": "f_adult",
+      "emotion": "cheerful",
+      "vi": "Nhịp ấy ổn rồi, tối nay chị có thể tập tiếp.",
+      "en": "That rhythm works. I can keep practising it tonight.",
+      "estSec": 2.9,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_06.o1",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n05_co_ba",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "vi": "Em phụ cô một ca bếp nhé, bát sạch cô để ở đây.",
+      "en": "Could you help in the kitchen for a shift? The clean bowls are here.",
+      "estSec": 3.1,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_06.o2",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n05_co_ba",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "vi": "Để lối bê đồ nóng được rộng một chút.",
+      "en": "Leave enough room to carry the hot food safely.",
+      "estSec": 2.5,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_06.p1",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n05_co_ba",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "vi": "Nồi còn nóng, dùng khăn lót tay rồi hãy nhấc.",
+      "en": "The pot is still hot. Use a cloth before lifting it.",
+      "estSec": 3,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_06.d1",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n05_co_ba",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "vi": "Gọn bếp rồi, cô đỡ cuống tay hẳn.",
+      "en": "The kitchen is tidy now. That makes things easier.",
+      "estSec": 2.2,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_07.o1",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n06_anh_phuc",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "vi": "Em thử chụp mặt trước Nhà hát lớn cho anh xem nhé.",
+      "en": "Could you photograph the front of Nhà hát lớn for me?",
+      "estSec": 3.3,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_07.o2",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n06_anh_phuc",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "vi": "Chọn lúc khung hình thoáng, không cần chụp mặt người.",
+      "en": "Choose a clear view; there is no need to photograph anyone’s face.",
+      "estSec": 3.5,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_07.p1",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n06_anh_phuc",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "vi": "Đứng chỗ an toàn trên vỉa hè, đừng lùi xuống đường.",
+      "en": "Stay safely on the pavement; do not step back into the road.",
+      "estSec": 3.4,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_07.d1",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n06_anh_phuc",
+      "voiceRole": "m_adult",
+      "emotion": "proud",
+      "vi": "Khung cửa lên rõ rồi, anh xem được ánh sáng nữa.",
+      "en": "The doorway is clear, and I can see the light too.",
+      "estSec": 3.2,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_08.o1",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n10_bac_tu",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Cháu qua Quán hoa nhắn chị Thảo giúp bác nhé.",
+      "en": "Could you take a message to Thảo at Quán hoa?",
+      "estSec": 3,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_08.o2",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n10_bac_tu",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Bảo chị ấy bác đã tìm thấy chiếc giỏ chị gửi nhờ.",
+      "en": "Tell her I found the basket she asked me to look after.",
+      "estSec": 3.3,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_08.p1",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n10_bac_tu",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Chị Thảo ở phía gian hoa, cháu gặp thì nói rõ giỏ còn nguyên.",
+      "en": "Thảo is by the flower stall. Please tell her the basket is intact.",
+      "estSec": 4.1,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K1_08.d1",
+      "file": "content/v2/tasks/viec_pho_K1.json",
+      "speaker": "n10_bac_tu",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "vi": "Chị ấy nghe rồi à? Tốt, bác để giỏ chỗ khô ráo.",
+      "en": "She got the message? Good. I will keep the basket somewhere dry.",
+      "estSec": 3.1,
+      "nl_intentional": []
+    }
+  ]
+}
