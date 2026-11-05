@@ -1,0 +1,830 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n76_khang",
+  "row": 76,
+  "name": {
+    "vi": "Khang",
+    "en": "Khang"
+  },
+  "zone": "K8",
+  "kept": false,
+  "role": {
+    "vi": "Người chạy bộ",
+    "en": "Recreational runner"
+  },
+  "roleTag": "chay_bo",
+  "gender": "m",
+  "ageBand": "young",
+  "voiceRole": "m_young",
+  "accent": "hp",
+  "personality": {
+    "vi": "Khang vui vẻ, thích rủ bạn chạy nhưng không ép ai theo tốc độ của mình. Cậu coi nghỉ đúng lúc là một phần của cuộc vận động.",
+    "en": "Khang is cheerful and enjoys inviting friends to run, without pushing anyone to match his pace. He considers timely rest part of exercise."
+  },
+  "bio": {
+    "vi": "Khang sống ở khu Việt Tiệp và thường chạy trước khi về ăn với người nhà. Cậu thích rủ bạn chạy vòng hồ hoặc thử một cuộc đua thân thiện.",
+    "en": "Khang lives in Việt Tiệp and often runs before joining his family for a meal. He likes inviting friends for a lap around the lake or a friendly race."
+  },
+  "hours": "05–08, 17–20",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 4,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K8",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 4,
+      "to": 5,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K8",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 5,
+      "to": 8,
+      "activity": "work",
+      "place": {
+        "kind": "street",
+        "zone": "K8",
+        "label": {
+          "vi": "Đường tập trong khu",
+          "en": "Neighborhood running route"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 8,
+      "to": 12,
+      "activity": "leisure",
+      "place": {
+        "kind": "home",
+        "zone": "K8",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 12,
+      "to": 13,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K8",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 13,
+      "to": 16,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K8",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 16,
+      "to": 17,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K8",
+        "label": {
+          "vi": "Đường trong khu",
+          "en": "Neighborhood street"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 17,
+      "to": 20,
+      "activity": "work",
+      "place": {
+        "kind": "street",
+        "zone": "K8",
+        "label": {
+          "vi": "Đường tập trong khu",
+          "en": "Neighborhood running route"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 20,
+      "to": 22,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K8",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 22,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K8",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "khan_tap",
+      "giftKind": "clothing",
+      "vi": "khăn tập",
+      "en": "exercise towel"
+    },
+    {
+      "tag": "binh_nuoc",
+      "giftKind": "household",
+      "vi": "bình nước",
+      "en": "water bottle"
+    },
+    {
+      "tag": "chuoi_chin",
+      "giftKind": "fruit",
+      "vi": "chuối chín",
+      "en": "ripe bananas"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "keo_cung",
+      "giftKind": "sweet",
+      "vi": "kẹo cứng",
+      "en": "hard candy"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n79_ong_bon",
+      "vi": "Thường giảm bước chào ông khi chạy qua.",
+      "en": "He slows down to greet him on his run."
+    },
+    {
+      "npc": "n65_my",
+      "vi": "Quen qua các buổi vận động trong khu.",
+      "en": "They met through neighborhood exercise."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Khang nghỉ chạy, chiều lại ra đường tập.",
+    "en": "Khang is resting and returns to his route in the afternoon."
+  },
+  "lines": [
+    {
+      "id": "n76_khang.d01",
+      "vi": "Chào bạn, mình vừa khởi động xong ở đầu ngõ.",
+      "en": "Hello. I have just warmed up at the lane entrance.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n76_khang.d02",
+      "vi": "Bạn cũng ra ngoài buổi sáng à? Không khí dễ chịu thật.",
+      "en": "Out this morning too? The air feels good.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n76_khang.d03",
+      "vi": "Chiều rồi, bạn có muốn đi bộ cùng một đoạn không?",
+      "en": "It is afternoon. Want to walk part of the way with me?",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n76_khang.d04",
+      "vi": "Đường bắt đầu lên đèn, mình chạy chậm lại đây.",
+      "en": "The streetlights are coming on. I am slowing down.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n76_khang.d05",
+      "vi": "Mình về giãn chân, bạn cũng nghỉ khi thấy mỏi nhé.",
+      "en": "I am going home to stretch. Rest when you feel tired too.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n76_khang.d06",
+      "vi": "Hẹn gặp lại, nhớ quan sát xe khi ra đầu ngõ.",
+      "en": "See you again. Watch for traffic at the lane entrance.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n76_khang.d07",
+      "vi": "Chỗ ngoặt gần khu dân cư khuất tầm nhìn, mình giảm bước ở đó.",
+      "en": "The bend near the neighborhood has poor visibility. I slow down there.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n76_khang.d08",
+      "vi": "Sáng sớm đường còn thoáng, nhưng vẫn nhường người đi bộ nhé.",
+      "en": "The street is quieter early, but still give pedestrians room.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4
+    },
+    {
+      "id": "n76_khang.d09",
+      "vi": "Qua góc chim của Ông Bổn, chạy nhẹ để chim khỏi giật mình.",
+      "en": "Run gently past Ông Bổn's bird corner so the birds are not startled.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n76_khang.d10",
+      "vi": "Mưa rào tới rồi, mình tìm mái che rồi chờ đã.",
+      "en": "A shower is coming. Let us find cover and wait.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n76_khang.d11",
+      "vi": "Chim sổng à? Mình dừng lại, để ông chủ lồng quan sát.",
+      "en": "A bird got loose? I will stop and let its owner see where it went.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "chim_song_long"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n76_khang.d12",
+      "vi": "Mình bắt đầu bằng bước chậm, rồi mới tăng nhịp vừa sức.",
+      "en": "I start at a slow pace, then build up comfortably.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n76_khang.d13",
+      "vi": "Lúc qua người đi bộ, mình giảm tốc và chừa khoảng trống.",
+      "en": "I slow down and leave room when passing pedestrians.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n76_khang.d14",
+      "vi": "Bạn cứ chọn tốc độ của bạn, mình không cần đua hôm nay.",
+      "en": "Choose your own pace. We do not have to race today.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n76_khang.d15",
+      "vi": "Chạy xong mình đi bộ một đoạn cho nhịp thở dịu lại.",
+      "en": "After running, I walk for a while to let my breathing settle.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n76_khang.d16",
+      "vi": "Đường trơn sau mưa, mình chuyển sang đi bộ cho an toàn.",
+      "en": "The road is slippery after rain. I will walk for safety.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n76_khang.d17",
+      "vi": "Mưa nặng hạt quá, nghỉ dưới mái đến khi dễ đi hơn.",
+      "en": "The rain is heavy. Rest under cover until it is easier to travel.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n76_khang.d18",
+      "vi": "Trời oi, mình uống nước và rút ngắn buổi tập.",
+      "en": "It is muggy. I will drink water and make the session shorter.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nong"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n76_khang.d19",
+      "vi": "Gió ngược làm bước nặng hơn, mình chậm lại cũng được.",
+      "en": "The headwind makes running harder. It is fine to slow down.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n76_khang.d20",
+      "vi": "Bạn vừa giao hàng xong, nghỉ vai rồi hãy vận động.",
+      "en": "You just finished a delivery. Rest your shoulders before exercising.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n76_khang.d21",
+      "vi": "Vừa tan ca cảng thì mình ngồi uống nước đã.",
+      "en": "After a port shift, let us sit and drink some water first.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n76_khang.d22",
+      "vi": "Đứng bếp lâu rồi, bạn thử duỗi chân nhẹ xem.",
+      "en": "After standing in the kitchen, try a gentle leg stretch.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n76_khang.d23",
+      "vi": "Mình thích chạy vòng hồ, nhưng không cần lần nào cũng thật nhanh.",
+      "en": "I like running around the lake, but not every lap needs to be fast.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 4.3
+    },
+    {
+      "id": "n76_khang.d24",
+      "vi": "Mỹ từng rủ mình thử chuyền cầu sau buổi tập.",
+      "en": "Mỹ once invited me to try a shuttlecock rally after practice.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n76_khang.d25",
+      "vi": "Người nhà thường để sẵn chỗ cho mình ăn sau khi về.",
+      "en": "My family usually saves me a place at the table after my run.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n76_khang.d26",
+      "vi": "Đôi giày khô sẽ dễ chịu hơn khi ra đường.",
+      "en": "Dry shoes are more comfortable for going out.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n76_khang.d27",
+      "vi": "Đua thân thiện thì về chậm cũng vẫn vui mà.",
+      "en": "A friendly race can be fun even if you finish slowly.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n76_khang.d28",
+      "vi": "Bình nước của mình đặt cạnh ghế, mình dừng lại lấy đã.",
+      "en": "My water bottle is by the chair. I will stop and get it.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n76_khang.d29",
+      "vi": "Bạn thích chạy một mình hay có người đi cùng?",
+      "en": "Do you prefer running alone or with someone?",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n76_khang.d30",
+      "vi": "Ông Bổn hay ngồi gần đây, mình chào khẽ khi đi qua.",
+      "en": "Ông Bổn often sits nearby. I greet him quietly as I pass.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n76_khang.r01",
+        "vi": "Mình nhớ bạn rồi, từng gặp nhau lúc mình nghỉ ở đầu ngõ.",
+        "en": "I remember meeting you when I rested at the lane entrance.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n76_khang.r02",
+        "vi": "Lần tới đi ngang, bạn cứ vẫy tay chào.",
+        "en": "Wave hello next time you pass.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      },
+      {
+        "id": "n76_khang.r03",
+        "vi": "Mình nhận ra bạn hay chọn đoạn đường râm này.",
+        "en": "I recognize you from this shady stretch of road.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "quen": [
+      {
+        "id": "n76_khang.r04",
+        "vi": "Quen rồi, cần người đi bộ cùng mình đi với bạn.",
+        "en": "Now that we know each other, I can walk with you.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n76_khang.r05",
+        "vi": "Mình giữ bình nước giúp lúc bạn buộc lại dây giày.",
+        "en": "I can hold your water bottle while you tie your shoes.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n76_khang.r06",
+        "vi": "Muốn hỏi hoạt động trong khu, mình hỏi Mỹ giúp.",
+        "en": "If you want to know about activities nearby, I can ask Mỹ.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "than": [
+      {
+        "id": "n76_khang.r07",
+        "vi": "Mình quý bạn rồi, rảnh thì nhắn nhau ra hồ đi bộ.",
+        "en": "We are good friends now. Message me when you have time for a lakeside walk.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n76_khang.r08",
+        "vi": "Chiều nào tiện, hai đứa gặp nhau tập nhẹ trong khu.",
+        "en": "On a free afternoon, let us meet for light exercise nearby.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      },
+      {
+        "id": "n76_khang.r09",
+        "vi": "Có buổi chạy vui, mình sẽ nhắn để bạn cân nhắc tham gia.",
+        "en": "I will message you about a casual run so you can decide whether to join.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n76_khang.r10",
+        "vi": "Bạn là người đồng hành mình tin, nhanh chậm đều chờ nhau.",
+        "en": "You are a running partner I trust. We wait for each other at any pace.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.8
+      },
+      {
+        "id": "n76_khang.r11",
+        "vi": "Quán bạn cần dọn ghế sau buổi tập, mình sang phụ.",
+        "en": "I can help put away chairs at your shop after practice.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n76_khang.r12",
+        "vi": "Mình dành chiếc khăn tập mới cho người bạn cùng đường.",
+        "en": "I saved a new exercise towel for my running companion.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n76_khang.g01",
+        "vi": "Bình nước này vừa tay, cảm ơn bạn nhiều.",
+        "en": "This water bottle fits my hand. Thanks so much.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n76_khang.g02",
+        "vi": "Khăn mềm quá, mình dùng sau buổi tập nhé.",
+        "en": "This towel is so soft. I will use it after practice.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n76_khang.g03",
+        "vi": "Mình bất ngờ thật, cảm ơn bạn đã nhớ.",
+        "en": "What a surprise. Thanks for thinking of me.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      },
+      {
+        "id": "n76_khang.g04",
+        "vi": "Để mình cất món này ở nhà cho cẩn thận.",
+        "en": "I will keep this safe at home.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n76_khang.g05",
+        "vi": "Mình không hay dùng món ấy, nhưng cảm ơn tấm lòng của bạn.",
+        "en": "I do not use that often, but I appreciate the thought.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 47,
+    "viChars": 2329,
+    "estSec": 155.1,
+    "writtenBy": "G13a4"
+  }
+}
