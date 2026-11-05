@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>G3d · Sân thử hoa tiêu D5</title>
+<link rel="icon" href="/assets/brand/favicon.ico">
+<link rel="stylesheet" href="/css/ui3/fonts.css">
+<script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>
+<style>
+ html,body{margin:0;width:100%;height:100%;font-family:"Be Vietnam Pro",sans-serif;background:#213c47;color:#f5eedf}
+ #qa-label{position:absolute;inset:0 0 auto;height:20px;margin:0;padding:2px 8px;box-sizing:border-box;font-size:10px;line-height:16px;background:#18333d;color:#fff;z-index:10}
+ #host{position:absolute;inset:20px 0 0}
+ .g3d-kit-frame{display:flex;flex-direction:column;--ink:#21383e;--glass-solid:#f3efdf;--line:#667c7f}
+ .g3d-kit-frame[data-theme=night]{--ink:#f3efdf;--glass-solid:#21383f;--line:#91aaad}
+ .g3d-kit-title{position:absolute!important;left:24px;top:24px;margin:0;font-size:18px;z-index:5;background:var(--glass-solid);padding:6px 12px;border-radius:20px;color:var(--ink)}
+ .g3d-kit-header{position:absolute!important;right:24px;top:24px;display:grid;gap:6px;z-index:5;width:132px}
+ .g3d-kit-frame .g3d-kit-header>.pc-port-header{display:grid;width:100%;gap:6px}
+ .g3d-kit-timer,.g3d-kit-quality{box-sizing:border-box;background:var(--glass-solid);color:var(--ink);padding:5px 8px;border-radius:8px;font-size:11px;font-variant-numeric:tabular-nums}
+ .g3d-kit-timer{height:36px;display:grid;place-items:center;font-size:15px;font-weight:700}
+ .g3d-kit-quality{position:relative;min-height:22px;padding:3px 5px 6px;line-height:13px}
+ .g3d-kit-quality-bar{position:absolute;bottom:2px;left:5px;height:3px;background:#408261;max-width:calc(100% - 10px)}
+ .g3d-kit-footer{position:absolute!important;top:72px;left:24px;z-index:5}
+ .g3d-kit-footer button{min-width:64px;min-height:44px;background:var(--glass-solid);color:var(--ink);border:1px solid var(--line);border-radius:10px}
+ .g3d-kit-frame[data-layout=port] .g3d-kit-title{top:12px;left:12px;max-width:160px;font-size:15px}
+ .g3d-kit-frame[data-layout=port] .g3d-kit-header{top:12px;right:12px;width:112px}
+ .g3d-kit-frame[data-layout=port] .g3d-kit-footer{top:54px;left:12px}
+ .g3d-kit-frame[data-layout=port] .pc-port-step{width:126px;max-width:126px}
+ .g3d-kit-frame[data-layout=land] .g3d-kit-title{top:10px;left:12px;font-size:15px}
+ .g3d-kit-frame[data-layout=land] .g3d-kit-header{top:10px;right:12px;width:112px}
+ .g3d-kit-frame[data-layout=land] .g3d-kit-quality{height:16px;min-height:16px;font-size:9px;line-height:10px;padding:0 4px 4px}
+ .g3d-kit-frame[data-layout=land] .g3d-kit-footer{top:52px;left:12px}
+</style>
+<p id="qa-label">SÂN THỬ G3d · D5 · Cổng G14 giả lập theo hợp đồng; G3h kiểm kit thật · Luồng cục bộ chưa khảo sát</p>
+<main id="host"></main>
+<script type="module">
+import * as THREE from 'three';
+import { mountPilot } from '/js/jobs4/port/pilot.js';
+import { pilotPlugin } from '/js/shared/v2/jobs/port/pilot.js';
+import { scoreLog } from '/js/shared/v2/jobs_api.js';
+import { PORT_DESIGN } from '/js/shared/v2/jobs/port/design.js';
+
+const [jobs,fixtures]=await Promise.all(['/content/v2/jobs.json','/tests/v2/fixtures/g3d_traces.json'].map(async url=>{const r=await fetch(url);if(!r.ok)throw Error('stage input '+url);return r.json();}));
+await document.fonts.load('700 24px "Saira Condensed"');await document.fonts.ready;
+const root=document.querySelector('#host');
+const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setPixelRatio(1);
+const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');
+const gpu=gl.getParameter(ext?.UNMASKED_RENDERER_WEBGL??gl.RENDERER);
+let mount,scene,camera,task,ms=0,view='cam.ship_chase',fixture,profile='T1',result=null,reduced=false;
+const life={mounts:0,disposals:0,inputAcquired:0,inputReleased:0,cameraAcquired:0,cameraReleased:0,viewAcquired:0,viewRestored:0,cancels:[],events:[],results:[],poses:[],audio:[],components:[]};
+const keys=(p,want)=>{if(Object.keys(p).sort().join(',')!==want.sort().join(','))throw Error('G14 port props mismatch');};
+const element=(tag,cls)=>{const e=document.createElement(tag);e.className=cls??'';return e;};
+const kit={render:{
+ ShiftTimer(p){keys(p,['remainingS']);const e=element('div','g3d-kit-timer');e.dataset.component='timer';kit.update(e,p);life.components.push('ShiftTimer');return e;},
+ QualityMeter(p){keys(p,['quality','estimate','label']);const e=element('div','g3d-kit-quality');e.dataset.component='quality';e.setAttribute('role','progressbar');e.setAttribute('aria-valuemin','.8');e.setAttribute('aria-valuemax','1.25');e.append(element('span','g3d-kit-quality-word'),element('div','g3d-kit-quality-bar'));kit.update(e,p);life.components.push('QualityMeter');return e;},
+ MiniGameFrame(p){keys(p,['title','header','body']);if(!(p.header instanceof HTMLElement&&p.body instanceof HTMLElement))throw Error('G14 slots not elements');
+   const e=element('section','g3d-kit-frame'),title=element('h2','g3d-kit-title'),header=element('header','g3d-kit-header'),footer=element('footer','g3d-kit-footer'),leave=element('button');
+   e.dataset.component='frame';leave.type='button';leave.dataset.action='leave';leave.textContent='Bỏ ca';footer.append(leave);title.textContent=p.title;header.append(p.header);e.append(title,header,p.body,footer);life.components.push('MiniGameFrame');return e;}
+},update(e,p){
+ if(e.dataset.component==='timer'){keys(p,['remainingS']);const s=Math.ceil(p.remainingS);e.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')+' còn lại';}
+ else if(e.dataset.component==='quality'){keys(p,['quality','estimate','label']);e.setAttribute('aria-valuenow',p.quality);e.children[0].textContent=p.label+' · '+(p.quality>=1.15?'Rất khéo':p.quality>=1.05?'Khéo':p.quality>=.9?'Ổn':'Tạm được');e.children[1].style.width=((p.quality-.8)/.45*100)+'%';}
+ else if(e.dataset.component==='frame'){keys(p,['title']);e.querySelector('h2').textContent=p.title;}else throw Error('unknown G14 component');
+},ensureCss(){/* Explicit contract-port double; production kit proof belongs to G3h. */}};
+function dispose(){if(!mount)return;mount.dispose();mount=null;scene=null;camera=null;renderer.domElement.remove();life.disposals++;}
+function mounted(options={}) {
+ dispose();ms=0;profile=options.profile??'T1';reduced=options.reduced??false;result=null;
+ fixture=fixtures.profiles.find(f=>f.name===(options.fixture??'pilot-tho-perfect')&&(!options.vesselKind||f.context.scenario?.vesselKind===options.vesselKind));
+ if(!fixture)throw Error('fixture not found');
+ task=pilotPlugin.makeTask(fixture.seed,fixture.rank,{...fixture.context,jobsTable:jobs.rows,...options.context});if(task.ok===false)throw Error(task.code);
+ scene=new THREE.Scene();scene.background=new THREE.Color(task.gameHour>=18||task.gameHour<6?'#1B303B':'#92AEB7');
+ if(task.radar)scene.fog=new THREE.FogExp2('#657B85',1/150);
+ camera=new THREE.PerspectiveCamera(45,1,.1,task.channel.route.at(-1).z+task.vessel.lengthM*4);
+ const input={acquire({onDisconnect}){life.inputAcquired++;life.disconnect=onDisconnect;return{releaseHolds(){},release(){life.inputReleased++;}};}};
+ const cameraPort={acquire(){life.cameraAcquired++;return{release(){life.cameraReleased++;},resize(){}};},
+   setMode(mode){const previous=view;view=mode;life.viewAcquired++;return()=>{view=previous;life.viewRestored++;};}};
+ life.events=[];
+ mount=mountPilot({enabled:true,task,root,kit,clock:{nowMs:()=>ms},scene,camera:cameraPort,input,profile,
+   needsEffects:options.tired?{heavyTaskMul:.9}:{heavyTaskMul:1},
+   materialFactory({map,emissive}){return{material:new THREE.MeshBasicMaterial({vertexColors:true,map:map??null,transparent:Boolean(map),side:map?THREE.DoubleSide:THREE.FrontSide,color:emissive?0xffffff:task.gameHour>=18?0xa3bac6:0xffffff}),owned:true};},
+   host:{submit:{taskId:'j4:g3d-stage',revision:1,reqId:'g3d-stage'},camera:cameraPort,
+     event:e=>life.events.push(e),cancel:reason=>life.cancels.push(reason),
+     actor:{pose:(phase,opts)=>life.poses.push({phase,...opts})},audio:{cue:id=>{if(life.audio.at(-1)!==id)life.audio.push(id);}},
+     attachScene(stage){stage.prepend(renderer.domElement);return()=>renderer.domElement.remove();},
+     result({body}){result=scoreLog(jobs,pilotPlugin,body.events,task);life.results.push(result);return result;}
+   }});
+ life.mounts++;resize();advance(0);return snapshot();
+}
+function advance(to) {
+ if(!mount)throw Error('mount disposed');if(to<ms-1e-6)throw Error('stage clock rewind');ms=to;
+ for(let n=0;n<20000;n++){mount.update({reducedMotion:reduced});const s=mount.snapshot().simulation;if(s.caughtUp&&s.queued===0)break;if(n===19999)throw Error('replay did not drain');}
+ draw();
+}
+function draw(){if(!mount||!scene||!camera)return;
+ const s=mount.snapshot().simulation.state,ship=s.ship,d=PORT_DESIGN.props.props[task.vessel.kind].dims;
+ const x=-ship.x,z=ship.z;
+ if(view==='cam.ladder_qte'){camera.fov=48;camera.position.set(x-task.vessel.beamM/2-7,2.5,z+6);camera.lookAt(x-task.vessel.beamM/2,task.vessel.freeboardM/2,z);}
+ else if(view==='cam.ship_bridge'){camera.fov=55;camera.position.set(x,d.bridgeEyeM,z-task.vessel.lengthM/2+d.superstructure[0]*.8);camera.lookAt(x,d.bridgeEyeM-2,z+task.vessel.lengthM);}
+ else if(task.role==='tau_keo'){camera.fov=45;camera.position.set(-s.tug.x-34,24,s.tug.z-30);camera.lookAt(-s.tug.x+8,1,s.tug.z);}
+ else{const fit=Math.max(1,.9/camera.aspect);camera.fov=45;camera.position.set(x+task.vessel.lengthM*.32*fit,task.vessel.lengthM*.42*fit,z-task.vessel.lengthM*1.15*fit);camera.lookAt(x,1,z+task.vessel.lengthM*.1);}
+ camera.updateProjectionMatrix();renderer.render(scene,camera);
+}
+function resize(){if(!mount)return;mount.resize({width:root.clientWidth,height:root.clientHeight});
+ const stage=root.querySelector('[data-port-slot=stage]'),w=stage.clientWidth,h=stage.clientHeight,scale=Math.min(1,640/w,360/h);
+ renderer.setSize(Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),false);camera.aspect=w/h;camera.updateProjectionMatrix();draw();}
+function input(event) {
+ const p=event.payload,c=p.c;
+ if(event.kind==='kd'||event.kind==='ku'){
+   const code={helm_port:'KeyA',helm_stbd:'KeyD',tug_port:'KeyQ',tug_stbd:'KeyE'}[c];if(!code)throw Error('unbound key '+c);
+   window.dispatchEvent(new KeyboardEvent(event.kind==='kd'?'keydown':'keyup',{code,key:code.at(-1).toLowerCase(),bubbles:true}));
+ } else if(event.kind==='ax'){
+   const n=root.querySelector(`[data-pilot-range="${c}"]`);if(!n)throw Error('unbound axis '+c);n.value=p.v;n.dispatchEvent(new Event('input',{bubbles:true}));
+ } else if(event.kind==='tap'){
+   if(c==='telegraph'){const n=root.querySelector('[data-pilot-range=telegraph]');n.value=['astern','stop','slow','half','full'].indexOf(p.id);n.dispatchEvent(new Event('input',{bubbles:true}));}
+   else if(c==='radio'||c==='buoy'){const n=root.querySelector(`[data-pilot-action="${c}"][data-choice="${p.id}"]`);if(!n)throw Error('choice not visible '+p.id);n.click();}
+   else {const n=root.querySelector(`[data-pilot-action="${c}"]`);if(!n)throw Error('unbound tap '+c);n.click();}
+ } else throw Error('unbound input kind');
+}
+function play({untilMs=Infinity,fromStart=true}={}) {
+ if(!mount)throw Error('mount required');
+ for(const e of fixture.events){if(e.atMs>untilMs)break;if(!fromStart&&e.atMs<ms)continue;advance(e.atMs);input(e);advance(Math.max(e.atMs+1000/120,ms));}
+ if(Number.isFinite(untilMs))advance(Math.max(untilMs,ms));
+ return snapshot();
+}
+function snapshot(){const state=mount?.snapshot();const visible=n=>{const s=getComputedStyle(n);return s.display!=='none'&&s.visibility!=='hidden'&&n.getBoundingClientRect().width>0&&n.getBoundingClientRect().height>0;};
+ const targets=[...root.querySelectorAll('button,input')].filter(visible).map(n=>{const r=n.getBoundingClientRect();return{label:n.getAttribute('aria-label')??n.textContent??n.dataset.pilotRange,action:n.dataset.pilotAction??n.dataset.pilotRange??n.dataset.action,x:r.x,y:r.y,w:r.width,h:r.height,disabled:n.disabled};});
+ return {task:task?{rank:task.rank,role:task.role,hull:task.vessel.kind,lengthM:task.vessel.lengthM,radar:task.radar,prediction:task.prediction,durationMs:task.durationMs}:null,
+   atMs:ms,state:state?.simulation.state,counts:state?.scene,events:state?.recorder.events,held:state?.recorder.held,
+   result,frame:root.firstElementChild?{layout:root.firstElementChild.dataset.layout,theme:root.firstElementChild.dataset.theme,motion:root.firstElementChild.dataset.motion,phase:root.firstElementChild.dataset.pilotPhase}:null,
+   life:{...life,disconnect:undefined,events:undefined},css:document.querySelectorAll('link[data-port-css]').length,targets,view,
+   renderer:{calls:renderer.info.render.calls,tris:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,canvas:{w:renderer.domElement.width,h:renderer.domElement.height}},
+   tier:profile==='T0'?0:1,profile,gpu,stageOnly:true,worldRouteSurveyed:false};
+}
+function lifecycle(reason){if(reason==='blur')window.dispatchEvent(new Event('blur'));
+ else if(reason==='pointercancel')root.firstElementChild?.dispatchEvent(new PointerEvent('pointercancel',{bubbles:true,pointerId:7}));
+ else if(reason==='escape')window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape'}));
+ else if(reason==='disconnect')life.disconnect?.();else if(reason==='leave')root.querySelector('[data-action=leave]')?.click();return snapshot();}
+function shutdown(){dispose();renderer.dispose();renderer.forceContextLoss();window.removeEventListener('resize',resize);}
+window.addEventListener('resize',resize);
+window.g3dStage=Object.freeze({mount:mounted,advance,play,snapshot,resize,dispose,shutdown,lifecycle,
+  raw:e=>{input(e);advance(ms+1000/120);return snapshot();},
+  disabled(){const before={nodes:root.childElementCount,css:document.querySelectorAll('link[data-port-css]').length,input:life.inputAcquired,camera:life.cameraAcquired};mountPilot({enabled:false,root,host:new Proxy({},{get(){throw Error('disabled host touched');}})}).dispose();return{before,after:{nodes:root.childElementCount,css:document.querySelectorAll('link[data-port-css]').length,input:life.inputAcquired,camera:life.cameraAcquired}};},
+  result:quality=>{mount.update({result:{quality}});return snapshot();}});
+window.__hp={tier:0,gpu,qaStage:true};
+window.g3dReady=true;
+</script>
+</html>
