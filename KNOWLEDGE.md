@@ -2082,6 +2082,11 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
 24. **Hướng giải quyết của Opus tự mâu thuẫn số đếm** (06/11 APPROACH_G15: áp quyết định tuyến 03 ⇒ 23 điểm dừng nhưng vẫn ghi tổng 152, đúng là
     151); bản nháp Codex báo NO-GO đúng, nhưng `approach_ok.sh` cho qua mọi `rc=0` kể cả NO-GO. Chặn: cổng chỉ qua khi `STATUS: GO` hoặc Opus ghi
     `SPEC_RESOLVED <ID>` sau khi sửa; người viết hướng giải quyết phải tự cộng lại mọi tổng/số đếm sau khi áp quyết định của chủ dự án.
+    Cùng đêm: APPROACH_G5 đòi bộ kiểm tốc độ chặn 1,2× trong khi noibo cố ý cho dư `SLACK_MUL 1.2` + 1 m (js/shared/constants.js:94) ⇒ sửa thành
+    chặn 1,5×; SPECCHK NO-GO chỉ vì gói phía trên được thả bằng `SPECCHK_RESOLVED <ID>` (specq đọc). Luật: con số trong hướng giải quyết phải
+    đối chiếu hằng số thật trên noibo (git grep) trước khi chốt.
+25. **Đo "tiến trình còn chạy" bằng giờ sửa tệp trên Windows là SAI**: tệp đang mở (phiên Codex .jsonl) lớn lên mà giờ sửa đứng yên hàng chục
+    phút ⇒ selfcheck báo nhầm "x20 treo 21 phút". Chặn: so TỔNG KÍCH THƯỚC giữa các lần đo (`phaseD/selfcheck.state.json`).
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
