@@ -213,3 +213,52 @@ Câu hỏi cho chủ G0: khoản thưởng đang gộp vào chất lượng củ
 ### Left for I1 (bổ sung)
 
 - I1/G14: nạp stylesheet định nghĩa `pc-btn` cùng `css/v2/services.css`, kiểm một lần nút phụ và nút vô hiệu dưới `data-theme` tối. Chỉ là ghi chú bàn giao, chưa kiểm CSS.
+
+## G11FUFU — sửa thưởng chủ và trần lương xe
+
+Base hộp: `cade64d34bd9edb4b4563402c6c2b68c8d170d62`, commit đóng gói tên `base`, nhánh cục bộ `main`. Đã đọc primer trước và kiểm HEAD có đủ `server/src/game/services.js`, `server/test/services_v2_engine.test.js`, `tests/v2/g11_property.test.mjs` cùng báo cáo G11/G11FU; cây ban đầu sạch. Đây là xác nhận nội dung G11 trong snapshot, không phải đối chiếu SHA nhánh `noibo` trên máy chủ. Mục này chỉ nối cuối báo cáo, giữ nguyên lịch sử lượt G11FU thất bại.
+
+### Task 1–2
+
+`settleWithOwnerBonus` dùng `npc = shiftPay(economy, {...request, rank: sellerRank})`: cùng quality, duration, modifiers, group, minutesWorkedToday, earnedToday, dailyCap và AFK, không gộp premium G0 vào quality. Thưởng đúng một lần bằng `floor(npc * (1 + realBonus))`; eat kẹp tiếp theo cả earned-passive room và till room.
+
+Wrapper truyền cho `settleService` một bản xem bảng cục bộ có `realBonus=0` cho loại dịch vụ đang xét, giữ bảng gốc nguyên vẹn. Vì vậy kiểm ví ban đầu cũng dựa trên khoản NPC, tránh từ chối ví vừa đủ cho khoản cuối chỉ vì premium-in-quality cũ. Sau đó cập nhật đồng bộ ví/két/earnedPassive, kiểm lại walletCap, lưu payment cuối vào receipt; replay không tính thưởng lại.
+
+Ride chọn cách **kẹp về NPC đã soft-cap khi `earnedToday >= dailyCap`**. Khi đó sellerGets không vượt `shiftPay` cùng counters; bonus không cộng thêm vào ví sau trần. `dailyCap` ở G0 là ngưỡng giảm lương, không phải chặn toàn bộ khoản trả; decay và AFK vẫn do `shiftPay` xử lý.
+
+300 giây, Chủ, không modifier/decay/AFK; eat còn đủ room:
+
+| Quality | NPC chưa soft-cap | Eat | Ride chưa soft-cap | Ride tại/vượt dailyCap |
+|---|---:|---:|---:|---:|
+| 1 | 31.666 | 37.999 | 34.832 | 15.833 |
+| 1,25 | 39.583 | 47.499 | 43.541 | 19.791 |
+
+Property bound P2/P5 dùng NPC **cùng quality**, thay cho best-quality NPC: `floor(npc*(1+bonus))`, ride tại/vượt dailyCap kẹp về npc, các khoản vào két kẹp theo room; fleet giữ tillPayment. Kiểm lương tại/vượt dailyCap đã bao gồm ride.
+
+### Kiểm thử và bằng chứng
+
+Test hồi quy trên production base trước khi sửa: 4 test được chọn, 1 đạt / 3 trượt; tái hiện eat q=1 `45600 !== 37999`. Lần chọn riêng test ride tại dailyCap trượt `19157 !== 15833`. Log và exit code lưu tại `/work/evidence/g11fufu/regression-red.tap`, `regression-red.json`, `ride-cap-red.tap`, `ride-cap-red.json`.
+
+Lệnh yêu cầu đã chạy với phụ thuộc server có sẵn:
+
+```text
+node --test server/test/services_v2_*.test.js tests/v2/g11_*.test.mjs
+tests 37; pass 37; fail 0; skipped 0; cancelled 0; todo 0
+exit 0; duration_ms 27525.550646
+```
+
+Test mới kiểm số tiền tại q=1/q=1,25, receipt/replay và delta ví/két; room=0/7 theo từng giới hạn passive; cả dailyCap tuổi 24h/240h, trước/đúng/sau ngưỡng, decay 0/150/240 phút, AFK; ví vừa đầy và vượt 1đ. Test tích hợp dùng shared ledger earnedToday, xác nhận cùng khoản capped trong svc_wage, service log và receipt/replay.
+
+Property seed `20261105`: 2.000 chuỗi, 24 hoặc 40 bước, 3–5 ngày VN; 41.775 settlement thành công, 10.331 replay, 8.274 collect. Tỷ lệ seller/NPC cùng quality tối đa: eat **1,2**, ride **1,1**, repair/photo/tour/fleet **1**. Log đầy đủ và metadata: `/work/evidence/g11fufu/validation.log`, `validation.json`; HEAD/hash đầu vào: `baseline.json`. PGlite không thay thế bằng chứng row-lock PostgreSQL thật.
+
+### Câu hỏi cho chủ G0
+
+G0 `servicePay` vẫn nhân premium vào quality trước clamp, khác quyết định thưởng tường minh của G11. Chủ G0 cần chốt bỏ premium-in-quality hay chuẩn hóa API nền NPC để các caller chỉ cộng thưởng một lần, gồm q=1,25 và trạng thái soft-cap. G11 hiện loại premium qua bản xem bảng cục bộ; các caller trực tiếp của G0 vẫn cần đối chiếu hợp đồng.
+
+### Left for I1
+
+- I1/G14: tải stylesheet định nghĩa `pc-btn` cùng `css/v2/services.css`; kiểm nút secondary và disabled một lần dưới `data-theme` tối. Đây là bàn giao Task 3, chưa chạy kiểm CSS/trình duyệt trong lượt này.
+
+Chỉ sửa bốn tệp trong allowlist; `git diff --check` đạt. Bằng chứng kiểm phạm vi và tính nối cuối báo cáo: `/work/evidence/g11fufu/scope-audit.json`. Không chạy lại suite ngoài nhóm yêu cầu.
+
+STATUS: GO

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import * as feature from '../src/api/services.js';
-import {createServices,ORDER_TTL_MS} from '../src/game/services.js';
+import {createServices,settleRequest,settleWithOwnerBonus,ORDER_TTL_MS} from '../src/game/services.js';
 import {createPassive} from '../src/game/passive.js';
 import {ledger} from '../src/game/quest3_store.js';
 import {FEATURES} from '../src/main.js';
@@ -10,9 +10,78 @@ import {bootTestServer,getJson} from './helpers/client.mjs';
 import {guest,connectPlayer,post} from './core_util.mjs';
 import {loadTables} from '../../tests/v2/harness.mjs';
 import {vnDay} from '../../js/shared/v2/clock.js';
+import {shiftPay,dailyCap} from '../../js/shared/v2/econ.js';
+import {passiveCap} from '../../js/shared/v2/own.js';
 import {S2C} from '../../js/shared/protocol.js';
 const tables=loadTables(),jobIds={eat:'phu_bep',ride:'xe_om',repair:'sua_xe',photo:'chup_anh',tour:'huong_dan',fleet_rental:'taxi'};
 const rid=()=>crypto.randomUUID();
+function bonusFixture(kind,{quality=1,earnedToday=0,minutesWorkedToday=0,afkMs=0,accountAgeHours=240}={}){
+ const now=Date.parse('2026-11-05T08:00:00Z');
+ const request=settleRequest({tables,order:{id:'bonus_order',buyer_id:'A',seller_id:'B',kind,job_id:jobIds[kind],quoted_price:15000,price_factor:1,created_at:now-300000},verify:{seconds:300,quality,routeVerified:true,hasVenue:true,afkMs},now,sameDevice:false,level:10,earnedToday,minutesWorkedToday,sellerCreatedAt:now-accountAgeHours*3600000});
+ const account=wallet=>({wallet,till:0,earnedPassive:{},shopLevel:4,shops:[{place:'front',open:true}],fleet:[]});
+ const state={accounts:{A:account(1000000),B:account(100)},log:[],rentals:[],receipts:{}};
+ const npc=shiftPay(tables.economy,{...request,rank:request.sellerRank});
+ return {request,state,npc};
+}
+test('G11FUFU owner bonus: same-quality NPC +20% eat / +10% ride at q=1 and q=1.25',()=>{
+ for(const [quality,npcPay,eatPay,ridePay] of [[1,31666,37999,34832],[1.25,39583,47499,43541]]){
+  for(const [kind,expected] of [['eat',eatPay],['ride',ridePay]]){
+   const {request,state,npc}=bonusFixture(kind,{quality}),before=structuredClone(state),day=vnDay(request.now);
+   assert.equal(npc,npcPay);
+   const result=settleWithOwnerBonus(tables,state,request);
+   assert.equal(result.ok,true);assert.equal(result.payment.counted,true);
+   assert.equal(result.payment.sellerGets,expected,`${kind} quality ${quality}`);
+   assert.equal(result.state.accounts.B.wallet,100+(kind==='ride'?expected:0));
+   assert.equal(result.state.accounts.B.till,kind==='eat'?expected:0);
+   assert.equal(result.state.accounts.B.earnedPassive[day],kind==='eat'?expected:0);
+   assert.equal(result.state.accounts.A.wallet,1000000-result.payment.buyerPays);
+   assert.deepEqual(result.state.receipts[request.requestId].payment,result.payment);
+   assert.deepEqual(state,before);
+   const replay=settleWithOwnerBonus(tables,result.state,{...request,now:request.now+1000});
+   assert.equal(replay.replayed,true);assert.deepEqual(replay.payment,result.payment);assert.deepEqual(replay.state,result.state);
+  }
+ }
+});
+test('G11FUFU eat bonus respects both passive room limits and leaves the wallet intact',()=>{
+ for(const quality of [1,1.25])for(const limit of ['earned','till'])for(const room of [0,7]){
+  const {request,state}=bonusFixture('eat',{quality}),day=vnDay(request.now),cap=passiveCap(tables,state.accounts.B,day);
+  if(limit==='earned')state.accounts.B.earnedPassive[day]=cap-room;
+  else state.accounts.B.till=cap-room;
+  const before=structuredClone(state.accounts.B),result=settleWithOwnerBonus(tables,state,request);
+  assert.equal(result.ok,true);assert.equal(result.payment.counted,true);
+  assert.equal(result.payment.sellerGets,room);assert.equal(result.payment.intoTill,room);
+  assert.equal(result.state.accounts.B.wallet,before.wallet);
+  assert.equal(result.state.accounts.B.till,before.till+room);
+  assert.equal(result.state.accounts.B.earnedPassive[day],(before.earnedPassive[day]||0)+room);
+ }
+});
+test('G11FUFU counted rides never exceed capped shiftPay at either dailyCap, with decay and AFK',()=>{
+ for(const accountAgeHours of [24,240])for(const quality of [1,1.25])for(const minutesWorkedToday of [0,150,240]){
+  const cap=dailyCap(tables.economy,accountAgeHours*3600000);
+  for(const earnedToday of [cap,cap+100000,cap-1])for(const afkMs of [0,300000]){
+   const {request,state,npc}=bonusFixture('ride',{quality,earnedToday,minutesWorkedToday,afkMs,accountAgeHours});
+   const result=settleWithOwnerBonus(tables,state,request),capped=earnedToday>=cap;
+   assert.equal(result.ok,true);assert.equal(result.payment.counted,true);
+   assert.equal(result.payment.sellerGets,capped?npc:Math.floor(npc*1.1));
+   if(capped)assert.ok(result.payment.sellerGets<=npc);
+   assert.equal(result.state.accounts.B.wallet,100+result.payment.sellerGets);
+   assert.equal(result.payment.intoTill,0);assert.equal(result.state.accounts.B.till,0);
+   assert.deepEqual(result.state.receipts[request.requestId].payment,result.payment);
+  }
+ }
+});
+test('G11FUFU ride wallet limit is checked against the final payment',()=>{
+ for(const quality of [1,1.25])for(const earnedToday of [0,tables.economy.dailyCaps.later]){
+  const {request,state,npc}=bonusFixture('ride',{quality,earnedToday});
+  const expected=earnedToday>=request.dailyCap?npc:Math.floor(npc*1.1);
+  state.accounts.B.wallet=tables.economy.walletCap-expected;
+  const before=structuredClone(state),result=settleWithOwnerBonus(tables,state,request);
+  assert.equal(result.ok,true);assert.equal(result.payment.sellerGets,expected);
+  assert.equal(result.state.accounts.B.wallet,tables.economy.walletCap);assert.deepEqual(state,before);
+  state.accounts.B.wallet++;
+  assert.deepEqual(settleWithOwnerBonus(tables,state,request),{ok:false,code:'wallet_full'});
+ }
+});
 test('G11 flag off: zero app calls, no provide, GET/POST 404',async()=>{
  const prev=process.env.V2_ENABLED;delete process.env.V2_ENABLED;
  try{
@@ -118,6 +187,19 @@ test('G11 engine and HTTP: transactional providers, caps, identity, safety, repl
   const o=await start('repair');time+=300000;const r=await svc.complete(A,{orderId:o.id,requestId:rid()});assert.ok(r.sellerGets>0);assert.equal(r.earnedToday>=1500000,true);
   const expired=await start();time+=ORDER_TTL_MS;await assert.rejects(svc.complete(A,{orderId:expired.id,requestId:rid()}),/expired/);assert.equal((await db.one('SELECT status FROM v2_service_order WHERE id=$1',[expired.id])).status,'expired');assert.equal((await db.one('SELECT count(*)::int n FROM g11_effect WHERE order_id=$1',[expired.id])).n,0);const next=await start();await svc.cancel(A,{orderId:next.id});
   const row=await db.one('SELECT extract(epoch FROM completed_at)*1000 AS ms FROM v2_service_order WHERE id=$1',[o.id]);assert.equal(Number(row.ms),time-ORDER_TTL_MS);
+ });
+ await t.test('G11FUFU ride uses earnedToday from shared ledger and persists only the capped wage',async()=>{
+  await clear();
+  const seller=await db.one('SELECT created_at FROM accounts WHERE id=$1',[B]);
+  const cap=dailyCap(tables.economy,time-new Date(seller.created_at).getTime());
+  await db.query("INSERT INTO wallet_ledger(account_id,idempotency_key,source,amount,balance,balance_version,created_at) VALUES($1,$2,'job_wage',$3,1000000,300,$4)",[B,'fixture:ridecap:'+rid(),cap,new Date(time)]);
+  const receipt=await done('ride');
+  assert.equal(receipt.counted,true);assert.ok(receipt.earnedToday>=cap);
+  const expected=shiftPay(tables.economy,{rank:'hoc_viec',seconds:300,quality:1.25,earnedToday:receipt.earnedToday,dailyCap:cap});
+  assert.equal(receipt.sellerGets,expected);
+  const wage=await db.one('SELECT amount FROM wallet_ledger WHERE idempotency_key=$1',['svc_wage:'+receipt.orderId]);assert.equal(wage.amount,expected);
+  const log=await db.one('SELECT seller_got,receipt FROM v2_service_log WHERE order_id=$1',[receipt.orderId]);assert.equal(log.seller_got,expected);assert.equal(log.receipt.sellerGets,expected);
+  const replay=await svc.complete(A,{orderId:receipt.orderId});assert.equal(replay.replay,true);assert.equal(replay.sellerGets,expected);
  });
  await t.test('all done orders have exactly one effect; order lease timestamps follow injected clock',async()=>{
   const bad=await db.one("SELECT count(*)::int n FROM v2_service_order o LEFT JOIN g11_effect e ON e.order_id=o.id WHERE o.status='done' AND e.order_id IS NULL");assert.equal(bad.n,0);
