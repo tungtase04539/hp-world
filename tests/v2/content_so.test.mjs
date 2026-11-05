@@ -35,9 +35,14 @@ export const NPC_TABLE = [
 ];
 
 // ---- JSON Schema tập con (type, const, enum, pattern, min/maxLength, minimum/maximum, required, properties,
-// additionalProperties:false, items, min/maxItems, $ref '#/$defs/x'). Không cần gói npm.
+// additionalProperties:false, items, min/maxItems, boolean schema, if/then/else, $ref '#/$defs/x'). Không cần gói npm.
 export function validate(s, v, at = '$', rootS = s, out = []) {
+  if (typeof s === 'boolean') { if (!s) out.push(`${at}: không được phép`); return out; }
   if (s.$ref) return validate(rootS.$defs[s.$ref.replace('#/$defs/', '')], v, at, rootS, out);
+  if (s.if) {
+    const branch = validate(s.if, v, at, rootS, []).length === 0 ? s.then : s.else;
+    if (branch !== undefined) validate(branch, v, at, rootS, out);
+  }
   const t = Array.isArray(v) ? 'array' : v === null ? 'null' : Number.isInteger(v) ? 'integer' : typeof v;
   if (s.type && !(s.type === t || (s.type === 'number' && t === 'integer'))) { out.push(`${at}: type ${t} ≠ ${s.type}`); return out; }
   if ('const' in s && v !== s.const) out.push(`${at}: ≠ const ${s.const}`);
@@ -60,7 +65,7 @@ export function validate(s, v, at = '$', rootS = s, out = []) {
   if (t === 'object') {
     for (const k of s.required || []) if (!(k in v)) out.push(`${at}: thiếu '${k}'`);
     for (const [k, x] of Object.entries(v)) {
-      if (s.properties?.[k]) validate(s.properties[k], x, `${at}.${k}`, rootS, out);
+      if (s.properties && Object.hasOwn(s.properties, k)) validate(s.properties[k], x, `${at}.${k}`, rootS, out);
       else if (s.additionalProperties === false) out.push(`${at}: thừa '${k}'`);
     }
   }
@@ -185,6 +190,7 @@ test('food, legacy fish, qualitative kite feats and ordered rare items',()=>{
   const fish=data.ca.entries;
   assert.equal(new Set(fish.map(entry=>entry.name.vi)).size,16);
   assert.equal(fish.filter(entry=>entry.rare).length,4);
+  assert.deepEqual(fish.filter(entry=>entry.rare).map(entry=>entry.id),['ca06','ca08','ca11','ca15']);
   assert.deepEqual(fish.map(entry=>entry.legacy).filter(Boolean).sort(),['fish_ca_bong','fish_ca_chep','fish_ca_doi','fish_ca_ro_phi'].sort());
   const oldFish=readFileSync(new URL('../../js/shared/life2.js',import.meta.url),'utf8');
   for (const entry of fish.filter(item=>item.legacy)) assert(oldFish.includes(`id:'${entry.legacy}'`),entry.legacy);
@@ -266,6 +272,122 @@ test('voice export exactly covers each voiced line',()=>{
   assert.deepEqual(voice.lines,expected);
 });
 
+const bodySentences = text => text.normalize('NFC').split(/[.!?…]+/u)
+  .map(sentence=>sentence.toLocaleLowerCase('vi').replace(/\s+/gu,' ').trim()
+    .replace(/^[\s"'“”‘’«»]+|[\s"'“”‘’«»]+$/gu,''))
+  .filter(Boolean);
+
+test('body sentences occur at most twice across all six pages, in VI and EN',()=>{
+  for (const lang of ['vi','en']) {
+    const occurrences=new Map();
+    for (const {page,entry} of all) for (const sentence of bodySentences(entry.body[lang])) {
+      if (!occurrences.has(sentence)) occurrences.set(sentence,[]);
+      occurrences.get(sentence).push(`${page}.${entry.id}`);
+    }
+    const repeated=[...occurrences].filter(([,ids])=>ids.length>2)
+      .map(([sentence,ids])=>`${ids.length}× ${ids.join(', ')}: ${sentence}`);
+    assert.deepEqual(repeated,[],`${lang}: câu body lặp quá hai lần`);
+  }
+});
+
+// G13dF: khóa các câu kết mẫu đã bỏ, kể cả khi chỉ còn một lần hoặc đổi hoa/thường/dấu kết câu.
+const bannedClosers = {
+  vi: [
+    'Mỗi quầy có cách nêm riêng, nên người ăn có thể hỏi trước để chọn hương vị hợp mình.',
+    'Một phần vừa dọn ra đem theo mùi bếp ấm, hợp với lúc người đi phố muốn ngồi nghỉ.',
+    'Sổ ghi lại những nét dễ nhận ra; cách bày và gia vị vẫn tùy bàn tay người nấu.',
+    'Người bán chuẩn bị gọn gàng để khách có thể thong thả thưởng thức khi món còn ngon.',
+    'Điều làm món quen thuộc không chỉ là nguyên liệu mà còn là nhịp dọn hàng mỗi ngày.',
+    'Tùy khẩu vị, khách có thể hỏi thêm về cách phục vụ trước khi chọn một phần.',
+    'Chuyện dừng ở việc giản dị ấy, dành khoảng trống cho người nghe tự hình dung phần còn lại.',
+    'Đây chỉ là một lát cắt bịa ra, không phải lời kể về một cư dân hay sự kiện cụ thể.',
+    'Không cần một kết thúc lớn; cách những người xa lạ nhường nhau đã làm ngày thường dễ chịu hơn.',
+    'Một việc rất nhỏ cũng đủ thành chuyện để kể, miễn là không nhầm tưởng nó đã thực sự xảy ra.',
+    'Mẩu chuyện không ghi lại danh tính ai, chỉ giữ một khoảnh khắc tưởng tượng của khu phố.',
+    'Câu chuyện dành cho người đi phố một lời nhắc nhẹ, không ghi nhận một sự kiện có thật.',
+    'Không có tên người thật trong chuyện; điều đọng lại là sự quan tâm ở một góc phố.',
+    'Tình huống nhỏ được đặt ra để người đọc nghĩ về sự tử tế khi đi giữa phố.',
+    'Mỗi mùa đem tới một góc nhìn riêng.',
+    'Một người dẫn đường có thể chỉ nói về sắc đỏ rồi nhường khách tự ngắm.',
+    'Một góc nhìn chậm rãi giúp người đi phố thấy công trình trong đời sống hôm nay, thay vì chỉ lướt qua tên trên bản đồ.',
+    'Có thể đứng lại một lúc để nhận ra hình dáng chung, rồi tiếp tục chuyến đi mà không làm ảnh hưởng sinh hoạt quanh đó.',
+    'Tên địa điểm được giữ nguyên trong Sổ.',
+    'Mục này giới thiệu dáng vẻ bên ngoài, không thay cho hướng dẫn tại chỗ.',
+    'Đường nét công trình trở nên dễ nhớ hơn khi được đặt cạnh nhịp người và khoảng không chung của khu phố.',
+    'Không cần biết mọi chi tiết mới có thể bắt đầu quan sát.',
+    'Một bước dừng ngắn cũng mở ra cách nhìn khác về khu phố.',
+    'Sổ dành chỗ cho cả công trình lẫn khoảng đường dẫn đến đó, nơi mọi người vẫn đi qua với việc riêng của mình.',
+    'Mỗi người có thể chọn một góc nhìn khác, miễn là không cản trở lối đi và công việc của người xung quanh.',
+    'Điều đáng giữ lại là cách công trình góp mặt trong một chuyến đi, chứ không phải những chi tiết chưa được kiểm chứng.',
+    'Hãy để mọi người cùng sử dụng khoảng đường này.',
+    'Gặp con cá này trong Sổ là dịp để ý những khoảng bờ có cây cỏ soi xuống nước.',
+    'Mục này lưu lại vẻ ngoài đặc trưng của cá nước ngọt, không phải lời hứa về một mẻ câu dễ dàng.',
+    'Màu và hình dáng riêng giúp trang cá thêm đa dạng mà vẫn thuộc nhóm nước ngọt.',
+    'Chờ đúng lúc và giữ tay mềm là một cách tận hưởng buổi chiều.',
+    'Sự cẩn thận để niềm vui bay diều không làm vướng người khác.',
+  ],
+  en: [
+    'Each stall seasons it differently, so diners can ask first and choose the flavor they prefer.',
+    'A freshly served portion carries the warmth of the kitchen, welcome when a walker wants a rest.',
+    'The journal records the recognizable details; presentation and seasoning remain up to the cook.',
+    'The seller prepares it neatly so guests can enjoy it at their leisure while it is at its best.',
+    'What makes it familiar is not only the ingredients but also the daily rhythm of setting up.',
+    'Depending on their tastes, guests can ask how it is served before choosing a portion.',
+    'The story ends with that simple act, leaving listeners room to imagine the rest.',
+    'This is an invented glimpse, not an account of a particular resident or event.',
+    'There is no need for a grand ending; the strangers’ consideration makes an ordinary day gentler.',
+    'A small act can become a story, as long as no one mistakes it for something that really happened.',
+    'The tale records no one’s identity, only an imagined neighborhood moment.',
+    'The story offers walkers a gentle reminder; it does not document a real event.',
+    'No real person is named in the story; what remains is a moment of care on a street corner.',
+    'The small imagined situation invites the reader to think about kindness while moving through the city.',
+    'Each season offers a different view.',
+    'A guide can mention the red and let visitors look for themselves.',
+    'A slower view helps a walker see the structure as part of life today instead of merely passing a name on a map.',
+    'Pause to notice the overall shape, then continue the walk without disturbing life around it.',
+    'The place name is preserved in the journal.',
+    'This entry describes the exterior and does not replace local instructions.',
+    'The structure’s lines become easier to remember alongside the people and shared spaces of the neighborhood.',
+    'There is no need to know every detail before looking.',
+    'A short pause can offer another view of the neighborhood.',
+    'The journal makes room for the structure and its approach, where people continue on their own errands.',
+    'Everyone can choose a different viewpoint, provided it does not obstruct the paths or work of others.',
+    'What is worth keeping is how the structure appears on a walk, not details that have not been verified.',
+    'Let everyone share this part of the route.',
+  ],
+};
+
+test('entry bodies contain none of the retired filler closers',()=>{
+  for (const lang of ['vi','en']) {
+    const banned=new Set(bannedClosers[lang].flatMap(bodySentences));
+    for (const {page,entry} of all) {
+      const found=bodySentences(entry.body[lang]).filter(sentence=>banned.has(sentence));
+      // Kiểm toàn body: nối thêm câu sau không được dùng để che câu kết mẫu cũ.
+      assert.deepEqual(found,[],`${page}.${entry.id}.${lang}: câu kết sáo`);
+    }
+  }
+});
+
+test('fiction is declared once in the schema and flagged on ke, never repeated in prose',()=>{
+  const storySchema=schema.$defs.chuyenEntry;
+  assert.equal(storySchema.properties.fiction.const,true);
+  assert(storySchema.properties.fiction.description.includes('tưởng tượng'));
+  const disclaimer={vi:'Đây là chuyện tưởng tượng, không kể một sự kiện có thật.',en:'This is an imagined story, not an account of a real event.'};
+  for (const entry of data.chuyen_cu.entries) {
+    assert(!('fictional' in entry),`${entry.id}: giữ cờ fiction hiện có`);
+    for (const lang of ['vi','en']) assert(!bodySentences(entry.body[lang]).includes(bodySentences(disclaimer[lang])[0]),`${entry.id}.${lang}: disclaimer trong body`);
+  }
+  const ke=data.chuyen_cu.entries.find(entry=>entry.kind==='ke');
+  const su=data.chuyen_cu.entries.find(entry=>entry.kind==='su');
+  for (const key of ['fiction','teller','tellLine']) {
+    const missing={...ke}; delete missing[key];
+    assert(validate(storySchema,missing,'$',schema).length>0,`schema phải bắt thiếu ${key} ở ke`);
+  }
+  for (const invalid of [{...ke,fiction:false},{...ke,facts:su.facts},{...su,fiction:true},{...su,fiction:false},{...su,facts:[]}]) {
+    assert(validate(storySchema,invalid,'$',schema).length>0,`schema phải bắt tổ hợp sai ${invalid.kind}`);
+  }
+});
+
 test('content counts and voice pacing',()=>{
   let chars=0,seconds=0;
   for (const page of pages) {
@@ -276,6 +398,11 @@ test('content counts and voice pacing',()=>{
     console.log(`${page}: entries=${entries.length} viChars=${data[page].meta.viChars} lines=${lines.length} estSec=${pageSeconds.toFixed(1)}`);
   }
   console.log(`TOTAL: entries=${all.length} viChars=${chars} estSec=${seconds.toFixed(1)} minutes=${(seconds/60).toFixed(2)}`);
+  assert(chars>=60_000 && chars<=80_000,`Tổng VI phải trong 60–80k, hiện ${chars}`);
+  // G13d đầu vào: 48 tellLine, tổng estSec chính xác 159,7 giây (đơn vị 0,1 s tránh sai số cộng).
+  assert.equal(all.filter(({entry})=>entry.tellLine).length,48);
+  const deciseconds=all.reduce((sum,{entry})=>sum+(entry.tellLine?Math.round(entry.tellLine.estSec*10):0),0);
+  assert(deciseconds>=1597,`Thoại không ngắn hơn sàn G13d 159,7 giây: ${deciseconds/10}`);
   for (const page of ['chuyen_cu','cong_trinh']) console.log(`${page} zones: ${Array.from({length:8},(_,index)=>`K${index+1}=${data[page].entries.filter(entry=>entry.zone===`K${index+1}`).length}`).join(' ')}`);
   const stories=data.chuyen_cu.entries;
   console.log(`stories: su=${stories.filter(entry=>entry.kind==='su').length} ke=${stories.filter(entry=>entry.kind==='ke').length} tellers=${new Set(stories.filter(entry=>entry.teller).map(entry=>entry.teller)).size}`);

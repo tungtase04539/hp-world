@@ -37,8 +37,8 @@
         "en": "A fin beside the bank"
       },
       "body": {
-        "vi": "Cá rô phi có thân dẹt và chiếc vây lưng dài. Khi mặt hồ yên, người câu thường nhìn khoảng nước sát bờ trước khi thả mồi.",
-        "en": "Tilapia have flat bodies and long dorsal fins. When the lake is still, an angler often studies the water by the bank before casting."
+        "vi": "Cá rô phi thân dẹt, vây lưng dài. Nhìn dọc sống lưng trước rồi tới phần mình, bạn sẽ dễ nhớ dáng cá hơn. Bên hồ yên, người câu còn ngó khoảng nước sát bờ trước khi thả mồi.",
+        "en": "Tilapia have flat bodies and long dorsal fins. Look along the back and then the body to remember the shape. By a quiet lake, anglers watch the water near the bank before casting."
       },
       "zone": "K3",
       "unlock": {
@@ -65,8 +65,8 @@
         "en": "Carp scales underwater"
       },
       "body": {
-        "vi": "Những hàng vảy lớn làm cá chép dễ nhận ra khi kéo lên gần mặt nước. Con cá khỏe này gợi người câu giữ cần chắc và kiên nhẫn.",
-        "en": "Rows of large scales make a carp easy to recognize near the surface. This strong fish calls for a steady rod and patience."
+        "vi": "Những hàng vảy lớn của cá chép hiện rõ lúc cá lên gần mặt nước. Nhìn được vảy rồi cũng đừng lơi tay: cá còn khỏe. Giữ cần chắc, chờ cho ổn rồi hãy ngắm tiếp lớp vảy ấy.",
+        "en": "A carp's large scales show clearly near the surface. Keep a firm hold even while looking; the fish is strong. Wait for it to settle before studying the scales again."
       },
       "zone": "K3",
       "unlock": {
@@ -149,8 +149,8 @@
         "en": "Grass by the water"
       },
       "body": {
-        "vi": "Cá trắm cỏ có thân dài và lớp vảy rõ. Gặp con cá này trong Sổ là dịp để ý những khoảng bờ có cây cỏ soi xuống nước.",
-        "en": "Grass carp have long bodies and distinct scales. Finding one in the journal invites a closer look at grassy banks reflected in the water."
+        "vi": "Cá trắm cỏ thân dài, vảy rõ từng hàng. Bạn thử lần mắt từ đầu tới đuôi rồi nhìn lại lớp vảy, hai nét ấy dễ nhớ hơn cái tên trên Sổ. Bóng cây cỏ bên bờ vẫn nằm trên mặt nước quanh chỗ câu.",
+        "en": "Grass carp have long bodies with clear rows of scales. Follow the shape from head to tail, then study the scales. Reflections of the bankside plants lie on the water around the fishing spot."
       },
       "zone": "K3",
       "unlock": {
@@ -177,8 +177,8 @@
         "en": "A gray back near the surface"
       },
       "body": {
-        "vi": "Cá mè trắng có thân dẹt và màu sáng. Mặt nước rộng của sông Cấm làm một lần chờ phao cũng thành lúc nghỉ chân yên tĩnh.",
-        "en": "Silver carp have flat, pale bodies. On the broad Cấm River, waiting for the float can become a quiet pause in the day."
+        "vi": "Cá mè trắng thân dẹt, màu sáng. Đứng ở chỗ câu bên sông Cấm, nhìn ngang phần mình rồi đối chiếu lại dáng trong Sổ. Mặt nước rộng dễ làm mắt đi xa, chiếc phao trước mặt vẫn cần để ý đấy.",
+        "en": "Silver carp have flat, pale bodies. At a fishing spot on the Cấm, compare the side of the fish with its notebook shape. The broad water may draw your gaze away, but keep an eye on the float."
       },
       "zone": "K4",
       "unlock": {
@@ -205,8 +205,8 @@
         "en": "The mottled carp"
       },
       "body": {
-        "vi": "Dáng đầu lớn cùng những vệt màu không đều giúp phân biệt cá mè hoa. Trong trò chơi, đây là một mục khó gặp của trang cá.",
-        "en": "A broad head and uneven markings distinguish the bighead carp. In the game, this is one of the less common journal finds."
+        "vi": "Cá mè hoa có đầu lớn và những vệt màu không đều trên thân. Trong trang cá, đây là mục khó gặp. Thấy rồi thì nhìn kỹ mảng màu cạnh đầu, đừng chỉ nhớ mỗi dáng cá lướt qua.",
+        "en": "Bighead carp have large heads and uneven markings. This is a rare entry in the game's fish page. When you see one, study the marks beside its head as well as its outline."
       },
       "zone": "K4",
       "unlock": {
@@ -233,8 +233,8 @@
         "en": "The scales of a mud carp"
       },
       "body": {
-        "vi": "Cá trôi có thân thuôn và hàng vảy xếp đều. Một buổi mưa nhẹ bên sông Tam Bạc khiến tiếng nước trở thành bạn đồng hành của người câu.",
-        "en": "Mud carp have streamlined bodies and even rows of scales. In light rain beside the Tam Bạc River, the sound of water keeps an angler company."
+        "vi": "Cá trôi thân thuôn, hàng vảy xếp đều. Lúc nhìn gần, thử theo một hàng vảy dọc mình cá cho khỏi lẫn dáng. Bên sông Tam Bạc có buổi mưa nhẹ, tiếng nước rơi chen vào lúc người câu ngồi chờ.",
+        "en": "Mud carp have streamlined bodies and even rows of scales. Follow a row along the fish to remember its form. On a lightly rainy day by the Tam Bạc, drops join the sound of an angler's wait."
       },
       "zone": "K3",
       "unlock": {
@@ -289,8 +289,8 @@
         "en": "A long shape among the reeds"
       },
       "body": {
-        "vi": "Cá quả có thân dài và đầu bè. Mục này lưu lại vẻ ngoài đặc trưng của cá nước ngọt, không phải lời hứa về một mẻ câu dễ dàng.",
-        "en": "The snakehead has a long body and a broad head. This entry records its freshwater appearance, not a promise of an easy catch."
+        "vi": "Cá quả có thân dài, đầu bè. Cứ nhìn phần đầu trước rồi đưa mắt dọc mình, bạn sẽ thấy hai nét này đi với nhau rõ thế nào. Ghi dáng cá nước ngọt ấy vào Sổ, còn lúc chờ cá thì đừng nóng ruột.",
+        "en": "Snakehead have long bodies and broad, flat heads. Look at the head first, then along the body to see the two shapes together. Note this freshwater fish in the book and stay patient while waiting for a catch."
       },
       "zone": "K3",
       "unlock": {
@@ -317,8 +317,8 @@
         "en": "Small coppery scales"
       },
       "body": {
-        "vi": "Cá diếc có dáng dẹt và lớp vảy ánh vàng nâu. Bên hồ, chiếc phao đứng im khá lâu cũng cho người câu cơ hội ngắm bóng cây.",
-        "en": "Crucian carp have flat bodies and golden brown scales. A float resting motionless by the lake gives an angler time to watch the trees reflected there."
+        "vi": "Cá diếc thân dẹt, vảy ánh vàng nâu. Khi nhìn bên mình, để ý sắc vảy ấy trước khi gọi tên cá. Bên hồ, phao có đứng yên lâu thì cứ chờ; nhìn bóng cây một chút rồi lại xem phao nhá.",
+        "en": "Crucian carp have flat bodies and golden-brown scales. Notice that color before naming the fish. By the lake, wait if the float stays still; glance at the tree reflections, then back to the float."
       },
       "zone": "K3",
       "unlock": {
@@ -401,8 +401,8 @@
         "en": "A small shape in the mud"
       },
       "body": {
-        "vi": "Cá chạch đồng có thân dài, nhỏ và sống ở nước ngọt. Trong Sổ, mục khó gặp này dành cho người thích để ý những loài cá sát đáy.",
-        "en": "The pond loach has a small, elongated freshwater body. This uncommon game entry rewards people who notice fish living close to the bottom."
+        "vi": "Cá chạch đồng thân dài, nhỏ, sống ở nước ngọt và ở sát đáy. Đây là mục khó gặp trong Sổ. Nhìn kỹ thân mảnh của cá rồi mới lật trang; phần dáng ấy dễ bị bỏ qua nếu xem vội.",
+        "en": "Pond loaches are small, long freshwater fish found near the bottom. This is a rare notebook entry. Study the slender body before turning the page; its shape is easy to miss in a hurry."
       },
       "zone": "K3",
       "unlock": {
@@ -429,8 +429,8 @@
         "en": "Patterns on a fish"
       },
       "body": {
-        "vi": "Cá sặc rằn có thân dẹt với những vệt sẫm trên mình. Màu và hình dáng riêng giúp trang cá thêm đa dạng mà vẫn thuộc nhóm nước ngọt.",
-        "en": "The snakeskin gourami has a flat body with dark markings. Its distinctive shape and color add variety to the freshwater collection."
+        "vi": "Cá sặc rằn thân dẹt, có vệt sẫm trên mình. Bạn nhìn những vệt ấy trước, rồi so với đường viền thân cá nước ngọt này. Chưa nhớ tên thì cứ mở lại Sổ, mảng sẫm vẫn là nét để nhận ra.",
+        "en": "Snakeskin gourami have flat bodies with dark markings. Look at those patches and then the outline of this freshwater fish. If the name slips your mind, the markings help you find it again in the notebook."
       },
       "zone": "K3",
       "unlock": {
@@ -453,7 +453,7 @@
   ],
   "meta": {
     "count": 16,
-    "viChars": 2361,
+    "viChars": 2914,
     "writtenBy": "G13d"
   }
 }

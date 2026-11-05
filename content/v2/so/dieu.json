@@ -197,8 +197,8 @@
         "en": "A smooth flight"
       },
       "body": {
-        "vi": "Một lần nghiêng cánh chưa phải lúc cuống lên. Người thả để ý dây và điều chỉnh từ tốn để diều trở lại đường bay.",
-        "en": "A tilting wing is no reason to panic. The flyer watches the line and adjusts it gradually, bringing the kite back on course."
+        "vi": "Cánh vừa nghiêng, đừng vội giật dây. Nhìn chỗ dây đang căng rồi điều chỉnh từ tốn, đợi cánh trở lại đường bay. Bàn tay yên hơn thì mắt cũng theo được mép diều đang chao.",
+        "en": "When a wing tips, resist a sudden tug. Watch the taut line and adjust gently until the kite returns to its path. A steadier hand lets your eyes follow the swaying edge."
       },
       "zone": null,
       "unlock": {
@@ -237,8 +237,8 @@
         "en": "Listening to the line"
       },
       "body": {
-        "vi": "Dây rung nhè nhẹ báo cánh đang chao. Bình tĩnh nhả hoặc thu dây cho hợp luồng gió sẽ giúp người thả hiểu chiếc diều hơn.",
-        "en": "A slight tremor in the line signals a wobble. Calmly easing or drawing in the line to suit the breeze teaches the flyer more about the kite."
+        "vi": "Sợi dây rung nhè nhẹ trong tay báo cánh đang chao. Bạn thử nhả hoặc thu từ tốn cho hợp gió, mắt vẫn giữ trên cánh. Khi nhịp rung đổi, bàn tay nhận ra trước cả lúc nhìn dải đuôi.",
+        "en": "A faint vibration in the line tells your hand the kite is swaying. Ease or take in line gently with the wind while watching the wing. Your hand may feel the change before you check the tail."
       },
       "zone": null,
       "unlock": {
@@ -277,8 +277,8 @@
         "en": "A gentle afternoon wind"
       },
       "body": {
-        "vi": "Gió dịu làm cánh diều nhích chậm hơn thường lệ. Chờ đúng lúc và giữ tay mềm là một cách tận hưởng buổi chiều.",
-        "en": "A mild breeze moves the kite more slowly than usual. Waiting for the right moment and keeping a gentle grip make for a pleasant afternoon."
+        "vi": "Gió chiều dịu, cánh diều chỉ nhích chậm. Cứ giữ tay mềm và chờ luồng gió, đừng thúc bằng một cú kéo gấp. Nhìn dải đuôi động nhẹ rồi tới mép cánh, bạn sẽ thấy lúc nên điều chỉnh dây.",
+        "en": "In a gentle afternoon breeze, the kite moves slowly. Keep a soft hand and wait rather than pulling sharply. Watch the tail stir and then the wing edge to judge a line adjustment."
       },
       "zone": null,
       "unlock": {
@@ -317,8 +317,8 @@
         "en": "Different shapes in the sky"
       },
       "body": {
-        "vi": "Mỗi khung diều phản ứng với gió theo một cách. Đổi mẫu cho người chơi cơ hội để ý cánh rộng, đuôi dài hay đường cong riêng.",
-        "en": "Each kite frame responds differently to the wind. Changing designs lets the flyer notice broad wings, long tails and distinctive curves."
+        "vi": "Đổi sang khung khác, bạn thử nhìn cánh rộng trước rồi dải đuôi dài phía sau. Cùng một khoảng trời mà dáng nghiêng đã khác. Cầm dây từ tốn để mắt theo kịp đường cong mới ấy.",
+        "en": "With a different frame, watch the broad wing and then the long tail. Its tilt changes even in the same patch of sky. Handle the line gently while your eyes learn the new curve."
       },
       "zone": null,
       "unlock": {
@@ -337,8 +337,8 @@
         "en": "Bringing the line home"
       },
       "body": {
-        "vi": "Chuyến bay kết thúc bằng một lần hạ nhẹ xuống khoảng trống. Cuộn dây ngăn nắp giúp lần gặp gió sau bắt đầu thong thả hơn.",
-        "en": "The flight ends with a gentle landing in an open area. A neatly wound line makes the next breezy outing easier to begin."
+        "vi": "Hạ diều nhẹ xuống khoảng trống rồi mới cuộn dây từng vòng. Gặp chỗ xoắn thì gỡ ngay, đừng cuốn chồng lên. Lúc cất, đầu dây nằm gọn cạnh cuộn, lần sau cầm lên không phải tìm mãi.",
+        "en": "Land the kite gently in an open space, then wind the line in loops. Untwist any snags before winding over them. Leave the end beside the coil so it is easy to find next time."
       },
       "zone": null,
       "unlock": {
@@ -357,8 +357,8 @@
         "en": "Choosing open sky"
       },
       "body": {
-        "vi": "Chỗ thả tốt cho người chơi đủ không gian nhìn trước nhìn sau. Sự cẩn thận để niềm vui bay diều không làm vướng người khác.",
-        "en": "A good flying spot gives the player enough room to look around. Care keeps the pleasure of kite flying from obstructing anyone else."
+        "vi": "Trước khi thả, nhìn khoảng trống trước sau, tránh xa đường xe và dây điện. Đặt cuộn dây gọn, quay lại xem còn vướng chân ai không. Chỗ đứng đã thoáng rồi mới đưa cánh lên đón gió.",
+        "en": "Before launch, check the space around you, well away from roads and power lines. Set the spool neatly and look for anyone it might obstruct. Raise the kite only when your standing space is clear."
       },
       "zone": null,
       "unlock": {
@@ -373,7 +373,7 @@
   ],
   "meta": {
     "count": 18,
-    "viChars": 2966,
+    "viChars": 3314,
     "writtenBy": "G13d"
   }
 }
