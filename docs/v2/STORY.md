@@ -124,3 +124,36 @@ Detailed step IDs, all 25 near mappings and all 61 NPCs lacking a legacy point a
 - `v2.shift.done`: bộ chuẩn hoá G18c phải bỏ ca không hợp lệ (`valid:false`); `factMatchesEvent` cũng từ chối.
 - Bước `so` cần `fact.category`: G18c suy ra từ `entryId` (bảng G16) vì payload `v2.so.confirmed` chỉ có `{accountId, entryId}`.
 - Bước `job`: `observed.jobId` phải đi qua `LEGACY_MAPS.jobs` (id jobs3 → id v2), `observed.rank` từ `rankOf`.
+
+## Server (G18c)
+
+Opt-in server wiring uses `v2On(app)` from `server/src/game/origin.js`. G0 has no server accessor or feature hook on this base: `quest3_world.register` loads/converts the manifest only while enabled, then registers origin before quest3/auth/v2 register. Those services resolve at call time. A bounded startup retry and every origin entry point attach exactly five subscribers once; shutdown removes them. Only enabled registration adds the daily origin-day timer. Disabled full-FEATURES routes, timers, subscriptions, content SHA, catalog version and etag match the supplied base.
+
+`GET /v1/origin` and exact-body `POST /v1/origin/choose {origin,reqId}` use quest3 identity/age/session policy. Choice locks the account, writes canonical `v2_account.origin` and `v2_origin` together, records quantities only in `v2_origin.items`, and closes unfinished T0–T13 through the transaction-scoped base store. It grants no money. Same-origin retries return `replay:true`; other origins conflict. The four base tutorial entitlements remain exactly-once. Base cache-version triggers still run.
+
+Played seconds use live `playtime.usedTodayS` outside transactions, retry a VN-day change while waiting for the account lock, and archive completed days idempotently in `v2_origin_days`. The choice day's stored seconds exclude its `base_used_s`. Permanent `bonus_expired_at` prevents expiry reversal after playtime purging. The daily archive includes banned accounts without reopening play or blocking the other accounts. G2 must call `originBonus` outside another DB transaction and split XP intervals at the shared expiry boundary.
+
+Consumed bus kinds: `v2.legacy.jobs3.shift_paid`, `v2.shift.done` (valid only), `v2.legacy.economy.purchase`, `v2.so.seen`, `v2.so.confirmed`. Seen Sổ marks never advance a confirmed step. G18a `busEventForStep` validates payloads, maps jobs and derives confirmed categories. IDs are `bus:<kind>:<receipt ID>`; the existing lowercase/160-character quest-event limit fails closed for oversized or incompatible opaque IDs. State facts use `fact:<quest>:<step>:<cycle>` and `factMet`/`stateEventForStep`. Only playable authority contexts may advance. `v2.story.progress {accountId,chapterId,stepId}` emits after durable step completion or successful claim, never on rollback/replay. G18 never emits `v2.relationship.gain`.
+
+The frozen reader list reads canonical origin, claimed final new scenes via `chapterClaims`, and legacy `job_levels` via `LEGACY_MAPS.jobs`/`rankOf` without a venue. No migrations 221–230 are merged here. Relationships, quality-shift aggregates, owns, reputation and shop level consequently remain null. I1 must add readers only after checking the owner's real migration and `to_regclass`; no guessed SQL names or inferred tour facts are used. Snapshots read facts in the account transaction and preserve all v2 flags in chronological order beyond the 100-row progress window. State-fact observations take fresh snapshots.
+
+Việc phố shares the existing daily active cap. New starts/offers of `daily.*` stop only under v2; active legacy dailies finish normally. Claims quote G18a `taskPay` → G0 `shiftPay`/`dailyCap` with the task-job rank (unknown → học việc), authored minutes, quality 1 and zero minutesWorkedToday. Today's VN ledger sum includes job_wage, job4_wage and only v2vp quest receipts. Quote, pending pay relation and the unchanged store claim share one account transaction. Selected option effects and task relation remain `choices.v2Effects` records with status `pending`; G12/I1 may settle them only after the owning progress is claimed. Pinning and exclusive choices are retained.
+
+Online blockers below are intentional. “World-supported” only means every step has an adapter branch; it does not establish ownership, bus evidence or chapter facts. Closed-step counts add server consume/job-producer gaps to G18a's pure-content audit. Unresolved points remain unresolved; no coordinates are invented.
+
+| Chapter | Scenes / world-supported | Closed steps | Packages / contracts |
+|---|---:|---:|---|
+| ch0_sinh_vien | 3 / 1 | 3 | G12/D7: canonical point; G7: room state; G4/G15: consume authority |
+| ch0_dan_chai | 3 / 0 | 5 | G12/D7: canonical point; G7: room state; G4/G15: consume authority |
+| ch0_van_phong | 3 / 0 | 8 | G12/D7: canonical point; G7: room state; G4/G15: consume authority |
+| ch0_tho_cang | 3 / 0 | 6 | G12/D7: canonical point; G7: room state; G4/G15: consume authority |
+| ch0_bep_que | 3 / 0 | 4 | G12/D7: canonical point; G7: room state; G4/G15: consume authority |
+| ch0_tai_xe | 3 / 2 | 2 | G7: room state; G4/G15: consume authority |
+| ch1 | 4 / 2 | 4 | G16: confirmed notebook producer; G12/D7: canonical point; G0/owner: missing event bus; G4/G15: consume authority |
+| ch2 | 5 / 4 | 2 | G12/D7: canonical point; G4/G15: consume authority |
+| ch3 | 5 / 0 | 16 | G12: relationships; G2: quality history; G12/D7: canonical point; G16: mission evidence; G0/owner: missing event bus; G4/G15: consume authority |
+| ch4 | 5 / 0 | 15 | G12/D7: canonical point; G0/owner: missing event bus; G0/G2: crew evidence; G2/G3-G6: job producer; G0/owner: missing ride bus; G4/G15: consume authority |
+| ch5 | 5 / 1 | 6 | G8: holdings; G12/D7: canonical point; G4/G15: consume authority |
+| ch6 | 5 / 3 | 5 | G17: reputation; G8: shop level; G12/D7: canonical point; G0/owner: missing event bus |
+
+G0/owning packages must supply fish, ride, gift and street-help bus contracts; G16 supplies mission-photo and confirmed Sổ evidence; G4/G15 supply consume authority. G19 maps new progress/claims through the shared claim table and retains old `story.N.3.claimed` alternatives. Origin item consumption and the remaining G7/G8/G9/G12/G15/G16/G17 readers belong to their owners/I1. G18b runs independently against the route contract.
