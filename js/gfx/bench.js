@@ -56,6 +56,7 @@ export function makeBenchResult(info={}) {
 const quantile=(a,p)=>{a.sort((x,y)=>x-y);return a.length?a[Math.max(0,Math.ceil(p*a.length)-1)]:null;};
 // A bounded reservoir of actual steady frames: avoids averaging scene percentiles or retaining
 // an unbounded 15-minute history. First 131072 frames (18 min at 120) fit without eviction.
+const fmtLimit=v=>Number.isFinite(v)?String(Number(v.toFixed(3))):'—';
 function accumulator(){return {frames:[],pending:[],limit:131072,truncated:false,refresh(stats){
   for(let i=this.pending.length-1;i>=0;i--){const s=this.pending[i],fresh=stats.sample(s.id);if(!fresh||fresh.gpuMs!==null){if(fresh)s.gpuMs=fresh.gpuMs;this.pending.splice(i,1);}}
 },add(s){if(this.frames.length<this.limit){this.frames.push(s);if(s.gpuTimer==='webgl2'&&s.gpuMs===null)this.pending.push(s);}else this.truncated=true;},window(){
@@ -166,9 +167,9 @@ export function showBenchResult(result) {
   if(result.previousSoakInterrupted){const p=add('p',`SOAK TRƯỚC BỊ GIÁN ĐOẠN: phút ${result.previousSoakInterrupted.minute}; nhịp cuối ${new Date(result.previousSoakInterrupted.lastBeatAt).toISOString()}`);p.style.color='#ffd373';}
   if(result.abortReason)add('p',result.abortReason);
   const table=add('table','');table.style.width='100%';
-  for(const row of result.evaluation.rows){const tr=add('tr','',table);add('td',row.key,tr);add('td',row.value===null?'—':Number(row.value.toFixed(2)).toLocaleString(),tr);const status=add('td',row.skipped||`${row.ok?'PASS':'FAIL'} / ${row.limit}`,tr);status.style.color=row.ok===false?'#ff9b9b':row.ok===true?'#a1e4ad':'#ccc';}
+  for(const row of result.evaluation.rows){const tr=add('tr','',table);add('td',row.key,tr);add('td',row.value===null?'—':Number(row.value.toFixed(2)).toLocaleString(),tr);const status=add('td',row.skipped||`${row.ok?'PASS':'FAIL'} / ${fmtLimit(row.limit)}`,tr);status.style.color=row.ok===false?'#ff9b9b':row.ok===true?'#a1e4ad':'#ccc';}
   for(const s of result.scenes){const tr=add('tr','',table);add('td',s.id+' '+s.camera,tr);add('td',`${s.stats.n} frames`,tr);add('td',s.evaluation.pass?'PASS':'FAIL',tr).style.color=s.evaluation.pass?'#a1e4ad':'#ff9b9b';}
-  const details=add('details','');add('summary','Hàng ngân sách theo từng camera',details);for(const scene of result.scenes){add('strong',scene.id+' '+scene.camera,details);for(const row of scene.evaluation.rows){const line=add('div',`${row.key}: ${row.value??'—'} / ${row.limit??'—'} · ${row.skipped|| (row.ok?'PASS':'FAIL')}`,details);line.style.color=row.ok===false?'#ff9b9b':row.ok===true?'#a1e4ad':'#ccc';}}
+  const details=add('details','');add('summary','Hàng ngân sách theo từng camera',details);for(const scene of result.scenes){add('strong',scene.id+' '+scene.camera,details);for(const row of scene.evaluation.rows){const line=add('div',`${row.key}: ${row.value??'—'} / ${fmtLimit(row.limit)} · ${row.skipped|| (row.ok?'PASS':'FAIL')}`,details);line.style.color=row.ok===false?'#ff9b9b':row.ok===true?'#a1e4ad':'#ccc';}}
   const area=add('textarea',JSON.stringify(result,null,2));area.value=JSON.stringify(result,null,2);area.readOnly=true;area.setAttribute('aria-label','JSON kết quả');area.style.cssText='width:100%;height:150px;box-sizing:border-box;color:#111;background:#fff;user-select:text';
   const copy=add('button','Chép');copy.onclick=async()=>{try{await navigator.clipboard.writeText(area.value);copy.textContent='Đã chép';}catch{area.focus();area.select();try{document.execCommand('copy');copy.textContent='Đã chọn / chép';}catch{copy.textContent='Chọn văn bản để chép';}}};
   add('button','Đóng').onclick=()=>panel.remove();document.body.append(panel);

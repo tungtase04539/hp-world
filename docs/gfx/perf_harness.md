@@ -6,10 +6,10 @@ không có timer thì GPU là `null`. Mặc định 60 fps, vượt ngân sách 
 
 ## Local and phone entry
 
-Serve the complete checkout (including the owner's assets) on the host:
+Serve a built or allowlisted root (the `tools/build_pages` output plus the owner's assets), NOT the repo root: the working tree may hold untracked files (archives, keys). Bind to the private LAN address and restrict the firewall to the LAN:
 
 ```sh
-python -m http.server 8177 --bind 0.0.0.0
+cd <built-root> && python -m http.server 8177 --bind <host-lan-ip>
 ```
 
 Keep host and phone on the same private LAN. Open

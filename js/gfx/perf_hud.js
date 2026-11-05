@@ -8,6 +8,7 @@ export function gpuStatusText(sample) {
 }
 export function createHud({hp,stats,profileInfo=()=>resolveProfile(hp)}) {
   let root=null,body=null,timer=null,scanTimer=null,collapsed=false;
+  const narrow=()=>typeof innerWidth==='number'&&innerWidth<900;
   const fmt=(v,d=1)=>Number.isFinite(v)?v.toFixed(d):'—';
   function scanMemory() {
     scanTimer=null;
@@ -33,7 +34,7 @@ export function createHud({hp,stats,profileInfo=()=>resolveProfile(hp)}) {
       [`Tris main/shadow/post: ${fmt(w.trisP95.main,0)}/${fmt(w.trisP95.shadow,0)}/${fmt(w.trisP95.post,0)}`,null],
       [`Tris tổng: ${fmt(w.trisP95.total,0)}`,'trisTotal'],
       [`Programs: ${w.programs}`,'programsOverBase'],
-      [`MiB tex/geo/RT: ${fmt(mem.texMiB)}/${fmt(mem.geoMiB)}/${fmt(mem.rtMiB)}${mem.pending?' …':''}`,'gpuMemMiB'],
+      [`MiB tex/geo/RT: ${fmt(mem.texMiB)}/${fmt(mem.geoMiB)}/${fmt(mem.rtMiB)}${mem.pending?' (đang quét)':''}`,'gpuMemMiB'],
       [`Scale: ${fmt(w.renderScale,2)} · DPR ${fmt(w.pixelRatio,2)} · ${fmt(w.renderMP,2)} MP`,'maxRenderMP'],
     ];
     const fragment=document.createDocumentFragment();
@@ -44,6 +45,7 @@ export function createHud({hp,stats,profileInfo=()=>resolveProfile(hp)}) {
     root=document.createElement('aside');root.id='gfx-perf-hud';root.style.cssText='position:fixed;left:5px;top:5px;z-index:100001;max-width:calc(100vw - 20px);background:#101820e8;color:#fff;padding:6px;font:11px/1.4 monospace;pointer-events:none;box-sizing:border-box;overflow-wrap:anywhere';
     const toggle=document.createElement('button');toggle.type='button';toggle.textContent='Perf −';toggle.style.cssText='pointer-events:auto;font:inherit;color:white;background:#314452;border:1px solid #789';
     body=document.createElement('div');root.append(toggle,body);document.body.append(root);
+    if(narrow()){collapsed=true;body.hidden=true;toggle.textContent='Perf +';}
     toggle.onclick=()=>{collapsed=!collapsed;body.hidden=collapsed;toggle.textContent=collapsed?'Perf +':'Perf −';};
     update();timer=setInterval(update,500);return true;
   }
