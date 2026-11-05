@@ -114,3 +114,5 @@ export const LEGACY_MAPS = freezeData({
 });
 const patterns = Object.freeze({ job: /^[a-z][a-z0-9_]*$/, lot: /^lot\.(k[1-8]|hq|ring_[ab])\.[a-z0-9_]+$/, so: /^so\.[a-z][a-z0-9_]*\.[a-z0-9_]+$/, npc: /^npc\.[a-z0-9_]+$/, shop: /^[a-z][a-z0-9_]*$/ });
 export const validId = Object.freeze((kind, id) => typeof id === 'string' && Object.hasOwn(patterns, kind) && patterns[kind].test(id));
+// Preserve every S1 legacy target. G13 page names map into these canonical namespaces.
+export const SO_PAGE_IDS = freezeData({dia_danh:'landmarks',cong_trinh:'cong_trinh',chuyen_cu:'stories',am_thuc:'am_thuc',ca:'ca',dieu:'dieu',do_hiem:'rare',anh:'photos'});

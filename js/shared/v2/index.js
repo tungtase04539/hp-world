@@ -75,3 +75,5 @@ export const validateRuleTable=ruleFunction((name,table)=>{
   if(name==='shops'&&(table.priceBand[0]>table.priceBand[1]||table.inactivity.closeDays>=table.inactivity.reclaimDays||Math.abs(table.simulation.profileMix.reduce((a,b)=>a+b,0)-1)>1e-9))return ruleError('invalid_range');
   return true;
 });
+export * from './npc.js';
+export * from './so.js';

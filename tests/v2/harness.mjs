@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { scoreLog } from '../../js/shared/v2/jobs_api.js';
-export function loadTables(root=new URL('../../',import.meta.url)) {
-  return Object.fromEntries(['economy','ranks','jobs','houses','shops','fleet','needs'].map(name=>[name,JSON.parse(fs.readFileSync(new URL(`content/v2/${name}.json`,root),'utf8'))]));
+export function loadTables(root=new URL('../../',import.meta.url), names=['economy','ranks','jobs','houses','shops','fleet','needs']) {
+  return Object.fromEntries(names.map(name=>[name,JSON.parse(fs.readFileSync(new URL(`content/v2/${name}.json`,root),'utf8'))]));
 }
 export function seededRandom(seed=1) { let state=seed>>>0;return ()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;}; }
 export function fakeHost(seed=1,start=0) {
