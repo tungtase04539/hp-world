@@ -2071,6 +2071,10 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     `9ROUTER_BACK`. `hostq.sh` thấy `cx_off` ⇒ việc `cx/*` tự chạy x20. `x20_pace.mjs` nhận `phaseD/x20_override.json` {cap, until, ahead}
     để dồn việc sang x20 khi làn khác chết (vẫn chặn vượt đường thẳng quá `ahead` điểm). Dấu hiệu nhận ra việc host "treo": tệp phiên
     `.codex-*/sessions/…jsonl` không ghi thêm > 20 phút.
+22. **LUẬT CHUNG sau tối 05/11 (4/5 sự cố do thao tác tay để lại trạng thái lệch):** sau MỌI thao tác tay trên hàng đợi/làn (dừng, giữ, xếp lại,
+    đổi model/làn, khởi động lại daemon) chạy `node C:/Users/Admin/hp-world-work/phaseD/selfcheck.mjs` (~80 s) và chỉ báo "xong" khi in
+    "✓ dây chuyền nhất quán". Nó kiểm: WAIT_LOG VPS ↔ laptop, con trỏ chép nhật ký VPS, làn host treo (phiên Codex không ghi > 20 phút),
+    12 tiến trình thiết yếu. stallwatch chạy bản `--quick` mỗi 30 phút ⇒ `STALL selfcheck …`.
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
