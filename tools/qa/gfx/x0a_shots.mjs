@@ -25,6 +25,11 @@ save();
 const mime={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html','.json':'application/json','.wasm':'application/wasm','.css':'text/css','.glb':'model/gltf-binary','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const server=http.createServer((req,res)=>{
  let rel;try{rel=decodeURIComponent(new URL(req.url,'http://local').pathname);}catch{res.writeHead(400).end();return;}
+ // Always serve the measurement helper from this tool, including for older trees.
+ if(rel==='/__x0a_capture.mjs'){
+  res.writeHead(200,{'Content-Type':'text/javascript','Cache-Control':'no-store'});
+  res.end(fs.readFileSync(new URL('./x0a_capture.mjs',import.meta.url),'utf8'));return;
+ }
  let file=path.resolve(tree,'.'+rel+(rel.endsWith('/')?'index.html':''));
  if(!file.startsWith(tree+path.sep)){res.writeHead(403).end();return;}
  if(/^\/assets(?:_lite)?\//.test(rel)){
@@ -145,6 +150,9 @@ try{
    boot.phase='capture';boot.current.ablation=ablation;save();
    const result=await page.evaluate(async({hour,v,ablation,pose,cameraPose,hideNPCs})=>{
     __x0aFrames.pause();const hp=__hp,T=await import('/lib/three.module.js'),r=hp.renderer,sc=hp.scene,camera=hp._aerialCam||hp.camera;
+    const {inspectCaptureTree}=await import('/__x0a_capture.mjs');
+    window.__x0aCaptureMessages??=new Set();
+    const captureSupport=await inspectCaptureTree(hp,{revision:T.REVISION,warn:message=>{if(!__x0aCaptureMessages.has(message)){__x0aCaptureMessages.add(message);console.warn(message);}}});
     camera.updateMatrixWorld(true);
     const beforeLock={player:hp.pState.pos.toArray(),vy:hp.pState.vy,camera:camera.matrixWorld.toArray(),projection:camera.projectionMatrix.toArray()};
     if(cameraPose==='teleport'){
@@ -187,7 +195,7 @@ try{
      const projectionError=Math.max(...camera.projectionMatrix.elements.map((x,i)=>Math.abs(x-pose.projection[i])));
      if(cameraPose==='teleport'&&poseError>1e-9)throw Error('Camera moved during capture: '+poseError);
      if(cameraPose==='teleport'&&projectionError>1e-9)throw Error('Projection moved during capture: '+projectionError);
-     const snapshot={hour:hp.dayNight.hours,weather:hp.weather.rendered,exposure:r.toneMappingExposure,tone:r.toneMapping,output:r.outputColorSpace,camera:camera.matrixWorld.toArray(),projection:camera.projectionMatrix.toArray(),pose:{mode:cameraPose,canonical:pose,beforeLock,maxError:poseError,projectionError},npcVisibility:{hidden:hideNPCs,objects:hiddenNPCs,rootVisible:sc.getObjectByName('npc4_local')?.visible??null},lights:lights.map(({o})=>({type:o.type,color:o.color.toArray(),intensity:o.intensity})),passes:hp.post.composer?.passes.map(p=>({name:p.constructor.name,enabled:p.enabled})),environment:!!sc.environment,lambertMaterials:energies.size,ao:hp.post.scenePass?.aoEnabled??false,bloom:bloom?{enabled:bloom.enabled,strength:bloom.strength,threshold:bloom.threshold}:null};
+     const snapshot={hour:hp.dayNight.hours,weather:hp.weather.rendered,exposure:r.toneMappingExposure,tone:r.toneMapping,output:r.outputColorSpace,camera:camera.matrixWorld.toArray(),projection:camera.projectionMatrix.toArray(),pose:{mode:cameraPose,canonical:pose,beforeLock,maxError:poseError,projectionError},captureSupport,npcVisibility:{hidden:hideNPCs,objects:hiddenNPCs,rootVisible:sc.getObjectByName('npc4_local')?.visible??null},lights:lights.map(({o})=>({type:o.type,color:o.color.toArray(),intensity:o.intensity})),passes:hp.post.composer?.passes.map(p=>({name:p.constructor.name,enabled:p.enabled})),environment:!!sc.environment,lambertMaterials:energies.size,ao:hp.post.scenePass?.aoEnabled??false,bloom:bloom?{enabled:bloom.enabled,strength:bloom.strength,threshold:bloom.threshold}:null};
      for(const {o,intensity}of lights)o.intensity=intensity;if(ablation==='lambert-env-off')for(const [m,old]of energies){m.onBeforeCompile=old.compile;m.customProgramCacheKey=old.key;m.needsUpdate=true;}
      sc.environment=env;r.toneMapping=tone;r.outputColorSpace=space;r.toneMappingExposure=exposure;if(final)final.enabled=oldFinal;
      return {png,snapshot};

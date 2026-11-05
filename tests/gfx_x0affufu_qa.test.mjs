@@ -39,17 +39,17 @@ test('QA baseline uses the real first parent and rejects a root or unrelated can
 
 function sample(){
  const matrix=Array.from({length:16},(_,i)=>i%5===0?1:0);
- return {stable:true,hour:10,boot:{protocol:'X0aFFUFU-3',tier:1,seed:160,complete:true,compileClean:true,rendererMode:'software',assetMode:'lite-alias',cameraPose:'teleport',hideNPCs:false,gpu:'SwiftShader',glRenderer:'SwiftShader',toolSHA256:'fixture',renderSetup:{width:640,height:360,pixelRatio:1,canvasAntialias:false,sceneSamples:0}},snapshot:{hour:10,exposure:1,tone:4,output:'srgb',camera:matrix,projection:[...matrix],weather:{state:'clear',cloud:0,precipitation:0,wetness:0,wind:0,fog:0}}};
+ return {stable:true,hour:10,boot:{protocol:'X0aFFUFU-3',tier:1,seed:160,complete:true,compileClean:true,rendererMode:'software',assetMode:'lite-alias',cameraPose:'teleport',hideNPCs:false,gpu:'SwiftShader',glRenderer:'SwiftShader',toolSHA256:'fixture',renderSetup:{width:640,height:360,pixelRatio:1,canvasAntialias:false,sceneSamples:0}},snapshot:{captureSupport:{status:'available',missing:[]},hour:10,exposure:1,tone:4,output:'srgb',camera:matrix,projection:[...matrix],weather:{state:'clear',cloud:0,precipitation:0,wetness:0,wind:0,fog:0}}};
 }
 
 test('QA comparison rejects moving camera, depth projection and missing/nonfinite matrix evidence',()=>{
  const a=sample();assert.deepEqual(conditions(a,structuredClone(a)),[]);
  for(const [key,index]of [['camera',13],['projection',14]]){
-  const b=structuredClone(a);b.snapshot[key][index]+=.05;assert.ok(conditions(a,b).includes(key+' differs'));
-  b.snapshot[key][index]=NaN;assert.ok(conditions(a,b).includes(key+' differs'));
+  const b=structuredClone(a);b.snapshot[key][index]+=.05;assert.ok(conditions(a,b).some(e=>e.startsWith(key+' differs')));
+  b.snapshot[key][index]=NaN;assert.ok(conditions(a,b).some(e=>e.startsWith(key+' differs')));
  }
- const b=structuredClone(a);delete b.snapshot.projection;assert.ok(conditions(a,b).includes('projection differs'));
- delete a.snapshot.projection;assert.ok(conditions(a,b).includes('projection differs'));
+ const b=structuredClone(a);delete b.snapshot.projection;assert.ok(conditions(a,b).some(e=>e.startsWith('projection differs')));
+ delete a.snapshot.projection;assert.ok(conditions(a,b).some(e=>e.startsWith('projection differs')));
  a.boot.protocol=b.boot.protocol='X0aF-2';assert.deepEqual(conditions(a,b),[]);
 });
 

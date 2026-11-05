@@ -2171,6 +2171,12 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổng9926. Có80 ảnh (8 góc×5 trạng thái×2GPU), cùng GPU/TIER ghi trong ảnh và report. Xem `qa/weather/results_v2.json`, `docs/A4-weather.md`, `../weather_contact_v2.jpg`, `../weather_perf_v2.md`. Số CPU v1 rAF→task là độ trễ lịch chạy, không phải thời gian thực chạy CPU; A4 giữ riêng callback wall time và trace thread ticks tùy chọn, không tự nới trần.
 
+### X0aFFUFUFU — guard capture và projection (05/11/2026)
+
+- `tools/qa/gfx/x0a_capture.mjs` là probe chỉ đọc dùng ở `x0a_shots.mjs` và fixture Node: import namespace surfaceY/groundHeightNoDeck/updateHorizon, đọc clearAirFogDensity/vy; thiếu export/module/trường số thì ghi tên và nguyên nhân, lưu null, status degraded. Không tự điền fog/vận tốc/cao độ, không gọi updateHorizon hoặc đổi hook/runtime. Comparator không nhận capture degraded là parity đạt.
+- Snapshot protocol `X0aFFUFUFU-1` lưu projection và captureSupport. Matrix camera/projection cần đủ16số hữu hạn, sai số≤1e-6; lỗi có `projection differs: element[…]` hoặc tên bên thiếu dữ liệu. Snapshot lịch sử thiếu projection không chứng minh gate mới. Fixture chỉ chứng minh hợp đồng code đo hiện có, không phải render r160 thật.
+- Checkout f7d488f phẳng thiếu X0aFFUFU report/handoff/x0a_pairs.mjs và merge ancestor. Host phải dùng runner/lịch sử gốc, exact full assets, RTX4060/gpulock; GPU96cặp T2/T3 và phone noise844×390 ẩn NPC vẫn NOT RUN trong hộp. Không dùng boxT3 (alias lite,404N1/horizon/audio) làm aesthetics evidence; sáu góc tour chỉ re-aim khi thực sự dùng visual. Xem `docs/X0aFFUFUFU_REPORT.md`, `docs/gfx/X0aFFUFUFU_HANDOFF.md`.
+
 ### X0aF sau merge — timefreeze/streaming ổn định chưa khóa camera (05/11/2026)
 
 - Full fresh-noise T1 của protocol X0aF-2 phát hiện `cam_high_lake`/10h và21h khác **chỉ Y camera matrixWorld** giữa hai browser: +0,181931793028m và −0,250254847658m; cùng7mẫu streaming, hướng/X/Z, giờ/exposure/tone/output/weather khớp. Noise mean/p95=2,862137832/15,791240692 và1,832022864/9,738644600;46/48cặp noiseT1 đạt, hai cặp trên FAIL bởi `camera differs` và mean≥1. Không suy noise toàn tour từ pilot pano/spawn.
@@ -2321,6 +2327,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-11-05 X0aFFUFUFU:** kiểm khô capture thiếu export/module surfaceY/groundHeightNoDeck/updateHorizon và clearAirFogDensity/vy có thông báo degraded; comparator thêm projection1e-6 với nguyên nhân rõ, snapshot protocol mới. Fixture33/33, PNG tổng hợp4/4đúng kỳ vọng; không GPU hoặc ảnh game mới. Thiếu runner/tài liệu X0aFFUFU và first-parent thật được ghi rõ; bàn giao GPU/phone NOT RUN, loại boxT3 khỏi aesthetics evidence. Chỉ công cụ đo/tests/docs/KNOWLEDGE, không đổi runtime/hook/API.
 
 - **2026-11-05 G9FUFU:** Fleet dùng hàng thống kê tiền và dòng ô/tài xế nhỏ theo ink-2. Smoke tải CSS/phone shell/SoloStore/wallet thật, kiểm VI/EN × day/night × half/full và replay sau mất phản hồi; tương phản tối thiểu 6,11:1/6,71:1 trên nền shell thật. Tier noibo clone material làm mất KIT_SHIRTS: giữ base.defines để áo không nhận màu sơn xe. Thêm đúng một test admission + đủ12 chỉ số sơn cho bike gần/xa và car; giữ semantics noibo. T3 vẫn PARTIAL: hộp không có GPU, GLB Lê Chân thiếu; ảnh software và thất bại phần cứng tách rõ trong jobs-out/G9FU. Route fleet vẫn để I1; báo cáo docs/G9FUFU_REPORT.md.
 - **2026-11-05 X0aFFUFU:** xác định trọng lực + nội suy camera tại lake và near horizon phụ thuộc độ cao; khóa pose/projection đồng bộ trong QA, metadata trước/sau và kiểm protocol/NPC/adapter. Noise lake4/4 và phone844×390/NPCẩn1/1 đều0/0,QA4/4. Chuẩn bị runner first-parent thật, archive đủ cây, GPU T2/T3 dưới gpulock và asset exact; hộp thiếu ancestor/GPU thật nên chưa đo parity đó. Số/giới hạn ở `docs/X0aFFUFU_REPORT.md`; không thay ma trận lịch sử hoặc runtime/API/hook.

@@ -3,8 +3,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
+import {matrixMismatch} from './x0a_capture.mjs';
 const req=createRequire(import.meta.url);let sharp;
-try{sharp=req('sharp');}catch{sharp=createRequire(new URL('../../../server/package.json',import.meta.url))('sharp');}
+function imageDecoder(){
+ if(!sharp){try{sharp=req('sharp');}catch{sharp=createRequire(new URL('../../../server/package.json',import.meta.url))('sharp');}}
+ return sharp;
+}
 const rad=Math.PI/180,deg=180/Math.PI;
 export function deltaE2000(a,b){
  const [L1,a1,b1]=a,[L2,a2,b2]=b,C1=Math.hypot(a1,b1),C2=Math.hypot(a2,b2),cm=(C1+C2)/2;
@@ -21,7 +25,7 @@ export function deltaE2000(a,b){
 const linear=Float64Array.from({length:256},(_,v)=>{const c=v/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;});
 export function lab(r,g,b){r=linear[r];g=linear[g];b=linear[b];const f=t=>t>216/24389?Math.cbrt(t):t*841/108+4/29;const x=f((.4124564*r+.3575761*g+.1804375*b)/.95047),y=f(.2126729*r+.7151522*g+.072175*b),z=f((.0193339*r+.119192*g+.9503041*b)/1.08883);return [116*y-16,500*(x-y),200*(y-z)];}
 const cache=new Map();function getLab(r,g,b){const key=(r<<16)|(g<<8)|b;let v=cache.get(key);if(!v){v=lab(r,g,b);cache.set(key,v);}return v;}
-async function decode(file){const {data,info}=await sharp(file).removeAlpha().toColourspace('srgb').raw().toBuffer({resolveWithObject:true});return {data,...info};}
+async function decode(file){const {data,info}=await imageDecoder()(file).removeAlpha().toColourspace('srgb').raw().toBuffer({resolveWithObject:true});return {data,...info};}
 export async function comparePair(a,b){const [base,candidate]=await Promise.all([decode(a),decode(b)]);if(base.width!==candidate.width||base.height!==candidate.height)throw Error('size mismatch');const count=base.width*base.height,deltas=new Float32Array(count);let sum=0,max=0,maxAt=0;for(let i=0;i<count;i++){const o=i*3;const d=deltaE2000(getLab(...base.data.subarray(o,o+3)),getLab(...candidate.data.subarray(o,o+3)));deltas[i]=d;sum+=d;if(d>max){max=d;maxAt=i;}}deltas.sort();return {mean:sum/count,p95:deltas[Math.ceil(.95*count)-1],max,maxAt,width:base.width,height:base.height,base,candidate};}
 async function crop(pair,file){const w=128,h=96,x=Math.max(0,Math.min(pair.width-w,pair.maxAt%pair.width-w/2)),y=Math.max(0,Math.min(pair.height-h,Math.floor(pair.maxAt/pair.width)-h/2));const diff=Buffer.alloc(pair.base.data.length);for(let i=0;i<diff.length;i++)diff[i]=Math.min(255,Math.abs(pair.base.data[i]-pair.candidate.data[i])*8);const panels=[];for(const data of [pair.base.data,pair.candidate.data,diff])panels.push(await sharp(data,{raw:{width:pair.width,height:pair.height,channels:3}}).extract({left:x,top:y,width:w,height:h}).resize(w*2,h*2,{kernel:'nearest'}).png().toBuffer());await sharp({create:{width:w*6,height:h*2,channels:3,background:'#000'}}).composite(panels.map((input,i)=>({input,left:i*w*2,top:0}))).png().toFile(file);return {x,y,width:w,height:h,scale:2,diffGain:8};}
 export function inventory(dir){
@@ -34,6 +38,9 @@ export function conditions(a,b){
   if(!v){errors.push(name+' missing');continue;}
   if(!v.stable||v.boot.fatal||!v.boot.complete||!v.boot.compileClean)errors.push(name+' incomplete/unstable/compile errors');
   if(v.boot.renderSetup?.canvasAntialias||v.boot.renderSetup?.sceneSamples!==0)errors.push(name+' MSAA not zero');
+  const support=v.snapshot?.captureSupport;
+  if(support?.status==='degraded')errors.push(name+' capture degraded: '+support.missing.join(', '));
+  else if(['X0aFFUFU-3','X0aFFUFUFU-1'].includes(v.boot.protocol)&&support?.status!=='available')errors.push(name+' capture support missing');
  }
  if(a&&b){
   for(const k of ['protocol','tier','seed','rendererMode','assetMode','cameraPose','hideNPCs','gpu','glRenderer','toolSHA256'])if(a.boot[k]!==b.boot[k])errors.push(k+' differs');
@@ -43,8 +50,7 @@ export function conditions(a,b){
   if(a.snapshot.tone!==b.snapshot.tone||a.snapshot.output!==b.snapshot.output)errors.push('tone/output differs');
   for(const k of ['camera','projection']){
    if(k==='projection'&&!a.snapshot[k]&&!b.snapshot[k]&&a.boot.protocol!=='X0aFFUFU-3')continue;
-   const x=a.snapshot[k],y=b.snapshot[k];
-   if(!Array.isArray(x)||!Array.isArray(y)||x.length!==16||y.length!==16||x.some((v,i)=>!Number.isFinite(v)||!Number.isFinite(y[i])||Math.abs(v-y[i])>1e-6))errors.push(k+' differs');
+   const cause=matrixMismatch(k,a.snapshot[k],b.snapshot[k]);if(cause)errors.push(cause);
   }
   for(const k of ['state','cloud','precipitation','wetness','wind','fog'])if(a.snapshot.weather[k]!==b.snapshot.weather[k])errors.push('weather '+k+' differs');
  }
