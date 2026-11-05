@@ -11303,3 +11303,25 @@ CITYX dùng lưới 450 m; cờ URL `cityx=1` mới bật. `js/cityx_policy.js` 
 
 - Cầu: fixture phẳng ref98 → production ref96 (ri20, junction-541,-470,dir-1,phase0). Line(-487.213805167104,-480.8098175903234); pole(-486.0941436327401,-460.121786816995), cách20.7183073447m. Dựng terrain/trimRoadEnds/deckRoads/bridgeWays thật. Parapet bridge160430051 tim9.85m; cả hai đoạn±1.5m nằm trên road triangles (kiểm liên tục bằng barycentric clipping).
 - E15 không giao mount: 3seed×600s×TIER1/3,dt.05, margin xe+.18m; cả62 vị trí thử va chạm ở từng seed T3. Seed2 T3 có min-clearance tâm kẹp=-.18m tại mọi mẫu bước.1m; khoảng giữa mẫu cách≤.05m, tính1-Lipschitz của khoảng cách tới OBB cho upper bound≤-.13m: không có khe an toàn bị lọt giữa mẫu. Min phần thấp toàn lượt=-.18m. Giữ test TODO theo nhánh PARTIAL được giao, không tạo signal_mounts hay sửa world/renderer/roadnet; toàn bộ76 cột/2888slot giữ hash base qua200thời điểm. Xem E15_REPORT và các mount_motion_s*_t*.json.gz.
+
+## F1b (2026-11-05)
+
+- Solo dùng record `hp3d.ui3.display`: `keys` (forward/back/left/right/jump/interact), `cameraSensitivity` (0,2–3; touch slider 0,25–2), `invertCamera`, `colorVision` (`normal|red-green|blue-yellow`), `largeSubtitles`, cùng `textScale`, `reduceMotion`, `solid` đã có. Save merge từng trường. Trong các trường chung với account, online áp dụng account cho keys/camera/màu/phụ đề; chỉ `textScale` hợp lệ và `reduceMotion` local có trường giữ ưu tiên local. `solid` không có trường account tương ứng; theme dùng hợp đồng riêng đã có.
+- `input.js`: `saveBindings()` kiểm sáu action/code không trùng và lưu vào record trên. `loadSavedBindings()` được gọi khi module nạp, SAU state/`releaseKeys()` đã sẵn sàng, TRƯỚC `initInput()`. Dữ liệu hỏng trả mặc định W/S/A/D/Space/E, không xoá cài đặt khác.
+- Hook camera CÒN CHỜ host: import `{ applyStoredCamera }` từ `./phone/settings4.js`, rồi gọi `applyStoredCamera(cam);` ngay sau anchor `initPhone({ game: gameCtx, keys: releaseKeys });` trong main (dòng 897 trên snapshot này). F1b không sửa main. Hiện mở Settings solo đã áp dụng helper vào `ctx.game.cam`; chưa có bảo đảm restore camera đầu game trước khi mở Settings.
+- `css/map2.css` khai báo map-accent/teal/sun/sun-ink/ink-2/green alias tới token gốc; `--map-route` có sẵn. Bốn override chỉ ghi token map, không tô lại UI. `render.js` thêm sáu alias vào cache key hiện hữu; semantic draw dùng `sem()`. Ghim giữ màu người dùng, fallback map-accent khi rỗng. Địa danh DOM, glyph/ring/check và mũi tên dẫn đường thế giới giữ nguyên. Bảng màu:
+
+| Alias | Normal ngày | Normal đêm | Đỏ-lục ngày | Đỏ-lục đêm | Xanh-vàng ngày | Xanh-vàng đêm |
+|---|---|---|---|---|---|---|
+| `--map-accent` | `#CF2B1B` | `#FFB347` | `#360303` | `#836846` | `#db1429` | `#f79d24` |
+| `--map-teal` | `#1B7A80` | `#3DD6C6` | `#2185b2` | `#34f1fc` | `#1d8a8c` | `#54d8c9` |
+| `--map-sun` | `#F6B93B` | `#FFD27A` | `#a87c03` | `#f2edd2` | `#9d7b5e` | `#c6e71d` |
+| `--map-sun-ink` | `#9A5A06` | `#FFD27A` | `#753c01` | `#bd9506` | `#7d3b08` | `#969833` |
+| `--map-ink-2` | `#6B5A50` | `#9FB3C8` | `#474a55` | `#7c8cff` | `#514a52` | `#a99cff` |
+| `--map-green` | `#2F7D5B` | `#5FD39A` | `#668a7c` | `#5fa194` | `#7a8830` | `#169060` |
+| `--map-route` | `#1B7A80` | `#FFB347` | `#010737` | `#fefd1b` | `#044c54` | `#fce4b6` |
+
+- Gate màu Node: bảy vai trò, mọi cặp ≥20 ΔE00, mỗi màu so đất ≥15; contrast thường ≥3:1. Kiểm normal/deutan/protan cho đỏ-lục, normal/tritan cho xanh-vàng, cả hai theme. Bản chốt thấp nhất 21,0047 ΔE00 và 3,2071:1, tuyến tối nhất ngày/sáng nhất đêm (L* cách ≥3,08). Normal giữ toàn bộ token gốc. Legend chỉ hiện CVD, dùng `local()` vi/en; food tròn, job vuông, destination thoi, pin giọt nước; tuyến CVD có nét đứt giữa.
+- `drawMinimap()` so `document.documentElement.dataset.pcColor || 'normal'` với `state.paletteMode` trước khi vẽ. Đổi selector solo, restore lúc boot hoặc account online đều cập nhật; `state.colorVision` là mode string hoặc null. `syncMapPalette()` chỉ chốt theme/mode, `refreshPalette(); labelMetrics.clear(); drawLarge();`; không thêm observer hay event từ Settings.
+- BOOT LESSON: đường đồng bộ `initMinimap()`/`buildUI()` KHÔNG gọi `pos()`, provider hoặc vẽ minimap. `pState` được khai báo sau `initMinimap()` trong main; F1F từng gọi provider ngay khi đồng bộ màu và ném TDZ. Bootguard bắt rejection nên có thể không có pageerror/console, nhưng `window.__hp` không bao giờ xuất hiện. Chờ cả `#bootLoopDialog`; lấy lỗi thật bằng `import(new URL('js/main.js',location.href).href).then(()=> 'ok',e=>String(e.stack||e))`, race 15 s để phân biệt lỗi cached với main còn evaluating.
+- Kiểm tra/bằng chứng: `tests/f1_a11y_settings.test.mjs`, `f1_boot_order.test.mjs`, `f1_cvd_palette.test.mjs`; `tools/qa/f1_shots.mjs --boot-only` hoặc full (mỗi lượt một browser/boot, service workers bị chặn). Chromium 156 vẫn kiểm `maxTouchPoints` khi tắt touch; dùng 1 với `enabled:false`, không truyền 0. Whole suite trong hộp này cần `--test-force-exit` vì lỗi PGlite có sẵn giữ event loop sống. Xem `docs/F1b_REPORT.md`, không suy hiệu năng GPU từ SwiftShader.
