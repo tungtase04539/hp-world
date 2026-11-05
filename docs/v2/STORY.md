@@ -119,3 +119,8 @@ These are structurally valid quests, not a claim that all content is playable be
 | ch6 | 5 | G12: NPC point; G12: giver point; G15: street help |
 
 Detailed step IDs, all 25 near mappings and all 61 NPCs lacking a legacy point are in docs/G18a_REPORT.md and evidence content_audit.json. G7/G8/G12/G15/G16/G17 and the missing group/fish/ride/gift contracts remain explicit integration prerequisites. Feature flags stay off until the later integration package enables them.
+
+## Hợp đồng G18c với quest3 (ghi bởi review G18a)
+- `v2.shift.done`: bộ chuẩn hoá G18c phải bỏ ca không hợp lệ (`valid:false`); `factMatchesEvent` cũng từ chối.
+- Bước `so` cần `fact.category`: G18c suy ra từ `entryId` (bảng G16) vì payload `v2.so.confirmed` chỉ có `{accountId, entryId}`.
+- Bước `job`: `observed.jobId` phải đi qua `LEGACY_MAPS.jobs` (id jobs3 → id v2), `observed.rank` từ `rankOf`.

@@ -48,7 +48,7 @@ export const factMatchesEvent = Object.freeze((stepFact, event) => {
   const observed = event.fact;
   if (['job_rank', 'own', 'npc_level', 'quality_streak'].includes(event.kind)) return equalFact(stepFact, observed);
   if (event.kind === 'job') return ['v2.legacy.jobs3.shift_paid', 'v2.shift.done'].includes(observed.bus) &&
-    validId(observed.jobId) && (stepFact.anyJob === true || stepFact.jobIds.includes(observed.jobId)) &&
+    !(observed.bus === 'v2.shift.done' && observed.valid === false) && validId(observed.jobId) && (stepFact.anyJob === true || stepFact.jobIds.includes(observed.jobId)) &&
     (!stepFact.rank || factRanks.indexOf(observed.rank) >= factRanks.indexOf(stepFact.rank)) &&
     (!stepFact.players || integer(observed.players, stepFact.players, 1000));
   if (event.kind === 'buy') return observed.bus === 'v2.legacy.economy.purchase' && observed.what === stepFact.what;

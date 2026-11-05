@@ -1,6 +1,6 @@
 # G18a report — 2026-11-05
 
-Base: `dd56e40b90bf5aeb4c22fd50bd35ae624bcf3dd9` (provided snapshot; G0a/G0a2 contracts present). Read CLAUDE.md, relevant KNOWLEDGE.md guidance, the complete G0 contracts/root shared modules and reports, required G0 tables/harness, owner GDD §§3/14/16/19, BUILD_PLAN §0/G18 and D1 §11. No G0b report is present. Core origin/NPC/bus contracts exist; no stop condition was triggered.
+Base: `e7838a4d` (provided snapshot; G0a/G0a2 contracts present). Read CLAUDE.md, relevant KNOWLEDGE.md guidance, the complete G0 contracts/root shared modules and reports, required G0 tables/harness, owner GDD §§3/14/16/19, BUILD_PLAN §0/G18 and D1 §11. No G0b report is present. Core origin/NPC/bus contracts exist; no stop condition was triggered.
 
 Implemented the pure shared half only: six origins, static source manifest, seven story modules, additive quest3 fact/condition/metadata support and two independent legacy GUARDs. There are 227 quests, 635 dialogue segments, 2,460 preserved authored lines and 967 steps. Maximum per quest: 6 steps, 8 counted events (engine limit 512). Conversion digest: `b8a7772bf0b9acf02778e937871ad081f9367d6ad9f07e5b45d7d9327ec861fa`. Real createQuest3Engine reload accepts the combined legacy/new catalog. Existing account selection, persistence and runtime wiring are intentionally G18c/G18b responsibilities.
 
@@ -392,7 +392,7 @@ server_file_coverage.json proves the 129+67 partition; server_prefix.txt exclude
 
 ## Diff and scope
 
-Allowlist passes: exactly 17 added paths and 3 modified paths. KNOWLEDGE preserves the complete base byte prefix and appends exactly one G18a section. Both quest3 import lists match base exactly. scope_audit.json records the assertions. `git diff --name-status dd56e40b90bf5aeb4c22fd50bd35ae624bcf3dd9`:
+Allowlist passes: exactly 17 added paths and 3 modified paths. KNOWLEDGE preserves the complete base byte prefix and appends exactly one G18a section. Both quest3 import lists match base exactly. scope_audit.json records the assertions. `git diff --name-status e7838a4d`:
 
 ```text
 M	KNOWLEDGE.md

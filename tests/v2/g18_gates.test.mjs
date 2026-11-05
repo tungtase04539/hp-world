@@ -133,6 +133,8 @@ test('bus facts validate exact G0 payloads, normalize jobs3 IDs, and consume onl
     assert.equal(busEventForStep({...job,fact:{...job.fact,players:2}},kind,payload,facts,tables),null);
   }
   assert.equal(busEventForStep(job,'v2.shift.done',{...current,valid:false},facts,tables),null);
+  assert.equal(factMatchesEvent(job.fact,{kind:'job',fact:{bus:'v2.shift.done',jobId:'giao_hang',rank:'tho_ca',valid:false}}),false);
+  assert.equal(factMatchesEvent(job.fact,{kind:'job',fact:{bus:'v2.shift.done',jobId:'giao_hang',rank:'tho_ca',valid:true}}),true);
   assert.equal(busEventForStep(job,'v2.legacy.jobs3.shift_paid',{...legacy,jobId:'guide'},facts,tables),null);
   const so={kind:'v2_bus',fact:{bus:'v2.so.confirmed',category:'dia_danh'}};
   const payload=BUS_EVENTS['v2.so.confirmed'].sample;
