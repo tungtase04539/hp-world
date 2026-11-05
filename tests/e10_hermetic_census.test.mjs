@@ -1,0 +1,84 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
+const SELF = 'tests/e10_hermetic_census.test.mjs';
+const CENSUS_RULES = [
+  { id: 'pinned Git input', pattern: /\b(?:show|cat-file|ls-tree|rev-parse)\b[^\n]*(?:['"`][0-9a-f]{7,40}(?=[:'"`])|\$\{[^}\n]+\}:|\+\s*['"]:)/i },
+  { id: 'host path', pattern: /(?<![A-Za-z0-9])[A-Za-z]:[\\/]|Program Files/ },
+  { id: 'box default path', pattern: /\/work\/(?:attach|evidence)\// },
+];
+const CENSUS_ALLOW = {
+  'tests/a2_npc4_textures.test.mjs': 'Own hasOutputs guard skips asset integration when outputDir is absent.',
+  'tests/a7_audio.test.mjs': 'Committed F5 fixture first; Git is an optional provenance cross-check.',
+  'tests/a8_lechan.test.mjs': 'Own fixture guard: missing A8 input has a stated skip reason.',
+  'tests/act_compact.test.mjs': 'Committed F5 key fixture first; Git is an optional provenance cross-check.',
+  'tests/club_form.test.mjs': 'Browser executable uses CHROME_PATH, supplied by the box.',
+  'tests/j13a_fx_timeline.test.mjs': 'Committed reference fallback when optional attached design is absent.',
+  'tests/j13b_pieces.test.mjs': 'Committed chess design fallback when optional attach is absent.',
+  'tests/j13c_framing.test.mjs': 'Git baseline is opt-in through J13CF_FRAMING_BASE.',
+  'tests/j13c_materials.test.mjs': 'Git baseline is opt-in through J13CF_PIECES_BASE.',
+  'tests/net/fixride.test.mjs': 'Existing own asset presence guard on the real actor test.',
+  'tests/npc4_catalog.test.mjs': 'Host path is test data for parsing; never read as an input.',
+  'tests/pages/build_pages.test.mjs': 'haveAssets guards storage reads; temp Git fixture and host path test data.',
+  'tests/pages/rel1_headers.test.mjs': 'Host paths are header-rule test data; real HEAD input is gated separately.',
+  'tests/ui3_icons.test.mjs': 'Own optional UI3_DESIGN_DIR guard silently returns; committed geometry hashes always run.',
+  'tests/ui3_integration.test.mjs': 'CHROME_PATH fallback plus existing executable presence guard.',
+  'tests/ai/fixtures/tmp.mjs': 'Temp-repo fixtures: git init in each disposable test directory.',
+  'tests/ai/ai33.test.mjs': 'Temp-repo fixture replaces host paths with disposable local paths before execution.',
+  'tests/ai/ds_vision.test.mjs': 'Test-data literal checks rejection of a forbidden input; never reads that host file.',
+  'tests/ld_feedback.test.mjs': 'Test-data regex contains a colon and escaped newline; no host file is read.',
+  'tests/net/delete_request.test.mjs': 'Test-data regex for a formatted timestamp; no host file is read.',
+  'tests/net/regression_css.test.mjs': 'Test-data CSS regex; no host file is read.',
+};
+
+const tracked = execFileSync('git', ['ls-files', '-z', '--', 'tests'], { cwd: ROOT, encoding: 'utf8' })
+  .split('\0').filter(f => f.endsWith('.mjs') && !f.startsWith('tests/fixtures/') && f !== SELF);
+const sources = new Map(tracked.map(file => [file, readFileSync(path.join(ROOT, file), 'utf8')]));
+function imports(file) {
+  const source = sources.get(file) || '';
+  const specs = [...source.matchAll(/\bimport\s+(?:[^;'"]*?\s+from\s*)?['"](\.[^'"]+)['"]|\b(?:await\s+)?import\s*\(\s*['"](\.[^'"]+)['"]\s*\)/g)]
+    .map(m => m[1] || m[2]);
+  return specs.map(s => path.posix.normalize(path.posix.join(path.posix.dirname(file), s))).filter(f => sources.has(f));
+}
+const importers = new Map();
+const scope = new Set();
+for (const file of tracked.filter(f => f.endsWith('.test.mjs'))) {
+  const seen = new Set();
+  function visit(module) {
+    if (seen.has(module)) return;
+    seen.add(module); scope.add(module);
+    if (!importers.has(module)) importers.set(module, new Set());
+    importers.get(module).add(file);
+    for (const dependency of imports(module)) visit(dependency);
+  }
+  visit(file);
+}
+const hits = file => CENSUS_RULES.filter(rule => rule.pattern.test(sources.get(file) || '')).map(rule => rule.id);
+const gated = file => /\bimport\s+[^;\n]*from\s*['"][^'"]*helpers\/env_gate\.mjs['"]/.test(sources.get(file) || '');
+const allowed = file => Object.keys(CENSUS_ALLOW).some(key => key.endsWith('/**') ? file.startsWith(key.slice(0, -2)) : file === key);
+
+test('E10 census rules detect external inputs without mistaking URLs for host paths', () => {
+  const samples = ["execFileSync('git', ['show', 'abcdef12:old.js'])", "'C:/host/input'", "'/work/attach/job/input'"];
+  for (const [i, rule] of CENSUS_RULES.entries()) assert.ok(rule.pattern.test(samples[i]), rule.id);
+  for (const sample of ["'https://x.test/a'", "'file:///x'"]) assert.equal(CENSUS_RULES[1].pattern.test(sample), false, sample);
+  for (const sample of ["git('show', `${BASE}:file`)", "git('show', BASE+':file')"]) assert.ok(CENSUS_RULES[0].pattern.test(sample), sample);
+});
+
+test('E10 census allow entries still name a flagged in-scope file', () => {
+  for (const [entry, reason] of Object.entries(CENSUS_ALLOW)) {
+    assert.ok(reason.length, entry);
+    assert.ok([...scope].some(file => (entry.endsWith('/**') ? file.startsWith(entry.slice(0, -2)) : file === entry) && hits(file).length), `stale allow: ${entry}`);
+  }
+});
+
+test('E10 every pinned Git, host or box input declares its environment contract', () => {
+  const missing = [...scope].sort().filter(file => hits(file).length && !allowed(file) && !gated(file)
+    && (file.endsWith('.test.mjs') || ![...importers.get(file)].every(gated)))
+    .map(file => `${file}: ${hits(file).join(', ')}`);
+  assert.deepEqual(missing, [], `Ungated external inputs:\n${missing.join('\n')}`);
+});

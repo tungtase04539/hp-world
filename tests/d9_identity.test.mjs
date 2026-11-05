@@ -22,7 +22,7 @@ test('D9 name moderation includes famous-name impersonation and existing filter'
 
 test('rendered guest reminder waits for its trigger and respects snooze',async()=>{
   const prior=Object.getOwnPropertyDescriptor(globalThis,'document');
-  const node=()=>({children:[],hidden:false,classList:{add(){},remove(){}},setAttribute(){},append(...items){this.children.push(...items);},remove(){}});
+  const node=()=>({children:[],hidden:false,style:{},classList:{add(){},remove(){}},setAttribute(){},append(...items){this.children.push(...items);},remove(){}});
   const body=node();
   Object.defineProperty(globalThis,'document',{configurable:true,value:{body,documentElement:{lang:'vi'},createElement:node,createElementNS:node}});
   let reminder;

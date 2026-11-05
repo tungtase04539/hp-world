@@ -3,10 +3,15 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { envSkip, gitHas, cmdHas } from '../helpers/env_gate.mjs';
 
 const script = fileURLToPath(new URL('../../tools/char/n2/b2_build.py', import.meta.url));
 const root = 'C:/Users/Admin/hp-world-work/char';
 const catalog = JSON.parse(readFileSync(new URL('../../tools/char/n2/wardrobe.json', import.meta.url)));
+const b2Gate = ({ local = false, python = false, git = false } = {}) => envSkip('N2 B2 inputs', {
+  missing: [...(local && !existsSync(root) ? [root] : []), ...(python && !cmdHas('python') ? ['python'] : []), ...(git && !gitHas(catalog.asset_commit) ? [`Git commit ${catalog.asset_commit}`] : [])],
+  owner: 'N2 B2', hint: 'restore the character build root and pinned assets commit; provide python with numpy and Pillow for Python cases',
+});
 test('B2 catalog keeps stable cosmetic IDs and leaves N3 economy unassigned', () => {
   assert.equal(catalog.method, 'B');
   assert.equal(catalog.production_enabled, false);
@@ -29,7 +34,7 @@ test('B2 catalog keeps stable cosmetic IDs and leaves N3 economy unassigned', ()
     }
   }
 });
-test('B2 pinned local assets commit contains every exact full/lite blob', () => {
+test('B2 pinned local assets commit contains every exact full/lite blob', { skip: b2Gate({ local: true, git: true }) }, () => {
   assert.match(catalog.asset_commit, /^[0-9a-f]{40}$/);
   for (const item of catalog.outfits) for (const variant of Object.values(item.variants)) for (const name of Object.values(variant)) {
     const expected = spawnSync('git', ['hash-object', `${root}/n2_b2/${name}`], {encoding:'utf8'});
@@ -45,7 +50,7 @@ function python(args) {
   return r.stdout;
 }
 
-test('B2 protects any triangle corner strictly above .30 joint weight', () => {
+test('B2 protects any triangle corner strictly above .30 joint weight', { skip: b2Gate({ python: true }) }, () => {
   python(['-c', `
 import sys
 sys.path.insert(0, ${JSON.stringify(script.replace(/\\/g, '/').replace(/\/b2_build.py$/, ''))})
@@ -57,7 +62,7 @@ assert mask.tolist()==[False,True,True], mask
 `]);
 });
 
-test('B2 repack removes dead bytes and retains strided accessor values', () => {
+test('B2 repack removes dead bytes and retains strided accessor values', { skip: b2Gate({ python: true }) }, () => {
   python(['-c', `
 import sys
 sys.path.insert(0, ${JSON.stringify(script.replace(/\\/g, '/').replace(/\/b2_build.py$/, ''))})
@@ -81,7 +86,7 @@ for (const outfit of ['phuong_do', 'hai_dang', 'long_van', 'anh_trang_bien', 'ph
   for (const sex of ['male', 'female']) {
     for (const [tier, lite] of [['assets', false], ['assets_lite', true]]) {
       const output = `${root}/n2_b2/${tier}/n2/${outfit}_${sex}.glb`;
-      test(`B2 independent audit ${outfit} ${sex} ${tier}`, () => {
+      test(`B2 independent audit ${outfit} ${sex} ${tier}`, { skip: b2Gate({ local: true, python: true }) }, () => {
         assert.ok(existsSync(output), `Missing required artifact: ${output}`);
         const result = JSON.parse(python([script, '--audit', `${root}/n2/${sex}_N1.glb`, output, ...(lite ? ['--lite'] : [])]));
         assert.equal(result.clips.length, 10);

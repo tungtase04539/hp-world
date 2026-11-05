@@ -2,6 +2,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
+import {gunzipSync} from 'node:zlib';
+import {createHash} from 'node:crypto';
+import {gitHas} from '../helpers/env_gate.mjs';
 import {parseOversize,collectGlbUrls,splitPlan} from '../../tools/asset_urls.mjs';
 import {configureN1Assets,loadN1Asset,n2AssetURL} from '../../js/n1_assets.js';
 import {fetchGlbParts} from '../../js/glbparts.js';
@@ -81,7 +84,10 @@ test('solo fallback hides, online transition enables; purchase cancels rental ex
 });
 test('all sixteen N2 full assets split below Pages limit; actor parser receives reassembled bytes, lite loads whole',async()=>{
  const read=p=>fs.readFileSync(p,'utf8'),src=read('js/assets.js'),oversize=parseOversize(src),urls=collectGlbUrls(read).filter(u=>u.startsWith('assets/n2/'));assert.equal(urls.length,16);
- const tree=execFileSync('git',['ls-tree','-rl','f61725749d67c352b62bc02e674064be9f69eaac','--','assets/n2'],{encoding:'utf8'});
+ const bytesTree=gunzipSync(fs.readFileSync(new URL('../fixtures/e10/f6172574_ls-tree-rl_assets_n2.txt.gz',import.meta.url)));
+ assert.equal(createHash('sha256').update(bytesTree).digest('hex'),'e71cfa2cd1a690c575929814a07f5b3ff3e1806c74a916df40bcbf2f7cf1fafd');
+ const tree=bytesTree.toString('utf8');
+ if(gitHas('f61725749d67c352b62bc02e674064be9f69eaac'))assert.equal(tree,execFileSync('git',['ls-tree','-rl','f61725749d67c352b62bc02e674064be9f69eaac','--','assets/n2'],{encoding:'utf8'}));
  for(const url of urls){assert.ok(oversize.has(url));const line=tree.split('\n').find(l=>l.endsWith('\t'+url));const size=Number(line.trim().split(/\s+/)[3]);assert.ok(size>25*1024*1024);assert.ok(splitPlan(url,size,24*1024*1024).every(p=>p.size<=25*1024*1024));}
  const bytes=new Uint8Array(40);new DataView(bytes.buffer).setUint32(0,0x46546c67,true);new DataView(bytes.buffer).setUint32(8,40,true);bytes[39]=77;
  const requests=[];configureN1Assets({},u=>u+'?v=test',u=>u.replace('assets/','assets_lite/')+'?v=test',async url=>{if(url.startsWith('assets_lite/')){requests.push(url);return bytes.buffer;}return fetchGlbParts(url,async u=>{requests.push(u);const i=Number(u.match(/part(\d+)/)[1]);return bytes.slice(i*24,(i+1)*24).buffer;},24);});

@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { globToRegExp, compileRules, denyReason, selectFiles, checkOutput, checkRefs, planBuild, buildPages, makeHeaders } from '../../tools/build_pages.mjs';
 import { parseIpRemoved, parseAssetsSha } from '../../tools/asset_urls.mjs';
+import { envSkip, gitHas } from '../helpers/env_gate.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/pages_manifest.json'), 'utf8'));
@@ -445,7 +446,10 @@ test('kế hoạch dựng với manifest cho phép audit/** → có lỗi, build
   assert.ok(p.errors.some((e) => /^audit\/.*bị CẤM/.test(e)));
 });
 
-test('deploy_pages: giữ cổng cấm phát hành; khi được phép kiểm đăng nhập thì thoát 2, không lộ tài khoản', (t) => {
+test('deploy_pages: giữ cổng cấm phát hành; khi được phép kiểm đăng nhập thì thoát 2, không lộ tài khoản', { skip: envSkip('REL1 deploy inputs', {
+  missing: [parseAssetsSha(assetsJs), JSON.parse(fs.readFileSync(path.join(ROOT, 'content/audio/manifest.json'), 'utf8')).storageSha].filter(sha => !gitHas(sha + '^{commit}')).map(sha => `Git storage commit ${sha}`),
+  owner: 'REL1', hint: 'restore pinned game and audio storage commits; the login check uses stub_wrangler, not a Cloudflare account',
+}) }, (t) => {
   // Parallel worktrees must not build into the shared production-default pages/dist.tmp.
   const tmpRoot = path.resolve(os.tmpdir());
   const dir = fs.mkdtempSync(path.join(tmpRoot, 'hp-deploy-test-'));

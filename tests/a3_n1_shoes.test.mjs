@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { register } from 'node:module';
 import { createHash } from 'node:crypto';
+import { envSkip } from './helpers/env_gate.mjs';
 import { readGLB, writeGLB, replaceImages, imageBytes, viewBytes, footUV, stripeEvidence } from '../tools/lib/glb_io_a3.mjs';
 
 const repo = path.resolve(import.meta.dirname, '..');
@@ -144,7 +145,10 @@ async function animationScene(glb) {
 for (const tier of ['full','lite']) for (const gender of ['Nam','Nu']) {
   const name = `N1_${gender}`, assetDir = tier === 'full' ? 'assets' : 'assets_lite';
   test(`${tier}/${name}: design, bytes, masks, normals, size, deterministic export and 5 animation times`,
-    { skip: allowMissing && !configured ? 'Unit-only run, NOT A3 acceptance; configure all A3_*_ROOT variables' : false }, async t => {
+    { skip: (allowMissing && !configured ? 'Unit-only run, NOT A3 acceptance; configure all A3_*_ROOT variables' : false) || envSkip('A3 roots', {
+      missing: ['A3_DESIGN_ROOT', 'A3_SOURCE_ROOT', 'A3_LITE_SOURCE_ROOT'].filter(name => !process.env[name]),
+      owner: 'A3', hint: 'configure the three pinned A3 input roots; see docs/A3_REPORT.md',
+    }) }, async t => {
     assert.ok(configured, 'A3 acceptance requires A3_DESIGN_ROOT, A3_SOURCE_ROOT, A3_LITE_SOURCE_ROOT; see docs/A3_REPORT.md. A3_ALLOW_MISSING_FIXTURES=1 is unit-only, not acceptance.');
     assert.ok(fs.existsSync(path.join(designRoot,'MANIFEST.md')), 'A3_DESIGN_ROOT must contain MANIFEST.md');
     // Keep the geometry/omitted-mask regressions runnable without Sharp. The

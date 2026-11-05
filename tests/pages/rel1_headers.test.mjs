@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { makeHeaders, effectiveHeaders, releaseHeaderErrors, planBuild, buildPages } from '../../tools/build_pages.mjs';
+import { envSkip, gitHas } from '../helpers/env_gate.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const REVALIDATE = 'public, max-age=0, must-revalidate';
@@ -35,7 +36,10 @@ test('REL1 file-derived headers cover the fixture once and preserve all non-asse
   assert.doesNotMatch(makeHeaders(), /immutable/);
 });
 
-test('REL1 real HEAD release paths each get one Cache-Control even while content refuses release', () => {
+test('REL1 real HEAD release paths each get one Cache-Control even while content refuses release', { skip: envSkip('REL1 audio storage', {
+  missing: [JSON.parse(fs.readFileSync(path.join(ROOT, 'content/audio/manifest.json'), 'utf8')).storageSha].filter(sha => !gitHas(sha + '^{commit}')).map(sha => `Git audio storage commit ${sha}`),
+  owner: 'REL1', hint: 'restore the audio manifest storageSha object; keep the catalog-count assertions for E11',
+}) }, () => {
   const p = planBuild({ repo: ROOT });
   const text = p.plan.find(e => e.path === '_headers').content;
   const audio = JSON.parse(execFileSync('git', ['-C', ROOT, 'show', `${p.sha}:content/audio/manifest.json`], { encoding: 'utf8' }));

@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {shippedActor} from './helmet_relb_fixture.mjs';
+import {shippedActor,shippedActorSpec} from './helmet_relb_fixture.mjs';
+import {envSkip,gitHas} from '../helpers/env_gate.mjs';
 import {configureN1Assets} from '../../js/n1_assets.js';
 import {createRemoteAvatars} from '../../js/net/remote_avatars.js';
 import {MODE} from '../../js/shared/constants.js';
 import {SEAT_POS} from '../../js/vehseats.js';
 
-test('local motorcycle passenger root is seat minus .86 and N1 uses the ride hip offset',async t=>{
+test('local motorcycle passenger root is seat minus .86 and N1 uses the ride hip offset',{skip:envSkip('RELB shipped actor',{missing:gitHas(shippedActorSpec)?[]:[shippedActorSpec],owner:'RELB',hint:'restore the pinned assets-storage object for the shipped actor'})},async t=>{
   const original=GLTFLoader.prototype.loadAsync;
   GLTFLoader.prototype.loadAsync=async()=>({scene:(await shippedActor()).actor,animations:[]});t.after(()=>GLTFLoader.prototype.loadAsync=original);
   configureN1Assets({male:'relb-remote',female:'relb-remote-f'},s=>s,s=>s);

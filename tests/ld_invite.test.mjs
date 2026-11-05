@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
-import { gzipSync } from 'node:zlib';
+import { gzipSync, gunzipSync } from 'node:zlib';
+import { gitHas } from './helpers/env_gate.mjs';
 import { execFileSync } from 'node:child_process';
 import { runInNewContext } from 'node:vm';
 import { rewriteSiteUrls } from '../tools/build_pages.mjs';
@@ -127,8 +128,15 @@ test('invitation uses the site mode and preserves legal, age, identity and boot 
 
 test('first page code transfer delta stays under 10 KiB and art references have provenance', () => {
   const base = '4c29ddead7a2229ed9ee2b3f1d4bd85d262fd481';
-  const oldHtml = execFileSync('git', ['show', `${base}:index.html`], {encoding:'utf8'});
-  const oldBrand = execFileSync('git', ['show', `${base}:js/brand.js`], {encoding:'utf8'});
+  const oldSource = (file, name, expected) => {
+    const bytes = gunzipSync(fs.readFileSync(new URL(`./fixtures/e10/4c29ddead_${name}.gz`, import.meta.url)));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), expected, file);
+    const text = bytes.toString('utf8');
+    if (gitHas(`${base}:${file}`)) assert.equal(text, execFileSync('git', ['show', `${base}:${file}`], {encoding:'utf8'}), file);
+    return text;
+  };
+  const oldHtml = oldSource('index.html', 'index.html', '8258e7b4f1b7c02125bddeffbedf23ba8bbbf31ae5f3e132c95c660d12462658');
+  const oldBrand = oldSource('js/brand.js', 'brand.js', '8e781bdab52b16ce674370ee05790c492a85981e4f90f2f387d3932e8c88988d');
   const delta = gzipSync(html).length + gzipSync(brand).length - gzipSync(oldHtml).length - gzipSync(oldBrand).length;
   assert.ok(delta <= 10 * 1024, `gzip transfer increase ${delta} bytes`);
   const assets = text => [...text.matchAll(/assets\/brand\/[\w./-]+\.(?:webp|png|ico|jpg|avif)/g)].map(x => x[0]);

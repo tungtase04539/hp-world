@@ -22,4 +22,4 @@ globalThis.document = globalThis.document || {
 if (!globalThis.document.addEventListener) globalThis.document.addEventListener = () => {};
 if (!globalThis.document.removeEventListener) globalThis.document.removeEventListener = () => {};
 globalThis.window = globalThis.window || globalThis;
-globalThis.location = globalThis.location || { search: '', hostname: 'localhost' };
+globalThis.location = globalThis.location || { search: '', hostname: 'localhost', pathname: '/', href: 'http://localhost/', origin: 'http://localhost' };
