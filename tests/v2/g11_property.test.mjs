@@ -26,6 +26,16 @@ test('G11FUFU bonus: same-quality NPC +20% eat / +10% ride at q=1 and q=1.25',()
  }
  console.log('G11 premium values '+JSON.stringify(values));
 });
+test('G11FUFU ride bonus just under dailyCap stays within floor(shiftPay*1.1)',()=>{
+ const cap=dailyCap(tables.economy,10*86400000);
+ for(const earnedToday of [cap-1,Math.floor(cap*.9),Math.floor(cap/2)]){
+  const req=request('ride',{earnedToday}),pay=shiftPay(tables.economy,{...req,rank:req.sellerRank});
+  const state={accounts:{A:account(100000),B:account(0)},log:[],rentals:[],receipts:{}};
+  const result=settleWithOwnerBonus(tables,state,req);assert.equal(result.ok,true);
+  assert.ok(result.payment.sellerGets<=Math.floor(pay*1.1),`earned ${earnedToday}`);
+  assert.ok(result.payment.sellerGets>=Math.min(pay,Math.floor(pay*1.1)));
+ }
+});
 test('G11 property: 2000 seeded sequences, up to 40 steps, at least 3 VN days, P1-P5 with same-quality NPC and capped ride bounds',()=>{
  const seed=20261105,rng=seededRandom(seed),maxRatio=Object.fromEntries(rows.map(r=>[r.id,0])),start=performance.now();
  let settlements=0,replays=0,collects=0;
