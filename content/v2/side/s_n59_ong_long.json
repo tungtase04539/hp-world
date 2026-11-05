@@ -1,0 +1,734 @@
+{
+  "format": "hp.v2.interim.side/1",
+  "id": "s_n59_ong_long",
+  "owner": "n59_ong_long",
+  "zone": "K6",
+  "title": {
+    "vi": "Ngọn đèn không còn đốt",
+    "en": "A Lantern No Longer Lit"
+  },
+  "premise": {
+    "vi": "Ông Long mang một chiếc đèn bão cũ ra xem và muốn kể chuyện những buổi chờ ca ở cảng.",
+    "en": "Long brings out an old storm lantern and wants to recall waiting for port shifts."
+  },
+  "requires": [
+    {
+      "kind": "rel",
+      "npc": "n59_ong_long",
+      "level": "than"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s_n59_ong_long.s1",
+      "title": {
+        "vi": "Đèn trong hộp",
+        "en": "A Lantern in a Box"
+      },
+      "place": {
+        "zone": "K6",
+        "near": "cổng cảng",
+        "kind": "port"
+      },
+      "hours": {
+        "from": 7,
+        "to": 9
+      },
+      "cast": [
+        "n59_ong_long",
+        "n52_bac_bay"
+      ],
+      "playMin": 3,
+      "talkMin": 0.9,
+      "estMin": 3.9,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s1.l01",
+            "vi": "Chiếc đèn bão này đã để khô và không còn nhiên liệu.",
+            "en": "This storm lantern has been dried out and contains no fuel.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n59_ong_long"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s1.l02",
+            "vi": "Ông không đốt nó nữa, chỉ giữ làm kỷ niệm.",
+            "en": "I do not light it anymore. I keep it as a memento.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n59_ong_long"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s1.l03",
+            "vi": "Hồi làm ở cảng, ông hay chờ tổ đủ người trước ca.",
+            "en": "When I worked at the port, I often waited for the whole crew before a shift.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n59_ong_long"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s1.l04",
+            "vi": "Bác Bảy còn nhớ cái đèn ở chỗ nghỉ không?",
+            "en": "Bảy, do you remember the lantern in the rest area?",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n59_ong_long"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s1.l05",
+            "vi": "Tôi nhớ cái quai cong, ông vẫn giữ cẩn thận nhỉ.",
+            "en": "I remember its curved handle. You have kept it carefully.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.2,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s1.l06",
+            "vi": "Cháu chụp hộp đèn trên bàn ngoài khu làm hàng nhé.",
+            "en": "Could you photograph the lantern box on the table outside the cargo area?",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n59_ong_long"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Hộp đèn bão trên bàn nghỉ",
+              "en": "A lantern box on the rest-area table"
+            }
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s1.l07",
+            "vi": "Cái quai này từng làm ông nhận ra hộp của mình.",
+            "en": "That handle helped me recognise my own box.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.1,
+            "speaker": "n59_ong_long"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s1.l08",
+            "vi": "Ở chỗ nghỉ ai cũng để đồ vào phần riêng.",
+            "en": "Everyone kept their belongings in separate places in the rest area.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n59_ong_long"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s1.l09",
+            "vi": "Tôi còn nhớ ông hay chừa lối đến bình nước.",
+            "en": "I remember you always kept the way to the water container clear.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s1.l10",
+            "vi": "Chờ ca mà có chỗ ngồi gọn, ai cũng đỡ mệt.",
+            "en": "A tidy place to sit made waiting for a shift easier on everyone.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n59_ong_long"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s1.l11",
+            "vi": "Giờ ông muốn xem góc nghỉ có đủ lối đi không.",
+            "en": "Now I want to see whether the rest corner has enough room to pass.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n59_ong_long"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s1.l12",
+            "vi": "Cháu cùng ông nhìn từ lối công cộng nhé.",
+            "en": "Come and look with me from the public path.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n59_ong_long"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n59_ong_long.s2",
+      "title": {
+        "vi": "Khoảng chờ trên bờ",
+        "en": "A Waiting Space on Shore"
+      },
+      "place": {
+        "zone": "K6",
+        "near": "cổng cảng",
+        "kind": "street"
+      },
+      "hours": {
+        "from": 7,
+        "to": 9
+      },
+      "cast": [
+        "n59_ong_long",
+        "n52_bac_bay"
+      ],
+      "playMin": 3.5,
+      "talkMin": 0.9,
+      "estMin": 4.4,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s2.l01",
+            "vi": "Mình đứng ngoài cổng, không vào khu xe hàng.",
+            "en": "We will stay outside the gate, away from cargo vehicles.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n59_ong_long"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s2.l02",
+            "vi": "Từ đây nhìn được ghế nghỉ trên bờ.",
+            "en": "From here we can see the bench on shore.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.3,
+            "speaker": "n59_ong_long"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s2.l03",
+            "vi": "Ông muốn đặt hộp đèn xa mép ghế một chút.",
+            "en": "I want to put the lantern box farther from the edge of the bench.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n59_ong_long"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s2.l04",
+            "vi": "Bác Bảy, lối đi như vậy có rộng không?",
+            "en": "Bảy, is the path wide enough like this?",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n59_ong_long"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s2.l05",
+            "vi": "Có, miễn mình không đặt đồ ra giữa lối.",
+            "en": "Yes, as long as we do not leave things in the middle of it.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s2.l06",
+            "vi": "Cháu chụp khoảng ghế và lối đi cho ông nhé.",
+            "en": "Could you photograph the bench and path for me?",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n59_ong_long"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K6",
+            "near": "cổng cảng"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "photo",
+            "subject": {
+              "vi": "Ghế nghỉ và lối đi ngoài cổng cảng",
+              "en": "The bench and path outside the port gate"
+            }
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s2.l07",
+            "vi": "Trong ảnh người mang đồ vẫn có chỗ đi.",
+            "en": "In the picture, someone carrying things still has room to pass.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n59_ong_long"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s2.l08",
+            "vi": "Hồi còn làm, tổ ông hay ngồi nghe nhau kể chuyện nhỏ.",
+            "en": "When I was working, our crew would sit and share little stories.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n59_ong_long"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s2.l09",
+            "vi": "Không phải ai cũng nói nhiều, có người chỉ ngồi nghe.",
+            "en": "Not everyone talked much. Some people just listened.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n59_ong_long"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s2.l10",
+            "vi": "Ngồi cùng mà không phải lấp mọi khoảng im cũng quý.",
+            "en": "Sitting together without filling every silence is valuable too.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n52_bac_bay"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s2.l11",
+            "vi": "Ông muốn giữ lại điều ấy hơn là kể việc cẩu hàng.",
+            "en": "That is what I want to remember, more than the cargo operation.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.3,
+            "speaker": "n59_ong_long"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s2.l12",
+            "vi": "Mình xem ảnh rồi cất hộp khi trời sáng thêm.",
+            "en": "Let us look at the picture, then put the box away as it gets lighter.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n59_ong_long"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s_n59_ong_long.s3",
+      "title": {
+        "vi": "Một góc nghỉ để nhớ",
+        "en": "Remembering a Place to Rest"
+      },
+      "place": {
+        "zone": "K6",
+        "near": "cổng cảng",
+        "kind": "street"
+      },
+      "hours": {
+        "from": 7,
+        "to": 9
+      },
+      "cast": [
+        "n59_ong_long"
+      ],
+      "playMin": 3,
+      "talkMin": 0.8,
+      "estMin": 3.8,
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s3.l01",
+            "vi": "Mở album giúp ông, tấm ghế ở gần cuối nhé.",
+            "en": "Please open the album. The bench photo is near the end.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n59_ong_long"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s3.l02",
+            "vi": "Ông đã lau vỏ ngoài chiếc đèn và cất khô.",
+            "en": "I have wiped the outside of the lantern and stored it dry.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n59_ong_long"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s3.l03",
+            "vi": "Trong đèn không có nhiên liệu, không dùng thắp sáng.",
+            "en": "There is no fuel inside; it is not for lighting.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n59_ong_long"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s3.l04",
+            "vi": "Bác Bảy bảo ông có thể giữ chuyện nghỉ ca bằng lời.",
+            "en": "Bảy says I can keep the story of the break in words.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.4,
+            "speaker": "n59_ong_long"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s3.l05",
+            "vi": "Ông đã viết một đoạn ngắn về chiếc ghế ấy.",
+            "en": "I have written a short piece about that bench.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.8,
+            "speaker": "n59_ong_long"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s3.l06",
+            "vi": "Đọc lại, ông nhớ cả những người ngồi im nghe.",
+            "en": "Reading it, I remember the people who sat quietly and listened.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3,
+            "speaker": "n59_ong_long"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "so",
+            "category": "anh"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "talk",
+            "npc": "n59_ong_long"
+          }
+        },
+        {
+          "type": "step",
+          "step": {
+            "kind": "go",
+            "zone": "K6",
+            "near": "cổng cảng"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s3.l07",
+            "vi": "Ông tặng cháu chiếc đèn cũ làm kỷ niệm.",
+            "en": "I would like you to have the old lantern as a keepsake.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.6,
+            "speaker": "n59_ong_long"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s3.l08",
+            "vi": "Nó để ngắm thôi, đừng đổ nhiên liệu hay đốt.",
+            "en": "It is only for display. Do not fill or light it.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.9,
+            "speaker": "n59_ong_long"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s3.l09",
+            "vi": "Ông giữ ảnh và đoạn ghi chép về chỗ nghỉ.",
+            "en": "I will keep the photo and the note about the rest area.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.7,
+            "speaker": "n59_ong_long"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s3.l10",
+            "vi": "Lần sau gặp bác Bảy, ông sẽ kể nốt chuyện chiếc ghế.",
+            "en": "Next time I see Bảy, I will finish telling him about the bench.",
+            "voiceRole": "m_elder",
+            "emotion": "neutral",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 3.5,
+            "speaker": "n59_ong_long"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "id": "s_n59_ong_long.s3.l11",
+            "vi": "Cảm ơn cháu đã ngồi nghe ông nhớ lại.",
+            "en": "Thank you for sitting and listening while I remembered.",
+            "voiceRole": "m_elder",
+            "emotion": "warm",
+            "ctx": {
+              "kind": "side"
+            },
+            "nl_intentional": [],
+            "estSec": 2.5,
+            "speaker": "n59_ong_long"
+          }
+        }
+      ]
+    }
+  ],
+  "reward": {
+    "effects": [
+      {
+        "kind": "rel",
+        "npc": "n59_ong_long",
+        "delta": 10
+      },
+      {
+        "kind": "item",
+        "id": "r17_den_bao_cau_cang"
+      }
+    ]
+  },
+  "estMin": 12.1,
+  "meta": {
+    "voicedLines": 35,
+    "viChars": 1552,
+    "estSec": 103.4,
+    "writtenBy": "G13c"
+  }
+}
