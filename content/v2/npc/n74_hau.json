@@ -1,0 +1,760 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n74_hau",
+  "row": 74,
+  "name": {
+    "vi": "Hậu",
+    "en": "Hậu"
+  },
+  "zone": "K8",
+  "kept": false,
+  "role": {
+    "vi": "Thợ điện",
+    "en": "Electrician"
+  },
+  "roleTag": "tho_dien",
+  "gender": "m",
+  "ageBand": "adult",
+  "voiceRole": "m_adult",
+  "accent": "hp",
+  "personality": {
+    "vi": "Hậu nói ngắn và cẩn thận, không bảo ai tự xử lý chỗ nguy hiểm. Khi hàng xóm báo sự cố, anh hỏi rõ trước khi kiểm tra.",
+    "en": "Hậu is concise and careful, never asking people to handle hazardous equipment themselves. When a neighbor reports a problem, he asks questions before inspecting."
+  },
+  "bio": {
+    "vi": "Hậu sửa điện trong khu Việt Tiệp, thường ăn cơm cùng người nhà sau giờ làm. Anh quen nhận tin mất điện từ hàng xóm và muốn kể lại những lần cùng khu ứng phó.",
+    "en": "Hậu works as an electrician in Việt Tiệp and often eats with family after work. Neighbors report outages to him, and he wants to share memories of how the community responded."
+  },
+  "hours": "07–19",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 6,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K8",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 6,
+      "to": 7,
+      "activity": "commute",
+      "place": {
+        "kind": "street",
+        "zone": "K8",
+        "label": {
+          "vi": "Đường trong khu",
+          "en": "Neighborhood street"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 7,
+      "to": 19,
+      "activity": "work",
+      "place": {
+        "kind": "work",
+        "zone": "K8",
+        "label": {
+          "vi": "Góc dụng cụ thợ điện",
+          "en": "Electrician work area"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 19,
+      "to": 21,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K8",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    },
+    {
+      "from": 21,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K8",
+        "label": {
+          "vi": "Nhà trong khu",
+          "en": "Home in the neighborhood"
+        }
+      },
+      "rain": "home"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "so_ghi_viec",
+      "giftKind": "stationery",
+      "vi": "sổ ghi việc",
+      "en": "work notebook"
+    },
+    {
+      "tag": "tui_dung_cu",
+      "giftKind": "tool",
+      "vi": "túi đựng dụng cụ",
+      "en": "tool bag"
+    },
+    {
+      "tag": "tra_xanh",
+      "giftKind": "tea",
+      "vi": "trà xanh",
+      "en": "green tea"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "keo_qua_ngot",
+      "giftKind": "sweet",
+      "vi": "kẹo quá ngọt",
+      "en": "overly sweet candy"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n73_ong_trung",
+      "vi": "Ông Trung báo tin sự cố trong khu.",
+      "en": "Ông Trung passes along neighborhood outage reports."
+    },
+    {
+      "npc": "n71_chi_phuong",
+      "vi": "Khách quen quán cơm trong khu.",
+      "en": "He is a regular at her rice stall."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Hậu nghỉ, sáng mai lại nhận việc.",
+    "en": "Hậu is away and takes jobs again in the morning."
+  },
+  "lines": [
+    {
+      "id": "n74_hau.d01",
+      "vi": "Chào bạn, mình đang kiểm túi dụng cụ trước khi đi.",
+      "en": "Hello. I am checking my tool bag before heading out.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n74_hau.d02",
+      "vi": "Giữa trưa rồi, bạn vào chỗ mát nghỉ một lát.",
+      "en": "It is midday. Come into the shade for a rest.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n74_hau.d03",
+      "vi": "Chiều nay bạn qua khu này, có tin gì mới không?",
+      "en": "Passing through this afternoon? Any news?",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n74_hau.d04",
+      "vi": "Mình sắp cất đồ, bạn cần hỏi việc gì à?",
+      "en": "I am putting my things away. Did you want to ask something?",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n74_hau.d05",
+      "vi": "Mình về ăn cơm, bạn đi cẩn thận nhé.",
+      "en": "I am going home for dinner. Take care.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.4
+    },
+    {
+      "id": "n74_hau.d06",
+      "vi": "Gặp lại sau, mình cần ghi nốt việc trong sổ.",
+      "en": "See you later. I need to finish my notes.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n74_hau.d07",
+      "vi": "Nếu thấy dây điện bất thường, bạn tránh xa và báo người có chuyên môn.",
+      "en": "If you see an unusual electrical wire, stay away and notify a professional.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4.7
+    },
+    {
+      "id": "n74_hau.d08",
+      "vi": "Tin mất điện trong khu có thể hỏi Ông Trung để biết thông báo.",
+      "en": "You can ask Ông Trung for local outage notices.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n74_hau.d09",
+      "vi": "Gần cổng bệnh viện có nhiều người qua, đừng dựng đồ chắn lối.",
+      "en": "People pass near the hospital gate. Do not leave things blocking the path.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n74_hau.d10",
+      "vi": "Khu vừa mất điện, mình hỏi rõ vị trí trước khi tới kiểm tra.",
+      "en": "The power has gone out. I will confirm the location before checking.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mat_dien"
+      },
+      "nl_intentional": [],
+      "estSec": 4
+    },
+    {
+      "id": "n74_hau.d11",
+      "vi": "Mưa rào rồi, mình cất túi dụng cụ vào chỗ khô.",
+      "en": "A sudden shower. I will put my tool bag somewhere dry.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n74_hau.d12",
+      "vi": "Mình kiểm tra và bảo đảm an toàn trước khi làm bất cứ việc gì.",
+      "en": "I inspect the situation and make it safe before starting any work.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n74_hau.d13",
+      "vi": "Chỗ cần sửa mình sẽ giải thích rõ, bạn không cần tự chạm vào.",
+      "en": "I will explain what needs repair. You do not need to touch it.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n74_hau.d14",
+      "vi": "Món nào còn phải xem lại, mình ghi vào sổ để khỏi bỏ sót.",
+      "en": "I note anything that needs another look so it is not missed.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n74_hau.d15",
+      "vi": "Làm xong mình thu dụng cụ, để lối đi thông cho mọi người.",
+      "en": "When I finish, I put my tools away so everyone can pass.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n74_hau.d16",
+      "vi": "Trời mưa, bạn tránh đứng gần chỗ dây điện hở nhé.",
+      "en": "It is raining. Please keep away from exposed electrical wires.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n74_hau.d17",
+      "vi": "Mưa chưa dứt, mình đợi ở chỗ khô trước khi xem việc ngoài trời.",
+      "en": "The rain has not stopped. I will wait somewhere dry before inspecting outdoors.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 4.2
+    },
+    {
+      "id": "n74_hau.d18",
+      "vi": "Trời oi quá, mình uống nước rồi hãy đi tiếp.",
+      "en": "It is muggy. I will drink some water before carrying on.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nong"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n74_hau.d19",
+      "vi": "Gió làm tấm biển cạnh đường rung mạnh, mình để ý tránh xa.",
+      "en": "The wind is shaking the roadside sign. I will stay clear of it.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n74_hau.d20",
+      "vi": "Vừa giao hàng về, bạn ngồi nghỉ trước đã.",
+      "en": "Back from a delivery? Sit and rest first.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n74_hau.d21",
+      "vi": "Tan ca cảng rồi, bạn cất đồ bảo hộ gọn vào nhé.",
+      "en": "After your port shift, put your safety gear away neatly.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n74_hau.d22",
+      "vi": "Bạn vừa đứng bếp xong, bình nước ở bàn kia đấy.",
+      "en": "You have finished in the kitchen. The water is on that table.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "am_thuc"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n74_hau.d23",
+      "vi": "Ông Trung hay hỏi lại cho chắc trước khi báo tin khu.",
+      "en": "Ông Trung checks the details before sharing local news.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n74_hau.d24",
+      "vi": "Quán cơm Chị Phương có chỗ ngồi dễ chịu sau giờ làm.",
+      "en": "Chị Phương's rice stall is a comfortable place to sit after work.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n74_hau.d25",
+      "vi": "Túi này nhiều ngăn nên mình không phải tìm đồ lâu.",
+      "en": "This bag has many pockets, so I do not spend long looking for things.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n74_hau.d26",
+      "vi": "Người nhà hay để phần cơm khi mình về muộn.",
+      "en": "My family often saves me a meal when I get home late.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n74_hau.d27",
+      "vi": "Có việc gì chưa rõ, bạn cứ hỏi mình trước.",
+      "en": "If anything is unclear, ask me first.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n74_hau.d28",
+      "vi": "Mình thích ghi ngắn gọn, sau mở sổ ra vẫn hiểu.",
+      "en": "I like brief notes that I can still understand later.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n74_hau.d29",
+      "vi": "Chiếc ghế cạnh cửa còn trống, bạn ngồi được đấy.",
+      "en": "The chair by the door is free if you want to sit.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n74_hau.d30",
+      "vi": "Hôm ít việc mình tranh thủ sắp xếp lại túi đồ.",
+      "en": "On quieter days, I take time to reorganize my bag.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n74_hau.r01",
+        "vi": "Mình nhớ bạn rồi, hôm trước bạn hỏi tin ở đầu ngõ.",
+        "en": "I remember you asking about the news at the lane entrance.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n74_hau.r02",
+        "vi": "Lần sau thấy mình cầm túi đồ, cứ chào một tiếng.",
+        "en": "Say hello next time you see me with my tool bag.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      },
+      {
+        "id": "n74_hau.r03",
+        "vi": "Bạn hay đứng ở chỗ có mái che, mình nhận ra ngay.",
+        "en": "I recognize you from the spot under the awning.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      }
+    ],
+    "quen": [
+      {
+        "id": "n74_hau.r04",
+        "vi": "Quen nhau rồi, cần hỏi chuyện điện cứ gọi mình xem giúp.",
+        "en": "Now that we know each other, ask me if you need an electrical issue checked.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n74_hau.r05",
+        "vi": "Mình giữ cửa giúp khi bạn mang đồ qua ngõ.",
+        "en": "I can hold the door while you carry things through the lane.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      },
+      {
+        "id": "n74_hau.r06",
+        "vi": "Cần tin về khu, mình hỏi Ông Trung giúp bạn.",
+        "en": "If you need neighborhood news, I can ask Ông Trung.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "than": [
+      {
+        "id": "n74_hau.r07",
+        "vi": "Mình quý bạn rồi, rảnh thì nhắn nhau qua quán cơm.",
+        "en": "We are good friends now. Message me when you have time for the rice stall.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n74_hau.r08",
+        "vi": "Mình muốn kể bạn nghe chuyện khu đã cùng ứng phó lúc mất điện.",
+        "en": "I would like to tell you how the neighborhood dealt with an outage together.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 4.1
+      },
+      {
+        "id": "n74_hau.r09",
+        "vi": "Sau giờ làm, nếu bạn tiện thì mình gặp nhau uống nước.",
+        "en": "If you are free after work, let us meet for a drink.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n74_hau.r10",
+        "vi": "Bạn là người mình tin để cùng lo việc cho khu.",
+        "en": "You are someone I trust to help the neighborhood.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n74_hau.r11",
+        "vi": "Cửa hàng bạn cần kiểm tra điện, mình có thể sang xem.",
+        "en": "If your shop needs an electrical inspection, I can come take a look.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n74_hau.r12",
+        "vi": "Mình giữ một cuốn sổ riêng cho người bạn hay giúp hàng xóm.",
+        "en": "I saved a notebook for my friend who helps the neighbors.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n74_hau.g01",
+        "vi": "Túi này đựng đồ vừa gọn, cảm ơn bạn nhé.",
+        "en": "This bag keeps everything tidy. Thank you.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n74_hau.g02",
+        "vi": "Có sổ mới rồi, mình ghi việc sẽ dễ hơn.",
+        "en": "A new notebook will make my work notes easier.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n74_hau.g03",
+        "vi": "Bạn chu đáo thật, mình cảm ơn nhiều.",
+        "en": "That is thoughtful of you. Thank you.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.4
+      },
+      {
+        "id": "n74_hau.g04",
+        "vi": "Mình để món quà này ở nhà cho khỏi thất lạc.",
+        "en": "I will keep your gift at home so it stays safe.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n74_hau.g05",
+        "vi": "Mình ít dùng món ấy, nhưng rất quý tấm lòng của bạn.",
+        "en": "I do not use that often, but I appreciate the thought.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 47,
+    "viChars": 2350,
+    "estSec": 156.4,
+    "writtenBy": "G13a4"
+  }
+}
