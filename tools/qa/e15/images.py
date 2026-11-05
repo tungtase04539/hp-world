@@ -82,10 +82,15 @@ def image_metrics(folder):
     return rows
 
 def compare(base,after,out):
-    cache=Path(base).parent/'bench_base_raster.json';b=json.loads(cache.read_text()) if cache.exists() else image_metrics(base);a=image_metrics(after);bm={r['name']:r for r in b};results=[]
+    # Re-rasterize the named input; an adjacent cache may belong to another revision.
+    b=image_metrics(base);a=image_metrics(after);bm={r['name']:r for r in b};results=[]
+    expected={f't{t}_{kind}_{side}_{mode}' for t in [1,3] for kind in ['sedan','hatch','suv','mpv','van','truck','scooter','underbone','bigscooter'] for side in ['front','rear'] for mode in ['day','night','night_parked']}
+    assert len(b)==len(a)==108 and set(bm)=={r['name'] for r in a}==expected,'incomplete/duplicate 108-case matrix'
     for r in a:
         old=bm[r['name']]
+        assert len(old['rois'])==len(r['rois'])==(1 if r['type'] in ['scooter','underbone','bigscooter'] else 2),'missing lamp ROI'
         for i,(x,y) in enumerate(zip(old['rois'],r['rois'])):
+            assert y['core']['pixels']>0 and y['surround']['pixels']>0,'empty core/surround'
             gates={}
             if r['night'] and not r['parked']:
                 gates={'core_at_least_base':y['core']['mean']>=x['lens']['mean'],'contrast':y['core']['mean']>=1.3*y['surround']['mean'],'glare':r['saturatedOutside']<=old['saturatedOutside']*1.25}
@@ -111,3 +116,4 @@ if __name__=='__main__':
     import sys
     if sys.argv[1]=='compare':
         result=compare(*sys.argv[2:5]);print(json.dumps({'rows':len(result['rows']),'failed':len(result['failed']),'examples':result['failed'][:12]}))
+        sys.exit(bool(result['failed']))

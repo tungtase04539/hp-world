@@ -17,11 +17,11 @@
   [
     "const GL_LAMP =",
     "const _mats =",
-    "const GL_LAMP = /* glsl */`\n  if (vKitLamp > 0.5 && vKitLamp < 2.5) totalEmissiveRadiance += (vKitLamp < 1.5 ? vec3(2.6, 2.4, 2.0) : vec3(1.6, 0.05, 0.03)) * uNight;\n  if (vKitLamp > 4.5 && vKitLamp < 5.5) totalEmissiveRadiance += vec3(3.4, 3.2, 2.8) * uNight;\n  if (vKitLamp > 5.5 && vKitLamp < 6.5) totalEmissiveRadiance += vec3(0.30, 0.28, 0.24) * uNight;\n  if (vKitLamp > 6.5 && vKitLamp < 7.5) totalEmissiveRadiance += vec3(2.2, 0.08, 0.04) * uNight;\n  if (vKitLamp > 7.5 && vKitLamp < 8.5) totalEmissiveRadiance += vec3(0.30, 0.010, 0.005) * uNight;\n`;\n"
+    "const GL_LAMP = /* glsl */`\n  if (vKitLamp > 0.5 && vKitLamp < 2.5) totalEmissiveRadiance += (vKitLamp < 1.5 ? vec3(2.6, 2.4, 2.0) : vec3(1.6, 0.05, 0.03)) * uNight;\n  if (vKitLamp > 4.5 && vKitLamp < 5.5) totalEmissiveRadiance += vec3(3.4, 3.2, 2.8) * uNight;\n  if (vKitLamp > 5.5 && vKitLamp < 6.5) totalEmissiveRadiance += vec3(0.005, 0.0047, 0.004) * uNight;\n  if (vKitLamp > 6.5 && vKitLamp < 7.5) totalEmissiveRadiance += vec3(2.2, 0.08, 0.04) * uNight;\n  if (vKitLamp > 7.5 && vKitLamp < 8.5) totalEmissiveRadiance += vec3(0.30, 0.010, 0.005) * uNight;\n`;\n"
   ],
   [
     "  m.customProgramCacheKey =",
-    "  // bóng đổ (props:",
+    "  // b\u00f3ng \u0111\u1ed5 (props:",
     "  m.customProgramCacheKey = () => 'hp_kit_v3|' + key;\n"
   ]
 ]

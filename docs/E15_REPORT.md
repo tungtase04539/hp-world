@@ -1,5 +1,40 @@
 # E15 — đèn xe gần và đầu tín hiệu cầu Lạc Long
 
+## E15FU — 05/11/2026, base noibo `a91715f`
+
+**Bàn đo cuối đạt 108/108 ca, 180 ROI, 0 cổng trượt.** Ảnh world nguồn chốt đã đủ ngày T1/T3 và ba góc đêm T3; ROADS_DT cuối chạy riêng đạt 95,481 ms CPU <150 ms. Phần E15 gốc bên dưới là lịch sử, không phải số đo của viền 0,30 trong base hiện tại. Bằng chứng E15FU đặt tại `/work/evidence/e15fu/`; không có GPU thật trong hộp.
+
+Kính pha gần đổi sang xanh xám `0xaabfc9` (ô tô) / `0xd2dfe7` (xe máy), roughness `0,16 → 0,06`. Normal mặt kính lồi nhẹ bắt phản xạ mặt trời/bầu trời ở T3; gradient vertex dịu giữ cảm giác bóng trên Lambert T1. Gioăng pha tối `0x242b31`, rộng hơn theo X/Y; mặt lưng kín, kính vẫn nổi 18 mm và lõi nhô 1 mm. Đây là kính opaque của material chung, chưa có truyền sáng/khúc xạ thật. Không thêm tam giác, material, group, texture, attribute, varying hay uniform. A17 vẫn giữ toàn bộ pin vùng được bảo vệ, người/poses/IK và LOD xa.
+
+Giữ CH 25/26/27/28, cách decode `vKitLamp`, PARKED/uNight, lõi pha `(3.4,3.2,2.8)` với albedo `0x7d848a`, lõi hậu `(2.2,.08,.04)` và viền hậu `(.30,.010,.005)`. Chỉ viền pha hạ từ `(.30,.28,.24)` xuống **`(.005,.0047,.004)`** và cập nhật đúng literal pin. Giá trị này **thấp hơn khoảng gợi ý .15–.20**: glare không tăng nhưng contrast trượt ở .30 và vẫn trượt ở .15/.20. Thử thu diện tích lõi/DRL tới 50% cũng không giải được, nên loại thay đổi hình lõi. Kính bao ở T3 vẫn sáng bởi bloom; không gọi .15–.20 là đã đạt.
+
+| TIER / phía | Min lõi/viền base 0,30 | Min sau E15FU | Glare max base → sau |
+|---|---:|---:|---:|
+| T1 / đầu | 1,1077 | **6,4021** | 0 → 0 |
+| T1 / đuôi | 1,9109 | **1,9109** | 0 → 0 |
+| T3 / đầu | 1,0358 | **1,3052** | 0 → 0 |
+| T3 / đuôi | 1,4160 | **1,4160** | 0 → 0 |
+
+Đủ 9 loại × đầu/đuôi × T1/T3 × ngày/đêm/đỗ đêm. Có 60 ROI đêm, mỗi ROI lõi lấy pixel có đủ bốn góc trong footprint; viền loại pixel lõi. Glare là pixel cả RGB≥250 **ngoài hợp footprint giãn 4 px**, đúng cổng E15, trần base×1,25 (base0 ⇒ sau phải0). Không suy glare bên trong cụm đèn từ số0 này. Đỉnh kênh màu ban ngày tăng tối đa **+1/255** (trần+12); PARKED so cùng cảnh/đèn với uNight0 có chênh emission **0**. Cổng độ sáng kế thừa vẫn core sau ≥ mean lens base. So core-core riêng, giảm tối đa 0,01203/255 do mất phần bloom/clipping của viền; không hạ cường độ/albedo lõi để giấu chênh này.
+
+Bench dùng kit/post thật: T1 Lambert/direct; T3 Standard + SceneAOPass (AO/MSAA off) + bloom `.6/.5/1.06÷4` + FinalPass; exposure ngày1/đêm4, studio hemi/key cố định, không có sky IBL/fog/đường. `bench-base/summary.json` và `bench-after/summary.json` đều có 108 ca, 0 pageerror/console/request lỗi. Base source SHA-256 `4be005ff12e24a8cce4c508ee26eb33af34f037a892b96958a47a5ebc7b21155`; cuối `652d95c7e7e63447526df4a8fad9c652ccbd715b02124472c1df4c86fba412ec`. `lamp_metrics.json` chứa mọi ROI/cổng, `final_summary.json` chứa bảng tổng hợp. `crops/` có đủ 108 cặp 200% nearest, base trái / cuối phải, gồm ngày T1/T3 cho tất cả loại xe. `tuning-final/summary_raster.json` xác nhận trên đúng source cuối: sedan T3 ở viền .20/.18/.15 chỉ đạt 1,0960/1,1035/1,1172. `tuning/`, `core-tuning/`, `bench-initial/`, `bench-pre-final/` giữ các phương án bị loại, không tính là pass.
+
+QA phục vụ đúng byte model base qua `--kit`, không copy checkout, không thay đèn/post. Ảnh world đóng băng source trước boot; lấy model/màu/vị trí/hướng/options của một xe traffic thật rồi dựng bản đối chiếu ở nguyên vị trí/hướng trong scene/composer game. Camera/giờ/weather/exposure trùng cho cặp ngày; traffic/NPC4/player được ẩn bằng API để tránh che. `images.py` nay từ chối ma trận thiếu/ROI rỗng và đọc lại raster của đúng thư mục, tránh cache thuộc revision khác. `followup_crops.py` không cần ảnh A17 attach lịch sử.
+
+Ảnh world T3 nguồn chốt đã đủ **5/5**: cặp ngày10h đầu MPV (agent384), đêm21h đầu/đuôi cùng MPV, đuôi underbone (agent286). `world-t3/summary.json` ghim source SHA đúng bench, cùng camera/exposure cho cặp ngày. Ba ảnh đêm có uNight1, exposure4, bloom bật strength.6/radius.5/threshold.265; đã xem từng ảnh. Cả session0 pageerror, 0 request JS lỗi. Hộp chỉ có lite: `/assets/lechan.glb` và `/assets/N1_Nam.glb` dùng twin lite; `assets/n2s/N1_body_male.glb`, horizon land và audio full thiếu được giữ nguyên trong log. Vì vậy đây là ảnh kiểm chức năng/mỹ thuật với giới hạn input, **không phải smoke đầy đủ T3 đạt**. `world-t3-superseded` là lượt nguồn cũ đã dừng, không dùng làm ảnh cuối. Tất cả dùng **SwiftShader Vulkan (Subzero)**, Chromium156; không phải GPU thật.
+
+Kiểm đã hoàn tất: E15/A17 **57/57** (base56/56, thêm kiểm hình kính/normal/tint/gioăng, albedo lõi cố định); signal/FIXLAMPS/NIGHTFIX/A10 **29/29**; kiểm riêng giữ byte 76 cột/2888 slot **1/1**. Không chạy lại motion/mount cầu. ROADS_DT riêng trên base đạt **77,233 ms CPU** /85,057 ms wall; cây cuối đạt **95,481 ms CPU** /118,211 ms wall, **1/1 pass**, trần150 ms nguyên vẹn. Chromium đã đóng trước lần đo cuối. `scope_preservation.json` xác nhận `roadprobe.js`, `roadnet.js`, `mapdata.js`, bài test/helpers và các module traffic/world giữ đúng byte base, nên không quy flake thời gian cũ cho thay đổi đèn. Đây là rerun riêng, không thay thế một lần whole-suite mới và không xoá lần fail lịch sử của E15. Các log tương ứng `focused_final.txt`, `signals_night.txt`, `signal_preservation.txt`, `roadprobe_base.txt`, `roadprobe_final.txt`.
+
+Ảnh world T1 nguồn chốt cũng đủ **2/2** trước–sau ngày10h, cùng id/camera/exposure; source SHA trùng bench. `crops/inventory.json` cuối có **113 crop**:108 cặp bench,2 cặp ngày world và3 crop đêm T3 sau. Đã xem toàn bộ7 ảnh world cuối và108 cặp crop qua4 contact sheet (`crops/contacts/index.json`, hàng là9loại, cột ngày/đêm/đỗ; base trái/cuối phải), cùng crop chi tiết ngày/đêm đại diện; không dùng crop world làm số photometry studio. Lượt T1 cũ được giữ trong `world-t1-superseded`, không nhận là ảnh cuối. Bằng chứng tổng hợp/ghi chú tái lập: `/work/evidence/e15fu/README.md`.
+
+Không làm lại mục cầu ref98/96: giữ kết luận E15 62/62 đè lòng đường, clearance −0,18 m. Cần chủ quyết phương án cần chìa phía dải giữa/giàn cao >2,6 m, hoặc chấp nhận cột xa20,7 m. Va chạm xe với mép lan can −0,18 m thuộc xe/bề rộng mặt cầu, ngoài E15FU. Không coi các việc đó là lỗi mới hay tính năng đã giao trong lượt này.
+
+**Trước phát hành:** chủ/art director duyệt mỹ thuật trên GPU thật, đặc biệt mức viền pha thấp hơn khoảng gợi ý và bloom T3. SwiftShader chỉ kiểm chức năng/ảnh; chưa có duyệt GPU thật và không có kết luận perf. Không push/phát hành.
+
+---
+
+## E15 gốc — lịch sử trước E15FU
+
 Base hộp: `adb172d` (snapshot nhánh noibo sau các merge phụ thuộc). Không có ref Git `noibo` trong hộp; kiểm phạm vi dùng commit này và `/work/base-wt`, tạo trước khi sửa. Không sửa mô phỏng, vạch dừng, điều khiển, vị trí cột, world.js hay dữ liệu đường.
 
 **Đã kiểm:** đèn xe gần được làm lại, qua các cổng hình học và photometry phần mềm. Chưa giao đầu tín hiệu cầu vì toàn bộ hai đoạn lan can được phép chồng hình chiếu mặt đường thật. Sáu motion đã hoàn tất và loại mọi ứng viên; ảnh trong game chưa đủ ở mốc dừng80phút, không xin GO.
@@ -178,4 +213,4 @@ Phạm vi: `git diff --quiet adb172d -- js/traffic.js js/traffic_control.js js/r
 - Mount tại line cần phương án an toàn ngoài hình học/placement đang bị phong toả; không tự ý dời cột.
 - Review mỹ thuật GPU thật bởi Claude; SwiftShader không chứng nhận performance.
 
-STATUS: PARTIAL: đèn xe gần và bench đạt; cầu bị chặn bởi clearance, ảnh world chưa đủ và whole-suite còn1lỗi timing mới
+STATUS E15 gốc (lịch sử trước E15FU): PARTIAL: đèn xe gần và bench đạt; cầu bị chặn bởi clearance, ảnh world chưa đủ và whole-suite còn1lỗi timing mới

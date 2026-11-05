@@ -8,10 +8,13 @@ export const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const qa=fileURLToPath(new URL('./',import.meta.url));
 export async function session(root,out,url) {
  fs.mkdirSync(out,{recursive:true});
+ const kit=arg('kit',null);
  const log={root,url,viewport:[640,360],pageerrors:[],consoleErrors:[],failed:[],assetFallback:[],shots:[],note:'Software GL; no performance measurements.'};
+ if(kit)log.kitSource=path.resolve(kit);
  const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.glb':'model/gltf-binary','.wasm':'application/wasm','.png':'image/png','.webp':'image/webp','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2'};
  const server=http.createServer((req,res)=>{
   const u=decodeURIComponent(new URL(req.url,'http://local').pathname);let f=path.resolve(root,'.'+u);
+  if(u==='/js/models_kit.js'&&kit){const b=fs.readFileSync(kit);res.writeHead(200,{'Content-Type':'text/javascript','Cache-Control':'no-store'}).end(b);return;}
   if(u.startsWith('/tools/qa/e15/')) f=path.join(qa,u.slice('/tools/qa/e15/'.length));
   if(!f.startsWith(root+'/')&&!f.startsWith(qa))return res.writeHead(403).end();
   if(!fs.existsSync(f)&&u.startsWith('/assets/')&&u.endsWith('.glb')) {const g=path.join(root,'assets_lite',u.slice('/assets/'.length));if(fs.existsSync(g)){log.assetFallback.push(u);f=g;}}

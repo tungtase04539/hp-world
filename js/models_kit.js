@@ -835,20 +835,31 @@ function carLamp(K, x, y, z, w, h, facing, channel, color, compact = false, bike
   const outline = compact ? [[-0.5,-0.5],[0.5,-0.5],[0.5,0.5],[-0.5,0.5]]
     : [[-0.5,-0.42],[0.32,-0.5],[0.5,-0.22],[0.5,0.32],[0.3,0.5],[-0.5,0.42]];
   const head = channel === CH.HEAD, core = head ? CH.HEAD_CORE : CH.TAIL_CORE, lens = head ? CH.HEAD_LENS : CH.TAIL_LENS;
+  const glass = head ? (bike ? 0xd2dfe7 : 0xaabfc9) : color, gloss = head ? 0.06 : 0.16;
   const n = outline.length, hL = h * 1.12;
-  const ring = outline.map(([u,v]) => [x+u*w, y+v*hL*1.14, z+facing*0.022]);
+  const ring = outline.map(([u,v]) => [x+u*w*(head?1.03:1), y+v*hL*(head?1.18:1.14), z+facing*0.022]);
   const back = outline.map(([u,v]) => [x+u*w*0.96, y+v*hL, z+facing*0.022]);
   const cover = back.map(([a,b]) => [a,b,z+facing*0.040]);
-  function face(points, ch, c, roughness) {
+  function face(points, ch, c, roughness, clear = false) {
     const q = facing > 0 ? points : points.slice().reverse(), g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(q.flat(),3));
     const ix=[];for(let i=1;i<q.length-1;i++)ix.push(0,i,i+1);g.setIndex(ix);
     K.add(g,{c,ch,r:roughness});
+    if(clear) {
+      // Authored convex-lens normals catch the Standard sun/sky highlight. A restrained
+      // blue-grey gradient also reads on Lambert, which has no specular lighting.
+      const p=g.attributes.position,normal=g.attributes.normal,col=g.attributes.color,v=new THREE.Vector3();
+      for(let i=0;i<p.count;i++) {
+        v.set((p.getX(i)-x)/w*0.22,(p.getY(i)-y)/hL*0.36,facing).normalize();normal.setXYZ(i,v.x,v.y,v.z);
+        const shade=0.84+0.20*(p.getY(i)-y)/hL;
+        col.setXYZ(i,col.getX(i)*shade,col.getY(i)*shade,col.getZ(i)*shade);
+      }
+    }
   }
   // A closed backing gives the gasket a continuous dark edge without another material.
-  face(ring,CH.FIX,0x40474b,0.4);
-  for(let i=0;i<n;i++) {const j=(i+1)%n;face([back[i],back[j],cover[j],cover[i]],lens,color,0.16);}
-  face(cover,lens,color,0.16);
+  face(ring,CH.FIX,head?0x242b31:0x40474b,head?0.6:0.4);
+  for(let i=0;i<n;i++) {const j=(i+1)%n;face([back[i],back[j],cover[j],cover[i]],lens,glass,gloss);}
+  face(cover,lens,glass,gloss,head);
   // Head reflector is darker than the clear lens so the inner structure reads by day, without glow.
   const optic = (points) => face(points.map(([u,v])=>[x+u*w,y+v*hL,z+facing*0.041]),core,head?0x7d848a:color,0.16);
   if(head) {
@@ -872,7 +883,7 @@ function carFace(K, T, { lo = false, wN, wT, yF, yR, hF = 0.14, hR = 0.15, grill
       for (const [w, z, y, h, ch, c, dir] of [[wN, zF, yF, hF, CH.HEAD_LENS, CK.lens, -1], [wT, zR, yR, hR, CH.TAIL_LENS, CK.red, 1]]) {
         const a = [s * (w - 0.025), y - h * 0.36, z + dir * 0.035], b = [s * (w + 0.008), y - h * 0.32, z + dir * 0.18];
         const cc = [b[0], y + h * 0.32, b[2]], d = [a[0], y + h * 0.36, a[2]];
-        K.add(s * dir < 0 ? quad(a, b, cc, d) : quad(a, d, cc, b), { c, ch, r: 0.18 });
+        K.add(s * dir < 0 ? quad(a, b, cc, d) : quad(a, d, cc, b), { c: ch===CH.HEAD_LENS?0xaabfc9:c, ch, r: ch===CH.HEAD_LENS?0.06:0.18 });
       }
     } else {
     // đèn pha: khối thuôn ôm từ mặt trước sang hông (2 mảnh: mặt trước + phần vát góc)
@@ -1321,7 +1332,7 @@ const GL_LAMP_SIGN = /* glsl */`
 const GL_LAMP = /* glsl */`
   if (vKitLamp > 0.5 && vKitLamp < 2.5) totalEmissiveRadiance += (vKitLamp < 1.5 ? vec3(2.6, 2.4, 2.0) : vec3(1.6, 0.05, 0.03)) * uNight;
   if (vKitLamp > 4.5 && vKitLamp < 5.5) totalEmissiveRadiance += vec3(3.4, 3.2, 2.8) * uNight;
-  if (vKitLamp > 5.5 && vKitLamp < 6.5) totalEmissiveRadiance += vec3(0.30, 0.28, 0.24) * uNight;
+  if (vKitLamp > 5.5 && vKitLamp < 6.5) totalEmissiveRadiance += vec3(0.005, 0.0047, 0.004) * uNight;
   if (vKitLamp > 6.5 && vKitLamp < 7.5) totalEmissiveRadiance += vec3(2.2, 0.08, 0.04) * uNight;
   if (vKitLamp > 7.5 && vKitLamp < 8.5) totalEmissiveRadiance += vec3(0.30, 0.010, 0.005) * uNight;
 `;
