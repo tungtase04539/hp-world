@@ -167,7 +167,11 @@ test('actual update + fake canvas: full walk draws exactly the base text set, on
   assert.equal(atlas.mesh.material.side, THREE.FrontSide); assert.equal(atlas.mesh.material.forceSinglePass, true);
   const textureVersion = atlas.texture.version, matrixArray = atlas.mesh.instanceMatrix.array, rectArray = atlas.mesh.geometry.attributes.aSignRect.array;
   let uploads = 0, largest = 0;
-  const renderer = { copyTextureToTexture(offset, src, dst, level) {
+  // r186.1 separates source and destination mip levels. Each dirty rectangle
+  // is a standalone level-0 DataTexture copied into the atlas destination mip.
+  const renderer = { copyTextureToTexture(src, dst, srcRegion, offset, srcLevel, level) {
+    assert.equal(srcRegion, null); assert.equal(srcLevel, 0);
+    assert.ok(Number.isInteger(level) && level >= 0 && level <= atlas.layout.maxMip);
     uploads++; largest = Math.max(largest, src.image.width * src.image.height);
     assert.equal(dst, atlas.texture); assert.equal(dst.generateMipmaps, false);
     assert.equal(src.image.width, atlas.layout.cellW >> level); assert.equal(src.image.height, atlas.layout.cellH >> level);

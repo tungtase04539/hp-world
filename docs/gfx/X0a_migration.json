@@ -1214,5 +1214,17 @@
     "kind": "removed-api",
     "status": "applied",
     "baseLine": 291
+  },
+  {
+    "id": "X0aF-001",
+    "file": "js/post.js",
+    "group": "free",
+    "anchor": "export function installToneMapping(renderer) {",
+    "before": "export function installToneMapping(renderer) {\n  if (_origChunk === null) _origChunk = THREE.ShaderChunk.tonemapping_pars_fragment;\n  installUnlitDisplayReferred();\n  if (_origChunk.indexOf(_STUB) < 0) { console.warn('[post] không tìm thấy stub CustomToneMapping (đổi bản three?)'); return; }\n  THREE.ShaderChunk.tonemapping_pars_fragment = _origChunk.replace(_STUB, gradeGLSL(GRADE));\n  renderer.toneMapping = THREE.CustomToneMapping;\n}",
+    "after": "// r186 also gives Lambert/Phong scene.environment diffuse irradiance. Our\n// authored hemisphere already supplies that sky fill (r160 only gave IBL to\n// Standard). The extra term is (albedo / PI) * (PI * Lenv * envMapIntensity),\n// i.e. albedo * Lenv * envMapIntensity. Restore the r160 material contract;\n// do not rescale the lights/exposure or remove Standard's environment lighting.\nfunction installR160DiffuseEnvironment() {\n  const C = THREE.ShaderChunk;\n  const added = '#if defined( STANDARD ) || defined( LAMBERT ) || defined( PHONG )';\n  const original = '#if defined( STANDARD )';\n  if (C.lights_fragment_maps.includes(added)) {\n    C.lights_fragment_maps = C.lights_fragment_maps.replace(added, original);\n  } else if (!C.lights_fragment_maps.includes(original)) {\n    throw new Error('[post] unknown diffuse environment shader contract');\n  }\n}\n\nexport function installToneMapping(renderer) {\n  if (_origChunk === null) _origChunk = THREE.ShaderChunk.tonemapping_pars_fragment;\n  installUnlitDisplayReferred();\n  installR160DiffuseEnvironment();\n  if (_origChunk.indexOf(_STUB) < 0) { console.warn('[post] không tìm thấy stub CustomToneMapping (đổi bản three?)'); return; }\n  THREE.ShaderChunk.tonemapping_pars_fragment = _origChunk.replace(_STUB, gradeGLSL(GRADE));\n  renderer.toneMapping = THREE.CustomToneMapping;\n}",
+    "reason": "Restore r160 Lambert/Phong irradiance: remove added scene.environment diffuse term, keep Standard IBL and original light units.",
+    "api": "r186 Lambert/Phong automatically inherit scene.environment; r160 did not.",
+    "kind": "lighting-compatibility",
+    "status": "applied"
   }
 ]
