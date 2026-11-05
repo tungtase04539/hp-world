@@ -63,3 +63,40 @@ export function cbWallSegments(roads) {
   }
   return out;
 }
+
+// E3b pano_153: các đoạn ĐỂ DỰNG HÌNH, bỏ khe cổng trang trọng trên chiều dài tích luỹ
+// của cả polyline (khe có thể cắt qua đỉnh chia ≤16 m). Collider dùng polyline đầy đủ.
+// Trụ cổng parcels rộng 1 m ở mỗi bên; chừa thêm 2 cm để cap/tường không đồng phẳng.
+// Khe luôn bao trùm [s-w/2-0.6, s+w/2+0.6], kể cả trụ lớn của cổng loại 4.
+export function cbWallPieces(roads, gates = []) {
+  const pieces = [];
+  for (const [name, original] of Object.entries(CB_WALLS)) {
+    const P = cbFitFence(original, roads), segments = []; let length = 0;
+    for (let i = 0; i + 1 < P.length; i++) {
+      const [ax, az] = P[i], [bx, bz] = P[i+1], L = Math.hypot(bx-ax,bz-az);
+      if (L < 1e-9) continue;
+      segments.push({ ax, az, bx, bz, L, ux:(bx-ax)/L, uz:(bz-az)/L, start:length }); length += L;
+    }
+    const openings = [];
+    for (const gate of gates) {
+      if (gate[4] !== 4) continue;
+      let best = null;
+      for (const s of segments) {
+        const t = Math.max(0,Math.min(s.L,(gate[0]-s.ax)*s.ux+(gate[1]-s.az)*s.uz));
+        const d = Math.hypot(gate[0]-s.ax-s.ux*t,gate[1]-s.az-s.uz*t);
+        if (d <= 1 && (!best || d < best.d)) best = { d, at:s.start+t };
+      }
+      if (best) openings.push([Math.max(0,best.at-gate[3]/2-1.02),Math.min(length,best.at+gate[3]/2+1.02)]);
+    }
+    openings.sort((a,b)=>a[0]-b[0]);
+    for (const s of segments) {
+      let spans = [[s.start,s.start+s.L]];
+      for (const [lo,hi] of openings) spans = spans.flatMap(([a,b]) => hi<=a || lo>=b ? [[a,b]] : [...(lo>a?[[a,lo]]:[]),...(hi<b?[[hi,b]]:[])]);
+      for (const [a,b] of spans) if (b-a > 0.01) pieces.push({ name,
+        ax:s.ax+s.ux*(a-s.start), az:s.az+s.uz*(a-s.start), bx:s.ax+s.ux*(b-s.start), bz:s.az+s.uz*(b-s.start),
+        L:b-a, ux:s.ux, uz:s.uz, s0:a, s1:b,
+        gateStart:openings.some(o=>Math.abs(a-o[1])<1e-6), gateEnd:openings.some(o=>Math.abs(b-o[0])<1e-6) });
+    }
+  }
+  return pieces;
+}

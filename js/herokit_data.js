@@ -4,7 +4,7 @@
 //            điểm tiêu x·10, z·10 (nơi tia quan sát chạm mặt nhà: sảnh/mái che/biển đặt ở đoạn mặt tiền đó),
 //            [tuỳ chọn] mặt nạ mặt WP7-D: bit cung 22,5° pháp tuyến ngoài ĐỒNG Ý (0-15) + CHỐNG ×65536 (js/herokit.js heroFaceOK)]
 export const HERO_PROG = ["none","pagoda","petrol","market","school","bank","hotel","store","office","colonnade","site"];
-export const HERO_META = {"v":2,"generator":"tools/gen_herokit.mjs","rb":44032,"rbHash":"7883dcf1","obs":33422,"sameObsAsFacadeFP":true,"hits":41449,"n":718,"prog":{"hotel":46,"colonnade":32,"school":41,"petrol":4,"bank":101,"office":119,"market":5,"store":336,"pagoda":24,"site":10},"dropped":{"weak":66,"minority":610,"small":113,"far":21},"keepGone":2,"parkPavilion":1,"carryHad":17,"carryPhoto":2,"replacedOld":89,"keepDupBuilding":8,"carryKeep":6,"siteWeak":37,"keep":"herokit_keep_v1.json","keepHash":"aac29fa2","keepN":429,"kept":81,"faceMask":{"masked":548,"contraFaces":153,"noAgree":50,"contraOnly":50}};
+export const HERO_META = {"v":2,"generator":"tools/gen_herokit.mjs","rb":44042,"rbHash":"5dc41163","obs":33422,"sameObsAsFacadeFP":true,"hits":41557,"n":718,"prog":{"hotel":46,"colonnade":32,"school":41,"petrol":4,"bank":101,"office":119,"market":5,"store":336,"pagoda":24,"site":10},"dropped":{"weak":66,"minority":610,"small":113,"far":21},"keepGone":2,"keepRetired":2,"keepUnexplained":0,"parkPavilion":1,"carryHad":17,"carryPhoto":2,"replacedOld":89,"keepDupBuilding":8,"carryKeep":6,"siteWeak":40,"keep":"herokit_keep_v1.json","keepHash":"aac29fa2","keepN":429,"kept":81,"faceMask":{"masked":548,"contraFaces":153,"noAgree":50,"contraOnly":50}};
 export const HERO = [
 [-10283,-327,10,14341579,-1,0,-10258,-267],
 [-9828,4029,8,14474971,1919373,64,-9909,3855,4097],

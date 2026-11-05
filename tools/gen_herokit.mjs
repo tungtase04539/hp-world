@@ -155,7 +155,12 @@ function avgCol(list) {   // trung bình tuyến tính có trọng số quanh m�
   return (s[0] << 16) | (s[1] << 8) | s[2];
 }
 const OUT_B = new Set();   // chỉ số nhà đã có hero (mới hoặc keep) — keep khớp lân cận không được thành hero THỨ HAI của cùng nhà
-const OUT = [], stat = { prog: {}, dropped: { weak: 0, minority: 0, small: 0, far: 0 }, keepGone: 0 };
+// E3b: nghỉ hai khoá cũ không còn nền có bằng chứng; giữ nguyên tệp keep đầu vào.
+const HERO_KEEP_RETIRED = [
+  {"x":499.3,"z":-266.8,"program":"bank","reason":"E3b 2026-11-05: syn_in_20997802 bị PHOTO_VETO_HAND tại pano_338_h000 (dump: area 57 m²). Ảnh mô tả nút giao thoáng/cây và ki-ốt 1 tầng, không khối ngân hàng 4 tầng tại tâm keep; không có footprint thật chứa điểm này."},
+  {"x":582.4,"z":-235.9,"program":"office","reason":"E3b 2026-11-05: không footprint Overture chứa điểm; footprint gần nhất cách 14,5 m. Điểm cách mép công viên OSM 242184456 5,252 m, bước 8b rawParkDist < 6 không cho nhà SINH. Pano_195 h045/h090 thấy tháp xa qua dải cây; không có sightline_195 trong đầu vào, không phục hồi văn phòng tại tâm cũ."}
+];
+const OUT = [], stat = { prog: {}, dropped: { weak: 0, minority: 0, small: 0, far: 0 }, keepGone: 0, keepRetired: 0, keepUnexplained: 0 };
 // (21/10/2026, vòng sửa 1) CHÒI VƯỜN HOA THẬT (process_buildings 11c, RB_PARK_KEEP): KHÔNG hero — chương trình 'chùa' (chữ ảnh
 // "shrine/pavilion") dựng CỔNG TAM QUAN ở mép phố qua 20-30 m quảng trường (pano_341 h090/h135: ảnh là sân lát + vòm trắng, không
 // cổng) + mái nâu sẫm; nhà giữ kiểu biệt thự mái ngói chóp đỏ tường kem của 11c (khớp ảnh)
@@ -239,7 +244,10 @@ if (OLD) {
     // tâm hero keep KHÔNG còn khớp nhà nào trong buildings_real HIỆN TẠI ⇒ BỎ (trước đây vẫn đẩy vào OUT ⇒ check_herokit báo "không khớp")
     let carried = false;
     if (bi === undefined && carryKeep.has(r[0] + ',' + r[1])) { bi = carryKeep.get(r[0] + ',' + r[1]); carried = true; }   // W7 FIXER: dãy tách
-    if (bi === undefined) { stat.keepGone++; continue; }
+    if (bi === undefined) { stat.keepGone++;
+      if (HERO_KEEP_RETIRED.some(k => k.x === r[0]/10 && k.z === r[1]/10 && k.program === PROG[r[2]])) stat.keepRetired++;
+      else stat.keepUnexplained++;
+      continue; }
     if (parkKeep(bi)) { stat.parkPavilion = (stat.parkPavilion || 0) + 1; continue; }
     // (21/10/2026) nhà đã có hero MỚI (tâm lệch ≤ 0,6 m so với keep — nhà dịch nhẹ khi sinh lại) ⇒ bỏ keep: trước đây cả hai cùng vào
     // OUT, runtime heroAt chỉ trả 1 ⇒ check_herokit "2/688 không khớp" (Hồ Sen (−125, 776) sau khi lề vườn hoa đổi lô quanh đó)

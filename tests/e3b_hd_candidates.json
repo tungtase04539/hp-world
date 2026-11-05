@@ -1,0 +1,1304 @@
+[
+  {
+    "id": "b154c40a-ec59-4b3e-8f4d-6fa54070fa49",
+    "src": "Microsoft ML Buildings",
+    "c": [
+      514.5802899841008,
+      -868.2790910442034
+    ],
+    "area": 267.7657258917461,
+    "pts": [
+      [
+        521.4243065217173,
+        -877.619614599839
+      ],
+      [
+        505.73732589141173,
+        -875.7730287998658
+      ],
+      [
+        507.7346072445587,
+        -858.9436659996151
+      ],
+      [
+        523.4215878748643,
+        -860.779194399852
+      ]
+    ],
+    "near": 2,
+    "mid": 7,
+    "support": [
+      {
+        "oi": 828,
+        "pano": "pano_016",
+        "heading": 0,
+        "x0": 0,
+        "x1": 0.268,
+        "depth": "near",
+        "style": "tube_old",
+        "floors": 1,
+        "sure": false,
+        "rawRays": 2
+      },
+      {
+        "oi": 880,
+        "pano": "pano_016",
+        "heading": 270,
+        "x0": 0.515,
+        "x1": 0.665,
+        "depth": "mid",
+        "style": "tube_old",
+        "floors": 3,
+        "sure": true,
+        "rawRays": 3
+      },
+      {
+        "oi": 882,
+        "pano": "pano_016",
+        "heading": 270,
+        "x0": 0.82,
+        "x1": 1,
+        "depth": "near",
+        "style": "tube_old",
+        "floors": 2,
+        "sure": false,
+        "rawRays": 5
+      },
+      {
+        "oi": 887,
+        "pano": "pano_016",
+        "heading": 315,
+        "x0": 0.415,
+        "x1": 0.615,
+        "depth": "mid",
+        "style": "tube_old",
+        "floors": 1,
+        "sure": true,
+        "rawRays": 3
+      },
+      {
+        "oi": 896,
+        "pano": "pano_017",
+        "heading": 0,
+        "x0": 0.535,
+        "x1": 0.68,
+        "depth": "mid",
+        "style": "tube_old",
+        "floors": 1,
+        "sure": true,
+        "rawRays": 2
+      },
+      {
+        "oi": 897,
+        "pano": "pano_017",
+        "heading": 0,
+        "x0": 0.87,
+        "x1": 1,
+        "depth": "mid",
+        "style": "construction",
+        "floors": 3,
+        "sure": false,
+        "rawRays": 5
+      },
+      {
+        "oi": 899,
+        "pano": "pano_017",
+        "heading": 45,
+        "x0": 0.47,
+        "x1": 0.6,
+        "depth": "mid",
+        "style": "construction",
+        "floors": 4,
+        "sure": false,
+        "rawRays": 5
+      },
+      {
+        "oi": 905,
+        "pano": "pano_017",
+        "heading": 90,
+        "x0": 0.03,
+        "x1": 0.17,
+        "depth": "mid",
+        "style": "construction",
+        "floors": 2,
+        "sure": false,
+        "rawRays": 5
+      },
+      {
+        "oi": 906,
+        "pano": "pano_017",
+        "heading": 90,
+        "x0": 0.17,
+        "x1": 0.245,
+        "depth": "mid",
+        "style": "tube",
+        "floors": 3,
+        "sure": false,
+        "rawRays": 4
+      }
+    ],
+    "status": "restore",
+    "median": 2,
+    "floors": 2,
+    "reason": "Ảnh pano_016–019: ≥1 near hoặc ≥2 mid; trung vị trọng số sure=1, unsure=0.35, kẹp 1–4."
+  },
+  {
+    "id": "ebeef31a-d611-4577-afcd-44c164d1d9e5",
+    "src": "Microsoft ML Buildings",
+    "c": [
+      526.776857243586,
+      -873.7026117006238
+    ],
+    "area": 55.77633070840966,
+    "pts": [
+      [
+        529.6110795683335,
+        -868.5304317996881
+      ],
+      [
+        529.2365893146184,
+        -879.0570765997453
+      ],
+      [
+        523.9417132274926,
+        -878.8691007999057
+      ],
+      [
+        524.3162034812077,
+        -868.3535133999777
+      ]
+    ],
+    "near": 2,
+    "mid": 1,
+    "support": [
+      {
+        "oi": 828,
+        "pano": "pano_016",
+        "heading": 0,
+        "x0": 0,
+        "x1": 0.268,
+        "depth": "near",
+        "style": "tube_old",
+        "floors": 1,
+        "sure": false,
+        "rawRays": 3
+      },
+      {
+        "oi": 830,
+        "pano": "pano_016",
+        "heading": 0,
+        "x0": 0.265,
+        "x1": 0.49,
+        "depth": "near",
+        "style": "tube",
+        "floors": 1,
+        "sure": true,
+        "rawRays": 2
+      },
+      {
+        "oi": 887,
+        "pano": "pano_016",
+        "heading": 315,
+        "x0": 0.415,
+        "x1": 0.615,
+        "depth": "mid",
+        "style": "tube_old",
+        "floors": 1,
+        "sure": true,
+        "rawRays": 2
+      }
+    ],
+    "status": "restore",
+    "median": 1,
+    "floors": 1,
+    "reason": "Ảnh pano_016–019: ≥1 near hoặc ≥2 mid; trung vị trọng số sure=1, unsure=0.35, kẹp 1–4."
+  },
+  {
+    "id": "504611d2-d35b-4408-a7af-34d115f7c1b3",
+    "src": "Google Open Buildings",
+    "c": [
+      502.9525372281294,
+      -909.2618446575416
+    ],
+    "area": 653.9744367033127,
+    "pts": [
+      [
+        484.328966383672,
+        -897.5191281999753
+      ],
+      [
+        524.6282786918978,
+        -905.3698821997959
+      ],
+      [
+        521.5699416191524,
+        -921.0050457998404
+      ],
+      [
+        481.2810318173583,
+        -913.154291799627
+      ]
+    ],
+    "near": 0,
+    "mid": 1,
+    "support": [
+      {
+        "oi": 831,
+        "pano": "pano_016",
+        "heading": 0,
+        "x0": 0.329,
+        "x1": 0.447,
+        "depth": "mid",
+        "style": "tube",
+        "floors": 5,
+        "sure": false,
+        "rawRays": 2
+      }
+    ],
+    "status": "leave",
+    "median": 5,
+    "floors": null,
+    "reason": "Chỉ một quan sát mid, không đủ ngưỡng phục hồi."
+  },
+  {
+    "id": "3d3238c2-ccc5-4a56-bd70-fbc5327cf530",
+    "src": "Google Open Buildings",
+    "c": [
+      547.0068963933467,
+      -873.8725309438967
+    ],
+    "area": 344.3270740460139,
+    "pts": [
+      [
+        535.9878163893994,
+        -863.174843799712
+      ],
+      [
+        558.5716591933992,
+        -867.6530907997978
+      ],
+      [
+        555.242856938647,
+        -884.3829369996712
+      ],
+      [
+        535.9254013478527,
+        -880.5460191996161
+      ],
+      [
+        538.7548832657964,
+        -866.2930305996175
+      ],
+      [
+        535.4988985590226,
+        -865.6517013999796
+      ]
+    ],
+    "near": 4,
+    "mid": 2,
+    "support": [
+      {
+        "oi": 833,
+        "pano": "pano_016",
+        "heading": 0,
+        "x0": 0.489,
+        "x1": 0.646,
+        "depth": "near",
+        "style": "tube_old",
+        "floors": 1,
+        "sure": true,
+        "rawRays": 5
+      },
+      {
+        "oi": 837,
+        "pano": "pano_016",
+        "heading": 45,
+        "x0": 0,
+        "x1": 0.092,
+        "depth": "near",
+        "style": "tube_old",
+        "floors": 2,
+        "sure": false,
+        "rawRays": 5
+      },
+      {
+        "oi": 838,
+        "pano": "pano_016",
+        "heading": 45,
+        "x0": 0.092,
+        "x1": 0.25,
+        "depth": "near",
+        "style": "tube_old",
+        "floors": 2,
+        "sure": false,
+        "rawRays": 5
+      },
+      {
+        "oi": 888,
+        "pano": "pano_016",
+        "heading": 315,
+        "x0": 0.625,
+        "x1": 0.995,
+        "depth": "near",
+        "style": "tube",
+        "floors": 2,
+        "sure": false,
+        "rawRays": 3
+      },
+      {
+        "oi": 889,
+        "pano": "pano_016",
+        "heading": 315,
+        "x0": 0.68,
+        "x1": 0.88,
+        "depth": "mid",
+        "style": "tube",
+        "floors": 4,
+        "sure": false,
+        "rawRays": 2
+      },
+      {
+        "oi": 900,
+        "pano": "pano_017",
+        "heading": 45,
+        "x0": 0.585,
+        "x1": 0.665,
+        "depth": "mid",
+        "style": "tube_old",
+        "floors": 1,
+        "sure": true,
+        "rawRays": 5
+      }
+    ],
+    "status": "restore",
+    "median": 1,
+    "floors": 1,
+    "reason": "Ảnh pano_016–019: ≥1 near hoặc ≥2 mid; trung vị trọng số sure=1, unsure=0.35, kẹp 1–4."
+  },
+  {
+    "id": "92f64862-0f2d-4e27-b032-f0536ae2fb2d",
+    "src": "Microsoft ML Buildings",
+    "c": [
+      463.1068027079835,
+      -854.1952647308525
+    ],
+    "area": 113.59785778302466,
+    "pts": [
+      [
+        458.2602837180967,
+        -850.4626401998929
+      ],
+      [
+        463.5447572987908,
+        -850.7611899998462
+      ],
+      [
+        463.8880400317325,
+        -844.8012513997301
+      ],
+      [
+        467.63294256888304,
+        -845.0002845996991
+      ],
+      [
+        466.72792445610787,
+        -861.0335145996813
+      ],
+      [
+        457.69854833678494,
+        -860.5248741996298
+      ]
+    ],
+    "near": 0,
+    "mid": 6,
+    "support": [
+      {
+        "oi": 873,
+        "pano": "pano_016",
+        "heading": 225,
+        "x0": 0.858,
+        "x1": 0.925,
+        "depth": "mid",
+        "style": "tube",
+        "floors": 2,
+        "sure": true,
+        "rawRays": 3
+      },
+      {
+        "oi": 879,
+        "pano": "pano_016",
+        "heading": 270,
+        "x0": 0.445,
+        "x1": 0.515,
+        "depth": "mid",
+        "style": "tube_old",
+        "floors": 3,
+        "sure": true,
+        "rawRays": 3
+      },
+      {
+        "oi": 937,
+        "pano": "pano_017",
+        "heading": 270,
+        "x0": 0.47,
+        "x1": 0.545,
+        "depth": "mid",
+        "style": "tube",
+        "floors": 4,
+        "sure": true,
+        "rawRays": 3
+      },
+      {
+        "oi": 938,
+        "pano": "pano_017",
+        "heading": 270,
+        "x0": 0.545,
+        "x1": 0.618,
+        "depth": "mid",
+        "style": "tube_old",
+        "floors": 3,
+        "sure": true,
+        "rawRays": 3
+      },
+      {
+        "oi": 943,
+        "pano": "pano_017",
+        "heading": 315,
+        "x0": 0.075,
+        "x1": 0.175,
+        "depth": "mid",
+        "style": "tube",
+        "floors": 4,
+        "sure": true,
+        "rawRays": 5
+      },
+      {
+        "oi": 963,
+        "pano": "pano_018",
+        "heading": 45,
+        "x0": 0.552,
+        "x1": 0.648,
+        "depth": "mid",
+        "style": "construction",
+        "floors": 5,
+        "sure": false,
+        "rawRays": 3
+      }
+    ],
+    "status": "restore",
+    "median": 3,
+    "floors": 3,
+    "reason": "Ảnh pano_016–019: ≥1 near hoặc ≥2 mid; trung vị trọng số sure=1, unsure=0.35, kẹp 1–4."
+  },
+  {
+    "id": "3fb39c35-ece5-4648-823e-cab9dfa54eff",
+    "src": "Google Open Buildings",
+    "c": [
+      479.4018381640942,
+      -860.3814814425577
+    ],
+    "area": 349.3281746687717,
+    "pts": [
+      [
+        470.3063868814817,
+        -850.1381691997852
+      ],
+      [
+        491.11140097922635,
+        -854.2625793996644
+      ],
+      [
+        487.7930012309059,
+        -871.0034829996671
+      ],
+      [
+        471.02415986666017,
+        -867.6752055996634
+      ],
+      [
+        471.62750527665526,
+        -864.6675927998715
+      ],
+      [
+        467.580930033768,
+        -863.8604025998668
+      ]
+    ],
+    "near": 3,
+    "mid": 9,
+    "support": [
+      {
+        "oi": 873,
+        "pano": "pano_016",
+        "heading": 225,
+        "x0": 0.858,
+        "x1": 0.925,
+        "depth": "mid",
+        "style": "tube",
+        "floors": 2,
+        "sure": true,
+        "rawRays": 2
+      },
+      {
+        "oi": 874,
+        "pano": "pano_016",
+        "heading": 225,
+        "x0": 0.925,
+        "x1": 1,
+        "depth": "mid",
+        "style": "tube_old",
+        "floors": 3,
+        "sure": true,
+        "rawRays": 5
+      },
+      {
+        "oi": 879,
+        "pano": "pano_016",
+        "heading": 270,
+        "x0": 0.445,
+        "x1": 0.515,
+        "depth": "mid",
+        "style": "tube_old",
+        "floors": 3,
+        "sure": true,
+        "rawRays": 2
+      },
+      {
+        "oi": 880,
+        "pano": "pano_016",
+        "heading": 270,
+        "x0": 0.515,
+        "x1": 0.665,
+        "depth": "mid",
+        "style": "tube_old",
+        "floors": 3,
+        "sure": true,
+        "rawRays": 2
+      },
+      {
+        "oi": 891,
+        "pano": "pano_017",
+        "heading": 0,
+        "x0": 0,
+        "x1": 0.14,
+        "depth": "near",
+        "style": "tube_old",
+        "floors": 4,
+        "sure": false,
+        "rawRays": 5
+      },
+      {
+        "oi": 892,
+        "pano": "pano_017",
+        "heading": 0,
+        "x0": 0.135,
+        "x1": 0.29,
+        "depth": "near",
+        "style": "tube_old",
+        "floors": 2,
+        "sure": true,
+        "rawRays": 5
+      },
+      {
+        "oi": 938,
+        "pano": "pano_017",
+        "heading": 270,
+        "x0": 0.545,
+        "x1": 0.618,
+        "depth": "mid",
+        "style": "tube_old",
+        "floors": 3,
+        "sure": true,
+        "rawRays": 2
+      },
+      {
+        "oi": 940,
+        "pano": "pano_017",
+        "heading": 270,
+        "x0": 0.618,
+        "x1": 0.7,
+        "depth": "mid",
+        "style": "tube",
+        "floors": 3,
+        "sure": true,
+        "rawRays": 5
+      },
+      {
+        "oi": 941,
+        "pano": "pano_017",
+        "heading": 270,
+        "x0": 0.87,
+        "x1": 1,
+        "depth": "near",
+        "style": "construction",
+        "floors": 5,
+        "sure": false,
+        "rawRays": 5
+      },
+      {
+        "oi": 944,
+        "pano": "pano_017",
+        "heading": 315,
+        "x0": 0.175,
+        "x1": 0.36,
+        "depth": "mid",
+        "style": "tube",
+        "floors": 3,
+        "sure": true,
+        "rawRays": 4
+      },
+      {
+        "oi": 946,
+        "pano": "pano_017",
+        "heading": 315,
+        "x0": 0.365,
+        "x1": 0.47,
+        "depth": "mid",
+        "style": "construction",
+        "floors": 4,
+        "sure": false,
+        "rawRays": 5
+      },
+      {
+        "oi": 947,
+        "pano": "pano_017",
+        "heading": 315,
+        "x0": 0.47,
+        "x1": 0.66,
+        "depth": "mid",
+        "style": "tube_old",
+        "floors": 4,
+        "sure": true,
+        "rawRays": 5
+      }
+    ],
+    "status": "restore",
+    "median": 3,
+    "floors": 3,
+    "reason": "Ảnh pano_016–019: ≥1 near hoặc ≥2 mid; trung vị trọng số sure=1, unsure=0.35, kẹp 1–4."
+  },
+  {
+    "id": "336f12fd-9a95-44c1-ba07-12f2e71bbad9",
+    "src": "Google Open Buildings",
+    "c": [
+      490.3992684297405,
+      -874.6964076444408
+    ],
+    "area": 164.55971543627675,
+    "pts": [
+      [
+        488.750031878796,
+        -866.1824565998967
+      ],
+      [
+        497.39451523649393,
+        -867.8963535998907
+      ],
+      [
+        494.4402032354568,
+        -882.7353843996668
+      ],
+      [
+        482.7997978465602,
+        -880.4243877997661
+      ],
+      [
+        484.78667669327547,
+        -870.4063833997603
+      ],
+      [
+        487.7930012309059,
+        -871.0034829996671
+      ]
+    ],
+    "near": 0,
+    "mid": 2,
+    "support": [
+      {
+        "oi": 893,
+        "pano": "pano_017",
+        "heading": 0,
+        "x0": 0.33,
+        "x1": 0.425,
+        "depth": "mid",
+        "style": "tube_old",
+        "floors": 1,
+        "sure": true,
+        "rawRays": 5
+      },
+      {
+        "oi": 895,
+        "pano": "pano_017",
+        "heading": 0,
+        "x0": 0.425,
+        "x1": 0.535,
+        "depth": "mid",
+        "style": "tube_old",
+        "floors": 1,
+        "sure": true,
+        "rawRays": 3
+      }
+    ],
+    "status": "restore",
+    "median": 1,
+    "floors": 1,
+    "reason": "Ảnh pano_016–019: ≥1 near hoặc ≥2 mid; trung vị trọng số sure=1, unsure=0.35, kẹp 1–4."
+  },
+  {
+    "id": "4b26e8e6-9a99-4dba-8f01-d323434de613",
+    "src": "Google Open Buildings",
+    "c": [
+      498.5179859983895,
+      -883.5149310999542
+    ],
+    "area": 250.47935667663114,
+    "pts": [
+      [
+        497.39451523649393,
+        -867.8963535998907
+      ],
+      [
+        505.5292757494734,
+        -869.5107339999004
+      ],
+      [
+        499.64145676026254,
+        -899.1335085999849
+      ],
+      [
+        491.50669624728306,
+        -897.5191281999753
+      ]
+    ],
+    "near": 0,
+    "mid": 2,
+    "support": [
+      {
+        "oi": 895,
+        "pano": "pano_017",
+        "heading": 0,
+        "x0": 0.425,
+        "x1": 0.535,
+        "depth": "mid",
+        "style": "tube_old",
+        "floors": 1,
+        "sure": true,
+        "rawRays": 2
+      },
+      {
+        "oi": 896,
+        "pano": "pano_017",
+        "heading": 0,
+        "x0": 0.535,
+        "x1": 0.68,
+        "depth": "mid",
+        "style": "tube_old",
+        "floors": 1,
+        "sure": true,
+        "rawRays": 3
+      }
+    ],
+    "status": "restore",
+    "median": 1,
+    "floors": 1,
+    "reason": "Ảnh pano_016–019: ≥1 near hoặc ≥2 mid; trung vị trọng số sure=1, unsure=0.35, kẹp 1–4."
+  },
+  {
+    "id": "a37bcd1b-b6ed-41e3-b5e4-51ef790fa3c5",
+    "src": "Microsoft ML Buildings",
+    "c": [
+      448.18025438708787,
+      -864.9312480997565
+    ],
+    "area": 522.9093333831697,
+    "pts": [
+      [
+        459.27972940901185,
+        -848.505480399806
+      ],
+      [
+        450.8536986982057,
+        -884.5304895996757
+      ],
+      [
+        437.0807793651587,
+        -881.3570157999097
+      ],
+      [
+        445.5068100759649,
+        -845.3320065996472
+      ]
+    ],
+    "near": 0,
+    "mid": 5,
+    "support": [
+      {
+        "oi": 962,
+        "pano": "pano_018",
+        "heading": 45,
+        "x0": 0.468,
+        "x1": 0.548,
+        "depth": "mid",
+        "style": "tube",
+        "floors": 3,
+        "sure": false,
+        "rawRays": 5
+      },
+      {
+        "oi": 963,
+        "pano": "pano_018",
+        "heading": 45,
+        "x0": 0.552,
+        "x1": 0.648,
+        "depth": "mid",
+        "style": "construction",
+        "floors": 5,
+        "sure": false,
+        "rawRays": 2
+      },
+      {
+        "oi": 968,
+        "pano": "pano_018",
+        "heading": 90,
+        "x0": 0,
+        "x1": 0.06,
+        "depth": "mid",
+        "style": "tube_old",
+        "floors": 2,
+        "sure": false,
+        "rawRays": 5
+      },
+      {
+        "oi": 969,
+        "pano": "pano_018",
+        "heading": 90,
+        "x0": 0.095,
+        "x1": 0.155,
+        "depth": "mid",
+        "style": "tube_old",
+        "floors": 3,
+        "sure": false,
+        "rawRays": 5
+      },
+      {
+        "oi": 970,
+        "pano": "pano_018",
+        "heading": 90,
+        "x0": 0.16,
+        "x1": 0.23,
+        "depth": "mid",
+        "style": "construction",
+        "floors": 4,
+        "sure": true,
+        "rawRays": 5
+      }
+    ],
+    "status": "restore",
+    "median": 4,
+    "floors": 4,
+    "reason": "Ảnh pano_016–019: ≥1 near hoặc ≥2 mid; trung vị trọng số sure=1, unsure=0.35, kẹp 1–4."
+  },
+  {
+    "id": "c4f47ac2-25de-4a63-a333-2f24277cfe9b",
+    "src": "Google Open Buildings",
+    "c": [
+      389.61121867487736,
+      -830.6172263881817
+    ],
+    "area": 64.15265807573451,
+    "pts": [
+      [
+        386.65982769723826,
+        -825.7676595997964
+      ],
+      [
+        394.1392302665859,
+        -827.1940641999663
+      ],
+      [
+        392.56845170226904,
+        -835.4649993999832
+      ],
+      [
+        385.0786466264897,
+        -834.0385947998133
+      ]
+    ],
+    "near": 0,
+    "mid": 2,
+    "support": [
+      {
+        "oi": 1000,
+        "pano": "pano_018",
+        "heading": 270,
+        "x0": 0.512,
+        "x1": 0.6,
+        "depth": "mid",
+        "style": "construction",
+        "floors": 4,
+        "sure": false,
+        "rawRays": 5
+      },
+      {
+        "oi": 1005,
+        "pano": "pano_018",
+        "heading": 315,
+        "x0": 0.088,
+        "x1": 0.174,
+        "depth": "mid",
+        "style": "construction",
+        "floors": 5,
+        "sure": false,
+        "rawRays": 5
+      }
+    ],
+    "status": "leave",
+    "median": 4,
+    "floors": null,
+    "reason": "Có ảnh hỗ trợ nhưng clip_road cắt phần lớn nền; thử giữ sát kerb làm đổi view_evidence phải bất biến. Từng nhà đã được cô lập bằng gen_view_evidence/rbGrid; không giữ trong mảnh cuối.",
+    "proposedFloors": 4
+  },
+  {
+    "id": "50cf7d58-499b-4fd3-b8ce-d4c614bbe8f8",
+    "src": "Microsoft ML Buildings",
+    "c": [
+      399.6639855624359,
+      -833.8020489783703
+    ],
+    "area": 24.80403733672574,
+    "pts": [
+      [
+        397.2183723521947,
+        -831.2559363997518
+      ],
+      [
+        402.48204092002544,
+        -831.6650601998189
+      ],
+      [
+        402.1075506663104,
+        -836.3533978000028
+      ],
+      [
+        396.8438820984797,
+        -835.9332165998065
+      ]
+    ],
+    "near": 0,
+    "mid": 3,
+    "support": [
+      {
+        "oi": 1006,
+        "pano": "pano_018",
+        "heading": 315,
+        "x0": 0.24,
+        "x1": 0.3,
+        "depth": "mid",
+        "style": "tube_old",
+        "floors": 3,
+        "sure": true,
+        "rawRays": 5
+      },
+      {
+        "oi": 1007,
+        "pano": "pano_018",
+        "heading": 315,
+        "x0": 0.3,
+        "x1": 0.333,
+        "depth": "mid",
+        "style": "tube",
+        "floors": 4,
+        "sure": true,
+        "rawRays": 5
+      },
+      {
+        "oi": 1008,
+        "pano": "pano_018",
+        "heading": 315,
+        "x0": 0.333,
+        "x1": 0.367,
+        "depth": "mid",
+        "style": "tube",
+        "floors": 4,
+        "sure": true,
+        "rawRays": 5
+      }
+    ],
+    "status": "leave",
+    "median": 4,
+    "floors": null,
+    "reason": "Có ảnh hỗ trợ nhưng clip_road cắt phần lớn nền; thử giữ sát kerb làm đổi view_evidence phải bất biến. Từng nhà đã được cô lập bằng gen_view_evidence/rbGrid; không giữ trong mảnh cuối.",
+    "proposedFloors": 4
+  },
+  {
+    "id": "4072fe1a-7639-455b-a533-45b615d41d9e",
+    "src": "Google Open Buildings",
+    "c": [
+      394.76161064785487,
+      -862.8544464530545
+    ],
+    "area": 692.5718887710245,
+    "pts": [
+      [
+        390.6023778698954,
+        -840.7946661998051
+      ],
+      [
+        406.89270390871775,
+        -843.8465085997209
+      ],
+      [
+        399.6525590020817,
+        -882.5031789997031
+      ],
+      [
+        395.12746843524945,
+        -881.6517591999672
+      ],
+      [
+        394.503318012391,
+        -884.9800365999707
+      ],
+      [
+        382.72768003249104,
+        -882.7796139997909
+      ]
+    ],
+    "near": 0,
+    "mid": 1,
+    "support": [
+      {
+        "oi": 1009,
+        "pano": "pano_018",
+        "heading": 315,
+        "x0": 0.367,
+        "x1": 0.432,
+        "depth": "mid",
+        "style": "tube",
+        "floors": 5,
+        "sure": true,
+        "rawRays": 5
+      }
+    ],
+    "status": "leave",
+    "median": 5,
+    "floors": null,
+    "reason": "Chỉ một quan sát mid, không đủ ngưỡng phục hồi."
+  },
+  {
+    "id": "629175d6-c087-49ad-bf84-3a9c9d8dde19",
+    "src": "Google Open Buildings",
+    "c": [
+      351.4936747951758,
+      -837.9054928064534
+    ],
+    "area": 159.203188542102,
+    "pts": [
+      [
+        348.3473942357278,
+        -829.0185351996812
+      ],
+      [
+        358.05293331154587,
+        -831.1304986000059
+      ],
+      [
+        354.64091099942704,
+        -846.787776999916
+      ],
+      [
+        344.93537192360895,
+        -844.6868709997206
+      ]
+    ],
+    "near": 0,
+    "mid": 2,
+    "support": [
+      {
+        "oi": 1015,
+        "pano": "pano_019",
+        "heading": 0,
+        "x0": 0.715,
+        "x1": 0.885,
+        "depth": "mid",
+        "style": "tube_old",
+        "floors": 3,
+        "sure": false,
+        "rawRays": 2
+      },
+      {
+        "oi": 1017,
+        "pano": "pano_019",
+        "heading": 45,
+        "x0": 0.317,
+        "x1": 0.373,
+        "depth": "mid",
+        "style": "tube",
+        "floors": 5,
+        "sure": true,
+        "rawRays": 5
+      }
+    ],
+    "status": "restore",
+    "median": 5,
+    "floors": 4,
+    "reason": "Ảnh pano_016–019: ≥1 near hoặc ≥2 mid; trung vị trọng số sure=1, unsure=0.35, kẹp 1–4."
+  },
+  {
+    "id": "79c395a0-4df8-46e1-a5d7-315e25bc2f90",
+    "src": "Google Open Buildings",
+    "c": [
+      366.56957181553594,
+      -842.2836951106922
+    ],
+    "area": 63.52094252544339,
+    "pts": [
+      [
+        365.0018080218335,
+        -836.0068119996366
+      ],
+      [
+        370.30708661686924,
+        -837.0019779998739
+      ],
+      [
+        368.1433651504673,
+        -848.5569609997705
+      ],
+      [
+        362.82768404752153,
+        -847.561794999926
+      ]
+    ],
+    "near": 0,
+    "mid": 2,
+    "support": [
+      {
+        "oi": 1015,
+        "pano": "pano_019",
+        "heading": 0,
+        "x0": 0.715,
+        "x1": 0.885,
+        "depth": "mid",
+        "style": "tube_old",
+        "floors": 3,
+        "sure": false,
+        "rawRays": 2
+      },
+      {
+        "oi": 1018,
+        "pano": "pano_019",
+        "heading": 45,
+        "x0": 0.436,
+        "x1": 0.472,
+        "depth": "mid",
+        "style": "tube_old",
+        "floors": 3,
+        "sure": false,
+        "rawRays": 4
+      }
+    ],
+    "status": "restore",
+    "median": 3,
+    "floors": 3,
+    "reason": "Ảnh pano_016–019: ≥1 near hoặc ≥2 mid; trung vị trọng số sure=1, unsure=0.35, kẹp 1–4."
+  },
+  {
+    "id": "8f1252b0-6dfd-406f-aa9c-38cf32c44f35",
+    "src": "Google Open Buildings",
+    "c": [
+      380.06537429422605,
+      -830.4202569211948
+    ],
+    "area": 72.75840215411154,
+    "pts": [
+      [
+        376.7150309587085,
+        -825.3364209998638
+      ],
+      [
+        384.4024836685162,
+        -826.1436111998686
+      ],
+      [
+        383.41424549837444,
+        -835.5092289997144
+      ],
+      [
+        375.7267927885667,
+        -834.6909813999732
+      ]
+    ],
+    "near": 0,
+    "mid": 2,
+    "support": [
+      {
+        "oi": 1019,
+        "pano": "pano_019",
+        "heading": 45,
+        "x0": 0.603,
+        "x1": 0.661,
+        "depth": "mid",
+        "style": "tube",
+        "floors": 4,
+        "sure": true,
+        "rawRays": 5
+      },
+      {
+        "oi": 1021,
+        "pano": "pano_019",
+        "heading": 90,
+        "x0": 0.225,
+        "x1": 0.335,
+        "depth": "mid",
+        "style": "tube_old",
+        "floors": 4,
+        "sure": true,
+        "rawRays": 4
+      }
+    ],
+    "status": "leave",
+    "median": 4,
+    "floors": null,
+    "reason": "Có ảnh hỗ trợ nhưng clip_road cắt phần lớn nền; thử giữ sát kerb làm đổi view_evidence phải bất biến. Từng nhà đã được cô lập bằng gen_view_evidence/rbGrid; không giữ trong mảnh cuối.",
+    "proposedFloors": 4
+  },
+  {
+    "id": "cd296670-cebf-4052-81b1-c234d3a11c0b",
+    "src": "OpenStreetMap",
+    "c": [
+      -348.45042196718447,
+      -882.344328318744
+    ],
+    "area": 4567.758122670333,
+    "pts": [
+      [
+        -374.9687690981314,
+        -929.7283067997887
+      ],
+      [
+        -390.43729708006697,
+        -921.3689123999167
+      ],
+      [
+        -349.4514193059578,
+        -828.6415559997423
+      ],
+      [
+        -308.0286362365869,
+        -844.3209491999108
+      ],
+      [
+        -339.1425348201447,
+        -925.415920799677
+      ]
+    ],
+    "near": 0,
+    "mid": 0,
+    "support": [],
+    "status": "leave",
+    "median": null,
+    "floors": null,
+    "reason": "Ngoài Hoàng Diệu; pano_071 không thuộc ảnh hỗ trợ phục hồi, kế hoạch wave 7 coi là lô trống."
+  }
+]

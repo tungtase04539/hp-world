@@ -11189,3 +11189,47 @@ CITYX dùng lưới 450 m; cờ URL `cityx=1` mới bật. `js/cityx_policy.js` 
 - b9 đã revert: max 1782,65→145,40 s, cycle 79.019→0 nhưng episode >120 s 300→353 (+17,7%); 352 episode mới ở cạnh 146, 1 ở cạnh 141, đều sát biên graph và không có blocker. Việc loại thân trùng mở lưu lượng tới spur hồi phục của E1a; không đổi mô phỏng để che floor.
 - Ref 42 đã revert dù kiểm hình học đạt s=140,208 m, đúng 4 đỉnh stripe và 771 stop khác không đổi: probe T3 b7 max 581,95→1161,15 s, cycle 49.871→77.116; T3 b9 episode 300→407. Không giữ thay đổi vạch dừng chỉ vì test cục bộ xanh.
 - Chốt E3 NO-GO: mọi sửa sản phẩm đã revert, runtime/mapdata đúng byte nền. Replay yêu cầu khớp CD11; toàn suite không có lỗi mới, strict 129 pass/0 fail/6 TODO. CITYX tái sinh 105/105 byte-identical ở cả hai phía, audit223/0missing, junction104/0stale, waterbfs5/5. CPU đủ4+4cặp, mọi state hash khớp: TIER1 +7.29034%, TIER2 -5.83450%. Gate TIER1 hộp trượt dù runtime identical; không loại cặp, Claude đo lại trên host yên tĩnh. Báo cáo docs/E3_REPORT.md và evidence/e3 giữ toàn bộ attempt/revert/raw.
+
+## E3b (2026-11-05)
+
+- Base thực tế hộp: snapshot `2db3ee0`, không có ref noibo/lịch sử trước đó. Chuỗi 5 bước chạy hai lần trùng byte.
+  Base sinh lại 44.032 nhà: chỉ 2 drift thuộc tính, không đổi hình học/parcel/carry: pano_533 (−609,5;−290,4)
+  tầng 2→1 qua collectFP/FP_PIN_V2/applyFP; pano_331 (−519,4;−902,2) palette 16→8 qua trọng số J5. Không quy
+  các stats cũ thiếu dump về E3 khi không có lịch sử. Công cụ, số đo và giới hạn ở `docs/E3b_REPORT.md`.
+- Chủ dự án duyệt 04/11: FLOORS_OWNER theo OSM 1019670903=16, 1019670902=7, 1019670905=10; áp cuối mọi luật
+  tầng trong process_buildings, mái flat-parapet, giữ footprint/style, bỏ thuộc tính biển cửa hàng gán nhầm.
+  1019670904 giữ nguyên 4 tầng; dấu helipad thuộc renderer vẫn mở. Tâm diện tích 1019670902 là (−944,632;523,379),
+  khác trung bình đỉnh (−949,303;528,654); dùng cùng tâm diện tích với RB khi đối sánh.
+- Cổng kind4 pano_153 snap lên đường cbWallSegments; cbWallPieces mở khe w/2+1,02 m mỗi phía để ôm trụ 1 m
+  và tránh cap trùng mặt. world dựng các piece/trụ kết thúc, giữ collider toàn polyline và lá cổng đóng.
+- `js/hdzone.js` dùng chung generator/runtime, lỗ theo đúng footprint Float32 +1,5 m. Giữ 10 footprint có
+  ≥1 near hoặc ≥2 mid pano_016–019; tầng trung vị floorsSure (1/0,35), kẹp 1–4. Không nới vùng cho nhà sinh.
+  Scatter kiểm cả footprint xoay. Lượt 13 nhà đã revert: c4f47ac2, 50cf7d58, 8f1252b0 có ảnh nhưng bị clip_road,
+  ngoại lệ sát kerb làm đổi view_evidence (generator này dùng rbGrid để tính che). 504611d2/4072fe1a chỉ một mid;
+  cd296670 ở pano_071 ngoài HD không có hỗ trợ 016–019. Không phục hồi cả bãi hay sửa output ảnh bằng tay.
+- Trần Phú hotel block, OSM 737465374: A3d bỏ trước rec.skip vì widthM=60 đặt ngưỡng cạnh 120 m, cạnh dài nhất
+  chỉ 103,381 m. Thử carve 15 m, 16 dải rộng 5,819871 m, 14 lô có ảnh 3–4 tầng, thân 7866,47 m²/6 tầng.
+  Đã revert vì keepGone tăng 2→3 và xoá cổng thường; view_evidence thực tế không đổi. Không giả carry hotel thành
+  store, không retired nhà còn bằng chứng. C vẫn mở; giữ miễn trừ các khối có tên khác.
+- Hero giữ: 429 dòng =293 kept +102 thay bằng ảnh +13 trùng nhà +19 carried +2 retired; unexplained=0.
+  Bank (499,3;−266,8): PHOTO_VETO_HAND pano_338_h000 bỏ khối sinh 57 m² không được ảnh ủng hộ.
+  Office (582,4;−235,9): không nền nguồn chứa điểm, mép park OSM 242184456 cách 5,252 m chặn nhà sinh;
+  pano_195 thấy tháp xa, không có sightline195 trong input. Lý do trong HERO_KEEP_RETIRED, không sửa file keep.
+- Thành phần giữ có 44.042 RB: +10 nhà HD, đổi 3 bệnh viện, ngoài vùng 0, r>1600 thay đổi 0; parcel chỉ cổng kind4.
+  world diff +21/−25 dòng. Hai lượt cuối trùng hash; facade_fp và view_evidence bất biến. Chi tiết runtime,
+  ảnh CPU và test toàn bộ phải đọc báo cáo cuối; không dùng số thời gian SwiftShader để kết luận hiệu năng.
+- RB01 ghi đa giác trước chữ nhật: thêm nhà HD làm dịch ID nội thất trong lượt đầu, test discover bắt được.
+  Đưa nhà mới xuống đuôi từng mục và bù đúng bốn chữ nhật cũ trong vùng HD: toàn bộ 71 mục nội thất trùng base,
+  cả chuỗi 4785 footprint và thuộc tính vùng CITYX trùng byte (identity.mjs); geometry/seed nhà không đổi.
+- SHA-256 chuỗi cuối: facade_fp `58ddc3f9ea321d51af1c114dc04db129432394ce8a3266c16a698e4d04dd2314`;
+  buildings_real `ca8a037e13bc03c28fced594c7fc5060ba576ddeea934fb2075d7252931f5770`;
+  herokit_data `6daf400c421e0705bfd064a6cb5f91e8e387cf74b8fa985565f825fc48e5675d`;
+  view_evidence `723ba8aae2b2ee2ef7f8c84a6f01b4764b8c798e9e83fe2f28963d7bdc69fa04`.
+  RB_B64 sha256 cho E6 `bafd1586771a7ce672c917e1f64fe6214c2975f011da2bafd96c6ebc033a1749`;
+  không sửa CITYX. J5 331/533 assertion đạt sau sinh lại nhưng giữ TODO; J5 355 vẫn TODO trượt fence như base.
+- Chốt runtime: HD 10/10 sống ở T1/T3 ngày/đêm, không đá vụn giao lỗ; cổng có khe thật. Hospital 16/7 sống,
+  footprint 1019670905 vẫn dead vì claim overlap 32,4723% >20% (hull cell civic kế cận một mình phủ 30,9963%).
+  Dữ liệu 10 tầng giữ, chưa coi là đã dựng đúng; sửa claim ngoài hai hunk world được phép nên để việc riêng.
+  Whole cuối 1595 test:1558 pass/20 fail/13 skip/4 TODO, so base1590:1555/19/13/3 thêm một lần lỗi timeCap
+  self-play cờ; chạy lại cùng test trên base nguyên vẹn cũng lỗi, final đạt. Không sửa test/mã cờ, giữ mọi log.
+  Verdict PARTIAL; xem báo cáo về C đã revert, ba HD còn mở, giới hạn asset/ảnh CPU và kiểm GPU host.
