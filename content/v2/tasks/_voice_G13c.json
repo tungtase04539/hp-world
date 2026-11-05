@@ -3,7 +3,8 @@
   "job": "G13c",
   "files": [
     "content/v2/tasks/viec_pho_K1.json",
-    "content/v2/tasks/viec_pho_K2.json"
+    "content/v2/tasks/viec_pho_K2.json",
+    "content/v2/tasks/viec_pho_K3.json"
   ],
   "lines": [
     {
@@ -708,6 +709,358 @@
       "vi": "Bố cục này đủ rộng cho mình tính lượt chụp sau.",
       "en": "This framing gives me room to plan a later shoot.",
       "estSec": 3.1,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_01.o1",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n21_chi_yen",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "vi": "Em qua Chợ Sắt gặp cô Ngân, nhắn chị sẽ ghé sau lượt khách nhé.",
+      "en": "Could you tell Ngân at Chợ Sắt that I will come by after serving my customers?",
+      "estSec": 4.2,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_01.o2",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n21_chi_yen",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "vi": "Cô ấy đang chờ chị chọn ít hàng khô.",
+      "en": "She is waiting for me to choose some dried goods.",
+      "estSec": 2.4,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_01.p1",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n21_chi_yen",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "vi": "Cứ nhắn là chị chưa quên lời hẹn.",
+      "en": "Just let her know I have not forgotten our arrangement.",
+      "estSec": 2.2,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_01.d1",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n21_chi_yen",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "vi": "Cô Ngân biết rồi thì chị yên tâm bán tiếp.",
+      "en": "Now Ngân knows, I can carry on serving without worrying.",
+      "estSec": 2.8,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_02.o1",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n21_chi_yen",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "vi": "Chị muốn xem bàn ghế có che mất lối ven hồ không.",
+      "en": "I want to see whether the tables and chairs block the lakeside path.",
+      "estSec": 3.3,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_02.o2",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n21_chi_yen",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "vi": "Em chụp một góc rộng cho chị nhìn với.",
+      "en": "Could you take a wide photo so I can check?",
+      "estSec": 2.5,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_02.p1",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n21_chi_yen",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "vi": "Chọn lúc khung hình thoáng, đừng chụp mặt khách.",
+      "en": "Choose a clear moment for the picture and avoid customers’ faces.",
+      "estSec": 3.2,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_02.d1",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n21_chi_yen",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "vi": "Chị thấy lối rồi, để chị kê lại chiếc ghế này.",
+      "en": "I can see the path now. I will move this chair.",
+      "estSec": 3.1,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_03.o1",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n22_chu_loc",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "vi": "Ra bờ sông Tam Bạc câu cùng chú một lượt nhé.",
+      "en": "Come fish with me for a turn on the bank of sông Tam Bạc.",
+      "estSec": 3,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_03.o2",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n22_chu_loc",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "vi": "Cần thuê có sẵn; đứng chỗ chắc chân trên bờ.",
+      "en": "A rented rod is available. Stand on firm ground at the bank.",
+      "estSec": 2.9,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_03.p1",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n22_chu_loc",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "vi": "Giữ khoảng cách với người bên cạnh khi đưa cần.",
+      "en": "Leave space between yourself and the next person when moving the rod.",
+      "estSec": 3.1,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_03.d1",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n22_chu_loc",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "vi": "Được rồi. Cảm ơn đã kiên nhẫn ngồi cùng chú.",
+      "en": "That will do. Thank you for sitting patiently with me.",
+      "estSec": 2.9,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_04.o1",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n23_co_thoa",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "vi": "Cô có chiếc giỏ rỗng muốn gửi lại cô Ngân ở Chợ Sắt.",
+      "en": "I have an empty basket to return to Ngân at Chợ Sắt.",
+      "estSec": 3.5,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_04.o2",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n23_co_thoa",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "vi": "Giỏ nhẹ thôi, cầm sát người để khỏi vướng khách.",
+      "en": "It is light. Hold it close so it does not catch on passersby.",
+      "estSec": 3.2,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_04.p1",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n23_co_thoa",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "vi": "Tới sạp hàng khô thì đưa giỏ cho cô Ngân nhé.",
+      "en": "When you reach the dried-goods stall, hand the basket to Ngân.",
+      "estSec": 3,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_04.d1",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n23_co_thoa",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "vi": "Giỏ về đúng sạp rồi, cô đỡ phải bỏ xe đi.",
+      "en": "The basket is back at the stall. Now I do not have to leave my cart.",
+      "estSec": 2.7,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_05.o1",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n24_co_ngan",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "vi": "Phụ cô một ca ở sạp hàng khô nhé.",
+      "en": "Could you help for a shift at the dried-goods stall?",
+      "estSec": 2.2,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_05.o2",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n24_co_ngan",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "vi": "Gói nào đã buộc thì xếp lên kệ sạch phía trong.",
+      "en": "Put the tied packages on the clean shelf inside.",
+      "estSec": 3.1,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_05.p1",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n24_co_ngan",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "vi": "Chừa khoảng trống để khách đứng chọn hàng.",
+      "en": "Leave enough space for customers to stand and choose.",
+      "estSec": 2.8,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_05.d1",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n24_co_ngan",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "vi": "Sạp gọn rồi, cô lấy từng gói không còn vướng.",
+      "en": "The stall is tidy now, and I can reach the packages easily.",
+      "estSec": 3,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_06.o1",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n25_bao",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "vi": "Bạn xem giúp mình chỗ đặt rổ có chắn lối không.",
+      "en": "Could you check whether the basket space blocks the walkway?",
+      "estSec": 3.1,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_06.o2",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n25_bao",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "vi": "Chụp từ đầu sạp là nhìn được cả khoảng đi lại.",
+      "en": "A picture from the end of the stall should show the whole path.",
+      "estSec": 3.1,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_06.p1",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n25_bao",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "vi": "Đi vòng chỗ nền khô, đừng giẫm vào nước cạnh rổ.",
+      "en": "Walk around on the dry ground; avoid the water by the basket.",
+      "estSec": 3.2,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_06.d1",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n25_bao",
+      "voiceRole": "m_young",
+      "emotion": "cheerful",
+      "vi": "Mình dịch rổ vào trong một chút là vừa.",
+      "en": "I can move the basket farther in to make enough room.",
+      "estSec": 2.6,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_07.o1",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n27_chu_dung",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "vi": "Phụ chú một ca kiểm xe ở đầu chợ nhé.",
+      "en": "Could you help with a vehicle-check shift by the market?",
+      "estSec": 2.5,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_07.o2",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n27_chu_dung",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "vi": "Dựng xe vững và tắt máy trước khi xem.",
+      "en": "Park the vehicle securely and switch off the engine before checking it.",
+      "estSec": 2.5,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_07.p1",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n27_chu_dung",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "vi": "Đồ nóng thì chờ nguội, không đưa tay chạm vội.",
+      "en": "Let hot parts cool before touching them.",
+      "estSec": 3.1,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_07.d1",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n27_chu_dung",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "vi": "Kiểm xong rồi, cảm ơn đã làm cẩn thận.",
+      "en": "The check is done. Thank you for taking care.",
+      "estSec": 2.5,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_08.o1",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n30_thu",
+      "voiceRole": "f_teen",
+      "emotion": "neutral",
+      "vi": "Bạn chụp mặt hồ giúp mình làm mẫu vẽ được không?",
+      "en": "Could you photograph the lake for me to use as a sketch reference?",
+      "estSec": 3.2,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_08.o2",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n30_thu",
+      "voiceRole": "f_teen",
+      "emotion": "neutral",
+      "vi": "Mình muốn thấy khoảng nước, không cần có mặt người.",
+      "en": "I want to see the water; there is no need to include anyone’s face.",
+      "estSec": 3.4,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_08.p1",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n30_thu",
+      "voiceRole": "f_teen",
+      "emotion": "neutral",
+      "vi": "Đứng trên lối đi, tránh dựa người ra mép hồ.",
+      "en": "Stay on the walkway and do not lean over the edge.",
+      "estSec": 2.9,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K3_08.d1",
+      "file": "content/v2/tasks/viec_pho_K3.json",
+      "speaker": "n30_thu",
+      "voiceRole": "f_teen",
+      "emotion": "cheerful",
+      "vi": "Mình có góc để vẽ rồi, cảm ơn bạn nhiều.",
+      "en": "Now I have a view to sketch. Thank you.",
+      "estSec": 2.7,
       "nl_intentional": []
     }
   ]
