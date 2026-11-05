@@ -525,16 +525,16 @@
     "biet_mat": [
       {
         "id": "n53_anh_manh.r01",
-        "vi": "Anh nhớ em rồi, người chờ tín hiệu rất cẩn thận.",
-        "en": "I remember you: you wait very carefully for signals.",
+        "vi": "Thấy em kiên nhẫn chờ hiệu lệnh, anh nhớ rồi.",
+        "en": "I remember you patiently waiting for the signal.",
         "voiceRole": "m_adult",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "biet_mat"
         },
         "nl_intentional": [],
-        "estSec": 3.2
+        "estSec": 3
       },
       {
         "id": "n53_anh_manh.r02",
@@ -607,16 +607,16 @@
     "than": [
       {
         "id": "n53_anh_manh.r07",
-        "vi": "Hết ca mình hẹn ăn cơm cùng nhau nhé.",
-        "en": "Let us meet for a meal after the shift.",
+        "vi": "Gặp em quen thân rồi, hết ca hẹn nhau ăn cơm.",
+        "en": "We have grown close. Let us meet for a meal after the shift.",
         "voiceRole": "m_adult",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 2.5
+        "estSec": 3
       },
       {
         "id": "n53_anh_manh.r08",
@@ -648,16 +648,16 @@
     "tri_ky": [
       {
         "id": "n53_anh_manh.r10",
-        "vi": "Cửa hàng em cần xếp đồ nhẹ, anh sang phụ.",
-        "en": "If your shop needs light stock arranged, I will come help.",
+        "vi": "Bạn tri kỷ như em, anh ghé phụ sắp đồ nhẹ cho quầy.",
+        "en": "As a dear friend, I will help you arrange light stock at the stall.",
         "voiceRole": "m_adult",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 2.7
+        "estSec": 3.4
       },
       {
         "id": "n53_anh_manh.r11",
@@ -745,8 +745,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2137,
-    "estSec": 142.4,
+    "viChars": 2152,
+    "estSec": 143.4,
     "writtenBy": "G13a3"
   }
 }

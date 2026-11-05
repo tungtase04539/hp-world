@@ -529,16 +529,16 @@
     "biet_mat": [
       {
         "id": "n58_co_bich.r01",
-        "vi": "Cô nhớ cháu rồi, người hay xem kỹ bảng trước ca.",
-        "en": "I remember you: you check the board carefully before a shift.",
+        "vi": "Cháu lại xem bảng trước ca à? Cô nhớ cháu rồi.",
+        "en": "Checking the board before your shift again? I remember you.",
         "voiceRole": "f_middle",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "biet_mat"
         },
         "nl_intentional": [],
-        "estSec": 3.2
+        "estSec": 3.1
       },
       {
         "id": "n58_co_bich.r02",
@@ -611,16 +611,16 @@
     "than": [
       {
         "id": "n58_co_bich.r07",
-        "vi": "Hết ca mình hẹn uống trà ngoài cổng cảng nhé.",
-        "en": "After the shift, let us meet for tea outside the port gate.",
+        "vi": "Cô coi cháu thân lắm, hết ca hẹn trà ngoài cổng nhé.",
+        "en": "I feel close to you. Let us meet for tea outside the gate after my shift.",
         "voiceRole": "f_middle",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 3
+        "estSec": 3.5
       },
       {
         "id": "n58_co_bich.r08",
@@ -652,16 +652,16 @@
     "tri_ky": [
       {
         "id": "n58_co_bich.r10",
-        "vi": "Cháu mở cửa hàng, cô sang phụ sắp giấy tờ khi rảnh.",
-        "en": "If you open a shop, I will help organise the papers when free.",
+        "vi": "Cô coi cháu như ruột thịt; mở cửa hàng cô phụ giấy tờ.",
+        "en": "You are like family. If you open a shop, I will help with the paperwork.",
         "voiceRole": "f_middle",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.4
+        "estSec": 3.6
       },
       {
         "id": "n58_co_bich.r11",
@@ -749,8 +749,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2120,
-    "estSec": 141.2,
+    "viChars": 2128,
+    "estSec": 141.8,
     "writtenBy": "G13a3"
   }
 }

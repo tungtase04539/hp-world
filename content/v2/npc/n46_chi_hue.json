@@ -551,16 +551,16 @@
     "biet_mat": [
       {
         "id": "n46_chi_hue.r01",
-        "vi": "Chị nhớ em rồi, lần trước em hỏi phòng gần cửa sổ.",
-        "en": "I remember you now. You asked about a room near a window.",
+        "vi": "Chị nhìn là nhớ người hỏi phòng gần cửa sổ hôm trước.",
+        "en": "I recognise the person who asked about the room near a window.",
         "voiceRole": "f_adult",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "biet_mat"
         },
         "nl_intentional": [],
-        "estSec": 3.3
+        "estSec": 3.5
       },
       {
         "id": "n46_chi_hue.r02",
@@ -633,16 +633,16 @@
     "than": [
       {
         "id": "n46_chi_hue.r07",
-        "vi": "Rảnh sau ca, mình hẹn ngồi uống trà ngoài hiên nhé.",
-        "en": "When my shift ends, let us meet for tea on the porch.",
+        "vi": "Chị thấy mình thân rồi, rảnh cùng uống trà ngoài hiên.",
+        "en": "I feel we are close now. Let us have tea on the porch when free.",
         "voiceRole": "f_adult",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 3.4
+        "estSec": 3.6
       },
       {
         "id": "n46_chi_hue.r08",
@@ -674,16 +674,16 @@
     "tri_ky": [
       {
         "id": "n46_chi_hue.r10",
-        "vi": "Nếu mở cửa hàng, em gọi chị sang phụ sắp quầy.",
-        "en": "If you open a shop, call me to help arrange the counter.",
+        "vi": "Em là người chị tin cậy; mở quầy chị qua giúp sắp xếp.",
+        "en": "You are someone I trust. If you open a stall, I will help arrange it.",
         "voiceRole": "f_adult",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.1
+        "estSec": 3.6
       },
       {
         "id": "n46_chi_hue.r11",
@@ -771,8 +771,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2143,
-    "estSec": 142.5,
+    "viChars": 2157,
+    "estSec": 143.4,
     "writtenBy": "G13a3"
   }
 }

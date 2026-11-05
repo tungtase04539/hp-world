@@ -525,16 +525,16 @@
     "biet_mat": [
       {
         "id": "n56_chi_duyen.r01",
-        "vi": "Chị nhớ em rồi, người hay rửa bát giúp trước khi đi.",
-        "en": "I remember you: you often help wash bowls before leaving.",
+        "vi": "Em tới là chị nhớ người hay giúp rửa bát hôm trước.",
+        "en": "When you arrive, I remember the person who helped wash bowls.",
         "voiceRole": "f_adult",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "biet_mat"
         },
         "nl_intentional": [],
-        "estSec": 3.5
+        "estSec": 3.4
       },
       {
         "id": "n56_chi_duyen.r02",
@@ -607,16 +607,16 @@
     "than": [
       {
         "id": "n56_chi_duyen.r07",
-        "vi": "Rảnh thì hẹn nhau ăn cơm sau lúc bếp bàn giao.",
-        "en": "When we are free, let us meet for a meal after kitchen handover.",
+        "vi": "Chị quý em như người thân; bàn giao bếp xong mình ăn cơm.",
+        "en": "You are dear to me. Let us eat together after the kitchen handover.",
         "voiceRole": "f_adult",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 3.1
+        "estSec": 3.8
       },
       {
         "id": "n56_chi_duyen.r08",
@@ -648,16 +648,16 @@
     "tri_ky": [
       {
         "id": "n56_chi_duyen.r10",
-        "vi": "Em mở quán thì chị sang phụ bếp khi rảnh.",
-        "en": "If you open an eatery, I will help in the kitchen when free.",
+        "vi": "Em là tri kỷ của chị; mở quán chị qua phụ bếp.",
+        "en": "You are a dear friend. If you open an eatery, I will help in the kitchen.",
         "voiceRole": "f_adult",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 2.7
+        "estSec": 3.1
       },
       {
         "id": "n56_chi_duyen.r11",
@@ -745,8 +745,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2015,
-    "estSec": 134.4,
+    "viChars": 2030,
+    "estSec": 135.4,
     "writtenBy": "G13a3"
   }
 }

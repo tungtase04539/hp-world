@@ -552,10 +552,10 @@
     "biet_mat": [
       {
         "id": "n54_chi_trang.r01",
-        "vi": "Chị nhớ em rồi, em luôn hỏi rõ chỗ được phép đứng.",
-        "en": "I remember you: you always ask where you may stand.",
+        "vi": "Em hay hỏi đúng lối đứng, chị nhận ra từ đằng xa.",
+        "en": "You always ask where to stand. I recognise you from a distance now.",
         "voiceRole": "f_adult",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "biet_mat"
@@ -634,16 +634,16 @@
     "than": [
       {
         "id": "n54_chi_trang.r07",
-        "vi": "Hết ca mình hẹn ngồi ngắm sông một lúc nhé.",
-        "en": "After the shift, let us meet and watch the river for a while.",
+        "vi": "Chị tin em hơn trước nhiều; hết ca ngắm sông cùng nhé.",
+        "en": "I have come to trust you. Let us meet by the river after the shift.",
         "voiceRole": "f_adult",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 2.9
+        "estSec": 3.6
       },
       {
         "id": "n54_chi_trang.r08",
@@ -675,16 +675,16 @@
     "tri_ky": [
       {
         "id": "n54_chi_trang.r10",
-        "vi": "Nếu em mở quầy, chị sang phụ đón khách lúc nghỉ.",
-        "en": "If you open a stall, I will help welcome customers on my break.",
+        "vi": "Em như tri kỷ của chị; mở quầy chị phụ đón khách.",
+        "en": "You are a dear friend. If you open a stall, I will help greet customers.",
         "voiceRole": "f_adult",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.2
+        "estSec": 3.3
       },
       {
         "id": "n54_chi_trang.r11",
@@ -772,8 +772,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2111,
-    "estSec": 140.7,
+    "viChars": 2122,
+    "estSec": 141.5,
     "writtenBy": "G13a3"
   }
 }

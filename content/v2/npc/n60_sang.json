@@ -567,16 +567,16 @@
     "biet_mat": [
       {
         "id": "n60_sang.r01",
-        "vi": "Mình nhớ bạn rồi, người hay nhắc kiểm đèn đầu ca.",
-        "en": "I remember you: you remind us to check the lights at shift start.",
+        "vi": "Đầu ca có bạn nhắc kiểm đèn, mình nhận ra ngay.",
+        "en": "I recognise you reminding us to check the lights at shift start.",
         "voiceRole": "m_young",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "biet_mat"
         },
         "nl_intentional": [],
-        "estSec": 3.3
+        "estSec": 3.1
       },
       {
         "id": "n60_sang.r02",
@@ -649,16 +649,16 @@
     "than": [
       {
         "id": "n60_sang.r07",
-        "vi": "Hết ca mình hẹn ăn sáng rồi cùng về nghỉ nhé.",
-        "en": "After the shift, let us meet for breakfast and then go rest.",
+        "vi": "Có bạn ghé trò chuyện, mình thấy thân rồi; hết ca hẹn ăn sáng nhé.",
+        "en": "Our conversations have brought us close. Let us meet for breakfast after my shift.",
         "voiceRole": "m_young",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 3
+        "estSec": 4.4
       },
       {
         "id": "n60_sang.r08",
@@ -690,16 +690,16 @@
     "tri_ky": [
       {
         "id": "n60_sang.r10",
-        "vi": "Bạn mở cửa hàng, mình sang phụ sắp đồ khi rảnh.",
-        "en": "If you open a shop, I will help arrange stock when free.",
+        "vi": "Tri kỷ của ca đêm mở quầy, mình phụ xếp đồ lúc rảnh.",
+        "en": "If my closest night-shift friend opens a stall, I will help arrange stock.",
         "voiceRole": "m_young",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.1
+        "estSec": 3.5
       },
       {
         "id": "n60_sang.r11",
@@ -787,8 +787,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2142,
-    "estSec": 143,
+    "viChars": 2166,
+    "estSec": 144.6,
     "writtenBy": "G13a3"
   }
 }

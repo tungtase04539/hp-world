@@ -552,16 +552,16 @@
     "biet_mat": [
       {
         "id": "n48_co_oanh.r01",
-        "vi": "Cô nhớ cháu rồi, người hay chọn ghế cạnh quầy.",
-        "en": "I remember you: you often choose the seat by the stall.",
+        "vi": "Ghế cạnh quầy lại có cháu ngồi, cô quen mắt rồi.",
+        "en": "You are in the seat by the stall again. You have become a familiar sight.",
         "voiceRole": "f_middle",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "biet_mat"
         },
         "nl_intentional": [],
-        "estSec": 3.1
+        "estSec": 3.2
       },
       {
         "id": "n48_co_oanh.r02",
@@ -634,16 +634,16 @@
     "than": [
       {
         "id": "n48_co_oanh.r07",
-        "vi": "Hết buổi bán, cháu hẹn cô uống trà ở nhà nhé.",
-        "en": "After the morning’s work, meet me for tea at home.",
+        "vi": "Cô với cháu gần gũi rồi, trưa nào uống trà ở nhà cô nhé.",
+        "en": "We have grown close. Come have tea at my home one afternoon.",
         "voiceRole": "f_middle",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 3
+        "estSec": 3.7
       },
       {
         "id": "n48_co_oanh.r08",
@@ -675,16 +675,16 @@
     "tri_ky": [
       {
         "id": "n48_co_oanh.r10",
-        "vi": "Cháu mở quán, cô sang phụ pha cà phê lúc rảnh.",
-        "en": "If you open a café, I will help make coffee when free.",
+        "vi": "Cô coi cháu như người nhà, mở quán cô qua phụ pha phin.",
+        "en": "You are like family to me. If you open a café, I will help make filter coffee.",
         "voiceRole": "f_middle",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.1
+        "estSec": 3.7
       },
       {
         "id": "n48_co_oanh.r11",
@@ -772,8 +772,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2036,
-    "estSec": 135.7,
+    "viChars": 2058,
+    "estSec": 137.1,
     "writtenBy": "G13a3"
   }
 }

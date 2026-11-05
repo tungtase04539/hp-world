@@ -525,16 +525,16 @@
     "biet_mat": [
       {
         "id": "n57_tung.r01",
-        "vi": "Mình nhớ bạn rồi, người luôn kiểm gương trước chuyến.",
-        "en": "I remember you: you always check your mirrors before a trip.",
+        "vi": "Cái dáng kiểm gương ấy, mình nhận ra bạn rồi.",
+        "en": "I recognise the way you check your mirrors now.",
         "voiceRole": "m_young",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "biet_mat"
         },
         "nl_intentional": [],
-        "estSec": 3.5
+        "estSec": 3
       },
       {
         "id": "n57_tung.r02",
@@ -607,16 +607,16 @@
     "than": [
       {
         "id": "n57_tung.r07",
-        "vi": "Xong ca mình hẹn nhau uống nước ở chỗ nghỉ.",
-        "en": "After the shift, let us meet for a drink at the rest area.",
+        "vi": "Mình thấy bạn thân thuộc lắm; rảnh hẹn uống nước ở chỗ nghỉ.",
+        "en": "You feel like a close friend now. Let us meet for a drink when free.",
         "voiceRole": "m_young",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 2.9
+        "estSec": 4
       },
       {
         "id": "n57_tung.r08",
@@ -648,16 +648,16 @@
     "tri_ky": [
       {
         "id": "n57_tung.r10",
-        "vi": "Bạn mở cửa hàng, mình sang phụ sắp những thùng nhẹ.",
-        "en": "If you open a shop, I will help arrange the lighter boxes.",
+        "vi": "Bạn là người mình tin nhất; mở cửa hàng mình phụ xếp thùng.",
+        "en": "You are someone I trust completely. If you open a shop, I will help arrange boxes.",
         "voiceRole": "m_young",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.4
+        "estSec": 3.9
       },
       {
         "id": "n57_tung.r11",
@@ -745,8 +745,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2168,
-    "estSec": 144.7,
+    "viChars": 2185,
+    "estSec": 145.8,
     "writtenBy": "G13a3"
   }
 }

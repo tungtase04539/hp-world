@@ -531,16 +531,16 @@
     "biet_mat": [
       {
         "id": "n44_chu_lam.r01",
-        "vi": "À, chú nhớ cháu, người hay hỏi đường phía ga.",
-        "en": "Ah, I remember you asking about the station roads.",
+        "vi": "Hỏi đường mấy bận, giờ chú nhận ra cháu từ xa rồi.",
+        "en": "After all those directions, I recognise you from a distance now.",
         "voiceRole": "m_middle",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "biet_mat"
         },
         "nl_intentional": [],
-        "estSec": 3
+        "estSec": 3.3
       },
       {
         "id": "n44_chu_lam.r02",
@@ -613,16 +613,16 @@
     "than": [
       {
         "id": "n44_chu_lam.r07",
-        "vi": "Hôm nào rảnh cháu hẹn chú uống trà sau ca.",
-        "en": "When you are free, meet me for tea after my shift.",
+        "vi": "Cháu với chú thân thật rồi; bữa nào hẹn trà sau ca.",
+        "en": "We have become good friends. Let us meet for tea after a shift.",
         "voiceRole": "m_middle",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 2.8
+        "estSec": 3.4
       },
       {
         "id": "n44_chu_lam.r08",
@@ -654,16 +654,16 @@
     "tri_ky": [
       {
         "id": "n44_chu_lam.r10",
-        "vi": "Cháu mở cửa hàng, chú sang phụ đón khách cho.",
-        "en": "If you open a shop, I will help welcome customers.",
+        "vi": "Cháu như người nhà rồi; mở cửa hàng chú sang đón khách.",
+        "en": "You are like family now. If you open a shop, I will help welcome customers.",
         "voiceRole": "m_middle",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3
+        "estSec": 3.7
       },
       {
         "id": "n44_chu_lam.r11",
@@ -751,8 +751,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2063,
-    "estSec": 137.1,
+    "viChars": 2087,
+    "estSec": 138.7,
     "writtenBy": "G13a3"
   }
 }

@@ -552,16 +552,16 @@
     "biet_mat": [
       {
         "id": "n52_bac_bay.r01",
-        "vi": "Bác nhớ cháu rồi, người luôn đưa thẻ trước khi hỏi đường.",
-        "en": "I remember you: you always show your pass before asking directions.",
+        "vi": "Cháu vừa rút thẻ, bác đã nhận ra người quen.",
+        "en": "As you took out your pass, I recognised a familiar face.",
         "voiceRole": "m_elder",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "biet_mat"
         },
         "nl_intentional": [],
-        "estSec": 3.8
+        "estSec": 2.9
       },
       {
         "id": "n52_bac_bay.r02",
@@ -634,16 +634,16 @@
     "than": [
       {
         "id": "n52_bac_bay.r07",
-        "vi": "Hết ca bác hẹn cháu uống trà ngoài cổng nhé.",
-        "en": "After my shift, meet me for tea outside the gate.",
+        "vi": "Nói chuyện với cháu thấy thân lắm, hết ca mình uống trà.",
+        "en": "Talking with you has made us close. Let us have tea after my shift.",
         "voiceRole": "m_elder",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 2.9
+        "estSec": 3.7
       },
       {
         "id": "n52_bac_bay.r08",
@@ -675,16 +675,16 @@
     "tri_ky": [
       {
         "id": "n52_bac_bay.r10",
-        "vi": "Cửa hàng cháu cần người đón khách, bác sang phụ lúc rảnh.",
-        "en": "If your shop needs someone to greet customers, I can help when free.",
+        "vi": "Bác coi cháu như người nhà; cửa hàng cần đón khách cứ gọi.",
+        "en": "You are like family. Call me if the shop needs someone to greet customers.",
         "voiceRole": "m_elder",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.8
+        "estSec": 3.9
       },
       {
         "id": "n52_bac_bay.r11",

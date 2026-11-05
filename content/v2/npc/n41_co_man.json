@@ -551,16 +551,16 @@
     "biet_mat": [
       {
         "id": "n41_co_man.r01",
-        "vi": "À, cô nhớ mặt cháu rồi, người hay đứng ngó chuyến tàu.",
-        "en": "Oh, I recognise you now: you often watch the trains.",
+        "vi": "Lại là cháu hay ngắm tàu! Cô nhận ra ngay.",
+        "en": "It is you, the one who likes watching trains! I recognised you at once.",
         "voiceRole": "f_middle",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "biet_mat"
         },
         "nl_intentional": [],
-        "estSec": 3.6
+        "estSec": 2.8
       },
       {
         "id": "n41_co_man.r02",
@@ -771,8 +771,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2052,
-    "estSec": 136.8,
+    "viChars": 2040,
+    "estSec": 136,
     "writtenBy": "G13a3"
   }
 }

@@ -552,16 +552,16 @@
     "biet_mat": [
       {
         "id": "n47_kien.r01",
-        "vi": "Mình nhớ bạn rồi, người hay ghé nghe lúc chiều xuống.",
-        "en": "I remember you: you often stop to listen in the late afternoon.",
+        "vi": "Góc nghe nhạc chiều thiếu bạn, mình thấy ngay.",
+        "en": "I notice now when you are missing from your afternoon listening spot.",
         "voiceRole": "m_young",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "biet_mat"
         },
         "nl_intentional": [],
-        "estSec": 3.5
+        "estSec": 3.1
       },
       {
         "id": "n47_kien.r02",
@@ -634,16 +634,16 @@
     "than": [
       {
         "id": "n47_kien.r07",
-        "vi": "Hết buổi diễn mình hẹn nghe nhạc cùng nhau nhé.",
-        "en": "After the performance, let us meet and listen to music together.",
+        "vi": "Nghe nhạc cùng mãi thành thân, diễn xong mình hẹn gặp nhé.",
+        "en": "Listening together has made us close. Let us meet after the performance.",
         "voiceRole": "m_young",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 3.1
+        "estSec": 3.9
       },
       {
         "id": "n47_kien.r08",
@@ -675,16 +675,16 @@
     "tri_ky": [
       {
         "id": "n47_kien.r10",
-        "vi": "Bạn mở quầy, mình có thể phụ đón khách khi rảnh.",
-        "en": "If you open a stall, I can help welcome customers when free.",
+        "vi": "Bạn là tri kỷ của mình; mở quầy mình sẽ phụ đón khách.",
+        "en": "You are a dear friend. If you open a stall, I will help welcome customers.",
         "voiceRole": "m_young",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.2
+        "estSec": 3.6
       },
       {
         "id": "n47_kien.r11",
@@ -772,8 +772,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2182,
-    "estSec": 145.7,
+    "viChars": 2192,
+    "estSec": 146.5,
     "writtenBy": "G13a3"
   }
 }

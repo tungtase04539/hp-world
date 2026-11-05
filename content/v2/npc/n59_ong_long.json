@@ -580,16 +580,16 @@
     "biet_mat": [
       {
         "id": "n59_ong_long.r01",
-        "vi": "Ông nhớ cháu rồi, người luôn đứng cách mép nước.",
-        "en": "I remember you: you always stand back from the water’s edge.",
+        "vi": "Cứ thấy người đứng lùi khỏi mép nước, ông biết cháu.",
+        "en": "When I see someone standing back from the water, I know it is you.",
         "voiceRole": "m_elder",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "biet_mat"
         },
         "nl_intentional": [],
-        "estSec": 3.2
+        "estSec": 3.5
       },
       {
         "id": "n59_ong_long.r02",
@@ -662,16 +662,16 @@
     "than": [
       {
         "id": "n59_ong_long.r07",
-        "vi": "Hôm nào rảnh, cháu hẹn ông uống trà bên bờ nhé.",
-        "en": "When you are free, meet me for tea by the bank.",
+        "vi": "Ngồi bên bờ với cháu mãi thành thân, bữa nào hẹn trà.",
+        "en": "Sitting together by the bank has made us close. Let us meet for tea.",
         "voiceRole": "m_elder",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 3.1
+        "estSec": 3.5
       },
       {
         "id": "n59_ong_long.r08",
@@ -703,16 +703,16 @@
     "tri_ky": [
       {
         "id": "n59_ong_long.r10",
-        "vi": "Cửa hàng cháu cần người đón khách, ông sang phụ lúc rảnh.",
-        "en": "If your shop needs someone to greet customers, I can help when free.",
+        "vi": "Cháu như người nhà của ông, mở hàng ông phụ đón khách.",
+        "en": "You are like family. If you open a shop, I will help welcome customers.",
         "voiceRole": "m_elder",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.8
+        "estSec": 3.6
       },
       {
         "id": "n59_ong_long.r11",
@@ -800,8 +800,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2109,
-    "estSec": 140.5,
+    "viChars": 2116,
+    "estSec": 141,
     "writtenBy": "G13a3"
   }
 }

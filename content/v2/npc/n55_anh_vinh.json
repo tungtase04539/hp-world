@@ -538,16 +538,16 @@
     "biet_mat": [
       {
         "id": "n55_anh_vinh.r01",
-        "vi": "Anh nhớ em rồi, người hay kiểm kính trước khi tập.",
-        "en": "I remember you: you check your visor before practice.",
+        "vi": "Mỗi lần kiểm kính em đều làm kỹ, anh nhớ rồi.",
+        "en": "I remember how carefully you check your visor each time.",
         "voiceRole": "m_adult",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "biet_mat"
         },
         "nl_intentional": [],
-        "estSec": 3.3
+        "estSec": 3
       },
       {
         "id": "n55_anh_vinh.r02",
@@ -620,16 +620,16 @@
     "than": [
       {
         "id": "n55_anh_vinh.r07",
-        "vi": "Xong ca mình hẹn ngồi ăn với cả tổ.",
-        "en": "After the shift, let us meet the crew for a meal.",
+        "vi": "Em giờ như người trong tổ, hết ca hẹn nhau ăn cơm.",
+        "en": "You feel like part of the crew now. Let us meet for a meal after the shift.",
         "voiceRole": "m_adult",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 2.3
+        "estSec": 3.3
       },
       {
         "id": "n55_anh_vinh.r08",
@@ -661,16 +661,16 @@
     "tri_ky": [
       {
         "id": "n55_anh_vinh.r10",
-        "vi": "Cửa hàng em cần sắp đồ nhẹ, anh sang phụ.",
-        "en": "If your shop needs light stock arranged, I will help.",
+        "vi": "Anh quý em như người nhà; quầy cần sắp đồ nhẹ cứ gọi.",
+        "en": "You are like family. Call me if the stall needs light stock arranged.",
         "voiceRole": "m_adult",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 2.7
+        "estSec": 3.5
       },
       {
         "id": "n55_anh_vinh.r11",
@@ -758,8 +758,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2111,
-    "estSec": 140.6,
+    "viChars": 2133,
+    "estSec": 142.1,
     "writtenBy": "G13a3"
   }
 }

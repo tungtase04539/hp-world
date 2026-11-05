@@ -525,16 +525,16 @@
     "biet_mat": [
       {
         "id": "n42_anh_hien.r01",
-        "vi": "Anh nhớ em rồi, người hay hỏi cách chỉnh gương.",
-        "en": "I remember you now: you ask about adjusting mirrors.",
+        "vi": "Gặp em là anh nhớ ngay lần mình chỉnh gương.",
+        "en": "Seeing you reminds me of the time we adjusted your mirrors.",
         "voiceRole": "m_adult",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "biet_mat"
         },
         "nl_intentional": [],
-        "estSec": 3.1
+        "estSec": 2.9
       },
       {
         "id": "n42_anh_hien.r02",
@@ -648,16 +648,16 @@
     "tri_ky": [
       {
         "id": "n42_anh_hien.r10",
-        "vi": "Bạn thân của anh mở cửa hàng thì anh sang phụ xếp đồ.",
-        "en": "If my close friend opens a shop, I will help arrange the stock.",
+        "vi": "Em là người anh tin nhất; quầy cần xếp đồ cứ gọi.",
+        "en": "You are someone I trust completely. Call me if the stall needs organising.",
         "voiceRole": "m_adult",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.5
+        "estSec": 3.3
       },
       {
         "id": "n42_anh_hien.r11",
@@ -745,8 +745,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2034,
-    "estSec": 135.5,
+    "viChars": 2027,
+    "estSec": 135.1,
     "writtenBy": "G13a3"
   }
 }

@@ -526,16 +526,16 @@
     "biet_mat": [
       {
         "id": "n43_chi_binh.r01",
-        "vi": "Chị nhớ em rồi, người hay đối chiếu kỹ từng kiện.",
-        "en": "I remember you: you check every parcel carefully.",
+        "vi": "Gói nào em nhận cũng kiểm kỹ, chị nhớ mà.",
+        "en": "You check every parcel you accept. I remember that.",
         "voiceRole": "f_adult",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "biet_mat"
         },
         "nl_intentional": [],
-        "estSec": 3.3
+        "estSec": 2.7
       },
       {
         "id": "n43_chi_binh.r02",
@@ -746,8 +746,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2132,
-    "estSec": 142.2,
+    "viChars": 2124,
+    "estSec": 141.6,
     "writtenBy": "G13a3"
   }
 }

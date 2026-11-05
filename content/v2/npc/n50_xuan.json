@@ -580,10 +580,10 @@
     "biet_mat": [
       {
         "id": "n50_xuan.r01",
-        "vi": "Mình nhớ bạn rồi, người hay chờ ở phía cửa ga.",
-        "en": "I remember you now: you often wait by the station door.",
+        "vi": "Bạn lại chờ ở cửa ga à? Mình nhận ra dáng rồi.",
+        "en": "Waiting by the station door again? I recognise you now.",
         "voiceRole": "f_young",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "biet_mat"
@@ -662,16 +662,16 @@
     "than": [
       {
         "id": "n50_xuan.r07",
-        "vi": "Hôm nào rảnh mình hẹn ngồi kể chuyện quê nhé.",
-        "en": "When we are free, let us meet and talk about home.",
+        "vi": "Mình thấy gần bạn hơn rồi; hôm nào hẹn nhau kể chuyện quê.",
+        "en": "I feel closer to you now. Let us meet and talk about home sometime.",
         "voiceRole": "f_young",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 3
+        "estSec": 3.9
       },
       {
         "id": "n50_xuan.r08",
@@ -703,10 +703,10 @@
     "tri_ky": [
       {
         "id": "n50_xuan.r10",
-        "vi": "Bạn mở cửa hàng, mình có thể phụ đón khách lúc rảnh.",
-        "en": "If you open a shop, I can help welcome customers when I am free.",
+        "vi": "Bạn là tri kỷ, mở cửa hàng mình sang chào khách cùng.",
+        "en": "You are a dear friend. If you open a shop, I will help greet customers.",
         "voiceRole": "f_young",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "tri_ky"
@@ -800,8 +800,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2160,
-    "estSec": 144,
+    "viChars": 2174,
+    "estSec": 144.9,
     "writtenBy": "G13a3"
   }
 }

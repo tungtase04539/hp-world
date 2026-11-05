@@ -538,16 +538,16 @@
     "biet_mat": [
       {
         "id": "n49_ong_luan.r01",
-        "vi": "Ông nhớ cháu rồi, người hay dắt xe đến chứ không phóng vào.",
-        "en": "I remember you: you walk your bicycle in instead of riding.",
+        "vi": "Cháu ghé góc sửa mấy bận, ông nhận ra cả dáng đi.",
+        "en": "You have visited the repair corner a few times; I recognise you now.",
         "voiceRole": "m_elder",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "biet_mat"
         },
         "nl_intentional": [],
-        "estSec": 3.9
+        "estSec": 3.3
       },
       {
         "id": "n49_ong_luan.r02",
@@ -620,16 +620,16 @@
     "than": [
       {
         "id": "n49_ong_luan.r07",
-        "vi": "Rảnh thì cháu hẹn ông uống trà sau giờ sửa.",
-        "en": "When you are free, meet me for tea after repairs.",
+        "vi": "Ông coi cháu như bạn thân rồi, hết giờ sửa mình uống trà.",
+        "en": "I think of you as a close friend. Let us have tea after repairs.",
         "voiceRole": "m_elder",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 2.9
+        "estSec": 3.8
       },
       {
         "id": "n49_ong_luan.r08",
@@ -661,16 +661,16 @@
     "tri_ky": [
       {
         "id": "n49_ong_luan.r10",
-        "vi": "Cửa hàng cháu cần sắp đồ, ông sang phụ một tay.",
-        "en": "If your shop needs organising, I will come lend a hand.",
+        "vi": "Ông coi cháu như người nhà; cần xếp đồ quầy cứ gọi ông.",
+        "en": "You are like family. Call me if you need the stall arranged.",
         "voiceRole": "m_elder",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.1
+        "estSec": 3.7
       },
       {
         "id": "n49_ong_luan.r11",
@@ -758,8 +758,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2085,
-    "estSec": 138.7,
+    "viChars": 2097,
+    "estSec": 139.6,
     "writtenBy": "G13a3"
   }
 }

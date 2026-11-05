@@ -548,16 +548,16 @@
     "biet_mat": [
       {
         "id": "n51_chu_thang.r01",
-        "vi": "Chú nhớ cháu rồi, người chịu khó kiểm lại mũ.",
-        "en": "I remember you: you always check your hard hat.",
+        "vi": "Đầu ca gặp cháu kiểm mũ, chú thấy quen quá!",
+        "en": "Seeing you check your hard hat at shift start is a familiar sight!",
         "voiceRole": "m_middle",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "biet_mat"
         },
         "nl_intentional": [],
-        "estSec": 3
+        "estSec": 2.9
       },
       {
         "id": "n51_chu_thang.r02",
@@ -630,16 +630,16 @@
     "than": [
       {
         "id": "n51_chu_thang.r07",
-        "vi": "Xong ca mình hẹn ăn cùng tổ, chú giữ chỗ cho cháu.",
-        "en": "After the shift, meet the crew for a meal. I will save you a seat.",
+        "vi": "Chú coi cháu thân rồi, hết ca hẹn ăn cùng tổ.",
+        "en": "I count you as a close friend. Meet the crew for a meal after the shift.",
         "voiceRole": "m_middle",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "than"
         },
         "nl_intentional": [],
-        "estSec": 3.3
+        "estSec": 3
       },
       {
         "id": "n51_chu_thang.r08",
@@ -671,10 +671,10 @@
     "tri_ky": [
       {
         "id": "n51_chu_thang.r10",
-        "vi": "Bạn tri kỷ mở cửa hàng, chú sang phụ khuân đồ nhẹ.",
-        "en": "If my closest friend opens a shop, I will help carry the lighter stock.",
+        "vi": "Cháu như người nhà, mở quầy chú phụ khuân đồ nhẹ.",
+        "en": "You are like family. If you open a stall, I will help carry light stock.",
         "voiceRole": "m_middle",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "tri_ky"
@@ -768,8 +768,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2130,
-    "estSec": 142.1,
+    "viChars": 2122,
+    "estSec": 141.7,
     "writtenBy": "G13a3"
   }
 }

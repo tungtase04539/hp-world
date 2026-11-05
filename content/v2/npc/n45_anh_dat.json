@@ -553,16 +553,16 @@
     "biet_mat": [
       {
         "id": "n45_anh_dat.r01",
-        "vi": "Anh nhớ em rồi, người hay ghé lúc gần sáng.",
-        "en": "I remember you now: you often stop by near dawn.",
+        "vi": "Gần sáng mà gặp em, anh không còn thấy người lạ nữa.",
+        "en": "When I see you near dawn, I no longer feel I am meeting a stranger.",
         "voiceRole": "m_adult",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "biet_mat"
         },
         "nl_intentional": [],
-        "estSec": 2.9
+        "estSec": 3.5
       },
       {
         "id": "n45_anh_dat.r02",
@@ -676,16 +676,16 @@
     "tri_ky": [
       {
         "id": "n45_anh_dat.r10",
-        "vi": "Em mở cửa hàng, anh có thể phụ đón khách khi rảnh.",
-        "en": "If you open a shop, I can help welcome customers when I am free.",
+        "vi": "Em là tri kỷ của anh; mở cửa hàng anh phụ đón khách.",
+        "en": "You are a dear friend. If you open a shop, I will help welcome customers.",
         "voiceRole": "m_adult",
-        "emotion": "warm",
+        "emotion": "neutral",
         "ctx": {
           "kind": "rel",
           "rel": "tri_ky"
         },
         "nl_intentional": [],
-        "estSec": 3.3
+        "estSec": 3.5
       },
       {
         "id": "n45_anh_dat.r11",
@@ -773,8 +773,8 @@
   },
   "meta": {
     "lineCount": 46,
-    "viChars": 2111,
-    "estSec": 140.7,
+    "viChars": 2122,
+    "estSec": 141.5,
     "writtenBy": "G13a3"
   }
 }
