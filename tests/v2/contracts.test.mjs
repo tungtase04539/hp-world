@@ -13,7 +13,7 @@ const claim=(s,l,a='a',hold='buy')=>next(api.claimLot(s,l,a,hold,hold==='buy'?ta
 function walk(v,visit){visit(v);if(v&&typeof v==='object')for(const x of Object.values(v))walk(x,visit);}
 test('all seven content envelopes, localized text, ids, ranges and zero placement rows',()=>{
   assert.equal(Object.keys(tables).length,7);
-  for(const [name,t]of Object.entries(tables)){
+  for(const [name,t]of Object.entries({...tables,...loadTables(undefined,['foods','recipes','fish','places','npc_index','events','so_index','transit','objects'])})){
     assert.equal(t.version,1);assert.equal(t.owner,'G0');assert.ok(Object.keys(t.rowOwners).length);
     for(const [key,type]of Object.entries(t.schema)){
       assert.ok(Object.hasOwn(t,key),`${name}.${key}`);

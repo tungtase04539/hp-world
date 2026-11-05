@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "owner": "G0",
+  "schema": {
+    "routes": "array",
+    "stopTarget": "number >= 0",
+    "approximateStops": "boolean",
+    "ferry": "object",
+    "positions": "array"
+  },
+  "rowOwners": {
+    "routes": "G0",
+    "stops": "G15/D7",
+    "ferryRoute": "G15/owner",
+    "positions": "G15/D7"
+  },
+  "routes": [
+    {
+      "id": "01",
+      "name": {
+        "vi": "Tuyến 01",
+        "en": "Route 01"
+      },
+      "loop": true,
+      "fare": 7000,
+      "headwayGameMinutes": 30,
+      "stops": []
+    },
+    {
+      "id": "02",
+      "name": {
+        "vi": "Tuyến 02",
+        "en": "Route 02"
+      },
+      "loop": true,
+      "fare": 7000,
+      "headwayGameMinutes": 30,
+      "stops": []
+    },
+    {
+      "id": "03",
+      "name": {
+        "vi": "Tuyến 03",
+        "en": "Route 03"
+      },
+      "loop": true,
+      "fare": 7000,
+      "headwayGameMinutes": 30,
+      "stops": []
+    }
+  ],
+  "stopTarget": 24,
+  "approximateStops": true,
+  "ferry": {
+    "id": "ben_binh",
+    "name": {
+      "vi": "Đò Bến Bính qua sông Cấm",
+      "en": "Bến Bính ferry across the Cấm river"
+    },
+    "fare": 5000,
+    "ownerReview": true,
+    "route": [],
+    "pos": null
+  },
+  "positions": []
+}
