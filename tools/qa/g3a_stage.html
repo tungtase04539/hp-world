@@ -72,7 +72,7 @@ function mount({profile='T1',hour=12,reduced=false,empty=false}={}){
   props.container({size:'c20',instances:[{position:[-4,0,0],colour:'port.ctr_red'},{position:[-4,2.591,0],colour:'port.ctr_green'}]});
   props.container({size:'c40',instances:[{position:[2,0,0],colour:'port.ctr_blue'}]});scene.add(props.root);
   renderer??=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setPixelRatio(1);stage.append(renderer.domElement);
-  camera=new THREE.PerspectiveCamera(45,(stage.clientWidth||640)/(stage.clientHeight||360),.1,200);camera.position.set(26,21,30);camera.lookAt(0,1,0);
+  camera=new THREE.PerspectiveCamera(45,(stage.clientWidth||640)/(stage.clientHeight||360),.1,200);camera.position.set(26,21,30);camera.lookAt(0,1,0);requestAnimationFrame(()=>resize());
  }
  life.mounts++;return snapshot();
 }

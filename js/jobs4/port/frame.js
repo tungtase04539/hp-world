@@ -31,6 +31,7 @@ export const createPortFrame = Object.freeze(({ enabled = false, root: host, kit
   gauges.setAttribute('aria-label', 'Đồng hồ công việc'); controls.setAttribute('aria-label', 'Điều khiển công việc');
   feedback.setAttribute('role', 'status'); feedback.setAttribute('aria-live', 'polite'); feedback.hidden = true;
   hint.textContent = 'Xoay ngang để dễ điều khiển';
+  let hintCustom = false;
   body.append(stage, step, gauges, controls, hint, feedback);
   const timer = kit.render.ShiftTimer({ remainingS: 0 });
   const meter = kit.render.QualityMeter({ quality: 1, estimate: true, label: 'Ước tính' });
@@ -64,6 +65,7 @@ export const createPortFrame = Object.freeze(({ enabled = false, root: host, kit
     width = Number.isFinite(width) && width > 0 ? width : bounds.width;
     height = Number.isFinite(height) && height > 0 ? height : bounds.height;
     root.dataset.layout = width >= 1000 ? 'pc' : width > height ? 'land' : 'port';
+    hint.hidden = !hintCustom && root.dataset.layout !== 'port';
     root.style.setProperty('--pc-port-w', Math.max(1, width) + 'px'); root.style.setProperty('--pc-port-h', Math.max(1, height) + 'px');
     for (const k of ['top', 'right', 'bottom', 'left']) root.style.setProperty('--pc-port-safe-' + k,
       Math.max(design.tuning.frame.safeInsetPx, Number.isFinite(safeArea[k]) ? safeArea[k] : 0) + 'px');
@@ -93,7 +95,7 @@ export const createPortFrame = Object.freeze(({ enabled = false, root: host, kit
     }
     if (quality !== undefined) setEstimate(quality, { authoritative });
     if (stepText !== undefined) step.textContent = String(stepText);
-    if (hintText !== undefined) hint.textContent = String(hintText);
+    if (hintText !== undefined) { hint.textContent = String(hintText); hintCustom = true; hint.hidden = false; }
     if (gameHour !== undefined) {
       if (!Number.isFinite(gameHour)) throw RangeError('invalid_hour');
       const hour = ((gameHour % 24) + 24) % 24;
