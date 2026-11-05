@@ -28,3 +28,12 @@ test('golden scenes: rejects unknown keys, unsafe weather and blocked walk',()=>
   d.scenes[5].cameras.walk.dz=162;
   const errors=validateScenes(d,ctx).join('\n');for(const term of ['walk landmark','main weather','unknown road','high height','bike target outside road','walk inside carriageway'])assert.ok(errors.includes(term));
 });
+
+
+test('golden repaired cameras: waterfront direction and curb offsets preserve scene intent',()=>{
+  const at=id=>json.scenes.find(s=>s.id===id),water=resolveCamera(at('C4'),'walk',LM);
+  assert.ok(water.target[0]>water.eye[0]+90,'C4 looks east across the water');
+  const c2=resolveCamera(at('C2'),'walk',LM);assert.ok(Math.hypot(c2.eye[0]-22,c2.eye[2]-213)>20,'C2 leaves parked-bike pocket');
+  const c5=resolveCamera(at('C5'),'walk',LM);assert.ok(c5.eye[2]<-452,'C5 steps away from south facade');
+  assert.deepEqual(validateScenes(json,ctx),[]);
+});

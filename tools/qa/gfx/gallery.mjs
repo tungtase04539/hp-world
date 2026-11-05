@@ -24,6 +24,12 @@ export function readManifest(input){
   }
   return {...m,images};
 }
+export function shortGpu(value){
+  const name=String(value??'?');
+  if(/swiftshader/i.test(name))return 'phần mềm (SwiftShader)';
+  return name.replace(/^ANGLE\s*\([^,]*,\s*/i,'').replace(/,\s*(?:D3D|OpenGL|Vulkan|Metal).*$/i,'')
+    .replace(/\s*Direct3D.*$/i,'').replace(/\s*\(0x[0-9a-f]+\)/ig,'').replace(/\)+$/,'').replace(/Google\s*,?\s*/ig,'').trim()||'?';
+}
 const css=`
 :root{--bg:#f5f3ef;--card:#fff;--text:#202a2e;--muted:#59656c;--line:#d6dcdf;--accent:#205c51;--button:#e6eeeb;--placeholder:#e1e4e6;--badge:#f5e6bd;--approved:#256c44;--fix:#914423;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#131b20;--card:#1c282f;--text:#e9eff0;--muted:#b3c0c5;--line:#40515b;--accent:#90d2bd;--button:#2d4645;--placeholder:#354148;--badge:#514829;--approved:#8dd4aa;--fix:#f1b493;color-scheme:dark}}
@@ -60,7 +66,7 @@ export async function buildGallery({before,pc,phone,round,out,jpeg}){
       (m.env==='box'?'<span class="badge">Ảnh hộp (đồ hoạ phần mềm) — chỉ để xem bố cục, chưa phải màu thật</span>':'')+
       (poseChanged?'<span class="badge">Góc chụp khác ảnh Trước; cần chụp lại cùng góc để so sánh.</span>':'')+
       (i.pass===false?'<span class="badge">Ảnh chưa qua kiểm tra chụp cảnh.</span>':'')+
-      '<p class="meta">Tier '+esc(i.state?.tier??m.tier??'?')+' · GPU '+esc(i.state?.gpu??m.gpu??'?')+' · profile '+esc(typeof(i.state?.profile??m.profile)==='object'?JSON.stringify(i.state?.profile??m.profile):i.state?.profile??m.profile??'chưa có')+' · '+(i.settle?.settled?'đã ổn định':'chưa ổn định')+'</p>')+'</figure>';};
+      '<p class="meta">Tier '+esc(i.state?.tier??m.tier??'?')+' · '+esc(shortGpu(i.state?.gpu??m.gpu))+' · profile '+esc(typeof(i.state?.profile??m.profile)==='object'?JSON.stringify(i.state?.profile??m.profile):i.state?.profile??m.profile??'chưa có')+' · '+(i.settle?.settled?'đã ổn định':'chưa ổn định')+'</p>')+'</figure>';};
   const cards=data.scenes.map(s=>'<article class="scene" data-scene="'+s.id+'"><h2>'+s.id+' · '+esc(s.name)+'</h2><p>'+esc(s.place)+'</p><p>'+esc(s.conditions.main.label+' / '+s.conditions.variant.label)+'</p><details'+(s.id==='C1'?' open':'')+'><summary>Xem 6 góc chụp</summary>'+['main','variant'].map(cond=>{
     const c=s.conditions[cond];return '<section><h3>'+esc(c.label)+' · '+esc(c.hour)+' · '+esc(({clear:'Trời quang',cloudy:'Nhiều mây',drizzle:'Mưa phùn',showers:'Mưa rào',fog:'Sương mù'})[c.weather]||c.weather)+' · '+esc(c.date)+'</h3>'+['walk','bike','high'].map(cam=>'<div class="view"><p class="camera-label">'+({walk:'Tầm đi bộ',bike:'Góc theo xe',high:'Góc cao'}[cam])+'</p><div class="columns">'+[0,1,2].map(col=>render(s,cond,cam,col)).join('')+'</div></div>').join('')+'</section>';
   }).join('')+'</details><div class="verdict"><div class="buttons"><button data-verdict="duyet" aria-pressed="false">Duyệt</button><button data-verdict="can_sua" aria-pressed="false">Cần sửa</button></div><label for="note-'+s.id+'">Ghi chú</label><textarea id="note-'+s.id+'"></textarea></div></article>').join('\n');

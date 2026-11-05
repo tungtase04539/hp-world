@@ -22,6 +22,10 @@ metres and rises by `10 * tan(0.30)`. High eyes are 40–80 m, except C8 at 300 
 `resolveCamera()` returns world X/Z and ground-relative Y; the hook adds the eye
 footprint's ground height to both eye and target. FOV is vertical, in degrees;
 all other angles are radians. Each camera has an English composition note.
+An optional `renders.phone` or `renders.pc` object may override only `fov` and
+`yaw`. The runner records the selected override per image and passes the resolved
+camera data to the hook without changing the bench `list()` shape. C1 phone walk
+uses FOV 90 and yaw 2.9823 to include the opera facade.
 
 The default date is October 4, 2026. C7 explicitly selects June 10 and December
 15. C5's after-rain condition pins the shared wet-surface uniform at 0.6 after
@@ -93,21 +97,23 @@ The runner imports `/js/gfx/golden_hook.js` only after the game has started and
 passes validated JSON with `__hp.golden.load(json)`. The shipped hook imports
 only `js/` modules and is inert outside `qaAllowed()` origins. Before `load`,
 `list()` is empty; afterwards its stable shape is an array of `{id, conditions,
-cameras}` with absolute world Y in its resolved cameras. Pure `planApply()` describes all time/weather/wetness/date/camera calls.
+cameras}` with absolute world Y in its resolved cameras. Pure `planApply()` describes all time/weather/wetness/date/camera calls and the stream, sign-fade and stable-render phases.
 
 The capture uses a perspective override for every pose, including C8. The
 player is teleported to the eye footprint and hidden; no vehicle is spawned.
-The runner closes overlays and hides the normal HUD roots and all non-canvas descendants; touch HUD CSS explicitly restores child visibility, so a rule on body children alone is insufficient.
+The runner closes overlays and explicitly hides `#minimap`, the normal HUD roots and all non-canvas descendants; touch HUD CSS explicitly restores child visibility, so a rule on body children alone is insufficient.
 The base `pick` helper includes invisible meshes, so the QA wrapper temporarily
-excludes invisible objects from raycasts. Their visibility and game rendering
-are not changed. Release restores wrapped methods, the camera, player visibility,
+excludes invisible objects from raycasts. The QA capture also hides NPC/traffic groups, scene sprites, falling petals and
+the player's shadow through the public scene graph. Their previous visibility
+is restored on release. These exclusions are recorded in each state. Release restores wrapped methods, the camera, player visibility,
 weather/date and the original occlusion setting.
 
 The init script seeds the same LCG used by the host launcher and supplies a
 virtual `performance.now()` / `Date.now()`, advancing 1/30 s per animation frame.
 Callbacks in one frame see the same timestamp. Real wall time is retained for
 settle deadlines. A scoped visual phase uses the canonical scene index, so a
-subset has the same tree/rain/water phase as the full scene list. The scheduling
+subset has the same tree/rain/water phase as the full scene list. Activity `Date.now()` is bound to the same canonical visual phase; this includes
+shuttle players outside the NPC4 and traffic controllers. The scheduling
 clock keeps advancing for loading, culling and CITYX transitions. Captures hold
 the animation callbacks and gate traffic/NPC updates. The scene specification also passes the existing
 QA `perfstatic=1` switch to keep accumulated world animation phases static.
@@ -120,16 +126,21 @@ These ticks advance by 1/30 s; they are preparation, not
 rendered frames or performance samples. Settling then requires at least six game
 `rendered` events after apply, three
 consecutive unchanged `renderer.info` draw/triangle/geometry/texture counts, and empty known
-queues: assets, landmark idle builds, CITYX including handoff transitions/retiring cells, horizon streaming, and required/pending shop-sign atlas cells. The timeout
+queues: assets, landmark idle builds, CITYX including handoff transitions/retiring cells, horizon streaming, and required/pending shop-sign atlas cells. New sign installs must also age at least 500 ms on the advancing scheduling clock; the atlas update runs after the fixed visual callback so signs can complete their 0.35 s fade. The timeout
 is 90 seconds of wall time; a long synchronous software-GL frame can delay the
 callback beyond that deadline. With a composer, the draw/triangle fields describe its final render pass; they
 are not whole-scene performance totals. The manifest includes both the result and queue
 states and preparation timing. A timeout is a failure, never silently accepted as a successful settle.
 
 Each image records the applied and reported condition, camera matrices, tier,
-GPU, optional future graphics profile, pixel statistics, SHA-256 and centre
-ray. Blank images (`std < 4` or fewer than 16 quantized colours), unsettled
-images and walk/bike centre hits under 6 m fail individually; capture continues.
+GPU, optional future graphics profile, pixel statistics, SHA-256 and nine rays
+at the NDC thirds (`hitGrid`, `minHitDist`, plus the original centre fields). Blank images (`std < 4` or fewer than 16 quantized colours), unsettled
+images, walk/bike centre hits under 6 m and any grid hit under 3 m fail
+individually; capture continues. Random samples may retry deterministic nearby
+sidewalk positions that retain the original spawn region; every rejected pose
+and grid is retained. Phone images additionally compare their top-right 96 CSS
+pixel square with a capture that removes all other body roots; any differing
+pixel fails the overlay check.
 The software box's seconds per shot are scheduling measurements only.
 
 ## Clips and gallery
@@ -167,6 +178,23 @@ The builder prints bytes/file count and warns above 60 MB or 250 files. JPEG
 exports avoid duplicating the source PNGs in the publication directory; verify
 the reported total before private publication. Building the gallery is not publication or owner approval.
 
-## Evidence limits from the foundation run
+## Determinism evidence
 
-The first full PC and subset PC runs differed by 321 pixels across nine of their 18 shared images. They are retained as failed determinism evidence. The reduced phone run has two unsettled images and used the earlier HUD hiding rule. Later diagnostics verify corrected camera clearance and HUD hiding; they do not replace those original run results. See `docs/X0c_REPORT.md` for the final targeted shop-sign queue probe and the exact regression scope. Re-run complete, matched A/B capture before treating this package as an approval measuring stick.
+The foundation pair differed by 321 pixels over nine of 18 shared images. The
+fix-round report is the authority for the fresh A/B pair and final camera gates.
+`--ablations` performs independent in-session probes: runtime random reseeding,
+visual-clock release and sim-pause release at C3; wetness 0.6 versus 0 at C5
+variant; June versus December at C7. A zero-pixel result is reported as
+`removed/not proven`, never as a needed control. The boot seed is retained as the
+specified reproducible construction input, but changing it after construction
+cannot establish its causal effect; there is no boot-seed necessity claim.
+
+The gallery displays `Tier · short GPU name`; the raw adapter string stays in
+capture manifests. Rendering software is labelled explicitly. Final browser
+checks and outstanding limitations are recorded in `docs/X0c_REPORT.md`.
+
+The fix-round full pair is 17/18 identical (71 changed pixels in C1 main high).
+That residual came from activity players using a separate Date clock; a targeted
+pair after the hook correction is identical. A full 48/18 recapture with that
+correction remains unverified. Consult the report for the final phone/gallery
+checks and any additional boot verification.

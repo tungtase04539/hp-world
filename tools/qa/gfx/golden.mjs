@@ -6,7 +6,8 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { loadScenes, validateScenes, renderProfile, bootUrl, imageName, VERSION } from './golden_lib.mjs';
-import { comparePng, pixelStats } from './png.mjs';
+import { retryCameras } from './random_views.mjs';
+import { comparePng, pixelStats, decodePng } from './png.mjs';
 import { planClip, captureClip, canvasScreenshot } from './clip.mjs';
 export function virtualClockInit({seed=314159,epoch=1791072000000}={}) {
   const wallNow=Date.now.bind(Date),nativeNow=performance.now.bind(performance),raf=requestAnimationFrame.bind(window),cancel=cancelAnimationFrame.bind(window);
@@ -33,6 +34,19 @@ export function virtualClockInit({seed=314159,epoch=1791072000000}={}) {
   };
   try {localStorage.setItem('hp3d.coach.enabled','false');} catch {}
 }
+// NDC thirds: the same nine rays work in landscape and portrait renders.
+// null means the ray escapes to sky; it is not an obstruction.
+export function shotQuality(pick,cam='walk') {
+  const grid=[];let error=null;
+  for(const ny of [1/3,0,-1/3])for(const nx of [-1/3,0,1/3]){
+    try{const hit=pick(nx,ny);grid.push({nx,ny,dist:Number.isFinite(hit?.dist)?hit.dist:null,hit:hit??null});}
+    catch(e){error=e.message;grid.push({nx,ny,dist:null,error:e.message});}
+  }
+  const center=grid[4],distances=grid.filter(p=>p.dist!==null).map(p=>p.dist);
+  const minHitDist=distances.length?Math.min(...distances):null;
+  const blocked=cam!=='high'&&((center.dist!==null&&center.dist<6)||(minHitDist!==null&&minHitDist<3));
+  return {centerHitDist:center.dist,centerHit:center.hit??null,minHitDist,hitGrid:grid,blocked,error,pass:!blocked&&!error};
+}
 export function parseArgs(argv=process.argv.slice(2)) {
   const o={env:'box',tree:process.cwd(),render:'pc',label:'before',flags:'gfx2=0',scenes:'all',conds:'main,variant',cams:'walk,bike,high',clips:'none',out:'/work/evidence/x0c/runs',port:18270};
   for(let i=0;i<argv.length;i++){const k=argv[i].replace(/^--/,'');if(k==='plan'||k==='ablations'){o[k]=true;continue;}if(k==='compare'){o.compare=[argv[++i],argv[++i]];continue;}
@@ -41,15 +55,19 @@ export function parseArgs(argv=process.argv.slice(2)) {
 }
 export function makePlan(json,o,views=null) {
   const profile=renderProfile(json,o.render,o.env), ids=o.scenes==='all'?json.scenes.map(s=>s.id):o.scenes.split(','),conds=o.conds.split(','),cams=o.cams.split(',');
-  const shots=[];
-  for(const id of ids){const s=json.scenes.find(s=>s.id===id);if(!s)throw Error('Unknown scene '+id);
-    for(const cond of conds)for(const cam of cams){if(!s.conditions[cond]||!s.cameras[cam])throw Error('Unknown condition/camera');shots.push({scene:id,cond,cam,file:imageName(id,cond,cam,o.label)});}}
   const data=structuredClone(json);
+  for(const scene of data.scenes)for(const camera of Object.values(scene.cameras)){
+    const override=camera.renders?.[o.render];
+    if(override)for(const key of ['fov','yaw'])if(override[key]!==undefined)camera[key]=override[key];
+  }
+  const shots=[];
+  for(const id of ids){const s=data.scenes.find(s=>s.id===id);if(!s)throw Error('Unknown scene '+id);
+    for(const cond of conds)for(const cam of cams){if(!s.conditions[cond]||!s.cameras[cam])throw Error('Unknown condition/camera');shots.push({scene:id,cond,cam,file:imageName(id,cond,cam,o.label),cameraOverride:s.cameras[cam].renders?.[o.render]??null});}}
   if(views){if(views.schema!=='hp-random-views/1'||!Array.isArray(views.views))throw Error('Invalid views');
     const seen=new Set(data.scenes.map(s=>s.id));
     for(const v of views.views){if(!/^R[0-9]+$/.test(v.id)||seen.has(v.id))throw Error('Duplicate or invalid random-view id');seen.add(v.id);
       if(!v.camera||v.camera.eyeAboveGround!==1.6||!v.condition||!/^([01]?\d|2[0-3]):[0-5]\d$/.test(v.condition.hour)||v.condition.weather==='thunderstorm')throw Error('Invalid random view');
-      const s={id:v.id,name:v.name||v.id,place:v.zone,anchor:{lm:v.camera.lm},conditions:{main:v.condition},cameras:{walk:v.camera}};data.scenes.push(s);shots.push({scene:v.id,cond:'main',cam:'walk',file:imageName(v.id,'main','walk',o.label),zone:v.zone});}}
+      const s={id:v.id,name:v.name||v.id,place:v.zone,anchor:{lm:v.camera.lm},conditions:{main:v.condition},cameras:{walk:v.camera}};data.scenes.push(s);shots.push({scene:v.id,cond:'main',cam:'walk',file:imageName(v.id,'main','walk',o.label),zone:v.zone,retryCameras:retryCameras(v)});}}
   return {schema:'hp-golden-plan/1',env:o.env,tree:o.tree,render:o.render,label:o.label,url:bootUrl(json,o.render,o),port:o.port,
     viewport:{width:profile.width,height:profile.height},dpr:profile.dpr,mobile:profile.mobile,touch:profile.touch,seed:json.boot.seed,
     initScripts:[{name:'seed-and-virtual-clock',args:{seed:json.boot.seed},source:virtualClockInit.toString()}],shots,data,
@@ -80,8 +98,23 @@ async function startGame(page,env){
   // Match the reference launcher's cleanUI before its top-level visibility rule.
   // Descendants in the touch HUD explicitly restore visibility in product CSS.
   await page.evaluate(()=>{const toolbar=document.getElementById('demoToolbar');if(toolbar)toolbar.hidden=true;
-    for(const id of ['titleScreen','hud','dialogue','prompt','toast','banner','touchControls','gpuWarn']){const el=document.getElementById(id);if(el)el.style.display='none';}});
-  await page.addStyleTag({content:'body>*:not(#scene),body>*:not(#scene) *{visibility:hidden!important}'});
+    for(const id of ['titleScreen','hud','dialogue','prompt','toast','banner','touchControls','gpuWarn','minimap']){const el=document.getElementById(id);if(el)el.style.display='none';}});
+  await page.addStyleTag({content:'body>*:not(#scene),body>*:not(#scene) *{visibility:hidden!important} #minimap{display:none!important;visibility:hidden!important}'});
+}
+export function cornerDifference(full,corner) {
+  const a=decodePng(full),b=decodePng(corner);let diffPixels=0;
+  if(b.width>a.width||b.height>a.height)throw Error('Corner exceeds image');
+  for(let y=0;y<b.height;y++)for(let x=0;x<b.width;x++){
+    const ai=(y*a.width+a.width-b.width+x)*4,bi=(y*b.width+x)*4;
+    if([0,1,2,3].some(c=>a.data[ai+c]!==b.data[bi+c]))diffPixels++;
+  }
+  return {diffPixels,pass:diffPixels===0,width:b.width,height:b.height};
+}
+export async function phoneCornerCheck(page,png) {
+  const canvas=await page.locator('#scene').boundingBox(),size=Math.min(96,canvas.width,canvas.height);
+  const style=await page.addStyleTag({content:'body>*:not(#scene){display:none!important} #minimap{display:none!important}'});
+  try{const corner=await page.screenshot({clip:{x:canvas.x+canvas.width-size,y:canvas.y,width:size,height:size},timeout:180000});return cornerDifference(png,corner);}
+  finally{await style.evaluate(el=>el.remove());}
 }
 export async function runCapture(o,plan,{afterShots=null}={}) {
   const dir=path.join(o.out,o.label+'-'+o.render);fs.mkdirSync(dir,{recursive:true});
@@ -113,13 +146,28 @@ export async function runCapture(o,plan,{afterShots=null}={}) {
         entry.settle=await page.evaluate(()=>window.__hp.golden.settle({minFrames:6}));
         entry.state=await page.evaluate(()=>__hp.golden.state());
         for(const key of ['cityxError','landmarkError'])if(entry.state.queues[key])entry.warnings.push(key+': '+entry.state.queues[key]);
-        const hit=await page.evaluate(()=>{try{return {hit:__hp.pick(0,0)};}catch(e){return {error:e.message};}});entry.centerHitDist=hit.hit?.dist??null;entry.centerHit=hit.hit??null;if(hit.error)entry.warnings.push('center ray: '+hit.error);
+        let quality=await page.evaluate(({source,cam})=>(0,eval)('('+source+')')((x,y)=>__hp.pick(x,y),cam),{source:shotQuality.toString(),cam:shot.cam});
+        if(quality.blocked&&shot.retryCameras?.length){
+          entry.rejectedViews=[{camera:entry.state.applied.camera,...quality}];
+          for(const camera of shot.retryCameras){
+            const data=structuredClone(plan.data);data.scenes.find(s=>s.id===shot.scene).cameras[shot.cam]=camera;
+            await page.evaluate(async({data,shot})=>{__hp.golden.load(data);__goldenClock.beginShot(60000+Number(shot.scene.slice(1))*10000);await __hp.golden.apply(shot.scene,shot.cond,shot.cam);},{data,shot});
+            entry.settle=await page.evaluate(()=>__hp.golden.settle());entry.state=await page.evaluate(()=>__hp.golden.state());
+            quality=await page.evaluate(({source,cam})=>(0,eval)('('+source+')')((x,y)=>__hp.pick(x,y),cam),{source:shotQuality.toString(),cam:shot.cam});
+            if(!quality.blocked)break;entry.rejectedViews.push({camera:entry.state.applied.camera,...quality});
+          }
+          await page.evaluate(data=>__hp.golden.load(data),plan.data);
+        }
+        Object.assign(entry,quality);
+        if(quality.blocked){entry.settle.settled=false;entry.settle.reason='blocked view grid';entry.warnings.push('view blocked');}
+        if(quality.error)entry.warnings.push('view grid: '+quality.error);
         const file=path.join(dir,shot.file);await canvasScreenshot(page,file);
         const buf=fs.readFileSync(file);entry.sha256=createHash('sha256').update(buf).digest('hex');entry.pixelStats=pixelStats(buf);
+        if(o.render==='phone'){entry.phoneCorner=await phoneCornerCheck(page,buf);if(!entry.phoneCorner.pass)entry.warnings.push('phone corner overlay');}
         if(entry.pixelStats.std<4||entry.pixelStats.colors<16)entry.warnings.push('blank');
         if(!entry.settle.settled)entry.warnings.push('not settled');
         if(shot.cam!=='high'&&entry.centerHitDist!==null&&entry.centerHitDist<6)entry.warnings.push('center blocked');
-        if(hit.error)entry.warnings.push('center check unavailable');
+
       }catch(e){entry.error=e.stack;entry.warnings.push('capture error');}
       entry.seconds=(Date.now()-began)/1000;entry.pass=entry.warnings.length===0;if(!entry.pass)manifest.failures.push({file:entry.file,warnings:entry.warnings});manifest.images.push(entry);save();console.log(JSON.stringify({shot:shot.file,seconds:entry.seconds,settle:entry.settle?.settled,hit:entry.centerHitDist,warnings:entry.warnings}));
       if(manifest.images.length===3){manifest.firstThreeSecondsPerShot=manifest.images.reduce((n,x)=>n+x.seconds,0)/3;manifest.projectedABCMinutes=(manifest.firstThreeSecondsPerShot*(48+21+48)+(manifest.readySeconds??manifest.bootSeconds)*3)/60;save();}
@@ -139,28 +187,40 @@ export async function runCapture(o,plan,{afterShots=null}={}) {
   finally{save();if(game)await game.close();else if(browser)await browser.close();if(server)await server.close();}
   return manifest;
 }
+export function ablationPlan(){return [
+  {lever:'seeded random',scene:'C3',cond:'main',action:'random'},
+  {lever:'virtual clock',scene:'C3',cond:'main',action:'clock'},
+  {lever:'sim pause',scene:'C3',cond:'main',action:'sim'},
+  {lever:'wetness pin',scene:'C5',cond:'variant',action:'wetness',from:.6,to:0},
+  {lever:'date',scene:'C7',cond:'main',action:'date',from:'2026-06-10',to:'2026-12-15'},
+  {lever:'boot seed',scene:'C3',cond:'main',action:null,reason:'Boot geometry cannot be reconstructed by changing the seed after construction; no in-session necessity claim.'},
+];}
 export async function captureAblations(page,baseline,dir){
   const destination=path.join(dir,'ablations');fs.mkdirSync(destination,{recursive:true});
-  const result={scene:'C3',condition:'main',camera:'walk',acceptedImage:baseline.file,baseline:'control.png',probes:[],limitations:[
-    'Seeded boot geometry cannot be unseeded after construction in the same session.',
-    'C3 uses the boot calendar date and has no wetness pin; their no-op probes do not measure C5/C7 controls.',
-    'The mandatory sim gate overlaps the existing perfstatic switch and the held clock.'
-  ]};
-  await page.evaluate(async()=>{__goldenClock.beginShot(__goldenClock.state().ms+10000);await __hp.golden.apply('C3','main','walk');await __hp.golden.settle();});
-  const control=await page.evaluate(()=>__hp.golden.state());result.control=control;
-  await canvasScreenshot(page,path.join(destination,'control.png'));
-  for(const lever of ['sim-pause','wetness','date','clock']){
-    await page.evaluate(async({lever,ms})=>{
-      const h=__hp,c=__goldenClock;c.visual(lever==='clock'?null:ms);h.golden.pause(lever!=='sim-pause');
-      if(lever==='date')h.world.trees.setDate(10,4);
-      // No pin exists for C3: calling its original effective update is the no-op control.
-      if(lever==='wetness')h.weather.update();
-      await c.step(lever==='clock'?2:0);h.golden.pause(true);
-    },{lever,ms:control.clock.visualPhase});
-    const file=lever+'.png';await canvasScreenshot(page,path.join(destination,file));
-    result.probes.push({lever,file,...comparePng(path.join(destination,'control.png'),path.join(destination,file))});
+  const result={probes:[],limitations:['Zero-pixel probes are not evidence that a lever is needed. Boot seed is not proven by an in-session probe.']};
+  for(const [i,probe]of ablationPlan().entries()){
+    if(!probe.action){result.probes.push({...probe,status:'removed/not proven',diffPixels:null});continue;}
+    const control=i+'-control.png',file=i+'-without.png';
+    await page.evaluate(async p=>{
+      const h=__hp,c=__goldenClock;c.beginShot(60000+Number(p.scene.slice(1))*10000);c.seed(314159);
+      await h.golden.apply(p.scene,p.cond,'walk');await h.golden.settle();
+    },probe);
+    await canvasScreenshot(page,path.join(destination,control));
+    const before=await page.evaluate(()=>__hp.golden.state());
+    await page.evaluate(async p=>{
+      const h=__hp,c=__goldenClock;
+      if(p.action==='random')c.seed(271828);
+      if(p.action==='clock')c.visual(null);
+      if(p.action==='sim')h.golden.pause(false);
+      if(p.action==='wetness')h.golden.wetness(0);
+      if(p.action==='date')h.world.trees.setDate(12,15);
+      await c.step(p.action==='clock'?2:1/30);h.golden.pause(true);
+    },probe);
+    await canvasScreenshot(page,path.join(destination,file));
+    const diff=comparePng(path.join(destination,control),path.join(destination,file));
+    result.probes.push({...probe,control,file,before,after:await page.evaluate(()=>__hp.golden.state()),...diff,status:diff.diffPixels?'needed ('+diff.diffPixels+' px differ without it)':'removed/not proven'});
+    fs.writeFileSync(path.join(destination,'results.json'),JSON.stringify(result,null,2)+'\n');
   }
-  // Probes run after all accepted stills, so they cannot contaminate run comparison.
   fs.writeFileSync(path.join(destination,'results.json'),JSON.stringify(result,null,2)+'\n');return result;
 }
 function locateRun(input){const p=path.resolve(input);if(fs.statSync(p).isFile())return p;const direct=path.join(p,'manifest.json');if(fs.existsSync(direct))return direct;const found=fs.readdirSync(p).map(d=>path.join(p,d,'manifest.json')).filter(f=>fs.existsSync(f));if(found.length!==1)throw Error('Use a run directory or manifest path');return found[0];}

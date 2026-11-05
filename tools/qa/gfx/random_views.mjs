@@ -41,6 +41,18 @@ export function sampleViews({seed,count=24}={}) {
   }
   return {schema:'hp-random-views/1',seed,count:views.length,views};
 }
+// Runtime prop checks may reject a footprint-valid sample. Retry only nearby
+// poses that still satisfy the same land/footprint and nearest-zone rules.
+export function retryCameras(view){
+  const check=makeSpawnChecker(),c=view.camera,p=LM[c.lm],x=p[0]+c.dx,z=p[1]+c.dz,zone=nearestSpawn(x,z),out=[];
+  for(const distance of [4,-4,8,-8,12,-12])for(const lateral of [0,2,-2]){
+    const nx=x+Math.sin(c.yaw)*distance+Math.cos(c.yaw)*lateral,nz=z+Math.cos(c.yaw)*distance-Math.sin(c.yaw)*lateral;
+    if(nearestSpawn(nx,nz)!==zone||!check(nx,nz).ok)continue;
+    const road=nearestRoad(nx,nz,ROADS_DT);if(road.distance<roadHW(road.road))continue;
+    out.push({...c,dx:nx-p[0],dz:nz-p[1],note:c.note+' Runtime prop-clearance retry.'});
+  }
+  return out;
+}
 export function main(argv=process.argv.slice(2)){
   const get=(key,fallback)=>{const i=argv.indexOf('--'+key);return i<0?fallback:argv[i+1];};
   const result=sampleViews({seed:Number(get('seed','20261105')),count:Number(get('count','24'))}),out=path.resolve(get('out','random_views.json'));

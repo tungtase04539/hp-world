@@ -70,6 +70,10 @@ export function validateScenes(json, {LM, roads, footprints}) {
       const c=s.cameras?.[key];
       if (!c || !LM[c.lm]) { bad(s.id,key+' landmark');continue; }
       if (!['dx','dz','yaw','pitch','fov'].every(k=>Number.isFinite(c[k])) || !c.note) {bad(s.id,key+' pose/note');continue;}
+      for(const [render,overrides]of Object.entries(c.renders||{})){
+        if(!['pc','phone'].includes(render)||Object.keys(overrides).some(k=>!['fov','yaw'].includes(k))||
+          Object.values(overrides).some(v=>!Number.isFinite(v))||overrides.fov!==undefined&&!(overrides.fov>0&&overrides.fov<=110))bad(s.id,key+' render override');
+      }
       const r=resolveCamera(s,key,LM);
       if (key==='high') {
         const [lo,hi]=s.id==='C8'?[280,320]:[40,80];

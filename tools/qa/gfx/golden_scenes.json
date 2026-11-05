@@ -79,7 +79,13 @@
           "yaw": 3.141592653589793,
           "pitch": 0,
           "fov": 62,
-          "note": "Sidewalk view north toward the opera facade."
+          "note": "Sidewalk view north toward the opera facade.",
+          "renders": {
+            "phone": {
+              "fov": 90,
+              "yaw": 2.9823
+            }
+          }
         },
         "bike": {
           "lm": "opera",
@@ -129,13 +135,13 @@
       "cameras": {
         "walk": {
           "lm": "opera",
-          "dx": 22,
-          "dz": 204,
+          "dx": 0,
+          "dz": 193,
           "eyeAboveGround": 1.6,
-          "yaw": 0.61,
+          "yaw": 0.9,
           "pitch": 0,
           "fov": 62,
-          "note": "Sidewalk view along the tube-house street."
+          "note": "Opposite sidewalk looking southeast across the street, clear of the parked-bike and market awning pocket."
         },
         "bike": {
           "lm": "opera",
@@ -240,13 +246,13 @@
       "cameras": {
         "walk": {
           "lm": "lake",
-          "dx": -187,
-          "dz": 29,
+          "dx": -173,
+          "dz": 44,
           "eyeAboveGround": 1.6,
-          "yaw": 0,
+          "yaw": 1.5,
           "pitch": 0,
           "fov": 62,
-          "note": "Waterside sidewalk looking south between tree trunks."
+          "note": "Face east across the water from open lakeside pavement, away from trunks and canopy."
         },
         "bike": {
           "lm": "lake",
@@ -297,13 +303,13 @@
       "cameras": {
         "walk": {
           "lm": "museum",
-          "dx": 39,
-          "dz": 42,
+          "dx": 42,
+          "dz": 39.7,
           "eyeAboveGround": 1.6,
-          "yaw": 1.56,
+          "yaw": 1.6,
           "pitch": 0,
           "fov": 62,
-          "note": "Look east along the old shophouse facades."
+          "note": "Curbside pavement beyond the near trunk, three metres from the glass frontage, looking east."
         },
         "bike": {
           "lm": "museum",

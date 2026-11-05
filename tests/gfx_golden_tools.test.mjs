@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadScenes, resolveCamera } from '../tools/qa/gfx/golden_lib.mjs';
 import { LM } from '../js/mapdata.js';
-import { planApply, isInert, install } from '../js/gfx/golden_hook.js';
+import { planApply, isInert, install, resetSignSlots } from '../js/gfx/golden_hook.js';
 const json=await loadScenes();
 test('golden hook: deterministic complete plans agree with the node resolver',()=>{
   for(const s of json.scenes)for(const c of ['main','variant'])for(const key of ['walk','bike','high']){
-    const p=planApply(s,c,key);assert.deepEqual(p,planApply(s,c,key));assert.deepEqual(p.map(x=>x.call),['setTime','weather.force','wetness','world.trees.setDate','camera']);assert.deepEqual(p.at(-1).args[0],resolveCamera(s,key,LM));
+    const p=planApply(s,c,key);assert.deepEqual(p,planApply(s,c,key));assert.deepEqual(p.map(x=>x.call),['setTime','weather.force','wetness','world.trees.setDate','camera','settle']);assert.deepEqual(p[4].args[0],resolveCamera(s,key,LM));
     const condition=s.conditions[c],[hour,minute]=condition.hour.split(':').map(Number),[,month,day]=condition.date.split('-').map(Number);
     assert.deepEqual(p[0].args,[(hour*60+minute)/1440]);assert.deepEqual(p[1].args,[condition.weather,true]);
+    assert.deepEqual(p.at(-1).args,[{phases:['stream','signFade','renderStable'],signFadeMs:500,minFrames:6,stableFrames:3}]);
     assert.deepEqual(p[2].args,[condition.wetness??null]);assert.deepEqual(p[3].args,[month,day]);
   }
 });
@@ -27,7 +28,7 @@ import path from 'node:path';
 import { deflateSync } from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import { decodePng, comparePng, pixelStats } from '../tools/qa/gfx/png.mjs';
-import { makePlan, parseArgs, virtualClockInit } from '../tools/qa/gfx/golden.mjs';
+import { makePlan, parseArgs, virtualClockInit, shotQuality, cornerDifference, ablationPlan } from '../tools/qa/gfx/golden.mjs';
 import { planClip, captureClip } from '../tools/qa/gfx/clip.mjs';
 import { emit } from '../js/gamehooks.js';
 // Small fixtures generated entirely in memory. Every filter is independently encoded.
@@ -79,7 +80,7 @@ test('golden hook: list shape before/after load and reversible wrappers',()=>{
 });
 test('golden hook: stable render counters cannot hide pending shop signs',async()=>{
   const old=globalThis.location;globalThis.location={hostname:'localhost',search:''};
-  const original=()=>{},camera={clone(){return this;},copy(){}},stats={pending:2,required:100,resident:100};
+  const original=()=>{},camera={clone(){return this;},copy(){}},stats={pending:2,required:100,resident:100,drawn:100};
   const h={camera,gh:()=>2,player:{group:{visible:true}},camOcclusion(){return true;},dayNight:{t:.2},world:{shopSignAtlas:{stats},trees:{getDate:()=>({month:10,day:4}),setDate(){}}},weather:{update:original,force(){},rendered:{state:'clear'}},traffic:{update:original},npc4:{update:original},setTime(){},renderer:{info:{render:{calls:10,triangles:20},memory:{geometries:3,textures:4}}}};
   const a=install(h,{assetController:{assetsBusy:()=>false}});let finished=false;
   try{
@@ -88,7 +89,8 @@ test('golden hook: stable render counters cannot hide pending shop signs',async(
     for(let i=0;i<6;i++)emit('rendered');await Promise.resolve();assert.equal(finished,false);
     stats.pending=0;stats.required=101;
     for(let i=0;i<3;i++)emit('rendered');await Promise.resolve();assert.equal(finished,false);
-    stats.resident=101;for(let i=0;i<3;i++)emit('rendered');
+    stats.resident=101;for(let i=0;i<3;i++)emit('rendered');await Promise.resolve();assert.equal(finished,false);
+    await new Promise(r=>setTimeout(r,510));for(let i=0;i<3;i++)emit('rendered');
     const settled=await result;assert.equal(settled.settled,true);assert.equal(settled.queues.shopSigns,0);
   }finally{a.release();globalThis.location=old;}
 });
@@ -109,10 +111,10 @@ test('golden clock: one tick per animation frame, seeded random, freeze and expl
 test('golden hook: hidden geometry is ignored by centre rays and release restores methods',()=>{
   const old=globalThis.location;globalThis.location={hostname:'localhost',search:''};
   let hiddenCalls=0,visibleCalls=0;
-  const hidden={visible:false,raycast(){hiddenCalls++;}},visible={visible:true,raycast(){visibleCalls++;}},parent={visible:false},child={visible:true,parent,raycast(){hiddenCalls++;}};
-  const camera={clone(){return this;},copy(){}},originalWeather=()=>({wetness:.2}),h={camera,gh:()=>2,player:{group:{visible:true}},camOcclusion(){return true;},dayNight:{t:.2},world:{trees:{getDate:()=>({month:10,day:4}),setDate(){}}},weather:{update:originalWeather,force(){},rendered:{state:'clear'}},traffic:{update(){}},setTime(){},scene:{traverse:fn=>[hidden,visible,child].forEach(fn)},pick(){hidden.raycast();visible.raycast();child.raycast();return {dist:10};}};
+  const hidden={visible:false,raycast(){hiddenCalls++;}},sky={name:'sky_dome',visible:true,raycast(){hiddenCalls++;}},visible={visible:true,raycast(){visibleCalls++;}},parent={visible:false},child={visible:true,parent,raycast(){hiddenCalls++;}};
+  const camera={clone(){return this;},copy(){}},originalWeather=()=>({wetness:.2}),h={camera,gh:()=>2,player:{group:{visible:true}},camOcclusion(){return true;},dayNight:{t:.2},world:{trees:{getDate:()=>({month:10,day:4}),setDate(){}}},weather:{update:originalWeather,force(){},rendered:{state:'clear'}},traffic:{update(){}},setTime(){},scene:{traverse:fn=>[hidden,visible,child,sky].forEach(fn)},pick(){hidden.raycast();visible.raycast();child.raycast();sky.raycast();return {dist:10};}};
   const pick=h.pick;
-  try{const api=install(h);assert.deepEqual(h.pick(0,0),{dist:10});assert.equal(hiddenCalls,0);assert.equal(visibleCalls,1);api.release();assert.equal(h.pick,pick);h.pick(0,0);assert.equal(hiddenCalls,2);assert.equal(h.weather.update,originalWeather);}finally{globalThis.location=old;}
+  try{const api=install(h);assert.deepEqual(h.pick(0,0),{dist:10});assert.equal(hiddenCalls,0);assert.equal(visibleCalls,1);api.release();assert.equal(h.pick,pick);h.pick(0,0);assert.equal(hiddenCalls,3);assert.equal(h.weather.update,originalWeather);}finally{globalThis.location=old;}
 });
 test('golden clock: streaming keeps advancing while visual phase stays fixed',()=>{
   const scheduled=new Map();let seq=0;const ctx={Date:{now:()=>1},performance:{now:()=>1},Math:Object.create(Math),localStorage:{setItem(){}},requestAnimationFrame:f=>{scheduled.set(++seq,f);return seq;},cancelAnimationFrame:i=>scheduled.delete(i)};ctx.window=ctx;vm.createContext(ctx);vm.runInContext('('+virtualClockInit.toString()+')()',ctx);
@@ -120,4 +122,61 @@ test('golden clock: streaming keeps advancing while visual phase stays fixed',()
   for(let i=0;i<18;i++){ctx.requestAnimationFrame(()=>samples.push([ctx.performance.now(),clock.withVisual(()=>ctx.performance.now())]));const batch=[...scheduled.values()];scheduled.clear();for(const f of batch)f();}
   assert.ok(samples[17][0]>60500);assert.ok(samples.every(s=>s[1]===60200));const before=ctx.performance.now();assert.throws(()=>clock.withVisual(()=>{throw Error('probe');}));assert.equal(ctx.performance.now(),before);
   clock.visual(null);assert.equal(clock.withVisual(()=>ctx.performance.now()),ctx.performance.now());
+});
+
+
+test('golden hook: dynamic actors, labels and player shadow are hidden before render and restored',()=>{
+  const old=globalThis.location;globalThis.location={hostname:'localhost',search:''};
+  const actor={name:'npc4_local',visible:true},traffic={name:'traffic_car',visible:true},label={isSprite:true,visible:true},building={name:'house',visible:true},blob={visible:true};
+  const camera={clone(){return this;},copy(){}},h={camera,player:{group:{visible:true},blob},camOcclusion(){return true;},dayNight:{t:.2},world:{trees:{getDate:()=>({month:10,day:4}),setDate(){}}},weather:{update(){},force(){}},setTime(){},scene:{traverse:f=>[actor,traffic,label,building].forEach(f),onBeforeRender(){actor.visible=true;}}};
+  try{const api=install(h);
+    // No scene is applied yet: installation itself does not hide a running game.
+    h.scene.onBeforeRender();assert.equal(actor.visible,true);api.dynamicsVisible(false);
+    for(const o of [actor,traffic,label,blob])assert.equal(o.visible,false);assert.equal(building.visible,true);
+    api.release();for(const o of [actor,traffic,label,blob,building])assert.equal(o.visible,true);
+  }finally{globalThis.location=old;}
+});
+
+
+test('golden quality: nine rays reject both centre and side obstructions, preserving null sky',()=>{
+  const calls=[],clear=shotQuality((x,y)=>{calls.push([x,y]);return x===0&&y===0?{dist:6}:null;});
+  assert.equal(clear.pass,true);assert.equal(calls.length,9);assert.equal(new Set(calls.map(JSON.stringify)).size,9);assert.equal(clear.minHitDist,6);
+  assert.equal(shotQuality((x,y)=>({dist:x===0&&y===0?5:20})).blocked,true);
+  const side=shotQuality((x,y)=>({dist:x===-1/3&&y===-1/3?2:20}),'bike');assert.equal(side.centerHitDist,20);assert.equal(side.minHitDist,2);assert.equal(side.pass,false);
+  assert.equal(shotQuality(()=>({dist:3}),'high').pass,true);assert.equal(shotQuality(()=>({dist:6}),'bike').pass,true);
+  assert.equal(shotQuality(()=>{throw Error('ray unavailable');}).pass,false);
+});
+
+
+test('golden phone: render overrides leave PC defaults intact and corner pixels detect overlays',()=>{
+  const pc=makePlan(json,parseArgs(['--render','pc','--plan'])),phone=makePlan(json,parseArgs(['--render','phone','--plan']));
+  assert.equal(pc.data.scenes[0].cameras.walk.fov,62);assert.equal(phone.data.scenes[0].cameras.walk.fov,90);
+  assert.equal(phone.shots[0].cameraOverride.yaw,2.9823);assert.equal(pc.shots[0].cameraOverride,null);
+  assert.equal(cornerDifference(tinyPng().png,tinyPng().png).diffPixels,0);
+  assert.equal(cornerDifference(tinyPng().png,tinyPng(4,0,true).png).diffPixels,1);
+});
+
+
+test('golden ablations: wetness and date change effective conditions on sensitive scenes',()=>{
+  const plans=ablationPlan();assert.equal(plans.length,6);
+  assert.deepEqual(plans.find(p=>p.action==='wetness'),{lever:'wetness pin',scene:'C5',cond:'variant',action:'wetness',from:.6,to:0});
+  assert.equal(plans.find(p=>p.action==='date').to,'2026-12-15');assert.equal(plans.find(p=>p.action==='date').scene,'C7');
+  assert.equal(plans.find(p=>p.lever==='boot seed').action,null);
+});
+
+
+test('golden signs: idle atlas slots reset independently of visit history; pending jobs stay intact',()=>{
+  const ready={array:new Float32Array([1,1]),needsUpdate:false},a={stats:{pending:1},lru:{owner:new Int32Array([3,2]),slot:new Int32Array([-1,-1,1,0]),used:new Float64Array([7,8]),version:new Uint32Array([1,2]),clock:8},mesh:{count:2,geometry:{getAttribute:()=>ready}},residency:{x:1,z:2}};
+  assert.equal(resetSignSlots(a),false);assert.equal(a.mesh.count,2);a.stats.pending=0;
+  assert.equal(resetSignSlots(a),true);assert.deepEqual([...a.lru.owner],[-1,-1]);assert.deepEqual([...a.lru.slot],[-1,-1,-1,-1]);assert.equal(a.mesh.count,0);assert.deepEqual([...ready.array],[0,0]);assert.ok(Number.isNaN(a.residency.x));
+});
+
+
+test('golden hook: activity Date clock stays canonical while scheduling time advances, then restores',()=>{
+  const location=globalThis.location,clock=globalThis.__goldenClock,now=Date.now;globalThis.location={hostname:'localhost',search:''};
+  let time=10000,scope=null;const scheduledNow=()=>scope??time;Date.now=scheduledNow;
+  globalThis.__goldenClock={wallNow:now,withVisual(fn){const old=scope;scope=1234;try{return fn();}finally{scope=old;}}};
+  const camera={clone(){return this;},copy(){}},h={camera,player:{group:{visible:true}},camOcclusion(){return true;},dayNight:{t:.2},world:{trees:{getDate:()=>({month:10,day:4}),setDate(){}}},weather:{update(){},force(){}},setTime(){}};
+  try{const api=install(h);assert.equal(Date.now(),1234);time=25000;assert.equal(Date.now(),1234);api.release();assert.equal(Date.now,scheduledNow);assert.equal(Date.now(),25000);}
+  finally{globalThis.location=location;globalThis.__goldenClock=clock;Date.now=now;}
 });

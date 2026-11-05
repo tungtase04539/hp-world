@@ -1,134 +1,187 @@
-# X0c — Golden scenes, deterministic capture and review gallery
+# X0cF — final repair round
 
-Run date: 2026-11-05. Supplied snapshot: `32b9893` (`base`); the container has no `noibo` ref or historical `1f397967` object. All anchors were located by name in the actual snapshot. No existing game file was edited. The only existing-file change is the append-only X0c section in `KNOWLEDGE.md`.
+Run date 2026-11-05. Supplied local base `b907479` is the flattened X0c snapshot (requested branch `rv/X0c`). Work started 09:30 UTC; stop-and-report deadline 11:45 UTC. The full A/B captures use commit `5815416` capture source (their recorded Git HEADs differ only by subsequent report commits). A later activity-clock correction is recorded below and must not be confused with a full recapture on that revision. All raw evidence is under `/work/evidence/x0c/`. No dependency installation, owner-code change, push, deployment or sub-agent was used.
 
-The renders are software-GL evidence of composition and reproducibility. They do not establish colour fidelity, frame rate, phone performance or owner visual approval. `gfx2` is passed through only; this package does not implement or enable the new look.
+SwiftShader captures establish composition and reproducibility only. They do not establish colour fidelity, device performance or owner approval. `gfx2` remains a URL passthrough.
 
-## Reproduction and implementation
+## Repairs and evidence
 
-The requested new-test command on the untouched snapshot failed before implementation:
+Late F1 finding: the fresh C1/main/high pair retains 71 changed pixels, bbox (184,337,14,20), max delta 18. Public scene-graph inspection identifies the shuttle players at (-7,102)/(-11,102) in `life_shuttle-opera`; `js/life.js:26,89` reads Date.now independently of the traffic/NPC gates. The hook now scopes Date.now to canonical visual time while performance.now continues streaming. The owner module is unchanged. `C1_residual.png`, `actors_residual.json`, `ray_residual.json` preserve the diagnosis. Full A/B were already in flight on the earlier hook; their result remains historical for this final correction. Targeted proof is pending.
+
+- F1: QA captures hide NPC/traffic roots, scene sprites, falling petals and the player/blob through the public scene graph; previous visibility is restored on release. Weather/tree visual time is canonical per shot; scheduling time advances for streaming. The final stable frame refreshes shadows. The idle sign allocator is reset per pose so previous camera visits cannot choose different atlas cells. No owner-file edit was needed for these controls.
+- F2: `planApply` includes stream → signFade → renderStable. A new sign install must age at least 500 virtual ms, with no pending/required sign cells, before the shot. The public atlas update runs outside the fixed visual phase. Each image records `signFade.elapsedMs` and phase evidence. `js/shopsign_atlas.js:287` remains unchanged.
+- F3: the manifest adds `hitGrid` (nine NDC-third rays) and `minHitDist`; existing centre fields and hook `list()` shape are retained. Walk/bike fails and is marked unsettled for centre <6 m or any grid ray <3 m. Hidden objects and the shader-positioned sky dome are excluded from CPU rays. Stub-pick tests cover centre/side obstructions, null sky and errors.
+- F4: C2 walk moves to the opposite pavement at (0,202), yaw 0.9; C4 walk at (-1195,348) faces east over water; C5 at (133,-452.3) is curbside beyond the near trunk; C7 bike keeps the repaired road target. All pass footprint/land/road-hint validation. Random views rejected by the grid retry deterministic nearby sidewalk poses in the same spawn region; rejected poses/grids remain in the manifest.
+- F5: hide-UI explicitly removes `#minimap`. Phone captures compare the top-right 96 CSS pixel square with a second shot that removes every other body root; any pixel difference fails. Optional per-camera `renders.phone.{fov,yaw}` overrides are recorded per image. C1 phone walk uses vertical FOV 90 and yaw 2.9823; default PC camera remains unchanged.
+- F6: independent probes change wetness 0.6→0 at C5 variant and June→December at C7, plus C3 runtime random/clock/sim probes. Zero-difference probes and boot seed are not claimed necessary. Boot geometry cannot be unseeded after construction in the same session.
+- F7: gallery metadata uses `Tier · short GPU name`, with `phần mềm (SwiftShader)` in this box and a short adapter name on host.
+- F8: final suite is compared against the isolated supplied base by test name; Pages runs separately. Final gallery checks cover 390×844 and 1280×800.
+
+The earlier run's 9/18 identical result (321 changed pixels) is historical. Its PNGs were not supplied in this container, so those nine bboxes could not be directly re-diffed. Fresh runs below are the acceptance evidence. Exploratory `poses/` retains the rejected C2 awning/bike view and C5 trunk view; neither is substituted into a final run. `ray_probe.json` records the nearby-pose search.
+
+## Test reproduction
+
+The original report recorded the original no-module failure as:
 
 ```text
 Could not find 'tests/gfx_golden_scenes.test.mjs, tests/gfx_golden_tools.test.mjs, tests/gfx_gallery.test.mjs, tests/gfx_random_views.test.mjs'
 ```
 
-The complete command is:
+That historical command cannot fail that way on this fix-round base: the four files already exist. The fresh baseline focused command passes 20/20 (`focused_base.txt`). Final focused command passes 29/29 (`focused_final.txt`), including the new fade, nine-ray, override, atlas-reset, compact-GPU and retry regressions:
+
 ```sh
 node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/gfx_golden_scenes.test.mjs tests/gfx_golden_tools.test.mjs tests/gfx_gallery.test.mjs tests/gfx_random_views.test.mjs
 ```
 
-All five requested items have implementations; their browser acceptance is partial. The final focused command passes 20/20 tests. Unit coverage includes exact owner conditions, shared spawn validation, a decoded named KTT style, the road target of each bike camera, inert/public hook behavior, the bench list shape, host/box CLI plans, all five RGB/RGBA PNG filters, pixel bounding boxes, frames-only clips, seeded 24-view stratification and gallery input/decision contracts. Tests generate tiny PNGs in memory; no binary fixture is committed.
+Baseline isolation incident: an initial copied-tree test inherited explicit Git environment and its A1 fixture created a `storage` commit in the working repository. The process was stopped; Git worktree configuration and incidental executable bits were restored without rewriting history. Baseline was rerun in an independently initialized snapshot. The final diff against `b907479` contains only allowlisted files; owner files have no net change.
 
-## Captured scenes
+## Scenes and final cameras
 
-| Scene | Place / anchor | Main | Variant |
-|---|---|---|---|
-| C1 | Quảng trường Nhà hát lớn / `opera` | 17:20 clear · 2026-10-04 | 21:00 clear · 2026-10-04 |
-| C2 | Phố Cầu Đất / `opera` / Phố Cầu Đất | 12:00 clear · 2026-10-04 | 19:30 clear · 2026-10-04 |
-| C3 | Phố quanh Chợ Sắt / `market` | 07:00 cloudy · 2026-10-04 | 07:00 drizzle · 2026-10-04 |
-| C4 | Hồ và sông Tam Bạc / `lake` / Phố Tam Bạc | 05:45 fog · 2026-10-04 | 18:15 clear · 2026-10-04 |
-| C5 | Phố Điện Biên Phủ / `museum` / Phố Điện Biên Phủ | 20:30 showers · 2026-10-04 | 10:00 cloudy · 2026-10-04 · wetness 0.6 |
-| C6 | Cảng Hoàng Diệu / `port` / Phố Hoàng Diệu | 17:40 clear · 2026-10-04 | 22:00 clear · 2026-10-04 |
-| C7 | Vườn hoa và tượng Lê Chân / `lechan` | 08:30 clear · 2026-06-10 | 08:30 clear · 2026-12-15 |
-| C8 | Khu tập thể và toàn cảnh lõi đô thị / `quanhoa` | 15:30 cloudy · 2026-10-04 | 18:00 clear · 2026-10-04 |
+| Scene | Place | Anchor / road | Main | Variant |
+| --- | --- | --- | --- | --- |
+| C1 | Quảng trường Nhà hát lớn | opera | 17:20 clear · 2026-10-04 | 21:00 clear · 2026-10-04 |
+| C2 | Phố Cầu Đất | opera / Phố Cầu Đất | 12:00 clear · 2026-10-04 | 19:30 clear · 2026-10-04 |
+| C3 | Phố quanh Chợ Sắt | market | 07:00 cloudy · 2026-10-04 | 07:00 drizzle · 2026-10-04 |
+| C4 | Hồ và sông Tam Bạc | lake / Phố Tam Bạc | 05:45 fog · 2026-10-04 | 18:15 clear · 2026-10-04 |
+| C5 | Phố Điện Biên Phủ | museum / Phố Điện Biên Phủ | 20:30 showers · 2026-10-04 | 10:00 cloudy · 2026-10-04 · wet=0.6 |
+| C6 | Cảng Hoàng Diệu | port / Phố Hoàng Diệu | 17:40 clear · 2026-10-04 | 22:00 clear · 2026-10-04 |
+| C7 | Vườn hoa và tượng Lê Chân | lechan | 08:30 clear · 2026-06-10 | 08:30 clear · 2026-12-15 |
+| C8 | Khu tập thể và toàn cảnh lõi đô thị | quanhoa | 15:30 cloudy · 2026-10-04 | 18:00 clear · 2026-10-04 |
 
-C8 selects the broad seven-storey KTT footprint near Quan Hoa (decoded centroid approximately `[-109.2125, 211.325]`, about 230 m from Opera). The identity uses `STYLE.KTT` plus an LM-relative subject hint, not a generated index. Smaller nearer KTT-tagged footprints are individual narrow houses; this block has a clear street frontage.
+World-coordinate camera poses (metres, absolute Y); yaw/pitch are radians in the JSON, FOV is degrees. Bike targets are 2.2 m above ground with 10 m setback. C8 anchors the decoded `STYLE.KTT` centroid near Quan Hoa, approximately (-109.2125,211.325), inside the 1,200 m core rule.
 
-Camera table: metres; all angles in the source are radians except vertical FOV 62 degrees. Captured rows use absolute world Y from `state.applied.camera`. These are the original run A poses, before the three repairs documented below. Bike setback is 10 horizontal metres at pitch 0.30, target 2.2 m above ground; no bike is spawned.
-
-| Scene | Anchor | Camera | Eye | Target | Composition note |
-|---|---|---|---|---|---|
+| Scene | Anchor | Camera | Eye | Target | Intent |
+| --- | --- | --- | --- | --- | --- |
 | C1 | opera | walk | -10.700, 3.600, 75.600 | -10.700, 3.600, -24.400 | Sidewalk view north toward the opera facade. |
 | C1 | opera | bike | -10.700, 7.293, 75.600 | -10.700, 4.200, 65.600 | Road follow pose across the opera square. |
 | C1 | opera | high | 30.000, 67.000, 135.000 | 6.384, 12.370, 37.828 | Opera roof and square in one oblique view. |
-| C2 | opera | walk | 22.000, 3.600, 213.000 | 79.287, 3.600, 294.965 | Sidewalk view along the tube-house street. |
+| C2 | opera | walk | 0.000, 3.600, 202.000 | 78.333, 3.600, 264.161 | Opposite sidewalk looking southeast across the street, clear of the parked-bike and market awning pocket. |
 | C2 | opera | bike | 20.271, 7.293, 213.804 | 26.000, 4.200, 222.000 | Follow the southeast road tangent past shop fronts. |
 | C2 | opera | high | 0.000, 57.000, 200.000 | 57.287, 4.939, 281.965 | Look southeast along the narrow street corridor. |
 | C3 | market | walk | -1179.800, 3.600, 150.600 | -1107.262, 3.600, 81.766 | Look along the market-side road toward the southeast. |
 | C3 | market | bike | -1175.858, 7.293, 154.458 | -1168.604, 4.200, 147.574 | Follow the road edge beside the market. |
 | C3 | market | high | -1250.000, 62.000, 100.000 | -1175.536, 7.370, 166.746 | Include the market roof and its surrounding streets. |
-| C4 | lake | walk | -1197.000, 3.600, 330.000 | -1197.000, 3.600, 430.000 | Look south along the waterside street. |
+| C4 | lake | walk | -1195.000, 3.600, 348.000 | -1095.251, 3.600, 355.074 | Face east across the water from open lakeside pavement, away from trunks and canopy. |
 | C4 | lake | bike | -1202.000, 7.293, 330.000 | -1202.000, 4.200, 340.000 | Follow the riverside road toward the lake edge. |
 | C4 | lake | high | -1240.000, 72.000, 420.000 | -1149.921, 19.939, 376.575 | Look east across the riverbank toward the lake. |
-| C5 | museum | walk | 130.000, 3.600, -450.000 | 229.994, 3.600, -448.920 | Look east along the old shophouse facades. |
+| C5 | museum | walk | 133.000, 3.600, -452.300 | 232.957, 3.600, -455.220 | Curbside pavement beyond the near trunk, three metres from the glass frontage, looking east. |
 | C5 | museum | bike | 130.001, 7.293, -457.108 | 140.000, 4.200, -457.000 | Follow the straight road to show rain and paving. |
 | C5 | museum | high | 60.000, 62.000, -520.000 | 146.742, 7.370, -470.243 | Look obliquely along the street beside the museum. |
-| C6 | port | walk | 680.000, 3.600, -888.000 | 778.735, 3.600, -903.853 | Follow the port approach eastward. |
+| C6 | port | walk | 680.000, 3.600, -892.000 | 778.735, 3.600, -907.853 | Northern sidewalk looking east along the port approach. |
 | C6 | port | bike | 680.126, 7.293, -883.415 | 690.000, 4.200, -885.000 | Follow the road toward the port anchor. |
 | C6 | port | high | 950.000, 77.000, -850.000 | 1022.538, 32.343, -918.834 | Look northeast toward the approved port location. |
 | C7 | lechan | walk | -235.000, 3.600, 130.000 | -235.000, 3.600, 230.000 | Face the statue across the garden from its north edge. |
-| C7 | lechan | bike | -234.998, 7.293, 120.792 | -225.000, 4.200, 121.000 | Follow the garden street with the statue on the right. |
+| C7 | lechan | bike | -237.998, 7.293, 120.792 | -228.000, 4.200, 121.000 | Road follow pose west of the near tree canopy. |
 | C7 | lechan | high | -275.000, 57.000, 65.000 | -236.058, 2.370, 157.106 | Include the statue and the surrounding central garden. |
 | C8 | quanhoa | walk | -112.000, 3.600, 190.000 | -97.056, 3.600, 288.877 | Face the nearest visible multi-storey KTT block to Quan Hoa. |
 | C8 | quanhoa | bike | -119.735, 7.293, 180.712 | -110.000, 4.200, 183.000 | Follow the street in front of the collective block. |
 | C8 | quanhoa | high | -110.000, 302.000, 183.000 | -13.644, 287.908, 209.750 | Look east from 300 m to include core, CITYX ring and horizon. |
 
-## Browser runs and settle gate
+## Browser runs
 
-The sole reference-harness smoke passed: entered the game, 0 page errors, 0 console errors, 0 same-origin JS/GLB failures. HP ready 125.075 s; world ready 125.323 s; entry 228.741 s; complete smoke 352.3 s. Evidence: `shots/x0c-base-smoke/summary.json` and its two game PNGs.
+Reference harness smoke: pass=True; ready=197.832 s, entry=281.706 s, total=459.8 s; page/console errors=0/0. Evidence: `shots/x0cf-base-smoke/summary.json`. This was the only reference-harness invocation.
 
-| Run | Images | Enter / ready (s) | Total (s) | Mean / median s per shot | Settle pass | Settle frames min–max | Settle wall ms min–max |
-|---|---:|---|---:|---|---|---|---|
-| A | 48 | 324.517 / 413.123 | 3193.755 | 57.926 / 57.368 | 48/48 | 6–7 | 9639–81560 |
-| B | 21 | 164.086 / 202.815 | 1320.954 | 40.215 / 39.516 | 21/21 | 6–6 | 15321–33588 |
-| C | 16 | 91.199 / 122.353 | 1302.873 | 37.092 / 28.230 | 14/16 | 6–29 | 6807–90014 |
+| Run | Images | Phase | Entry s | Ready s | Total s | Mean / median s/shot | Settled | Frames | Settle ms | Lite fallback |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A | 48/48 | complete | 409.198 | 513.173 | 3115.654 | 54.211 / 54.156 | 48/48 | 6.0–8.0 | 7440.0–77662.0 | 160 |
+| B | 21/21 | complete | 185.893 | 243.412 | 1883.997 | 63.174 / 55.368 | 21/21 | 6.0–8.0 | 18440.0–50809.0 | 178 |
+| C | 16/16 | complete | 104.332 | 134.532 | 631.571 | 28.229 / 27.500 | 14/16 | 6.0–7.0 | 7671.0–20783.0 | 0 |
 
-Seconds per shot are a scheduling measurement in this CPU box, not a rendering-performance claim. A is 48 PC images; B is 18 shared PC images plus the first three sampled views. C uses the authorised maximum reduction: C1–C4, walk/high, 16 phone images, plus the 12-frame 320×180 C4/main/high clip. The first three A shots averaged 85.888 s/shot: the recorded A+B+C projection was 188.138 minutes. Reducing C to 24 images still projected about 153.783 minutes, so C was further reduced to 16. A and B were not shortened.
+Run A first-three mean: 93.44733333333333 s/shot; recorded full-set projection: 207.88095 min. These are box scheduling times, not graphics-performance measurements. A stays 48 images, B stays 18 paired images plus three random views. C uses the fix-round requested reduced set C1–C4 walk/high (16 images) plus a 12-frame 320×180 clip. One browser boot per invocation; one Chromium at a time.
 
-Every invocation boots once. Development attempts are retained separately as `runA_attempt1` through `runA_attempt4`; none is mixed into the accepted A run. They exposed (1) the hidden player in the base ray helper, (2) MSAA still enabled on the PC scene target, (3) a frozen scheduling clock blocking CITYX retirement, and (4) cold rider textures changing memory counts. C3 bike was moved onto the road centre after adding a stricter target check. The retained QA fixes do not edit their product owners.
+A failures: `[]`. Page errors: 0; remaining 404s: `["assets/n2s/N1_body_male.glb"]`.
 
-Preparation warms assets, NPC/rider models, the rain roof mask, CITYX and horizon without drawing the whole world on every loader tick. Settle then requires at least six actual `rendered` events, three unchanged renderer-info samples and empty streaming/transition queues, with a 90 s wall deadline. No timeout is converted to a pass. The sample arrays are retained. PC draw/triangle counts describe the final composer pass, not total scene draw work.
+B failures: `[]`. Page errors: 0; remaining 404s: `["assets/n2s/N1_body_male.glb"]`.
 
-| Run | Failures | Page errors | Asset fallback count | Remaining 404s |
-|---|---|---:|---:|---|
-| A | [{"file": "C4_main_walk.png", "warnings": ["center blocked"]}, {"file": "C4_variant_walk.png", "warnings": ["center blocked"]}, {"file": "C7_main_bike.png", "warnings": ["center blocked"]}, {"file": "C7_variant_bike.png", "warnings": ["center blocked"]}] | 0 | 158 | assets/n2s/N1_body_male.glb |
-| B | [{"file": "R02_main_walk.png", "warnings": ["center blocked"]}] | 0 | 161 | assets/n2s/N1_body_male.glb |
-| C | [{"file": "C2_main_walk.png", "warnings": ["not settled"]}, {"file": "C3_main_walk.png", "warnings": ["not settled"]}] | 0 | 0 | none |
+C failures: `[{"file": "C4_main_walk.png", "warnings": ["view blocked", "not settled"]}, {"file": "C4_variant_walk.png", "warnings": ["view blocked", "not settled"]}]`. Page errors: 0; remaining 404s: `[]`.
 
-Box-only fallback serves a lite asset only when the full path is absent and the identical lite-relative path exists. Counts/examples and every other 404 are recorded in each manifest. Host capture never substitutes assets. Each manifest also records tier, renderer identity, viewport/DPR, flags, tree HEAD and source hashes. A was captured while later gallery/tests and nonvisual API/report refinements were being completed; use its recorded source hashes instead of assuming that every run was made at the final documentation HEAD.
+Asset fallback applies only in box mode, only when the full relative path is absent and the same lite path exists. Raw adapter/tier/profile, tree HEAD, source hashes, dirty files, applied state, queues, samples and warnings are retained in manifests.
 
-## Determinism and controls
+## Determinism comparison
 
-| Shared image | Different pixels | Maximum channel delta | Bounding box |
-|---|---:|---:|---|
+| Image | Different pixels | Maximum delta | BBox |
+| --- | --- | --- | --- |
 | C1_main_walk.png | 0 | 0 | null |
 | C1_main_bike.png | 0 | 0 | null |
-| C1_main_high.png | 142 | 61 | {"x": 170, "y": 334, "width": 20, "height": 21} |
+| C1_main_high.png | 71 | 18 | {"x": 184, "y": 337, "width": 14, "height": 20} |
 | C1_variant_walk.png | 0 | 0 | null |
 | C1_variant_bike.png | 0 | 0 | null |
-| C1_variant_high.png | 12 | 105 | {"x": 171, "y": 244, "width": 440, "height": 105} |
-| C3_main_walk.png | 154 | 227 | {"x": 536, "y": 180, "width": 16, "height": 16} |
-| C3_main_bike.png | 3 | 34 | {"x": 493, "y": 93, "width": 1, "height": 3} |
-| C3_main_high.png | 1 | 6 | {"x": 145, "y": 135, "width": 1, "height": 1} |
+| C1_variant_high.png | 0 | 0 | null |
+| C3_main_walk.png | 0 | 0 | null |
+| C3_main_bike.png | 0 | 0 | null |
+| C3_main_high.png | 0 | 0 | null |
 | C3_variant_walk.png | 0 | 0 | null |
-| C3_variant_bike.png | 3 | 15 | {"x": 493, "y": 93, "width": 1, "height": 3} |
-| C3_variant_high.png | 1 | 2 | {"x": 145, "y": 135, "width": 1, "height": 1} |
+| C3_variant_bike.png | 0 | 0 | null |
+| C3_variant_high.png | 0 | 0 | null |
 | C5_main_walk.png | 0 | 0 | null |
 | C5_main_bike.png | 0 | 0 | null |
 | C5_main_high.png | 0 | 0 | null |
-| C5_variant_walk.png | 4 | 7 | {"x": 337, "y": 167, "width": 1, "height": 4} |
+| C5_variant_walk.png | 0 | 0 | null |
 | C5_variant_bike.png | 0 | 0 | null |
-| C5_variant_high.png | 1 | 3 | {"x": 279, "y": 114, "width": 1, "height": 1} |
+| C5_variant_high.png | 0 | 0 | null |
 
-Shared-image comparison: **9/18 identical; 9 differ; 321 changed pixels in total**. Compare decoded RGBA, without masks, crops or tolerances. Raw result: `runs_det/before-pc/compare.json`.
+Fresh comparison: **17/18 identical**. No masks, tolerances or pixel exclusions are used. `golden.mjs --compare runs/before-pc runs_det/before-pc` writes `runs_det/before-pc/compare.json`. Acceptance requires exactly 18/18, all with `diffPixels: 0`.
 
-The scheduling clock advances 1/30 s per animation frame; tree and weather rendering use a canonical scene/condition/camera phase. Holding the whole clock early was rejected because CITYX `pump()` waits for retiring cells (`js/cityx_loader.js:137`), whose fade needs positive dt (`js/cityx_handoff.js:61`). Tree sway reads `performance.now()` at `js/trees.js:2813`; rain/wet-surface time is assigned in `js/weatherfx.js:135`. Cloud drift is already frozen by automation/timefreeze. The existing QA `perfstatic` path keeps accumulated world time static (`js/main.js:83`, `js/main.js:1149`). The required traffic/NPC gate is restored by release.
+Historical sources inspected read-only: `js/npc4.js:66,409,850` (actor roots/poses), `js/traffic.js:205,256` (traffic batches/shadows), `js/main.js:426,1226,1239` (player blob and frame updates), `js/trees.js:2813` (sway), `js/weatherfx.js:135,142` (wet-surface/rain time), `js/daynight.js:598` (cloud phase), `js/shopsign_atlas.js:287` (sign birth/fade) and its allocator. Automation/timefreeze already stop cloud drift; no GPU timer is used as a visual acceptance metric.
 
-Wetness/date are condition controls: C5 after-rain must report uniform 0.6 after the original weather update; C7 must select June/December explicitly. C3 uses the boot date and has no wetness pin, so removing those at C3 is a no-op control, not evidence that they are unnecessary for C5/C7. Seeded boot construction cannot be unseeded inside the same session.
+Late F1 correction: the fresh C1 main high pair differs by 71 pixels, maximum delta 18, bbox x=184,y=337,w=14,h=20. Read-only scene inspection identifies `life_shuttle-opera` at (-7,102) and (-11,102); `js/life.js:26` reads Date.now and line 89 animates the players. The hook now binds that clock to the canonical visual phase with reversible restoration. Its regression test passes. The full A/B captures were already in progress with the prior hook; targeted verification is recorded separately and does not replace a full final-tree recapture. Evidence: `actors_residual.json`, `ray_residual.json`, `C1_residual.png`.
 
-| In-session C3/main/walk probe | Different pixels | Bounding box |
-|---|---:|---|
-| sim-pause | 0 | null |
-| wetness | 0 | null |
-| date | 0 | null |
-| clock | 8899 | {"x": 43, "y": 112, "width": 522, "height": 107} |
+Targeted post-correction C1/main/high pair: {"source": "3728ca6", "shots": 2, "error": null, "compare": {"identical": true, "diffPixels": 0, "maxDelta": 0, "bbox": null}}. The two shots share the same canonical visual phase while scheduling time advances by different amounts; they are separate diagnostic evidence, not replacements in A/B.
 
-## Gate C sample
+## Lever ablations
 
-Seed `20261105`; 24 deterministic samples, eight nearest-spawn regions × day/night/rain. Every eye passes the shared checker, with yaw along the nearest road ±30 degrees. Full data: `random_views.json`; B uses only `random_first3.json`.
+| Lever | Scene/condition | Result | Different pixels | BBox |
+| --- | --- | --- | --- | --- |
+| seeded random | C3/main | removed/not proven | 0 | null |
+| virtual clock | C3/main | needed (12731 px differ without it) | 12731 | {"x": 0, "y": 113, "width": 640, "height": 106} |
+| sim pause | C3/main | removed/not proven | 0 | null |
+| wetness pin | C5/variant | needed (92042 px differ without it) | 92042 | {"x": 0, "y": 181, "width": 640, "height": 179} |
+| date | C7/main | removed/not proven | 0 | null |
+| boot seed | C3/main | removed/not proven | None | null |
 
-| View | Zone | Condition | Anchor + offset (x,z) | Yaw |
-|---|---|---|---|---|
+Date is retained only to select the required scene condition; no necessity claim remains. The C7 probe changes getDate() from June 10 (bloom shares 0.80/0.78) to December 15 (0.02/0.02), but this camera produces zero changed pixels. Runtime random and sim-pause also remain unproven in isolation; the boot seed is a specified construction input with no causal claim.
+
+## Camera, night-sign and phone gates
+
+| Render | Image | Centre m | Grid min m | Sign age ms | Corner diff px | Pass |
+| --- | --- | --- | --- | --- | --- | --- |
+| pc | C1_main_walk.png | 51 | 8 | 1866.666666666395 | - | True |
+| pc | C1_main_bike.png | 17 | 11 | 1833.3333333330665 | - | True |
+| pc | C1_variant_walk.png | 51 | 8 | 1833.3333333330665 | - | True |
+| pc | C1_variant_bike.png | 17 | 11 | 1833.3333333330665 | - | True |
+| pc | C2_main_walk.png | 123 | 7 | 1833.3333333330665 | - | True |
+| pc | C2_main_bike.png | 17 | 11 | 1833.333333333867 | - | True |
+| pc | C2_variant_walk.png | 123 | 7 | 1833.333333333867 | - | True |
+| pc | C2_variant_bike.png | 17 | 11 | 1833.333333333867 | - | True |
+| pc | C4_main_walk.png | 124 | 7 | 2266.6666666673264 | - | True |
+| pc | C4_main_bike.png | 6 | 5 | 1900.000000000553 | - | True |
+| pc | C4_variant_walk.png | 124 | 7 | 1966.666666665522 | - | True |
+| pc | C4_variant_bike.png | 6 | 5 | 2033.3333333321498 | - | True |
+| pc | C5_main_walk.png | 1393 | 7 | 1899.999999998894 | - | True |
+| pc | C5_main_bike.png | 17 | 11 | 1833.3333333322662 | - | True |
+| pc | C5_variant_walk.png | 1393 | 7 | 1833.3333333322662 | - | True |
+| pc | C5_variant_bike.png | 17 | 11 | 1833.3333333322662 | - | True |
+| pc | C7_main_walk.png | 34 | 8 | 1833.3333333322662 | - | True |
+| pc | C7_main_bike.png | 17 | 7 | 1833.3333333322662 | - | True |
+| pc | C7_variant_walk.png | 34 | 8 | 1833.3333333322662 | - | True |
+| pc | C7_variant_bike.png | 17 | 7 | 1833.3333333322662 | - | True |
+| phone | C1_main_walk.png | 52 | 5 | 1866.666666666395 | 0 | True |
+| phone | C1_variant_walk.png | 52 | 5 | 1833.3333333330665 | 0 | True |
+| phone | C2_main_walk.png | 123 | 7 | 1833.3333333330665 | 0 | True |
+| phone | C2_variant_walk.png | 123 | 7 | 1833.333333333867 | 0 | True |
+| phone | C4_main_walk.png | 224 | 2 | 1833.333333333867 | 0 | False |
+| phone | C4_variant_walk.png | 224 | 2 | 1833.3333333322662 | 0 | False |
+
+C2 19:30 in-session B sign proof: `{"elapsedMs": 1833.3333333354676, "ready": true, "drawn": 2791}`; image at `runs_det/before-pc/night-proof/C2_variant_walk.png`. C5 night proof is the main-condition B image.
+
+Phone clip: [{"directory": "clips/C4_main_high", "frames": 12, "mp4": null}].
+
+Late phone-only C4 repair: the first reduced 16-image run has two correctly rejected walk images: trees_catcut9 at 2 m in the upper-left grid ray. A candidate phone yaw of 1.1 radians was tested but reverted because both separate repair shots still hit a tree at 1 m. Separate repair session: {"phase": "complete", "images": [{"file": "C4_main_walk.png", "pass": false, "centre": 60, "min": 1, "corner": {"diffPixels": 0, "pass": true, "width": 96, "height": 96}}, {"file": "C4_variant_walk.png", "pass": false, "centre": 60, "min": 1, "corner": {"diffPixels": 0, "pass": true, "width": 96, "height": 96}}], "failures": [{"file": "C4_main_walk.png", "warnings": ["view blocked", "not settled"]}, {"file": "C4_variant_walk.png", "warnings": ["view blocked", "not settled"]}]}. The original failures remain intact; this is not a new complete 16-image acceptance run. The four focused test files pass 29/29 after the override.
+
+## Gate C sampler
+
+| View | Zone | Condition | LM + offset x,z | Yaw |
+| --- | --- | --- | --- | --- |
 | R01 | opera | day | opera + (-170.647, -107.823) | -1.834056 |
 | R02 | opera | night | thcsnq + (0.189, 216.004) | -1.615794 |
 | R03 | opera | rain | opera + (110.846, 109.430) | 1.748286 |
@@ -154,70 +207,60 @@ Seed `20261105`; 24 deterministic samples, eight nearest-spawn regions × day/ni
 | R23 | nhatho | night | nhnn + (-345.317, 280.026) | -2.087835 |
 | R24 | nhatho | rain | cathedral + (-43.080, -130.629) | -2.612834 |
 
-## Review gallery
+R01: retries rejected=0, centre=45, min=3, pass=True; final pose and every rejected grid are in the B manifest.
 
-Output: `gallery/index.html`, relative render files and `verdict.template.json`. The three columns are “Trước | Mới · PC | Mới · Điện thoại”. B supplies the deliberately partial PC column; C supplies the reduced phone column. Missing slots remain explicit placeholders. The eight cards retain per-scene decisions/notes, guarded storage access and selectable/copyable JSON. The page makes no external request and does not publish or send a decision.
+R02: retries rejected=4, centre=1967, min=3, pass=True; final pose and every rejected grid are in the B manifest.
 
-Gallery size: **23,316,402 bytes / 84 files**; JPEG conversion used: False. Warnings: [].
+R03: retries rejected=0, centre=98, min=6, pass=True; final pose and every rejected grid are in the B manifest.
 
-- 390×844: initial scrollWidth 390, expanded scrollWidth 390; broken images 0/0; console/page errors 0; outside requests 0; screenshot 3,081,297 bytes. Decision/copy/storage-disabled checks retained in `gallery_browser.json`.
+## Gallery
 
-- 1280×800: initial scrollWidth 1280, expanded scrollWidth 1280; broken images 0/0; console/page errors 0; outside requests 0; screenshot 2,326,061 bytes. Decision/copy/storage-disabled checks retained in `gallery_browser.json`.
+Build: 23259576 bytes / 84 files; JPEG=False; warnings=[]. Source columns: A before, B partial PC, C reduced phone; missing slots remain placeholders. The builder rechecks every PNG SHA-256. Limits remain 60 MB / 250 files.
 
-Screenshots: `gallery_390.png`, `gallery_1280.png` (full page, each capped at 8 MB). Cards expand independently; all expanded cards are checked for overflow as well. The host JPEG export keeps one file per slot, max 1280 px long edge; full source PNGs stay in the capture runs. Publishing warnings are 60 MB / 250 files.
+| Viewport | Initial width | Expanded width | Broken images | Errors | Foreign requests | Screenshot bytes | Pass |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 390×844 | 390 | 390 | 0 | 0 | 0 | 2452989 | True |
+| 1280×800 | 1280 | 1280 | 0 | 0 | 0 | 2225347 | True |
 
-## Regression gates
+Screenshots: `gallery_390.png`, `gallery_1280.png` (full page, ≤8 MB each). `gallery_browser.json` contains viewport/image checks and synthetic verdict-copy checks; these are not owner decisions.
 
-Base whole suite: 1,496 tests; 1,464 pass, 20 fail, 12 skip. Base Pages: 31 tests; 27 pass, 1 fail, 3 skip. Logs were started on the untouched supplied snapshot. All named failures below are compared by name, not only counts.
+## Final regression comparison
 
-New final whole-suite failures: []
+Whole-suite totals (latest logs): {"base": {"tests": 1516, "pass": 1485, "fail": 19, "skipped": 12}, "final": {"tests": 1525, "pass": 1494, "fail": 19, "skipped": 12}}.
 
-Inherited whole-suite failures:
+Final whole suite complete: True. Named new failures: `[]`. Pages named new failures: `[]`. Logs: `tests_base.txt`, `tests_final.txt`, `pages_base.txt`, `pages_final.txt`.
 
+Inherited final failures (by test name):
+
+- 20 L3 middlegame searches: slice p95 <=8ms and max <=16ms
 - first page code transfer delta stays under 10 KiB and art references have provenance
-
 - full/N1_Nam: design, bytes, masks, normals, size, deterministic export and 5 animation times
-
 - full/N1_Nu: design, bytes, masks, normals, size, deterministic export and 5 animation times
-
 - lite/N1_Nam: design, bytes, masks, normals, size, deterministic export and 5 animation times
-
 - lite/N1_Nu: design, bytes, masks, normals, size, deterministic export and 5 animation times
-
 - rendered guest reminder waits for its trigger and respects snooze
-
 - resize uses premultiplied alpha and dilation does not grow cutout coverage
-
 - rollback SQL on PostgreSQL preserves unrelated JSONB and permits app-role cleanup twice
-
 - save reminder waits behind cinematic and dismisses normally after ride without intercept deadlock
-
 - tests/a12_n2_split.test.mjs
-
 - tests/a13_2d.test.mjs
-
 - tests/a16a_facade.test.mjs
-
 - tests/a4_cde_art.test.mjs
-
 - tests/act1_chess_look.test.mjs
-
 - tests/j5_fidelity.test.mjs
-
 - tests/ld_queue_frontage.test.mjs
-
 - tests/ld_queue_server.test.mjs
-
 - tests/ui3_brand.test.mjs
 
-Pages new failures: []
-Pages inherited failure: ["deploy_pages: giữ cổng cấm phát hành; khi được phép kiểm đăng nhập thì thoát 2, không lộ tài khoản"]. The new shipped hook imports only shipped `js/` modules; the Pages test was also run separately because it is outside the root glob.
+The candidate C4 phone yaw was reverted at the deadline because both separate repair shots failed the grid (minimum 1 m). The final capture source therefore matches the completed whole-suite verification.
 
-Water result: byte-identical to base. `tools/diag.mjs` was not run in the box, as instructed. No package was installed, no binary or dependency was committed, no forbidden owner file was edited, and nothing was pushed or deployed.
+Pages inherited failure: `deploy_pages: giữ cổng cấm phát hành; khi được phép kiểm đăng nhập thì thoát 2, không lộ tài khoản`. No dependency packages are installed; missing asset/history/package failures are recorded, not bypassed.
+
+`node tools/waterbfs.mjs` output byte-identical to base: True. `tools/diag.mjs` was not run in the box.
 
 ## Host handoff (XH0a)
 
-Run in the checkout with the intended GFX flag implementation and complete assets. The host launcher lazily acquires the existing GPU lock. All four environment/profile plan combinations were exercised without launching a browser. The actual GPU, optional sharp conversion and ffmpeg encoding remain host execution checks.
+Plan mode has been exercised for host PC/phone; the host path is lazy and never imports the host launcher in box tests. Run with complete assets and the intended graphics flag implementation:
 
 ```sh
 node tools/qa/gpulock.mjs run --gpu dgpu -- node tools/qa/gfx/golden.mjs --env host --tree . --port 18270 --render pc --label before --flags gfx2=0 --out golden-round1
@@ -226,92 +269,12 @@ node tools/qa/gpulock.mjs run --gpu igpu -- node tools/qa/gfx/golden.mjs --env h
 node tools/qa/gfx/gallery.mjs --before golden-round1/before-pc/manifest.json --pc golden-round1/new-pc/manifest.json --phone golden-round1/new-phone/manifest.json --round 1 --out golden-gallery --jpeg 85
 ```
 
-The PC clip uses 10 s × 30 fps and encodes H.264/yuv420p when ffmpeg is on PATH; otherwise its frames-only manifest has `mp4: null`. For all scene/condition orbits, extend `--clips` with each `C1`–`C8` main/variant selection. Host ports 18240–18259 are never used.
+Host clips use 10 s ×30 fps; ffmpeg produces H.264/yuv420p when present, otherwise frames remain with `mp4:null`. Sharp is optional and only used when resolvable. Real GPU, optional encoding and phone LAN checks remain host work.
 
 ## Self-critique and still open
 
-- C1 provides a broad square/facade composition; foreground paving occupies much of the walk image. It is a useful consistent overview, not a facade-detail shot.
+C1's PC walk gives a broad square/facade view; its portrait variant intentionally has a wider FOV and keeps the full facade, with substantial empty road foreground. C2's phone view still shows parked bikes at the right edge, but the near black obstruction has been reduced and the grid passes. C3 gives market context along the street rather than a tight building portrait. C4's fog frame still has a side trunk/lamp but the water is central and canopy no longer fills the upper 40%. C5 now has a clear street centre and no near trunk, but its bright glass frontage still occupies a substantial right edge; that composition remains less balanced than the open street views. C6's approved port-road anchor is a distant approach, so port detail is weak. C8's 300 m aerial emphasizes the urban extent rather than facade detail. QA actor/label removal makes these composition references intentionally quieter than gameplay.
 
-- C3 walks along the market-side river street; the market is contextual rather than centred. The bike target is now on the actual road centre.
+The current open gates are listed in the status below; host colour/performance and owner approval are not claimed by this box task.
 
-- C6 respects the approved LM.port/Hoang Dieu location. The base procedural port anchor is elsewhere, so port-specific silhouettes may be weak; this package cannot repair the owner world file.
-
-- C8 walk deliberately shows the near collective frontage; upper floors may be cropped at eye height. Its 300 m view is for core/ring/horizon composition, not facade detail.
-
-- Software-GL colour, phone frame rate, real-device LAN behavior and actual GPU host captures remain outside this foundation proof. No owner verdict is invented.
-
-- C2 walk includes foreground parked vehicles; C5 rain walks have narrow visibility with nearby facade edges. C7 bike clears the immediate canopy after its repair but the statue itself is weakly framed. C8 aerial shows the horizon and distant city; no colour judgement is made.
-
-## Final diagnostics and limits
-
-The frozen raw A/B/C manifests and PNG hashes have not been rewritten or replaced. All 85 stills are nonblank; the failures are centre-ray clearance (four A, one random B) and settling (two C). B's 18 golden images all pass their individual capture gates, but fail the paired pixel-identity gate. `gfx2=1` is still a passthrough with no new look implemented.
-
-### Camera repairs after A
-
-The final JSON repairs C4 walk, C6 walk and C7 bike. The table below uses absolute Y from separate diagnostic captures. The C-session diagnostics used tier 1 at **640×360**, not the portrait phone acceptance viewport. Full A was not recaptured. The gallery marks a changed camera pose rather than implying an exact comparison.
-
-| Pose | Final eye | Final target | Main / variant settle | Main / variant centre hit |
-|---|---|---|---|---|
-| C4 walk | -1209.000, 3.600, 333.000 | -1209.000, 3.600, 433.000 | True / True | 10 m / 10 m |
-| C6 walk | 680.000, 3.600, -892.000 | 778.735, 3.600, -907.853 | True / True | 10 m / 10 m |
-| C7 bike | -237.998, 7.293, 120.792 | -228.000, 4.200, 121.000 | False / False | 10 m / 10 m |
-
-C4 moved to the west sidewalk at (-1209,333), clear of the near tree. An earlier B-session candidate at (-1200,333) cleared the ray but lay inside the road, so it was rejected. C6 moved north to (680,-892), about 1.287 m beyond the carriageway edge; its original pose was inside the road despite passing the general spawn checker. C7 bike moved its target 3 m west; a B-session PC probe passed settling and the centre ray, while the two later tier-1 checks passed the ray but timed out. These partial checks do not count as complete camera acceptance.
-
-### Residual pixel sources and actual control evidence
-
-- C1 main high: the diagnostic projects NPC `truc_so` at approximately (185.21,342.87), inside the 142-pixel residual region. The candidate is the far atlas / LOD transition at `js/npc4.js:722`, `js/npc4.js:815`, `js/npc4.js:831`; meshWeight was zero. This locates a plausible actor source, not a completed one-lever causal proof.
-
-- C3 main walk: the 154-pixel circular region overlaps the leaked HUD location; the scene ray saw sky and then the market mesh. `css/lean-hud.css:25`, `:37`, `:44`, `:186` explicitly restore descendant visibility. The reference launcher hides the HUD roots before its body-child rule; the initial runner omitted that step. Commit `4805820` fixes it. The fresh phone probe records `visibleHUD: []` on every checked pose. Original A/B/C stills retain the leak; they are not canvas-only acceptance evidence.
-
-- The other residuals are small (1–12 pixels, see the full table). Their exact sources are not proven. No owner file was edited, no tolerance or mask was added to comparison.
-
-- In-session C3 controls: visual clock removal changes 8,899 pixels; sim gate removal changes 0 while perfstatic/clock remain active. C3 wetness/date removal changes 0 because this condition has neither a wetness pin nor a nondefault date. They are no-op controls. The mandatory sim gate and condition controls are retained; their isolated visual necessity across other scenes is not proved. Boot RNG and perfstatic did not receive independent boot ablations.
-
-### Numeric-clock probe and shop-sign queue
-
-`freeze_probe/results.json` holds a separate phone session after the HUD fix. Freezing numeric time after streaming does not solve every settle: C2 repeats settle in 17/6 frames (56.213/14.820 s), C3 first repeat times out after 90.057 s/30 frames, and the second settles in 6 frames/8.153 s. Each pair is pixel-identical within that session. These are not A/B comparisons. No broad numeric-clock freeze from this experiment was retained.
-
-The recorded instanced mesh changes identify `real_shop_signs_streamed`: `js/shopsign_atlas.js:289` adds instances, `:321` reports pending/resident/required, `:332` pumps on update, and `:364` exposes the API through `world.shopSignAtlas` (`js/world.js:18271`). The final QA hook warms that API without rendering the whole world, and adds pending plus missing required signs to its queue gate. A unit test verifies that stable render counters cannot bypass either kind of pending work; its injected asset controller keeps the test independent of browser workers or asset loading.
-
-Targeted final hook probe: phase `complete`, boot 201.906 s, ready 235.669 s, total 461.009 s; 2 images, failures `[]`.
-
-- C2_main_walk.png: settle True, 7 frames, 46724 ms, centre 14 m, shop queue 0, blank-check std 65.4.
-
-- C3_main_walk.png: settle True, 6 frames, 19454 ms, centre 10 m, shop queue 0, blank-check std 70.6.
-
-- Corrected clip: 12 frames, orbit height 45 m, mp4 `None`; frames under `shop_probe/new-phone/clips/C4_main_high`.
-
-Original C clip: 12 PNGs at 320×180, mp4 null. Inspection exposed a units collision: the old box request used `height:180` for viewport pixels and overrode the 45 m orbit height. `fea16cc` separates `viewport` from orbit parameters; the regression checks both dimensions and orbit height. Raw original frames at 180 m are retained, not relabelled as corrected.
-
-### Regression provenance
-
-The final root sweep was started before the last shop-sign queue test was added; it contains 19 X0c tests. The final focused sweep contains 20 passing tests and covers the final queue/clip changes. Pages was separately rerun on the final shipped hook. A further complete root sweep on that exact last code revision is still open; the name comparison below is for the completed recorded sweep, not an assertion that this extra sweep happened.
-
-- `tests_base.txt`: tests=1496, pass=1464, fail=20, skipped=12, duration_ms=652917.804721.
-
-- `tests_final.txt`: tests=1515, pass=1485, fail=18, skipped=12, duration_ms=479465.344291.
-
-- `pages_base.txt`: tests=31, pass=27, fail=1, skipped=3, duration_ms=32563.986971.
-
-- `pages_final.txt`: tests=31, pass=27, fail=1, skipped=3, duration_ms=31685.616714.
-
-- `tests_focused_final.txt`: tests=20, pass=20, fail=0, skipped=0, duration_ms=7062.837498.
-
-Gallery test verdicts in `gallery_browser.json` are synthetic UI checks, not owner approvals; the published template remains null for all scenes. Full-page screenshots are [390 px](/work/evidence/x0c/gallery_390.png) and [1280 px](/work/evidence/x0c/gallery_1280.png). The static page is [gallery/index.html](/work/evidence/x0c/gallery/index.html). It has not been published.
-
-### Still open before GO
-
-1. Re-run full A and all 18 paired B golden images with the same final code, corrected HUD/cameras and shop-sign warmup. Require 18/18 pixel-identical; remaining actor/overlay/single-pixel sources need controlled proof.
-
-2. Re-run repaired camera conditions and the reduced phone acceptance images, all settled/nonblank with a clear centre. R02 needs a new deterministic sample or a sampler extension that rejects non-building props after rendering; its footprint-valid result is preserved.
-
-3. Complete independent seed/perfstatic and meaningful C5 wetness/C7 date controls; separate sim-gate necessity from overlapping controls. No unsupported lever-necessity claim is made.
-
-4. Verify shop-sign fade visibility under the canonical scene callback phase: `js/shopsign_atlas.js:287` stores the installation time and its shader needs 0.35 seconds to fade in. Queue completion alone does not prove that newly required signs are fully visible. A scoped prewarm phase adjustment or a narrower tree-time wrapper needs separate pixel verification.
-
-5. Complete an exact-final-revision whole-suite sweep. Host GPU captures, actual optional JPEG/MP4 execution and later device/LAN checks remain XH0a work.
-
-The 120-minute checkpoint existed as committed tool work and an uncommitted report draft. This report preserves all failed run evidence; partial fixes are not retroactively applied to earlier captures. Evidence remains below the 220 MB cap; no JSON exceeds 1 MB. Only the allowlisted source/tests/docs and the appended knowledge section are included in Git.
-
-STATUS: PARTIAL: tools, scenes, sampler and gallery implemented; paired determinism and complete final camera/settle acceptance remain open
+STATUS: PARTIAL: full 48/18 recapture after late activity-clock correction pending; B exact comparison 17/18; C 2 capture failures

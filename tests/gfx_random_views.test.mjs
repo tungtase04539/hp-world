@@ -15,3 +15,12 @@ test('golden random views: every sampled eye passes the shared spawn policy and 
     assert.equal(check(x,z).ok,true,v.id);assert.equal(SPAWNS[nearestSpawn(x,z)].id,v.zone);assert.equal(c.eyeAboveGround,1.6);assert.ok(Math.abs(c.yaw-nearestRoad(x,z,ROADS_DT).yaw)<=Math.PI/6+1e-9);
   }
 });
+
+
+test('golden random retries: every nudge retains spawn validity and the original zone',async()=>{
+  const {retryCameras}=await import('../tools/qa/gfx/random_views.mjs');
+  const views=sampleViews({seed:20261105}).views,check=makeSpawnChecker();
+  for(const view of views){const origin=LM[view.camera.lm],zone=nearestSpawn(origin[0]+view.camera.dx,origin[1]+view.camera.dz);
+    for(const c of retryCameras(view)){const p=LM[c.lm];assert.equal(check(p[0]+c.dx,p[1]+c.dz).ok,true);assert.equal(nearestSpawn(p[0]+c.dx,p[1]+c.dz),zone);}
+  }
+});
