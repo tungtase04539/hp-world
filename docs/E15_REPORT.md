@@ -1,5 +1,7 @@
 # E15 — đèn xe gần và đầu tín hiệu cầu Lạc Long
 
+**Bổ sung E15FUFU 05/11/2026:** phần E15 cũ dưới đây là lịch sử. Kết quả mới nằm ở mục E15FUFU cuối báo cáo, dùng base hộp `1eaa465`. Chưa có nền/ảnh E15FU đúng phiếu ART hoặc GPU thật trong hộp; trạng thái cuối vẫn PARTIAL.
+
 Base hộp: `adb172d` (snapshot nhánh noibo sau các merge phụ thuộc). Không có ref Git `noibo` trong hộp; kiểm phạm vi dùng commit này và `/work/base-wt`, tạo trước khi sửa. Không sửa mô phỏng, vạch dừng, điều khiển, vị trí cột, world.js hay dữ liệu đường.
 
 **Đã kiểm:** đèn xe gần được làm lại, qua các cổng hình học và photometry phần mềm. Chưa giao đầu tín hiệu cầu vì toàn bộ hai đoạn lan can được phép chồng hình chiếu mặt đường thật. Sáu motion đã hoàn tất và loại mọi ứng viên; ảnh trong game chưa đủ ở mốc dừng80phút, không xin GO.
@@ -178,4 +180,100 @@ Phạm vi: `git diff --quiet adb172d -- js/traffic.js js/traffic_control.js js/r
 - Mount tại line cần phương án an toàn ngoài hình học/placement đang bị phong toả; không tự ý dời cột.
 - Review mỹ thuật GPU thật bởi Claude; SwiftShader không chứng nhận performance.
 
-STATUS: PARTIAL: đèn xe gần và bench đạt; cầu bị chặn bởi clearance, ảnh world chưa đủ và whole-suite còn1lỗi timing mới
+## E15FUFU — 05/11/2026
+
+Đã chỉnh pha ô tô gần để kính có gradient dọc và chiều sâu, đồng thời giảm diện tích phát sáng của projector/DRL. Bản này là ứng viên để xem lại mỹ thuật; chưa đạt nghiệm thu đêm hoặc ảnh GPU thật. Không làm cầu ref98/96.
+
+### Nền và nguồn
+
+Hộp chỉ có commit `1eaa465` (`base`), không có lịch sử E15FU. SHA256 `js/models_kit.js` trước sửa: `136db97427301bca9a7af9274aadb319e8e07d7ef3aff42d1fc399af57ae2674`; candidate: `0f067f43e04ec1bee0415fb42756be959be4773ff309f4e5fe1b3327bba31233`. Module base nguyên văn được giữ tại `/work/evidence/e15fufu/base-models_kit.js`; các inventory ghi SHA256 candidate và từng PNG.
+
+**Sai khác đầu vào ảnh hưởng trực tiếp mục đêm:** shader và `lamp_statements.json` của base thực tế ghim surround pha `(0.30,0.28,0.24)`, hậu `(0.30,0.010,0.005)`. Phiếu ART mô tả E15FU có pha `(0.005,0.0047,0.004)`; báo cáo E15 lịch sử còn ghi mức khác nữa. Giữ nguyên shader của base được cấp, không tái dựng E15FU bằng giá trị phỏng đoán. Vì vậy không nhận đây là so sánh trực tiếp với bản E15FU đã được ART xem ngày 05/11.
+
+Máy không có `/dev/dri`. Renderer thực đo của các ảnh mới: `ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)`, T3 ép bằng QA; ảnh box đều **640×360 DPR1**. Chưa có ảnh PC1280×720 hoặc phone390×844 DPR3 trên AMD890M. Không có kết luận hiệu năng.
+
+Đính kèm chỉ có tám PNG A17 cũ và `world_shots.mjs`: script ghi snapshot `tonghop 3df64070`, viewport1280×720 và chạy qua gpulock, nhưng thiếu log GPU/hash nguồn của từng ảnh. Ảnh xe hơi ngày chủ yếu thấy đuôi xe tải và capo xe trước, không phải cặp pha gần; ảnh xe hơi/xe máy đêm thấy đuôi. Đã giữ nguyên vào `e15fufu/references/`, nguồn/hash trong `e15fufu/inputs.json`. Không gán các ảnh này cho AMD890M hoặc E15FU/E15FUFU, không tính vào mục4 đã hoàn tất.
+
+### Hình học và quyết định viền
+
+`carHeadGlass` dựng ba dải ngang theo cùng outline kính cũ. Màu đỉnh chuyển từ đáy `#142c3d` qua xanh trời tới đỉnh `#dceaf0`; dải sáng chiếm phần trên kính thay cho một vệt mảnh. Kính cong nhẹ thêm tối đa5mm; collar sáu cạnh xanh lạnh không phát sáng bao projector nhỏ/tối hơn. Kính vẫn opaque, không có phản xạ môi trường động hay khúc xạ mới.
+
+Tổng diện tích chiếu lên mặt trước của core+DRL còn **43,64% base**, giảm **56,36%**, không đổi RGB phát sáng. Sedan: `0.004515836 → 0.001970910 m²` cho cả hai đèn. Toàn bộ mã từ mặt trước/sau trở về cuối tệp, shader Lambert/Standard, CH, uniforms và interface attribute được ghim theo base thực tế. Giữ một material/draw, không thêm texture hoặc xử lý mỗi khung. Toàn bộ tam giác nửa sau ô tô và xe máy det0/1/2 khớp byte base; A17 low/far và các vùng bảo vệ vẫn đạt.
+
+| Loại | Base → candidate (tam giác) | Trần E15 |
+|---|---:|---:|
+| sedan |2076 →2092 |2124 |
+| hatch |2132 →2148 |2180 |
+| suv |2112 →2128 |2160 |
+| mpv |2160 →2176 |2208 |
+| van |2160 →2176 |2208 |
+| truck |998 →1014 |1014 |
+
+**Quyết định mục3:** đã ghi mức `0.005/0.0047/0.004` là dữ kiện từ phiếu ART trong KNOWLEDGE, không nhận biết lý do hạ viền khi thiếu mã/lịch sử E15FU. Chưa thử nâng 0,05–0,1: điều kiện mục2 chưa được giải và duyệt trên đúng base/GPU thật. Viền `0.30/0.28/0.24` trong snapshot này giữ nguyên byte theo ràng buộc không sửa emission.
+
+### Ảnh đối chứng mới và giới hạn
+
+Studio dùng kit/post thật, hemi/key cố định, không sky/IBL/đường, AO/MSAA tắt như bench E15. Cặp world dùng cảnh/game sky/IBL/post thật tại `(53,2,-459)`, subject QA procedural cùng paint, ẩn nhóm traffic và dừng lịch RAF sau boot để giữ cảnh/camera giữa hai bản. Camera fov50, mắt0,9m trên nền; cự ly4/6m đo dọc trục từ mặt đầu thân xe, không từ tâm xe. World exposure ngày `1.0634356594`, đêm4; metadata ghi từng ảnh. Đây là subject kiểm tra trong cảnh thật, không phải ảnh giao thông đang chạy. Dừng RAF chưa khóa mọi công việc `onBeforeRender`/async: bốn cặp đuôi world không cùng hash PNG dù hình học đuôi bất biến; không coi ảnh world là phép so pixel tuyệt đối. Bốn cặp đuôi studio cùng SHA256 PNG.
+
+| Bộ bằng chứng | PNG mới | Kết quả công cụ |
+|---|---:|---|
+| `e15fufu/studio-final/` |16 +8 crop200% |exit0, 0pageerror/console error/request lỗi |
+| `e15fufu/world/` |16 |session kết thúc143; gate ghi lỗi input, 0pageerror;8request404,7console error |
+| `shots/e15fufu-smoke/` |title +1 game |game-shot exit0, trước lượt đối chứng, không dùng làm ảnh candidate |
+| `shots/e15fufu-after/` |title +1 game |game-shot exit0, candidate T1/lite, 0pageerror/console error/JS-GLB lỗi |
+| GPU thật E15FUFU |**0** |chưa có adapter hoặc ảnh ART đính kèm |
+
+World giữ rõ lỗi đầu vào: `/assets/n2s/N1_body_male.glb`, `/assets/horizon/land.png` và `/assets/audio/ambience/ambience-street.ogg`; hai model `/assets/lechan.glb`, `/assets/N1_Nam.glb` được server QA fallback sang lite, có log. Sau khi lưu đủ16ảnh, công cụ ghi ngoại lệ `Capture has page/console/request errors`; lúc thu hồi session nhận mã143, không xác định nguồn SIGTERM. Không tính đây là lượt chạy sạch hoặc cổng chức năng đạt, không chép/tạo asset thay thế. Lượt studio đầu (`e15fufu/studio/`) có console404 favicon; đã giữ nguyên log trượt, bổ sung favicon data URI vào trang bench và chạy lại đủ16ảnh sạch ở `studio-final`.
+
+Đã xem ảnh native/crop ngày4/6m và đêm4m: gradient ngày rõ hơn, projector nhỏ hơn; ở đêm kính trên nền viền0,30 vẫn gần trắng và mất tương phản dọc. Chưa nhận mục2 đạt. Các crop sau có **base bên trái, candidate bên phải**, nguồn **SwiftShader, studio640×360**, không phải ảnh GPU thật:
+
+![Ngày 6m, SwiftShader, base trái/candidate phải](../../evidence/e15fufu/studio-final/crops/sedan_front_10h_6m.png)
+
+![Đêm 21h 4m, SwiftShader, base trái/candidate phải](../../evidence/e15fufu/studio-final/crops/sedan_front_21h_4m.png)
+
+Đầu xe trong game, ngày4m, cùng cảnh/camera; nguồn SwiftShader T3:
+
+![Base: đầu xe ngày4m trong game](../../evidence/e15fufu/world/box/sedan_front_10h_4m_base.png)
+
+![Candidate: đầu xe ngày4m trong game](../../evidence/e15fufu/world/box/sedan_front_10h_4m_candidate.png)
+
+Ảnh đuôi ô tô/xe máy ngày10h, đêm21h có đủ hai bản trong `world/box/sedan_rear_{10,21}h_6m_{base,candidate}.png` và `world/box/scooter_rear_{10,21}h_4m_{base,candidate}.png`. Tên ảnh, SHA, source, GPU/tier, camera/exposure và drawing buffer ở `world/inventory.json`; studio tương tự. Các ảnh đuôi là đối chứng bảo toàn, không có thay đổi runtime ở đuôi.
+
+![Đuôi ô tô đêm21h,6m: candidate, SwiftShader T3](../../evidence/e15fufu/world/box/sedan_rear_21h_6m_candidate.png)
+
+![Đuôi xe máy đêm21h,4m: candidate, SwiftShader T3](../../evidence/e15fufu/world/box/scooter_rear_21h_4m_candidate.png)
+
+Chỉ số studio mô tả, không phải cổng ART: trung bình hai kính, mask từ tam giác chiếu, Rec.709 RGB màn hình; contrast dọc = mean35% trên − mean35% dưới, loại core. Pixel trắng có cả ba kênh≥250; native PNG được giữ nguyên.
+
+| Điều kiện | Contrast dọc base → candidate (/255) | Tỉ lệ pixel kính trắng base → candidate |
+|---|---:|---:|
+| Ngày10h,4m |−2,79 →127,68 |0 →0 |
+| Ngày10h,6m |−0,86 →131,99 |0 →0 |
+| Đêm21h,4m |1,19 →0,84 |17,65% →3,10% |
+| Đêm21h,6m |−0,36 →−0,42 |4,14% →2,19% |
+
+Giảm clipping không đồng nghĩa kính đêm đã đọc rõ: contrast dọc vẫn gần0. Số đo/crop tái tạo bởi `followup_metrics.py`, dữ liệu `studio-final/comparison.json`. Mục1/2/4 vẫn cần cặp GPU thật; phone DPR3 chưa được chạy trong hộp.
+
+### Kiểm tra và chạy lại
+
+```sh
+node --test --test-concurrency=1 tests/e15_vehicle_lamps.test.mjs tests/a17_vehicles.test.mjs
+node --test --test-concurrency=1 tests/e15fufu_head_glass.test.mjs
+node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/a17_vehicles.test.mjs tests/e15_vehicle_lamps.test.mjs tests/e15fufu_head_glass.test.mjs tests/fixlamps.test.mjs tests/nightfix.test.mjs tests/nightfix_tools.test.mjs tests/a10_lm_night.test.mjs tests/net/traffic_cd9_signals.test.mjs
+node tools/qa/e15/followup_shots.mjs --scene studio --out /work/evidence/e15fufu/studio-final
+python3 tools/qa/e15/followup_metrics.py /work/evidence/e15fufu/studio-final
+node tools/qa/e15/followup_shots.mjs --scene world --out /work/evidence/e15fufu/world
+node /opt/box/game-shot.mjs --name e15fufu-after --path '/index.html?quality=lite&aq=0&labels=0&server=off&weather=clear' --time 21 --shots 1 --w 640 --h 360 --settle-s 12 --hud off --timeout-s 480
+```
+
+Base focused **55/56 đạt**, E15FUFU mới **8/8 đạt**, bộ chọn cuối **93/94 đạt**, 0skip/0todo. Một lỗi cùng tên trước/sau: `E15 allowed shader statements are pinned; interfaces and texture reads equal base`; fixture `lamp_shader_base.json` cũ thiếu uniform `dispersion`, `retroreflectivity` đã có trong Three r186 của base. Không sửa fixture để che lỗi; test mới ghim nguyên shader/uniform của base thực tế. Log: `base-tests.txt`, `new-tests.txt`, `final-tests.txt`; hình học: `geometry.json`, `base-contract.json`. Không chạy toàn bộ suite cho thay đổi cục bộ này. `node --check` cho bốn tệp JS/MJS đã đổi và `git diff --check` đạt.
+
+Công cụ đã chuẩn bị cho host GPU thật, cần đầy đủ full assets và chạy dưới GPU lock của host:
+
+```sh
+node tools/qa/e15/followup_shots.mjs --hardware --scene world --base-module /work/evidence/e15fufu/base-models_kit.js --out /work/evidence/e15fufu/gpu
+```
+
+Lệnh này tạo PC1280×720 DPR1 + phone390×844 DPR3, đầu xe ngày10h/đêm21h ở4/6m, đuôi ô tô/xe máy ngày/đêm:32PNG. Kiểm renderer thực tế và drawing buffer; từ chối SwiftShader/llvmpipe/software. Chế độ hardware chưa chạy ở hộp. Module trong lệnh là base `1eaa465` đã cấp; để duyệt đúng E15FU phải dùng module base E15FU chính xác, không thay số emission bằng phỏng đoán. Không có ảnh mới nào được gắn nguồn AMD890M khi chưa có bằng chứng.
+
+STATUS: PARTIAL

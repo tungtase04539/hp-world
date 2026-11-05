@@ -1,0 +1,85 @@
+{
+  "base": "1eaa465",
+  "sourceSha256": "136db97427301bca9a7af9274aadb319e8e07d7ef3aff42d1fc399af57ae2674",
+  "outsideLamp": [
+    "84244e15a0c2ef1db362e71191572ede07c61145206c24e3ae255e5ccd071201",
+    "7afa3b591b986c7bd17a53dba681577aafae1b4c90ce178be833bd9e5fc1544d"
+  ],
+  "cars": {
+    "sedan": {
+      "tri": 2076,
+      "headCoreArea": 0.004515835960540393,
+      "rearSha256": "63a136d534c5e8a37083e04e4b02355b8fbce48c2d23ac97ed6023caf3a61a99"
+    },
+    "hatch": {
+      "tri": 2132,
+      "headCoreArea": 0.004515836521301608,
+      "rearSha256": "de7d16bce7d99b4e8da1971348c3f017093b63ed99668ed5c1e5b200ab10533e"
+    },
+    "suv": {
+      "tri": 2112,
+      "headCoreArea": 0.0045158476773838885,
+      "rearSha256": "dff7a3c8322be021e6ecc03b45f4d4a1ddf2dc500a2219f0f3c9d6af443db166"
+    },
+    "mpv": {
+      "tri": 2160,
+      "headCoreArea": 0.004515835773621468,
+      "rearSha256": "ce5af88b9e2fde6b4ef0182d53320ff93929ddca3e83d3a4cb4c1f74b589c229"
+    },
+    "van": {
+      "tri": 2160,
+      "headCoreArea": 0.005806070077820635,
+      "rearSha256": "be9ed5f65a788cb2f6a8ac2b65b653b8141d609b267cf0b79a6adadad2da7f4c"
+    },
+    "truck": {
+      "tri": 998,
+      "headCoreArea": 0.00451585301795987,
+      "rearSha256": "10bd29788dd41116b30e308e3b2d2d961a991047432448756ec5df22fd7b0fa3"
+    }
+  },
+  "bikes": {
+    "scooter_0": "7f523333a8de0932b3f4c128abc5e25f33de05a91cdf2b0be52be9ff862bd663",
+    "scooter_1": "ac2d85db363e5795798ebd1dae6fc11c40da1c8644056c36674cccf4becdfca0",
+    "scooter_2": "0a3df4b1a03cfd2300fb97506a588c5a9a99a842a336ae1837104b5b186db2c8",
+    "underbone_0": "b01822aeb54337920a14869e4d0f3148ba6aac57fb5160e4e4a7676a09d13b2b",
+    "underbone_1": "4f8346031a218c52dbec25941c2bbf8d94125f3677525ed772e0b491517bd6c4",
+    "underbone_2": "c8e7155823c16ff6bcbd7c1370164073096bf61411f6bf4f5de19e3c4d70447c",
+    "bigscooter_0": "daa67540bbb392dbaa2742c14eb588a6870e571f43c959fd2047fc68ee7cadd0",
+    "bigscooter_1": "74038c2505da07039c9bf21c9c6870eb7cdd735abbad8b0bf315fb50c54d8809",
+    "bigscooter_2": "0b829583e273d3384359bd01763c9e8e5f142605132c3eba9533de904c2dcb01"
+  },
+  "shaders": {
+    "false": {
+      "vertex": "d75ae21d70655822f25fc77fe20542a70878a36d48441914472ddbe69c2d1d53",
+      "fragment": "1de5a0b57cebca6a4f38367b3935e66dd84fee019659f0aad06a28d7e764d77d",
+      "uniforms": [
+        "uKitTime",
+        "uKit_bag",
+        "uKit_bot",
+        "uKit_cargo",
+        "uKit_hair",
+        "uKit_helm",
+        "uKit_mask",
+        "uKit_shoe",
+        "uKit_skin",
+        "uNight"
+      ]
+    },
+    "true": {
+      "vertex": "bb4b3cf68002243ce992890bc2c0d8134102b56b73b35ce60e5655e6b347c9ec",
+      "fragment": "55fad66d1b28e0f754882bbd0255fa20b0360b5a664b164923e1ab1be1f272a5",
+      "uniforms": [
+        "uKitTime",
+        "uKit_bag",
+        "uKit_bot",
+        "uKit_cargo",
+        "uKit_hair",
+        "uKit_helm",
+        "uKit_mask",
+        "uKit_shoe",
+        "uKit_skin",
+        "uNight"
+      ]
+    }
+  }
+}

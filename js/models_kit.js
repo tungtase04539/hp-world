@@ -830,12 +830,61 @@ function carWheel(K, x, z, R, wdt, sx, { lo = false } = {}) {
     K.add(disc(face, R, z, rr, sx, n), { c: CK.alloy, r: 0.4, m: 1, shade: 0.75 });
   }
 }
+// Pha ô tô gần: kính cong nhẹ, màu đỉnh mô tả bầu trời trên và lòng kính tối dưới.
+// Chỉ dựng một lần vào color/aKit có sẵn; không đổi vật liệu hay mức phát sáng.
+function carHeadGlass(K, x, y, z, w, h, outline) {
+  const rows = [-.5, 0, .26, .5];
+  const sky = [0x142c3d, 0x537b92, 0xc5e0ee, 0xdceaf0].map(c => new THREE.Color(c));
+  const depth = v => .040 + .005 * (1 - 4 * v * v);
+  const tint = v => {
+    let i = 1; while (i < rows.length - 1 && v > rows[i]) i++;
+    return sky[i - 1].clone().lerp(sky[i], Math.max(0, Math.min(1, (v - rows[i - 1]) / (rows[i] - rows[i - 1]))));
+  };
+  function face(points, ch, color, gradient = false) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(points.flat(), 3));
+    if (gradient) g.setAttribute('color', new THREE.Float32BufferAttribute(points.flatMap(p => tint((p[1] - y) / h).toArray()), 3));
+    const ix = []; for (let i = 1; i < points.length - 1; i++) ix.push(0, i, i + 1); g.setIndex(ix);
+    K.add(g, { c: color, ch, r: .16 });
+  }
+  const ring = outline.map(([u,v]) => [x + u*w, y + v*h*1.14, z + .022]);
+  const back = outline.map(([u,v]) => [x + u*w*.96, y + v*h, z + .022]);
+  const cover = outline.map(([u,v]) => [x + u*w*.96, y + v*h, z + depth(v)]);
+  face(ring, CH.FIX, 0x40474b);
+  for (let i = 0; i < back.length; i++) {
+    const j = (i + 1) % back.length;
+    face([back[i], back[j], cover[j], cover[i]], CH.HEAD_LENS, 0xffffff, true);
+  }
+  // Clip horizontal bands to the original outline: a broad upper sky reflection,
+  // rather than a thin white stripe, with shared edges on the shallow curved cover.
+  function clip(poly, edge, above) {
+    const result = [];
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length];
+      const insideA = above ? a[1] >= edge : a[1] <= edge, insideB = above ? b[1] >= edge : b[1] <= edge;
+      if (insideA) result.push(a);
+      if (insideA !== insideB) { const t = (edge - a[1]) / (b[1] - a[1]); result.push([a[0] + (b[0] - a[0])*t, edge]); }
+    }
+    return result;
+  }
+  for (let i = 1; i < rows.length; i++) {
+    const band = clip(clip(outline, rows[i - 1], true), rows[i], false);
+    face(band.map(([u,v]) => [x + u*w*.96, y + v*h, z + depth(v)]), CH.HEAD_LENS, 0xffffff, true);
+  }
+  const optic = (points, ch, color, d, gradient = false) => face(points.map(([u,v]) => [x + u*w, y + v*h, z + d]), ch, color, gradient);
+  // A cool, unlit reflector collar separates the small projector from the glass.
+  optic([[-.30,0],[-.25,-.22],[-.11,-.22],[-.06,0],[-.11,.22],[-.25,.22]], CH.FIX, 0xffffff, .047, true);
+  optic([[-.215,-.085],[-.145,-.085],[-.115,0],[-.145,.085],[-.215,.085],[-.245,0]], CH.HEAD_CORE, 0x4c6270, .048);
+  // Keep a short DRL, reducing its emitting footprint along with the projector.
+  optic([[.13,.33],[.35,.33],[.35,.342],[.13,.342]], CH.HEAD_CORE, 0x8098a7, .048);
+}
 // Kính nổi 18 mm trên gioăng; lõi quang học và kính bao dùng hai mức sáng.
 function carLamp(K, x, y, z, w, h, facing, channel, color, compact = false, bike = false) {
   const outline = compact ? [[-0.5,-0.5],[0.5,-0.5],[0.5,0.5],[-0.5,0.5]]
     : [[-0.5,-0.42],[0.32,-0.5],[0.5,-0.22],[0.5,0.32],[0.3,0.5],[-0.5,0.42]];
   const head = channel === CH.HEAD, core = head ? CH.HEAD_CORE : CH.TAIL_CORE, lens = head ? CH.HEAD_LENS : CH.TAIL_LENS;
   const n = outline.length, hL = h * 1.12;
+  if (head && !bike) { carHeadGlass(K, x, y, z, w, hL, outline); return; }
   const ring = outline.map(([u,v]) => [x+u*w, y+v*hL*1.14, z+facing*0.022]);
   const back = outline.map(([u,v]) => [x+u*w*0.96, y+v*hL, z+facing*0.022]);
   const cover = back.map(([a,b]) => [a,b,z+facing*0.040]);

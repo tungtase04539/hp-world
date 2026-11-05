@@ -2,10 +2,11 @@ import * as T from 'three';
 import * as OriginalKit from '/js/models_kit.js';
 let M=OriginalKit;
 window.reloadProduction=async()=>{M=await import('/js/models_kit.js?e15='+Date.now());};
+window.useKit=async url=>{M=await import(url);};
 import {installToneMapping,SceneAOPass,FinalPass} from '/js/post.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
-const W=640,H=360,renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(W,H);renderer.setPixelRatio(1);installToneMapping(renderer);document.body.appendChild(renderer.domElement);
+let W=640,H=360;const renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(W,H);renderer.setPixelRatio(1);installToneMapping(renderer);document.body.appendChild(renderer.domElement);
 const scene=new T.Scene();scene.background=new T.Color(0x10151b);const camera=new T.PerspectiveCamera(35,W/H,.01,100);
 const hemi=new T.HemisphereLight(0xffffff,0x8899aa,1),sun=new T.DirectionalLight(0xfff3df,2);sun.position.set(3,5,6);scene.add(hemi,sun);
 const composer=new EffectComposer(renderer),pass=new SceneAOPass(scene,camera,{samples:0,ao:false}),bloom=new UnrealBloomPass(new T.Vector2(W,H),.6,.5,1.06/4);composer.addPass(pass);composer.addPass(bloom);composer.addPass(new FinalPass());composer.setSize(W,H);
@@ -25,12 +26,13 @@ function masks(g,facing,bike){
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(lens[i*4+3]>127){box=[Math.min(box[0],x),Math.min(box[1],y),Math.max(box[2],x),Math.max(box[3],y)];for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++)if(x+dx>=0&&x+dx<W&&y+dy>=0&&y+dy<H)dilate[(y+dy)*W+x+dx]=1;}}
  return {box,polygons:m,lens,core,sur,dilate};});
 }
-window.renderCase=({type,tier,night,parked,facing})=>{
+window.renderCase=({type,tier,night,parked,facing,distance,width=640,height=360,dpr=1})=>{
+ W=Math.round(width*dpr);H=Math.round(height*dpr);renderer.setPixelRatio(dpr);renderer.setSize(width,height);composer.setPixelRatio(dpr);composer.setSize(width,height);camera.aspect=width/height;camera.updateProjectionMatrix();
  if(mesh){scene.remove(mesh);mesh.geometry.dispose();}
  const bike=M.BIKE_TYPES.includes(type),g=bike?M.motorbikeGeometry(type,{det:tier===1?1:2}):M.carGeometry(type);
  g.setAttribute('aOpt',new T.InstancedBufferAttribute(new Float32Array([parked?2**M.OPT.PARKED:0]),1));
  mesh=new T.InstancedMesh(g,M.kitMaterial({std:tier>=2,name:'e15-studio-'+tier}),1);mesh.setMatrixAt(0,new T.Matrix4());mesh.setColorAt(0,new T.Color(0x4d7284));scene.add(mesh);
- const len=g.boundingBox.max.z-g.boundingBox.min.z,center=bike?.82:.85;camera.position.set(0,center,facing*(len/2+(bike?1.5:3.9)));camera.lookAt(0,center,0);camera.updateMatrixWorld(true);scene.updateMatrixWorld(true);
+ const len=distance===undefined?g.boundingBox.max.z-g.boundingBox.min.z:(g.userData.len??g.boundingBox.max.z-g.boundingBox.min.z),center=bike?.82:.85;camera.position.set(0,center,facing*(len/2+(distance??(bike?1.5:3.9))));camera.lookAt(0,center,0);camera.updateMatrixWorld(true);scene.updateMatrixWorld(true);
  M.KIT_U.uNight.value=night;renderer.toneMappingExposure=night?4:1;hemi.intensity=night?.018:.75;sun.intensity=night?0:2;sun.position.z=facing*6;
  bloom.enabled=!!night;if(tier>=2)composer.render();else renderer.render(scene,camera);
  const c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d');ctx.drawImage(renderer.domElement,0,0);const pixels=ctx.getImageData(0,0,W,H).data;
@@ -42,7 +44,8 @@ window.renderCase=({type,tier,night,parked,facing})=>{
  let saturatedOutside=0;for(let i=0;i<W*H;i++)if(!allDilated[i]&&pixels[i*4]>=250&&pixels[i*4+1]>=250&&pixels[i*4+2]>=250)saturatedOutside++;
  const rois=footprints.map(m=>{let saturatedOutside=0;for(let i=0;i<W*H;i++)if(!m.dilate[i]&&pixels[i*4]>=250&&pixels[i*4+1]>=250&&pixels[i*4+2]>=250)saturatedOutside++;
   return {box:m.box,polygons:m.polygons,lens:stats(i=>m.lens[i*4+3]>127),core:stats(i=>m.core[i*4+3]>250),surround:stats(i=>m.sur[i*4+3]>250&&m.core[i*4+3]===0),saturatedOutside};});
- return {type,tier,night,parked,facing,parkedEmissionMax,saturatedOutside,tri:M.triCount(g),rois,png:renderer.domElement.toDataURL('image/png'),camera:camera.position.toArray()};
+ const gl=renderer.getContext(),dbg=gl.getExtension('WEBGL_debug_renderer_info');
+ return {type,tier,night,parked,facing,distance,width,height,dpr,drawingBuffer:[W,H],gpu:dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),parkedEmissionMax,saturatedOutside,tri:M.triCount(g),rois,png:renderer.domElement.toDataURL('image/png'),camera:camera.position.toArray(),fov:camera.fov};
 };
 window.benchReady=true;
 
