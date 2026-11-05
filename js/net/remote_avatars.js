@@ -41,6 +41,8 @@ import { createNameTags, cleanName } from './nametags.js';
 import { roleplayOf, outfitById } from '../shared/roleplay.js';
 import { emoteById, EMOTES } from '../shared/emotes.js';
 import { REMOTE_FEEL, createRemoteFeel, reset as resetRemoteFeel, step as stepRemoteFeel, feelEvery } from './remote_feel.js';
+import { TIERS, vehicleTierOf } from '../shared/economy.js';
+import { getV2Enabled, isV2Enabled } from '../v2/registry.js';
 
 // D1-24: cử chỉ → dáng người trong shader kit (KIT_POSE; 0 = chỉ bong bóng D1-18). Trộn vào/ra 150 ms; cử chỉ một lần hết durMs,
 // cử chỉ lặp tới EMOTE 0; đi > 0,5 m hoặc lên xe → thôi. Chỉ người đi bộ/ngồi (xe máy: mô hình người lái không có dáng).
@@ -58,18 +60,22 @@ const POSE_BLEND = 0.15, POSE_MOVE2 = 0.5 * 0.5;
 // (máy chủ tự sinh khi thiếu) vẫn ra người hợp lý: mọi trường giải mã bằng modulo / ngưỡng.
 //   b0 hạt giống bảng màu (da, tóc, quần, mũ bảo hiểm, khẩu trang, giày, túi — băm trong shader như traffic)
 //   b1 bit 0-2 mũ: 0-4 không, 5 nón lá, 6-7 mũ lưỡi trai · bit 3 tóc dài · bit 4-5 = 0 → khẩu trang · bit 6 túi
-//   b2 áo: chỉ số SHIRT ∪ JACKET   b3 sơn xe máy: BIKE_PAINT   b4 dự trữ (kiểu xe — GĐ sau)
+//   b2 áo: chỉ số SHIRT ∪ JACKET   b3 bits 0–5: BIKE_PAINT modulo; bits 6–7: tầng xe do máy chủ ghi (v2)
+//   b4 trang phục role-play. Tắt v2 vẫn giải mã toàn bộ b3 cũ (kể cả byte ngẫu nhiên).
 //   b5 chiều cao 0,94–1,06          b6 bit 0 quần short · bit 1 áo dài tay   b7 phiên bản (0)
 // ---------------------------------------------------------------------------------------------------------------------
 const SHIRTS = [...SHIRT, ...JACKET];
+// net.attach runs before main's asynchronous registry init; use G0's URL rule at that boundary.
+const vehicleTiersEnabled = () => getV2Enabled() || isV2Enabled({ search: globalThis.location?.search ?? '' });
 export function decodeAppearance(b) {
   const g = (i) => (b && b.length > i ? b[i] | 0 : 0);
-  const h = g(1) & 7;
+  const h = g(1) & 7, v2 = vehicleTiersEnabled();
   const rp = roleplayOf(b), o = rp.outfit ? outfitById(rp.outfit) : null;   // D1-18: b4/b7 = trang phục / đồ cầm
   return {
     gender: genderOf(b), seed: g(0), nonla: o ? o.hat === 'nonla' : h === 5, cap: o ? o.hat !== 'none' && o.hat !== 'nonla' : h >= 6,
     hairLong: genderOf(b) === 'female' || !!(g(1) & 8), mask: ((g(1) >> 4) & 3) === 0, bag: !!(g(1) & 64),
-    shirt: o ? o.shirt : SHIRTS[g(2) % SHIRTS.length], paint: BIKE_PAINT[g(3) % BIKE_PAINT.length], scale: 0.94 + (g(5) / 255) * 0.12,
+    shirt: o ? o.shirt : SHIRTS[g(2) % SHIRTS.length], paint: BIKE_PAINT[(v2 ? g(3) & 63 : g(3)) % BIKE_PAINT.length], scale: 0.94 + (g(5) / 255) * 0.12,
+    vehicleTier: v2 ? vehicleTierOf(b) : 0,
     shorts: !!(g(6) & 1), sleeve: !!(g(6) & 2), outfit: rp.outfit, prop: rp.prop,
   };
 }
@@ -109,14 +115,40 @@ const feelTypeOf = (m) => (m === MODE.MOTO ? 'moto' : m === MODE.CYCLO ? 'cyclo'
 const _sp = { x: 0, y: 0, z: 0 };
 const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _v1 = new THREE.Vector3(), _one = new THREE.Vector3(1, 1, 1);
 
+// One material variant for all tiers; CH.PAINT alone receives the body finish.
+function vehicleTierMaterial(base) {
+  const material = base.clone();
+  material.onBeforeCompile = shader => {
+    base.onBeforeCompile(shader);
+    shader.vertexShader = 'attribute vec4 aVehicleStyle;\nvarying vec4 vVehicleStyle;\nvarying float vVehiclePaint;\n' + shader.vertexShader
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvVehicleStyle = aVehicleStyle;\nvVehiclePaint = step(0.5, aKit.x) * (1.0 - step(1.5, aKit.x)) * step(0.0, aVehicleStyle.x);');
+    shader.fragmentShader = 'varying vec4 vVehicleStyle;\nvarying float vVehiclePaint;\n' + shader.fragmentShader
+      .replace('float roughnessFactor = max(0.04, vKitRM.x);', 'float roughnessFactor = mix(max(0.04, vKitRM.x), 0.3, vVehiclePaint);')
+      .replace('float metalnessFactor = vKitRM.y;', 'float metalnessFactor = mix(vKitRM.y, vVehicleStyle.x, vVehiclePaint);')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vVehicleStyle.yzw * vVehiclePaint;');
+  };
+  material.customProgramCacheKey = () => base.customProgramCacheKey() + '|v2_vehicle_tier';
+  return material;
+}
+
 export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE_TIER, surfaceY = null, declutter = true, wet = 0 } = {}) {
   const sY = surfaceY || (world && world.surfaceY) || worldSurfaceY;
   const fY = (world && world.footSurfaceY) || worldFootSurfaceY;
   const CAP = CAP_BY_TIER(tier);
+  const v2 = vehicleTiersEnabled(), STRIDE = v2 ? 32 : 28; // +16 bytes/instance/buffer; three rotating buffers.
+  const tierColours = v2 ? TIERS.map(row => new THREE.Color(row.color)) : [];
+  const tierEmissions = v2 ? TIERS.map(row => new THREE.Color(row.emissive)) : [];
+  function writeVehicleStyle(array, offset, tier) {
+    if (!v2) return;
+    const emission = tierEmissions[tier];
+    array[offset + 28] = emission ? TIERS[tier].metalness : -1;
+    array[offset + 29] = emission?.r ?? 0; array[offset + 30] = emission?.g ?? 0; array[offset + 31] = emission?.b ?? 0;
+  }
   // cùng tham số vật liệu với traffic.js → CÙNG đối tượng vật liệu (cache kitMaterial) → 0 chương trình shader mới
   const STD = DEVICE_TIER >= 2;
   const walkMat = kitMaterial({ name: 'traffic_walk', shirts: true, walk: 'cpu', std: STD });
-  const vehMat = kitMaterial({ name: 'veh', shirts: true, std: STD });
+  const vehBase = kitMaterial({ name: 'veh', shirts: true, std: STD });
+  const vehMat = v2 ? vehicleTierMaterial(vehBase) : vehBase;
   const meshes = [];
 
   function makeGroup(key, geo, cap, mat, walk) {
@@ -127,7 +159,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
       const ib = new THREE.InstancedInterleavedBuffer(new Float32Array(cap * STRIDE), STRIDE, 1); ib.hpUpdateRange = { start: 0, count: 0 };
       ib.setUsage(THREE.DynamicDrawUsage);
       const at = (size, off) => new THREE.InterleavedBufferAttribute(ib, size, off);
-      sets.push({ ib, mat: at(16, 0), col: at(3, 16), sh: at(3, 19), sh2: at(3, 22), ph: at(1, 25), wk: at(1, 26), opt: at(1, 27) });
+      sets.push({ ib, mat: at(16, 0), col: at(3, 16), sh: at(3, 19), sh2: at(3, 22), ph: at(1, 25), wk: at(1, 26), opt: at(1, 27), style: v2 ? at(4, 28) : null });
     }
     mesh.count = 0;
     mesh.castShadow = false; mesh.receiveShadow = true;
@@ -143,6 +175,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   function bindSet(g, s) {
     g.mesh.instanceMatrix = s.mat; g.mesh.instanceColor = s.col;
     g.geo.setAttribute('aShirt', s.sh); g.geo.setAttribute('aShirt2', s.sh2); g.geo.setAttribute('aOpt', s.opt);
+    if (v2) g.geo.setAttribute('aVehicleStyle', s.style);
     if (g.walk) { g.geo.setAttribute('aPhase', s.ph); g.geo.setAttribute('aWalk', s.wk); }
   }
   const gPed = makeGroup('ped', shared('ped', pedestrianGeometry), CAP, walkMat, true);
@@ -533,8 +566,10 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
             if (gc.n < gc.cap) {
               const o = gc.n * STRIDE, ar = gc.arr || (gc.arr = gc.sets[gc.k].ib.array);
               for (let j = 0; j < 16; j++) ar[o + j] = _m4.elements[j];
-              ar[o + 16] = a.paint.r; ar[o + 17] = a.paint.g; ar[o + 18] = a.paint.b;
+              const paint = v2 ? tierColours[a.app.vehicleTier] : a.paint;
+              ar[o + 16] = paint.r; ar[o + 17] = paint.g; ar[o + 18] = paint.b;
               for (let j = 19; j < 28; j++) ar[o + j] = 0;
+              writeVehicleStyle(ar, o, a.app.vehicleTier);
               gc.n++;
             }
           } else {
@@ -598,13 +633,14 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
         arr[o + 4] = (-ch * sl - shh * sp * cl) * sx; arr[o + 5] = cp * cl * sx; arr[o + 6] = (shh * sl - ch * sp * cl) * sx; arr[o + 7] = 0;
         arr[o + 8] = shh * cp * sx; arr[o + 9] = sp * sx; arr[o + 10] = ch * cp * sx; arr[o + 11] = 0;
         arr[o + 12] = ax; arr[o + 13] = py + lh; arr[o + 14] = az; arr[o + 15] = 1;
-        const pc = g.walk ? a.shirt : a.paint;
+        const pc = g.walk ? a.shirt : v2 && m === MODE.MOTO ? tierColours[a.app.vehicleTier] : a.paint;
         arr[o + 16] = pc.r; arr[o + 17] = pc.g; arr[o + 18] = pc.b;
         arr[o + 19] = a.shirt.r; arr[o + 20] = a.shirt.g; arr[o + 21] = a.shirt.b;
         arr[o + 22] = sh2.r; arr[o + 23] = sh2.g; arr[o + 24] = sh2.b;
         if (a.pose) { arr[o + 25] = a.poseT % 600; arr[o + 26] = kitPoseWalk(a.pose, a.poseW); }   // D1-24 (models_kit kitEmotePose)
         else { arr[o + 25] = walk ? a.wph : 0; arr[o + 26] = walk ? a.wamp : 0; }
         arr[o + 27] = opt;
+        writeVehicleStyle(arr, o, m === MODE.MOTO ? a.app.vehicleTier : -1);
         // A Meshy avatar is absent until its template is ready.  Drawing
         // the old instanced body here caused the visible "old model -> Meshy"
         // swap on slow connections.  A failed first load explicitly opts into
@@ -722,6 +758,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
       // KHÔNG geometry.dispose() hình kit: bản NÔNG dùng chung index/position với traffic.js (models_kit shared()) —
       // dispose sẽ xoá bộ đệm GPU của giao thông. Chỉ trả bộ đệm instance (InstancedMesh.dispose) + đồ của riêng mình.
       for (const g of groups) g.mesh.dispose();
+      if (v2) vehMat.dispose();
       shMesh.dispose(); shGeo.dispose();
       tags.dispose();
       for (const a of list) if (a.rig) { a.rig.disposeN1(); scene.remove(a.rig.group); }

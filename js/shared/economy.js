@@ -35,3 +35,13 @@ export function drawPrize(theme, misses, roll) {
   if (!pool.length || !Number.isInteger(misses) || misses < 0 || misses >= PITY || !Number.isInteger(roll) || roll < 0 || roll >= 10000) throw new Error('bad_draw');
   return misses >= PITY - 1 || roll < 200 ? pool[1] : pool[0];
 }
+
+// G9: b3 bits 6–7 hold the server-approved vehicle tier; bits 0–5 retain legacy paint.
+export function withVehicleTier(bytes, tier) {
+  if (!Number.isInteger(tier) || tier < 0 || tier >= TIERS.length) throw new RangeError('bad_vehicle_tier');
+  const out = new Uint8Array(8);
+  for (let i = 0; i < out.length; i++) out[i] = bytes?.[i] || 0;
+  out[3] = (out[3] & 63) | (tier << 6);
+  return out;
+}
+export const vehicleTierOf = bytes => ((bytes?.[3] || 0) >>> 6) & 3;

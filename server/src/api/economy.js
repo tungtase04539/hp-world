@@ -1,6 +1,7 @@
 import { createEconomy } from '../game/economy.js';
 import { httpError } from '../http/router.js';
 import { isUuid } from '../chat/util.js';
+import { committedVehicleTier } from '../social/appearance.js';
 export function register(app) {
   const economy = createEconomy({ db: app.db, now: () => app.nowMs?.() ?? Date.now(),
     demoStart: Date.parse(app.config.economy?.demoStart ?? '') || 0, demoEnd: Date.parse(app.config.economy?.demoEnd ?? '') || 0 });
@@ -24,7 +25,12 @@ export function register(app) {
   app.http.post('/v1/economy/vehicle', safe(async req => {
     const account=await identity(req);
     if(!req.json || Object.keys(req.json).join(',')!=='item') throw httpError(400,'bad_request');
-    return economy.vehicle(account,req.json.item);
+    const approved = await economy.vehicle(account,req.json.item);
+    if (app.has('social')) {
+      const social = app.get('social');
+      committedVehicleTier({ app, social }, social.sessionOf(account), approved.tier);
+    }
+    return approved;
   }), {bodyLimit:256});
   app.http.post('/v1/economy', safe(async req => {
     const account = await identity(req);
