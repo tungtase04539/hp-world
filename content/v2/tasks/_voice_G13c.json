@@ -4,7 +4,8 @@
   "files": [
     "content/v2/tasks/viec_pho_K1.json",
     "content/v2/tasks/viec_pho_K2.json",
-    "content/v2/tasks/viec_pho_K3.json"
+    "content/v2/tasks/viec_pho_K3.json",
+    "content/v2/tasks/viec_pho_K4.json"
   ],
   "lines": [
     {
@@ -1061,6 +1062,358 @@
       "vi": "Mình có góc để vẽ rồi, cảm ơn bạn nhiều.",
       "en": "Now I have a view to sketch. Thank you.",
       "estSec": 2.7,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_01.o1",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n31_bac_hai",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Cháu đi thử tuyến đò giúp bác xem lối chờ có dễ tìm không.",
+      "en": "Could you take the ferry and see whether the waiting area is easy to find?",
+      "estSec": 3.9,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_01.o2",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n31_bac_hai",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Xuống bến theo lối cho khách, chờ đò cập hẳn đã.",
+      "en": "Use the passenger path and wait until the ferry is fully alongside.",
+      "estSec": 3.2,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_01.p1",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n31_bac_hai",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Nghe người lái hướng dẫn, đừng chen ở mép bến.",
+      "en": "Listen to the operator and do not crowd the edge of the landing.",
+      "estSec": 3.1,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_01.d1",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n31_bac_hai",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "vi": "Bác sẽ chỉ khách theo lối cháu vừa đi.",
+      "en": "I will direct passengers along the route you just took.",
+      "estSec": 2.5,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_02.o1",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n31_bac_hai",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Cháu gặp bà Năm thì nhắn bác đã giữ hộ chiếc giỏ cây.",
+      "en": "If you see Năm, tell her I have kept her plant basket safe.",
+      "estSec": 3.5,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_02.o2",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n31_bac_hai",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Giỏ để trên bờ, không vướng đường xuống đò.",
+      "en": "The basket is on shore, clear of the way down to the ferry.",
+      "estSec": 2.9,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_02.p1",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n31_bac_hai",
+      "voiceRole": "m_elder",
+      "emotion": "neutral",
+      "vi": "Bà ấy ở khu cây ven sông, nhắn giúp bác nhé.",
+      "en": "She is tending plants by the river. Please pass the message on.",
+      "estSec": 2.9,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_02.d1",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n31_bac_hai",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "vi": "Bà Năm biết giỏ ở đâu rồi, cảm ơn cháu.",
+      "en": "Năm knows where the basket is now. Thank you.",
+      "estSec": 2.6,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_03.o1",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n33_co_hoa",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "vi": "Cô đang vá lưới, cháu thử câu một lượt ở bờ sông nhé.",
+      "en": "I am mending the net. Could you fish for a turn from the riverbank?",
+      "estSec": 3.5,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_03.o2",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n33_co_hoa",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "vi": "Đứng trên nền khô, giữ khoảng cách với mép nước.",
+      "en": "Stand on dry ground and keep back from the water’s edge.",
+      "estSec": 3.2,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_03.p1",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n33_co_hoa",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "vi": "Thu dây gọn khi đổi chỗ, đừng để vướng lối.",
+      "en": "Wind up the line before moving so it does not catch on the path.",
+      "estSec": 2.9,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_03.d1",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n33_co_hoa",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "vi": "Cảm ơn cháu, chỗ câu vẫn gọn cho người đến sau.",
+      "en": "Thank you. The fishing spot is tidy for the next person.",
+      "estSec": 3.1,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_04.o1",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n35_ba_lieu",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "vi": "Cháu phụ bà một ca bếp cơm ở bến nhé.",
+      "en": "Could you help me for a shift at the riverside kitchen?",
+      "estSec": 2.5,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_04.o2",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n35_ba_lieu",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "vi": "Rửa tay trước, bát sạch đặt trên kệ trong.",
+      "en": "Wash your hands first. Clean bowls go on the inside shelf.",
+      "estSec": 2.8,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_04.p1",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n35_ba_lieu",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "vi": "Nắp nồi nóng đấy, dùng khăn lót khi nhấc.",
+      "en": "The pot lid is hot. Use a cloth when lifting it.",
+      "estSec": 2.7,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_04.d1",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n35_ba_lieu",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "vi": "Có cháu phụ, bà xếp được mâm cơm gọn gàng.",
+      "en": "With your help, I could set out the meal neatly.",
+      "estSec": 2.8,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_05.o1",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n36_chu_phong",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "vi": "Cháu chụp giá gỗ giúp chú xem có chỗ đặt tấm mới không.",
+      "en": "Could you photograph the timber rack so I can see if a new plank will fit?",
+      "estSec": 3.7,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_05.o2",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n36_chu_phong",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "vi": "Đứng ngoài khu đang sửa, không chạm dụng cụ.",
+      "en": "Stay outside the repair area and do not touch the tools.",
+      "estSec": 2.9,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_05.p1",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n36_chu_phong",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "vi": "Lấy cả đầu giá vào ảnh để chú nhìn khoảng trống.",
+      "en": "Include the end of the rack so I can see the available space.",
+      "estSec": 3.2,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_05.d1",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n36_chu_phong",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "vi": "Chú thấy chỗ rồi, lát nữa sẽ nhờ người khiêng cùng.",
+      "en": "I can see the space. I will ask someone to help carry it later.",
+      "estSec": 3.4,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_06.o1",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n38_ngoc",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "vi": "Bạn chụp giúp mình ánh chiều trên sông Cấm nhé.",
+      "en": "Could you photograph the afternoon light on sông Cấm for me?",
+      "estSec": 3.1,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_06.o2",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n38_ngoc",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "vi": "Mình đang chọn góc nhìn từ lối đi trên bờ.",
+      "en": "I am choosing a view from the shore-side path.",
+      "estSec": 2.8,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_06.p1",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n38_ngoc",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "vi": "Đứng trên lối chắc chắn, đừng lùi sát mép nước.",
+      "en": "Stay on the firm path and do not step back toward the water.",
+      "estSec": 3.1,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_06.d1",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n38_ngoc",
+      "voiceRole": "f_young",
+      "emotion": "cheerful",
+      "vi": "Góc này có cả khoảng trời, mình thích đấy.",
+      "en": "This view includes some sky too. I like it.",
+      "estSec": 2.8,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_07.o1",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n39_chu_tho",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "vi": "Cháu phụ một ca bốc xếp học việc ở kho bến nhé.",
+      "en": "Could you help with an apprentice loading shift at the riverside warehouse?",
+      "estSec": 3.1,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_07.o2",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n39_chu_tho",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "vi": "Mũ và găng cho ca có sẵn, mang đủ trước khi vào.",
+      "en": "A helmet and gloves are provided for the shift. Put them on before entering.",
+      "estSec": 3.2,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_07.p1",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n39_chu_tho",
+      "voiceRole": "m_middle",
+      "emotion": "neutral",
+      "vi": "Hàng nặng thì gọi người phụ, đừng tự khiêng quá sức.",
+      "en": "Ask for help with heavy cargo; do not lift beyond your ability.",
+      "estSec": 3.5,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_07.d1",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n39_chu_tho",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "vi": "Lối kho thông rồi, chú cảm ơn cháu làm cẩn thận.",
+      "en": "The warehouse path is clear. Thank you for working carefully.",
+      "estSec": 3.2,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_08.o1",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n40_ba_nam",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "vi": "Cháu chụp giúp bà chậu cây cạnh lối đi nhé.",
+      "en": "Could you photograph the plant beside the path for me?",
+      "estSec": 2.9,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_08.o2",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n40_ba_nam",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "vi": "Bà muốn xem lá có nhận được ánh sáng đều không.",
+      "en": "I want to see whether the leaves are getting even light.",
+      "estSec": 3.1,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_08.p1",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n40_ba_nam",
+      "voiceRole": "f_elder",
+      "emotion": "neutral",
+      "vi": "Đừng bước vào luống, đứng ngoài là nhìn rõ rồi.",
+      "en": "Please stay outside the planting bed. The view is clear from there.",
+      "estSec": 3.1,
+      "nl_intentional": []
+    },
+    {
+      "lineId": "vp_K4_08.d1",
+      "file": "content/v2/tasks/viec_pho_K4.json",
+      "speaker": "n40_ba_nam",
+      "voiceRole": "f_elder",
+      "emotion": "warm",
+      "vi": "Bà thấy rồi, để bà xoay chậu một chút.",
+      "en": "I can see it now. I will turn the pot a little.",
+      "estSec": 2.5,
       "nl_intentional": []
     }
   ]
