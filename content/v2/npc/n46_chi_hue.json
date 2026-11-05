@@ -1,0 +1,778 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n46_chi_hue",
+  "row": 46,
+  "name": {
+    "vi": "Chị Huệ",
+    "en": "Huệ"
+  },
+  "zone": "K5",
+  "kept": false,
+  "role": {
+    "vi": "Cho thuê phòng trọ cạnh ga",
+    "en": "Lodging-house manager near the station"
+  },
+  "roleTag": "nha_tro",
+  "gender": "f",
+  "ageBand": "adult",
+  "voiceRole": "f_adult",
+  "accent": "hp",
+  "personality": {
+    "vi": "Chị Huệ kín đáo, ngăn nắp và để khách tự quyết định khi nào muốn trò chuyện. Chị để ý những điều nhỏ giúp người ở trọ thấy yên tâm.",
+    "en": "Huệ is discreet and organised, letting guests decide when to talk. She notices small things that make a lodging house feel welcoming."
+  },
+  "bio": {
+    "vi": "Chị quản lý nhà nghỉ cạnh ga và ở gần gia đình. Một người khách trọ không về khiến chị giữ lại câu hỏi chưa có lời giải.",
+    "en": "She manages a lodging house by the station and lives near her family. A guest who did not return left her with an unanswered question."
+  },
+  "hours": "0–24",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 6,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K5",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 6,
+      "to": 7,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K5",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 7,
+      "to": 8,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 8,
+      "to": 16,
+      "activity": "work",
+      "place": {
+        "kind": "work",
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "label": {
+          "vi": "Nhà trọ cạnh ga",
+          "en": "Lodging house by the station"
+        }
+      },
+      "rain": "indoors",
+      "note": "Nhà trọ đón khách cả ngày; đây là ca đại diện của chị, những giờ khác có người trực."
+    },
+    {
+      "from": 16,
+      "to": 17,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 17,
+      "to": 22,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K5",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 22,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K5",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "xa_phong",
+      "giftKind": "household",
+      "vi": "xà phòng dịu mùi",
+      "en": "mild soap"
+    },
+    {
+      "tag": "hoa_cuc",
+      "giftKind": "flower",
+      "vi": "hoa cúc nhỏ",
+      "en": "small chrysanthemums"
+    },
+    {
+      "tag": "so_phong",
+      "giftKind": "stationery",
+      "vi": "sổ bìa vải",
+      "en": "clothbound notebook"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "tinh_dau",
+      "giftKind": "household",
+      "vi": "tinh dầu mùi gắt",
+      "en": "strongly scented oil"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n41_co_man",
+      "vi": "Nhận khách cô chỉ đến từ quầy ga.",
+      "en": "Welcomes travellers the stallkeeper sends from the station."
+    },
+    {
+      "npc": "n45_anh_dat",
+      "vi": "Biết tài xế thường gặp khách khuya.",
+      "en": "Knows the taxi driver who meets late arrivals."
+    },
+    {
+      "npc": "n50_xuan",
+      "vi": "Nhận ra người khách hay qua ga.",
+      "en": "Recognises the traveller who often comes through the station."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Chị nghỉ ca; quầy nhà trọ vẫn có người trực.",
+    "en": "I am off shift; the lodging desk remains staffed."
+  },
+  "lines": [
+    {
+      "id": "n46_chi_hue.d01",
+      "vi": "Chào em, ga đông khách nên chị vừa sắp lại chìa phòng.",
+      "en": "Hello. The station is busy, so I have just sorted the room keys.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n46_chi_hue.d02",
+      "vi": "Trưa rồi, em muốn xem phòng hay nghỉ một lát?",
+      "en": "It is noon. Would you like to see a room or rest a while?",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n46_chi_hue.d03",
+      "vi": "Chiều mát hơn rồi, em vào hỏi phòng à?",
+      "en": "The afternoon is cooler. Are you here to ask about a room?",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n46_chi_hue.d04",
+      "vi": "Em cứ ngồi xuống, chị lấy sổ phòng cho xem.",
+      "en": "Please sit down. I will get the room book for you.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n46_chi_hue.d05",
+      "vi": "Đi đường cẩn thận, nhà trọ vẫn có người trực.",
+      "en": "Take care on your way. Someone will still be at the desk.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n46_chi_hue.d06",
+      "vi": "Chị bàn giao ca đây, hẹn gặp em hôm khác.",
+      "en": "I am handing over my shift. See you another day.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n46_chi_hue.d07",
+      "vi": "Khách xuống ga có thể hỏi phòng ngay khu này.",
+      "en": "Passengers arriving at the station can ask about rooms in this area.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n46_chi_hue.d08",
+      "vi": "Muốn tìm xe quanh ga, em thử hỏi Chú Lâm.",
+      "en": "For a ride around the station, try asking Chú Lâm.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n46_chi_hue.d09",
+      "vi": "Cửa ga có lúc đông người, giữ hành lý gần mình.",
+      "en": "The station entrance can get busy. Keep your luggage close.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n46_chi_hue.d10",
+      "vi": "Khách lạc đường đang hỏi gần ga, chị mang bản chỉ đường ra.",
+      "en": "A traveller is asking for directions near the station. I will bring a map.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "khach_lac"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n46_chi_hue.d11",
+      "vi": "Khu phố mất điện, chị để đèn dự phòng ở quầy.",
+      "en": "The neighbourhood has lost power. I keep a backup light at the desk.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mat_dien"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n46_chi_hue.d12",
+      "vi": "Trước khi giao phòng, chị kiểm khóa và khăn sạch.",
+      "en": "Before handing over a room, I check the lock and clean towels.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n46_chi_hue.d13",
+      "vi": "Khách muốn yên tĩnh thì chị nói rõ chỗ nào ít ồn.",
+      "en": "If a guest wants quiet, I explain which rooms are less noisy.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n46_chi_hue.d14",
+      "vi": "Sổ phòng cần ghi rõ ngày đến để bàn giao ca.",
+      "en": "The room book needs a clear arrival date for the next shift.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n46_chi_hue.d15",
+      "vi": "Mưa hắt vào cửa, em để túi dưới mái cho khô.",
+      "en": "Rain is blowing through the door. Keep your bag under the awning.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n46_chi_hue.d16",
+      "vi": "Khăn ướt do mưa cứ treo lên, chị có móc đây.",
+      "en": "Hang your rain-soaked towel up; I have a hook here.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n46_chi_hue.d17",
+      "vi": "Nắng đến cửa sổ rồi, chị kéo rèm cho dịu phòng.",
+      "en": "Sunlight has reached the window. I will draw the curtain a little.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n46_chi_hue.d18",
+      "vi": "Gió làm cánh cửa kêu, chị chèn lại trước đã.",
+      "en": "The wind is rattling the door. I will secure it.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n46_chi_hue.d19",
+      "vi": "Em vừa ở cảng về, để giày ngoài cửa cho sạch phòng.",
+      "en": "Back from the port? Leave your shoes by the door to keep the room clean.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n46_chi_hue.d20",
+      "vi": "Ca bếp xong rồi, em có cần nước ấm nghỉ chân không?",
+      "en": "Finished your kitchen shift? Would you like warm water while you rest?",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n46_chi_hue.d21",
+      "vi": "Sau chuyến giao hàng, em nhớ kiểm lại đồ mang theo.",
+      "en": "After a delivery, remember to check you have your belongings.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n46_chi_hue.d22",
+      "vi": "Chị thay tấm lót ở cửa mỗi khi có người đi mưa về.",
+      "en": "I change the doormat when people come in from the rain.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n46_chi_hue.d23",
+      "vi": "Có người thích phòng gần cầu thang cho tiện đi lại.",
+      "en": "Some guests prefer a room near the stairs for easy access.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n46_chi_hue.d24",
+      "vi": "Chìa khóa dự phòng cất ở ngăn riêng cho khỏi lẫn.",
+      "en": "I keep spare keys in a separate drawer so they do not get mixed up.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n46_chi_hue.d25",
+      "vi": "Chị thích căn phòng sáng vừa đủ, không chói.",
+      "en": "I like a room with enough light but no glare.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n46_chi_hue.d26",
+      "vi": "Khách mới đến thường hỏi chỗ treo áo trước tiên.",
+      "en": "New arrivals often ask where they can hang a coat first.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n46_chi_hue.d27",
+      "vi": "Người nhà chị thỉnh thoảng ghé phụ gấp khăn.",
+      "en": "My family sometimes visits and helps fold towels.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n46_chi_hue.d28",
+      "vi": "Một chỗ ngủ gọn gàng giúp người đi xa bớt mệt.",
+      "en": "A tidy place to sleep helps a traveller feel less tired.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n46_chi_hue.d29",
+      "vi": "Đồ khách để quên, chị ghi lại rồi cất cẩn thận.",
+      "en": "When a guest leaves something behind, I record it and put it somewhere safe.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n46_chi_hue.d30",
+      "vi": "Buổi giao ca, chị nhắc người trực về những phòng mới nhận.",
+      "en": "At handover I tell the next person about newly occupied rooms.",
+      "voiceRole": "f_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n46_chi_hue.r01",
+        "vi": "Chị nhìn là nhớ người hỏi phòng gần cửa sổ hôm trước.",
+        "en": "I recognise the person who asked about the room near a window.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n46_chi_hue.r02",
+        "vi": "Em cứ ghé quầy hỏi nếu cần tìm chỗ ngồi.",
+        "en": "Come to the desk if you need somewhere to sit.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n46_chi_hue.r03",
+        "vi": "Thấy em chào khách mới, chị vui lắm.",
+        "en": "I was glad to see you greet the new guest.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.4
+      }
+    ],
+    "quen": [
+      {
+        "id": "n46_chi_hue.r04",
+        "vi": "Quen rồi, chị bớt chút tiền phòng cho em.",
+        "en": "Now we know each other, I can take a little off the room price.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n46_chi_hue.r05",
+        "vi": "Em bận tay thì nhờ chị giữ túi ở quầy.",
+        "en": "If your hands are full, ask me to keep your bag at the desk.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      },
+      {
+        "id": "n46_chi_hue.r06",
+        "vi": "Cần thêm móc áo, chị mang lên giúp.",
+        "en": "If you need another clothes hook, I will bring one up.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      }
+    ],
+    "than": [
+      {
+        "id": "n46_chi_hue.r07",
+        "vi": "Chị thấy mình thân rồi, rảnh cùng uống trà ngoài hiên.",
+        "en": "I feel we are close now. Let us have tea on the porch when free.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      },
+      {
+        "id": "n46_chi_hue.r08",
+        "vi": "Có chuyện một khách trọ không về, chị muốn kể em nghe.",
+        "en": "I would like to tell you about a guest who never returned.",
+        "voiceRole": "f_adult",
+        "emotion": "worried",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      },
+      {
+        "id": "n46_chi_hue.r09",
+        "vi": "Trước khi ghé, em nhắn chị để chị bàn giao quầy.",
+        "en": "Message before visiting so I can hand over the desk.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n46_chi_hue.r10",
+        "vi": "Em là người chị tin cậy; mở quầy chị qua giúp sắp xếp.",
+        "en": "You are someone I trust. If you open a stall, I will help arrange it.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      },
+      {
+        "id": "n46_chi_hue.r11",
+        "vi": "Chị dành tặng em chiếc khăn thêu nhỏ cho góc cửa hàng.",
+        "en": "I would like you to have a small embroidered cloth for your shop.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      },
+      {
+        "id": "n46_chi_hue.r12",
+        "vi": "Bạn tri kỷ cần người tiếp khách ở quầy, chị giúp được.",
+        "en": "If my closest friend needs someone to welcome customers, I can help.",
+        "voiceRole": "f_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n46_chi_hue.g01",
+        "vi": "Hoa cúc này đặt ở quầy sáng hẳn lên, cảm ơn em.",
+        "en": "These chrysanthemums brighten the desk. Thank you!",
+        "voiceRole": "f_adult",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n46_chi_hue.g02",
+        "vi": "Sổ bìa vải đẹp quá, chị dùng ghi việc mỗi ca.",
+        "en": "This clothbound notebook is lovely. I will use it for shift notes.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n46_chi_hue.g03",
+        "vi": "Cảm ơn em đã nhớ đến chị lúc đi qua ga.",
+        "en": "Thank you for thinking of me as you passed the station.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n46_chi_hue.g04",
+        "vi": "Mùi hơi đậm với chị, nhưng em chọn quà chu đáo quá.",
+        "en": "The scent is a bit strong for me, but it was thoughtful of you.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2157,
+    "estSec": 143.4,
+    "writtenBy": "G13a3"
+  }
+}

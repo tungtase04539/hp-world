@@ -1,0 +1,807 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n50_xuan",
+  "row": 50,
+  "name": {
+    "vi": "Xuân",
+    "en": "Xuân"
+  },
+  "zone": "K5",
+  "kept": false,
+  "role": {
+    "vi": "Khách thường đi tàu",
+    "en": "Frequent train traveller"
+  },
+  "roleTag": "khach_di_tau",
+  "gender": "f",
+  "ageBand": "young",
+  "voiceRole": "f_young",
+  "accent": "neutral",
+  "personality": {
+    "vi": "Xuân nói nhỏ nhẹ, quan sát kỹ và giữ giọng trung tính của người từ nơi khác đến. Cô thích nghe người ta kể chuyện nhà mà không tò mò quá mức.",
+    "en": "Xuân speaks gently with the neutral accent of someone from elsewhere. She observes carefully and listens to stories of home without prying."
+  },
+  "bio": {
+    "vi": "Xuân hay đi tàu và thường nhắn về cho gia đình sau mỗi chuyến. Những lần trở lại ga khiến cô nhớ chuyện quê và giữ lại một vé tàu cũ.",
+    "en": "Xuân often travels by train and messages her family after a journey. Returning to the station brings thoughts of home and an old train ticket."
+  },
+  "hours": "06–10, 16–20",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 5,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K5",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 6,
+      "to": 10,
+      "activity": "work",
+      "place": {
+        "kind": "station",
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "label": {
+          "vi": "Khu chờ gần ga",
+          "en": "Waiting area near the station"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 10,
+      "to": 11,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 11,
+      "to": 15,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K5",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 15,
+      "to": 16,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 16,
+      "to": 20,
+      "activity": "work",
+      "place": {
+        "kind": "station",
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "label": {
+          "vi": "Khu chờ gần ga",
+          "en": "Waiting area near the station"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 20,
+      "to": 21,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 21,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K5",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "cam_ngot",
+      "giftKind": "fruit",
+      "vi": "cam ngọt",
+      "en": "sweet oranges"
+    },
+    {
+      "tag": "sach_mong",
+      "giftKind": "book",
+      "vi": "sách truyện mỏng",
+      "en": "slim storybook"
+    },
+    {
+      "tag": "but_chi",
+      "giftKind": "stationery",
+      "vi": "bút chì gỗ",
+      "en": "wooden pencil"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "tra_dac",
+      "giftKind": "tea",
+      "vi": "trà pha quá đặc",
+      "en": "very strong tea"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n41_co_man",
+      "vi": "Hay hỏi cô tin khách qua ga.",
+      "en": "Often asks her for news of station travellers."
+    },
+    {
+      "npc": "n44_chu_lam",
+      "vi": "Là khách quen xe ôm của chú.",
+      "en": "Is a regular passenger of his motorbike taxi."
+    },
+    {
+      "npc": "n46_chi_hue",
+      "vi": "Biết nhà trọ gần ga để hỏi chỗ nghỉ.",
+      "en": "Knows the lodging house by the station and asks about rooms."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Mình đang rời ga, lát khác gặp lại.",
+    "en": "I am away from the station. See you another time."
+  },
+  "lines": [
+    {
+      "id": "n50_xuan.d01",
+      "vi": "Chào bạn, mình đến ga từ lúc trời vừa sáng.",
+      "en": "Hello. I got to the station just as daylight arrived.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n50_xuan.d02",
+      "vi": "Buổi chiều ở ga yên hơn lúc khách vừa xuống tàu.",
+      "en": "The station is quieter this afternoon than right after passengers arrive.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n50_xuan.d03",
+      "vi": "Tối rồi, mình đang xem lại hành lý trước khi đi.",
+      "en": "It is evening; I am checking my luggage before I leave.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n50_xuan.d04",
+      "vi": "Bạn cũng đợi gần ga sao? Mình có chỗ trống đây.",
+      "en": "Are you waiting near the station too? There is room beside me.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n50_xuan.d05",
+      "vi": "Mình đi trước, mong bạn về nhà thuận đường.",
+      "en": "I am heading off. I hope you have an easy trip home.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n50_xuan.d06",
+      "vi": "Hẹn gặp lại, mình cần tìm chỗ lên tàu.",
+      "en": "See you again. I need to find where to board.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n50_xuan.d07",
+      "vi": "Trước chuyến tàu, bạn nên dành thời gian xem bảng thông tin.",
+      "en": "Before a train, leave time to check the information board.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4
+    },
+    {
+      "id": "n50_xuan.d08",
+      "vi": "Chú Lâm thường đón khách xe ôm quanh ga.",
+      "en": "Chú Lâm often picks up motorbike-taxi passengers around the station.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n50_xuan.d09",
+      "vi": "Nếu cần phòng gần ga, bạn có thể hỏi Chị Huệ.",
+      "en": "If you need a room near the station, you can ask Chị Huệ.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n50_xuan.d10",
+      "vi": "Có người đang tìm đường ở cửa ga, mình hỏi xem họ cần gì.",
+      "en": "Someone at the station entrance is looking for directions. I will ask what they need.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "khach_lac"
+      },
+      "nl_intentional": [],
+      "estSec": 3.8
+    },
+    {
+      "id": "n50_xuan.d11",
+      "vi": "Mưa rào bất chợt, mình kéo hành lý vào dưới mái.",
+      "en": "A sudden shower! I will bring my luggage under the awning.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n50_xuan.d12",
+      "vi": "Trước khi lên tàu, mình kiểm lại giấy tờ và túi nhỏ.",
+      "en": "Before boarding, I check my papers and small bag.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n50_xuan.d13",
+      "vi": "Hành lý đặt gọn thì người khác đi qua dễ hơn.",
+      "en": "Keeping luggage tidy leaves more room for others to pass.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n50_xuan.d14",
+      "vi": "Có chuyến phải chờ, mình chọn chỗ không chắn lối.",
+      "en": "When I need to wait, I choose a spot that does not block the way.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n50_xuan.d15",
+      "vi": "Mưa làm quai túi ướt, mình lau trước khi cầm.",
+      "en": "Rain has wet my bag handles. I will dry them before carrying it.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n50_xuan.d16",
+      "vi": "Nếu mưa còn lớn, mình chờ trong nhà ga thêm chút.",
+      "en": "If the rain stays heavy, I will wait inside the station a little longer.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n50_xuan.d17",
+      "vi": "Nắng chiếu qua cửa, mình tìm chỗ ngồi đỡ chói.",
+      "en": "Sunlight comes through the door; I will find a seat out of the glare.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n50_xuan.d18",
+      "vi": "Gió lật trang sách, mình kẹp vé vào giữa.",
+      "en": "The wind is turning my book’s pages, so I will use my ticket as a marker.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n50_xuan.d19",
+      "vi": "Bạn vừa làm ở cảng à? Tay còn vết bụi kìa.",
+      "en": "Were you just working at the port? There is still dust on your hands.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n50_xuan.d20",
+      "vi": "Mùi đồ ăn thơm quá, bạn vừa xong ca bếp sao?",
+      "en": "That food smells lovely. Did you just finish a kitchen shift?",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n50_xuan.d21",
+      "vi": "Vừa giao hàng xong, bạn có kịp nghỉ chưa?",
+      "en": "Finished delivering? Have you had a chance to rest?",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n50_xuan.d22",
+      "vi": "Mỗi lần về quê, mình hay mang ít trái cây cho nhà.",
+      "en": "Whenever I visit home, I bring some fruit for my family.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n50_xuan.d23",
+      "vi": "Tiếng bánh vali trên nền ga nghe rất quen.",
+      "en": "The sound of suitcase wheels on the station floor is familiar.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n50_xuan.d24",
+      "vi": "Mình thích ngồi đọc vài trang sách trong lúc chờ.",
+      "en": "I like reading a few pages while I wait.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n50_xuan.d25",
+      "vi": "Có chuyến đi ngắn vẫn khiến mình nhớ nhà.",
+      "en": "Even a short journey can make me think of home.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n50_xuan.d26",
+      "vi": "Mình cất vé cũ trong ngăn riêng của cuốn sổ.",
+      "en": "I keep an old ticket in a separate pocket of my notebook.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n50_xuan.d27",
+      "vi": "Nghe tiếng tàu, mình luôn nhìn lại xem đã đủ đồ chưa.",
+      "en": "When I hear a train, I always check that I have everything.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n50_xuan.d28",
+      "vi": "Người nhà hay hỏi mình có ăn trước khi đi không.",
+      "en": "My family often asks whether I ate before leaving.",
+      "voiceRole": "f_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n50_xuan.d29",
+      "vi": "Ga đông, chỉ cần nhường nhau một khoảng là dễ đi hơn.",
+      "en": "When the station is crowded, a little room for each other helps.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n50_xuan.d30",
+      "vi": "Hôm nay mình chọn ngồi gần cửa để thấy người qua lại.",
+      "en": "Today I chose a seat near the door to watch people passing.",
+      "voiceRole": "f_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n50_xuan.r01",
+        "vi": "Bạn lại chờ ở cửa ga à? Mình nhận ra dáng rồi.",
+        "en": "Waiting by the station door again? I recognise you now.",
+        "voiceRole": "f_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n50_xuan.r02",
+        "vi": "Gặp bạn trong lúc đợi tàu, mình thấy quen thuộc hơn.",
+        "en": "Seeing you while waiting for a train makes the place feel familiar.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n50_xuan.r03",
+        "vi": "Bạn vẫn chọn chiếc ghế có thể nhìn ra lối đi à?",
+        "en": "Do you still choose the seat overlooking the walkway?",
+        "voiceRole": "f_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "quen": [
+      {
+        "id": "n50_xuan.r04",
+        "vi": "Quen nhau rồi, mình giữ hộ túi lúc bạn mua nước.",
+        "en": "Now we know each other, I can watch your bag while you get water.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      },
+      {
+        "id": "n50_xuan.r05",
+        "vi": "Nếu cần xem bảng giờ tàu, mình giúp bạn tìm.",
+        "en": "If you need the train information board, I can help you find it.",
+        "voiceRole": "f_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n50_xuan.r06",
+        "vi": "Bạn có đồ cồng kềnh, mình giúp mang vào trong nhé.",
+        "en": "If you have a bulky bag, let me help carry it inside.",
+        "voiceRole": "f_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      }
+    ],
+    "than": [
+      {
+        "id": "n50_xuan.r07",
+        "vi": "Mình thấy gần bạn hơn rồi; hôm nào hẹn nhau kể chuyện quê.",
+        "en": "I feel closer to you now. Let us meet and talk about home sometime.",
+        "voiceRole": "f_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      },
+      {
+        "id": "n50_xuan.r08",
+        "vi": "Mình có vé tàu cũ và một chuyện muốn kể bạn nghe.",
+        "en": "I have an old train ticket and a story I want to tell you.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n50_xuan.r09",
+        "vi": "Bạn nhắn mình trước chuyến nhé, mình sẽ ra gặp.",
+        "en": "Message me before your journey and I will come meet you.",
+        "voiceRole": "f_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n50_xuan.r10",
+        "vi": "Bạn là tri kỷ, mở cửa hàng mình sang chào khách cùng.",
+        "en": "You are a dear friend. If you open a shop, I will help greet customers.",
+        "voiceRole": "f_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n50_xuan.r11",
+        "vi": "Mình muốn tặng bạn chiếc dấu sách tự làm này.",
+        "en": "I would like to give you this handmade bookmark.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n50_xuan.r12",
+        "vi": "Lúc quầy đông, cứ nhắn mình đến phụ sắp đồ.",
+        "en": "When your counter is busy, message me to help arrange things.",
+        "voiceRole": "f_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n50_xuan.g01",
+        "vi": "Cuốn sách mỏng vừa túi, mình đọc trên chuyến tới.",
+        "en": "This slim book fits my bag. I will read it on my next trip.",
+        "voiceRole": "f_young",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n50_xuan.g02",
+        "vi": "Cam thơm quá, mình mang về chia với gia đình.",
+        "en": "These oranges smell lovely. I will share them with my family.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n50_xuan.g03",
+        "vi": "Cảm ơn bạn, mình rất vui vì được bạn nhớ đến.",
+        "en": "Thank you. It means a lot that you thought of me.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n50_xuan.g04",
+        "vi": "Mình không quen vị này, nhưng cảm ơn bạn đã chọn.",
+        "en": "I am not used to this flavour, but thank you for choosing it.",
+        "voiceRole": "f_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2174,
+    "estSec": 144.9,
+    "writtenBy": "G13a3"
+  }
+}

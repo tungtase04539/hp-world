@@ -1,0 +1,794 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n60_sang",
+  "row": 60,
+  "name": {
+    "vi": "Sang",
+    "en": "Sang"
+  },
+  "zone": "K6",
+  "kept": false,
+  "role": {
+    "vi": "Công nhân cảng ca đêm",
+    "en": "Night-shift port worker"
+  },
+  "roleTag": "cong_nhan_dem",
+  "jobLink": "boc_xep",
+  "gender": "m",
+  "ageBand": "young",
+  "voiceRole": "m_young",
+  "accent": "hp",
+  "personality": {
+    "vi": "Sang cởi mở, hay rủ bạn nghỉ cùng và không giấu lúc mình mệt. Cậu chú ý bảo hộ, sẵn sàng hỏi tổ khi chưa rõ việc.",
+    "en": "Sang is open, invites friends to take breaks, and admits when he is tired. He pays attention to protective gear and asks the crew when unsure."
+  },
+  "bio": {
+    "vi": "Sang làm công nhân ca đêm ở cảng, ngủ ban ngày và sống gần gia đình. Những ca làm cùng đồng đội để lại cho cậu một chuyện muốn chia sẻ.",
+    "en": "Sang works nights at the port, sleeps during the day, and lives near family. His shifts with the crew have left him with a story to share."
+  },
+  "hours": "22–06",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 6,
+      "activity": "work",
+      "place": {
+        "kind": "port",
+        "zone": "K6",
+        "near": "Cảng Hoàng Diệu",
+        "label": {
+          "vi": "Khu làm việc ca đêm",
+          "en": "Night-shift work area"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 6,
+      "to": 7,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K6",
+        "near": "Cảng Hoàng Diệu",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 7,
+      "to": 14,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K6",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 14,
+      "to": 15,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K6",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 15,
+      "to": 20,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K6",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 20,
+      "to": 21,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K6",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 21,
+      "to": 22,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K6",
+        "near": "Cảng Hoàng Diệu",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 22,
+      "to": 24,
+      "activity": "work",
+      "place": {
+        "kind": "port",
+        "zone": "K6",
+        "near": "Cảng Hoàng Diệu",
+        "label": {
+          "vi": "Khu làm việc ca đêm",
+          "en": "Night-shift work area"
+        }
+      },
+      "rain": "shelter"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "khan_mat",
+      "giftKind": "household",
+      "vi": "khăn mặt mềm",
+      "en": "soft face towel"
+    },
+    {
+      "tag": "chuoi",
+      "giftKind": "fruit",
+      "vi": "chuối chín",
+      "en": "ripe bananas"
+    },
+    {
+      "tag": "so_tay",
+      "giftKind": "stationery",
+      "vi": "sổ tay bỏ túi",
+      "en": "pocket notebook"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "keo_ngot",
+      "giftKind": "sweet",
+      "vi": "kẹo quá ngọt",
+      "en": "very sweet sweets"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n51_chu_thang",
+      "vi": "Biết chú tổ trưởng bốc xếp ở cảng.",
+      "en": "Knows the port loading team leader."
+    },
+    {
+      "npc": "n56_chi_duyen",
+      "vi": "Ghé bếp ăn ca trước giờ làm.",
+      "en": "Visits the shift kitchen before work."
+    },
+    {
+      "npc": "n52_bac_bay",
+      "vi": "Gặp bác bảo vệ lúc đổi ca ở cổng.",
+      "en": "Sees the gate guard during shift changes."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Sang đang nghỉ ca đêm, tối sẽ trở lại cảng.",
+    "en": "I am resting after the night shift and will return this evening."
+  },
+  "lines": [
+    {
+      "id": "n60_sang.d01",
+      "vi": "Chào bạn, ca đêm vừa bắt đầu ở bãi hàng.",
+      "en": "Hello. The night shift has just begun in the cargo yard.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "dem"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n60_sang.d02",
+      "vi": "Sắp sáng rồi, mình kiểm lại việc trước khi bàn giao.",
+      "en": "Dawn is near. I am checking the work before handover.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n60_sang.d03",
+      "vi": "Chiều ở nhà mình ăn cơm trước khi chuẩn bị đi ca.",
+      "en": "At home this afternoon, I am eating before getting ready for my shift.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu",
+        "place": "home"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n60_sang.d04",
+      "vi": "Bạn cũng trực đêm à? Mình ngồi nghỉ cùng một lát.",
+      "en": "Are you on nights too? Let us sit together for a short break.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n60_sang.d05",
+      "vi": "Bạn về cẩn thận, ngủ đủ rồi hãy làm việc tiếp.",
+      "en": "Take care going home. Get enough sleep before working again.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n60_sang.d06",
+      "vi": "Mình bàn giao xong sẽ về nghỉ, gặp lại bạn sau.",
+      "en": "Once handover is done, I will go home and rest. See you.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n60_sang.d07",
+      "vi": "Lối cổng đêm vẫn có xe tải, đi đúng đường người đi bộ.",
+      "en": "Lorries still use the gate at night. Follow the pedestrian route.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n60_sang.d08",
+      "vi": "Muốn biết ca tàu, hỏi điều độ đang trực ở cảng.",
+      "en": "For ship-shift information, ask the dispatcher on duty at the port.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n60_sang.d09",
+      "vi": "Trước ca đêm, bạn có thể hỏi bếp về giờ nhận cơm.",
+      "en": "Before the night shift, you can ask the kitchen when meals are ready.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n60_sang.d10",
+      "vi": "Có tàu vào, cả tổ chờ phân công rồi mới đến vị trí.",
+      "en": "A ship is arriving. The crew waits for assignments before moving into position.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "tau_vao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n60_sang.d11",
+      "vi": "Mưa rào giữa ca, mình đưa đồ cần giữ khô vào mái.",
+      "en": "A shower during the shift. I will move things that must stay dry under cover.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n60_sang.d12",
+      "vi": "Đèn khu làm việc chưa đủ sáng thì mình báo tổ trưởng.",
+      "en": "If the work area is not bright enough, I tell the crew leader.",
+      "voiceRole": "m_young",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n60_sang.d13",
+      "vi": "Mũ và găng vừa tay rồi mình mới nhận việc.",
+      "en": "I make sure my hard hat and gloves fit before starting work.",
+      "voiceRole": "m_young",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n60_sang.d14",
+      "vi": "Buồn ngủ thì mình báo nghỉ, không cố làm gần hàng.",
+      "en": "If I am sleepy, I ask for a break rather than work near cargo.",
+      "voiceRole": "m_young",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n60_sang.d15",
+      "vi": "Mưa làm nền bãi trơn, cả nhóm đi chậm lại.",
+      "en": "Rain has made the yard slippery. The group walks more slowly.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n60_sang.d16",
+      "vi": "Áo ướt rồi, mình thay áo khô khi được nghỉ.",
+      "en": "My clothes are wet. I will change into dry ones on my break.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n60_sang.d17",
+      "vi": "Nắng sớm vừa lên, mình chuẩn bị về ngủ sau ca.",
+      "en": "The morning sun is up. I am getting ready to sleep after my shift.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n60_sang.d18",
+      "vi": "Gió mạnh quá, mình chờ người phụ trách kiểm khu hàng.",
+      "en": "The wind is strong. I will wait for the supervisor to check the cargo area.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n60_sang.d19",
+      "vi": "Bạn xong ca cảng rồi à? Mình rủ nhau nghỉ trước nhé.",
+      "en": "Finished your port shift? Let us take a break first.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n60_sang.d20",
+      "vi": "Bạn vừa xong ca bếp, kịp ăn gì trước khi nghỉ chưa?",
+      "en": "Finished a kitchen shift? Did you get to eat before resting?",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n60_sang.d21",
+      "vi": "Chuyến giao khuya vừa xong, bạn nhớ dừng nghỉ.",
+      "en": "Your late delivery is done. Remember to stop and rest.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n60_sang.d22",
+      "vi": "Nhà mình giữ yên để mình ngủ sau ca đêm.",
+      "en": "My family keeps things quiet so I can sleep after the night shift.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n60_sang.d23",
+      "vi": "Ở bãi đêm, mình nghe tiếng xe rõ hơn lúc đông người.",
+      "en": "In the yard at night, I hear the vehicles more clearly than in a crowd.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n60_sang.d24",
+      "vi": "Mình để găng đúng ngăn, khỏi tìm trong bóng tối.",
+      "en": "I keep my gloves in their compartment so I do not search in the dark.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n60_sang.d25",
+      "vi": "Một câu hỏi trước lượt hàng giúp cả nhóm đỡ lúng túng.",
+      "en": "A question before moving cargo helps the whole group avoid confusion.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n60_sang.d26",
+      "vi": "Bạn mới vào ca cứ nhờ người có kinh nghiệm chỉ cùng.",
+      "en": "New to the shift? Ask an experienced colleague to guide you.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n60_sang.d27",
+      "vi": "Chị Duyên hay nhắc mình ăn trước khi đi làm đêm.",
+      "en": "Chị Duyên often reminds me to eat before a night shift.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n60_sang.d28",
+      "vi": "Gần hết ca, mình ghi phần còn chờ để người sau biết.",
+      "en": "Near shift end, I note pending work for the next person.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n60_sang.d29",
+      "vi": "Nước uống để ở chỗ nghỉ, lúc rảnh mình ghé lấy.",
+      "en": "Drinking water is in the rest area. I will get some on a break.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n60_sang.d30",
+      "vi": "Có người đi cùng ca, đoạn nghỉ thấy vui hơn.",
+      "en": "Having a friend on the same shift makes breaks nicer.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n60_sang.r01",
+        "vi": "Đầu ca có bạn nhắc kiểm đèn, mình nhận ra ngay.",
+        "en": "I recognise you reminding us to check the lights at shift start.",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n60_sang.r02",
+        "vi": "Bạn đứng chờ cùng mình ở lối an toàn hôm trước.",
+        "en": "You waited with me in the safe area the other day.",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n60_sang.r03",
+        "vi": "Gặp bạn trong ca đêm, mình nhận ra ngay.",
+        "en": "I recognise you on the night shift now.",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "quen": [
+      {
+        "id": "n60_sang.r04",
+        "vi": "Quen rồi, mình giúp bạn xem lại đồ bảo hộ.",
+        "en": "Now we know each other, I can help check your protective gear.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      },
+      {
+        "id": "n60_sang.r05",
+        "vi": "Bạn buộc dây giày đi, mình giữ hộ sổ ca.",
+        "en": "Tie your shoes; I will hold the shift log for you.",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n60_sang.r06",
+        "vi": "Cần hỏi tổ trưởng, mình đi cùng bạn.",
+        "en": "If you need to ask the crew leader, I will come with you.",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.4
+      }
+    ],
+    "than": [
+      {
+        "id": "n60_sang.r07",
+        "vi": "Có bạn ghé trò chuyện, mình thấy thân rồi; hết ca hẹn ăn sáng nhé.",
+        "en": "Our conversations have brought us close. Let us meet for breakfast after my shift.",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 4.4
+      },
+      {
+        "id": "n60_sang.r08",
+        "vi": "Mình muốn kể bạn nghe chuyện một ca đêm của tổ.",
+        "en": "I would like to tell you about a night shift with the crew.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n60_sang.r09",
+        "vi": "Trước lúc vào ca, bạn nhắn mình hẹn chỗ nghỉ.",
+        "en": "Message me before your shift and we can arrange where to meet for a break.",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n60_sang.r10",
+        "vi": "Tri kỷ của ca đêm mở quầy, mình phụ xếp đồ lúc rảnh.",
+        "en": "If my closest night-shift friend opens a stall, I will help arrange stock.",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n60_sang.r11",
+        "vi": "Mình tặng bạn chiếc túi vải nhỏ đựng găng.",
+        "en": "I would like you to have a little cloth bag for your gloves.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      },
+      {
+        "id": "n60_sang.r12",
+        "vi": "Quầy cần thêm người đón khách, cứ nhắn mình.",
+        "en": "If the stall needs another person to greet customers, message me.",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n60_sang.g01",
+        "vi": "Khăn mềm dùng sau ca rất thích, cảm ơn bạn.",
+        "en": "This soft towel will be lovely after my shift. Thank you.",
+        "voiceRole": "m_young",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n60_sang.g02",
+        "vi": "Chuối chín tiện mang theo lúc nghỉ, mình cảm ơn.",
+        "en": "Ripe bananas are handy for a break. Thank you.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n60_sang.g03",
+        "vi": "Bạn tặng quà làm ca đêm của mình vui hơn.",
+        "en": "Your gift makes my night shift brighter.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n60_sang.g04",
+        "vi": "Mình ít ăn ngọt, nhưng cảm ơn bạn đã chọn.",
+        "en": "I do not eat many sweets, but thank you for choosing this.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2170,
+    "estSec": 144.9,
+    "writtenBy": "G13a3"
+  }
+}

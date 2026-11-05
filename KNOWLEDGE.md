@@ -11060,3 +11060,11 @@ CITYX dùng lưới 450 m; cờ URL `cityx=1` mới bật. `js/cityx_policy.js` 
 - Sáu mở đầu theo xuất thân và sáu chương chung gồm 47 cảnh, 820 câu thoại; mỗi lộ trình đi qua 32 cảnh. Thời lượng cảnh/chương là ước tính chơi cộng lời thoại theo nhánh dài nhất, không cộng các lựa chọn loại trừ nhau.
 - `content/v2/story/_voice_G13b.json` liệt kê đúng một bản ghi cho từng câu thoại, giữ nguyên văn bản, vai giọng, cảm xúc, thời lượng và dấu n/l. Script sinh ngoài repo tại `jobs-out/G13b/tools/build.mjs`; tạo lại export sau mọi sửa đổi nội dung.
 - Giữ id chương/cảnh/câu/lựa chọn ổn định, `speaker` đúng bảng NPC, `ctx.kind` là `story`; người chơi không có voice line. `estSec = Math.max(1, Math.round([...vi].length / 15 * 10) / 10)`; cập nhật metadata, index và voice export khi sửa chữ. Dữ liệu là hợp đồng tạm, không tự thêm loại bước hay trường G0.
+
+## G13a3 (2026-11-05)
+
+- Hồ sơ NPC dùng định dạng tạm `hp.v2.interim.npc/1`; schema ở `content/v2/npc/_schema.json`, kiểm thử ở `tests/v2/content_npc.test.mjs`. Bộ G0 sẽ chuyển đổi, không coi đây là hợp đồng cuối.
+- Hiện có 20/20 hồ sơ G13a3, mỗi hồ sơ 30 câu ngày, 12 câu quan hệ, 4 câu quà: 920 câu. Xuất giọng `content/v2/npc/_voice_G13a3.json` tạo từ toàn bộ câu trong hồ sơ bằng script ngoài repo; phải xuất lại sau mỗi thay đổi nội dung.
+- Giữ ID NPC và giờ/khu/giọng đúng bảng chung; ID câu dùng `<npc_id>.dNN`, `.rNN`, `.gNN`. Mỗi câu có VI/EN, voiceRole, emotion, ctx, nl_intentional và estSec; không có speaker trong hồ sơ.
+- Thời lượng câu: `Math.max(1, Math.round([...vi].length / 15 * 10) / 10)`; metadata cộng số ký tự Unicode và thời lượng đã làm tròn. Không thêm tiền/XP hay tên thương hiệu vào lời.
+- Các ca n47, n48, n60 chỉ giao hai `period` khi làm việc; giữ đúng giờ cố định và đánh dấu câu buổi thứ ba ở nhà bằng `ctx.place: home`, không giả tạo giờ làm. Bộ chuyển đổi phải xử lý thời điểm và địa điểm ngoài ca.

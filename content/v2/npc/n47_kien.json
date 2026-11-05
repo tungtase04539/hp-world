@@ -1,0 +1,779 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n47_kien",
+  "row": 47,
+  "name": {
+    "vi": "Kiên",
+    "en": "Kiên"
+  },
+  "zone": "K5",
+  "kept": false,
+  "role": {
+    "vi": "Nhạc công ở Nhà Kèn",
+    "en": "Musician at Nhà Kèn"
+  },
+  "roleTag": "nhac_cong",
+  "jobLink": "nghe_si",
+  "gender": "m",
+  "ageBand": "young",
+  "voiceRole": "m_young",
+  "accent": "hp",
+  "personality": {
+    "vi": "Kiên vui tính nhưng biết lắng nghe người diễn cùng. Cậu thích âm thanh đời phố và không bao giờ cần nói quá to để gây chú ý.",
+    "en": "Kiên is cheerful and listens closely to fellow performers. He likes the sounds of the street and does not need to shout for attention."
+  },
+  "bio": {
+    "vi": "Kiên chơi nhạc ở Nhà Kèn và ở cùng gia đình. Một chiếc đĩa than cũ khiến cậu muốn kể về những buổi nghe nhạc của mình.",
+    "en": "Kiên plays music at Nhà Kèn and lives with family. An old vinyl record makes him want to share a story about listening to music."
+  },
+  "hours": "16–22",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 7,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K5",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 7,
+      "to": 8,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K5",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 8,
+      "to": 15,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K5",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 15,
+      "to": 16,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K5",
+        "near": "Nhà Kèn",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 16,
+      "to": 22,
+      "activity": "work",
+      "place": {
+        "kind": "landmark",
+        "zone": "K5",
+        "near": "Nhà Kèn",
+        "label": {
+          "vi": "Chỗ biểu diễn Nhà Kèn",
+          "en": "Performance spot at Nhà Kèn"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 22,
+      "to": 23,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K5",
+        "near": "Nhà Kèn",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 23,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K5",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "dia_nhac",
+      "giftKind": "music",
+      "vi": "đĩa nhạc không lời",
+      "en": "instrumental music record"
+    },
+    {
+      "tag": "so_nhac",
+      "giftKind": "stationery",
+      "vi": "sổ chép nhạc",
+      "en": "music notebook"
+    },
+    {
+      "tag": "tra_cuc",
+      "giftKind": "tea",
+      "vi": "trà hoa cúc",
+      "en": "chrysanthemum tea"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "mut_ngot",
+      "giftKind": "sweet",
+      "vi": "mứt quá ngọt",
+      "en": "very sweet preserves"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n04_chi_mai",
+      "vi": "Quen nghệ sĩ biểu diễn ở khu Nhà hát.",
+      "en": "Knows the performer near Nhà hát lớn."
+    },
+    {
+      "npc": "n41_co_man",
+      "vi": "Hay hỏi cô tin phố quanh ga.",
+      "en": "Often asks her for news around the station."
+    },
+    {
+      "npc": "n50_xuan",
+      "vi": "Gặp khách đi tàu ghé nghe nhạc.",
+      "en": "Meets the train traveller when she stops to listen."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Chưa tới giờ diễn, chiều gặp nhau ở Nhà Kèn.",
+    "en": "Not performing yet. See you at Nhà Kèn this afternoon."
+  },
+  "lines": [
+    {
+      "id": "n47_kien.d01",
+      "vi": "Chào bạn, chiều nay mình vừa mở hộp đàn.",
+      "en": "Hello. I have just opened my instrument case this afternoon.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n47_kien.d02",
+      "vi": "Tối rồi, bạn đứng chỗ nào nghe rõ thì chọn nhé.",
+      "en": "It is evening. Pick a spot where you can hear comfortably.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n47_kien.d03",
+      "vi": "Sáng ở nhà mình đang sắp lại mấy cuốn sổ nhạc.",
+      "en": "At home this morning I am sorting my music notebooks.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang",
+        "place": "home"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n47_kien.d04",
+      "vi": "Bạn ghé nghe nhạc à? Mình chuẩn bị xong rồi.",
+      "en": "Have you come to listen? I am ready.",
+      "voiceRole": "m_young",
+      "emotion": "cheerful",
+      "ctx": {
+        "kind": "greet"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n47_kien.d05",
+      "vi": "Cảm ơn bạn đã nghe, về đường nhớ để ý xe.",
+      "en": "Thank you for listening. Watch for traffic on your way home.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n47_kien.d06",
+      "vi": "Mình cất đàn đây, hẹn bạn một buổi khác.",
+      "en": "I am putting my instrument away. See you another time.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n47_kien.d07",
+      "vi": "Từ Nhà Kèn sang gần ga, bạn để ý khách kéo hành lý.",
+      "en": "Near Nhà Kèn and the station, watch for travellers pulling luggage.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n47_kien.d08",
+      "vi": "Muốn hỏi tin quanh ga, Cô Mận hay biết chuyện.",
+      "en": "For neighbourhood news around the station, Cô Mận often knows.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n47_kien.d09",
+      "vi": "Buổi tối có người ghé nghe, chừa lối cho người đi bộ.",
+      "en": "People stop to listen in the evening. Leave room for pedestrians.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n47_kien.d10",
+      "vi": "Có đêm nhạc ở Nhà hát, Chị Mai chắc đang chuẩn bị.",
+      "en": "There is a music night at the theatre. Chị Mai may be preparing.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "dem_nhac"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n47_kien.d11",
+      "vi": "Mưa rào rồi, mình đưa nhạc cụ vào dưới mái.",
+      "en": "A shower is here. I will take my instrument under cover.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n47_kien.d12",
+      "vi": "Trước khi diễn, mình nghe thử để chỉnh âm lượng vừa đủ.",
+      "en": "Before playing, I listen and adjust the volume to a comfortable level.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n47_kien.d13",
+      "vi": "Chơi cùng nghệ sĩ khác thì mình nhìn nhau để vào nhịp.",
+      "en": "When playing with another performer, we watch each other for the cue.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n47_kien.d14",
+      "vi": "Mình giữ hộp đàn gọn, không chắn lối khán giả.",
+      "en": "I keep my instrument case tidy and clear of the audience walkway.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n47_kien.d15",
+      "vi": "Mưa hắt vào chỗ diễn, mình cất sổ nhạc trước.",
+      "en": "Rain is blowing into the performance spot. I will put my music notebook away.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n47_kien.d16",
+      "vi": "Sàn ướt sau mưa, bạn bước từ từ kẻo trượt.",
+      "en": "The floor is wet after the rain. Walk slowly so you do not slip.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n47_kien.d17",
+      "vi": "Nắng cuối chiều nghiêng qua Nhà Kèn, đẹp thật.",
+      "en": "The late-afternoon sun falls across Nhà Kèn. It is lovely.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n47_kien.d18",
+      "vi": "Gió lật trang nhạc, mình kẹp lại cho chắc.",
+      "en": "The wind is turning the music pages. I will clip them in place.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n47_kien.d19",
+      "vi": "Vừa hết ca cảng à? Bạn ngồi nghe chút cho đỡ mệt.",
+      "en": "Finished your port shift? Sit and listen for a while to unwind.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n47_kien.d20",
+      "vi": "Bạn vừa làm bếp, mùi thức ăn còn thơm trên áo.",
+      "en": "You have been in the kitchen; your clothes still smell of food.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n47_kien.d21",
+      "vi": "Xong chuyến giao rồi, bạn nghỉ chân bên này nhé.",
+      "en": "Finished your delivery? Rest your feet over here.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n47_kien.d22",
+      "vi": "Có người dừng nghe một lúc rồi lại đi, mình vẫn vui.",
+      "en": "Even when someone listens only briefly, I am happy.",
+      "voiceRole": "m_young",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n47_kien.d23",
+      "vi": "Ở nhà mình hay nghe đĩa cũ cùng người thân.",
+      "en": "At home I often listen to old records with my family.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n47_kien.d24",
+      "vi": "Một buổi diễn hay cần cả người chơi lẫn người nghe thoải mái.",
+      "en": "A good performance needs both players and listeners to feel comfortable.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n47_kien.d25",
+      "vi": "Mình thích tiếng phố lẫn trong khoảng nghỉ giữa các bản nhạc.",
+      "en": "I like the street sounds in the pauses between pieces.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n47_kien.d26",
+      "vi": "Chị Mai có cách rủ người khác cùng biểu diễn rất tự nhiên.",
+      "en": "Chị Mai has a natural way of inviting others to perform.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.9
+    },
+    {
+      "id": "n47_kien.d27",
+      "vi": "Dây đeo hộp đàn được mình kiểm trước lúc ra phố.",
+      "en": "I check my instrument-case strap before heading out.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n47_kien.d28",
+      "vi": "Bạn muốn ngồi nghỉ thì ghế gần kia còn trống.",
+      "en": "If you need a rest, that nearby seat is free.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n47_kien.d29",
+      "vi": "Hôm nay có em bé vỗ tay theo nhịp làm mình vui.",
+      "en": "A child clapped along today and made me smile.",
+      "voiceRole": "m_young",
+      "emotion": "cheerful",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n47_kien.d30",
+      "vi": "Mình chép ý nhạc vào sổ rồi để dành tập sau.",
+      "en": "I jot musical ideas in my notebook to practise later.",
+      "voiceRole": "m_young",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n47_kien.r01",
+        "vi": "Góc nghe nhạc chiều thiếu bạn, mình thấy ngay.",
+        "en": "I notice now when you are missing from your afternoon listening spot.",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n47_kien.r02",
+        "vi": "Bạn chọn góc đứng yên tĩnh, mình nhận ra ngay.",
+        "en": "I recognise the quiet spot you choose to stand in.",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n47_kien.r03",
+        "vi": "Hôm trước bạn vỗ tay, mình nghe thấy đấy.",
+        "en": "I heard you applaud the other day.",
+        "voiceRole": "m_young",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "quen": [
+      {
+        "id": "n47_kien.r04",
+        "vi": "Quen rồi, mình giúp bạn tìm chỗ ngồi dễ nghe.",
+        "en": "Now we know each other, I can help find you a good listening spot.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n47_kien.r05",
+        "vi": "Bạn mang đồ cồng kềnh, mình giữ hộ khi bạn ngồi.",
+        "en": "If you have a bulky bag, I can hold it while you sit.",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      },
+      {
+        "id": "n47_kien.r06",
+        "vi": "Cần tìm người biểu diễn cùng, mình hỏi Chị Mai giúp.",
+        "en": "If you need another performer, I can ask Chị Mai for you.",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      }
+    ],
+    "than": [
+      {
+        "id": "n47_kien.r07",
+        "vi": "Nghe nhạc cùng mãi thành thân, diễn xong mình hẹn gặp nhé.",
+        "en": "Listening together has made us close. Let us meet after the performance.",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.9
+      },
+      {
+        "id": "n47_kien.r08",
+        "vi": "Mình muốn kể bạn nghe chuyện chiếc đĩa than cũ.",
+        "en": "I would like to tell you the story of an old vinyl record.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n47_kien.r09",
+        "vi": "Bạn nhắn trước, mình mang cuốn sổ nhạc ra cho xem.",
+        "en": "Message me first and I will bring my music notebook to show you.",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n47_kien.r10",
+        "vi": "Bạn là tri kỷ của mình; mở quầy mình sẽ phụ đón khách.",
+        "en": "You are a dear friend. If you open a stall, I will help welcome customers.",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      },
+      {
+        "id": "n47_kien.r11",
+        "vi": "Mình tặng bạn chiếc dấu sách vẽ hình nốt nhạc.",
+        "en": "I made you a bookmark with a musical note on it.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n47_kien.r12",
+        "vi": "Cửa hàng cần người sắp đồ nhẹ, mình sang giúp.",
+        "en": "If the shop needs light stock arranged, I will come help.",
+        "voiceRole": "m_young",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n47_kien.g01",
+        "vi": "Đĩa nhạc không lời này mình muốn nghe cùng người nhà.",
+        "en": "I want to listen to this instrumental record with my family.",
+        "voiceRole": "m_young",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n47_kien.g02",
+        "vi": "Sổ chép nhạc vừa tay, cảm ơn bạn đã chọn.",
+        "en": "This music notebook is just the right size. Thank you for choosing it.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n47_kien.g03",
+        "vi": "Bạn tặng quà làm mình vui cả buổi.",
+        "en": "Your gift has made my day.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n47_kien.g04",
+        "vi": "Món này ngọt hơn mình quen, nhưng mình quý lòng bạn.",
+        "en": "This is sweeter than I am used to, but I appreciate your kindness.",
+        "voiceRole": "m_young",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2192,
+    "estSec": 146.5,
+    "writtenBy": "G13a3"
+  }
+}

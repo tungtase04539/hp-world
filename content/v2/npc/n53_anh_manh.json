@@ -1,0 +1,752 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n53_anh_manh",
+  "row": 53,
+  "name": {
+    "vi": "Anh Mạnh",
+    "en": "Mạnh"
+  },
+  "zone": "K6",
+  "kept": false,
+  "role": {
+    "vi": "Lái cẩu container",
+    "en": "Container crane operator"
+  },
+  "roleTag": "lai_cau_container",
+  "jobLink": "lai_cau",
+  "gender": "m",
+  "ageBand": "adult",
+  "voiceRole": "m_adult",
+  "accent": "hp",
+  "personality": {
+    "vi": "Anh Mạnh tập trung, ít lời khi đang điều khiển cẩu và vui vẻ lúc nghỉ. Anh dạy người mới chờ tín hiệu rõ trước mọi thao tác.",
+    "en": "Mạnh concentrates and speaks little while operating a crane, but relaxes on breaks. He teaches newcomers to wait for clear signals."
+  },
+  "bio": {
+    "vi": "Anh lái cẩu container ở cảng, sống cùng gia đình gần khu làm việc. Anh quý những ca cả tổ phối hợp nhịp nhàng hơn là làm cho thật nhanh.",
+    "en": "He operates a container crane at the port and lives with family near work. He values a coordinated crew more than a rushed shift."
+  },
+  "hours": "06–22",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 5,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K6",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K6",
+        "near": "Cảng Hoàng Diệu",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 6,
+      "to": 22,
+      "activity": "work",
+      "place": {
+        "kind": "port",
+        "zone": "K6",
+        "near": "Cảng Hoàng Diệu",
+        "label": {
+          "vi": "Khu cẩu container",
+          "en": "Container crane area"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 22,
+      "to": 23,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K6",
+        "near": "Cảng Hoàng Diệu",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 23,
+      "to": 24,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K6",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "mo_hinh_go",
+      "giftKind": "toy",
+      "vi": "mô hình gỗ nhỏ",
+      "en": "small wooden model"
+    },
+    {
+      "tag": "tra_xanh",
+      "giftKind": "tea",
+      "vi": "trà xanh",
+      "en": "green tea"
+    },
+    {
+      "tag": "khan_mat",
+      "giftKind": "household",
+      "vi": "khăn mặt mềm",
+      "en": "soft face towel"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "mut_ngot",
+      "giftKind": "sweet",
+      "vi": "mứt quá ngọt",
+      "en": "very sweet preserves"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n51_chu_thang",
+      "vi": "Phối hợp tín hiệu với tổ bốc xếp của chú.",
+      "en": "Coordinates signals with his loading crew."
+    },
+    {
+      "npc": "n52_bac_bay",
+      "vi": "Gặp bác bảo vệ ở cổng lúc vào ca.",
+      "en": "Sees the gate guard when entering for a shift."
+    },
+    {
+      "npc": "n57_tung",
+      "vi": "Phối hợp vị trí xe tải nhận hàng.",
+      "en": "Coordinates the receiving lorry position."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Anh hết ca cẩu, hỏi điều độ để biết ca tiếp.",
+    "en": "My crane shift has ended; ask dispatch about the next shift."
+  },
+  "lines": [
+    {
+      "id": "n53_anh_manh.d01",
+      "vi": "Em tới đầu ca à? Mình kiểm khu vực cẩu trước.",
+      "en": "Here at the start of the shift? Let us check the crane area first.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n53_anh_manh.d02",
+      "vi": "Trưa rồi, anh chờ bàn giao xong mới ra ăn.",
+      "en": "It is noon. I will hand over before going to eat.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n53_anh_manh.d03",
+      "vi": "Ca tối cần nhìn tín hiệu thật rõ, em đứng đúng chỗ.",
+      "en": "On the evening shift, signals must be clear. Stand in the designated place.",
+      "voiceRole": "m_adult",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n53_anh_manh.d04",
+      "vi": "Chào em, ca này tổ đang chuẩn bị nhận hàng.",
+      "en": "Hello. The crew is preparing to receive cargo this shift.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n53_anh_manh.d05",
+      "vi": "Xong việc thì về nghỉ, mai gặp lại em.",
+      "en": "Rest after work. See you tomorrow.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n53_anh_manh.d06",
+      "vi": "Anh bàn giao thiết bị đây, em ra theo lối đi bộ.",
+      "en": "I am handing over the equipment. Use the pedestrian route out.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n53_anh_manh.d07",
+      "vi": "Xe lớn qua cổng cảng liên tục, tránh đứng sát lối xe.",
+      "en": "Large vehicles pass through the port gate frequently. Stay clear of their route.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n53_anh_manh.d08",
+      "vi": "Chú Thắng phụ trách tổ bốc xếp, em hỏi chú trước ca.",
+      "en": "Chú Thắng leads the loading crew. Ask him before the shift.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n53_anh_manh.d09",
+      "vi": "Cô Bích ở điều độ có thông tin thứ tự tàu vào.",
+      "en": "Cô Bích in dispatch has information on the order of ship arrivals.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n53_anh_manh.d10",
+      "vi": "Tàu vào rồi, anh đợi điều độ xác nhận vị trí.",
+      "en": "The ship is arriving. I will wait for dispatch to confirm the position.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "tau_vao"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n53_anh_manh.d11",
+      "vi": "Mưa rào làm tầm nhìn kém, tổ tạm dừng để kiểm tra.",
+      "en": "The shower has reduced visibility. The crew will pause and check.",
+      "voiceRole": "m_adult",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n53_anh_manh.d12",
+      "vi": "Không ai được đứng dưới tải đang nâng.",
+      "en": "No one may stand beneath a suspended load.",
+      "voiceRole": "m_adult",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n53_anh_manh.d13",
+      "vi": "Tín hiệu chưa rõ thì anh dừng, hỏi lại người hướng dẫn.",
+      "en": "If a signal is unclear, I stop and check with the signaler.",
+      "voiceRole": "m_adult",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n53_anh_manh.d14",
+      "vi": "Trước lượt nâng, anh cùng tổ kiểm khoảng trống.",
+      "en": "Before a lift, the crew and I check that the area is clear.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n53_anh_manh.d15",
+      "vi": "Mưa che kính, anh chờ nhìn rõ rồi mới tiếp tục.",
+      "en": "Rain is obscuring the glass. I will wait until visibility is clear.",
+      "voiceRole": "m_adult",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n53_anh_manh.d16",
+      "vi": "Nước mưa đọng ở lối đi, em bước chậm thôi.",
+      "en": "Rainwater has pooled on the walkway. Walk slowly.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n53_anh_manh.d17",
+      "vi": "Nắng chiếu gắt, anh chỉnh tấm chắn cho đỡ chói.",
+      "en": "The sun is glaring. I will adjust the shade.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n53_anh_manh.d18",
+      "vi": "Gió mạnh, tổ dừng và chờ đánh giá điều kiện cẩu.",
+      "en": "The wind is strong. The crew stops and waits for lifting conditions to be assessed.",
+      "voiceRole": "m_adult",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n53_anh_manh.d19",
+      "vi": "Em vừa xong ca cảng, nhớ nghỉ trước khi nhận việc khác.",
+      "en": "You have finished a port shift. Rest before taking another job.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n53_anh_manh.d20",
+      "vi": "Em vừa xong ca bếp à? Bàn giao xong anh mời ngồi nghỉ.",
+      "en": "Finished a kitchen shift? After handover, come sit and rest.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n53_anh_manh.d21",
+      "vi": "Giao hàng xong rồi à? Nếu vào đây, tránh lối cẩu nhé.",
+      "en": "Finished delivering? If you come in, keep clear of the crane route.",
+      "voiceRole": "m_adult",
+      "emotion": "firm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n53_anh_manh.d22",
+      "vi": "Từ chỗ nghỉ nhìn ra, cần cẩu nổi trên nền trời.",
+      "en": "From the rest area, the crane stands against the sky.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n53_anh_manh.d23",
+      "vi": "Anh thích lúc cả tổ chỉ cần một tín hiệu là hiểu nhau.",
+      "en": "I like it when the crew understands a clear signal together.",
+      "voiceRole": "m_adult",
+      "emotion": "proud",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n53_anh_manh.d24",
+      "vi": "Đồ nghề nhỏ anh để trong hộp riêng cho khỏi thất lạc.",
+      "en": "I keep small tools in their own box so they do not go missing.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n53_anh_manh.d25",
+      "vi": "Nhà anh thích những mô hình gỗ đặt trên kệ.",
+      "en": "My family likes the wooden models on our shelf.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n53_anh_manh.d26",
+      "vi": "Có hôm hàng nhiều, càng cần bình tĩnh theo thứ tự.",
+      "en": "When there is a lot of cargo, staying calm and following the sequence matters.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n53_anh_manh.d27",
+      "vi": "Hết ca anh thường hỏi cả tổ có ai cần bàn giao gì.",
+      "en": "At shift end I ask the crew if anything needs handing over.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n53_anh_manh.d28",
+      "vi": "Người mới chịu hỏi lại là anh yên tâm.",
+      "en": "I am reassured when a newcomer asks for clarification.",
+      "voiceRole": "m_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n53_anh_manh.d29",
+      "vi": "Một khoảng nghỉ ngắn giúp mắt anh đỡ mỏi.",
+      "en": "A short break helps rest my eyes.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n53_anh_manh.d30",
+      "vi": "Chiếc móc cẩu mô hình trên kệ làm anh nhớ ca đầu.",
+      "en": "The model crane hook on my shelf reminds me of my first shift.",
+      "voiceRole": "m_adult",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n53_anh_manh.r01",
+        "vi": "Thấy em kiên nhẫn chờ hiệu lệnh, anh nhớ rồi.",
+        "en": "I remember you patiently waiting for the signal.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n53_anh_manh.r02",
+        "vi": "Thấy em ở khu tập, anh biết em sẽ hỏi trước khi làm.",
+        "en": "When I see you in training, I know you will ask before acting.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n53_anh_manh.r03",
+        "vi": "Em để ý lối đi của tổ, anh thấy tốt lắm.",
+        "en": "You pay attention to the crew’s walkway. That is good.",
+        "voiceRole": "m_adult",
+        "emotion": "proud",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "quen": [
+      {
+        "id": "n53_anh_manh.r04",
+        "vi": "Quen rồi, anh giúp em xem lại tín hiệu của tổ.",
+        "en": "Now we know each other, I can help you review the crew signals.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n53_anh_manh.r05",
+        "vi": "Cần người giữ hộ sổ lúc đội mũ, cứ nhờ anh.",
+        "en": "Ask me to hold your notebook while you put on your hard hat.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n53_anh_manh.r06",
+        "vi": "Anh giúp em hỏi điều độ về chỗ đứng an toàn.",
+        "en": "I can help you ask dispatch where it is safe to stand.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "than": [
+      {
+        "id": "n53_anh_manh.r07",
+        "vi": "Gặp em quen thân rồi, hết ca hẹn nhau ăn cơm.",
+        "en": "We have grown close. Let us meet for a meal after the shift.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n53_anh_manh.r08",
+        "vi": "Có tín hiệu nào chưa rõ, em nhắn anh sau giờ làm.",
+        "en": "If a signal is unclear, message me after work.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      },
+      {
+        "id": "n53_anh_manh.r09",
+        "vi": "Rảnh em ghé, anh kể chuyện ca cẩu đầu tiên.",
+        "en": "Come by when free and I will tell you about my first crane shift.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n53_anh_manh.r10",
+        "vi": "Bạn tri kỷ như em, anh ghé phụ sắp đồ nhẹ cho quầy.",
+        "en": "As a dear friend, I will help you arrange light stock at the stall.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      },
+      {
+        "id": "n53_anh_manh.r11",
+        "vi": "Anh tặng em tấm ảnh cần cẩu lúc trời hửng sáng.",
+        "en": "I would like you to have a photograph of the crane at dawn.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n53_anh_manh.r12",
+        "vi": "Cần người phụ kiểm hàng ở quầy, gọi anh nhé.",
+        "en": "If you need help checking stock at the counter, call me.",
+        "voiceRole": "m_adult",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n53_anh_manh.g01",
+        "vi": "Mô hình gỗ xinh thật, anh đặt cạnh bàn ở nhà.",
+        "en": "What a lovely wooden model. I will put it by my table at home.",
+        "voiceRole": "m_adult",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n53_anh_manh.g02",
+        "vi": "Khăn mềm này dùng lúc nghỉ ca rất hợp, cảm ơn em.",
+        "en": "This soft towel is perfect for a break. Thank you.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n53_anh_manh.g03",
+        "vi": "Anh vui vì em nhớ đến mình, cảm ơn nhé.",
+        "en": "I am glad you thought of me. Thank you.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n53_anh_manh.g04",
+        "vi": "Anh không thích ngọt lắm, nhưng rất quý món quà.",
+        "en": "I do not have much of a sweet tooth, but I appreciate the gift.",
+        "voiceRole": "m_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2154,
+    "estSec": 143.5,
+    "writtenBy": "G13a3"
+  }
+}

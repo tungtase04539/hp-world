@@ -1,0 +1,779 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n48_co_oanh",
+  "row": 48,
+  "name": {
+    "vi": "Cô Oanh",
+    "en": "Oanh"
+  },
+  "zone": "K5",
+  "kept": false,
+  "role": {
+    "vi": "Bán cà phê phin vỉa hè ga",
+    "en": "Station-side coffee seller"
+  },
+  "roleTag": "ca_phe_phin",
+  "jobLink": "ca_phe",
+  "gender": "f",
+  "ageBand": "middle",
+  "voiceRole": "f_middle",
+  "accent": "hp",
+  "personality": {
+    "vi": "Cô Oanh vui vẻ, làm cà phê chậm rãi và để khách chọn vị mình thích. Cô sẵn lòng chỉ người mới cách giữ quầy sạch, gọn.",
+    "en": "Oanh is cheerful and makes coffee patiently, letting customers choose their preferred taste. She gladly teaches newcomers to keep a tidy stall."
+  },
+  "bio": {
+    "vi": "Cô bán cà phê phin gần ga buổi sáng, chiều thường ở nhà với gia đình. Cô thích nhìn khách chờ tàu ngồi nghỉ trước khi tiếp tục chuyến đi.",
+    "en": "She sells filter coffee near the station in the morning and spends afternoons at home with family. She enjoys seeing passengers rest before travelling on."
+  },
+  "hours": "05–11",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 4,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K5",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 4,
+      "to": 5,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 5,
+      "to": 11,
+      "activity": "work",
+      "place": {
+        "kind": "cafe",
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "label": {
+          "vi": "Quầy cà phê gần ga",
+          "en": "Coffee stall near the station"
+        }
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 11,
+      "to": 12,
+      "activity": "commute",
+      "place": {
+        "kind": "transit",
+        "zone": "K5",
+        "near": "Ga Hải Phòng",
+        "label": {
+          "vi": "Đường đi làm",
+          "en": "Commuting route"
+        }
+      }
+    },
+    {
+      "from": 12,
+      "to": 13,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K5",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 13,
+      "to": 18,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K5",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    },
+    {
+      "from": 18,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K5",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      }
+    }
+  ],
+  "likes": [
+    {
+      "tag": "ca_phe_hat",
+      "giftKind": "coffee",
+      "vi": "cà phê hạt",
+      "en": "coffee beans"
+    },
+    {
+      "tag": "khan_bep",
+      "giftKind": "household",
+      "vi": "khăn lau quầy",
+      "en": "counter cloth"
+    },
+    {
+      "tag": "quyt",
+      "giftKind": "fruit",
+      "vi": "quýt ngọt",
+      "en": "sweet mandarins"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "mut_ngot",
+      "giftKind": "sweet",
+      "vi": "mứt quá ngọt",
+      "en": "very sweet preserves"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n41_co_man",
+      "vi": "Hay hỏi cô tin khách tới ga.",
+      "en": "Often asks her about station passengers."
+    },
+    {
+      "npc": "n44_chu_lam",
+      "vi": "Biết chú xe ôm ghé uống trước chuyến.",
+      "en": "Knows the motorbike driver who stops for a drink before a ride."
+    },
+    {
+      "npc": "n50_xuan",
+      "vi": "Nhận mặt người khách hay đi tàu.",
+      "en": "Recognises the frequent train traveller."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Quầy cà phê nghỉ trưa; sáng mai lại mở.",
+    "en": "The coffee stall is closed. It opens again tomorrow morning."
+  },
+  "lines": [
+    {
+      "id": "n48_co_oanh.d01",
+      "vi": "Cháu đến sớm, cô vừa đặt phin cà phê xong.",
+      "en": "You are early. I have just set up the coffee filter.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n48_co_oanh.d02",
+      "vi": "Chào cháu, quầy còn ghế sát trong mái đấy.",
+      "en": "Hello. There is a seat further under the awning.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n48_co_oanh.d03",
+      "vi": "Chiều cô ở nhà, vừa rửa xong mấy chiếc phin.",
+      "en": "I am home this afternoon and have just washed the coffee filters.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu",
+        "place": "home"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n48_co_oanh.d04",
+      "vi": "Cháu muốn ngồi nghỉ cạnh quầy một lát không?",
+      "en": "Would you like to rest by the stall for a while?",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n48_co_oanh.d05",
+      "vi": "Cháu đi thong thả, cốc nóng để cô dọn.",
+      "en": "Take your time leaving. I will clear the hot cup.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n48_co_oanh.d06",
+      "vi": "Cô thu quầy rồi, sáng khác gặp lại cháu.",
+      "en": "I am packing up the stall. See you another morning.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n48_co_oanh.d07",
+      "vi": "Lúc khách xuống tàu, chỗ trước ga thường đông hơn.",
+      "en": "The station entrance tends to get busier when passengers arrive.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n48_co_oanh.d08",
+      "vi": "Hỏi tin phố gần ga, cháu gặp Cô Mận ở quầy.",
+      "en": "For news near the station, ask Cô Mận at her stall.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n48_co_oanh.d09",
+      "vi": "Cần xe ôm, Chú Lâm thường đón khách quanh ga.",
+      "en": "If you need a motorbike taxi, Chú Lâm often picks up nearby.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n48_co_oanh.d10",
+      "vi": "Mưa rào đến, cô đưa ghế vào sâu dưới mái.",
+      "en": "A shower is coming. I will move the stools further under cover.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n48_co_oanh.d11",
+      "vi": "Khách lạc đang hỏi ngoài ga, cô chỉ họ xem bảng đường.",
+      "en": "A lost traveller is asking outside the station. I will show them the street board.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "event",
+        "event": "khach_lac"
+      },
+      "nl_intentional": [],
+      "estSec": 3.6
+    },
+    {
+      "id": "n48_co_oanh.d12",
+      "vi": "Phin phải sạch và khô trước khi cô cho cà phê vào.",
+      "en": "The filter needs to be clean and dry before I add coffee.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n48_co_oanh.d13",
+      "vi": "Khách thích đậm hay nhẹ thì cô hỏi trước.",
+      "en": "I ask first whether a customer likes it strong or mild.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n48_co_oanh.d14",
+      "vi": "Cốc vừa pha nóng lắm, cô đặt xuống bàn cho chắc.",
+      "en": "The freshly made cup is hot. I will set it safely on the table.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n48_co_oanh.d15",
+      "vi": "Mưa hắt vào quầy, cô kéo tấm che lại.",
+      "en": "Rain is blowing into the stall. I will pull the cover across.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n48_co_oanh.d16",
+      "vi": "Cháu bị ướt vai rồi, ngồi vào trong cho ấm.",
+      "en": "Your shoulders are wet. Sit further inside to warm up.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n48_co_oanh.d17",
+      "vi": "Nắng lên, cô dịch ghế vào bóng râm.",
+      "en": "The sun is out. I will move the stools into the shade.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n48_co_oanh.d18",
+      "vi": "Gió làm khăn quầy bay, cô kẹp vào mép bàn.",
+      "en": "The wind is blowing the counter cloth away. I will clip it to the table.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n48_co_oanh.d19",
+      "vi": "Vừa hết ca cảng à cháu? Uống nước lọc trước đã.",
+      "en": "Finished your port shift? Have some water first.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "cang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n48_co_oanh.d20",
+      "vi": "Cháu vừa làm bếp, ngồi nghỉ tay một lát đi.",
+      "en": "You have been working in a kitchen. Sit and rest your hands.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n48_co_oanh.d21",
+      "vi": "Giao hàng xong rồi, cháu dừng xe hẳn hãy uống.",
+      "en": "Delivery done? Park your bike fully before having a drink.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n48_co_oanh.d22",
+      "vi": "Cô thích nghe tiếng khách trò chuyện lúc chờ cà phê.",
+      "en": "I like hearing customers chat while they wait for coffee.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n48_co_oanh.d23",
+      "vi": "Cái bàn nhỏ đủ đặt cốc, đừng chất túi nặng lên.",
+      "en": "The small table holds cups. Do not pile heavy bags on it.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n48_co_oanh.d24",
+      "vi": "Người nhà cô hay giúp rửa phin sau buổi bán.",
+      "en": "My family often helps wash the filters after the morning.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n48_co_oanh.d25",
+      "vi": "Khách vội đi tàu, cô nhắc họ coi chừng cốc còn nóng.",
+      "en": "If a passenger is hurrying for a train, I remind them the cup is hot.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n48_co_oanh.d26",
+      "vi": "Cô để nước lọc riêng cho khách muốn uống thêm.",
+      "en": "I keep drinking water separately for customers who want some.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n48_co_oanh.d27",
+      "vi": "Mỗi người thích vị khác nhau, hỏi trước là dễ nhất.",
+      "en": "Everyone likes a different taste. Asking first is simplest.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n48_co_oanh.d28",
+      "vi": "Cô gấp khăn lau gọn để quầy luôn sạch.",
+      "en": "I fold the cleaning cloth neatly to keep the stall tidy.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n48_co_oanh.d29",
+      "vi": "Có người ngồi nhìn tàu mà quên cả giờ.",
+      "en": "Some people sit watching the trains and lose track of time.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n48_co_oanh.d30",
+      "vi": "Sáng nào phố yên, cô nghe rõ tiếng nước nhỏ qua phin.",
+      "en": "On quiet mornings I can hear water dripping through the filter.",
+      "voiceRole": "f_middle",
+      "emotion": "neutral",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n48_co_oanh.r01",
+        "vi": "Ghế cạnh quầy lại có cháu ngồi, cô quen mắt rồi.",
+        "en": "You are in the seat by the stall again. You have become a familiar sight.",
+        "voiceRole": "f_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      },
+      {
+        "id": "n48_co_oanh.r02",
+        "vi": "Lần trước cháu giúp xếp ghế, cô vẫn nhớ.",
+        "en": "I remember you helping arrange the stools last time.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n48_co_oanh.r03",
+        "vi": "Cháu biết chờ cốc nguội bớt rồi, giỏi đấy.",
+        "en": "You know to wait until the cup cools a little now. Good.",
+        "voiceRole": "f_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      }
+    ],
+    "quen": [
+      {
+        "id": "n48_co_oanh.r04",
+        "vi": "Quen rồi, cô bớt chút tiền cà phê cho cháu.",
+        "en": "Now we know each other, I can take a little off your coffee.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n48_co_oanh.r05",
+        "vi": "Cần người giữ túi lúc cháu rửa tay, nhờ cô nhé.",
+        "en": "Ask me to hold your bag while you wash your hands.",
+        "voiceRole": "f_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n48_co_oanh.r06",
+        "vi": "Cô giúp cháu lau chiếc bàn trước khi ngồi.",
+        "en": "I will help wipe the table before you sit.",
+        "voiceRole": "f_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      }
+    ],
+    "than": [
+      {
+        "id": "n48_co_oanh.r07",
+        "vi": "Cô với cháu gần gũi rồi, trưa nào uống trà ở nhà cô nhé.",
+        "en": "We have grown close. Come have tea at my home one afternoon.",
+        "voiceRole": "f_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n48_co_oanh.r08",
+        "vi": "Cháu nhắn cô trước khi ghé, cô rửa phin xong sẽ ra.",
+        "en": "Message before visiting. I will come out once the filters are washed.",
+        "voiceRole": "f_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      },
+      {
+        "id": "n48_co_oanh.r09",
+        "vi": "Cô với cháu thân rồi, có chuyện vui cứ nhắn kể.",
+        "en": "We are friends now. Message me when you have happy news.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n48_co_oanh.r10",
+        "vi": "Cô coi cháu như người nhà, mở quán cô qua phụ pha phin.",
+        "en": "You are like family to me. If you open a café, I will help make filter coffee.",
+        "voiceRole": "f_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      },
+      {
+        "id": "n48_co_oanh.r11",
+        "vi": "Cô pha riêng cho bạn tri kỷ một phin vị dịu.",
+        "en": "I will make my closest friend a mild filter coffee.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n48_co_oanh.r12",
+        "vi": "Quầy cháu cần xếp cốc, cứ gọi cô sang giúp.",
+        "en": "If your stall needs cups arranged, call me to help.",
+        "voiceRole": "f_middle",
+        "emotion": "neutral",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n48_co_oanh.g01",
+        "vi": "Cà phê hạt thơm lắm, cô để dành pha mẻ mới.",
+        "en": "These coffee beans smell lovely. I will save them for a fresh brew.",
+        "voiceRole": "f_middle",
+        "emotion": "cheerful",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n48_co_oanh.g02",
+        "vi": "Khăn lau vừa tay cô, cảm ơn cháu đã chọn.",
+        "en": "This counter cloth is just right for me. Thank you.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n48_co_oanh.g03",
+        "vi": "Món quà nhỏ mà làm cô vui cả sáng.",
+        "en": "Your little gift has brightened my whole morning.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n48_co_oanh.g04",
+        "vi": "Món này hơi ngọt với cô, nhưng cô cảm ơn cháu.",
+        "en": "This is a little sweet for me, but thank you.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2058,
+    "estSec": 137.1,
+    "writtenBy": "G13a3"
+  }
+}
