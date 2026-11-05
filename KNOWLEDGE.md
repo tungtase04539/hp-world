@@ -11026,7 +11026,7 @@ CITYX dùng lưới 450 m; cờ URL `cityx=1` mới bật. `js/cityx_policy.js` 
 
 ## G13c (2026-11-05)
 
-- Nội dung tạm dùng `hp.v2.interim.side/1` và `hp.v2.interim.tasks/1`; schema tương ứng ở `content/v2/side/_schema.json`, `content/v2/tasks/_schema.json`, kiểm bằng `node --test tests/v2/content_side.test.mjs`. Hiện có 13 truyện và 24 việc phố; mục tiêu là 40 truyện và 60 việc.
+- Nội dung tạm dùng `hp.v2.interim.side/1` và `hp.v2.interim.tasks/1`; schema tương ứng ở `content/v2/side/_schema.json`, `content/v2/tasks/_schema.json`, kiểm bằng `node --test tests/v2/content_side.test.mjs`. Hiện có 15 truyện và 24 việc phố; mục tiêu là 40 truyện và 60 việc.
 - Truyện dùng ID `s_<npc_id>`, cảnh và câu lần lượt `<story>.s1` và `<scene>.l01`; việc dùng `vp_K1_01` và câu `.o1`, `.p1`, `.d1`. ID NPC, khu, nghề, sự kiện và vật phẩm phải theo bảng G13 chung, không tự đặt thêm.
 - Mỗi câu có `id`, `vi`, `en`, `voiceRole`, `emotion`, `ctx`, `nl_intentional`, `estSec`, `speaker`; `estSec = Math.max(1, Math.round([...vi].length / 15 * 10) / 10)`. Giữ phụ đề ngắn, giọng đúng người nói, không thương hiệu hay nội dung sao chép.
 - Sau mọi sửa nội dung, sinh lại `_voice_G13c.json` trong từng thư mục bằng công cụ ngoài repo; mỗi câu giọng xuất đúng một lần, cùng tệp nguồn và metadata, không ghi thêm mã sinh vào repo.
