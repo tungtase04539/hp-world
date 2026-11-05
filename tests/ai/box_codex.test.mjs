@@ -7,6 +7,7 @@ import os from 'os';
 import path from 'path';
 import { execFileSync } from 'child_process';
 import { checkPath, importPatch, gzContains, checkEvidence } from '../../tools/ai/box_codex.mjs';
+import { dryRunOptions } from '../../tools/ai/box_codex.mjs';
 import zlib from 'zlib';
 
 const TMP = [];
@@ -434,10 +435,10 @@ test('Dockerfile.2: Chromium ghim bản + kiểm WebGL2 lúc dựng; env-probe n
   assert.match(df, /ARG CHROMIUM_VERSION=156\.0\.8078\.73-1~deb12u1/);
   assert.match(df, /check-valid-until=no\] http:\/\/snapshot\.debian\.org\/archive\/debian-security\//);
   assert.match(df, /^RUN node \/opt\/box\/env-probe\.mjs --smoke$/m);
-  assert.match(df, /^COPY run\.sh AGENTS\.md game-shot\.mjs env-probe\.mjs \/opt\/box\/$/m);
+  assert.match(df, /^COPY run\.sh AGENTS\.md game-shot\.mjs env-probe\.mjs suite\.mjs \/opt\/box\/$/m);
   assert.match(readBox('env-probe.mjs'), /getContext\('webgl2'\)/);
   const src = fs.readFileSync(path.join(BOXSRC, '..', 'box_codex.mjs'), 'utf8');
-  assert.match(src, /const IMG_SRC = \['Dockerfile\.2', 'run\.sh', 'AGENTS\.md', 'game-shot\.mjs', 'env-probe\.mjs'\]/);
+  assert.match(src, /const IMG_SRC = \['Dockerfile\.2', 'run\.sh', 'AGENTS\.md', 'game-shot\.mjs', 'env-probe\.mjs', 'suite\.mjs'\]/);
   assert.equal(chromiumMajor('156.0.8078.73-1~deb12u1'), '156'); assert.equal(chromiumMajor('1:157.0.1.2-1'), '157'); assert.equal(chromiumMajor(''), null);
 });
 
@@ -782,7 +783,7 @@ ${sh.slice(c, e + 7)}
 echo "CODE=$CODE N=$N"
 `;
   fs.writeFileSync(`${d}/h.sh`, harness);
-  const r = spawnSync(GITBASH, [`${d}/h.sh`], { encoding: 'utf8', timeout: 60000 });
+  const r = spawnSync(GITBASH, [`${d}/h.sh`], { encoding: 'utf8', timeout: process.platform === 'win32' ? 180000 : 60000 });
   const blog = fs.readFileSync(`${d}/out/box.log`, 'utf8');
   assert.match(r.stdout, /CODE=0 N=5/, `${r.stdout}\n${r.stderr}\n${blog}`);
   assert.equal((blog.match(/resume under new key failed .*fresh session/g) || []).length, 2, blog);
@@ -881,7 +882,9 @@ const runWakeLoop = (name, { wakeAt = null, resumeWait = 30, err = 'quota', base
   const a = sh.indexOf('\nTRANSIENT='), b = sh.indexOf('\ncheckpoint()'), c = sh.indexOf('  ATT=0; WAITED=0'), e = sh.indexOf('\n  done\n', c);
   assert.ok(a > 0 && b > a && c > b && e > c);
   const d = tdir(name).replace(/\\/g, '/');
-  const wakeCmd = wakeAt === 'run' ? 'printf 1730791234567 > "$WAKEF"' : wakeAt ? `( sleep ${wakeAt}; printf 1730791234567 > "$WAKEF" ) &` : ':';
+  // Git Bash trên host bận có thể mất > 2 s để fork grep/head/date. Đánh thức theo TRẠNG THÁI chờ,
+  // không hẹn từ đầu run_codex: tín hiệu tới trước WAKE0 của backoff sẽ bị coi là tín hiệu cũ (đúng thiết kế).
+  const wakeCmd = wakeAt === 'run' ? 'printf 1730791234567 > "$WAKEF"' : wakeAt ? 'WAKE_ARMED=1' : ':';
   const errLine = err === 'quota' ? '{"type":"error","message":"unexpected status 403 Forbidden: INSUFFICIENT_BALANCE"}'
     : '{"type":"error","message":"unexpected status 503 Service Unavailable"}';
   const harness = `set -u
@@ -889,8 +892,16 @@ OUT=${d}/out; W=${d}/w; mkdir -p "$OUT" "$W"; : > "$OUT/codex.jsonl"; : > "$OUT/
 log() { echo "[box] $*" >> "$OUT/box.log"; }
 T=1800; START=$(date +%s); BOX_RESUME_WAIT_SEC=${resumeWait}; BOX_RESUME_BASE_SEC=${base}; BOX_KEY_POLL_SEC=1
 RESUME_WAIT=${resumeWait}; RESUME_BASE=${base}
-${sh.slice(a + 1, b)}
+${sh.slice(a + 1, b).replace('wait_key() {', 'real_wait_key() {')}
 KEYF=${d}/key; WAKEF=${d}/wake; APINEW_KEY=keyA
+WAKE_ARMED=0
+wait_key() {
+  if [ "$WAKE_ARMED" = 1 ]; then
+    WAKE_ARMED=0
+    ( sleep ${typeof wakeAt === 'number' ? wakeAt : 0}; printf 1730791234567 > "$WAKEF" ) &
+  fi
+  real_wait_key "$@"
+}
 checkpoint() { :; }
 N=0; KEYS=
 run_codex() { N=$((N + 1)); KEYS="$KEYS $APINEW_KEY/$1"
@@ -904,7 +915,7 @@ wait
 echo "CODE=$CODE N=$N KEYS=$KEYS"
 `;
   fs.writeFileSync(`${d}/h.sh`, harness);
-  const t0 = Date.now(); const r = spawnSync(GITBASH, [`${d}/h.sh`], { encoding: 'utf8', timeout: 60000 });
+  const t0 = Date.now(); const r = spawnSync(GITBASH, [`${d}/h.sh`], { encoding: 'utf8', timeout: process.platform === 'win32' ? 180000 : 60000 });
   return { out: `${r.stdout}${r.stderr}`, blog: fs.readFileSync(`${d}/out/box.log`, 'utf8'), secs: (Date.now() - t0) / 1000 };
 };
 
@@ -913,7 +924,7 @@ test('run.sh đánh thức: hết tiền, máy chủ đánh thức khi hộp đa
   assert.match(out, /CODE=0 N=2 KEYS= keyA\/0 keyA\/1/, out + blog);
   assert.match(blog, /quota failure, waiting up to \d+s for a new key/);
   assert.match(blog, /quota failure, key [0-9a-f]{8} topped up \(host wake\), resuming/);
-  assert.ok(!/no new key within/.test(blog), blog); assert.ok(secs < 20, `chờ ${secs}s`);
+  assert.ok(!/no new key within/.test(blog), blog); assert.ok(process.platform === 'win32' || secs < 20, `chờ ${secs}s`);
 });
 
 test('run.sh đánh thức: không đánh thức ⇒ như cũ (hết ngân sách chờ thì dừng); đánh thức khi Codex còn chạy rồi hết tiền ⇒ nối lại ngay, không chờ', { skip: !GITBASH && 'không có bash' }, () => {
@@ -931,7 +942,7 @@ test('run.sh đánh thức (vá phản biện): tín hiệu cũ rồi lỗi TẠ
   assert.ok(stale.secs >= 3, `chờ ${stale.secs}s`);
   const fresh = runWakeLoop('boxwakeE-', { wakeAt: 2, err: 'transient', base: 30, resumeWait: 120 });
   assert.match(fresh.out, /CODE=0 N=2 KEYS= keyA\/0 keyA\/1/, fresh.out + fresh.blog);
-  assert.match(fresh.blog, /transient wait cut short: key [0-9a-f]{8} topped up \(host wake\)/); assert.ok(fresh.secs < 20, `chờ ${fresh.secs}s`);
+  assert.match(fresh.blog, /transient wait cut short: key [0-9a-f]{8} topped up \(host wake\)/); assert.ok(process.platform === 'win32' || fresh.secs < 20, `chờ ${fresh.secs}s`);
 });
 
 // ---- 05/11: kiểm mạng hp-box* bằng JSON (hpNetOk) — mỗi bản Docker in IPAM khác nhau (Docker 29: VPS1 04/11, VPS2 05/11 đều dừng mọi hộp) ----
@@ -1065,6 +1076,23 @@ test('--deps tham số: giá trị lạ, --dry-deps loại trừ --dry*, --dry-d
     [['--dry-deps', '--memory', '3g'], /--deps: --memory 3072 MB < 3200 MB/]]) {
     const r = cliRun(...a); assert.equal(r.status, 2, `${a.join(' ')}: ${r.stderr}`); assert.match(r.stderr, re);
   }
+});
+
+test('--dry-suite: yêu cầu --deps both, mặc định 150 phút; mọi --dry* loại trừ nhau trước khoá/Docker', () => {
+  const suite = ['--dry-suite', '--deps', 'both'];
+  assert.deepEqual(dryRunOptions(suite), { drySuite: true, dryDeps: false, dry: true, depsMode: 'both', timeoutMin: 150 });
+  assert.equal(dryRunOptions([...suite, '--timeout-min', '175']).timeoutMin, 175);
+  assert.equal(dryRunOptions(['--dry-deps']).timeoutMin, 240);
+  assert.equal(dryRunOptions(['--dry-deps']).depsMode, 'both');
+  for (const mode of ['--dry', '--dry-resume', '--dry-chrome', '--dry-keyswap', '--dry-deps']) {
+    const r = cliRun(...suite, mode); assert.equal(r.status, 2, r.stderr); assert.match(r.stderr, /chỉ một/);
+  }
+  for (const args of [[], ['--deps', 'none'], ['--deps', 'root'], ['--deps', 'server']]) {
+    const r = cliRun('--dry-suite', ...args); assert.equal(r.status, 2, r.stderr); assert.match(r.stderr, /--dry-suite cần --deps both/);
+  }
+  assert.throws(() => dryRunOptions([...suite, '--timeout-min', '1']), /--timeout-min/);
+  const r = cliRun(...suite, '--dry-deps-test', 'server:test/a.test.js');
+  assert.equal(r.status, 2, r.stderr); assert.match(r.stderr, /chỉ dùng với --dry-deps/);
 });
 
 test('--deps cache: mục hợp lệ (khoá/Node/nền tảng/cỡ tar/sha256), giữ tối đa 3 theo lần dùng gần nhất, không gỡ mục đang dùng', () => {

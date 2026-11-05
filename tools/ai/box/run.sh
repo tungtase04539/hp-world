@@ -220,6 +220,24 @@ if [ "${BOX_DRY:-0}" = chrome ]; then
   done
   echo "dry chrome" > "$OUT/last.md"
   CODE=0
+elif [ "${BOX_DRY:-0}" = suite ]; then
+  # Toàn bộ glob tests/*.test.mjs + tests/v2/*.test.mjs và server/test/*.test.js của BASE.
+  # Chạy cùng tham số Node như suite chuẩn nhưng từng file với timeout -k 30 120: top-level import/timer treo vẫn bị giết.
+  # Dành riêng 1/3 ngân sách cho server, 60 s để ghi summary/xuất; client hết giờ vẫn chạy server.
+  mkdir -p /work/evidence/suite
+  SB=$(( (T - 60) / 3 )); CB=$(( T - 60 - SB ))
+  [ "$SB" -gt 0 ] || fail 10 "suite timeout too small"
+  suite_group() {
+    timeout -k 30 "$2" env -i HOME="$HOME" PATH="$PATH" USER=agent LOGNAME=agent SHELL=/bin/sh TMPDIR=/tmp \
+      PW_PATH=/usr/local/lib/node_modules/playwright-core/index.mjs CHROME_PATH=/usr/bin/chromium NODE_PATH=/usr/local/lib/node_modules \
+      node /opt/box/suite.mjs run "$1" "/work/evidence/suite/$1.tap"
+  }
+  suite_group client "$CB"; CC=$?
+  ( cd server && suite_group server "$SB" ); SC=$?
+  # Khởi động lỗi (thiếu server/…) vẫn có TAP rỗng để summary báo lỗi, không mất evidence.
+  for G in client server; do [ -f "/work/evidence/suite/$G.tap" ] || : > "/work/evidence/suite/$G.tap"; done
+  node /opt/box/suite.mjs summarize /work/evidence/suite "$CC" "$SC"; CODE=$?
+  echo "dry suite (test only)" > "$OUT/last.md"
 elif [ "${BOX_DRY:-0}" = deps ]; then
   # Chạy khô phụ thuộc (box_codex --dry-deps, --network none): không Codex, không relay — chạy test THẬT của base bằng node_modules của
   # --deps, với env như lệnh của tác tử (core + set của config.toml). Mỗi mục "<thư mục|.>:<tệp>"; TAP ra /work/evidence/deps/.
@@ -308,10 +326,15 @@ reap   # tiến trình nền của tác tử không được sống qua bước 
 
 cd "$W" || fail 12 "cd work failed"
 G="git -c core.hooksPath=/dev/null -c core.fsmonitor=false"
-$G add -A -- . "$ADD_EXCL"
-$G commit -q --no-verify -m "box: thay đổi chưa commit lúc kết thúc lượt" >/dev/null 2>&1 || true
-$G log --reverse --format='%B%x00' "$BASE..HEAD" > "$OUT/commits.txt"
-$G diff --binary --full-index --no-renames --no-ext-diff --no-textconv "$BASE" HEAD > "$OUT/result.patch"
+if [ "${BOX_DRY:-0}" = suite ]; then
+  # Nightly chỉ đo: test có thể sinh/sửa tệp, tuyệt đối không nhập chúng về kho host.
+  : > "$OUT/commits.txt"; : > "$OUT/result.patch"
+else
+  $G add -A -- . "$ADD_EXCL"
+  $G commit -q --no-verify -m "box: thay đổi chưa commit lúc kết thúc lượt" >/dev/null 2>&1 || true
+  $G log --reverse --format='%B%x00' "$BASE..HEAD" > "$OUT/commits.txt"
+  $G diff --binary --full-index --no-renames --no-ext-diff --no-textconv "$BASE" HEAD > "$OUT/result.patch"
+fi
 $G diff --stat --no-renames "$BASE" HEAD | tail -1
 echo "$CODE" > "$OUT/exit_code"
 log "done"

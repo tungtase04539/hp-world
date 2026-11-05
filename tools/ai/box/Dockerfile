@@ -7,8 +7,8 @@ RUN apt-get update \
 # Cùng bản với Codex npm trên Windows (tools/ai/oa_codex.mjs).
 RUN npm install -g @openai/codex@0.162.1 && npm cache clean --force && codex --version
 RUN useradd -m -u 10001 -s /bin/bash agent && mkdir -p /work && chown agent:agent /work
-COPY run.sh AGENTS.md /opt/box/
-RUN sed -i "s/\r$//" /opt/box/run.sh && chmod 0555 /opt/box/run.sh && chmod 0444 /opt/box/AGENTS.md
+COPY run.sh AGENTS.md suite.mjs /opt/box/
+RUN sed -i "s/\r$//" /opt/box/run.sh && chmod 0555 /opt/box/run.sh && chmod 0444 /opt/box/AGENTS.md /opt/box/suite.mjs
 USER agent
 ENV HOME=/home/agent CODEX_HOME=/home/agent/.codex
 WORKDIR /work

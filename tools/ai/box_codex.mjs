@@ -27,6 +27,8 @@
 //        [--dry-deps] [--dry-deps-test <thư mục>:<tệp test>]…   (chạy khô phụ thuộc: --network none, không khoá, không Codex — chạy test
 //                                 thật trong hộp; mặc định --deps both + server:test/db.test.js (PGlite) + .:tests/ld_queue_server.test.mjs (ws))
 //        [--dry-keyswap]          (chạy khô đổi khoá: 3 khoá GIẢ + /usage giả trên máy chủ, --network none; A cạn ⇒ B, B cạn ⇒ C ⇒ commit)
+//        [--dry-suite --deps both] (toàn bộ client + v2 + server của base; không khoá/Codex/relay, --network none; mặc định 150 phút;
+//                                 TAP + tên → trạng thái trong evidence/suite; chỉ đo, không nhập patch; ảnh phải được box_accept cập nhật)
 //   node tools/ai/box_codex.mjs --keys          # bảng kho khoá: id, remaining, hạn mức tháng, hết hạn, hộp đang dùng (không in khoá)
 //   node tools/ai/box_codex.mjs --ensure        # chỉ dựng/kiểm mạng + proxy + ảnh
 //        [--allow-chromium-change]   (cho phép dựng lại hp-box:2 với Chromium BẢN LỚN khác — chỉ sau khi --dry-chrome đạt)
@@ -73,7 +75,7 @@ const SPEND = `${HP_WORK}/openai/box_spend.jsonl`;
 // HPBOX_IMG=hp-box:<thẻ> (chỉ thẻ hp-box:*): dựng/chạy thử nguồn hộp mới dưới thẻ RIÊNG mà không đổi hp-box:2 của các việc đang xếp hàng.
 const IMG = /^hp-box:[A-Za-z0-9._-]{1,40}$/.test(process.env.HPBOX_IMG || '') && !/-cand$|proxy/.test(process.env.HPBOX_IMG) ? process.env.HPBOX_IMG : 'hp-box:2';
 const NET = 'hp-box-net', PROXY = 'hp-box-proxy', PIMG = 'hp-box:proxy1';
-const IMG_SRC = ['Dockerfile.2', 'run.sh', 'AGENTS.md', 'game-shot.mjs', 'env-probe.mjs'];
+const IMG_SRC = ['Dockerfile.2', 'run.sh', 'AGENTS.md', 'game-shot.mjs', 'env-probe.mjs', 'suite.mjs'];
 const PROXY_URL = `http://${PROXY}:3128`;
 const AGENT_UID = '10001';
 const MIN_FREE_GB = 25;
@@ -89,6 +91,20 @@ function arg(n, d) { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 
 function args(n) { const r = []; argv.forEach((a, i) => { if (a === `--${n}`) r.push(argv[i + 1]); }); return r; }
 const flag = (n) => argv.includes(`--${n}`);
 const die = (msg, code = 2) => { console.error(`box_codex: ${msg}`); process.exit(code); };
+
+export function dryRunOptions(a) {
+  const modes = ['dry', 'dry-resume', 'dry-chrome', 'dry-keyswap', 'dry-deps', 'dry-suite'];
+  if (modes.filter((n) => a.includes(`--${n}`)).length > 1) throw new Error(`chỉ một trong ${modes.map((n) => `--${n}`).join(' | ')}`);
+  const get = (n, def) => { const i = a.indexOf(`--${n}`); return i < 0 ? def : a[i + 1]; };
+  const dryDeps = a.includes('--dry-deps'), drySuite = a.includes('--dry-suite');
+  const depsMode = get('deps', dryDeps ? 'both' : 'none');
+  if (!Object.hasOwn(DEPS_MODES, depsMode)) throw new Error('--deps none|root|server|both');
+  if (dryDeps && depsMode === 'none') throw new Error('--dry-deps cần --deps root|server|both (mặc định both)');
+  if (drySuite && depsMode !== 'both') throw new Error('--dry-suite cần --deps both');
+  const timeoutMin = Number(get('timeout-min', drySuite ? '150' : '240'));
+  if (!(timeoutMin > (drySuite ? 1 : 0) && timeoutMin <= 720)) throw new Error(`--timeout-min ${drySuite ? '> 1' : '1'}..720`);
+  return { drySuite, dryDeps, dry: modes.some((n) => a.includes(`--${n}`)), depsMode, timeoutMin };
+}
 
 function run(cmd, a, opt = {}) {
   const r = spawnSync(cmd, a, { encoding: 'utf8', maxBuffer: 256 << 20, windowsHide: true, ...opt });
@@ -816,7 +832,8 @@ async function main() {
   if (!/^[A-Za-z0-9._-]{1,64}$/.test(model)) die('--model lạ');
   const effort = arg('effort', 'max');
   if (!/^(minimal|low|medium|high|xhigh|max)$/.test(effort)) die('--effort lạ');
-  const timeoutMin = Number(arg('timeout-min', '240')); if (!(timeoutMin > 0 && timeoutMin <= 720)) die('--timeout-min 1..720');
+  let dryOptions; try { dryOptions = dryRunOptions(argv); } catch (e) { die(e.message); }
+  const { drySuite, dryDeps, dry, depsMode, timeoutMin } = dryOptions;
   // Trần 16 CPU / 10g (31/10, việc mô phỏng giao thông nặng): VM Docker có 24 CPU / 16,3 GB và còn chạy máy chủ game thật.
   const cpus = Number(arg('cpus', '4')); if (!(cpus > 0 && cpus <= 16)) die('--cpus tối đa 16');
   const mem = arg('memory', '6g'); const mm = mem.match(/^(\d+(?:\.\d+)?)([mg])$/i);
@@ -830,12 +847,6 @@ async function main() {
   const dryResume = flag('dry-resume'); // chạy khô vòng nối lại: lần đầu giả 429, chờ 1 s, nối lại rồi commit
   const dryChrome = flag('dry-chrome'); // chạy khô Chrome: game-shot ngày + đêm trong hộp, ảnh ra evidence.tar.gz
   const dryKeyswap = flag('dry-keyswap'); // chạy khô đổi khoá: 3 khoá GIẢ + /usage giả trên máy chủ; codex giả trượt hạn mức với A rồi B
-  const dryDeps = flag('dry-deps'); // chạy khô phụ thuộc: chạy test thật (PGlite, ws) trong hộp --network none với node_modules của --deps
-  if ([flag('dry'), dryResume, dryChrome, dryKeyswap, dryDeps].filter(Boolean).length > 1) die('chỉ một trong --dry | --dry-resume | --dry-chrome | --dry-keyswap | --dry-deps');
-  const dry = flag('dry') || dryResume || dryChrome || dryKeyswap || dryDeps; // chạy khô: --network none, không khoá thật, không Codex — thử đường ống vào/ra (vd cây lớn)
-  const depsMode = arg('deps', dryDeps ? 'both' : 'none');
-  if (!Object.hasOwn(DEPS_MODES, depsMode)) die('--deps none|root|server|both');
-  if (dryDeps && depsMode === 'none') die('--dry-deps cần --deps root|server|both (mặc định both)');
   const dryDepsTests = args('dry-deps-test');
   for (const t of dryDepsTests) if (!/^(\.|[A-Za-z0-9_-][A-Za-z0-9._-]*):[A-Za-z0-9_][A-Za-z0-9._/-]*\.(m?js|cjs)$/.test(t || '') || checkPath(t.slice(t.indexOf(':') + 1))) die(`--dry-deps-test ${t}: cần <thư mục|.>:<tệp test .js/.mjs/.cjs> (đường dẫn tương đối, không ..)`);
   if (dryDepsTests.length && !dryDeps) die('--dry-deps-test chỉ dùng với --dry-deps');
@@ -888,6 +899,13 @@ async function main() {
   const secrets = pool.map((k) => k.key); // quét rò rỉ: MỌI khoá của kho
   const baseSha = ok('git', ['-C', repo, 'rev-parse', '--verify', `${base}^{commit}`]);
   const baseTree = ok('git', ['-C', repo, 'rev-parse', `${baseSha}^{tree}`]);
+  if (drySuite) {
+    // Nightly chỉ dùng ảnh đã nghiệm thu, kể cả proxy npm của bộ dựng deps; không tự dựng/sửa hạ tầng chung.
+    for (const [image, sources] of [[IMG, IMG_SRC], [PIMG, ['Dockerfile.proxy', 'proxy.mjs']]]) {
+      const r = dk(['image', 'inspect', image, '--format', '{{index .Config.Labels "hp-box.src"}}']);
+      if (r.status !== 0 || r.stdout.trim() !== srcHash(sources)) die(`${image} chưa cập nhật; chạy tools/ai/box_accept.mjs sau khi gộp mã trước nightly`);
+    }
+  }
   if (run('git', ['-C', repo, 'rev-parse', '--verify', '--quiet', `refs/heads/box/${tag}`]).status === 0) die(`nhánh box/${tag} đã có`);
   if (dk(['container', 'inspect', `hp-box-${tag}`]).status === 0) die(`container hp-box-${tag} đang tồn tại`);
   const needGB = MIN_FREE_GB + 1 + maxOutMb / 1024; // luồng stdout tối đa nằm trên ổ C: (stream.bin + out/)
@@ -950,7 +968,7 @@ async function main() {
     if (!node) { dropIn(); die(`--deps: không đọc được NODE_VERSION của ${img}`); }
     const boxNode = nodeVersionOfImage(IMG); // hộp chạy chính Node này (cùng FROM); khác ⇒ nhị phân native có thể lệch ABI
     if (boxNode && boxNode !== node) { dropIn(); die(`--deps: Node của ${IMG} (${boxNode}) ≠ Node của ảnh dựng ${node} — dựng lại ảnh (--ensure)`); }
-    try { ensureImage(PIMG, 'Dockerfile.proxy', ['proxy.mjs']); } catch (e) { dropIn(); die(`--deps: ảnh proxy ${PIMG}: ${e.message}`); } // proxy danh sách trắng của bộ dựng
+    try { if (!drySuite) ensureImage(PIMG, 'Dockerfile.proxy', ['proxy.mjs']); } catch (e) { dropIn(); die(`--deps: ảnh proxy ${PIMG}: ${e.message}`); } // proxy danh sách trắng của bộ dựng
     const ents = [];
     for (const e of rd.entries) {
       let m; try { m = await ensureDeps({ entry: e, node, img, proxyImage: PIMG, log:(s) => console.error(`box_codex: ${s}`) }); } catch (err) { dropIn(); die(`--deps ${e.name}: ${err.message}`); }
@@ -989,8 +1007,8 @@ async function main() {
     return;
   }
 
-  ensureInfra();
-  const reaped = reapLeakedVolumes();
+  if (!drySuite) ensureInfra();
+  const reaped = drySuite ? [] : reapLeakedVolumes();
   let egress = null;
   if (!dry) { // cổng cô lập: thăm dò đủ trước mỗi lượt thật, trượt ⇒ không chạy (chưa gọi relay, chưa gửi mã)
     const g = egressTest({ ensure: false });
@@ -1000,10 +1018,10 @@ async function main() {
   const name = `hp-box-${tag}`;
   const dargs = ['run', '--rm', '--name', name, '--network', dry ? 'none' : NET, ...HARDEN(cpus, mem, 1024, workMb),
     '--mount', `type=bind,src=${inDir},dst=/in,readonly`,
-    '-e', 'APINEW_KEY', '-e', `HTTPS_PROXY=${PROXY_URL}`, '-e', `HTTP_PROXY=${PROXY_URL}`, '-e', `https_proxy=${PROXY_URL}`, '-e', `http_proxy=${PROXY_URL}`,
+    ...(!drySuite ? ['-e', 'APINEW_KEY', '-e', `HTTPS_PROXY=${PROXY_URL}`, '-e', `HTTP_PROXY=${PROXY_URL}`, '-e', `https_proxy=${PROXY_URL}`, '-e', `http_proxy=${PROXY_URL}`] : []),
     '-e', 'NO_PROXY=', '-e', 'no_proxy=', '-e', `BOX_MODEL=${model}`, '-e', `BOX_EFFORT=${effort}`, '-e', `BOX_TIMEOUT_SEC=${Math.round(timeoutMin * 60)}`,
     '-e', `BOX_BASE_URL=${RELAY}`, '-e', `BOX_EVIDENCE_MB=${evidenceMb}`, '-e', `BOX_RESUME_WAIT_SEC=${Math.round(resumeWaitMin * 60)}`,
-    ...(dryKeyswap ? ['-e', 'BOX_DRY=keyswap', '-e', `BOX_DRY_QUOTA_KIDS=${pool[0].id} ${pool[1].id}`, '-e', 'BOX_RESUME_BASE_SEC=1', '-e', 'BOX_KEY_POLL_SEC=1'] : dryResume ? ['-e', 'BOX_DRY=resume', '-e', 'BOX_RESUME_BASE_SEC=1'] : dryChrome ? ['-e', 'BOX_DRY=chrome', '-e', `BOX_DRY_QUALITY=${assetsMode === 'full' ? 'full' : 'lite'}`] : dryDeps ? ['-e', 'BOX_DRY=deps', '-e', `BOX_DRY_DEPS_TESTS=${depsTests.join(' ')}`] : dry ? ['-e', 'BOX_DRY=1'] : []), IMG];
+    ...(dryKeyswap ? ['-e', 'BOX_DRY=keyswap', '-e', `BOX_DRY_QUOTA_KIDS=${pool[0].id} ${pool[1].id}`, '-e', 'BOX_RESUME_BASE_SEC=1', '-e', 'BOX_KEY_POLL_SEC=1'] : dryResume ? ['-e', 'BOX_DRY=resume', '-e', 'BOX_RESUME_BASE_SEC=1'] : dryChrome ? ['-e', 'BOX_DRY=chrome', '-e', `BOX_DRY_QUALITY=${assetsMode === 'full' ? 'full' : 'lite'}`] : dryDeps ? ['-e', 'BOX_DRY=deps', '-e', `BOX_DRY_DEPS_TESTS=${depsTests.join(' ')}`] : drySuite ? ['-e', 'BOX_DRY=suite'] : dry ? ['-e', 'BOX_DRY=1'] : []), IMG];
   // Khoá chỉ đi qua env của tiến trình docker CLI (không nằm trên dòng lệnh, không ghi tệp).
   const denv = {}; for (const k of ['PATH', 'Path', 'SystemRoot', 'USERPROFILE', 'HOME', 'APPDATA', 'LOCALAPPDATA', 'ProgramData', 'ProgramFiles', 'TEMP', 'TMP', 'DOCKER_HOST', 'DOCKER_CONTEXT']) if (process.env[k]) denv[k] = process.env[k];
   if (active) denv.APINEW_KEY = active.key;
@@ -1039,7 +1057,7 @@ async function main() {
 
   // Bằng chứng Codex đi qua proxy: nhật ký proxy trong khung giờ chạy, SAU cổng thăm dò (việc song song sẽ gộp chung số).
   const proxy = { opened: 0, denied: 0, denied_targets: [] };
-  for (const l of (dk(['logs', '--since', new Date(t0 - 500).toISOString(), PROXY]).stdout || '').split('\n')) {
+  for (const l of (drySuite ? '' : dk(['logs', '--since', new Date(t0 - 500).toISOString(), PROXY]).stdout || '').split('\n')) {
     try { const j = JSON.parse(l); if (j.reason === 'open') proxy.opened++; else if (j.ok === false) { proxy.denied++; if (proxy.denied_targets.length < 20) proxy.denied_targets.push(`${j.target} ${j.reason}`); } } catch {}
   }
   if (!dry) await new Promise((s) => setTimeout(s, 5000)); // relay ghi sổ trễ
@@ -1058,7 +1076,10 @@ async function main() {
   const codexExit = Number(readUntrusted(`${outDir}/exit_code`, 64).trim() || NaN);
   const boxTree = readUntrusted(`${outDir}/base_tree.txt`, 128).trim();
   let imp = { reject: unpack.err ? `luồng ra hỏng: ${unpack.err}` : 'không nhập (container lỗi/hết giờ trước khi xuất)' };
-  if (!unpack.err && Number.isFinite(codexExit) && !killed) imp = importPatch({ repo, baseSha, tag, model, effort, runDir, outDir, key: secrets, denyPaths: assets ? new Set(assets.files) : null, denyOids: assets ? new Set(assets.oids) : null, depOids });
+  if (!unpack.err && Number.isFinite(codexExit) && !killed) {
+    if (drySuite) imp = fs.existsSync(`${outDir}/result.patch`) && fs.statSync(`${outDir}/result.patch`).size === 0 ? { files_changed: 0 } : { reject: 'suite chỉ đo, patch phải rỗng' };
+    else imp = importPatch({ repo, baseSha, tag, model, effort, runDir, outDir, key: secrets, denyPaths: assets ? new Set(assets.files) : null, denyOids: assets ? new Set(assets.oids) : null, depOids });
+  }
   const branch = imp.commit ? `box/${tag}` : null;
   // --dry-chrome: kết quả game-shot đọc từ box.log (dữ liệu hộp — chỉ lấy số); ảnh + summary.json nằm trong evidence.tar.gz.
   let chrome = null;
@@ -1089,7 +1110,15 @@ async function main() {
       only_dry_file: files.length === 1 && files[0] === 'BOX_DRY.txt' };
   }
   const depsOk = !dryDeps || ['all_pass', 'extracted_all', 'npm_ci_survives', 'clean_status', 'only_dry_file'].every((k) => dryDepsRes[k] === true);
-  const summary = { ok: !!(imp.commit || imp.files_changed === 0) && codexExit === 0 && !killed && chromeOk && depsOk, tag, dry_chrome: chrome, dry_deps: dryDepsRes, deps, model, effort, repo, base: baseSha, branch, commit: imp.commit || null,
+  let suite = null;
+  if (drySuite) {
+    suite = { no_patch: imp.files_changed === 0 && !imp.reject };
+    for (const m of readUntrusted(`${outDir}/box.log`, 8 << 20).matchAll(/^dry-suite (client|server) exit (\d+) pass (\d+) total (\d+) fail (\d+) skip (\d+) complete (true|false)$/gm))
+      suite[m[1]] = { exit: +m[2], pass: +m[3], total: +m[4], fail: +m[5], skip: +m[6], complete: m[7] === 'true' };
+    suite.complete = ['client', 'server'].every((g) => suite[g]?.complete === true) && !!evidence && !evidence.reject;
+  }
+  const suiteOk = !drySuite || (suite.complete && suite.no_patch && ['client', 'server'].every((g) => suite[g].exit === 0 && suite[g].fail === 0));
+  const summary = { ok: !!(imp.commit || imp.files_changed === 0) && codexExit === 0 && !killed && chromeOk && depsOk && suiteOk, tag, dry_chrome: chrome, dry_deps: dryDepsRes, dry_suite: suite, deps, model, effort, repo, base: baseSha, branch, commit: imp.commit || null,
     files_changed: imp.files_changed ?? 0, review: imp.review || [], modified: imp.modified || [], executable: imp.executable || [], reject: imp.reject || null,
     usd, usd_before: usdBefore, usd_after: usdAfter, keys: watcher ? watcher.acct : null, key_swaps: watcher ? watcher.swaps : [], key_leaks: keyLeaks, dry_keyswap: null, minutes,
     code: Number.isFinite(codexExit) ? codexExit : code, docker_exit: code, killed, egress, reaped_volumes: reaped, in_mb: +inMb.toFixed(1), work_mb: workMb, image: IMG,

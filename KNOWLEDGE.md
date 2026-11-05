@@ -1768,6 +1768,37 @@ Claude Opus ĐIỀU PHỐI (kế hoạch, spec, kiểm thử chấp nhận, ch�
         `set` của config.toml), TAP vào `/work/evidence/deps/`; rồi `git clean`/`checkout` tệp test sinh ra, commit BOX_DRY.txt. Tóm tắt
         `dry_deps {tests: {<spec>: {exit, s, tests, pass, fail}}, extracted, git_status_lines, imported, all_pass, extracted_all, clean_status,
         only_dry_file}`; ok khi mọi test exit 0/pass > 0/fail 0, số tệp giải = manifest, git status 0 dòng sau khi giải, chỉ BOX_DRY.txt được nhập.
+      - **INFRA_NIGHTLY (06/11/2026):** `node tools/ai/nightly_suite.mjs` trên LAPTOP gọi thẳng VPS2 qua SSH (root@160.22.106.84:6032,
+        khoá hp_vps_ed25519, BatchMode, kiểm host key đã biết), không qua hàng việc, không push/fetch/checkout. SSH dành thêm 60 phút ngoài
+        ngân sách test cho hai lần dựng deps, pull ảnh nền và xuất (không cắt SSH ngay khi suite 150 phút sắp hoàn tất). Dùng /srv/hp/tools/box_codex.mjs,
+        `HP_WORK=/srv/hp/work HP_APINEW=/srv/hp/apinew HP_DISK=/srv/hp NODE_OPTIONS=--import=file:///srv/hp/tools/pin.mjs`, repo /srv/hp/repo,
+        base noibo mới nhất trên VPS2 do vpssync2 đồng bộ. Cần Claude chạy `tools/ai/box_accept.mjs` sau khi gộp (cập nhật ảnh/công cụ trên VPS2);
+        nightly từ chối ảnh sai nguồn, không tự dựng ảnh chạy hay đụng proxy relay. node_modules theo đúng --deps như làn dry-deps; bộ dựng
+        deps có thể dùng mạng danh sách trắng khi cache thiếu, nhưng hộp CHẠY TEST luôn `--network none`, không khoá, không Codex/relay.
+        Chạy riêng box: `node tools/ai/box_codex.mjs --repo <repo> --base noibo --task-file <md> --tag <tag> --dry-suite --deps both --exclude audit`.
+        --dry-suite loại trừ mọi --dry* khác, bắt buộc --deps both, mặc định --timeout-min 150. Chạy các glob CHÍNH XÁC tests/*.test.mjs +
+        tests/v2/*.test.mjs (Node với --import ./tests/net/register.mjs), rồi cd server + test/*.test.js, đều --test --test-concurrency=1
+        --test-reporter=tap; không quét thêm tests/ai/net hay gọi model. **Bài học §8e:** Node 24.15 --test-timeout không chặn tệp treo
+        top-level trước khi đăng ký test ⇒ chạy MỖI FILE một Node, `timeout -k 30 120`, tiếp tục sau mã 124/137; ít overhead hơn thử toàn suite
+        rồi chạy lại khi treo. Mỗi file có nhóm tiến trình riêng; Node cha/timeout thoát thì giết worker còn giữ pipe, watchdog cứng ở
+        ngân sách file + 31 s ⇒ worker bỏ qua TERM không giữ lượt mãi. Mỗi nhóm còn có timeout -k 30 (client 2/3, server 1/3 ngân sách
+        trừ 60 s cho hai lần chờ giết; xuất bằng chứng trong khoảng dự phòng của host), client bị cắt vẫn chạy server.
+        TAP gộp /work/evidence/suite/{client,server}.tap + summary.json (tên file > suite > test → ok/not ok/skip; chỉ đếm lá, giữ lỗi teardown,
+        lỗi timeout cấp file; TODO trượt vẫn báo lỗi). Kiểm plan ở MỌI cấp TAP, không để plan ngoài đầy đủ che subtest bị cắt. Thiếu hoặc
+        rỗng bất kỳ nhóm glob nào cũng là lỗi. Chỉ đo, patch luôn rỗng, không nhập test-generated files/nhánh box về kho host.
+        Laptop kéo evidence.tar.gz trực tiếp qua SSH, đối chiếu cỡ + SHA256 từ box, CHỈ mở bằng box_codex --open-evidence, tự tính lại summary từ TAP; lưu vào
+        `C:/Users/Admin/hp-world-work/nightly/<YYYY-MM-DD>/` (ngày VN). So với đêm đầy đủ gần nhất trước đó theo tên + nhóm, đêm đầu coi mọi
+        lỗi là mới; lượt bị cắt có [runner] lỗi và không được dùng làm baseline. Một NIGHTLY vào phaseD/final_gate.log, thêm STALL nightly
+        khi có lỗi mới (tối đa 5 tên); lỗi SSH/mở evidence ghi STALL nightly runner, không tạo baseline xanh giả. Khoá PID chống chồng lượt;
+        chạy lại ngày đã xong không gọi SSH/nhân đôi log. Mã thoát: 0 không lỗi mới, 1 có lỗi mới, 2 hạ tầng/lượt chưa đầy đủ.
+        Lên lịch laptop bằng Task Scheduler: Daily 02:15 (giờ VN), action node.exe + đường dẫn tuyệt đối tools/ai/nightly_suite.mjs của
+        checkout công cụ đã gộp, StartWhenAvailable, MultipleInstances=IgnoreNew, giới hạn ≥ 4 giờ; bật sau nghiệm thu VPS2. Thử offline:
+        `node --test tests/ai/nightly_suite.test.mjs` (20 bài: 18 đạt, 2 POSIX bỏ qua trên Windows) +
+        `node --test tests/ai/box_codex.test.mjs` (94 bài: 91 đạt, 2 Docker + 1 quyền POSIX bỏ qua); không dựng/chạy Docker.
+        Test nightly gồm Node thật (assertion/skip/suite lồng), bộ mở evidence thật, SHA lệch, TAP bị cắt, diff, log một lần và khoá lượt.
+        **Chặn lỗi test giả:** harness wake gửi tín hiệu SAU khi vòng chờ thực sự vào wait_key, không sleep 2 s kể từ đầu lượt (host Git Bash
+        fork chậm ⇒ wake tới trước mốc WAKE0, bị coi là tín hiệu cũ). Giữ kiểm trạng thái đầy đủ; giới hạn wall time < 20 s chỉ đo trên POSIX,
+        Windows cho 180 s mỗi harness để không nhầm chi phí fork thành lỗi nối phiên.
       - `HPBOX_IMG=hp-box:<thẻ>` (chỉ thẻ hp-box:*, không `-cand`/proxy): dựng + chạy thử nguồn hộp mới dưới thẻ RIÊNG mà không đổi hp-box:2
         của việc đang xếp hàng (dùng khi sửa run.sh/AGENTS.md trong worktree; gỡ thẻ thử sau khi xong).
       - `--gate-only --deps …` CÓ chạy bộ dựng (Docker + registry npm, không hộp, không relay) — dùng để làm nóng cache trước khi xếp việc.
