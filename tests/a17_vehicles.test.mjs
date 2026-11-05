@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { register } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { checkPinnedRegions } from './helpers/pin_regions.mjs';
 register('./net/loader.mjs', import.meta.url);
 const M = await import('../js/models_kit.js');
 const THREE = await import('../lib/three.module.js');
@@ -174,11 +175,8 @@ test('A17 all rider contacts preserve base outputs through steering and passenge
 });
 test('A17 shared kit, poses, far LODs and material/shader code are untouched', () => {
   const src = readFileSync(new URL('../js/models_kit.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-  for (const [from, to, expected] of BASE.protected) {
-    const a = from ? src.indexOf(from) : 0, b = to ? src.indexOf(to, a) : src.length;
-    assert.ok(a >= 0 && b > a);
-    assert.equal(createHash('sha256').update(src.slice(a, b)).digest('hex'), expected, from || 'shared kit');
-  }
+  const failures = checkPinnedRegions(src, BASE.protected, { file: 'js/models_kit.js' });
+  assert.equal(failures.length, 0, failures.map(failure => failure.message).join('\n'));
   assert.ok(M.kitMaterial({ std: true }).isMeshStandardMaterial);
   assert.ok(M.kitMaterial({ std: false }).isMeshLambertMaterial);
 });

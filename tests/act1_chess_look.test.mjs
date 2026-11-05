@@ -2,10 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
+import {createHash} from 'node:crypto';
+import {gitHas} from './helpers/env_gate.mjs';
 import * as THREE from 'three';
 import {createPieceSet,geometriesForTier} from '../js/act3d/chess-pieces.js';
 import {silhouetteFill} from './helpers/act1_silhouette.mjs';
-const before=execFileSync('git',['show','b5304f07:js/act3d/chess-pieces.js'],{encoding:'utf8'}).replace("'./chess-set-data.js'",JSON.stringify(new URL('../js/act3d/chess-set-data.js',import.meta.url).href));
+function oldSource(file, expected) {
+  const bytes=gunzipSync(readFileSync(new URL(`./fixtures/e10/b5304f07_${file}.gz`,import.meta.url)));
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),expected,file);
+  const text=bytes.toString('utf8'),spec=`b5304f07:js/act3d/${file}`;
+  if(gitHas(spec))assert.equal(text,execFileSync('git',['show',spec],{encoding:'utf8'}),spec);
+  return text;
+}
+const before=oldSource('chess-pieces.js','35201408694d5a94c19aff7c98401d156df0d1a692de9e46e464d39229193c2c').replace("'./chess-set-data.js'",JSON.stringify(new URL('../js/act3d/chess-set-data.js',import.meta.url).href));
 const base=await import('data:text/javascript;base64,'+Buffer.from(before).toString('base64'));
 test('ACT1 Knight silhouette exposes the authored muzzle at both seat pitches',t=>{
   const rows=[];
@@ -14,7 +24,7 @@ test('ACT1 Knight silhouette exposes the authored muzzle at both seat pitches',t
     rows.push({tier,pitch,side,base:old,final:next,reduction:old-next});
   }
   t.diagnostic(JSON.stringify(rows));assert.ok(rows.every(r=>r.reduction>=.08),'at least eight percentage points less rectangular');
-  assert.equal(readFileSync(new URL('../js/act3d/chess-set-data.js',import.meta.url),'utf8').replace(/\r\n/g,'\n'),execFileSync('git',['show','b5304f07:js/act3d/chess-set-data.js'],{encoding:'utf8'}));
+  assert.equal(readFileSync(new URL('../js/act3d/chess-set-data.js',import.meta.url),'utf8').replace(/\r\n/g,'\n'),oldSource('chess-set-data.js','9ff69d7ca359b20955b83b89d758648bf0538adefc9c77a27796de75aa080474'));
 });
 test('ACT1 light-side night lift follows the world normal; dark and day are unchanged',()=>{
   const set=createPieceSet({tier:1});set.setNight(1);

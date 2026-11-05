@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { envSkip, pathHas } from './helpers/env_gate.mjs';
 import { gunzipSync } from 'node:zlib';
 await import('./net/register.mjs');
 const THREE = await import('three');
@@ -13,14 +14,24 @@ const { PAID_OUTFITS } = await import('../js/shared/roleplay.js');
 const { readModel, primitiveData, splitOutfit, sharedBody, paintedAlbedo, rasterUV, THEMES, sha256, sharp } = await import('../tools/n2_split.mjs');
 const { readGlb, writeGlb, imageBytes, replaceImages } = await import('../tools/lib/glb_io.mjs');
 
-// Asset acceptance is intentionally not a silent skip. Unit-only hosts can set
-// A12_ALLOW_MISSING_FIXTURES=1; that result is explicitly not asset acceptance.
+// Missing external inputs produce a named ENV skip, not a silent pass.
+// HP_TEST_STRICT=1 runs asset acceptance; A12_ALLOW_MISSING_FIXTURES=1 stays unit-only.
 const sourceRoot = process.env.A12_SOURCE_ROOT || '/work/attach/A12-in/src';
 const outputRoot = process.env.A12_OUTPUT_ROOT || '/work/evidence/out-assets';
 const liteRoot = process.env.A12_LITE_SOURCE_ROOT || path.resolve('assets_lite');
 const designRoot = process.env.A12_DESIGN_ROOT || '/work/attach/A12';
 const evidenceRoot = process.env.A12_EVIDENCE_ROOT || '/work/evidence/a12';
 const allowMissing = process.env.A12_ALLOW_MISSING_FIXTURES === '1';
+const inputPaths = {
+  source: ['A12_SOURCE_ROOT', sourceRoot],
+  output: ['A12_OUTPUT_ROOT', outputRoot],
+  lite: ['A12_LITE_SOURCE_ROOT', liteRoot],
+  design: ['A12_DESIGN_ROOT', designRoot],
+};
+const a12Gate = (...inputs) => envSkip('A12 inputs', {
+  missing: inputs.map(key => inputPaths[key]).filter(([, root]) => !pathHas(root)).map(([name, root]) => `${name} (${root})`),
+  owner: 'A12F / A20', hint: 'supply the pinned source, split output and design roots read by this case',
+});
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const baseName = gender => gender === 'male' ? 'N1_Nam.glb' : 'N1_Nu.glb';
 async function output(rel) {
@@ -141,7 +152,7 @@ test('outfit-only URL respects the existing full/lite resolver', () => {
   assert.equal(n2SharedBodyURL('male', false), null, 'custom actors must retain their configured source/rig');
 });
 
-test('all 32 clothing GLBs: budgets, no identity meshes/maps, all clips, five poses and 12 CPU depth orbits', { skip: allowMissing }, async () => {
+test('all 32 clothing GLBs: budgets, no identity meshes/maps, all clips, five poses and 12 CPU depth orbits', { skip: allowMissing || a12Gate('source', 'output', 'lite') }, async () => {
   const records = [];
   const selectedThemes = process.env.A12_TEST_THEME ? THEMES.filter(k => k === process.env.A12_TEST_THEME) : THEMES;
   assert.ok(selectedThemes.length, 'Unknown A12_TEST_THEME');
@@ -222,7 +233,7 @@ test('all 32 clothing GLBs: budgets, no identity meshes/maps, all clips, five po
   await fs.writeFile(path.join(evidenceRoot, 'raster-cache.json'), JSON.stringify({ requests: depthRequests, uniqueRenders: depthCache.size, reuse: 'SHA256 of exact skinned positions, indices, region weights, labels, camera angle and dimensions' }, null, 2));
 });
 
-test('same input gives identical GLB bytes in both tiers and supplied repaints are the texture source', { skip: allowMissing }, async () => {
+test('same input gives identical GLB bytes in both tiers and supplied repaints are the texture source', { skip: allowMissing || a12Gate('source', 'output', 'design') }, async () => {
   for (const gender of ['male', 'female']) {
     const base = await readModel(path.join(sourceRoot, 'assets', baseName(gender))), actor = await readModel(path.join(sourceRoot, `assets/n2/hai_dang_${gender}.glb`));
     let painted;
@@ -235,7 +246,7 @@ test('same input gives identical GLB bytes in both tiers and supplied repaints a
   }
 });
 
-test('pending outfit keeps body/mixer/hold, rapid selection is atomic, and 404 uses old actor', { skip: allowMissing }, async () => {
+test('pending outfit keeps body/mixer/hold, rapid selection is atomic, and 404 uses old actor', { skip: allowMissing || a12Gate('source', 'output') }, async () => {
   let resolve; const pending = { promise: new Promise(r => { resolve = r; }) };
   fixture({ pending }); const rig = makeN1Player(); await rig.ready;
   const root = rig.group.getObjectByName('N1_male'), original = meshes(root)[0].geometry;
@@ -254,7 +265,7 @@ test('pending outfit keeps body/mixer/hold, rapid selection is atomic, and 404 u
   assert.equal(meshes(old.group.getObjectByName('N1_male')).length, 2); old.disposeN1();
 });
 
-test('invalid outfit leaves the previously visible actor intact', { skip: allowMissing }, async () => {
+test('invalid outfit leaves the previously visible actor intact', { skip: allowMissing || a12Gate('source', 'output') }, async () => {
   fixture({ invalid: g => { g.json.scenes[0].extras.n2Split.boneNames[0] = 'UnknownBone'; } });
   const rig = makeN1Player(); await rig.ready; const root = rig.group.getObjectByName('N1_male'), geometry = meshes(root)[0].geometry;
   rig.setOutfit(outfit('hai_dang')); await rig.ready;
@@ -262,7 +273,7 @@ test('invalid outfit leaves the previously visible actor intact', { skip: allowM
   assert.equal(root.visible, true); assert.equal(meshes(root)[0].geometry, geometry); rig.disposeN1();
 });
 
-test('both shared body profiles preserve every N1 geometry/skin/clip accessor and adds no second lossy image encode', { skip: allowMissing }, async () => {
+test('both shared body profiles preserve every N1 geometry/skin/clip accessor and adds no second lossy image encode', { skip: allowMissing || a12Gate('source', 'output') }, async () => {
   for (const gender of ['male', 'female']) for (const lite of [false, true]) {
     const base = await readModel(path.join(sourceRoot, 'assets', baseName(gender))), bytes = await output(`${lite ? 'assets_lite' : 'assets'}/n2s/N1_body_${gender}.glb`), body = await readModel(bytes);
     const material = base.json.materials[0], albedo = base.json.textures[material.pbrMetallicRoughness.baseColorTexture.index].source, normal = base.json.textures[material.normalTexture.index].source;
@@ -278,7 +289,7 @@ test('both shared body profiles preserve every N1 geometry/skin/clip accessor an
   }
 });
 
-test('Design repaints encode once; A12F trung_thu changes only forearms and preserves all hem accents', { skip: allowMissing }, async () => {
+test('Design repaints encode once; A12F trung_thu changes only forearms and preserves all hem accents', { skip: allowMissing || a12Gate('source', 'output', 'design') }, async () => {
   for (const key of ['hai_dang', 'phuong_do', 'trung_thu']) {
     let input = path.join(designRoot, `${key}_male/${key}_male_albedo_fixed.png`), options;
     if (key === 'trung_thu') {
@@ -304,7 +315,7 @@ test('Design repaints encode once; A12F trung_thu changes only forearms and pres
   }
 });
 
-test('two actors share outfit resources, retain independent bones and release only after the last wearer', { skip: allowMissing }, async () => {
+test('two actors share outfit resources, retain independent bones and release only after the last wearer', { skip: allowMissing || a12Gate('source', 'output') }, async () => {
   const requests = fixture(), a = makeN1Player(), b = makeN1Player(); await Promise.all([a.ready, b.ready]);
   a.setOutfit(outfit('hai_dang')); b.setOutfit(outfit('hai_dang')); await Promise.all([a.ready, b.ready]);
   const am = meshes(a.group).find(m => m.userData.n2Garment), bm = meshes(b.group).find(m => m.userData.n2Garment);
@@ -315,7 +326,7 @@ test('two actors share outfit resources, retain independent bones and release on
   b.disposeN1(); assert.equal(disposed, 1);
 });
 
-test('rig B reserves a resolved outfit before rig A releases during its base await', { skip: allowMissing }, async () => {
+test('rig B reserves a resolved outfit before rig A releases during its base await', { skip: allowMissing || a12Gate('source', 'output') }, async () => {
   fixture(); const a = makeN1Player(), b = makeN1Player(); await Promise.all([a.ready, b.ready]);
   a.setOutfit(outfit('hai_dang')); await a.ready;
   const garment = meshes(a.group).find(m => m.userData.n2Garment);
@@ -330,7 +341,7 @@ test('rig B reserves a resolved outfit before rig A releases during its base awa
   assert.equal(disposed, 0); b.disposeN1(); assert.equal(disposed, 1);
 });
 
-test('failed base acquire releases its reservation without disposing the remaining wearer', { skip: allowMissing }, async () => {
+test('failed base acquire releases its reservation without disposing the remaining wearer', { skip: allowMissing || a12Gate('source', 'output') }, async () => {
   const requests = fixture(), a = makeN1Player(), b = makeN1Player(); await Promise.all([a.ready, b.ready]);
   a.setOutfit(outfit('hai_dang')); await a.ready;
   const garment = meshes(a.group).find(m => m.userData.n2Garment), root = b.group.getObjectByName('N1_male');
@@ -344,7 +355,7 @@ test('failed base acquire releases its reservation without disposing the remaini
   assert.equal(disposed, 0); b.disposeN1(); assert.equal(disposed, 0); a.disposeN1(); assert.equal(disposed, 1);
 });
 
-test('bare lite keeps legacy body; wearing and removing clothes swaps surfaces on the live rig', { skip: allowMissing }, async () => {
+test('bare lite keeps legacy body; wearing and removing clothes swaps surfaces on the live rig', { skip: allowMissing || a12Gate('source', 'output', 'lite') }, async () => {
   const records = [];
   for (const gender of ['male', 'female']) {
     const requests = fixture(), rig = makeN1Player({ gender }); await rig.ready;
@@ -376,14 +387,14 @@ test('bare lite keeps legacy body; wearing and removing clothes swaps surfaces o
   await fs.mkdir(evidenceRoot, { recursive: true }); await fs.writeFile(path.join(evidenceRoot, 'lite-body-policy.json'), JSON.stringify(records, null, 2));
 });
 
-test('partial lite publication falls back atomically when its shared body has not arrived', { skip: allowMissing }, async () => {
+test('partial lite publication falls back atomically when its shared body has not arrived', { skip: allowMissing || a12Gate('source', 'output', 'lite') }, async () => {
   const requests = fixture({ missingBody: true }), rig = makeN1Player(); await rig.ready;
   rig.tickN1(.05, 40); await rig.ready; rig.setOutfit(outfit('hai_dang')); await rig.ready;
   assert.equal(rig.n1Status().error, null); assert.ok(requests.some(u => u.includes('assets_lite/n2/hai_dang')));
   assert.equal(meshes(rig.group).filter(m => m.userData.n2Garment).length, 0); rig.disposeN1();
 });
 
-test('a reordered garment joint palette binds by name, as required after host gltfpack', { skip: allowMissing }, async () => {
+test('a reordered garment joint palette binds by name, as required after host gltfpack', { skip: allowMissing || a12Gate('source', 'output') }, async () => {
   fixture({ invalid: g => {
     const j = g.json, skin = j.skins[0], n = skin.joints.length;
     skin.joints.reverse();
@@ -399,7 +410,7 @@ test('a reordered garment joint palette binds by name, as required after host gl
   assert.deepEqual([...cloth.geometry.attributes.skinIndex.array], [...primitiveData(source).attributes.JOINTS_0]); rig.disposeN1();
 });
 
-test('CPU visibility gate detects an accidentally restored covered body', { skip: allowMissing }, async () => {
+test('CPU visibility gate detects an accidentally restored covered body', { skip: allowMissing || a12Gate('source', 'output') }, async () => {
   fixture(); const rig = makeN1Player(); await rig.ready; rig.setOutfit(outfit('hai_dang')); await rig.ready;
   const root = rig.group.getObjectByName('N1_male'), cloth = meshes(root).find(m => m.userData.n2Garment), body = meshes(root).find(m => !m.userData.n2Garment);
   const correct = depthRender(drawItems(root, m => m === cloth), 0), masked = body.geometry;
@@ -409,7 +420,7 @@ test('CPU visibility gate detects an accidentally restored covered body', { skip
   body.geometry = masked; rig.disposeN1();
 });
 
-test('the same selected outfit can be retried after a failed attachment', { skip: allowMissing }, async () => {
+test('the same selected outfit can be retried after a failed attachment', { skip: allowMissing || a12Gate('source', 'output') }, async () => {
   let fail = true; fixture({ invalid: g => { if (fail) g.json.scenes[0].extras.n2Split.boneNames[0] = 'UnknownBone'; fail = false; } });
   const rig = makeN1Player(); await rig.ready; const root = rig.group.getObjectByName('N1_male');
   rig.setOutfit(outfit('hai_dang')); await rig.ready; assert.match(rig.n1Status().error, /skeleton/);
@@ -417,7 +428,7 @@ test('the same selected outfit can be retried after a failed attachment', { skip
   assert.equal(rig.group.getObjectByName('N1_male'), root); assert.equal(meshes(root).filter(m => m.userData.n2Garment).length, 1); rig.disposeN1();
 });
 
-test('whole worn actor stays below 64 MiB at TIER 2, including retained base buffers and grip textures', { skip: allowMissing }, async () => {
+test('whole worn actor stays below 64 MiB at TIER 2, including retained base buffers and grip textures', { skip: allowMissing || a12Gate('source', 'output', 'lite') }, async () => {
   const manifest = JSON.parse(await fs.readFile(path.join(outputRoot, 'MANIFEST.json'))), records = [];
   for (const gender of ['male', 'female']) for (const lite of [false, true]) {
     fixture(); const rig = makeN1Player({ gender }); await rig.ready;

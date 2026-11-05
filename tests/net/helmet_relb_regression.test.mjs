@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import {shippedActor} from './helmet_relb_fixture.mjs';
+import {shippedActor,shippedActorSpec} from './helmet_relb_fixture.mjs';
+import {envSkip,gitHas} from '../helpers/env_gate.mjs';
 import {attachHelmet} from '../../js/helmet.js';
 import {makeHumanoid} from '../../js/character.js';
 
-test('shipped N1 normals stay bit-identical; cover owns only position, with no stale tangent',async t=>{
+const missingActor=envSkip('RELB shipped actor',{missing:gitHas(shippedActorSpec)?[]:[shippedActorSpec],owner:'RELB',hint:'restore the pinned assets-storage object for the shipped actor'});
+test('shipped N1 normals stay bit-identical; cover owns only position, with no stale tangent',{skip:missingActor},async t=>{
   const {actor,head}=await shippedActor(),meshes=[];actor.traverse(m=>{if(m.isSkinnedMesh)meshes.push({m,g:m.geometry});});
   const h=attachHelmet(actor,head);h.syncAttributes();h.set({mounted:true,type:'bike'});let moved=0,vertices=0;
   for(const {m,g} of meshes){
@@ -55,7 +57,7 @@ test('in-game reduced motion immediately presents helmet at scale 1',t=>{
   assert.equal(h.mesh.scale.x,1);h.mesh.onBeforeRender();assert.equal(h.mesh.scale.x,1);h.dispose();
 });
 
-test('shipped actor spawn timing sample (owned geometry, 30 fresh clones)',async t=>{
+test('shipped actor spawn timing sample (owned geometry, 30 fresh clones)',{skip:missingActor},async t=>{
   const times=[];
   for(let i=0;i<30;i++){
     const {actor,head}=await shippedActor();actor.traverse(m=>{if(m.isSkinnedMesh)m.geometry=m.geometry.clone();});

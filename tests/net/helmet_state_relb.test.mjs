@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {shippedActor} from './helmet_relb_fixture.mjs';
+import {shippedActor,shippedActorSpec} from './helmet_relb_fixture.mjs';
+import {envSkip,gitHas} from '../helpers/env_gate.mjs';
 import {makeHumanoid} from '../../js/character.js';
 import {makeN1Player} from '../../js/n1_character.js';
 import {configureN1Assets} from '../../js/n1_assets.js';
@@ -16,7 +17,7 @@ test('procedural ride reuses one helmet state and only dispatches semantic chang
   assert.equal(states.length,4);assert.ok(states.every(s=>s===state));rig.disposeHelmet();
 });
 
-test('N1 stable ride/tick does not resubmit helmet state; profile and fallback still update',async t=>{
+test('N1 stable ride/tick does not resubmit helmet state; profile and fallback still update',{skip:envSkip('RELB shipped actor',{missing:gitHas(shippedActorSpec)?[]:[shippedActorSpec],owner:'RELB',hint:'restore the pinned assets-storage object for the shipped actor'})},async t=>{
   const original=GLTFLoader.prototype.loadAsync;
   GLTFLoader.prototype.loadAsync=async()=>({scene:(await shippedActor()).actor,animations:[]});
   t.after(()=>GLTFLoader.prototype.loadAsync=original);

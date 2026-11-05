@@ -3,11 +3,16 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { envSkip, gitHas } from './helpers/env_gate.mjs';
 import { ORIGINALS, VARIANTS, FIXED_FILES, OPERA_SHA256, ROOT, original, sharp, compare, psnr, ssim, lab, paletteDelta, hash, pwaCheck, encode, downscaleOriginal } from '../tools/recompress_2d.mjs';
 
 const read = file => fs.readFileSync(path.join(ROOT, file));
 const qualityRows = [];
 const finite = n => Number.isFinite(n) ? n.toFixed(5) : '∞';
+const originalsGate = rows => envSkip('A13 originals', {
+  missing: rows.filter(row => !process.env.A13_ORIGINALS && !gitHas(row.blob)).map(row => `Git blob ${row.blob} (${row.source || row.file})`),
+  owner: 'A13F', hint: 'set A13_ORIGINALS to the pinned original tree or restore the Git blobs',
+});
 
 test('A13: metric sanity: identity, known MSE, local structure, CIELAB reference colours', () => {
   const a=Buffer.alloc(16*16*3,100),b=Buffer.alloc(a.length,102);
@@ -22,7 +27,7 @@ test('A13: metric sanity: identity, known MSE, local structure, CIELAB reference
 test('A13: dimensions, sRGB, RGB PSNR >=38 and Gaussian SSIM >=.97 on day/night backgrounds', async t => {
   for(const row of [...ORIGINALS,...VARIANTS]) {
     if(row.file.endsWith('.ico'))continue;
-    await t.test(row.file,async()=>{
+    await t.test(row.file,{skip:originalsGate([row])},async()=>{
       let before=original(row);
       if(row.source)before=await downscaleOriginal(row);
       const after=read(row.file),meta=await sharp(after).metadata();
@@ -35,7 +40,7 @@ test('A13: dimensions, sRGB, RGB PSNR >=38 and Gaussian SSIM >=.97 on day/night 
   }
 });
 
-test('A13F: desktop and phone each fit 2,400,000 bytes; on-disk total is informational', () => {
+test('A13F: desktop and phone each fit 2,400,000 bytes; on-disk total is informational', {skip:originalsGate([...ORIGINALS,...VARIANTS].filter(row=>!row.file.endsWith('.ico')))}, () => {
   const rows=[...qualityRows];const ico=ORIGINALS.find(r=>r.file.endsWith('.ico'));
   rows.push({file:ico.file,before:ico.bytes,after:read(ico.file).length,psnr:'n/a',ssim:'n/a'});
   for(const file of FIXED_FILES)rows.push({file,before:read(file).length,after:read(file).length,psnr:'∞ (unchanged)',ssim:'1'});
@@ -56,7 +61,7 @@ test('A13F: desktop and phone each fit 2,400,000 bytes; on-disk total is informa
   assert.equal(qualityRows.length,ORIGINALS.length+VARIANTS.length-1);
 });
 
-test('A13: logo colours remain within delta E 2; ICO frames match PNGs; Opera is byte-identical', async()=>{
+test('A13: logo colours remain within delta E 2; ICO frames match PNGs; Opera is byte-identical', {skip:originalsGate(ORIGINALS.filter(row=>row.file.startsWith('assets/brand/')&&row.file.endsWith('.png')))}, async()=>{
   for(const row of ORIGINALS.filter(r=>r.file.startsWith('assets/brand/')&&r.file.endsWith('.png'))){
     const delta=await paletteDelta(original(row),read(row.file));assert.ok(delta.pixels>0);assert.ok(delta.max<2,`${row.file}: delta E ${delta.max}`);
   }
@@ -69,7 +74,7 @@ test('A13: manifest icons decode with declared sizes and opaque maskable safe ci
   const rows=await pwaCheck();assert.equal(rows.length,4);assert.equal(rows.filter(r=>r.purpose==='maskable').length,2);console.table(rows);
 });
 
-test('A13: deterministic encodes use pinned originals and reject untrusted source bytes',async()=>{
+test('A13: deterministic encodes use pinned originals and reject untrusted source bytes',{skip:originalsGate(ORIGINALS.filter(row=>row.file.includes('D_portrait_man_ga')))},async()=>{
   const row=ORIGINALS.find(r=>r.file.includes('D_portrait_man_ga'));
   const a=await encode(row,original(row)),b=await encode(row,original(row));assert.deepEqual(a.buffer,b.buffer);assert.deepEqual(a.buffer,read(row.file));
   assert.throws(()=>original({...row,sha256:'0'.repeat(64)}),/SHA-256 mismatch/);

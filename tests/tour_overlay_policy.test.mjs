@@ -2,10 +2,12 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {PW_URL} from '../tools/qa/pw.mjs';
 import {SAVE_REMINDER_SELECTOR} from '../tools/qa/tour_overlay_policy.mjs';
-test('save reminder waits behind cinematic and dismisses normally after ride without intercept deadlock',async()=>{
+import {envSkip,pathHas} from './helpers/env_gate.mjs';
+const chrome=process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe';
+test('save reminder waits behind cinematic and dismisses normally after ride without intercept deadlock',{skip:envSkip('F-TOUR browser',{missing:pathHas(chrome)?[]:[chrome],owner:'F-TOUR',hint:'node tools/qa/gpulock.mjs run -- node --test --test-concurrency=1 tests/tour_overlay_policy.test.mjs'})},async()=>{
  const {chromium}=await import(PW_URL);
  // Pure HTML/CSS interaction regression: GPU and WebGL explicitly disabled.
- const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--disable-gpu','--disable-webgl','--disable-software-rasterizer']});
+ const browser=await chromium.launch({executablePath:chrome,headless:true,args:['--disable-gpu','--disable-webgl','--disable-software-rasterizer']});
  try{
   const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   await p.setContent(`<style>.pc-save{position:fixed;inset:0;z-index:2;background:white}[data-tutorial-ride]{position:fixed;inset:0;z-index:9;background:cyan}</style><button id="continue">Continue</button><div class="pc-save"><button id="later" onclick="this.parentElement.hidden=true">Later</button></div><section data-tutorial-ride="active"><button id="endRide" onclick="this.parentElement.remove()">End ride</button></section>`);

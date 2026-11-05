@@ -7,6 +7,7 @@ import {cloneN1} from '../../js/n1_character.js';
 
 // Exact shipped GLB, decoded without raster textures (geometry is unchanged).
 const sha=fs.readFileSync(new URL('../../js/assets.js',import.meta.url),'utf8').match(/ASSETS_SHA = '([^']+)'/)[1];
+export const shippedActorSpec=`${sha}:assets/N1_Nam.glb`;
 let template;
 export async function shippedActor(){
   if(!template)template=(async()=>{
