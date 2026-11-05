@@ -2171,6 +2171,17 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổng9926. Có80 ảnh (8 góc×5 trạng thái×2GPU), cùng GPU/TIER ghi trong ảnh và report. Xem `qa/weather/results_v2.json`, `docs/A4-weather.md`, `../weather_contact_v2.jpg`, `../weather_perf_v2.md`. Số CPU v1 rAF→task là độ trễ lịch chạy, không phải thời gian thực chạy CPU; A4 giữ riêng callback wall time và trace thread ticks tùy chọn, không tự nới trần.
 
+### X0aF sau merge — timefreeze/streaming ổn định chưa khóa camera (05/11/2026)
+
+- Full fresh-noise T1 của protocol X0aF-2 phát hiện `cam_high_lake`/10h và21h khác **chỉ Y camera matrixWorld** giữa hai browser: +0,181931793028m và −0,250254847658m; cùng7mẫu streaming, hướng/X/Z, giờ/exposure/tone/output/weather khớp. Noise mean/p95=2,862137832/15,791240692 và1,832022864/9,738644600;46/48cặp noiseT1 đạt, hai cặp trên FAIL bởi `camera differs` và mean≥1. Không suy noise toàn tour từ pilot pano/spawn.
+- Full fresh-noise T3 đo riêng đủ48cặp:47/48đạt; `cam_high_lake`/10h mean1,127166681504/p953,409044981003, `camera differs`. Chỉ Y matrixWorld lệch−0,045133763362m, cùng7mẫu streaming; `full-noise-t3.json`/`noise-camera-t3.json` giữ số gốc.
+- `perfstatic`/timefreeze và atlas/asset ổn định chưa khóa tư thế camera: camera vẫn theo mục tiêu qua frame loop; không được coi ảnh lệch camera là hồi quy màu của shader hoặc trừ noise để làm đạt. Lượt chỉ đo giữ nguyên main/post/hook/API/công cụ, công bố raw và lỗi điều kiện, chưa sửa hay quy nguyên nhân Y cụ thể. `docs/X0aF_REPORT.md`, evidence `x0af-followup/full-noise-t1.json` và `noise-camera-t1.json` giữ đủ48cặp và hai snapshot; kiểm riêng noiseT3, không mượn T1.
+- `__hp.assetFetchLog()` phủ các đường worker và fetch fallback trong assets.js, không phải mọi loader/tài nguyên: phải kiểm thêm HTTP404/requestfailed trước khi báo0GLB lỗi. Ba boot T3 cuối đều complete/compileClean nhưng log assets.js có **1lỗi cuối** `/assets/n2s/N1_body_male.glb` HTTP404; HTTP còn có `assets/horizon/land.png` cùng audio. Ghi chú ban đầu coi log là worker-only/0lỗi là sai, đã đính chính theo finalboot. Comparator hiện không dùng các lỗi đó trong raw/noise gate; resource coverage phải ghi riêng, không coi PASS màu là scene full đầy đủ.
+
+- Công cụ X0aF-2 chỉ ẩn `hp.player.group` và gọi `hp.traffic.setEnabled(false)`, không có bước ẩn riêng NPC4. Hai ảnh UI phone844×390/21h vẫn có người đi bộ khác vị trí; không mô tả mọi nhân vật đã ẩn hoặc gán raw phone thành parity pass khi chưa có phone noise độc lập. Lượt chỉ đo giữ nguyên công cụ/hook.
+
+- `tools/tour.mjs` gọi `cleanUI()` vẫn có thể còn banner `#resident-coach` của Cư dân mới (popover `#coach-overlay` có thể đang bị HUD ẩn): ảnh tour đầu cho thấy banner che công trình dù đã vào game. Phải xem ảnh, không suy ảnh sạch từ exit0. Giữ lượt đầu, khi cần ảnh sạch chỉ bấm nút Làm sau sẵn có của `#resident-coach` (hiển thị dấu×) qua UI trong browser mới rồi chạy nguyên tour; lưu before/after, không sửa hook/API/renderer/camera selector.
+
 ## 8f. Hiệu năng / culling / chân trời (D13)
 
 - Hiện có frustum culling theo object, merge tĩnh theo ô 220 m (lite)/450 m (full), LOD/cull riêng trong `trees.js` và `props.js`, nén instance tĩnh trong `instcull.js`, GLB twin lite. Không nén lại các lô `noCull`: chúng có iVar/aOpt/aPath/aInst và ownership cập nhật riêng.
