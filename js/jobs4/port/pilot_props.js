@@ -158,34 +158,63 @@ export const createPilotProps = Object.freeze(({task,profile='T1',design=PORT_DE
       bodies.push(cylinder(0,.25,.5,x,2.6,z,'port.fender_black'),cylinder(0,.25,.5,x,3.15,z,'port.fender_black'));
     } else bodies.push(cylinder(red?.25:0,.25,.5,x,2.55,z,ink));
     const top=north?3.4:2.8;
-    const lamp=box(.1,.1,.1,x,top,z,north?'port.super_white':ink);
+    const lamp=box(.3,.3,.3,x,top,z,north?'port.super_white':ink);
     // At T0 a two-triangle lens replaces a box, keeping every buoy under 40 tris.
     if(low) {lamp.dispose(); const lens=new THREE.PlaneGeometry(.2,.2);lens.translate(x,top,z);bodies.push(paint(lens,north?'port.super_white':ink));}
     else lamps.push(lamp);
-    if(b.number!==null) labelPositions.push({x,y:1.1,z:z-r-.01,number:b.number});
-    const total=bodies.reduce((n,g)=>n+(g.index?.count??g.attributes.position.count)/3,0)-start+(low?0:12)+(b.number!==null?2:0);
+    labelPositions.push({x,y:top+.4,z,number:b.number,side:b.side});
+    const total=bodies.reduce((n,g)=>n+(g.index?.count??g.attributes.position.count)/3,0)-start+(low?0:12)+2;
     const kind=north?'buoy_cardinal_n':red?'buoy_port':'buoy_stbd';
     if(total>design.props.props[kind].tris[profile]) throw Error('buoy_prop_budget');
     perProp.push({kind,tris:total,ceiling:design.props.props[kind].tris[profile]});
   }
   mesh(bodies,paintMat,buoyGroup,'iala-colours-and-topmarks');
   if(!low) mesh(lamps,lampMat,buoyGroup,'buoy-flash-lenses');
-  // One original digits-only atlas. No name plates, SVG text or external artwork.
+  // Reuse the single two-triangle label batch, including at T0. Original IALA
+  // symbols have a white keyline, dark outline, number and a dusk light lens.
+  // Physical bodies, collisions and channel distances retain their metre sizes.
   const canvas=canvasFactory?.() ?? globalThis.document?.createElement?.('canvas'), ctx=canvas?.getContext?.('2d');
+  let marks,lit=false;
   if(ctx) {
-    const size=design.tuning.props.atlasSizePx;canvas.width=canvas.height=size;ctx.clearRect(0,0,size,size);
-    const cell=size/4;ctx.fillStyle='#FFFFFF';ctx.font=`700 ${cell*.65}px "Saira Condensed", sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    const size=design.tuning.props.atlasSizePx,cell=size/4;canvas.width=size*2;canvas.height=size;ctx.clearRect(0,0,canvas.width,canvas.height);
     const labels=[];
-    labelPositions.forEach((p,i)=>{
-      const col=i%4,row=Math.floor(i/4);ctx.fillText(String(p.number),(col+.5)*cell,(row+.5)*cell);
-      const g=new THREE.PlaneGeometry(.8,.8),uv=g.attributes.uv;
-      for(let k=0;k<uv.count;k++) uv.setXY(k,(col+uv.getX(k))/4,1-(row+1-uv.getY(k))/4);
-      g.translate(p.x,p.y,p.z);labels.push(paint(g,'port.super_white'));
+    for(let light=0;light<2;light++)labelPositions.forEach((p,i)=>{
+      const index=i+light*labelPositions.length;ctx.save();ctx.translate(index%8*cell,Math.floor(index/8)*cell);ctx.scale(cell/32,cell/32);
+      const north=p.side==='north',red=p.side==='port',ink=colour(north?'port.buoy_yellow':red?'port.buoy_red':'port.buoy_green');
+      ctx.lineJoin='round';ctx.beginPath();ctx.rect(6,14,20,16);
+      if(north){for(const y of [2,8]){ctx.moveTo(16,y);ctx.lineTo(21,y+5);ctx.lineTo(11,y+5);ctx.closePath();}}
+      else if(red)ctx.rect(11,4,10,7);
+      else{ctx.moveTo(16,3);ctx.lineTo(22,11);ctx.lineTo(10,11);ctx.closePath();}
+      ctx.strokeStyle='#FFFFFF';ctx.lineWidth=4;ctx.stroke();ctx.strokeStyle='#10252F';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=ink;ctx.fill();
+      if(north){ctx.fillStyle='#10252F';ctx.fillRect(7,15,18,6);ctx.beginPath();for(const y of [2,8]){ctx.moveTo(16,y);ctx.lineTo(21,y+5);ctx.lineTo(11,y+5);ctx.closePath();}ctx.fill();}
+      if(light){ctx.beginPath();ctx.arc(26,5,4,0,Math.PI*2);ctx.fillStyle='#FFFFFF';ctx.fill();ctx.beginPath();ctx.arc(26,5,2.5,0,Math.PI*2);ctx.fillStyle=north?'#FFFFFF':ink;ctx.fill();}
+      ctx.font='700 13px "Saira Condensed", sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='#10252F';ctx.strokeText(p.number===null?'N':String(p.number),16,23);ctx.fillStyle='#FFFFFF';ctx.fillText(p.number===null?'N':String(p.number),16,23);ctx.restore();
     });
+    for(const p of labelPositions){const g=new THREE.PlaneGeometry(1.2,1.8);g.translate(p.x,p.y+.9,p.z);labels.push(paint(g,'port.super_white'));}
     const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;textures.add(texture);
-    count.texMiB+=size*size*4*4/3/1048576;
-    mesh(labels,material('metal.steel_painted',true,texture),buoyGroup,'game-buoy-digits');
+    count.texMiB+=canvas.width*canvas.height*4*4/3/1048576;
+    marks=mesh(labels,material('metal.steel_painted',true,texture),buoyGroup,'game-buoy-digits');
+    if(materials.has(marks.material))marks.material.forceSinglePass=true;
+    marks.userData.minScreenHeightPx=36;
   }
+  const right=new THREE.Vector3(),up=new THREE.Vector3(),centre=new THREE.Vector3(),viewPoint=new THREE.Vector3();
+  const updateView=({camera,height}={})=>{
+    if(disposed||!marks||!camera?.isPerspectiveCamera||!(height>0))return;
+    camera.updateMatrixWorld();root.updateWorldMatrix(true,false);
+    const inverse=new THREE.Matrix4().copy(root.matrixWorld).invert(),pos=marks.geometry.attributes.position,uv=marks.geometry.attributes.uv;
+    right.setFromMatrixColumn(camera.matrixWorld,0);up.setFromMatrixColumn(camera.matrixWorld,1);
+    labelPositions.forEach((p,i)=>{
+      centre.set(p.x,p.y,p.z).applyMatrix4(root.matrixWorld);viewPoint.copy(centre).applyMatrix4(camera.matrixWorldInverse);
+      const h=Math.max(1.8,36*2*Math.tan(camera.fov*Math.PI/360)*Math.max(camera.near,-viewPoint.z)/camera.zoom/height),w=h*2/3;
+      const cell=i+(lit?labelPositions.length:0),col=cell%8,row=Math.floor(cell/8);
+      for(let k=0;k<4;k++){
+        const sx=k%2,sy=k<2?1:0;
+        viewPoint.copy(centre).addScaledVector(right,(sx-.5)*w).addScaledVector(up,sy*h).applyMatrix4(inverse);
+        pos.setXYZ(i*4+k,viewPoint.x,viewPoint.y,viewPoint.z);uv.setXY(i*4+k,(col+sx)/8,1-(row+1-sy)/4);
+      }
+    });
+    pos.needsUpdate=true;uv.needsUpdate=true;marks.geometry.computeBoundingSphere();
+  };
   const ladder=new THREE.Group();ladder.name='pilot_ladder';root.add(ladder);
   ladder.rotation.y=Math.PI/2; // rungs run along the hull, rather than into its side
   const ld=design.props.props.pilot_ladder.dims, parts=[];
@@ -222,7 +251,8 @@ export const createPilotProps = Object.freeze(({task,profile='T1',design=PORT_DE
     ladder.position.set(-state.ship.x-task.vessel.beamM/2-.05,0,state.ship.z);
     if(state.tug&&task.role==='tau_keo') {tug.position.set(-state.tug.x,0,state.tug.z);tug.rotation.y=-state.tug.yawRad;}
     else {tug.position.set(-state.ship.x-task.vessel.beamM/2-design.props.props.tug_24.dims.LOA/2,0,state.ship.z);tug.rotation.y=-Math.PI/2;}
-    const flash=task.gameHour>=18||task.gameHour<6;
+    const flash=task.gameHour>=17||task.gameHour<6;
+    lit=flash&&(reducedMotion||state.atMs%4000<2000);
     buoyGroup.getObjectByName('buoy-flash-lenses')?.scale.setScalar(reducedMotion||!flash||state.atMs%4000<2000?1:0);
     if(predicted) {
       predicted.visible=['channel','tug','berth'].includes(state.phase);
@@ -250,5 +280,5 @@ export const createPilotProps = Object.freeze(({task,profile='T1',design=PORT_DE
     for(const g of geometries)g.dispose();for(const m of materials)m.dispose();for(const t of textures)t.dispose();
     geometries.clear();materials.clear();textures.clear();
   };
-  return Object.freeze({root,ship,pilotBoat,tug,ladder,update:Object.freeze(update),stats:Object.freeze(stats),dispose:Object.freeze(dispose)});
+  return Object.freeze({root,ship,pilotBoat,tug,ladder,update:Object.freeze(update),updateView:Object.freeze(updateView),stats:Object.freeze(stats),dispose:Object.freeze(dispose)});
 });

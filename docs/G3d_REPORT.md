@@ -112,3 +112,59 @@ Scope cuối: **11 A + 1 M KNOWLEDGE**, 12 tệp; `diff-name-status.txt` và `sc
 Mã tính năng cuối sửa 22:34 UTC, fixture stress cuối 22:35 UTC; trước mốc 210 phút (bắt đầu khoảng 21:31 UTC). Sau đó chỉ kiểm chứng/báo cáo. Phiên browser đã đóng, profile tạm được tự xóa; evidence khoảng 2 MiB, dưới 20 MiB. Self-review đối chiếu từng mục ở `/work/evidence/g3d/self_review.md`. Commit dùng tiền tố G3d, không push.
 
 STATUS: PARTIAL: toàn bộ tính năng G3d, 40 test riêng, budgets, visual và flag-off đạt; các cổng shared/brand/diag đầy đủ còn lỗi nền đã tái hiện, cần chủ sở hữu xử lý; H1/I1/G3h tiếp nhận các bàn giao đã nêu.
+
+## G3dFU (2026-11-05) — G3dFUFU trên snapshot hiện có
+
+T1–T3 đã triển khai trên các tệp G3d có sẵn. Mọi byte của báo cáo noibo ở phía trên được giữ nguyên; phần này là kết quả follow-up mới, không thay thế kết quả lịch sử.
+
+### Preflight và phạm vi
+
+Lệnh đầu đọc `/work/attach/primer/PROJECT_PRIMER.md` và xác nhận `css/v2/port/pilot.css`, `js/jobs4/port/pilot.js`, hai `tests/v2/g3d_*.test.mjs`: GO. Lệnh yêu cầu chạy trước sửa đạt **40/40**, không fail/skip; lệnh tương tự sau sửa cũng đạt **40/40** (`baseline-tests.log`, `final-tests.log`).
+
+Base hộp: `1afb5cf3885aaf89465a6d05885e345f375e248a` (một commit `base`). Ancestor `263834c6` không có trong object database nên không chứng nhận quan hệ Git; nội dung G3d và 40 kiểm thử đã được xác nhận trực tiếp. `jobs/G3d-FOLLOWUP.md` không có trong repo hoặc attachment. Dùng T1–T3 của yêu cầu trực tiếp và allowlist G3d trong `/work/attach/G3d-in/JOB.md`; không tự dựng nội dung các mục không được cung cấp. T4 hull silhouettes là tùy chọn và không thực hiện. Không đổi shared physics/scoring, dữ liệu thiết kế, frame G3a, world, boot, server, manifest, asset, dependency hoặc cấu hình.
+
+### Kết quả T1–T3
+
+- **T1, 844×390:** HUD dành riêng hàng readout phía trên và vùng dưới cho bánh lái/tay chuông/nút. Cue bộ đàm, phao, thang và vai tàu kéo có vùng riêng. Đổi vị trí feedback và bỏ chuyển động margin để feedback không đi qua readout. Shooter kiểm bounding box toàn HUD, text range thật, overflow, overlap và mục tiêu ≥44 px.
+- **T2, 390×844:** readout đúng một dòng; chi tiết lệnh/thực vẫn có trong ARIA; bản đồ và ra-đa **96×96 px** ở trên phải. Tay chuông nằm ngang, có tên nấc. Nút `white-space:nowrap`; shortcut bàn phím ẩn trên mobile, số/phía phao vẫn hiện. Panel cao nhất **160/824 px = 19,42%**, dưới 28%; không giấu bản đồ/readout khi bộ đàm đang mở. Nút bản đồ đổi tầm trong cùng vùng 96 px.
+- **T3:** batch atlas nhãn có dấu trụ đỏ, nón xanh, hai nón Bắc, số và viền trắng/đen. Mỗi nhãn quay theo camera, tối thiểu **24×36 CSS px**, qua hook scene trước khi Three upload geometry; trả hook khi hủy. Đèn phao từ **17h**, nhịp 4s; reduced motion sáng ổn định. Không tăng draw call của batch hay thay bán kính va chạm/kích thước vật lý. Tái dùng canvas/font sẵn có, không thêm asset.
+
+40 test giữ nguyên số lượng, mở rộng assertion hiện hữu về kích thước nhãn khi chiếu xa, mọi profile/hull, pha đèn đêm/reduced motion và trả scene hook. Requires **18/18**, Provides **3/3** đạt (`checks/requires.log`, `checks/provides.log`).
+
+### Ảnh, điều khiển và ngân sách
+
+Chạy `node tools/qa/g3d_shots.mjs --out /work/evidence/G3dFU` bằng **một** Chromium 156/SwiftShader, actual canvas ≤640×360. Đã xem 15 PNG: tám cảnh cũ cùng portrait channel/radio/tug, landscape radio/apprentice/ladder và dusk buoys. Cả 15 qua audit cuối bằng đúng hàm audit trong source; `hud-audit.json` có số đo từng cảnh. Bao gồm T0/T1, 1280×720, 390×844, 844×390, ngày/đêm/sương mù và reduced motion. `expanded-map.json` kiểm toggle bản đồ thật. Năm trace từ input DOM thật khớp từng event fixture và đạt quality 1,25; năm lifecycle và cleanup đạt.
+
+Giữ các lần thất bại trong `visual-failed-attempt-*.json`/`refresh-failed-*.json`; đã sửa timer ở kit double, nút xuống dòng, readout/map, overlap desktop/tug và animation feedback. Để giữ một Chromium, runner đang mở được nạp lại hàm stage/audit qua Node inspector; `refresh-runner.mjs` ghi cách làm, không thay kit/scorer/fixture. `visual-sources.json` ghim SHA256 source cuối; `hud-audit.json` chạy lại audit hiện tại trên 15 snapshot cuối. Shooter nguồn hiện tại có cùng 15 cảnh và vòng retry giữ browser khi kiểm thất bại.
+
+Ngân sách **toàn cảnh cấp phát**, tối đa 9 phao bên + 1 phao Bắc; `budgets.json` ghi đủ 15 tổ hợp hull/profile. Không suy ra hiệu năng GPU từ SwiftShader.
+
+| Profile | Calls / trần | Tris / trần | Texture MiB / trần | Particles / lights |
+|---|---:|---:|---:|---:|
+| T3 | 16 / 60 | 3.674 / 300.000 | 0,25 / 32 | 0 / 0 |
+| T2 | 16 / 48 | 3.674 / 220.000 | 0,25 / 24 | 0 / 0 |
+| T2M | 16 / 26 | 2.442 / 120.000 | 0,25 / 12 | 0 / 0 |
+| T1 | 16 / 18 | 2.186 / 70.000 | 0,25 / 6 | 0 / 0 |
+| T0 | 10 / 10 | 1.470 / 25.000 | 0,25 / 3 | 0 / 0 |
+
+Default `/index.html?quality=lite&qa=1` đã chọn nhân vật/vào solo, **578 request, 0 request G3d, 0 lỗi JS/GLB**, không asset có lần tải cuối lỗi. Live diag dùng lại đúng browser: **0 vấn đề**. Bằng chứng `flag-off.json`, `flag-off.png`, `browser-network.json`, `diag-live.json`, `visual-summary.json`. Browser và máy chủ đã đóng. Kit trong sân thử vẫn là port double G14 được ghi nhãn; proof kit thật/G2 live, H1/GPU và route thật vẫn thuộc bàn giao cũ.
+
+### Cổng chung và giới hạn follow-up
+
+Waterbfs đạt cả năm đích (`checks/waterbfs.log`). Brand phần thay đổi: 0 hit; quét toàn repo có 1 hit có sẵn tại `js/gfx/profile.js:4`, cùng hit khi đọc blob base (`checks/brand.json`). Herokit candidate và base đều thất bại bởi thiếu `audit/herokit_keep_v1.json` trong disk/blob; 718/718 đối tượng vẫn khớp hash (`checks/herokit*.json`). Không tạo keep giả để đổi trạng thái diag đầy đủ.
+
+Hai suite chung chạy một lần, tuần tự sau khi đóng Chromium; từng tệp lỗi/TODO chạy lại trên worktree base nguyên trạng `/work/base-G3dFU`, cùng loader/dependency. `shared-commands.json` lưu command/cwd/exit/thời điểm; `inherited-comparison.json` đối chiếu chính xác tên lỗi. Không có lỗi mới.
+
+| Lệnh từ gốc repo | Kết quả | So sánh base |
+|---|---|---|
+| `node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/v2/g3d_*.test.mjs` | Trước/sau: 40 pass, 0 fail/skip | Assertion mới cho phao/hook đỏ đúng 2 test trên base; candidate xanh |
+| `node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/v2/*.test.mjs` | 354 total: 345 pass, 2 fail, 7 skip | Cả 2 tên migration220 tái hiện |
+| `node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/*.test.mjs` | 2.108 total: 2.000 pass, 5 fail, 102 skip, 1 TODO | Cả 5 tên fail và TODO tái hiện |
+
+Các tệp fail hiện tại là `tests/v2/migration_220.test.mjs` (hai mode public/game), `tests/d5_brand.test.mjs` (VI/EN keys), `tests/e10_hermetic_census.test.mjs` (ENV contract), `tests/e15_vehicle_lamps.test.mjs` (shader pin), `tests/gfx_capture_gate.test.mjs` (parity fixture), `tests/j11_phone_fit.test.mjs` (CSS selector). Tên đầy đủ nằm trong `inherited-comparison.json`; toàn bộ giữ cùng tên lịch sử đã ghi phía trên. TODO `tests/a16a_facade.test.mjs` cũng tái hiện, không tính là pass. Skip ENV không được coi như chứng nhận input thiếu đã đạt.
+
+`checks/mount-base-red.log` chứng minh assertion mới bắt thiếu `updateView` và scene hook trên runtime base; sau đó khôi phục tệp test base đúng byte cũ. `checks/syntax.json` đạt bốn JS/MJS đã đổi cùng module nhúng stage; `git diff --check` sạch. Scope đúng **8 M**: CSS, client mount/props, test mount, shooter/stage, report và EOF handbook; `scope-audit.json` xác nhận không có tệp ngoài allowlist, báo cáo/handbook cũ nguyên byte. Brand cuối `checks/changed-brand-final.json`: tám tệp/phần append, 0 hit.
+
+Bằng chứng đầy đủ trong `/work/evidence/G3dFU/` (~2,2 MiB), gồm ảnh/raw JSON, ghi chú tiến độ, lệnh và `self_review.md`. Tất cả phần bắt buộc được cung cấp trực tiếp đã xong; tài liệu FOLLOWUP/ancestor không có nên không thể chứng nhận các điều khoản đánh số chưa được giao. GPU thật, G14 thật và route khảo sát tiếp tục là bước bàn giao H1/I1/G3h, không đổi quyền G6g.
+
+STATUS: PARTIAL: T1–T3, 40/40 trước/sau, 15 ảnh, flag-off và phạm vi đạt; không có lỗi suite mới. Cổng shared/brand/diag đầy đủ còn lỗi nền đã tái hiện; tài liệu FOLLOWUP/ancestor và bằng chứng G14/GPU/route thật không có trong hộp.

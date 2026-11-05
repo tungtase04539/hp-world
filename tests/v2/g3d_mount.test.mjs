@@ -85,6 +85,22 @@ test('G3d complete props scene, common quay/fenders included, fits every profile
     assert.equal(props.pilotBoat.visible,true);assert.equal(props.ladder.visible,true);assert.equal(props.tug.visible,false);
     props.update({atMs:0,phase:'tug',ship:shipState});
     assert.equal(props.pilotBoat.visible,false);assert.equal(props.ladder.visible,false);assert.equal(props.tug.visible,true);
+    const camera=new THREE.PerspectiveCamera(45,844/370,.1,4000);
+    camera.position.set(0,45,-250);camera.lookAt(0,0,300);camera.updateMatrixWorld();
+    props.updateView({camera,height:370});
+    const marks=props.root.getObjectByName('game-buoy-digits'),positions=marks.geometry.attributes.position;
+    assert.equal(positions.count,4*(task.buoys.length+1),'lateral and north cardinal marks share one batch');
+    for(let i=0;i<positions.count;i+=4){
+      const top=new THREE.Vector3().fromBufferAttribute(positions,i).project(camera),bottom=new THREE.Vector3().fromBufferAttribute(positions,i+2).project(camera);
+      assert.ok((top.y-bottom.y)*370/2>=35.99,'buoy mark remains at least 36 CSS px at play distance');
+    }
+    if(!small){
+      const lit=Array.from(marks.geometry.attributes.uv.array);
+      props.update({atMs:2500,phase:'tug',ship:shipState});props.updateView({camera,height:370});
+      assert.notDeepEqual(Array.from(marks.geometry.attributes.uv.array),lit,'night light has an off phase');
+      props.update({atMs:2500,phase:'tug',ship:shipState},{reducedMotion:true});props.updateView({camera,height:370});
+      assert.deepEqual(Array.from(marks.geometry.attributes.uv.array),lit,'reduced motion holds a steady night light');
+    }
     props.dispose(); props.dispose(); assert.equal(props.root.children.length,0);
   }
 });
@@ -109,11 +125,13 @@ test('G3d mount real controls consume ONLY recorded inputs; board restores chase
 
 test('G3d disconnect/abort/leave and remount/resize dispose exactly once; preaborted mounts create nothing', () => {
   for(const why of ['disconnect','abort','leave']) {
-    const e=environment(),signal=new AbortController(),m=mountPilot({...e.options,signal:signal.signal});
+    const e=environment(),signal=new AbortController(),scene=new THREE.Scene(),previous=()=>{},m=mountPilot({...e.options,scene:Object.assign(scene,{onBeforeRender:previous}),signal:signal.signal});
+    assert.notEqual(scene.onBeforeRender,previous);
     if(why==='disconnect')e.counts.disconnect();
     if(why==='abort')signal.abort();
     if(why==='leave')e.root.querySelector('[data-action="leave"]').click();
     assert.deepEqual(e.counts.cancels,[why]);assert.equal(e.counts.listeners,0);assert.equal(e.doc.head.children.length,0);m.dispose();
+    assert.equal(scene.onBeforeRender,previous,'dispose restores the scene render hook');
     e.setTime(0);const next=mountPilot(e.options);next.resize({width:844,height:390});assert.equal(e.root.children[0].dataset.layout,'land');next.dispose();
     assert.equal(e.counts.releaseInput,2);assert.equal(e.counts.releaseCamera,2);
   }
