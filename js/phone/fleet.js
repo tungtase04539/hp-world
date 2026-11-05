@@ -82,8 +82,8 @@ export function mount(host, ctx, params = {}) {
     if (pending) pendingByAccount.set(api.account, pending); else pendingByAccount.delete(api.account);
     try {if (pending) localStorage.setItem(pendingKey(), JSON.stringify(pending)); else localStorage.removeItem(pendingKey());} catch {}
   };
-  const button = (parent, label, run, disabled = false) => {
-    const el = node(parent, 'button', label, 'pc-btn'); el.type = 'button'; el.disabled = busy || disabled;
+  const button = (parent, label, run, disabled = false, primary = false) => {
+    const el = node(parent, 'button', label, primary ? 'pc-btn a4-primary' : 'pc-btn'); el.type = 'button'; el.disabled = busy || disabled;
     el.onclick = run; return el;
   };
   const stat = (parent, label, amount) => {
@@ -132,7 +132,7 @@ export function mount(host, ctx, params = {}) {
     stat(node(content, 'dl', null, 'a4-fleet-stats'), t('balance'), state.balance);
     if (!state.licensed) {
       node(content, 'p', t('rank'));
-      button(content, `${t('licence')} · ${money(state.licencePrice)}`, () => transact('licence'), !state.licenceEligible || state.balance < state.licencePrice);
+      button(content, `${t('licence')} · ${money(state.licencePrice)}`, () => transact('licence'), !state.licenceEligible || state.balance < state.licencePrice, true);
       return;
     }
     node(content, 'p', t('licensed'));
@@ -143,14 +143,14 @@ export function mount(host, ctx, params = {}) {
     stat(stats, t('till'), state.till);
     stat(stats, t('cap'), state.passiveCap);
     stat(stats, t('earned'), state.earnedPassive);
-    button(till, t('collect'), () => transact('collect'), state.till === 0);
+    button(till, t('collect'), () => transact('collect'), state.till === 0, true);
     node(content, 'h3', t('vehicles')); node(content, 'p', t('lease'));
     if (!state.vehicles.length) node(content, 'p', t('empty'));
     for (const v of state.vehicles) {
       const row = node(content, 'article', null, 'pc-card a4-fleet-vehicle'), kind = state.catalog.find(row => row.id === v.kind);
       node(row, 'h4', `${kind?.name[lang] ?? v.kind} · ${state.tiers[v.tier][lang]}`);
       const slot = v.slot === null ? t('stored') : `${t('slots')} ${v.slot}`;
-      node(row, 'p', slot + (v.driverUntil === null ? '' : ` · ${t('driver')}: ${new Date(v.driverUntil).toLocaleString(lang === 'en' ? 'en-GB' : 'vi-VN')}`), 'a4-fleet-meta');
+      node(row, 'p', slot + (v.driverUntil === null ? '' : ` · ${t('driver')}: ${new Date(v.driverUntil).toLocaleString(lang === 'en' ? 'en-GB' : 'vi-VN', {hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'numeric'})}`), 'a4-fleet-meta');
       if (v.driverUntil !== null) {
         button(row, t('release'), () => transact('driver_release', {vehicleId: v.id}));
       } else if (v.slot !== null) {
@@ -166,12 +166,12 @@ export function mount(host, ctx, params = {}) {
         button(row, t('assign'), () => transact('assign', {vehicleId: v.id, slot: Number(select.value)}), select.disabled);
       }
       const next = state.tiers[v.tier + 1];
-      if (next) button(row, `${t('tier')} · ${next[lang]} · ${money(next.price)}`, () => transact('tier_up', {vehicleId: v.id}), state.balance < next.price);
+      if (next) button(row, `${t('tier')} · ${next[lang]} · ${money(next.price)}`, () => transact('tier_up', {vehicleId: v.id}), state.balance < next.price, true);
     }
     node(content, 'h3', t('buy'));
     for (const row of state.catalog) {
       const card = node(content, 'article', null, 'pc-card a4-fleet-buy'); node(card, 'h4', row.name[lang]);
-      button(card, `${t('buy')} · ${money(row.price)}`, () => transact('buy', {kind: row.id}), state.balance < row.price);
+      button(card, `${t('buy')} · ${money(row.price)}`, () => transact('buy', {kind: row.id}), state.balance < row.price, true);
     }
   }
   (async () => {

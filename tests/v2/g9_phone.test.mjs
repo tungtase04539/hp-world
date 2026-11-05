@@ -52,6 +52,7 @@ test('G9FU fleet phone entry mounts the real localized fleet app in the phone sh
 });
 
 const chrome = process.env.CHROME_PATH ?? (process.platform === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/chromium');
+if (!fs.existsSync(chrome)) console.warn('WARNING: G9FUFU phone smoke SKIPPED - no Chrome at ' + chrome + ' (set CHROME_PATH); contrast audit NOT run');
 test('G9FUFU licensed Fleet phone smoke: real shell contrast, themes, detents and transaction replay', {skip: !fs.existsSync(chrome)}, async () => {
   const {runFleetPhoneSmoke} = await import('../../tools/qa/g9_phone_smoke.mjs');
   const report = await runFleetPhoneSmoke({out:process.env.G9_PHONE_OUT});
