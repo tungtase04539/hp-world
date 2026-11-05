@@ -110,4 +110,14 @@ The no-match wildcard on this Node 24 build exits 0 with zero tests; copying the
 
 Initial base T3 repeat noise: maximum channel delta [163,142,181,0], 10,678 different pixels. These are raw screenshot differences, not evidence of a renderer regression. Revised baseline shots use a corrected C2 sidewalk camera; C3 remains at the recorded construction-site camera and must be assessed critically.
 
-STATUS: PARTIAL: engine and focused tests complete; browser acceptance and final suite comparison still running
+## XB5F checkpoint — browser matrix still running
+
+Commits: `cb94f80` restores the pinned hook; `b7b90cc` strengthens wire mass and pole fittings; `39101a3` provides reproducible QA. Focused tests are 24/24 with zero skips; the new hook regression fails on the unhooked base. The legacy props reconstruction is pinned by SHA-256 because this flattened checkout has no noibo tag. Both final-off T3/T1 boots completed with zero errors; T3 reports no street API/meshes and 29,047 legacy cables.
+
+T3 alias ratios (new/legacy): C2 1.226, tangle_1 0.408, tangle_2 1.370, tangle_3 1.123. Only tangle_1 meets ≤0.5. T1 C2 is 0.897; the other T1 samples and T2/T2M/T0 frameStats are still running. T3 independent base/base/off captures use identical camera position, quaternion and FOV; C2/C3 pixel differences exceed the measured noise pair. This does not establish pixel-identical acceptance.
+
+C2 now looks from the road toward a readable crossarm/insulator pole. C3's crane-facing camera is superseded by the road at (-1062,238), looking along Nguyễn Thái Học. Final T3 is queued for the same C3 pose. Native evidence, progress, commands and pending tables are in `/work/evidence/xb5f/`. The new KNOWLEDGE section records pipeline, kit/placement, flag, renderer, tests and limits.
+
+The supplied XB5.md is absent from the repo and attachments. Available prior report/handoff/street docs and XD3_SPEC.md were read. CPU Chromium gives no colour or device-performance conclusion. Final tables will replace this checkpoint; no second fix round is being opened.
+
+STATUS: OPEN — pixel identity and wire alias gates are not met; C2/cross-street wire mass remains below legacy; final profile/camera tables are still being collected; full GPU acceptance and complete coverage of the unavailable XB5.md are unverified.

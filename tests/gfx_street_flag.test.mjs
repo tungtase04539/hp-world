@@ -1,8 +1,9 @@
+import './net/register.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { streetEnabled } from '../js/gfx/street/flag.js';
-import { resolveProfile,streetProfile } from '../js/gfx/street/profile.js';
+const { streetEnabled } = await import('../js/gfx/street/flag.js');
+const { resolveProfile,streetProfile } = await import('../js/gfx/street/profile.js');
 import { hash32,rng } from '../js/gfx/street/seed.js';
 test('street flag is explicitly opt in',()=>{
  for(const q of ['?gfx2=1','?gfx2=street','?gfx2=kits,street,veg'])assert.equal(streetEnabled(q),true,q);

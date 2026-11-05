@@ -28,7 +28,7 @@ export function buildWireMeshes(plan){
  const result=[];
  for(const [cell,wires]of cells){
   const n=wires.reduce((s,w)=>s+(w.pts.length/3-1)*6,0),pos=new Float32Array(n*3),other=new Float32Array(n*3),side=new Float32Array(n),d=new Float32Array(n),far=new Float32Array(n),colors=new Float32Array(n*3);let v=0;
-  for(const w of wires){const col=colour(w.kind==='power_lv'?'s.cable_grey':'s.cable');
+  for(const w of wires){const col=colour(w.mv?'s.cable_grey':'s.cable');if(w.far)col.multiplyScalar(.5);
    for(let i=0;i<w.pts.length-3;i+=3){const a=w.pts.slice(i,i+3),b=w.pts.slice(i+3,i+6);
     // End vertices reverse direction, so reverse their side signs as well.
     for(const [end,s]of [[0,-1],[0,1],[1,1],[1,1],[0,1],[1,-1]]){pos.set(end?b:a,v*3);other.set(end?a:b,v*3);side[v]=s;d[v]=w.d;far[v]=w.far?1:0;colors.set([col.r,col.g,col.b],v*3);v++;}

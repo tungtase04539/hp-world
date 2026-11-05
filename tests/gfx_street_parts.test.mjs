@@ -1,8 +1,9 @@
+import './net/register.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as THREE from 'three';
+const THREE = await import('three');
 import {STREET_KIT} from '../js/gfx/street/street_data.js';
-import {buildItemGeometry,triangleCount,kitYaw,poleContacts,MATERIAL_CLASSES,colour} from '../js/gfx/street/parts.js';
+const {buildItemGeometry,triangleCount,kitYaw,poleContacts,MATERIAL_CLASSES,colour} = await import('../js/gfx/street/parts.js');
 // Literal part grammar takes precedence over approximate design estimates.
 // No invisible triangle padding: planes = 2; open canopy = one radial fan;
 // quarter cylinder = open strip; blob = the specified 20-face icosahedron.
@@ -61,4 +62,14 @@ test('variant selection is present in colour, depth and distance shader paths',a
  }
  const {batches}=buildKitMeshes({items:[{item:'pole_round_10'},{item:'pole_square_85'},{item:'lamp_arm_led'}]});
  for(const b of batches){assert.equal(b.mesh.customDepthMaterial,mats.depth);assert.equal(b.mesh.customDistanceMaterial,mats.distance);assert.ok(b.mesh.geometry.attributes.aVar);assert.ok(b.mesh.geometry.attributes.aVariant);b.mesh.geometry.dispose();}
+});
+
+test('pole LOD1 retains insulators at wire contacts and crossarms within its budget',()=>{
+ for(const item of STREET_KIT.items.filter(i=>i.id.startsWith('pole_'))){
+  const g=buildItemGeometry(item,1),pos=g.attributes.position,mat=g.attributes.aMat;
+  const ins=[];for(let i=0;i<pos.count;i++)if(mat.getX(i)===MATERIAL_CLASSES.indexOf('plastic'))ins.push(new THREE.Vector3().fromBufferAttribute(pos,i));
+  assert.ok(ins.length>=24,item.id+' insulators');
+  for(const contact of poleContacts(item).filter((_,i)=>item.id!=='pole_h_75'||i!==1))assert.ok(ins.some(v=>v.distanceTo(new THREE.Vector3(...contact))<.3),item.id+' contact');
+  assert.ok(Array.from(mat.array).includes(MATERIAL_CLASSES.indexOf('metal_paint')),item.id+' crossarm');g.dispose();
+ }
 });

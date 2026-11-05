@@ -1,8 +1,9 @@
+import './net/register.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {execFileSync} from 'node:child_process';
-import '../js/gfx/street/index.js';
+import {createHash} from 'node:crypto';
+await import('../js/gfx/street/index.js');
 const replacements=[
  ["import * as THREE from 'three';", "import { STREET_ON, buildStreetDressing } from './gfx/street/index.js';\nimport * as THREE from 'three';"],
  ['  const tPoles = performance.now();', '  const tPoles = performance.now();\n  const GS = STREET_ON ? buildStreetDressing({ SL, poleI, poleLampI, trafoI, spans, glassI }, ctx) : null;'],
@@ -14,13 +15,12 @@ const replacements=[
  ['  return { stats, update, meshes, cableMeshes, parkedCars: allCars, stalls: LIFE.stallsRoad, cullStats: () => CULL.map((t) => [t.mesh.name, t.mesh.count, t.n]) };','  return { stats, update, meshes, cableMeshes, gfxStreet: GS, parkedCars: allCars, stalls: LIFE.stallsRoad, cullStats: () => CULL.map((t) => [t.mesh.name, t.mesh.count, t.n]) };'],
 ];
 export {replacements};
-test('only the pinned GS-guarded hook changes legacy props',t=>{
+test('only the pinned GS-guarded hook changes legacy props',()=>{
  const source=fs.readFileSync(new URL('../js/props.js',import.meta.url),'utf8');
- const base=execFileSync('git',['show','noibo:js/props.js'],{encoding:'utf8'});
- if(source===base){t.skip('XB5 PARTIAL: hook reverted until browser acceptance is complete');return;}
+ // Pin legacy bytes independently of git tags (archive checkouts contain no noibo ref).
  let reconstructed=source;
  for(const [before,after]of replacements){assert.equal(source.split(after).length-1,1,after);reconstructed=reconstructed.replace(after,before);}
- assert.equal(reconstructed,base);
+ assert.equal(createHash('sha256').update(reconstructed).digest('hex'),'9ff3638275bc5953429187ba6e78c16431a38580a0d8ab4d37235f7281ebe1da');
  assert.equal((source.match(/buildStreetDressing\(/g)||[]).length,1);
  assert.match(source,/const GS = STREET_ON \? buildStreetDressing\([\s\S]+?\) : null;/);
  // Eight logical hook lines changed/added; replacement removals add five in git numstat.

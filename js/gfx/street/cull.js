@@ -28,9 +28,9 @@ export function wireCellVisible(cell,camera,profile,bounds){
 // Pure cost ABI for the placed pass-1/2 kit. Verified against buildItemGeometry.
 // Later passes must register their costs (or supply the renderer's full model).
 export const KIT_COSTS = Object.freeze(Object.fromEntries(Object.entries({
- pole_round_85:[[224,0],[48,0],[24,0]],pole_round_10:[[224,0],[48,0],[24,0]],pole_round_12:[[224,0],[48,0],[24,0]],
- pole_square_85:[[108,0],[36,0],[24,0]],pole_h_75:[[96,0],[12,0],[24,0]],pole_twin_trafo:[[320,0],[36,0],[24,0]],
- pole_round_10_lamp:[[380,2],[72,0],[24,0]],meter_cluster_3x2:[[108,0],[2,0],[0,0]],meter_cluster_4x3:[[192,0],[2,0],[0,0]],
+ pole_round_85:[[224,0],[68,0],[24,0]],pole_round_10:[[224,0],[68,0],[24,0]],pole_round_12:[[224,0],[68,0],[24,0]],
+ pole_square_85:[[108,0],[32,0],[24,0]],pole_h_75:[[96,0],[32,0],[24,0]],pole_twin_trafo:[[320,0],[60,0],[24,0]],
+ pole_round_10_lamp:[[380,2],[92,0],[24,0]],meter_cluster_3x2:[[108,0],[2,0],[0,0]],meter_cluster_4x3:[[192,0],[2,0],[0,0]],
  meter_cluster_2x1:[[52,0],[2,0],[0,0]],telecom_box:[[24,0],[2,0],[0,0]],lamp_arm_led:[[24,2],[4,2],[0,0]],lamp_arm_sodium:[[24,2],[4,2],[0,0]],
 }).map(([id,rows])=>[id,rows.map(([opaque,emit])=>({opaque,emit}))])));
 export function planCosts(plan){

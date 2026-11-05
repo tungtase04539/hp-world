@@ -20,6 +20,9 @@ export function normalizedPart(item, source) {
  const p={...source,p:[...source.p],s:[...source.s]};
  // XD3 crossarms/arms are authored along X although its declared street face is +Z.
  // Shafts of the twin stay along X (the street); its connecting beam stays intact.
+ // Slightly fuller fittings survive the C2 street camera without moving wire contacts.
+ if(item.cat==='pole'&&p.c==='s.insulator'){p.s=[.055,.075,.24];p.p[1]-=.04;}
+ if(item.cat==='pole'&&p.t==='b'&&p.m==='metal_paint'&&p.p[1]>5&&p.s[0]>.5){p.s[1]=Math.max(.1,p.s[1]);p.s[2]=Math.max(.1,p.s[2]);}
  p.streetTurn = item.cat==='pole' && item.id!=='pole_twin_trafo' && p.p[1]>4 && !isShaft(p) && p.m!=='concrete';
  return p;
 }
@@ -52,6 +55,7 @@ function primitive(p,lod) {
   if(p.taper){const a=g.attributes.position;for(let i=0;i<a.count;i++)if(a.getY(i)>0){a.setX(i,a.getX(i)*(p.taper[0]===1?1:p.taper[0]/s[0]));a.setZ(i,a.getZ(i)*(p.taper[1]===1?1:p.taper[1]/s[2]));}g.computeVertexNormals();}
  } else if(p.t==='c')g=new THREE.CylinderGeometry(s[0],s[1],s[2],seg,1,false);
  else if(['cone','pyr','qcyl'].includes(p.t))g=curved(p,lod);
+ else if(p.t==='tetra')g=new THREE.TetrahedronGeometry(1,0).scale(s[0]*Math.sqrt(3)/2,s[1]*Math.sqrt(3)/2,s[2]*Math.sqrt(3)/2);
  else if(p.t==='blob')g=new THREE.IcosahedronGeometry(1,0).scale(s[0]/2,s[1]/2,s[2]/2);
  else if(p.t==='hemi')g=new THREE.SphereGeometry(s[0],8,lod?2:3,0,Math.PI*2,0,Math.PI/2);
  else throw new Error(`Part type ${p.t}`);
@@ -93,10 +97,15 @@ function lodParts(item,lod) {
  }
  const note=item.lod.lod1;
  if(shafts.length){
-  if(item.id==='pole_h_75')return [boundPart(shafts)];
-  if(item.id==='pole_twin_trafo')return [...shafts.map(p=>({...p,t:'b',s:[.38,10,.38]})),boundPart(parts.filter(p=>!isShaft(p)&&p.p[1]<5))];
-  // Small insulators merge perceptually into the crossarm; keep the 6-sided shaft and arms.
-  return parts.filter(p=>isShaft(p)||(p.t==='b'&&p.p[1]>5&&p.s[0]>.5));
+  // Four-face solids retain the insulator silhouette from every street direction.
+  // Top contacts and authored positions stay fixed; only their LOD1 shape changes.
+  const ins=parts.filter(p=>p.c==='s.insulator').map(p=>({...p,t:'tetra',s:[.15,.24,.15]}));
+  const arms=parts.filter(p=>p.t==='b'&&p.p[1]>5&&p.s[0]>.5);
+
+  if(item.id==='pole_h_75')return [boundPart(shafts),...arms,...ins];
+  if(item.id==='pole_twin_trafo')return [...shafts.map(p=>({...p,t:'b',s:[.38,10,.38]})),boundPart(parts.filter(p=>!isShaft(p)&&p.p[1]<5)),...arms,...ins];
+  // Four-face crossarms fit the square shaft's budget and remain visible from behind.
+  return [...shafts,...(item.id==='pole_square_85'?arms.map(p=>({...p,t:'tetra'})):arms),...ins];
  }
  if(item.id.startsWith('meter_cluster'))return [boundPart(parts,'p','card')];
  if(item.cat==='awning'){

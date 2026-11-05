@@ -1,6 +1,6 @@
 // Browser-side deterministic ribbon/legacy comparison. Returns raw per-pixel
 // temporal variances summed over the same wire-change mask, no post-processing.
-export async function measureWireAlias(hp,{frames=16,width=640,height=360}={}){
+export async function measureWireAlias(hp,{frames=32,seconds=10,width=640,height=360}={}){
  const T=hp.THREE,r=hp.renderer,c=hp.camera,scene=hp.scene;
  const target=new T.WebGLRenderTarget(width,height,{depthBuffer:true,samples:0});
  const oldTarget=r.getRenderTarget(),oldPos=c.position.clone(),oldQuat=c.quaternion.clone(),oldAuto=r.info.autoReset;
@@ -11,6 +11,7 @@ export async function measureWireAlias(hp,{frames=16,width=640,height=360}={}){
  try{
   r.info.autoReset=true;
   for(let state=0;state<2;state++){
+   c.position.copy(oldPos);c.quaternion.copy(oldQuat);c.updateMatrixWorld(true);
    set(state===0);
    for(let k=0;k<frames;k++){
     c.position.copy(oldPos).addScaledVector(right,k*step);c.updateMatrixWorld(true);
@@ -28,6 +29,6 @@ export async function measureWireAlias(hp,{frames=16,width=640,height=360}={}){
    for(let state=0;state<2;state++){let sum=0,sq=0;for(let k=0;k<frames;k++){const l=all[state][k][p];sum+=l;sq+=l*l;}variances.push(Math.max(0,sq/frames-(sum/frames)**2));}
    withVariance+=variances[0];backgroundVariance+=variances[1];alias+=Math.max(0,variances[0]-variances[1]);
   }
-  return {alias,coverage,withVariance,backgroundVariance,frames,width,height,stepMetres:step,mask:'union over with/without difference > 2/255',post:false};
- }finally{set(true);for(const [o,visible]of legacy)o.visible=visible;c.position.copy(oldPos);c.quaternion.copy(oldQuat);c.updateMatrixWorld(true);r.setRenderTarget(oldTarget);r.info.autoReset=oldAuto;target.dispose();}
+  return {alias,coverage,withVariance,backgroundVariance,frames,seconds,sampleHz:(frames-1)/seconds,width,height,stepMetres:step,pathMetres:step*(frames-1),mask:'union over with/without difference > 2/255',mode:'offline fixed-state spatial samples; seconds is nominal pan duration',post:false};
+ }finally{c.position.copy(oldPos);c.quaternion.copy(oldQuat);c.updateMatrixWorld(true);set(true);for(const [o,visible]of legacy)o.visible=visible;r.setRenderTarget(oldTarget);r.info.autoReset=oldAuto;target.dispose();}
 }

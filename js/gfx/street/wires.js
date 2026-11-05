@@ -53,7 +53,7 @@ export const wires={id:2,name:'wires',run(state){
    const start=A.contacts[k],end=B.contacts[k],sag=L*uniform(r,W.sag.s_ratio.power_lv);
    addWire(state,id+'/mv/'+k,'power_lv',uniform(r,W.strand_diam_m.power_lv),curve(start,end,sag,16),{span:id,mv:true,curve:{a:start,b:end,sag,spread:0,phase:0}});
   }
-  const range=A.C.wires.strands,tangle=Math.max(a.tangle||0,b.tangle||0),lo=tangle===2?lerp(...range,.6):tangle===1?lerp(...range,.25):range[0],hi=tangle===1?lerp(...range,.75):range[1];
+  const range=A.C.wires.strands,tangle=Math.max(a.tangle||0,b.tangle||0),lo=tangle===2?lerp(...range,.85):tangle===1?lerp(...range,.25):range[0],hi=tangle===1?lerp(...range,.75):range[1];
   const landmark=!!input.featured((A.x+B.x)/2,(A.z+B.z)/2),n=Math.max(1,Math.round((Math.floor(uniform(r,[lo,hi+1])))*(landmark?STREET_RULES.overlays.LANDMARK.mult.wires:1)));
   state.stats.spans.push({id,class:A.C.id,n,range,landmark,tangle});
   let maxSpread=0;
@@ -63,8 +63,14 @@ export const wires={id:2,name:'wires',run(state){
    strand(state,id+'/strand/'+k,[A.x,A.y+height(A),A.z],[B.x,B.y+height(B),B.z],kind,r,{span:id,strand:k});
    maxSpread=Math.max(maxSpread,state.wires.at(-1).curve?.spread||0);
   }
-  const fa=[A.x,A.y+6,A.z],fb=[B.x,B.y+6,B.z],sag=L*.035;
-  addWire(state,id+'/far','bundle',maxSpread*2,curve(fa,fb,sag,6),{span:id,far:true,curve:{a:fa,b:fb,sag,spread:0,phase:0}});
+  // Several separated cores preserve the silhouette of dense legacy tangles at distance.
+  // They share the cell mesh/material; no extra draw calls or random-stream changes.
+  const cores=tangle===2?3:tangle===1?2:1;
+  for(let k=0;k<cores;k++){
+   const offset=(k-(cores-1)/2)*.38;
+   const fa=[A.x,A.y+6+offset,A.z],fb=[B.x,B.y+6+offset,B.z],sag=L*(.035+k*.006);
+   addWire(state,id+'/far'+(k?'/'+k:''),'bundle',Math.max(.18,maxSpread*1.4),curve(fa,fb,sag,6),{span:id,far:true,curve:{a:fa,b:fb,sag,spread:0,phase:0}});
+  }
  }
  for(const P of state.anchors){
   const r=rng(P.side,P.slot,2),S=P.S,C=P.C;let drops=0;

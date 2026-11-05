@@ -1,3 +1,4 @@
+import './net/register.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -71,4 +72,14 @@ if(isMainThread)test('crossing rejection, twin collider placement, and profile s
  const weak=placeStreet(input,{profile:'T1'});assert.ok(weak.wires.every(w=>!w.droop&&!w.tangle));
  for(const w of weak.wires)if(w.span&&!w.far)assert.equal(w.pts.length,27);
  for(const w of p.wires)if(w.span&&!w.far)assert.equal(w.pts.length,51);
+});
+
+if(isMainThread)test('dense tangles retain three separated far cores without losing class caps',()=>{
+ const p=placeStreet(sceneInput(),{profile:'T3'});
+ for(const span of p.stats.spans){
+  const far=p.wires.filter(w=>w.span===span.id&&w.far);
+  assert.equal(far.length,span.tangle===2?3:span.tangle===1?2:1);
+  assert.ok(far.every(w=>w.d>=.18));
+  assert.equal(new Set(far.map(w=>w.pts[1])).size,far.length);
+ }
 });

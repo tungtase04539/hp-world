@@ -24,10 +24,11 @@ export function wireMaterial(){
   vec2 direction=other.xy-mvPosition.xy;
   vec2 perpendicular=normalize(vec2(-direction.y,direction.x)+vec2(1e-10));
   float pixelWorld=2.0*(uOrtho>.5?1.0:max(0.01,-mvPosition.z))/(uViewport*projectionMatrix[1][1]);
-  float width=max(aDiameter,pixelWorld);
+  // Keep subpixel near strands legible; coverage still varies with diameter.
+  float width=max(aDiameter,pixelWorld*(aFar>.5?2.25:1.5));
   mvPosition.xy+=perpendicular*aSide*width*.5;
   gl_Position=projectionMatrix*mvPosition;
-  vCoverage=min(1.0,aDiameter/width);vDist=length(mvPosition.xyz);vFar=aFar;vColour=color;
+  vCoverage=clamp(aDiameter/width,.85,1.0);vDist=length(mvPosition.xyz);vFar=aFar;vColour=color;
   #include <fog_vertex>
  }`,
  fragmentShader:`
