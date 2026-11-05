@@ -2058,6 +2058,10 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
 18. **Giữ việc bằng cách đổi WAIT_LOG trên VPS nhưng bộ cân tải đọc bản `.sent` cũ ở laptop** (05/11 G11: overflow chuyển VPS2→VPS1 với
     `WAIT_LOG` cũ ⇒ chạy sớm, phải dừng). Chặn: `phaseD/box/overflow.mjs` đọc WAIT_LOG từ bản `.job` TRÊN VPS (chuẩn), không chuyển nếu chưa
     thoả, và ghi WAIT_LOG đó vào việc đích; khi giữ việc bằng tay vẫn sửa CẢ hai nơi (VPS `.job` + laptop `.sent`/`.moved-*`).
+19. **Dừng tay + xếp lại việc hộp làm KẸT chép nhật ký VPS → laptop 1,5 giờ** (05/11 21:33–23:10): vpssync dừng ở dòng `BOXQ_DONE` đầu tiên
+    chưa có `.done` ở laptop; việc bị dừng (rc=137) đã đổi `.done` thành `.killed-*` ⇒ không bao giờ kéo về ⇒ 8 việc xong (X0aF, G14, XB5F, E10,
+    E15FU, F1bFU, G18aFU, E3bF) không được soát/gộp. Chặn: vpssync/vpssync2 cho qua dòng rc=137; stallwatch ghi `STALL logsync` khi con trỏ
+    `off` đứng 15 phút mà còn dòng chờ. Sau MỌI thao tác tay trên hàng VPS: kiểm `box/vpssync*.state/off` có tăng.
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
