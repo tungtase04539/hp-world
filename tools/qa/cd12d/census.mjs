@@ -1,25 +1,20 @@
-// Read-only physical-arm census. Does not query runtime conflict caches.
+// Physical-arm census on the sealed source, using frozen headline-area definitions.
 import {Scene} from 'three';
-import {buildRoadNet} from '../../../js/roadnet.js';
-import {ROADS_DT} from '../../../js/mapdata.js';
-import {OSM_SIGNALS,OSM_CROSSINGS,ROAD_MARK_EVIDENCE} from '../../../js/roadmarks.js';
-import {createTraffic} from '../../../js/traffic.js';
-import {edgePoint} from '../../../js/roadgraph.js';
-import {insideBox,boxDistance} from '../../../js/traffic_boxes.js';
+import {pathToFileURL} from 'node:url';
+import {areas,armRecord,physicalArm,startBox} from './geometry.mjs';
 import {writeGzip} from '../traffic_cd8_stream.mjs';
-const net=buildRoadNet(ROADS_DT,{groundHeightNoDeck:()=>2,isWater:()=>false,R:1600,OSM_SIGNALS,OSM_CROSSINGS,MARKS:ROAD_MARK_EVIDENCE});
-const t=createTraffic(new Scene(),{groundHeight:()=>2,footSurfaceY:()=>2,roadNet:net}),jc=t.junctionControl,p={};
-const centers=[[-5,72],[150,-455],[260,450]],arm=a=>a&&({O:a.O,d:a.d,hw:a.hw,trim:a.spec?.trim,source:a.source&&[a.source.x,a.source.z]});
-const boxes=[...jc.state.keys()].map(j=>({center:[j.x,j.z],members:(j.members||[j]).length,headlineAreas:centers.flatMap(([x,z],i)=>Math.hypot(j.x-x,j.z-z)<=240?[i]:[]),differences:[],ambiguous:[]}));
+const root=process.argv[2]||'/work/cd9-sources/base-repro',out=process.argv[3]||'/work/evidence/e2b/census.json.gz',R=pathToFileURL(root+'/js/').href;
+const {buildRoadNet}=await import(R+'roadnet.js'),{ROADS_DT}=await import(R+'mapdata.js'),marks=await import(R+'roadmarks.js'),{createTraffic}=await import(R+'traffic.js'),{edgePoint}=await import(R+'roadgraph.js');
+const net=buildRoadNet(ROADS_DT,{groundHeightNoDeck:()=>2,isWater:()=>false,R:1600,...marks,MARKS:marks.ROAD_MARK_EVIDENCE});
+const t=createTraffic(new Scene(),{groundHeight:()=>2,footSurfaceY:()=>2,roadNet:net}),jc=t.junctionControl,A=areas(),p={};
+const byJ=new Map([...jc.state.keys()].map(j=>[j,{center:[j.x,j.z],members:(j.members||[j]).length,headlineAreas:A.filter(a=>Math.hypot(j.x-a.center[0],j.z-a.center[1])<=a.radius).map(a=>a.index),differences:[],ambiguous:[],unresolved:[]}]));
 let considered=0;
 for(let ei=0;ei<t.graph.edges.length;ei++)for(const dir of [0,1]){
- const e=t.graph.edges[ei];edgePoint(e,dir,0,p);let j=null,score=Infinity;
- for(const b of jc.state.keys()){const d=boxDistance(b,p.x,p.z);if(insideBox(b,p.x,p.z,2)&&d<score){j=b;score=d;}}
- if(!j)continue;considered++;
- const options=j.arms.filter(a=>p.tx*a.d[0]+p.tz*a.d[1]>.85).map(a=>{const dx=p.x-a.O[0],dz=p.z-a.O[1],source=a.source||(j.members||[j]).find(m=>(m.arms||[]).includes(a))||(j.members||[j]).find(m=>Math.hypot(m.x-a.O[0],m.z-a.O[1])<.1);return {a,originDistance:Math.hypot(dx,dz),lateral:Math.abs(dx*a.d[1]-dz*a.d[0]),contains:source?Math.hypot(p.x-source.x,p.z-source.z)<=source.rad+2:Math.hypot(dx,dz)<=j.rad+2};}).filter(v=>v.contains&&v.lateral<=(v.a.hw??e.hw)+1).sort((a,b)=>a.originDistance-b.originDistance||a.lateral-b.lateral);
- if(!options.length)continue;const physical=options[0].a,stored=jc.exitArm.get(ei*2+dir),row=boxes[[...jc.state.keys()].indexOf(j)];
- if(options.length>1&&Math.abs(options[0].originDistance-options[1].originDistance)<1e-6&&Math.abs(options[0].lateral-options[1].lateral)<1e-6)row.ambiguous.push({ref:ei*2+dir,start:[p.x,p.z],arms:options.map(v=>arm(v.a))});
- if(stored!==physical)row.differences.push({ref:ei*2+dir,osmId:e.osmId,start:[p.x,p.z],heading:[p.tx,p.tz],stored:arm(stored),physical:arm(physical)});
+ const e=t.graph.edges[ei],j=startBox(jc,e,dir);if(!j)continue;considered++;
+ edgePoint(e,dir,0,p);const found=physicalArm(j,e,dir),stored=jc.exitArm.get(ei*2+dir),row=byJ.get(j),entry={ref:ei*2+dir,osmId:e.osmId,start:[p.x,p.z],heading:[p.tx,p.tz],stored:armRecord(stored)};
+ if(found.ambiguous){row.ambiguous.push({...entry,ties:found.ties.map(v=>armRecord(v.a))});continue;}
+ if(!found.arm){row.unresolved.push(entry);continue;}
+ if(stored!==found.arm&&JSON.stringify(armRecord(stored))!==JSON.stringify(armRecord(found.arm)))row.differences.push({...entry,physical:armRecord(found.arm)});
 }
-const result={method:'Same-direction dot > .85; originating member contains start at margin 2; lateral within half-width+1; minimum origin distance, then lateral. Ties reported, not silently resolved as proof. Headline membership is geometric radius 240 m, not actual population coverage.',considered,boxes,totals:{boxes:boxes.length,affectedBoxes:boxes.filter(b=>b.differences.length).length,differingRefs:boxes.reduce((n,b)=>n+b.differences.length,0),ambiguousRefs:boxes.reduce((n,b)=>n+b.ambiguous.length,0)}};
-await writeGzip('/work/evidence/e2b/census.json.gz',result);console.log(JSON.stringify(result.totals));
+const boxes=[...byJ.values()],result={source:root,areas:A,method:'direction dot > .85; containing member at margin 2; lateral <= half-width+1; nearest origin then best tangent heading then lateral; geometrically distinct exact ties unresolved and excluded from proven mismatches',considered,boxes,totals:{boxes:boxes.length,affectedBoxes:boxes.filter(b=>b.differences.length).length,differingRefs:boxes.reduce((n,b)=>n+b.differences.length,0),ambiguousRefs:boxes.reduce((n,b)=>n+b.ambiguous.length,0),unresolvedRefs:boxes.reduce((n,b)=>n+b.unresolved.length,0)}};
+await writeGzip(out,result);console.log(JSON.stringify(result.totals));
