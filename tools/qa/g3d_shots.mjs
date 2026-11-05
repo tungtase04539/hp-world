@@ -47,6 +47,29 @@ const summary={chromium:browser.version(),renderer:'CPU SwiftShader; function/co
 const fixture=(name,kind)=>fixtures.find(f=>f.name===name&&(!kind||f.context.scenario?.vesselKind===kind));
 const stageCall=(method,value)=>page.evaluate(({method,value})=>window.g3dStage[method](value),{method,value});
 function audit(snapshot){
+  const issues=[],bounds=snapshot.frameBounds,inside=(a,b)=>a.x>=b.x-1&&a.y>=b.y-1&&a.x+a.w<=b.x+b.w+1&&a.y+a.h<=b.y+b.h+1;
+  for(const r of snapshot.regions){
+    if(!inside(r,bounds))issues.push('HUD outside frame: '+r.id);
+    if(r.scrollW>r.clientW+1)issues.push('HUD content overflow: '+r.id);
+    if(r.textRects.some(t=>!inside(t,r)))issues.push('HUD text clipped: '+r.id);
+    if(snapshot.frame.layout==='port'&&r.h>bounds.h*.28)issues.push('portrait panel taller than 28%: '+r.id);
+    if(snapshot.frame.layout!=='pc'&&snapshot.targets.some(t=>t.action===r.id)&&r.lines>1)issues.push('wrapped button: '+r.id);
+  }
+  for(let i=0;i<snapshot.regions.length;i++)for(let j=i+1;j<snapshot.regions.length;j++){
+    const a=snapshot.regions[i],b=snapshot.regions[j];
+    if(Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)>.5&&Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)>.5)issues.push('HUD overlap: '+a.id+' / '+b.id);
+  }
+  if(snapshot.frame.layout==='port'){
+    for(const p of snapshot.panels)if(p.h>bounds.h*.28)issues.push('portrait panel taller than 28%: '+p.id);
+    const readout=snapshot.regions.find(r=>r.id==='pc-pilot-readout'),map=snapshot.regions.find(r=>r.id==='pc-pilot-map');
+    if(readout?.lines!==1)issues.push('portrait readout must have one line');
+    if(!map||Math.abs(map.w-96)>1||Math.abs(map.h-96)>1||map.x<bounds.x+bounds.w*.65||map.y>bounds.y+bounds.h*.25)issues.push('portrait minimap must be 96px at top-right');
+  }
+  assert.equal(snapshot.buoyMarks.length,snapshot.counts.perProp.filter(p=>p.kind.startsWith('buoy_')).length,'every physical buoy has a batched visual mark');
+  for(const b of snapshot.buoyMarks.filter(b=>b.visible)){
+    if(b.h<35.9||b.w<23.9)issues.push('buoy mark too small: '+b.id);
+  }
+  assert.deepEqual(issues,[],'HUD fit: '+JSON.stringify(issues));
   for(const t of snapshot.targets) {
     assert.ok(t.w>=44-.1&&t.h>=44-.1,`small target ${t.action} ${t.w}x${t.h}`);
     assert.ok(t.x>=-.1&&t.y>=-.1&&t.x+t.w<=snapshot.viewport.width+.1&&t.y+t.h<=snapshot.viewport.height+.1,`offscreen target ${t.action}`);
@@ -90,9 +113,23 @@ async function stageRun(){
   await shot('large-fog-radar',{w:1280,h:720,profile:'T1',fixture:large.name,vesselKind:'feeder_120'},large.events[1].atMs+60000);
   await shot('berth',{w:390,h:844,profile:'T0',fixture:small.name},small.events.at(-2).atMs+30);
   await shot('tug-point',{w:844,h:390,profile:'T0',fixture:tug.name},tug.events.find(e=>e.payload.c==='force').atMs+2300);
-  await shot('night-radar-reduced',{w:390,h:844,profile:'T1',reduced:true,fixture:large.name,vesselKind:'feeder_120'},large.events[1].atMs+60000);
+  const reduced=await shot('night-radar-reduced',{w:390,h:844,profile:'T1',reduced:true,fixture:large.name,vesselKind:'feeder_120'},large.events[1].atMs+60000);
+  assert.ok(reduced.buoyMarks.every(b=>b.atlasCell>=reduced.buoyMarks.length),'reduced motion uses steady night lights');
   // Fog in landscape and the T0 map fallback remain usable, with the same controls.
   await shot('night-radar-land',{w:844,h:390,profile:'T0',fixture:large.name,vesselKind:'feeder_120'},large.events[1].atMs+60000);
+  // Mobile cues and both roles must fit as well as the ordinary channel state.
+  await shot('portrait-channel',{w:390,h:844,profile:'T1',fixture:small.name},small.events[1].atMs+70000);
+  await shot('land-radio',{w:844,h:390,profile:'T1',fixture:small.name},small.events[2].atMs-100);
+  await shot('portrait-radio',{w:390,h:844,profile:'T1',fixture:small.name},small.events[2].atMs-100);
+  await shot('land-apprentice',{w:844,h:390,profile:'T0',fixture:apprentice.name},apprentice.events.find(e=>e.payload.c==='buoy').atMs-150);
+  await shot('land-ladder',{w:844,h:390,profile:'T1',fixture:small.name},small.events[0].atMs-90);
+  await shot('portrait-tug',{w:390,h:844,profile:'T0',fixture:tug.name},tug.events.find(e=>e.payload.c==='force').atMs+2300);
+  const dusk=await shot('dusk-buoys',{w:844,h:390,profile:'T1',fixture:small.name,context:{gameHour:17.5}},small.events[1].atMs+70000);
+  assert.ok(dusk.buoyMarks.some(b=>b.visible),'dusk marks must actually be in view');
+  assert.ok(dusk.buoyMarks.every(b=>b.atlasCell>=dusk.buoyMarks.length),'dusk light atlas must be active');
+  // Check the real CSS toggle; compact maps retain their 96px slot while zooming.
+  await page.getByRole('button',{name:/Bản đồ/}).click();await stageCall('advance',dusk.atMs+1);
+  const expanded=await stageCall('snapshot');expanded.viewport=dusk.viewport;audit(expanded);save('expanded-map.json',expanded);
   for(const f of [apprentice,small,large,tug,fixture('tug-real')]) {
     await stageCall('mount',{fixture:f.name,vesselKind:f.context.scenario?.vesselKind,profile:f.context.role?'T0':'T1'});
     const s=await stageCall('play',{});assert.equal(s.result?.valid,true,JSON.stringify(s.result));
@@ -150,18 +187,25 @@ async function flagOff(){
     limitation:'Standalone diag launcher not run: it opens a second browser. checkHerokit is checked separately; real GPU/anchors belong to H1.'};save('diag-live.json',summary.diag);
   console.log('FLAG_OFF',summary.flagOff.pass,'requests',requests.filter(r=>r.phase==='flag-off').length,'G3',portRequests.length,'DIAG',problems.length);
 }
+async function checkedStage(){
+  for(;;){attempt++;try{
+    await stageRun();assert.deepEqual(errors.filter(e=>e.phase==='stage'),[]);assert.deepEqual(httpErrors.filter(e=>e.phase==='stage'),[]);return;
+  }catch(e){
+    save('visual-failed-attempt-'+attempt+'.json',{error:e.stack,errors,consoleErrors,httpErrors,stage:summary.stage});console.error('STAGE FAIL',e.stack);
+    if(!terminal)throw e;
+    const answer=await terminal.question('Same browser retained. Type retry after repair, or stop: ');if(answer.trim()!=='retry')throw e;
+    errors.splice(0);consoleErrors.splice(0);httpErrors.splice(0);
+  }}
+}
 let fatal=null;
 try {
-  for(;;){attempt++;try{await stageRun();const stageErrors=errors.filter(e=>e.phase==='stage');const stageHttp=httpErrors.filter(e=>e.phase==='stage');assert.deepEqual(stageErrors,[]);assert.deepEqual(stageHttp,[]);break;}
-    catch(e){save('visual-failed-attempt-'+attempt+'.json',{error:e.stack,errors,consoleErrors,httpErrors,stage:summary.stage});console.error('STAGE FAIL',e.stack);
-      if(!terminal)throw e;const answer=await terminal.question('Same browser retained. Type retry after repair, or stop: ');if(answer.trim()!=='retry')throw e;
-      errors.splice(0);consoleErrors.splice(0);httpErrors.splice(0);}}
-  console.log('STAGE PASS. Images ready for inspection.');
-  if(terminal)for(;;){const answer=await terminal.question('Type continue for flag-off/diag, or retry to rerun the stage in this browser: ');
+  await checkedStage();console.log('STAGE PASS. Images ready for inspection.');
+  if(terminal)for(;;){
+    const answer=await terminal.question('Type continue for flag-off/diag, or retry to rerun the stage in this browser: ');
     if(answer.trim()!=='retry')break;
-    await stageRun();assert.deepEqual(errors.filter(e=>e.phase==='stage'),[]);assert.deepEqual(httpErrors.filter(e=>e.phase==='stage'),[]);
-    console.log('STAGE PASS after same-session retry.');}
-  await flagOff();summary.pass=summary.stage.length>=8&&summary.flagOff.pass;
+    await checkedStage();console.log('STAGE PASS after same-session retry.');
+  }
+  await flagOff();summary.pass=summary.stage.length===15&&summary.flagOff.pass;
 }catch(e){fatal=String(e.stack??e);console.error(fatal);}
 finally{
   save('browser-network.json',{requests,errors,consoleErrors,httpErrors,denied});save('visual-summary.json',{...summary,attempts:attempt,fatal});

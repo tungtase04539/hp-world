@@ -57,13 +57,18 @@ export const mountPilot = Object.freeze((options={}) => {
     else if(result.code==='overflow'||result.code==='incomplete') status.textContent='Nhật ký đã đầy. Ca chưa hoàn tất; hãy bỏ ca.';
     return result;
   };
-  let stage,controls,gauges,status,ring,board,bridge,finish,rudder,lever,readout,prompt,radioBox,buoyBox,map,ctx,forceRange,tugX,tugZ,orderButton,radioOpen;
+  let stage,controls,gauges,status,ring,board,bridge,finish,rudder,lever,leverWord,readout,readoutFull,readoutCompact,prompt,radioBox,buoyBox,map,ctx,forceRange,tugX,tugZ,orderButton,radioOpen;
   const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+  const labelled=(n,text)=>{
+    const match=text.match(/^(.*)( · (?:A \/ D|X|Tab|M|R|Q|E|Space))$/);n.textContent=match?match[1]:text;
+    if(match)n.append(el('span','pc-pilot-shortcut',match[2]));
+    n.setAttribute('aria-label',text);return n;
+  };
   const button=(text,action,parent=controls)=>{
-    const n=el('button','pc-pilot-button',text);n.type='button';n.dataset.pilotAction=action;parent.append(n);return n;
+    const n=labelled(el('button','pc-pilot-button'),text);n.type='button';n.dataset.pilotAction=action;parent.append(n);return n;
   };
   const range=(label,action,parent=controls,min=-1,max=1,step=.25)=>{
-    const wrap=el('label','pc-pilot-range pc-pilot-'+action),word=el('span','',label),n=el('input');
+    const wrap=el('label','pc-pilot-range pc-pilot-'+action),word=labelled(el('span'),label),n=el('input');
     n.type='range';n.min=String(min);n.max=String(max);n.step=String(step);n.value='0';n.setAttribute('aria-label',label);n.dataset.pilotRange=action;
     wrap.append(word,n);parent.append(wrap);return n;
   };
@@ -92,7 +97,9 @@ export const mountPilot = Object.freeze((options={}) => {
     status=el('p','pc-pilot-status');status.setAttribute('role','status');stage.append(status);nodes.push(status);
     map=el('canvas','pc-pilot-map');map.width=220;map.height=task.radar?220:160;map.setAttribute('role','img');map.setAttribute('aria-label','Luồng phao, thân tàu và dòng chảy');
     gauges.append(map);nodes.push(map);ctx=map.getContext?.('2d');
-    readout=el('div','pc-pilot-readout');gauges.append(readout);nodes.push(readout);
+    readout=el('div','pc-pilot-readout');readout.setAttribute('role','group');gauges.append(readout);nodes.push(readout);
+    readoutFull=el('span','pc-pilot-readout-full');readoutCompact=el('span','pc-pilot-readout-compact');
+    readout.append(readoutFull,readoutCompact);
     ring=el('div','pc-pilot-ladder-ring');ring.setAttribute('aria-label','Vòng timing leo thang');stage.append(ring);nodes.push(ring);
     board=button('Leo thang · Space','board');bridge=button('Nhận buồng lái','bridge');finish=button('Hoàn tất ca','finish');
     prompt=el('p','pc-pilot-prompt');controls.append(prompt);
@@ -107,6 +114,7 @@ export const mountPilot = Object.freeze((options={}) => {
       rudder=range(hint('Dải bánh lái','A / D'),'rudder',steering);
       const mid=button(hint('Giữa','X'),'centre',steering);mid.classList.add('pc-pilot-secondary');
       lever=range('Tay chuông','telegraph',steering,0,4,1);lever.value='1';lever.setAttribute('aria-description','W / S: lên hoặc xuống một nấc');
+      leverWord=el('span','pc-pilot-lever-word');lever.parentNode.children[0].append(leverWord);
       for(const [c,text] of [['tug_port',hint('Kéo trái','Q')],['tug_stbd',hint('Kéo phải','E')]]) {
         const b=button(text,c,steering);b.dataset.pilotHold=c;
       }
@@ -174,7 +182,17 @@ export const mountPilot = Object.freeze((options={}) => {
         if(recorder.snapshot().held.some(h=>h.payload.c===control))emit('ax',{c:control,v:0});
       }
     });
-    if(scene) {props=createPilotProps({task,profile,design,materialFactory:options.materialFactory,canvasFactory:()=>doc.createElement('canvas')});scene.add(props.root);}
+    if(scene) {
+      props=createPilotProps({task,profile,design,materialFactory:options.materialFactory,canvasFactory:()=>doc.createElement('canvas')});scene.add(props.root);
+      // Update the batched navigation marks before Three uploads any geometry.
+      const previous=scene.onBeforeRender;
+      const prepare=function(renderer,renderScene,renderCamera,...rest){
+        previous?.call(this,renderer,renderScene,renderCamera,...rest);
+        props.updateView({camera:renderCamera,height:renderer.domElement.clientHeight});
+      };
+      scene.onBeforeRender=prepare;
+      removers.push(()=>{if(scene.onBeforeRender===prepare)scene.onBeforeRender=previous;});
+    }
     attachDispose=host.attachScene?.(stage,{props,task});
     controls=originalControls;
   } catch(e) {dispose();throw e;}
@@ -182,9 +200,9 @@ export const mountPilot = Object.freeze((options={}) => {
   function drawMap(s) {
     if(!ctx)return;
     const radar=task.radar, w=map.width,h=map.height;
-    map.dataset.kind=radar?'radar':'strip';map.setAttribute('aria-label',radar?'Ra-đa sương mù: thân tàu và phao trong 150 mét':'Bản đồ luồng, hai mép thân tàu và đường dự đoán 60 giây');
+    map.dataset.kind=radar?'radar':'strip';map.setAttribute('aria-label',radar?`Ra-đa sương mù: thân tàu và phao trong ${expanded?300:150} mét`:'Bản đồ luồng, hai mép thân tàu và đường dự đoán 60 giây');
     ctx.clearRect(0,0,w,h);ctx.fillStyle=radar?'#142B2E':'#243F49';ctx.fillRect(0,0,w,h);
-    const range=radar?150:task.physics.buoySpacingM*3,scale=(radar?Math.min(w,h)/2-12:h-24)/range;
+    const range=(radar?150:task.physics.buoySpacingM*3)*(expanded?2:1),scale=(radar?Math.min(w,h)/2-12:h-24)/range;
     const ox=w/2,oz=radar?h/2:h*.78;
     const point=(x,z)=>[ox+(x-s.ship.x)*scale,oz-(z-s.ship.z)*scale];
     ctx.strokeStyle='#E2B866';ctx.lineWidth=1;
@@ -253,15 +271,19 @@ export const mountPilot = Object.freeze((options={}) => {
     prompt.hidden=!prompt.textContent;
     const speed=Math.hypot(s.ship.vx,s.ship.vz),distance=Math.hypot(task.berth.position.x-s.ship.x,task.berth.position.z-s.ship.z);
     const actualStep=task.physics.telegraphTargetsMs.reduce((best,v,i)=>Math.abs(v-s.ship.speedMs)<Math.abs(task.physics.telegraphTargetsMs[best]-s.ship.speedMs)?i:best,0);
-    readout.textContent=`Lệnh ${fmt(s.ship.commandRudderDeg,0)}° ◇ · Thực ${fmt(s.ship.rudderDeg,0)}° ◆\n${leverWords[s.input.telegraph]} ◇ · ${leverWords[actualStep]} ◆\n${fmt(speed,2)} m/s · Còn ${fmt(distance,0)} m\nlệch ${fmt(Math.abs(s.ship.yawRad)*180/Math.PI,1)}°`;
+    readoutFull.textContent=`Lệnh ${fmt(s.ship.commandRudderDeg,0)}° ◇ · Thực ${fmt(s.ship.rudderDeg,0)}° ◆\n${leverWords[s.input.telegraph]} ◇ · ${leverWords[actualStep]} ◆\n${fmt(speed,2)} m/s · Còn ${fmt(distance,0)} m\nlệch ${fmt(Math.abs(s.ship.yawRad)*180/Math.PI,1)}°`;
+    readoutCompact.textContent=`L ${fmt(s.ship.commandRudderDeg,0)}° ◇ · T ${fmt(s.ship.rudderDeg,0)}° ◆ · ${fmt(speed,2)} m/s · ${fmt(distance,0)} m · ${fmt(Math.abs(s.ship.yawRad)*180/Math.PI,1)}°`;
+    if(lever){leverWord.textContent=' · '+leverWords[s.input.telegraph];lever.setAttribute('aria-valuetext',leverWords[s.input.telegraph]);}
     if(task.role==='tau_keo') {
       const order=task.pushOrders[s.orderIndex],point=pilotPushPoint(task,s,order);
       prompt.hidden=false;prompt.textContent=order?`Lệnh ${s.orderIndex+1}/${task.pushOrders.length}: đẩy ${order.side==='port'?'mạn trái':'mạn phải'} · lực ${Math.abs(order.force)*100}% · vòng 1,5 m`:'Đã xong các lệnh đẩy.';
       orderButton.disabled=!order||atMs<order.cueAtMs||s.forceSeconds<order.holdS;
       const bow={x:s.tug.x+Math.sin(s.tug.yawRad)*task.tug.LOA/2,z:s.tug.z+Math.cos(s.tug.yawRad)*task.tug.LOA/2};
       const gap=Math.hypot(bow.x-point.x,bow.z-point.z);
-      readout.textContent=`Lệnh ${Math.abs(order?.force??0)*100}% ◇ · Thực ${Math.abs(s.appliedForce)*100}% ◆\nCòn ${fmt(gap,2)} m đến vòng 1,5 m\nĐẩy đúng ${fmt(s.correctSeconds,1)} s`;
+      readoutFull.textContent=`Lệnh ${Math.abs(order?.force??0)*100}% ◇ · Thực ${Math.abs(s.appliedForce)*100}% ◆\nCòn ${fmt(gap,2)} m đến vòng 1,5 m\nĐẩy đúng ${fmt(s.correctSeconds,1)} s`;
+      readoutCompact.textContent=`L ${Math.abs(order?.force??0)*100}% ◇ · T ${Math.abs(s.appliedForce)*100}% ◆ · ${fmt(gap,2)} m · ${fmt(s.correctSeconds,1)} s`;
     }
+    readout.setAttribute('aria-label',readoutFull.textContent.replaceAll('\n',' · '));
     if(s.beats.length>lastBeat){const b=s.beats.at(-1);frame.showFeedback(b.grade,{atMs});lastBeat=s.beats.length;}
     if(s.phase!==lastPhase){lastPhase=s.phase;view(ladder||boat?'cam.ladder_qte':'cam.ship_chase');host.actor?.pose?.(s.phase,{heavyTaskMul:needsEffects.heavyTaskMul ?? 1});}
     props?.update(s,{reducedMotion:frame.root.dataset.motion==='reduced'});drawMap(s);

@@ -8,7 +8,7 @@
 <script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>
 <style>
  html,body{margin:0;width:100%;height:100%;font-family:"Be Vietnam Pro",sans-serif;background:#213c47;color:#f5eedf}
- #qa-label{position:absolute;inset:0 0 auto;height:20px;margin:0;padding:2px 8px;box-sizing:border-box;font-size:10px;line-height:16px;background:#18333d;color:#fff;z-index:10}
+ #qa-label{position:absolute;inset:0 0 auto;height:20px;margin:0;padding:2px 8px;box-sizing:border-box;font-size:10px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#18333d;color:#fff;z-index:10}
  #host{position:absolute;inset:20px 0 0}
  .g3d-kit-frame{display:flex;flex-direction:column;--ink:#21383e;--glass-solid:#f3efdf;--line:#667c7f}
  .g3d-kit-frame[data-theme=night]{--ink:#f3efdf;--glass-solid:#21383f;--line:#91aaad}
@@ -16,7 +16,7 @@
  .g3d-kit-header{position:absolute!important;right:24px;top:24px;display:grid;gap:6px;z-index:5;width:132px}
  .g3d-kit-frame .g3d-kit-header>.pc-port-header{display:grid;width:100%;gap:6px}
  .g3d-kit-timer,.g3d-kit-quality{box-sizing:border-box;background:var(--glass-solid);color:var(--ink);padding:5px 8px;border-radius:8px;font-size:11px;font-variant-numeric:tabular-nums}
- .g3d-kit-timer{height:36px;display:grid;place-items:center;font-size:15px;font-weight:700}
+ .g3d-kit-timer{height:36px;display:grid;place-items:center;font-size:13px;font-weight:700;white-space:nowrap}
  .g3d-kit-quality{position:relative;min-height:22px;padding:3px 5px 6px;line-height:13px}
  .g3d-kit-quality-bar{position:absolute;bottom:2px;left:5px;height:3px;background:#408261;max-width:calc(100% - 10px)}
  .g3d-kit-footer{position:absolute!important;top:72px;left:24px;z-index:5}
@@ -122,10 +122,29 @@ function play({untilMs=Infinity,fromStart=true}={}) {
 }
 function snapshot(){const state=mount?.snapshot();const visible=n=>{const s=getComputedStyle(n);return s.display!=='none'&&s.visibility!=='hidden'&&n.getBoundingClientRect().width>0&&n.getBoundingClientRect().height>0;};
  const targets=[...root.querySelectorAll('button,input')].filter(visible).map(n=>{const r=n.getBoundingClientRect();return{label:n.getAttribute('aria-label')??n.textContent??n.dataset.pilotRange,action:n.dataset.pilotAction??n.dataset.pilotRange??n.dataset.action,x:r.x,y:r.y,w:r.width,h:r.height,disabled:n.disabled};});
+ const rect=r=>({x:r.x,y:r.y,w:r.width,h:r.height});
+ const regions=[...root.querySelectorAll('h2,[data-component=timer],[data-component=quality],.pc-port-step,.pc-pilot-status,.pc-pilot-map,.pc-pilot-readout,.pc-pilot-range,.pc-pilot-prompt,.pc-pilot-ladder-ring,.pc-port-feedback,button')].filter(visible).map(n=>{
+   const textRects=[],walker=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let text;
+   while((text=walker.nextNode()))if(text.textContent.trim()){
+     const range=document.createRange();range.selectNodeContents(text);
+     for(const r of range.getClientRects())if(r.width&&r.height)textRects.push(rect(r));
+   }
+   return {id:n.dataset.pilotAction??n.dataset.action??n.dataset.component??n.className,...rect(n.getBoundingClientRect()),text:n.textContent,
+     lines:new Set(textRects.map(r=>Math.round(r.y))).size,textRects,scrollW:n.scrollWidth,clientW:n.clientWidth,nowrap:getComputedStyle(n).whiteSpace};
+ });
+ const buoyMarks=[],marks=scene?.getObjectByName('game-buoy-digits'),stage=root.querySelector('.pc-port-stage')?.getBoundingClientRect();
+ if(marks&&stage){const pos=marks.geometry.attributes.position,uv=marks.geometry.attributes.uv;
+   for(let i=0;i<pos.count;i+=4){const points=Array.from({length:4},(_,k)=>new THREE.Vector3().fromBufferAttribute(pos,i+k).applyMatrix4(marks.matrixWorld).project(camera));
+     const x=stage.x+(Math.min(...points.map(p=>p.x))+1)*stage.width/2,y=stage.y+(1-Math.max(...points.map(p=>p.y)))*stage.height/2,
+       w=(Math.max(...points.map(p=>p.x))-Math.min(...points.map(p=>p.x)))*stage.width/2,h=(Math.max(...points.map(p=>p.y))-Math.min(...points.map(p=>p.y)))*stage.height/2;
+     buoyMarks.push({id:task.buoys[i/4]?.id??'cardinal_n',x,y,w,h,visible:points.every(p=>p.z>-1&&p.z<1)&&x+w>0&&x<stage.width&&y+h>stage.y&&y<stage.y+stage.height,atlasCell:Math.round(uv.getX(i)*8)+Math.round((1-uv.getY(i))*4)*8});
+   }
+ }
+ const panels=[...root.querySelectorAll('.pc-pilot-status,.pc-pilot-readout,.pc-pilot-map,.pc-pilot-prompt,.pc-pilot-radio,.pc-pilot-buoy-choices,.pc-pilot-range')].filter(visible).map(n=>({id:n.className,...rect(n.getBoundingClientRect())}));
  return {task:task?{rank:task.rank,role:task.role,hull:task.vessel.kind,lengthM:task.vessel.lengthM,radar:task.radar,prediction:task.prediction,durationMs:task.durationMs}:null,
    atMs:ms,state:state?.simulation.state,counts:state?.scene,events:state?.recorder.events,held:state?.recorder.held,
    result,frame:root.firstElementChild?{layout:root.firstElementChild.dataset.layout,theme:root.firstElementChild.dataset.theme,motion:root.firstElementChild.dataset.motion,phase:root.firstElementChild.dataset.pilotPhase}:null,
-   life:{...life,disconnect:undefined,events:undefined},css:document.querySelectorAll('link[data-port-css]').length,targets,view,
+   life:{...life,disconnect:undefined,events:undefined},css:document.querySelectorAll('link[data-port-css]').length,targets,regions,panels,buoyMarks,view,frameBounds:root.firstElementChild?rect(root.firstElementChild.getBoundingClientRect()):null,
    renderer:{calls:renderer.info.render.calls,tris:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,canvas:{w:renderer.domElement.width,h:renderer.domElement.height}},
    tier:profile==='T0'?0:1,profile,gpu,stageOnly:true,worldRouteSurveyed:false};
 }
