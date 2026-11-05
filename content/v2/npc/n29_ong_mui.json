@@ -1,0 +1,778 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n29_ong_mui",
+  "row": 29,
+  "name": {
+    "vi": "Ông Mùi",
+    "en": "Mùi"
+  },
+  "zone": "K3",
+  "kept": false,
+  "role": {
+    "vi": "Người chơi cờ tướng ven hồ",
+    "en": "Chinese chess player by the lake"
+  },
+  "roleTag": "choi_co_tuong",
+  "gender": "m",
+  "ageBand": "elder",
+  "voiceRole": "m_elder",
+  "accent": "hp",
+  "personality": {
+    "vi": "Ông Mùi chậm rãi, thích nhìn bàn cờ trước khi nói. Ông trêu nhẹ người quen nhưng không giục họ chọn nước đi.",
+    "en": "Mùi is unhurried and likes to study the board before speaking. He gently teases friends but never rushes their moves."
+  },
+  "bio": {
+    "vi": "Ông thường ngồi đánh cờ tướng ven hồ Tam Bạc; người nhà biết ông luôn mang theo túi quân cờ. Ông vẫn nhớ một ván cờ dở đã ba mươi năm.",
+    "en": "Mùi plays Chinese chess by hồ Tam Bạc, always carrying his bag of pieces as his family knows. He remembers a game left unfinished thirty years ago."
+  },
+  "hours": "07–11, 15–19",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 7,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 7,
+      "to": 11,
+      "activity": "work",
+      "place": {
+        "kind": "park",
+        "zone": "K3",
+        "label": {
+          "vi": "Bàn cờ ven hồ",
+          "en": "Lakeside chess table"
+        },
+        "near": "hồ Tam Bạc"
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 11,
+      "to": 12,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 12,
+      "to": 15,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 15,
+      "to": 19,
+      "activity": "work",
+      "place": {
+        "kind": "park",
+        "zone": "K3",
+        "label": {
+          "vi": "Bàn cờ ven hồ",
+          "en": "Lakeside chess table"
+        },
+        "near": "hồ Tam Bạc"
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 19,
+      "to": 22,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 22,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "so_co",
+      "giftKind": "book",
+      "vi": "Sách thế cờ",
+      "en": "Chess puzzle book"
+    },
+    {
+      "tag": "tra_xanh",
+      "giftKind": "tea",
+      "vi": "Trà xanh",
+      "en": "Green tea"
+    },
+    {
+      "tag": "tui_vai",
+      "giftKind": "household",
+      "vi": "Túi vải nhỏ",
+      "en": "Small cloth bag"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "do_choi_on",
+      "giftKind": "toy",
+      "vi": "Đồ chơi phát tiếng to",
+      "en": "Noisy toy"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n21_chi_yen",
+      "vi": "Ghé quán trà Chị Yến sau buổi cờ.",
+      "en": "Visits Chị Yến’s tea stall after chess."
+    },
+    {
+      "npc": "n30_thu",
+      "vi": "Gặp Thu khi cô bé ngồi vẽ ven hồ.",
+      "en": "Meets Thu when she sketches by the lake."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Bàn cờ đang nghỉ; ông sẽ trở lại theo buổi.",
+    "en": "Chess table closed; back for the next session."
+  },
+  "lines": [
+    {
+      "id": "n29_ong_mui.d01",
+      "vi": "Chào cháu, bàn cờ sáng nay còn một chỗ.",
+      "en": "Hello. There is room at the chess table this morning.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n29_ong_mui.d02",
+      "vi": "Chiều rồi, cháu ngồi xem một ván không?",
+      "en": "Good afternoon. Would you like to watch a game?",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n29_ong_mui.d03",
+      "vi": "Tối xuống nhanh thật, ông sắp cất quân cờ.",
+      "en": "Evening comes quickly. I am about to put the pieces away.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n29_ong_mui.d04",
+      "vi": "Cháu lại tới à? Ông vừa bày xong bàn.",
+      "en": "You are back! I have just set up the board.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n29_ong_mui.d05",
+      "vi": "Sáng chợ phiên, lối ven hồ yên hơn cửa chợ.",
+      "en": "On market mornings, the lakeside path is quieter than the entrance.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n29_ong_mui.d06",
+      "vi": "Muốn ngồi cờ lâu, chọn ghế tránh nắng bên hồ.",
+      "en": "For a long game, choose a shaded lakeside seat.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n29_ong_mui.d07",
+      "vi": "Mưa đến thì mang quân vào hiên, bàn ngoài này ướt nhanh.",
+      "en": "When rain comes, bring the pieces under cover; this table gets wet quickly.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.7
+    },
+    {
+      "id": "n29_ong_mui.d08",
+      "vi": "Chợ phiên rộn quá, tiếng người vọng sang tận bàn cờ.",
+      "en": "The market is lively today. We can hear it from the chess table.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "cho_phien"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n29_ong_mui.d09",
+      "vi": "Mưa rào rồi, ông gom quân vào túi đã.",
+      "en": "Here comes a shower. I will gather the pieces into the bag.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n29_ong_mui.d10",
+      "vi": "Ông bày quân ngay ngắn trước khi mời khách chơi.",
+      "en": "I arrange the pieces before inviting someone to play.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n29_ong_mui.d11",
+      "vi": "Cờ rơi xuống đất thì lau sạch rồi đặt lại bàn.",
+      "en": "If a piece falls, wipe it clean before putting it back.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n29_ong_mui.d12",
+      "vi": "Cháu cứ xem hết bàn, chưa cần chọn nước ngay.",
+      "en": "Take in the whole board; there is no need to move yet.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n29_ong_mui.d13",
+      "vi": "Ông đếm đủ quân trước khi buộc túi.",
+      "en": "I count the pieces before tying the bag.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n29_ong_mui.d14",
+      "vi": "Mưa lấm tấm rồi, cháu đưa bàn cờ vào hiên giúp ông.",
+      "en": "It is starting to rain. Help me move the board under cover.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n29_ong_mui.d15",
+      "vi": "Mặt ghế ướt, ông lau qua rồi cháu hãy ngồi.",
+      "en": "The seat is wet. Let me wipe it before you sit down.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n29_ong_mui.d16",
+      "vi": "Gió hồ làm mép giấy ghi thế cờ cong lên.",
+      "en": "The lake breeze is curling the edge of my chess notes.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n29_ong_mui.d17",
+      "vi": "Nắng rọi vào bàn, ông xoay ghế cho đỡ chói.",
+      "en": "The sun is on the board. I will turn my chair to avoid the glare.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n29_ong_mui.d18",
+      "vi": "Cháu giao hàng về, nghỉ mắt rồi hãy nhìn bàn cờ.",
+      "en": "Back from deliveries? Rest your eyes before studying the board.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n29_ong_mui.d19",
+      "vi": "Ca bốc xếp xong, cháu ngồi xuống thả lỏng vai.",
+      "en": "After loading, sit down and relax your shoulders.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "boc_xep"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n29_ong_mui.d20",
+      "vi": "Vừa phụ bếp à? Cháu rửa tay rồi cầm quân cho sạch.",
+      "en": "Just finished kitchen work? Wash your hands before handling the pieces.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n29_ong_mui.d21",
+      "vi": "Quân cờ gỗ cũ có vết sứt nhỏ ở góc.",
+      "en": "One old wooden piece has a small chip on its edge.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n29_ong_mui.d22",
+      "vi": "Chị Yến biết ông thích trà pha nhạt.",
+      "en": "Chị Yến knows I like my tea lightly brewed.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.4
+    },
+    {
+      "id": "n29_ong_mui.d23",
+      "vi": "Thu ngồi bên kia vẽ, lâu lâu lại nhìn sang bàn.",
+      "en": "Thu sketches over there and occasionally looks toward the board.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n29_ong_mui.d24",
+      "vi": "Ông không cần thắng vội, ngồi ngẫm đã vui.",
+      "en": "I do not need a quick win. Thinking is half the pleasure.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n29_ong_mui.d25",
+      "vi": "Có nước cờ ông nhìn mãi mới thấy một lối khác.",
+      "en": "Sometimes I study a position for ages before seeing another move.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n29_ong_mui.d26",
+      "vi": "Chiếc túi quân cờ có dây rút rất tiện.",
+      "en": "The drawstring bag keeps the pieces together nicely.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n29_ong_mui.d27",
+      "vi": "Mặt hồ lặng thì ngồi đây nghe rõ tiếng quân chạm bàn.",
+      "en": "When the lake is still, I can hear each piece touch the board.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n29_ong_mui.d28",
+      "vi": "Để lại chỗ trống cho người khác đứng xem nào.",
+      "en": "Let us leave room for other people to watch.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n29_ong_mui.d29",
+      "vi": "Ông thu bàn đây, cháu về bình an.",
+      "en": "I am packing up the board. Get home safely.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.2
+    },
+    {
+      "id": "n29_ong_mui.d30",
+      "vi": "Hẹn cháu một ván khác khi rảnh.",
+      "en": "Let us play another game when you have time.",
+      "voiceRole": "m_elder",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.1
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n29_ong_mui.r01",
+        "vi": "Cháu xem cờ mấy bận, ông nhớ gương mặt rồi.",
+        "en": "You have watched a few games; I remember your face now.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n29_ong_mui.r02",
+        "vi": "Chỗ bên này cháu ngồi quen rồi đấy.",
+        "en": "You have grown used to the seat on this side.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      },
+      {
+        "id": "n29_ong_mui.r03",
+        "vi": "Hôm nay cháu thích xem hay tự đi quân?",
+        "en": "Would you rather watch or play today?",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      }
+    ],
+    "quen": [
+      {
+        "id": "n29_ong_mui.r04",
+        "vi": "Quen rồi, cháu cần mượn bàn thì bảo ông.",
+        "en": "We know each other now. Ask if you need the board.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n29_ong_mui.r05",
+        "vi": "Ông giữ giúp cháu ghế cạnh bàn nhé.",
+        "en": "I will save you the chair beside the table.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      },
+      {
+        "id": "n29_ong_mui.r06",
+        "vi": "Có thế cờ khó, cháu cứ nhờ ông xem cùng.",
+        "en": "If a position puzzles you, ask me to look with you.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "than": [
+      {
+        "id": "n29_ong_mui.r07",
+        "vi": "Ông quý những buổi hai ông cháu ngồi nghĩ cùng nhau.",
+        "en": "I treasure the time we spend thinking over the board together.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.5
+      },
+      {
+        "id": "n29_ong_mui.r08",
+        "vi": "Rảnh thì hẹn ông dưới mái hiên ven hồ nhé.",
+        "en": "Meet me under the lakeside awning when you have time.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      },
+      {
+        "id": "n29_ong_mui.r09",
+        "vi": "Ông còn nhớ ván cờ dở từ lâu, cháu ngồi nghe ông kể chứ?",
+        "en": "I remember a long-unfinished game. Will you sit and hear about it?",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.7
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n29_ong_mui.r10",
+        "vi": "Có cháu cùng ngẫm, ông thấy bàn cờ thêm ấm.",
+        "en": "Having you think alongside me makes this table feel warmer.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n29_ong_mui.r11",
+        "vi": "Ông dành cháu chiếc túi nhỏ đựng quân cờ.",
+        "en": "I have a small chess-piece bag set aside for you.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n29_ong_mui.r12",
+        "vi": "Quán cháu cần người trông giúp lúc nghỉ, ông ghé.",
+        "en": "If your shop needs watching while you take a break, I can visit.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n29_ong_mui.g01",
+        "vi": "Sách thế cờ này hay đấy, ông cảm ơn cháu.",
+        "en": "This chess puzzle book looks good. Thank you.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n29_ong_mui.g02",
+        "vi": "Trà nhạt đúng ý ông, cháu tinh tế quá.",
+        "en": "Light tea, just as I like it. How thoughtful.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n29_ong_mui.g03",
+        "vi": "Ông nhận tấm lòng, cảm ơn cháu nhiều.",
+        "en": "Thank you. I appreciate your thoughtfulness.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n29_ong_mui.g04",
+        "vi": "Ông cảm ơn, chỉ là tiếng món này hơi lớn với ông.",
+        "en": "Thank you, though this is a little loud for me.",
+        "voiceRole": "m_elder",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.3
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 1970,
+    "estSec": 131.5,
+    "writtenBy": "G13a2"
+  }
+}

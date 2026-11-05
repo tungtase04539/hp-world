@@ -1,0 +1,749 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n26_di_hanh",
+  "row": 26,
+  "name": {
+    "vi": "Dì Hạnh",
+    "en": "Hạnh"
+  },
+  "zone": "K3",
+  "kept": false,
+  "role": {
+    "vi": "Quản lý cho thuê sạp chợ",
+    "en": "Market stall rental manager"
+  },
+  "roleTag": "quan_ly_sap_cho",
+  "gender": "f",
+  "ageBand": "middle",
+  "voiceRole": "f_middle",
+  "accent": "hp",
+  "personality": {
+    "vi": "Dì Hạnh nói rõ từng việc và giữ giấy tờ ngăn nắp. Dì không hứa trước chỗ sạp; ai hỏi cũng được giải thích công bằng.",
+    "en": "Hạnh explains each matter clearly and keeps her papers orderly. She never promises a stall in advance and treats every inquiry fairly."
+  },
+  "bio": {
+    "vi": "Dì làm việc ở ban quản lý sạp Chợ Sắt; người nhà thỉnh thoảng giúp dì sắp giấy cũ. Dì hướng dẫn người hỏi thuê sạp và theo dõi danh sách chờ khi có đợt đăng ký.",
+    "en": "Hạnh works with the Chợ Sắt stall management; family sometimes helps sort old papers. She explains rentals and keeps the waiting list when registration opens."
+  },
+  "hours": "05–18",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 5,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 5,
+      "to": 18,
+      "activity": "work",
+      "place": {
+        "kind": "market",
+        "zone": "K3",
+        "label": {
+          "vi": "Bàn quản lý sạp",
+          "en": "Stall management desk"
+        },
+        "near": "Chợ Sắt"
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 18,
+      "to": 19,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 19,
+      "to": 22,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 22,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "kep_giay",
+      "giftKind": "stationery",
+      "vi": "Kẹp giấy",
+      "en": "Paper clips"
+    },
+    {
+      "tag": "so_bia_vai",
+      "giftKind": "stationery",
+      "vi": "Sổ bìa vải",
+      "en": "Clothbound notebook"
+    },
+    {
+      "tag": "tra_xanh",
+      "giftKind": "tea",
+      "vi": "Trà xanh",
+      "en": "Green tea"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "giay_thom",
+      "giftKind": "household",
+      "vi": "Giấy thơm mùi gắt",
+      "en": "Strongly scented paper"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n24_co_ngan",
+      "vi": "Trao đổi về sạp với Cô Ngân.",
+      "en": "Discusses the stall with Cô Ngân."
+    },
+    {
+      "npc": "n23_co_thoa",
+      "vi": "Biết Cô Thoa qua xe đẩy gần chợ.",
+      "en": "Knows Cô Thoa through her cart near the market."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Bàn quản lý đã nghỉ, sáng mai mở lại.",
+    "en": "Management desk closed; open again tomorrow morning."
+  },
+  "lines": [
+    {
+      "id": "n26_di_hanh.d01",
+      "vi": "Sáng sớm đã tới hỏi sạp à? Ngồi xuống đã cháu.",
+      "en": "Here early to ask about a stall? Have a seat.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n26_di_hanh.d02",
+      "vi": "Chào cháu, giấy tờ dì để ngay ngắn trên bàn rồi.",
+      "en": "Hello. The papers are arranged on the desk.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n26_di_hanh.d03",
+      "vi": "Trưa nay dì còn ở bàn, cháu cần hỏi gì cứ nói.",
+      "en": "I am at the desk this noon. Ask me what you need.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "trua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n26_di_hanh.d04",
+      "vi": "Chiều rồi, dì xem nốt tập giấy này.",
+      "en": "It is afternoon. I am checking this last stack of papers.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n26_di_hanh.d05",
+      "vi": "Hỏi thuê sạp thì đến bàn quản lý, đừng nghe lời hứa ngoài chợ.",
+      "en": "Ask at the management desk about renting; do not rely on promises outside.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 4.1
+    },
+    {
+      "id": "n26_di_hanh.d06",
+      "vi": "Lối giữa các dãy sạp cần để thoáng cho người qua.",
+      "en": "Keep the paths between stalls clear for people passing.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n26_di_hanh.d07",
+      "vi": "Sáng có chợ phiên, cháu đi chậm ở cửa chợ.",
+      "en": "Walk carefully by the entrance on market mornings.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n26_di_hanh.d08",
+      "vi": "Chợ phiên đông, dì đi xem lại lối ra vào.",
+      "en": "It is market day. I am checking the entrances.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "cho_phien"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n26_di_hanh.d09",
+      "vi": "Mưa rào đến, dì đưa giấy vào trong cho khô.",
+      "en": "A shower is coming. I will bring the papers indoors.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n26_di_hanh.d10",
+      "vi": "Dì ghi từng yêu cầu thuê vào sổ cho khỏi sót.",
+      "en": "I note every rental inquiry so none is overlooked.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n26_di_hanh.d11",
+      "vi": "Giấy chưa rõ thì dì hỏi lại, không tự đoán.",
+      "en": "If the paperwork is unclear, I ask rather than guess.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n26_di_hanh.d12",
+      "vi": "Có thông tin mới về sạp, dì sẽ báo theo đúng lượt.",
+      "en": "When there is news about a stall, I notify people in order.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n26_di_hanh.d13",
+      "vi": "Dì kiểm tra bàn xong mới cất chìa ngăn kéo.",
+      "en": "I check the desk before putting the drawer key away.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n26_di_hanh.d14",
+      "vi": "Mưa tạt sát cửa, dì kê tập hồ sơ vào trong.",
+      "en": "Rain is blowing through the doorway. I will move the files farther inside.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n26_di_hanh.d15",
+      "vi": "Đường chợ ướt, cháu cầm giấy trong túi cho khỏi nhàu.",
+      "en": "The market path is wet. Keep your papers in your bag.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n26_di_hanh.d16",
+      "vi": "Gió thổi tờ đơn bay rồi, dì kẹp lại đây.",
+      "en": "The wind scattered the forms. I will clip them together.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n26_di_hanh.d17",
+      "vi": "Nắng tới mặt bàn, dì kéo rèm cho dễ đọc.",
+      "en": "The sun is on the desk. I will draw the curtain to read.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n26_di_hanh.d18",
+      "vi": "Cháu giao hàng xong có cần chỗ đặt túi một lát không?",
+      "en": "Finished delivering? Do you need somewhere to set your bag for a moment?",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n26_di_hanh.d19",
+      "vi": "Vừa bốc xếp về thì uống nước rồi hãy làm giấy tờ.",
+      "en": "Have some water after loading before dealing with paperwork.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "boc_xep"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n26_di_hanh.d20",
+      "vi": "Cháu phụ bếp xong à? Rửa tay rồi mình xem sổ nhé.",
+      "en": "Finished your kitchen shift? Wash your hands and we can look at the register.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n26_di_hanh.d21",
+      "vi": "Cô Ngân hay báo dì khi lối sạp bị vướng.",
+      "en": "Cô Ngân tells me when a stall path is blocked.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n26_di_hanh.d22",
+      "vi": "Dì để bút ngay cạnh sổ, ai cần ghi đều tìm thấy.",
+      "en": "I leave the pen beside the register where everyone can find it.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n26_di_hanh.d23",
+      "vi": "Có người hỏi nhiều lần cũng được, dì giải thích lại.",
+      "en": "People can ask again; I am happy to explain.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n26_di_hanh.d24",
+      "vi": "Chiếc kẹp này giữ các tờ đơn không bị lẫn.",
+      "en": "This clip keeps the forms from getting mixed up.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n26_di_hanh.d25",
+      "vi": "Cô Thoa đẩy xe qua, dì nhắc chừa góc rẽ rộng.",
+      "en": "When Cô Thoa passes with her cart, I remind people to leave the corner clear.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n26_di_hanh.d26",
+      "vi": "Có khách đứng chờ thì dì mời ngồi trước.",
+      "en": "If someone is waiting, I offer them a seat.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n26_di_hanh.d27",
+      "vi": "Sổ cũ còn dùng được, dì giữ làm giấy nháp.",
+      "en": "The old notebook still has pages, so I use it for notes.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n26_di_hanh.d28",
+      "vi": "Lúc chợ yên, dì tranh thủ sắp lại ngăn hồ sơ.",
+      "en": "When the market is quiet, I sort the file drawer.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n26_di_hanh.d29",
+      "vi": "Dì đóng bàn đây, mai cháu ghé lại nhé.",
+      "en": "I am closing the desk. Come back tomorrow.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n26_di_hanh.d30",
+      "vi": "Đi đường cẩn thận, giấy tờ cất kỹ cháu nhé.",
+      "en": "Take care on your way, and keep your papers safe.",
+      "voiceRole": "f_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n26_di_hanh.r01",
+        "vi": "Gặp nhiều lần, dì nhớ cháu hay hỏi chuyện sạp.",
+        "en": "After several visits, I remember you asking about stalls.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n26_di_hanh.r02",
+        "vi": "Cháu cứ ngồi ghế gần bàn như mọi bận.",
+        "en": "Take your usual seat by the desk.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      },
+      {
+        "id": "n26_di_hanh.r03",
+        "vi": "Dì nhận ra tập giấy bìa xanh của cháu rồi.",
+        "en": "I recognize your blue folder now.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      }
+    ],
+    "quen": [
+      {
+        "id": "n26_di_hanh.r04",
+        "vi": "Quen rồi, cháu cần xem mẫu giấy thì dì lấy giúp.",
+        "en": "We know each other now; I can fetch a sample form for you.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      },
+      {
+        "id": "n26_di_hanh.r05",
+        "vi": "Dì giữ hộ chỗ ngồi trong lúc cháu ra ngoài.",
+        "en": "I will save your seat while you step outside.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n26_di_hanh.r06",
+        "vi": "Chỗ nào trong đơn khó hiểu, cháu hỏi dì nhé.",
+        "en": "Ask me about any part of the form that is unclear.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "than": [
+      {
+        "id": "n26_di_hanh.r07",
+        "vi": "Dì quý cách cháu hỏi rõ trước khi quyết định.",
+        "en": "I appreciate how carefully you ask before deciding.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n26_di_hanh.r08",
+        "vi": "Hết buổi chợ, mình hẹn nhau uống trà được không?",
+        "en": "Shall we meet for tea after the market closes?",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.2
+      },
+      {
+        "id": "n26_di_hanh.r09",
+        "vi": "Có gì cần hỏi, cháu nhắn dì lúc rảnh nhé.",
+        "en": "If you have a question, message me when you have time.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n26_di_hanh.r10",
+        "vi": "Dì tin cháu sẽ giữ lối chung sạch và thoáng.",
+        "en": "I trust you to keep the shared paths clean and clear.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n26_di_hanh.r11",
+        "vi": "Dì có cuốn sổ nhỏ dành riêng cho cháu ghi việc.",
+        "en": "I have a little notebook set aside for your notes.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n26_di_hanh.r12",
+        "vi": "Quán cháu cần xếp giấy, dì sang phụ được.",
+        "en": "If your shop needs its papers sorted, I can help.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n26_di_hanh.g01",
+        "vi": "Kẹp giấy vừa lúc dì cần, cảm ơn cháu.",
+        "en": "I needed paper clips. Thank you.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      },
+      {
+        "id": "n26_di_hanh.g02",
+        "vi": "Cuốn sổ đẹp quá, dì sẽ dùng cẩn thận.",
+        "en": "What a lovely notebook. I will take good care of it.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n26_di_hanh.g03",
+        "vi": "Dì cảm ơn cháu đã mang quà đến.",
+        "en": "Thank you for bringing me a gift.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.1
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n26_di_hanh.g04",
+        "vi": "Dì quý tấm lòng, nhưng mùi này hơi nồng.",
+        "en": "I appreciate the thought, but the scent is a little strong.",
+        "voiceRole": "f_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 2026,
+    "estSec": 135.4,
+    "writtenBy": "G13a2"
+  }
+}

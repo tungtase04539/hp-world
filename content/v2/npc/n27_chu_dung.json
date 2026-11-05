@@ -1,0 +1,750 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n27_chu_dung",
+  "row": 27,
+  "name": {
+    "vi": "Chú Dũng",
+    "en": "Uncle Dũng"
+  },
+  "zone": "K3",
+  "kept": false,
+  "role": {
+    "vi": "Thợ sửa xe máy đầu chợ",
+    "en": "Motorbike mechanic by the market"
+  },
+  "roleTag": "tho_sua_xe",
+  "jobLink": "sua_xe",
+  "gender": "m",
+  "ageBand": "middle",
+  "voiceRole": "m_middle",
+  "accent": "hp",
+  "personality": {
+    "vi": "Chú Dũng nói gọn, làm từ tốn và luôn kiểm tra an toàn. Chú thích giải thích để người mới hiểu, không giục họ sửa vội.",
+    "en": "Dũng is concise, unhurried, and careful about safety. He explains things so beginners understand instead of pushing them to rush."
+  },
+  "bio": {
+    "vi": "Chú sửa xe máy đầu Chợ Sắt và hướng dẫn người mới nghề sửa xe. Người nhà để dành cho chú những chiếc khăn sạch; chú thích bàn dụng cụ gọn.",
+    "en": "Dũng repairs motorbikes near Chợ Sắt and teaches new mechanics. His family saves clean cloths for him, and he likes an orderly tool bench."
+  },
+  "hours": "06–20",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 6,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 6,
+      "to": 20,
+      "activity": "work",
+      "place": {
+        "kind": "work",
+        "zone": "K3",
+        "label": {
+          "vi": "Chỗ sửa xe đầu chợ",
+          "en": "Repair spot by the market"
+        },
+        "near": "Chợ Sắt"
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 20,
+      "to": 21,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 21,
+      "to": 23,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 23,
+      "to": 24,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "khan_sach",
+      "giftKind": "household",
+      "vi": "Khăn sạch",
+      "en": "Clean cloth"
+    },
+    {
+      "tag": "gang_tay",
+      "giftKind": "clothing",
+      "vi": "Găng tay vải",
+      "en": "Cloth gloves"
+    },
+    {
+      "tag": "so_tay",
+      "giftKind": "stationery",
+      "vi": "Sổ tay",
+      "en": "Notebook"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "banh_nhieu_kem",
+      "giftKind": "sweet",
+      "vi": "Bánh nhiều kem",
+      "en": "Cream-heavy cake"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n24_co_ngan",
+      "vi": "Sửa xe cho người bán gần sạp Cô Ngân.",
+      "en": "Repairs bikes for vendors near Cô Ngân’s stall."
+    },
+    {
+      "npc": "n26_di_hanh",
+      "vi": "Biết Dì Hạnh qua công việc ở chợ.",
+      "en": "Knows Dì Hạnh through market work."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Chỗ sửa xe nghỉ rồi, sáng mai mở.",
+    "en": "Repair spot closed; open tomorrow morning."
+  },
+  "lines": [
+    {
+      "id": "n27_chu_dung.d01",
+      "vi": "Chào cháu, chú vừa trải tấm lót đồ nghề.",
+      "en": "Hello. I have just laid out my tool mat.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang_som"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n27_chu_dung.d02",
+      "vi": "Sáng nay xe cháu có chỗ nào cần xem không?",
+      "en": "Is there anything on your bike you need checked this morning?",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "sang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n27_chu_dung.d03",
+      "vi": "Chiều rồi, chú kiểm lại mấy cái phanh.",
+      "en": "It is afternoon; I am checking a few brakes.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n27_chu_dung.d04",
+      "vi": "Tối xuống, chú bật đèn cho nhìn rõ ốc vít.",
+      "en": "It is getting dark. I will turn on the light to see the screws.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n27_chu_dung.d05",
+      "vi": "Đầu chợ hay đông xe, cháu dắt qua đoạn hẹp.",
+      "en": "The market entrance gets busy; walk your bike through the narrow part.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n27_chu_dung.d06",
+      "vi": "Xe có dấu hiệu lạ thì dừng chỗ an toàn rồi kiểm tra.",
+      "en": "If the bike behaves oddly, stop somewhere safe before checking it.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.5
+    },
+    {
+      "id": "n27_chu_dung.d07",
+      "vi": "Trời mưa, vạch đường và nền gạch dễ trơn.",
+      "en": "In rain, road markings and paving can be slippery.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n27_chu_dung.d08",
+      "vi": "Có xe chết máy rồi, dắt vào lề trước đã.",
+      "en": "A bike has stalled. Let us move it safely to the side first.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "xe_chet_may"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n27_chu_dung.d09",
+      "vi": "Mưa rào tới, chú kéo đồ nghề vào dưới mái.",
+      "en": "Here comes a shower. I will move the tools under cover.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n27_chu_dung.d10",
+      "vi": "Tắt máy rồi mới bắt đầu kiểm tra xe.",
+      "en": "Turn the engine off before inspecting the bike.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.4
+    },
+    {
+      "id": "n27_chu_dung.d11",
+      "vi": "Chú đặt ốc vào khay, không để lăn xuống đường.",
+      "en": "I put screws in a tray so they do not roll into the road.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n27_chu_dung.d12",
+      "vi": "Thử phanh ở chỗ an toàn trước khi nhận xe.",
+      "en": "Test the brakes in a safe place before taking the bike.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.8
+    },
+    {
+      "id": "n27_chu_dung.d13",
+      "vi": "Đồ nghề vừa dùng xong thì lau và cất lại.",
+      "en": "Clean and put away each tool after using it.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n27_chu_dung.d14",
+      "vi": "Mưa ướt tay cầm, chú lau khô trước khi thử.",
+      "en": "The rain wet the handle. I will dry it before testing.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n27_chu_dung.d15",
+      "vi": "Trú hiên đã, nền ngoài kia đang trơn.",
+      "en": "Stay under the awning; the ground outside is slippery.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n27_chu_dung.d16",
+      "vi": "Gió luồn vào tiệm, khăn lau bay mất bây giờ.",
+      "en": "The draft is coming through the shop. I should secure the cloth.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n27_chu_dung.d17",
+      "vi": "Nắng lên thì chú hong tấm lót cho khô.",
+      "en": "When the sun comes out, I dry the work mat.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n27_chu_dung.d18",
+      "vi": "Cháu vừa giao hàng? Dựng xe chắc rồi nghỉ tay.",
+      "en": "Back from deliveries? Park securely and rest your hands.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n27_chu_dung.d19",
+      "vi": "Bốc xếp xong mà mỏi vai thì đừng bê đồ nghề nặng.",
+      "en": "After loading, avoid lifting heavy tools if your shoulders ache.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "boc_xep"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n27_chu_dung.d20",
+      "vi": "Phụ bếp về nhớ rửa sạch tay trước khi cầm phanh.",
+      "en": "Wash your hands after kitchen work before handling the brakes.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n27_chu_dung.d21",
+      "vi": "Cái cờ lê này chú để riêng vì hay dùng nhất.",
+      "en": "I keep this wrench separate because I use it most.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n27_chu_dung.d22",
+      "vi": "Cô Ngân qua chợ thường hỏi thăm tiệm chú.",
+      "en": "Cô Ngân often checks in when she passes the shop.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n27_chu_dung.d23",
+      "vi": "Có tiếng kêu lạ thì nghe cho rõ trước đã.",
+      "en": "If there is a strange noise, listen carefully first.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n27_chu_dung.d24",
+      "vi": "Chú không thích vội khi chưa tìm ra chỗ hỏng.",
+      "en": "I do not like rushing before I find the problem.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n27_chu_dung.d25",
+      "vi": "Chiếc ghế thấp này vừa để ngồi kiểm bánh.",
+      "en": "This low stool is just right for checking a wheel.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n27_chu_dung.d26",
+      "vi": "Cái khay nhỏ giúp chú tìm ốc dễ hơn.",
+      "en": "The little tray makes screws easier to find.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.4
+    },
+    {
+      "id": "n27_chu_dung.d27",
+      "vi": "Dì Hạnh nhắc mọi người đừng chắn lối chợ.",
+      "en": "Dì Hạnh reminds everyone not to block the market path.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n27_chu_dung.d28",
+      "vi": "Học nghề thì hỏi thoải mái, không biết mới cần hỏi.",
+      "en": "Ask freely while learning. Questions are how we find out.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n27_chu_dung.d29",
+      "vi": "Chú cất đồ rồi, mai cháu ghé nhé.",
+      "en": "I am putting the tools away. Come by tomorrow.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.2
+    },
+    {
+      "id": "n27_chu_dung.d30",
+      "vi": "Đi chậm qua cửa chợ, chú chào cháu.",
+      "en": "Take it slowly past the market entrance. See you.",
+      "voiceRole": "m_middle",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n27_chu_dung.r01",
+        "vi": "Cháu ghé nhiều, chú nhớ tiếng xe của cháu rồi.",
+        "en": "You have visited often; I recognize your bike now.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n27_chu_dung.r02",
+        "vi": "Hôm nay cháu có muốn xem chú kiểm phanh không?",
+        "en": "Would you like to watch me check the brakes today?",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n27_chu_dung.r03",
+        "vi": "Cứ để mũ ở ghế quen, khỏi vướng tay.",
+        "en": "Put your helmet on the usual chair so your hands are free.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.4
+      }
+    ],
+    "quen": [
+      {
+        "id": "n27_chu_dung.r04",
+        "vi": "Quen rồi, chú xem giúp chỗ lỏng trên xe cho.",
+        "en": "We know each other now. I will help check that loose part.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n27_chu_dung.r05",
+        "vi": "Chú bớt cháu chút tiền công khi sửa món nhỏ.",
+        "en": "I will take a little off the labor for a small repair.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n27_chu_dung.r06",
+        "vi": "Cần mượn khăn sạch thì bảo chú lấy.",
+        "en": "Ask me if you need a clean cloth.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.3
+      }
+    ],
+    "than": [
+      {
+        "id": "n27_chu_dung.r07",
+        "vi": "Chú thích cách cháu chịu khó học từng bước.",
+        "en": "I appreciate how patiently you learn each step.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n27_chu_dung.r08",
+        "vi": "Rảnh thì hẹn chú sau ca, mình xem lại đồ nghề.",
+        "en": "Meet me after work sometime and we can look over the tools.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      },
+      {
+        "id": "n27_chu_dung.r09",
+        "vi": "Xe có chuyện lạ, cháu nhắn chú trước cũng được.",
+        "en": "If something seems wrong with the bike, message me first.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n27_chu_dung.r10",
+        "vi": "Có cháu cùng làm, chú yên tâm hơn hẳn.",
+        "en": "I feel much more at ease working alongside you.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      },
+      {
+        "id": "n27_chu_dung.r11",
+        "vi": "Chú để riêng cho cháu chiếc khăn lau đồ nghề.",
+        "en": "I have set aside a tool cloth especially for you.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n27_chu_dung.r12",
+        "vi": "Quán cháu có món lỏng, chú sang xem giúp.",
+        "en": "If something at your shop is loose, I will come take a look.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n27_chu_dung.g01",
+        "vi": "Khăn sạch đúng lúc chú cần, cảm ơn cháu.",
+        "en": "I needed a clean cloth. Thank you.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n27_chu_dung.g02",
+        "vi": "Đôi găng vừa tay quá, chú quý món này.",
+        "en": "These gloves fit nicely. I appreciate them.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n27_chu_dung.g03",
+        "vi": "Chú cảm ơn, cháu chu đáo quá.",
+        "en": "Thank you. That is very thoughtful.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 1.9
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n27_chu_dung.g04",
+        "vi": "Chú cảm ơn, món nhiều kem này chú khó dùng hết.",
+        "en": "Thank you, but I would have trouble finishing all that cream.",
+        "voiceRole": "m_middle",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 3.1
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 1923,
+    "estSec": 128,
+    "writtenBy": "G13a2"
+  }
+}

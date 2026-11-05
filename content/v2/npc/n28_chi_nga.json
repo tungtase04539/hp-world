@@ -1,0 +1,764 @@
+{
+  "format": "hp.v2.interim.npc/1",
+  "id": "n28_chi_nga",
+  "row": 28,
+  "name": {
+    "vi": "Chị Nga",
+    "en": "Nga"
+  },
+  "zone": "K3",
+  "kept": false,
+  "role": {
+    "vi": "Bán bánh mì que bằng xe đẩy",
+    "en": "Bánh mì que cart vendor"
+  },
+  "roleTag": "banh_mi_que",
+  "jobLink": "banh_mi_que",
+  "gender": "f",
+  "ageBand": "adult",
+  "voiceRole": "f_adult",
+  "accent": "hp",
+  "personality": {
+    "vi": "Chị Nga nhanh tay, vui vẻ và kỹ tính chuyện vệ sinh. Chị dạy người mới từ cách chuẩn bị đến lúc xếp bánh cho gọn.",
+    "en": "Nga is quick, cheerful, and meticulous about cleanliness. She teaches newcomers from preparation through neatly arranging the bread."
+  },
+  "bio": {
+    "vi": "Chị bán bánh mì que trên xe đẩy gần Chợ Sắt và hướng dẫn nghề cho người mới. Người nhà giúp chị giữ mấy chiếc khăn sạch; chị quen Cô Nụ qua chuyện bếp núc.",
+    "en": "Nga sells bánh mì que from a cart near Chợ Sắt and teaches the trade to beginners. Family keeps clean cloths for her; she knows Cô Nụ through cooking."
+  },
+  "hours": "15–23",
+  "schedule": [
+    {
+      "from": 0,
+      "to": 7,
+      "activity": "sleep",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 7,
+      "to": 8,
+      "activity": "meal",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 8,
+      "to": 14,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 14,
+      "to": 15,
+      "activity": "commute",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    },
+    {
+      "from": 15,
+      "to": 23,
+      "activity": "work",
+      "place": {
+        "kind": "market",
+        "zone": "K3",
+        "label": {
+          "vi": "Xe bánh mì que",
+          "en": "Bánh mì que cart"
+        },
+        "near": "Chợ Sắt"
+      },
+      "rain": "shelter"
+    },
+    {
+      "from": 23,
+      "to": 24,
+      "activity": "home",
+      "place": {
+        "kind": "home",
+        "zone": "K3",
+        "label": {
+          "vi": "Nhà riêng",
+          "en": "Home"
+        }
+      },
+      "rain": "indoors"
+    }
+  ],
+  "likes": [
+    {
+      "tag": "khan_bep",
+      "giftKind": "household",
+      "vi": "Khăn bếp sạch",
+      "en": "Clean kitchen cloth"
+    },
+    {
+      "tag": "tra_nhai",
+      "giftKind": "tea",
+      "vi": "Trà nhài",
+      "en": "Jasmine tea"
+    },
+    {
+      "tag": "cam_tuoi",
+      "giftKind": "fruit",
+      "vi": "Cam tươi",
+      "en": "Fresh oranges"
+    }
+  ],
+  "dislikes": [
+    {
+      "tag": "keo_qua_ngot",
+      "giftKind": "sweet",
+      "vi": "Kẹo quá ngọt",
+      "en": "Very sweet candy"
+    }
+  ],
+  "knows": [
+    {
+      "npc": "n09_co_nu",
+      "vi": "Quen Cô Nụ qua chuyện nấu nướng.",
+      "en": "Knows Cô Nụ through cooking."
+    },
+    {
+      "npc": "n23_co_thoa",
+      "vi": "Hay gặp Cô Thoa lúc đổi ca xe đẩy.",
+      "en": "Meets Cô Thoa as their cart shifts change."
+    }
+  ],
+  "offHoursSign": {
+    "vi": "Xe nghỉ bán, chiều lại mở.",
+    "en": "Cart closed; open again this afternoon."
+  },
+  "lines": [
+    {
+      "id": "n28_chi_nga.d01",
+      "vi": "Chiều rồi, em ghé đúng lúc chị bày khay bánh.",
+      "en": "It is afternoon; you arrived as I set out the bread.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n28_chi_nga.d02",
+      "vi": "Chào em, xe chị vừa bật đèn đây.",
+      "en": "Hello! I have just turned on the cart light.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "toi"
+      },
+      "nl_intentional": [],
+      "estSec": 2.1
+    },
+    {
+      "id": "n28_chi_nga.d03",
+      "vi": "Muộn rồi mà em còn qua chợ à?",
+      "en": "You are passing the market rather late!",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "dem"
+      },
+      "nl_intentional": [],
+      "estSec": 1.9
+    },
+    {
+      "id": "n28_chi_nga.d04",
+      "vi": "Em muốn đứng phía trong cho khỏi vướng xe không?",
+      "en": "Would you like to stand inside, away from passing bikes?",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "greet",
+        "period": "chieu"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n28_chi_nga.d05",
+      "vi": "Giờ tan tầm, lối gần chợ đông xe hơn mọi khi.",
+      "en": "The road by the market gets busier at rush hour.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n28_chi_nga.d06",
+      "vi": "Muốn học làm bánh mì que, cứ ghé khi chị bớt khách.",
+      "en": "If you want to learn bánh mì que, come when the cart is quieter.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n28_chi_nga.d07",
+      "vi": "Lúc trời mưa, mép hiên cạnh chợ dễ bị nước hắt.",
+      "en": "Rain often reaches the outer edge of the market awning.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "tip"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n28_chi_nga.d08",
+      "vi": "Đường đang kẹt, chị nhường lối cho mọi người đi.",
+      "en": "Traffic is backed up. I will leave room for people to pass.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "ket_xe"
+      },
+      "nl_intentional": [],
+      "estSec": 3.2
+    },
+    {
+      "id": "n28_chi_nga.d09",
+      "vi": "Mưa rào xuống, chị kéo xe vào chỗ có mái.",
+      "en": "A shower is starting. I will move the cart under cover.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "event",
+        "event": "mua_rao"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n28_chi_nga.d10",
+      "vi": "Tay sạch rồi mới xếp bánh vào khay.",
+      "en": "I wash my hands before arranging the bread on the tray.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.3
+    },
+    {
+      "id": "n28_chi_nga.d11",
+      "vi": "Bánh nóng thì dùng kẹp, đừng cầm vội.",
+      "en": "Use tongs for the hot bread; do not pick it up by hand.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n28_chi_nga.d12",
+      "vi": "Chị đậy nhân gọn để tránh bụi đường.",
+      "en": "I keep the filling covered to protect it from street dust.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.4
+    },
+    {
+      "id": "n28_chi_nga.d13",
+      "vi": "Trước khi dọn xe, chị lau mặt bàn cho sạch.",
+      "en": "Before packing up, I wipe the work surface clean.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "work"
+      },
+      "nl_intentional": [],
+      "estSec": 2.9
+    },
+    {
+      "id": "n28_chi_nga.d14",
+      "vi": "Mưa lùa vào bạt, chị dịch khay bánh vào trong.",
+      "en": "Rain is blowing under the cover. I will move the tray farther in.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n28_chi_nga.d15",
+      "vi": "Áo mưa để ở góc khô nhé, kẻo nhỏ nước vào bánh.",
+      "en": "Leave your raincoat in the dry corner so it does not drip on the bread.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "mua"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n28_chi_nga.d16",
+      "vi": "Gió thổi giấy gói bay, chị chặn khay lại.",
+      "en": "The wind is lifting the wrapping paper. I will weigh down the tray.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "gio"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n28_chi_nga.d17",
+      "vi": "Nắng chiều xiên vào xe, chị kéo bạt che khay.",
+      "en": "The afternoon sun reaches the cart. I will shade the tray.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "weather",
+        "weather": "nang"
+      },
+      "nl_intentional": [],
+      "estSec": 3
+    },
+    {
+      "id": "n28_chi_nga.d18",
+      "vi": "Giao hàng về rồi à? Em rửa tay trước khi cầm bánh.",
+      "en": "Back from a delivery? Wash your hands before touching the bread.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "giao_hang"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n28_chi_nga.d19",
+      "vi": "Vừa bốc xếp xong thì ngồi nghỉ, chị lấy nước cho.",
+      "en": "Sit down after loading. I will get you some water.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "boc_xep"
+      },
+      "nl_intentional": [],
+      "estSec": 3.3
+    },
+    {
+      "id": "n28_chi_nga.d20",
+      "vi": "Phụ bếp quen tay rồi, em thử xếp khay cùng chị nhé.",
+      "en": "You have practiced in the kitchen. Want to arrange the tray with me?",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "after_job",
+        "after": "phu_bep"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n28_chi_nga.d21",
+      "vi": "Cô Nụ hay nhắc chị giữ góc bếp ngăn nắp.",
+      "en": "Cô Nụ often reminds me to keep my work area tidy.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n28_chi_nga.d22",
+      "vi": "Chiếc kẹp ngắn này vừa với cái khay nhỏ.",
+      "en": "These short tongs fit the little tray nicely.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n28_chi_nga.d23",
+      "vi": "Mùi bánh nóng khiến chị muốn nghỉ tay ăn một chiếc.",
+      "en": "The smell of warm bread makes me want to stop for a bite.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.4
+    },
+    {
+      "id": "n28_chi_nga.d24",
+      "vi": "Cô Thoa vừa thu xe, chị mới bắt đầu ca.",
+      "en": "Cô Thoa is packing up just as my shift begins.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    },
+    {
+      "id": "n28_chi_nga.d25",
+      "vi": "Giấy gói chị xếp thành chồng để lấy cho nhanh.",
+      "en": "I stack the wrapping paper so it is easy to reach.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 3.1
+    },
+    {
+      "id": "n28_chi_nga.d26",
+      "vi": "Em thích bánh giòn hơn thì nói chị biết.",
+      "en": "Let me know if you prefer your bread crispier.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n28_chi_nga.d27",
+      "vi": "Đèn trên xe sáng vừa đủ nhìn mặt bàn.",
+      "en": "The cart light is just bright enough for the worktop.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n28_chi_nga.d28",
+      "vi": "Cuối ca chị kiểm lại thùng đựng đồ sạch.",
+      "en": "At the end of the shift, I check the clean storage box.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "smalltalk"
+      },
+      "nl_intentional": [],
+      "estSec": 2.7
+    },
+    {
+      "id": "n28_chi_nga.d29",
+      "vi": "Chị thu khay đây, em về cẩn thận nhé.",
+      "en": "I am putting the trays away. Take care on your way.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.5
+    },
+    {
+      "id": "n28_chi_nga.d30",
+      "vi": "Mai chiều ghé lại, chị chỉ em gói bánh.",
+      "en": "Come back tomorrow afternoon and I will show you how to wrap the bread.",
+      "voiceRole": "f_adult",
+      "emotion": "warm",
+      "ctx": {
+        "kind": "bye"
+      },
+      "nl_intentional": [],
+      "estSec": 2.6
+    }
+  ],
+  "relLines": {
+    "biet_mat": [
+      {
+        "id": "n28_chi_nga.r01",
+        "vi": "Gặp mấy lần, chị nhớ em hay ghé xe vào chiều.",
+        "en": "We have met a few times; you often visit the cart in the afternoon.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      },
+      {
+        "id": "n28_chi_nga.r02",
+        "vi": "Em vẫn thích đứng bên trong mái hiên chứ?",
+        "en": "Do you still like standing under the awning?",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n28_chi_nga.r03",
+        "vi": "Hôm nay em muốn xem chị chuẩn bị bánh không?",
+        "en": "Would you like to watch me prepare the bread today?",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "biet_mat"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ],
+    "quen": [
+      {
+        "id": "n28_chi_nga.r04",
+        "vi": "Quen rồi, chị bớt em chút tiền bánh.",
+        "en": "We know each other now; I will take a little off your bread.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.4
+      },
+      {
+        "id": "n28_chi_nga.r05",
+        "vi": "Cần giấy gói sạch thì chị lấy thêm cho.",
+        "en": "If you need clean wrapping paper, I will get some.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 2.6
+      },
+      {
+        "id": "n28_chi_nga.r06",
+        "vi": "Em nhờ chị trông chiếc túi một lát cũng được.",
+        "en": "You can ask me to watch your bag for a moment.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "quen"
+        },
+        "nl_intentional": [],
+        "estSec": 3
+      }
+    ],
+    "than": [
+      {
+        "id": "n28_chi_nga.r07",
+        "vi": "Chị vui vì mình có thể kể nhau nghe chuyện trong ngày.",
+        "en": "I am glad we can share stories about our day.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.6
+      },
+      {
+        "id": "n28_chi_nga.r08",
+        "vi": "Tan ca mình hẹn nhau ngồi nghỉ bên hồ nhé.",
+        "en": "Let us meet by the lake after work for a rest.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 2.8
+      },
+      {
+        "id": "n28_chi_nga.r09",
+        "vi": "Em nhắn trước nếu muốn học thêm cách chuẩn bị bánh.",
+        "en": "Message me beforehand if you want another baking lesson.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "than"
+        },
+        "nl_intentional": [],
+        "estSec": 3.4
+      }
+    ],
+    "tri_ky": [
+      {
+        "id": "n28_chi_nga.r10",
+        "vi": "Có em phụ, góc xe này ấm cúng hơn nhiều.",
+        "en": "With you helping, this little cart feels much warmer.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      },
+      {
+        "id": "n28_chi_nga.r11",
+        "vi": "Chị dành em chiếc bánh làm theo vị em thích.",
+        "en": "I will make you a special bread just the way you like it.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      },
+      {
+        "id": "n28_chi_nga.r12",
+        "vi": "Quán em cần sắp khay, chị sang giúp một tay.",
+        "en": "If your shop needs trays arranged, I will lend a hand.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "rel",
+          "rel": "tri_ky"
+        },
+        "nl_intentional": [],
+        "estSec": 2.9
+      }
+    ]
+  },
+  "giftLines": {
+    "liked": [
+      {
+        "id": "n28_chi_nga.g01",
+        "vi": "Khăn sạch đúng thứ chị cần, cảm ơn em.",
+        "en": "A clean cloth is just what I needed. Thank you.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      },
+      {
+        "id": "n28_chi_nga.g02",
+        "vi": "Trà thơm quá, chị để dành uống lúc nghỉ.",
+        "en": "The tea smells lovely. I will save it for my break.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.7
+      }
+    ],
+    "neutral": [
+      {
+        "id": "n28_chi_nga.g03",
+        "vi": "Chị cảm ơn, em đã nghĩ tới chị.",
+        "en": "Thank you for thinking of me.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.1
+      }
+    ],
+    "disliked": [
+      {
+        "id": "n28_chi_nga.g04",
+        "vi": "Cảm ơn em, chị ăn ngọt không giỏi lắm.",
+        "en": "Thank you, but I do not have much of a sweet tooth.",
+        "voiceRole": "f_adult",
+        "emotion": "warm",
+        "ctx": {
+          "kind": "gift"
+        },
+        "nl_intentional": [],
+        "estSec": 2.5
+      }
+    ]
+  },
+  "meta": {
+    "lineCount": 46,
+    "viChars": 1947,
+    "estSec": 129.8,
+    "writtenBy": "G13a2"
+  }
+}
