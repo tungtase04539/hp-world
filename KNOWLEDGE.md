@@ -11027,6 +11027,7 @@ CITYX dùng lưới 450 m; cờ URL `cityx=1` mới bật. `js/cityx_policy.js` 
 ## G13a3 (2026-11-05)
 
 - Hồ sơ NPC dùng định dạng tạm `hp.v2.interim.npc/1`; schema ở `content/v2/npc/_schema.json`, kiểm thử ở `tests/v2/content_npc.test.mjs`. Bộ G0 sẽ chuyển đổi, không coi đây là hợp đồng cuối.
-- Hiện có 15/20 hồ sơ G13a3, mỗi hồ sơ 30 câu ngày, 12 câu quan hệ, 4 câu quà: 690 câu. Xuất giọng `content/v2/npc/_voice_G13a3.json` tạo từ toàn bộ câu trong hồ sơ bằng script ngoài repo; phải xuất lại sau mỗi thay đổi nội dung.
+- Hiện có 20/20 hồ sơ G13a3, mỗi hồ sơ 30 câu ngày, 12 câu quan hệ, 4 câu quà: 920 câu. Xuất giọng `content/v2/npc/_voice_G13a3.json` tạo từ toàn bộ câu trong hồ sơ bằng script ngoài repo; phải xuất lại sau mỗi thay đổi nội dung.
 - Giữ ID NPC và giờ/khu/giọng đúng bảng chung; ID câu dùng `<npc_id>.dNN`, `.rNN`, `.gNN`. Mỗi câu có VI/EN, voiceRole, emotion, ctx, nl_intentional và estSec; không có speaker trong hồ sơ.
 - Thời lượng câu: `Math.max(1, Math.round([...vi].length / 15 * 10) / 10)`; metadata cộng số ký tự Unicode và thời lượng đã làm tròn. Không thêm tiền/XP hay tên thương hiệu vào lời.
+- Các ca n47, n48, n60 chỉ giao hai `period` khi làm việc; giữ đúng giờ cố định và đánh dấu câu buổi thứ ba ở nhà bằng `ctx.place: home`, không giả tạo giờ làm. Bộ chuyển đổi phải xử lý thời điểm và địa điểm ngoài ca.
