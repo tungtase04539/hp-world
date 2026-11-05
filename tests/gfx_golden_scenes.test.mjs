@@ -8,7 +8,8 @@ const json=await loadScenes(), footprints=decodeRB(RB_B64), ctx={LM,roads:ROADS_
 test('golden scenes: owner conditions and dates are exact',()=>{
   assert.equal(json.schema,'hp-golden-scenes/1');assert.deepEqual(json.scenes.map(s=>s.id),['C1','C2','C3','C4','C5','C6','C7','C8']);
   const expected=[['17:20','clear','21:00','clear'],['12:00','clear','19:30','clear'],['07:00','cloudy','07:00','drizzle'],['05:45','fog','18:15','clear'],['20:30','showers','10:00','cloudy'],['17:40','clear','22:00','clear'],['08:30','clear','08:30','clear'],['15:30','cloudy','18:00','clear']];
-  json.scenes.forEach((s,i)=>{const {main:a,variant:b}=s.conditions;assert.deepEqual([a.hour,a.weather,b.hour,b.weather],expected[i]);assert.equal(a.date,i===6?'2026-06-10':'2026-10-04');assert.equal(b.date,i===6?'2026-12-15':'2026-10-04');});
+  // XB10a: XD6 sunset dates; XD4 seasons overrides C7 variant only (E10 scope).
+  json.scenes.forEach((s,i)=>{const {main:a,variant:b}=s.conditions;assert.deepEqual([a.hour,a.weather,b.hour,b.weather],expected[i]);assert.equal(a.date,i===6?'2026-06-10':'2026-10-04');assert.equal(b.date,i===6?'2026-12-28':[3,7].includes(i)?'2026-06-20':'2026-10-04');});
   assert.equal(json.scenes[4].conditions.variant.wetness,.6);
 });
 test('golden scenes: anchors, road distances, land, footprints and camera heights pass',()=>assert.deepEqual(validateScenes(json,ctx),[]));

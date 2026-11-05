@@ -1,0 +1,271 @@
+# XB10 QA contracts
+
+XB10a repairs QA only. Production images still use `golden.mjs` and `gallery.mjs`;
+performance still enters through `perf_gate.mjs`. No runtime file, budget, asset pin,
+camera pose or default product flag changes here. The only scene changes are
+C4/C8 variant = 2026-06-20 (XD6 sunset), C7 variant = 2026-12-28 (XD4 seasons).
+C7 main remains 2026-06-10. The existing date assertion uses only these dispatched
+date leaves and an authority comment; the host E10 ownership list must retain
+that exact test scope. Upstream camera owners retain all pose work.
+
+## Real-clock golden performance
+
+```sh
+node tools/qa/gfx/perf_gate.mjs --views golden --pairs 5 --tier 3 --profile T3 \
+  --a-root . --b-root . --flags-a gfx2=0 --flags-b gfx2=1 \
+  --viewport 1920x1080 --oled-care off --out /absolute/evidence/T3
+```
+
+The default is all 48 C1–C8 × main/variant × walk/bike/high cells. Use
+`--golden-set main-walk-high` for the 16-cell supplementary viewport run. `--limit`
+is diagnostic only. `--flags-a`/`--flags-b` default to empty and accept just one
+`gfx2` query parameter. An empty flag appends no bytes to a d13/std URL; their
+defaults and CSV schema 5 are unchanged. Remove inherited `HPW_QA_EXTRA` before
+golden runs. Other existing runner switches, including phone emulation,
+`--hide-sys` and `--compare-d13`, retain their purpose.
+
+`xb10_perf_golden.mjs` is the adapter behind that entry point. It resolves cameras
+using `resolveCamera`, LM and terrain ground height. Phone yaw/FOV overrides apply
+first. Bike eye and target remain distinct. `conditionToHook` supplies time,
+calendar date and wetness. Wetness is applied after each weather update; pin
+readbacks must match after measurement. Traffic and NPC simulation run with seed
+314159. The image hook, virtual clocks and simulation pausing are forbidden here.
+
+Hardware uses at least five ABBA groups. Each window follows at least 1.8 seconds
+of real settle and waits for at least 60 completed `rendered` events. Render and
+memory scans have real deadlines. Cooperative `bytes()` must finish with
+`pending=false` and finite `measuredAt`; initialized zeroes are not measurements.
+All shadow/post/other/total values remain in raw windows, rather than just the
+last composer pass.
+
+The software exception permits `--pairs 1`, groups AA/BB into exactly two
+sequential boots when the roots share a flag-off baseline, and labels every timing
+row `UNMEASURED-BOX`. Golden servers use ports 18270/18271 via existing
+`startServer`. Only explicit software runs may substitute missing full GLBs with
+their supplied lite twins; `assetFallback` and every missing request are retained.
+Host runs have no asset fallback. Full-profile memory after a lite substitution
+needs explicit full-residency accounting or remains `UNMEASURED`.
+
+Outputs are the unchanged `perf.csv` schema 5 and `summary.json`, plus mandatory
+`windows.json` (`hp-xb10-windows/1`). Its `records[]` contain a unique key including
+run, side, viewport and cell; run/pair/order/side; source identity; flags; expected
+pins/pose; actual pin readback, GPU/tier/profile; settle; completed-frame count;
+the raw `window` and `bytes`; texture audit; same-profile flag-off `baseline`
+program record; unmodified `evaluation`; explicit per-budget `rows`; corrected
+window and estimate sources; frame proxy; and retained errors. Baseline-only
+windows are retained and keyed too. Different source trees get separate flag-off
+baselines. No CSV omission can erase a missing memory or program row.
+
+## CPU probe
+
+```sh
+node tools/qa/gfx/xb10_probe.mjs --mode parity,counts \
+  --base /absolute/base --final . --profiles T1 --flags gfx2=1 \
+  --cells main-walk-high --limit 2 --smoke --out /absolute/evidence/probe
+```
+
+`runProbe(options)` accepts the same camel-free option names as the CLI, with
+`mode`/`profiles` either CSV strings or arrays. Modes are `parity`, `counts` and
+`combined`; one Chromium process serves the entire requested list. Contexts are
+sequential, with one boot per tree/profile/flag, teleporting between cells. The
+final T1-on counts session also serves combined checks. CPU Chromium uses the
+system paths and SwiftShader arguments from `/opt/box/game-shot.mjs`, service
+workers blocked, 320×180 DPR1 and logged MSAA disablement. This CPU footprint
+keeps the standard 16:9 projection and full view/profile matrix; it is not a
+native host render preset. No browser starts on
+module import. The output always has `parity/`, `counts/`, `combined/` and a root
+`summary.json`; per-mode results are `comparison.json`.
+
+Parity always compares all 24 `views_std.json` views at **exactly T1 and T3**, with
+`gfx2=0`, irrespective of `--profiles`, `--flags`, `--cells`, `--limit` or `--smoke`.
+It reuses the golden plan/clock/hook and existing canvas screenshot/PNG decoder.
+Actual GLSL submitted to linked WebGL programs supplies the SHA256 set, never
+`program.cacheKey`. Each comparison retains source-set and decoded RGBA hashes,
+size, settle and pixel difference. Exact RGBA equality implies deltaE 0 in this
+comparison; it is not a display colour measurement. Compressed source records
+are `*-sources.json.gz`. Base PNGs are retained only until their final comparison;
+passing pairs are removed, failure pairs remain under `parity/failures/`.
+
+Only parity uses frozen visual phases. Before a reused off session provides count
+baselines, the image hook is released, native clocks/rAF restored and stats
+restarted. Parity temporarily freezes `Timer.getDelta` and `Clock.getDelta` at
+zero; streaming time still advances through the existing golden clock. Every
+touched timer is reset on the native clock before reuse; the immutable boot
+`perfstatic` flag is never enabled. The VM regression exercises both clock APIs
+and the actual image-to-count reset. On sessions warm the matching standard-view shader history when the
+baseline came from parity. Counts and performance use real clocks throughout.
+
+Counts default to 16 main walk/high cells × T3/T2M/T1. `--cells all` selects 48;
+`--limit N` and `--smoke` affect counts only. The enabled flags default to `gfx2=1`
+and may explicitly name the combined subsystem selection. A same-profile flag-off
+completed window supplies `sample.programsBase` to the authoritative `evaluate`.
+Raw and corrected bytes and their sources stay together. The six count rows are:
+
+| Budget key | Raw source |
+| --- | --- |
+| callsTotal | `window.callsP95.total`, including every render pass |
+| callsMain | `window.callsP95.main` (not applicable to T0) |
+| trisTotal | `window.trisP95.total`, including shadow/post/other |
+| programsOverBase | `max(0, programs - programsBase)` on the same profile |
+| gfx2TexMiB | completed bytes estimate or documented allocation catalog |
+| gpuMemMiB | completed texMiB + geoMiB + rtMiB estimates |
+
+The raw count window merges completed `bytes()` fields; its earlier memory values
+remain under `memoryAudit.bytesAtWindowCutoff` alongside the unmodified final
+`bytes` record. This distinguishes a completed measurement from initial values.
+
+Unknown textures or compressed arrays require explicit catalog allocation records,
+including source and corrected totals; otherwise both affected memory rows remain
+`UNMEASURED`. Zero memory with no finite scan timestamp is never accepted. T0 keeps
+only applicable rows. Frame/CPU/GPU timing is `UNMEASURED-BOX`; frame proxy is
+separately labelled. A missing applicable count value fails even a smoke run.
+`--smoke` permits recording inherited over-budget values for **XB10a only**, retains
+their `FAIL` rows and emits `SMOKE-NOT-ACCEPTANCE`. XB10b/XB10c must use strict
+counts; no exit code can convert a smoke result into a budget PASS. Record actual
+flag/module state: pre-X0d builds do not establish combined integration.
+
+Both golden performance and the probe accept optional `--catalog <json>`
+(`runProbe({catalog})` also accepts the parsed object). This is explicit input,
+never a guessed repair. Schema `hp-xb10-allocation-catalog/1` contains `source`,
+`allocations[{uuid,kind,rawBytes,bytes,gfx2}]`, `unknownTexturesAccounted` and four
+corrected MiB totals. Kind is texture, geometry or renderTarget. Every unknown or
+compressed-array UUID must be accounted for; corrections must equal raw totals
+plus the recorded allocation differences. Full-profile lite fallback additionally
+needs `fullResidency:true`, the same `assetsSha` and nonempty allocations.
+Exact input bytes are retained as `allocation_catalog.json`, hash referenced from
+each affected record, with no replacement of a retained different catalog.
+
+Combined mode uses T1 and a 60-second real-clock mounted drive. Optional
+`--checks tests/fixtures/gfx_xb10b/probe_checks.mjs` loads a repository module
+exporting `async probeChecks({page,profile})`; it may use the existing live page.
+It must return this shape, with observed evidence for every required check:
+
+```json
+{"schema":"hp-xb10-probe-checks/1","checks":[
+  {"id":"singleLibrary","pass":true,"evidence":{"observed":"..."}},
+  {"id":"patch","pass":true,"evidence":{"observed":"..."}},
+  {"id":"exposure","pass":true,"evidence":{"observed":"..."}},
+  {"id":"solar","pass":true,"evidence":{"observed":"..."}}
+]}
+```
+
+The example is a schema illustration, never acceptance evidence. Missing,
+duplicate, failed or empty-evidence required checks reject combined mode. Without
+a module the drive can be retained, but combined checks remain unmeasured and the
+mode fails. XB10b supplies the test fixture; XB10a adds no runtime instrumentation.
+
+## Raw bundle validation
+
+`validateBundle(bundle, {root, candidate, requireComplete=false})` and
+`validateGateB(record, options)` are synchronous and return
+`{valid,complete,issues,rows}`. `valid` describes integrity, provenance and coverage;
+`complete` means all applicable technical gates have measured passing results.
+Candidate B must meet the new budget. A retains its measured legacy cap and every
+actual row; it need not meet the new limits for B. Both sides need valid identity/pins,
+sufficient samples and fully recorded applicable measurements. Null aggregate
+`evaluation.pass` logic never substitutes for individual rows.
+
+The bundle schema is `hp-xb10-bundle/1`:
+
+```text
+round: 1 | 2
+candidate: {commit, assetsSha, scenesSha256, lookSha256}
+captures: [{render: pc|phone, flags, manifest: relative/path/manifest.json}]
+performance: [{profile, method: host|emulation|software, file: relative/perf.csv}]
+files: [{path: relative/raw/file, sha256}]
+sourceIdentity: [{source: canonical/repo/path, path: relative/snapshot, sha256}]
+owner: optional original owner reference
+```
+
+`sourceIdentity` stages exact code bytes needed to verify source hashes and asset,
+scene and look pins; direct inventory paths or a `source/` prefix also work for
+canonical source snapshots. Every referenced raw file must occur in `files`, with
+its actual SHA256, including PNGs, manifests, CSV, summary, `windows.json` and source
+snapshots. Paths are relative to the **raw bundle root**. Absolute paths,
+traversal, duplicate entries, symlinks/escapes and unverified references are invalid.
+Validation only reads raw files. An existing source/asset pin is never rewritten.
+
+Each pc/phone × before/new capture must record all 48 cells: 192 PNGs for complete
+evidence. A failed capture has its own retained error entry and makes completion
+false; a missing cell is invalid integrity. Identity, flags, seed, GPU/profile,
+source hashes, conditions, readback pins, settle and same-render paired poses must
+agree. Keep errors and lite fallbacks. Software captures cannot satisfy hardware
+gates. Existing `hp-golden-run/1` manifests are consumed without rebasing paths.
+Missing native profile metadata stays unmeasured. A host may use the existing
+`afterShots` callback of `runCapture` to retain `hp-xb10-device/1` in a separate JSON file,
+then reference it with `captures[].device`. It records head/render/label, actual
+GPU/tier and `resolveProfile` profile/source from that same page; GPU/tier and
+capture identity must match the original manifest. Original manifest bytes remain
+intact. Host render viewport/DPR must match the scene presets, and decoded PNGs
+must pass the existing nonblank-image thresholds.
+
+Performance `file` normally points to schema-5 CSV; its sibling must be named
+`windows.json`. A diagnostic input may point directly to `windows.json` too.
+Raw keyed windows, baseline provenance and per-row `evaluate` values must agree
+with CSV. Actual URL flag/profile/tier/dynamics readbacks must agree with recorded
+metadata; absent readback or a profile inferred only from tier stays unmeasured.
+Complete evidence needs 48 cells and five full ABBA groups for each
+T3/T2/T2M/T1 profile. Supplementary 16-cell files do not replace the main gate.
+Missing GPU timers retain `UNMEASURED` and a separate vsync-off frame proxy with
+16.7 ms limit; that proxy never becomes GPU PASS. Desktop phone emulation is not
+a real phone. XH0/XH2 own real-device bench and soak.
+
+```sh
+node tools/qa/gfx/xb10_bundle.mjs --bundle /raw/root/bundle.json --out /validation
+node tools/qa/gfx/xb10_bundle.mjs --gate-b /raw/approval.pending.json \
+  --bundle /raw/root/bundle.json --owner /original/owner-export.json --out /validation
+```
+
+Both commands write `validation.json`. `--bundle` exits nonzero for invalid
+integrity, but valid diagnostic bundles can exit zero with `complete=false`.
+Inspect the result explicitly. `requireComplete:true` additionally rejects
+incompletion through the API. Round 2 copies the **whole original root** beneath
+`round1/` and calls validation with `root` set to that directory. Do not prefix or
+rewrite paths inside any original manifest.
+
+## Host images and owner Gate B
+
+The host uses existing `golden.mjs` for each render and flag side. Existing
+`gallery.mjs` has one before slot, so generate companion pc-before and phone-before
+pages, compare corresponding render profiles and retain every warning. Host-only
+generated HTML may label and link those pages, deduplicate only byte-identical
+derivatives and namespace verdict storage by candidate + bundle SHA + round.
+Preserve raw PNGs/manifests, enforce the combined 60 MB/250-file gallery limit,
+and include only self-made game renders. Reference images are not gallery cells
+or colour samples. No publishing or messages to others are part of this job.
+
+Owner record schema `hp-gfx-gate-b/1` has `decision:"approved"`, round,
+`ownerExportSha256`, `ownerDate`, eight distinct `scenes[{id,verdict:"duyet"}]`, the
+same candidate tuple and `bundleSha256`. The validator requires original owner
+bytes (`options.owner`: Buffer, file path or original text), exact original
+`options.bundleBytes`, the parsed `options.bundle`, and a host attestation:
+
+```text
+hostAttestation: {
+  by, receivedFromOwner: true, reviewedCandidate: <candidate tuple>,
+  bundleSha256, gallerySha256, ownerSource: <original relative filename>, attestedAt
+}
+```
+
+The host is the provenance boundary for receiving an authentic owner export and
+binding the actually reviewed gallery/candidate. Gallery exports alone contain no
+candidate digest. A structurally valid test fixture is not evidence of human
+approval. Reject stale identity, mismatched bundle hash, 7/8 decisions, templates
+or absent attestation. Only after round 2 may explicit written acceptance of all
+eight scenes replace the export; keep the original text and an exact
+`ownerAcceptance:{quote,source,sha256}` matching the attested original file.
+Owner validity and technical completion remain separate. No tests, successful
+command or unavailable timing imply owner approval.
+
+Written acceptance must state a current, unconditional approval. Negation, a
+promise to approve later or approval conditional on more changes is rejected.
+Keep the full original line around a quoted acceptance; a quote cannot remove
+its negation. Unrelated wording such as no further changes required can accompany
+an explicit approval.
+
+Only the HOST writes `docs/gfx/gate_b_approval.json`, after receiving and validating
+the actual original. XB10a creates no approval record. Host handoff still needs
+full/lite pinned assets, exact merged candidate and look identity, native viewport,
+real GPU runs with the existing GPU lock, OLED Care owner action, complete images
+and clips, diagnostics/tour, strict counts, raw bundle, paired galleries and owner
+input. Unmeasured rows stay unmeasured.
