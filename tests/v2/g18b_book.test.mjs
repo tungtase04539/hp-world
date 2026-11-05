@@ -52,8 +52,7 @@ test('locked chapters carry one sentence from every raw requirement, not just a 
     assert.equal((row.lockedSentence.match(/\.$/g) ?? []).length, 1);
   }
   const ch4 = rows.find(c => c.id === 'ch4');
-  for (const word of ['Thợ cả', 'Thợ', 'Cảng', 'Ẩm thực', 'Vận tải', 'Dịch vụ']) assert.ok(ch4.lockedSentence.includes(word));
-  assert.equal((ch4.lockedSentence.match(/ hoặc /g) ?? []).length, 6);
+  assert.equal(ch4.lockedSentence, 'Cần bậc Thợ cả ở một nghề, hoặc bậc Thợ ở hai nhóm nghề bất kỳ.');
 });
 
 test('chapters reflect active/done progress and solo pure gates, even when a claimed definition is absent from online catalog', () => {

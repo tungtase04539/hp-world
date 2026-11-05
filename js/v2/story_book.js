@@ -25,7 +25,11 @@ function requirementWords(req, lang) {
     case 'owns': return (en ? 'have ' : 'có ') + ({ room: ['phòng trọ', 'a room'], cart: ['xe đẩy', 'a cart'], stall: ['sạp chợ', 'a market stall'], front: ['mặt tiền', 'a street front'], vehicle: ['xe', 'a vehicle'] }[req.what]?.[en ? 1 : 0] ?? tr(lang, 'chỗ làm ăn', 'a venue'));
     case 'reputation': return en ? `at least ${new Intl.NumberFormat('en-US').format(req.min)} reputation points` : `đạt ${new Intl.NumberFormat('vi-VN').format(req.min)} điểm danh tiếng`;
     case 'shop_level': return en ? `a shop at level ${req.min} or above` : `cửa hàng từ cấp ${req.min}`;
-    case 'any': return req.of.map(child => requirementWords(child, lang)).join(en ? ' or ' : ' hoặc ');
+    case 'any': {
+      const pairs = req.of.filter(child => child.kind === 'rank' && child.groups?.length === 2), rest = req.of.filter(child => !pairs.includes(child));
+      const parts = pairs.length > 2 ? [...rest, { kind: 'rank_pairs', rank: pairs[0].rank }] : req.of;
+      return parts.map(child => child.kind === 'rank_pairs' ? (en ? `${word(rankWords, child.rank, lang)} rank in any two groups` : `bậc ${word(rankWords, child.rank, lang)} ở hai nhóm nghề bất kỳ`) : requirementWords(child, lang)).join(en ? ' or ' : pairs.length > 2 ? ', hoặc ' : ' hoặc ');
+    }
     default: return tr(lang, 'đáp ứng điều kiện của câu chuyện', 'meet the story requirements');
   }
 }
