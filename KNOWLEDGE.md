@@ -2212,6 +2212,12 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     chạy thành "<prio 3 số>-<tag>" ở cả VPS (.job) lẫn laptop (.sent), ghi dòng PRIO; đã đưa 19 việc chuỗi XB (001–016) + chuỗi G5 (020–023)
     lên đầu. Mọi công cụ khớp tiền tố `^\d+[a-z0-9]*-` nên tên mới hợp lệ. Không sửa boxq-vps.sh khi hộp đang chạy (khởi động lại hp-boxq giết
     cả nhóm tiến trình ⇒ mất hộp đang chạy).
+44. **Nâng sức chứa VPS2 theo số đo thật** (06/11 16:24, chủ dự án: không thuê thêm VPS, tiền apinew thoải mái): 13 hộp mà RAM thật còn 47,5/64 GB,
+    tải 8/24 lõi ⇒ ngân sách khai báo (BUDGET_MB 69632) là chỗ nghẽn, không phải máy. Drop-in `/etc/systemd/system/hp-boxq.service.d/scale.conf`:
+    BUDGET_MB=98304, CPU_MAX=96, RESERVE=6000 (cổng MemAvailable ≥ NEED_MB + RESERVE vẫn chặn khi RAM thật thiếu). hp-boxq có `KillMode=process`
+    ⇒ khởi động lại chỉ giết vòng chính, hộp đang chạy sống tiếp và tự ghi .rc (đo: 11→12 .running, 13→14 container). Laptop overflow: vps2
+    max 18 / budget 98304. VPS1 (8 lõi Xeon cũ) tải 11/8 ⇒ giữ nguyên. Hộp apinew BẮT BUỘC chạy trong Docker cách ly (bên trung gian có thể chèn
+    lệnh); đường không-Docker là làn host x20/9Router (tài khoản của chủ dự án), bị giới hạn bởi hạn mức tuần chứ không phải Docker.
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
