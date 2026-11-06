@@ -9,10 +9,44 @@ import {installShadows} from '/js/gfx/shadow/index.js';
 import {createMaterialLibrary} from '/js/gfx/materials/library.js';
 import {contactShadowGeometry,kitShadowMaterial} from '/js/models_kit.js';
 import {cascadeLayout,fitCascade,refreshPolicy} from '/js/gfx/shadow/csm.js';
+import {isDynamicCaster} from '/js/gfx/shadow/cache.js';
+import {subsystemOf} from '/js/gfx/subsys.js';
+import {budgetFor} from '/js/gfx/budget.js';
 
 const args=new URLSearchParams(location.search),smoke=args.has('smoke');
 const renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});
 renderer.setSize(512,512);renderer.setPixelRatio(1);renderer.outputColorSpace=T.LinearSRGBColorSpace;renderer.toneMapping=T.NoToneMapping;
+const casterGroups=['traffic','npc','actors','marked'],nativeRender=renderer.render;
+let submission=null;
+// Count actual renderer calls inside each proxy's draw callbacks, including
+// batch multi-draw/fallback calls. These observers belong only to this probe.
+renderer.render=function(scene,camera){
+ const current=submission;
+ if(current&&scene!==current.scene){
+  const dynamic=scene.children.some(o=>current.sources.get(o.matrixWorld));
+  if(dynamic){
+   let index=current.cameras.indexOf(camera);if(index<0){index=current.cameras.length;current.cameras.push(camera);}current.cascade=index;
+   for(const proxy of scene.children){
+    const group=current.sources.get(proxy.matrixWorld);if(!group||current.observed.has(proxy))continue;
+    current.observed.add(proxy);const before=proxy.onBeforeRender,after=proxy.onAfterRender;let calls=0;
+    proxy.onBeforeRender=function(...a){before.apply(this,a);calls=renderer.info.render.calls;};
+    proxy.onAfterRender=function(...a){
+     if(submission===current){const n=renderer.info.render.calls-calls,row=current.counts;row.total+=n;row.byGroup[group]+=n;row.byCascade[current.cascade].total+=n;row.byCascade[current.cascade].byGroup[group]+=n;}
+     after.apply(this,a);
+    };
+   }
+  }
+ }
+ return nativeRender.call(this,scene,camera);
+};
+function emptyDrawCounts(live){return {total:0,byGroup:Object.fromEntries(casterGroups.map(g=>[g,0])),byCascade:Array.from({length:live},()=>({total:0,byGroup:Object.fromEntries(casterGroups.map(g=>[g,0]))}))};}
+function update(s){
+ const observer=s.observer;
+ s.scene.traverse(o=>{if(!o.isMesh)return;if(o.castShadow&&isDynamicCaster(o,observer.marked)){const sys=subsystemOf(o);observer.sources.set(o.matrixWorld,casterGroups.includes(sys)?sys:'marked');}else observer.sources.delete(o.matrixWorld);});
+ observer.counts=emptyDrawCounts(s.api.layout.live.length);submission=observer;
+ try{s.api.update(s.frame);}finally{submission=null;}
+ s.dynamicDrawCalls=observer.counts;
+}
 renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false;document.body.append(renderer.domElement);
 const shaderErrors=[];renderer.debug.onShaderError=(gl,program,vs,fs)=>shaderErrors.push({program:gl.getProgramInfoLog(program),vertex:gl.getShaderInfoLog(vs),fragment:gl.getShaderInfoLog(fs),vertexSource:gl.getShaderSource(vs),fragmentSource:gl.getShaderSource(fs)});
 const fullCatalog=await(await fetch('/content/gfx/materials.json')).json();
@@ -46,7 +80,10 @@ async function setup(profile,legacy=false){
  const frame={camera,dt:1/60,sunDir:new T.Vector3().copy(sun.position).normalize(),softDeg:.7};
  const debugTarget=new T.WebGLRenderTarget(512,512,{minFilter:T.NearestFilter,magFilter:T.NearestFilter});
  const reader=new T.OrthographicCamera(-12,12,12,-12,.1,1000);reader.up.set(0,0,-1);
- return {scene,camera,sun,api,materials,boxes,vehicles,people,library,frame,road,wall,cars,reference,contactProgramsBefore,debugTarget,reader,
+ const sources=new WeakMap();scene.traverse(o=>{if(o.isMesh&&o.castShadow&&isDynamicCaster(o)){const sys=subsystemOf(o);sources.set(o.matrixWorld,casterGroups.includes(sys)?sys:'marked');}});
+ const observer={scene,sources,cameras:[],observed:new WeakSet(),marked:new WeakSet(),counts:null,cascade:0};
+ if(api){const mark=api.cache.markDynamic;api.cache.markDynamic=object=>{if(api.layout.live.length)observer.marked.add(object);return mark(object);};}
+ return {scene,camera,sun,api,materials,boxes,vehicles,people,library,frame,road,wall,cars,reference,contactProgramsBefore,debugTarget,reader,observer,
    moveVehicle(x,z){cars[0].x=x;cars[0].z=z;vehicles.setMatrixAt(0,new T.Matrix4().makeTranslation(x,.75,z));vehicles.instanceMatrix.needsUpdate=true;},
    dispose(){debugTarget.dispose();api?.dispose();sun.shadow.dispose();library.release(lease);library.dispose();scene.traverse(o=>o.geometry?.dispose());referenceMat.dispose();for(const m of materials)if(m!==xb3)m.dispose();renderer.renderLists.dispose();}};
 }
@@ -88,20 +125,30 @@ function seams(s){
 }
 function stability(s){
  placeReader(s,20,-8);const pixels=readGround(s),before=s.api.cache.stats(),rotation=s.camera.rotation.clone();
- for(let i=1;i<=24;i++){s.camera.rotation.y=rotation.y+Math.PI*2*i/24;s.api.update(s.frame);}
+ for(let i=1;i<=24;i++){s.camera.rotation.y=rotation.y+Math.PI*2*i/24;update(s);}
  const rotated=readGround(s),after=s.api.cache.stats(),fit=fitCascade(0,s.camera,s.frame.sunDir,s.api.layout,{}),position=s.camera.position.clone();
- s.camera.position.x+=fit.texelM*.3;s.api.update(s.frame);const shifted=readGround(s),shiftStats=s.api.cache.stats();s.camera.position.copy(position);s.camera.rotation.copy(rotation);s.camera.updateMatrixWorld();
+ s.camera.position.x+=fit.texelM*.3;update(s);const shifted=readGround(s),shiftStats=s.api.cache.stats();s.camera.position.copy(position);s.camera.rotation.copy(rotation);s.camera.updateMatrixWorld();
  const rotationDelta=delta(after,before),subTexelDelta=delta(shiftStats,after),rotationPixels=differences(pixels,rotated),subTexelPixels=differences(rotated,shifted);
  return {rotationDelta,subTexelDelta,rotationPixels,subTexelPixels,texelM:fit.texelM,pass:rotationDelta.every(r=>r.static===0)&&subTexelDelta.every(r=>r.static===0)&&rotationPixels.pass&&subTexelPixels.pass};
 }
 function dynamicCheck(s){
- const old={x:-3,z:-6},next={x:-8,z:-6};s.moveVehicle(old.x,old.z);s.api.update(s.frame);placeReader(s,20,-6);
- const a=readGround(s),before=s.api.cache.stats();s.moveVehicle(next.x,next.z);s.api.update(s.frame);const b=readGround(s),after=s.api.cache.stats();
+ const old={x:-3,z:-6},next={x:-8,z:-6};s.moveVehicle(old.x,old.z);update(s);placeReader(s,20,-6);
+ const a=readGround(s),before=s.api.cache.stats();s.moveVehicle(next.x,next.z);update(s);const b=readGround(s),after=s.api.cache.stats();
  const values={oldBefore:sample(a,s.reader,old.x,old.z),newBefore:sample(a,s.reader,next.x,next.z),oldAfter:sample(b,s.reader,old.x,old.z),newAfter:sample(b,s.reader,next.x,next.z)};
  const follows=s.api.layout.dynamicPass?values.oldBefore<32&&values.newBefore>223&&values.oldAfter>223&&values.newAfter<32:Object.values(values).every(v=>v>223);
  const contact=s.api.contact.mesh,contactFollows=!!contact&&Array.from({length:contact.count},(_,i)=>{const a=contact.instanceMatrix.array;return Math.hypot(a[i*16+12]-next.x,a[i*16+14]-next.z)<.01;}).some(Boolean);
- s.moveVehicle(old.x,old.z);s.api.update(s.frame);
+ s.moveVehicle(old.x,old.z);update(s);
  return {values,delta:delta(after,before),contactFollows,pass:follows&&contactFollows&&delta(after,before).every(r=>r.static===0)};
+}
+function casterGroupCheck(s){
+ if(!s.api.layout.dynamicPass)return {dynamicPass:false,counts:s.dynamicDrawCalls,pass:s.dynamicDrawCalls.total===0};
+ update(s);const before=s.dynamicDrawCalls,stats=s.api.cache.stats();
+ const actor=new T.Mesh(s.boxes[0].geometry,s.materials[0]),marked=new T.Mesh(s.boxes[0].geometry,s.materials[0]);
+ actor.name='group_actor';actor.userData.gfxSys='actors';marked.name='group_marked';
+ for(const [i,o]of [actor,marked].entries()){o.castShadow=true;o.scale.setScalar(.05);o.position.set(i*3,1,0);s.scene.add(o);}s.api.cache.markDynamic(marked);
+ let withCasters;try{update(s);withCasters=s.dynamicDrawCalls;}finally{actor.removeFromParent();marked.removeFromParent();update(s);}
+ const after=s.dynamicDrawCalls,n=s.api.layout.live.length,unchanged=delta(s.api.cache.stats(),stats).every(r=>r.static===0);
+ return {dynamicPass:true,before,withCasters,after,pass:unchanged&&withCasters.byGroup.actors-before.byGroup.actors===n&&withCasters.byGroup.marked-before.byGroup.marked===n&&withCasters.byCascade.every((r,i)=>r.byGroup.actors-before.byCascade[i].byGroup.actors===1&&r.byGroup.marked-before.byCascade[i].byGroup.marked===1)&&casterGroups.every(g=>after.byGroup[g]===before.byGroup[g])};
 }
 // Virtual game time, not a performance measurement. Every row is an actual
 // cache update/native shadow submission; raw per-frame counts are retained.
@@ -114,19 +161,26 @@ function pathInput(s,x,seconds,withSun){
  return angle;
 }
 function scriptedPath(s,withSun){
- const dt=.1,segments=[];let x=0,seconds=0;
- pathInput(s,0,0,withSun);s.api.cache.invalidate();s.api.update(s.frame);
+ const dt=.1,segments=[],callsTotal=budgetFor(s.api.layout.profile).callsTotal;let x=0,seconds=0;
+ pathInput(s,0,0,withSun);s.api.cache.invalidate();update(s);
  for(const segment of route){
   const before=s.api.cache.stats(),frames=[];
   for(let step=1;step<=segment.seconds/dt;step++){
    x+=segment.speed*dt;seconds+=dt;const angle=pathInput(s,x,seconds,withSun);s.frame.dt=dt;
-   const prior=s.api.cache.stats();s.api.update(s.frame);const stats=s.api.cache.stats();
-   frames.push({frame:step,seconds,x,sunStepDeg:angle,cascades:delta(stats,prior),shadowDrawCalls:stats.shadowDrawCalls});
+   const prior=s.api.cache.stats();update(s);const stats=s.api.cache.stats();
+   frames.push({frame:step,seconds,x,sunStepDeg:angle,cascades:delta(stats,prior),shadowDrawCalls:stats.shadowDrawCalls,dynamicDrawCalls:s.dynamicDrawCalls});
   }
   const after=s.api.cache.stats(),calls=frames.map(f=>f.shadowDrawCalls),cascades=delta(after,before);
-  segments.push({name:segment.name,frames:frames.length,static:cascades.map(r=>r.static),dynamic:cascades.map(r=>r.dynamic),shadowDrawCalls:{total:calls.reduce((a,b)=>a+b,0),min:Math.min(...calls),max:Math.max(...calls)},raw:frames});
+  const summary=values=>({total:values.reduce((a,b)=>a+b,0),min:Math.min(...values),max:Math.max(...values)});
+  const dynamicDrawCalls={...summary(frames.map(f=>f.dynamicDrawCalls.total)),byGroup:Object.fromEntries(casterGroups.map(g=>[g,summary(frames.map(f=>f.dynamicDrawCalls.byGroup[g]))])),byCascade:s.api.layout.live.map((_r,i)=>({total:summary(frames.map(f=>f.dynamicDrawCalls.byCascade[i].total)),byGroup:Object.fromEntries(casterGroups.map(g=>[g,summary(frames.map(f=>f.dynamicDrawCalls.byCascade[i].byGroup[g]))]))}))};
+  // callsTotal is a per-frame, whole-renderer budget. Compare per-frame
+  // shadow-only counts, never the sum of this multi-frame route to that cap.
+  // Passing this lower-bound check cannot certify the full scene budget.
+  const sorted=calls.slice().sort((a,b)=>a-b),shadowP95=sorted[Math.ceil(sorted.length*.95)-1],shadowMax=sorted.at(-1);
+  const callsBudget={callsTotal,scope:'cache shadows only; excludes main/post/contact',shadowP95,shadowMax,p95Fraction:shadowP95/callsTotal,maxFraction:shadowMax/callsTotal,framesOverBudget:calls.filter(n=>n>callsTotal).length};
+  segments.push({name:segment.name,frames:frames.length,static:cascades.map(r=>r.static),dynamic:cascades.map(r=>r.dynamic),shadowDrawCalls:summary(calls),dynamicDrawCalls,callsBudget,raw:frames});
  }
- return {withSun,dt,sunStepDeg:1.1,sunStepEveryS:10,segments,pass:segments.every(seg=>seg.dynamic.every((n,i)=>n===(s.api.layout.dynamicPass&&i<s.api.layout.live.length?seg.frames:0)))};
+ return {withSun,dt,sunStepDeg:1.1,sunStepEveryS:10,segments,pass:segments.every(seg=>seg.dynamic.every((n,i)=>n===(s.api.layout.dynamicPass&&i<s.api.layout.live.length?seg.frames:0))&&seg.raw.every(f=>f.dynamicDrawCalls.total<=f.shadowDrawCalls&&f.dynamicDrawCalls.total===Object.values(f.dynamicDrawCalls.byGroup).reduce((a,b)=>a+b,0)&&f.dynamicDrawCalls.total===f.dynamicDrawCalls.byCascade.reduce((a,b)=>a+b.total,0)))};
 }
 async function todayPaths(profile){
  const s=await setup(profile,true),mapped=renderer.shadowMap.enabled,box=profile==='T3'?110:70;
@@ -165,9 +219,9 @@ async function todayPaths(profile){
 }
 function contactOnlyCheck(s){
  if(s.api.layout.profile==='T0')return {instances:s.api.contact.stats().instances,mapBytes:s.api.cache.stats().mapBytes,referenceVisible:s.reference.visible,pass:!s.api.contact.mesh&&!s.reference.visible&&s.api.cache.stats().mapBytes===0};
- const x=-8,z=-6;s.moveVehicle(x,z);s.api.update(s.frame);const mesh=s.api.contact.mesh;
+ const x=-8,z=-6;s.moveVehicle(x,z);update(s);const mesh=s.api.contact.mesh;
  const follows=Array.from({length:mesh.count},(_,i)=>Math.hypot(mesh.instanceMatrix.array[i*16+12]-x,mesh.instanceMatrix.array[i*16+14]-z)<.01).some(Boolean);
- s.moveVehicle(-3,-6);s.api.update(s.frame);return {follows,mapBytes:s.api.cache.stats().mapBytes,instances:mesh.count,pass:follows&&s.api.cache.stats().mapBytes===0};
+ s.moveVehicle(-3,-6);update(s);return {follows,mapBytes:s.api.cache.stats().mapBytes,instances:mesh.count,pass:follows&&s.api.cache.stats().mapBytes===0};
 }
 function shadowSamplers(){
  const programs=[];let max=0;
@@ -185,17 +239,17 @@ async function run(){const profiles=[];
  for(const profile of (args.has('profile')?[args.get('profile')]:['T3','T2','T2M','T1','T0'])){
   const s=await setup(profile);let result;
   try{
-   s.api.update(s.frame);await renderer.compileAsync(s.scene,s.camera);render(s);s.api.update(s.frame);render(s);
+   update(s);await renderer.compileAsync(s.scene,s.camera);render(s);update(s);render(s);
    if(s.api.layout.samplers){placeReader(s,20,-6);readGround(s);readGround(s,s.camera);}
    const warm=programs(),warmSet=new Set(warm),before=s.api.cache.stats(),steps=[];
-   for(const [name,fn]of [['rotate',()=>{s.camera.rotation.y+=Math.PI;}],['move actor',()=>{const m=new T.Matrix4().makeTranslation(6,.75,-10);s.vehicles.setMatrixAt(0,m);s.vehicles.instanceMatrix.needsUpdate=true;}],['soft',()=>{s.frame.softDeg=2.2;}],['aerial',()=>s.api.cache.setAerial({halfSize:400})],['ground',()=>s.api.cache.setAerial(false)]]){fn();s.api.update(s.frame);render(s);steps.push({name,newPrograms:programs().filter(p=>!warmSet.has(p)).length});}
+   for(const [name,fn]of [['rotate',()=>{s.camera.rotation.y+=Math.PI;}],['move actor',()=>{const m=new T.Matrix4().makeTranslation(6,.75,-10);s.vehicles.setMatrixAt(0,m);s.vehicles.instanceMatrix.needsUpdate=true;}],['soft',()=>{s.frame.softDeg=2.2;}],['aerial',()=>s.api.cache.setAerial({halfSize:400})],['ground',()=>s.api.cache.setAerial(false)]]){fn();update(s);render(s);steps.push({name,newPrograms:programs().filter(p=>!warmSet.has(p)).length});}
    const activeSamplers=shadowSamplers(),samplers=activeSamplers.max,contactProgramsAfter=programs().filter(k=>k.includes('hp-kit-shadow')).length;
-   s.camera.position.set(0,8,15);s.camera.lookAt(0,2,-30);s.moveVehicle(-3,-6);s.frame.softDeg=.7;s.api.cache.invalidate();s.api.update(s.frame);
+   s.camera.position.set(0,8,15);s.camera.lookAt(0,2,-30);s.moveVehicle(-3,-6);s.frame.softDeg=.7;s.api.cache.invalidate();update(s);
    const checks=smoke?{}:s.api.layout.samplers?{correctness:correctness(s),seams:seams(s),stability:stability(s),dynamic:dynamicCheck(s)}:{contactOnly:contactOnlyCheck(s)};
-   if(!smoke){checks.paths={traces:[scriptedPath(s,false),scriptedPath(s,true)]};checks.paths.pass=checks.paths.traces.every(t=>t.pass);}
+   if(!smoke){checks.casterGroups=casterGroupCheck(s);checks.paths={traces:[scriptedPath(s,false),scriptedPath(s,true)]};checks.paths.pass=checks.paths.traces.every(t=>t.pass);}
    const late=programs().filter(p=>!warmSet.has(p));
    result={profile,programsAfterWarm:warm.length,steps,samplers,activeSamplers,samplerCap:s.api.layout.samplers,contactProgramsBefore:s.contactProgramsBefore,contactProgramsAfter,contactAddedPrograms:contactProgramsAfter-s.contactProgramsBefore,checks,latePrograms:late,stats:s.api.cache.stats(),before,info:s.api.info(),pass:steps.every(s=>s.newPrograms===0)&&late.length===0&&samplers<=s.api.layout.samplers&&Object.values(checks).every(c=>c.pass)&&contactProgramsAfter===s.contactProgramsBefore};
-   pathInput(s,0,0,false);s.api.cache.invalidate();s.api.update(s.frame);render(s);result.image=renderer.domElement.toDataURL('image/png');
+   pathInput(s,0,0,false);s.api.cache.invalidate();update(s);render(s);result.image=renderer.domElement.toDataURL('image/png');
   }finally{s.dispose();}
   profiles.push(result);console.log('XB4b profile '+profile+' '+JSON.stringify({pass:result.pass,checks:Object.fromEntries(Object.entries(result.checks).map(([k,v])=>[k,v.pass]))}));
  }
