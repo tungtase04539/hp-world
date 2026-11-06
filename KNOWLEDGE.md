@@ -12100,3 +12100,13 @@ STATUS: PARTIAL
 
 - Test discovery v2 so sánh với danh sách module đã giao, chỉ lấy tệp thường khớp `V2_FEATURE_FILE`, sắp thứ tự chuỗi thuần. Gói feature thêm adapter riêng, không sửa test này.
 - Kiểm riêng `explicitEmpty` so với `features: []`, giữ snapshot routes/adminRoutes/timers, probe 404 và bus rỗng sau stop. Tập trung 10/10 đạt; bản sao tạm có `zz_probe.js` thêm một route: test cũ đỏ, test mới xanh. Bằng chứng và số liệu full suite ở `docs/G0cT_REPORT.md`.
+
+## G12c (2026-11-06)
+
+- NPC80 nối hồ sơ tác giả bằng cả row và ID `npc.nNN_slug`, giữ anchor ngữ nghĩa G0/index alias và phân biệt voice_role. Record runtime chỉ giữ đường dẫn/ID dòng, không chép lines/relLines/giftLines; phần lời vẫn nằm trong nguồn G13a.
+- Phạm vi mở rộng BUILD_PLAN đã được G12c duyệt: hai tệp pure npc80/convert.js, rel.js và adapter G0c features/npc80.js. BASE có G0cT và hai adapter jobs4/shop4; không sửa test discovery hay các tệp G0.
+- Hai adapter online/solo dùng cùng reducer và lịch với `hourFloat:gameHourFloat(ms)`; graph sinh 341 điểm (120 trú mưa), 546 tuyến, paths 153776 byte, hai lần CLI cùng băm. 80/80 chuyển đổi sạch, không vá hồ sơ; 100 điểm rule-3 và 89 access leg thiếu commute được liệt kê cho D7/G15.
+- Quan hệ dùng khóa account trong DB transaction, mọi query dùng q, receipt request/completion bền, chỉ phát gain sau commit. Không nhận điểm/vị trí/giờ/phân loại quà từ client. Chưa có consume-item/NPC-attribution đáng tin: gift trả GIFT_UNAVAILABLE, không nghe purchase/street/relationship.gain để tự thưởng. I1 còn cần port HTTP NPC đã xác thực và weather snapshot chung.
+- Khởi động thật ở buildNPCs giữ references, đợi rendered + quyết định v2, pool 8/24/48/80; giữ crowd NPC4 và chia LOD/total gồm traffic walkers, không đụng NPC4/main. Hội thoại text VI/EN và danh bạ Biết mặt+/tin Thân dùng stable author IDs, không thêm audio. G18 giữ playback; 40 hồ sơ chưa có side file.
+- BASE migration220 public/game đạt; hai bảng 227 làm exhaustive-list assertion tại migration_220.test.mjs:22 lỗi mới. Không gọi kế thừa, không sửa test G0; cần owner mở rộng danh sách v2-table giữ các kiểm RLS/FK/isolation. Kết quả acceptance đầy đủ nằm ở docs/G12_REPORT.md và evidence/g12c/self_review.md.
+- Chốt lượt:32/32 test G12 đạt; hai lỗi mới migration220 public/game thuộc danh sách bảng G0, không gọi kế thừa. Browser một phiên xác nhận7/8 cảnh thế giới và hai ảnh cờ tắt; tương tác E portrait mở sai NPC yêu cầu, chưa đủ bốn cặp talk/danh bạ. Full root chưa chạy lại sau619cd02; báo cáo và self-review ghi PARTIAL, không GO.
