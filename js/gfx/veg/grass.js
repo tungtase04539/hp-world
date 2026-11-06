@@ -70,7 +70,7 @@ function bladeTexture(){const n=128,a=new Uint8Array(n*n*4);for(let y=0;y<n;y++)
  const k=(y*n+x)*4;a[k]=a[k+1]=a[k+2]=255;a[k+3]=alpha;}
  const t=new THREE.DataTexture(a,n,n);t.flipY=true;t.needsUpdate=true;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;return t;}
 function tuftGeometry(token){const g=new THREE.BufferGeometry(),p=[],uv=[],norm=[],col=[],idx=[],root=new THREE.Color(token.albedo_srgb.typ),tip=new THREE.Color(token.albedo_srgb.light);
- for(let q=0;q<2;q++){const b=p.length/3;for(const [x,y] of [[-.18,0],[.18,0],[-.18,.32],[.18,.32]]){p.push(q?0:x,y,q?x:0);uv.push((x+.18)/.36,y/.32);norm.push(0,.8,q?.6:0);col.push(...(y?tip:root).toArray());}idx.push(b,b+1,b+2,b+2,b+1,b+3);}
+ for(let q=0;q<2;q++){const b=p.length/3;for(const [x,y] of [[-.18,0],[.18,0],[-.18,.32],[.18,.32]]){p.push(q?0:x,y,q?x:0);uv.push((x+.18)/.36,y/.32);norm.push(0,1,0);col.push(...(y?tip:root).toArray());}idx.push(b,b+1,b+2,b+2,b+1,b+3);}
  // Match the lawn at the roots, interpolating to its lighter yellow-green token.
  g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(norm,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);return g;}
 export function createGrass({profile='T3',sample=()=>false,groundHeight=groundHeightNoDeck,season}={}) {
@@ -78,7 +78,10 @@ export function createGrass({profile='T3',sample=()=>false,groundHeight=groundHe
  const token=SURFACE_DATA.materials.find(m=>m.id==='ground.grass'),mat=new THREE.MeshLambertMaterial({map:bladeTexture(),vertexColors:true,side:THREE.DoubleSide,alphaTest:.4});
  const dry={value:0};const seasonUpdate=()=>{const m=season?.date().month;dry.value=m===12||m<=3?.15:0;};seasonUpdate();const off=season?.onChange(seasonUpdate);
  mat.onBeforeCompile=sh=>{sh.uniforms.uGrassDry=dry;sh.vertexShader='varying vec3 vGrassRoot;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvGrassRoot=(modelMatrix*instanceMatrix*vec4(0.0,0.0,0.0,1.0)).xyz;');
- sh.fragmentShader='varying vec3 vGrassRoot;uniform float uGrassDry;\n'+sh.fragmentShader.replace('#include <alphatest_fragment>',`#include <alphatest_fragment>
+ // Crossed cards represent a tuft volume: both faces receive the same upward
+ // lighting. Undo DoubleSide's fragment flip of the authored up normal.
+ sh.fragmentShader='varying vec3 vGrassRoot;uniform float uGrassDry;\n'+sh.fragmentShader.replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
+ normal *= faceDirection; nonPerturbedNormal = normal;`).replace('#include <alphatest_fragment>',`#include <alphatest_fragment>
  float d=distance(vGrassRoot.xz,cameraPosition.xz);float rank=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))));
  if(rank>1.0-smoothstep(${(cfg.radius-cfg.fade).toFixed(1)},${cfg.radius.toFixed(1)},d))discard;
  float tuftRank=fract(sin(dot(vGrassRoot.xz,vec2(12.9898,78.233)))*43758.5453);

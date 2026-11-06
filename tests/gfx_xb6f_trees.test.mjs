@@ -3,6 +3,29 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { createSeason } from '../js/gfx/veg/season.js';
 import { createTreeSeason, patchTreeMaterial } from '../js/gfx/veg/tree_season.js';
+import { VEG_DATA } from '../js/gfx/veg/veg_data.js';
+
+test('XB6FFUFU non-phuong compute matches the old formula for all 365 days', () => {
+  const season = createSeason({now: () => Date.parse('2026-06-10T05:00Z')});
+  const recs = VEG_DATA.species.filter(s => s.sp !== 2).map(s => ({sp: s.sp, x: 0, z: 0}));
+  for (const jitter of [0, .5, 1]) {
+    const state = createTreeSeason({THREE, recs, season, hash: () => jitter});
+    try {
+      for (let day = 0; day < 365; day++) {
+        const date = new Date(Date.UTC(2026, 0, day + 1));
+        season.setPreview(`${date.getUTCMonth() + 1}-${date.getUTCDate()}`); state.flush();
+        recs.forEach((r, i) => {
+          const c = season.channels(r.sp, jitter);
+          // The pre-phuong formula, independent of compute's implementation.
+          const old = new Float32Array([c.foliage, c.flush,
+            Math.max(0, Math.min(c.turn, 1 - c.flush - c.red)), c.red]);
+          assert.deepEqual(state.values.slice(i * 4, i * 4 + 4), old,
+            `species ${r.sp}, day ${day + 1}, jitter ${jitter}`);
+        });
+      }
+    } finally { state.dispose(); }
+  }
+});
 
 test('XB6F phuong canopy is red-dominant on 10 June, not 12 January', () => {
   const season = createSeason({now: () => Date.parse('2026-06-10T05:00Z')});

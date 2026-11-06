@@ -1,12 +1,20 @@
 {
  "_source": "XD6 2026-11-05",
  "xb6fT3Asphalt": {
-  "note": "Owner-requested XB6FFU night wet-look adjustment; T3 asphalt only. Original XD6 class rows remain unchanged.",
+  "note": "XB6FFUFU: visible night pools and a puddle-only Phong coat/reflection boost; T3 asphalt only. Original XD6 class rows remain unchanged.",
   "wetAlbedoMul": 0.88,
-  "wetSpecular": 0.08,
-  "puddleAlbedo": 0.008,
-  "puddleContrast": 0.9,
-  "puddleMaskEdges": [0.46, 0.7]
+  "wetSpecular": 0.13,
+  "puddleAlbedo": 0.03,
+  "puddleContrast": 1.0,
+  "puddleMaskEdges": [0.4, 0.62],
+  "puddleScale": 5.0,
+  "lowPointSpread": 1.6,
+  "lowPointFloor": 0.2,
+  "puddleClearcoat": 0.32,
+  "skyReflection": 0.82,
+  "skyGain": 1.35,
+  "nightSkyReflection": [0.045, 0.06, 0.085],
+  "lampReflection": 0.44
  },
  "wet": {
   "model": "albedo_lin *= mix(1, albedoWetMul, w * wSurf); sat *= mix(1, satWetMul, w*wSurf); rough = mix(rough, roughWet, w * wSurf); wSurf = exposure (sky visibility from AO/overhang; vertical faces x0.55, windward x1.0 leeward x0.35; under awnings/balconies/trees x0.1-0.3); dry rate per class = base 90 s real (weather.js wetAt) x dryTimeMul",
