@@ -13,6 +13,8 @@ test('G16a generator: all182 exact outputs reproducible from committed source fi
 });
 test('G16a purity and flag off: frozen exports, parsed-only data and unchanged existing import graph',async()=>{
  const names=['catalog','missions','legacy','rewards','api','places'];for(const name of names){const src=fs.readFileSync(new URL(`js/shared/v2/so16/${name}.js`,root),'utf8');assert.doesNotMatch(src,/\b(?:fetch|localStorage|sessionStorage|document|window)\b|node:|Date\s*\.|Math\s*\.\s*random|readFile/);const mod=await import(new URL(`js/shared/v2/so16/${name}.js`,root));for(const v of Object.values(mod))assert.ok(Object.isFrozen(v));}
- const tracked=execFileSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(p=>p.endsWith('.js')&&!p.startsWith('js/shared/v2/so16/'));
+ const walk=(d,o=[])=>{for(const e of fs.readdirSync(new URL(d,root),{withFileTypes:true})){if(e.name==='node_modules'||e.name==='.git')continue;const q=d+e.name;e.isDirectory()?walk(q+'/',o):o.push(q);}return o;};
+ let all;try{all=execFileSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8',stdio:['ignore','pipe','ignore']}).split('\0');}catch{all=walk('./');}
+ const tracked=all.filter(p=>p.endsWith('.js')&&!p.startsWith('js/shared/v2/so16/'));
  for(const p of tracked){const src=fs.readFileSync(new URL(p,root),'utf8');assert.doesNotMatch(src,/(?:from\s*|import\s*\()\s*['"][^'"]*(?:so16\/|d2-icons\.svg)/,p);}
 });
