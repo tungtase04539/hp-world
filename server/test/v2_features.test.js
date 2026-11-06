@@ -9,6 +9,7 @@ import {nullLogger} from '../src/log.js';
 import * as v2registry from '../src/game/v2/registry.js';
 import {v2bus} from '../src/game/v2/bus.js';
 import * as jobs4 from '../src/game/v2/features/jobs4.js';
+import * as shop4 from '../src/game/v2/features/shop4.js';
 
 async function temporaryProbe(run) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-g0c-server-'));
@@ -105,7 +106,7 @@ test('G0c flag on installs probe route and one timer, then cancels it before rel
 });
 
 test('G0c discovery matches the explicit shipped feature list in the full enabled server', async t => {
-  const shipped = [['jobs4', jobs4]];
+  const shipped = [['jobs4', jobs4], ['shop4', shop4]];
   const files = fs.readdirSync(new URL('../src/game/v2/features/', import.meta.url), {withFileTypes: true})
     .filter(entry => entry.isFile() && v2registry.V2_FEATURE_FILE.test(entry.name)).map(entry => entry.name).sort();
   assert.deepEqual(files, shipped.map(([name]) => `${name}.js`));
