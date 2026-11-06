@@ -5,6 +5,7 @@ import {createDb} from '../src/db/db.js';
 import {migrate} from '../src/db/migrate.js';
 import {createFleet,loadFleetTables} from '../src/game/fleet.js';
 import {createShop4,loadShop4Tables} from '../src/game/shop4.js';
+import {createPassive} from '../src/game/passive.js';
 import {createI1EconomyPorts} from '../src/game/v2/integration/economy.js';
 import {createServices} from '../src/app.js';
 import {createServices as createPlayerServices} from '../src/game/services.js';
@@ -151,4 +152,18 @@ test('I1a fleet rental uses real G11 quote, lease, passive cap and transactional
  const next=await svc.start(other,{...input,requestId:'rental_cap_next'}),capped=await svc.complete(other,{orderId:next.id});
  assert.equal(capped.intoTill,1);assert.equal(capped.sellerGets,1);const cappedState=await f.db.tx(q=>p.load(q,seller));assert.equal(cappedState.room,0);assert.equal(cappedState.till.total,cappedState.cap);
  assert.deepEqual(await svc.complete(other,{orderId:next.id}),{...capped,replay:true});
+});
+test('I1a snapshot cap equals the registered shop4/fleet callback cap on a fixture with shops and vehicles',async t=>{
+ const f=await fixture(t),id=await owner(f),p=f.ports.passive;
+ const shop=createShop4({db:f.db,passive:p,now:f.now}),fleet=createFleet({db:f.db,passive:p,now:f.now});
+ for(const body of [{action:'licence'},{action:'buy',kind:'car'},{action:'assign',vehicleId:'vehicle.1',slot:1},{action:'driver_hire',vehicleId:'vehicle.1'}])await fleet.transact(id,{...body,requestId:'parity_'+body.action});
+ // Reference passive: no readSnapshot, so every cap comes from the registered callbacks.
+ const tables=Object.fromEntries(['economy','shops','fleet','jobs','houses'].map(name=>[name,JSON.parse(fs.readFileSync(new URL(`../../content/v2/${name}.json`,import.meta.url),'utf8'))]));
+ const ref=createPassive({tables,now:f.now});
+ createShop4({db:f.db,passive:ref,now:f.now});ref.registerCapSource('fleet',f.ports.capSources[0]);
+ for(const at of [f.now(),f.now()+6*3600000]){
+  f.setNow(at);
+  const [a,b]=await f.db.tx(async q=>[await p.load(q,id),await ref.load(q,id)]);
+  assert.ok(a.cap>0);assert.equal(a.cap,b.cap);
+ }
 });
