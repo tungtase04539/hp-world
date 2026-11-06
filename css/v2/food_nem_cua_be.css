@@ -7,3 +7,9 @@
   content:attr(data-food-instruction); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
 .food-nem-cua-be .food-work:focus-visible { outline-offset:-4px; }
+.food-nem-cua-be .food-gauge-word { min-width:0; overflow-wrap:anywhere; }
+.food-nem-cua-be .food-gauge-track::after { left:clamp(0px,calc(var(--food-target,.5)*100%),calc(100% - 3px)); }
+.food-nem-cua-be[data-layout="port"] .food-gauges { overflow:visible; }
+.food-nem-cua-be[data-layout="port"] .food-gauge { grid-template-rows:28px 6px; }
+.food-nem-cua-be[data-layout="port"] .food-gauge-word { white-space:normal; line-height:13px; }
+.food-nem-cua-be[data-layout="port"] .food-gauge-track { height:6px; }

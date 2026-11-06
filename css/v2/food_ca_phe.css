@@ -7,3 +7,34 @@
   content:attr(data-food-instruction); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
 .food-ca-phe .food-work:focus-visible { outline-offset:-4px; }
+.food-ca-phe .food-gauges { gap:4px; padding:6px; overflow:visible; }
+.food-ca-phe .food-stage-strip { gap:2px; flex-shrink:0; }
+.food-ca-phe .food-stage { box-sizing:border-box; padding:1px; min-height:18px; }
+.food-ca-phe .food-stage-word { font-size:11px; line-height:14px; }
+.food-ca-phe .food-phin { box-sizing:border-box; flex-shrink:0; width:20px; height:12px; }
+.food-ca-phe .food-phin[data-stage="giot"]::after { top:calc(100% - 3px); height:3px; }
+.food-ca-phe .food-gauge { flex:0 0 auto; grid-template-columns:12px minmax(0,1fr); gap:2px; }
+.food-ca-phe .food-gauge-word { min-width:0; font-size:11px; line-height:14px; white-space:normal; overflow-wrap:anywhere; }
+.food-ca-phe .food-gauge > .food-shape { width:12px; height:12px; }
+.food-ca-phe .food-gauge-icons { display:none; }
+.food-ca-phe .food-gauge-track::after { left:clamp(0px,calc(var(--food-target,.5)*100%),calc(100% - 3px)); }
+.food-ca-phe[data-layout="port"] .food-gauges { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:16px 30px; gap:0 4px; padding:2px 6px; }
+.food-ca-phe[data-layout="port"] .food-stage-strip { grid-column:1 / -1; height:auto; min-width:0; }
+.food-ca-phe[data-layout="port"] .food-stage { min-height:0; padding:0; flex-direction:row; gap:2px; }
+.food-ca-phe[data-layout="port"] .food-stage .food-shape { display:none; }
+.food-ca-phe[data-layout="port"] .food-phin { display:none; }
+.food-ca-phe[data-layout="port"] .food-stage-strip[data-stage-kind="phin"] .food-stage-word { margin-top:0; font-size:10px; line-height:12px; }
+.food-ca-phe[data-layout="port"] .food-gauge { grid-template-rows:24px 4px; }
+.food-ca-phe[data-layout="port"] .food-gauge-word { font-size:10px; line-height:12px; white-space:normal; }
+.food-ca-phe[data-layout="port"] .food-gauge-track { height:4px; }
+.food-ca-phe[data-layout="land"] .food-gauges { padding:5px; }
+.food-ca-phe[data-layout="land"] .food-stage-strip { gap:0; }
+.food-ca-phe[data-layout="land"] .food-stage { min-height:14px; padding:0; }
+.food-ca-phe[data-layout="land"] .food-stage-word { font-size:10px; line-height:12px; }
+.food-ca-phe[data-layout="land"] .food-phin { width:18px; height:10px; }
+.food-ca-phe[data-layout="land"] .food-stage .food-shape { width:10px; height:10px; }
+.food-ca-phe[data-layout="land"] .food-gauge { grid-template-rows:24px 4px; }
+.food-ca-phe[data-layout="land"] .food-gauge-word { font-size:10px; line-height:12px; }
+.food-ca-phe[data-layout="land"] .food-gauge-track { height:4px; }
+.food-ca-phe[data-layout="port"] .food-gauge-track::after,
+.food-ca-phe[data-layout="land"] .food-gauge-track::after { height:6px; top:-1px; }

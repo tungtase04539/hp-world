@@ -18,9 +18,8 @@ function buildCoffee(h){
   const waveLength=(l.minDurationS*1000+l.cueLeadMs)/waves;
   const prepLength=l.tampDurationMs+l.pourDurationMs+l.cueLeadMs;
   const finishingLength=l.cueLeadMs*3+l.foamDurationMs;
-  const desiredDrip=Math.max(interval[1]*l.phinStages.length,waveLength-(phins*prepLength+midpoint([bloomTol.perfect.min,bloomTol.perfect.max])+l.secondDurationMs+finishingLength));
+  const desiredDrip=Math.max(interval[1]*l.phinStages.length,waveLength-(phins*prepLength+midpoint([bloomTol.perfect.min,bloomTol.perfect.max])+l.secondDurationMs+phins*finishingLength));
   const dropCount=Math.ceil(desiredDrip/l.dripTargetMs);l.dripDurationMs=dropCount*l.dripTargetMs;
-  const phases=[];
   for(let wave=0;wave<waves;wave++)for(let phin=0;phin<phins;phin++){
     const foodId=selected[(wave*phins+phin)%selected.length];
     const variant=foodId==='ca_phe'?(random()<.5?'den_da':'nau'):foodId;
@@ -46,11 +45,39 @@ function buildCoffee(h){
     if(foodId==='ca_phe_muoi')add('pha','foam','hold','duration',{durationMs:l.foamDurationMs,measureTol:l.ratioTol,cueTol:job.beats.find(b=>b.id==='foam').tol});
     add('dua','ice','tap','enum',{target:true,valueSchema:{type:'boolean'}});
     add('dua','serve','tap','none');
-    phases.push(now);
   }
-  // Extraction is a real passive sub-loop. Extend its drop count, rather than
-  // introducing an idle/end event, so the final collected cup reaches the floor.
-  const end=Math.max(...phases),extra=Math.max(0,Math.ceil((l.minDurationS*1000+l.cueLeadMs-end)/l.dripTargetMs))*l.dripTargetMs;
-  if(extra){l.dripDurationMs+=extra;for(const order of task.orders){let after=false;for(const op of task.params.operations.filter(o=>o.orderId===order.id)){if(op.kind==='collect'){after=true;op.dropCount+=extra/l.dripTargetMs;}if(after){op.targetAtMs+=extra;if(op.startAtMs!==undefined)op.startAtMs+=extra;}}}}
+
+  // Reserve one input lane for every tap and entire hold. Only an order's own
+  // successors inherit its delay: bloom and extraction remain passive, so
+  // another phin can use the lane while they run.
+  const queues=task.orders.map(order=>({index:0,delay:0,ops:task.params.operations.filter(op=>op.orderId===order.id)}));
+  const ready=q=>(q.ops[q.index].startAtMs??q.ops[q.index].targetAtMs)+q.delay;
+  let freeAt=-Infinity;
+  while(queues.some(q=>q.index<q.ops.length)){
+    const pending=queues.filter(q=>q.index<q.ops.length).sort((a,b)=>ready(a)-ready(b));
+    const q=pending[0],op=q.ops[q.index];
+    // Finish one cup through serve before selecting another. On touch, R1
+    // cycles to phins 5/6 except while it serves a ready cup; interleaving the
+    // finishing taps could otherwise strand a cup behind that contextual key.
+    const block=op.kind==='collect'?q.ops.slice(q.index):[op];
+    const delay=Math.max(ready(q),freeAt+l.minActionGapMs)-(op.startAtMs??op.targetAtMs);
+    for(const row of block){
+      row.targetAtMs+=delay;if(row.startAtMs!==undefined)row.startAtMs+=delay;
+      // The second pour becomes visible relative to actual bloom completion.
+      if(row.visibleAtMs!==undefined)row.visibleAtMs+=q.delay;
+    }
+    q.delay=delay;q.index+=block.length;freeAt=block.at(-1).targetAtMs;
+  }
+  // Reach the duration floor with actual extraction on the last cup. Extending
+  // only its final block keeps earlier waves playable and cannot overlap a
+  // later action. There is no idle/end event or extra active hold.
+  const extraDrops=Math.max(0,Math.ceil((l.minDurationS*1000+l.cueLeadMs-freeAt)/l.dripTargetMs));
+  if(extraDrops){
+    const last=task.params.operations.reduce((a,b)=>a.targetAtMs>b.targetAtMs?a:b);
+    const finish=task.params.operations.filter(o=>o.orderId===last.orderId),from=finish.findIndex(o=>o.kind==='collect');
+    finish[from].dropCount+=extraDrops;
+    l.dripDurationMs=Math.max(l.dripDurationMs,finish[from].dropCount*l.dripTargetMs);
+    for(const op of finish.slice(from)){op.targetAtMs+=extraDrops*l.dripTargetMs;if(op.startAtMs!==undefined)op.startAtMs+=extraDrops*l.dripTargetMs;}
+  }
 }
 export const createCaPhePlugin=ruleFunction(input=>createFoodRecipePlugin('ca_phe',input,buildCoffee));
