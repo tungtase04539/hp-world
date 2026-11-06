@@ -9,8 +9,9 @@ import { createJobs4 } from '../src/game/jobs4/index.js';
 import { createV2Bus } from '../src/game/v2/bus.js';
 import { validateBusEvent } from '../../js/shared/v2/bus_events.js';
 import { realMsUntilGameHour } from '../../js/shared/v2/clock.js';
-import { loadTables } from '../../tests/v2/harness.mjs';
-import { stevedorePlugin } from '../../js/shared/v2/jobs/port/stevedore.js';
+import { loadTables, replayLog } from '../../tests/v2/harness.mjs';
+import { stevedorePlugin, scoreStevedoreRole } from '../../js/shared/v2/jobs/port/stevedore.js';
+import { shipStevedoreReplayTask, shipRolePlugin, gradeShipSignal } from '../../js/shared/v2/jobs/port/ship_shift.js';
 import { cranePlugin } from '../../js/shared/v2/jobs/port/crane.js';
 import { createRecorder } from '../../js/shared/v2/jobs/port/common.js';
 import { settle } from '../../js/shared/v2/jobs/host.js';
@@ -57,31 +58,79 @@ async function fixture(count = 2, extra = {}) {
 }
 const denied = (work, status) => assert.rejects(work, e => e.status === status);
 
-// Honest seeded signaller controls, captured through the REAL G3a recorder.
-// Only this caller polls. A second real participant leaves after online start.
-async function signalRound(f, { withdraw = true, submit = true, service = f.port } = {}) {
+function stevedoreTrace(task, raw) {
+  const recorder = createRecorder({ task });
+  for (const input of raw) assert.equal(recorder.record(input).ok, true, JSON.stringify(input));
+  const events = recorder.snapshot().events, projected = shipStevedoreReplayTask(task);
+  assert.notEqual(projected.ok, false, JSON.stringify(projected));
+  const replay = scoreStevedoreRole(events, projected), scored = replayLog(tables, shipRolePlugin(task.role), task, events);
+  assert.equal(replay.valid, true, JSON.stringify(replay));
+  assert.equal(scored.valid, true, JSON.stringify(scored));
+  const actions = replay.milestones.map((m, i) => task.role === 'chang_buoc'
+    ? { kind: 'corner', role: task.role, containerId: m.containerId, atMs: m.atMs, corner: m.sequence }
+    : { kind: 'signal', role: task.role, containerId: m.containerId, atMs: m.atMs, signal: events[i].payload.c, signalId: m.id });
+  return { events, actions, replay };
+}
+
+// The NPC crane's actual locked/lifted/placed course, rather than G3b's
+// predictive trolley/lowering cues. G3fFU grades a signal against past motion.
+function npcMotionTrack(roundTask, actions = roundTask.npcScript) {
+  return actions.filter(a => ['crane_locked','crane_lifted','crane_placed'].includes(a.kind)).map(a => {
+    const scripted = roundTask.npcScript.find(s => s.kind === a.kind && s.containerId === a.containerId);
+    const point = roundTask.craneTrack.track.find(p => p.atMs === scripted.atMs);
+    assert.ok(point, 'NPC milestone has a physical track point');
+    return { ...point, atMs: a.atMs };
+  });
+}
+function signallerTrace(task, track, observedSignals = true) {
+  return stevedoreTrace(task, task.signals.map(cue => {
+    const atMs = cue.cueAtMs + 750, observed = gradeShipSignal(track, { atMs, signal: cue.kind });
+    assert.notEqual(observed.ok, false, JSON.stringify(observed));
+    return { atMs, kind: 'tap', payload: { c: observedSignals ? observed.expected : cue.kind, id: cue.id } };
+  }));
+}
+
+// Real recorder + G3b/G0 replay for either bốc xếp role, followed by the live
+// service's actions/submit. Keep every remaining real caller present.
+async function stevedoreRound(f, { withdraw = true, submit = true, service = f.port, observedSignals = true } = {}) {
   if (withdraw) { await f.call('leave', 1); await f.call('state'); }
-  const task = f.state.task, recorder = createRecorder({ task }), startAt = f.state.deadlines.roundStartedAtMs;
-  const timeline = task.signals.map(cue=>({atMs:cue.cueAtMs+750,cue}));
-  if(!withdraw){
-    const stored=(await db.one('SELECT state FROM v2_jobs4_mixed_shift WHERE id=$1',[f.state.shiftId])).state;
-    const roundTask=JSON.parse(stored.port.taskJson).rounds[task.round-1];
-    timeline.push(...roundTask.npcScript.filter(a=>a.kind==='corner').map(a=>({atMs:a.atMs,corner:a})));
-  }
-  timeline.sort((a,b)=>a.atMs-b.atMs);
-  for (const step of timeline) {
-    const atMs = step.atMs, target = startAt + atMs;
-    while (target - f.now() > 25000) { f.advance(25000); if(!withdraw)await f.call('state',1); await f.call('state'); }
+  const task = f.state.task, startAt = f.state.deadlines.roundStartedAtMs;
+  const stored = (await db.one('SELECT state FROM v2_jobs4_mixed_shift WHERE id=$1', [f.state.shiftId])).state;
+  const canonicalTask = JSON.parse(stored.port.taskJson), roundTask = canonicalTask.rounds[task.round - 1];
+  assert.deepEqual(stored.task, canonicalTask, 'JSONB and taskJson preserve the same task data');
+  assert.deepEqual(task, roundTask.roleTasks[task.role], 'public role task preserves projected cues/corners');
+  const traces = {
+    ra_hieu: signallerTrace(roundTask.roleTasks.ra_hieu, npcMotionTrack(roundTask), observedSignals),
+    chang_buoc: stevedoreTrace(roundTask.roleTasks.chang_buoc, roundTask.npcScript.filter(a => a.kind === 'corner')
+      .map(a => ({ atMs: a.atMs, kind: 'tap', payload: { c: 'corner', id: `${a.containerId}_pin_${a.corner}` } })))
+  };
+  const callers = withdraw ? [0] : [0, 1];
+  const timeline = callers.flatMap(caller => {
+    const role = stored.members.find(m => m.accountId === f.ids[caller]).role;
+    return traces[role].actions.map(action => ({ caller, action }));
+  }).sort((a, b) => a.action.atMs - b.action.atMs);
+  for (const { caller, action } of timeline) {
+    const target = startAt + action.atMs;
+    while (target - f.now() > 25000) {
+      f.advance(25000);
+      for (const i of callers) await f.call('state', i, {}, service);
+    }
     f.advance(target - f.now());
-    if(step.corner){const {kind,role,containerId,corner}=step.corner;await f.call('action',1,{round:task.round,action:{kind,role,containerId,corner,atMs}});continue;}
-    const cue=step.cue;
-    assert.equal(recorder.record({ atMs, kind: 'tap', payload: { c: cue.kind, id: cue.id } }).ok, true);
-    await f.call('action', 0, { round: task.round, action: { kind: 'signal', role: 'ra_hieu', containerId: cue.containerId, atMs, signal: cue.kind, signalId: cue.id } }, service);
+    await f.call('action', caller, { round: task.round, action }, service);
   }
-  const events = recorder.snapshot().events;
+  // Let the physical NPC handoffs complete before either role submits. Truncating
+  // the crane course at the last signal would change its observed motion grade.
+  const end = startAt + roundTask.durationMs;
+  while (end - f.now() > 25000) {
+    f.advance(25000);
+    for (const i of callers) await f.call('state', i, {}, service);
+  }
+  f.advance(end - f.now());
+  for (const i of callers) await f.call('state', i, {}, service);
+  const events = traces[task.role].events;
   const body = { shiftId: f.state.shiftId, round: task.round, revision: f.state.revision, reqId: 'submit:' + task.round, events };
   if (submit) await service.submit(f.ids[0], body);
-  return { task, events, body, startAt };
+  return { task, events, body, startAt, roundTask, traces };
 }
 
 test('G3g fresh migration and rerun no-op', async () => {
@@ -170,10 +219,16 @@ test('G3g every port operation and injected finalizeDue leave tour_photo rows by
 test('G3g real log → per-round ledger/XP/event; one remaining real member; restart and new reqId never repay', async () => {
   const f = await fixture(); await f.setup();
   const task = await db.one("SELECT * FROM v2_jobs4_task WHERE account_id=$1 AND status='accepted'", [f.ids[0]]);
-  const played = await signalRound(f), receipt = await db.one('SELECT state FROM v2_jobs4_mixed_shift WHERE id=$1', [f.state.shiftId]);
+  const played = await stevedoreRound(f), receipt = await db.one('SELECT state FROM v2_jobs4_mixed_shift WHERE id=$1', [f.state.shiftId]);
   const round = receipt.state.port.rounds[0]; assert.equal(round.version, 1); assert.equal(round.results.length, 2);
   const result = round.results.find(r => r.accountId === f.ids[0]), withdrawn = round.results.find(r => r.accountId === f.ids[1]);
   assert.equal(result.valid, true, JSON.stringify(result)); assert.ok(result.money > 0); assert.ok(result.jobXp > 0);
+  const pairs = played.traces.ra_hieu.actions.map(action => gradeShipSignal(npcMotionTrack(played.roundTask), action));
+  assert.ok(pairs.every(pair => pair.correct));
+  assert.equal(round.evaluation.roles.ra_hieu.quality, 1.25, 'observed pair grade is used once');
+  assert.equal(result.quality, 1.25);
+  assert.ok(played.traces.ra_hieu.replay.quality < 1.25, 'predictive G3b grade must not dilute the observed grade');
+  assert.deepEqual(round.evaluation.roles.ra_hieu.flags, []);
   assert.equal(withdrawn.money, 0); assert.equal(withdrawn.jobXp, 0); assert.equal(result.groupRealPlayers, 1);
   assert.equal(f.events.length, 1); assert.equal(f.events[0].shiftId, task.task_id);
   assert.deepEqual(Object.keys(f.events[0]).sort(), ['accountId','amount','jobId','quality','shiftId','valid']);
@@ -187,33 +242,50 @@ test('G3g real log → per-round ledger/XP/event; one remaining real member; res
   await restarted.finalizeDue(f.now() + 720000);
   assert.equal((await db.one('SELECT count(*)::int n FROM wallet_ledger WHERE idempotency_key=$1', ['job4:' + task.task_id])).n, 1);
   assert.equal(f.events.length, 1);
+
+  // A valid, badly signalled round still earns the G0 minimum. Six observed
+  // misses average to a value just below .8 in IEEE-754; G2 clamps this boundary.
+  const sloppy = await fixture(2, { seedOf: () => 'g3gfu-signal-floor' }); await sloppy.setup();
+  await stevedoreRound(sloppy, { observedSignals: false });
+  const floorRound = (await db.one('SELECT state FROM v2_jobs4_mixed_shift WHERE id=$1', [sloppy.state.shiftId])).state.port.rounds[0];
+  const proof = floorRound.evaluation.roles.ra_hieu, floorResult = floorRound.results.find(r => r.accountId === sloppy.ids[0]);
+  assert.equal(proof.valid, true); assert.deepEqual(proof.flags, []);
+  assert.ok(Math.abs(proof.quality - tables.economy.quality.min) < 1e-12);
+  assert.equal(floorResult.valid, true, JSON.stringify({ proof, result: floorResult }));
+  assert.equal(floorResult.quality, tables.economy.quality.min); assert.ok(floorResult.money > 0); assert.ok(floorResult.jobXp > 0);
+  assert.equal(sloppy.events.length, 1);
 });
 
 test('G3g authority AFK and u18 limit at start/submit/finalization; u18 boosts only XP', async () => {
   const values = [];
   for (const age of ['18+','16-17']) {
-    const f = await fixture(); await db.query('UPDATE accounts SET age_band=$2 WHERE id=$1', [f.ids[0],age]);
+    const f = await fixture(2, { seedOf: () => 'g3gfu-age' }); await db.query('UPDATE accounts SET age_band=$2 WHERE id=$1', [f.ids[0],age]);
     await f.create(); await f.join(1);
     f.contexts.get(f.ids[0]).dailyLimitReached = true; await denied(f.start(), 403);
     f.contexts.get(f.ids[0]).dailyLimitReached = false; await f.start();
-    const trace = await signalRound(f, { submit: false });
+    const trace = await stevedoreRound(f, { submit: false });
     f.contexts.get(f.ids[0]).dailyLimitReached = true; await denied(f.port.submit(f.ids[0], trace.body), 403);
     f.contexts.get(f.ids[0]).dailyLimitReached = false; await f.port.submit(f.ids[0], trace.body);
     const receipt = await db.one('SELECT state FROM v2_jobs4_mixed_shift WHERE id=$1', [f.state.shiftId]);
     values.push(receipt.state.port.rounds[0].results.find(r => r.accountId === f.ids[0]));
   }
   for (const result of values) {
+    assert.equal(result.valid, true, JSON.stringify(result));
+    assert.ok(result.jobXp > 0);
     const task = await db.one('SELECT modifiers FROM v2_jobs4_task WHERE task_id=$1', [result.taskId]);
     const adult = settle(tables, { evaluation:{valid:true,quality:result.quality,verifiedMinutes:result.verifiedMinutes},rank:'hoc_viec',jobId:'boc_xep',
       groupRealPlayers:1,modifiers:task.modifiers,accountAgeMs:7*86400000,afkMs:result.afkMs,isMinor:false });
     assert.equal(result.money,adult.money);
   }
+  assert.equal(values[1].quality, values[0].quality);
+  assert.equal(values[1].verifiedMinutes, values[0].verifiedMinutes);
+  assert.equal(values[1].money, values[0].money);
   assert.ok(values[1].jobXp > values[0].jobXp);
   assert.equal(values[1].jobXp, Math.floor(jobXp(tables.economy, { minutes: values[1].verifiedMinutes, quality: values[1].quality, u18Minute: 0 })));
   const blocked = await fixture(); await db.query("UPDATE accounts SET age_band='16-17' WHERE id=$1", [blocked.ids[0]]); blocked.played.set(blocked.ids[0], 3600);
   await denied(blocked.create(), 403);
   const afk = await fixture(); await afk.setup(); afk.contexts.get(afk.ids[0]).jobIdleMs = tables.economy.afkMs;
-  await signalRound(afk); const zero = (await db.one('SELECT state FROM v2_jobs4_mixed_shift WHERE id=$1', [afk.state.shiftId])).state.port.rounds[0].results;
+  await stevedoreRound(afk); const zero = (await db.one('SELECT state FROM v2_jobs4_mixed_shift WHERE id=$1', [afk.state.shiftId])).state.port.rounds[0].results;
   assert.ok(zero.every(r => r.money === 0 && r.jobXp === 0)); assert.equal(afk.events.length, 0);
 });
 
@@ -221,7 +293,7 @@ test('G3g real replay uses jobs3 + jobs4 daily income and own G2 completed-job m
   const f = await fixture(); await f.setup();
   for (const [source, amount] of [['job_wage', 1750000],['job4_wage',1750000]]) await db.query('INSERT INTO wallet_ledger(account_id,idempotency_key,source,amount,balance,balance_version,created_at) VALUES($1,$2,$3,$4,0,1,$5)', [f.ids[0],source + f.ids[0],source,amount,new Date(f.now())]);
   await db.query("INSERT INTO v2_jobs4_task(account_id,task_id,job_id,rank,seed,task,status,expires_at,min_duration_s,finished_at,active_seconds) VALUES($1,$2,'boc_xep','hoc_viec','1','{}','done',$3,0,$3,9000)", [f.ids[0],'j4:' + randomUUID(),new Date(f.now())]);
-  await signalRound(f);
+  await stevedoreRound(f);
   const result = (await db.one('SELECT state FROM v2_jobs4_mixed_shift WHERE id=$1', [f.state.shiftId])).state.port.rounds[0].results.find(r => r.accountId === f.ids[0]);
   const task = await db.one('SELECT modifiers FROM v2_jobs4_task WHERE task_id=$1', [result.taskId]);
   const expected = settle(tables, { evaluation:{valid:true,quality:result.quality,verifiedMinutes:result.verifiedMinutes},rank:'hoc_viec',jobId:'boc_xep',
@@ -234,7 +306,7 @@ test('G3g two service instances race start/submit/finalize; transaction rollback
   const other = createPortShips(f.options), start = { shiftId: f.state.shiftId, revision: f.state.revision, reqId: 'parallel-start' };
   const replies = await Promise.all([f.port.start(f.ids[0],start),other.start(f.ids[0],start)]);
   assert.equal(replies.filter(r => r.replay).length,1); await f.call('state');
-  const trace = await signalRound(f, { submit:false });
+  const trace = await stevedoreRound(f, { submit:false });
   let writes = 0;
   const broken = { ...db,tx:fn=>db.tx(q=>fn({ ...q,query:(sql,args)=>{ if (sql.startsWith('UPDATE v2_job_xp') && ++writes === 2) throw Error('forced_second_xp_failure'); return q.query(sql,args); } })) };
   const failing = createPortShips({ ...f.options,db:broken });
@@ -256,7 +328,7 @@ test('G3g submit ordering, forged reaction/role/seed/milestone and action lead a
   await denied(f.port.action(f.ids[0],{...fields,action:{kind:'signal',role:'ra_hieu',containerId:'r1_c1',atMs:2001,signal:'nang',signalId:'forged'}}),400);
   await denied(f.port.action(f.ids[0],{...fields,seed:1}),400);
   assert.deepEqual(await snapshot(),before);
-  const trace = await signalRound(f,{submit:false}), stable = await snapshot();
+  const trace = await stevedoreRound(f,{submit:false}), stable = await snapshot();
   await denied(f.port.submit(f.ids[0],{...trace.body,events:[...trace.events].reverse()}),400);
   await denied(f.port.submit(f.ids[0],{...trace.body,events:trace.events.map((e,i)=>i?e:{...e,reactionMs:e.reactionMs+3})}),400);
   for(const value of [NaN,Infinity]) await denied(f.port.submit(f.ids[0],{...trace.body,events:trace.events.map((e,i)=>i?e:{...e,atMs:value})}),400);
@@ -324,7 +396,7 @@ test('G3g eligibility lost AFTER submit, before lazy/explicit finalization canno
     const f=await fixture(); if(mode==='u18') await db.query("UPDATE accounts SET age_band='16-17' WHERE id=$1",[f.ids[0]]);
     await f.setup();
     // Keep second real role online and nonterminal so the first submit waits.
-    const trace=await signalRound(f,{withdraw:false,submit:false});
+    const trace=await stevedoreRound(f,{withdraw:false,submit:false});
     const member=(await db.one('SELECT state FROM v2_jobs4_mixed_shift WHERE id=$1',[f.state.shiftId])).state.members.find(m=>m.accountId===f.ids[1]);
     assert.equal(member.takenOver,false);
     await f.port.submit(f.ids[0],trace.body);
@@ -415,8 +487,7 @@ test('G3g actual HTTP router enforces all eight wire shapes, auth, exact queries
 
 test('G3g duplicate/unknown devices and own mixed ranks use real G0 planner; two boc_xep entries and only truck job XP', async () => {
   // This pure planner fixture checks the storage caller's complete parameter
-  // contract. Live chang_buoc cannot produce a valid UNLOAD log on G3b V1;
-  // the separate real replay test below retains that upstream failure.
+  // contract; the separate UNLOAD service test covers both real boc_xep payouts.
   const f=await fixture(4),jobs={ra_hieu:'boc_xep',chang_buoc:'boc_xep',lai_cau:'lai_cau',xe_tai:'xe_tai'};
   for(const devices of [['a','b','c','d'],['a','a','b',null],['a',null,null,null]]){
     const members=roles.map((role,i)=>({accountId:f.ids[i],role,deviceId:devices[i],verified:true,evaluation:{valid:true,quality:i%2?1.25:.8,verifiedMinutes:6},
@@ -483,7 +554,7 @@ test('G3g full 8-minute real G5b truck replay earns ONLY xe_tai XP and never fue
 test('G3g G2 expiry races two finalizers; terminal receipt repairs expired/cancelled placeholders once', async () => {
   for(const mode of ['expired','cancelled']){
     const f=await fixture();await f.setup();
-    const trace=await signalRound(f,{submit:false});
+    const trace=await stevedoreRound(f,{submit:false});
     const reservation=await db.one("SELECT * FROM v2_jobs4_task WHERE account_id=$1 AND status='accepted'",[f.ids[0]]);
     const expire=()=>db.tx(async q=>{
       await q.one('SELECT id FROM accounts WHERE id=$1 FOR UPDATE',[f.ids[0]]);
@@ -520,7 +591,7 @@ test('G3g open rejoin, withdrawal and leader cancellation preserve immutable pri
 
 test('G3g emission rejection or async failure cannot roll back the committed round', async () => {
   let rejected=0;
-  const f=await fixture(2,{bus:{emit:async()=>{throw Error('delivery_failed');}},onEmissionError:()=>rejected++});await f.setup();await signalRound(f);
+  const f=await fixture(2,{bus:{emit:async()=>{throw Error('delivery_failed');}},onEmissionError:()=>rejected++});await f.setup();await stevedoreRound(f);
   assert.equal(rejected,1);
   assert.equal((await db.one('SELECT count(*)::int n FROM wallet_ledger WHERE account_id=$1',[f.ids[0]])).n,1);
   assert.equal((await db.one('SELECT state FROM v2_jobs4_mixed_shift WHERE id=$1',[f.state.shiftId])).state.port.rounds.length,1);
@@ -555,7 +626,7 @@ test('G3g GET progress and settlement lock accounts sorted before shift, then ta
     const trace=[];traces.push(trace);
     return fn({...q,one:(sql,args)=>{trace.push({sql,args});return q.one(sql,args);},query:(sql,args)=>{trace.push({sql,args});return q.query(sql,args);}});
   })};
-  const f=await fixture(2,{db:traced});await f.setup();await signalRound(f);
+  const f=await fixture(2,{db:traced});await f.setup();await stevedoreRound(f);
   let settlements=0;
   for(const trace of traces){
     const shift=trace.findIndex(e=>/FROM v2_jobs4_mixed_shift WHERE kind='ca_tau' AND id=\$1 FOR UPDATE/.test(e.sql));
@@ -569,23 +640,60 @@ test('G3g GET progress and settlement lock accounts sorted before shift, then ta
   assert.equal(settlements,1);
 });
 
-test('G3g real UNLOAD lashing incompatibility stays invalid and never creates a second boc_xep payout', async () => {
-  const f=await fixture();await f.create('chang_buoc');await f.join(1,'ra_hieu');await f.start();await f.call('leave',1);await f.call('state');
-  const task=f.state.task,startAt=f.state.deadlines.roundStartedAtMs,recorder=createRecorder({task});
-  const stored=(await db.one('SELECT state FROM v2_jobs4_mixed_shift WHERE id=$1',[f.state.shiftId])).state;
-  const roundTask=JSON.parse(stored.port.taskJson).rounds[0];
-  for(const {kind,role,containerId,atMs,corner}of roundTask.npcScript.filter(a=>a.kind==='corner')){
-    const target=startAt+atMs;
-    while(target-f.now()>25000){f.advance(25000);await f.call('state');}
-    f.advance(target-f.now());
-    assert.equal(recorder.record({atMs,kind:'tap',payload:{c:'corner',id:containerId+'_pin_'+corner}}).ok,true);
-    await f.call('action',0,{round:1,action:{kind,role,containerId,atMs,corner}});
+test('G3g real UNLOAD pins released before pickup pay exactly one boc_xep payout per valid member', async () => {
+  for (const withdraw of [true, false]) {
+    const f = await fixture(2, { seedOf: () => 'g3gfu-unload' });
+    await f.create('chang_buoc'); await f.join(1, 'ra_hieu'); await f.start();
+    const trace = await stevedoreRound(f, { withdraw, submit: false });
+    assert.deepEqual(trace.task.unloadPins, { version: 1, support: 'source' });
+    const projected = shipStevedoreReplayTask(trace.task);
+    assert.deepEqual(projected.corners, trace.task.corners);
+    assert.deepEqual(projected.cues, trace.task.cues);
+    assert.deepEqual(trace.task.craneTrack, trace.roundTask.craneTrack, 'physical milestones stay unchanged');
+    for (const containerId of trace.task.containerIds) {
+      const pins = trace.traces.chang_buoc.actions.filter(a => a.containerId === containerId);
+      const pickup = trace.task.craneTrack.milestones.find(m => m.containerId === containerId && m.kind === 'pickup');
+      assert.deepEqual(pins.map(a => a.corner), [1, 2, 3, 4]);
+      assert.ok(pins.every(a => a.atMs < pickup.atMs), containerId);
+    }
+    const unchanged = JSON.stringify(trace.traces), restarted = createPortShips(f.options);
+    await restarted.submit(f.ids[0], trace.body);
+    let secondBody;
+    if (!withdraw) {
+      await f.call('state', 1, {}, restarted);
+      secondBody = { shiftId: f.state.shiftId, round: 1, revision: f.state.revision, reqId: 'honest-observed-signals', events: trace.traces.ra_hieu.events };
+      await restarted.submit(f.ids[1], secondBody);
+    }
+    const stored = (await db.one('SELECT state FROM v2_jobs4_mixed_shift WHERE id=$1', [f.state.shiftId])).state;
+    const receipt = stored.port.rounds[0], paid = receipt.results.filter(r => r.valid);
+    assert.equal(stored.port.rounds.length, 1);
+    assert.equal(paid.length, withdraw ? 1 : 2, JSON.stringify(receipt));
+    assert.deepEqual(receipt.evaluation.flags, []);
+    assert.deepEqual(receipt.evaluation.roles.chang_buoc.flags, []);
+    assert.equal(JSON.stringify(trace.traces), unchanged, 'no event or timestamp rewriting');
+    for (const result of paid) {
+      assert.equal(result.jobId, 'boc_xep'); assert.ok(result.money > 0); assert.ok(result.jobXp > 0);
+      assert.deepEqual(result.flags, []);
+      const task = await db.one('SELECT * FROM v2_jobs4_task WHERE task_id=$1', [result.taskId]);
+      assert.equal(task.status, 'done'); assert.equal(task.job_id, 'boc_xep');
+      assert.equal(task.wage, result.money); assert.equal(task.xp, result.jobXp);
+      const ledger = (await db.query('SELECT source,amount FROM wallet_ledger WHERE account_id=$1 AND idempotency_key=$2', [result.accountId, 'job4:' + result.taskId])).rows;
+      assert.deepEqual(ledger, [{ source: 'job4_wage', amount: result.money }]);
+      assert.equal((await db.one("SELECT xp FROM v2_job_xp WHERE account_id=$1 AND job_id='boc_xep'", [result.accountId])).xp, result.jobXp);
+      assert.equal(f.events.filter(e => e.shiftId === result.taskId && e.accountId === result.accountId && e.jobId === 'boc_xep').length, 1);
+    }
+    if (withdraw) {
+      const result = receipt.results.find(r => r.accountId === f.ids[1]);
+      assert.equal(result.money, 0); assert.equal(result.jobXp, 0);
+    }
+    assert.equal((await restarted.submit(f.ids[0], trace.body)).replay, true);
+    if (secondBody) assert.equal((await restarted.submit(f.ids[1], secondBody)).replay, true);
+    await denied(restarted.submit(f.ids[0], { ...trace.body, reqId: 'another-unload-submit' }), 409);
+    await restarted.finalizeDue(f.now());
+    assert.equal((await db.one('SELECT count(*)::int n FROM wallet_ledger WHERE account_id=ANY($1::uuid[])', [f.ids])).n, paid.length);
+    assert.equal(f.events.length, paid.length);
+    assert.deepEqual((await db.one('SELECT state FROM v2_jobs4_mixed_shift WHERE id=$1', [f.state.shiftId])).state.port.rounds, stored.port.rounds);
   }
-  await f.port.submit(f.ids[0],{shiftId:f.state.shiftId,round:1,revision:f.state.revision,reqId:'honest-unload-corners',events:recorder.snapshot().events});
-  const receipt=(await db.one('SELECT state FROM v2_jobs4_mixed_shift WHERE id=$1',[f.state.shiftId])).state.port.rounds[0];
-  const result=receipt.results.find(r=>r.accountId===f.ids[0]);
-  assert.equal(result.valid,false);assert.ok(result.flags.includes('upstream_unload_corner_cue'));assert.equal(result.money,0);assert.equal(result.jobXp,0);
-  assert.equal((await db.one('SELECT count(*)::int n FROM wallet_ledger WHERE account_id=ANY($1::uuid[])',[f.ids])).n,0);
 });
 
 test('G3g game schema fresh migration adds server-only RLS and account/member cascade, rerun no-op', async () => {
@@ -612,16 +720,15 @@ test('G3g two live valid roles get per-member actual device bonus for distinct/d
     await f.create('xe_tai');await f.join(1,'ra_hieu');await f.start();
     const truck=f.state.task,startAt=f.state.deadlines.roundStartedAtMs;
     await f.call('state',1);const signal=f.state.task;
-    const driverRecorder=createRecorder({task:truck}),signalRecorder=createRecorder({task:signal});
+    const stored=(await db.one('SELECT state FROM v2_jobs4_mixed_shift WHERE id=$1',[f.state.shiftId])).state;
+    const roundTask=JSON.parse(stored.port.taskJson).rounds[0];
+    const driverRecorder=createRecorder({task:truck}),signals=signallerTrace(signal,npcMotionTrack(roundTask));
     for(const input of JSON.parse(fs.readFileSync(new URL('../../tests/v2/fixtures/g3f_truck.json',import.meta.url),'utf8')).fixtures[0].raw){
       const event=structuredClone(input);if(event.atMs>=70013&&event.atMs<=75675)event.atMs+=30000;
       if(event.payload.c==='finish')event.payload.id=truck.id;assert.equal(driverRecorder.record(event).ok,true);
     }
     const truckEvents=driverRecorder.snapshot().events,replay=replayPortTruck(truckEvents,truck);assert.equal(replay.valid,true);
-    const timeline=[...replay.milestones.map(a=>({...a,role:'xe_tai',caller:0})),...signal.signals.map(s=>{
-      const atMs=s.cueAtMs+750;assert.equal(signalRecorder.record({atMs,kind:'tap',payload:{c:s.kind,id:s.id}}).ok,true);
-      return {kind:'signal',role:'ra_hieu',containerId:s.containerId,atMs,signal:s.kind,signalId:s.id,caller:1};
-    })].sort((a,b)=>a.atMs-b.atMs);
+    const timeline=[...replay.milestones.map(a=>({...a,role:'xe_tai',caller:0})),...signals.actions.map(a=>({...a,caller:1}))].sort((a,b)=>a.atMs-b.atMs);
     for(const {caller,...action}of timeline){
       const target=startAt+action.atMs;
       while(target-f.now()>25000){f.advance(25000);await f.call('state');await f.call('state',1);}
@@ -630,8 +737,13 @@ test('G3g two live valid roles get per-member actual device bonus for distinct/d
     const end=startAt+truckEvents.at(-1).atMs;
     while(end-f.now()>25000){f.advance(25000);await f.call('state');await f.call('state',1);}
     f.advance(end-f.now());await f.call('state');await f.call('state',1);
-    await f.call('submit',0,{round:1,events:truckEvents});await f.call('submit',1,{round:1,events:signalRecorder.snapshot().events});
-    const results=(await db.one('SELECT state FROM v2_jobs4_mixed_shift WHERE id=$1',[f.state.shiftId])).state.port.rounds[0].results;
+    const craneTrack=npcMotionTrack(roundTask,f.state.milestones);
+    const pairs=signals.actions.map(action=>gradeShipSignal(craneTrack,action));
+    const observedQuality=pairs.reduce((sum,pair)=>sum+pair.signaller,0)/pairs.length;
+    await f.call('submit',0,{round:1,events:truckEvents});await f.call('submit',1,{round:1,events:signals.events});
+    const receipt=(await db.one('SELECT state FROM v2_jobs4_mixed_shift WHERE id=$1',[f.state.shiftId])).state.port.rounds[0],results=receipt.results;
+    assert.equal(receipt.evaluation.roles.ra_hieu.quality,observedQuality,'use actual observed motion once, including truck delays');
+    assert.ok(Math.abs(receipt.quality-(receipt.evaluation.roles.xe_tai.quality+observedQuality)/2)<1e-12);
     assert.equal(results.filter(r=>r.valid).length,2,JSON.stringify(results));
     for(const result of results){
       const i=f.ids.indexOf(result.accountId),count=devices[i]?new Set(devices.filter(Boolean)).size:0;

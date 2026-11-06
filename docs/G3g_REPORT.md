@@ -1,9 +1,11 @@
 # G3g — dịch vụ ca tàu và kho mixed
 
 Đã triển khai service máy chủ dormant, migration238, HTTP và chứng từ trả thưởng từng
-vòng. Kiểm riêng cuối đạt **27/27 server + 4/4 shared**, không skip. Kết quả bàn giao
-**PARTIAL**: chưa thể trả hai vai bốc xếp qua replay UNLOAD thật của upstream, và hai
-kiểm migration cũ mới trượt khi thêm migration238 bắt buộc.
+vòng. G3gFU cập nhật fixture theo G3fFU: UNLOAD tháo chốt trước pickup được replay và
+trả thưởng qua service thật, gồm hai người cùng nhận đúng một payout boc_xep/người.
+Chi tiết baseline, sửa lỗi và kiểm chứng hiện tại ở [G3gFU_REPORT.md](G3gFU_REPORT.md).
+Các mốc, bảng suite và bằng chứng dưới đây ghi lại lượt triển khai G3g gốc;
+hai kiểm migration220 pin232 thuộc G0, snapshot noibo hiện đã có migration240.
 
 Dispatch/tag `g3-base`: `b79c795f008a54c09e985532fab9a30921038b3a`.
 Packet SHA256 đạt; đọc JOB/G3_RULES/BASE_FACTS/INPUTS/APPROACH/PORT_WIRE,
@@ -113,12 +115,13 @@ khác tái hiện base. A16 facade memory là một TODO có sẵn, không phả
 Brand toàn repo có một hit tại js/gfx/profile.js:4; output giống base nguyên byte,
 77 allowed/0 stale. Không thêm exception hoặc hit trong thay đổi G3g.
 
-Giới hạn chức năng còn lại: G3b/G3f chang_buoc UNLOAD cần tháo chốt **trước** pickup,
-nhưng scorer đòi sau placed và trả upstream_unload_corner_cue. Test log thật giữ
-invalid/zero tiền/XP. Hai payout boc_xep ở pure planner chỉ kiểm hợp đồng tham số;
-**chưa có hai payout bốc xếp qua luồng thật**, không dùng fixture planner thay bằng
-chứng tích hợp. G3f cũng đã công bố lệch cue/calibration perfect của ra_hieu. Chủ G3b/f
-phải sửa hợp đồng này; G3g không sửa scorer upstream.
+G3fFU đã sửa hợp đồng UNLOAD: task chang_buoc có
+`unloadPins:{version:1,support:'source'}`; recorder giữ nguyên event/timestamp,
+`shipStevedoreReplayTask` dựng reference chấm chốt trên support nguồn. Test G3gFU
+kiểm pin1–4 trước pickup, replay thật G3b/G0, JSONB/taskJson và restart, rồi kiểm
+ledger/XP/task/event đúng một lần cho từng người trong cả ca một và hai bốc xếp.
+Ra hiệu dùng grade cặp trên chuyển động đã quan sát đúng một lần, không trộn lại
+grade cue dự báo của G3b. Fixture planner vẫn kiểm riêng hợp đồng tham số.
 
 | Profile G3g | Calls | Tris | Texture MiB | Particles | Lights |
 |---|---|---|---|---|---|
@@ -159,6 +162,6 @@ ordinary portPlugins truyền thẳng G2. Không có outbox event mới: crash s
 thể mất event, lỗi emit không mất tiền. G3h giữ solo/lobby/client doc và consume wire
 G3f hiện tại. G6g tái dùng238, chỉ kind tour_photo/namespace state riêng, không đổi
 ca_tau hoặc store G2. H1 giữ GPU/anchor/clearance của cảnh client. G0 nhận hai pin
-migration; G3b/f nhận UNLOAD/cue, không có vá upstream trong gói này.
+migration220; UNLOAD/cue đã được G3fFU sửa và G3gFU kiểm qua luồng trả thưởng thật.
 
-STATUS: PARTIAL: service/migration/31 kiểm riêng đạt; còn hai payout boc_xep live do UNLOAD upstream và hai kiểm migration G0 mới trượt.
+STATUS: PASS cho kiểm riêng G3gFU; UNLOAD live payout đã được bao phủ. Hai pin migration220 thuộc G0, không nằm trong nghiệm thu focused.

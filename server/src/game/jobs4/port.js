@@ -7,6 +7,7 @@ import { PORT_DESIGN } from '../../../../js/shared/v2/jobs/port/design.js';
 import { jobRankState, shiftModifiers, shiftWindowOpen } from '../../../../js/shared/v2/jobs/rank.js';
 import { normalizeLog, idleGapMs, eventsHash } from '../../../../js/shared/v2/jobs/score_util.js';
 import { gameTime, vnDay } from '../../../../js/shared/v2/clock.js';
+import { clampQuality } from '../../../../js/shared/v2/econ.js';
 import { validateBusEvent } from '../../../../js/shared/v2/bus_events.js';
 import { isMinor } from '../../../../js/shared/safety.js';
 import { seedLegacyXpSql } from './index.js';
@@ -271,7 +272,9 @@ export function createPortShips(options = {}) {
         const events = stored.log, toMs = Math.min(at, stored.submitted_at ? new Date(stored.submitted_at).getTime() : at);
         const elapsedS = Math.max(0, (toMs - active.fromMs) / 1000), proof = terminal.result.roles?.[m.role];
         const afkMs = Math.max(Number.isFinite(ctx.jobIdleMs) && ctx.jobIdleMs >= 0 ? ctx.jobIdleMs : 0, idleGapMs(events, elapsedS));
-        const evaluation = { valid: ctx.eligible && proof?.valid === true && state.status !== 'cancelled', quality: proof?.quality ?? .8,
+        // Match G2's evaluation boundary: averaging valid .8 grades can round
+        // just below the G0 minimum and must not invalidate a real replay.
+        const evaluation = { valid: ctx.eligible && proof?.valid === true && state.status !== 'cancelled', quality: clampQuality(tables.economy, proof?.quality ?? .8),
           verifiedMinutes: Math.min(proof?.verifiedMinutes ?? 0, elapsedS / 60), flags: [...(proof?.flags ?? ['invalid_evaluation']), ...(!ctx.eligible ? ['not_eligible'] : [])] };
         const h = await history(q, m.accountId, SHIP_ROLE_JOBS[m.role], at);
         // Re-seed/re-read real G2 rank, never take it from a request or another member.

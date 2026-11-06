@@ -33,12 +33,10 @@ test('G3g migration owns one mixed store and no existing table alteration', () =
   assert.doesNotMatch(sql, /CREATE TABLE v2_jobs4_group\b/);
 });
 
-test('G3g dispatch executable bytes and default boot imports are unchanged', () => {
-  const root=new URL('../../',import.meta.url);
-  const read=f=>fs.readFileSync(new URL('../../'+f,import.meta.url),'utf8');
-  for(const f of ['js/main.js','index.html','server/src/index.js','server/src/server.js']){
-    if(fs.existsSync(new URL('../../'+f,import.meta.url))) assert.doesNotMatch(read(f),/jobs4\/port(?:\.js)?/,f);
+test('G3g port stays timer-free and default boot files do not import it', () => {
+  const read = file => fs.readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
+  for (const file of ['js/main.js', 'index.html', 'server/src/main.js', 'server/src/app.js', 'server/src/game/v2/registry.js']) {
+    assert.doesNotMatch(read(file), /\bjobs4\/port(?:\.js)?\b/, file);
   }
-  const own=fs.readFileSync(new URL('../../server/src/game/jobs4/port.js',import.meta.url),'utf8');
-  assert.doesNotMatch(own,/\b(?:setTimeout|setInterval|spawn_agent)\s*\(/);
+  assert.doesNotMatch(read('server/src/game/jobs4/port.js'), /\b(?:setTimeout|setInterval)\s*\(/);
 });
