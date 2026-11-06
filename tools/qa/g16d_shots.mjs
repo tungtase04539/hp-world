@@ -2,21 +2,42 @@
 // No third party assets, alternate shutter, game source edits, or FPS claims.
 import fs from 'node:fs';
 import path from 'node:path';
-import {spawn} from 'node:child_process';
+import {spawn,execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
+
+async function dismissGameBlockers(pg,S,save,stage){
+ // Dismiss only through the blocker owner's UI. Unknown blockers fail the
+ // hit-test below and remain in evidence; QA must never hide them with CSS.
+ for(let attempt=0;attempt<6;attempt++){
+  const blocker=await pg.evaluate(()=>{
+   const visible=el=>el&&!el.hidden&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden';
+   const rotate=document.getElementById('rotateDismiss');
+   if(visible(rotate))return {selector:'#rotateDismiss',text:rotate.textContent};
+   const scene=document.getElementById('v2-story-scene');
+   if(visible(scene)){
+    const close=[...scene.querySelectorAll('button')].find(b=>/^(Đóng|Close)$/.test(b.textContent.trim()));
+    return {selector:close?'#v2-story-scene button':null,text:scene.innerText,closeText:close?.textContent};
+   }
+   const origin=[...document.querySelectorAll('button')].find(b=>visible(b)&&/^(Bắt đầu với|Start with)/.test(b.textContent.trim()));
+   return origin?{selector:'origin',text:origin.textContent}:null;
+  });
+  if(!blocker)return;
+  (S.g16d.dismissed??=[]).push({stage,...blocker});save();
+  if(!blocker.selector)throw Error('QA blocker has no close control: '+JSON.stringify(blocker));
+  if(blocker.selector==='origin')await pg.getByRole('button',{name:/^(Bắt đầu với|Start with)/}).first().click({timeout:60000});
+  else if(blocker.closeText)await pg.locator(blocker.selector).filter({hasText:/^(Đóng|Close)$/}).click({timeout:60000});
+  else await pg.locator(blocker.selector).click({timeout:60000});
+  await pg.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ }
+ throw Error('QA blockers kept reappearing at '+stage);
+}
 
 export async function runProbe({pg,S,OUT,ROOT,save}){
  const evidence=path.dirname(OUT),base=fs.readFileSync(path.join(evidence,'dispatch_sha.txt'),'utf8').trim();
  S.g16d={phase:'context',pass:false,scenarios:[],assertions:[],note:'QA-only seed/pose/hour forcing. SwiftShader proves function, no performance or Safari claim.'};save();
  const check=(name,value)=>{S.g16d.assertions.push({name,pass:!!value});save();assert.ok(value,name);};
- // Complete the existing solo onboarding UI before opening another app.
- // A hidden underlying journal is not a valid screenshot.
- await pg.evaluate(async()=>{
-  const choose=[...document.querySelectorAll('button')].find(b=>/^Bắt đầu với|^Start with/.test((b.textContent||'').trim()));
-  if(choose){choose.click();await new Promise(r=>setTimeout(r,0));}
- });
- await pg.waitForFunction(()=>![...document.querySelectorAll('button')].some(b=>/^Bắt đầu với|^Start with/.test((b.textContent||'').trim())&&b.getClientRects().length),null,{timeout:60000});
+ await dismissGameBlockers(pg,S,save,'fresh solo entry');
 
  await pg.evaluate(async()=>{
   const {on}=await import('/js/gamehooks.js');
@@ -43,12 +64,8 @@ export async function runProbe({pg,S,OUT,ROOT,save}){
   radius:p.geometry.parameters?.radius,visible:p.visible
  })));
  fs.writeFileSync(path.join(evidence,'flower_spots.json'),JSON.stringify({base,method:'read world.flowerPickups; mesh.position and immutable userData.baseY, runtime array order',spots:flowers},null,2)+'\n');
- const flowerTable={format:'so16.flowers/1',source:{base,method:'Measured in the single G16d Chromium game session; runtime world.flowerPickups index order. See flower_spots.json; y uses baseY, excluding bob animation.'},spots:flowers.map(f=>({
-  id:f.id,x:f.x,y:f.baseY,z:f.z,visitRadiusM:6,subjectRadiusM:f.radius,
-  src:{center:'measured:world.flowerPickups['+f.index+'].position x/z at '+base,y:'measured:world.flowerPickups['+f.index+'].userData.baseY',subjectRadiusM:'measured:OctahedronGeometry.parameters.radius',visitRadiusM:'APPROACH_G16 section5.5 proposal6m'}
- }))};
  check('ten runtime flower indices and finite measured positions/radii',flowers.length===10&&flowers.every(f=>[f.x,f.baseY,f.z,f.radius].every(Number.isFinite)&&f.radius>0));
- fs.writeFileSync(path.join(ROOT,'content/v2/so16/flowers.json'),JSON.stringify(flowerTable,null,2)+'\n');
+ // The follow-up is read-only with respect to content, including flower data.
  S.g16d.phase='first phone mount';save();
  await pg.evaluate(async()=>{const {openPhone}=await import('/js/phone/registry.js');openPhone('so');});
  await pg.waitForSelector('.so16',{timeout:90000});
@@ -56,6 +73,7 @@ export async function runProbe({pg,S,OUT,ROOT,save}){
   const {startSo}=await import('/js/v2/so_boot.js'),qa=window.__g16d,service=qa.service=startSo(qa.game);await service.ready;
   if(!service.state?.progress)throw Error('Sổ state unavailable: '+service.error);
   const api=service.api,cat=service.content.catalog;
+  for(const id of ['so.landmarks.passport_opera','so.landmarks.passport_quanhoa']){const r=await api.confirm(id,{kind:'proximity',serverConfirmed:true,atMs:Date.now()});if(!r.ok)throw Error('seed landmark '+r.error);}
   for(const id of ['so.cong_trinh.ct01','so.cong_trinh.ct05']){const r=await api.confirm(id,{kind:'proximity',serverConfirmed:true,atMs:Date.now()});if(!r.ok)throw Error('seed building '+r.error);}
   for(const kind of ['find','taste','cook']){const r=await api.confirm('so.am_thuc.mon01',{kind,serverConfirmed:true,atMs:Date.now()});if(!r.ok)throw Error('seed food '+r.error);}
   for(const kind of ['find','taste'])await api.confirm('so.am_thuc.mon02',{kind,serverConfirmed:true,atMs:Date.now()});
@@ -87,6 +105,7 @@ export async function runProbe({pg,S,OUT,ROOT,save}){
   c.fov=60;c.position.set(qa.game.pState.pos.x,p.y,qa.game.pState.pos.z);c.lookAt(p.x,p.y,p.z);c.updateProjectionMatrix();
  });
  await pg.waitForSelector('.d4-photo:not([hidden]) .a4-shutter',{timeout:60000});
+ await dismissGameBlockers(pg,S,save,'before real shutter');
  await pg.locator('.d4-photo .a4-shutter').click({timeout:60000});
  await pg.waitForFunction(()=>__g16d.events.length===1&&__g16d.encodingStarted,null,{timeout:180000});
  await pg.evaluate(()=>{const qa=__g16d;qa.service.selectMission(qa.b.id);qa.holdEncoding=false;qa.releases.splice(0).forEach(fn=>fn());});
@@ -99,6 +118,14 @@ export async function runProbe({pg,S,OUT,ROOT,save}){
  fs.writeFileSync(path.join(evidence,'real_shutter_gate.json'),JSON.stringify(gate,null,2)+'\n');
  check('close Sổ -> real shutter: exactly one event and one saved record',gate.events===1&&gate.photos.length===1&&gate.metrics.shots===1&&gate.metrics.saved===1);
  check('first shot passed with captured mission while picker changed',gate.evidence?.photoId===gate.event.photoId&&gate.currentChoice!==gate.chosenAtReceipt&&gate.otherEvidence===null&&gate.photos[0].frameId==='tem'&&gate.event.frozen&&gate.phoneClosed);
+ const schema=await pg.evaluate(()=>new Promise((resolve,reject)=>{
+  const request=indexedDB.open('hp3d-v2-album');
+  request.onupgradeneeded=()=>{request.transaction.abort();reject(Error('Album DB missing after real shutter'));};
+  request.onerror=()=>reject(request.error);
+  request.onsuccess=()=>{const db=request.result;resolve({name:db.name,version:db.version,objectStoreNames:[...db.objectStoreNames].sort(),afterShutters:__g16d.events.length});db.close();};
+ }));
+ fs.writeFileSync(path.join(evidence,'native_schema_after_shutter.json'),JSON.stringify(schema,null,2)+'\n');
+ check('native hp3d-v2-album has exactly images/photos/receipts after one real shutter',schema.afterShutters===1&&JSON.stringify(schema.objectStoreNames)===JSON.stringify(['images','photos','receipts']));
  // A second real shutter produces a saved failed mission (the pass proof remains).
  await pg.evaluate(()=>{const qa=__g16d;qa.service.selectMission(qa.a.id);qa.game.photoMode.camera.rotateY(Math.PI);});
  await pg.locator('.d4-photo .a4-shutter').click({timeout:60000});
@@ -130,14 +157,22 @@ export async function runProbe({pg,S,OUT,ROOT,save}){
   for(const p of list.data.photos)await a.albumDelete(p.id,{requestId:crypto.randomUUID()});
   a.dispose();b.dispose();return result;
  });
+ idb.schema=schema;
  fs.writeFileSync(path.join(evidence,'native_indexeddb.json'),JSON.stringify(idb,null,2)+'\n');
  check('native IndexedDB two-client cap/receipt race, abort and unavailable',idb.pair.every(Boolean)&&idb.full.error==='album_full'&&idb.cap===100&&idb.aborted.ok===false&&idb.afterAbort===0&&idb.denial.ok===false);
  await pg.evaluate(()=>{document.querySelector('.d4-photo .a4-photo-top button')?.click();});
+ await captureScreens({pg,S,OUT,save});
+}
+
+export async function captureScreens({pg,S,OUT,save}){
+ const evidence=path.dirname(OUT);
+ const check=(name,value)=>{S.g16d.assertions.push({name,pass:!!value});save();assert.ok(value,name);};
  const scenes=['index','landmarks','building','food','album','overlay'];
  S.shots=[];S.g16d.phase='screens';save();
  for(const [sceneIndex,scene]of scenes.entries())for(let device=0;device<2;device++){
   const viewport=device?{width:1366,height:768}:{width:390,height:844},hour=(sceneIndex+device)%2===0?10:21;
   await pg.setViewportSize(viewport);
+  await dismissGameBlockers(pg,S,save,scene+' '+(device?'pc':'phone'));
   await pg.evaluate(async({scene,hour,device})=>{
    const qa=__g16d;__hp.setTime(hour/24);__hp.setPR?.(.5);
    const {openPhone,closePhone}=await import('/js/phone/registry.js');
@@ -163,30 +198,71 @@ export async function runProbe({pg,S,OUT,ROOT,save}){
   if(scene==='landmarks'&&!device){
    // One phone shot explicitly shows all three waiting regions.
    await pg.evaluate(()=>{const select=document.querySelector('.so16-filters select');select.value='locked';select.dispatchEvent(new Event('change',{bubbles:true}));});
+  }else if(scene==='landmarks'){
+   await pg.evaluate(async()=>{
+    const {tileRange}=await import('/js/v2/so_view.js'),scroll=document.querySelector('.so16-scroll');
+    scroll.scrollTop=tileRange({count:100,width:scroll.clientWidth,height:scroll.clientHeight,scrollTop:0}).rowHeight;
+   });
   }
-  const unobscured=await pg.evaluate(()=>{
-   const target=document.querySelector('.so16')??document.querySelector('.so16-overlay');
-   if(!target)return false;const rect=target.getBoundingClientRect();
-   const x=Math.min(innerWidth-1,Math.max(0,rect.left+Math.min(rect.width/2,80))),y=Math.min(innerHeight-1,Math.max(0,rect.top+24));
-   const top=document.elementFromPoint(x,y);
-   return !!top&&(target.contains(top)||top.contains(target))&&![...document.querySelectorAll('button')].some(b=>/^Bắt đầu với|^Start with/.test((b.textContent||'').trim())&&b.getClientRects().length);
-  });
-  check('screen is visible and not occluded '+scene+' '+device,unobscured);
+  await dismissGameBlockers(pg,S,save,'capture '+scene+' '+device);
+  if(scene==='overlay'){
+   const timer=pg.locator('.so16-timer'),hide=pg.locator('.so16-hide-toggle');
+   for(let i=0;i<3&&!/3/.test(await timer.innerText());i++)await timer.click({timeout:60000});
+   check('timer cycles via own control '+device,/3/.test(await timer.innerText()));
+   await hide.click({timeout:60000});
+   await pg.waitForFunction(()=>document.querySelector('.d4-photo')?.classList.contains('so16-hide-ui'),null,{timeout:60000});
+   check('Hide UI hides brief and timer but retains its return control '+device,await pg.evaluate(()=>document.querySelector('.so16-brief').hidden&&document.querySelector('.so16-timer').hidden&&!document.querySelector('.so16-hide-toggle').hidden));
+   await hide.click({timeout:60000});
+   await pg.waitForFunction(()=>!document.querySelector('.so16-brief')?.hidden,null,{timeout:60000});
+  }
+  const visibility=await pg.evaluate(scene=>{
+   const target=document.querySelector(scene==='overlay'?'.so16-overlay':'.so16');
+   const visible=n=>n&&!n.hidden&&n.getClientRects().length&&getComputedStyle(n).visibility!=='hidden';
+   const selectors=scene==='overlay'?['.so16-brief summary','.so16-brief select','.so16-timer','.so16-hide-toggle']:['.so16-storage-note',scene==='index'?'.so16-page-tile':scene==='building'?'.so16-detail h3':scene==='album'?'.so16-album-tabs':'.so16-filters'];
+   const probes=selectors.map(selector=>{
+    const el=target?.querySelector(selector),r=el?.getBoundingClientRect();
+    if(!visible(el))return {selector,pass:false,reason:'missing or hidden'};
+    const x=r.left+r.width/2,y=r.top+r.height/2,hit=document.elementFromPoint(x,y);
+    return {selector,pass:x>=0&&y>=0&&x<innerWidth&&y<innerHeight&&!!hit&&(el.contains(hit)||hit.contains(el)),rect:{x:r.x,y:r.y,w:r.width,h:r.height},hit:hit?{tag:hit.tagName,id:hit.id,class:hit.className,text:hit.textContent?.slice(0,160)}:null};
+   });
+   const blockers=['#v2-story-scene','#rotateHint','dialog[open]'].flatMap(s=>[...document.querySelectorAll(s)].filter(visible).map(n=>({selector:s,text:n.innerText?.slice(0,300)})));
+   return {pass:visible(target)&&probes.every(p=>p.pass)&&!blockers.length,probes,blockers};
+  },scene);
+  S.g16d.lastVisibility={scene,device,...visibility};save();
+  check('screen is visible and not occluded '+scene+' '+device,visibility.pass);
+  if(scene==='overlay'){
+   const geometry=await pg.evaluate(()=>{
+    const selectors=['.so16-brief','.so16-timer','.so16-hide-toggle','.a4-photo-filters'];
+    const rects=Object.fromEntries(selectors.map(s=>{const r=document.querySelector(s)?.getBoundingClientRect();return [s,r?{left:r.left,right:r.right,top:r.top,bottom:r.bottom}:null];}));
+    const pairs=[['.so16-brief','.so16-timer'],['.so16-brief','.so16-hide-toggle'],['.so16-timer','.so16-hide-toggle'],['.so16-timer','.a4-photo-filters']];
+    const overlaps=pairs.filter(([a,b])=>{a=rects[a];b=rects[b];return a&&b&&Math.min(a.right,b.right)>Math.max(a.left,b.left)&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top);});
+    return {rects,overlaps};
+   });
+   (S.g16d.overlayControls??=[]).push({viewport,hour,...geometry});save();
+   check('brief, Hide UI, timer and filters do not overlap '+device,geometry.overlaps.length===0);
+  }
+  if(scene==='album')await pg.waitForFunction(()=>[...document.querySelectorAll('.so16-album-tile img')].filter(n=>n.complete&&n.naturalWidth>0).length>=2,null,{timeout:90000});
   const snapshot=await pg.evaluate(()=>({
    text:document.querySelector('.so16')?.innerText??document.querySelector('.so16-overlay')?.innerText??'',
-   pending:document.querySelectorAll('.so16-pending').length,locked:document.querySelectorAll('.so16-locked').length,unseen:document.querySelectorAll('.so16-unseen').length,
+   opened:document.querySelectorAll('.so16-open').length,pending:document.querySelectorAll('.so16-pending').length,locked:document.querySelectorAll('.so16-locked').length,unseen:document.querySelectorAll('.so16-unseen').length,
+   duplicateHeadings:document.querySelectorAll('#phone .so16-heading').length,
+   captionsFit:[...document.querySelectorAll('.so16-entry small')].every(n=>n.getBoundingClientRect().bottom<=n.closest('.so16-entry').getBoundingClientRect().bottom+1),
+   visiblePending:[...document.querySelectorAll('.so16-entry.so16-pending')].some(n=>{const r=n.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!hit&&n.contains(hit);}),
    columns:document.querySelector('.so16-entry-grid')?getComputedStyle(document.querySelector('.so16-entry-grid')).gridTemplateColumns:null,
    tiles:__g16d.service.journalTiles,album:__g16d.service.albumTiles,urls:{...__g16d.url},hour:__hp.dayNight.hours,tier:__hp.tier,gpu:__hp.gpu,
    decoded:document.querySelectorAll('.so16 .so16-entry-grid img').length,
    frames:[...document.querySelectorAll('.so16 [data-frame-id]')].map(n=>n.dataset.frameId)
   }));
+  if(scene!=='overlay')check('single phone app title '+scene+' '+device,snapshot.duplicateHeadings===0);
+  check('entry captions fit the reserved tile height '+scene+' '+device,snapshot.captionsFit);
+  if(scene==='landmarks'&&device)check('opened, pending and unseen entries visible',snapshot.opened>0&&snapshot.pending>0&&snapshot.unseen>0&&snapshot.visiblePending);
   if(scene==='index')check('index /281 '+device,snapshot.text.includes('281'));
   if(scene==='building')check('building scale/estimate '+device,snapshot.text.includes('Thước')&&(!device||snapshot.text.includes('ước tính')));
   if(scene==='album')check('album both supplied styles '+device,snapshot.frames.includes('tem')&&snapshot.frames.includes('polaroid'));
   check('retained decoded tile bound '+scene+' '+device,snapshot.decoded<=40&&(snapshot.tiles?.maxRetained??0)<=40&&(snapshot.album?.maxRetained??0)<=40);
   const name=String(S.shots.length+1).padStart(2,'0')+'-'+scene+'-'+(device?'pc':'phone')+'-'+hour+'.png',file=path.join(OUT,name);
   await pg.screenshot({path:file,timeout:300000});
-  S.shots.push({file,scene,viewport,hour});S.g16d.scenarios.push({scene,viewport,hour,...snapshot});save();
+  S.shots.push({file,scene,viewport,hour});S.g16d.scenarios.push({scene,viewport,hour,visibility,...snapshot});save();
   console.log('G16d screen '+S.shots.length+'/12 '+name);
  }
  await pg.evaluate(async()=>{
@@ -214,6 +290,7 @@ async function main(){
  const args=process.argv.slice(2),arg=(key,d)=>{const i=args.indexOf('--'+key);return i<0?d:args[i+1];};
  const runner=arg('runner','/opt/box/game-shot.mjs'),out=path.resolve(arg('out','/work/evidence/g16d')),root=process.cwd();
  fs.mkdirSync(out,{recursive:true});
+ fs.writeFileSync(path.join(out,'dispatch_sha.txt'),execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}));
  let source=fs.readFileSync(runner,'utf8');
  const hook="S.phase = 'settle'; save();",loop='for (let i = 0; i < SHOTS; i++) {';
  if(source.split(hook).length!==2||source.split(loop).length!==2)throw Error('Installed helper interface changed; no browser launched.');
