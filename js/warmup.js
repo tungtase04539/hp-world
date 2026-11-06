@@ -68,9 +68,9 @@ export function warmPlayerVariant(player, { castShadow = true, mounted = true } 
 export async function warmupScene({ renderer, scene, camera, renderTarget = null,
   horizon, prepare = () => {}, updateLate = () => {}, variants = async () => [],
   render = () => renderer.render(scene, camera), bloomMaterials = [], uploadTextures = null, pumpUploads = null,
-  player = null, playerCastShadow = true, timeoutMs = 1500, horizonMs = 1500, uploadBudgetMs = 8,
+  player = null, playerCastShadow = true, timeoutMs = 1500, horizonMs = 1500, uploadBudgetMs = 8, exhaustive = false,
   frame = nextFrame, now = () => performance.now() } = {}) {
-  const began = now(), budgetMs = Math.max(0, Math.min(1500, timeoutMs)), deadlineAt = began + budgetMs, retained = new Set(), representatives = new Set(), signal = new AbortController();
+  const began = now(), budgetMs = exhaustive ? Infinity : Math.max(0, Math.min(1500, timeoutMs)), deadlineAt = began + budgetMs, retained = new Set(), representatives = new Set(), signal = new AbortController();
   const stats = { compileSyncMs: 0, compileCalls: 0, textures: 0, renders: 0, shadowPasses: 0, shadowCasters: 0, horizonReady: false, stages: {} };
   let stopped = false, timer;
   const random = createWarmRandom(), sync = fn => withWarmRandom(random, fn);
@@ -241,10 +241,10 @@ export async function warmupScene({ renderer, scene, camera, renderTarget = null
     const start = now();
     Promise.resolve(sync(() => horizon?.start())).catch(error => { stats.horizonError = error.message; });
     if (!horizon) return;
-    while (active() && !horizon.ready && now() - start < horizonMs) await frame();
+    while (active() && !horizon.ready && (exhaustive || now() - start < horizonMs)) await frame();
     if (!active() || !horizon.ready) return;
     sync(updateLate);
-    while (active() && horizon.stats?.().pending && now() - start < horizonMs) await frame();
+    while (active() && horizon.stats?.().pending && (exhaustive || now() - start < horizonMs)) await frame();
     if (!active()) return;
     stats.horizonReady = true;
     await warmContent();
@@ -282,6 +282,7 @@ export async function warmupScene({ renderer, scene, camera, renderTarget = null
     const settled = await Promise.allSettled([warmHorizon(), warmVariants(), warmContent(), warmBloom()]);
     const failed = settled.filter(item => item.status === 'rejected').map(item => item.reason?.message || String(item.reason));
     if (failed.length) stats.providerErrors = failed;
+    if (exhaustive && failed.length) throw new Error(failed.join('; '));
     if (!active()) return;
     stats.stages.contentMs = now() - began;
     for (const object of representatives) { object.removeFromParent(); object.userData.hpWarmReleaseGeometry?.(); }
@@ -293,13 +294,15 @@ export async function warmupScene({ renderer, scene, camera, renderTarget = null
     sync(() => draw());
     stats.stages.drawMs = now() - drawStart;
   };
-  const deadline = new Promise(resolve => { timer = setTimeout(() => resolve({ reason: 'timeout' }), budgetMs); });
+  // The parity runner owns a real-clock watchdog outside this page. Exhaustive
+  // QA must fail there on a stalled provider, rather than accept a partial cache.
+  const deadline = new Promise(resolve => { if (!exhaustive) timer = setTimeout(() => resolve({ reason: 'timeout' }), budgetMs); });
   try {
     const working = work();
     const pumping = pumpUploads ? pumpWhilePending() : new Promise(() => {});
     const result = await Promise.race([working.then(() => ({ reason: active() ? 'complete' : 'timeout' })),
       pumping.then(() => ({ reason: 'timeout' })), deadline]).catch(error => ({ reason: 'error', error: error.message }));
-    return { ...result, retained, stats: { ...stats, elapsedMs: now() - began, budgetMs } };
+    return { ...result, retained, stats: { ...stats, elapsedMs: now() - began, budgetMs: exhaustive ? null : budgetMs, exhaustive } };
   } finally {
     stopped = true; signal.abort(); clearTimeout(timer);
     for (const object of representatives) { object.removeFromParent(); object.userData.hpWarmReleaseGeometry?.(); }

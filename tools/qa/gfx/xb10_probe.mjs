@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {gzipSync} from 'node:zlib';
+import {programSourcesInit} from './xb10_programs.mjs';
 import {makePlan,parseArgs,virtualClockInit,startServer} from './golden.mjs';
 import {canvasScreenshot} from './clip.mjs';
 import {comparePng,decodePng,pixelStats} from './png.mjs';
@@ -284,6 +285,7 @@ export function parityClockInit({seed=314159,virtualSource}) {
 }
 export function restoreParityClockInPage() {
   window.__xb10DrawAudit?.release();
+  window.__xb10ProgramAudit?.release();
   __hp.golden?.release();const native=window.__xb10NativeClock,clock=window.__goldenClock;
   clock?.resume();Object.defineProperty(performance,'now',{configurable:true,value:native.now});Date.now=native.date;
   window.requestAnimationFrame=native.raf;window.cancelAnimationFrame=native.cancel;
@@ -294,23 +296,23 @@ export function restoreParityClockInPage() {
   return {perfStatic:!!__hp.perfStatic,clockFrozen:native.clockFrozen,imageClock:!!window.__goldenClock,goldenHook:!!__hp.golden};
 }
 // Capture actual submitted and linked GLSL, not Three's cache key.
-function programSourcesInit() {
-  const shaders=new WeakMap(),linked=new WeakMap();window.__xb10LinkedSources=linked;
-  for(const ctor of [window.WebGLRenderingContext,window.WebGL2RenderingContext]){
-    if(!ctor)continue;const p=ctor.prototype,source=p.shaderSource,link=p.linkProgram;
-    p.shaderSource=function(shader,text){shaders.set(shader,String(text));return source.call(this,shader,text);};
-    p.linkProgram=function(program){const value=link.call(this,program),sources={vertex:[],fragment:[]};for(const shader of this.getAttachedShaders(program)||[]){const text=shaders.get(shader)??this.getShaderSource(shader);sources[this.getShaderParameter(shader,this.SHADER_TYPE)===this.VERTEX_SHADER?'vertex':'fragment'].push(text);}linked.set(program,sources);return value;};
-  }
-}
-async function sources(page) {
+export async function parityProgramSources(page) {
   const programs=await page.evaluate(()=>{
-    const h=__hp,gl=h.renderer.getContext();return (h.renderer.info.programs||[]).map(p=>{
-      const saved=window.__xb10LinkedSources?.get(p.program);if(saved)return saved;
-      const stages={vertex:[],fragment:[]};for(const shader of gl.getAttachedShaders(p.program)||[]){const text=gl.getShaderSource(shader);stages[gl.getShaderParameter(shader,gl.SHADER_TYPE)===gl.VERTEX_SHADER?'vertex':'fragment'].push(text);}return stages;
+    const h=__hp,gl=h.renderer.getContext(),audit=window.__xb10ProgramAudit?.snapshot(h.scene);
+    return (h.renderer.info.programs||[]).map(p=>{
+      const ownership=audit?.get(p)??{excluded:false,reason:null,owners:[]};
+      const saved=window.__xb10LinkedSources?.get(p.program);if(saved)return {...saved,ownership};
+      const stages={vertex:[],fragment:[]};for(const shader of gl.getAttachedShaders(p.program)||[]){const text=gl.getShaderSource(shader);stages[gl.getShaderParameter(shader,gl.SHADER_TYPE)===gl.VERTEX_SHADER?'vertex':'fragment'].push(text);}return {...stages,ownership};
     });
   });
   if(!programs.length||programs.some(p=>!p.vertex.length||!p.fragment.length||[...p.vertex,...p.fragment].some(v=>typeof v!=='string'||!v.length)))throw Error('Actual linked program GLSL unavailable');
-  return [...new Map(programs.map(p=>{const source={vertex:p.vertex.slice().sort(),fragment:p.fragment.slice().sort()},hash=sha256(JSON.stringify(source));return [hash,{sha256:hash,vertexSha256:source.vertex.map(sha256),fragmentSha256:source.fragment.map(sha256),...source}];})).values()].sort((a,b)=>a.sha256.localeCompare(b.sha256));
+  const raw=programs.map(p=>{const source={vertex:p.vertex.slice().sort(),fragment:p.fragment.slice().sort()},hash=sha256(JSON.stringify(source));return {sha256:hash,vertexSha256:source.vertex.map(sha256),fragmentSha256:source.fragment.map(sha256),...source,ownership:p.ownership??{excluded:false,reason:null,owners:[]}};});
+  const unique=rows=>[...new Map(rows.map(p=>[p.sha256,p])).values()].sort((a,b)=>a.sha256.localeCompare(b.sha256));
+  // Deduplicate after eligibility: an identical live program protects its hash
+  // even when another cancelled owner compiled the same GLSL independently.
+  const eligible=unique(raw.filter(p=>!p.ownership.excluded)),kept=new Set(eligible.map(p=>p.sha256));
+  if(!eligible.length)throw Error('No eligible linked GLSL programs');
+  return {programs:eligible,rawPrograms:unique(raw),audit:{schema:'hp-xb10-program-eligibility/1',rawProgramCount:raw.length,rawSourceSet:unique(raw).map(p=>p.sha256),excluded:raw.filter(p=>p.ownership.excluded&&!kept.has(p.sha256)).map(p=>({sha256:p.sha256,...p.ownership}))}};
 }
 export async function standardView(page,view,index,{parity=false}={}) {
   return page.evaluate(async({view,index,parity,settleSource,stepSource})=>{
@@ -401,6 +403,7 @@ export async function runProbe(options={}) {
       const params=new URLSearchParams({qa:'1',server:'off',aq:'0',qaTier:String(profileTier[profile]),qaProfile:profile,time:'17:20',timefreeze:'1',weather:'clear',cityx:'1',assetsrc:'local'});
       const url=`http://127.0.0.1:${servers[tree].port}/index.html?${params}${flagsSuffix(flags)}`;session.url=url;console.log('Boot '+key);save();
       await page.goto(url,{waitUntil:'domcontentloaded',timeout:300000});await enterSolo(page);
+      if(parity)Object.assign(session,await page.evaluate(()=>({parityWarmup:__hp.parityWarmup??null,programOwnerAudit:window.__xb10ProgramAudit?.schema??null})));
       if(parity&&!session.cellAtlasInjection.requests)throw Error('Cell atlas probe injection route was not used');
       await page.evaluate(async()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();(await import('/js/ui3/activity-overlay.js')).closeActivity();(await import('/js/phone/registry.js')).closePhone();(await import('/js/ui.js')).closeDialogue();document.querySelector('[data-coach="resident.later"]')?.click();for(const id of ['hud','dialogue','prompt','toast','banner','touchControls','gpuWarn','minimap','demoToolbar']){const el=document.getElementById(id);if(el)el.style.display='none';}const rt=__hp.post?.scenePass?.sceneRT;if(rt?.samples){rt.samples=0;rt.dispose();}window.__xb10StandardLens={fov:__hp.camera.fov,near:__hp.camera.near,far:__hp.camera.far};__hp.pinQuality(true);});
       await page.addStyleTag({content:'body>*:not(#scene),body>*:not(#scene) *{visibility:hidden!important} #minimap{display:none!important}'});
@@ -440,9 +443,9 @@ export async function runProbe(options={}) {
       const dir=path.join(out,'parity'),file=`${profile}-${view.id}.png`,basePath=path.join(dir,'.base-'+file),controlPath=path.join(dir,'.control-'+file);
       const settle=await standardView(g.page,view,index,{parity:true});
       const cellAtlas=await g.page.evaluate(auditCellAtlasInPage);
-      const programs=await sources(g.page);for(const p of programs)allSources.set(p.sha256,p);
+      const captured=await parityProgramSources(g.page),programs=captured.programs;for(const p of captured.rawPrograms)allSources.set(p.sha256,p);
       const png=await canvasScreenshot(g.page),decoded=decodePng(png),hashes=programs.map(p=>p.sha256);
-      const row={profile,view:view.id,tree:g.session.tree,bootRole:role,sourceSet:hashes,rgbaSha256:sha256(decoded.data),width:decoded.width,height:decoded.height,settle,cellAtlas,pixelStats:pixelStats(decoded),pass:false};
+      const row={profile,view:view.id,tree:g.session.tree,bootRole:role,sourceSet:hashes,programEligibility:captured.audit,rgbaSha256:sha256(decoded.data),width:decoded.width,height:decoded.height,settle,cellAtlas,pixelStats:pixelStats(decoded),pass:false};
       if(view.id==='game_8'){
         const audit=await g.page.evaluate(auditParityDrawsInPage).catch(error=>({schema:'hp-xb10-draw-audit/1',error:String(error)}));
         if(audit){const file=`${role}-${profile}-${view.id}-draws.json.gz`,bytes=gzipSync(JSON.stringify(audit));fs.writeFileSync(path.join(dir,file),bytes);row.drawAudit={file,sha256:sha256(bytes),schema:audit.schema};}

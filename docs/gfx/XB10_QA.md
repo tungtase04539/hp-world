@@ -637,3 +637,123 @@ diff --git a/js/main.js b/js/main.js
 All six browser sessions have zero page/console errors. Lite asset fallback/aborted loads and the T3 body404 are retained as limitations, not full-residency evidence. Existing XB10 tests remain52/52. Probe source, every verdict/view/budget/tolerance, supplementary semantics and the `hp-xb10-bundle/1` contract are byte-identical. Native summary/comparison JSON is gzip-preserved byte-exact; `compression.json` records input/output/roundtrip hashes. Full regression, scope, inherited failures and host checks are in `docs/FIX2_REPORT.md`.
 
 STATUS: NO-GO — image parity and signs pass; T3 retained-GLSL parity still open, complete warmup/asset-history fix not validated.
+
+## FIX2FU (2026-11-06)
+
+The B2 proposal is now applied to `js/warmup.js` and `js/main.js`, gated by
+`qaAllowed()`, `qa=1` and the parity runner's `__xb10NativeClock.parityActive`.
+Ordinary player/count/performance boots retain the 1,500 ms warmup limit.
+Parity follows replacement `player.ready` promises, drains asset uploads and
+deferred landmarks, then exhausts scene/actor/bloom compilation and horizon
+readiness/uploads. It releases the landmark idle event before waiting; Start
+still waits for `boot.finish`. Exhaustive provider failure fails readiness.
+`sessions[].parityWarmup` records the result; `budgetMs:null, exhaustive:true`
+means an exhaustive QA run, rather than a missing bounded measurement.
+
+The external Node supervisor runs the unchanged B1 child command once:
+
+```sh
+node tools/qa/gfx/xb10_watchdog.mjs --mode parity --base . --final . \
+  --out /work/evidence/fix2fu/parity
+```
+
+It records `watchdog.json` and `probe.log` while the child runs. The default
+total deadline is 7,200,000 ms; silence for 1,200,000 ms also fails. These use
+the parent process's real clock, independently of page clocks, rAF and CDP.
+On expiry it preserves partial results, records a failing summary, and sends
+TERM/KILL to the owned process tree, including separate browser process groups.
+Linux PID start times prevent signalling a reused PID. Exit 124 means timeout;
+`--timeout-ms`, `--idle-ms`, `--grace-ms` configure the supervisor only.
+
+`xb10_programs.mjs` observes compilation before the first runtime shader warmup.
+A GLSL source is excluded only if every observed compile owner is a cancelled
+GLB (AbortError or observed removal of its attached root), none remains in a
+scene, none has submitted a draw, and no live or retained warmup material owns
+the program. Unknown owners and ordinary compile errors stay in the set. Hidden
+resident GLBs, shared programs, detached warm representatives and previously
+drawn programs stay too. No material or renderer program is disposed/reset.
+There is no source-hash allowlist. Another eligible program with identical GLSL
+always protects that hash. Every capture retains `programEligibility` with the
+raw source set and all exclusions/owner evidence; compressed source files keep
+the raw linked GLSL, including exclusions. Strict RGBA equality, all 24 views at
+T1/T3, self-controls and verdict functions are unchanged.
+
+One complete B1 child run used clean candidate
+`02c8443630ad22cefdc5c06469bc36711d5faa14`, 21:34:02–22:45:42 UTC, with one
+Chromium 156.0.8078.73/SwiftShader and six sequential fresh contexts. Both roots
+were the same candidate. This is a reproducibility control; it does not compare
+with the unmodified snapshot. The standard 320×180 DPR1/MSAA0 setup, clocks,
+seed, cameras, all 24 views and every strict verdict function remain unchanged.
+No second B1 run was made.
+
+| Profile | Exact base/final RGBA | Exact final/final RGBA | Exact base/control RGBA | Equal GLSL base/final; final/final | Settled controls |
+| --- | --- | --- | --- | --- | --- |
+| T1 | 24/24 | 24/24 | 24/24 | 24/24; 24/24 | 24/24 |
+| T3 | 24/24 | 24/24 | 24/24 | 0/24; 24/24 | 24/24 |
+
+`selfControl.pass=true`, **`parity.pass=false`**, `deterministicPass=false`,
+`nondeterministicViews=[]`; native CLI exit **1**, `fatal:null`. All T3 rows have
+label `FAIL` with passing controls, rather than `NONDETERMINISTIC-CONTROL`.
+T1 ends with 119 unique source hashes in each boot; T3 ends with 231/232/232
+in base/control/final. Every warmup finishes with `stage:"complete"`, horizon
+ready, no provider error and `exhaustive:true`. The two historical skin/morph
+depth hashes `b3ec7b…bfaf` and `d5cb02…6a6a` are now present in all T3 boots.
+
+The sole remaining difference at **every** T3 view is
+`e36bf988cc6f1b4b4f83eda9587667ebd1cbca3cea1cdd9be80aa9d8ecef60a0`, present
+only in control/final. Its vertex GLSL is byte-identical to the common Lê Chân
+program `b8a5e75b815494bd4462aac433a92e6ad563bbce21d1f062490ed694c0f1f6a1`.
+The fragment difference is precisely the screen variant's `TONE_MAPPING`,
+tone-mapping functions and sRGB output transfer versus the common program's
+linear output without tone mapping. These are actual linked sources, not cache
+keys. `LeChan-fragment.diff` retains the complete diff.
+
+The extra program was never submitted by `renderBufferDirect`, but compile
+owner 7 is a **complete, attached** `assets/lechan.glb` root, with no removal
+or compile error. Its material still protects the program; warm traversal owner
+185 also observes it. It is therefore **not eligible** for the cancelled-GLB
+exception. Exactly **zero** programs were excluded in all 144 captures. Network
+`ERR_ABORTED` alone is not proof that a linked program lost its owner. Removing
+this hash, clearing material caches, or treating an attached hidden GLB as an
+orphan would conceal the remaining failure. Exhaustive later warmup cannot
+undo a screen variant linked earlier. Canonical render-target handling before
+the first GLB compile still needs a fix; this run does not record that call's
+exact target/time, so it does not prove which startup callback selected it.
+
+All 144 CPU cell-atlas audits are readable; each corresponding page matches
+across boots (T1 two pages, T3 seven). `game_8` and `cam_spawn` are exact in all
+three pairings at both tiers. Native T3 failure PNGs retain all three identical
+images because GLSL equality still fails. The viewed street, Opera and port
+captures show the world, not a title screen.
+
+Every session has zero page/console errors. Each T3 boot retains the inherited
+`/assets/n2s/N1_body_male.glb` 404; request-failure counts are T1 29/27/28 and
+T3 33/22/27. Full-to-lite software fallbacks remain in the native server logs;
+this is not full-asset residency or RTX performance/colour evidence. All contexts,
+browser and servers closed; the watchdog finished normally with child code1,
+`timedOut:false`, `survivors:[]`.
+
+Tests: `node --import ./tests/net/register.mjs --test --test-concurrency=1
+tests/fix2fu_*.test.mjs tests/perf1_warmup.test.mjs tests/gfx_xb10a_*.test.mjs`
+passed **72/72**, no failures/skips. New tests exercise exhaustive late layouts,
+horizon completion, provider failure/stall, the unchanged player deadline,
+cancelled/shared/live/drawn/warm program owners, raw GLSL retention and duplicate
+hash protection, plus external total/idle expiry, blocked event loops and
+descendants in separate process groups. Syntax and diff whitespace checks pass.
+The post-B1 review tightened observer ownership: unrelated environment helpers
+created inside a GLB compile stay unknown unless the GLB material actually owns
+their programs. This has a regression test. The final 72-test run includes this
+change; the native browser evidence remains bound to `02c8443`. It excluded zero
+programs already, and the stricter ownership rule does not waive its failure.
+
+Evidence is `/work/evidence/fix2fu/`: `final-analysis.json`, `atlas-consistency.json`,
+`LeChan-program-owners.json`, `LeChan-fragment.diff`, `contracts-verified.json`,
+`scope.json`, `tests.tap` (initial71), `tests-final.tap` (final72), and native
+`parity/` sources/images/watchdog/logs.
+Large native JSON is gzip-preserved byte-exact; `compression.json` binds original,
+compressed and roundtrip hashes. The earlier FIX2 report remains historical.
+Only QA warmup/readiness and probe instrumentation changed; the optional day
+emissive adjustment was omitted.
+
+STATUS: NO-GO — self-control and all RGBA pairs pass; one retained Lê Chân
+screen-program variant still prevents strict T3 base/final GLSL parity.

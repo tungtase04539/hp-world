@@ -83,6 +83,7 @@ import { initGfx2 } from './gfx/index.js';
 
 // QA measurement only: opt in from startup; public hosts cannot freeze gameplay.
 const params = new URLSearchParams(location.search);
+const _parityWarmup = qaAllowed() && params.get('qa') === '1' && window.__xb10NativeClock?.parityActive === true;
 const _gfx = initGfx2({ params, device: { TIER, IS_MOBILE, IS_IOS, GPU_NAME, SOFTWARE_GL, GFX }, graphics: GRAPHICS, bootLite: () => bootSession().recover().lite });
 const perfStatic = qaAllowed() && params.get('qa') === '1' && params.get('perfstatic') === '1';
 
@@ -113,6 +114,7 @@ const renderer = new THREE.WebGLRenderer({
   canvas, antialias: false,
   powerPreference: 'high-performance',            // LƯU Ý: Windows KHÔNG đổi được card bằng cờ này — xem device.js IGPU_ON_BIG_MACHINE
 });
+if (_parityWarmup) window.__xb10ObserveRenderer?.(renderer);
 // KHỞI ĐỘNG theo tier: TIER 3 (GPU rời) 1.5 rồi autoQuality nâng dần tới 2; TIER 2 (iGPU) bắt đầu 1.0 và
 // autoQuality nâng tới 1.5 nếu giữ được nhịp (đo 2026-09-05: Radeon 890M + bóng + bloom ở 1.25 = p50 52 ms).
 // Máy yếu ghim 1.0.
@@ -1659,7 +1661,23 @@ if (CITYX_ON) {
 // Keep material owners alive: disposing a representative material deletes the
 // cached GL program when the last real actor using it disappears.
 let _warmOwners;
+if (_parityWarmup) {
+  window.__hp.parityWarmup = { stage: 'readiness' };
+  // Appearance can replace ready while the previous request is resolving.
+  let ready;
+  do { ready = player.ready; await ready; } while (ready !== player.ready);
+  // Deferred landmark builders wait on this idle gate. In parity only, release
+  // it before exhaustive warming; boot.finish still controls Start readiness.
+  window.dispatchEvent(new Event('hp3d:boot-ready'));
+  while (assetsBusy() || world.lmProc?.pending) {
+    pumpAssetUploads(8);
+    await new Promise(resolve => requestAnimationFrame(resolve));
+  }
+  if (world.lmProc?.error) throw new Error(world.lmProc.error);
+  window.__hp.parityWarmup = { stage: 'warmup', player: player.n1Status?.() };
+}
 const _warmup = warmupScene({
+  exhaustive: _parityWarmup,
   renderer, scene, camera, renderTarget: scenePass?.sceneRT ?? null,
   horizon: horizonCity,
   prepare: () => { dayNight.update(0, pState.pos, camera); },
@@ -1682,6 +1700,11 @@ const _warmup = warmupScene({
 animate();
 (_gfx.core ? _warmup.then(async result => { await _gfx.warm(renderer, camera, scenePass?.sceneRT); return result; }) : _warmup).then(result => {
   _warmOwners = result.retained;
+  if (_parityWarmup) {
+    window.__xb10ProgramAudit?.retain(result.retained);
+    Object.assign(window.__hp.parityWarmup, { stage: result.reason, stats: result.stats, error: result.error ?? null });
+    if (result.reason !== 'complete') throw new Error('Parity warmup failed: ' + (result.error || result.reason));
+  }
   _T.compileSyncMs = Math.round(result.stats.compileSyncMs);
   _T.compileDoneAt = Math.round(performance.now());
   _T.warmBy = result.reason;
