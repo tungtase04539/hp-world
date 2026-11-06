@@ -3,14 +3,25 @@ import {ledger} from './quest3_store.js';
 import {v2bus} from './v2/bus.js';
 import {randomInt} from 'node:crypto';
 import {createHash} from 'node:crypto';
+import {parseBool} from './v2/registry.js';
 import {createClubHeadquarters} from './club_headquarters.js';
 const fail=(s,status=409)=>{throw Object.assign(Error(s),{status});};
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-export function createInteriors({db,position,now=Date.now,roll=()=>randomInt(100),clubPlace,blocked}={}){
+export function createInteriors({db,position,now=Date.now,roll=()=>randomInt(100),clubPlace,blocked,v2Enabled=parseBool(process.env.V2_ENABLED),lotDoor=()=>null,specialPlace=async()=>null}={}){
  const expiry=()=>new Date(now()+ROOM_LEASE);
  const hq=createClubHeadquarters({now,front:clubPlace,blocked});
  async function resolve(q,location){
   if(typeof location!=='string')return null;
+  if(v2Enabled===true){
+   if(location.startsWith('shop4:')){
+    const lotId=location.slice(6),door=await lotDoor(lotId);
+    if(!/^lot\.k[1-8]\.[a-z0-9_]+$/.test(lotId)||!door||![door.x,door.z].every(Number.isFinite))return null;
+    const shop=await q.one("SELECT kind,data FROM v2_shop4_holders WHERE lot_id=$1 AND open AND kind IN ('front','stall')",[lotId]);
+    return shop?{id:location,lotId,kind:'shop4',shopType:shop.data.shopType,label:shop.data.shopType??'Cửa hàng',x:door.x,z:door.z,wallX:door.x,wallZ:door.z,yaw:0,area:100,variant:0}:null;
+   }
+   // G23 extension: inject specialPlace(q,location) -> place|null; existing namespaces keep precedence.
+   if(!location.startsWith('club:')&&!location.startsWith('quan:')&&!location.startsWith('rb-')){const special=await specialPlace(q,location);if(special)return special;}
+  }
   if(location.startsWith('club:'))return hq.resolve(q,location);
   if(!location.startsWith('quan:'))return placeById(location);const owner=location.slice(5);if(!UUID.test(owner))return null;const st=await q.one("SELECT * FROM player_quan WHERE account_id=$1 AND open AND mode IN ('indoor','mall') AND updated_at>$2",[owner,new Date(now()-60000)]);const base=st&&placeById(st.facade);return base?{...base,id:location,kind:'quan',label:st.name}:null;
  }
