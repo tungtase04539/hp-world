@@ -130,15 +130,28 @@ array once and merges it with the gaps into a nine-layer numeric array shared
 by the sky and CPU shadow mirror. A complete authored manifest retains its
 compressed GPU array. The injected texture system owns the decoded source;
 clouds own the merged array and shadow pair.
+The render sampler always keeps all nine fallback layers bound while a partial
+source is awaiting `prepare()`, including when `prepare()` is never called.
+Readback uses a separate `gfx4a_decodeArray` sampler, so compact layer indices
+never reach a normal sky/shadow draw.
 
 `info().fallback` is `false` for all authored states, `{ states: [...] }` for
 partial publication, and `true` for all procedural states or an array load
 error. Every gap therefore remains truthy. One informational message per
 instance describes gaps; `loadError` retains decoder failures. The fallback
 uses the supplied seed and does not confer publication approval on source art.
-Its five periodic fbm octaves start at 160 cells per tile. A deterministic
-256-bin mid-rank histogram normalisation spreads raw values across coverage
-thresholds. The fallback C8 gate uses the same 512-square, 600 m top-down frame
+Partial readback also matches each missing layer's numeric mean/contrast to a
+published reference chosen by coverage distance (+.15 across cloud classes).
+Moments integrate the periodic bilinear footprint, including neighbouring texel
+correlations, so linear filtering does not undo the contrast match. Only a
+mismatch above 10% triggers an affine adjustment; authored layers and
+standalone fallback stay intact. Flat references cannot define contrast and are
+left out. `info().styleMatches` records the reference, moments before/after and
+scale. Both the merged sky array and CPU/shadow pair use these calibrated layers.
+Its band-limited periodic fbm starts with a low 64-cell octave (weight .25)
+and a 128-cell octave (weight 1), rejecting frequencies above grid/2 on the
+min(256, resolution) grid. It centres raw values at .45 with gain 1.15 and
+omits histogram stretching. Coverage edges retain the XD6 smoothstep. The fallback C8 gate uses the same 512-square, 600 m top-down frame
 as the probe: at least five four-connected patches of at least four pixels on
 T3/T2, at least two eye-level shadow edges, and mean cross-fade step at most
 0.05 per second. `--fallback-only` forces just the cloud sources procedural;
@@ -154,6 +167,11 @@ loader still chooses formats, mip levels, worker limits and storage accounting.
 
 Each state uses XD6's coverage smoothstep, softness, base darkness, silver rim,
 high veil, altitude and speed range. Both masks are remapped **before** mixing.
+Every dome ray, self-shadow tap and veil tap uses a grazing mip footprint:
+`clamp(log2(1/max(sin(el),.05))*1.25, 0, log2(resolution))` (veil at least mip 1).
+Density fades with smoothstep from ray Y .025 to .20. The CPU mirror uses
+`cloudViewAt(sinEl, resolution)`; sampler helpers retain their explicit `lod`.
+Ground shadows retain their physical penumbra mip, independent of the view ray.
 The shadow pair stores their raw values in R/G, rebuilt only when a state pair
 or source changes. Updating the blend is a uniform change. A continuous
 interpolation of altitude/tile shares one sampling frame during transitions.
@@ -225,6 +243,20 @@ haze and altitude grade. The env variant omits the sun disc and stars, and
 retains ground fill. Sky/flash changes are uniform-only. Lightning adds the
 authored scene-linear contribution inside the bolt's azimuth cone.
 
+XB4aFUFU softens that 40° cone with a squared smoothstep and a vertical Gaussian
+centred at elevation 30°. The peak remains six scene-linear units; the same
+contribution illuminates the cloud base and high veil. `setFlash` still sets an
+immediate clamped intensity, with no implicit timer or decay. An optional driver
+uses the pure, seeded real-millisecond envelope:
+
+```js
+import { flashEnvelope, createFlashDriver } from './sky/flash.js';
+const flash = createFlashDriver({ sky2: dome, seed });
+flash.trigger(nowMs, azimuthRad);
+flash.update(nowMs); // call each frame with the same real/server clock
+flashEnvelope(elapsedMs, seed); // 40 ms attack, 160 ms release, smaller second pulse
+```
+
 T3 takes the authored eight ray steps through two layers. T2 uses two layers
 with an offset self-shadow sample, T2M two layers, T1/T0 one layer. Neither
 profile nor weather rebuilds a material. Warm registrations use `scene` for
@@ -284,6 +316,16 @@ It continues through both variants to preserve failure evidence. Any failed row 
 the manifest and its pair stays in `quarantine/`; the command exits nonzero.
 Never publish that directory. Two complete runs compare KTX2 and manifest
 bytes; duration logs are deliberately separate from deterministic outputs.
+XB4aFUFU extends the fallback search to effort 0/1 and the already exposed
+catmullrom/lanczos6/lanczos12/blackman/gaussian/bell/b-spline mip filters (effort 5,
+quality 255). A rejected variant therefore retains up to 19 attempts. The
+verifier and both L0/L2 34 dB gates stay unchanged. A passing sibling of a
+rejected variant remains quarantined with its row. `--only` writes a subset
+manifest; retain/audit the complete approved manifest when combining retries.
+The XB4aFUFU audit retained 194 distinct attempts across 32 variants (113 prior
+settings plus 81 additional settings). None of the nine failing variants was
+rescued: the verified manifest still has 11 rows/22 files and five quarantined
+pairs. `docs/XB4aFUFU_REPORT.md` records the unchanged gates and evidence paths.
 
 The probe serves only the repository and its fixed local evidence prefix. Its
 import map supplies a no-op asset-lighting shim solely to avoid `assets.js`'s
@@ -303,6 +345,18 @@ explicit in `fallbackStates`; a gap is never counted as an authored layer.
 Puddles still require all three verified rows. The follow-up report records
 both the verified-manifest run across five profiles and separate fallback-only
 T3/T2 runs.
+The additional `styleFade` step renders authored/fallback raw masks, their .5
+mix and a real scene transition at 0/30/60 seconds. Numeric full-tile luminance
+mean/stddev must agree within 10%; the raw midpoint mean must equal the two
+endpoints' average within 1/255. Its program count must stay unchanged. Scene
+lighting/coverage continue their weather interpolation; source-style metrics
+do not conflate those intended weather changes with a texture mismatch.
+The final XB4aFUFU run passed this step on T3/T2/T2M/T1/T0: source mean differed
+by at most 0.032686% and contrast by at most 1.775793%, with zero extra programs.
+Its fallback C8 mean absolute four-neighbour Laplacian fell from 1.092190011 to
+0.655542895 at seed 1480733761 and from 1.087049108 to 0.659252846 at seed 19
+(the same deterministic source grid on T3/T2). These are numeric mask checks;
+the report retains the earlier failed candidates and full software-probe limits.
 `?cost=1` exposes `window.xb4aCost.draw(variant)` for XH1, with `baseline`,
 `sky-clear`, `sky-cloudy`, `cloud-shadow` and `combined` variants; software evidence
 contains no timing result. SwiftShader proves shader composition and paired

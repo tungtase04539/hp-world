@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { installSky2 } from '/js/gfx/sky/index.js';
 import { sunDirectionAt, weatherLight } from '/js/gfx/sky/tod.js';
 import { skyColorJS, lowSunDesat } from '/js/gfx/sky/sky2.js';
+import { createFlashDriver } from '/js/gfx/sky/flash.js';
 import { xd6TextureBudget } from '/js/gfx/sky/clouds.js';
 import { sunIrradiance, sunDirection, elevDeg } from '/js/skymodel.js';
 import { createMaterialLibrary } from '/js/gfx/materials/library.js';
@@ -70,7 +71,8 @@ async function build(profile){
   const sun=new THREE.DirectionalLight(0xffffff,2),hemi=new THREE.HemisphereLight(0xffffff,0x606060,.5);scene.add(sun,hemi);
   const envScene=new THREE.Scene(),envMesh=new THREE.Mesh(install.sky2.mesh.geometry,install.sky2.envMaterial);envMesh.frustumCulled=false;envScene.add(envMesh);
   const target=new THREE.WebGLRenderTarget(512,512,{depthBuffer:true});
-  function set(condition){const f=conditionFrame(condition);f.camera=camera;install.update(f);install.sky2.setFlash(condition.flash??0,Math.atan2(f.sunDir[0],-f.sunDir[2]));sun.position.fromArray(f.sunDir).multiplyScalar(1000);const E=sunIrradiance(f.sunDir[1]),w=weatherLight(f.weather);sun.color.setRGB(...E);sun.intensity=w.sunMul;hemi.intensity=w.ambMul*.5;renderer.toneMappingExposure=condition.hours>=17?4:1;}
+  const flashDriver=createFlashDriver({sky2:install.sky2,seed:0x58423441});
+  function set(condition){const f=conditionFrame(condition);f.camera=camera;install.update(f);flashDriver.trigger(0,Math.atan2(f.sunDir[0],-f.sunDir[2]));flashDriver.update(condition.flash?40:600);sun.position.fromArray(f.sunDir).multiplyScalar(1000);const E=sunIrradiance(f.sunDir[1]),w=weatherLight(f.weather);sun.color.setRGB(...E);sun.intensity=w.sunMul;hemi.intensity=w.ambMul*.5;renderer.toneMappingExposure=condition.hours>=17?4:1;}
   set(conditions[0]);
   const programFamilies=await compareProgramFamilies(profile,install.cloudShadow.patch);
   await lib.warm(renderer,camera,scene);
@@ -145,12 +147,34 @@ async function arrayChecks(b,profile){
     const merged=name==='clouds'?{w:runtime.image.width,h:runtime.image.height,layers:runtime.image.depth,expectedResolution:b.install.clouds.settings.resolution,pass:runtime.image.width===b.install.clouds.settings.resolution&&runtime.image.height===b.install.clouds.settings.resolution&&runtime.image.depth===9}:null;
     if(!rows.length){groups.push({name,complete:true,authoredComplete:false,authoredLayers:0,fallbackStates:missing.map(id=>id.slice('XD6/cloud_'.length)),source:'procedural',merged,pass:merged?.pass===true});continue;}
     const array=await b.textures.loadArray(rows,'mask'),variant=pickVariant(profile,rows[0],textureBudget),format=predictFormat('mask',b.textures.info().caps),actual={format:array.format,w:array.image.width,h:array.image.height,levels:array.mipmaps.length,layers:array.image.depth},expected={format:format.format,w:variant.w,h:variant.h,levels:variant.levels,layers:rows.length},pass=Object.keys(expected).every(k=>expected[k]===actual[k]);
-    const u=b.install.sky2.uniforms,previous=u.gfx4a_cloudArray.value,target=new THREE.WebGLRenderTarget(actual.w,actual.h,{depthBuffer:false});u.gfx4a_cloudArray.value=array;u.gfx4a_rawSize.value.set(actual.w,actual.h);
+    const u=b.install.sky2.uniforms,previous=u.gfx4a_decodeArray.value,target=new THREE.WebGLRenderTarget(actual.w,actual.h,{depthBuffer:false});u.gfx4a_decodeArray.value=array;u.gfx4a_rawSize.value.set(actual.w,actual.h);
     try{for(let layer=0;layer<rows.length;layer++){u.gfx4a_rawLayer.value=layer;const data=rawRender(b.envScene,new THREE.PerspectiveCamera(90,1,1,100),target);images.push({id:rows[layer].uid,image:png(data,actual.w,actual.h)});}}
-    finally{u.gfx4a_rawLayer.value=-1;u.gfx4a_cloudArray.value=previous;target.dispose();}
+    finally{u.gfx4a_rawLayer.value=-1;u.gfx4a_decodeArray.value=previous;target.dispose();}
     groups.push({name,complete:true,authoredComplete:missing.length===0,authoredLayers:rows.length,fallbackStates:missing.map(id=>id.slice('XD6/cloud_'.length)),actual,expected,formatName:format.name,merged,pass:pass&&(!merged||merged.pass)});
   }
   checkGL('decoded arrays');return {complete:groups.every(g=>g.complete),groups,images};
+}
+function luminanceStats(data){let mean=0,square=0;for(let i=0;i<data.length;i+=4){const value=(.2126*data[i]+.7152*data[i+1]+.0722*data[i+2])/255;mean+=value;square+=value*value;}const n=data.length/4;mean/=n;return {mean,contrast:Math.sqrt(Math.max(0,square/n-mean*mean))};}
+async function styleFadeChecks(b){
+  const matches=b.install.clouds.info().styleMatches;
+  if(!matches.length)return {applicable:false,reason:'no authored/fallback pair',pass:true,images:[]};
+  const choice=matches.find(row=>row.state==='cold')??matches[0],u=b.install.sky2.uniforms,states=b.install.clouds.states,images=[],sources=[],before=renderer.info.programs.length,previous=u.gfx4a_decodeArray.value;
+  // Observe numeric mask style on the same full-tile sampling frame. Weather
+  // coverage and lighting intentionally differ between states; they are not a
+  // texture-style metric. The scene mid-fade below retains their real blend.
+  u.gfx4a_decodeArray.value=u.gfx4a_cloudArray.value;u.gfx4a_rawSize.value.set(size,size);
+  try{for(const [id,layer,next,t]of [['authored',states.indexOf(choice.reference),-1,0],['fallback',states.indexOf(choice.state),-1,0],['mid',states.indexOf(choice.reference),states.indexOf(choice.state),.5]]){
+    u.gfx4a_rawLayer.value=layer;u.gfx4a_rawNext.value=next;u.gfx4a_rawMix.value=t;
+    const pixels=rawRender(b.envScene,new THREE.PerspectiveCamera(90,1,1,100),b.target);sources.push({id,...luminanceStats(pixels)});images.push({id:'style_'+id,image:png(pixels)});
+  }}finally{u.gfx4a_rawLayer.value=-1;u.gfx4a_rawNext.value=-1;u.gfx4a_rawMix.value=0;u.gfx4a_decodeArray.value=previous;}
+  b.set({...conditions[1],state:choice.reference});
+  const frames=[];
+  for(const [id,second]of [['start',0],['mid',30],['end',60]]){
+    const frame=conditionFrame({...conditions[1],state:choice.state});frame.weather={...frame.weather,from:choice.reference,transitionStart:0,transitionEnd:60000,now:second*1000};b.install.update(frame);
+    renderer.render(b.scene,b.camera);const pixels=screenPixels();frames.push({id,second,transition:b.install.clouds.state().t,...luminanceStats(pixels)});images.push({id:'style_scene_'+id,image:png(pixels)});
+  }
+  const [a,f,m]=sources,meanDelta=Math.abs(f.mean/a.mean-1),contrastDelta=Math.abs(f.contrast/a.contrast-1),midMeanError=Math.abs(m.mean-(a.mean+f.mean)/2),programsAdded=renderer.info.programs.length-before;
+  checkGL('authored fallback mid-fade');return {applicable:true,state:choice.state,reference:choice.reference,calibration:choice,allCalibrations:matches,sources,frames,meanDelta,contrastDelta,midMeanError,programsAdded,pass:meanDelta<=.1&&contrastDelta<=.1&&midMeanError<=1/255&&frames[1].transition===.5&&programsAdded===0,images};
 }
 async function runCost(){const profile=query.get('profile')??'T3',b=await build(profile),variants=['baseline','sky-clear','sky-cloudy','cloud-shadow','combined'],draw=variant=>{if(!variants.includes(variant))throw Error('Unknown cost variant');b.set(conditions[variant==='sky-clear'?0:1]);b.install.sky2.mesh.visible=variant.startsWith('sky-')||variant==='combined';b.install.cloudShadow.uniforms.gfx4a_shadowActive.value=variant==='cloud-shadow'||variant==='combined'?1:0;renderer.render(b.scene,b.camera);};for(const variant of variants)draw(variant);window.xb4aCost={renderer,profile,variants,draw,dispose:()=>b.dispose()};const debug=gl.getExtension('WEBGL_debug_renderer_info'),gpu=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);return {mode:'cost',profile,gpu,software:/swiftshader|llvmpipe|software/i.test(gpu),variants,timing:null,pass:shaderErrors.length===0&&glErrors.length===0,shaderErrors,glErrors};}
 async function run(){
@@ -160,7 +184,7 @@ async function run(){
     const record={profile,afterWarm,programsAfterWarm:renderer.info.programs.length-afterWarm,warmed,programFamilies:b.programFamilies,conditions:frames,clouds:b.install.clouds.info(),diagnosticPreserved:window.__hp.gfx.sentinel==='preserved'&&window.__hp.gfx.sky.info===b.install.info};
     profiles.push(record);
     record.skyPrograms=warmed.filter(p=>p.name==='GFX2Sky'||p.name==='GFX2SkyEnv').length;
-    if(!smoke){Object.assign(record,await identityAndMirror(b));record.shadow=await shadowChecks(b);record.crossfade=await crossfadeChecks(b);record.arrays=await arrayChecks(b,profile);console.info('XB4a probe completed '+profile);}
+    if(!smoke){Object.assign(record,await identityAndMirror(b));record.shadow=await shadowChecks(b);record.crossfade=await crossfadeChecks(b);record.styleFade=await styleFadeChecks(b);record.arrays=await arrayChecks(b,profile);console.info('XB4a probe completed '+profile);}
     b.dispose();
   }
   const debug=gl.getExtension('WEBGL_debug_renderer_info'),gpu=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);

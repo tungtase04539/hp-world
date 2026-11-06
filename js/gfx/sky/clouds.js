@@ -6,7 +6,32 @@ const clamp=x=>Math.max(0,Math.min(1,x));
 const mix=(a,b,t)=>a+(b-a)*t;
 const smooth=x=>{const t=clamp(x);return t*t*(3-2*t);};
 const wrap=(x,n)=>((x%n)+n)%n;
+/** View footprint for a horizontal cloud layer; sin(el) is the unit ray's Y. */
+export function cloudViewAt(sinEl,resolution){
+  return {lod:Math.max(0,Math.min(Math.log2(resolution),Math.log2(1/Math.max(sinEl,.05))*1.25)),densityFade:smooth((sinEl-.025)/.175)};
+}
 export function coverageMask(tex,coverage,soft){return smooth((tex-(1-coverage-soft))/(2*soft));}
+function styleStats(data,resolution){
+  let mean=0,square=0;
+  for(let i=0;i<data.length;i++){
+    const value=data[i]/255;mean+=value;
+    if(!resolution){square+=value*value;continue;}
+    // Exact second moment integrated over every periodic bilinear cell.
+    // Adjacent texel correlations matter: point moments overstate the
+    // contrast of a high-frequency fallback once linear filtering is applied.
+    const x=i%resolution,y=Math.floor(i/resolution),down=(y+1)%resolution*resolution,right=(x+1)%resolution,left=(x+resolution-1)%resolution;
+    square+=value*(4*value+2*data[y*resolution+right]/255+2*data[down+x]/255+(data[down+right]+data[down+left])/510)/9;
+  }
+  mean/=data.length;return {mean,contrast:Math.sqrt(Math.max(0,square/data.length-mean*mean))};
+}
+/** Match numeric mask style only when either moment differs by more than 10%.
+ * Authored pixels are immutable. Flat synthetic references cannot define style. */
+export function matchFallbackStyle(data,reference,resolution){
+  const before=styleStats(data,resolution),target=styleStats(reference,resolution),meanDiff=Math.abs(before.mean-target.mean)/Math.max(target.mean,1/255),contrastDiff=Math.abs(before.contrast-target.contrast)/Math.max(target.contrast,1/255);
+  if(target.contrast<1/255||meanDiff<=.1&&contrastDiff<=.1)return {data,before,target,after:before,adjusted:false};
+  const scale=contrastDiff>.1&&before.contrast>0?target.contrast/before.contrast:1,mean=meanDiff>.1?target.mean:before.mean,out=Uint8Array.from(data,x=>Math.round(255*clamp((x/255-before.mean)*scale+mean)));
+  return {data:out,before,target,after:styleStats(out,resolution),adjusted:true,scale};
+}
 export function windAt({state='clear',season='autumn',wind=0}={}){
   const speed=SKY_DATA.weather[state]?.cloud.speedMs??SKY_DATA.weather.clear.cloud.speedMs,fromDeg=state==='cold'||season==='winter'?45:season==='summer'?135:90,speedMs=mix(speed[0],speed[1],clamp(wind)),a=fromDeg*Math.PI/180;
   // Meteorological "from": the pattern travels away from this bearing.
@@ -21,14 +46,12 @@ export function xd6TextureBudget(budget){
 }
 function lattice(x,y,n,seed){let v=(Math.imul(wrap(x,n),0x1f123bb5)^Math.imul(wrap(y,n),0x5f356495)^seed)>>>0;v=Math.imul(v^(v>>>16),0x7feb352d);v=Math.imul(v^(v>>>15),0x846ca68b);return((v^(v>>>16))>>>0)/4294967295;}
 function noise(x,y,period,seed){const a=Math.floor(x),b=Math.floor(y),u=smooth(x-a),v=smooth(y-b);return mix(mix(lattice(a,b,period,seed),lattice(a+1,b,period,seed),u),mix(lattice(a,b+1,period,seed),lattice(a+1,b+1,period,seed),u),v);}
-function fbm(u,v,seed){let sum=0,weight=.5,period=160;for(let i=0;i<5;i++){sum+=weight*noise(u*period,v*period,period,seed+i*1013);period*=2;weight*=.5;}return clamp((sum/.96875-.5)*2+.5);}
-function normalizeHistogram(data){
-  // Mid-rank CDF makes coverage thresholds useful across the full numeric
-  // range. The 160-cell fundamental resolves separate ~38m cloudy features
-  // within the 600m frame while remaining periodic across the 6km tile.
-  const hist=new Uint32Array(256),map=new Uint8Array(256);for(const v of data)hist[v]++;let total=0;
-  for(let v=0;v<256;v++){map[v]=Math.round(255*(total+hist[v]/2)/data.length);total+=hist[v];}
-  for(let i=0;i<data.length;i++)data[i]=map[data[i]];
+function fbm(u,v,seed,grid){
+  // Include the low 64-cell octave, then reject every octave above Nyquist.
+  // No histogram stretch: it amplified aliased cells into camouflage edges.
+  let sum=0,total=0,weight=.25,period=64;
+  for(let i=0;i<6&&period<=grid/2;i++,period*=2){sum+=weight*noise(u*period,v*period,period,seed+i*1013);total+=weight;weight=i===0?1:weight*.5;}
+  return total?clamp(.45+(sum/total-.5)*1.15):.45;
 }
 function samplePlane(data,w,h,u,v,channel=0,channels=1){
   const x=wrap(u,1)*w-.5,y=wrap(v,1)*h-.5,x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0;
@@ -49,14 +72,14 @@ function resizePlane(data,w,h,size){if(w===size&&h===size)return new Uint8Array(
 export function createClouds({profile='T0',textures,texManifest,seed=1}={}){
   const id=typeof profile==='string'?profile:profile.id,settings=SKY_DATA.profiles[id];if(!settings)throw new RangeError('Unknown cloud profile: '+id);
   const resolution=settings.resolution,states=SKY_DATA.states;let disposed=false,noted=false,fallback=true,loadError=null,cpuReady=true,sourceResolution=resolution;
-  let rawLayers=[],rawMips=[],pairMips=[],pairKey='',clock=0,lastState=null,forced=null,motionForQA=false;
+  let rawLayers=[],rawMips=[],pairMips=[],pairKey='',clock=0,lastState=null,forced=null,motionForQA=false,styleMatches=[];
   const offsetM=[0,0],grid=Math.min(256,resolution);
-  for(let layer=0;layer<states.length;layer++){const small=new Uint8Array(grid*grid);for(let y=0;y<grid;y++)for(let x=0;x<grid;x++)small[y*grid+x]=Math.round(255*fbm((x+.5)/grid,(y+.5)/grid,(seed^Math.imul(layer+1,0x9e3779b1))>>>0));normalizeHistogram(small);rawLayers.push(resizePlane(small,grid,grid,resolution));}
+  for(let layer=0;layer<states.length;layer++){const small=new Uint8Array(grid*grid);for(let y=0;y<grid;y++)for(let x=0;x<grid;x++)small[y*grid+x]=Math.round(255*fbm((x+.5)/grid,(y+.5)/grid,(seed^Math.imul(layer+1,0x9e3779b1))>>>0,grid));rawLayers.push(resizePlane(small,grid,grid,resolution));}
   rawMips=rawLayers.map(data=>mipChain(data,resolution,resolution));
   const arrayData=new Uint8Array(resolution*resolution*states.length);rawLayers.forEach((layer,i)=>arrayData.set(layer,i*resolution*resolution));
   const fallbackTexture=new DataArrayTexture(arrayData,resolution,resolution,states.length);fallbackTexture.format=RedFormat;fallbackTexture.type=UnsignedByteType;fallbackTexture.wrapS=fallbackTexture.wrapT=RepeatWrapping;fallbackTexture.minFilter=LinearMipmapLinearFilter;fallbackTexture.magFilter=LinearFilter;fallbackTexture.colorSpace=NoColorSpace;fallbackTexture.generateMipmaps=true;fallbackTexture.unpackAlignment=1;fallbackTexture.needsUpdate=true;
   const pairTexture=new DataTexture(null,resolution,resolution,RGBAFormat,UnsignedByteType);pairTexture.wrapS=pairTexture.wrapT=RepeatWrapping;pairTexture.minFilter=LinearMipmapLinearFilter;pairTexture.magFilter=LinearFilter;pairTexture.colorSpace=NoColorSpace;pairTexture.generateMipmaps=false;pairTexture.flipY=false;pairTexture.unpackAlignment=1;
-  const uniforms={gfx4a_cloudArray:{value:fallbackTexture},gfx4a_cloudPair:{value:pairTexture},gfx4a_cloudIndices:{value:new Vector2()},gfx4a_cloudCoverage:{value:new Vector4()},gfx4a_cloudMix:{value:1},gfx4a_cloudProjection:{value:new Vector4()},gfx4a_cloudShape:{value:new Vector4()},gfx4a_cloudEnabled:{value:1}};
+  const uniforms={gfx4a_cloudArray:{value:fallbackTexture},gfx4a_decodeArray:{value:fallbackTexture},gfx4a_cloudPair:{value:pairTexture},gfx4a_cloudIndices:{value:new Vector2()},gfx4a_cloudCoverage:{value:new Vector4()},gfx4a_cloudMix:{value:1},gfx4a_cloudProjection:{value:new Vector4()},gfx4a_cloudShape:{value:new Vector4()},gfx4a_cloudEnabled:{value:1}};
   let current={a:'clear',b:'clear',t:1,cloud:SKY_DATA.weather.clear.cloud,weather:{state:'clear'},light:weatherLight({state:'clear'})};
   // Browser policy is read only at construction, never on module import.
   const automation=typeof navigator!=='undefined'&&navigator.webdriver===true;
@@ -89,6 +112,13 @@ export function createClouds({profile='T0',textures,texManifest,seed=1}={}){
     open();const indices=layers.length===states.length?states.map((_,i)=>i):authoredIndices;
     if(layers.length!==indices.length)throw Error('Expected decoded published cloud layers in STATES order');
     layers.forEach((data,i)=>{rawLayers[indices[i]]=resizePlane(data,w,h,resolution);});
+    styleMatches=[];
+    if(indices.length<states.length){
+      for(let i=0;i<states.length;i++)if(!indices.includes(i)){
+        const cloud=SKY_DATA.weather[states[i]].cloud,score=index=>{const ref=SKY_DATA.weather[states[index]].cloud;return Math.abs(cloud.coverage-ref.coverage)+(cloud.class===ref.class?0:.15);},reference=indices.reduce((best,index)=>score(index)<score(best)?index:best);
+        const {data,...style}=matchFallbackStyle(rawLayers[i],rawLayers[reference],resolution);rawLayers[i]=data;styleMatches.push({state:states[i],reference:states[reference],footprint:'periodic bilinear',...style});
+      }
+    }
     rawMips=rawLayers.map(data=>mipChain(data,resolution,resolution));
     if(fallback){
       // Merge the decoded published subset with the seeded gaps once, before
@@ -101,12 +131,12 @@ export function createClouds({profile='T0',textures,texManifest,seed=1}={}){
   const manifestRows=texManifest?.rows??(Array.isArray(texManifest)?texManifest:[]),rows=states.map(state=>manifestRows.find(row=>row.uid==='XD6/cloud_'+state));
   const authoredIndices=textures?states.map((_,i)=>i).filter(i=>rows[i]?.maps?.mask?.full&&rows[i].maps.mask.lite):[],missing=states.filter((_,i)=>!authoredIndices.includes(i));
   if(missing.length)note('unavailable states: '+missing.join(', '));
-  const ready=authoredIndices.length?Promise.resolve().then(()=>textures.loadArray(authoredIndices.map(i=>rows[i]),'mask')).then(texture=>{if(disposed)return;uniforms.gfx4a_cloudArray.value=texture;sourceResolution=texture.image.width;fallback=missing.length?{states:[...missing]}:false;cpuReady=false;}).catch(error=>{if(disposed)return;loadError=error.message;fallback=true;note(loadError);}):Promise.resolve();
+  const ready=authoredIndices.length?Promise.resolve().then(()=>textures.loadArray(authoredIndices.map(i=>rows[i]),'mask')).then(texture=>{if(disposed)return;uniforms.gfx4a_decodeArray.value=texture;if(!missing.length)uniforms.gfx4a_cloudArray.value=texture;sourceResolution=texture.image.width;fallback=missing.length?{states:[...missing]}:false;cpuReady=false;}).catch(error=>{if(disposed)return;loadError=error.message;fallback=true;note(loadError);}):Promise.resolve();
   return {uniforms,ready,update,settings,states,state:()=>current,
     raw(u,v,layer=0,lod=0){open();if(!cpuReady)throw Error('Cloud CPU mirror awaits decoded layers');return sampleMips(rawMips[layer],u,v,lod);},
     sample:(u,v,lod=0)=>samplePair(u,v,lod).mask,samplePair,setDecodedLayers,
     setMotionForQA(enabled){motionForQA=enabled===true;},
-    info(){return {profile:id,resolution,sourceResolution,states:[...states],fallback:fallback&&typeof fallback==='object'?{states:[...fallback.states]}:fallback,loadError,cpuReady,layers:settings.layers,steps:settings.steps,static:settings.static,automationStill:automation&&!motionForQA,transition:current.t,from:current.a,state:current.b,offsetM:[...offsetM],wind:{...current.wind}};},
+    info(){return {profile:id,resolution,sourceResolution,states:[...states],fallback:fallback&&typeof fallback==='object'?{states:[...fallback.states]}:fallback,loadError,cpuReady,styleMatches:styleMatches.map(row=>({...row,before:{...row.before},target:{...row.target},after:{...row.after}})),layers:settings.layers,steps:settings.steps,static:settings.static,automationStill:automation&&!motionForQA,transition:current.t,from:current.a,state:current.b,offsetM:[...offsetM],wind:{...current.wind}};},
     dispose(){if(disposed)return;disposed=true;fallbackTexture.dispose();pairTexture.dispose();rawLayers=[];rawMips=[];pairMips=[];},
   };
 }
@@ -125,7 +155,7 @@ vec2 gfx4a_remappedPair(vec2 gfx4a_uv, float gfx4a_lod) {
   return vec2(gfx4a_remap(gfx4a_raw.r,gfx4a_cloudCoverage.x,gfx4a_cloudCoverage.y),gfx4a_remap(gfx4a_raw.g,gfx4a_cloudCoverage.z,gfx4a_cloudCoverage.w));
 }
 `+(sky?`
-uniform highp sampler2DArray gfx4a_cloudArray;
+uniform highp sampler2DArray gfx4a_cloudArray, gfx4a_decodeArray;
 float gfx4a_skyMask(vec2 gfx4a_uv, float gfx4a_lod) {
   float gfx4a_a = textureLod(gfx4a_cloudArray,vec3(gfx4a_uv,gfx4a_cloudIndices.x),gfx4a_lod).r;
   float gfx4a_b = textureLod(gfx4a_cloudArray,vec3(gfx4a_uv,gfx4a_cloudIndices.y),gfx4a_lod).r;
