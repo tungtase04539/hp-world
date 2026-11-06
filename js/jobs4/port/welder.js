@@ -13,7 +13,7 @@ export const mountWelder=Object.freeze((options={})=>{
  const {task,host={},profile='T1',design=PORT_DESIGN,clock,scene,input,camera,kit,signal}=options;
  if(task?.jobId!=='tho_han'||typeof clock?.nowMs!=='function')throw TypeError('invalid_welder_mount');
  const started=clock.nowMs(),at=()=>Math.max(0,clock.nowMs()-started);
- let disposed=false,cancelled=false,frame=options.frame,ownFrame=!frame,props,dropCss,pointerId=null,heldPointer=false,lastCameraMode=null,reported=false,lastGameHour=task.source.gameHour;
+ let disposed=false,cancelled=false,frame=options.frame,ownFrame=!frame,props,dropCss,pointerId=null,heldPointer=false,lastCameraMode=null,viewAspect=0,reported=false,lastGameHour=task.source.gameHour;
  const driver=createWeldReplay(task),removers=[];
  const recorder=host.recorder??createRecorder({task,submit:host.submit??{},cueProvider:weldCues,
   isCaughtUp:()=>{const s=driver.snapshot();return s.caughtUp&&s.queued===0;}});
@@ -47,13 +47,16 @@ export const mountWelder=Object.freeze((options={})=>{
    // Stay below the canopy. A lower, nearer eye presents the overhead coupon's
    // underside instead of filling the upper view with the workshop roof.
    const target=seam.kind==='pipe'&&!close?[.1,1.05,.9]:[p.x,p.y,p.z];
-   const position=seam.kind==='overhead'?[target[0]+(close?.12:.2),target[1]-(close?.45:.85),target[2]+(close?.28:.8)]:
+   // A portrait frame sees a narrow horizontal span: back off with 1/aspect so the coupon keeps its edges in view.
+   const aspect=viewAspect>0?viewAspect:win?.innerWidth>0&&win?.innerHeight>0?win.innerWidth/win.innerHeight:1.6,
+    k=seam.kind==='overhead'&&!close?Math.min(2.4,Math.max(1,.7/aspect)):1;
+   const position=seam.kind==='overhead'?[target[0]+(close?.12:.2*k),target[1]-(close?.45:.85),target[2]+(close?.28:.8*k)]:
     [target[0]+(close?.2:.55),Math.min(2.08,target[1]+(close?.28:.75)),target[2]+(close?.45:1.2)];
    const dx=position[0]-target[0],dy=position[1]-target[1],dz=position[2]-target[2];
    override={...(seam.kind==='overhead'?design.jobs.tho_han.camera.overhead.override:{}),position,target,
     distM:Math.hypot(dx,dy,dz),pitchDeg:-Math.atan2(dy,Math.hypot(dx,dz))*180/Math.PI};
   }
-  const mode=JSON.stringify([close,index,override?.target,cut]);
+  const mode=JSON.stringify([close,index,override?.target,cut,override?.position]);
   if(!force&&mode===lastCameraMode)return;lastCameraMode=mode;
   host.camera?.({preset:close?'cam.weld_mask':'cam.weld_overview',workMode:seam?.kind,override,cut});
  }
@@ -141,7 +144,7 @@ export const mountWelder=Object.freeze((options={})=>{
   props?.update(s,{arc,reduced:reducedMotion??root.dataset.motion==='reduced',gameHour});
   if(s.flags.length){status.textContent+=' · Cần làm lại: '+(flagWords[s.flags[0]]??'thao tác chưa hợp lệ');host.incomplete?.(s.flags[0]);}
  }
- function resize(size){if(disposed)return;frame.resize(size);if(work)work.dataset.calibrated='yes';}
+ function resize(size){if(disposed)return;if(size?.width>0&&size?.height>0)viewAspect=size.width/size.height;frame.resize(size);if(work){work.dataset.calibrated='yes';setCamera(root.dataset.arc==='on',root.dataset.motion==='reduced');}}
  function dispose(){if(disposed)return;try{release('dispose');}finally{disposed=true;for(const f of removers.splice(0).reverse())f();props?.dispose();work?.remove();gauge?.remove();readout?.remove();action?.parentNode?.remove();dropCss?.();root?.classList.remove('pc-welder');if(root)for(const key of ['role','phase','arc','overview','steady','holdToggle','hand','pipe'])delete root.dataset[key];if(ownFrame)frame?.dispose();}}
  try{
   if(!frame)frame=createPortFrame({...options,root:options.root,kit,scene,camera,input,clock,profile,design,onEvent:e=>{if(e.type==='release_holds')release(e.reason);},onCancel:cancel});

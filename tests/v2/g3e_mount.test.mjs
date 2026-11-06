@@ -16,13 +16,13 @@ import {effects}from '../../js/shared/v2/needs.js';
 import fs from 'node:fs';
 import * as THREE from 'three';
 export function environment(){
- const life={listeners:0,input:0,camera:0,releasedInput:0,releasedCamera:0,events:[],cancel:[]};let time=200;
+ const life={size:{width:390,height:844},listeners:0,input:0,camera:0,releasedInput:0,releasedCamera:0,events:[],cancel:[]};let time=200;
  class Target extends EventTarget{addEventListener(t,f){life.listeners++;super.addEventListener(t,f);}removeEventListener(t,f){life.listeners--;super.removeEventListener(t,f);}}
  class El extends Target{
   constructor(tag,doc){super();this.tagName=tag;this.ownerDocument=doc;this.children=[];this.dataset={};this.style={setProperty:(k,v)=>this.style[k]=v};this.className='';this.hidden=false;this.classList={add:c=>this.className+=' '+c,remove:c=>this.className=this.className.replace(c,'')};}
   append(...list){for(const e of list){e.remove();this.children.push(e);e.parentNode=this;}}
   remove(){if(this.parentNode){this.parentNode.children=this.parentNode.children.filter(e=>e!==this);this.parentNode=null;}}
-  setAttribute(k,v){this[k]=v;}getBoundingClientRect(){return {left:0,top:0,width:390,height:844};}
+  setAttribute(k,v){this[k]=v;}getBoundingClientRect(){return {left:0,top:0,width:life.size.width,height:life.size.height};}
   find(fn){return fn(this)?this:this.children.map(c=>c.find(fn)).find(Boolean);}
   querySelector(s){const match=s.match(/data-port-slot="([^"]+)/);return this.find(e=>match?e.dataset.portSlot===match[1]:e.tagName===s);}
   focus(){}setPointerCapture(){}releasePointerCapture(){}
@@ -170,10 +170,11 @@ test('G3e overhead camera keeps the coupon central and the canopy below 25 perce
  try{
   scene.updateMatrixWorld(true);
   const check=()=>{
-   const {position,target}=views.at(-1).override;
-   assert.ok(new THREE.Vector3().fromArray(target).distanceTo(new THREE.Vector3(0,1.9,0))<1e-9);
    // Include the canvas bounds after the frame's 12px inset and 64px header.
    for(const [w,h]of [[390,844],[1280,720],[366,738],[1256,614]]){
+    m.resize({width:w,height:h});
+    const {position,target}=views.at(-1).override;
+    assert.ok(new THREE.Vector3().fromArray(target).distanceTo(new THREE.Vector3(0,1.9,0))<1e-9);
     const camera=new THREE.PerspectiveCamera(40,w/h,.05,50);camera.position.fromArray(position);camera.lookAt(...target);camera.updateMatrixWorld();
     const ray=new THREE.Raycaster(),grid=40;let roof=0,coupon=0;
     for(let y=0;y<grid;y++)for(let x=0;x<grid;x++){
@@ -183,7 +184,8 @@ test('G3e overhead camera keeps the coupon central and the canopy below 25 perce
      if(Math.abs(hit.point.y-1.9)<.004)coupon++;
     }
     assert.ok(roof/(grid*grid)<.25,`${w}x${h}: canopy ${roof/(grid*grid)}`);
-    assert.ok(coupon/(grid*grid)>.6,`${w}x${h}: coupon ${coupon/(grid*grid)}`);
+    assert.ok(coupon/(grid*grid)>.3,`${w}x${h}: coupon ${coupon/(grid*grid)}`);
+    assert.ok(coupon/(grid*grid)<.85,`${w}x${h}: coupon fills the frame ${coupon/(grid*grid)}`);
    }
   };
   check();e.win.dispatchEvent(e.evt('keydown',{key:'Tab'}));check();
