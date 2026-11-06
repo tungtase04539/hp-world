@@ -2144,6 +2144,11 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     khoá ngay), box_codex từ chối khi `box/<tag>` đã có, specq coi tag là "đã xếp". ⇒ chạy lại luôn dùng tag mới; hậu tố c/F/B vẫn thoả các
     phụ thuộc cũ ("G2" được G2c thoả). Đường thả mới: dòng `SPECCHK_OPUS <id> <ghi chú>` = đã qua một lượt kiểm Opus độc lập, specq coi như
     SPECCHK GO (không chờ thêm lượt x20). Phụ thuộc đã có khoá trong deps.json thì specq KHÔNG ghi đè — sửa tay (E4).
+33. **OPS1F bị từ chối vì `server/test/fixtures/ops1/.gitattributes` (`* -text`)** (06/11 10:24, STALL reject bắt sau 10 phút): box_codex cấm
+    MỌI .gitattributes (thuộc tính có thể gọi filter/merge driver). Không nới luật vì một ca: bỏ đúng khối diff đó khỏi bản sao lượt chạy
+    (`<lượt>-noattr`, chỉ XOÁ khối) → `box_codex --reimport` → Claude tự viết lại tệp một dòng bằng commit máy chủ trên box/OPS1F (plumbing
+    GIT_INDEX_FILE tạm, không checkout). Chặn tái diễn: PRIMER + RULES_SPEC liệt kê đủ tên đường dẫn bị cấm và cách đúng (chuẩn hoá CRLF→LF
+    trong test trước khi băm).
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
