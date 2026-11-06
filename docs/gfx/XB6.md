@@ -28,6 +28,8 @@ Presets are `today`, `xuan` (03-20), `ha` (06-10), `thu` (10-15), `dong` (12-28)
 
 Cyclic keyframes use smoothstep and per-tree date jitter. The supplied monthly table is **unnormalised**: bàng on January 15 has red .95 plus turn .124. The bounded December turn weight also differs from its raw row (.275 versus .314). `rawChannels` reproduces that design table; `channels` reserves red first, then flush, then turn, ensuring their sum is at most one. It is mathematically impossible for all three bounded weights also to stay within ±.03 of that January row. See the report.
 
+XB6FFU owner/Claude Design decision: retain both authored rows (01-15 total 1.074, 12-15 total 1.039). The runtime bounds remain deliberate; no data correction or further approval is pending for these rows.
+
 `mountSeasonChips(container, season)` returns `{element, unmount}`. The control uses DOM buttons and a day slider, fits a narrow container, and resets preview on unmount. It is deliberately not mounted in the game; the photo-mode owner supplies its container and lifetime.
 
 ## Tree rendering and atlas seam
@@ -37,6 +39,8 @@ The hook installs after the existing tree system is built, then chains the near/
 One added instanced attribute, `aSeason = (foliage, flush, turn, redOrFlower)`, follows every regroup copy, including impostors. XB6F uses flower for phượng (sp=2), with the `veg.flower_phuong` ramp and the seasonal atlas flower cell; other species retain red. Record interpolation and visible-buffer copies both yield at a 4 ms deadline, with at most 256 operations per slice. CPU fixture maximum was 2.24 ms for 8,622 records plus 8,800 visible copies. This is a cooperative deadline; the browser under CPU contention exceeded the wall-time target in an earlier smoke revision. The species id is packed into `aInst.z` in multiples of 8; the original phase remains modulo 8. This avoids a seventeenth vertex-attribute slot on minimum WebGL2 implementations. Existing T3/T2 twig cards have kind 0 and remain visible when foliage collapses; no new tree geometry, LOD radii, placement or card counts are introduced.
 
 Placeholder hue changes map texel luminance to the flush/turn/red token ramps. Far trees use the same per-instance coverage and tint, applied to canopy pixels in their existing bake. Their trunks are retained. The final AI atlas needs per-season impostor bakes later.
+
+XB6FFU caps phượng blossom coverage at .70 and blends .25 flush green at peak bloom .8, bounding flush and turn by the remaining coverage. The existing calendar drives the transition, including sparse January flowers. The flower ramp's light stop is orange-red `#E65C3E`; both near and impostor paths consume the same attributes and ramp.
 
 ```js
 vegAtlasSource();                 // current texture, canvas (if retained), cell map
@@ -65,6 +69,8 @@ Grass uses crossed two-quad cards, 8 m cells, and one InstancedMesh. Density is 
 
 Grass is capped at 108,000 / 48,000 submitted triangles. With the 12,000-triangle litter cap, the combined ceilings are 120,000 / 60,000. The full-lawn lattice produces 102,884 / 38,532 grass triangles at the tested cells. Both roots are tagged `gfxSys='veg'`, have cell bounds, and never cast shadows.
 
+XB6FFU uses linear vertex colours from the lawn token's typical dark green `#58743A` at each blade root to its lighter yellow-green `#7A9452` at the tip. The material stays white to preserve those token albedos; seasonal dry-tip shading still applies.
+
 Litter uses one five-cell procedural atlas, `round(litter*6)` placements within .9 crown radius, and a 60% kerb bias where a kerb exists. Street litter fades by 40% at 05:00–06:00 game time, then recovers visually through the day; park records keep their litter. Bàng red leaves, both flower petals, leaflets and pods share the same mesh.
 
 ## Water and surface seams
@@ -74,6 +80,8 @@ Litter uses one five-cell procedural atlas, `round(litter*6)` placements within 
 `applyRoadSurfaces(material, {THREE, profile})` and `applyGroundSurfaces(material, {THREE, profile})` use the factory’s Three namespace, preserving CPU-only imports of landuse/road data. `SURFACE_CLASSES`, `ROAD_CLASSES`, `LAND_CLASSES`, and `roadClass(layer, age)` expose the mapping. All eleven ground tokens carry an XD6 wet row and XD5 reference. Road markings are applied after the dry albedo clamp, with their existing masks and wear unchanged. The old single wet factor is replaced by class darkening/saturation/roughness. Blinn-Phong shininess is `clamp(2 / roughness^4 - 2, 2, 256)`.
 
 Puddles use procedural world noise, class eligibility, gutter weight 1 within .6 m tapering to .3 at 3 m, and accumulated fill. On this base E3 overloads ribbon-road `aSurf.w` with lane count; gutter distance there is recovered from half-width minus lateral UV. Soil puddles use a brown tint. The original cell structure and draw calls remain.
+
+The owner-requested `xd6_wet.json` override `xb6fT3Asphalt` now uses wet albedo multiplier .88, specular .08, puddle contrast .9 and wider noise edges [.46, .70]. Only T3 asphalt uses these edges; the shared one-argument mask keeps [.54, .78] for other surfaces/profiles. Its generated runtime data comes exclusively from `tools/gfx/xb6_data.mjs`.
 
 `createWetInput()` / singleton `wetInput()` provide `update(realSeconds, optionalInputs)`, `stepAt(seconds)` and `state() → {wetness, rain, puddleFill}`. The read-only weather uniforms supply current wetness/rain. Showers fill over 480 s, drizzle approaches .35 over 1,500 s, and dry weather drains over 1,500 s. Class drying multipliers are exposed as data; the shared weather source still controls wetness. XB4d replaces this provisional source later.
 
@@ -88,3 +96,5 @@ The data generator is `node tools/gfx/xb6_data.mjs`; tests compare its in-memory
 Measured in this container: paired T3 main calls +1…+2, T1 +0, shadow calls +0 and water 1→1; maximum submitted understory 28,952 triangles. Node lawn-cell rebuild p95 was 1.065 ms (T3 real map) / .274 ms (T2); full lawn .332 / .147 ms, static updates <.001 ms. These are CPU checks, not GPU performance results. Raw 24-view identity exceeded measured noise, T3 had initial missing full-asset requests, and the 300 m flower composition was inconclusive; this package is not cleared for release. See the report’s final status.
 
 XB6F validation: 27 targeted tests pass, including three new regressions that fail on the supplied XB6 snapshot. Six flag-off shader hashes remain unchanged. Controlled 24-view RGBA comparison matches 22 views; cam_high_center and game_6 still differ. Full results, exact design-row conflicts, missing upstream history, and NO-GO status are in the XB6F sections of docs/XB6_REPORT.md.
+
+The subsequent XB6FFU work, supplied baseline limits and fresh evidence are recorded in [XB6FFU_REPORT.md](../XB6FFU_REPORT.md). XB6F's squashed history and the noibo shader re-archive are retained.

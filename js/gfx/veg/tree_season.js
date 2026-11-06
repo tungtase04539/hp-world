@@ -14,7 +14,15 @@ export function createTreeSeason({THREE,recs,season,groups=[],hash=treeHash,sche
   // Timers yield between bounded slices even when a busy renderer has no idle budget.
   const queue=schedule|| (fn=>setTimeout(()=>fn({timeRemaining:()=>8,didTimeout:true}),0));
   for(const g of groups){g.aSeason=new THREE.InstancedBufferAttribute(new Float32Array(g.cap*4),4).setUsage(THREE.DynamicDrawUsage);g.mesh.geometry.setAttribute('aSeason',g.aSeason);}
-  function compute(i){const c=season.channels(recs[i].sp,hash(recs[i]));const red=recs[i].sp===2?c.flower:c.red;values.set([c.foliage,c.flush,Math.min(c.turn,1-c.flush-red),red],i*4);}
+  function compute(i){
+    const c=season.channels(recs[i].sp,hash(recs[i])),phuong=recs[i].sp===2;
+    // At peak bloom keep 70% red with 25% fresh green on both LOD paths.
+    // Follow the existing flower curve into/out of summer; winter stays sparse.
+    const red=phuong?Math.min(.7,c.flower):c.red;
+    const flush=Math.max(0,Math.min(1-red,phuong?Math.max(c.flush,.25*c.flower/.8):c.flush));
+    const turn=Math.max(0,Math.min(c.turn,1-flush-red));
+    values.set([c.foliage,flush,turn,red],i*4);
+  }
   function write(g,i,k){if(!g.aSeason)return;g.aSeason.array.set(values.subarray(i*4,i*4+4),k*4);g.aInst.array[k*4+2]=g.aInst.array[k*4+2]%8+recs[i].sp*8;g.aSeason.needsUpdate=g.aInst.needsUpdate=true;}
   function syncGroups(){for(const g of groups)for(let k=0;k<g.mesh.count;k++)if(g.idx[k]>=0)write(g,g.idx[k],k);}
   function run(deadline){pending=false;if(disposed)return;const start=clock();let count=0;do{

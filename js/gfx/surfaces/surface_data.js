@@ -241,12 +241,12 @@ export const SURFACE_DATA = freeze({
       "albedo_srgb": {
         "dark": "#8E1A12",
         "typ": "#C7281A",
-        "light": "#E2452C"
+        "light": "#E65C3E"
       },
       "albedo_lum_linear": {
         "dark": 0.0653,
         "typ": 0.1373,
-        "light": 0.2061
+        "light": 0.2483
       },
       "roughness": [
         0.55,
@@ -708,9 +708,13 @@ export const SURFACE_DATA = freeze({
     }
   },
   "xb6fT3Asphalt": {
-    "wetAlbedoMul": 0.94,
-    "wetSpecular": 0.055,
+    "wetAlbedoMul": 0.88,
+    "wetSpecular": 0.08,
     "puddleAlbedo": 0.008,
-    "puddleContrast": 0.75
+    "puddleContrast": 0.9,
+    "puddleMaskEdges": [
+      0.46,
+      0.7
+    ]
   }
 });
