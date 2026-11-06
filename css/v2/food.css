@@ -106,6 +106,23 @@
 .food-frame[data-layout="port"] .food-quality .v2k-bar, .food-frame[data-layout="land"] .food-quality .v2k-bar { display:none; }
 .food-frame[data-profile="T0"] .food-gauges, .food-frame[data-profile="T1"] .food-gauges { backdrop-filter:none; }
 .food-frame[data-motion="reduced"] .food-feedback-word { animation:none; transform:none; }
+/* Bánh mì que keeps the authored panels; fit their contents at short portrait heights. */
+.food-frame[data-job="banh_mi_que"] .food-leave { min-width:64px; white-space:nowrap; overflow-wrap:normal; font-size:12px; }
+.food-frame[data-job="banh_mi_que"] .food-tab { flex:1; max-width:none; }
+.food-frame[data-job="banh_mi_que"] .food-ticket { box-sizing:border-box; height:100%; max-height:36px; }
+.food-frame[data-job="banh_mi_que"] .food-seat { font-size:14px; line-height:18px; }
+.food-frame[data-job="banh_mi_que"][data-layout="port"] .food-gauge { grid-template-rows:24px 6px; row-gap:2px; }
+.food-frame[data-job="banh_mi_que"][data-layout="port"] .food-gauge-word { white-space:normal; line-height:12px; align-self:start; padding-top:1px; }
+.food-frame[data-job="banh_mi_que"][data-layout="port"] .food-gauge-track { height:6px; }
+.food-frame[data-job="banh_mi_que"][data-layout="port"] .food-gauge-track::after { height:8px; top:-2px; }
+.food-frame[data-job="banh_mi_que"][data-compact="true"] .food-gauges { padding-block:0; }
+.food-frame[data-job="banh_mi_que"][data-compact="true"] .food-gauge { grid-template-rows:24px 4px; }
+.food-frame[data-job="banh_mi_que"][data-compact="true"] .food-gauge-track { height:4px; }
+.food-frame[data-job="banh_mi_que"][data-compact="true"] .food-gauge-track::after { height:6px; }
+.food-frame[data-job="banh_mi_que"][data-compact="true"] .food-quality { grid-template-rows:12px 12px; row-gap:0; padding-block:1px; }
+.food-frame[data-job="banh_mi_que"][data-compact="true"] .food-quality .v2k-state { font-size:11px; line-height:12px; }
+.food-frame[data-job="banh_mi_que"][data-compact="true"] .food-timer .v2k-data { font-size:14px; line-height:18px; }
+.food-frame[data-job="banh_mi_que"][data-compact="true"] .food-control { line-height:12px; padding:2px; }
 @media (prefers-reduced-motion:reduce) {
   .food-frame .food-feedback-word, .food-frame .food-control, .food-frame .food-work { animation:none; transition:none; transform:none; }
 }
