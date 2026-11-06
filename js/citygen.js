@@ -681,7 +681,7 @@ ${B4 ? '      if (fpU > 0.5) r = mainR;' : ''}
       if (st == 5) m = ${MOD.U_SHED}.0;
     }
     if (hospital) {
-      litP = 0.65; pnl = 0.0;
+      litP = 0.72; pnl = 0.0;
       m = fl >= floors ? ${MOD.P_PLAIN}.0 : fl < 1.5 ? ${MOD.G_LOBBY}.0 : ${MOD.U_CIVIC}.0;
       isG = fl < 0.5 ? 1.0 : 0.0;
     }
@@ -810,9 +810,10 @@ ${B5 ? '    ' + MOD_WORD_GLSL : ''}
   col *= dirt;
   if (kind <= 3 && vFac.w >= 128.0) {
     float podium = 1.0 - step(${(GROUND_H + FLOOR_H).toFixed(2)}, hh);
-    vec3 wall = mix(vec3(0.28, 0.36, 0.40), vec3(0.84, 0.87, 0.88), podium);
-    vec3 glass = mix(vec3(0.07, 0.16, 0.20), vec3(0.40, 0.57, 0.62), podium);
-    col = (wW * wall + gW * glass + kW * glass * 0.65) / sum;
+    vec3 wall = mix(vec3(0.70, 0.74, 0.76), vec3(0.84, 0.87, 0.88), podium);
+    vec3 glass = mix(vec3(0.16, 0.28, 0.34), vec3(0.40, 0.57, 0.62), podium);
+    float txL = mix(1.0, dot(tx.rgb, vec3(0.333)), 0.35);   // giữ biến thiên texture + thời tiết + sắc tường, không phẳng
+    col = (wW * wall * txL * mix(vec3(1.0), tint, 0.35) * weather + gW * glass + kW * glass * 0.65) / sum;
   }
   diffuseColor.rgb *= col * roofVar;
   // W3-C: KÍNH PHẢN CHIẾU TRỜI (cộng vào ánh sáng gián tiếp sau khi tính đèn — xem lights_fragment_end): mặt khuất nắng
