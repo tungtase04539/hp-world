@@ -244,6 +244,12 @@ if (OLD) {
     // tâm hero keep KHÔNG còn khớp nhà nào trong buildings_real HIỆN TẠI ⇒ BỎ (trước đây vẫn đẩy vào OUT ⇒ check_herokit báo "không khớp")
     let carried = false;
     if (bi === undefined && carryKeep.has(r[0] + ',' + r[1])) { bi = carryKeep.get(r[0] + ',' + r[1]); carried = true; }   // W7 FIXER: dãy tách
+    // E3bF: duy nhất keep hotel của OSM 737465374 được theo thân đã carve.
+    // Không nới bán kính đối sánh, không đổi luật carry/retired của các keep khác.
+    const hotelCarry = RBM.RB_HERO_CARRY_OSM?.['737465374:hotel'];
+    if (bi === undefined && r[2] === P.hotel && hotelCarry?.from[0] === r[0] && hotelCarry.from[1] === r[1]) {
+      bi = nearB(...hotelCarry.to); carried = bi !== undefined;
+    }
     if (bi === undefined) { stat.keepGone++;
       if (HERO_KEEP_RETIRED.some(k => k.x === r[0]/10 && k.z === r[1]/10 && k.program === PROG[r[2]])) stat.keepRetired++;
       else stat.keepUnexplained++;

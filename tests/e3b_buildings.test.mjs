@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { decodeRB, ROOF } from '../js/buildings_data.js';
 import * as RB from '../js/buildings_real.js';
-import { HERO_META } from '../js/herokit_data.js';
+import { HERO, HERO_META } from '../js/herokit_data.js';
 import { ROADS_DT } from '../js/mapdata.js';
 import * as anchors from '../js/anchorwalls.js';
 import { facadeLine } from '../js/xsection.js';
@@ -66,15 +66,24 @@ function frontageArea(P) {
   }
   return sum;
 }
-test('E3b C: dãy lô nhỏ Trần Phú ở mặt phố, thân khách sạn còn phía sau', {
-  todo: 'E3b thử 14 lô có ảnh, thân 7866,47 m²/6 tầng; revert vì keepGone 2→3 và mất cổng thường. view_evidence không đổi. Chưa giữ C.',
-}, () => {
+test('E3b C: dãy lô nhỏ Trần Phú ở mặt phố, thân khách sạn còn phía sau', () => {
   const local=buildings.filter(b=>Math.hypot(b.c[0]-690,b.c[1]+245)<110), front=local.filter(b=>frontageArea(b.pts)>1);
   assert.ok(front.length>0,'không tìm thấy dải mặt tiền theo tên phố');
   assert.ok(!front.some(b=>b.area>=1500), JSON.stringify(front.filter(b=>b.area>=1500).map(b=>({c:b.c,area:b.area}))));
   assert.ok(front.filter(b=>b.floors>=2&&b.floors<=5).length>=5,'chưa đủ năm lô nhà ống');
   const hotel=local.find(b=>b.area>=3000&&frontageArea(b.pts)<1);assert.ok(hotel,'mất thân khách sạn phía sau');
   assert.ok(hotel.floors>=5); const fp=D.fpE[hotel.b]; assert.ok(fp>=0);assert.equal(D.fp.style[fp],7,'hotel_tower để runtime chọn RS.HOTEL');
+  assert.ok(HERO.some(h=>h[2]===6&&Math.hypot(h[0]/10-hotel.c[0],h[1]/10-hotel.c[1])<=0.6),'keep hotel phải theo thân còn sống');
+  assert.equal(HERO_META.keepGone,2); assert.equal(HERO_META.keepRetired,2);
+});
+test('E3bF C: cổng kind-1 Trần Phú và tường còn nguyên, lô mới không đè cổng', () => {
+  const gate=[651.26,-263.68,-0.9648,4.58,1,0,0,1],wall=[1,1,642.58,-251.15,659.95,-276.22];
+  assert.deepEqual(RB.RB_PARCELS.gates.find(g=>g[4]===1&&Math.hypot(g[0]-gate[0],g[1]-gate[1])<0.1),gate);
+  assert.ok(RB.RB_PARCELS.walls.some(w=>JSON.stringify(w)===JSON.stringify(wall)),'mất tường sở hữu cổng');
+  for(let s=-gate[3]/2-0.5;s<=gate[3]/2+0.5;s+=0.25) {
+    const x=gate[0]+Math.cos(gate[2])*s,z=gate[1]+Math.sin(gate[2])*s;
+    assert.ok(!buildings.some(b=>Math.hypot(b.c[0]-x,b.c[1]-z)<110&&pointInPoly(b.pts,x,z)),'footprint đè ô cổng');
+  }
 });
 test('E3b D: footprint Hoàng Diệu được giữ, lỗ vùng giải toả ôm cả nhà cộng 1,5 m', async () => {
   const zone=await import('../js/hdzone.js').catch(()=>null);assert.ok(zone,'chưa có vùng giải toả dùng chung');

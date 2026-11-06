@@ -11233,3 +11233,19 @@ CITYX dùng lưới 450 m; cờ URL `cityx=1` mới bật. `js/cityx_policy.js` 
   Whole cuối 1595 test:1558 pass/20 fail/13 skip/4 TODO, so base1590:1555/19/13/3 thêm một lần lỗi timeCap
   self-play cờ; chạy lại cùng test trên base nguyên vẹn cũng lỗi, final đạt. Không sửa test/mã cờ, giữ mọi log.
   Verdict PARTIAL; xem báo cáo về C đã revert, ba HD còn mở, giới hạn asset/ảnh CPU và kiểm GPU host.
+- E3bF (06/11/2026), vòng cuối riêng C: giữ carve Trần Phú hotel block / OSM 737465374, sâu 15 m sau facadeLine,
+  16 dải → 14 lô có ảnh, 3–5 tầng (hai lô chỉ có far); thân 7866,47 m²/6 tầng, fingerprint hotel_tower → RS.HOTEL.
+  Dùng helper hình học còn ở base; hộp chỉ có snapshot 7fd3c5f, thiếu pieces/commit 350f4ef. Số tầng cuối theo phiếu
+  hiện tại, không chép bảng 3–4 tầng cũ. Test C bỏ TODO và xanh; số đo/nguồn ở docs/E3bF_REPORT.md.
+- E3bF sửa keep bằng RB_HERO_CARRY_OSM['737465374:hotel']: [6895,-2306] → [6937,-2282] dm. Chỉ áp chương trình
+  hotel của OSM này, không dùng RB index, không đổi carry store/tệp keep/retired khác. keepGone=2, keepRetired=2,
+  unexplained=0, check_herokit 722/722. Cổng thường mất ở bước 13b: h090 pano_230 trúng lô12, h180 trúng thân,
+  mỗi nhóm chỉ một view. Gộp theo khu đất gốc + span cha, vẫn xét buildingAt thật: toàn bộ 212 cổng (173 kind1)
+  và 473 tường giữ nguyên, kể cả cổng (651,26;−263,68); không cần cắt ngắn dãy.
+- E3bF cuối 44056 RB (+14), chỉ thay footprint cha trong đĩa (690,−245) r110. Giữ 71 nội thất bằng thứ tự xuất và
+  14 chữ nhật bù trong chính đĩa; D không đổi. Toàn bộ 4807 footprint r>1600 giữ cả chuỗi/thuộc tính, facade_fp và
+  view_evidence byte-identical; hai lượt chuỗi trùng 4 output/13 dump. E3b+wave7_data 16/16, kiểm liên quan15/15.
+- E3bF GO theo hợp đồng C, nhưng CPU runtime chỉ hiện 12/14 lô: lô14/15 bị claim cell tower (704,8;−290,1) che
+  95,65%/100%. Khối kính cận cảnh pano_231 vẫn còn, không phải thân RB đã carve; không sửa world/cellsink/renderer.
+  Ảnh chính xác h180 và top-down trong /work/evidence/e3bf/shots-exact/, 0 lỗi JS. Không coi là đã xoá toàn bộ kính
+  hay đã đo GPU/perf. Optional S bỏ qua vì không có cờ podium hai tầng/palette riêng trong dữ liệu hiện tại.

@@ -21,6 +21,10 @@ export async function keepFates(tree) {
     const [x10,z10,p] = row, c = [x10/10,z10/10]; let bi = near(...c), fate, reason;
     const carry = (RB.RB_HERO_CARRY || []).find(r => r[3] === x10 && r[4] === z10);
     if (bi < 0 && carry) { bi = near(carry[0]/10,carry[1]/10); if (bi >= 0) fate = 'carried'; }
+    const hotelCarry = RB.RB_HERO_CARRY_OSM?.['737465374:hotel'];
+    if (bi < 0 && PROG[p] === 'hotel' && hotelCarry?.from[0] === x10 && hotelCarry.from[1] === z10) {
+      bi = near(...hotelCarry.to.map(v => v/10)); if (bi >= 0) fate = 'carried';
+    }
     const retirement = retired.find(r => r.x === c[0] && r.z === c[1] && r.program === PROG[p]);
     if (bi < 0) { fate = retirement?.reason ? 'retired' : 'unexplained'; reason = retirement?.reason; }
     else if (!fate) {
