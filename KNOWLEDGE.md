@@ -12480,3 +12480,6 @@ Residency toàn 44056 core, 39 standard/d13 + 8 golden; capacity maximum từng 
 ## G5eFU (2026-11-06)
 - Flag-off G5e checks compare source content and import direction without Git; fuel chip label, status and buttons share inline `padding-left:0` while G9r remains the authority.
 - Full-suite raw TAP, name comparison, gitless chip proof and stock-diag herokit preflight are recorded in `/work/evidence/g5e_fu/`; SwiftShader evidence is functional only.
+- G5eFU2: gỡ ba hậu tố `padding-left:0`; base đã có label/status/đầu hàng nút cùng mép trái 13 px, nên task 5 không cần CSS căn trái. Nút giữ padding ngang 22 px từ UI3, inset chữ 23/23 px; ảnh 390×844 và test không Git đạt.
+- G5eFU2 kiểm đầy đủ: client mỗi cây 4615 pass/18 fail/1 cancelled/182 skip/8 TODO (4824 tests), server 1823 pass/14 fail/16 skip (1853 tests), 0 lỗi mới theo tên; G11 tái hiện lỗi fixture đồng hồ 23514 ở cả hai cây, hai lượt riêng mỗi cây, ngày VN 07/11/2026.
+- G5eFU2 giữ REQUIRES/Provides và mọi runtime ngoài ba chuỗi style; checker cùng 12/13 + 6/6 trên hai cây (regex report_use đã không khớp trên base). E1–E4 đạt; báo cáo cuối docs/G5e_REPORT.md, bằng chứng /work/evidence/g5e_fu2/, STATUS: GO.

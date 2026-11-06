@@ -16,7 +16,21 @@ test('G5e mountFuelChip Provides: state words, accessible callbacks, errors and 
  chip.update({fuel:0,condition:9,weak:true,stalled:true});assert.match(root.children[0].textContent,/Hết nhiên liệu|Empty/);assert.match(root.children[0].textContent,/Chết máy|Stalled/);
  const click=buttons[0].listeners.click;const pending=click();await Promise.resolve();assert.equal(fuel,1);assert.equal(buttons[0].disabled,true);
  click();assert.equal(fuel,1);release({ok:false,code:'insufficient_funds'});await pending;assert.match(root.children[1].textContent,/Không đủ tiền|Insufficient funds/);
- for(const el of root.children)assert.match(el.style.cssText,/(?:^|;)padding-left:0(?:;|$)/,'label, status and buttons share the inline left padding rule');
+ const [label,status]=root.children;
+ for(const el of [label,status]){
+  for(const declaration of el.style.cssText.split(';')){
+   const [property,value]=declaration.split(':').map(x=>x.trim());
+   if(!/^padding(?:$|-left$|-inline(?:-start|-end)?$)/.test(property))continue;
+   const sides=value.split(/\s+/),left=property==='padding'?(sides[3]??sides[1]??sides[0]):sides[0];
+   assert.match(left,/^0(?:px)?$/,'label and status have no non-zero inline left padding');
+   if(property==='padding-inline')assert.ok(sides.every(side=>/^0(?:px)?$/.test(side)));
+  }
+ }
+ for(const button of buttons){
+  assert.match(button.className,/(?:^|\s)u3-button(?:\s|$)/);
+  assert.doesNotMatch(button.style.cssText,/(?:^|;)\s*padding(?:-[\w-]+)?\s*:/,'buttons inherit all padding from .u3-button');
+ }
+ for(const el of [label,status,...buttons])assert.doesNotMatch(el.style.cssText,/(?:^|;)\s*(?:margin(?:-[\w-]+)?|transform|translate|left|inset(?:-[\w-]+)?)\s*:/,'label, status and button row have no inline offset from the shared left edge');
  assert.equal(buttons[0].disabled,false);await buttons[1].listeners.click();assert.equal(repair,1);
  chip.update({fuel:20,condition:29,weak:true,stalled:false,lang:'en'});assert.match(root.children[0].textContent,/Weak/);
  assert.equal(root.children[1].textContent,'','new language clears the previous action status');
