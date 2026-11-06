@@ -67,14 +67,15 @@
 .pc-port.pc-pilot[data-layout="port"] .pc-pilot-readout { top:204px; left:12px; right:12px; }
 .pc-port.pc-pilot[data-layout="land"] .pc-pilot-readout { right:auto; width:360px; max-width:calc(100% - 388px); overflow:hidden; text-overflow:ellipsis; }
 .pc-port.pc-pilot[data-layout="port"] .pc-port-feedback { top:168px; left:12px; max-width:220px; }
-.pc-port.pc-pilot[data-layout="port"] .pc-pilot-rudder { left:12px; bottom:72px; width:238px; }
-.pc-port.pc-pilot[data-layout="port"] .pc-pilot-telegraph { left:12px; right:auto; bottom:168px; width:180px; }
+.pc-port.pc-pilot[data-layout="port"] .pc-pilot-rudder { left:12px; bottom:72px; }
+.pc-port.pc-pilot[data-layout="port"] .pc-pilot-telegraph { left:12px; right:auto; bottom:176px; }
+.pc-port.pc-pilot[data-layout="port"] :is(.pc-pilot-rudder,.pc-pilot-telegraph) { width:238px; height:96px; justify-content:center; }
 .pc-port.pc-pilot[data-layout="port"] [data-pilot-action="centre"] { left:auto; right:12px; bottom:88px; width:116px; }
 .pc-port.pc-pilot[data-layout="port"] [data-pilot-action="camera"] { right:12px; bottom:16px; width:112px; font-size:12px; padding:4px; }
 .pc-port.pc-pilot[data-layout="port"] [data-pilot-action="radio_open"] { left:50%; right:auto; bottom:16px; width:112px; transform:translateX(-50%); font-size:12px; padding:4px; }
 .pc-port.pc-pilot[data-layout="port"] [data-pilot-action="map"] { left:12px; right:auto; bottom:16px; width:112px; font-size:12px; padding:4px; }
-.pc-port.pc-pilot[data-layout="port"] [data-pilot-action="tug_port"] { left:12px; bottom:264px; width:172px; font-size:12px; }
-.pc-port.pc-pilot[data-layout="port"] [data-pilot-action="tug_stbd"] { left:202px; bottom:264px; width:176px; font-size:12px; }
+.pc-port.pc-pilot[data-layout="port"] [data-pilot-action="tug_port"] { left:12px; bottom:280px; width:172px; font-size:12px; }
+.pc-port.pc-pilot[data-layout="port"] [data-pilot-action="tug_stbd"] { left:202px; bottom:280px; width:176px; font-size:12px; }
 .pc-port.pc-pilot[data-layout="port"] .pc-pilot-prompt { top:244px; left:12px; width:calc(100% - 24px); box-sizing:border-box; font-size:13px; line-height:20px; }
 .pc-port.pc-pilot[data-layout="port"] .pc-pilot-radio,.pc-port.pc-pilot[data-layout="port"] .pc-pilot-buoy-choices { top:300px; left:12px; width:calc(100% - 24px); }
 .pc-port.pc-pilot[data-layout="port"] .pc-pilot-ladder-ring { top:36%; }
@@ -95,7 +96,8 @@
 .pc-port.pc-pilot[data-layout="land"] [data-pilot-action="tug_stbd"] { left:128px; bottom:116px; width:104px; font-size:12px; padding:4px; }
 .pc-port.pc-pilot[data-layout="land"] .pc-pilot-prompt { top:92px; left:244px; width:360px; box-sizing:border-box; font-size:13px; line-height:20px; }
 .pc-port.pc-pilot[data-layout="land"] .pc-pilot-radio,.pc-port.pc-pilot[data-layout="land"] .pc-pilot-buoy-choices { top:136px; left:244px; width:360px; }
-.pc-port.pc-pilot[data-layout="land"] .pc-pilot-radio button { font-size:12px; padding:4px; }
+.pc-port.pc-pilot[data-layout="land"] .pc-pilot-radio { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.pc-port.pc-pilot[data-layout="land"] .pc-pilot-radio button { font-size:12px; line-height:18px; padding:4px; white-space:normal; }
 .pc-port.pc-pilot[data-layout="land"] .pc-pilot-ladder-ring { top:112px; width:112px; height:112px; }
 .pc-port.pc-pilot[data-layout="land"] [data-pilot-action="board"],.pc-port.pc-pilot[data-layout="land"] [data-pilot-action="bridge"],.pc-port.pc-pilot[data-layout="land"] [data-pilot-action="finish"] { bottom:80px; }
 .pc-port.pc-pilot[data-layout="land"] .pc-pilot-tug_x { left:12px; bottom:12px; width:176px; }

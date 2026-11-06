@@ -27,7 +27,8 @@ const origin='http://127.0.0.1:'+server.address().port;
 const {chromium}=await import(process.env.PW_PATH||'/usr/local/lib/node_modules/playwright-core/index.mjs');
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium',headless:true,
   args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-networking','--disable-component-update','--no-first-run','--disable-sync','--mute-audio','--disk-cache-size=16777216','--disable-features=Translate,MediaRouter,OptimizationHints']});
-const context=await browser.newContext({viewport:{width:1280,height:720},deviceScaleFactor:1,serviceWorkers:'block'});
+const dpr=Number(arg('dpr','3'));assert.ok(Number.isFinite(dpr)&&dpr>0&&dpr<=3,'--dpr must be >0 and <=3');
+const context=await browser.newContext({viewport:{width:1280,height:720},deviceScaleFactor:dpr,hasTouch:true,serviceWorkers:'block'});
 const requests=[],errors=[],consoleErrors=[],httpErrors=[],denied=[];
 let phase='stage',attempt=0;
 await context.route('**/*',async route=>{
@@ -43,7 +44,7 @@ function observe(page){
 }
 const page=await context.newPage();observe(page);
 const terminal=process.stdin.isTTY?createInterface({input:process.stdin,output:process.stdout}):null;
-const summary={chromium:browser.version(),renderer:'CPU SwiftShader; function/counts only, no performance claim',sessions:1,stage:[],stageLogs:[],lifecycle:[],flagOff:null,diag:null,pass:false};
+const summary={chromium:browser.version(),renderer:'CPU SwiftShader; function/counts only, no performance claim',sessions:1,dpr,stage:[],stageLogs:[],lifecycle:[],buoyPixels:null,flagOff:null,diag:null,pass:false};
 const fixture=(name,kind)=>fixtures.find(f=>f.name===name&&(!kind||f.context.scenario?.vesselKind===kind));
 const stageCall=(method,value)=>page.evaluate(({method,value})=>window.g3dStage[method](value),{method,value});
 function audit(snapshot){
@@ -53,7 +54,8 @@ function audit(snapshot){
     if(r.scrollW>r.clientW+1)issues.push('HUD content overflow: '+r.id);
     if(r.textRects.some(t=>!inside(t,r)))issues.push('HUD text clipped: '+r.id);
     if(snapshot.frame.layout==='port'&&r.h>bounds.h*.28)issues.push('portrait panel taller than 28%: '+r.id);
-    if(snapshot.frame.layout!=='pc'&&snapshot.targets.some(t=>t.action===r.id)&&r.lines>1)issues.push('wrapped button: '+r.id);
+    const radioChoice=snapshot.frame.layout==='land'&&r.id==='radio';
+    if(snapshot.frame.layout!=='pc'&&snapshot.targets.some(t=>t.action===r.id)&&r.lines>(radioChoice?2:1))issues.push('wrapped button: '+r.id);
   }
   for(let i=0;i<snapshot.regions.length;i++)for(let j=i+1;j<snapshot.regions.length;j++){
     const a=snapshot.regions[i],b=snapshot.regions[j];
@@ -64,10 +66,25 @@ function audit(snapshot){
     const readout=snapshot.regions.find(r=>r.id==='pc-pilot-readout'),map=snapshot.regions.find(r=>r.id==='pc-pilot-map');
     if(readout?.lines!==1)issues.push('portrait readout must have one line');
     if(!map||Math.abs(map.w-96)>1||Math.abs(map.h-96)>1||map.x<bounds.x+bounds.w*.65||map.y>bounds.y+bounds.h*.25)issues.push('portrait minimap must be 96px at top-right');
+    const sliders=snapshot.ranges.filter(r=>r.id==='rudder'||r.id==='telegraph');
+    if(sliders.length===2){
+      if(Math.abs(sliders[0].w-sliders[1].w)>.5)issues.push('portrait slider widths differ');
+      for(const r of sliders){
+        if(Math.abs(r.h-96)>.5)issues.push('portrait slider must be 96px tall: '+r.id);
+        if(Math.abs((r.word.y-r.y)-(r.y+r.h-r.input.y-r.input.h))>3)issues.push('portrait slider contents not centred: '+r.id);
+      }
+    }
+  }
+  if(snapshot.frame.layout==='land'){
+    const radio=snapshot.panels.find(p=>p.id==='pc-pilot-radio'),choices=snapshot.targets.filter(t=>t.action==='radio');
+    if(radio&&choices.length>1){
+      if(new Set(choices.map(c=>Math.round(c.x))).size!==2)issues.push('landscape radio must have two columns');
+      if(radio.h>bounds.h*.3)issues.push('landscape radio taller than 30% of HUD');
+    }
   }
   assert.equal(snapshot.buoyMarks.length,snapshot.counts.perProp.filter(p=>p.kind.startsWith('buoy_')).length,'every physical buoy has a batched visual mark');
   for(const b of snapshot.buoyMarks.filter(b=>b.visible)){
-    if(b.h<35.9||b.w<23.9)issues.push('buoy mark too small: '+b.id);
+    if(b.h<(snapshot.touch?44.9:35.9)||b.w<(snapshot.touch?29.9:23.9))issues.push('buoy mark too small: '+b.id);
   }
   assert.deepEqual(issues,[],'HUD fit: '+JSON.stringify(issues));
   for(const t of snapshot.targets) {
@@ -83,6 +100,26 @@ function audit(snapshot){
   const cap={T1:{calls:18,tris:70000,texMiB:6,particles:60,lights:0},T0:{calls:10,tris:25000,texMiB:3,particles:0,lights:0}}[snapshot.profile];
   for(const [k,max]of Object.entries(cap))assert.ok(snapshot.counts[k]<=max,`${snapshot.profile} ${k}: ${snapshot.counts[k]}`);
   assert.ok(snapshot.renderer.calls<=snapshot.counts.calls);assert.ok(snapshot.renderer.tris<=snapshot.counts.tris);
+  assert.ok(snapshot.renderer.antialias&&snapshot.renderer.samples>0,'stage shots use MSAA');
+  assert.equal(snapshot.renderer.deviceDpr,dpr);assert.equal(snapshot.renderer.pixelRatio,Math.min(dpr,2));
+  assert.ok(snapshot.renderer.canvas.w<=960&&snapshot.renderer.canvas.h<=540,'actual framebuffer stays bounded including DPR');
+}
+function compareBuoyPixels(day,dusk){
+  assert.equal(day.gameHour,12);assert.equal(dusk.gameHour,17.5);assert.equal(day.atMs,dusk.atMs);assert.deepEqual(day.canvas,dusk.canvas);
+  const samples=day.samples.map(a=>{
+    const b=dusk.samples.find(p=>p.id===a.id);assert.ok(b,'same buoy in both views');
+    for(const k of ['x','y','w','h'])assert.equal(a[k],b[k],'same framebuffer crop '+a.id);
+    let changed=0,brighter=0,absoluteRgbDifference=0;
+    for(let i=0;i<a.rgba.length;i+=4){
+      const delta=[0,1,2].map(c=>b.rgba[i+c]-a.rgba[i+c]);
+      absoluteRgbDifference+=delta.reduce((s,v)=>s+Math.abs(v),0);
+      if(Math.max(...delta.map(Math.abs))>=12)changed++;
+      if(delta.reduce((s,v)=>s+v,0)>=24)brighter++;
+    }
+    return {id:a.id,side:a.side,pixels:a.w*a.h,changed,brighter,absoluteRgbDifference};
+  });
+  const result={hours:[12,17.5],atMs:day.atMs,canvas:day.canvas,samples,pass:['port','stbd'].every(side=>samples.some(s=>s.side===side&&s.changed>=8&&s.brighter>=6))};
+  save('buoy-pixel-difference.json',result);assert.ok(result.pass,'both red and green dusk halos must brighten actual framebuffer pixels');return result;
 }
 async function shot(name,options,untilMs){
   await page.setViewportSize({width:options.w,height:options.h});
@@ -92,7 +129,7 @@ async function shot(name,options,untilMs){
   await stageCall('resize');
   const s=await stageCall('snapshot');s.viewport={width:options.w,height:options.h};
   save('stage-'+name+'.json',s);
-  await page.screenshot({path:path.join(out,name+'.png'),timeout:120000});
+  await page.screenshot({path:path.join(out,name+'.png'),scale:'css',timeout:120000});
   audit(s);summary.stage.push({name,viewport:s.viewport,profile:s.profile,phase:s.frame.phase,hull:s.task.hull,radar:s.task.radar,prediction:s.task.prediction,tier:s.tier,gpu:s.gpu,counts:s.counts,renderer:s.renderer});
   console.log('SHOT',name,s.frame.phase,s.profile,s.renderer.calls,s.renderer.tris);return s;
 }
@@ -130,6 +167,18 @@ async function stageRun(){
   // Check the real CSS toggle; compact maps retain their 96px slot while zooming.
   await page.getByRole('button',{name:/Bản đồ/}).click();await stageCall('advance',dusk.atMs+1);
   const expanded=await stageCall('snapshot');expanded.viewport=dusk.viewport;audit(expanded);save('expanded-map.json',expanded);
+  const noon=await shot('noon-portrait-buoys',{w:390,h:844,profile:'T1',fixture:small.name,buoyCompare:true,context:{gameHour:12}},small.events[1].atMs+70000);
+  const noonPixels=await stageCall('buoyPixels');save('buoy-pixels-12.json',noonPixels);
+  const portraitDusk=await shot('dusk-portrait-buoys',{w:390,h:844,profile:'T1',fixture:small.name,buoyCompare:true,context:{gameHour:17.5}},small.events[1].atMs+70000);
+  const duskPixels=await stageCall('buoyPixels');save('buoy-pixels-17-5.json',duskPixels);
+  assert.deepEqual(noon.state,portraitDusk.state,'same replay and ship pose for pixel comparison');
+  assert.deepEqual(noon.counts,portraitDusk.counts,'dusk halo adds no scene allocation');
+  assert.deepEqual(noon.renderer,portraitDusk.renderer,'same real renderer counts and resolution');
+  summary.buoyPixels=compareBuoyPixels(noonPixels,duskPixels);
+  for(const vesselKind of ['cargo_ship_60','cargo_ship_98','feeder_120']){
+    const f=vesselKind==='cargo_ship_60'?small:fixture('pilot-tho_ca-perfect',vesselKind);
+    await shot('hull-'+vesselKind,{w:640,h:360,profile:'T1',fixture:f.name,vesselKind,preview:true},0);
+  }
   for(const f of [apprentice,small,large,tug,fixture('tug-real')]) {
     await stageCall('mount',{fixture:f.name,vesselKind:f.context.scenario?.vesselKind,profile:f.context.role?'T0':'T1'});
     const s=await stageCall('play',{});assert.equal(s.result?.valid,true,JSON.stringify(s.result));
@@ -164,16 +213,17 @@ async function flagOff(){
     const start=document.getElementById('startBtn');if(visible(start)){start.click();return'startBtn';}return'none';
   });
   await page.waitForFunction(()=>{const t=document.getElementById('titleScreen');return !t||t.classList.contains('hidden');},null,{timeout:300000});
-  await page.screenshot({path:path.join(out,'flag-off.png'),timeout:180000});
+  await page.screenshot({path:path.join(out,'flag-off.png'),scale:'css',timeout:180000});
   const data=await page.evaluate(()=>{const hp=window.__hp;const last=new Map();for(const e of hp.assetFetchLog?.()??[])if(e?.url)last.set(e.url,e);
     const failed=[...last].filter(([,e])=>e.error).map(([url,e])=>({url,error:e.error}));
-    return {tier:hp.tier,gpu:hp.gpu,started:document.getElementById('titleScreen')?.classList.contains('hidden'),assets:{urls:last.size,failed},diag:typeof hp.diag==='function'?hp.diag():null,
+    return {tier:hp.tier,gpu:hp.gpu,deviceDpr:devicePixelRatio,pixelRatio:hp.renderer.getPixelRatio(),canvas:{w:hp.renderer.domElement.width,h:hp.renderer.domElement.height},started:document.getElementById('titleScreen')?.classList.contains('hidden'),assets:{urls:last.size,failed},diag:typeof hp.diag==='function'?hp.diag():null,
       boats:(hp.vehicles??[]).map(v=>[v.type,Math.round(v.pos.x),Math.round(v.pos.z),Number(hp.gh(v.pos.x,v.pos.z).toFixed(2)),v.land]),traffic:hp.traffic?.check?.(),stats:hp.traffic?.stats?.(),npc4:hp.npc4?.check?.(),questText:[...document.querySelectorAll('#questList .qprog')].map(e=>e.textContent)};});
   const portRequests=requests.filter(r=>r.phase==='flag-off'&&/\/js\/jobs4\/port\/|\/css\/v2\/port(?:\/|\.css)/.test(r.url));
   assert.deepEqual(portRequests,[]);assert.equal(data.started,true);
+  assert.equal(data.deviceDpr,dpr,'real boot retains the emulated DPR');
   const assetHttp=httpErrors.filter(e=>e.phase==='flag-off'&&/\.(?:m?js|glb)(?:[?#]|$)/.test(e.url));
-  const flagErrors=errors.filter(e=>e.phase==='flag-off');
-  summary.flagOff={url:'/index.html?quality=lite&qa=1',entry,...data,portRequests,assetHttp,errors:flagErrors,pass:assetHttp.length===0&&flagErrors.length===0&&data.assets.failed.length===0};
+  const flagErrors=errors.filter(e=>e.phase==='flag-off'),flagConsole=consoleErrors.filter(e=>e.phase==='flag-off');
+  summary.flagOff={url:'/index.html?quality=lite&qa=1',entry,...data,portRequests,assetHttp,errors:flagErrors,consoleErrors:flagConsole,pass:assetHttp.length===0&&flagErrors.length===0&&flagConsole.length===0&&data.assets.failed.length===0};
   save('flag-off.json',summary.flagOff);
   const problems=[];
   for(const p of data.diag??[])problems.push('diag: '+p);
@@ -189,7 +239,7 @@ async function flagOff(){
 }
 async function checkedStage(){
   for(;;){attempt++;try{
-    await stageRun();assert.deepEqual(errors.filter(e=>e.phase==='stage'),[]);assert.deepEqual(httpErrors.filter(e=>e.phase==='stage'),[]);return;
+    await stageRun();assert.deepEqual(errors.filter(e=>e.phase==='stage'),[]);assert.deepEqual(consoleErrors.filter(e=>e.phase==='stage'),[]);assert.deepEqual(httpErrors.filter(e=>e.phase==='stage'),[]);return;
   }catch(e){
     save('visual-failed-attempt-'+attempt+'.json',{error:e.stack,errors,consoleErrors,httpErrors,stage:summary.stage});console.error('STAGE FAIL',e.stack);
     if(!terminal)throw e;
@@ -205,7 +255,7 @@ try {
     if(answer.trim()!=='retry')break;
     await checkedStage();console.log('STAGE PASS after same-session retry.');
   }
-  await flagOff();summary.pass=summary.stage.length===15&&summary.flagOff.pass;
+  await flagOff();summary.pass=summary.stage.length===20&&summary.buoyPixels.pass&&summary.flagOff.pass;
 }catch(e){fatal=String(e.stack??e);console.error(fatal);}
 finally{
   save('browser-network.json',{requests,errors,consoleErrors,httpErrors,denied});save('visual-summary.json',{...summary,attempts:attempt,fatal});

@@ -44,9 +44,12 @@ export const createPilotProps = Object.freeze(({task,profile='T1',design=PORT_DE
   }
   // All painted surfaces share a material; vertex colours retain D5 liveries.
   const paintMat=material('metal.steel_painted'), lampMat=low?paintMat:material('metal.steel_painted',true);
-  function hull(d,cols) {
+  function hull(d,cols,kind) {
     const {LOA:L,beam:B,draft:D,freeboard:F}=d;
-    const outline=[[-B/2,-L/2],[B/2,-L/2],[B/2,L/4],[B/4,L*.44],[0,L/2],[-B/4,L*.44],[-B/2,L/4]];
+    // A fuller coastal bow, finer cargo entrance and boxier feeder shoulders.
+    // All silhouettes retain the authored LOA/beam/draft and the same topology.
+    const [transom,shoulder,neck]=kind==='cargo_ship_60'?[.9,.28,.44]:kind==='cargo_ship_98'?[.86,.16,.4]:kind==='feeder_120'?[1,.34,.46]:[1,.25,.44];
+    const outline=[[-B/2*transom,-L/2],[B/2*transom,-L/2],[B/2,L*shoulder],[B/4,L*neck],[0,L/2],[-B/4,L*neck],[-B/2,L*shoulder]];
     const positions=[],colours=[];
     const triangle=(a,b,c,ink)=>{const color=new THREE.Color(colour(ink));for(const p of [a,b,c]){positions.push(...p);colours.push(color.r,color.g,color.b);}};
     // Wound both tops and sides; normals generated after conversion to indexed mesh.
@@ -70,7 +73,7 @@ export const createPilotProps = Object.freeze(({task,profile='T1',design=PORT_DE
     group.userData.dimensions={...row.dims};group.userData.bowEyes=false;group.userData.blankBoards=true;
     const cols=isPilot ? {hull:'port.hull_navy',bootTop:'port.pilot_orange',deck:'port.pilot_orange',house:'port.super_white'}
       : isTug ? {hull:'port.hull_red',bootTop:'port.fender_black',deck:'port.deck_green',house:'port.super_white'} : row.colours;
-    const parts=[hull(d,cols)], lights=[];
+    const parts=[hull(d,cols,kind)], lights=[];
     const hs=isPilot?row.dims.wheelhouse:isTug?[d.LOA/3,d.beam*.65,d.draft*1.5]:row.dims.superstructure;
     const [houseL,houseB,houseH]=hs, z=-d.LOA/2+houseL/2+(isPilot?d.LOA/2:0), y=d.freeboard+houseH/2;
     parts.push(box(houseB,houseH,houseL,0,y,z,cols.house),box(houseB*1.02,houseH/6,houseL*1.02,0,y+houseH/4,z,'port.hull_navy'));
@@ -180,14 +183,23 @@ export const createPilotProps = Object.freeze(({task,profile='T1',design=PORT_DE
     const labels=[];
     for(let light=0;light<2;light++)labelPositions.forEach((p,i)=>{
       const index=i+light*labelPositions.length;ctx.save();ctx.translate(index%8*cell,Math.floor(index/8)*cell);ctx.scale(cell/32,cell/32);
-      const north=p.side==='north',red=p.side==='port',ink=colour(north?'port.buoy_yellow':red?'port.buoy_red':'port.buoy_green');
+      // Screen marks need stronger chroma than the metre-sized painted bodies.
+      const north=p.side==='north',red=p.side==='port',ink=north?colour('port.buoy_yellow'):red?'#F0443C':'#20C878';
+      if(light){
+        // Bake a ~2x topmark halo into this cell: no extra quad/material/pass.
+        // Clip this cell so filtering cannot leak into adjacent labels.
+        ctx.save();ctx.beginPath();ctx.rect(0,0,32,32);ctx.clip();ctx.globalCompositeOperation='lighter';
+        const glow=ctx.createRadialGradient(16,11,0,16,11,11),glowInk=north?'#FFFFFF':ink;
+        glow.addColorStop(0,'#FFFFFF');glow.addColorStop(.25,glowInk+'EE');glow.addColorStop(.6,glowInk+'88');glow.addColorStop(1,glowInk+'00');
+        ctx.fillStyle=glow;ctx.fillRect(4,0,24,22);ctx.restore();
+      }
       ctx.lineJoin='round';ctx.beginPath();ctx.rect(6,14,20,16);
       if(north){for(const y of [2,8]){ctx.moveTo(16,y);ctx.lineTo(21,y+5);ctx.lineTo(11,y+5);ctx.closePath();}}
       else if(red)ctx.rect(11,4,10,7);
       else{ctx.moveTo(16,3);ctx.lineTo(22,11);ctx.lineTo(10,11);ctx.closePath();}
       ctx.strokeStyle='#FFFFFF';ctx.lineWidth=4;ctx.stroke();ctx.strokeStyle='#10252F';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=ink;ctx.fill();
       if(north){ctx.fillStyle='#10252F';ctx.fillRect(7,15,18,6);ctx.beginPath();for(const y of [2,8]){ctx.moveTo(16,y);ctx.lineTo(21,y+5);ctx.lineTo(11,y+5);ctx.closePath();}ctx.fill();}
-      if(light){ctx.beginPath();ctx.arc(26,5,4,0,Math.PI*2);ctx.fillStyle='#FFFFFF';ctx.fill();ctx.beginPath();ctx.arc(26,5,2.5,0,Math.PI*2);ctx.fillStyle=north?'#FFFFFF':ink;ctx.fill();}
+      if(light){ctx.beginPath();ctx.arc(16,5,2,0,Math.PI*2);ctx.fillStyle='#FFFFFF';ctx.fill();}
       ctx.font='700 13px "Saira Condensed", sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='#10252F';ctx.strokeText(p.number===null?'N':String(p.number),16,23);ctx.fillStyle='#FFFFFF';ctx.fillText(p.number===null?'N':String(p.number),16,23);ctx.restore();
     });
     for(const p of labelPositions){const g=new THREE.PlaneGeometry(1.2,1.8);g.translate(p.x,p.y+.9,p.z);labels.push(paint(g,'port.super_white'));}
@@ -198,14 +210,15 @@ export const createPilotProps = Object.freeze(({task,profile='T1',design=PORT_DE
     marks.userData.minScreenHeightPx=36;
   }
   const right=new THREE.Vector3(),up=new THREE.Vector3(),centre=new THREE.Vector3(),viewPoint=new THREE.Vector3();
-  const updateView=({camera,height}={})=>{
+  const updateView=({camera,height,touch=globalThis.navigator?.maxTouchPoints>0||globalThis.matchMedia?.('(pointer:coarse)')?.matches}={})=>{
     if(disposed||!marks||!camera?.isPerspectiveCamera||!(height>0))return;
     camera.updateMatrixWorld();root.updateWorldMatrix(true,false);
     const inverse=new THREE.Matrix4().copy(root.matrixWorld).invert(),pos=marks.geometry.attributes.position,uv=marks.geometry.attributes.uv;
     right.setFromMatrixColumn(camera.matrixWorld,0);up.setFromMatrixColumn(camera.matrixWorld,1);
+    const minHeight=touch?45:36;marks.userData.minScreenHeightPx=minHeight;
     labelPositions.forEach((p,i)=>{
       centre.set(p.x,p.y,p.z).applyMatrix4(root.matrixWorld);viewPoint.copy(centre).applyMatrix4(camera.matrixWorldInverse);
-      const h=Math.max(1.8,36*2*Math.tan(camera.fov*Math.PI/360)*Math.max(camera.near,-viewPoint.z)/camera.zoom/height),w=h*2/3;
+      const h=Math.max(1.8,minHeight*2*Math.tan(camera.fov*Math.PI/360)*Math.max(camera.near,-viewPoint.z)/camera.zoom/height),w=h*2/3;
       const cell=i+(lit?labelPositions.length:0),col=cell%8,row=Math.floor(cell/8);
       for(let k=0;k<4;k++){
         const sx=k%2,sy=k<2?1:0;

@@ -7,6 +7,10 @@ import { PORT_DESIGN } from '../../js/shared/v2/jobs/port/design.js';
 import { loadTables } from './harness.mjs';
 import * as THREE from 'three';
 
+const canvasFactory=()=>({getContext:()=>new Proxy({}, {
+  get:(_,key)=>key==='createRadialGradient'?()=>({addColorStop(){}}):()=>{},set:()=>true
+})});
+
 // DOM-only G14 port double. This validates the published G3a consumer ABI;
 // the real kit/online host remains G3h's integration, not a substituted module.
 function environment() {
@@ -30,7 +34,7 @@ function environment() {
     querySelector(q){return this.querySelectorAll(q)[0]??null;}
     closest(q){return this.matches(q)?this:this.parentNode?.closest(q);}
     focus(){this.ownerDocument.activeElement=this;}
-    getContext(){return new Proxy({}, {get:()=>()=>{},set:()=>true});}
+    getContext(){return canvasFactory().getContext();}
     click(){dispatch(this.parentNode,'click',{target:this});}
   }
   const win=new Target();win.matchMedia=()=>Object.assign(new Target(),{matches:false});
@@ -68,7 +72,7 @@ test('G3d complete props scene, common quay/fenders included, fits every profile
     const context={jobsTable,gameHour:small?12:21,weather:{kind:small?'clear':'fog'},scenario:{vesselKind}};
     let task;for(let seed=0;seed<100;seed++){task=pilotPlugin.makeTask(seed,small?'tho':'tho_ca',context);if(task.buoys.length===9)break;}
     assert.equal(task.buoys.length,9,'exercise maximum buoy count');
-    const props=createPilotProps({task,profile,canvasFactory:()=>({getContext:()=>new Proxy({},{get:()=>()=>{},set:()=>true})})});
+    const props=createPilotProps({task,profile,canvasFactory});
     assert.ok(props.root.children.length>0);
     const counts=props.stats(), cap=PORT_DESIGN.budgets.classes.outdoor;
     for(const k of ['calls','tris','texMiB','particles','lights']) assert.ok(counts[k]<=cap[k][profile],`${profile} ${k}`);
@@ -102,6 +106,34 @@ test('G3d complete props scene, common quay/fenders included, fits every profile
       assert.deepEqual(Array.from(marks.geometry.attributes.uv.array),lit,'reduced motion holds a steady night light');
     }
     props.dispose(); props.dispose(); assert.equal(props.root.children.length,0);
+  }
+});
+
+test('G3d 17:30 lights differ from noon through the flash cycle; far touch marks stay 30 by 45 CSS px without extra draws', () => {
+  const jobsTable=loadTables().jobs.rows;
+  const camera=new THREE.PerspectiveCamera(55,390/824,.1,5000);camera.zoom=1.25;
+  camera.position.set(0,45,-450);camera.lookAt(0,0,300);camera.updateProjectionMatrix();camera.updateMatrixWorld();
+  const ship={x:0,z:0,yawRad:0,yawRateRadS:0,vx:0,vz:0,commandRudderDeg:0,telegraph:1};
+  for(const profile of ['T0','T1']) {
+    const day=createPilotProps({task:pilotPlugin.makeTask('dusk','tho',{jobsTable,gameHour:12}),profile,canvasFactory});
+    const dusk=createPilotProps({task:pilotPlugin.makeTask('dusk','tho',{jobsTable,gameHour:17.5}),profile,canvasFactory});
+    const cells=(props,atMs,reducedMotion=false)=>{
+      props.update({atMs,phase:'channel',ship},{reducedMotion});props.updateView({camera,height:824,touch:true});
+      return Array.from(props.root.getObjectByName('game-buoy-digits').geometry.attributes.uv.array);
+    };
+    const noon=cells(day,0),on=cells(dusk,0);
+    assert.notDeepEqual(on,noon,'17:30 selects the lighted cells even while the scene remains in daylight');
+    assert.deepEqual(cells(dusk,1999),on);assert.deepEqual(cells(dusk,2500),noon);
+    assert.deepEqual(cells(dusk,2500,true),on,'reduced motion keeps the dusk halo on');
+    assert.deepEqual(cells(day,2500,true),noon,'no daytime halo');
+    assert.deepEqual(dusk.stats(),day.stats(),'lights reuse the exact same scene allocation');
+    const marks=dusk.root.getObjectByName('game-buoy-digits'),pos=marks.geometry.attributes.position;
+    for(let i=0;i<pos.count;i+=4){
+      const tl=new THREE.Vector3().fromBufferAttribute(pos,i).project(camera),br=new THREE.Vector3().fromBufferAttribute(pos,i+3).project(camera);
+      assert.ok(Math.abs(br.x-tl.x)*390/2>=29.99,'far touch mark width');
+      assert.ok(Math.abs(br.y-tl.y)*824/2>=44.99,'far touch mark height');
+    }
+    day.dispose();dusk.dispose();
   }
 });
 
