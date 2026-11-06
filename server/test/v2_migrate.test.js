@@ -7,8 +7,8 @@ import {runV2Migration,V2_MIGRATE_STEPS} from '../scripts/v2_migrate.mjs';
 import {buildLegacyDb,openLegacyDb,dumpAll,fixtureId,FIXTURE_NOW,FIXTURE_NAMES} from './fixtures/v2_migrate_legacy.mjs';
 import {createDb} from '../src/db/db.js';
 import {createShop4,loadShop4Tables} from '../src/game/shop4.js';
-import {importLegacySo} from '../src/game/so.js';
 import {LEGACY_MAPS} from '../../js/shared/v2/ids.js';
+import {confirmEntry} from '../../js/shared/v2/so.js';
 
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'g21-tests-'));
 const accounts=Object.fromEntries(FIXTURE_NAMES.map(name=>[name,fixtureId(name)]));
@@ -18,7 +18,11 @@ const evidence=(name,value)=>{
   fs.mkdirSync(process.env.G21_EVIDENCE,{recursive:true});
   fs.writeFileSync(path.join(process.env.G21_EVIDENCE,name+'.json'),JSON.stringify(value,null,2)+'\n');
 };
-const targets=['v2_job_xp','v2_home_owned','v2_home_active','v2_home_layout','v2_shop4_accounts','v2_shop4_lots','v2_shop4_holders'];
+const targets=['v2_job_xp','v2_home_owned','v2_home_active','v2_home_layout','v2_shop4_accounts','v2_shop4_lots','v2_shop4_holders','v2_so_entry'];
+const unmapped=[
+  {step:'so_legacy',accountId:accounts.collector,source:'life2_stamps',id:'g21_unmapped'},
+  {step:'so_legacy',accountId:accounts.collector,source:'tour_stamps',id:'stamp.g21_unmapped'},
+];
 const withoutRuns=dump=>Object.fromEntries(Object.entries(dump).filter(([key])=>!key.endsWith('.v2_migrate_run')));
 const nonTargets=dump=>Object.fromEntries(Object.entries(dump).filter(([key])=>!targets.includes(key.split('.')[1])&&!/\.v2_migrate_/.test(key)));
 before(async()=>{
@@ -65,7 +69,8 @@ for (const schema of ['public','game']) {
     assert.ok(Object.isFrozen(plan)&&Object.isFrozen(plan.counts.jobs_xp.rows));
     assert.deepEqual(await dumpAll(db),before);
     assert.equal(plan.status,'partial');
-    assert.equal(plan.disabled.so_legacy,'upstream:G16:grants_rewards');
+    assert.deepEqual(plan.disabled,{});
+    assert.deepEqual([...new Set(plan.followUps.map(r=>r.reason))],['no_target:ingredients']);
     assert.equal(plan.counts.jobs_xp.candidates,3); assert.equal(plan.counts.jobs_xp.kept,1);
     assert.equal(plan.counts.jobs_xp.rows[`${schema}.v2_job_xp`],9);
     assert.equal(plan.counts.homes.candidates,2); assert.equal(plan.counts.homes.kept,1);
@@ -74,20 +79,23 @@ for (const schema of ['public','game']) {
     assert.equal(plan.counts.quan_cart.skips.cart_cap,1);
     assert.equal(plan.counts.quan_cart.skips['no_target:ingredients'],3);
     assert.deepEqual(plan.counts.quan_cart.modes,{cart:2,indoor:2,mall:1});
-    assert.equal(plan.counts.so_legacy.skips['upstream:G16:grants_rewards'],1);
+    assert.equal(plan.counts.so_legacy.candidates,1);
+    assert.deepEqual(plan.counts.so_legacy.rows,{[`${schema}.v2_so_entry`]:63});
+    assert.deepEqual(plan.counts.so_legacy.skips,{});
     assert.equal(plan.counts.talent_free_respec.checks.progress_accounts,2);
     assert.deepEqual(plan.counts.origin.checks,{already_chosen:1,not_chosen:13});
-    assert.equal(plan.dataRows,24);
+    assert.equal(plan.dataRows,87);
     assert.equal(plan.sources.length,27);
     for (const s of plan.sources) assert.match(s.source_digest,/^[0-9a-f]{64}$/);
-    assert.deepEqual(plan.unmapped,[]); assert.deepEqual(plan.unmappedNotChecked,['so_legacy']);
+    assert.deepEqual(plan.unmapped,unmapped); assert.deepEqual(plan.unmappedNotChecked,[]);
     await assert.rejects(apply(db,undefined),{code:'plan_required'});
     await assert.rejects(runV2Migration(db,{batchSize:0}),{code:'invalid_options'});
     assert.deepEqual(await dumpAll(db),before);
     const result=await apply(db,plan);
     evidence(schema+'_first_apply',{plan,result});
     assert.equal(result.status,'partial'); assert.equal(result.dataRows,plan.dataRows);
-    assert.deepEqual(result.counts,plan.counts); assert.equal(result.receiptsWritten,7);
+    assert.deepEqual(result.counts,plan.counts); assert.equal(result.receiptsWritten,8);
+    assert.deepEqual(result.unmapped,unmapped);
     assert.deepEqual(result.verify.changed,[]); assert.equal(result.verify.hashSkipped.length,0);
     assert.equal(result.verify.method,'pg_stat_xact_user_tables');
     const after=await dumpAll(db); assert.deepEqual(nonTargets(after),nonTargets(before));
@@ -118,8 +126,12 @@ for (const schema of ['public','game']) {
     assert.equal((await shop.state(accounts.cap)).places.length,loadShop4Tables().shops.limits.cart);
     await assert.rejects(shop.state(accounts.banned),/not_eligible/);
     assert.equal((await db.one("SELECT count(*)::int n FROM v2_shop4_holders WHERE account_id=$1 AND kind='cart'",[accounts.banned])).n,1);
-    assert.equal((await db.one('SELECT count(*)::int n FROM v2_so_entry')).n,0);
+    const entries=(await db.query('SELECT entry_id,entry FROM v2_so_entry WHERE account_id=$1 ORDER BY entry_id',[accounts.collector])).rows;
+    assert.equal(entries.length,63);
+    for (const {entry_id,entry} of entries) assert.deepEqual(entry,confirmEntry({entries:{}},entry_id,{kind:'legacy',serverConfirmed:true,atMs:FIXTURE_NOW}).entries[entry_id]);
+    for (const id of ['so.landmarks.passport_opera','so.landmarks.tour_opera','so.photos.checkin_opera','so.stories.title_d4_title_1','so.stories.title_demo_pioneer']) assert.ok(entries.some(r=>r.entry_id===id),id);
     assert.equal((await db.one('SELECT count(*)::int n FROM v2_so_reward')).n,0);
+    assert.deepEqual(result.verify.after[`${schema}.v2_so_reward`],result.verify.before[`${schema}.v2_so_reward`]);
     assert.equal((await db.one('SELECT count(*)::int n FROM game.v2_talent_free_respec')).n,1);
     assert.equal((await db.one('SELECT count(*)::int n FROM v2_account')).n,1);
     assert.equal((await db.one('SELECT origin FROM v2_account WHERE account_id=$1',[accounts.chosen])).origin,'tai_xe');
@@ -128,9 +140,14 @@ for (const schema of ['public','game']) {
     const receipts=(await db.query('SELECT * FROM v2_migrate_receipt')).rows;
     const text=JSON.stringify(receipts);
     assert.doesNotMatch(text,/Quán mẫu|1061\.37|219\.83|ingredients|dishId/);
-    for (const receipt of receipts) for (const keys of Object.values(receipt.written)) for (const key of keys) assert.ok(Object.keys(key).every(k=>['account_id','job_id','house_id','lot_id'].includes(k)));
+    for (const receipt of receipts) for (const keys of Object.values(receipt.written)) for (const key of keys) assert.ok(Object.keys(key).every(k=>['account_id','job_id','house_id','lot_id','entry_id'].includes(k)));
+    const soReceipt=receipts.find(r=>r.step==='so_legacy');
+    assert.deepEqual(Object.keys(soReceipt.written),[`${schema}.v2_so_entry`]);
+    assert.deepEqual(soReceipt.written[`${schema}.v2_so_entry`],entries.map(r=>({account_id:accounts.collector,entry_id:r.entry_id})));
     const plan2=await dry(db); assert.equal(plan2.dataRows,0); assert.equal(plan2.receiptsWritten,0);
     assert.equal(plan2.counts.quan_cart.skips['no_target:ingredients'],3);
+    assert.equal(plan2.counts.so_legacy.kept,63);
+    assert.deepEqual(plan2.unmapped,unmapped);
     assert.deepEqual(result.verify.after[`${schema}.v2_migrate_run`],plan2.verify.before[`${schema}.v2_migrate_run`]);
     const before2=await dumpAll(db),result2=await apply(db,plan2);
     assert.equal(result2.dataRows,0); assert.equal(result2.receiptsWritten,0);
@@ -151,25 +168,50 @@ for (const schema of ['public','game']) {
     await assert.rejects(dry(db),{code:'migrations_required'});
     assert.deepEqual(await dumpAll(db),missing);
   });
-  test(`G21 ${schema}: G16 reward-grant contract violation is reproduced and rolled back`,async t=>{
-    const db=await fixture(t,schema),before=await dumpAll(db); let result,rewards;
-    await assert.rejects(db.tx(async q=>{
-      result=await importLegacySo(q,accounts.collector,{now});
-      rewards=(await q.query('SELECT kind,reward_id FROM v2_so_reward')).rows;
-      assert.ok(result.added.includes('so.landmarks.passport_opera'));
-      assert.ok(rewards.some(r=>r.kind==='frame')&&rewards.some(r=>r.kind==='title'));
-      const again=await importLegacySo(q,accounts.collector,{now}); assert.deepEqual(again.added,[]);
-      throw Error('probe_rollback');
-    }),/probe_rollback/);
+  test(`G21 ${schema}: so_legacy preserves existing entries/rewards and rollback restores the dump`,async t=>{
+    const db=await fixture(t,schema),steps=['so_legacy'],id='so.landmarks.passport_opera';
+    const entry=confirmEntry({entries:{}},id,{kind:'legacy',serverConfirmed:true,atMs:FIXTURE_NOW-1000}).entries[id];
+    await db.query('INSERT INTO v2_so_entry(account_id,entry_id,entry) VALUES($1,$2,$3)',[accounts.collector,id,entry]);
+    await db.query("INSERT INTO v2_so_reward(account_id,kind,reward_id,data) VALUES($1,'frame','existing_frame',$2)",[accounts.collector,{id:'existing_frame'}]);
+    const before=await dumpAll(db),plan=await dry(db,{steps});
+    assert.equal(plan.status,'done'); assert.deepEqual(plan.disabled,{});
+    assert.equal(plan.dataRows,62); assert.equal(plan.counts.so_legacy.kept,1);
+    assert.deepEqual(plan.unmapped,unmapped);
     assert.deepEqual(await dumpAll(db),before);
-    assert.ok(result.unmapped.length===2&&rewards.length>0);
-    assert.deepEqual(result.unmapped.map(r=>[r.source,r.id]),[['life2_stamps','g21_unmapped'],['tour_stamps','stamp.g21_unmapped']]);
-    const tx=db.tx.bind(db),wrapper={...db,tx:fn=>tx(q=>fn({...q,query(sql,args){
-      assert.doesNotMatch(sql,/^\s*(?:INSERT|UPDATE|DELETE).*v2_so_/i);
-      return q.query(sql,args);
+    const result=await apply(db,plan,{steps});
+    assert.equal(result.status,'done'); assert.equal(result.dataRows,62); assert.equal(result.receiptsWritten,1);
+    const after=await dumpAll(db);
+    assert.deepEqual(nonTargets(after),nonTargets(before));
+    assert.deepEqual((await db.one('SELECT entry FROM v2_so_entry WHERE account_id=$1 AND entry_id=$2',[accounts.collector,id])).entry,entry);
+    const {written}=await db.one("SELECT written FROM v2_migrate_receipt WHERE run_id=$1 AND step='so_legacy'",[result.runId]);
+    assert.deepEqual(Object.keys(written),[`${schema}.v2_so_entry`]);
+    assert.equal(written[`${schema}.v2_so_entry`].length,62);
+    assert.ok(written[`${schema}.v2_so_entry`].every(key=>key.account_id===accounts.collector&&key.entry_id!==id));
+    const again=await apply(db,await dry(db,{steps}),{steps});
+    assert.equal(again.status,'done'); assert.equal(again.dataRows,0); assert.equal(again.receiptsWritten,0);
+    assert.deepEqual(withoutRuns(await dumpAll(db)),withoutRuns(after));
+    const migrated=await dumpAll(db),rollbackPlan=await runV2Migration(db,{mode:'rollback',runId:result.runId});
+    assert.deepEqual(rollbackPlan.rows,{[`${schema}.v2_so_entry`]:62});
+    assert.deepEqual(await dumpAll(db),migrated);
+    const restored=await runV2Migration(db,{mode:'rollback',runId:result.runId,apply:true});
+    assert.equal(restored.deletedRows,62);
+    assert.deepEqual(withoutRuns(await dumpAll(db)),withoutRuns(before));
+  });
+  test(`G21 ${schema}: so_legacy rejects a reward write before committing`,async t=>{
+    const db=await fixture(t,schema),steps=['so_legacy'],plan=await dry(db,{steps}),before=await dumpAll(db),tx=db.tx.bind(db);
+    let armed=false;
+    const wrapper={...db,tx:fn=>tx(q=>fn({...q,async one(sql,args){
+      const row=await q.one(sql,args);
+      if (/INSERT INTO .*v2_migrate_run.*\(status/.test(sql)) armed=true;
+      return row;
+    },async query(sql,args){
+      const result=await q.query(sql,args);
+      if (armed&&/^\s*INSERT INTO v2_so_entry/.test(sql)) await q.query("INSERT INTO v2_so_reward(account_id,kind,reward_id,data) VALUES($1,'frame','unexpected','{}') ON CONFLICT DO NOTHING",[args[0]]);
+      return result;
     }}))};
-    const disabled=await dry(wrapper,{steps:['so_legacy']});
-    assert.equal(disabled.dataRows,0); assert.equal(disabled.counts.so_legacy.skips['upstream:G16:grants_rewards'],1);
+    const result=await apply(wrapper,plan,{steps});
+    assert.equal(result.status,'failed'); assert.equal(result.code,'unexpected_write');
+    assert.deepEqual(withoutRuns(await dumpAll(db)),withoutRuns(before));
   });
   test(`G21 ${schema}: killed run blocks writes, explicit stale recovery preserves receipts`,async t=>{
     const db=await fixture(t,schema),plan=await dry(db);
@@ -187,7 +229,7 @@ for (const schema of ['public','game']) {
     const result=await apply(db,await dry(db,{batchSize:7}),{batchSize:7,onBatch(info){if (info.batch===2) throw Error('injected_batch_failure');}});
     assert.equal(result.status,'failed'); assert.equal(result.code,'batch_failed');
     assert.equal((await db.one('SELECT status FROM v2_migrate_run WHERE id=$1',[result.runId])).status,'failed');
-    assert.ok(result.dataRows>0&&result.dataRows<325);
+    assert.ok(result.dataRows>0&&result.dataRows<388);
     const resumed=await apply(db,await dry(db,{batchSize:7}),{batchSize:7}); assert.notEqual(resumed.status,'failed');
     assert.equal((await dry(db)).dataRows,0);
     const resumedDump=await dumpAll(db,{stable:true}); await db.close();

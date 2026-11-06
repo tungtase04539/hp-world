@@ -16,13 +16,10 @@ import {loadShop4Tables} from '../src/game/shop4.js';
 import {importLegacySo} from '../src/game/so.js';
 
 export const V2_MIGRATE_STEPS = Object.freeze(['jobs_xp','homes','quan_cart','so_legacy','talent_free_respec','origin']);
-const SCRIPT_VERSION = 'g21.1';
+const SCRIPT_VERSION = 'g21.2';
 const BATCH_KEY = 72420233, RUN_KEY = 72420234; // Neither key occurs in server/src on the dispatch base.
 const REQUIRED = [220,221,222,223,224,228,232,233];
-// G16's helper grants frames/titles (so.js:90), contrary to the G21 import contract.
-// Reproduced by the upstream-contract test and evidence/g21/upstream_so_probe.json.
-// Do not suppress its SQL or reimplement its mapping/reducer: its owner must fix it.
-const DISABLED = Object.freeze({so_legacy:'upstream:G16:grants_rewards'});
+const DISABLED = Object.freeze({});
 const TARGET_NAMES = Object.freeze({
   jobs_xp:['v2_job_xp'],
   homes:['game.v2_home_owned','game.v2_home_layout','game.v2_home_active'],
@@ -280,6 +277,14 @@ async function accountStep(q,c,part,step,account,status,planned,runId) {
       await record(q,c,part,step,account,digest,written,runId);
     } else if (step==='quan_cart') {
       await importCart(q,c,account,await q.one(`SELECT * FROM ${c.sources.quan_cart[0].sql} WHERE account_id=$1`,[account]),part);
+      const written=inserted(before,await targetKeys(q,c,step,account));
+      await guardAfter(q,c,guard,c.targets[step].map(t=>t.key),{expected:Object.fromEntries(Object.entries(written).map(([k,v])=>[k,v.length]))});
+      await record(q,c,part,step,account,digest,written,runId);
+    } else if (step==='so_legacy') {
+      const now=()=>part.at;
+      const imported=await importLegacySo(q,account,{now,noRewards:true});
+      count.kept+=imported.kept.length;
+      part.unmapped.push(...imported.unmapped.map(row=>({step,accountId:account,...row})));
       const written=inserted(before,await targetKeys(q,c,step,account));
       await guardAfter(q,c,guard,c.targets[step].map(t=>t.key),{expected:Object.fromEntries(Object.entries(written).map(([k,v])=>[k,v.length]))});
       await record(q,c,part,step,account,digest,written,runId);

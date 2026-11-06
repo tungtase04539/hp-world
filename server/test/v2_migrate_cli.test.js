@@ -28,7 +28,10 @@ test('G21 CLI --help does not need a database',async()=>{
 });
 test('G21 CLI default is a dry plan and --out stores the same plan contract',async()=>{
   const before=await dump(),r=await cli();assert.equal(r.code,0,r.stderr);
-  const plan=JSON.parse(r.stdout);assert.equal(plan.mode,'dry_run');assert.equal(plan.dataRows,24);
+  const plan=JSON.parse(r.stdout);assert.equal(plan.mode,'dry_run');assert.equal(plan.dataRows,87);
+  assert.deepEqual(plan.disabled,{});assert.equal(plan.counts.so_legacy.candidates,1);
+  assert.deepEqual(plan.counts.so_legacy.rows,{'public.v2_so_entry':63});
+  assert.deepEqual(plan.verify.before['public.v2_so_reward'],plan.verify.after['public.v2_so_reward']);
   assert.deepEqual(await dump(),before);
   const out=path.join(root,'plan.json'),saved=await cli(['--out',out]);assert.equal(saved.code,0,saved.stderr);assert.equal(saved.stdout,'');
   assert.equal(JSON.parse(fs.readFileSync(out,'utf8')).digest,plan.digest);assert.deepEqual(await dump(),before);

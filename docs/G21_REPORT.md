@@ -1,8 +1,8 @@
 # G21 — chuyển dữ liệu online sang gameplay v2
 
-Base: `1c826f58694650ee4848cb52446aeb8dda3b9655` (`base` của hộp, không có lịch sử noibo trước đó). Ngày 2026-11-06. Chỉ tệp mới trong allowlist và một mục nối cuối KNOWLEDGE; không sửa upstream, không cài phụ thuộc, không push/deploy.
+G21F, ngày 2026-11-06: sửa một vòng trên bản giao G21. Commit đầu vào của hộp là `e173bec1379f617c07f6e01c208e802143e167b9` (`main`, subject `base`); không có ref `rv/G21`/`box/G21` hay lịch sử gốc, nên kiểm diff bằng commit đầu vào này. G21 ban đầu dùng base `1c826f58694650ee4848cb52446aeb8dda3b9655`; các số đo G21 ban đầu ở phần lịch sử bên dưới được giữ nguyên. Chỉ sửa allowlist G21F, gồm đúng hai dòng upstream `so.js`; không cài phụ thuộc, không push/deploy.
 
-Đã có migration bookkeeping, runner và fixture/bộ kiểm hai schema. Hai phần upstream cần theo dõi: G16 cấp thêm khung/danh hiệu trong primitive nhập cũ; G8 chưa có kho/consumer cho đơn vị nguyên liệu thô. G21 không sửa hay thay thế các luật đó.
+`so_legacy` đã bật: runner gọi `importLegacySo(q, account, {now, noRewards:true})` để giữ tiến độ passport/tour/check-in/danh hiệu qua entry confirmed, không cấp reward. Fixture còn `partial` chỉ vì `no_target:ingredients` của G8. Pin `tests/v2/migration_220.test.mjs` vẫn do integration cập nhật và nằm ngoài phạm vi G21F.
 
 ## Contracts used
 
@@ -14,7 +14,7 @@ Sổ đối chiếu đủ file:line trên base: `/work/evidence/g21/contracts_us
 | G2 | `server/src/game/jobs4/index.js:11` seedLegacyXpSql(q, accountId, jobId, tables, nowMs); gọi với từng target từ LEGACY_MAPS.jobs, không tự tính lại XP/level |
 | G7 | `server/src/game/homes.js:16` backfillLegacyApartments(q, accountId=null); G21 dùng lời gọi bulk không filter; ba bảng game.v2_home_owned/layout/active; house_id thực là apartment |
 | G8 | `js/shared/v2/shop_sim.js:87` legacyQuanToShop(row); `server/src/game/shop4.js:20` loadShop4Tables(); `:21` createShop4(options={}); chữ ký đầy đủ dưới đây; cap đọc shops.limits.cart; namespace khóa :115 |
-| G16 | `server/src/game/so.js:69` importLegacySo(q,accountId,{now=Date.now}); primitive không được gọi bởi runner do vi phạm cấp đồ; được gọi trực tiếp trong test để chứng minh lỗi và unmapped |
+| G16 | `server/src/game/so.js:69` importLegacySo(q,accountId,{now=Date.now,noRewards=false}); G21F gọi với noRewards:true, chỉ ghi entry; caller cũ giữ hành vi cấp reward mặc định |
 | G19 | `232_talent_v2.sql` game.v2_talent_free_respec; thiếu hàng nghĩa là chưa dùng quà, tuyệt đối không seed |
 | G18 | `220_v2_core.sql` v2_account.origin nullable; v2_origin ở 231 chỉ đọc nếu có |
 | DB | createDb, migrate chỉ dùng ở fixture/test; runner không import/call migrate; bảng thật lấy từ pg_tables của cả public/game; khóa chính lấy pg_index + attnum=ANY(indkey) |
@@ -34,13 +34,13 @@ createShop4({db, position=async()=>null, now=Date.now,
 | jobs_xp | job_levels (`071_dot3q_jobs.sql:2`) | v2_job_xp (`221_jobs4.sql:65`) |
 | homes | game.homes (`150_homes.sql:2`) | game.v2_home_owned/layout/active (`222_homes_v2.sql:2/17/11`) |
 | quan_cart | player_quan (`151_player_quan.sql:2`, mode ở `152_interiors.sql:25`); player_quan_food chỉ kiểm giữ nguyên | v2_shop4_accounts/lots/holders (`223_shop4.sql:2/8/15`); không ghi v2_shop4_storage |
-| so_legacy (disabled) | passport_stamps + account_entitlements (`072_dot3q_onboarding.sql:11/17`), tour_stamps (`199_tour_stamps.sql:2`), life2_stamps (`148_life2.sql:12`), economy_titles (`100_economy.sql:42`) | v2_so_entry (`228_so.sql:2`) chỉ khai báo để kiểm; 0 ghi |
+| so_legacy | passport_stamps + account_entitlements (`072_dot3q_onboarding.sql:11/17`), tour_stamps (`199_tour_stamps.sql:2`), life2_stamps (`148_life2.sql:12`), economy_titles (`100_economy.sql:42`) | v2_so_entry (`228_so.sql:2`), xác nhận bằng proof legacy; không ghi v2_so_reward |
 | talent_free_respec | game.talent_accounts/nodes (`190_talent_core.sql:1/7`), game.talent_respecs (`191_talent_respec.sql:1`), game.v2_talent_free_respec (`232_talent_v2.sql:2`) | Chỉ đọc |
 | origin | v2_account (`220_v2_core.sql:3`), v2_origin nếu có (`231_origin_story.sql:3`) | Chỉ đọc |
 
 Tên không có schema trong upstream theo search_path public hoặc game. G21 lấy tên vật lý từ pg_tables của cả hai schema, rồi mọi SQL riêng của runner dùng tên qualified. Các bảng game.* trong bảng trên luôn ở game, kể cả chế độ public. G9 không có helper được gọi; economy_vehicles/tier giữ nguyên, các bảng 224 chỉ nằm trong kiểm toàn bộ.
 
-Targets được phép: v2_job_xp; game.v2_home_owned/layout/active; v2_shop4_accounts/lots/holders. Các bảng không ghi: game.v2_talent_free_respec, v2_account, v2_origin, toàn bộ legacy, economy_*, wallet_ledger và mọi bảng khác. Bảng Sổ chỉ đọc nguồn, bước chuyển đang disabled.
+Targets được phép: v2_job_xp; game.v2_home_owned/layout/active; v2_shop4_accounts/lots/holders; v2_so_entry. Các bảng không ghi: v2_so_reward, game.v2_talent_free_respec, v2_account, v2_origin, toàn bộ legacy, economy_*, wallet_ledger và mọi bảng khác. v2_so_reward vẫn thuộc tập phải giữ nguyên count/hash và guard giao dịch; biên nhận Sổ chỉ chứa PK của v2_so_entry mới.
 
 ## Hành vi và giới hạn
 
@@ -56,7 +56,7 @@ Quán indoor/mall cũng chỉ thành cart đã sở hữu, đóng, không có po
 
 ## Upstream follow-ups
 
-- G16: importLegacySo gọi writeRewards và cấp frame/title khi nhập 14 tem. Bằng chứng `/work/evidence/g21/upstream_so_probe.json`: 14 entry và 6 reward (5 frame, 1 title). Test trực tiếp primitive chạy trong transaction rollback và xác nhận unmapped; runner không gọi primitive bị chặn. Code báo upstream:G16:grants_rewards, unmappedNotChecked=[so_legacy]. G16 cần primitive không cấp đồ, không sửa hàng đã tồn tại nếu G21 chỉ có rollback bằng inserted keys; sau đó một follow-up G21 mới bật bước này. Không nhận là đã migrate tem/Sổ.
+- G16 đã xử lý trong G21F: thêm opt-in noRewards=false, chỉ chặn lời gọi writeRewards khi true. Mặc định vẫn tạo 5 frame + 1 title khi nhập 14 passport. Reward được stateDto suy ra từ entry confirmed; lần sau đường Sổ bình thường chạy writeRewards sẽ suy ra và ghi lại các reward đã hoãn. G21 tuyệt đối không cấp chúng. G0 nhận proof kind legacy rồi bỏ proof khỏi DTO lưu; không thêm field/schema để lưu proof. Runner giữ mapping G16, chỉ nhận hàng mới và giữ guard từ chối thay đổi target có sẵn để rollback bằng inserted keys an toàn.
 - G8: không có định danh/consumer cho đơn vị nguyên liệu thô. Không đặt tỷ lệ đổi hay tạo item/table giả; giữ nguyên player_quan.ingredients và đếm no_target:ingredients cho chủ được chuyển có lượng >0. `/work/evidence/g21/g8_storage_contract.md` đối chiếu schema/read/stock/reducer. Dish id legacy giữ trong DTO; các món không trùng shop type cần adapter G8 trước khi có menu tự động.
 - G19FU / test-boundary I1: base thực tế đã sửa tests/v2/migration_220.test.mjs:22 để ghim latest=232 và whitelist chính xác mọi bảng v2. Vì G21 bắt buộc thêm 233 và hai bảng mới, suite cuối báo 233 !== 232 ở cả public/game. Đề dự đoán pin này kế thừa lỗi từ 220; snapshot thực tế khác. Không sửa file denylist; đối chứng base đạt 2/2, exit 0 (migration_pin_comparison.json). Đây là lỗi mới của test-boundary bất biến, chặn GO; cần follow-up được phép sửa expectation latest/list từ I1.
 - G7: guest_limit ở hàng v2 legacy_free là NULL theo helper; runtime fallback về game.homes.guest_limit, access cũng vẫn đọc game.homes. Không tự ghi bù hay đổi rule. Nếu bulk gặp tombstone còn home thì báo riêng và giữ hàng do upstream tạo.
@@ -69,7 +69,7 @@ Quán indoor/mall cũng chỉ thành cart đã sở hữu, đóng, không có po
 | Tiền, trang phục, xe, tầng xe, vé quay | Không chuyển; full hash chứng minh giữ nguyên; G9 tiếp tục dùng quyền sở hữu cá nhân cũ |
 | Căn hộ + nội thất | homes gọi G7; owned apartment/legacy_free/giá 0, layout/revision giữ; economy_items và home access/guest limit giữ |
 | Quán, nguyên liệu, món nấu | quan_cart: cart + dish + cooked stock; nguyên liệu PARTIAL, chờ G8; túi player_quan_food giữ nguyên |
-| Tem hộ chiếu, tem tour, điểm chụp, danh hiệu | so_legacy bị chặn G16; không chuyển; danh hiệu cũ giữ nguyên; import client seen thuộc G16/I1 |
+| Tem hộ chiếu, tem tour, điểm chụp, danh hiệu | so_legacy xác nhận mapping passport/tour/check-in/title vào v2_so_entry; nguồn/danh hiệu cũ và v2_so_reward giữ nguyên; id không ánh xạ được liệt kê; import client seen thuộc G16/I1 |
 | Hoa và địa danh đã thấy trên máy | Không chuyển dữ liệu client bằng runner online; G16 client seen_unconfirmed/Q7, G20 solo |
 | Mốc truyện cũ | Không chuyển; G19/G18 kiểm mốc cũ HOẶC mới, legacy quest không đổi |
 | Thiên phú đã học + quà respec | talent_free_respec chỉ kiểm; G19 dùng row absence; không seed, không sửa thiên phú/respec đã dùng |
@@ -84,7 +84,7 @@ Origin là kiểm bổ sung: account cũ thiếu v2_account hoặc origin=NULL �
 
 1. Sao lưu theo OPS1 bằng `node server/scripts/supabase-backup.mjs dump <backup.hpdb>` với BACKUP_DB_URL_FILE, BACKUP_KEY_FILE và DB_CA_FILE được cấu hình qua tệp bí mật ngoài repo. Khóa mã hóa tách khỏi thư mục backup/offsite. Xác minh restore vào DB local dùng một lần theo OPS1 (RESTORE_DISPOSABLE=yes); không đưa lệnh restore của script vào DB đang phục vụ.
 2. Dừng game server và các writer. Giữ V2_ENABLED tắt. Áp dụng migration máy chủ bằng luồng triển khai bình thường trước; runner G21 tuyệt đối không gọi migrate. Production game schema mặc định DB_MIGRATE=false (config.js:244), cần bước migration có quyền riêng.
-3. Từ server/: `node scripts/v2_migrate.mjs --out plan.json`. Có thể chọn --steps/--batch (1–1000); giữ đúng --steps khi apply. Đọc counts, disabled, followUps, unmappedNotChecked và hashSkipped. Bản hiện tại PARTIAL nên chưa dùng để mở v2 đầy đủ.
+3. Từ server/: `node scripts/v2_migrate.mjs --out plan.json`. Có thể chọn --steps/--batch (1–1000); giữ đúng --steps khi apply. Đọc counts, disabled, followUps, unmapped và hashSkipped. G21F không còn bước disabled; fixture còn partial vì no_target:ingredients, nên chưa dùng kết quả này để tuyên bố chuyển đủ nguyên liệu.
 4. Với kế hoạch đã đọc: `node scripts/v2_migrate.mjs --apply --plan plan.json > apply.json`. Nguồn/code/bảng luật đổi thì refused, chạy thử lại. Lưu plan/apply và runId ngoài repo theo quy trình vận hành.
 5. Chạy thử lần hai `--out plan2.json`; dataRows phải 0. Có thể apply lần hai để xác nhận 0 data rows/0 receipts (chỉ thêm run row).
 6. Run failed có các lô đã commit: tạo dry plan mới rồi apply để tiếp tục. Running bị bỏ dở chỉ phục hồi rõ ràng bằng `--apply --plan plan.json --resume-stale <id>`; khóa session phải rảnh, run cũ được đánh failed, receipt cũ giữ. Không coi tuổi bản ghi là bằng chứng process đã chết.
@@ -96,9 +96,11 @@ G21 chỉ thêm hàng target v2 và bookkeeping; không đổi hàng legacy. V�
 
 ## Left for I1
 
-Chạy ở cut-over sau backup/migration; ngừng routes jobs3/quan dưới v2; kiểm erase.js bao phủ mọi bảng v2 (account erasure là tombstone, FK cascade không tự chạy); nối G16 client seen import; xử lý G16/G8 follow-ups trước khi tuyên bố chuyển toàn bộ tiến độ. PGlite chứng minh giao dịch/idempotence của adapter, không chứng nhận scheduling nhiều connection PostgreSQL thật. Không sửa client/world/render nên không chạy diag, waterbfs hay Chromium; các test browser tùy chọn của suite chạy trong cùng môi trường không cung cấp PW_PATH khả dụng và không được tính là browser QA.
+Chạy ở cut-over sau backup/migration; ngừng routes jobs3/quan dưới v2; kiểm erase.js bao phủ mọi bảng v2 (account erasure là tombstone, FK cascade không tự chạy); nối G16 client seen import; xử lý G8 nguyên liệu trước khi tuyên bố chuyển toàn bộ tiến độ và cập nhật pin migration_220 trong phạm vi integration. PGlite chứng minh giao dịch/idempotence của adapter, không chứng nhận scheduling nhiều connection PostgreSQL thật. Không sửa client/world/render nên không chạy diag, waterbfs hay Chromium; ghi chú browser của suite G21 ban đầu ở phần lịch sử không phải QA browser của G21F.
 
-## Kiểm thử và bằng chứng
+## Kiểm thử và bằng chứng G21 ban đầu (trước G21F)
+
+Phần này giữ nguyên kết quả trước vòng sửa, gồm so_legacy disabled, 24 hàng/7 biên nhận và các lỗi suite đã đối chứng. Các đường dẫn `/work/evidence/g21/` là bằng chứng của lượt G21 cũ; G21F dùng `/work/evidence/g21f/`, xem mục cuối báo cáo.
 
 Ba tệp mới đều đỏ trên worktree base sạch trước khi có implementation (bản sao tạm của test đã được xóa sau khi lấy log):
 
@@ -361,9 +363,9 @@ Lượt suite server đầu bị shell chờ1800s kết thúc, hủy phần chư
 | 4 — allowlist, không live import/client/Chromium | đạt |
 | 5 — ba Provides regex | đạt3/3 |
 
-Hai lỗi mới migration_220 chặn GO theo nghiệm thu3; đây là xung đột với file denylist của task, không phải lỗi được giấu là inherited. So_legacy và nguyên liệu cũng còn PARTIAL theo quy trình stop-and-report. Bản hiện tại bảo toàn dữ liệu legacy, chưa đủ để chạy cut-over mở toàn bộ v2.
+Ở G21 ban đầu, hai lỗi mới migration_220 chặn GO theo nghiệm thu3; đây là xung đột với file denylist của task, không phải lỗi được giấu là inherited. So_legacy và nguyên liệu khi đó cũng còn PARTIAL. G21F xử lý so_legacy; G8 và pin integration vẫn ngoài phạm vi vòng sửa.
 
-## Cổng phạm vi và Provides
+## Cổng phạm vi và Provides G21 ban đầu
 
 Ba regex trong Provides đều khớp trên cây cuối (provides.txt):
 
@@ -388,4 +390,61 @@ A       server/test/v2_migrate_schema.test.js
 
 Commits theo mục, không squash/amend: 14397f1 (233 + schema), 193a648 (runner), d5d7854 (fixture + main/CLI). Báo cáo/KNOWLEDGE checkpoint e37e3de; số suite cuối bổ sung bằng commit mới, không viết lại lịch sử. Không client/assets/dependencies/lockfile thay đổi, không push/deploy. Evidence giữ dưới20 MB tại /work/evidence/g21/; final_checks.json lưu gate machine-readable.
 
-STATUS: PARTIAL: migration 233, runner, CLI, G21 39/39, upstream 172/172, đối chứng suite và hoàn tác / so_legacy chặn G16, nguyên liệu chờ G8, migration_220 pin 232 gây hai lỗi mới chặn GO
+Kết luận G21 ban đầu: PARTIAL — so_legacy chặn G16, nguyên liệu chờ G8, migration_220 pin 232 gây hai lỗi mới chặn GO. Kết quả vòng sửa G21F được ghi dưới đây.
+
+## G21F (2026-11-06)
+
+Runner `g21.2` bật so_legacy với noRewards:true. Hai dòng sửa trong so.js chỉ thêm tham số mặc định false và điều kiện bỏ qua writeRewards; tất cả caller cũ giữ hành vi. Nhánh Sổ dùng cùng dry-run transaction, guard target, source digest, receipt và rollback như các writer khác. Chỉ v2_so_entry là target Sổ; v2_so_reward luôn phải giống trước/sau.
+
+Test mới đối chiếu 14 passport với confirmEntry dùng proof legacy, kiểm không truy cập bảng reward khi noRewards:true, replay không ghi, đường state bình thường khôi phục 5 frame/1 title và default/false vẫn cấp reward. Test migration kiểm 63 entry (passport, tour, check-in, hai nguồn title), hai id unmapped, 0 reward sau apply, receipt chỉ gồm PK entry mới, giữ entry/reward đã tồn tại, lần hai 0 hàng/0 biên nhận và rollback khôi phục dump (trừ lịch sử run được giữ theo hợp đồng). Test tiêm một write reward xác nhận guard từ chối trước commit ở cả public/game.
+
+Đã tái hiện lỗi trước sửa bằng test mới: 1 pass / 1 fail vì importLegacySo vẫn gọi SELECT v2_so_reward trong writeRewards; log `/work/evidence/g21f/option_before.txt`.
+
+Lệnh nghiệm thu sau sửa, chạy từ gốc repo với phụ thuộc có sẵn:
+
+```sh
+G21_EVIDENCE=/work/evidence/g21f/matrices node --test --test-concurrency=1 server/test/v2_migrate.test.js server/test/v2_migrate_cli.test.js server/test/v2_migrate_schema.test.js server/test/so_import_norewards.test.js server/test/so_v2.test.js
+```
+
+Kết quả **74/74 pass, 0 fail/cancel/skip, exit 0**, 826,525 giây. Log đầy đủ `/work/evidence/g21f/acceptance.txt`, bản tổng hợp `acceptance.json`.
+
+| Tệp | Pass | Ghi chú |
+|---|---:|---|
+| server/test/v2_migrate.test.js | 34 | Public/game, 63 entry Sổ, guard reward, dữ liệu có sẵn, crash/resume 301 extras/batch 7, concurrency, replay, rollback |
+| server/test/v2_migrate_cli.test.js | 4 | Dry plan có so_legacy, tham số/config lỗi không ghi hay lộ dữ liệu |
+| server/test/v2_migrate_schema.test.js | 3 | Giữ nguyên file; migration233/RLS/constraints |
+| server/test/so_import_norewards.test.js | 2 | noRewards true, default/false và reward được ghi lại qua đường state bình thường |
+| server/test/so_v2.test.js | 31 | Giữ nguyên từng byte so với đầu vào; toàn bộ test Sổ cũ vẫn đạt |
+
+Các dump/hash đối chiếu hai schema ở `matrices/` xác nhận cả dry run và rollback dry không đổi DB; apply thứ hai chỉ thêm run row, 0 data rows/0 receipts; rollback khôi phục toàn bộ dump trừ lịch sử run phải giữ. Không có hash_skipped hay thay đổi ngoài target/bookkeeping. Test còn giữ reward đã có sẵn và chặn reward bị tiêm vào writer trước commit, nên bảng reward được kiểm cả khi rỗng lẫn khi đã có dữ liệu.
+
+Không chạy lại full server/v2 hay pin migration_220 ngoài nghiệm thu vòng sửa; các số full-suite G21 ban đầu ở phần lịch sử không được tính là kết quả G21F. Không sửa client/render nên không cần browser/GPU. PGlite chỉ chứng minh chức năng/giao dịch, không thay cho kiểm nhiều connection PostgreSQL thật.
+
+CLI độc lập dùng fixture persistent public, `DB_DRIVER=pglite`, `DB_SCHEMA=public`, `PGLITE_DIR=/work/g21f-cli-db`. Script kiểm `/work/evidence/g21f/cli_check.mjs` chạy fixture → dry plan → apply → dry plan lần hai → apply lần hai → rollback dry → rollback apply; cả bảy lệnh exit 0. DB tạm được xóa sau khi lưu dump/hash và xác minh; không cần giữ bản DB để đọc bằng chứng.
+
+| Lượt | Sổ candidates | Sổ rows | Tổng data rows | Receipts mới | v2_so_reward thực tế |
+|---|---:|---:|---:|---:|---:|
+| plan1 (dự kiến, rollback) | 1 | 63 | 87 | 0 | 0 |
+| apply1 | 1 | 63 | 87 | 8 | 0 |
+| plan2 (dự kiến, rollback) | 1 | 0 | 0 | 0 | 0 |
+| apply2 | 1 | 0 | 0 | 0 | 0 |
+
+Lần hai giữ 63 entry. Bốn lượt đều có `disabled={}`, `unmappedNotChecked=[]`, 0 refusals/hash_skipped; chỉ ba follow-up G8 cùng reason `no_target:ingredients` làm status partial. Hai id unmapped được liệt kê là `life2_stamps:g21_unmapped` và `tour_stamps:stamp.g21_unmapped`. Recipe/lệnh, timestamps và exit code ở `cli/commands.json`; JSON đầy đủ plan1/apply1/plan2/apply2, entry, receipt và tổng hợp ở `cli/summary.json` cùng thư mục.
+
+CLI apply1 giữ nguyên count/hash **185/195 bảng**, chỉ **8 target + 2 bookkeeping** đổi; không có thay đổi ngoài phạm vi. Riêng v2_so_reward giữ count 0 và MD5 độc lập `d41d8cd98f00b204e9800998ecf8427e`; SHA256 của runner cũng giống trước/sau. Cả dry run đều giữ exact dump; apply2 chỉ thêm một run row. Rollback dry không đổi DB, rollback apply xóa đúng 87 hàng và 8 biên nhận, khôi phục dump trước apply trừ hai run row lịch sử. Bằng chứng: `cli/before.json`, `cli/after_*.json`, `cli/rollback_*.json`, `cli/so_entries.json`, `cli/so_receipts.json`.
+
+Kiểm phạm vi cuối dùng `git diff --name-status e173bec1379f617c07f6e01c208e802143e167b9`: đúng bảy file bên dưới. Lệnh yêu cầu `git diff --name-status rv/G21` không chạy được vì ref không có trong hộp; lưu stderr ở `/work/evidence/g21f/diff_rv_G21.txt`, diff thay thế ở `diff_input_base.txt`, kiểm máy đọc ở `scope.json`. Không tự tạo ref hay dựng lại Git ancestor. KNOWLEDGE giữ nguyên toàn bộ byte đầu vào rồi nối một mục G21F; so.js chỉ 2 dòng thay thế; `git diff --check` đạt. Test Sổ cũ, fixture, migration schema test và migration_220 pin giữ nguyên byte; không sửa js/content/package/asset.
+
+```text
+M       KNOWLEDGE.md
+M       docs/G21_REPORT.md
+M       server/scripts/v2_migrate.mjs
+M       server/src/game/so.js
+A       server/test/so_import_norewards.test.js
+M       server/test/v2_migrate.test.js
+M       server/test/v2_migrate_cli.test.js
+```
+
+Implementation đã commit `226fb1a`; kết quả nghiệm thu được commit tiếp, không amend/push. Bằng chứng G21F khoảng 1,1 MB tại `/work/evidence/g21f/`. Vòng sửa hoàn tất; trạng thái partial của fixture chỉ phản ánh phần nguyên liệu G8 đã được loại khỏi phạm vi. Pin migration_220 vẫn để integration xử lý.
+
+STATUS: DONE
