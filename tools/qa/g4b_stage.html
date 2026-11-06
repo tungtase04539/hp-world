@@ -116,7 +116,7 @@ function ramps(profile,kind='FRY'){
 function hudModel(jobId,options={}){
   const job=look.jobs[jobId],stationId=options.stationId||(jobId==='banh_da_cua'?'noi_rieu':jobId==='phu_bep'?'bay_mon':job.stations[0]);
   const words={heat:'Vừa',doneness:'Vừa chín',rieu:'Nổi tảng',fry:'Vàng ruộm',drip:'Đều',foam:'Bông',coverage:'Phủ đều',square:'Vuông',fill:'Vừa',layers:'Đủ lớp',cutlane:'Đúng nhịp',plate:'Đủ phần'};
-  return {jobId,stationId,orderId:'order-1',cueId:'cue-1',stageId:stationId==='noi_rieu'?'noi_tang':jobId==='ca_phe'?'giot':null,quality:1.12,remainingMs:61234,
+  return {jobId,stationId,orderId:'order-1',cueId:'cue-1',stageId:stationId==='noi_rieu'?'noi_tang':jobId==='ca_phe'?'giot':null,quality:Number.isFinite(options.quality)?options.quality:1.12,remainingMs:61234,
     gauges:job.gauges.filter(g=>g.kind!=='step').map(g=>({id:g.id,kind:g.kind,value:g.id==='heat'||g.id==='drip'?2:0.8,min:0,max:g.id==='heat'||g.id==='drip'?3:1,target:g.id==='heat'||g.id==='drip'?2:0.8,word:words[g.id]||'Đúng bước'})),
     controls:Object.entries(job.controls.touch.elements).map(([id,c])=>({id,kind:c.kind,label:c.action||job.controls.touch.map[id],enabled:true})),
     accessibility:{leftHanded:!!options.leftHanded,tapToHold:!!options.tapToHold,reducedMotion:!!options.reducedMotion},feedback:'perfect',detail:{}};

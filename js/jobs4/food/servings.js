@@ -63,7 +63,7 @@ function bowl(batch,r,h,segments,colour,x=0,z=0,rim=true) {
   if(rim)batch.add(new THREE.TorusGeometry(r*0.96,0.0013,3,segments), '#2E68B0',[x,h,z],[1,1,1],[Math.PI/2,0,0]);
 }
 
-function vessel(batch,id,table,segments) {
+function vessel(batch,id,table,segments,intactGlass=false) {
   const v=table.vessels[id],d=v.dims||{},r=(d.dia||d.w||0.24)/2,h=d.h||0.012;
   const ceramic='#F1EDE4';
   if(id==='vs.set_bun_cha'){
@@ -74,9 +74,10 @@ function vessel(batch,id,table,segments) {
     return {r:0.12,h:0.06,w:0.38,d:0.32};
   }
   if(id.startsWith('vs.ly_')){
-    // Open front exposes the D5 ingredient layers without a transparent pass.
+    // Layered drinks expose their ingredients without a transparent pass.
+    // A phin rests on a complete cup; its cut-away belongs only to the HUD.
     const points=[[r*0.72,0],[r,h],[r*0.93,h],[r*0.65,0.006]].map(p=>new THREE.Vector2(...p));
-    batch.add(new THREE.LatheGeometry(points,segments,Math.PI/2,Math.PI), '#B8D0D0');
+    batch.add(new THREE.LatheGeometry(points,segments,intactGlass?0:Math.PI/2,intactGlass?tau:Math.PI), '#B8D0D0');
     batch.add(new THREE.TorusGeometry(r,0.0018,3,segments),'#DCE6DF',[0,h,0],[1,1,1],[Math.PI/2,0,0]);
     batch.disc(r*0.74,0.004,'#B8D0D0',segments);return {r,h,w:r*2,d:r*2,glass:true};
   }
@@ -115,7 +116,7 @@ export function buildFoodServing(input) {
   if(!Array.isArray(food.parts)||!food.parts.length||food.parts.length>32||food.parts.some(p=>!p||typeof p.token!=='string'||!lookTable.partShapes?.includes(p.shape)||!Number.isFinite(p.n)||p.n<0))return foodError('invalid_parts');
   const dims=lookTable.vessels[food.vessel].dims;
   if(dims&&Object.values(dims).some(v=>!Number.isFinite(v)||v<=0))return foodError('invalid_vessel');
-  const batch=foodBatch(),segments=foodSegments(profile),level=Object.keys(lookTable.looks).indexOf(look),v=vessel(batch,food.vessel,lookTable,segments),vesselEnd=batch.count,ranges=[];
+  const batch=foodBatch(),segments=foodSegments(profile),level=Object.keys(lookTable.looks).indexOf(look),v=vessel(batch,food.vessel,lookTable,segments,food.parts.some(p=>p.shape==='phin')),vesselEnd=batch.count,ranges=[];
   const low=profile==='T0',detail=low?4:profile==='T1'?6:8,baseY=v.h*(v.glass?0:0.80)+0.004;
   let layerY=0.006;
   for(const [pi,part] of food.parts.entries()){
@@ -144,9 +145,11 @@ export function buildFoodServing(input) {
       }
     }else if(part.shape==='phin'){
       // The cut-away itself belongs to the DOM; this is only the intact set.
-      const r=0.0425,y=v.h+0.014;
-      batch.add(new THREE.CylinderGeometry(r,r*0.92,0.07,segments,1,true),'#BFC4C6',[0,y+0.035,0]);
-      batch.disc(r*1.3,y,'#C9CED1',segments);batch.disc(r*0.88,y+0.071,lookTable.tokens['fd.cf_bot'],segments);
+      const r=0.0425,y=v.h;
+      batch.add(new THREE.CylinderGeometry(r*1.3,r*1.3,0.004,segments),'#C9CED1',[0,y+0.002,0]);
+      const points=[[0,0],[r*0.92,0],[r,0.07],[r*0.91,0.07],[r*0.83,0.006],[0,0.006]].map(p=>new THREE.Vector2(...p));
+      batch.add(new THREE.LatheGeometry(points,segments),'#BFC4C6',[0,y+0.004,0]);
+      batch.disc(r*0.88,y+0.072,lookTable.tokens['fd.cf_bot'],segments);
     }else if(part.shape==='stick'){
       batch.add(new THREE.CylinderGeometry(0.0125,0.0125,0.2,Math.min(segments,10),1,false),colour,[offset,0.021,0],[1,1,1],[0,0,Math.PI/2]);
       for(let j=0;j<3;j++)batch.box([0.008,0.001,0.015],[(j-1)*0.047,0.034,0],'#E8D2A2',[0,0.35,0]);

@@ -54,7 +54,7 @@ export function foodLayout({width,height,leftHanded=false,look,jobId}={}) {
     hint:mode==='pc'?resolve(['center',-92,300,40]):resolve(work.hud.hint[mode]),
     job:mode==='pc'?resolve([24,24,240,40]):resolve([12,mode==='port'?12:10,mode==='port'?240:180,36]),
     timer:resolve(slots.timer[mode]),
-    quality:mode==='pc'?resolve([-24,76,176,64]):resolve([-12,mode==='port'?54:52,112,mode==='port'?44:38]),
+    quality:mode==='pc'?resolve([-24,76,176,44]):resolve([-12,mode==='port'?56:52,112,mode==='port'?44:38]),
     leave:resolve(slots.leave[mode],mode==='pc'?132:44),controls:{}};
   const definitions=look.jobs[jobId]?.controls.touch.elements||work.elements;
   for(const key of ['R1','R2','R3'])if(definitions[key]){
@@ -116,7 +116,9 @@ export function createFoodHud({root,look,profile,kit,clock,onAction,feedback}={}
   listen(work,'lostpointercapture',e=>{if(held&&held.pointerId===e.pointerId&&!state.accessibility.tapToHold)stop('cancel',e);});
   listen(win,'blur',()=>stop());
   listen(leave,'click',()=>emit('leave'));
-  function position(el,r){if(!r)return;el.style.left=r.x+'px';el.style.top=r.y+'px';el.style.width=r.w+'px';el.style.height=r.h+'px';}
+  // Quality is content-height; its layout rectangle reserves space for the
+  // longest band word without stretching the kit's progress bar vertically.
+  function position(el,r){if(!r)return;el.style.left=r.x+'px';el.style.top=r.y+'px';el.style.width=r.w+'px';el.style.height=el===quality?'auto':r.h+'px';}
   function resize(){
     if(dead)return;const bounds=root.getBoundingClientRect();
     layout=foodLayout({width:bounds.width,height:bounds.height,leftHanded:state.accessibility.leftHanded,look,jobId:state.jobId});

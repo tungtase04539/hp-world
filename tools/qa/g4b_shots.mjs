@@ -27,7 +27,33 @@ export function assertFoodBoxes(snapshot,width,height){
   }
   const overlays=snapshot.boxes.filter(b=>b!==work&&b.selector!=='.food-tabs');
   for(const [i,b] of overlays.entries())for(const a of overlays.slice(i+1))need(!overlaps(a,b),'overlay overlap '+b.selector+'/'+a.selector);
+  if(snapshot.hudDetails){
+    const {quality,gaugeRows,gaugePanel,mode,stageStrip}=snapshot.hudDetails;
+    const contains=(outer,inner)=>inner.x>=outer.x-0.1&&inner.y>=outer.y-0.1&&inner.x+inner.w<=outer.x+outer.w+0.1&&inner.y+inner.h<=outer.y+outer.h+0.1;
+    need(quality.box.h<=(mode==='land'?38:44)+0.1,'quality not content-height');
+    for(const p of quality.parts)need(contains(quality.box,p),'quality child clipped '+p.name);
+    for(const [i,p] of quality.parts.entries())for(const other of quality.parts.slice(i+1))need(!overlaps(p,other),'quality child overlap '+p.name+'/'+other.name);
+    const bar=quality.parts.find(p=>p.name==='bar');
+    if(bar)need(bar.w>bar.h*4&&bar.h<=10,'quality gauge must be horizontal');
+    if(mode==='port'&&!stageStrip){
+      for(const row of gaugeRows){
+        need(Math.abs(row.word.y-gaugeRows[0].word.y)<0.1&&Math.abs(row.track.y-gaugeRows[0].track.y)<0.1,'gauge baseline '+row.id);
+        for(const p of [row.word,row.track,...row.icons])need(contains(gaugePanel,p),'gauge child clipped '+row.id);
+      }
+    }
+  }
   need(snapshot.budget.ok,'food budget rejected');return true;
+}
+
+function measureFoodHud(){
+  const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};};
+  const frame=document.querySelector('.food-frame'),quality=frame.querySelector('.food-quality');
+  return {mode:frame.dataset.layout,stageStrip:!!frame.querySelector('.food-stage-strip'),
+    quality:{box:rect(quality),parts:[['title','.v2k-title'],['word','.v2k-state'],['shape','.food-shape'],['bar','.v2k-bar']].flatMap(([name,selector])=>{
+      const e=quality.querySelector(selector);return e&&getComputedStyle(e).display!=='none'?[{name,...rect(e)}]:[];
+    })},
+    gaugePanel:rect(frame.querySelector('.food-gauges')),
+    gaugeRows:[...frame.querySelectorAll('.food-gauge')].map(e=>({id:e.dataset.gaugeId,word:rect(e.querySelector('.food-gauge-word')),track:rect(e.querySelector('.food-gauge-track')),icons:[...e.querySelectorAll('.food-gauge-icons')].map(rect)}))};
 }
 
 async function availablePort(){const s=net.createServer();await new Promise((resolve,reject)=>{s.once('error',reject);s.listen(0,'127.0.0.1',resolve);});const port=s.address().port;await new Promise(resolve=>s.close(resolve));return port;}
@@ -82,9 +108,10 @@ async function main(){
     await page.evaluate(()=>document.fonts.ready);results.diagnostics=await page.evaluate(()=>g4bStage.diagnostics());save();
     async function capture(name,fn,{width=960,height=540,boxes=false}={}){
       await page.setViewportSize({width,height});const snapshot=await page.evaluate(typeof fn==='string'?'('+fn+')()':fn);
+      if(boxes)snapshot.hudDetails=await page.evaluate(measureFoodHud);
+      const json=path.join(out,'shots',name+'.json');fs.writeFileSync(json,JSON.stringify(snapshot,null,2)+'\n');
       if(boxes)assertFoodBoxes(snapshot,width,height);
       const image=path.join(out,'shots',name+'.png');await page.screenshot({path:image,timeout:180000});
-      const json=path.join(out,'shots',name+'.json');fs.writeFileSync(json,JSON.stringify(snapshot,null,2)+'\n');
       results.captures.push({name,image,json,width,height,boxes:boxes?'PASS':null});save();
       console.log('PASS capture '+name);return snapshot;
     }
@@ -111,6 +138,8 @@ async function main(){
     const jobs=['phu_bep','banh_da_cua','nem_cua_be','banh_mi_que','tra_da','ca_phe'];
     for(const [size,width,height,profile] of [['pc',1280,720,'T3'],['port',390,844,'T1'],['land',844,390,'T1']])for(const job of jobs)
       await capture(`hud-${job}-${size}`,`()=>g4bStage.hud('${profile}','${job}')`,{width,height,boxes:true});
+    for(const [size,width,height,profile] of [['pc',1280,720,'T3'],['port',390,844,'T1'],['land',844,390,'T1']])for(const quality of [0.8,1.25])
+      await capture(`quality-${quality}-${size}`,`()=>g4bStage.hud('${profile}','ca_phe',{quality:${quality},reducedMotion:true})`,{width,height,boxes:true});
     await page.emulateMedia({reducedMotion:'reduce'});
     for(const job of jobs)await capture(`grey-reduced-left-${job}`,`()=>g4bStage.hud('T0','${job}',{greyscale:true,reducedMotion:true,leftHanded:true,tapToHold:true})`,{width:390,height:844,boxes:true});
     for(const [size,width,height,profile] of [['pc',1280,720,'T3'],['land',844,390,'T1']])await capture(`grey-reduced-rieu-${size}`,`()=>g4bStage.hud('${profile}','banh_da_cua',{greyscale:true,reducedMotion:true,leftHanded:true})`,{width,height,boxes:true});

@@ -68,10 +68,11 @@ test('G4b HUD revision 2: replace snapshots, gauges, plain detail and safe inval
 });
 
 test('G4b T-WORK layout snapshots: overrides and mirrored controls never enter the work rectangle',()=>{
-  for(const [width,height,rail,gauge,work] of [[390,844,[12,104,366,48],[12,158,366,52],[12,254,366,410]],[844,390,[212,10,420,40],[12,104,128,200],[150,84,544,238]],[1280,720,[360,24,560,56],[1080,260,176,260],[220,130,800,450]]]){
+  // Reserve a compact estimate card and an explicit gap below the timer.
+  for(const [width,height,rail,gauge,work,quality,timer] of [[390,844,[12,104,366,48],[12,158,366,52],[12,254,366,410],[266,56,112,44],[266,12,112,36]],[844,390,[212,10,420,40],[12,104,128,200],[150,84,544,238],[720,52,112,38],[720,10,112,36]],[1280,720,[360,24,560,56],[1080,260,176,260],[220,130,800,450],[1080,76,176,44],[1124,24,132,40]]]){
     for(const leftHanded of [false,true]){
       const l=foodLayout({width,height,leftHanded,look,jobId:'banh_da_cua'});
-      for(const [name,expected] of [['rail',rail],['gauges',gauge],['work',work]]){const r=l[name];assert.deepEqual([r.x,r.y,r.w,r.h],leftHanded&&name!=='rail'?[width-expected[0]-expected[2],...expected.slice(1)]:expected);}
+      for(const [name,expected] of [['rail',rail],['gauges',gauge],['work',work],['quality',quality],['timer',timer]]){const r=l[name];assert.deepEqual([r.x,r.y,r.w,r.h],leftHanded&&name!=='rail'?[width-expected[0]-expected[2],...expected.slice(1)]:expected);}
       for(const [name,r] of Object.entries(l)){if(!r||typeof r.x!=='number'||name==='work')continue;assert.equal(overlap(r,l.work),false,name);assert.ok(r.x>=0&&r.y>=0&&r.x+r.w<=width+0.01&&r.y+r.h<=height+0.01,name);}
       for(const r of Object.values(l.controls))assert.ok(r.w>=44&&r.h>=44&&!overlap(r,l.work));
       const overlays=[l.rail,l.gauges,l.quality,l.timer,l.job,l.hint,l.leave,l.tabs,...Object.values(l.controls)];

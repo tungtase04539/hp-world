@@ -34,7 +34,8 @@ export function createFoodPresentation(input) {
     const station=look.stations[stationId]||look.stations[hud.state.stationId];
     const span=station?.workRect[0]||1.2;
     const x=(index-(servings.size-1)/2)*Math.min(0.28,span/Math.max(1,servings.size));
-    s.object.position.set(anchor.x+Math.cos(anchor.yaw)*x,anchor.y+(station?.surfaceH||0.85)+0.006,anchor.z-Math.sin(anchor.yaw)*x);s.object.rotation.y=anchor.yaw;
+    const lift=parts.dressing?.surfaceOffset??0.006;
+    s.object.position.set(anchor.x+Math.cos(anchor.yaw)*x,anchor.y+(station?.surfaceH||0.85)+lift,anchor.z-Math.sin(anchor.yaw)*x);s.object.rotation.y=anchor.yaw;
   }
   function steamFor(list=[...servings.values()],nowMs=clock.now()){
     const hot=list.filter(s=>s.hot&&foodState!=='eaten'&&foodState!=='raw'&&foodState!=='prepped'&&!(foodState==='served'&&servedAt!==null&&nowMs-servedAt>=20000)),steam=buildSteam({profile,look,count:hot.length,reducedMotion:hud.state.accessibility.reducedMotion});
