@@ -37,10 +37,10 @@ export function mountMechanic(options) {
   const auxiliary = make('div', 'g6-mech-aux'); frame.body.append(auxiliary);
   const test = button('engine', 'Đề máy', auxiliary), symptomButton = button('symptoms', 'Dấu hiệu', auxiliary), rotate = button('rotate', 'Xoay', auxiliary);
   const symptomCard = make('section', 'g6-mech-symptom-card'), symptomList = make('ul', 'g6-mech-symptom-list');
-  symptomCard.setAttribute('aria-label', 'Triệu chứng cần kiểm tra');
+  symptomCard.setAttribute('aria-hidden', 'true');
   for (const symptom of task.symptoms) symptomList.append(make('li', '', symptom));
   symptomCard.append(make('strong', '', 'Triệu chứng cần kiểm tra'), symptomList); frame.body.append(symptomCard);
-  symptomButton.setAttribute('aria-expanded', 'true');
+  symptomButton.setAttribute('aria-expanded', String(!symptoms.hidden)); symptomCard.hidden = symptoms.hidden;
   const toggleSymptoms = () => {
     symptoms.hidden = !symptoms.hidden; symptomCard.hidden = symptoms.hidden;
     symptomButton.setAttribute('aria-expanded', String(!symptoms.hidden));
