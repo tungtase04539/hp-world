@@ -19,8 +19,14 @@ test('G4d pure shared modules, frozen exports, inert mount imports',async()=>{
   const mod=await import(new URL(f,root));for(const [k,v]of Object.entries(mod))if(v&&['object','function'].includes(typeof v))assert.ok(Object.isFrozen(v),f+':'+k);
  }
 });
-test('G4d G0 contracts and tests remain byte-identical to dispatch',()=>{
+test('G4d immutable G0 contracts remain byte-identical to dispatch',()=>{
  const pins=JSON.parse(fs.readFileSync(new URL('./fixtures/g4d_pins.json',import.meta.url)));
  assert.ok(own.every(f=>fs.existsSync(new URL(f,root))));
  for(const [f,hash]of Object.entries(pins))assert.equal(createHash('sha256').update(fs.readFileSync(new URL(f,root))).digest('hex'),hash,f);
+});
+
+test('G4d no entrypoint imports jobs4/food/banh_*',()=>{
+ const re=/jobs4\/food\/banh_/u;
+ function scan(dir){for(const d of fs.readdirSync(new URL(dir,root),{withFileTypes:true})){const f=dir+'/'+d.name;if(d.isDirectory())scan(f);else if(/\.(?:js|mjs|html)$/.test(f)&&!own.includes(f))assert.doesNotMatch(fs.readFileSync(new URL(f,root),'utf8'),re,f);}}
+ scan('js');scan('server/src');assert.doesNotMatch(fs.readFileSync(new URL('index.html',root),'utf8'),re);
 });
