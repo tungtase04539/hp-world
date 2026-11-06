@@ -17,6 +17,10 @@ const after = (text, i) => i < text.length ? String.fromCodePoint(text.codePoint
 const atBoundary = (text, i) => word.test(before(text, i)) !== word.test(after(text, i));
 const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const tokens = names => new RegExp(names.map(escape).join('|'), 'gidu');
+// D5's material palette uses this ID for bamboo, not a business name. Exempt
+// only the exact double-quoted ID emitted by JSON.stringify; keep bare words,
+// prose, different casing and longer IDs subject to the existing brand rules.
+const D5_PALETTE_ID_ALLOWLIST = new Set(['s.bamboo']);
 export const brandPatterns = [
   ...BRAND_MAP.map(([re]) => {
     // Bộ lọc biển ăn phần đuôi để thay toàn biển; grep chỉ báo phần tên khớp.
@@ -39,6 +43,8 @@ export function brandHits(text) {
       if (word.test(after(text, m.index)) && word.test(before(text, m.index))) continue;
       const end = m.index + m[0].length;
       if (word.test(before(text, end)) && word.test(after(text, end))) continue;
+      const paletteStart = m.index - 's.'.length;
+      if (paletteStart > 0 && text[paletteStart - 1] === '"' && text[end] === '"' && D5_PALETTE_ID_ALLOWLIST.has(text.slice(paletteStart, end))) continue;
       hits.set(`${m.index}:${m[0]}`, { index: m.index, text: m[0] });
     }
   }

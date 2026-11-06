@@ -94,3 +94,42 @@ G6c/d/e chỉ bổ sung mount/plugin/qaPlan của mình rồi gọi shooter hi�
 Chỉ thêm 47 file được phép và append một mục G6a cuối KNOWLEDGE.md. Không sửa jobs.json/fish.json/life2/hobby/photo4/registry/main/phone/G0/G2/G14/G16, package/lockfile hoặc asset ngoài 29 bản sao chỉ định. `git diff --exit-code "$BASE" -- content/v2/fish.json js/shared/life2.js js/hobby` exit 0 (`legacy-unchanged.diff`). Brand grep toàn repo: 0 hit, 77 allowlist cũ, 0 stale (`brand-final-current.log`). Audit nguyên bản gặp ENOBUFS vì notebook BASE đã 2.228.173 bytes, lớn hơn default maxBuffer 1 MiB; tái hiện bằng cùng git show trên worktree BASE tại `audit-base-buffer.log`. Preload ngoài repo `audit_buffer.mjs` chỉ tăng bộ đệm lên 32 MiB, không sửa auditor/check/nguồn. Raw audit còn nhận nhầm mã palette tre `s.\u0062amboo` của D5; bộ sinh dùng JSON Unicode escape cho ký tự đầu của palette ID, sau parse giữ nguyên toàn bộ dữ liệu. `material-preservation.json` chứng minh deep-equal với đầu ra trước đổi cách serialize và đúng hai nguồn D5; test brandHits trực tiếp đạt. Audit đính kèm kiểm cả brand/emoji/SVG text và EOF append; diff-check, stat/name-status, REQUIRES/Provides được lưu trước và sau commit. `/work/evidence/g6a/self_review.md` là bảng kiểm cuối từng điều kiện cùng lệnh và đường dẫn bằng chứng, gồm xác nhận tree đã commit sạch. Bằng chứng dưới trần 30 MiB.
 
 STATUS: GO
+
+## G6aFU — theo dõi sau gộp (06/11/2026)
+
+Baseline hộp noibo: `0e19ec9d83203e1fbcbbe2dadf65836c6bff2861`; commit mã: `0a82362`. Báo cáo G6a ngày05/11 và kết luận phía trên được giữ làm lịch sử. Bằng chứng mới nằm ở `/work/evidence/g6afu/`, Node24.21.0. Không cài phụ thuộc hoặc push.
+
+| Mục giao việc | Kết quả lượt theo dõi |
+|---|---|
+| 1. Bỏ Unicode escape, allowlist palette D5 | Hoàn tất. `ci_brand_grep` chỉ miễn đúng literal JSON `"s.bamboo"`, có chú thích nguồn D5. Bare word, prose, casing khác, ID dài hơn và tên thương mại cùng dòng vẫn bị báo. Generator dùng JSON.stringify nguyên văn. |
+| 2. Secscan miễn dữ liệu có marker đầu tệp | Chưa triển khai: thiếu executable/ruleset/source secscan trong repo, pack và hộp. `secscan-search.log` chỉ tìm thấy tài liệu lịch sử mô tả cùng giới hạn host. Không thay scanner bằng một bản tự dựng. |
+| 3. Nhiệm vụ nghệ thuật trước phát hành | Đã ghi **G6a-ART-FINAL** vào KNOWLEDGE: thay viên nhộng tĩnh bằng tư thế biểu diễn/đàn/đạo cụ theo ngôn ngữ D5, nội dung tự sáng tạo, kiểm reduced motion và bố cục. Art còn mở; D5 chưa có layout nghệ sĩ để coi là thiết kế đã chốt. |
+| 4. Xác nhận lại bốn ảnh GPU thật | Chưa đạt: hộp không có `/dev/dri` hoặc NVIDIA; probe qua gpulock nhận SwiftShader và từ chối trước khi tải sân. `hardwareProof=false`,0ảnh. |
+
+Phạm vi mã gồm generator, bộ kiểm brand được giao rõ ở mục1, JSON sinh và test G6a; tài liệu chỉ nối tiếp báo cáo này và append KNOWLEDGE. Không sửa fish.json/life2/hobby, API hoặc `G6_SERVICE_CONTRACT_V1`. Frame/CSS/musician/stage có cùng hash baseline, giữ đủ bốn chỉnh UI đã có. `baseline.json` và `reproducibility.json` chứa hash kiểm chứng.
+
+Đã chạy generator với pack gốc `/work/attach/G6a-in`, hash `SHA256SUMS=6f3f0dc710386d77f3cb5d39cfb0c98352b1bda49c86051a4fe8f223a5c5366e`. Cả32đầu ra được sinh lại hai lần: cùng bytes/hash; lần sinh thứ hai và --check không đổi mtime. jobs_service/fish_river sau parse deep-equal với baseline; chỉ hai literal palette trong jobs_service đổi cách viết. design.js tái sinh giữ hash `b1246959630bca1c0a39e7a2dfed0d40d02b6a3420c569393802962cedb08ff1`, nên không tạo diff cho tệp này hoặc fish_river.json.
+
+| Lệnh/kiểm tra | Baseline | Candidate | Bằng chứng |
+|---|---|---|---|
+| `node --import ./tests/net/register.mjs --test --test-concurrency=1 tests/v2/g6a_*.test.mjs tests/asset1_brand_grep.test.mjs` | 31/31,0skip | 32/32,0skip | `baseline-tests.tap`, `focused-tests.tap` |
+| Test regression mới trước sửa mã | Không áp dụng | exit1 mong đợi; xanh sau sửa | `regression-red.tap`, `focused-tests.tap` |
+| `node tools/v2/gen_g6_design.mjs --input /work/attach/G6a-in --check` | exit0 | exit0 | `baseline-generation-check.json`, `generation-check.json` |
+| Hai lần sinh + so bytes/hash/mtime | Không áp dụng | 32/32 giống byte | `generation-run{1,2}.json`, `reproducibility.json` |
+| `node tools/ci_brand_grep.mjs` | exit1,1hit/77allowed/0stale | Cùng kết quả và log nguyên byte | `baseline-brand.log`, `final-brand.log`, `checks.json` |
+| D5/UI3/Pages: `tests/d5_brand.test.mjs tests/ui3_brand.test.mjs tests/pages/rel2_brand_gate.test.mjs` với cùng preload | 21pass/1fail/0skip | 21pass/1fail/0skip | `baseline-brand-regressions.tap`, `brand-regressions.tap` |
+| GPU probe qua gpulock | Không áp dụng | exit1, từ chối software | `gpu-review.log`, `gpu/summary.json` |
+
+Lỗi brand CLI có sẵn là `js/gfx/profile.js:4`/iPhone. Lỗi D5 có sẵn là test `all shipped VI/EN keys and text are complete and intact`, báo34key thiếu trong `js/phone/fleet.js`. Với nhóm D5/UI3/Pages, lượt baseline nạp nguyên source ci_brand_grep từ commit baseline tạm thời rồi khôi phục trong finally; các tệp runtime được nhóm test đọc không thay đổi. Counts/tên lỗi giống nhau, log lỗi thô được giữ. Không sửa hai lỗi ngoài G6a. Không chạy lại toàn bộ v2/client/server vì thay đổi nằm ở serialize và raw brand scan.
+
+**Bàn giao secscan host:** nhận diện marker `// SINH TỰ ĐỘNG` ngay đầu tệp trước khi xét các cờ hardcode dữ liệu sinh. Marker nằm ở dòng sau hoặc chỉ xuất hiện trong chuỗi không được miễn; giữ nguyên kiểm cho tệp không marker, không miễn cả thư mục/đuôi tệp. Cần thử lại design.js và một fixture không marker có cùng cờ để chứng minh chỉ dữ liệu sinh được miễn. Ba cờ là thông tin từ giao việc, chưa được đo lại trong hộp.
+
+**Bàn giao ảnh GPU:** driver ngoài repo `gpu-review.mjs` tự nhập gpulock, ghi hash nguồn/renderer, từ chối software/unknown renderer trước chụp và chuẩn bị390×844/1280×720 × day/night. Sau khi mang evidence sang host, đặt `PW_PATH`, `CHROME_PATH` đúng máy rồi chạy từ repo:
+
+```sh
+node tools/qa/gpulock.mjs run -- node /path/to/evidence/g6afu/gpu-review.mjs --root . --out /path/to/evidence/g6afu/gpu-host
+```
+
+Chỉ gate từ chối software và cú pháp driver đã chạy trong hộp; nhánh chụp phần cứng chưa được thực thi. Cần mở xem đủ4PNG, kiểm khoảng đồng hồ–thước ở phone, khung thước PC, chip dung sai và nút khoá. Driver dùng sân G6 với kit double; ảnh đó cũng chưa thay thế kiểm G14/world thật. Không đo hoặc kết luận hiệu năng.
+
+STATUS: PARTIAL

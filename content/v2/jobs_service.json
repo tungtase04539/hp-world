@@ -4066,7 +4066,7 @@
         [
           "canopy",
           "woven-cane canopy 1.6 m (Chủ boat only)",
-          "s.\u0062amboo",
+          "s.bamboo",
           "cane"
         ],
         [
@@ -4101,7 +4101,7 @@
         "dia": 0.35,
         "h": 0.3
       },
-      "colour": "s.\u0062amboo",
+      "colour": "s.bamboo",
       "tris": {
         "T3": 140,
         "T2": 140,
