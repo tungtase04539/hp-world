@@ -2113,6 +2113,10 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     4 lượt KHÔNG gọi relay. Chặn tái diễn: stallwatch đọc `"reject"` trong log việc hộp rc=1 ⇒ `STALL reject <tag>` ngay; bộ đánh thức bắt
     `STALL reject`; PRIMER + RULES_SPEC ghi rõ thư mục được tạo tệp mới dưới assets/. Bài học: quy tắc của công cụ (box_codex) và quy tắc của
     đặc tả (đường dẫn đầu ra) là MỘT ranh giới — nguyên tắc 6 áp cả cho đầu ra, không chỉ đầu vào.
+29. **Bộ canh số dư apinew báo quá muộn và chỉ báo một lần** (06/11 09:00): mốc cứng 150 USD trong khi tốc độ thật 115–170 USD/giờ (≈ 1 giờ để nạp);
+    `lowsent` chỉ đặt lại khi đã PAUSE ⇒ sau lần nạp 02:10 và gói `openai-vip-30d-5000` lúc 08:00 sẽ KHÔNG báo lại. Sửa `phaseD/box/balwatch.sh`:
+    APINEW_LOW khi số dư / tốc độ 2 giờ gần nhất < 8 giờ (hoặc < 150 USD); số dư tăng ≥ 100 USD giữa hai lần đọc = nạp ⇒ APINEW_TOPUP + đặt lại.
+    Thử trên chuỗi số dư thật 06:02→07:45 (114 USD/giờ, còn 5,5 giờ ⇒ báo). Đo tốc độ tiêu: số dư dòng 1 log việc hộp × giờ BOXQ_START (nguyên tắc 4).
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
