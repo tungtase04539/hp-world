@@ -42,9 +42,14 @@ export function createTokens(catalog){
  return {catalog,token,resolve,variantForAge,tintFor,clampLum,layerParams};
 }
 
-export function rowVariant(row,profile,catalog){return pickVariant(profile,{...row,w:row.srcW,h:row.srcH,kind:row.kind==='rgba'?'decal':row.kind},{profiles:BUDGET,rules:catalog.render.texturePolicy});}
-export function poolPlan(row,profile,catalog){
- const v=rowVariant(row,profile,catalog),decal=row.renderClass==='decal',mask=row.kind==='mask',sourceKind=mask?'mask':row.alphaMeaning==='none'?'albedo':'albedoA';
+export function rowVariant(row,profile,catalog,extraMipSkip=0){
+ if(!Number.isInteger(extraMipSkip)||extraMipSkip<0||profile==='T0'&&extraMipSkip!==0)throw Error('Invalid residency mip skip');
+ const v=pickVariant(profile,{...row,w:row.srcW,h:row.srcH,kind:row.kind==='rgba'?'decal':row.kind},{profiles:BUDGET,rules:catalog.render.texturePolicy});if(!extraMipSkip)return v;
+ const skip=Math.min(extraMipSkip,v.levels-1);
+ return {...v,w:Math.max(1,Math.floor(v.w/2**skip)),h:Math.max(1,Math.floor(v.h/2**skip)),topSize:Math.max(1,Math.floor(v.topSize/2**skip)),levels:v.levels-skip,skipLevels:v.skipLevels+skip,extraMipSkip:skip};
+}
+export function poolPlan(row,profile,catalog,extraMipSkip=0){
+ const v=rowVariant(row,profile,catalog,extraMipSkip),decal=row.renderClass==='decal',mask=row.kind==='mask',sourceKind=mask?'mask':row.alphaMeaning==='none'?'albedo':'albedoA';
  // ETC2 RGB posters and RGBA decals cannot inhabit one GPU array format.
  const mapKind=mask?'mask':decal?'decal':sourceKind,key=(decal?'decal:'+sourceKind:mapKind)+':'+v.w+'x'+v.h;
  return {key,mapKind,sourceKind,...v,nrao:!mask&&!decal&&profile!=='T0',nraoKey:'nrao:'+key};

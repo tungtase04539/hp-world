@@ -46,8 +46,13 @@ const {chromium}=await import(process.env.PW_PATH??'/usr/local/lib/node_modules/
 let browser;const consoleLog=[],pageErrors=[],requests=[];let result;
 function bytesCheck(stats){return stats.pools.map(p=>{const format=({BC7:36492,BC1:33777,BC3:33779,ASTC_4x4:37808,ETC2_RGB:37492,ETC2_RGBA:37496,RGBA32:1023})[p.target],expectedTexture=chainBytes(p.w,p.h,p.levels,formatTarget(format),p.capacity),expectedTable=p.tableBytes?(p.capacity+(['albedo','albedoA'].includes(p.mapKind)?2:0))*8*16:0;return {key:p.key,expectedTexture,expectedTable,actualTexture:p.textureBytes,actualTable:p.tableBytes,pass:expectedTexture===p.textureBytes&&expectedTable===p.tableBytes};});}
 async function saveImages(result){for(const p of result.profiles??[]){
- const panels=[];for(const [i,c]of p.conditions.entries())if(c.image){panels.push({input:Buffer.from(c.image.split(',')[1],'base64'),left:i%2*512,top:Math.floor(i/2)*512});delete c.image;}
- if(panels.length){const name=p.profile+'_contact.png';await sharp({create:{width:1024,height:1024,channels:4,background:'#202833'}}).composite(panels).png().toFile(path.join(out,name));p.contact=name;}
+ const panels=[],legend=[];for(const [i,c]of p.conditions.entries())if(c.image){
+  const input=Buffer.from(c.image.split(',')[1],'base64'),file=c.evidenceName;await fs.writeFile(path.join(out,file),input);
+  // Keep historical ordinal names for comparisons, with descriptive primary names.
+  const reference=p.profile+'-'+i+'.png';await fs.writeFile(path.join(out,reference),input);
+  c.file=file;c.referenceFile=reference;panels.push({input,left:i%2*512,top:Math.floor(i/2)*512});legend.push({index:i,row:Math.floor(i/2),column:i%2,label:c.label,file,referenceFile:reference,blackReference:c.blackReference});delete c.image;
+ }
+ if(panels.length){const name=p.profile+'_contact.png';await sharp({create:{width:1024,height:1024,channels:4,background:'#202833'}}).composite(panels).png().toFile(path.join(out,name));p.contact=name;p.contactLegend=legend;await fs.writeFile(path.join(out,p.profile+'_contact_legend.json'),JSON.stringify({file:name,conditions:legend},null,2)+'\n');}
  if(p.poolSheets?.length){const panels=[];for(const [i,r]of p.poolSheets.entries()){for(const [j,kind]of ['albedo','nrao'].entries())panels.push({input:Buffer.from(r[kind].split(',')[1],'base64'),left:(i%8*2+j)*64,top:Math.floor(i/8)*64});delete r.albedo;delete r.nrao;}const name=p.profile+'_pools.png';await sharp({create:{width:1024,height:Math.ceil(p.poolSheets.length/8)*64,channels:4,background:'#202833'}}).composite(panels).png().toFile(path.join(out,name));p.poolSheet={file:name,order:p.poolSheets.map(r=>r.uid),columns:['albedo','nrao']};delete p.poolSheets;}
  p.nodeBytes=bytesCheck(p.stats);if(p.nodeBytes.some(x=>!x.pass))result.pass=false;
 }}

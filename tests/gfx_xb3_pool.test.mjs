@@ -30,3 +30,30 @@ test('XB3 measured strip bounds do not receive a second inset',async()=>{
  const row={srcH:2048,loadedH:512,strips:[{rawPx:{v0:400,v1:800},px:{v0:406,v1:794},v0:406/2048,v1:794/2048,inset:6}]};
  assert.equal(stripUV(row,0,0),406/2048);assert.equal(stripUV(row,0,1),794/2048);
 });
+test('XB3 releases uploaded source CPU bytes but keeps the fallback destination for future layer updates',()=>{
+ const target=predictFormat('albedo',{bptc:true}),w=8,h=8,levels=4;
+ for(const cpuBacked of [false,true])for(const releaseCpuAfterUpload of [false,true]){
+  const renderer={initTexture(){},copyTextureToTexture(){}},p=createPool({key:'albedo:8x8',capacity:2,profile:'T3',renderer,w,h,levels,target,cpuBacked,releaseCpuAfterUpload});
+  for(let layer=0;layer<2;layer++){
+   const mips=Array.from({length:levels},(_,i)=>({width:w>>i,height:h>>i,data:new Uint8Array(chainBytes(w>>i,h>>i,1,target)).fill(layer+1)})),src=new CompressedTexture(mips,w,h,target.format);
+   let disposed=false;src.addEventListener('dispose',()=>{disposed=true;});p.enqueue(p.acquire('row'+layer),src);
+   const pending=p.bytes();assert.equal(pending.cpuPendingBytes,chainBytes(w,h,levels,target));assert.equal(pending.cpuRetainedBytes,pending.cpuBytes+pending.cpuTableBytes+pending.cpuPendingBytes);
+   p.tick();assert.equal(disposed,true);assert.equal(src.mipmaps.length,releaseCpuAfterUpload?0:levels);assert.equal(p.bytes().cpuPendingBytes,0);
+   if(cpuBacked)assert.equal(p.texture.mipmaps[0].data[layer*chainBytes(w,h,1,target)],layer+1);
+  }
+  const stats=p.bytes();assert.equal(stats.cpuBytes,cpuBacked?chainBytes(w,h,levels,target,2):0);assert.equal(stats.cpuRetainedBytes,stats.cpuBytes+stats.cpuTableBytes);assert.equal(stats.allocated,stats.textureBytes+stats.tableBytes);p.dispose();
+ }
+ let fail=true;const retryRenderer={initTexture(){},copyTextureToTexture(){if(fail)throw Error('upload failed');}},p=createPool({key:'albedo:4x4',capacity:1,profile:'T3',renderer:retryRenderer,target,releaseCpuAfterUpload:true});
+ const src=new CompressedTexture([{width:4,height:4,data:new Uint8Array(16)}],4,4,target.format);p.enqueue(p.acquire('retry'),src);
+ assert.throws(()=>p.tick(),/upload failed/);assert.equal(src.mipmaps.length,1);assert.equal(p.bytes().cpuPendingBytes,16);
+ fail=false;assert.equal(p.tick(),1);assert.equal(src.mipmaps.length,0);assert.equal(p.bytes().cpuPendingBytes,0);p.dispose();
+});
+test('XB3 CPU release/no-copy options cannot bypass either vendor upload guard',()=>{
+ const target=predictFormat('albedo',{bptc:true}),brokenArray={isWebGLRenderer:true,initTexture(){},copyTextureToTexture(){throw Error('must use layer updates');}},brokenColour={...brokenArray,copyTextureToTexture(){const isDst3D=dstTexture.isCompressedArrayTexture;}};
+ for(const renderer of [brokenArray,brokenColour]){
+  const p=createPool({key:'albedo:4x4',capacity:1,profile:'T3',renderer,target,cpuBacked:false,releaseCpuAfterUpload:true});
+  assert.equal(p.bytes().uploadPath,'cpu_layer_updates');assert.equal(p.bytes().uploadFallback,'r186_array_copy_or_srgb_target');
+  const src=new CompressedTexture([{width:4,height:4,data:new Uint8Array(16).fill(37)}],4,4,target.format);p.enqueue(p.acquire('row'),src);p.tick();
+  assert.equal(p.bytes().cpuBytes,16);assert.equal(p.texture.mipmaps[0].data[0],37);assert.equal(src.mipmaps.length,0);p.dispose();
+ }
+});
