@@ -1,0 +1,50 @@
+.pc-port.pc-welder { --weld-ink:var(--ink-1,#f5f0e5); --weld-bg:var(--glass-solid,#202c2d); color:var(--weld-ink); }
+.pc-port.pc-welder .pc-port-stage { position:absolute; inset:0; }
+.pc-port .pc-weld-work { position:absolute; inset:22% 20% 20%; touch-action:none; outline-offset:4px; border:2px solid #8d9996; border-radius:16px; background:linear-gradient(110deg,#53615eea,#34423eea); cursor:crosshair; overflow:hidden; }
+.pc-port .pc-weld-seam { position:absolute; top:50%; left:20px; right:20px; border-top:2px dashed #f7dc95; }
+.pc-port .pc-weld-band { position:absolute; top:calc(50% - var(--weld-band-px,1px)); left:20px; right:20px; height:calc(2 * var(--weld-band-px,1px)); border-block:1px solid #a5e3bb; }
+.pc-port .pc-weld-clean { position:absolute; top:calc(50% - 10px); left:20px; right:20px; height:20px; background:linear-gradient(to right,#9ca9a6 var(--weld-clean,0%),#845640 0); opacity:.8; }
+.pc-port.pc-welder[data-phase=travel] .pc-weld-clean,.pc-port.pc-welder[data-phase=cool] .pc-weld-clean,.pc-port.pc-welder[data-phase=slag] .pc-weld-clean,.pc-port.pc-welder[data-phase=inspect] .pc-weld-clean { display:none; }
+.pc-port .pc-weld-start { position:absolute; top:calc(50% + 12px); left:20px; font-size:13px; color:#fff6d8; }
+.pc-port .pc-weld-tip { position:absolute; transform:translate(-50%,-50%); color:#fff9de; font:900 26px/1 sans-serif; z-index:4; text-shadow:0 0 7px #ffcb6c; pointer-events:none; }
+.pc-port .pc-weld-finger { position:absolute; width:24px; height:24px; border:2px solid #d0deda; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; z-index:4; }
+.pc-port .pc-weld-connector { position:absolute; height:56px; border-left:2px solid #d0deda; pointer-events:none; z-index:3; }
+.pc-port .pc-weld-mask { position:absolute; inset:0; background:#2e5e3a; opacity:0; mix-blend-mode:multiply; pointer-events:none; transition:opacity 250ms; }
+.pc-port .pc-weld-mask { z-index:1; }
+.pc-port .pc-weld-band,.pc-port .pc-weld-seam,.pc-port .pc-weld-start,.pc-port .pc-weld-segments,.pc-port .pc-weld-rhythm { z-index:2; }
+.pc-port.pc-welder[data-arc=on] .pc-weld-mask { opacity:.82; transition-duration:60ms; }
+.pc-port .pc-weld-segments { position:absolute; bottom:12px; left:12px; right:12px; display:flex; flex-wrap:wrap; gap:3px; }
+.pc-port .pc-weld-segment { font-size:12px; background:#20352f; padding:6px 8px; color:#e6f7e8; border-radius:3px; }
+.pc-port .pc-weld-heat { padding:10px 12px; border:1px solid #aabeb1; border-radius:8px; background:linear-gradient(to right,#305941 var(--weld-heat,0%),#23332d 0); font-weight:700; color:#f9fae8; }
+.pc-port .pc-weld-status { padding:8px 12px; border-radius:8px; background:#1e3029; color:#f1f5e9; margin:8px 0; }
+.pc-port .pc-weld-speed { padding:6px 12px; border-radius:8px; background:#1e3029; color:#f1f5e9; margin-top:8px; }
+.pc-port .pc-weld-buttons { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+.pc-port .pc-weld-buttons button { min-width:48px; min-height:48px; border:1px solid #b7c9bc; border-radius:10px; padding:8px 12px; background:#263e32; color:#f4f7e9; font:600 14px/1.25 sans-serif; cursor:pointer; }
+.pc-port .pc-weld-buttons button:disabled { background:#28342e; color:#b9c1b9; cursor:default; }
+.pc-port .pc-weld-buttons button:focus-visible { outline:3px solid #ffda7d; outline-offset:2px; }
+.pc-port .pc-weld-rhythm { position:absolute; top:30%; left:20px; right:20px; height:48px; border:2px solid #d5e7cd; border-radius:8px; padding:10px; background:linear-gradient(to right,#263c32 44%,#49784e 44% 56%,#263c32 56%); color:#fff; }
+.pc-port .pc-weld-rhythm::after { content:''; position:absolute; top:0; bottom:0; left:var(--weld-rhythm,0%); border-left:3px solid #ffe2a6; }
+.pc-port.pc-welder[data-role=tho_phu] .pc-weld-seam,.pc-port.pc-welder[data-role=tho_phu] .pc-weld-band,.pc-port.pc-welder[data-role=tho_phu] .pc-weld-start { display:none; }
+.pc-port.pc-welder[data-overview=on] .pc-weld-work { background:#26383066; }
+.pc-port.pc-welder[data-layout=port] .pc-weld-work { inset:30% 12px 22%; }
+.pc-port.pc-welder[data-layout=port] .pc-port-gauges { top:40px; left:12px; right:12px; width:auto; }
+.pc-port.pc-welder[data-layout=port] .pc-weld-status { font-size:12px; }
+.pc-port.pc-welder[data-layout=port] .pc-port-controls { bottom:12px; left:12px; right:12px; }
+.pc-port.pc-welder[data-layout=port] .pc-weld-buttons button { flex:1 1 44%; }
+.pc-port.pc-welder[data-layout=land] .pc-weld-work { inset:24% 150px 21%; }
+.pc-port.pc-welder[data-layout=land] .pc-port-gauges { left:12px; right:auto; top:26px; width:130px; font-size:12px; }
+.pc-port.pc-welder[data-layout=land] .pc-port-controls { bottom:8px; left:150px; right:12px; }
+.pc-port.pc-welder[data-layout=land] .pc-weld-buttons button { font-size:12px; padding:6px 8px; }
+.pc-port.pc-welder[data-motion=reduced] .pc-weld-mask { transition:none; }
+@media(prefers-reduced-motion:reduce) { .pc-port .pc-weld-mask { transition:none; } }
+
+.pc-port.pc-welder[data-hand=left] .pc-weld-buttons { flex-direction:row-reverse; }
+.pc-port.pc-welder { --weld-ink:var(--ink,#20382b); }
+.pc-port.pc-welder[data-theme=night] { --weld-ink:var(--ink,#f0f5e8); }
+.pc-port.pc-welder .pc-port-body { position:absolute; inset:64px 12px 12px; height:auto; }
+.pc-port.pc-welder[data-layout=port] .pc-port-hint { bottom:130px; font-size:12px; }
+.pc-port.pc-welder[data-pipe=yes][data-layout=port] .pc-weld-work { bottom:30%; }
+.pc-port.pc-welder[data-pipe=yes][data-layout=port] .pc-port-hint { bottom:198px; }
+.pc-port.pc-welder[data-pipe=yes][data-layout=land] .pc-port-controls { left:auto; right:0; top:60px; bottom:4px; width:136px; }
+.pc-port.pc-welder[data-pipe=yes][data-layout=land] .pc-weld-buttons { width:100%; flex-direction:column; flex-wrap:nowrap; }
+.pc-port.pc-welder[data-pipe=yes][data-layout=land] .pc-weld-buttons button:last-child { display:none; }

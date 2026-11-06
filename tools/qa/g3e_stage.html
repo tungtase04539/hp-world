@@ -1,0 +1,78 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>G3e · Sân thử xưởng hàn</title><link rel="icon" href="/assets/brand/favicon.ico">
+<script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>
+<style>
+html,body{margin:0;width:100%;height:100%;font-family:sans-serif;background:#23352e;color:#fff}#host{position:absolute;inset:30px 0 0}#label{position:absolute;inset:0 0 auto;height:30px;margin:0;padding:5px 12px;background:#264234;font-size:12px;z-index:9;box-sizing:border-box}.kit-test-frame{display:flex;flex-direction:column}.kit-test-title{font-size:18px;margin:0}.kit-test-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.kit-test-quality,.kit-test-timer{background:#e6eddf;color:#243d2a;padding:5px 10px;border-radius:6px;font-size:12px}.kit-test-footer{position:absolute;right:12px;top:56px;z-index:3}.kit-test-footer button{min-width:44px;min-height:44px;border-radius:8px;background:#dce9d7;color:#21382d;border:1px solid #66836c}
+</style>
+<p id="label">SÂN THỬ G3e · Mount + replay + props thật · Double cổng G14, G3h kiểm kit thật</p><main id="host"></main>
+<script type="module">
+import * as THREE from 'three';
+import {mountWelder}from '/js/jobs4/port/welder.js';
+import {welderPlugin,weldCues}from '/js/shared/v2/jobs/port/welder.js';
+import {replayWeld}from '/js/shared/v2/jobs/port/weld_physics.js';
+import {validatePortEvents}from '/js/shared/v2/jobs/port/common.js';
+const jobsTable=await fetch('/content/v2/jobs.json').then(r=>r.json());
+const fixtures=await fetch('/tests/v2/fixtures/g3e_traces.json').then(r=>r.json());
+const host=document.querySelector('#host'),life={input:0,inputReleased:0,camera:0,cameraReleased:0,cancels:[],results:[]};
+let m,task,scene,camera,renderer,time=0,config={},lastPoint={x:0,y:0},pointerActive=false;
+const make=(tag,cls)=>{const e=document.createElement(tag);e.className=cls;return e;};
+const keys=(p,want)=>{if(Object.keys(p).sort().join()!==want.sort().join())throw Error('G14 ABI');};
+const kit={render:{
+ ShiftTimer(p){keys(p,['remainingS']);const e=make('span','kit-test-timer');e.dataset.component='timer';kit.update(e,p);return e;},
+ QualityMeter(p){keys(p,['quality','estimate','label']);const e=make('span','kit-test-quality');e.dataset.component='quality';kit.update(e,p);return e;},
+ MiniGameFrame(p){keys(p,['title','header','body']);const e=make('section','kit-test-frame'),h=make('header','kit-test-head'),t=make('h1','kit-test-title'),f=make('footer','kit-test-footer'),b=make('button','');b.type='button';b.dataset.action='leave';b.textContent='Bỏ ca';t.textContent=p.title;h.append(t,p.header);f.append(b);e.append(h,p.body,f);e.dataset.component='frame';return e;}
+},update(e,p){if(e.dataset.component==='timer')e.textContent=Math.ceil(p.remainingS)+'s còn lại';else if(e.dataset.component==='quality')e.textContent=p.label+' · '+p.quality.toFixed(2);else if(e.dataset.component==='frame')e.querySelector('h1').textContent=p.title;else throw Error('G14 component');},ensureCss(){}};
+function dispose(){m?.dispose();m=null;renderer?.domElement.remove();scene=null;camera=null;}
+function draw(){if(renderer&&scene&&camera)renderer.render(scene,camera);}
+function resize(){m?.resize({width:innerWidth,height:innerHeight-30});if(!m||!renderer)return;
+ const el=m.root.querySelector('[data-port-slot=stage]'),w=el.clientWidth,h=el.clientHeight,scale=Math.min(1,640/w,360/h);
+ renderer.setSize(Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),false);camera.aspect=w/h;camera.updateProjectionMatrix();draw();}
+function mount(c={}){
+ dispose();config=c;time=0;pointerActive=false;lastPoint={x:0,y:0};
+ task=welderPlugin.makeTask(c.seed??7,c.rank??'tho',{jobsTable,role:c.role??'tho_chinh',gameHour:c.hour??12,weather:{kind:c.rain?'rain':'clear'}});
+ scene=new THREE.Scene();scene.background=new THREE.Color(c.hour>=18?'#1d302d':'#a3b9aa');
+ const ambient=new THREE.HemisphereLight(c.hour>=18?0xb9d5df:0xfff1d5,0x344438,c.hour>=18?2:3);ambient.name='fixture-world-ambient';scene.add(ambient);
+ camera=new THREE.PerspectiveCamera(40,1,.05,50);camera.position.set(3.2,2.9,4.2);camera.lookAt(0,1,0);
+ renderer??=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setPixelRatio(1);
+ m=mountWelder({enabled:true,root:host,kit,task,profile:c.profile??'T1',scene,clock:{nowMs:()=>time},reducedMotion:!!c.reduced,
+  needsEffects:{heavyTaskMul:c.lowNeeds ? .9 : 1},input:{acquire(){life.input++;return{releaseHolds(){},release(){life.inputReleased++;}};}},camera:{acquire(){life.camera++;return{release(){life.cameraReleased++;}};}},
+  host:{cancel:r=>life.cancels.push(r),result:r=>life.results.push(r),camera(p){
+   if(p.workMode==='overhead'){camera.position.set(2.5,.9,3.4);camera.lookAt(0,1.9,0);}
+   else if(p.workMode==='pipe'){camera.position.set(2.6,2.2,3.4);camera.lookAt(.1,1.05,.9);}
+   else{camera.position.set(3.2,2.9,4.2);camera.lookAt(0,1,0);}
+  }}});
+ m.root.querySelector('[data-port-slot=stage]').prepend(renderer.domElement);m.update({gameHour:c.hour??12,reducedMotion:!!c.reduced});resize();return snapshot();
+}
+function snapshot(){
+ draw();const s=m?.snapshot(),work=host.querySelector('.pc-weld-work');return {phase:s?.simulation.state.phase,index:s?.simulation.state.seamIndex,heat:s?.simulation.state.heat,
+  flags:s?.simulation.state.flags,held:s?.recorder.held,events:s?.recorder.events.length,bytes:s?.recorder.bytes,scene:s?.scene,
+  renderer:renderer?{calls:renderer.info.render.calls,tris:renderer.info.render.triangles}:null,
+  css:document.querySelectorAll('link[data-port-css]').length,life:structuredClone(life),
+  buttons:[...host.querySelectorAll('button')].filter(e=>!e.hidden&&getComputedStyle(e).display!=='none').map(e=>{const b=e.getBoundingClientRect();return {text:e.textContent,w:b.width,h:b.height};}),
+  work:work?(()=>{const b=work.getBoundingClientRect(),tip=host.querySelector('.pc-weld-tip'),finger=host.querySelector('.pc-weld-finger');return {x:b.x,y:b.y,w:b.width,h:b.height,fingerVisible:!finger.hidden,clearancePx:parseFloat(finger.style.top)-parseFloat(tip.style.top)};})():null};
+}
+function setTime(t){while(time<t){time=Math.min(t,time+200);m.update({reducedMotion:!!config.reduced,gameHour:config.hour??12});}m.update({reducedMotion:!!config.reduced,gameHour:config.hour??12});}
+function coords(p,touch=false){const b=host.querySelector('.pc-weld-work').getBoundingClientRect(),index=Math.min(m.snapshot().recorder.events.filter(e=>e.kind==='tap'&&e.payload.id==='inspect').length,task.seams.length-1),L=task.seams[index]?.lengthCm??150;
+ return {clientX:b.left+20+p.x/L*(b.width-40),clientY:b.top+b.height/2+p.y/L*(b.width-40)+(touch?56:0)};}
+function pointer(type,p,timeAt,touch=false){setTime(timeAt);const el=host.querySelector('.pc-weld-work'),e=new PointerEvent(type,{...coords(p,touch),pointerId:1,pointerType:touch?'touch':'mouse',button:0,buttons:type==='pointerup'?0:1,bubbles:true,cancelable:true});
+ // Synthetic DOM traces cannot capture an OS pointer; physical Playwright controls
+ // below separately cover real capture/cancellation. Use production event handlers.
+ try{el.dispatchEvent(e);}catch(error){throw error;}return {events:m.snapshot().recorder.events.length};}
+function drive(name,{until=Infinity,touch=false}={}){
+ const f=[...fixtures.main,...fixtures.helper].find(f=>f.name===name);if(!f)throw Error('unknown trace');
+ let last={x:0,y:0};
+ for(const e of f.events){if(e.atMs>until)break;
+  if(e.kind==='pt'){last=e.payload;if(pointerActive)pointer('pointermove',last,e.atMs,touch);}
+  else if(e.kind==='kd'&&['arc','grind','brush'].includes(e.payload.c)){pointer('pointerdown',last,e.atMs-1,touch);pointerActive=true;}
+  else if(e.kind==='ku'){pointer('pointerup',last,e.atMs,touch);pointerActive=false;}
+  else if(e.kind==='tap'){setTime(e.atMs);host.querySelector('.pc-weld-action').click();}
+ }
+ setTime(Math.min(until,Math.max(time+500,f.events.at(-1).atMs+500)));
+ const actual=m.snapshot(),replay=replayWeld(actual.recorder.events,task,{endMs:actual.simulation.atMs});
+ return {snapshot:snapshot(),events:actual.recorder.events,live:actual.simulation.state,replay,validation:validatePortEvents(actual.recorder.events,task,{cueProvider:weldCues}),score:welderPlugin.score(actual.recorder.events,task)};
+}
+window.g3eTest={mount,snapshot,setTime,drive,pointer,coords,resize,dispose,finish:()=>m.finish(),task:()=>task,
+ disabled(){const before=document.querySelectorAll('*').length,off=mountWelder({enabled:false});off.update();off.resize();off.dispose();return {before,after:document.querySelectorAll('*').length};},
+ shutdown(){dispose();renderer?.dispose();renderer?.forceContextLoss();renderer=null;window.removeEventListener('resize',resize);}};
+window.addEventListener('resize',resize);
+</script></html>
