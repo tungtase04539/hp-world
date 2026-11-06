@@ -11931,3 +11931,11 @@ STATUS: PARTIAL
   buildings_real, cổng kind1 (651,26;−263,68), file keep, facade_fp và view_evidence giữ nguyên. Hai lượt chuỗi trùng
   4 output/13 dump; E3b+wave7_data 18/18 (hai test mới đã đỏ trên base), nhóm liên quan 15/15, waterbfs 5/5.
   Ảnh pano/top-down, nguồn/hash, so claim và giới hạn SwiftShader: docs/E3bFFU_REPORT.md; bằng chứng /work/evidence/e3bffu/.
+
+## G15a (2026-11-06)
+
+- Bộ sinh `tools/v2/gen_world_rows.mjs` nạp map/graph dispatch qua local adapter, chỉ dùng rule D7 thuần và pin input; không chạy host noibo/gen_d7, không lấy cache làm hình học. Mọi lỗi đặt vật chặn toàn bộ lần ghi, kể cả block BENCHES_V2 và 5 placeholder assertions. --check thông thường không ghi; HEAD chỉ lưu evidence.
+- Lượt này PARTIAL: `obj.bench.k6.02` footprint đi vào nhà hiện tại khoảng0,285m; `stop.k3.ho_tam_bac` cách node bậc3 Quang Trung/Ký Con9,825747m (<22m). Host phải rerun P0/E3b, không dời/xóa hàng trong hộp.23 stop/151 object vẫn đúng; không thêm phantom row. Bảng/ghế thật chưa publish.
+- Pure world API ở `js/shared/v2/world/`: bus schedule dùng H=30*(GAME_DAY_S/24)/60, C=N*H, dwell20s trước departure đầu, ramp4s giữ nguyên segment duration; low tier lọc0/2/4 nên route01 gap60/60/30 phút game. Ferry A giữ đủ5 điểm/87s crossing+45s dock;38 lượt, chặn departure vượt22h và neo bến cuối. Không tạo clock/position stream mới.
+- b/c phải nhập chung purchaseEligibility (ID/key/class/distance/stop/pontoon/time), quote, zoneOf; street chỉ delegate G0 với seed v2-street-events. Không tự tính giá/tank/cap fuel (G9), needs hoặc pay. Schema/defaults/vector và handoff ở docs/v2/G15_WORLD.md; kiểm và giới hạn ở docs/G15a_REPORT.md, evidence /work/evidence/g15a/.
+- Tự kiểm cửa fuel: container_tractor bị từ chối tường minh kể cả classMap chỉnh sai; proof assertion đỏ đúng purchaseEligibility rồi12/12 test xanh. Giới hạn8m cũng không bị mở rộng bởi socket radius chỉnh sai.
