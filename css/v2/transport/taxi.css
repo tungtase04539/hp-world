@@ -1,0 +1,12 @@
+@import "./xe_om.css";
+/* Shared glass, water/surface transitions and drops come from xe_om.css.
+   Saira is provided by the host's --font-data token. No extra font load. */
+.g5t-frame .g5t-gaugeSide:has(.g5c-taxi) { padding: 0 6px; }
+.g5t-frame .g5c-meter { position: relative; display: flex; flex-direction: column; justify-content: center; padding: 6px 6px 6px 18px; border-radius: 6px; background: #16272b; color: #f4faf5; font-family: var(--font-data); font-variant-numeric: tabular-nums; min-width: 0; }
+.g5t-frame .g5c-meter::before { content: ''; position: absolute; left: 6px; top: 50%; transform: translateY(-50%); box-sizing: border-box; width: 6px; height: 6px; background: #a5c5b8; border: 1px solid #526e65; border-radius: 50%; }
+.g5t-frame .g5c-meter[data-running="true"]::before { background: #82e0a6; border-color: #82e0a6; }
+.g5t-frame .g5c-fare { font-size: 16px; line-height: 20px; white-space: nowrap; }
+.g5t-frame .g5c-km { font-size: 12px; line-height: 16px; color: #c4ded5; }
+.g5t-frame[data-layout="pc"] .g5c-taxi { flex-direction: column; }
+.g5t-frame[data-layout="pc"] .g5c-meter { width: 100%; }
+.g5t-frame[data-layout="pc"] .g5c-fare { font-size: 22px; line-height: 28px; }

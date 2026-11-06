@@ -12,6 +12,13 @@ import { RIDE } from './shared/constants.js';
 import { seatWorld, kindOfVmode } from './vehseats.js';
 import * as hooks from './gamehooks.js';
 
+const RIDE_LISTENERS = new Set();
+export function onRideChange(fn) {
+  if (typeof fn !== 'function') throw new TypeError('ride_listener_required');
+  RIDE_LISTENERS.add(fn);
+  return () => { RIDE_LISTENERS.delete(fn); };
+}
+
 const ASK_R = RIDE.ASK_R - 1;   // hiện nút sớm hơn máy chủ một chút là sai — dùng bán kính hẹp hơn (vị trí nội suy)
 const _sp = { x: 0, y: 0, z: 0 };
 
@@ -140,6 +147,7 @@ export function init(ctx) {
   s.on('ride', (e) => {
     const r = applyRideEvent(S, e);
     if (!r) return;
+    for (const f of RIDE_LISTENERS) try { f(S,e); } catch {}
     if (e.kind === RIDE_KIND.SEATED && ctx0.pState) {
       ctx0.pState.ride = { driver: S.seat.driver, seat: S.seat.seat };
       if (ctx0.pState.mounted && ctx0.dismountNow) ctx0.dismountNow();
