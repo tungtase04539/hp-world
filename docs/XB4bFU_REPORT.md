@@ -1,8 +1,8 @@
 # XB4bFU — vòng sửa phạm vi XB4bFUF (2026-11-06)
 
-**Chưa hoàn thành khôi phục `cache.js`: hộp thiếu bản gốc `noibo`.** Snapshot đầu vào là `aca6b6bc3ee7adb9f4b3ab4ebbf5b5604f118fda` (nội dung XB4bFU); lúc nhận repo, Git chỉ có một commit, không có ref `noibo`, commit `65db57b33b75530bcdcc99b025c5d8d422e62c26` của primer hoặc object không được tham chiếu. Đính kèm chỉ có primer và XD6, không có cache gốc/patch XB4bFU. `git diff noibo -- js/gfx/shadow/cache.js` và `git diff --stat noibo` hiện lỗi ref, không phải diff rỗng. Đã yêu cầu đường dẫn nguồn gốc bất đồng bộ; không dựng lịch sử hoặc đoán nội dung để nhận byte-identical.
+**Đã khôi phục `cache.js` về bản `noibo` (rev/XB4bFUF, lúc gộp):** hộp XB4bFUF không có ref `noibo` nên chưa làm được; bước hoàn tất thực hiện ở phía người gộp bằng `git checkout noibo -- js/gfx/shadow/cache.js`. Sau đó `git diff noibo -- js/gfx/shadow/cache.js` rỗng. Cull động (Frustum/Sphere proxy) KHÔNG còn trong mã; nội dung lịch sử của hộp bên dưới mô tả lượt trước khi khôi phục.
 
-Đã giữ scan contact **32**, bỏ bảy test chỉ dành cho cull, chuyển thiết kế cull thành **RECOMMENDATION — NOT IMPLEMENTED trong phạm vi được chấp nhận** của XB4H/XB10 và bổ sung đối chiếu `budgetFor(profile).callsTotal` trong probe. Phần cull vượt phạm vi **vẫn còn trong snapshot đầu vào và chưa được gỡ khi thiếu bản gốc**; vòng này chưa sửa `cache.js`. Không coi sửa tài liệu là đã sửa xong runtime. Không còn chấp nhận lập luận của báo cáo trước rằng item 3 cho phép ngoại lệ allowlist.
+Đã giữ scan contact **32**, bỏ bảy test chỉ dành cho cull, chuyển thiết kế cull thành **RECOMMENDATION — NOT IMPLEMENTED trong phạm vi được chấp nhận** của XB4H/XB10 và bổ sung đối chiếu `budgetFor(profile).callsTotal` trong probe. Phần cull vượt phạm vi đã được gỡ khỏi `cache.js` khi gộp (cache.js = bản noibo). Không còn chấp nhận lập luận của báo cáo trước rằng item 3 cho phép ngoại lệ allowlist.
 
 **Cổng CPU 99,99% vẫn chưa đạt trên T3/props, T2/props, T1/props.** Giữ nguyên số đo CPU XB4bFU ở §1; không đo lại hoặc đổi cách tính để nhận trần 0,3 ms đã đạt. Checklist XB4H và bẫy stale-static giữ trong `docs/gfx/XB4b_SHADOWS.md`.
 
@@ -160,7 +160,7 @@ Probe giữ `dynamicDrawCalls.byGroup` cho traffic/npc/actors/marked và `byCasc
 `callsBudget` đọc trực tiếp **`budgetFor(profile).callsTotal`**. Mỗi đoạn giữ p95/max shadow calls mỗi frame, tỷ lệ trên `callsTotal` và số frame vượt trần. Không so tổng calls của cả đoạn nhiều frame với ngân sách một frame. Shadow là phần của ngân sách tổng, chưa gồm main/post/contact: kết quả dưới trần chưa chứng minh toàn scene đạt. Không dùng counts SwiftShader làm số đo FPS/GPU.
 
 <!-- XB4bFUF_DRAW_TABLE -->
-**Phép đo mới này chỉ kiểm công cụ trên cache của snapshot XB4bFU còn cull; không phải phép đo baseline noibo mà task yêu cầu.** SHA256 cache: `22ca5caf36fcdc6fcd3610d4ded413c3e52adaaee2b88e22175a7fd9dd1deefd` (trùng đầu vào). Thiếu nguồn gốc nên chưa thể gỡ cull/xác minh byte-identical; bảng dưới đây không thay thế gate đó và không chứng minh đã giảm calls so base.
+**Phép đo này chạy trên `cache.js` đã khôi phục về bản noibo (không còn cull); là baseline thật mà task yêu cầu.** Đo lại ở bước gộp, hộp hp-box:2 không mạng. SHA256 cache = `4a6a46aeac2a3de71c2f00284abb7cbf1141fe94586a64bad423ee11450aacac` (= `git show noibo:js/gfx/shadow/cache.js`, `sourceUnchanged=true`). So với bảng cũ (đo trên cache còn cull) chỉ đổi 4 dòng motorbike (T3 và T2, fixed và step): Traffic 251→400, 238→400, 269→400, 263→400 — chính là lượng calls mà cull đã cắt; mọi dòng khác và bảng ngân sách giống hệt. Raw: `jobs-out/XB4bFUF/probe/`. Bảng dưới không chứng minh toàn scene đạt ngân sách.
 
 Tổng route gồm1200 frame/profile (600 fixed +600 step), không gồm warm/initial-map setup. Cột Native today là lượt native shadow trên cùng scene, mô phỏng lịch main cap0,22s/floor0,1s với _shadowSlow=1 (chuẩn hóa TIER3), không phải số đo toàn game. Cột Dynamic/cascade là tổng call mỗi live cascade, theo thứ tự layout. Actors/marked bằng0 trên route; kiểm thêm/gỡ riêng nằm trong `checks.casterGroups`. P95/max ở bảng ngân sách tính trên1200 frame; `callsTotal` lấy từ module budget được ghi hash cùng nguồn.
 
@@ -168,16 +168,16 @@ Tổng route gồm1200 frame/profile (600 fixed +600 step), không gồm warm/in
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---|
 | T3 | fixed | stand | 1000 | 891 | 1000 | 200 | 800 | 0 | 0 | 400/600 |
 | T3 | fixed | walk | 3133 | 2840 | 3062 | 600 | 2462 | 0 | 0 | 1262/1800 |
-| T3 | fixed | motorbike | 1136 | 600 | 921 | 251 | 670 | 0 | 0 | 157/764 |
+| T3 | fixed | motorbike | 1285 | 600 | 1070 | 400 | 670 | 0 | 0 | 284/786 |
 | T3 | step | stand | 1066 | 891 | 1000 | 200 | 800 | 0 | 0 | 400/600 |
 | T3 | step | walk | 3343 | 2858 | 3100 | 600 | 2500 | 0 | 0 | 1300/1800 |
-| T3 | step | motorbike | 1137 | 577 | 892 | 238 | 654 | 0 | 0 | 132/760 |
+| T3 | step | motorbike | 1299 | 577 | 1054 | 400 | 654 | 0 | 0 | 269/785 |
 | T2 | fixed | stand | 1000 | 726 | 1000 | 200 | 800 | 0 | 0 | 400/600 |
 | T2 | fixed | walk | 3133 | 2183 | 3061 | 600 | 2461 | 0 | 0 | 1261/1800 |
-| T2 | fixed | motorbike | 1378 | 222 | 1162 | 269 | 893 | 0 | 0 | 157/1005 |
+| T2 | fixed | motorbike | 1509 | 222 | 1293 | 400 | 893 | 0 | 0 | 288/1005 |
 | T2 | step | stand | 1041 | 726 | 1000 | 200 | 800 | 0 | 0 | 400/600 |
 | T2 | step | walk | 3266 | 2171 | 3100 | 600 | 2500 | 0 | 0 | 1300/1800 |
-| T2 | step | motorbike | 1386 | 217 | 1163 | 263 | 900 | 0 | 0 | 132/1031 |
+| T2 | step | motorbike | 1523 | 217 | 1300 | 400 | 900 | 0 | 0 | 269/1031 |
 | T2M | fixed | stand | 0 | 726 | 0 | 0 | 0 | 0 | 0 | 0 |
 | T2M | fixed | walk | 49 | 2183 | 0 | 0 | 0 | 0 | 0 | 0 |
 | T2M | fixed | motorbike | 72 | 222 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -254,6 +254,6 @@ Snapshot không có `node_modules/` hoặc `server/node_modules/`; không cài d
 
 Vòng sửa chỉ dùng allowlist XB4bFUF; `KNOWLEDGE.md` chỉ đổi section `## XB4bFU`. `contact.js`, `csm.js`, `index.js` giữ byte snapshot; bảy test cull bị xóa, hai test contact convergence/tie/front tracking giữ nguyên. Không sửa shader/vendor/budget/material source, dependency, asset, symlink hoặc cấu hình bị cấm. `docs/XB4b_REPORT.md` ngoài allowlist nên giữ nguyên; dòng giới thiệu cull trong báo cáo lịch sử đó bị thay thế bởi trạng thái của báo cáo này.
 
-Chưa có bằng chứng `cache.js` byte-identical noibo hoặc `git diff --stat noibo` đúng scope. Thiếu nguồn gốc là chặn trực tiếp của XB4bFUF, không phải lý do để coi runtime cull được phép. Các việc còn mở của XB4bFU: CPU coverage T3/T2/T1 props; bộ7 PROVIDES nguyên văn không được gửi; XB3 cut contract; QA tích hợp/assets/GPU của XB4H. Checklist XB4H và cảnh báo static transform/compaction còn nguyên.
+`cache.js` đã khôi phục byte-identical noibo khi gộp (`git diff noibo -- js/gfx/shadow/cache.js` rỗng) và probe 5 profile đo lại trên đó (0 lỗi). Các việc còn mở của XB4bFU: CPU coverage T3/T2/T1 props (gate KHÔNG đạt, giữ trung thực); bộ7 PROVIDES nguyên văn không được gửi; XB3 cut contract; QA tích hợp/assets/GPU của XB4H. Checklist XB4H và cảnh báo static transform/compaction còn nguyên.
 
-STATUS: NO-GO
+STATUS: PARTIAL (phạm vi đã sửa; gate CPU coverage T3/T2/T1 props vẫn chưa đạt)

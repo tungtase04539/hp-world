@@ -1,6 +1,6 @@
 import { Scene, Mesh, InstancedMesh, BatchedMesh, SkinnedMesh, MeshDepthMaterial, RGBADepthPacking, DoubleSide,
   WebGLRenderTarget, NearestFilter, NoColorSpace, OrthographicCamera, Matrix4, Vector3, Vector4, Color,
-  Frustum, Sphere, ShaderChunk } from 'three';
+  ShaderChunk } from 'three';
 import { subsystemOf } from '../subsys.js';
 import { budgetFor } from '../budget.js';
 import { cascadeLayout, fitCascade, refreshPolicy, softKernel } from './csm.js';
@@ -158,11 +158,10 @@ function releaseRecord(rec){
  * statics. One dynamic atlas preserves the fixed sampler cap. No game hooks. */
 export function createShadowCache({renderer,scene,sun,camera,profile,layout=cascadeLayout(profile)}={}) {
   const id=layout.profile,n=layout.live.length+(layout.far?1:0),marked=new WeakSet(),records=new Map();
-  const statics=new Scene(),dynamics=new Scene(),dynamicRecords=[],fits=Array.from({length:n},()=>({})),policy={};
+  const statics=new Scene(),dynamics=new Scene(),fits=Array.from({length:n},()=>({})),policy={};
   const rows=Array.from({length:n},(_,i)=>({static:0,dynamic:0,far:i>=layout.live.length}));
   const maps=Array.from({length:n},(_,i)=>target((layout.live[i]??layout.far).mapSize,'gfx4b.static.'+i));
   const cameras=Array.from({length:n},()=>new OrthographicCamera()),matrices=Array.from({length:n},()=>new Matrix4());
-  const frusta=Array.from({length:n},()=>new Frustum()),volumeCenters=Array.from({length:n},()=>new Vector3()),volumeRadii=new Float64Array(n),projectionView=new Matrix4();
   const params=Array.from({length:n},()=>new Vector4()),kernel={};
   const uniforms=n?{gfx4b_matrix:{value:matrices},gfx4b_params:{value:params},gfx4b_bias:{value:new Vector4(sun?.shadow?.bias??-.0002,sun?.shadow?.normalBias??.03,0,0)},
     gfx4b_intensity:{value:sun?.shadow?.intensity??1},gfx4b_blend:{value:layout.blendM},gfx4b_aerial:{value:0},gfx4b_debug:{value:0}}:{};
@@ -187,65 +186,32 @@ export function createShadowCache({renderer,scene,sun,camera,profile,layout=casc
     let dynamicCount=0;
     scene.traverse(o=>{
       if(!o.isMesh||!o.castShadow||!o.geometry)return;
-      const dyn=isDynamicCaster(o,marked);
+      const dyn=isDynamicCaster(o,marked);if(dyn)dynamicCount++;
       let rec=records.get(o);
       if(!rec){
         const depths=Array.isArray(o.material)?o.material.map(m=>depthFor(m,o.customDepthMaterial)):depthFor(o.material,o.customDepthMaterial);
-        rec={source:o,proxy:proxyFor(o,depths),dynamic:dyn,depths,bounds:null};records.set(o,rec);(dyn?dynamics:statics).add(rec.proxy);if(!dyn)invalidated=true;
+        rec={proxy:proxyFor(o,depths),dynamic:dyn,depths};records.set(o,rec);(dyn?dynamics:statics).add(rec.proxy);if(!dyn)invalidated=true;
       }else if(rec.dynamic!==dyn){rec.dynamic=dyn;(dyn?dynamics:statics).add(rec.proxy);invalidated=true;}
-      if(dyn)dynamicRecords[dynamicCount++]=rec;
       let visible=o.layers.test(camera.layers);for(let a=o;a&&visible;a=a.parent)visible=a.visible!==false;
       if(!rec.dynamic&&rec.visible!==undefined&&rec.visible!==visible)invalidated=true;
       rec.visible=visible;rec.proxy.visible=visible;rec.proxy.count=o.count;rec.proxy.layers.mask=o.layers.mask;
-      // Dynamic proxies are culled explicitly against each retained light
-      // camera below, never against stale owner/main-view instance bounds.
-      rec.proxy.frustumCulled=rec.dynamic?false:o.frustumCulled;
-      if(o.isInstancedMesh){rec.proxy.instanceMatrix=o.instanceMatrix;if(!dyn)rec.proxy.boundingSphere=o.boundingSphere;rec.proxy.boundingBox=o.boundingBox;}
+      // Instance owners may move matrices without refreshing their shared
+      // bounds. Individual actors can still use their ordinary frustum cull.
+      rec.proxy.frustumCulled=rec.dynamic&&o.isInstancedMesh?false:o.frustumCulled;
+      if(o.isInstancedMesh){rec.proxy.instanceMatrix=o.instanceMatrix;rec.proxy.boundingSphere=o.boundingSphere;rec.proxy.boundingBox=o.boundingBox;}
       if(o.isSkinnedMesh){rec.proxy.bindMatrix.copy(o.bindMatrix);rec.proxy.bindMatrixInverse.copy(o.bindMatrixInverse);}
       if(o.isBatchedMesh){rec.proxy._matricesTexture=o._matricesTexture;rec.proxy._instanceInfo=o._instanceInfo;rec.proxy._geometryInfo=o._geometryInfo;rec.proxy._visibilityChanged=true;}
-      if(dynamicTarget&&dyn&&visible&&o.frustumCulled)updateBounds(o,rec);
     });
     for(const [o,rec]of records){
       let root=o;while(root.parent)root=root.parent;
       if(root!==scene||!o.castShadow){if(!rec.dynamic)invalidated=true;releaseRecord(rec);records.delete(o);}
     }
-    dynamicRecords.length=dynamicCount;dynamicCasters=dynamicCount;
-  }
-  function updateBounds(source,rec){
-    const p=rec.proxy;rec.bounds??=new Sphere();
-    if(source.isInstancedMesh||source.isBatchedMesh||source.isSkinnedMesh){
-      // Own this bound: computing it must never mutate the caller's stale
-      // sphere. Uploaded instance matrices/counts invalidate the local bound;
-      // animated skins need a current-pose bound on every update (Three r186).
-      if(!rec.ownsBounds||p.boundingSphere===source.boundingSphere){p.boundingSphere=new Sphere();rec.ownsBounds=true;rec.boundsBuffer=null;}
-      const buffer=source.isInstancedMesh?source.instanceMatrix:source._matricesTexture;
-      if(source.isSkinnedMesh||rec.boundsBuffer!==buffer||rec.boundsVersion!==buffer.version||rec.boundsCount!==source.count){
-        p.computeBoundingSphere();rec.boundsBuffer=buffer;rec.boundsVersion=buffer?.version;rec.boundsCount=source.count;
-      }
-      rec.bounds.copy(p.boundingSphere);
-    }else{
-      if(!source.geometry.boundingSphere)source.geometry.computeBoundingSphere();rec.bounds.copy(source.geometry.boundingSphere);
-    }
-    rec.bounds.applyMatrix4(source.matrixWorld);
+    dynamicCasters=dynamicCount;
   }
   function applyFit(i){
     const f=fits[i],c=cameras[i];c.left=f.left;c.right=f.right;c.top=f.top;c.bottom=f.bottom;c.near=f.near;c.far=f.far;
     c.position.set(f.eye.x,f.eye.y,f.eye.z);c.up.set(f.up.x,f.up.y,f.up.z);look.set(f.center.x,f.center.y,f.center.z);c.lookAt(look);c.updateProjectionMatrix();c.updateMatrixWorld();c.layers.mask=camera.layers.mask;
     matrices[i].copy(biasMatrix).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
-    projectionView.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);frusta[i].setFromProjectionMatrix(projectionView,c.coordinateSystem,c.reversedDepth);
-    volumeCenters[i].set(0,0,-(c.near+c.far)/2).applyMatrix4(c.matrixWorld);
-    volumeRadii[i]=Math.hypot((c.right-c.left)/2,(c.top-c.bottom)/2,(c.far-c.near)/2);
-  }
-  function cullDynamics(i){
-    // Receiver far + conservative margin. The margin encloses the actual
-    // retained light box (caster-height/depth reserve, travel and aerial), so
-    // upstream off-camera casters cannot be cut by a small arbitrary radius.
-    const far=layout.live[i].far,margin=Math.max(0,volumeRadii[i]+volumeCenters[i].distanceTo(position)-far);
-    for(const rec of dynamicRecords){
-      const source=rec.source;
-      const b=rec.bounds,limit=far+margin+(b?.radius??0);
-      rec.proxy.visible=rec.visible&&(!source.frustumCulled||!!b&&!b.isEmpty()&&b.center.distanceToSquared(position)<=limit*limit&&frusta[i].intersectsSphere(b));
-    }
   }
   function draw(i,group,rt){
     renderer.setRenderTarget(rt);renderer.setScissorTest(false);renderer.clear(true,true,true);
@@ -271,7 +237,6 @@ export function createShadowCache({renderer,scene,sun,camera,profile,layout=casc
         renderer.setRenderTarget(dynamicTarget);renderer.setScissorTest(false);renderer.clear(true,true,true);
         const size=layout.live[0].mapSize;
         for(let i=0;i<layout.live.length;i++){
-          cullDynamics(i);
           renderer.setViewport(i*size,0,size,size);renderer.setScissor(i*size,0,size,size);renderer.setScissorTest(true);
           const before=renderer.info.render.calls;renderer.render(dynamics,cameras[i]);lastCalls+=renderer.info.render.calls-before;rows[i].dynamic++;
         }
@@ -293,7 +258,7 @@ export function createShadowCache({renderer,scene,sun,camera,profile,layout=casc
       }else layout.aerial=typeof a==='number'?{halfSize:a}:a||null;
       if(n)uniforms.gfx4b_aerial.value=a?1:0;invalidated=true;
     },stats,info,
-    dispose(){if(disposed)return;disposed=true;for(const rt of maps)rt.dispose();dynamicTarget?.dispose();for(const r of records.values())releaseRecord(r);records.clear();dynamicRecords.length=0;if(previousShadow){sun.shadow.matrix.copy(previousShadow.matrix);sun.shadow.map=previousShadow.map;sun.shadow.autoUpdate=previousShadow.autoUpdate;sun.shadow.needsUpdate=previousShadow.needsUpdate;}}};
+    dispose(){if(disposed)return;disposed=true;for(const rt of maps)rt.dispose();dynamicTarget?.dispose();for(const r of records.values())releaseRecord(r);records.clear();if(previousShadow){sun.shadow.matrix.copy(previousShadow.matrix);sun.shadow.map=previousShadow.map;sun.shadow.autoUpdate=previousShadow.autoUpdate;sun.shadow.needsUpdate=previousShadow.needsUpdate;}}};
   if(globalThis.window?.__hp?.gfx)globalThis.window.__hp.gfx.shadow={info,stats};
   return api;
 }
