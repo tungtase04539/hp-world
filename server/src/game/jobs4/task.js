@@ -2,6 +2,8 @@ import { LEGACY_MAPS, validId } from '../../../../js/shared/v2/ids.js';
 import { jobRankState, jobOfferable, shiftWindowOpen, shiftModifiers } from '../../../../js/shared/v2/jobs/rank.js';
 import { gameTime } from '../../../../js/shared/v2/clock.js';
 import { isMinor } from '../../../../js/shared/safety.js';
+import { freezeData } from '../../../../js/shared/v2/econ.js';
+import { trustedContext } from '../../../../js/shared/v2/jobs/host.js';
 
 export const fail = (message, status = 403) => { throw Object.assign(new Error(message), {status}); };
 export function validateIntent(body, keys) {
@@ -42,6 +44,10 @@ export async function assertWorkSlot(q, account, at) {
   if (await q.one("SELECT 1 FROM v2_jobs4_task WHERE account_id=$1 AND status='accepted'", [account]) ||
       await q.one("SELECT 1 FROM job_contracts WHERE account_id=$1 AND status='accepted' AND expires_at>$2", [account, new Date(at)])) fail('not_eligible');
 }
+export async function applyAcceptPolicy(engine, q, input) {
+  const hook = engine.policies?.[input.jobId]?.accept;
+  if (hook) await hook(q, freezeData(structuredClone(input)));
+}
 export async function acceptTask(engine, account, body, ctx) {
   validateIntent(body, ['taskId','reqId']);
   const context = await eligibleContext(engine, account, ctx);
@@ -53,6 +59,9 @@ export async function acceptTask(engine, account, body, ctx) {
     if (row.status === 'accepted') return {taskId: body.taskId, accepted: true, revision: Number(row.revision), acceptedAt: new Date(row.accepted_at).getTime()};
     if (row.status !== 'offered') fail('not_eligible');
     await assertWorkSlot(q, account, at);
+    await applyAcceptPolicy(engine, q, {account, taskId: body.taskId, jobId: row.job_id, rank: row.rank,
+      role: row.role ?? engine.host.plugin(row.job_id).roles[0], groupId: row.group_id ?? null, reqId: body.reqId ?? null,
+      acceptedAt: at, expiresAt: at + 20 * 60000, task: row.task, ctx: trustedContext(context)});
     const time = gameTime(at), modifiers = shiftModifiers(engine.tables, {jobId: row.job_id, gameHour: time.hour + time.minute / 60, weather: context.weather});
     const updated = await q.one(`UPDATE v2_jobs4_task SET status='accepted',accepted_at=$3,expires_at=$4,
       accept_req_id=$5,modifiers=$6,played_minutes_start=$7,revision=revision+1 WHERE account_id=$1 AND task_id=$2 RETURNING revision`,

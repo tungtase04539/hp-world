@@ -8,6 +8,33 @@ const maximum = (tables, id, task) => Math.min((jobRow(tables, id)?.shiftMinutes
   Number.isFinite(task?.maxDurationS) && task.maxDurationS > 0 ? task.maxDurationS : Infinity,
   Number.isFinite(task?.maxDurationMs) && task.maxDurationMs > 0 ? task.maxDurationMs / 1000 : Infinity);
 
+const jsonData = (value, seen = new Set()) => {
+  if (value === null || typeof value === 'string' || typeof value === 'boolean') return true;
+  if (typeof value === 'number') return Number.isFinite(value);
+  if (!value || typeof value !== 'object' || seen.has(value) ||
+      ![Object.prototype, Array.prototype, null].includes(Object.getPrototypeOf(value)) ||
+      Reflect.ownKeys(value).some(key => typeof key === 'symbol')) return false;
+  seen.add(value);
+  const valid = Object.values(value).every(child => jsonData(child, seen));
+  seen.delete(value);
+  return valid;
+};
+export const trustedContext = ruleFunction(ctx => {
+  const empty = () => freezeData({position: null, vehicle: null, weather: null});
+  if (!ctx || typeof ctx !== 'object') return empty();
+  try {
+    const point = ctx.position, suppliedVehicle = ctx.vehicle, rain = ctx.weather?.rain;
+    const x = point?.x, z = point?.z;
+    const position = Number.isFinite(x) && Number.isFinite(z) ? {x, z} : null;
+    let vehicle = null;
+    if (Number.isFinite(suppliedVehicle) || typeof suppliedVehicle === 'string' && suppliedVehicle.length <= 32) vehicle = suppliedVehicle;
+    else if (suppliedVehicle && typeof suppliedVehicle === 'object' &&
+        [Object.prototype, null].includes(Object.getPrototypeOf(suppliedVehicle)) && jsonData(suppliedVehicle) &&
+        new TextEncoder().encode(JSON.stringify(suppliedVehicle)).length <= 512) vehicle = structuredClone(suppliedVehicle);
+    return freezeData({position, vehicle, weather: typeof rain === 'boolean' ? {rain} : null});
+  } catch { return empty(); }
+});
+
 export const createJobHost = Object.freeze(({tables, plugins = []} = {}) => {
   if (!tables?.economy || !tables?.jobs || !tables?.ranks) throw TypeError('jobs4_tables');
   const all = plugins instanceof Map ? [...plugins.values()] : Array.isArray(plugins) ? plugins : Object.values(plugins);
@@ -15,6 +42,8 @@ export const createJobHost = Object.freeze(({tables, plugins = []} = {}) => {
   for (const input of all) {
     const plugin = definePlugin(input);
     if (!plugin.id || registered.has(plugin.id)) throw TypeError('invalid_plugin');
+    if ('validate' in plugin && typeof plugin.validate !== 'function' ||
+        'acceptPolicy' in plugin && plugin.acceptPolicy !== 'required') throw TypeError('invalid_plugin');
     registered.set(plugin.id, plugin);
   }
   const makeOffer = ruleFunction(({jobId, seed, rank, ctx = {}} = {}) => {
@@ -28,7 +57,7 @@ export const createJobHost = Object.freeze(({tables, plugins = []} = {}) => {
     if (!Number.isFinite(minDurationS) || minDurationS < 0 || minDurationS > maximum(tables, jobId, task)) return ruleError('invalid_task_duration');
     return freezeData({jobId, rank, seed, task: structuredClone(task), minDurationS, roles: [...plugin.roles]});
   });
-  const evaluate = ruleFunction(({jobId, task, events, elapsedS, afkMs = 0} = {}) => {
+  const evaluate = ruleFunction(({jobId, task, events, elapsedS, afkMs = 0, ctx} = {}) => {
     const plugin = registered.get(jobId), normalized = normalizeLog(events, logLimits(tables.jobs));
     const invalid = flags => freezeData({valid: false, quality: 0, flags, verifiedMinutes: 0});
     if (!plugin || !Array.isArray(normalized)) return invalid([normalized?.code ?? 'plugin_unavailable']);
@@ -42,6 +71,15 @@ export const createJobHost = Object.freeze(({tables, plugins = []} = {}) => {
     if (Math.max(afkMs, idleGapMs(normalized, elapsedS)) >= tables.economy.afkMs) flags.push('afk');
     // G0's interface permits scorer-specific fields (the dummy uses `value`).
     // Keep them intact for scoring; normalizeLog is the public envelope projection.
+    if (typeof plugin.validate === 'function') {
+      let flag;
+      try {
+        const result = plugin.validate(freezeData(structuredClone(events)), freezeData(structuredClone(task)), trustedContext(ctx));
+        if (typeof result?.then === 'function') { Promise.resolve(result).catch(() => {}); flag = 'plugin_error'; }
+        else if (result?.ok !== true) flag = typeof result?.code === 'string' && /^[a-z][a-z0-9_]{0,47}$/.test(result.code) ? result.code : 'invalid_trusted_context';
+      } catch { flag = 'plugin_error'; }
+      if (flag) return invalid([...new Set([...flags, flag])]);
+    }
     const scored = scoreLog(tables.jobs, plugin, events, task);
     if (scored?.valid !== true) flags.push(...(scored?.flags ?? [scored?.code ?? 'invalid_score']));
     if (flags.length || scored?.valid !== true) return invalid([...new Set(flags)]);
@@ -49,6 +87,7 @@ export const createJobHost = Object.freeze(({tables, plugins = []} = {}) => {
       verifiedMinutes: Math.min(elapsedS, maximum(tables, jobId, task)) / 60});
   });
   return Object.freeze({makeOffer, evaluate, plugin: Object.freeze(id => registered.get(id) ?? null),
+    requiresAcceptPolicy: Object.freeze(id => registered.get(id)?.acceptPolicy === 'required'),
     jobIds: Object.freeze([...registered.keys()])});
 });
 

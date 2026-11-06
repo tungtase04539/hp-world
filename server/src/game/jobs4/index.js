@@ -11,10 +11,23 @@ import { createGroups } from './groups.js';
 export async function seedLegacyXpSql(q, accountId, jobId, tables, nowMs) {
   return seedLegacyXp(q, accountId, jobId, tables, nowMs);
 }
-export function createJobs4({db, tables, plugins = [], authority = {}, playtime = {}, bus, now = Date.now, flags = {}} = {}) {
+export const JOBS4_POLICY_HOOKS = Object.freeze(['offerContext', 'accept']);
+export function createJobs4({db, tables, plugins = [], policies = {}, authority = {}, playtime = {}, bus, now = Date.now, flags = {}} = {}) {
   if (!db?.tx || typeof now !== 'function') throw TypeError('jobs4_dependencies');
+  const host = createJobHost({tables, plugins});
+  const plain = value => value !== null && typeof value === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(value));
+  if (!plain(policies)) throw TypeError('jobs4_policy_unknown');
+  const copy = Object.create(null);
+  for (const id of Reflect.ownKeys(policies)) {
+    const policy = policies[id];
+    if (!host.jobIds.includes(id) || !plain(policy) || Reflect.ownKeys(policy).some(key => !JOBS4_POLICY_HOOKS.includes(key))) throw TypeError('jobs4_policy_unknown');
+    const hooks = Object.fromEntries(Reflect.ownKeys(policy).map(key => [key, policy[key]]));
+    if (Object.values(hooks).some(hook => typeof hook !== 'function')) throw TypeError('jobs4_policy_invalid');
+    copy[id] = Object.freeze(hooks);
+  }
+  for (const id of host.jobIds) if (host.requiresAcceptPolicy(id) && !copy[id]?.accept) throw TypeError('jobs4_policy_missing');
   const clock = () => Math.floor(now());
-  const engine = {db, tables, host: createJobHost({tables, plugins}), authority, playtime, bus, now: clock, flags};
+  const engine = {db, tables, host, policies: Object.freeze(copy), authority, playtime, bus, now: clock, flags};
   const groups = createGroups(engine);
   async function finish(account, body, input) {
     validateIntent(body, ['taskId','reqId','events']);
