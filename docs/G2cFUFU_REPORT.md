@@ -1,6 +1,6 @@
 # G2cFUFU — polish Jobs4 (2026-11-06)
 
-Baseline: `9eb4f6e` (base). Candidate: commit chứa báo cáo này.
+Baseline: `ccbbbe21` (base). Candidate: commit chứa báo cáo này.
 Điều kiện nội dung đạt: `jobs4-primary` có trong board; thư mục feature có cả `jobs4.js` và `shop4.js`.
 
 - Nút khóa giữ Nhận ca/Tiếp tục ca (VI/EN), thêm `aria-describedby` trỏ tới `.jobs4-reason`. Bộ đếm riêng của module cấp ID cho từng dòng khóa, tránh trùng khi nhiều bảng hoặc thẻ trùng nghề cùng xuất hiện và khi render lại.
