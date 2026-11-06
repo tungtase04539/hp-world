@@ -1,0 +1,11 @@
+@import url('./giao_hang.css');
+.g5d-slip { max-width:660px; background:var(--surface,#fbf3df); }
+.g5d-slip-fields { display:flex; flex-direction:column; gap:8px; }
+.g5d-slip-field { display:grid; grid-template-columns:1fr auto; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--line,#c8c4b7); }
+.g5d-slip-field strong,.g5d-slip-field span { display:block; }
+.g5d-slip-field span { font:500 13px/1.5 var(--font-data,monospace); overflow-wrap:anywhere; }
+.g5d-pair { display:flex; gap:8px; }
+.g5d-pair button { min-height:48px; }
+.g5d-truck-gauge { display:flex; flex-direction:column; gap:4px; font:500 13px/1.3 var(--font-data,sans-serif); }
+[data-layout=portrait] .g5d-truck-gauge,[data-layout=landscape] .g5d-truck-gauge { font-size:12px; }
+@media(max-width:480px) { .g5d-slip-field { grid-template-columns:1fr; } .g5d-pair { justify-content:flex-end; } }
