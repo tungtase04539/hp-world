@@ -23,18 +23,18 @@
 .food-ca-phe[data-layout="port"] .food-stage { min-height:0; padding:0; flex-direction:row; gap:2px; }
 .food-ca-phe[data-layout="port"] .food-stage .food-shape { display:none; }
 .food-ca-phe[data-layout="port"] .food-phin { display:none; }
-.food-ca-phe[data-layout="port"] .food-stage-strip[data-stage-kind="phin"] .food-stage-word { margin-top:0; font-size:10px; line-height:12px; }
+.food-ca-phe[data-layout="port"] .food-stage-strip[data-stage-kind="phin"] .food-stage-word { margin-top:0; font-size:11px; line-height:12px; }
 .food-ca-phe[data-layout="port"] .food-gauge { grid-template-rows:24px 4px; }
-.food-ca-phe[data-layout="port"] .food-gauge-word { font-size:10px; line-height:12px; white-space:normal; }
+.food-ca-phe[data-layout="port"] .food-gauge-word { font-size:11px; line-height:12px; white-space:normal; }
 .food-ca-phe[data-layout="port"] .food-gauge-track { height:4px; }
 .food-ca-phe[data-layout="land"] .food-gauges { padding:5px; }
 .food-ca-phe[data-layout="land"] .food-stage-strip { gap:0; }
 .food-ca-phe[data-layout="land"] .food-stage { min-height:14px; padding:0; }
-.food-ca-phe[data-layout="land"] .food-stage-word { font-size:10px; line-height:12px; }
+.food-ca-phe[data-layout="land"] .food-stage-word { font-size:11px; line-height:12px; }
 .food-ca-phe[data-layout="land"] .food-phin { width:18px; height:10px; }
 .food-ca-phe[data-layout="land"] .food-stage .food-shape { width:10px; height:10px; }
 .food-ca-phe[data-layout="land"] .food-gauge { grid-template-rows:24px 4px; }
-.food-ca-phe[data-layout="land"] .food-gauge-word { font-size:10px; line-height:12px; }
+.food-ca-phe[data-layout="land"] .food-gauge-word { font-size:11px; line-height:12px; }
 .food-ca-phe[data-layout="land"] .food-gauge-track { height:4px; }
 .food-ca-phe[data-layout="port"] .food-gauge-track::after,
 .food-ca-phe[data-layout="land"] .food-gauge-track::after { height:6px; top:-1px; }
