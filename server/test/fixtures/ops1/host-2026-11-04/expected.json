@@ -1,0 +1,38 @@
+{
+  "offsiteBackup": {
+    "status": "missing",
+    "reasons": [
+      "No verified complete backup on an off-machine target; same-disk release backups do not qualify."
+    ]
+  },
+  "schedule": {
+    "status": "missing",
+    "reasons": [
+      "No receipt proving all four OPS1 scheduled tasks are installed."
+    ]
+  },
+  "restoreDrill": {
+    "status": "missing",
+    "reasons": [
+      "No successful restore drill fetched from an off-machine target."
+    ]
+  },
+  "watchdog": {
+    "status": "missing",
+    "reasons": [
+      "No watchdog heartbeat and durable probe state."
+    ]
+  },
+  "rollbackImage": {
+    "status": "missing",
+    "reasons": [
+      "No pinned previousImage/previousBuild with a verified exported rollback image."
+    ]
+  },
+  "authSnapshot": {
+    "status": "missing",
+    "reasons": [
+      "No authenticated snapshot of auth.users and auth.identities."
+    ]
+  }
+}

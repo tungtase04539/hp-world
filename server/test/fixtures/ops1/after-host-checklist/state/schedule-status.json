@@ -1,0 +1,10 @@
+{
+  "installed": true,
+  "opsExport": "C:/Users/Admin/.hp-prod/ops/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "tasks": [
+    "PhoCang OPS1 - Backup",
+    "PhoCang OPS1 - Restore drill",
+    "PhoCang OPS1 - Watchdog",
+    "PhoCang OPS1 - Heartbeat"
+  ]
+}
