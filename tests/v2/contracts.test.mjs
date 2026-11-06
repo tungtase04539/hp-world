@@ -5,6 +5,7 @@ import * as api from '../../js/shared/v2/index.js';
 import { brandHits } from '../../tools/ci_brand_grep.mjs';
 import { loadTables, createMemorySoloStore, runTask, replayLog, fakeHost } from './harness.mjs';
 import { dummyPlugin, goodEvents } from './fixtures/dummy_plugin.mjs';
+import { assertShopLots } from './fixtures/shop_lots_check.mjs';
 const tables=loadTables(),start=api.V2_CLOCK_EPOCH_MS,day=n=>api.vnDay(start+n*86400000);
 const lot=(id,kind='front',zone='k1')=>({id,kind,zone});
 function state(N3=true,solo=false){return api.createOwnershipState(tables,{N3_requireOpenDay:N3,solo,lots:[lot('lot.k1.a'),lot('lot.k1.b'),lot('lot.k2.a','front','k2'),lot('lot.k3.a','front','k3'),lot('lot.k1.s','stall'),lot('lot.k1.s2','stall'),lot('lot.k1.c','cart'),lot('lot.k1.c2','cart'),lot('lot.k1.c3','cart'),lot('lot.hq.guild','hq')],accounts:{a:{wallet:100000000,rank:'tho_ca',deviceId:'da',lastPlayedDay:day(0)},b:{wallet:100000000,rank:'tho_ca',deviceId:'db',lastPlayedDay:day(0)},c:{wallet:100000000,rank:'tho_ca',deviceId:'da',lastPlayedDay:day(0)}}});}
@@ -27,7 +28,7 @@ test('all seven content envelopes, localized text, ids, ranges and zero placemen
   assert.deepEqual(tables.jobs.rows.map(r=>r.id),expected);
   for(const row of tables.jobs.rows){assert.ok(api.validId('job',row.id));assert.ok(['port','food','transport','service'].includes(row.group));assert.ok(tables.ranks.rows.some(r=>r.id===row.rankCap));assert.deepEqual(row.shiftMinutes,[4,8]);for(const w of row.shiftWindows){assert.ok(w.start>=0&&w.start<24&&w.end>=0&&w.end<=24);assert.ok(tables.ranks.rows.some(r=>r.id===w.minRank));}for(const n of Object.values(row.weatherModifiers))assert.ok(n>=.1&&n<=.25);}
   assert.deepEqual(tables.jobs.rows.filter(r=>r.seaGated).map(r=>r.id),['ngu_dan_bien']);
-  assert.deepEqual(tables.shops.lots,[]);assert.equal(tables.shops.rowOwners.lots,'G8/R1');assert.equal(tables.shops.types.length,10);
+  assertShopLots(tables);assert.equal(tables.shops.rowOwners.lots,'G8/R1');assert.equal(tables.shops.types.length,10);
   assert.equal(tables.houses.homesExclusive,false);assert.equal(tables.shops.inactivity.N3_requireOpenDay,true);
   for(const r of tables.shops.types)assert.ok(api.validId('shop',r.id));
   assert.deepEqual(tables.economy.services.map(r=>r.pairCap),Object.values(api.SERVICE_PAIR_CAPS));

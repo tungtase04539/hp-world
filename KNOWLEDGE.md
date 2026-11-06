@@ -11792,3 +11792,11 @@ STATUS: PARTIAL
 - Water BFS qua gpulock đạt5/5, exit0 trên snapshot hộp `e343a441`. Stock `tools/diag.mjs` trên noibo sau gộp là **host-only**: hộp không có thiết bị GPU thật và không có ref noibo sau gộp để đối chứng. Giữ kết quả full client/server cũ là lịch sử; FU chỉ chạy bộ test G5f. Chi tiết lệnh host và giới hạn ở báo cáo, bằng chứng `/work/evidence/g5ffu/`.
 - Chuyển G5b/I1 bổ sung `l.warm=#FFD9A0`; hiện vẫn fallback `v.lamp_head=#F2F0E6`. FU không sửa builder/API, dữ liệu màu hay master `ferry_bow_eye.svg`; hash builder và SVG được đối chiếu nguyên byte với BASE.
 - Sau khi helper đã đóng, chạy launcher cục bộ thật qua gpulock với `--launcher local --software` cũng exit0/pass=true,19 view,0JS/shader/request/GLB lỗi, entry startBtn (fallback khi mpSolo không hiện). Nhánh này không gọi helper hộp; hardwareProof=false. Bằng chứng `local_shots/summary.json` và `local_shooter.log/.exit`; chưa coi đó là lượt phần cứng trên host.
+
+## G0c (2026-11-06)
+
+- Registry máy chủ chỉ nạp tệp thường `server/src/game/v2/features/[a-z][a-z0-9_]{0,40}.js` sau khi cờ v2 bật, bus được provide và stop hook đã gắn; thứ tự chuỗi thuần. Không có paths/thư mục thì không nạp gì; tắt cờ không đọc paths/FS hay gọi app.
+- Mỗi gói giữ một adapter có owner tag, export `register(app, ctx)` với ctx đóng băng `{name, enabled:true, bus:v2bus}`; không import adapter khác. Dùng app.timers và gắn disposer vào app.onStop, chạy trước registry khi dừng. I1 giữ các adapter fleet/needs/services/origin.
+- Test có thể tiêm `features` (kể cả [] để bỏ discovery) hoặc `featuresDir` (path/file URL). Lỗi register bọc cause, nhả bus để lần đăng ký sau hoạt động.
+- `assertShopLots` thay ghim lots rỗng bằng schema/ID/kind/zone/count/ownership; schema vẫn chỉ id/kind/zone. Nguồn trần tiền nghề chung và mẫu quest phố ở hai dòng JOB_DAILY_CAP trong docs/v2/CONTRACTS.md; quest3 chỉ thêm shop4_counter vào SQL.
+- Kiểm: `node --test tests/v2/g0c_features.test.mjs tests/v2/g0c_shop_lots.test.mjs`; `cd server && node --test --test-concurrency=1 test/v2_features.test.js test/v2_g0b_hooks.test.js test/g18_story.test.js`. Báo cáo: docs/G0c_REPORT.md.

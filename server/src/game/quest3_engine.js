@@ -231,7 +231,7 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
         const day = vnDay(now()), start = new Date(`${day}T00:00:00+07:00`);
         const earned = await tx.one(`SELECT COALESCE(sum(amount),0) AS amount FROM wallet_ledger
           WHERE account_id=$1 AND created_at>=$2 AND created_at<$3
-          AND (source IN ('job_wage','job4_wage') OR source='quest' AND idempotency_key LIKE $4)`,
+          AND (source IN ('job_wage','job4_wage','shop4_counter') OR source='quest' AND idempotency_key LIKE $4)`,
           [account, start, new Date(start.getTime() + 86400000), `quest:${account}:v2vp.%`]);
         const facts = await readFacts(tx, account, current.data.v2);
         const rank = facts.ranks?.[q.v2.pay.jobId] ?? 'hoc_viec';
