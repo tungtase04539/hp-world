@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>G3h · Sân kiểm thử tích hợp</title>
+<link rel="stylesheet" href="/css/ui3/tokens.css"><link rel="stylesheet" href="/css/ui3/fonts.css"><link rel="stylesheet" href="/css/ui3/components.css">
+<script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;font-family:var(--font-body,sans-serif);background:#e8e3d5;color:#20343b}*{box-sizing:border-box}
+#qa{height:100%;display:flex;flex-direction:column}header{padding:6px 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}header strong{flex:1 1 100%;line-height:1.3}header button{min-width:44px;min-height:44px}#stage{position:relative;flex:1;min-height:0}#stage>.pc-port{height:100%}#stage .v2k-shift-timer{white-space:nowrap}#readout{margin:0;padding:3px 10px;font-size:11px;min-height:20px}canvas.qa-scene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#stage .pc-port-stage{background:transparent}
+@media(max-height:450px){header{padding:2px 8px}header strong{display:none}#readout{display:none}}
+</style>
+<main id="qa"><header><strong>G3h · Sân kiểm thử</strong><button data-job="boc_xep">Bốc xếp</button><button data-job="lai_cau">Lái cẩu</button><button data-job="hoa_tieu">Hoa tiêu</button><button data-job="tho_han">Thợ hàn</button><button data-job="ca_tau">Ca tàu</button></header><div id="stage"></div><p id="readout" role="status">Đang tải…</p></main>
+<script type="module">
+import * as THREE from 'three';
+import { createV2Kit } from '/js/ui/v2kit.js';
+import { mountPortJob } from '/js/jobs4/port/index.js';
+import { createSoloPortJobs4, createSoloPortTransport } from '/js/v2/solo/port.js';
+import { V2_CLOCK_EPOCH_MS, GAME_DAY_S } from '/js/shared/v2/clock.js';
+const tables=Object.fromEntries(await Promise.all(['economy','ranks','jobs'].map(async name=>[name,await (await fetch('/content/v2/'+name+'.json')).json()])));
+const stage=document.querySelector('#stage'),readout=document.querySelector('#readout');
+const renderer=new THREE.WebGLRenderer({antialias:false,alpha:false}); renderer.setPixelRatio(Math.min(devicePixelRatio,1));renderer.domElement.className='qa-scene';
+const scene=new THREE.Scene();scene.background=new THREE.Color('#d5e1de');
+const view=new THREE.PerspectiveCamera(45,1,.1,5000);scene.add(new THREE.HemisphereLight(0xffffff,0x596665,2));
+let ui,at,started,service,current,serial=0,profile='T1',hour=12;
+const epoch=Math.ceil(V2_CLOCK_EPOCH_MS+GAME_DAY_S*1000/3),clock={nowMs:()=>at};
+function memory(){let data=new Map();return {get:k=>structuredClone(data.get(k)),set:(k,v)=>data.set(k,structuredClone(v)),tx:fn=>{const before=structuredClone(data);try{const result=fn({get:k=>structuredClone(data.get(k)),set:(k,v)=>data.set(k,structuredClone(v))});if(result?.then)throw Error('async_tx');return result;}catch(e){data=before;throw e;}}};}
+function resize(){const r=stage.getBoundingClientRect();renderer.setSize(r.width,r.height,false);view.aspect=r.width/r.height;view.updateProjectionMatrix();ui?.resize({width:r.width,height:r.height});}
+function position(job){const p=job==='hoa_tieu'?[80,90,100]:job==='lai_cau'||job==='ca_tau'?[32,29,42]:[10,10,18];view.position.set(...p);view.lookAt(0,0,job==='hoa_tieu'?100:0);}
+const camera={acquire(){return {release(){},resize(){}}},setView(){}};
+function attachCanvas(){const slot=stage.querySelector('[data-port-slot="stage"]');if(slot&&!slot.contains(renderer.domElement))slot.prepend(renderer.domElement);}
+async function mount(job='boc_xep',settings={}){
+ ui?.dispose();ui=null;current=job;profile=settings.profile??'T1';hour=settings.hour??12;
+ document.documentElement.dataset.motion=settings.reducedMotion?'reduced':'full';document.documentElement.dataset.theme=hour>=18?'night':'day';
+ at=epoch;started=performance.now();const store=memory();
+ service=createSoloPortJobs4({store,tables,now:()=>at,rng:()=>.000000017});
+ const context={canPlay:true,age:'18+',playedMinutesToday:0,accountCreatedAt:epoch-96*3600000};
+ const kit=createV2Kit({doc:document,tables,tier:profile==='T0'?0:1});
+ const options={enabled:true,root:stage,kit,clock,profile,scene,camera,requestId:()=>`stage-${++serial}`,host:{onError:e=>{readout.textContent=e.message??e.error;}},onResult:r=>{readout.textContent=`Kết quả thật: ${r.money} đ · ${r.jobXp} KN`;}};
+ if(job==='ca_tau')ui=mountPortJob({...options,jobId:job,accountId:'solo',party:{leaderId:'solo',member:true},transport:createSoloPortTransport(service,{context:()=>context})});
+ else {const offer=service.offers('solo',context).find(o=>o.jobId===job);if(!offer?.available)throw Error(job+':'+offer?.reason);
+ ui=mountPortJob({...options,tables,offer,transport:{accept:b=>service.accept('solo',b,context),finish:b=>service.finish('solo',b,context)}});await ui.ready;}
+ position(job);attachCanvas();resize();ui.update({gameHour:hour,reducedMotion:settings.reducedMotion});renderer.render(scene,view);
+ readout.textContent=`${job} · ${profile} · ${hour>=18?'Đêm':'Ngày'} · DPR ${devicePixelRatio}`;return snapshot();
+}
+function counts(){let calls=0,tris=0,lights=0,particles=0;const textures=new Set();scene.traverseVisible(o=>{if(o.isLight)lights++;if(o.isPoints)particles+=o.geometry?.attributes.position?.count??0;if(!o.isMesh&&!o.isLine)return;calls+=Array.isArray(o.material)?o.geometry.groups.length||o.material.length:1;if(o.isMesh)tris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);for(const m of Array.isArray(o.material)?o.material:[o.material])for(const t of Object.values(m))if(t?.isTexture)textures.add(t);});let texMiB=0;for(const t of textures)texMiB+=(t.image?.width??0)*(t.image?.height??0)*4*4/3/1048576;return{calls,tris,texMiB,particles,lights:Math.max(0,lights-1),note:'Owned job geometry; QA hemisphere excluded. No frame-time measurement.'};}
+function snapshot(){return{job:current,profile,hour,dpr:devicePixelRatio,state:ui?.snapshot(),frames:stage.querySelectorAll('.v2k-mini-game-frame').length,timers:stage.querySelectorAll('.v2k-shift-timer').length,meters:stage.querySelectorAll('.v2k-quality-meter').length,counts:counts(),size:{width:innerWidth,height:innerHeight},bodyScroll:document.documentElement.scrollWidth>innerWidth};}
+window.g3h=Object.freeze({mount,snapshot,async command(op){await ui.command(op);attachCanvas();resize();return snapshot();},dispose(){ui?.dispose();ui=null;return{nodes:stage.children.length,css:document.querySelectorAll('link[data-port-css]').length};},disabled(){let touched=0;const poison=new Proxy({},{get(){touched++;throw Error('disabled');}});mountPortJob({enabled:false,root:poison,kit:poison,transport:poison}).dispose();return touched;}});
+for(const b of document.querySelectorAll('[data-job]'))b.onclick=()=>mount(b.dataset.job);
+addEventListener('resize',resize);
+let last=0;function tick(t){if(ui&&t-last>100){at=epoch+(t-started);ui.update({gameHour:hour});attachCanvas();renderer.render(scene,view);last=t;}requestAnimationFrame(tick);}requestAnimationFrame(tick);
+await mount();window.g3hReady=true;
+</script></html>
