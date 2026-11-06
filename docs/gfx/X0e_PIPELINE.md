@@ -224,3 +224,12 @@ Keep the GPU RGBA ≥45 dB gate. With unchanged processing and alpha/mips, ETC1S
 `tools/qa/gfx/ktx2_normal_review.mjs --rows <rows.json> --out <ingest-out> --evidence <external-dir>` measures stored nrao PNGs and available KTX2s, reports population std in bytes and normalized XY, and writes neutral Lambert 80-degree grazing previews without normal gain. PNG normal std X/Y: trim_civic 1.497040/2.053029 bytes; newly attached stucco_ochre 0.915223/1.185701. Native crops show weak relief; distant/small swatches lose it. Strength and roughness changes for door.shutter/cutout trims belong to XB3. Check `classTokens()` precedence: primary XD1 overrides replace row normal/roughness tokens.
 
 The QA runner now drains FileLoader fetch bodies before Three wraps their streams and waits for network idle; aborts/errors are counted and rethrown. The baseline rerun completes all 32 FileLoader fetches with zero request failures; all 22 score/verdict/buffer hashes match the capture before the change. This is QA transport handling only. The seven baseline RGBA failures and 88 xd2-f789 NO_VISUAL_CHECK rows remain open; host Claude owns actual visual review and `{id:{by,at,result}}` records.
+
+
+## X0eU — tier split chưa được nhập (06/11/2026)
+
+Quyết định owner: UASTC cho albedo cutout FULL ở TIER2–3, ETC1S cho TIER0–1 và mọi profile/đường LITE. Candidate đo trên hai UID grille/trim thêm4.831.971byte tải PC, lite+0, nhưng **không được ship** do chặn `js/gfx/materials/library.js` đang ngoài phạm vi sửa.
+
+Pool hiện chốt target ETC1S theo kind/size trước khi biết encoding của row. UASTC có thể chọn ASTC/BC7 khác format array; ép nó vào ETC2/BC3 để giữ pool cũ làm RGBA45 trượt (FULL L0 grille/trim: ETC2 38,37/39,27dB; BC3 41,01/41,88dB). Cùng file đạt BC7 51,94/54,02dB và ASTC 61,91/57,04dB. Source quality hoặc test load/upload xanh không thay được gate đủ4kênh này.
+
+Vì task yêu cầu dừng nếu cần sửa library.js, runtime, encoder, verifier, texture policy và tests vẫn nguyên trạng. Candidate/allowlist/biến thể KTX2 chỉ giữ trong `/work/evidence/x0eu/`; không có lệnh tier-split sản xuất mới ở commit này. Cần owner XB3 phối hợp plan pool/target theo variant, truyền target vào loader, kiểm capacity/residency và fallback rồi mới phát hành. Các lỗi ETC1S điện thoại và pin storage thiếu trong hộp vẫn mở. Chi tiết exact diff, số byte, số đo và kiểm thử: `docs/X0eU_REPORT.md`.
