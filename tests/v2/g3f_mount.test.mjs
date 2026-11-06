@@ -49,7 +49,7 @@ function environment(role = 'ra_hieu', profile = 'T1') {
     submit: async body => { counts.submit = body; return { state, replay: false }; }, cancel: async () => { counts.cancelled++; return { state, replay: false }; },
     subscribe(fn) { subscriber = fn; counts.subscribe++; return () => { counts.unsubscribe++; }; } };
   const input = { acquire({ onDisconnect }) { counts.input++; counts.disconnect = onDisconnect; return { release() { counts.release++; } }; } };
-  const camera = { acquire() { counts.camera++; return { release() { counts.restore++; } }; }, setView() {} };
+  const camera = { acquire() { counts.camera++; return { release() { counts.restore++; } }; }, setView(view) { counts.view = view; } };
   return { counts, doc, win, root, kit, scene, input, camera, transport, profile, clock: { nowMs: () => nowMs }, state, accountId: 'local', requestId: () => `mount_${++sequence}`,
     setNow: t => { nowMs = t; }, push: state => subscriber?.({ state }) };
 }
@@ -59,6 +59,25 @@ test('G3f disabled constructors have zero DOM/clock/transport effects', () => {
   const poison = new Proxy({}, { get() { throw Error('disabled access'); } });
   const m = mountShipShift({ enabled: false, root: poison, transport: poison, clock: poison });
   m.update(); m.resize(); m.dispose(); m.dispose(); assert.equal(m.root, null);
+});
+
+test('G3f working camera follows the active bay and fits the actual stage aspect on resize', () => {
+  const env = environment('xe_tai'), m = mountShipShift({ ...env, enabled: true }), stage = m.root.querySelector('[data-port-slot="stage"]');
+  env.setNow(2000);
+  stage.getBoundingClientRect = () => ({ width: 1200, height: 380 });
+  m.resize({ width: 1280, height: 720 }); m.update();
+  const wide = env.counts.view;
+  stage.getBoundingClientRect = () => ({ width: 366, height: 394 });
+  m.resize({ width: 390, height: 844 }); m.update();
+  const portrait = env.counts.view;
+  assert.ok(wide.fov < portrait.fov); assert.ok(wide.target[1] < portrait.target[1]);
+  assert.ok(Math.hypot(...wide.position.map((v, i) => v - wide.target[i])) < Math.hypot(...portrait.position.map((v, i) => v - portrait.target[i])));
+  // A wide viewport may still host a narrow stage (side panel/embedded frame).
+  m.resize({ width: 1280, height: 720 }); m.update(); assert.deepEqual(env.counts.view, portrait);
+  const incoming = structuredClone(env.state); incoming.revision++;
+  incoming.containers[0].stage = 'truck_left'; env.push(incoming); m.update();
+  assert.equal(env.counts.view.target[2] - portrait.target[2], incoming.scene.containers[1].bay.z);
+  m.dispose();
 });
 
 test('G3f each human role owns ONE frame/camera/input/recorder; remote roles use props only, lifecycle is idempotent', async () => {

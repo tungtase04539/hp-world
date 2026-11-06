@@ -95,6 +95,8 @@ async function main() {
     await world.goto('about:blank');
     fs.writeFileSync(path.join(out, 'session.json'), JSON.stringify({ cdpURL: `http://127.0.0.1:${port}`, origin, stageURL: origin + '/tools/qa/g3f_stage.html' }, null, 2) + '\n');
     stage = await world.context().newPage(); stage.on('pageerror', error => result.errors.push(String(error))); stage.on('console', message => { if (message.type() === 'error') result.errors.push(message.text()); });
+    const stageCDP = await stage.context().newCDPSession(stage);
+    await stageCDP.send('Network.enable'); await stageCDP.send('Network.setCacheDisabled', { cacheDisabled: true });
     stage.on('response', response => { if (response.status() >= 400) result.denied.push({ url: response.url(), status: response.status() }); });
     stage.on('requestfailed', request => { if (!/ERR_ABORTED/.test(request.failure()?.errorText ?? '')) result.denied.push({ url: request.url(), error: request.failure()?.errorText }); });
     await stage.goto(origin + '/tools/qa/g3f_stage.html', { waitUntil: 'networkidle', timeout: 120000 }); await stage.waitForFunction(() => !!window.g3fQA);
@@ -124,7 +126,8 @@ async function main() {
         if (c.name === 'crane-local-lift' && !snapshot.milestones.some(m => m.kind === 'crane_lifted' && !m.npc)) problems.push('local_crane_not_lifted');
         if (c.name === 'truck-local-bay' && !snapshot.milestones.some(m => m.kind === 'truck_parked' && !m.npc)) problems.push('local_truck_not_parked');
         const filename = `${attempt > 1 ? 'attempt' + attempt + '-' : ''}${c.name}.png`;
-        await stage.screenshot({ path: path.join(out, filename), timeout: 60000 }); record.shots.push({ ...c, filename, snapshot, problems }); record.problems.push(...problems.map(p => c.name + ':' + p));
+        const framing = await stage.evaluate(() => g3fQA.framing());
+        await stage.screenshot({ path: path.join(out, filename), timeout: 60000 }); record.shots.push({ ...c, filename, snapshot, framing, problems }); record.problems.push(...problems.map(p => c.name + ':' + p));
         result.shots = record.shots; save(); console.log(JSON.stringify({ shot: c.name, counts: snapshot.counts, problems }));
       }
       result.cleanup = await stage.evaluate(() => g3fQA.shutdown()); record.after = hashes();

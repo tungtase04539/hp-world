@@ -265,7 +265,17 @@ export const mountShipShift = Object.freeze((options = {}) => {
       status.textContent = errorText; notice.hidden = !errorText; retry.hidden = !failedRequest;
       if (nowMs - startedAt >= 1500) establish.hidden = true;
       root.dataset.establish = String(!establish.hidden);
-      if (!establish.hidden || role !== 'lai_cau') camera?.setView?.({ mode: establish.hidden ? role : 'establish', position: establish.hidden ? [24, 22, 36] : [56, 42, 64], target: establish.hidden ? [-2, 10, 5] : [-2, 18, 5], fov: 48, reducedMotion });
+      if (!establish.hidden || role !== 'lai_cau') {
+        const bounds = slot('stage').getBoundingClientRect(), aspect = bounds.width / Math.max(1, bounds.height);
+        // Fit the active truck/bay on wide stages. Portrait retains the tall
+        // overview; derive the blend from the STAGE, not the viewport/layout.
+        const wide = Math.max(0, Math.min(1, (aspect - 1.2) / .6));
+        const blend = (a, b) => a + (b - a) * wide, z = container.bay.z;
+        camera?.setView?.({ mode: establish.hidden ? role : 'establish',
+          position: establish.hidden ? [blend(24, 20), blend(22, 13), z + blend(36, 18)] : [56, 42, z + 64],
+          target: establish.hidden ? [blend(-2, -3), blend(10, 2.5), z + blend(5, -5)] : [-2, 18, z + 5],
+          fov: establish.hidden ? blend(48, 36) : 48, reducedMotion });
+      }
       const roundDurationMs = state.deadlines.playUntilMs - state.deadlines.roundStartedAtMs;
       frame.update({ title: `Ca tàu · ${labels[role]}`, remainingS: Math.max(0, (roundDurationMs - nowMs) / 1000), quality: state.qualityEstimate,
         step: `Vòng ${state.round}/${state.roundCount}`, nowMs, gameHour: state.gameHour, reducedMotion });

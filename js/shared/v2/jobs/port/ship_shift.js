@@ -24,6 +24,43 @@ const stages = ['waiting', 'truck_parked', 'lash_released', 'crane_locked', 'cra
 const gameRows = jobs => ({ ...copy(jobs), rows: jobs.rows.filter(row => Object.values(SHIP_ROLE_JOBS).includes(row.id)).map(copy) });
 const member = (m, nowMs) => ({ accountId: m.accountId, role: m.role, rank: m.rank, npc: false, lastSeenMs: nowMs, withdrawn: false, takenOver: false });
 
+// G3b's pin replay is tied to a workpiece resting on its support. For UNLOAD that
+// support is the SOURCE, before pickup. Build a separate, canonical G3b grading
+// reference from the source's stationary span. Its markers are never ship/crane
+// milestones: the original task.craneTrack and every human event stay untouched.
+function sourcePinTask(task) {
+  const { craneTrack, containerIds } = task;
+  const milestones = containerIds.flatMap(containerId => {
+    const pickup = craneTrack.milestones.find(m => m.containerId === containerId && m.kind === 'pickup');
+    const previous = craneTrack.milestones.filter(m => m.kind === 'placed' && m.atMs < pickup.atMs).at(-1)?.atMs ?? -1;
+    const index = craneTrack.track.findIndex((a, i, points) => {
+      const b = points[i + 1];
+      return b && a.atMs > previous && b.atMs <= pickup.atMs && ['x', 'y', 'z'].every(k => a[k] === b[k]);
+    });
+    if (index < 0) throw Error('missing_source_support');
+    return [{ kind: 'pickup', containerId, atMs: craneTrack.track[index].atMs },
+      { kind: 'placed', containerId, atMs: craneTrack.track[index + 1].atMs }];
+  });
+  return makeStevedoreRoleTask(task.seed, task.role, { ...task.basis, craneTrack: { track: craneTrack.track, milestones } });
+}
+function unloadPinTask(native) {
+  const reference = sourcePinTask(native);
+  if (reference.ok === false) throw Error(reference.code);
+  return frozen({ ...native, corners: reference.corners, cues: reference.cues, minimumS: reference.minimumS,
+    unloadPins: { version: 1, support: 'source' } });
+}
+// G3g/G3h must use this same task projection for direct G3b pin replay. It adapts
+// the grading precondition, not the recorded log or the physical crane evidence.
+export const shipStevedoreReplayTask = Object.freeze(task => {
+  if (task?.role !== 'chang_buoc' || !task.unloadPins) return task;
+  try {
+    const native = makeStevedoreRoleTask(task.seed, task.role, task.basis);
+    if (native.ok === false || stable(task) !== stable(unloadPinTask(native))) return fail('task_substitution');
+    return sourcePinTask(native);
+  } catch { return fail('task_substitution'); }
+});
+const scoreShipStevedore = (events, task) => scoreStevedoreRole(events, shipStevedoreReplayTask(task));
+
 function makeRound(basis) {
   const { seed, shiftId, round, standardMinutes, jobsTable, roleRanks, weather, gameHour, anchor, containersPerRound } = basis;
   const random = portRandom(seed), seeds = Object.fromEntries(SHIP_ROLES.map(role => [role, Math.floor(random() * 2 ** 32)]));
@@ -61,6 +98,7 @@ function makeRound(basis) {
     roleTasks[role] = makeStevedoreRoleTask(seeds[role], role, { rank: roleRanks[role], shiftId, round,
       containerIds: containers.map(c => c.id), craneTrack });
     if (roleTasks[role].ok === false) throw Error(roleTasks[role].code);
+    if (role === 'chang_buoc') roleTasks[role] = unloadPinTask(roleTasks[role]);
   }
   roleTasks.lai_cau = cranePlugin.makeTask(seeds.lai_cau, roleRanks.lai_cau, { jobsTable, kind: 'ca_tau_round', shiftMinutes: standardMinutes,
     weather, gameHour, anchor, scenario: { orders: containers.map(c => ({ id: c.id, size: c.size, from: c.from, to: c.to, loaded: true })) } });
@@ -318,7 +356,7 @@ export const gradeShipSignal = Object.freeze((track, signal) => {
 export const shipRolePlugin = Object.freeze(role => definePlugin({ id: SHIP_ROLE_JOBS[role], group: role === 'xe_tai' ? 'transport' : 'port', roles: [role],
   makeTask: (_seed, _rank, ctx) => ctx.task,
   minDurationS: task => task.minimumS ?? task.minimumDurationS,
-  score: (events, task) => role === 'lai_cau' ? scoreCraneRole(events, task) : role === 'xe_tai' ? replayPortTruck(events, task) : scoreStevedoreRole(events, task)
+  score: (events, task) => role === 'lai_cau' ? scoreCraneRole(events, task) : role === 'xe_tai' ? replayPortTruck(events, task) : scoreShipStevedore(events, task)
 }));
 function npcCraneTrack(task, actions) {
   const track = [];
@@ -355,7 +393,7 @@ export const scoreShipShift = Object.freeze(({ task, logsByRole = {}, members = 
       let scored = { valid: false, quality: .8, flags: [], milestones: [] };
       if (!flags.length) {
         scored = scoreLog({ validation: task.validation }, shipRolePlugin(role), events, roleTask);
-        const replay = role === 'lai_cau' ? replayCraneTrack(events, roleTask) : role === 'xe_tai' ? replayPortTruck(events, roleTask) : scoreStevedoreRole(events, roleTask);
+        const replay = role === 'lai_cau' ? replayCraneTrack(events, roleTask) : role === 'xe_tai' ? replayPortTruck(events, roleTask) : scoreShipStevedore(events, roleTask);
         if (role === 'lai_cau') craneReplay = replay;
         flags.push(...(scored.flags ?? ['invalid_log']));
         if (!scored.valid) flags.push('role_replay');
@@ -365,9 +403,6 @@ export const scoreShipShift = Object.freeze(({ task, logsByRole = {}, members = 
         const expected = (replay.milestones ?? []).filter(a => kinds.includes(a.kind)), recorded = actions.filter(a => a.role === role && !a.npc);
         if (expected.length !== recorded.length || expected.some(a => !recorded.some(b => b.kind === a.kind && b.containerId === a.containerId &&
           (role === 'chang_buoc' ? b.corner === a.sequence : role === 'ra_hieu' ? b.signalId === a.id && events.some(e => e.atMs === a.atMs && e.payload.id === a.id && e.payload.c === b.signal) : true) && Math.abs(a.atMs - b.atMs) <= T.milestoneToleranceMs))) flags.push('milestone_mismatch');
-        // G3b V1 pins mean lashing AFTER placement. UNLOAD releases BEFORE pickup.
-        // Never reinterpret its trusted crane track or retime captured human inputs.
-        if (role === 'chang_buoc' && recorded.some(a => a.atMs < (actions.find(b => b.kind === 'crane_placed' && b.containerId === a.containerId)?.atMs ?? Infinity))) flags.push('upstream_unload_corner_cue');
       }
       byRole[role] = { valid: flags.length === 0 && scored.valid, quality: finite(scored.quality) ? scored.quality : .8, flags: [...new Set(flags)],
         verifiedMinutes: flags.length === 0 && scored.valid ? Math.min(task.durationMs, events.at(-1).atMs) / 60000 : 0 };
@@ -377,7 +412,12 @@ export const scoreShipShift = Object.freeze(({ task, logsByRole = {}, members = 
     if (pairs.length) {
       for (const [role, key] of [['ra_hieu', 'signaller'], ['lai_cau', 'crane']]) {
         const grades = pairs.map(p => p[key]).filter(finite);
-        if (byRole[role].valid && grades.length) byRole[role].quality = (byRole[role].quality + grades.reduce((a, b) => a + b, 0) / grades.length) / 2;
+        // G3b validates signal controls/IDs/order; its predictive cue grade cannot
+        // also grade a response to actual past motion. Use the observed pair once.
+        if (byRole[role].valid && grades.length) {
+          const observed = grades.reduce((a, b) => a + b, 0) / grades.length;
+          byRole[role].quality = role === 'ra_hieu' ? observed : (byRole[role].quality + observed) / 2;
+        }
       }
     }
     const eligible = SHIP_ROLES.map(role => byRole[role]).filter(r => r.valid);
