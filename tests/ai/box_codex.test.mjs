@@ -1306,6 +1306,14 @@ test('allowedNewAsset: chỉ ĐƯỜNG DẪN ảnh UI dưới assets/uikit/activ
   assert.equal(f('assets/uikit/activities/ả.png'), false, 'chỉ ASCII');
   assert.equal(f('assets/uikit/act/x.png'), false);
   assert.equal(f('assets_lite/uikit/activities/x.png'), false);
+  // 06/11: assets/v2/ (icon/ảnh thiết kế Gameplay v2) cùng luật
+  assert.equal(f('assets/v2/d6/elev/benbinh.svg'), true);
+  assert.equal(f('assets/v2/D1/icons.svg'), true);
+  assert.equal(f('assets/v2/d2-icons.json'), true);
+  assert.equal(f('Assets/v2/x.svg'), false, 'tiền tố sai kiểu chữ');
+  assert.equal(f('assets/v2/a.ogg'), false, 'đuôi không cho phép');
+  assert.equal(f('assets/v2/a/b/c/d.png'), false, 'quá sâu');
+  assert.equal(f('assets_lite/v2/x.svg'), false);
 });
 
 test('svgUnsafe/uikitBlobDenied: danh sách trắng SVG + chữ ký PNG/WebP + JSON/md (vá phản biện 31/10)', async () => {

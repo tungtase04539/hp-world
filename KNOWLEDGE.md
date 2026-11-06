@@ -2106,6 +2106,13 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     G0a/G0a2/G0b), XB10b ← "XB5F-FOLLOWUP" (tên tệp ghi chú). Chặn: specq từ chối tên không có thật; `phaseD/depsweep.mjs` quét deps.json, selfcheck
     gọi nó. (b) bộ cân tải chỉ đếm Ô, không đếm BỘ NHỚ ⇒ G5a chờ 17 phút trên VPS2 (còn ô, hết RAM) trong khi VPS1 trống 3 ô. Chặn: overflow tính
     chỗ trống = min(ô, ngân sách BUDGET_MB còn lại / NEED_MB việc kế tiếp).
+28. **Đặc tả bắt ghi tệp MỚI dưới `assets/v2/` mà box_codex chỉ cho tệp mới dưới `assets/uikit/activities/`** (06/11 08:40): G14, G6a, G16a
+    (một lượt $295), G5f làm xong, tự kiểm GO rồi bị từ chối ở bước NHẬP (rc=1, không có nhánh `box/<tag>`). advwatch bỏ qua lặng lẽ; stallwatch chỉ
+    báo "chưa được soát", không nằm trong bộ đánh thức ⇒ nằm 5–10 giờ, chặn G16b/G6c–f. Sửa: `ALLOW_NEW_ASSET_PREFIXES` thêm `assets/v2/` (cùng
+    luật đường dẫn + kiểm nội dung trên cây sau apply), triển khai cả 2 VPS, `box_codex --reimport <lượt> --repo C:/Users/Admin/hp-world` nhập lại
+    4 lượt KHÔNG gọi relay. Chặn tái diễn: stallwatch đọc `"reject"` trong log việc hộp rc=1 ⇒ `STALL reject <tag>` ngay; bộ đánh thức bắt
+    `STALL reject`; PRIMER + RULES_SPEC ghi rõ thư mục được tạo tệp mới dưới assets/. Bài học: quy tắc của công cụ (box_codex) và quy tắc của
+    đặc tả (đường dẫn đầu ra) là MỘT ranh giới — nguyên tắc 6 áp cả cho đầu ra, không chỉ đầu vào.
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,

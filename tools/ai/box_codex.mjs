@@ -305,11 +305,15 @@ export const ASSET_ROOTS = new Set(['assets', 'assets_lite']);
 // patch vì patch thù địch lách được mọi phép đọc dòng (vá phản biện 31/10: `delta` thay `literal`, `literal N\r`, copy/rename từ tệp base,
 // header diff có ngoặc kép hoặc diff không có `diff --git`, thuộc tính tách dòng). Các chặn khác (glb, denyPaths, OID asset) vẫn áp.
 export const ALLOW_NEW_ASSET_PREFIX = 'assets/uikit/activities/';
+// 06/11: thêm assets/v2/ (thư mục MỚI cho icon/ảnh thiết kế Gameplay v2: D1/D2/D5/D6) — G14, G6a, G16a làm xong mà bị từ chối ở bước nhập
+// vì đặc tả buộc ghi vào đây. Cùng luật đường dẫn + kiểm nội dung trên cây sau apply như assets/uikit/activities/.
+export const ALLOW_NEW_ASSET_PREFIXES = [ALLOW_NEW_ASSET_PREFIX, 'assets/v2/'];
+export const allowedPrefixOf = (p) => ALLOW_NEW_ASSET_PREFIXES.find((x) => p.startsWith(x)) || null;
 export const UIKIT_LIMITS = { fileBytes: 200 * 1024, files: 300, totalBytes: 16 << 20 };
 export function allowedNewAsset(p) {
-  if (!p.startsWith(ALLOW_NEW_ASSET_PREFIX)) return false;   // tiền tố đúng chữ thường; thư mục mới, không có bản cục bộ bị gitignore để đè
+  const pre = allowedPrefixOf(p); if (!pre) return false;   // tiền tố đúng chữ thường; thư mục mới, không có bản cục bộ bị gitignore để đè
   if (!/\.(svg|png|webp|md|json)$/.test(p)) return false;
-  const rest = p.slice(ALLOW_NEW_ASSET_PREFIX.length);
+  const rest = p.slice(pre.length);
   if (!rest || rest.split('/').length > 3 || rest.split('/').some((x) => !x || x.startsWith('.') || !/^[A-Za-z0-9._-]+$/.test(x))) return false; // chỉ ASCII
   return true;
 }
@@ -615,7 +619,7 @@ export function importPatch({ repo, baseSha, tag, model, effort, runDir, outDir,
       if (oidDenied(meta[3], depOids)) return { reject: `${JSON.stringify(p)}: blob trùng một tệp phụ thuộc đã gửi vào hộp (--deps)` };
       const why = depsPathDenied(p) || (meta[4] !== 'D' && assetDenied(p, denyLc)); if (why) return { reject: `${JSON.stringify(p)}: ${why}` };
       // Nội dung dưới assets/uikit/activities/ (thêm HAY sửa, mọi kiểu chữ): đọc blob THẬT của cây — không tin patch.
-      if (meta[4] !== 'D' && p.toLowerCase().startsWith(ALLOW_NEW_ASSET_PREFIX)) {
+      if (meta[4] !== 'D' && allowedPrefixOf(p.toLowerCase())) {
         if (meta[1] !== '100644') return { reject: `${JSON.stringify(p)}: chế độ ${meta[1]} (chỉ 100644) dưới ${ALLOW_NEW_ASSET_PREFIX}` };
         const sz = Number(g(['cat-file', '-s', meta[3]]));
         if (!(sz <= UIKIT_LIMITS.fileBytes)) return { reject: `${JSON.stringify(p)}: quá ${UIKIT_LIMITS.fileBytes} byte (${sz})` };
