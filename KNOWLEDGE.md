@@ -2224,6 +2224,10 @@ Chủ dự án 05/11: "trong quá trình làm mắc lỗi gì phải tìm phươ
     (lỗi chụp khi tab bị ẩn), 20 thiếu hướng. Extension (`tools/streetview-capture/page.js`) nay đọc `window.HP_OFFSET` (ô "đánh số từ") và
     `window.HP_SKIP_PANOS` (panoId đã đủ ⇒ bỏ qua) từ coords.js; coords.js = 137 waypoint chụp lại, OFFSET 1000; bản đầy đủ coords_ringA385.js.
     Còn: vành B 586 điểm (coords_ring10_B.js, chưa chụp) và khoảng trống hướng Đông Bắc 30–90° (Thủy Nguyên / cửa Bạch Đằng) ở cả hai vành.
+46. **Việc hộp thiếu NEED_MB/CPUS bị VPS đổi `.bad` im lặng 8 giờ** (06/11 19:4x): `09-G3aFU.job` viết tay 11:27 chỉ có `ARGS=(…)`; `boxq-vps.sh`
+    trên VPS2 ghi `BOXQ_BAD` rồi đổi thành `.bad`, nhưng waker không bắt `BOXQ_BAD` và stallwatch vẫn đếm việc là "sẵn sàng mà không mở hộp" (báo
+    sai hướng: PAUSE/RAM). Sửa: `vpssync.sh`/`vpssync2.sh` kiểm `NEED_MB=`, `CPUS=`, `ARGS=(` TRƯỚC khi gửi — thiếu ⇒ đổi `.invalid` + `STALL jobinvalid`;
+    waker bắt `^BOXQ_BAD ` và `STALL jobinvalid`. Việc G3aFU bổ sung tay (`NEED_MB=6656`, `CPUS=4`, `WAIT_LOG='^NOIBO_MERGED G3a '`) và chạy lại.
 
 Trại hộp thứ hai (05/11): **VPS2** 160.22.106.84, SSH cổng 6032, khoá `hp_vps_ed25519` (chủ dự án tự thêm khoá công khai, không gửi mật khẩu), vpsttt EPYC 20
 (AMD EPYC 7J13, 24 vCPU, 62 GB, 148 GB, KVM, Ubuntu 24.04, Docker 29.1.3, Node 24.15.0). Dựng bằng cách chép /srv/hp/tools + apinew + ảnh (`docker save | docker load`,
