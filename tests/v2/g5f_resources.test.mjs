@@ -81,6 +81,9 @@ test('G5f display atlas: routes and destinations are runtime canvas text, share 
   const same = a.userData.resources.createDisplay({ doc: f.doc, destination: 'Bến Bính' });
   const db = b.userData.resources.createDisplay({ doc: f.doc, destination: 'Sân Lạch Tray' });
   assert.equal(f.canvases.length, 1); assert.equal(da.texture, db.texture); assert.equal(da.material, db.material);
+  assert.equal(da.texture.generateMipmaps, true, 'destination atlas must remain filtered when minified at road distances');
+  assert.equal(da.texture.minFilter, THREE.LinearMipmapLinearFilter); assert.equal(da.texture.magFilter, THREE.LinearFilter);
+  assert.equal(da.texture.anisotropy, 4);
   assert.equal(da.geometry.index.count / 3, 8); assert.equal(da.triangles, 8); assert.equal(da.calls, 1);
   for (let i = 0; i < 4; i++) assert.ok(da.geometry.attributes.position.getY(i * 4) < da.geometry.attributes.position.getY(i * 4 + 2), 'front, side and rear canvas text must remain upright');
   assert.ok(f.text.some(t => t[0] === '01')); assert.ok(f.text.some(t => t[0] === '03'));

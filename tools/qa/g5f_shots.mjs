@@ -1,25 +1,90 @@
-// One helper-owned CPU Chromium; the transit fixture is served from memory through the same context.
+// One Chromium: box helper + CDP, or a local launcher holding gpulock on the host.
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
+import http from 'node:http';
 import net from 'node:net';
 import { spawn } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
+import { PW_URL } from './pw.mjs';
 
-const args=process.argv.slice(2),get=(key,fallback)=>{const i=args.indexOf(key);return i<0?fallback:args[i+1];};
-const root=fileURLToPath(new URL('../../',import.meta.url));
-const out=path.resolve(get('--out','/work/evidence/g5f/shots'));fs.mkdirSync(out,{recursive:true});
+const boxHelper='/opt/box/game-shot.mjs';
+const moduleURL=value=>value.startsWith('file:')?value:pathToFileURL(path.resolve(value)).href;
+export function resolvePlaywright(env=process.env) {
+  if(env.PW_PATH)return moduleURL(env.PW_PATH);
+  const local=moduleURL(PW_URL);
+  return fs.existsSync(fileURLToPath(local))?local:moduleURL('/usr/local/lib/node_modules/playwright-core/index.mjs');
+}
+export function selectLauncher(mode='auto',helper=boxHelper) {
+  if(!['auto','box','local'].includes(mode))throw Error('--launcher must be auto, box or local');
+  if(mode==='box'&&!fs.existsSync(helper))throw Error('Box helper is unavailable: '+helper);
+  return mode==='auto'?(fs.existsSync(helper)?'box':'local'):mode;
+}
+
+// Dependencies are supplied by the CLI so lifecycle tests need neither Chrome nor a GPU reservation.
+export async function openLocalSession({root,chromium,software=false,acquireGpu,gpuChromeArgs}) {
+  root=path.resolve(root);
+  let browser=null,server=null,releaseGpu=null,closed=false;
+  const close=async()=>{
+    if(closed)return;closed=true;
+    try {if(browser)await browser.close();}
+    finally {
+      try {if(server){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}}
+      finally {releaseGpu?.();releaseGpu=null;}
+    }
+  };
+  try {
+    if(!software)releaseGpu=await acquireGpu('G5f transit QA');
+    const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8',
+      '.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon',
+      '.woff2':'font/woff2','.woff':'font/woff','.glb':'model/gltf-binary','.wasm':'application/wasm',
+      '.jpg':'image/jpeg','.webp':'image/webp','.ogg':'audio/ogg','.mp3':'audio/mpeg','.wav':'audio/wav'};
+    server=http.createServer((req,res)=>{
+      if(!['GET','HEAD'].includes(req.method)){res.writeHead(405).end();return;}
+      let file;
+      try {
+        const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+        if(pathname.includes('\0'))throw Error('Invalid path');
+        file=path.resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
+      }catch {res.writeHead(400).end();return;}
+      if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return;}
+      fs.stat(file,(error,stat)=>{
+        if(error||!stat.isFile()){res.writeHead(404).end();return;}
+        res.writeHead(200,{'Content-Type':mime[path.extname(file).toLowerCase()]||'application/octet-stream',
+          'Content-Length':stat.size,'Cache-Control':'no-store'});
+        if(req.method==='HEAD')res.end();
+        else fs.createReadStream(file).on('error',()=>res.destroy()).pipe(res);
+      });
+    });
+    await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
+    browser=await chromium.launch({executablePath:process.env.CHROME_PATH||(process.platform==='win32'?
+      'C:/Program Files/Google/Chrome/Application/chrome.exe':'/usr/bin/chromium'),headless:true,
+      args:[...(process.platform==='linux'?['--no-sandbox','--disable-dev-shm-usage']:[]),
+        ...(software?['--use-angle=swiftshader','--enable-unsafe-swiftshader']:
+          [...(process.platform==='win32'?['--use-angle=d3d11']:[]),'--enable-gpu','--ignore-gpu-blocklist',...gpuChromeArgs()]),
+        '--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
+    const context=await browser.newContext({serviceWorkers:'block',viewport:{width:640,height:360},deviceScaleFactor:1});
+    return {browser,context,port:server.address().port,close};
+  }catch(error){await close();throw error;}
+}
+
+export async function runShooter(args=process.argv.slice(2)) {
+const get=(key,fallback)=>{const i=args.indexOf(key);return i<0?fallback:args[i+1];};
+const root=path.resolve(fileURLToPath(new URL('../../',import.meta.url)));
+const out=path.resolve(get('--out',fs.existsSync(boxHelper)?'/work/evidence/g5f/shots':path.join(os.tmpdir(),'hp-qa','g5f-shots')));
+fs.mkdirSync(out,{recursive:true});
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const freePort=()=>new Promise((resolve,reject)=>{
   const server=net.createServer();server.on('error',reject);
   server.listen(0,'127.0.0.1',()=>{const port=server.address().port;server.close(()=>resolve(port));});
 });
 const errors=[],shaderErrors=[],failedRequests=[],cases=[];
-const summary={launcher:'/opt/box/game-shot.mjs',sessions:1,fixture:'in-memory /__g5f_fixture',cases,errors,shaderErrors,failedRequests,
-  note:'CPU SwiftShader: functionality and topology only; no FPS/GPU performance or live G15 service claim.',
-  stockDiag:'tools/diag.mjs imports openGame and always launches a browser. The helper has no exported reuse hook. Same-session __hp.diag/traffic is recorded; stock CLI remains a host gate.'};
+const summary={pass:false,launcher:null,sessions:1,fixture:'in-memory /__g5f_fixture',cases,errors,shaderErrors,failedRequests,
+  note:'QA fixture and live world subset only; no FPS/performance or live G15 service claim.',
+  stockDiag:'Same-session __hp.diag/traffic is a subset. Run stock tools/diag.mjs separately on the host under gpulock.'};
 const save=()=>fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2)+'\n');
-let helper=null,browser=null,helperExit=null;
+let helper=null,browser=null,helperExit=null,local=null;
 
 async function fixtureMain() {
   const THREE=await import('three');
@@ -42,7 +107,7 @@ async function fixtureMain() {
   }
   async function view({kind='city_bus',profile='T1',night=false,view='exterior'}={}) {
     clear();KIT_U.uNight.value=night?1:0;
-    renderer.toneMappingExposure=night?1.2:1;hemi.intensity=night?.42:2;sun.intensity=night?.12:3;
+    renderer.toneMappingExposure=night?1.2:1;hemi.intensity=night?1.1:2;sun.intensity=night?.12:3;
     scene.background=new THREE.Color(night?0x101c29:0xbdd7df);
     const bus=kind==='city_bus',g=bus?buildBusGeometry({profile,route:'03',interior:true,doorsOpen:true}):buildFerryGeometry({profile});
     const r=g.userData.resources,count=view==='batch'?2:1;
@@ -68,6 +133,11 @@ async function fixtureMain() {
     if(view==='aisle') {pos=[0,1.65,-3.9];target=[0,1.35,4.5];fov=66;}
     if(view==='boarding') {pos=[-3.2,1.45,4.8];target=[-.4,1,4.5];fov=60;}
     if(view==='front-display') {pos=[-4,3.6,10];target=[0,2.1,4.5];fov=40;}
+    if(view==='display-15m') {
+      const part=g.userData.overlays.display.parts.findIndex(p=>p.id==='dest_front'),p=overlay.geometry.attributes.position;
+      const centre=new THREE.Vector3();for(let i=part*4;i<part*4+4;i++)centre.add(new THREE.Vector3().fromBufferAttribute(p,i));
+      centre.multiplyScalar(.25);target=centre.toArray();pos=[centre.x,centre.y,centre.z+15];fov=40;
+    }
     if(view==='rear-display') {pos=[4,3.3,-10];target=[0,2,-4.5];fov=40;}
     if(view==='left-display') {pos=[7,3.5,8];target=[.7,2,3.7];fov=42;}
     if(view==='port-eye') {pos=[4.5,1.3,7.5];target=[.8,.7,4.9];fov=38;}
@@ -91,9 +161,15 @@ async function fixtureMain() {
       sockets:g.userData.sockets,doors:g.userData.doors||null,overlays:{triangles:overlay.triangles,calls:overlay.calls,textureBytes:overlay.textureBytes},
       bodyCalls:1,bodyInstances:count,materialTextureBytes:r.materialTextureBytes,actualFixtureCalls:renderer.info.render.calls,
       eyeShared:bus?null:overlay.texture===anchor.texture,eyeDisposals,displayImage:bus?[overlay.texture.image.width,overlay.texture.image.height]:null,
-      pixelStats,camera:{position:camera.position.toArray(),target,fov},gpu:renderer.getContext().getParameter(renderer.getContext().RENDERER)};
+      displaySampling:bus?{generateMipmaps:overlay.texture.generateMipmaps,minFilter:overlay.texture.minFilter,
+        mipmapFilter:overlay.texture.minFilter===THREE.LinearMipmapLinearFilter,magFilter:overlay.texture.magFilter,anisotropy:overlay.texture.anisotropy}:null,
+      lighting:{hemisphere:hemi.intensity,directional:sun.intensity,exposure:renderer.toneMappingExposure},
+      pixelStats,camera:{position:camera.position.toArray(),target,fov,distanceM:camera.position.distanceTo(new THREE.Vector3(...target))},
+      gpu:renderer.getContext().getParameter(renderer.getContext().RENDERER)};
   }
-  window.g5f={ready:true,view,dispose(){clear();scene.remove(group);anchor.release();renderer.dispose();return {eyeDisposals};}};
+  const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');
+  window.g5f={ready:true,view,renderer:{unmasked:!!ext,renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)},
+    dispose(){clear();scene.remove(group);anchor.release();renderer.dispose();return {eyeDisposals};}};
 }
 const html='<!doctype html><html lang="vi"><meta charset="utf-8"><title>G5f transit fixture</title><link rel="icon" href="data:,">'+
   '<link rel="stylesheet" href="/css/ui3/fonts.css"><style>body{margin:0;background:#111;color:#efe8da;font:14px "Be Vietnam Pro",sans-serif}'+
@@ -102,33 +178,66 @@ const html='<!doctype html><html lang="vi"><meta charset="utf-8"><title>G5f tran
   '<canvas id="view"></canvas><div id="caption"></div><script type="module">await ('+fixtureMain.toString()+')();</script></html>';
 
 try {
+  const software=args.includes('--software');
+  if(software&&args.includes('--gpu'))throw Error('--gpu and --software cannot be combined');
+  const mode=selectLauncher(get('--launcher',args.includes('--gpu')||software?'local':'auto'));
+  if(software&&mode==='box')throw Error('--software is only for the local launcher');
+  const quality=get('--quality','lite');if(!['lite','full'].includes(quality))throw Error('--quality must be lite or full');
+  summary.launcher=mode==='box'?boxHelper:'local Playwright + '+(software?'SwiftShader':'gpulock');
+  summary.hardwareRequested=mode==='local'&&!software;
+  summary.sourceHashes=Object.fromEntries(['tools/qa/g5f_shots.mjs','js/v2/vehicle_kit_transit.js','js/v2/vehicle_kit_data.js',
+    'assets/v2/d7/ferry_bow_eye.svg'].map(file=>[file,createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex')]));
   const asset=fs.readFileSync(path.join(root,'assets/v2/d7/ferry_bow_eye.svg'));
   summary.eyeSha256=createHash('sha256').update(asset).digest('hex');
   if(summary.eyeSha256!=='7263f49f82b6a0b5e4a2f9ab9beaba6c50bd73551c1af5b60931ab78cf6da7a1')throw Error('Bow-eye master SHA256 mismatch');
-  const port=await freePort(),chromePort=await freePort(),log=fs.openSync(path.join(out,'game-shot.log'),'w');
-  helper=spawn(process.execPath,['/opt/box/game-shot.mjs','--root',root,'--out',out,'--name','world','--port',String(port),
-    '--path','/index.html?quality=lite&aq=0&labels=0&timefreeze=1&weather=clear','--time','10','--shots','2','--every-s','180',
-    '--settle-s','5','--frames','0','--w','640','--h','360','--title-shot','off','--ready-timeout-s','600','--timeout-s','1200',
-    '--chrome-arg','--remote-debugging-port='+chromePort],{cwd:root,stdio:['ignore',log,log]});
-  fs.closeSync(log);helper.on('exit',(code,signal)=>{helperExit={code,signal};});
-  const {chromium}=await import(process.env.PW_PATH||'/usr/local/lib/node_modules/playwright-core/index.mjs');
-  for(let i=0;i<120;i++){try{browser=await chromium.connectOverCDP('http://127.0.0.1:'+chromePort,{timeout:1500});break;}catch{if(helperExit)throw Error('helper exited before CDP');await pause(1000);}}
-  if(!browser)throw Error('Cannot attach to helper Chromium');
-  summary.chromium=browser.version();const context=browser.contexts()[0];
+  const observed=new WeakSet();
   const observe=page=>{
+    if(observed.has(page))return;observed.add(page);
     page.on('pageerror',e=>errors.push(String(e.message||e)));
     page.on('console',m=>{if(m.type()==='error'){const s=m.text();(/shader|WebGLProgram|VALIDATE_STATUS|GL_INVALID/.test(s)?shaderErrors:errors).push(s.slice(0,3000));}});
     page.on('requestfailed',r=>{if(!/ERR_ABORTED/.test(r.failure()?.errorText||''))failedRequests.push({url:r.url(),error:r.failure()?.errorText});});
     page.on('response',r=>{if(r.status()>=400)failedRequests.push({url:r.url(),status:r.status()});});
   };
-  let world=null;
+  summary.playwright=resolvePlaywright();const {chromium}=await import(summary.playwright);
+  let context,port,world=null;
+  if(mode==='box') {
+    port=await freePort();const chromePort=await freePort(),log=fs.openSync(path.join(out,'game-shot.log'),'w');
+    helper=spawn(process.execPath,[boxHelper,'--root',root,'--out',out,'--name','world','--port',String(port),
+      '--path','/index.html?quality='+quality+'&aq=0&labels=0&timefreeze=1&weather=clear','--time','10','--shots','2','--every-s','180',
+      '--settle-s','5','--frames','0','--w','640','--h','360','--title-shot','off','--ready-timeout-s','600','--timeout-s','1200',
+      '--chrome-arg','--remote-debugging-port='+chromePort],{cwd:root,stdio:['ignore',log,log]});
+    fs.closeSync(log);helper.on('exit',(code,signal)=>{helperExit={code,signal};});
+    helper.on('error',error=>{helperExit={code:1,error:String(error)};});
+    for(let i=0;i<120;i++){try{browser=await chromium.connectOverCDP('http://127.0.0.1:'+chromePort,{timeout:1500});break;}catch{if(helperExit)throw Error('helper exited before CDP');await pause(1000);}}
+    if(!browser)throw Error('Cannot attach to helper Chromium');
+    context=browser.contexts()[0];
+  }else {
+    const {acquireGpu,gpuChromeArgs}=await import('./gpulock.mjs');
+    local=await openLocalSession({root,chromium,software,acquireGpu,gpuChromeArgs});
+    ({browser,context,port}=local);
+  }
+  summary.chromium=browser.version();context.pages().forEach(observe);context.on('page',observe);
+  if(mode==='local') {
+    world=await context.newPage();observe(world);
+    await world.goto('http://127.0.0.1:'+port+'/index.html?quality='+quality+'&qa=1&aq=0&labels=0&timefreeze=1&weather=clear&time=10',
+      {waitUntil:'domcontentloaded',timeout:120000});
+    await world.waitForFunction(()=>!!window.__hp&&!!document.querySelector('#startBtn')&&
+      !document.querySelector('#startBtn').classList.contains('loading'),null,{timeout:600000});
+    summary.entry=await world.evaluate(()=>{
+      for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
+      document.querySelector('#appearanceChoice [data-gender="male"]')?.click();
+      const ok=el=>el&&!el.disabled&&!el.classList.contains('hidden')&&getComputedStyle(el).display!=='none';
+      const solo=document.querySelector('#mpSolo'),start=document.querySelector('#startBtn');
+      if(ok(solo)){solo.click();return 'mpSolo';}if(ok(start)){start.click();return 'startBtn';}return 'none';
+    });
+  }
   for(let i=0;i<600;i++){
     world=context.pages().find(p=>p.url().includes('/index.html'));
     if(world&&await world.evaluate(()=>!!window.__hp&&document.querySelector('#titleScreen')?.classList.contains('hidden')).catch(()=>false))break;
     world=null;if(helperExit)throw Error('helper exited before world entry');await pause(1000);
     if(i%30===0)console.log('waiting for world entry',i);
   }
-  if(!world)throw Error('World entry timeout');observe(world);await pause(5000);
+  if(!world)throw Error('World entry timeout');summary.worldEntered=true;observe(world);await pause(5000);
   summary.world=await world.evaluate(()=>{
     const hp=window.__hp;return {tier:hp.tier,gpu:hp.gpu,diag:hp.diag(),traffic:hp.traffic.check(),stats:hp.traffic.stats(),npc4:hp.npc4?.check(),assetFetch:hp.assetFetchLog?.()};
   });
@@ -140,6 +249,9 @@ try {
   const stage=await context.newPage();observe(stage);await stage.setViewportSize({width:800,height:450});
   await stage.goto('http://127.0.0.1:'+port+'/__g5f_fixture',{waitUntil:'load',timeout:120000});
   await stage.waitForFunction(()=>window.g5f?.ready,null,{timeout:120000});
+  summary.stageRenderer=await stage.evaluate(()=>window.g5f.renderer);
+  summary.hardwareProof=summary.stageRenderer.unmasked&&!/swiftshader|llvmpipe|software|lavapipe|basic render|\bwarp\b/i.test(summary.stageRenderer.renderer);
+  if(summary.hardwareRequested&&!summary.hardwareProof)throw Error('Hardware renderer is not verified: '+summary.stageRenderer.renderer);
   const capture=async options=>{
     const record=await stage.evaluate(options=>window.g5f.view(options),options);
     const file=record.kind+'-'+record.profile+'-'+(record.night?'night':'day')+'-'+record.view+'.png';
@@ -150,6 +262,7 @@ try {
   }
   for(const view of ['window','aisle','boarding','front-display','rear-display','left-display','batch'])
     await capture({kind:'city_bus',profile:'T3',night:view.includes('display'),view});
+  await capture({kind:'city_bus',profile:'T3',night:true,view:'display-15m'});
   for(const view of ['port-eye','starboard-eye','ferry-interior'])await capture({kind:'do_ben_binh',profile:'T3',night:false,view});
   const thumbnails=cases.map(c=>({label:c.kind+' '+c.profile+' '+(c.night?'night':'day')+' '+c.view,data:fs.readFileSync(path.join(out,c.file)).toString('base64')}));
   const sheet=await stage.evaluate(async rows=>{
@@ -165,19 +278,40 @@ try {
   fs.writeFileSync(path.join(out,'contact-sheet.jpg'),Buffer.from(sheet,'base64'));
   fs.writeFileSync(path.join(out,'measurements.json'),JSON.stringify(cases,null,2)+'\n');
   summary.disposal=await stage.evaluate(()=>window.g5f.dispose());await stage.close();
-  while(!helperExit)await pause(1000);
-  summary.helperExit=helperExit;const h=JSON.parse(fs.readFileSync(path.join(out,'world/summary.json'),'utf8'));
-  summary.helperPass=h.pass;summary.helperErrors={pageerrors:h.pageerrors,consoleErrors:h.consoleErrors,sameOriginFailed:h.sameOriginFailed};
+  if(helper) {
+    while(!helperExit)await pause(1000);
+    summary.helperExit=helperExit;const h=JSON.parse(fs.readFileSync(path.join(out,'world/summary.json'),'utf8'));
+    summary.helperPass=h.pass;summary.helperErrors={pageerrors:h.pageerrors,consoleErrors:h.consoleErrors,sameOriginFailed:h.sameOriginFailed};
+    summary.launcherPass=helperExit.code===0&&h.pass&&h.consoleErrors.length===0;
+  }else summary.launcherPass=summary.worldEntered;
+  // Match the helper's final-attempt GLB check, including aborted loads with no HTTP failure.
+  if(!helper)summary.assetFetch=await world.evaluate(()=>{
+    if(typeof window.__hp.assetFetchLog!=='function')return null;
+    const last=new Map();for(const entry of window.__hp.assetFetchLog()||[])if(entry?.url)last.set(entry.url,entry);
+    const failed=[...last.values()].filter(entry=>entry.error);return {urls:last.size,failed};
+  });
   const t=summary.world.traffic,s=summary.world.stats,n=summary.world.npc4;
   summary.liveDiagPass=summary.world.diag.length===0&&t.wrongSide<=.01*Math.max(1,t.vehicles)&&t.offRoad<=.01*Math.max(1,t.vehicles)&&
     t.overlap<=.01*Math.max(1,t.vehicles)&&!t.wrongWay&&t.walkInBuilding<=.01*Math.max(1,t.walkers)&&t.walkOnRoad<=.03*Math.max(1,t.walkers)&&
     !t.outside&&!!s.bikes&&!!s.cars&&!!(s.walkers||n?.active)&&!(n&&(n.invalid.length||n.overCap));
-  summary.pass=helperExit.code===0&&h.pass&&errors.length===0&&shaderErrors.length===0&&failedRequests.length===0&&cases.length===18&&
+  const display=cases.find(c=>c.view==='display-15m');
+  summary.display15mPass=!!display&&Math.abs(display.camera.distanceM-15)<1e-5&&display.displaySampling.generateMipmaps&&display.displaySampling.mipmapFilter;
+  summary.pass=summary.launcherPass&&summary.liveDiagPass&&summary.display15mPass&&!(summary.assetFetch?.failed.length)&&
+    errors.length===0&&shaderErrors.length===0&&failedRequests.length===0&&cases.length===19&&
     cases.every(c=>c.bodyTriangles<=c.bodyBudget&&c.pixelStats.std>4&&c.pixelStats.colours>=16&&(c.eyeShared===null||c.eyeShared))&&summary.disposal.eyeDisposals===1;
-  save();process.exitCode=summary.pass?0:1;
-}catch(error){summary.fatal=String(error.stack||error);save();process.exitCode=1;}
+  save();
+}catch(error){summary.pass=false;summary.fatal=String(error.stack||error);save();}
 finally {
   if(helper&&!helperExit)helper.kill('SIGTERM');
-  if(browser)await browser.close().catch(()=>{});
+  try {if(local)await local.close();else if(browser)await browser.close();}
+  catch(error){summary.pass=false;summary.cleanupError=String(error);}
   save();
+}
+return summary;
+}
+
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
+  const summary=await runShooter();
+  console.log(JSON.stringify({pass:summary.pass,cases:summary.cases.length,launcher:summary.launcher,fatal:summary.fatal||null}));
+  process.exitCode=summary.pass?0:1;
 }

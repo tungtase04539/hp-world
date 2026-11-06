@@ -94,7 +94,7 @@ The task forbids editing the G5a content-defaults owner. Rendering defaults are 
 | Eye load | doc required on initial load; retry=false; timeoutMs=30000; onError optional. Rendering I/O defaults; first request owns decode settings. |
 | Display atlas | 384px front +128px number, row64px, four slots per D7 route =>12 slots /512x768 /1572864 RGBA bytes. Explicit bounded rendering defaults. Full atlas reports failure; exclusive slots can repaint in place; shared slots stay protected. |
 | Display text | Max64 Unicode codepoints after NFC/trim/uppercase, Saira Condensed700 48px route; Be Vietnam Pro600 28px destination. Font families/weights and amber/background from D7 livery; pixels/cap are rendering defaults. Layout uses row-height ratios: inset1/8, route width3/2, destination X13/8 and width front-7/4 rows, number centred. |
-| Texture settings | All SRGB; canvas textures linear filtering/no mipmaps. Nav palette nearest/no mipmaps, 4x1 RGBA. Source natural eye dimensions, no duplicate raster asset. |
+| Texture settings | All SRGB. Current inherited bus atlas: mipmaps, LinearMipmapLinearFilter minification, LinearFilter magnification, anisotropy4 (task revision68fd463d; verified again by G5fFU). Eye canvas linear/no mipmaps; nav palette nearest/no mipmaps, 4x1 RGBA. Source natural eye dimensions, no duplicate raster asset. |
 | Eye overlay material | Standard map, alphaTest.01, transparent/depthWrite=false, roughness=G5b steelRoughness.7, metalness0, polygonOffset factor/units=-1. Rendering defaults. |
 | Kit material defaults | Named g5f_bus/g5f_ferry use existing kit defaults walk='none', shirts=false, std=true. Templates/material/palette stay with the application cache. |
 | Kit roughness/lamps | Imported G5b defaults: paint.35, glass.09, steel.7, lens.06; rimScale.94/coreScale.58; lensDepth.022m; coreDepth=lensDepth+.006m=.028m; reflector/lens colours from the generated defaults. Metalness only0/1. |
@@ -108,7 +108,7 @@ The task forbids editing the G5a content-defaults owner. Rendering defaults are 
 
 Source-note parsing is deliberate for this pinned D7 table: pillar width, bow rise/length, canopy valance and bulb count come from the corresponding generated part notes. Missing/changed note syntax will throw during construction; an upstream source revision must rerun these tests. Reflector box depth uses one quarter of the source lamp depth; dash thickness is twice the window skin thickness, dash width is half the bus width, and steering offsets are half the derived seat size. These are procedural rendering defaults, alongside the ratios in the table, and do not change source sockets.
 
-QA-only defaults in `g5f_shots.mjs` are separate from production: fixture800x450; PerspectiveCamera FOV48°, near.03m/far250m; ACES tone mapping, SRGB output, no antialias. Hemisphere sky/ground0xc9e7ff/0x4c4941 with day/night intensity2/.42; directional white at[-8,15,10], intensity3/.12; exposure1/1.2; background0xbdd7df/0x101c29. Ground plane150m square, bus0x6c7477 roughness.9 atY-.015, ferry0x397583 roughness.3/opacity.55 at waterline. Socket markers are.14m cubes raised.08m, boarding0x28c8d6/alighting0xf7ad4b. These are diagnostic markers only.
+QA-only defaults in `g5f_shots.mjs` are separate from production: fixture800x450; PerspectiveCamera FOV48°, near.03m/far250m; ACES tone mapping, SRGB output, no antialias. Hemisphere sky/ground0xc9e7ff/0x4c4941 with day/night intensity2/1.1 (night raised from.42 by G5fFU); directional white at[-8,15,10], intensity3/.12; exposure1/1.2; background0xbdd7df/0x101c29. Ground plane150m square, bus0x6c7477 roughness.9 atY-.015, ferry0x397583 roughness.3/opacity.55 at waterline. Socket markers are.14m cubes raised.08m, boarding0x28c8d6/alighting0xf7ad4b. These are diagnostic markers only.
 
 | QA view default | Camera position -> target; FOV degrees |
 |---|---|
@@ -117,6 +117,7 @@ QA-only defaults in `g5f_shots.mjs` are separate from production: fixture800x450
 | bus aisle | [0,1.65,-3.9] -> [0,1.35,4.5];66 |
 | bus boarding | [-3.2,1.45,4.8] -> [-.4,1,4.5];60 |
 | front/rear display | [-4,3.6,10] -> [0,2.1,4.5];40 / [4,3.3,-10] -> [0,2,-4.5];40 |
+| G5fFU display at15m | Actual front overlay centre[0,2.620000005,5.310999870]; camera[0,2.620000005,20.310999870] -> centre;40 |
 | left display | [7,3.5,8] -> [.7,2,3.7];42 |
 | port/starboard eye | [4.5,1.3,7.5] -> [.8,.7,4.9] / [-4.5,1.3,7.5] -> [-.8,.7,4.9];38 |
 | two-route batch | translationsX±4; camera[-18,9,19] -> [0,1.3,0];52 |
@@ -172,4 +173,52 @@ One CPU session captured18 nonblank views and inspected contact sheet. No JS/sha
 
 Same-session live subset: empty __hp.diag(),74 vehicles/10 walkers, all violations0. Stock diag unconditionally launches another browser and helper exports no reuse API: explicit host gate. Water BFS5/5, flag-off5 vehicle snapshots/35 ride events pass. Brand exits1 with byte-identical base/candidate output: two inherited protected-file findings,77 allowed/0 stale. Changed-file brand scan has0 hits. Scope audit passes exact8 paths, appended KNOWLEDGE section, all protected-file hashes and unchanged brand scanner/allowlist; git diff --check is clean. Evidence /work/evidence/g5f/, with mandatory final self_review.md. No live G15/GPU/I1 integration claim.
 
-STATUS: PARTIAL: F2 corrected favicon has no final browser rerun within the one-session limit; inherited brand findings and stock diag/GPU/I1 host gates remain open.
+Historical G5f verdict: PARTIAL. F2 corrected favicon had no final browser rerun within that task's one-session limit; inherited brand findings and stock diag/GPU/I1 host gates remained open. The failed shooter exit1 and the original full-suite results above are retained as historical evidence; G5fFU results follow below.
+
+**G5fFU — QA follow-up, 2026-11-06**
+
+Box BASE is `e343a44167729d8b68c4a2cd7a76065efe1043d9` (`main`, clean private snapshot). Only this ref is available; a post-merge `noibo` ref and the original G5f evidence directory were not supplied. This follow-up changes only the shooter, G5f tests, this report and an appended KNOWLEDGE entry. `js/v2/vehicle_kit_transit.js` and the master SVG are unchanged; all three public API signatures remain intact. The atlas mipmap fix is inherited, with a new assertion on its actual texture settings.
+
+Launcher behavior: `--launcher auto` uses `/opt/box/game-shot.mjs` when present, otherwise local Playwright. The local launcher serves the checkout on an ephemeral loopback port, selects the male appearance and solo entry, blocks service workers, acquires gpulock before starting Chrome, and releases browser/server/lock on success or failure. It resolves `PW_PATH` first (filesystem paths with spaces and file URLs both work), then the repository QA resolver, then the box global module. `CHROME_PATH` overrides the system executable. `--gpu` selects the local hardware path; an unverified/software stage renderer fails that path. `--launcher local --software` is an explicit CPU check, recorded without hardware proof. The default host output is under the system temporary `hp-qa/g5f-shots`; supply `--out` to retain evidence in the host's job directory.
+
+Night QA hemisphere intensity is now1.1 instead of.42; night directional light.12 and exposure1.2 stay the same. The fixture emits its light/camera/sampling settings per image. The new `display-15m` view derives its target from the actual front display quad, keeping distance exactly15m and FOV40 at800x450. There are19 fixture views instead of18. The shooter now includes its recorded live-diag subset in the pass decision, and the local path checks the final GLB load attempts as the box helper does.
+
+Verification before the follow-up: focused13/13, exit0 (`focused_before.tap/.exit`). Verification after the change: focused17/17, no failures/skips/TODO, exit0 (`focused_after.tap/.exit`). New launcher tests cover helper absence/explicit selection, portable PW_PATH resolution, local JS/SVG/font serving while holding the GPU reservation, and cleanup after launch/context failures. The existing display-resource test now pins mipmaps, min/mag filters and anisotropy4. This QA-only follow-up does not rerun the full client/server suites; the earlier baseline/candidate results above are historical, not new FU runs.
+
+Clean box rerun:
+
+```sh
+node tools/qa/g5f_shots.mjs --out /work/evidence/g5ffu/shots
+```
+
+**Exit0, `shots/summary.json` has `pass:true`**; helper exit0/pass=true,19/19 nonblank views, liveDiagPass=true, display15mPass=true, final eye disposal count1. Zero JS errors, shader errors and failed requests, including no favicon404. The helper captured both world images and reports zero failed final GLB loads. World tier1, GPU `ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)`, hardwareProof=false. Live subset: `__hp.diag()` empty,74 vehicles/10 walkers, all sampled traffic violations0. This closes the previous F2 favicon rerun gap. Evidence: `/work/evidence/g5ffu/shooter.log`, `shooter.exit`, `box_result.json`, `shots/summary.json` and `shots/world/summary.json`.
+
+Inspected `shots/contact-sheet.jpg`, the original800x450 `shots/city_bus-T3-night-display-15m.png` and `shots/do_ben_binh-T3-night-exterior.png`. Bus body panels/windows and ferry canopy/deck/hull/stripe remain distinguishable at night. At15m, route03 and “SÂN LẠCH TRAY” are upright and recognizable, with distinct amber strokes rather than a broad smear; the text is naturally small at that distance. The browser records distance15.000m, generateMipmaps=true, minFilter1008 (LinearMipmapLinearFilter), magFilter1006 (LinearFilter), anisotropy4. The original screenshot is retained; no enlarged/cropped image substitutes for it. Static visual confirmation covers the inherited mipmap fix in this scene, not motion shimmer or GPU performance. Details: `/work/evidence/g5ffu/visual_review.md` and `shots/measurements.json`.
+
+The local fallback was also exercised after the helper session had closed, with one Chrome at a time:
+
+```sh
+node tools/qa/gpulock.mjs run -- node tools/qa/g5f_shots.mjs --launcher local --software --out /work/evidence/g5ffu/local_shots
+```
+
+Exit0, `local_shots/summary.json` pass=true,19/19 views, liveDiagPass=true, display15mPass=true,0 JS/shader/failed requests and0 failed final GLB loads. Entry is `startBtn` (the fallback when `mpSolo` is not visible); launcher is `local Playwright + SwiftShader` and no box helper was spawned. This verifies local static serving, browser startup, actual game entry and fixture capture with the real installed Playwright/Chromium. hardwareProof=false; the actual host GPU run remains open. Logs: `local_shooter.log/.exit`; both runs retain source hashes in their summaries.
+
+Water BFS was run against the supplied snapshot under gpulock:
+
+```sh
+HPW_DEBUG_DIR=/work/evidence/g5ffu/waterbfs node tools/qa/gpulock.mjs run -- node tools/waterbfs.mjs
+```
+
+Exit0; Cửa sông Cấm, Bến Nghiêng Đồ Sơn, Hòn Dấu, Bến Cát Bà and Vịnh Lan Hạ are all reachable (5/5). Raw output: `/work/evidence/g5ffu/waterbfs.log`; debug image: `waterbfs/water_debug.png` (1373x790). The tool logs reachability rather than asserting it, so the five output lines were also checked.
+
+Stock `tools/diag.mjs` on post-merge `noibo`: **host-only**. This box has neither `/dev/dri` nor `/dev/nvidia0`; `tools/qa/launch.mjs` uses the host GPU launcher. The supplied snapshot also has no independently verifiable post-merge `noibo` ref. No stock CLI PASS is claimed from the same-session subset. Evidence: `/work/evidence/g5ffu/diag_host_only.json`. On the host, serve the actual merged `noibo` checkout on a free loopback port, then run and retain the real outputs:
+
+```sh
+node tools/qa/gpulock.mjs run -- node tools/diag.mjs --port <static-port> --quality lite
+node tools/qa/gpulock.mjs run -- node tools/waterbfs.mjs
+node tools/qa/gpulock.mjs run -- node tools/qa/g5f_shots.mjs --launcher local --quality lite --out <host-evidence-directory>
+```
+
+G5b/I1 handoff: provide `l.warm = #FFD9A0` for headlights. The current fallback remains `v.lamp_head = #F2F0E6`; this task does not change that token, the builders or the master eye SVG.
+
+STATUS: PARTIAL — G5fFU box QA PASS (both shooter paths exit0/pass=true, focused17/17, water BFS5/5); the original F2 favicon rerun gap is closed. Stock diag on merged noibo, real-GPU review and I1 integration remain host-only gates; inherited upstream brand findings are unchanged.
