@@ -257,7 +257,7 @@ try{
   S.lastAssetFailures=[...last.values()].filter(r=>r.status==='error'||r.error);
   if(pairedRef){S.phase='off-pairs';save();await offPairs();S.pairChecks={complete:S.pairs.length===views.length+6,
     pixels:S.pairs.every(p=>p.comparison.identical),aa:S.pairs.every(p=>p.aa.identical),programs:S.pairs.every(p=>p.programIdentical)};}
-  S.pass=!S.driveError&&!S.pageErrors.length&&!S.consoleErrors.some(e=>/Shader Error|VALIDATE_STATUS|WebGLProgram/.test(e))&&!S.requestFailures.some(r=>/\.(?:m?js|glb)(?:\?|$)/i.test(r.url))&&!S.notFound.some(r=>/\.(?:m?js|glb)$/i.test(r))&&S.shots.every(x=>x.std>3)&&!S.lateOwned.length&&Object.values(S.smokeChecks??{}).every(Boolean)&&Object.values(S.pairChecks??{}).every(Boolean);
+  S.passScope=driveOnly?'drive-only':'full';S.pass=!S.driveError&&!S.pageErrors.length&&!S.consoleErrors.some(e=>/Shader Error|VALIDATE_STATUS|WebGLProgram/.test(e))&&!S.requestFailures.some(r=>/\.(?:m?js|glb)(?:\?|$)/i.test(r.url))&&!S.notFound.some(r=>/\.(?:m?js|glb)$/i.test(r))&&S.shots.every(x=>x.std>3)&&!S.lateOwned.length&&Object.values(S.smokeChecks??{}).every(Boolean)&&Object.values(S.pairChecks??{}).every(Boolean);
   S.phase='done';save();
 }catch(error){
   S.fatal=error.stack;S.phase='failed';save();

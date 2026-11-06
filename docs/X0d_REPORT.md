@@ -428,7 +428,7 @@ exercised by the synthetic renderer test; real-phone calibration is not proved.
 Phone auto gives 60, battery/explicit 30 gives 30, and the selector has no 120.
 
 **Warm-up:** every core boot had zero X0d-owned programs compiled after Start.
-The T1 total-late requirement fails: 20 versus base 10. T3 has 26 versus the
+The T1 total-late requirement fails: 20 versus base 10 (earlier-round run; the current deterministic follow-up figures are core 18 versus off 12, see the follow-up section below). T3 has 26 versus the
 candidate off run's 36, but comparison to the **base** remains unproved because
 that drive timed out. The software phone has no equivalent off-phone baseline.
 
@@ -986,8 +986,8 @@ physical c938cd57573b, sprite 9c81ce0729db.
 
 The count comparison is a measured failure, not a timing-based pass. It also
 shows that the registered X0d bloom materials were not among the named late
-programs in the completed core T1 run; `warmNoOwnedLate` is recorded in its
-summary. The incomplete T3 sessions consistently reached a state where
+programs in the completed core T1 run; the `lateOwned` array in its summary is empty
+(the `warmNoOwnedLate` key exists only in summaries produced by the final script). The incomplete T3 sessions consistently reached a state where
 `shopSignAtlas.stats` had `pending:1`, `required:110`, and resident values
 below 110. The 600 s pose deadline was therefore reached without a stable
 provider boundary. The core T3 retry used 1,200 s and advanced to 4/8 before
